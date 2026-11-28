@@ -564,18 +564,44 @@ impl Gui {
             });
             return;
         }
+        let name = p.file_name().unwrap_or_default().to_string_lossy().to_string();
         let (path, is_file, info) = if p.is_file() {
+            if !install::is_package_file(&p) && !install::is_encrypted_package(&p) {
+                self.banner(Level::Warning, format!("{name} isn't something UWP Launcher installs: drop a package file (.appx, .msix, \
+                                                     .appxbundle, .msixbundle), a package folder or an ISO."));
+                return;
+            }
             let info = install::inspect_package_file(&p);
             (p, true, info)
         } else if p.is_dir() {
-            match install::find_manifest_dir(&p) {
-                Some(d) => {
-                    let info = install::inspect_folder(&d).ok_or_else(|| "its AppxManifest.xml has no package identity".to_string());
-                    (d, false, info)
-                }
-                None => {
-                    self.banner(Level::Warning, format!("{} has no AppxManifest.xml: choose an unpacked package folder.", p.display()));
-                    return;
+            if p.join("AppxManifest.xml").is_file() {
+                let info = install::inspect_folder(&p).ok_or_else(|| "its AppxManifest.xml has no package identity".to_string());
+                (p, false, info)
+            } else {
+                // a folder holding package folders (~/Games/UWP, a Lutris prefix): each one not set up yet
+                let mut dirs = Vec::new();
+                install::find_manifests(&p, 4, &mut dirs);
+                let known: Vec<PathBuf> = self.apps.iter().flat_map(|a| a.source.iter().cloned().chain(a.versions.iter().map(|v| v.source.clone()))).collect();
+                let canon = |x: &Path| std::fs::canonicalize(x).unwrap_or_else(|_| x.to_path_buf());
+                let found: Vec<install::Found> = dirs.into_iter()
+                    .filter(|d| !known.iter().any(|k| canon(k) == canon(d)))
+                    .filter_map(|d| install::inspect_folder(&d).map(|info| install::Found { dir: d, info }))
+                    .collect();
+                match found.len() {
+                    0 => {
+                        self.banner(Level::Warning, format!("There's no UWP package in {name} that isn't set up already."));
+                        return;
+                    }
+                    1 => {
+                        let f = found.into_iter().next().unwrap();
+                        (f.dir, false, Ok(f.info))
+                    }
+                    _ => {
+                        let names: HashSet<String> = self.apps.iter().map(|a| a.name.clone()).collect();
+                        self.dialog = Some(Dialog::Found { items: found.into_iter().map(|x| { let other = names.contains(&x.info.name); (x, !other) }).collect(),
+                                                           launcher: self.settings.install_launcher });
+                        return;
+                    }
                 }
             }
         } else {
@@ -583,7 +609,16 @@ impl Gui {
             return;
         };
         let existing = info.as_ref().ok().and_then(|i| self.apps.iter().find(|a| a.name == i.name)).cloned();
-        self.dialog = Some(Dialog::Install { path, is_file, info, existing, same: SameName::Replace, launcher: self.settings.install_launcher });
+        match (&info, &existing) {
+            // nothing to decide: install it straight away (unpacking a package file first), as the menu would
+            (Ok(i), None) => {
+                self.banner(Level::Info, format!("Installing {} {}: its progress is in the panel at the bottom.", i.display_name, i.version));
+                let launcher = self.settings.install_launcher;
+                self.queue_setup(path, i.name.clone(), None, launcher, None);
+            }
+            // set up already (replace it, or keep both?), or unreadable: ask
+            _ => self.dialog = Some(Dialog::Install { path, is_file, info, existing, same: SameName::Replace, launcher: self.settings.install_launcher }),
+        }
     }
 
     pub fn queue_setup(&mut self, path: PathBuf, name: String, slot: Option<String>, launcher: bool, frameworks: Option<PathBuf>) {
@@ -933,7 +968,7 @@ impl Gui {
                 ui.horizontal(|ui| {
                     ui.add(egui::Label::new(&b.text).wrap());
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.small_button("✕").clicked() {
+                        if ui.small_button("x").on_hover_text("Dismiss").clicked() {
                             remove = Some(i);
                         }
                         for (label, a) in b.actions.iter().rev() {

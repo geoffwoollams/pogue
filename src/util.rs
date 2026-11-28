@@ -111,9 +111,17 @@ pub fn is_executable(p: &Path) -> bool {
     p.metadata().map(|m| m.is_file() && m.permissions().mode() & 0o111 != 0).unwrap_or(false)
 }
 
+/// Give a child process the Wayland session the library window gave up for XWayland (see main).
+pub fn restore_env(cmd: &mut std::process::Command) -> &mut std::process::Command {
+    if let Some(w) = std::env::var_os("UWP_GUI_SAVED_WAYLAND_DISPLAY") {
+        cmd.env("WAYLAND_DISPLAY", w).env_remove("UWP_GUI_SAVED_WAYLAND_DISPLAY");
+    }
+    cmd
+}
+
 /// Open a file or folder with the desktop's default application.
 pub fn open_path(p: &Path) {
-    let _ = std::process::Command::new("xdg-open")
+    let _ = restore_env(&mut std::process::Command::new("xdg-open"))
         .arg(p)
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
