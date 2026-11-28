@@ -1,0 +1,116 @@
+//! Updates before a game starts from a launcher or Steam (`--run`): UWP Launcher and wine-uwp are brought up to date
+//! the same way the library does it, in a small window, then the game starts (after a restart into a new UWP
+//! Launcher, which keeps the game to start in its arguments). Checked at most once an hour, so starts stay quick.
+use crate::jobs::{JobState, Jobs};
+use crate::runtime::{self, Runtime};
+use crate::settings::Settings;
+use crate::{github, paths, selfinstall, util};
+use eframe::egui;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+
+const EVERY: u64 = 3600;
+
+fn stamp() -> std::path::PathBuf {
+    paths::gui_data().join("last-update-check")
+}
+
+/// Bring things up to date for `--run`. Returns true if UWP Launcher itself was replaced (the caller restarts).
+pub fn before_run(settings: &Settings, rt: &Runtime, title: &str) -> bool {
+    let waiting = runtime::update_in_progress().is_some();
+    let last: u64 = std::fs::read_to_string(stamp()).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
+    let due = util::now().saturating_sub(last) >= EVERY || !rt.installed();
+    let mut self_rel = None;
+    let mut rt_tag = None;
+    if due {
+        let _ = util::write_atomic(&stamp(), util::now().to_string().as_bytes());
+        if settings.auto_update_self && selfinstall::can_self_update() {
+            self_rel = selfinstall::check_update().ok().flatten();
+        }
+        if rt.managed && (settings.auto_update_runtime || !rt.installed()) {
+            if let Ok(r) = github::latest_release(runtime::REPO) {
+                let newer = rt.installed_tag().map(|c| github::runtime_newer(&r.tag_name, &c)).unwrap_or(true);
+                if newer || !rt.installed() {
+                    rt_tag = Some(r.tag_name);
+                }
+            }
+        }
+    }
+    if self_rel.is_none() && rt_tag.is_none() && !waiting {
+        return false;
+    }
+    let replaced = Arc::new(AtomicBool::new(false));
+    let r2 = replaced.clone();
+    let title = title.to_string();
+    let rt = rt.clone();
+    let opts = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default()
+            .with_title(format!("Updating before {title} starts"))
+            .with_app_id(selfinstall::APP_ID)
+            .with_inner_size([520.0, 190.0])
+            .with_resizable(false)
+            .with_icon(Arc::new(crate::ui::icon_data())),
+        ..Default::default()
+    };
+    let _ = eframe::run_native("UWP Launcher", opts, Box::new(move |cc| {
+        let c = cc.egui_ctx.clone();
+        let mut jobs = Jobs::new(Arc::new(move || c.request_repaint()));
+        if waiting {
+            jobs.queue("Waiting for UWP Launcher to finish updating wine-uwp", |ctx| {
+                ctx.step("Another UWP Launcher is updating wine-uwp");
+                while runtime::update_in_progress().is_some() {
+                    std::thread::sleep(std::time::Duration::from_secs(1));
+                }
+                Ok("Done".into())
+            });
+        }
+        if let Some(tag) = rt_tag {
+            let rt = rt.clone();
+            jobs.queue(format!("Updating wine-uwp to {tag}"), move |ctx| runtime::install(ctx, &rt, &tag));
+        }
+        if let Some(rel) = self_rel {
+            let r3 = r2.clone();
+            jobs.queue(format!("Updating UWP Launcher to {}", rel.tag_name), move |ctx| {
+                ctx.step("Downloading");
+                selfinstall::apply_update(&rel, |p| ctx.progress(p))?;
+                r3.store(true, Ordering::SeqCst);
+                Ok("Updated".into())
+            });
+        }
+        Ok(Box::new(UpdateWindow { jobs, title }))
+    }));
+    replaced.load(Ordering::SeqCst)
+}
+
+struct UpdateWindow {
+    jobs: Jobs,
+    title: String,
+}
+
+impl eframe::App for UpdateWindow {
+    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        let _ = self.jobs.poll();
+        egui::CentralPanel::default().show(ctx, |ui| {
+            ui.add_space(6.0);
+            ui.heading(format!("Updating before {} starts", self.title));
+            let job = self.jobs.current().cloned().or_else(|| self.jobs.list.last().cloned());
+            if let Some(j) = job {
+                ui.label(egui::RichText::new(&j.title).strong());
+                ui.add(egui::Label::new(egui::RichText::new(&j.step).weak()).truncate());
+                let bar = match j.progress {
+                    Some(p) => egui::ProgressBar::new(p).show_percentage(),
+                    None => egui::ProgressBar::new(0.0).animate(true),
+                };
+                ui.add(bar);
+            }
+            let failed: Vec<String> = self.jobs.list.iter().filter_map(|j| match &j.state { JobState::Failed(e) => Some(e.clone()), _ => None }).collect();
+            for e in &failed {
+                ui.colored_label(egui::Color32::from_rgb(200, 60, 60), format!("{e} (the game starts anyway)"));
+            }
+        });
+        if !self.jobs.busy() {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        }
+        ctx.request_repaint_after(std::time::Duration::from_millis(200));
+    }
+}

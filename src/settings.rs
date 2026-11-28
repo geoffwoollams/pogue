@@ -33,7 +33,8 @@ pub enum SortBy {
 pub struct Settings {
     /// Use this wine-uwp folder (a git checkout with its own build) instead of the managed one, and never update it.
     pub custom_runtime: Option<PathBuf>,
-    pub check_self_updates: bool,
+    /// Download new versions of UWP Launcher and restart into them without asking.
+    pub auto_update_self: bool,
     pub skipped_self_version: Option<String>,
     pub auto_update_runtime: bool,
     pub view: ViewMode,
@@ -43,13 +44,15 @@ pub struct Settings {
     pub show_hidden: bool,
     pub install_launcher: bool,
     pub theme: Theme,
+    /// The app selected when the window was last closed.
+    pub last_selected: Option<String>,
 }
 
 impl Default for Settings {
     fn default() -> Self {
         Settings {
             custom_runtime: None,
-            check_self_updates: true,
+            auto_update_self: true,
             skipped_self_version: None,
             auto_update_runtime: true,
             view: ViewMode::Grid,
@@ -58,6 +61,7 @@ impl Default for Settings {
             show_hidden: false,
             install_launcher: true,
             theme: Theme::System,
+            last_selected: None,
         }
     }
 }

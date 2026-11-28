@@ -98,3 +98,43 @@ impl Gui {
         });
     }
 }
+
+impl Gui {
+    /// While UWP Launcher or wine-uwp updates, a modal covers the window: nothing can be started or changed.
+    pub(super) fn update_overlay(&mut self, ctx: &egui::Context) {
+        let ids: Vec<usize> = self.runtime_job.iter().map(|(id, _)| *id).chain(self.self_update_job).collect();
+        egui::Modal::new(egui::Id::new("updating")).show(ctx, |ui| {
+            egui::Frame::default().inner_margin(egui::Margin::symmetric(16, 14)).show(ui, |ui| {
+                ui.set_width(480.0);
+                ui.horizontal(|ui| {
+                    ui.spinner();
+                    ui.heading(if self.restart_pending { "Restarting UWP Launcher" } else { "Updating" });
+                });
+                if self.restart_pending {
+                    ui.label("The new version starts as soon as the other updates finish.");
+                }
+                for j in self.jobs.list.iter().filter(|j| ids.contains(&j.id)) {
+                    ui.add_space(6.0);
+                    ui.label(RichText::new(&j.title).strong());
+                    ui.add(egui::Label::new(RichText::new(&j.step).color(Color32::GRAY)).truncate());
+                    let bar = match j.progress {
+                        Some(p) => egui::ProgressBar::new(p).show_percentage(),
+                        None => egui::ProgressBar::new(0.0).animate(true),
+                    };
+                    ui.add(bar);
+                }
+                ui.add_space(6.0);
+                ui.weak("Games can't be started until this finishes.");
+                if let Some(j) = self.jobs.list.iter().filter(|j| ids.contains(&j.id)).last() {
+                    egui::CollapsingHeader::new("Output").show(ui, |ui| {
+                        egui::ScrollArea::vertical().max_height(180.0).stick_to_bottom(true).show(ui, |ui| {
+                            for l in &j.lines {
+                                ui.label(RichText::new(l).monospace().size(11.5).color(super::theme::log_text(ui)));
+                            }
+                        });
+                    });
+                }
+            });
+        });
+    }
+}
