@@ -26,6 +26,7 @@ pub fn icon_data() -> egui::IconData {
 }
 
 pub fn run(files: Vec<PathBuf>) -> eframe::Result<()> {
+    selfinstall::write_dev_entry();
     let opts = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("UWP Launcher")
@@ -114,6 +115,7 @@ pub struct Gui {
     in_steam: HashMap<String, bool>,
     runtime_job: Option<(usize, String)>,
     self_update_job: Option<usize>,
+    restart_pending: bool,
     iso_job_started: bool,
     frames: u64,
     rt_version: Option<String>,
@@ -180,6 +182,7 @@ impl Gui {
             in_steam: HashMap::new(),
             runtime_job: None,
             self_update_job: None,
+            restart_pending: false,
             iso_job_started: false,
             frames: 0,
             rt_version: None,
@@ -193,6 +196,7 @@ impl Gui {
             gui.dialog = Some(Dialog::SelfInstall);
         }
         gui.rt_version = gui.rt.wine_version();
+        gui.select_after_load = gui.settings.last_selected.clone();
         gui.start_checks();
         gui.reload_apps(None);
         for f in files {
@@ -220,7 +224,7 @@ impl Gui {
         self.last_check = Instant::now();
         let checks = self.checks.clone();
         let managed = self.rt.managed;
-        let gui = self.settings.check_self_updates && selfinstall::can_self_update() && !selfinstall::dev_build();
+        let gui = selfinstall::can_self_update();
         let wake = self.wake();
         *checks.lock().unwrap() = Checks::default();
         std::thread::spawn(move || {
@@ -270,7 +274,9 @@ impl Gui {
         }
         if let Some(Ok(Some(rel))) = gui_result {
             self.checks_handled.1 = true;
-            if self.settings.skipped_self_version.as_deref() != Some(rel.tag_name.as_str()) && self.dialog.is_none() {
+            if self.settings.auto_update_self {
+                self.update_self(rel);
+            } else if self.settings.skipped_self_version.as_deref() != Some(rel.tag_name.as_str()) && self.dialog.is_none() {
                 self.dialog = Some(Dialog::SelfUpdate(rel));
             } else if self.dialog.is_some() {
                 self.checks_handled.1 = false; // ask once the dialog showing now is closed
@@ -278,6 +284,24 @@ impl Gui {
         } else if gui_result.is_some() {
             self.checks_handled.1 = true;
         }
+    }
+
+    /// Download a new UWP Launcher; it restarts into it once no job is running.
+    pub fn update_self(&mut self, rel: crate::github::Release) {
+        if self.self_update_job.is_some() || self.restart_pending {
+            return;
+        }
+        let tag = rel.tag_name.clone();
+        self.self_update_job = Some(self.jobs.spawn(format!("Updating UWP Launcher to {tag}"), move |ctx| {
+            ctx.step("Downloading");
+            selfinstall::apply_update(&rel, |p| ctx.progress(p))?;
+            Ok("Updated: restarting".into())
+        }));
+    }
+
+    /// Updates are running (or a restart into a new version is waiting for jobs): the window takes no input.
+    pub fn updating(&self) -> bool {
+        self.runtime_job.is_some() || self.self_update_job.is_some() || self.restart_pending
     }
 
     fn install_runtime(&mut self, tag: String, verb: &str) {
@@ -375,16 +399,20 @@ impl Gui {
                 match &j.state {
                     JobState::Done(_) => {
                         self.self_update_job = None;
-                        if let Ok(exe) = std::env::current_exe() {
-                            if !self.jobs.busy() {
-                                selfinstall::restart(&exe);
-                            }
-                            self.banner(Level::Info, "UWP Launcher is updated: it uses the new version from its next start.");
-                        }
+                        self.restart_pending = true;
                     }
                     JobState::Failed(_) => self.self_update_job = None,
                     _ => {}
                 }
+            }
+        }
+        if self.restart_pending && !self.jobs.busy() {
+            if let Some(sel) = &self.selected {
+                self.settings.last_selected = Some(sel.clone());
+                self.settings.save();
+            }
+            if let Some(exe) = selfinstall::exe_path() {
+                selfinstall::restart(&exe);
             }
         }
         while let Ok((pick, path)) = self.picks_rx.try_recv() {
@@ -761,7 +789,9 @@ impl eframe::App for Gui {
         self.library(ctx);
         // a modal shown from the very first frames, while the window is still being sized, stays invisible
         self.frames += 1;
-        if self.frames > 5 {
+        if self.frames > 5 && self.updating() {
+            self.update_overlay(ctx);
+        } else if self.frames > 5 {
             self.dialogs(ctx);
         } else {
             ctx.request_repaint();

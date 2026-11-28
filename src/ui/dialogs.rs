@@ -179,13 +179,7 @@ impl Gui {
                     ui.add_space(8.0);
                     ui.horizontal(|ui| {
                         if ui.button(RichText::new("Update and restart").strong()).clicked() {
-                            let r2 = rel.clone();
-                            self.activity_open = true;
-                            self.self_update_job = Some(self.jobs.spawn(format!("Updating UWP Launcher to {}", rel.tag_name), move |ctx| {
-                                ctx.step("Downloading");
-                                selfinstall::apply_update(&r2, |p| ctx.progress(p))?;
-                                Ok("Updated: restarting".into())
-                            }));
+                            self.update_self(rel.clone());
                             return Outcome::Close;
                         }
                         if ui.button("Not now").clicked() {
@@ -479,7 +473,7 @@ impl Gui {
             });
         });
         ui.label(format!("In use: {} ({})", self.rt.dir.display(), self.rt_version.clone().unwrap_or_else(|| "not installed".into())));
-        ui.checkbox(&mut self.settings.auto_update_runtime, "Install wine-uwp updates when UWP Launcher starts");
+        ui.checkbox(&mut self.settings.auto_update_runtime, "Install wine-uwp updates automatically");
         ui.add_space(6.0);
         ui.label(RichText::new("Appearance").strong());
         let before = self.settings.theme;
@@ -494,7 +488,8 @@ impl Gui {
         }
         ui.add_space(6.0);
         ui.label(RichText::new("UWP Launcher").strong());
-        ui.checkbox(&mut self.settings.check_self_updates, "Check for new versions of UWP Launcher");
+        ui.checkbox(&mut self.settings.auto_update_self, "Install new versions of UWP Launcher and restart into them");
+        ui.weak("Off: you're asked first. Updates happen when UWP Launcher (or a game from its launchers) starts.");
         ui.checkbox(&mut self.settings.show_hidden, "Show hidden apps in the library");
         ui.label(format!("Version {}", selfinstall::VERSION));
         ui.horizontal(|ui| {

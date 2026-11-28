@@ -95,6 +95,12 @@ pub fn install(ctx: &Ctx, rt: &Runtime, tag: &str) -> Result<String, String> {
     if !rt.managed {
         return Err("a custom wine-uwp folder is set in Settings: it isn't updated by UWP Launcher".into());
     }
+    let _lock = UpdateLock::take(ctx);
+    if rt.installed() && rt.installed_tag().as_deref() == Some(tag) {
+        // another UWP Launcher (a game's launcher, say) installed it while this one waited
+        ctx.ui(crate::jobs::UiEvent::RuntimeReady);
+        return Ok(format!("wine-uwp {tag} is installed"));
+    }
     crate::play::wait_until_idle(ctx);
     let cache = paths::gui_cache();
     let archive = cache.join(format!("wine-uwp-{tag}.tar.gz"));
@@ -119,6 +125,41 @@ pub fn install(ctx: &Ctx, rt: &Runtime, tag: &str) -> Result<String, String> {
     ctx.ui(crate::jobs::UiEvent::RuntimeReady);
     ctx.ui(crate::jobs::UiEvent::RefreshApps { select: None });
     Ok(format!("wine-uwp {tag} is installed"))
+}
+
+fn lock_path() -> PathBuf {
+    paths::gui_data().join("updating-wine-uwp.lock")
+}
+
+/// The pid of a UWP Launcher updating wine-uwp now, if one is.
+pub fn update_in_progress() -> Option<i32> {
+    let pid: i32 = std::fs::read_to_string(lock_path()).ok()?.trim().parse().ok()?;
+    (pid > 0 && pid != std::process::id() as i32 && unsafe { libc::kill(pid, 0) } == 0).then_some(pid)
+}
+
+/// Held while wine-uwp is replaced: games started from launchers (`--run`) wait for it, and so does a second
+/// UWP Launcher's update.
+struct UpdateLock;
+
+impl UpdateLock {
+    fn take(ctx: &Ctx) -> UpdateLock {
+        let mut said = false;
+        while update_in_progress().is_some() {
+            if !said {
+                ctx.step("Waiting for another UWP Launcher to finish updating wine-uwp");
+                said = true;
+            }
+            std::thread::sleep(std::time::Duration::from_secs(1));
+        }
+        let _ = util::write_atomic(&lock_path(), format!("{}\n", std::process::id()).as_bytes());
+        UpdateLock
+    }
+}
+
+impl Drop for UpdateLock {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(lock_path());
+    }
 }
 
 /// Unpack GitHub's source archive (one top-level folder) into `dest`, without that folder.

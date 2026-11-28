@@ -1,9 +1,11 @@
-# UWP Launcher
+# <img src="docs/icon.png" width="40" align="top" alt=""> UWP Launcher
 
 A game library for **UWP (Microsoft Store) apps and games on Linux**, run with [wine-uwp](https://github.com/geoffwoollams/wine-uwp). It installs and updates wine-uwp for you, sets apps up from package files, folders or install discs, and starts them with their play time kept.
 
+![UWP Launcher's library, with Halo Wars 2 selected](docs/screenshot.png)
+
 - **One file, no installer.** Download `wine-uwp-gui-x86_64` from the [releases](https://github.com/geoffwoollams/wine-uwp-gui/releases), make it executable and run it. It offers to put itself in your applications menu under **Games** (beside Lutris and Heroic) and to open `.appx`, `.msix` and bundle files. Nothing needs root, and it runs on any x86-64 distribution with glibc 2.29 or later. wine-uwp itself needs a 2025-or-newer distribution and a Vulkan GPU.
-- **wine-uwp is downloaded and kept up to date** on start, with a progress bar, unless a game is running. No git needed: the release's scripts come from GitHub's source archive, its build from the release.
+- **Everything stays up to date by itself.** On start, UWP Launcher installs a new wine-uwp release (no git needed: the release's scripts come from GitHub's source archive, its build from the release) and a new version of itself, then restarts into it. While that runs the window shows the progress and takes no input, so nothing can start on a half-updated Wine; an update waits for running games to close. Starting a game from a menu launcher or Steam updates the same way first (checked at most once an hour), then starts the game. Either can be switched to asking first in Settings.
 - **The library**: every app set up, with its icon and artwork, play time and last played, in a grid or a list, searchable and sortable.
 - **The sidebar**: the selected app's artwork, title, publisher, version, install size, saves size, play time, Play/Stop, its folders, the last log and crash backtrace, and a "Copy problem report" for bug reports.
 - **Install** from a package file (`.appx`, `.msix`, `.appxbundle`, `.msixbundle`), an unpacked package folder, an **ISO** (mounted without root; its installer runs in a prefix of its own under `~/Games/<game>`, and what it installed is found from new package folders or its shortcuts, skipping uninstallers), or from **games already on this PC** (Lutris prefixes, `~/Games/UWP`). Drag and drop works too.
@@ -12,7 +14,6 @@ A game library for **UWP (Microsoft Store) apps and games on Linux**, run with [
 - **Missing frameworks**: wine-uwp downloads the public ones (VC++ runtime, .NET Native 2.2, WinUI 2.8). What only a Windows PC has, such as `mrt100.dll`, is named on the app with an import button.
 - **Launchers and Steam**: a menu and desktop launcher per app, and **Add to Steam** as a non-Steam game with the app's artwork (for Big Picture and Steam Deck-style use; the native Steam, closed while adding).
 - **Uninstall**: removes what wine-uwp made for the app; its saves only if you tick it, and the game's own install prefix only if you tick that too (never the shared one).
-- **Self-update**: it checks for a new version, asks, replaces itself and restarts.
 - **Light and dark**: it follows the desktop, or a choice in Settings. The wine-uwp version in use shows at the bottom right.
 
 ## Command line
@@ -47,17 +48,6 @@ Builds run in Docker, so nothing but Docker is needed on the host; the binary is
 scripts/build.sh                # release build: target/x86_64-unknown-linux-gnu/release/wine-uwp-gui
 scripts/build.sh test --release # the tests
 ```
-
-## Releasing
-
-Raise `version` in `Cargo.toml`, commit, then:
-
-```bash
-scripts/package-release.sh
-gh release create v0.1.0 --title "UWP Launcher 0.1.0" dist/wine-uwp-gui-x86_64 dist/wine-uwp-gui-x86_64.sha256 --notes-file dist/NOTES.md
-```
-
-The asset names stay the same in every release: self-update looks for them.
 
 ## Licence
 

@@ -166,6 +166,8 @@ impl Gui {
     fn item_interaction(&mut self, resp: &egui::Response, a: &App) {
         if resp.clicked() {
             self.selected = Some(a.name.clone());
+            self.settings.last_selected = Some(a.name.clone());
+            self.settings.save();
         }
         if resp.double_clicked() && !a.broken() {
             self.play(a);
