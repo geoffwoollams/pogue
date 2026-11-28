@@ -17,6 +17,7 @@ mod settings;
 mod sizes;
 mod steam;
 mod ui;
+mod updates;
 mod util;
 
 use std::path::PathBuf;
@@ -93,6 +94,11 @@ fn main() {
                     }
                     std::thread::sleep(std::time::Duration::from_millis(100));
                 }
+            }
+            "--write-icon" => {
+                let Some(f) = args.next() else { std::process::exit(2) };
+                std::fs::write(&f, icon::png()).expect("write icon");
+                return;
             }
             "--update-wine-uwp" => std::process::exit(update_runtime_cli()),
             "--install" => files.extend(args.next().map(PathBuf::from)),

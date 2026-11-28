@@ -34,6 +34,16 @@ fn quick_app(pkg: &str) -> Option<App> {
 pub fn main(pkg: &str, from_gui: bool) -> i32 {
     let settings = Settings::load();
     let rt = Runtime::current(&settings);
+    // started from a launcher or Steam: update first, as the library would (the library does it itself)
+    if !from_gui {
+        let title = quick_app(pkg).map(|a| a.title().to_string()).unwrap_or_else(|| pkg.to_string());
+        if crate::updates::before_run(&settings, &rt, &title) {
+            if let Some(exe) = crate::selfinstall::exe_path() {
+                crate::selfinstall::restart(&exe);
+            }
+        }
+    }
+    let rt = Runtime::current(&settings);
     if !rt.installed() {
         if !from_gui {
             show_error("wine-uwp isn't installed".into(),

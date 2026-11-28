@@ -36,7 +36,7 @@ pub fn dev_build() -> bool {
 }
 
 pub fn is_installed() -> bool {
-    paths::installed_exe().exists() && desktop_file().exists()
+    paths::installed_exe().exists() && std::fs::read_to_string(desktop_file()).map(|t| !t.contains("NoDisplay=true")).unwrap_or(false)
 }
 
 pub fn running_installed_copy() -> bool {
@@ -78,9 +78,10 @@ pub fn write_menu_entry(exe: &Path) -> Result<(), String> {
     let entry = format!(
         "[Desktop Entry]\nType=Application\nName=UWP Launcher\nGenericName=Game Launcher\n\
          Comment=Install and play UWP (Microsoft Store) apps and games with wine-uwp\n\
-         Exec={} %F\nIcon={APP_ID}\nTerminal=false\nCategories=Game;\nKeywords=uwp;appx;msix;wine;xbox;store;\n\
+         Exec={} %F\nIcon={}\nTerminal=false\nCategories=Game;\nKeywords=uwp;appx;msix;wine;xbox;store;\n\
          MimeType={};\nStartupWMClass={APP_ID}\nStartupNotify=true\n",
         util::desktop_quote(&exe.to_string_lossy()),
+        icon_file().display(),
         mimes.join(";")
     );
     util::write_atomic(&desktop_file(), entry.as_bytes()).map_err(|e| e.to_string())?;
@@ -165,6 +166,22 @@ fn refresh_caches() {
     }
 }
 
+/// Wayland desktops take a window's icon from the desktop entry named after its app id, not from the window. A
+/// development build gets a hidden entry (with the icon) so its window shows the right one; installing writes the
+/// real entry over it.
+pub fn write_dev_entry() {
+    if !dev_build() || is_installed() {
+        return;
+    }
+    let Some(exe) = exe_path() else { return };
+    let _ = util::write_atomic(&icon_file(), &icon::png());
+    let entry = format!("[Desktop Entry]\nType=Application\nName=UWP Launcher (development build)\nExec={}\nIcon={}\n\
+                         NoDisplay=true\nTerminal=false\nStartupWMClass={APP_ID}\n", util::desktop_quote(&exe.to_string_lossy()),
+                        icon_file().display());
+    let _ = util::write_atomic(&desktop_file(), entry.as_bytes());
+    refresh_caches();
+}
+
 /// Remove UWP Launcher from the menu (and its binary). Games, wine-uwp and its data stay.
 pub fn uninstall() -> Result<(), String> {
     for f in [desktop_file(), icon_file(), mime_file(), paths::installed_exe()] {
@@ -187,9 +204,20 @@ pub fn check_update() -> Result<Option<github::Release>, String> {
     }
 }
 
+/// This binary's path. After an update has replaced the file, /proc/self/exe says "<path> (deleted)": that suffix
+/// is dropped, so a restart starts the new file.
+pub fn exe_path() -> Option<PathBuf> {
+    let p = std::env::current_exe().ok()?;
+    let s = p.to_string_lossy();
+    Some(PathBuf::from(s.strip_suffix(" (deleted)").unwrap_or(&s)))
+}
+
 /// Can this binary replace itself?
 pub fn can_self_update() -> bool {
-    let Ok(cur) = std::env::current_exe() else { return false };
+    if dev_build() {
+        return false;
+    }
+    let Some(cur) = exe_path() else { return false };
     let Some(dir) = cur.parent() else { return false };
     let c = std::ffi::CString::new(dir.to_string_lossy().as_bytes()).unwrap_or_default();
     unsafe { libc::access(c.as_ptr(), libc::W_OK) == 0 }
@@ -201,7 +229,7 @@ pub fn apply_update(r: &github::Release, mut progress: impl FnMut(Option<f32>)) 
     let asset = r.asset(ASSET).ok_or("the release has no binary")?;
     let sum = r.asset(&format!("{ASSET}.sha256")).ok_or("the release has no checksum")?;
     let expected = github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?).ok_or("unreadable checksum")?;
-    let cur = std::env::current_exe().map_err(|e| e.to_string())?;
+    let cur = exe_path().ok_or("can't tell where UWP Launcher is")?;
     let dir = cur.parent().ok_or("bad path")?;
     let tmp = dir.join(".wine-uwp-gui.download");
     github::download(&asset.browser_download_url, &tmp, |p, _| progress(p))?;
@@ -215,10 +243,12 @@ pub fn apply_update(r: &github::Release, mut progress: impl FnMut(Option<f32>)) 
     Ok(cur)
 }
 
-/// Replace this process with the binary at `exe` (after an update), with the same arguments.
+/// Replace this process with the binary at `exe` (after an update). The library restarts without its arguments
+/// (files it was opened with were offered already); `--run` restarts with them, to start its game.
 pub fn restart(exe: &Path) -> ! {
     use std::os::unix::process::CommandExt;
     let args: Vec<String> = std::env::args().skip(1).collect();
+    let args: Vec<String> = if args.first().map(|a| a == "--run").unwrap_or(false) { args } else { Vec::new() };
     let err = Command::new(exe).args(args).exec();
     eprintln!("couldn't restart: {err}");
     std::process::exit(1)
