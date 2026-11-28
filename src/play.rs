@@ -84,7 +84,7 @@ pub fn stop(key: &str) {
 /// Start a game from the GUI: a detached `--run` process, so it keeps running (and keeps time) if the GUI closes.
 pub fn start(app: &App) -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-    Command::new(exe)
+    util::restore_env(&mut Command::new(exe))
         .args(["--run", &app.name, "--from-gui"])
         .stdin(Stdio::null())
         .stdout(Stdio::null())

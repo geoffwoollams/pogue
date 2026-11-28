@@ -249,7 +249,7 @@ pub fn restart(exe: &Path) -> ! {
     use std::os::unix::process::CommandExt;
     let args: Vec<String> = std::env::args().skip(1).collect();
     let args: Vec<String> = if args.first().map(|a| a == "--run").unwrap_or(false) { args } else { Vec::new() };
-    let err = Command::new(exe).args(args).exec();
+    let err = util::restore_env(&mut Command::new(exe)).args(args).exec();
     eprintln!("couldn't restart: {err}");
     std::process::exit(1)
 }

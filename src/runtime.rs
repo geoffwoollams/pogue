@@ -32,6 +32,7 @@ impl Runtime {
     /// A wine-uwp script, run with bash, with launchers it makes pointing at UWP Launcher's --run.
     pub fn command(&self, script: &str) -> Command {
         let mut c = Command::new("bash");
+        util::restore_env(&mut c);
         c.arg(self.script(script));
         c.env("UWP_LAUNCHER_EXEC", format!("{} --run", util::desktop_quote(&paths::launcher_exe().to_string_lossy())));
         c
