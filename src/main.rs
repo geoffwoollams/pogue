@@ -110,6 +110,14 @@ fn main() {
             s => files.push(PathBuf::from(s)),
         }
     }
+    // winit has no file drag and drop on Wayland (only on X11): the library window runs through XWayland, as Wine
+    // does. UWP_GUI_WAYLAND=1 keeps it native. Programs it starts get WAYLAND_DISPLAY back (util::restore_env).
+    if std::env::var_os("UWP_GUI_WAYLAND").is_none() && std::env::var_os("DISPLAY").is_some() {
+        if let Some(w) = std::env::var_os("WAYLAND_DISPLAY") {
+            std::env::set_var("UWP_GUI_SAVED_WAYLAND_DISPLAY", w);
+            std::env::remove_var("WAYLAND_DISPLAY");
+        }
+    }
     let files: Vec<PathBuf> = files.into_iter().map(|f| std::fs::canonicalize(&f).unwrap_or(f)).collect();
     if ipc::forward(&files) {
         return;
