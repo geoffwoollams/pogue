@@ -1,0 +1,478 @@
+//! Installing from an ISO: mount it without root, find what is on it, run its installer in a new prefix, and find
+//! what the installer installed.
+use crate::install::{self, PackageInfo};
+use crate::jobs::{Ctx, UiEvent};
+use crate::runtime::Runtime;
+use crate::{lnk, paths, util};
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum MountKind {
+    /// udisksctl loop-setup and mount: `loop_dev` is the loop device.
+    Udisks { loop_dev: String },
+    Fuse,
+    /// Unpacked into the cache with 7z or bsdtar: nothing to unmount, a folder to delete.
+    Extracted,
+}
+
+#[derive(Debug, Clone)]
+pub struct Mount {
+    pub iso: PathBuf,
+    pub dir: PathBuf,
+    pub kind: MountKind,
+}
+
+impl Mount {
+    /// What state.json remembers, to clean up after a crash: "udisks:<dev>", "fuse:<dir>" or "extract:<dir>".
+    pub fn record(&self) -> String {
+        match &self.kind {
+            MountKind::Udisks { loop_dev } => format!("udisks:{loop_dev}"),
+            MountKind::Fuse => format!("fuse:{}", self.dir.display()),
+            MountKind::Extracted => format!("extract:{}", self.dir.display()),
+        }
+    }
+}
+
+fn output(cmd: &mut Command) -> Result<String, String> {
+    let o = cmd.stdin(std::process::Stdio::null()).output().map_err(|e| e.to_string())?;
+    let text = format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr));
+    if o.status.success() { Ok(text) } else { Err(text.trim().to_string()) }
+}
+
+pub fn mount(ctx: &Ctx, iso: &Path) -> Result<Mount, String> {
+    let mut why = Vec::new();
+    if util::have("udisksctl") {
+        ctx.step("Mounting the ISO with udisks");
+        match output(Command::new("udisksctl").args(["loop-setup", "-r", "--no-user-interaction", "-f"]).arg(iso)) {
+            Ok(text) => {
+                // "Mapped file /x.iso as /dev/loop12."
+                if let Some(dev) = text.split_whitespace().find(|w| w.starts_with("/dev/loop")).map(|w| w.trim_end_matches('.').to_string()) {
+                    // the desktop may auto-mount it; else mount it ourselves
+                    std::thread::sleep(std::time::Duration::from_millis(800));
+                    let mounted = mount_point_of(&dev).or_else(|| {
+                        output(Command::new("udisksctl").args(["mount", "--no-user-interaction", "-b", &dev])).ok()?;
+                        mount_point_of(&dev)
+                    });
+                    match mounted {
+                        Some(dir) => return Ok(Mount { iso: iso.into(), dir, kind: MountKind::Udisks { loop_dev: dev } }),
+                        None => {
+                            let _ = output(Command::new("udisksctl").args(["loop-delete", "-b", &dev]));
+                            why.push("udisks set up a loop device but couldn't mount it".to_string());
+                        }
+                    }
+                } else {
+                    why.push(format!("udisksctl said: {}", text.trim()));
+                }
+            }
+            Err(e) => why.push(format!("udisks: {e}")),
+        }
+    } else {
+        why.push("udisksctl isn't installed".into());
+    }
+    let dir = paths::gui_cache().join("mnt").join(util::slug(&iso.file_stem().unwrap_or_default().to_string_lossy()));
+    if util::have("fuseiso") {
+        ctx.step("Mounting the ISO with fuseiso");
+        let _ = std::fs::create_dir_all(&dir);
+        match output(Command::new("fuseiso").arg(iso).arg(&dir)) {
+            Ok(_) => return Ok(Mount { iso: iso.into(), dir, kind: MountKind::Fuse }),
+            Err(e) => why.push(format!("fuseiso: {e}")),
+        }
+    }
+    for tool in ["7z", "bsdtar"] {
+        if !util::have(tool) {
+            continue;
+        }
+        let size = iso.metadata().map(|m| m.len()).unwrap_or(0);
+        if free_space(&paths::gui_cache()) < size + (1 << 30) {
+            why.push(format!("not enough free space in {} to unpack it", paths::gui_cache().display()));
+            break;
+        }
+        ctx.step(format!("Unpacking the ISO with {tool} (it couldn't be mounted)"));
+        let dir = paths::gui_cache().join("iso").join(util::slug(&iso.file_stem().unwrap_or_default().to_string_lossy()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        let mut cmd = Command::new(tool);
+        if tool == "7z" {
+            cmd.arg("x").arg("-y").arg(format!("-o{}", dir.display())).arg(iso);
+        } else {
+            cmd.arg("-xf").arg(iso).arg("-C").arg(&dir);
+        }
+        match ctx.run(&mut cmd) {
+            Ok(0) => return Ok(Mount { iso: iso.into(), dir, kind: MountKind::Extracted }),
+            Ok(rc) => why.push(format!("{tool} failed (exit status {rc})")),
+            Err(e) => why.push(e),
+        }
+    }
+    Err(format!("couldn't open the ISO: {}. Installing udisks2 (or fuseiso, or 7-Zip) helps.", why.join("; ")))
+}
+
+fn mount_point_of(dev: &str) -> Option<PathBuf> {
+    let mounts = std::fs::read_to_string("/proc/self/mounts").ok()?;
+    for line in mounts.lines() {
+        let mut f = line.split_whitespace();
+        if f.next()? == dev {
+            // /proc/mounts escapes spaces as \040
+            return Some(PathBuf::from(f.next()?.replace("\\040", " ")));
+        }
+    }
+    None
+}
+
+fn free_space(p: &Path) -> u64 {
+    let _ = std::fs::create_dir_all(p);
+    let c = std::ffi::CString::new(p.to_string_lossy().as_bytes()).unwrap_or_default();
+    let mut s: libc::statvfs = unsafe { std::mem::zeroed() };
+    if unsafe { libc::statvfs(c.as_ptr(), &mut s) } != 0 {
+        return u64::MAX;
+    }
+    s.f_bavail as u64 * s.f_frsize as u64
+}
+
+pub fn unmount(m: &Mount) {
+    unmount_record(&m.record());
+}
+
+/// Undo a mount from its record (also used on start for leftovers).
+pub fn unmount_record(rec: &str) {
+    if let Some(dev) = rec.strip_prefix("udisks:") {
+        let _ = output(Command::new("udisksctl").args(["unmount", "--no-user-interaction", "-b", dev]));
+        let _ = output(Command::new("udisksctl").args(["loop-delete", "--no-user-interaction", "-b", dev]));
+    } else if let Some(dir) = rec.strip_prefix("fuse:") {
+        let _ = output(Command::new("fusermount").arg("-u").arg(dir));
+        let _ = std::fs::remove_dir(dir);
+    } else if let Some(dir) = rec.strip_prefix("extract:") {
+        let dir = PathBuf::from(dir);
+        // only our own cache folder
+        if dir.starts_with(paths::gui_cache().join("iso")) {
+            let _ = std::fs::remove_dir_all(dir);
+        }
+    }
+}
+
+/// What is on a disc.
+#[derive(Debug, Clone)]
+pub struct Inspection {
+    pub mount: Mount,
+    pub label: String,
+    /// Package files on the disc (.appx/.msix and bundles).
+    pub packages: Vec<(PathBuf, PackageInfo)>,
+    /// Unpacked package folders on the disc.
+    pub folders: Vec<(PathBuf, PackageInfo)>,
+    /// Installer programs, the likeliest first.
+    pub installers: Vec<PathBuf>,
+}
+
+pub fn inspect(ctx: &Ctx, iso: &Path) -> Result<Inspection, String> {
+    let mount = mount(ctx, iso)?;
+    ctx.step("Looking at what is on the disc");
+    let root = mount.dir.clone();
+    let label = root.file_name().map(|n| n.to_string_lossy().to_string()).filter(|n| !n.is_empty())
+        .unwrap_or_else(|| iso.file_stem().unwrap_or_default().to_string_lossy().to_string());
+    let mut packages = Vec::new();
+    let mut folders = Vec::new();
+    let mut exes = Vec::new();
+    walk(&root, 3, &mut |p| {
+        if install::is_package_file(p) {
+            if let Ok(i) = install::inspect_package_file(p) {
+                packages.push((p.to_path_buf(), i));
+            }
+        } else if p.file_name().map(|n| n.eq_ignore_ascii_case("AppxManifest.xml")).unwrap_or(false) {
+            let dir = p.parent().unwrap().to_path_buf();
+            if let Some(i) = install::inspect_folder(&dir) {
+                folders.push((dir, i));
+            }
+        } else if p.extension().map(|e| e.eq_ignore_ascii_case("exe")).unwrap_or(false) {
+            exes.push(p.to_path_buf());
+        }
+    });
+    let installers = rank_installers(&root, exes);
+    if packages.is_empty() && folders.is_empty() && installers.is_empty() {
+        unmount(&mount);
+        return Err("there is no package and no installer program on this disc".into());
+    }
+    Ok(Inspection { mount, label, packages, folders, installers })
+}
+
+fn walk(dir: &Path, depth: usize, f: &mut dyn FnMut(&Path)) {
+    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    let mut entries: Vec<_> = rd.flatten().collect();
+    entries.sort_by_key(|e| e.file_name());
+    for e in entries {
+        let p = e.path();
+        match e.file_type() {
+            Ok(t) if t.is_dir() => {
+                if depth > 0 {
+                    walk(&p, depth - 1, f)
+                }
+            }
+            Ok(_) => f(&p),
+            _ => {}
+        }
+    }
+}
+
+/// autorun.inf's open= first, then setup/install programs near the root, then the other programs at the root.
+fn rank_installers(root: &Path, exes: Vec<PathBuf>) -> Vec<PathBuf> {
+    let mut out: Vec<PathBuf> = Vec::new();
+    if let Some(autorun) = std::fs::read_dir(root).ok().and_then(|rd| rd.flatten().find(|e| e.file_name().to_string_lossy().eq_ignore_ascii_case("autorun.inf"))) {
+        if let Ok(text) = std::fs::read(autorun.path()) {
+            let text = String::from_utf8_lossy(&text);
+            for line in text.lines() {
+                let l = line.trim();
+                if l.len() > 5 && l[..5].eq_ignore_ascii_case("open=") {
+                    let target = l[5..].trim().trim_matches('"').split(" /").next().unwrap_or("").replace('\\', "/");
+                    if let Some(p) = exes.iter().find(|e| e.strip_prefix(root).map(|r| r.to_string_lossy().eq_ignore_ascii_case(&target)).unwrap_or(false)) {
+                        out.push(p.clone());
+                    }
+                }
+            }
+        }
+    }
+    let score = |p: &PathBuf| {
+        let name = p.file_name().unwrap_or_default().to_string_lossy().to_lowercase();
+        let depth = p.strip_prefix(root).map(|r| r.components().count()).unwrap_or(9);
+        let named = if name.starts_with("setup") { 0 } else if name.starts_with("install") { 1 } else if name.contains("setup") || name.contains("install") { 2 } else { 3 };
+        if name.contains("unins") || name.starts_with("vc_redist") || name.starts_with("vcredist") || name.starts_with("dxsetup") || name.contains("dotnet") {
+            return (9, depth);
+        }
+        (named, depth)
+    };
+    let mut rest: Vec<PathBuf> = exes.into_iter().filter(|e| !out.contains(e)).filter(|e| score(e).0 < 9).collect();
+    rest.sort_by_key(|e| score(e));
+    // programs deep inside redistributable folders are rarely what to run
+    rest.retain(|e| score(e).1 <= 2 || score(e).0 <= 1);
+    out.extend(rest);
+    out
+}
+
+/// A snapshot of a prefix before the installer runs: every manifest folder and shortcut, and drive_c's folders.
+#[derive(Default)]
+struct Snapshot {
+    manifests: BTreeSet<PathBuf>,
+    links: BTreeSet<PathBuf>,
+    top: BTreeSet<PathBuf>,
+}
+
+fn link_dirs(prefix: &Path) -> Vec<PathBuf> {
+    let mut v = Vec::new();
+    let users = prefix.join("drive_c/users");
+    if let Ok(rd) = std::fs::read_dir(&users) {
+        for e in rd.flatten() {
+            v.push(e.path().join("Desktop"));
+            v.push(e.path().join("AppData/Roaming/Microsoft/Windows/Start Menu"));
+        }
+    }
+    v.push(prefix.join("drive_c/ProgramData/Microsoft/Windows/Start Menu"));
+    v
+}
+
+fn top_dirs(prefix: &Path) -> BTreeSet<PathBuf> {
+    let mut s = BTreeSet::new();
+    let c = prefix.join("drive_c");
+    for base in [c.clone(), c.join("Program Files"), c.join("Program Files (x86)"), c.join("Games")] {
+        if let Ok(rd) = std::fs::read_dir(&base) {
+            for e in rd.flatten() {
+                if e.file_type().map(|t| t.is_dir()).unwrap_or(false) {
+                    s.insert(e.path());
+                }
+            }
+        }
+    }
+    s
+}
+
+fn snapshot(prefix: &Path) -> Snapshot {
+    let mut s = Snapshot::default();
+    let mut found = Vec::new();
+    install::find_manifests(&prefix.join("drive_c"), 6, &mut found);
+    s.manifests = found.into_iter().collect();
+    for d in link_dirs(prefix) {
+        walk(&d, 4, &mut |p| {
+            if p.extension().map(|e| e.eq_ignore_ascii_case("lnk")).unwrap_or(false) {
+                s.links.insert(p.to_path_buf());
+            }
+        });
+    }
+    s.top = top_dirs(prefix);
+    s
+}
+
+/// A Windows path in a prefix as a Linux path, matching each part regardless of case as Windows does.
+pub fn unix_path(prefix: &Path, win: &str) -> Option<PathBuf> {
+    let win = win.trim().trim_matches('"');
+    let (drive, rest) = win.split_once(":\\").or_else(|| win.split_once(":/"))?;
+    let mut p = prefix.join("dosdevices").join(format!("{}:", drive.to_lowercase()));
+    if !p.exists() {
+        if drive.eq_ignore_ascii_case("c") { p = prefix.join("drive_c") } else { return None }
+    }
+    for part in rest.split(['\\', '/']).filter(|s| !s.is_empty()) {
+        let next = std::fs::read_dir(&p).ok()?.flatten().find(|e| e.file_name().to_string_lossy().eq_ignore_ascii_case(part))?;
+        p = next.path();
+    }
+    Some(p)
+}
+
+/// The nearest folder at or above `p` (inside drive_c) holding AppxManifest.xml.
+fn manifest_above(prefix: &Path, p: &Path) -> Option<PathBuf> {
+    let stop = prefix.join("drive_c");
+    let mut d = if p.is_dir() { p.to_path_buf() } else { p.parent()?.to_path_buf() };
+    while d.starts_with(&stop) && d != stop {
+        if d.join("AppxManifest.xml").is_file() {
+            return Some(d);
+        }
+        d = d.parent()?.to_path_buf();
+    }
+    None
+}
+
+#[derive(Debug, Clone)]
+pub struct Candidate {
+    pub dir: PathBuf,
+    pub info: PackageInfo,
+    /// How it was found, for the dialog: "new package folder", "from the shortcut X".
+    pub how: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct Installed {
+    pub prefix: PathBuf,
+    pub title: String,
+    pub candidates: Vec<Candidate>,
+    pub launcher: bool,
+}
+
+fn is_unwanted_dir(p: &Path) -> bool {
+    let s = p.to_string_lossy().to_lowercase();
+    s.contains("uninstall") || s.contains("redist") || s.contains("directx")
+}
+
+/// What the installer added, likeliest first. Shortcuts named like uninstallers (and readmes, web links) are skipped.
+fn detect(prefix: &Path, before: &Snapshot) -> Vec<Candidate> {
+    let after = snapshot(prefix);
+    let mut out: Vec<Candidate> = Vec::new();
+    let push = |dir: PathBuf, how: String, out: &mut Vec<Candidate>| {
+        if out.iter().any(|c| c.dir == dir) || is_unwanted_dir(&dir) {
+            return;
+        }
+        if let Some(info) = install::inspect_folder(&dir) {
+            if let Ok(xml) = std::fs::read_to_string(dir.join("AppxManifest.xml")) {
+                if xml.contains("<Framework>true</Framework>") {
+                    return;
+                }
+            }
+            out.push(Candidate { dir, info, how });
+        }
+    };
+    // 1. new package folders, newest first
+    let mut new: Vec<PathBuf> = after.manifests.difference(&before.manifests).cloned().collect();
+    new.sort_by_key(|d| std::cmp::Reverse(d.join("AppxManifest.xml").metadata().and_then(|m| m.modified()).ok()));
+    for d in new {
+        push(d, "a new package folder".into(), &mut out);
+    }
+    // 2. new shortcuts
+    for l in after.links.difference(&before.links) {
+        let Ok(data) = std::fs::read(l) else { continue };
+        let Some(link) = lnk::parse(&data) else { continue };
+        let fname = l.file_name().unwrap_or_default().to_string_lossy().to_string();
+        if lnk::is_not_the_game(&fname, &link) {
+            continue;
+        }
+        for win in [link.target.as_deref(), link.working_dir.as_deref()].into_iter().flatten() {
+            if let Some(p) = unix_path(prefix, win) {
+                if let Some(d) = manifest_above(prefix, &p) {
+                    push(d, format!("the shortcut \"{}\"", fname.trim_end_matches(".lnk")), &mut out);
+                    break;
+                }
+            }
+        }
+    }
+    // 3. new top-level folders
+    for t in after.top.difference(&before.top) {
+        let mut found = Vec::new();
+        install::find_manifests(t, 4, &mut found);
+        for d in found {
+            push(d, format!("the new folder {}", t.file_name().unwrap_or_default().to_string_lossy()), &mut out);
+        }
+    }
+    out
+}
+
+/// Create the prefix, run the installer in it, and find what it installed. Unmounts the disc at the end.
+pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, prefix: &Path, title: &str, launcher: bool)
+    -> Result<String, String> {
+    let result = (|| -> Result<Vec<Candidate>, String> {
+        let bin = rt.wine_bin();
+        let env = |c: &mut Command| {
+            c.env("WINEPREFIX", prefix)
+                .env("WINEARCH", "win64")
+                .env("WINEDEBUG", "-all")
+                // no Linux menu entries for the installer's shortcuts: the launcher comes from setup-prefix.sh
+                .env("WINEDLLOVERRIDES", "winemenubuilder.exe=d;mscoree,mshtml=d")
+                .env("PATH", format!("{}:{}", bin.display(), std::env::var("PATH").unwrap_or_default()));
+        };
+        if !prefix.join("system.reg").exists() {
+            ctx.step(format!("Creating the Wine prefix {}", prefix.display()));
+            std::fs::create_dir_all(prefix).map_err(|e| e.to_string())?;
+            let mut c = Command::new(bin.join("wineboot"));
+            c.arg("-i");
+            env(&mut c);
+            ctx.run_ok(&mut c, "wineboot")?;
+            let mut c = Command::new(bin.join("wineserver"));
+            c.arg("-w");
+            env(&mut c);
+            let _ = ctx.run(&mut c);
+        }
+        let before = snapshot(prefix);
+        ctx.step(format!("Installer running: finish it in its own window ({})", exe.file_name().unwrap_or_default().to_string_lossy()));
+        let mut c = Command::new(bin.join("wine"));
+        c.arg(exe).current_dir(exe.parent().unwrap_or(&insp.mount.dir));
+        env(&mut c);
+        let rc = ctx.run(&mut c)?;
+        ctx.step("Waiting for the installer's programs to finish");
+        let mut c = Command::new(bin.join("wineserver"));
+        c.arg("-w");
+        env(&mut c);
+        let _ = ctx.run(&mut c);
+        if rc != 0 {
+            ctx.warning(format!("the installer exited with status {rc}"));
+        }
+        ctx.step("Looking for what it installed");
+        let candidates = detect(prefix, &before);
+        Ok(candidates)
+    })();
+    ctx.step("Unmounting the disc");
+    unmount(&insp.mount);
+    let candidates = result?;
+    let n = candidates.len();
+    ctx.ui(UiEvent::IsoInstalled(Installed { prefix: prefix.to_path_buf(), title: title.to_string(), candidates, launcher }));
+    Ok(match n {
+        0 => "The installer finished, but no UWP package was found: choose its folder".into(),
+        1 => "The installer finished".into(),
+        n => format!("The installer finished: {n} packages found"),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ranking() {
+        let root = PathBuf::from("/m");
+        let exes = vec![root.join("Redist/vc_redist.x64.exe"), root.join("game.exe"), root.join("Setup.exe"), root.join("deep/a/b/setup2.exe")];
+        let r = rank_installers(&root, exes);
+        assert_eq!(r[0], root.join("Setup.exe"));
+        assert!(!r.iter().any(|p| p.to_string_lossy().contains("vc_redist")));
+    }
+
+    #[test]
+    fn win_paths() {
+        let t = std::env::temp_dir().join(format!("uwp-iso-{}", std::process::id()));
+        std::fs::create_dir_all(t.join("drive_c/Games/Halo Wars 2")).unwrap();
+        assert_eq!(unix_path(&t, "C:\\games\\HALO WARS 2"), Some(t.join("drive_c/Games/Halo Wars 2")));
+        assert_eq!(unix_path(&t, "C:\\nope"), None);
+        std::fs::remove_dir_all(&t).unwrap();
+    }
+}

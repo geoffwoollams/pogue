@@ -1,0 +1,225 @@
+//! Installing UWP Launcher into the applications menu (Games), file associations for package files, and self-update.
+use crate::{github, icon, paths, util};
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+
+pub const REPO: &str = "geoffwoollams/wine-uwp-gui";
+pub const ASSET: &str = "wine-uwp-gui-x86_64";
+pub const APP_ID: &str = "wine-uwp-gui";
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// The package types UWP Launcher opens, with their file patterns. Package files are zip archives.
+pub const MIME_TYPES: [(&str, &str, &str); 4] = [
+    ("application/vnd.ms-appx", "*.appx", "UWP app package"),
+    ("application/x-msix", "*.msix", "MSIX app package"),
+    ("application/x-appxbundle", "*.appxbundle", "UWP app bundle"),
+    ("application/x-msixbundle", "*.msixbundle", "MSIX app bundle"),
+];
+
+fn desktop_file() -> PathBuf {
+    paths::applications().join(format!("{APP_ID}.desktop"))
+}
+fn icon_file() -> PathBuf {
+    paths::data_home().join("icons/hicolor/256x256/apps").join(format!("{APP_ID}.png"))
+}
+fn mime_file() -> PathBuf {
+    paths::data_home().join("mime/packages").join(format!("{APP_ID}.xml"))
+}
+
+/// Running from a source checkout (cargo's target/ inside the wine-uwp-gui repository): no first-start install offer
+/// and no self-update, which would replace the build.
+pub fn dev_build() -> bool {
+    let Ok(exe) = std::env::current_exe() else { return false };
+    exe.ancestors().skip(1).any(|d| {
+        std::fs::read_to_string(d.join("Cargo.toml")).map(|t| t.contains("name = \"wine-uwp-gui\"")).unwrap_or(false)
+    })
+}
+
+pub fn is_installed() -> bool {
+    paths::installed_exe().exists() && desktop_file().exists()
+}
+
+pub fn running_installed_copy() -> bool {
+    let cur = std::env::current_exe().ok().and_then(|p| std::fs::canonicalize(p).ok());
+    let inst = std::fs::canonicalize(paths::installed_exe()).ok();
+    cur.is_some() && cur == inst
+}
+
+fn quiet(cmd: &mut Command) {
+    let _ = cmd.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
+}
+
+fn copy_exe(to: &Path) -> Result<(), String> {
+    use std::os::unix::fs::PermissionsExt;
+    let cur = std::env::current_exe().map_err(|e| e.to_string())?;
+    if std::fs::canonicalize(&cur).ok() == std::fs::canonicalize(to).ok() {
+        return Ok(());
+    }
+    let dir = to.parent().ok_or("bad path")?;
+    std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    let tmp = dir.join(".wine-uwp-gui.new");
+    std::fs::copy(&cur, &tmp).map_err(|e| format!("couldn't copy UWP Launcher to {}: {e}", dir.display()))?;
+    std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o755)).map_err(|e| e.to_string())?;
+    std::fs::rename(&tmp, to).map_err(|e| e.to_string())
+}
+
+/// Copy this binary to ~/.local/share/wine-uwp-gui/bin and add the menu entry, icon and file associations.
+pub fn install() -> Result<(), String> {
+    let exe = paths::installed_exe();
+    copy_exe(&exe)?;
+    write_menu_entry(&exe)?;
+    Ok(())
+}
+
+/// The menu entry, icon and file associations (also refreshed by every start of the installed copy).
+pub fn write_menu_entry(exe: &Path) -> Result<(), String> {
+    util::write_atomic(&icon_file(), &icon::png()).map_err(|e| e.to_string())?;
+    let mimes: Vec<&str> = MIME_TYPES.iter().map(|m| m.0).collect();
+    let entry = format!(
+        "[Desktop Entry]\nType=Application\nName=UWP Launcher\nGenericName=Game Launcher\n\
+         Comment=Install and play UWP (Microsoft Store) apps and games with wine-uwp\n\
+         Exec={} %F\nIcon={APP_ID}\nTerminal=false\nCategories=Game;\nKeywords=uwp;appx;msix;wine;xbox;store;\n\
+         MimeType={};\nStartupWMClass={APP_ID}\nStartupNotify=true\n",
+        util::desktop_quote(&exe.to_string_lossy()),
+        mimes.join(";")
+    );
+    util::write_atomic(&desktop_file(), entry.as_bytes()).map_err(|e| e.to_string())?;
+    let mut xml = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<mime-info xmlns=\"http://www.freedesktop.org/standards/shared-mime-info\">\n");
+    for (t, glob, comment) in MIME_TYPES {
+        xml += &format!("  <mime-type type=\"{t}\">\n    <comment>{comment}</comment>\n    <sub-class-of type=\"application/zip\"/>\n    \
+                         <glob pattern=\"{glob}\" weight=\"60\"/>\n    <icon name=\"{APP_ID}\"/>\n  </mime-type>\n");
+    }
+    xml += "</mime-info>\n";
+    util::write_atomic(&mime_file(), xml.as_bytes()).map_err(|e| e.to_string())?;
+    refresh_caches();
+    set_defaults(&mimes);
+    Ok(())
+}
+
+/// Make UWP Launcher the default for its types in ~/.config/mimeapps.list (xdg-mime loses the first entry it
+/// writes into a new file on some desktops, so the file is edited directly). Other entries are kept.
+fn set_defaults(mimes: &[&str]) {
+    let file = paths::config_home().join("mimeapps.list");
+    let text = std::fs::read_to_string(&file).unwrap_or_default();
+    let desktop = format!("{APP_ID}.desktop");
+    let mut out: Vec<String> = Vec::new();
+    let mut section = String::new();
+    let mut done = false;
+    let entries = |out: &mut Vec<String>| {
+        for m in mimes {
+            out.push(format!("{m}={desktop};"));
+        }
+    };
+    for line in text.lines() {
+        let t = line.trim();
+        if t.starts_with('[') {
+            if section == "[Default Applications]" && !done {
+                entries(&mut out);
+                done = true;
+            }
+            section = t.to_string();
+        } else if section == "[Default Applications]" && mimes.iter().any(|m| t.starts_with(&format!("{m}="))) {
+            continue; // replaced below
+        }
+        out.push(line.to_string());
+    }
+    if section == "[Default Applications]" && !done {
+        entries(&mut out);
+        done = true;
+    }
+    if !done {
+        if !out.is_empty() && !out.last().map(|l| l.is_empty()).unwrap_or(true) {
+            out.push(String::new());
+        }
+        out.push("[Default Applications]".into());
+        entries(&mut out);
+    }
+    out.push(String::new());
+    let _ = util::write_atomic(&file, out.join("\n").trim_end().to_string().add_newline().as_bytes());
+}
+
+trait AddNewline {
+    fn add_newline(self) -> String;
+}
+impl AddNewline for String {
+    fn add_newline(mut self) -> String {
+        self.push('\n');
+        self
+    }
+}
+
+fn refresh_caches() {
+    if util::have("update-mime-database") {
+        quiet(Command::new("update-mime-database").arg(paths::data_home().join("mime")));
+    }
+    if util::have("update-desktop-database") {
+        quiet(Command::new("update-desktop-database").arg(paths::applications()));
+    }
+    if util::have("gtk-update-icon-cache") {
+        quiet(Command::new("gtk-update-icon-cache").args(["-f", "-t"]).arg(paths::data_home().join("icons/hicolor")));
+    }
+    if util::have("kbuildsycoca6") {
+        quiet(&mut Command::new("kbuildsycoca6"));
+    } else if util::have("kbuildsycoca5") {
+        quiet(&mut Command::new("kbuildsycoca5"));
+    }
+}
+
+/// Remove UWP Launcher from the menu (and its binary). Games, wine-uwp and its data stay.
+pub fn uninstall() -> Result<(), String> {
+    for f in [desktop_file(), icon_file(), mime_file(), paths::installed_exe()] {
+        match std::fs::remove_file(&f) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(format!("{}: {e}", f.display())),
+            _ => {}
+        }
+    }
+    refresh_caches();
+    Ok(())
+}
+
+/// A newer UWP Launcher on GitHub, if there is one.
+pub fn check_update() -> Result<Option<github::Release>, String> {
+    let r = github::latest_release(REPO)?;
+    if github::newer(&r.tag_name, VERSION) && r.asset(ASSET).is_some() {
+        Ok(Some(r))
+    } else {
+        Ok(None)
+    }
+}
+
+/// Can this binary replace itself?
+pub fn can_self_update() -> bool {
+    let Ok(cur) = std::env::current_exe() else { return false };
+    let Some(dir) = cur.parent() else { return false };
+    let c = std::ffi::CString::new(dir.to_string_lossy().as_bytes()).unwrap_or_default();
+    unsafe { libc::access(c.as_ptr(), libc::W_OK) == 0 }
+}
+
+/// Download the release's binary, check it, and put it in place of this one. The caller restarts.
+pub fn apply_update(r: &github::Release, mut progress: impl FnMut(Option<f32>)) -> Result<PathBuf, String> {
+    use std::os::unix::fs::PermissionsExt;
+    let asset = r.asset(ASSET).ok_or("the release has no binary")?;
+    let sum = r.asset(&format!("{ASSET}.sha256")).ok_or("the release has no checksum")?;
+    let expected = github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?).ok_or("unreadable checksum")?;
+    let cur = std::env::current_exe().map_err(|e| e.to_string())?;
+    let dir = cur.parent().ok_or("bad path")?;
+    let tmp = dir.join(".wine-uwp-gui.download");
+    github::download(&asset.browser_download_url, &tmp, |p, _| progress(p))?;
+    let got = github::sha256_file(&tmp)?;
+    if got != expected {
+        let _ = std::fs::remove_file(&tmp);
+        return Err("the download doesn't match its checksum".into());
+    }
+    std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o755)).map_err(|e| e.to_string())?;
+    std::fs::rename(&tmp, &cur).map_err(|e| e.to_string())?;
+    Ok(cur)
+}
+
+/// Replace this process with the binary at `exe` (after an update), with the same arguments.
+pub fn restart(exe: &Path) -> ! {
+    use std::os::unix::process::CommandExt;
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let err = Command::new(exe).args(args).exec();
+    eprintln!("couldn't restart: {err}");
+    std::process::exit(1)
+}

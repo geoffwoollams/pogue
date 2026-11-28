@@ -1,0 +1,269 @@
+//! The sidebar: the selected app's artwork, facts, versions, options and actions.
+use super::{file_uri, Gui, Pick};
+use crate::apps::App;
+use crate::{play, steam, util};
+use eframe::egui::{self, Color32, RichText};
+
+impl Gui {
+    pub(super) fn sidebar(&mut self, ctx: &egui::Context) {
+        let Some(app) = self.selected_app().cloned() else { return };
+        egui::SidePanel::right("sidebar").resizable(true).default_width(350.0).width_range(300.0..=520.0).show(ctx, |ui| {
+            egui::ScrollArea::vertical().auto_shrink([false; 2]).show(ui, |ui| {
+                self.sidebar_body(ui, &app);
+            });
+        });
+    }
+
+    fn sidebar_body(&mut self, ui: &mut egui::Ui, app: &App) {
+        let w = ui.available_width();
+        ui.add_space(8.0);
+        // artwork: the wide tile, the square one, or the splash screen, on the app's colour
+        let art = app.wide_image.as_ref().or(app.splash_image.as_ref()).or(app.square_image.as_ref()).or(app.icon.as_ref());
+        let h = (w * 150.0 / 310.0).min(220.0);
+        let (rect, _) = ui.allocate_exact_size(egui::vec2(w, h), egui::Sense::hover());
+        let color = app.background().or_else(|| app.splash_color.as_deref().and_then(crate::apps::parse_color))
+            .map(|[r, g, b]| Color32::from_rgb(r, g, b)).unwrap_or(super::theme::tile(ui));
+        ui.painter().rect_filled(rect, 10.0, color);
+        if let Some(p) = art {
+            let inner = if Some(p) == app.icon.as_ref() { rect.shrink(h * 0.2) } else { rect.shrink(2.0) };
+            egui::Image::new(file_uri(p)).maintain_aspect_ratio(true).paint_at(ui, inner);
+        }
+        ui.add_space(8.0);
+        ui.label(RichText::new(self.title_of(app)).size(22.0).strong());
+        if let Some(p) = &app.publisher {
+            ui.label(RichText::new(p).color(Color32::GRAY));
+        }
+        ui.add_space(8.0);
+
+        if app.broken() {
+            super::banner_frame(ui, super::Level::Error, |ui| {
+                ui.label(format!("The package folder it was set up from is gone{}. Set it up again from where it is now, or remove it.",
+                                 app.source.as_ref().map(|s| format!(" ({})", s.display())).unwrap_or_default()));
+            });
+            ui.horizontal(|ui| {
+                if ui.button("Choose its folder…").clicked() {
+                    self.pick(Pick::Folder);
+                }
+                if ui.button("Remove…").clicked() {
+                    self.dialog = Some(super::dialogs::uninstall(self, app));
+                }
+            });
+            return;
+        }
+
+        // play / stop
+        let running = self.is_running(app);
+        let starting = self.starting.contains_key(&app.play_key());
+        let (label, fill) = if running { ("■  Stop", Color32::from_rgb(150, 50, 50)) }
+                            else if starting { ("Starting…", Color32::from_rgb(40, 90, 150)) }
+                            else { ("▶  Play", Color32::from_rgb(40, 130, 70)) };
+        let b = egui::Button::new(RichText::new(label).size(17.0).strong().color(Color32::WHITE)).fill(fill).min_size(egui::vec2(w, 40.0));
+        if ui.add_enabled(!starting, b).clicked() {
+            if running { play::stop(&app.play_key()) } else { self.play(app) }
+        }
+        ui.add_space(8.0);
+
+        // versions
+        if app.versions.len() > 1 || app.slot.is_some() {
+            ui.horizontal(|ui| {
+                ui.label("Version");
+                let current = app.slot.clone().unwrap_or_default();
+                let mut chosen = current.clone();
+                egui::ComboBox::from_id_salt("versions").selected_text(&current).width(170.0).show_ui(ui, |ui| {
+                    for v in &app.versions {
+                        let text = if v.available { v.slot.clone() } else { format!("{} (folder missing)", v.slot) };
+                        ui.add_enabled_ui(v.available || v.active, |ui| { ui.selectable_value(&mut chosen, v.slot.clone(), text); });
+                    }
+                });
+                if chosen != current && !running {
+                    self.switch_version(app, &chosen);
+                }
+                if ui.small_button("+").on_hover_text("Add a version (from a package file or folder)").clicked() {
+                    self.dialog = Some(super::dialogs::Dialog::AddVersionChoice);
+                }
+            });
+            ui.weak("Each version keeps its own saves, settings and logs.");
+            let others: Vec<String> = app.versions.iter().filter(|v| !v.active).map(|v| v.slot.clone()).collect();
+            if !others.is_empty() {
+                ui.horizontal_wrapped(|ui| {
+                    ui.weak("Remove:");
+                    for s in others {
+                        if ui.small_button(&s).on_hover_text(format!("Remove version {s}")).clicked() {
+                            self.dialog = Some(super::dialogs::Dialog::RemoveVersion { app: app.clone(), slot: s.clone(), saves: false });
+                        }
+                    }
+                });
+            }
+            ui.add_space(6.0);
+        }
+
+        // facts
+        let rec = self.records.get(&app.play_key()).cloned().unwrap_or_default();
+        let install = app.source.as_ref().and_then(|s| self.sizes.get(s));
+        let saves = self.sizes.get(&app.data_dir);
+        egui::Grid::new("facts").num_columns(2).spacing([12.0, 4.0]).show(ui, |ui| {
+            let row = |ui: &mut egui::Ui, k: &str, v: String| {
+                ui.label(RichText::new(k).color(Color32::GRAY));
+                ui.add(egui::Label::new(v).truncate());
+                ui.end_row();
+            };
+            row(ui, "Version", app.version.clone().unwrap_or_else(|| "?".into()));
+            row(ui, "Install size", install.map(util::human_size).unwrap_or_else(|| "counting…".into()));
+            row(ui, "Saves and settings", if app.data_dir.exists() { saves.map(util::human_size).unwrap_or_else(|| "counting…".into()) } else { "none yet".into() });
+            row(ui, "Last played", if rec.last_played > 0 { util::human_when(rec.last_played) } else { "never".into() });
+            row(ui, "Play time", util::human_duration(rec.seconds));
+            row(ui, "Package", app.name.clone());
+            row(ui, "Prefix", if app.own_prefix { app.prefix.display().to_string() } else { "shared".into() });
+            if let Some(p) = app.source_prefix() {
+                if let Some(s) = self.sizes.get(&p) {
+                    row(ui, "Its own install prefix", util::human_size(s));
+                }
+            }
+        });
+        if let Some(desc) = app.description.as_ref().filter(|d| Some(d.as_str()) != app.display_name.as_deref() && d.len() > 12) {
+            ui.add_space(4.0);
+            ui.add(egui::Label::new(RichText::new(desc).color(Color32::GRAY)).wrap());
+        }
+        ui.add_space(6.0);
+
+        // missing frameworks
+        let missing = self.missing_frameworks(app);
+        if !missing.is_empty() {
+            super::banner_frame(ui, super::Level::Warning, |ui| {
+                ui.label(format!("Needs {} from a Windows PC: there's no public download. Copy {} and import {}.",
+                                 missing.join(", "),
+                                 if missing.iter().any(|m| m == "mrt100.dll") { "mrt100.dll from C:\\Windows\\System32 (and framework packages from C:\\Program Files\\WindowsApps)" }
+                                 else { "the x64 folders from C:\\Program Files\\WindowsApps" },
+                                 if missing.len() == 1 { "it" } else { "them" }));
+                ui.horizontal(|ui| {
+                    if ui.button("Import a file…").clicked() {
+                        self.pick(Pick::FrameworkFile(app.name.clone()));
+                    }
+                    if ui.button("Import a folder…").clicked() {
+                        self.pick(Pick::FrameworkFolder(app.name.clone()));
+                    }
+                });
+            });
+        }
+
+        // folders and logs
+        ui.horizontal_wrapped(|ui| {
+            if let Some(src) = &app.source {
+                if ui.button("📂 Game files").clicked() {
+                    util::open_path(src);
+                }
+            }
+            if ui.button("💾 Saves").clicked() {
+                let _ = std::fs::create_dir_all(&app.data_dir);
+                util::open_path(&app.data_dir);
+            }
+            match self.latest_log(app) {
+                Some((log, crash)) => {
+                    if ui.button("📄 Last log").clicked() {
+                        util::open_path(&log);
+                    }
+                    if let Some(c) = crash {
+                        if ui.button("⚠ Crash backtrace").clicked() {
+                            util::open_path(&c);
+                        }
+                    }
+                    if ui.button("📋 Copy problem report").on_hover_text("Versions, the end of the last log and the backtrace, for a bug report").clicked() {
+                        ui.ctx().copy_text(self.problem_report(app, &log));
+                        self.banner(super::Level::Info, "The problem report is on the clipboard.");
+                    }
+                }
+                None => {
+                    ui.add_enabled(false, egui::Button::new("📄 No log yet"));
+                }
+            }
+        });
+        ui.add_space(6.0);
+
+        // options, per version
+        egui::CollapsingHeader::new(if app.slot.is_some() { format!("Options for version {}", app.slot.as_deref().unwrap_or("")) } else { "Options".into() })
+            .default_open(false).show(ui, |ui| self.options_ui(ui, app));
+
+        // launcher and Steam
+        egui::CollapsingHeader::new("Launchers").default_open(true).show(ui, |ui| {
+            let mut launcher = app.launcher.is_some();
+            if ui.checkbox(&mut launcher, "In the applications menu and on the desktop").changed() {
+                self.set_launcher(app, launcher);
+            }
+            if steam::available() {
+                let in_steam = self.steam_state(app);
+                ui.horizontal(|ui| {
+                    if ui.button(if in_steam { "Remove from Steam" } else { "Add to Steam" }).clicked() {
+                        self.toggle_steam(app);
+                    }
+                    if in_steam {
+                        ui.weak("in your Steam library");
+                    }
+                });
+            }
+        });
+
+        ui.add_space(10.0);
+        ui.horizontal(|ui| {
+            if ui.button("Rename…").clicked() {
+                self.dialog = Some(super::dialogs::Dialog::Rename { name: app.name.clone(), text: self.title_of(app) });
+            }
+            if ui.button("Uninstall…").clicked() {
+                self.dialog = Some(super::dialogs::uninstall(self, app));
+            }
+        });
+        ui.add_space(12.0);
+    }
+
+    fn options_ui(&mut self, ui: &mut egui::Ui, app: &App) {
+        let mangohud = util::have("mangohud");
+        let gamemode = util::have("gamemoderun");
+        let (file, opts, saved) = self.options_for(app);
+        ui.checkbox(&mut opts.windowed, "Run in a window (not fullscreen)");
+        ui.checkbox(&mut opts.dxvk_hud, "Show the frame rate (DXVK)");
+        ui.checkbox(&mut opts.offline, "Report no internet connection to the app");
+        ui.add_enabled(mangohud || opts.mangohud, egui::Checkbox::new(&mut opts.mangohud, "MangoHud overlay"))
+            .on_disabled_hover_text("MangoHud isn't installed");
+        ui.add_enabled(gamemode || opts.gamemode, egui::Checkbox::new(&mut opts.gamemode, "GameMode"))
+            .on_disabled_hover_text("GameMode (gamemoderun) isn't installed");
+        ui.label("Other environment variables (NAME=value, one per line):");
+        ui.add(egui::TextEdit::multiline(&mut opts.extra).desired_rows(2).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY));
+        let changed = opts != saved;
+        let mut save = false;
+        ui.horizontal(|ui| {
+            save = ui.add_enabled(changed, egui::Button::new("Save")).clicked();
+            ui.weak("Used from the next start, by launchers too.");
+        });
+        if save {
+            match opts.save(file) {
+                Ok(()) => *saved = opts.clone(),
+                Err(e) => {
+                    let msg = format!("Couldn't save the options: {e}");
+                    self.banner(super::Level::Error, msg);
+                }
+            }
+        }
+    }
+
+    fn problem_report(&self, app: &App, log: &std::path::Path) -> String {
+        let tail = |p: &std::path::Path, n: usize| {
+            let t = std::fs::read_to_string(p).unwrap_or_default();
+            let l: Vec<&str> = t.lines().collect();
+            l[l.len().saturating_sub(n)..].join("\n")
+        };
+        let os = std::fs::read_to_string("/etc/os-release").ok()
+            .and_then(|t| t.lines().find_map(|l| l.strip_prefix("PRETTY_NAME=").map(|s| s.trim_matches('"').to_string()))).unwrap_or_default();
+        let gpu = std::process::Command::new("vulkaninfo").arg("--summary").output().ok()
+            .map(|o| String::from_utf8_lossy(&o.stdout).lines().filter(|l| l.contains("deviceName") || l.contains("driverInfo")).map(|l| l.trim().to_string()).collect::<Vec<_>>().join("; "))
+            .unwrap_or_default();
+        let mut r = format!("App: {} ({}) {}{}\nUWP Launcher {}, wine-uwp {}\nSystem: {os}\nGPU: {gpu}\n\nEnd of {}:\n```\n{}\n```\n",
+                            app.title(), app.name, app.version.as_deref().unwrap_or("?"),
+                            app.slot.as_ref().map(|s| format!(" (slot {s})")).unwrap_or_default(),
+                            crate::selfinstall::VERSION, self.rt.version().unwrap_or_else(|| "?".into()),
+                            log.file_name().unwrap_or_default().to_string_lossy(), tail(log, 200));
+        let crash = log.with_extension("crash.txt");
+        if crash.exists() {
+            r += &format!("\nCrash backtrace:\n```\n{}\n```\n", tail(&crash, 120));
+        }
+        r
+    }
+}

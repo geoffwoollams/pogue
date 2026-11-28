@@ -1,0 +1,218 @@
+//! Starting games, stopping them, and keeping play time.
+//!
+//! Every start goes through `wine-uwp-gui --run <package>`, from the library, a launcher or Steam alike. That process
+//! runs run-app.sh in a process group of its own, writes a running marker (~/.local/share/wine-uwp-gui/play/<key>.running,
+//! holding its pid) and, when the game exits, adds the session to the app's play record. Stopping a game is a SIGTERM
+//! to that process, which stops the game's process group and the prefix's wineserver, then records the time.
+use crate::apps::App;
+use crate::runtime::Runtime;
+use crate::{paths, util};
+use serde::{Deserialize, Serialize};
+use std::io::BufRead;
+use std::path::PathBuf;
+use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
+
+#[derive(Serialize, Deserialize, Default, Clone, Debug)]
+#[serde(default)]
+pub struct Record {
+    pub seconds: u64,
+    pub last_played: u64,
+    pub sessions: u64,
+    pub last_exit: Option<i32>,
+    pub last_log: Option<PathBuf>,
+    pub last_crash: Option<PathBuf>,
+    pub last_error: Option<String>,
+    pub last_stopped: bool,
+}
+
+fn record_path(key: &str) -> PathBuf {
+    paths::play_dir().join(format!("{key}.json"))
+}
+fn marker_path(key: &str) -> PathBuf {
+    paths::play_dir().join(format!("{key}.running"))
+}
+
+pub fn record(key: &str) -> Record {
+    std::fs::read(record_path(key)).ok().and_then(|d| serde_json::from_slice(&d).ok()).unwrap_or_default()
+}
+
+fn save_record(key: &str, r: &Record) {
+    if let Ok(d) = serde_json::to_vec_pretty(r) {
+        let _ = util::write_atomic(&record_path(key), &d);
+    }
+}
+
+fn alive(pid: i32) -> bool {
+    pid > 0 && unsafe { libc::kill(pid, 0) } == 0
+}
+
+/// The pid of the --run process of a running game, if it is running.
+pub fn running(key: &str) -> Option<i32> {
+    let pid: i32 = std::fs::read_to_string(marker_path(key)).ok()?.trim().parse().ok()?;
+    if alive(pid) {
+        Some(pid)
+    } else {
+        let _ = std::fs::remove_file(marker_path(key));
+        None
+    }
+}
+
+/// The keys of every game running now.
+pub fn all_running() -> Vec<String> {
+    let mut out = Vec::new();
+    if let Ok(rd) = std::fs::read_dir(paths::play_dir()) {
+        for e in rd.flatten() {
+            let n = e.file_name().to_string_lossy().to_string();
+            if let Some(key) = n.strip_suffix(".running") {
+                if running(key).is_some() {
+                    out.push(key.to_string());
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Ask a running game to stop.
+pub fn stop(key: &str) {
+    if let Some(pid) = running(key) {
+        unsafe { libc::kill(pid, libc::SIGTERM) };
+    }
+}
+
+/// Start a game from the GUI: a detached `--run` process, so it keeps running (and keeps time) if the GUI closes.
+pub fn start(app: &App) -> Result<(), String> {
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    Command::new(exe)
+        .args(["--run", &app.name, "--from-gui"])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .process_group(0)
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| format!("couldn't start {}: {e}", app.title()))
+}
+
+use std::os::unix::process::CommandExt;
+
+static STOP: AtomicBool = AtomicBool::new(false);
+extern "C" fn on_term(_: libc::c_int) {
+    STOP.store(true, Ordering::SeqCst);
+}
+
+pub struct Outcome {
+    pub exit: i32,
+    pub seconds: u64,
+    pub stopped: bool,
+    pub log: Option<PathBuf>,
+    pub crash: Option<PathBuf>,
+    pub error: Option<String>,
+}
+
+/// The --run mode's work: run the game to the end and record it. `name` is a package name.
+pub fn run_game(rt: &Runtime, app: &App) -> Outcome {
+    let key = app.play_key();
+    let _ = std::fs::create_dir_all(paths::play_dir());
+    if let Some(pid) = running(&key) {
+        return Outcome { exit: 1, seconds: 0, stopped: false, log: None, crash: None,
+                         error: Some(format!("{} is already running (process {pid})", app.title())) };
+    }
+    let _ = std::fs::write(marker_path(&key), format!("{}\n", std::process::id()));
+    unsafe {
+        libc::signal(libc::SIGTERM, on_term as libc::sighandler_t);
+        libc::signal(libc::SIGINT, on_term as libc::sighandler_t);
+        libc::signal(libc::SIGHUP, on_term as libc::sighandler_t);
+    }
+    let start = util::now();
+    let mut log = None;
+    let mut crash = None;
+    let mut last_err = None;
+    let child = rt
+        .command("run-app.sh")
+        .arg(&app.name)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .process_group(0)
+        .spawn();
+    let mut child = match child {
+        Ok(c) => c,
+        Err(e) => {
+            let _ = std::fs::remove_file(marker_path(&key));
+            return Outcome { exit: 127, seconds: 0, stopped: false, log: None, crash: None,
+                             error: Some(format!("couldn't run run-app.sh: {e}")) };
+        }
+    };
+    let pgid = child.id() as i32;
+    let (tx, rx) = std::sync::mpsc::channel::<String>();
+    for stream in [child.stdout.take().map(|s| Box::new(s) as Box<dyn std::io::Read + Send>),
+                   child.stderr.take().map(|s| Box::new(s) as Box<dyn std::io::Read + Send>)].into_iter().flatten() {
+        let tx = tx.clone();
+        std::thread::spawn(move || {
+            for line in std::io::BufReader::new(stream).lines().map_while(Result::ok) {
+                let _ = tx.send(line);
+            }
+        });
+    }
+    drop(tx);
+    let mut stopped = false;
+    let status = loop {
+        while let Ok(line) = rx.try_recv() {
+            if let Some(p) = line.strip_prefix("Logging to ") {
+                log = Some(PathBuf::from(p.trim()));
+            } else if let Some(p) = line.strip_prefix("Crash backtrace saved to ") {
+                crash = Some(PathBuf::from(p.trim()));
+            } else if let Some(e) = line.strip_prefix("error: ") {
+                last_err = Some(e.to_string());
+            }
+        }
+        if STOP.load(Ordering::SeqCst) && !stopped {
+            stopped = true;
+            unsafe { libc::kill(-pgid, libc::SIGTERM) };
+            rt.kill_prefix(&app.prefix);
+        }
+        match child.try_wait() {
+            Ok(Some(s)) => break s.code().unwrap_or(-1),
+            Ok(None) => std::thread::sleep(std::time::Duration::from_millis(250)),
+            Err(_) => break -1,
+        }
+    };
+    while let Ok(line) = rx.recv_timeout(std::time::Duration::from_millis(200)) {
+        if let Some(p) = line.strip_prefix("Crash backtrace saved to ") {
+            crash = Some(PathBuf::from(p.trim()));
+        } else if let Some(e) = line.strip_prefix("error: ") {
+            last_err = Some(e.to_string());
+        }
+    }
+    let seconds = util::now().saturating_sub(start);
+    let mut r = record(&key);
+    r.seconds += seconds;
+    r.last_played = start;
+    r.sessions += 1;
+    r.last_exit = Some(status);
+    r.last_log = log.clone();
+    r.last_crash = crash.clone();
+    r.last_error = last_err.clone();
+    r.last_stopped = stopped;
+    save_record(&key, &r);
+    let _ = std::fs::remove_file(marker_path(&key));
+    Outcome { exit: status, seconds, stopped, log, crash, error: last_err }
+}
+
+/// Wait until no game is running (a runtime update replaces the Wine they run on).
+pub fn wait_until_idle(ctx: &crate::jobs::Ctx) {
+    let mut said = false;
+    loop {
+        let running = all_running();
+        if running.is_empty() {
+            return;
+        }
+        if !said {
+            ctx.step(format!("Waiting for {} to close", running.join(", ")));
+            said = true;
+        }
+        std::thread::sleep(std::time::Duration::from_secs(2));
+    }
+}

@@ -1,0 +1,326 @@
+//! Background jobs and their output, shown in the activity panel.
+//!
+//! Jobs that change the runtime or the prefix (installs, updates, uninstalls, version switches) run one at a time on a
+//! worker thread, in the order queued: they all write to the shared prefix or wine-uwp's build folder. Each job's
+//! output, current step and progress are sent to the UI thread, which keeps the last few jobs for the panel.
+use std::io::Read;
+use std::process::{Command, Stdio};
+use std::sync::mpsc::{channel, Receiver, Sender};
+use std::sync::{Arc, Mutex};
+
+/// Something a job asks the UI to do: show a choice, refresh the library, select an app.
+#[derive(Debug, Clone)]
+pub enum UiEvent {
+    RefreshApps { select: Option<String> },
+    IsoInspected(crate::iso::Inspection),
+    IsoInstalled(crate::iso::Installed),
+    FoundExisting(Vec<crate::install::Found>),
+    RuntimeReady,
+}
+
+#[derive(Debug, Clone)]
+pub enum Event {
+    Line(String),
+    Step(String),
+    Progress(Option<f32>),
+    Warning(String),
+    Finished(Result<String, String>),
+    Ui(UiEvent),
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum JobState {
+    Queued,
+    Running,
+    Done(String),
+    Failed(String),
+}
+
+#[derive(Debug, Clone)]
+pub struct Job {
+    pub id: usize,
+    pub title: String,
+    pub lines: Vec<String>,
+    pub step: String,
+    pub progress: Option<f32>,
+    pub warnings: Vec<String>,
+    pub state: JobState,
+}
+
+/// What a job's closure gets: a way to report, and to run commands with their output reported.
+#[derive(Clone)]
+pub struct Ctx {
+    id: usize,
+    tx: Sender<(usize, Event)>,
+    wake: Arc<dyn Fn() + Send + Sync>,
+}
+
+impl Ctx {
+    fn send(&self, e: Event) {
+        let _ = self.tx.send((self.id, e));
+        (self.wake)();
+    }
+    pub fn line(&self, s: impl Into<String>) {
+        self.send(Event::Line(s.into()));
+    }
+    pub fn step(&self, s: impl Into<String>) {
+        let s = s.into();
+        self.send(Event::Line(format!("==> {s}")));
+        self.send(Event::Step(s));
+    }
+    pub fn progress(&self, p: Option<f32>) {
+        self.send(Event::Progress(p));
+    }
+    pub fn warning(&self, s: impl Into<String>) {
+        self.send(Event::Warning(s.into()));
+    }
+    pub fn ui(&self, e: UiEvent) {
+        self.send(Event::Ui(e));
+    }
+
+    /// Run a command with stdout and stderr reported line by line: "==> " lines become the step, "warning:" lines
+    /// warnings, and curl's progress bar ("####   42.0%", redrawn with \r) the progress. Returns the exit code.
+    pub fn run(&self, cmd: &mut Command) -> Result<i32, String> {
+        self.line(format!("$ {}", describe(cmd)));
+        let mut child = cmd
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .map_err(|e| format!("couldn't start {}: {e}", describe(cmd)))?;
+        let out = child.stdout.take().unwrap();
+        let err = child.stderr.take().unwrap();
+        let c2 = self.clone();
+        let t = std::thread::spawn(move || c2.pump(err));
+        self.pump(out);
+        let _ = t.join();
+        let status = child.wait().map_err(|e| e.to_string())?;
+        Ok(status.code().unwrap_or(-1))
+    }
+
+    /// As run, failing unless the command succeeds; the error is the last line it printed.
+    pub fn run_ok(&self, cmd: &mut Command, what: &str) -> Result<(), String> {
+        let last = Arc::new(Mutex::new(String::new()));
+        let l2 = last.clone();
+        let tx = self.tx.clone();
+        let id = self.id;
+        // remember the last line as the reason, by watching our own events
+        let (wtx, wrx) = channel::<(usize, Event)>();
+        let watcher = Ctx { id, tx: wtx, wake: self.wake.clone() };
+        let fwd = std::thread::spawn(move || {
+            for (i, e) in wrx {
+                if let Event::Line(s) = &e {
+                    if !s.trim().is_empty() && !s.starts_with("$ ") {
+                        *l2.lock().unwrap() = s.clone();
+                    }
+                }
+                let _ = tx.send((i, e));
+            }
+        });
+        let rc = watcher.run(cmd);
+        drop(watcher);
+        let _ = fwd.join();
+        match rc? {
+            0 => Ok(()),
+            rc => {
+                let last = last.lock().unwrap().clone();
+                let last = last.trim_start_matches("error: ").to_string();
+                Err(if last.is_empty() { format!("{what} failed (exit status {rc})") } else { format!("{what} failed: {last}") })
+            }
+        }
+    }
+
+    fn pump(&self, r: impl Read) {
+        let mut reader = std::io::BufReader::new(r);
+        let mut buf = Vec::new();
+        loop {
+            buf.clear();
+            // split on \n and \r, so curl's redrawn progress line arrives as it changes
+            let mut byte = [0u8; 1];
+            let mut got = false;
+            loop {
+                match reader.read(&mut byte) {
+                    Ok(0) => break,
+                    Ok(_) => {
+                        got = true;
+                        if byte[0] == b'\n' || byte[0] == b'\r' {
+                            break;
+                        }
+                        buf.push(byte[0]);
+                    }
+                    Err(_) => break,
+                }
+            }
+            if !got {
+                return;
+            }
+            let line = String::from_utf8_lossy(&buf).to_string();
+            if let Some(p) = curl_progress(&line) {
+                self.send(Event::Progress(Some(p)));
+                continue;
+            }
+            // curl draws "#=#=#" and "##O#-#" before the download's size is known
+            if line.trim().is_empty() || line.trim().chars().all(|c| matches!(c, '#' | '=' | 'O' | '-' | ' ')) {
+                continue;
+            }
+            if let Some(step) = line.strip_prefix("==> ") {
+                self.send(Event::Step(step.to_string()));
+                self.send(Event::Progress(None));
+            } else if let Some(w) = line.strip_prefix("warning: ") {
+                self.send(Event::Warning(w.to_string()));
+            }
+            self.send(Event::Line(line));
+        }
+    }
+}
+
+/// curl --progress-bar draws "######...   42.0%".
+pub fn curl_progress(line: &str) -> Option<f32> {
+    let t = line.trim();
+    let pct = t.strip_suffix('%')?;
+    let num = pct.rsplit(' ').next()?;
+    if !t.starts_with('#') && !t.starts_with(num) {
+        return None;
+    }
+    num.parse::<f32>().ok().map(|v| (v / 100.0).clamp(0.0, 1.0))
+}
+
+pub fn describe(cmd: &Command) -> String {
+    let mut s = cmd.get_program().to_string_lossy().to_string();
+    for a in cmd.get_args() {
+        let a = a.to_string_lossy();
+        if a.contains(' ') { s += &format!(" \"{a}\"") } else { s += &format!(" {a}") }
+    }
+    s
+}
+
+type Work = Box<dyn FnOnce(&Ctx) -> Result<String, String> + Send>;
+
+pub struct Jobs {
+    pub list: Vec<Job>,
+    next_id: usize,
+    tx: Sender<(usize, Event)>,
+    rx: Receiver<(usize, Event)>,
+    queue: Sender<(usize, Work)>,
+    wake: Arc<dyn Fn() + Send + Sync>,
+}
+
+impl Jobs {
+    pub fn new(wake: Arc<dyn Fn() + Send + Sync>) -> Self {
+        let (tx, rx) = channel();
+        let (qtx, qrx) = channel::<(usize, Work)>();
+        let wtx = tx.clone();
+        let wwake = wake.clone();
+        std::thread::Builder::new()
+            .name("jobs".into())
+            .spawn(move || {
+                for (id, work) in qrx {
+                    let ctx = Ctx { id, tx: wtx.clone(), wake: wwake.clone() };
+                    let _ = wtx.send((id, Event::Step("Starting".into())));
+                    let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| work(&ctx)))
+                        .unwrap_or_else(|_| Err("the job stopped unexpectedly (a bug in UWP Launcher)".into()));
+                    let _ = wtx.send((id, Event::Finished(r)));
+                    wwake();
+                }
+            })
+            .expect("job thread");
+        Jobs { list: Vec::new(), next_id: 1, tx, rx, queue: qtx, wake }
+    }
+
+    /// Queue a job that changes things: it runs after the ones queued before it.
+    pub fn queue(&mut self, title: impl Into<String>, work: impl FnOnce(&Ctx) -> Result<String, String> + Send + 'static) -> usize {
+        let id = self.add(title.into());
+        let _ = self.queue.send((id, Box::new(work)));
+        id
+    }
+
+    /// Run a job now on a thread of its own: for work that only reads (inspecting an ISO, looking for games).
+    pub fn spawn(&mut self, title: impl Into<String>, work: impl FnOnce(&Ctx) -> Result<String, String> + Send + 'static) -> usize {
+        let id = self.add(title.into());
+        let ctx = Ctx { id, tx: self.tx.clone(), wake: self.wake.clone() };
+        std::thread::spawn(move || {
+            let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| work(&ctx)))
+                .unwrap_or_else(|_| Err("the job stopped unexpectedly (a bug in UWP Launcher)".into()));
+            ctx.send(Event::Finished(r));
+        });
+        id
+    }
+
+    fn add(&mut self, title: String) -> usize {
+        let id = self.next_id;
+        self.next_id += 1;
+        self.list.push(Job { id, title, lines: Vec::new(), step: "Waiting for the jobs before it".into(), progress: None,
+                             warnings: Vec::new(), state: JobState::Queued });
+        // keep the last 20
+        let excess = self.list.len().saturating_sub(20);
+        if excess > 0 {
+            let mut removed = 0;
+            self.list.retain(|j| {
+                let drop = removed < excess && matches!(j.state, JobState::Done(_) | JobState::Failed(_));
+                if drop { removed += 1; }
+                !drop
+            });
+        }
+        id
+    }
+
+    /// Apply events from the jobs; returns the UI events and the jobs that just finished.
+    pub fn poll(&mut self) -> (Vec<UiEvent>, Vec<(String, Result<String, String>)>) {
+        let mut ui = Vec::new();
+        let mut finished = Vec::new();
+        while let Ok((id, e)) = self.rx.try_recv() {
+            let Some(job) = self.list.iter_mut().find(|j| j.id == id) else { continue };
+            if job.state == JobState::Queued {
+                job.state = JobState::Running;
+            }
+            match e {
+                Event::Line(l) => {
+                    job.lines.push(l);
+                    if job.lines.len() > 5000 {
+                        job.lines.drain(..1000);
+                    }
+                }
+                Event::Step(s) => job.step = s,
+                Event::Progress(p) => job.progress = p,
+                Event::Warning(w) => job.warnings.push(w),
+                Event::Ui(u) => ui.push(u),
+                Event::Finished(r) => {
+                    job.progress = None;
+                    match &r {
+                        Ok(m) => {
+                            job.step = m.clone();
+                            job.state = JobState::Done(m.clone());
+                        }
+                        Err(m) => {
+                            job.lines.push(format!("error: {m}"));
+                            job.step = m.clone();
+                            job.state = JobState::Failed(m.clone());
+                        }
+                    }
+                    finished.push((job.title.clone(), r));
+                }
+            }
+        }
+        (ui, finished)
+    }
+
+    pub fn busy(&self) -> bool {
+        self.list.iter().any(|j| matches!(j.state, JobState::Queued | JobState::Running))
+    }
+
+    pub fn current(&self) -> Option<&Job> {
+        self.list.iter().find(|j| j.state == JobState::Running).or_else(|| self.list.iter().find(|j| j.state == JobState::Queued))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn curl() {
+        assert_eq!(curl_progress("######                     42.0%"), Some(0.42));
+        assert_eq!(curl_progress("  100.0%"), Some(1.0));
+        assert_eq!(curl_progress("==> Downloading 50%"), None);
+    }
+}
