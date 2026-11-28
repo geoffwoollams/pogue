@@ -1,0 +1,156 @@
+//! UWP Launcher: a game library for UWP (Microsoft Store) apps run with wine-uwp.
+mod apps;
+mod deps;
+mod github;
+mod icon;
+mod install;
+mod ipc;
+mod iso;
+mod jobs;
+mod lnk;
+mod paths;
+mod play;
+mod run_mode;
+mod runtime;
+mod selfinstall;
+mod settings;
+mod sizes;
+mod steam;
+mod ui;
+mod util;
+
+use std::path::PathBuf;
+
+const HELP: &str = "UWP Launcher (wine-uwp-gui) — install and play UWP apps and games with wine-uwp
+
+Usage:
+  wine-uwp-gui [FILE...]           open the library; package files, folders and ISOs given are offered for install
+  wine-uwp-gui --run PACKAGE-NAME  start an app set up with wine-uwp, keeping its play time (what launchers and
+                                   Steam shortcuts run)
+  wine-uwp-gui --install-self      add UWP Launcher to the applications menu (Games) and open package files with it
+  wine-uwp-gui --uninstall-self    remove it from the menu again (games and wine-uwp stay)
+  wine-uwp-gui --update-wine-uwp   install or update the managed wine-uwp now, in the terminal
+  wine-uwp-gui --version
+";
+
+fn main() {
+    let mut args = std::env::args().skip(1);
+    let mut files = Vec::new();
+    while let Some(a) = args.next() {
+        match a.as_str() {
+            "--run" => {
+                let Some(pkg) = args.next() else {
+                    eprintln!("--run needs a package name");
+                    std::process::exit(2);
+                };
+                let from_gui = args.any(|a| a == "--from-gui");
+                std::process::exit(run_mode::main(&pkg, from_gui));
+            }
+            "--version" | "-V" => {
+                println!("wine-uwp-gui {}", selfinstall::VERSION);
+                return;
+            }
+            "--help" | "-h" => {
+                print!("{HELP}");
+                return;
+            }
+            "--install-self" => {
+                match selfinstall::install() {
+                    Ok(()) => println!("UWP Launcher is installed: {}", paths::installed_exe().display()),
+                    Err(e) => {
+                        eprintln!("error: {e}");
+                        std::process::exit(1);
+                    }
+                }
+                return;
+            }
+            "--uninstall-self" => {
+                if let Err(e) = selfinstall::uninstall() {
+                    eprintln!("error: {e}");
+                    std::process::exit(1);
+                }
+                println!("UWP Launcher is removed from the menu");
+                return;
+            }
+            "--inspect-iso" => {
+                // for testing: mount an ISO, print what is on it, unmount
+                let Some(f) = args.next() else { std::process::exit(2) };
+                let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+                jobs.queue("inspect", move |ctx| {
+                    let i = iso::inspect(ctx, std::path::Path::new(&f))?;
+                    let r = format!("mounted at {} ({:?}); label {}; packages {:?}; folders {:?}; installers {:?}",
+                                    i.mount.dir.display(), i.mount.kind, i.label,
+                                    i.packages.iter().map(|p| &p.1.name).collect::<Vec<_>>(),
+                                    i.folders.iter().map(|p| &p.1.name).collect::<Vec<_>>(), i.installers);
+                    iso::unmount(&i.mount);
+                    Ok(r)
+                });
+                loop {
+                    let (_, fin) = jobs.poll();
+                    if let Some((_, r)) = fin.into_iter().next() {
+                        println!("{r:?}");
+                        return;
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(100));
+                }
+            }
+            "--update-wine-uwp" => std::process::exit(update_runtime_cli()),
+            "--install" => files.extend(args.next().map(PathBuf::from)),
+            s if s.starts_with("file://") => files.push(PathBuf::from(s.trim_start_matches("file://"))),
+            s if s.starts_with('-') => {
+                eprintln!("unknown option {s}\n\n{HELP}");
+                std::process::exit(2);
+            }
+            s => files.push(PathBuf::from(s)),
+        }
+    }
+    let files: Vec<PathBuf> = files.into_iter().map(|f| std::fs::canonicalize(&f).unwrap_or(f)).collect();
+    if ipc::forward(&files) {
+        return;
+    }
+    if let Err(e) = ui::run(files) {
+        eprintln!("UWP Launcher couldn't open its window: {e}");
+        std::process::exit(1);
+    }
+}
+
+/// --update-wine-uwp: the managed runtime's install or update, with its output on the terminal.
+fn update_runtime_cli() -> i32 {
+    let settings = settings::Settings::load();
+    let rt = runtime::Runtime::current(&settings);
+    if !rt.managed {
+        eprintln!("error: wine-uwp is a folder of your own ({}): update it yourself", rt.dir.display());
+        return 1;
+    }
+    let tag = match github::latest_release(runtime::REPO) {
+        Ok(r) => r.tag_name,
+        Err(e) => {
+            eprintln!("error: {e}");
+            return 1;
+        }
+    };
+    if rt.installed() && rt.installed_tag().as_deref() == Some(tag.as_str()) {
+        println!("wine-uwp {tag} is installed and the latest");
+        return 0;
+    }
+    let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+    let rt2 = rt.clone();
+    jobs.queue(format!("wine-uwp {tag}"), move |ctx| runtime::install(ctx, &rt2, &tag));
+    let mut shown = 0;
+    loop {
+        let (_, finished) = jobs.poll();
+        if let Some(j) = jobs.list.first() {
+            for l in &j.lines[shown.min(j.lines.len())..] {
+                println!("{l}");
+            }
+            shown = j.lines.len();
+        }
+        if let Some((_, r)) = finished.into_iter().next() {
+            return match r {
+                Ok(m) => { println!("{m}"); 0 }
+                Err(e) => { eprintln!("error: {e}"); 1 }
+            };
+        }
+        std::thread::sleep(std::time::Duration::from_millis(200));
+    }
+}

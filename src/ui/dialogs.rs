@@ -1,0 +1,539 @@
+//! Dialogs: installing, ISO steps, uninstalling, versions, settings, self-install and self-update.
+use super::{Gui, Level, Pick};
+use crate::apps::App;
+use crate::install::{self, Found, PackageInfo, SameName};
+use crate::iso;
+use crate::{paths, selfinstall, util};
+use eframe::egui::{self, Color32, RichText};
+use std::path::PathBuf;
+
+pub enum Dialog {
+    Install { path: PathBuf, is_file: bool, info: Result<PackageInfo, String>, existing: Option<App>, same: SameName, launcher: bool },
+    Found { items: Vec<(Found, bool)>, launcher: bool },
+    IsoChoose { insp: iso::Inspection, choice: usize, prefix: String, title: String, launcher: bool },
+    IsoPick { installed: iso::Installed, choice: usize },
+    Uninstall { app: App, saves: bool, prefix: Option<(PathBuf, bool)>, delete_prefix: bool },
+    RemoveVersion { app: App, slot: String, saves: bool },
+    AddVersionChoice,
+    Rename { name: String, text: String },
+    Settings { custom: String, use_custom: bool },
+    SelfInstall,
+    SelfUpdate(crate::github::Release),
+    ConfirmRemoveSelf,
+}
+
+pub fn iso_choose(insp: iso::Inspection) -> Dialog {
+    let title = insp.label.replace('_', " ");
+    let prefix = paths::games_dir().join(util::slug(&title)).to_string_lossy().to_string();
+    Dialog::IsoChoose { insp, choice: 0, prefix, title, launcher: true }
+}
+
+pub fn uninstall(gui: &Gui, app: &App) -> Dialog {
+    // the game's own prefix: one the GUI made for an ISO install, or the Lutris-style one its files are in
+    let created = gui.state.created_prefixes.get(&app.name).cloned();
+    let prefix = created.clone().map(|p| (p, true)).or_else(|| app.source_prefix().map(|p| (p, false)))
+        .filter(|(p, _)| gui.deletable_prefix(app, p));
+    Dialog::Uninstall { app: app.clone(), saves: false, prefix, delete_prefix: false }
+}
+
+enum Outcome {
+    Keep,
+    Close,
+}
+
+fn modal(ctx: &egui::Context, id: &str, width: f32, add: impl FnOnce(&mut egui::Ui) -> Outcome) -> bool {
+    let mut close = false;
+    // closed by its buttons or Escape (not by a click beside it: that loses what was typed)
+    egui::Modal::new(egui::Id::new(id)).show(ctx, |ui| {
+        egui::Frame::default().inner_margin(egui::Margin::symmetric(14, 12)).show(ui, |ui| {
+            ui.set_width(width);
+            ui.spacing_mut().item_spacing.y = 8.0;
+            if let Outcome::Close = add(ui) {
+                close = true;
+            }
+        });
+    });
+    close || ctx.input(|i| i.key_pressed(egui::Key::Escape))
+}
+
+impl Gui {
+    pub(super) fn dialogs(&mut self, ctx: &egui::Context) {
+        let Some(mut d) = self.dialog.take() else { return };
+        let close = match &mut d {
+            Dialog::Install { path, is_file, info, existing, same, launcher } => {
+                let (path, is_file) = (path.clone(), *is_file);
+                modal(ctx, "install", 480.0, |ui| self.install_dialog(ui, &path, is_file, info, existing.as_ref(), same, launcher))
+            }
+            Dialog::Found { items, launcher } => modal(ctx, "found", 560.0, |ui| self.found_dialog(ui, items, launcher)),
+            Dialog::IsoChoose { insp, choice, prefix, title, launcher } => {
+                let insp = insp.clone();
+                let close = modal(ctx, "iso", 520.0, |ui| self.iso_choose_dialog(ui, &insp, choice, prefix, title, launcher));
+                if close && self.dialog.is_none() && !self.iso_job_started {
+                    // cancelled: let go of the disc
+                    iso::unmount(&insp.mount);
+                    self.forget_mount(&insp.mount);
+                }
+                self.iso_job_started = false;
+                close
+            }
+            Dialog::IsoPick { installed, choice } => {
+                let inst = installed.clone();
+                modal(ctx, "isopick", 520.0, |ui| self.iso_pick_dialog(ui, &inst, choice))
+            }
+            Dialog::Uninstall { app, saves, prefix, delete_prefix } => {
+                let app = app.clone();
+                let prefix = prefix.clone();
+                modal(ctx, "uninstall", 500.0, |ui| self.uninstall_dialog(ui, &app, saves, prefix, delete_prefix))
+            }
+            Dialog::RemoveVersion { app, slot, saves } => {
+                let (app, slot) = (app.clone(), slot.clone());
+                modal(ctx, "rmver", 440.0, |ui| {
+                    ui.heading(format!("Remove version {slot}?"));
+                    ui.label(format!("This removes the copy of {} {slot} that wine-uwp unpacked, if there is one. A folder you set it up from is left alone.", self.title_of(&app)));
+                    ui.checkbox(saves, format!("Also delete the saves and settings of version {slot}"));
+                    ui.add_space(8.0);
+                    ui.horizontal(|ui| {
+                        if ui.button(RichText::new("Remove").color(super::theme::red(ui))).clicked() {
+                            self.remove_version(&app, slot.clone(), *saves);
+                            return Outcome::Close;
+                        }
+                        if ui.button("Cancel").clicked() { Outcome::Close } else { Outcome::Keep }
+                    }).inner
+                })
+            }
+            Dialog::AddVersionChoice => {
+                modal(ctx, "addver", 420.0, |ui| {
+                    ui.heading("Add a version");
+                    ui.label("Choose another version of this app. It is kept beside the others, with saves, settings and logs of its own.");
+                    ui.add_space(8.0);
+                    ui.horizontal(|ui| {
+                        if ui.button("A package file…").clicked() {
+                            self.pick(Pick::AddVersionFile);
+                            return Outcome::Close;
+                        }
+                        if ui.button("A package folder…").clicked() {
+                            self.pick(Pick::AddVersionFolder);
+                            return Outcome::Close;
+                        }
+                        if ui.button("Cancel").clicked() { Outcome::Close } else { Outcome::Keep }
+                    }).inner
+                })
+            }
+            Dialog::Rename { name, text } => {
+                let name = name.clone();
+                modal(ctx, "rename", 380.0, |ui| {
+                    ui.heading("Rename");
+                    let r = ui.text_edit_singleline(text);
+                    r.request_focus();
+                    ui.weak("Only the name shown here changes.");
+                    ui.horizontal(|ui| {
+                        let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+                        if ui.button("Save").clicked() || enter {
+                            let t = text.trim().to_string();
+                            if t.is_empty() { self.state.renamed.remove(&name); } else { self.state.renamed.insert(name.clone(), t); }
+                            self.state.save();
+                            return Outcome::Close;
+                        }
+                        if ui.button("Use the app's own name").clicked() {
+                            self.state.renamed.remove(&name);
+                            self.state.save();
+                            return Outcome::Close;
+                        }
+                        if ui.button("Cancel").clicked() { Outcome::Close } else { Outcome::Keep }
+                    }).inner
+                })
+            }
+            Dialog::Settings { custom, use_custom } => modal(ctx, "settings", 520.0, |ui| self.settings_dialog(ui, custom, use_custom)),
+            Dialog::SelfInstall => modal(ctx, "selfinstall", 440.0, |ui| {
+                ui.heading("Install UWP Launcher?");
+                ui.label("This puts UWP Launcher in your applications menu under Games, and makes it open .appx and .msix files. \
+                          It is copied to ~/.local/share/wine-uwp-gui; nothing needs root.");
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    if ui.button(RichText::new("Install").strong()).clicked() {
+                        match selfinstall::install() {
+                            Ok(()) => {
+                                self.banner(Level::Info, "UWP Launcher is in your applications menu under Games. You can delete the file you downloaded.");
+                                // run from the installed copy from now on
+                                if !self.jobs.busy() {
+                                    selfinstall::restart(&paths::installed_exe());
+                                }
+                            }
+                            Err(e) => self.banner(Level::Error, format!("Couldn't install UWP Launcher: {e}")),
+                        }
+                        return Outcome::Close;
+                    }
+                    if ui.button("Just run it").clicked() { Outcome::Close } else { Outcome::Keep }
+                }).inner
+            }),
+            Dialog::SelfUpdate(rel) => {
+                let rel = rel.clone();
+                modal(ctx, "selfupdate", 480.0, |ui| {
+                    ui.heading(format!("UWP Launcher {} is available", rel.tag_name.trim_start_matches('v')));
+                    ui.label(format!("You have {}.", selfinstall::VERSION));
+                    if let Some(body) = rel.body.as_ref().filter(|b| !b.trim().is_empty()) {
+                        egui::ScrollArea::vertical().max_height(220.0).show(ui, |ui| {
+                            ui.add(egui::Label::new(body.as_str()).wrap());
+                        });
+                    }
+                    ui.add_space(8.0);
+                    ui.horizontal(|ui| {
+                        if ui.button(RichText::new("Update and restart").strong()).clicked() {
+                            let r2 = rel.clone();
+                            self.activity_open = true;
+                            self.self_update_job = Some(self.jobs.spawn(format!("Updating UWP Launcher to {}", rel.tag_name), move |ctx| {
+                                ctx.step("Downloading");
+                                selfinstall::apply_update(&r2, |p| ctx.progress(p))?;
+                                Ok("Updated: restarting".into())
+                            }));
+                            return Outcome::Close;
+                        }
+                        if ui.button("Not now").clicked() {
+                            return Outcome::Close;
+                        }
+                        if ui.button("Skip this version").clicked() {
+                            self.settings.skipped_self_version = Some(rel.tag_name.clone());
+                            self.settings.save();
+                            return Outcome::Close;
+                        }
+                        Outcome::Keep
+                    }).inner
+                })
+            }
+            Dialog::ConfirmRemoveSelf => modal(ctx, "rmself", 440.0, |ui| {
+                ui.heading("Remove UWP Launcher from this computer?");
+                ui.label("This removes its menu entry, file associations and its copy in ~/.local/share/wine-uwp-gui/bin. \
+                          Your games, their saves and wine-uwp stay; launchers made for games keep needing it, so remove those first if you won't reinstall.");
+                ui.horizontal(|ui| {
+                    if ui.button(RichText::new("Remove").color(super::theme::red(ui))).clicked() {
+                        match selfinstall::uninstall() {
+                            Ok(()) => self.banner(Level::Info, "UWP Launcher is no longer in the menu. This window keeps running until you close it."),
+                            Err(e) => self.banner(Level::Error, e),
+                        }
+                        return Outcome::Close;
+                    }
+                    if ui.button("Cancel").clicked() { Outcome::Close } else { Outcome::Keep }
+                }).inner
+            }),
+        };
+        if !close && self.dialog.is_none() {
+            self.dialog = Some(d);
+        }
+    }
+
+    fn forget_mount(&mut self, m: &iso::Mount) {
+        let r = m.record();
+        self.state.mounts.retain(|x| x != &r);
+        self.state.save();
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn install_dialog(&mut self, ui: &mut egui::Ui, path: &PathBuf, is_file: bool, info: &Result<PackageInfo, String>, existing: Option<&App>,
+                      same: &mut SameName, launcher: &mut bool) -> Outcome {
+        ui.heading("Install");
+        let info = match info {
+            Ok(i) => i.clone(),
+            Err(e) => {
+                ui.colored_label(super::theme::red(ui), e);
+                return if ui.button("Close").clicked() { Outcome::Close } else { Outcome::Keep };
+            }
+        };
+        ui.label(RichText::new(&info.display_name).size(18.0).strong());
+        ui.label(format!("{} {}", info.name, info.version));
+        ui.add(egui::Label::new(RichText::new(path.display().to_string()).color(Color32::GRAY)).truncate());
+        if is_file {
+            ui.weak("The package is unpacked once into wine-uwp's packages folder; the file itself isn't changed.");
+        } else {
+            ui.weak("The folder is used where it is, only linked into the prefix, never changed: keep it there.");
+        }
+        let slot = install::slot_for(&info.version);
+        if let Some(ex) = existing {
+            ui.add_space(6.0);
+            let has_slot = ex.versions.iter().any(|v| v.slot == slot);
+            ui.label(format!("{} is set up already (version {}).", self.title_of(ex), ex.slot.clone().or(ex.version.clone()).unwrap_or_default()));
+            ui.radio_value(same, SameName::Replace, format!("Replace {} with this one, keeping its saves", ex.slot.clone().or(ex.version.clone()).unwrap_or_default()));
+            ui.radio_value(same, SameName::AddVersion, if has_slot { format!("Set up version {slot} again from this, and switch to it") }
+                                                       else { format!("Keep both: add {slot} as a version with its own saves, settings and logs") });
+        }
+        ui.checkbox(launcher, "Add a launcher to the applications menu and the desktop");
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            if ui.button(RichText::new("Install").strong()).clicked() {
+                let slot = (existing.is_some() && *same == SameName::AddVersion).then(|| slot.clone());
+                self.settings.install_launcher = *launcher;
+                self.settings.save();
+                self.queue_setup(path.clone(), info.name.clone(), slot, *launcher, None);
+                return Outcome::Close;
+            }
+            if ui.button("Cancel").clicked() { Outcome::Close } else { Outcome::Keep }
+        }).inner
+    }
+
+    fn found_dialog(&mut self, ui: &mut egui::Ui, items: &mut [(Found, bool)], launcher: &mut bool) -> Outcome {
+        ui.heading("Games found on this PC");
+        ui.label("These aren't set up yet. Their files stay where they are and are only linked.");
+        egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
+            for (f, on) in items.iter_mut() {
+                let other = self.apps.iter().find(|a| a.name == f.info.name).map(|a| self.title_of(a));
+                let label = match &other {
+                    Some(t) => format!("{} {} — another version of {t}", f.info.display_name, f.info.version),
+                    None => format!("{} {}", f.info.display_name, f.info.version),
+                };
+                ui.checkbox(on, label);
+                ui.add(egui::Label::new(RichText::new(f.dir.display().to_string()).color(Color32::GRAY).size(11.5)).truncate());
+            }
+        });
+        ui.weak("Another version of an app set up is added beside it, with its own saves.");
+        ui.checkbox(launcher, "Add launchers to the applications menu and the desktop");
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            let n = items.iter().filter(|(_, on)| *on).count();
+            if ui.add_enabled(n > 0, egui::Button::new(RichText::new(format!("Add {n}")).strong())).clicked() {
+                let mut seen = std::collections::HashSet::new();
+                for (f, on) in items.iter() {
+                    if !*on {
+                        continue;
+                    }
+                    let exists = self.apps.iter().any(|a| a.name == f.info.name) || !seen.insert(f.info.name.clone());
+                    let slot = exists.then(|| install::slot_for(&f.info.version));
+                    self.queue_setup(f.dir.clone(), f.info.name.clone(), slot, *launcher, None);
+                }
+                return Outcome::Close;
+            }
+            if ui.button("Cancel").clicked() { Outcome::Close } else { Outcome::Keep }
+        }).inner
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn iso_choose_dialog(&mut self, ui: &mut egui::Ui, insp: &iso::Inspection, choice: &mut usize, prefix: &mut String, title: &mut String,
+                         launcher: &mut bool) -> Outcome {
+        ui.heading(format!("Install from {}", insp.mount.iso.file_name().unwrap_or_default().to_string_lossy()));
+        if !insp.packages.is_empty() || !insp.folders.is_empty() {
+            ui.label("The disc holds a UWP package:");
+            for (p, info) in &insp.packages {
+                if ui.button(format!("Install {} {} (package file)", info.display_name, info.version)).clicked() {
+                    self.iso_install_package(insp, p.clone(), info.clone(), false, *launcher);
+                    return Outcome::Close;
+                }
+            }
+            for (d, info) in &insp.folders {
+                if ui.button(format!("Copy {} {} to ~/Games and install it", info.display_name, info.version)).clicked() {
+                    self.iso_install_package(insp, d.clone(), info.clone(), true, *launcher);
+                    return Outcome::Close;
+                }
+            }
+            ui.separator();
+        }
+        if !insp.installers.is_empty() {
+            ui.label("Run its installer in a Wine prefix of its own, then set up what it installs:");
+            egui::ComboBox::from_id_salt("exe").width(440.0)
+                .selected_text(insp.installers.get(*choice).and_then(|p| p.strip_prefix(&insp.mount.dir).ok()).map(|p| p.display().to_string()).unwrap_or_default())
+                .show_ui(ui, |ui| {
+                    for (i, p) in insp.installers.iter().enumerate() {
+                        ui.selectable_value(choice, i, p.strip_prefix(&insp.mount.dir).unwrap_or(p).display().to_string());
+                    }
+                });
+            ui.horizontal(|ui| {
+                ui.label("Game");
+                if ui.text_edit_singleline(title).changed() {
+                    *prefix = paths::games_dir().join(util::slug(title)).to_string_lossy().to_string();
+                }
+            });
+            ui.horizontal(|ui| {
+                ui.label("Prefix");
+                ui.add(egui::TextEdit::singleline(prefix).desired_width(380.0));
+            });
+            let p = PathBuf::from(prefix.as_str());
+            let exists = p.join("system.reg").exists();
+            if exists {
+                ui.colored_label(super::theme::warn(ui), "That prefix exists already: the installer runs in it as it is.");
+            }
+            ui.checkbox(launcher, "Add a launcher to the applications menu and the desktop");
+            ui.weak("The installer opens in its own window. Install to its suggested folder; the game is found afterwards.");
+        }
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            if !insp.installers.is_empty() && ui.button(RichText::new("Run the installer").strong()).clicked() {
+                let exe = insp.installers[*choice].clone();
+                let rt = self.rt.clone();
+                let i2 = insp.clone();
+                let p = PathBuf::from(prefix.trim());
+                let t = title.clone();
+                let l = *launcher;
+                self.iso_job_started = true;
+                self.activity_open = true;
+                self.jobs.queue(format!("Installing {t} from its disc"), move |ctx| iso::run_installer(ctx, &rt, &i2, &exe, &p, &t, l));
+                self.state.created_prefixes.insert(format!("pending:{}", prefix.trim()), PathBuf::from(prefix.trim()));
+                self.state.save();
+                return Outcome::Close;
+            }
+            if ui.button("Cancel").clicked() { Outcome::Close } else { Outcome::Keep }
+        }).inner
+    }
+
+    fn iso_install_package(&mut self, insp: &iso::Inspection, src: PathBuf, info: PackageInfo, copy: bool, launcher: bool) {
+        let rt = self.rt.clone();
+        let i2 = insp.clone();
+        self.iso_job_started = true;
+        self.activity_open = true;
+        let existing = self.apps.iter().any(|a| a.name == info.name);
+        let slot = existing.then(|| install::slot_for(&info.version));
+        self.jobs.queue(format!("Installing {} from its disc", info.display_name), move |ctx| {
+            let r = (|| -> Result<String, String> {
+                let path = if copy {
+                    let dest = paths::games_dir().join(util::slug(&info.display_name)).join(format!("{}_{}", info.name, info.version));
+                    ctx.step(format!("Copying the package to {}", dest.display()));
+                    install::copy_dir(ctx, &src, &dest)?;
+                    dest
+                } else {
+                    src.clone()
+                };
+                install::setup(ctx, &rt, &path, &info.name, slot, launcher, None)
+            })();
+            iso::unmount(&i2.mount);
+            r
+        });
+    }
+
+    fn iso_pick_dialog(&mut self, ui: &mut egui::Ui, inst: &iso::Installed, choice: &mut usize) -> Outcome {
+        ui.heading(format!("Set up {}", inst.title));
+        self.state.created_prefixes.retain(|k, _| !k.starts_with("pending:"));
+        if inst.candidates.is_empty() {
+            ui.label("The installer finished, but no UWP package (a folder with AppxManifest.xml) was found in its prefix. \
+                      If it installed one, choose its folder.");
+        } else {
+            ui.label("Found in the installer's prefix:");
+            for (i, c) in inst.candidates.iter().enumerate() {
+                ui.radio_value(choice, i, format!("{} {} (from {})", c.info.display_name, c.info.version, c.how));
+                ui.add(egui::Label::new(RichText::new(c.dir.display().to_string()).color(Color32::GRAY).size(11.5)).truncate());
+            }
+        }
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            if let Some(c) = inst.candidates.get(*choice) {
+                if ui.button(RichText::new("Set it up").strong()).clicked() {
+                    let slot = self.apps.iter().any(|a| a.name == c.info.name).then(|| install::slot_for(&c.info.version));
+                    self.state.created_prefixes.insert(c.info.name.clone(), inst.prefix.clone());
+                    self.state.save();
+                    self.queue_setup(c.dir.clone(), c.info.name.clone(), slot, inst.launcher, None);
+                    return Outcome::Close;
+                }
+            }
+            if ui.button("Choose a folder…").clicked() {
+                self.pick(Pick::InstalledFolder(inst.clone()));
+                return Outcome::Close;
+            }
+            if ui.button("Cancel").clicked() {
+                self.banner(Level::Info, format!("The installer's prefix is still in {}; delete it if you don't need it.", inst.prefix.display()));
+                return Outcome::Close;
+            }
+            Outcome::Keep
+        }).inner
+    }
+
+    fn uninstall_dialog(&mut self, ui: &mut egui::Ui, app: &App, saves: &mut bool, prefix: Option<(PathBuf, bool)>, delete_prefix: &mut bool) -> Outcome {
+        let title = self.title_of(app);
+        ui.heading(format!("Uninstall {title}?"));
+        ui.label("Removes what wine-uwp set up for it: its links in the prefix, its registrations, launchers, settings, and the copies it unpacked from package files.");
+        if let Some(src) = &app.source {
+            if prefix.is_none() && !src.starts_with(paths::uwp_data()) {
+                ui.label(RichText::new(format!("Its files in {} are left alone.", src.display())).color(Color32::GRAY));
+            }
+        }
+        let versions = app.versions.len();
+        ui.checkbox(saves, if versions > 1 { format!("Also delete the saves and settings of all {versions} versions") } else { "Also delete its saves and settings".into() });
+        if let Some((p, created)) = &prefix {
+            let size = self.sizes.get(p).map(util::human_size).unwrap_or_else(|| "counting…".into());
+            ui.checkbox(delete_prefix, format!("Also delete the game's own prefix, with its files ({size})"));
+            ui.add(egui::Label::new(RichText::new(p.display().to_string()).color(Color32::GRAY).size(11.5)).truncate());
+            if !created && *delete_prefix {
+                ui.colored_label(super::theme::warn(ui), "UWP Launcher didn't make this prefix (Lutris may have): anything else installed in it goes too.");
+            }
+        }
+        let in_steam = self.steam_state(app);
+        if in_steam {
+            ui.label("Its Steam shortcut is removed too (Steam must be closed).");
+        }
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            if ui.add_enabled(!self.is_running(app), egui::Button::new(RichText::new("Uninstall").color(super::theme::red(ui)))).clicked() {
+                let p = if *delete_prefix { prefix.as_ref().map(|(p, _)| p.clone()) } else { None };
+                self.uninstall(app.clone(), *saves, p, in_steam);
+                return Outcome::Close;
+            }
+            if ui.button("Cancel").clicked() { Outcome::Close } else { Outcome::Keep }
+        }).inner
+    }
+
+    fn settings_dialog(&mut self, ui: &mut egui::Ui, custom: &mut String, use_custom: &mut bool) -> Outcome {
+        ui.heading("Settings");
+        ui.label(RichText::new("wine-uwp").strong());
+        ui.radio_value(use_custom, false, format!("Managed by UWP Launcher ({})", paths::managed_runtime().display()));
+        ui.radio_value(use_custom, true, "A folder of my own (a git checkout with its own build), never updated:");
+        ui.add_enabled_ui(*use_custom, |ui| {
+            ui.horizontal(|ui| {
+                ui.add(egui::TextEdit::singleline(custom).desired_width(360.0).hint_text("~/src/wine-uwp"));
+                if ui.button("Browse…").clicked() {
+                    self.pick(Pick::RuntimeFolder);
+                }
+            });
+        });
+        ui.label(format!("In use: {} ({})", self.rt.dir.display(), self.rt_version.clone().unwrap_or_else(|| "not installed".into())));
+        ui.checkbox(&mut self.settings.auto_update_runtime, "Install wine-uwp updates when UWP Launcher starts");
+        ui.add_space(6.0);
+        ui.label(RichText::new("Appearance").strong());
+        let before = self.settings.theme;
+        ui.horizontal(|ui| {
+            ui.radio_value(&mut self.settings.theme, crate::settings::Theme::System, "Follow the desktop");
+            ui.radio_value(&mut self.settings.theme, crate::settings::Theme::Light, "Light");
+            ui.radio_value(&mut self.settings.theme, crate::settings::Theme::Dark, "Dark");
+        });
+        if before != self.settings.theme {
+            super::apply_theme(ui.ctx(), self.settings.theme);
+            self.settings.save();
+        }
+        ui.add_space(6.0);
+        ui.label(RichText::new("UWP Launcher").strong());
+        ui.checkbox(&mut self.settings.check_self_updates, "Check for new versions of UWP Launcher");
+        ui.checkbox(&mut self.settings.show_hidden, "Show hidden apps in the library");
+        ui.label(format!("Version {}", selfinstall::VERSION));
+        ui.horizontal(|ui| {
+            if selfinstall::is_installed() {
+                if ui.button("Remove UWP Launcher from this computer…").clicked() {
+                    self.dialog = Some(Dialog::ConfirmRemoveSelf);
+                }
+            } else if ui.button("Install to the applications menu").clicked() {
+                self.dialog = Some(Dialog::SelfInstall);
+            }
+        });
+        ui.add_space(8.0);
+        let r = ui.horizontal(|ui| {
+            if ui.button(RichText::new("Done").strong()).clicked() {
+                let new_custom = if *use_custom && !custom.trim().is_empty() {
+                    let c = custom.trim();
+                    let p = if let Some(rest) = c.strip_prefix("~/") { paths::home().join(rest) } else { PathBuf::from(c) };
+                    if !p.join("scripts/run-app.sh").is_file() {
+                        self.banner(Level::Warning, format!("{} has no scripts/run-app.sh: is it a wine-uwp folder?", p.display()));
+                        return Outcome::Keep;
+                    }
+                    Some(p)
+                } else {
+                    None
+                };
+                let changed = new_custom != self.settings.custom_runtime;
+                self.settings.custom_runtime = new_custom;
+                self.settings.save();
+                if changed {
+                    self.rt = crate::runtime::Runtime::current(&self.settings);
+                    self.apps.clear();
+                    self.reload_apps(None);
+                    self.start_checks();
+                }
+                return Outcome::Close;
+            }
+            Outcome::Keep
+        });
+        r.inner
+    }
+}
+

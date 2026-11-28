@@ -1,0 +1,102 @@
+//! The GUI's settings (~/.config/wine-uwp-gui/settings.json) and state (~/.local/share/wine-uwp-gui/state.json).
+use crate::{paths, util};
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Default, Debug)]
+pub enum ViewMode {
+    #[default]
+    Grid,
+    List,
+}
+
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Default, Debug)]
+pub enum Theme {
+    /// Light or dark as the desktop is.
+    #[default]
+    System,
+    Light,
+    Dark,
+}
+
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Default, Debug)]
+pub enum SortBy {
+    #[default]
+    Name,
+    LastPlayed,
+    PlayTime,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug)]
+#[serde(default)]
+pub struct Settings {
+    /// Use this wine-uwp folder (a git checkout with its own build) instead of the managed one, and never update it.
+    pub custom_runtime: Option<PathBuf>,
+    pub check_self_updates: bool,
+    pub skipped_self_version: Option<String>,
+    pub auto_update_runtime: bool,
+    pub view: ViewMode,
+    pub sort: SortBy,
+    /// Package names hidden from the library.
+    pub hidden: Vec<String>,
+    pub show_hidden: bool,
+    pub install_launcher: bool,
+    pub theme: Theme,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Settings {
+            custom_runtime: None,
+            check_self_updates: true,
+            skipped_self_version: None,
+            auto_update_runtime: true,
+            view: ViewMode::Grid,
+            sort: SortBy::Name,
+            hidden: Vec::new(),
+            show_hidden: false,
+            install_launcher: true,
+            theme: Theme::System,
+        }
+    }
+}
+
+impl Settings {
+    fn path() -> PathBuf {
+        paths::gui_config().join("settings.json")
+    }
+    pub fn load() -> Self {
+        std::fs::read(Self::path()).ok().and_then(|d| serde_json::from_slice(&d).ok()).unwrap_or_default()
+    }
+    pub fn save(&self) {
+        if let Ok(data) = serde_json::to_vec_pretty(self) {
+            let _ = util::write_atomic(&Self::path(), &data);
+        }
+    }
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct State {
+    /// Prefixes the GUI created to run an installer in (ISO installs), by package name: uninstall may offer to delete them.
+    pub created_prefixes: BTreeMap<String, PathBuf>,
+    /// Loop devices and mount points the GUI set up for an ISO, cleaned up on the next start if the GUI died first.
+    pub mounts: Vec<String>,
+    /// Display names the user chose, by package name.
+    pub renamed: BTreeMap<String, String>,
+}
+
+impl State {
+    fn path() -> PathBuf {
+        paths::gui_data().join("state.json")
+    }
+    pub fn load() -> Self {
+        std::fs::read(Self::path()).ok().and_then(|d| serde_json::from_slice(&d).ok()).unwrap_or_default()
+    }
+    pub fn save(&self) {
+        if let Ok(data) = serde_json::to_vec_pretty(self) {
+            let _ = util::write_atomic(&Self::path(), &data);
+        }
+    }
+}

@@ -1,0 +1,260 @@
+//! The apps wine-uwp has set up, as `scripts/list-apps.sh --json` describes them, and their per-user settings files.
+use crate::runtime::Runtime;
+use crate::util;
+use serde::Deserialize;
+use std::path::{Path, PathBuf};
+
+#[derive(Deserialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct Version {
+    pub slot: String,
+    pub source: PathBuf,
+    pub version: Option<String>,
+    pub active: bool,
+    pub data_dir: PathBuf,
+    pub available: bool,
+}
+
+#[derive(Deserialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct App {
+    pub name: String,
+    pub version: Option<String>,
+    pub display_name: Option<String>,
+    pub publisher: Option<String>,
+    pub description: Option<String>,
+    pub background_color: Option<String>,
+    pub executable: Option<String>,
+    pub family: Option<String>,
+    pub icon: Option<PathBuf>,
+    pub square_image: Option<PathBuf>,
+    pub wide_image: Option<PathBuf>,
+    pub splash_image: Option<PathBuf>,
+    pub splash_color: Option<String>,
+    pub dependencies: Vec<String>,
+    pub prefix: PathBuf,
+    pub own_prefix: bool,
+    pub source: Option<PathBuf>,
+    pub slot: Option<String>,
+    pub app_dir: PathBuf,
+    pub data_dir: PathBuf,
+    pub launcher: Option<PathBuf>,
+    pub settings_file: PathBuf,
+    pub versions: Vec<Version>,
+    /// Set when the app's folder or manifest can't be read (its package folder was moved or deleted).
+    pub error: Option<String>,
+}
+
+impl App {
+    pub fn title(&self) -> &str {
+        self.display_name.as_deref().unwrap_or(&self.name)
+    }
+    /// Play records and running markers are kept per version slot.
+    pub fn play_key(&self) -> String {
+        match &self.slot {
+            Some(s) => format!("{}@{}", self.name, s),
+            None => self.name.clone(),
+        }
+    }
+    pub fn broken(&self) -> bool {
+        self.error.is_some()
+    }
+    /// The prefix the package folder sits inside of (a Lutris or ISO install: ~/Games/<game>/drive_c/...), if any.
+    pub fn source_prefix(&self) -> Option<PathBuf> {
+        let src = self.source.as_ref()?;
+        let mut p = src.as_path();
+        while let Some(parent) = p.parent() {
+            if p.file_name().map(|n| n == "drive_c").unwrap_or(false) {
+                return Some(parent.to_path_buf());
+            }
+            p = parent;
+        }
+        None
+    }
+    /// The log name prefix run-app.sh uses for this app (version).
+    pub fn log_stem(&self) -> String {
+        format!("run-{}-", self.play_key())
+    }
+    pub fn background(&self) -> Option<[u8; 3]> {
+        parse_color(self.background_color.as_deref()?)
+    }
+}
+
+pub fn parse_color(s: &str) -> Option<[u8; 3]> {
+    let h = s.trim().strip_prefix('#')?;
+    if h.len() != 6 {
+        return None;
+    }
+    let v = u32::from_str_radix(h, 16).ok()?;
+    Some([(v >> 16) as u8, (v >> 8) as u8, v as u8])
+}
+
+pub fn load(rt: &Runtime) -> Result<Vec<App>, String> {
+    let out = rt
+        .command("list-apps.sh")
+        .arg("--json")
+        .stdin(std::process::Stdio::null())
+        .output()
+        .map_err(|e| format!("couldn't run list-apps.sh: {e}"))?;
+    if !out.status.success() {
+        return Err(format!("list-apps.sh failed: {}", String::from_utf8_lossy(&out.stderr).trim()));
+    }
+    let mut apps: Vec<App> =
+        serde_json::from_slice(&out.stdout).map_err(|e| format!("list-apps.sh printed something unexpected: {e}"))?;
+    apps.sort_by_key(|a| a.title().to_lowercase());
+    Ok(apps)
+}
+
+/// The newest log of an app (version), and its crash backtrace if it has one.
+pub fn latest_log(logs: &Path, app: &App) -> Option<(PathBuf, Option<PathBuf>)> {
+    let stem = app.log_stem();
+    let mut best: Option<(std::time::SystemTime, PathBuf)> = None;
+    for entry in std::fs::read_dir(logs).ok()?.flatten() {
+        let name = entry.file_name().to_string_lossy().to_string();
+        if !name.starts_with(&stem) || !name.ends_with(".log") {
+            continue;
+        }
+        // "run-<pkg>-<digits>" only: run-Foo- must not match run-Foo-Bar-...
+        if !name[stem.len()..].starts_with(|c: char| c.is_ascii_digit()) {
+            continue;
+        }
+        let t = entry.metadata().and_then(|m| m.modified()).ok()?;
+        if best.as_ref().map(|(bt, _)| t > *bt).unwrap_or(true) {
+            best = Some((t, entry.path()));
+        }
+    }
+    let (_, log) = best?;
+    let crash = log.with_extension("crash.txt");
+    let crash = crash.exists().then_some(crash);
+    Some((log, crash))
+}
+
+/// Settings for one app (version), kept in its wine-uwp settings file (run-app.sh sources it, so launchers use it too).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct AppOptions {
+    pub windowed: bool,
+    pub mangohud: bool,
+    pub gamemode: bool,
+    pub dxvk_hud: bool,
+    pub offline: bool,
+    /// Other variables, one NAME=value per line.
+    pub extra: String,
+}
+
+const HEADER: &str = "# Written by UWP Launcher; run-app.sh sources it. Lines below \"# own\" are kept as they are.";
+
+impl AppOptions {
+    pub fn load(file: &Path) -> Self {
+        let mut o = AppOptions::default();
+        let Ok(text) = std::fs::read_to_string(file) else { return o };
+        let mut extra = Vec::new();
+        for line in text.lines() {
+            let l = line.trim();
+            if l.is_empty() || l.starts_with('#') {
+                continue;
+            }
+            let Some((k, v)) = l.strip_prefix("export ").unwrap_or(l).split_once('=') else { continue };
+            let v = unquote(v);
+            match k {
+                "WINE_CORE_WINDOWED" => o.windowed = v == "1",
+                "DXVK_HUD" if v == "fps" => o.dxvk_hud = true,
+                "WINE_UWP_OFFLINE" => o.offline = v == "1",
+                "UWP_WRAPPER" => {
+                    for w in v.split_whitespace() {
+                        match w {
+                            "mangohud" => o.mangohud = true,
+                            "gamemoderun" => o.gamemode = true,
+                            _ => {}
+                        }
+                    }
+                }
+                _ => extra.push(format!("{k}={v}")),
+            }
+        }
+        o.extra = extra.join("\n");
+        o
+    }
+
+    pub fn save(&self, file: &Path) -> std::io::Result<()> {
+        let mut out = vec![HEADER.to_string()];
+        if self.windowed {
+            out.push("export WINE_CORE_WINDOWED=1".into());
+        }
+        if self.dxvk_hud {
+            out.push("export DXVK_HUD=fps".into());
+        }
+        if self.offline {
+            out.push("export WINE_UWP_OFFLINE=1".into());
+        }
+        let mut wrap = Vec::new();
+        if self.mangohud {
+            wrap.push("mangohud");
+        }
+        if self.gamemode {
+            wrap.push("gamemoderun");
+        }
+        if !wrap.is_empty() {
+            out.push(format!("export UWP_WRAPPER={}", util::shell_quote(&wrap.join(" "))));
+        }
+        for line in self.extra.lines() {
+            let Some((k, v)) = line.trim().split_once('=') else { continue };
+            let k = k.trim().trim_start_matches("export ").trim();
+            if !k.is_empty() && k.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
+                out.push(format!("export {k}={}", util::shell_quote(v.trim())));
+            }
+        }
+        if out.len() == 1 {
+            // nothing set: no file, so the repo's apps/ settings apply alone
+            return match std::fs::remove_file(file) {
+                Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
+                _ => Ok(()),
+            };
+        }
+        out.push(String::new());
+        util::write_atomic(file, out.join("\n").as_bytes())
+    }
+}
+
+fn unquote(v: &str) -> String {
+    let v = v.trim();
+    if v.len() >= 2 && v.starts_with('\'') && v.ends_with('\'') {
+        return v[1..v.len() - 1].replace("'\\''", "'");
+    }
+    if v.len() >= 2 && v.starts_with('"') && v.ends_with('"') {
+        return v[1..v.len() - 1].to_string();
+    }
+    v.to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn options_round_trip() {
+        let dir = std::env::temp_dir().join(format!("uwp-opt-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let f = dir.join("x.env");
+        let o = AppOptions { windowed: true, mangohud: true, gamemode: true, dxvk_hud: false, offline: true,
+                             extra: "FOO=bar baz\nQUOTE=it's".into() };
+        o.save(&f).unwrap();
+        assert_eq!(AppOptions::load(&f), o);
+        AppOptions::default().save(&f).unwrap();
+        assert!(!f.exists());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn source_prefix() {
+        let a = App { source: Some("/home/u/Games/halo-wars-2/drive_c/Games/Halo Wars 2".into()), ..Default::default() };
+        assert_eq!(a.source_prefix(), Some(PathBuf::from("/home/u/Games/halo-wars-2")));
+        let b = App { source: Some("/home/u/Games/UWP/x".into()), ..Default::default() };
+        assert_eq!(b.source_prefix(), None);
+    }
+
+    #[test]
+    fn colors() {
+        assert_eq!(parse_color("#102030"), Some([0x10, 0x20, 0x30]));
+        assert_eq!(parse_color("transparent"), None);
+    }
+}

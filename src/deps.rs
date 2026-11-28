@@ -1,0 +1,57 @@
+//! What wine-uwp needs on the host, and how to install what is missing on this distribution.
+use crate::util;
+use std::path::Path;
+
+pub struct Missing {
+    pub what: &'static str,
+    pub why: &'static str,
+    pub required: bool,
+    /// Package names per package manager: apt, dnf, pacman, zypper.
+    packages: [&'static str; 4],
+}
+
+fn lib_present(name: &str) -> bool {
+    ["/usr/lib/x86_64-linux-gnu", "/usr/lib64", "/usr/lib", "/lib/x86_64-linux-gnu", "/lib64", "/usr/local/lib"]
+        .iter()
+        .any(|d| Path::new(d).join(name).exists())
+}
+
+pub fn check() -> Vec<Missing> {
+    let mut v = Vec::new();
+    let mut need = |ok: bool, what, why, required, packages| {
+        if !ok {
+            v.push(Missing { what, why, required, packages });
+        }
+    };
+    need(util::have("bash"), "bash", "runs wine-uwp's scripts", true, ["bash", "bash", "bash", "bash"]);
+    need(util::have("python3"), "Python 3", "wine-uwp's setup reads packages with it", true, ["python3", "python3", "python", "python3"]);
+    need(util::have("curl"), "curl", "downloads wine-uwp's build and framework packages", true, ["curl", "curl", "curl", "curl"]);
+    need(util::have("xz"), "xz", "unpacks wine-uwp's build", true, ["xz-utils", "xz", "xz", "xz"]);
+    need(util::have("tar") && util::have("sha256sum"), "tar and coreutils", "unpack and check downloads", true,
+         ["tar coreutils", "tar coreutils", "tar coreutils", "tar coreutils"]);
+    need(lib_present("libvulkan.so.1"), "the Vulkan loader", "games draw with Vulkan (through DXVK and vkd3d-proton)", true,
+         ["libvulkan1", "vulkan-loader", "vulkan-icd-loader", "libvulkan1"]);
+    need(util::have("udisksctl") || util::have("fuseiso") || util::have("7z"), "udisks2", "mounts ISO images for installing from a disc", false,
+         ["udisks2", "udisks2", "udisks2", "udisks2"]);
+    v
+}
+
+/// The command that installs the missing packages here, if the package manager is known.
+pub fn install_command(missing: &[Missing]) -> Option<String> {
+    let os = std::fs::read_to_string("/etc/os-release").unwrap_or_default();
+    let field = |k: &str| os.lines().find_map(|l| l.strip_prefix(&format!("{k}="))).unwrap_or("").trim_matches('"').to_lowercase();
+    let ids = format!("{} {}", field("ID"), field("ID_LIKE"));
+    let (i, cmd) = if ids.contains("debian") || ids.contains("ubuntu") {
+        (0, "sudo apt install")
+    } else if ids.contains("fedora") || ids.contains("rhel") {
+        (1, "sudo dnf install")
+    } else if ids.contains("arch") {
+        (2, "sudo pacman -S --needed")
+    } else if ids.contains("suse") {
+        (3, "sudo zypper install")
+    } else {
+        return None;
+    };
+    let pkgs: Vec<&str> = missing.iter().map(|m| m.packages[i]).collect();
+    (!pkgs.is_empty()).then(|| format!("{cmd} {}", pkgs.join(" ")))
+}

@@ -1,0 +1,211 @@
+//! Small helpers shared by the modules.
+use std::path::Path;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+pub fn now() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+}
+
+pub fn human_size(bytes: u64) -> String {
+    const UNITS: [&str; 5] = ["B", "KB", "MB", "GB", "TB"];
+    let mut v = bytes as f64;
+    let mut i = 0;
+    while v >= 1000.0 && i < UNITS.len() - 1 {
+        v /= 1000.0;
+        i += 1;
+    }
+    if i == 0 {
+        format!("{bytes} B")
+    } else if v < 10.0 {
+        format!("{v:.1} {}", UNITS[i])
+    } else {
+        format!("{v:.0} {}", UNITS[i])
+    }
+}
+
+pub fn human_duration(secs: u64) -> String {
+    let h = secs / 3600;
+    let m = (secs % 3600) / 60;
+    if h > 0 {
+        format!("{h} h {m} min")
+    } else if m > 0 {
+        format!("{m} min")
+    } else if secs > 0 {
+        "under a minute".into()
+    } else {
+        "never played".into()
+    }
+}
+
+/// "Today", "Yesterday", "3 days ago", or a date.
+pub fn human_when(unix: u64) -> String {
+    let now = now();
+    if unix == 0 || unix > now + 60 {
+        return "never".into();
+    }
+    let days = (now - unix) / 86400;
+    match days {
+        0 => "today".into(),
+        1 => "yesterday".into(),
+        2..=30 => format!("{days} days ago"),
+        _ => {
+            // a date without a time-zone library: civil-from-days (Howard Hinnant's algorithm), in UTC
+            let z = (unix / 86400) as i64 + 719468;
+            let era = z.div_euclid(146097);
+            let doe = z - era * 146097;
+            let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+            let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+            let mp = (5 * doy + 2) / 153;
+            let d = doy - (153 * mp + 2) / 5 + 1;
+            let m = if mp < 10 { mp + 3 } else { mp - 9 };
+            let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+            format!("{y}-{m:02}-{d:02}")
+        }
+    }
+}
+
+/// Quote a string for a desktop entry's Exec key (and for a shell: the rules are compatible for what we write).
+pub fn desktop_quote(s: &str) -> String {
+    let mut out = String::from("\"");
+    for c in s.chars() {
+        if matches!(c, '"' | '`' | '$' | '\\') {
+            out.push('\\');
+        }
+        out.push(c);
+    }
+    out.push('"');
+    out
+}
+
+/// Quote a value for a bash `export` line.
+pub fn shell_quote(s: &str) -> String {
+    format!("'{}'", s.replace('\'', "'\\''"))
+}
+
+/// A folder name made from a title: "Halo Wars 2" -> "halo-wars-2", as Lutris names its game folders.
+pub fn slug(title: &str) -> String {
+    let mut out = String::new();
+    for c in title.chars() {
+        if c.is_ascii_alphanumeric() {
+            out.push(c.to_ascii_lowercase());
+        } else if !out.ends_with('-') && !out.is_empty() {
+            out.push('-');
+        }
+    }
+    let out = out.trim_end_matches('-').to_string();
+    if out.is_empty() { "game".into() } else { out }
+}
+
+/// Is a command on PATH?
+pub fn have(cmd: &str) -> bool {
+    which(cmd).is_some()
+}
+
+pub fn which(cmd: &str) -> Option<std::path::PathBuf> {
+    let path = std::env::var_os("PATH")?;
+    std::env::split_paths(&path).map(|d| d.join(cmd)).find(|p| is_executable(p))
+}
+
+pub fn is_executable(p: &Path) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    p.metadata().map(|m| m.is_file() && m.permissions().mode() & 0o111 != 0).unwrap_or(false)
+}
+
+/// Open a file or folder with the desktop's default application.
+pub fn open_path(p: &Path) {
+    let _ = std::process::Command::new("xdg-open")
+        .arg(p)
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn();
+}
+
+/// Write a file through a temporary file and a rename, so a reader never sees half of it.
+pub fn write_atomic(path: &Path, data: &[u8]) -> std::io::Result<()> {
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    let tmp = path.with_extension(format!("tmp{}", std::process::id()));
+    std::fs::write(&tmp, data)?;
+    std::fs::rename(&tmp, path)
+}
+
+/// The value of an XML attribute in the first element named `tag` (with or without a namespace prefix).
+/// Package manifests are simple enough that this beats pulling in an XML parser.
+pub fn xml_attr(xml: &str, tag: &str, attr: &str) -> Option<String> {
+    let mut rest = xml;
+    while let Some(i) = rest.find('<') {
+        rest = &rest[i + 1..];
+        let end = rest.find('>')?;
+        let element = &rest[..end];
+        let name = element.split(|c: char| c.is_whitespace() || c == '/').next().unwrap_or("");
+        let local = name.rsplit(':').next().unwrap_or(name);
+        if local == tag {
+            let needle = format!("{attr}=\"");
+            let mut search = element;
+            while let Some(j) = search.find(&needle) {
+                let before = search[..j].chars().last();
+                let value = &search[j + needle.len()..];
+                if before.map(|c| c.is_whitespace()).unwrap_or(false) {
+                    let v = &value[..value.find('"')?];
+                    return Some(xml_unescape(v));
+                }
+                search = value;
+            }
+            return None;
+        }
+    }
+    None
+}
+
+/// The text of the first element named `tag`.
+pub fn xml_text(xml: &str, tag: &str) -> Option<String> {
+    let open = format!("<{tag}>");
+    let i = xml.find(&open)? + open.len();
+    let j = xml[i..].find('<')? + i;
+    Some(xml_unescape(xml[i..j].trim()))
+}
+
+pub fn xml_unescape(s: &str) -> String {
+    s.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'").replace("&amp;", "&")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sizes() {
+        assert_eq!(human_size(512), "512 B");
+        assert_eq!(human_size(1_500_000), "1.5 MB");
+        assert_eq!(human_size(38_000_000_000), "38 GB");
+    }
+
+    #[test]
+    fn slugs() {
+        assert_eq!(slug("Halo Wars 2"), "halo-wars-2");
+        assert_eq!(slug("Crackdown 3: Campaign"), "crackdown-3-campaign");
+        assert_eq!(slug("!!!"), "game");
+    }
+
+    #[test]
+    fn xml() {
+        let m = r##"<Package><Identity Name="Microsoft.HoganThreshold" Publisher="CN=Microsoft" Version="1.11.2931.2" ProcessorArchitecture="x64" />
+            <Properties><DisplayName>Halo Wars 2</DisplayName></Properties>
+            <uap:VisualElements DisplayName="Halo &amp; Wars" BackgroundColor="#000000"/></Package>"##;
+        assert_eq!(xml_attr(m, "Identity", "Name").as_deref(), Some("Microsoft.HoganThreshold"));
+        assert_eq!(xml_attr(m, "Identity", "Version").as_deref(), Some("1.11.2931.2"));
+        assert_eq!(xml_attr(m, "VisualElements", "DisplayName").as_deref(), Some("Halo & Wars"));
+        assert_eq!(xml_text(m, "DisplayName").as_deref(), Some("Halo Wars 2"));
+        // "Name" must not match inside "DisplayName"
+        let m2 = r#"<Identity DisplayName="x" Name="y"/>"#;
+        assert_eq!(xml_attr(m2, "Identity", "Name").as_deref(), Some("y"));
+    }
+
+    #[test]
+    fn quoting() {
+        assert_eq!(desktop_quote("/a b/$x"), "\"/a b/\\$x\"");
+        assert_eq!(shell_quote("it's"), "'it'\\''s'");
+    }
+}

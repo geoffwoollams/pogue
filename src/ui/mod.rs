@@ -1,0 +1,965 @@
+//! The library window.
+mod activity;
+mod dialogs;
+mod library;
+mod theme;
+mod sidebar;
+
+use crate::apps::{self, App, AppOptions};
+use crate::github::Release;
+use crate::install::{self, SameName};
+use crate::jobs::{JobState, Jobs, UiEvent};
+use crate::runtime::{self, Runtime};
+use crate::settings::{Settings, State};
+use crate::sizes::Sizes;
+use crate::{deps, ipc, iso, paths, play, selfinstall, steam, util};
+use dialogs::Dialog;
+use eframe::egui;
+use std::collections::{HashMap, HashSet};
+use std::path::{Path, PathBuf};
+use std::sync::mpsc::{channel, Receiver, Sender};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+pub fn icon_data() -> egui::IconData {
+    egui::IconData { rgba: crate::icon::rgba(), width: crate::icon::SIZE, height: crate::icon::SIZE }
+}
+
+pub fn run(files: Vec<PathBuf>) -> eframe::Result<()> {
+    let opts = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default()
+            .with_title("UWP Launcher")
+            .with_app_id(selfinstall::APP_ID)
+            .with_inner_size([1200.0, 780.0])
+            .with_min_inner_size([760.0, 480.0])
+            .with_drag_and_drop(true)
+            .with_icon(Arc::new(icon_data())),
+        ..Default::default()
+    };
+    eframe::run_native("UWP Launcher", opts, Box::new(move |cc| Ok(Box::new(Gui::new(cc, files)))))
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Level {
+    Info,
+    Warning,
+    Error,
+}
+
+#[derive(Clone)]
+pub enum BannerAction {
+    OpenLog(PathBuf),
+    OpenCrash(PathBuf),
+    UpdateRuntime(String),
+    RetryChecks,
+}
+
+#[derive(Clone)]
+pub struct Banner {
+    pub level: Level,
+    pub text: String,
+    pub actions: Vec<(String, BannerAction)>,
+}
+
+/// What a file picker was opened for.
+#[derive(Clone, Debug)]
+pub enum Pick {
+    Package,
+    Folder,
+    Iso,
+    AddVersionFile,
+    AddVersionFolder,
+    FrameworkFile(String),
+    FrameworkFolder(String),
+    RuntimeFolder,
+    InstalledFolder(iso::Installed),
+}
+
+#[derive(Default)]
+struct Checks {
+    runtime: Option<Result<Release, String>>,
+    gui: Option<Result<Option<Release>, String>>,
+}
+
+pub struct Gui {
+    settings: Settings,
+    state: State,
+    rt: Runtime,
+    apps: Vec<App>,
+    apps_loading: bool,
+    apps_error: Option<String>,
+    apps_tx: Sender<Result<Vec<App>, String>>,
+    apps_rx: Receiver<Result<Vec<App>, String>>,
+    select_after_load: Option<String>,
+    selected: Option<String>,
+    search: String,
+    jobs: Jobs,
+    sizes: Sizes,
+    records: HashMap<String, play::Record>,
+    running: HashSet<String>,
+    starting: HashMap<String, Instant>,
+    last_poll: Instant,
+    dialog: Option<Dialog>,
+    banners: Vec<Banner>,
+    activity_open: bool,
+    activity_job: Option<usize>,
+    missing_deps: Vec<deps::Missing>,
+    checks: Arc<Mutex<Checks>>,
+    checks_handled: (bool, bool),
+    last_check: Instant,
+    picks_tx: Sender<(Pick, PathBuf)>,
+    picks_rx: Receiver<(Pick, PathBuf)>,
+    ipc_rx: Receiver<ipc::Message>,
+    options: Option<(PathBuf, AppOptions, AppOptions)>,
+    in_steam: HashMap<String, bool>,
+    runtime_job: Option<(usize, String)>,
+    self_update_job: Option<usize>,
+    iso_job_started: bool,
+    frames: u64,
+    rt_version: Option<String>,
+    logo: egui::TextureHandle,
+    ctx: egui::Context,
+}
+
+impl Gui {
+    fn new(cc: &eframe::CreationContext, files: Vec<PathBuf>) -> Self {
+        let ctx = cc.egui_ctx.clone();
+        egui_extras::install_image_loaders(&ctx);
+        setup_style(&ctx);
+        apply_theme(&ctx, Settings::load().theme);
+        let wake = {
+            let c = ctx.clone();
+            Arc::new(move || c.request_repaint()) as Arc<dyn Fn() + Send + Sync>
+        };
+        let settings = Settings::load();
+        let mut state = State::load();
+        // mounts left behind by a UWP Launcher that died while installing from a disc
+        for m in std::mem::take(&mut state.mounts) {
+            iso::unmount_record(&m);
+        }
+        state.save();
+        let rt = Runtime::current(&settings);
+        let (apps_tx, apps_rx) = channel();
+        let (picks_tx, picks_rx) = channel();
+        let (ipc_tx, ipc_rx) = channel();
+        {
+            let c = ctx.clone();
+            ipc::listen(ipc_tx, move || c.request_repaint());
+        }
+        let w2 = wake.clone();
+        let mut gui = Gui {
+            settings,
+            state,
+            rt,
+            apps: Vec::new(),
+            apps_loading: false,
+            apps_error: None,
+            apps_tx,
+            apps_rx,
+            select_after_load: None,
+            selected: None,
+            search: String::new(),
+            jobs: Jobs::new(wake.clone()),
+            sizes: Sizes::new(move || w2()),
+            records: HashMap::new(),
+            running: HashSet::new(),
+            starting: HashMap::new(),
+            last_poll: Instant::now() - Duration::from_secs(10),
+            dialog: None,
+            banners: Vec::new(),
+            activity_open: false,
+            activity_job: None,
+            missing_deps: deps::check(),
+            checks: Arc::default(),
+            checks_handled: (false, false),
+            last_check: Instant::now(),
+            picks_tx,
+            picks_rx,
+            ipc_rx,
+            options: None,
+            in_steam: HashMap::new(),
+            runtime_job: None,
+            self_update_job: None,
+            iso_job_started: false,
+            frames: 0,
+            rt_version: None,
+            logo: ctx.load_texture("logo", egui::ColorImage::from_rgba_unmultiplied([crate::icon::SIZE as usize; 2], &crate::icon::rgba()), Default::default()),
+            ctx,
+        };
+        // the installed copy keeps its menu entry current (a self-update may change it)
+        if selfinstall::running_installed_copy() {
+            let _ = selfinstall::write_menu_entry(&paths::installed_exe());
+        } else if !selfinstall::is_installed() && !selfinstall::dev_build() {
+            gui.dialog = Some(Dialog::SelfInstall);
+        }
+        gui.rt_version = gui.rt.wine_version();
+        gui.start_checks();
+        gui.reload_apps(None);
+        for f in files {
+            gui.open_path(f);
+        }
+        gui
+    }
+
+    fn wake(&self) -> impl Fn() + Send + 'static {
+        let c = self.ctx.clone();
+        move || c.request_repaint()
+    }
+
+    pub fn banner(&mut self, level: Level, text: impl Into<String>) {
+        self.banners.push(Banner { level, text: text.into(), actions: Vec::new() });
+    }
+
+    fn banner_with(&mut self, level: Level, text: impl Into<String>, actions: Vec<(String, BannerAction)>) {
+        self.banners.push(Banner { level, text: text.into(), actions });
+    }
+
+    /// The latest wine-uwp and UWP Launcher releases, in the background.
+    fn start_checks(&mut self) {
+        self.checks_handled = (false, false);
+        self.last_check = Instant::now();
+        let checks = self.checks.clone();
+        let managed = self.rt.managed;
+        let gui = self.settings.check_self_updates && selfinstall::can_self_update() && !selfinstall::dev_build();
+        let wake = self.wake();
+        *checks.lock().unwrap() = Checks::default();
+        std::thread::spawn(move || {
+            if managed {
+                let r = crate::github::latest_release(runtime::REPO);
+                checks.lock().unwrap().runtime = Some(r);
+                wake();
+            }
+            if gui {
+                let r = selfinstall::check_update();
+                checks.lock().unwrap().gui = Some(r);
+                wake();
+            }
+        });
+    }
+
+    fn handle_checks(&mut self) {
+        let (rt_result, gui_result) = {
+            let c = self.checks.lock().unwrap();
+            (if self.checks_handled.0 { None } else { c.runtime.clone() }, if self.checks_handled.1 { None } else { c.gui.clone() })
+        };
+        if let Some(r) = rt_result {
+            self.checks_handled.0 = true;
+            match r {
+                Ok(rel) => {
+                    let tag = rel.tag_name.clone();
+                    let installed = self.rt.installed();
+                    let current = self.rt.installed_tag();
+                    if !installed {
+                        self.install_runtime(tag, "Installing");
+                    } else if current.as_deref().map(|c| crate::github::runtime_newer(&tag, c)).unwrap_or(true) {
+                        if self.settings.auto_update_runtime {
+                            self.install_runtime(tag, "Updating");
+                        } else {
+                            self.banner_with(Level::Info, format!("wine-uwp {tag} is available."),
+                                             vec![("Update".into(), BannerAction::UpdateRuntime(tag))]);
+                        }
+                    }
+                }
+                Err(e) => {
+                    if !self.rt.installed() {
+                        self.banner_with(Level::Error, format!("wine-uwp isn't installed yet, and {e}."),
+                                         vec![("Try again".into(), BannerAction::RetryChecks)]);
+                    }
+                }
+            }
+        }
+        if let Some(Ok(Some(rel))) = gui_result {
+            self.checks_handled.1 = true;
+            if self.settings.skipped_self_version.as_deref() != Some(rel.tag_name.as_str()) && self.dialog.is_none() {
+                self.dialog = Some(Dialog::SelfUpdate(rel));
+            } else if self.dialog.is_some() {
+                self.checks_handled.1 = false; // ask once the dialog showing now is closed
+            }
+        } else if gui_result.is_some() {
+            self.checks_handled.1 = true;
+        }
+    }
+
+    fn install_runtime(&mut self, tag: String, verb: &str) {
+        if self.runtime_job.is_some() {
+            return;
+        }
+        let rt = self.rt.clone();
+        let t2 = tag.clone();
+        let id = self.jobs.queue(format!("{verb} wine-uwp {tag}"), move |ctx| runtime::install(ctx, &rt, &t2));
+        self.runtime_job = Some((id, format!("{verb} wine-uwp {tag}")));
+    }
+
+    pub fn reload_apps(&mut self, select: Option<String>) {
+        if select.is_some() {
+            self.select_after_load = select;
+        }
+        if self.apps_loading || !self.rt.installed() || !self.rt.supports_gui() {
+            return;
+        }
+        self.apps_loading = true;
+        let rt = self.rt.clone();
+        let tx = self.apps_tx.clone();
+        let wake = self.wake();
+        std::thread::spawn(move || {
+            let _ = tx.send(apps::load(&rt));
+            wake();
+        });
+    }
+
+    fn poll(&mut self) {
+        if let Ok(r) = self.apps_rx.try_recv() {
+            self.apps_loading = false;
+            match r {
+                Ok(list) => {
+                    self.apps = list;
+                    self.apps_error = None;
+                    self.sizes.forget();
+                    self.in_steam.clear();
+                    self.options = None;
+                    // icons may have changed under the same path (a version switch)
+                    self.ctx.forget_all_images();
+                    if let Some(s) = self.select_after_load.take() {
+                        self.selected = Some(s);
+                    }
+                    if self.selected.as_ref().map(|s| !self.apps.iter().any(|a| &a.name == s)).unwrap_or(true) {
+                        self.selected = self.visible_apps().first().map(|a| a.name.clone());
+                    }
+                }
+                Err(e) => self.apps_error = Some(e),
+            }
+        }
+        let (ui_events, finished) = self.jobs.poll();
+        for e in ui_events {
+            match e {
+                UiEvent::RefreshApps { select } => {
+                    self.apps_loading = false;
+                    self.reload_apps(select)
+                }
+                UiEvent::IsoInspected(i) => {
+                    self.state.mounts.push(i.mount.record());
+                    self.state.save();
+                    self.dialog = Some(dialogs::iso_choose(i));
+                }
+                UiEvent::IsoInstalled(i) => self.dialog = Some(Dialog::IsoPick { installed: i, choice: 0 }),
+                UiEvent::FoundExisting(f) => {
+                    if f.is_empty() {
+                        self.banner(Level::Info, "No other UWP games found in ~/Games or Lutris's prefixes.");
+                    } else {
+                        let names: HashSet<String> = self.apps.iter().map(|a| a.name.clone()).collect();
+                        self.dialog = Some(Dialog::Found { items: f.into_iter().map(|x| { let other = names.contains(&x.info.name); (x, !other) }).collect(), launcher: self.settings.install_launcher });
+                    }
+                }
+                UiEvent::RuntimeReady => {
+                    self.rt = Runtime::current(&self.settings);
+                    self.rt_version = self.rt.wine_version();
+                }
+            }
+        }
+        for (title, r) in finished {
+            if let Err(e) = &r {
+                self.activity_open = true;
+                self.banner(Level::Error, format!("{title}: {e}"));
+            }
+            if let Some((id, _)) = &self.runtime_job {
+                if !self.jobs.list.iter().any(|j| j.id == *id && matches!(j.state, JobState::Queued | JobState::Running)) {
+                    self.runtime_job = None;
+                    self.rt = Runtime::current(&self.settings);
+                    self.rt_version = self.rt.wine_version();
+                    self.reload_apps(None);
+                }
+            }
+        }
+        if let Some(id) = self.self_update_job {
+            if let Some(j) = self.jobs.list.iter().find(|j| j.id == id) {
+                match &j.state {
+                    JobState::Done(_) => {
+                        self.self_update_job = None;
+                        if let Ok(exe) = std::env::current_exe() {
+                            if !self.jobs.busy() {
+                                selfinstall::restart(&exe);
+                            }
+                            self.banner(Level::Info, "UWP Launcher is updated: it uses the new version from its next start.");
+                        }
+                    }
+                    JobState::Failed(_) => self.self_update_job = None,
+                    _ => {}
+                }
+            }
+        }
+        while let Ok((pick, path)) = self.picks_rx.try_recv() {
+            self.picked(pick, path);
+        }
+        while let Ok(m) = self.ipc_rx.try_recv() {
+            match m {
+                ipc::Message::Show => self.ctx.send_viewport_cmd(egui::ViewportCommand::Focus),
+                ipc::Message::Open(p) => self.open_path(p),
+            }
+        }
+        // running games and play records, once a second
+        if self.last_poll.elapsed() >= Duration::from_secs(1) {
+            self.last_poll = Instant::now();
+            let now: HashSet<String> = play::all_running().into_iter().collect();
+            for key in self.running.difference(&now).cloned().collect::<Vec<_>>() {
+                self.game_ended(&key);
+            }
+            self.starting.retain(|k, t| !now.contains(k) && t.elapsed() < Duration::from_secs(8));
+            self.running = now;
+            for a in &self.apps {
+                let k = a.play_key();
+                self.records.insert(k.clone(), play::record(&k));
+            }
+        }
+        if self.last_check.elapsed() > Duration::from_secs(24 * 3600) {
+            self.start_checks();
+        }
+    }
+
+    fn game_ended(&mut self, key: &str) {
+        let r = play::record(key);
+        let title = self.apps.iter().find(|a| a.play_key() == key).map(|a| self.title_of(a)).unwrap_or_else(|| key.to_string());
+        let short = util::now().saturating_sub(r.last_played) < 25;
+        if !r.last_stopped && (r.last_crash.is_some() || r.last_error.is_some() || (r.last_exit.unwrap_or(0) != 0 && short)) {
+            let mut actions = Vec::new();
+            if let Some(l) = &r.last_log {
+                actions.push(("View log".to_string(), BannerAction::OpenLog(l.clone())));
+            }
+            if let Some(c) = &r.last_crash {
+                actions.push(("View backtrace".to_string(), BannerAction::OpenCrash(c.clone())));
+            }
+            let why = if r.last_crash.is_some() { "crashed".to_string() }
+                      else if let Some(e) = &r.last_error { format!("didn't start: {e}") }
+                      else { format!("stopped with exit status {}", r.last_exit.unwrap_or(-1)) };
+            self.banner_with(Level::Error, format!("{title} {why}."), actions);
+        }
+    }
+
+    pub fn title_of(&self, a: &App) -> String {
+        self.state.renamed.get(&a.name).cloned().unwrap_or_else(|| a.title().to_string())
+    }
+
+    pub fn visible_apps(&self) -> Vec<&App> {
+        let q = self.search.to_lowercase();
+        let mut v: Vec<&App> = self.apps.iter()
+            .filter(|a| self.settings.show_hidden || !self.settings.hidden.contains(&a.name))
+            .filter(|a| q.is_empty() || self.title_of(a).to_lowercase().contains(&q) || a.name.to_lowercase().contains(&q)
+                        || a.publisher.as_deref().unwrap_or("").to_lowercase().contains(&q))
+            .collect();
+        let rec = |a: &App| self.records.get(&a.play_key()).cloned().unwrap_or_default();
+        match self.settings.sort {
+            crate::settings::SortBy::Name => v.sort_by_key(|a| self.title_of(a).to_lowercase()),
+            crate::settings::SortBy::LastPlayed => v.sort_by_key(|a| std::cmp::Reverse(rec(a).last_played)),
+            crate::settings::SortBy::PlayTime => v.sort_by_key(|a| std::cmp::Reverse(rec(a).seconds)),
+        }
+        v
+    }
+
+    pub fn selected_app(&self) -> Option<&App> {
+        let s = self.selected.as_ref()?;
+        self.apps.iter().find(|a| &a.name == s)
+    }
+
+    pub fn is_running(&self, a: &App) -> bool {
+        self.running.contains(&a.play_key())
+    }
+
+    pub fn play(&mut self, a: &App) {
+        if self.is_running(a) {
+            return;
+        }
+        match play::start(a) {
+            Ok(()) => {
+                self.starting.insert(a.play_key(), Instant::now());
+            }
+            Err(e) => self.banner(Level::Error, e),
+        }
+    }
+
+    pub fn pick(&self, what: Pick) {
+        let tx = self.picks_tx.clone();
+        let wake = self.wake();
+        std::thread::spawn(move || {
+            let packages = |d: rfd::FileDialog| d.add_filter("UWP packages", &install::PACKAGE_EXTENSIONS);
+            let home = paths::home();
+            let result = match &what {
+                Pick::Package | Pick::AddVersionFile => packages(rfd::FileDialog::new().set_directory(&home)).set_title("Choose a package file").pick_file(),
+                Pick::FrameworkFile(_) => rfd::FileDialog::new().add_filter("Framework packages and DLLs", &["appx", "msix", "dll"])
+                    .set_title("Choose a framework package or mrt100.dll").set_directory(&home).pick_file(),
+                Pick::Iso => rfd::FileDialog::new().add_filter("Disc images", &["iso", "ISO"]).set_title("Choose an ISO image").set_directory(&home).pick_file(),
+                Pick::Folder | Pick::AddVersionFolder => rfd::FileDialog::new().set_title("Choose the folder with AppxManifest.xml").set_directory(&home).pick_folder(),
+                Pick::FrameworkFolder(_) => rfd::FileDialog::new().set_title("Choose a folder of framework packages").set_directory(&home).pick_folder(),
+                Pick::RuntimeFolder => rfd::FileDialog::new().set_title("Choose a wine-uwp folder").set_directory(&home).pick_folder(),
+                Pick::InstalledFolder(i) => rfd::FileDialog::new().set_title("Choose the installed game's folder (with AppxManifest.xml)").set_directory(i.prefix.join("drive_c")).pick_folder(),
+            };
+            if let Some(p) = result {
+                let _ = tx.send((what, p));
+            }
+            wake();
+        });
+    }
+
+    fn picked(&mut self, pick: Pick, path: PathBuf) {
+        match pick {
+            Pick::Package | Pick::Folder | Pick::Iso => self.open_path(path),
+            Pick::AddVersionFile | Pick::AddVersionFolder => {
+                self.open_path(path);
+                if let Some(Dialog::Install { same, .. }) = &mut self.dialog {
+                    *same = SameName::AddVersion;
+                }
+            }
+            Pick::FrameworkFile(pkg) | Pick::FrameworkFolder(pkg) => self.import_frameworks(&pkg, path),
+            Pick::RuntimeFolder => {
+                if let Some(Dialog::Settings { custom, .. }) = &mut self.dialog {
+                    *custom = path.to_string_lossy().to_string();
+                }
+            }
+            Pick::InstalledFolder(i) => match install::find_manifest_dir(&path).and_then(|d| install::inspect_folder(&d).map(|info| (d, info))) {
+                Some((dir, info)) => {
+                    let mut i = i;
+                    i.candidates.insert(0, iso::Candidate { dir, info, how: "the folder you chose".into() });
+                    self.dialog = Some(Dialog::IsoPick { installed: i, choice: 0 });
+                }
+                None => self.banner(Level::Warning, format!("There's no AppxManifest.xml in {}.", path.display())),
+            },
+        }
+    }
+
+    /// Offer whatever was opened (a file, a folder, an ISO) for install.
+    pub fn open_path(&mut self, p: PathBuf) {
+        if install::is_iso(&p) {
+            let iso_path = p.clone();
+            self.activity_open = true;
+            self.jobs.spawn(format!("Reading {}", p.file_name().unwrap_or_default().to_string_lossy()), move |ctx| {
+                let i = iso::inspect(ctx, &iso_path)?;
+                ctx.ui(UiEvent::IsoInspected(i));
+                Ok("The disc is open".into())
+            });
+            return;
+        }
+        let (path, is_file, info) = if p.is_file() {
+            let info = install::inspect_package_file(&p);
+            (p, true, info)
+        } else if p.is_dir() {
+            match install::find_manifest_dir(&p) {
+                Some(d) => {
+                    let info = install::inspect_folder(&d).ok_or_else(|| "its AppxManifest.xml has no package identity".to_string());
+                    (d, false, info)
+                }
+                None => {
+                    self.banner(Level::Warning, format!("{} has no AppxManifest.xml: choose an unpacked package folder.", p.display()));
+                    return;
+                }
+            }
+        } else {
+            self.banner(Level::Warning, format!("{} doesn't exist.", p.display()));
+            return;
+        };
+        let existing = info.as_ref().ok().and_then(|i| self.apps.iter().find(|a| a.name == i.name)).cloned();
+        self.dialog = Some(Dialog::Install { path, is_file, info, existing, same: SameName::Replace, launcher: self.settings.install_launcher });
+    }
+
+    pub fn queue_setup(&mut self, path: PathBuf, name: String, slot: Option<String>, launcher: bool, frameworks: Option<PathBuf>) {
+        let rt = self.rt.clone();
+        let title = format!("Setting up {name}");
+        self.activity_open = true;
+        self.jobs.queue(title, move |ctx| install::setup(ctx, &rt, &path, &name, slot, launcher, frameworks));
+    }
+
+    pub fn switch_version(&mut self, app: &App, slot: &str) {
+        let rt = self.rt.clone();
+        let name = app.name.clone();
+        let slot = slot.to_string();
+        let launcher = app.launcher.is_some();
+        self.activity_open = true;
+        self.jobs.queue(format!("Switching {} to {slot}", self.title_of(app)), move |ctx| {
+            let mut cmd = rt.command("setup-prefix.sh");
+            cmd.args(["--switch", &name, &slot, if launcher { "--shortcut" } else { "--no-shortcut" }]);
+            ctx.run_ok(&mut cmd, "setup-prefix.sh")?;
+            ctx.ui(UiEvent::RefreshApps { select: Some(name.clone()) });
+            Ok(format!("{name} is at version {slot}"))
+        });
+    }
+
+    fn import_frameworks(&mut self, pkg: &str, from: PathBuf) {
+        let Some(app) = self.apps.iter().find(|a| a.name == pkg).cloned() else { return };
+        let Some(src) = app.source.clone() else { return };
+        self.queue_setup(src, app.name.clone(), None, app.launcher.is_some(), Some(from));
+    }
+
+    pub fn set_launcher(&mut self, app: &App, on: bool) {
+        if on {
+            if let Some(src) = app.source.clone() {
+                self.queue_setup(src, app.name.clone(), None, true, None);
+            }
+        } else {
+            let desktop = std::process::Command::new("xdg-user-dir").arg("DESKTOP").output().ok()
+                .map(|o| PathBuf::from(String::from_utf8_lossy(&o.stdout).trim())).filter(|p| p.is_dir())
+                .unwrap_or_else(|| paths::home().join("Desktop"));
+            for f in [paths::applications().join(format!("wine-uwp-{}.desktop", app.name)), desktop.join(format!("wine-uwp-{}.desktop", app.name))] {
+                let _ = std::fs::remove_file(f);
+            }
+            self.reload_apps(None);
+        }
+    }
+
+    pub fn steam_state(&mut self, a: &App) -> bool {
+        if let Some(v) = self.in_steam.get(&a.name) {
+            return *v;
+        }
+        let v = steam::has_shortcut(a);
+        self.in_steam.insert(a.name.clone(), v);
+        v
+    }
+
+    pub fn toggle_steam(&mut self, a: &App) {
+        let r = if self.steam_state(a) { steam::remove(a).map(|_| "Removed from Steam.".to_string()) }
+                else { steam::add(a).map(|n| format!("Added {} to Steam{}: it shows in the library when Steam starts.", self.title_of(a),
+                                                     if n > 1 { format!(" for {n} Steam users") } else { String::new() })) };
+        match r {
+            Ok(m) => self.banner(Level::Info, m),
+            Err(e) => self.banner(Level::Warning, e),
+        }
+        self.in_steam.remove(&a.name);
+    }
+
+    /// Framework packages an app depends on that the shared store lacks (the scripts download the public ones, so
+    /// what's left needs importing from a Windows PC), and mrt100.dll for .NET Native apps.
+    pub fn missing_frameworks(&self, a: &App) -> Vec<String> {
+        let store = paths::uwp_data().join("frameworks");
+        let have: Vec<String> = std::fs::read_dir(&store).map(|rd| rd.flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect()).unwrap_or_default();
+        let mut out: Vec<String> = a.dependencies.iter()
+            .filter(|d| !have.iter().any(|h| h.starts_with(&format!("{d}_")) && !h.ends_with(".tmp")))
+            .cloned().collect();
+        if a.dependencies.iter().any(|d| d.starts_with("Microsoft.NET.Native.Runtime.")) && !store.join("system/mrt100.dll").exists() {
+            out.push("mrt100.dll".into());
+        }
+        out
+    }
+
+    pub fn latest_log(&self, a: &App) -> Option<(PathBuf, Option<PathBuf>)> {
+        apps::latest_log(&paths::uwp_logs(), a)
+    }
+
+    pub fn options_for(&mut self, a: &App) -> &mut (PathBuf, AppOptions, AppOptions) {
+        if self.options.as_ref().map(|(p, _, _)| p != &a.settings_file).unwrap_or(true) {
+            let o = AppOptions::load(&a.settings_file);
+            self.options = Some((a.settings_file.clone(), o.clone(), o));
+        }
+        self.options.as_mut().unwrap()
+    }
+
+    /// Is it safe to offer deleting this prefix? Only a game's own prefix, never the shared one or one another app uses.
+    pub fn deletable_prefix(&self, app: &App, p: &Path) -> bool {
+        let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+        let p = canon(p);
+        let home = canon(&paths::home());
+        let shared = canon(&paths::uwp_data().join("prefix"));
+        if !p.starts_with(&home) || p == home || p == canon(&paths::games_dir()) || !p.join("drive_c").is_dir() {
+            return false;
+        }
+        if shared.starts_with(&p) || p.starts_with(canon(&paths::uwp_data())) {
+            return false;
+        }
+        !self.apps.iter().filter(|o| o.name != app.name).any(|o| {
+            canon(&o.prefix).starts_with(&p) || o.source.as_ref().map(|s| canon(s).starts_with(&p)).unwrap_or(false)
+        })
+    }
+
+    pub fn uninstall(&mut self, app: App, saves: bool, delete_prefix: Option<PathBuf>, from_steam: bool) {
+        let rt = self.rt.clone();
+        let title = self.title_of(&app);
+        if from_steam && self.steam_state(&app) {
+            if let Err(e) = steam::remove(&app) {
+                self.banner(Level::Warning, format!("{title} is still in Steam: {e}"));
+            }
+        }
+        if let Some(p) = &delete_prefix {
+            if !self.deletable_prefix(&app, p) {
+                self.banner(Level::Error, format!("Not deleting {}: it isn't only this game's prefix.", p.display()));
+                return;
+            }
+        }
+        self.state.created_prefixes.remove(&app.name);
+        self.state.renamed.remove(&app.name);
+        self.state.save();
+        self.activity_open = true;
+        let keys: Vec<String> = std::iter::once(app.play_key()).chain(app.versions.iter().map(|v| format!("{}@{}", app.name, v.slot))).chain(std::iter::once(app.name.clone())).collect();
+        self.jobs.queue(format!("Removing {title}"), move |ctx| {
+            if play::running(&app.play_key()).is_some() {
+                return Err(format!("{title} is running: close it first"));
+            }
+            let mut cmd = rt.command("remove-app.sh");
+            cmd.arg(&app.name).arg("--yes");
+            if saves {
+                cmd.arg("--data");
+            }
+            ctx.run_ok(&mut cmd, "remove-app.sh")?;
+            if let Some(p) = delete_prefix {
+                ctx.step(format!("Deleting the game's prefix {}", p.display()));
+                rt.kill_prefix(&p);
+                std::fs::remove_dir_all(&p).map_err(|e| format!("couldn't delete {}: {e}", p.display()))?;
+            }
+            if saves {
+                for k in keys {
+                    let _ = std::fs::remove_file(paths::play_dir().join(format!("{k}.json")));
+                }
+            }
+            ctx.ui(UiEvent::RefreshApps { select: None });
+            Ok(format!("{title} is removed"))
+        });
+    }
+
+    pub fn remove_version(&mut self, app: &App, slot: String, saves: bool) {
+        let rt = self.rt.clone();
+        let name = app.name.clone();
+        self.activity_open = true;
+        self.jobs.queue(format!("Removing version {slot} of {}", self.title_of(app)), move |ctx| {
+            let mut cmd = rt.command("remove-app.sh");
+            cmd.args([&name, "--slot", &slot, "--yes"]);
+            if saves {
+                cmd.arg("--data");
+                let _ = std::fs::remove_file(paths::play_dir().join(format!("{name}@{slot}.json")));
+            }
+            ctx.run_ok(&mut cmd, "remove-app.sh")?;
+            ctx.ui(UiEvent::RefreshApps { select: Some(name.clone()) });
+            Ok(format!("version {slot} is removed"))
+        });
+    }
+
+    pub fn scan_existing(&mut self) {
+        let mut known: Vec<PathBuf> = Vec::new();
+        for a in &self.apps {
+            known.extend(a.source.clone());
+            known.extend(a.versions.iter().map(|v| v.source.clone()));
+        }
+        let set_up: Vec<String> = self.apps.iter().map(|a| a.name.clone()).collect();
+        self.jobs.spawn("Looking for games on this PC", move |ctx| {
+            ctx.step("Looking in ~/Games, Lutris's prefixes and ~/Games/UWP");
+            let found = install::scan_existing(&known, &set_up);
+            let n = found.len();
+            ctx.ui(UiEvent::FoundExisting(found));
+            Ok(format!("{n} found"))
+        });
+    }
+
+    fn handle_drops(&mut self, ctx: &egui::Context) {
+        let dropped: Vec<PathBuf> = ctx.input(|i| i.raw.dropped_files.iter().filter_map(|f| f.path.clone()).collect());
+        for p in dropped {
+            self.open_path(p);
+        }
+    }
+}
+
+impl eframe::App for Gui {
+    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.poll();
+        self.handle_checks();
+        self.handle_drops(ctx);
+        self.top_bar(ctx);
+        self.activity_panel(ctx);
+        self.sidebar(ctx);
+        self.library(ctx);
+        // a modal shown from the very first frames, while the window is still being sized, stays invisible
+        self.frames += 1;
+        if self.frames > 5 {
+            self.dialogs(ctx);
+        } else {
+            ctx.request_repaint();
+        }
+        let hovering = ctx.input(|i| !i.raw.hovered_files.is_empty());
+        if hovering {
+            let screen = ctx.screen_rect();
+            let p = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("drop")));
+            p.rect_filled(screen, 0.0, egui::Color32::from_black_alpha(170));
+            p.text(screen.center(), egui::Align2::CENTER_CENTER, "Drop a package file, a package folder or an ISO to install it",
+                   egui::FontId::proportional(22.0), egui::Color32::WHITE);
+        }
+        ctx.request_repaint_after(Duration::from_millis(if self.jobs.busy() || !self.starting.is_empty() { 250 } else { 1000 }));
+    }
+}
+
+impl Gui {
+    fn top_bar(&mut self, ctx: &egui::Context) {
+        egui::TopBottomPanel::top("top").show(ctx, |ui| {
+            ui.add_space(6.0);
+            ui.horizontal(|ui| {
+                ui.add(egui::Image::new(egui::load::SizedTexture::new(self.logo.id(), egui::vec2(24.0, 24.0))));
+                ui.label(egui::RichText::new("UWP Launcher").strong().size(18.0));
+                ui.add_space(12.0);
+                ui.add(egui::TextEdit::singleline(&mut self.search).hint_text("Search").desired_width(220.0));
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui.button("⚙ Settings").clicked() {
+                        self.dialog = Some(Dialog::Settings {
+                            custom: self.settings.custom_runtime.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_default(),
+                            use_custom: self.settings.custom_runtime.is_some(),
+                        });
+                    }
+                    if ui.button("⟳").on_hover_text("Read the library again").clicked() {
+                        self.reload_apps(None);
+                    }
+                    let can_install = self.rt.installed() && self.rt.supports_gui();
+                    ui.add_enabled_ui(can_install, |ui| {
+                        ui.menu_button("+ Install", |ui| {
+                            if ui.button("From a package file (.appx, .msix, bundles)…").clicked() {
+                                self.pick(Pick::Package);
+                                ui.close_menu();
+                            }
+                            if ui.button("From a package folder…").clicked() {
+                                self.pick(Pick::Folder);
+                                ui.close_menu();
+                            }
+                            if ui.button("From an ISO image…").clicked() {
+                                self.pick(Pick::Iso);
+                                ui.close_menu();
+                            }
+                            ui.separator();
+                            if ui.button("Look for games already on this PC").clicked() {
+                                self.scan_existing();
+                                ui.close_menu();
+                            }
+                        });
+                    });
+                    ui.separator();
+                    let mut v = self.settings.view;
+                    ui.selectable_value(&mut v, crate::settings::ViewMode::List, "List");
+                    ui.selectable_value(&mut v, crate::settings::ViewMode::Grid, "Grid");
+                    let mut s = self.settings.sort;
+                    egui::ComboBox::from_id_salt("sort").selected_text(match s {
+                        crate::settings::SortBy::Name => "Name",
+                        crate::settings::SortBy::LastPlayed => "Last played",
+                        crate::settings::SortBy::PlayTime => "Play time",
+                    }).width(110.0).show_ui(ui, |ui| {
+                        ui.selectable_value(&mut s, crate::settings::SortBy::Name, "Name");
+                        ui.selectable_value(&mut s, crate::settings::SortBy::LastPlayed, "Last played");
+                        ui.selectable_value(&mut s, crate::settings::SortBy::PlayTime, "Play time");
+                    });
+                    if v != self.settings.view || s != self.settings.sort {
+                        self.settings.view = v;
+                        self.settings.sort = s;
+                        self.settings.save();
+                    }
+                });
+            });
+            ui.add_space(4.0);
+            self.banners_ui(ui);
+        });
+    }
+
+    fn banners_ui(&mut self, ui: &mut egui::Ui) {
+        // the runtime install or update: obvious, with its progress
+        if let Some((id, title)) = self.runtime_job.clone() {
+            if let Some(j) = self.jobs.list.iter().find(|j| j.id == id) {
+                let step = j.step.clone();
+                let progress = j.progress;
+                egui::Frame::default().fill(egui::Color32::from_rgb(28, 64, 120)).inner_margin(10.0).corner_radius(8.0).show(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.spinner();
+                        ui.label(egui::RichText::new(&title).strong().color(egui::Color32::WHITE).size(15.0));
+                        ui.label(egui::RichText::new(&step).color(egui::Color32::from_gray(220)));
+                    });
+                    let bar = match progress { Some(p) => egui::ProgressBar::new(p).show_percentage(), None => egui::ProgressBar::new(0.0).animate(true) };
+                    ui.add(bar.desired_height(8.0));
+                });
+                ui.add_space(4.0);
+            }
+        }
+        if self.rt.installed() && !self.rt.supports_gui() {
+            let v = self.rt.version().unwrap_or_else(|| "this version".into());
+            let text = if self.rt.managed {
+                format!("wine-uwp {v} is older than UWP Launcher needs (11.22-uwp6 or later, with list-apps.sh and remove-app.sh). It updates when a newer release is out.")
+            } else {
+                format!("The wine-uwp folder {} has no scripts/list-apps.sh: update it (git pull) or choose another one in Settings.", self.rt.dir.display())
+            };
+            banner_frame(ui, Level::Warning, |ui| { ui.label(text); });
+        }
+        if !self.missing_deps.is_empty() {
+            let required = self.missing_deps.iter().any(|m| m.required);
+            let names: Vec<String> = self.missing_deps.iter().map(|m| format!("{} ({})", m.what, m.why)).collect();
+            let cmd = deps::install_command(&self.missing_deps);
+            let mut dismiss = false;
+            banner_frame(ui, if required { Level::Error } else { Level::Warning }, |ui| {
+                ui.label(format!("Missing on this PC: {}.", names.join("; ")));
+                if let Some(c) = &cmd {
+                    ui.horizontal(|ui| {
+                        ui.label("Install with:");
+                        ui.code(c);
+                        if ui.small_button("Copy").clicked() {
+                            ui.ctx().copy_text(c.clone());
+                        }
+                        if ui.small_button("Check again").clicked() {
+                            dismiss = true;
+                        }
+                    });
+                }
+            });
+            if dismiss {
+                self.missing_deps = deps::check();
+            }
+        }
+        let mut remove = None;
+        let mut act = None;
+        for (i, b) in self.banners.iter().enumerate() {
+            banner_frame(ui, b.level, |ui| {
+                ui.horizontal(|ui| {
+                    ui.add(egui::Label::new(&b.text).wrap());
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if ui.small_button("✕").clicked() {
+                            remove = Some(i);
+                        }
+                        for (label, a) in b.actions.iter().rev() {
+                            if ui.small_button(label).clicked() {
+                                act = Some((i, a.clone()));
+                            }
+                        }
+                    });
+                });
+            });
+        }
+        if let Some((i, a)) = act {
+            match a {
+                BannerAction::OpenLog(p) | BannerAction::OpenCrash(p) => util::open_path(&p),
+                BannerAction::UpdateRuntime(tag) => {
+                    self.install_runtime(tag, "Updating");
+                    remove = Some(i);
+                }
+                BannerAction::RetryChecks => {
+                    self.start_checks();
+                    remove = Some(i);
+                }
+            }
+        }
+        if let Some(i) = remove {
+            if i < self.banners.len() {
+                self.banners.remove(i);
+            }
+        }
+    }
+}
+
+pub fn banner_frame(ui: &mut egui::Ui, level: Level, add: impl FnOnce(&mut egui::Ui)) {
+    let fill = theme::banner(ui, level);
+    egui::Frame::default().fill(fill).inner_margin(8.0).corner_radius(6.0).show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        add(ui)
+    });
+    ui.add_space(4.0);
+}
+
+pub fn apply_theme(ctx: &egui::Context, t: crate::settings::Theme) {
+    ctx.set_theme(match t {
+        crate::settings::Theme::System => egui::ThemePreference::System,
+        crate::settings::Theme::Light => egui::ThemePreference::Light,
+        crate::settings::Theme::Dark => egui::ThemePreference::Dark,
+    });
+}
+
+fn setup_style(ctx: &egui::Context) {
+    ctx.all_styles_mut(|s| {
+        s.spacing.item_spacing = egui::vec2(8.0, 6.0);
+        s.spacing.button_padding = egui::vec2(8.0, 4.0);
+    });
+}
+
+pub fn file_uri(p: &Path) -> String {
+    format!("file://{}", p.display())
+}
