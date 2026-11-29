@@ -611,6 +611,12 @@ impl Gui {
         let existing = info.as_ref().ok().and_then(|i| self.apps.iter().find(|a| a.name == i.name)).cloned();
         match (&info, &existing) {
             // nothing to decide: install it straight away (unpacking a package file first), as the menu would
+            (Ok(i), _) if i.framework => {
+                self.banner(Level::Info, format!("{} is a framework package (a runtime apps depend on), not an app: importing it, \
+                                                  so the apps that need it find it.", i.name));
+                let launcher = false;
+                self.queue_setup(path, i.name.clone(), None, launcher, None);
+            }
             (Ok(i), None) => {
                 self.banner(Level::Info, format!("Installing {} {}: its progress is in the panel at the bottom.", i.display_name, i.version));
                 let launcher = self.settings.install_launcher;

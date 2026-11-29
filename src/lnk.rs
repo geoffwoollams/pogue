@@ -189,6 +189,17 @@ mod tests {
     }
 
     #[test]
+    fn made_by_wine() {
+        // shortcuts made by a 32-bit installer (IShellLink) in a wine-uwp prefix
+        let game = parse(include_bytes!("testdata/game.lnk")).unwrap();
+        assert_eq!(game.target.as_deref().map(|t| t.to_lowercase()),
+                   Some("c:\\program files (x86)\\test studio\\iso test game\\content\\test.exe".into()));
+        assert!(!is_not_the_game("Iso Test Game.lnk", &game));
+        let un = parse(include_bytes!("testdata/uninstall.lnk")).unwrap();
+        assert!(is_not_the_game("Uninstall Iso Test Game.lnk", &un));
+    }
+
+    #[test]
     fn uninstallers() {
         let game = Link { target: Some("C:\\Games\\X\\x.exe".into()), ..Default::default() };
         let unins = Link { target: Some("C:\\Games\\X\\unins000.exe".into()), ..Default::default() };
