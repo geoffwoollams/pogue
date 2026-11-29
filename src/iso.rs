@@ -174,13 +174,17 @@ pub fn inspect(ctx: &Ctx, iso: &Path) -> Result<Inspection, String> {
     let mut folders = Vec::new();
     let mut exes = Vec::new();
     walk(&root, 3, &mut |p| {
+        // framework packages (the VC++ runtime in a redist folder) aren't what the disc installs: setup imports the
+        // ones an app needs by itself
         if install::is_package_file(p) {
             if let Ok(i) = install::inspect_package_file(p) {
-                packages.push((p.to_path_buf(), i));
+                if !i.framework {
+                    packages.push((p.to_path_buf(), i));
+                }
             }
         } else if p.file_name().map(|n| n.eq_ignore_ascii_case("AppxManifest.xml")).unwrap_or(false) {
             let dir = p.parent().unwrap().to_path_buf();
-            if let Some(i) = install::inspect_folder(&dir) {
+            if let Some(i) = install::inspect_folder(&dir).filter(|i| !i.framework) {
                 folders.push((dir, i));
             }
         } else if p.extension().map(|e| e.eq_ignore_ascii_case("exe")).unwrap_or(false) {
@@ -399,6 +403,22 @@ fn detect(prefix: &Path, before: &Snapshot) -> Vec<Candidate> {
     out
 }
 
+/// Is a Windows program 32-bit (x86)? From its PE header's machine field.
+pub fn pe_is_32bit(exe: &Path) -> bool {
+    use std::io::{Read, Seek, SeekFrom};
+    let Ok(mut f) = std::fs::File::open(exe) else { return false };
+    let mut b = [0u8; 4];
+    if f.seek(SeekFrom::Start(0x3c)).is_err() || f.read_exact(&mut b).is_err() {
+        return false;
+    }
+    let pe = u32::from_le_bytes(b) as u64;
+    let mut h = [0u8; 6];
+    if f.seek(SeekFrom::Start(pe)).is_err() || f.read_exact(&mut h).is_err() || &h[..4] != b"PE\0\0" {
+        return false;
+    }
+    u16::from_le_bytes([h[4], h[5]]) == 0x14c
+}
+
 /// Create the prefix, run the installer in it, and find what it installed. Unmounts the disc at the end.
 pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, prefix: &Path, title: &str, launcher: bool)
     -> Result<String, String> {
@@ -412,6 +432,11 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, pre
                 .env("WINEDLLOVERRIDES", "winemenubuilder.exe=d;mscoree,mshtml=d")
                 .env("PATH", format!("{}:{}", bin.display(), std::env::var("PATH").unwrap_or_default()));
         };
+        if pe_is_32bit(exe) && !bin.join("../lib/wine/i386-windows/ntdll.dll").exists() {
+            return Err(format!("{} is a 32-bit program, and this wine-uwp ({}) can't run 32-bit programs: wine-uwp 11.22-uwp7 \
+                                and later can. Update wine-uwp (Settings) and try again.",
+                               exe.file_name().unwrap_or_default().to_string_lossy(), rt.wine_version().unwrap_or_else(|| "?".into())));
+        }
         if !prefix.join("system.reg").exists() {
             ctx.step(format!("Creating the Wine prefix {}", prefix.display()));
             std::fs::create_dir_all(prefix).map_err(|e| e.to_string())?;
@@ -435,11 +460,14 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, pre
         c.arg("-w");
         env(&mut c);
         let _ = ctx.run(&mut c);
-        if rc != 0 {
-            ctx.warning(format!("the installer exited with status {rc}"));
-        }
         ctx.step("Looking for what it installed");
         let candidates = detect(prefix, &before);
+        if rc != 0 {
+            if candidates.is_empty() {
+                return Err(format!("the installer didn't run to the end (exit status {rc}); its output is in the panel at the bottom"));
+            }
+            ctx.warning(format!("the installer exited with status {rc}"));
+        }
         Ok(candidates)
     })();
     ctx.step("Unmounting the disc");
@@ -465,6 +493,28 @@ mod tests {
         let r = rank_installers(&root, exes);
         assert_eq!(r[0], root.join("Setup.exe"));
         assert!(!r.iter().any(|p| p.to_string_lossy().contains("vc_redist")));
+    }
+
+    #[test]
+    fn pe_machine() {
+        let t = std::env::temp_dir().join(format!("uwp-pe-{}", std::process::id()));
+        for (machine, want) in [(0x14cu16, true), (0x8664u16, false)] {
+            let mut d = vec![0u8; 0x100];
+            d[0] = b'M';
+            d[1] = b'Z';
+            d[0x3c] = 0x80;
+            d[0x80..0x84].copy_from_slice(b"PE\0\0");
+            d[0x84..0x86].copy_from_slice(&machine.to_le_bytes());
+            std::fs::write(&t, &d).unwrap();
+            assert_eq!(pe_is_32bit(&t), want);
+        }
+        let _ = std::fs::remove_file(&t);
+    }
+
+    #[test]
+    fn frameworks() {
+        assert!(install::manifest_is_framework("<Properties><Framework>true</Framework></Properties>"));
+        assert!(!install::manifest_is_framework("<Properties><DisplayName>x</DisplayName></Properties>"));
     }
 
     #[test]

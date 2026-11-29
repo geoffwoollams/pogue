@@ -100,6 +100,36 @@ fn main() {
                 std::fs::write(&f, icon::png()).expect("write icon");
                 return;
             }
+            "--test-iso-install" => {
+                // for testing: inspect an ISO, run its first installer in PREFIX, print what was found
+                let (Some(f), Some(prefix)) = (args.next(), args.next()) else { std::process::exit(2) };
+                let rt = runtime::Runtime::current(&settings::Settings::load());
+                let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+                jobs.queue("test", move |ctx| {
+                    let i = iso::inspect(ctx, std::path::Path::new(&f))?;
+                    ctx.line(format!("packages on the disc: {:?}; folders: {:?}; installers: {:?}",
+                                     i.packages.iter().map(|p| &p.1.name).collect::<Vec<_>>(),
+                                     i.folders.iter().map(|p| &p.1.name).collect::<Vec<_>>(), i.installers));
+                    let exe = i.installers.first().cloned().ok_or("no installer")?;
+                    iso::run_installer(ctx, &rt, &i, &exe, std::path::Path::new(&prefix), "Test", false)
+                });
+                loop {
+                    let (ui, fin) = jobs.poll();
+                    for e in ui {
+                        if let jobs::UiEvent::IsoInstalled(inst) = e {
+                            for c in inst.candidates {
+                                println!("FOUND {} {} at {} (from {})", c.info.name, c.info.version, c.dir.display(), c.how);
+                            }
+                        }
+                    }
+                    if let Some((_, r)) = fin.into_iter().next() {
+                        for l in &jobs.list[0].lines { println!("  {l}"); }
+                        println!("{r:?}");
+                        return;
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(100));
+                }
+            }
             "--update-wine-uwp" => std::process::exit(update_runtime_cli()),
             "--install" => files.extend(args.next().map(PathBuf::from)),
             s if s.starts_with("file://") => files.push(PathBuf::from(s.trim_start_matches("file://"))),

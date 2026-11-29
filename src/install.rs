@@ -24,6 +24,13 @@ pub struct PackageInfo {
     pub version: String,
     pub display_name: String,
     pub bundle: bool,
+    /// A framework package (VCLibs, .NET Native, WinUI): a runtime apps depend on, imported rather than set up.
+    pub framework: bool,
+}
+
+pub fn manifest_is_framework(xml: &str) -> bool {
+    let x = xml.to_lowercase().replace(' ', "");
+    x.contains("framework>true</")
 }
 
 pub fn info_from_manifest(xml: &str) -> Option<PackageInfo> {
@@ -33,7 +40,7 @@ pub fn info_from_manifest(xml: &str) -> Option<PackageInfo> {
         .filter(|d| !d.starts_with("ms-resource:"))
         .or_else(|| util::xml_text(xml, "DisplayName").filter(|d| !d.starts_with("ms-resource:")))
         .unwrap_or_else(|| name.clone());
-    Some(PackageInfo { name, version, display_name: display, bundle: false })
+    Some(PackageInfo { name, version, display_name: display, bundle: false, framework: manifest_is_framework(xml) })
 }
 
 pub fn inspect_package_file(path: &Path) -> Result<PackageInfo, String> {
