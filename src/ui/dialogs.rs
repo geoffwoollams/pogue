@@ -8,7 +8,7 @@ use eframe::egui::{self, Color32, RichText};
 use std::path::PathBuf;
 
 pub enum Dialog {
-    Install { path: PathBuf, is_file: bool, info: Result<PackageInfo, String>, existing: Option<App>, same: SameName, launcher: bool },
+    Install { path: PathBuf, is_file: bool, info: Result<PackageInfo, String>, existing: Vec<App>, same: SameName, launcher: bool },
     Found { items: Vec<(Found, bool)>, launcher: bool },
     IsoChoose { insp: iso::Inspection, choice: usize, prefix: String, title: String, launcher: bool },
     IsoPick { installed: iso::Installed, choice: usize },
@@ -20,6 +20,8 @@ pub enum Dialog {
     SelfInstall,
     SelfUpdate(crate::github::Release),
     ConfirmRemoveSelf,
+    /// File types a newly added app (version) also opens: which to hand over to it.
+    FileTypes { conflicts: Vec<(crate::assoc::Conflict, bool)> },
 }
 
 pub fn iso_choose(insp: iso::Inspection) -> Dialog {
@@ -57,12 +59,31 @@ fn modal(ctx: &egui::Context, id: &str, width: f32, add: impl FnOnce(&mut egui::
 }
 
 impl Gui {
+    /// The slot and data folder to set a package up with, given the versions of it set up already: nothing special for a
+    /// new app or for the first version's replacement, the version's own for a new version.
+    pub(super) fn plan_setup(&self, existing: &[App], name: &str, version: &str, same: Option<SameName>) -> (Option<String>, Option<PathBuf>) {
+        let target = |a: &App| (a.home.as_ref().and(a.slot.clone()), a.home.clone());
+        if existing.is_empty() {
+            return (None, None);
+        }
+        match same.unwrap_or(SameName::AddVersion) {
+            SameName::Replace(i) => existing.get(i).map(target).unwrap_or((None, None)),
+            SameName::AddVersion => {
+                let id = format!("{name}@{}", install::slot_for(version));
+                match existing.iter().find(|a| a.id() == id) {
+                    Some(a) => target(a),
+                    None => install::new_version(name, version),
+                }
+            }
+        }
+    }
+
     pub(super) fn dialogs(&mut self, ctx: &egui::Context) {
         let Some(mut d) = self.dialog.take() else { return };
         let close = match &mut d {
             Dialog::Install { path, is_file, info, existing, same, launcher } => {
                 let (path, is_file) = (path.clone(), *is_file);
-                modal(ctx, "install", 480.0, |ui| self.install_dialog(ui, &path, is_file, info, existing.as_ref(), same, launcher))
+                modal(ctx, "install", 480.0, |ui| self.install_dialog(ui, &path, is_file, info, existing, same, launcher))
             }
             Dialog::Found { items, launcher } => modal(ctx, "found", 560.0, |ui| self.found_dialog(ui, items, launcher)),
             Dialog::IsoChoose { insp, choice, prefix, title, launcher } => {
@@ -101,6 +122,7 @@ impl Gui {
                     }).inner
                 })
             }
+            Dialog::FileTypes { conflicts } => modal(ctx, "filetypes", 500.0, |ui| self.file_types_dialog(ui, conflicts)),
             Dialog::AddVersionChoice => {
                 modal(ctx, "addver", 420.0, |ui| {
                     ui.heading("Add a version");
@@ -222,7 +244,7 @@ impl Gui {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn install_dialog(&mut self, ui: &mut egui::Ui, path: &PathBuf, is_file: bool, info: &Result<PackageInfo, String>, existing: Option<&App>,
+    fn install_dialog(&mut self, ui: &mut egui::Ui, path: &PathBuf, is_file: bool, info: &Result<PackageInfo, String>, existing: &[App],
                       same: &mut SameName, launcher: &mut bool) -> Outcome {
         ui.heading("Install");
         let info = match info {
@@ -241,22 +263,31 @@ impl Gui {
             ui.weak("The folder is used where it is, only linked into the prefix, never changed: keep it there.");
         }
         let slot = install::slot_for(&info.version);
-        if let Some(ex) = existing {
+        if let Some(first) = existing.first() {
             ui.add_space(6.0);
-            let has_slot = ex.versions.iter().any(|v| v.slot == slot);
-            ui.label(format!("{} is set up already (version {}).", self.title_of(ex), ex.slot.clone().or(ex.version.clone()).unwrap_or_default()));
-            ui.radio_value(same, SameName::Replace, format!("Replace {} with this one, keeping its saves", ex.slot.clone().or(ex.version.clone()).unwrap_or_default()));
-            ui.radio_value(same, SameName::AddVersion, if has_slot { format!("Set up version {slot} again from this, and switch to it") }
-                                                       else { format!("Keep both: add {slot} as a version with its own saves, settings and logs") });
+            let ver = |a: &App| a.version.clone().unwrap_or_else(|| "?".into());
+            let has_slot = existing.iter().any(|a| a.id() == format!("{}@{slot}", info.name));
+            ui.label(if existing.len() == 1 { format!("{} is set up already (version {}).", self.title_of(first), ver(first)) }
+                     else { format!("{} is set up already, in {} versions.", self.title_of(first), existing.len()) });
+            for (i, a) in existing.iter().enumerate() {
+                ui.radio_value(same, SameName::Replace(i), format!("Update {} to this one, keeping its saves", ver(a)));
+            }
+            ui.radio_value(same, SameName::AddVersion, if has_slot { format!("Set up version {slot} again from this") }
+                                                       else { format!("Add it as a new version, {slot}, ready beside the others: its own prefix, saves, settings and logs") });
+            if *same == SameName::AddVersion && !has_slot {
+                ui.weak("A new version is set up once, now, in a prefix of its own (a few hundred MB), so it starts without any setup.");
+            }
         }
-        ui.checkbox(launcher, "Add a launcher to the applications menu and the desktop");
+        if existing.is_empty() || matches!(*same, SameName::Replace(i) if existing.get(i).map(|a| a.home.is_none()).unwrap_or(true)) {
+            ui.checkbox(launcher, "Add a launcher to the applications menu and the desktop");
+        }
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             if ui.button(RichText::new("Install").strong()).clicked() {
-                let slot = (existing.is_some() && *same == SameName::AddVersion).then(|| slot.clone());
+                let (slot, home) = self.plan_setup(existing, &info.name, &info.version, Some(*same));
                 self.settings.install_launcher = *launcher;
                 self.settings.save();
-                self.queue_setup(path.clone(), info.name.clone(), slot, *launcher, None);
+                self.queue_setup(path.clone(), info.name.clone(), slot, home, *launcher, None);
                 return Outcome::Close;
             }
             if ui.button("Cancel").clicked() { Outcome::Close } else { Outcome::Keep }
@@ -277,7 +308,7 @@ impl Gui {
                 ui.add(egui::Label::new(RichText::new(f.dir.display().to_string()).color(Color32::GRAY).size(11.5)).truncate());
             }
         });
-        ui.weak("Another version of an app set up is added beside it, with its own saves.");
+        ui.weak("Another version of an app set up is added beside it, ready to play, with its own saves.");
         ui.checkbox(launcher, "Add launchers to the applications menu and the desktop");
         ui.add_space(8.0);
         ui.horizontal(|ui| {
@@ -288,9 +319,12 @@ impl Gui {
                     if !*on {
                         continue;
                     }
-                    let exists = self.apps.iter().any(|a| a.name == f.info.name) || !seen.insert(f.info.name.clone());
-                    let slot = exists.then(|| install::slot_for(&f.info.version));
-                    self.queue_setup(f.dir.clone(), f.info.name.clone(), slot, *launcher, None);
+                    let mut existing: Vec<App> = self.apps.iter().filter(|a| a.name == f.info.name).cloned().collect();
+                    if !seen.insert(f.info.name.clone()) && existing.is_empty() {
+                        existing.push(App { name: f.info.name.clone(), ..Default::default() }); // the one queued just before it
+                    }
+                    let (slot, home) = self.plan_setup(&existing, &f.info.name, &f.info.version, Some(SameName::AddVersion));
+                    self.queue_setup(f.dir.clone(), f.info.name.clone(), slot, home, *launcher, None);
                 }
                 return Outcome::Close;
             }
@@ -355,7 +389,6 @@ impl Gui {
                 let t = title.clone();
                 let l = *launcher;
                 self.iso_job_started = true;
-                self.activity_open = true;
                 self.jobs.queue(format!("Installing {t} from its disc"), move |ctx| iso::run_installer(ctx, &rt, &i2, &exe, &p, &t, l));
                 self.state.created_prefixes.insert(format!("pending:{}", prefix.trim()), PathBuf::from(prefix.trim()));
                 self.state.save();
@@ -369,9 +402,8 @@ impl Gui {
         let rt = self.rt.clone();
         let i2 = insp.clone();
         self.iso_job_started = true;
-        self.activity_open = true;
-        let existing = self.apps.iter().any(|a| a.name == info.name);
-        let slot = existing.then(|| install::slot_for(&info.version));
+        let existing: Vec<App> = self.apps.iter().filter(|a| a.name == info.name).cloned().collect();
+        let (slot, home) = self.plan_setup(&existing, &info.name, &info.version, Some(SameName::AddVersion));
         self.jobs.queue(format!("Installing {} from its disc", info.display_name), move |ctx| {
             let r = (|| -> Result<String, String> {
                 let path = if copy {
@@ -382,7 +414,7 @@ impl Gui {
                 } else {
                     src.clone()
                 };
-                install::setup(ctx, &rt, &path, &info.name, slot, launcher, None)
+                install::setup(ctx, &rt, &path, &info.name, slot, home, launcher, None)
             })();
             iso::unmount(&i2.mount);
             r
@@ -406,10 +438,11 @@ impl Gui {
         ui.horizontal(|ui| {
             if let Some(c) = inst.candidates.get(*choice) {
                 if ui.button(RichText::new("Set it up").strong()).clicked() {
-                    let slot = self.apps.iter().any(|a| a.name == c.info.name).then(|| install::slot_for(&c.info.version));
+                    let existing: Vec<App> = self.apps.iter().filter(|a| a.name == c.info.name).cloned().collect();
+                    let (slot, home) = self.plan_setup(&existing, &c.info.name, &c.info.version, Some(SameName::AddVersion));
                     self.state.created_prefixes.insert(c.info.name.clone(), inst.prefix.clone());
                     self.state.save();
-                    self.queue_setup(c.dir.clone(), c.info.name.clone(), slot, inst.launcher, None);
+                    self.queue_setup(c.dir.clone(), c.info.name.clone(), slot, home, inst.launcher, None);
                     return Outcome::Close;
                 }
             }
@@ -434,7 +467,7 @@ impl Gui {
                 ui.label(RichText::new(format!("Its files in {} are left alone.", src.display())).color(Color32::GRAY));
             }
         }
-        let versions = app.versions.len();
+        let versions = if app.home.is_some() { 1 } else { app.versions.len() };
         ui.checkbox(saves, if versions > 1 { format!("Also delete the saves and settings of all {versions} versions") } else { "Also delete its saves and settings".into() });
         if let Some((p, created)) = &prefix {
             let size = self.sizes.get(p).map(util::human_size).unwrap_or_else(|| "counting…".into());
@@ -459,6 +492,84 @@ impl Gui {
         }).inner
     }
 
+    fn file_types_dialog(&mut self, ui: &mut egui::Ui, conflicts: &mut [(crate::assoc::Conflict, bool)]) -> Outcome {
+        ui.heading("Which version opens these files?");
+        ui.label("A game you added opens file types that another one opens already. Tick the ones the new one should open instead; the rest stay as they are. You can change any of them later in Settings.");
+        egui::ScrollArea::vertical().max_height(300.0).show(ui, |ui| {
+            let mut last = String::new();
+            for (c, take) in conflicts.iter_mut() {
+                let head = format!("{} instead of {}", c.new_label, c.owner_label);
+                if head != last {
+                    ui.add_space(4.0);
+                    ui.label(RichText::new(&head).strong());
+                    last = head;
+                }
+                let what = if crate::assoc::is_scheme(&c.key) { format!("{}// links", c.key) } else { format!("{} files", c.key) };
+                ui.checkbox(take, what);
+            }
+        });
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            if ui.button(RichText::new("Apply").strong()).clicked() {
+                for (c, take) in conflicts.iter() {
+                    if *take {
+                        self.state.file_owners.insert(c.key.clone(), c.new_id.clone());
+                    }
+                }
+                self.state.save();
+                self.apply_file_types();
+                return Outcome::Close;
+            }
+            if ui.button("Keep them all as they are").clicked() { Outcome::Close } else { Outcome::Keep }
+        }).inner
+    }
+
+    fn file_types_settings(&mut self, ui: &mut egui::Ui) {
+        ui.label(RichText::new("File types and links").strong());
+        let before = self.settings.register_file_types;
+        ui.checkbox(&mut self.settings.register_file_types, "Open them with their apps from the desktop");
+        if before != self.settings.register_file_types {
+            self.settings.save();
+            self.apply_file_types();
+        }
+        if self.handled.is_empty() {
+            ui.weak("None of your apps declares file types or links.");
+            return;
+        }
+        ui.weak("What each app's manifest says it opens. The app starts with the file or link, as it does on Windows.");
+        let handled = self.handled.clone();
+        let known = self.known_types.clone();
+        let mut changed = false;
+        egui::ScrollArea::vertical().max_height(170.0).id_salt("filetypes").show(ui, |ui| {
+            egui::Grid::new("filetypes_grid").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
+                for (key, h) in &handled {
+                    let name = if crate::assoc::is_scheme(key) { format!("{key}//") } else { key.clone() };
+                    let tip = if known.as_ref().map(|k| k.knows(key)).unwrap_or(false) { format!("{} (your desktop opens this already)", h.description) } else { h.description.clone() };
+                    ui.label(RichText::new(name).monospace()).on_hover_text(tip);
+                    let cur = self.state.file_owners.get(key).cloned().unwrap_or_default();
+                    let cur_label = h.decls.iter().find(|d| d.app_id == cur).map(|d| d.label.clone()).unwrap_or_else(|| "Nobody".into());
+                    let mut chosen = cur.clone();
+                    egui::ComboBox::from_id_salt(("owner", key)).selected_text(cur_label).width(260.0).show_ui(ui, |ui| {
+                        ui.selectable_value(&mut chosen, String::new(), "Nobody (leave it to the desktop)");
+                        for d in &h.decls {
+                            ui.selectable_value(&mut chosen, d.app_id.clone(), &d.label);
+                        }
+                    });
+                    if chosen != cur {
+                        self.state.file_owners.insert(key.clone(), chosen);
+                        changed = true;
+                    }
+                    ui.end_row();
+                }
+            });
+        });
+        if changed {
+            self.state.save();
+            self.apply_file_types();
+        }
+        ui.add_space(6.0);
+    }
+
     fn settings_dialog(&mut self, ui: &mut egui::Ui, custom: &mut String, use_custom: &mut bool) -> Outcome {
         ui.heading("Settings");
         ui.label(RichText::new("wine-uwp").strong());
@@ -475,6 +586,7 @@ impl Gui {
         ui.label(format!("In use: {} ({})", self.rt.dir.display(), self.rt_version.clone().unwrap_or_else(|| "not installed".into())));
         ui.checkbox(&mut self.settings.auto_update_runtime, "Install wine-uwp updates automatically");
         ui.add_space(6.0);
+        self.file_types_settings(ui);
         ui.label(RichText::new("Appearance").strong());
         let before = self.settings.theme;
         ui.horizontal(|ui| {

@@ -30,6 +30,9 @@ impl Gui {
         }
         ui.add_space(8.0);
         ui.label(RichText::new(self.title_of(app)).size(22.0).strong());
+        if let Some(v) = self.version_label(app) {
+            ui.label(RichText::new(format!("Version {v}")).color(Color32::GRAY));
+        }
         if let Some(p) = &app.publisher {
             ui.label(RichText::new(p).color(Color32::GRAY));
         }
@@ -64,7 +67,7 @@ impl Gui {
         ui.add_space(8.0);
 
         // versions
-        if app.versions.len() > 1 || app.slot.is_some() {
+        if app.home.is_none() && app.versions.len() > 1 {
             ui.horizontal(|ui| {
                 ui.label("Version");
                 let current = app.slot.clone().unwrap_or_default();
@@ -186,7 +189,9 @@ impl Gui {
         // launcher and Steam
         egui::CollapsingHeader::new("Launchers").default_open(true).show(ui, |ui| {
             let mut launcher = app.launcher.is_some();
-            if ui.checkbox(&mut launcher, "In the applications menu and on the desktop").changed() {
+            let own = app.home.is_none();
+            if ui.add_enabled(own, egui::Checkbox::new(&mut launcher, "In the applications menu and on the desktop"))
+                .on_disabled_hover_text("Only the first version of a game has a launcher: add the others to Steam, or start them here").changed() {
                 self.set_launcher(app, launcher);
             }
             if steam::available() {
@@ -206,6 +211,9 @@ impl Gui {
         ui.horizontal(|ui| {
             if ui.button("Rename…").clicked() {
                 self.dialog = Some(super::dialogs::Dialog::Rename { name: app.name.clone(), text: self.title_of(app) });
+            }
+            if ui.button("Add a version…").on_hover_text("Keep another version of this game ready beside this one").clicked() {
+                self.dialog = Some(super::dialogs::Dialog::AddVersionChoice);
             }
             if ui.button("Uninstall…").clicked() {
                 self.dialog = Some(super::dialogs::uninstall(self, app));

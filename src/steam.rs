@@ -137,7 +137,7 @@ pub fn steam_running() -> bool {
 }
 
 fn launch_options(app: &App) -> String {
-    format!("--run {}", app.name)
+    format!("--run {}", app.id())
 }
 
 fn entries(file: &Path) -> Vec<(String, Value)> {
@@ -176,7 +176,7 @@ pub fn add(app: &App) -> Result<usize, String> {
     let id = shortcut_id(&exe, &name);
     // the icon is copied, so switching versions (whose files differ) doesn't break it
     let icon = app.icon.as_ref().and_then(|i| {
-        let dest = paths::gui_data().join("icons").join(format!("{}.png", app.name));
+        let dest = paths::gui_data().join("icons").join(format!("{}.png", app.id()));
         std::fs::create_dir_all(dest.parent()?).ok()?;
         std::fs::copy(i, &dest).ok()?;
         Some(dest)

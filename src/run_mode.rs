@@ -8,11 +8,20 @@ use eframe::egui;
 use std::path::PathBuf;
 
 /// The app from wine-uwp's record, without the full list (which reads every manifest).
-fn quick_app(pkg: &str) -> Option<App> {
-    let data = paths::uwp_data();
+/// `id` is a package name, or `name@slot` for a version kept ready beside the first (with a data folder of its own).
+fn quick_app(id: &str) -> Option<App> {
+    let (pkg, slot) = match id.split_once('@') {
+        Some((p, s)) => (p, Some(s)),
+        None => (id, None),
+    };
+    let home = slot.map(|s| paths::version_home(pkg, s)).filter(|h| h.join("apps").join(format!("{pkg}.source")).is_file());
+    let data = home.clone().unwrap_or_else(paths::uwp_data);
     let source = std::fs::read_to_string(data.join("apps").join(format!("{pkg}.source"))).unwrap_or_default();
     let lines: Vec<&str> = source.lines().collect();
-    let shared = std::env::var_os("UWP_PREFIX").map(PathBuf::from).unwrap_or_else(|| data.join("prefix"));
+    let shared = match &home {
+        Some(h) => h.join("prefix"),
+        None => std::env::var_os("UWP_PREFIX").map(PathBuf::from).unwrap_or_else(|| data.join("prefix")),
+    };
     let prefix = lines.get(2).filter(|l| !l.is_empty()).map(PathBuf::from).unwrap_or(shared);
     let app_dir = prefix.join("drive_c/UWP").join(pkg);
     if !app_dir.is_dir() {
@@ -24,6 +33,7 @@ fn quick_app(pkg: &str) -> Option<App> {
         name: pkg.to_string(),
         display_name: display,
         prefix,
+        home,
         app_dir,
         slot: lines.get(3).filter(|l| !l.is_empty()).map(|s| s.to_string()),
         source: lines.first().map(PathBuf::from),
@@ -31,7 +41,7 @@ fn quick_app(pkg: &str) -> Option<App> {
     })
 }
 
-pub fn main(pkg: &str, from_gui: bool) -> i32 {
+pub fn main(pkg: &str, from_gui: bool, open: Option<String>) -> i32 {
     let settings = Settings::load();
     let rt = Runtime::current(&settings);
     // started from a launcher or Steam: update first, as the library would (the library does it itself)
@@ -57,7 +67,7 @@ pub fn main(pkg: &str, from_gui: bool) -> i32 {
         }
         return 1;
     };
-    let o = play::run_game(&rt, &app);
+    let o = play::run_game(&rt, &app, open.as_deref());
     let failed = !o.stopped && (o.crash.is_some() || o.error.is_some() || (o.exit != 0 && o.seconds < 20));
     if failed && !from_gui {
         let what = if o.crash.is_some() {

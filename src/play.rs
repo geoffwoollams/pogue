@@ -85,7 +85,7 @@ pub fn stop(key: &str) {
 pub fn start(app: &App) -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     util::restore_env(&mut Command::new(exe))
-        .args(["--run", &app.name, "--from-gui"])
+        .args(["--run", &app.id(), "--from-gui"])
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -112,7 +112,7 @@ pub struct Outcome {
 }
 
 /// The --run mode's work: run the game to the end and record it. `name` is a package name.
-pub fn run_game(rt: &Runtime, app: &App) -> Outcome {
+pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
     let key = app.play_key();
     let _ = std::fs::create_dir_all(paths::play_dir());
     if let Some(pid) = running(&key) {
@@ -129,8 +129,12 @@ pub fn run_game(rt: &Runtime, app: &App) -> Outcome {
     let mut log = None;
     let mut crash = None;
     let mut last_err = None;
-    let child = rt
-        .command("run-app.sh")
+    let mut cmd = rt.command_in(app.home.as_deref(), "run-app.sh");
+    // the file or link the app was asked to open (a file type it registered): wine-uwp passes it on when it can
+    if let Some(o) = open {
+        cmd.env("UWP_OPEN_FILE", o);
+    }
+    let child = cmd
         .arg(&app.name)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
