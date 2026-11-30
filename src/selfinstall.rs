@@ -73,7 +73,7 @@ pub fn install() -> Result<(), String> {
 
 /// The menu entry, icon and file associations (also refreshed by every start of the installed copy).
 pub fn write_menu_entry(exe: &Path) -> Result<(), String> {
-    util::write_atomic(&icon_file(), &icon::png()).map_err(|e| e.to_string())?;
+    let mut changed = util::write_if_changed(&icon_file(), &icon::png()).map_err(|e| e.to_string())?;
     let mimes: Vec<&str> = MIME_TYPES.iter().map(|m| m.0).collect();
     let entry = format!(
         "[Desktop Entry]\nType=Application\nName=UWP Launcher\nGenericName=Game Launcher\n\
@@ -84,59 +84,68 @@ pub fn write_menu_entry(exe: &Path) -> Result<(), String> {
         icon_file().display(),
         mimes.join(";")
     );
-    util::write_atomic(&desktop_file(), entry.as_bytes()).map_err(|e| e.to_string())?;
+    changed |= util::write_if_changed(&desktop_file(), entry.as_bytes()).map_err(|e| e.to_string())?;
     let mut xml = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<mime-info xmlns=\"http://www.freedesktop.org/standards/shared-mime-info\">\n");
     for (t, glob, comment) in MIME_TYPES {
         xml += &format!("  <mime-type type=\"{t}\">\n    <comment>{comment}</comment>\n    <sub-class-of type=\"application/zip\"/>\n    \
                          <glob pattern=\"{glob}\" weight=\"60\"/>\n    <icon name=\"{APP_ID}\"/>\n  </mime-type>\n");
     }
     xml += "</mime-info>\n";
-    util::write_atomic(&mime_file(), xml.as_bytes()).map_err(|e| e.to_string())?;
-    refresh_caches();
-    set_defaults(&mimes);
+    changed |= util::write_if_changed(&mime_file(), xml.as_bytes()).map_err(|e| e.to_string())?;
+    // the desktop's caches take seconds of CPU (KDE's rebuild stalls the whole desktop): only when something changed
+    if changed {
+        refresh_caches();
+    }
+    let desktop = format!("{APP_ID}.desktop");
+    set_default_entries(&mimes.iter().map(|m| (m.to_string(), desktop.clone())).collect::<Vec<_>>(), None);
     Ok(())
 }
 
-/// Make UWP Launcher the default for its types in ~/.config/mimeapps.list (xdg-mime loses the first entry it
-/// writes into a new file on some desktops, so the file is edited directly). Other entries are kept.
-fn set_defaults(mimes: &[&str]) {
+/// Make `desktop` the default for each `(mime, desktop)` in ~/.config/mimeapps.list (xdg-mime loses the first entry
+/// it writes into a new file on some desktops, and on KDE every call rebuilds the service cache, so the file is
+/// edited directly). Other entries are kept, except lines naming a desktop entry that starts with `drop_prefix`.
+/// The file is only written when it changes.
+pub fn set_default_entries(entries: &[(String, String)], drop_prefix: Option<&str>) {
     let file = paths::config_home().join("mimeapps.list");
     let text = std::fs::read_to_string(&file).unwrap_or_default();
-    let desktop = format!("{APP_ID}.desktop");
     let mut out: Vec<String> = Vec::new();
     let mut section = String::new();
     let mut done = false;
-    let entries = |out: &mut Vec<String>| {
-        for m in mimes {
-            out.push(format!("{m}={desktop};"));
+    let add = |out: &mut Vec<String>| {
+        for (m, d) in entries {
+            out.push(format!("{m}={d};"));
         }
     };
     for line in text.lines() {
         let t = line.trim();
         if t.starts_with('[') {
             if section == "[Default Applications]" && !done {
-                entries(&mut out);
+                add(&mut out);
                 done = true;
             }
             section = t.to_string();
-        } else if section == "[Default Applications]" && mimes.iter().any(|m| t.starts_with(&format!("{m}="))) {
-            continue; // replaced below
+        } else if drop_prefix.map(|p| line.contains(p) && line.contains('=')).unwrap_or(false) {
+            continue;
+        } else if section == "[Default Applications]" && entries.iter().any(|(m, _)| t.starts_with(&format!("{m}="))) {
+            continue; // replaced
         }
         out.push(line.to_string());
     }
     if section == "[Default Applications]" && !done {
-        entries(&mut out);
+        add(&mut out);
         done = true;
     }
-    if !done {
+    if !done && !entries.is_empty() {
         if !out.is_empty() && !out.last().map(|l| l.is_empty()).unwrap_or(true) {
             out.push(String::new());
         }
         out.push("[Default Applications]".into());
-        entries(&mut out);
+        add(&mut out);
     }
-    out.push(String::new());
-    let _ = util::write_atomic(&file, out.join("\n").trim_end().to_string().add_newline().as_bytes());
+    if out.is_empty() && text.is_empty() {
+        return;
+    }
+    let _ = util::write_if_changed(&file, out.join("\n").trim_end().to_string().add_newline().as_bytes());
 }
 
 trait AddNewline {
