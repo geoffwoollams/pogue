@@ -449,10 +449,26 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, pre
             env(&mut c);
             let _ = ctx.run(&mut c);
         }
+        // only two drives: C: and D: (the disc). No Z: exposing the whole Linux filesystem, so installers default to C:
+        let dos = prefix.join("dosdevices");
+        let _ = std::fs::create_dir_all(&dos);
+        for z in ["z:", "z::"] {
+            let _ = std::fs::remove_file(dos.join(z));
+        }
+        let _ = std::fs::remove_file(dos.join("d:"));
+        std::os::unix::fs::symlink(&insp.mount.dir, dos.join("d:")).map_err(|e| format!("couldn't make drive D: for the disc: {e}"))?;
+        let mut c = Command::new(bin.join("wine"));
+        c.args(["reg", "add", "HKCU\\Software\\Wine\\Drives", "/v", "d:", "/d", "cdrom", "/f"]);
+        env(&mut c);
+        let _ = ctx.run(&mut c);
+        let win_exe = match exe.strip_prefix(&insp.mount.dir) {
+            Ok(rel) => format!("D:\\{}", rel.to_string_lossy().replace('/', "\\")),
+            Err(_) => exe.to_string_lossy().to_string(),
+        };
         let before = snapshot(prefix);
         ctx.step(format!("Installer running: finish it in its own window ({})", exe.file_name().unwrap_or_default().to_string_lossy()));
         let mut c = Command::new(bin.join("wine"));
-        c.arg(exe).current_dir(exe.parent().unwrap_or(&insp.mount.dir));
+        c.arg(&win_exe).current_dir(exe.parent().unwrap_or(&insp.mount.dir));
         env(&mut c);
         let rc = ctx.run(&mut c)?;
         ctx.step("Waiting for the installer's programs to finish");

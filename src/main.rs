@@ -6,6 +6,8 @@ mod icon;
 mod install;
 mod ipc;
 mod iso;
+mod manifest;
+mod assoc;
 mod jobs;
 mod lnk;
 mod paths;
@@ -44,8 +46,15 @@ fn main() {
                     eprintln!("--run needs a package name");
                     std::process::exit(2);
                 };
-                let from_gui = args.any(|a| a == "--from-gui");
-                std::process::exit(run_mode::main(&pkg, from_gui));
+                let (mut from_gui, mut open) = (false, None);
+                while let Some(a) = args.next() {
+                    match a.as_str() {
+                        "--from-gui" => from_gui = true,
+                        "--open" => open = args.next().map(|f| assoc::open_target(&f)),
+                        _ => {}
+                    }
+                }
+                std::process::exit(run_mode::main(&pkg, from_gui, open));
             }
             "--version" | "-V" => {
                 println!("wine-uwp-gui {}", selfinstall::VERSION);
@@ -122,6 +131,30 @@ fn main() {
                             }
                         }
                     }
+                    if let Some((_, r)) = fin.into_iter().next() {
+                        for l in &jobs.list[0].lines { println!("  {l}"); }
+                        println!("{r:?}");
+                        return;
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(100));
+                }
+            }
+            "--test-migrate" => {
+                // for testing: move the old-style versions of every app to versions of their own, printing the output
+                let rt = runtime::Runtime::current(&settings::Settings::load());
+                let apps = apps::load(&rt).unwrap_or_default();
+                let todo: Vec<_> = apps.iter().filter(|a| a.home.is_none() && a.versions.len() > 1)
+                    .flat_map(|a| a.versions.iter().filter(|v| !v.active && v.available).map(|v| (a.name.clone(), v.slot.clone(), v.source.clone()))).collect();
+                let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+                jobs.queue("migrate", move |ctx| {
+                    for (n, s, src) in todo {
+                        ctx.line(format!("== {n} {s}"));
+                        if let Err(e) = install::migrate_version(ctx, &rt, &n, &s, &src) { ctx.line(format!("FAILED: {e}")); }
+                    }
+                    Ok("done".into())
+                });
+                loop {
+                    let (_, fin) = jobs.poll();
                     if let Some((_, r)) = fin.into_iter().next() {
                         for l in &jobs.list[0].lines { println!("  {l}"); }
                         println!("{r:?}");
