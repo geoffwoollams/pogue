@@ -31,7 +31,15 @@ impl Runtime {
 
     /// A wine-uwp script, run with bash, with launchers it makes pointing at UWP Launcher's --run.
     pub fn command(&self, script: &str) -> Command {
+        self.command_in(None, script)
+    }
+
+    /// The same for a version kept ready beside the first: in its own wine-uwp data folder and prefix.
+    pub fn command_in(&self, home: Option<&Path>, script: &str) -> Command {
         let mut c = Command::new("bash");
+        if let Some(h) = home {
+            c.env("UWP_DATA_DIR", h).env("UWP_PREFIX", h.join("prefix"));
+        }
         util::restore_env(&mut c);
         c.arg(self.script(script));
         c.env("UWP_LAUNCHER_EXEC", format!("{} --run", util::desktop_quote(&paths::launcher_exe().to_string_lossy())));
@@ -122,6 +130,15 @@ pub fn install(ctx: &Ctx, rt: &Runtime, tag: &str) -> Result<String, String> {
     let mut cmd = rt.command("fetch-release.sh");
     cmd.arg(tag);
     ctx.run_ok(&mut cmd, "fetch-release.sh")?;
+    // the versions kept ready beside the first have prefixes of their own: they need the new build too
+    for home in crate::apps::version_homes() {
+        ctx.step(format!("Updating {} for the new build", home.strip_prefix(paths::versions_home()).unwrap_or(&home).display()));
+        let mut cmd = rt.command_in(Some(&home), "setup-prefix.sh");
+        cmd.args(["--update-all", "--no-shortcut"]);
+        if ctx.run(&mut cmd).map(|rc| rc != 0).unwrap_or(true) {
+            ctx.warning(format!("couldn't update {}: set that version up again", home.display()));
+        }
+    }
     std::fs::write(rt.dir.join("INSTALLED_TAG"), format!("{tag}\n")).map_err(|e| e.to_string())?;
     ctx.ui(crate::jobs::UiEvent::RuntimeReady);
     ctx.ui(crate::jobs::UiEvent::RefreshApps { select: None });

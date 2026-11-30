@@ -29,11 +29,12 @@ pub struct PackageInfo {
 }
 
 pub fn manifest_is_framework(xml: &str) -> bool {
-    let x = xml.to_lowercase().replace(' ', "");
+    let x = crate::manifest::strip_comments(xml).to_lowercase().replace(' ', "");
     x.contains("framework>true</")
 }
 
 pub fn info_from_manifest(xml: &str) -> Option<PackageInfo> {
+    let xml = &crate::manifest::strip_comments(xml);
     let name = util::xml_attr(xml, "Identity", "Name")?;
     let version = util::xml_attr(xml, "Identity", "Version").unwrap_or_else(|| "0".into());
     let display = util::xml_attr(xml, "VisualElements", "DisplayName")
@@ -169,18 +170,44 @@ pub fn scan_existing(known: &[PathBuf], set_up: &[String]) -> Vec<Found> {
 /// How to set up an app that has the same package name as one set up already.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SameName {
-    /// Replace the version set up, keeping its saves.
-    Replace,
-    /// Keep both, each with its own saves, settings and logs.
+    /// Replace one of the versions set up (an index into the app's versions), keeping its saves.
+    Replace(usize),
+    /// Keep all, each ready to play, with its own prefix, saves, settings and logs.
     AddVersion,
 }
 
+/// Where and how to set up a package of an app that has the same package name as one set up already: its own data
+/// folder and slot (a new version), or nothing special (the app is new, or this replaces a version).
+pub fn new_version(name: &str, version: &str) -> (Option<String>, Option<PathBuf>) {
+    let slot = slot_for(version);
+    let home = crate::paths::version_home(name, &slot);
+    (Some(slot), Some(home))
+}
+
+/// Make a version's data folder ready: its frameworks and logs are the shared ones, so nothing is downloaded or lost twice.
+pub fn prepare_home(home: &Path) -> Result<(), String> {
+    use std::os::unix::fs::symlink;
+    std::fs::create_dir_all(home).map_err(|e| format!("{}: {e}", home.display()))?;
+    for (name, target) in [("frameworks", crate::paths::uwp_data().join("frameworks")), ("logs", crate::paths::uwp_logs())] {
+        let link = home.join(name);
+        if link.symlink_metadata().is_err() {
+            std::fs::create_dir_all(&target).map_err(|e| format!("{}: {e}", target.display()))?;
+            symlink(&target, &link).map_err(|e| format!("{}: {e}", link.display()))?;
+        }
+    }
+    Ok(())
+}
+
 /// Set up a package file or folder with setup-prefix.sh.
-pub fn setup(ctx: &Ctx, rt: &Runtime, path: &Path, name: &str, slot: Option<String>, launcher: bool, frameworks: Option<PathBuf>)
-    -> Result<String, String> {
+pub fn setup(ctx: &Ctx, rt: &Runtime, path: &Path, name: &str, slot: Option<String>, home: Option<PathBuf>, launcher: bool,
+             frameworks: Option<PathBuf>) -> Result<String, String> {
     ctx.step(format!("Setting up {}", path.file_name().unwrap_or_default().to_string_lossy()));
-    let mut cmd = rt.command("setup-prefix.sh");
-    cmd.arg(path).arg(if launcher { "--shortcut" } else { "--no-shortcut" });
+    if let Some(h) = &home {
+        prepare_home(h)?;
+    }
+    let mut cmd = rt.command_in(home.as_deref(), "setup-prefix.sh");
+    // a version's launcher would be named like the first one's
+    cmd.arg(path).arg(if launcher && home.is_none() { "--shortcut" } else { "--no-shortcut" });
     if let Some(s) = &slot {
         cmd.args(["--data-slot", s]);
     }
@@ -188,8 +215,56 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, path: &Path, name: &str, slot: Option<Stri
         cmd.arg("--frameworks").arg(f);
     }
     ctx.run_ok(&mut cmd, "setup-prefix.sh")?;
-    ctx.ui(UiEvent::RefreshApps { select: Some(name.to_string()) });
+    let select = match &slot {
+        Some(s) if home.is_some() => format!("{name}@{s}"),
+        _ => name.to_string(),
+    };
+    ctx.ui(UiEvent::RefreshApps { select: Some(select) });
     Ok(format!("{name} is set up"))
+}
+
+/// Move a version kept apart the old way (a slot of the first one, set up again on every switch) into one of its own that
+/// is ready to play: its package folder (when wine-uwp unpacked it) and saves move with it, so nothing is lost.
+pub fn migrate_version(ctx: &Ctx, rt: &Runtime, name: &str, slot: &str, source: &Path) -> Result<(), String> {
+    let old = paths::uwp_data().join("versions").join(name).join(slot);
+    let home = paths::version_home(name, slot);
+    let new_dir = home.join("versions").join(name).join(slot);
+    prepare_home(&home)?;
+    std::fs::create_dir_all(&new_dir).map_err(|e| e.to_string())?;
+    let mut src = source.to_path_buf();
+    let mut moved: Vec<(PathBuf, PathBuf)> = Vec::new();
+    let undo = |moved: &[(PathBuf, PathBuf)]| {
+        for (from, to) in moved.iter().rev() {
+            let _ = std::fs::rename(to, from);
+        }
+    };
+    if let Ok(rel) = source.strip_prefix(&old) {
+        let to = new_dir.join(rel);
+        std::fs::rename(source, &to).map_err(|e| format!("couldn't move {}: {e}", source.display()))?;
+        moved.push((source.to_path_buf(), to.clone()));
+        src = to;
+    }
+    let (data_old, data_new) = (old.join("data"), new_dir.join("data"));
+    if data_old.is_dir() && !data_new.exists() {
+        if let Err(e) = std::fs::rename(&data_old, &data_new) {
+            undo(&moved);
+            return Err(format!("couldn't move the saves of {name} {slot}: {e}"));
+        }
+        moved.push((data_old, data_new));
+    }
+    if let Err(e) = setup(ctx, rt, &src, name, Some(slot.to_string()), Some(home.clone()), false, None) {
+        undo(&moved);
+        return Err(e);
+    }
+    let env = format!("{name}@{slot}.env");
+    let (env_old, env_new) = (paths::uwp_data().join("apps").join(&env), home.join("apps").join(&env));
+    if env_old.is_file() && !env_new.exists() {
+        let _ = std::fs::rename(&env_old, &env_new);
+    }
+    let _ = std::fs::remove_file(old.join("source"));
+    let _ = std::fs::remove_dir(&old);
+    let _ = std::fs::remove_dir(paths::uwp_data().join("versions").join(name));
+    Ok(())
 }
 
 /// The slot name for a version: the version itself.

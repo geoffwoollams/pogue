@@ -93,6 +93,11 @@ pub struct Gui {
     apps_rx: Receiver<Result<Vec<App>, String>>,
     select_after_load: Option<String>,
     selected: Option<String>,
+    migration_tried: HashSet<String>,
+    handled: std::collections::BTreeMap<String, crate::assoc::Handled>,
+    known_types: Option<std::sync::Arc<crate::assoc::Known>>,
+    assoc_sig: String,
+    pending_conflicts: Vec<crate::assoc::Conflict>,
     search: String,
     jobs: Jobs,
     sizes: Sizes,
@@ -160,6 +165,11 @@ impl Gui {
             apps_rx,
             select_after_load: None,
             selected: None,
+            migration_tried: HashSet::new(),
+            handled: Default::default(),
+            known_types: None,
+            assoc_sig: String::new(),
+            pending_conflicts: Vec::new(),
             search: String::new(),
             jobs: Jobs::new(wake.clone()),
             sizes: Sizes::new(move || w2()),
@@ -343,11 +353,13 @@ impl Gui {
                     self.options = None;
                     // icons may have changed under the same path (a version switch)
                     self.ctx.forget_all_images();
+                    self.migrate_old_versions();
+                    self.update_file_types();
                     if let Some(s) = self.select_after_load.take() {
                         self.selected = Some(s);
                     }
-                    if self.selected.as_ref().map(|s| !self.apps.iter().any(|a| &a.name == s)).unwrap_or(true) {
-                        self.selected = self.visible_apps().first().map(|a| a.name.clone());
+                    if self.selected.as_ref().map(|s| !self.apps.iter().any(|a| &a.id() == s)).unwrap_or(true) {
+                        self.selected = self.visible_apps().first().map(|a| a.id());
                     }
                 }
                 Err(e) => self.apps_error = Some(e),
@@ -382,7 +394,6 @@ impl Gui {
         }
         for (title, r) in finished {
             if let Err(e) = &r {
-                self.activity_open = true;
                 self.banner(Level::Error, format!("{title}: {e}"));
             }
             if let Some((id, _)) = &self.runtime_job {
@@ -405,6 +416,10 @@ impl Gui {
                     _ => {}
                 }
             }
+        }
+        if self.dialog.is_none() && !self.pending_conflicts.is_empty() {
+            let conflicts = std::mem::take(&mut self.pending_conflicts).into_iter().map(|c| (c, false)).collect();
+            self.dialog = Some(Dialog::FileTypes { conflicts });
         }
         if self.restart_pending && !self.jobs.busy() {
             if let Some(sel) = &self.selected {
@@ -466,16 +481,94 @@ impl Gui {
         self.state.renamed.get(&a.name).cloned().unwrap_or_else(|| a.title().to_string())
     }
 
+    /// Versions kept apart the old way (several slots of one app, switched between) become versions of their own, once each
+    /// per run: a version that can't be moved stays as it is.
+    fn migrate_old_versions(&mut self) {
+        let mut todo: Vec<(String, String, PathBuf)> = Vec::new();
+        for a in self.apps.iter().filter(|a| a.home.is_none() && a.versions.len() > 1) {
+            for v in a.versions.iter().filter(|v| !v.active && v.available) {
+                let id = format!("{}@{}", a.name, v.slot);
+                if !self.migration_tried.contains(&id) && play::running(&id).is_none() {
+                    todo.push((a.name.clone(), v.slot.clone(), v.source.clone()));
+                }
+            }
+        }
+        if todo.is_empty() {
+            return;
+        }
+        for (n, s, _) in &todo {
+            self.migration_tried.insert(format!("{n}@{s}"));
+        }
+        let rt = self.rt.clone();
+        self.jobs.queue("Setting up the other versions of your games", move |ctx| {
+            let mut failed = Vec::new();
+            for (name, slot, src) in todo {
+                ctx.step(format!("Moving {name} {slot} to a version of its own"));
+                if let Err(e) = install::migrate_version(ctx, &rt, &name, &slot, &src) {
+                    ctx.warning(format!("{name} {slot} stays as it was: {e}"));
+                    failed.push(format!("{name} {slot}"));
+                }
+            }
+            ctx.ui(UiEvent::RefreshApps { select: None });
+            if failed.is_empty() { Ok("Every version is ready to play".into()) } else { Err(format!("couldn't move {}", failed.join(", "))) }
+        });
+    }
+
+    /// An app (version) for people: its title, and its version when there are several.
+    pub fn label_of(&self, a: &App) -> String {
+        match self.version_label(a) {
+            Some(v) => format!("{} {v}", self.title_of(a)),
+            None => self.title_of(a),
+        }
+    }
+
+    /// Work out which app opens each file type and link the apps declare, and tell the desktop. A file type a new app
+    /// (version) also opens is asked about, never taken.
+    fn update_file_types(&mut self) {
+        let known = self.known_types.get_or_insert_with(|| std::sync::Arc::new(crate::assoc::Known::load())).clone();
+        let handled = crate::assoc::collect(&self.apps, &|a| self.label_of(a));
+        let ids: std::collections::BTreeSet<String> = self.apps.iter().filter(|a| !a.broken()).map(|a| a.id()).collect();
+        let conflicts = crate::assoc::reconcile(&mut self.state, &handled, &ids, &known);
+        self.state.save();
+        self.handled = handled;
+        self.pending_conflicts.extend(conflicts);
+        self.apply_file_types();
+    }
+
+    pub fn apply_file_types(&mut self) {
+        let enabled = self.settings.register_file_types;
+        let sig = format!("{enabled}{:?}{:?}", self.state.file_owners, self.apps.iter().map(|a| (a.id(), &a.icon)).collect::<Vec<_>>());
+        if sig == self.assoc_sig {
+            return;
+        }
+        self.assoc_sig = sig;
+        let (owners, apps, handled) = (self.state.file_owners.clone(), self.apps.clone(), self.handled.clone());
+        std::thread::spawn(move || crate::assoc::apply(&owners, &apps, &handled, enabled));
+    }
+
+    /// The version to show beside the title, when there is more than one version of the game in the library.
+    pub fn version_label(&self, a: &App) -> Option<String> {
+        (self.apps.iter().filter(|o| o.name == a.name).count() > 1).then(|| a.version.clone().unwrap_or_else(|| "?".into()))
+    }
+
     pub fn visible_apps(&self) -> Vec<&App> {
         let q = self.search.to_lowercase();
         let mut v: Vec<&App> = self.apps.iter()
-            .filter(|a| self.settings.show_hidden || !self.settings.hidden.contains(&a.name))
+            .filter(|a| self.settings.show_hidden || !self.settings.hidden.contains(&a.id()))
             .filter(|a| q.is_empty() || self.title_of(a).to_lowercase().contains(&q) || a.name.to_lowercase().contains(&q)
                         || a.publisher.as_deref().unwrap_or("").to_lowercase().contains(&q))
             .collect();
         let rec = |a: &App| self.records.get(&a.play_key()).cloned().unwrap_or_default();
         match self.settings.sort {
-            crate::settings::SortBy::Name => v.sort_by_key(|a| self.title_of(a).to_lowercase()),
+            // the versions of one game together, newest first
+            // (versions of a game can be titled differently: the group is named after its newest)
+            crate::settings::SortBy::Name => {
+                let newest = |name: &str| self.apps.iter().filter(|o| o.name == name)
+                    .max_by_key(|o| crate::assoc::version_key(o.version.as_deref().unwrap_or(""))).map(|o| self.title_of(o).to_lowercase()).unwrap_or_default();
+                let mut keyed: Vec<(String, &App)> = v.iter().map(|a| (newest(&a.name), *a)).collect();
+                keyed.sort_by_key(|(t, a)| (t.clone(), a.name.clone(), std::cmp::Reverse(crate::assoc::version_key(a.version.as_deref().unwrap_or("")))));
+                v = keyed.into_iter().map(|(_, a)| a).collect();
+            }
             crate::settings::SortBy::LastPlayed => v.sort_by_key(|a| std::cmp::Reverse(rec(a).last_played)),
             crate::settings::SortBy::PlayTime => v.sort_by_key(|a| std::cmp::Reverse(rec(a).seconds)),
         }
@@ -484,7 +577,7 @@ impl Gui {
 
     pub fn selected_app(&self) -> Option<&App> {
         let s = self.selected.as_ref()?;
-        self.apps.iter().find(|a| &a.name == s)
+        self.apps.iter().find(|a| &a.id() == s)
     }
 
     pub fn is_running(&self, a: &App) -> bool {
@@ -556,7 +649,6 @@ impl Gui {
     pub fn open_path(&mut self, p: PathBuf) {
         if install::is_iso(&p) {
             let iso_path = p.clone();
-            self.activity_open = true;
             self.jobs.spawn(format!("Reading {}", p.file_name().unwrap_or_default().to_string_lossy()), move |ctx| {
                 let i = iso::inspect(ctx, &iso_path)?;
                 ctx.ui(UiEvent::IsoInspected(i));
@@ -608,30 +700,29 @@ impl Gui {
             self.banner(Level::Warning, format!("{} doesn't exist.", p.display()));
             return;
         };
-        let existing = info.as_ref().ok().and_then(|i| self.apps.iter().find(|a| a.name == i.name)).cloned();
+        let existing: Vec<App> = info.as_ref().ok().map(|i| self.apps.iter().filter(|a| a.name == i.name).cloned().collect()).unwrap_or_default();
         match (&info, &existing) {
             // nothing to decide: install it straight away (unpacking a package file first), as the menu would
             (Ok(i), _) if i.framework => {
                 self.banner(Level::Info, format!("{} is a framework package (a runtime apps depend on), not an app: importing it, \
                                                   so the apps that need it find it.", i.name));
                 let launcher = false;
-                self.queue_setup(path, i.name.clone(), None, launcher, None);
+                self.queue_setup(path, i.name.clone(), None, None, launcher, None);
             }
-            (Ok(i), None) => {
+            (Ok(i), e) if e.is_empty() => {
                 self.banner(Level::Info, format!("Installing {} {}: its progress is in the panel at the bottom.", i.display_name, i.version));
                 let launcher = self.settings.install_launcher;
-                self.queue_setup(path, i.name.clone(), None, launcher, None);
+                self.queue_setup(path, i.name.clone(), None, None, launcher, None);
             }
             // set up already (replace it, or keep both?), or unreadable: ask
-            _ => self.dialog = Some(Dialog::Install { path, is_file, info, existing, same: SameName::Replace, launcher: self.settings.install_launcher }),
+            _ => self.dialog = Some(Dialog::Install { path, is_file, info, existing, same: SameName::Replace(0), launcher: self.settings.install_launcher }),
         }
     }
 
-    pub fn queue_setup(&mut self, path: PathBuf, name: String, slot: Option<String>, launcher: bool, frameworks: Option<PathBuf>) {
+    pub fn queue_setup(&mut self, path: PathBuf, name: String, slot: Option<String>, home: Option<PathBuf>, launcher: bool, frameworks: Option<PathBuf>) {
         let rt = self.rt.clone();
         let title = format!("Setting up {name}");
-        self.activity_open = true;
-        self.jobs.queue(title, move |ctx| install::setup(ctx, &rt, &path, &name, slot, launcher, frameworks));
+        self.jobs.queue(title, move |ctx| install::setup(ctx, &rt, &path, &name, slot, home, launcher, frameworks));
     }
 
     pub fn switch_version(&mut self, app: &App, slot: &str) {
@@ -639,7 +730,6 @@ impl Gui {
         let name = app.name.clone();
         let slot = slot.to_string();
         let launcher = app.launcher.is_some();
-        self.activity_open = true;
         self.jobs.queue(format!("Switching {} to {slot}", self.title_of(app)), move |ctx| {
             let mut cmd = rt.command("setup-prefix.sh");
             cmd.args(["--switch", &name, &slot, if launcher { "--shortcut" } else { "--no-shortcut" }]);
@@ -652,13 +742,13 @@ impl Gui {
     fn import_frameworks(&mut self, pkg: &str, from: PathBuf) {
         let Some(app) = self.apps.iter().find(|a| a.name == pkg).cloned() else { return };
         let Some(src) = app.source.clone() else { return };
-        self.queue_setup(src, app.name.clone(), None, app.launcher.is_some(), Some(from));
+        self.queue_setup(src, app.name.clone(), app.slot.clone().filter(|_| app.home.is_some()), app.home.clone(), app.launcher.is_some(), Some(from));
     }
 
     pub fn set_launcher(&mut self, app: &App, on: bool) {
         if on {
             if let Some(src) = app.source.clone() {
-                self.queue_setup(src, app.name.clone(), None, true, None);
+                self.queue_setup(src, app.name.clone(), None, None, true, None);
             }
         } else {
             let desktop = std::process::Command::new("xdg-user-dir").arg("DESKTOP").output().ok()
@@ -672,11 +762,11 @@ impl Gui {
     }
 
     pub fn steam_state(&mut self, a: &App) -> bool {
-        if let Some(v) = self.in_steam.get(&a.name) {
+        if let Some(v) = self.in_steam.get(&a.id()) {
             return *v;
         }
         let v = steam::has_shortcut(a);
-        self.in_steam.insert(a.name.clone(), v);
+        self.in_steam.insert(a.id(), v);
         v
     }
 
@@ -688,7 +778,7 @@ impl Gui {
             Ok(m) => self.banner(Level::Info, m),
             Err(e) => self.banner(Level::Warning, e),
         }
-        self.in_steam.remove(&a.name);
+        self.in_steam.remove(&a.id());
     }
 
     /// Framework packages an app depends on that the shared store lacks (the scripts download the public ones, so
@@ -729,7 +819,7 @@ impl Gui {
         if shared.starts_with(&p) || p.starts_with(canon(&paths::uwp_data())) {
             return false;
         }
-        !self.apps.iter().filter(|o| o.name != app.name).any(|o| {
+        !self.apps.iter().filter(|o| o.id() != app.id()).any(|o| {
             canon(&o.prefix).starts_with(&p) || o.source.as_ref().map(|s| canon(s).starts_with(&p)).unwrap_or(false)
         })
     }
@@ -748,10 +838,44 @@ impl Gui {
                 return;
             }
         }
-        self.state.created_prefixes.remove(&app.name);
-        self.state.renamed.remove(&app.name);
-        self.state.save();
-        self.activity_open = true;
+        let others = self.apps.iter().any(|o| o.name == app.name && o.id() != app.id());
+        if !others {
+            self.state.created_prefixes.remove(&app.name);
+            self.state.renamed.remove(&app.name);
+            self.state.save();
+        }
+        if let Some(home) = app.home.clone() {
+            // a version kept ready beside the first: its data folder is its own, nothing else shares it
+            self.jobs.queue(format!("Removing {title} {}", app.version.clone().unwrap_or_default()), move |ctx| {
+                if play::running(&app.play_key()).is_some() {
+                    return Err(format!("{title} is running: close it first"));
+                }
+                ctx.step("Removing its prefix");
+                rt.kill_prefix(&app.prefix);
+                let rm = |p: PathBuf| match std::fs::remove_dir_all(&p) {
+                    Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(format!("couldn't delete {}: {e}", p.display())),
+                    _ => Ok(()),
+                };
+                if saves {
+                    rm(home.clone())?;
+                    let _ = std::fs::remove_file(paths::play_dir().join(format!("{}.json", app.play_key())));
+                } else {
+                    // everything but its saves, which stay in versions/<package>/<slot>/data for a later install
+                    for d in ["prefix", "apps", "packages"] {
+                        rm(home.join(d))?;
+                    }
+                    for link in ["frameworks", "logs"] {
+                        let _ = std::fs::remove_file(home.join(link));
+                    }
+                    if let Some(slot) = &app.slot {
+                        rm(home.join("versions").join(&app.name).join(slot).join(&app.name))?;
+                    }
+                }
+                ctx.ui(UiEvent::RefreshApps { select: None });
+                Ok(format!("{title} is removed"))
+            });
+            return;
+        }
         let keys: Vec<String> = std::iter::once(app.play_key()).chain(app.versions.iter().map(|v| format!("{}@{}", app.name, v.slot))).chain(std::iter::once(app.name.clone())).collect();
         self.jobs.queue(format!("Removing {title}"), move |ctx| {
             if play::running(&app.play_key()).is_some() {
@@ -781,7 +905,6 @@ impl Gui {
     pub fn remove_version(&mut self, app: &App, slot: String, saves: bool) {
         let rt = self.rt.clone();
         let name = app.name.clone();
-        self.activity_open = true;
         self.jobs.queue(format!("Removing version {slot} of {}", self.title_of(app)), move |ctx| {
             let mut cmd = rt.command("remove-app.sh");
             cmd.args([&name, "--slot", &slot, "--yes"]);

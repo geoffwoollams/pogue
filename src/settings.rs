@@ -43,6 +43,8 @@ pub struct Settings {
     pub hidden: Vec<String>,
     pub show_hidden: bool,
     pub install_launcher: bool,
+    /// Register the file types and links apps open with the desktop.
+    pub register_file_types: bool,
     pub theme: Theme,
     /// The app selected when the window was last closed.
     pub last_selected: Option<String>,
@@ -60,6 +62,7 @@ impl Default for Settings {
             hidden: Vec::new(),
             show_hidden: false,
             install_launcher: true,
+            register_file_types: true,
             theme: Theme::System,
             last_selected: None,
         }
@@ -89,6 +92,10 @@ pub struct State {
     pub mounts: Vec<String>,
     /// Display names the user chose, by package name.
     pub renamed: BTreeMap<String, String>,
+    /// Which app (version, by id) opens each file type (".mcpack") and scheme ("minecraft:"); "" is nobody.
+    pub file_owners: BTreeMap<String, String>,
+    /// Apps (versions) whose file types were already looked at: only a newly added one is asked about.
+    pub assoc_seen: std::collections::BTreeSet<String>,
 }
 
 impl State {

@@ -109,10 +109,7 @@ impl Gui {
             return ("Starting…".into(), super::theme::accent(ui));
         }
         let rec = self.records.get(&a.play_key()).cloned().unwrap_or_default();
-        let ver = match (&a.slot, a.versions.len()) {
-            (Some(s), n) if n > 1 => format!("{s} · "),
-            _ => String::new(),
-        };
+        let ver = String::new();
         if rec.last_played > 0 {
             (format!("{ver}Played {}", util::human_when(rec.last_played)), Color32::GRAY)
         } else {
@@ -122,7 +119,7 @@ impl Gui {
 
     fn card(&mut self, ui: &mut egui::Ui, a: &App) {
         let (rect, resp) = ui.allocate_exact_size(CARD, Sense::click());
-        let selected = self.selected.as_deref() == Some(&a.name);
+        let selected = self.selected.as_deref() == Some(a.id().as_str());
         let v = ui.visuals();
         let bg = if selected { v.selection.bg_fill.gamma_multiply(0.6) } else if resp.hovered() { v.widgets.hovered.bg_fill } else { v.faint_bg_color };
         ui.painter().rect_filled(rect, 10.0, bg);
@@ -135,6 +132,10 @@ impl Gui {
         ui.painter().text(egui::pos2(rect.center().x, tile.bottom() + 10.0), egui::Align2::CENTER_TOP, title,
                           egui::FontId::proportional(14.0), ui.visuals().strong_text_color());
         let (status, color) = self.status_line(ui, a);
+        let status = match self.version_label(a) {
+            Some(v) => format!("{v} · {status}"),
+            None => status,
+        };
         ui.painter().text(egui::pos2(rect.center().x, tile.bottom() + 32.0), egui::Align2::CENTER_TOP, truncate(&status, 26),
                           egui::FontId::proportional(11.5), color);
         self.item_interaction(&resp, a);
@@ -143,7 +144,7 @@ impl Gui {
     fn row(&mut self, ui: &mut egui::Ui, a: &App) {
         let w = ui.available_width();
         let (rect, resp) = ui.allocate_exact_size(egui::vec2(w, 52.0), Sense::click());
-        let selected = self.selected.as_deref() == Some(&a.name);
+        let selected = self.selected.as_deref() == Some(a.id().as_str());
         let v = ui.visuals();
         if selected || resp.hovered() {
             let bg = if selected { v.selection.bg_fill.gamma_multiply(0.6) } else { v.widgets.hovered.bg_fill };
@@ -153,7 +154,10 @@ impl Gui {
         Self::paint_icon(ui, a, icon, 5.0);
         let x = icon.right() + 12.0;
         ui.painter().text(egui::pos2(x, rect.top() + 8.0), egui::Align2::LEFT_TOP, self.title_of(a), egui::FontId::proportional(15.0), ui.visuals().strong_text_color());
-        let sub = format!("{} · {}", a.publisher.as_deref().unwrap_or(&a.name), a.version.as_deref().unwrap_or("?"));
+        let sub = match self.version_label(a) {
+            Some(v) => format!("Version {v} · {}", a.publisher.as_deref().unwrap_or(&a.name)),
+            None => format!("{} · {}", a.publisher.as_deref().unwrap_or(&a.name), a.version.as_deref().unwrap_or("?")),
+        };
         ui.painter().text(egui::pos2(x, rect.top() + 29.0), egui::Align2::LEFT_TOP, sub, egui::FontId::proportional(12.0), Color32::GRAY);
         let (status, color) = self.status_line(ui, a);
         let rec = self.records.get(&a.play_key()).cloned().unwrap_or_default();
@@ -165,8 +169,8 @@ impl Gui {
 
     fn item_interaction(&mut self, resp: &egui::Response, a: &App) {
         if resp.clicked() {
-            self.selected = Some(a.name.clone());
-            self.settings.last_selected = Some(a.name.clone());
+            self.selected = Some(a.id());
+            self.settings.last_selected = Some(a.id());
             self.settings.save();
         }
         if resp.double_clicked() && !a.broken() {
@@ -203,9 +207,9 @@ impl Gui {
                 }
             }
             ui.separator();
-            let hidden = self.settings.hidden.contains(&a2.name);
+            let hidden = self.settings.hidden.contains(&a2.id());
             if ui.button(if hidden { "Show in the library" } else { "Hide from the library" }).clicked() {
-                if hidden { self.settings.hidden.retain(|n| n != &a2.name) } else { self.settings.hidden.push(a2.name.clone()) }
+                if hidden { self.settings.hidden.retain(|n| n != &a2.id()) } else { self.settings.hidden.push(a2.id()) }
                 self.settings.save();
                 ui.close_menu();
             }

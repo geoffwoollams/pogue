@@ -1,6 +1,6 @@
 //! The apps wine-uwp has set up, as `scripts/list-apps.sh --json` describes them, and their per-user settings files.
 use crate::runtime::Runtime;
-use crate::util;
+use crate::{paths, util};
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
 
@@ -41,6 +41,9 @@ pub struct App {
     pub launcher: Option<PathBuf>,
     pub settings_file: PathBuf,
     pub versions: Vec<Version>,
+    /// For a version kept ready beside the first: its own wine-uwp data folder (UWP_DATA_DIR), with its own prefix.
+    #[serde(skip)]
+    pub home: Option<PathBuf>,
     /// Set when the app's folder or manifest can't be read (its package folder was moved or deleted).
     pub error: Option<String>,
 }
@@ -55,6 +58,10 @@ impl App {
             Some(s) => format!("{}@{}", self.name, s),
             None => self.name.clone(),
         }
+    }
+    /// What tells this entry from the other versions of the same package: the package name, and the slot when it has one.
+    pub fn id(&self) -> String {
+        self.play_key()
     }
     pub fn broken(&self) -> bool {
         self.error.is_some()
@@ -89,9 +96,34 @@ pub fn parse_color(s: &str) -> Option<[u8; 3]> {
     Some([(v >> 16) as u8, (v >> 8) as u8, v as u8])
 }
 
+/// The data folders of the versions kept ready beside the first one.
+pub fn version_homes() -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    for pkg in std::fs::read_dir(paths::versions_home()).into_iter().flatten().flatten() {
+        for slot in std::fs::read_dir(pkg.path()).into_iter().flatten().flatten() {
+            if slot.path().join("apps").is_dir() {
+                out.push(slot.path());
+            }
+        }
+    }
+    out.sort();
+    out
+}
+
 pub fn load(rt: &Runtime) -> Result<Vec<App>, String> {
+    let mut apps = load_from(rt, None)?;
+    for home in version_homes() {
+        if let Ok(more) = load_from(rt, Some(&home)) {
+            apps.extend(more.into_iter().map(|mut a| { a.home = Some(home.clone()); a }));
+        }
+    }
+    apps.sort_by_key(|a| (a.title().to_lowercase(), a.version.clone().unwrap_or_default()));
+    Ok(apps)
+}
+
+fn load_from(rt: &Runtime, home: Option<&Path>) -> Result<Vec<App>, String> {
     let out = rt
-        .command("list-apps.sh")
+        .command_in(home, "list-apps.sh")
         .arg("--json")
         .stdin(std::process::Stdio::null())
         .output()
@@ -99,9 +131,8 @@ pub fn load(rt: &Runtime) -> Result<Vec<App>, String> {
     if !out.status.success() {
         return Err(format!("list-apps.sh failed: {}", String::from_utf8_lossy(&out.stderr).trim()));
     }
-    let mut apps: Vec<App> =
+    let apps: Vec<App> =
         serde_json::from_slice(&out.stdout).map_err(|e| format!("list-apps.sh printed something unexpected: {e}"))?;
-    apps.sort_by_key(|a| a.title().to_lowercase());
     Ok(apps)
 }
 

@@ -48,6 +48,14 @@ pub fn uwp_data() -> PathBuf {
         _ => data_home().join("wine-uwp"),
     }
 }
+/// Where the versions of an app kept ready beside the first one live: one wine-uwp data folder (with its own prefix)
+/// for each, `<this>/<package>/<slot>/`, used as UWP_DATA_DIR when running wine-uwp's scripts for it.
+pub fn versions_home() -> PathBuf {
+    gui_data().join("versions")
+}
+pub fn version_home(name: &str, slot: &str) -> PathBuf {
+    versions_home().join(name).join(slot)
+}
 pub fn uwp_logs() -> PathBuf {
     match std::env::var_os("UWP_LOGS") {
         Some(v) if !v.is_empty() => PathBuf::from(v),
