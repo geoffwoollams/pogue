@@ -139,6 +139,15 @@ pub fn write_atomic(path: &Path, data: &[u8]) -> std::io::Result<()> {
     std::fs::rename(&tmp, path)
 }
 
+/// Like `write_atomic`, but leaves the file alone when it already holds `data`. Returns whether it was written.
+pub fn write_if_changed(path: &Path, data: &[u8]) -> std::io::Result<bool> {
+    if std::fs::read(path).map(|old| old == data).unwrap_or(false) {
+        return Ok(false);
+    }
+    write_atomic(path, data)?;
+    Ok(true)
+}
+
 /// The value of an XML attribute in the first element named `tag` (with or without a namespace prefix).
 /// Package manifests are simple enough that this beats pulling in an XML parser.
 pub fn xml_attr(xml: &str, tag: &str, attr: &str) -> Option<String> {
