@@ -184,14 +184,6 @@ fn xml_escape(s: &str) -> String {
     s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
 }
 
-fn remove_ours_from_mimeapps() {
-    let file = paths::config_home().join("mimeapps.list");
-    let Ok(text) = std::fs::read_to_string(&file) else { return };
-    let kept: Vec<&str> = text.lines().filter(|l| !(l.contains(OPEN_PREFIX) && l.contains('='))).collect();
-    if kept.len() != text.lines().count() {
-        let _ = util::write_atomic(&file, (kept.join("\n") + "\n").as_bytes());
-    }
-}
 
 /// Write the desktop's side: launcher entries, the file types nothing knew, and the default applications. With
 /// `enabled` false everything this made is taken away.
@@ -199,15 +191,9 @@ pub fn apply(owners: &BTreeMap<String, String>, apps: &[App], handled: &BTreeMap
     let apps_dir = paths::applications();
     let mime_dir = paths::data_home().join("mime");
     let xml_file = mime_dir.join("packages").join("wine-uwp-gui.xml");
-    // everything from before
-    if let Ok(rd) = std::fs::read_dir(&apps_dir) {
-        for e in rd.flatten() {
-            if e.file_name().to_string_lossy().starts_with(OPEN_PREFIX) {
-                let _ = std::fs::remove_file(e.path());
-            }
-        }
-    }
-    remove_ours_from_mimeapps();
+    // what is written now: only what differs from the last time touches the desktop (its caches are slow to rebuild)
+    let mut desired: BTreeMap<String, String> = BTreeMap::new();
+    let mut changed = false;
     let globs = system_globs();
     let mut by_app: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
     if enabled {
@@ -235,11 +221,25 @@ pub fn apply(owners: &BTreeMap<String, String>, apps: &[App], handled: &BTreeMap
         let icon = app.icon.as_ref().map(|i| format!("Icon={}\n", i.display())).unwrap_or_default();
         let entry = format!("[Desktop Entry]\nType=Application\nName={name}\nExec={exe} --run {id} --open %u\nNoDisplay=true\nTerminal=false\n{icon}MimeType={};\n",
                             mimes.join(";"));
-        let _ = std::fs::write(apps_dir.join(desktop_name(id)), entry);
+        desired.insert(desktop_name(id), entry);
+    }
+    // launcher entries: write the changed, remove the ones that are no longer wanted
+    if let Ok(rd) = std::fs::read_dir(&apps_dir) {
+        for e in rd.flatten() {
+            let n = e.file_name().to_string_lossy().to_string();
+            if n.starts_with(OPEN_PREFIX) && !desired.contains_key(&n) {
+                let _ = std::fs::remove_file(e.path());
+                changed = true;
+            }
+        }
+    }
+    for (n, entry) in &desired {
+        changed |= util::write_if_changed(&apps_dir.join(n), entry.as_bytes()).unwrap_or(false);
     }
     // the file types nothing knew
+    let mime_changed;
     if own_types.is_empty() {
-        let _ = std::fs::remove_file(&xml_file);
+        mime_changed = std::fs::remove_file(&xml_file).is_ok();
     } else {
         let mut x = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<mime-info xmlns=\"http://www.freedesktop.org/standards/shared-mime-info\">\n");
         for (mime, desc) in &own_types {
@@ -248,14 +248,17 @@ pub fn apply(owners: &BTreeMap<String, String>, apps: &[App], handled: &BTreeMap
                           xml_escape(if desc.is_empty() { ext } else { desc }), xml_escape(ext));
         }
         x += "</mime-info>\n";
-        let _ = std::fs::create_dir_all(xml_file.parent().unwrap());
-        let _ = std::fs::write(&xml_file, x);
+        mime_changed = util::write_if_changed(&xml_file, x.as_bytes()).unwrap_or(false);
     }
-    let _ = std::process::Command::new("update-mime-database").arg(&mime_dir).output();
-    let _ = std::process::Command::new("update-desktop-database").arg(&apps_dir).output();
-    for (desktop, mime) in defaults {
-        let _ = std::process::Command::new("xdg-mime").args(["default", &desktop, &mime]).output();
+    if mime_changed {
+        let _ = std::process::Command::new("update-mime-database").arg(&mime_dir).output();
     }
+    if changed || mime_changed {
+        let _ = std::process::Command::new("update-desktop-database").arg(&apps_dir).output();
+    }
+    // the default applications, in one edit of mimeapps.list
+    let entries: Vec<(String, String)> = defaults.into_iter().map(|(d, m)| (m, d)).collect();
+    crate::selfinstall::set_default_entries(&entries, Some(OPEN_PREFIX));
 }
 
 /// What `--open` was given (a path, a file:// link or a URI) as the app should get it: a file's path, or the link.
