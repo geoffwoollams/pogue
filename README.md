@@ -9,7 +9,8 @@ A game library for **UWP (Microsoft Store) apps and games on Linux**, run with [
 - **The library**: every app set up, with its icon and artwork, play time and last played, in a grid or a list, searchable and sortable.
 - **The sidebar**: the selected app's artwork, title, publisher, version, install size, saves size, play time, Play/Stop, its folders, the last log and crash backtrace, and a "Copy problem report" for bug reports.
 - **Install** from a package file (`.appx`, `.msix`, `.appxbundle`, `.msixbundle`), an unpacked package folder, an **ISO** (mounted without root; its installer runs in a prefix of its own under `~/Games/<game>`, and what it installed is found from new package folders or its shortcuts, skipping uninstallers), or from **games already on this PC** (Lutris prefixes, `~/Games/UWP`). Drag and drop works too.
-- **Versions**: several versions of one app (Minecraft, say) side by side, each with **its own saves, settings and logs**, switched from the sidebar.
+- **Versions**: several versions of one app (Minecraft, say) side by side, each its own library entry with **its own prefix, saves, settings and logs**, set up once and ready to play. Installing a release of a game you already have asks whether to update one of its versions (keeping its saves) or add a new one. Versions kept apart the old way (switched between in the sidebar) are moved into versions of their own automatically.
+- **File types and links**: the file types and links an app declares (Minecraft's `.mcpack`/`.mcworld` files and `minecraft://` links, say) open in it from your file manager and browser. File types your desktop already knows are never taken without asking. Settings lists each one with the version that opens it, and can turn this off. Needs wine-uwp 11.23-uwp9 or later.
 - **Per-app options**, per version: windowed mode, frame rate, offline, MangoHud, GameMode, and your own environment variables. They live in wine-uwp's settings file, so menu launchers use them too.
 - **Missing frameworks**: wine-uwp downloads the public ones (VC++ runtime, .NET Native 2.2, WinUI 2.8). What only a Windows PC has, such as `mrt100.dll`, is named on the app with an import button.
 - **Launchers and Steam**: a menu and desktop launcher per app, and **Add to Steam** as a non-Steam game with the app's artwork (for Big Picture and Steam Deck-style use; the native Steam, closed while adding).
@@ -21,6 +22,7 @@ A game library for **UWP (Microsoft Store) apps and games on Linux**, run with [
 ```
 wine-uwp-gui [FILE...]           open the library; package files, folders and ISOs given are offered for install
 wine-uwp-gui --run PACKAGE-NAME  start an app set up with wine-uwp, keeping its play time
+             [--open FILE|LINK]  ... and pass it a file or link to open
 wine-uwp-gui --install-self      add UWP Launcher to the applications menu and open package files with it
 wine-uwp-gui --uninstall-self    remove it from the menu again (games and wine-uwp stay)
 wine-uwp-gui --update-wine-uwp   install or update the managed wine-uwp now, in the terminal
