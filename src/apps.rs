@@ -170,7 +170,12 @@ pub struct AppOptions {
     pub offline: bool,
     /// Other variables, one NAME=value per line.
     pub extra: String,
+    /// Extra free add-ons (DLC), one `StoreId:InAppOfferToken:Kind` per line. Added to the ones apps/<package>.conf lists.
+    pub dlc: String,
 }
+
+/// What the settings file's WINE_APP_STORE_PACKAGES starts with, so it adds to the repository's list rather than replacing it.
+const DLC_APPEND: &str = "${WINE_APP_STORE_PACKAGES:+$WINE_APP_STORE_PACKAGES;}";
 
 const HEADER: &str = "# Written by UWP Launcher; run-app.sh sources it. Lines below \"# own\" are kept as they are.";
 
@@ -190,6 +195,10 @@ impl AppOptions {
                 "WINE_CORE_WINDOWED" => o.windowed = v == "1",
                 "DXVK_HUD" if v == "fps" => o.dxvk_hud = true,
                 "WINE_UWP_OFFLINE" => o.offline = v == "1",
+                "WINE_APP_STORE_PACKAGES" => {
+                    let list = v.strip_prefix(DLC_APPEND).unwrap_or(&v);
+                    o.dlc = list.split(';').map(str::trim).filter(|e| !e.is_empty()).collect::<Vec<_>>().join("\n");
+                }
                 "UWP_WRAPPER" => {
                     for w in v.split_whitespace() {
                         match w {
@@ -216,6 +225,13 @@ impl AppOptions {
         }
         if self.offline {
             out.push("export WINE_UWP_OFFLINE=1".into());
+        }
+        let dlc: Vec<String> = self.dlc.split(|c| c == '\n' || c == ';')
+            .map(|e| e.chars().filter(|c| !matches!(c, '"' | '$' | '`' | '\\')).collect::<String>().trim().to_string())
+            .filter(|e| !e.is_empty())
+            .collect();
+        if !dlc.is_empty() {
+            out.push(format!("export WINE_APP_STORE_PACKAGES=\"{DLC_APPEND}{}\"", dlc.join(";")));
         }
         let mut wrap = Vec::new();
         if self.mangohud {
@@ -267,7 +283,8 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let f = dir.join("x.env");
         let o = AppOptions { windowed: true, mangohud: true, gamemode: true, dxvk_hud: false, offline: true,
-                             extra: "FOO=bar baz\nQUOTE=it's".into() };
+                             extra: "FOO=bar baz\nQUOTE=it's".into(),
+                             dlc: "9ABC:Token One:Durable\n9DEF:Coins:Consumable".into() };
         o.save(&f).unwrap();
         assert_eq!(AppOptions::load(&f), o);
         AppOptions::default().save(&f).unwrap();
