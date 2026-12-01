@@ -48,6 +48,8 @@ pub struct Settings {
     pub theme: Theme,
     /// The app selected when the window was last closed.
     pub last_selected: Option<String>,
+    /// The window's size (points) when it was last closed.
+    pub window_size: Option<[f32; 2]>,
 }
 
 impl Default for Settings {
@@ -65,6 +67,7 @@ impl Default for Settings {
             register_file_types: true,
             theme: Theme::System,
             last_selected: None,
+            window_size: None,
         }
     }
 }

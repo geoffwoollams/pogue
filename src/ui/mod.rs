@@ -27,11 +27,12 @@ pub fn icon_data() -> egui::IconData {
 
 pub fn run(files: Vec<PathBuf>) -> eframe::Result<()> {
     selfinstall::write_dev_entry();
+    let size = Settings::load().window_size.filter(|s| s[0] >= 760.0 && s[1] >= 480.0 && s[0] <= 10000.0 && s[1] <= 10000.0).unwrap_or([1200.0, 780.0]);
     let opts = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("UWP Launcher")
             .with_app_id(selfinstall::APP_ID)
-            .with_inner_size([1200.0, 780.0])
+            .with_inner_size(size)
             .with_min_inner_size([760.0, 480.0])
             .with_drag_and_drop(true)
             .with_icon(Arc::new(icon_data())),
@@ -84,6 +85,7 @@ struct Checks {
 
 pub struct Gui {
     settings: Settings,
+    window_size: Option<[f32; 2]>,
     state: State,
     rt: Runtime,
     apps: Vec<App>,
@@ -156,6 +158,7 @@ impl Gui {
         let w2 = wake.clone();
         let mut gui = Gui {
             settings,
+            window_size: None,
             state,
             rt,
             apps: Vec::new(),
@@ -943,7 +946,21 @@ impl Gui {
 }
 
 impl eframe::App for Gui {
+    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        if let Some(s) = self.window_size {
+            self.settings.window_size = Some(s);
+            self.settings.save();
+        }
+    }
+
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        let (inner, maximized, fullscreen) = ctx.input(|i| {
+            let v = i.viewport();
+            (v.inner_rect, v.maximized.unwrap_or(false), v.fullscreen.unwrap_or(false))
+        });
+        if let (Some(r), false, false) = (inner, maximized, fullscreen) {
+            self.window_size = Some([r.width().round(), r.height().round()]);
+        }
         self.poll();
         self.handle_checks();
         self.handle_drops(ctx);
