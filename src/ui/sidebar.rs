@@ -235,6 +235,8 @@ impl Gui {
             .on_disabled_hover_text("GameMode (gamemoderun) isn't installed");
         ui.label("Other environment variables (NAME=value, one per line):");
         ui.add(egui::TextEdit::multiline(&mut opts.extra).desired_rows(2).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY));
+        ui.label("Extra add-ons (DLC), added to the app's own list (StoreId:OfferToken:Durable, one per line):");
+        ui.add(egui::TextEdit::multiline(&mut opts.dlc).desired_rows(2).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY));
         let changed = opts != saved;
         let mut save = false;
         ui.horizontal(|ui| {
