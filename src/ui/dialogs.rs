@@ -703,17 +703,17 @@ impl Gui {
 
     fn sources_settings(&mut self, ui: &mut egui::Ui) {
         ui.label(RichText::new("Games from other launchers").strong());
-        ui.weak("Their installed games are in the library, kept up to date by themselves, and start through the launcher without its window.");
+        ui.weak("Tick a launcher to show the games it has installed in the library, kept up to date by themselves. They start through the launcher, without its window.");
         let mut changed = false;
         ui.horizontal_wrapped(|ui| {
             for s in crate::others::Source::LAUNCHERS {
                 let n = self.other_apps.iter().filter(|a| a.other_source() == Some(s)).count();
-                let mut on = !self.settings.sources_off.iter().any(|o| o == s.key());
+                let mut on = self.settings.sources_on.iter().any(|o| o == s.key());
                 let label = if on && n > 0 { format!("{} ({n})", s.label()) } else { s.label().to_string() };
                 if super::check(ui, &mut on, label).changed() {
-                    self.settings.sources_off.retain(|o| o != s.key());
-                    if !on {
-                        self.settings.sources_off.push(s.key().to_string());
+                    self.settings.sources_on.retain(|o| o != s.key());
+                    if on {
+                        self.settings.sources_on.push(s.key().to_string());
                     }
                     changed = true;
                 }
