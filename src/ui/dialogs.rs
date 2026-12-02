@@ -228,7 +228,11 @@ impl Gui {
                 modal(ctx, "rename", 380.0, |ui| {
                     ui.heading("Rename");
                     let r = ui.text_edit_singleline(text);
-                    r.request_focus();
+                    super::text_nav(ui, &r, text);
+                    // the field to start with; the arrows can leave it for the buttons
+                    if ui.memory(|m| m.focused().is_none()) {
+                        r.request_focus();
+                    }
                     ui.weak("Only the name shown here changes.");
                     ui.horizontal(|ui| {
                         let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
@@ -445,13 +449,16 @@ impl Gui {
                 });
             ui.horizontal(|ui| {
                 ui.label("Game");
-                if ui.text_edit_singleline(title).changed() {
+                let r = ui.text_edit_singleline(title);
+                super::text_nav(ui, &r, title);
+                if r.changed() {
                     *prefix = paths::games_dir().join(util::slug(title)).to_string_lossy().to_string();
                 }
             });
             ui.horizontal(|ui| {
                 ui.label("Prefix");
-                ui.add(egui::TextEdit::singleline(prefix).desired_width(380.0));
+                let r = ui.add(egui::TextEdit::singleline(prefix).desired_width(380.0));
+                super::text_nav(ui, &r, prefix);
             });
             let p = PathBuf::from(prefix.as_str());
             let exists = p.join("system.reg").exists();
@@ -659,7 +666,8 @@ impl Gui {
         ui.radio_value(use_custom, true, "A folder of my own (a git checkout with its own build), never updated:");
         ui.add_enabled_ui(*use_custom, |ui| {
             ui.horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(custom).desired_width(360.0).hint_text("~/src/wine-uwp"));
+                let r = ui.add(egui::TextEdit::singleline(custom).desired_width(360.0).hint_text("~/src/wine-uwp"));
+                super::text_nav(ui, &r, custom);
                 if ui.button("Browse…").clicked() {
                     self.pick(Pick::RuntimeFolder);
                 }

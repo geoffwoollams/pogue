@@ -258,9 +258,11 @@ impl Gui {
         let (_, opts, _) = self.options_for(app);
         super::game_menu::option_checks(ui, opts);
         ui.label("Other environment variables (NAME=value, one per line):");
-        ui.add(egui::TextEdit::multiline(&mut opts.extra).desired_rows(2).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY));
+        let r = ui.add(egui::TextEdit::multiline(&mut opts.extra).desired_rows(2).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY));
+        super::text_nav(ui, &r, &opts.extra);
         ui.label("Extra add-ons (DLC), added to the app's own list (StoreId:OfferToken:Durable, one per line):");
-        ui.add(egui::TextEdit::multiline(&mut opts.dlc).desired_rows(2).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY));
+        let r = ui.add(egui::TextEdit::multiline(&mut opts.dlc).desired_rows(2).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY));
+        super::text_nav(ui, &r, &opts.dlc);
         ui.weak("Saved as you change them; used from the next start, by launchers too.");
         self.commit_options();
     }
