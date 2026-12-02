@@ -2,7 +2,9 @@
 //!
 //! The colour is the logo's most common vivid hue (a hue histogram weighted by saturation and brightness), not a plain
 //! average, which turns a red and green logo brown. A logo drawn on the manifest's tile colour is read on that colour.
-//! Grey logos give a grey: the shading then stays neutral.
+//! Grey logos give a grey: the shading then stays neutral. Black and near-black are left out in the dark theme, and
+//! white and near-white in the light one: they're the theme's own background, not the logo's colour. So each logo has a
+//! colour for each theme.
 use crate::apps::App;
 use eframe::egui::{self, Color32, Pos2, Rect};
 use std::collections::HashMap;
@@ -11,12 +13,14 @@ use std::sync::{Arc, Mutex};
 
 #[derive(Clone, Default)]
 pub struct Tints {
-    known: Arc<Mutex<HashMap<PathBuf, Option<[u8; 3]>>>>,
+    /// Per logo: its colour for the light theme, and for the dark one.
+    known: Arc<Mutex<HashMap<PathBuf, [Option<[u8; 3]>; 2]>>>,
     asked: Arc<Mutex<std::collections::HashSet<PathBuf>>>,
 }
 
+/// The image the library shows for the app (its icon): the larger tiles can be other artwork altogether.
 fn logo(a: &App) -> Option<&PathBuf> {
-    [&a.square_image, &a.icon].into_iter().flatten().find(|p| p.is_file())
+    [&a.icon, &a.square_image].into_iter().flatten().find(|p| p.is_file())
 }
 
 impl Tints {
@@ -34,16 +38,21 @@ impl Tints {
         let known = self.known.clone();
         std::thread::spawn(move || {
             for (p, bg) in todo {
-                let c = color_of(&p, bg);
+                let c = [color_of(&p, bg, false), color_of(&p, bg, true)];
                 known.lock().unwrap().insert(p, c);
             }
             wake();
         });
     }
 
-    /// The app's colour, once known: its logo's, else its tile colour.
-    pub fn of(&self, a: &App) -> Option<Color32> {
-        let c = logo(a).and_then(|p| self.known.lock().unwrap().get(p).copied().flatten()).or_else(|| a.background());
+    /// The app's colour for the theme, once known: its logo's, else its tile colour (unless that is the theme's black or
+    /// white).
+    pub fn of(&self, a: &App, dark: bool) -> Option<Color32> {
+        let known = logo(a).and_then(|p| self.known.lock().unwrap().get(p).copied());
+        let c = match known {
+            Some(c) => c[dark as usize],
+            None => a.background().filter(|&[r, g, b]| !excluded([r as f32 / 255.0, g as f32 / 255.0, b as f32 / 255.0], dark)),
+        };
         c.map(|[r, g, b]| Color32::from_rgb(r, g, b))
     }
 }
@@ -56,14 +65,20 @@ fn hsv(r: f32, g: f32, b: f32) -> (f32, f32, f32) {
     (h / 6.0, if max == 0.0 { 0.0 } else { d / max }, max)
 }
 
-/// The logo's colour (see the module's notes), composited on `bg` where it is transparent.
-pub fn color_of(path: &Path, bg: Option<[u8; 3]>) -> Option<[u8; 3]> {
-    let img = image::open(path).ok()?.into_rgba8();
-    let img = if img.width() > 96 || img.height() > 96 { image::imageops::thumbnail(&img, 96, 96) } else { img };
-    pixels_color(img.pixels().map(|p| p.0), bg)
+/// Near-black in the dark theme, near-white in the light one: never the colour picked.
+fn excluded(c: [f32; 3], dark: bool) -> bool {
+    let (_, s, v) = hsv(c[0], c[1], c[2]);
+    if dark { v < 0.16 } else { v > 0.86 && s < 0.12 }
 }
 
-fn pixels_color(pixels: impl Iterator<Item = [u8; 4]>, bg: Option<[u8; 3]>) -> Option<[u8; 3]> {
+/// The logo's colour for a theme (see the module's notes), composited on `bg` where it is transparent.
+pub fn color_of(path: &Path, bg: Option<[u8; 3]>, dark: bool) -> Option<[u8; 3]> {
+    let img = image::open(path).ok()?.into_rgba8();
+    let img = if img.width() > 96 || img.height() > 96 { image::imageops::thumbnail(&img, 96, 96) } else { img };
+    pixels_color(img.pixels().map(|p| p.0), bg, dark)
+}
+
+fn pixels_color(pixels: impl Iterator<Item = [u8; 4]>, bg: Option<[u8; 3]>, dark: bool) -> Option<[u8; 3]> {
     const BINS: usize = 36;
     let mut hist = [0f32; BINS];
     let mut px: Vec<([f32; 3], usize, f32)> = Vec::new();
@@ -77,7 +92,7 @@ fn pixels_color(pixels: impl Iterator<Item = [u8; 4]>, bg: Option<[u8; 3]>) -> O
             }
             a = 1.0;
         }
-        if a < 0.4 {
+        if a < 0.4 || excluded(c, dark) {
             continue;
         }
         for i in 0..3 {
@@ -173,15 +188,26 @@ mod tests {
         let mut p = vec![[0, 0, 0, 0]; 100];
         p.extend(vec![[220, 30, 30, 255]; 60]);
         p.extend(vec![[30, 200, 40, 255]; 25]);
-        let c = pixels_color(p.into_iter(), None).unwrap();
+        let c = pixels_color(p.into_iter(), None, true).unwrap();
         assert!(c[0] > 180 && c[1] < 60, "{c:?}");
         // white glyph on a blue tile
         let mut p = vec![[255, 255, 255, 255]; 40];
         p.extend(vec![[0, 0, 0, 0]; 60]);
-        let c = pixels_color(p.into_iter(), Some([0, 90, 200])).unwrap();
+        let c = pixels_color(p.into_iter(), Some([0, 90, 200]), true).unwrap();
         assert_eq!(c, [0, 90, 200]);
         // grey stays grey
-        let c = pixels_color(vec![[128, 128, 128, 255]; 10].into_iter(), None).unwrap();
+        let c = pixels_color(vec![[128, 128, 128, 255]; 10].into_iter(), None, true).unwrap();
         assert_eq!(c, [128, 128, 128]);
+        // a dark blue logo mostly drawn in black: blue in the dark theme, where black is left out
+        let mut p = vec![[0, 0, 0, 255]; 80];
+        p.extend(vec![[20, 20, 20, 255]; 40]);
+        p.extend(vec![[30, 60, 160, 255]; 10]);
+        let c = pixels_color(p.clone().into_iter(), None, true).unwrap();
+        assert_eq!(c, [30, 60, 160]);
+        // white with a little grey: the grey in the light theme, where white is left out; all black: nothing in the dark
+        let mut p = vec![[255, 255, 255, 255]; 80];
+        p.extend(vec![[120, 120, 120, 255]; 10]);
+        assert_eq!(pixels_color(p.into_iter(), None, false).unwrap(), [120, 120, 120]);
+        assert_eq!(pixels_color(vec![[5, 5, 5, 255]; 10].into_iter(), None, true), None);
     }
 }
