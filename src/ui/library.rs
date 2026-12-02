@@ -39,11 +39,12 @@ impl Gui {
         let v = ui.visuals();
         let s = self.shade();
         let (tl, tr, bottom) = if v.dark_mode {
-            (tint::mix(v.panel_fill, s, 0.40), tint::mix(v.panel_fill, s, 0.16), Color32::from_gray(12))
+            (tint::mix(v.panel_fill, s, 0.60), tint::mix(v.panel_fill, s, 0.32), Color32::from_gray(12))
         } else {
-            (tint::mix(Color32::WHITE, s, 0.30), tint::mix(Color32::WHITE, s, 0.12), Color32::WHITE)
+            (tint::mix(Color32::WHITE, s, 0.42), tint::mix(Color32::WHITE, s, 0.22), Color32::WHITE)
         };
-        tint::gradient(&ui.painter().with_clip_rect(rect), rect, tl, tr, bottom);
+        // the colour holds most of the way down, fading to black (or white) only near the bottom
+        tint::gradient(&ui.painter().with_clip_rect(rect), rect, tl, tr, bottom, 0.75, 0.6);
     }
 
     pub(super) fn library(&mut self, ctx: &egui::Context) {
