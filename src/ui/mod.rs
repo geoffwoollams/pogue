@@ -7,6 +7,7 @@ mod sidebar;
 mod tint;
 mod game_menu;
 mod nav;
+mod windows;
 
 use crate::apps::{self, App, AppOptions};
 use crate::github::Release;
@@ -101,6 +102,14 @@ pub enum Pick {
     ExportFolder { id: String, saves: bool, block_net: bool },
     /// Where to save an app (version) packed as an .appx, and whether its frameworks go in it.
     ExportAppx { id: String, frameworks: bool, file_name: String },
+    /// A Windows installer (.exe, .msi) to run, a Windows game's program, a folder a Windows game is installed in.
+    WinInstaller,
+    WinProgram,
+    WinFolder,
+    /// The game's program, among what a Windows installer installed.
+    WinProgramIn(crate::wingames::Installed),
+    /// Another program for a Windows game set up here, by its id.
+    WinChangeExe(String),
 }
 
 #[derive(Default)]
@@ -120,7 +129,15 @@ pub struct Gui {
     window_state_asked: bool,
     state: State,
     rt: Runtime,
+    /// Every game in the library: the UWP apps and the games from elsewhere (others.rs), merged by rebuild_apps.
     apps: Vec<App>,
+    uwp_apps: Vec<App>,
+    other_apps: Vec<App>,
+    others_loading: bool,
+    others_scanned: bool,
+    last_others_scan: Instant,
+    others_tx: Sender<Vec<App>>,
+    others_rx: Receiver<Vec<App>>,
     apps_loading: bool,
     apps_error: Option<String>,
     apps_tx: Sender<Result<Vec<App>, String>>,
@@ -151,6 +168,8 @@ pub struct Gui {
     picks_rx: Receiver<(Pick, PathBuf)>,
     ipc_rx: Receiver<ipc::Message>,
     options: Option<(PathBuf, AppOptions, AppOptions)>,
+    /// The Windows game whose options the sidebar edits: its id and settings.
+    win_edit: Option<(String, crate::wingames::WinGame)>,
     in_steam: HashMap<String, bool>,
     runtime_job: Option<(usize, String)>,
     self_update_job: Option<usize>,
@@ -206,6 +225,7 @@ impl Gui {
         state.save();
         let rt = Runtime::current(&settings);
         let (apps_tx, apps_rx) = channel();
+        let (others_tx, others_rx) = channel();
         let (picks_tx, picks_rx) = channel();
         let (ipc_tx, ipc_rx) = channel();
         {
@@ -227,6 +247,13 @@ impl Gui {
             state,
             rt,
             apps: Vec::new(),
+            uwp_apps: Vec::new(),
+            other_apps: Vec::new(),
+            others_loading: false,
+            others_scanned: false,
+            last_others_scan: Instant::now(),
+            others_tx,
+            others_rx,
             apps_loading: false,
             apps_error: None,
             apps_tx,
@@ -257,6 +284,7 @@ impl Gui {
             picks_rx,
             ipc_rx,
             options: None,
+            win_edit: None,
             in_steam: HashMap::new(),
             runtime_job: None,
             self_update_job: None,
@@ -412,6 +440,7 @@ impl Gui {
         if select.is_some() {
             self.select_after_load = select;
         }
+        self.scan_others();
         if self.apps_loading || !self.rt.installed() || !self.rt.supports_gui() {
             return;
         }
@@ -425,30 +454,84 @@ impl Gui {
         });
     }
 
+    /// Read the games of the other launchers (and the Windows games set up here) again, in the background.
+    pub fn scan_others(&mut self) {
+        if self.others_loading {
+            return;
+        }
+        self.others_loading = true;
+        self.last_others_scan = Instant::now();
+        let off = self.settings.sources_off.clone();
+        let tx = self.others_tx.clone();
+        let wake = self.wake();
+        std::thread::spawn(move || {
+            let list = crate::others::scan(&off).iter().map(crate::others::to_app).collect();
+            let _ = tx.send(list);
+            wake();
+        });
+    }
+
+    /// The library from the UWP apps and the other games. A game another launcher has in a prefix a UWP app was set up
+    /// from (Lutris's entry for a game installed from its disc) is that app: it's shown once, as the app.
+    fn rebuild_apps(&mut self) {
+        let uwp_prefixes: Vec<PathBuf> = self.uwp_apps.iter()
+            .flat_map(|a| a.source_prefix().into_iter().chain(a.own_prefix.then(|| a.prefix.clone())))
+            .map(|p| std::fs::canonicalize(&p).unwrap_or(p)).collect();
+        let dup = |a: &App| {
+            a.other_source() != Some(crate::others::Source::Windows)
+                && a.other.as_ref().and_then(|g| g.prefix.clone()).map(|p| uwp_prefixes.contains(&std::fs::canonicalize(&p).unwrap_or(p))).unwrap_or(false)
+        };
+        let mut all: Vec<App> = self.uwp_apps.clone();
+        all.extend(self.other_apps.iter().filter(|a| !dup(a)).cloned());
+        all.sort_by_key(|a| (self.title_of(a).to_lowercase(), a.version.clone().unwrap_or_default()));
+        self.apps = all;
+        self.tints.compute(&self.apps, self.wake());
+        if let Some(s) = self.select_after_load.clone() {
+            if self.apps.iter().any(|a| a.id() == s) {
+                self.selected = Some(s);
+                self.select_after_load = None;
+            }
+        }
+        let settled = !self.apps_loading && self.others_scanned;
+        if self.selected.as_ref().map(|s| !self.apps.iter().any(|a| &a.id() == s)).unwrap_or(true)
+            && (settled || self.select_after_load.is_none()) {
+            self.select_after_load = None;
+            self.selected = self.visible_apps().first().map(|a| a.id());
+        }
+    }
+
     fn poll(&mut self) {
         if let Ok(r) = self.apps_rx.try_recv() {
             self.apps_loading = false;
             match r {
                 Ok(list) => {
-                    self.apps = list;
+                    self.uwp_apps = list;
                     self.apps_error = None;
                     self.sizes.forget();
                     self.in_steam.clear();
                     self.options = None;
                     // icons may have changed under the same path (a version switch)
                     self.ctx.forget_all_images();
-                    self.tints.compute(&self.apps, self.wake());
+                    self.rebuild_apps();
                     self.migrate_old_versions();
                     self.update_file_types();
-                    if let Some(s) = self.select_after_load.take() {
-                        self.selected = Some(s);
-                    }
-                    if self.selected.as_ref().map(|s| !self.apps.iter().any(|a| &a.id() == s)).unwrap_or(true) {
-                        self.selected = self.visible_apps().first().map(|a| a.id());
-                    }
                 }
                 Err(e) => self.apps_error = Some(e),
             }
+        }
+        if let Ok(list) = self.others_rx.try_recv() {
+            self.others_loading = false;
+            self.others_scanned = true;
+            // the same as before (most rescans): nothing to do
+            let sig = |v: &[App]| v.iter().map(|a| (a.id(), a.display_name.clone(), a.icon.clone(), a.wide_image.clone(), a.launcher.clone())).collect::<Vec<_>>();
+            if sig(&list) != sig(&self.other_apps) {
+                self.other_apps = list;
+                self.in_steam.retain(|k, _| crate::others::source_of(k).is_none());
+                self.rebuild_apps();
+            }
+        }
+        if !self.others_loading && self.last_others_scan.elapsed() >= Duration::from_secs(30) {
+            self.scan_others();
         }
         let (ui_events, finished) = self.jobs.poll();
         for e in ui_events {
@@ -480,6 +563,7 @@ impl Gui {
                     self.banner_with(Level::Info, format!("Saved {}.", p.display()),
                                      vec![("Open folder".into(), BannerAction::OpenFolder(dir))]);
                 }
+                UiEvent::WinInstalled(i) => self.dialog = Some(Dialog::WinPick { found: i, choice: 0 }),
                 UiEvent::RuntimeReady => {
                     self.rt = Runtime::current(&self.settings);
                     self.rt_version = self.rt.wine_version();
@@ -637,8 +721,8 @@ impl Gui {
     /// (version) also opens is asked about, never taken.
     fn update_file_types(&mut self) {
         let known = self.known_types.get_or_insert_with(|| std::sync::Arc::new(crate::assoc::Known::load())).clone();
-        let handled = crate::assoc::collect(&self.apps, &|a| self.label_of(a));
-        let ids: std::collections::BTreeSet<String> = self.apps.iter().filter(|a| !a.broken()).map(|a| a.id()).collect();
+        let handled = crate::assoc::collect(&self.uwp_apps, &|a| self.label_of(a));
+        let ids: std::collections::BTreeSet<String> = self.uwp_apps.iter().filter(|a| !a.broken()).map(|a| a.id()).collect();
         let conflicts = crate::assoc::reconcile(&mut self.state, &handled, &ids, &known);
         self.state.save();
         self.handled = handled;
@@ -648,12 +732,12 @@ impl Gui {
 
     pub fn apply_file_types(&mut self) {
         let enabled = self.settings.register_file_types;
-        let sig = format!("{enabled}{:?}{:?}", self.state.file_owners, self.apps.iter().map(|a| (a.id(), &a.icon)).collect::<Vec<_>>());
+        let sig = format!("{enabled}{:?}{:?}", self.state.file_owners, self.uwp_apps.iter().map(|a| (a.id(), &a.icon)).collect::<Vec<_>>());
         if sig == self.assoc_sig {
             return;
         }
         self.assoc_sig = sig;
-        let (owners, apps, handled) = (self.state.file_owners.clone(), self.apps.clone(), self.handled.clone());
+        let (owners, apps, handled) = (self.state.file_owners.clone(), self.uwp_apps.clone(), self.handled.clone());
         std::thread::spawn(move || crate::assoc::apply(&owners, &apps, &handled, enabled));
     }
 
@@ -726,6 +810,17 @@ impl Gui {
                 Pick::ExportAppx { file_name, .. } => rfd::FileDialog::new().add_filter("App package", &["appx"]).set_title("Save the package as")
                     .set_directory(&home).set_file_name(file_name).save_file(),
                 Pick::ExportFolder { .. } => rfd::FileDialog::new().set_title("Choose where to put the standalone copy (a folder named after the game is made in it)").set_directory(&home).pick_folder(),
+                Pick::WinInstaller => rfd::FileDialog::new().add_filter("Windows installers", &["exe", "EXE", "msi", "MSI"])
+                    .set_title("Choose the game's installer").set_directory(&home).pick_file(),
+                Pick::WinProgram => rfd::FileDialog::new().add_filter("Windows programs", &["exe", "EXE", "bat"])
+                    .set_title("Choose the game's program").set_directory(&home).pick_file(),
+                Pick::WinFolder => rfd::FileDialog::new().set_title("Choose the folder the game is installed in").set_directory(&home).pick_folder(),
+                Pick::WinProgramIn(i) => rfd::FileDialog::new().add_filter("Windows programs", &["exe", "EXE", "bat"])
+                    .set_title("Choose the game's program").set_directory(i.prefix.join("drive_c")).pick_file(),
+                Pick::WinChangeExe(id) => {
+                    let dir = crate::wingames::load(id).and_then(|g| g.exe.parent().map(Path::to_path_buf)).unwrap_or(home.clone());
+                    rfd::FileDialog::new().add_filter("Windows programs", &["exe", "EXE", "bat"]).set_title("Choose the game's program").set_directory(dir).pick_file()
+                }
             };
             if let Some(p) = result {
                 let _ = tx.send((what, p));
@@ -759,6 +854,23 @@ impl Gui {
             },
             Pick::ExportFolder { id, saves, block_net } => self.export(&id, path, saves, block_net),
             Pick::ExportAppx { id, frameworks, .. } => self.export_appx(&id, path, frameworks),
+            Pick::WinInstaller => self.open_windows(path, Some(windows::WinKind::Installer)),
+            Pick::WinProgram => self.open_windows(path, Some(windows::WinKind::Program)),
+            Pick::WinFolder => {
+                if !self.open_windows_folder(path.clone()) {
+                    self.banner(Level::Warning, format!("There's no Windows program (.exe) in {}.", path.display()));
+                }
+            }
+            Pick::WinProgramIn(i) => self.win_program_chosen(i, path),
+            Pick::WinChangeExe(id) => {
+                if let Some(mut g) = crate::wingames::load(&id) {
+                    g.exe = path;
+                    g.workdir = None;
+                    let _ = std::fs::remove_file(g.icon());
+                    self.win_edit = None;
+                    self.queue_win_add(g, false);
+                }
+            }
         }
     }
 
@@ -774,10 +886,14 @@ impl Gui {
             return;
         }
         let name = p.file_name().unwrap_or_default().to_string_lossy().to_string();
+        if p.is_file() && crate::wingames::is_windows_program(&p) {
+            self.open_windows(p, None);
+            return;
+        }
         let (path, is_file, info) = if p.is_file() {
             if !install::is_package_file(&p) && !install::is_encrypted_package(&p) {
                 self.banner(Level::Warning, format!("{name} isn't something UWP Launcher installs: drop a package file (.appx, .msix, \
-                                                     .appxbundle, .msixbundle), a package folder or an ISO."));
+                                                     .appxbundle, .msixbundle), a Windows installer or program (.exe, .msi), a game's folder or an ISO."));
                 return;
             }
             let info = install::inspect_package_file(&p);
@@ -790,6 +906,7 @@ impl Gui {
                 // a folder holding package folders (~/Games/UWP, a Lutris prefix): each one not set up yet
                 let mut dirs = Vec::new();
                 install::find_manifests(&p, 4, &mut dirs);
+                let any_package = !dirs.is_empty();
                 let known: Vec<PathBuf> = self.apps.iter().flat_map(|a| a.source.iter().cloned().chain(a.versions.iter().map(|v| v.source.clone()))).collect();
                 let canon = |x: &Path| std::fs::canonicalize(x).unwrap_or_else(|_| x.to_path_buf());
                 let found: Vec<install::Found> = dirs.into_iter()
@@ -798,7 +915,11 @@ impl Gui {
                     .collect();
                 match found.len() {
                     0 => {
-                        self.banner(Level::Warning, format!("There's no UWP package in {name} that isn't set up already."));
+                        // no UWP package: a regular Windows game's folder?
+                        if !any_package && self.open_windows_folder(p.clone()) {
+                            return;
+                        }
+                        self.banner(Level::Warning, format!("There's no UWP package or Windows program in {name} that isn't set up already."));
                         return;
                     }
                     1 => {
@@ -863,6 +984,14 @@ impl Gui {
     }
 
     pub fn set_launcher(&mut self, app: &App, on: bool) {
+        if !app.is_uwp() {
+            let r = if on { crate::others::write_launcher(&app.id(), &self.title_of(app), app.icon.as_deref()) } else { crate::others::remove_launcher(&app.id()); Ok(()) };
+            if let Err(e) = r {
+                self.banner(Level::Warning, format!("Couldn't add the launcher: {e}"));
+            }
+            self.scan_others();
+            return;
+        }
         if on {
             if let Some(src) = app.source.clone() {
                 self.queue_setup(src, app.name.clone(), None, None, true, None);
@@ -942,6 +1071,9 @@ impl Gui {
     }
 
     pub fn latest_log(&self, a: &App) -> Option<(PathBuf, Option<PathBuf>)> {
+        if !a.is_uwp() {
+            return apps::latest_log(&play::own_logs(), a);
+        }
         apps::latest_log(&paths::uwp_logs(), a)
     }
 
@@ -1139,7 +1271,7 @@ impl eframe::App for Gui {
             let screen = ctx.screen_rect();
             let p = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("drop")));
             p.rect_filled(screen, 0.0, egui::Color32::from_black_alpha(170));
-            p.text(screen.center(), egui::Align2::CENTER_CENTER, "Drop a package file, a package folder or an ISO to install it",
+            p.text(screen.center(), egui::Align2::CENTER_CENTER, "Drop a package, a Windows installer or game, a folder or an ISO to add it",
                    egui::FontId::proportional(22.0), egui::Color32::WHITE);
         }
         ctx.request_repaint_after(Duration::from_millis(if self.jobs.busy() || !self.starting.is_empty() { 250 } else { 1000 }));
@@ -1209,8 +1341,21 @@ impl Gui {
                                 self.pick(Pick::Folder);
                                 ui.close_menu();
                             }
-                            if ui.button("From an ISO image…").clicked() {
+                            if ui.button("From an ISO image (UWP or Windows)…").clicked() {
                                 self.pick(Pick::Iso);
+                                ui.close_menu();
+                            }
+                            ui.separator();
+                            if ui.button("A Windows game: run its installer (.exe, .msi)…").clicked() {
+                                self.pick(Pick::WinInstaller);
+                                ui.close_menu();
+                            }
+                            if ui.button("A Windows game: its installed folder…").clicked() {
+                                self.pick(Pick::WinFolder);
+                                ui.close_menu();
+                            }
+                            if ui.button("A Windows game: its program (.exe)…").clicked() {
+                                self.pick(Pick::WinProgram);
                                 ui.close_menu();
                             }
                             ui.separator();

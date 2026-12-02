@@ -13,8 +13,11 @@ mod manifest;
 mod assoc;
 mod jobs;
 mod lnk;
+mod others;
 mod paths;
+mod peicon;
 mod play;
+mod procs;
 mod run_mode;
 mod runtime;
 mod selfinstall;
@@ -24,6 +27,8 @@ mod steam;
 mod ui;
 mod updates;
 mod util;
+mod wingames;
+mod yaml;
 
 use std::path::PathBuf;
 
@@ -32,7 +37,8 @@ const HELP: &str = "UWP Launcher (wine-uwp-gui) — install and play UWP apps an
 Usage:
   wine-uwp-gui [FILE...]           open the library; package files, folders and ISOs given are offered for install
   wine-uwp-gui --run PACKAGE-NAME  start an app set up with wine-uwp, keeping its play time (what launchers and
-                                   Steam shortcuts run)
+                                   Steam shortcuts run); or a game from elsewhere by its id (steam:<appid>,
+                                   lutris:<slug>, heroic:..., bottles:..., win:<id>)
   wine-uwp-gui --install-self      add UWP Launcher to the applications menu (Games) and open package files with it
   wine-uwp-gui --uninstall-self    remove it from the menu again (games and wine-uwp stay)
   wine-uwp-gui --update-wine-uwp   install or update the managed wine-uwp now, in the terminal
@@ -111,6 +117,30 @@ fn main() {
                     }
                     std::thread::sleep(std::time::Duration::from_millis(100));
                 }
+            }
+            "--list-games" => {
+                // for testing: the games other launchers have (and the Windows games set up here), as the library sees them
+                for g in others::scan(&settings::Settings::load().sources_off) {
+                    println!("{}\t{}\t{}\ticon={}\tprefix={}\tlaunch={:?}", g.id, g.title,
+                             g.dir.as_ref().map(|d| d.display().to_string()).unwrap_or_default(),
+                             g.icon.as_ref().map(|d| d.display().to_string()).unwrap_or_default(),
+                             g.prefix.as_ref().map(|d| d.display().to_string()).unwrap_or_default(), g.launch);
+                }
+                return;
+            }
+            "--test-win-add" => {
+                // for testing: set a Windows program up as a game in PREFIX (made if needed), as the add dialog does
+                let (Some(exe), Some(prefix), Some(title)) = (args.next(), args.next(), args.next()) else { std::process::exit(2) };
+                let rt = runtime::Runtime::current(&settings::Settings::load());
+                let g = wingames::WinGame { id: wingames::new_id(&title), title, exe: exe.into(), prefix: prefix.into(), created_prefix: true, ..Default::default() };
+                let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+                jobs.queue("test", move |ctx| wingames::add(ctx, &rt, &g, false));
+                std::process::exit(job_in_terminal(jobs));
+            }
+            "--exe-icon" => {
+                // for testing: save a Windows program's icon as a PNG
+                let (Some(exe), Some(out)) = (args.next(), args.next()) else { std::process::exit(2) };
+                std::process::exit(if peicon::save_icon(std::path::Path::new(&exe), std::path::Path::new(&out)) { 0 } else { 1 });
             }
             "--write-icon" => {
                 let Some(f) = args.next() else { std::process::exit(2) };

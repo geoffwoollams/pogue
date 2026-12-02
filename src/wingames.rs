@@ -1,0 +1,701 @@
+//! Regular Windows games and apps (not UWP): set up from an installer (.exe or .msi), an install disc, a folder they
+//! are installed in, or the game's program itself, each in a Wine prefix of its own, and run with wine-uwp's Wine
+//! (with its DXVK and vkd3d-proton for Direct3D 10 to 12), or with umu-run (Proton) when chosen.
+//!
+//! Each one is a file in ~/.local/share/wine-uwp-gui/windows/<id>.json, its icon (taken from its program) beside it.
+use crate::jobs::{Ctx, UiEvent};
+use crate::runtime::Runtime;
+use crate::{lnk, paths, play, procs, util};
+use serde::{Deserialize, Serialize};
+use std::os::unix::process::CommandExt;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Runner {
+    /// wine-uwp's own Wine build, with DXVK and vkd3d-proton put in the prefix.
+    #[default]
+    WineUwp,
+    /// umu-run: Proton, as Steam runs Windows games (it sets the prefix up itself, and downloads Proton the first time).
+    Umu,
+}
+
+impl Runner {
+    pub fn label(self) -> &'static str {
+        match self {
+            Runner::WineUwp => "wine-uwp's Wine",
+            Runner::Umu => "Proton (umu-run)",
+        }
+    }
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(default)]
+pub struct WinGame {
+    pub id: String,
+    pub title: String,
+    /// The program to run (a Linux path).
+    pub exe: PathBuf,
+    /// Its arguments, as one line (split like a shell would, without expansion).
+    pub args: String,
+    /// The folder it starts in: the program's own unless a shortcut said otherwise.
+    pub workdir: Option<PathBuf>,
+    pub prefix: PathBuf,
+    /// UWP Launcher made the prefix: removing the game may offer to delete it.
+    pub created_prefix: bool,
+    pub runner: Runner,
+    pub mangohud: bool,
+    pub gamemode: bool,
+    pub dxvk_hud: bool,
+    /// Other environment variables, NAME=value, one per line.
+    pub env: String,
+}
+
+pub fn dir() -> PathBuf {
+    paths::gui_data().join("windows")
+}
+
+impl WinGame {
+    fn file(&self) -> PathBuf {
+        dir().join(format!("{}.json", self.id))
+    }
+    pub fn icon(&self) -> PathBuf {
+        dir().join(format!("{}.png", self.id))
+    }
+    pub fn save(&self) -> Result<(), String> {
+        let data = serde_json::to_vec_pretty(self).map_err(|e| e.to_string())?;
+        util::write_atomic(&self.file(), &data).map_err(|e| format!("couldn't save {}: {e}", self.file().display()))
+    }
+    pub fn remove(&self) {
+        let _ = std::fs::remove_file(self.file());
+        let _ = std::fs::remove_file(self.icon());
+    }
+    pub fn workdir(&self) -> PathBuf {
+        self.workdir.clone().filter(|d| d.is_dir()).or_else(|| self.exe.parent().map(Path::to_path_buf)).unwrap_or_else(paths::home)
+    }
+    /// The folder its files are in: the top folder of its install inside the prefix, or the folder its program is in.
+    pub fn install_dir(&self) -> PathBuf {
+        let c = self.prefix.join("drive_c");
+        if let Ok(rel) = self.exe.strip_prefix(&c) {
+            let parts: Vec<_> = rel.components().collect();
+            // drive_c/Program Files/<Game>/..., drive_c/Games/<Game>/..., drive_c/<Game>/...
+            let take = match parts.first().map(|p| p.as_os_str().to_string_lossy().to_lowercase()) {
+                Some(f) if f.starts_with("program files") || f == "games" || f == "gog games" || f == "users" => 2,
+                _ => 1,
+            };
+            if parts.len() > take {
+                return parts[..take].iter().fold(c, |p, x| p.join(x));
+            }
+        }
+        self.exe.parent().map(Path::to_path_buf).unwrap_or_default()
+    }
+}
+
+pub fn load(id: &str) -> Option<WinGame> {
+    let data = std::fs::read(dir().join(format!("{id}.json"))).ok()?;
+    serde_json::from_slice::<WinGame>(&data).ok().filter(|g| g.id == id)
+}
+
+pub fn load_all() -> Vec<WinGame> {
+    let mut out: Vec<WinGame> = std::fs::read_dir(dir()).into_iter().flatten().flatten()
+        .filter(|e| e.path().extension().map(|x| x == "json").unwrap_or(false))
+        .filter_map(|e| serde_json::from_slice::<WinGame>(&std::fs::read(e.path()).ok()?).ok())
+        .filter(|g| !g.id.is_empty())
+        .collect();
+    out.sort_by_key(|g| g.title.to_lowercase());
+    out
+}
+
+/// An id for a new game: its title's slug, made unique.
+pub fn new_id(title: &str) -> String {
+    let base = util::slug(title);
+    let mut id = base.clone();
+    let mut n = 2;
+    while dir().join(format!("{id}.json")).exists() {
+        id = format!("{base}-{n}");
+        n += 1;
+    }
+    id
+}
+
+/// umu-run, on the PATH or Lutris's copy.
+pub fn umu() -> Option<PathBuf> {
+    util::which("umu-run").or_else(|| {
+        [paths::data_home().join("lutris/runtime/umu/umu-run"), paths::home().join(".var/app/net.lutris.Lutris/data/lutris/runtime/umu/umu-run")]
+            .into_iter().find(|p| util::is_executable(p))
+    })
+}
+
+/// Split an argument line at spaces, keeping what is in quotes together, without expanding anything. A backslash only
+/// escapes a quote or a space (Windows paths are full of them).
+pub fn split_args(s: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut cur = String::new();
+    let mut any = false;
+    let mut quote: Option<char> = None;
+    let mut chars = s.chars();
+    while let Some(c) = chars.next() {
+        match (quote, c) {
+            (None, '\'' | '"') => { quote = Some(c); any = true; }
+            (Some(q), _) if c == q => quote = None,
+            (None | Some('"'), '\\') if matches!(chars.clone().next(), Some('"' | '\'' | ' ')) => {
+                cur.extend(chars.next());
+            }
+            (None, c) if c.is_whitespace() => {
+                if any || !cur.is_empty() {
+                    out.push(std::mem::take(&mut cur));
+                }
+                any = false;
+            }
+            (_, c) => cur.push(c),
+        }
+    }
+    if any || !cur.is_empty() {
+        out.push(cur);
+    }
+    out
+}
+
+/// Is this a program UWP Launcher can set up as a Windows game, or an installer for one?
+pub fn is_windows_program(p: &Path) -> bool {
+    p.extension().map(|e| e.eq_ignore_ascii_case("exe") || e.eq_ignore_ascii_case("msi") || e.eq_ignore_ascii_case("bat")).unwrap_or(false)
+}
+
+/// Does the name say installer (setup.exe, the GOG installer setup_game_1.0.exe, an .msi)?
+pub fn looks_like_installer(p: &Path) -> bool {
+    let n = p.file_name().unwrap_or_default().to_string_lossy().to_lowercase();
+    n.ends_with(".msi") || n.contains("setup") || n.contains("install") || n.starts_with("unarc") || n.contains("_installer")
+}
+
+/// The prefix a path is inside of (…/<prefix>/drive_c/…), if any.
+pub fn prefix_of(p: &Path) -> Option<PathBuf> {
+    let mut d = p;
+    while let Some(parent) = d.parent() {
+        if d.file_name().map(|n| n == "drive_c").unwrap_or(false) && parent.join("system.reg").exists() {
+            return Some(parent.to_path_buf());
+        }
+        d = parent;
+    }
+    None
+}
+
+fn wine_env(c: &mut Command, rt: &Runtime, prefix: &Path) {
+    let bin = rt.wine_bin();
+    util::restore_env(c);
+    c.env("WINEPREFIX", prefix)
+        .env("WINEARCH", "win64")
+        .env("WINEDEBUG", std::env::var("WINEDEBUG").unwrap_or_else(|_| "-all".into()))
+        // no Linux menu entries for what installers add; no Mono or Gecko download prompts
+        .env("WINEDLLOVERRIDES", "winemenubuilder.exe=d;mscoree,mshtml=d")
+        .env("PATH", format!("{}:{}", bin.display(), std::env::var("PATH").unwrap_or_default()));
+}
+
+fn umu_env(c: &mut Command, prefix: &Path) {
+    util::restore_env(c);
+    c.env("WINEPREFIX", prefix).env("GAMEID", "umu-default").env("PROTON_VERB", "waitforexitandrun");
+}
+
+/// The DLLs that give Direct3D 10, 11 and 12 Vulkan (DXVK, vkd3d-proton), from wine-uwp's build: 64-bit, 32-bit.
+fn d3d_dlls(rt: &Runtime) -> [Vec<PathBuf>; 2] {
+    let b = rt.build_dir();
+    let names64 = [b.join("dxvk/dxgi.dll"), b.join("dxvk/d3d11.dll"), b.join("dxvk/d3d10core.dll"),
+                   b.join("components/d3d12.dll"), b.join("components/d3d12core.dll")];
+    let names32 = [b.join("dxvk32/dxgi.dll"), b.join("dxvk32/d3d11.dll"), b.join("dxvk32/d3d10core.dll"),
+                   b.join("components/i386/d3d12.dll"), b.join("components/i386/d3d12core.dll")];
+    [names64.into_iter().filter(|p| p.is_file()).collect(), names32.into_iter().filter(|p| p.is_file()).collect()]
+}
+
+/// Put DXVK and vkd3d-proton into the prefix (again when Wine put its own back, or they changed), and tell Wine to use
+/// them. Quick when they're there already.
+pub fn install_d3d(ctx: Option<&Ctx>, rt: &Runtime, prefix: &Path) -> Result<(), String> {
+    let win = prefix.join("drive_c/windows");
+    let [d64, d32] = d3d_dlls(rt);
+    // a prefix Lutris or the like made may have its own DXVK: that one is left alone, unless UWP Launcher put it there
+    let marker = prefix.join("drive_c/.uwp-launcher-d3d");
+    let ours = marker.exists();
+    let mut changed = false;
+    for (dlls, sys) in [(d64, win.join("system32")), (d32, win.join("syswow64"))] {
+        if !sys.is_dir() {
+            continue;
+        }
+        for dll in dlls {
+            let dest = sys.join(dll.file_name().unwrap());
+            let same = dest.metadata().ok().map(|m| m.len()) == dll.metadata().ok().map(|m| m.len());
+            if !same && (ours || !dest.exists() || is_wine_builtin(&dest)) {
+                let _ = std::fs::write(&marker, b"");
+                std::fs::copy(&dll, &dest).map_err(|e| format!("couldn't copy {} into the prefix: {e}", dll.display()))?;
+                changed = true;
+            }
+        }
+    }
+    let reg = std::fs::read_to_string(prefix.join("user.reg")).unwrap_or_default();
+    if changed || (marker.exists() && !reg.contains("\"d3d12core\"=\"native\"")) {
+        if let Some(ctx) = ctx {
+            ctx.step("Putting DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) in the prefix");
+        }
+        let mut text = String::from("REGEDIT4\n\n[HKEY_CURRENT_USER\\Software\\Wine\\DllOverrides]\n");
+        for d in ["dxgi", "d3d11", "d3d10core", "d3d12", "d3d12core"] {
+            text += &format!("\"{d}\"=\"native\"\n");
+        }
+        let file = prefix.join("drive_c/uwp-launcher-d3d.reg");
+        std::fs::write(&file, text).map_err(|e| e.to_string())?;
+        let mut c = Command::new(rt.wine_bin().join("wine"));
+        c.args(["regedit", "/S", "C:\\uwp-launcher-d3d.reg"]);
+        wine_env(&mut c, rt, prefix);
+        let ok = match ctx {
+            Some(ctx) => ctx.run(&mut c).map(|rc| rc == 0).unwrap_or(false),
+            None => c.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status().map(|s| s.success()).unwrap_or(false),
+        };
+        let mut w = Command::new(rt.wine_bin().join("wineserver"));
+        w.arg("-w");
+        wine_env(&mut w, rt, prefix);
+        let _ = w.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
+        let _ = std::fs::remove_file(&file);
+        if !ok {
+            return Err("couldn't set the Direct3D DLL overrides in the prefix".into());
+        }
+    }
+    Ok(())
+}
+
+/// Is this one of Wine's own placeholder DLLs (which a native one replaces), rather than a real one?
+fn is_wine_builtin(dll: &Path) -> bool {
+    use std::io::Read;
+    let mut head = [0u8; 0x80];
+    let n = std::fs::File::open(dll).and_then(|mut f| f.read(&mut head)).unwrap_or(0);
+    head[..n].windows(5).any(|w| w == b"Wine ")
+}
+
+/// Make the prefix if it isn't there yet (wine-uwp's Wine; umu-run makes its own when the game first starts).
+pub fn ensure_prefix(ctx: &Ctx, rt: &Runtime, prefix: &Path, runner: Runner) -> Result<(), String> {
+    if runner == Runner::Umu {
+        return std::fs::create_dir_all(prefix).map_err(|e| e.to_string());
+    }
+    if !rt.installed() {
+        return Err("wine-uwp isn't installed yet: it is, once UWP Launcher has set it up".into());
+    }
+    if !prefix.join("system.reg").exists() {
+        ctx.step(format!("Creating the Wine prefix {}", prefix.display()));
+        std::fs::create_dir_all(prefix).map_err(|e| e.to_string())?;
+        let mut c = Command::new(rt.wine_bin().join("wineboot"));
+        c.arg("-i");
+        wine_env(&mut c, rt, prefix);
+        ctx.run_ok(&mut c, "wineboot")?;
+        let mut c = Command::new(rt.wine_bin().join("wineserver"));
+        c.arg("-w");
+        wine_env(&mut c, rt, prefix);
+        let _ = ctx.run(&mut c);
+    }
+    install_d3d(Some(ctx), rt, prefix)
+}
+
+pub fn check_32bit(rt: &Runtime, exe: &Path, runner: Runner) -> Result<(), String> {
+    if runner == Runner::WineUwp && crate::iso::pe_is_32bit(exe) && !rt.wine_bin().join("../lib/wine/i386-windows/ntdll.dll").exists() {
+        return Err(format!("{} is a 32-bit program, and this wine-uwp ({}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later \
+                            can. Update wine-uwp (Settings), or choose Proton (umu-run).",
+                           exe.file_name().unwrap_or_default().to_string_lossy(), rt.wine_version().unwrap_or_else(|| "?".into())));
+    }
+    Ok(())
+}
+
+/// A program an installer installed (or one found in a folder), for choosing which is the game.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Program {
+    pub exe: PathBuf,
+    /// The shortcut's name, or the program's.
+    pub name: String,
+    pub args: String,
+    pub workdir: Option<PathBuf>,
+    /// How it was found, for the dialog.
+    pub how: String,
+}
+
+/// What an installer installed, for choosing the game.
+#[derive(Clone, Debug)]
+pub struct Installed {
+    pub title: String,
+    pub prefix: PathBuf,
+    pub programs: Vec<Program>,
+    pub runner: Runner,
+    pub launcher: bool,
+    /// UWP Launcher made the prefix for this installer.
+    pub created: bool,
+}
+
+/// Programs that are rarely the game: uninstallers, redistributables, crash reporters, updaters, helpers.
+pub fn is_helper(exe: &Path) -> bool {
+    let n = exe.file_name().unwrap_or_default().to_string_lossy().to_lowercase();
+    let p = exe.to_string_lossy().to_lowercase();
+    ["unins", "uninst", "setup", "install", "redist", "vcredist", "vc_redist", "dxsetup", "dotnet", "crash", "report", "update",
+     "patch", "helper", "unitycrash", "ue4prereq", "prereq", "easyanticheat_setup", "cefprocess", "webhelper", "dxwebsetup",
+     "oalinst", "physx", "touchup", "cleanup", "register", "activation", "quicksfv", "notification_helper"]
+        .iter().any(|w| n.contains(w))
+        || p.contains("/_commonredist/") || p.contains("/redist/") || p.contains("/directx/") || p.contains("/__installer/")
+        || p.contains("/windows/system32/") || p.contains("/windows/syswow64/") || p.contains("/support/")
+}
+
+fn walk(dir: &Path, depth: usize, f: &mut dyn FnMut(&Path)) {
+    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    let mut entries: Vec<_> = rd.flatten().collect();
+    entries.sort_by_key(|e| e.file_name());
+    for e in entries {
+        let p = e.path();
+        match e.file_type() {
+            Ok(t) if t.is_dir() => {
+                if depth > 0 {
+                    walk(&p, depth - 1, f)
+                }
+            }
+            Ok(t) if t.is_file() => f(&p),
+            _ => {}
+        }
+    }
+}
+
+/// The programs in a folder, the likeliest game first: by depth, then size (the game is usually the biggest program
+/// near the top), helpers last.
+pub fn programs_in(dir: &Path) -> Vec<PathBuf> {
+    let mut found: Vec<(bool, usize, std::cmp::Reverse<u64>, PathBuf)> = Vec::new();
+    walk(dir, 4, &mut |p| {
+        if p.extension().map(|e| e.eq_ignore_ascii_case("exe")).unwrap_or(false) {
+            let depth = p.strip_prefix(dir).map(|r| r.components().count()).unwrap_or(9);
+            let size = p.metadata().map(|m| m.len()).unwrap_or(0);
+            found.push((is_helper(p), depth.min(3), std::cmp::Reverse(size), p.to_path_buf()));
+        }
+    });
+    found.sort();
+    found.into_iter().map(|f| f.3).collect()
+}
+
+/// Shortcuts and top folders of a prefix, before an installer runs: what is new afterwards is what it installed.
+#[derive(Default)]
+pub struct Snapshot {
+    links: std::collections::BTreeSet<PathBuf>,
+    top: std::collections::BTreeSet<PathBuf>,
+}
+
+fn link_dirs(prefix: &Path) -> Vec<PathBuf> {
+    let mut v = Vec::new();
+    if let Ok(rd) = std::fs::read_dir(prefix.join("drive_c/users")) {
+        for e in rd.flatten() {
+            v.push(e.path().join("Desktop"));
+            v.push(e.path().join("AppData/Roaming/Microsoft/Windows/Start Menu"));
+            v.push(e.path().join("Start Menu"));
+        }
+    }
+    v.push(prefix.join("drive_c/ProgramData/Microsoft/Windows/Start Menu"));
+    v
+}
+
+fn top_dirs(prefix: &Path) -> std::collections::BTreeSet<PathBuf> {
+    let mut s = std::collections::BTreeSet::new();
+    let c = prefix.join("drive_c");
+    for base in [c.clone(), c.join("Program Files"), c.join("Program Files (x86)"), c.join("Games"), c.join("GOG Games")] {
+        for e in std::fs::read_dir(&base).into_iter().flatten().flatten() {
+            if e.file_type().map(|t| t.is_dir()).unwrap_or(false) {
+                s.insert(e.path());
+            }
+        }
+    }
+    s
+}
+
+pub fn snapshot(prefix: &Path) -> Snapshot {
+    let mut s = Snapshot::default();
+    for d in link_dirs(prefix) {
+        walk(&d, 4, &mut |p| {
+            if p.extension().map(|e| e.eq_ignore_ascii_case("lnk")).unwrap_or(false) {
+                s.links.insert(p.to_path_buf());
+            }
+        });
+    }
+    s.top = top_dirs(prefix);
+    s
+}
+
+/// The programs an installer added to the prefix, likeliest first: its new shortcuts' targets, then programs in the
+/// folders it made.
+pub fn detect(prefix: &Path, before: &Snapshot) -> Vec<Program> {
+    let after = snapshot(prefix);
+    let mut out: Vec<Program> = Vec::new();
+    let mut links: Vec<&PathBuf> = after.links.difference(&before.links).collect();
+    // desktop shortcuts first: an installer puts the game there, and its tools only in the menu
+    links.sort_by_key(|l| !l.to_string_lossy().contains("/Desktop/"));
+    for l in links {
+        let Ok(data) = std::fs::read(l) else { continue };
+        let Some(link) = lnk::parse(&data) else { continue };
+        let fname = l.file_name().unwrap_or_default().to_string_lossy().trim_end_matches(".lnk").to_string();
+        if lnk::is_not_the_game(&fname, &link) {
+            continue;
+        }
+        let Some(exe) = link.target.as_deref().and_then(|t| crate::iso::unix_path(prefix, t)) else { continue };
+        if !exe.is_file() || !exe.extension().map(|e| e.eq_ignore_ascii_case("exe")).unwrap_or(false) || is_helper(&exe) {
+            continue;
+        }
+        if out.iter().any(|p| p.exe == exe) {
+            continue;
+        }
+        let workdir = link.working_dir.as_deref().and_then(|w| crate::iso::unix_path(prefix, w)).filter(|w| w.is_dir());
+        out.push(Program { exe, name: fname.clone(), args: link.arguments.clone().unwrap_or_default(), workdir,
+                           how: format!("the shortcut \"{fname}\"") });
+    }
+    for t in after.top.difference(&before.top) {
+        let folder = t.file_name().unwrap_or_default().to_string_lossy().to_string();
+        for exe in programs_in(t).into_iter().filter(|e| !is_helper(e)).take(4) {
+            if out.iter().any(|p| p.exe == exe) {
+                continue;
+            }
+            out.push(Program { name: title_from_exe(&exe), exe, args: String::new(), workdir: None,
+                               how: format!("the new folder {folder}") });
+        }
+    }
+    out
+}
+
+/// A title for a program: its folder's name when the program's own is something like game.exe or a code name.
+pub fn title_from_exe(exe: &Path) -> String {
+    let stem = exe.file_stem().unwrap_or_default().to_string_lossy().to_string();
+    let parent = exe.parent().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    let generic = ["game", "launcher", "start", "play", "run", "main", "win64", "win32", "x64", "bin", "binaries"];
+    let lower = stem.to_lowercase();
+    if generic.iter().any(|g| lower == *g || lower.ends_with("-win64-shipping") || lower.ends_with("_x64")) && !parent.is_empty()
+        && !generic.contains(&parent.to_lowercase().as_str()) {
+        return parent;
+    }
+    stem
+}
+
+/// Run an installer (an .exe or .msi) in the prefix, making it first, and find what it installed.
+pub fn run_installer(ctx: &Ctx, rt: &Runtime, installer: &Path, prefix: &Path, runner: Runner) -> Result<Vec<Program>, String> {
+    check_32bit(rt, installer, runner)?;
+    ensure_prefix(ctx, rt, prefix, runner)?;
+    let before = snapshot(prefix);
+    let msi = installer.extension().map(|e| e.eq_ignore_ascii_case("msi")).unwrap_or(false);
+    ctx.step(format!("Installer running: finish it in its own window ({})", installer.file_name().unwrap_or_default().to_string_lossy()));
+    let mut c = match runner {
+        Runner::WineUwp => {
+            let mut c = Command::new(rt.wine_bin().join("wine"));
+            wine_env(&mut c, rt, prefix);
+            c
+        }
+        Runner::Umu => {
+            let mut c = Command::new(umu().ok_or("umu-run isn't installed")?);
+            umu_env(&mut c, prefix);
+            c
+        }
+    };
+    if msi {
+        c.args(["msiexec", "/i"]);
+    }
+    c.arg(installer).current_dir(installer.parent().unwrap_or(Path::new("/")));
+    let rc = ctx.run(&mut c)?;
+    ctx.step("Waiting for the installer's programs to finish");
+    wait_prefix(rt, prefix, runner, None);
+    ctx.step("Looking for what it installed");
+    let found = detect(prefix, &before);
+    if rc != 0 && found.is_empty() {
+        return Err(format!("the installer didn't run to the end (exit status {rc}); its output is in the panel at the bottom"));
+    }
+    if rc != 0 {
+        ctx.warning(format!("the installer exited with status {rc}"));
+    }
+    Ok(found)
+}
+
+/// Wait until nothing runs in the prefix any more (or until `stop` says so).
+fn wait_prefix(rt: &Runtime, prefix: &Path, runner: Runner, stop: Option<&dyn Fn() -> bool>) {
+    match runner {
+        Runner::WineUwp => {
+            let mut c = Command::new(rt.wine_bin().join("wineserver"));
+            c.arg("-w");
+            wine_env(&mut c, rt, prefix);
+            let Ok(mut child) = c.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn() else { return };
+            loop {
+                if let Ok(Some(_)) | Err(_) = child.try_wait() {
+                    return;
+                }
+                if stop.map(|s| s()).unwrap_or(false) {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    return;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(500));
+            }
+        }
+        Runner::Umu => {
+            let m = procs::Matcher { prefix: Some(prefix.to_path_buf()), ..Default::default() };
+            let mut quiet = 0;
+            while quiet < 3 {
+                if stop.map(|s| s()).unwrap_or(false) {
+                    return;
+                }
+                quiet = if m.find(&procs::scan()).is_empty() { quiet + 1 } else { 0 };
+                std::thread::sleep(std::time::Duration::from_secs(1));
+            }
+        }
+    }
+}
+
+/// Set a game up: its prefix (with DXVK), its icon, its file. The library shows it once this is done.
+pub fn add(ctx: &Ctx, rt: &Runtime, g: &WinGame, launcher: bool) -> Result<String, String> {
+    if !g.exe.is_file() {
+        return Err(format!("{} doesn't exist", g.exe.display()));
+    }
+    check_32bit(rt, &g.exe, g.runner)?;
+    ensure_prefix(ctx, rt, &g.prefix, g.runner)?;
+    ctx.step("Taking its icon from its program");
+    if !crate::peicon::save_icon(&g.exe, &g.icon()) {
+        ctx.line("(the program has no icon of its own)");
+    }
+    g.save()?;
+    if launcher {
+        let icon = g.icon();
+        if let Err(e) = crate::others::write_launcher(&format!("win:{}", g.id), &g.title, icon.is_file().then_some(icon.as_path())) {
+            ctx.warning(format!("no menu launcher: {e}"));
+        }
+    }
+    ctx.ui(UiEvent::RefreshApps { select: Some(format!("win:{}", g.id)) });
+    Ok(format!("{} is in the library", g.title))
+}
+
+/// The `--run` mode's work for a Windows game: start it, wait for it and everything it started to close, record it.
+pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
+    let session = match play::begin(key, &g.title) {
+        Ok(s) => s,
+        Err(o) => return o,
+    };
+    let fail = |session: play::Session, e: String| session.failed(127, e, None);
+    if let Err(e) = check_32bit(rt, &g.exe, g.runner) {
+        return fail(session, e);
+    }
+    if !g.exe.is_file() {
+        return fail(session, format!("{} isn't there any more: was the game moved or uninstalled?", g.exe.display()));
+    }
+    let (log, file) = play::new_log(key);
+    let mut cmd = match g.runner {
+        Runner::WineUwp => {
+            if !rt.installed() {
+                return fail(session, "wine-uwp isn't installed: open UWP Launcher once to set it up".into());
+            }
+            let _ = install_d3d(None, rt, &g.prefix);
+            let mut wrap: Vec<String> = Vec::new();
+            if g.mangohud && util::have("mangohud") { wrap.push("mangohud".into()) }
+            if g.gamemode && util::have("gamemoderun") { wrap.push("gamemoderun".into()) }
+            wrap.push(rt.wine_bin().join("wine").to_string_lossy().to_string());
+            let mut c = Command::new(&wrap[0]);
+            c.args(&wrap[1..]);
+            wine_env(&mut c, rt, &g.prefix);
+            c
+        }
+        Runner::Umu => {
+            let Some(umu) = umu() else { return fail(session, "umu-run isn't installed (it comes with Lutris, or as the umu-launcher package)".into()) };
+            let mut wrap: Vec<String> = Vec::new();
+            if g.mangohud && util::have("mangohud") { wrap.push("mangohud".into()) }
+            if g.gamemode && util::have("gamemoderun") { wrap.push("gamemoderun".into()) }
+            wrap.push(umu.to_string_lossy().to_string());
+            let mut c = Command::new(&wrap[0]);
+            c.args(&wrap[1..]);
+            umu_env(&mut c, &g.prefix);
+            c
+        }
+    };
+    if g.dxvk_hud {
+        cmd.env("DXVK_HUD", "fps");
+    }
+    for line in g.env.lines() {
+        if let Some((k, v)) = line.trim().split_once('=') {
+            let k = k.trim().trim_start_matches("export ").trim();
+            if !k.is_empty() && k.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
+                cmd.env(k, v.trim());
+            }
+        }
+    }
+    if g.exe.extension().map(|e| e.eq_ignore_ascii_case("bat")).unwrap_or(false) {
+        cmd.args(["cmd", "/c"]);
+    }
+    cmd.arg(&g.exe).args(split_args(&g.args)).current_dir(g.workdir()).stdin(Stdio::null());
+    match file.and_then(|f| Some((f.try_clone().ok()?, f))) {
+        Some((a, b)) => { cmd.stdout(a).stderr(b); }
+        None => { cmd.stdout(Stdio::null()).stderr(Stdio::null()); }
+    }
+    let mut child = match cmd.process_group(0).spawn() {
+        Ok(c) => c,
+        Err(e) => return fail(session, format!("couldn't start Wine: {e}")),
+    };
+    let pgid = child.id() as i32;
+    let mut stopped = false;
+    let stop_all = |rt: &Runtime| {
+        unsafe { libc::kill(-pgid, libc::SIGTERM) };
+        match g.runner {
+            Runner::WineUwp => rt.kill_prefix(&g.prefix),
+            Runner::Umu => {
+                let m = procs::Matcher { prefix: Some(g.prefix.clone()), ..Default::default() };
+                procs::signal(&m.find(&procs::scan()), libc::SIGKILL);
+            }
+        }
+    };
+    let status = loop {
+        if play::stop_requested() && !stopped {
+            stopped = true;
+            stop_all(rt);
+        }
+        match child.try_wait() {
+            Ok(Some(s)) => break s.code().unwrap_or(-1),
+            Ok(None) => std::thread::sleep(std::time::Duration::from_millis(250)),
+            Err(_) => break -1,
+        }
+    };
+    // a launcher that starts the game and exits: the game runs on in the prefix until it closes
+    if !stopped {
+        wait_prefix(rt, &g.prefix, g.runner, Some(&play::stop_requested));
+        if play::stop_requested() {
+            stopped = true;
+            stop_all(rt);
+        }
+    }
+    let error = (!stopped && status != 0).then(|| last_error(&log)).flatten();
+    session.finish(status, stopped, Some(log), None, error)
+}
+
+/// The likeliest reason in a Wine log for a game that didn't start.
+fn last_error(log: &Path) -> Option<String> {
+    let text = std::fs::read_to_string(log).ok()?;
+    text.lines().rev().map(str::trim).find(|l| {
+        let l = l.to_lowercase();
+        l.contains("could not load") || l.contains("not found") || l.contains("cannot find") || l.starts_with("err:")
+    }).map(|l| l.chars().take(200).collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn args() {
+        assert_eq!(split_args("-windowed \"C:\\Program Files\\x\" 'a b' c\\ d"),
+                   vec!["-windowed", "C:\\Program Files\\x", "a b", "c d"]);
+        assert_eq!(split_args(""), Vec::<String>::new());
+        assert_eq!(split_args("\"\""), vec![""]);
+    }
+
+    #[test]
+    fn helpers_and_titles() {
+        assert!(is_helper(Path::new("/g/unins000.exe")));
+        assert!(is_helper(Path::new("/g/_CommonRedist/x/game.exe")) || is_helper(Path::new("/g/_commonredist/x/game.exe")));
+        assert!(!is_helper(Path::new("/g/Max Payne 3/MaxPayne3.exe")));
+        assert_eq!(title_from_exe(Path::new("/g/Northgard/Northgard.exe")), "Northgard");
+        assert_eq!(title_from_exe(Path::new("/g/Cult of the Lamb/game.exe")), "Cult of the Lamb");
+        assert!(looks_like_installer(Path::new("/d/setup_witcher_3.exe")));
+        assert!(!looks_like_installer(Path::new("/d/witcher3.exe")));
+    }
+
+    #[test]
+    fn install_dirs() {
+        let g = WinGame { prefix: "/p".into(), exe: "/p/drive_c/Program Files/Studio/Game/bin/x.exe".into(), ..Default::default() };
+        assert_eq!(g.install_dir(), PathBuf::from("/p/drive_c/Program Files/Studio"));
+        let g = WinGame { prefix: "/p".into(), exe: "/p/drive_c/Games/Max Payne 3/x.exe".into(), ..Default::default() };
+        assert_eq!(g.install_dir(), PathBuf::from("/p/drive_c/Games/Max Payne 3"));
+        let g = WinGame { prefix: "/p".into(), exe: "/home/u/Games/Thing/x.exe".into(), ..Default::default() };
+        assert_eq!(g.install_dir(), PathBuf::from("/home/u/Games/Thing"));
+    }
+}

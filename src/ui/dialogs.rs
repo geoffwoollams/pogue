@@ -28,6 +28,12 @@ pub enum Dialog {
     ConfirmRemoveSelf,
     /// File types a newly added app (version) also opens: which to hand over to it.
     FileTypes { conflicts: Vec<(crate::assoc::Conflict, bool)> },
+    /// A Windows game to add: from its installer, its program or its folder (windows.rs).
+    AddWindows(super::windows::WinForm),
+    /// Which of what a Windows installer installed is the game.
+    WinPick { found: crate::wingames::Installed, choice: usize },
+    /// Removing a game that isn't a UWP app: a Windows game set up here, or a launcher's game.
+    RemoveOther { app: App, delete_prefix: bool },
 }
 
 pub fn iso_choose(insp: iso::Inspection) -> Dialog {
@@ -42,6 +48,9 @@ pub fn export_appx(app: &App) -> Dialog {
 }
 
 pub fn uninstall(gui: &Gui, app: &App) -> Dialog {
+    if !app.is_uwp() {
+        return Dialog::RemoveOther { app: app.clone(), delete_prefix: false };
+    }
     // the game's own prefix: one the GUI made for an ISO install, or the Lutris-style one its files are in
     let created = gui.state.created_prefixes.get(&app.name).cloned();
     let prefix = created.clone().map(|p| (p, true)).or_else(|| app.source_prefix().map(|p| (p, false)))
@@ -49,7 +58,7 @@ pub fn uninstall(gui: &Gui, app: &App) -> Dialog {
     Dialog::Uninstall { app: app.clone(), saves: false, prefix, delete_prefix: false }
 }
 
-enum Outcome {
+pub(super) enum Outcome {
     Keep,
     Close,
 }
@@ -205,6 +214,12 @@ impl Gui {
                 })
             }
             Dialog::FileTypes { conflicts } => modal(ctx, "filetypes", 500.0, |ui| self.file_types_dialog(ui, conflicts)),
+            Dialog::AddWindows(form) => modal(ctx, "addwindows", 520.0, |ui| self.add_windows_dialog(ui, form)),
+            Dialog::WinPick { found, choice } => modal(ctx, "winpick", 540.0, |ui| self.win_pick_dialog(ui, found, choice)),
+            Dialog::RemoveOther { app, delete_prefix } => {
+                let app = app.clone();
+                modal(ctx, "removeother", 500.0, |ui| self.remove_other_dialog(ui, &app, delete_prefix))
+            }
             Dialog::AddVersionChoice => {
                 modal(ctx, "addver", 420.0, |ui| {
                     ui.heading("Add a version");
@@ -520,18 +535,32 @@ impl Gui {
     fn iso_pick_dialog(&mut self, ui: &mut egui::Ui, inst: &iso::Installed, choice: &mut usize) -> Outcome {
         ui.heading(format!("Set up {}", inst.title));
         self.state.created_prefixes.retain(|k, _| !k.starts_with("pending:"));
-        if inst.candidates.is_empty() {
-            ui.label("The installer finished, but no UWP package (a folder with AppxManifest.xml) was found in its prefix. \
-                      If it installed one, choose its folder.");
+        if inst.candidates.is_empty() && inst.programs.is_empty() {
+            ui.label("The installer finished, but nothing it installed was found in its prefix: no UWP package (a folder with \
+                      AppxManifest.xml), no new shortcut. Choose its folder.");
         } else {
             ui.label("Found in the installer's prefix:");
+            let n = inst.candidates.len();
             for (i, c) in inst.candidates.iter().enumerate() {
                 ui.radio_value(choice, i, format!("{} {} (from {})", c.info.display_name, c.info.version, c.how));
                 ui.add(egui::Label::new(RichText::new(c.dir.display().to_string()).color(Color32::GRAY).size(11.5)).truncate());
             }
+            for (i, p) in inst.programs.iter().enumerate() {
+                ui.radio_value(choice, n + i, format!("{} (a Windows game, from {})", p.name, p.how));
+                ui.add(egui::Label::new(RichText::new(p.exe.display().to_string()).color(Color32::GRAY).size(11.5)).truncate());
+            }
         }
         ui.add_space(8.0);
         ui.horizontal(|ui| {
+            if let Some(p) = choice.checked_sub(inst.candidates.len()).and_then(|i| inst.programs.get(i)) {
+                if ui.button(RichText::new("Add it").strong()).clicked() {
+                    let title = if inst.programs.len() == 1 { inst.title.clone() } else { p.name.clone() };
+                    let g = crate::wingames::WinGame { id: crate::wingames::new_id(&title), title, exe: p.exe.clone(), args: p.args.clone(),
+                                                       workdir: p.workdir.clone(), prefix: inst.prefix.clone(), created_prefix: true, ..Default::default() };
+                    self.queue_win_add(g, inst.launcher);
+                    return Outcome::Close;
+                }
+            }
             if let Some(c) = inst.candidates.get(*choice) {
                 if ui.button(RichText::new("Set it up").strong()).clicked() {
                     let existing: Vec<App> = self.apps.iter().filter(|a| a.name == c.info.name).cloned().collect();
@@ -542,8 +571,14 @@ impl Gui {
                     return Outcome::Close;
                 }
             }
-            if ui.button("Choose a folder…").clicked() {
+            if ui.button("Choose a package folder…").clicked() {
                 self.pick(Pick::InstalledFolder(inst.clone()));
+                return Outcome::Close;
+            }
+            if ui.button("Choose a program…").on_hover_text("For a regular Windows game: its .exe").clicked() {
+                let w = crate::wingames::Installed { title: inst.title.clone(), prefix: inst.prefix.clone(), programs: inst.programs.clone(),
+                                                     runner: crate::wingames::Runner::WineUwp, launcher: inst.launcher, created: true };
+                self.pick(Pick::WinProgramIn(w));
                 return Outcome::Close;
             }
             if ui.button("Cancel").clicked() {
@@ -666,6 +701,31 @@ impl Gui {
         ui.add_space(6.0);
     }
 
+    fn sources_settings(&mut self, ui: &mut egui::Ui) {
+        ui.label(RichText::new("Games from other launchers").strong());
+        ui.weak("Their installed games are in the library, kept up to date by themselves, and start through the launcher without its window.");
+        let mut changed = false;
+        ui.horizontal_wrapped(|ui| {
+            for s in crate::others::Source::LAUNCHERS {
+                let n = self.other_apps.iter().filter(|a| a.other_source() == Some(s)).count();
+                let mut on = !self.settings.sources_off.iter().any(|o| o == s.key());
+                let label = if on && n > 0 { format!("{} ({n})", s.label()) } else { s.label().to_string() };
+                if super::check(ui, &mut on, label).changed() {
+                    self.settings.sources_off.retain(|o| o != s.key());
+                    if !on {
+                        self.settings.sources_off.push(s.key().to_string());
+                    }
+                    changed = true;
+                }
+            }
+        });
+        if changed {
+            self.settings.save();
+            self.scan_others();
+        }
+        ui.add_space(6.0);
+    }
+
     fn settings_dialog(&mut self, ui: &mut egui::Ui, custom: &mut String, use_custom: &mut bool) -> Outcome {
         // a close button at the top right, as Done
         let close = ui.horizontal(|ui| {
@@ -693,6 +753,7 @@ impl Gui {
             ui.label(format!("In use: {} ({})", self.rt.dir.display(), self.rt_version.clone().unwrap_or_else(|| "not installed".into())));
             super::check(ui, &mut self.settings.auto_update_runtime, "Install wine-uwp updates automatically");
             ui.add_space(6.0);
+            self.sources_settings(ui);
             self.file_types_settings(ui);
             ui.label(RichText::new("Appearance").strong());
             let before = self.settings.theme;

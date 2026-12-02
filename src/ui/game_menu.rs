@@ -99,14 +99,25 @@ impl Gui {
                 }
             }
         }
-        if !a.broken() && item(ui, true, "Add a version…") {
+        if !a.broken() && a.is_uwp() && item(ui, true, "Add a version…") {
             self.selected = Some(a.id());
             self.dialog = Some(Dialog::AddVersionChoice);
             return true;
         }
 
         // options
-        if !a.broken() {
+        if a.other_source() == Some(crate::others::Source::Windows) {
+            if popup {
+                ui.menu_button("Options", |ui| {
+                    self.win_options_ui(ui, a, false);
+                    ui.weak("More in the sidebar.");
+                });
+            } else {
+                section(ui, "Options");
+                self.win_options_ui(ui, a, false);
+            }
+        }
+        if !a.broken() && a.is_uwp() {
             let title = if a.slot.is_some() { format!("Options for version {}", a.slot.as_deref().unwrap_or("")) } else { "Options".into() };
             if popup {
                 ui.menu_button(title, |ui| {
@@ -128,7 +139,7 @@ impl Gui {
                 return true;
             }
         }
-        if item(ui, true, "Open the saves folder") {
+        if a.is_uwp() && item(ui, true, "Open the saves folder") {
             let _ = std::fs::create_dir_all(&a.data_dir);
             util::open_path(&a.data_dir);
             return true;
@@ -166,12 +177,18 @@ impl Gui {
             section(ui, "Launchers");
             if a.home.is_none() {
                 let has = a.launcher.is_some();
-                if item(ui, true, if has { "Remove the menu and desktop launcher" } else { "Add a menu and desktop launcher" }) {
+                let text = match (a.is_uwp(), has) {
+                    (true, true) => "Remove the menu and desktop launcher",
+                    (true, false) => "Add a menu and desktop launcher",
+                    (false, true) => "Remove the menu launcher",
+                    (false, false) => "Add a menu launcher",
+                };
+                if item(ui, true, text) {
                     self.set_launcher(a, !has);
                     return true;
                 }
             }
-            if steam::available() {
+            if steam::available() && a.other_source() != Some(crate::others::Source::Steam) {
                 let in_steam = self.steam_state(a);
                 if item(ui, true, if in_steam { "Remove from Steam" } else { "Add to Steam" }) {
                     self.toggle_steam(a);
@@ -186,12 +203,20 @@ impl Gui {
             self.dialog = Some(Dialog::Rename { name: a.name.clone(), text: self.title_of(a) });
             return true;
         }
-        if !a.broken() && item(ui, !self.is_running(a), "Export as standalone…") {
+        if let Some((label, cmd)) = a.other.as_ref().and_then(|g| g.open_launcher.clone().map(|c| (g.source.label(), c))) {
+            if item(ui, true, &format!("Open in {label}")) {
+                if let Err(e) = crate::others::spawn_detached(&cmd) {
+                    self.banner(Level::Warning, e);
+                }
+                return true;
+            }
+        }
+        if !a.broken() && a.is_uwp() && item(ui, !self.is_running(a), "Export as standalone…") {
             let block_net = self.options_for(a).2.block_net;
             self.dialog = Some(Dialog::Export { app: a.clone(), saves: true, block_net });
             return true;
         }
-        if !a.broken() && a.source.is_some() && item(ui, true, "Export to .appx…") {
+        if !a.broken() && a.is_uwp() && a.source.is_some() && item(ui, true, "Export to .appx…") {
             self.dialog = Some(super::dialogs::export_appx(a));
             return true;
         }
@@ -201,7 +226,7 @@ impl Gui {
             self.settings.save();
             return true;
         }
-        if item(ui, true, "Uninstall…") {
+        if item(ui, true, if a.other_source() == Some(crate::others::Source::Windows) { "Remove…" } else { "Uninstall…" }) {
             self.dialog = Some(super::dialogs::uninstall(self, a));
             return true;
         }
