@@ -1161,7 +1161,7 @@ impl Gui {
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let mut item = |r: &egui::Response| items.push((r.rect.left(), r.id));
-                    let r = close_button(ui);
+                    let r = close_button(ui, "Close UWP Launcher");
                     item(&r);
                     if r.clicked() {
                         ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
@@ -1515,10 +1515,10 @@ pub fn text_nav_with(ui: &egui::Ui, resp: &egui::Response, text: &str, own_down:
 
 pub(super) const SEARCH_ID: &str = "search";
 
-/// A button with a cross drawn in it, that closes the window (red when pointed at).
-fn close_button(ui: &mut egui::Ui) -> egui::Response {
+/// A button with a cross drawn in it, that closes something (red when pointed at).
+pub(super) fn close_button(ui: &mut egui::Ui, hover: &str) -> egui::Response {
     let h = ui.spacing().interact_size.y;
-    let resp = ui.add(egui::Button::new("").min_size(egui::vec2(h + 6.0, h))).on_hover_text("Close UWP Launcher");
+    let resp = ui.add(egui::Button::new("").min_size(egui::vec2(h + 6.0, h))).on_hover_text(hover);
     if resp.hovered() || resp.has_focus() {
         ui.painter().rect_filled(resp.rect, 8.0, egui::Color32::from_rgb(196, 43, 28));
     }
