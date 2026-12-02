@@ -46,6 +46,9 @@ pub struct App {
     pub home: Option<PathBuf>,
     /// Set when the app's folder or manifest can't be read (its package folder was moved or deleted).
     pub error: Option<String>,
+    /// Not a UWP app: a game from another launcher, or a Windows game UWP Launcher set up itself (others.rs).
+    #[serde(skip)]
+    pub other: Option<Box<crate::others::Game>>,
 }
 
 impl App {
@@ -66,8 +69,19 @@ impl App {
     pub fn broken(&self) -> bool {
         self.error.is_some()
     }
+    /// A UWP app set up with wine-uwp (not a game from another launcher, nor a plain Windows game).
+    pub fn is_uwp(&self) -> bool {
+        self.other.is_none()
+    }
+    /// Where the game came from, when it isn't a UWP app.
+    pub fn other_source(&self) -> Option<crate::others::Source> {
+        self.other.as_ref().map(|g| g.source)
+    }
     /// The prefix the package folder sits inside of (a Lutris or ISO install: ~/Games/<game>/drive_c/...), if any.
     pub fn source_prefix(&self) -> Option<PathBuf> {
+        if self.other.is_some() {
+            return None;
+        }
         let src = self.source.as_ref()?;
         let mut p = src.as_path();
         while let Some(parent) = p.parent() {

@@ -1,0 +1,835 @@
+//! Games from other launchers (Steam, Lutris, Heroic, Bottles) and the Windows games UWP Launcher set up itself
+//! (wingames.rs), shown in the library beside the UWP apps. The list is read from the launchers' own files each time
+//! the library is, and again every half minute, so it follows what is installed without importing anything.
+//!
+//! A launcher's game is started through that launcher, without its window (`steam -silent`, `lutris lutris:rungame/…`,
+//! `heroic --no-gui`, `bottles-cli run`), from `wine-uwp-gui --run <id>` like every game, which finds the game's
+//! processes to know when it runs and closes (procs.rs), so play time counts and Stop works.
+use crate::apps::App;
+use crate::procs::{self, Matcher};
+use crate::yaml::{self, Yaml};
+use crate::{paths, play, util, wingames};
+use std::os::unix::process::CommandExt;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Source {
+    Steam,
+    Lutris,
+    Heroic,
+    Bottles,
+    /// Set up by UWP Launcher itself (wingames.rs).
+    Windows,
+}
+
+impl Source {
+    pub const LAUNCHERS: [Source; 4] = [Source::Steam, Source::Lutris, Source::Heroic, Source::Bottles];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Source::Steam => "Steam",
+            Source::Lutris => "Lutris",
+            Source::Heroic => "Heroic",
+            Source::Bottles => "Bottles",
+            Source::Windows => "Windows game",
+        }
+    }
+    /// The id prefix, and the name in settings.
+    pub fn key(self) -> &'static str {
+        match self {
+            Source::Steam => "steam",
+            Source::Lutris => "lutris",
+            Source::Heroic => "heroic",
+            Source::Bottles => "bottles",
+            Source::Windows => "win",
+        }
+    }
+    fn from_key(k: &str) -> Option<Source> {
+        [Source::Steam, Source::Lutris, Source::Heroic, Source::Bottles, Source::Windows].into_iter().find(|s| s.key() == k)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Game {
+    /// "<source>:<the launcher's id>": "steam:13210", "lutris:max-payne-3", "win:northgard".
+    pub id: String,
+    pub source: Source,
+    pub title: String,
+    /// Square-ish art for the library's tile, a cover, and a wide banner for the sidebar.
+    pub icon: Option<PathBuf>,
+    pub cover: Option<PathBuf>,
+    pub wide: Option<PathBuf>,
+    /// The folder its files are in.
+    pub dir: Option<PathBuf>,
+    pub prefix: Option<PathBuf>,
+    /// The command that starts it through its launcher (empty for UWP Launcher's own Windows games).
+    pub launch: Vec<String>,
+    /// The command that uninstalls it in its launcher, when the launcher has one; else the launcher's window.
+    pub uninstall: Option<Vec<String>>,
+    pub open_launcher: Option<Vec<String>>,
+    pub matcher: Matcher,
+}
+
+impl Game {
+    pub fn is_windows(&self) -> bool {
+        self.source == Source::Windows
+    }
+    /// The id within its source: the Steam app id, the Lutris slug, …
+    pub fn native_id(&self) -> &str {
+        self.id.split_once(':').map(|(_, r)| r).unwrap_or(&self.id)
+    }
+}
+
+pub fn source_of(id: &str) -> Option<Source> {
+    Source::from_key(id.split_once(':')?.0)
+}
+
+fn first_file(cands: impl IntoIterator<Item = PathBuf>) -> Option<PathBuf> {
+    cands.into_iter().find(|p| p.is_file())
+}
+
+fn canon(p: &Path) -> PathBuf {
+    std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf())
+}
+
+/// The command for a launcher: its own program for a native install, its Flatpak for one in ~/.var/app.
+fn launcher_cmd(native: &str, flatpak: &str, from_flatpak: bool, flatpak_command: Option<&str>) -> Option<Vec<String>> {
+    if !from_flatpak {
+        return util::have(native).then(|| vec![native.to_string()]);
+    }
+    let installed = [paths::home().join(".local/share/flatpak/app").join(flatpak), PathBuf::from("/var/lib/flatpak/app").join(flatpak)]
+        .iter().any(|p| p.is_dir());
+    if !installed || !util::have("flatpak") {
+        return None;
+    }
+    let mut v = vec!["flatpak".to_string(), "run".to_string()];
+    if let Some(c) = flatpak_command {
+        v.push(format!("--command={c}"));
+    }
+    v.push(flatpak.to_string());
+    Some(v)
+}
+
+fn with(mut base: Vec<String>, more: &[&str]) -> Vec<String> {
+    base.extend(more.iter().map(|s| s.to_string()));
+    base
+}
+
+// ---------------------------------------------------------------------------------------------------------------- Steam
+
+/// Steam's text VDF (appmanifest_*.acf, libraryfolders.vdf), read into the same tree as YAML.
+pub fn vdf(text: &str) -> Yaml {
+    fn tokens(text: &str) -> Vec<String> {
+        let mut out = Vec::new();
+        let mut chars = text.chars().peekable();
+        while let Some(c) = chars.next() {
+            match c {
+                '"' => {
+                    let mut s = String::new();
+                    while let Some(c) = chars.next() {
+                        match c {
+                            '\\' => if let Some(n) = chars.next() { s.push(match n { 'n' => '\n', 't' => '\t', o => o }) },
+                            '"' => break,
+                            c => s.push(c),
+                        }
+                    }
+                    out.push(format!("\"{s}"));
+                }
+                '{' | '}' => out.push(c.to_string()),
+                '/' if chars.peek() == Some(&'/') => {
+                    for c in chars.by_ref() {
+                        if c == '\n' {
+                            break;
+                        }
+                    }
+                }
+                c if c.is_whitespace() => {}
+                c => {
+                    let mut s = c.to_string();
+                    while let Some(&n) = chars.peek() {
+                        if n.is_whitespace() || n == '{' || n == '}' || n == '"' {
+                            break;
+                        }
+                        s.push(n);
+                        chars.next();
+                    }
+                    out.push(format!("\"{s}"));
+                }
+            }
+        }
+        out
+    }
+    fn map(t: &[String], i: &mut usize) -> Yaml {
+        let mut out = Vec::new();
+        while *i < t.len() {
+            if t[*i] == "}" {
+                *i += 1;
+                break;
+            }
+            let key = t[*i].trim_start_matches('"').to_string();
+            *i += 1;
+            match t.get(*i).map(String::as_str) {
+                Some("{") => {
+                    *i += 1;
+                    out.push((key, map(t, i)));
+                }
+                Some(v) if v.starts_with('"') => {
+                    out.push((key, Yaml::Str(v[1..].to_string())));
+                    *i += 1;
+                }
+                _ => break,
+            }
+        }
+        Yaml::Map(out)
+    }
+    let t = tokens(text);
+    let mut i = 0;
+    map(&t, &mut i)
+}
+
+/// Case-insensitive lookup, as Steam's keys vary in case.
+fn vget<'a>(y: &'a Yaml, key: &str) -> Option<&'a Yaml> {
+    y.entries().iter().find(|(k, _)| k.eq_ignore_ascii_case(key)).map(|(_, v)| v)
+}
+
+fn steam_roots() -> Vec<(PathBuf, bool)> {
+    let home = paths::home();
+    let mut out: Vec<(PathBuf, bool)> = Vec::new();
+    for (r, flatpak) in [(home.join(".steam/steam"), false), (home.join(".local/share/Steam"), false), (home.join(".steam/root"), false),
+                         (home.join(".var/app/com.valvesoftware.Steam/.local/share/Steam"), true),
+                         (home.join(".var/app/com.valvesoftware.Steam/data/Steam"), true)] {
+        if let Ok(c) = std::fs::canonicalize(&r) {
+            if c.join("steamapps").is_dir() && !out.iter().any(|(o, _)| o == &c) {
+                out.push((c, flatpak));
+            }
+        }
+    }
+    out
+}
+
+/// Steam's own programs, which it installs like games: Proton, its runtimes, the common redistributables.
+fn steam_tool(appid: &str, name: &str) -> bool {
+    let n = name.to_lowercase();
+    appid == "228980" || n.starts_with("proton") || n.starts_with("steam linux runtime") || n.starts_with("steamworks")
+        || n.starts_with("steamvr") || n.contains("dedicated server") || n.ends_with(" sdk") || n.ends_with(" sdk base")
+}
+
+fn scan_steam() -> Vec<Game> {
+    let mut out = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    for (root, flatpak) in steam_roots() {
+        let mut libs = vec![root.clone()];
+        if let Ok(t) = std::fs::read_to_string(root.join("steamapps/libraryfolders.vdf")) {
+            let y = vdf(&t);
+            if let Some(lf) = vget(&y, "libraryfolders") {
+                for (_, entry) in lf.entries() {
+                    if let Some(p) = vget(entry, "path").and_then(Yaml::str) {
+                        let p = canon(Path::new(p));
+                        if !libs.contains(&p) {
+                            libs.push(p);
+                        }
+                    }
+                }
+            }
+        }
+        // without its program (an unusual install), through the desktop's handler for steam:// links
+        let steam = launcher_cmd("steam", "com.valvesoftware.Steam", flatpak, None);
+        let steam_url = |url: String, silent: bool| match &steam {
+            Some(s) if silent => with(s.clone(), &["-silent", &url]),
+            Some(s) => with(s.clone(), &[&url]),
+            None => vec!["xdg-open".to_string(), url],
+        };
+        let cache = root.join("appcache/librarycache");
+        for lib in libs {
+            let apps = lib.join("steamapps");
+            for e in std::fs::read_dir(&apps).into_iter().flatten().flatten() {
+                let n = e.file_name().to_string_lossy().to_string();
+                if !(n.starts_with("appmanifest_") && n.ends_with(".acf")) {
+                    continue;
+                }
+                let Ok(t) = std::fs::read_to_string(e.path()) else { continue };
+                let y = vdf(&t);
+                let Some(st) = vget(&y, "AppState") else { continue };
+                let get = |k: &str| vget(st, k).and_then(Yaml::str).unwrap_or("").to_string();
+                let (appid, name, installdir) = (get("appid"), get("name"), get("installdir"));
+                let flags: u32 = get("StateFlags").parse().unwrap_or(0);
+                // 4: fully installed (it may be updating as well)
+                if appid.is_empty() || name.is_empty() || flags & 4 == 0 || steam_tool(&appid, &name) || !seen.insert(appid.clone()) {
+                    continue;
+                }
+                let dir = apps.join("common").join(&installdir);
+                // the artwork: <appid>_<name> (older Steam), <appid>/<name>, or <appid>/<hash>/<name> (newer)
+                let sub: Vec<PathBuf> = std::fs::read_dir(cache.join(&appid)).into_iter().flatten().flatten()
+                    .map(|e| e.path()).filter(|p| p.is_dir()).collect();
+                let art = |names: &[&str]| first_file(names.iter().flat_map(|n| {
+                    [cache.join(&appid).join(n), cache.join(format!("{appid}_{n}"))].into_iter().chain(sub.iter().map(move |d| d.join(n)))
+                }));
+                let cover = art(&["library_600x900.jpg", "library_600x900_2x.jpg", "library_capsule.jpg"]);
+                let wide = art(&["header.jpg", "library_header.jpg", "library_hero.jpg"]);
+                let logo = art(&["logo.png"]);
+                out.push(Game {
+                    id: format!("steam:{appid}"),
+                    source: Source::Steam,
+                    title: name,
+                    icon: cover.clone().or_else(|| logo.clone()).or_else(|| wide.clone()),
+                    cover,
+                    wide,
+                    dir: Some(dir.clone()),
+                    prefix: Some(apps.join("compatdata").join(&appid).join("pfx")).filter(|p| p.is_dir()),
+                    launch: steam_url(format!("steam://rungameid/{appid}"), true),
+                    uninstall: Some(steam_url(format!("steam://uninstall/{appid}"), false)),
+                    open_launcher: Some(steam_url(format!("steam://nav/games/details/{appid}"), false)),
+                    matcher: Matcher {
+                        env: ["SteamAppId", "SteamGameId", "STEAM_COMPAT_APP_ID"].iter().map(|k| (k.to_string(), appid.clone())).collect(),
+                        dirs: vec![dir],
+                        ..Default::default()
+                    },
+                });
+            }
+        }
+    }
+    out
+}
+
+// --------------------------------------------------------------------------------------------------------------- Lutris
+
+/// Lutris's installed games from its database (pga.db), read with Python's sqlite3, which Lutris itself needs:
+/// (id, name, slug, runner, config file name). None when it can't be read.
+fn lutris_db(db: &Path) -> Option<Vec<(i64, String, String, String, String)>> {
+    const SCRIPT: &str = "import sqlite3,json,sys\n\
+        c=sqlite3.connect(sys.argv[1])\n\
+        hidden=set()\n\
+        try:\n  hidden={r[0] for r in c.execute(\"select gc.game_id from games_categories gc join categories c on c.id=gc.category_id where c.name='.hidden'\")}\n\
+        except Exception: pass\n\
+        print(json.dumps([r for r in c.execute('select id,name,slug,runner,configpath from games where installed=1') if r[0] not in hidden]))\n";
+    if !db.is_file() {
+        return None;
+    }
+    let out = Command::new("python3").arg("-I").arg("-c").arg(SCRIPT).arg(db).stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let rows: Vec<(i64, Option<String>, Option<String>, Option<String>, Option<String>)> = serde_json::from_slice(&out.stdout).ok()?;
+    Some(rows.into_iter().map(|(id, n, s, r, c)| (id, n.unwrap_or_default(), s.unwrap_or_default(), r.unwrap_or_default(), c.unwrap_or_default())).collect())
+}
+
+fn scan_lutris() -> Vec<Game> {
+    let home = paths::home();
+    let data = paths::data_home();
+    let flat = home.join(".var/app/net.lutris.Lutris");
+    let mut out: Vec<Game> = Vec::new();
+    // (data folder: pga.db, art; the folders of its game files; Flatpak)
+    let places = [(data.join("lutris"), vec![data.join("lutris/games"), paths::config_home().join("lutris/games")], false),
+                  (flat.join("data/lutris"), vec![flat.join("data/lutris/games"), flat.join("config/lutris/games")], true)];
+    for (art_dir, game_dirs, flatpak) in places {
+        if !game_dirs.iter().any(|d| d.is_dir()) {
+            continue;
+        }
+        let lutris = launcher_cmd("lutris", "net.lutris.Lutris", flatpak, None);
+        // what a Flatpak Lutris that's gone left behind
+        if flatpak && lutris.is_none() {
+            continue;
+        }
+        let config = |name: &str| game_dirs.iter().map(|d| d.join(format!("{name}.yml"))).find(|p| p.is_file())
+            .and_then(|p| std::fs::read_to_string(p).ok()).map(|t| yaml::parse(&t));
+        // (database id, name, slug, game file); without the database, the game files alone
+        let mut games: Vec<(Option<i64>, String, String, Option<Yaml>)> = Vec::new();
+        match lutris_db(&art_dir.join("pga.db")) {
+            Some(rows) => {
+                for (id, name, slug, runner, cfg) in rows {
+                    // Lutris's Steam games are in Steam's list already
+                    if runner == "steam" || name.is_empty() {
+                        continue;
+                    }
+                    // without its game file Lutris can't start it either
+                    let Some(y) = config(&cfg) else { continue };
+                    games.push((Some(id), name, slug, Some(y)));
+                }
+            }
+            None => {
+                let mut files: Vec<PathBuf> = game_dirs.iter().flat_map(|d| std::fs::read_dir(d).into_iter().flatten().flatten().map(|e| e.path()))
+                    .filter(|p| p.extension().map(|e| e == "yml").unwrap_or(false)).collect();
+                files.sort();
+                for f in files {
+                    let Ok(t) = std::fs::read_to_string(&f) else { continue };
+                    let y = yaml::parse(&t);
+                    let Some(name) = y.text(&["name"]) else { continue };
+                    if y.get("steam").is_some() && y.text(&["game", "exe"]).is_none() {
+                        continue;
+                    }
+                    let stem = f.file_stem().unwrap_or_default().to_string_lossy().to_string();
+                    let slug = y.text(&["game_slug"]).unwrap_or_else(|| stem.rsplit_once('-').map(|(a, _)| a.to_string()).unwrap_or(stem.clone()));
+                    games.push((None, name, slug, Some(y)));
+                }
+            }
+        }
+        for (db_id, name, slug, y) in games {
+            let y = y.unwrap_or(Yaml::Map(Vec::new()));
+            let prefix = y.text(&["game", "prefix"]).map(PathBuf::from);
+            let workdir = y.text(&["game", "working_dir"]).map(PathBuf::from);
+            let exe = y.text(&["game", "exe"]).map(|e| {
+                let p = PathBuf::from(&e);
+                if p.is_absolute() { p } else { workdir.clone().or_else(|| prefix.clone()).unwrap_or_default().join(p) }
+            });
+            // a game whose files are gone (Lutris keeps the file of an uninstalled game for a while)
+            if let Some(e) = &exe {
+                if e.is_absolute() && !e.exists() {
+                    continue;
+                }
+            }
+            let key = if out.iter().any(|g| g.native_id() == slug) { format!("{slug}-{}", db_id.unwrap_or(0)) } else { slug.clone() };
+            if out.iter().any(|g| g.native_id() == key) {
+                continue;
+            }
+            let hint = exe.as_ref().and_then(|e| e.parent()).and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string());
+            let native = prefix.is_none();
+            let icons = [home.join(".local/share/icons/hicolor/128x128/apps"), flat.join("data/icons/hicolor/128x128/apps")];
+            let cover = first_file([art_dir.join("coverart").join(format!("{slug}.jpg")), paths::cache_home().join("lutris/coverart").join(format!("{slug}.jpg"))]);
+            let uri = match db_id { Some(id) => format!("lutris:rungameid/{id}"), None => format!("lutris:rungame/{slug}") };
+            out.push(Game {
+                id: format!("lutris:{key}"),
+                source: Source::Lutris,
+                title: name,
+                icon: first_file(icons.iter().map(|d| d.join(format!("lutris_{slug}.png")))).or_else(|| cover.clone()),
+                cover,
+                wide: first_file([art_dir.join("banners").join(format!("{slug}.jpg")), paths::cache_home().join("lutris/banners").join(format!("{slug}.jpg"))]),
+                dir: prefix.clone().or_else(|| exe.as_ref().and_then(|e| e.parent().map(Path::to_path_buf))),
+                prefix: prefix.clone(),
+                launch: match &lutris {
+                    Some(l) => with(l.clone(), &[&uri]),
+                    None => vec!["xdg-open".into(), uri],
+                },
+                uninstall: None,
+                open_launcher: lutris.clone(),
+                matcher: Matcher {
+                    dirs: if native { exe.as_ref().and_then(|e| e.parent()).map(|p| vec![p.to_path_buf()]).unwrap_or_default() } else { Vec::new() },
+                    prefix,
+                    hint,
+                    ..Default::default()
+                },
+            });
+        }
+    }
+    out
+}
+
+// --------------------------------------------------------------------------------------------------------------- Heroic
+
+fn json(p: &Path) -> Option<serde_json::Value> {
+    serde_json::from_slice(&std::fs::read(p).ok()?).ok()
+}
+
+fn art_cache() -> PathBuf {
+    paths::gui_cache().join("art")
+}
+
+/// The cached copy of a picture on the web (Heroic only keeps links), fetched in the background when missing.
+fn cached_art(url: Option<&str>, name: &str, todo: &mut Vec<(String, PathBuf)>) -> Option<PathBuf> {
+    let url = url.filter(|u| u.starts_with("https://"))?;
+    let ext = if url.contains(".png") { "png" } else { "jpg" };
+    let p = art_cache().join(format!("{}.{ext}", util::slug(name)));
+    if p.is_file() {
+        return Some(p);
+    }
+    todo.push((url.to_string(), p));
+    None
+}
+
+fn fetch_art(todo: Vec<(String, PathBuf)>) {
+    if todo.is_empty() {
+        return;
+    }
+    std::thread::spawn(move || {
+        for (url, dest) in todo {
+            let failed = dest.with_extension("failed");
+            if failed.exists() {
+                continue;
+            }
+            let tmp = dest.with_extension("part");
+            let ok = crate::github::download(&url, &tmp, |_, _| {}).is_ok()
+                && image::ImageReader::open(&tmp).ok().and_then(|r| r.with_guessed_format().ok()).and_then(|r| r.into_dimensions().ok()).is_some();
+            if ok {
+                let _ = std::fs::rename(&tmp, &dest);
+            } else {
+                let _ = std::fs::remove_file(&tmp);
+                let _ = std::fs::write(&failed, b"");
+            }
+        }
+    });
+}
+
+fn scan_heroic(todo: &mut Vec<(String, PathBuf)>) -> Vec<Game> {
+    let home = paths::home();
+    let mut out: Vec<Game> = Vec::new();
+    for (root, flatpak) in [(paths::config_home().join("heroic"), false), (home.join(".var/app/com.heroicgameslauncher.hgl/config/heroic"), true)] {
+        if !root.is_dir() {
+            continue;
+        }
+        let heroic = launcher_cmd("heroic", "com.heroicgameslauncher.hgl", flatpak, None);
+        // (runner, app name, title, install folder, executable, art)
+        let mut found: Vec<(&str, String, String, PathBuf, Option<PathBuf>, Option<String>, Option<String>)> = Vec::new();
+        // the store libraries: titles and art by app name
+        let mut lib: std::collections::HashMap<String, serde_json::Value> = Default::default();
+        for (file, key) in [("store_cache/legendary_library.json", "library"), ("store_cache/gog_library.json", "games"),
+                            ("gog_store/library.json", "games"), ("store_cache/nile_library.json", "library")] {
+            if let Some(v) = json(&root.join(file)) {
+                for g in v.get(key).and_then(|l| l.as_array()).into_iter().flatten() {
+                    if let Some(a) = g.get("app_name").and_then(|a| a.as_str()) {
+                        lib.entry(a.to_string()).or_insert_with(|| g.clone());
+                    }
+                }
+            }
+        }
+        let s = |v: &serde_json::Value, k: &str| v.get(k).and_then(|x| x.as_str()).map(str::to_string).filter(|x| !x.is_empty());
+        // Epic (legendary)
+        for file in [root.join("legendaryConfig/legendary/installed.json"), paths::config_home().join("legendary/installed.json")] {
+            if let Some(serde_json::Value::Object(m)) = json(&file) {
+                for (app, g) in m {
+                    if g.get("is_dlc").and_then(|d| d.as_bool()).unwrap_or(false) {
+                        continue;
+                    }
+                    let Some(path) = s(&g, "install_path") else { continue };
+                    let exe = s(&g, "executable").map(|e| Path::new(&path).join(e.replace('\\', "/")));
+                    let l = lib.get(&app);
+                    found.push(("legendary", app.clone(), s(&g, "title").unwrap_or(app.clone()), path.into(), exe,
+                                l.and_then(|l| s(l, "art_square")), l.and_then(|l| s(l, "art_cover"))));
+                }
+                break;
+            }
+        }
+        // GOG
+        if let Some(v) = json(&root.join("gog_store/installed.json")) {
+            for g in v.get("installed").and_then(|l| l.as_array()).into_iter().flatten() {
+                if g.get("is_dlc").and_then(|d| d.as_bool()).unwrap_or(false) {
+                    continue;
+                }
+                let (Some(app), Some(path)) = (s(g, "appName"), s(g, "install_path")) else { continue };
+                let l = lib.get(&app);
+                let title = l.and_then(|l| s(l, "title")).unwrap_or_else(|| Path::new(&path).file_name().unwrap_or_default().to_string_lossy().to_string());
+                found.push(("gog", app, title, path.into(), None, l.and_then(|l| s(l, "art_square")), l.and_then(|l| s(l, "art_cover"))));
+            }
+        }
+        // Amazon (nile)
+        if let Some(serde_json::Value::Array(list)) = json(&root.join("nile_config/nile/installed.json")) {
+            for g in &list {
+                let (Some(app), Some(path)) = (s(g, "id"), s(g, "path")) else { continue };
+                let l = lib.get(&app);
+                let title = l.and_then(|l| s(l, "title")).unwrap_or_else(|| Path::new(&path).file_name().unwrap_or_default().to_string_lossy().to_string());
+                found.push(("nile", app, title, path.into(), None, l.and_then(|l| s(l, "art_square")), l.and_then(|l| s(l, "art_cover"))));
+            }
+        }
+        // added by hand
+        if let Some(v) = json(&root.join("sideload_apps/library.json")) {
+            for g in v.get("games").and_then(|l| l.as_array()).into_iter().flatten() {
+                if !g.get("is_installed").and_then(|d| d.as_bool()).unwrap_or(true) {
+                    continue;
+                }
+                let (Some(app), Some(title)) = (s(g, "app_name"), s(g, "title")) else { continue };
+                let exe = g.get("install").and_then(|i| s(i, "executable")).map(PathBuf::from);
+                let dir = exe.as_ref().and_then(|e| e.parent().map(Path::to_path_buf)).or_else(|| s(g, "folder_name").map(PathBuf::from)).unwrap_or_default();
+                found.push(("sideload", app, title, dir, exe, s(g, "art_square"), s(g, "art_cover")));
+            }
+        }
+        for (runner, app, title, dir, exe, square, cover) in found {
+            if out.iter().any(|g| g.native_id() == format!("{runner}:{app}")) {
+                continue;
+            }
+            let prefix = json(&root.join("GamesConfig").join(format!("{app}.json")))
+                .and_then(|v| v.get(&app).and_then(|c| c.get("winePrefix")).and_then(|p| p.as_str()).map(PathBuf::from))
+                .map(|p| if p.join("pfx").is_dir() { p.join("pfx") } else { p })
+                .filter(|p| p.join("drive_c").is_dir());
+            let url = format!("heroic://launch?appName={app}&runner={runner}");
+            let launch = match &heroic {
+                Some(h) => with(h.clone(), &["--no-gui", &url]),
+                None => vec!["xdg-open".into(), url],
+            };
+            let square = cached_art(square.as_deref(), &format!("heroic-{app}-square"), todo);
+            let cover = cached_art(cover.as_deref(), &format!("heroic-{app}-cover"), todo);
+            let hint = dir.file_name().map(|n| n.to_string_lossy().to_string());
+            out.push(Game {
+                id: format!("heroic:{runner}:{app}"),
+                source: Source::Heroic,
+                title,
+                icon: square.clone().or_else(|| cover.clone()),
+                cover: square,
+                wide: cover,
+                dir: Some(dir.clone()).filter(|d| !d.as_os_str().is_empty()),
+                prefix: prefix.clone(),
+                launch,
+                uninstall: None,
+                open_launcher: heroic.clone(),
+                matcher: Matcher {
+                    dirs: if dir.as_os_str().is_empty() { exe.and_then(|e| e.parent().map(Path::to_path_buf)).into_iter().collect() } else { vec![dir] },
+                    prefix,
+                    hint,
+                    ..Default::default()
+                },
+            });
+        }
+    }
+    out
+}
+
+// -------------------------------------------------------------------------------------------------------------- Bottles
+
+fn scan_bottles() -> Vec<Game> {
+    let home = paths::home();
+    let mut out = Vec::new();
+    for (root, flatpak) in [(paths::data_home().join("bottles/bottles"), false), (home.join(".var/app/com.usebottles.bottles/data/bottles/bottles"), true)] {
+        let Some(cli) = launcher_cmd("bottles-cli", "com.usebottles.bottles", flatpak, Some("bottles-cli")) else { continue };
+        let gui = launcher_cmd("bottles", "com.usebottles.bottles", flatpak, None);
+        let mut bottles: Vec<PathBuf> = std::fs::read_dir(&root).into_iter().flatten().flatten().map(|e| e.path()).collect();
+        bottles.sort();
+        for b in bottles {
+            let Ok(t) = std::fs::read_to_string(b.join("bottle.yml")) else { continue };
+            let y = yaml::parse(&t);
+            let bottle = y.text(&["Name"]).unwrap_or_else(|| b.file_name().unwrap_or_default().to_string_lossy().to_string());
+            let Some(progs) = y.get("External_Programs") else { continue };
+            for (key, p) in progs.entries() {
+                if p.text(&["removed"]).as_deref() == Some("true") {
+                    continue;
+                }
+                let Some(name) = p.text(&["name"]) else { continue };
+                let path = p.text(&["path"]).map(|x| {
+                    if x.contains(":\\") { crate::iso::unix_path(&b, &x).unwrap_or_else(|| PathBuf::from(x)) } else { PathBuf::from(x) }
+                });
+                let id = format!("bottles:{}:{}", util::slug(&bottle), util::slug(key));
+                let icon = path.as_ref().filter(|p| p.is_file()).and_then(|exe| {
+                    let dest = art_cache().join(format!("{}.png", util::slug(&id)));
+                    (dest.is_file() || crate::peicon::save_icon(exe, &dest)).then_some(dest)
+                });
+                let hint = path.as_ref().and_then(|e| e.parent()).and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string());
+                out.push(Game {
+                    id,
+                    source: Source::Bottles,
+                    title: name.clone(),
+                    icon,
+                    cover: None,
+                    wide: None,
+                    dir: path.as_ref().and_then(|p| p.parent().map(Path::to_path_buf)),
+                    prefix: Some(b.clone()),
+                    launch: with(cli.clone(), &["run", "-b", &bottle, "-p", &name]),
+                    uninstall: None,
+                    open_launcher: gui.clone(),
+                    matcher: Matcher { prefix: Some(b.clone()), hint, ..Default::default() },
+                });
+            }
+        }
+    }
+    out
+}
+
+// ------------------------------------------------------------------------------------------------------ Windows (ours)
+
+pub fn from_wingame(g: &wingames::WinGame) -> Game {
+    let icon = g.icon();
+    Game {
+        id: format!("win:{}", g.id),
+        source: Source::Windows,
+        title: g.title.clone(),
+        icon: icon.is_file().then_some(icon),
+        cover: None,
+        wide: None,
+        dir: Some(g.install_dir()),
+        prefix: Some(g.prefix.clone()),
+        launch: Vec::new(),
+        uninstall: None,
+        open_launcher: None,
+        matcher: Matcher { prefix: Some(g.prefix.clone()), hint: g.exe.parent().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string()), ..Default::default() },
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------- all
+
+/// Every game of these sources (the launchers not switched off, and UWP Launcher's own Windows games).
+pub fn scan(off: &[String]) -> Vec<Game> {
+    let on = |s: Source| !off.iter().any(|o| o == s.key());
+    let mut todo = Vec::new();
+    let mut out: Vec<Game> = wingames::load_all().iter().map(from_wingame).collect();
+    if on(Source::Steam) { out.extend(scan_steam()) }
+    if on(Source::Lutris) { out.extend(scan_lutris()) }
+    if on(Source::Heroic) { out.extend(scan_heroic(&mut todo)) }
+    if on(Source::Bottles) { out.extend(scan_bottles()) }
+    fetch_art(todo);
+    out
+}
+
+/// One game by its id (for `--run`), whether or not its launcher is shown in the library.
+pub fn find(id: &str) -> Option<Game> {
+    let mut todo = Vec::new();
+    let list = match source_of(id)? {
+        Source::Windows => return wingames::load(id.strip_prefix("win:")?).map(|g| from_wingame(&g)),
+        Source::Steam => scan_steam(),
+        Source::Lutris => scan_lutris(),
+        Source::Heroic => scan_heroic(&mut todo),
+        Source::Bottles => scan_bottles(),
+    };
+    list.into_iter().find(|g| g.id == id)
+}
+
+/// The game as a library entry.
+pub fn to_app(g: &Game) -> App {
+    App {
+        name: g.id.clone(),
+        display_name: Some(g.title.clone()),
+        publisher: Some(g.source.label().to_string()),
+        icon: g.icon.clone(),
+        square_image: g.cover.clone(),
+        wide_image: g.wide.clone(),
+        source: g.dir.clone(),
+        prefix: g.prefix.clone().unwrap_or_default(),
+        own_prefix: g.prefix.is_some(),
+        launcher: Some(launcher_file(&g.id)).filter(|f| f.is_file()),
+        other: Some(Box::new(g.clone())),
+        ..Default::default()
+    }
+}
+
+// ----------------------------------------------------------------------------------------------------------- launchers
+
+pub fn launcher_file(id: &str) -> PathBuf {
+    paths::applications().join(format!("wine-uwp-gui-{}.desktop", util::slug(id)))
+}
+
+/// A menu entry that starts the game through `wine-uwp-gui --run`, so its play time counts.
+pub fn write_launcher(id: &str, title: &str, icon: Option<&Path>) -> Result<(), String> {
+    let exe = util::desktop_quote(&paths::launcher_exe().to_string_lossy());
+    let entry = format!("[Desktop Entry]\nType=Application\nName={}\nExec={exe} --run {}\nIcon={}\nTerminal=false\nCategories=Game;\n\
+                         Comment=Played with UWP Launcher\n",
+                        title.replace('\n', " "), util::desktop_quote(id), icon.map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| "applications-games".into()));
+    util::write_atomic(&launcher_file(id), entry.as_bytes()).map_err(|e| e.to_string())?;
+    let _ = Command::new("update-desktop-database").arg(paths::applications()).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn();
+    Ok(())
+}
+
+pub fn remove_launcher(id: &str) {
+    let _ = std::fs::remove_file(launcher_file(id));
+}
+
+/// Run a launcher's command (to uninstall a game in it, or show its window), detached.
+pub fn spawn_detached(argv: &[String]) -> Result<(), String> {
+    let (first, rest) = argv.split_first().ok_or("nothing to run")?;
+    util::restore_env(&mut Command::new(first)).args(rest).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null())
+        .process_group(0).spawn().map(|_| ()).map_err(|e| format!("couldn't run {first}: {e}"))
+}
+
+// ---------------------------------------------------------------------------------------------------------------- run
+
+/// How long a launcher may take to start its game (Steam may update it first).
+const START_WAIT: u64 = 600;
+
+/// The `--run` mode's work for a launcher's game: ask the launcher to start it, then follow the game's processes until
+/// they have all closed, and record the time.
+pub fn run(g: &Game) -> play::Outcome {
+    let session = match play::begin(&g.id, &g.title) {
+        Ok(s) => s,
+        Err(o) => return o,
+    };
+    let (log, file) = play::new_log(&g.id);
+    let Some((first, rest)) = g.launch.split_first() else {
+        session.abandon();
+        return play::Outcome { exit: 1, seconds: 0, stopped: false, log: None, crash: None, error: Some("nothing starts it".into()) };
+    };
+    let mut cmd = Command::new(first);
+    util::restore_env(&mut cmd).args(rest).stdin(Stdio::null()).process_group(0);
+    // Steam's client stays running when it was started for the game: its own log is its own business
+    match file.filter(|_| g.source != Source::Steam).and_then(|f| Some((f.try_clone().ok()?, f))) {
+        Some((a, b)) => { cmd.stdout(a).stderr(b); }
+        None => { cmd.stdout(Stdio::null()).stderr(Stdio::null()); }
+    }
+    let mut child = match cmd.spawn() {
+        Ok(c) => c,
+        Err(e) => return session.failed(127, format!("couldn't start {}: {e}", g.source.label()), Some(log)),
+    };
+    let started = std::time::Instant::now();
+    let mut seen = false;
+    let mut quiet = 0;
+    let mut launcher_exit: Option<i32> = None;
+    let mut stopped = false;
+    loop {
+        if launcher_exit.is_none() {
+            if let Ok(Some(s)) = child.try_wait() {
+                launcher_exit = Some(s.code().unwrap_or(-1));
+            }
+        }
+        let procs = procs::scan();
+        let pids = g.matcher.find(&procs);
+        if play::stop_requested() && !stopped {
+            stopped = true;
+            procs::signal(&pids, libc::SIGTERM);
+            if launcher_exit.is_none() && g.source != Source::Steam {
+                unsafe { libc::kill(-(child.id() as i32), libc::SIGTERM) };
+            }
+            std::thread::sleep(std::time::Duration::from_secs(3));
+            let procs = procs::scan();
+            procs::signal(&g.matcher.find(&procs), libc::SIGKILL);
+            for p in g.matcher.prefixes(&procs) {
+                let _ = Command::new("wineserver").arg("-k").env("WINEPREFIX", p).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
+            }
+            break;
+        }
+        if !pids.is_empty() {
+            seen = true;
+            quiet = 0;
+        } else if seen {
+            // closed: but a game that restarts itself (a launcher into the game) is gone for a moment
+            quiet += 1;
+            if quiet >= 4 {
+                break;
+            }
+        } else {
+            let waited = started.elapsed().as_secs();
+            // the launcher gave up, or the game never showed
+            if let Some(rc) = launcher_exit.filter(|rc| *rc != 0 && g.source != Source::Steam) {
+                if waited > 3 {
+                    let _ = rc;
+                    break;
+                }
+            }
+            if waited > START_WAIT || (launcher_exit.is_some() && g.source != Source::Steam && waited > 120) {
+                break;
+            }
+        }
+        std::thread::sleep(std::time::Duration::from_secs(1));
+    }
+    if !seen && !stopped {
+        let why = match launcher_exit {
+            Some(rc) if rc != 0 => format!("{} couldn't start it (exit status {rc}): its output is in the log", g.source.label()),
+            _ => format!("{} didn't start it, or it closed at once", g.source.label()),
+        };
+        return session.failed(launcher_exit.unwrap_or(1).max(1), why, Some(log));
+    }
+    session.finish(0, stopped, Some(log), None, None)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn steam_vdf() {
+        let y = vdf("\"AppState\"\n{\n\t\"appid\"\t\t\"13210\"\n\t\"name\"\t\t\"Unreal Tournament 3: Black Edition\"\n\t\"StateFlags\"\t\t\"4\"\n\
+                     \t\"installdir\"\t\t\"Unreal Tournament 3\"\n\t\"InstalledDepots\"\n\t{\n\t\t\"13211\"\n\t\t{\n\t\t\t\"manifest\"\t\t\"1\"\n\t\t}\n\t}\n\
+                     \t\"UserConfig\" { \"language\" \"english\" } // a comment\n}\n");
+        let st = vget(&y, "appstate").unwrap();
+        assert_eq!(vget(st, "name").and_then(Yaml::str), Some("Unreal Tournament 3: Black Edition"));
+        assert_eq!(vget(st, "installdir").and_then(Yaml::str), Some("Unreal Tournament 3"));
+        assert_eq!(st.path(&["UserConfig", "language"]).and_then(Yaml::str), Some("english"));
+        assert_eq!(st.path(&["InstalledDepots", "13211", "manifest"]).and_then(Yaml::str), Some("1"));
+    }
+
+    #[test]
+    fn tools() {
+        assert!(steam_tool("1493710", "Proton Experimental"));
+        assert!(steam_tool("1070560", "Steam Linux Runtime 1.0 (scout)"));
+        assert!(!steam_tool("13210", "Unreal Tournament 3: Black Edition"));
+    }
+
+    #[test]
+    fn sources() {
+        assert_eq!(source_of("steam:13210"), Some(Source::Steam));
+        assert_eq!(source_of("heroic:legendary:Fortnite"), Some(Source::Heroic));
+        assert_eq!(source_of("Microsoft.HoganThreshold"), None);
+    }
+}

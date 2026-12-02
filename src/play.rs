@@ -121,21 +121,100 @@ pub struct Outcome {
     pub error: Option<String>,
 }
 
-/// The --run mode's work: run the game to the end and record it. `name` is a package name.
-pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
-    let key = app.play_key();
+/// A game being played from `--run`: its running marker is written, and SIGTERM (Stop) sets stop_requested.
+pub struct Session {
+    key: String,
+    start: u64,
+}
+
+/// Start a session for `key`, unless the game is running already.
+pub fn begin(key: &str, title: &str) -> Result<Session, Outcome> {
     let _ = std::fs::create_dir_all(paths::play_dir());
-    if let Some(pid) = running(&key) {
-        return Outcome { exit: 1, seconds: 0, stopped: false, log: None, crash: None,
-                         error: Some(format!("{} is already running (process {pid})", app.title())) };
+    if let Some(pid) = running(key) {
+        return Err(Outcome { exit: 1, seconds: 0, stopped: false, log: None, crash: None,
+                             error: Some(format!("{title} is already running (process {pid})")) });
     }
-    let _ = std::fs::write(marker_path(&key), format!("{}\n", std::process::id()));
+    let _ = std::fs::write(marker_path(key), format!("{}\n", std::process::id()));
     unsafe {
         libc::signal(libc::SIGTERM, on_term as libc::sighandler_t);
         libc::signal(libc::SIGINT, on_term as libc::sighandler_t);
         libc::signal(libc::SIGHUP, on_term as libc::sighandler_t);
     }
-    let start = util::now();
+    Ok(Session { key: key.to_string(), start: util::now() })
+}
+
+/// Stop was asked for (SIGTERM from the library, or the terminal's Ctrl+C).
+pub fn stop_requested() -> bool {
+    STOP.load(Ordering::SeqCst)
+}
+
+impl Session {
+    /// The game ended: add the session to its play record and remove the running marker.
+    pub fn finish(self, exit: i32, stopped: bool, log: Option<PathBuf>, crash: Option<PathBuf>, error: Option<String>) -> Outcome {
+        let seconds = util::now().saturating_sub(self.start);
+        let mut r = record(&self.key);
+        r.seconds += seconds;
+        r.last_played = self.start;
+        r.sessions += 1;
+        r.last_exit = Some(exit);
+        r.last_log = log.clone();
+        r.last_crash = crash.clone();
+        r.last_error = error.clone();
+        r.last_stopped = stopped;
+        save_record(&self.key, &r);
+        let _ = std::fs::remove_file(marker_path(&self.key));
+        Outcome { exit, seconds, stopped, log, crash, error }
+    }
+
+    /// It never started: nothing is counted, only the marker removed.
+    pub fn abandon(self) {
+        let _ = std::fs::remove_file(marker_path(&self.key));
+    }
+
+    /// It didn't start, for this reason: no time is counted, but the reason is kept for the library to show.
+    pub fn failed(self, exit: i32, error: String, log: Option<PathBuf>) -> Outcome {
+        let mut r = record(&self.key);
+        r.last_exit = Some(exit);
+        r.last_log = log.clone();
+        r.last_crash = None;
+        r.last_error = Some(error.clone());
+        r.last_stopped = false;
+        save_record(&self.key, &r);
+        let _ = std::fs::remove_file(marker_path(&self.key));
+        Outcome { exit, seconds: 0, stopped: false, log, crash: None, error: Some(error) }
+    }
+}
+
+/// Where the logs of games UWP Launcher starts itself (not through wine-uwp's run-app.sh) go.
+pub fn own_logs() -> PathBuf {
+    paths::gui_data().join("logs")
+}
+
+/// A new log file for a game's start, `run-<key>-<time>.log`; the oldest beyond eight are removed.
+pub fn new_log(key: &str) -> (PathBuf, Option<std::fs::File>) {
+    let dir = own_logs();
+    let _ = std::fs::create_dir_all(&dir);
+    let stem = format!("run-{key}-");
+    let mut old: Vec<(std::time::SystemTime, PathBuf)> = std::fs::read_dir(&dir).into_iter().flatten().flatten()
+        .filter(|e| e.file_name().to_string_lossy().starts_with(&stem))
+        .filter_map(|e| Some((e.metadata().ok()?.modified().ok()?, e.path())))
+        .collect();
+    old.sort();
+    while old.len() >= 8 {
+        let _ = std::fs::remove_file(old.remove(0).1);
+    }
+    let p = dir.join(format!("{stem}{}.log", util::now()));
+    let f = std::fs::File::create(&p).ok();
+    (p, f)
+}
+
+/// The --run mode's work: run the game to the end and record it. `name` is a package name.
+pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
+    let key = app.play_key();
+    let session = match begin(&key, app.title()) {
+        Ok(s) => s,
+        Err(o) => return o,
+    };
     let mut log = None;
     let mut crash = None;
     let mut last_err = None;
@@ -162,7 +241,7 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
     let mut child = match child {
         Ok(c) => c,
         Err(e) => {
-            let _ = std::fs::remove_file(marker_path(&key));
+            session.abandon();
             return Outcome { exit: 127, seconds: 0, stopped: false, log: None, crash: None,
                              error: Some(format!("couldn't run run-app.sh: {e}")) };
         }
@@ -190,7 +269,7 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
                 last_err = Some(e.to_string());
             }
         }
-        if STOP.load(Ordering::SeqCst) && !stopped {
+        if stop_requested() && !stopped {
             stopped = true;
             unsafe { libc::kill(-pgid, libc::SIGTERM) };
             rt.kill_prefix(&app.prefix);
@@ -208,19 +287,7 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
             last_err = Some(e.to_string());
         }
     }
-    let seconds = util::now().saturating_sub(start);
-    let mut r = record(&key);
-    r.seconds += seconds;
-    r.last_played = start;
-    r.sessions += 1;
-    r.last_exit = Some(status);
-    r.last_log = log.clone();
-    r.last_crash = crash.clone();
-    r.last_error = last_err.clone();
-    r.last_stopped = stopped;
-    save_record(&key, &r);
-    let _ = std::fs::remove_file(marker_path(&key));
-    Outcome { exit: status, seconds, stopped, log, crash, error: last_err }
+    session.finish(status, stopped, log, crash, last_err)
 }
 
 /// Wait until no game is running (a runtime update replaces the Wine they run on).

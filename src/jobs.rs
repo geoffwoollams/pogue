@@ -18,6 +18,8 @@ pub enum UiEvent {
     RuntimeReady,
     Exported(std::path::PathBuf),
     ExportedAppx(std::path::PathBuf),
+    /// A Windows installer finished: which of what it installed is the game?
+    WinInstalled(crate::wingames::Installed),
 }
 
 #[derive(Debug, Clone)]

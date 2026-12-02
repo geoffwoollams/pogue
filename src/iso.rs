@@ -344,6 +344,8 @@ pub struct Installed {
     pub prefix: PathBuf,
     pub title: String,
     pub candidates: Vec<Candidate>,
+    /// Windows programs it installed (a regular Windows game, not a UWP one).
+    pub programs: Vec<crate::wingames::Program>,
     pub launcher: bool,
 }
 
@@ -422,7 +424,7 @@ pub fn pe_is_32bit(exe: &Path) -> bool {
 /// Create the prefix, run the installer in it, and find what it installed. Unmounts the disc at the end.
 pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, prefix: &Path, title: &str, launcher: bool)
     -> Result<String, String> {
-    let result = (|| -> Result<Vec<Candidate>, String> {
+    let result = (|| -> Result<(Vec<Candidate>, Vec<crate::wingames::Program>), String> {
         let bin = rt.wine_bin();
         let env = |c: &mut Command| {
             c.env("WINEPREFIX", prefix)
@@ -466,6 +468,7 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, pre
             Err(_) => exe.to_string_lossy().to_string(),
         };
         let before = snapshot(prefix);
+        let before_programs = crate::wingames::snapshot(prefix);
         ctx.step(format!("Installer running: finish it in its own window ({})", exe.file_name().unwrap_or_default().to_string_lossy()));
         let mut c = Command::new(bin.join("wine"));
         c.arg(&win_exe).current_dir(exe.parent().unwrap_or(&insp.mount.dir));
@@ -478,23 +481,28 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, pre
         let _ = ctx.run(&mut c);
         ctx.step("Looking for what it installed");
         let candidates = detect(prefix, &before);
+        // the programs it installed that aren't inside a UWP package: a regular Windows game
+        let programs: Vec<crate::wingames::Program> = crate::wingames::detect(prefix, &before_programs).into_iter()
+            .filter(|p| !candidates.iter().any(|c| p.exe.starts_with(&c.dir))).collect();
         if rc != 0 {
-            if candidates.is_empty() {
+            if candidates.is_empty() && programs.is_empty() {
                 return Err(format!("the installer didn't run to the end (exit status {rc}); its output is in the panel at the bottom"));
             }
             ctx.warning(format!("the installer exited with status {rc}"));
         }
-        Ok(candidates)
+        Ok((candidates, programs))
     })();
     ctx.step("Unmounting the disc");
     unmount(&insp.mount);
-    let candidates = result?;
+    let (candidates, programs) = result?;
     let n = candidates.len();
-    ctx.ui(UiEvent::IsoInstalled(Installed { prefix: prefix.to_path_buf(), title: title.to_string(), candidates, launcher }));
-    Ok(match n {
-        0 => "The installer finished, but no UWP package was found: choose its folder".into(),
-        1 => "The installer finished".into(),
-        n => format!("The installer finished: {n} packages found"),
+    let p = programs.len();
+    ctx.ui(UiEvent::IsoInstalled(Installed { prefix: prefix.to_path_buf(), title: title.to_string(), candidates, programs, launcher }));
+    Ok(match (n, p) {
+        (0, 0) => "The installer finished, but nothing to set up was found: choose its folder".into(),
+        (0, _) => "The installer finished: it installed a Windows game".into(),
+        (1, _) => "The installer finished".into(),
+        (n, _) => format!("The installer finished: {n} packages found"),
     })
 }
 

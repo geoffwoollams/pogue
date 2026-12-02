@@ -41,7 +41,40 @@ fn quick_app(id: &str) -> Option<App> {
     })
 }
 
+/// `--run` for a game that isn't a UWP app: one from another launcher, or a Windows game set up here.
+fn run_other(id: &str, from_gui: bool) -> i32 {
+    let settings = Settings::load();
+    let Some(game) = crate::others::find(id) else {
+        if !from_gui {
+            show_error(format!("{id} isn't installed"), "It may have been uninstalled. Open UWP Launcher to see what is.".into(), None, None);
+        }
+        return 1;
+    };
+    let o = if game.is_windows() {
+        let Some(g) = crate::wingames::load(game.native_id()) else { return 1 };
+        let rt = Runtime::current(&settings);
+        // it runs on wine-uwp's Wine: brought up to date first, as for a UWP app
+        if !from_gui && g.runner == crate::wingames::Runner::WineUwp && crate::updates::before_run(&settings, &rt, &g.title) {
+            if let Some(exe) = crate::selfinstall::exe_path() {
+                crate::selfinstall::restart(&exe);
+            }
+        }
+        crate::wingames::run(&Runtime::current(&settings), &g, id)
+    } else {
+        crate::others::run(&game)
+    };
+    let failed = !o.stopped && (o.error.is_some() || (o.exit != 0 && o.seconds < 20));
+    if failed && !from_gui {
+        let what = o.error.clone().unwrap_or_else(|| format!("{} stopped after {} seconds with exit status {}.", game.title, o.seconds, o.exit));
+        show_error(format!("{} didn't run", game.title), what, o.log, o.crash);
+    }
+    o.exit
+}
+
 pub fn main(pkg: &str, from_gui: bool, open: Option<String>) -> i32 {
+    if crate::others::source_of(pkg).is_some() {
+        return run_other(pkg, from_gui);
+    }
     let settings = Settings::load();
     let rt = Runtime::current(&settings);
     // started from a launcher or Steam: update first, as the library would (the library does it itself)

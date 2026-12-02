@@ -7,6 +7,8 @@ A game library for **UWP (Microsoft Store) apps and games on Linux**, run with [
 - **One file, no installer.** Download `wine-uwp-gui-x86_64` from the [releases](https://github.com/geoffwoollams/wine-uwp-gui/releases), make it executable and run it. It offers to put itself in your applications menu under **Games** (beside Lutris and Heroic) and to open `.appx`, `.msix` and bundle files. Nothing needs root, and it runs on any x86-64 distribution with glibc 2.29 or later. wine-uwp itself needs a 2025-or-newer distribution and a Vulkan GPU.
 - **Everything stays up to date by itself.** On start, UWP Launcher installs a new wine-uwp release (no git needed: the release's scripts come from GitHub's source archive, its build from the release) and a new version of itself, then restarts into it. While that runs the window shows the progress and takes no input, so nothing can start on a half-updated Wine; an update waits for running games to close. Starting a game from a menu launcher or Steam updates the same way first (checked at most once an hour), then starts the game. Either can be switched to asking first in Settings.
 - **The library**: every app set up, with its icon and artwork, play time and last played, in a grid or a list, searchable and sortable.
+- **Games from other launchers**: what **Steam**, **Lutris**, **Heroic** (Epic, GOG, Amazon and its own) and **Bottles** have installed shows in the library by itself, with their artwork, read from the launchers' own files each time the library is and every half minute, so installing or uninstalling there shows here without importing anything. Play starts the game through its launcher without the launcher's window (`steam -silent`, `lutris lutris:rungameid/…`, `heroic --no-gui`, `bottles-cli run`); UWP Launcher follows the game's processes, so play time counts, Stop works, and its window stays behind the game as for any other. Uninstall hands over to the launcher (Steam's own uninstall), or the game can be hidden. A game Lutris lists that was set up here from its prefix shows once, as the UWP app. Each launcher can be switched off in Settings.
+- **Windows games and apps** (not UWP): from their **installer** (`.exe`, `.msi`: it runs in a Wine prefix of its own under `~/Games/<game>`, and the game is found from the shortcuts and folders it added), an **install disc** (the ISO's installer, as for UWP games), the **folder** a game is installed in (inside an existing prefix it runs there), or the game's **program** itself. They run on wine-uwp's Wine with its DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) put in the prefix, or with Proton through umu-run when it's installed (Lutris has it), with their icon taken from the program, play time, logs, MangoHud, GameMode, arguments and environment variables. Removing one can delete the prefix UWP Launcher made for it. Drop an installer, a program or a game's folder on the window, or use **+ Install**.
 - **The sidebar**: the selected app's artwork, title, publisher, version, install size, saves size, play time, Play/Stop, its folders, the last log and crash backtrace, and a "Copy problem report" for bug reports.
 - **Install** from a package file (`.appx`, `.msix`, `.appxbundle`, `.msixbundle`), an unpacked package folder, an **ISO** (mounted without root; its installer runs in a prefix of its own under `~/Games/<game>`, and what it installed is found from new package folders or its shortcuts, skipping uninstallers), or from **games already on this PC** (Lutris prefixes, `~/Games/UWP`). Drag and drop works too.
 - **Versions**: several versions of one app (Minecraft, say) side by side, each its own library entry with **its own prefix, saves, settings and logs**, set up once and ready to play. Installing a release of a game you already have asks whether to update one of its versions (keeping its saves) or add a new one. Versions kept apart the old way (switched between in the sidebar) are moved into versions of their own automatically.
@@ -25,7 +27,8 @@ A game library for **UWP (Microsoft Store) apps and games on Linux**, run with [
 
 ```
 wine-uwp-gui [FILE...]           open the library; package files, folders and ISOs given are offered for install
-wine-uwp-gui --run PACKAGE-NAME  start an app set up with wine-uwp, keeping its play time
+wine-uwp-gui --run PACKAGE-NAME  start an app set up with wine-uwp, keeping its play time (or a game from
+                                 elsewhere by its id: steam:<appid>, lutris:<slug>, heroic:…, bottles:…, win:<id>)
              [--open FILE|LINK]  ... and pass it a file or link to open
 wine-uwp-gui --install-self      add UWP Launcher to the applications menu and open package files with it
 wine-uwp-gui --uninstall-self    remove it from the menu again (games and wine-uwp stay)
@@ -44,7 +47,9 @@ Launchers and Steam shortcuts run `wine-uwp-gui --run <package>`, so play time c
 |---|---|
 | `~/.local/share/wine-uwp-gui/bin/wine-uwp-gui` | the installed binary |
 | `~/.local/share/wine-uwp-gui/wine-uwp/` | the managed wine-uwp (scripts, and the build in `build/`) |
-| `~/.local/share/wine-uwp-gui/play/` | play time, per app version |
+| `~/.local/share/wine-uwp-gui/play/` | play time, per app version (and per game from elsewhere) |
+| `~/.local/share/wine-uwp-gui/windows/` | the Windows games set up here: one `<id>.json` each, with its icon |
+| `~/.local/share/wine-uwp-gui/logs/` | the logs of Windows games and other launchers' games started from here |
 | `~/.local/share/wine-uwp-gui/state.json`, `~/.config/wine-uwp-gui/settings.json` | its state and settings |
 | `~/.local/share/wine-uwp/` | wine-uwp's own data: the prefix, saves, logs, frameworks. Shared with wine-uwp's command-line scripts, so both see the same apps |
 
