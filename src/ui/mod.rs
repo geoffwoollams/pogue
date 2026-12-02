@@ -166,6 +166,12 @@ pub struct Gui {
     pad_view: bool,
     /// The grid's columns as last drawn, for moving up and down; scroll the selected game into view on the next frame.
     grid_cols: usize,
+    /// The top bar as last drawn: Down from a control in it goes back to the games.
+    top_rect: egui::Rect,
+    top_items: Vec<egui::Id>,
+    /// The Install menu's and the sort box's buttons: opened while focused, the focus goes into them.
+    install_id: Option<egui::Id>,
+    sort_id: Option<egui::Id>,
     scroll_to_selected: bool,
     /// The window was minimised for a game started from it.
     minimized_for_game: bool,
@@ -257,6 +263,10 @@ impl Gui {
             pad_menu: false,
             pad_view: false,
             grid_cols: 1,
+            top_rect: egui::Rect::NOTHING,
+            top_items: Vec::new(),
+            install_id: None,
+            sort_id: None,
             scroll_to_selected: true,
             minimized_for_game: false,
             shade: [128.0; 3],
@@ -1122,7 +1132,10 @@ impl eframe::App for Gui {
 
 impl Gui {
     fn top_bar(&mut self, ctx: &egui::Context) {
-        egui::TopBottomPanel::top("top").show(ctx, |ui| {
+        // the controls along the top, left to right, for moving along them with the arrows (nav.rs)
+        let mut items: Vec<(f32, egui::Id)> = Vec::new();
+        let was_focused = ctx.memory(|m| m.focused());
+        let top = egui::TopBottomPanel::top("top").show(ctx, |ui| {
             ui.add_space(6.0);
             ui.horizontal(|ui| {
                 ui.add(egui::Image::new(egui::load::SizedTexture::new(self.logo.id(), egui::vec2(24.0, 24.0))));
@@ -1131,35 +1144,43 @@ impl Gui {
                 let h = ui.spacing().interact_size.y;
                 let search = ui.add(egui::TextEdit::singleline(&mut self.search).id(egui::Id::new(SEARCH_ID)).hint_text("Search  (type, or Ctrl+F)")
                     .desired_width(240.0).min_size(egui::vec2(0.0, h)).margin(egui::Margin::symmetric(8, 6)).vertical_align(egui::Align::Center));
-                // Enter, Escape or Down leave the search for the results, to move through with the arrows or a controller
-                // (a single-line field lets go of the focus on Enter by itself)
-                let enter = search.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-                if enter || (search.has_focus() && ui.input(|i| i.key_pressed(egui::Key::ArrowDown))) {
-                    search.surrender_focus();
-                    // the selected game may be filtered out: the first result then
-                    let visible: Vec<String> = self.visible_apps().iter().map(|a| a.id()).collect();
-                    if !self.selected.as_ref().map(|s| visible.contains(s)).unwrap_or(false) {
-                        self.selected = visible.first().cloned();
-                    }
-                    self.scroll_to_selected = true;
+                text_nav_with(ui, &search, &self.search, true);
+                items.push((search.rect.left(), search.id));
+                // Enter leaves the search for the results (a single-line field lets go of the focus on Enter by itself);
+                // Down does too (nav.rs)
+                if search.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                    self.back_to_games();
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if fullscreen_button(ui, self.fullscreen).clicked() {
+                    let mut item = |r: &egui::Response| items.push((r.rect.left(), r.id));
+                    let r = fullscreen_button(ui, self.fullscreen);
+                    item(&r);
+                    if r.clicked() {
                         ui.ctx().send_viewport_cmd(egui::ViewportCommand::Fullscreen(!self.fullscreen));
                     }
-                    if ui.button("⚙ Settings").clicked() {
+                    let r = ui.button("⚙ Settings");
+                    item(&r);
+                    if r.clicked() {
                         self.dialog = Some(Dialog::Settings {
                             custom: self.settings.custom_runtime.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_default(),
                             use_custom: self.settings.custom_runtime.is_some(),
                         });
                     }
-                    if ui.button("⟳").on_hover_text("Read the library again").clicked() {
+                    let r = ui.button("⟳").on_hover_text("Read the library again");
+                    item(&r);
+                    if r.clicked() {
                         self.reload_apps(None);
                     }
                     let can_install = self.rt.installed() && self.rt.supports_gui();
-                    ui.add_enabled_ui(can_install, |ui| {
+                    let install_id = self.install_id;
+                    let r = ui.add_enabled_ui(can_install, |ui| {
                         ui.menu_button("+ Install", |ui| {
-                            if ui.button("From a package file (.appx, .msix, bundles)…").clicked() {
+                            let first = ui.button("From a package file (.appx, .msix, bundles)…");
+                            // opened from the keyboard or a controller: into the menu
+                            if was_focused.is_some() && was_focused == install_id {
+                                first.request_focus();
+                            }
+                            if first.clicked() {
                                 self.pick(Pick::Package);
                                 ui.close_menu();
                             }
@@ -1176,22 +1197,35 @@ impl Gui {
                                 self.scan_existing();
                                 ui.close_menu();
                             }
-                        });
-                    });
+                        }).response
+                    }).inner;
+                    self.install_id = Some(r.id);
+                    let mut item = |r: &egui::Response| items.push((r.rect.left(), r.id));
+                    item(&r);
                     ui.separator();
                     let mut v = self.settings.view;
-                    ui.selectable_value(&mut v, crate::settings::ViewMode::List, "List");
-                    ui.selectable_value(&mut v, crate::settings::ViewMode::Grid, "Grid");
+                    item(&ui.selectable_value(&mut v, crate::settings::ViewMode::List, "List"));
+                    item(&ui.selectable_value(&mut v, crate::settings::ViewMode::Grid, "Grid"));
                     let mut s = self.settings.sort;
-                    egui::ComboBox::from_id_salt("sort").selected_text(match s {
+                    let sort_id = self.sort_id;
+                    let r = egui::ComboBox::from_id_salt("sort").selected_text(match s {
                         crate::settings::SortBy::Name => "Name",
                         crate::settings::SortBy::LastPlayed => "Last played",
                         crate::settings::SortBy::PlayTime => "Play time",
                     }).width(110.0).show_ui(ui, |ui| {
-                        ui.selectable_value(&mut s, crate::settings::SortBy::Name, "Name");
-                        ui.selectable_value(&mut s, crate::settings::SortBy::LastPlayed, "Last played");
-                        ui.selectable_value(&mut s, crate::settings::SortBy::PlayTime, "Play time");
-                    });
+                        let choices = [(crate::settings::SortBy::Name, "Name"), (crate::settings::SortBy::LastPlayed, "Last played"),
+                                       (crate::settings::SortBy::PlayTime, "Play time")];
+                        let current = s;
+                        for (v, text) in choices {
+                            let r = ui.selectable_value(&mut s, v, text);
+                            // opened from the keyboard or a controller: onto the current choice
+                            if v == current && was_focused.is_some() && was_focused == sort_id {
+                                r.request_focus();
+                            }
+                        }
+                    }).response;
+                    self.sort_id = Some(r.id);
+                    item(&r);
                     if v != self.settings.view || s != self.settings.sort {
                         self.settings.view = v;
                         self.settings.sort = s;
@@ -1202,6 +1236,9 @@ impl Gui {
             ui.add_space(4.0);
             self.banners_ui(ui);
         });
+        self.top_rect = top.response.rect;
+        items.sort_by(|a, b| a.0.total_cmp(&b.0));
+        self.top_items = items.into_iter().map(|(_, id)| id).collect();
     }
 
     fn banners_ui(&mut self, ui: &mut egui::Ui) {
@@ -1391,6 +1428,10 @@ pub fn check(ui: &mut egui::Ui, value: &mut bool, text: impl Into<egui::WidgetTe
 impl Gui {
     /// A clear ring around the widget the keyboard or a controller is on (egui's own mark is faint), over everything.
     fn focus_ring(&self, ctx: &egui::Context) {
+        // egui moves the focus (Tab, arrows in a dialog) at the end of the frame: one more shows where it went
+        if ctx.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Key { .. }))) {
+            ctx.request_repaint();
+        }
         let Some(id) = ctx.memory(|m| m.focused()) else { return };
         if id == egui::Id::new(SEARCH_ID) {
             return; // a text field shows its own
@@ -1404,6 +1445,28 @@ impl Gui {
         let p = ctx.layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::new("focus_ring")));
         p.rect_stroke(rect.expand(2.0), 9.0, egui::Stroke::new(2.0, color), egui::StrokeKind::Outside);
     }
+}
+
+/// What the arrows need to know about a text field to leave it at its ends (see nav.rs): its length in characters, where
+/// its first line ends and its last line starts, and whether Down is the field's own (the search's goes to the results).
+#[derive(Clone, Copy, Default)]
+pub struct TextInfo {
+    pub len: usize,
+    pub first_line_end: usize,
+    pub last_line_start: usize,
+    pub own_down: bool,
+}
+
+/// Note a text field just added, so the arrows can leave it at its ends.
+pub fn text_nav(ui: &egui::Ui, resp: &egui::Response, text: &str) {
+    text_nav_with(ui, resp, text, false)
+}
+
+pub fn text_nav_with(ui: &egui::Ui, resp: &egui::Response, text: &str, own_down: bool) {
+    let len = text.chars().count();
+    let first_line_end = text.chars().position(|c| c == '\n').unwrap_or(len);
+    let last_line_start = text.rfind('\n').map(|b| text[..b].chars().count() + 1).unwrap_or(0);
+    ui.ctx().data_mut(|d| d.insert_temp(resp.id, TextInfo { len, first_line_end, last_line_start, own_down }));
 }
 
 pub(super) const SEARCH_ID: &str = "search";

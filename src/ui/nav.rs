@@ -64,6 +64,9 @@ impl Gui {
         if !raw.focused {
             self.pad_held = None;
         }
+        if !self.top_bar_arrows(ctx, raw) {
+            self.release_arrows(ctx, raw);
+        }
         // in a dialog with nothing focused yet the arrows find nothing to move from: they start at its first control
         if self.dialog.is_some() && ctx.memory(|m| m.focused().is_none()) {
             for e in &mut raw.events {
@@ -82,6 +85,101 @@ impl Gui {
                 *next = now + REPEAT_EVERY;
             }
             ctx.request_repaint_after(next.saturating_duration_since(now));
+        }
+    }
+
+    /// Back from the top bar to the games, the selected one in view (the first result if the search hid it).
+    pub(super) fn back_to_games(&mut self) {
+        let visible: Vec<String> = self.visible_apps().iter().map(|a| a.id()).collect();
+        if !self.selected.as_ref().map(|s| visible.contains(s)).unwrap_or(false) {
+            self.selected = visible.first().cloned();
+        }
+        self.scroll_to_selected = true;
+    }
+
+    /// In the top bar the arrows go along it, left to right as it's laid out (the search's cursor first moves through
+    /// its text), and Down goes back to the games. Done before egui reads the keys, whose own guess at the nearest
+    /// control can land elsewhere. True when the focus is in the top bar.
+    fn top_bar_arrows(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) -> bool {
+        if self.dialog.is_some() || ctx.memory(|m| m.any_popup_open()) {
+            return false;
+        }
+        let Some(f) = ctx.memory(|m| m.focused()) else { return false };
+        let Some(i) = self.top_items.iter().position(|x| *x == f) else { return false };
+        // a text field: only from its ends
+        let cursor = egui::TextEdit::load_state(ctx, f).and_then(|s| s.cursor.char_range()).filter(|r| r.primary == r.secondary).map(|r| r.primary.index);
+        let len = ctx.data(|d| d.get_temp::<super::TextInfo>(f)).map(|t| t.len);
+        // a field just focused has no cursor yet: it goes to the end
+        let cursor = cursor.or(len);
+        let text = egui::TextEdit::load_state(ctx, f).is_some();
+        // each arrow in turn (several can come in one frame); None: back to the games
+        let mut pos = Some(i);
+        let mut moved = false;
+        raw.events.retain(|e| {
+            let egui::Event::Key { key, pressed, modifiers, .. } = e else { return true };
+            if !modifiers.is_none() || !matches!(key, Key::ArrowLeft | Key::ArrowRight | Key::ArrowUp | Key::ArrowDown) {
+                return true;
+            }
+            let Some(p) = pos else { return true }; // already back in the games: the rest are theirs
+            // the search's cursor moves through its text first, until the focus has moved off it
+            let in_text = text && p == i && !moved;
+            let at_start = !in_text || cursor == Some(0);
+            let at_end = !in_text || (cursor.is_some() && cursor == len);
+            let next = match key {
+                Key::ArrowLeft if at_start => Some(p.saturating_sub(1)),
+                Key::ArrowRight if at_end => Some((p + 1).min(self.top_items.len() - 1)),
+                Key::ArrowDown => None,
+                Key::ArrowUp => Some(p),
+                _ => return true, // moves the cursor in the text
+            };
+            if *pressed {
+                pos = next;
+                moved = true;
+            }
+            false
+        });
+        if moved {
+            match pos {
+                Some(p) => ctx.memory_mut(|m| m.request_focus(self.top_items[p])),
+                None => {
+                    ctx.memory_mut(|m| m.surrender_focus(f));
+                    self.back_to_games();
+                }
+            }
+        }
+        true
+    }
+
+    /// A text field claims the arrows (to move its cursor). At its ends they leave it instead, for the nearest control
+    /// that way: Left at its start, Right at its end, Up on its first line, Down on its last. Set before egui reads this
+    /// frame's keys.
+    fn release_arrows(&self, ctx: &egui::Context, raw: &egui::RawInput) {
+        let Some(id) = ctx.memory(|m| m.focused()) else { return };
+        let Some(info) = ctx.data(|d| d.get_temp::<super::TextInfo>(id)) else { return };
+        let Some(state) = egui::TextEdit::load_state(ctx, id) else { return };
+        let Some(r) = state.cursor.char_range() else { return };
+        if r.primary != r.secondary {
+            return; // text is selected: the arrows are for that
+        }
+        let c = r.primary.index;
+        let (mut h, mut v) = (false, false);
+        for e in &raw.events {
+            if let egui::Event::Key { key, pressed: true, modifiers, .. } = e {
+                if !modifiers.is_none() {
+                    continue;
+                }
+                match key {
+                    Key::ArrowLeft if c == 0 => h = true,
+                    Key::ArrowRight if c >= info.len => h = true,
+                    Key::ArrowUp if c <= info.first_line_end => v = true,
+                    Key::ArrowDown if c >= info.last_line_start && !info.own_down => v = true,
+                    _ => {}
+                }
+            }
+        }
+        if h || v {
+            let filter = egui::EventFilter { horizontal_arrows: !h, vertical_arrows: !v, tab: false, escape: false };
+            ctx.memory_mut(|m| m.set_focus_lock_filter(id, filter));
         }
     }
 
@@ -113,16 +211,22 @@ impl Gui {
             ctx.memory_mut(|m| m.request_focus(search_id));
             return;
         }
-        // a text field has the keys
-        if ctx.wants_keyboard_input() {
+        // a text field has the keys (egui's wants_keyboard_input is any focused widget)
+        let focused = ctx.memory(|m| m.focused());
+        if focused.map(|f| egui::TextEdit::load_state(ctx, f).is_some()).unwrap_or(false) {
             return;
         }
-        let focused = ctx.memory(|m| m.focused());
+
         if pad_menu
             || (focused.is_none() && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Space)))
             || ctx.input_mut(|i| i.consume_key(Modifiers::SHIFT, Key::F10))
         {
             self.open_game_menu();
+            return;
+        }
+
+        // a control in the top bar keeps its keys (Enter presses it)
+        if focused.map(|f| self.top_items.contains(&f)).unwrap_or(false) {
             return;
         }
 
@@ -154,6 +258,11 @@ impl Gui {
                 ctx.memory_mut(|m| m.surrender_focus(f));
             }
             let cur = self.selected.as_ref().and_then(|s| ids.iter().position(|i| i == s));
+            // up from the first row: the top bar, at the search
+            if to.is_none() && step == Some(-cols) && cur.map(|c| c < cols as usize).unwrap_or(true) {
+                ctx.memory_mut(|m| m.request_focus(search_id));
+                return;
+            }
             let next = match to {
                 Some(t) => t,
                 None => moved(cur, step.unwrap_or(0), cols as usize, ids.len()),
