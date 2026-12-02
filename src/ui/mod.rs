@@ -181,6 +181,8 @@ pub struct Gui {
     minimized_for_game: bool,
     /// A game started here is running: the window comes to the front when the last game closes.
     played_from_here: bool,
+    /// The focused widget in the last frame.
+    last_focus: Option<egui::Id>,
     shade: [f32; 3],
     ctx: egui::Context,
 }
@@ -277,6 +279,7 @@ impl Gui {
             scroll_to_selected: true,
             minimized_for_game: false,
             played_from_here: false,
+            last_focus: None,
             shade: [128.0; 3],
             ctx,
         };
@@ -1108,6 +1111,11 @@ impl eframe::App for Gui {
         self.fullscreen = fullscreen;
         self.window_state(ctx, maximized, fullscreen);
         self.poll();
+        // the focus moved since the last frame (Tab, the arrows, a click): scroll areas bring it into view (in_view)
+        let focus = ctx.memory(|m| m.focused());
+        let moved = focus.is_some() && focus != self.last_focus;
+        self.last_focus = focus;
+        ctx.data_mut(|d| d.insert_temp(egui::Id::new(FOCUS_MOVED), moved));
         self.ease_shade(ctx);
         self.nav_keys(ctx);
         self.handle_checks();
@@ -1511,6 +1519,27 @@ pub fn text_nav_with(ui: &egui::Ui, resp: &egui::Response, text: &str, own_down:
     let first_line_end = text.chars().position(|c| c == '\n').unwrap_or(len);
     let last_line_start = text.rfind('\n').map(|b| text[..b].chars().count() + 1).unwrap_or(0);
     ui.ctx().data_mut(|d| d.insert_temp(resp.id, TextInfo { len, first_line_end, last_line_start, own_down }));
+}
+
+const FOCUS_MOVED: &str = "focus_moved";
+
+/// Scroll areas the arrows go through have drag_to_scroll off: its drag area takes the keyboard focus (egui's
+/// Sense::drag is focusable), an invisible stop between their controls.
+///
+/// Lay out a scroll area's content, then scroll to the control the keyboard or a controller just moved to, if it's in
+/// there. (egui scrolls to a widget that gains focus mid-frame, but the focus moved by Tab and the arrows changes
+/// between frames, where egui's gained_focus never sees it.) Nested areas each bring it into their own view.
+pub fn in_view<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    let r = add(ui);
+    let ctx = ui.ctx().clone();
+    if ctx.data(|d| d.get_temp::<bool>(egui::Id::new(FOCUS_MOVED))).unwrap_or(false) {
+        if let Some(rect) = ctx.memory(|m| m.focused()).and_then(|f| ctx.read_response(f)).map(|r| r.rect) {
+            if ui.min_rect().contains(rect.center()) {
+                ui.scroll_to_rect(rect.expand(6.0), None);
+            }
+        }
+    }
+    r
 }
 
 pub(super) const SEARCH_ID: &str = "search";
