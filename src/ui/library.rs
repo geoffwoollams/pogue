@@ -56,7 +56,7 @@ impl Gui {
         let area = ctx.available_rect();
         egui::CentralPanel::default().frame(frame).show(ctx, |ui| {
             self.backdrop(ui, area);
-            if !self.rt.installed() {
+            if !self.rt.installed() && self.apps.is_empty() {
                 ui.centered_and_justified(|ui| {
                     ui.label(egui::RichText::new(if self.runtime_job.is_some() { "Setting up wine-uwp: the library appears when it's ready." }
                                                  else { "wine-uwp isn't installed yet." }).size(16.0));
@@ -102,7 +102,8 @@ impl Gui {
         ui.vertical_centered(|ui| {
             ui.add_space(80.0);
             ui.label(egui::RichText::new("No games yet").size(22.0).strong());
-            ui.label("Install a UWP app or game, or add the ones already on this PC.");
+            ui.label("Install a UWP app or game, add a Windows game, or add the UWP games already on this PC. \
+                      Games installed with Steam, Lutris, Heroic and Bottles show here by themselves.");
             ui.add_space(16.0);
             if ui.add(egui::Button::new("Install from a package file (.appx, .msix)…").min_size(egui::vec2(320.0, 32.0))).clicked() {
                 self.pick(super::Pick::Package);
@@ -113,11 +114,18 @@ impl Gui {
             if ui.add(egui::Button::new("Install from an ISO image…").min_size(egui::vec2(320.0, 32.0))).clicked() {
                 self.pick(super::Pick::Iso);
             }
-            if ui.add(egui::Button::new("Look for games already on this PC").min_size(egui::vec2(320.0, 32.0))).clicked() {
+            if ui.add(egui::Button::new("Look for UWP games already on this PC").min_size(egui::vec2(320.0, 32.0))).clicked() {
                 self.scan_existing();
             }
+            ui.add_space(6.0);
+            if ui.add(egui::Button::new("Add a Windows game: run its installer…").min_size(egui::vec2(320.0, 32.0))).clicked() {
+                self.pick(super::Pick::WinInstaller);
+            }
+            if ui.add(egui::Button::new("Add a Windows game: its installed folder…").min_size(egui::vec2(320.0, 32.0))).clicked() {
+                self.pick(super::Pick::WinFolder);
+            }
             ui.add_space(10.0);
-            ui.weak("You can also drop a package file, folder or ISO on this window.");
+            ui.weak("You can also drop a package file, a Windows installer or program, a folder or an ISO on this window.");
         });
     }
 
@@ -229,6 +237,7 @@ impl Gui {
         ui.painter().text(egui::pos2(x, rect.top() + 8.0), egui::Align2::LEFT_TOP, self.title_of(a), egui::FontId::proportional(15.0), ui.visuals().strong_text_color());
         let sub = match self.version_label(a) {
             Some(v) => format!("Version {v} · {}", a.publisher.as_deref().unwrap_or(&a.name)),
+            None if !a.is_uwp() => a.publisher.clone().unwrap_or_default(),
             None => format!("{} · {}", a.publisher.as_deref().unwrap_or(&a.name), a.version.as_deref().unwrap_or("?")),
         };
         ui.painter().text(egui::pos2(x, rect.top() + 29.0), egui::Align2::LEFT_TOP, sub, egui::FontId::proportional(12.0), Color32::GRAY);

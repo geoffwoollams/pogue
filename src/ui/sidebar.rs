@@ -118,6 +118,19 @@ impl Gui {
                 ui.add(egui::Label::new(v).truncate());
                 ui.end_row();
             };
+            if let Some(g) = &app.other {
+                row(ui, "From", if g.is_windows() { "Set up here (Windows game)".into() } else { g.source.label().to_string() });
+                row(ui, "Install size", if app.source.as_ref().map(|s| s.exists()).unwrap_or(false) { install.map(util::human_size).unwrap_or_else(|| "counting…".into()) } else { "?".into() });
+                row(ui, "Last played", if rec.last_played > 0 { util::human_when(rec.last_played) } else { "never here".into() });
+                row(ui, "Play time", util::human_duration(rec.seconds));
+                if let Some(d) = &app.source {
+                    row(ui, "Folder", d.display().to_string());
+                }
+                if let Some(p) = &g.prefix {
+                    row(ui, "Prefix", p.display().to_string());
+                }
+                return;
+            }
             row(ui, "Version", app.version.clone().unwrap_or_else(|| "?".into()));
             row(ui, "Install size", install.map(util::human_size).unwrap_or_else(|| "counting…".into()));
             row(ui, "Saves and settings", if app.data_dir.exists() { saves.map(util::human_size).unwrap_or_else(|| "counting…".into()) } else { "none yet".into() });
@@ -164,7 +177,7 @@ impl Gui {
                     util::open_path(src);
                 }
             }
-            if ui.button("💾 Saves").clicked() {
+            if app.is_uwp() && ui.button("💾 Saves").clicked() {
                 let _ = std::fs::create_dir_all(&app.data_dir);
                 util::open_path(&app.data_dir);
             }
@@ -192,22 +205,26 @@ impl Gui {
 
         // options, per version
         // open or closed for every app alike, remembered in the settings
-        let r = egui::CollapsingHeader::new(if app.slot.is_some() { format!("Options for version {}", app.slot.as_deref().unwrap_or("")) } else { "Options".into() })
-            .open(Some(self.settings.options_open)).show(ui, |ui| self.options_ui(ui, app));
-        if r.header_response.clicked() {
-            self.settings.options_open = !self.settings.options_open;
-            self.settings.save();
+        let windows = app.other_source() == Some(crate::others::Source::Windows);
+        if app.is_uwp() || windows {
+            let r = egui::CollapsingHeader::new(if app.slot.is_some() { format!("Options for version {}", app.slot.as_deref().unwrap_or("")) } else { "Options".into() })
+                .open(Some(self.settings.options_open)).show(ui, |ui| if windows { self.win_options_ui(ui, app, true) } else { self.options_ui(ui, app) });
+            if r.header_response.clicked() {
+                self.settings.options_open = !self.settings.options_open;
+                self.settings.save();
+            }
         }
 
         // launcher and Steam
         let r = egui::CollapsingHeader::new("Launchers").open(Some(self.settings.launchers_open)).show(ui, |ui| {
             let mut launcher = app.launcher.is_some();
             let own = app.home.is_none();
-            if ui.add_enabled(own, super::Check(egui::Checkbox::new(&mut launcher, "In the applications menu and on the desktop")))
+            let text = if app.is_uwp() { "In the applications menu and on the desktop" } else { "In the applications menu" };
+            if ui.add_enabled(own, super::Check(egui::Checkbox::new(&mut launcher, text)))
                 .on_disabled_hover_text("Only the first version of a game has a launcher: add the others to Steam, or start them here").changed() {
                 self.set_launcher(app, launcher);
             }
-            if steam::available() {
+            if steam::available() && app.other_source() != Some(crate::others::Source::Steam) {
                 let in_steam = self.steam_state(app);
                 ui.horizontal(|ui| {
                     if ui.button(if in_steam { "Remove from Steam" } else { "Add to Steam" }).clicked() {
@@ -229,22 +246,30 @@ impl Gui {
             if ui.button("Rename…").clicked() {
                 self.dialog = Some(super::dialogs::Dialog::Rename { name: app.name.clone(), text: self.title_of(app) });
             }
-            if ui.button("Add a version…").on_hover_text("Keep another version of this game ready beside this one").clicked() {
+            if let Some(cmd) = app.other.as_ref().and_then(|g| g.open_launcher.clone().map(|c| (g.source.label(), c))) {
+                if ui.button(format!("Open in {}", cmd.0)).clicked() {
+                    if let Err(e) = crate::others::spawn_detached(&cmd.1) {
+                        self.banner(super::Level::Warning, e);
+                    }
+                }
+            }
+            if app.is_uwp() && ui.button("Add a version…").on_hover_text("Keep another version of this game ready beside this one").clicked() {
                 self.dialog = Some(super::dialogs::Dialog::AddVersionChoice);
             }
-            if ui.add_enabled(!self.is_running(app), egui::Button::new("Export as standalone…"))
+            if app.is_uwp() && ui.add_enabled(!self.is_running(app), egui::Button::new("Export as standalone…"))
                 .on_hover_text("Copy this game, its saves and settings, and Wine into a folder of their own that runs without UWP Launcher: for moving it to another computer")
                 .on_disabled_hover_text("Close the game first")
                 .clicked() {
                 let block_net = self.options_for(app).2.block_net;
                 self.dialog = Some(super::dialogs::Dialog::Export { app: app.clone(), saves: true, block_net });
             }
-            if ui.add_enabled(app.source.is_some(), egui::Button::new("Export to .appx…"))
+            if app.is_uwp() && ui.add_enabled(app.source.is_some(), egui::Button::new("Export to .appx…"))
                 .on_hover_text("Pack the game into one package file again, with the frameworks it uses, to keep or install elsewhere")
                 .clicked() {
                 self.dialog = Some(super::dialogs::export_appx(app));
             }
-            if ui.button("Uninstall…").clicked() {
+            let remove = if app.other_source() == Some(crate::others::Source::Windows) { "Remove…" } else { "Uninstall…" };
+            if ui.button(remove).clicked() {
                 self.dialog = Some(super::dialogs::uninstall(self, app));
             }
             if ui.button("☰ All actions").on_hover_text("Everything for this game in one menu (Space, or X on a controller)").clicked() {
