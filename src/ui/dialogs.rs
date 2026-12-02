@@ -251,7 +251,14 @@ impl Gui {
                     }).inner
                 })
             }
-            Dialog::Settings { custom, use_custom } => modal(ctx, "settings", 520.0, |ui| self.settings_dialog(ui, custom, use_custom)),
+            Dialog::Settings { custom, use_custom } => {
+                let close = modal(ctx, "settings", 520.0, |ui| self.settings_dialog(ui, custom, use_custom));
+                // Escape: what was ticked is kept (a runtime folder typed in only takes with Done)
+                if close {
+                    self.settings.save();
+                }
+                close
+            }
             Dialog::SelfInstall => modal(ctx, "selfinstall", 440.0, |ui| {
                 ui.heading("Install UWP Launcher?");
                 ui.label("This puts UWP Launcher in your applications menu under Games, and makes it open .appx and .msix files. \
@@ -660,82 +667,97 @@ impl Gui {
     }
 
     fn settings_dialog(&mut self, ui: &mut egui::Ui, custom: &mut String, use_custom: &mut bool) -> Outcome {
-        ui.heading("Settings");
-        ui.label(RichText::new("wine-uwp").strong());
-        ui.radio_value(use_custom, false, format!("Managed by UWP Launcher ({})", paths::managed_runtime().display()));
-        ui.radio_value(use_custom, true, "A folder of my own (a git checkout with its own build), never updated:");
-        ui.add_enabled_ui(*use_custom, |ui| {
+        // a close button at the top right, as Done
+        let close = ui.horizontal(|ui| {
+            ui.heading("Settings");
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| super::close_button(ui, "Close the settings").clicked()).inner
+        }).inner;
+        if close {
+            return self.settings_done(custom, use_custom);
+        }
+        // the rest scrolls when the window is too low for it, with Done always in sight below
+        let max_h = (ui.ctx().screen_rect().height() - 150.0).max(120.0);
+        egui::ScrollArea::vertical().max_height(max_h).auto_shrink([false, true]).id_salt("settings_scroll").show(ui, |ui| {
+            ui.label(RichText::new("wine-uwp").strong());
+            ui.radio_value(use_custom, false, format!("Managed by UWP Launcher ({})", paths::managed_runtime().display()));
+            ui.radio_value(use_custom, true, "A folder of my own (a git checkout with its own build), never updated:");
+            ui.add_enabled_ui(*use_custom, |ui| {
+                ui.horizontal(|ui| {
+                    let r = ui.add(egui::TextEdit::singleline(custom).desired_width(360.0).hint_text("~/src/wine-uwp"));
+                    super::text_nav(ui, &r, custom);
+                    if ui.button("Browse…").clicked() {
+                        self.pick(Pick::RuntimeFolder);
+                    }
+                });
+            });
+            ui.label(format!("In use: {} ({})", self.rt.dir.display(), self.rt_version.clone().unwrap_or_else(|| "not installed".into())));
+            super::check(ui, &mut self.settings.auto_update_runtime, "Install wine-uwp updates automatically");
+            ui.add_space(6.0);
+            self.file_types_settings(ui);
+            ui.label(RichText::new("Appearance").strong());
+            let before = self.settings.theme;
             ui.horizontal(|ui| {
-                let r = ui.add(egui::TextEdit::singleline(custom).desired_width(360.0).hint_text("~/src/wine-uwp"));
-                super::text_nav(ui, &r, custom);
-                if ui.button("Browse…").clicked() {
-                    self.pick(Pick::RuntimeFolder);
+                ui.radio_value(&mut self.settings.theme, crate::settings::Theme::System, "Follow the desktop");
+                ui.radio_value(&mut self.settings.theme, crate::settings::Theme::Light, "Light");
+                ui.radio_value(&mut self.settings.theme, crate::settings::Theme::Dark, "Dark");
+            });
+            if before != self.settings.theme {
+                super::apply_theme(ui.ctx(), self.settings.theme);
+                self.settings.save();
+            }
+            ui.add_space(6.0);
+            ui.label(RichText::new("UWP Launcher").strong());
+            super::check(ui, &mut self.settings.auto_update_self, "Install new versions of UWP Launcher and restart into them");
+            ui.weak("Off: you're asked first. Updates happen when UWP Launcher (or a game from its launchers) starts.");
+            super::check(ui, &mut self.settings.show_hidden, "Show hidden apps in the library");
+            super::check(ui, &mut self.settings.minimize_while_playing, "Minimise while a game runs")
+                .on_hover_text("Off, UWP Launcher stays behind the game, with no glimpse of the desktop while it starts or closes. \
+                                Either way it comes to the front again when the game closes.");
+            super::check(ui, &mut self.settings.fullscreen_games, "Start games fullscreen while UWP Launcher is fullscreen")
+                .on_hover_text("Whatever a game's own \"Run in a window\" says. Menu launchers and Steam still use the game's own setting.");
+            ui.label(format!("Version {}", selfinstall::VERSION));
+            ui.horizontal(|ui| {
+                if selfinstall::is_installed() {
+                    if ui.button("Remove UWP Launcher from this computer…").clicked() {
+                        self.dialog = Some(Dialog::ConfirmRemoveSelf);
+                    }
+                } else if ui.button("Install to the applications menu").clicked() {
+                    self.dialog = Some(Dialog::SelfInstall);
                 }
             });
         });
-        ui.label(format!("In use: {} ({})", self.rt.dir.display(), self.rt_version.clone().unwrap_or_else(|| "not installed".into())));
-        super::check(ui, &mut self.settings.auto_update_runtime, "Install wine-uwp updates automatically");
-        ui.add_space(6.0);
-        self.file_types_settings(ui);
-        ui.label(RichText::new("Appearance").strong());
-        let before = self.settings.theme;
-        ui.horizontal(|ui| {
-            ui.radio_value(&mut self.settings.theme, crate::settings::Theme::System, "Follow the desktop");
-            ui.radio_value(&mut self.settings.theme, crate::settings::Theme::Light, "Light");
-            ui.radio_value(&mut self.settings.theme, crate::settings::Theme::Dark, "Dark");
-        });
-        if before != self.settings.theme {
-            super::apply_theme(ui.ctx(), self.settings.theme);
-            self.settings.save();
-        }
-        ui.add_space(6.0);
-        ui.label(RichText::new("UWP Launcher").strong());
-        super::check(ui, &mut self.settings.auto_update_self, "Install new versions of UWP Launcher and restart into them");
-        ui.weak("Off: you're asked first. Updates happen when UWP Launcher (or a game from its launchers) starts.");
-        super::check(ui, &mut self.settings.show_hidden, "Show hidden apps in the library");
-        super::check(ui, &mut self.settings.minimize_while_playing, "Minimise while a game runs")
-            .on_hover_text("Off, UWP Launcher stays behind the game, with no glimpse of the desktop while it starts or closes. \
-                            Either way it comes to the front again when the game closes.");
-        super::check(ui, &mut self.settings.fullscreen_games, "Start games fullscreen while UWP Launcher is fullscreen")
-            .on_hover_text("Whatever a game's own \"Run in a window\" says. Menu launchers and Steam still use the game's own setting.");
-        ui.label(format!("Version {}", selfinstall::VERSION));
-        ui.horizontal(|ui| {
-            if selfinstall::is_installed() {
-                if ui.button("Remove UWP Launcher from this computer…").clicked() {
-                    self.dialog = Some(Dialog::ConfirmRemoveSelf);
-                }
-            } else if ui.button("Install to the applications menu").clicked() {
-                self.dialog = Some(Dialog::SelfInstall);
-            }
-        });
         ui.add_space(8.0);
-        let r = ui.horizontal(|ui| {
+        ui.horizontal(|ui| {
             if ui.button(RichText::new("Done").strong()).clicked() {
-                let new_custom = if *use_custom && !custom.trim().is_empty() {
-                    let c = custom.trim();
-                    let p = if let Some(rest) = c.strip_prefix("~/") { paths::home().join(rest) } else { PathBuf::from(c) };
-                    if !p.join("scripts/run-app.sh").is_file() {
-                        self.banner(Level::Warning, format!("{} has no scripts/run-app.sh: is it a wine-uwp folder?", p.display()));
-                        return Outcome::Keep;
-                    }
-                    Some(p)
-                } else {
-                    None
-                };
-                let changed = new_custom != self.settings.custom_runtime;
-                self.settings.custom_runtime = new_custom;
-                self.settings.save();
-                if changed {
-                    self.rt = crate::runtime::Runtime::current(&self.settings);
-                    self.apps.clear();
-                    self.reload_apps(None);
-                    self.start_checks();
-                }
-                return Outcome::Close;
+                return self.settings_done(custom, use_custom);
             }
             Outcome::Keep
-        });
-        r.inner
+        }).inner
+    }
+
+    /// Done (or the close button): the runtime folder chosen is checked and used, and everything saved.
+    fn settings_done(&mut self, custom: &mut String, use_custom: &mut bool) -> Outcome {
+        let new_custom = if *use_custom && !custom.trim().is_empty() {
+            let c = custom.trim();
+            let p = if let Some(rest) = c.strip_prefix("~/") { paths::home().join(rest) } else { PathBuf::from(c) };
+            if !p.join("scripts/run-app.sh").is_file() {
+                self.banner(Level::Warning, format!("{} has no scripts/run-app.sh: is it a wine-uwp folder?", p.display()));
+                return Outcome::Keep;
+            }
+            Some(p)
+        } else {
+            None
+        };
+        let changed = new_custom != self.settings.custom_runtime;
+        self.settings.custom_runtime = new_custom;
+        self.settings.save();
+        if changed {
+            self.rt = crate::runtime::Runtime::current(&self.settings);
+            self.apps.clear();
+            self.reload_apps(None);
+            self.start_checks();
+        }
+        Outcome::Close
     }
 }
 
