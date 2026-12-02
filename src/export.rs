@@ -116,6 +116,8 @@ pub fn run(ctx: &Ctx, rt: &Runtime, req: Request) -> Result<PathBuf, String> {
         }
         ctx.step("Writing start.sh and game.conf");
         plan.finish(&staging).map_err(|e| e.to_string())?;
+        ctx.step("Registering the game in its prefix");
+        plan.register(ctx, &staging)?;
         let left = symlinks_in(&staging);
         if let Some(l) = left.first() {
             return Err(format!("a symlink was left in the export: {} (a bug in UWP Launcher)", l.display()));
@@ -343,6 +345,53 @@ impl Plan {
         Act::Copy
     }
 
+    /// Register the app's classes again in the copied prefix (its uwp-<package>.reg, as setup-prefix.sh does, in the
+    /// 32-bit view too when there is one), with the copy's own Wine: classes several apps register name whichever was set
+    /// up last, which may be another app's folder. Then take out what that run of Wine wrote about this computer.
+    fn register(&self, ctx: &Ctx, out: &Path) -> Result<(), String> {
+        let prefix = out.join("prefix");
+        let reg = format!("C:\\uwp-{}.reg", self.name);
+        if !prefix.join("drive_c").join(format!("uwp-{}.reg", self.name)).is_file() {
+            return Ok(());
+        }
+        let bin = out.join("wine-uwp/bin");
+        let wine = |args: &[&str]| -> Result<(), String> {
+            let mut c = Command::new(bin.join("wine"));
+            c.args(args)
+                .env("WINEPREFIX", &prefix)
+                .env("WINEARCH", "win64")
+                .env("WINEDEBUG", "-all")
+                .env("WINEDLLOVERRIDES", "mscoree,mshtml=d")
+                .env("USER", DEFAULT_USER)
+                .env("LOGNAME", DEFAULT_USER)
+                .stdin(std::process::Stdio::null())
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null());
+            match c.status() {
+                Ok(s) if s.success() => Ok(()),
+                Ok(s) => Err(format!("registering {} in the copy failed (regedit: {s})", self.name)),
+                Err(e) => Err(format!("couldn't run the copy's Wine: {e}")),
+            }
+        };
+        wine(&["regedit", "/S", &reg])?;
+        if prefix.join("drive_c/windows/syswow64/regedit.exe").is_file() {
+            wine(&["C:\\windows\\syswow64\\regedit.exe", "/S", &reg])?;
+        }
+        let _ = Command::new(bin.join("wineserver")).arg("-w").env("WINEPREFIX", &prefix).status();
+        let _ = std::fs::remove_dir_all(prefix.join("dosdevices"));
+        for f in ["system.reg", "user.reg", "userdef.reg"] {
+            let p = prefix.join(f);
+            if let Ok(text) = std::fs::read_to_string(&p) {
+                let clean = without_host_paths(&text, &self.home);
+                if clean != text {
+                    std::fs::write(&p, clean).map_err(|e| format!("couldn't write {}: {e}", p.display()))?;
+                }
+            }
+        }
+        ctx.line(format!("Registered {} in the copy's prefix", self.name));
+        Ok(())
+    }
+
     fn finish(&self, out: &Path) -> std::io::Result<()> {
         let start = out.join("start.sh");
         std::fs::write(&start, START_SH)?;
@@ -545,9 +594,19 @@ fn symlinks_in(dir: &Path) -> Vec<PathBuf> {
 }
 
 /// system.reg with the WinRT classes of other packages left out: setup-prefix.sh registers each app's under
-/// Software\Wine\WindowsRuntime\Packages\<package> (in Wow6432Node too, for x86 apps).
+/// Software\Wine\WindowsRuntime\Packages\<package> (in Wow6432Node too, for x86 apps). Values naming a file of another
+/// package (C:\UWP\<other>\...) go too: a COM class several apps carry (the Xbox Live SDK's) is registered to the
+/// one set up last, a folder the export doesn't have; Plan::register registers this app's own again.
 fn only_package_classes(reg: &str, name: &str) -> String {
     const MARK: &str = "\\\\WindowsRuntime\\\\Packages\\\\";
+    const UWP: &str = "C:\\\\UWP\\\\";
+    let other_package_file = |line: &str| {
+        (line.starts_with('"') || line.starts_with('@'))
+            && line.match_indices(UWP).any(|(i, _)| {
+                let pkg = line[i + UWP.len()..].split(['\\', '"']).next().unwrap_or("");
+                !pkg.is_empty() && !pkg.eq_ignore_ascii_case(name)
+            })
+    };
     let mut out = String::with_capacity(reg.len());
     let mut keep = true;
     for line in reg.split_inclusive('\n') {
@@ -561,7 +620,7 @@ fn only_package_classes(reg: &str, name: &str) -> String {
                 None => true,
             };
         }
-        if keep {
+        if keep && !other_package_file(line) {
             out.push_str(line);
         }
     }
@@ -800,8 +859,11 @@ mod tests {
         let reg = "WINE REGISTRY Version 2\n\n[Software\\\\Wine\\\\WindowsRuntime\\\\Packages\\\\A.Game\\\\ActivatableClassId\\\\X] 1\n\"DllPath\"=\"a.dll\"\n\n\
                    [Software\\\\Wine\\\\WindowsRuntime\\\\Packages\\\\B.Game\\\\ActivatableClassId\\\\Y] 1\n\"DllPath\"=\"b.dll\"\n\n\
                    [Software\\\\Wow6432Node\\\\Wine\\\\WindowsRuntime\\\\Packages\\\\B.Game] 1\n\n\
-                   [Software\\\\Microsoft\\\\Other] 1\n\"V\"=\"1\"\n";
+                   [Software\\\\Microsoft\\\\Other] 1\n\"V\"=\"1\"\n\n\
+                   [Software\\\\Classes\\\\CLSID\\\\{1}\\\\InprocServer32] 1\n@=\"C:\\\\UWP\\\\B.Game\\\\Microsoft.Xbox.dll\"\n\"ThreadingModel\"=\"Both\"\n\n\
+                   [Software\\\\Classes\\\\CLSID\\\\{2}\\\\InprocServer32] 1\n@=\"C:\\\\UWP\\\\A.Game\\\\own.dll\"\n";
         let out = only_package_classes(reg, "A.Game");
+        assert!(!out.contains("Microsoft.Xbox.dll") && out.contains("ThreadingModel") && out.contains("own.dll"));
         assert!(out.contains("a.dll"));
         assert!(!out.contains("b.dll") && !out.contains("B.Game"));
         assert!(out.contains("Microsoft\\\\Other") && out.contains("\"V\"=\"1\""));
