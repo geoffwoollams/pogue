@@ -16,9 +16,9 @@ impl Gui {
             let top = super::tint::mix(v.panel_fill, s, k);
             let wash = egui::Rect::from_min_max(panel.min, egui::pos2(panel.right(), panel.top() + 620.0));
             super::tint::gradient(&ui.painter().with_clip_rect(panel), wash, top, super::tint::mix(v.panel_fill, s, k * 0.7), v.panel_fill, 0.45, 0.35);
-            egui::ScrollArea::vertical().auto_shrink([false; 2]).show(ui, |ui| {
+            egui::ScrollArea::vertical().drag_to_scroll(false).auto_shrink([false; 2]).show(ui, |ui| super::in_view(ui, |ui| {
                 self.sidebar_body(ui, &app);
-            });
+            }));
         });
     }
 

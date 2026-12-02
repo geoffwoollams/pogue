@@ -39,6 +39,26 @@ fn moved(cur: Option<usize>, step: isize, cols: usize, len: usize) -> usize {
     }
 }
 
+/// For a text field: is its cursor at the end an arrow leaves it by (Left at its start, Right at its end, Up on its
+/// first line, Down on its last)? None when it isn't a text field (or isn't known: see TextInfo).
+fn text_edge(ctx: &egui::Context, id: egui::Id, key: Key) -> Option<bool> {
+    let info = ctx.data(|d| d.get_temp::<super::TextInfo>(id))?;
+    let state = egui::TextEdit::load_state(ctx, id)?;
+    // a field just focused has no cursor yet: it goes to the end
+    let c = match state.cursor.char_range() {
+        Some(r) if r.primary != r.secondary => return Some(false), // text is selected: the arrows are for that
+        Some(r) => r.primary.index,
+        None => info.len,
+    };
+    Some(match key {
+        Key::ArrowLeft => c == 0,
+        Key::ArrowRight => c >= info.len,
+        Key::ArrowUp => c <= info.first_line_end,
+        Key::ArrowDown => c >= info.last_line_start && !info.own_down,
+        _ => false,
+    })
+}
+
 impl Gui {
     /// What the controllers did since the last frame, as keys (only while the window has the focus: a game being
     /// played has the controller then).
@@ -64,20 +84,26 @@ impl Gui {
         if !raw.focused {
             self.pad_held = None;
         }
-        if !self.top_bar_arrows(ctx, raw) {
-            self.release_arrows(ctx, raw);
-        }
-        // in a dialog with nothing focused yet the arrows find nothing to move from: they start at its first control
-        if self.dialog.is_some() && ctx.memory(|m| m.focused().is_none()) {
+        if self.dialog.is_some() {
+            // in a dialog (the game menu too) the arrows go through its controls in the order they're shown, as Tab
+            // does: Down and Right to the next, Up and Left to the one before. egui's own guess at the nearest control
+            // that way can skip around. A text field keeps the arrows that move its cursor.
+            let focused = ctx.memory(|m| m.focused());
             for e in &mut raw.events {
                 if let egui::Event::Key { key, modifiers, .. } = e {
-                    let back = matches!(key, Key::ArrowUp | Key::ArrowLeft);
-                    if matches!(key, Key::ArrowUp | Key::ArrowLeft | Key::ArrowDown | Key::ArrowRight) {
-                        *key = Key::Tab;
-                        modifiers.shift = back;
+                    if !modifiers.is_none() || !matches!(key, Key::ArrowUp | Key::ArrowLeft | Key::ArrowDown | Key::ArrowRight) {
+                        continue;
                     }
+                    if focused.and_then(|f| text_edge(ctx, f, *key)) == Some(false) {
+                        continue;
+                    }
+                    let back = matches!(key, Key::ArrowUp | Key::ArrowLeft);
+                    *key = Key::Tab;
+                    modifiers.shift = back;
                 }
             }
+        } else if !self.top_bar_arrows(ctx, raw) {
+            self.release_arrows(ctx, raw);
         }
         if let Some((d, next)) = &mut self.pad_held {
             if now >= *next {
@@ -155,25 +181,14 @@ impl Gui {
     /// frame's keys.
     fn release_arrows(&self, ctx: &egui::Context, raw: &egui::RawInput) {
         let Some(id) = ctx.memory(|m| m.focused()) else { return };
-        let Some(info) = ctx.data(|d| d.get_temp::<super::TextInfo>(id)) else { return };
-        let Some(state) = egui::TextEdit::load_state(ctx, id) else { return };
-        let Some(r) = state.cursor.char_range() else { return };
-        if r.primary != r.secondary {
-            return; // text is selected: the arrows are for that
-        }
-        let c = r.primary.index;
         let (mut h, mut v) = (false, false);
         for e in &raw.events {
             if let egui::Event::Key { key, pressed: true, modifiers, .. } = e {
-                if !modifiers.is_none() {
-                    continue;
-                }
-                match key {
-                    Key::ArrowLeft if c == 0 => h = true,
-                    Key::ArrowRight if c >= info.len => h = true,
-                    Key::ArrowUp if c <= info.first_line_end => v = true,
-                    Key::ArrowDown if c >= info.last_line_start && !info.own_down => v = true,
-                    _ => {}
+                if modifiers.is_none() && text_edge(ctx, id, *key) == Some(true) {
+                    match key {
+                        Key::ArrowLeft | Key::ArrowRight => h = true,
+                        _ => v = true,
+                    }
                 }
             }
         }
