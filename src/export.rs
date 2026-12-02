@@ -122,6 +122,8 @@ struct Plan {
     build: PathBuf,
     icon: Option<PathBuf>,
     game_conf: String,
+    /// Wine's 32-bit side (lib/wine/i386-windows, the prefix's syswow64): only for a game with 32-bit programs.
+    needs_32bit: bool,
 }
 
 impl Plan {
@@ -160,6 +162,7 @@ impl Plan {
             wine: rt.wine_version(),
         }, conf.as_deref().unwrap_or(""), &conf_vars, &opts);
         let icon = [&app.square_image, &app.icon].into_iter().flatten().find(|p| p.is_file()).cloned();
+        let needs_32bit = has_32bit_programs(&app.app_dir);
         Ok(Plan {
             name: app.name.clone(),
             family,
@@ -171,7 +174,10 @@ impl Plan {
             wine: rt.build_dir().join("wine-root/usr/local"),
             build: rt.build_dir(),
             icon,
-            game_conf,
+            game_conf: if needs_32bit { game_conf } else {
+                game_conf + "# Wine's 32-bit side is left out: this game has no 32-bit programs (an installer's uninstaller aside).\n"
+            },
+            needs_32bit,
         })
     }
 
@@ -196,7 +202,10 @@ impl Plan {
         let no_dev = |rel: &Path, _: &Path| {
             if rel.extension().map(|x| x == "a").unwrap_or(false) { Act::Skip } else { Act::Copy }
         };
-        c.tree(&self.wine.join("lib"), &out.join("lib"), &no_dev)?;
+        let no32 = !self.needs_32bit;
+        c.tree(&self.wine.join("lib"), &out.join("lib"), &|rel, abs| {
+            if no32 && (rel == Path::new("wine/i386-windows") || rel == Path::new("wine/i386-unix")) { Act::Skip } else { no_dev(rel, abs) }
+        })?;
         let share = self.wine.join("share");
         c.mkdir(&out.join("share"))?;
         for e in std::fs::read_dir(&share)?.flatten() {
@@ -270,7 +279,8 @@ impl Plan {
                     c.tree(&path, &out.join(&n), &|rel, abs| {
                         if skip.contains(abs) {
                             Act::Skip
-                        } else if windows && rel.as_os_str().eq_ignore_ascii_case("temp") {
+                        } else if windows && (rel.as_os_str().eq_ignore_ascii_case("temp")
+                            || (!self.needs_32bit && rel.as_os_str().eq_ignore_ascii_case("syswow64"))) {
                             Act::Empty
                         } else {
                             Act::Copy
@@ -453,6 +463,31 @@ impl<'a> Copier<'a> {
     }
 }
 
+/// Does the package (C:\UWP\<package>, links followed) have a 32-bit (x86) program? Uninstallers don't count: the
+/// Inno Setup unins000.exe a disc's installer leaves beside a 64-bit game never runs in it.
+fn has_32bit_programs(app_dir: &Path) -> bool {
+    let mut stack = vec![app_dir.to_path_buf()];
+    let mut seen = HashSet::new();
+    while let Some(d) = stack.pop() {
+        let Ok(m) = std::fs::metadata(&d) else { continue };
+        if !seen.insert((m.dev(), m.ino())) {
+            continue;
+        }
+        for e in std::fs::read_dir(&d).into_iter().flatten().flatten() {
+            let p = e.path();
+            let name = e.file_name().to_string_lossy().to_lowercase();
+            let Ok(m) = std::fs::metadata(&p) else { continue };
+            if m.is_dir() {
+                stack.push(p);
+            } else if name.ends_with(".exe") && !name.starts_with("unins") && !name.contains("uninstall")
+                && crate::iso::pe_is_32bit(&p) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
 fn free_space(p: &Path) -> Option<u64> {
     use std::os::unix::ffi::OsStrExt;
     let c = std::ffi::CString::new(p.as_os_str().as_bytes()).ok()?;
@@ -500,8 +535,9 @@ fn only_package_classes(reg: &str, name: &str) -> String {
 }
 
 /// A registry file without what Wine keeps about this computer, which it makes again when it starts: the
-/// [Volatile Environment] (the Linux user and host name), and values naming files in the home folder (the fonts in
-/// ~/.fonts, the menu entries made for file types, the installer cache in ~/.cache/wine; a source build's own fonts).
+/// [Volatile Environment] (the Linux user and host name), its font list (paths to every font on the computer, ~/.fonts
+/// too), values naming files in the home folder (menu entries made for file types, the installer cache in
+/// ~/.cache/wine), and the host name. start.sh does the same before and after each run.
 fn without_host_paths(reg: &str, home: &Path) -> String {
     let home = home.to_string_lossy().trim_end_matches('/').to_string();
     if home.is_empty() {
@@ -515,12 +551,21 @@ fn without_host_paths(reg: &str, home: &Path) -> String {
         })
     };
     let mut out = String::with_capacity(reg.len());
-    let mut keep = true;
+    let (mut keep, mut fonts) = (true, false);
     for line in reg.split_inclusive('\n') {
         if line.starts_with('[') {
-            keep = !line.starts_with("[Volatile Environment]");
+            let key = line.rsplit_once(']').map(|(k, _)| k).unwrap_or(line);
+            keep = key != "[Volatile Environment";
+            fonts = key.ends_with("\\\\Fonts") || key.ends_with("\\\\External Fonts");
         }
-        if keep && !(line.starts_with('"') && names_home(line)) {
+        if !keep || (line.starts_with('"') && (names_home(line) || (fonts && line.contains("Z:\\\\")))) {
+            continue;
+        }
+        if line.starts_with("\"ComputerName\"=\"") {
+            out.push_str("\"ComputerName\"=\"UWP-GAME\"\n");
+        } else if line.starts_with("\"Hostname\"=\"") {
+            out.push_str("\"Hostname\"=\"uwp-game\"\n");
+        } else {
             out.push_str(line);
         }
     }
@@ -627,6 +672,7 @@ fn game_conf(info: &GameInfo, conf: &str, conf_vars: &BTreeMap<String, String>, 
     add_dlc(conf_vars.get("WINE_APP_STORE_PACKAGES").map(String::as_str).unwrap_or(""));
     add_dlc(&opts.dlc);
     let offline = opts.offline || conf_vars.get("WINE_UWP_OFFLINE").map(|v| v == "1").unwrap_or(false);
+    let mut block_net = conf_vars.get("WINE_UWP_BLOCK_NET").map(|v| v == "1").unwrap_or(false);
     let mut gamertag = String::new();
     // the rest: the conf's variables, then the app's own (which win, as run-app.sh sources its settings file last)
     let mut vars: Vec<(String, String)> = Vec::new();
@@ -635,7 +681,7 @@ fn game_conf(info: &GameInfo, conf: &str, conf_vars: &BTreeMap<String, String>, 
         vars.push((k.to_string(), v));
     };
     for (k, v) in conf_vars {
-        if !matches!(k.as_str(), "WINE_APP_STORE_PACKAGES" | "WINE_UWP_OFFLINE" | "USER" | "PREFIX" | "HOME" | "PATH")
+        if !matches!(k.as_str(), "WINE_APP_STORE_PACKAGES" | "WINE_UWP_OFFLINE" | "WINE_UWP_BLOCK_NET" | "USER" | "PREFIX" | "HOME" | "PATH")
             && !(k == "WINEDLLOVERRIDES" && v == "@WINEDLLOVERRIDES@") {
             set(k, conf_value(v));
         }
@@ -648,6 +694,8 @@ fn game_conf(info: &GameInfo, conf: &str, conf_vars: &BTreeMap<String, String>, 
         }
         if k == "WINE_UWP_GAMERTAG" {
             gamertag = v.trim().to_string();
+        } else if k == "WINE_UWP_BLOCK_NET" {
+            block_net = v.trim() == "1";
         } else {
             set(k, util::shell_quote(v.trim()));
         }
@@ -666,7 +714,8 @@ fn game_conf(info: &GameInfo, conf: &str, conf_vars: &BTreeMap<String, String>, 
     o += "# ---- Options (1 = on, 0 = off) ----\n";
     o += &format!("WINDOWED={}     # in a window rather than fullscreen\n", bit(opts.windowed));
     o += &format!("FPS_HUD={}      # DXVK's frame rate counter\n", bit(opts.dxvk_hud));
-    o += &format!("OFFLINE={}      # tell the game there's no internet connection\n", bit(offline));
+    o += &format!("OFFLINE={}      # tell the game there's no internet connection (it can still connect)\n", bit(offline));
+    o += &format!("BLOCK_NET={}    # really cut it off: no network beyond this computer (LAN games too)\n", bit(block_net));
     o += &format!("MANGOHUD={}     # the MangoHud overlay, when MangoHud is installed\n", bit(opts.mangohud));
     o += &format!("GAMEMODE={}     # GameMode, when it is installed\n\n", bit(opts.gamemode));
     o += "# ---- Add-ons (DLC) ----\n";
@@ -729,11 +778,32 @@ mod tests {
 
     #[test]
     fn registry_without_host_paths() {
-        let reg = "[Volatile Environment] 1\n\"USERNAME\"=\"geoff\"\n\n[Software\\\\Fonts] 1\n\"Roboto\"=\"Z:\\\\home\\\\geoff\\\\.fonts\\\\r.ttf\"\n\"Arial\"=\"arial.ttf\"\n\"Other\"=\"Z:\\\\home\\\\geoffrey\\\\x\"\n\"Src\"=\"\\\\\\\\?\\\\Z:\\\\home\\\\geoff\\\\.cache\\\\wine\\\\\"\n";
+        let reg = "[Volatile Environment] 1\n\"USERNAME\"=\"geoff\"\n\n[Software\\\\Wine\\\\Fonts\\\\External Fonts] 1\n\"DejaVu\"=\"Z:\\\\usr\\\\share\\\\fonts\\\\d.ttf\"\n\n[System\\\\ComputerName] 1\n\"ComputerName\"=\"THIN\"\n\n[Software\\\\Other] 1\n\"Roboto\"=\"Z:\\\\home\\\\geoff\\\\.fonts\\\\r.ttf\"\n\"Arial\"=\"arial.ttf\"\n\"Other\"=\"Z:\\\\home\\\\geoffrey\\\\x\"\n\"Src\"=\"\\\\\\\\?\\\\Z:\\\\home\\\\geoff\\\\.cache\\\\wine\\\\\"\n";
         let out = without_host_paths(reg, Path::new("/home/geoff"));
         assert!(!out.contains("USERNAME") && !out.contains("Volatile"));
+        assert!(!out.contains("d.ttf") && !out.contains("THIN") && out.contains("\"ComputerName\"=\"UWP-GAME\""));
         assert!(!out.contains("r.ttf") && !out.contains(".cache"));
         assert!(out.contains("arial.ttf") && out.contains("geoffrey") && out.contains("[Software"));
+    }
+
+    #[test]
+    fn detects_32bit_programs() {
+        let d = std::env::temp_dir().join(format!("export-pe-{}", std::process::id()));
+        std::fs::create_dir_all(d.join("bin")).unwrap();
+        let pe = |path: &Path, machine: u16| {
+            let mut b = vec![0u8; 0x100];
+            b[..2].copy_from_slice(b"MZ");
+            b[0x3c] = 0x80;
+            b[0x80..0x84].copy_from_slice(b"PE\0\0");
+            b[0x84..0x86].copy_from_slice(&machine.to_le_bytes());
+            std::fs::write(path, b).unwrap();
+        };
+        pe(&d.join("bin/Game.exe"), 0x8664);
+        pe(&d.join("unins000.exe"), 0x14c);
+        assert!(!has_32bit_programs(&d));
+        pe(&d.join("bin/Helper.EXE"), 0x14c);
+        assert!(has_32bit_programs(&d));
+        std::fs::remove_dir_all(&d).unwrap();
     }
 
     #[test]
@@ -794,6 +864,8 @@ mod tests {
         std::fs::write(pkg.join("Assets/logo.png"), "png").unwrap();
         std::fs::write(slot.join("LocalState/save.dat"), "save").unwrap();
         std::fs::write(dc.join("windows/system32/dxgi.dll"), "dll").unwrap();
+        std::fs::create_dir_all(dc.join("windows/syswow64")).unwrap();
+        std::fs::write(dc.join("windows/syswow64/kernel32.dll"), "dll32").unwrap();
         std::fs::write(dc.join("Games/Other/big.bin"), "other").unwrap();
         std::fs::write(user.join("AppData/Local/Temp/junk"), "j").unwrap();
         std::fs::write(dc.join("uwp-A.Game.reg"), "a").unwrap();
@@ -808,7 +880,7 @@ mod tests {
         let plan = Plan {
             name: "A.Game".into(), family: "A.Game_x".into(), prefix: prefix.clone(), app_dir: dc.join("UWP/A.Game"),
             src_user: "me".into(), home: home.clone(), skip_dirs: [dc.join("Games/Other")].into_iter().collect(),
-            wine: PathBuf::new(), build: PathBuf::new(), icon: None, game_conf: String::new(),
+            wine: PathBuf::new(), build: PathBuf::new(), icon: None, game_conf: String::new(), needs_32bit: false,
         };
         let out = root.join("out");
         let mut count = Copier::counting();
@@ -830,6 +902,7 @@ mod tests {
         assert!(!odc.join("Games/Other").exists());
         assert!(odc.join("uwp-A.Game.reg").exists() && !odc.join("uwp-B.Game.reg").exists());
         assert!(odc.join("windows/system32/dxgi.dll").exists());
+        assert!(odc.join("windows/syswow64").is_dir() && !odc.join("windows/syswow64/kernel32.dll").exists());
         assert!(std::fs::read_to_string(out.join("user.reg")).unwrap().contains("users\\\\player\\\\Documents"));
         assert_eq!(std::fs::read_to_string(out.join(".update-timestamp")).unwrap(), "disable\n");
         std::fs::remove_dir_all(&root).unwrap();
