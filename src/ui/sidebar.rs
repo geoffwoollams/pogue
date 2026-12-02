@@ -112,7 +112,7 @@ impl Gui {
         let rec = self.records.get(&app.play_key()).cloned().unwrap_or_default();
         let install = app.source.as_ref().and_then(|s| self.sizes.get(s));
         let saves = self.sizes.get(&app.data_dir);
-        egui::Grid::new("facts").num_columns(2).spacing([12.0, 4.0]).show(ui, |ui| {
+        egui::Grid::new("facts").num_columns(2).spacing([12.0, 4.0]).min_row_height(18.0).show(ui, |ui| {
             let row = |ui: &mut egui::Ui, k: &str, v: String| {
                 ui.label(RichText::new(k).color(Color32::GRAY));
                 ui.add(egui::Label::new(v).truncate());
@@ -203,7 +203,7 @@ impl Gui {
         let r = egui::CollapsingHeader::new("Launchers").open(Some(self.settings.launchers_open)).show(ui, |ui| {
             let mut launcher = app.launcher.is_some();
             let own = app.home.is_none();
-            if ui.add_enabled(own, egui::Checkbox::new(&mut launcher, "In the applications menu and on the desktop"))
+            if ui.add_enabled(own, super::Check(egui::Checkbox::new(&mut launcher, "In the applications menu and on the desktop")))
                 .on_disabled_hover_text("Only the first version of a game has a launcher: add the others to Steam, or start them here").changed() {
                 self.set_launcher(app, launcher);
             }
@@ -247,41 +247,25 @@ impl Gui {
             if ui.button("Uninstall…").clicked() {
                 self.dialog = Some(super::dialogs::uninstall(self, app));
             }
+            if ui.button("☰ All actions").on_hover_text("Everything for this game in one menu (Space, or X on a controller)").clicked() {
+                self.open_game_menu();
+            }
         });
         ui.add_space(12.0);
     }
 
     fn options_ui(&mut self, ui: &mut egui::Ui, app: &App) {
-        let mangohud = util::have("mangohud");
-        let gamemode = util::have("gamemoderun");
-        let (file, opts, saved) = self.options_for(app);
-        ui.checkbox(&mut opts.windowed, "Run in a window (not fullscreen)");
-        ui.checkbox(&mut opts.dxvk_hud, "Show the frame rate (DXVK)");
-        ui.checkbox(&mut opts.offline, "Report no internet connection to the app")
-            .on_hover_text("The app is told it's offline, but can still connect");
-        ui.checkbox(&mut opts.block_net, "Block all network access")
-            .on_hover_text("Nothing beyond this computer is reachable: no internet, no LAN games");
-        ui.add_enabled(mangohud || opts.mangohud, egui::Checkbox::new(&mut opts.mangohud, "MangoHud overlay"))
-            .on_disabled_hover_text("MangoHud isn't installed");
-        ui.add_enabled(gamemode || opts.gamemode, egui::Checkbox::new(&mut opts.gamemode, "GameMode"))
-            .on_disabled_hover_text("GameMode (gamemoderun) isn't installed");
+        let (_, opts, _) = self.options_for(app);
+        super::game_menu::option_checks(ui, opts);
         ui.label("Other environment variables (NAME=value, one per line):");
         ui.add(egui::TextEdit::multiline(&mut opts.extra).desired_rows(2).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY));
         ui.label("Extra add-ons (DLC), added to the app's own list (StoreId:OfferToken:Durable, one per line):");
         ui.add(egui::TextEdit::multiline(&mut opts.dlc).desired_rows(2).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY));
         ui.weak("Saved as you change them; used from the next start, by launchers too.");
-        if opts != saved {
-            match opts.save(file) {
-                Ok(()) => *saved = opts.clone(),
-                Err(e) => {
-                    let msg = format!("Couldn't save the options: {e}");
-                    self.banner(super::Level::Error, msg);
-                }
-            }
-        }
+        self.commit_options();
     }
 
-    fn problem_report(&self, app: &App, log: &std::path::Path) -> String {
+    pub(super) fn problem_report(&self, app: &App, log: &std::path::Path) -> String {
         let tail = |p: &std::path::Path, n: usize| {
             let t = std::fs::read_to_string(p).unwrap_or_default();
             let l: Vec<&str> = t.lines().collect();

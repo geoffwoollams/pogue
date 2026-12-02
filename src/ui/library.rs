@@ -8,6 +8,10 @@ use eframe::egui::{self, Color32, Rect, Sense, Vec2};
 const CARD: Vec2 = Vec2::new(156.0, 196.0);
 const TILE: f32 = 124.0;
 
+fn selected_now(g: &Gui, a: &App) -> bool {
+    g.selected.as_deref() == Some(a.id().as_str())
+}
+
 fn truncate(s: &str, n: usize) -> String {
     if s.chars().count() <= n { s.to_string() } else { format!("{}…", s.chars().take(n - 1).collect::<String>()) }
 }
@@ -75,6 +79,7 @@ impl Gui {
                 ui.add_space(6.0);
                 match self.settings.view {
                     ViewMode::Grid => {
+                        self.grid_cols = (((ui.available_width() + 12.0) / (CARD.x + 12.0)).floor() as usize).max(1);
                         ui.horizontal_wrapped(|ui| {
                             ui.spacing_mut().item_spacing = egui::vec2(12.0, 12.0);
                             for a in &apps {
@@ -88,6 +93,7 @@ impl Gui {
                         }
                     }
                 }
+                self.scroll_to_selected = false;
             });
         });
     }
@@ -155,7 +161,11 @@ impl Gui {
     }
 
     fn card(&mut self, ui: &mut egui::Ui, a: &App) {
-        let (rect, resp) = ui.allocate_exact_size(CARD, Sense::click());
+        // clickable but not in the Tab order: the arrows move through the games (nav.rs)
+        let (rect, resp) = ui.allocate_exact_size(CARD, Sense::CLICK);
+        if selected_now(self, a) && self.scroll_to_selected {
+            ui.scroll_to_rect(rect, None);
+        }
         let selected = self.selected.as_deref() == Some(a.id().as_str());
         let v = ui.visuals();
         let plain = if selected { v.selection.bg_fill.gamma_multiply(0.6) } else if resp.hovered() { v.widgets.hovered.bg_fill } else { v.faint_bg_color };
@@ -193,7 +203,10 @@ impl Gui {
 
     fn row(&mut self, ui: &mut egui::Ui, a: &App) {
         let w = ui.available_width();
-        let (rect, resp) = ui.allocate_exact_size(egui::vec2(w, 52.0), Sense::click());
+        let (rect, resp) = ui.allocate_exact_size(egui::vec2(w, 52.0), Sense::CLICK);
+        if selected_now(self, a) && self.scroll_to_selected {
+            ui.scroll_to_rect(rect, None);
+        }
         let selected = self.selected.as_deref() == Some(a.id().as_str());
         let v = ui.visuals();
         let t = self.tint_of(ui, a);
@@ -238,47 +251,7 @@ impl Gui {
         }
         let a2 = a.clone();
         resp.context_menu(|ui| {
-            if !a2.broken() {
-                if self.is_running(&a2) {
-                    if ui.button("Stop").clicked() {
-                        crate::play::stop(&a2.play_key());
-                        ui.close_menu();
-                    }
-                } else if ui.button("Play").clicked() {
-                    self.play(&a2);
-                    ui.close_menu();
-                }
-            }
-            if let Some(src) = &a2.source {
-                if ui.button("Open the game's folder").clicked() {
-                    util::open_path(src);
-                    ui.close_menu();
-                }
-            }
-            if ui.button("Open the saves folder").clicked() {
-                let _ = std::fs::create_dir_all(&a2.data_dir);
-                util::open_path(&a2.data_dir);
-                ui.close_menu();
-            }
-            if let Some((log, _)) = self.latest_log(&a2) {
-                if ui.button("View the last log").clicked() {
-                    util::open_path(&log);
-                    ui.close_menu();
-                }
-            }
-            if a2.source.is_some() && !a2.broken() && ui.button("Export to .appx…").clicked() {
-                self.dialog = Some(super::dialogs::export_appx(&a2));
-                ui.close_menu();
-            }
-            ui.separator();
-            let hidden = self.settings.hidden.contains(&a2.id());
-            if ui.button(if hidden { "Show in the library" } else { "Hide from the library" }).clicked() {
-                if hidden { self.settings.hidden.retain(|n| n != &a2.id()) } else { self.settings.hidden.push(a2.id()) }
-                self.settings.save();
-                ui.close_menu();
-            }
-            if ui.button("Uninstall…").clicked() {
-                self.dialog = Some(super::dialogs::uninstall(self, &a2));
+            if self.game_actions(ui, &a2, true) {
                 ui.close_menu();
             }
         });
