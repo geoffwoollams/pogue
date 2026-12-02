@@ -183,11 +183,16 @@ impl Gui {
         ui.add_space(6.0);
 
         // options, per version
-        egui::CollapsingHeader::new(if app.slot.is_some() { format!("Options for version {}", app.slot.as_deref().unwrap_or("")) } else { "Options".into() })
-            .default_open(false).show(ui, |ui| self.options_ui(ui, app));
+        // open or closed for every app alike, remembered in the settings
+        let r = egui::CollapsingHeader::new(if app.slot.is_some() { format!("Options for version {}", app.slot.as_deref().unwrap_or("")) } else { "Options".into() })
+            .open(Some(self.settings.options_open)).show(ui, |ui| self.options_ui(ui, app));
+        if r.header_response.clicked() {
+            self.settings.options_open = !self.settings.options_open;
+            self.settings.save();
+        }
 
         // launcher and Steam
-        egui::CollapsingHeader::new("Launchers").default_open(true).show(ui, |ui| {
+        let r = egui::CollapsingHeader::new("Launchers").open(Some(self.settings.launchers_open)).show(ui, |ui| {
             let mut launcher = app.launcher.is_some();
             let own = app.home.is_none();
             if ui.add_enabled(own, egui::Checkbox::new(&mut launcher, "In the applications menu and on the desktop"))
@@ -206,6 +211,10 @@ impl Gui {
                 });
             }
         });
+        if r.header_response.clicked() {
+            self.settings.launchers_open = !self.settings.launchers_open;
+            self.settings.save();
+        }
 
         ui.add_space(10.0);
         ui.horizontal_wrapped(|ui| {
@@ -247,13 +256,8 @@ impl Gui {
         ui.add(egui::TextEdit::multiline(&mut opts.extra).desired_rows(2).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY));
         ui.label("Extra add-ons (DLC), added to the app's own list (StoreId:OfferToken:Durable, one per line):");
         ui.add(egui::TextEdit::multiline(&mut opts.dlc).desired_rows(2).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY));
-        let changed = opts != saved;
-        let mut save = false;
-        ui.horizontal(|ui| {
-            save = ui.add_enabled(changed, egui::Button::new("Save")).clicked();
-            ui.weak("Used from the next start, by launchers too.");
-        });
-        if save {
+        ui.weak("Saved as you change them; used from the next start, by launchers too.");
+        if opts != saved {
             match opts.save(file) {
                 Ok(()) => *saved = opts.clone(),
                 Err(e) => {
