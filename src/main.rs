@@ -3,6 +3,7 @@ mod apps;
 mod appx;
 mod deps;
 mod export;
+mod gamepad;
 mod github;
 mod icon;
 mod install;
