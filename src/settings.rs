@@ -54,8 +54,11 @@ pub struct Settings {
     pub maximized: bool,
     /// It was fullscreen.
     pub fullscreen: bool,
-    /// Minimise the window while a game started from it runs, and bring it back when the game closes.
+    /// Minimise the window while a game started from it runs (it comes to the front again when the game closes either
+    /// way). Off: it stays behind the game, as Steam's Big Picture does, with no glimpse of the desktop in between.
     pub minimize_while_playing: bool,
+    /// While the window is fullscreen, start every game fullscreen, whatever its own "Run in a window" says.
+    pub fullscreen_games: bool,
     /// The sidebar's Options and Launchers sections open (the same for every app).
     pub options_open: bool,
     pub launchers_open: bool,
@@ -79,7 +82,8 @@ impl Default for Settings {
             window_size: None,
             maximized: false,
             fullscreen: false,
-            minimize_while_playing: true,
+            minimize_while_playing: false,
+            fullscreen_games: true,
             options_open: false,
             launchers_open: false,
         }

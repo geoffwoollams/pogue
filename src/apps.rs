@@ -183,6 +183,8 @@ pub struct AppOptions {
 /// What the settings file's WINE_APP_STORE_PACKAGES starts with, so it adds to the repository's list rather than replacing it.
 const DLC_APPEND: &str = "${WINE_APP_STORE_PACKAGES:+$WINE_APP_STORE_PACKAGES;}";
 
+const WINDOWED_LINE: &str = "[ \"${UWP_GUI_FULLSCREEN:-}\" = 1 ] || export WINE_CORE_WINDOWED=1";
+
 const HEADER: &str = "# Written by UWP Launcher; run-app.sh sources it. Lines below \"# own\" are kept as they are.";
 
 impl AppOptions {
@@ -200,6 +202,10 @@ impl AppOptions {
         for line in text.lines() {
             let l = line.trim();
             if l.is_empty() || l.starts_with('#') {
+                continue;
+            }
+            if l == WINDOWED_LINE {
+                o.windowed = true;
                 continue;
             }
             let Some((k, v)) = l.strip_prefix("export ").unwrap_or(l).split_once('=') else { continue };
@@ -232,7 +238,8 @@ impl AppOptions {
     pub fn save(&self, file: &Path) -> std::io::Result<()> {
         let mut out = vec![HEADER.to_string()];
         if self.windowed {
-            out.push("export WINE_CORE_WINDOWED=1".into());
+            // in a window, unless UWP Launcher starts it fullscreen (its window is fullscreen: play.rs)
+            out.push(WINDOWED_LINE.into());
         }
         if self.dxvk_hud {
             out.push("export DXVK_HUD=fps".into());

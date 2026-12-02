@@ -82,9 +82,17 @@ pub fn stop(key: &str) {
 }
 
 /// Start a game from the GUI: a detached `--run` process, so it keeps running (and keeps time) if the GUI closes.
-pub fn start(app: &App) -> Result<(), String> {
+/// Start a game from the library. `fullscreen`: fullscreen whatever its own "Run in a window" says (the library is
+/// fullscreen): its settings file leaves WINE_CORE_WINDOWED unset when UWP_GUI_FULLSCREEN=1 (apps.rs).
+pub fn start(app: &App, fullscreen: bool) -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-    util::restore_env(&mut Command::new(exe))
+    let mut cmd = Command::new(exe);
+    if fullscreen {
+        cmd.env(FULLSCREEN_VAR, "1");
+    } else {
+        cmd.env_remove(FULLSCREEN_VAR);
+    }
+    util::restore_env(&mut cmd)
         .args(["--run", &app.id(), "--from-gui"])
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -96,6 +104,8 @@ pub fn start(app: &App) -> Result<(), String> {
 }
 
 use std::os::unix::process::CommandExt;
+
+pub const FULLSCREEN_VAR: &str = "UWP_GUI_FULLSCREEN";
 
 static STOP: AtomicBool = AtomicBool::new(false);
 extern "C" fn on_term(_: libc::c_int) {
@@ -129,6 +139,14 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
     let mut log = None;
     let mut crash = None;
     let mut last_err = None;
+    // a settings file from before UWP_GUI_FULLSCREEN: written again, so it can make way for it
+    if std::env::var_os(FULLSCREEN_VAR).is_some() {
+        if let Ok(text) = std::fs::read_to_string(&app.settings_file) {
+            if text.lines().any(|l| l.trim() == "export WINE_CORE_WINDOWED=1") {
+                let _ = crate::export::app_options(rt, app).save(&app.settings_file);
+            }
+        }
+    }
     let mut cmd = rt.command_in(app.home.as_deref(), "run-app.sh");
     // the file or link the app was asked to open (a file type it registered): wine-uwp passes it on when it can
     if let Some(o) = open {
