@@ -693,7 +693,11 @@ impl Gui {
         super::check(ui, &mut self.settings.auto_update_self, "Install new versions of UWP Launcher and restart into them");
         ui.weak("Off: you're asked first. Updates happen when UWP Launcher (or a game from its launchers) starts.");
         super::check(ui, &mut self.settings.show_hidden, "Show hidden apps in the library");
-        super::check(ui, &mut self.settings.minimize_while_playing, "Minimise while a game runs, and come back when it closes");
+        super::check(ui, &mut self.settings.minimize_while_playing, "Minimise while a game runs")
+            .on_hover_text("Off, UWP Launcher stays behind the game, with no glimpse of the desktop while it starts or closes. \
+                            Either way it comes to the front again when the game closes.");
+        super::check(ui, &mut self.settings.fullscreen_games, "Start games fullscreen while UWP Launcher is fullscreen")
+            .on_hover_text("Whatever a game's own \"Run in a window\" says. Menu launchers and Steam still use the game's own setting.");
         ui.label(format!("Version {}", selfinstall::VERSION));
         ui.horizontal(|ui| {
             if selfinstall::is_installed() {
