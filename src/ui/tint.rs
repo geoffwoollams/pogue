@@ -143,16 +143,17 @@ pub fn tame(c: Color32, dark: bool) -> Color32 {
     Color32::from(hsva)
 }
 
-/// A rectangle shaded from `top_left` (strongest), through `top_right`, to `bottom` along its lower edge.
-pub fn gradient(painter: &egui::Painter, rect: Rect, top_left: Color32, top_right: Color32, bottom: Color32) {
+/// A rectangle shaded from `top_left` (strongest), through `top_right`, to `bottom` along its lower edge. At `reach` of
+/// the height down, `hold` of the top colours is left.
+pub fn gradient(painter: &egui::Painter, rect: Rect, top_left: Color32, top_right: Color32, bottom: Color32, reach: f32, hold: f32) {
     let mut mesh = egui::Mesh::default();
     let mut v = |p: Pos2, c: Color32| mesh.colored_vertex(p, c);
     // a middle row eases the fade (a straight two-colour blend looks banded at the top)
-    let mid_y = rect.top() + rect.height() * 0.45;
+    let mid_y = rect.top() + rect.height() * reach;
     v(rect.left_top(), top_left);
     v(rect.right_top(), top_right);
-    v(Pos2::new(rect.left(), mid_y), mix(bottom, top_left, 0.35));
-    v(Pos2::new(rect.right(), mid_y), mix(bottom, top_right, 0.3));
+    v(Pos2::new(rect.left(), mid_y), mix(bottom, top_left, hold));
+    v(Pos2::new(rect.right(), mid_y), mix(bottom, top_right, hold * 0.85));
     v(rect.left_bottom(), bottom);
     v(rect.right_bottom(), bottom);
     mesh.add_triangle(0, 1, 2);
