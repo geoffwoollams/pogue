@@ -17,6 +17,7 @@ pub enum UiEvent {
     FoundExisting(Vec<crate::install::Found>),
     RuntimeReady,
     Exported(std::path::PathBuf),
+    ExportedAppx(std::path::PathBuf),
 }
 
 #[derive(Debug, Clone)]

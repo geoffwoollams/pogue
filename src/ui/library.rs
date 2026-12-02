@@ -1,5 +1,5 @@
 //! The library: every app as a card (grid) or a row (list).
-use super::{file_uri, Gui};
+use super::{file_uri, tint, Gui};
 use crate::apps::App;
 use crate::settings::ViewMode;
 use crate::util;
@@ -13,8 +13,43 @@ fn truncate(s: &str, n: usize) -> String {
 }
 
 impl Gui {
+    /// The colour the window is shaded with eases toward the selected app's.
+    pub(super) fn ease_shade(&mut self, ctx: &egui::Context) {
+        let style = ctx.style();
+        let (dark, base) = (style.visuals.dark_mode, style.visuals.panel_fill);
+        let target = self.selected_app().and_then(|a| self.tints.of(a)).map(|c| tint::tame(c, dark)).unwrap_or(base);
+        let dt = ctx.input(|i| i.stable_dt).min(0.1);
+        if tint::ease(&mut self.shade, target, dt) {
+            ctx.request_repaint();
+        }
+    }
+
+    pub(super) fn shade(&self) -> Color32 {
+        Color32::from_rgb(self.shade[0] as u8, self.shade[1] as u8, self.shade[2] as u8)
+    }
+
+    /// An app's colour, made fit for tinting with.
+    pub(super) fn tint_of(&self, ui: &egui::Ui, a: &App) -> Option<Color32> {
+        self.tints.of(a).map(|c| tint::tame(c, ui.visuals().dark_mode))
+    }
+
+    /// The library's background: the selected app's colour in the top left, fading to near black (or white).
+    fn backdrop(&self, ui: &egui::Ui, rect: Rect) {
+        let v = ui.visuals();
+        let s = self.shade();
+        let (tl, tr, bottom) = if v.dark_mode {
+            (tint::mix(v.panel_fill, s, 0.40), tint::mix(v.panel_fill, s, 0.16), Color32::from_gray(12))
+        } else {
+            (tint::mix(Color32::WHITE, s, 0.30), tint::mix(Color32::WHITE, s, 0.12), Color32::WHITE)
+        };
+        tint::gradient(&ui.painter().with_clip_rect(rect), rect, tl, tr, bottom);
+    }
+
     pub(super) fn library(&mut self, ctx: &egui::Context) {
-        egui::CentralPanel::default().show(ctx, |ui| {
+        let frame = egui::Frame::central_panel(&ctx.style()).fill(Color32::TRANSPARENT);
+        let area = ctx.available_rect();
+        egui::CentralPanel::default().frame(frame).show(ctx, |ui| {
+            self.backdrop(ui, area);
             if !self.rt.installed() {
                 ui.centered_and_justified(|ui| {
                     ui.label(egui::RichText::new(if self.runtime_job.is_some() { "Setting up wine-uwp: the library appears when it's ready." }
@@ -121,8 +156,21 @@ impl Gui {
         let (rect, resp) = ui.allocate_exact_size(CARD, Sense::click());
         let selected = self.selected.as_deref() == Some(a.id().as_str());
         let v = ui.visuals();
-        let bg = if selected { v.selection.bg_fill.gamma_multiply(0.6) } else if resp.hovered() { v.widgets.hovered.bg_fill } else { v.faint_bg_color };
-        ui.painter().rect_filled(rect, 10.0, bg);
+        let plain = if selected { v.selection.bg_fill.gamma_multiply(0.6) } else if resp.hovered() { v.widgets.hovered.bg_fill } else { v.faint_bg_color };
+        // the card takes on its app's colour: faintly, more when pointed at, most when selected, with an outline
+        match self.tint_of(ui, a) {
+            Some(t) => {
+                let base = if v.dark_mode { v.faint_bg_color } else { Color32::from_gray(250) };
+                let k = if selected { 0.34 } else if resp.hovered() { 0.24 } else { 0.14 };
+                ui.painter().rect_filled(rect, 10.0, tint::mix(base, t, k));
+                if selected {
+                    ui.painter().rect_stroke(rect.shrink(0.75), 10.0, egui::Stroke::new(1.5, t), egui::StrokeKind::Inside);
+                }
+            }
+            None => {
+                ui.painter().rect_filled(rect, 10.0, plain);
+            }
+        }
         let tile = Rect::from_min_size(rect.min + egui::vec2((CARD.x - TILE) / 2.0, 10.0), Vec2::splat(TILE));
         Self::paint_icon(ui, a, tile, 8.0);
         if self.is_running(a) {
@@ -146,11 +194,21 @@ impl Gui {
         let (rect, resp) = ui.allocate_exact_size(egui::vec2(w, 52.0), Sense::click());
         let selected = self.selected.as_deref() == Some(a.id().as_str());
         let v = ui.visuals();
+        let t = self.tint_of(ui, a);
         if selected || resp.hovered() {
-            let bg = if selected { v.selection.bg_fill.gamma_multiply(0.6) } else { v.widgets.hovered.bg_fill };
+            let bg = match t {
+                Some(t) => tint::mix(if v.dark_mode { v.faint_bg_color } else { Color32::from_gray(250) }, t, if selected { 0.32 } else { 0.2 }),
+                None if selected => v.selection.bg_fill.gamma_multiply(0.6),
+                None => v.widgets.hovered.bg_fill,
+            };
             ui.painter().rect_filled(rect, 6.0, bg);
         }
-        let icon = Rect::from_min_size(rect.min + egui::vec2(8.0, 6.0), Vec2::splat(40.0));
+        if let Some(t) = t {
+            // a strip of the app's colour at the row's start
+            let bar = Rect::from_min_size(rect.min + egui::vec2(0.0, 8.0), egui::vec2(3.0, rect.height() - 16.0));
+            ui.painter().rect_filled(bar, 1.5, t);
+        }
+        let icon = Rect::from_min_size(rect.min + egui::vec2(10.0, 6.0), Vec2::splat(40.0));
         Self::paint_icon(ui, a, icon, 5.0);
         let x = icon.right() + 12.0;
         ui.painter().text(egui::pos2(x, rect.top() + 8.0), egui::Align2::LEFT_TOP, self.title_of(a), egui::FontId::proportional(15.0), ui.visuals().strong_text_color());
@@ -205,6 +263,10 @@ impl Gui {
                     util::open_path(&log);
                     ui.close_menu();
                 }
+            }
+            if a2.source.is_some() && !a2.broken() && ui.button("Export to .appx…").clicked() {
+                self.dialog = Some(super::dialogs::export_appx(&a2));
+                ui.close_menu();
             }
             ui.separator();
             let hidden = self.settings.hidden.contains(&a2.id());

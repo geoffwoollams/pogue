@@ -16,6 +16,8 @@ pub enum Dialog {
     RemoveVersion { app: App, slot: String, saves: bool },
     /// Export as standalone: what to include, before choosing the folder.
     Export { app: App, saves: bool, block_net: bool },
+    /// Export to .appx: whether to carry its frameworks (found when the dialog opened), before choosing the file.
+    ExportAppx { app: App, frameworks: bool, extras: Vec<(String, u64)> },
     AddVersionChoice,
     Rename { name: String, text: String },
     Settings { custom: String, use_custom: bool },
@@ -30,6 +32,11 @@ pub fn iso_choose(insp: iso::Inspection) -> Dialog {
     let title = insp.label.replace('_', " ");
     let prefix = paths::games_dir().join(util::slug(&title)).to_string_lossy().to_string();
     Dialog::IsoChoose { insp, choice: 0, prefix, title, launcher: true }
+}
+
+pub fn export_appx(app: &App) -> Dialog {
+    let extras: Vec<(String, u64)> = crate::appx::frameworks_of(app).iter().map(|x| (x.label(), x.size())).collect();
+    Dialog::ExportAppx { app: app.clone(), frameworks: !extras.is_empty(), extras }
 }
 
 pub fn uninstall(gui: &Gui, app: &App) -> Dialog {
@@ -140,6 +147,38 @@ impl Gui {
                     ui.horizontal(|ui| {
                         if ui.button("Choose a folder and export…").clicked() {
                             self.pick(Pick::ExportFolder { id: app.id(), saves: *saves, block_net: *block_net });
+                            return Outcome::Close;
+                        }
+                        if ui.button("Cancel").clicked() { Outcome::Close } else { Outcome::Keep }
+                    }).inner
+                })
+            }
+            Dialog::ExportAppx { app, frameworks, extras } => {
+                let app = app.clone();
+                let extras = extras.clone();
+                modal(ctx, "exportappx", 480.0, |ui| {
+                    let title = match &app.slot { Some(_) => format!("{} {}", self.title_of(&app), app.version.as_deref().unwrap_or("")), None => self.title_of(&app) };
+                    ui.heading(format!("Export {} to .appx", title.trim()));
+                    ui.label("Packs the game's package folder into one package file again, to keep or install on another computer. \
+                              UWP Launcher and wine-uwp install it as it is. It isn't signed: Windows only installs it once you sign it yourself.");
+                    ui.add_space(6.0);
+                    if extras.is_empty() {
+                        ui.weak("It uses no framework packages (VCLibs, .NET Native, WinUI) that wine-uwp has.");
+                    } else {
+                        let size: u64 = extras.iter().map(|(_, s)| s).sum();
+                        ui.checkbox(frameworks, format!("Include the frameworks it uses ({})", util::human_size(size)))
+                            .on_hover_text("Put inside the package, in its redist folder, where wine-uwp takes them from on install: \
+                                            it then sets the game up with no downloads. Windows ignores the folder.");
+                        ui.indent("fw", |ui| {
+                            for (name, _) in &extras {
+                                ui.weak(name);
+                            }
+                        });
+                    }
+                    ui.add_space(8.0);
+                    ui.horizontal(|ui| {
+                        if ui.button("Choose where to save it…").clicked() {
+                            self.pick(Pick::ExportAppx { id: app.id(), frameworks: *frameworks, file_name: crate::appx::file_name(&app) });
                             return Outcome::Close;
                         }
                         if ui.button("Cancel").clicked() { Outcome::Close } else { Outcome::Keep }
