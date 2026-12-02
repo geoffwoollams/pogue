@@ -50,6 +50,9 @@ pub struct Settings {
     pub last_selected: Option<String>,
     /// The window's size (points) when it was last closed.
     pub window_size: Option<[f32; 2]>,
+    /// The sidebar's Options and Launchers sections open (the same for every app).
+    pub options_open: bool,
+    pub launchers_open: bool,
 }
 
 impl Default for Settings {
@@ -68,6 +71,8 @@ impl Default for Settings {
             theme: Theme::System,
             last_selected: None,
             window_size: None,
+            options_open: false,
+            launchers_open: false,
         }
     }
 }

@@ -62,6 +62,21 @@ pub struct Banner {
     pub level: Level,
     pub text: String,
     pub actions: Vec<(String, BannerAction)>,
+    /// Seconds shown while the window had the focus: info and warnings close by themselves after BANNER_SECONDS.
+    shown: f32,
+    /// When it started sliding away (egui time), once closed.
+    closing: Option<f64>,
+    /// Its height (with the space after it) as last drawn, for the slide.
+    height: f32,
+}
+
+const BANNER_SECONDS: f32 = 10.0;
+const BANNER_SLIDE: f64 = 0.25;
+
+impl Banner {
+    fn new(level: Level, text: String, actions: Vec<(String, BannerAction)>) -> Self {
+        Banner { level, text, actions, shown: 0.0, closing: None, height: 0.0 }
+    }
 }
 
 /// What a file picker was opened for.
@@ -227,11 +242,11 @@ impl Gui {
     }
 
     pub fn banner(&mut self, level: Level, text: impl Into<String>) {
-        self.banners.push(Banner { level, text: text.into(), actions: Vec::new() });
+        self.banners.push(Banner::new(level, text.into(), Vec::new()));
     }
 
     fn banner_with(&mut self, level: Level, text: impl Into<String>, actions: Vec<(String, BannerAction)>) {
-        self.banners.push(Banner { level, text: text.into(), actions });
+        self.banners.push(Banner::new(level, text.into(), actions));
     }
 
     /// The latest wine-uwp and UWP Launcher releases, in the background.
@@ -1134,34 +1149,76 @@ impl Gui {
         }
         let mut remove = None;
         let mut act = None;
-        for (i, b) in self.banners.iter().enumerate() {
+        let (now, dt, focused, clicked) = ui.input(|i| (i.time, i.stable_dt.min(0.1), i.viewport().focused.unwrap_or(true), i.pointer.primary_clicked()));
+        let mut animating = false;
+        let mut counting = false;
+        for (i, b) in self.banners.iter_mut().enumerate() {
+            if let Some(since) = b.closing {
+                // sliding up out of sight: drawn shifted up inside a shrinking, clipped space
+                let t = ((now - since) / BANNER_SLIDE).clamp(0.0, 1.0) as f32;
+                let t = 1.0 - (1.0 - t) * (1.0 - t);
+                if t >= 1.0 || b.height <= 0.0 {
+                    remove.get_or_insert(i);
+                    continue;
+                }
+                animating = true;
+                let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), b.height * (1.0 - t)), egui::Sense::hover());
+                let full = egui::Rect::from_min_size(rect.min - egui::vec2(0.0, b.height * t), egui::vec2(rect.width(), b.height));
+                let mut child = ui.new_child(egui::UiBuilder::new().max_rect(full).layout(egui::Layout::top_down(egui::Align::Min)));
+                child.set_clip_rect(rect.intersect(ui.clip_rect()));
+                child.set_opacity(1.0 - t);
+                child.disable();
+                banner_frame(&mut child, b.level, |ui| { ui.add(egui::Label::new(&b.text).wrap()); });
+                continue;
+            }
+            if focused && b.level != Level::Error {
+                b.shown += dt;
+                counting = true;
+                if b.shown >= BANNER_SECONDS {
+                    b.closing = Some(now);
+                }
+            }
+            let top = ui.cursor().top();
+            let mut pressed = false;
             banner_frame(ui, b.level, |ui| {
                 ui.horizontal(|ui| {
-                    ui.add(egui::Label::new(&b.text).wrap());
+                    ui.add(egui::Label::new(&b.text).wrap().selectable(false));
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         if ui.small_button("x").on_hover_text("Dismiss").clicked() {
-                            remove = Some(i);
+                            pressed = true;
                         }
                         for (label, a) in b.actions.iter().rev() {
                             if ui.small_button(label).clicked() {
                                 act = Some((i, a.clone()));
+                                pressed = true;
                             }
                         }
                     });
                 });
             });
+            b.height = ui.cursor().top() - top;
+            let area = egui::Rect::from_min_max(egui::pos2(ui.min_rect().left(), top), egui::pos2(ui.max_rect().right(), ui.cursor().top()));
+            let hovered = ui.rect_contains_pointer(area);
+            if hovered {
+                b.shown = b.shown.min(BANNER_SECONDS - 2.0); // not while it is being read
+                ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+            }
+            // a click anywhere on it closes it (its buttons do their own thing first)
+            if pressed || (hovered && clicked && act.is_none()) {
+                b.closing = Some(now);
+                animating = true;
+            }
         }
-        if let Some((i, a)) = act {
+        if animating {
+            ui.ctx().request_repaint();
+        } else if counting {
+            ui.ctx().request_repaint_after(std::time::Duration::from_millis(250));
+        }
+        if let Some((_, a)) = act {
             match a {
                 BannerAction::OpenLog(p) | BannerAction::OpenCrash(p) | BannerAction::OpenFolder(p) => util::open_path(&p),
-                BannerAction::UpdateRuntime(tag) => {
-                    self.install_runtime(tag, "Updating");
-                    remove = Some(i);
-                }
-                BannerAction::RetryChecks => {
-                    self.start_checks();
-                    remove = Some(i);
-                }
+                BannerAction::UpdateRuntime(tag) => self.install_runtime(tag, "Updating"),
+                BannerAction::RetryChecks => self.start_checks(),
             }
         }
         if let Some(i) = remove {
