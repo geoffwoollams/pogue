@@ -1,0 +1,837 @@
+//! "Export as standalone": one app (version) copied into a folder of its own that runs without UWP Launcher or a
+//! wine-uwp install, and can be moved or copied to another computer:
+//!
+//! ```text
+//! <Title>/
+//!   start.sh     starts the game (src/export/start.sh): wine-uwp's run-app.sh, cut down to this one game
+//!   game.conf    its options, add-ons and fixes (from wine-uwp's apps/<package>.conf and the app's settings file)
+//!   icon.png
+//!   prefix/      a prefix with only this game in it: its files, frameworks, saves and settings
+//!   wine-uwp/    Wine (the wine-uwp build UWP Launcher uses), its licences and source information
+//! ```
+//!
+//! Nothing in it is a symlink. The package's files and the frameworks C:\UWP\<package> links to are copied in as real
+//! files, a version's saves folder (a link to its data slot) as a real folder, and the folders Wine links to the home
+//! folder (Documents, Desktop ...) become empty folders. dosdevices/ is left out: Wine makes it again on the first start.
+//! Only this game is copied from a shared prefix: other games' folders in C:\UWP, their saves, their registration files
+//! and their WinRT classes in system.reg are left out, never copied and deleted. The Windows user becomes WINE_USER
+//! ("player"), and start.sh runs Wine as that user on every computer, so the export carries no Linux user name.
+//! Wine is told never to update the prefix (.update-timestamp "disable"): it is up to date for the Wine it ships with.
+use crate::apps::{App, AppOptions};
+use crate::jobs::Ctx;
+use crate::runtime::Runtime;
+use crate::util;
+use std::collections::{BTreeMap, HashSet};
+use std::os::unix::fs::{MetadataExt, PermissionsExt};
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+const START_SH: &str = include_str!("export/start.sh");
+pub const DEFAULT_USER: &str = "player";
+
+/// What an export needs to know about the app and the other apps that share its prefix.
+pub struct Request {
+    pub app: App,
+    pub title: String,
+    /// Where the export's folder goes (a folder named after the title is made in it).
+    pub parent: PathBuf,
+    /// The package folders of every other app set up: those inside this app's prefix (another game of a Lutris prefix,
+    /// say) are left out.
+    pub other_sources: Vec<PathBuf>,
+}
+
+/// A folder name from a title that works on any file system (FAT and exFAT USB drives too).
+pub fn folder_name(title: &str) -> String {
+    let s: String = title
+        .chars()
+        .map(|c| if c.is_control() || matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|') { '-' } else { c })
+        .collect();
+    let s = s.trim().trim_matches('.').trim().to_string();
+    if s.is_empty() { "Game".into() } else { s }
+}
+
+pub fn run(ctx: &Ctx, rt: &Runtime, req: Request) -> Result<PathBuf, String> {
+    let app = &req.app;
+    if crate::play::running(&app.play_key()).is_some() {
+        return Err(format!("{} is running: close it first", req.title));
+    }
+    if !rt.installed() {
+        return Err("wine-uwp isn't installed".into());
+    }
+    // a version of a game kept beside others is named with its version, so several can be exported side by side
+    let label = match (&app.slot, &app.version) {
+        (Some(_), Some(v)) => format!("{} {v}", req.title),
+        (Some(s), None) => format!("{} {s}", req.title),
+        _ => req.title.clone(),
+    };
+    let dest = req.parent.join(folder_name(&label));
+    if dest.exists() {
+        return Err(format!("{} already exists: choose another folder, or move it away first", dest.display()));
+    }
+    let staging = req.parent.join(format!(".{}.exporting", folder_name(&label)));
+    let _ = std::fs::remove_dir_all(&staging);
+    let plan = Plan::new(rt, &req)?;
+
+    ctx.step("Working out what to copy");
+    let mut count = Copier::counting();
+    plan.copy_all(&mut count, &staging).map_err(|e| e.to_string())?;
+    let free = free_space(&req.parent);
+    ctx.line(format!("{} to copy, {} free", util::human_size(count.total), free.map(util::human_size).unwrap_or_else(|| "?".into())));
+    if let Some(free) = free {
+        if count.total > free {
+            return Err(format!("{} is needed and {} has {} free", util::human_size(count.total), req.parent.display(), util::human_size(free)));
+        }
+    }
+
+    let result = (|| -> Result<(), String> {
+        std::fs::create_dir_all(&staging).map_err(|e| format!("couldn't create {}: {e}", staging.display()))?;
+        let mut copier = Copier::copying(ctx, count.total);
+        plan.copy_all(&mut copier, &staging).map_err(|e| e.to_string())?;
+        for w in copier.notes.iter().take(20) {
+            ctx.line(w.clone());
+        }
+        ctx.step("Writing start.sh and game.conf");
+        plan.finish(&staging).map_err(|e| e.to_string())?;
+        let left = symlinks_in(&staging);
+        if let Some(l) = left.first() {
+            return Err(format!("a symlink was left in the export: {} (a bug in UWP Launcher)", l.display()));
+        }
+        std::fs::rename(&staging, &dest).map_err(|e| format!("couldn't rename {}: {e}", staging.display()))
+    })();
+    if let Err(e) = result {
+        ctx.step("Removing the unfinished copy");
+        let _ = std::fs::remove_dir_all(&staging);
+        return Err(e);
+    }
+    Ok(dest)
+}
+
+/// Everything decided before copying.
+struct Plan {
+    name: String,
+    family: String,
+    prefix: PathBuf,
+    app_dir: PathBuf,
+    /// The prefix's Windows user folder name (the Linux user name).
+    src_user: String,
+    /// The home folder, whose paths are left out of the registry.
+    home: PathBuf,
+    /// Package folders inside the prefix, copied (this one) into C:\UWP\<package> or (others) not at all.
+    skip_dirs: HashSet<PathBuf>,
+    wine: PathBuf,
+    build: PathBuf,
+    icon: Option<PathBuf>,
+    game_conf: String,
+}
+
+impl Plan {
+    fn new(rt: &Runtime, req: &Request) -> Result<Plan, String> {
+        let app = &req.app;
+        if let Some(e) = &app.error {
+            return Err(format!("{} can't be read: {e}", req.title));
+        }
+        let family = app.family.clone().ok_or("the app's package family isn't known")?;
+        let exe = app.executable.clone().ok_or("the app's executable isn't known")?;
+        let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+        let prefix = canon(&app.prefix);
+        // drive_c/users/<user>/AppData/Local/Packages/<family>
+        let src_user = app.data_dir.ancestors().nth(4).and_then(|p| p.file_name()).map(|s| s.to_string_lossy().to_string())
+            .filter(|u| !u.is_empty())
+            .unwrap_or_else(|| std::env::var("USER").unwrap_or_default());
+        let mut skip_dirs = HashSet::new();
+        for s in req.other_sources.iter().chain(app.source.iter()) {
+            let c = canon(s);
+            if c.starts_with(prefix.join("drive_c")) && c != prefix.join("drive_c") {
+                skip_dirs.insert(c);
+            }
+        }
+        let conf_file = rt.dir.join("apps").join(format!("{}.conf", app.name));
+        let conf = std::fs::read_to_string(&conf_file).ok();
+        let conf_vars = match &conf {
+            Some(_) => eval_conf(&conf_file)?,
+            None => BTreeMap::new(),
+        };
+        let opts = AppOptions::load(&app.settings_file);
+        let game_conf = game_conf(&GameInfo {
+            title: req.title.clone(),
+            package: app.name.clone(),
+            exe,
+            version: app.version.clone(),
+            wine: rt.wine_version(),
+        }, conf.as_deref().unwrap_or(""), &conf_vars, &opts);
+        let icon = [&app.square_image, &app.icon].into_iter().flatten().find(|p| p.is_file()).cloned();
+        Ok(Plan {
+            name: app.name.clone(),
+            family,
+            prefix,
+            app_dir: app.app_dir.clone(),
+            src_user,
+            home: crate::paths::home(),
+            skip_dirs,
+            wine: rt.build_dir().join("wine-root/usr/local"),
+            build: rt.build_dir(),
+            icon,
+            game_conf,
+        })
+    }
+
+    /// Copy (or count) everything: Wine, then the prefix.
+    fn copy_all(&self, c: &mut Copier, out: &Path) -> std::io::Result<()> {
+        self.copy_wine(c, &out.join("wine-uwp"))?;
+        self.copy_prefix(c, &out.join("prefix"))
+    }
+
+    /// Wine to run it, without what only building needs (headers, man pages, import libraries, the compilers) and
+    /// without the convenience links in bin/ (regedit, winecfg ...: all `wine`).
+    fn copy_wine(&self, c: &mut Copier, out: &Path) -> std::io::Result<()> {
+        const DEV_TOOLS: [&str; 10] = ["widl", "winebuild", "winecpp", "winedump", "wineg++", "winegcc", "winemaker", "wmc", "wrc", "function_grep.pl"];
+        c.mkdir(out)?;
+        c.mkdir(&out.join("bin"))?;
+        for e in std::fs::read_dir(self.wine.join("bin"))?.flatten() {
+            let n = e.file_name().to_string_lossy().to_string();
+            if e.file_type()?.is_file() && !DEV_TOOLS.contains(&n.as_str()) {
+                c.file(&e.path(), &out.join("bin").join(&n))?;
+            }
+        }
+        let no_dev = |rel: &Path, _: &Path| {
+            if rel.extension().map(|x| x == "a").unwrap_or(false) { Act::Skip } else { Act::Copy }
+        };
+        c.tree(&self.wine.join("lib"), &out.join("lib"), &no_dev)?;
+        let share = self.wine.join("share");
+        c.mkdir(&out.join("share"))?;
+        for e in std::fs::read_dir(&share)?.flatten() {
+            let n = e.file_name();
+            if n != "man" && n != "applications" {
+                c.tree(&e.path(), &out.join("share").join(&n), &|_, _| Act::Copy)?;
+            }
+        }
+        for f in ["VERSION", "SOURCE.txt"] {
+            if self.build.join(f).is_file() {
+                c.file(&self.build.join(f), &out.join(f))?;
+            }
+        }
+        if self.build.join("licenses").is_dir() {
+            c.tree(&self.build.join("licenses"), &out.join("licenses"), &|_, _| Act::Copy)?;
+        }
+        Ok(())
+    }
+
+    fn copy_prefix(&self, c: &mut Copier, out: &Path) -> std::io::Result<()> {
+        c.mkdir(out)?;
+        for e in std::fs::read_dir(&self.prefix)?.flatten() {
+            let n = e.file_name().to_string_lossy().to_string();
+            let t = e.file_type()?;
+            if n == "drive_c" {
+                self.copy_drive_c(c, &e.path(), &out.join("drive_c"))?;
+            } else if t.is_file() && n.ends_with(".reg") {
+                let text = std::fs::read(e.path())?;
+                let text = String::from_utf8_lossy(&text);
+                let text = only_package_classes(&text, &self.name);
+                let text = rename_user_in_reg(&without_host_paths(&text, &self.home), &self.src_user, DEFAULT_USER);
+                c.contents(text.as_bytes(), &out.join(&n))?;
+            } else if t.is_file() && n != ".update-timestamp" {
+                c.file(&e.path(), &out.join(&n))?;
+            }
+            // dosdevices (Wine makes it again), and anything else (a Lutris prefix's own folders) is left out
+        }
+        // the prefix is up to date for the Wine shipped with it: never update it (wineboot reads "disable")
+        c.contents(b"disable\n", &out.join(".update-timestamp"))
+    }
+
+    fn copy_drive_c(&self, c: &mut Copier, drive_c: &Path, out: &Path) -> std::io::Result<()> {
+        c.mkdir(out)?;
+        let own_files = [format!("uwp-{}.reg", self.name), format!("uwp-{}.components", self.name)];
+        for e in std::fs::read_dir(drive_c)?.flatten() {
+            let n = e.file_name().to_string_lossy().to_string();
+            let path = e.path();
+            match n.as_str() {
+                "UWP" => {
+                    c.mkdir(&out.join("UWP"))?;
+                    // the package's files and its frameworks, linked in: copied as they are reached
+                    c.follow_tree(&self.app_dir, &out.join("UWP").join(&self.name))?;
+                }
+                "users" => {
+                    c.mkdir(&out.join("users"))?;
+                    for u in std::fs::read_dir(&path)?.flatten() {
+                        let un = u.file_name().to_string_lossy().to_string();
+                        let to = if un == self.src_user { DEFAULT_USER.to_string() } else { un };
+                        c.tree(&u.path(), &out.join("users").join(to), &|rel, _| self.user_action(rel))?;
+                    }
+                }
+                "crash.txt" => {}
+                _ if n.starts_with("uwp-") && (n.ends_with(".reg") || n.ends_with(".components")) => {
+                    if own_files.contains(&n) {
+                        c.file(&path, &out.join(&n))?;
+                    }
+                }
+                _ => {
+                    let skip = &self.skip_dirs;
+                    let windows = n.eq_ignore_ascii_case("windows");
+                    c.tree(&path, &out.join(&n), &|rel, abs| {
+                        if skip.contains(abs) {
+                            Act::Skip
+                        } else if windows && rel.as_os_str().eq_ignore_ascii_case("temp") {
+                            Act::Empty
+                        } else {
+                            Act::Copy
+                        }
+                    })?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Inside a user's folder: only this game's saves among the apps' (followed when it is a version's link), and
+    /// temporary files left out.
+    fn user_action(&self, rel: &Path) -> Act {
+        let parts: Vec<String> = rel.iter().map(|s| s.to_string_lossy().to_lowercase()).collect();
+        if parts.len() == 3 && parts[0] == "appdata" && parts[1] == "local" && parts[2] == "temp" {
+            return Act::Empty;
+        }
+        if parts.len() == 4 && parts[0] == "appdata" && parts[1] == "local" && parts[2] == "packages" {
+            return if parts[3] == self.family.to_lowercase() { Act::Follow } else { Act::Skip };
+        }
+        // the app's temporary files (Unity's logs, say, with this computer's paths in them)
+        if parts.len() == 5 && parts[0] == "appdata" && parts[2] == "packages" && parts[4] == "tempstate" {
+            return Act::Empty;
+        }
+        Act::Copy
+    }
+
+    fn finish(&self, out: &Path) -> std::io::Result<()> {
+        let start = out.join("start.sh");
+        std::fs::write(&start, START_SH)?;
+        std::fs::set_permissions(&start, std::fs::Permissions::from_mode(0o755))?;
+        std::fs::write(out.join("game.conf"), &self.game_conf)?;
+        if let Some(i) = &self.icon {
+            let _ = std::fs::copy(i, out.join("icon.png"));
+        }
+        Ok(())
+    }
+}
+
+/// What to do with an entry met while copying a tree.
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Act {
+    Copy,
+    /// Copy what it points to, if it is a link.
+    Follow,
+    /// An empty folder in its place.
+    Empty,
+    Skip,
+}
+
+/// Copies files, or (counting) only adds their sizes up. Never makes a symlink.
+struct Copier<'a> {
+    ctx: Option<&'a Ctx>,
+    counting: bool,
+    total: u64,
+    done: u64,
+    last_report: u64,
+    notes: Vec<String>,
+}
+
+impl<'a> Copier<'a> {
+    fn counting() -> Copier<'static> {
+        Copier { ctx: None, counting: true, total: 0, done: 0, last_report: 0, notes: Vec::new() }
+    }
+    fn copying(ctx: &'a Ctx, total: u64) -> Copier<'a> {
+        Copier { ctx: Some(ctx), counting: false, total, done: 0, last_report: 0, notes: Vec::new() }
+    }
+
+    fn mkdir(&mut self, p: &Path) -> std::io::Result<()> {
+        if self.counting { Ok(()) } else { std::fs::create_dir_all(p) }
+    }
+
+    fn contents(&mut self, data: &[u8], to: &Path) -> std::io::Result<()> {
+        if self.counting {
+            self.total += data.len() as u64;
+            return Ok(());
+        }
+        std::fs::write(to, data)?;
+        self.advance(data.len() as u64);
+        Ok(())
+    }
+
+    /// A regular file (a link is followed), keeping its permissions.
+    fn file(&mut self, from: &Path, to: &Path) -> std::io::Result<()> {
+        let len = std::fs::metadata(from)?.len();
+        if self.counting {
+            self.total += len;
+            return Ok(());
+        }
+        if let Some(ctx) = self.ctx {
+            if len > 256 << 20 {
+                ctx.line(format!("Copying {} ({})", from.file_name().unwrap_or_default().to_string_lossy(), util::human_size(len)));
+            }
+        }
+        // copy_file_range: a reflink, taking no extra space, on btrfs and XFS
+        std::fs::copy(from, to).map_err(|e| std::io::Error::new(e.kind(), format!("copying {}: {e}", from.display())))?;
+        self.advance(len);
+        Ok(())
+    }
+
+    fn advance(&mut self, n: u64) {
+        self.done += n;
+        if let Some(ctx) = self.ctx {
+            if self.done - self.last_report > 32 << 20 || self.done == self.total {
+                self.last_report = self.done;
+                if self.total > 0 {
+                    ctx.progress(Some((self.done as f64 / self.total as f64).min(1.0) as f32));
+                }
+            }
+        }
+    }
+
+    /// A tree with every link followed: a package folder of links (C:\UWP\<package>), or a version's saves.
+    fn follow_tree(&mut self, from: &Path, to: &Path) -> std::io::Result<()> {
+        let mut seen = HashSet::new();
+        self.walk(from, to, Path::new(""), &|_, _| Act::Follow, &mut seen)
+    }
+
+    /// A tree, deciding what to do with each entry (by its path relative to `from`). Links not followed are replaced by
+    /// what they point to when that is a file, and by an empty folder when it is a folder: Wine's links to the home
+    /// folder's Documents, Desktop and so on become folders of their own.
+    fn tree(&mut self, from: &Path, to: &Path, act: &dyn Fn(&Path, &Path) -> Act) -> std::io::Result<()> {
+        let mut seen = HashSet::new();
+        match act(Path::new(""), from) {
+            Act::Skip => Ok(()),
+            Act::Empty => self.mkdir(to),
+            _ => self.walk(from, to, Path::new(""), act, &mut seen),
+        }
+    }
+
+    fn walk(&mut self, from: &Path, to: &Path, rel: &Path, act: &dyn Fn(&Path, &Path) -> Act, seen: &mut HashSet<(u64, u64)>) -> std::io::Result<()> {
+        let lmeta = std::fs::symlink_metadata(from)?;
+        let decision = if rel.as_os_str().is_empty() { Act::Follow } else { act(rel, from) };
+        match decision {
+            Act::Skip => return Ok(()),
+            Act::Empty => return self.mkdir(to),
+            _ => {}
+        }
+        let meta = if lmeta.file_type().is_symlink() {
+            match std::fs::metadata(from) {
+                Ok(m) => m,
+                Err(_) => {
+                    self.notes.push(format!("left out {}: a link to something that's gone", from.display()));
+                    return Ok(());
+                }
+            }
+        } else {
+            lmeta.clone()
+        };
+        if meta.is_file() {
+            return self.file(from, to);
+        }
+        if !meta.is_dir() {
+            return Ok(()); // sockets, devices, fifos
+        }
+        if lmeta.file_type().is_symlink() && decision != Act::Follow {
+            return self.mkdir(to);
+        }
+        let key = (meta.dev(), meta.ino());
+        if !seen.insert(key) {
+            self.notes.push(format!("left out {}: a link back into a folder above it", from.display()));
+            return Ok(());
+        }
+        self.mkdir(to)?;
+        if !self.counting {
+            let _ = std::fs::set_permissions(to, std::fs::Permissions::from_mode(meta.permissions().mode() | 0o700));
+        }
+        let mut entries: Vec<_> = std::fs::read_dir(from)
+            .map_err(|e| std::io::Error::new(e.kind(), format!("reading {}: {e}", from.display())))?
+            .flatten()
+            .collect();
+        entries.sort_by_key(|e| e.file_name());
+        for e in entries {
+            let n = e.file_name();
+            self.walk(&e.path(), &to.join(&n), &rel.join(&n), act, seen)?;
+        }
+        seen.remove(&key);
+        Ok(())
+    }
+}
+
+fn free_space(p: &Path) -> Option<u64> {
+    use std::os::unix::ffi::OsStrExt;
+    let c = std::ffi::CString::new(p.as_os_str().as_bytes()).ok()?;
+    let mut s: libc::statvfs = unsafe { std::mem::zeroed() };
+    (unsafe { libc::statvfs(c.as_ptr(), &mut s) } == 0).then(|| s.f_bavail as u64 * s.f_frsize as u64)
+}
+
+fn symlinks_in(dir: &Path) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    let mut stack = vec![dir.to_path_buf()];
+    while let Some(d) = stack.pop() {
+        for e in std::fs::read_dir(&d).into_iter().flatten().flatten() {
+            match e.file_type() {
+                Ok(t) if t.is_symlink() => out.push(e.path()),
+                Ok(t) if t.is_dir() => stack.push(e.path()),
+                _ => {}
+            }
+        }
+    }
+    out
+}
+
+/// system.reg with the WinRT classes of other packages left out: setup-prefix.sh registers each app's under
+/// Software\Wine\WindowsRuntime\Packages\<package> (in Wow6432Node too, for x86 apps).
+fn only_package_classes(reg: &str, name: &str) -> String {
+    const MARK: &str = "\\\\WindowsRuntime\\\\Packages\\\\";
+    let mut out = String::with_capacity(reg.len());
+    let mut keep = true;
+    for line in reg.split_inclusive('\n') {
+        if line.starts_with('[') {
+            keep = match line.find(MARK) {
+                Some(i) => {
+                    let rest = &line[i + MARK.len()..];
+                    let pkg = rest.split(|c| c == '\\' || c == ']').next().unwrap_or("");
+                    pkg.eq_ignore_ascii_case(name)
+                }
+                None => true,
+            };
+        }
+        if keep {
+            out.push_str(line);
+        }
+    }
+    out
+}
+
+/// A registry file without what Wine keeps about this computer, which it makes again when it starts: the
+/// [Volatile Environment] (the Linux user and host name), and values naming files in the home folder (the fonts in
+/// ~/.fonts, the menu entries made for file types, the installer cache in ~/.cache/wine; a source build's own fonts).
+fn without_host_paths(reg: &str, home: &Path) -> String {
+    let home = home.to_string_lossy().trim_end_matches('/').to_string();
+    if home.is_empty() {
+        return reg.to_string();
+    }
+    let needle = format!("Z:{}", home.replace('/', "\\\\"));
+    let names_home = |line: &str| {
+        line.match_indices(&needle).any(|(i, _)| {
+            let rest = &line[i + needle.len()..];
+            rest.starts_with("\\\\") || rest.starts_with('"')
+        })
+    };
+    let mut out = String::with_capacity(reg.len());
+    let mut keep = true;
+    for line in reg.split_inclusive('\n') {
+        if line.starts_with('[') {
+            keep = !line.starts_with("[Volatile Environment]");
+        }
+        if keep && !(line.starts_with('"') && names_home(line)) {
+            out.push_str(line);
+        }
+    }
+    out
+}
+
+/// A registry file with the paths to C:\users\<from> made C:\users\<to> (they are written out in only a few values,
+/// "Personal" for one: the rest use %USERPROFILE%).
+fn rename_user_in_reg(reg: &str, from: &str, to: &str) -> String {
+    if from.is_empty() || from == to {
+        return reg.to_string();
+    }
+    reg.replace(&format!("\\\\users\\\\{from}\\\\"), &format!("\\\\users\\\\{to}\\\\"))
+        .replace(&format!("\\\\users\\\\{from}\""), &format!("\\\\users\\\\{to}\""))
+}
+
+/// The variables wine-uwp's apps/<package>.conf sets, found by running it the way run-app.sh does, in an empty
+/// environment: WINEDLLOVERRIDES it adds to comes out with "@WINEDLLOVERRIDES@" where the value it added to was.
+fn eval_conf(conf: &Path) -> Result<BTreeMap<String, String>, String> {
+    let script = r#"env -0 > "$2"; source "$1" >/dev/null 2>&1 </dev/null; env -0 > "$3""#;
+    let tmp = std::env::temp_dir().join(format!("wine-uwp-gui-conf-{}", std::process::id()));
+    std::fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
+    let (before, after) = (tmp.join("before"), tmp.join("after"));
+    let st = Command::new("bash")
+        .env_clear()
+        .env("PATH", "/usr/bin:/bin")
+        .env("HOME", "/nonexistent")
+        .env("USER", DEFAULT_USER)
+        .env("PREFIX", "/nonexistent")
+        .env("WINEDLLOVERRIDES", "@WINEDLLOVERRIDES@")
+        .args(["-c", script, "bash"])
+        .arg(conf).arg(&before).arg(&after)
+        .status();
+    let read = |p: &Path| -> BTreeMap<String, String> {
+        std::fs::read(p).unwrap_or_default().split(|b| *b == 0).filter_map(|kv| {
+            let s = String::from_utf8_lossy(kv);
+            s.split_once('=').map(|(k, v)| (k.to_string(), v.to_string()))
+        }).collect()
+    };
+    let (b, a) = (read(&before), read(&after));
+    let _ = std::fs::remove_dir_all(&tmp);
+    st.map_err(|e| format!("couldn't read {}: {e}", conf.display()))?;
+    Ok(a.into_iter().filter(|(k, v)| b.get(k) != Some(v) && !matches!(k.as_str(), "_" | "SHLVL" | "PWD" | "OLDPWD")).collect())
+}
+
+/// The statements of a conf file that aren't `export NAME=...` (with their comments): what game_fixes runs. Empty when
+/// it only sets variables.
+fn conf_code(conf: &str) -> String {
+    let mut stmts: Vec<String> = Vec::new();
+    let mut cur = String::new();
+    for line in conf.lines() {
+        cur.push_str(line);
+        if line.ends_with('\\') {
+            cur.push('\n');
+            continue;
+        }
+        stmts.push(std::mem::take(&mut cur));
+    }
+    if !cur.is_empty() {
+        stmts.push(cur);
+    }
+    let is_export = |s: &str| {
+        let t = s.trim_start();
+        t.strip_prefix("export ").map(|r| {
+            let name: String = r.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
+            !name.is_empty() && r[name.len()..].starts_with('=')
+        }).unwrap_or(false)
+    };
+    let has_code = stmts.iter().any(|s| { let t = s.trim(); !t.is_empty() && !t.starts_with('#') && !is_export(s) });
+    if !has_code {
+        return String::new();
+    }
+    stmts.into_iter().filter(|s| !is_export(s)).collect::<Vec<_>>().join("\n").trim().to_string()
+}
+
+struct GameInfo {
+    title: String,
+    package: String,
+    exe: String,
+    version: Option<String>,
+    wine: Option<String>,
+}
+
+/// A value for game.conf: in single quotes, or double quotes keeping `$WINEDLLOVERRIDES` where the conf added to it.
+fn conf_value(v: &str) -> String {
+    if v.contains("@WINEDLLOVERRIDES@") {
+        let esc = v.replace('\\', "\\\\").replace('"', "\\\"").replace('`', "\\`").replace('$', "\\$");
+        format!("\"{}\"", esc.replace("@WINEDLLOVERRIDES@", "$WINEDLLOVERRIDES"))
+    } else {
+        util::shell_quote(v)
+    }
+}
+
+fn game_conf(info: &GameInfo, conf: &str, conf_vars: &BTreeMap<String, String>, opts: &AppOptions) -> String {
+    let bit = |b: bool| if b { "1" } else { "0" };
+    let mut dlc: Vec<String> = Vec::new();
+    let mut add_dlc = |list: &str| {
+        for e in list.split(|c| c == ';' || c == '\n').map(str::trim).filter(|e| !e.is_empty()) {
+            if !dlc.iter().any(|d| d == e) {
+                dlc.push(e.to_string());
+            }
+        }
+    };
+    add_dlc(conf_vars.get("WINE_APP_STORE_PACKAGES").map(String::as_str).unwrap_or(""));
+    add_dlc(&opts.dlc);
+    let offline = opts.offline || conf_vars.get("WINE_UWP_OFFLINE").map(|v| v == "1").unwrap_or(false);
+    let mut gamertag = String::new();
+    // the rest: the conf's variables, then the app's own (which win, as run-app.sh sources its settings file last)
+    let mut vars: Vec<(String, String)> = Vec::new();
+    let mut set = |k: &str, v: String| {
+        vars.retain(|(kk, _)| kk != k);
+        vars.push((k.to_string(), v));
+    };
+    for (k, v) in conf_vars {
+        if !matches!(k.as_str(), "WINE_APP_STORE_PACKAGES" | "WINE_UWP_OFFLINE" | "USER" | "PREFIX" | "HOME" | "PATH")
+            && !(k == "WINEDLLOVERRIDES" && v == "@WINEDLLOVERRIDES@") {
+            set(k, conf_value(v));
+        }
+    }
+    for line in opts.extra.lines() {
+        let Some((k, v)) = line.trim().split_once('=') else { continue };
+        let k = k.trim().trim_start_matches("export ").trim();
+        if k.is_empty() || !k.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
+            continue;
+        }
+        if k == "WINE_UWP_GAMERTAG" {
+            gamertag = v.trim().to_string();
+        } else {
+            set(k, util::shell_quote(v.trim()));
+        }
+    }
+    let code = conf_code(conf);
+
+    let mut o = String::new();
+    o += &format!("# {} — a standalone copy made by UWP Launcher {}.\n", info.title, crate::selfinstall::VERSION);
+    o += "# start.sh reads this file each time it starts the game. It is a bash file: NAME=value lines, # starts a comment.\n\n";
+    o += "# ---- Player ----\n";
+    o += "# The Windows user the game runs as (its saves are in prefix/drive_c/users/<this>). It is the same on every computer,\n";
+    o += "# whoever runs it. Letters, digits, dots, dashes and underscores; start.sh renames the folder when it is changed.\n";
+    o += &format!("WINE_USER={DEFAULT_USER}\n");
+    o += "# The player name games show (the offline Xbox user, Minecraft's LAN name). Empty: WINE_USER.\n";
+    o += &format!("GAMERTAG={}\n\n", util::shell_quote(&gamertag));
+    o += "# ---- Options (1 = on, 0 = off) ----\n";
+    o += &format!("WINDOWED={}     # in a window rather than fullscreen\n", bit(opts.windowed));
+    o += &format!("FPS_HUD={}      # DXVK's frame rate counter\n", bit(opts.dxvk_hud));
+    o += &format!("OFFLINE={}      # tell the game there's no internet connection\n", bit(offline));
+    o += &format!("MANGOHUD={}     # the MangoHud overlay, when MangoHud is installed\n", bit(opts.mangohud));
+    o += &format!("GAMEMODE={}     # GameMode, when it is installed\n\n", bit(opts.gamemode));
+    o += "# ---- Add-ons (DLC) ----\n";
+    o += "# Free add-ons reported as owned, one per line: 'StoreId:InAppOfferToken:Kind' (Kind: Durable or Consumable).\n";
+    o += "DLC=(\n";
+    for d in &dlc {
+        o += &format!("    {}\n", util::shell_quote(d));
+    }
+    o += ")\n\n";
+    o += "# ---- Environment ----\n";
+    o += "# Variables for Wine and the game: what wine-uwp sets for this game, and your own. Add more as export NAME=value.\n";
+    for (k, v) in &vars {
+        o += &format!("export {k}={v}\n");
+    }
+    o += "\n";
+    if !code.is_empty() {
+        o += "# ---- Fixes ----\n";
+        o += "# Run just before the game starts ($PREFIX is the prefix folder, $USER is WINE_USER).\n";
+        o += "game_fixes() {\n";
+        for l in code.lines() {
+            o += &format!("    {l}\n");
+        }
+        o += "}\n\n";
+    }
+    o += "# ---- About this game (don't change) ----\n";
+    o += &format!("TITLE={}\n", util::shell_quote(&info.title));
+    o += &format!("PACKAGE={}\n", util::shell_quote(&info.package));
+    o += &format!("EXE={}\n", util::shell_quote(&info.exe));
+    if let Some(v) = &info.version {
+        o += &format!("VERSION={}\n", util::shell_quote(v));
+    }
+    if let Some(w) = &info.wine {
+        o += &format!("WINE_UWP={}\n", util::shell_quote(w));
+    }
+    o
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn folder_names() {
+        assert_eq!(folder_name("Gears of War 4"), "Gears of War 4");
+        assert_eq!(folder_name("Halo: Spartan / Assault?"), "Halo- Spartan - Assault-");
+        assert_eq!(folder_name(" .. "), "Game");
+    }
+
+    #[test]
+    fn registry_keeps_only_this_package() {
+        let reg = "WINE REGISTRY Version 2\n\n[Software\\\\Wine\\\\WindowsRuntime\\\\Packages\\\\A.Game\\\\ActivatableClassId\\\\X] 1\n\"DllPath\"=\"a.dll\"\n\n\
+                   [Software\\\\Wine\\\\WindowsRuntime\\\\Packages\\\\B.Game\\\\ActivatableClassId\\\\Y] 1\n\"DllPath\"=\"b.dll\"\n\n\
+                   [Software\\\\Wow6432Node\\\\Wine\\\\WindowsRuntime\\\\Packages\\\\B.Game] 1\n\n\
+                   [Software\\\\Microsoft\\\\Other] 1\n\"V\"=\"1\"\n";
+        let out = only_package_classes(reg, "A.Game");
+        assert!(out.contains("a.dll"));
+        assert!(!out.contains("b.dll") && !out.contains("B.Game"));
+        assert!(out.contains("Microsoft\\\\Other") && out.contains("\"V\"=\"1\""));
+    }
+
+    #[test]
+    fn registry_without_host_paths() {
+        let reg = "[Volatile Environment] 1\n\"USERNAME\"=\"geoff\"\n\n[Software\\\\Fonts] 1\n\"Roboto\"=\"Z:\\\\home\\\\geoff\\\\.fonts\\\\r.ttf\"\n\"Arial\"=\"arial.ttf\"\n\"Other\"=\"Z:\\\\home\\\\geoffrey\\\\x\"\n\"Src\"=\"\\\\\\\\?\\\\Z:\\\\home\\\\geoff\\\\.cache\\\\wine\\\\\"\n";
+        let out = without_host_paths(reg, Path::new("/home/geoff"));
+        assert!(!out.contains("USERNAME") && !out.contains("Volatile"));
+        assert!(!out.contains("r.ttf") && !out.contains(".cache"));
+        assert!(out.contains("arial.ttf") && out.contains("geoffrey") && out.contains("[Software"));
+    }
+
+    #[test]
+    fn registry_user_renamed() {
+        let reg = "\"Personal\"=\"C:\\\\users\\\\geoff\\\\Documents\"\n\"Home\"=\"C:\\\\users\\\\geoff\"\n\"Other\"=\"C:\\\\users\\\\geoffrey\\\\x\"\n";
+        let out = rename_user_in_reg(reg, "geoff", "player");
+        assert!(out.contains("C:\\\\users\\\\player\\\\Documents"));
+        assert!(out.contains("\"C:\\\\users\\\\player\""));
+        assert!(out.contains("geoffrey"));
+    }
+
+    #[test]
+    fn conf_code_only_when_more_than_variables() {
+        assert_eq!(conf_code("# a comment\nexport A=\"${A-1}\"\nexport B=\"${B:-\\\nx;\\\ny}\"\n"), "");
+        let mc = "# name\nmc=\"$PREFIX/x\"\nif [ -f \"$mc\" ]; then\n    sed -i s/a/b/ \"$mc\"\nfi\nexport WINE_X=1\n";
+        let code = conf_code(mc);
+        assert!(code.contains("mc=") && code.contains("fi") && code.contains("# name"));
+        assert!(!code.contains("WINE_X"));
+    }
+
+    #[test]
+    fn conf_evaluated() {
+        let dir = std::env::temp_dir().join(format!("export-conf-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let f = dir.join("x.conf");
+        std::fs::write(&f, "export WINEDLLOVERRIDES=\"${WINEDLLOVERRIDES};msvcr110=n,b\"\nexport WINE_APP_STORE_PACKAGES=\"${WINE_APP_STORE_PACKAGES:-\\\n9A:One:Durable;\\\n9B:Two:Durable}\"\nexport WINE_UWP_OFFLINE=\"${WINE_UWP_OFFLINE-1}\"\nlocal_only=1\n").unwrap();
+        let v = eval_conf(&f).unwrap();
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(v.get("WINEDLLOVERRIDES").unwrap(), "@WINEDLLOVERRIDES@;msvcr110=n,b");
+        assert_eq!(v.get("WINE_APP_STORE_PACKAGES").unwrap(), "9A:One:Durable;9B:Two:Durable");
+        assert!(!v.contains_key("local_only"));
+        let opts = AppOptions { dlc: "9C:Three:Durable\n9A:One:Durable".into(), extra: "WINE_UWP_GAMERTAG=Me\nFOO=it's".into(), windowed: true, ..Default::default() };
+        let info = GameInfo { title: "T".into(), package: "P".into(), exe: "a\\b.exe".into(), version: None, wine: None };
+        let c = game_conf(&info, "", &v, &opts);
+        assert!(c.contains("DLC=(\n    '9A:One:Durable'\n    '9B:Two:Durable'\n    '9C:Three:Durable'\n)"));
+        assert!(c.contains("export WINEDLLOVERRIDES=\"$WINEDLLOVERRIDES;msvcr110=n,b\""));
+        assert!(c.contains("OFFLINE=1") && c.contains("WINDOWED=1") && c.contains("GAMERTAG='Me'"));
+        assert!(c.contains("export FOO='it'\\''s'") && c.contains("EXE='a\\b.exe'"));
+        assert!(!c.contains("game_fixes"));
+    }
+
+    #[test]
+    fn copies_without_symlinks() {
+        let root = std::env::temp_dir().join(format!("export-copy-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let home = root.join("home");
+        let pkg = root.join("package");
+        let slot = root.join("slot-data");
+        let prefix = root.join("prefix");
+        let dc = prefix.join("drive_c");
+        let user = dc.join("users/me");
+        for d in [home.join("Documents"), pkg.join("Assets"), slot.join("LocalState"), dc.join("UWP/A.Game"), dc.join("UWP/B.Game"),
+                  user.join("AppData/Local/Packages/B.Game_x"), user.join("AppData/Local/Temp"), dc.join("windows/system32"), dc.join("Games/Other")] {
+            std::fs::create_dir_all(d).unwrap();
+        }
+        std::fs::write(home.join("Documents/private.txt"), "no").unwrap();
+        std::fs::write(pkg.join("AppxManifest.xml"), "m").unwrap();
+        std::fs::write(pkg.join("Assets/logo.png"), "png").unwrap();
+        std::fs::write(slot.join("LocalState/save.dat"), "save").unwrap();
+        std::fs::write(dc.join("windows/system32/dxgi.dll"), "dll").unwrap();
+        std::fs::write(dc.join("Games/Other/big.bin"), "other").unwrap();
+        std::fs::write(user.join("AppData/Local/Temp/junk"), "j").unwrap();
+        std::fs::write(dc.join("uwp-A.Game.reg"), "a").unwrap();
+        std::fs::write(dc.join("uwp-B.Game.reg"), "b").unwrap();
+        std::os::unix::fs::symlink(pkg.join("AppxManifest.xml"), dc.join("UWP/A.Game/AppxManifest.xml")).unwrap();
+        std::os::unix::fs::symlink(pkg.join("Assets"), dc.join("UWP/A.Game/Assets")).unwrap();
+        std::os::unix::fs::symlink(&slot, user.join("AppData/Local/Packages/A.Game_x")).unwrap();
+        std::os::unix::fs::symlink(home.join("Documents"), user.join("Documents")).unwrap();
+        std::os::unix::fs::symlink("/", prefix.join("z-link")).unwrap();
+        std::fs::write(prefix.join("user.reg"), "\"Personal\"=\"C:\\\\users\\\\me\\\\Documents\"\n").unwrap();
+
+        let plan = Plan {
+            name: "A.Game".into(), family: "A.Game_x".into(), prefix: prefix.clone(), app_dir: dc.join("UWP/A.Game"),
+            src_user: "me".into(), home: home.clone(), skip_dirs: [dc.join("Games/Other")].into_iter().collect(),
+            wine: PathBuf::new(), build: PathBuf::new(), icon: None, game_conf: String::new(),
+        };
+        let out = root.join("out");
+        let mut count = Copier::counting();
+        plan.copy_prefix(&mut count, &out).unwrap();
+        assert!(!out.exists(), "counting writes nothing");
+        let (tx, _rx) = std::sync::mpsc::channel();
+        let ctx = Ctx::for_test(tx);
+        let mut c = Copier::copying(&ctx, count.total);
+        plan.copy_prefix(&mut c, &out).unwrap();
+        assert_eq!(c.done, count.total);
+        let odc = out.join("drive_c");
+        assert!(symlinks_in(&out).is_empty());
+        assert_eq!(std::fs::read_to_string(odc.join("UWP/A.Game/Assets/logo.png")).unwrap(), "png");
+        assert!(!odc.join("UWP/B.Game").exists());
+        assert_eq!(std::fs::read_to_string(odc.join("users/player/AppData/Local/Packages/A.Game_x/LocalState/save.dat")).unwrap(), "save");
+        assert!(!odc.join("users/player/AppData/Local/Packages/B.Game_x").exists());
+        assert!(odc.join("users/player/Documents").is_dir() && std::fs::read_dir(odc.join("users/player/Documents")).unwrap().next().is_none());
+        assert!(!odc.join("users/player/AppData/Local/Temp/junk").exists());
+        assert!(!odc.join("Games/Other").exists());
+        assert!(odc.join("uwp-A.Game.reg").exists() && !odc.join("uwp-B.Game.reg").exists());
+        assert!(odc.join("windows/system32/dxgi.dll").exists());
+        assert!(std::fs::read_to_string(out.join("user.reg")).unwrap().contains("users\\\\player\\\\Documents"));
+        assert_eq!(std::fs::read_to_string(out.join(".update-timestamp")).unwrap(), "disable\n");
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+}

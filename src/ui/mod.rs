@@ -54,6 +54,7 @@ pub enum BannerAction {
     OpenCrash(PathBuf),
     UpdateRuntime(String),
     RetryChecks,
+    OpenFolder(PathBuf),
 }
 
 #[derive(Clone)]
@@ -75,6 +76,8 @@ pub enum Pick {
     FrameworkFolder(String),
     RuntimeFolder,
     InstalledFolder(iso::Installed),
+    /// Where to export an app (version), by its id.
+    ExportFolder(String),
 }
 
 #[derive(Default)]
@@ -389,6 +392,10 @@ impl Gui {
                         self.dialog = Some(Dialog::Found { items: f.into_iter().map(|x| { let other = names.contains(&x.info.name); (x, !other) }).collect(), launcher: self.settings.install_launcher });
                     }
                 }
+                UiEvent::Exported(p) => {
+                    self.banner_with(Level::Info, format!("Exported to {}: start it with start.sh, options are in game.conf.", p.display()),
+                                     vec![("Open folder".into(), BannerAction::OpenFolder(p))]);
+                }
                 UiEvent::RuntimeReady => {
                     self.rt = Runtime::current(&self.settings);
                     self.rt_version = self.rt.wine_version();
@@ -614,6 +621,7 @@ impl Gui {
                 Pick::FrameworkFolder(_) => rfd::FileDialog::new().set_title("Choose a folder of framework packages").set_directory(&home).pick_folder(),
                 Pick::RuntimeFolder => rfd::FileDialog::new().set_title("Choose a wine-uwp folder").set_directory(&home).pick_folder(),
                 Pick::InstalledFolder(i) => rfd::FileDialog::new().set_title("Choose the installed game's folder (with AppxManifest.xml)").set_directory(i.prefix.join("drive_c")).pick_folder(),
+                Pick::ExportFolder(_) => rfd::FileDialog::new().set_title("Choose where to put the standalone copy (a folder named after the game is made in it)").set_directory(&home).pick_folder(),
             };
             if let Some(p) = result {
                 let _ = tx.send((what, p));
@@ -645,6 +653,7 @@ impl Gui {
                 }
                 None => self.banner(Level::Warning, format!("There's no AppxManifest.xml in {}.", path.display())),
             },
+            Pick::ExportFolder(id) => self.export(&id, path),
         }
     }
 
@@ -771,6 +780,22 @@ impl Gui {
         let v = steam::has_shortcut(a);
         self.in_steam.insert(a.id(), v);
         v
+    }
+
+    /// Copy an app (version) into a folder of its own that runs without UWP Launcher (see export.rs).
+    fn export(&mut self, id: &str, parent: PathBuf) {
+        let Some(app) = self.apps.iter().find(|a| a.id() == id).cloned() else { return };
+        let title = self.title_of(&app);
+        let other_sources = self.apps.iter().filter(|o| o.id() != app.id())
+            .flat_map(|o| o.source.iter().cloned().chain(o.versions.iter().map(|v| v.source.clone())))
+            .collect();
+        let rt = self.rt.clone();
+        let req = crate::export::Request { app, title: title.clone(), parent, other_sources };
+        self.jobs.queue(format!("Exporting {title}"), move |ctx| {
+            let dest = crate::export::run(ctx, &rt, req)?;
+            ctx.ui(UiEvent::Exported(dest.clone()));
+            Ok(format!("Exported to {}", dest.display()))
+        });
     }
 
     pub fn toggle_steam(&mut self, a: &App) {
@@ -1128,7 +1153,7 @@ impl Gui {
         }
         if let Some((i, a)) = act {
             match a {
-                BannerAction::OpenLog(p) | BannerAction::OpenCrash(p) => util::open_path(&p),
+                BannerAction::OpenLog(p) | BannerAction::OpenCrash(p) | BannerAction::OpenFolder(p) => util::open_path(&p),
                 BannerAction::UpdateRuntime(tag) => {
                     self.install_runtime(tag, "Updating");
                     remove = Some(i);
