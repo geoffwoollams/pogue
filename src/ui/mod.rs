@@ -76,8 +76,8 @@ pub enum Pick {
     FrameworkFolder(String),
     RuntimeFolder,
     InstalledFolder(iso::Installed),
-    /// Where to export an app (version), by its id.
-    ExportFolder(String),
+    /// Where to export an app (version), by its id, with the choices made in the export dialog.
+    ExportFolder { id: String, saves: bool, block_net: bool },
 }
 
 #[derive(Default)]
@@ -621,7 +621,7 @@ impl Gui {
                 Pick::FrameworkFolder(_) => rfd::FileDialog::new().set_title("Choose a folder of framework packages").set_directory(&home).pick_folder(),
                 Pick::RuntimeFolder => rfd::FileDialog::new().set_title("Choose a wine-uwp folder").set_directory(&home).pick_folder(),
                 Pick::InstalledFolder(i) => rfd::FileDialog::new().set_title("Choose the installed game's folder (with AppxManifest.xml)").set_directory(i.prefix.join("drive_c")).pick_folder(),
-                Pick::ExportFolder(_) => rfd::FileDialog::new().set_title("Choose where to put the standalone copy (a folder named after the game is made in it)").set_directory(&home).pick_folder(),
+                Pick::ExportFolder { .. } => rfd::FileDialog::new().set_title("Choose where to put the standalone copy (a folder named after the game is made in it)").set_directory(&home).pick_folder(),
             };
             if let Some(p) = result {
                 let _ = tx.send((what, p));
@@ -653,7 +653,7 @@ impl Gui {
                 }
                 None => self.banner(Level::Warning, format!("There's no AppxManifest.xml in {}.", path.display())),
             },
-            Pick::ExportFolder(id) => self.export(&id, path),
+            Pick::ExportFolder { id, saves, block_net } => self.export(&id, path, saves, block_net),
         }
     }
 
@@ -783,14 +783,14 @@ impl Gui {
     }
 
     /// Copy an app (version) into a folder of its own that runs without UWP Launcher (see export.rs).
-    fn export(&mut self, id: &str, parent: PathBuf) {
+    pub(super) fn export(&mut self, id: &str, parent: PathBuf, include_saves: bool, block_net: bool) {
         let Some(app) = self.apps.iter().find(|a| a.id() == id).cloned() else { return };
         let title = self.title_of(&app);
         let other_sources = self.apps.iter().filter(|o| o.id() != app.id())
             .flat_map(|o| o.source.iter().cloned().chain(o.versions.iter().map(|v| v.source.clone())))
             .collect();
         let rt = self.rt.clone();
-        let req = crate::export::Request { app, title: title.clone(), parent, other_sources };
+        let req = crate::export::Request { app, title: title.clone(), parent, other_sources, include_saves, block_net: Some(block_net) };
         self.jobs.queue(format!("Exporting {title}"), move |ctx| {
             let dest = crate::export::run(ctx, &rt, req)?;
             ctx.ui(UiEvent::Exported(dest.clone()));
@@ -829,7 +829,7 @@ impl Gui {
 
     pub fn options_for(&mut self, a: &App) -> &mut (PathBuf, AppOptions, AppOptions) {
         if self.options.as_ref().map(|(p, _, _)| p != &a.settings_file).unwrap_or(true) {
-            let o = AppOptions::load(&a.settings_file);
+            let o = crate::export::app_options(&self.rt, a);
             self.options = Some((a.settings_file.clone(), o.clone(), o));
         }
         self.options.as_mut().unwrap()

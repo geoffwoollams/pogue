@@ -34,8 +34,9 @@ Usage:
   wine-uwp-gui --install-self      add UWP Launcher to the applications menu (Games) and open package files with it
   wine-uwp-gui --uninstall-self    remove it from the menu again (games and wine-uwp stay)
   wine-uwp-gui --update-wine-uwp   install or update the managed wine-uwp now, in the terminal
-  wine-uwp-gui --export PACKAGE-NAME[@VERSION] FOLDER
-                                   copy an app into FOLDER/<title>/ to run without UWP Launcher (start.sh, game.conf)
+  wine-uwp-gui --export PACKAGE-NAME[@VERSION] FOLDER [--no-saves] [--block-net | --allow-net]
+                                   copy an app into FOLDER/<title>/ to run without UWP Launcher (start.sh, game.conf),
+                                   with its saves unless --no-saves, the network as the app has it unless told
   wine-uwp-gui --version
 ";
 
@@ -168,11 +169,25 @@ fn main() {
             }
             "--update-wine-uwp" => std::process::exit(update_runtime_cli()),
             "--export" => {
-                let (Some(id), Some(dir)) = (args.next(), args.next()) else {
-                    eprintln!("usage: wine-uwp-gui --export PACKAGE-NAME[@VERSION] FOLDER");
+                let rest: Vec<String> = args.by_ref().collect();
+                let (flags, pos): (Vec<&String>, Vec<&String>) = rest.iter().partition(|a| a.starts_with("--"));
+                let (saves, mut block) = (!flags.iter().any(|f| *f == "--no-saves"), None);
+                for f in &flags {
+                    match f.as_str() {
+                        "--no-saves" => {}
+                        "--block-net" => block = Some(true),
+                        "--allow-net" => block = Some(false),
+                        _ => {
+                            eprintln!("unknown option {f}");
+                            std::process::exit(2);
+                        }
+                    }
+                }
+                let [id, dir] = pos.as_slice() else {
+                    eprintln!("usage: wine-uwp-gui --export PACKAGE-NAME[@VERSION] FOLDER [--no-saves] [--block-net | --allow-net]");
                     std::process::exit(2);
                 };
-                std::process::exit(export_cli(&id, &PathBuf::from(dir)));
+                std::process::exit(export_cli(id, &PathBuf::from(dir), saves, block));
             }
             "--install" => files.extend(args.next().map(PathBuf::from)),
             s if s.starts_with("file://") => files.push(PathBuf::from(s.trim_start_matches("file://"))),
@@ -227,7 +242,7 @@ fn update_runtime_cli() -> i32 {
 }
 
 /// --export: an app (version) copied into a folder of its own, with the output on the terminal.
-fn export_cli(id: &str, parent: &std::path::Path) -> i32 {
+fn export_cli(id: &str, parent: &std::path::Path, include_saves: bool, block_net: Option<bool>) -> i32 {
     let rt = runtime::Runtime::current(&settings::Settings::load());
     let apps = match apps::load(&rt) {
         Ok(a) => a,
@@ -247,7 +262,7 @@ fn export_cli(id: &str, parent: &std::path::Path) -> i32 {
         .flat_map(|o| o.source.iter().cloned().chain(o.versions.iter().map(|v| v.source.clone())))
         .collect();
     let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
-    let req = export::Request { app, title: title.clone(), parent, other_sources };
+    let req = export::Request { app, title: title.clone(), parent, other_sources, include_saves, block_net };
     jobs.queue(format!("Exporting {title}"), move |ctx| export::run(ctx, &rt, req).map(|d| format!("Exported to {}", d.display())));
     job_in_terminal(jobs)
 }

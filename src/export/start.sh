@@ -114,7 +114,7 @@ scrub_registry
 [ "$WINDOWED" = 1 ] && export WINE_CORE_WINDOWED=1
 [ "$FPS_HUD" = 1 ] && export DXVK_HUD=fps
 export WINE_UWP_OFFLINE="$OFFLINE"
-[ "$BLOCK_NET" = 1 ] && export WINE_UWP_BLOCK_NET=1
+export WINE_UWP_BLOCK_NET="$BLOCK_NET"
 [ -n "$GAMERTAG" ] && export WINE_UWP_GAMERTAG="$GAMERTAG"
 if [ ${#DLC[@]} -gt 0 ]; then
     WINE_APP_STORE_PACKAGES="$(IFS=';'; echo "${DLC[*]}")"

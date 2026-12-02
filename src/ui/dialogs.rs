@@ -14,6 +14,8 @@ pub enum Dialog {
     IsoPick { installed: iso::Installed, choice: usize },
     Uninstall { app: App, saves: bool, prefix: Option<(PathBuf, bool)>, delete_prefix: bool },
     RemoveVersion { app: App, slot: String, saves: bool },
+    /// Export as standalone: what to include, before choosing the folder.
+    Export { app: App, saves: bool, block_net: bool },
     AddVersionChoice,
     Rename { name: String, text: String },
     Settings { custom: String, use_custom: bool },
@@ -116,6 +118,28 @@ impl Gui {
                     ui.horizontal(|ui| {
                         if ui.button(RichText::new("Remove").color(super::theme::red(ui))).clicked() {
                             self.remove_version(&app, slot.clone(), *saves);
+                            return Outcome::Close;
+                        }
+                        if ui.button("Cancel").clicked() { Outcome::Close } else { Outcome::Keep }
+                    }).inner
+                })
+            }
+            Dialog::Export { app, saves, block_net } => {
+                let app = app.clone();
+                modal(ctx, "export", 480.0, |ui| {
+                    let title = match &app.slot { Some(_) => format!("{} {}", self.title_of(&app), app.version.as_deref().unwrap_or("")), None => self.title_of(&app) };
+                    ui.heading(format!("Export {}", title.trim()));
+                    ui.label("Copies the game, Wine and everything they need into a folder of their own, to play without UWP Launcher \
+                              or move to another computer. A folder named after the game is made where you choose.");
+                    ui.add_space(6.0);
+                    ui.checkbox(saves, "Include its saves and settings")
+                        .on_hover_text("The app's data folder (LocalState and the rest). Without it the copy starts as if new.");
+                    ui.checkbox(block_net, "Block all network access")
+                        .on_hover_text("Nothing beyond the computer is reachable: no internet, no LAN games. BLOCK_NET in game.conf changes it later.");
+                    ui.add_space(8.0);
+                    ui.horizontal(|ui| {
+                        if ui.button("Choose a folder and export…").clicked() {
+                            self.pick(Pick::ExportFolder { id: app.id(), saves: *saves, block_net: *block_net });
                             return Outcome::Close;
                         }
                         if ui.button("Cancel").clicked() { Outcome::Close } else { Outcome::Keep }

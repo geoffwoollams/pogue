@@ -219,7 +219,8 @@ impl Gui {
                 .on_hover_text("Copy this game, its saves and settings, and Wine into a folder of their own that runs without UWP Launcher: for moving it to another computer")
                 .on_disabled_hover_text("Close the game first")
                 .clicked() {
-                self.pick(super::Pick::ExportFolder(app.id()));
+                let block_net = self.options_for(app).2.block_net;
+                self.dialog = Some(super::dialogs::Dialog::Export { app: app.clone(), saves: true, block_net });
             }
             if ui.button("Uninstall…").clicked() {
                 self.dialog = Some(super::dialogs::uninstall(self, app));
@@ -234,7 +235,10 @@ impl Gui {
         let (file, opts, saved) = self.options_for(app);
         ui.checkbox(&mut opts.windowed, "Run in a window (not fullscreen)");
         ui.checkbox(&mut opts.dxvk_hud, "Show the frame rate (DXVK)");
-        ui.checkbox(&mut opts.offline, "Report no internet connection to the app");
+        ui.checkbox(&mut opts.offline, "Report no internet connection to the app")
+            .on_hover_text("The app is told it's offline, but can still connect");
+        ui.checkbox(&mut opts.block_net, "Block all network access")
+            .on_hover_text("Nothing beyond this computer is reachable: no internet, no LAN games");
         ui.add_enabled(mangohud || opts.mangohud, egui::Checkbox::new(&mut opts.mangohud, "MangoHud overlay"))
             .on_disabled_hover_text("MangoHud isn't installed");
         ui.add_enabled(gamemode || opts.gamemode, egui::Checkbox::new(&mut opts.gamemode, "GameMode"))
