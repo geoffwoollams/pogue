@@ -52,6 +52,8 @@ pub struct Settings {
     pub window_size: Option<[f32; 2]>,
     /// The window was maximised when it was last closed.
     pub maximized: bool,
+    /// It was fullscreen.
+    pub fullscreen: bool,
     /// Minimise the window while a game started from it runs, and bring it back when the game closes.
     pub minimize_while_playing: bool,
     /// The sidebar's Options and Launchers sections open (the same for every app).
@@ -76,6 +78,7 @@ impl Default for Settings {
             last_selected: None,
             window_size: None,
             maximized: false,
+            fullscreen: false,
             minimize_while_playing: true,
             options_open: false,
             launchers_open: false,
