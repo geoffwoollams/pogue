@@ -38,6 +38,30 @@ pub struct Request {
     /// The package folders of every other app set up: those inside this app's prefix (another game of a Lutris prefix,
     /// say) are left out.
     pub other_sources: Vec<PathBuf>,
+    /// Copy its saves and settings (AppData\Local\Packages\<family>: LocalState and the rest); without them it starts
+    /// as if new.
+    pub include_saves: bool,
+    /// Block the network in the copy (BLOCK_NET in game.conf), or None to keep the game's own setting.
+    pub block_net: Option<bool>,
+}
+
+/// The variables wine-uwp's apps/<package>.conf sets for an app (none when it has no file).
+pub fn conf_vars(rt: &Runtime, name: &str) -> BTreeMap<String, String> {
+    let f = rt.dir.join("apps").join(format!("{name}.conf"));
+    if f.is_file() { eval_conf(&f).unwrap_or_default() } else { BTreeMap::new() }
+}
+
+/// Whether wine-uwp's apps/<package>.conf makes the app offline and blocks its network, when its settings file doesn't
+/// say otherwise.
+pub fn conf_defaults(vars: &BTreeMap<String, String>) -> (bool, bool) {
+    let on = |k: &str| vars.get(k).map(|v| !v.is_empty() && v != "0").unwrap_or(false);
+    (on("WINE_UWP_OFFLINE"), on("WINE_UWP_BLOCK_NET"))
+}
+
+/// An app's options as they apply, wine-uwp's defaults for it included.
+pub fn app_options(rt: &Runtime, app: &App) -> AppOptions {
+    let (offline, block) = conf_defaults(&conf_vars(rt, &app.name));
+    AppOptions::load_with_defaults(&app.settings_file, offline, block)
 }
 
 /// A folder name from a title that works on any file system (FAT and exFAT USB drives too).
@@ -124,6 +148,7 @@ struct Plan {
     game_conf: String,
     /// Wine's 32-bit side (lib/wine/i386-windows, the prefix's syswow64): only for a game with 32-bit programs.
     needs_32bit: bool,
+    include_saves: bool,
 }
 
 impl Plan {
@@ -153,7 +178,11 @@ impl Plan {
             Some(_) => eval_conf(&conf_file)?,
             None => BTreeMap::new(),
         };
-        let opts = AppOptions::load(&app.settings_file);
+        let (offline, block) = conf_defaults(&conf_vars);
+        let mut opts = AppOptions::load_with_defaults(&app.settings_file, offline, block);
+        if let Some(b) = req.block_net {
+            opts.block_net = b;
+        }
         let game_conf = game_conf(&GameInfo {
             title: req.title.clone(),
             package: app.name.clone(),
@@ -178,6 +207,7 @@ impl Plan {
                 game_conf + "# Wine's 32-bit side is left out: this game has no 32-bit programs (an installer's uninstaller aside).\n"
             },
             needs_32bit,
+            include_saves: req.include_saves,
         })
     }
 
@@ -300,7 +330,11 @@ impl Plan {
             return Act::Empty;
         }
         if parts.len() == 4 && parts[0] == "appdata" && parts[1] == "local" && parts[2] == "packages" {
-            return if parts[3] == self.family.to_lowercase() { Act::Follow } else { Act::Skip };
+            return match (parts[3] == self.family.to_lowercase(), self.include_saves) {
+                (true, true) => Act::Follow,
+                (true, false) => Act::Empty,
+                _ => Act::Skip,
+            };
         }
         // the app's temporary files (Unity's logs, say, with this computer's paths in them)
         if parts.len() == 5 && parts[0] == "appdata" && parts[2] == "packages" && parts[4] == "tempstate" {
@@ -671,8 +705,7 @@ fn game_conf(info: &GameInfo, conf: &str, conf_vars: &BTreeMap<String, String>, 
     };
     add_dlc(conf_vars.get("WINE_APP_STORE_PACKAGES").map(String::as_str).unwrap_or(""));
     add_dlc(&opts.dlc);
-    let offline = opts.offline || conf_vars.get("WINE_UWP_OFFLINE").map(|v| v == "1").unwrap_or(false);
-    let mut block_net = conf_vars.get("WINE_UWP_BLOCK_NET").map(|v| v == "1").unwrap_or(false);
+    let (offline, block_net) = (opts.offline, opts.block_net);
     let mut gamertag = String::new();
     // the rest: the conf's variables, then the app's own (which win, as run-app.sh sources its settings file last)
     let mut vars: Vec<(String, String)> = Vec::new();
@@ -694,8 +727,6 @@ fn game_conf(info: &GameInfo, conf: &str, conf_vars: &BTreeMap<String, String>, 
         }
         if k == "WINE_UWP_GAMERTAG" {
             gamertag = v.trim().to_string();
-        } else if k == "WINE_UWP_BLOCK_NET" {
-            block_net = v.trim() == "1";
         } else {
             set(k, util::shell_quote(v.trim()));
         }
@@ -835,7 +866,8 @@ mod tests {
         assert_eq!(v.get("WINEDLLOVERRIDES").unwrap(), "@WINEDLLOVERRIDES@;msvcr110=n,b");
         assert_eq!(v.get("WINE_APP_STORE_PACKAGES").unwrap(), "9A:One:Durable;9B:Two:Durable");
         assert!(!v.contains_key("local_only"));
-        let opts = AppOptions { dlc: "9C:Three:Durable\n9A:One:Durable".into(), extra: "WINE_UWP_GAMERTAG=Me\nFOO=it's".into(), windowed: true, ..Default::default() };
+        let opts = AppOptions { dlc: "9C:Three:Durable\n9A:One:Durable".into(), extra: "WINE_UWP_GAMERTAG=Me\nFOO=it's".into(), windowed: true,
+                                offline: conf_defaults(&v).0, ..Default::default() };
         let info = GameInfo { title: "T".into(), package: "P".into(), exe: "a\\b.exe".into(), version: None, wine: None };
         let c = game_conf(&info, "", &v, &opts);
         assert!(c.contains("DLC=(\n    '9A:One:Durable'\n    '9B:Two:Durable'\n    '9C:Three:Durable'\n)"));
@@ -843,6 +875,7 @@ mod tests {
         assert!(c.contains("OFFLINE=1") && c.contains("WINDOWED=1") && c.contains("GAMERTAG='Me'"));
         assert!(c.contains("export FOO='it'\\''s'") && c.contains("EXE='a\\b.exe'"));
         assert!(!c.contains("game_fixes"));
+        assert!(c.contains("BLOCK_NET=0"));
     }
 
     #[test]
@@ -880,7 +913,7 @@ mod tests {
         let plan = Plan {
             name: "A.Game".into(), family: "A.Game_x".into(), prefix: prefix.clone(), app_dir: dc.join("UWP/A.Game"),
             src_user: "me".into(), home: home.clone(), skip_dirs: [dc.join("Games/Other")].into_iter().collect(),
-            wine: PathBuf::new(), build: PathBuf::new(), icon: None, game_conf: String::new(), needs_32bit: false,
+            wine: PathBuf::new(), build: PathBuf::new(), icon: None, game_conf: String::new(), needs_32bit: false, include_saves: true,
         };
         let out = root.join("out");
         let mut count = Copier::counting();
@@ -905,6 +938,14 @@ mod tests {
         assert!(odc.join("windows/syswow64").is_dir() && !odc.join("windows/syswow64/kernel32.dll").exists());
         assert!(std::fs::read_to_string(out.join("user.reg")).unwrap().contains("users\\\\player\\\\Documents"));
         assert_eq!(std::fs::read_to_string(out.join(".update-timestamp")).unwrap(), "disable\n");
+
+        // without saves: the app's data folder is there, empty
+        let out2 = root.join("out-nosaves");
+        let plan2 = Plan { include_saves: false, ..plan };
+        let mut c2 = Copier::copying(&ctx, 0);
+        plan2.copy_prefix(&mut c2, &out2).unwrap();
+        let fam = out2.join("drive_c/users/player/AppData/Local/Packages/A.Game_x");
+        assert!(fam.is_dir() && std::fs::read_dir(&fam).unwrap().next().is_none());
         std::fs::remove_dir_all(&root).unwrap();
     }
 }

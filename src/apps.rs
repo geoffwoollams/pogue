@@ -167,7 +167,13 @@ pub struct AppOptions {
     pub mangohud: bool,
     pub gamemode: bool,
     pub dxvk_hud: bool,
+    /// Tell the app there's no internet connection (WINE_UWP_OFFLINE): it can still connect.
     pub offline: bool,
+    /// No network beyond this computer at all (WINE_UWP_BLOCK_NET).
+    pub block_net: bool,
+    /// What wine-uwp's apps/<package>.conf sets for these two: the file only records a choice that differs.
+    pub offline_default: bool,
+    pub block_net_default: bool,
     /// Other variables, one NAME=value per line.
     pub extra: String,
     /// Extra free add-ons (DLC), one `StoreId:InAppOfferToken:Kind` per line. Added to the ones apps/<package>.conf lists.
@@ -180,8 +186,15 @@ const DLC_APPEND: &str = "${WINE_APP_STORE_PACKAGES:+$WINE_APP_STORE_PACKAGES;}"
 const HEADER: &str = "# Written by UWP Launcher; run-app.sh sources it. Lines below \"# own\" are kept as they are.";
 
 impl AppOptions {
+    #[cfg(test)]
     pub fn load(file: &Path) -> Self {
-        let mut o = AppOptions::default();
+        Self::load_with_defaults(file, false, false)
+    }
+
+    /// The options in an app's settings file, with offline and network blocking as wine-uwp's apps/<package>.conf sets
+    /// them when the file doesn't say.
+    pub fn load_with_defaults(file: &Path, offline_default: bool, block_net_default: bool) -> Self {
+        let mut o = AppOptions { offline: offline_default, block_net: block_net_default, offline_default, block_net_default, ..Default::default() };
         let Ok(text) = std::fs::read_to_string(file) else { return o };
         let mut extra = Vec::new();
         for line in text.lines() {
@@ -194,7 +207,8 @@ impl AppOptions {
             match k {
                 "WINE_CORE_WINDOWED" => o.windowed = v == "1",
                 "DXVK_HUD" if v == "fps" => o.dxvk_hud = true,
-                "WINE_UWP_OFFLINE" => o.offline = v == "1",
+                "WINE_UWP_OFFLINE" => o.offline = !v.is_empty() && v != "0",
+                "WINE_UWP_BLOCK_NET" => o.block_net = !v.is_empty() && v != "0",
                 "WINE_APP_STORE_PACKAGES" => {
                     let list = v.strip_prefix(DLC_APPEND).unwrap_or(&v);
                     o.dlc = list.split(';').map(str::trim).filter(|e| !e.is_empty()).collect::<Vec<_>>().join("\n");
@@ -223,8 +237,11 @@ impl AppOptions {
         if self.dxvk_hud {
             out.push("export DXVK_HUD=fps".into());
         }
-        if self.offline {
-            out.push("export WINE_UWP_OFFLINE=1".into());
+        if self.offline != self.offline_default {
+            out.push(format!("export WINE_UWP_OFFLINE={}", if self.offline { 1 } else { 0 }));
+        }
+        if self.block_net != self.block_net_default {
+            out.push(format!("export WINE_UWP_BLOCK_NET={}", if self.block_net { 1 } else { 0 }));
         }
         let dlc: Vec<String> = self.dlc.split(|c| c == '\n' || c == ';')
             .map(|e| e.chars().filter(|c| !matches!(c, '"' | '$' | '`' | '\\')).collect::<String>().trim().to_string())
@@ -282,12 +299,19 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("uwp-opt-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let f = dir.join("x.env");
-        let o = AppOptions { windowed: true, mangohud: true, gamemode: true, dxvk_hud: false, offline: true,
+        let o = AppOptions { windowed: true, mangohud: true, gamemode: true, dxvk_hud: false, offline: true, block_net: true,
                              extra: "FOO=bar baz\nQUOTE=it's".into(),
-                             dlc: "9ABC:Token One:Durable\n9DEF:Coins:Consumable".into() };
+                             dlc: "9ABC:Token One:Durable\n9DEF:Coins:Consumable".into(), ..Default::default() };
         o.save(&f).unwrap();
         assert_eq!(AppOptions::load(&f), o);
         AppOptions::default().save(&f).unwrap();
+        assert!(!f.exists());
+        // the app's conf blocks the network: turning it off is recorded, leaving it on isn't
+        let off = AppOptions { block_net_default: true, offline_default: true, ..Default::default() };
+        off.save(&f).unwrap();
+        assert!(std::fs::read_to_string(&f).unwrap().contains("WINE_UWP_BLOCK_NET=0"));
+        assert_eq!(AppOptions::load_with_defaults(&f, true, true), off);
+        AppOptions { block_net: true, offline: true, ..off }.save(&f).unwrap();
         assert!(!f.exists());
         std::fs::remove_dir_all(&dir).unwrap();
     }
