@@ -17,7 +17,7 @@ impl Gui {
     pub(super) fn ease_shade(&mut self, ctx: &egui::Context) {
         let style = ctx.style();
         let (dark, base) = (style.visuals.dark_mode, style.visuals.panel_fill);
-        let target = self.selected_app().and_then(|a| self.tints.of(a)).map(|c| tint::tame(c, dark)).unwrap_or(base);
+        let target = self.selected_app().and_then(|a| self.tints.of(a, dark)).map(|c| tint::tame(c, dark)).unwrap_or(base);
         let dt = ctx.input(|i| i.stable_dt).min(0.1);
         if tint::ease(&mut self.shade, target, dt) {
             ctx.request_repaint();
@@ -30,7 +30,8 @@ impl Gui {
 
     /// An app's colour, made fit for tinting with.
     pub(super) fn tint_of(&self, ui: &egui::Ui, a: &App) -> Option<Color32> {
-        self.tints.of(a).map(|c| tint::tame(c, ui.visuals().dark_mode))
+        let dark = ui.visuals().dark_mode;
+        self.tints.of(a, dark).map(|c| tint::tame(c, dark))
     }
 
     /// The library's background: the selected app's colour in the top left, fading to near black (or white).
