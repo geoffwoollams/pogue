@@ -8,6 +8,14 @@ impl Gui {
     pub(super) fn sidebar(&mut self, ctx: &egui::Context) {
         let Some(app) = self.selected_app().cloned() else { return };
         egui::SidePanel::right("sidebar").resizable(true).default_width(350.0).width_range(300.0..=520.0).show(ctx, |ui| {
+            // the app's colour washes down from the top
+            let panel = ui.max_rect().expand(8.0);
+            let v = ui.visuals();
+            let s = self.shade();
+            let k = if v.dark_mode { 0.34 } else { 0.24 };
+            let top = super::tint::mix(v.panel_fill, s, k);
+            let wash = egui::Rect::from_min_max(panel.min, egui::pos2(panel.right(), panel.top() + 620.0));
+            super::tint::gradient(&ui.painter().with_clip_rect(panel), wash, top, super::tint::mix(v.panel_fill, s, k * 0.7), v.panel_fill);
             egui::ScrollArea::vertical().auto_shrink([false; 2]).show(ui, |ui| {
                 self.sidebar_body(ui, &app);
             });
@@ -230,6 +238,11 @@ impl Gui {
                 .clicked() {
                 let block_net = self.options_for(app).2.block_net;
                 self.dialog = Some(super::dialogs::Dialog::Export { app: app.clone(), saves: true, block_net });
+            }
+            if ui.add_enabled(app.source.is_some(), egui::Button::new("Export to .appx…"))
+                .on_hover_text("Pack the game into one package file again, with the frameworks it uses, to keep or install elsewhere")
+                .clicked() {
+                self.dialog = Some(super::dialogs::export_appx(app));
             }
             if ui.button("Uninstall…").clicked() {
                 self.dialog = Some(super::dialogs::uninstall(self, app));

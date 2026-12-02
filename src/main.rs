@@ -1,5 +1,6 @@
 //! UWP Launcher: a game library for UWP (Microsoft Store) apps run with wine-uwp.
 mod apps;
+mod appx;
 mod deps;
 mod export;
 mod github;
@@ -37,6 +38,8 @@ Usage:
   wine-uwp-gui --export PACKAGE-NAME[@VERSION] FOLDER [--no-saves] [--block-net | --allow-net]
                                    copy an app into FOLDER/<title>/ to run without UWP Launcher (start.sh, game.conf),
                                    with its saves unless --no-saves, the network as the app has it unless told
+  wine-uwp-gui --export-appx PACKAGE-NAME[@VERSION] FILE.appx [--no-frameworks]
+                                   pack an app into one unsigned .appx again, with the frameworks it uses in redist/
   wine-uwp-gui --version
 ";
 
@@ -189,6 +192,19 @@ fn main() {
                 };
                 std::process::exit(export_cli(id, &PathBuf::from(dir), saves, block));
             }
+            "--export-appx" => {
+                let rest: Vec<String> = args.by_ref().collect();
+                let (flags, pos): (Vec<&String>, Vec<&String>) = rest.iter().partition(|a| a.starts_with("--"));
+                if let Some(f) = flags.iter().find(|f| f.as_str() != "--no-frameworks") {
+                    eprintln!("unknown option {f}");
+                    std::process::exit(2);
+                }
+                let [id, file] = pos.as_slice() else {
+                    eprintln!("usage: wine-uwp-gui --export-appx PACKAGE-NAME[@VERSION] FILE.appx [--no-frameworks]");
+                    std::process::exit(2);
+                };
+                std::process::exit(export_appx_cli(id, &PathBuf::from(file), flags.is_empty()));
+            }
             "--install" => files.extend(args.next().map(PathBuf::from)),
             s if s.starts_with("file://") => files.push(PathBuf::from(s.trim_start_matches("file://"))),
             s if s.starts_with('-') => {
@@ -264,6 +280,28 @@ fn export_cli(id: &str, parent: &std::path::Path, include_saves: bool, block_net
     let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
     let req = export::Request { app, title: title.clone(), parent, other_sources, include_saves, block_net };
     jobs.queue(format!("Exporting {title}"), move |ctx| export::run(ctx, &rt, req).map(|d| format!("Exported to {}", d.display())));
+    job_in_terminal(jobs)
+}
+
+/// --export-appx: an app (version) packed into an .appx file, with the output on the terminal.
+fn export_appx_cli(id: &str, dest: &std::path::Path, frameworks: bool) -> i32 {
+    let rt = runtime::Runtime::current(&settings::Settings::load());
+    let apps = match apps::load(&rt) {
+        Ok(a) => a,
+        Err(e) => {
+            eprintln!("error: {e}");
+            return 1;
+        }
+    };
+    let Some(app) = apps.iter().find(|a| a.id() == id).or_else(|| apps.iter().find(|a| a.name == id && a.home.is_none())).cloned() else {
+        eprintln!("error: no app {id} is set up (the names are in wine-uwp's scripts/list-apps.sh)");
+        return 1;
+    };
+    let dest = if dest.is_dir() { dest.join(appx::file_name(&app)) } else { dest.to_path_buf() };
+    let title = settings::State::load().renamed.get(&app.name).cloned().unwrap_or_else(|| app.title().to_string());
+    let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+    let req = appx::Request { app, title: title.clone(), dest, frameworks };
+    jobs.queue(format!("Packing {title}"), move |ctx| appx::run(ctx, req).map(|d| format!("Saved {}", d.display())));
     job_in_terminal(jobs)
 }
 
