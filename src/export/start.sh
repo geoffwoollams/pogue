@@ -1,0 +1,130 @@
+#!/bin/bash
+# Starts this game: a standalone copy made by UWP Launcher's "Export as standalone". Everything it needs is in this folder
+# (Wine in wine-uwp/, the game, its saves and settings in prefix/), so the folder can be moved or copied to another
+# computer as it is. Options are in game.conf next to this script.
+#
+# Usage: ./start.sh [FILE|LINK]      start the game; a file or link given is opened in it (as a file type or link does)
+#        ./start.sh --kill           stop the game and everything Wine runs for it
+#        ./start.sh --add-launcher   add it to the applications menu (pointing at this folder; run again after a move)
+#        ./start.sh --remove-launcher
+#
+# Each run is logged to logs/ (the last 8 are kept), with the crash backtrace next to it when there is one.
+# Needs a Vulkan graphics driver and a 2025-or-newer Linux distribution.
+set -uo pipefail
+HERE="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+die() { echo "error: $*" >&2; exit 1; }
+[ -f "$HERE/game.conf" ] || die "game.conf is missing from $HERE"
+[ -x "$HERE/wine-uwp/bin/wine" ] || die "Wine is missing from $HERE/wine-uwp"
+
+export WINEPREFIX="$HERE/prefix" WINEARCH=win64
+export PATH="$HERE/wine-uwp/bin:$PATH"
+PREFIX="$WINEPREFIX"
+export WINEDLLOVERRIDES="mscoree,mshtml=d;dxgi=n;d3d11=n;d3d10core=n;d3d12=n;d3d12core=n;windows.storage=n"
+export WINEDEBUG="${WINEDEBUG:-err+all,fixme+all,+twinapi}"
+export DXVK_LOG_LEVEL="${DXVK_LOG_LEVEL:-warn}" DXVK_LOG_PATH="$HERE/logs"
+
+WINE_USER=player GAMERTAG="" WINDOWED=0 FPS_HUD=0 OFFLINE=0 MANGOHUD=0 GAMEMODE=0 DLC=() PACKAGE="" EXE="" TITLE=""
+source "$HERE/game.conf" || die "game.conf has an error"
+[ -n "$PACKAGE" ] && [ -n "$EXE" ] || die "game.conf lacks PACKAGE or EXE (its last section)"
+[[ "$WINE_USER" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || die "WINE_USER in game.conf is letters, digits, dots, dashes and underscores (got '$WINE_USER')"
+APP="$PREFIX/drive_c/UWP/$PACKAGE"
+[ -d "$APP" ] || die "the game's files are missing: $APP"
+
+launcher_id() { echo "uwp-standalone-$PACKAGE-$(printf '%s' "$HERE" | cksum | cut -d' ' -f1)"; }
+desktop_quote() { local v="${1//\\/\\\\}"; v="${v//\"/\\\"}"; v="${v//\$/\\\$}"; v="${v//\`/\\\`}"; printf '"%s"' "$v"; }
+case "${1:-}" in
+    --kill)
+        wineserver -k
+        exit 0
+        ;;
+    --add-launcher)
+        apps="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+        exe_name="${EXE//\\//}"; exe_name="${exe_name##*/}"
+        mkdir -p "$apps"
+        {
+            echo "[Desktop Entry]"
+            echo "Type=Application"
+            echo "Name=${TITLE:-$PACKAGE}"
+            echo "Comment=${TITLE:-$PACKAGE} (standalone, from $HERE)"
+            echo "Exec=$(desktop_quote "$HERE/start.sh")"
+            [ -f "$HERE/icon.png" ] && echo "Icon=$HERE/icon.png"
+            echo "Terminal=false"
+            echo "Categories=Game;"
+            echo "StartupWMClass=${exe_name,,}"
+        } > "$apps/$(launcher_id).desktop"
+        chmod +x "$apps/$(launcher_id).desktop"
+        command -v update-desktop-database >/dev/null && update-desktop-database "$apps" >/dev/null 2>&1
+        echo "Added $apps/$(launcher_id).desktop"
+        exit 0
+        ;;
+    --remove-launcher)
+        rm -f "${XDG_DATA_HOME:-$HOME/.local/share}/applications/$(launcher_id).desktop"
+        echo "Removed the launcher"
+        exit 0
+        ;;
+    -h|--help)
+        sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+        exit 0
+        ;;
+    -*) die "unknown option $1 (see --help)" ;;
+esac
+
+# The Windows user is WINE_USER on every computer, whoever runs it: Wine names it after $USER. After WINE_USER is changed
+# in game.conf, the user folder and the registry's paths to it are renamed once.
+USERS="$PREFIX/drive_c/users"
+if [ ! -d "$USERS/$WINE_USER" ]; then
+    mapfile -t found < <(find "$USERS" -mindepth 1 -maxdepth 1 -type d ! -name Public ! -name Default -printf '%f\n')
+    [ ${#found[@]} -eq 1 ] || die "can't tell which folder in $USERS is the player's: rename it to $WINE_USER"
+    old="${found[0]}"
+    echo "Renaming the Windows user $old to $WINE_USER"
+    mv "$USERS/$old" "$USERS/$WINE_USER" || die "couldn't rename $USERS/$old"
+    old_re="$(printf '%s' "$old" | sed 's/[.[\*^$/]/\\&/g')"
+    for reg in "$PREFIX"/*.reg; do
+        sed -i -e "s/\\\\\\\\users\\\\\\\\$old_re\\\\\\\\/\\\\\\\\users\\\\\\\\$WINE_USER\\\\\\\\/g" \
+               -e "s/\\\\\\\\users\\\\\\\\$old_re\"/\\\\\\\\users\\\\\\\\$WINE_USER\"/g" "$reg"
+    done
+fi
+export USER="$WINE_USER" LOGNAME="$WINE_USER"
+
+# game.conf's options
+[ "$WINDOWED" = 1 ] && export WINE_CORE_WINDOWED=1
+[ "$FPS_HUD" = 1 ] && export DXVK_HUD=fps
+export WINE_UWP_OFFLINE="$OFFLINE"
+[ -n "$GAMERTAG" ] && export WINE_UWP_GAMERTAG="$GAMERTAG"
+if [ ${#DLC[@]} -gt 0 ]; then
+    WINE_APP_STORE_PACKAGES="$(IFS=';'; echo "${DLC[*]}")"
+    export WINE_APP_STORE_PACKAGES
+fi
+WRAPPER=()
+if [ "$MANGOHUD" = 1 ]; then
+    if command -v mangohud >/dev/null; then WRAPPER+=(mangohud); else echo "warning: MANGOHUD=1 but MangoHud isn't installed" >&2; fi
+fi
+if [ "$GAMEMODE" = 1 ]; then
+    if command -v gamemoderun >/dev/null; then WRAPPER+=(gamemoderun); else echo "warning: GAMEMODE=1 but GameMode isn't installed" >&2; fi
+fi
+if [ -n "${1:-}" ]; then
+    if [ -e "$1" ]; then UWP_OPEN_FILE="$(readlink -f "$1")"; else UWP_OPEN_FILE="$1"; fi
+    export UWP_OPEN_FILE
+fi
+declare -F game_fixes >/dev/null && game_fixes
+
+LOGS="$HERE/logs"
+mkdir -p "$LOGS"
+cd "$APP" || exit 1
+rm -f "$PREFIX/drive_c/crash.txt"
+LOG="$LOGS/run-$(date +%Y%m%d-%H%M%S).log"
+echo "Logging to $LOG"
+: > "$LOG"
+"${WRAPPER[@]}" wine "$EXE" >> "$LOG" 2>&1
+RC=$?
+wineserver -w   # let the prefix shut down first, so the exit line is the log's last
+echo "=== process exited with status $RC at $(date +%T) ===" >> "$LOG"
+if [ -f "$PREFIX/drive_c/crash.txt" ]; then
+    cp "$PREFIX/drive_c/crash.txt" "${LOG%.log}.crash.txt"
+    echo "Crash backtrace saved to ${LOG%.log}.crash.txt"
+fi
+echo "Exited with status $RC"
+prune() { find "$LOGS" -maxdepth 1 -type f -name "$1" -printf '%T@ %p\n' | sort -rn | tail -n +9 | cut -d' ' -f2- | xargs -r -d '\n' rm -f --; }
+prune "run-[0-9]*.log"
+prune "run-[0-9]*.crash.txt"
+exit $RC

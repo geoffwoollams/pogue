@@ -14,6 +14,7 @@ A game library for **UWP (Microsoft Store) apps and games on Linux**, run with [
 - **Per-app options**, per version: windowed mode, frame rate, offline, MangoHud, GameMode, your own environment variables, and extra add-ons (DLC) on top of the ones the app's wine-uwp config lists. They live in wine-uwp's settings file, so menu launchers use them too.
 - **Missing frameworks**: wine-uwp downloads the public ones (VC++ runtime, .NET Native 2.2, WinUI 2.8). What only a Windows PC has, such as `mrt100.dll`, is named on the app with an import button.
 - **Launchers and Steam**: a menu and desktop launcher per app, and **Add to Steam** as a non-Steam game with the app's artwork (for Big Picture and Steam Deck-style use; the native Steam, closed while adding).
+- **Export as standalone**: copies a game (or one version of it) into a folder that runs without UWP Launcher or wine-uwp installed, for moving it to another computer or keeping a copy apart. The folder holds `start.sh`, `game.conf` (its options, add-ons and fixes, in one file you can edit), the game's icon, `prefix/` (only this game: its files, the frameworks it uses, its saves and settings) and `wine-uwp/` (just the Wine build UWP Launcher uses, with its licences). Nothing in it is a symlink, and it carries nothing from your home folder: Documents and the like are empty folders, and the Windows user is `player` (`WINE_USER` in game.conf) whoever runs it. Run `./start.sh` to play, `./start.sh --add-launcher` for a menu entry. The other computer needs a Vulkan driver and a 2025-or-newer distribution; play time isn't counted outside UWP Launcher.
 - **Uninstall**: removes what wine-uwp made for the app; its saves only if you tick it, and the game's own install prefix only if you tick that too (never the shared one).
 - **Light and dark**: it follows the desktop, or a choice in Settings. The wine-uwp version in use shows at the bottom right.
 
@@ -26,6 +27,8 @@ wine-uwp-gui --run PACKAGE-NAME  start an app set up with wine-uwp, keeping its 
 wine-uwp-gui --install-self      add UWP Launcher to the applications menu and open package files with it
 wine-uwp-gui --uninstall-self    remove it from the menu again (games and wine-uwp stay)
 wine-uwp-gui --update-wine-uwp   install or update the managed wine-uwp now, in the terminal
+wine-uwp-gui --export PACKAGE-NAME[@VERSION] FOLDER
+                                 export an app as standalone into FOLDER/<title>/
 ```
 
 Launchers and Steam shortcuts run `wine-uwp-gui --run <package>`, so play time counts however a game is started. If a game fails to start from a launcher, a small window says why and opens its log.

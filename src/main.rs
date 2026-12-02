@@ -1,6 +1,7 @@
 //! UWP Launcher: a game library for UWP (Microsoft Store) apps run with wine-uwp.
 mod apps;
 mod deps;
+mod export;
 mod github;
 mod icon;
 mod install;
@@ -33,6 +34,8 @@ Usage:
   wine-uwp-gui --install-self      add UWP Launcher to the applications menu (Games) and open package files with it
   wine-uwp-gui --uninstall-self    remove it from the menu again (games and wine-uwp stay)
   wine-uwp-gui --update-wine-uwp   install or update the managed wine-uwp now, in the terminal
+  wine-uwp-gui --export PACKAGE-NAME[@VERSION] FOLDER
+                                   copy an app into FOLDER/<title>/ to run without UWP Launcher (start.sh, game.conf)
   wine-uwp-gui --version
 ";
 
@@ -164,6 +167,13 @@ fn main() {
                 }
             }
             "--update-wine-uwp" => std::process::exit(update_runtime_cli()),
+            "--export" => {
+                let (Some(id), Some(dir)) = (args.next(), args.next()) else {
+                    eprintln!("usage: wine-uwp-gui --export PACKAGE-NAME[@VERSION] FOLDER");
+                    std::process::exit(2);
+                };
+                std::process::exit(export_cli(&id, &PathBuf::from(dir)));
+            }
             "--install" => files.extend(args.next().map(PathBuf::from)),
             s if s.starts_with("file://") => files.push(PathBuf::from(s.trim_start_matches("file://"))),
             s if s.starts_with('-') => {
@@ -213,6 +223,37 @@ fn update_runtime_cli() -> i32 {
     let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
     let rt2 = rt.clone();
     jobs.queue(format!("wine-uwp {tag}"), move |ctx| runtime::install(ctx, &rt2, &tag));
+    job_in_terminal(jobs)
+}
+
+/// --export: an app (version) copied into a folder of its own, with the output on the terminal.
+fn export_cli(id: &str, parent: &std::path::Path) -> i32 {
+    let rt = runtime::Runtime::current(&settings::Settings::load());
+    let apps = match apps::load(&rt) {
+        Ok(a) => a,
+        Err(e) => {
+            eprintln!("error: {e}");
+            return 1;
+        }
+    };
+    // PACKAGE-NAME is the first version; PACKAGE-NAME@VERSION a version slot
+    let Some(app) = apps.iter().find(|a| a.id() == id).or_else(|| apps.iter().find(|a| a.name == id && a.home.is_none())).cloned() else {
+        eprintln!("error: no app {id} is set up (the names are in wine-uwp's scripts/list-apps.sh)");
+        return 1;
+    };
+    let parent = std::fs::canonicalize(parent).unwrap_or_else(|_| parent.to_path_buf());
+    let title = settings::State::load().renamed.get(&app.name).cloned().unwrap_or_else(|| app.title().to_string());
+    let other_sources = apps.iter().filter(|o| o.id() != app.id())
+        .flat_map(|o| o.source.iter().cloned().chain(o.versions.iter().map(|v| v.source.clone())))
+        .collect();
+    let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+    let req = export::Request { app, title: title.clone(), parent, other_sources };
+    jobs.queue(format!("Exporting {title}"), move |ctx| export::run(ctx, &rt, req).map(|d| format!("Exported to {}", d.display())));
+    job_in_terminal(jobs)
+}
+
+/// Wait for the one job queued, printing its output.
+fn job_in_terminal(mut jobs: jobs::Jobs) -> i32 {
     let mut shown = 0;
     loop {
         let (_, finished) = jobs.poll();
