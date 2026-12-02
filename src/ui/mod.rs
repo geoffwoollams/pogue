@@ -4,6 +4,7 @@ mod dialogs;
 mod library;
 mod theme;
 mod sidebar;
+mod tint;
 
 use crate::apps::{self, App, AppOptions};
 use crate::github::Release;
@@ -93,6 +94,8 @@ pub enum Pick {
     InstalledFolder(iso::Installed),
     /// Where to export an app (version), by its id, with the choices made in the export dialog.
     ExportFolder { id: String, saves: bool, block_net: bool },
+    /// Where to save an app (version) packed as an .appx, and whether its frameworks go in it.
+    ExportAppx { id: String, frameworks: bool, file_name: String },
 }
 
 #[derive(Default)]
@@ -145,6 +148,9 @@ pub struct Gui {
     frames: u64,
     rt_version: Option<String>,
     logo: egui::TextureHandle,
+    /// Each app's colour, from its logo, and the one the window is shaded with now (eased toward the selected app's).
+    tints: tint::Tints,
+    shade: [f32; 3],
     ctx: egui::Context,
 }
 
@@ -218,6 +224,8 @@ impl Gui {
             frames: 0,
             rt_version: None,
             logo: ctx.load_texture("logo", egui::ColorImage::from_rgba_unmultiplied([crate::icon::SIZE as usize; 2], &crate::icon::rgba()), Default::default()),
+            tints: tint::Tints::default(),
+            shade: [128.0; 3],
             ctx,
         };
         // the installed copy keeps its menu entry current (a self-update may change it)
@@ -374,6 +382,7 @@ impl Gui {
                     self.options = None;
                     // icons may have changed under the same path (a version switch)
                     self.ctx.forget_all_images();
+                    self.tints.compute(&self.apps, self.wake());
                     self.migrate_old_versions();
                     self.update_file_types();
                     if let Some(s) = self.select_after_load.take() {
@@ -410,6 +419,11 @@ impl Gui {
                 UiEvent::Exported(p) => {
                     self.banner_with(Level::Info, format!("Exported to {}: start it with start.sh, options are in game.conf.", p.display()),
                                      vec![("Open folder".into(), BannerAction::OpenFolder(p))]);
+                }
+                UiEvent::ExportedAppx(p) => {
+                    let dir = p.parent().map(Path::to_path_buf).unwrap_or_default();
+                    self.banner_with(Level::Info, format!("Saved {}.", p.display()),
+                                     vec![("Open folder".into(), BannerAction::OpenFolder(dir))]);
                 }
                 UiEvent::RuntimeReady => {
                     self.rt = Runtime::current(&self.settings);
@@ -636,6 +650,8 @@ impl Gui {
                 Pick::FrameworkFolder(_) => rfd::FileDialog::new().set_title("Choose a folder of framework packages").set_directory(&home).pick_folder(),
                 Pick::RuntimeFolder => rfd::FileDialog::new().set_title("Choose a wine-uwp folder").set_directory(&home).pick_folder(),
                 Pick::InstalledFolder(i) => rfd::FileDialog::new().set_title("Choose the installed game's folder (with AppxManifest.xml)").set_directory(i.prefix.join("drive_c")).pick_folder(),
+                Pick::ExportAppx { file_name, .. } => rfd::FileDialog::new().add_filter("App package", &["appx"]).set_title("Save the package as")
+                    .set_directory(&home).set_file_name(file_name).save_file(),
                 Pick::ExportFolder { .. } => rfd::FileDialog::new().set_title("Choose where to put the standalone copy (a folder named after the game is made in it)").set_directory(&home).pick_folder(),
             };
             if let Some(p) = result {
@@ -669,6 +685,7 @@ impl Gui {
                 None => self.banner(Level::Warning, format!("There's no AppxManifest.xml in {}.", path.display())),
             },
             Pick::ExportFolder { id, saves, block_net } => self.export(&id, path, saves, block_net),
+            Pick::ExportAppx { id, frameworks, .. } => self.export_appx(&id, path, frameworks),
         }
     }
 
@@ -810,6 +827,19 @@ impl Gui {
             let dest = crate::export::run(ctx, &rt, req)?;
             ctx.ui(UiEvent::Exported(dest.clone()));
             Ok(format!("Exported to {}", dest.display()))
+        });
+    }
+
+    /// Pack an app (version) into an .appx file again (see appx.rs). It only reads, so it runs beside other jobs.
+    pub(super) fn export_appx(&mut self, id: &str, dest: PathBuf, frameworks: bool) {
+        let Some(app) = self.apps.iter().find(|a| a.id() == id).cloned() else { return };
+        let title = self.title_of(&app);
+        let dest = if dest.extension().is_none() { dest.with_extension("appx") } else { dest };
+        let req = crate::appx::Request { app, title: title.clone(), dest, frameworks };
+        self.jobs.spawn(format!("Packing {title} into an .appx"), move |ctx| {
+            let dest = crate::appx::run(ctx, req)?;
+            ctx.ui(UiEvent::ExportedAppx(dest.clone()));
+            Ok(format!("Saved {}", dest.display()))
         });
     }
 
@@ -1002,6 +1032,7 @@ impl eframe::App for Gui {
             self.window_size = Some([r.width().round(), r.height().round()]);
         }
         self.poll();
+        self.ease_shade(ctx);
         self.handle_checks();
         self.handle_drops(ctx);
         self.top_bar(ctx);
