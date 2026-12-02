@@ -164,9 +164,9 @@ impl Gui {
                     if let Some(v) = self.version_label(&app) {
                         ui.weak(format!("Version {v}"));
                     }
-                    let done = egui::ScrollArea::vertical().max_height(max_h).auto_shrink([false, true]).show(ui, |ui| {
+                    let done = egui::ScrollArea::vertical().drag_to_scroll(false).max_height(max_h).auto_shrink([false, true]).show(ui, |ui| super::in_view(ui, |ui| {
                         ui.with_layout(egui::Layout::top_down_justified(egui::Align::LEFT), |ui| self.game_actions(ui, &app, false)).inner
-                    }).inner;
+                    })).inner;
                     ui.add_space(4.0);
                     ui.weak("Arrows or a controller to move, Enter or A to choose, Escape or B to close.");
                     if done || ui.button("Close").clicked() { Outcome::Close } else { Outcome::Keep }
@@ -287,9 +287,9 @@ impl Gui {
                     ui.heading(format!("UWP Launcher {} is available", rel.tag_name.trim_start_matches('v')));
                     ui.label(format!("You have {}.", selfinstall::VERSION));
                     if let Some(body) = rel.body.as_ref().filter(|b| !b.trim().is_empty()) {
-                        egui::ScrollArea::vertical().max_height(220.0).show(ui, |ui| {
+                        egui::ScrollArea::vertical().drag_to_scroll(false).max_height(220.0).show(ui, |ui| super::in_view(ui, |ui| {
                             ui.add(egui::Label::new(body.as_str()).wrap());
-                        });
+                        }));
                     }
                     ui.add_space(8.0);
                     ui.horizontal(|ui| {
@@ -390,7 +390,7 @@ impl Gui {
     fn found_dialog(&mut self, ui: &mut egui::Ui, items: &mut [(Found, bool)], launcher: &mut bool) -> Outcome {
         ui.heading("Games found on this PC");
         ui.label("These aren't set up yet. Their files stay where they are and are only linked.");
-        egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
+        egui::ScrollArea::vertical().drag_to_scroll(false).max_height(320.0).show(ui, |ui| super::in_view(ui, |ui| {
             for (f, on) in items.iter_mut() {
                 let other = self.apps.iter().find(|a| a.name == f.info.name).map(|a| self.title_of(a));
                 let label = match &other {
@@ -400,7 +400,7 @@ impl Gui {
                 super::check(ui, on, label);
                 ui.add(egui::Label::new(RichText::new(f.dir.display().to_string()).color(Color32::GRAY).size(11.5)).truncate());
             }
-        });
+        }));
         ui.weak("Another version of an app set up is added beside it, ready to play, with its own saves.");
         super::check(ui, launcher, "Add launchers to the applications menu and the desktop");
         ui.add_space(8.0);
@@ -591,7 +591,7 @@ impl Gui {
     fn file_types_dialog(&mut self, ui: &mut egui::Ui, conflicts: &mut [(crate::assoc::Conflict, bool)]) -> Outcome {
         ui.heading("Which version opens these files?");
         ui.label("A game you added opens file types that another one opens already. Tick the ones the new one should open instead; the rest stay as they are. You can change any of them later in Settings.");
-        egui::ScrollArea::vertical().max_height(300.0).show(ui, |ui| {
+        egui::ScrollArea::vertical().drag_to_scroll(false).max_height(300.0).show(ui, |ui| super::in_view(ui, |ui| {
             let mut last = String::new();
             for (c, take) in conflicts.iter_mut() {
                 let head = format!("{} instead of {}", c.new_label, c.owner_label);
@@ -603,7 +603,7 @@ impl Gui {
                 let what = if crate::assoc::is_scheme(&c.key) { format!("{}// links", c.key) } else { format!("{} files", c.key) };
                 super::check(ui, take, what);
             }
-        });
+        }));
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             if ui.button(RichText::new("Apply").strong()).clicked() {
@@ -636,7 +636,7 @@ impl Gui {
         let handled = self.handled.clone();
         let known = self.known_types.clone();
         let mut changed = false;
-        egui::ScrollArea::vertical().max_height(170.0).id_salt("filetypes").show(ui, |ui| {
+        egui::ScrollArea::vertical().drag_to_scroll(false).max_height(170.0).id_salt("filetypes").show(ui, |ui| super::in_view(ui, |ui| {
             egui::Grid::new("filetypes_grid").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
                 for (key, h) in &handled {
                     let name = if crate::assoc::is_scheme(key) { format!("{key}//") } else { key.clone() };
@@ -658,7 +658,7 @@ impl Gui {
                     ui.end_row();
                 }
             });
-        });
+        }));
         if changed {
             self.state.save();
             self.apply_file_types();
@@ -677,7 +677,7 @@ impl Gui {
         }
         // the rest scrolls when the window is too low for it, with Done always in sight below
         let max_h = (ui.ctx().screen_rect().height() - 150.0).max(120.0);
-        egui::ScrollArea::vertical().max_height(max_h).auto_shrink([false, true]).id_salt("settings_scroll").show(ui, |ui| {
+        egui::ScrollArea::vertical().drag_to_scroll(false).max_height(max_h).auto_shrink([false, true]).id_salt("settings_scroll").show(ui, |ui| super::in_view(ui, |ui| {
             ui.label(RichText::new("wine-uwp").strong());
             ui.radio_value(use_custom, false, format!("Managed by UWP Launcher ({})", paths::managed_runtime().display()));
             ui.radio_value(use_custom, true, "A folder of my own (a git checkout with its own build), never updated:");
@@ -725,7 +725,7 @@ impl Gui {
                     self.dialog = Some(Dialog::SelfInstall);
                 }
             });
-        });
+        }));
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             if ui.button(RichText::new("Done").strong()).clicked() {
