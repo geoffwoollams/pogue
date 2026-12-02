@@ -51,16 +51,34 @@ pub fn conf_vars(rt: &Runtime, name: &str) -> BTreeMap<String, String> {
     if f.is_file() { eval_conf(&f).unwrap_or_default() } else { BTreeMap::new() }
 }
 
-/// Whether wine-uwp's apps/<package>.conf makes the app offline and blocks its network, when its settings file doesn't
-/// say otherwise.
-pub fn conf_defaults(vars: &BTreeMap<String, String>) -> (bool, bool) {
-    let on = |k: &str| vars.get(k).map(|v| !v.is_empty() && v != "0").unwrap_or(false);
+/// The variables in wine-uwp's apps/<package>.defaults (none when it has no file). Wine applies them itself, each only
+/// when nothing set it before (the conf, the settings file).
+pub fn defaults_vars(rt: &Runtime, name: &str) -> BTreeMap<String, String> {
+    parse_defaults(&std::fs::read_to_string(rt.dir.join("apps").join(format!("{name}.defaults"))).unwrap_or_default())
+}
+
+/// NAME=value lines, as Wine reads them: no quoting, comments only at the start of a line.
+fn parse_defaults(text: &str) -> BTreeMap<String, String> {
+    text.lines()
+        .map(|l| l.trim_end_matches('\r'))
+        .filter(|l| !l.starts_with('#'))
+        .filter_map(|l| l.split_once('='))
+        .filter(|(k, _)| !k.is_empty() && *k != "WINEDLLOVERRIDES")
+        .map(|(k, v)| (k.to_string(), v.to_string()))
+        .collect()
+}
+
+/// Whether wine-uwp makes the app offline and blocks its network when its settings file doesn't say: its
+/// apps/<package>.conf, then its apps/<package>.defaults for what the conf leaves unset (as run-app.sh and Wine apply
+/// them).
+pub fn conf_defaults(conf: &BTreeMap<String, String>, defaults: &BTreeMap<String, String>) -> (bool, bool) {
+    let on = |k: &str| conf.get(k).or_else(|| defaults.get(k)).map(|v| !v.is_empty() && v != "0").unwrap_or(false);
     (on("WINE_UWP_OFFLINE"), on("WINE_UWP_BLOCK_NET"))
 }
 
 /// An app's options as they apply, wine-uwp's defaults for it included.
 pub fn app_options(rt: &Runtime, app: &App) -> AppOptions {
-    let (offline, block) = conf_defaults(&conf_vars(rt, &app.name));
+    let (offline, block) = conf_defaults(&conf_vars(rt, &app.name), &defaults_vars(rt, &app.name));
     AppOptions::load_with_defaults(&app.settings_file, offline, block)
 }
 
@@ -180,7 +198,7 @@ impl Plan {
             Some(_) => eval_conf(&conf_file)?,
             None => BTreeMap::new(),
         };
-        let (offline, block) = conf_defaults(&conf_vars);
+        let (offline, block) = conf_defaults(&conf_vars, &defaults_vars(rt, &app.name));
         let mut opts = AppOptions::load_with_defaults(&app.settings_file, offline, block);
         if let Some(b) = req.block_net {
             opts.block_net = b;
@@ -929,7 +947,7 @@ mod tests {
         assert_eq!(v.get("WINE_APP_STORE_PACKAGES").unwrap(), "9A:One:Durable;9B:Two:Durable");
         assert!(!v.contains_key("local_only"));
         let opts = AppOptions { dlc: "9C:Three:Durable\n9A:One:Durable".into(), extra: "WINE_UWP_GAMERTAG=Me\nFOO=it's".into(), windowed: true,
-                                offline: conf_defaults(&v).0, ..Default::default() };
+                                offline: conf_defaults(&v, &BTreeMap::new()).0, ..Default::default() };
         let info = GameInfo { title: "T".into(), package: "P".into(), exe: "a\\b.exe".into(), version: None, wine: None };
         let c = game_conf(&info, "", &v, &opts);
         assert!(c.contains("DLC=(\n    '9A:One:Durable'\n    '9B:Two:Durable'\n    '9C:Three:Durable'\n)"));
@@ -938,6 +956,26 @@ mod tests {
         assert!(c.contains("export FOO='it'\\''s'") && c.contains("EXE='a\\b.exe'"));
         assert!(!c.contains("game_fixes"));
         assert!(c.contains("BLOCK_NET=0"));
+    }
+
+    #[test]
+    fn defaults_file_counts() {
+        let d = parse_defaults("# Minesweeper\nWINE_UWP_OFFLINE=0\r\nWINE_UWP_BLOCK_NET=1\nWINEDLLOVERRIDES=x=n\n=bad\n");
+        assert!(!d.contains_key("WINEDLLOVERRIDES") && d.len() == 2);
+        assert_eq!(conf_defaults(&BTreeMap::new(), &d), (false, true));
+        // the conf comes first: run-app.sh sources it before Wine reads the defaults
+        let conf: BTreeMap<String, String> = [("WINE_UWP_BLOCK_NET".to_string(), "0".to_string())].into();
+        assert_eq!(conf_defaults(&conf, &d), (false, false));
+        // so the option a user turns off is written out, not left to the defaults file
+        let f = std::env::temp_dir().join(format!("defaults-opts-{}.env", std::process::id()));
+        let (offline, block) = conf_defaults(&BTreeMap::new(), &d);
+        let mut o = AppOptions::load_with_defaults(&f, offline, block);
+        assert!(o.block_net);
+        o.block_net = false;
+        o.save(&f).unwrap();
+        let text = std::fs::read_to_string(&f).unwrap();
+        std::fs::remove_file(&f).unwrap();
+        assert!(text.contains("WINE_UWP_BLOCK_NET=0"));
     }
 
     #[test]
