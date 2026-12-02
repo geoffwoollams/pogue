@@ -179,6 +179,8 @@ pub struct Gui {
     scroll_to_selected: bool,
     /// The window was minimised for a game started from it.
     minimized_for_game: bool,
+    /// A game started here is running: the window comes to the front when the last game closes.
+    played_from_here: bool,
     shade: [f32; 3],
     ctx: egui::Context,
 }
@@ -274,6 +276,7 @@ impl Gui {
             sort_id: None,
             scroll_to_selected: true,
             minimized_for_game: false,
+            played_from_here: false,
             shade: [128.0; 3],
             ctx,
         };
@@ -540,9 +543,15 @@ impl Gui {
                 self.minimized_for_game = true;
                 self.ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
             }
-            if now.is_empty() && self.minimized_for_game {
-                self.minimized_for_game = false;
-                self.ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+            // the last game started here closed: back to the front (from minimised, or from behind whatever was switched to)
+            if started_here {
+                self.played_from_here = true;
+            }
+            if now.is_empty() && self.played_from_here {
+                self.played_from_here = false;
+                if std::mem::take(&mut self.minimized_for_game) {
+                    self.ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+                }
                 self.ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
             }
             self.starting.retain(|k, t| !now.contains(k) && t.elapsed() < Duration::from_secs(8));
@@ -687,7 +696,8 @@ impl Gui {
         if self.is_running(a) {
             return;
         }
-        match play::start(a) {
+        let fullscreen = self.fullscreen && self.settings.fullscreen_games;
+        match play::start(a, fullscreen) {
             Ok(()) => {
                 self.starting.insert(a.play_key(), Instant::now());
             }
