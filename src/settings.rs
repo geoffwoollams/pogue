@@ -62,8 +62,8 @@ pub struct Settings {
     /// The sidebar's Options and Launchers sections open (the same for every app).
     pub options_open: bool,
     pub launchers_open: bool,
-    /// Launchers whose games aren't shown in the library ("steam", "lutris", "heroic", "bottles").
-    pub sources_off: Vec<String>,
+    /// Launchers whose games are shown in the library ("steam", "lutris", "heroic", "bottles"): none until chosen.
+    pub sources_on: Vec<String>,
 }
 
 impl Default for Settings {
@@ -88,7 +88,7 @@ impl Default for Settings {
             fullscreen_games: true,
             options_open: false,
             launchers_open: false,
-            sources_off: Vec::new(),
+            sources_on: Vec::new(),
         }
     }
 }

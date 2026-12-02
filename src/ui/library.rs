@@ -103,7 +103,7 @@ impl Gui {
             ui.add_space(80.0);
             ui.label(egui::RichText::new("No games yet").size(22.0).strong());
             ui.label("Install a UWP app or game, add a Windows game, or add the UWP games already on this PC. \
-                      Games installed with Steam, Lutris, Heroic and Bottles show here by themselves.");
+                      Games from Steam, Lutris, Heroic and Bottles can show here too: tick them in Settings.");
             ui.add_space(16.0);
             if ui.add(egui::Button::new("Install from a package file (.appx, .msix)…").min_size(egui::vec2(320.0, 32.0))).clicked() {
                 self.pick(super::Pick::Package);

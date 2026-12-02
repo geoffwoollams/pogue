@@ -461,11 +461,11 @@ impl Gui {
         }
         self.others_loading = true;
         self.last_others_scan = Instant::now();
-        let off = self.settings.sources_off.clone();
+        let on = self.settings.sources_on.clone();
         let tx = self.others_tx.clone();
         let wake = self.wake();
         std::thread::spawn(move || {
-            let list = crate::others::scan(&off).iter().map(crate::others::to_app).collect();
+            let list = crate::others::scan(&on).iter().map(crate::others::to_app).collect();
             let _ = tx.send(list);
             wake();
         });
