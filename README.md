@@ -2,7 +2,7 @@
 
 A game library for **UWP (Microsoft Store) apps and games on Linux**, run with [wine-uwp](https://github.com/geoffwoollams/wine-uwp). It installs and updates wine-uwp for you, sets apps up from package files, folders or install discs, and starts them with their play time kept.
 
-![UWP Launcher's library, with Halo Wars 2 selected](docs/screenshot.png)
+![UWP Launcher's library](docs/screenshot.png)
 
 - **One file, no installer.** Download `wine-uwp-gui-x86_64` from the [releases](https://github.com/geoffwoollams/wine-uwp-gui/releases), make it executable and run it. It offers to put itself in your applications menu under **Games** (beside Lutris and Heroic) and to open `.appx`, `.msix` and bundle files. Nothing needs root, and it runs on any x86-64 distribution with glibc 2.29 or later. wine-uwp itself needs a 2025-or-newer distribution and a Vulkan GPU.
 - **Everything stays up to date by itself.** On start, UWP Launcher installs a new wine-uwp release (no git needed: the release's scripts come from GitHub's source archive, its build from the release) and a new version of itself, then restarts into it. While that runs the window shows the progress and takes no input, so nothing can start on a half-updated Wine; an update waits for running games to close. Starting a game from a menu launcher or Steam updates the same way first (checked at most once an hour), then starts the game. Either can be switched to asking first in Settings.
@@ -14,7 +14,7 @@ A game library for **UWP (Microsoft Store) apps and games on Linux**, run with [
 - **Per-app options**, per version: windowed mode, frame rate, offline (the app is told there's no connection), blocking the network (nothing beyond this computer is reachable), MangoHud, GameMode, your own environment variables, and extra add-ons (DLC) on top of the ones the app's wine-uwp config lists. They live in wine-uwp's settings file, so menu launchers use them too.
 - **Missing frameworks**: wine-uwp downloads the public ones (VC++ runtime, .NET Native 2.2, WinUI 2.8). What only a Windows PC has, such as `mrt100.dll`, is named on the app with an import button.
 - **Launchers and Steam**: a menu and desktop launcher per app, and **Add to Steam** as a non-Steam game with the app's artwork (for Big Picture and Steam Deck-style use; the native Steam, closed while adding).
-- **Export as standalone**: copies a game (or one version of it), with or without its saves and settings and with the network blocked or not, into a folder that runs without UWP Launcher or wine-uwp installed, for moving it to another computer or keeping a copy apart. The folder holds `start.sh`, `game.conf` (its options, add-ons and fixes, in one file you can edit), the game's icon, `prefix/` (only this game: its files, the frameworks it uses, its saves and settings) and `wine-uwp/` (just the Wine build UWP Launcher uses, with its licences). Wine's 32-bit side (about 1.5 GB) is left out when the game has no 32-bit programs. Nothing in it is a symlink, and it carries nothing about your computer: Documents and the like are empty folders, the Windows user is `player` (`WINE_USER` in game.conf) whoever runs it, and what Wine writes into the registry about the computer it runs on (its font list with your home folder's paths, the user and host name) is taken out at export and again by `start.sh` before and after each run. In game.conf, `OFFLINE=1` only tells the game there's no connection; `BLOCK_NET=1` really cuts it off. Run `./start.sh` to play, `./start.sh --add-launcher` for a menu entry. The other computer needs a Vulkan driver and a 2025-or-newer distribution; play time isn't counted outside UWP Launcher.
+- **Export as standalone**: copies a game (or one version of it), with or without its saves and settings and with the network blocked or not, into a folder that runs without UWP Launcher or wine-uwp installed, for moving it to another computer or keeping a copy apart. The folder holds `start.sh`, `game.conf` (its options, add-ons and fixes, in one file you can edit), the game's icon, `prefix/` (only this game: its files, the frameworks it uses, its saves and settings) and `wine-uwp/` (just the Wine build UWP Launcher uses, with its licences). Wine's 32-bit side (about 1.5 GB) is left out when the game has no 32-bit programs. Nothing in it is a symlink, and it carries nothing about your computer: Documents and the like are empty folders, the Windows user is `player` (`WINE_USER` in game.conf) whoever runs it, and what Wine writes into the registry about the computer it runs on (its font list with your home folder's paths, the user and host name) is taken out at export and again by `start.sh` before and after each run. In game.conf, `OFFLINE=1` only tells the game there's no connection; `BLOCK_NET=1` really cuts it off. Run `./start.sh` to play, `./start.sh --add-launcher` for a menu entry. The first start makes `prefix/dosdevices/`, Wine's drive letters, as symlinks (`c:` to the prefix's `drive_c`, `z:` to `/`): delete that folder before copying the game anywhere else (Wine makes it again on the next start). The other computer needs a Vulkan driver and a 2025-or-newer distribution; play time isn't counted outside UWP Launcher.
 - **Uninstall**: removes what wine-uwp made for the app; its saves only if you tick it, and the game's own install prefix only if you tick that too (never the shared one).
 - **Light and dark**: it follows the desktop, or a choice in Settings. The wine-uwp version in use shows at the bottom right.
 
@@ -44,15 +44,6 @@ Launchers and Steam shortcuts run `wine-uwp-gui --run <package>`, so play time c
 | `~/.local/share/wine-uwp/` | wine-uwp's own data: the prefix, saves, logs, frameworks. Shared with wine-uwp's command-line scripts, so both see the same apps |
 
 To use a wine-uwp checkout of your own (with your own build) instead of the managed copy, choose it in Settings, or set `WINE_UWP_DIR`. It is then never updated by UWP Launcher. UWP Launcher needs wine-uwp 11.22-uwp6 or later (`scripts/list-apps.sh` and `scripts/remove-app.sh`).
-
-## Building
-
-Builds run in Docker, so nothing but Docker is needed on the host; the binary is linked against glibc 2.29 with cargo-zigbuild. A binary run from inside this repository (target/...) is treated as a development build: it doesn't offer to install itself or update itself.
-
-```bash
-scripts/build.sh                # release build: target/x86_64-unknown-linux-gnu/release/wine-uwp-gui
-scripts/build.sh test --release # the tests
-```
 
 ## Licence
 
