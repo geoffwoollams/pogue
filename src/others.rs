@@ -642,9 +642,9 @@ pub fn from_wingame(g: &wingames::WinGame) -> Game {
 
 // ---------------------------------------------------------------------------------------------------------------- all
 
-/// Every game of these sources (the launchers not switched off, and UWP Launcher's own Windows games).
-pub fn scan(off: &[String]) -> Vec<Game> {
-    let on = |s: Source| !off.iter().any(|o| o == s.key());
+/// Every game of these sources (the launchers switched on in Settings, and UWP Launcher's own Windows games).
+pub fn scan(shown: &[String]) -> Vec<Game> {
+    let on = |s: Source| shown.iter().any(|o| o == s.key());
     let mut todo = Vec::new();
     let mut out: Vec<Game> = wingames::load_all().iter().map(from_wingame).collect();
     if on(Source::Steam) { out.extend(scan_steam()) }

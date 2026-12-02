@@ -120,7 +120,7 @@ fn main() {
             }
             "--list-games" => {
                 // for testing: the games other launchers have (and the Windows games set up here), as the library sees them
-                for g in others::scan(&settings::Settings::load().sources_off) {
+                for g in others::scan(&settings::Settings::load().sources_on) {
                     println!("{}\t{}\t{}\ticon={}\tprefix={}\tlaunch={:?}", g.id, g.title,
                              g.dir.as_ref().map(|d| d.display().to_string()).unwrap_or_default(),
                              g.icon.as_ref().map(|d| d.display().to_string()).unwrap_or_default(),
