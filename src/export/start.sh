@@ -23,7 +23,7 @@ export WINEDLLOVERRIDES="mscoree,mshtml=d;dxgi=n;d3d11=n;d3d10core=n;d3d12=n;d3d
 export WINEDEBUG="${WINEDEBUG:-err+all,fixme+all,+twinapi}"
 export DXVK_LOG_LEVEL="${DXVK_LOG_LEVEL:-warn}" DXVK_LOG_PATH="$HERE/logs"
 
-WINE_USER=player GAMERTAG="" WINDOWED=0 FPS_HUD=0 OFFLINE=0 MANGOHUD=0 GAMEMODE=0 DLC=() PACKAGE="" EXE="" TITLE=""
+WINE_USER=player GAMERTAG="" WINDOWED=0 FPS_HUD=0 OFFLINE=0 BLOCK_NET=0 MANGOHUD=0 GAMEMODE=0 DLC=() PACKAGE="" EXE="" TITLE=""
 source "$HERE/game.conf" || die "game.conf has an error"
 [ -n "$PACKAGE" ] && [ -n "$EXE" ] || die "game.conf lacks PACKAGE or EXE (its last section)"
 [[ "$WINE_USER" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || die "WINE_USER in game.conf is letters, digits, dots, dashes and underscores (got '$WINE_USER')"
@@ -34,6 +34,7 @@ launcher_id() { echo "uwp-standalone-$PACKAGE-$(printf '%s' "$HERE" | cksum | cu
 desktop_quote() { local v="${1//\\/\\\\}"; v="${v//\"/\\\"}"; v="${v//\$/\\\$}"; v="${v//\`/\\\`}"; printf '"%s"' "$v"; }
 case "${1:-}" in
     --kill)
+        # the start.sh running the game cleans the registry up as it exits
         wineserver -k
         exit 0
         ;;
@@ -86,10 +87,34 @@ if [ ! -d "$USERS/$WINE_USER" ]; then
 fi
 export USER="$WINE_USER" LOGNAME="$WINE_USER"
 
+# What Wine writes about the computer it runs on is taken out of the registry before and after each run, so the folder
+# never carries it to the next one: its font list (with paths into the home folder; rebuilt at every start), values
+# naming files in the home folder or this folder, the [Volatile Environment] (user and host name) and the host name.
+scrub_registry() {
+    local f
+    for f in "$PREFIX"/*.reg; do
+        [ -f "$f" ] || continue
+        Z_HOME="Z:${HOME//\//\\\\}" Z_HERE="Z:${HERE//\//\\\\}" awk '
+            function names(p) { return p != "Z:" && (index($0, p "\\\\") || index($0, p "\"")) }
+            /^\[/ { k = $0; sub(/\][^\]]*$/, "", k); skip = (k == "[Volatile Environment")
+                    font = (k ~ /\\\\Fonts$/ || k ~ /\\\\External Fonts$/) }
+            skip { next }
+            /^"/ {
+                if (font && index($0, "Z:\\\\")) next
+                if (names(ENVIRON["Z_HOME"]) || names(ENVIRON["Z_HERE"])) next
+                if ($0 ~ /^"ComputerName"="/) { print "\"ComputerName\"=\"UWP-GAME\""; next }
+                if ($0 ~ /^"Hostname"="/) { print "\"Hostname\"=\"uwp-game\""; next }
+            }
+            { print }' "$f" > "$f.scrub" && mv "$f.scrub" "$f"
+    done
+}
+scrub_registry
+
 # game.conf's options
 [ "$WINDOWED" = 1 ] && export WINE_CORE_WINDOWED=1
 [ "$FPS_HUD" = 1 ] && export DXVK_HUD=fps
 export WINE_UWP_OFFLINE="$OFFLINE"
+[ "$BLOCK_NET" = 1 ] && export WINE_UWP_BLOCK_NET=1
 [ -n "$GAMERTAG" ] && export WINE_UWP_GAMERTAG="$GAMERTAG"
 if [ ${#DLC[@]} -gt 0 ]; then
     WINE_APP_STORE_PACKAGES="$(IFS=';'; echo "${DLC[*]}")"
@@ -115,9 +140,24 @@ rm -f "$PREFIX/drive_c/crash.txt"
 LOG="$LOGS/run-$(date +%Y%m%d-%H%M%S).log"
 echo "Logging to $LOG"
 : > "$LOG"
-"${WRAPPER[@]}" wine "$EXE" >> "$LOG" 2>&1
+# Stopped (Ctrl+C, the terminal closed, a kill): end the game too, and still take this computer out of the registry.
+# Wine runs in the background so the signal is handled at once rather than when the game exits.
+stopped() {
+    trap - INT TERM HUP
+    echo "Stopping the game"
+    wineserver -k
+    wineserver -w
+    scrub_registry
+    echo "=== stopped at $(date +%T) ===" >> "$LOG"
+    exit 130
+}
+trap stopped INT TERM HUP
+"${WRAPPER[@]}" wine "$EXE" >> "$LOG" 2>&1 &
+wait $!
 RC=$?
+trap - INT TERM HUP
 wineserver -w   # let the prefix shut down first, so the exit line is the log's last
+scrub_registry
 echo "=== process exited with status $RC at $(date +%T) ===" >> "$LOG"
 if [ -f "$PREFIX/drive_c/crash.txt" ]; then
     cp "$PREFIX/drive_c/crash.txt" "${LOG%.log}.crash.txt"
