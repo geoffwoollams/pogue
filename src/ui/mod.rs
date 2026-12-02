@@ -630,16 +630,20 @@ impl Gui {
                 self.minimized_for_game = true;
                 self.ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
             }
-            // the last game started here closed: back to the front (from minimised, or from behind whatever was switched to)
+            // the last game started here closed: back to the front when fullscreen (from minimised, or from behind
+            // whatever was switched to); a window is left where it is, so the focus stays with whatever has it
             if started_here {
                 self.played_from_here = true;
             }
             if now.is_empty() && self.played_from_here {
                 self.played_from_here = false;
-                if std::mem::take(&mut self.minimized_for_game) {
-                    self.ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+                let minimized = std::mem::take(&mut self.minimized_for_game);
+                if self.fullscreen {
+                    if minimized {
+                        self.ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+                    }
+                    self.ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
                 }
-                self.ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
             }
             self.starting.retain(|k, t| !now.contains(k) && t.elapsed() < Duration::from_secs(8));
             self.running = now;
