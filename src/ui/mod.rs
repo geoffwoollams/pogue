@@ -39,6 +39,7 @@ pub fn run(files: Vec<PathBuf>) -> eframe::Result<()> {
             .with_inner_size(size)
             .with_min_inner_size([760.0, 480.0])
             .with_maximized(settings.maximized)
+            .with_fullscreen(settings.fullscreen)
             .with_drag_and_drop(true)
             .with_icon(Arc::new(icon_data())),
         ..Default::default()
@@ -111,9 +112,12 @@ struct Checks {
 pub struct Gui {
     settings: Settings,
     window_size: Option<[f32; 2]>,
-    /// Whether the window is maximised (None until known), and fullscreen.
-    maximized: Option<bool>,
+    /// Whether the window is fullscreen now.
     fullscreen: bool,
+    /// When the window opened: its maximised and fullscreen states are asked for again just after (a window manager
+    /// can ignore them at creation), and only recorded once they've settled.
+    opened: Instant,
+    window_state_asked: bool,
     state: State,
     rt: Runtime,
     apps: Vec<App>,
@@ -213,8 +217,9 @@ impl Gui {
         let mut gui = Gui {
             settings,
             window_size: None,
-            maximized: None,
             fullscreen: false,
+            opened: Instant::now(),
+            window_state_asked: false,
             state,
             rt,
             apps: Vec::new(),
@@ -1079,9 +1084,6 @@ impl eframe::App for Gui {
         if let Some(s) = self.window_size {
             self.settings.window_size = Some(s);
         }
-        if let Some(m) = self.maximized {
-            self.settings.maximized = m;
-        }
         self.settings.save();
     }
 
@@ -1093,12 +1095,8 @@ impl eframe::App for Gui {
         if let (Some(r), false, false) = (inner, maximized, fullscreen) {
             self.window_size = Some([r.width().round(), r.height().round()]);
         }
-        // fullscreen says nothing about maximised; minimised neither (it keeps what it was)
-        let minimized = ctx.input(|i| i.viewport().minimized.unwrap_or(false));
-        if !fullscreen && !minimized {
-            self.maximized = Some(maximized);
-        }
         self.fullscreen = fullscreen;
+        self.window_state(ctx, maximized, fullscreen);
         self.poll();
         self.ease_shade(ctx);
         self.nav_keys(ctx);
@@ -1153,6 +1151,11 @@ impl Gui {
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let mut item = |r: &egui::Response| items.push((r.rect.left(), r.id));
+                    let r = close_button(ui);
+                    item(&r);
+                    if r.clicked() {
+                        ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
+                    }
                     let r = fullscreen_button(ui, self.fullscreen);
                     item(&r);
                     if r.clicked() {
@@ -1427,6 +1430,37 @@ pub fn check(ui: &mut egui::Ui, value: &mut bool, text: impl Into<egui::WidgetTe
 
 impl Gui {
     /// A clear ring around the widget the keyboard or a controller is on (egui's own mark is faint), over everything.
+    /// Maximised and fullscreen, as the window was last time: asked for again once it's shown (KDE ignores them when the
+    /// window is made), and recorded as they change (a restart into an update doesn't go through on_exit).
+    fn window_state(&mut self, ctx: &egui::Context, maximized: bool, fullscreen: bool) {
+        if !self.window_state_asked && self.frames >= 2 {
+            self.window_state_asked = true;
+            if self.settings.maximized {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(true));
+            }
+            if self.settings.fullscreen {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(true));
+            }
+        }
+        // until then the window manager may still be applying them
+        if self.opened.elapsed() < Duration::from_secs(2) {
+            return;
+        }
+        // minimised says nothing about either; fullscreen nothing about maximised
+        if ctx.input(|i| i.viewport().minimized.unwrap_or(false)) {
+            return;
+        }
+        let mut changed = fullscreen != self.settings.fullscreen;
+        self.settings.fullscreen = fullscreen;
+        if !fullscreen {
+            changed |= maximized != self.settings.maximized;
+            self.settings.maximized = maximized;
+        }
+        if changed {
+            self.settings.save();
+        }
+    }
+
     fn focus_ring(&self, ctx: &egui::Context) {
         // egui moves the focus (Tab, arrows in a dialog) at the end of the frame: one more shows where it went
         if ctx.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Key { .. }))) {
@@ -1470,6 +1504,22 @@ pub fn text_nav_with(ui: &egui::Ui, resp: &egui::Response, text: &str, own_down:
 }
 
 pub(super) const SEARCH_ID: &str = "search";
+
+/// A button with a cross drawn in it, that closes the window (red when pointed at).
+fn close_button(ui: &mut egui::Ui) -> egui::Response {
+    let h = ui.spacing().interact_size.y;
+    let resp = ui.add(egui::Button::new("").min_size(egui::vec2(h + 6.0, h))).on_hover_text("Close UWP Launcher");
+    if resp.hovered() || resp.has_focus() {
+        ui.painter().rect_filled(resp.rect, 8.0, egui::Color32::from_rgb(196, 43, 28));
+    }
+    let color = if resp.hovered() || resp.has_focus() { egui::Color32::WHITE } else { ui.style().interact(&resp).fg_stroke.color };
+    let c = resp.rect.center();
+    let stroke = egui::Stroke::new(1.6, color);
+    let r = 5.5;
+    ui.painter().line_segment([c + egui::vec2(-r, -r), c + egui::vec2(r, r)], stroke);
+    ui.painter().line_segment([c + egui::vec2(-r, r), c + egui::vec2(r, -r)], stroke);
+    resp
+}
 
 /// A button with the fullscreen (or leave fullscreen) sign drawn in it: four corners, pointing out or in.
 fn fullscreen_button(ui: &mut egui::Ui, on: bool) -> egui::Response {
