@@ -16,6 +16,7 @@ pub enum UiEvent {
     IsoInstalled(crate::iso::Installed),
     FoundExisting(Vec<crate::install::Found>),
     RuntimeReady,
+    Exported(std::path::PathBuf),
 }
 
 #[derive(Debug, Clone)]
@@ -56,6 +57,11 @@ pub struct Ctx {
 }
 
 impl Ctx {
+    #[cfg(test)]
+    pub fn for_test(tx: Sender<(usize, Event)>) -> Ctx {
+        Ctx { id: 0, tx, wake: Arc::new(|| {}) }
+    }
+
     fn send(&self, e: Event) {
         let _ = self.tx.send((self.id, e));
         (self.wake)();

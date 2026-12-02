@@ -208,12 +208,18 @@ impl Gui {
         });
 
         ui.add_space(10.0);
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui.button("Rename…").clicked() {
                 self.dialog = Some(super::dialogs::Dialog::Rename { name: app.name.clone(), text: self.title_of(app) });
             }
             if ui.button("Add a version…").on_hover_text("Keep another version of this game ready beside this one").clicked() {
                 self.dialog = Some(super::dialogs::Dialog::AddVersionChoice);
+            }
+            if ui.add_enabled(!self.is_running(app), egui::Button::new("Export as standalone…"))
+                .on_hover_text("Copy this game, its saves and settings, and Wine into a folder of their own that runs without UWP Launcher: for moving it to another computer")
+                .on_disabled_hover_text("Close the game first")
+                .clicked() {
+                self.pick(super::Pick::ExportFolder(app.id()));
             }
             if ui.button("Uninstall…").clicked() {
                 self.dialog = Some(super::dialogs::uninstall(self, app));
