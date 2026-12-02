@@ -5,6 +5,8 @@ mod library;
 mod theme;
 mod sidebar;
 mod tint;
+mod game_menu;
+mod nav;
 
 use crate::apps::{self, App, AppOptions};
 use crate::github::Release;
@@ -28,13 +30,15 @@ pub fn icon_data() -> egui::IconData {
 
 pub fn run(files: Vec<PathBuf>) -> eframe::Result<()> {
     selfinstall::write_dev_entry();
-    let size = Settings::load().window_size.filter(|s| s[0] >= 760.0 && s[1] >= 480.0 && s[0] <= 10000.0 && s[1] <= 10000.0).unwrap_or([1200.0, 780.0]);
+    let settings = Settings::load();
+    let size = settings.window_size.filter(|s| s[0] >= 760.0 && s[1] >= 480.0 && s[0] <= 10000.0 && s[1] <= 10000.0).unwrap_or([1200.0, 780.0]);
     let opts = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("UWP Launcher")
             .with_app_id(selfinstall::APP_ID)
             .with_inner_size(size)
             .with_min_inner_size([760.0, 480.0])
+            .with_maximized(settings.maximized)
             .with_drag_and_drop(true)
             .with_icon(Arc::new(icon_data())),
         ..Default::default()
@@ -107,6 +111,9 @@ struct Checks {
 pub struct Gui {
     settings: Settings,
     window_size: Option<[f32; 2]>,
+    /// Whether the window is maximised (None until known), and fullscreen.
+    maximized: Option<bool>,
+    fullscreen: bool,
     state: State,
     rt: Runtime,
     apps: Vec<App>,
@@ -150,6 +157,18 @@ pub struct Gui {
     logo: egui::TextureHandle,
     /// Each app's colour, from its logo, and the one the window is shaded with now (eased toward the selected app's).
     tints: tint::Tints,
+    /// The game menu window was just opened: its first entry takes the keyboard focus.
+    menu_focus_first: bool,
+    /// Controllers: what they send, the direction held (and when it repeats next), the menu and view buttons pressed.
+    pad_rx: Receiver<crate::gamepad::PadEvent>,
+    pad_held: Option<(crate::gamepad::Dir, Instant)>,
+    pad_menu: bool,
+    pad_view: bool,
+    /// The grid's columns as last drawn, for moving up and down; scroll the selected game into view on the next frame.
+    grid_cols: usize,
+    scroll_to_selected: bool,
+    /// The window was minimised for a game started from it.
+    minimized_for_game: bool,
     shade: [f32; 3],
     ctx: egui::Context,
 }
@@ -180,9 +199,16 @@ impl Gui {
             ipc::listen(ipc_tx, move || c.request_repaint());
         }
         let w2 = wake.clone();
+        let (pad_tx, pad_rx) = channel();
+        {
+            let w = wake.clone();
+            crate::gamepad::watch(pad_tx, move || w());
+        }
         let mut gui = Gui {
             settings,
             window_size: None,
+            maximized: None,
+            fullscreen: false,
             state,
             rt,
             apps: Vec::new(),
@@ -225,6 +251,14 @@ impl Gui {
             rt_version: None,
             logo: ctx.load_texture("logo", egui::ColorImage::from_rgba_unmultiplied([crate::icon::SIZE as usize; 2], &crate::icon::rgba()), Default::default()),
             tints: tint::Tints::default(),
+            menu_focus_first: false,
+            pad_rx,
+            pad_held: None,
+            pad_menu: false,
+            pad_view: false,
+            grid_cols: 1,
+            scroll_to_selected: true,
+            minimized_for_game: false,
             shade: [128.0; 3],
             ctx,
         };
@@ -484,6 +518,17 @@ impl Gui {
             let now: HashSet<String> = play::all_running().into_iter().collect();
             for key in self.running.difference(&now).cloned().collect::<Vec<_>>() {
                 self.game_ended(&key);
+            }
+            // a game started here is running: out of its way until every game has closed
+            let started_here = now.difference(&self.running).any(|k| self.starting.contains_key(k));
+            if started_here && self.settings.minimize_while_playing && !self.minimized_for_game {
+                self.minimized_for_game = true;
+                self.ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+            }
+            if now.is_empty() && self.minimized_for_game {
+                self.minimized_for_game = false;
+                self.ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+                self.ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
             }
             self.starting.retain(|k, t| !now.contains(k) && t.elapsed() < Duration::from_secs(8));
             self.running = now;
@@ -1016,11 +1061,18 @@ impl Gui {
 }
 
 impl eframe::App for Gui {
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        self.pad_input(ctx, raw);
+    }
+
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
         if let Some(s) = self.window_size {
             self.settings.window_size = Some(s);
-            self.settings.save();
         }
+        if let Some(m) = self.maximized {
+            self.settings.maximized = m;
+        }
+        self.settings.save();
     }
 
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
@@ -1031,8 +1083,15 @@ impl eframe::App for Gui {
         if let (Some(r), false, false) = (inner, maximized, fullscreen) {
             self.window_size = Some([r.width().round(), r.height().round()]);
         }
+        // fullscreen says nothing about maximised; minimised neither (it keeps what it was)
+        let minimized = ctx.input(|i| i.viewport().minimized.unwrap_or(false));
+        if !fullscreen && !minimized {
+            self.maximized = Some(maximized);
+        }
+        self.fullscreen = fullscreen;
         self.poll();
         self.ease_shade(ctx);
+        self.nav_keys(ctx);
         self.handle_checks();
         self.handle_drops(ctx);
         self.top_bar(ctx);
@@ -1048,6 +1107,7 @@ impl eframe::App for Gui {
         } else {
             ctx.request_repaint();
         }
+        self.focus_ring(ctx);
         let hovering = ctx.input(|i| !i.raw.hovered_files.is_empty());
         if hovering {
             let screen = ctx.screen_rect();
@@ -1068,8 +1128,25 @@ impl Gui {
                 ui.add(egui::Image::new(egui::load::SizedTexture::new(self.logo.id(), egui::vec2(24.0, 24.0))));
                 ui.label(egui::RichText::new("UWP Launcher").strong().size(18.0));
                 ui.add_space(12.0);
-                ui.add(egui::TextEdit::singleline(&mut self.search).hint_text("Search").desired_width(220.0));
+                let h = ui.spacing().interact_size.y;
+                let search = ui.add(egui::TextEdit::singleline(&mut self.search).id(egui::Id::new(SEARCH_ID)).hint_text("Search  (type, or Ctrl+F)")
+                    .desired_width(240.0).min_size(egui::vec2(0.0, h)).margin(egui::Margin::symmetric(8, 6)).vertical_align(egui::Align::Center));
+                // Enter, Escape or Down leave the search for the results, to move through with the arrows or a controller
+                // (a single-line field lets go of the focus on Enter by itself)
+                let enter = search.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+                if enter || (search.has_focus() && ui.input(|i| i.key_pressed(egui::Key::ArrowDown))) {
+                    search.surrender_focus();
+                    // the selected game may be filtered out: the first result then
+                    let visible: Vec<String> = self.visible_apps().iter().map(|a| a.id()).collect();
+                    if !self.selected.as_ref().map(|s| visible.contains(s)).unwrap_or(false) {
+                        self.selected = visible.first().cloned();
+                    }
+                    self.scroll_to_selected = true;
+                }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if fullscreen_button(ui, self.fullscreen).clicked() {
+                        ui.ctx().send_viewport_cmd(egui::ViewportCommand::Fullscreen(!self.fullscreen));
+                    }
                     if ui.button("⚙ Settings").clicked() {
                         self.dialog = Some(Dialog::Settings {
                             custom: self.settings.custom_runtime.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_default(),
@@ -1280,8 +1357,73 @@ pub fn apply_theme(ctx: &egui::Context, t: crate::settings::Theme) {
 fn setup_style(ctx: &egui::Context) {
     ctx.all_styles_mut(|s| {
         s.spacing.item_spacing = egui::vec2(8.0, 6.0);
-        s.spacing.button_padding = egui::vec2(8.0, 4.0);
+        s.spacing.button_padding = egui::vec2(12.0, 6.0);
+        s.spacing.interact_size.y = 28.0;
+        s.spacing.menu_margin = egui::Margin::same(8);
+        let w = &mut s.visuals.widgets;
+        for v in [&mut w.inactive, &mut w.hovered, &mut w.active, &mut w.open] {
+            v.corner_radius = egui::CornerRadius::same(8);
+        }
+        s.visuals.menu_corner_radius = egui::CornerRadius::same(10);
+        s.visuals.window_corner_radius = egui::CornerRadius::same(12);
     });
+}
+
+/// A checkbox whose box stays a rounded square: the buttons' rounding would make it a circle.
+pub struct Check<'a>(pub egui::Checkbox<'a>);
+
+impl egui::Widget for Check<'_> {
+    fn ui(self, ui: &mut egui::Ui) -> egui::Response {
+        ui.scope(|ui| {
+            let w = &mut ui.visuals_mut().widgets;
+            for v in [&mut w.inactive, &mut w.hovered, &mut w.active, &mut w.open, &mut w.noninteractive] {
+                v.corner_radius = egui::CornerRadius::same(3);
+            }
+            ui.add(self.0)
+        }).inner
+    }
+}
+
+pub fn check(ui: &mut egui::Ui, value: &mut bool, text: impl Into<egui::WidgetText>) -> egui::Response {
+    ui.add(Check(egui::Checkbox::new(value, text)))
+}
+
+impl Gui {
+    /// A clear ring around the widget the keyboard or a controller is on (egui's own mark is faint), over everything.
+    fn focus_ring(&self, ctx: &egui::Context) {
+        let Some(id) = ctx.memory(|m| m.focused()) else { return };
+        if id == egui::Id::new(SEARCH_ID) {
+            return; // a text field shows its own
+        }
+        let Some(r) = ctx.read_response(id) else { return };
+        let rect = r.interact_rect;
+        if !rect.is_positive() {
+            return;
+        }
+        let color = ctx.style().visuals.selection.stroke.color;
+        let p = ctx.layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::new("focus_ring")));
+        p.rect_stroke(rect.expand(2.0), 9.0, egui::Stroke::new(2.0, color), egui::StrokeKind::Outside);
+    }
+}
+
+pub(super) const SEARCH_ID: &str = "search";
+
+/// A button with the fullscreen (or leave fullscreen) sign drawn in it: four corners, pointing out or in.
+fn fullscreen_button(ui: &mut egui::Ui, on: bool) -> egui::Response {
+    let h = ui.spacing().interact_size.y;
+    let resp = ui.add(egui::Button::new("").min_size(egui::vec2(h + 6.0, h)))
+        .on_hover_text(if on { "Leave fullscreen (F11)" } else { "Fullscreen (F11)" });
+    let color = ui.style().interact(&resp).fg_stroke.color;
+    let r = egui::Rect::from_center_size(resp.rect.center(), egui::vec2(12.0, 12.0));
+    let stroke = egui::Stroke::new(1.6, color);
+    let l = 4.0;
+    for (corner, dx, dy) in [(r.left_top(), 1.0, 1.0), (r.right_top(), -1.0, 1.0), (r.left_bottom(), 1.0, -1.0), (r.right_bottom(), -1.0, -1.0)] {
+        // out: the corner itself; in: the corner moved toward the middle, its arms pointing out
+        let (p, sx, sy) = if on { (corner + egui::vec2(dx * l, dy * l), -dx, -dy) } else { (corner, dx, dy) };
+        ui.painter().line_segment([p, p + egui::vec2(sx * l, 0.0)], stroke);
+        ui.painter().line_segment([p, p + egui::vec2(0.0, sy * l)], stroke);
+    }
+    resp
 }
 
 pub fn file_uri(p: &Path) -> String {

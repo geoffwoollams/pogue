@@ -18,6 +18,8 @@ pub enum Dialog {
     Export { app: App, saves: bool, block_net: bool },
     /// Export to .appx: whether to carry its frameworks (found when the dialog opened), before choosing the file.
     ExportAppx { app: App, frameworks: bool, extras: Vec<(String, u64)> },
+    /// Everything that can be done with a game, for the keyboard and controllers (see game_menu.rs).
+    GameMenu { app: App },
     AddVersionChoice,
     Rename { name: String, text: String },
     Settings { custom: String, use_custom: bool },
@@ -120,7 +122,7 @@ impl Gui {
                 modal(ctx, "rmver", 440.0, |ui| {
                     ui.heading(format!("Remove version {slot}?"));
                     ui.label(format!("This removes the copy of {} {slot} that wine-uwp unpacked, if there is one. A folder you set it up from is left alone.", self.title_of(&app)));
-                    ui.checkbox(saves, format!("Also delete the saves and settings of version {slot}"));
+                    super::check(ui, saves, format!("Also delete the saves and settings of version {slot}"));
                     ui.add_space(8.0);
                     ui.horizontal(|ui| {
                         if ui.button(RichText::new("Remove").color(super::theme::red(ui))).clicked() {
@@ -139,9 +141,9 @@ impl Gui {
                     ui.label("Copies the game, Wine and everything they need into a folder of their own, to play without UWP Launcher \
                               or move to another computer. A folder named after the game is made where you choose.");
                     ui.add_space(6.0);
-                    ui.checkbox(saves, "Include its saves and settings")
+                    super::check(ui, saves, "Include its saves and settings")
                         .on_hover_text("The app's data folder (LocalState and the rest). Without it the copy starts as if new.");
-                    ui.checkbox(block_net, "Block all network access")
+                    super::check(ui, block_net, "Block all network access")
                         .on_hover_text("Nothing beyond the computer is reachable: no internet, no LAN games. BLOCK_NET in game.conf changes it later.");
                     ui.add_space(8.0);
                     ui.horizontal(|ui| {
@@ -151,6 +153,23 @@ impl Gui {
                         }
                         if ui.button("Cancel").clicked() { Outcome::Close } else { Outcome::Keep }
                     }).inner
+                })
+            }
+            Dialog::GameMenu { app } => {
+                // the app as the library has it now (an option or launcher changed since the menu opened)
+                let app = self.apps.iter().find(|a| a.id() == app.id()).cloned().unwrap_or_else(|| app.clone());
+                let max_h = ctx.screen_rect().height() * 0.7;
+                modal(ctx, "gamemenu", 380.0, |ui| {
+                    ui.heading(self.title_of(&app));
+                    if let Some(v) = self.version_label(&app) {
+                        ui.weak(format!("Version {v}"));
+                    }
+                    let done = egui::ScrollArea::vertical().max_height(max_h).auto_shrink([false, true]).show(ui, |ui| {
+                        ui.with_layout(egui::Layout::top_down_justified(egui::Align::LEFT), |ui| self.game_actions(ui, &app, false)).inner
+                    }).inner;
+                    ui.add_space(4.0);
+                    ui.weak("Arrows or a controller to move, Enter or A to choose, Escape or B to close.");
+                    if done || ui.button("Close").clicked() { Outcome::Close } else { Outcome::Keep }
                 })
             }
             Dialog::ExportAppx { app, frameworks, extras } => {
@@ -166,7 +185,7 @@ impl Gui {
                         ui.weak("It uses no framework packages (VCLibs, .NET Native, WinUI) that wine-uwp has.");
                     } else {
                         let size: u64 = extras.iter().map(|(_, s)| s).sum();
-                        ui.checkbox(frameworks, format!("Include the frameworks it uses ({})", util::human_size(size)))
+                        super::check(ui, frameworks, format!("Include the frameworks it uses ({})", util::human_size(size)))
                             .on_hover_text("Put inside the package, in its redist folder, where wine-uwp takes them from on install: \
                                             it then sets the game up with no downloads. Windows ignores the folder.");
                         ui.indent("fw", |ui| {
@@ -342,7 +361,7 @@ impl Gui {
             }
         }
         if existing.is_empty() || matches!(*same, SameName::Replace(i) if existing.get(i).map(|a| a.home.is_none()).unwrap_or(true)) {
-            ui.checkbox(launcher, "Add a launcher to the applications menu and the desktop");
+            super::check(ui, launcher, "Add a launcher to the applications menu and the desktop");
         }
         ui.add_space(8.0);
         ui.horizontal(|ui| {
@@ -367,12 +386,12 @@ impl Gui {
                     Some(t) => format!("{} {} — another version of {t}", f.info.display_name, f.info.version),
                     None => format!("{} {}", f.info.display_name, f.info.version),
                 };
-                ui.checkbox(on, label);
+                super::check(ui, on, label);
                 ui.add(egui::Label::new(RichText::new(f.dir.display().to_string()).color(Color32::GRAY).size(11.5)).truncate());
             }
         });
         ui.weak("Another version of an app set up is added beside it, ready to play, with its own saves.");
-        ui.checkbox(launcher, "Add launchers to the applications menu and the desktop");
+        super::check(ui, launcher, "Add launchers to the applications menu and the desktop");
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             let n = items.iter().filter(|(_, on)| *on).count();
@@ -439,7 +458,7 @@ impl Gui {
             if exists {
                 ui.colored_label(super::theme::warn(ui), "That prefix exists already: the installer runs in it as it is.");
             }
-            ui.checkbox(launcher, "Add a launcher to the applications menu and the desktop");
+            super::check(ui, launcher, "Add a launcher to the applications menu and the desktop");
             ui.weak("The installer opens in its own window. Install to its suggested folder; the game is found afterwards.");
         }
         ui.add_space(8.0);
@@ -531,10 +550,10 @@ impl Gui {
             }
         }
         let versions = if app.home.is_some() { 1 } else { app.versions.len() };
-        ui.checkbox(saves, if versions > 1 { format!("Also delete the saves and settings of all {versions} versions") } else { "Also delete its saves and settings".into() });
+        super::check(ui, saves, if versions > 1 { format!("Also delete the saves and settings of all {versions} versions") } else { "Also delete its saves and settings".into() });
         if let Some((p, created)) = &prefix {
             let size = self.sizes.get(p).map(util::human_size).unwrap_or_else(|| "counting…".into());
-            ui.checkbox(delete_prefix, format!("Also delete the game's own prefix, with its files ({size})"));
+            super::check(ui, delete_prefix, format!("Also delete the game's own prefix, with its files ({size})"));
             ui.add(egui::Label::new(RichText::new(p.display().to_string()).color(Color32::GRAY).size(11.5)).truncate());
             if !created && *delete_prefix {
                 ui.colored_label(super::theme::warn(ui), "UWP Launcher didn't make this prefix (Lutris may have): anything else installed in it goes too.");
@@ -568,7 +587,7 @@ impl Gui {
                     last = head;
                 }
                 let what = if crate::assoc::is_scheme(&c.key) { format!("{}// links", c.key) } else { format!("{} files", c.key) };
-                ui.checkbox(take, what);
+                super::check(ui, take, what);
             }
         });
         ui.add_space(8.0);
@@ -590,7 +609,7 @@ impl Gui {
     fn file_types_settings(&mut self, ui: &mut egui::Ui) {
         ui.label(RichText::new("File types and links").strong());
         let before = self.settings.register_file_types;
-        ui.checkbox(&mut self.settings.register_file_types, "Open them with their apps from the desktop");
+        super::check(ui, &mut self.settings.register_file_types, "Open them with their apps from the desktop");
         if before != self.settings.register_file_types {
             self.settings.save();
             self.apply_file_types();
@@ -647,7 +666,7 @@ impl Gui {
             });
         });
         ui.label(format!("In use: {} ({})", self.rt.dir.display(), self.rt_version.clone().unwrap_or_else(|| "not installed".into())));
-        ui.checkbox(&mut self.settings.auto_update_runtime, "Install wine-uwp updates automatically");
+        super::check(ui, &mut self.settings.auto_update_runtime, "Install wine-uwp updates automatically");
         ui.add_space(6.0);
         self.file_types_settings(ui);
         ui.label(RichText::new("Appearance").strong());
@@ -663,9 +682,10 @@ impl Gui {
         }
         ui.add_space(6.0);
         ui.label(RichText::new("UWP Launcher").strong());
-        ui.checkbox(&mut self.settings.auto_update_self, "Install new versions of UWP Launcher and restart into them");
+        super::check(ui, &mut self.settings.auto_update_self, "Install new versions of UWP Launcher and restart into them");
         ui.weak("Off: you're asked first. Updates happen when UWP Launcher (or a game from its launchers) starts.");
-        ui.checkbox(&mut self.settings.show_hidden, "Show hidden apps in the library");
+        super::check(ui, &mut self.settings.show_hidden, "Show hidden apps in the library");
+        super::check(ui, &mut self.settings.minimize_while_playing, "Minimise while a game runs, and come back when it closes");
         ui.label(format!("Version {}", selfinstall::VERSION));
         ui.horizontal(|ui| {
             if selfinstall::is_installed() {
