@@ -19,7 +19,7 @@ die() { echo "error: $*" >&2; exit 1; }
 export WINEPREFIX="$HERE/prefix" WINEARCH=win64
 export PATH="$HERE/wine-uwp/bin:$PATH"
 PREFIX="$WINEPREFIX"
-export WINEDLLOVERRIDES="mscoree,mshtml=d;dxgi=n;d3d11=n;d3d10core=n;d3d12=n;d3d12core=n;windows.storage=n"
+export WINEDLLOVERRIDES="mscoree=d;dxgi=n;d3d11=n;d3d10core=n;d3d12=n;d3d12core=n;windows.storage=n"
 export WINEDEBUG="${WINEDEBUG:-err+all,fixme-all}"   # errors only: set WINEDEBUG for more
 export DXVK_LOG_LEVEL="${DXVK_LOG_LEVEL:-warn}" DXVK_LOG_PATH="$HERE/logs"
 
