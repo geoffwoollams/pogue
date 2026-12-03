@@ -38,8 +38,9 @@ impl Gui {
         self.tints.of(a, dark).map(|c| tint::tame(c, dark))
     }
 
-    /// The library's background: the selected app's colour in the top left, fading to near black (or white).
-    fn backdrop(&self, ui: &egui::Ui, rect: Rect) {
+    /// The background of the library and the sidebar, one gradient across both: the selected app's colour in the
+    /// top left, fading to near black (or white). Each panel paints it clipped to itself, so there's no seam.
+    pub(super) fn backdrop(&self, ui: &egui::Ui) {
         let v = ui.visuals();
         let s = self.shade();
         let (tl, tr, bottom) = if v.dark_mode {
@@ -48,14 +49,13 @@ impl Gui {
             (tint::mix(Color32::WHITE, s, 0.42), tint::mix(Color32::WHITE, s, 0.22), Color32::WHITE)
         };
         // the colour holds most of the way down, fading to black (or white) only near the bottom
-        tint::gradient(&ui.painter().with_clip_rect(rect), rect, tl, tr, bottom, 0.75, 0.6);
+        tint::gradient(ui.painter(), self.content_rect, tl, tr, bottom, 0.75, 0.6);
     }
 
     pub(super) fn library(&mut self, ctx: &egui::Context) {
         let frame = egui::Frame::central_panel(&ctx.style()).fill(Color32::TRANSPARENT);
-        let area = ctx.available_rect();
         egui::CentralPanel::default().frame(frame).show(ctx, |ui| {
-            self.backdrop(ui, area);
+            self.backdrop(ui);
             if !self.rt.installed() && self.apps.is_empty() {
                 ui.centered_and_justified(|ui| {
                     ui.label(egui::RichText::new(if self.runtime_job.is_some() { "Setting up wine-uwp: the library appears when it's ready." }

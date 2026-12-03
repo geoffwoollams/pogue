@@ -196,6 +196,8 @@ pub struct Gui {
     grid_cols: usize,
     /// The top bar as last drawn: Down from a control in it goes back to the games.
     top_rect: egui::Rect,
+    /// The area between the top bar and the activity panel, library and sidebar together: one backdrop spans it.
+    content_rect: egui::Rect,
     top_items: Vec<egui::Id>,
     /// The Install menu's and the sort box's buttons: opened while focused, the focus goes into them.
     install_id: Option<egui::Id>,
@@ -307,6 +309,7 @@ impl Gui {
             pad_view: false,
             grid_cols: 1,
             top_rect: egui::Rect::NOTHING,
+            content_rect: egui::Rect::NOTHING,
             top_items: Vec::new(),
             install_id: None,
             sort_id: None,
@@ -1265,6 +1268,7 @@ impl eframe::App for Gui {
         self.handle_drops(ctx);
         self.top_bar(ctx);
         self.activity_panel(ctx);
+        self.content_rect = ctx.available_rect();
         self.sidebar(ctx);
         self.library(ctx);
         // a modal shown from the very first frames, while the window is still being sized, stays invisible

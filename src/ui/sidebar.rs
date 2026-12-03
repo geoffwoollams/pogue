@@ -7,15 +7,28 @@ use eframe::egui::{self, Color32, RichText};
 impl Gui {
     pub(super) fn sidebar(&mut self, ctx: &egui::Context) {
         let Some(app) = self.selected_app().cloned() else { return };
-        egui::SidePanel::right("sidebar").resizable(true).default_width(350.0).width_range(300.0..=520.0).show(ctx, |ui| {
-            // the app's colour washes down from the top
-            let panel = ui.max_rect().expand(8.0);
+        let frame = egui::Frame::side_top_panel(&ctx.style()).fill(Color32::TRANSPARENT);
+        egui::SidePanel::right("sidebar").frame(frame).show_separator_line(false).resizable(true).default_width(350.0)
+            .width_range(300.0..=520.0).show(ctx, |ui| {
+            // the library's backdrop carries on under the sidebar, with no line between them; a veil, fading in
+            // over its left edge, sets the sidebar apart
+            self.backdrop(ui);
+            let panel = ui.clip_rect();
             let v = ui.visuals();
-            let s = self.shade();
-            let k = if v.dark_mode { 0.34 } else { 0.24 };
-            let top = super::tint::mix(v.panel_fill, s, k);
-            let wash = egui::Rect::from_min_max(panel.min, egui::pos2(panel.right(), panel.top() + 620.0));
-            super::tint::gradient(&ui.painter().with_clip_rect(panel), wash, top, super::tint::mix(v.panel_fill, s, k * 0.7), v.panel_fill, 0.45, 0.35);
+            let veil = if v.dark_mode { Color32::from_black_alpha(70) } else { Color32::from_white_alpha(110) };
+            let fade = 28.0;
+            let mut mesh = egui::Mesh::default();
+            let xs = [panel.left(), panel.left() + fade, panel.right()];
+            let cs = [Color32::TRANSPARENT, veil, veil];
+            for (x, c) in xs.into_iter().zip(cs) {
+                mesh.colored_vertex(egui::pos2(x, panel.top()), c);
+                mesh.colored_vertex(egui::pos2(x, panel.bottom()), c);
+            }
+            for i in [0u32, 2] {
+                mesh.add_triangle(i, i + 1, i + 2);
+                mesh.add_triangle(i + 1, i + 3, i + 2);
+            }
+            ui.painter().add(mesh);
             egui::ScrollArea::vertical().drag_to_scroll(false).auto_shrink([false; 2]).show(ui, |ui| super::in_view(ui, |ui| {
                 self.sidebar_body(ui, &app);
             }));
