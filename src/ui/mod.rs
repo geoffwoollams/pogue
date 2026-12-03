@@ -1,5 +1,6 @@
 //! The library window.
 mod activity;
+mod backdrop;
 mod dialogs;
 mod library;
 mod theme;
@@ -185,6 +186,8 @@ pub struct Gui {
     logo: egui::TextureHandle,
     /// Each app's colour, from its logo, and the one the window is shaded with now (eased toward the selected app's).
     tints: tint::Tints,
+    /// The selected game's blurred artwork behind the library.
+    art: backdrop::Art,
     /// The game menu window was just opened: its first entry takes the keyboard focus.
     menu_focus_first: bool,
     /// Controllers: what they send, the direction held (and when it repeats next), the menu and view buttons pressed.
@@ -302,6 +305,7 @@ impl Gui {
             rt_version: None,
             logo: ctx.load_texture("logo", egui::ColorImage::from_rgba_unmultiplied([crate::icon::SIZE as usize; 2], &crate::icon::rgba()), Default::default()),
             tints: tint::Tints::default(),
+            art: backdrop::Art::default(),
             menu_focus_first: false,
             pad_rx,
             pad_held: None,
@@ -1265,6 +1269,8 @@ impl eframe::App for Gui {
         self.last_focus = focus;
         ctx.data_mut(|d| d.insert_temp(egui::Id::new(FOCUS_MOVED), moved));
         self.ease_shade(ctx);
+        let art = self.selected_app().filter(|_| self.settings.backdrop_art).and_then(backdrop::source);
+        self.art.update(ctx, art, self.wake());
         self.nav_keys(ctx);
         self.handle_checks();
         self.handle_drops(ctx);

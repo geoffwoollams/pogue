@@ -46,6 +46,8 @@ pub struct Settings {
     /// Register the file types and links apps open with the desktop.
     pub register_file_types: bool,
     pub theme: Theme,
+    /// The selected game's artwork, blurred, behind the library.
+    pub backdrop_art: bool,
     /// The app selected when the window was last closed.
     pub last_selected: Option<String>,
     /// The window's size (points) when it was last closed.
@@ -80,6 +82,7 @@ impl Default for Settings {
             install_launcher: true,
             register_file_types: true,
             theme: Theme::System,
+            backdrop_art: true,
             last_selected: None,
             window_size: None,
             maximized: false,
