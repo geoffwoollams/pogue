@@ -1070,14 +1070,16 @@ impl Gui {
     }
 
     /// Framework packages an app depends on that the shared store lacks (the scripts download the public ones, so
-    /// what's left needs importing from a Windows PC), and mrt100.dll for .NET Native apps.
+    /// what's left needs importing from a Windows PC), and mrt100.dll for .NET Native apps when the Wine build
+    /// doesn't have its own (before wine-uwp 11.23-uwp12).
     pub fn missing_frameworks(&self, a: &App) -> Vec<String> {
         let store = paths::uwp_data().join("frameworks");
         let have: Vec<String> = std::fs::read_dir(&store).map(|rd| rd.flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect()).unwrap_or_default();
         let mut out: Vec<String> = a.dependencies.iter()
             .filter(|d| !have.iter().any(|h| h.starts_with(&format!("{d}_")) && !h.ends_with(".tmp")))
             .cloned().collect();
-        if a.dependencies.iter().any(|d| d.starts_with("Microsoft.NET.Native.Runtime.")) && !store.join("system/mrt100.dll").exists() {
+        if a.dependencies.iter().any(|d| d.starts_with("Microsoft.NET.Native.Runtime.")) && !store.join("system/mrt100.dll").exists()
+            && !self.rt.has_builtin("mrt100.dll") {
             out.push("mrt100.dll".into());
         }
         out

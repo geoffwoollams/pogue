@@ -53,6 +53,11 @@ impl Runtime {
         self.build_dir().join("wine-root/usr/local/bin")
     }
 
+    /// This Wine build has a DLL of its own (mrt100.dll since wine-uwp 11.23-uwp12), so it isn't needed from Windows.
+    pub fn has_builtin(&self, dll: &str) -> bool {
+        self.wine_bin().join("../lib/wine/x86_64-windows").join(dll).is_file()
+    }
+
     /// Scripts and a Wine build are both there.
     pub fn installed(&self) -> bool {
         self.script("run-app.sh").is_file() && self.wine_bin().join("wine").is_file()
