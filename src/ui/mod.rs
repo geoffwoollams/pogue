@@ -201,6 +201,9 @@ pub struct Gui {
     top_rect: egui::Rect,
     /// The area between the top bar and the activity panel, library and sidebar together: one backdrop spans it.
     content_rect: egui::Rect,
+    /// The app the sidebar shows, and when it started showing it: its content fades in.
+    sidebar_for: Option<String>,
+    sidebar_since: f64,
     top_items: Vec<egui::Id>,
     /// The Install menu's and the sort box's buttons: opened while focused, the focus goes into them.
     install_id: Option<egui::Id>,
@@ -314,6 +317,8 @@ impl Gui {
             grid_cols: 1,
             top_rect: egui::Rect::NOTHING,
             content_rect: egui::Rect::NOTHING,
+            sidebar_for: None,
+            sidebar_since: 0.0,
             top_items: Vec::new(),
             install_id: None,
             sort_id: None,

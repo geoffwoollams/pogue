@@ -8,6 +8,16 @@ use eframe::egui::{self, Color32, Rect, Sense, Vec2};
 const CARD: Vec2 = Vec2::new(156.0, 196.0);
 const TILE: f32 = 124.0;
 
+/// How far a card or row is into being pointed at and being selected, each easing in and out over a moment.
+/// Keyed on the game, not the place, so a re-sort doesn't set it off.
+fn eased(ui: &egui::Ui, a: &App, resp: &egui::Response, selected: bool) -> (f32, f32) {
+    let ctx = ui.ctx();
+    let id = egui::Id::new(("item-ease", a.id()));
+    let hover = ctx.animate_bool_with_time(id.with("hover"), resp.hovered(), 0.12);
+    let sel = ctx.animate_bool_with_time(id.with("selected"), selected, 0.18);
+    (hover, sel)
+}
+
 fn selected_now(g: &Gui, a: &App) -> bool {
     g.selected.as_deref() == Some(a.id().as_str())
 }
@@ -176,23 +186,26 @@ impl Gui {
             ui.scroll_to_rect(rect, None);
         }
         let selected = self.selected.as_deref() == Some(a.id().as_str());
+        let (hover, sel) = eased(ui, a, &resp, selected);
         let v = ui.visuals();
-        let plain = if selected { v.selection.bg_fill.gamma_multiply(0.6) } else if resp.hovered() { v.widgets.hovered.bg_fill } else { v.faint_bg_color };
-        // the card takes on its app's colour: faintly, more when pointed at, most when selected, with an outline
+        // the card takes on its app's colour: faintly, more when pointed at, most when selected, with an outline;
+        // each change eases in
         match self.tint_of(ui, a) {
             Some(t) => {
                 let base = if v.dark_mode { v.faint_bg_color } else { Color32::from_gray(250) };
-                let k = if selected { 0.34 } else if resp.hovered() { 0.24 } else { 0.14 };
+                let k = 0.14 + 0.10 * hover.max(sel) + 0.10 * sel;
                 ui.painter().rect_filled(rect, 10.0, tint::mix(base, t, k));
-                if selected {
-                    ui.painter().rect_stroke(rect.shrink(0.75), 10.0, egui::Stroke::new(1.5, t), egui::StrokeKind::Inside);
+                if sel > 0.0 {
+                    ui.painter().rect_stroke(rect.shrink(0.75), 10.0, egui::Stroke::new(1.5, t.gamma_multiply(sel)), egui::StrokeKind::Inside);
                 }
             }
             None => {
+                let plain = tint::mix(tint::mix(v.faint_bg_color, v.widgets.hovered.bg_fill, hover), v.selection.bg_fill.gamma_multiply(0.6), sel);
                 ui.painter().rect_filled(rect, 10.0, plain);
             }
         }
-        let tile = Rect::from_min_size(rect.min + egui::vec2((CARD.x - TILE) / 2.0, 10.0), Vec2::splat(TILE));
+        // the tile grows a little when pointed at
+        let tile = Rect::from_min_size(rect.min + egui::vec2((CARD.x - TILE) / 2.0, 10.0), Vec2::splat(TILE)).expand(3.0 * hover.max(sel * 0.5));
         Self::paint_icon(ui, a, tile, 8.0);
         if self.is_running(a) {
             ui.painter().circle_filled(tile.right_top() + egui::vec2(-10.0, 10.0), 6.0, Color32::from_rgb(90, 210, 110));
@@ -217,15 +230,16 @@ impl Gui {
             ui.scroll_to_rect(rect, None);
         }
         let selected = self.selected.as_deref() == Some(a.id().as_str());
+        let (hover, sel) = eased(ui, a, &resp, selected);
         let v = ui.visuals();
         let t = self.tint_of(ui, a);
-        if selected || resp.hovered() {
+        let shown = hover.max(sel);
+        if shown > 0.0 {
             let bg = match t {
-                Some(t) => tint::mix(if v.dark_mode { v.faint_bg_color } else { Color32::from_gray(250) }, t, if selected { 0.32 } else { 0.2 }),
-                None if selected => v.selection.bg_fill.gamma_multiply(0.6),
-                None => v.widgets.hovered.bg_fill,
+                Some(t) => tint::mix(if v.dark_mode { v.faint_bg_color } else { Color32::from_gray(250) }, t, 0.2 + 0.12 * sel),
+                None => tint::mix(v.widgets.hovered.bg_fill, v.selection.bg_fill.gamma_multiply(0.6), sel),
             };
-            ui.painter().rect_filled(rect, 6.0, bg);
+            ui.painter().rect_filled(rect, 6.0, bg.gamma_multiply(shown));
         }
         if let Some(t) = t {
             // a strip of the app's colour at the row's start

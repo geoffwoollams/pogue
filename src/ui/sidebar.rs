@@ -29,7 +29,20 @@ impl Gui {
                 mesh.add_triangle(i + 1, i + 3, i + 2);
             }
             ui.painter().add(mesh);
+            // another app: its details fade in, rising a little
+            let now = ui.input(|i| i.time);
+            if self.sidebar_for.as_deref() != Some(app.id().as_str()) {
+                self.sidebar_for = Some(app.id());
+                self.sidebar_since = now;
+            }
+            let t = ((now - self.sidebar_since) / 0.18).clamp(0.0, 1.0) as f32;
+            let t = 1.0 - (1.0 - t) * (1.0 - t);
+            if t < 1.0 {
+                ui.ctx().request_repaint();
+            }
+            ui.multiply_opacity(t);
             egui::ScrollArea::vertical().drag_to_scroll(false).auto_shrink([false; 2]).show(ui, |ui| super::in_view(ui, |ui| {
+                ui.add_space(6.0 * (1.0 - t));
                 self.sidebar_body(ui, &app);
             }));
         });
