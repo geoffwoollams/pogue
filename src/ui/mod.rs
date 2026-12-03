@@ -39,6 +39,9 @@ pub fn run(files: Vec<PathBuf>) -> eframe::Result<()> {
             .with_app_id(selfinstall::APP_ID)
             .with_inner_size(size)
             .with_min_inner_size([760.0, 480.0])
+            // its own title bar: the top bar moves the window, and its edges resize it (window_edges)
+            .with_decorations(false)
+            .with_resizable(true)
             .with_maximized(settings.maximized)
             .with_fullscreen(settings.fullscreen)
             .with_drag_and_drop(true)
@@ -123,6 +126,8 @@ pub struct Gui {
     window_size: Option<[f32; 2]>,
     /// Whether the window is fullscreen now.
     fullscreen: bool,
+    /// Whether the window is maximised now.
+    maximized: bool,
     /// When the window opened: its maximised and fullscreen states are asked for again just after (a window manager
     /// can ignore them at creation), and only recorded once they've settled.
     opened: Instant,
@@ -242,6 +247,7 @@ impl Gui {
             settings,
             window_size: None,
             fullscreen: false,
+            maximized: false,
             opened: Instant::now(),
             window_state_asked: false,
             state,
@@ -1245,6 +1251,7 @@ impl eframe::App for Gui {
             self.window_size = Some([r.width().round(), r.height().round()]);
         }
         self.fullscreen = fullscreen;
+        self.maximized = maximized;
         self.window_state(ctx, maximized, fullscreen);
         self.poll();
         // the focus moved since the last frame (Tab, the arrows, a click): scroll areas bring it into view (in_view)
@@ -1270,6 +1277,8 @@ impl eframe::App for Gui {
             ctx.request_repaint();
         }
         self.focus_ring(ctx);
+        // last, so its resize pointer wins over what the widgets under it asked for
+        self.window_edges(ctx);
         let hovering = ctx.input(|i| !i.raw.hovered_files.is_empty());
         if hovering {
             let screen = ctx.screen_rect();
@@ -1288,6 +1297,8 @@ impl Gui {
         let mut items: Vec<(f32, egui::Id)> = Vec::new();
         let was_focused = ctx.memory(|m| m.focused());
         let top = egui::TopBottomPanel::top("top").show(ctx, |ui| {
+            // the bar as it was last frame: the part between its controls moves the window
+            self.title_bar_drag(ui, self.top_rect);
             ui.add_space(6.0);
             ui.horizontal(|ui| {
                 ui.add(egui::Image::new(egui::load::SizedTexture::new(self.logo.id(), egui::vec2(24.0, 24.0))));
@@ -1314,6 +1325,11 @@ impl Gui {
                     item(&r);
                     if r.clicked() {
                         ui.ctx().send_viewport_cmd(egui::ViewportCommand::Fullscreen(!self.fullscreen));
+                    }
+                    let r = minimise_button(ui);
+                    item(&r);
+                    if r.clicked() {
+                        ui.ctx().send_viewport_cmd(egui::ViewportCommand::Minimized(true));
                     }
                     let r = ui.button("⚙ Settings");
                     item(&r);
@@ -1706,6 +1722,91 @@ pub(super) fn close_button(ui: &mut egui::Ui, hover: &str) -> egui::Response {
     let r = 5.5;
     ui.painter().line_segment([c + egui::vec2(-r, -r), c + egui::vec2(r, r)], stroke);
     ui.painter().line_segment([c + egui::vec2(-r, r), c + egui::vec2(r, -r)], stroke);
+    resp
+}
+
+impl Gui {
+    /// The top bar is the title bar: dragging it moves the window, double-clicking it maximises or restores. Added
+    /// before the bar's controls, which take the pointer where they are.
+    fn title_bar_drag(&self, ui: &mut egui::Ui, rect: egui::Rect) {
+        if !rect.is_positive() || self.fullscreen {
+            return;
+        }
+        let r = ui.interact(rect, egui::Id::new("title-bar-drag"), egui::Sense::click_and_drag());
+        if r.double_clicked() {
+            ui.ctx().send_viewport_cmd(egui::ViewportCommand::Maximized(!self.maximized));
+        } else if r.drag_started_by(egui::PointerButton::Primary) {
+            ui.ctx().send_viewport_cmd(egui::ViewportCommand::StartDrag);
+        }
+    }
+
+    /// With no window frame, the window's edges and corners resize it, as a frame's would (not maximised or fullscreen),
+    /// and a thin line marks its edge.
+    fn window_edges(&self, ctx: &egui::Context) {
+        if self.fullscreen || self.maximized {
+            return;
+        }
+        let screen = ctx.screen_rect();
+        ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("window-edge")))
+            .rect_stroke(screen, 0.0, egui::Stroke::new(1.0, ctx.style().visuals.widgets.noninteractive.bg_stroke.color),
+                         egui::StrokeKind::Inside);
+        let Some(pos) = ctx.input(|i| i.pointer.latest_pos()) else { return };
+        if !screen.contains(pos) || ctx.dragged_id().is_some() {
+            return;
+        }
+        let (edge, corner) = (5.0, 14.0);
+        let left = pos.x - screen.left() < edge;
+        let right = screen.right() - pos.x < edge;
+        let top = pos.y - screen.top() < edge;
+        let bottom = screen.bottom() - pos.y < edge;
+        // near a corner along either edge counts as the corner, an easier target than 5 pixels square
+        let near_left = pos.x - screen.left() < corner;
+        let near_right = screen.right() - pos.x < corner;
+        let near_top = pos.y - screen.top() < corner;
+        let near_bottom = screen.bottom() - pos.y < corner;
+        use egui::viewport::ResizeDirection as D;
+        let dir = if (top && near_left) || (left && near_top) {
+            D::NorthWest
+        } else if (top && near_right) || (right && near_top) {
+            D::NorthEast
+        } else if (bottom && near_left) || (left && near_bottom) {
+            D::SouthWest
+        } else if (bottom && near_right) || (right && near_bottom) {
+            D::SouthEast
+        } else if top {
+            D::North
+        } else if bottom {
+            D::South
+        } else if left {
+            D::West
+        } else if right {
+            D::East
+        } else {
+            return;
+        };
+        ctx.set_cursor_icon(match dir {
+            D::North => egui::CursorIcon::ResizeNorth,
+            D::South => egui::CursorIcon::ResizeSouth,
+            D::West => egui::CursorIcon::ResizeWest,
+            D::East => egui::CursorIcon::ResizeEast,
+            D::NorthWest => egui::CursorIcon::ResizeNorthWest,
+            D::NorthEast => egui::CursorIcon::ResizeNorthEast,
+            D::SouthWest => egui::CursorIcon::ResizeSouthWest,
+            D::SouthEast => egui::CursorIcon::ResizeSouthEast,
+        });
+        if ctx.input(|i| i.pointer.primary_pressed()) {
+            ctx.send_viewport_cmd(egui::ViewportCommand::BeginResize(dir));
+        }
+    }
+}
+
+/// A button with the minimise sign drawn in it: a short line low down.
+fn minimise_button(ui: &mut egui::Ui) -> egui::Response {
+    let h = ui.spacing().interact_size.y;
+    let resp = ui.add(egui::Button::new("").min_size(egui::vec2(h + 6.0, h))).on_hover_text("Minimise");
+    let color = ui.style().interact(&resp).fg_stroke.color;
+    let c = resp.rect.center() + egui::vec2(0.0, 4.0);
+    ui.painter().line_segment([c - egui::vec2(6.0, 0.0), c + egui::vec2(6.0, 0.0)], egui::Stroke::new(1.6, color));
     resp
 }
 
