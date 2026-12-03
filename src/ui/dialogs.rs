@@ -766,6 +766,7 @@ impl Gui {
                 super::apply_theme(ui.ctx(), self.settings.theme);
                 self.settings.save();
             }
+            super::check(ui, &mut self.settings.backdrop_art, "Show the selected game's artwork behind the library");
             ui.add_space(6.0);
             ui.label(RichText::new("UWP Launcher").strong());
             super::check(ui, &mut self.settings.auto_update_self, "Install new versions of UWP Launcher and restart into them");

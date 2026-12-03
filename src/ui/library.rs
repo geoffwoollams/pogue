@@ -50,6 +50,7 @@ impl Gui {
         };
         // the colour holds most of the way down, fading to black (or white) only near the bottom
         tint::gradient(ui.painter(), self.content_rect, tl, tr, bottom, 0.75, 0.6);
+        self.art.paint(ui.painter(), self.content_rect, v.dark_mode, ui.input(|i| i.time));
     }
 
     pub(super) fn library(&mut self, ctx: &egui::Context) {
