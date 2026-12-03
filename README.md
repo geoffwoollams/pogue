@@ -21,7 +21,7 @@ A game library for **UWP (Microsoft Store) apps and games on Linux**, run with [
 - **Keyboard and controller**: everything works without a mouse. The arrows, Page Up/Down, Home and End move through the library, Enter plays, Space or Shift+F10 opens the game menu, and typing or Ctrl+F searches. A controller (read from the system's joystick devices, only while the window has the focus) moves with the D-pad or left stick, A chooses, B goes back, X, Y or Start open the game menu and Select switches fullscreen. The **game menu** holds everything the sidebar does, and is the right-click menu too.
 - **Fullscreen**: a button at the top right (or F11). While UWP Launcher is fullscreen, games started from it start fullscreen too (a setting); it stays behind a running game and comes back to the front when the game closes, or minimises instead if you choose that in Settings.
 - **Uninstall**: removes what wine-uwp made for the app; its saves only if you tick it, and the game's own install prefix only if you tick that too (never the shared one).
-- **Light and dark**: it follows the desktop, or a choice in Settings. Each game takes its colour from its logo: the library's background fades from the selected game's colour, and cards and rows carry a hint of their own. The wine-uwp version in use shows at the bottom right.
+- **Light and dark**: it follows the desktop, or a choice in Settings. Each game takes its colour from its logo: the library's background fades from the selected game's colour, with its artwork softly blurred behind (it can be turned off), and cards and rows carry a hint of their own. The wine-uwp version in use shows at the bottom right.
 
 ## Command line
 
