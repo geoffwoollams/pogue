@@ -5,31 +5,40 @@ use crate::apps::App;
 use crate::{play, steam, util};
 use eframe::egui::{self, Color32, RichText};
 
+/// The shade laid over the sidebar.
+pub(super) fn veil(dark: bool) -> Color32 {
+    if dark { Color32::from_black_alpha(70) } else { Color32::from_white_alpha(110) }
+}
+
 impl Gui {
+    /// The sidebar's veil fading in over the library's last few points, so it is whole where the sidebar begins.
+    pub(super) fn veil_fade(&self, ui: &egui::Ui) {
+        let Some(left) = self.sidebar_left else { return };
+        let r = self.content_rect;
+        let fade = 28.0;
+        let c = veil(ui.visuals().dark_mode);
+        let mut mesh = egui::Mesh::default();
+        for (x, col) in [(left - fade, Color32::TRANSPARENT), (left, c)] {
+            mesh.colored_vertex(egui::pos2(x, r.top()), col);
+            mesh.colored_vertex(egui::pos2(x, r.bottom()), col);
+        }
+        mesh.add_triangle(0, 1, 2);
+        mesh.add_triangle(1, 3, 2);
+        ui.painter().add(mesh);
+    }
+
     pub(super) fn sidebar(&mut self, ctx: &egui::Context) {
+        self.sidebar_left = None;
         let Some(app) = self.selected_app().cloned() else { return };
         let frame = egui::Frame::side_top_panel(&ctx.style()).fill(Color32::TRANSPARENT);
         egui::SidePanel::right("sidebar").frame(frame).show_separator_line(false).resizable(true).default_width(350.0)
             .width_range(300.0..=520.0).show(ctx, |ui| {
-            // the library's backdrop carries on under the sidebar, with no line between them; a veil, fading in
-            // over its left edge, sets the sidebar apart
+            // the library's backdrop carries on under the sidebar, with no line between them; a veil sets the sidebar
+            // apart, whole from its edge (the library fades into it, under the sidebar's text: veil_fade)
             self.backdrop(ui);
             let panel = ui.clip_rect();
-            let v = ui.visuals();
-            let veil = if v.dark_mode { Color32::from_black_alpha(70) } else { Color32::from_white_alpha(110) };
-            let fade = 28.0;
-            let mut mesh = egui::Mesh::default();
-            let xs = [panel.left(), panel.left() + fade, panel.right()];
-            let cs = [Color32::TRANSPARENT, veil, veil];
-            for (x, c) in xs.into_iter().zip(cs) {
-                mesh.colored_vertex(egui::pos2(x, panel.top()), c);
-                mesh.colored_vertex(egui::pos2(x, panel.bottom()), c);
-            }
-            for i in [0u32, 2] {
-                mesh.add_triangle(i, i + 1, i + 2);
-                mesh.add_triangle(i + 1, i + 3, i + 2);
-            }
-            ui.painter().add(mesh);
+            ui.painter().rect_filled(panel, 0.0, veil(ui.visuals().dark_mode));
+            self.sidebar_left = Some(panel.left());
             // another app: its details fade in, rising a little
             let now = ui.input(|i| i.time);
             if self.sidebar_for.as_deref() != Some(app.id().as_str()) {
