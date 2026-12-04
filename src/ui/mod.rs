@@ -39,9 +39,11 @@ pub fn run(files: Vec<PathBuf>) -> eframe::Result<()> {
             .with_title("UWP Launcher")
             .with_app_id(selfinstall::APP_ID)
             .with_inner_size(size)
-            .with_min_inner_size([760.0, 480.0])
-            // its own title bar: the top bar moves the window, and its edges resize it (window_edges)
+            .with_min_inner_size([760.0 + 2.0 * SHADOW, 480.0 + 2.0 * SHADOW])
+            // its own title bar: the top bar moves the window, and its edges resize it (window_edges); transparent
+            // around the app, for its shadow
             .with_decorations(false)
+            .with_transparent(true)
             .with_resizable(true)
             .with_maximized(settings.maximized)
             .with_fullscreen(settings.fullscreen)
@@ -51,6 +53,10 @@ pub fn run(files: Vec<PathBuf>) -> eframe::Result<()> {
     };
     eframe::run_native("UWP Launcher", opts, Box::new(move |cc| Ok(Box::new(Gui::new(cc, files)))))
 }
+
+/// The margin around the app, in a window that is neither maximised nor fullscreen, that its shadow is drawn in (and that
+/// resizes the window, as a frame would). A window with no frame gets no shadow from the desktop.
+const SHADOW: f32 = 14.0;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Level {
@@ -1247,6 +1253,17 @@ impl Gui {
 impl eframe::App for Gui {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
         self.pad_input(ctx, raw);
+        // windowed, the app is laid out inside the shadow's margin
+        let v = raw.viewport();
+        if !v.fullscreen.unwrap_or(false) && !v.maximized.unwrap_or(false) {
+            if let Some(r) = raw.screen_rect.filter(|r| r.width() > 4.0 * SHADOW && r.height() > 4.0 * SHADOW) {
+                raw.screen_rect = Some(r.shrink(SHADOW));
+            }
+        }
+    }
+
+    fn clear_color(&self, _visuals: &egui::Visuals) -> [f32; 4] {
+        [0.0; 4]
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
@@ -1274,6 +1291,7 @@ impl eframe::App for Gui {
         self.last_focus = focus;
         ctx.data_mut(|d| d.insert_temp(egui::Id::new(FOCUS_MOVED), moved));
         self.ease_shade(ctx);
+        self.window_shadow(ctx);
         let art = self.selected_app().filter(|_| self.settings.backdrop_art).and_then(backdrop::source);
         self.art.update(ctx, art, self.wake());
         self.nav_keys(ctx);
@@ -1309,11 +1327,26 @@ impl eframe::App for Gui {
 }
 
 impl Gui {
+    /// The top bar's colour: the theme's, with some of the selected game's.
+    fn bar_fill(&self, ctx: &egui::Context, k: f32) -> egui::Color32 {
+        tint::mix(ctx.style().visuals.panel_fill, self.shade(), k)
+    }
+
+    /// The window's edge: the selected game's colour, a little brighter (dark) or deeper (light) than the bar.
+    fn edge_color(&self, ctx: &egui::Context) -> egui::Color32 {
+        let v = ctx.style().visuals.clone();
+        let k = if v.dark_mode { 0.9 } else { 0.75 };
+        tint::mix(v.panel_fill, self.shade(), k)
+    }
+
     fn top_bar(&mut self, ctx: &egui::Context) {
         // the controls along the top, left to right, for moving along them with the arrows (nav.rs)
         let mut items: Vec<(f32, egui::Id)> = Vec::new();
         let was_focused = ctx.memory(|m| m.focused());
-        let top = egui::TopBottomPanel::top("top").show(ctx, |ui| {
+        // mostly the game's colour, blended a little with the theme's
+        let k = if ctx.style().visuals.dark_mode { 0.55 } else { 0.42 };
+        let frame = egui::Frame::side_top_panel(&ctx.style()).fill(self.bar_fill(ctx, k));
+        let top = egui::TopBottomPanel::top("top").frame(frame).show_separator_line(false).show(ctx, |ui| {
             // the bar as it was last frame: the part between its controls moves the window
             self.title_bar_drag(ui, self.top_rect);
             ui.add_space(6.0);
@@ -1768,21 +1801,36 @@ impl Gui {
         }
     }
 
-    /// With no window frame, the window's edges and corners resize it, as a frame's would (not maximised or fullscreen),
-    /// and a thin line marks its edge.
+    /// Windowed, a soft shadow around the app, under everything (the window is transparent there).
+    fn window_shadow(&self, ctx: &egui::Context) {
+        if self.fullscreen || self.maximized {
+            return;
+        }
+        let app = ctx.screen_rect();
+        let dark = ctx.style().visuals.dark_mode;
+        let focused = ctx.input(|i| i.viewport().focused.unwrap_or(true));
+        let alpha = match (dark, focused) { (true, true) => 150, (true, false) => 90, (false, true) => 70, (false, false) => 40 };
+        let shadow = egui::epaint::Shadow { offset: [0, 3], blur: 20, spread: 0, color: egui::Color32::from_black_alpha(alpha) };
+        let mut p = ctx.layer_painter(egui::LayerId::background());
+        p.set_clip_rect(app.expand(SHADOW));
+        p.add(shadow.as_shape(app, 0.0));
+    }
+
+    /// With no window frame, the window's edges and corners resize it, as a frame's would (not maximised or fullscreen):
+    /// the shadow's margin and the app's outermost pixels. A line in the selected game's colour marks the app's edge.
     fn window_edges(&self, ctx: &egui::Context) {
         if self.fullscreen || self.maximized {
             return;
         }
-        let screen = ctx.screen_rect();
+        let app = ctx.screen_rect();
         ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("window-edge")))
-            .rect_stroke(screen, 0.0, egui::Stroke::new(1.0, ctx.style().visuals.widgets.noninteractive.bg_stroke.color),
-                         egui::StrokeKind::Inside);
+            .rect_stroke(app, 0.0, egui::Stroke::new(1.0, self.edge_color(ctx)), egui::StrokeKind::Inside);
+        let screen = app.expand(SHADOW);
         let Some(pos) = ctx.input(|i| i.pointer.latest_pos()) else { return };
         if !screen.contains(pos) || ctx.dragged_id().is_some() {
             return;
         }
-        let (edge, corner) = (5.0, 14.0);
+        let (edge, corner) = (SHADOW + 4.0, SHADOW + 14.0);
         let left = pos.x - screen.left() < edge;
         let right = screen.right() - pos.x < edge;
         let top = pos.y - screen.top() < edge;

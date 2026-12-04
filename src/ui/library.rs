@@ -54,12 +54,12 @@ impl Gui {
         let v = ui.visuals();
         let s = self.shade();
         let (tl, tr, bottom) = if v.dark_mode {
-            (tint::mix(v.panel_fill, s, 0.60), tint::mix(v.panel_fill, s, 0.32), Color32::from_gray(12))
+            (tint::mix(v.panel_fill, s, 0.72), tint::mix(v.panel_fill, s, 0.46), Color32::from_gray(12))
         } else {
-            (tint::mix(Color32::WHITE, s, 0.42), tint::mix(Color32::WHITE, s, 0.22), Color32::WHITE)
+            (tint::mix(Color32::WHITE, s, 0.50), tint::mix(Color32::WHITE, s, 0.30), Color32::WHITE)
         };
         // the colour holds most of the way down, fading to black (or white) only near the bottom
-        tint::gradient(ui.painter(), self.content_rect, tl, tr, bottom, 0.75, 0.6);
+        tint::gradient(ui.painter(), self.content_rect, tl, tr, bottom, 0.75, 0.68);
         self.art.paint(ui.painter(), self.content_rect, v.dark_mode, ui.input(|i| i.time));
     }
 
