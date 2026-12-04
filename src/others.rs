@@ -699,7 +699,7 @@ pub fn write_launcher(id: &str, title: &str, icon: Option<&Path>) -> Result<(), 
                          Comment=Played with Pogue\n",
                         title.replace('\n', " "), util::desktop_quote(id), icon.map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| "applications-games".into()));
     util::write_atomic(&launcher_file(id), entry.as_bytes()).map_err(|e| e.to_string())?;
-    let _ = Command::new("update-desktop-database").arg(paths::applications()).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn();
+    let _ = util::reap(Command::new("update-desktop-database").arg(paths::applications()).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn());
     Ok(())
 }
 
@@ -711,7 +711,7 @@ pub fn remove_launcher(id: &str) {
 pub fn spawn_detached(argv: &[String]) -> Result<(), String> {
     let (first, rest) = argv.split_first().ok_or("nothing to run")?;
     util::restore_env(&mut Command::new(first)).args(rest).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null())
-        .process_group(0).spawn().map(|_| ()).map_err(|e| format!("couldn't run {first}: {e}"))
+        .process_group(0).spawn().map_or_else(Err, |c| util::reap(Ok(c))).map_err(|e| format!("couldn't run {first}: {e}"))
 }
 
 // ---------------------------------------------------------------------------------------------------------------- run
