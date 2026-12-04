@@ -305,7 +305,7 @@ fn is_x86(app: &App) -> bool {
 /// user's settings file), the log.
 fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, String> {
     if !rt.installed() {
-        return Err("wine-uwp isn't installed: open UWP Launcher once, it downloads the runner".into());
+        return Err("wine-uwp isn't installed: open Pogue once, it downloads the runner".into());
     }
     rt.stage_dev_quietly()?;
     if !rt.wine().is_file() {

@@ -37,7 +37,7 @@ pub struct Settings {
     pub custom_runtime: Option<PathBuf>,
     /// The runner games use unless they choose another (runtime.rs).
     pub default_runner: RunnerKind,
-    /// Download new versions of UWP Launcher and restart into them without asking.
+    /// Download new versions of Pogue and restart into them without asking.
     pub auto_update_self: bool,
     pub skipped_self_version: Option<String>,
     pub auto_update_runtime: bool,

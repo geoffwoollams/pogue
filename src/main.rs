@@ -1,4 +1,4 @@
-//! UWP Launcher: a game library for UWP (Microsoft Store) apps run with wine-uwp.
+//! Pogue: a game library for UWP (Microsoft Store) apps run with wine-uwp.
 mod apps;
 mod appx;
 mod deps;
@@ -34,18 +34,18 @@ mod yaml;
 
 use std::path::PathBuf;
 
-const HELP: &str = "UWP Launcher (wine-uwp-gui) — install and play UWP apps and games with wine-uwp
+const HELP: &str = "Pogue (wine-uwp-gui) — install and play UWP apps and games with wine-uwp
 
 Usage:
   wine-uwp-gui [FILE...]           open the library; package files, folders and ISOs given are offered for install
   wine-uwp-gui --run PACKAGE-NAME  start an app set up with wine-uwp, keeping its play time (what launchers and
                                    Steam shortcuts run); or a game from elsewhere by its id (steam:<appid>,
                                    lutris:<slug>, heroic:..., bottles:..., win:<id>)
-  wine-uwp-gui --install-self      add UWP Launcher to the applications menu (Games) and open package files with it
+  wine-uwp-gui --install-self      add Pogue to the applications menu (Games) and open package files with it
   wine-uwp-gui --uninstall-self    remove it from the menu again (games and wine-uwp stay)
   wine-uwp-gui --update-wine-uwp   install or update the wine-uwp runners now, in the terminal
   wine-uwp-gui --export PACKAGE-NAME[@VERSION] FOLDER [--no-saves] [--block-net | --allow-net]
-                                   copy an app into FOLDER/<title>/ to run without UWP Launcher (start.sh, game.conf),
+                                   copy an app into FOLDER/<title>/ to run without Pogue (start.sh, game.conf),
                                    with its saves unless --no-saves, the network as the app has it unless told
   wine-uwp-gui --export-appx PACKAGE-NAME[@VERSION] FILE.appx [--no-frameworks]
                                    pack an app into one unsigned .appx again, with the frameworks it uses in redist/
@@ -82,7 +82,7 @@ fn main() {
             }
             "--install-self" => {
                 match selfinstall::install() {
-                    Ok(()) => println!("UWP Launcher is installed: {}", paths::installed_exe().display()),
+                    Ok(()) => println!("Pogue is installed: {}", paths::installed_exe().display()),
                     Err(e) => {
                         eprintln!("error: {e}");
                         std::process::exit(1);
@@ -95,7 +95,7 @@ fn main() {
                     eprintln!("error: {e}");
                     std::process::exit(1);
                 }
-                println!("UWP Launcher is removed from the menu");
+                println!("Pogue is removed from the menu");
                 return;
             }
             "--inspect-iso" => {
@@ -299,7 +299,7 @@ fn main() {
         return;
     }
     if let Err(e) = ui::run(files) {
-        eprintln!("UWP Launcher couldn't open its window: {e}");
+        eprintln!("Pogue couldn't open its window: {e}");
         std::process::exit(1);
     }
 }

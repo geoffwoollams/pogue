@@ -1,4 +1,4 @@
-//! wine-uwp's Wine: the runners UWP Launcher downloads, or a folder of the user's own.
+//! wine-uwp's Wine: the runners Pogue downloads, or a folder of the user's own.
 //!
 //! Each wine-uwp release has three runners (scripts/make-runner.sh in wine-uwp), each a folder with bin/wine, lib/wine,
 //! share/wine and share/wine/uwp (uwptool.py, the apps' defaults and the `runner` marker):
@@ -81,7 +81,7 @@ impl RunnerKind {
 pub struct Runtime {
     /// The Wine: bin/wine, lib/wine, share/wine (share/wine/uwp in a runner).
     pub root: PathBuf,
-    /// A runner UWP Launcher downloaded and keeps up to date.
+    /// A runner Pogue downloaded and keeps up to date.
     pub kind: Option<RunnerKind>,
     /// A wine-uwp checkout: its scripts/uwptool.py and apps/ are used, and its build is staged into `root`.
     pub dev: Option<PathBuf>,
@@ -97,7 +97,7 @@ impl Runtime {
 
     /// The runner for a game that asks for `want` (its own choice, or None for the default): the user's own folder when
     /// one is set (it is used for every game), else `want` when installed, else the default, else any runner installed.
-    /// With none installed, the default (not installed: UWP Launcher downloads it).
+    /// With none installed, the default (not installed: Pogue downloads it).
     pub fn choose(settings: &Settings, want: Option<RunnerKind>) -> Runtime {
         if let Some(dir) = custom_dir(settings) {
             return Runtime::custom(&dir);
@@ -123,7 +123,7 @@ impl Runtime {
         Runtime { root: paths::runners().join("dev"), kind: None, dev: Some(dir.to_path_buf()), dir: dir.to_path_buf() }
     }
 
-    /// UWP Launcher downloads and updates it.
+    /// Pogue downloads and updates it.
     pub fn managed(&self) -> bool {
         self.kind.is_some()
     }
@@ -288,7 +288,7 @@ pub fn is_checkout(dir: &Path) -> bool {
     dir.join("scripts/uwptool.py").is_file() && dir.join("scripts/make-runner.sh").is_file()
 }
 
-/// Is this folder something UWP Launcher can use as wine-uwp?
+/// Is this folder something Pogue can use as wine-uwp?
 pub fn usable_folder(dir: &Path) -> Result<(), String> {
     if dir.join("bin/wine").is_file() && dir.join("share/wine/uwp/uwptool.py").is_file() {
         return Ok(());
@@ -340,7 +340,7 @@ pub fn install(ctx: &Ctx, kind: RunnerKind, rel: &github::Release) -> Result<Str
     let _lock = UpdateLock::take(ctx);
     let rt = Runtime::runner(kind);
     if rt.installed() && rt.installed_tag().as_deref() == Some(tag.as_str()) {
-        // another UWP Launcher (a game's launcher, say) installed it while this one waited
+        // another copy of Pogue (a game's launcher, say) installed it while this one waited
         ctx.ui(crate::jobs::UiEvent::RuntimeReady);
         return Ok(format!("{} {tag} is installed", kind.asset_name()));
     }
@@ -414,7 +414,7 @@ pub fn remove(kind: RunnerKind) -> Result<(), String> {
     Ok(())
 }
 
-/// The wine-uwp release and scripts UWP Launcher kept before the runners (paths::managed_runtime()): removed once a runner
+/// The wine-uwp release and scripts Pogue kept before the runners (paths::managed_runtime()): removed once a runner
 /// is installed. The prefix and every app's records are in wine-uwp's data folder, so nothing needs setting up again.
 pub fn remove_old_managed(ctx: &Ctx) -> Result<String, String> {
     let old = paths::managed_runtime();
@@ -431,14 +431,14 @@ fn lock_path() -> PathBuf {
     paths::gui_data().join("updating-wine-uwp.lock")
 }
 
-/// The pid of a UWP Launcher updating wine-uwp now, if one is.
+/// The pid of a copy of Pogue updating wine-uwp now, if one is.
 pub fn update_in_progress() -> Option<i32> {
     let pid: i32 = std::fs::read_to_string(lock_path()).ok()?.trim().parse().ok()?;
     (pid > 0 && pid != std::process::id() as i32 && unsafe { libc::kill(pid, 0) } == 0).then_some(pid)
 }
 
 /// Held while a runner is replaced: games started from launchers (`--run`) wait for it, and so does a second
-/// UWP Launcher's update.
+/// Pogue's update.
 struct UpdateLock;
 
 impl UpdateLock {
@@ -446,7 +446,7 @@ impl UpdateLock {
         let mut said = false;
         while update_in_progress().is_some() {
             if !said {
-                ctx.step("Waiting for another UWP Launcher to finish updating wine-uwp");
+                ctx.step("Waiting for another copy of Pogue to finish updating wine-uwp");
                 said = true;
             }
             std::thread::sleep(std::time::Duration::from_secs(1));

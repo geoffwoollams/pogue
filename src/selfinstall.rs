@@ -1,4 +1,4 @@
-//! Installing UWP Launcher into the applications menu (Games), file associations for package files, and self-update.
+//! Installing Pogue into the applications menu (Games), file associations for package files, and self-update.
 use crate::{github, icon, paths, util};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -8,7 +8,7 @@ pub const ASSET: &str = "wine-uwp-gui-x86_64";
 pub const APP_ID: &str = "wine-uwp-gui";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-/// The package types UWP Launcher opens, with their file patterns. Package files are zip archives.
+/// The package types Pogue opens, with their file patterns. Package files are zip archives.
 pub const MIME_TYPES: [(&str, &str, &str); 4] = [
     ("application/vnd.ms-appx", "*.appx", "UWP app package"),
     ("application/x-msix", "*.msix", "MSIX app package"),
@@ -58,7 +58,7 @@ fn copy_exe(to: &Path) -> Result<(), String> {
     let dir = to.parent().ok_or("bad path")?;
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     let tmp = dir.join(".wine-uwp-gui.new");
-    std::fs::copy(&cur, &tmp).map_err(|e| format!("couldn't copy UWP Launcher to {}: {e}", dir.display()))?;
+    std::fs::copy(&cur, &tmp).map_err(|e| format!("couldn't copy Pogue to {}: {e}", dir.display()))?;
     std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o755)).map_err(|e| e.to_string())?;
     std::fs::rename(&tmp, to).map_err(|e| e.to_string())
 }
@@ -76,9 +76,9 @@ pub fn write_menu_entry(exe: &Path) -> Result<(), String> {
     let mut changed = util::write_if_changed(&icon_file(), &icon::png()).map_err(|e| e.to_string())?;
     let mimes: Vec<&str> = MIME_TYPES.iter().map(|m| m.0).collect();
     let entry = format!(
-        "[Desktop Entry]\nType=Application\nName=UWP Launcher\nGenericName=Game Launcher\n\
+        "[Desktop Entry]\nType=Application\nName=Pogue\nGenericName=Game Launcher\n\
          Comment=Install and play UWP (Microsoft Store) apps and games with wine-uwp\n\
-         Exec={} %F\nIcon={}\nTerminal=false\nCategories=Game;\nKeywords=uwp;appx;msix;wine;xbox;store;\n\
+         Exec={} %F\nIcon={}\nTerminal=false\nCategories=Game;\nKeywords=pogue;uwp;appx;msix;wine;xbox;store;\n\
          MimeType={};\nStartupWMClass={APP_ID}\nStartupNotify=true\n",
         util::desktop_quote(&exe.to_string_lossy()),
         icon_file().display(),
@@ -184,14 +184,14 @@ pub fn write_dev_entry() {
     }
     let Some(exe) = exe_path() else { return };
     let _ = util::write_atomic(&icon_file(), &icon::png());
-    let entry = format!("[Desktop Entry]\nType=Application\nName=UWP Launcher (development build)\nExec={}\nIcon={}\n\
+    let entry = format!("[Desktop Entry]\nType=Application\nName=Pogue (development build)\nExec={}\nIcon={}\n\
                          NoDisplay=true\nTerminal=false\nStartupWMClass={APP_ID}\n", util::desktop_quote(&exe.to_string_lossy()),
                         icon_file().display());
     let _ = util::write_atomic(&desktop_file(), entry.as_bytes());
     refresh_caches();
 }
 
-/// Remove UWP Launcher from the menu (and its binary). Games, wine-uwp and its data stay.
+/// Remove Pogue from the menu (and its binary). Games, wine-uwp and its data stay.
 pub fn uninstall() -> Result<(), String> {
     for f in [desktop_file(), icon_file(), mime_file(), paths::installed_exe()] {
         match std::fs::remove_file(&f) {
@@ -203,7 +203,7 @@ pub fn uninstall() -> Result<(), String> {
     Ok(())
 }
 
-/// A newer UWP Launcher on GitHub, if there is one.
+/// A newer Pogue on GitHub, if there is one.
 pub fn check_update() -> Result<Option<github::Release>, String> {
     let r = github::latest_release(REPO)?;
     if github::newer(&r.tag_name, VERSION) && r.asset(ASSET).is_some() {
@@ -238,7 +238,7 @@ pub fn apply_update(r: &github::Release, mut progress: impl FnMut(Option<f32>)) 
     let asset = r.asset(ASSET).ok_or("the release has no binary")?;
     let sum = r.asset(&format!("{ASSET}.sha256")).ok_or("the release has no checksum")?;
     let expected = github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?).ok_or("unreadable checksum")?;
-    let cur = exe_path().ok_or("can't tell where UWP Launcher is")?;
+    let cur = exe_path().ok_or("can't tell where Pogue is")?;
     let dir = cur.parent().ok_or("bad path")?;
     let tmp = dir.join(".wine-uwp-gui.download");
     github::download(&asset.browser_download_url, &tmp, |p, _| progress(p))?;

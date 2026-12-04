@@ -38,7 +38,7 @@ pub fn run(files: Vec<PathBuf>) -> eframe::Result<()> {
     let size = settings.window_size.filter(|s| s[0] >= 760.0 && s[1] >= 480.0 && s[0] <= 10000.0 && s[1] <= 10000.0).unwrap_or([1200.0, 780.0]);
     let opts = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("UWP Launcher")
+            .with_title("Pogue")
             .with_app_id(selfinstall::APP_ID)
             .with_inner_size(size)
             .with_min_inner_size([760.0, 480.0])
@@ -51,7 +51,7 @@ pub fn run(files: Vec<PathBuf>) -> eframe::Result<()> {
             .with_icon(Arc::new(icon_data())),
         ..Default::default()
     };
-    eframe::run_native("UWP Launcher", opts, Box::new(move |cc| Ok(Box::new(Gui::new(cc, files)))))
+    eframe::run_native("Pogue", opts, Box::new(move |cc| Ok(Box::new(Gui::new(cc, files)))))
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -252,7 +252,7 @@ impl Gui {
         };
         let settings = Settings::load();
         let mut state = State::load();
-        // mounts left behind by a UWP Launcher that died while installing from a disc
+        // mounts left behind by a copy of Pogue that died while installing from a disc
         for m in std::mem::take(&mut state.mounts) {
             iso::unmount_record(&m);
         }
@@ -364,7 +364,7 @@ impl Gui {
             gui.dialog = Some(Dialog::SelfInstall);
         }
         gui.rt_version = gui.rt.wine_version();
-        // the wine-uwp copy UWP Launcher kept before the runners: gone once a runner is here (a new user's first runner
+        // the wine-uwp copy Pogue kept before the runners: gone once a runner is here (a new user's first runner
         // download removes it too)
         if paths::managed_runtime().exists() && !runtime::installed_kinds().is_empty() {
             gui.jobs.queue("Removing the old wine-uwp copy", runtime::remove_old_managed);
@@ -391,7 +391,7 @@ impl Gui {
         self.banners.push(Banner::new(level, text.into(), actions));
     }
 
-    /// The latest wine-uwp and UWP Launcher releases, in the background.
+    /// The latest wine-uwp and Pogue releases, in the background.
     fn start_checks(&mut self) {
         self.checks_handled = (false, false);
         self.last_check = Instant::now();
@@ -461,13 +461,13 @@ impl Gui {
         }
     }
 
-    /// Download a new UWP Launcher; it restarts into it once no job is running.
+    /// Download a new Pogue; it restarts into it once no job is running.
     pub fn update_self(&mut self, rel: crate::github::Release) {
         if self.self_update_job.is_some() || self.restart_pending {
             return;
         }
         let tag = rel.tag_name.clone();
-        self.self_update_job = Some(self.jobs.spawn(format!("Updating UWP Launcher to {tag}"), move |ctx| {
+        self.self_update_job = Some(self.jobs.spawn(format!("Updating Pogue to {tag}"), move |ctx| {
             ctx.step("Downloading");
             selfinstall::apply_update(&rel, |p| ctx.progress(p))?;
             Ok("Updated: restarting".into())
@@ -480,7 +480,7 @@ impl Gui {
     }
 
     /// Download runners of a release (the default one for a new user; the ones installed for an update), then remove the
-    /// wine-uwp copy UWP Launcher used before the runners.
+    /// wine-uwp copy Pogue used before the runners.
     fn install_runners(&mut self, rel: Release, kinds: Vec<runtime::RunnerKind>, verb: &str) {
         if self.runtime_job.is_some() || kinds.is_empty() {
             return;
@@ -1039,7 +1039,7 @@ impl Gui {
         }
         let (path, is_file, info) = if p.is_file() {
             if !install::is_package_file(&p) && !install::is_encrypted_package(&p) {
-                self.banner(Level::Warning, format!("{name} isn't something UWP Launcher installs: drop a package file (.appx, .msix, \
+                self.banner(Level::Warning, format!("{name} isn't something Pogue installs: drop a package file (.appx, .msix, \
                                                      .appxbundle, .msixbundle), a Windows installer or program (.exe, .msi), a game's folder or an ISO."));
                 return;
             }
@@ -1158,7 +1158,7 @@ impl Gui {
         v
     }
 
-    /// Copy an app (version) into a folder of its own that runs without UWP Launcher (see export.rs).
+    /// Copy an app (version) into a folder of its own that runs without Pogue (see export.rs).
     pub(super) fn export(&mut self, id: &str, parent: PathBuf, include_saves: bool, block_net: bool) {
         let Some(app) = self.apps.iter().find(|a| a.id() == id).cloned() else { return };
         let title = self.title_of(&app);
@@ -1448,7 +1448,7 @@ impl Gui {
             ui.add_space(8.0);
             ui.horizontal(|ui| {
                 ui.add(egui::Image::new(egui::load::SizedTexture::new(self.logo.id(), egui::vec2(24.0, 24.0))));
-                ui.label(egui::RichText::new("UWP Launcher").title().size(18.0));
+                ui.label(egui::RichText::new("Pogue").title().size(18.0));
                 ui.add_space(12.0);
                 let h = ui.spacing().interact_size.y;
                 let search = ui.add(egui::TextEdit::singleline(&mut self.search).id(egui::Id::new(SEARCH_ID)).hint_text("Search  (type, or Ctrl+F)")
@@ -1464,7 +1464,7 @@ impl Gui {
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let mut item = |r: &egui::Response| items.push((r.rect.left(), r.id));
-                    let r = close_button(ui, "Close UWP Launcher");
+                    let r = close_button(ui, "Close Pogue");
                     item(&r);
                     if r.clicked() {
                         ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);

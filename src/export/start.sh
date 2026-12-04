@@ -1,5 +1,5 @@
 #!/bin/bash
-# Starts this game: a standalone copy made by UWP Launcher's "Export as standalone". Everything it needs is in this folder
+# Starts this game: a standalone copy made by Pogue's "Export as standalone". Everything it needs is in this folder
 # (Wine in wine-uwp/, the game, its saves and settings in prefix/), so the folder can be moved or copied to another
 # computer as it is. Options are in game.conf next to this script.
 #

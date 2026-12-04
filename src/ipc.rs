@@ -1,4 +1,4 @@
-//! One UWP Launcher window at a time: a second start (opening a package file from the file manager, say) hands its
+//! One Pogue window at a time: a second start (opening a package file from the file manager, say) hands its
 //! files to the running one over a Unix socket and exits.
 use crate::paths;
 use std::io::{BufRead, Write};

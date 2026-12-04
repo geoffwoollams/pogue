@@ -227,7 +227,7 @@ impl Jobs {
                     let ctx = Ctx { id, tx: wtx.clone(), wake: wwake.clone() };
                     let _ = wtx.send((id, Event::Step("Starting".into())));
                     let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| work(&ctx)))
-                        .unwrap_or_else(|_| Err("the job stopped unexpectedly (a bug in UWP Launcher)".into()));
+                        .unwrap_or_else(|_| Err("the job stopped unexpectedly (a bug in Pogue)".into()));
                     let _ = wtx.send((id, Event::Finished(r)));
                     wwake();
                 }
@@ -249,7 +249,7 @@ impl Jobs {
         let ctx = Ctx { id, tx: self.tx.clone(), wake: self.wake.clone() };
         std::thread::spawn(move || {
             let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| work(&ctx)))
-                .unwrap_or_else(|_| Err("the job stopped unexpectedly (a bug in UWP Launcher)".into()));
+                .unwrap_or_else(|_| Err("the job stopped unexpectedly (a bug in Pogue)".into()));
             ctx.send(Event::Finished(r));
         });
         id

@@ -1,6 +1,6 @@
 //! Game controllers, read from the kernel's evdev devices (/dev/input/event*, which the desktop's seat lets the user
 //! read for controllers): a direction (D-pad or left stick) and the buttons the library uses. No library, no daemon:
-//! controllers plugged in later are found by looking again every two seconds. Only what UWP Launcher needs is read, and
+//! controllers plugged in later are found by looking again every two seconds. Only what Pogue needs is read, and
 //! nothing is grabbed, so games and Steam see the controller as before.
 use std::collections::HashSet;
 use std::io::Read;

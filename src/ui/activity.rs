@@ -39,7 +39,7 @@ impl Gui {
                         None => "wine-uwp not installed".into(),
                     };
                     ui.weak(version).on_hover_text(format!("{}{}", self.rt.dir.display(),
-                                                           if self.rt.managed() { " (downloaded by UWP Launcher)" } else { " (your own folder)" }));
+                                                           if self.rt.managed() { " (downloaded by Pogue)" } else { " (your own folder)" }));
                     ui.separator();
                     if ui.small_button(if self.activity_open { "Hide output" } else { "Show output" }).clicked() {
                         self.activity_open = !self.activity_open;
@@ -103,7 +103,7 @@ impl Gui {
 }
 
 impl Gui {
-    /// While UWP Launcher or wine-uwp updates, a modal covers the window: nothing can be started or changed.
+    /// While Pogue or wine-uwp updates, a modal covers the window: nothing can be started or changed.
     pub(super) fn update_overlay(&mut self, ctx: &egui::Context) {
         let ids: Vec<usize> = self.runtime_job.iter().map(|(id, _)| *id).chain(self.self_update_job).collect();
         egui::Modal::new(egui::Id::new("updating")).show(ctx, |ui| {
@@ -111,7 +111,7 @@ impl Gui {
                 ui.set_width(480.0);
                 ui.horizontal(|ui| {
                     ui.spinner();
-                    ui.heading(if self.restart_pending { "Restarting UWP Launcher" } else { "Updating" });
+                    ui.heading(if self.restart_pending { "Restarting Pogue" } else { "Updating" });
                 });
                 if self.restart_pending {
                     ui.label("The new version starts as soon as the other updates finish.");

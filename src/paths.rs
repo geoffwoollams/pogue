@@ -35,11 +35,11 @@ pub fn gui_cache() -> PathBuf {
 pub fn installed_exe() -> PathBuf {
     gui_data().join("bin").join("wine-uwp-gui")
 }
-/// Where UWP Launcher kept wine-uwp's full release and scripts before the runners (removed once a runner is installed).
+/// Where Pogue kept wine-uwp's full release and scripts before the runners (removed once a runner is installed).
 pub fn managed_runtime() -> PathBuf {
     gui_data().join("wine-uwp")
 }
-/// The wine-uwp runners UWP Launcher downloads, one folder per type (normal, gecko, 64only), and `dev`: a runner staged
+/// The wine-uwp runners Pogue downloads, one folder per type (normal, gecko, 64only), and `dev`: a runner staged
 /// from a wine-uwp checkout chosen in Settings.
 pub fn runners() -> PathBuf {
     gui_data().join("runners")

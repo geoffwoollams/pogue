@@ -1,4 +1,4 @@
-//! UWP Launcher's icon, drawn in code so the binary needs no files beside it: a wine glass on a dark tile, its wine in
+//! Pogue's icon, drawn in code so the binary needs no files beside it: a wine glass on a dark tile, its wine in
 //! four bands of red, green, blue and yellow.
 
 pub const SIZE: u32 = 256;

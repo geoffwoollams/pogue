@@ -102,7 +102,7 @@ impl Gui {
                 ui.selectable_value(runner, Runner::WineUwp, Runner::WineUwp.label());
                 ui.add_enabled_ui(umu, |ui| { ui.selectable_value(runner, Runner::Umu, Runner::Umu.label()); });
             });
-        }).response.on_hover_text("wine-uwp's Wine comes with UWP Launcher, with DXVK and vkd3d-proton for Direct3D 10 to 12. \
+        }).response.on_hover_text("wine-uwp's Wine comes with Pogue, with DXVK and vkd3d-proton for Direct3D 10 to 12. \
                                    Proton (through umu-run, which Lutris has) suits some games better; it downloads itself the first time.");
     }
 

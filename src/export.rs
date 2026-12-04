@@ -1,9 +1,9 @@
-//! "Export as standalone": one app (version) copied into a folder of its own that runs without UWP Launcher or a
+//! "Export as standalone": one app (version) copied into a folder of its own that runs without Pogue or a
 //! wine-uwp install, and can be moved or copied to another computer:
 //!
 //! ```text
 //! <Title>/
-//!   start.sh     starts the game (src/export/start.sh): what UWP Launcher does to start it, cut down to this one game
+//!   start.sh     starts the game (src/export/start.sh): what Pogue does to start it, cut down to this one game
 //!   game.conf    its options, add-ons and fixes (from the app's defaults, its conf and its settings file)
 //!   icon.png
 //!   prefix/      a prefix with only this game in it: its files, frameworks, saves and settings
@@ -46,7 +46,7 @@ pub struct Request {
 }
 
 /// The shell an app's start runs first, for what a list of variables can't do (wine-uwp's apps/<package>.conf: Minecraft's
-/// player name in its options.txt). The runners don't carry these files, so UWP Launcher has its own copies; a wine-uwp
+/// player name in its options.txt). The runners don't carry these files, so Pogue has its own copies; a wine-uwp
 /// checkout's own apps/ wins.
 const BUILTIN_CONFS: &[(&str, &str)] = &[("Microsoft.MinecraftUWP", include_str!("fixes/Microsoft.MinecraftUWP.conf"))];
 
@@ -150,7 +150,7 @@ pub fn run(ctx: &Ctx, rt: &Runtime, req: Request) -> Result<PathBuf, String> {
         plan.register(ctx, &staging)?;
         let left = symlinks_in(&staging);
         if let Some(l) = left.first() {
-            return Err(format!("a symlink was left in the export: {} (a bug in UWP Launcher)", l.display()));
+            return Err(format!("a symlink was left in the export: {} (a bug in Pogue)", l.display()));
         }
         std::fs::rename(&staging, &dest).map_err(|e| format!("couldn't rename {}: {e}", staging.display()))
     })();
@@ -832,7 +832,7 @@ fn game_conf(info: &GameInfo, conf: &str, conf_vars: &BTreeMap<String, String>, 
     let code = conf_code(conf);
 
     let mut o = String::new();
-    o += &format!("# {} — a standalone copy made by UWP Launcher {}.\n", info.title, crate::selfinstall::VERSION);
+    o += &format!("# {} — a standalone copy made by Pogue {}.\n", info.title, crate::selfinstall::VERSION);
     o += "# start.sh reads this file each time it starts the game. It is a bash file: NAME=value lines, # starts a comment.\n\n";
     o += "# ---- Player ----\n";
     o += "# The Windows user the game runs as (its saves are in prefix/drive_c/users/<this>). It is the same on every computer,\n";
