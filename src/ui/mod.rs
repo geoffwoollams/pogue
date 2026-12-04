@@ -398,17 +398,14 @@ impl Gui {
 
     /// The latest wine-uwp and Pogue releases, in the background.
     fn start_checks(&mut self) {
-        // a wine-uwp checkout built again since its runner was made: made again now (games' prefixes with it if
-        // Settings asks), while the update overlay keeps games from starting
-        if self.runtime_job.is_none() && self.rt.dev_stale() {
+        // a wine-uwp checkout built again since its runner was made: made again in the background, games starting on
+        // the one there meanwhile, and put in place once nothing is running (games' prefixes with it if Settings asks)
+        if self.runtime_job.is_none() && self.bg_runtime_job.is_none() && self.rt.dev_stale() {
             let rt = self.rt.clone();
-            let title = "Updating wine-uwp from your build".to_string();
-            let id = self.jobs.queue(title.clone(), move |ctx| {
-                rt.stage_dev(ctx)?;
-                ctx.ui(UiEvent::RuntimeReady);
-                Ok("wine-uwp is up to date with your build".into())
-            });
-            self.runtime_job = Some((id, title));
+            self.bg_runtime_job = Some(self.jobs.spawn("Updating wine-uwp from your build", move |ctx| {
+                rt.stage_dev_in_background(ctx)?;
+                Ok("wine-uwp is up to date with your build: games start on it from now on".into())
+            }));
         }
         self.checks_handled = (false, false);
         self.last_check = Instant::now();

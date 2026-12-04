@@ -260,6 +260,18 @@ fn main() {
                 }
                 std::process::exit(job_in_terminal(jobs));
             }
+            "--test-stage-dev" => {
+                // for testing: make the runner of the wine-uwp checkout in WINE_UWP_DIR again if its build is newer, in
+                // the background (as the library does) with POGUE_TEST_BACKGROUND set
+                let rt = runtime::Runtime::current(&settings::Settings::load());
+                let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+                if std::env::var_os("POGUE_TEST_BACKGROUND").is_some() {
+                    jobs.spawn("stage", move |ctx| rt.stage_dev_in_background(ctx).map(|_| "staged".into()));
+                } else {
+                    jobs.queue("stage", move |ctx| rt.stage_dev(ctx).map(|_| "staged".into()));
+                }
+                std::process::exit(job_in_terminal(jobs));
+            }
             "--update-wine-uwp" => std::process::exit(update_runtime_cli()),
             "--export" => {
                 let rest: Vec<String> = args.by_ref().collect();
