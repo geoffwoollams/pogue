@@ -215,7 +215,7 @@ pub fn start(app: &App, fullscreen: bool) -> Result<(), String> {
         .stderr(Stdio::null())
         .process_group(0)
         .spawn()
-        .map(|_| ())
+        .map_or_else(Err, |c| util::reap(Ok(c)))
         .map_err(|e| format!("couldn't start {}: {e}", app.title()))
 }
 

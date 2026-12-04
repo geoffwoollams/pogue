@@ -119,14 +119,22 @@ pub fn restore_env(cmd: &mut std::process::Command) -> &mut std::process::Comman
     cmd
 }
 
+/// A program started and left to run: waited for on a thread of its own, so it doesn't stay behind as a zombie in a
+/// long-running Pogue.
+pub fn reap(child: std::io::Result<std::process::Child>) -> std::io::Result<()> {
+    let mut child = child?;
+    std::thread::spawn(move || { let _ = child.wait(); });
+    Ok(())
+}
+
 /// Open a file or folder with the desktop's default application.
 pub fn open_path(p: &Path) {
-    let _ = restore_env(&mut std::process::Command::new("xdg-open"))
+    let _ = reap(restore_env(&mut std::process::Command::new("xdg-open"))
         .arg(p)
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
-        .spawn();
+        .spawn());
 }
 
 /// Write a file through a temporary file and a rename, so a reader never sees half of it.

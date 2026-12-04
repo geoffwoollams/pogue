@@ -257,7 +257,9 @@ impl Runtime {
         util::restore_env(&mut cmd);
         cmd.arg(d.join("scripts/make-runner.sh")).arg(parent).arg("dev");
         ctx.run_ok(&mut cmd, "make-runner.sh")?;
-        std::fs::write(self.root.join(".staged"), format!("{stamp}\n")).map_err(|e| e.to_string())
+        std::fs::write(self.root.join(".staged"), format!("{stamp}\n")).map_err(|e| e.to_string())?;
+        update_prefixes(ctx, self);
+        Ok(())
     }
 
     /// For a game started outside a job (`--run`): stage a checkout's runner first, printing what happens.
@@ -344,6 +346,7 @@ pub fn install(ctx: &Ctx, kind: RunnerKind, rel: &github::Release) -> Result<Str
         ctx.ui(crate::jobs::UiEvent::RuntimeReady);
         return Ok(format!("{} {tag} is installed", kind.asset_name()));
     }
+    let replacing = rt.installed();
     let asset = rel.asset(kind.asset()).ok_or_else(|| format!("wine-uwp {tag} has no {}", kind.asset()))?;
     let sum = rel.asset(&format!("{}.sha256", kind.asset())).ok_or_else(|| format!("wine-uwp {tag} has no checksum for {}", kind.asset()))?;
     let expected = github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?).ok_or("the runner's checksum file is unreadable")?;
@@ -394,8 +397,39 @@ pub fn install(ctx: &Ctx, kind: RunnerKind, rel: &github::Release) -> Result<Str
     let _ = std::fs::remove_dir_all(&staging);
     let _ = std::fs::remove_file(&archive);
     result?;
+    if replacing {
+        update_prefixes(ctx, &Runtime::runner(kind));
+    }
     ctx.ui(crate::jobs::UiEvent::RuntimeReady);
     Ok(format!("{} {tag} is installed", kind.asset_name()))
+}
+
+/// After a runner is replaced: bring the prefixes of the games that run on it up to date with the new Wine now (Wine
+/// would do it as the first game starts, which then waits with no word why), with the fixes Pogue makes before a start.
+pub fn update_prefixes(ctx: &Ctx, target: &Runtime) {
+    let settings = crate::settings::Settings::load();
+    let Ok(apps) = crate::apps::load(target) else { return };
+    let mut todo: Vec<(PathBuf, Runtime)> = Vec::new();
+    for app in apps.iter().filter(|a| a.is_uwp() && !a.broken()) {
+        let rt = crate::play::runner_for(&settings, app);
+        if rt.root == target.root && app.prefix.join("system.reg").is_file() && !todo.iter().any(|(p, _)| *p == app.prefix) {
+            todo.push((app.prefix.clone(), rt));
+        }
+    }
+    let n = todo.len();
+    for (i, (prefix, rt)) in todo.into_iter().enumerate() {
+        ctx.step(format!("Updating the games' Wine prefix{} for the new Wine{}",
+                         if n > 1 { "es" } else { "" }, if n > 1 { format!(" ({} of {n})", i + 1) } else { String::new() }));
+        ctx.progress(Some(i as f32 / n as f32));
+        ctx.line(format!("Updating {}", prefix.display()));
+        let overrides = if rt.has_gecko() { "winemenubuilder.exe=d;mscoree=d" } else { "winemenubuilder.exe=d;mscoree=d;mshtml=d" };
+        let _ = rt.wine_cmd("wineboot", &prefix).arg("-u").env("WINEDLLOVERRIDES", overrides)
+            .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
+        let _ = rt.wine_cmd("wineserver", &prefix).arg("-w").stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
+        let _ = crate::uwp::strip_timezone_mui(&rt, &prefix);
+        crate::uwp::gecko_prefix(&rt, &prefix);
+    }
+    ctx.progress(None);
 }
 
 impl RunnerKind {
