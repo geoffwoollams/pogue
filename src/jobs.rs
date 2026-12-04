@@ -6,7 +6,26 @@
 use std::io::Read;
 use std::process::{Command, Stdio};
 use std::sync::mpsc::{channel, Receiver, Sender};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
+
+/// A queued job is running (it may use the runners' Wine).
+pub static QUEUE_BUSY: AtomicBool = AtomicBool::new(false);
+/// A runner is being replaced in the background (runtime::install_in_background): queued jobs wait for it.
+pub static SWAPPING: AtomicBool = AtomicBool::new(false);
+
+/// The queue's worker starts a job: not while a runner is being replaced (each side sets its own flag, then backs off
+/// if the other's is set, so they never both go ahead).
+fn enter_queue() {
+    loop {
+        QUEUE_BUSY.store(true, Ordering::SeqCst);
+        if !SWAPPING.load(Ordering::SeqCst) {
+            return;
+        }
+        QUEUE_BUSY.store(false, Ordering::SeqCst);
+        std::thread::sleep(std::time::Duration::from_millis(300));
+    }
+}
 
 /// Something a job asks the UI to do: show a choice, refresh the library, select an app.
 #[derive(Debug, Clone)]
@@ -226,8 +245,10 @@ impl Jobs {
                 for (id, work) in qrx {
                     let ctx = Ctx { id, tx: wtx.clone(), wake: wwake.clone() };
                     let _ = wtx.send((id, Event::Step("Starting".into())));
+                    enter_queue();
                     let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| work(&ctx)))
                         .unwrap_or_else(|_| Err("the job stopped unexpectedly (a bug in Pogue)".into()));
+                    QUEUE_BUSY.store(false, Ordering::SeqCst);
                     let _ = wtx.send((id, Event::Finished(r)));
                     wwake();
                 }

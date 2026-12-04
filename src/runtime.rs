@@ -338,32 +338,43 @@ pub fn outdated(settings: &Settings, rel: &github::Release) -> Vec<RunnerKind> {
 /// Download, check and unpack a runner of `rel` into its folder, replacing the one there. Waits for running games first
 /// when there is one to replace.
 pub fn install(ctx: &Ctx, kind: RunnerKind, rel: &github::Release) -> Result<String, String> {
+    install_inner(ctx, kind, rel, false)
+}
+
+/// The same, while Pogue stays usable (a job of its own thread, not the queue): games start on the runner there now
+/// while the new one downloads, and it is put in place once no game is running and no queued job (an install, say) is.
+pub fn install_in_background(ctx: &Ctx, kind: RunnerKind, rel: &github::Release) -> Result<String, String> {
+    install_inner(ctx, kind, rel, true)
+}
+
+fn install_inner(ctx: &Ctx, kind: RunnerKind, rel: &github::Release, background: bool) -> Result<String, String> {
     let tag = &rel.tag_name;
-    let _lock = UpdateLock::take(ctx);
     let rt = Runtime::runner(kind);
     if rt.installed() && rt.installed_tag().as_deref() == Some(tag.as_str()) {
-        // another copy of Pogue (a game's launcher, say) installed it while this one waited
         ctx.ui(crate::jobs::UiEvent::RuntimeReady);
         return Ok(format!("{} {tag} is installed", kind.asset_name()));
     }
+    remove_leftovers(kind);
     let replacing = rt.installed();
     let asset = rel.asset(kind.asset()).ok_or_else(|| format!("wine-uwp {tag} has no {}", kind.asset()))?;
     let sum = rel.asset(&format!("{}.sha256", kind.asset())).ok_or_else(|| format!("wine-uwp {tag} has no checksum for {}", kind.asset()))?;
     let expected = github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?).ok_or("the runner's checksum file is unreadable")?;
     let cache = paths::gui_cache();
-    let archive = cache.join(kind.asset());
+    // named for this process: another copy of Pogue (a launcher's game start) may be downloading it too
+    let download_dir = cache.join(format!("runner-download.{}", std::process::id()));
+    let archive = download_dir.join(kind.asset());
     ctx.step(format!("Downloading the wine-uwp {tag} runner ({})", kind.label().to_lowercase()));
     github::download(&asset.browser_download_url, &archive, |p, _| ctx.progress(p))?;
     ctx.progress(None);
     ctx.step("Checking the download");
     let got = github::sha256_file(&archive)?;
     if got != expected {
-        let _ = std::fs::remove_file(&archive);
+        let _ = std::fs::remove_dir_all(&download_dir);
         return Err(format!("the download of {} is damaged (its SHA-256 doesn't match the release's): try again", kind.asset()));
     }
     let parent = paths::runners();
     std::fs::create_dir_all(&parent).map_err(|e| e.to_string())?;
-    let staging = parent.join(format!(".{}.new", kind.key()));
+    let staging = parent.join(format!(".{}.new.{}", kind.key(), std::process::id()));
     let _ = std::fs::remove_dir_all(&staging);
     std::fs::create_dir_all(&staging).map_err(|e| e.to_string())?;
     ctx.step("Unpacking the runner");
@@ -378,8 +389,10 @@ pub fn install(ctx: &Ctx, kind: RunnerKind, rel: &github::Release) -> Result<Str
             return Err(format!("{} isn't a wine-uwp runner (no bin/wine or share/wine/uwp/uwptool.py)", kind.asset()));
         }
         std::fs::write(top.join("INSTALLED_TAG"), format!("{tag}\n")).map_err(|e| e.to_string())?;
-        if rt.root.exists() {
-            crate::play::wait_until_idle(ctx);
+        let lock = swap_lock(ctx, &rt, background);
+        if rt.installed() && rt.installed_tag().as_deref() == Some(tag.as_str()) {
+            // another copy of Pogue (a game's launcher, say) installed it while this one downloaded
+            return Ok((lock, false));
         }
         let old = parent.join(format!(".{}.old", kind.key()));
         let _ = std::fs::remove_dir_all(&old);
@@ -392,16 +405,32 @@ pub fn install(ctx: &Ctx, kind: RunnerKind, rel: &github::Release) -> Result<Str
         }
         ctx.step("Removing the old runner");
         let _ = std::fs::remove_dir_all(&old);
-        Ok(())
+        Ok((lock, true))
     })();
     let _ = std::fs::remove_dir_all(&staging);
-    let _ = std::fs::remove_file(&archive);
-    result?;
-    if replacing {
+    let _ = std::fs::remove_dir_all(&download_dir);
+    let (_lock, swapped) = result?;
+    if replacing && swapped {
         update_prefixes(ctx, &Runtime::runner(kind));
     }
     ctx.ui(crate::jobs::UiEvent::RuntimeReady);
     Ok(format!("{} {tag} is installed", kind.asset_name()))
+}
+
+/// Downloads and unpacked runners left by a copy of Pogue that stopped (or restarted into a new version) part way.
+fn remove_leftovers(kind: RunnerKind) {
+    let dead = |name: &str, prefix: &str| {
+        name.strip_prefix(prefix).and_then(|pid| pid.parse::<i32>().ok())
+            .is_some_and(|pid| pid > 0 && unsafe { libc::kill(pid, 0) } != 0)
+    };
+    for (dir, prefix) in [(paths::gui_cache(), "runner-download.".to_string()), (paths::runners(), format!(".{}.new.", kind.key()))] {
+        for e in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
+            if dead(&e.file_name().to_string_lossy(), &prefix) {
+                let p = e.path();
+                let _ = if p.is_dir() { std::fs::remove_dir_all(&p) } else { std::fs::remove_file(&p) };
+            }
+        }
+    }
 }
 
 /// After a runner is replaced, if Settings asks for it: bring the prefixes of the games that run on it up to date with
@@ -474,8 +503,36 @@ pub fn update_in_progress() -> Option<i32> {
     (pid > 0 && pid != std::process::id() as i32 && unsafe { libc::kill(pid, 0) } == 0).then_some(pid)
 }
 
-/// Held while a runner is replaced: games started from launchers (`--run`) wait for it, and so does a second
-/// Pogue's update.
+/// Wait until `rt` can be replaced, and hold the update lock for it: no game is running (a game being started waits in
+/// play::begin while the lock is held, its running marker written, so one or the other goes first) and, in the
+/// background, no queued job is running either (which waits while SWAPPING is set).
+fn swap_lock(ctx: &Ctx, rt: &Runtime, background: bool) -> UpdateLock {
+    use std::sync::atomic::Ordering;
+    let mut said = false;
+    loop {
+        if rt.root.exists() {
+            crate::play::wait_until_idle(ctx);
+        }
+        let lock = UpdateLock::take(ctx);
+        if background {
+            crate::jobs::SWAPPING.store(true, Ordering::SeqCst);
+        }
+        let games = rt.root.exists() && !crate::play::others_running().is_empty();
+        let queue = background && crate::jobs::QUEUE_BUSY.load(Ordering::SeqCst);
+        if !games && !queue {
+            return lock;
+        }
+        drop(lock);
+        if queue && !said {
+            ctx.step("Waiting for Pogue's other jobs to finish");
+            said = true;
+        }
+        std::thread::sleep(std::time::Duration::from_secs(1));
+    }
+}
+
+/// Held while a runner is replaced: games started from launchers (`--run`) and the library wait for it, and so does
+/// a second Pogue's update.
 struct UpdateLock;
 
 impl UpdateLock {
@@ -495,6 +552,7 @@ impl UpdateLock {
 
 impl Drop for UpdateLock {
     fn drop(&mut self) {
+        crate::jobs::SWAPPING.store(false, std::sync::atomic::Ordering::SeqCst);
         let _ = std::fs::remove_file(lock_path());
     }
 }
