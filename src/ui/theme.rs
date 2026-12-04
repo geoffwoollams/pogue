@@ -23,13 +23,14 @@ pub fn log_text(ui: &Ui) -> Color32 {
 pub fn tile(ui: &Ui) -> Color32 {
     pick(ui, Color32::from_gray(52), Color32::from_gray(205))
 }
-pub fn banner(ui: &Ui, level: Level) -> Color32 {
+/// A notice's fill, its outline and its text.
+pub fn banner(ui: &Ui, level: Level) -> (Color32, Color32, Color32) {
     match (ui.visuals().dark_mode, level) {
-        (true, Level::Info) => Color32::from_rgb(34, 52, 72),
-        (true, Level::Warning) => Color32::from_rgb(82, 64, 20),
-        (true, Level::Error) => Color32::from_rgb(96, 30, 30),
-        (false, Level::Info) => Color32::from_rgb(214, 230, 248),
-        (false, Level::Warning) => Color32::from_rgb(252, 238, 196),
-        (false, Level::Error) => Color32::from_rgb(250, 214, 214),
+        (true, Level::Info) => (Color32::from_rgb(32, 70, 120), Color32::from_rgb(70, 120, 190), Color32::from_gray(245)),
+        (true, Level::Warning) => (Color32::from_rgb(110, 80, 12), Color32::from_rgb(190, 145, 40), Color32::from_gray(250)),
+        (true, Level::Error) => (Color32::from_rgb(128, 34, 34), Color32::from_rgb(200, 80, 80), Color32::from_gray(250)),
+        (false, Level::Info) => (Color32::from_rgb(208, 226, 250), Color32::from_rgb(120, 160, 220), Color32::from_gray(15)),
+        (false, Level::Warning) => (Color32::from_rgb(252, 232, 176), Color32::from_rgb(210, 165, 60), Color32::from_gray(15)),
+        (false, Level::Error) => (Color32::from_rgb(250, 206, 206), Color32::from_rgb(215, 110, 110), Color32::from_gray(15)),
     }
 }

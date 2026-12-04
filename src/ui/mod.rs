@@ -1482,10 +1482,10 @@ impl Gui {
                     ui.horizontal(|ui| {
                         ui.label("Install with:");
                         ui.code(c);
-                        if ui.small_button("Copy").clicked() {
+                        if ui.button("Copy").clicked() {
                             ui.ctx().copy_text(c.clone());
                         }
-                        if ui.small_button("Check again").clicked() {
+                        if ui.button("Check again").clicked() {
                             dismiss = true;
                         }
                     });
@@ -1532,11 +1532,11 @@ impl Gui {
                 ui.horizontal(|ui| {
                     ui.add(egui::Label::new(&b.text).wrap().selectable(false));
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.small_button("x").on_hover_text("Dismiss").clicked() {
+                        if close_button(ui, "Dismiss").clicked() {
                             pressed = true;
                         }
                         for (label, a) in b.actions.iter().rev() {
-                            if ui.small_button(label).clicked() {
+                            if ui.button(label).clicked() {
                                 act = Some((i, a.clone()));
                                 pressed = true;
                             }
@@ -1578,9 +1578,20 @@ impl Gui {
 }
 
 pub fn banner_frame(ui: &mut egui::Ui, level: Level, add: impl FnOnce(&mut egui::Ui)) {
-    let fill = theme::banner(ui, level);
-    egui::Frame::default().fill(fill).inner_margin(8.0).corner_radius(6.0).show(ui, |ui| {
+    let (fill, edge, text) = theme::banner(ui, level);
+    let dark = ui.visuals().dark_mode;
+    egui::Frame::default().fill(fill).stroke(egui::Stroke::new(1.0, edge)).inner_margin(egui::Margin::symmetric(12, 8))
+        .corner_radius(8.0).show(ui, |ui| {
         ui.set_width(ui.available_width());
+        // its text bright on its colour, and its buttons shades of that colour rather than the theme's grey
+        let v = ui.visuals_mut();
+        v.override_text_color = Some(text);
+        let (rest, hover) = if dark { (egui::Color32::from_white_alpha(30), egui::Color32::from_white_alpha(55)) }
+                            else { (egui::Color32::from_black_alpha(16), egui::Color32::from_black_alpha(32)) };
+        v.widgets.inactive.weak_bg_fill = rest;
+        v.widgets.inactive.bg_fill = rest;
+        v.widgets.hovered.weak_bg_fill = hover;
+        v.widgets.hovered.bg_fill = hover;
         add(ui)
     });
     ui.add_space(4.0);
