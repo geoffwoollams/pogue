@@ -14,29 +14,28 @@ fn quick_app(id: &str) -> Option<App> {
         Some((p, s)) => (p, Some(s)),
         None => (id, None),
     };
+    if !crate::uwp::safe_name(pkg) || !slot.map(crate::uwp::safe_name).unwrap_or(true) {
+        return None;
+    }
     let home = slot.map(|s| paths::version_home(pkg, s)).filter(|h| h.join("apps").join(format!("{pkg}.source")).is_file());
-    let data = home.clone().unwrap_or_else(paths::uwp_data);
-    let source = std::fs::read_to_string(data.join("apps").join(format!("{pkg}.source"))).unwrap_or_default();
-    let lines: Vec<&str> = source.lines().collect();
-    let shared = match &home {
-        Some(h) => h.join("prefix"),
-        None => std::env::var_os("UWP_PREFIX").map(PathBuf::from).unwrap_or_else(|| data.join("prefix")),
-    };
-    let prefix = lines.get(2).filter(|l| !l.is_empty()).map(PathBuf::from).unwrap_or(shared);
-    let app_dir = prefix.join("drive_c/UWP").join(pkg);
+    let d = crate::uwp::Data::of(home.as_deref());
+    let source = d.read_source(pkg).unwrap_or_default();
+    let prefix = d.app_prefix(pkg);
+    let app_dir = d.app_dir(pkg);
     if !app_dir.is_dir() {
         return None;
     }
-    let display = std::fs::read_to_string(app_dir.join("AppxManifest.xml")).ok()
-        .and_then(|x| crate::install::info_from_manifest(&x)).map(|i| i.display_name);
+    let info = std::fs::read_to_string(app_dir.join("AppxManifest.xml")).ok().and_then(|x| crate::install::info_from_manifest(&x));
     Some(App {
         name: pkg.to_string(),
-        display_name: display,
+        display_name: info.as_ref().map(|i| i.display_name.clone()),
+        version: info.map(|i| i.version),
+        settings_file: d.settings_file(pkg),
         prefix,
         home,
         app_dir,
-        slot: lines.get(3).filter(|l| !l.is_empty()).map(|s| s.to_string()),
-        source: lines.first().map(PathBuf::from),
+        slot: source.slot.clone(),
+        source: Some(source.pkg_dir).filter(|p| !p.as_os_str().is_empty()),
         ..Default::default()
     })
 }
@@ -86,11 +85,12 @@ pub fn main(pkg: &str, from_gui: bool, open: Option<String>) -> i32 {
             }
         }
     }
-    let rt = Runtime::current(&settings);
+    let settings = Settings::load();
+    let rt = quick_app(pkg).map(|a| play::runner_for(&settings, &a)).unwrap_or_else(|| Runtime::current(&settings));
     if !rt.installed() {
         if !from_gui {
             show_error("wine-uwp isn't installed".into(),
-                       "Open UWP Launcher once: it downloads and installs wine-uwp, then games start from here.".into(), None, None);
+                       "Open UWP Launcher once: it downloads the wine-uwp runner, then games start from here.".into(), None, None);
         }
         return 1;
     }

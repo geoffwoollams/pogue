@@ -3,11 +3,11 @@
 //!
 //! ```text
 //! <Title>/
-//!   start.sh     starts the game (src/export/start.sh): wine-uwp's run-app.sh, cut down to this one game
-//!   game.conf    its options, add-ons and fixes (from wine-uwp's apps/<package>.conf and the app's settings file)
+//!   start.sh     starts the game (src/export/start.sh): what UWP Launcher does to start it, cut down to this one game
+//!   game.conf    its options, add-ons and fixes (from the app's defaults, its conf and its settings file)
 //!   icon.png
 //!   prefix/      a prefix with only this game in it: its files, frameworks, saves and settings
-//!   wine-uwp/    Wine (the wine-uwp build UWP Launcher uses), its licences and source information
+//!   wine-uwp/    Wine (the wine-uwp runner the game uses), its licences and source information
 //! ```
 //!
 //! Nothing in it is a symlink. The package's files and the frameworks C:\UWP\<package> links to are copied in as real
@@ -45,20 +45,31 @@ pub struct Request {
     pub block_net: Option<bool>,
 }
 
-/// The variables wine-uwp's apps/<package>.conf sets for an app (none when it has no file).
+/// The shell an app's start runs first, for what a list of variables can't do (wine-uwp's apps/<package>.conf: Minecraft's
+/// player name in its options.txt). The runners don't carry these files, so UWP Launcher has its own copies; a wine-uwp
+/// checkout's own apps/ wins.
+const BUILTIN_CONFS: &[(&str, &str)] = &[("Microsoft.MinecraftUWP", include_str!("fixes/Microsoft.MinecraftUWP.conf"))];
+
+pub fn conf_text(rt: &Runtime, name: &str) -> Option<String> {
+    if rt.dev.is_some() {
+        return std::fs::read_to_string(rt.apps_dir().join(format!("{name}.conf"))).ok();
+    }
+    BUILTIN_CONFS.iter().find(|(n, _)| *n == name).map(|(_, t)| t.to_string())
+}
+
+/// The variables an app's conf sets (none when it has none).
 pub fn conf_vars(rt: &Runtime, name: &str) -> BTreeMap<String, String> {
-    let f = rt.dir.join("apps").join(format!("{name}.conf"));
-    if f.is_file() { eval_conf(&f).unwrap_or_default() } else { BTreeMap::new() }
+    conf_text(rt, name).and_then(|t| eval_conf_text(&t).ok()).unwrap_or_default()
 }
 
 /// The variables in wine-uwp's apps/<package>.defaults (none when it has no file). Wine applies them itself, each only
 /// when nothing set it before (the conf, the settings file).
 pub fn defaults_vars(rt: &Runtime, name: &str) -> BTreeMap<String, String> {
-    parse_defaults(&std::fs::read_to_string(rt.dir.join("apps").join(format!("{name}.defaults"))).unwrap_or_default())
+    parse_defaults(&std::fs::read_to_string(rt.apps_dir().join(format!("{name}.defaults"))).unwrap_or_default())
 }
 
 /// NAME=value lines, as Wine reads them: no quoting, comments only at the start of a line.
-fn parse_defaults(text: &str) -> BTreeMap<String, String> {
+pub fn parse_defaults(text: &str) -> BTreeMap<String, String> {
     text.lines()
         .map(|l| l.trim_end_matches('\r'))
         .filter(|l| !l.starts_with('#'))
@@ -69,7 +80,7 @@ fn parse_defaults(text: &str) -> BTreeMap<String, String> {
 }
 
 /// Whether wine-uwp makes the app offline and blocks its network when its settings file doesn't say: its
-/// apps/<package>.conf, then its apps/<package>.defaults for what the conf leaves unset (as run-app.sh and Wine apply
+/// apps/<package>.conf, then its apps/<package>.defaults for what the conf leaves unset (as a start and Wine apply
 /// them).
 pub fn conf_defaults(conf: &BTreeMap<String, String>, defaults: &BTreeMap<String, String>) -> (bool, bool) {
     let on = |k: &str| conf.get(k).or_else(|| defaults.get(k)).map(|v| !v.is_empty() && v != "0").unwrap_or(false);
@@ -100,6 +111,7 @@ pub fn run(ctx: &Ctx, rt: &Runtime, req: Request) -> Result<PathBuf, String> {
     if !rt.installed() {
         return Err("wine-uwp isn't installed".into());
     }
+    rt.stage_dev(ctx)?;
     // a version of a game kept beside others is named with its version, so several can be exported side by side
     let label = match (&app.slot, &app.version) {
         (Some(_), Some(v)) => format!("{} {v}", req.title),
@@ -192,10 +204,9 @@ impl Plan {
                 skip_dirs.insert(c);
             }
         }
-        let conf_file = rt.dir.join("apps").join(format!("{}.conf", app.name));
-        let conf = std::fs::read_to_string(&conf_file).ok();
+        let conf = conf_text(rt, &app.name);
         let conf_vars = match &conf {
-            Some(_) => eval_conf(&conf_file)?,
+            Some(t) => eval_conf_text(t)?,
             None => BTreeMap::new(),
         };
         let (offline, block) = conf_defaults(&conf_vars, &defaults_vars(rt, &app.name));
@@ -220,8 +231,9 @@ impl Plan {
             src_user,
             home: crate::paths::home(),
             skip_dirs,
-            wine: rt.build_dir().join("wine-root/usr/local"),
-            build: rt.build_dir(),
+            // the runner: its README.txt, SOURCE.txt and licences come along
+            wine: rt.root.clone(),
+            build: rt.root.clone(),
             icon,
             game_conf: if needs_32bit { game_conf } else {
                 game_conf + "# Wine's 32-bit side is left out: this game has no 32-bit programs (an installer's uninstaller aside).\n"
@@ -264,7 +276,7 @@ impl Plan {
                 c.tree(&e.path(), &out.join("share").join(&n), &|_, _| Act::Copy)?;
             }
         }
-        for f in ["VERSION", "SOURCE.txt"] {
+        for f in ["VERSION", "SOURCE.txt", "README.txt"] {
             if self.build.join(f).is_file() {
                 c.file(&self.build.join(f), &out.join(f))?;
             }
@@ -363,7 +375,7 @@ impl Plan {
         Act::Copy
     }
 
-    /// Register the app's classes again in the copied prefix (its uwp-<package>.reg, as setup-prefix.sh does, in the
+    /// Register the app's classes again in the copied prefix (its uwp-<package>.reg, made by older versions of the set-up, in the
     /// 32-bit view too when there is one), with the copy's own Wine: classes several apps register name whichever was set
     /// up last, which may be another app's folder. Then take out what that run of Wine wrote about this computer.
     fn register(&self, ctx: &Ctx, out: &Path) -> Result<(), String> {
@@ -611,7 +623,7 @@ fn symlinks_in(dir: &Path) -> Vec<PathBuf> {
     out
 }
 
-/// system.reg with the WinRT classes of other packages left out: setup-prefix.sh registers each app's under
+/// system.reg with the WinRT classes of other packages left out: older versions of the set-up registered each app's under
 /// Software\Wine\WindowsRuntime\Packages\<package> (in Wow6432Node too, for x86 apps). Values naming a file of another
 /// package (C:\UWP\<other>\...) go too: a COM class several apps carry (the Xbox Live SDK's) is registered to the
 /// one set up last, a folder the export doesn't have; Plan::register registers this app's own again.
@@ -693,7 +705,16 @@ fn rename_user_in_reg(reg: &str, from: &str, to: &str) -> String {
         .replace(&format!("\\\\users\\\\{from}\""), &format!("\\\\users\\\\{to}\""))
 }
 
-/// The variables wine-uwp's apps/<package>.conf sets, found by running it the way run-app.sh does, in an empty
+/// The same for a conf's text.
+fn eval_conf_text(text: &str) -> Result<BTreeMap<String, String>, String> {
+    let f = std::env::temp_dir().join(format!("wine-uwp-gui-{}-{:?}.conf", std::process::id(), std::thread::current().id()));
+    std::fs::write(&f, text).map_err(|e| e.to_string())?;
+    let r = eval_conf(&f);
+    let _ = std::fs::remove_file(&f);
+    r
+}
+
+/// The variables wine-uwp's apps/<package>.conf sets, found by running it the way a start does, in an empty
 /// environment: WINEDLLOVERRIDES it adds to comes out with "@WINEDLLOVERRIDES@" where the value it added to was.
 fn eval_conf(conf: &Path) -> Result<BTreeMap<String, String>, String> {
     let script = r#"env -0 > "$2"; source "$1" >/dev/null 2>&1 </dev/null; env -0 > "$3""#;
@@ -784,7 +805,7 @@ fn game_conf(info: &GameInfo, conf: &str, conf_vars: &BTreeMap<String, String>, 
     add_dlc(&opts.dlc);
     let (offline, block_net) = (opts.offline, opts.block_net);
     let mut gamertag = String::new();
-    // the rest: the conf's variables, then the app's own (which win, as run-app.sh sources its settings file last)
+    // the rest: the conf's variables, then the app's own (which win, as the settings file is read last)
     let mut vars: Vec<(String, String)> = Vec::new();
     let mut set = |k: &str, v: String| {
         vars.retain(|(kk, _)| kk != k);
@@ -963,7 +984,7 @@ mod tests {
         let d = parse_defaults("# Minesweeper\nWINE_UWP_OFFLINE=0\r\nWINE_UWP_BLOCK_NET=1\nWINEDLLOVERRIDES=x=n\n=bad\n");
         assert!(!d.contains_key("WINEDLLOVERRIDES") && d.len() == 2);
         assert_eq!(conf_defaults(&BTreeMap::new(), &d), (false, true));
-        // the conf comes first: run-app.sh sources it before Wine reads the defaults
+        // the conf comes first: a start reads it before Wine reads the defaults
         let conf: BTreeMap<String, String> = [("WINE_UWP_BLOCK_NET".to_string(), "0".to_string())].into();
         assert_eq!(conf_defaults(&conf, &d), (false, false));
         // so the option a user turns off is written out, not left to the defaults file

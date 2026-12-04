@@ -1,4 +1,4 @@
-//! Updates before a game starts from a launcher or Steam (`--run`): UWP Launcher and wine-uwp are brought up to date
+//! Updates before a game starts from a launcher or Steam (`--run`): UWP Launcher and the wine-uwp runners are brought up to date
 //! the same way the library does it, in a small window, then the game starts (after a restart into a new UWP
 //! Launcher, which keeps the game to start in its arguments). Checked at most once an hour, so starts stay quick.
 use crate::jobs::{JobState, Jobs};
@@ -21,28 +21,27 @@ pub fn before_run(settings: &Settings, rt: &Runtime, title: &str) -> bool {
     let last: u64 = std::fs::read_to_string(stamp()).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
     let due = util::now().saturating_sub(last) >= EVERY || !rt.installed();
     let mut self_rel = None;
-    let mut rt_tag = None;
+    let mut rt_rel = None;
     if due {
         let _ = util::write_atomic(&stamp(), util::now().to_string().as_bytes());
         if settings.auto_update_self && selfinstall::can_self_update() {
             self_rel = selfinstall::check_update().ok().flatten();
         }
-        if rt.managed && (settings.auto_update_runtime || !rt.installed()) {
+        if runtime::custom_dir(settings).is_none() && (settings.auto_update_runtime || !rt.installed()) {
             if let Ok(r) = github::latest_release(runtime::REPO) {
-                let newer = rt.installed_tag().map(|c| github::runtime_newer(&r.tag_name, &c)).unwrap_or(true);
-                if newer || !rt.installed() {
-                    rt_tag = Some(r.tag_name);
+                let kinds = runtime::outdated(settings, &r);
+                if !kinds.is_empty() {
+                    rt_rel = Some((r, kinds));
                 }
             }
         }
     }
-    if self_rel.is_none() && rt_tag.is_none() && !waiting {
+    if self_rel.is_none() && rt_rel.is_none() && !waiting {
         return false;
     }
     let replaced = Arc::new(AtomicBool::new(false));
     let r2 = replaced.clone();
     let title = title.to_string();
-    let rt = rt.clone();
     let opts = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title(format!("Updating before {title} starts"))
@@ -64,9 +63,16 @@ pub fn before_run(settings: &Settings, rt: &Runtime, title: &str) -> bool {
                 Ok("Done".into())
             });
         }
-        if let Some(tag) = rt_tag {
-            let rt = rt.clone();
-            jobs.queue(format!("Updating wine-uwp to {tag}"), move |ctx| runtime::install(ctx, &rt, &tag));
+        if let Some((rel, kinds)) = rt_rel {
+            jobs.queue(format!("Updating wine-uwp to {}", rel.tag_name), move |ctx| {
+                for k in kinds {
+                    runtime::install(ctx, k, &rel)?;
+                }
+                if paths::managed_runtime().exists() {
+                    runtime::remove_old_managed(ctx)?;
+                }
+                Ok("Updated".into())
+            });
         }
         if let Some(rel) = self_rel {
             let r3 = r2.clone();

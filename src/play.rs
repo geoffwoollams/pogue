@@ -1,14 +1,14 @@
 //! Starting games, stopping them, and keeping play time.
 //!
 //! Every start goes through `wine-uwp-gui --run <package>`, from the library, a launcher or Steam alike. That process
-//! runs run-app.sh in a process group of its own, writes a running marker (~/.local/share/wine-uwp-gui/play/<key>.running,
+//! starts the runner's Wine on the app in a process group of its own, writes a running marker (~/.local/share/wine-uwp-gui/play/<key>.running,
 //! holding its pid) and, when the game exits, adds the session to the app's play record. Stopping a game is a SIGTERM
 //! to that process, which stops the game's process group and the prefix's wineserver, then records the time.
 use crate::apps::App;
 use crate::runtime::Runtime;
 use crate::{paths, util};
 use serde::{Deserialize, Serialize};
-use std::io::BufRead;
+use std::io::Write;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -185,7 +185,7 @@ impl Session {
     }
 }
 
-/// Where the logs of games UWP Launcher starts itself (not through wine-uwp's run-app.sh) go.
+/// Where the logs of games that aren't UWP apps (Windows games, other launchers') go.
 pub fn own_logs() -> PathBuf {
     paths::gui_data().join("logs")
 }
@@ -208,16 +208,13 @@ pub fn new_log(key: &str) -> (PathBuf, Option<std::fs::File>) {
     (p, f)
 }
 
-/// The --run mode's work: run the game to the end and record it. `name` is a package name.
+/// The --run mode's work: run the game to the end and record it (run-app.sh's work, with the runner's Wine).
 pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
     let key = app.play_key();
     let session = match begin(&key, app.title()) {
         Ok(s) => s,
         Err(o) => return o,
     };
-    let mut log = None;
-    let mut crash = None;
-    let mut last_err = None;
     // a settings file from before UWP_GUI_FULLSCREEN: written again, so it can make way for it
     if std::env::var_os(FULLSCREEN_VAR).is_some() {
         if let Ok(text) = std::fs::read_to_string(&app.settings_file) {
@@ -226,68 +223,204 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
             }
         }
     }
-    let mut cmd = rt.command_in(app.home.as_deref(), "run-app.sh");
-    // the file or link the app was asked to open (a file type it registered): wine-uwp passes it on when it can
-    if let Some(o) = open {
-        cmd.env("UWP_OPEN_FILE", o);
-    }
-    let child = cmd
-        .arg(&app.name)
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .process_group(0)
-        .spawn();
-    let mut child = match child {
+    let prepared = match prepare(rt, app, open) {
+        Ok(p) => p,
+        Err(e) => return session.failed(1, e, None),
+    };
+    let Prepared { mut cmd, log } = prepared;
+    let mut child = match cmd.spawn() {
         Ok(c) => c,
-        Err(e) => {
-            session.abandon();
-            return Outcome { exit: 127, seconds: 0, stopped: false, log: None, crash: None,
-                             error: Some(format!("couldn't run run-app.sh: {e}")) };
-        }
+        Err(e) => return session.failed(127, format!("couldn't start Wine: {e}"), Some(log)),
     };
     let pgid = child.id() as i32;
-    let (tx, rx) = std::sync::mpsc::channel::<String>();
-    for stream in [child.stdout.take().map(|s| Box::new(s) as Box<dyn std::io::Read + Send>),
-                   child.stderr.take().map(|s| Box::new(s) as Box<dyn std::io::Read + Send>)].into_iter().flatten() {
-        let tx = tx.clone();
-        std::thread::spawn(move || {
-            for line in std::io::BufReader::new(stream).lines().map_while(Result::ok) {
-                let _ = tx.send(line);
-            }
-        });
-    }
-    drop(tx);
     let mut stopped = false;
     let status = loop {
-        while let Ok(line) = rx.try_recv() {
-            if let Some(p) = line.strip_prefix("Logging to ") {
-                log = Some(PathBuf::from(p.trim()));
-            } else if let Some(p) = line.strip_prefix("Crash backtrace saved to ") {
-                crash = Some(PathBuf::from(p.trim()));
-            } else if let Some(e) = line.strip_prefix("error: ") {
-                last_err = Some(e.to_string());
-            }
-        }
         if stop_requested() && !stopped {
             stopped = true;
             unsafe { libc::kill(-pgid, libc::SIGTERM) };
             rt.kill_prefix(&app.prefix);
         }
         match child.try_wait() {
-            Ok(Some(s)) => break s.code().unwrap_or(-1),
+            Ok(Some(s)) => break s.code().unwrap_or_else(|| 128 + std::os::unix::process::ExitStatusExt::signal(&s).unwrap_or(0)),
             Ok(None) => std::thread::sleep(std::time::Duration::from_millis(250)),
             Err(_) => break -1,
         }
     };
-    while let Ok(line) = rx.recv_timeout(std::time::Duration::from_millis(200)) {
-        if let Some(p) = line.strip_prefix("Crash backtrace saved to ") {
-            crash = Some(PathBuf::from(p.trim()));
-        } else if let Some(e) = line.strip_prefix("error: ") {
-            last_err = Some(e.to_string());
+    // let the prefix shut down first, so the exit line is the log's last (Stop ends it at once)
+    let mut ws = rt.wine_cmd("wineserver", &app.prefix);
+    if let Ok(mut w) = ws.arg("-w").stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn() {
+        loop {
+            if stop_requested() && !stopped {
+                stopped = true;
+                rt.kill_prefix(&app.prefix);
+            }
+            match w.try_wait() {
+                Ok(None) => std::thread::sleep(std::time::Duration::from_millis(250)),
+                _ => break,
+            }
         }
     }
-    session.finish(status, stopped, log, crash, last_err)
+    let _ = std::fs::OpenOptions::new().append(true).open(&log)
+        .and_then(|mut f| writeln!(f, "=== process exited with status {status} at {} ===", local_time("%H:%M:%S")));
+    let mut crash = None;
+    let crash_src = app.prefix.join("drive_c/crash.txt");
+    if crash_src.is_file() {
+        let to = log.with_extension("crash.txt");
+        if std::fs::copy(&crash_src, &to).is_ok() {
+            crash = Some(to);
+        }
+    }
+    prune_logs(&format!("run-{key}-"));
+    let error = (status != 0 && !stopped).then(|| last_wine_message(&log)).flatten();
+    session.finish(status, stopped, Some(log), crash, error)
+}
+
+struct Prepared {
+    cmd: Command,
+    log: PathBuf,
+}
+
+/// The runner for a game: its own choice (its settings file), else the default; a 32-bit game never gets the 64-bit-only
+/// runner when another one is installed.
+pub fn runner_for(settings: &crate::settings::Settings, app: &App) -> Runtime {
+    let want = crate::apps::AppOptions::load_with_defaults(&app.settings_file, false, false).runner;
+    let rt = Runtime::choose(settings, want);
+    if !rt.has_32bit() && rt.kind.is_some() && is_x86(app) {
+        if let Some(k) = crate::runtime::installed_kinds().into_iter().find(|k| *k != crate::runtime::RunnerKind::Only64) {
+            return Runtime::runner(k);
+        }
+    }
+    rt
+}
+
+/// A 32-bit (x86) package.
+fn is_x86(app: &App) -> bool {
+    std::fs::read_to_string(app.app_dir.join("AppxManifest.xml")).ok()
+        .and_then(|x| util::xml_attr(&crate::manifest::strip_comments(&x), "Identity", "ProcessorArchitecture"))
+        .map(|a| a.eq_ignore_ascii_case("x86"))
+        .unwrap_or(false)
+}
+
+/// Everything before Wine starts: the prefix brought up to date, the environment (the app's defaults, its conf, the
+/// user's settings file), the log.
+fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, String> {
+    if !rt.installed() {
+        return Err("wine-uwp isn't installed: open UWP Launcher once, it downloads the runner".into());
+    }
+    rt.stage_dev_quietly()?;
+    if !rt.wine().is_file() {
+        return Err(format!("no Wine in {}", rt.root.display()));
+    }
+    if !app.app_dir.is_dir() {
+        return Err(format!("{} is not set up in {}", app.name, app.prefix.display()));
+    }
+    if is_x86(app) && !rt.has_32bit() {
+        return Err(format!("{} is a 32-bit game and the 64-bit-only runner can't run it: download the standard runner in Settings", app.title()));
+    }
+    let (_, exe) = crate::uwp::package_info(rt, &app.app_dir)?;
+    // a Wine update of the prefix puts the MUI time zone names back, which breaks IL2CPP apps
+    let _ = crate::uwp::strip_timezone_mui(rt, &app.prefix);
+    crate::uwp::gecko_prefix(rt, &app.prefix);
+
+    // the environment: Wine's, then wine-uwp's defaults for the app (which Wine would apply itself: set here first, so the
+    // settings file can add to them, as to the add-ons list), then the app's conf and the user's settings file, in bash
+    let logs = paths::uwp_logs();
+    let mut env = Command::new("bash");
+    util::restore_env(&mut env);
+    rt.wine_env(&mut env, &app.prefix);
+    env.env("WINEDLLOVERRIDES", std::env::var("UWP_DLLOVERRIDES").unwrap_or_else(|_| "winemenubuilder.exe=d;mscoree=d".into()))
+        .env("WINEDEBUG", std::env::var("WINEDEBUG").unwrap_or_else(|_| "err+all,fixme-all".into()))
+        .env("DXVK_LOG_LEVEL", std::env::var("DXVK_LOG_LEVEL").unwrap_or_else(|_| "warn".into()))
+        .env("DXVK_LOG_PATH", &logs);
+    if let Some(o) = open {
+        // the file or link the app was asked to open (a file type it registered): Wine passes it to the app's Activated
+        env.env("UWP_OPEN_FILE", o);
+    }
+    for (k, v) in crate::export::defaults_vars(rt, &app.name) {
+        if std::env::var_os(&k).is_none() {
+            env.env(k, v);
+        }
+    }
+    let conf = crate::export::conf_text(rt, &app.name).unwrap_or_default();
+    let out = env
+        .args(["-c", r#"PREFIX="$1"; { eval "$2"; } </dev/null >&2; if [ -f "$3" ]; then source "$3" </dev/null >&2; fi; env -0"#, "bash"])
+        .arg(&app.prefix).arg(&conf).arg(&app.settings_file)
+        .stdin(Stdio::null()).stderr(Stdio::piped()).output()
+        .map_err(|e| format!("couldn't run bash: {e}"))?;
+    if !out.status.success() {
+        return Err(format!("{} has an error: {}", app.settings_file.display(), String::from_utf8_lossy(&out.stderr).trim()));
+    }
+    let vars: Vec<(String, String)> = out.stdout.split(|b| *b == 0)
+        .filter_map(|kv| { let s = String::from_utf8_lossy(kv); s.split_once('=').map(|(k, v)| (k.to_string(), v.to_string())) })
+        .filter(|(k, _)| !matches!(k.as_str(), "_" | "SHLVL" | "OLDPWD" | "PWD"))
+        .collect();
+    let wrapper: Vec<String> = vars.iter().find(|(k, _)| k == "UWP_WRAPPER").map(|(_, v)| v.split_whitespace().map(String::from).collect()).unwrap_or_default();
+
+    std::fs::create_dir_all(&logs).map_err(|e| format!("{}: {e}", logs.display()))?;
+    let log = logs.join(format!("run-{}-{}.log", app.play_key(), local_time("%Y%m%d-%H%M%S")));
+    let _ = std::fs::remove_file(logs.join("latest.log"));
+    let _ = std::os::unix::fs::symlink(&log, logs.join("latest.log"));
+    let _ = std::fs::remove_file(app.prefix.join("drive_c/crash.txt"));
+    // everything appends: wineserver inherits the handle and may keep writing after the app exits
+    let f = std::fs::OpenOptions::new().create(true).append(true).open(&log).map_err(|e| format!("{}: {e}", log.display()))?;
+    let f2 = f.try_clone().map_err(|e| e.to_string())?;
+    let mut cmd = match wrapper.split_first() {
+        Some((w, rest)) => {
+            let mut c = Command::new(w);
+            c.args(rest).arg(rt.wine());
+            c
+        }
+        None => Command::new(rt.wine()),
+    };
+    cmd.arg(&exe)
+        .current_dir(&app.app_dir)
+        .env_clear()
+        .envs(vars)
+        .stdin(Stdio::null())
+        .stdout(f)
+        .stderr(f2)
+        .process_group(0);
+    Ok(Prepared { cmd, log })
+}
+
+/// The time now, formatted with strftime.
+fn local_time(fmt: &str) -> String {
+    unsafe {
+        let t = libc::time(std::ptr::null_mut());
+        let mut tm: libc::tm = std::mem::zeroed();
+        libc::localtime_r(&t, &mut tm);
+        let mut buf = [0u8; 64];
+        let f = std::ffi::CString::new(fmt).unwrap_or_default();
+        let n = libc::strftime(buf.as_mut_ptr() as *mut libc::c_char, buf.len(), f.as_ptr(), &tm);
+        String::from_utf8_lossy(&buf[..n]).to_string()
+    }
+}
+
+/// Keep the newest 8 logs and backtraces of an app (version).
+fn prune_logs(stem: &str) {
+    for ext in [".log", ".crash.txt"] {
+        let mut found: Vec<(std::time::SystemTime, PathBuf)> = std::fs::read_dir(paths::uwp_logs()).into_iter().flatten().flatten()
+            .filter(|e| {
+                let n = e.file_name().to_string_lossy().to_string();
+                n.starts_with(stem) && n[stem.len()..].starts_with(|c: char| c.is_ascii_digit()) && n.ends_with(ext)
+                    && (ext == ".crash.txt" || !n.ends_with(".crash.txt"))
+            })
+            .filter(|e| e.file_type().map(|t| t.is_file()).unwrap_or(false))
+            .filter_map(|e| Some((e.metadata().ok()?.modified().ok()?, e.path())))
+            .collect();
+        found.sort_by(|a, b| b.0.cmp(&a.0));
+        for (_, p) in found.into_iter().skip(8) {
+            let _ = std::fs::remove_file(p);
+        }
+    }
+}
+
+/// What Wine said about why an app can't start ("wine: ... needs the framework package ..."), from its log.
+fn last_wine_message(log: &std::path::Path) -> Option<String> {
+    let text = std::fs::read_to_string(log).ok()?;
+    text.lines().rev()
+        .find(|l| l.starts_with("wine: ") && !l.starts_with("wine: preparing"))
+        .map(|l| l.trim_start_matches("wine: ").to_string())
 }
 
 /// Wait until no game is running (a runtime update replaces the Wine they run on).
