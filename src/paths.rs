@@ -85,5 +85,5 @@ pub fn launcher_exe() -> PathBuf {
     if installed.exists() {
         return installed;
     }
-    std::env::current_exe().unwrap_or(installed)
+    crate::selfinstall::exe_path().unwrap_or(installed)
 }

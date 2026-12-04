@@ -201,7 +201,8 @@ pub fn force_stop(key: &str) {
 /// Start a game from the library. `fullscreen`: fullscreen whatever its own "Run in a window" says (the library is
 /// fullscreen): its settings file leaves WINE_CORE_WINDOWED unset when UWP_GUI_FULLSCREEN=1 (apps.rs).
 pub fn start(app: &App, fullscreen: bool) -> Result<(), String> {
-    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    // exe_path: Pogue's file may have been replaced (an update, a new build) since it started
+    let exe = crate::selfinstall::exe_path().ok_or("couldn't find Pogue's own program file")?;
     let mut cmd = Command::new(exe);
     if fullscreen {
         cmd.env(FULLSCREEN_VAR, "1");
