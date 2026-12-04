@@ -1,4 +1,5 @@
 //! The sidebar: the selected app's artwork, facts, versions, options and actions.
+use super::fonts::Weight;
 use super::{file_uri, Gui, Pick};
 use crate::apps::App;
 use crate::{play, steam, util};
@@ -63,7 +64,7 @@ impl Gui {
             egui::Image::new(file_uri(p)).maintain_aspect_ratio(true).paint_at(ui, inner);
         }
         ui.add_space(8.0);
-        ui.label(RichText::new(self.title_of(app)).size(22.0).strong());
+        ui.label(RichText::new(self.title_of(app)).size(22.0).title());
         if let Some(v) = self.version_label(app) {
             ui.label(RichText::new(format!("Version {v}")).color(Color32::GRAY));
         }
@@ -94,7 +95,7 @@ impl Gui {
         let (label, fill) = if running { ("■  Stop", Color32::from_rgb(150, 50, 50)) }
                             else if starting { ("Starting…", Color32::from_rgb(40, 90, 150)) }
                             else { ("▶  Play", Color32::from_rgb(40, 130, 70)) };
-        let b = egui::Button::new(RichText::new(label).size(17.0).strong().color(Color32::WHITE)).fill(fill).min_size(egui::vec2(w, 40.0));
+        let b = egui::Button::new(RichText::new(label).size(17.0).title().color(Color32::WHITE)).fill(fill).min_size(egui::vec2(w, 40.0));
         if ui.add_enabled(!starting, b).clicked() {
             if running { play::stop(&app.play_key()) } else { self.play(app) }
         }

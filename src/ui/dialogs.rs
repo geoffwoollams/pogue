@@ -1,4 +1,5 @@
 //! Dialogs: installing, ISO steps, uninstalling, versions, settings, self-install and self-update.
+use super::fonts::Weight;
 use super::{Gui, Level, Pick};
 use crate::apps::App;
 use crate::install::{self, Found, PackageInfo, SameName};
@@ -280,7 +281,7 @@ impl Gui {
                           It is copied to ~/.local/share/wine-uwp-gui; nothing needs root.");
                 ui.add_space(8.0);
                 ui.horizontal(|ui| {
-                    if ui.button(RichText::new("Install").strong()).clicked() {
+                    if ui.button(RichText::new("Install").bold()).clicked() {
                         match selfinstall::install() {
                             Ok(()) => {
                                 self.banner(Level::Info, "UWP Launcher is in your applications menu under Games. You can delete the file you downloaded.");
@@ -308,7 +309,7 @@ impl Gui {
                     }
                     ui.add_space(8.0);
                     ui.horizontal(|ui| {
-                        if ui.button(RichText::new("Update and restart").strong()).clicked() {
+                        if ui.button(RichText::new("Update and restart").bold()).clicked() {
                             self.update_self(rel.clone());
                             return Outcome::Close;
                         }
@@ -362,7 +363,7 @@ impl Gui {
                 return if ui.button("Close").clicked() { Outcome::Close } else { Outcome::Keep };
             }
         };
-        ui.label(RichText::new(&info.display_name).size(18.0).strong());
+        ui.label(RichText::new(&info.display_name).size(18.0).title());
         ui.label(format!("{} {}", info.name, info.version));
         ui.add(egui::Label::new(RichText::new(path.display().to_string()).color(Color32::GRAY)).truncate());
         if is_file {
@@ -391,7 +392,7 @@ impl Gui {
         }
         ui.add_space(8.0);
         ui.horizontal(|ui| {
-            if ui.button(RichText::new("Install").strong()).clicked() {
+            if ui.button(RichText::new("Install").bold()).clicked() {
                 let (slot, home) = self.plan_setup(existing, &info.name, &info.version, Some(*same));
                 self.settings.install_launcher = *launcher;
                 self.settings.save();
@@ -421,7 +422,7 @@ impl Gui {
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             let n = items.iter().filter(|(_, on)| *on).count();
-            if ui.add_enabled(n > 0, egui::Button::new(RichText::new(format!("Add {n}")).strong())).clicked() {
+            if ui.add_enabled(n > 0, egui::Button::new(RichText::new(format!("Add {n}")).bold())).clicked() {
                 let mut seen = std::collections::HashSet::new();
                 for (f, on) in items.iter() {
                     if !*on {
@@ -492,7 +493,7 @@ impl Gui {
         }
         ui.add_space(8.0);
         ui.horizontal(|ui| {
-            if !insp.installers.is_empty() && ui.button(RichText::new("Run the installer").strong()).clicked() {
+            if !insp.installers.is_empty() && ui.button(RichText::new("Run the installer").bold()).clicked() {
                 let exe = insp.installers[*choice].clone();
                 let rt = self.rt.clone();
                 let i2 = insp.clone();
@@ -553,7 +554,7 @@ impl Gui {
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             if let Some(p) = choice.checked_sub(inst.candidates.len()).and_then(|i| inst.programs.get(i)) {
-                if ui.button(RichText::new("Add it").strong()).clicked() {
+                if ui.button(RichText::new("Add it").bold()).clicked() {
                     let title = if inst.programs.len() == 1 { inst.title.clone() } else { p.name.clone() };
                     let g = crate::wingames::WinGame { id: crate::wingames::new_id(&title), title, exe: p.exe.clone(), args: p.args.clone(),
                                                        workdir: p.workdir.clone(), prefix: inst.prefix.clone(), created_prefix: true, ..Default::default() };
@@ -562,7 +563,7 @@ impl Gui {
                 }
             }
             if let Some(c) = inst.candidates.get(*choice) {
-                if ui.button(RichText::new("Set it up").strong()).clicked() {
+                if ui.button(RichText::new("Set it up").bold()).clicked() {
                     let existing: Vec<App> = self.apps.iter().filter(|a| a.name == c.info.name).cloned().collect();
                     let (slot, home) = self.plan_setup(&existing, &c.info.name, &c.info.version, Some(SameName::AddVersion));
                     self.state.created_prefixes.insert(c.info.name.clone(), inst.prefix.clone());
@@ -632,7 +633,7 @@ impl Gui {
                 let head = format!("{} instead of {}", c.new_label, c.owner_label);
                 if head != last {
                     ui.add_space(4.0);
-                    ui.label(RichText::new(&head).strong());
+                    ui.label(RichText::new(&head).bold());
                     last = head;
                 }
                 let what = if crate::assoc::is_scheme(&c.key) { format!("{}// links", c.key) } else { format!("{} files", c.key) };
@@ -641,7 +642,7 @@ impl Gui {
         }));
         ui.add_space(8.0);
         ui.horizontal(|ui| {
-            if ui.button(RichText::new("Apply").strong()).clicked() {
+            if ui.button(RichText::new("Apply").bold()).clicked() {
                 for (c, take) in conflicts.iter() {
                     if *take {
                         self.state.file_owners.insert(c.key.clone(), c.new_id.clone());
@@ -656,7 +657,7 @@ impl Gui {
     }
 
     fn file_types_settings(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new("File types and links").strong());
+        ui.label(RichText::new("File types and links").bold());
         let before = self.settings.register_file_types;
         super::check(ui, &mut self.settings.register_file_types, "Open them with their apps from the desktop");
         if before != self.settings.register_file_types {
@@ -702,7 +703,7 @@ impl Gui {
     }
 
     fn sources_settings(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new("Games from other launchers").strong());
+        ui.label(RichText::new("Games from other launchers").bold());
         ui.weak("Tick a launcher to show the games it has installed in the library, kept up to date by themselves. They start through the launcher, without its window.");
         let mut changed = false;
         ui.horizontal_wrapped(|ui| {
@@ -738,7 +739,7 @@ impl Gui {
         // the rest scrolls when the window is too low for it, with Done always in sight below
         let max_h = (ui.ctx().screen_rect().height() - 150.0).max(120.0);
         egui::ScrollArea::vertical().drag_to_scroll(false).max_height(max_h).auto_shrink([false, true]).id_salt("settings_scroll").show(ui, |ui| super::in_view(ui, |ui| {
-            ui.label(RichText::new("wine-uwp").strong());
+            ui.label(RichText::new("wine-uwp").bold());
             ui.radio_value(use_custom, false, format!("Managed by UWP Launcher ({})", paths::managed_runtime().display()));
             ui.radio_value(use_custom, true, "A folder of my own (a git checkout with its own build), never updated:");
             ui.add_enabled_ui(*use_custom, |ui| {
@@ -755,7 +756,7 @@ impl Gui {
             ui.add_space(6.0);
             self.sources_settings(ui);
             self.file_types_settings(ui);
-            ui.label(RichText::new("Appearance").strong());
+            ui.label(RichText::new("Appearance").bold());
             let before = self.settings.theme;
             ui.horizontal(|ui| {
                 ui.radio_value(&mut self.settings.theme, crate::settings::Theme::System, "Follow the desktop");
@@ -768,7 +769,7 @@ impl Gui {
             }
             super::check(ui, &mut self.settings.backdrop_art, "Show the selected game's artwork behind the library");
             ui.add_space(6.0);
-            ui.label(RichText::new("UWP Launcher").strong());
+            ui.label(RichText::new("UWP Launcher").bold());
             super::check(ui, &mut self.settings.auto_update_self, "Install new versions of UWP Launcher and restart into them");
             ui.weak("Off: you're asked first. Updates happen when UWP Launcher (or a game from its launchers) starts.");
             super::check(ui, &mut self.settings.show_hidden, "Show hidden apps in the library");
@@ -790,7 +791,7 @@ impl Gui {
         }));
         ui.add_space(8.0);
         ui.horizontal(|ui| {
-            if ui.button(RichText::new("Done").strong()).clicked() {
+            if ui.button(RichText::new("Done").bold()).clicked() {
                 return self.settings_done(custom, use_custom);
             }
             Outcome::Keep
