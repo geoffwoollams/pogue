@@ -856,6 +856,8 @@ impl Gui {
             });
         });
         ui.label(format!("In use: {} ({})", self.rt.dir.display(), self.rt_version.clone().unwrap_or_else(|| "not installed".into())));
+        super::check(ui, &mut self.settings.update_prefixes_now, "After wine-uwp is updated, update every game's prefix at once")
+            .on_hover_text("Off: each game's prefix is updated as it next starts, which makes that start slower once. On: all of them are updated right after the update, while Pogue waits.");
     }
 
     /// Done (or the close button): the runtime folder chosen is checked and used, and everything saved.

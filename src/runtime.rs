@@ -404,10 +404,13 @@ pub fn install(ctx: &Ctx, kind: RunnerKind, rel: &github::Release) -> Result<Str
     Ok(format!("{} {tag} is installed", kind.asset_name()))
 }
 
-/// After a runner is replaced: bring the prefixes of the games that run on it up to date with the new Wine now (Wine
-/// would do it as the first game starts, which then waits with no word why), with the fixes Pogue makes before a start.
+/// After a runner is replaced, if Settings asks for it: bring the prefixes of the games that run on it up to date with
+/// the new Wine now (else Wine does it as each game next starts), with the fixes Pogue makes before a start.
 pub fn update_prefixes(ctx: &Ctx, target: &Runtime) {
     let settings = crate::settings::Settings::load();
+    if !settings.update_prefixes_now {
+        return;
+    }
     let Ok(apps) = crate::apps::load(target) else { return };
     let mut todo: Vec<(PathBuf, Runtime)> = Vec::new();
     for app in apps.iter().filter(|a| a.is_uwp() && !a.broken()) {

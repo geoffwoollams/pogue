@@ -41,6 +41,9 @@ pub struct Settings {
     pub auto_update_self: bool,
     pub skipped_self_version: Option<String>,
     pub auto_update_runtime: bool,
+    /// After wine-uwp is updated, bring every game's prefix up to date at once (behind the Updating overlay). Off:
+    /// Wine does it for each game as it next starts.
+    pub update_prefixes_now: bool,
     pub view: ViewMode,
     pub sort: SortBy,
     /// Package names hidden from the library.
@@ -82,6 +85,7 @@ impl Default for Settings {
             auto_update_self: true,
             skipped_self_version: None,
             auto_update_runtime: true,
+            update_prefixes_now: false,
             view: ViewMode::Grid,
             sort: SortBy::Name,
             hidden: Vec::new(),
