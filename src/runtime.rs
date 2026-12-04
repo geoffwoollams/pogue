@@ -157,17 +157,25 @@ impl Runtime {
         self.wine().is_file() && self.tool().is_file()
     }
 
+    /// Where this Wine's lib/ and share/ are: the runner, or a checkout's own build until a runner is staged from it.
+    fn wine_tree(&self) -> PathBuf {
+        match &self.dev {
+            Some(d) if !self.wine().is_file() => d.join("build/wine-root/usr/local"),
+            _ => self.root.clone(),
+        }
+    }
     /// This Wine has Wine Gecko: web views work.
     pub fn has_gecko(&self) -> bool {
-        self.root.join("share/wine/gecko").is_dir()
+        self.wine_tree().join("share/wine/gecko").is_dir()
     }
     /// This Wine runs 32-bit programs.
     pub fn has_32bit(&self) -> bool {
-        self.root.join("lib/wine/i386-windows/ntdll.dll").is_file()
+        self.wine_tree().join("lib/wine/i386-windows/ntdll.dll").is_file()
     }
     /// This Wine build has a DLL of its own (mrt100.dll since wine-uwp 11.23-uwp12), so it isn't needed from Windows.
     pub fn has_builtin(&self, dll: &str) -> bool {
-        self.root.join("lib/wine/x86_64-windows").join(dll).is_file()
+        let lib = self.wine_tree().join("lib/wine");
+        lib.join("x86_64-windows").join(dll).is_file() || lib.join("i386-windows").join(dll).is_file()
     }
 
     /// The release tag a downloaded runner came from.
@@ -457,6 +465,16 @@ impl Drop for UpdateLock {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn builtin_dlls_of_an_unstaged_checkout() {
+        let dir = std::env::temp_dir().join(format!("rt-checkout-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("build/wine-root/usr/local/lib/wine/x86_64-windows")).unwrap();
+        std::fs::write(dir.join("build/wine-root/usr/local/lib/wine/x86_64-windows/mrt100.dll"), b"").unwrap();
+        let rt = Runtime { root: dir.join("not-staged"), kind: None, dev: Some(dir.clone()), dir: dir.clone() };
+        assert!(rt.has_builtin("mrt100.dll") && !rt.has_builtin("nope.dll"));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn kinds() {
