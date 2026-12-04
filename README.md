@@ -58,3 +58,5 @@ To use a wine-uwp checkout of your own (with your own build) instead of the mana
 ## Licence
 
 GPL 3.0 or later ([LICENSE](LICENSE)). UWP Launcher contains no Microsoft software, doesn't download apps and doesn't bypass licensing: you need to own what you install.
+
+Its typeface, [Inter](https://github.com/rsms/inter) (in `fonts/`, built into the program), is © The Inter Project Authors, under the SIL Open Font License 1.1 ([fonts/OFL.txt](fonts/OFL.txt)).

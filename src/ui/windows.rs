@@ -1,6 +1,7 @@
 //! Windows games (not UWP) in the library: adding them from an installer, their program or their folder, choosing
 //! what an installer installed, their options, and removing them; and the games of other launchers' removal.
 use super::dialogs::{Dialog, Outcome};
+use super::fonts::Weight;
 use super::{Gui, Level, Pick};
 use crate::apps::App;
 use crate::others::Source;
@@ -172,7 +173,7 @@ impl Gui {
         }
         ui.horizontal(|ui| {
             let go = if f.kind == WinKind::Installer { "Run the installer" } else { "Add it" };
-            if ui.add_enabled(can && !f.title.trim().is_empty(), egui::Button::new(RichText::new(go).strong())).clicked() {
+            if ui.add_enabled(can && !f.title.trim().is_empty(), egui::Button::new(RichText::new(go).bold())).clicked() {
                 self.settings.install_launcher = f.launcher;
                 self.settings.save();
                 self.start_windows(f.clone());
@@ -234,7 +235,7 @@ impl Gui {
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             if let Some(p) = inst.programs.get(*choice) {
-                if ui.button(RichText::new("Add it").strong()).clicked() {
+                if ui.button(RichText::new("Add it").bold()).clicked() {
                     let g = WinGame { id: wingames::new_id(&inst.title), title: inst.title.trim().to_string(), exe: p.exe.clone(), args: p.args.clone(),
                                       workdir: p.workdir.clone(), prefix: inst.prefix.clone(), created_prefix: inst.created, runner: inst.runner, ..Default::default() };
                     self.queue_win_add(g, inst.launcher);
@@ -272,14 +273,14 @@ impl Gui {
             ui.add_space(8.0);
             return ui.horizontal(|ui| {
                 if let Some(cmd) = g.uninstall.clone() {
-                    if ui.button(RichText::new(format!("Uninstall in {}", g.source.label())).strong()).clicked() {
+                    if ui.button(RichText::new(format!("Uninstall in {}", g.source.label())).bold()).clicked() {
                         if let Err(e) = crate::others::spawn_detached(&cmd) {
                             self.banner(Level::Warning, e);
                         }
                         return Outcome::Close;
                     }
                 } else if let Some(cmd) = g.open_launcher.clone() {
-                    if ui.button(RichText::new(format!("Open {}", g.source.label())).strong()).clicked() {
+                    if ui.button(RichText::new(format!("Open {}", g.source.label())).bold()).clicked() {
                         if let Err(e) = crate::others::spawn_detached(&cmd) {
                             self.banner(Level::Warning, e);
                         }
