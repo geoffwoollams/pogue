@@ -395,8 +395,8 @@ impl Gui {
 
     /// The latest wine-uwp and Pogue releases, in the background.
     fn start_checks(&mut self) {
-        // a wine-uwp checkout built again since its runner was made: made again now, games' prefixes with it, while
-        // the update overlay keeps games from starting (else the first game start would do it, with no word why)
+        // a wine-uwp checkout built again since its runner was made: made again now (games' prefixes with it if
+        // Settings asks), while the update overlay keeps games from starting
         if self.runtime_job.is_none() && self.rt.dev_stale() {
             let rt = self.rt.clone();
             let title = "Updating wine-uwp from your build".to_string();
