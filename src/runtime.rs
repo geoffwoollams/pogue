@@ -243,22 +243,48 @@ impl Runtime {
     }
 
     /// Stage a checkout's build as a runner (its scripts/make-runner.sh), when the build is newer than the staged one.
+    /// Waits for running games before it replaces the runner there.
     pub fn stage_dev(&self, ctx: &Ctx) -> Result<(), String> {
+        self.stage_dev_inner(ctx, false)
+    }
+
+    /// The same while Pogue stays usable (a job of its own thread): the runner is made beside the one there, which
+    /// games keep starting on, and put in place once no game and no queued job is running.
+    pub fn stage_dev_in_background(&self, ctx: &Ctx) -> Result<(), String> {
+        self.stage_dev_inner(ctx, true)
+    }
+
+    fn stage_dev_inner(&self, ctx: &Ctx, background: bool) -> Result<(), String> {
         let Some(d) = &self.dev else { return Ok(()) };
         if !self.dev_stale() {
             return Ok(());
         }
         let stamp = build_stamp(d);
-        ctx.step(format!("Making a runner from the build in {}", d.display()));
-        crate::play::wait_until_idle(ctx);
         let parent = self.root.parent().ok_or("bad runner folder")?;
+        let name = self.root.file_name().ok_or("bad runner folder")?.to_string_lossy().to_string();
         std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
-        let mut cmd = Command::new("bash");
-        util::restore_env(&mut cmd);
-        cmd.arg(d.join("scripts/make-runner.sh")).arg(parent).arg("dev");
-        ctx.run_ok(&mut cmd, "make-runner.sh")?;
-        std::fs::write(self.root.join(".staged"), format!("{stamp}\n")).map_err(|e| e.to_string())?;
-        update_prefixes(ctx, self);
+        remove_leftovers(&name);
+        let staging = parent.join(format!(".{name}.new.{}", std::process::id()));
+        ctx.step(format!("Making a runner from the build in {}", d.display()));
+        let result: Result<(UpdateLock, bool), String> = (|| {
+            let mut cmd = Command::new("bash");
+            util::restore_env(&mut cmd);
+            cmd.arg(d.join("scripts/make-runner.sh")).arg(parent).arg(staging.file_name().unwrap());
+            ctx.run_ok(&mut cmd, "make-runner.sh")?;
+            std::fs::write(staging.join(".staged"), format!("{stamp}\n")).map_err(|e| e.to_string())?;
+            let lock = swap_lock(ctx, self, background);
+            if !self.dev_stale() {
+                // another copy of Pogue (a game's launcher, say) made it while this one did
+                return Ok((lock, false));
+            }
+            replace_dir(ctx, &staging, &self.root, &parent.join(format!(".{name}.old")))?;
+            Ok((lock, true))
+        })();
+        let _ = std::fs::remove_dir_all(&staging);
+        let (_lock, swapped) = result?;
+        if swapped {
+            update_prefixes(ctx, self);
+        }
         Ok(())
     }
 
@@ -354,7 +380,7 @@ fn install_inner(ctx: &Ctx, kind: RunnerKind, rel: &github::Release, background:
         ctx.ui(crate::jobs::UiEvent::RuntimeReady);
         return Ok(format!("{} {tag} is installed", kind.asset_name()));
     }
-    remove_leftovers(kind);
+    remove_leftovers(kind.key());
     let replacing = rt.installed();
     let asset = rel.asset(kind.asset()).ok_or_else(|| format!("wine-uwp {tag} has no {}", kind.asset()))?;
     let sum = rel.asset(&format!("{}.sha256", kind.asset())).ok_or_else(|| format!("wine-uwp {tag} has no checksum for {}", kind.asset()))?;
@@ -394,17 +420,7 @@ fn install_inner(ctx: &Ctx, kind: RunnerKind, rel: &github::Release, background:
             // another copy of Pogue (a game's launcher, say) installed it while this one downloaded
             return Ok((lock, false));
         }
-        let old = parent.join(format!(".{}.old", kind.key()));
-        let _ = std::fs::remove_dir_all(&old);
-        if rt.root.exists() {
-            std::fs::rename(&rt.root, &old).map_err(|e| format!("couldn't move the old runner aside: {e}"))?;
-        }
-        if let Err(e) = std::fs::rename(top, &rt.root) {
-            let _ = std::fs::rename(&old, &rt.root);
-            return Err(format!("couldn't put the new runner in place: {e}"));
-        }
-        ctx.step("Removing the old runner");
-        let _ = std::fs::remove_dir_all(&old);
+        replace_dir(ctx, top, &rt.root, &parent.join(format!(".{}.old", kind.key())))?;
         Ok((lock, true))
     })();
     let _ = std::fs::remove_dir_all(&staging);
@@ -417,13 +433,29 @@ fn install_inner(ctx: &Ctx, kind: RunnerKind, rel: &github::Release, background:
     Ok(format!("{} {tag} is installed", kind.asset_name()))
 }
 
-/// Downloads and unpacked runners left by a copy of Pogue that stopped (or restarted into a new version) part way.
-fn remove_leftovers(kind: RunnerKind) {
+/// Put the runner made in `new` in place of the one in `root` (moved aside to `old` first, then removed).
+fn replace_dir(ctx: &Ctx, new: &Path, root: &Path, old: &Path) -> Result<(), String> {
+    let _ = std::fs::remove_dir_all(old);
+    if root.exists() {
+        std::fs::rename(root, old).map_err(|e| format!("couldn't move the old runner aside: {e}"))?;
+    }
+    if let Err(e) = std::fs::rename(new, root) {
+        let _ = std::fs::rename(old, root);
+        return Err(format!("couldn't put the new runner in place: {e}"));
+    }
+    ctx.step("Removing the old runner");
+    let _ = std::fs::remove_dir_all(old);
+    Ok(())
+}
+
+/// Downloads and runners made or unpacked by a copy of Pogue that stopped (or restarted into a new version) part way.
+/// `name`: the runner's folder name (normal, gecko, 64only, dev).
+fn remove_leftovers(name: &str) {
     let dead = |name: &str, prefix: &str| {
         name.strip_prefix(prefix).and_then(|pid| pid.parse::<i32>().ok())
             .is_some_and(|pid| pid > 0 && unsafe { libc::kill(pid, 0) } != 0)
     };
-    for (dir, prefix) in [(paths::gui_cache(), "runner-download.".to_string()), (paths::runners(), format!(".{}.new.", kind.key()))] {
+    for (dir, prefix) in [(paths::gui_cache(), "runner-download.".to_string()), (paths::runners(), format!(".{name}.new."))] {
         for e in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
             if dead(&e.file_name().to_string_lossy(), &prefix) {
                 let p = e.path();
