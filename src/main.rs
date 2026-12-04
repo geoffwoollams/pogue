@@ -41,6 +41,8 @@ Usage:
   wine-uwp-gui --run PACKAGE-NAME  start an app set up with wine-uwp, keeping its play time (what launchers and
                                    Steam shortcuts run); or a game from elsewhere by its id (steam:<appid>,
                                    lutris:<slug>, heroic:..., bottles:..., win:<id>)
+  wine-uwp-gui --stop PACKAGE-NAME stop a game started with --run, as the library's Stop does: it is killed if it
+                                   hasn't closed after 10 seconds
   wine-uwp-gui --install-self      add Pogue to the applications menu (Games) and open package files with it
   wine-uwp-gui --uninstall-self    remove it from the menu again (games and wine-uwp stay)
   wine-uwp-gui --update-wine-uwp   install or update the wine-uwp runners now, in the terminal
@@ -78,6 +80,18 @@ fn main() {
             }
             "--help" | "-h" => {
                 print!("{HELP}");
+                return;
+            }
+            "--stop" => {
+                // stop a game as the library's Stop does (and kill it if it doesn't close), then return
+                let Some(key) = args.next() else {
+                    eprintln!("usage: wine-uwp-gui --stop <package name>");
+                    std::process::exit(2);
+                };
+                if !play::stop_and_wait(&key) {
+                    eprintln!("{key} isn't running");
+                    std::process::exit(1);
+                }
                 return;
             }
             "--install-self" => {

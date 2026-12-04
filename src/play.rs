@@ -2,8 +2,11 @@
 //!
 //! Every start goes through `wine-uwp-gui --run <package>`, from the library, a launcher or Steam alike. That process
 //! starts the runner's Wine on the app in a process group of its own, writes a running marker (~/.local/share/wine-uwp-gui/play/<key>.running,
-//! holding its pid) and, when the game exits, adds the session to the app's play record. Stopping a game is a SIGTERM
-//! to that process, which stops the game's process group and the prefix's wineserver, then records the time.
+//! holding its pid, start time and, once Wine is started, the game's process group, prefix and wineserver) and, when the
+//! game exits, adds the session to the app's play record. Stopping a game is a SIGTERM to that process, which stops the
+//! game's process group and the prefix's wineserver, then records the time; a game that hasn't closed after
+//! STOP_GRACE is killed from the marker (process group, wineserver -k, the --run process) and recorded as stopped.
+//! A marker whose process is gone, or isn't a Pogue --run process any more (a pid used again), is removed.
 use crate::apps::App;
 use crate::runtime::Runtime;
 use crate::{paths, util};
@@ -47,15 +50,82 @@ fn alive(pid: i32) -> bool {
     pid > 0 && unsafe { libc::kill(pid, 0) } == 0
 }
 
-/// The pid of the --run process of a running game, if it is running.
-pub fn running(key: &str) -> Option<i32> {
-    let pid: i32 = std::fs::read_to_string(marker_path(key)).ok()?.trim().parse().ok()?;
-    if alive(pid) {
-        Some(pid)
-    } else {
-        let _ = std::fs::remove_file(marker_path(key));
-        None
+/// How long Stop lets a game close by itself before killing it.
+pub const STOP_GRACE: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// A running marker: the --run process, when it started, and what to kill if it doesn't stop.
+#[derive(Default, Clone, Debug, PartialEq)]
+pub struct Marker {
+    pub pid: i32,
+    pub start: u64,
+    pub pgid: i32,
+    pub prefix: Option<PathBuf>,
+    pub wineserver: Option<PathBuf>,
+}
+
+impl Marker {
+    /// `key=value` lines; a marker from before them is the pid alone.
+    pub fn parse(text: &str) -> Option<Marker> {
+        let mut m = Marker::default();
+        for line in text.lines().map(str::trim).filter(|l| !l.is_empty()) {
+            match line.split_once('=') {
+                Some(("pid", v)) => m.pid = v.trim().parse().ok()?,
+                Some(("start", v)) => m.start = v.trim().parse().unwrap_or(0),
+                Some(("pgid", v)) => m.pgid = v.trim().parse().unwrap_or(0),
+                Some(("prefix", v)) if !v.is_empty() => m.prefix = Some(PathBuf::from(v)),
+                Some(("wineserver", v)) if !v.is_empty() => m.wineserver = Some(PathBuf::from(v)),
+                Some(_) => {}
+                None => m.pid = line.parse().ok()?,
+            }
+        }
+        (m.pid > 0).then_some(m)
     }
+
+    fn text(&self) -> String {
+        let mut t = format!("pid={}\nstart={}\npgid={}\n", self.pid, self.start, self.pgid);
+        if let Some(p) = &self.prefix {
+            t += &format!("prefix={}\n", p.display());
+        }
+        if let Some(w) = &self.wineserver {
+            t += &format!("wineserver={}\n", w.display());
+        }
+        t
+    }
+}
+
+/// Whether `pid` is a Pogue --run process (and not some other program given the pid of one that ended).
+fn is_run_process(pid: i32) -> bool {
+    if !alive(pid) {
+        return false;
+    }
+    match std::fs::read(format!("/proc/{pid}/cmdline")) {
+        Ok(cmdline) => cmdline.split(|b| *b == 0).any(|a| a == b"--run"),
+        Err(_) => true,   // no /proc to ask: the pid alone
+    }
+}
+
+fn read_marker(key: &str) -> Option<Marker> {
+    Marker::parse(&std::fs::read_to_string(marker_path(key)).ok()?)
+}
+
+/// The pid of the --run process of a running game, if it is running; a marker left by one that isn't is removed.
+pub fn running(key: &str) -> Option<i32> {
+    let path = marker_path(key);
+    if !path.exists() {
+        return None;
+    }
+    match read_marker(key) {
+        Some(m) if is_run_process(m.pid) => Some(m.pid),
+        _ => {
+            let _ = std::fs::remove_file(path);
+            None
+        }
+    }
+}
+
+/// Remove every running marker whose game isn't running (Pogue's start, after a crash or a reboot).
+pub fn clear_stale_markers() {
+    let _ = all_running();
 }
 
 /// The keys of every game running now.
@@ -74,11 +144,57 @@ pub fn all_running() -> Vec<String> {
     out
 }
 
-/// Ask a running game to stop.
+/// Ask a running game to stop; if it hasn't after STOP_GRACE, kill it (from a thread: Stop doesn't wait).
 pub fn stop(key: &str) {
-    if let Some(pid) = running(key) {
-        unsafe { libc::kill(pid, libc::SIGTERM) };
+    let key = key.to_string();
+    std::thread::spawn(move || { stop_and_wait(&key); });
+}
+
+/// Stop a game and wait until it has: SIGTERM to its --run process, and after STOP_GRACE everything killed.
+/// Returns whether a game was running.
+pub fn stop_and_wait(key: &str) -> bool {
+    let Some(pid) = running(key) else { return false };
+    unsafe { libc::kill(pid, libc::SIGTERM) };
+    let until = std::time::Instant::now() + STOP_GRACE;
+    while std::time::Instant::now() < until {
+        if running(key) != Some(pid) {
+            return true;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(250));
     }
+    if running(key) == Some(pid) {
+        force_stop(key);
+    }
+    true
+}
+
+/// Kill a game that didn't stop: its process group, its prefix's wineserver, the --run process; then record the
+/// session as stopped and remove the marker.
+pub fn force_stop(key: &str) {
+    let Some(m) = read_marker(key) else { return };
+    if m.pgid > 0 {
+        unsafe { libc::kill(-m.pgid, libc::SIGKILL) };
+    }
+    if let (Some(ws), Some(prefix)) = (&m.wineserver, &m.prefix) {
+        let mut c = Command::new(ws);
+        util::restore_env(&mut c);
+        let _ = c.arg("-k").env("WINEPREFIX", prefix).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
+    }
+    if is_run_process(m.pid) {
+        unsafe { libc::kill(m.pid, libc::SIGKILL) };
+    }
+    let mut r = record(key);
+    if m.start > 0 {
+        r.seconds += util::now().saturating_sub(m.start);
+        r.last_played = m.start;
+        r.sessions += 1;
+    }
+    r.last_exit = Some(128 + libc::SIGKILL);
+    r.last_crash = None;
+    r.last_error = None;
+    r.last_stopped = true;
+    save_record(key, &r);
+    let _ = std::fs::remove_file(marker_path(key));
 }
 
 /// Start a game from the GUI: a detached `--run` process, so it keeps running (and keeps time) if the GUI closes.
@@ -134,13 +250,15 @@ pub fn begin(key: &str, title: &str) -> Result<Session, Outcome> {
         return Err(Outcome { exit: 1, seconds: 0, stopped: false, log: None, crash: None,
                              error: Some(format!("{title} is already running (process {pid})")) });
     }
-    let _ = std::fs::write(marker_path(key), format!("{}\n", std::process::id()));
+    let start = util::now();
+    let marker = Marker { pid: std::process::id() as i32, start, ..Default::default() };
+    let _ = util::write_atomic(&marker_path(key), marker.text().as_bytes());
     unsafe {
         libc::signal(libc::SIGTERM, on_term as libc::sighandler_t);
         libc::signal(libc::SIGINT, on_term as libc::sighandler_t);
         libc::signal(libc::SIGHUP, on_term as libc::sighandler_t);
     }
-    Ok(Session { key: key.to_string(), start: util::now() })
+    Ok(Session { key: key.to_string(), start })
 }
 
 /// Stop was asked for (SIGTERM from the library, or the terminal's Ctrl+C).
@@ -149,6 +267,13 @@ pub fn stop_requested() -> bool {
 }
 
 impl Session {
+    /// Wine (or the launcher) is started, in process group `pgid`: what Stop kills if the game doesn't close.
+    pub fn started(&self, pgid: i32, prefix: Option<&std::path::Path>, wineserver: Option<PathBuf>) {
+        let m = Marker { pid: std::process::id() as i32, start: self.start, pgid,
+                         prefix: prefix.map(|p| p.to_path_buf()), wineserver };
+        let _ = util::write_atomic(&marker_path(&self.key), m.text().as_bytes());
+    }
+
     /// The game ended: add the session to its play record and remove the running marker.
     pub fn finish(self, exit: i32, stopped: bool, log: Option<PathBuf>, crash: Option<PathBuf>, error: Option<String>) -> Outcome {
         let seconds = util::now().saturating_sub(self.start);
@@ -233,6 +358,7 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
         Err(e) => return session.failed(127, format!("couldn't start Wine: {e}"), Some(log)),
     };
     let pgid = child.id() as i32;
+    session.started(pgid, Some(&app.prefix), Some(rt.wine_bin().join("wineserver")));
     let mut stopped = false;
     let status = loop {
         if stop_requested() && !stopped {
@@ -438,5 +564,29 @@ pub fn wait_until_idle(ctx: &crate::jobs::Ctx) {
             said = true;
         }
         std::thread::sleep(std::time::Duration::from_secs(2));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn marker_formats() {
+        assert_eq!(Marker::parse("1234\n"), Some(Marker { pid: 1234, ..Default::default() }));
+        let m = Marker { pid: 42, start: 1700000000, pgid: 43, prefix: Some("/p/x".into()), wineserver: Some("/w/wineserver".into()) };
+        assert_eq!(Marker::parse(&m.text()), Some(m));
+        assert_eq!(Marker::parse("pid=0\n"), None);
+        assert_eq!(Marker::parse(""), None);
+        assert_eq!(Marker::parse("garbage\n"), None);
+        assert_eq!(Marker::parse("pid=7\nfuture=1\n").map(|m| m.pid), Some(7));
+    }
+
+    #[test]
+    fn run_process_check() {
+        // this test binary is alive but isn't a --run process; a pid that doesn't exist isn't either
+        assert!(!is_run_process(std::process::id() as i32));
+        assert!(!is_run_process(i32::MAX));
+        assert!(!is_run_process(0));
     }
 }
