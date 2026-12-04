@@ -116,6 +116,8 @@ pub enum Pick {
     FrameworkFile(String),
     FrameworkFolder(String),
     RuntimeFolder,
+    /// A picture for the Xbox Live gamer picture.
+    Gamerpic,
     InstalledFolder(iso::Installed),
     /// Where to export an app (version), by its id, with the choices made in the export dialog.
     ExportFolder { id: String, saves: bool, block_net: bool },
@@ -192,6 +194,8 @@ pub struct Gui {
     /// The Windows game whose options the sidebar edits: its id and settings.
     win_edit: Option<(String, crate::wingames::WinGame)>,
     in_steam: HashMap<String, bool>,
+    /// The programs (.exe) in each game's package folder, for its Options' "Program to start".
+    pub(super) exe_lists: HashMap<PathBuf, Vec<String>>,
     runtime_job: Option<(usize, String)>,
     /// A wine-uwp update downloading while Pogue stays usable; put in place once no game or other job is running.
     bg_runtime_job: Option<usize>,
@@ -220,6 +224,8 @@ pub struct Gui {
     pad_view: bool,
     /// Steps of zoom the controller's shoulder buttons asked for since the last frame.
     pad_zoom: i32,
+    /// Sections to move by in the settings window: a controller's shoulder buttons, Ctrl+Tab.
+    pub(super) settings_step: i32,
     /// The grid's columns as last drawn, for moving up and down; scroll the selected game into view on the next frame.
     grid_cols: usize,
     /// The top bar as last drawn: Down from a control in it goes back to the games.
@@ -335,6 +341,7 @@ impl Gui {
             options: None,
             win_edit: None,
             in_steam: HashMap::new(),
+            exe_lists: HashMap::new(),
             runtime_job: None,
             bg_runtime_job: None,
             self_update_job: None,
@@ -351,6 +358,7 @@ impl Gui {
             pad_menu: false,
             pad_view: false,
             pad_zoom: 0,
+            settings_step: 0,
             grid_cols: 1,
             top_rect: egui::Rect::NOTHING,
             content_rect: egui::Rect::NOTHING,
@@ -384,6 +392,14 @@ impl Gui {
         gui.reload_apps(None);
         for f in files {
             gui.open_path(f);
+        }
+        // for testing: open Settings at a section (POGUE_TEST_SETTINGS=0..5)
+        if let Some(section) = std::env::var("POGUE_TEST_SETTINGS").ok().and_then(|v| v.parse::<usize>().ok()) {
+            gui.dialog = Some(Dialog::Settings {
+                custom: gui.settings.custom_runtime.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_default(),
+                use_custom: gui.settings.custom_runtime.is_some(),
+                section: section.min(dialogs::SECTIONS.len() - 1),
+            });
         }
         gui
     }
@@ -450,7 +466,7 @@ impl Gui {
         *checks.lock().unwrap() = Checks::default();
         std::thread::spawn(move || {
             if managed {
-                let r = crate::github::latest_release(runtime::REPO);
+                let r = crate::github::newest_release(runtime::REPO);
                 checks.lock().unwrap().runtime = Some(r);
                 wake();
             }
@@ -628,7 +644,7 @@ impl Gui {
         }
         self.jobs.queue(download_title(kind), move |ctx| {
             ctx.step("Looking for the latest wine-uwp release");
-            let rel = crate::github::latest_release(runtime::REPO)?;
+            let rel = crate::github::newest_release(runtime::REPO)?;
             runtime::install(ctx, kind, &rel)
         });
     }
@@ -1030,6 +1046,8 @@ impl Gui {
                 Pick::Folder | Pick::AddVersionFolder => rfd::FileDialog::new().set_title("Choose the folder with AppxManifest.xml").set_directory(&home).pick_folder(),
                 Pick::FrameworkFolder(_) => rfd::FileDialog::new().set_title("Choose a folder of framework packages").set_directory(&home).pick_folder(),
                 Pick::RuntimeFolder => rfd::FileDialog::new().set_title("Choose a wine-uwp folder").set_directory(&home).pick_folder(),
+                Pick::Gamerpic => rfd::FileDialog::new().add_filter("Pictures", &["png", "PNG", "jpg", "JPG", "jpeg", "JPEG", "bmp", "BMP"])
+                    .set_title("Choose your profile picture").set_directory(home.join("Pictures")).pick_file(),
                 Pick::InstalledFolder(i) => rfd::FileDialog::new().set_title("Choose the installed game's folder (with AppxManifest.xml)").set_directory(i.prefix.join("drive_c")).pick_folder(),
                 Pick::ExportAppx { file_name, .. } => rfd::FileDialog::new().add_filter("App package", &["appx"]).set_title("Save the package as")
                     .set_directory(&home).set_file_name(file_name).save_file(),
@@ -1068,6 +1086,14 @@ impl Gui {
                     *custom = path.to_string_lossy().to_string();
                 }
             }
+            Pick::Gamerpic => match crate::settings::import_gamerpic(&path) {
+                Ok(p) => {
+                    self.ctx.forget_image(&file_uri(&p));
+                    self.settings.gamerpic = Some(p);
+                    self.settings.save();
+                }
+                Err(e) => self.banner(Level::Warning, e),
+            },
             Pick::InstalledFolder(i) => match install::find_manifest_dir(&path).and_then(|d| install::inspect_folder(&d).map(|info| (d, info))) {
                 Some((dir, info)) => {
                     let mut i = i;
@@ -1574,6 +1600,7 @@ impl Gui {
                         self.dialog = Some(Dialog::Settings {
                             custom: self.settings.custom_runtime.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_default(),
                             use_custom: self.settings.custom_runtime.is_some(),
+                            section: 0,
                         });
                     }
                     let r = ui.button("⟳").on_hover_text("Read the library again");
@@ -1939,7 +1966,7 @@ pub fn text_nav_with(ui: &egui::Ui, resp: &egui::Response, text: &str, own_down:
     ui.ctx().data_mut(|d| d.insert_temp(resp.id, TextInfo { len, first_line_end, last_line_start, own_down }));
 }
 
-const FOCUS_MOVED: &str = "focus_moved";
+pub(super) const FOCUS_MOVED: &str = "focus_moved";
 
 /// Scroll areas the arrows go through have drag_to_scroll off: its drag area takes the keyboard focus (egui's
 /// Sense::drag is focusable), an invisible stop between their controls.

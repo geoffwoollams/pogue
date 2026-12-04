@@ -450,6 +450,16 @@ fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, Stri
         return Err(format!("{} is a 32-bit game and the 64-bit-only runner can't run it: download the standard runner in Settings", app.title()));
     }
     let (_, exe) = crate::uwp::package_info(rt, &app.app_dir)?;
+    // the program chosen in the game's Options instead of the manifest's
+    let exe = match crate::apps::AppOptions::load_with_defaults(&app.settings_file, false, false).exe {
+        Some(e) => {
+            if !app.app_dir.join(e.replace('\\', "/")).is_file() {
+                return Err(format!("{e}, chosen in {}'s Options to start instead of {exe}, isn't in its package any more", app.title()));
+            }
+            e
+        }
+        None => exe,
+    };
     // a Wine update of the prefix puts the MUI time zone names back, which breaks IL2CPP apps
     let _ = crate::uwp::strip_timezone_mui(rt, &app.prefix);
     crate::uwp::gecko_prefix(rt, &app.prefix);
@@ -467,6 +477,12 @@ fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, Stri
     if let Some(o) = open {
         // the file or link the app was asked to open (a file type it registered): Wine passes it to the app's Activated
         env.env("UWP_OPEN_FILE", o);
+    }
+    // the player: name, picture and parental controls (Settings' Xbox Live), which a game's own settings can still change
+    for (k, v) in crate::settings::Settings::load().xbox_env() {
+        if std::env::var_os(k).is_none() {
+            env.env(k, v);
+        }
     }
     for (k, v) in crate::export::defaults_vars(rt, &app.name) {
         if std::env::var_os(&k).is_none() {
