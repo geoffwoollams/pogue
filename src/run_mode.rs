@@ -153,7 +153,7 @@ impl eframe::App for ErrorWindow {
                     }
                 }
                 if ui.button("Open Pogue").clicked() {
-                    if let Ok(exe) = std::env::current_exe() {
+                    if let Some(exe) = crate::selfinstall::exe_path() {
                         let _ = std::process::Command::new(exe).spawn();
                     }
                     ctx.send_viewport_cmd(egui::ViewportCommand::Close);
