@@ -1,5 +1,5 @@
 //! "Export to .appx": an app's package folder packed again into one package file, with the framework packages it
-//! uses (VCLibs, .NET Native, WinUI ...) inside it in `redist/`, where wine-uwp's setup-prefix.sh imports them from on
+//! uses (VCLibs, .NET Native, WinUI ...) inside it in `redist/`, where UWP Launcher's set-up (and wine-uwp's) imports them from on
 //! install. So the file sets the game up again on another computer, or after an uninstall, with no downloads.
 //!
 //! The package is laid out as MakeAppx makes one: each 64 KiB block of a file is deflated on its own (so blocks are

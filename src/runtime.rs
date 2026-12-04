@@ -1,153 +1,422 @@
-//! wine-uwp itself: the managed copy (~/.local/share/wine-uwp-gui/wine-uwp), or a folder the user chose.
+//! wine-uwp's Wine: the runners UWP Launcher downloads, or a folder of the user's own.
 //!
-//! The managed copy is GitHub's source archive of a release tag (scripts/ and apps/, no git needed) with that tag's
-//! binary release unpacked into its build/ by its own fetch-release.sh. It keeps one path across updates, because
-//! launchers made by setup-prefix.sh name it.
+//! Each wine-uwp release has three runners (scripts/make-runner.sh in wine-uwp), each a folder with bin/wine, lib/wine,
+//! share/wine and share/wine/uwp (uwptool.py, the apps' defaults and the `runner` marker):
+//! - wine-uwp-runner: 64-bit and 32-bit apps, no Wine Gecko (web views stay empty), the default;
+//! - wine-uwp-runner-gecko: the same with Wine Gecko (WebView, WebView2, casual games' ads);
+//! - wine-uwp-runner-64only: 64-bit apps only, the smallest.
+//!
+//! Each type is kept in a folder of its own, ~/.local/share/wine-uwp-gui/runners/<normal|gecko|64only>, with the release
+//! tag in INSTALLED_TAG; any of them may be installed. Settings choose the default, and a game may use another type.
+//!
+//! A folder of the user's own (WINE_UWP_DIR, or Settings) is either a runner folder (bin/wine and share/wine/uwp), used
+//! as it is, or a wine-uwp checkout with its own build (build/wine-root and scripts/): its build is staged as a runner in
+//! runners/dev by the checkout's own scripts/make-runner.sh (again whenever the build is newer), and its scripts/uwptool.py
+//! and apps/ are used straight from the checkout.
 use crate::jobs::Ctx;
 use crate::settings::Settings;
 use crate::{github, paths, util};
+use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 pub const REPO: &str = "geoffwoollams/wine-uwp";
 
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug, Default, Hash, PartialOrd, Ord)]
+pub enum RunnerKind {
+    /// wine-uwp-runner: 64-bit and 32-bit apps, without Wine Gecko.
+    #[default]
+    Normal,
+    /// wine-uwp-runner-gecko: with Wine Gecko, for web views.
+    Gecko,
+    /// wine-uwp-runner-64only: 64-bit apps only, without Wine Gecko.
+    Only64,
+}
+
+impl RunnerKind {
+    pub const ALL: [RunnerKind; 3] = [RunnerKind::Normal, RunnerKind::Gecko, RunnerKind::Only64];
+
+    /// Its folder under runners/, and its name in a game's settings file (UWP_RUNNER=...).
+    pub fn key(self) -> &'static str {
+        match self {
+            RunnerKind::Normal => "normal",
+            RunnerKind::Gecko => "gecko",
+            RunnerKind::Only64 => "64only",
+        }
+    }
+    pub fn from_key(s: &str) -> Option<RunnerKind> {
+        RunnerKind::ALL.into_iter().find(|k| k.key() == s.trim())
+    }
+    /// The release asset.
+    pub fn asset(self) -> &'static str {
+        match self {
+            RunnerKind::Normal => "wine-uwp-runner-x86_64.tar.xz",
+            RunnerKind::Gecko => "wine-uwp-runner-gecko-x86_64.tar.xz",
+            RunnerKind::Only64 => "wine-uwp-runner-64only-x86_64.tar.xz",
+        }
+    }
+    pub fn label(self) -> &'static str {
+        match self {
+            RunnerKind::Normal => "Standard",
+            RunnerKind::Gecko => "With web views (Wine Gecko)",
+            RunnerKind::Only64 => "64-bit only",
+        }
+    }
+    pub fn about(self) -> &'static str {
+        match self {
+            RunnerKind::Normal => "64-bit and 32-bit games. Web views (in-game browsers, casual games' ads) stay empty.",
+            RunnerKind::Gecko => "The standard runner plus Wine Gecko, for games with web views (WebView, WebView2, ads). About 210 MB more.",
+            RunnerKind::Only64 => "64-bit games only, without web views: the smallest.",
+        }
+    }
+    pub fn dir(self) -> PathBuf {
+        paths::runners().join(self.key())
+    }
+    pub fn installed(self) -> bool {
+        Runtime::runner(self).installed()
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct Runtime {
+    /// The Wine: bin/wine, lib/wine, share/wine (share/wine/uwp in a runner).
+    pub root: PathBuf,
+    /// A runner UWP Launcher downloaded and keeps up to date.
+    pub kind: Option<RunnerKind>,
+    /// A wine-uwp checkout: its scripts/uwptool.py and apps/ are used, and its build is staged into `root`.
+    pub dev: Option<PathBuf>,
+    /// The folder to show: the runner's, or the user's own.
     pub dir: PathBuf,
-    pub managed: bool,
 }
 
 impl Runtime {
+    /// The default runner (Settings), or the user's own folder.
     pub fn current(settings: &Settings) -> Runtime {
-        if let Some(dir) = std::env::var_os("WINE_UWP_DIR").map(PathBuf::from).or_else(|| settings.custom_runtime.clone()) {
-            return Runtime { dir, managed: false };
+        Runtime::choose(settings, None)
+    }
+
+    /// The runner for a game that asks for `want` (its own choice, or None for the default): the user's own folder when
+    /// one is set (it is used for every game), else `want` when installed, else the default, else any runner installed.
+    /// With none installed, the default (not installed: UWP Launcher downloads it).
+    pub fn choose(settings: &Settings, want: Option<RunnerKind>) -> Runtime {
+        if let Some(dir) = custom_dir(settings) {
+            return Runtime::custom(&dir);
         }
-        Runtime { dir: paths::managed_runtime(), managed: true }
-    }
-
-    pub fn script(&self, name: &str) -> PathBuf {
-        self.dir.join("scripts").join(name)
-    }
-
-    /// A wine-uwp script, run with bash, with launchers it makes pointing at UWP Launcher's --run.
-    pub fn command(&self, script: &str) -> Command {
-        self.command_in(None, script)
-    }
-
-    /// The same for a version kept ready beside the first: in its own wine-uwp data folder and prefix.
-    pub fn command_in(&self, home: Option<&Path>, script: &str) -> Command {
-        let mut c = Command::new("bash");
-        if let Some(h) = home {
-            c.env("UWP_DATA_DIR", h).env("UWP_PREFIX", h.join("prefix"));
+        let order = want.into_iter().chain(std::iter::once(settings.default_runner)).chain(RunnerKind::ALL);
+        for k in order {
+            if k.installed() {
+                return Runtime::runner(k);
+            }
         }
-        util::restore_env(&mut c);
-        c.arg(self.script(script));
-        c.env("UWP_LAUNCHER_EXEC", format!("{} --run", util::desktop_quote(&paths::launcher_exe().to_string_lossy())));
-        c
+        Runtime::runner(settings.default_runner)
     }
 
-    pub fn build_dir(&self) -> PathBuf {
-        std::env::var_os("UWP_BUILD_DIR").map(PathBuf::from).unwrap_or_else(|| self.dir.join("build"))
+    pub fn runner(kind: RunnerKind) -> Runtime {
+        Runtime { root: kind.dir(), kind: Some(kind), dev: None, dir: kind.dir() }
     }
+
+    /// A folder of the user's own: a runner folder, or a wine-uwp checkout (staged as a runner in runners/dev).
+    pub fn custom(dir: &Path) -> Runtime {
+        if dir.join("bin/wine").is_file() || !is_checkout(dir) {
+            return Runtime { root: dir.to_path_buf(), kind: None, dev: None, dir: dir.to_path_buf() };
+        }
+        Runtime { root: paths::runners().join("dev"), kind: None, dev: Some(dir.to_path_buf()), dir: dir.to_path_buf() }
+    }
+
+    /// UWP Launcher downloads and updates it.
+    pub fn managed(&self) -> bool {
+        self.kind.is_some()
+    }
+
     pub fn wine_bin(&self) -> PathBuf {
-        self.build_dir().join("wine-root/usr/local/bin")
+        self.root.join("bin")
+    }
+    pub fn wine(&self) -> PathBuf {
+        self.root.join("bin/wine")
+    }
+    /// wine-uwp's helper: the runner's copy, or the checkout's.
+    pub fn tool(&self) -> PathBuf {
+        match &self.dev {
+            Some(d) => d.join("scripts/uwptool.py"),
+            None => self.root.join("share/wine/uwp/uwptool.py"),
+        }
+    }
+    /// The apps' defaults (apps/<package>.defaults, which Wine reads itself) and, in a checkout, their .conf files.
+    pub fn apps_dir(&self) -> PathBuf {
+        match &self.dev {
+            Some(d) => d.join("apps"),
+            None => self.root.join("share/wine/uwp/apps"),
+        }
     }
 
+    /// A Wine and the helper are both there. (A checkout's runner may still need staging: see `dev_stale`.)
+    pub fn installed(&self) -> bool {
+        if let Some(d) = &self.dev {
+            return d.join("build/wine-root/usr/local/bin/wine").is_file() && self.tool().is_file();
+        }
+        self.wine().is_file() && self.tool().is_file()
+    }
+
+    /// This Wine has Wine Gecko: web views work.
+    pub fn has_gecko(&self) -> bool {
+        self.root.join("share/wine/gecko").is_dir()
+    }
+    /// This Wine runs 32-bit programs.
+    pub fn has_32bit(&self) -> bool {
+        self.root.join("lib/wine/i386-windows/ntdll.dll").is_file()
+    }
     /// This Wine build has a DLL of its own (mrt100.dll since wine-uwp 11.23-uwp12), so it isn't needed from Windows.
     pub fn has_builtin(&self, dll: &str) -> bool {
-        self.wine_bin().join("../lib/wine/x86_64-windows").join(dll).is_file()
+        self.root.join("lib/wine/x86_64-windows").join(dll).is_file()
     }
 
-    /// Scripts and a Wine build are both there.
-    pub fn installed(&self) -> bool {
-        self.script("run-app.sh").is_file() && self.wine_bin().join("wine").is_file()
-    }
-
-    /// Has the scripts this version of UWP Launcher drives (wine-uwp 11.22-uwp6 and later).
-    pub fn supports_gui(&self) -> bool {
-        self.script("list-apps.sh").is_file() && self.script("remove-app.sh").is_file()
-    }
-
-    /// The release tag the managed copy came from.
+    /// The release tag a downloaded runner came from.
     pub fn installed_tag(&self) -> Option<String> {
-        std::fs::read_to_string(self.dir.join("INSTALLED_TAG")).ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty())
+        std::fs::read_to_string(self.root.join("INSTALLED_TAG")).ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty())
     }
 
-    /// What `wine --version` would say, from the build's VERSION file (a release) or the managed tag.
+    /// The version for showing: the release tag, or what this Wine reports ("wine-11.23-uwp12" is shown as 11.23-uwp12).
     pub fn version(&self) -> Option<String> {
-        std::fs::read_to_string(self.build_dir().join("VERSION")).ok().map(|s| s.trim().to_string()).or_else(|| self.installed_tag())
+        self.installed_tag()
     }
-
-    /// The version for showing: the release's VERSION file, the managed tag, or what this Wine build reports
-    /// (a source build: "wine-11.22-uwp5" is shown as 11.22-uwp5).
     pub fn wine_version(&self) -> Option<String> {
         if let Some(v) = self.version() {
             return Some(v);
         }
-        if !self.installed() {
+        let wine = if let Some(d) = &self.dev { d.join("build/wine-root/usr/local/bin/wine") } else { self.wine() };
+        if !wine.is_file() {
             return None;
         }
-        let out = Command::new(self.wine_bin().join("wine")).arg("--version").stdin(std::process::Stdio::null()).output().ok()?;
+        let out = Command::new(wine).arg("--version").stdin(Stdio::null()).output().ok()?;
         let v = String::from_utf8_lossy(&out.stdout).trim().trim_start_matches("wine-").to_string();
         (!v.is_empty()).then_some(v)
     }
 
+    /// `python3 -I uwptool.py`, ready for its arguments.
+    pub fn python(&self) -> Command {
+        let mut c = Command::new("python3");
+        c.arg("-I").arg(self.tool());
+        c
+    }
+
+    /// Wine's environment for a prefix: the runner first on PATH, and in a checkout its helper and the apps' defaults.
+    pub fn wine_env(&self, c: &mut Command, prefix: &Path) {
+        c.env("WINEPREFIX", prefix)
+            .env("WINEARCH", "win64")
+            .env("PATH", format!("{}:{}", self.wine_bin().display(), std::env::var("PATH").unwrap_or_default()))
+            .env("WINE_UWP_FRAMEWORKS", paths::uwp_data().join("frameworks"));
+        if let Some(d) = &self.dev {
+            c.env("WINE_UWP_TOOL", d.join("scripts/uwptool.py")).env("WINE_UWP_APPS_DIR", d.join("apps"));
+        }
+    }
+
+    /// A Wine program (wine, wineserver, wineboot) for a prefix, quiet.
+    pub fn wine_cmd(&self, program: &str, prefix: &Path) -> Command {
+        let mut c = Command::new(self.wine_bin().join(program));
+        util::restore_env(&mut c);
+        self.wine_env(&mut c, prefix);
+        c.env("WINEDEBUG", "-all");
+        c
+    }
+
     /// Stop everything running in a prefix (wineserver -k).
     pub fn kill_prefix(&self, prefix: &Path) {
-        let _ = Command::new(self.wine_bin().join("wineserver"))
-            .arg("-k")
-            .env("WINEPREFIX", prefix)
-            .stdin(std::process::Stdio::null())
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .status();
+        let _ = self.wine_cmd("wineserver", prefix).arg("-k").stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
+    }
+
+    /// A checkout's build is newer than the runner staged from it (or none is staged yet).
+    pub fn dev_stale(&self) -> bool {
+        let Some(d) = &self.dev else { return false };
+        let staged = std::fs::read_to_string(self.root.join(".staged")).ok().and_then(|s| s.trim().parse::<u64>().ok());
+        match staged {
+            Some(t) => build_stamp(d) > t || !self.wine().is_file(),
+            None => true,
+        }
+    }
+
+    /// Stage a checkout's build as a runner (its scripts/make-runner.sh), when the build is newer than the staged one.
+    pub fn stage_dev(&self, ctx: &Ctx) -> Result<(), String> {
+        let Some(d) = &self.dev else { return Ok(()) };
+        if !self.dev_stale() {
+            return Ok(());
+        }
+        let stamp = build_stamp(d);
+        ctx.step(format!("Making a runner from the build in {}", d.display()));
+        crate::play::wait_until_idle(ctx);
+        let parent = self.root.parent().ok_or("bad runner folder")?;
+        std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        let mut cmd = Command::new("bash");
+        util::restore_env(&mut cmd);
+        cmd.arg(d.join("scripts/make-runner.sh")).arg(parent).arg("dev");
+        ctx.run_ok(&mut cmd, "make-runner.sh")?;
+        std::fs::write(self.root.join(".staged"), format!("{stamp}\n")).map_err(|e| e.to_string())
+    }
+
+    /// For a game started outside a job (`--run`): stage a checkout's runner first, printing what happens.
+    pub fn stage_dev_quietly(&self) -> Result<(), String> {
+        if !self.dev_stale() {
+            return Ok(());
+        }
+        let mut jobs = crate::jobs::Jobs::new(std::sync::Arc::new(|| {}));
+        let rt = self.clone();
+        jobs.queue("Making a runner from your wine-uwp build", move |ctx| rt.stage_dev(ctx).map(|_| "done".into()));
+        loop {
+            let (_, fin) = jobs.poll();
+            if let Some((_, r)) = fin.into_iter().next() {
+                return r.map(|_| ());
+            }
+            std::thread::sleep(std::time::Duration::from_millis(200));
+        }
     }
 }
 
-/// Install or update the managed copy to `tag`. Waits for running games first.
-pub fn install(ctx: &Ctx, rt: &Runtime, tag: &str) -> Result<String, String> {
-    if !rt.managed {
-        return Err("a custom wine-uwp folder is set in Settings: it isn't updated by UWP Launcher".into());
+/// The user's own wine-uwp folder: WINE_UWP_DIR, or Settings.
+pub fn custom_dir(settings: &Settings) -> Option<PathBuf> {
+    std::env::var_os("WINE_UWP_DIR").filter(|v| !v.is_empty()).map(PathBuf::from).or_else(|| settings.custom_runtime.clone())
+}
+
+/// A wine-uwp git checkout: scripts and a place for a build.
+pub fn is_checkout(dir: &Path) -> bool {
+    dir.join("scripts/uwptool.py").is_file() && dir.join("scripts/make-runner.sh").is_file()
+}
+
+/// Is this folder something UWP Launcher can use as wine-uwp?
+pub fn usable_folder(dir: &Path) -> Result<(), String> {
+    if dir.join("bin/wine").is_file() && dir.join("share/wine/uwp/uwptool.py").is_file() {
+        return Ok(());
     }
+    if is_checkout(dir) {
+        if !dir.join("build/wine-root/usr/local/bin/wine").is_file() {
+            return Err(format!("{} has no build yet (build/wine-root): run scripts/build-wine.sh and scripts/build-dxvk.sh", dir.display()));
+        }
+        return Ok(());
+    }
+    Err(format!("{} is neither a wine-uwp runner (bin/wine, share/wine/uwp) nor a wine-uwp checkout (scripts/make-runner.sh)", dir.display()))
+}
+
+/// When the checkout's build last changed: the newest of a few files every build installs.
+fn build_stamp(dir: &Path) -> u64 {
+    let w = dir.join("build/wine-root/usr/local");
+    [w.join("bin/wine"), w.join("lib/wine/x86_64-unix/ntdll.so"), w.join("lib/wine/x86_64-windows/combase.dll"),
+     w.join("lib/wine/x86_64-windows/ntdll.dll"), dir.join("build/dxvk/dxgi.dll"), dir.join("scripts/make-runner.sh")]
+        .iter()
+        .filter_map(|p| p.metadata().ok()?.modified().ok())
+        .filter_map(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .map(|d| d.as_secs())
+        .max()
+        .unwrap_or(0)
+}
+
+/// The runner types installed now.
+pub fn installed_kinds() -> Vec<RunnerKind> {
+    RunnerKind::ALL.into_iter().filter(|k| k.installed()).collect()
+}
+
+/// The runner types to bring up to date, and the release to bring them to: every one installed that is older than
+/// `rel`, and the default when none is installed.
+pub fn outdated(settings: &Settings, rel: &github::Release) -> Vec<RunnerKind> {
+    let mut out: Vec<RunnerKind> = installed_kinds().into_iter()
+        .filter(|k| Runtime::runner(*k).installed_tag().map(|t| github::runtime_newer(&rel.tag_name, &t)).unwrap_or(true))
+        .collect();
+    if installed_kinds().is_empty() {
+        out.push(settings.default_runner);
+    }
+    out.retain(|k| rel.asset(k.asset()).is_some());
+    out
+}
+
+/// Download, check and unpack a runner of `rel` into its folder, replacing the one there. Waits for running games first
+/// when there is one to replace.
+pub fn install(ctx: &Ctx, kind: RunnerKind, rel: &github::Release) -> Result<String, String> {
+    let tag = &rel.tag_name;
     let _lock = UpdateLock::take(ctx);
-    if rt.installed() && rt.installed_tag().as_deref() == Some(tag) {
+    let rt = Runtime::runner(kind);
+    if rt.installed() && rt.installed_tag().as_deref() == Some(tag.as_str()) {
         // another UWP Launcher (a game's launcher, say) installed it while this one waited
         ctx.ui(crate::jobs::UiEvent::RuntimeReady);
-        return Ok(format!("wine-uwp {tag} is installed"));
+        return Ok(format!("{} {tag} is installed", kind.asset_name()));
     }
-    crate::play::wait_until_idle(ctx);
+    let asset = rel.asset(kind.asset()).ok_or_else(|| format!("wine-uwp {tag} has no {}", kind.asset()))?;
+    let sum = rel.asset(&format!("{}.sha256", kind.asset())).ok_or_else(|| format!("wine-uwp {tag} has no checksum for {}", kind.asset()))?;
+    let expected = github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?).ok_or("the runner's checksum file is unreadable")?;
     let cache = paths::gui_cache();
-    let archive = cache.join(format!("wine-uwp-{tag}.tar.gz"));
-    ctx.step(format!("Downloading the wine-uwp {tag} scripts"));
-    github::download(&format!("https://github.com/{REPO}/archive/refs/tags/{tag}.tar.gz"), &archive, |p, _| ctx.progress(p))?;
-    let parent = rt.dir.parent().ok_or("bad wine-uwp folder")?.to_path_buf();
+    let archive = cache.join(kind.asset());
+    ctx.step(format!("Downloading the wine-uwp {tag} runner ({})", kind.label().to_lowercase()));
+    github::download(&asset.browser_download_url, &archive, |p, _| ctx.progress(p))?;
+    ctx.progress(None);
+    ctx.step("Checking the download");
+    let got = github::sha256_file(&archive)?;
+    if got != expected {
+        let _ = std::fs::remove_file(&archive);
+        return Err(format!("the download of {} is damaged (its SHA-256 doesn't match the release's): try again", kind.asset()));
+    }
+    let parent = paths::runners();
     std::fs::create_dir_all(&parent).map_err(|e| e.to_string())?;
-    let staging = parent.join(".wine-uwp-new");
+    let staging = parent.join(format!(".{}.new", kind.key()));
     let _ = std::fs::remove_dir_all(&staging);
-    ctx.step("Unpacking the scripts");
-    unpack_source(&archive, &staging)?;
-    let _ = std::fs::remove_file(&archive);
-    if !staging.join("scripts/fetch-release.sh").is_file() {
-        return Err(format!("the {tag} source archive has no scripts/fetch-release.sh"));
-    }
-    replace_keeping_build(&staging, &rt.dir)?;
-    ctx.step(format!("Downloading and installing the wine-uwp {tag} build"));
-    let mut cmd = rt.command("fetch-release.sh");
-    cmd.arg(tag);
-    ctx.run_ok(&mut cmd, "fetch-release.sh")?;
-    // the versions kept ready beside the first have prefixes of their own: they need the new build too
-    for home in crate::apps::version_homes() {
-        ctx.step(format!("Updating {} for the new build", home.strip_prefix(paths::versions_home()).unwrap_or(&home).display()));
-        let mut cmd = rt.command_in(Some(&home), "setup-prefix.sh");
-        cmd.args(["--update-all", "--no-shortcut"]);
-        if ctx.run(&mut cmd).map(|rc| rc != 0).unwrap_or(true) {
-            ctx.warning(format!("couldn't update {}: set that version up again", home.display()));
+    std::fs::create_dir_all(&staging).map_err(|e| e.to_string())?;
+    ctx.step("Unpacking the runner");
+    let result = (|| {
+        let mut tar = Command::new("tar");
+        tar.arg("-C").arg(&staging).arg("--no-same-owner").arg("-xJf").arg(&archive);
+        ctx.run_ok(&mut tar, "tar")?;
+        // one folder: wine-11.23-uwp12[-gecko|-64only]
+        let tops: Vec<PathBuf> = std::fs::read_dir(&staging).map_err(|e| e.to_string())?.flatten().map(|e| e.path()).collect();
+        let [top] = tops.as_slice() else { return Err(format!("{} doesn't hold one folder", kind.asset())) };
+        if !top.join("bin/wine").is_file() || !top.join("share/wine/uwp/uwptool.py").is_file() {
+            return Err(format!("{} isn't a wine-uwp runner (no bin/wine or share/wine/uwp/uwptool.py)", kind.asset()));
         }
-    }
-    std::fs::write(rt.dir.join("INSTALLED_TAG"), format!("{tag}\n")).map_err(|e| e.to_string())?;
+        std::fs::write(top.join("INSTALLED_TAG"), format!("{tag}\n")).map_err(|e| e.to_string())?;
+        if rt.root.exists() {
+            crate::play::wait_until_idle(ctx);
+        }
+        let old = parent.join(format!(".{}.old", kind.key()));
+        let _ = std::fs::remove_dir_all(&old);
+        if rt.root.exists() {
+            std::fs::rename(&rt.root, &old).map_err(|e| format!("couldn't move the old runner aside: {e}"))?;
+        }
+        if let Err(e) = std::fs::rename(top, &rt.root) {
+            let _ = std::fs::rename(&old, &rt.root);
+            return Err(format!("couldn't put the new runner in place: {e}"));
+        }
+        ctx.step("Removing the old runner");
+        let _ = std::fs::remove_dir_all(&old);
+        Ok(())
+    })();
+    let _ = std::fs::remove_dir_all(&staging);
+    let _ = std::fs::remove_file(&archive);
+    result?;
     ctx.ui(crate::jobs::UiEvent::RuntimeReady);
-    ctx.ui(crate::jobs::UiEvent::RefreshApps { select: None });
-    Ok(format!("wine-uwp {tag} is installed"))
+    Ok(format!("{} {tag} is installed", kind.asset_name()))
+}
+
+impl RunnerKind {
+    /// "wine-uwp-runner-gecko": the asset's name without its extension.
+    pub fn asset_name(self) -> &'static str {
+        self.asset().trim_end_matches("-x86_64.tar.xz")
+    }
+}
+
+/// Remove a downloaded runner (Settings). Games set to it use the default then.
+pub fn remove(kind: RunnerKind) -> Result<(), String> {
+    let dir = kind.dir();
+    if dir.exists() {
+        std::fs::remove_dir_all(&dir).map_err(|e| format!("couldn't delete {}: {e}", dir.display()))?;
+    }
+    Ok(())
+}
+
+/// The wine-uwp release and scripts UWP Launcher kept before the runners (paths::managed_runtime()): removed once a runner
+/// is installed. The prefix and every app's records are in wine-uwp's data folder, so nothing needs setting up again.
+pub fn remove_old_managed(ctx: &Ctx) -> Result<String, String> {
+    let old = paths::managed_runtime();
+    if !old.exists() || installed_kinds().is_empty() {
+        return Ok("Nothing to remove".into());
+    }
+    ctx.step(format!("Removing the old wine-uwp copy in {}", old.display()));
+    crate::play::wait_until_idle(ctx);
+    std::fs::remove_dir_all(&old).map_err(|e| format!("couldn't delete {}: {e}", old.display()))?;
+    Ok("Removed the old wine-uwp copy: games run on the runner now".into())
 }
 
 fn lock_path() -> PathBuf {
@@ -160,7 +429,7 @@ pub fn update_in_progress() -> Option<i32> {
     (pid > 0 && pid != std::process::id() as i32 && unsafe { libc::kill(pid, 0) } == 0).then_some(pid)
 }
 
-/// Held while wine-uwp is replaced: games started from launchers (`--run`) wait for it, and so does a second
+/// Held while a runner is replaced: games started from launchers (`--run`) wait for it, and so does a second
 /// UWP Launcher's update.
 struct UpdateLock;
 
@@ -185,48 +454,29 @@ impl Drop for UpdateLock {
     }
 }
 
-/// Unpack GitHub's source archive (one top-level folder) into `dest`, without that folder.
-fn unpack_source(archive: &Path, dest: &Path) -> Result<(), String> {
-    let f = std::fs::File::open(archive).map_err(|e| e.to_string())?;
-    let mut tar = tar::Archive::new(flate2::read::GzDecoder::new(f));
-    std::fs::create_dir_all(dest).map_err(|e| e.to_string())?;
-    for entry in tar.entries().map_err(|e| e.to_string())? {
-        let mut entry = entry.map_err(|e| e.to_string())?;
-        let path = entry.path().map_err(|e| e.to_string())?.into_owned();
-        let rel: PathBuf = path.components().skip(1).collect();
-        if rel.as_os_str().is_empty() {
-            continue;
-        }
-        if rel.components().any(|c| !matches!(c, std::path::Component::Normal(_))) {
-            return Err(format!("unsafe path in the archive: {}", path.display()));
-        }
-        let target = dest.join(&rel);
-        if let Some(p) = target.parent() {
-            std::fs::create_dir_all(p).map_err(|e| e.to_string())?;
-        }
-        entry.unpack(&target).map_err(|e| format!("{}: {e}", rel.display()))?;
-    }
-    Ok(())
-}
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-/// Move the new files into place, replacing everything but build/ (the binaries) and INSTALLED_TAG.
-fn replace_keeping_build(staging: &Path, dest: &Path) -> Result<(), String> {
-    std::fs::create_dir_all(dest).map_err(|e| e.to_string())?;
-    let old = dest.join(".old");
-    let _ = std::fs::remove_dir_all(&old);
-    std::fs::create_dir_all(&old).map_err(|e| e.to_string())?;
-    let keep = |n: &std::ffi::OsStr| n == "build" || n == "INSTALLED_TAG" || n == ".old";
-    for e in std::fs::read_dir(dest).map_err(|e| e.to_string())?.flatten() {
-        if !keep(&e.file_name()) {
-            std::fs::rename(e.path(), old.join(e.file_name())).map_err(|e| e.to_string())?;
+    #[test]
+    fn kinds() {
+        for k in RunnerKind::ALL {
+            assert_eq!(RunnerKind::from_key(k.key()), Some(k));
+        }
+        assert_eq!(RunnerKind::Gecko.asset_name(), "wine-uwp-runner-gecko");
+        assert_eq!(RunnerKind::Normal.asset_name(), "wine-uwp-runner");
+        assert_eq!(RunnerKind::from_key("nope"), None);
+    }
+
+    #[test]
+    fn outdated_runners() {
+        let rel = github::Release { tag_name: "11.23-uwp99".into(), body: None, assets: vec![
+            github::Asset { name: RunnerKind::Normal.asset().into(), browser_download_url: String::new() }] };
+        // with nothing installed, the default; a type the release lacks is left out
+        let s = Settings { default_runner: RunnerKind::Gecko, ..Default::default() };
+        if installed_kinds().is_empty() {
+            assert!(outdated(&s, &rel).is_empty());
+            assert_eq!(outdated(&Settings::default(), &rel), vec![RunnerKind::Normal]);
         }
     }
-    for e in std::fs::read_dir(staging).map_err(|e| e.to_string())?.flatten() {
-        if !keep(&e.file_name()) {
-            std::fs::rename(e.path(), dest.join(e.file_name())).map_err(|e| e.to_string())?;
-        }
-    }
-    let _ = std::fs::remove_dir_all(&old);
-    let _ = std::fs::remove_dir_all(staging);
-    Ok(())
 }

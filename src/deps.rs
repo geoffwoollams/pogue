@@ -23,10 +23,10 @@ pub fn check() -> Vec<Missing> {
             v.push(Missing { what, why, required, packages });
         }
     };
-    need(util::have("bash"), "bash", "runs wine-uwp's scripts", true, ["bash", "bash", "bash", "bash"]);
-    need(util::have("python3"), "Python 3", "wine-uwp's setup reads packages with it", true, ["python3", "python3", "python", "python3"]);
-    need(util::have("curl"), "curl", "downloads wine-uwp's build and framework packages", true, ["curl", "curl", "curl", "curl"]);
-    need(util::have("xz"), "xz", "unpacks wine-uwp's build", true, ["xz-utils", "xz", "xz", "xz"]);
+    need(util::have("bash"), "bash", "reads games' settings files before they start", true, ["bash", "bash", "bash", "bash"]);
+    need(util::have("python3"), "Python 3", "wine-uwp's helper reads packages with it", true, ["python3", "python3", "python", "python3"]);
+    need(util::have("curl"), "curl", "downloads framework packages", true, ["curl", "curl", "curl", "curl"]);
+    need(util::have("xz"), "xz", "unpacks the wine-uwp runners", true, ["xz-utils", "xz", "xz", "xz"]);
     need(util::have("tar") && util::have("sha256sum"), "tar and coreutils", "unpack and check downloads", true,
          ["tar coreutils", "tar coreutils", "tar coreutils", "tar coreutils"]);
     need(lib_present("libvulkan.so.1"), "the Vulkan loader", "games draw with Vulkan (through DXVK and vkd3d-proton)", true,

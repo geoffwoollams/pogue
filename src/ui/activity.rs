@@ -39,7 +39,7 @@ impl Gui {
                         None => "wine-uwp not installed".into(),
                     };
                     ui.weak(version).on_hover_text(format!("{}{}", self.rt.dir.display(),
-                                                           if self.rt.managed { " (managed by UWP Launcher)" } else { " (your own folder)" }));
+                                                           if self.rt.managed() { " (downloaded by UWP Launcher)" } else { " (your own folder)" }));
                     ui.separator();
                     if ui.small_button(if self.activity_open { "Hide output" } else { "Show output" }).clicked() {
                         self.activity_open = !self.activity_open;

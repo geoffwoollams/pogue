@@ -1,0 +1,825 @@
+//! What wine-uwp's scripts did around Wine (setup-prefix.sh, list-apps.sh, remove-app.sh and run-app.sh's preparation),
+//! done here with a runner's Wine and its share/wine/uwp/uwptool.py. Wine's runner mode does the rest as an app starts:
+//! it reads the app's AppxManifest.xml (its WinRT classes, the frameworks it depends on), applies the app's defaults
+//! (share/wine/uwp/apps/<package>.defaults) and uses its own DXVK and vkd3d-proton.
+//!
+//! The records are the scripts', so the command-line scripts and older UWP Launchers read the same ones. In a wine-uwp
+//! data folder (~/.local/share/wine-uwp, or a version's own folder, paths::version_home):
+//! - `prefix/`: the shared Wine prefix; each app's package is linked into C:\UWP\<package>;
+//! - `apps/<package>.source`: four lines, the package folder, a VCLibs package (unused), the app's own prefix (empty:
+//!   the shared one) and its version slot;
+//! - `apps/<package>[@<slot>].env`: the per-user settings (bash, read before every start: apps.rs);
+//! - `packages/<package>`: package files unpacked; `versions/<package>/<slot>/`: a slot's `source` (its package folder),
+//!   `data/` (its saves) and the package unpacked into it;
+//! - `icons/<package>.png`: the launcher's icon.
+//! The framework store and the logs are shared by all: ~/.local/share/wine-uwp/frameworks and logs.
+use crate::jobs::Ctx;
+use crate::runtime::Runtime;
+use crate::{paths, util};
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+
+pub const APPS_DIR: &str = "UWP";
+
+/// A wine-uwp data folder and its shared prefix.
+#[derive(Clone, Debug)]
+pub struct Data {
+    pub dir: PathBuf,
+    pub prefix: PathBuf,
+}
+
+/// An app's record, apps/<package>.source.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Source {
+    pub pkg_dir: PathBuf,
+    pub vclibs: String,
+    pub prefix: Option<PathBuf>,
+    pub slot: Option<String>,
+}
+
+impl Data {
+    /// ~/.local/share/wine-uwp (UWP_DATA_DIR), its prefix (UWP_PREFIX).
+    pub fn main() -> Data {
+        let dir = paths::uwp_data();
+        let prefix = match std::env::var_os("UWP_PREFIX") {
+            Some(p) if !p.is_empty() => PathBuf::from(p),
+            _ => dir.join("prefix"),
+        };
+        Data { dir, prefix }
+    }
+    /// A version's own data folder (paths::version_home), with its own prefix.
+    pub fn home(h: &Path) -> Data {
+        Data { dir: h.to_path_buf(), prefix: h.join("prefix") }
+    }
+    pub fn of(home: Option<&Path>) -> Data {
+        home.map(Data::home).unwrap_or_else(Data::main)
+    }
+    pub fn sources(&self) -> PathBuf {
+        self.dir.join("apps")
+    }
+    pub fn packages(&self) -> PathBuf {
+        self.dir.join("packages")
+    }
+    pub fn versions(&self) -> PathBuf {
+        self.dir.join("versions")
+    }
+    pub fn icons(&self) -> PathBuf {
+        self.dir.join("icons")
+    }
+    fn source_file(&self, name: &str) -> PathBuf {
+        self.sources().join(format!("{name}.source"))
+    }
+
+    pub fn read_source(&self, name: &str) -> Option<Source> {
+        let text = std::fs::read_to_string(self.source_file(name)).ok()?;
+        Some(parse_source(&text))
+    }
+    pub fn write_source(&self, name: &str, s: &Source) -> Result<(), String> {
+        std::fs::create_dir_all(self.sources()).map_err(|e| e.to_string())?;
+        let text = format!("{}\n{}\n{}\n{}\n", s.pkg_dir.display(), s.vclibs,
+                           s.prefix.as_ref().map(|p| p.display().to_string()).unwrap_or_default(), s.slot.clone().unwrap_or_default());
+        util::write_atomic(&self.source_file(name), text.as_bytes()).map_err(|e| e.to_string())
+    }
+
+    /// The prefix an app was set up in: its own, or the shared one.
+    pub fn app_prefix(&self, name: &str) -> PathBuf {
+        self.read_source(name).and_then(|s| s.prefix).unwrap_or_else(|| self.prefix.clone())
+    }
+    pub fn app_slot(&self, name: &str) -> Option<String> {
+        self.read_source(name).and_then(|s| s.slot)
+    }
+    /// The app's per-user settings file: one per version slot when it has them.
+    pub fn settings_file(&self, name: &str) -> PathBuf {
+        match self.app_slot(name) {
+            Some(s) => self.sources().join(format!("{name}@{s}.env")),
+            None => self.sources().join(format!("{name}.env")),
+        }
+    }
+    pub fn app_dir(&self, name: &str) -> PathBuf {
+        self.app_prefix(name).join("drive_c").join(APPS_DIR).join(name)
+    }
+
+    /// Every app set up: those in the shared prefix, and those recorded with a prefix of their own.
+    pub fn list(&self) -> Vec<String> {
+        let mut out = Vec::new();
+        for e in std::fs::read_dir(self.prefix.join("drive_c").join(APPS_DIR)).into_iter().flatten().flatten() {
+            if e.path().is_dir() {
+                out.push(e.file_name().to_string_lossy().to_string());
+            }
+        }
+        for e in std::fs::read_dir(self.sources()).into_iter().flatten().flatten() {
+            let n = e.file_name().to_string_lossy().to_string();
+            let Some(name) = n.strip_suffix(".source") else { continue };
+            if let Some(p) = self.read_source(name).and_then(|s| s.prefix) {
+                if p.join("drive_c").join(APPS_DIR).join(name).is_dir() {
+                    out.push(name.to_string());
+                }
+            }
+        }
+        out.sort();
+        out.dedup();
+        out
+    }
+}
+
+fn parse_source(text: &str) -> Source {
+    let lines: Vec<&str> = text.lines().collect();
+    let get = |i: usize| lines.get(i).map(|s| s.to_string()).filter(|s| !s.is_empty());
+    Source { pkg_dir: get(0).map(PathBuf::from).unwrap_or_default(), vclibs: get(1).unwrap_or_default(),
+             prefix: get(2).map(PathBuf::from), slot: get(3) }
+}
+
+/// The Windows user folder in drive_c/users: Wine names it after the Unix user.
+pub fn prefix_user() -> String {
+    if let Some(u) = std::env::var("USER").ok().filter(|u| !u.is_empty()) {
+        return u;
+    }
+    unsafe {
+        let pw = libc::getpwuid(libc::getuid());
+        if !pw.is_null() && !(*pw).pw_name.is_null() {
+            return std::ffi::CStr::from_ptr((*pw).pw_name).to_string_lossy().to_string();
+        }
+    }
+    "user".into()
+}
+
+/// Package and slot names end up in paths: letters, digits, dots, dashes and underscores, not starting with a dot.
+pub fn safe_name(s: &str) -> bool {
+    !s.is_empty() && s.starts_with(|c: char| c.is_ascii_alphanumeric())
+        && s.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
+}
+
+/// uwptool.py's output (stdout), or why it failed.
+pub fn tool(rt: &Runtime, args: &[&std::ffi::OsStr]) -> Result<String, String> {
+    let out = rt.python().args(args).stdin(Stdio::null()).output().map_err(|e| format!("couldn't run python3: {e}"))?;
+    if !out.status.success() {
+        let err = String::from_utf8_lossy(&out.stderr);
+        let what = args.first().map(|a| a.to_string_lossy().to_string()).unwrap_or_default();
+        return Err(format!("uwptool.py {what} failed: {}", err.trim().lines().last().unwrap_or("no message")));
+    }
+    Ok(String::from_utf8_lossy(&out.stdout).to_string())
+}
+
+macro_rules! os {
+    ($($a:expr),* $(,)?) => { &[$(std::ffi::OsStr::new($a)),*] };
+}
+
+/// `uwptool.py info`: the package name and its executable (a Windows path relative to the package folder).
+pub fn package_info(rt: &Runtime, dir: &Path) -> Result<(String, String), String> {
+    let out = tool(rt, os!("info", dir))?;
+    let line = out.lines().next().unwrap_or("");
+    let (name, exe) = line.split_once('\t').ok_or("the package's manifest names no app")?;
+    Ok((name.to_string(), exe.to_string()))
+}
+
+/// Run a Wine program in a prefix, quietly, and say whether it worked.
+fn wine_ok(rt: &Runtime, prefix: &Path, args: &[&str], overrides: &str) -> bool {
+    rt.wine_cmd("wine", prefix).args(args).env("WINEDLLOVERRIDES", overrides)
+        .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null())
+        .status().map(|s| s.success()).unwrap_or(false)
+}
+
+fn wineserver_wait(rt: &Runtime, prefix: &Path) {
+    let _ = rt.wine_cmd("wineserver", prefix).arg("-w").stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
+}
+
+/// The DLL overrides for setting a prefix up: no Mono, and no HTML engine when the runner has no Wine Gecko.
+fn setup_overrides(rt: &Runtime) -> &'static str {
+    if rt.has_gecko() { "winemenubuilder.exe=d;mscoree=d" } else { "winemenubuilder.exe=d;mscoree=d;mshtml=d" }
+}
+
+/// A prefix made without Wine Gecko: once a runner with it starts a game there, the prefix is updated so web views work.
+const NO_GECKO_MARKER: &str = ".wine-uwp-no-gecko";
+
+/// Create the prefix if it isn't there, and set up the controllers.
+pub fn prepare_prefix(ctx: &Ctx, rt: &Runtime, prefix: &Path) -> Result<(), String> {
+    if !prefix.join("system.reg").is_file() {
+        ctx.step(format!("Creating the Wine prefix in {}", prefix.display()));
+        std::fs::create_dir_all(prefix).map_err(|e| format!("{}: {e}", prefix.display()))?;
+        let mut c = rt.wine_cmd("wineboot", prefix);
+        c.arg("-i").env("WINEDLLOVERRIDES", setup_overrides(rt));
+        if ctx.run(&mut c).map(|rc| rc != 0).unwrap_or(true) || !prefix.join("system.reg").is_file() {
+            return Err(format!("Wine could not create the prefix in {} (run WINEPREFIX=\"{}\" {} -i to see why)",
+                               prefix.display(), prefix.display(), rt.wine_bin().join("wineboot").display()));
+        }
+        wineserver_wait(rt, prefix);
+        let _ = std::fs::write(prefix.join(".wine-uwp"), b"");
+        if !rt.has_gecko() {
+            let _ = std::fs::write(prefix.join(NO_GECKO_MARKER), b"");
+        }
+    }
+    setup_controllers(ctx, rt, prefix);
+    Ok(())
+}
+
+/// Controllers: games see a pad only if it is an XInput (Xbox-style) gamepad. Wine's SDL backend presents every
+/// controller SDL knows that way, but takes Sony (054C: DualShock 4, DualSense) and Nintendo (057E: Switch Pro, Joy-Con)
+/// pads through raw hidraw instead, where they stay plain HID devices. Send them through SDL too, unless the prefix
+/// already says otherwise (Hidraw set to 1 there gets the raw device back).
+pub fn setup_controllers(ctx: &Ctx, rt: &Runtime, prefix: &Path) {
+    let reg = std::fs::read_to_string(prefix.join("system.reg")).unwrap_or_default();
+    for vid in ["054C", "057E"] {
+        if reg.contains(&format!("\\\\WineBus\\\\Devices\\\\{vid}]")) {
+            continue;
+        }
+        let key = format!("HKLM\\System\\CurrentControlSet\\Services\\WineBus\\Devices\\{vid}");
+        if !wine_ok(rt, prefix, &["reg", "query", &key, "/v", "Hidraw"], setup_overrides(rt))
+            && !wine_ok(rt, prefix, &["reg", "add", &key, "/v", "Hidraw", "/t", "REG_DWORD", "/d", "0", "/f"], setup_overrides(rt)) {
+            ctx.warning(format!("could not set up {vid} controllers (WineBus\\Devices\\{vid})"));
+        }
+    }
+}
+
+/// Time zones without their MUI names: .NET resolves "@tzres.dll,-n" through Environment.SystemDirectory, which IL2CPP
+/// refuses in a UWP app, so DateTime.Now threw in the start-up of Microsoft Sudoku and Wordament and they stayed black
+/// (uwptool.py timezone-mui). Wine puts the names back whenever it updates the prefix (a new build), so this runs at
+/// set-up and before every start; it only does anything while they are there.
+pub fn strip_timezone_mui(rt: &Runtime, prefix: &Path) -> Result<(), String> {
+    let ov = "winemenubuilder.exe=d;mscoree=d;mshtml=d";
+    if !wine_ok(rt, prefix, &["reg", "query", "HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Time Zones\\Pacific Standard Time", "/v", "MUI_Std"], ov) {
+        return Ok(());
+    }
+    let root = prefix.join("drive_c");
+    let (exported, fixed) = (root.join("uwp-timezones.reg"), root.join("uwp-timezones-mui.reg"));
+    let result = (|| {
+        wine_ok(rt, prefix, &["regedit", "/E", "C:\\uwp-timezones.reg", "HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Time Zones"], ov);
+        let text = tool(rt, os!("timezone-mui", &exported))?;
+        std::fs::write(&fixed, text).map_err(|e| e.to_string())?;
+        if !wine_ok(rt, prefix, &["regedit", "/S", "C:\\uwp-timezones-mui.reg"], ov) {
+            return Err("regedit failed".into());
+        }
+        Ok(())
+    })();
+    let _ = std::fs::remove_file(&exported);
+    let _ = std::fs::remove_file(&fixed);
+    wineserver_wait(rt, prefix);
+    result
+}
+
+/// A prefix made by a runner without Wine Gecko, about to run a game with one: Wine sets it up again (registering its
+/// HTML engine), once.
+pub fn gecko_prefix(rt: &Runtime, prefix: &Path) {
+    let marker = prefix.join(NO_GECKO_MARKER);
+    if rt.has_gecko() && marker.exists() {
+        let _ = rt.wine_cmd("wineboot", prefix).arg("-u").env("WINEDLLOVERRIDES", "winemenubuilder.exe=d;mscoree=d")
+            .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
+        wineserver_wait(rt, prefix);
+        let _ = std::fs::remove_file(marker);
+    }
+}
+
+/// What to set up.
+#[derive(Clone, Debug, Default)]
+pub struct Setup {
+    /// A package folder, or a package file (.appx, .msix or a bundle), unpacked into packages/ (or the slot's folder).
+    pub path: PathBuf,
+    /// Framework packages to import first (folders, package files, or folders of them).
+    pub frameworks: Vec<PathBuf>,
+    /// Add a launcher to the applications menu and the desktop.
+    pub shortcut: bool,
+    /// Its own prefix instead of the shared one (remembered for later).
+    pub prefix: Option<PathBuf>,
+    /// Download the public frameworks it needs that the store lacks.
+    pub download: bool,
+    /// Keep this version apart: its saves and settings in versions/<package>/<slot>/data.
+    pub slot: Option<String>,
+}
+
+/// What `setup` did.
+#[derive(Debug, PartialEq)]
+pub enum SetUp {
+    App(String),
+    /// A framework package (a runtime apps depend on): imported into the store, not set up as an app.
+    Framework,
+}
+
+/// Set an app up: setup-prefix.sh's work. Returns the package name.
+pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, String> {
+    if let Some(s) = &req.slot {
+        if !safe_name(s) {
+            return Err(format!("a data slot name is letters, digits, dots, dashes and underscores (got '{s}')"));
+        }
+    }
+    if !rt.installed() {
+        return Err("wine-uwp isn't installed yet".into());
+    }
+    rt.stage_dev(ctx)?;
+    let store = paths::uwp_data().join("frameworks");
+    let path = std::fs::canonicalize(&req.path).map_err(|e| format!("{}: {e}", req.path.display()))?;
+    // a framework package (the VC++ runtime from a game's redist folder, say) isn't an app: into the store, where every
+    // app that depends on it finds it
+    if rt.python().args([std::ffi::OsStr::new("is-framework"), path.as_os_str()]).stdin(Stdio::null()).stdout(Stdio::null())
+        .stderr(Stdio::null()).status().map(|s| s.success()).unwrap_or(false) {
+        ctx.step(format!("{} is a framework package: importing it", path.file_name().unwrap_or_default().to_string_lossy()));
+        import_frameworks(ctx, rt, &path, &store)?;
+        return Ok(SetUp::Framework);
+    }
+    let mut slot = req.slot.clone();
+    let mut pkg_dir = path.clone();
+    if path.is_file() {
+        // unpacked once into packages/ (again when it is a different version); with a version slot, into the slot's
+        // own folder, so it doesn't replace another version's files
+        let ident = tool(rt, os!("package-identity", &path))?;
+        let file_name = ident.split('\t').next().unwrap_or("").trim().to_string();
+        if !safe_name(&file_name) {
+            return Err(format!("{} names no package", path.display()));
+        }
+        if slot.is_none() {
+            slot = d.app_slot(&file_name);
+        }
+        let root = match &slot {
+            Some(s) => d.versions().join(&file_name).join(s),
+            None => d.packages(),
+        };
+        ctx.step(format!("Unpacking {}", path.file_name().unwrap_or_default().to_string_lossy()));
+        let out = tool(rt, os!("extract-package", &path, &root)).map_err(|e| format!("could not unpack the package: {e}"))?;
+        pkg_dir = out.lines().rev().find(|l| !l.trim().is_empty()).map(|l| PathBuf::from(l.trim())).ok_or("could not unpack the package")?;
+    }
+    let (name, exe) = package_info(rt, &pkg_dir)?;
+    if !safe_name(&name) {
+        return Err(format!("not a package name: '{name}'"));
+    }
+    // the manifest's Executable is a Windows path, and its case need not match the file's: Windows and Wine ignore it
+    tool(rt, os!("resolve", &pkg_dir, &exe)).map_err(|_| format!("{exe} (from AppxManifest.xml) not found in {}", pkg_dir.display()))?;
+    ctx.step(format!("Setting up {name}"));
+    ctx.line(format!("Package {name} ({exe})"));
+
+    let old = d.read_source(&name);
+    let own_prefix = req.prefix.clone().or_else(|| old.as_ref().and_then(|s| s.prefix.clone()));
+    let prefix = own_prefix.clone().unwrap_or_else(|| d.prefix.clone());
+    if own_prefix.is_some() {
+        ctx.line(format!("Using the prefix {} for this app", prefix.display()));
+        if prefix.join("system.reg").is_file() && !prefix.join(".wine-uwp").exists() {
+            ctx.warning(format!("{} was made by another Wine: wine-uwp's Wine upgrades it on first use, so the tool that made it may not run it properly afterwards", prefix.display()));
+        }
+    }
+
+    // framework packages into the shared store: given ones, and any the package carries in redist/
+    let mut fw: Vec<PathBuf> = req.frameworks.clone();
+    if pkg_dir.join("redist").is_dir() {
+        fw.push(pkg_dir.join("redist"));
+    }
+    for src in &fw {
+        if !src.exists() {
+            return Err(format!("framework source {} not found", src.display()));
+        }
+        ctx.step(format!("Importing framework packages from {}", src.display()));
+        import_frameworks(ctx, rt, src, &store)?;
+    }
+
+    prepare_prefix(ctx, rt, &prefix)?;
+    let user = prefix_user();
+    let packages_dir = prefix.join("drive_c/users").join(&user).join("AppData/Local/Packages");
+
+    // Before 11.23-uwp10 every package family name of another publisher than Microsoft ended in thirteen zeros; it now
+    // has the publisher id Windows makes, so saves made until then are found. Move them.
+    let family = tool(rt, os!("family", &pkg_dir))?.trim().to_string();
+    if let Some((stem, _)) = family.rsplit_once('_') {
+        let old_family = format!("{stem}_0000000000000");
+        let (old_dir, new_dir) = (packages_dir.join(&old_family), packages_dir.join(&family));
+        if old_family != family && old_dir.symlink_metadata().is_ok() {
+            if old_dir.is_symlink() {
+                let _ = std::fs::remove_file(&old_dir); // a version slot's link: made again below under the new name
+            } else if new_dir.symlink_metadata().is_err() {
+                std::fs::rename(&old_dir, &new_dir).map_err(|e| e.to_string())?;
+                ctx.line(format!("Moved its saves and settings from {old_family} to {family}"));
+            } else {
+                ctx.warning(format!("both {old_family} and {family} exist in {}: the app uses {family}; move saves over by hand", packages_dir.display()));
+            }
+        }
+    }
+
+    // version slots: the app's saves folder becomes a link to the slot's data folder, so each version has its own
+    let old_src = old.as_ref().map(|s| s.pkg_dir.clone()).filter(|p| !p.as_os_str().is_empty());
+    let old_slot = old.as_ref().and_then(|s| s.slot.clone());
+    if slot.is_none() {
+        slot = old_slot.clone();
+    }
+    if let Some(slot) = &slot {
+        slot_links(ctx, rt, d, &name, slot, &pkg_dir, old_src.as_deref(), old_slot.as_deref(), &packages_dir.join(&family))?;
+    }
+
+    let app = prefix.join("drive_c").join(APPS_DIR).join(&name);
+    ctx.step(format!("Linking the package into C:\\{APPS_DIR}\\{name}"));
+    std::fs::create_dir_all(&app).map_err(|e| format!("{}: {e}", app.display()))?;
+    // the VC++ runtime an earlier version copied in
+    for e in std::fs::read_dir(&app).into_iter().flatten().flatten() {
+        let n = e.file_name().to_string_lossy().to_lowercase();
+        if n.ends_with("_app.dll") && e.file_type().map(|t| t.is_file()).unwrap_or(false) {
+            let _ = std::fs::remove_file(e.path());
+        }
+    }
+    let mut c = rt.python();
+    c.arg("link-package").arg(&pkg_dir).arg(&app);
+    ctx.run_ok(&mut c, "uwptool.py link-package")?;
+    // frameworks it needs that the store lacks, from Microsoft's public downloads
+    if req.download {
+        ctx.step("Downloading the framework packages it needs");
+        for line in tool(rt, os!("download-frameworks", &pkg_dir, &store)).unwrap_or_default().lines() {
+            let f: Vec<&str> = line.split('\t').collect();
+            match f.as_slice() {
+                ["DOWNLOADED", n, detail, ..] => ctx.line(format!("Downloaded the framework package {n} {detail}")),
+                ["FAILED", n, detail, ..] => ctx.warning(format!("couldn't download the framework package {n}: {detail}")),
+                _ => {}
+            }
+        }
+    }
+    // the frameworks it depends on, from the store
+    for line in tool(rt, os!("link-frameworks", &pkg_dir, &store, &app))?.lines() {
+        let f: Vec<&str> = line.split('\t').collect();
+        match f.as_slice() {
+            ["LINKED", n, ..] => ctx.line(format!("Framework {n}")),
+            ["MISSING", n, v, ..] => ctx.warning(format!("{name} needs the framework package {n} (version {v} or later), which isn't imported: \
+                                                           copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it")),
+            _ => {}
+        }
+    }
+    d.write_source(&name, &Source { pkg_dir: pkg_dir.clone(), vclibs: String::new(), prefix: own_prefix, slot })?;
+    if let Err(e) = strip_timezone_mui(rt, &prefix) {
+        ctx.warning(format!("could not take the MUI names out of the time zones ({e}): some Unity (IL2CPP) apps may stay black"));
+    }
+    if req.shortcut {
+        match write_launcher(rt, d, &name, &pkg_dir, &exe) {
+            Ok(f) => ctx.line(format!("Added a launcher: {}", f.display())),
+            Err(e) => ctx.warning(format!("couldn't add a launcher: {e}")),
+        }
+    }
+    Ok(SetUp::App(name))
+}
+
+fn import_frameworks(ctx: &Ctx, rt: &Runtime, src: &Path, store: &Path) -> Result<(), String> {
+    let mut c = rt.python();
+    c.arg("import-frameworks").arg(src).arg(store);
+    ctx.run_ok(&mut c, "uwptool.py import-frameworks")
+}
+
+/// setup-prefix.sh's version slots: the first version kept apart turns the one set up until then into a slot of its own
+/// (named after its version, keeping the saves made so far), and the saves folder links to the slot's data folder.
+#[allow(clippy::too_many_arguments)]
+fn slot_links(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, slot: &str, pkg_dir: &Path, old_src: Option<&Path>, old_slot: Option<&str>,
+              pkg_data: &Path) -> Result<(), String> {
+    let vers = d.versions().join(name);
+    let is_dir_not_link = |p: &Path| p.is_dir() && !p.is_symlink();
+    let mv = |from: &Path, to: &Path| -> Result<(), String> {
+        if let Some(p) = to.parent() {
+            std::fs::create_dir_all(p).map_err(|e| e.to_string())?;
+        }
+        std::fs::rename(from, to).map_err(|e| format!("couldn't move {} to {}: {e}", from.display(), to.display()))
+    };
+    match (old_slot, old_src) {
+        (None, Some(old_src)) => {
+            let keep = if old_src.join("AppxManifest.xml").is_file() {
+                tool(rt, os!("version", old_src)).map(|v| v.trim().to_string()).unwrap_or_else(|_| "default".into())
+            } else {
+                "default".into()
+            };
+            let keep = crate::install::slot_for(&keep);
+            if keep != slot {
+                let kd = vers.join(&keep);
+                std::fs::create_dir_all(&kd).map_err(|e| e.to_string())?;
+                let mut src = old_src.to_path_buf();
+                if src == d.packages().join(name) && src.is_dir() {
+                    // unpacked from a package file: moved with its slot, so a later package file can't replace it
+                    let to = kd.join(name);
+                    if to.symlink_metadata().is_err() {
+                        mv(&src, &to)?;
+                    }
+                    src = to;
+                }
+                util::write_atomic(&kd.join("source"), format!("{}\n", src.display()).as_bytes()).map_err(|e| e.to_string())?;
+                ctx.line(format!("Kept the version set up until now as the data slot {keep}"));
+            }
+            if is_dir_not_link(pkg_data) {
+                let to = vers.join(&keep).join("data");
+                if to.exists() {
+                    return Err(format!("both {} and {} exist: move one aside", pkg_data.display(), to.display()));
+                }
+                mv(pkg_data, &to)?;
+                ctx.line(format!("Moved its saves and settings to {}", to.display()));
+            }
+            // its per-user settings go with it
+            let (env, kept) = (d.sources().join(format!("{name}.env")), d.sources().join(format!("{name}@{keep}.env")));
+            if env.is_file() && !kept.exists() {
+                let _ = std::fs::rename(env, kept);
+            }
+        }
+        (Some(old_slot), _) if is_dir_not_link(pkg_data) => {
+            // a saves folder made while the app wasn't linked: it belongs to the slot in use
+            let to = vers.join(old_slot).join("data");
+            if to.exists() {
+                return Err(format!("{} is a folder, not a link to {}: move one aside", pkg_data.display(), to.display()));
+            }
+            mv(pkg_data, &to)?;
+        }
+        _ => {}
+    }
+    let data = vers.join(slot).join("data");
+    std::fs::create_dir_all(&data).map_err(|e| e.to_string())?;
+    if let Some(p) = pkg_data.parent() {
+        std::fs::create_dir_all(p).map_err(|e| e.to_string())?;
+    }
+    if pkg_data.is_symlink() {
+        let _ = std::fs::remove_file(pkg_data);
+    }
+    std::os::unix::fs::symlink(&data, pkg_data).map_err(|e| format!("{}: {e}", pkg_data.display()))?;
+    util::write_atomic(&vers.join(slot).join("source"), format!("{}\n", pkg_dir.display()).as_bytes()).map_err(|e| e.to_string())?;
+    ctx.line(format!("Data slot {slot}: saves and settings in {}", data.display()));
+    Ok(())
+}
+
+/// Set an app up again from the folder a version slot was set up from (setup-prefix.sh --switch).
+pub fn switch(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, slot: &str, shortcut: bool) -> Result<SetUp, String> {
+    if !safe_name(name) || !safe_name(slot) {
+        return Err(format!("not a package or slot name: {name} {slot}"));
+    }
+    let src = std::fs::read_to_string(d.versions().join(name).join(slot).join("source"))
+        .map_err(|_| format!("{name} has no version slot {slot}"))?;
+    let pkg_dir = PathBuf::from(src.lines().next().unwrap_or("").trim());
+    if !pkg_dir.join("AppxManifest.xml").is_file() {
+        return Err(format!("the package folder of {name} {slot} is gone: {}", pkg_dir.display()));
+    }
+    setup(ctx, rt, d, &Setup { path: pkg_dir, shortcut, download: true, slot: Some(slot.to_string()), ..Default::default() })
+}
+
+/// The desktop folder (xdg-user-dir DESKTOP), or ~/Desktop.
+pub fn desktop_dir() -> PathBuf {
+    Command::new("xdg-user-dir").arg("DESKTOP").stdin(Stdio::null()).stderr(Stdio::null()).output().ok()
+        .map(|o| PathBuf::from(String::from_utf8_lossy(&o.stdout).trim()))
+        .filter(|p| p.is_absolute())
+        .unwrap_or_else(|| paths::home().join("Desktop"))
+}
+
+pub fn launcher_files(name: &str) -> [PathBuf; 2] {
+    let id = format!("wine-uwp-{name}.desktop");
+    [paths::applications().join(&id), desktop_dir().join(&id)]
+}
+
+/// A launcher: ~/.local/share/applications/wine-uwp-<package>.desktop (the menu) and a copy on the desktop, with the
+/// app's own icon, starting it through `wine-uwp-gui --run`. StartupWMClass is the name Wine gives the window (the
+/// lowercased executable), so the desktop puts the running window under the launcher's icon.
+pub fn write_launcher(rt: &Runtime, d: &Data, name: &str, pkg_dir: &Path, exe: &str) -> Result<PathBuf, String> {
+    let info = tool(rt, os!("appinfo", pkg_dir))?;
+    let line = info.lines().next().unwrap_or("");
+    let (title, icon) = line.split_once('\t').unwrap_or((line, ""));
+    let title = if title.trim().is_empty() { name } else { title.trim() };
+    let mut icon_line = String::new();
+    if !icon.trim().is_empty() {
+        let dest = d.icons().join(format!("{name}.png"));
+        std::fs::create_dir_all(d.icons()).map_err(|e| e.to_string())?;
+        if std::fs::copy(icon.trim(), &dest).is_ok() {
+            icon_line = format!("Icon={}\n", dest.display());
+        }
+    }
+    let exe_name = exe.replace('\\', "/").rsplit('/').next().unwrap_or(exe).to_lowercase();
+    let launcher = util::desktop_quote(&paths::launcher_exe().to_string_lossy());
+    let text = format!("[Desktop Entry]\nType=Application\nName={title}\nComment={title} (UWP app, run with wine-uwp)\nExec={launcher} --run {}\n{icon_line}Terminal=false\nCategories=Game;\nStartupWMClass={exe_name}\n",
+                       util::desktop_quote(name));
+    let [menu, desk] = launcher_files(name);
+    std::fs::create_dir_all(paths::applications()).map_err(|e| e.to_string())?;
+    write_exec(&menu, &text)?;
+    if desk.parent().map(Path::is_dir).unwrap_or(false) {
+        write_exec(&desk, &text)?;
+        // GNOME only starts desktop launchers marked as trusted
+        let _ = Command::new("gio").args(["set"]).arg(&desk).args(["metadata::trusted", "true"])
+            .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
+    }
+    update_desktop_database();
+    Ok(menu)
+}
+
+fn write_exec(p: &Path, text: &str) -> Result<(), String> {
+    use std::os::unix::fs::PermissionsExt;
+    let mut f = std::fs::File::create(p).map_err(|e| format!("{}: {e}", p.display()))?;
+    f.write_all(text.as_bytes()).map_err(|e| e.to_string())?;
+    let _ = std::fs::set_permissions(p, std::fs::Permissions::from_mode(0o755));
+    Ok(())
+}
+
+fn update_desktop_database() {
+    let _ = Command::new("update-desktop-database").arg(paths::applications())
+        .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
+}
+
+pub fn remove_launcher(d: &Data, name: &str) {
+    for f in launcher_files(name) {
+        let _ = std::fs::remove_file(f);
+    }
+    let _ = std::fs::remove_file(d.icons().join(format!("{name}.png")));
+    update_desktop_database();
+}
+
+/// Every app set up, with its manifest's details: list-apps.sh --json (uwptool.py apps-json reads the manifests).
+pub fn list_json(rt: &Runtime, d: &Data) -> Result<Vec<crate::apps::App>, String> {
+    let mut lines = String::new();
+    for name in d.list() {
+        let src = d.read_source(&name);
+        let prefix = d.app_prefix(&name);
+        let launcher = launcher_files(&name)[0].clone();
+        lines += &format!("{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n", name, prefix.display(),
+                          src.as_ref().map(|s| s.pkg_dir.display().to_string()).unwrap_or_default(),
+                          src.as_ref().and_then(|s| s.slot.clone()).unwrap_or_default(),
+                          prefix.join("drive_c").join(APPS_DIR).join(&name).display(),
+                          if launcher.is_file() { launcher.display().to_string() } else { String::new() },
+                          d.settings_file(&name).display(),
+                          if prefix != d.prefix { "1" } else { "0" });
+    }
+    if lines.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut child = rt.python().arg("apps-json").arg(prefix_user()).env("UWP_VERSIONS", d.versions())
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped())
+        .spawn().map_err(|e| format!("couldn't run python3: {e}"))?;
+    let mut stdin = child.stdin.take().unwrap();
+    std::thread::spawn(move || {
+        let _ = stdin.write_all(lines.as_bytes());
+    });
+    let out = child.wait_with_output().map_err(|e| e.to_string())?;
+    if !out.status.success() {
+        return Err(format!("couldn't read the apps: {}", String::from_utf8_lossy(&out.stderr).trim().lines().last().unwrap_or("")));
+    }
+    serde_json::from_slice(&out.stdout).map_err(|e| format!("uwptool.py apps-json printed something unexpected: {e}"))
+}
+
+/// An existing path strictly inside `parent`, after resolving the path's parents (not the path itself).
+fn inside(path: &Path, parent: &Path) -> bool {
+    let (Some(dir), Some(base)) = (path.parent(), path.file_name()) else { return false };
+    let (Ok(dir), Ok(parent)) = (std::fs::canonicalize(dir), std::fs::canonicalize(parent)) else { return false };
+    dir.join(base).starts_with(&parent) && dir.join(base) != parent
+}
+
+/// A folder of wine-uwp's own: never follows the links in it.
+fn remove_tree(ctx: &Ctx, p: &Path) {
+    match p.symlink_metadata() {
+        Ok(m) if m.file_type().is_symlink() || m.is_file() => {
+            let _ = std::fs::remove_file(p);
+        }
+        Ok(_) => {
+            if let Err(e) = std::fs::remove_dir_all(p) {
+                ctx.warning(format!("couldn't remove {}: {e}", p.display()));
+                return;
+            }
+        }
+        Err(_) => return,
+    }
+    ctx.line(format!("  removed {}", p.display()));
+}
+
+/// Remove an app: what wine-uwp made for it, never the package folder it was set up from (unless wine-uwp unpacked it).
+/// Its saves (and every version slot's) only with `data_too`. remove-app.sh's work.
+pub fn remove(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, data_too: bool, keep_package: bool) -> Result<String, String> {
+    if !safe_name(name) {
+        return Err(format!("not a package name: '{name}'"));
+    }
+    let prefix = d.app_prefix(name);
+    let app = prefix.join("drive_c").join(APPS_DIR).join(name);
+    let src = d.read_source(name).map(|s| s.pkg_dir).filter(|p| !p.as_os_str().is_empty());
+    if !app.is_dir() && src.is_none() && !d.source_file(name).is_file() {
+        return Err(format!("{name} is not set up"));
+    }
+    ctx.step(format!("Removing {name}"));
+    let family = [Some(app.clone()), src.clone()].into_iter().flatten().find(|p| p.join("AppxManifest.xml").is_file())
+        .and_then(|p| tool(rt, os!("family", &p)).ok()).map(|f| f.trim().to_string()).filter(|f| !f.is_empty());
+    let pkg_data = family.map(|f| prefix.join("drive_c/users").join(prefix_user()).join("AppData/Local/Packages").join(f));
+    if app.is_symlink() {
+        return Err(format!("{} is a link, not wine-uwp's folder of links: not touching it", app.display()));
+    }
+    if app.is_dir() {
+        if !inside(&app, &prefix.join("drive_c").join(APPS_DIR)) {
+            return Err(format!("{} is not in the prefix's {APPS_DIR} folder", app.display()));
+        }
+        remove_tree(ctx, &app);
+    }
+    // its own WinRT classes, registered under its package name by older versions of wine-uwp's set-up
+    let reg = prefix.join("drive_c").join(format!("uwp-{name}.reg"));
+    if reg.is_file() {
+        if rt.wine().is_file() && prefix.join("system.reg").is_file() {
+            let removal = prefix.join("drive_c").join(format!("uwp-{name}-remove.reg"));
+            match tool(rt, os!("unregister", &reg)).and_then(|t| std::fs::write(&removal, t).map_err(|e| e.to_string())) {
+                Ok(()) => {
+                    let ov = "winemenubuilder.exe=d;mscoree=d;mshtml=d";
+                    let file = format!("C:\\uwp-{name}-remove.reg");
+                    wine_ok(rt, &prefix, &["regedit", "/S", &file], ov);
+                    if prefix.join("drive_c/windows/syswow64/regedit.exe").is_file() {
+                        wine_ok(rt, &prefix, &["C:\\windows\\syswow64\\regedit.exe", "/S", &file], ov);
+                    }
+                    wineserver_wait(rt, &prefix);
+                    ctx.line("  removed its WinRT class registrations");
+                }
+                Err(e) => ctx.warning(format!("could not remove its registry entries: {e}")),
+            }
+            let _ = std::fs::remove_file(removal);
+        }
+        let _ = std::fs::remove_file(&reg);
+    }
+    for f in ["components", "prepared"] {
+        let _ = std::fs::remove_file(prefix.join("drive_c").join(format!("uwp-{name}.{f}")));
+    }
+    remove_launcher(d, name);
+    // wine-uwp's own unpacked copies
+    let vers = d.versions().join(name);
+    let slots: Vec<PathBuf> = std::fs::read_dir(&vers).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.is_dir()).collect();
+    if !keep_package {
+        remove_tree(ctx, &d.packages().join(name));
+        for s in &slots {
+            remove_tree(ctx, &s.join(name));
+        }
+    }
+    if data_too {
+        if let Some(p) = &pkg_data {
+            if p.symlink_metadata().is_ok() {
+                if !inside(p, &prefix.join("drive_c/users")) {
+                    return Err(format!("{} is not in the prefix's users folder", p.display()));
+                }
+                remove_tree(ctx, p);
+            }
+        }
+        for s in &slots {
+            remove_tree(ctx, &s.join("data"));
+        }
+    }
+    for s in &slots {
+        let _ = std::fs::remove_file(s.join("source"));
+        let _ = std::fs::remove_dir(s);
+    }
+    let _ = std::fs::remove_dir(&vers);
+    let _ = std::fs::remove_file(d.source_file(name));
+    for e in std::fs::read_dir(d.sources()).into_iter().flatten().flatten() {
+        let n = e.file_name().to_string_lossy().to_string();
+        if n == format!("{name}.env") || (n.starts_with(&format!("{name}@")) && n.ends_with(".env")) {
+            let _ = std::fs::remove_file(e.path());
+        }
+    }
+    if let Some(s) = &src {
+        if s.is_dir() && *s != d.packages().join(name) && !s.starts_with(&vers) {
+            ctx.line(format!("Left alone: the package folder it was set up from, {}", s.display()));
+        }
+    }
+    if !data_too {
+        if let Some(p) = pkg_data.filter(|p| p.exists()) {
+            ctx.line(format!("Kept its saves in {}", p.display()));
+        }
+        if vers.is_dir() {
+            ctx.line(format!("Kept the saves of its versions in {}", vers.display()));
+        }
+    }
+    Ok(format!("Removed {name}"))
+}
+
+/// Remove one version kept apart (not the one set up now): its unpacked copy, and with `data_too` its saves.
+pub fn remove_slot(ctx: &Ctx, d: &Data, name: &str, slot: &str, data_too: bool) -> Result<String, String> {
+    if !safe_name(name) || !safe_name(slot) {
+        return Err(format!("not a package or slot name: {name} {slot}"));
+    }
+    let dir = d.versions().join(name).join(slot);
+    if !dir.is_dir() {
+        return Err(format!("{name} has no version slot {slot}"));
+    }
+    if d.app_slot(name).as_deref() == Some(slot) {
+        return Err(format!("{slot} is the version of {name} set up now: switch to another one first, or remove the app"));
+    }
+    let src = std::fs::read_to_string(dir.join("source")).ok().map(|s| PathBuf::from(s.lines().next().unwrap_or("").trim()));
+    remove_tree(ctx, &dir.join(name));
+    let _ = std::fs::remove_file(dir.join("source"));
+    if data_too {
+        remove_tree(ctx, &dir.join("data"));
+    }
+    let _ = std::fs::remove_file(d.sources().join(format!("{name}@{slot}.env")));
+    let _ = std::fs::remove_dir(&dir);
+    let _ = std::fs::remove_dir(d.versions().join(name));
+    if let Some(s) = src.filter(|s| s.is_dir() && *s != dir.join(name)) {
+        ctx.line(format!("Left alone: the package folder {}", s.display()));
+    }
+    if dir.is_dir() {
+        ctx.line(format!("Kept its saves in {}", dir.join("data").display()));
+    }
+    Ok(format!("Removed version {slot} of {name}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn source_records() {
+        let s = parse_source("/pkgs/Foo\n\n/own/prefix\n1.2.3\n");
+        assert_eq!(s, Source { pkg_dir: "/pkgs/Foo".into(), vclibs: String::new(), prefix: Some("/own/prefix".into()), slot: Some("1.2.3".into()) });
+        let s = parse_source("/pkgs/Foo\n");
+        assert_eq!((s.prefix, s.slot), (None, None));
+        let dir = std::env::temp_dir().join(format!("uwp-data-{}", std::process::id()));
+        let d = Data::home(&dir);
+        d.write_source("Foo", &Source { pkg_dir: "/p".into(), slot: Some("2".into()), ..Default::default() }).unwrap();
+        assert_eq!(std::fs::read_to_string(dir.join("apps/Foo.source")).unwrap(), "/p\n\n\n2\n");
+        assert_eq!(d.settings_file("Foo"), dir.join("apps/Foo@2.env"));
+        assert_eq!(d.app_prefix("Foo"), dir.join("prefix"));
+        std::fs::create_dir_all(dir.join("prefix/drive_c/UWP/Bar")).unwrap();
+        assert_eq!(d.list(), vec!["Bar".to_string()]);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn names() {
+        assert!(safe_name("Microsoft.MinecraftUWP") && safe_name("1.21.114.1"));
+        assert!(!safe_name("../x") && !safe_name(".x") && !safe_name("a/b") && !safe_name(""));
+    }
+}

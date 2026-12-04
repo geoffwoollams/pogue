@@ -22,7 +22,7 @@ pub fn cache_home() -> PathBuf {
     xdg("XDG_CACHE_HOME", ".cache")
 }
 
-/// The GUI's own data: the installed binary, the managed wine-uwp, play records, state.
+/// The GUI's own data: the installed binary, the wine-uwp runners, play records, state.
 pub fn gui_data() -> PathBuf {
     data_home().join("wine-uwp-gui")
 }
@@ -35,8 +35,14 @@ pub fn gui_cache() -> PathBuf {
 pub fn installed_exe() -> PathBuf {
     gui_data().join("bin").join("wine-uwp-gui")
 }
+/// Where UWP Launcher kept wine-uwp's full release and scripts before the runners (removed once a runner is installed).
 pub fn managed_runtime() -> PathBuf {
     gui_data().join("wine-uwp")
+}
+/// The wine-uwp runners UWP Launcher downloads, one folder per type (normal, gecko, 64only), and `dev`: a runner staged
+/// from a wine-uwp checkout chosen in Settings.
+pub fn runners() -> PathBuf {
+    gui_data().join("runners")
 }
 pub fn play_dir() -> PathBuf {
     gui_data().join("play")
@@ -49,7 +55,7 @@ pub fn uwp_data() -> PathBuf {
     }
 }
 /// Where the versions of an app kept ready beside the first one live: one wine-uwp data folder (with its own prefix)
-/// for each, `<this>/<package>/<slot>/`, used as UWP_DATA_DIR when running wine-uwp's scripts for it.
+/// for each, `<this>/<package>/<slot>/`, with its own prefix and records (uwp.rs: uwp::Data::home).
 pub fn versions_home() -> PathBuf {
     gui_data().join("versions")
 }

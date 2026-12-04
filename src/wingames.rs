@@ -195,9 +195,11 @@ fn umu_env(c: &mut Command, prefix: &Path) {
     c.env("WINEPREFIX", prefix).env("GAMEID", "umu-default").env("PROTON_VERB", "waitforexitandrun");
 }
 
-/// The DLLs that give Direct3D 10, 11 and 12 Vulkan (DXVK, vkd3d-proton), from wine-uwp's build: 64-bit, 32-bit.
+/// The DLLs that give Direct3D 10, 11 and 12 Vulkan (DXVK, vkd3d-proton), from a wine-uwp release's build: 64-bit,
+/// 32-bit. A runner has none to copy: its own dxgi, d3d11, d3d10core, d3d12 and d3d12core (in lib/wine) are DXVK's and
+/// vkd3d-proton's, so a prefix gets them without copies.
 fn d3d_dlls(rt: &Runtime) -> [Vec<PathBuf>; 2] {
-    let b = rt.build_dir();
+    let b = rt.root.join("build");
     let names64 = [b.join("dxvk/dxgi.dll"), b.join("dxvk/d3d11.dll"), b.join("dxvk/d3d10core.dll"),
                    b.join("components/d3d12.dll"), b.join("components/d3d12core.dll")];
     let names32 = [b.join("dxvk32/dxgi.dll"), b.join("dxvk32/d3d11.dll"), b.join("dxvk32/d3d10core.dll"),

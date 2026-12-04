@@ -119,7 +119,7 @@ impl Gui {
             self.veil_fade(ui);
             if !self.rt.installed() && self.apps.is_empty() {
                 ui.centered_and_justified(|ui| {
-                    ui.label(egui::RichText::new(if self.runtime_job.is_some() { "Setting up wine-uwp: the library appears when it's ready." }
+                    ui.label(egui::RichText::new(if self.runtime_job.is_some() { "Downloading the wine-uwp runner: the library appears when it's ready." }
                                                  else { "wine-uwp isn't installed yet." }).size(16.0));
                 });
                 return;
