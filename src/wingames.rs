@@ -625,6 +625,10 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
         Err(e) => return fail(session, format!("couldn't start Wine: {e}")),
     };
     let pgid = child.id() as i32;
+    match g.runner {
+        Runner::WineUwp => session.started(pgid, Some(&g.prefix), Some(rt.wine_bin().join("wineserver"))),
+        Runner::Umu => session.started(pgid, Some(&g.prefix), None),
+    }
     let mut stopped = false;
     let stop_all = |rt: &Runtime| {
         unsafe { libc::kill(-pgid, libc::SIGTERM) };

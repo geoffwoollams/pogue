@@ -742,6 +742,7 @@ pub fn run(g: &Game) -> play::Outcome {
         Ok(c) => c,
         Err(e) => return session.failed(127, format!("couldn't start {}: {e}", g.source.label()), Some(log)),
     };
+    session.started(child.id() as i32, None, None);
     let started = std::time::Instant::now();
     let mut seen = false;
     let mut quiet = 0;
