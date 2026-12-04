@@ -1,4 +1,5 @@
 //! The library: every app as a card (grid) or a row (list).
+use super::fonts::{self, Weight};
 use super::{file_uri, tint, Gui};
 use crate::apps::App;
 use crate::settings::ViewMode;
@@ -22,8 +23,22 @@ fn selected_now(g: &Gui, a: &App) -> bool {
     g.selected.as_deref() == Some(a.id().as_str())
 }
 
-fn truncate(s: &str, n: usize) -> String {
-    if s.chars().count() <= n { s.to_string() } else { format!("{}…", s.chars().take(n - 1).collect::<String>()) }
+/// `s` as it fits in `width` drawn in `font`: whole, or cut short with an ellipsis.
+fn fit(ui: &egui::Ui, s: &str, font: &egui::FontId, width: f32) -> String {
+    let wide = |t: &str| ui.fonts(|f| f.layout_no_wrap(t.to_string(), font.clone(), Color32::WHITE).size().x);
+    if wide(s) <= width {
+        return s.to_string();
+    }
+    let chars: Vec<char> = s.chars().collect();
+    // the most characters that fit with the ellipsis after them
+    let (mut lo, mut hi) = (0, chars.len());
+    while lo < hi {
+        let mid = (lo + hi + 1) / 2;
+        let t: String = chars[..mid].iter().collect();
+        if wide(&format!("{}…", t.trim_end())) <= width { lo = mid } else { hi = mid - 1 }
+    }
+    let t: String = chars[..lo].iter().collect();
+    format!("{}…", t.trim_end())
 }
 
 impl Gui {
@@ -112,7 +127,7 @@ impl Gui {
     fn empty_state(&mut self, ui: &mut egui::Ui) {
         ui.vertical_centered(|ui| {
             ui.add_space(80.0);
-            ui.label(egui::RichText::new("No games yet").size(22.0).strong());
+            ui.label(egui::RichText::new("No games yet").size(22.0).title());
             ui.label("Install a UWP app or game, add a Windows game, or add the UWP games already on this PC. \
                       Games from Steam, Lutris, Heroic and Bottles can show here too: tick them in Settings.");
             ui.add_space(16.0);
@@ -155,7 +170,7 @@ impl Gui {
             }
             None => {
                 let letter = a.title().chars().next().unwrap_or('?').to_uppercase().to_string();
-                ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, letter, egui::FontId::proportional(rect.height() * 0.45), ui.visuals().strong_text_color());
+                ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, letter, egui::FontId::new(rect.height() * 0.45, fonts::title_family()), ui.visuals().strong_text_color());
             }
         }
     }
@@ -210,16 +225,20 @@ impl Gui {
         if self.is_running(a) {
             ui.painter().circle_filled(tile.right_top() + egui::vec2(-10.0, 10.0), 6.0, Color32::from_rgb(90, 210, 110));
         }
-        let title = truncate(&self.title_of(a), 21);
-        ui.painter().text(egui::pos2(rect.center().x, tile.bottom() + 10.0), egui::Align2::CENTER_TOP, title,
-                          egui::FontId::proportional(14.0), ui.visuals().strong_text_color());
+        // the name and status fit inside the card, with a little room either side
+        let room = CARD.x - 14.0;
+        let font = egui::FontId::new(14.0, fonts::medium_family());
+        let title = fit(ui, &self.title_of(a), &font, room);
+        ui.painter().text(egui::pos2(rect.center().x, tile.bottom() + 10.0), egui::Align2::CENTER_TOP, title, font,
+                          ui.visuals().strong_text_color());
         let (status, color) = self.status_line(ui, a);
         let status = match self.version_label(a) {
             Some(v) => format!("{v} · {status}"),
             None => status,
         };
-        ui.painter().text(egui::pos2(rect.center().x, tile.bottom() + 32.0), egui::Align2::CENTER_TOP, truncate(&status, 26),
-                          egui::FontId::proportional(11.5), color);
+        let font = egui::FontId::proportional(11.5);
+        let status = fit(ui, &status, &font, room);
+        ui.painter().text(egui::pos2(rect.center().x, tile.bottom() + 32.0), egui::Align2::CENTER_TOP, status, font, color);
         self.item_interaction(&resp, a);
     }
 
@@ -249,13 +268,19 @@ impl Gui {
         let icon = Rect::from_min_size(rect.min + egui::vec2(10.0, 6.0), Vec2::splat(40.0));
         Self::paint_icon(ui, a, icon, 5.0);
         let x = icon.right() + 12.0;
-        ui.painter().text(egui::pos2(x, rect.top() + 8.0), egui::Align2::LEFT_TOP, self.title_of(a), egui::FontId::proportional(15.0), ui.visuals().strong_text_color());
+        // the name and the line under it stop short of the status and play time on the right
+        let room = (rect.right() - 170.0 - x).max(60.0);
+        let font = egui::FontId::new(15.0, fonts::medium_family());
+        let title = fit(ui, &self.title_of(a), &font, room);
+        ui.painter().text(egui::pos2(x, rect.top() + 8.0), egui::Align2::LEFT_TOP, title, font, ui.visuals().strong_text_color());
         let sub = match self.version_label(a) {
             Some(v) => format!("Version {v} · {}", a.publisher.as_deref().unwrap_or(&a.name)),
             None if !a.is_uwp() => a.publisher.clone().unwrap_or_default(),
             None => format!("{} · {}", a.publisher.as_deref().unwrap_or(&a.name), a.version.as_deref().unwrap_or("?")),
         };
-        ui.painter().text(egui::pos2(x, rect.top() + 29.0), egui::Align2::LEFT_TOP, sub, egui::FontId::proportional(12.0), Color32::GRAY);
+        let font = egui::FontId::proportional(12.0);
+        let sub = fit(ui, &sub, &font, room);
+        ui.painter().text(egui::pos2(x, rect.top() + 29.0), egui::Align2::LEFT_TOP, sub, font, Color32::GRAY);
         let (status, color) = self.status_line(ui, a);
         let rec = self.records.get(&a.play_key()).cloned().unwrap_or_default();
         ui.painter().text(egui::pos2(rect.right() - 12.0, rect.top() + 9.0), egui::Align2::RIGHT_TOP, status, egui::FontId::proportional(12.5), color);

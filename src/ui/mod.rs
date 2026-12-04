@@ -1,5 +1,6 @@
 //! The library window.
 mod activity;
+mod fonts;
 mod backdrop;
 mod dialogs;
 mod library;
@@ -19,6 +20,7 @@ use crate::settings::{Settings, State};
 use crate::sizes::Sizes;
 use crate::{deps, ipc, iso, paths, play, selfinstall, steam, util};
 use dialogs::Dialog;
+use fonts::Weight;
 use eframe::egui;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -224,7 +226,7 @@ impl Gui {
         let ctx = cc.egui_ctx.clone();
         egui_extras::install_image_loaders(&ctx);
         setup_style(&ctx);
-        setup_fonts(&ctx);
+        fonts::setup(&ctx);
         apply_theme(&ctx, Settings::load().theme);
         let wake = {
             let c = ctx.clone();
@@ -1303,7 +1305,7 @@ impl eframe::App for Gui {
             let p = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("drop")));
             p.rect_filled(screen, 0.0, egui::Color32::from_black_alpha(170));
             p.text(screen.center(), egui::Align2::CENTER_CENTER, "Drop a package, a Windows installer or game, a folder or an ISO to add it",
-                   egui::FontId::proportional(22.0), egui::Color32::WHITE);
+                   egui::FontId::new(22.0, fonts::title_family()), egui::Color32::WHITE);
         }
         ctx.request_repaint_after(Duration::from_millis(if self.jobs.busy() || !self.starting.is_empty() { 250 } else { 1000 }));
     }
@@ -1336,7 +1338,7 @@ impl Gui {
             ui.add_space(8.0);
             ui.horizontal(|ui| {
                 ui.add(egui::Image::new(egui::load::SizedTexture::new(self.logo.id(), egui::vec2(24.0, 24.0))));
-                ui.label(egui::RichText::new("UWP Launcher").strong().size(18.0));
+                ui.label(egui::RichText::new("UWP Launcher").title().size(18.0));
                 ui.add_space(12.0);
                 let h = ui.spacing().interact_size.y;
                 let search = ui.add(egui::TextEdit::singleline(&mut self.search).id(egui::Id::new(SEARCH_ID)).hint_text("Search  (type, or Ctrl+F)")
@@ -1470,7 +1472,7 @@ impl Gui {
                 egui::Frame::default().fill(egui::Color32::from_rgb(28, 64, 120)).inner_margin(10.0).corner_radius(8.0).show(ui, |ui| {
                     ui.horizontal(|ui| {
                         ui.spinner();
-                        ui.label(egui::RichText::new(&title).strong().color(egui::Color32::WHITE).size(15.0));
+                        ui.label(egui::RichText::new(&title).bold().color(egui::Color32::WHITE).size(15.0));
                         ui.label(egui::RichText::new(&step).color(egui::Color32::from_gray(220)));
                     });
                     let bar = match progress { Some(p) => egui::ProgressBar::new(p).show_percentage(), None => egui::ProgressBar::new(0.0).animate(true) };
@@ -1604,7 +1606,7 @@ pub fn banner_frame(ui: &mut egui::Ui, level: Level, add: impl FnOnce(&mut egui:
         let deep = if dark { fill } else { tint::mix(edge, egui::Color32::BLACK, 0.5) };
         let (rest, hover) = if dark { (tint::mix(fill, egui::Color32::WHITE, 0.78), tint::mix(fill, egui::Color32::WHITE, 0.9)) }
                             else { (tint::mix(fill, egui::Color32::WHITE, 0.6), egui::Color32::WHITE) };
-        use_bold(ui);
+        fonts::use_medium(ui);
         let w = &mut ui.visuals_mut().widgets;
         w.noninteractive.fg_stroke.color = text;
         for (v, bg) in [(&mut w.inactive, rest), (&mut w.hovered, hover), (&mut w.active, hover)] {
@@ -1624,56 +1626,6 @@ pub fn apply_theme(ctx: &egui::Context, t: crate::settings::Theme) {
         crate::settings::Theme::Light => egui::ThemePreference::Light,
         crate::settings::Theme::Dark => egui::ThemePreference::Dark,
     });
-}
-
-/// The heavier text notices are written in: a medium or semibold font from the system, as egui has only its light one.
-const BOLD: &str = "bold";
-static HAVE_BOLD: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-
-/// A medium (or bold) weight of egui's own Ubuntu if the system has it, else the desktop's semibold sans. Variable fonts
-/// are passed over: egui would draw them at their regular weight.
-fn bold_font() -> Option<Vec<u8>> {
-    let dirs = ["/usr/share/fonts/truetype/ubuntu", "/usr/share/fonts/ubuntu", "/usr/share/fonts/TTF", "/usr/share/fonts/truetype"];
-    let named = ["Ubuntu-M.ttf", "Ubuntu-Medium.ttf", "Ubuntu-B.ttf", "Ubuntu-Bold.ttf"];
-    let found = named.iter().flat_map(|n| dirs.iter().map(move |d| PathBuf::from(d).join(n))).find(|p| p.is_file());
-    let found = found.or_else(|| {
-        ["sans-serif:weight=demibold", "sans-serif:weight=bold"].iter().find_map(|pattern| {
-            let out = std::process::Command::new("fc-match").args(["-f", "%{file}", pattern]).output().ok()?;
-            let p = PathBuf::from(String::from_utf8_lossy(&out.stdout).trim());
-            let name = p.file_name()?.to_string_lossy().to_string();
-            (p.is_file() && !name.contains('[') && (name.ends_with(".ttf") || name.ends_with(".otf"))).then_some(p)
-        })
-    });
-    std::fs::read(found?).ok()
-}
-
-fn setup_fonts(ctx: &egui::Context) {
-    let mut fonts = egui::FontDefinitions::default();
-    let have = match bold_font() {
-        Some(data) => {
-            fonts.font_data.insert(BOLD.into(), Arc::new(egui::FontData::from_owned(data)));
-            // what it lacks (symbols, other scripts) comes from egui's own fonts
-            let mut family = vec![BOLD.to_string()];
-            family.extend(fonts.families.get(&egui::FontFamily::Proportional).cloned().unwrap_or_default());
-            fonts.families.insert(egui::FontFamily::Name(BOLD.into()), family);
-            ctx.set_fonts(fonts);
-            true
-        }
-        None => false,
-    };
-    let _ = HAVE_BOLD.set(have);
-}
-
-/// Text and buttons in this ui in the heavier font (when the system has one).
-pub fn use_bold(ui: &mut egui::Ui) {
-    if *HAVE_BOLD.get().unwrap_or(&false) {
-        let style = ui.style_mut();
-        for s in [egui::TextStyle::Body, egui::TextStyle::Button] {
-            if let Some(f) = style.text_styles.get_mut(&s) {
-                f.family = egui::FontFamily::Name(BOLD.into());
-            }
-        }
-    }
 }
 
 fn setup_style(ctx: &egui::Context) {

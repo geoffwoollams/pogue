@@ -1,4 +1,5 @@
 //! The activity panel: the job running now with its step and progress, and the full output of recent jobs.
+use super::fonts::Weight;
 use super::Gui;
 use crate::jobs::JobState;
 use eframe::egui::{self, Color32, RichText};
@@ -25,7 +26,7 @@ impl Gui {
                         } else {
                             ui.colored_label(color, icon);
                         }
-                        ui.label(RichText::new(&j.title).strong());
+                        ui.label(RichText::new(&j.title).bold());
                         ui.add(egui::Label::new(RichText::new(&j.step).color(Color32::GRAY)).truncate());
                     }
                     None => {
@@ -117,7 +118,7 @@ impl Gui {
                 }
                 for j in self.jobs.list.iter().filter(|j| ids.contains(&j.id)) {
                     ui.add_space(6.0);
-                    ui.label(RichText::new(&j.title).strong());
+                    ui.label(RichText::new(&j.title).bold());
                     ui.add(egui::Label::new(RichText::new(&j.step).color(Color32::GRAY)).truncate());
                     let bar = match j.progress {
                         Some(p) => egui::ProgressBar::new(p).show_percentage(),
