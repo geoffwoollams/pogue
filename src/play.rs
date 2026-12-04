@@ -423,11 +423,13 @@ fn last_wine_message(log: &std::path::Path) -> Option<String> {
         .map(|l| l.trim_start_matches("wine: ").to_string())
 }
 
-/// Wait until no game is running (a runtime update replaces the Wine they run on).
+/// Wait until no game is running (a runtime update replaces the Wine they run on). A game being started by this
+/// process (--run, staging a newer wine-uwp build before Wine starts) isn't waited for: it would wait for itself.
 pub fn wait_until_idle(ctx: &crate::jobs::Ctx) {
+    let own = std::process::id() as i32;
     let mut said = false;
     loop {
-        let running = all_running();
+        let running: Vec<String> = all_running().into_iter().filter(|k| running(k) != Some(own)).collect();
         if running.is_empty() {
             return;
         }
