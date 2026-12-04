@@ -8,6 +8,15 @@ use eframe::egui::{self, Color32, Rect, Sense, Vec2};
 
 const CARD: Vec2 = Vec2::new(156.0, 196.0);
 const TILE: f32 = 124.0;
+/// The card sizes the zoom buttons, keys and controller step through (the slider goes anywhere between).
+pub(super) const ZOOMS: [f32; 7] = [0.7, 0.8, 0.9, 1.0, 1.15, 1.3, 1.5];
+
+/// A card's size at a zoom: the tile scales with it, the text under it more gently (so it stays readable small and
+/// doesn't shout large).
+fn card_size(z: f32) -> Vec2 {
+    let t = z.sqrt();
+    Vec2::new(CARD.x * z, (10.0 + TILE) * z + (CARD.y - 10.0 - TILE) * t)
+}
 
 /// How far a card or row is into being pointed at and being selected, each easing in and out over a moment.
 /// Keyed on the game, not the place, so a re-sort doesn't set it off.
@@ -42,6 +51,31 @@ fn fit(ui: &egui::Ui, s: &str, font: &egui::FontId, width: f32) -> String {
 }
 
 impl Gui {
+    pub(super) fn zoom(&self) -> f32 {
+        self.settings.grid_zoom.clamp(ZOOMS[0], ZOOMS[ZOOMS.len() - 1])
+    }
+
+    /// Sets the grid's zoom (saved), keeping the selected game in view.
+    pub(super) fn set_zoom(&mut self, z: f32) {
+        let z = z.clamp(ZOOMS[0], ZOOMS[ZOOMS.len() - 1]);
+        if (z - self.settings.grid_zoom).abs() > 0.001 {
+            self.settings.grid_zoom = z;
+            self.settings.save();
+            self.scroll_to_selected = true;
+        }
+    }
+
+    /// One step smaller (-1) or larger (1), or back to the usual size (0).
+    pub(super) fn zoom_step(&mut self, dir: i32) {
+        let z = self.zoom();
+        let next = match dir {
+            0 => 1.0,
+            d if d < 0 => ZOOMS.iter().rev().copied().find(|&s| s < z - 0.01).unwrap_or(ZOOMS[0]),
+            _ => ZOOMS.iter().copied().find(|&s| s > z + 0.01).unwrap_or(ZOOMS[ZOOMS.len() - 1]),
+        };
+        self.set_zoom(next);
+    }
+
     /// The colour the window is shaded with eases toward the selected app's.
     pub(super) fn ease_shade(&mut self, ctx: &egui::Context) {
         let style = ctx.style();
@@ -106,7 +140,7 @@ impl Gui {
                 ui.add_space(6.0);
                 match self.settings.view {
                     ViewMode::Grid => {
-                        self.grid_cols = (((ui.available_width() + 12.0) / (CARD.x + 12.0)).floor() as usize).max(1);
+                        self.grid_cols = (((ui.available_width() + 12.0) / (card_size(self.zoom()).x + 12.0)).floor() as usize).max(1);
                         ui.horizontal_wrapped(|ui| {
                             ui.spacing_mut().item_spacing = egui::vec2(12.0, 12.0);
                             for a in &apps {
@@ -197,7 +231,8 @@ impl Gui {
 
     fn card(&mut self, ui: &mut egui::Ui, a: &App) {
         // clickable but not in the Tab order: the arrows move through the games (nav.rs)
-        let (rect, resp) = ui.allocate_exact_size(CARD, Sense::CLICK);
+        let (z, t) = (self.zoom(), self.zoom().sqrt());
+        let (rect, resp) = ui.allocate_exact_size(card_size(z), Sense::CLICK);
         if selected_now(self, a) && self.scroll_to_selected {
             ui.scroll_to_rect(rect, None);
         }
@@ -221,25 +256,26 @@ impl Gui {
             }
         }
         // the tile grows a little when pointed at
-        let tile = Rect::from_min_size(rect.min + egui::vec2((CARD.x - TILE) / 2.0, 10.0), Vec2::splat(TILE)).expand(3.0 * hover.max(sel * 0.5));
+        let tile = Rect::from_min_size(rect.min + egui::vec2((CARD.x - TILE) * z / 2.0, 10.0 * z), Vec2::splat(TILE * z))
+            .expand(3.0 * hover.max(sel * 0.5));
         Self::paint_icon(ui, a, tile, 8.0);
         if self.is_running(a) {
             ui.painter().circle_filled(tile.right_top() + egui::vec2(-10.0, 10.0), 6.0, Color32::from_rgb(90, 210, 110));
         }
         // the name and status fit inside the card, with a little room either side
-        let room = CARD.x - 14.0;
-        let font = egui::FontId::new(14.0, fonts::medium_family());
+        let room = rect.width() - 14.0;
+        let font = egui::FontId::new(14.0 * t, fonts::medium_family());
         let title = fit(ui, &self.title_of(a), &font, room);
-        ui.painter().text(egui::pos2(rect.center().x, tile.bottom() + 10.0), egui::Align2::CENTER_TOP, title, font,
+        ui.painter().text(egui::pos2(rect.center().x, tile.bottom() + 10.0 * t), egui::Align2::CENTER_TOP, title, font,
                           ui.visuals().strong_text_color());
         let (status, color) = self.status_line(ui, a);
         let status = match self.version_label(a) {
             Some(v) => format!("{v} · {status}"),
             None => status,
         };
-        let font = egui::FontId::proportional(11.5);
+        let font = egui::FontId::proportional(11.5 * t);
         let status = fit(ui, &status, &font, room);
-        ui.painter().text(egui::pos2(rect.center().x, tile.bottom() + 32.0), egui::Align2::CENTER_TOP, status, font, color);
+        ui.painter().text(egui::pos2(rect.center().x, tile.bottom() + 32.0 * t), egui::Align2::CENTER_TOP, status, font, color);
         self.item_interaction(&resp, a);
     }
 

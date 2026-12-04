@@ -79,6 +79,8 @@ impl Gui {
                 PadEvent::Press(Button::Back) => push_key(raw, Key::Escape),
                 PadEvent::Press(Button::Menu) => self.pad_menu = true,
                 PadEvent::Press(Button::View) => self.pad_view = true,
+                PadEvent::Press(Button::ZoomOut) => self.pad_zoom -= 1,
+                PadEvent::Press(Button::ZoomIn) => self.pad_zoom += 1,
             }
         }
         if !raw.focused {
@@ -210,6 +212,31 @@ impl Gui {
         }
         if self.updating() || self.frames <= 5 {
             return;
+        }
+        // the grid's zoom: Ctrl with - and + (or =) and 0, Ctrl with the mouse wheel, a controller's shoulder buttons
+        let pad_zoom = std::mem::take(&mut self.pad_zoom);
+        if self.dialog.is_none() && !ctx.memory(|m| m.any_popup_open()) {
+            for _ in 0..pad_zoom.abs() {
+                self.zoom_step(pad_zoom.signum());
+            }
+            let (out, inn, reset, wheel) = ctx.input_mut(|i| (
+                i.consume_key(Modifiers::COMMAND, Key::Minus),
+                i.consume_key(Modifiers::COMMAND, Key::Plus) || i.consume_key(Modifiers::COMMAND, Key::Equals)
+                    || i.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::Equals),
+                i.consume_key(Modifiers::COMMAND, Key::Num0),
+                i.zoom_delta()));
+            if out {
+                self.zoom_step(-1);
+            }
+            if inn {
+                self.zoom_step(1);
+            }
+            if reset {
+                self.zoom_step(0);
+            }
+            if (wheel - 1.0).abs() > 0.001 && self.settings.view == crate::settings::ViewMode::Grid {
+                self.set_zoom(self.zoom() * wheel);
+            }
         }
         if self.dialog.is_some() {
             // a controller's menu button closes the game menu again
