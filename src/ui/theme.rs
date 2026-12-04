@@ -29,8 +29,10 @@ pub fn banner(ui: &Ui, level: Level) -> (Color32, Color32, Color32) {
         (true, Level::Info) => (Color32::from_rgb(32, 70, 120), Color32::from_rgb(70, 120, 190), Color32::from_gray(245)),
         (true, Level::Warning) => (Color32::from_rgb(110, 80, 12), Color32::from_rgb(190, 145, 40), Color32::from_gray(250)),
         (true, Level::Error) => (Color32::from_rgb(128, 34, 34), Color32::from_rgb(200, 80, 80), Color32::from_gray(250)),
+        (true, Level::Success) => (Color32::from_rgb(28, 96, 48), Color32::from_rgb(70, 165, 95), Color32::from_gray(250)),
         (false, Level::Info) => (Color32::from_rgb(208, 226, 250), Color32::from_rgb(120, 160, 220), Color32::from_gray(15)),
         (false, Level::Warning) => (Color32::from_rgb(252, 232, 176), Color32::from_rgb(210, 165, 60), Color32::from_gray(15)),
         (false, Level::Error) => (Color32::from_rgb(250, 206, 206), Color32::from_rgb(215, 110, 110), Color32::from_gray(15)),
+        (false, Level::Success) => (Color32::from_rgb(204, 240, 212), Color32::from_rgb(95, 180, 115), Color32::from_gray(15)),
     }
 }
