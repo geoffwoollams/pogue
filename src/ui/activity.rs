@@ -7,7 +7,9 @@ impl Gui {
     pub(super) fn activity_panel(&mut self, ctx: &egui::Context) {
         let panel = egui::TopBottomPanel::bottom("activity").resizable(self.activity_open);
         let panel = if self.activity_open { panel.default_height(240.0).min_height(120.0) } else { panel };
-        panel.show(ctx, |ui| {
+        let k = if ctx.style().visuals.dark_mode { 0.2 } else { 0.14 };
+        let frame = egui::Frame::side_top_panel(&ctx.style()).fill(self.bar_fill(ctx, k));
+        panel.frame(frame).show_separator_line(false).show(ctx, |ui| {
             ui.add_space(4.0);
             let current = self.jobs.current().cloned().or_else(|| self.jobs.list.last().cloned());
             ui.horizontal(|ui| {
