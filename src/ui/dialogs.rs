@@ -419,7 +419,8 @@ impl Gui {
                 let (slot, home) = self.plan_setup(existing, &info.name, &info.version, Some(*same));
                 self.settings.install_launcher = *launcher;
                 self.settings.save();
-                self.queue_setup(path.clone(), info.name.clone(), slot, home, *launcher, None);
+                let id = self.queue_setup(path.clone(), info.name.clone(), slot, home, *launcher, None);
+                self.install_banner(id, &info.display_name, &info.version);
                 return Outcome::Close;
             }
             if ui.button("Cancel").clicked() { Outcome::Close } else { Outcome::Keep }
@@ -456,7 +457,8 @@ impl Gui {
                         existing.push(App { name: f.info.name.clone(), ..Default::default() }); // the one queued just before it
                     }
                     let (slot, home) = self.plan_setup(&existing, &f.info.name, &f.info.version, Some(SameName::AddVersion));
-                    self.queue_setup(f.dir.clone(), f.info.name.clone(), slot, home, *launcher, None);
+                    let id = self.queue_setup(f.dir.clone(), f.info.name.clone(), slot, home, *launcher, None);
+                    self.install_banner(id, &f.info.display_name, &f.info.version);
                 }
                 return Outcome::Close;
             }
@@ -591,7 +593,8 @@ impl Gui {
                     let (slot, home) = self.plan_setup(&existing, &c.info.name, &c.info.version, Some(SameName::AddVersion));
                     self.state.created_prefixes.insert(c.info.name.clone(), inst.prefix.clone());
                     self.state.save();
-                    self.queue_setup(c.dir.clone(), c.info.name.clone(), slot, home, inst.launcher, None);
+                    let id = self.queue_setup(c.dir.clone(), c.info.name.clone(), slot, home, inst.launcher, None);
+                    self.install_banner(id, &c.info.display_name, &c.info.version);
                     return Outcome::Close;
                 }
             }

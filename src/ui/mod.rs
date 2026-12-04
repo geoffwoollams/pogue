@@ -61,6 +61,8 @@ pub enum Level {
     Info,
     Warning,
     Error,
+    /// Green: something finished (a game installed).
+    Success,
 }
 
 /// The job that downloads a runner type.
@@ -89,6 +91,9 @@ pub struct Banner {
     closing: Option<f64>,
     /// Its height (with the space after it) as last drawn, for the slide.
     height: f32,
+    /// The job it tells of (an install), and what it says once that job has finished well: it stays while the job
+    /// runs, then turns green with that text (or goes, when the job failed: its error has a banner of its own).
+    job: Option<(usize, String)>,
 }
 
 const BANNER_SECONDS: f32 = 10.0;
@@ -96,7 +101,7 @@ const BANNER_SLIDE: f64 = 0.25;
 
 impl Banner {
     fn new(level: Level, text: String, actions: Vec<(String, BannerAction)>) -> Self {
-        Banner { level, text, actions, shown: 0.0, closing: None, height: 0.0 }
+        Banner { level, text, actions, shown: 0.0, closing: None, height: 0.0, job: None }
     }
 }
 
@@ -394,6 +399,35 @@ impl Gui {
 
     fn banner_with(&mut self, level: Level, text: impl Into<String>, actions: Vec<(String, BannerAction)>) {
         self.banners.push(Banner::new(level, text.into(), actions));
+    }
+
+    /// A blue "Installing …" banner for an install job, turning green ("… is installed.") when it finishes.
+    pub fn install_banner(&mut self, job: usize, title: &str, version: &str) {
+        let what = if version.is_empty() { title.to_string() } else { format!("{title} {version}") };
+        let mut b = Banner::new(Level::Info, format!("Installing {what}: its progress is in the panel at the bottom."), Vec::new());
+        b.job = Some((job, format!("{what} is installed.")));
+        self.banners.push(b);
+    }
+
+    /// Banners whose jobs have finished: green when they went well, gone when they failed.
+    fn finish_job_banners(&mut self) {
+        let now = self.ctx.input(|i| i.time);
+        for b in self.banners.iter_mut() {
+            let Some((id, done)) = &b.job else { continue };
+            match self.jobs.list.iter().find(|j| j.id == *id).map(|j| &j.state) {
+                Some(JobState::Done(_)) => {
+                    b.level = Level::Success;
+                    b.text = done.clone();
+                    b.shown = 0.0;
+                    b.job = None;
+                }
+                Some(JobState::Failed(_)) | None => {
+                    b.job = None;
+                    b.closing.get_or_insert(now);
+                }
+                _ => {}
+            }
+        }
     }
 
     /// The latest wine-uwp and Pogue releases, in the background.
@@ -742,6 +776,9 @@ impl Gui {
                     self.rt_version = self.rt.wine_version();
                 }
             }
+        }
+        if !finished.is_empty() {
+            self.finish_job_banners();
         }
         for (title, r) in finished {
             if let Err(e) = &r {
@@ -1135,19 +1172,19 @@ impl Gui {
                 self.queue_setup(path, i.name.clone(), None, None, launcher, None);
             }
             (Ok(i), e) if e.is_empty() => {
-                self.banner(Level::Info, format!("Installing {} {}: its progress is in the panel at the bottom.", i.display_name, i.version));
                 let launcher = self.settings.install_launcher;
-                self.queue_setup(path, i.name.clone(), None, None, launcher, None);
+                let id = self.queue_setup(path, i.name.clone(), None, None, launcher, None);
+                self.install_banner(id, &i.display_name, &i.version);
             }
             // set up already (replace it, or keep both?), or unreadable: ask
             _ => self.dialog = Some(Dialog::Install { path, is_file, info, existing, same: SameName::Replace(0), launcher: self.settings.install_launcher }),
         }
     }
 
-    pub fn queue_setup(&mut self, path: PathBuf, name: String, slot: Option<String>, home: Option<PathBuf>, launcher: bool, frameworks: Option<PathBuf>) {
+    pub fn queue_setup(&mut self, path: PathBuf, name: String, slot: Option<String>, home: Option<PathBuf>, launcher: bool, frameworks: Option<PathBuf>) -> usize {
         let rt = self.rt.clone();
         let title = format!("Setting up {name}");
-        self.jobs.queue(title, move |ctx| install::setup(ctx, &rt, &path, &name, slot, home, launcher, frameworks));
+        self.jobs.queue(title, move |ctx| install::setup(ctx, &rt, &path, &name, slot, home, launcher, frameworks))
     }
 
     pub fn switch_version(&mut self, app: &App, slot: &str) {
@@ -1700,7 +1737,7 @@ impl Gui {
                 banner_frame(&mut child, b.level, |ui| { ui.add(egui::Label::new(&b.text).wrap()); });
                 continue;
             }
-            if focused && b.level != Level::Error {
+            if focused && b.level != Level::Error && b.job.is_none() {
                 b.shown += dt;
                 counting = true;
                 if b.shown >= BANNER_SECONDS {
