@@ -26,6 +26,10 @@ pub enum Button {
     Menu,
     /// Select / Back / View: fullscreen.
     View,
+    /// The left shoulder button or trigger: smaller cards.
+    ZoomOut,
+    /// The right one: larger cards.
+    ZoomIn,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -41,6 +45,10 @@ const BTN_SOUTH: u16 = 0x130;
 const BTN_EAST: u16 = 0x131;
 const BTN_NORTH: u16 = 0x133;
 const BTN_WEST: u16 = 0x134;
+const BTN_TL: u16 = 0x136;
+const BTN_TR: u16 = 0x137;
+const BTN_TL2: u16 = 0x138;
+const BTN_TR2: u16 = 0x139;
 const BTN_SELECT: u16 = 0x13a;
 const BTN_START: u16 = 0x13b;
 // the D-pad as buttons (some controllers): up, down, left, right
@@ -167,6 +175,8 @@ fn read_device(mut file: std::fs::File, tx: &Sender<PadEvent>, wake: &dyn Fn()) 
                     BTN_EAST => Some(Button::Back),
                     BTN_NORTH | BTN_WEST | BTN_START => Some(Button::Menu),
                     BTN_SELECT => Some(Button::View),
+                    BTN_TL | BTN_TL2 => Some(Button::ZoomOut),
+                    BTN_TR | BTN_TR2 => Some(Button::ZoomIn),
                     _ => None,
                 };
                 if let Some(b) = b {

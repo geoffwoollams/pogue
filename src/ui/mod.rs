@@ -197,6 +197,8 @@ pub struct Gui {
     pad_held: Option<(crate::gamepad::Dir, Instant)>,
     pad_menu: bool,
     pad_view: bool,
+    /// Steps of zoom the controller's shoulder buttons asked for since the last frame.
+    pad_zoom: i32,
     /// The grid's columns as last drawn, for moving up and down; scroll the selected game into view on the next frame.
     grid_cols: usize,
     /// The top bar as last drawn: Down from a control in it goes back to the games.
@@ -228,6 +230,8 @@ impl Gui {
         let ctx = cc.egui_ctx.clone();
         egui_extras::install_image_loaders(&ctx);
         setup_style(&ctx);
+        // Ctrl with - and + size the grid's cards (nav.rs), not the whole window
+        ctx.options_mut(|o| o.zoom_with_keyboard = false);
         fonts::setup(&ctx);
         apply_theme(&ctx, Settings::load().theme);
         let wake = {
@@ -319,6 +323,7 @@ impl Gui {
             pad_held: None,
             pad_menu: false,
             pad_view: false,
+            pad_zoom: 0,
             grid_cols: 1,
             top_rect: egui::Rect::NOTHING,
             content_rect: egui::Rect::NOTHING,
@@ -1348,6 +1353,8 @@ impl Gui {
                     .desired_width(240.0).min_size(egui::vec2(0.0, h)).margin(egui::Margin::symmetric(8, 6)).vertical_align(egui::Align::Center));
                 text_nav_with(ui, &search, &self.search, true);
                 items.push((search.rect.left(), search.id));
+                ui.add_space(4.0);
+                self.zoom_control(ui, &mut items);
                 // Enter leaves the search for the results (a single-line field lets go of the focus on Enter by itself);
                 // Down does too (nav.rs)
                 if search.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
@@ -1869,6 +1876,44 @@ fn minimise_button(ui: &mut egui::Ui) -> egui::Response {
     let c = resp.rect.center() + egui::vec2(0.0, 4.0);
     ui.painter().line_segment([c - egui::vec2(6.0, 0.0), c + egui::vec2(6.0, 0.0)], egui::Stroke::new(1.6, color));
     resp
+}
+
+impl Gui {
+    /// The grid's zoom beside the search: smaller, a slider, larger (only for the grid).
+    fn zoom_control(&mut self, ui: &mut egui::Ui, items: &mut Vec<(f32, egui::Id)>) {
+        let grid = self.settings.view == crate::settings::ViewMode::Grid;
+        let h = ui.spacing().interact_size.y;
+        let mut step = None;
+        let mut z = self.zoom();
+        let r = ui.add_enabled_ui(grid, |ui| {
+            ui.spacing_mut().item_spacing.x = 4.0;
+            ui.spacing_mut().slider_width = 80.0;
+            let out = ui.add(egui::Button::new("−").min_size(egui::vec2(h, h)))
+                .on_hover_text("Smaller cards (Ctrl and −, Ctrl and the mouse wheel, or a controller's left shoulder button)");
+            items.push((out.rect.left(), out.id));
+            if out.clicked() {
+                step = Some(-1);
+            }
+            let s = ui.add(egui::Slider::new(&mut z, library::ZOOMS[0]..=library::ZOOMS[library::ZOOMS.len() - 1]).show_value(false))
+                .on_hover_text("Card size (Ctrl+0: the usual size)");
+            if s.double_clicked() {
+                step = Some(0);
+            }
+            let inn = ui.add(egui::Button::new("+").min_size(egui::vec2(h, h)))
+                .on_hover_text("Larger cards (Ctrl and +, Ctrl and the mouse wheel, or a controller's right shoulder button)");
+            items.push((inn.rect.left(), inn.id));
+            if inn.clicked() {
+                step = Some(1);
+            }
+        }).response;
+        if !grid {
+            r.on_hover_text("Card size, for the grid view");
+        }
+        match step {
+            Some(d) => self.zoom_step(d),
+            None => self.set_zoom(z),
+        }
+    }
 }
 
 /// A button with the maximise sign drawn in it (a square), or, maximised, the restore sign (two overlapping squares).
