@@ -20,6 +20,8 @@ export WINEPREFIX="$HERE/prefix" WINEARCH=win64
 export PATH="$HERE/wine-uwp/bin:$PATH"
 PREFIX="$WINEPREFIX"
 export WINEDLLOVERRIDES="mscoree=d;dxgi=n;d3d11=n;d3d10core=n;d3d12=n;d3d12core=n;windows.storage=n"
+# web views need Wine Gecko: a Wine without it (wine-uwp-runner, wine-uwp-runner-64only) doesn't load the HTML engine
+[ -d "$HERE/wine-uwp/share/wine/gecko" ] || WINEDLLOVERRIDES="$WINEDLLOVERRIDES;mshtml=d"
 export WINEDEBUG="${WINEDEBUG:-err+all,fixme-all}"   # errors only: set WINEDEBUG for more
 export DXVK_LOG_LEVEL="${DXVK_LOG_LEVEL:-warn}" DXVK_LOG_PATH="$HERE/logs"
 
