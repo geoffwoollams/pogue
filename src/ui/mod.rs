@@ -34,6 +34,8 @@ pub fn icon_data() -> egui::IconData {
 
 pub fn run(files: Vec<PathBuf>) -> eframe::Result<()> {
     selfinstall::write_dev_entry();
+    // markers left by games whose --run process is gone (a crash, a reboot) would show them as running
+    play::clear_stale_markers();
     let settings = Settings::load();
     let size = settings.window_size.filter(|s| s[0] >= 760.0 && s[1] >= 480.0 && s[0] <= 10000.0 && s[1] <= 10000.0).unwrap_or([1200.0, 780.0]);
     let opts = eframe::NativeOptions {
