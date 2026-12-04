@@ -177,6 +177,8 @@ struct Plan {
     wine: PathBuf,
     build: PathBuf,
     icon: Option<PathBuf>,
+    /// The player's picture (Settings' Xbox Live): copied to gamerpic.png.
+    gamerpic: Option<PathBuf>,
     game_conf: String,
     /// Wine's 32-bit side (lib/wine/i386-windows, the prefix's syswow64): only for a game with 32-bit programs.
     needs_32bit: bool,
@@ -204,6 +206,7 @@ impl Plan {
                 skip_dirs.insert(c);
             }
         }
+        let settings = crate::settings::Settings::load();
         let conf = conf_text(rt, &app.name);
         let conf_vars = match &conf {
             Some(t) => eval_conf_text(t)?,
@@ -217,10 +220,13 @@ impl Plan {
         let game_conf = game_conf(&GameInfo {
             title: req.title.clone(),
             package: app.name.clone(),
-            exe,
+            exe: opts.exe.clone().unwrap_or(exe),
             version: app.version.clone(),
             wine: rt.wine_version(),
+            gamertag: settings.gamertag.trim().to_string(),
+            xbl_deny: settings.xbl_deny().unwrap_or_default(),
         }, conf.as_deref().unwrap_or(""), &conf_vars, &opts);
+        let gamerpic = settings.gamerpic_file();
         let icon = [&app.square_image, &app.icon].into_iter().flatten().find(|p| p.is_file()).cloned();
         let needs_32bit = has_32bit_programs(&app.app_dir);
         Ok(Plan {
@@ -235,6 +241,7 @@ impl Plan {
             wine: rt.root.clone(),
             build: rt.root.clone(),
             icon,
+            gamerpic,
             game_conf: if needs_32bit { game_conf } else {
                 game_conf + "# Wine's 32-bit side is left out: this game has no 32-bit programs (an installer's uninstaller aside).\n"
             },
@@ -429,6 +436,9 @@ impl Plan {
         std::fs::write(out.join("game.conf"), &self.game_conf)?;
         if let Some(i) = &self.icon {
             let _ = std::fs::copy(i, out.join("icon.png"));
+        }
+        if let Some(p) = &self.gamerpic {
+            let _ = std::fs::copy(p, out.join("gamerpic.png"));
         }
         Ok(())
     }
@@ -779,6 +789,9 @@ struct GameInfo {
     exe: String,
     version: Option<String>,
     wine: Option<String>,
+    /// Pogue's Xbox Live settings: the gamertag (when the game's own options set none) and the privileges taken away.
+    gamertag: String,
+    xbl_deny: String,
 }
 
 /// A value for game.conf: in single quotes, or double quotes keeping `$WINEDLLOVERRIDES` where the conf added to it.
@@ -804,7 +817,7 @@ fn game_conf(info: &GameInfo, conf: &str, conf_vars: &BTreeMap<String, String>, 
     add_dlc(conf_vars.get("WINE_APP_STORE_PACKAGES").map(String::as_str).unwrap_or(""));
     add_dlc(&opts.dlc);
     let (offline, block_net) = (opts.offline, opts.block_net);
-    let mut gamertag = String::new();
+    let mut gamertag = info.gamertag.clone();
     // the rest: the conf's variables, then the app's own (which win, as the settings file is read last)
     let mut vars: Vec<(String, String)> = Vec::new();
     let mut set = |k: &str, v: String| {
@@ -839,7 +852,13 @@ fn game_conf(info: &GameInfo, conf: &str, conf_vars: &BTreeMap<String, String>, 
     o += "# whoever runs it. Letters, digits, dots, dashes and underscores; start.sh renames the folder when it is changed.\n";
     o += &format!("WINE_USER={DEFAULT_USER}\n");
     o += "# The player name games show (the offline Xbox user, Minecraft's LAN name). Empty: WINE_USER.\n";
-    o += &format!("GAMERTAG={}\n\n", util::shell_quote(&gamertag));
+    o += &format!("GAMERTAG={}\n", util::shell_quote(&gamertag));
+    o += "# The player's picture games show: a PNG or JPEG in this folder. Empty: none.\n";
+    o += "GAMERPIC=gamerpic.png\n";
+    o += "# Parental controls: Xbox Live privileges taken away, space-separated (254 multiplayer, 203 parties, 252 205 206\n";
+    o += "# chat, 235 video chat, 247 content other players made, 245 214 219 purchases, 255 197 friends, 249 profiles,\n";
+    o += "# 211 220 190 198 199 sharing and broadcasting). Empty: everything allowed.\n";
+    o += &format!("XBL_DENY={}\n\n", util::shell_quote(&info.xbl_deny));
     o += "# ---- Options (1 = on, 0 = off) ----\n";
     o += &format!("WINDOWED={}     # in a window rather than fullscreen\n", bit(opts.windowed));
     o += &format!("FPS_HUD={}      # DXVK's frame rate counter\n", bit(opts.dxvk_hud));
@@ -969,11 +988,14 @@ mod tests {
         assert!(!v.contains_key("local_only"));
         let opts = AppOptions { dlc: "9C:Three:Durable\n9A:One:Durable".into(), extra: "WINE_UWP_GAMERTAG=Me\nFOO=it's".into(), windowed: true,
                                 offline: conf_defaults(&v, &BTreeMap::new()).0, ..Default::default() };
-        let info = GameInfo { title: "T".into(), package: "P".into(), exe: "a\\b.exe".into(), version: None, wine: None };
+        let info = GameInfo { title: "T".into(), package: "P".into(), exe: "a\\b.exe".into(), version: None, wine: None,
+                              gamertag: "Pogue".into(), xbl_deny: "254 252".into() };
         let c = game_conf(&info, "", &v, &opts);
         assert!(c.contains("DLC=(\n    '9A:One:Durable'\n    '9B:Two:Durable'\n    '9C:Three:Durable'\n)"));
         assert!(c.contains("export WINEDLLOVERRIDES=\"$WINEDLLOVERRIDES;msvcr110=n,b\""));
         assert!(c.contains("OFFLINE=1") && c.contains("WINDOWED=1") && c.contains("GAMERTAG='Me'"));
+        assert!(c.contains("GAMERPIC=gamerpic.png") && c.contains("XBL_DENY='254 252'"));
+        assert!(game_conf(&info, "", &v, &AppOptions::default()).contains("GAMERTAG='Pogue'"));
         assert!(c.contains("export FOO='it'\\''s'") && c.contains("EXE='a\\b.exe'"));
         assert!(!c.contains("game_fixes"));
         assert!(c.contains("BLOCK_NET=0"));
@@ -1034,7 +1056,7 @@ mod tests {
         let plan = Plan {
             name: "A.Game".into(), family: "A.Game_x".into(), prefix: prefix.clone(), app_dir: dc.join("UWP/A.Game"),
             src_user: "me".into(), home: home.clone(), skip_dirs: [dc.join("Games/Other")].into_iter().collect(),
-            wine: PathBuf::new(), build: PathBuf::new(), icon: None, game_conf: String::new(), needs_32bit: false, include_saves: true,
+            wine: PathBuf::new(), build: PathBuf::new(), icon: None, gamerpic: None, game_conf: String::new(), needs_32bit: false, include_saves: true,
         };
         let out = root.join("out");
         let mut count = Copier::counting();

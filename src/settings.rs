@@ -75,6 +75,85 @@ pub struct Settings {
     pub launchers_open: bool,
     /// Launchers whose games are shown in the library ("steam", "lutris", "heroic", "bottles"): none until chosen.
     pub sources_on: Vec<String>,
+    /// The player name games see (WINE_UWP_GAMERTAG): empty for wine-uwp's own (the first name of the account).
+    pub gamertag: String,
+    /// The gamer picture games see (WINE_UWP_GAMERPIC): Pogue's copy of the picture chosen, or None for Pogue's logo.
+    pub gamerpic: Option<PathBuf>,
+    /// Parental controls: the Xbox Live privileges switched off (Privilege keys), taken away in every game.
+    pub denied: Vec<String>,
+    /// Update to pre-releases of wine-uwp and Pogue too.
+    pub prereleases: bool,
+}
+
+/// Parental controls: what a game may do, as groups of Xbox Live privileges (wine-uwp's WINE_UWP_XBL_DENY).
+pub struct Privilege {
+    pub key: &'static str,
+    pub label: &'static str,
+    pub about: &'static str,
+    pub ids: &'static [u32],
+}
+
+pub const PRIVILEGES: &[Privilege] = &[
+    Privilege { key: "multiplayer", label: "Play multiplayer games", about: "Online and LAN multiplayer sessions", ids: &[254] },
+    Privilege { key: "parties", label: "Join parties", about: "Party chat and joining friends' parties", ids: &[203] },
+    Privilege { key: "chat", label: "Chat with other players", about: "Text and voice chat, in games and outside them", ids: &[252, 205, 206] },
+    Privilege { key: "video", label: "Video chat", about: "Video communications", ids: &[235] },
+    Privilege { key: "ugc", label: "See content other players made", about: "User-created levels, worlds, skins and mods", ids: &[247] },
+    Privilege { key: "purchases", label: "Buy content", about: "Purchases in games and add-ons", ids: &[245, 214, 219] },
+    Privilege { key: "friends", label: "Add friends", about: "Sending and accepting friend requests", ids: &[255, 197] },
+    Privilege { key: "profiles", label: "See other players' profiles", about: "Viewing other players' profiles and gamercards", ids: &[249] },
+    Privilege { key: "sharing", label: "Share and broadcast", about: "Sharing clips and screenshots, social networks and broadcasting", ids: &[211, 220, 190, 198, 199] },
+];
+
+impl Settings {
+    /// WINE_UWP_XBL_DENY for the privileges switched off: None when everything is allowed.
+    pub fn xbl_deny(&self) -> Option<String> {
+        let ids: Vec<String> = PRIVILEGES.iter().filter(|p| self.denied.iter().any(|d| d == p.key))
+            .flat_map(|p| p.ids.iter().map(|i| i.to_string())).collect();
+        (!ids.is_empty()).then(|| ids.join(" "))
+    }
+
+    /// The gamer picture file games get: the one chosen, else Pogue's logo (written once to Pogue's data folder).
+    pub fn gamerpic_file(&self) -> Option<PathBuf> {
+        if let Some(p) = self.gamerpic.as_ref().filter(|p| p.is_file()) {
+            return Some(p.clone());
+        }
+        let logo = paths::gui_data().join("gamerpic-pogue.png");
+        if !logo.is_file() {
+            let _ = std::fs::create_dir_all(paths::gui_data());
+            util::write_atomic(&logo, &crate::icon::png()).ok()?;
+        }
+        Some(logo)
+    }
+
+    /// The Xbox Live variables Pogue gives every game (its own settings file can still set them).
+    pub fn xbox_env(&self) -> Vec<(&'static str, String)> {
+        let mut v = Vec::new();
+        if !self.gamertag.trim().is_empty() {
+            v.push(("WINE_UWP_GAMERTAG", self.gamertag.trim().to_string()));
+        }
+        if let Some(p) = self.gamerpic_file() {
+            v.push(("WINE_UWP_GAMERPIC", p.to_string_lossy().into_owned()));
+        }
+        if let Some(d) = self.xbl_deny() {
+            v.push(("WINE_UWP_XBL_DENY", d));
+        }
+        v
+    }
+}
+
+/// Make a picture into the gamer picture: square (the middle of it), 424 pixels, PNG, in Pogue's settings folder.
+pub fn import_gamerpic(src: &std::path::Path) -> Result<PathBuf, String> {
+    let img = image::open(src).map_err(|e| format!("{} isn't a picture Pogue can read: {e}", src.display()))?;
+    let side = img.width().min(img.height());
+    let sq = img.crop_imm((img.width() - side) / 2, (img.height() - side) / 2, side, side)
+        .resize_exact(424, 424, image::imageops::FilterType::Lanczos3);
+    let dest = paths::gui_config().join("gamerpic.png");
+    let _ = std::fs::create_dir_all(paths::gui_config());
+    let tmp = dest.with_extension("png.new");
+    sq.save_with_format(&tmp, image::ImageFormat::Png).map_err(|e| format!("couldn't save the picture: {e}"))?;
+    std::fs::rename(&tmp, &dest).map_err(|e| e.to_string())?;
+    Ok(dest)
 }
 
 impl Default for Settings {
@@ -104,6 +183,10 @@ impl Default for Settings {
             options_open: false,
             launchers_open: false,
             sources_on: Vec::new(),
+            gamertag: String::new(),
+            gamerpic: None,
+            denied: Vec::new(),
+            prereleases: false,
         }
     }
 }

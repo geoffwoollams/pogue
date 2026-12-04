@@ -86,6 +86,18 @@ impl Gui {
         if !raw.focused {
             self.pad_held = None;
         }
+        if matches!(self.dialog, Some(super::dialogs::Dialog::Settings { .. })) {
+            // Ctrl+Tab and Ctrl+Shift+Tab: another settings section (Tab alone moves between the controls)
+            raw.events.retain(|e| match e {
+                egui::Event::Key { key: Key::Tab, pressed, modifiers, .. } if modifiers.ctrl => {
+                    if *pressed {
+                        self.settings_step += if modifiers.shift { -1 } else { 1 };
+                    }
+                    false
+                }
+                _ => true,
+            });
+        }
         if self.dialog.is_some() {
             // in a dialog (the game menu too) the arrows go through its controls in the order they're shown, as Tab
             // does: Down and Right to the next, Up and Left to the one before. egui's own guess at the nearest control
@@ -215,6 +227,9 @@ impl Gui {
         }
         // the grid's zoom: Ctrl with - and + (or =) and 0, Ctrl with the mouse wheel, a controller's shoulder buttons
         let pad_zoom = std::mem::take(&mut self.pad_zoom);
+        if matches!(self.dialog, Some(super::dialogs::Dialog::Settings { .. })) {
+            self.settings_step += pad_zoom;
+        }
         if self.dialog.is_none() && !ctx.memory(|m| m.any_popup_open()) {
             for _ in 0..pad_zoom.abs() {
                 self.zoom_step(pad_zoom.signum());

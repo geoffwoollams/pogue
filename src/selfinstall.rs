@@ -205,7 +205,7 @@ pub fn uninstall() -> Result<(), String> {
 
 /// A newer Pogue on GitHub, if there is one.
 pub fn check_update() -> Result<Option<github::Release>, String> {
-    let r = github::latest_release(REPO)?;
+    let r = github::newest_release(REPO)?;
     if github::newer(&r.tag_name, VERSION) && r.asset(ASSET).is_some() {
         Ok(Some(r))
     } else {
