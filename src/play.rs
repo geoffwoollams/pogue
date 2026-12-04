@@ -254,6 +254,11 @@ pub fn begin(key: &str, title: &str) -> Result<Session, Outcome> {
     let start = util::now();
     let marker = Marker { pid: std::process::id() as i32, start, ..Default::default() };
     let _ = util::write_atomic(&marker_path(key), marker.text().as_bytes());
+    // a runner being replaced now (an update Pogue downloaded while the library stayed usable): this start waits for it,
+    // its marker written, so the update either finished first or waits for this game
+    while crate::runtime::update_in_progress().is_some() {
+        std::thread::sleep(std::time::Duration::from_millis(500));
+    }
     unsafe {
         libc::signal(libc::SIGTERM, on_term as libc::sighandler_t);
         libc::signal(libc::SIGINT, on_term as libc::sighandler_t);
@@ -550,13 +555,18 @@ fn last_wine_message(log: &std::path::Path) -> Option<String> {
         .map(|l| l.trim_start_matches("wine: ").to_string())
 }
 
+/// The games running now, other than one this process started.
+pub fn others_running() -> Vec<String> {
+    let own = std::process::id() as i32;
+    all_running().into_iter().filter(|k| running(k) != Some(own)).collect()
+}
+
 /// Wait until no game is running (a runtime update replaces the Wine they run on). A game being started by this
 /// process (--run, staging a newer wine-uwp build before Wine starts) isn't waited for: it would wait for itself.
 pub fn wait_until_idle(ctx: &crate::jobs::Ctx) {
-    let own = std::process::id() as i32;
     let mut said = false;
     loop {
-        let running: Vec<String> = all_running().into_iter().filter(|k| running(k) != Some(own)).collect();
+        let running = others_running();
         if running.is_empty() {
             return;
         }

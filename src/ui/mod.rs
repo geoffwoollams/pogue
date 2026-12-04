@@ -188,6 +188,8 @@ pub struct Gui {
     win_edit: Option<(String, crate::wingames::WinGame)>,
     in_steam: HashMap<String, bool>,
     runtime_job: Option<(usize, String)>,
+    /// A wine-uwp update downloading while Pogue stays usable; put in place once no game or other job is running.
+    bg_runtime_job: Option<usize>,
     /// Which games would show web pages (gecko.rs), found in the background: "<package>@<version>", yes or no.
     web_tx: Sender<Vec<(String, bool)>>,
     web_rx: Receiver<Vec<(String, bool)>>,
@@ -329,6 +331,7 @@ impl Gui {
             win_edit: None,
             in_steam: HashMap::new(),
             runtime_job: None,
+            bg_runtime_job: None,
             self_update_job: None,
             restart_pending: false,
             iso_job_started: false,
@@ -446,7 +449,7 @@ impl Gui {
                         self.install_runners(rel, todo, "Installing");
                     } else if !todo.is_empty() {
                         if self.settings.auto_update_runtime {
-                            self.install_runners(rel, todo, "Updating");
+                            self.update_runners_in_background(rel, todo);
                         } else {
                             self.banner_with(Level::Info, format!("wine-uwp {} is available.", rel.tag_name),
                                              vec![("Update".into(), BannerAction::UpdateRuntime(rel))]);
@@ -496,7 +499,7 @@ impl Gui {
     /// Download runners of a release (the default one for a new user; the ones installed for an update), then remove the
     /// wine-uwp copy Pogue used before the runners.
     fn install_runners(&mut self, rel: Release, kinds: Vec<runtime::RunnerKind>, verb: &str) {
-        if self.runtime_job.is_some() || kinds.is_empty() {
+        if self.runtime_job.is_some() || self.bg_runtime_job.is_some() || kinds.is_empty() {
             return;
         }
         let title = format!("{verb} wine-uwp {}", rel.tag_name);
@@ -512,6 +515,22 @@ impl Gui {
             Ok(done.join("; "))
         });
         self.runtime_job = Some((id, title));
+    }
+
+    /// Bring the installed runners to a new release without the update overlay: games keep starting on the runners there
+    /// now while the new ones download, and each is put in place once no game and no queued job is running. The bottom
+    /// bar shows its progress, and that it's done.
+    fn update_runners_in_background(&mut self, rel: Release, kinds: Vec<runtime::RunnerKind>) {
+        if self.runtime_job.is_some() || self.bg_runtime_job.is_some() || kinds.is_empty() {
+            return;
+        }
+        let tag = rel.tag_name.clone();
+        self.bg_runtime_job = Some(self.jobs.spawn(format!("Updating wine-uwp to {tag}"), move |ctx| {
+            for k in kinds {
+                runtime::install_in_background(ctx, k, &rel)?;
+            }
+            Ok(format!("wine-uwp {tag} is installed: games start on it from now on"))
+        }));
     }
 
     /// Set a game to a runner type, downloading it when it isn't yet.
@@ -740,6 +759,14 @@ impl Gui {
                 }
             }
         }
+        if let Some(id) = self.bg_runtime_job {
+            if !self.jobs.list.iter().any(|j| j.id == id && matches!(j.state, JobState::Queued | JobState::Running)) {
+                self.bg_runtime_job = None;
+                self.rt = Runtime::current(&self.settings);
+                self.rt_version = self.rt.wine_version();
+                self.reload_apps(None);
+            }
+        }
         if let Some(id) = self.self_update_job {
             if let Some(j) = self.jobs.list.iter().find(|j| j.id == id) {
                 match &j.state {
@@ -756,7 +783,9 @@ impl Gui {
             let conflicts = std::mem::take(&mut self.pending_conflicts).into_iter().map(|c| (c, false)).collect();
             self.dialog = Some(Dialog::FileTypes { conflicts });
         }
-        if self.restart_pending && !self.jobs.busy() {
+        let others_busy = self.jobs.list.iter().any(|j| matches!(j.state, JobState::Queued | JobState::Running) && Some(j.id) != self.bg_runtime_job);
+        let swapping = crate::jobs::SWAPPING.load(std::sync::atomic::Ordering::SeqCst);
+        if self.restart_pending && !others_busy && !swapping {
             if let Some(sel) = &self.selected {
                 self.settings.last_selected = Some(sel.clone());
                 self.settings.save();
@@ -1722,7 +1751,7 @@ impl Gui {
                 BannerAction::OpenLog(p) | BannerAction::OpenCrash(p) | BannerAction::OpenFolder(p) => util::open_path(&p),
                 BannerAction::UpdateRuntime(rel) => {
                     let kinds = runtime::outdated(&self.settings, &rel);
-                    self.install_runners(rel, kinds, "Updating")
+                    self.update_runners_in_background(rel, kinds)
                 }
                 BannerAction::RetryChecks => self.start_checks(),
             }
