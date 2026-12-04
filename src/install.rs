@@ -198,29 +198,34 @@ pub fn prepare_home(home: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// Set up a package file or folder with setup-prefix.sh.
+/// Set up a package file or folder (uwp.rs: what wine-uwp's setup-prefix.sh did).
 pub fn setup(ctx: &Ctx, rt: &Runtime, path: &Path, name: &str, slot: Option<String>, home: Option<PathBuf>, launcher: bool,
              frameworks: Option<PathBuf>) -> Result<String, String> {
     ctx.step(format!("Setting up {}", path.file_name().unwrap_or_default().to_string_lossy()));
     if let Some(h) = &home {
         prepare_home(h)?;
     }
-    let mut cmd = rt.command_in(home.as_deref(), "setup-prefix.sh");
-    // a version's launcher would be named like the first one's
-    cmd.arg(path).arg(if launcher && home.is_none() { "--shortcut" } else { "--no-shortcut" });
-    if let Some(s) = &slot {
-        cmd.args(["--data-slot", s]);
-    }
-    if let Some(f) = &frameworks {
-        cmd.arg("--frameworks").arg(f);
-    }
-    ctx.run_ok(&mut cmd, "setup-prefix.sh")?;
+    let req = crate::uwp::Setup {
+        path: path.to_path_buf(),
+        frameworks: frameworks.into_iter().collect(),
+        // a version's launcher would be named like the first one's
+        shortcut: launcher && home.is_none(),
+        download: true,
+        slot: slot.clone(),
+        ..Default::default()
+    };
+    let done = crate::uwp::setup(ctx, rt, &crate::uwp::Data::of(home.as_deref()), &req)?;
+    let crate::uwp::SetUp::App(set_up) = done else {
+        ctx.ui(UiEvent::RefreshApps { select: None });
+        return Ok(format!("{} is a framework package: imported, for the apps that need it", path.file_name().unwrap_or_default().to_string_lossy()));
+    };
+    let set_up = if set_up.is_empty() { name.to_string() } else { set_up };
     let select = match &slot {
-        Some(s) if home.is_some() => format!("{name}@{s}"),
-        _ => name.to_string(),
+        Some(s) if home.is_some() => format!("{set_up}@{s}"),
+        _ => set_up.clone(),
     };
     ctx.ui(UiEvent::RefreshApps { select: Some(select) });
-    Ok(format!("{name} is set up"))
+    Ok(format!("{set_up} is set up"))
 }
 
 /// Move a version kept apart the old way (a slot of the first one, set up again on every switch) into one of its own that

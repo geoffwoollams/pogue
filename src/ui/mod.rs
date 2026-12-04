@@ -61,11 +61,17 @@ pub enum Level {
     Error,
 }
 
+/// The job that downloads a runner type.
+pub fn download_title(kind: runtime::RunnerKind) -> String {
+    format!("Downloading {}", kind.asset_name())
+}
+
 #[derive(Clone)]
 pub enum BannerAction {
     OpenLog(PathBuf),
     OpenCrash(PathBuf),
-    UpdateRuntime(String),
+    /// Bring the runners installed up to this release.
+    UpdateRuntime(Release),
     RetryChecks,
     OpenFolder(PathBuf),
 }
@@ -180,6 +186,12 @@ pub struct Gui {
     win_edit: Option<(String, crate::wingames::WinGame)>,
     in_steam: HashMap<String, bool>,
     runtime_job: Option<(usize, String)>,
+    /// Which games would show web pages (gecko.rs), found in the background: "<package>@<version>", yes or no.
+    web_tx: Sender<Vec<(String, bool)>>,
+    web_rx: Receiver<Vec<(String, bool)>>,
+    web_scanning: bool,
+    /// Look for a game to offer the runner with Wine Gecko to, once no dialog is showing.
+    gecko_pending: bool,
     self_update_job: Option<usize>,
     restart_pending: bool,
     iso_job_started: bool,
@@ -248,6 +260,7 @@ impl Gui {
         let rt = Runtime::current(&settings);
         let (apps_tx, apps_rx) = channel();
         let (others_tx, others_rx) = channel();
+        let (web_tx, web_rx) = channel();
         let (picks_tx, picks_rx) = channel();
         let (ipc_tx, ipc_rx) = channel();
         {
@@ -277,6 +290,10 @@ impl Gui {
             last_others_scan: Instant::now(),
             others_tx,
             others_rx,
+            web_tx,
+            web_rx,
+            web_scanning: false,
+            gecko_pending: false,
             apps_loading: false,
             apps_error: None,
             apps_tx,
@@ -347,6 +364,11 @@ impl Gui {
             gui.dialog = Some(Dialog::SelfInstall);
         }
         gui.rt_version = gui.rt.wine_version();
+        // the wine-uwp copy UWP Launcher kept before the runners: gone once a runner is here (a new user's first runner
+        // download removes it too)
+        if paths::managed_runtime().exists() && !runtime::installed_kinds().is_empty() {
+            gui.jobs.queue("Removing the old wine-uwp copy", runtime::remove_old_managed);
+        }
         gui.select_after_load = gui.settings.last_selected.clone();
         gui.start_checks();
         gui.reload_apps(None);
@@ -374,7 +396,7 @@ impl Gui {
         self.checks_handled = (false, false);
         self.last_check = Instant::now();
         let checks = self.checks.clone();
-        let managed = self.rt.managed;
+        let managed = runtime::custom_dir(&self.settings).is_none();
         let gui = selfinstall::can_self_update();
         let wake = self.wake();
         *checks.lock().unwrap() = Checks::default();
@@ -401,17 +423,19 @@ impl Gui {
             self.checks_handled.0 = true;
             match r {
                 Ok(rel) => {
-                    let tag = rel.tag_name.clone();
-                    let installed = self.rt.installed();
-                    let current = self.rt.installed_tag();
-                    if !installed {
-                        self.install_runtime(tag, "Installing");
-                    } else if current.as_deref().map(|c| crate::github::runtime_newer(&tag, c)).unwrap_or(true) {
+                    let none = runtime::installed_kinds().is_empty();
+                    let todo = runtime::outdated(&self.settings, &rel);
+                    if none && todo.is_empty() {
+                        self.banner_with(Level::Error, format!("wine-uwp {} has no {} to download.", rel.tag_name, self.settings.default_runner.asset()),
+                                         vec![("Try again".into(), BannerAction::RetryChecks)]);
+                    } else if none {
+                        self.install_runners(rel, todo, "Installing");
+                    } else if !todo.is_empty() {
                         if self.settings.auto_update_runtime {
-                            self.install_runtime(tag, "Updating");
+                            self.install_runners(rel, todo, "Updating");
                         } else {
-                            self.banner_with(Level::Info, format!("wine-uwp {tag} is available."),
-                                             vec![("Update".into(), BannerAction::UpdateRuntime(tag))]);
+                            self.banner_with(Level::Info, format!("wine-uwp {} is available.", rel.tag_name),
+                                             vec![("Update".into(), BannerAction::UpdateRuntime(rel))]);
                         }
                     }
                 }
@@ -455,14 +479,94 @@ impl Gui {
         self.runtime_job.is_some() || self.self_update_job.is_some() || self.restart_pending
     }
 
-    fn install_runtime(&mut self, tag: String, verb: &str) {
-        if self.runtime_job.is_some() {
+    /// Download runners of a release (the default one for a new user; the ones installed for an update), then remove the
+    /// wine-uwp copy UWP Launcher used before the runners.
+    fn install_runners(&mut self, rel: Release, kinds: Vec<runtime::RunnerKind>, verb: &str) {
+        if self.runtime_job.is_some() || kinds.is_empty() {
             return;
         }
-        let rt = self.rt.clone();
-        let t2 = tag.clone();
-        let id = self.jobs.queue(format!("{verb} wine-uwp {tag}"), move |ctx| runtime::install(ctx, &rt, &t2));
-        self.runtime_job = Some((id, format!("{verb} wine-uwp {tag}")));
+        let title = format!("{verb} wine-uwp {}", rel.tag_name);
+        let id = self.jobs.queue(title.clone(), move |ctx| {
+            let mut done = Vec::new();
+            for k in kinds {
+                done.push(runtime::install(ctx, k, &rel)?);
+            }
+            if crate::paths::managed_runtime().exists() {
+                ctx.line(runtime::remove_old_managed(ctx)?);
+            }
+            ctx.ui(UiEvent::RefreshApps { select: None });
+            Ok(done.join("; "))
+        });
+        self.runtime_job = Some((id, title));
+    }
+
+    /// Set a game to a runner type, downloading it when it isn't yet.
+    pub fn use_runner(&mut self, app: &App, kind: runtime::RunnerKind) {
+        let mut o = crate::export::app_options(&self.rt, app);
+        o.runner = Some(kind);
+        if let Err(e) = o.save(&app.settings_file) {
+            self.banner(Level::Error, format!("Couldn't save the options: {e}"));
+            return;
+        }
+        self.options = None;
+        if !kind.installed() {
+            self.download_runner(kind);
+        }
+    }
+
+    /// Look, in the background, at the games not looked at yet: which would show web pages (gecko.rs).
+    fn check_web_views(&mut self) {
+        if self.web_scanning || runtime::custom_dir(&self.settings).is_some() {
+            return;
+        }
+        let todo: Vec<App> = self.uwp_apps.iter()
+            .filter(|a| !a.broken() && !self.state.web_views.contains_key(&crate::gecko::key(a)))
+            .cloned().collect();
+        if todo.is_empty() {
+            self.gecko_pending = true;
+            return;
+        }
+        self.web_scanning = true;
+        let tx = self.web_tx.clone();
+        let wake = self.wake();
+        std::thread::spawn(move || {
+            let found = todo.iter().map(|a| (crate::gecko::key(a), crate::gecko::uses_web_views(a))).collect();
+            let _ = tx.send(found);
+            wake();
+        });
+    }
+
+    /// Offer the runner with Wine Gecko to a game that would show web pages and doesn't have it (once per game).
+    fn offer_gecko(&mut self) {
+        if self.dialog.is_some() || self.updating() {
+            return;
+        }
+        self.gecko_pending = false;
+        if self.settings.default_runner == runtime::RunnerKind::Gecko || runtime::custom_dir(&self.settings).is_some() {
+            return;
+        }
+        let app = self.uwp_apps.iter().find(|a| {
+            !self.state.gecko_offered.contains(&a.name)
+                && self.state.web_views.get(&crate::gecko::key(a)).copied().unwrap_or(false)
+                && AppOptions::load_with_defaults(&a.settings_file, false, false).runner != Some(runtime::RunnerKind::Gecko)
+        }).cloned();
+        if let Some(app) = app {
+            self.state.gecko_offered.insert(app.name.clone());
+            self.state.save();
+            self.dialog = Some(Dialog::GeckoOffer { app });
+        }
+    }
+
+    /// Download one more runner type (Settings, the web views offer), from the latest release.
+    pub fn download_runner(&mut self, kind: runtime::RunnerKind) {
+        if self.jobs.list.iter().any(|j| j.title == download_title(kind) && matches!(j.state, JobState::Queued | JobState::Running)) {
+            return;
+        }
+        self.jobs.queue(download_title(kind), move |ctx| {
+            ctx.step("Looking for the latest wine-uwp release");
+            let rel = crate::github::latest_release(runtime::REPO)?;
+            runtime::install(ctx, kind, &rel)
+        });
     }
 
     pub fn reload_apps(&mut self, select: Option<String>) {
@@ -470,7 +574,7 @@ impl Gui {
             self.select_after_load = select;
         }
         self.scan_others();
-        if self.apps_loading || !self.rt.installed() || !self.rt.supports_gui() {
+        if self.apps_loading || !self.rt.installed() {
             return;
         }
         self.apps_loading = true;
@@ -544,9 +648,19 @@ impl Gui {
                     self.rebuild_apps();
                     self.migrate_old_versions();
                     self.update_file_types();
+                    self.check_web_views();
                 }
                 Err(e) => self.apps_error = Some(e),
             }
+        }
+        if let Ok(found) = self.web_rx.try_recv() {
+            self.web_scanning = false;
+            self.state.web_views.extend(found);
+            self.state.save();
+            self.gecko_pending = true;
+        }
+        if self.gecko_pending && self.dialog.is_none() {
+            self.offer_gecko();
         }
         if let Ok(list) = self.others_rx.try_recv() {
             self.others_loading = false;
@@ -1002,9 +1116,7 @@ impl Gui {
         let slot = slot.to_string();
         let launcher = app.launcher.is_some();
         self.jobs.queue(format!("Switching {} to {slot}", self.title_of(app)), move |ctx| {
-            let mut cmd = rt.command("setup-prefix.sh");
-            cmd.args(["--switch", &name, &slot, if launcher { "--shortcut" } else { "--no-shortcut" }]);
-            ctx.run_ok(&mut cmd, "setup-prefix.sh")?;
+            crate::uwp::switch(ctx, &rt, &crate::uwp::Data::main(), &name, &slot, launcher)?;
             ctx.ui(UiEvent::RefreshApps { select: Some(name.clone()) });
             Ok(format!("{name} is at version {slot}"))
         });
@@ -1025,19 +1137,16 @@ impl Gui {
             self.scan_others();
             return;
         }
+        let d = crate::uwp::Data::of(app.home.as_deref());
         if on {
-            if let Some(src) = app.source.clone() {
-                self.queue_setup(src, app.name.clone(), None, None, true, None);
+            let (Some(src), Some(exe)) = (app.source.clone(), app.executable.clone()) else { return };
+            if let Err(e) = crate::uwp::write_launcher(&self.rt, &d, &app.name, &src, &exe) {
+                self.banner(Level::Warning, format!("Couldn't add the launcher: {e}"));
             }
         } else {
-            let desktop = std::process::Command::new("xdg-user-dir").arg("DESKTOP").output().ok()
-                .map(|o| PathBuf::from(String::from_utf8_lossy(&o.stdout).trim())).filter(|p| p.is_dir())
-                .unwrap_or_else(|| paths::home().join("Desktop"));
-            for f in [paths::applications().join(format!("wine-uwp-{}.desktop", app.name)), desktop.join(format!("wine-uwp-{}.desktop", app.name))] {
-                let _ = std::fs::remove_file(f);
-            }
-            self.reload_apps(None);
+            crate::uwp::remove_launcher(&d, &app.name);
         }
+        self.reload_apps(None);
     }
 
     pub fn steam_state(&mut self, a: &App) -> bool {
@@ -1089,7 +1198,7 @@ impl Gui {
         self.in_steam.remove(&a.id());
     }
 
-    /// Framework packages an app depends on that the shared store lacks (the scripts download the public ones, so
+    /// Framework packages an app depends on that the shared store lacks (the set-up downloads the public ones, so
     /// what's left needs importing from a Windows PC), and mrt100.dll for .NET Native apps when the Wine build
     /// doesn't have its own (before wine-uwp 11.23-uwp12).
     pub fn missing_frameworks(&self, a: &App) -> Vec<String> {
@@ -1194,12 +1303,7 @@ impl Gui {
             if play::running(&app.play_key()).is_some() {
                 return Err(format!("{title} is running: close it first"));
             }
-            let mut cmd = rt.command("remove-app.sh");
-            cmd.arg(&app.name).arg("--yes");
-            if saves {
-                cmd.arg("--data");
-            }
-            ctx.run_ok(&mut cmd, "remove-app.sh")?;
+            ctx.line(crate::uwp::remove(ctx, &rt, &crate::uwp::Data::main(), &app.name, saves, false)?);
             if let Some(p) = delete_prefix {
                 ctx.step(format!("Deleting the game's prefix {}", p.display()));
                 rt.kill_prefix(&p);
@@ -1219,13 +1323,11 @@ impl Gui {
         let rt = self.rt.clone();
         let name = app.name.clone();
         self.jobs.queue(format!("Removing version {slot} of {}", self.title_of(app)), move |ctx| {
-            let mut cmd = rt.command("remove-app.sh");
-            cmd.args([&name, "--slot", &slot, "--yes"]);
+            let _ = &rt;
             if saves {
-                cmd.arg("--data");
                 let _ = std::fs::remove_file(paths::play_dir().join(format!("{name}@{slot}.json")));
             }
-            ctx.run_ok(&mut cmd, "remove-app.sh")?;
+            ctx.line(crate::uwp::remove_slot(ctx, &crate::uwp::Data::main(), &name, &slot, saves)?);
             ctx.ui(UiEvent::RefreshApps { select: Some(name.clone()) });
             Ok(format!("version {slot} is removed"))
         });
@@ -1398,7 +1500,7 @@ impl Gui {
                     if r.clicked() {
                         self.reload_apps(None);
                     }
-                    let can_install = self.rt.installed() && self.rt.supports_gui();
+                    let can_install = self.rt.installed();
                     let install_id = self.install_id;
                     let r = ui.add_enabled_ui(can_install, |ui| {
                         ui.menu_button("+ Install", |ui| {
@@ -1499,12 +1601,10 @@ impl Gui {
                 ui.add_space(4.0);
             }
         }
-        if self.rt.installed() && !self.rt.supports_gui() {
-            let v = self.rt.version().unwrap_or_else(|| "this version".into());
-            let text = if self.rt.managed {
-                format!("wine-uwp {v} is older than UWP Launcher needs (11.22-uwp6 or later, with list-apps.sh and remove-app.sh). It updates when a newer release is out.")
-            } else {
-                format!("The wine-uwp folder {} has no scripts/list-apps.sh: update it (git pull) or choose another one in Settings.", self.rt.dir.display())
+        if !self.rt.installed() && !self.rt.managed() {
+            let text = match runtime::usable_folder(&self.rt.dir) {
+                Err(e) => format!("{e}. Choose another folder in Settings, or the downloaded runners."),
+                Ok(()) => format!("The wine-uwp folder {} can't be used: choose another one in Settings.", self.rt.dir.display()),
             };
             banner_frame(ui, Level::Warning, |ui| { ui.label(text); });
         }
@@ -1602,7 +1702,10 @@ impl Gui {
         if let Some((_, a)) = act {
             match a {
                 BannerAction::OpenLog(p) | BannerAction::OpenCrash(p) | BannerAction::OpenFolder(p) => util::open_path(&p),
-                BannerAction::UpdateRuntime(tag) => self.install_runtime(tag, "Updating"),
+                BannerAction::UpdateRuntime(rel) => {
+                    let kinds = runtime::outdated(&self.settings, &rel);
+                    self.install_runners(rel, kinds, "Updating")
+                }
                 BannerAction::RetryChecks => self.start_checks(),
             }
         }

@@ -316,8 +316,29 @@ impl Gui {
     }
 
     fn options_ui(&mut self, ui: &mut egui::Ui, app: &App) {
+        let custom = crate::runtime::custom_dir(&self.settings).is_some();
+        let default = self.settings.default_runner;
         let (_, opts, _) = self.options_for(app);
         super::game_menu::option_checks(ui, opts);
+        let mut download = None;
+        if !custom {
+            ui.horizontal(|ui| {
+                ui.label("Runner:");
+                let name = |k: Option<crate::runtime::RunnerKind>| match k {
+                    None => format!("Default ({})", default.label()),
+                    Some(k) if k.installed() => k.label().to_string(),
+                    Some(k) => format!("{} (not downloaded)", k.label()),
+                };
+                egui::ComboBox::from_id_salt(("runner", &app.settings_file)).selected_text(name(opts.runner)).show_ui(ui, |ui| {
+                    ui.selectable_value(&mut opts.runner, None, name(None));
+                    for k in crate::runtime::RunnerKind::ALL {
+                        if ui.selectable_value(&mut opts.runner, Some(k), name(Some(k))).on_hover_text(k.about()).clicked() && !k.installed() {
+                            download = Some(k);
+                        }
+                    }
+                });
+            });
+        }
         ui.label("Other environment variables (NAME=value, one per line):");
         let r = ui.add(egui::TextEdit::multiline(&mut opts.extra).desired_rows(2).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY));
         super::text_nav(ui, &r, &opts.extra);
@@ -326,6 +347,9 @@ impl Gui {
         super::text_nav(ui, &r, &opts.dlc);
         ui.weak("Saved as you change them; used from the next start, by launchers too.");
         self.commit_options();
+        if let Some(k) = download {
+            self.download_runner(k);
+        }
     }
 
     pub(super) fn problem_report(&self, app: &App, log: &std::path::Path) -> String {

@@ -27,6 +27,8 @@ pub enum Dialog {
     SelfInstall,
     SelfUpdate(crate::github::Release),
     ConfirmRemoveSelf,
+    /// A game that would show web pages, offered the runner with Wine Gecko (once: it's remembered as asked).
+    GeckoOffer { app: App },
     /// File types a newly added app (version) also opens: which to hand over to it.
     FileTypes { conflicts: Vec<(crate::assoc::Conflict, bool)> },
     /// A Windows game to add: from its installer, its program or its folder (windows.rs).
@@ -322,6 +324,27 @@ impl Gui {
                             return Outcome::Close;
                         }
                         Outcome::Keep
+                    }).inner
+                })
+            }
+            Dialog::GeckoOffer { app } => {
+                let app = app.clone();
+                modal(ctx, "gecko", 480.0, |ui| {
+                    let title = self.title_of(&app);
+                    let have = crate::runtime::RunnerKind::Gecko.installed();
+                    ui.heading(format!("Web views for {title}?"));
+                    ui.label(format!("{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner \
+                                      leaves them empty; the runner with Wine Gecko shows them{}.",
+                                     if have { "" } else { ". It is a download of its own, about 210 MB more" }));
+                    ui.weak("This can be changed later in the game's Options (Runner).");
+                    ui.add_space(6.0);
+                    ui.horizontal(|ui| {
+                        let yes = if have { "Use it for this game" } else { "Download it and use it for this game" };
+                        if ui.button(RichText::new(yes).strong()).clicked() {
+                            self.use_runner(&app, crate::runtime::RunnerKind::Gecko);
+                            return Outcome::Close;
+                        }
+                        if ui.button("No thanks").clicked() { Outcome::Close } else { Outcome::Keep }
                     }).inner
                 })
             }
@@ -739,20 +762,7 @@ impl Gui {
         // the rest scrolls when the window is too low for it, with Done always in sight below
         let max_h = (ui.ctx().screen_rect().height() - 150.0).max(120.0);
         egui::ScrollArea::vertical().drag_to_scroll(false).max_height(max_h).auto_shrink([false, true]).id_salt("settings_scroll").show(ui, |ui| super::in_view(ui, |ui| {
-            ui.label(RichText::new("wine-uwp").bold());
-            ui.radio_value(use_custom, false, format!("Managed by UWP Launcher ({})", paths::managed_runtime().display()));
-            ui.radio_value(use_custom, true, "A folder of my own (a git checkout with its own build), never updated:");
-            ui.add_enabled_ui(*use_custom, |ui| {
-                ui.horizontal(|ui| {
-                    let r = ui.add(egui::TextEdit::singleline(custom).desired_width(360.0).hint_text("~/src/wine-uwp"));
-                    super::text_nav(ui, &r, custom);
-                    if ui.button("Browse…").clicked() {
-                        self.pick(Pick::RuntimeFolder);
-                    }
-                });
-            });
-            ui.label(format!("In use: {} ({})", self.rt.dir.display(), self.rt_version.clone().unwrap_or_else(|| "not installed".into())));
-            super::check(ui, &mut self.settings.auto_update_runtime, "Install wine-uwp updates automatically");
+            self.runner_settings(ui, custom, use_custom);
             ui.add_space(6.0);
             self.sources_settings(ui);
             self.file_types_settings(ui);
@@ -798,24 +808,75 @@ impl Gui {
         }).inner
     }
 
+    /// wine-uwp: the runner games use unless they choose another, the other types to download, or a folder of one's own.
+    fn runner_settings(&mut self, ui: &mut egui::Ui, custom: &mut String, use_custom: &mut bool) {
+        use crate::runtime::{self, RunnerKind};
+        ui.label(RichText::new("wine-uwp").bold());
+        ui.radio_value(use_custom, false, "Runners downloaded by UWP Launcher");
+        ui.add_enabled_ui(!*use_custom, |ui| {
+            ui.indent("runners", |ui| {
+                ui.weak("Games run on the default runner unless one is chosen for them (a game's Options).");
+                let busy: Vec<String> = self.jobs.list.iter()
+                    .filter(|j| matches!(j.state, crate::jobs::JobState::Queued | crate::jobs::JobState::Running))
+                    .map(|j| j.title.clone()).collect();
+                for k in RunnerKind::ALL {
+                    let rt = runtime::Runtime::runner(k);
+                    ui.horizontal(|ui| {
+                        let before = self.settings.default_runner;
+                        ui.radio_value(&mut self.settings.default_runner, k, k.label()).on_hover_text(k.about());
+                        if before != self.settings.default_runner && !k.installed() {
+                            self.download_runner(k);
+                        }
+                        let downloading = busy.contains(&super::download_title(k)) || self.runtime_job.is_some();
+                        if rt.installed() {
+                            ui.weak(rt.installed_tag().unwrap_or_default());
+                            if self.settings.default_runner != k && ui.small_button("Remove").on_hover_text(format!("Delete {} ({}). Games set to it use the default.", k.asset_name(), rt.dir.display())).clicked() {
+                                if let Err(e) = runtime::remove(k) {
+                                    self.banner(Level::Error, e);
+                                }
+                            }
+                        } else if downloading {
+                            ui.weak("downloading…");
+                        } else if ui.small_button("Download").on_hover_text(k.about()).clicked() {
+                            self.download_runner(k);
+                        }
+                    });
+                }
+                super::check(ui, &mut self.settings.auto_update_runtime, "Install wine-uwp updates automatically");
+            });
+        });
+        ui.radio_value(use_custom, true, "A folder of my own, for every game, never updated: a runner, or a wine-uwp checkout with its own build");
+        ui.add_enabled_ui(*use_custom, |ui| {
+            ui.horizontal(|ui| {
+                let r = ui.add(egui::TextEdit::singleline(custom).desired_width(360.0).hint_text("~/src/wine-uwp"));
+                super::text_nav(ui, &r, custom);
+                if ui.button("Browse…").clicked() {
+                    self.pick(Pick::RuntimeFolder);
+                }
+            });
+        });
+        ui.label(format!("In use: {} ({})", self.rt.dir.display(), self.rt_version.clone().unwrap_or_else(|| "not installed".into())));
+    }
+
     /// Done (or the close button): the runtime folder chosen is checked and used, and everything saved.
     fn settings_done(&mut self, custom: &mut String, use_custom: &mut bool) -> Outcome {
         let new_custom = if *use_custom && !custom.trim().is_empty() {
             let c = custom.trim();
             let p = if let Some(rest) = c.strip_prefix("~/") { paths::home().join(rest) } else { PathBuf::from(c) };
-            if !p.join("scripts/run-app.sh").is_file() {
-                self.banner(Level::Warning, format!("{} has no scripts/run-app.sh: is it a wine-uwp folder?", p.display()));
+            if let Err(e) = crate::runtime::usable_folder(&p) {
+                self.banner(Level::Warning, e);
                 return Outcome::Keep;
             }
             Some(p)
         } else {
             None
         };
-        let changed = new_custom != self.settings.custom_runtime;
+        let changed = new_custom != self.settings.custom_runtime || self.rt.kind != Some(self.settings.default_runner);
         self.settings.custom_runtime = new_custom;
         self.settings.save();
         if changed {
             self.rt = crate::runtime::Runtime::current(&self.settings);
+            self.rt_version = self.rt.wine_version();
             self.apps.clear();
             self.reload_apps(None);
             self.start_checks();

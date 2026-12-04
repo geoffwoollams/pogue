@@ -1,5 +1,6 @@
-//! The apps wine-uwp has set up, as `scripts/list-apps.sh --json` describes them, and their per-user settings files.
-use crate::runtime::Runtime;
+//! The apps wine-uwp has set up (uwp.rs reads them as wine-uwp's list-apps.sh --json did), and their per-user settings
+//! files.
+use crate::runtime::{RunnerKind, Runtime};
 use crate::{paths, util};
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
@@ -92,7 +93,7 @@ impl App {
         }
         None
     }
-    /// The log name prefix run-app.sh uses for this app (version).
+    /// The log name prefix of this app (version): run-<package>[@<slot>]-<time>.log.
     pub fn log_stem(&self) -> String {
         format!("run-{}-", self.play_key())
     }
@@ -136,18 +137,7 @@ pub fn load(rt: &Runtime) -> Result<Vec<App>, String> {
 }
 
 fn load_from(rt: &Runtime, home: Option<&Path>) -> Result<Vec<App>, String> {
-    let out = rt
-        .command_in(home, "list-apps.sh")
-        .arg("--json")
-        .stdin(std::process::Stdio::null())
-        .output()
-        .map_err(|e| format!("couldn't run list-apps.sh: {e}"))?;
-    if !out.status.success() {
-        return Err(format!("list-apps.sh failed: {}", String::from_utf8_lossy(&out.stderr).trim()));
-    }
-    let apps: Vec<App> =
-        serde_json::from_slice(&out.stdout).map_err(|e| format!("list-apps.sh printed something unexpected: {e}"))?;
-    Ok(apps)
+    crate::uwp::list_json(rt, &crate::uwp::Data::of(home))
 }
 
 /// The newest log of an app (version), and its crash backtrace if it has one.
@@ -174,7 +164,8 @@ pub fn latest_log(logs: &Path, app: &App) -> Option<(PathBuf, Option<PathBuf>)> 
     Some((log, crash))
 }
 
-/// Settings for one app (version), kept in its wine-uwp settings file (run-app.sh sources it, so launchers use it too).
+/// Settings for one app (version), kept in its wine-uwp settings file (read before every start, from the library,
+/// launchers and Steam alike).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct AppOptions {
     pub windowed: bool,
@@ -185,13 +176,15 @@ pub struct AppOptions {
     pub offline: bool,
     /// No network beyond this computer at all (WINE_UWP_BLOCK_NET).
     pub block_net: bool,
-    /// What wine-uwp's apps/<package>.conf sets for these two: the file only records a choice that differs.
+    /// What wine-uwp's defaults for the app set for these two: the file only records a choice that differs.
     pub offline_default: bool,
     pub block_net_default: bool,
     /// Other variables, one NAME=value per line.
     pub extra: String,
-    /// Extra free add-ons (DLC), one `StoreId:InAppOfferToken:Kind` per line. Added to the ones apps/<package>.conf lists.
+    /// Extra free add-ons (DLC), one `StoreId:InAppOfferToken:Kind` per line. Added to the ones apps/<package>.defaults lists.
     pub dlc: String,
+    /// The runner type this game runs on (UWP_RUNNER), or None for the default one (Settings).
+    pub runner: Option<RunnerKind>,
 }
 
 /// What the settings file's WINE_APP_STORE_PACKAGES starts with, so it adds to the repository's list rather than replacing it.
@@ -199,7 +192,7 @@ const DLC_APPEND: &str = "${WINE_APP_STORE_PACKAGES:+$WINE_APP_STORE_PACKAGES;}"
 
 const WINDOWED_LINE: &str = "[ \"${UWP_GUI_FULLSCREEN:-}\" = 1 ] || export WINE_CORE_WINDOWED=1";
 
-const HEADER: &str = "# Written by UWP Launcher; run-app.sh sources it. Lines below \"# own\" are kept as they are.";
+const HEADER: &str = "# Written by UWP Launcher, which reads it (with bash) before the game starts.";
 
 impl AppOptions {
     #[cfg(test)]
@@ -207,7 +200,7 @@ impl AppOptions {
         Self::load_with_defaults(file, false, false)
     }
 
-    /// The options in an app's settings file, with offline and network blocking as wine-uwp's apps/<package>.conf sets
+    /// The options in an app's settings file, with offline and network blocking as wine-uwp's defaults for the app set
     /// them when the file doesn't say.
     pub fn load_with_defaults(file: &Path, offline_default: bool, block_net_default: bool) -> Self {
         let mut o = AppOptions { offline: offline_default, block_net: block_net_default, offline_default, block_net_default, ..Default::default() };
@@ -229,6 +222,7 @@ impl AppOptions {
                 "DXVK_HUD" if v == "fps" => o.dxvk_hud = true,
                 "WINE_UWP_OFFLINE" => o.offline = !v.is_empty() && v != "0",
                 "WINE_UWP_BLOCK_NET" => o.block_net = !v.is_empty() && v != "0",
+                "UWP_RUNNER" => o.runner = RunnerKind::from_key(&v),
                 "WINE_APP_STORE_PACKAGES" => {
                     let list = v.strip_prefix(DLC_APPEND).unwrap_or(&v);
                     o.dlc = list.split(';').map(str::trim).filter(|e| !e.is_empty()).collect::<Vec<_>>().join("\n");
@@ -257,6 +251,10 @@ impl AppOptions {
         }
         if self.dxvk_hud {
             out.push("export DXVK_HUD=fps".into());
+        }
+        if let Some(r) = self.runner {
+            // read by UWP Launcher, not Wine: not exported
+            out.push(format!("UWP_RUNNER={}", r.key()));
         }
         if self.offline != self.offline_default {
             out.push(format!("export WINE_UWP_OFFLINE={}", if self.offline { 1 } else { 0 }));
@@ -289,7 +287,7 @@ impl AppOptions {
             }
         }
         if out.len() == 1 {
-            // nothing set: no file, so the repo's apps/ settings apply alone
+            // nothing set: no file, so wine-uwp's defaults for the app apply alone
             return match std::fs::remove_file(file) {
                 Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
                 _ => Ok(()),
@@ -322,7 +320,8 @@ mod tests {
         let f = dir.join("x.env");
         let o = AppOptions { windowed: true, mangohud: true, gamemode: true, dxvk_hud: false, offline: true, block_net: true,
                              extra: "FOO=bar baz\nQUOTE=it's".into(),
-                             dlc: "9ABC:Token One:Durable\n9DEF:Coins:Consumable".into(), ..Default::default() };
+                             dlc: "9ABC:Token One:Durable\n9DEF:Coins:Consumable".into(), runner: Some(RunnerKind::Gecko),
+                             ..Default::default() };
         o.save(&f).unwrap();
         assert_eq!(AppOptions::load(&f), o);
         AppOptions::default().save(&f).unwrap();

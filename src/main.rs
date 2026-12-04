@@ -3,6 +3,7 @@ mod apps;
 mod appx;
 mod deps;
 mod export;
+mod gecko;
 mod gamepad;
 mod github;
 mod icon;
@@ -27,6 +28,7 @@ mod steam;
 mod ui;
 mod updates;
 mod util;
+mod uwp;
 mod wingames;
 mod yaml;
 
@@ -41,7 +43,7 @@ Usage:
                                    lutris:<slug>, heroic:..., bottles:..., win:<id>)
   wine-uwp-gui --install-self      add UWP Launcher to the applications menu (Games) and open package files with it
   wine-uwp-gui --uninstall-self    remove it from the menu again (games and wine-uwp stay)
-  wine-uwp-gui --update-wine-uwp   install or update the managed wine-uwp now, in the terminal
+  wine-uwp-gui --update-wine-uwp   install or update the wine-uwp runners now, in the terminal
   wine-uwp-gui --export PACKAGE-NAME[@VERSION] FOLDER [--no-saves] [--block-net | --allow-net]
                                    copy an app into FOLDER/<title>/ to run without UWP Launcher (start.sh, game.conf),
                                    with its saves unless --no-saves, the network as the app has it unless told
@@ -201,6 +203,45 @@ fn main() {
                     std::thread::sleep(std::time::Duration::from_millis(100));
                 }
             }
+            "--test-setup" => {
+                // for testing: set a package file or folder up as the library's Install does, printing the output
+                let Some(f) = args.next() else { std::process::exit(2) };
+                let flags: Vec<String> = args.by_ref().collect();
+                let launcher = flags.iter().any(|f| f == "--launcher");
+                let rt = runtime::Runtime::current(&settings::Settings::load());
+                let path = std::fs::canonicalize(&f).unwrap_or_else(|_| PathBuf::from(&f));
+                // --version: kept ready beside the version set up already, as the library's "keep both"
+                let (slot, home) = match flags.iter().any(|f| f == "--version") {
+                    true => {
+                        let i = install::inspect_package_file(&path).unwrap_or_else(|e| { eprintln!("{e}"); std::process::exit(1) });
+                        install::new_version(&i.name, &i.version)
+                    }
+                    false => (flags.iter().position(|f| f == "--slot").and_then(|i| flags.get(i + 1).cloned()), None),
+                };
+                let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+                jobs.queue("setup", move |ctx| install::setup(ctx, &rt, &path, "", slot, home, launcher, None));
+                std::process::exit(job_in_terminal(jobs));
+            }
+            "--test-remove" => {
+                // for testing: remove an app as the library's Uninstall does (--data: its saves too)
+                let Some(name) = args.next() else { std::process::exit(2) };
+                let data = args.next().as_deref() == Some("--data");
+                let rt = runtime::Runtime::current(&settings::Settings::load());
+                let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+                jobs.queue("remove", move |ctx| uwp::remove(ctx, &rt, &uwp::Data::main(), &name, data, false));
+                std::process::exit(job_in_terminal(jobs));
+            }
+            "--test-install-runner" => {
+                // for testing: install a runner type from a release whose assets are at BASE-URL/<asset name>
+                let (Some(kind), Some(base), Some(tag)) = (args.next(), args.next(), args.next()) else { std::process::exit(2) };
+                let Some(kind) = runtime::RunnerKind::from_key(&kind) else { std::process::exit(2) };
+                let asset = |n: String| github::Asset { browser_download_url: format!("{base}/{n}"), name: n };
+                let rel = github::Release { tag_name: tag, body: None,
+                                            assets: vec![asset(kind.asset().into()), asset(format!("{}.sha256", kind.asset()))] };
+                let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+                jobs.queue("install", move |ctx| runtime::install(ctx, kind, &rel));
+                std::process::exit(job_in_terminal(jobs));
+            }
             "--update-wine-uwp" => std::process::exit(update_runtime_cli()),
             "--export" => {
                 let rest: Vec<String> = args.by_ref().collect();
@@ -263,28 +304,37 @@ fn main() {
     }
 }
 
-/// --update-wine-uwp: the managed runtime's install or update, with its output on the terminal.
+/// --update-wine-uwp: the runners installed (the default one when none is) brought up to date, with the output on the
+/// terminal.
 fn update_runtime_cli() -> i32 {
     let settings = settings::Settings::load();
-    let rt = runtime::Runtime::current(&settings);
-    if !rt.managed {
-        eprintln!("error: wine-uwp is a folder of your own ({}): update it yourself", rt.dir.display());
+    if let Some(d) = runtime::custom_dir(&settings) {
+        eprintln!("error: wine-uwp is a folder of your own ({}): update it yourself", d.display());
         return 1;
     }
-    let tag = match github::latest_release(runtime::REPO) {
-        Ok(r) => r.tag_name,
+    let rel = match github::latest_release(runtime::REPO) {
+        Ok(r) => r,
         Err(e) => {
             eprintln!("error: {e}");
             return 1;
         }
     };
-    if rt.installed() && rt.installed_tag().as_deref() == Some(tag.as_str()) {
-        println!("wine-uwp {tag} is installed and the latest");
+    let kinds = runtime::outdated(&settings, &rel);
+    if kinds.is_empty() {
+        println!("The wine-uwp runners installed are the latest, {}", rel.tag_name);
         return 0;
     }
     let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
-    let rt2 = rt.clone();
-    jobs.queue(format!("wine-uwp {tag}"), move |ctx| runtime::install(ctx, &rt2, &tag));
+    jobs.queue(format!("wine-uwp {}", rel.tag_name), move |ctx| {
+        let mut done = Vec::new();
+        for k in kinds {
+            done.push(runtime::install(ctx, k, &rel)?);
+        }
+        if paths::managed_runtime().exists() {
+            ctx.line(runtime::remove_old_managed(ctx)?);
+        }
+        Ok(done.join("; "))
+    });
     job_in_terminal(jobs)
 }
 
@@ -300,7 +350,7 @@ fn export_cli(id: &str, parent: &std::path::Path, include_saves: bool, block_net
     };
     // PACKAGE-NAME is the first version; PACKAGE-NAME@VERSION a version slot
     let Some(app) = apps.iter().find(|a| a.id() == id).or_else(|| apps.iter().find(|a| a.name == id && a.home.is_none())).cloned() else {
-        eprintln!("error: no app {id} is set up (the names are in wine-uwp's scripts/list-apps.sh)");
+        eprintln!("error: no app {id} is set up (the names are the package names in the library's game details)");
         return 1;
     };
     let parent = std::fs::canonicalize(parent).unwrap_or_else(|_| parent.to_path_buf());
@@ -325,7 +375,7 @@ fn export_appx_cli(id: &str, dest: &std::path::Path, frameworks: bool) -> i32 {
         }
     };
     let Some(app) = apps.iter().find(|a| a.id() == id).or_else(|| apps.iter().find(|a| a.name == id && a.home.is_none())).cloned() else {
-        eprintln!("error: no app {id} is set up (the names are in wine-uwp's scripts/list-apps.sh)");
+        eprintln!("error: no app {id} is set up (the names are the package names in the library's game details)");
         return 1;
     };
     let dest = if dest.is_dir() { dest.join(appx::file_name(&app)) } else { dest.to_path_buf() };
