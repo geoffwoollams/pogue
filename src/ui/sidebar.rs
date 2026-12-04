@@ -293,7 +293,7 @@ impl Gui {
                 self.dialog = Some(super::dialogs::Dialog::AddVersionChoice);
             }
             if app.is_uwp() && ui.add_enabled(!self.is_running(app), egui::Button::new("Export as standalone…"))
-                .on_hover_text("Copy this game, its saves and settings, and Wine into a folder of their own that runs without UWP Launcher: for moving it to another computer")
+                .on_hover_text("Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer")
                 .on_disabled_hover_text("Close the game first")
                 .clicked() {
                 let block_net = self.options_for(app).2.block_net;
@@ -363,7 +363,7 @@ impl Gui {
         let gpu = std::process::Command::new("vulkaninfo").arg("--summary").output().ok()
             .map(|o| String::from_utf8_lossy(&o.stdout).lines().filter(|l| l.contains("deviceName") || l.contains("driverInfo")).map(|l| l.trim().to_string()).collect::<Vec<_>>().join("; "))
             .unwrap_or_default();
-        let mut r = format!("App: {} ({}) {}{}\nUWP Launcher {}, wine-uwp {}\nSystem: {os}\nGPU: {gpu}\n\nEnd of {}:\n```\n{}\n```\n",
+        let mut r = format!("App: {} ({}) {}{}\nPogue {}, wine-uwp {}\nSystem: {os}\nGPU: {gpu}\n\nEnd of {}:\n```\n{}\n```\n",
                             app.title(), app.name, app.version.as_deref().unwrap_or("?"),
                             app.slot.as_ref().map(|s| format!(" (slot {s})")).unwrap_or_default(),
                             crate::selfinstall::VERSION, self.rt.version().unwrap_or_else(|| "?".into()),

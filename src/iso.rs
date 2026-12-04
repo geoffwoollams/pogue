@@ -430,7 +430,7 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, pre
             c.env("WINEPREFIX", prefix)
                 .env("WINEARCH", "win64")
                 .env("WINEDEBUG", "-all")
-                // no Linux menu entries for the installer's shortcuts: the launcher comes from UWP Launcher's set-up
+                // no Linux menu entries for the installer's shortcuts: the launcher comes from Pogue's set-up
                 .env("WINEDLLOVERRIDES", "winemenubuilder.exe=d;mscoree,mshtml=d")
                 .env("PATH", format!("{}:{}", bin.display(), std::env::var("PATH").unwrap_or_default()));
         };

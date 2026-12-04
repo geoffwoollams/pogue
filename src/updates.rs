@@ -1,4 +1,4 @@
-//! Updates before a game starts from a launcher or Steam (`--run`): UWP Launcher and the wine-uwp runners are brought up to date
+//! Updates before a game starts from a launcher or Steam (`--run`): Pogue and the wine-uwp runners are brought up to date
 //! the same way the library does it, in a small window, then the game starts (after a restart into a new UWP
 //! Launcher, which keeps the game to start in its arguments). Checked at most once an hour, so starts stay quick.
 use crate::jobs::{JobState, Jobs};
@@ -15,7 +15,7 @@ fn stamp() -> std::path::PathBuf {
     paths::gui_data().join("last-update-check")
 }
 
-/// Bring things up to date for `--run`. Returns true if UWP Launcher itself was replaced (the caller restarts).
+/// Bring things up to date for `--run`. Returns true if Pogue itself was replaced (the caller restarts).
 pub fn before_run(settings: &Settings, rt: &Runtime, title: &str) -> bool {
     let waiting = runtime::update_in_progress().is_some();
     let last: u64 = std::fs::read_to_string(stamp()).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
@@ -51,12 +51,12 @@ pub fn before_run(settings: &Settings, rt: &Runtime, title: &str) -> bool {
             .with_icon(Arc::new(crate::ui::icon_data())),
         ..Default::default()
     };
-    let _ = eframe::run_native("UWP Launcher", opts, Box::new(move |cc| {
+    let _ = eframe::run_native("Pogue", opts, Box::new(move |cc| {
         let c = cc.egui_ctx.clone();
         let mut jobs = Jobs::new(Arc::new(move || c.request_repaint()));
         if waiting {
-            jobs.queue("Waiting for UWP Launcher to finish updating wine-uwp", |ctx| {
-                ctx.step("Another UWP Launcher is updating wine-uwp");
+            jobs.queue("Waiting for Pogue to finish updating wine-uwp", |ctx| {
+                ctx.step("Another copy of Pogue is updating wine-uwp");
                 while runtime::update_in_progress().is_some() {
                     std::thread::sleep(std::time::Duration::from_secs(1));
                 }
@@ -76,7 +76,7 @@ pub fn before_run(settings: &Settings, rt: &Runtime, title: &str) -> bool {
         }
         if let Some(rel) = self_rel {
             let r3 = r2.clone();
-            jobs.queue(format!("Updating UWP Launcher to {}", rel.tag_name), move |ctx| {
+            jobs.queue(format!("Updating Pogue to {}", rel.tag_name), move |ctx| {
                 ctx.step("Downloading");
                 selfinstall::apply_update(&rel, |p| ctx.progress(p))?;
                 r3.store(true, Ordering::SeqCst);

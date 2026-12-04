@@ -45,7 +45,7 @@ fn run_other(id: &str, from_gui: bool) -> i32 {
     let settings = Settings::load();
     let Some(game) = crate::others::find(id) else {
         if !from_gui {
-            show_error(format!("{id} isn't installed"), "It may have been uninstalled. Open UWP Launcher to see what is.".into(), None, None);
+            show_error(format!("{id} isn't installed"), "It may have been uninstalled. Open Pogue to see what is.".into(), None, None);
         }
         return 1;
     };
@@ -90,13 +90,13 @@ pub fn main(pkg: &str, from_gui: bool, open: Option<String>) -> i32 {
     if !rt.installed() {
         if !from_gui {
             show_error("wine-uwp isn't installed".into(),
-                       "Open UWP Launcher once: it downloads the wine-uwp runner, then games start from here.".into(), None, None);
+                       "Open Pogue once: it downloads the wine-uwp runner, then games start from here.".into(), None, None);
         }
         return 1;
     }
     let Some(app) = quick_app(pkg) else {
         if !from_gui {
-            show_error(format!("{pkg} isn't set up"), "It may have been removed. Open UWP Launcher to install it again.".into(), None, None);
+            show_error(format!("{pkg} isn't set up"), "It may have been removed. Open Pogue to install it again.".into(), None, None);
         }
         return 1;
     };
@@ -152,7 +152,7 @@ impl eframe::App for ErrorWindow {
                         crate::util::open_path(c);
                     }
                 }
-                if ui.button("Open UWP Launcher").clicked() {
+                if ui.button("Open Pogue").clicked() {
                     if let Ok(exe) = std::env::current_exe() {
                         let _ = std::process::Command::new(exe).spawn();
                     }
@@ -176,7 +176,7 @@ fn show_error(title: String, text: String, log: Option<PathBuf>, crash: Option<P
             .with_icon(std::sync::Arc::new(crate::ui::icon_data())),
         ..Default::default()
     };
-    let _ = eframe::run_native("UWP Launcher", opts, Box::new(move |_cc| {
+    let _ = eframe::run_native("Pogue", opts, Box::new(move |_cc| {
 
         Ok(Box::new(ErrorWindow { title, text, log, crash, tail }))
     }));

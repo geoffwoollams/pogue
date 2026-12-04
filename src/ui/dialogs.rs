@@ -150,7 +150,7 @@ impl Gui {
                 modal(ctx, "export", 480.0, |ui| {
                     let title = match &app.slot { Some(_) => format!("{} {}", self.title_of(&app), app.version.as_deref().unwrap_or("")), None => self.title_of(&app) };
                     ui.heading(format!("Export {}", title.trim()));
-                    ui.label("Copies the game, Wine and everything they need into a folder of their own, to play without UWP Launcher \
+                    ui.label("Copies the game, Wine and everything they need into a folder of their own, to play without Pogue \
                               or move to another computer. A folder named after the game is made where you choose.");
                     ui.add_space(6.0);
                     super::check(ui, saves, "Include its saves and settings")
@@ -191,7 +191,7 @@ impl Gui {
                     let title = match &app.slot { Some(_) => format!("{} {}", self.title_of(&app), app.version.as_deref().unwrap_or("")), None => self.title_of(&app) };
                     ui.heading(format!("Export {} to .appx", title.trim()));
                     ui.label("Packs the game's package folder into one package file again, to keep or install on another computer. \
-                              UWP Launcher and wine-uwp install it as it is. It isn't signed: Windows only installs it once you sign it yourself.");
+                              Pogue and wine-uwp install it as it is. It isn't signed: Windows only installs it once you sign it yourself.");
                     ui.add_space(6.0);
                     if extras.is_empty() {
                         ui.weak("It uses no framework packages (VCLibs, .NET Native, WinUI) that wine-uwp has.");
@@ -278,21 +278,21 @@ impl Gui {
                 close
             }
             Dialog::SelfInstall => modal(ctx, "selfinstall", 440.0, |ui| {
-                ui.heading("Install UWP Launcher?");
-                ui.label("This puts UWP Launcher in your applications menu under Games, and makes it open .appx and .msix files. \
+                ui.heading("Install Pogue?");
+                ui.label("This puts Pogue in your applications menu under Games, and makes it open .appx and .msix files. \
                           It is copied to ~/.local/share/wine-uwp-gui; nothing needs root.");
                 ui.add_space(8.0);
                 ui.horizontal(|ui| {
                     if ui.button(RichText::new("Install").bold()).clicked() {
                         match selfinstall::install() {
                             Ok(()) => {
-                                self.banner(Level::Info, "UWP Launcher is in your applications menu under Games. You can delete the file you downloaded.");
+                                self.banner(Level::Info, "Pogue is in your applications menu under Games. You can delete the file you downloaded.");
                                 // run from the installed copy from now on
                                 if !self.jobs.busy() {
                                     selfinstall::restart(&paths::installed_exe());
                                 }
                             }
-                            Err(e) => self.banner(Level::Error, format!("Couldn't install UWP Launcher: {e}")),
+                            Err(e) => self.banner(Level::Error, format!("Couldn't install Pogue: {e}")),
                         }
                         return Outcome::Close;
                     }
@@ -302,7 +302,7 @@ impl Gui {
             Dialog::SelfUpdate(rel) => {
                 let rel = rel.clone();
                 modal(ctx, "selfupdate", 480.0, |ui| {
-                    ui.heading(format!("UWP Launcher {} is available", rel.tag_name.trim_start_matches('v')));
+                    ui.heading(format!("Pogue {} is available", rel.tag_name.trim_start_matches('v')));
                     ui.label(format!("You have {}.", selfinstall::VERSION));
                     if let Some(body) = rel.body.as_ref().filter(|b| !b.trim().is_empty()) {
                         egui::ScrollArea::vertical().drag_to_scroll(false).max_height(220.0).show(ui, |ui| super::in_view(ui, |ui| {
@@ -349,13 +349,13 @@ impl Gui {
                 })
             }
             Dialog::ConfirmRemoveSelf => modal(ctx, "rmself", 440.0, |ui| {
-                ui.heading("Remove UWP Launcher from this computer?");
+                ui.heading("Remove Pogue from this computer?");
                 ui.label("This removes its menu entry, file associations and its copy in ~/.local/share/wine-uwp-gui/bin. \
                           Your games, their saves and wine-uwp stay; launchers made for games keep needing it, so remove those first if you won't reinstall.");
                 ui.horizontal(|ui| {
                     if ui.button(RichText::new("Remove").color(super::theme::red(ui))).clicked() {
                         match selfinstall::uninstall() {
-                            Ok(()) => self.banner(Level::Info, "UWP Launcher is no longer in the menu. This window keeps running until you close it."),
+                            Ok(()) => self.banner(Level::Info, "Pogue is no longer in the menu. This window keeps running until you close it."),
                             Err(e) => self.banner(Level::Error, e),
                         }
                         return Outcome::Close;
@@ -629,7 +629,7 @@ impl Gui {
             super::check(ui, delete_prefix, format!("Also delete the game's own prefix, with its files ({size})"));
             ui.add(egui::Label::new(RichText::new(p.display().to_string()).color(Color32::GRAY).size(11.5)).truncate());
             if !created && *delete_prefix {
-                ui.colored_label(super::theme::warn(ui), "UWP Launcher didn't make this prefix (Lutris may have): anything else installed in it goes too.");
+                ui.colored_label(super::theme::warn(ui), "Pogue didn't make this prefix (Lutris may have): anything else installed in it goes too.");
             }
         }
         let in_steam = self.steam_state(app);
@@ -779,19 +779,19 @@ impl Gui {
             }
             super::check(ui, &mut self.settings.backdrop_art, "Show the selected game's artwork behind the library");
             ui.add_space(6.0);
-            ui.label(RichText::new("UWP Launcher").bold());
-            super::check(ui, &mut self.settings.auto_update_self, "Install new versions of UWP Launcher and restart into them");
-            ui.weak("Off: you're asked first. Updates happen when UWP Launcher (or a game from its launchers) starts.");
+            ui.label(RichText::new("Pogue").bold());
+            super::check(ui, &mut self.settings.auto_update_self, "Install new versions of Pogue and restart into them");
+            ui.weak("Off: you're asked first. Updates happen when Pogue (or a game from its launchers) starts.");
             super::check(ui, &mut self.settings.show_hidden, "Show hidden apps in the library");
             super::check(ui, &mut self.settings.minimize_while_playing, "Minimise while a game runs")
-                .on_hover_text("Off, UWP Launcher stays behind the game, with no glimpse of the desktop while it starts or closes. \
+                .on_hover_text("Off, Pogue stays behind the game, with no glimpse of the desktop while it starts or closes. \
                                 Either way it comes to the front again when the game closes.");
-            super::check(ui, &mut self.settings.fullscreen_games, "Start games fullscreen while UWP Launcher is fullscreen")
+            super::check(ui, &mut self.settings.fullscreen_games, "Start games fullscreen while Pogue is fullscreen")
                 .on_hover_text("Whatever a game's own \"Run in a window\" says. Menu launchers and Steam still use the game's own setting.");
             ui.label(format!("Version {}", selfinstall::VERSION));
             ui.horizontal(|ui| {
                 if selfinstall::is_installed() {
-                    if ui.button("Remove UWP Launcher from this computer…").clicked() {
+                    if ui.button("Remove Pogue from this computer…").clicked() {
                         self.dialog = Some(Dialog::ConfirmRemoveSelf);
                     }
                 } else if ui.button("Install to the applications menu").clicked() {
@@ -812,7 +812,7 @@ impl Gui {
     fn runner_settings(&mut self, ui: &mut egui::Ui, custom: &mut String, use_custom: &mut bool) {
         use crate::runtime::{self, RunnerKind};
         ui.label(RichText::new("wine-uwp").bold());
-        ui.radio_value(use_custom, false, "Runners downloaded by UWP Launcher");
+        ui.radio_value(use_custom, false, "Runners downloaded by Pogue");
         ui.add_enabled_ui(!*use_custom, |ui| {
             ui.indent("runners", |ui| {
                 ui.weak("Games run on the default runner unless one is chosen for them (a game's Options).");

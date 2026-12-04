@@ -1,4 +1,4 @@
-//! Games from other launchers (Steam, Lutris, Heroic, Bottles) and the Windows games UWP Launcher set up itself
+//! Games from other launchers (Steam, Lutris, Heroic, Bottles) and the Windows games Pogue set up itself
 //! (wingames.rs), shown in the library beside the UWP apps. The list is read from the launchers' own files each time
 //! the library is, and again every half minute, so it follows what is installed without importing anything.
 //!
@@ -19,7 +19,7 @@ pub enum Source {
     Lutris,
     Heroic,
     Bottles,
-    /// Set up by UWP Launcher itself (wingames.rs).
+    /// Set up by Pogue itself (wingames.rs).
     Windows,
 }
 
@@ -63,7 +63,7 @@ pub struct Game {
     /// The folder its files are in.
     pub dir: Option<PathBuf>,
     pub prefix: Option<PathBuf>,
-    /// The command that starts it through its launcher (empty for UWP Launcher's own Windows games).
+    /// The command that starts it through its launcher (empty for Pogue's own Windows games).
     pub launch: Vec<String>,
     /// The command that uninstalls it in its launcher, when the launcher has one; else the launcher's window.
     pub uninstall: Option<Vec<String>>,
@@ -642,7 +642,7 @@ pub fn from_wingame(g: &wingames::WinGame) -> Game {
 
 // ---------------------------------------------------------------------------------------------------------------- all
 
-/// Every game of these sources (the launchers switched on in Settings, and UWP Launcher's own Windows games).
+/// Every game of these sources (the launchers switched on in Settings, and Pogue's own Windows games).
 pub fn scan(shown: &[String]) -> Vec<Game> {
     let on = |s: Source| shown.iter().any(|o| o == s.key());
     let mut todo = Vec::new();
@@ -696,7 +696,7 @@ pub fn launcher_file(id: &str) -> PathBuf {
 pub fn write_launcher(id: &str, title: &str, icon: Option<&Path>) -> Result<(), String> {
     let exe = util::desktop_quote(&paths::launcher_exe().to_string_lossy());
     let entry = format!("[Desktop Entry]\nType=Application\nName={}\nExec={exe} --run {}\nIcon={}\nTerminal=false\nCategories=Game;\n\
-                         Comment=Played with UWP Launcher\n",
+                         Comment=Played with Pogue\n",
                         title.replace('\n', " "), util::desktop_quote(id), icon.map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| "applications-games".into()));
     util::write_atomic(&launcher_file(id), entry.as_bytes()).map_err(|e| e.to_string())?;
     let _ = Command::new("update-desktop-database").arg(paths::applications()).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn();

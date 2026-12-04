@@ -3,7 +3,7 @@
 //! it reads the app's AppxManifest.xml (its WinRT classes, the frameworks it depends on), applies the app's defaults
 //! (share/wine/uwp/apps/<package>.defaults) and uses its own DXVK and vkd3d-proton.
 //!
-//! The records are the scripts', so the command-line scripts and older UWP Launchers read the same ones. In a wine-uwp
+//! The records are the scripts', so the command-line scripts and older versions of Pogue read the same ones. In a wine-uwp
 //! data folder (~/.local/share/wine-uwp, or a version's own folder, paths::version_home):
 //! - `prefix/`: the shared Wine prefix; each app's package is linked into C:\UWP\<package>;
 //! - `apps/<package>.source`: four lines, the package folder, a VCLibs package (unused), the app's own prefix (empty:
