@@ -39,11 +39,9 @@ pub fn run(files: Vec<PathBuf>) -> eframe::Result<()> {
             .with_title("UWP Launcher")
             .with_app_id(selfinstall::APP_ID)
             .with_inner_size(size)
-            .with_min_inner_size([760.0 + 2.0 * SHADOW, 480.0 + 2.0 * SHADOW])
-            // its own title bar: the top bar moves the window, and its edges resize it (window_edges); transparent
-            // around the app, for its shadow
+            .with_min_inner_size([760.0, 480.0])
+            // its own title bar: the top bar moves the window, and its edges resize it (window_edges)
             .with_decorations(false)
-            .with_transparent(true)
             .with_resizable(true)
             .with_maximized(settings.maximized)
             .with_fullscreen(settings.fullscreen)
@@ -53,10 +51,6 @@ pub fn run(files: Vec<PathBuf>) -> eframe::Result<()> {
     };
     eframe::run_native("UWP Launcher", opts, Box::new(move |cc| Ok(Box::new(Gui::new(cc, files)))))
 }
-
-/// The margin around the app, in a window that is neither maximised nor fullscreen, that its shadow is drawn in (and that
-/// resizes the window, as a frame would). A window with no frame gets no shadow from the desktop.
-const SHADOW: f32 = 14.0;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Level {
@@ -1253,17 +1247,6 @@ impl Gui {
 impl eframe::App for Gui {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
         self.pad_input(ctx, raw);
-        // windowed, the app is laid out inside the shadow's margin
-        let v = raw.viewport();
-        if !v.fullscreen.unwrap_or(false) && !v.maximized.unwrap_or(false) {
-            if let Some(r) = raw.screen_rect.filter(|r| r.width() > 4.0 * SHADOW && r.height() > 4.0 * SHADOW) {
-                raw.screen_rect = Some(r.shrink(SHADOW));
-            }
-        }
-    }
-
-    fn clear_color(&self, _visuals: &egui::Visuals) -> [f32; 4] {
-        [0.0; 4]
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
@@ -1291,7 +1274,6 @@ impl eframe::App for Gui {
         self.last_focus = focus;
         ctx.data_mut(|d| d.insert_temp(egui::Id::new(FOCUS_MOVED), moved));
         self.ease_shade(ctx);
-        self.window_shadow(ctx);
         let art = self.selected_app().filter(|_| self.settings.backdrop_art).and_then(backdrop::source);
         self.art.update(ctx, art, self.wake());
         self.nav_keys(ctx);
@@ -1349,7 +1331,8 @@ impl Gui {
         let top = egui::TopBottomPanel::top("top").frame(frame).show_separator_line(false).show(ctx, |ui| {
             // the bar as it was last frame: the part between its controls moves the window
             self.title_bar_drag(ui, self.top_rect);
-            ui.add_space(6.0);
+            // the controls centred in the bar: 2 (the panel's margin) + 8 above, 6 (item spacing) + 2 + 2 below
+            ui.add_space(8.0);
             ui.horizontal(|ui| {
                 ui.add(egui::Image::new(egui::load::SizedTexture::new(self.logo.id(), egui::vec2(24.0, 24.0))));
                 ui.label(egui::RichText::new("UWP Launcher").strong().size(18.0));
@@ -1469,7 +1452,7 @@ impl Gui {
                     }
                 });
             });
-            ui.add_space(4.0);
+            ui.add_space(2.0);
             self.banners_ui(ui);
         });
         self.top_rect = top.response.rect;
@@ -1616,15 +1599,18 @@ pub fn banner_frame(ui: &mut egui::Ui, level: Level, add: impl FnOnce(&mut egui:
     egui::Frame::default().fill(fill).stroke(egui::Stroke::new(1.0, edge)).inner_margin(egui::Margin::symmetric(12, 8))
         .corner_radius(8.0).show(ui, |ui| {
         ui.set_width(ui.available_width());
-        // its text bright on its colour, and its buttons shades of that colour rather than the theme's grey
-        let v = ui.visuals_mut();
-        v.override_text_color = Some(text);
-        let (rest, hover) = if dark { (egui::Color32::from_white_alpha(30), egui::Color32::from_white_alpha(55)) }
-                            else { (egui::Color32::from_black_alpha(16), egui::Color32::from_black_alpha(32)) };
-        v.widgets.inactive.weak_bg_fill = rest;
-        v.widgets.inactive.bg_fill = rest;
-        v.widgets.hovered.weak_bg_fill = hover;
-        v.widgets.hovered.bg_fill = hover;
+        // its text bright on its colour; its buttons light, with their text (and the close cross) in the notice's dark colour
+        let deep = if dark { fill } else { tint::mix(edge, egui::Color32::BLACK, 0.5) };
+        let (rest, hover) = if dark { (tint::mix(fill, egui::Color32::WHITE, 0.78), tint::mix(fill, egui::Color32::WHITE, 0.9)) }
+                            else { (tint::mix(fill, egui::Color32::WHITE, 0.6), egui::Color32::WHITE) };
+        let w = &mut ui.visuals_mut().widgets;
+        w.noninteractive.fg_stroke.color = text;
+        for (v, bg) in [(&mut w.inactive, rest), (&mut w.hovered, hover), (&mut w.active, hover)] {
+            v.weak_bg_fill = bg;
+            v.bg_fill = bg;
+            v.fg_stroke.color = deep;
+            v.bg_stroke = egui::Stroke::NONE;
+        }
         add(ui)
     });
     ui.add_space(4.0);
@@ -1801,36 +1787,20 @@ impl Gui {
         }
     }
 
-    /// Windowed, a soft shadow around the app, under everything (the window is transparent there).
-    fn window_shadow(&self, ctx: &egui::Context) {
-        if self.fullscreen || self.maximized {
-            return;
-        }
-        let app = ctx.screen_rect();
-        let dark = ctx.style().visuals.dark_mode;
-        let focused = ctx.input(|i| i.viewport().focused.unwrap_or(true));
-        let alpha = match (dark, focused) { (true, true) => 150, (true, false) => 90, (false, true) => 70, (false, false) => 40 };
-        let shadow = egui::epaint::Shadow { offset: [0, 3], blur: 20, spread: 0, color: egui::Color32::from_black_alpha(alpha) };
-        let mut p = ctx.layer_painter(egui::LayerId::background());
-        p.set_clip_rect(app.expand(SHADOW));
-        p.add(shadow.as_shape(app, 0.0));
-    }
-
-    /// With no window frame, the window's edges and corners resize it, as a frame's would (not maximised or fullscreen):
-    /// the shadow's margin and the app's outermost pixels. A line in the selected game's colour marks the app's edge.
+    /// With no window frame, the window's edges and corners resize it, as a frame's would (not maximised or fullscreen),
+    /// and a line in the selected game's colour marks its edge.
     fn window_edges(&self, ctx: &egui::Context) {
         if self.fullscreen || self.maximized {
             return;
         }
-        let app = ctx.screen_rect();
+        let screen = ctx.screen_rect();
         ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("window-edge")))
-            .rect_stroke(app, 0.0, egui::Stroke::new(1.0, self.edge_color(ctx)), egui::StrokeKind::Inside);
-        let screen = app.expand(SHADOW);
+            .rect_stroke(screen, 0.0, egui::Stroke::new(1.0, self.edge_color(ctx)), egui::StrokeKind::Inside);
         let Some(pos) = ctx.input(|i| i.pointer.latest_pos()) else { return };
         if !screen.contains(pos) || ctx.dragged_id().is_some() {
             return;
         }
-        let (edge, corner) = (SHADOW + 4.0, SHADOW + 14.0);
+        let (edge, corner) = (5.0, 14.0);
         let left = pos.x - screen.left() < edge;
         let right = screen.right() - pos.x < edge;
         let top = pos.y - screen.top() < edge;
