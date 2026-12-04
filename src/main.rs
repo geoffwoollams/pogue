@@ -250,7 +250,7 @@ fn main() {
                 let (Some(kind), Some(base), Some(tag)) = (args.next(), args.next(), args.next()) else { std::process::exit(2) };
                 let Some(kind) = runtime::RunnerKind::from_key(&kind) else { std::process::exit(2) };
                 let asset = |n: String| github::Asset { browser_download_url: format!("{base}/{n}"), name: n };
-                let rel = github::Release { tag_name: tag, body: None,
+                let rel = github::Release { tag_name: tag, body: None, draft: false,
                                             assets: vec![asset(kind.asset().into()), asset(format!("{}.sha256", kind.asset()))] };
                 let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
                 if std::env::var_os("POGUE_TEST_BACKGROUND").is_some() {
@@ -342,7 +342,7 @@ fn update_runtime_cli() -> i32 {
         eprintln!("error: wine-uwp is a folder of your own ({}): update it yourself", d.display());
         return 1;
     }
-    let rel = match github::latest_release(runtime::REPO) {
+    let rel = match github::newest_release(runtime::REPO) {
         Ok(r) => r,
         Err(e) => {
             eprintln!("error: {e}");

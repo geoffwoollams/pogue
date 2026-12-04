@@ -615,7 +615,7 @@ mod tests {
 
     #[test]
     fn outdated_runners() {
-        let rel = github::Release { tag_name: "11.23-uwp99".into(), body: None, assets: vec![
+        let rel = github::Release { tag_name: "11.23-uwp99".into(), body: None, draft: false, assets: vec![
             github::Asset { name: RunnerKind::Normal.asset().into(), browser_download_url: String::new() }] };
         // with nothing installed, the default; a type the release lacks is left out
         let s = Settings { default_runner: RunnerKind::Gecko, ..Default::default() };

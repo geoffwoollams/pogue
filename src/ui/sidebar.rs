@@ -339,6 +339,27 @@ impl Gui {
                 });
             });
         }
+        if app.is_uwp() {
+            // the program to start, when the manifest's isn't the one to play (a launcher, a tool beside the game)
+            let manifest = app.executable.clone().unwrap_or_else(|| "the manifest's".into());
+            let exes = self.exe_lists.entry(app.app_dir.clone()).or_insert_with(|| crate::util::find_exes(&app.app_dir, 4)).clone();
+            let (_, opts, _) = self.options_for(app);
+            if exes.len() > 1 || opts.exe.is_some() {
+                ui.horizontal(|ui| {
+                    ui.label("Program to start:");
+                    let shown = opts.exe.clone().unwrap_or_else(|| format!("Default ({manifest})"));
+                    egui::ComboBox::from_id_salt(("exe", &app.settings_file)).selected_text(shown).width(260.0).show_ui(ui, |ui| {
+                        ui.selectable_value(&mut opts.exe, None, format!("Default ({manifest})"));
+                        for e in &exes {
+                            if Some(e) != app.executable.as_ref() {
+                                ui.selectable_value(&mut opts.exe, Some(e.clone()), e);
+                            }
+                        }
+                    }).response.on_hover_text("Start another program in the game's package instead of the one its manifest names: a launcher, a tool or a second game beside it");
+                });
+            }
+        }
+        let (_, opts, _) = self.options_for(app);
         ui.label("Other environment variables (NAME=value, one per line):");
         let r = ui.add(egui::TextEdit::multiline(&mut opts.extra).desired_rows(2).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY));
         super::text_nav(ui, &r, &opts.extra);

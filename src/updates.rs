@@ -28,7 +28,7 @@ pub fn before_run(settings: &Settings, rt: &Runtime, title: &str) -> bool {
             self_rel = selfinstall::check_update().ok().flatten();
         }
         if runtime::custom_dir(settings).is_none() && (settings.auto_update_runtime || !rt.installed()) {
-            if let Ok(r) = github::latest_release(runtime::REPO) {
+            if let Ok(r) = github::newest_release(runtime::REPO) {
                 let kinds = runtime::outdated(settings, &r);
                 if !kinds.is_empty() {
                     rt_rel = Some((r, kinds));

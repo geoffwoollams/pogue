@@ -23,7 +23,8 @@ pub enum Dialog {
     GameMenu { app: App },
     AddVersionChoice,
     Rename { name: String, text: String },
-    Settings { custom: String, use_custom: bool },
+    /// `section`: the one shown (SECTIONS).
+    Settings { custom: String, use_custom: bool, section: usize },
     SelfInstall,
     SelfUpdate(crate::github::Release),
     ConfirmRemoveSelf,
@@ -65,6 +66,16 @@ pub(super) enum Outcome {
     Keep,
     Close,
 }
+
+/// The settings window's sections: icon and name.
+pub const SECTIONS: [(&str, &str); 6] = [
+    ("⚙", "General"),
+    ("🎮", "Xbox Live"),
+    ("🍷", "wine-uwp"),
+    ("⟳", "Updates"),
+    ("🔗", "Files and links"),
+    ("ℹ", "About"),
+];
 
 fn modal(ctx: &egui::Context, id: &str, width: f32, add: impl FnOnce(&mut egui::Ui) -> Outcome) -> bool {
     let mut close = false;
@@ -269,8 +280,8 @@ impl Gui {
                     }).inner
                 })
             }
-            Dialog::Settings { custom, use_custom } => {
-                let close = modal(ctx, "settings", 520.0, |ui| self.settings_dialog(ui, custom, use_custom));
+            Dialog::Settings { custom, use_custom, section } => {
+                let close = modal(ctx, "settings", 760.0, |ui| self.settings_dialog(ui, custom, use_custom, section));
                 // Escape: what was ticked is kept (a runtime folder typed in only takes with Done)
                 if close {
                     self.settings.save();
@@ -684,6 +695,7 @@ impl Gui {
 
     fn file_types_settings(&mut self, ui: &mut egui::Ui) {
         ui.label(RichText::new("File types and links").bold());
+        ui.weak("Games that open files or links (a save file, a game's own link scheme) can be the desktop's app for them.");
         let before = self.settings.register_file_types;
         super::check(ui, &mut self.settings.register_file_types, "Open them with their apps from the desktop");
         if before != self.settings.register_file_types {
@@ -753,7 +765,7 @@ impl Gui {
         ui.add_space(6.0);
     }
 
-    fn settings_dialog(&mut self, ui: &mut egui::Ui, custom: &mut String, use_custom: &mut bool) -> Outcome {
+    fn settings_dialog(&mut self, ui: &mut egui::Ui, custom: &mut String, use_custom: &mut bool, section: &mut usize) -> Outcome {
         // a close button at the top right, as Done
         let close = ui.horizontal(|ui| {
             ui.heading("Settings");
@@ -762,59 +774,209 @@ impl Gui {
         if close {
             return self.settings_done(custom, use_custom);
         }
-        // the rest scrolls when the window is too low for it, with Done always in sight below
-        let max_h = (ui.ctx().screen_rect().height() - 150.0).max(120.0);
-        egui::ScrollArea::vertical().drag_to_scroll(false).max_height(max_h).auto_shrink([false, true]).id_salt("settings_scroll").show(ui, |ui| super::in_view(ui, |ui| {
-            self.runner_settings(ui, custom, use_custom);
-            ui.add_space(6.0);
-            self.sources_settings(ui);
-            self.file_types_settings(ui);
-            ui.label(RichText::new("Appearance").bold());
-            let before = self.settings.theme;
-            ui.horizontal(|ui| {
-                ui.radio_value(&mut self.settings.theme, crate::settings::Theme::System, "Follow the desktop");
-                ui.radio_value(&mut self.settings.theme, crate::settings::Theme::Light, "Light");
-                ui.radio_value(&mut self.settings.theme, crate::settings::Theme::Dark, "Dark");
-            });
-            if before != self.settings.theme {
-                super::apply_theme(ui.ctx(), self.settings.theme);
-                self.settings.save();
+        // another section: a controller's shoulder buttons, Ctrl+Tab (nav.rs), Ctrl+Page Up and Down
+        let (prev, next) = ui.ctx().input_mut(|i| (i.consume_key(egui::Modifiers::COMMAND, egui::Key::PageUp),
+                                                   i.consume_key(egui::Modifiers::COMMAND, egui::Key::PageDown)));
+        let step = std::mem::take(&mut self.settings_step) + next as i32 - prev as i32;
+        let mut focus_section = false;
+        if step != 0 {
+            *section = (*section as i32 + step).rem_euclid(SECTIONS.len() as i32) as usize;
+            focus_section = true;
+        }
+
+        // the sections on the left, the one chosen on the right. Keyboard and controller order: the sections down to
+        // the chosen one, its settings, then the sections after it; a section the arrows (or Tab) reach is shown, so
+        // Down goes through every setting in turn and Up through the sections
+        let height = (ui.ctx().screen_rect().height() - 170.0).clamp(160.0, 560.0);
+        let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), height), egui::Sense::hover());
+        let list_w = 180.0;
+        let list_rect = egui::Rect::from_min_size(rect.min, egui::vec2(list_w, height));
+        // the settings well clear of the line between: 28 points on its right
+        let body_rect = egui::Rect::from_min_max(egui::pos2(rect.min.x + list_w + 40.0, rect.min.y), rect.max);
+        ui.painter().vline(rect.min.x + list_w + 12.0, rect.y_range(), ui.visuals().widgets.noninteractive.bg_stroke);
+        let mut list = ui.new_child(egui::UiBuilder::new().max_rect(list_rect).layout(egui::Layout::top_down_justified(egui::Align::Min)));
+        list.spacing_mut().item_spacing.y = 4.0;
+        let chosen = *section;
+        let mut picked = None;
+        // the arrows or Tab (not a click) moved onto another section: it's shown
+        let by_keys = ui.ctx().data(|d| d.get_temp::<bool>(egui::Id::new(super::FOCUS_MOVED))).unwrap_or(false);
+        let mut tab = |list: &mut egui::Ui, i: usize| {
+            let (icon, name) = SECTIONS[i];
+            let r = list.add(egui::Button::new(RichText::new(format!("{icon}  {name}")).size(15.0)).selected(i == chosen)
+                .frame(i == chosen).min_size(egui::vec2(list_w, 34.0)));
+            if focus_section && i == chosen {
+                r.request_focus();
             }
-            super::check(ui, &mut self.settings.backdrop_art, "Show the selected game's artwork behind the library");
-            ui.add_space(6.0);
-            ui.label(RichText::new("Pogue").bold());
-            super::check(ui, &mut self.settings.auto_update_self, "Install new versions of Pogue and restart into them");
-            ui.weak("Off: you're asked first. Updates happen when Pogue (or a game from its launchers) starts.");
-            super::check(ui, &mut self.settings.show_hidden, "Show hidden apps in the library");
-            super::check(ui, &mut self.settings.minimize_while_playing, "Minimise while a game runs")
-                .on_hover_text("Off, Pogue stays behind the game, with no glimpse of the desktop while it starts or closes. \
-                                Either way it comes to the front again when the game closes.");
-            super::check(ui, &mut self.settings.fullscreen_games, "Start games fullscreen while Pogue is fullscreen")
-                .on_hover_text("Whatever a game's own \"Run in a window\" says. Menu launchers and Steam still use the game's own setting.");
-            ui.label(format!("Version {}", selfinstall::VERSION));
-            ui.horizontal(|ui| {
-                if selfinstall::is_installed() {
-                    if ui.button("Remove Pogue from this computer…").clicked() {
-                        self.dialog = Some(Dialog::ConfirmRemoveSelf);
-                    }
-                } else if ui.button("Install to the applications menu").clicked() {
-                    self.dialog = Some(Dialog::SelfInstall);
+            if r.clicked() || (by_keys && r.has_focus() && i != chosen) {
+                picked = Some(i);
+            }
+        };
+        for i in 0..=chosen {
+            tab(&mut list, i);
+        }
+        let mut body = ui.new_child(egui::UiBuilder::new().max_rect(body_rect).layout(egui::Layout::top_down(egui::Align::Min)));
+        egui::ScrollArea::vertical().drag_to_scroll(false).max_height(height).auto_shrink([false, false]).id_salt(("settings_scroll", chosen))
+            .show(&mut body, |ui| super::in_view(ui, |ui| {
+                ui.spacing_mut().item_spacing.y = 8.0;
+                match chosen {
+                    0 => self.general_settings(ui),
+                    1 => self.xbox_settings(ui),
+                    2 => self.runner_settings(ui, custom, use_custom),
+                    3 => self.update_settings(ui),
+                    4 => self.file_types_settings(ui),
+                    _ => self.about_settings(ui),
                 }
-            });
-        }));
+            }));
+        for i in chosen + 1..SECTIONS.len() {
+            tab(&mut list, i);
+        }
+        if let Some(i) = picked {
+            *section = i;
+        }
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             if ui.button(RichText::new("Done").bold()).clicked() {
                 return self.settings_done(custom, use_custom);
             }
+            ui.weak("Shoulder buttons or Ctrl+Tab: another section");
             Outcome::Keep
         }).inner
+    }
+
+    fn general_settings(&mut self, ui: &mut egui::Ui) {
+        ui.label(RichText::new("Appearance").bold());
+        let before = self.settings.theme;
+        ui.horizontal(|ui| {
+            ui.radio_value(&mut self.settings.theme, crate::settings::Theme::System, "Follow the desktop");
+            ui.radio_value(&mut self.settings.theme, crate::settings::Theme::Light, "Light");
+            ui.radio_value(&mut self.settings.theme, crate::settings::Theme::Dark, "Dark");
+        });
+        if before != self.settings.theme {
+            super::apply_theme(ui.ctx(), self.settings.theme);
+            self.settings.save();
+        }
+        super::check(ui, &mut self.settings.backdrop_art, "Show the selected game's artwork behind the library");
+        ui.add_space(6.0);
+        ui.label(RichText::new("Library and playing").bold());
+        super::check(ui, &mut self.settings.show_hidden, "Show hidden apps in the library");
+        super::check(ui, &mut self.settings.install_launcher, "Add new games to the applications menu")
+            .on_hover_text("The choice the install dialog starts with");
+        super::check(ui, &mut self.settings.minimize_while_playing, "Minimise while a game runs")
+            .on_hover_text("Off, Pogue stays behind the game, with no glimpse of the desktop while it starts or closes. \
+                            Either way it comes to the front again when the game closes.");
+        super::check(ui, &mut self.settings.fullscreen_games, "Start games fullscreen while Pogue is fullscreen")
+            .on_hover_text("Whatever a game's own \"Run in a window\" says. Menu launchers and Steam still use the game's own setting.");
+        ui.add_space(6.0);
+        self.sources_settings(ui);
+    }
+
+    /// The offline Xbox player every game sees: name, picture, and what games may do (parental controls).
+    fn xbox_settings(&mut self, ui: &mut egui::Ui) {
+        ui.weak("Games see you signed in to Xbox Live as this player. Nothing reaches Microsoft: wine-uwp answers for Xbox Live itself. Used from each game's next start.");
+        ui.label(RichText::new("Gamertag").bold());
+        ui.horizontal(|ui| {
+            let r = ui.add(egui::TextEdit::singleline(&mut self.settings.gamertag).desired_width(260.0).char_limit(15)
+                .hint_text(crate::util::default_gamertag()));
+            super::text_nav(ui, &r, &self.settings.gamertag);
+            if r.lost_focus() {
+                self.settings.save();
+            }
+            ui.weak("Empty: your first name");
+        });
+        ui.label(RichText::new("Profile picture").bold());
+        ui.horizontal(|ui| {
+            if let Some(p) = self.settings.gamerpic_file() {
+                let (r, _) = ui.allocate_exact_size(egui::vec2(96.0, 96.0), egui::Sense::hover());
+                egui::Image::new(super::file_uri(&p)).corner_radius(8.0).paint_at(ui, r);
+            }
+            ui.vertical(|ui| {
+                if ui.button("Choose a picture…").clicked() {
+                    self.pick(Pick::Gamerpic);
+                }
+                if self.settings.gamerpic.is_some() && ui.button("Use Pogue's logo").clicked() {
+                    if let Some(p) = self.settings.gamerpic.take() {
+                        ui.ctx().forget_image(&super::file_uri(&p));
+                        let _ = std::fs::remove_file(&p);
+                    }
+                    self.settings.save();
+                }
+                ui.weak(if self.settings.gamerpic.is_some() { "Your picture, made square." } else { "Pogue's logo, until you choose one." });
+            });
+        });
+        ui.add_space(6.0);
+        ui.label(RichText::new("Parental controls").bold());
+        ui.weak("What games may do online. Games that check Xbox Live's privileges (most do) follow these: switched off, they act as for a child's account.");
+        for p in crate::settings::PRIVILEGES {
+            let mut allowed = !self.settings.denied.iter().any(|d| d == p.key);
+            if super::check(ui, &mut allowed, p.label).on_hover_text(p.about).changed() {
+                self.settings.denied.retain(|d| d != p.key);
+                if !allowed {
+                    self.settings.denied.push(p.key.to_string());
+                }
+                self.settings.save();
+            }
+        }
+        ui.horizontal(|ui| {
+            if ui.small_button("Allow everything").clicked() {
+                self.settings.denied.clear();
+                self.settings.save();
+            }
+            if ui.small_button("Allow nothing").clicked() {
+                self.settings.denied = crate::settings::PRIVILEGES.iter().map(|p| p.key.to_string()).collect();
+                self.settings.save();
+            }
+        });
+    }
+
+    fn update_settings(&mut self, ui: &mut egui::Ui) {
+        ui.label(RichText::new("Pogue").bold());
+        super::check(ui, &mut self.settings.auto_update_self, "Install new versions of Pogue and restart into them");
+        ui.weak("Off: you're asked first. Updates are looked for when Pogue (or a game from its launchers) starts.");
+        ui.label(RichText::new("wine-uwp").bold());
+        if crate::runtime::custom_dir(&self.settings).is_some() {
+            ui.weak("Your own wine-uwp folder is in use (the wine-uwp section): Pogue never updates it.");
+        }
+        super::check(ui, &mut self.settings.auto_update_runtime, "Install wine-uwp updates automatically")
+            .on_hover_text("New releases download in the background and are put in place once no game is running.");
+        super::check(ui, &mut self.settings.update_prefixes_now, "After wine-uwp is updated, update every game's prefix at once")
+            .on_hover_text("Off: each game's prefix is updated as it next starts, which makes that start slower once. On: all of them are updated right after the update.");
+        ui.add_space(6.0);
+        ui.label(RichText::new("Pre-releases").bold());
+        let before = self.settings.prereleases;
+        super::check(ui, &mut self.settings.prereleases, "Update to pre-releases of Pogue and wine-uwp too")
+            .on_hover_text("Test versions, published before a release: newer, but they may have problems. Off again, you stay on the version you have until a release is newer.");
+        if before != self.settings.prereleases {
+            self.settings.save();
+        }
+        ui.add_space(6.0);
+        ui.horizontal(|ui| {
+            ui.label(format!("Pogue {} · wine-uwp {}", selfinstall::VERSION, self.rt_version.clone().unwrap_or_else(|| "not installed".into())));
+            if ui.button("Check now").clicked() {
+                self.settings.save();
+                self.start_checks();
+            }
+        });
+    }
+
+    fn about_settings(&mut self, ui: &mut egui::Ui) {
+        ui.label(RichText::new("Pogue").bold());
+        ui.label(format!("Version {}", selfinstall::VERSION));
+        ui.label(format!("wine-uwp: {} ({})", self.rt_version.clone().unwrap_or_else(|| "not installed".into()), self.rt.dir.display()));
+        ui.horizontal(|ui| {
+            if selfinstall::is_installed() {
+                if ui.button("Remove Pogue from this computer…").clicked() {
+                    self.dialog = Some(Dialog::ConfirmRemoveSelf);
+                }
+            } else if ui.button("Install to the applications menu").clicked() {
+                self.dialog = Some(Dialog::SelfInstall);
+            }
+        });
     }
 
     /// wine-uwp: the runner games use unless they choose another, the other types to download, or a folder of one's own.
     fn runner_settings(&mut self, ui: &mut egui::Ui, custom: &mut String, use_custom: &mut bool) {
         use crate::runtime::{self, RunnerKind};
-        ui.label(RichText::new("wine-uwp").bold());
+        ui.label(RichText::new("The Wine games run on").bold());
         ui.radio_value(use_custom, false, "Runners downloaded by Pogue");
         ui.add_enabled_ui(!*use_custom, |ui| {
             ui.indent("runners", |ui| {
@@ -845,7 +1007,6 @@ impl Gui {
                         }
                     });
                 }
-                super::check(ui, &mut self.settings.auto_update_runtime, "Install wine-uwp updates automatically");
             });
         });
         ui.radio_value(use_custom, true, "A folder of my own, for every game, never updated: a runner, or a wine-uwp checkout with its own build");
@@ -859,8 +1020,6 @@ impl Gui {
             });
         });
         ui.label(format!("In use: {} ({})", self.rt.dir.display(), self.rt_version.clone().unwrap_or_else(|| "not installed".into())));
-        super::check(ui, &mut self.settings.update_prefixes_now, "After wine-uwp is updated, update every game's prefix at once")
-            .on_hover_text("Off: each game's prefix is updated as it next starts, which makes that start slower once. On: all of them are updated right after the update, while Pogue waits.");
     }
 
     /// Done (or the close button): the runtime folder chosen is checked and used, and everything saved.

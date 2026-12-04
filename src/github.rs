@@ -19,6 +19,8 @@ pub struct Release {
     pub body: Option<String>,
     #[serde(default)]
     pub assets: Vec<Asset>,
+    #[serde(default)]
+    pub draft: bool,
 }
 
 impl Release {
@@ -34,6 +36,23 @@ fn agent() -> ureq::Agent {
         .user_agent(USER_AGENT)
         .try_proxy_from_env(true)
         .build()
+}
+
+/// The newest release, a pre-release too when Settings asks for them.
+pub fn newest_release(repo: &str) -> Result<Release, String> {
+    if !crate::settings::Settings::load().prereleases {
+        return latest_release(repo);
+    }
+    let url = format!("https://api.github.com/repos/{repo}/releases?per_page=10");
+    let list: Vec<Release> = agent()
+        .get(&url)
+        .set("Accept", "application/vnd.github+json")
+        .call()
+        .map_err(|e| format!("couldn't reach GitHub ({repo}): {e}"))?
+        .into_json()
+        .map_err(|e| format!("unexpected answer from GitHub: {e}"))?;
+    // newest first; drafts aren't listed to others
+    list.into_iter().find(|r| !r.draft).ok_or_else(|| format!("{repo} has no releases"))
 }
 
 pub fn latest_release(repo: &str) -> Result<Release, String> {

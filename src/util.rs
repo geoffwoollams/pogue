@@ -234,3 +234,45 @@ mod tests {
         assert_eq!(shell_quote("it's"), "'it'\\''s'");
     }
 }
+
+/// The player name wine-uwp gives games when none is set (WINE_UWP_GAMERTAG): the first name of the account's full
+/// name, else the user name with a capital first letter.
+pub fn default_gamertag() -> String {
+    let (user, full) = unsafe {
+        let pw = libc::getpwuid(libc::getuid());
+        if pw.is_null() {
+            (std::env::var("USER").unwrap_or_default(), String::new())
+        } else {
+            let s = |p: *const libc::c_char| if p.is_null() { String::new() } else { std::ffi::CStr::from_ptr(p).to_string_lossy().into_owned() };
+            (s((*pw).pw_name), s((*pw).pw_gecos))
+        }
+    };
+    if let Some(first) = full.split(',').next().and_then(|n| n.split_whitespace().next()).filter(|f| !f.is_empty()) {
+        return first.to_string();
+    }
+    let mut c = user.chars();
+    c.next().map(|f| f.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_else(|| "Player".into())
+}
+
+/// The Windows programs in a folder and its subfolders (to `depth`), as paths inside it the way Windows writes them
+/// (`Bin\Game.exe`), sorted.
+pub fn find_exes(dir: &std::path::Path, depth: usize) -> Vec<String> {
+    fn walk(base: &std::path::Path, dir: &std::path::Path, depth: usize, out: &mut Vec<String>) {
+        let Ok(rd) = std::fs::read_dir(dir) else { return };
+        for e in rd.flatten() {
+            let p = e.path();
+            let Ok(ft) = e.file_type() else { continue };
+            if ft.is_dir() && depth > 0 {
+                walk(base, &p, depth - 1, out);
+            } else if ft.is_file() && p.extension().is_some_and(|x| x.eq_ignore_ascii_case("exe")) {
+                if let Ok(rel) = p.strip_prefix(base) {
+                    out.push(rel.to_string_lossy().replace('/', "\\"));
+                }
+            }
+        }
+    }
+    let mut out = Vec::new();
+    walk(dir, dir, depth, &mut out);
+    out.sort_by_key(|s| s.to_lowercase());
+    out
+}
