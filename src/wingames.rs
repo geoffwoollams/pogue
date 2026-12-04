@@ -41,7 +41,7 @@ pub struct WinGame {
     /// The folder it starts in: the program's own unless a shortcut said otherwise.
     pub workdir: Option<PathBuf>,
     pub prefix: PathBuf,
-    /// UWP Launcher made the prefix: removing the game may offer to delete it.
+    /// Pogue made the prefix: removing the game may offer to delete it.
     pub created_prefix: bool,
     pub runner: Runner,
     pub mangohud: bool,
@@ -156,7 +156,7 @@ pub fn split_args(s: &str) -> Vec<String> {
     out
 }
 
-/// Is this a program UWP Launcher can set up as a Windows game, or an installer for one?
+/// Is this a program Pogue can set up as a Windows game, or an installer for one?
 pub fn is_windows_program(p: &Path) -> bool {
     p.extension().map(|e| e.eq_ignore_ascii_case("exe") || e.eq_ignore_ascii_case("msi") || e.eq_ignore_ascii_case("bat")).unwrap_or(false)
 }
@@ -212,7 +212,7 @@ fn d3d_dlls(rt: &Runtime) -> [Vec<PathBuf>; 2] {
 pub fn install_d3d(ctx: Option<&Ctx>, rt: &Runtime, prefix: &Path) -> Result<(), String> {
     let win = prefix.join("drive_c/windows");
     let [d64, d32] = d3d_dlls(rt);
-    // a prefix Lutris or the like made may have its own DXVK: that one is left alone, unless UWP Launcher put it there
+    // a prefix Lutris or the like made may have its own DXVK: that one is left alone, unless Pogue put it there
     let marker = prefix.join("drive_c/.uwp-launcher-d3d");
     let ours = marker.exists();
     let mut changed = false;
@@ -274,7 +274,7 @@ pub fn ensure_prefix(ctx: &Ctx, rt: &Runtime, prefix: &Path, runner: Runner) -> 
         return std::fs::create_dir_all(prefix).map_err(|e| e.to_string());
     }
     if !rt.installed() {
-        return Err("wine-uwp isn't installed yet: it is, once UWP Launcher has set it up".into());
+        return Err("wine-uwp isn't installed yet: it is, once Pogue has set it up".into());
     }
     if !prefix.join("system.reg").exists() {
         ctx.step(format!("Creating the Wine prefix {}", prefix.display()));
@@ -320,7 +320,7 @@ pub struct Installed {
     pub programs: Vec<Program>,
     pub runner: Runner,
     pub launcher: bool,
-    /// UWP Launcher made the prefix for this installer.
+    /// Pogue made the prefix for this installer.
     pub created: bool,
 }
 
@@ -577,7 +577,7 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     let mut cmd = match g.runner {
         Runner::WineUwp => {
             if !rt.installed() {
-                return fail(session, "wine-uwp isn't installed: open UWP Launcher once to set it up".into());
+                return fail(session, "wine-uwp isn't installed: open Pogue once to set it up".into());
             }
             let _ = install_d3d(None, rt, &g.prefix);
             let mut wrap: Vec<String> = Vec::new();

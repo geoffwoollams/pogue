@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds the release binary in Docker and puts it, its checksum and release notes in dist/, ready for:
-#   gh release create v$VERSION --title "UWP Launcher $VERSION" dist/wine-uwp-gui-x86_64 dist/wine-uwp-gui-x86_64.sha256 --notes-file dist/NOTES.md
+#   gh release create v$VERSION --title "Pogue $VERSION" dist/wine-uwp-gui-x86_64 dist/wine-uwp-gui-x86_64.sha256 --notes-file dist/NOTES.md
 # The asset names stay the same in every release: self-update and releases/latest/download/... rely on them.
 # Refuses uncommitted changes, so a release is always a commit's build.
 set -euo pipefail
@@ -17,7 +17,7 @@ cp "$BIN" dist/wine-uwp-gui-x86_64
 (cd dist && sha256sum wine-uwp-gui-x86_64 > wine-uwp-gui-x86_64.sha256)
 glibc="$(objdump -T dist/wine-uwp-gui-x86_64 | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1)"
 cat > dist/NOTES.md <<EOT
-UWP Launcher $VERSION, built from $(git rev-parse --short HEAD).
+Pogue $VERSION, built from $(git rev-parse --short HEAD).
 
 Download \`wine-uwp-gui-x86_64\`, make it executable and run it:
 
@@ -30,4 +30,4 @@ glibc ${glibc#GLIBC_} or newer; wine-uwp itself needs a 2025-or-newer distributi
 EOT
 echo "dist/ is ready for v$VERSION:"
 ls -l dist
-echo "gh release create v$VERSION --title \"UWP Launcher $VERSION\" dist/wine-uwp-gui-x86_64 dist/wine-uwp-gui-x86_64.sha256 --notes-file dist/NOTES.md"
+echo "gh release create v$VERSION --title \"Pogue $VERSION\" dist/wine-uwp-gui-x86_64 dist/wine-uwp-gui-x86_64.sha256 --notes-file dist/NOTES.md"

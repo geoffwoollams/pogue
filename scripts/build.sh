@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds UWP Launcher in the Docker build image (docker/Dockerfile), linked against glibc 2.31.
+# Builds Pogue in the Docker build image (docker/Dockerfile), linked against glibc 2.31.
 # Usage: scripts/build.sh [cargo arguments]       default: a release build into target/x86_64-unknown-linux-gnu/release/
 #        scripts/build.sh test                     run the tests in the container
 set -euo pipefail

@@ -1,4 +1,4 @@
-# Build environment for UWP Launcher. The binary is linked against glibc 2.31 (through cargo-zigbuild), so it runs on
+# Build environment for Pogue. The binary is linked against glibc 2.31 (through cargo-zigbuild), so it runs on
 # any distribution from 2021 on, whatever this image's own glibc is.
 FROM debian:trixie
 ENV DEBIAN_FRONTEND=noninteractive
