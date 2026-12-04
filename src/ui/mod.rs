@@ -203,6 +203,8 @@ pub struct Gui {
     top_rect: egui::Rect,
     /// The area between the top bar and the activity panel, library and sidebar together: one backdrop spans it.
     content_rect: egui::Rect,
+    /// Where the sidebar begins, this frame (none without one): its veil fades in over the library just before it.
+    sidebar_left: Option<f32>,
     /// The app the sidebar shows, and when it started showing it: its content fades in.
     sidebar_for: Option<String>,
     sidebar_since: f64,
@@ -320,6 +322,7 @@ impl Gui {
             grid_cols: 1,
             top_rect: egui::Rect::NOTHING,
             content_rect: egui::Rect::NOTHING,
+            sidebar_left: None,
             sidebar_for: None,
             sidebar_since: 0.0,
             top_items: Vec::new(),
@@ -1357,15 +1360,23 @@ impl Gui {
                     if r.clicked() {
                         ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
                     }
-                    let r = fullscreen_button(ui, self.fullscreen);
+                    // the window's own buttons, as a frame has them (maximising means nothing while fullscreen), and
+                    // fullscreen apart to their left
+                    let r = ui.add_enabled_ui(!self.fullscreen, |ui| maximise_button(ui, self.maximized)).inner;
                     item(&r);
                     if r.clicked() {
-                        ui.ctx().send_viewport_cmd(egui::ViewportCommand::Fullscreen(!self.fullscreen));
+                        ui.ctx().send_viewport_cmd(egui::ViewportCommand::Maximized(!self.maximized));
                     }
                     let r = minimise_button(ui);
                     item(&r);
                     if r.clicked() {
                         ui.ctx().send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+                    }
+                    ui.add_space(6.0);
+                    let r = fullscreen_button(ui, self.fullscreen);
+                    item(&r);
+                    if r.clicked() {
+                        ui.ctx().send_viewport_cmd(egui::ViewportCommand::Fullscreen(!self.fullscreen));
                     }
                     let r = ui.button("⚙ Settings");
                     item(&r);
@@ -1857,6 +1868,28 @@ fn minimise_button(ui: &mut egui::Ui) -> egui::Response {
     let color = ui.style().interact(&resp).fg_stroke.color;
     let c = resp.rect.center() + egui::vec2(0.0, 4.0);
     ui.painter().line_segment([c - egui::vec2(6.0, 0.0), c + egui::vec2(6.0, 0.0)], egui::Stroke::new(1.6, color));
+    resp
+}
+
+/// A button with the maximise sign drawn in it (a square), or, maximised, the restore sign (two overlapping squares).
+fn maximise_button(ui: &mut egui::Ui, maximized: bool) -> egui::Response {
+    let h = ui.spacing().interact_size.y;
+    let resp = ui.add(egui::Button::new("").min_size(egui::vec2(h + 6.0, h)))
+        .on_hover_text(if maximized { "Restore the window" } else { "Maximise" });
+    let color = ui.style().interact(&resp).fg_stroke.color;
+    let stroke = egui::Stroke::new(1.4, color);
+    let c = resp.rect.center();
+    let p = ui.painter();
+    if maximized {
+        // the front square, and the corner of the one behind it, up and to the right
+        let front = egui::Rect::from_center_size(c + egui::vec2(-1.5, 1.5), egui::vec2(9.0, 9.0));
+        p.rect_stroke(front, 1.0, stroke, egui::StrokeKind::Middle);
+        let back = front.translate(egui::vec2(3.0, -3.0));
+        p.line_segment([egui::pos2(back.left(), back.top()), egui::pos2(back.right(), back.top())], stroke);
+        p.line_segment([egui::pos2(back.right(), back.top()), egui::pos2(back.right(), back.bottom())], stroke);
+    } else {
+        p.rect_stroke(egui::Rect::from_center_size(c, egui::vec2(11.0, 11.0)), 1.0, stroke, egui::StrokeKind::Middle);
+    }
     resp
 }
 

@@ -82,6 +82,7 @@ impl Gui {
         let frame = egui::Frame::central_panel(&ctx.style()).fill(Color32::TRANSPARENT);
         egui::CentralPanel::default().frame(frame).show(ctx, |ui| {
             self.backdrop(ui);
+            self.veil_fade(ui);
             if !self.rt.installed() && self.apps.is_empty() {
                 ui.centered_and_justified(|ui| {
                     ui.label(egui::RichText::new(if self.runtime_job.is_some() { "Setting up wine-uwp: the library appears when it's ready." }
