@@ -253,7 +253,11 @@ fn main() {
                 let rel = github::Release { tag_name: tag, body: None,
                                             assets: vec![asset(kind.asset().into()), asset(format!("{}.sha256", kind.asset()))] };
                 let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
-                jobs.queue("install", move |ctx| runtime::install(ctx, kind, &rel));
+                if std::env::var_os("POGUE_TEST_BACKGROUND").is_some() {
+                    jobs.spawn("install", move |ctx| runtime::install_in_background(ctx, kind, &rel));
+                } else {
+                    jobs.queue("install", move |ctx| runtime::install(ctx, kind, &rel));
+                }
                 std::process::exit(job_in_terminal(jobs));
             }
             "--update-wine-uwp" => std::process::exit(update_runtime_cli()),

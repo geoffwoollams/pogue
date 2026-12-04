@@ -827,7 +827,7 @@ impl Gui {
                         if before != self.settings.default_runner && !k.installed() {
                             self.download_runner(k);
                         }
-                        let downloading = busy.contains(&super::download_title(k)) || self.runtime_job.is_some();
+                        let downloading = busy.contains(&super::download_title(k)) || self.runtime_job.is_some() || self.bg_runtime_job.is_some();
                         if rt.installed() {
                             ui.weak(rt.installed_tag().unwrap_or_default());
                             if self.settings.default_runner != k && ui.small_button("Remove").on_hover_text(format!("Delete {} ({}). Games set to it use the default.", k.asset_name(), rt.dir.display())).clicked() {
