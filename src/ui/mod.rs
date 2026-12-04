@@ -1447,7 +1447,11 @@ impl Gui {
             // the controls centred in the bar: 2 (the panel's margin) + 8 above, 6 (item spacing) + 2 + 2 below
             ui.add_space(8.0);
             ui.horizontal(|ui| {
-                ui.add(egui::Image::new(egui::load::SizedTexture::new(self.logo.id(), egui::vec2(24.0, 24.0))));
+                // the logo fills most of the bar's 48 points (4 above and below), overhanging the 28-point row
+                // without making it taller
+                let (slot, _) = ui.allocate_exact_size(egui::vec2(40.0, ui.spacing().interact_size.y), egui::Sense::hover());
+                egui::Image::new(egui::load::SizedTexture::new(self.logo.id(), egui::vec2(40.0, 40.0)))
+                    .paint_at(ui, egui::Rect::from_center_size(slot.center(), egui::vec2(40.0, 40.0)));
                 ui.label(egui::RichText::new("Pogue").title().size(18.0));
                 ui.add_space(12.0);
                 let h = ui.spacing().interact_size.y;
