@@ -73,6 +73,8 @@ pub struct Settings {
     /// The sidebar's Options and Launchers sections open (the same for every app).
     pub options_open: bool,
     pub launchers_open: bool,
+    /// The sidebar's Permissions section (what a UWP app's manifest says it may do) open.
+    pub permissions_open: bool,
     /// Launchers whose games are shown in the library ("steam", "lutris", "heroic", "bottles"): none until chosen.
     pub sources_on: Vec<String>,
     /// The player name games see (WINE_UWP_GAMERTAG): empty for wine-uwp's own (the first name of the account).
@@ -182,6 +184,7 @@ impl Default for Settings {
             fullscreen_games: true,
             options_open: false,
             launchers_open: false,
+            permissions_open: false,
             sources_on: Vec::new(),
             gamertag: String::new(),
             gamerpic: None,
