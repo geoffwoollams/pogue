@@ -157,6 +157,9 @@ mod tests {
         assert!(runtime_newer("11.22-uwp6", "11.22-uwp5"));
         assert!(runtime_newer("11.23-uwp1", "11.22-uwp9"));
         assert!(!runtime_newer("11.22-uwp5", "11.22-uwp5"));
+        assert!(runtime_newer("12.0-uwp13", "11.23-uwp12"));
+        assert!(runtime_newer("12.0-uwp14", "12.0-uwp13"));
+        assert!(!runtime_newer("11.23-uwp12", "12.0-uwp13"));
     }
 
     #[test]
