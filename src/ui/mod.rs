@@ -698,6 +698,13 @@ impl Gui {
         all.extend(self.other_apps.iter().filter(|a| !dup(a)).cloned());
         all.sort_by_key(|a| (self.title_of(a).to_lowercase(), a.version.clone().unwrap_or_default()));
         self.apps = all;
+        // play records straight away, so a game never shows "Not played yet" until the next poll
+        for a in &self.apps {
+            let k = a.play_key();
+            if !self.records.contains_key(&k) {
+                self.records.insert(k.clone(), play::record(&k));
+            }
+        }
         self.tints.compute(&self.apps, self.wake());
         if let Some(s) = self.select_after_load.clone() {
             if self.apps.iter().any(|a| a.id() == s) {
