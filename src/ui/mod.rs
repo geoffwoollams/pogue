@@ -196,6 +196,8 @@ pub struct Gui {
     in_steam: HashMap<String, bool>,
     /// The programs (.exe) in each game's package folder, for its Options' "Program to start".
     pub(super) exe_lists: HashMap<PathBuf, Vec<String>>,
+    /// What each UWP app's manifest says it may do, for its sidebar's Permissions: by its folder.
+    pub(super) permissions: HashMap<PathBuf, Vec<crate::manifest::Permission>>,
     runtime_job: Option<(usize, String)>,
     /// A wine-uwp update downloading while Pogue stays usable; put in place once no game or other job is running.
     bg_runtime_job: Option<usize>,
@@ -342,6 +344,7 @@ impl Gui {
             win_edit: None,
             in_steam: HashMap::new(),
             exe_lists: HashMap::new(),
+            permissions: HashMap::new(),
             runtime_job: None,
             bg_runtime_job: None,
             self_update_job: None,
@@ -1781,8 +1784,8 @@ impl Gui {
             let top = ui.cursor().top();
             let mut pressed = false;
             banner_frame(ui, b.level, |ui| {
+                // the buttons first, from the right, so the text wraps in the width left of them
                 ui.horizontal(|ui| {
-                    ui.add(egui::Label::new(&b.text).wrap().selectable(false));
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         if close_button(ui, "Dismiss").clicked() {
                             pressed = true;
@@ -1793,6 +1796,9 @@ impl Gui {
                                 pressed = true;
                             }
                         }
+                        ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                            ui.add(egui::Label::new(&b.text).wrap().selectable(false));
+                        });
                     });
                 });
             });

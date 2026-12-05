@@ -277,6 +277,34 @@ impl Gui {
             self.settings.save();
         }
 
+        // what its manifest says it may do
+        if app.is_uwp() {
+            let perms = self.permissions.entry(app.app_dir.clone())
+                .or_insert_with(|| crate::assoc::manifest_xml(app).map(|x| crate::manifest::permissions(&x)).unwrap_or_default()).clone();
+            let r = egui::CollapsingHeader::new("Permissions").open(Some(self.settings.permissions_open)).show(ui, |ui| {
+                if perms.is_empty() {
+                    ui.weak("Its manifest asks for nothing special.");
+                }
+                for p in &perms {
+                    let r = ui.horizontal_wrapped(|ui| {
+                        ui.label("•");
+                        ui.label(&p.what);
+                        if p.restricted {
+                            ui.weak("(restricted)");
+                        }
+                    }).response;
+                    let tip = if p.restricted { format!("{}: a restricted capability, which Windows only grants apps the Store allows", p.name) } else { p.name.clone() };
+                    r.on_hover_text(tip);
+                }
+                ui.add_space(2.0);
+                ui.weak("What its manifest says it may do. Under Wine it can reach whatever your account can.");
+            });
+            if r.header_response.clicked() {
+                self.settings.permissions_open = !self.settings.permissions_open;
+                self.settings.save();
+            }
+        }
+
         ui.add_space(10.0);
         ui.horizontal_wrapped(|ui| {
             if ui.button("Rename…").clicked() {

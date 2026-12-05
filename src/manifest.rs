@@ -3,6 +3,8 @@
 
 /// An XML tag or end tag, with the text that follows it.
 struct Tag<'a> {
+    /// With its prefix: "rescap:Capability".
+    name: &'a str,
     local: &'a str,
     attrs: &'a str,
     text: &'a str,
@@ -39,7 +41,7 @@ fn tags(xml: &str) -> Vec<Tag<'_>> {
             };
             let name_end = inner.find(|c: char| c.is_whitespace() || c == '/').unwrap_or(inner.len());
             let name = &inner[..name_end];
-            out.push(Tag { local: name.rsplit(':').next().unwrap_or(name), attrs: &inner[name_end..], text: after[..text_end].trim(), end });
+            out.push(Tag { name, local: name.rsplit(':').next().unwrap_or(name), attrs: &inner[name_end..], text: after[..text_end].trim(), end });
         }
         rest = after;
     }
@@ -133,6 +135,200 @@ pub fn protocols(xml: &str) -> Vec<String> {
     v
 }
 
+/// Something an app's manifest says it may do: a capability or an extension, in words for people.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Permission {
+    /// The manifest's own name ("internetClient", "windows.backgroundTasks").
+    pub name: String,
+    pub what: String,
+    /// A restricted capability (rescap:), which Windows only grants apps the Store has allowed.
+    pub restricted: bool,
+}
+
+/// What a capability lets an app do, or None for a name not known here (shown as it is).
+fn capability_words(name: &str) -> Option<&'static str> {
+    Some(match name {
+        "internetClient" => "Use the internet",
+        "internetClientServer" => "Use the internet, and accept connections from it",
+        "privateNetworkClientServer" => "Connect to and accept connections from your home or work network",
+        "codeGeneration" => "Generate code as it runs (a script engine or emulator)",
+        "allJoyn" => "Find and use AllJoyn devices on the network",
+        "picturesLibrary" => "Read and change your Pictures",
+        "videosLibrary" => "Read and change your Videos",
+        "musicLibrary" => "Read and change your Music",
+        "documentsLibrary" => "Read and change your Documents",
+        "removableStorage" => "Read and change files on USB drives and memory cards",
+        "objects3D" => "Read and change your 3D Objects",
+        "enterpriseAuthentication" => "Sign in to work networks with your Windows account",
+        "sharedUserCertificates" => "Use the certificates and smart cards on this PC",
+        "userAccountInformation" => "See your name and account picture",
+        "appointments" => "Read and change your calendar",
+        "contacts" => "Read and change your contacts",
+        "phoneCall" => "Make phone calls",
+        "phoneCallHistoryPublic" => "Read your call history",
+        "blockedChatMessages" => "Read blocked text messages",
+        "chat" => "Read and send text messages",
+        "voipCall" => "Make internet voice and video calls",
+        "recordedCallsFolder" => "Read recorded calls",
+        "remoteSystem" => "Find and use your other devices",
+        "spatialPerception" => "See the space around a mixed reality headset",
+        "backgroundMediaPlayback" => "Keep playing sound in the background",
+        "userNotificationListener" => "Read your notifications",
+        "graphicsCapture" => "Capture what is on the screen",
+        "gameList" => "See which games are installed",
+        "globalMediaControl" => "Control other apps' media playback",
+        "lowLevelDevices" => "Use low-level hardware (GPIO, I2C, SPI)",
+        "systemManagement" => "Manage the system (shut down, change the time)",
+        "inputInjectionBrokered" => "Send keyboard, mouse and touch input to other apps",
+        // devices
+        "webcam" => "Use the camera",
+        "microphone" => "Use the microphone",
+        "location" => "Know where you are",
+        "proximity" => "Talk to nearby devices (NFC, Wi-Fi Direct)",
+        "bluetooth" => "Use Bluetooth devices",
+        "bluetooth.genericAttributeProfile" => "Use Bluetooth LE devices",
+        "bluetooth.rfcomm" => "Use Bluetooth serial devices",
+        "humaninterfacedevice" => "Use game controllers and other input devices directly (HID)",
+        "usb" => "Use USB devices directly",
+        "serialcommunication" => "Use serial ports",
+        "pointOfService" => "Use barcode scanners, receipt printers and card readers",
+        "gazeInput" => "Use eye tracking",
+        "wiFiControl" => "Control Wi-Fi",
+        "radios" => "Turn radios (Wi-Fi, Bluetooth) on and off",
+        "activity" => "Know how you are moving (walking, driving)",
+        "lowLevel" => "Use low-level hardware",
+        "sensors.custom" => "Use custom sensors",
+        "optical" | "Optical" => "Use CD, DVD and Blu-ray drives",
+        "appLicensing" => "Check its Store licence",
+        // restricted (rescap)
+        "runFullTrust" => "Run as an ordinary desktop program, with everything your account can do",
+        "broadFileSystemAccess" => "Read and change all your files",
+        "allowElevation" => "Ask to run as administrator",
+        "unvirtualizedResources" => "Write outside its own folders and registry keys",
+        "packageManagement" => "Install and remove other apps",
+        "packageQuery" => "See which apps are installed",
+        "appDiagnostics" => "See other apps' processes and memory",
+        "confirmAppClose" => "Ask before it is closed",
+        "extendedExecutionUnconstrained" => "Keep running in the background without limits",
+        "extendedBackgroundTaskTime" => "Run long background tasks",
+        "expandedResources" => "Have more memory and processor time when in front (game mode)",
+        "xboxAccessoryManagement" => "Manage Xbox accessories",
+        "previewStore" => "Make purchases in the Store",
+        "previewUiComposition" => "Use preview window effects",
+        "inputForegroundObservation" => "See keyboard input while in front",
+        "inputObservation" => "See all keyboard and mouse input",
+        "inputSuppression" => "Hold back keyboard and mouse input from other apps",
+        "cortanaSpeechAccessory" => "Use Cortana speech",
+        "localSystemServices" => "Install services that run as the system",
+        "protectedApp" => "Protect its content from capture",
+        "customInstallActions" => "Run its own steps when installed",
+        "developmentModeNetwork" => "Use network shares in development mode",
+        "userDataSystem" => "Read every account's personal data",
+        "teamEditionExperience" => "Use Surface Hub features",
+        "screenDuplication" => "Copy the screen to another device",
+        "smbios" => "Read the PC's hardware details (SMBIOS)",
+        "cellularDeviceIdentity" => "Read the phone's identity",
+        "deviceUnlock" => "Unlock the device for development",
+        "liveIdService" => "Sign in to Microsoft accounts",
+        "xboxLiveAccounts" => "Sign in to Xbox Live accounts",
+        "gameBarServices" => "Use the Game Bar",
+        "accessoryManager" => "Manage accessories",
+        "packagedServices" => "Install background services",
+        "modifiableApp" => "Let its files be modded",
+        "allowElevationIfInstalledBy" => "Run as administrator when installed by an administrator",
+        _ => return None,
+    })
+}
+
+/// What an extension category lets an app do; None for those not worth a line (file types and links are listed apart).
+fn extension_words(category: &str) -> Option<&'static str> {
+    Some(match category {
+        "windows.fileTypeAssociation" | "windows.protocol" => return None,
+        "windows.backgroundTasks" => "Run tasks in the background",
+        "windows.startupTask" => "Start when you sign in",
+        "windows.fullTrustProcess" => "Start an ordinary desktop program beside it",
+        "windows.appExecutionAlias" => "Be started by name from a command line",
+        "windows.appService" => "Offer services to other apps",
+        "windows.shareTarget" => "Receive things shared from other apps",
+        "windows.updateTask" => "Run a task when it is updated",
+        "windows.toastNotificationActivation" => "Show notifications you can act on",
+        "windows.comServer" | "windows.comInterface" => "Offer COM objects to other programs",
+        "windows.firewallRules" => "Open ports in the firewall",
+        "windows.loaderSearchPathOverride" => "Load DLLs from its own folders first",
+        "windows.mutablePackageDirectories" => "Keep a folder that can be modded",
+        "windows.service" => "Install a Windows service",
+        "windows.lockScreenCall" => "Show calls on the lock screen",
+        "windows.autoPlayContent" | "windows.autoPlayDevice" => "Offer itself when a drive or device is plugged in",
+        "windows.dialProtocol" => "Be started from another device (DIAL)",
+        "windows.gameExplorer" => "Register in the Games folder",
+        "windows.gameBarServices" => "Add to the Game Bar",
+        "windows.printTaskSettings" => "Show its own printer settings",
+        "windows.webAccountProvider" => "Provide web sign-in to other apps",
+        "windows.search" => "Answer Windows searches",
+        "windows.cameraSettings" => "Show its own camera settings",
+        "windows.fileOpenPicker" | "windows.fileSavePicker" => "Offer its files in other apps' open and save dialogs",
+        "windows.cachedFileUpdater" => "Keep other apps' copies of its files up to date",
+        "windows.contactPicker" => "Offer contacts to other apps",
+        "windows.lockScreen" => "Show on the lock screen",
+        "windows.appUriHandler" => "Open web links to its website",
+        "windows.publisherCacheFolders" => "Share a folder with its publisher's other apps",
+        "windows.desktopAppMigration" => "Replace a desktop program's shortcuts",
+        "windows.installedLocationVirtualization" => "Write over its own installed files (as copies)",
+        "windows.mediaPlayback" => "Play media in another process",
+        "windows.loopbackAccessRules" => "Talk to other apps over this PC's own network (loopback)",
+        "windows.appExtension" => "Add to other apps, or let other apps add to it",
+        _ => return None,
+    })
+}
+
+/// Everything an app's manifest says it may do: its capabilities, the file types and links it opens, its extensions.
+pub fn permissions(xml: &str) -> Vec<Permission> {
+    let xml = strip_comments(xml);
+    let mut out: Vec<Permission> = Vec::new();
+    let mut push = |p: Permission| if !out.iter().any(|o| o.name == p.name) { out.push(p) };
+    let mut in_caps = false;
+    let mut extensions: Vec<(String, String)> = Vec::new();
+    for t in tags(&xml) {
+        match (t.local, t.end) {
+            ("Capabilities", e) => in_caps = !e,
+            ("Capability" | "DeviceCapability" | "CustomCapability", false) if in_caps => {
+                let Some(name) = attr(t.attrs, "Name") else { continue };
+                // the tag's prefix (rescap:Capability) marks a restricted one
+                let restricted = t.name.starts_with("rescap:");
+                // a device interface class by its GUID: a kind of device Windows names no capability for
+                let guid = name.len() == 36 && name.chars().all(|c| c.is_ascii_hexdigit() || c == '-');
+                let what = match capability_words(&name) {
+                    Some(w) => w.to_string(),
+                    None if guid => "Use a particular kind of device".into(),
+                    None => name.clone(),
+                };
+                push(Permission { name, what, restricted });
+            }
+            ("Extension", false) => {
+                if let Some(c) = attr(t.attrs, "Category") {
+                    if let Some(w) = extension_words(&c) {
+                        extensions.push((c, w.to_string()));
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    let types: Vec<String> = file_associations(&xml).into_iter().flat_map(|f| f.extensions).collect();
+    if !types.is_empty() {
+        push(Permission { name: "windows.fileTypeAssociation".into(), what: format!("Open {} files", types.join(", ")), restricted: false });
+    }
+    let links = protocols(&xml);
+    if !links.is_empty() {
+        let l: Vec<String> = links.iter().map(|p| format!("{p}:")).collect();
+        push(Permission { name: "windows.protocol".into(), what: format!("Open {} links", l.join(", ")), restricted: false });
+    }
+    for (name, what) in extensions {
+        push(Permission { name, what, restricted: false });
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -154,5 +350,18 @@ mod tests {
         assert_eq!((a[0].name.as_str(), a[0].display_name.as_str(), a[0].entry_point.as_deref()), ("mcpack", "MC & PACK", Some("App2")));
         assert_eq!(a[0].extensions, vec![".mcpack", ".mcp"]);
         assert_eq!(protocols(M), vec!["minecraft"]);
+    }
+
+    #[test]
+    fn permission_list() {
+        let m = M.replace("<Capabilities>", "<Capabilities><rescap:Capability Name=\"runFullTrust\"/><uap:Capability Name=\"oddOne\"/>")
+            .replace("</Extensions>", "<desktop:Extension Category=\"windows.fullTrustProcess\"/></Extensions>");
+        let p = permissions(&m);
+        let names: Vec<&str> = p.iter().map(|p| p.name.as_str()).collect();
+        assert_eq!(names, vec!["runFullTrust", "oddOne", "internetClient", "bluetooth", "windows.fileTypeAssociation", "windows.protocol", "windows.fullTrustProcess"]);
+        assert!(p[0].restricted && !p[1].restricted);
+        assert_eq!(p[1].what, "oddOne");
+        assert_eq!(p[4].what, "Open .mcpack, .mcp files");
+        assert_eq!(p[5].what, "Open minecraft: links");
     }
 }
