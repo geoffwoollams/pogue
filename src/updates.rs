@@ -102,7 +102,7 @@ impl eframe::App for UpdateWindow {
             let job = self.jobs.current().cloned().or_else(|| self.jobs.list.last().cloned());
             if let Some(j) = job {
                 ui.label(egui::RichText::new(&j.title).strong());
-                ui.add(egui::Label::new(egui::RichText::new(&j.step).weak()).truncate());
+                ui.add(egui::Label::new(egui::RichText::new(&j.step).color(crate::ui::theme::dim(ui))).truncate());
                 let bar = match j.progress {
                     Some(p) => egui::ProgressBar::new(p).show_percentage(),
                     None => egui::ProgressBar::new(0.0).animate(true),

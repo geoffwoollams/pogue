@@ -4,12 +4,13 @@ mod fonts;
 mod backdrop;
 mod dialogs;
 mod library;
-mod theme;
+pub(crate) mod theme;
 mod sidebar;
 mod tint;
 mod game_menu;
 mod nav;
 mod windows;
+mod shade;
 
 use crate::apps::{self, App, AppOptions};
 use crate::github::Release;
@@ -21,6 +22,7 @@ use crate::sizes::Sizes;
 use crate::{deps, ipc, iso, paths, play, selfinstall, steam, util};
 use dialogs::Dialog;
 use fonts::Weight;
+pub(crate) use theme::Dim;
 use eframe::egui;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -217,6 +219,8 @@ pub struct Gui {
     frames: u64,
     rt_version: Option<String>,
     logo: egui::TextureHandle,
+    /// The gradient buttons are shaded with (shade.rs).
+    button_shade: egui::TextureHandle,
     /// Each app's colour, from its logo, and the one the window is shaded with now (eased toward the selected app's).
     tints: tint::Tints,
     /// The selected game's blurred artwork behind the library.
@@ -357,6 +361,7 @@ impl Gui {
             iso_job_started: false,
             frames: 0,
             rt_version: None,
+            button_shade: shade::texture(&ctx),
             logo: ctx.load_texture("logo", egui::ColorImage::from_rgba_unmultiplied([crate::icon::SIZE as usize; 2], &crate::icon::rgba()), Default::default()),
             tints: tint::Tints::default(),
             art: backdrop::Art::default(),
@@ -919,14 +924,23 @@ impl Gui {
             }
             if let Some(c) = &r.last_crash {
                 actions.push(("View backtrace".to_string(), BannerAction::OpenCrash(c.clone())));
-                if let (Some(l), Some(a)) = (&r.last_log, self.apps.iter().find(|a| a.play_key() == key)) {
-                    actions.push(("Submit Report".to_string(), BannerAction::SubmitReport(Box::new(a.clone()), l.clone())));
-                }
             }
             let why = if r.last_crash.is_some() { "crashed".to_string() }
                       else if let Some(e) = &r.last_error { format!("didn't start: {e}") }
                       else { format!("stopped with exit status {}", r.last_exit.unwrap_or(-1)) };
-            self.banner_with(Level::Error, format!("{title} {why}."), actions);
+            let mut text = format!("{title} {why}.");
+            // any failed run with a log can be reported, not only one that left a backtrace: sent at once if
+            // Settings says so, otherwise offered
+            if let (Some(l), Some(a)) = (&r.last_log, self.apps.iter().find(|a| a.play_key() == key)) {
+                if self.settings.auto_submit_reports {
+                    let wine = self.rt.version().unwrap_or_else(|| "?".into());
+                    crate::crash_report::submit(a, &wine, l);
+                    text += " A crash report was sent to Pogue's developer.";
+                } else {
+                    actions.push(("Submit Crash Report".to_string(), BannerAction::SubmitReport(Box::new(a.clone()), l.clone())));
+                }
+            }
+            self.banner_with(Level::Error, text, actions);
         }
     }
 
@@ -1528,6 +1542,7 @@ impl eframe::App for Gui {
             ctx.request_repaint();
         }
         self.focus_ring(ctx);
+        shade::buttons(ctx, &self.button_shade);
         // last, so its resize pointer wins over what the widgets under it asked for
         self.window_edges(ctx);
         let hovering = ctx.input(|i| !i.raw.hovered_files.is_empty());
@@ -1562,7 +1577,10 @@ impl Gui {
         // mostly the game's colour, blended a little with the theme's
         let k = if ctx.style().visuals.dark_mode { 0.55 } else { 0.42 };
         let frame = egui::Frame::side_top_panel(&ctx.style()).fill(self.bar_fill(ctx, k));
+        let mut foot = None;
         let top = egui::TopBottomPanel::top("top").frame(frame).show_separator_line(false).show(ctx, |ui| {
+            // a darker band along the bar's foot, under its controls, sized once they're laid out (below)
+            foot = Some((ui.painter().clone(), ui.painter().add(egui::Shape::Noop)));
             // the bar as it was last frame: the part between its controls moves the window
             self.title_bar_drag(ui, self.top_rect);
             // the controls centred in the bar: 2 (the panel's margin) + 8 above, 6 (item spacing) + 2 + 2 below
@@ -1705,6 +1723,12 @@ impl Gui {
             self.banners_ui(ui);
         });
         self.top_rect = top.response.rect;
+        if let Some((painter, idx)) = foot {
+            // the bar's own row only, not the notices under it
+            let r = top.response.rect;
+            let bar = egui::Rect::from_min_max(r.min, egui::pos2(r.max.x, (r.min.y + 48.0).min(r.max.y)));
+            painter.set(idx, shade::bar_foot(bar, ctx.style().visuals.dark_mode));
+        }
         items.sort_by(|a, b| a.0.total_cmp(&b.0));
         self.top_items = items.into_iter().map(|(_, id)| id).collect();
     }
@@ -1801,7 +1825,9 @@ impl Gui {
                         for (label, a) in b.actions.iter().rev() {
                             if ui.button(label).clicked() {
                                 act = Some((i, a.clone()));
-                                pressed = true;
+                                // looking at a log or backtrace leaves the notice up, so the report can still be sent
+                                // (or it closed by hand); the other actions close it
+                                pressed = !matches!(a, BannerAction::OpenLog(_) | BannerAction::OpenCrash(_));
                             }
                         }
                         ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
@@ -1866,6 +1892,7 @@ pub fn banner_frame(ui: &mut egui::Ui, level: Level, add: impl FnOnce(&mut egui:
         let (rest, hover) = if dark { (tint::mix(fill, egui::Color32::WHITE, 0.78), tint::mix(fill, egui::Color32::WHITE, 0.9)) }
                             else { (tint::mix(fill, egui::Color32::WHITE, 0.6), egui::Color32::WHITE) };
         fonts::use_medium(ui);
+        shade::also(ui.ctx(), &[rest, hover]);
         let w = &mut ui.visuals_mut().widgets;
         w.noninteractive.fg_stroke.color = text;
         for (v, bg) in [(&mut w.inactive, rest), (&mut w.hovered, hover), (&mut w.active, hover)] {
@@ -1897,6 +1924,8 @@ fn setup_style(ctx: &egui::Context) {
         for v in [&mut w.inactive, &mut w.hovered, &mut w.active, &mut w.open] {
             v.corner_radius = egui::CornerRadius::same(8);
         }
+        // plain text clearer than egui's grey (140 on dark, 80 on light)
+        w.noninteractive.fg_stroke.color = if s.visuals.dark_mode { egui::Color32::from_gray(212) } else { egui::Color32::from_gray(30) };
         s.visuals.menu_corner_radius = egui::CornerRadius::same(10);
         s.visuals.window_corner_radius = egui::CornerRadius::same(12);
     });

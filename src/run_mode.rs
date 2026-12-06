@@ -1,5 +1,6 @@
 //! `pogue --run <package>`: start a game without the library window, keep its play time, and show what went
 //! wrong in a small window if it fails to start (unless the library started it: then the library shows it).
+use crate::ui::Dim;
 use crate::apps::App;
 use crate::runtime::Runtime;
 use crate::settings::Settings;
@@ -110,11 +111,8 @@ pub fn main(pkg: &str, from_gui: bool, open: Option<String>) -> i32 {
         } else {
             format!("{} stopped after {} seconds with exit status {}.", app.title(), o.seconds, o.exit)
         };
-        // after a crash, the report "Submit Report" sends
-        let report = match (&o.crash, &o.log) {
-            (Some(_), Some(l)) => Some((app.clone(), rt.version().unwrap_or_else(|| "?".into()), l.clone())),
-            _ => None,
-        };
+        // the report "Submit Crash Report" sends: any failed run with a log, not only one with a backtrace
+        let report = o.log.as_ref().map(|l| (app.clone(), rt.version().unwrap_or_else(|| "?".into()), l.clone()));
         show_error(format!("{} didn't run", app.title()), what, o.log, o.crash, report);
     }
     o.exit
@@ -166,8 +164,8 @@ impl eframe::App for ErrorWindow {
                 if let Some((app, wine, log)) = &self.report {
                     let sent = self.sending.lock().map(|s| s.is_some()).unwrap_or(true);
                     if sent {
-                        ui.weak("Thanks: the crash report has been sent.");
-                    } else if ui.button("Submit Report").on_hover_text("Send this crash's report (the versions, your system and GPU, the log and the backtrace) to Pogue's developer").clicked() {
+                        ui.dim("Thanks: the crash report has been sent.");
+                    } else if ui.button("Submit Crash Report").on_hover_text("Send this crash's report (the versions, your system and GPU, the log and the backtrace) to Pogue's developer").clicked() {
                         if let Ok(mut s) = self.sending.lock() {
                             *s = Some(crate::crash_report::submit(app, wine, log));
                         }
@@ -197,7 +195,10 @@ fn show_error(title: String, text: String, log: Option<PathBuf>, crash: Option<P
             .with_icon(std::sync::Arc::new(crate::ui::icon_data())),
         ..Default::default()
     };
-    let sending = std::sync::Arc::new(std::sync::Mutex::new(None));
+    // sent at once when Settings says so: the window then thanks for it instead of offering it
+    let auto = report.as_ref().filter(|_| Settings::load().auto_submit_reports)
+        .map(|(app, wine, log)| crate::crash_report::submit(app, wine, log));
+    let sending = std::sync::Arc::new(std::sync::Mutex::new(auto));
     let window_sending = sending.clone();
     let _ = eframe::run_native("Pogue", opts, Box::new(move |_cc| {
         Ok(Box::new(ErrorWindow { title, text, log, crash, tail, report, sending: window_sending }))

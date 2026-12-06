@@ -1,5 +1,6 @@
 //! Windows games (not UWP) in the library: adding them from an installer, their program or their folder, choosing
 //! what an installer installed, their options, and removing them; and the games of other launchers' removal.
+use super::Dim;
 use super::dialogs::{Dialog, Outcome};
 use super::fonts::Weight;
 use super::{Gui, Level, Pick};
@@ -7,7 +8,7 @@ use crate::apps::App;
 use crate::others::Source;
 use crate::wingames::{self, Program, Runner, WinGame};
 use crate::{paths, util};
-use eframe::egui::{self, Color32, RichText};
+use eframe::egui::{self, RichText};
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -108,7 +109,7 @@ impl Gui {
 
     pub(super) fn add_windows_dialog(&mut self, ui: &mut egui::Ui, f: &mut WinForm) -> Outcome {
         ui.heading("Add a Windows game or app");
-        ui.add(egui::Label::new(RichText::new(f.path.display().to_string()).color(Color32::GRAY).size(11.5)).truncate());
+        ui.add(egui::Label::new(RichText::new(f.path.display().to_string()).color(super::theme::dim(ui)).size(11.5)).truncate());
         if f.kind != WinKind::Folder && !f.path.extension().map(|e| e.eq_ignore_ascii_case("msi")).unwrap_or(false) {
             let before = f.kind;
             ui.radio_value(&mut f.kind, WinKind::Installer, "It's an installer: run it, then add the game it installs");
@@ -144,7 +145,7 @@ impl Gui {
         });
         match &f.in_prefix {
             Some(p) => {
-                ui.weak(format!("It's in the Wine prefix {}: it runs there.", p.display()));
+                ui.dim(format!("It's in the Wine prefix {}: it runs there.", p.display()));
             }
             None => {
                 ui.horizontal(|ui| {
@@ -155,16 +156,16 @@ impl Gui {
                 if Path::new(f.prefix.trim()).join("system.reg").exists() {
                     ui.colored_label(super::theme::warn(ui), "That prefix exists already: the game is set up in it as it is.");
                 } else {
-                    ui.weak("A Wine prefix of its own (its C: drive and settings), made now.");
+                    ui.dim("A Wine prefix of its own (its C: drive and settings), made now.");
                 }
             }
         }
         Self::runner_choice(ui, &mut f.runner);
         super::check(ui, &mut f.launcher, "Add a launcher to the applications menu");
         if f.kind == WinKind::Installer {
-            ui.weak("The installer opens in its own window: install to the folder it suggests. What it installed is found afterwards.");
+            ui.dim("The installer opens in its own window: install to the folder it suggests. What it installed is found afterwards.");
         } else if f.kind == WinKind::Folder || f.in_prefix.is_none() {
-            ui.weak("Its files stay where they are.");
+            ui.dim("Its files stay where they are.");
         }
         ui.add_space(8.0);
         let can = self.rt.installed() || f.runner == Runner::Umu;
@@ -223,7 +224,7 @@ impl Gui {
             egui::ScrollArea::vertical().drag_to_scroll(false).max_height(260.0).show(ui, |ui| super::in_view(ui, |ui| {
                 for (i, p) in inst.programs.iter().enumerate() {
                     ui.radio_value(choice, i, format!("{} (from {})", p.name, p.how));
-                    ui.add(egui::Label::new(RichText::new(p.exe.display().to_string()).color(Color32::GRAY).size(11.5)).truncate());
+                    ui.add(egui::Label::new(RichText::new(p.exe.display().to_string()).color(super::theme::dim(ui)).size(11.5)).truncate());
                 }
             }));
         }
@@ -304,12 +305,12 @@ impl Gui {
         if prefix_ok {
             let size = self.sizes.get(&wg.prefix).map(util::human_size).unwrap_or_else(|| "counting…".into());
             super::check(ui, delete_prefix, format!("Also delete its Wine prefix, with what's installed in it and its saves ({size})"));
-            ui.add(egui::Label::new(RichText::new(wg.prefix.display().to_string()).color(Color32::GRAY).size(11.5)).truncate());
+            ui.add(egui::Label::new(RichText::new(wg.prefix.display().to_string()).color(super::theme::dim(ui)).size(11.5)).truncate());
         } else {
-            ui.weak(format!("Its prefix {} is left alone.", wg.prefix.display()));
+            ui.dim(format!("Its prefix {} is left alone.", wg.prefix.display()));
         }
         if !wg.exe.starts_with(&wg.prefix) {
-            ui.weak(format!("Its files in {} are left alone.", wg.install_dir().display()));
+            ui.dim(format!("Its files in {} are left alone.", wg.install_dir().display()));
         }
         ui.add_space(8.0);
         ui.horizontal(|ui| {

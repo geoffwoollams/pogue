@@ -36,3 +36,20 @@ pub fn banner(ui: &Ui, level: Level) -> (Color32, Color32, Color32) {
         (false, Level::Success) => (Color32::from_rgb(204, 240, 212), Color32::from_rgb(95, 180, 115), Color32::from_gray(15)),
     }
 }
+/// Secondary text (hints, paths, statuses): quieter than the main text but still easy to read, unlike egui's own weak
+/// text, which fades most of the way into the background.
+pub fn dim(ui: &Ui) -> Color32 {
+    pick(ui, Color32::from_gray(178), Color32::from_gray(82))
+}
+
+/// `ui.dim(text)`: a label in the `dim` colour, in place of `ui.weak`.
+pub trait Dim {
+    fn dim(&mut self, text: impl Into<eframe::egui::RichText>) -> eframe::egui::Response;
+}
+
+impl Dim for Ui {
+    fn dim(&mut self, text: impl Into<eframe::egui::RichText>) -> eframe::egui::Response {
+        let c = dim(self);
+        self.label(text.into().color(c))
+    }
+}
