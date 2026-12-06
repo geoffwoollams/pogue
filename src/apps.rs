@@ -183,6 +183,8 @@ pub struct AppOptions {
     pub extra: String,
     /// Extra free add-ons (DLC), one `StoreId:InAppOfferToken:Kind` per line. Added to the ones apps/<package>.defaults lists.
     pub dlc: String,
+    /// The free add-ons from the Store's catalogue the player turned off, by Store ID (the others are on: dlc.rs).
+    pub dlc_off: Vec<String>,
     /// The runner type this game runs on (UWP_RUNNER), or None for the default one (Settings).
     pub runner: Option<RunnerKind>,
     /// The program started instead of the one the manifest names (UWP_EXE): a path inside the package, as Windows
@@ -227,6 +229,7 @@ impl AppOptions {
                 "WINE_UWP_BLOCK_NET" => o.block_net = !v.is_empty() && v != "0",
                 "UWP_RUNNER" => o.runner = RunnerKind::from_key(&v),
                 "UWP_EXE" => o.exe = Some(v).filter(|v| !v.trim().is_empty()),
+                "UWP_DLC_OFF" => o.dlc_off = v.split(';').map(str::trim).filter(|e| !e.is_empty()).map(String::from).collect(),
                 "WINE_APP_STORE_PACKAGES" => {
                     let list = v.strip_prefix(DLC_APPEND).unwrap_or(&v);
                     o.dlc = list.split(';').map(str::trim).filter(|e| !e.is_empty()).collect::<Vec<_>>().join("\n");
@@ -263,6 +266,11 @@ impl AppOptions {
         if let Some(e) = self.exe.as_ref().filter(|e| !e.trim().is_empty()) {
             // read by Pogue too
             out.push(format!("UWP_EXE={}", util::shell_quote(e.trim())));
+        }
+        let off: Vec<&str> = self.dlc_off.iter().map(|e| e.trim()).filter(|e| !e.is_empty() && e.chars().all(|c| c.is_ascii_alphanumeric())).collect();
+        if !off.is_empty() {
+            // read by Pogue: the free add-ons turned off
+            out.push(format!("UWP_DLC_OFF={}", util::shell_quote(&off.join(";"))));
         }
         if self.offline != self.offline_default {
             out.push(format!("export WINE_UWP_OFFLINE={}", if self.offline { 1 } else { 0 }));
@@ -329,7 +337,7 @@ mod tests {
         let o = AppOptions { windowed: true, mangohud: true, gamemode: true, dxvk_hud: false, offline: true, block_net: true,
                              extra: "FOO=bar baz\nQUOTE=it's".into(),
                              dlc: "9ABC:Token One:Durable\n9DEF:Coins:Consumable".into(), runner: Some(RunnerKind::Gecko),
-                             exe: Some("Bin\\Game Launcher.exe".into()),
+                             exe: Some("Bin\\Game Launcher.exe".into()), dlc_off: vec!["9FREE".into(), "9COIN".into()],
                              ..Default::default() };
         o.save(&f).unwrap();
         assert_eq!(AppOptions::load(&f), o);
