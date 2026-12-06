@@ -1,4 +1,4 @@
-//! `wine-uwp-gui --run <package>`: start a game without the library window, keep its play time, and show what went
+//! `pogue --run <package>`: start a game without the library window, keep its play time, and show what went
 //! wrong in a small window if it fails to start (unless the library started it: then the library shows it).
 use crate::apps::App;
 use crate::runtime::Runtime;
@@ -7,7 +7,7 @@ use crate::{paths, play};
 use eframe::egui;
 use std::path::PathBuf;
 
-/// The app from wine-uwp's record, without the full list (which reads every manifest).
+/// The app from wine-pogue's record, without the full list (which reads every manifest).
 /// `id` is a package name, or `name@slot` for a version kept ready beside the first (with a data folder of its own).
 fn quick_app(id: &str) -> Option<App> {
     let (pkg, slot) = match id.split_once('@') {
@@ -52,8 +52,8 @@ fn run_other(id: &str, from_gui: bool) -> i32 {
     let o = if game.is_windows() {
         let Some(g) = crate::wingames::load(game.native_id()) else { return 1 };
         let rt = Runtime::current(&settings);
-        // it runs on wine-uwp's Wine: brought up to date first, as for a UWP app
-        if !from_gui && g.runner == crate::wingames::Runner::WineUwp && crate::updates::before_run(&settings, &rt, &g.title) {
+        // it runs on wine-pogue's Wine: brought up to date first, as for a UWP app
+        if !from_gui && g.runner == crate::wingames::Runner::WinePogue && crate::updates::before_run(&settings, &rt, &g.title) {
             if let Some(exe) = crate::selfinstall::exe_path() {
                 crate::selfinstall::restart(&exe);
             }
@@ -89,8 +89,8 @@ pub fn main(pkg: &str, from_gui: bool, open: Option<String>) -> i32 {
     let rt = quick_app(pkg).map(|a| play::runner_for(&settings, &a)).unwrap_or_else(|| Runtime::current(&settings));
     if !rt.installed() {
         if !from_gui {
-            show_error("wine-uwp isn't installed".into(),
-                       "Open Pogue once: it downloads the wine-uwp runner, then games start from here.".into(), None, None);
+            show_error("wine-pogue isn't installed".into(),
+                       "Open Pogue once: it downloads the wine-pogue runner, then games start from here.".into(), None, None);
         }
         return 1;
     }

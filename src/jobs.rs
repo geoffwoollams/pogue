@@ -1,7 +1,7 @@
 //! Background jobs and their output, shown in the activity panel.
 //!
 //! Jobs that change the runtime or the prefix (installs, updates, uninstalls, version switches) run one at a time on a
-//! worker thread, in the order queued: they all write to the shared prefix or wine-uwp's build folder. Each job's
+//! worker thread, in the order queued: they all write to the shared prefix or wine-pogue's build folder. Each job's
 //! output, current step and progress are sent to the UI thread, which keeps the last few jobs for the panel.
 use std::io::Read;
 use std::process::{Command, Stdio};

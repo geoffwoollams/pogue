@@ -1,4 +1,4 @@
-//! What wine-uwp needs on the host, and how to install what is missing on this distribution.
+//! What wine-pogue needs on the host, and how to install what is missing on this distribution.
 use crate::util;
 use std::path::Path;
 
@@ -24,9 +24,9 @@ pub fn check() -> Vec<Missing> {
         }
     };
     need(util::have("bash"), "bash", "reads games' settings files before they start", true, ["bash", "bash", "bash", "bash"]);
-    need(util::have("python3"), "Python 3", "wine-uwp's helper reads packages with it", true, ["python3", "python3", "python", "python3"]);
+    need(util::have("python3"), "Python 3", "wine-pogue's helper reads packages with it", true, ["python3", "python3", "python", "python3"]);
     need(util::have("curl"), "curl", "downloads framework packages", true, ["curl", "curl", "curl", "curl"]);
-    need(util::have("xz"), "xz", "unpacks the wine-uwp runners", true, ["xz-utils", "xz", "xz", "xz"]);
+    need(util::have("xz"), "xz", "unpacks the wine-pogue runners", true, ["xz-utils", "xz", "xz", "xz"]);
     need(util::have("tar") && util::have("sha256sum"), "tar and coreutils", "unpack and check downloads", true,
          ["tar coreutils", "tar coreutils", "tar coreutils", "tar coreutils"]);
     need(lib_present("libvulkan.so.1"), "the Vulkan loader", "games draw with Vulkan (through DXVK and vkd3d-proton)", true,

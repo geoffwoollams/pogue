@@ -3,7 +3,7 @@
 //! the library is, and again every half minute, so it follows what is installed without importing anything.
 //!
 //! A launcher's game is started through that launcher, without its window (`steam -silent`, `lutris lutris:rungame/…`,
-//! `heroic --no-gui`, `bottles-cli run`), from `wine-uwp-gui --run <id>` like every game, which finds the game's
+//! `heroic --no-gui`, `bottles-cli run`), from `pogue --run <id>` like every game, which finds the game's
 //! processes to know when it runs and closes (procs.rs), so play time counts and Stop works.
 use crate::apps::App;
 use crate::procs::{self, Matcher};
@@ -689,10 +689,10 @@ pub fn to_app(g: &Game) -> App {
 // ----------------------------------------------------------------------------------------------------------- launchers
 
 pub fn launcher_file(id: &str) -> PathBuf {
-    paths::applications().join(format!("wine-uwp-gui-{}.desktop", util::slug(id)))
+    paths::applications().join(format!("pogue-{}.desktop", util::slug(id)))
 }
 
-/// A menu entry that starts the game through `wine-uwp-gui --run`, so its play time counts.
+/// A menu entry that starts the game through `pogue --run`, so its play time counts.
 pub fn write_launcher(id: &str, title: &str, icon: Option<&Path>) -> Result<(), String> {
     let exe = util::desktop_quote(&paths::launcher_exe().to_string_lossy());
     let entry = format!("[Desktop Entry]\nType=Application\nName={}\nExec={exe} --run {}\nIcon={}\nTerminal=false\nCategories=Game;\n\

@@ -1,16 +1,16 @@
-//! wine-uwp's Wine: the runners Pogue downloads, or a folder of the user's own.
+//! wine-pogue's Wine: the runners Pogue downloads, or a folder of the user's own.
 //!
-//! Each wine-uwp release has three runners (scripts/make-runner.sh in wine-uwp), each a folder with bin/wine, lib/wine,
+//! Each wine-pogue release has three runners (scripts/make-runner.sh in wine-pogue), each a folder with bin/wine, lib/wine,
 //! share/wine and share/wine/uwp (uwptool.py, the apps' defaults and the `runner` marker):
-//! - wine-uwp-runner: 64-bit and 32-bit apps, no Wine Gecko (web views stay empty), the default;
-//! - wine-uwp-runner-gecko: the same with Wine Gecko (WebView, WebView2, casual games' ads);
-//! - wine-uwp-runner-64only: 64-bit apps only, the smallest.
+//! - wine-pogue-runner: 64-bit and 32-bit apps, no Wine Gecko (web views stay empty), the default;
+//! - wine-pogue-runner-gecko: the same with Wine Gecko (WebView, WebView2, casual games' ads);
+//! - wine-pogue-runner-64only: 64-bit apps only, the smallest.
 //!
-//! Each type is kept in a folder of its own, ~/.local/share/wine-uwp-gui/runners/<normal|gecko|64only>, with the release
+//! Each type is kept in a folder of its own, ~/.local/share/pogue/runners/<normal|gecko|64only>, with the release
 //! tag in INSTALLED_TAG; any of them may be installed. Settings choose the default, and a game may use another type.
 //!
 //! A folder of the user's own (WINE_UWP_DIR, or Settings) is either a runner folder (bin/wine and share/wine/uwp), used
-//! as it is, or a wine-uwp checkout with its own build (build/wine-root and scripts/): its build is staged as a runner in
+//! as it is, or a wine-pogue checkout with its own build (build/wine-root and scripts/): its build is staged as a runner in
 //! runners/dev by the checkout's own scripts/make-runner.sh (again whenever the build is newer), and its scripts/uwptool.py
 //! and apps/ are used straight from the checkout.
 use crate::jobs::Ctx;
@@ -20,16 +20,16 @@ use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-pub const REPO: &str = "geoffwoollams/wine-uwp";
+pub const REPO: &str = "geoffwoollams/wine-pogue";
 
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug, Default, Hash, PartialOrd, Ord)]
 pub enum RunnerKind {
-    /// wine-uwp-runner: 64-bit and 32-bit apps, without Wine Gecko.
+    /// wine-pogue-runner: 64-bit and 32-bit apps, without Wine Gecko.
     #[default]
     Normal,
-    /// wine-uwp-runner-gecko: with Wine Gecko, for web views.
+    /// wine-pogue-runner-gecko: with Wine Gecko, for web views.
     Gecko,
-    /// wine-uwp-runner-64only: 64-bit apps only, without Wine Gecko.
+    /// wine-pogue-runner-64only: 64-bit apps only, without Wine Gecko.
     Only64,
 }
 
@@ -50,10 +50,22 @@ impl RunnerKind {
     /// The release asset.
     pub fn asset(self) -> &'static str {
         match self {
+            RunnerKind::Normal => "wine-pogue-runner-x86_64.tar.xz",
+            RunnerKind::Gecko => "wine-pogue-runner-gecko-x86_64.tar.xz",
+            RunnerKind::Only64 => "wine-pogue-runner-64only-x86_64.tar.xz",
+        }
+    }
+    /// Its name in releases from before wine-uwp became wine-pogue (11.23-uwp12 and older).
+    pub fn old_asset(self) -> &'static str {
+        match self {
             RunnerKind::Normal => "wine-uwp-runner-x86_64.tar.xz",
             RunnerKind::Gecko => "wine-uwp-runner-gecko-x86_64.tar.xz",
             RunnerKind::Only64 => "wine-uwp-runner-64only-x86_64.tar.xz",
         }
+    }
+    /// The name `rel` has this runner under: its own, or the one from before the rename.
+    pub fn asset_in(self, rel: &github::Release) -> Option<&'static str> {
+        [self.asset(), self.old_asset()].into_iter().find(|a| rel.asset(a).is_some())
     }
     pub fn label(self) -> &'static str {
         match self {
@@ -83,7 +95,7 @@ pub struct Runtime {
     pub root: PathBuf,
     /// A runner Pogue downloaded and keeps up to date.
     pub kind: Option<RunnerKind>,
-    /// A wine-uwp checkout: its scripts/uwptool.py and apps/ are used, and its build is staged into `root`.
+    /// A wine-pogue checkout: its scripts/uwptool.py and apps/ are used, and its build is staged into `root`.
     pub dev: Option<PathBuf>,
     /// The folder to show: the runner's, or the user's own.
     pub dir: PathBuf,
@@ -115,7 +127,7 @@ impl Runtime {
         Runtime { root: kind.dir(), kind: Some(kind), dev: None, dir: kind.dir() }
     }
 
-    /// A folder of the user's own: a runner folder, or a wine-uwp checkout (staged as a runner in runners/dev).
+    /// A folder of the user's own: a runner folder, or a wine-pogue checkout (staged as a runner in runners/dev).
     pub fn custom(dir: &Path) -> Runtime {
         if dir.join("bin/wine").is_file() || !is_checkout(dir) {
             return Runtime { root: dir.to_path_buf(), kind: None, dev: None, dir: dir.to_path_buf() };
@@ -134,7 +146,7 @@ impl Runtime {
     pub fn wine(&self) -> PathBuf {
         self.root.join("bin/wine")
     }
-    /// wine-uwp's helper: the runner's copy, or the checkout's.
+    /// wine-pogue's helper: the runner's copy, or the checkout's.
     pub fn tool(&self) -> PathBuf {
         match &self.dev {
             Some(d) => d.join("scripts/uwptool.py"),
@@ -183,7 +195,7 @@ impl Runtime {
         std::fs::read_to_string(self.root.join("INSTALLED_TAG")).ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty())
     }
 
-    /// The version for showing: the release tag, or what this Wine reports ("wine-11.23-uwp12" is shown as 11.23-uwp12).
+    /// The version for showing: the release tag, or what this Wine reports ("wine-12.0-rc1-pogue13" is shown as 12.0-rc1-pogue13).
     pub fn version(&self) -> Option<String> {
         self.installed_tag()
     }
@@ -295,7 +307,7 @@ impl Runtime {
         }
         let mut jobs = crate::jobs::Jobs::new(std::sync::Arc::new(|| {}));
         let rt = self.clone();
-        jobs.queue("Making a runner from your wine-uwp build", move |ctx| rt.stage_dev(ctx).map(|_| "done".into()));
+        jobs.queue("Making a runner from your wine-pogue build", move |ctx| rt.stage_dev(ctx).map(|_| "done".into()));
         loop {
             let (_, fin) = jobs.poll();
             if let Some((_, r)) = fin.into_iter().next() {
@@ -306,17 +318,17 @@ impl Runtime {
     }
 }
 
-/// The user's own wine-uwp folder: WINE_UWP_DIR, or Settings.
+/// The user's own wine-pogue folder: WINE_UWP_DIR, or Settings.
 pub fn custom_dir(settings: &Settings) -> Option<PathBuf> {
     std::env::var_os("WINE_UWP_DIR").filter(|v| !v.is_empty()).map(PathBuf::from).or_else(|| settings.custom_runtime.clone())
 }
 
-/// A wine-uwp git checkout: scripts and a place for a build.
+/// A wine-pogue git checkout: scripts and a place for a build.
 pub fn is_checkout(dir: &Path) -> bool {
     dir.join("scripts/uwptool.py").is_file() && dir.join("scripts/make-runner.sh").is_file()
 }
 
-/// Is this folder something Pogue can use as wine-uwp?
+/// Is this folder something Pogue can use as wine-pogue?
 pub fn usable_folder(dir: &Path) -> Result<(), String> {
     if dir.join("bin/wine").is_file() && dir.join("share/wine/uwp/uwptool.py").is_file() {
         return Ok(());
@@ -327,7 +339,7 @@ pub fn usable_folder(dir: &Path) -> Result<(), String> {
         }
         return Ok(());
     }
-    Err(format!("{} is neither a wine-uwp runner (bin/wine, share/wine/uwp) nor a wine-uwp checkout (scripts/make-runner.sh)", dir.display()))
+    Err(format!("{} is neither a wine-pogue runner (bin/wine, share/wine/uwp) nor a wine-pogue checkout (scripts/make-runner.sh)", dir.display()))
 }
 
 /// When the checkout's build last changed: the newest of a few files every build installs.
@@ -357,7 +369,7 @@ pub fn outdated(settings: &Settings, rel: &github::Release) -> Vec<RunnerKind> {
     if installed_kinds().is_empty() {
         out.push(settings.default_runner);
     }
-    out.retain(|k| rel.asset(k.asset()).is_some());
+    out.retain(|k| k.asset_in(rel).is_some());
     out
 }
 
@@ -382,14 +394,15 @@ fn install_inner(ctx: &Ctx, kind: RunnerKind, rel: &github::Release, background:
     }
     remove_leftovers(kind.key());
     let replacing = rt.installed();
-    let asset = rel.asset(kind.asset()).ok_or_else(|| format!("wine-uwp {tag} has no {}", kind.asset()))?;
-    let sum = rel.asset(&format!("{}.sha256", kind.asset())).ok_or_else(|| format!("wine-uwp {tag} has no checksum for {}", kind.asset()))?;
+    let name = kind.asset_in(rel).ok_or_else(|| format!("wine-pogue {tag} has no {}", kind.asset()))?;
+    let asset = rel.asset(name).ok_or_else(|| format!("wine-pogue {tag} has no {name}"))?;
+    let sum = rel.asset(&format!("{name}.sha256")).ok_or_else(|| format!("wine-pogue {tag} has no checksum for {name}"))?;
     let expected = github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?).ok_or("the runner's checksum file is unreadable")?;
     let cache = paths::gui_cache();
     // named for this process: another copy of Pogue (a launcher's game start) may be downloading it too
     let download_dir = cache.join(format!("runner-download.{}", std::process::id()));
     let archive = download_dir.join(kind.asset());
-    ctx.step(format!("Downloading the wine-uwp {tag} runner ({})", kind.label().to_lowercase()));
+    ctx.step(format!("Downloading the wine-pogue {tag} runner ({})", kind.label().to_lowercase()));
     github::download(&asset.browser_download_url, &archive, |p, _| ctx.progress(p))?;
     ctx.progress(None);
     ctx.step("Checking the download");
@@ -412,7 +425,7 @@ fn install_inner(ctx: &Ctx, kind: RunnerKind, rel: &github::Release, background:
         let tops: Vec<PathBuf> = std::fs::read_dir(&staging).map_err(|e| e.to_string())?.flatten().map(|e| e.path()).collect();
         let [top] = tops.as_slice() else { return Err(format!("{} doesn't hold one folder", kind.asset())) };
         if !top.join("bin/wine").is_file() || !top.join("share/wine/uwp/uwptool.py").is_file() {
-            return Err(format!("{} isn't a wine-uwp runner (no bin/wine or share/wine/uwp/uwptool.py)", kind.asset()));
+            return Err(format!("{} isn't a wine-pogue runner (no bin/wine or share/wine/uwp/uwptool.py)", kind.asset()));
         }
         std::fs::write(top.join("INSTALLED_TAG"), format!("{tag}\n")).map_err(|e| e.to_string())?;
         let lock = swap_lock(ctx, &rt, background);
@@ -497,7 +510,7 @@ pub fn update_prefixes(ctx: &Ctx, target: &Runtime) {
 }
 
 impl RunnerKind {
-    /// "wine-uwp-runner-gecko": the asset's name without its extension.
+    /// "wine-pogue-runner-gecko": the asset's name without its extension.
     pub fn asset_name(self) -> &'static str {
         self.asset().trim_end_matches("-x86_64.tar.xz")
     }
@@ -512,8 +525,8 @@ pub fn remove(kind: RunnerKind) -> Result<(), String> {
     Ok(())
 }
 
-/// The wine-uwp release and scripts Pogue kept before the runners (paths::managed_runtime()): removed once a runner
-/// is installed. The prefix and every app's records are in wine-uwp's data folder, so nothing needs setting up again.
+/// The wine-pogue release and scripts Pogue kept before the runners (paths::managed_runtime()): removed once a runner
+/// is installed. The prefix and every app's records are in wine-pogue's data folder, so nothing needs setting up again.
 pub fn remove_old_managed(ctx: &Ctx) -> Result<String, String> {
     let old = paths::managed_runtime();
     if !old.exists() || installed_kinds().is_empty() {
@@ -526,10 +539,10 @@ pub fn remove_old_managed(ctx: &Ctx) -> Result<String, String> {
 }
 
 fn lock_path() -> PathBuf {
-    paths::gui_data().join("updating-wine-uwp.lock")
+    paths::gui_data().join("updating-wine-pogue.lock")
 }
 
-/// The pid of a copy of Pogue updating wine-uwp now, if one is.
+/// The pid of a copy of Pogue updating wine-pogue now, if one is.
 pub fn update_in_progress() -> Option<i32> {
     let pid: i32 = std::fs::read_to_string(lock_path()).ok()?.trim().parse().ok()?;
     (pid > 0 && pid != std::process::id() as i32 && unsafe { libc::kill(pid, 0) } == 0).then_some(pid)
@@ -572,7 +585,7 @@ impl UpdateLock {
         let mut said = false;
         while update_in_progress().is_some() {
             if !said {
-                ctx.step("Waiting for another copy of Pogue to finish updating wine-uwp");
+                ctx.step("Waiting for another copy of Pogue to finish updating wine-pogue");
                 said = true;
             }
             std::thread::sleep(std::time::Duration::from_secs(1));
@@ -608,14 +621,18 @@ mod tests {
         for k in RunnerKind::ALL {
             assert_eq!(RunnerKind::from_key(k.key()), Some(k));
         }
-        assert_eq!(RunnerKind::Gecko.asset_name(), "wine-uwp-runner-gecko");
-        assert_eq!(RunnerKind::Normal.asset_name(), "wine-uwp-runner");
+        assert_eq!(RunnerKind::Gecko.asset_name(), "wine-pogue-runner-gecko");
+        assert_eq!(RunnerKind::Normal.asset_name(), "wine-pogue-runner");
+        let old = github::Release { tag_name: "11.23-uwp12".into(), body: None, draft: false, assets: vec![
+            github::Asset { name: RunnerKind::Gecko.old_asset().into(), browser_download_url: String::new() }] };
+        assert_eq!(RunnerKind::Gecko.asset_in(&old), Some("wine-uwp-runner-gecko-x86_64.tar.xz"));
+        assert_eq!(RunnerKind::Normal.asset_in(&old), None);
         assert_eq!(RunnerKind::from_key("nope"), None);
     }
 
     #[test]
     fn outdated_runners() {
-        let rel = github::Release { tag_name: "11.23-uwp99".into(), body: None, draft: false, assets: vec![
+        let rel = github::Release { tag_name: "12.0-rc1-pogue99".into(), body: None, draft: false, assets: vec![
             github::Asset { name: RunnerKind::Normal.asset().into(), browser_download_url: String::new() }] };
         // with nothing installed, the default; a type the release lacks is left out
         let s = Settings { default_runner: RunnerKind::Gecko, ..Default::default() };

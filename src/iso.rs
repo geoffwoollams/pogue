@@ -435,8 +435,8 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, pre
                 .env("PATH", format!("{}:{}", bin.display(), std::env::var("PATH").unwrap_or_default()));
         };
         if pe_is_32bit(exe) && !bin.join("../lib/wine/i386-windows/ntdll.dll").exists() {
-            return Err(format!("{} is a 32-bit program, and this wine-uwp ({}) can't run 32-bit programs: wine-uwp 11.22-uwp7 \
-                                and later can. Update wine-uwp (Settings) and try again.",
+            return Err(format!("{} is a 32-bit program, and this wine-pogue ({}) can't run 32-bit programs: wine-uwp 11.22-uwp7 \
+                                and later can. Update wine-pogue (Settings) and try again.",
                                exe.file_name().unwrap_or_default().to_string_lossy(), rt.wine_version().unwrap_or_else(|| "?".into())));
         }
         if !prefix.join("system.reg").exists() {

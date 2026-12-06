@@ -1,6 +1,6 @@
 #!/bin/bash
 # Starts this game: a standalone copy made by Pogue's "Export as standalone". Everything it needs is in this folder
-# (Wine in wine-uwp/, the game, its saves and settings in prefix/), so the folder can be moved or copied to another
+# (Wine in wine-pogue/, the game, its saves and settings in prefix/), so the folder can be moved or copied to another
 # computer as it is. Options are in game.conf next to this script.
 #
 # Usage: ./start.sh [FILE|LINK]      start the game; a file or link given is opened in it (as a file type or link does)
@@ -14,14 +14,14 @@ set -uo pipefail
 HERE="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 die() { echo "error: $*" >&2; exit 1; }
 [ -f "$HERE/game.conf" ] || die "game.conf is missing from $HERE"
-[ -x "$HERE/wine-uwp/bin/wine" ] || die "Wine is missing from $HERE/wine-uwp"
+[ -x "$HERE/wine-pogue/bin/wine" ] || die "Wine is missing from $HERE/wine-pogue"
 
 export WINEPREFIX="$HERE/prefix" WINEARCH=win64
-export PATH="$HERE/wine-uwp/bin:$PATH"
+export PATH="$HERE/wine-pogue/bin:$PATH"
 PREFIX="$WINEPREFIX"
 export WINEDLLOVERRIDES="mscoree=d;dxgi=n;d3d11=n;d3d10core=n;d3d12=n;d3d12core=n;windows.storage=n"
-# web views need Wine Gecko: a Wine without it (wine-uwp-runner, wine-uwp-runner-64only) doesn't load the HTML engine
-[ -d "$HERE/wine-uwp/share/wine/gecko" ] || WINEDLLOVERRIDES="$WINEDLLOVERRIDES;mshtml=d"
+# web views need Wine Gecko: a Wine without it (wine-pogue-runner, wine-pogue-runner-64only) doesn't load the HTML engine
+[ -d "$HERE/wine-pogue/share/wine/gecko" ] || WINEDLLOVERRIDES="$WINEDLLOVERRIDES;mshtml=d"
 export WINEDEBUG="${WINEDEBUG:-err+all,fixme-all}"   # errors only: set WINEDEBUG for more
 export DXVK_LOG_LEVEL="${DXVK_LOG_LEVEL:-warn}" DXVK_LOG_PATH="$HERE/logs"
 

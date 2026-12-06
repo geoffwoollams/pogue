@@ -1,4 +1,4 @@
-//! The GUI's settings (~/.config/wine-uwp-gui/settings.json) and state (~/.local/share/wine-uwp-gui/state.json).
+//! The GUI's settings (~/.config/pogue/settings.json) and state (~/.local/share/pogue/state.json).
 use crate::runtime::RunnerKind;
 use crate::{paths, util};
 use serde::{Deserialize, Serialize};
@@ -32,7 +32,7 @@ pub enum SortBy {
 #[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(default)]
 pub struct Settings {
-    /// Use this wine-uwp folder (a runner folder, or a git checkout with its own build) instead of the downloaded
+    /// Use this wine-pogue folder (a runner folder, or a git checkout with its own build) instead of the downloaded
     /// runners, for every game, and never update it.
     pub custom_runtime: Option<PathBuf>,
     /// The runner games use unless they choose another (runtime.rs).
@@ -41,7 +41,7 @@ pub struct Settings {
     pub auto_update_self: bool,
     pub skipped_self_version: Option<String>,
     pub auto_update_runtime: bool,
-    /// After wine-uwp is updated, bring every game's prefix up to date at once (behind the Updating overlay). Off:
+    /// After wine-pogue is updated, bring every game's prefix up to date at once (behind the Updating overlay). Off:
     /// Wine does it for each game as it next starts.
     pub update_prefixes_now: bool,
     pub view: ViewMode,
@@ -77,17 +77,17 @@ pub struct Settings {
     pub permissions_open: bool,
     /// Launchers whose games are shown in the library ("steam", "lutris", "heroic", "bottles"): none until chosen.
     pub sources_on: Vec<String>,
-    /// The player name games see (WINE_UWP_GAMERTAG): empty for wine-uwp's own (the first name of the account).
+    /// The player name games see (WINE_UWP_GAMERTAG): empty for wine-pogue's own (the first name of the account).
     pub gamertag: String,
     /// The gamer picture games see (WINE_UWP_GAMERPIC): Pogue's copy of the picture chosen, or None for Pogue's logo.
     pub gamerpic: Option<PathBuf>,
     /// Parental controls: the Xbox Live privileges switched off (Privilege keys), taken away in every game.
     pub denied: Vec<String>,
-    /// Update to pre-releases of wine-uwp and Pogue too.
+    /// Update to pre-releases of wine-pogue and Pogue too.
     pub prereleases: bool,
 }
 
-/// Parental controls: what a game may do, as groups of Xbox Live privileges (wine-uwp's WINE_UWP_XBL_DENY).
+/// Parental controls: what a game may do, as groups of Xbox Live privileges (wine-pogue's WINE_UWP_XBL_DENY).
 pub struct Privilege {
     pub key: &'static str,
     pub label: &'static str,
@@ -115,16 +115,15 @@ impl Settings {
         (!ids.is_empty()).then(|| ids.join(" "))
     }
 
-    /// The gamer picture file games get: the one chosen, else Pogue's logo (written once to Pogue's data folder).
+    /// The gamer picture file games get: the one chosen, else Pogue's logo (in Pogue's data folder, written again when
+    /// the logo changes).
     pub fn gamerpic_file(&self) -> Option<PathBuf> {
         if let Some(p) = self.gamerpic.as_ref().filter(|p| p.is_file()) {
             return Some(p.clone());
         }
         let logo = paths::gui_data().join("gamerpic-pogue.png");
-        if !logo.is_file() {
-            let _ = std::fs::create_dir_all(paths::gui_data());
-            util::write_atomic(&logo, &crate::icon::png()).ok()?;
-        }
+        let _ = std::fs::create_dir_all(paths::gui_data());
+        util::write_if_changed(&logo, &crate::icon::png()).ok()?;
         Some(logo)
     }
 

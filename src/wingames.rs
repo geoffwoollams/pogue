@@ -1,8 +1,8 @@
 //! Regular Windows games and apps (not UWP): set up from an installer (.exe or .msi), an install disc, a folder they
-//! are installed in, or the game's program itself, each in a Wine prefix of its own, and run with wine-uwp's Wine
+//! are installed in, or the game's program itself, each in a Wine prefix of its own, and run with wine-pogue's Wine
 //! (with its DXVK and vkd3d-proton for Direct3D 10 to 12), or with umu-run (Proton) when chosen.
 //!
-//! Each one is a file in ~/.local/share/wine-uwp-gui/windows/<id>.json, its icon (taken from its program) beside it.
+//! Each one is a file in ~/.local/share/pogue/windows/<id>.json, its icon (taken from its program) beside it.
 use crate::jobs::{Ctx, UiEvent};
 use crate::runtime::Runtime;
 use crate::{lnk, paths, play, procs, util};
@@ -13,9 +13,10 @@ use std::process::{Command, Stdio};
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Runner {
-    /// wine-uwp's own Wine build, with DXVK and vkd3d-proton put in the prefix.
+    /// wine-pogue's own Wine build, with DXVK and vkd3d-proton put in the prefix ("WineUwp" in games saved before 0.5).
     #[default]
-    WineUwp,
+    #[serde(alias = "WineUwp")]
+    WinePogue,
     /// umu-run: Proton, as Steam runs Windows games (it sets the prefix up itself, and downloads Proton the first time).
     Umu,
 }
@@ -23,7 +24,7 @@ pub enum Runner {
 impl Runner {
     pub fn label(self) -> &'static str {
         match self {
-            Runner::WineUwp => "wine-uwp's Wine",
+            Runner::WinePogue => "wine-pogue's Wine",
             Runner::Umu => "Proton (umu-run)",
         }
     }
@@ -195,7 +196,7 @@ fn umu_env(c: &mut Command, prefix: &Path) {
     c.env("WINEPREFIX", prefix).env("GAMEID", "umu-default").env("PROTON_VERB", "waitforexitandrun");
 }
 
-/// The DLLs that give Direct3D 10, 11 and 12 Vulkan (DXVK, vkd3d-proton), from a wine-uwp release's build: 64-bit,
+/// The DLLs that give Direct3D 10, 11 and 12 Vulkan (DXVK, vkd3d-proton), from a wine-pogue release's build: 64-bit,
 /// 32-bit. A runner has none to copy: its own dxgi, d3d11, d3d10core, d3d12 and d3d12core (in lib/wine) are DXVK's and
 /// vkd3d-proton's, so a prefix gets them without copies.
 fn d3d_dlls(rt: &Runtime) -> [Vec<PathBuf>; 2] {
@@ -268,13 +269,13 @@ fn is_wine_builtin(dll: &Path) -> bool {
     head[..n].windows(5).any(|w| w == b"Wine ")
 }
 
-/// Make the prefix if it isn't there yet (wine-uwp's Wine; umu-run makes its own when the game first starts).
+/// Make the prefix if it isn't there yet (wine-pogue's Wine; umu-run makes its own when the game first starts).
 pub fn ensure_prefix(ctx: &Ctx, rt: &Runtime, prefix: &Path, runner: Runner) -> Result<(), String> {
     if runner == Runner::Umu {
         return std::fs::create_dir_all(prefix).map_err(|e| e.to_string());
     }
     if !rt.installed() {
-        return Err("wine-uwp isn't installed yet: it is, once Pogue has set it up".into());
+        return Err("wine-pogue isn't installed yet: it is, once Pogue has set it up".into());
     }
     if !prefix.join("system.reg").exists() {
         ctx.step(format!("Creating the Wine prefix {}", prefix.display()));
@@ -292,9 +293,9 @@ pub fn ensure_prefix(ctx: &Ctx, rt: &Runtime, prefix: &Path, runner: Runner) -> 
 }
 
 pub fn check_32bit(rt: &Runtime, exe: &Path, runner: Runner) -> Result<(), String> {
-    if runner == Runner::WineUwp && crate::iso::pe_is_32bit(exe) && !rt.wine_bin().join("../lib/wine/i386-windows/ntdll.dll").exists() {
-        return Err(format!("{} is a 32-bit program, and this wine-uwp ({}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later \
-                            can. Update wine-uwp (Settings), or choose Proton (umu-run).",
+    if runner == Runner::WinePogue && crate::iso::pe_is_32bit(exe) && !rt.wine_bin().join("../lib/wine/i386-windows/ntdll.dll").exists() {
+        return Err(format!("{} is a 32-bit program, and this wine-pogue ({}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later \
+                            can. Update wine-pogue (Settings), or choose Proton (umu-run).",
                            exe.file_name().unwrap_or_default().to_string_lossy(), rt.wine_version().unwrap_or_else(|| "?".into())));
     }
     Ok(())
@@ -475,7 +476,7 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, installer: &Path, prefix: &Path, r
     let msi = installer.extension().map(|e| e.eq_ignore_ascii_case("msi")).unwrap_or(false);
     ctx.step(format!("Installer running: finish it in its own window ({})", installer.file_name().unwrap_or_default().to_string_lossy()));
     let mut c = match runner {
-        Runner::WineUwp => {
+        Runner::WinePogue => {
             let mut c = Command::new(rt.wine_bin().join("wine"));
             wine_env(&mut c, rt, prefix);
             c
@@ -507,7 +508,7 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, installer: &Path, prefix: &Path, r
 /// Wait until nothing runs in the prefix any more (or until `stop` says so).
 fn wait_prefix(rt: &Runtime, prefix: &Path, runner: Runner, stop: Option<&dyn Fn() -> bool>) {
     match runner {
-        Runner::WineUwp => {
+        Runner::WinePogue => {
             let mut c = Command::new(rt.wine_bin().join("wineserver"));
             c.arg("-w");
             wine_env(&mut c, rt, prefix);
@@ -575,9 +576,9 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     }
     let (log, file) = play::new_log(key);
     let mut cmd = match g.runner {
-        Runner::WineUwp => {
+        Runner::WinePogue => {
             if !rt.installed() {
-                return fail(session, "wine-uwp isn't installed: open Pogue once to set it up".into());
+                return fail(session, "wine-pogue isn't installed: open Pogue once to set it up".into());
             }
             let _ = install_d3d(None, rt, &g.prefix);
             let mut wrap: Vec<String> = Vec::new();
@@ -626,14 +627,14 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     };
     let pgid = child.id() as i32;
     match g.runner {
-        Runner::WineUwp => session.started(pgid, Some(&g.prefix), Some(rt.wine_bin().join("wineserver"))),
+        Runner::WinePogue => session.started(pgid, Some(&g.prefix), Some(rt.wine_bin().join("wineserver"))),
         Runner::Umu => session.started(pgid, Some(&g.prefix), None),
     }
     let mut stopped = false;
     let stop_all = |rt: &Runtime| {
         unsafe { libc::kill(-pgid, libc::SIGTERM) };
         match g.runner {
-            Runner::WineUwp => rt.kill_prefix(&g.prefix),
+            Runner::WinePogue => rt.kill_prefix(&g.prefix),
             Runner::Umu => {
                 let m = procs::Matcher { prefix: Some(g.prefix.clone()), ..Default::default() };
                 procs::signal(&m.find(&procs::scan()), libc::SIGKILL);
