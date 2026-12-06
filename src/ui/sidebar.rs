@@ -487,25 +487,6 @@ impl Gui {
     }
 
     pub(super) fn problem_report(&self, app: &App, log: &std::path::Path) -> String {
-        let tail = |p: &std::path::Path, n: usize| {
-            let t = std::fs::read_to_string(p).unwrap_or_default();
-            let l: Vec<&str> = t.lines().collect();
-            l[l.len().saturating_sub(n)..].join("\n")
-        };
-        let os = std::fs::read_to_string("/etc/os-release").ok()
-            .and_then(|t| t.lines().find_map(|l| l.strip_prefix("PRETTY_NAME=").map(|s| s.trim_matches('"').to_string()))).unwrap_or_default();
-        let gpu = std::process::Command::new("vulkaninfo").arg("--summary").output().ok()
-            .map(|o| String::from_utf8_lossy(&o.stdout).lines().filter(|l| l.contains("deviceName") || l.contains("driverInfo")).map(|l| l.trim().to_string()).collect::<Vec<_>>().join("; "))
-            .unwrap_or_default();
-        let mut r = format!("App: {} ({}) {}{}\nPogue {}, wine-pogue {}\nSystem: {os}\nGPU: {gpu}\n\nEnd of {}:\n```\n{}\n```\n",
-                            app.title(), app.name, app.version.as_deref().unwrap_or("?"),
-                            app.slot.as_ref().map(|s| format!(" (slot {s})")).unwrap_or_default(),
-                            crate::selfinstall::VERSION, self.rt.version().unwrap_or_else(|| "?".into()),
-                            log.file_name().unwrap_or_default().to_string_lossy(), tail(log, 200));
-        let crash = log.with_extension("crash.txt");
-        if crash.exists() {
-            r += &format!("\nCrash backtrace:\n```\n{}\n```\n", tail(&crash, 120));
-        }
-        r
+        crate::crash_report::text(app, &self.rt.version().unwrap_or_else(|| "?".into()), log)
     }
 }
