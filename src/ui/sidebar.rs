@@ -1,4 +1,5 @@
 //! The sidebar: the selected app's artwork, facts, versions, options and actions.
+use super::Dim;
 use super::fonts::Weight;
 use super::{file_uri, Gui, Pick};
 use crate::apps::App;
@@ -75,10 +76,10 @@ impl Gui {
         ui.add_space(8.0);
         ui.label(RichText::new(self.title_of(app)).size(22.0).title());
         if let Some(v) = self.version_label(app) {
-            ui.label(RichText::new(format!("Version {v}")).color(Color32::GRAY));
+            ui.label(RichText::new(format!("Version {v}")).color(super::theme::dim(ui)));
         }
         if let Some(p) = &app.publisher {
-            ui.label(RichText::new(p).color(Color32::GRAY));
+            ui.label(RichText::new(p).color(super::theme::dim(ui)));
         }
         ui.add_space(8.0);
 
@@ -129,11 +130,11 @@ impl Gui {
                     self.dialog = Some(super::dialogs::Dialog::AddVersionChoice);
                 }
             });
-            ui.weak("Each version keeps its own saves, settings and logs.");
+            ui.dim("Each version keeps its own saves, settings and logs.");
             let others: Vec<String> = app.versions.iter().filter(|v| !v.active).map(|v| v.slot.clone()).collect();
             if !others.is_empty() {
                 ui.horizontal_wrapped(|ui| {
-                    ui.weak("Remove:");
+                    ui.dim("Remove:");
                     for s in others {
                         if ui.small_button(&s).on_hover_text(format!("Remove version {s}")).clicked() {
                             self.dialog = Some(super::dialogs::Dialog::RemoveVersion { app: app.clone(), slot: s.clone(), saves: false });
@@ -150,7 +151,7 @@ impl Gui {
         let saves = self.sizes.get(&app.data_dir);
         egui::Grid::new("facts").num_columns(2).spacing([12.0, 4.0]).min_row_height(18.0).show(ui, |ui| {
             let row = |ui: &mut egui::Ui, k: &str, v: String| {
-                ui.label(RichText::new(k).color(Color32::GRAY));
+                ui.label(RichText::new(k).color(super::theme::dim(ui)));
                 ui.add(egui::Label::new(v).truncate());
                 ui.end_row();
             };
@@ -182,7 +183,7 @@ impl Gui {
         });
         if let Some(desc) = app.description.as_ref().filter(|d| Some(d.as_str()) != app.display_name.as_deref() && d.len() > 12) {
             ui.add_space(4.0);
-            ui.add(egui::Label::new(RichText::new(desc).color(Color32::GRAY)).wrap());
+            ui.add(egui::Label::new(RichText::new(desc).color(super::theme::dim(ui))).wrap());
         }
         ui.add_space(6.0);
 
@@ -280,7 +281,7 @@ impl Gui {
                         self.toggle_steam(app);
                     }
                     if in_steam {
-                        ui.weak("in your Steam library");
+                        ui.dim("in your Steam library");
                     }
                 });
             }
@@ -296,21 +297,21 @@ impl Gui {
                 .or_insert_with(|| crate::assoc::manifest_xml(app).map(|x| crate::manifest::permissions(&x)).unwrap_or_default()).clone();
             let r = egui::CollapsingHeader::new("Permissions").open(Some(self.settings.permissions_open)).show(ui, |ui| {
                 if perms.is_empty() {
-                    ui.weak("Its manifest asks for nothing special.");
+                    ui.dim("Its manifest asks for nothing special.");
                 }
                 for p in &perms {
                     let r = ui.horizontal_wrapped(|ui| {
                         ui.label("•");
                         ui.label(&p.what);
                         if p.restricted {
-                            ui.weak("(restricted)");
+                            ui.dim("(restricted)");
                         }
                     }).response;
                     let tip = if p.restricted { format!("{}: a restricted capability, which Windows only grants apps the Store allows", p.name) } else { p.name.clone() };
                     r.on_hover_text(tip);
                 }
                 ui.add_space(2.0);
-                ui.weak("What its manifest says it may do. Under Wine it can reach whatever your account can.");
+                ui.dim("What its manifest says it may do. Under Wine it can reach whatever your account can.");
             });
             if r.header_response.clicked() {
                 self.settings.permissions_open = !self.settings.permissions_open;
@@ -404,7 +405,7 @@ impl Gui {
         ui.label("Other environment variables (NAME=value, one per line):");
         let r = ui.add(egui::TextEdit::multiline(&mut opts.extra).desired_rows(2).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY));
         super::text_nav(ui, &r, &opts.extra);
-        ui.weak("Saved as you change them; used from the next start, by launchers too.");
+        ui.dim("Saved as you change them; used from the next start, by launchers too.");
         self.commit_options();
         if let Some(k) = download {
             self.download_runner(k);
@@ -428,6 +429,7 @@ impl Gui {
         let on = cat.map(|c| c.free_on(&opts.dlc_off).len()).unwrap_or(0);
         let free = cat.map(|c| c.addons.iter().filter(|a| a.free && a.reportable()).count()).unwrap_or(0);
         let mut refresh = false;
+        let mut copied = None;
         ui.horizontal(|ui| {
             if cat.is_some() {
                 ui.label(format!("{on} of {free} free add-ons on"));
@@ -439,13 +441,13 @@ impl Gui {
             }
         });
         if let Some(e) = failed {
-            ui.weak(format!("Couldn't fetch the add-ons from the Microsoft Store: {e}"));
+            ui.dim(format!("Couldn't fetch the add-ons from the Microsoft Store: {e}"));
         } else if cat.is_none() {
-            ui.weak("Fetching the add-ons from the Microsoft Store…");
+            ui.dim("Fetching the add-ons from the Microsoft Store…");
         }
         if let Some(cat) = cat {
             if cat.addons.is_empty() {
-                ui.weak("The Microsoft Store lists no add-ons for this game.");
+                ui.dim("The Microsoft Store lists no add-ons for this game.");
             }
             // long names wrap at the sidebar's width rather than widening it
             ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
@@ -467,22 +469,32 @@ impl Gui {
                     .on_hover_text("Wine has no Microsoft Store to check a purchase, so paid add-ons stay off");
                 for a in paid {
                     let name = if a.contains.is_empty() { a.title.clone() } else { format!("{} (a bundle of {})", a.title, a.contains.len()) };
-                    ui.label(format!("🔒 {name}")).on_hover_text(&a.store_id);
+                    // a click copies its Store ID (for wine-pogue's own list, or a bug report)
+                    let r = ui.add(egui::Label::new(format!("🔒 {name}")).sense(egui::Sense::click()).selectable(false))
+                        .on_hover_text(format!("{} (click to copy)", a.store_id))
+                        .on_hover_cursor(egui::CursorIcon::PointingHand);
+                    if r.clicked() {
+                        ui.ctx().copy_text(a.store_id.clone());
+                        copied = Some(format!("Copied {}'s Store ID, {}.", a.title, a.store_id));
+                    }
                 }
             }
         }
         // wine-pogue's own list for the game (add-ons the catalogue may not show): always on
         let others: Vec<&String> = defaults.iter().filter(|e| cat.and_then(|c| c.find(crate::dlc::store_id_of(e))).is_none()).collect();
         if !others.is_empty() {
-            ui.weak(format!("Also on, from wine-pogue's settings for this game: {}",
+            ui.dim(format!("Also on, from wine-pogue's settings for this game: {}",
                             others.iter().map(|e| e.split(':').nth(1).unwrap_or(e)).collect::<Vec<_>>().join(", ")));
         }
         ui.label("Other free add-ons (StoreId:OfferToken:Durable, one per line):");
         let r = ui.add(egui::TextEdit::multiline(&mut opts.dlc).desired_rows(1).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY));
         super::text_nav(ui, &r, &opts.dlc);
-        ui.weak("Turned on and off from the game's next start.");
+        ui.dim("Turned on and off from the game's next start.");
         if refresh {
             self.dlc.refresh(&rt, &app.name, crate::dlc::Target::for_app(&rt, app), ui.ctx());
+        }
+        if let Some(text) = copied {
+            self.banner(super::Level::Success, text);
         }
     }
 

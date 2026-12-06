@@ -70,6 +70,8 @@ pub struct Settings {
     pub minimize_while_playing: bool,
     /// While the window is fullscreen, start every game fullscreen, whatever its own "Run in a window" says.
     pub fullscreen_games: bool,
+    /// When a game crashes or fails to start, send its problem report to Pogue's developer without asking.
+    pub auto_submit_reports: bool,
     /// The sidebar's Options and Launchers sections open (the same for every app).
     pub options_open: bool,
     pub launchers_open: bool,
@@ -183,6 +185,7 @@ impl Default for Settings {
             fullscreen: false,
             minimize_while_playing: false,
             fullscreen_games: true,
+            auto_submit_reports: false,
             options_open: false,
             launchers_open: false,
             permissions_open: false,

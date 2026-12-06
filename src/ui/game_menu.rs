@@ -1,5 +1,6 @@
 //! Everything that can be done with a game, in one list: the library's right-click menu, and the game menu window that
 //! the keyboard (Space, Shift+F10) and a controller (X, Y or Start) open, moved through with the arrows and Enter.
+use super::Dim;
 use super::dialogs::Dialog;
 use super::{Gui, Level, Pick};
 use crate::apps::{App, AppOptions};
@@ -64,7 +65,7 @@ impl Gui {
         let section = |ui: &mut egui::Ui, text: &str| {
             if !popup {
                 ui.add_space(4.0);
-                ui.weak(text);
+                ui.dim(text);
             } else {
                 ui.separator();
             }
@@ -110,7 +111,7 @@ impl Gui {
             if popup {
                 ui.menu_button("Options", |ui| {
                     self.win_options_ui(ui, a, false);
-                    ui.weak("More in the sidebar.");
+                    ui.dim("More in the sidebar.");
                 });
             } else {
                 section(ui, "Options");
@@ -122,7 +123,7 @@ impl Gui {
             if popup {
                 ui.menu_button(title, |ui| {
                     option_checks(ui, &mut self.options_for(a).1);
-                    ui.weak("More in the sidebar.");
+                    ui.dim("More in the sidebar.");
                 });
             } else {
                 section(ui, &title);

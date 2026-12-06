@@ -1,11 +1,12 @@
 //! Dialogs: installing, ISO steps, uninstalling, versions, settings, self-install and self-update.
+use super::Dim;
 use super::fonts::Weight;
 use super::{Gui, Level, Pick};
 use crate::apps::App;
 use crate::install::{self, Found, PackageInfo, SameName};
 use crate::iso;
 use crate::{paths, selfinstall, util};
-use eframe::egui::{self, Color32, RichText};
+use eframe::egui::{self, RichText};
 use std::path::PathBuf;
 
 pub enum Dialog {
@@ -71,7 +72,7 @@ pub(super) enum Outcome {
 pub const SECTIONS: [(&str, &str); 6] = [
     ("⚙", "General"),
     ("🎮", "Xbox Live"),
-    ("🍷", "wine-pogue"),
+    ("🍷", "Runner"),
     ("⟳", "Updates"),
     ("🔗", "Files and links"),
     ("ℹ", "About"),
@@ -185,13 +186,13 @@ impl Gui {
                 modal(ctx, "gamemenu", 380.0, |ui| {
                     ui.heading(self.title_of(&app));
                     if let Some(v) = self.version_label(&app) {
-                        ui.weak(format!("Version {v}"));
+                        ui.dim(format!("Version {v}"));
                     }
                     let done = egui::ScrollArea::vertical().drag_to_scroll(false).max_height(max_h).auto_shrink([false, true]).show(ui, |ui| super::in_view(ui, |ui| {
                         ui.with_layout(egui::Layout::top_down_justified(egui::Align::LEFT), |ui| self.game_actions(ui, &app, false)).inner
                     })).inner;
                     ui.add_space(4.0);
-                    ui.weak("Arrows or a controller to move, Enter or A to choose, Escape or B to close.");
+                    ui.dim("Arrows or a controller to move, Enter or A to choose, Escape or B to close.");
                     if done || ui.button("Close").clicked() { Outcome::Close } else { Outcome::Keep }
                 })
             }
@@ -205,7 +206,7 @@ impl Gui {
                               Pogue and wine-pogue install it as it is. It isn't signed: Windows only installs it once you sign it yourself.");
                     ui.add_space(6.0);
                     if extras.is_empty() {
-                        ui.weak("It uses no framework packages (VCLibs, .NET Native, WinUI) that wine-pogue has.");
+                        ui.dim("It uses no framework packages (VCLibs, .NET Native, WinUI) that wine-pogue has.");
                     } else {
                         let size: u64 = extras.iter().map(|(_, s)| s).sum();
                         super::check(ui, frameworks, format!("Include the frameworks it uses ({})", util::human_size(size)))
@@ -213,7 +214,7 @@ impl Gui {
                                             it then sets the game up with no downloads. Windows ignores the folder.");
                         ui.indent("fw", |ui| {
                             for (name, _) in &extras {
-                                ui.weak(name);
+                                ui.dim(name);
                             }
                         });
                     }
@@ -262,7 +263,7 @@ impl Gui {
                     if ui.memory(|m| m.focused().is_none()) {
                         r.request_focus();
                     }
-                    ui.weak("Only the name shown here changes.");
+                    ui.dim("Only the name shown here changes.");
                     ui.horizontal(|ui| {
                         let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                         if ui.button("Save").clicked() || enter {
@@ -347,7 +348,7 @@ impl Gui {
                     ui.label(format!("{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner \
                                       leaves them empty; the runner with Wine Gecko shows them{}.",
                                      if have { "" } else { ". It is a download of its own, about 210 MB more" }));
-                    ui.weak("This can be changed later in the game's Options (Runner).");
+                    ui.dim("This can be changed later in the game's Options (Runner).");
                     ui.add_space(6.0);
                     ui.horizontal(|ui| {
                         let yes = if have { "Use it for this game" } else { "Download it and use it for this game" };
@@ -399,11 +400,11 @@ impl Gui {
         };
         ui.label(RichText::new(&info.display_name).size(18.0).title());
         ui.label(format!("{} {}", info.name, info.version));
-        ui.add(egui::Label::new(RichText::new(path.display().to_string()).color(Color32::GRAY)).truncate());
+        ui.add(egui::Label::new(RichText::new(path.display().to_string()).color(super::theme::dim(ui))).truncate());
         if is_file {
-            ui.weak("The package is unpacked once into wine-pogue's packages folder; the file itself isn't changed.");
+            ui.dim("The package is unpacked once into wine-pogue's packages folder; the file itself isn't changed.");
         } else {
-            ui.weak("The folder is used where it is, only linked into the prefix, never changed: keep it there.");
+            ui.dim("The folder is used where it is, only linked into the prefix, never changed: keep it there.");
         }
         let slot = install::slot_for(&info.version);
         if let Some(first) = existing.first() {
@@ -418,7 +419,7 @@ impl Gui {
             ui.radio_value(same, SameName::AddVersion, if has_slot { format!("Set up version {slot} again from this") }
                                                        else { format!("Add it as a new version, {slot}, ready beside the others: its own prefix, saves, settings and logs") });
             if *same == SameName::AddVersion && !has_slot {
-                ui.weak("A new version is set up once, now, in a prefix of its own (a few hundred MB), so it starts without any setup.");
+                ui.dim("A new version is set up once, now, in a prefix of its own (a few hundred MB), so it starts without any setup.");
             }
         }
         if existing.is_empty() || matches!(*same, SameName::Replace(i) if existing.get(i).map(|a| a.home.is_none()).unwrap_or(true)) {
@@ -449,10 +450,10 @@ impl Gui {
                     None => format!("{} {}", f.info.display_name, f.info.version),
                 };
                 super::check(ui, on, label);
-                ui.add(egui::Label::new(RichText::new(f.dir.display().to_string()).color(Color32::GRAY).size(11.5)).truncate());
+                ui.add(egui::Label::new(RichText::new(f.dir.display().to_string()).color(super::theme::dim(ui)).size(11.5)).truncate());
             }
         }));
-        ui.weak("Another version of an app set up is added beside it, ready to play, with its own saves.");
+        ui.dim("Another version of an app set up is added beside it, ready to play, with its own saves.");
         super::check(ui, launcher, "Add launchers to the applications menu and the desktop");
         ui.add_space(8.0);
         ui.horizontal(|ui| {
@@ -525,7 +526,7 @@ impl Gui {
                 ui.colored_label(super::theme::warn(ui), "That prefix exists already: the installer runs in it as it is.");
             }
             super::check(ui, launcher, "Add a launcher to the applications menu and the desktop");
-            ui.weak("The installer opens in its own window. Install to its suggested folder; the game is found afterwards.");
+            ui.dim("The installer opens in its own window. Install to its suggested folder; the game is found afterwards.");
         }
         ui.add_space(8.0);
         ui.horizontal(|ui| {
@@ -580,11 +581,11 @@ impl Gui {
             let n = inst.candidates.len();
             for (i, c) in inst.candidates.iter().enumerate() {
                 ui.radio_value(choice, i, format!("{} {} (from {})", c.info.display_name, c.info.version, c.how));
-                ui.add(egui::Label::new(RichText::new(c.dir.display().to_string()).color(Color32::GRAY).size(11.5)).truncate());
+                ui.add(egui::Label::new(RichText::new(c.dir.display().to_string()).color(super::theme::dim(ui)).size(11.5)).truncate());
             }
             for (i, p) in inst.programs.iter().enumerate() {
                 ui.radio_value(choice, n + i, format!("{} (a Windows game, from {})", p.name, p.how));
-                ui.add(egui::Label::new(RichText::new(p.exe.display().to_string()).color(Color32::GRAY).size(11.5)).truncate());
+                ui.add(egui::Label::new(RichText::new(p.exe.display().to_string()).color(super::theme::dim(ui)).size(11.5)).truncate());
             }
         }
         ui.add_space(8.0);
@@ -633,7 +634,7 @@ impl Gui {
         ui.label("Removes what wine-pogue set up for it: its links in the prefix, its registrations, launchers, settings, and the copies it unpacked from package files.");
         if let Some(src) = &app.source {
             if prefix.is_none() && !src.starts_with(paths::uwp_data()) {
-                ui.label(RichText::new(format!("Its files in {} are left alone.", src.display())).color(Color32::GRAY));
+                ui.label(RichText::new(format!("Its files in {} are left alone.", src.display())).color(super::theme::dim(ui)));
             }
         }
         let versions = if app.home.is_some() { 1 } else { app.versions.len() };
@@ -641,7 +642,7 @@ impl Gui {
         if let Some((p, created)) = &prefix {
             let size = self.sizes.get(p).map(util::human_size).unwrap_or_else(|| "counting…".into());
             super::check(ui, delete_prefix, format!("Also delete the game's own prefix, with its files ({size})"));
-            ui.add(egui::Label::new(RichText::new(p.display().to_string()).color(Color32::GRAY).size(11.5)).truncate());
+            ui.add(egui::Label::new(RichText::new(p.display().to_string()).color(super::theme::dim(ui)).size(11.5)).truncate());
             if !created && *delete_prefix {
                 ui.colored_label(super::theme::warn(ui), "Pogue didn't make this prefix (Lutris may have): anything else installed in it goes too.");
             }
@@ -695,7 +696,7 @@ impl Gui {
 
     fn file_types_settings(&mut self, ui: &mut egui::Ui) {
         ui.label(RichText::new("File types and links").bold());
-        ui.weak("Games that open files or links (a save file, a game's own link scheme) can be the desktop's app for them.");
+        ui.dim("Games that open files or links (a save file, a game's own link scheme) can be the desktop's app for them.");
         let before = self.settings.register_file_types;
         super::check(ui, &mut self.settings.register_file_types, "Open them with their apps from the desktop");
         if before != self.settings.register_file_types {
@@ -703,14 +704,16 @@ impl Gui {
             self.apply_file_types();
         }
         if self.handled.is_empty() {
-            ui.weak("None of your apps declares file types or links.");
+            ui.dim("None of your apps declares file types or links.");
             return;
         }
-        ui.weak("What each app's manifest says it opens. The app starts with the file or link, as it does on Windows.");
+        ui.dim("What each app's manifest says it opens. The app starts with the file or link, as it does on Windows.");
         let handled = self.handled.clone();
         let known = self.known_types.clone();
         let mut changed = false;
-        egui::ScrollArea::vertical().drag_to_scroll(false).max_height(170.0).id_salt("filetypes").show(ui, |ui| super::in_view(ui, |ui| {
+        // the list takes the rest of the section's height (the settings' own scroll area is its clip)
+        let rest = (ui.clip_rect().bottom() - ui.cursor().top() - 14.0).max(170.0);
+        egui::ScrollArea::vertical().drag_to_scroll(false).max_height(rest).auto_shrink([false, true]).id_salt("filetypes").show(ui, |ui| super::in_view(ui, |ui| {
             egui::Grid::new("filetypes_grid").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
                 for (key, h) in &handled {
                     let name = if crate::assoc::is_scheme(key) { format!("{key}//") } else { key.clone() };
@@ -742,7 +745,7 @@ impl Gui {
 
     fn sources_settings(&mut self, ui: &mut egui::Ui) {
         ui.label(RichText::new("Games from other launchers").bold());
-        ui.weak("Tick a launcher to show the games it has installed in the library, kept up to date by themselves. They start through the launcher, without its window.");
+        ui.dim("Tick a launcher to show the games it has installed in the library, kept up to date by themselves. They start through the launcher, without its window.");
         let mut changed = false;
         ui.horizontal_wrapped(|ui| {
             for s in crate::others::Source::LAUNCHERS {
@@ -838,7 +841,7 @@ impl Gui {
             if ui.button(RichText::new("Done").bold()).clicked() {
                 return self.settings_done(custom, use_custom);
             }
-            ui.weak("Shoulder buttons or Ctrl+Tab: another section");
+            ui.dim("Shoulder buttons or Ctrl+Tab: another section");
             Outcome::Keep
         }).inner
     }
@@ -867,21 +870,30 @@ impl Gui {
         super::check(ui, &mut self.settings.fullscreen_games, "Start games fullscreen while Pogue is fullscreen")
             .on_hover_text("Whatever a game's own \"Run in a window\" says. Menu launchers and Steam still use the game's own setting.");
         ui.add_space(6.0);
+        ui.label(RichText::new("Problem reports").bold());
+        if super::check(ui, &mut self.settings.auto_submit_reports, "Send crash reports to the developer automatically")
+            .on_hover_text("When a game crashes or fails to start, its report (the versions, your system and GPU, the end of its log and \
+                            any backtrace) is sent at once instead of offered with a \"Submit Crash Report\" button.").changed() {
+            self.settings.save();
+        }
+        ui.add_space(6.0);
         self.sources_settings(ui);
     }
 
     /// The offline Xbox player every game sees: name, picture, and what games may do (parental controls).
     fn xbox_settings(&mut self, ui: &mut egui::Ui) {
-        ui.weak("Games see you signed in to Xbox Live as this player. Nothing reaches Microsoft: wine-pogue answers for Xbox Live itself. Used from each game's next start.");
+        ui.dim("Games see you signed in to Xbox Live as this player. Nothing reaches Microsoft: wine-pogue answers for Xbox Live itself. Used from each game's next start.");
         ui.label(RichText::new("Gamertag").bold());
         ui.horizontal(|ui| {
+            let h = ui.spacing().interact_size.y + 4.0;
             let r = ui.add(egui::TextEdit::singleline(&mut self.settings.gamertag).desired_width(260.0).char_limit(15)
+                .min_size(egui::vec2(0.0, h)).margin(egui::Margin::symmetric(8, 7)).vertical_align(egui::Align::Center)
                 .hint_text(crate::util::default_gamertag()));
             super::text_nav(ui, &r, &self.settings.gamertag);
             if r.lost_focus() {
                 self.settings.save();
             }
-            ui.weak("Empty: your first name");
+            ui.dim("Empty: your first name");
         });
         ui.label(RichText::new("Profile picture").bold());
         ui.horizontal(|ui| {
@@ -900,12 +912,12 @@ impl Gui {
                     }
                     self.settings.save();
                 }
-                ui.weak(if self.settings.gamerpic.is_some() { "Your picture, made square." } else { "Pogue's logo, until you choose one." });
+                ui.dim(if self.settings.gamerpic.is_some() { "Your picture, made square." } else { "Pogue's logo, until you choose one." });
             });
         });
         ui.add_space(6.0);
         ui.label(RichText::new("Parental controls").bold());
-        ui.weak("What games may do online. Games that check Xbox Live's privileges (most do) follow these: switched off, they act as for a child's account.");
+        ui.dim("What games may do online. Games that check Xbox Live's privileges (most do) follow these: switched off, they act as for a child's account.");
         for p in crate::settings::PRIVILEGES {
             let mut allowed = !self.settings.denied.iter().any(|d| d == p.key);
             if super::check(ui, &mut allowed, p.label).on_hover_text(p.about).changed() {
@@ -931,10 +943,10 @@ impl Gui {
     fn update_settings(&mut self, ui: &mut egui::Ui) {
         ui.label(RichText::new("Pogue").bold());
         super::check(ui, &mut self.settings.auto_update_self, "Install new versions of Pogue and restart into them");
-        ui.weak("Off: you're asked first. Updates are looked for when Pogue (or a game from its launchers) starts.");
+        ui.dim("Off: you're asked first. Updates are looked for when Pogue (or a game from its launchers) starts.");
         ui.label(RichText::new("wine-pogue").bold());
         if crate::runtime::custom_dir(&self.settings).is_some() {
-            ui.weak("Your own wine-pogue folder is in use (the wine-pogue section): Pogue never updates it.");
+            ui.dim("Your own wine-pogue folder is in use (the Runner section): Pogue never updates it.");
         }
         super::check(ui, &mut self.settings.auto_update_runtime, "Install wine-pogue updates automatically")
             .on_hover_text("New releases download in the background and are put in place once no game is running.");
@@ -959,8 +971,24 @@ impl Gui {
     }
 
     fn about_settings(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new("Pogue").bold());
-        ui.label(format!("Version {}", selfinstall::VERSION));
+        ui.horizontal(|ui| {
+            let (r, _) = ui.allocate_exact_size(egui::vec2(88.0, 88.0), egui::Sense::hover());
+            egui::Image::new(egui::load::SizedTexture::new(self.logo.id(), egui::vec2(88.0, 88.0))).paint_at(ui, r);
+            ui.add_space(8.0);
+            ui.vertical(|ui| {
+                ui.add_space(10.0);
+                ui.label(RichText::new("Pogue").title().size(24.0));
+                ui.label(format!("Version {}", selfinstall::VERSION));
+                ui.dim("by Geoff Woollams");
+            });
+        });
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            ui.hyperlink_to("Pogue on GitHub", "https://github.com/geoffwoollams/pogue");
+            ui.dim("·");
+            ui.hyperlink_to("wine-pogue on GitHub", "https://github.com/geoffwoollams/wine-pogue");
+        });
+        ui.add_space(4.0);
         ui.label(format!("wine-pogue: {} ({})", self.rt_version.clone().unwrap_or_else(|| "not installed".into()), self.rt.dir.display()));
         ui.horizontal(|ui| {
             if selfinstall::is_installed() {
@@ -980,7 +1008,7 @@ impl Gui {
         ui.radio_value(use_custom, false, "Runners downloaded by Pogue");
         ui.add_enabled_ui(!*use_custom, |ui| {
             ui.indent("runners", |ui| {
-                ui.weak("Games run on the default runner unless one is chosen for them (a game's Options).");
+                ui.dim("Games run on the default runner unless one is chosen for them (a game's Options).");
                 let busy: Vec<String> = self.jobs.list.iter()
                     .filter(|j| matches!(j.state, crate::jobs::JobState::Queued | crate::jobs::JobState::Running))
                     .map(|j| j.title.clone()).collect();
@@ -994,14 +1022,14 @@ impl Gui {
                         }
                         let downloading = busy.contains(&super::download_title(k)) || self.runtime_job.is_some() || self.bg_runtime_job.is_some();
                         if rt.installed() {
-                            ui.weak(rt.installed_tag().unwrap_or_default());
+                            ui.dim(rt.installed_tag().unwrap_or_default());
                             if self.settings.default_runner != k && ui.small_button("Remove").on_hover_text(format!("Delete {} ({}). Games set to it use the default.", k.asset_name(), rt.dir.display())).clicked() {
                                 if let Err(e) = runtime::remove(k) {
                                     self.banner(Level::Error, e);
                                 }
                             }
                         } else if downloading {
-                            ui.weak("downloading…");
+                            ui.dim("downloading…");
                         } else if ui.small_button("Download").on_hover_text(k.about()).clicked() {
                             self.download_runner(k);
                         }
