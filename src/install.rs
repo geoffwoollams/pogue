@@ -198,7 +198,7 @@ pub fn prepare_home(home: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// Set up a package file or folder (uwp.rs: what wine-uwp's setup-prefix.sh did).
+/// Set up a package file or folder (uwp.rs: what wine-pogue's setup-prefix.sh did).
 pub fn setup(ctx: &Ctx, rt: &Runtime, path: &Path, name: &str, slot: Option<String>, home: Option<PathBuf>, launcher: bool,
              frameworks: Option<PathBuf>) -> Result<String, String> {
     ctx.step(format!("Setting up {}", path.file_name().unwrap_or_default().to_string_lossy()));
@@ -229,7 +229,7 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, path: &Path, name: &str, slot: Option<Stri
 }
 
 /// Move a version kept apart the old way (a slot of the first one, set up again on every switch) into one of its own that
-/// is ready to play: its package folder (when wine-uwp unpacked it) and saves move with it, so nothing is lost.
+/// is ready to play: its package folder (when wine-pogue unpacked it) and saves move with it, so nothing is lost.
 pub fn migrate_version(ctx: &Ctx, rt: &Runtime, name: &str, slot: &str, source: &Path) -> Result<(), String> {
     let old = paths::uwp_data().join("versions").join(name).join(slot);
     let home = paths::version_home(name, slot);

@@ -74,7 +74,7 @@ impl Gui {
         };
         let prefix = in_prefix.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| new_prefix_for(&title));
         self.dialog = Some(Dialog::AddWindows(WinForm { path: path.clone(), kind, title, prefix, programs: vec![path], choice: 0,
-                                                        runner: Runner::WineUwp, launcher: self.settings.install_launcher, in_prefix }));
+                                                        runner: Runner::WinePogue, launcher: self.settings.install_launcher, in_prefix }));
     }
 
     /// Offer a folder a Windows game is installed in.
@@ -87,22 +87,22 @@ impl Gui {
         let title = dir.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| wingames::title_from_exe(&programs[0]));
         let prefix = in_prefix.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| new_prefix_for(&title));
         self.dialog = Some(Dialog::AddWindows(WinForm { path: dir, kind: WinKind::Folder, title, prefix, programs, choice: 0,
-                                                        runner: Runner::WineUwp, launcher: self.settings.install_launcher, in_prefix }));
+                                                        runner: Runner::WinePogue, launcher: self.settings.install_launcher, in_prefix }));
         true
     }
 
     fn runner_choice(ui: &mut egui::Ui, runner: &mut Runner) {
         let umu = wingames::umu().is_some();
-        if !umu && *runner == Runner::WineUwp {
+        if !umu && *runner == Runner::WinePogue {
             return;
         }
         ui.horizontal(|ui| {
             ui.label("Run it with");
             egui::ComboBox::from_id_salt("runner").selected_text(runner.label()).width(200.0).show_ui(ui, |ui| {
-                ui.selectable_value(runner, Runner::WineUwp, Runner::WineUwp.label());
+                ui.selectable_value(runner, Runner::WinePogue, Runner::WinePogue.label());
                 ui.add_enabled_ui(umu, |ui| { ui.selectable_value(runner, Runner::Umu, Runner::Umu.label()); });
             });
-        }).response.on_hover_text("wine-uwp's Wine comes with Pogue, with DXVK and vkd3d-proton for Direct3D 10 to 12. \
+        }).response.on_hover_text("wine-pogue's Wine comes with Pogue, with DXVK and vkd3d-proton for Direct3D 10 to 12. \
                                    Proton (through umu-run, which Lutris has) suits some games better; it downloads itself the first time.");
     }
 
@@ -169,7 +169,7 @@ impl Gui {
         ui.add_space(8.0);
         let can = self.rt.installed() || f.runner == Runner::Umu;
         if !can {
-            ui.colored_label(super::theme::warn(ui), "wine-uwp is still being set up: this works once it's ready.");
+            ui.colored_label(super::theme::warn(ui), "wine-pogue is still being set up: this works once it's ready.");
         }
         ui.horizontal(|ui| {
             let go = if f.kind == WinKind::Installer { "Run the installer" } else { "Add it" };

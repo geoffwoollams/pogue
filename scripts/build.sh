@@ -4,7 +4,7 @@
 #        scripts/build.sh test                     run the tests in the container
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-IMAGE=wine-uwp-gui-build
+IMAGE=pogue-build
 docker image inspect "$IMAGE" >/dev/null 2>&1 || docker build -t "$IMAGE" "$REPO/docker"
 mkdir -p "$REPO/.cargo-cache"
 args=("$@")

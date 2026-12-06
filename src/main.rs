@@ -1,4 +1,4 @@
-//! Pogue: a game library for UWP (Microsoft Store) apps run with wine-uwp.
+//! Pogue: a game library for UWP (Microsoft Store) apps run with wine-pogue.
 mod apps;
 mod appx;
 mod deps;
@@ -15,6 +15,7 @@ mod manifest;
 mod assoc;
 mod jobs;
 mod lnk;
+mod migrate;
 mod others;
 mod paths;
 mod peicon;
@@ -35,27 +36,30 @@ mod yaml;
 
 use std::path::PathBuf;
 
-const HELP: &str = "Pogue (wine-uwp-gui) — install and play UWP apps and games with wine-uwp
+const HELP: &str = "Pogue — install and play UWP apps and games with wine-pogue
 
 Usage:
-  wine-uwp-gui [FILE...]           open the library; package files, folders and ISOs given are offered for install
-  wine-uwp-gui --run PACKAGE-NAME  start an app set up with wine-uwp, keeping its play time (what launchers and
-                                   Steam shortcuts run); or a game from elsewhere by its id (steam:<appid>,
-                                   lutris:<slug>, heroic:..., bottles:..., win:<id>)
-  wine-uwp-gui --stop PACKAGE-NAME stop a game started with --run, as the library's Stop does: it is killed if it
-                                   hasn't closed after 10 seconds
-  wine-uwp-gui --install-self      add Pogue to the applications menu (Games) and open package files with it
-  wine-uwp-gui --uninstall-self    remove it from the menu again (games and wine-uwp stay)
-  wine-uwp-gui --update-wine-uwp   install or update the wine-uwp runners now, in the terminal
-  wine-uwp-gui --export PACKAGE-NAME[@VERSION] FOLDER [--no-saves] [--block-net | --allow-net]
-                                   copy an app into FOLDER/<title>/ to run without Pogue (start.sh, game.conf),
-                                   with its saves unless --no-saves, the network as the app has it unless told
-  wine-uwp-gui --export-appx PACKAGE-NAME[@VERSION] FILE.appx [--no-frameworks]
-                                   pack an app into one unsigned .appx again, with the frameworks it uses in redist/
-  wine-uwp-gui --version
+  pogue [FILE...]              open the library; package files, folders and ISOs given are offered for install
+  pogue --run PACKAGE-NAME     start an app set up with wine-pogue, keeping its play time (what launchers and
+                               Steam shortcuts run); or a game from elsewhere by its id (steam:<appid>,
+                               lutris:<slug>, heroic:..., bottles:..., win:<id>)
+  pogue --stop PACKAGE-NAME    stop a game started with --run, as the library's Stop does: it is killed if it
+                               hasn't closed after 10 seconds
+  pogue --install-self         add Pogue to the applications menu (Games) and open package files with it
+  pogue --uninstall-self       remove it from the menu again (games and wine-pogue stay)
+  pogue --update-wine-pogue    install or update the wine-pogue runners now, in the terminal
+  pogue --export PACKAGE-NAME[@VERSION] FOLDER [--no-saves] [--block-net | --allow-net]
+                               copy an app into FOLDER/<title>/ to run without Pogue (start.sh, game.conf),
+                               with its saves unless --no-saves, the network as the app has it unless told
+  pogue --export-appx PACKAGE-NAME[@VERSION] FILE.appx [--no-frameworks]
+                               pack an app into one unsigned .appx again, with the frameworks it uses in redist/
+  pogue --version
 ";
 
 fn main() {
+    if !std::env::args().skip(1).any(|a| a == "--version" || a == "-V" || a == "--help" || a == "-h") {
+        migrate::run();
+    }
     let mut args = std::env::args().skip(1);
     let mut files = Vec::new();
     while let Some(a) = args.next() {
@@ -76,7 +80,7 @@ fn main() {
                 std::process::exit(run_mode::main(&pkg, from_gui, open));
             }
             "--version" | "-V" => {
-                println!("wine-uwp-gui {}", selfinstall::VERSION);
+                println!("pogue {}", selfinstall::VERSION);
                 return;
             }
             "--help" | "-h" => {
@@ -86,7 +90,7 @@ fn main() {
             "--stop" => {
                 // stop a game as the library's Stop does (and kill it if it doesn't close), then return
                 let Some(key) = args.next() else {
-                    eprintln!("usage: wine-uwp-gui --stop <package name>");
+                    eprintln!("usage: pogue --stop <package name>");
                     std::process::exit(2);
                 };
                 if !play::stop_and_wait(&key) {
@@ -262,7 +266,7 @@ fn main() {
                 std::process::exit(job_in_terminal(jobs));
             }
             "--test-stage-dev" => {
-                // for testing: make the runner of the wine-uwp checkout in WINE_UWP_DIR again if its build is newer, in
+                // for testing: make the runner of the wine-pogue checkout in WINE_UWP_DIR again if its build is newer, in
                 // the background (as the library does) with POGUE_TEST_BACKGROUND set
                 let rt = runtime::Runtime::current(&settings::Settings::load());
                 let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
@@ -273,7 +277,7 @@ fn main() {
                 }
                 std::process::exit(job_in_terminal(jobs));
             }
-            "--update-wine-uwp" => std::process::exit(update_runtime_cli()),
+            "--update-wine-pogue" | "--update-wine-uwp" => std::process::exit(update_runtime_cli()),
             "--export" => {
                 let rest: Vec<String> = args.by_ref().collect();
                 let (flags, pos): (Vec<&String>, Vec<&String>) = rest.iter().partition(|a| a.starts_with("--"));
@@ -290,7 +294,7 @@ fn main() {
                     }
                 }
                 let [id, dir] = pos.as_slice() else {
-                    eprintln!("usage: wine-uwp-gui --export PACKAGE-NAME[@VERSION] FOLDER [--no-saves] [--block-net | --allow-net]");
+                    eprintln!("usage: pogue --export PACKAGE-NAME[@VERSION] FOLDER [--no-saves] [--block-net | --allow-net]");
                     std::process::exit(2);
                 };
                 std::process::exit(export_cli(id, &PathBuf::from(dir), saves, block));
@@ -303,7 +307,7 @@ fn main() {
                     std::process::exit(2);
                 }
                 let [id, file] = pos.as_slice() else {
-                    eprintln!("usage: wine-uwp-gui --export-appx PACKAGE-NAME[@VERSION] FILE.appx [--no-frameworks]");
+                    eprintln!("usage: pogue --export-appx PACKAGE-NAME[@VERSION] FILE.appx [--no-frameworks]");
                     std::process::exit(2);
                 };
                 std::process::exit(export_appx_cli(id, &PathBuf::from(file), flags.is_empty()));
@@ -335,12 +339,12 @@ fn main() {
     }
 }
 
-/// --update-wine-uwp: the runners installed (the default one when none is) brought up to date, with the output on the
+/// --update-wine-pogue: the runners installed (the default one when none is) brought up to date, with the output on the
 /// terminal.
 fn update_runtime_cli() -> i32 {
     let settings = settings::Settings::load();
     if let Some(d) = runtime::custom_dir(&settings) {
-        eprintln!("error: wine-uwp is a folder of your own ({}): update it yourself", d.display());
+        eprintln!("error: wine-pogue is a folder of your own ({}): update it yourself", d.display());
         return 1;
     }
     let rel = match github::newest_release(runtime::REPO) {
@@ -352,11 +356,11 @@ fn update_runtime_cli() -> i32 {
     };
     let kinds = runtime::outdated(&settings, &rel);
     if kinds.is_empty() {
-        println!("The wine-uwp runners installed are the latest, {}", rel.tag_name);
+        println!("The wine-pogue runners installed are the latest, {}", rel.tag_name);
         return 0;
     }
     let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
-    jobs.queue(format!("wine-uwp {}", rel.tag_name), move |ctx| {
+    jobs.queue(format!("wine-pogue {}", rel.tag_name), move |ctx| {
         let mut done = Vec::new();
         for k in kinds {
             done.push(runtime::install(ctx, k, &rel)?);

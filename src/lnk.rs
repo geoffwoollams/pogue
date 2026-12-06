@@ -190,7 +190,7 @@ mod tests {
 
     #[test]
     fn made_by_wine() {
-        // shortcuts made by a 32-bit installer (IShellLink) in a wine-uwp prefix
+        // shortcuts made by a 32-bit installer (IShellLink) in a wine-pogue prefix
         let game = parse(include_bytes!("testdata/game.lnk")).unwrap();
         assert_eq!(game.target.as_deref().map(|t| t.to_lowercase()),
                    Some("c:\\program files (x86)\\test studio\\iso test game\\content\\test.exe".into()));

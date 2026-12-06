@@ -1,5 +1,5 @@
 //! "Add to Steam": a non-Steam game shortcut in Steam's shortcuts.vdf (binary VDF) for each Steam user on this PC,
-//! starting `wine-uwp-gui --run <package>`, with the app's artwork. Steam rewrites the file when it exits, so changes
+//! starting `pogue --run <package>`, with the app's artwork. Steam rewrites the file when it exits, so changes
 //! are only made while Steam is closed.
 use crate::apps::App;
 use crate::{paths, util};
@@ -154,7 +154,58 @@ fn is_ours(entry: &Value, app: &App) -> bool {
     let Value::Map(m) = entry else { return false };
     let exe = match get(m, "Exe") { Some(Value::Str(s)) => s.clone(), _ => return false };
     let opts = match get(m, "LaunchOptions") { Some(Value::Str(s)) => s.clone(), _ => String::new() };
-    exe.contains("wine-uwp-gui") && opts.trim() == launch_options(app)
+    is_pogue_exe(&exe) && opts.trim() == launch_options(app)
+}
+
+/// Is a shortcut's Exe (quoted) Pogue: pogue, pogue-x86_64, or its name before 0.5, wine-uwp-gui[-x86_64]?
+fn is_pogue_exe(exe: &str) -> bool {
+    let name = Path::new(exe.trim().trim_matches('"')).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    name.starts_with("pogue") || name.starts_with("wine-uwp-gui")
+}
+
+/// Pogue's shortcuts from before 0.5 start wine-uwp-gui: point them at Pogue now, keeping their appid (Steam names
+/// the artwork and keeps the play time by it). false while Steam is running (it rewrites the file when it exits).
+pub fn migrate_shortcuts() -> bool {
+    if steam_running() {
+        return false;
+    }
+    let exe = util::desktop_quote(&paths::launcher_exe().to_string_lossy());
+    let (old_data, new_data) = (format!("{}/", paths::data_home().join("wine-uwp-gui").display()), format!("{}/", paths::gui_data().display()));
+    for c in user_configs() {
+        let file = c.join("shortcuts.vdf");
+        let mut list = entries(&file);
+        if migrate_entries(&mut list, &exe, &old_data, &new_data) {
+            let _ = std::fs::copy(&file, file.with_extension("vdf.pogue.bak"));
+            if util::write_atomic(&file, &serialize(&[("shortcuts".into(), Value::Map(list))])).is_err() {
+                return false;
+            }
+        }
+    }
+    true
+}
+
+/// Point the shortcuts that start wine-uwp-gui at `exe`, and their icons from `old_data` to `new_data`; everything
+/// else (appid, name, launch options, artwork) stays. Whether any changed.
+fn migrate_entries(list: &mut [(String, Value)], exe: &str, old_data: &str, new_data: &str) -> bool {
+    let mut changed = false;
+    for (_, e) in list.iter_mut() {
+        let Value::Map(m) = e else { continue };
+        let old = matches!(m.iter().find(|(k, _)| k.eq_ignore_ascii_case("Exe")), Some((_, Value::Str(s))) if s.contains("wine-uwp-gui"));
+        if !old {
+            continue;
+        }
+        for (k, v) in m.iter_mut() {
+            if let Value::Str(s) = v {
+                if k.eq_ignore_ascii_case("Exe") {
+                    *s = exe.to_string();
+                } else if k.eq_ignore_ascii_case("icon") {
+                    *s = s.replace(old_data, new_data);
+                }
+            }
+        }
+        changed = true;
+    }
+    changed
 }
 
 /// Is the app in Steam (for any user)?
@@ -210,7 +261,7 @@ pub fn add(app: &App) -> Result<usize, String> {
             *k = i.to_string();
         }
         if file.exists() {
-            let _ = std::fs::copy(&file, file.with_extension("vdf.wine-uwp-gui.bak"));
+            let _ = std::fs::copy(&file, file.with_extension("vdf.pogue.bak"));
         }
         util::write_atomic(&file, &serialize(&[("shortcuts".into(), Value::Map(list))])).map_err(|e| format!("{}: {e}", file.display()))?;
         // artwork: the wide tile as the header and hero, the square tile as the logo
@@ -252,6 +303,23 @@ pub fn remove(app: &App) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn migrated_shortcuts() {
+        let entry = |exe: &str| Value::Map(vec![("appid".into(), Value::Int(0x8123_4567)), ("AppName".into(), Value::Str("Halo Wars 2".into())),
+            ("Exe".into(), Value::Str(exe.into())), ("icon".into(), Value::Str("/h/.local/share/wine-uwp-gui/icons/x.png".into())),
+            ("LaunchOptions".into(), Value::Str("--run X".into()))]);
+        let mut list = vec![("0".into(), entry("\"/h/.local/share/wine-uwp-gui/bin/wine-uwp-gui\"")), ("1".into(), entry("\"/usr/bin/other\""))];
+        assert!(migrate_entries(&mut list, "\"/h/.local/share/pogue/bin/pogue\"", "/h/.local/share/wine-uwp-gui/", "/h/.local/share/pogue/"));
+        let Value::Map(m) = &list[0].1 else { panic!() };
+        assert_eq!(get(m, "Exe"), Some(&Value::Str("\"/h/.local/share/pogue/bin/pogue\"".into())));
+        assert_eq!(get(m, "icon"), Some(&Value::Str("/h/.local/share/pogue/icons/x.png".into())));
+        assert_eq!(get(m, "appid"), Some(&Value::Int(0x8123_4567)));
+        assert_eq!(get(m, "LaunchOptions"), Some(&Value::Str("--run X".into())));
+        let Value::Map(o) = &list[1].1 else { panic!() };
+        assert_eq!(get(o, "Exe"), Some(&Value::Str("\"/usr/bin/other\"".into())));
+        assert!(!migrate_entries(&mut list, "x", "a", "b"));
+    }
 
     #[test]
     fn round_trip() {

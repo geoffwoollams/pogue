@@ -1,4 +1,4 @@
-//! The apps wine-uwp has set up (uwp.rs reads them as wine-uwp's list-apps.sh --json did), and their per-user settings
+//! The apps wine-pogue has set up (uwp.rs reads them as wine-pogue's list-apps.sh --json did), and their per-user settings
 //! files.
 use crate::runtime::{RunnerKind, Runtime};
 use crate::{paths, util};
@@ -42,7 +42,7 @@ pub struct App {
     pub launcher: Option<PathBuf>,
     pub settings_file: PathBuf,
     pub versions: Vec<Version>,
-    /// For a version kept ready beside the first: its own wine-uwp data folder (UWP_DATA_DIR), with its own prefix.
+    /// For a version kept ready beside the first: its own wine-pogue data folder (UWP_DATA_DIR), with its own prefix.
     #[serde(skip)]
     pub home: Option<PathBuf>,
     /// Set when the app's folder or manifest can't be read (its package folder was moved or deleted).
@@ -70,7 +70,7 @@ impl App {
     pub fn broken(&self) -> bool {
         self.error.is_some()
     }
-    /// A UWP app set up with wine-uwp (not a game from another launcher, nor a plain Windows game).
+    /// A UWP app set up with wine-pogue (not a game from another launcher, nor a plain Windows game).
     pub fn is_uwp(&self) -> bool {
         self.other.is_none()
     }
@@ -164,7 +164,7 @@ pub fn latest_log(logs: &Path, app: &App) -> Option<(PathBuf, Option<PathBuf>)> 
     Some((log, crash))
 }
 
-/// Settings for one app (version), kept in its wine-uwp settings file (read before every start, from the library,
+/// Settings for one app (version), kept in its wine-pogue settings file (read before every start, from the library,
 /// launchers and Steam alike).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct AppOptions {
@@ -176,7 +176,7 @@ pub struct AppOptions {
     pub offline: bool,
     /// No network beyond this computer at all (WINE_UWP_BLOCK_NET).
     pub block_net: bool,
-    /// What wine-uwp's defaults for the app set for these two: the file only records a choice that differs.
+    /// What wine-pogue's defaults for the app set for these two: the file only records a choice that differs.
     pub offline_default: bool,
     pub block_net_default: bool,
     /// Other variables, one NAME=value per line.
@@ -205,7 +205,7 @@ impl AppOptions {
         Self::load_with_defaults(file, false, false)
     }
 
-    /// The options in an app's settings file, with offline and network blocking as wine-uwp's defaults for the app set
+    /// The options in an app's settings file, with offline and network blocking as wine-pogue's defaults for the app set
     /// them when the file doesn't say.
     pub fn load_with_defaults(file: &Path, offline_default: bool, block_net_default: bool) -> Self {
         let mut o = AppOptions { offline: offline_default, block_net: block_net_default, offline_default, block_net_default, ..Default::default() };
@@ -303,7 +303,7 @@ impl AppOptions {
             }
         }
         if out.len() == 1 {
-            // nothing set: no file, so wine-uwp's defaults for the app apply alone
+            // nothing set: no file, so wine-pogue's defaults for the app apply alone
             return match std::fs::remove_file(file) {
                 Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
                 _ => Ok(()),

@@ -1,5 +1,5 @@
 //! "Export as standalone": one app (version) copied into a folder of its own that runs without Pogue or a
-//! wine-uwp install, and can be moved or copied to another computer:
+//! wine-pogue install, and can be moved or copied to another computer:
 //!
 //! ```text
 //! <Title>/
@@ -7,7 +7,7 @@
 //!   game.conf    its options, add-ons and fixes (from the app's defaults, its conf and its settings file)
 //!   icon.png
 //!   prefix/      a prefix with only this game in it: its files, frameworks, saves and settings
-//!   wine-uwp/    Wine (the wine-uwp runner the game uses), its licences and source information
+//!   wine-pogue/    Wine (the wine-pogue runner the game uses), its licences and source information
 //! ```
 //!
 //! Nothing in it is a symlink. The package's files and the frameworks C:\UWP\<package> links to are copied in as real
@@ -45,8 +45,8 @@ pub struct Request {
     pub block_net: Option<bool>,
 }
 
-/// The shell an app's start runs first, for what a list of variables can't do (wine-uwp's apps/<package>.conf: Minecraft's
-/// player name in its options.txt). The runners don't carry these files, so Pogue has its own copies; a wine-uwp
+/// The shell an app's start runs first, for what a list of variables can't do (wine-pogue's apps/<package>.conf: Minecraft's
+/// player name in its options.txt). The runners don't carry these files, so Pogue has its own copies; a wine-pogue
 /// checkout's own apps/ wins.
 const BUILTIN_CONFS: &[(&str, &str)] = &[("Microsoft.MinecraftUWP", include_str!("fixes/Microsoft.MinecraftUWP.conf"))];
 
@@ -62,7 +62,7 @@ pub fn conf_vars(rt: &Runtime, name: &str) -> BTreeMap<String, String> {
     conf_text(rt, name).and_then(|t| eval_conf_text(&t).ok()).unwrap_or_default()
 }
 
-/// The variables in wine-uwp's apps/<package>.defaults (none when it has no file). Wine applies them itself, each only
+/// The variables in wine-pogue's apps/<package>.defaults (none when it has no file). Wine applies them itself, each only
 /// when nothing set it before (the conf, the settings file).
 pub fn defaults_vars(rt: &Runtime, name: &str) -> BTreeMap<String, String> {
     parse_defaults(&std::fs::read_to_string(rt.apps_dir().join(format!("{name}.defaults"))).unwrap_or_default())
@@ -79,7 +79,7 @@ pub fn parse_defaults(text: &str) -> BTreeMap<String, String> {
         .collect()
 }
 
-/// Whether wine-uwp makes the app offline and blocks its network when its settings file doesn't say: its
+/// Whether wine-pogue makes the app offline and blocks its network when its settings file doesn't say: its
 /// apps/<package>.conf, then its apps/<package>.defaults for what the conf leaves unset (as a start and Wine apply
 /// them).
 pub fn conf_defaults(conf: &BTreeMap<String, String>, defaults: &BTreeMap<String, String>) -> (bool, bool) {
@@ -87,7 +87,7 @@ pub fn conf_defaults(conf: &BTreeMap<String, String>, defaults: &BTreeMap<String
     (on("WINE_UWP_OFFLINE"), on("WINE_UWP_BLOCK_NET"))
 }
 
-/// An app's options as they apply, wine-uwp's defaults for it included.
+/// An app's options as they apply, wine-pogue's defaults for it included.
 pub fn app_options(rt: &Runtime, app: &App) -> AppOptions {
     let (offline, block) = conf_defaults(&conf_vars(rt, &app.name), &defaults_vars(rt, &app.name));
     AppOptions::load_with_defaults(&app.settings_file, offline, block)
@@ -109,7 +109,7 @@ pub fn run(ctx: &Ctx, rt: &Runtime, req: Request) -> Result<PathBuf, String> {
         return Err(format!("{} is running: close it first", req.title));
     }
     if !rt.installed() {
-        return Err("wine-uwp isn't installed".into());
+        return Err("wine-pogue isn't installed".into());
     }
     rt.stage_dev(ctx)?;
     // a version of a game kept beside others is named with its version, so several can be exported side by side
@@ -252,7 +252,7 @@ impl Plan {
 
     /// Copy (or count) everything: Wine, then the prefix.
     fn copy_all(&self, c: &mut Copier, out: &Path) -> std::io::Result<()> {
-        self.copy_wine(c, &out.join("wine-uwp"))?;
+        self.copy_wine(c, &out.join("wine-pogue"))?;
         self.copy_prefix(c, &out.join("prefix"))
     }
 
@@ -391,7 +391,7 @@ impl Plan {
         if !prefix.join("drive_c").join(format!("uwp-{}.reg", self.name)).is_file() {
             return Ok(());
         }
-        let bin = out.join("wine-uwp/bin");
+        let bin = out.join("wine-pogue/bin");
         let wine = |args: &[&str]| -> Result<(), String> {
             let mut c = Command::new(bin.join("wine"));
             c.args(args)
@@ -717,18 +717,18 @@ fn rename_user_in_reg(reg: &str, from: &str, to: &str) -> String {
 
 /// The same for a conf's text.
 fn eval_conf_text(text: &str) -> Result<BTreeMap<String, String>, String> {
-    let f = std::env::temp_dir().join(format!("wine-uwp-gui-{}-{:?}.conf", std::process::id(), std::thread::current().id()));
+    let f = std::env::temp_dir().join(format!("pogue-{}-{:?}.conf", std::process::id(), std::thread::current().id()));
     std::fs::write(&f, text).map_err(|e| e.to_string())?;
     let r = eval_conf(&f);
     let _ = std::fs::remove_file(&f);
     r
 }
 
-/// The variables wine-uwp's apps/<package>.conf sets, found by running it the way a start does, in an empty
+/// The variables wine-pogue's apps/<package>.conf sets, found by running it the way a start does, in an empty
 /// environment: WINEDLLOVERRIDES it adds to comes out with "@WINEDLLOVERRIDES@" where the value it added to was.
 fn eval_conf(conf: &Path) -> Result<BTreeMap<String, String>, String> {
     let script = r#"env -0 > "$2"; source "$1" >/dev/null 2>&1 </dev/null; env -0 > "$3""#;
-    let tmp = std::env::temp_dir().join(format!("wine-uwp-gui-conf-{}", std::process::id()));
+    let tmp = std::env::temp_dir().join(format!("pogue-conf-{}", std::process::id()));
     std::fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
     let (before, after) = (tmp.join("before"), tmp.join("after"));
     let st = Command::new("bash")
@@ -875,7 +875,7 @@ fn game_conf(info: &GameInfo, conf: &str, conf_vars: &BTreeMap<String, String>, 
     }
     o += ")\n\n";
     o += "# ---- Environment ----\n";
-    o += "# Variables for Wine and the game: what wine-uwp sets for this game, and your own. Add more as export NAME=value.\n";
+    o += "# Variables for Wine and the game: what wine-pogue sets for this game, and your own. Add more as export NAME=value.\n";
     for (k, v) in &vars {
         o += &format!("export {k}={v}\n");
     }

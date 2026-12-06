@@ -3,7 +3,7 @@
 //!
 //! The free ones are reported as owned unless the player turned them off (the settings file's UWP_DLC_OFF); paid ones
 //! are only listed: Wine has no Store client to check a purchase, so they are never turned on, and an add-on typed in
-//! by hand that the catalogue says is paid is left out too. Entries wine-uwp's defaults for the app list are kept as
+//! by hand that the catalogue says is paid is left out too. Entries wine-pogue's defaults for the app list are kept as
 //! they are (hidden add-ons the catalogue doesn't show).
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -94,7 +94,7 @@ pub fn cached(name: &str) -> Option<Catalogue> {
     serde_json::from_slice(&std::fs::read(cache_file(name)).ok()?).ok()
 }
 
-/// What a fetch runs: the game's executable in its prefix, and the Store ID wine-uwp's conf or defaults give it.
+/// What a fetch runs: the game's executable in its prefix, and the Store ID wine-pogue's conf or defaults give it.
 #[derive(Debug, Clone)]
 pub struct Target {
     pub exe: PathBuf,
@@ -103,7 +103,7 @@ pub struct Target {
 }
 
 impl Target {
-    /// The app's executable (its manifest's) in its prefix, with the Store ID wine-uwp's conf or defaults give it.
+    /// The app's executable (its manifest's) in its prefix, with the Store ID wine-pogue's conf or defaults give it.
     pub fn for_app(rt: &Runtime, app: &crate::apps::App) -> Target {
         // the app list knows the executable; a launch (--run) reads it from the manifest
         let exe = app.executable.clone().or_else(|| crate::uwp::package_info(rt, &app.app_dir).ok().map(|(_, e)| e))
@@ -142,7 +142,7 @@ pub fn fetch_if_missing(rt: &Runtime, app: &crate::apps::App) -> Option<Catalogu
     rx.recv_timeout(FIRST_FETCH_WAIT).ok().flatten()
 }
 
-/// Whether the runner's Wine knows `--list-dlc` (wine-uwp's ntdll patch): an older one would start the game instead.
+/// Whether the runner's Wine knows `--list-dlc` (wine-pogue's ntdll patch): an older one would start the game instead.
 pub fn runner_lists_dlc(rt: &Runtime) -> bool {
     let ntdll = rt.wine_bin().parent().map(|r| r.join("lib/wine/x86_64-unix/ntdll.so")).unwrap_or_default();
     std::fs::read(ntdll).map(|b| b.windows(10).any(|w| w == b"--list-dlc")).unwrap_or(false)
@@ -152,7 +152,7 @@ pub fn runner_lists_dlc(rt: &Runtime) -> bool {
 /// starting the game) and cache what it says.
 pub fn fetch(rt: &Runtime, name: &str, target: &Target) -> Result<Catalogue, String> {
     if !runner_lists_dlc(rt) {
-        return Err("this runner can't list add-ons yet: update it to the newest wine-uwp".into());
+        return Err("this runner can't list add-ons yet: update it to the newest wine-pogue".into());
     }
     // never anything but the game's own program: Wine would open a folder in Explorer, or run something else
     if !target.exe.is_file() {
@@ -191,7 +191,7 @@ pub fn fetch(rt: &Runtime, name: &str, target: &Target) -> Result<Catalogue, Str
     Ok(cat)
 }
 
-/// The add-ons a game gets beyond wine-uwp's defaults for it: the free ones not turned off, then the ones typed in by
+/// The add-ons a game gets beyond wine-pogue's defaults for it: the free ones not turned off, then the ones typed in by
 /// hand that the catalogue doesn't say are paid.
 pub fn extra_entries(cat: Option<&Catalogue>, typed: &str, off: &[String]) -> Vec<String> {
     let mut out: Vec<String> = cat.map(|c| c.free_on(off)).unwrap_or_default();
@@ -204,7 +204,7 @@ pub fn extra_entries(cat: Option<&Catalogue>, typed: &str, off: &[String]) -> Ve
     out
 }
 
-/// The whole WINE_APP_STORE_PACKAGES a game starts with: wine-uwp's defaults for it, then `extra_entries`.
+/// The whole WINE_APP_STORE_PACKAGES a game starts with: wine-pogue's defaults for it, then `extra_entries`.
 pub fn merge(defaults: &str, extra: &[String]) -> String {
     let mut out: Vec<String> = Vec::new();
     for e in defaults.split(';').map(str::trim).filter(|e| !e.is_empty()).map(String::from).chain(extra.iter().cloned()) {
@@ -287,7 +287,7 @@ mod tests {
 
     #[test]
     fn reads_uwptool_list_dlc_json() {
-        // wine-uwp's uwptool.py list-dlc 9NBLGGH5WMKM --json, as the Store's catalogue gave it
+        // wine-pogue's uwptool.py list-dlc 9NBLGGH5WMKM --json, as the Store's catalogue gave it
         let c: Catalogue = serde_json::from_str(include_str!("testdata/list-dlc-halo-wars-2.json")).unwrap();
         assert_eq!(c.store_id, "9NBLGGH5WMKM");
         assert_eq!(c.free_on(&[]), vec!["9NBLGGH4TQPB:Pre-Order Leader 1:Durable"]);

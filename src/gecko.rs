@@ -1,5 +1,5 @@
 //! Games that show web pages inside them (web views: WebView, WebView2, the casual games' ads) need Wine Gecko, which
-//! only the wine-uwp-runner-gecko runner has. A game that would use one is offered that runner, once.
+//! only the wine-pogue-runner-gecko runner has. A game that would use one is offered that runner, once.
 use crate::apps::App;
 use std::io::Read;
 use std::path::Path;
