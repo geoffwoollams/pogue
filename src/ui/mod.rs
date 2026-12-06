@@ -196,6 +196,8 @@ pub struct Gui {
     in_steam: HashMap<String, bool>,
     /// The programs (.exe) in each game's package folder, for its Options' "Program to start".
     pub(super) exe_lists: HashMap<PathBuf, Vec<String>>,
+    /// Each package's add-ons from the Store's catalogue (dlc.rs), fetched in the background.
+    pub(super) dlc: crate::dlc::Store,
     /// What each UWP app's manifest says it may do, for its sidebar's Permissions: by its folder.
     pub(super) permissions: HashMap<PathBuf, Vec<crate::manifest::Permission>>,
     runtime_job: Option<(usize, String)>,
@@ -344,6 +346,7 @@ impl Gui {
             win_edit: None,
             in_steam: HashMap::new(),
             exe_lists: HashMap::new(),
+            dlc: Default::default(),
             permissions: HashMap::new(),
             runtime_job: None,
             bg_runtime_job: None,

@@ -815,7 +815,8 @@ fn game_conf(info: &GameInfo, conf: &str, conf_vars: &BTreeMap<String, String>, 
         }
     };
     add_dlc(conf_vars.get("WINE_APP_STORE_PACKAGES").map(String::as_str).unwrap_or(""));
-    add_dlc(&opts.dlc);
+    // the Store's free add-ons not turned off, and the ones typed in that the catalogue doesn't say are paid (dlc.rs)
+    add_dlc(&crate::dlc::extra_entries(crate::dlc::cached(&info.package).as_ref(), &opts.dlc, &opts.dlc_off).join(";"));
     let (offline, block_net) = (opts.offline, opts.block_net);
     let mut gamertag = info.gamertag.clone();
     // the rest: the conf's variables, then the app's own (which win, as the settings file is read last)
