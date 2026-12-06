@@ -74,6 +74,8 @@ pub fn download_title(kind: runtime::RunnerKind) -> String {
 pub enum BannerAction {
     OpenLog(PathBuf),
     OpenCrash(PathBuf),
+    /// Send the crash report on the app's run with this log (crash_report.rs): once, quietly.
+    SubmitReport(Box<App>, PathBuf),
     /// Bring the runners installed up to this release.
     UpdateRuntime(Release),
     RetryChecks,
@@ -917,6 +919,9 @@ impl Gui {
             }
             if let Some(c) = &r.last_crash {
                 actions.push(("View backtrace".to_string(), BannerAction::OpenCrash(c.clone())));
+                if let (Some(l), Some(a)) = (&r.last_log, self.apps.iter().find(|a| a.play_key() == key)) {
+                    actions.push(("Submit Report".to_string(), BannerAction::SubmitReport(Box::new(a.clone()), l.clone())));
+                }
             }
             let why = if r.last_crash.is_some() { "crashed".to_string() }
                       else if let Some(e) = &r.last_error { format!("didn't start: {e}") }
@@ -1831,6 +1836,15 @@ impl Gui {
                     self.update_runners_in_background(rel, kinds)
                 }
                 BannerAction::RetryChecks => self.start_checks(),
+                BannerAction::SubmitReport(app, log) => {
+                    let wine = self.rt.version().unwrap_or_else(|| "?".into());
+                    crate::crash_report::submit(&app, &wine, &log);
+                    // sent once: the button goes, and whether it arrived is never shown
+                    for b in &mut self.banners {
+                        b.actions.retain(|(_, x)| !matches!(x, BannerAction::SubmitReport(_, l) if *l == log));
+                    }
+                    self.banner(Level::Info, "Thanks: the crash report has been sent.");
+                }
             }
         }
         if let Some(i) = remove {

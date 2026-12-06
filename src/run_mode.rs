@@ -45,7 +45,7 @@ fn run_other(id: &str, from_gui: bool) -> i32 {
     let settings = Settings::load();
     let Some(game) = crate::others::find(id) else {
         if !from_gui {
-            show_error(format!("{id} isn't installed"), "It may have been uninstalled. Open Pogue to see what is.".into(), None, None);
+            show_error(format!("{id} isn't installed"), "It may have been uninstalled. Open Pogue to see what is.".into(), None, None, None);
         }
         return 1;
     };
@@ -65,7 +65,7 @@ fn run_other(id: &str, from_gui: bool) -> i32 {
     let failed = !o.stopped && (o.error.is_some() || (o.exit != 0 && o.seconds < 20));
     if failed && !from_gui {
         let what = o.error.clone().unwrap_or_else(|| format!("{} stopped after {} seconds with exit status {}.", game.title, o.seconds, o.exit));
-        show_error(format!("{} didn't run", game.title), what, o.log, o.crash);
+        show_error(format!("{} didn't run", game.title), what, o.log, o.crash, None);
     }
     o.exit
 }
@@ -90,13 +90,13 @@ pub fn main(pkg: &str, from_gui: bool, open: Option<String>) -> i32 {
     if !rt.installed() {
         if !from_gui {
             show_error("wine-pogue isn't installed".into(),
-                       "Open Pogue once: it downloads the wine-pogue runner, then games start from here.".into(), None, None);
+                       "Open Pogue once: it downloads the wine-pogue runner, then games start from here.".into(), None, None, None);
         }
         return 1;
     }
     let Some(app) = quick_app(pkg) else {
         if !from_gui {
-            show_error(format!("{pkg} isn't set up"), "It may have been removed. Open Pogue to install it again.".into(), None, None);
+            show_error(format!("{pkg} isn't set up"), "It may have been removed. Open Pogue to install it again.".into(), None, None, None);
         }
         return 1;
     };
@@ -110,7 +110,12 @@ pub fn main(pkg: &str, from_gui: bool, open: Option<String>) -> i32 {
         } else {
             format!("{} stopped after {} seconds with exit status {}.", app.title(), o.seconds, o.exit)
         };
-        show_error(format!("{} didn't run", app.title()), what, o.log, o.crash);
+        // after a crash, the report "Submit Report" sends
+        let report = match (&o.crash, &o.log) {
+            (Some(_), Some(l)) => Some((app.clone(), rt.version().unwrap_or_else(|| "?".into()), l.clone())),
+            _ => None,
+        };
+        show_error(format!("{} didn't run", app.title()), what, o.log, o.crash, report);
     }
     o.exit
 }
@@ -121,12 +126,18 @@ fn tail(p: &PathBuf, n: usize) -> String {
     lines[lines.len().saturating_sub(n)..].join("\n")
 }
 
+/// The app, wine-pogue's version and the run's log, for "Submit Report" (crash_report.rs).
+type Report = (crate::apps::App, String, PathBuf);
+
 struct ErrorWindow {
     title: String,
     text: String,
     log: Option<PathBuf>,
     crash: Option<PathBuf>,
     tail: String,
+    report: Option<Report>,
+    /// The report being sent, once "Submit Report" was clicked: waited for when the window closes.
+    sending: std::sync::Arc<std::sync::Mutex<Option<std::thread::JoinHandle<()>>>>,
 }
 
 impl eframe::App for ErrorWindow {
@@ -152,6 +163,16 @@ impl eframe::App for ErrorWindow {
                         crate::util::open_path(c);
                     }
                 }
+                if let Some((app, wine, log)) = &self.report {
+                    let sent = self.sending.lock().map(|s| s.is_some()).unwrap_or(true);
+                    if sent {
+                        ui.weak("Thanks: the crash report has been sent.");
+                    } else if ui.button("Submit Report").on_hover_text("Send this crash's report (the versions, your system and GPU, the log and the backtrace) to Pogue's developer").clicked() {
+                        if let Ok(mut s) = self.sending.lock() {
+                            *s = Some(crate::crash_report::submit(app, wine, log));
+                        }
+                    }
+                }
                 if ui.button("Open Pogue").clicked() {
                     if let Some(exe) = crate::selfinstall::exe_path() {
                         let _ = std::process::Command::new(exe).spawn();
@@ -166,7 +187,7 @@ impl eframe::App for ErrorWindow {
     }
 }
 
-fn show_error(title: String, text: String, log: Option<PathBuf>, crash: Option<PathBuf>) {
+fn show_error(title: String, text: String, log: Option<PathBuf>, crash: Option<PathBuf>, report: Option<Report>) {
     let tail = crash.as_ref().map(|c| tail(c, 25)).or_else(|| log.as_ref().map(|l| tail(l, 25))).unwrap_or_default();
     let opts = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
@@ -176,8 +197,14 @@ fn show_error(title: String, text: String, log: Option<PathBuf>, crash: Option<P
             .with_icon(std::sync::Arc::new(crate::ui::icon_data())),
         ..Default::default()
     };
+    let sending = std::sync::Arc::new(std::sync::Mutex::new(None));
+    let window_sending = sending.clone();
     let _ = eframe::run_native("Pogue", opts, Box::new(move |_cc| {
-
-        Ok(Box::new(ErrorWindow { title, text, log, crash, tail }))
+        Ok(Box::new(ErrorWindow { title, text, log, crash, tail, report, sending: window_sending }))
     }));
+    // a report on its way when the window closed: let it finish (it gives up by itself), whatever its outcome
+    let handle = sending.lock().ok().and_then(|mut s| s.take());
+    if let Some(h) = handle {
+        let _ = h.join();
+    }
 }

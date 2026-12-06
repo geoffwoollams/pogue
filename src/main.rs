@@ -14,6 +14,7 @@ mod iso;
 mod manifest;
 mod assoc;
 mod jobs;
+mod crash_report;
 mod lnk;
 mod migrate;
 mod others;
