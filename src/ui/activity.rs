@@ -1,8 +1,9 @@
 //! The activity panel: the job running now with its step and progress, and the full output of recent jobs.
+use super::Dim;
 use super::fonts::Weight;
 use super::Gui;
 use crate::jobs::JobState;
-use eframe::egui::{self, Color32, RichText};
+use eframe::egui::{self, RichText};
 
 impl Gui {
     pub(super) fn activity_panel(&mut self, ctx: &egui::Context) {
@@ -11,7 +12,8 @@ impl Gui {
         let k = if ctx.style().visuals.dark_mode { 0.2 } else { 0.14 };
         let frame = egui::Frame::side_top_panel(&ctx.style()).fill(self.bar_fill(ctx, k));
         panel.frame(frame).show_separator_line(false).show(ctx, |ui| {
-            ui.add_space(4.0);
+            // the status line a little above the middle: the window's rounded foot takes some of the space below it
+            ui.add_space(1.0);
             let current = self.jobs.current().cloned().or_else(|| self.jobs.list.last().cloned());
             ui.horizontal(|ui| {
                 match &current {
@@ -27,10 +29,10 @@ impl Gui {
                             ui.colored_label(color, icon);
                         }
                         ui.label(RichText::new(&j.title).bold());
-                        ui.add(egui::Label::new(RichText::new(&j.step).color(Color32::GRAY)).truncate());
+                        ui.add(egui::Label::new(RichText::new(&j.step).color(super::theme::dim(ui))).truncate());
                     }
                     None => {
-                        ui.label(RichText::new("Nothing running").color(Color32::GRAY));
+                        ui.label(RichText::new("Nothing running").color(super::theme::dim(ui)));
                     }
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -38,7 +40,7 @@ impl Gui {
                         Some(v) => format!("wine-pogue {v}"),
                         None => "wine-pogue not installed".into(),
                     };
-                    ui.weak(version).on_hover_text(format!("{}{}", self.rt.dir.display(),
+                    ui.dim(version).on_hover_text(format!("{}{}", self.rt.dir.display(),
                                                            if self.rt.managed() { " (downloaded by Pogue)" } else { " (your own folder)" }));
                     ui.separator();
                     if ui.small_button(if self.activity_open { "Hide output" } else { "Show output" }).clicked() {
@@ -57,12 +59,13 @@ impl Gui {
                         }
                         let queued = self.jobs.list.iter().filter(|j| j.state == JobState::Queued).count();
                         if queued > 0 {
-                            ui.weak(format!("{queued} waiting"));
+                            ui.dim(format!("{queued} waiting"));
                         }
                     }
                 });
             });
             if !self.activity_open || self.jobs.list.is_empty() {
+                ui.add_space(3.0);
                 return;
             }
             ui.separator();
@@ -119,7 +122,7 @@ impl Gui {
                 for j in self.jobs.list.iter().filter(|j| ids.contains(&j.id)) {
                     ui.add_space(6.0);
                     ui.label(RichText::new(&j.title).bold());
-                    ui.add(egui::Label::new(RichText::new(&j.step).color(Color32::GRAY)).truncate());
+                    ui.add(egui::Label::new(RichText::new(&j.step).color(super::theme::dim(ui))).truncate());
                     let bar = match j.progress {
                         Some(p) => egui::ProgressBar::new(p).show_percentage(),
                         None => egui::ProgressBar::new(0.0).animate(true),
@@ -127,7 +130,7 @@ impl Gui {
                     ui.add(bar);
                 }
                 ui.add_space(6.0);
-                ui.weak("Games can't be started until this finishes.");
+                ui.dim("Games can't be started until this finishes.");
                 if let Some(j) = self.jobs.list.iter().filter(|j| ids.contains(&j.id)).last() {
                     egui::CollapsingHeader::new("Output").show(ui, |ui| {
                         egui::ScrollArea::vertical().max_height(180.0).stick_to_bottom(true).show(ui, |ui| {

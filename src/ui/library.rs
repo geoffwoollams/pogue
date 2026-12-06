@@ -1,4 +1,5 @@
 //! The library: every app as a card (grid) or a row (list).
+use super::Dim;
 use super::fonts::{self, Weight};
 use super::{file_uri, tint, Gui};
 use crate::apps::App;
@@ -186,7 +187,7 @@ impl Gui {
                 self.pick(super::Pick::WinFolder);
             }
             ui.add_space(10.0);
-            ui.weak("You can also drop a package file, a Windows installer or program, a folder or an ISO on this window.");
+            ui.dim("You can also drop a package file, a Windows installer or program, a folder or an ISO on this window.");
         });
     }
 
@@ -223,9 +224,9 @@ impl Gui {
         let rec = self.records.get(&a.play_key()).cloned().unwrap_or_default();
         let ver = String::new();
         if rec.last_played > 0 {
-            (format!("{ver}Played {}", util::human_when(rec.last_played)), Color32::GRAY)
+            (format!("{ver}Played {}", util::human_when(rec.last_played)), super::theme::dim(ui))
         } else {
-            (format!("{ver}Not played yet"), Color32::GRAY)
+            (format!("{ver}Not played yet"), super::theme::dim(ui))
         }
     }
 
@@ -239,6 +240,13 @@ impl Gui {
         let selected = self.selected.as_deref() == Some(a.id().as_str());
         let (hover, sel) = eased(ui, a, &resp, selected);
         let v = ui.visuals();
+        // the selected card glows softly in its app's colour (the selection colour without one), easing in
+        if sel > 0.0 {
+            let c = self.tint_of(ui, a).map(|t| if v.dark_mode { tint::mix(t, Color32::WHITE, 0.25) } else { t })
+                .unwrap_or(v.selection.bg_fill);
+            let glow = egui::epaint::Shadow { offset: [0, 0], blur: 26, spread: 3, color: c.gamma_multiply(if v.dark_mode { 0.85 } else { 0.6 } * sel) };
+            ui.painter().add(glow.as_shape(rect, 10.0));
+        }
         // the card takes on its app's colour: faintly, more when pointed at, most when selected, with an outline;
         // each change eases in
         match self.tint_of(ui, a) {
@@ -317,12 +325,12 @@ impl Gui {
         };
         let font = egui::FontId::proportional(12.0);
         let sub = fit(ui, &sub, &font, room);
-        ui.painter().text(egui::pos2(x, rect.top() + 29.0), egui::Align2::LEFT_TOP, sub, font, Color32::GRAY);
+        ui.painter().text(egui::pos2(x, rect.top() + 29.0), egui::Align2::LEFT_TOP, sub, font, super::theme::dim(ui));
         let (status, color) = self.status_line(ui, a);
         let rec = self.records.get(&a.play_key()).cloned().unwrap_or_default();
         ui.painter().text(egui::pos2(rect.right() - 12.0, rect.top() + 9.0), egui::Align2::RIGHT_TOP, status, egui::FontId::proportional(12.5), color);
         ui.painter().text(egui::pos2(rect.right() - 12.0, rect.top() + 29.0), egui::Align2::RIGHT_TOP, util::human_duration(rec.seconds),
-                          egui::FontId::proportional(12.0), Color32::GRAY);
+                          egui::FontId::proportional(12.0), super::theme::dim(ui));
         self.item_interaction(&resp, a);
     }
 
