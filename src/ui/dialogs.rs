@@ -1,5 +1,6 @@
 //! Dialogs: installing, ISO steps, uninstalling, versions, settings, self-install and self-update.
 use super::Dim;
+use super::Roomy;
 use super::fonts::Weight;
 use super::{Gui, Level, Pick};
 use crate::apps::App;
@@ -517,7 +518,7 @@ impl Gui {
             });
             ui.horizontal(|ui| {
                 ui.label("Prefix");
-                let r = ui.add(egui::TextEdit::singleline(prefix).desired_width(380.0));
+                let r = ui.add(egui::TextEdit::singleline(prefix).desired_width(380.0).roomy());
                 super::text_nav(ui, &r, prefix);
             });
             let p = PathBuf::from(prefix.as_str());
@@ -885,10 +886,8 @@ impl Gui {
         ui.dim("Games see you signed in to Xbox Live as this player. Nothing reaches Microsoft: wine-pogue answers for Xbox Live itself. Used from each game's next start.");
         ui.label(RichText::new("Gamertag").bold());
         ui.horizontal(|ui| {
-            let h = ui.spacing().interact_size.y + 4.0;
             let r = ui.add(egui::TextEdit::singleline(&mut self.settings.gamertag).desired_width(260.0).char_limit(15)
-                .min_size(egui::vec2(0.0, h)).margin(egui::Margin::symmetric(8, 7)).vertical_align(egui::Align::Center)
-                .hint_text(crate::util::default_gamertag()));
+                .hint_text(crate::util::default_gamertag()).roomy());
             super::text_nav(ui, &r, &self.settings.gamertag);
             if r.lost_focus() {
                 self.settings.save();
@@ -1040,7 +1039,7 @@ impl Gui {
         ui.radio_value(use_custom, true, "A folder of my own, for every game, never updated: a runner, or a wine-pogue checkout with its own build");
         ui.add_enabled_ui(*use_custom, |ui| {
             ui.horizontal(|ui| {
-                let r = ui.add(egui::TextEdit::singleline(custom).desired_width(360.0).hint_text("~/src/wine-pogue"));
+                let r = ui.add(egui::TextEdit::singleline(custom).desired_width(360.0).hint_text("~/src/wine-pogue").roomy());
                 super::text_nav(ui, &r, custom);
                 if ui.button("Browse…").clicked() {
                     self.pick(Pick::RuntimeFolder);

@@ -1,5 +1,6 @@
 //! The sidebar: the selected app's artwork, facts, versions, options and actions.
 use super::Dim;
+use super::Roomy;
 use super::fonts::Weight;
 use super::{file_uri, Gui, Pick};
 use crate::apps::App;
@@ -403,7 +404,7 @@ impl Gui {
         }
         let (_, opts, _) = self.options_for(app);
         ui.label("Other environment variables (NAME=value, one per line):");
-        let r = ui.add(egui::TextEdit::multiline(&mut opts.extra).desired_rows(2).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY));
+        let r = ui.add(egui::TextEdit::multiline(&mut opts.extra).desired_rows(2).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY).roomy());
         super::text_nav(ui, &r, &opts.extra);
         ui.dim("Saved as you change them; used from the next start, by launchers too.");
         self.commit_options();
@@ -487,7 +488,7 @@ impl Gui {
                             others.iter().map(|e| e.split(':').nth(1).unwrap_or(e)).collect::<Vec<_>>().join(", ")));
         }
         ui.label("Other free add-ons (StoreId:OfferToken:Durable, one per line):");
-        let r = ui.add(egui::TextEdit::multiline(&mut opts.dlc).desired_rows(1).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY));
+        let r = ui.add(egui::TextEdit::multiline(&mut opts.dlc).desired_rows(1).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY).roomy());
         super::text_nav(ui, &r, &opts.dlc);
         ui.dim("Turned on and off from the game's next start.");
         if refresh {
