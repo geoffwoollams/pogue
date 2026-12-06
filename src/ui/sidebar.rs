@@ -251,6 +251,19 @@ impl Gui {
             }
         }
 
+        // add-ons, per version like the options
+        if app.is_uwp() {
+            let title = if app.slot.is_some() { format!("Add-ons (DLC) for version {}", app.slot.as_deref().unwrap_or("")) } else { "Add-ons (DLC)".into() };
+            let r = egui::CollapsingHeader::new(title).open(Some(self.settings.addons_open)).show(ui, |ui| {
+                self.dlc_ui(ui, app);
+                self.commit_options();
+            });
+            if r.header_response.clicked() {
+                self.settings.addons_open = !self.settings.addons_open;
+                self.settings.save();
+            }
+        }
+
         // launcher and Steam
         let r = egui::CollapsingHeader::new("Launchers").open(Some(self.settings.launchers_open)).show(ui, |ui| {
             let mut launcher = app.launcher.is_some();
@@ -391,9 +404,6 @@ impl Gui {
         ui.label("Other environment variables (NAME=value, one per line):");
         let r = ui.add(egui::TextEdit::multiline(&mut opts.extra).desired_rows(2).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY));
         super::text_nav(ui, &r, &opts.extra);
-        if app.is_uwp() {
-            self.dlc_ui(ui, app);
-        }
         ui.weak("Saved as you change them; used from the next start, by launchers too.");
         self.commit_options();
         if let Some(k) = download {
@@ -416,13 +426,11 @@ impl Gui {
             .map(|v| v.split(';').map(str::trim).filter(|e| !e.is_empty()).map(String::from).collect()).unwrap_or_default();
         let (_, opts, _) = self.options_for(app);
         let on = cat.map(|c| c.free_on(&opts.dlc_off).len()).unwrap_or(0);
-        let total = cat.map(|c| c.addons.iter().filter(|a| a.reportable()).count()).unwrap_or(0);
-        ui.add_space(6.0);
+        let free = cat.map(|c| c.addons.iter().filter(|a| a.free && a.reportable()).count()).unwrap_or(0);
         let mut refresh = false;
         ui.horizontal(|ui| {
-            ui.strong("Add-ons (DLC)");
             if cat.is_some() {
-                ui.weak(format!("{on} of {total} on"));
+                ui.label(format!("{on} of {free} free add-ons on"));
             }
             if fetching {
                 ui.spinner();
@@ -439,38 +447,29 @@ impl Gui {
             if cat.addons.is_empty() {
                 ui.weak("The Microsoft Store lists no add-ons for this game.");
             }
-            let row = |ui: &mut egui::Ui, add: &mut dyn FnMut(&mut egui::Ui), price: String| {
-                ui.horizontal(|ui| {
-                    add(ui);
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        ui.weak(price);
-                    });
-                });
-            };
-            egui::ScrollArea::vertical().id_salt(("dlc", &app.name)).max_height(260.0).auto_shrink([false, true]).show(ui, |ui| {
-                for a in &cat.addons {
-                    if !a.reportable() {
-                        let what = if a.contains.is_empty() { String::new() } else { format!(" ({} add-ons)", a.contains.len()) };
-                        row(ui, &mut |ui| { ui.weak(format!("Bundle: {}{what}", a.title)); }, a.price_text());
-                    } else if a.free {
-                        let mut checked = !opts.dlc_off.iter().any(|o| o.eq_ignore_ascii_case(&a.store_id));
-                        row(ui, &mut |ui| {
-                            if ui.add(super::Check(egui::Checkbox::new(&mut checked, &a.title)))
-                                .on_hover_text(format!("{} ({})", a.store_id, a.token)).changed() {
-                                opts.dlc_off.retain(|o| !o.eq_ignore_ascii_case(&a.store_id));
-                                if !checked {
-                                    opts.dlc_off.push(a.store_id.clone());
-                                }
-                            }
-                        }, a.price_text());
-                    } else {
-                        row(ui, &mut |ui| {
-                            ui.add_enabled(false, egui::Checkbox::new(&mut false, &a.title))
-                                .on_disabled_hover_text("A paid add-on: Wine has no Microsoft Store to check a purchase, so it can't be turned on");
-                        }, a.price_text());
+            // long names wrap at the sidebar's width rather than widening it
+            ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
+            for a in cat.addons.iter().filter(|a| a.free && a.reportable()) {
+                let mut checked = !opts.dlc_off.iter().any(|o| o.eq_ignore_ascii_case(&a.store_id));
+                if ui.add(super::Check(egui::Checkbox::new(&mut checked, &a.title)))
+                    .on_hover_text(format!("{} ({})", a.store_id, a.token)).changed() {
+                    opts.dlc_off.retain(|o| !o.eq_ignore_ascii_case(&a.store_id));
+                    if !checked {
+                        opts.dlc_off.push(a.store_id.clone());
                     }
                 }
-            });
+            }
+            // paid ones and bundles: listed, but Wine has no Store to check a purchase
+            let paid: Vec<&crate::dlc::Addon> = cat.addons.iter().filter(|a| !(a.free && a.reportable())).collect();
+            if !paid.is_empty() {
+                ui.add_space(4.0);
+                ui.label(egui::RichText::new("Paid (can't be turned on)").strong())
+                    .on_hover_text("Wine has no Microsoft Store to check a purchase, so paid add-ons stay off");
+                for a in paid {
+                    let name = if a.contains.is_empty() { a.title.clone() } else { format!("{} (a bundle of {})", a.title, a.contains.len()) };
+                    ui.label(format!("🔒 {name}")).on_hover_text(&a.store_id);
+                }
+            }
         }
         // wine-pogue's own list for the game (add-ons the catalogue may not show): always on
         let others: Vec<&String> = defaults.iter().filter(|e| cat.and_then(|c| c.find(crate::dlc::store_id_of(e))).is_none()).collect();
@@ -481,6 +480,7 @@ impl Gui {
         ui.label("Other free add-ons (StoreId:OfferToken:Durable, one per line):");
         let r = ui.add(egui::TextEdit::multiline(&mut opts.dlc).desired_rows(1).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY));
         super::text_nav(ui, &r, &opts.dlc);
+        ui.weak("Turned on and off from the game's next start.");
         if refresh {
             self.dlc.refresh(&rt, &app.name, crate::dlc::Target::for_app(&rt, app), ui.ctx());
         }

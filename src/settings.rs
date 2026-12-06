@@ -75,6 +75,8 @@ pub struct Settings {
     pub launchers_open: bool,
     /// The sidebar's Permissions section (what a UWP app's manifest says it may do) open.
     pub permissions_open: bool,
+    /// The sidebar's Add-ons (DLC) section open.
+    pub addons_open: bool,
     /// Launchers whose games are shown in the library ("steam", "lutris", "heroic", "bottles"): none until chosen.
     pub sources_on: Vec<String>,
     /// The player name games see (WINE_UWP_GAMERTAG): empty for wine-pogue's own (the first name of the account).
@@ -184,6 +186,7 @@ impl Default for Settings {
             options_open: false,
             launchers_open: false,
             permissions_open: false,
+            addons_open: true,
             sources_on: Vec::new(),
             gamertag: String::new(),
             gamerpic: None,
