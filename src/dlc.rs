@@ -1,0 +1,320 @@
+//! An app's add-ons (DLC) as the Microsoft Store's public catalogue lists them (the runner's `wine Game.exe --list-dlc
+//! --json`), cached per package under Pogue's cache folder and fetched again on request.
+//!
+//! The free ones are reported as owned unless the player turned them off (the settings file's UWP_DLC_OFF); paid ones
+//! are only listed: Wine has no Store client to check a purchase, so they are never turned on, and an add-on typed in
+//! by hand that the catalogue says is paid is left out too. Entries wine-uwp's defaults for the app list are kept as
+//! they are (hidden add-ons the catalogue doesn't show).
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
+
+use serde::{Deserialize, Serialize};
+
+use crate::paths;
+use crate::runtime::Runtime;
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Addon {
+    pub store_id: String,
+    #[serde(default)]
+    pub token: String,
+    /// Durable, Consumable or Bundle (a bundle is bought, not reported: its contents are).
+    #[serde(default)]
+    pub kind: String,
+    #[serde(default)]
+    pub title: String,
+    pub price: Option<f64>,
+    #[serde(default)]
+    pub currency: String,
+    #[serde(default)]
+    pub free: bool,
+    #[serde(default)]
+    pub contains: Vec<String>,
+}
+
+impl Addon {
+    /// Something a game can be told it owns: an add-on with an offer token, not a bundle.
+    pub fn reportable(&self) -> bool {
+        !self.token.is_empty() && self.kind != "Bundle"
+    }
+    /// Its WINE_APP_STORE_PACKAGES entry.
+    pub fn entry(&self) -> String {
+        let kind = if self.kind == "Consumable" { "Consumable" } else { "Durable" };
+        format!("{}:{}:{kind}", self.store_id, self.token)
+    }
+    pub fn price_text(&self) -> String {
+        match self.price {
+            _ if self.free => "Free".into(),
+            Some(p) => format!("{p:.2} {}", self.currency),
+            None => "Not sold".into(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Catalogue {
+    #[serde(default)]
+    pub store_id: String,
+    #[serde(default)]
+    pub addons: Vec<Addon>,
+    /// When it was fetched (seconds since 1970).
+    #[serde(default)]
+    pub fetched: u64,
+}
+
+impl Catalogue {
+    pub fn find(&self, store_id: &str) -> Option<&Addon> {
+        self.addons.iter().find(|a| a.store_id.eq_ignore_ascii_case(store_id))
+    }
+    /// The free add-ons a game is told it owns: every free one the player didn't turn off.
+    pub fn free_on(&self, off: &[String]) -> Vec<String> {
+        self.addons.iter()
+            .filter(|a| a.free && a.reportable() && !off.iter().any(|o| o.eq_ignore_ascii_case(&a.store_id)))
+            .map(Addon::entry)
+            .collect()
+    }
+    /// Whether the catalogue says this entry's add-on costs money.
+    pub fn is_paid(&self, entry: &str) -> bool {
+        self.find(store_id_of(entry)).map(|a| !a.free).unwrap_or(false)
+    }
+}
+
+/// The Store ID of a `StoreId:InAppOfferToken:Kind` entry.
+pub fn store_id_of(entry: &str) -> &str {
+    entry.split(':').next().unwrap_or("").trim()
+}
+
+pub fn cache_file(name: &str) -> PathBuf {
+    paths::gui_cache().join("dlc").join(format!("{name}.json"))
+}
+
+/// The cached catalogue of a package, if it was fetched before.
+pub fn cached(name: &str) -> Option<Catalogue> {
+    serde_json::from_slice(&std::fs::read(cache_file(name)).ok()?).ok()
+}
+
+/// What a fetch runs: the game's executable in its prefix, and the Store ID wine-uwp's conf or defaults give it.
+#[derive(Debug, Clone)]
+pub struct Target {
+    pub exe: PathBuf,
+    pub prefix: PathBuf,
+    pub store_id: Option<String>,
+}
+
+impl Target {
+    /// The app's executable (its manifest's) in its prefix, with the Store ID wine-uwp's conf or defaults give it.
+    pub fn for_app(rt: &Runtime, app: &crate::apps::App) -> Target {
+        // the app list knows the executable; a launch (--run) reads it from the manifest
+        let exe = app.executable.clone().or_else(|| crate::uwp::package_info(rt, &app.app_dir).ok().map(|(_, e)| e))
+            .map(|e| app.app_dir.join(e.replace('\\', "/"))).unwrap_or_default();
+        let store_id = crate::export::conf_vars(rt, &app.name).get("WINE_APP_STORE_ID").cloned()
+            .or_else(|| crate::export::defaults_vars(rt, &app.name).get("WINE_APP_STORE_ID").cloned())
+            .filter(|s| !s.trim().is_empty());
+        Target { exe, prefix: app.prefix.clone(), store_id }
+    }
+}
+
+/// Marks a failed fetch (offline, or a package the Store doesn't know), so launches don't retry it more than once a day.
+fn failed_file(name: &str) -> PathBuf {
+    cache_file(name).with_extension("failed")
+}
+
+/// How long a launch waits for a first fetch before the game starts without it (the fetch still finishes and is
+/// cached for the next launch).
+const FIRST_FETCH_WAIT: std::time::Duration = std::time::Duration::from_secs(30);
+
+/// Before a UWP game's launch: when its add-ons were never fetched, fetch them now, so its free ones are on from its
+/// first launch (games set up before Pogue listed add-ons, or never opened in Options). Returns the catalogue if it
+/// came in time.
+pub fn fetch_if_missing(rt: &Runtime, app: &crate::apps::App) -> Option<Catalogue> {
+    if let Some(c) = cached(&app.name) {
+        return Some(c);
+    }
+    let recent_failure = std::fs::metadata(failed_file(&app.name)).and_then(|m| m.modified()).ok()
+        .and_then(|t| t.elapsed().ok()).map(|age| age.as_secs() < 24 * 3600).unwrap_or(false);
+    if !app.is_uwp() || recent_failure || !runner_lists_dlc(rt) {
+        return None;
+    }
+    let (tx, rx) = std::sync::mpsc::channel();
+    let (rt, name, target) = (rt.clone(), app.name.clone(), Target::for_app(rt, app));
+    std::thread::spawn(move || { let _ = tx.send(fetch(&rt, &name, &target).ok()); });
+    rx.recv_timeout(FIRST_FETCH_WAIT).ok().flatten()
+}
+
+/// Whether the runner's Wine knows `--list-dlc` (wine-uwp's ntdll patch): an older one would start the game instead.
+pub fn runner_lists_dlc(rt: &Runtime) -> bool {
+    let ntdll = rt.wine_bin().parent().map(|r| r.join("lib/wine/x86_64-unix/ntdll.so")).unwrap_or_default();
+    std::fs::read(ntdll).map(|b| b.windows(10).any(|w| w == b"--list-dlc")).unwrap_or(false)
+}
+
+/// Ask the catalogue through the runner (`wine Game.exe --list-dlc --json`: Wine prints the list and exits without
+/// starting the game) and cache what it says.
+pub fn fetch(rt: &Runtime, name: &str, target: &Target) -> Result<Catalogue, String> {
+    if !runner_lists_dlc(rt) {
+        return Err("this runner can't list add-ons yet: update it to the newest wine-uwp".into());
+    }
+    // never anything but the game's own program: Wine would open a folder in Explorer, or run something else
+    if !target.exe.is_file() {
+        return Err("the game's program isn't in its package".into());
+    }
+    let mut cmd = rt.wine_cmd("wine", &target.prefix);
+    if let Some(id) = &target.store_id {
+        cmd.env("WINE_APP_STORE_ID", id);
+    }
+    if let Some(dir) = target.exe.parent() {
+        cmd.current_dir(dir);
+    }
+    let out = cmd.arg(&target.exe).args(["--list-dlc", "--json"])
+        .stdin(std::process::Stdio::null()).output().map_err(|e| format!("couldn't run Wine: {e}"))?;
+    let text = String::from_utf8_lossy(&out.stdout);
+    let json = text.find('{').map(|i| &text[i..]).unwrap_or("");
+    if !out.status.success() || json.is_empty() {
+        let _ = std::fs::write(failed_file(name), b"");
+        let err = String::from_utf8_lossy(&out.stderr);
+        let last = err.lines().rev().find(|l| !l.trim().is_empty() && !l.contains("MESA") && !l.starts_with("pci id"))
+            .unwrap_or("no message");
+        return Err(last.trim().to_string());
+    }
+    let mut cat: Catalogue = serde_json::from_str(json).map_err(|e| {
+        let _ = std::fs::write(failed_file(name), b"");
+        format!("the Store's add-on list couldn't be read: {e}")
+    })?;
+    cat.fetched = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    let file = cache_file(name);
+    if let Some(dir) = file.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let _ = std::fs::remove_file(failed_file(name));
+    crate::util::write_atomic(&file, serde_json::to_string_pretty(&cat).unwrap_or_default().as_bytes())
+        .map_err(|e| format!("{}: {e}", file.display()))?;
+    Ok(cat)
+}
+
+/// The add-ons a game gets beyond wine-uwp's defaults for it: the free ones not turned off, then the ones typed in by
+/// hand that the catalogue doesn't say are paid.
+pub fn extra_entries(cat: Option<&Catalogue>, typed: &str, off: &[String]) -> Vec<String> {
+    let mut out: Vec<String> = cat.map(|c| c.free_on(off)).unwrap_or_default();
+    for e in typed.split(|c| c == '\n' || c == ';').map(str::trim).filter(|e| !e.is_empty()) {
+        if cat.map(|c| c.is_paid(e)).unwrap_or(false) || out.iter().any(|o| store_id_of(o).eq_ignore_ascii_case(store_id_of(e))) {
+            continue;
+        }
+        out.push(e.to_string());
+    }
+    out
+}
+
+/// The whole WINE_APP_STORE_PACKAGES a game starts with: wine-uwp's defaults for it, then `extra_entries`.
+pub fn merge(defaults: &str, extra: &[String]) -> String {
+    let mut out: Vec<String> = Vec::new();
+    for e in defaults.split(';').map(str::trim).filter(|e| !e.is_empty()).map(String::from).chain(extra.iter().cloned()) {
+        if !out.iter().any(|o| store_id_of(o).eq_ignore_ascii_case(store_id_of(&e))) {
+            out.push(e);
+        }
+    }
+    out.join(";")
+}
+
+/// What the UI knows of each package's catalogue: fetched in the background, one fetch at a time per package.
+#[derive(Debug, Clone)]
+pub enum State {
+    /// Being fetched: the list fetched before, if any, is shown meanwhile.
+    Fetching(Option<Catalogue>),
+    Ready(Catalogue),
+    Failed(String),
+}
+
+#[derive(Clone, Default)]
+pub struct Store(Arc<Mutex<HashMap<String, State>>>);
+
+impl Store {
+    /// The package's catalogue: the cached one, else a fetch started in the background (the UI repaints when it ends).
+    pub fn get(&self, rt: &Runtime, name: &str, target: impl FnOnce() -> Target, ctx: &eframe::egui::Context) -> State {
+        let mut map = self.0.lock().unwrap();
+        if let Some(s) = map.get(name) {
+            return s.clone();
+        }
+        if let Some(c) = cached(name) {
+            map.insert(name.to_string(), State::Ready(c.clone()));
+            return State::Ready(c);
+        }
+        drop(map);
+        self.refresh(rt, name, target(), ctx);
+        State::Fetching(None)
+    }
+
+    /// Fetch the package's catalogue again, in the background.
+    pub fn refresh(&self, rt: &Runtime, name: &str, target: Target, ctx: &eframe::egui::Context) {
+        {
+            let mut map = self.0.lock().unwrap();
+            let shown = match map.get(name) {
+                Some(State::Fetching(_)) => return,
+                Some(State::Ready(c)) => Some(c.clone()),
+                _ => cached(name),
+            };
+            map.insert(name.to_string(), State::Fetching(shown));
+        }
+        let (me, rt, name, ctx) = (self.clone(), rt.clone(), name.to_string(), ctx.clone());
+        std::thread::spawn(move || {
+            let state = match fetch(&rt, &name, &target) {
+                Ok(c) => State::Ready(c),
+                Err(e) => State::Failed(e),
+            };
+            me.0.lock().unwrap().insert(name, state);
+            ctx.request_repaint();
+        });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn addon(id: &str, token: &str, kind: &str, price: Option<f64>) -> Addon {
+        Addon { store_id: id.into(), token: token.into(), kind: kind.into(), title: id.into(), price, currency: "USD".into(),
+                free: price == Some(0.0), contains: vec![] }
+    }
+
+    fn cat() -> Catalogue {
+        Catalogue { store_id: "9APP".into(), fetched: 0, addons: vec![
+            addon("9FREE", "Free One", "Durable", Some(0.0)),
+            addon("9COIN", "Coins", "Consumable", Some(0.0)),
+            addon("9PAID", "Paid One", "Durable", Some(5.99)),
+            addon("9PASS", "", "Bundle", Some(0.0)),
+            addon("9GONE", "Gone", "Durable", None),
+        ] }
+    }
+
+    #[test]
+    fn reads_uwptool_list_dlc_json() {
+        // wine-uwp's uwptool.py list-dlc 9NBLGGH5WMKM --json, as the Store's catalogue gave it
+        let c: Catalogue = serde_json::from_str(include_str!("testdata/list-dlc-halo-wars-2.json")).unwrap();
+        assert_eq!(c.store_id, "9NBLGGH5WMKM");
+        assert_eq!(c.free_on(&[]), vec!["9NBLGGH4TQPB:Pre-Order Leader 1:Durable"]);
+        assert!(c.is_paid("9NBLGGH4TQDD:Hollywood:Durable"));
+        assert!(c.addons.iter().any(|a| a.kind == "Bundle" && !a.reportable() && !a.contains.is_empty()));
+        // not sold any more: no price, so never on
+        assert!(c.addons.iter().any(|a| a.price.is_none() && !a.free));
+    }
+
+    #[test]
+    fn free_ones_are_on_unless_turned_off() {
+        assert_eq!(cat().free_on(&[]), vec!["9FREE:Free One:Durable", "9COIN:Coins:Consumable"]);
+        assert_eq!(cat().free_on(&["9free".into()]), vec!["9COIN:Coins:Consumable"]);
+    }
+
+    #[test]
+    fn paid_and_unsold_add_ons_are_never_added() {
+        let c = cat();
+        let extra = extra_entries(Some(&c), "9PAID:Paid One:Durable\n9GONE:Gone:Durable\n9HIDDEN:Hidden:Durable\n9FREE:Free One:Durable", &[]);
+        assert_eq!(extra, vec!["9FREE:Free One:Durable", "9COIN:Coins:Consumable", "9HIDDEN:Hidden:Durable"]);
+        // without a catalogue, typed entries pass as before
+        assert_eq!(extra_entries(None, "9X:T:Durable", &[]), vec!["9X:T:Durable"]);
+    }
+
+    #[test]
+    fn merge_keeps_the_defaults_first_and_drops_repeats() {
+        let m = merge("9A:A:Durable;9FREE:Free One:Durable", &["9FREE:Free One:Durable".into(), "9B:B:Consumable".into()]);
+        assert_eq!(m, "9A:A:Durable;9FREE:Free One:Durable;9B:B:Consumable");
+    }
+}

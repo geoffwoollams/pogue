@@ -2,6 +2,7 @@
 mod apps;
 mod appx;
 mod deps;
+mod dlc;
 mod export;
 mod gecko;
 mod gamepad;

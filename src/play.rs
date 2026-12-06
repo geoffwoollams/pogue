@@ -498,10 +498,23 @@ fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, Stri
     if !out.status.success() {
         return Err(format!("{} has an error: {}", app.settings_file.display(), String::from_utf8_lossy(&out.stderr).trim()));
     }
-    let vars: Vec<(String, String)> = out.stdout.split(|b| *b == 0)
+    let mut vars: Vec<(String, String)> = out.stdout.split(|b| *b == 0)
         .filter_map(|kv| { let s = String::from_utf8_lossy(kv); s.split_once('=').map(|(k, v)| (k.to_string(), v.to_string())) })
         .filter(|(k, _)| !matches!(k.as_str(), "_" | "SHLVL" | "OLDPWD" | "PWD"))
         .collect();
+    // the add-ons: wine-uwp's and the conf's as they are, then the Store's free ones not turned off and the ones typed in
+    // that the catalogue doesn't say are paid (dlc.rs)
+    let opts = crate::apps::AppOptions::load_with_defaults(&app.settings_file, false, false);
+    let typed: Vec<&str> = opts.dlc.lines().map(crate::dlc::store_id_of).filter(|e| !e.is_empty()).collect();
+    let current = vars.iter().find(|(k, _)| k == "WINE_APP_STORE_PACKAGES").map(|(_, v)| v.clone()).unwrap_or_default();
+    let base: Vec<&str> = current.split(';').map(str::trim)
+        .filter(|e| !e.is_empty() && !typed.iter().any(|t| t.eq_ignore_ascii_case(crate::dlc::store_id_of(e)))).collect();
+    let extra = crate::dlc::extra_entries(crate::dlc::fetch_if_missing(rt, app).as_ref(), &opts.dlc, &opts.dlc_off);
+    let packages = crate::dlc::merge(&base.join(";"), &extra);
+    vars.retain(|(k, _)| k != "WINE_APP_STORE_PACKAGES");
+    if !packages.is_empty() {
+        vars.push(("WINE_APP_STORE_PACKAGES".into(), packages));
+    }
     let wrapper: Vec<String> = vars.iter().find(|(k, _)| k == "UWP_WRAPPER").map(|(_, v)| v.split_whitespace().map(String::from).collect()).unwrap_or_default();
 
     std::fs::create_dir_all(&logs).map_err(|e| format!("{}: {e}", logs.display()))?;
