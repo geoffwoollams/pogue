@@ -43,13 +43,6 @@ impl Addon {
         let kind = if self.kind == "Consumable" { "Consumable" } else { "Durable" };
         format!("{}:{}:{kind}", self.store_id, self.token)
     }
-    pub fn price_text(&self) -> String {
-        match self.price {
-            _ if self.free => "Free".into(),
-            Some(p) => format!("{p:.2} {}", self.currency),
-            None => "Not sold".into(),
-        }
-    }
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
