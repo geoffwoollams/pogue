@@ -22,7 +22,7 @@ use crate::sizes::Sizes;
 use crate::{deps, ipc, iso, paths, play, selfinstall, steam, util};
 use dialogs::Dialog;
 use fonts::Weight;
-pub(crate) use theme::Dim;
+pub(crate) use theme::{Dim, Roomy};
 use eframe::egui;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -918,6 +918,13 @@ impl Gui {
         let title = self.apps.iter().find(|a| a.play_key() == key).map(|a| self.title_of(a)).unwrap_or_else(|| key.to_string());
         let short = util::now().saturating_sub(r.last_played) < 25;
         if !r.last_stopped && (r.last_crash.is_some() || r.last_error.is_some() || (r.last_exit.unwrap_or(0) != 0 && short)) {
+            self.failure_notice(key, &r, &title);
+        }
+    }
+
+    /// The red notice for a game's failed run (record `r`): its log and backtrace, and its report sent or offered.
+    fn failure_notice(&mut self, key: &str, r: &play::Record, title: &str) {
+        {
             let mut actions = Vec::new();
             if let Some(l) = &r.last_log {
                 actions.push(("View log".to_string(), BannerAction::OpenLog(l.clone())));
@@ -1534,6 +1541,15 @@ impl eframe::App for Gui {
         self.library(ctx);
         // a modal shown from the very first frames, while the window is still being sized, stays invisible
         self.frames += 1;
+        // for testing: the notice a game's last failed run gives (POGUE_TEST_CRASH=<package name>), once the library is read
+        if self.frames > 5 && !self.apps.is_empty() {
+            if let Ok(key) = std::env::var("POGUE_TEST_CRASH") {
+                std::env::remove_var("POGUE_TEST_CRASH");
+                let r = play::record(&key);
+                let title = self.apps.iter().find(|a| a.play_key() == key).map(|a| self.title_of(a)).unwrap_or_else(|| key.clone());
+                self.failure_notice(&key, &r, &title);
+            }
+        }
         if self.frames > 5 && self.updating() {
             self.update_overlay(ctx);
         } else if self.frames > 5 {
@@ -1576,8 +1592,10 @@ impl Gui {
         let was_focused = ctx.memory(|m| m.focused());
         // mostly the game's colour, blended a little with the theme's
         let k = if ctx.style().visuals.dark_mode { 0.55 } else { 0.42 };
-        let frame = egui::Frame::side_top_panel(&ctx.style()).fill(self.bar_fill(ctx, k));
+        let fill = self.bar_fill(ctx, k);
+        let frame = egui::Frame::side_top_panel(&ctx.style()).fill(fill);
         let mut foot = None;
+        let mut bar_bottom = f32::INFINITY;
         let top = egui::TopBottomPanel::top("top").frame(frame).show_separator_line(false).show(ctx, |ui| {
             // a darker band along the bar's foot, under its controls, sized once they're laid out (below)
             foot = Some((ui.painter().clone(), ui.painter().add(egui::Shape::Noop)));
@@ -1595,7 +1613,8 @@ impl Gui {
                 ui.add_space(12.0);
                 let h = ui.spacing().interact_size.y;
                 let search = ui.add(egui::TextEdit::singleline(&mut self.search).id(egui::Id::new(SEARCH_ID)).hint_text("Search  (type, or Ctrl+F)")
-                    .desired_width(240.0).min_size(egui::vec2(0.0, h)).margin(egui::Margin::symmetric(8, 6)).vertical_align(egui::Align::Center));
+                    .desired_width(240.0).min_size(egui::vec2(0.0, h)).margin(egui::Margin::symmetric(8, 6)).vertical_align(egui::Align::Center)
+                    .roomy());
                 text_nav_with(ui, &search, &self.search, true);
                 items.push((search.rect.left(), search.id));
                 ui.add_space(4.0);
@@ -1720,20 +1739,35 @@ impl Gui {
                 });
             });
             ui.add_space(2.0);
+            // the bar's foot (with the panel's 2-point margin), where its shading ends: notices start below it
+            bar_bottom = ui.min_rect().bottom() + 2.0;
+            // 8 points between the bar's foot and the notices, as below them (2 of spacing, a notice's own 4 and the
+            // panel's margin of 2)
+            if self.has_banners() {
+                ui.add_space(10.0);
+            }
             self.banners_ui(ui);
         });
         self.top_rect = top.response.rect;
         if let Some((painter, idx)) = foot {
             // the bar's own row only, not the notices under it
             let r = top.response.rect;
-            let bar = egui::Rect::from_min_max(r.min, egui::pos2(r.max.x, (r.min.y + 48.0).min(r.max.y)));
-            painter.set(idx, shade::bar_foot(bar, ctx.style().visuals.dark_mode));
+            let bar = egui::Rect::from_min_max(r.min, egui::pos2(r.max.x, bar_bottom.min(r.max.y)));
+            // a deep shade of the bar's own colour (the selected game's), never black
+            let deep = tint::mix(fill, egui::Color32::BLACK, if ctx.style().visuals.dark_mode { 0.45 } else { 0.3 });
+            painter.set(idx, shade::bar_foot(bar, deep));
         }
         items.sort_by(|a, b| a.0.total_cmp(&b.0));
         self.top_items = items.into_iter().map(|(_, id)| id).collect();
     }
 
+    /// Anything to show under the top bar (what banners_ui shows).
+    fn has_banners(&self) -> bool {
+        self.runtime_job.is_some() || (!self.rt.installed() && !self.rt.managed()) || !self.missing_deps.is_empty() || !self.banners.is_empty()
+    }
+
     fn banners_ui(&mut self, ui: &mut egui::Ui) {
+        ui.spacing_mut().item_spacing.y = 2.0;
         // the runtime install or update: obvious, with its progress
         if let Some((id, title)) = self.runtime_job.clone() {
             if let Some(j) = self.jobs.list.iter().find(|j| j.id == id) {
@@ -1887,6 +1921,7 @@ pub fn banner_frame(ui: &mut egui::Ui, level: Level, add: impl FnOnce(&mut egui:
     egui::Frame::default().fill(fill).stroke(egui::Stroke::new(1.0, edge)).inner_margin(egui::Margin::symmetric(12, 8))
         .corner_radius(8.0).show(ui, |ui| {
         ui.set_width(ui.available_width());
+        ui.spacing_mut().item_spacing.y = 6.0;
         // its text bright on its colour; its buttons light, with their text (and the close cross) in the notice's dark colour
         let deep = if dark { fill } else { tint::mix(edge, egui::Color32::BLACK, 0.5) };
         let (rest, hover) = if dark { (tint::mix(fill, egui::Color32::WHITE, 0.78), tint::mix(fill, egui::Color32::WHITE, 0.9)) }
@@ -1917,7 +1952,8 @@ pub fn apply_theme(ctx: &egui::Context, t: crate::settings::Theme) {
 fn setup_style(ctx: &egui::Context) {
     ctx.all_styles_mut(|s| {
         s.spacing.item_spacing = egui::vec2(8.0, 6.0);
-        s.spacing.button_padding = egui::vec2(12.0, 6.0);
+        // roomy buttons, as tall as the text fields (Roomy)
+        s.spacing.button_padding = egui::vec2(13.0, 7.0);
         s.spacing.interact_size.y = 28.0;
         s.spacing.menu_margin = egui::Margin::same(8);
         let w = &mut s.visuals.widgets;

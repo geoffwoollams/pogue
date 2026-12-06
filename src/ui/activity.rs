@@ -12,8 +12,8 @@ impl Gui {
         let k = if ctx.style().visuals.dark_mode { 0.2 } else { 0.14 };
         let frame = egui::Frame::side_top_panel(&ctx.style()).fill(self.bar_fill(ctx, k));
         panel.frame(frame).show_separator_line(false).show(ctx, |ui| {
-            // the status line a little above the middle: the window's rounded foot takes some of the space below it
-            ui.add_space(1.0);
+            // the status line's text centred in the strip (measured: its capitals' middle on the strip's)
+            ui.add_space(3.0);
             let current = self.jobs.current().cloned().or_else(|| self.jobs.list.last().cloned());
             ui.horizontal(|ui| {
                 match &current {
@@ -65,7 +65,7 @@ impl Gui {
                 });
             });
             if !self.activity_open || self.jobs.list.is_empty() {
-                ui.add_space(3.0);
+                ui.add_space(1.0);
                 return;
             }
             ui.separator();

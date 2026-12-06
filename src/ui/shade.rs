@@ -66,12 +66,14 @@ pub fn buttons(ctx: &egui::Context, tex: &TextureHandle) {
     });
 }
 
-/// A darker band along the foot of `rect` (the top bar), fading in from its middle, painted under its controls.
-pub fn bar_foot(rect: Rect, dark: bool) -> egui::Shape {
+/// A band of `deep` (a dark shade of the bar's colour) along the foot of `rect` (the top bar), fading in from near its
+/// top, painted under its controls, with a fine line of it along the foot.
+pub fn bar_foot(rect: Rect, deep: Color32) -> egui::Shape {
     let top = rect.top() + rect.height() * 0.2;
     let mut mesh = egui::Mesh::default();
-    let clear = Color32::from_black_alpha(0);
-    let deep = Color32::from_black_alpha(if dark { 120 } else { 56 });
+    let clear = Color32::TRANSPARENT;
+    let line_color = deep;
+    let deep = deep.gamma_multiply(0.6);
     mesh.colored_vertex(egui::pos2(rect.left(), top), clear);
     mesh.colored_vertex(egui::pos2(rect.right(), top), clear);
     mesh.colored_vertex(egui::pos2(rect.left(), rect.bottom()), deep);
@@ -80,6 +82,6 @@ pub fn bar_foot(rect: Rect, dark: bool) -> egui::Shape {
     mesh.add_triangle(1, 2, 3);
     // and a fine line along its foot
     let line = egui::Shape::line_segment([egui::pos2(rect.left(), rect.bottom() - 0.5), egui::pos2(rect.right(), rect.bottom() - 0.5)],
-                                         egui::Stroke::new(1.0, Color32::from_black_alpha(if dark { 150 } else { 70 })));
+                                         egui::Stroke::new(1.0, line_color));
     egui::Shape::Vec(vec![egui::Shape::mesh(mesh), line])
 }

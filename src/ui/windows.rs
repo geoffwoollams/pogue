@@ -1,6 +1,7 @@
 //! Windows games (not UWP) in the library: adding them from an installer, their program or their folder, choosing
 //! what an installer installed, their options, and removing them; and the games of other launchers' removal.
 use super::Dim;
+use super::Roomy;
 use super::dialogs::{Dialog, Outcome};
 use super::fonts::Weight;
 use super::{Gui, Level, Pick};
@@ -137,7 +138,7 @@ impl Gui {
         }
         ui.horizontal(|ui| {
             ui.label("Name");
-            let r = ui.add(egui::TextEdit::singleline(&mut f.title).desired_width(360.0));
+            let r = ui.add(egui::TextEdit::singleline(&mut f.title).desired_width(360.0).roomy());
             super::text_nav(ui, &r, &f.title);
             if r.changed() && f.in_prefix.is_none() {
                 f.prefix = new_prefix_for(&f.title);
@@ -150,7 +151,7 @@ impl Gui {
             None => {
                 ui.horizontal(|ui| {
                     ui.label("Prefix");
-                    let r = ui.add(egui::TextEdit::singleline(&mut f.prefix).desired_width(360.0));
+                    let r = ui.add(egui::TextEdit::singleline(&mut f.prefix).desired_width(360.0).roomy());
                     super::text_nav(ui, &r, &f.prefix);
                 });
                 if Path::new(f.prefix.trim()).join("system.reg").exists() {
@@ -230,7 +231,7 @@ impl Gui {
         }
         ui.horizontal(|ui| {
             ui.label("Name");
-            let r = ui.add(egui::TextEdit::singleline(&mut inst.title).desired_width(360.0));
+            let r = ui.add(egui::TextEdit::singleline(&mut inst.title).desired_width(360.0).roomy());
             super::text_nav(ui, &r, &inst.title);
         });
         ui.add_space(8.0);
@@ -370,10 +371,10 @@ impl Gui {
                 ui.add(egui::Label::new(RichText::new(g.exe.display().to_string()).monospace().size(11.5)).truncate());
             });
             ui.label("Arguments:");
-            let r = ui.add(egui::TextEdit::singleline(&mut g.args).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY));
+            let r = ui.add(egui::TextEdit::singleline(&mut g.args).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY).roomy());
             super::text_nav(ui, &r, &g.args);
             ui.label("Environment variables (NAME=value, one per line):");
-            let r = ui.add(egui::TextEdit::multiline(&mut g.env).desired_rows(2).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY));
+            let r = ui.add(egui::TextEdit::multiline(&mut g.env).desired_rows(2).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY).roomy());
             super::text_nav(ui, &r, &g.env);
         }
         let changed = *g != before;

@@ -53,3 +53,14 @@ impl Dim for Ui {
         self.label(text.into().color(c))
     }
 }
+
+/// `.roomy()`: a text field as tall as the buttons (egui's are cramped), with room around its text.
+pub trait Roomy {
+    fn roomy(self) -> Self;
+}
+
+impl Roomy for eframe::egui::TextEdit<'_> {
+    fn roomy(self) -> Self {
+        self.margin(eframe::egui::Margin::symmetric(8, 7)).min_size(eframe::egui::vec2(0.0, 32.0)).vertical_align(eframe::egui::Align::Center)
+    }
+}
