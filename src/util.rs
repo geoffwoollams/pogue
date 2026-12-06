@@ -235,7 +235,7 @@ mod tests {
     }
 }
 
-/// The player name wine-uwp gives games when none is set (WINE_UWP_GAMERTAG): the first name of the account's full
+/// The player name wine-pogue gives games when none is set (WINE_UWP_GAMERTAG): the first name of the account's full
 /// name, else the user name with a capital first letter.
 pub fn default_gamertag() -> String {
     let (user, full) = unsafe {

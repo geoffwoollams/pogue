@@ -119,8 +119,8 @@ impl Gui {
             self.veil_fade(ui);
             if !self.rt.installed() && self.apps.is_empty() {
                 ui.centered_and_justified(|ui| {
-                    ui.label(egui::RichText::new(if self.runtime_job.is_some() { "Downloading the wine-uwp runner: the library appears when it's ready." }
-                                                 else { "wine-uwp isn't installed yet." }).size(16.0));
+                    ui.label(egui::RichText::new(if self.runtime_job.is_some() { "Downloading the wine-pogue runner: the library appears when it's ready." }
+                                                 else { "wine-pogue isn't installed yet." }).size(16.0));
                 });
                 return;
             }

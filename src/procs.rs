@@ -46,7 +46,7 @@ pub fn scan() -> Vec<Proc> {
 
 /// Launchers' own clients and Wine's helpers, which outlive the game or start before it: never the game.
 const NOT_THE_GAME: &[&str] = &["steam", "steamwebhelper", "steam-runtime-l", "lutris", "heroic", "bottles", "bottles-cli",
-                                "wineserver", "wine-uwp-gui", "umu-run", "xdg-open", "flatpak", "bwrap", "python3", "python",
+                                "wineserver", "pogue", "pogue-x86_64", "wine-uwp-gui", "umu-run", "xdg-open", "flatpak", "bwrap", "python3", "python",
                                 "services.exe", "winedevice.exe", "plugplay.exe", "explorer.exe", "rpcss.exe", "svchost.exe",
                                 "tabtip.exe", "conhost.exe", "start.exe", "winedbg.exe", "wineboot.exe", "rundll32.exe"];
 

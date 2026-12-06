@@ -1,5 +1,5 @@
-//! Pogue's icon, drawn in code so the binary needs no files beside it: a wine glass on a dark tile, its wine in
-//! four bands of red, green, blue and yellow.
+//! Pogue's icon, drawn in code so the binary needs no files beside it: a lollipop on a dark tile, its candy a swirl
+//! of red, green, blue and yellow (wine-pogue's glass holds the same four colours).
 
 pub const SIZE: u32 = 256;
 
@@ -33,11 +33,11 @@ fn rounded_rect(x: f32, y: f32, x0: f32, y0: f32, x1: f32, y1: f32, r: f32) -> f
 
 pub fn rgba() -> Vec<u8> {
     let s = SIZE as f32;
-    let (red, green, blue, yellow) = (hex(0xF25022), hex(0x7FBA00), hex(0x00A4EF), hex(0xFFB900));
-    let glass = hex(0xEEF3FA);
-    let (bowl_cx, bowl_cy, rx, ry, rim) = (128.0, 100.0, 70.0, 76.0, 38.0);
-    let wall = 7.0;
-    let wine_top = 108.0;
+    let colors = [hex(0xF25022), hex(0x7FBA00), hex(0x00A4EF), hex(0xFFB900)];
+    let light = hex(0xEEF3FA);
+    let (cx, cy, r) = (128.0f32, 104.0f32, 70.0f32);
+    let rim = 6.0;
+    let turns = 1.15; // how far each arm of the swirl winds from the middle to the edge
     let mut out = Vec::with_capacity((SIZE * SIZE * 4) as usize);
     for j in 0..SIZE {
         for i in 0..SIZE {
@@ -45,31 +45,33 @@ pub fn rgba() -> Vec<u8> {
             let tile = cover(rounded_rect(x, y, 8.0, 8.0, s - 8.0, s - 8.0, 52.0));
             let mut c = mix(hex(0x2B3A58), hex(0x161C2B), y / s);
 
-            // the wine: inside the bowl's inner wall, below its surface, in four bands
-            let inner = ellipse(x, y, bowl_cx, bowl_cy, rx - wall, ry - wall);
-            let bottom = bowl_cy + ry - wall;
-            let band = ((y - wine_top) / ((bottom - wine_top) / 4.0)).floor() as i32;
-            let wine_color = match band { i32::MIN..=0 => red, 1 => green, 2 => blue, _ => yellow };
-            let wine = cover(inner) * cover(wine_top - y);
-            c = mix(c, wine_color, wine);
-            // a lighter surface line on the wine
-            c = mix(c, mix(red, glass, 0.45), cover(inner) * cover((y - wine_top).abs() - 1.5));
+            // the stick, behind the candy, with a little shade down its right side
+            let stick = cover(rounded_rect(x, y, 121.0, cy, 135.0, 232.0, 5.0));
+            c = mix(c, mix(light, hex(0xB9C4D6), ((x - 121.0) / 14.0).powi(2)), stick);
+            // the candy's shadow on the stick
+            c = mix(c, hex(0x161C2B), stick * cover(ellipse(x, y, cx, cy + 4.0, r + 2.0, r + 2.0)) * 0.35);
 
-            // the bowl: a wall between two ellipses, open above the rim, with a faint fill of glass
-            let outer = ellipse(x, y, bowl_cx, bowl_cy, rx, ry);
-            let below_rim = cover(rim - y);
-            let wall_a = cover(outer) * (1.0 - cover(inner)) * below_rim;
-            c = mix(c, glass, wall_a * 0.92);
-            c = mix(c, glass, cover(outer) * cover(inner) * below_rim * (1.0 - wine) * 0.10);
-            // a highlight down the left of the bowl
-            let hl = ellipse(x, y, bowl_cx - 32.0, bowl_cy - 6.0, 10.0, 34.0);
-            c = mix(c, glass, cover(hl) * cover(inner + 2.0) * (1.0 - wine) * 0.30);
-
-            // stem and foot
-            let stem = cover(rounded_rect(x, y, 121.0, bowl_cy + ry - 4.0, 135.0, 216.0, 4.0));
-            c = mix(c, glass, stem * 0.92);
-            let foot = cover(ellipse(x, y, 128.0, 216.0, 52.0, 10.0));
-            c = mix(c, glass, foot * 0.92);
+            // the candy: four arms of a swirl, each colour's edge smoothed over about a pixel
+            let (dx, dy) = (x - cx, y - cy);
+            let d = (dx * dx + dy * dy).sqrt();
+            let a = dy.atan2(dx) / std::f32::consts::TAU;
+            let t = (a + d / (r - rim) * turns).rem_euclid(1.0) * 4.0;
+            let grad = 4.0 * ((1.0 / (std::f32::consts::TAU * d.max(1.0))).powi(2) + (turns / (r - rim)).powi(2)).sqrt();
+            let band = t.floor() as usize % 4;
+            let f = t.fract();
+            let edge = (f.min(1.0 - f) / grad).min(0.5) + 0.5; // 0.5 at a boundary, 1 a pixel inside
+            let neighbour = if f < 0.5 { (band + 3) % 4 } else { (band + 1) % 4 };
+            let candy_color = mix(colors[neighbour], colors[band], edge);
+            let candy = cover(ellipse(x, y, cx, cy, r - rim, r - rim));
+            // a light rim around the candy, like the glass's wall
+            let disc = cover(ellipse(x, y, cx, cy, r, r));
+            c = mix(c, light, disc * 0.92);
+            c = mix(c, candy_color, candy);
+            // shading: darker towards the lower right, a shine at the upper left
+            let shade = ((dx + dy) / (2.0 * r)).clamp(0.0, 1.0);
+            c = mix(c, hex(0x161C2B), candy * shade * 0.22);
+            let shine = cover(ellipse(x, y, cx - 26.0, cy - 30.0, 22.0, 12.0));
+            c = mix(c, light, candy * shine * 0.45);
 
             out.extend_from_slice(&[(c[0] * 255.0) as u8, (c[1] * 255.0) as u8, (c[2] * 255.0) as u8, (tile * 255.0) as u8]);
         }

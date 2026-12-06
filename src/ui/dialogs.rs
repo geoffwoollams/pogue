@@ -71,7 +71,7 @@ pub(super) enum Outcome {
 pub const SECTIONS: [(&str, &str); 6] = [
     ("⚙", "General"),
     ("🎮", "Xbox Live"),
-    ("🍷", "wine-uwp"),
+    ("🍷", "wine-pogue"),
     ("⟳", "Updates"),
     ("🔗", "Files and links"),
     ("ℹ", "About"),
@@ -144,7 +144,7 @@ impl Gui {
                 let (app, slot) = (app.clone(), slot.clone());
                 modal(ctx, "rmver", 440.0, |ui| {
                     ui.heading(format!("Remove version {slot}?"));
-                    ui.label(format!("This removes the copy of {} {slot} that wine-uwp unpacked, if there is one. A folder you set it up from is left alone.", self.title_of(&app)));
+                    ui.label(format!("This removes the copy of {} {slot} that wine-pogue unpacked, if there is one. A folder you set it up from is left alone.", self.title_of(&app)));
                     super::check(ui, saves, format!("Also delete the saves and settings of version {slot}"));
                     ui.add_space(8.0);
                     ui.horizontal(|ui| {
@@ -202,14 +202,14 @@ impl Gui {
                     let title = match &app.slot { Some(_) => format!("{} {}", self.title_of(&app), app.version.as_deref().unwrap_or("")), None => self.title_of(&app) };
                     ui.heading(format!("Export {} to .appx", title.trim()));
                     ui.label("Packs the game's package folder into one package file again, to keep or install on another computer. \
-                              Pogue and wine-uwp install it as it is. It isn't signed: Windows only installs it once you sign it yourself.");
+                              Pogue and wine-pogue install it as it is. It isn't signed: Windows only installs it once you sign it yourself.");
                     ui.add_space(6.0);
                     if extras.is_empty() {
-                        ui.weak("It uses no framework packages (VCLibs, .NET Native, WinUI) that wine-uwp has.");
+                        ui.weak("It uses no framework packages (VCLibs, .NET Native, WinUI) that wine-pogue has.");
                     } else {
                         let size: u64 = extras.iter().map(|(_, s)| s).sum();
                         super::check(ui, frameworks, format!("Include the frameworks it uses ({})", util::human_size(size)))
-                            .on_hover_text("Put inside the package, in its redist folder, where wine-uwp takes them from on install: \
+                            .on_hover_text("Put inside the package, in its redist folder, where wine-pogue takes them from on install: \
                                             it then sets the game up with no downloads. Windows ignores the folder.");
                         ui.indent("fw", |ui| {
                             for (name, _) in &extras {
@@ -291,7 +291,7 @@ impl Gui {
             Dialog::SelfInstall => modal(ctx, "selfinstall", 440.0, |ui| {
                 ui.heading("Install Pogue?");
                 ui.label("This puts Pogue in your applications menu under Games, and makes it open .appx and .msix files. \
-                          It is copied to ~/.local/share/wine-uwp-gui; nothing needs root.");
+                          It is copied to ~/.local/share/pogue; nothing needs root.");
                 ui.add_space(8.0);
                 ui.horizontal(|ui| {
                     if ui.button(RichText::new("Install").bold()).clicked() {
@@ -361,8 +361,8 @@ impl Gui {
             }
             Dialog::ConfirmRemoveSelf => modal(ctx, "rmself", 440.0, |ui| {
                 ui.heading("Remove Pogue from this computer?");
-                ui.label("This removes its menu entry, file associations and its copy in ~/.local/share/wine-uwp-gui/bin. \
-                          Your games, their saves and wine-uwp stay; launchers made for games keep needing it, so remove those first if you won't reinstall.");
+                ui.label("This removes its menu entry, file associations and its copy in ~/.local/share/pogue/bin. \
+                          Your games, their saves and wine-pogue stay; launchers made for games keep needing it, so remove those first if you won't reinstall.");
                 ui.horizontal(|ui| {
                     if ui.button(RichText::new("Remove").color(super::theme::red(ui))).clicked() {
                         match selfinstall::uninstall() {
@@ -401,7 +401,7 @@ impl Gui {
         ui.label(format!("{} {}", info.name, info.version));
         ui.add(egui::Label::new(RichText::new(path.display().to_string()).color(Color32::GRAY)).truncate());
         if is_file {
-            ui.weak("The package is unpacked once into wine-uwp's packages folder; the file itself isn't changed.");
+            ui.weak("The package is unpacked once into wine-pogue's packages folder; the file itself isn't changed.");
         } else {
             ui.weak("The folder is used where it is, only linked into the prefix, never changed: keep it there.");
         }
@@ -615,7 +615,7 @@ impl Gui {
             }
             if ui.button("Choose a program…").on_hover_text("For a regular Windows game: its .exe").clicked() {
                 let w = crate::wingames::Installed { title: inst.title.clone(), prefix: inst.prefix.clone(), programs: inst.programs.clone(),
-                                                     runner: crate::wingames::Runner::WineUwp, launcher: inst.launcher, created: true };
+                                                     runner: crate::wingames::Runner::WinePogue, launcher: inst.launcher, created: true };
                 self.pick(Pick::WinProgramIn(w));
                 return Outcome::Close;
             }
@@ -630,7 +630,7 @@ impl Gui {
     fn uninstall_dialog(&mut self, ui: &mut egui::Ui, app: &App, saves: &mut bool, prefix: Option<(PathBuf, bool)>, delete_prefix: &mut bool) -> Outcome {
         let title = self.title_of(app);
         ui.heading(format!("Uninstall {title}?"));
-        ui.label("Removes what wine-uwp set up for it: its links in the prefix, its registrations, launchers, settings, and the copies it unpacked from package files.");
+        ui.label("Removes what wine-pogue set up for it: its links in the prefix, its registrations, launchers, settings, and the copies it unpacked from package files.");
         if let Some(src) = &app.source {
             if prefix.is_none() && !src.starts_with(paths::uwp_data()) {
                 ui.label(RichText::new(format!("Its files in {} are left alone.", src.display())).color(Color32::GRAY));
@@ -872,7 +872,7 @@ impl Gui {
 
     /// The offline Xbox player every game sees: name, picture, and what games may do (parental controls).
     fn xbox_settings(&mut self, ui: &mut egui::Ui) {
-        ui.weak("Games see you signed in to Xbox Live as this player. Nothing reaches Microsoft: wine-uwp answers for Xbox Live itself. Used from each game's next start.");
+        ui.weak("Games see you signed in to Xbox Live as this player. Nothing reaches Microsoft: wine-pogue answers for Xbox Live itself. Used from each game's next start.");
         ui.label(RichText::new("Gamertag").bold());
         ui.horizontal(|ui| {
             let r = ui.add(egui::TextEdit::singleline(&mut self.settings.gamertag).desired_width(260.0).char_limit(15)
@@ -932,25 +932,25 @@ impl Gui {
         ui.label(RichText::new("Pogue").bold());
         super::check(ui, &mut self.settings.auto_update_self, "Install new versions of Pogue and restart into them");
         ui.weak("Off: you're asked first. Updates are looked for when Pogue (or a game from its launchers) starts.");
-        ui.label(RichText::new("wine-uwp").bold());
+        ui.label(RichText::new("wine-pogue").bold());
         if crate::runtime::custom_dir(&self.settings).is_some() {
-            ui.weak("Your own wine-uwp folder is in use (the wine-uwp section): Pogue never updates it.");
+            ui.weak("Your own wine-pogue folder is in use (the wine-pogue section): Pogue never updates it.");
         }
-        super::check(ui, &mut self.settings.auto_update_runtime, "Install wine-uwp updates automatically")
+        super::check(ui, &mut self.settings.auto_update_runtime, "Install wine-pogue updates automatically")
             .on_hover_text("New releases download in the background and are put in place once no game is running.");
-        super::check(ui, &mut self.settings.update_prefixes_now, "After wine-uwp is updated, update every game's prefix at once")
+        super::check(ui, &mut self.settings.update_prefixes_now, "After wine-pogue is updated, update every game's prefix at once")
             .on_hover_text("Off: each game's prefix is updated as it next starts, which makes that start slower once. On: all of them are updated right after the update.");
         ui.add_space(6.0);
         ui.label(RichText::new("Pre-releases").bold());
         let before = self.settings.prereleases;
-        super::check(ui, &mut self.settings.prereleases, "Update to pre-releases of Pogue and wine-uwp too")
+        super::check(ui, &mut self.settings.prereleases, "Update to pre-releases of Pogue and wine-pogue too")
             .on_hover_text("Test versions, published before a release: newer, but they may have problems. Off again, you stay on the version you have until a release is newer.");
         if before != self.settings.prereleases {
             self.settings.save();
         }
         ui.add_space(6.0);
         ui.horizontal(|ui| {
-            ui.label(format!("Pogue {} · wine-uwp {}", selfinstall::VERSION, self.rt_version.clone().unwrap_or_else(|| "not installed".into())));
+            ui.label(format!("Pogue {} · wine-pogue {}", selfinstall::VERSION, self.rt_version.clone().unwrap_or_else(|| "not installed".into())));
             if ui.button("Check now").clicked() {
                 self.settings.save();
                 self.start_checks();
@@ -961,7 +961,7 @@ impl Gui {
     fn about_settings(&mut self, ui: &mut egui::Ui) {
         ui.label(RichText::new("Pogue").bold());
         ui.label(format!("Version {}", selfinstall::VERSION));
-        ui.label(format!("wine-uwp: {} ({})", self.rt_version.clone().unwrap_or_else(|| "not installed".into()), self.rt.dir.display()));
+        ui.label(format!("wine-pogue: {} ({})", self.rt_version.clone().unwrap_or_else(|| "not installed".into()), self.rt.dir.display()));
         ui.horizontal(|ui| {
             if selfinstall::is_installed() {
                 if ui.button("Remove Pogue from this computer…").clicked() {
@@ -973,7 +973,7 @@ impl Gui {
         });
     }
 
-    /// wine-uwp: the runner games use unless they choose another, the other types to download, or a folder of one's own.
+    /// wine-pogue: the runner games use unless they choose another, the other types to download, or a folder of one's own.
     fn runner_settings(&mut self, ui: &mut egui::Ui, custom: &mut String, use_custom: &mut bool) {
         use crate::runtime::{self, RunnerKind};
         ui.label(RichText::new("The Wine games run on").bold());
@@ -1009,10 +1009,10 @@ impl Gui {
                 }
             });
         });
-        ui.radio_value(use_custom, true, "A folder of my own, for every game, never updated: a runner, or a wine-uwp checkout with its own build");
+        ui.radio_value(use_custom, true, "A folder of my own, for every game, never updated: a runner, or a wine-pogue checkout with its own build");
         ui.add_enabled_ui(*use_custom, |ui| {
             ui.horizontal(|ui| {
-                let r = ui.add(egui::TextEdit::singleline(custom).desired_width(360.0).hint_text("~/src/wine-uwp"));
+                let r = ui.add(egui::TextEdit::singleline(custom).desired_width(360.0).hint_text("~/src/wine-pogue"));
                 super::text_nav(ui, &r, custom);
                 if ui.button("Browse…").clicked() {
                     self.pick(Pick::RuntimeFolder);

@@ -1,6 +1,6 @@
 //! File types and URI schemes the apps' manifests declare, and which app opens each: registered with the desktop (a
 //! shared-mime-info type for an extension nothing knows, a launcher entry, the default application), so opening a
-//! file or link starts the app with it (`wine-uwp-gui --run <app> --open <file>`).
+//! file or link starts the app with it (`pogue --run <app> --open <file>`).
 use crate::apps::App;
 use crate::manifest;
 use crate::settings::State;
@@ -166,7 +166,7 @@ pub fn reconcile(state: &mut State, handled: &BTreeMap<String, Handled>, ids: &B
     conflicts
 }
 
-const OPEN_PREFIX: &str = "wine-uwp-gui-open-";
+const OPEN_PREFIX: &str = "pogue-open-";
 
 fn desktop_name(app_id: &str) -> String {
     format!("{OPEN_PREFIX}{}.desktop", app_id.replace('@', "--"))
@@ -190,7 +190,7 @@ fn xml_escape(s: &str) -> String {
 pub fn apply(owners: &BTreeMap<String, String>, apps: &[App], handled: &BTreeMap<String, Handled>, enabled: bool) {
     let apps_dir = paths::applications();
     let mime_dir = paths::data_home().join("mime");
-    let xml_file = mime_dir.join("packages").join("wine-uwp-gui.xml");
+    let xml_file = mime_dir.join("packages").join("pogue.xml");
     // what is written now: only what differs from the last time touches the desktop (its caches are slow to rebuild)
     let mut desired: BTreeMap<String, String> = BTreeMap::new();
     let mut changed = false;

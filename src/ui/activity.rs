@@ -35,8 +35,8 @@ impl Gui {
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let version = match &self.rt_version {
-                        Some(v) => format!("wine-uwp {v}"),
-                        None => "wine-uwp not installed".into(),
+                        Some(v) => format!("wine-pogue {v}"),
+                        None => "wine-pogue not installed".into(),
                     };
                     ui.weak(version).on_hover_text(format!("{}{}", self.rt.dir.display(),
                                                            if self.rt.managed() { " (downloaded by Pogue)" } else { " (your own folder)" }));
@@ -103,7 +103,7 @@ impl Gui {
 }
 
 impl Gui {
-    /// While Pogue or wine-uwp updates, a modal covers the window: nothing can be started or changed.
+    /// While Pogue or wine-pogue updates, a modal covers the window: nothing can be started or changed.
     pub(super) fn update_overlay(&mut self, ctx: &egui::Context) {
         let ids: Vec<usize> = self.runtime_job.iter().map(|(id, _)| *id).chain(self.self_update_job).collect();
         egui::Modal::new(egui::Id::new("updating")).show(ctx, |ui| {

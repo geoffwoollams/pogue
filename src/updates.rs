@@ -1,4 +1,4 @@
-//! Updates before a game starts from a launcher or Steam (`--run`): Pogue and the wine-uwp runners are brought up to date
+//! Updates before a game starts from a launcher or Steam (`--run`): Pogue and the wine-pogue runners are brought up to date
 //! the same way the library does it, in a small window, then the game starts (after a restart into a new UWP
 //! Launcher, which keeps the game to start in its arguments). Checked at most once an hour, so starts stay quick.
 use crate::jobs::{JobState, Jobs};
@@ -55,8 +55,8 @@ pub fn before_run(settings: &Settings, rt: &Runtime, title: &str) -> bool {
         let c = cc.egui_ctx.clone();
         let mut jobs = Jobs::new(Arc::new(move || c.request_repaint()));
         if waiting {
-            jobs.queue("Waiting for Pogue to finish updating wine-uwp", |ctx| {
-                ctx.step("Another copy of Pogue is updating wine-uwp");
+            jobs.queue("Waiting for Pogue to finish updating wine-pogue", |ctx| {
+                ctx.step("Another copy of Pogue is updating wine-pogue");
                 while runtime::update_in_progress().is_some() {
                     std::thread::sleep(std::time::Duration::from_secs(1));
                 }
@@ -64,7 +64,7 @@ pub fn before_run(settings: &Settings, rt: &Runtime, title: &str) -> bool {
             });
         }
         if let Some((rel, kinds)) = rt_rel {
-            jobs.queue(format!("Updating wine-uwp to {}", rel.tag_name), move |ctx| {
+            jobs.queue(format!("Updating wine-pogue to {}", rel.tag_name), move |ctx| {
                 for k in kinds {
                     runtime::install(ctx, k, &rel)?;
                 }

@@ -201,7 +201,7 @@ pub struct Gui {
     /// What each UWP app's manifest says it may do, for its sidebar's Permissions: by its folder.
     pub(super) permissions: HashMap<PathBuf, Vec<crate::manifest::Permission>>,
     runtime_job: Option<(usize, String)>,
-    /// A wine-uwp update downloading while Pogue stays usable; put in place once no game or other job is running.
+    /// A wine-pogue update downloading while Pogue stays usable; put in place once no game or other job is running.
     bg_runtime_job: Option<usize>,
     /// Which games would show web pages (gecko.rs), found in the background: "<package>@<version>", yes or no.
     web_tx: Sender<Vec<(String, bool)>>,
@@ -452,15 +452,15 @@ impl Gui {
         }
     }
 
-    /// The latest wine-uwp and Pogue releases, in the background.
+    /// The latest wine-pogue and Pogue releases, in the background.
     fn start_checks(&mut self) {
-        // a wine-uwp checkout built again since its runner was made: made again in the background, games starting on
+        // a wine-pogue checkout built again since its runner was made: made again in the background, games starting on
         // the one there meanwhile, and put in place once nothing is running (games' prefixes with it if Settings asks)
         if self.runtime_job.is_none() && self.bg_runtime_job.is_none() && self.rt.dev_stale() {
             let rt = self.rt.clone();
-            self.bg_runtime_job = Some(self.jobs.spawn("Updating wine-uwp from your build", move |ctx| {
+            self.bg_runtime_job = Some(self.jobs.spawn("Updating wine-pogue from your build", move |ctx| {
                 rt.stage_dev_in_background(ctx)?;
-                Ok("wine-uwp is up to date with your build: games start on it from now on".into())
+                Ok("wine-pogue is up to date with your build: games start on it from now on".into())
             }));
         }
         self.checks_handled = (false, false);
@@ -496,7 +496,7 @@ impl Gui {
                     let none = runtime::installed_kinds().is_empty();
                     let todo = runtime::outdated(&self.settings, &rel);
                     if none && todo.is_empty() {
-                        self.banner_with(Level::Error, format!("wine-uwp {} has no {} to download.", rel.tag_name, self.settings.default_runner.asset()),
+                        self.banner_with(Level::Error, format!("wine-pogue {} has no {} to download.", rel.tag_name, self.settings.default_runner.asset()),
                                          vec![("Try again".into(), BannerAction::RetryChecks)]);
                     } else if none {
                         self.install_runners(rel, todo, "Installing");
@@ -504,14 +504,14 @@ impl Gui {
                         if self.settings.auto_update_runtime {
                             self.update_runners_in_background(rel, todo);
                         } else {
-                            self.banner_with(Level::Info, format!("wine-uwp {} is available.", rel.tag_name),
+                            self.banner_with(Level::Info, format!("wine-pogue {} is available.", rel.tag_name),
                                              vec![("Update".into(), BannerAction::UpdateRuntime(rel))]);
                         }
                     }
                 }
                 Err(e) => {
                     if !self.rt.installed() {
-                        self.banner_with(Level::Error, format!("wine-uwp isn't installed yet, and {e}."),
+                        self.banner_with(Level::Error, format!("wine-pogue isn't installed yet, and {e}."),
                                          vec![("Try again".into(), BannerAction::RetryChecks)]);
                     }
                 }
@@ -555,7 +555,7 @@ impl Gui {
         if self.runtime_job.is_some() || self.bg_runtime_job.is_some() || kinds.is_empty() {
             return;
         }
-        let title = format!("{verb} wine-uwp {}", rel.tag_name);
+        let title = format!("{verb} wine-pogue {}", rel.tag_name);
         let id = self.jobs.queue(title.clone(), move |ctx| {
             let mut done = Vec::new();
             for k in kinds {
@@ -578,11 +578,11 @@ impl Gui {
             return;
         }
         let tag = rel.tag_name.clone();
-        self.bg_runtime_job = Some(self.jobs.spawn(format!("Updating wine-uwp to {tag}"), move |ctx| {
+        self.bg_runtime_job = Some(self.jobs.spawn(format!("Updating wine-pogue to {tag}"), move |ctx| {
             for k in kinds {
                 runtime::install_in_background(ctx, k, &rel)?;
             }
-            Ok(format!("wine-uwp {tag} is installed: games start on it from now on"))
+            Ok(format!("wine-pogue {tag} is installed: games start on it from now on"))
         }));
     }
 
@@ -649,7 +649,7 @@ impl Gui {
             return;
         }
         self.jobs.queue(download_title(kind), move |ctx| {
-            ctx.step("Looking for the latest wine-uwp release");
+            ctx.step("Looking for the latest wine-pogue release");
             let rel = crate::github::newest_release(runtime::REPO)?;
             runtime::install(ctx, kind, &rel)
         });
@@ -1058,7 +1058,7 @@ impl Gui {
                 Pick::Iso => rfd::FileDialog::new().add_filter("Disc images", &["iso", "ISO"]).set_title("Choose an ISO image").set_directory(&home).pick_file(),
                 Pick::Folder | Pick::AddVersionFolder => rfd::FileDialog::new().set_title("Choose the folder with AppxManifest.xml").set_directory(&home).pick_folder(),
                 Pick::FrameworkFolder(_) => rfd::FileDialog::new().set_title("Choose a folder of framework packages").set_directory(&home).pick_folder(),
-                Pick::RuntimeFolder => rfd::FileDialog::new().set_title("Choose a wine-uwp folder").set_directory(&home).pick_folder(),
+                Pick::RuntimeFolder => rfd::FileDialog::new().set_title("Choose a wine-pogue folder").set_directory(&home).pick_folder(),
                 Pick::Gamerpic => rfd::FileDialog::new().add_filter("Pictures", &["png", "PNG", "jpg", "JPG", "jpeg", "JPEG", "bmp", "BMP"])
                     .set_title("Choose your profile picture").set_directory(home.join("Pictures")).pick_file(),
                 Pick::InstalledFolder(i) => rfd::FileDialog::new().set_title("Choose the installed game's folder (with AppxManifest.xml)").set_directory(i.prefix.join("drive_c")).pick_folder(),
@@ -1725,7 +1725,7 @@ impl Gui {
         if !self.rt.installed() && !self.rt.managed() {
             let text = match runtime::usable_folder(&self.rt.dir) {
                 Err(e) => format!("{e}. Choose another folder in Settings, or the downloaded runners."),
-                Ok(()) => format!("The wine-uwp folder {} can't be used: choose another one in Settings.", self.rt.dir.display()),
+                Ok(()) => format!("The wine-pogue folder {} can't be used: choose another one in Settings.", self.rt.dir.display()),
             };
             banner_frame(ui, Level::Warning, |ui| { ui.label(text); });
         }

@@ -1,10 +1,10 @@
-//! What wine-uwp's scripts did around Wine (setup-prefix.sh, list-apps.sh, remove-app.sh and run-app.sh's preparation),
+//! What wine-pogue's scripts did around Wine (setup-prefix.sh, list-apps.sh, remove-app.sh and run-app.sh's preparation),
 //! done here with a runner's Wine and its share/wine/uwp/uwptool.py. Wine's runner mode does the rest as an app starts:
 //! it reads the app's AppxManifest.xml (its WinRT classes, the frameworks it depends on), applies the app's defaults
 //! (share/wine/uwp/apps/<package>.defaults) and uses its own DXVK and vkd3d-proton.
 //!
-//! The records are the scripts', so the command-line scripts and older versions of Pogue read the same ones. In a wine-uwp
-//! data folder (~/.local/share/wine-uwp, or a version's own folder, paths::version_home):
+//! The records are the scripts', so the command-line scripts and older versions of Pogue read the same ones. In a wine-pogue
+//! data folder (~/.local/share/wine-pogue, or a version's own folder, paths::version_home):
 //! - `prefix/`: the shared Wine prefix; each app's package is linked into C:\UWP\<package>;
 //! - `apps/<package>.source`: four lines, the package folder, a VCLibs package (unused), the app's own prefix (empty:
 //!   the shared one) and its version slot;
@@ -12,7 +12,7 @@
 //! - `packages/<package>`: package files unpacked; `versions/<package>/<slot>/`: a slot's `source` (its package folder),
 //!   `data/` (its saves) and the package unpacked into it;
 //! - `icons/<package>.png`: the launcher's icon.
-//! The framework store and the logs are shared by all: ~/.local/share/wine-uwp/frameworks and logs.
+//! The framework store and the logs are shared by all: ~/.local/share/wine-pogue/frameworks and logs.
 use crate::jobs::Ctx;
 use crate::runtime::Runtime;
 use crate::{paths, util};
@@ -22,7 +22,7 @@ use std::process::{Command, Stdio};
 
 pub const APPS_DIR: &str = "UWP";
 
-/// A wine-uwp data folder and its shared prefix.
+/// A wine-pogue data folder and its shared prefix.
 #[derive(Clone, Debug)]
 pub struct Data {
     pub dir: PathBuf,
@@ -39,7 +39,7 @@ pub struct Source {
 }
 
 impl Data {
-    /// ~/.local/share/wine-uwp (UWP_DATA_DIR), its prefix (UWP_PREFIX).
+    /// ~/.local/share/wine-pogue (UWP_DATA_DIR), its prefix (UWP_PREFIX).
     pub fn main() -> Data {
         let dir = paths::uwp_data();
         let prefix = match std::env::var_os("UWP_PREFIX") {
@@ -204,7 +204,7 @@ pub fn prepare_prefix(ctx: &Ctx, rt: &Runtime, prefix: &Path) -> Result<(), Stri
                                prefix.display(), prefix.display(), rt.wine_bin().join("wineboot").display()));
         }
         wineserver_wait(rt, prefix);
-        let _ = std::fs::write(prefix.join(".wine-uwp"), b"");
+        let _ = std::fs::write(prefix.join(".wine-pogue"), b"");
         if !rt.has_gecko() {
             let _ = std::fs::write(prefix.join(NO_GECKO_MARKER), b"");
         }
@@ -302,7 +302,7 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, St
         }
     }
     if !rt.installed() {
-        return Err("wine-uwp isn't installed yet".into());
+        return Err("wine-pogue isn't installed yet".into());
     }
     rt.stage_dev(ctx)?;
     let store = paths::uwp_data().join("frameworks");
@@ -350,8 +350,8 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, St
     let prefix = own_prefix.clone().unwrap_or_else(|| d.prefix.clone());
     if own_prefix.is_some() {
         ctx.line(format!("Using the prefix {} for this app", prefix.display()));
-        if prefix.join("system.reg").is_file() && !prefix.join(".wine-uwp").exists() {
-            ctx.warning(format!("{} was made by another Wine: wine-uwp's Wine upgrades it on first use, so the tool that made it may not run it properly afterwards", prefix.display()));
+        if prefix.join("system.reg").is_file() && !prefix.join(".wine-pogue").exists() && !prefix.join(".wine-uwp").exists() {
+            ctx.warning(format!("{} was made by another Wine: wine-pogue's Wine upgrades it on first use, so the tool that made it may not run it properly afterwards", prefix.display()));
         }
     }
 
@@ -551,12 +551,12 @@ pub fn desktop_dir() -> PathBuf {
 }
 
 pub fn launcher_files(name: &str) -> [PathBuf; 2] {
-    let id = format!("wine-uwp-{name}.desktop");
+    let id = format!("wine-pogue-{name}.desktop");
     [paths::applications().join(&id), desktop_dir().join(&id)]
 }
 
-/// A launcher: ~/.local/share/applications/wine-uwp-<package>.desktop (the menu) and a copy on the desktop, with the
-/// app's own icon, starting it through `wine-uwp-gui --run`. StartupWMClass is the name Wine gives the window (the
+/// A launcher: ~/.local/share/applications/wine-pogue-<package>.desktop (the menu) and a copy on the desktop, with the
+/// app's own icon, starting it through `pogue --run`. StartupWMClass is the name Wine gives the window (the
 /// lowercased executable), so the desktop puts the running window under the launcher's icon.
 pub fn write_launcher(rt: &Runtime, d: &Data, name: &str, pkg_dir: &Path, exe: &str) -> Result<PathBuf, String> {
     let info = tool(rt, os!("appinfo", pkg_dir))?;
@@ -573,7 +573,7 @@ pub fn write_launcher(rt: &Runtime, d: &Data, name: &str, pkg_dir: &Path, exe: &
     }
     let exe_name = exe.replace('\\', "/").rsplit('/').next().unwrap_or(exe).to_lowercase();
     let launcher = util::desktop_quote(&paths::launcher_exe().to_string_lossy());
-    let text = format!("[Desktop Entry]\nType=Application\nName={title}\nComment={title} (UWP app, run with wine-uwp)\nExec={launcher} --run {}\n{icon_line}Terminal=false\nCategories=Game;\nStartupWMClass={exe_name}\n",
+    let text = format!("[Desktop Entry]\nType=Application\nName={title}\nComment={title} (UWP app, run with wine-pogue)\nExec={launcher} --run {}\n{icon_line}Terminal=false\nCategories=Game;\nStartupWMClass={exe_name}\n",
                        util::desktop_quote(name));
     let [menu, desk] = launcher_files(name);
     std::fs::create_dir_all(paths::applications()).map_err(|e| e.to_string())?;
@@ -648,7 +648,7 @@ fn inside(path: &Path, parent: &Path) -> bool {
     dir.join(base).starts_with(&parent) && dir.join(base) != parent
 }
 
-/// A folder of wine-uwp's own: never follows the links in it.
+/// A folder of wine-pogue's own: never follows the links in it.
 fn remove_tree(ctx: &Ctx, p: &Path) {
     match p.symlink_metadata() {
         Ok(m) if m.file_type().is_symlink() || m.is_file() => {
@@ -665,7 +665,7 @@ fn remove_tree(ctx: &Ctx, p: &Path) {
     ctx.line(format!("  removed {}", p.display()));
 }
 
-/// Remove an app: what wine-uwp made for it, never the package folder it was set up from (unless wine-uwp unpacked it).
+/// Remove an app: what wine-pogue made for it, never the package folder it was set up from (unless wine-pogue unpacked it).
 /// Its saves (and every version slot's) only with `data_too`. remove-app.sh's work.
 pub fn remove(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, data_too: bool, keep_package: bool) -> Result<String, String> {
     if !safe_name(name) {
@@ -682,7 +682,7 @@ pub fn remove(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, data_too: bool, kee
         .and_then(|p| tool(rt, os!("family", &p)).ok()).map(|f| f.trim().to_string()).filter(|f| !f.is_empty());
     let pkg_data = family.map(|f| prefix.join("drive_c/users").join(prefix_user()).join("AppData/Local/Packages").join(f));
     if app.is_symlink() {
-        return Err(format!("{} is a link, not wine-uwp's folder of links: not touching it", app.display()));
+        return Err(format!("{} is a link, not wine-pogue's folder of links: not touching it", app.display()));
     }
     if app.is_dir() {
         if !inside(&app, &prefix.join("drive_c").join(APPS_DIR)) {
@@ -690,7 +690,7 @@ pub fn remove(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, data_too: bool, kee
         }
         remove_tree(ctx, &app);
     }
-    // its own WinRT classes, registered under its package name by older versions of wine-uwp's set-up
+    // its own WinRT classes, registered under its package name by older versions of wine-pogue's set-up
     let reg = prefix.join("drive_c").join(format!("uwp-{name}.reg"));
     if reg.is_file() {
         if rt.wine().is_file() && prefix.join("system.reg").is_file() {
@@ -716,7 +716,7 @@ pub fn remove(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, data_too: bool, kee
         let _ = std::fs::remove_file(prefix.join("drive_c").join(format!("uwp-{name}.{f}")));
     }
     remove_launcher(d, name);
-    // wine-uwp's own unpacked copies
+    // wine-pogue's own unpacked copies
     let vers = d.versions().join(name);
     let slots: Vec<PathBuf> = std::fs::read_dir(&vers).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.is_dir()).collect();
     if !keep_package {

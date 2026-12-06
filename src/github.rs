@@ -4,7 +4,7 @@ use sha2::{Digest, Sha256};
 use std::io::{Read, Write};
 use std::path::Path;
 
-const USER_AGENT: &str = concat!("wine-uwp-gui/", env!("CARGO_PKG_VERSION"));
+const USER_AGENT: &str = concat!("pogue/", env!("CARGO_PKG_VERSION"));
 
 #[derive(Deserialize, Clone, Debug, Default)]
 pub struct Asset {
@@ -136,11 +136,16 @@ pub fn newer(candidate: &str, current: &str) -> bool {
     false
 }
 
-/// wine-uwp tags look like "11.22-uwp6": the Wine version, then wine-uwp's own number.
+/// wine-pogue tags look like "12.0-rc1-pogue13": Wine's tag (a release candidate comes before its release), then
+/// wine-pogue's own number. Before the rename they were wine-uwp's, "11.22-uwp6", without release candidates.
 pub fn runtime_newer(candidate: &str, current: &str) -> bool {
-    fn key(v: &str) -> (Vec<u64>, u64) {
-        let (wine, uwp) = v.split_once("-uwp").unwrap_or((v, "0"));
-        (wine.split('.').map(|p| p.parse().unwrap_or(0)).collect(), uwp.split('.').next().unwrap_or("0").parse().unwrap_or(0))
+    fn key(v: &str) -> (Vec<u64>, u64, u64) {
+        let (wine, n) = v.rsplit_once("-pogue").or_else(|| v.rsplit_once("-uwp")).unwrap_or((v, "0"));
+        let (wine, rc) = match wine.split_once("-rc") {
+            Some((w, rc)) => (w, rc.parse().unwrap_or(0)),
+            None => (wine, u64::MAX),
+        };
+        (wine.split('.').map(|p| p.parse().unwrap_or(0)).collect(), rc, n.split('.').next().unwrap_or("0").parse().unwrap_or(0))
     }
     key(candidate) > key(current)
 }
@@ -160,12 +165,18 @@ mod tests {
         assert!(runtime_newer("12.0-uwp13", "11.23-uwp12"));
         assert!(runtime_newer("12.0-uwp14", "12.0-uwp13"));
         assert!(!runtime_newer("11.23-uwp12", "12.0-uwp13"));
+        assert!(runtime_newer("12.0-rc1-pogue13", "11.23-uwp12"));
+        assert!(runtime_newer("12.0-rc1-pogue14", "12.0-rc1-pogue13"));
+        assert!(runtime_newer("12.0-rc2-pogue14", "12.0-rc1-pogue13"));
+        assert!(runtime_newer("12.0-pogue15", "12.0-rc2-pogue14"));
+        assert!(!runtime_newer("12.0-rc1-pogue13", "12.0-rc1-pogue13"));
+        assert!(!runtime_newer("11.23-uwp12", "12.0-rc1-pogue13"));
     }
 
     #[test]
     fn sha_line() {
         let h = "a".repeat(64);
-        assert_eq!(parse_sha256(&format!("{h}  wine-uwp-gui-x86_64\n")), Some(h));
+        assert_eq!(parse_sha256(&format!("{h}  pogue-x86_64\n")), Some(h));
         assert_eq!(parse_sha256("nope"), None);
     }
 }

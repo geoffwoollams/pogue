@@ -3,9 +3,12 @@ use crate::{github, icon, paths, util};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-pub const REPO: &str = "geoffwoollams/wine-uwp-gui";
-pub const ASSET: &str = "wine-uwp-gui-x86_64";
-pub const APP_ID: &str = "wine-uwp-gui";
+pub const REPO: &str = "geoffwoollams/pogue";
+pub const ASSET: &str = "pogue-x86_64";
+/// The binary's name in releases before 0.5 (Pogue was wine-uwp-gui): 0.5 and later releases carry it too for a while,
+/// for older copies to update from.
+pub const OLD_ASSET: &str = "wine-uwp-gui-x86_64";
+pub const APP_ID: &str = "pogue";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// The package types Pogue opens, with their file patterns. Package files are zip archives.
@@ -16,22 +19,22 @@ pub const MIME_TYPES: [(&str, &str, &str); 4] = [
     ("application/x-msixbundle", "*.msixbundle", "MSIX app bundle"),
 ];
 
-fn desktop_file() -> PathBuf {
+pub fn desktop_file() -> PathBuf {
     paths::applications().join(format!("{APP_ID}.desktop"))
 }
-fn icon_file() -> PathBuf {
+pub fn icon_file() -> PathBuf {
     paths::data_home().join("icons/hicolor/256x256/apps").join(format!("{APP_ID}.png"))
 }
-fn mime_file() -> PathBuf {
+pub fn mime_file() -> PathBuf {
     paths::data_home().join("mime/packages").join(format!("{APP_ID}.xml"))
 }
 
-/// Running from a source checkout (cargo's target/ inside the wine-uwp-gui repository): no first-start install offer
+/// Running from a source checkout (cargo's target/ inside Pogue's repository): no first-start install offer
 /// and no self-update, which would replace the build.
 pub fn dev_build() -> bool {
     let Ok(exe) = std::env::current_exe() else { return false };
     exe.ancestors().skip(1).any(|d| {
-        std::fs::read_to_string(d.join("Cargo.toml")).map(|t| t.contains("name = \"wine-uwp-gui\"")).unwrap_or(false)
+        std::fs::read_to_string(d.join("Cargo.toml")).map(|t| (t.contains("name = \"pogue\"") || t.contains("name = \"wine-uwp-gui\""))).unwrap_or(false)
     })
 }
 
@@ -57,13 +60,13 @@ fn copy_exe(to: &Path) -> Result<(), String> {
     }
     let dir = to.parent().ok_or("bad path")?;
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
-    let tmp = dir.join(".wine-uwp-gui.new");
+    let tmp = dir.join(".pogue.new");
     std::fs::copy(&cur, &tmp).map_err(|e| format!("couldn't copy Pogue to {}: {e}", dir.display()))?;
     std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o755)).map_err(|e| e.to_string())?;
     std::fs::rename(&tmp, to).map_err(|e| e.to_string())
 }
 
-/// Copy this binary to ~/.local/share/wine-uwp-gui/bin and add the menu entry, icon and file associations.
+/// Copy this binary to ~/.local/share/pogue/bin and add the menu entry, icon and file associations.
 pub fn install() -> Result<(), String> {
     let exe = paths::installed_exe();
     copy_exe(&exe)?;
@@ -77,7 +80,7 @@ pub fn write_menu_entry(exe: &Path) -> Result<(), String> {
     let mimes: Vec<&str> = MIME_TYPES.iter().map(|m| m.0).collect();
     let entry = format!(
         "[Desktop Entry]\nType=Application\nName=Pogue\nGenericName=Game Launcher\n\
-         Comment=Install and play UWP (Microsoft Store) apps and games with wine-uwp\n\
+         Comment=Install and play UWP (Microsoft Store) apps and games with wine-pogue\n\
          Exec={} %F\nIcon={}\nTerminal=false\nCategories=Game;\nKeywords=pogue;uwp;appx;msix;wine;xbox;store;\n\
          MimeType={};\nStartupWMClass={APP_ID}\nStartupNotify=true\n",
         util::desktop_quote(&exe.to_string_lossy()),
@@ -158,7 +161,7 @@ impl AddNewline for String {
     }
 }
 
-fn refresh_caches() {
+pub fn refresh_caches() {
     if util::have("update-mime-database") {
         quiet(Command::new("update-mime-database").arg(paths::data_home().join("mime")));
     }
@@ -191,7 +194,7 @@ pub fn write_dev_entry() {
     refresh_caches();
 }
 
-/// Remove Pogue from the menu (and its binary). Games, wine-uwp and its data stay.
+/// Remove Pogue from the menu (and its binary). Games, wine-pogue and its data stay.
 pub fn uninstall() -> Result<(), String> {
     for f in [desktop_file(), icon_file(), mime_file(), paths::installed_exe()] {
         match std::fs::remove_file(&f) {
@@ -203,10 +206,15 @@ pub fn uninstall() -> Result<(), String> {
     Ok(())
 }
 
+/// The binary's name in a release: pogue-x86_64, or wine-uwp-gui-x86_64 in one from before 0.5.
+fn release_asset(r: &github::Release) -> Option<&'static str> {
+    [ASSET, OLD_ASSET].into_iter().find(|a| r.asset(a).is_some())
+}
+
 /// A newer Pogue on GitHub, if there is one.
 pub fn check_update() -> Result<Option<github::Release>, String> {
     let r = github::newest_release(REPO)?;
-    if github::newer(&r.tag_name, VERSION) && r.asset(ASSET).is_some() {
+    if github::newer(&r.tag_name, VERSION) && release_asset(&r).is_some() {
         Ok(Some(r))
     } else {
         Ok(None)
@@ -235,12 +243,13 @@ pub fn can_self_update() -> bool {
 /// Download the release's binary, check it, and put it in place of this one. The caller restarts.
 pub fn apply_update(r: &github::Release, mut progress: impl FnMut(Option<f32>)) -> Result<PathBuf, String> {
     use std::os::unix::fs::PermissionsExt;
-    let asset = r.asset(ASSET).ok_or("the release has no binary")?;
-    let sum = r.asset(&format!("{ASSET}.sha256")).ok_or("the release has no checksum")?;
+    let name = release_asset(r).ok_or("the release has no binary")?;
+    let asset = r.asset(name).ok_or("the release has no binary")?;
+    let sum = r.asset(&format!("{name}.sha256")).ok_or("the release has no checksum")?;
     let expected = github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?).ok_or("unreadable checksum")?;
     let cur = exe_path().ok_or("can't tell where Pogue is")?;
     let dir = cur.parent().ok_or("bad path")?;
-    let tmp = dir.join(".wine-uwp-gui.download");
+    let tmp = dir.join(".pogue.download");
     github::download(&asset.browser_download_url, &tmp, |p, _| progress(p))?;
     let got = github::sha256_file(&tmp)?;
     if got != expected {

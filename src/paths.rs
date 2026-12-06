@@ -22,39 +22,41 @@ pub fn cache_home() -> PathBuf {
     xdg("XDG_CACHE_HOME", ".cache")
 }
 
-/// The GUI's own data: the installed binary, the wine-uwp runners, play records, state.
+/// The GUI's own data: the installed binary, the wine-pogue runners, play records, state. Pogue was called
+/// pogue before 0.5: migrate.rs moves its folders from those names.
 pub fn gui_data() -> PathBuf {
-    data_home().join("wine-uwp-gui")
+    data_home().join("pogue")
 }
 pub fn gui_config() -> PathBuf {
-    config_home().join("wine-uwp-gui")
+    config_home().join("pogue")
 }
 pub fn gui_cache() -> PathBuf {
-    cache_home().join("wine-uwp-gui")
+    cache_home().join("pogue")
 }
 pub fn installed_exe() -> PathBuf {
-    gui_data().join("bin").join("wine-uwp-gui")
+    gui_data().join("bin").join("pogue")
 }
-/// Where Pogue kept wine-uwp's full release and scripts before the runners (removed once a runner is installed).
+/// Where Pogue kept wine-pogue's full release and scripts before the runners (removed once a runner is installed; the
+/// folder kept its old name).
 pub fn managed_runtime() -> PathBuf {
     gui_data().join("wine-uwp")
 }
-/// The wine-uwp runners Pogue downloads, one folder per type (normal, gecko, 64only), and `dev`: a runner staged
-/// from a wine-uwp checkout chosen in Settings.
+/// The wine-pogue runners Pogue downloads, one folder per type (normal, gecko, 64only), and `dev`: a runner staged
+/// from a wine-pogue checkout chosen in Settings.
 pub fn runners() -> PathBuf {
     gui_data().join("runners")
 }
 pub fn play_dir() -> PathBuf {
     gui_data().join("play")
 }
-/// wine-uwp's data folder (prefix, logs, packages): shared with the command-line scripts.
+/// wine-pogue's data folder (prefix, logs, packages): shared with the command-line scripts.
 pub fn uwp_data() -> PathBuf {
     match std::env::var_os("UWP_DATA_DIR") {
         Some(v) if !v.is_empty() => PathBuf::from(v),
-        _ => data_home().join("wine-uwp"),
+        _ => data_home().join("wine-pogue"),
     }
 }
-/// Where the versions of an app kept ready beside the first one live: one wine-uwp data folder (with its own prefix)
+/// Where the versions of an app kept ready beside the first one live: one wine-pogue data folder (with its own prefix)
 /// for each, `<this>/<package>/<slot>/`, with its own prefix and records (uwp.rs: uwp::Data::home).
 pub fn versions_home() -> PathBuf {
     gui_data().join("versions")
@@ -76,7 +78,7 @@ pub fn games_dir() -> PathBuf {
 }
 pub fn runtime_socket() -> PathBuf {
     let dir = std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from).unwrap_or_else(gui_cache);
-    dir.join("wine-uwp-gui.sock")
+    dir.join("pogue.sock")
 }
 
 /// The binary launchers and Steam shortcuts should run: the installed copy if there is one, else this one.

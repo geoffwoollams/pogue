@@ -402,7 +402,7 @@ impl Gui {
     }
 
     /// The game's add-ons: the Store catalogue's (cached, with a refresh button), free ones on unless turned off and paid
-    /// ones listed but not offered (dlc.rs), wine-uwp's own list for the game, and a box for others typed in.
+    /// ones listed but not offered (dlc.rs), wine-pogue's own list for the game, and a box for others typed in.
     fn dlc_ui(&mut self, ui: &mut egui::Ui, app: &App) {
         use crate::dlc::State;
         let rt = self.rt.clone();
@@ -472,10 +472,10 @@ impl Gui {
                 }
             });
         }
-        // wine-uwp's own list for the game (add-ons the catalogue may not show): always on
+        // wine-pogue's own list for the game (add-ons the catalogue may not show): always on
         let others: Vec<&String> = defaults.iter().filter(|e| cat.and_then(|c| c.find(crate::dlc::store_id_of(e))).is_none()).collect();
         if !others.is_empty() {
-            ui.weak(format!("Also on, from wine-uwp's settings for this game: {}",
+            ui.weak(format!("Also on, from wine-pogue's settings for this game: {}",
                             others.iter().map(|e| e.split(':').nth(1).unwrap_or(e)).collect::<Vec<_>>().join(", ")));
         }
         ui.label("Other free add-ons (StoreId:OfferToken:Durable, one per line):");
@@ -497,7 +497,7 @@ impl Gui {
         let gpu = std::process::Command::new("vulkaninfo").arg("--summary").output().ok()
             .map(|o| String::from_utf8_lossy(&o.stdout).lines().filter(|l| l.contains("deviceName") || l.contains("driverInfo")).map(|l| l.trim().to_string()).collect::<Vec<_>>().join("; "))
             .unwrap_or_default();
-        let mut r = format!("App: {} ({}) {}{}\nPogue {}, wine-uwp {}\nSystem: {os}\nGPU: {gpu}\n\nEnd of {}:\n```\n{}\n```\n",
+        let mut r = format!("App: {} ({}) {}{}\nPogue {}, wine-pogue {}\nSystem: {os}\nGPU: {gpu}\n\nEnd of {}:\n```\n{}\n```\n",
                             app.title(), app.name, app.version.as_deref().unwrap_or("?"),
                             app.slot.as_ref().map(|s| format!(" (slot {s})")).unwrap_or_default(),
                             crate::selfinstall::VERSION, self.rt.version().unwrap_or_else(|| "?".into()),

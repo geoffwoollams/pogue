@@ -1,7 +1,7 @@
 //! Starting games, stopping them, and keeping play time.
 //!
-//! Every start goes through `wine-uwp-gui --run <package>`, from the library, a launcher or Steam alike. That process
-//! starts the runner's Wine on the app in a process group of its own, writes a running marker (~/.local/share/wine-uwp-gui/play/<key>.running,
+//! Every start goes through `pogue --run <package>`, from the library, a launcher or Steam alike. That process
+//! starts the runner's Wine on the app in a process group of its own, writes a running marker (~/.local/share/pogue/play/<key>.running,
 //! holding its pid, start time and, once Wine is started, the game's process group, prefix and wineserver) and, when the
 //! game exits, adds the session to the app's play record. Stopping a game is a SIGTERM to that process, which stops the
 //! game's process group and the prefix's wineserver, then records the time; a game that hasn't closed after
@@ -437,7 +437,7 @@ fn is_x86(app: &App) -> bool {
 /// user's settings file), the log.
 fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, String> {
     if !rt.installed() {
-        return Err("wine-uwp isn't installed: open Pogue once, it downloads the runner".into());
+        return Err("wine-pogue isn't installed: open Pogue once, it downloads the runner".into());
     }
     rt.stage_dev_quietly()?;
     if !rt.wine().is_file() {
@@ -464,7 +464,7 @@ fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, Stri
     let _ = crate::uwp::strip_timezone_mui(rt, &app.prefix);
     crate::uwp::gecko_prefix(rt, &app.prefix);
 
-    // the environment: Wine's, then wine-uwp's defaults for the app (which Wine would apply itself: set here first, so the
+    // the environment: Wine's, then wine-pogue's defaults for the app (which Wine would apply itself: set here first, so the
     // settings file can add to them, as to the add-ons list), then the app's conf and the user's settings file, in bash
     let logs = paths::uwp_logs();
     let mut env = Command::new("bash");
@@ -502,7 +502,7 @@ fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, Stri
         .filter_map(|kv| { let s = String::from_utf8_lossy(kv); s.split_once('=').map(|(k, v)| (k.to_string(), v.to_string())) })
         .filter(|(k, _)| !matches!(k.as_str(), "_" | "SHLVL" | "OLDPWD" | "PWD"))
         .collect();
-    // the add-ons: wine-uwp's and the conf's as they are, then the Store's free ones not turned off and the ones typed in
+    // the add-ons: wine-pogue's and the conf's as they are, then the Store's free ones not turned off and the ones typed in
     // that the catalogue doesn't say are paid (dlc.rs)
     let opts = crate::apps::AppOptions::load_with_defaults(&app.settings_file, false, false);
     let typed: Vec<&str> = opts.dlc.lines().map(crate::dlc::store_id_of).filter(|e| !e.is_empty()).collect();
@@ -591,7 +591,7 @@ pub fn others_running() -> Vec<String> {
 }
 
 /// Wait until no game is running (a runtime update replaces the Wine they run on). A game being started by this
-/// process (--run, staging a newer wine-uwp build before Wine starts) isn't waited for: it would wait for itself.
+/// process (--run, staging a newer wine-pogue build before Wine starts) isn't waited for: it would wait for itself.
 pub fn wait_until_idle(ctx: &crate::jobs::Ctx) {
     let mut said = false;
     loop {

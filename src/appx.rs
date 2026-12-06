@@ -1,10 +1,10 @@
 //! "Export to .appx": an app's package folder packed again into one package file, with the framework packages it
-//! uses (VCLibs, .NET Native, WinUI ...) inside it in `redist/`, where Pogue's set-up (and wine-uwp's) imports them from on
+//! uses (VCLibs, .NET Native, WinUI ...) inside it in `redist/`, where Pogue's set-up (and wine-pogue's) imports them from on
 //! install. So the file sets the game up again on another computer, or after an uninstall, with no downloads.
 //!
 //! The package is laid out as MakeAppx makes one: each 64 KiB block of a file is deflated on its own (so blocks are
 //! compressed in parallel here), AppxBlockMap.xml lists every block's SHA-256, then [Content_Types].xml. It is unsigned:
-//! the original signature covers the original zip layout, so it is left out. Pogue and wine-uwp install it as it
+//! the original signature covers the original zip layout, so it is left out. Pogue and wine-pogue install it as it
 //! is; Windows needs it signed first (signtool, with a certificate whose subject matches the manifest's Publisher), or
 //! the folder registered in developer mode.
 //!
@@ -76,7 +76,7 @@ fn strip_comments(xml: &str) -> String {
     out
 }
 
-/// The framework packages the app depends on, as wine-uwp chose them (the newest stored version of each that is new
+/// The framework packages the app depends on, as wine-pogue chose them (the newest stored version of each that is new
 /// enough, for the app's architecture), and mrt100.dll when .NET Native needs it.
 pub fn frameworks_of(app: &App) -> Vec<Extra> {
     let Some(src) = &app.source else { return Vec::new() };
