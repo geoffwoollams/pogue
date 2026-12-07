@@ -27,7 +27,8 @@ pub enum Dialog {
     Rename { name: String, text: String },
     /// `section`: the one shown (SECTIONS).
     Settings { custom: String, use_custom: bool, section: usize },
-    SelfInstall,
+    /// Pogue's first start: install it (and make wine-pogue the desktop's Wine, if `wine`).
+    SelfInstall { wine: bool },
     SelfUpdate(crate::github::Release),
     ConfirmRemoveSelf,
     /// A game that would show web pages, offered the runner with Wine Gecko (once: it's remembered as asked).
@@ -290,15 +291,25 @@ impl Gui {
                 }
                 close
             }
-            Dialog::SelfInstall => modal(ctx, "selfinstall", 440.0, |ui| {
+            Dialog::SelfInstall { wine } => modal(ctx, "selfinstall", 440.0, |ui| {
                 ui.heading("Install Pogue?");
                 ui.label("This puts Pogue in your applications menu under Games, and makes it open .appx and .msix files. \
                           It is copied to ~/.local/share/pogue; nothing needs root.");
+                ui.add_space(6.0);
+                super::check(ui, wine, "Also open Windows programs (.exe, .msi) with wine-pogue");
+                ui.dim("Double-clicking one runs it with wine-pogue's Wine, in a Wine prefix kept for these \
+                        (~/.local/share/pogue/prefixes/default). You can change this in Settings.");
                 ui.add_space(8.0);
+                let wine = *wine;
                 ui.horizontal(|ui| {
                     if ui.button(RichText::new("Install").bold()).clicked() {
                         match selfinstall::install() {
                             Ok(()) => {
+                                if wine {
+                                    self.settings.wine_default = true;
+                                    self.settings.save();
+                                    selfinstall::set_wine_default(true);
+                                }
                                 self.banner(Level::Info, "Pogue is in your applications menu under Games. You can delete the file you downloaded.");
                                 // run from the installed copy from now on
                                 if !self.jobs.busy() {
@@ -696,6 +707,16 @@ impl Gui {
     }
 
     fn file_types_settings(&mut self, ui: &mut egui::Ui) {
+        ui.label(RichText::new("Windows programs").bold());
+        let before = self.settings.wine_default;
+        super::check(ui, &mut self.settings.wine_default, "Open Windows programs (.exe, .msi) with wine-pogue");
+        ui.dim("Double-clicking one on the desktop runs it with wine-pogue's Wine, in a Wine prefix kept for these \
+                (~/.local/share/pogue/prefixes/default).");
+        if before != self.settings.wine_default {
+            self.settings.save();
+            selfinstall::set_wine_default(self.settings.wine_default);
+        }
+        ui.add_space(10.0);
         ui.label(RichText::new("File types and links").bold());
         ui.dim("Games that open files or links (a save file, a game's own link scheme) can be the desktop's app for them.");
         let before = self.settings.register_file_types;
@@ -995,7 +1016,7 @@ impl Gui {
                     self.dialog = Some(Dialog::ConfirmRemoveSelf);
                 }
             } else if ui.button("Install to the applications menu").clicked() {
-                self.dialog = Some(Dialog::SelfInstall);
+                self.dialog = Some(Dialog::SelfInstall { wine: false });
             }
         });
     }

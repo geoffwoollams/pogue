@@ -395,7 +395,11 @@ impl Gui {
         if selfinstall::running_installed_copy() {
             let _ = selfinstall::write_menu_entry(&paths::installed_exe());
         } else if !selfinstall::is_installed() && !selfinstall::dev_build() {
-            gui.dialog = Some(Dialog::SelfInstall);
+            gui.dialog = Some(Dialog::SelfInstall { wine: false });
+        }
+        // wine-pogue's entry for Windows programs names this binary: kept current
+        if gui.settings.wine_default {
+            selfinstall::set_wine_default(true);
         }
         gui.rt_version = gui.rt.wine_version();
         // the wine-uwp copy Pogue kept before the runners: gone once a runner is here (a new user's first runner
@@ -417,6 +421,10 @@ impl Gui {
         gui.reload_apps(None);
         for f in files {
             gui.open_path(f);
+        }
+        // for testing: the first start's install offer (POGUE_TEST_SELFINSTALL=1)
+        if std::env::var_os("POGUE_TEST_SELFINSTALL").is_some() {
+            gui.dialog = Some(Dialog::SelfInstall { wine: false });
         }
         // for testing: open Settings at a section (POGUE_TEST_SETTINGS=0..5)
         if let Some(section) = std::env::var("POGUE_TEST_SETTINGS").ok().and_then(|v| v.parse::<usize>().ok()) {
@@ -1176,6 +1184,7 @@ impl Gui {
                 if let Some(mut g) = crate::wingames::load(&id) {
                     g.exe = path;
                     g.workdir = None;
+                    g.kind = None;
                     let _ = std::fs::remove_file(g.icon());
                     self.win_edit = None;
                     self.queue_win_add(g, false);

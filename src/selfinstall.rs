@@ -19,6 +19,46 @@ pub const MIME_TYPES: [(&str, &str, &str); 4] = [
     ("application/x-msixbundle", "*.msixbundle", "MSIX app bundle"),
 ];
 
+/// The Windows program types the desktop opens with wine-pogue when it's the desktop's Wine (as Wine's own wine.desktop).
+pub const WINE_MIME_TYPES: [&str; 7] = [
+    "application/x-ms-dos-executable",
+    "application/x-msdownload",
+    "application/vnd.microsoft.portable-executable",
+    "application/x-ms-ne-executable",
+    "application/x-msi",
+    "application/x-ms-shortcut",
+    "application/x-bat",
+];
+const WINE_ENTRY: &str = "pogue-wine.desktop";
+
+pub fn wine_desktop_file() -> PathBuf {
+    paths::applications().join(WINE_ENTRY)
+}
+
+/// Make wine-pogue the desktop's app for Windows programs (`pogue --wine <file>`, in its own prefix), or stop being it.
+pub fn set_wine_default(on: bool) {
+    let file = wine_desktop_file();
+    if on {
+        let entry = format!(
+            "[Desktop Entry]\nType=Application\nName=Wine (wine-pogue)\nGenericName=Windows program loader\n\
+             Comment=Run Windows programs with wine-pogue\nExec={} --wine %f\nIcon={}\nTerminal=false\nNoDisplay=true\n\
+             MimeType={};\nStartupNotify=true\n",
+            util::desktop_quote(&paths::launcher_exe().to_string_lossy()),
+            icon_file().display(),
+            WINE_MIME_TYPES.join(";")
+        );
+        let _ = util::write_atomic(&icon_file(), &icon::png());
+        if util::write_if_changed(&file, entry.as_bytes()).unwrap_or(false) {
+            refresh_caches();
+        }
+        set_default_entries(&WINE_MIME_TYPES.iter().map(|m| (m.to_string(), WINE_ENTRY.to_string())).collect::<Vec<_>>(), None);
+    } else if file.exists() {
+        let _ = std::fs::remove_file(&file);
+        set_default_entries(&[], Some(WINE_ENTRY));
+        refresh_caches();
+    }
+}
+
 pub fn desktop_file() -> PathBuf {
     paths::applications().join(format!("{APP_ID}.desktop"))
 }
