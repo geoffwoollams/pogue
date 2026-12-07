@@ -883,9 +883,7 @@ impl Gui {
             .on_hover_text("Whatever a game's own \"Run in a window\" says. Menu launchers and Steam still use the game's own setting.");
         ui.add_space(6.0);
         ui.label(RichText::new("Problem reports").bold());
-        if super::check(ui, &mut self.settings.auto_submit_reports, "Send crash reports to the developer automatically")
-            .on_hover_text("When a game crashes or fails to start, its report (the versions, your system and GPU, the end of its log and \
-                            any backtrace) is sent at once instead of offered with a \"Submit Crash Report\" button.").changed() {
+        if super::check(ui, &mut self.settings.auto_submit_reports, "Send crash reports to the developer automatically").changed() {
             self.settings.save();
         }
         ui.add_space(6.0);

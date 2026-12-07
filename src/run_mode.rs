@@ -128,7 +128,7 @@ pub fn main(pkg: &str, from_gui: bool, open: Option<String>) -> i32 {
             format!("{} stopped after {} seconds with exit status {}.", app.title(), o.seconds, o.exit)
         };
         // the report "Submit Crash Report" sends: any failed run with a log, not only one with a backtrace
-        let report = o.log.as_ref().map(|l| (app.clone(), rt.version().unwrap_or_else(|| "?".into()), l.clone()));
+        let report = o.log.as_ref().map(|l| (app.clone(), rt.wine_version().unwrap_or_else(|| "?".into()), l.clone()));
         show_error(format!("{} didn't run", app.title()), what, o.log, o.crash, report);
     }
     o.exit
@@ -181,7 +181,7 @@ impl eframe::App for ErrorWindow {
                     let sent = self.sending.lock().map(|s| s.is_some()).unwrap_or(true);
                     if sent {
                         ui.dim("Thanks: the crash report has been sent.");
-                    } else if ui.button("Submit Crash Report").on_hover_text("Send this crash's report (the versions, your system and GPU, the log and the backtrace) to Pogue's developer").clicked() {
+                    } else if ui.button("Submit Crash Report").clicked() {
                         if let Ok(mut s) = self.sending.lock() {
                             *s = Some(crate::crash_report::submit(app, wine, log));
                         }

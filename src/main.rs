@@ -2,6 +2,7 @@
 mod apps;
 mod appx;
 mod deps;
+mod diag;
 mod dlc;
 mod export;
 mod gecko;
@@ -182,6 +183,23 @@ fn main() {
                 println!("{:?}\t{}\ticon={}", peicon::kind(exe), wingames::title_from_exe(exe),
                          match saved { Some(true) => "own", Some(false) => "Wine's", None => "none" });
                 std::process::exit(if saved.is_some() { 0 } else { 1 });
+            }
+            "--test-report" => {
+                // for testing: print what a crash report on a game (its app id) would send, with its last log
+                let Some(id) = args.next() else { std::process::exit(2) };
+                let settings = settings::Settings::load();
+                let rt = runtime::Runtime::current(&settings);
+                let app = match others::source_of(&id) {
+                    Some(_) => others::find(&id).map(|g| others::to_app(&g)),
+                    None => apps::load(&rt).unwrap_or_default().into_iter().find(|a| a.id() == id),
+                };
+                let Some(app) = app else { eprintln!("no game {id}"); std::process::exit(1) };
+                let log = args.next().map(PathBuf::from).or_else(|| play::record(&app.play_key()).last_log).unwrap_or_default();
+                let t = std::time::Instant::now();
+                let v = crash_report::preview(&app, &rt.wine_version().unwrap_or_default(), &log);
+                println!("{}", serde_json::to_string_pretty(&v).unwrap_or_default());
+                eprintln!("({} ms)", t.elapsed().as_millis());
+                return;
             }
             "--write-icon" => {
                 let Some(f) = args.next() else { std::process::exit(2) };

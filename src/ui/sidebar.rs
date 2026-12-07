@@ -536,6 +536,6 @@ impl Gui {
     }
 
     pub(super) fn problem_report(&self, app: &App, log: &std::path::Path) -> String {
-        crate::crash_report::text(app, &self.rt.version().unwrap_or_else(|| "?".into()), log)
+        crate::crash_report::text(app, &self.rt.wine_version().unwrap_or_else(|| "?".into()), log)
     }
 }
