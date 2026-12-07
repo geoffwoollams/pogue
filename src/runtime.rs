@@ -350,17 +350,42 @@ pub fn usable_folder(dir: &Path) -> Result<(), String> {
     Err(format!("{} is neither a wine-pogue runner (bin/wine, share/wine/uwp) nor a wine-pogue checkout (scripts/make-runner.sh)", dir.display()))
 }
 
-/// When the checkout's build last changed: the newest of a few files every build installs.
+/// When the checkout's build last changed: the newest change time (ctime, which copying a file can't keep old, unlike
+/// its mtime) of anything the runner is made from: Wine's programs, every module of lib/wine (a module rebuilt and
+/// copied in on its own counts too), share/wine's own files, DXVK and make-runner.sh.
 fn build_stamp(dir: &Path) -> u64 {
+    use std::os::unix::fs::MetadataExt;
     let w = dir.join("build/wine-root/usr/local");
-    [w.join("bin/wine"), w.join("lib/wine/x86_64-unix/ntdll.so"), w.join("lib/wine/x86_64-windows/combase.dll"),
-     w.join("lib/wine/x86_64-windows/ntdll.dll"), dir.join("build/dxvk/dxgi.dll"), dir.join("scripts/make-runner.sh")]
-        .iter()
-        .filter_map(|p| p.metadata().ok()?.modified().ok())
-        .filter_map(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-        .map(|d| d.as_secs())
-        .max()
-        .unwrap_or(0)
+    let mut newest = 0i64;
+    let mut note = |p: &Path| {
+        if let Ok(m) = std::fs::symlink_metadata(p) {
+            newest = newest.max(m.ctime()).max(m.mtime());
+        }
+    };
+    let mut scan = |d: &Path, depth: u32| {
+        // files of a folder, and of its subfolders down to `depth`
+        let mut stack = vec![(d.to_path_buf(), 0u32)];
+        while let Some((d, level)) = stack.pop() {
+            let Ok(entries) = std::fs::read_dir(&d) else { continue };
+            for e in entries.flatten() {
+                let p = e.path();
+                match e.file_type() {
+                    Ok(t) if t.is_dir() => {
+                        if level < depth {
+                            stack.push((p, level + 1));
+                        }
+                    }
+                    _ => note(&p),
+                }
+            }
+        }
+    };
+    scan(&w.join("bin"), 0);
+    scan(&w.join("lib/wine"), 1);
+    scan(&w.join("share/wine"), 0);
+    scan(&dir.join("build/dxvk"), 1);
+    note(&dir.join("scripts/make-runner.sh"));
+    newest.max(0) as u64
 }
 
 /// The runner types installed now.
