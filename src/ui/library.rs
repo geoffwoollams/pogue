@@ -280,6 +280,12 @@ impl Gui {
         // the icon in a frame of the card's colour, growing with the card
         let tile = Rect::from_min_size(rect.min + egui::vec2(PAD * z, PAD * z), Vec2::splat(rect.width() - 2.0 * PAD * z));
         self.paint_icon(ui, a, tile, 0.0);
+        // pointed at: the same outline, thinner, without growing
+        let pointed = hover * (1.0 - sel);
+        if pointed > 0.0 {
+            ui.painter().rect_stroke(rect, 0.0, egui::Stroke::new(2.0, Color32::WHITE.gamma_multiply(pointed * 0.85)), egui::StrokeKind::Outside);
+            ui.painter().rect_stroke(rect.expand(2.0), 0.0, egui::Stroke::new(1.0, Color32::from_black_alpha((120.0 * pointed) as u8)), egui::StrokeKind::Outside);
+        }
         if sel > 0.0 {
             ui.painter().rect_stroke(rect, 0.0, egui::Stroke::new(3.0, Color32::WHITE.gamma_multiply(sel)), egui::StrokeKind::Outside);
             ui.painter().rect_stroke(rect.expand(3.0), 0.0, egui::Stroke::new(1.0, Color32::from_black_alpha((160.0 * sel) as u8)), egui::StrokeKind::Outside);
