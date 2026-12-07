@@ -18,7 +18,7 @@ pub struct Look {
     /// Solid all over, edge to edge (Minecraft's grass block, Halo Wars 2's box art): shown full size, with no tile behind
     /// it. A glyph on a transparent background (Calculator's, Camera's) is drawn on its tile colour instead.
     pub picture: bool,
-    /// Its brightest and its darkest coloured pixels (not white, black or grey), for a gradient behind it.
+    /// Its brightest and its darkest coloured pixels (not white, black or grey), for a gradient behind it (`widen` them).
     pub range: Option<([u8; 3], [u8; 3])>,
 }
 
@@ -176,6 +176,20 @@ fn color_range(px: &[[u8; 4]]) -> Option<([u8; 3], [u8; 3])> {
     coloured.sort_by(|a, b| luma(a).total_cmp(&luma(b)));
     let n = coloured.len();
     Some((coloured[n - 1 - n / 10], coloured[n / 10]))
+}
+
+/// Two colours pushed apart, lighter and darker, when they are too close for a gradient between them to show (a logo
+/// in one colour, as Kye's green): the closer they are, the further.
+pub fn widen(bright: [u8; 3], dark: [u8; 3]) -> ([u8; 3], [u8; 3]) {
+    let luma = |c: [u8; 3]| 0.2126 * c[0] as f32 + 0.7152 * c[1] as f32 + 0.0722 * c[2] as f32;
+    let apart = luma(bright) - luma(dark);
+    const ENOUGH: f32 = 70.0;
+    if apart >= ENOUGH {
+        return (bright, dark);
+    }
+    let k = (ENOUGH - apart) / ENOUGH;
+    let to = |c: [u8; 3], end: f32, t: f32| c.map(|x| (x as f32 + (end - x as f32) * t).round() as u8);
+    (to(bright, 255.0, 0.35 * k), to(dark, 0.0, 0.5 * k))
 }
 
 fn hsv(r: f32, g: f32, b: f32) -> (f32, f32, f32) {
@@ -351,6 +365,9 @@ mod tests {
         p.extend(vec![[250, 160, 40, 255]; 30]);
         p.extend(vec![[80, 20, 120, 255]; 30]);
         assert_eq!(color_range(&p), Some(([250, 160, 40], [80, 20, 120])));
+        // one colour: pushed apart into a lighter and a darker green
+        let (b, d) = color_range(&vec![[0, 200, 0, 255]; 40]).map(|(b, d)| widen(b, d)).unwrap();
+        assert!(b[0] > 50 && b[1] > 200 && d[1] < 120 && d[0] == 0, "{b:?} {d:?}");
     }
 
     #[test]
