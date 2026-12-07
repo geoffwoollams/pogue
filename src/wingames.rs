@@ -1,5 +1,6 @@
 //! Regular Windows games and apps (not UWP): set up from an installer (.exe or .msi), an install disc, a folder they
-//! are installed in, or the game's program itself, each in a Wine prefix of its own, and run with wine-pogue's Wine
+//! are installed in, or the game's program itself (Windows 3.x and DOS ones too: Wine runs those with winevdm, the DOS
+//! ones in DOSBox), each in a Wine prefix of its own, and run with wine-pogue's Wine
 //! (with its DXVK and vkd3d-proton for Direct3D 10 to 12), or with umu-run (Proton) when chosen.
 //!
 //! Each one is a file in ~/.local/share/pogue/windows/<id>.json, its icon (taken from its program) beside it.
@@ -157,9 +158,9 @@ pub fn split_args(s: &str) -> Vec<String> {
     out
 }
 
-/// Is this a program Pogue can set up as a Windows game, or an installer for one?
+/// Is this a program Pogue can set up as a Windows (or DOS) game, or an installer for one?
 pub fn is_windows_program(p: &Path) -> bool {
-    p.extension().map(|e| e.eq_ignore_ascii_case("exe") || e.eq_ignore_ascii_case("msi") || e.eq_ignore_ascii_case("bat")).unwrap_or(false)
+    p.extension().map(|e| ["exe", "msi", "bat", "com"].iter().any(|x| e.eq_ignore_ascii_case(x))).unwrap_or(false)
 }
 
 /// Does the name say installer (setup.exe, the GOG installer setup_game_1.0.exe, an .msi)?
@@ -293,6 +294,14 @@ pub fn ensure_prefix(ctx: &Ctx, rt: &Runtime, prefix: &Path, runner: Runner) -> 
 }
 
 pub fn check_32bit(rt: &Runtime, exe: &Path, runner: Runner) -> Result<(), String> {
+    let kind = crate::peicon::kind(exe);
+    if runner == Runner::WinePogue && kind.is_retro() && !rt.has_32bit() {
+        return Err(format!("{} is a {} program, which Wine runs with its 32-bit side, and this wine-pogue ({}) has none (the \
+                            64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings.",
+                           exe.file_name().unwrap_or_default().to_string_lossy(),
+                           if kind == crate::peicon::ExeKind::Dos { "DOS" } else { "Windows 3.x" },
+                           rt.wine_version().unwrap_or_else(|| "?".into())));
+    }
     if runner == Runner::WinePogue && crate::iso::pe_is_32bit(exe) && !rt.wine_bin().join("../lib/wine/i386-windows/ntdll.dll").exists() {
         return Err(format!("{} is a 32-bit program, and this wine-pogue ({}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later \
                             can. Update wine-pogue (Settings), or choose Proton (umu-run).",
@@ -455,8 +464,14 @@ pub fn detect(prefix: &Path, before: &Snapshot) -> Vec<Program> {
     out
 }
 
-/// A title for a program: its folder's name when the program's own is something like game.exe or a code name.
+/// A title for a program: a Windows 3.x program's own name for itself; else its folder's name when the program's own
+/// is something like game.exe or a code name.
 pub fn title_from_exe(exe: &Path) -> String {
+    if crate::peicon::kind(exe) == crate::peicon::ExeKind::Win16 {
+        if let Some(t) = crate::peicon::win16_title(exe) {
+            return t;
+        }
+    }
     let stem = exe.file_stem().unwrap_or_default().to_string_lossy().to_string();
     let parent = exe.parent().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
     let generic = ["game", "launcher", "start", "play", "run", "main", "win64", "win32", "x64", "bin", "binaries"];
@@ -539,6 +554,16 @@ fn wait_prefix(rt: &Runtime, prefix: &Path, runner: Runner, stop: Option<&dyn Fn
     }
 }
 
+/// Save a program's icon as a PNG: its own (Some(true)), or for a DOS or Windows 3.x one without, Wine's (Some(false)).
+pub fn save_icon(rt: &Runtime, exe: &Path, dest: &Path) -> Option<bool> {
+    if crate::peicon::save_icon(exe, dest) {
+        return Some(true);
+    }
+    (crate::peicon::kind(exe).is_retro()
+        && ["x86_64-windows/user32.dll", "i386-windows/user32.dll"].iter().any(|d| crate::peicon::save_wine_icon(&rt.lib_wine(d), dest)))
+        .then_some(false)
+}
+
 /// Set a game up: its prefix (with DXVK), its icon, its file. The library shows it once this is done.
 pub fn add(ctx: &Ctx, rt: &Runtime, g: &WinGame, launcher: bool) -> Result<String, String> {
     if !g.exe.is_file() {
@@ -547,8 +572,13 @@ pub fn add(ctx: &Ctx, rt: &Runtime, g: &WinGame, launcher: bool) -> Result<Strin
     check_32bit(rt, &g.exe, g.runner)?;
     ensure_prefix(ctx, rt, &g.prefix, g.runner)?;
     ctx.step("Taking its icon from its program");
-    if !crate::peicon::save_icon(&g.exe, &g.icon()) {
-        ctx.line("(the program has no icon of its own)");
+    match save_icon(rt, &g.exe, &g.icon()) {
+        Some(false) => ctx.line("(the program has no icon of its own: it has Wine's)"),
+        None => ctx.line("(the program has no icon of its own)"),
+        Some(true) => {}
+    }
+    if crate::peicon::kind(&g.exe) == crate::peicon::ExeKind::Dos && g.runner == Runner::WinePogue && Runtime::dosbox().is_none() {
+        ctx.warning("Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it");
     }
     g.save()?;
     if launcher {

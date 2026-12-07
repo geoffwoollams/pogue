@@ -160,9 +160,14 @@ fn main() {
                 std::process::exit(job_in_terminal(jobs));
             }
             "--exe-icon" => {
-                // for testing: save a Windows program's icon as a PNG
+                // for testing: save a Windows program's icon as a PNG (Wine's for a DOS one), print its kind and title
                 let (Some(exe), Some(out)) = (args.next(), args.next()) else { std::process::exit(2) };
-                std::process::exit(if peicon::save_icon(std::path::Path::new(&exe), std::path::Path::new(&out)) { 0 } else { 1 });
+                let (exe, out) = (std::path::Path::new(&exe), std::path::Path::new(&out));
+                let rt = runtime::Runtime::current(&settings::Settings::load());
+                let saved = wingames::save_icon(&rt, exe, out);
+                println!("{:?}\t{}\ticon={}", peicon::kind(exe), wingames::title_from_exe(exe),
+                         match saved { Some(true) => "own", Some(false) => "Wine's", None => "none" });
+                std::process::exit(if saved.is_some() { 0 } else { 1 });
             }
             "--write-icon" => {
                 let Some(f) = args.next() else { std::process::exit(2) };

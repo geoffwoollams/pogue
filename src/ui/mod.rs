@@ -1182,7 +1182,7 @@ impl Gui {
         let (path, is_file, info) = if p.is_file() {
             if !install::is_package_file(&p) && !install::is_encrypted_package(&p) {
                 self.banner(Level::Warning, format!("{name} isn't something Pogue installs: drop a package file (.appx, .msix, \
-                                                     .appxbundle, .msixbundle), a Windows installer or program (.exe, .msi), a game's folder or an ISO."));
+                                                     .appxbundle, .msixbundle), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), a game's folder or an ISO."));
                 return;
             }
             let info = install::inspect_package_file(&p);
@@ -1566,7 +1566,7 @@ impl eframe::App for Gui {
             let screen = ctx.screen_rect();
             let p = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("drop")));
             p.rect_filled(screen, 0.0, egui::Color32::from_black_alpha(170));
-            p.text(screen.center(), egui::Align2::CENTER_CENTER, "Drop a package, a Windows installer or game, a folder or an ISO to add it",
+            p.text(screen.center(), egui::Align2::CENTER_CENTER, "Drop a package, a Windows, Windows 3.x or DOS game or installer, a folder or an ISO to add it",
                    egui::FontId::new(22.0, fonts::title_family()), egui::Color32::WHITE);
         }
         ctx.request_repaint_after(Duration::from_millis(if self.jobs.busy() || !self.starting.is_empty() { 250 } else { 1000 }));

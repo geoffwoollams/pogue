@@ -7,6 +7,7 @@ use super::fonts::Weight;
 use super::{Gui, Level, Pick};
 use crate::apps::App;
 use crate::others::Source;
+use crate::peicon::ExeKind;
 use crate::wingames::{self, Program, Runner, WinGame};
 use crate::{paths, util};
 use eframe::egui::{self, RichText};
@@ -162,6 +163,24 @@ impl Gui {
             }
         }
         Self::runner_choice(ui, &mut f.runner);
+        if let Some(exe) = f.programs.get(f.choice) {
+            match crate::peicon::kind(exe) {
+                ExeKind::Win16 => {
+                    ui.dim("A Windows 3.x program: Wine runs it with its 16-bit support, in the program's folder.");
+                }
+                ExeKind::Dos => match crate::runtime::Runtime::dosbox() {
+                    Some(d) => {
+                        ui.dim(format!("A DOS program: Wine runs it in {}, in the program's folder.",
+                                       d.file_name().unwrap_or_default().to_string_lossy()));
+                    }
+                    _ => {
+                        ui.colored_label(super::theme::warn(ui), "A DOS program: Wine runs these in DOSBox, which isn't installed. \
+                                                                 Install DOSBox-X, DOSBox Staging or DOSBox to play it.");
+                    }
+                },
+                _ => {}
+            }
+        }
         super::check(ui, &mut f.launcher, "Add a launcher to the applications menu");
         if f.kind == WinKind::Installer {
             ui.dim("The installer opens in its own window: install to the folder it suggests. What it installed is found afterwards.");

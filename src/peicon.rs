@@ -106,10 +106,156 @@ fn rsrc(f: &mut (impl std::io::Read + std::io::Seek)) -> Option<Rsrc> {
     None
 }
 
-/// The largest image of the program's main icon, as PNG bytes.
-pub fn icon_png(f: &mut (impl std::io::Read + std::io::Seek)) -> Option<Vec<u8>> {
-    let r = rsrc(f)?;
-    let group = r.find(RT_GROUP_ICON, None)?;
+/// What kind of program a file is, from its headers: Windows (PE), Windows 3.x (NE), or DOS (a plain MZ, a DOS
+/// extender's LE, or a .com file). Wine runs the last two with winevdm, the DOS ones in DOSBox.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ExeKind {
+    Windows,
+    Win16,
+    Dos,
+    Other,
+}
+
+impl ExeKind {
+    /// A Windows 3.x or DOS program, which Wine runs with its 32-bit side.
+    pub fn is_retro(self) -> bool {
+        matches!(self, ExeKind::Win16 | ExeKind::Dos)
+    }
+}
+
+pub fn kind_of(head: &[u8], com: bool) -> ExeKind {
+    if !matches!(head.get(0..2), Some(b"MZ" | b"ZM")) {
+        // a .com file has no header at all
+        return if com && !head.is_empty() { ExeKind::Dos } else { ExeKind::Other };
+    }
+    // e_lfanew points at the new header only when e_lfarlc (the relocations' offset) leaves room for it
+    let lfarlc = u16_at(head, 0x18).unwrap_or(0);
+    let new = u32_at(head, 0x3c).map(|o| o as usize).filter(|&o| o >= 0x40);
+    match new.and_then(|o| head.get(o..o + 4)) {
+        Some(b"PE\0\0") => ExeKind::Windows,
+        Some(&[b'N', b'E', ..]) if lfarlc >= 0x40 => ExeKind::Win16,
+        _ => ExeKind::Dos,
+    }
+}
+
+/// The kind of program a file is.
+pub fn kind(exe: &Path) -> ExeKind {
+    use std::io::{Read, Seek, SeekFrom};
+    let com = exe.extension().map(|e| e.eq_ignore_ascii_case("com")).unwrap_or(false);
+    let Ok(mut f) = std::fs::File::open(exe) else { return ExeKind::Other };
+    let mut head = vec![0u8; 0x40];
+    let n = f.read(&mut head).unwrap_or(0);
+    head.truncate(n);
+    if let Some(o) = u32_at(&head, 0x3c).filter(|&o| (0x40..1 << 24).contains(&o)) {
+        let mut sig = [0u8; 4];
+        if f.seek(SeekFrom::Start(o as u64)).is_ok() && f.read_exact(&mut sig).is_ok() {
+            head.resize(o as usize, 0);
+            head.extend_from_slice(&sig);
+        }
+    }
+    kind_of(&head, com)
+}
+
+/// A Windows 3.x program's resources (NE): by type and id, as in a PE (the NE table marks ids with 0x8000).
+struct Ne<'a> {
+    data: &'a [u8],
+    /// The new header's offset.
+    at: usize,
+}
+
+impl<'a> Ne<'a> {
+    fn new(data: &'a [u8]) -> Option<Ne<'a>> {
+        let at = u32_at(data, 0x3c)? as usize;
+        (data.get(at..at + 2)? == b"NE").then_some(Ne { data, at })
+    }
+
+    fn find(&self, kind: u32, id: Option<u32>) -> Option<&'a [u8]> {
+        let d = self.data;
+        let table = self.at + u16_at(d, self.at + 0x24)? as usize;
+        let shift = u16_at(d, table)? as u32;
+        if shift > 16 {
+            return None;
+        }
+        let mut p = table + 2;
+        for _ in 0..256 {
+            let t = u16_at(d, p)? as u32;
+            if t == 0 {
+                return None;
+            }
+            let n = u16_at(d, p + 2)? as usize;
+            p += 8;
+            if t == (kind | 0x8000) {
+                for k in 0..n.min(4096) {
+                    let e = p + k * 12;
+                    let rid = u16_at(d, e + 6)? as u32;
+                    if id.map(|id| rid == (id | 0x8000)).unwrap_or(true) {
+                        let off = (u16_at(d, e)? as usize) << shift;
+                        let len = (u16_at(d, e + 2)? as usize) << shift;
+                        return d.get(off..off + len).or_else(|| d.get(off..));
+                    }
+                }
+                return None;
+            }
+            p += n * 12;
+        }
+        None
+    }
+
+    /// The module's description: the first entry of the non-resident names table (often the program's name).
+    fn description(&self) -> Option<String> {
+        let off = u32_at(self.data, self.at + 0x2c)? as usize;
+        let len = *self.data.get(off)? as usize;
+        let s: String = self.data.get(off + 1..off + 1 + len)?.iter().map(|&b| b as char).collect();
+        Some(s.trim().to_string())
+    }
+
+    /// A string of its version resource (ProductName, FileDescription), whose strings are ANSI in 16-bit programs.
+    fn version_string(&self, key: &str) -> Option<String> {
+        const RT_VERSION: u32 = 16;
+        let v = self.find(RT_VERSION, None)?;
+        let mut k = key.as_bytes().to_vec();
+        k.push(0);
+        let at = v.windows(k.len()).position(|w| w == k.as_slice())?;
+        let start = (at + k.len() + 3) & !3;
+        let rest = v.get(start..)?;
+        let end = rest.iter().position(|&b| b == 0)?;
+        Some(rest[..end].iter().map(|&b| b as char).collect::<String>().trim().to_string())
+    }
+}
+
+/// A name for a Windows 3.x program: its module description (where games of the time put their name), else its
+/// version resource's product name or description, when one reads like a name.
+pub fn win16_title(exe: &Path) -> Option<String> {
+    use std::io::Read;
+    let mut data = Vec::new();
+    std::fs::File::open(exe).ok()?.take(32 << 20).read_to_end(&mut data).ok()?;
+    let ne = Ne::new(&data)?;
+    [ne.description(), ne.version_string("ProductName"), ne.version_string("FileDescription")]
+        .into_iter().flatten().find_map(|s| name_from(&s))
+}
+
+/// "Taipei for Windows 3.0" -> "Taipei", "BlackJack (c) Someone, 1992" -> "BlackJack"; nothing for what isn't a name
+/// (a file name, "?", "APP Windows Application", "Microsoft® Windows(TM) Operating System").
+pub fn name_from(s: &str) -> Option<String> {
+    let mut s = s.split('\0').next().unwrap_or_default().trim().to_string();
+    let lower = s.to_lowercase();
+    for cut in ["(c)", "©", "copyright", " for windows", " for win3", " for win 3"] {
+        if let Some(i) = lower.find(cut) {
+            s.truncate(i.min(s.len()));
+            break;
+        }
+    }
+    let s = s.trim_end_matches(|c: char| c.is_whitespace() || ",-:;".contains(c)).to_string();
+    let l = s.to_lowercase();
+    let generic = l.ends_with(".exe") || l.contains("operating system") || l.ends_with("windows application")
+        || l.ends_with("mfc application") || l.ends_with("application file") || l.contains("tel:") || l == "setup" || l == "install";
+    ((2..=60).contains(&s.chars().count()) && !generic && s.chars().all(|c| !c.is_control()) && s.chars().any(|c| c.is_alphabetic()))
+        .then_some(s)
+}
+
+/// The largest image of an icon group (GRPICONDIR: the same in PE and NE programs) as PNG bytes, given a lookup for
+/// its images by id.
+fn group_png<'a>(group: &[u8], image_by_id: impl Fn(u32) -> Option<&'a [u8]>) -> Option<Vec<u8>> {
     let count = u16_at(group, 4)? as usize;
     // GRPICONDIRENTRY: width, height, colours, reserved, planes, bit count, bytes, id (14 bytes each)
     let mut best: Option<(u32, u16, u16, [u8; 12])> = None;
@@ -125,15 +271,25 @@ pub fn icon_png(f: &mut (impl std::io::Read + std::io::Seek)) -> Option<Vec<u8>>
             best = Some((w, bits, id, dir));
         }
     }
-    let (_, _, id, dir) = best?;
-    let img = r.find(RT_ICON, Some(id as u32))?;
+    let (_, _, id, mut dir) = best?;
+    let img = image_by_id(id as u32)?;
     if img.starts_with(b"\x89PNG") {
         return Some(img.to_vec());
     }
-    // a bitmap icon: wrap it in a one-image .ico and let the image crate read that
+    // a bitmap icon: wrap it in a one-image .ico and let the image crate read that (with the image's real size: an NE
+    // table's sizes are rounded up to its alignment)
+    let len = u32_at(img, 0).filter(|&h| h == 40).and_then(|_| {
+        let (w, h2) = (u32_at(img, 4)? as usize, u32_at(img, 8)? as usize);
+        let bits = u16_at(img, 14)? as usize;
+        let colours = match u32_at(img, 32)? as usize { 0 if bits <= 8 => 1 << bits, n => n };
+        let row = |b: usize| (w * b).div_ceil(32) * 4;
+        Some(40 + colours * 4 + (row(bits) + row(1)) * (h2 / 2))
+    }).unwrap_or(img.len()).min(img.len());
+    let img = &img[..len];
+    dir[8..12].copy_from_slice(&(len as u32).to_le_bytes());
     let mut ico = vec![0, 0, 1, 0, 1, 0];
     ico.extend_from_slice(&dir[..8]);
-    ico.extend_from_slice(&(img.len() as u32).to_le_bytes());
+    ico.extend_from_slice(&(len as u32).to_le_bytes());
     ico.extend_from_slice(&22u32.to_le_bytes());
     ico.extend_from_slice(img);
     let decoded = image::load_from_memory_with_format(&ico, image::ImageFormat::Ico).ok()?;
@@ -142,11 +298,68 @@ pub fn icon_png(f: &mut (impl std::io::Read + std::io::Seek)) -> Option<Vec<u8>>
     Some(out.into_inner())
 }
 
+/// The largest image of the program's main icon (or of icon group `id`), as PNG bytes: a Windows program's, or a
+/// Windows 3.x one's.
+pub fn group_icon_png(f: &mut (impl std::io::Read + std::io::Seek), id: Option<u32>) -> Option<Vec<u8>> {
+    use std::io::{Read, SeekFrom};
+    let mut head = [0u8; 0x40];
+    f.read_exact(&mut head).ok()?;
+    f.seek(SeekFrom::Start(0)).ok()?;
+    if head[0..2] == *b"MZ" && u16_at(&head, 0x18)? >= 0x40 {
+        let at = u32_at(&head, 0x3c)? as u64;
+        let mut sig = [0u8; 2];
+        f.seek(SeekFrom::Start(at)).ok()?;
+        let is_ne = f.read_exact(&mut sig).is_ok() && sig == *b"NE";
+        f.seek(SeekFrom::Start(0)).ok()?;
+        if is_ne {
+            // Windows 3.x programs are small: read it whole
+            let mut data = Vec::new();
+            f.take(32 << 20).read_to_end(&mut data).ok()?;
+            let ne = Ne::new(&data)?;
+            let group = ne.find(RT_GROUP_ICON, id)?;
+            return group_png(group, |i| ne.find(RT_ICON, Some(i)));
+        }
+    }
+    let r = rsrc(f)?;
+    let group = r.find(RT_GROUP_ICON, id)?;
+    group_png(group, |i| r.find(RT_ICON, Some(i)))
+}
+
+/// The largest image of the program's main icon, as PNG bytes.
+pub fn icon_png(f: &mut (impl std::io::Read + std::io::Seek)) -> Option<Vec<u8>> {
+    group_icon_png(f, None)
+}
+
+/// Wine's own icon (user32's IDI_WINLOGO, the glass), from a Wine's user32.dll, as a PNG file: what a program with
+/// no icon of its own (a DOS one) shows.
+pub fn save_wine_icon(user32: &Path, dest: &Path) -> bool {
+    const IDI_WINLOGO: u32 = 32517;
+    let Ok(mut f) = std::fs::File::open(user32) else { return false };
+    let Some(png) = group_icon_png(&mut f, Some(IDI_WINLOGO)) else { return false };
+    crate::util::write_atomic(dest, &png).is_ok()
+}
+
 /// Save the program's icon as a PNG file. False when it has none (or isn't a Windows program).
 pub fn save_icon(exe: &Path, dest: &Path) -> bool {
     let Ok(mut f) = std::fs::File::open(exe) else { return false };
     let Some(png) = icon_png(&mut f) else { return false };
-    crate::util::write_atomic(dest, &png).is_ok()
+    crate::util::write_atomic(dest, &sharp(png)).is_ok()
+}
+
+/// A small icon (a Windows 3.x one is 32 pixels) made bigger, its pixels kept square and sharp rather than blurred
+/// when the library shows it large.
+fn sharp(png: Vec<u8>) -> Vec<u8> {
+    let Ok(img) = image::load_from_memory_with_format(&png, image::ImageFormat::Png) else { return png };
+    let k = 256 / img.width().max(img.height()).max(1);
+    if k < 2 {
+        return png;
+    }
+    let big = img.resize(img.width() * k, img.height() * k, image::imageops::FilterType::Nearest);
+    let mut out = std::io::Cursor::new(Vec::new());
+    match big.write_to(&mut out, image::ImageFormat::Png) {
+        Ok(()) => out.into_inner(),
+        Err(_) => png,
+    }
 }
 
 #[cfg(test)]
@@ -203,6 +416,39 @@ mod tests {
         s.extend_from_slice(png);
         d.extend(s);
         d
+    }
+
+    #[test]
+    fn names() {
+        assert_eq!(name_from("Taipei for Windows 3.0").as_deref(), Some("Taipei"));
+        assert_eq!(name_from("BLackJack Teaching Program (c) Mike Blaylock, 1992").as_deref(), Some("BLackJack Teaching Program"));
+        assert_eq!(name_from("Rodent's Revenge\0\0\0").as_deref(), Some("Rodent's Revenge"));
+        assert_eq!(name_from("Kye").as_deref(), Some("Kye"));
+        for bad in ["?", "TYRIAN2.EXE", "APP Windows Application", "SETUP MFC Application", "Microsoft® Windows(TM) Operating System", ""] {
+            assert_eq!(name_from(bad), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn kinds() {
+        let mut ne = vec![0u8; 0x48];
+        ne[0..2].copy_from_slice(b"MZ");
+        ne[0x18] = 0x40;
+        ne[0x3c] = 0x40;
+        ne[0x40..0x42].copy_from_slice(b"NE");
+        assert_eq!(kind_of(&ne, false), ExeKind::Win16);
+        let mut pe = ne.clone();
+        pe[0x40..0x44].copy_from_slice(b"PE\0\0");
+        assert_eq!(kind_of(&pe, false), ExeKind::Windows);
+        // a DOS program: no new header (e_lfarlc 0x1e), or a DOS extender's LE
+        let mut dos = ne.clone();
+        dos[0x18] = 0x1e;
+        assert_eq!(kind_of(&dos, false), ExeKind::Dos);
+        let mut le = ne.clone();
+        le[0x40..0x42].copy_from_slice(b"LE");
+        assert_eq!(kind_of(&le, false), ExeKind::Dos);
+        assert_eq!(kind_of(b"\xe9\x10\x00", true), ExeKind::Dos);
+        assert_eq!(kind_of(b"#!/bin/sh", false), ExeKind::Other);
     }
 
     #[test]
