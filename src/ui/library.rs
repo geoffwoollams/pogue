@@ -8,8 +8,8 @@ use crate::util;
 use eframe::egui::{self, Color32, Rect, Sense, Vec2};
 
 const CARD: Vec2 = Vec2::new(156.0, 212.0);
-/// The room round the tile inside its card.
-const PAD: f32 = 6.0;
+/// The room round the tile inside its card: none, the tile fills the card's width from its top edge.
+const PAD: f32 = 0.0;
 const TILE: f32 = CARD.x - 2.0 * PAD;
 /// The card sizes the zoom buttons, keys and controller step through (the slider goes anywhere between).
 pub(super) const ZOOMS: [f32; 7] = [0.7, 0.8, 0.9, 1.0, 1.15, 1.3, 1.5];
@@ -201,7 +201,8 @@ impl Gui {
 
     /// The app's icon in `rect`: a picture (solid edge to edge: Minecraft's, Halo Wars 2's) fills it, with no tile
     /// colour round it; a glyph on a transparent background (Calculator's, Camera's) sits on the tile colour with a
-    /// little room round it, a Windows game's icon (Windows 3.x ones are small pixel art) with hardly any.
+    /// little room round it, a Windows game's icon (Windows 3.x ones are small pixel art) with hardly any. Without a tile
+    /// colour of its own, a glyph sits on a gradient of its own colours.
     fn paint_icon(&self, ui: &egui::Ui, a: &App, rect: Rect, rounding: f32) {
         let Some(icon) = &a.icon else {
             ui.painter().rect_filled(rect, rounding, Self::tile_color(ui, a));
@@ -214,7 +215,15 @@ impl Gui {
             image.corner_radius(rounding).paint_at(ui, rect);
             return;
         }
-        ui.painter().rect_filled(rect, rounding, Self::tile_color(ui, a));
+        // its own tile colour (Calculator's blue); without one, the gradient between its brightest and darkest colours
+        // the sidebar uses, instead of a plain grey
+        match self.tints.look(icon).and_then(|l| l.range).filter(|_| a.background().is_none()) {
+            Some((bright, dark)) => {
+                let ([r1, g1, b1], [r2, g2, b2]) = tint::widen(bright, dark);
+                tint::angled(ui.painter(), rect, rounding, Color32::from_rgb(r1, g1, b1), Color32::from_rgb(r2, g2, b2));
+            }
+            None => { ui.painter().rect_filled(rect, rounding, Self::tile_color(ui, a)); }
+        }
         let room = if a.other_source() == Some(crate::others::Source::Windows) { 0.04 } else { 0.08 };
         image.paint_at(ui, rect.shrink(rect.width() * room));
     }
@@ -262,19 +271,18 @@ impl Gui {
                 let base = if v.dark_mode { v.faint_bg_color } else { Color32::from_gray(250) };
                 let k = 0.14 + 0.10 * hover.max(sel) + 0.10 * sel;
                 ui.painter().rect_filled(rect, 0.0, tint::mix(base, t, k));
-                if sel > 0.0 {
-                    ui.painter().rect_stroke(rect.shrink(0.75), 0.0, egui::Stroke::new(1.5, t.gamma_multiply(sel)), egui::StrokeKind::Inside);
-                }
             }
             None => {
                 let plain = tint::mix(tint::mix(v.faint_bg_color, v.widgets.hovered.bg_fill, hover), v.selection.bg_fill.gamma_multiply(0.6), sel);
                 ui.painter().rect_filled(rect, 0.0, plain);
             }
         }
-        // the tile grows a little when pointed at
-        let tile = Rect::from_min_size(rect.min + egui::vec2(PAD * z, PAD * z), Vec2::splat(TILE * z))
-            .expand(3.0 * hover.max(sel * 0.5));
+        let tile = Rect::from_min_size(rect.min + egui::vec2(PAD * z, PAD * z), Vec2::splat(TILE * z));
         self.paint_icon(ui, a, tile, 0.0);
+        // the selected card's outline, over its icon (which reaches the card's edges)
+        if let Some(t) = self.tint_of(ui, a).filter(|_| sel > 0.0) {
+            ui.painter().rect_stroke(rect.shrink(0.75), 0.0, egui::Stroke::new(1.5, t.gamma_multiply(sel)), egui::StrokeKind::Inside);
+        }
         if self.is_running(a) {
             ui.painter().circle_filled(tile.right_top() + egui::vec2(-10.0, 10.0), 6.0, Color32::from_rgb(90, 210, 110));
         }
