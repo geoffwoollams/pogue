@@ -1,6 +1,6 @@
 //! Pogue's icon, drawn in code so the binary needs no files beside it: a tilted lollipop on a transparent background,
 //! its candy a swirl of red, green, blue and yellow (wine-pogue's glass holds the same four colours), outlined in grey
-//! so it shows on light and dark backgrounds alike.
+//! so it shows on light and dark backgrounds alike. Also the icon DOS games show, as their programs have none.
 
 pub const SIZE: u32 = 256;
 
@@ -98,8 +98,85 @@ pub fn rgba() -> Vec<u8> {
 }
 
 pub fn png() -> Vec<u8> {
-    let img = image::RgbaImage::from_raw(SIZE, SIZE, rgba()).expect("icon size");
+    encode(rgba())
+}
+
+fn encode(rgba: Vec<u8>) -> Vec<u8> {
+    let img = image::RgbaImage::from_raw(SIZE, SIZE, rgba).expect("icon size");
     let mut out = std::io::Cursor::new(Vec::new());
     img.write_to(&mut out, image::ImageFormat::Png).expect("png");
     out.into_inner()
+}
+
+/// 5x7 pixel glyphs for the DOS prompt, C:\>, a row a byte, its low five bits the pixels from the left.
+const PROMPT: [[u8; 7]; 4] = [
+    [0b01110, 0b10001, 0b10000, 0b10000, 0b10000, 0b10001, 0b01110],
+    [0b00000, 0b01100, 0b01100, 0b00000, 0b01100, 0b01100, 0b00000],
+    [0b10000, 0b10000, 0b01000, 0b00100, 0b00010, 0b00001, 0b00001],
+    [0b10000, 0b01000, 0b00100, 0b00010, 0b00100, 0b01000, 0b10000],
+];
+
+/// The DOS games' icon: a dark text-mode window, its title bar the four colours, showing a C:\> prompt and cursor
+/// in blocky pixels, outlined in grey like Pogue's own icon.
+pub fn dos_rgba() -> Vec<u8> {
+    let colors = [hex(0xF25022), hex(0x7FBA00), hex(0x00A4EF), hex(0xFFB900)];
+    let light = hex(0xEEF3FA);
+    let dark = hex(0x161C2B);
+    let navy = hex(0x2B364F);
+    let outline = hex(0x8A96AC);
+    let (x0, y0, x1, y1, r) = (16.0f32, 32.0f32, 240.0f32, 224.0f32, 16.0f32); // the window
+    let line = 5.0; // the outline's width, inside the window's edge
+    let bar = 70.0; // the title bar's bottom edge, a line across the window
+    let (tx, ty, dot) = (38.0f32, 112.0f32, 6.0f32); // the prompt: where it starts, a glyph pixel's size
+    let mut out = Vec::with_capacity((SIZE * SIZE * 4) as usize);
+    for j in 0..SIZE {
+        for i in 0..SIZE {
+            let (x, y) = (i as f32 + 0.5, j as f32 + 0.5);
+            let mut px = ([0.0f32; 3], 0.0f32);
+            let win = rounded_rect(x, y, x0, y0, x1, y1, r);
+            over(&mut px, outline, cover(win));
+            let inside = cover(win + line);
+            if inside > 0.0 {
+                let band = (((x - x0) / (x1 - x0) * 4.0) as usize).min(3);
+                over(&mut px, if y < bar { colors[band] } else { dark }, inside);
+                over(&mut px, navy, inside * cover((y - bar).abs() - 2.5));
+                // the prompt's pixels, on whole pixels so they stay sharp; then the cursor, a glyph's width
+                let (gx, gy) = (((x - tx) / dot).floor(), ((y - ty) / dot).floor());
+                let lit = if gx >= 0.0 && (0.0..7.0).contains(&gy) {
+                    let (g, col) = ((gx / 6.0) as usize, gx as usize % 6);
+                    (g < 4 && col < 5 && PROMPT[g][gy as usize] >> (4 - col) & 1 == 1) || (g == 4 && col < 5 && gy == 6.0)
+                } else {
+                    false
+                };
+                if lit {
+                    over(&mut px, light, inside);
+                }
+            }
+            let (c, alpha) = px;
+            out.extend_from_slice(&[(c[0] * 255.0) as u8, (c[1] * 255.0) as u8, (c[2] * 255.0) as u8, (alpha * 255.0) as u8]);
+        }
+    }
+    out
+}
+
+/// The DOS games' icon as PNG bytes, drawn once.
+pub fn dos_png() -> &'static [u8] {
+    static PNG: std::sync::OnceLock<Vec<u8>> = std::sync::OnceLock::new();
+    PNG.get_or_init(|| encode(dos_rgba()))
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn dos_icon() {
+        let px = super::dos_rgba();
+        let at = |x: usize, y: usize| &px[(y * super::SIZE as usize + x) * 4..][..4];
+        assert_eq!(at(2, 2)[3], 0, "transparent outside the window");
+        assert_eq!(at(40, 50), [0xF2, 0x50, 0x22, 255], "the title bar's red");
+        assert_eq!(at(220, 50), [0xFF, 0xB9, 0x00, 255], "the title bar's yellow");
+        assert_eq!(at(195, 151), [0xEE, 0xF3, 0xFA, 255], "the cursor");
+        assert_eq!(at(195, 140), [0x16, 0x1C, 0x2B, 255], "the screen above it");
+        assert_eq!(at(38 + 6 + 2, 112 + 2), [0xEE, 0xF3, 0xFA, 255], "the C's top");
+        assert!(super::dos_png().starts_with(b"\x89PNG"));
+    }
 }
