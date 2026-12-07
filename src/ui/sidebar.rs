@@ -50,10 +50,16 @@ impl Gui {
                 ui.ctx().request_repaint();
             }
             ui.multiply_opacity(t);
-            egui::ScrollArea::vertical().drag_to_scroll(false).auto_shrink([false; 2]).show(ui, |ui| super::in_view(ui, |ui| {
+            // the panel's width is only ever what it was dragged to: egui widens a panel to fit what's in it (and keeps
+            // that width), so a game with a long line would push the library over, rewrapping its cards. Its contents
+            // are laid out in a child that doesn't tell the panel its size; the panel is given its full size instead.
+            let full = ui.max_rect();
+            let mut body = ui.new_child(egui::UiBuilder::new().max_rect(full).layout(*ui.layout()));
+            egui::ScrollArea::vertical().drag_to_scroll(false).auto_shrink([false; 2]).show(&mut body, |ui| super::in_view(ui, |ui| {
                 ui.add_space(6.0 * (1.0 - t));
                 self.sidebar_body(ui, &app);
             }));
+            ui.expand_to_include_rect(full);
         });
     }
 
@@ -170,7 +176,7 @@ impl Gui {
                 ui.end_row();
             };
             if let Some(g) = &app.other {
-                row(ui, "From", if g.is_windows() { "Set up here (Windows game)".into() } else { g.source.label().to_string() });
+                row(ui, "From", if g.is_windows() { format!("Set up here ({})", g.label()) } else { g.source.label().to_string() });
                 row(ui, "Install size", if app.source.as_ref().map(|s| s.exists()).unwrap_or(false) { install.map(util::human_size).unwrap_or_else(|| "counting…".into()) } else { "?".into() });
                 row(ui, "Last played", if rec.last_played > 0 { util::human_when(rec.last_played) } else { "never here".into() });
                 row(ui, "Play time", util::human_duration(rec.seconds));

@@ -31,6 +31,33 @@ impl Runner {
     }
 }
 
+/// What kind of game it is, shown in the library ("Windows 3.x game"): found from its program's headers when it's
+/// added (or first loaded, for games added before), and saved with it.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GameKind {
+    Windows,
+    Win3x,
+    Dos,
+}
+
+impl GameKind {
+    pub fn label(self) -> &'static str {
+        match self {
+            GameKind::Windows => "Windows game",
+            GameKind::Win3x => "Windows 3.x game",
+            GameKind::Dos => "DOS game",
+        }
+    }
+    /// From a program's headers.
+    pub fn of(exe: &Path) -> GameKind {
+        match crate::peicon::kind(exe) {
+            crate::peicon::ExeKind::Win16 => GameKind::Win3x,
+            crate::peicon::ExeKind::Dos => GameKind::Dos,
+            _ => GameKind::Windows,
+        }
+    }
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
 #[serde(default)]
 pub struct WinGame {
@@ -51,6 +78,8 @@ pub struct WinGame {
     pub dxvk_hud: bool,
     /// Other environment variables, NAME=value, one per line.
     pub env: String,
+    /// Windows, Windows 3.x or DOS: none until it's found from the program (when saved, or loaded).
+    pub kind: Option<GameKind>,
 }
 
 pub fn dir() -> PathBuf {
@@ -64,8 +93,13 @@ impl WinGame {
     pub fn icon(&self) -> PathBuf {
         dir().join(format!("{}.png", self.id))
     }
+    pub fn kind(&self) -> GameKind {
+        self.kind.unwrap_or_else(|| GameKind::of(&self.exe))
+    }
     pub fn save(&self) -> Result<(), String> {
-        let data = serde_json::to_vec_pretty(self).map_err(|e| e.to_string())?;
+        let mut g = self.clone();
+        g.kind = Some(self.kind());
+        let data = serde_json::to_vec_pretty(&g).map_err(|e| e.to_string())?;
         util::write_atomic(&self.file(), &data).map_err(|e| format!("couldn't save {}: {e}", self.file().display()))
     }
     pub fn remove(&self) {
@@ -95,7 +129,16 @@ impl WinGame {
 
 pub fn load(id: &str) -> Option<WinGame> {
     let data = std::fs::read(dir().join(format!("{id}.json"))).ok()?;
-    serde_json::from_slice::<WinGame>(&data).ok().filter(|g| g.id == id)
+    serde_json::from_slice::<WinGame>(&data).ok().filter(|g| g.id == id).map(with_kind)
+}
+
+/// A game saved before games had a kind gets it from its program, saved so it's only looked for once.
+fn with_kind(mut g: WinGame) -> WinGame {
+    if g.kind.is_none() && g.exe.is_file() {
+        g.kind = Some(g.kind());
+        let _ = g.save();
+    }
+    g
 }
 
 pub fn load_all() -> Vec<WinGame> {
@@ -103,6 +146,7 @@ pub fn load_all() -> Vec<WinGame> {
         .filter(|e| e.path().extension().map(|x| x == "json").unwrap_or(false))
         .filter_map(|e| serde_json::from_slice::<WinGame>(&std::fs::read(e.path()).ok()?).ok())
         .filter(|g| !g.id.is_empty())
+        .map(with_kind)
         .collect();
     out.sort_by_key(|g| g.title.to_lowercase());
     out
@@ -190,6 +234,37 @@ fn wine_env(c: &mut Command, rt: &Runtime, prefix: &Path) {
         // no Linux menu entries for what installers add; no Mono or Gecko download prompts
         .env("WINEDLLOVERRIDES", "winemenubuilder.exe=d;mscoree,mshtml=d")
         .env("PATH", format!("{}:{}", bin.display(), std::env::var("PATH").unwrap_or_default()));
+}
+
+/// A Windows program the desktop opened (`pogue --wine`): started with wine-pogue's Wine in the desktop's prefix
+/// (paths::default_prefix, made now the first time, with DXVK and vkd3d-proton), not waited for.
+pub fn open_with_wine(rt: &Runtime, file: &Path, args: &[String]) -> Result<(), String> {
+    if !rt.installed() {
+        return Err("wine-pogue isn't installed yet: open Pogue once to set it up.".into());
+    }
+    let file = std::fs::canonicalize(file).map_err(|e| format!("{}: {e}", file.display()))?;
+    let prefix = paths::default_prefix();
+    if !prefix.join("system.reg").exists() {
+        std::fs::create_dir_all(&prefix).map_err(|e| e.to_string())?;
+        let mut c = Command::new(rt.wine_bin().join("wineboot"));
+        c.arg("-i");
+        wine_env(&mut c, rt, &prefix);
+        let ok = c.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status().map(|s| s.success()).unwrap_or(false);
+        if !ok {
+            return Err(format!("couldn't create the Wine prefix {}", prefix.display()));
+        }
+    }
+    let _ = install_d3d(None, rt, &prefix);
+    let mut c = Command::new(rt.wine_bin().join("wine"));
+    wine_env(&mut c, rt, &prefix);
+    // web pages in programs and installers work when the runner has Wine Gecko
+    if rt.has_gecko() {
+        c.env("WINEDLLOVERRIDES", "winemenubuilder.exe=d;mscoree=d");
+    }
+    c.args(["start", "/unix"]).arg(&file).args(args)
+        .current_dir(file.parent().unwrap_or(Path::new("/")))
+        .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+    Err(format!("couldn't start Wine: {}", c.exec()))
 }
 
 fn umu_env(c: &mut Command, prefix: &Path) {

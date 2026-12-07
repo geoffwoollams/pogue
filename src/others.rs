@@ -69,11 +69,21 @@ pub struct Game {
     pub uninstall: Option<Vec<String>>,
     pub open_launcher: Option<Vec<String>>,
     pub matcher: Matcher,
+    /// A Windows game set up here: Windows, Windows 3.x or DOS.
+    #[serde(default)]
+    pub kind: Option<wingames::GameKind>,
 }
 
 impl Game {
     pub fn is_windows(&self) -> bool {
         self.source == Source::Windows
+    }
+    /// "Steam", or for a game set up here, "Windows game", "Windows 3.x game" or "DOS game".
+    pub fn label(&self) -> &'static str {
+        match (self.source, self.kind) {
+            (Source::Windows, Some(k)) => k.label(),
+            (s, _) => s.label(),
+        }
     }
     /// The id within its source: the Steam app id, the Lutris slug, …
     pub fn native_id(&self) -> &str {
@@ -285,6 +295,7 @@ fn scan_steam() -> Vec<Game> {
                         dirs: vec![dir],
                         ..Default::default()
                     },
+                    kind: None,
                 });
             }
         }
@@ -408,6 +419,7 @@ fn scan_lutris() -> Vec<Game> {
                     hint,
                     ..Default::default()
                 },
+                kind: None,
             });
         }
     }
@@ -565,6 +577,7 @@ fn scan_heroic(todo: &mut Vec<(String, PathBuf)>) -> Vec<Game> {
                     hint,
                     ..Default::default()
                 },
+                kind: None,
             });
         }
     }
@@ -613,6 +626,7 @@ fn scan_bottles() -> Vec<Game> {
                     uninstall: None,
                     open_launcher: gui.clone(),
                     matcher: Matcher { prefix: Some(b.clone()), hint, ..Default::default() },
+                    kind: None,
                 });
             }
         }
@@ -637,6 +651,7 @@ pub fn from_wingame(g: &wingames::WinGame) -> Game {
         uninstall: None,
         open_launcher: None,
         matcher: Matcher { prefix: Some(g.prefix.clone()), hint: g.exe.parent().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string()), ..Default::default() },
+        kind: Some(g.kind()),
     }
 }
 
@@ -673,7 +688,7 @@ pub fn to_app(g: &Game) -> App {
     App {
         name: g.id.clone(),
         display_name: Some(g.title.clone()),
-        publisher: Some(g.source.label().to_string()),
+        publisher: Some(g.label().to_string()),
         icon: g.icon.clone(),
         square_image: g.cover.clone(),
         wide_image: g.wide.clone(),

@@ -52,6 +52,8 @@ pub struct Settings {
     pub install_launcher: bool,
     /// Register the file types and links apps open with the desktop.
     pub register_file_types: bool,
+    /// wine-pogue is the desktop's app for Windows programs (.exe, .msi, …), run in the prefixes/default prefix.
+    pub wine_default: bool,
     pub theme: Theme,
     /// How big the grid's cards are (1: their usual size).
     pub grid_zoom: f32,
@@ -178,6 +180,7 @@ impl Default for Settings {
             show_hidden: false,
             install_launcher: true,
             register_file_types: true,
+            wine_default: false,
             theme: Theme::System,
             grid_zoom: 1.0,
             backdrop_art: true,
