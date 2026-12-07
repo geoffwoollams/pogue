@@ -11,20 +11,31 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
+/// What Pogue knows of an image: its colour per theme (light, dark), whether it is a picture, and its colours' range.
+#[derive(Clone, Copy, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Look {
+    pub tint: [Option<[u8; 3]>; 2],
+    /// Solid all over, edge to edge (Minecraft's grass block, Halo Wars 2's box art): shown full size, with no tile behind
+    /// it. A glyph on a transparent background (Calculator's, Camera's) is drawn on its tile colour instead.
+    pub picture: bool,
+    /// Its brightest and its darkest coloured pixels (not white, black or grey), for a gradient behind it.
+    pub range: Option<([u8; 3], [u8; 3])>,
+}
+
 #[derive(Clone, Default)]
 pub struct Tints {
-    /// Per logo: its colour for the light theme, and for the dark one.
-    known: Arc<Mutex<HashMap<PathBuf, [Option<[u8; 3]>; 2]>>>,
+    /// Per image: what it looks like.
+    known: Arc<Mutex<HashMap<PathBuf, Look>>>,
     asked: Arc<Mutex<std::collections::HashSet<PathBuf>>>,
-    /// The colours kept on disk between runs, by logo, its time and size and the tile colour (read when first needed).
-    saved: Arc<Mutex<Option<HashMap<String, [Option<[u8; 3]>; 2]>>>>,
+    /// What is kept on disk between runs, by image, its time and size and the tile colour (read when first needed).
+    saved: Arc<Mutex<Option<HashMap<String, Look>>>>,
 }
 
 fn cache_file() -> PathBuf {
-    crate::paths::gui_cache().join("tints.json")
+    crate::paths::gui_cache().join("looks.json")
 }
 
-/// A logo as it is now: a changed file (a new version's) is worked out again.
+/// An image as it is now: a changed file (a new version's) is worked out again.
 fn cache_key(p: &Path, bg: Option<[u8; 3]>) -> String {
     let m = std::fs::metadata(p).ok();
     let time = m.as_ref().and_then(|m| m.modified().ok()).and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs()).unwrap_or(0);
@@ -32,25 +43,33 @@ fn cache_key(p: &Path, bg: Option<[u8; 3]>) -> String {
 }
 
 /// The image the library shows for the app (its icon): the larger tiles can be other artwork altogether.
-fn logo(a: &App) -> Option<&PathBuf> {
+pub fn logo(a: &App) -> Option<&PathBuf> {
     [&a.icon, &a.square_image].into_iter().flatten().find(|p| p.is_file())
 }
 
+/// The artwork at the top of the sidebar: the wide tile, the splash screen, the square tile or the icon.
+pub fn sidebar_art(a: &App) -> Option<&PathBuf> {
+    a.wide_image.as_ref().or(a.splash_image.as_ref()).or(a.square_image.as_ref()).or(a.icon.as_ref())
+}
+
 impl Tints {
-    /// Work out the colours of these apps' logos in the background (each once).
+    /// Work out how these apps' logos and sidebar artwork look, in the background (each once).
     pub fn compute(&self, apps: &[App], wake: impl Fn() + Send + 'static) {
         let todo: Vec<(PathBuf, Option<[u8; 3]>)> = {
             let mut asked = self.asked.lock().unwrap();
-            apps.iter().filter_map(|a| logo(a).map(|p| (p.clone(), a.background())))
+            apps.iter()
+                .flat_map(|a| [logo(a).map(|p| (p.clone(), a.background())), sidebar_art(a).filter(|p| Some(*p) != logo(a)).map(|p| (p.clone(), None))])
+                .flatten()
                 .filter(|(p, _)| asked.insert(p.clone()))
                 .collect()
         };
         if todo.is_empty() {
             return;
         }
-        // the colours worked out before (Pogue's last runs), for logos that haven't changed since: at once
+        // what was worked out before (Pogue's last runs), for images that haven't changed since: at once
         let mut saved = self.saved.lock().unwrap();
         if saved.is_none() {
+            let _ = std::fs::remove_file(crate::paths::gui_cache().join("tints.json"));
             *saved = Some(std::fs::read(cache_file()).ok().and_then(|d| serde_json::from_slice(&d).ok()).unwrap_or_default());
         }
         let disk = saved.as_ref().unwrap();
@@ -59,7 +78,7 @@ impl Tints {
             let mut known = self.known.lock().unwrap();
             for (p, bg) in todo {
                 match disk.get(&cache_key(&p, bg)) {
-                    Some(c) => { known.insert(p, *c); }
+                    Some(l) => { known.insert(p, *l); }
                     None => left.push((p, bg)),
                 }
             }
@@ -72,9 +91,9 @@ impl Tints {
         std::thread::spawn(move || {
             let mut new = Vec::new();
             for (p, bg) in left {
-                let c = [color_of(&p, bg, false), color_of(&p, bg, true)];
-                known.lock().unwrap().insert(p.clone(), c);
-                new.push((cache_key(&p, bg), c));
+                let l = look_of(&p, bg).unwrap_or_default();
+                known.lock().unwrap().insert(p.clone(), l);
+                new.push((cache_key(&p, bg), l));
             }
             wake();
             let mut saved = saved.lock().unwrap();
@@ -90,13 +109,73 @@ impl Tints {
     /// The app's colour for the theme, once known: its logo's, else its tile colour (unless that is the theme's black or
     /// white).
     pub fn of(&self, a: &App, dark: bool) -> Option<Color32> {
-        let known = logo(a).and_then(|p| self.known.lock().unwrap().get(p).copied());
+        let known = logo(a).and_then(|p| self.known.lock().unwrap().get(p).map(|l| l.tint));
         let c = match known {
             Some(c) => c[dark as usize],
             None => a.background().filter(|&[r, g, b]| !excluded([r as f32 / 255.0, g as f32 / 255.0, b as f32 / 255.0], dark)),
         };
         c.map(|[r, g, b]| Color32::from_rgb(r, g, b))
     }
+
+    /// How an image looks, once worked out.
+    pub fn look(&self, p: &Path) -> Option<Look> {
+        self.known.lock().unwrap().get(p).copied()
+    }
+}
+
+/// How the image at `path` looks (see `Look`); its colours read on `bg` where it is transparent.
+pub fn look_of(path: &Path, bg: Option<[u8; 3]>) -> Option<Look> {
+    let img = image::open(path).ok()?.into_rgba8();
+    let img = if img.width() > 96 || img.height() > 96 { image::imageops::thumbnail(&img, 96, 96) } else { img };
+    let px: Vec<[u8; 4]> = img.pixels().map(|p| p.0).collect();
+    Some(Look {
+        tint: [pixels_color(px.iter().copied(), bg, false), pixels_color(px.iter().copied(), bg, true)],
+        picture: is_picture(&px, img.width() as usize),
+        range: color_range(&px),
+    })
+}
+
+/// Solid edge to edge: what is opaque covers nearly the whole image, with hardly a gap in it.
+fn is_picture(px: &[[u8; 4]], w: usize) -> bool {
+    if w == 0 || px.is_empty() {
+        return false;
+    }
+    let h = px.len() / w;
+    let (mut x0, mut y0, mut x1, mut y1, mut n) = (w, h, 0, 0, 0usize);
+    for (i, p) in px.iter().enumerate() {
+        if p[3] > 200 {
+            let (x, y) = (i % w, i / w);
+            x0 = x0.min(x);
+            y0 = y0.min(y);
+            x1 = x1.max(x);
+            y1 = y1.max(y);
+            n += 1;
+        }
+    }
+    if n == 0 {
+        return false;
+    }
+    let bbox = (x1 - x0 + 1) * (y1 - y0 + 1);
+    bbox as f32 >= px.len() as f32 * 0.95 && n as f32 >= bbox as f32 * 0.95
+}
+
+/// The brightest and the darkest of the image's coloured pixels (a tenth in from each end, so a stray pixel doesn't
+/// decide), leaving out white, black and greys; None for a grey image.
+fn color_range(px: &[[u8; 4]]) -> Option<([u8; 3], [u8; 3])> {
+    let luma = |c: &[u8; 3]| 0.2126 * c[0] as f32 + 0.7152 * c[1] as f32 + 0.0722 * c[2] as f32;
+    let mut coloured: Vec<[u8; 3]> = px.iter().filter(|p| p[3] > 160).map(|p| [p[0], p[1], p[2]])
+        .filter(|c| {
+            let (_, s, v) = hsv(c[0] as f32 / 255.0, c[1] as f32 / 255.0, c[2] as f32 / 255.0);
+            s > 0.2 && v > 0.12 && !(v > 0.92 && s < 0.25)
+        })
+        .collect();
+    let opaque = px.iter().filter(|p| p[3] > 160).count();
+    if coloured.len() < 8 || coloured.len() * 50 < opaque {
+        return None;
+    }
+    coloured.sort_by(|a, b| luma(a).total_cmp(&luma(b)));
+    let n = coloured.len();
+    Some((coloured[n - 1 - n / 10], coloured[n / 10]))
 }
 
 fn hsv(r: f32, g: f32, b: f32) -> (f32, f32, f32) {
@@ -111,13 +190,6 @@ fn hsv(r: f32, g: f32, b: f32) -> (f32, f32, f32) {
 fn excluded(c: [f32; 3], dark: bool) -> bool {
     let (_, s, v) = hsv(c[0], c[1], c[2]);
     if dark { v < 0.16 } else { v > 0.86 && s < 0.12 }
-}
-
-/// The logo's colour for a theme (see the module's notes), composited on `bg` where it is transparent.
-pub fn color_of(path: &Path, bg: Option<[u8; 3]>, dark: bool) -> Option<[u8; 3]> {
-    let img = image::open(path).ok()?.into_rgba8();
-    let img = if img.width() > 96 || img.height() > 96 { image::imageops::thumbnail(&img, 96, 96) } else { img };
-    pixels_color(img.pixels().map(|p| p.0), bg, dark)
 }
 
 fn pixels_color(pixels: impl Iterator<Item = [u8; 4]>, bg: Option<[u8; 3]>, dark: bool) -> Option<[u8; 3]> {
@@ -205,6 +277,39 @@ pub fn gradient(painter: &egui::Painter, rect: Rect, top_left: Color32, top_righ
     painter.add(mesh);
 }
 
+/// A rounded rectangle shaded on the slant, from `from` in its top left corner to `to` in its bottom right one.
+pub fn angled(painter: &egui::Painter, rect: Rect, radius: f32, from: Color32, to: Color32) {
+    let r = radius.min(rect.width() / 2.0).min(rect.height() / 2.0);
+    // the outline: each corner's quarter circle, clockwise from the top left
+    let corners = [(rect.left() + r, rect.top() + r, 180.0f32), (rect.right() - r, rect.top() + r, 270.0),
+                   (rect.right() - r, rect.bottom() - r, 0.0), (rect.left() + r, rect.bottom() - r, 90.0)];
+    let mut outline = Vec::new();
+    for (cx, cy, start) in corners {
+        for i in 0..=6 {
+            let a = (start + 90.0 * i as f32 / 6.0).to_radians();
+            outline.push(Pos2::new(cx + r * a.cos(), cy + r * a.sin()));
+        }
+    }
+    let d = rect.max - rect.min;
+    let at = |p: Pos2| {
+        let t = ((p - rect.min).dot(d) / d.length_sq()).clamp(0.0, 1.0);
+        Color32::from_rgba_premultiplied(
+            (from.r() as f32 + (to.r() as f32 - from.r() as f32) * t) as u8,
+            (from.g() as f32 + (to.g() as f32 - from.g() as f32) * t) as u8,
+            (from.b() as f32 + (to.b() as f32 - from.b() as f32) * t) as u8, 255)
+    };
+    let mut mesh = egui::Mesh::default();
+    mesh.colored_vertex(rect.center(), at(rect.center()));
+    for p in &outline {
+        mesh.colored_vertex(*p, at(*p));
+    }
+    let n = outline.len() as u32;
+    for i in 0..n {
+        mesh.add_triangle(0, 1 + i, 1 + (i + 1) % n);
+    }
+    painter.add(mesh);
+}
+
 /// Eases a shown colour toward a target over about a third of a second; true while it is still moving.
 pub fn ease(shown: &mut [f32; 3], target: Color32, dt: f32) -> bool {
     let t = [target.r() as f32, target.g() as f32, target.b() as f32];
@@ -224,6 +329,29 @@ pub fn ease(shown: &mut [f32; 3], target: Color32, dt: f32) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn pictures_and_glyphs() {
+        // a solid square edge to edge; the same with a transparent ring round a smaller glyph
+        let solid = vec![[200, 40, 40, 255]; 100];
+        assert!(is_picture(&solid, 10));
+        let glyph: Vec<[u8; 4]> = (0..100).map(|i| if (2..8).contains(&(i % 10)) && (2..8).contains(&(i / 10)) { [255, 255, 255, 255] } else { [0, 0, 0, 0] }).collect();
+        assert!(!is_picture(&glyph, 10));
+        // a ring: edge to edge but hollow
+        let ring: Vec<[u8; 4]> = (0..100).map(|i| if (3..7).contains(&(i % 10)) && (3..7).contains(&(i / 10)) { [0, 0, 0, 0] } else { [9, 9, 200, 255] }).collect();
+        assert!(!is_picture(&ring, 10));
+    }
+
+    #[test]
+    fn colour_range_leaves_out_white_black_and_grey() {
+        let mut p = vec![[255, 255, 255, 255]; 50];
+        p.extend(vec![[0, 0, 0, 255]; 50]);
+        p.extend(vec![[128, 128, 128, 255]; 50]);
+        assert_eq!(color_range(&p), None);
+        p.extend(vec![[250, 160, 40, 255]; 30]);
+        p.extend(vec![[80, 20, 120, 255]; 30]);
+        assert_eq!(color_range(&p), Some(([250, 160, 40], [80, 20, 120])));
+    }
 
     #[test]
     fn picks_the_main_hue() {

@@ -1,5 +1,5 @@
 //! Shading: buttons get a soft vertical gradient (lighter at the top, a little darker at the bottom) instead of a flat
-//! fill, and the top bar a darker band along its foot. egui draws buttons flat, so once a frame is laid out the rounded
+//! fill, the top bar a darker band along its foot and the sidebar one along its left edge. egui draws buttons flat, so once a frame is laid out the rounded
 //! rectangles filled with a button colour are given a gradient texture, which the fill colour tints.
 use super::tint;
 use eframe::egui::{self, epaint, Color32, Rect, TextureHandle};
@@ -83,5 +83,28 @@ pub fn bar_foot(rect: Rect, deep: Color32) -> egui::Shape {
     // and a fine line along its foot
     let line = egui::Shape::line_segment([egui::pos2(rect.left(), rect.bottom() - 0.5), egui::pos2(rect.right(), rect.bottom() - 0.5)],
                                          egui::Stroke::new(1.0, line_color));
+    egui::Shape::Vec(vec![egui::Shape::mesh(mesh), line])
+}
+
+/// The sidebar's left edge, as the top bar's foot: a fine line of `deep`, and a band of it fading out to the right over
+/// `width` points, most of it gone in the first half, before the sidebar's text starts.
+pub fn side_edge(rect: Rect, width: f32, deep: Color32) -> egui::Shape {
+    let mut mesh = egui::Mesh::default();
+    let band = deep.gamma_multiply(0.6);
+    let steps = 6;
+    for i in 0..=steps {
+        let t = i as f32 / steps as f32;
+        let c = band.gamma_multiply((1.0 - t) * (1.0 - t));
+        let x = rect.left() + width * t;
+        mesh.colored_vertex(egui::pos2(x, rect.top()), c);
+        mesh.colored_vertex(egui::pos2(x, rect.bottom()), c);
+    }
+    for i in 0..steps as u32 {
+        let k = i * 2;
+        mesh.add_triangle(k, k + 1, k + 2);
+        mesh.add_triangle(k + 1, k + 3, k + 2);
+    }
+    let line = egui::Shape::line_segment([egui::pos2(rect.left() + 0.5, rect.top()), egui::pos2(rect.left() + 0.5, rect.bottom())],
+                                         egui::Stroke::new(1.0, deep));
     egui::Shape::Vec(vec![egui::Shape::mesh(mesh), line])
 }

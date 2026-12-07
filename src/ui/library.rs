@@ -7,8 +7,10 @@ use crate::settings::ViewMode;
 use crate::util;
 use eframe::egui::{self, Color32, Rect, Sense, Vec2};
 
-const CARD: Vec2 = Vec2::new(156.0, 196.0);
-const TILE: f32 = 124.0;
+const CARD: Vec2 = Vec2::new(156.0, 212.0);
+/// The room round the tile inside its card.
+const PAD: f32 = 6.0;
+const TILE: f32 = CARD.x - 2.0 * PAD;
 /// The card sizes the zoom buttons, keys and controller step through (the slider goes anywhere between).
 pub(super) const ZOOMS: [f32; 7] = [0.7, 0.8, 0.9, 1.0, 1.15, 1.3, 1.5];
 
@@ -16,7 +18,7 @@ pub(super) const ZOOMS: [f32; 7] = [0.7, 0.8, 0.9, 1.0, 1.15, 1.3, 1.5];
 /// doesn't shout large).
 fn card_size(z: f32) -> Vec2 {
     let t = z.sqrt();
-    Vec2::new(CARD.x * z, (10.0 + TILE) * z + (CARD.y - 10.0 - TILE) * t)
+    Vec2::new(CARD.x * z, (PAD + TILE) * z + (CARD.y - PAD - TILE) * t)
 }
 
 /// How far a card or row is into being pointed at and being selected, each easing in and out over a moment.
@@ -117,7 +119,6 @@ impl Gui {
         let frame = egui::Frame::central_panel(&ctx.style()).fill(Color32::TRANSPARENT);
         egui::CentralPanel::default().frame(frame).show(ctx, |ui| {
             self.backdrop(ui);
-            self.veil_fade(ui);
             if !self.rt.installed() && self.apps.is_empty() {
                 ui.centered_and_justified(|ui| {
                     ui.label(egui::RichText::new(if self.runtime_job.is_some() { "Downloading the wine-pogue runner: the library appears when it's ready." }
@@ -198,17 +199,24 @@ impl Gui {
         }
     }
 
-    fn paint_icon(ui: &egui::Ui, a: &App, rect: Rect, rounding: f32) {
-        ui.painter().rect_filled(rect, rounding, Self::tile_color(ui, a));
-        match &a.icon {
-            Some(icon) => {
-                egui::Image::new(file_uri(icon)).maintain_aspect_ratio(true).paint_at(ui, rect.shrink(rect.width() * 0.14));
-            }
-            None => {
-                let letter = a.title().chars().next().unwrap_or('?').to_uppercase().to_string();
-                ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, letter, egui::FontId::new(rect.height() * 0.45, fonts::title_family()), ui.visuals().strong_text_color());
-            }
+    /// The app's icon in `rect`: a picture (solid edge to edge: Minecraft's, Halo Wars 2's) fills it, with no tile
+    /// colour round it; a glyph on a transparent background (Calculator's, Camera's) sits on the tile colour with a
+    /// little room round it, a Windows game's icon (Windows 3.x ones are small pixel art) with hardly any.
+    fn paint_icon(&self, ui: &egui::Ui, a: &App, rect: Rect, rounding: f32) {
+        let Some(icon) = &a.icon else {
+            ui.painter().rect_filled(rect, rounding, Self::tile_color(ui, a));
+            let letter = a.title().chars().next().unwrap_or('?').to_uppercase().to_string();
+            ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, letter, egui::FontId::new(rect.height() * 0.45, fonts::title_family()), ui.visuals().strong_text_color());
+            return;
+        };
+        let image = egui::Image::new(file_uri(icon)).maintain_aspect_ratio(true);
+        if self.tints.look(icon).is_some_and(|l| l.picture) {
+            image.corner_radius(rounding).paint_at(ui, rect);
+            return;
         }
+        ui.painter().rect_filled(rect, rounding, Self::tile_color(ui, a));
+        let room = if a.other_source() == Some(crate::others::Source::Windows) { 0.04 } else { 0.08 };
+        image.paint_at(ui, rect.shrink(rect.width() * room));
     }
 
     fn status_line(&self, ui: &egui::Ui, a: &App) -> (String, Color32) {
@@ -264,9 +272,9 @@ impl Gui {
             }
         }
         // the tile grows a little when pointed at
-        let tile = Rect::from_min_size(rect.min + egui::vec2((CARD.x - TILE) * z / 2.0, 10.0 * z), Vec2::splat(TILE * z))
+        let tile = Rect::from_min_size(rect.min + egui::vec2(PAD * z, PAD * z), Vec2::splat(TILE * z))
             .expand(3.0 * hover.max(sel * 0.5));
-        Self::paint_icon(ui, a, tile, 8.0);
+        self.paint_icon(ui, a, tile, 8.0);
         if self.is_running(a) {
             ui.painter().circle_filled(tile.right_top() + egui::vec2(-10.0, 10.0), 6.0, Color32::from_rgb(90, 210, 110));
         }
@@ -311,7 +319,7 @@ impl Gui {
             ui.painter().rect_filled(bar, 1.5, t);
         }
         let icon = Rect::from_min_size(rect.min + egui::vec2(10.0, 6.0), Vec2::splat(40.0));
-        Self::paint_icon(ui, a, icon, 5.0);
+        self.paint_icon(ui, a, icon, 5.0);
         let x = icon.right() + 12.0;
         // the name and the line under it stop short of the status and play time on the right
         let room = (rect.right() - 170.0 - x).max(60.0);

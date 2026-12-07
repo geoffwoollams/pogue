@@ -1527,6 +1527,10 @@ impl eframe::App for Gui {
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        // a test's screenshot leaves the player's window size alone
+        if std::env::var_os("POGUE_TEST_SCREENSHOT").is_some() {
+            return;
+        }
         if let Some(s) = self.window_size {
             self.settings.window_size = Some(s);
         }
@@ -1571,6 +1575,24 @@ impl eframe::App for Gui {
                 let title = self.apps.iter().find(|a| a.play_key() == key).map(|a| self.title_of(a)).unwrap_or_else(|| key.clone());
                 self.failure_notice(&key, &r, &title);
             }
+        }
+        // for testing: a screenshot of the window to a PNG file once the library has settled (POGUE_TEST_SCREENSHOT=<file>,
+        // with POGUE_TEST_SELECT=<game id> to select a game first), then Pogue closes
+        if let Ok(file) = std::env::var("POGUE_TEST_SCREENSHOT") {
+            if let Ok(id) = std::env::var("POGUE_TEST_SELECT") {
+                if self.apps.iter().any(|a| a.id() == id) {
+                    self.selected = Some(id);
+                    std::env::remove_var("POGUE_TEST_SELECT");
+                }
+            }
+            let shot = ctx.input(|i| i.raw.events.iter().find_map(|e| match e { egui::Event::Screenshot { image, .. } => Some(image.clone()), _ => None }));
+            if let Some(img) = shot {
+                let _ = image::save_buffer(&file, img.as_raw(), img.width() as u32, img.height() as u32, image::ExtendedColorType::Rgba8);
+                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            } else if self.opened.elapsed() > Duration::from_secs(5) && self.frames % 30 == 1 {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(Default::default()));
+            }
+            ctx.request_repaint();
         }
         if self.frames > 5 && self.updating() {
             self.update_overlay(ctx);
