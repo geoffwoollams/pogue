@@ -127,10 +127,10 @@ impl Gui {
         egui::CentralPanel::default().frame(frame).show(ctx, |ui| {
             self.backdrop(ui);
             if !self.rt.installed() && self.apps.is_empty() {
-                ui.centered_and_justified(|ui| {
-                    ui.label(egui::RichText::new(if self.runtime_job.is_some() { "Downloading the wine-pogue runner: the library appears when it's ready." }
-                                                 else { "wine-pogue isn't installed yet." }).size(16.0));
-                });
+                // while it downloads, the Updating popup says so
+                if self.runtime_job.is_none() {
+                    ui.centered_and_justified(|ui| ui.label(egui::RichText::new("wine-pogue isn't installed yet.").size(16.0)));
+                }
                 return;
             }
             if let Some(e) = &self.apps_error {
