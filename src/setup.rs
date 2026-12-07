@@ -1,0 +1,57 @@
+//! A new installation's first setup (`pogue --fetch-frameworks`, and once in the background after wine-pogue is first
+//! installed): the two prefixes Pogue keeps (prefixes/default for Windows programs, prefixes/retro for Windows 3.x and
+//! DOS games) made ahead of time without Wine's setup window, and everything wine-pogue knows how to download fetched
+//! now, so no game waits for a download the first time it starts:
+//!   - the Windows 3.x runtimes (Visual Basic 1-3, the Entertainment Packs' libraries) into the retro prefix, from
+//!     wine-pogue's win16rt (Wine's download cache keeps them for other prefixes too);
+//!   - every framework package UWP apps depend on that Microsoft publishes (VC++ runtimes, .NET Native, WinUI 2), x64
+//!     and x86, into the shared framework store (uwptool.py fetch-frameworks).
+//! Each download is checked against its pinned SHA-256 by wine-pogue before it is used.
+use crate::jobs::Ctx;
+use crate::paths;
+use crate::runtime::Runtime;
+use crate::settings::State;
+use crate::wingames;
+
+pub const JOB_TITLE: &str = "Setting up Pogue's prefixes and downloading frameworks";
+
+/// Make both prefixes and download everything; Err when a prefix couldn't be made, a warning for each download that
+/// failed (the run is done again on the next start then).
+pub fn fetch_frameworks(ctx: &Ctx, rt: &Runtime) -> Result<String, String> {
+    if !rt.installed() {
+        return Err("wine-pogue isn't installed yet: open Pogue once to set it up".into());
+    }
+    let mut failed = Vec::new();
+    for prefix in [paths::default_prefix(), paths::retro_prefix()] {
+        wingames::ensure_prefix_quietly(ctx, rt, &prefix)?;
+    }
+
+    if rt.has_32bit() {
+        ctx.step("Downloading the Windows 3.x runtimes (Visual Basic, Entertainment Pack libraries)");
+        let retro = paths::retro_prefix();
+        let mut c = wingames::wine_command(rt, &retro);
+        c.args([r"C:\windows\syswow64\win16rt.exe", "--all"]);
+        if ctx.run(&mut c).map(|code| code != 0).unwrap_or(true) {
+            ctx.warning("warning: not every Windows 3.x runtime could be downloaded");
+            failed.push("Windows 3.x runtimes");
+        }
+    }
+
+    ctx.step("Downloading the framework packages UWP apps use");
+    let store = paths::uwp_data().join("frameworks");
+    let mut c = rt.python();
+    c.arg("fetch-frameworks").arg(&store);
+    if ctx.run(&mut c).map(|code| code != 0).unwrap_or(true) {
+        ctx.warning("warning: not every framework package could be downloaded");
+        failed.push("framework packages");
+    }
+
+    if failed.is_empty() {
+        let mut state = State::load();
+        state.first_setup_done = true;
+        state.save();
+        Ok("Pogue's prefixes are ready and every runtime and framework is downloaded".into())
+    } else {
+        Ok(format!("Pogue's prefixes are ready; some downloads failed ({}), tried again on the next start", failed.join(", ")))
+    }
+}
