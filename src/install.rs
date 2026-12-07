@@ -13,8 +13,9 @@ pub fn is_package_file(p: &Path) -> bool {
 pub fn is_encrypted_package(p: &Path) -> bool {
     p.extension().map(|e| matches!(e.to_string_lossy().to_lowercase().as_str(), "eappx" | "emsix" | "eappxbundle" | "emsixbundle")).unwrap_or(false)
 }
+/// A disc image: an .iso, or a CD's .cue/.bin.
 pub fn is_iso(p: &Path) -> bool {
-    p.extension().map(|e| e.to_string_lossy().eq_ignore_ascii_case("iso")).unwrap_or(false)
+    crate::disc::is_disc_image(p)
 }
 
 /// What a package file or folder is, read from its manifest.

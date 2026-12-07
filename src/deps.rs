@@ -31,7 +31,7 @@ pub fn check() -> Vec<Missing> {
          ["tar coreutils", "tar coreutils", "tar coreutils", "tar coreutils"]);
     need(lib_present("libvulkan.so.1"), "the Vulkan loader", "games draw with Vulkan (through DXVK and vkd3d-proton)", true,
          ["libvulkan1", "vulkan-loader", "vulkan-icd-loader", "libvulkan1"]);
-    need(util::have("udisksctl") || util::have("fuseiso") || util::have("7z"), "udisks2", "mounts ISO images for installing from a disc", false,
+    need(util::have("udisksctl") || util::have("fuseiso"), "udisks2", "mounts ISO images rather than unpacking them first", false,
          ["udisks2", "udisks2", "udisks2", "udisks2"]);
     v
 }

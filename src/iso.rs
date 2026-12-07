@@ -1,5 +1,5 @@
-//! Installing from an ISO: mount it without root, find what is on it, run its installer in a new prefix, and find
-//! what the installer installed.
+//! Installing from a disc image (an ISO, or a CD's .cue/.bin): mount it without root, or unpack it, find what is on
+//! it, run its installer in a new prefix, and find what the installer installed.
 use crate::install::{self, PackageInfo};
 use crate::jobs::{Ctx, UiEvent};
 use crate::runtime::Runtime;
@@ -22,6 +22,8 @@ pub struct Mount {
     pub iso: PathBuf,
     pub dir: PathBuf,
     pub kind: MountKind,
+    /// The disc's name, when it was read by Pogue (a mounted disc's folder is named after it).
+    pub label: Option<String>,
 }
 
 impl Mount {
@@ -43,6 +45,10 @@ fn output(cmd: &mut Command) -> Result<String, String> {
 
 pub fn mount(ctx: &Ctx, iso: &Path) -> Result<Mount, String> {
     let mut why = Vec::new();
+    // a .cue/.bin, .mdf, .nrg and the like are read by Pogue itself: udisks and 7-Zip don't read them
+    if crate::disc::read_by_pogue(iso) {
+        return unpack_here(ctx, iso, &mut why).ok_or_else(|| format!("couldn't open the disc image: {}", why.join("; ")));
+    }
     if util::have("udisksctl") {
         ctx.step("Mounting the ISO with udisks");
         match output(Command::new("udisksctl").args(["loop-setup", "-r", "--no-user-interaction", "-f"]).arg(iso)) {
@@ -56,7 +62,7 @@ pub fn mount(ctx: &Ctx, iso: &Path) -> Result<Mount, String> {
                         mount_point_of(&dev)
                     });
                     match mounted {
-                        Some(dir) => return Ok(Mount { iso: iso.into(), dir, kind: MountKind::Udisks { loop_dev: dev } }),
+                        Some(dir) => return Ok(Mount { iso: iso.into(), dir, kind: MountKind::Udisks { loop_dev: dev }, label: None }),
                         None => {
                             let _ = output(Command::new("udisksctl").args(["loop-delete", "-b", &dev]));
                             why.push("udisks set up a loop device but couldn't mount it".to_string());
@@ -76,21 +82,19 @@ pub fn mount(ctx: &Ctx, iso: &Path) -> Result<Mount, String> {
         ctx.step("Mounting the ISO with fuseiso");
         let _ = std::fs::create_dir_all(&dir);
         match output(Command::new("fuseiso").arg(iso).arg(&dir)) {
-            Ok(_) => return Ok(Mount { iso: iso.into(), dir, kind: MountKind::Fuse }),
+            Ok(_) => return Ok(Mount { iso: iso.into(), dir, kind: MountKind::Fuse, label: None }),
             Err(e) => why.push(format!("fuseiso: {e}")),
         }
+    }
+    if !room_to_unpack(iso, &mut why) {
+        return Err(format!("couldn't open the ISO: {}", why.join("; ")));
     }
     for tool in ["7z", "bsdtar"] {
         if !util::have(tool) {
             continue;
         }
-        let size = iso.metadata().map(|m| m.len()).unwrap_or(0);
-        if free_space(&paths::gui_cache()) < size + (1 << 30) {
-            why.push(format!("not enough free space in {} to unpack it", paths::gui_cache().display()));
-            break;
-        }
         ctx.step(format!("Unpacking the ISO with {tool} (it couldn't be mounted)"));
-        let dir = paths::gui_cache().join("iso").join(util::slug(&iso.file_stem().unwrap_or_default().to_string_lossy()));
+        let dir = unpack_dir(iso);
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
         let mut cmd = Command::new(tool);
@@ -100,12 +104,45 @@ pub fn mount(ctx: &Ctx, iso: &Path) -> Result<Mount, String> {
             cmd.arg("-xf").arg(iso).arg("-C").arg(&dir);
         }
         match ctx.run(&mut cmd) {
-            Ok(0) => return Ok(Mount { iso: iso.into(), dir, kind: MountKind::Extracted }),
+            Ok(0) => return Ok(Mount { iso: iso.into(), dir, kind: MountKind::Extracted, label: None }),
             Ok(rc) => why.push(format!("{tool} failed (exit status {rc})")),
             Err(e) => why.push(e),
         }
     }
-    Err(format!("couldn't open the ISO: {}. Installing udisks2 (or fuseiso, or 7-Zip) helps.", why.join("; ")))
+    unpack_here(ctx, iso, &mut why).ok_or_else(|| format!("couldn't open the ISO: {}. Installing udisks2 (or 7-Zip) helps.", why.join("; ")))
+}
+
+/// Where a disc image is unpacked when it isn't mounted.
+fn unpack_dir(iso: &Path) -> PathBuf {
+    paths::gui_cache().join("iso").join(util::slug(&iso.file_stem().unwrap_or_default().to_string_lossy()))
+}
+
+fn room_to_unpack(iso: &Path, why: &mut Vec<String>) -> bool {
+    let size = crate::disc::track(iso).ok().and_then(|t| crate::disc::Reader::open(t).ok()).map(|r| r.data_size())
+        .unwrap_or_else(|| iso.metadata().map(|m| m.len()).unwrap_or(0));
+    let ok = free_space(&paths::gui_cache()) >= size + (1 << 30);
+    if !ok {
+        why.push(format!("not enough free space in {} to unpack it", paths::gui_cache().display()));
+    }
+    ok
+}
+
+/// Unpack a disc image with Pogue's own reader (crate::disc), needing no tool.
+fn unpack_here(ctx: &Ctx, iso: &Path, why: &mut Vec<String>) -> Option<Mount> {
+    if !room_to_unpack(iso, why) {
+        return None;
+    }
+    ctx.step("Unpacking the disc image");
+    let dir = unpack_dir(iso);
+    let _ = std::fs::remove_dir_all(&dir);
+    match crate::disc::unpack(ctx, iso, &dir) {
+        Ok((label, _)) => Some(Mount { iso: iso.into(), dir, kind: MountKind::Extracted, label: Some(label).filter(|l| !l.is_empty()) }),
+        Err(e) => {
+            let _ = std::fs::remove_dir_all(&dir);
+            why.push(e);
+            None
+        }
+    }
 }
 
 fn mount_point_of(dev: &str) -> Option<PathBuf> {
@@ -168,7 +205,10 @@ pub fn inspect(ctx: &Ctx, iso: &Path) -> Result<Inspection, String> {
     let mount = mount(ctx, iso)?;
     ctx.step("Looking at what is on the disc");
     let root = mount.dir.clone();
-    let label = root.file_name().map(|n| n.to_string_lossy().to_string()).filter(|n| !n.is_empty())
+    // a mounted disc's folder has its name; an unpacked one's is the image's file name made safe, so not that
+    let label = mount.label.clone()
+        .or_else(|| (mount.kind != MountKind::Extracted).then(|| root.file_name().map(|n| n.to_string_lossy().to_string())).flatten())
+        .filter(|n| !n.is_empty())
         .unwrap_or_else(|| iso.file_stem().unwrap_or_default().to_string_lossy().to_string());
     let mut packages = Vec::new();
     let mut folders = Vec::new();
@@ -457,8 +497,15 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, pre
         for z in ["z:", "z::"] {
             let _ = std::fs::remove_file(dos.join(z));
         }
+        // Wine reads a disc drive's name, which installers may check, from its device (d::): the loop device udisks
+        // set up, or for an unpacked disc, none (its .windows-label has the name). One Wine made for another disc
+        // mounted here would give that disc's name.
         let _ = std::fs::remove_file(dos.join("d:"));
+        let _ = std::fs::remove_file(dos.join("d::"));
         std::os::unix::fs::symlink(&insp.mount.dir, dos.join("d:")).map_err(|e| format!("couldn't make drive D: for the disc: {e}"))?;
+        if let MountKind::Udisks { loop_dev } = &insp.mount.kind {
+            let _ = std::os::unix::fs::symlink(loop_dev, dos.join("d::"));
+        }
         let mut c = Command::new(bin.join("wine"));
         c.args(["reg", "add", "HKCU\\Software\\Wine\\Drives", "/v", "d:", "/d", "cdrom", "/f"]);
         env(&mut c);
@@ -494,6 +541,8 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, pre
     })();
     ctx.step("Unmounting the disc");
     unmount(&insp.mount);
+    // the loop device may be another disc's next
+    let _ = std::fs::remove_file(prefix.join("dosdevices/d::"));
     let (candidates, programs) = result?;
     let n = candidates.len();
     let p = programs.len();

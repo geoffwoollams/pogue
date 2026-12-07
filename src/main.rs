@@ -3,6 +3,7 @@ mod apps;
 mod appx;
 mod deps;
 mod diag;
+mod disc;
 mod dlc;
 mod export;
 mod gecko;
@@ -136,6 +137,16 @@ fn main() {
                 }
                 println!("Pogue is removed from the menu");
                 return;
+            }
+            "--unpack-disc" => {
+                // for testing: unpack a disc image into DIR with Pogue's own reader
+                let (Some(image), Some(dir)) = (args.next(), args.next()) else { std::process::exit(2) };
+                let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+                jobs.queue("unpack", move |ctx| {
+                    let (label, fs) = disc::unpack(ctx, std::path::Path::new(&image), std::path::Path::new(&dir))?;
+                    Ok(format!("{label}: {fs}"))
+                });
+                std::process::exit(job_in_terminal(jobs));
             }
             "--inspect-iso" => {
                 // for testing: mount an ISO, print what is on it, unmount
