@@ -71,7 +71,12 @@ impl Gui {
             .map(|[r, g, b]| Color32::from_rgb(r, g, b)).unwrap_or(super::theme::tile(ui));
         ui.painter().rect_filled(rect, 10.0, color);
         if let Some(p) = art {
-            let inner = if Some(p) == app.icon.as_ref() { rect.shrink(h * 0.2) } else { rect.shrink(2.0) };
+            // an icon, square, in the middle (painting stretches an image to its rect)
+            let inner = if Some(p) == app.icon.as_ref() {
+                egui::Rect::from_center_size(rect.center(), egui::Vec2::splat(rect.height() * 0.6))
+            } else {
+                rect.shrink(2.0)
+            };
             egui::Image::new(file_uri(p)).maintain_aspect_ratio(true).paint_at(ui, inner);
         }
         ui.add_space(8.0);
