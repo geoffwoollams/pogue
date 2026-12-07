@@ -1565,6 +1565,7 @@ impl eframe::App for Gui {
         self.content_rect = ctx.available_rect();
         self.sidebar(ctx);
         self.library(ctx);
+        self.sidebar_toggle(ctx);
         // a modal shown from the very first frames, while the window is still being sized, stays invisible
         self.frames += 1;
         // for testing: the notice a game's last failed run gives (POGUE_TEST_CRASH=<package name>), once the library is read
