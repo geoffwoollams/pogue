@@ -18,7 +18,8 @@ pub struct Look {
     /// Solid all over, edge to edge (Minecraft's grass block, Halo Wars 2's box art): shown full size, with no tile behind
     /// it. A glyph on a transparent background (Calculator's, Camera's) is drawn on its tile colour instead.
     pub picture: bool,
-    /// Its brightest and its darkest coloured pixels (not white, black or grey), for a gradient behind it (`widen` them).
+    /// Its brightest and its darkest coloured pixels (not white, black or grey), or twice its average colour when it
+    /// has hardly any, for a gradient behind it (`widen` them).
     pub range: Option<([u8; 3], [u8; 3])>,
 }
 
@@ -39,7 +40,8 @@ fn cache_file() -> PathBuf {
 fn cache_key(p: &Path, bg: Option<[u8; 3]>) -> String {
     let m = std::fs::metadata(p).ok();
     let time = m.as_ref().and_then(|m| m.modified().ok()).and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs()).unwrap_or(0);
-    format!("{}|{time}|{}|{bg:?}", p.display(), m.map(|m| m.len()).unwrap_or(0))
+    // v2: a colourless image's range is its average (v1 had none)
+    format!("v2|{}|{time}|{}|{bg:?}", p.display(), m.map(|m| m.len()).unwrap_or(0))
 }
 
 /// The image the library shows for the app (its icon): the larger tiles can be other artwork altogether.
@@ -169,9 +171,16 @@ fn color_range(px: &[[u8; 4]]) -> Option<([u8; 3], [u8; 3])> {
             s > 0.2 && v > 0.12 && !(v > 0.92 && s < 0.25)
         })
         .collect();
-    let opaque = px.iter().filter(|p| p[3] > 160).count();
-    if coloured.len() < 8 || coloured.len() * 50 < opaque {
-        return None;
+    let opaque: Vec<[u8; 3]> = px.iter().filter(|p| p[3] > 160).map(|p| [p[0], p[1], p[2]]).collect();
+    if coloured.len() < 8 || coloured.len() * 50 < opaque.len() {
+        // hardly any colour (a black and white icon, as Minesweeper 3.0's): its average, which widen() spreads into a
+        // lighter and a darker shade
+        if opaque.is_empty() {
+            return None;
+        }
+        let avg = (0..3).map(|i| (opaque.iter().map(|c| c[i] as u32).sum::<u32>() / opaque.len() as u32) as u8).collect::<Vec<_>>();
+        let avg = [avg[0], avg[1], avg[2]];
+        return Some((avg, avg));
     }
     coloured.sort_by(|a, b| luma(a).total_cmp(&luma(b)));
     let n = coloured.len();
@@ -357,11 +366,14 @@ mod tests {
     }
 
     #[test]
-    fn colour_range_leaves_out_white_black_and_grey() {
+    fn colour_range_leaves_out_white_black_and_grey_unless_there_is_nothing_else() {
         let mut p = vec![[255, 255, 255, 255]; 50];
         p.extend(vec![[0, 0, 0, 255]; 50]);
         p.extend(vec![[128, 128, 128, 255]; 50]);
-        assert_eq!(color_range(&p), None);
+        assert_eq!(color_range(&p), Some(([127, 127, 127], [127, 127, 127])));
+        let (b, d) = widen([127, 127, 127], [127, 127, 127]);
+        assert!(b[0] > 160 && d[0] < 80, "{b:?} {d:?}");
+        assert_eq!(color_range(&[[0, 0, 0, 0]; 4]), None);
         p.extend(vec![[250, 160, 40, 255]; 30]);
         p.extend(vec![[80, 20, 120, 255]; 30]);
         assert_eq!(color_range(&p), Some(([250, 160, 40], [80, 20, 120])));
