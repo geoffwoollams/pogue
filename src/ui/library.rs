@@ -8,8 +8,8 @@ use crate::util;
 use eframe::egui::{self, Color32, Rect, Sense, Vec2};
 
 const CARD: Vec2 = Vec2::new(156.0, 212.0);
-/// The room round the tile inside its card: none, the tile fills the card's width from its top edge.
-const PAD: f32 = 0.0;
+/// The room round the tile inside its card: a thin frame of the card's own colour.
+const PAD: f32 = 3.0;
 const TILE: f32 = CARD.x - 2.0 * PAD;
 /// The card sizes the zoom buttons, keys and controller step through (the slider goes anywhere between).
 pub(super) const ZOOMS: [f32; 7] = [0.7, 0.8, 0.9, 1.0, 1.15, 1.3, 1.5];
@@ -257,15 +257,15 @@ impl Gui {
         let selected = self.selected.as_deref() == Some(a.id().as_str());
         let (hover, sel) = eased(ui, a, &resp, selected);
         let v = ui.visuals();
-        // the selected card glows softly in its app's colour (the selection colour without one), easing in
+        // the selected card stands out whatever the backdrop (which takes on its colour): a little bigger, lifted on a
+        // dark shadow, with a white outline and a fine dark ring outside it; easing in
+        let rect = rect.expand(5.0 * sel);
         if sel > 0.0 {
-            let c = self.tint_of(ui, a).map(|t| if v.dark_mode { tint::mix(t, Color32::WHITE, 0.25) } else { t })
-                .unwrap_or(v.selection.bg_fill);
-            let glow = egui::epaint::Shadow { offset: [0, 0], blur: 26, spread: 3, color: c.gamma_multiply(if v.dark_mode { 0.85 } else { 0.6 } * sel) };
-            ui.painter().add(glow.as_shape(rect, 0.0));
+            let lift = egui::epaint::Shadow { offset: [0, 6], blur: 24, spread: 2, color: Color32::from_black_alpha((200.0 * sel) as u8) };
+            ui.painter().add(lift.as_shape(rect, 0.0));
         }
-        // square corners; the card takes on its app's colour: faintly, more when pointed at, most when selected, with an outline;
-        // each change eases in
+        // square corners; the card takes on its app's colour: faintly, more when pointed at, most when selected; each
+        // change eases in
         match self.tint_of(ui, a) {
             Some(t) => {
                 let base = if v.dark_mode { v.faint_bg_color } else { Color32::from_gray(250) };
@@ -277,11 +277,12 @@ impl Gui {
                 ui.painter().rect_filled(rect, 0.0, plain);
             }
         }
-        let tile = Rect::from_min_size(rect.min + egui::vec2(PAD * z, PAD * z), Vec2::splat(TILE * z));
+        // the icon in a frame of the card's colour, growing with the card
+        let tile = Rect::from_min_size(rect.min + egui::vec2(PAD * z, PAD * z), Vec2::splat(rect.width() - 2.0 * PAD * z));
         self.paint_icon(ui, a, tile, 0.0);
-        // the selected card's outline, over its icon (which reaches the card's edges)
-        if let Some(t) = self.tint_of(ui, a).filter(|_| sel > 0.0) {
-            ui.painter().rect_stroke(rect.shrink(0.75), 0.0, egui::Stroke::new(1.5, t.gamma_multiply(sel)), egui::StrokeKind::Inside);
+        if sel > 0.0 {
+            ui.painter().rect_stroke(rect, 0.0, egui::Stroke::new(3.0, Color32::WHITE.gamma_multiply(sel)), egui::StrokeKind::Outside);
+            ui.painter().rect_stroke(rect.expand(3.0), 0.0, egui::Stroke::new(1.0, Color32::from_black_alpha((160.0 * sel) as u8)), egui::StrokeKind::Outside);
         }
         if self.is_running(a) {
             ui.painter().circle_filled(tile.right_top() + egui::vec2(-10.0, 10.0), 6.0, Color32::from_rgb(90, 210, 110));
