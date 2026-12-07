@@ -347,6 +347,23 @@ fn is_wine_builtin(dll: &Path) -> bool {
 
 /// Make the prefix if it isn't there yet (wine-pogue's Wine; umu-run makes its own when the game first starts).
 pub fn ensure_prefix(ctx: &Ctx, rt: &Runtime, prefix: &Path, runner: Runner) -> Result<(), String> {
+    make_prefix(ctx, rt, prefix, runner, false)
+}
+
+/// As ensure_prefix with wine-pogue's Wine, without the window Wine shows while it sets up a prefix (a prefix made ahead
+/// of time, with no game waiting for it: setup.rs).
+pub fn ensure_prefix_quietly(ctx: &Ctx, rt: &Runtime, prefix: &Path) -> Result<(), String> {
+    make_prefix(ctx, rt, prefix, Runner::WinePogue, true)
+}
+
+/// A Wine program run in a prefix with the environment games get.
+pub fn wine_command(rt: &Runtime, prefix: &Path) -> Command {
+    let mut c = Command::new(rt.wine_bin().join("wine"));
+    wine_env(&mut c, rt, prefix);
+    c
+}
+
+fn make_prefix(ctx: &Ctx, rt: &Runtime, prefix: &Path, runner: Runner, quiet: bool) -> Result<(), String> {
     if runner == Runner::Umu {
         return std::fs::create_dir_all(prefix).map_err(|e| e.to_string());
     }
@@ -359,6 +376,10 @@ pub fn ensure_prefix(ctx: &Ctx, rt: &Runtime, prefix: &Path, runner: Runner) -> 
         let mut c = Command::new(rt.wine_bin().join("wineboot"));
         c.arg("-i");
         wine_env(&mut c, rt, prefix);
+        if quiet {
+            // wine-pogue 12.0-rc1-pogue15 and later: no "configuration is being updated" window
+            c.env("WINEBOOT_HIDE_DIALOG", "1");
+        }
         ctx.run_ok(&mut c, "wineboot")?;
         let mut c = Command::new(rt.wine_bin().join("wineserver"));
         c.arg("-w");

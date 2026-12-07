@@ -28,6 +28,7 @@ mod run_mode;
 mod runtime;
 mod selfinstall;
 mod settings;
+mod setup;
 mod sizes;
 mod steam;
 mod ui;
@@ -55,6 +56,9 @@ Usage:
   pogue --install-self         add Pogue to the applications menu (Games) and open package files with it
   pogue --uninstall-self       remove it from the menu again (games and wine-pogue stay)
   pogue --update-wine-pogue    install or update the wine-pogue runners now, in the terminal
+  pogue --fetch-frameworks     set up Pogue's prefixes (prefixes/default and prefixes/retro) and download every
+                               runtime and framework package wine-pogue knows of now, in the terminal (Pogue does
+                               this once by itself after wine-pogue is first installed)
   pogue --export PACKAGE-NAME[@VERSION] FOLDER [--no-saves] [--block-net | --allow-net]
                                copy an app into FOLDER/<title>/ to run without Pogue (start.sh, game.conf),
                                with its saves unless --no-saves, the network as the app has it unless told
@@ -316,6 +320,12 @@ fn main() {
                 std::process::exit(job_in_terminal(jobs));
             }
             "--update-wine-pogue" | "--update-wine-uwp" => std::process::exit(update_runtime_cli()),
+            "--fetch-frameworks" => {
+                let rt = runtime::Runtime::current(&settings::Settings::load());
+                let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+                jobs.queue(setup::JOB_TITLE, move |ctx| setup::fetch_frameworks(ctx, &rt));
+                std::process::exit(job_in_terminal(jobs));
+            }
             "--export" => {
                 let rest: Vec<String> = args.by_ref().collect();
                 let (flags, pos): (Vec<&String>, Vec<&String>) = rest.iter().partition(|a| a.starts_with("--"));

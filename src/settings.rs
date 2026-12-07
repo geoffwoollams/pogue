@@ -238,6 +238,8 @@ pub struct State {
     pub web_views: BTreeMap<String, bool>,
     /// Every game's ID for pogue:// links ("minecraft"), by app id (links.rs).
     pub game_ids: BTreeMap<String, String>,
+    /// The first setup (setup.rs: both prefixes made, every runtime and framework downloaded) went through.
+    pub first_setup_done: bool,
 }
 
 impl State {
