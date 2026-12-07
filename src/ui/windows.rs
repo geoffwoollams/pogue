@@ -394,6 +394,15 @@ impl Gui {
         if self.win_edit.as_ref().map(|(i, _)| i != &id).unwrap_or(true) {
             self.win_edit = wingames::load(&id).map(|g| (id.clone(), g));
         }
+        // the programs in its install folder, for choosing which one starts (read once)
+        let exes = match &self.win_edit {
+            // never a whole home folder or the root (a program run from there): too much to look through
+            Some((_, g)) if full && g.install_dir().components().count() > 3 && g.install_dir() != crate::paths::home() => {
+                let dir = g.install_dir();
+                self.exe_lists.entry(dir.clone()).or_insert_with(|| util::find_exes(&dir, 4)).clone()
+            }
+            _ => Vec::new(),
+        };
         let Some((_, g)) = self.win_edit.as_mut() else { return };
         let before = g.clone();
         let mangohud = util::have("mangohud");
@@ -405,9 +414,29 @@ impl Gui {
             .on_disabled_hover_text("GameMode (gamemoderun) isn't installed");
         if full {
             Self::runner_choice(ui, &mut g.runner);
-            ui.label("Program:");
+            // the program to start, from those in its install folder (a launcher, the game, a tool beside it); the game
+            // keeps its name and icon
+            let dir = g.install_dir();
+            let shown = g.exe.strip_prefix(&dir).map(|r| r.to_string_lossy().replace('/', "\\")).unwrap_or_else(|_| g.exe.display().to_string());
             ui.horizontal(|ui| {
-                ui.add(egui::Label::new(RichText::new(g.exe.display().to_string()).monospace().size(11.5)).truncate());
+                ui.label("Program to start:");
+                if exes.len() > 1 {
+                    let mut pick: Option<String> = None;
+                    egui::ComboBox::from_id_salt(("win-exe", &id)).selected_text(&shown).width(240.0).show_ui(ui, |ui| {
+                        for e in &exes {
+                            if ui.selectable_label(e.eq_ignore_ascii_case(&shown), e).clicked() {
+                                pick = Some(e.clone());
+                            }
+                        }
+                    }).response.on_hover_text(g.exe.display().to_string());
+                    if let Some(e) = pick.filter(|e| !e.eq_ignore_ascii_case(&shown)) {
+                        g.exe = dir.join(e.replace('\\', "/"));
+                        // it starts in its own folder (a shortcut's folder was the old program's)
+                        g.workdir = None;
+                    }
+                } else {
+                    ui.add(egui::Label::new(RichText::new(&shown).monospace().size(11.5)).truncate()).on_hover_text(g.exe.display().to_string());
+                }
             });
             ui.label("Arguments:");
             let r = ui.add(egui::TextEdit::singleline(&mut g.args).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY).roomy());
@@ -418,7 +447,7 @@ impl Gui {
         }
         let changed = *g != before;
         let g = g.clone();
-        if full && ui.button("Choose another program…").clicked() {
+        if full && ui.button("Choose another program…").on_hover_text("Any program, anywhere: the game takes that program's icon").clicked() {
             self.pick(Pick::WinChangeExe(id.clone()));
         }
         if changed {
