@@ -100,7 +100,8 @@ impl Target {
     pub fn for_app(rt: &Runtime, app: &crate::apps::App) -> Target {
         // the app list knows the executable; a launch (--run) reads it from the manifest
         let exe = app.executable.clone().or_else(|| crate::uwp::package_info(rt, &app.app_dir).ok().map(|(_, e)| e))
-            .map(|e| app.app_dir.join(e.replace('\\', "/"))).unwrap_or_default();
+            .map(|e| crate::util::find_case_insensitive(&app.app_dir, &e).unwrap_or_else(|| app.app_dir.join(e.replace('\\', "/"))))
+            .unwrap_or_default();
         let store_id = crate::export::conf_vars(rt, &app.name).get("WINE_APP_STORE_ID").cloned()
             .or_else(|| crate::export::defaults_vars(rt, &app.name).get("WINE_APP_STORE_ID").cloned())
             .filter(|s| !s.trim().is_empty());
