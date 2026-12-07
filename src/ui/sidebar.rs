@@ -13,45 +13,10 @@ pub(super) fn veil(dark: bool) -> Color32 {
 }
 
 impl Gui {
-    /// Fold the sidebar away, or bring it back (remembered).
+    /// Fold the sidebar away, or bring it back (remembered): the top bar's button, or Ctrl+B.
     pub(super) fn toggle_sidebar(&mut self) {
         self.settings.sidebar_hidden = !self.settings.sidebar_hidden;
         self.settings.save();
-    }
-
-    /// A thin button on the sidebar's left edge (on the window's right edge while the sidebar is folded away): ">" folds
-    /// it away, "<" brings it back. Near the top, drawn over both, after them.
-    pub(super) fn sidebar_toggle(&mut self, ctx: &egui::Context) {
-        if self.selected_app().is_none() {
-            return;
-        }
-        let hidden = self.settings.sidebar_hidden;
-        let edge = match self.sidebar_left {
-            Some(x) if !hidden => x,
-            _ => self.content_rect.right(),
-        };
-        let size = egui::vec2(14.0, 52.0);
-        // near the top, across the edge while the sidebar shows (mostly on the library's side, clear of the sidebar's
-        // text); against the window's edge while it's folded away
-        let left = if hidden { edge - size.x } else { edge - size.x + 4.0 };
-        let rect = egui::Rect::from_min_size(egui::pos2(left, self.content_rect.top() + 12.0), size);
-        egui::Area::new(egui::Id::new("sidebar-toggle")).order(egui::Order::Foreground).fixed_pos(rect.min).show(ctx, |ui| {
-            let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click());
-            let resp = resp.on_hover_text(if hidden { "Show the sidebar (Ctrl+B)" } else { "Hide the sidebar (Ctrl+B)" });
-            // drawn as the app's other buttons are (shaded like them too: shade.rs)
-            let look = ui.style().interact(&resp).clone();
-            ui.painter().rect(rect, look.corner_radius, look.weak_bg_fill, look.bg_stroke, egui::StrokeKind::Inside);
-            // the chevron: > folds the sidebar away to the right, < brings it back
-            let c = rect.center();
-            let (w, h) = (3.0, 6.0);
-            let dir = if hidden { -1.0 } else { 1.0 };
-            let stroke = egui::Stroke::new(1.8, look.fg_stroke.color);
-            ui.painter().line_segment([c + egui::vec2(-w * dir, -h), c + egui::vec2(w * dir, 0.0)], stroke);
-            ui.painter().line_segment([c + egui::vec2(w * dir, 0.0), c + egui::vec2(-w * dir, h)], stroke);
-            if resp.clicked() {
-                self.toggle_sidebar();
-            }
-        });
     }
 
     pub(super) fn sidebar(&mut self, ctx: &egui::Context) {
