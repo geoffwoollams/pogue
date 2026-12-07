@@ -132,11 +132,15 @@ pub fn load(id: &str) -> Option<WinGame> {
     serde_json::from_slice::<WinGame>(&data).ok().filter(|g| g.id == id).map(with_kind)
 }
 
-/// A game saved before games had a kind gets it from its program, saved so it's only looked for once.
+/// A game saved before games had a kind gets it from its program, saved so it's only looked for once. A DOS game
+/// set up before DOS games had an icon of their own (it had Wine's) gets it.
 fn with_kind(mut g: WinGame) -> WinGame {
     if g.kind.is_none() && g.exe.is_file() {
         g.kind = Some(g.kind());
         let _ = g.save();
+    }
+    if g.kind() == GameKind::Dos {
+        let _ = util::write_if_changed(&g.icon(), crate::icon::dos_png());
     }
     g
 }
@@ -650,14 +654,29 @@ fn wait_prefix(rt: &Runtime, prefix: &Path, runner: Runner, stop: Option<&dyn Fn
     }
 }
 
-/// Save a program's icon as a PNG: its own (Some(true)), or for a DOS or Windows 3.x one without, Wine's (Some(false)).
-pub fn save_icon(rt: &Runtime, exe: &Path, dest: &Path) -> Option<bool> {
+/// Which icon a game was given.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum IconFrom {
+    /// Its program's own.
+    Own,
+    /// Wine's, for a Windows 3.x program without one.
+    Wine,
+    /// The DOS games' icon (crate::icon::dos_png), as DOS programs have none.
+    Dos,
+}
+
+/// Save a program's icon as a PNG: its own, or for a DOS one the DOS games' icon, or for a Windows 3.x one without
+/// one, Wine's. None when there's none.
+pub fn save_icon(rt: &Runtime, exe: &Path, dest: &Path) -> Option<IconFrom> {
     if crate::peicon::save_icon(exe, dest) {
-        return Some(true);
+        return Some(IconFrom::Own);
     }
-    (crate::peicon::kind(exe).is_retro()
-        && ["x86_64-windows/user32.dll", "i386-windows/user32.dll"].iter().any(|d| crate::peicon::save_wine_icon(&rt.lib_wine(d), dest)))
-        .then_some(false)
+    match crate::peicon::kind(exe) {
+        crate::peicon::ExeKind::Dos => util::write_atomic(dest, crate::icon::dos_png()).is_ok().then_some(IconFrom::Dos),
+        crate::peicon::ExeKind::Win16 => ["x86_64-windows/user32.dll", "i386-windows/user32.dll"].iter()
+            .any(|d| crate::peicon::save_wine_icon(&rt.lib_wine(d), dest)).then_some(IconFrom::Wine),
+        _ => None,
+    }
 }
 
 /// Set a game up: its prefix (with DXVK), its icon, its file. The library shows it once this is done.
@@ -669,9 +688,10 @@ pub fn add(ctx: &Ctx, rt: &Runtime, g: &WinGame, launcher: bool) -> Result<Strin
     ensure_prefix(ctx, rt, &g.prefix, g.runner)?;
     ctx.step("Taking its icon from its program");
     match save_icon(rt, &g.exe, &g.icon()) {
-        Some(false) => ctx.line("(the program has no icon of its own: it has Wine's)"),
+        Some(IconFrom::Wine) => ctx.line("(the program has no icon of its own: it has Wine's)"),
+        Some(IconFrom::Dos) => ctx.line("(DOS programs have no icon: it has Pogue's DOS game icon)"),
         None => ctx.line("(the program has no icon of its own)"),
-        Some(true) => {}
+        Some(IconFrom::Own) => {}
     }
     if crate::peicon::kind(&g.exe) == crate::peicon::ExeKind::Dos && g.runner == Runner::WinePogue && Runtime::dosbox().is_none() {
         ctx.warning("Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it");
