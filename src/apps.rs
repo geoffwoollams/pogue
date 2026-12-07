@@ -2,10 +2,10 @@
 //! files.
 use crate::runtime::{RunnerKind, Runtime};
 use crate::{paths, util};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
-#[derive(Deserialize, Clone, Debug, Default)]
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
 #[serde(default)]
 pub struct Version {
     pub slot: String,
@@ -16,7 +16,7 @@ pub struct Version {
     pub available: bool,
 }
 
-#[derive(Deserialize, Clone, Debug, Default)]
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
 #[serde(default)]
 pub struct App {
     pub name: String,
@@ -43,12 +43,10 @@ pub struct App {
     pub settings_file: PathBuf,
     pub versions: Vec<Version>,
     /// For a version kept ready beside the first: its own wine-pogue data folder (UWP_DATA_DIR), with its own prefix.
-    #[serde(skip)]
     pub home: Option<PathBuf>,
     /// Set when the app's folder or manifest can't be read (its package folder was moved or deleted).
     pub error: Option<String>,
     /// Not a UWP app: a game from another launcher, or a Windows game Pogue set up itself (others.rs).
-    #[serde(skip)]
     pub other: Option<Box<crate::others::Game>>,
 }
 
@@ -123,6 +121,49 @@ pub fn version_homes() -> Vec<PathBuf> {
     }
     out.sort();
     out
+}
+
+/// The library as it was last read (the UWP apps and the other launchers' games), shown at once when Pogue starts while
+/// both are read again in the background: no entry pops in a moment after the rest.
+#[derive(Serialize, Deserialize, Default)]
+#[serde(default)]
+pub struct Cached {
+    pub uwp: Vec<App>,
+    pub others: Vec<App>,
+}
+
+fn cache_file() -> PathBuf {
+    paths::gui_cache().join("library.json")
+}
+
+impl Cached {
+    pub fn load() -> Cached {
+        std::fs::read(cache_file()).ok().and_then(|d| serde_json::from_slice(&d).ok()).unwrap_or_default()
+    }
+    pub fn save(uwp: &[App], others: &[App]) {
+        #[derive(Serialize)]
+        struct Out<'a> {
+            uwp: &'a [App],
+            others: &'a [App],
+        }
+        if let Ok(data) = serde_json::to_vec(&Out { uwp, others }) {
+            let _ = std::fs::create_dir_all(paths::gui_cache());
+            let _ = util::write_atomic(&cache_file(), &data);
+        }
+    }
+}
+
+/// Two lists hold the same entries, field for field.
+pub fn same(a: &[App], b: &[App]) -> bool {
+    a.len() == b.len() && serde_json::to_string(a).ok() == serde_json::to_string(b).ok()
+}
+
+/// Framework packages an app may declare that it starts without, and that Pogue never asks for: the Store's services
+/// (Microsoft.Services.Store.Engagement: feedback and notifications), which Wine has no Store to back.
+pub const UNNEEDED_FRAMEWORKS: &[&str] = &["Microsoft.Services.Store.Engagement"];
+
+pub fn framework_needed(name: &str) -> bool {
+    !UNNEEDED_FRAMEWORKS.iter().any(|n| n.eq_ignore_ascii_case(name))
 }
 
 pub fn load(rt: &Runtime) -> Result<Vec<App>, String> {
@@ -328,6 +369,24 @@ fn unquote(v: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cached_library_keeps_every_field() {
+        let game = crate::others::Game {
+            id: "steam:13210".into(), source: crate::others::Source::Steam, title: "Unreal".into(), icon: Some("/i.png".into()),
+            cover: None, wide: None, dir: Some("/g".into()), prefix: None, launch: vec!["steam".into()], uninstall: None,
+            open_launcher: None,
+            matcher: crate::procs::Matcher { env: vec![("SteamAppId".into(), "13210".into())], ..Default::default() },
+        };
+        let other = crate::others::to_app(&game);
+        let uwp = App { name: "A.B".into(), slot: Some("2".into()), home: Some("/v/A.B/2".into()), dependencies: vec!["X".into()], ..Default::default() };
+        let json = serde_json::to_vec(&serde_json::json!({ "uwp": [&uwp], "others": [&other] })).unwrap();
+        let back: Cached = serde_json::from_slice(&json).unwrap();
+        assert!(same(&back.uwp, &[uwp]) && same(&back.others, &[other]));
+        assert_eq!(back.others[0].other.as_deref(), Some(&game));
+        assert_eq!(back.uwp[0].home.as_deref(), Some(Path::new("/v/A.B/2")));
+        assert!(!framework_needed("Microsoft.Services.Store.Engagement") && framework_needed("Microsoft.VCLibs.140.00"));
+    }
 
     #[test]
     fn options_round_trip() {

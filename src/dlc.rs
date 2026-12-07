@@ -113,6 +113,12 @@ fn failed_file(name: &str) -> PathBuf {
     cache_file(name).with_extension("failed")
 }
 
+/// Did a fetch fail in the last day? Then neither a launch nor the background tries again before then.
+fn failed_recently(name: &str) -> bool {
+    std::fs::metadata(failed_file(name)).and_then(|m| m.modified()).ok()
+        .and_then(|t| t.elapsed().ok()).map(|age| age.as_secs() < 24 * 3600).unwrap_or(false)
+}
+
 /// How long a launch waits for a first fetch before the game starts without it (the fetch still finishes and is
 /// cached for the next launch).
 const FIRST_FETCH_WAIT: std::time::Duration = std::time::Duration::from_secs(30);
@@ -124,9 +130,7 @@ pub fn fetch_if_missing(rt: &Runtime, app: &crate::apps::App) -> Option<Catalogu
     if let Some(c) = cached(&app.name) {
         return Some(c);
     }
-    let recent_failure = std::fs::metadata(failed_file(&app.name)).and_then(|m| m.modified()).ok()
-        .and_then(|t| t.elapsed().ok()).map(|age| age.as_secs() < 24 * 3600).unwrap_or(false);
-    if !app.is_uwp() || recent_failure || !runner_lists_dlc(rt) {
+    if !app.is_uwp() || failed_recently(&app.name) || !runner_lists_dlc(rt) {
         return None;
     }
     let (tx, rx) = std::sync::mpsc::channel();
@@ -218,7 +222,14 @@ pub enum State {
 }
 
 #[derive(Clone, Default)]
-pub struct Store(Arc<Mutex<HashMap<String, State>>>);
+pub struct Store(Arc<Mutex<HashMap<String, State>>>, Arc<Mutex<Prefetch>>);
+
+/// The games whose add-ons the background fetches, one after another, and whether it is running.
+#[derive(Default)]
+struct Prefetch {
+    queue: Vec<crate::apps::App>,
+    running: bool,
+}
 
 impl Store {
     /// The package's catalogue: the cached one, else a fetch started in the background (the UI repaints when it ends).
@@ -234,6 +245,58 @@ impl Store {
         drop(map);
         self.refresh(rt, name, target(), ctx);
         State::Fetching(None)
+    }
+
+    /// Fetch the add-ons of the UWP games that never had them fetched, in the background, one game at a time (when the
+    /// library is read: at start, and after an install). A cached list is never fetched again here: only the refresh
+    /// button does that. A fetch that failed waits a day.
+    pub fn prefetch(&self, rt: &Runtime, apps: &[crate::apps::App], ctx: &eframe::egui::Context) {
+        let todo: Vec<crate::apps::App> = apps.iter()
+            .filter(|a| a.is_uwp() && !a.broken() && !cache_file(&a.name).exists() && !failed_recently(&a.name))
+            .cloned().collect();
+        if todo.is_empty() || !runner_lists_dlc(rt) {
+            return;
+        }
+        {
+            let mut p = self.1.lock().unwrap();
+            for a in todo {
+                if !p.queue.iter().any(|q| q.name == a.name) {
+                    p.queue.push(a);
+                }
+            }
+            if p.running {
+                return;
+            }
+            p.running = true;
+        }
+        let (me, rt, ctx) = (self.clone(), rt.clone(), ctx.clone());
+        std::thread::spawn(move || loop {
+            let app = {
+                let mut p = me.1.lock().unwrap();
+                if p.queue.is_empty() {
+                    p.running = false;
+                    return;
+                }
+                p.queue.remove(0)
+            };
+            // fetched meanwhile (the add-ons were opened, or a launch did it)
+            if cache_file(&app.name).exists() {
+                continue;
+            }
+            {
+                let mut map = me.0.lock().unwrap();
+                if matches!(map.get(&app.name), Some(State::Fetching(_) | State::Ready(_) | State::Failed(_))) {
+                    continue;
+                }
+                map.insert(app.name.clone(), State::Fetching(None));
+            }
+            let state = match fetch(&rt, &app.name, &Target::for_app(&rt, &app)) {
+                Ok(c) => State::Ready(c),
+                Err(e) => State::Failed(e),
+            };
+            me.0.lock().unwrap().insert(app.name.clone(), state);
+            ctx.request_repaint();
+        });
     }
 
     /// Fetch the package's catalogue again, in the background.

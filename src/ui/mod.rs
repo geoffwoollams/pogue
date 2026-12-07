@@ -166,6 +166,8 @@ pub struct Gui {
     others_tx: Sender<Vec<App>>,
     others_rx: Receiver<Vec<App>>,
     apps_loading: bool,
+    /// A job changed the apps (an install, a version switch): their images are read again even when the list is the same.
+    apps_changed: bool,
     apps_error: Option<String>,
     apps_tx: Sender<Result<Vec<App>, String>>,
     apps_rx: Receiver<Result<Vec<App>, String>>,
@@ -320,6 +322,7 @@ impl Gui {
             web_scanning: false,
             gecko_pending: false,
             apps_loading: false,
+            apps_changed: false,
             apps_error: None,
             apps_tx,
             apps_rx,
@@ -401,6 +404,15 @@ impl Gui {
             gui.jobs.queue("Removing the old wine-uwp copy", runtime::remove_old_managed);
         }
         gui.select_after_load = gui.settings.last_selected.clone();
+        // the library as it was last time, at once; both halves are read again below and replace it when they differ
+        let cached = apps::Cached::load();
+        if gui.rt.installed() {
+            gui.uwp_apps = cached.uwp;
+        }
+        gui.other_apps = cached.others;
+        if !gui.uwp_apps.is_empty() || !gui.other_apps.is_empty() {
+            gui.rebuild_apps();
+        }
         gui.start_checks();
         gui.reload_apps(None);
         for f in files {
@@ -738,14 +750,19 @@ impl Gui {
             self.apps_loading = false;
             match r {
                 Ok(list) => {
-                    self.uwp_apps = list;
                     self.apps_error = None;
-                    self.sizes.forget();
-                    self.in_steam.clear();
-                    self.options = None;
-                    // icons may have changed under the same path (a version switch)
-                    self.ctx.forget_all_images();
+                    // the same list as shown (the cached one at start): nothing to redraw, so nothing flickers
+                    if std::mem::take(&mut self.apps_changed) || !apps::same(&list, &self.uwp_apps) {
+                        self.uwp_apps = list;
+                        self.sizes.forget();
+                        self.in_steam.clear();
+                        self.options = None;
+                        // icons may have changed under the same path (a version switch)
+                        self.ctx.forget_all_images();
+                        apps::Cached::save(&self.uwp_apps, &self.other_apps);
+                    }
                     self.rebuild_apps();
+                    self.dlc.prefetch(&self.rt, &self.uwp_apps, &self.ctx);
                     self.migrate_old_versions();
                     self.update_file_types();
                     self.check_web_views();
@@ -764,12 +781,15 @@ impl Gui {
         }
         if let Ok(list) = self.others_rx.try_recv() {
             self.others_loading = false;
-            self.others_scanned = true;
+            let was_scanned = std::mem::replace(&mut self.others_scanned, true);
             // the same as before (most rescans): nothing to do
-            let sig = |v: &[App]| v.iter().map(|a| (a.id(), a.display_name.clone(), a.icon.clone(), a.wide_image.clone(), a.launcher.clone())).collect::<Vec<_>>();
-            if sig(&list) != sig(&self.other_apps) {
+            if !apps::same(&list, &self.other_apps) {
                 self.other_apps = list;
                 self.in_steam.retain(|k, _| crate::others::source_of(k).is_none());
+                apps::Cached::save(&self.uwp_apps, &self.other_apps);
+                self.rebuild_apps();
+            } else if !was_scanned {
+                // settled now: a selection waiting for the first scans may fall back to the first game
                 self.rebuild_apps();
             }
         }
@@ -781,6 +801,7 @@ impl Gui {
             match e {
                 UiEvent::RefreshApps { select } => {
                     self.apps_loading = false;
+                    self.apps_changed = true;
                     self.reload_apps(select)
                 }
                 UiEvent::IsoInspected(i) => {
@@ -1347,6 +1368,7 @@ impl Gui {
         let store = paths::uwp_data().join("frameworks");
         let have: Vec<String> = std::fs::read_dir(&store).map(|rd| rd.flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect()).unwrap_or_default();
         let mut out: Vec<String> = a.dependencies.iter()
+            .filter(|d| apps::framework_needed(d))
             .filter(|d| !have.iter().any(|h| h.starts_with(&format!("{d}_")) && !h.ends_with(".tmp")))
             .cloned().collect();
         if a.dependencies.iter().any(|d| d.starts_with("Microsoft.NET.Native.Runtime.")) && !store.join("system/mrt100.dll").exists()

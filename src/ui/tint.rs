@@ -16,6 +16,19 @@ pub struct Tints {
     /// Per logo: its colour for the light theme, and for the dark one.
     known: Arc<Mutex<HashMap<PathBuf, [Option<[u8; 3]>; 2]>>>,
     asked: Arc<Mutex<std::collections::HashSet<PathBuf>>>,
+    /// The colours kept on disk between runs, by logo, its time and size and the tile colour (read when first needed).
+    saved: Arc<Mutex<Option<HashMap<String, [Option<[u8; 3]>; 2]>>>>,
+}
+
+fn cache_file() -> PathBuf {
+    crate::paths::gui_cache().join("tints.json")
+}
+
+/// A logo as it is now: a changed file (a new version's) is worked out again.
+fn cache_key(p: &Path, bg: Option<[u8; 3]>) -> String {
+    let m = std::fs::metadata(p).ok();
+    let time = m.as_ref().and_then(|m| m.modified().ok()).and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs()).unwrap_or(0);
+    format!("{}|{time}|{}|{bg:?}", p.display(), m.map(|m| m.len()).unwrap_or(0))
 }
 
 /// The image the library shows for the app (its icon): the larger tiles can be other artwork altogether.
@@ -35,13 +48,42 @@ impl Tints {
         if todo.is_empty() {
             return;
         }
-        let known = self.known.clone();
-        std::thread::spawn(move || {
+        // the colours worked out before (Pogue's last runs), for logos that haven't changed since: at once
+        let mut saved = self.saved.lock().unwrap();
+        if saved.is_none() {
+            *saved = Some(std::fs::read(cache_file()).ok().and_then(|d| serde_json::from_slice(&d).ok()).unwrap_or_default());
+        }
+        let disk = saved.as_ref().unwrap();
+        let mut left = Vec::new();
+        {
+            let mut known = self.known.lock().unwrap();
             for (p, bg) in todo {
+                match disk.get(&cache_key(&p, bg)) {
+                    Some(c) => { known.insert(p, *c); }
+                    None => left.push((p, bg)),
+                }
+            }
+        }
+        drop(saved);
+        if left.is_empty() {
+            return;
+        }
+        let (known, saved) = (self.known.clone(), self.saved.clone());
+        std::thread::spawn(move || {
+            let mut new = Vec::new();
+            for (p, bg) in left {
                 let c = [color_of(&p, bg, false), color_of(&p, bg, true)];
-                known.lock().unwrap().insert(p, c);
+                known.lock().unwrap().insert(p.clone(), c);
+                new.push((cache_key(&p, bg), c));
             }
             wake();
+            let mut saved = saved.lock().unwrap();
+            let disk = saved.get_or_insert_with(HashMap::new);
+            disk.extend(new);
+            if let Ok(data) = serde_json::to_vec(&*disk) {
+                let _ = std::fs::create_dir_all(crate::paths::gui_cache());
+                let _ = crate::util::write_atomic(&cache_file(), &data);
+            }
         });
     }
 
