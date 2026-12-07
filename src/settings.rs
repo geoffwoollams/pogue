@@ -236,6 +236,8 @@ pub struct State {
     pub gecko_offered: std::collections::BTreeSet<String>,
     /// Whether a package uses web views, by "<package>@<version>": read once per version (gecko.rs).
     pub web_views: BTreeMap<String, bool>,
+    /// Every game's ID for pogue:// links ("minecraft"), by app id (links.rs).
+    pub game_ids: BTreeMap<String, String>,
 }
 
 impl State {

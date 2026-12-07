@@ -201,7 +201,7 @@ impl eframe::App for ErrorWindow {
     }
 }
 
-fn show_error(title: String, text: String, log: Option<PathBuf>, crash: Option<PathBuf>, report: Option<Report>) {
+pub fn show_error(title: String, text: String, log: Option<PathBuf>, crash: Option<PathBuf>, report: Option<Report>) {
     let tail = crash.as_ref().map(|c| tail(c, 25)).or_else(|| log.as_ref().map(|l| tail(l, 25))).unwrap_or_default();
     let opts = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()

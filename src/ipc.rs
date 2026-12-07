@@ -9,12 +9,17 @@ use std::sync::mpsc::Sender;
 pub enum Message {
     Show,
     Open(PathBuf),
+    /// Select a game (by its app id): a pogue://show link.
+    Select(String),
 }
 
 /// Send the files to a running instance; true if there is one.
-pub fn forward(files: &[PathBuf]) -> bool {
+pub fn forward(files: &[PathBuf], select: Option<&str>) -> bool {
     let Ok(mut s) = UnixStream::connect(paths::runtime_socket()) else { return false };
     let mut msg = String::from("SHOW\n");
+    if let Some(id) = select {
+        msg += &format!("SELECT\t{id}\n");
+    }
     for f in files {
         msg += &format!("OPEN\t{}\n", f.display());
     }
@@ -33,6 +38,8 @@ pub fn listen(tx: Sender<Message>, wake: impl Fn() + Send + 'static) {
             for line in std::io::BufReader::new(stream).lines().map_while(Result::ok) {
                 let m = if line == "SHOW" {
                     Message::Show
+                } else if let Some(id) = line.strip_prefix("SELECT\t") {
+                    Message::Select(id.to_string())
                 } else if let Some(p) = line.strip_prefix("OPEN\t") {
                     Message::Open(PathBuf::from(p))
                 } else {

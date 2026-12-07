@@ -15,6 +15,7 @@ mod manifest;
 mod assoc;
 mod jobs;
 mod crash_report;
+mod links;
 mod lnk;
 mod migrate;
 mod others;
@@ -44,6 +45,7 @@ Usage:
   pogue --run PACKAGE-NAME     start an app set up with wine-pogue, keeping its play time (what launchers and
                                Steam shortcuts run); or a game from elsewhere by its id (steam:<appid>,
                                lutris:<slug>, heroic:..., bottles:..., win:<id>)
+  pogue pogue://run/ID         play a game by its ID (shown in its details; pogue://show/ID selects it instead)
   pogue --stop PACKAGE-NAME    stop a game started with --run, as the library's Stop does: it is killed if it
                                hasn't closed after 10 seconds
   pogue --wine PROGRAM [ARGS]  run a Windows program (.exe, .msi, .lnk, .bat) with wine-pogue's Wine in the
@@ -66,6 +68,7 @@ fn main() {
     }
     let mut args = std::env::args().skip(1);
     let mut files = Vec::new();
+    let mut select = None;
     while let Some(a) = args.next() {
         match a.as_str() {
             "--run" => {
@@ -330,7 +333,23 @@ fn main() {
                 std::process::exit(export_appx_cli(id, &PathBuf::from(file), flags.is_empty()));
             }
             "--install" => files.extend(args.next().map(PathBuf::from)),
-            s if s.starts_with("file://") => files.push(PathBuf::from(s.trim_start_matches("file://"))),
+            s if s.starts_with("file://") => files.push(PathBuf::from(assoc::open_target(s))),
+            s if s.to_ascii_lowercase().starts_with("pogue:") => match links::parse(s) {
+                // a game's link: pogue://run/<id> plays it, pogue://show/<id> (or pogue://<id>) selects it in the library
+                Some(links::Link::Run(id)) => match links::app_id(&id) {
+                    Some(key) => std::process::exit(run_mode::main(&key, false, None)),
+                    None => {
+                        run_mode::show_error(format!("No game is called {id}"), "The link names a game Pogue doesn't have (any more). \
+                                                     Open Pogue to see your games.".into(), None, None, None);
+                        std::process::exit(1);
+                    }
+                },
+                Some(links::Link::Show(id)) => select = links::app_id(&id).or(Some(id)),
+                None => {
+                    eprintln!("not a Pogue link: {s}");
+                    std::process::exit(2);
+                }
+            },
             s if s.starts_with('-') => {
                 eprintln!("unknown option {s}\n\n{HELP}");
                 std::process::exit(2);
@@ -338,6 +357,8 @@ fn main() {
             s => files.push(PathBuf::from(s)),
         }
     }
+    // the library always runs as the installed copy: another copy installs or updates it and starts it instead
+    let fresh = selfinstall::handoff() == selfinstall::Installed::Fresh;
     // winit has no file drag and drop on Wayland (only on X11): the library window runs through XWayland, as Wine
     // does. UWP_GUI_WAYLAND=1 keeps it native. Programs it starts get WAYLAND_DISPLAY back (util::restore_env).
     if std::env::var_os("UWP_GUI_WAYLAND").is_none() && std::env::var_os("DISPLAY").is_some() {
@@ -347,10 +368,10 @@ fn main() {
         }
     }
     let files: Vec<PathBuf> = files.into_iter().map(|f| std::fs::canonicalize(&f).unwrap_or(f)).collect();
-    if ipc::forward(&files) {
+    if ipc::forward(&files, select.as_deref()) {
         return;
     }
-    if let Err(e) = ui::run(files) {
+    if let Err(e) = ui::run(files, select, fresh) {
         eprintln!("Pogue couldn't open its window: {e}");
         std::process::exit(1);
     }

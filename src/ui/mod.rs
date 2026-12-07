@@ -34,8 +34,8 @@ pub fn icon_data() -> egui::IconData {
     egui::IconData { rgba: crate::icon::rgba(), width: crate::icon::SIZE, height: crate::icon::SIZE }
 }
 
-pub fn run(files: Vec<PathBuf>) -> eframe::Result<()> {
-    selfinstall::write_dev_entry();
+/// The library window: `files` offered for install, `select` (an app id) selected, `fresh` when Pogue was just installed.
+pub fn run(files: Vec<PathBuf>, select: Option<String>, fresh: bool) -> eframe::Result<()> {
     // markers left by games whose --run process is gone (a crash, a reboot) would show them as running
     play::clear_stale_markers();
     let settings = Settings::load();
@@ -55,7 +55,7 @@ pub fn run(files: Vec<PathBuf>) -> eframe::Result<()> {
             .with_icon(Arc::new(icon_data())),
         ..Default::default()
     };
-    eframe::run_native("Pogue", opts, Box::new(move |cc| Ok(Box::new(Gui::new(cc, files)))))
+    eframe::run_native("Pogue", opts, Box::new(move |cc| Ok(Box::new(Gui::new(cc, files, select, fresh)))))
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -168,6 +168,8 @@ pub struct Gui {
     apps_loading: bool,
     /// A job changed the apps (an install, a version switch): their images are read again even when the list is the same.
     apps_changed: bool,
+    /// A game to select once the library has it (a pogue://show link).
+    pending_select: Option<String>,
     apps_error: Option<String>,
     apps_tx: Sender<Result<Vec<App>, String>>,
     apps_rx: Receiver<Result<Vec<App>, String>>,
@@ -265,7 +267,7 @@ pub struct Gui {
 }
 
 impl Gui {
-    fn new(cc: &eframe::CreationContext, files: Vec<PathBuf>) -> Self {
+    fn new(cc: &eframe::CreationContext, files: Vec<PathBuf>, select: Option<String>, fresh: bool) -> Self {
         let ctx = cc.egui_ctx.clone();
         egui_extras::install_image_loaders(&ctx);
         setup_style(&ctx);
@@ -323,6 +325,7 @@ impl Gui {
             gecko_pending: false,
             apps_loading: false,
             apps_changed: false,
+            pending_select: select,
             apps_error: None,
             apps_tx,
             apps_rx,
@@ -394,7 +397,11 @@ impl Gui {
         // the installed copy keeps its menu entry current (a self-update may change it)
         if selfinstall::running_installed_copy() {
             let _ = selfinstall::write_menu_entry(&paths::installed_exe());
-        } else if !selfinstall::is_installed() && !selfinstall::dev_build() {
+            // and games' launchers and Steam shortcuts that start another copy of Pogue start this one
+            std::thread::spawn(selfinstall::repoint_launchers);
+        }
+        // the first start: Pogue just installed itself; it offers to open Windows programs too
+        if fresh {
             gui.dialog = Some(Dialog::SelfInstall { wine: false });
         }
         // wine-pogue's entry for Windows programs names this binary: kept current
@@ -571,6 +578,11 @@ impl Gui {
         }));
     }
 
+    /// The jobs the Updating popup shows (wine-pogue's download or update, Pogue's own update): only there.
+    pub(super) fn overlay_jobs(&self) -> Vec<usize> {
+        self.runtime_job.iter().map(|(id, _)| *id).chain(self.self_update_job).collect()
+    }
+
     /// Updates are running (or a restart into a new version is waiting for jobs): the window takes no input.
     pub fn updating(&self) -> bool {
         self.runtime_job.is_some() || self.self_update_job.is_some() || self.restart_pending
@@ -731,6 +743,11 @@ impl Gui {
         all.extend(self.other_apps.iter().filter(|a| !dup(a)).cloned());
         all.sort_by_key(|a| (self.title_of(a).to_lowercase(), a.version.clone().unwrap_or_default()));
         self.apps = all;
+        // every game gets an ID for its pogue:// link, the first time it's seen
+        let games: Vec<(String, String, Option<String>)> = self.apps.iter().map(|a| (a.id(), self.title_of(a), a.version.clone())).collect();
+        if crate::links::assign(&mut self.state.game_ids, &games) {
+            self.state.save();
+        }
         // play records straight away, so a game never shows "Not played yet" until the next poll
         for a in &self.apps {
             let k = a.play_key();
@@ -744,6 +761,11 @@ impl Gui {
                 self.selected = Some(s);
                 self.select_after_load = None;
             }
+        }
+        // a link's game wins over the one selected last time
+        if self.pending_select.is_some() {
+            self.select_after_load = None;
+            self.select_pending();
         }
         let settled = !self.apps_loading && self.others_scanned;
         if self.selected.as_ref().map(|s| !self.apps.iter().any(|a| &a.id() == s)).unwrap_or(true)
@@ -900,6 +922,10 @@ impl Gui {
             match m {
                 ipc::Message::Show => self.ctx.send_viewport_cmd(egui::ViewportCommand::Focus),
                 ipc::Message::Open(p) => self.open_path(p),
+                ipc::Message::Select(id) => {
+                    self.pending_select = Some(id);
+                    self.select_pending();
+                }
             }
         }
         // running games and play records, once a second
@@ -977,6 +1003,17 @@ impl Gui {
                 }
             }
             self.banner_with(Level::Error, text, actions);
+        }
+    }
+
+    /// A pogue://show link's game (its ID or app id) selected, once the library has it.
+    fn select_pending(&mut self) {
+        let Some(want) = self.pending_select.clone() else { return };
+        let id = self.state.game_ids.iter().find(|(_, v)| v.eq_ignore_ascii_case(&want)).map(|(k, _)| k.clone()).unwrap_or(want);
+        if self.apps.iter().any(|a| a.id() == id) {
+            self.pending_select = None;
+            self.selected = Some(id);
+            self.scroll_to_selected = true;
         }
     }
 
@@ -1586,7 +1623,7 @@ impl eframe::App for Gui {
             }
         }
         // for testing: a screenshot of the window to a PNG file once the library has settled (POGUE_TEST_SCREENSHOT=<file>,
-        // with POGUE_TEST_SELECT=<game id> to select a game first), then Pogue closes
+        // with POGUE_TEST_SELECT=<game id> to select a game first, after POGUE_TEST_DELAY seconds, 5 unless told), then Pogue closes
         if let Ok(file) = std::env::var("POGUE_TEST_SCREENSHOT") {
             if let Ok(id) = std::env::var("POGUE_TEST_SELECT") {
                 if self.apps.iter().any(|a| a.id() == id) {
@@ -1598,7 +1635,8 @@ impl eframe::App for Gui {
             if let Some(img) = shot {
                 let _ = image::save_buffer(&file, img.as_raw(), img.width() as u32, img.height() as u32, image::ExtendedColorType::Rgba8);
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-            } else if self.opened.elapsed() > Duration::from_secs(5) && self.frames % 30 == 1 {
+            } else if self.opened.elapsed() > Duration::from_secs(std::env::var("POGUE_TEST_DELAY").ok().and_then(|v| v.parse().ok()).unwrap_or(5))
+                && self.frames % 30 == 1 {
                 ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(Default::default()));
             }
             ctx.request_repaint();
@@ -1821,28 +1859,12 @@ impl Gui {
 
     /// Anything to show under the top bar (what banners_ui shows).
     fn has_banners(&self) -> bool {
-        self.runtime_job.is_some() || (!self.rt.installed() && !self.rt.managed()) || !self.missing_deps.is_empty() || !self.banners.is_empty()
+        // (wine-pogue's download or update shows in the Updating popup only)
+        (!self.rt.installed() && !self.rt.managed()) || !self.missing_deps.is_empty() || !self.banners.is_empty()
     }
 
     fn banners_ui(&mut self, ui: &mut egui::Ui) {
         ui.spacing_mut().item_spacing.y = 2.0;
-        // the runtime install or update: obvious, with its progress
-        if let Some((id, title)) = self.runtime_job.clone() {
-            if let Some(j) = self.jobs.list.iter().find(|j| j.id == id) {
-                let step = j.step.clone();
-                let progress = j.progress;
-                egui::Frame::default().fill(egui::Color32::from_rgb(28, 64, 120)).inner_margin(10.0).corner_radius(8.0).show(ui, |ui| {
-                    ui.horizontal(|ui| {
-                        ui.spinner();
-                        ui.label(egui::RichText::new(&title).bold().color(egui::Color32::WHITE).size(15.0));
-                        ui.label(egui::RichText::new(&step).color(egui::Color32::from_gray(220)));
-                    });
-                    let bar = match progress { Some(p) => egui::ProgressBar::new(p).show_percentage(), None => egui::ProgressBar::new(0.0).animate(true) };
-                    ui.add(bar.desired_height(8.0));
-                });
-                ui.add_space(4.0);
-            }
-        }
         if !self.rt.installed() && !self.rt.managed() {
             let text = match runtime::usable_folder(&self.rt.dir) {
                 Err(e) => format!("{e}. Choose another folder in Settings, or the downloaded runners."),

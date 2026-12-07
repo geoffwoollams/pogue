@@ -169,12 +169,25 @@ impl Gui {
         let rec = self.records.get(&app.play_key()).cloned().unwrap_or_default();
         let install = app.source.as_ref().and_then(|s| self.sizes.get(s));
         let saves = self.sizes.get(&app.data_dir);
+        let mut copied = None;
         egui::Grid::new("facts").num_columns(2).spacing([12.0, 4.0]).min_row_height(18.0).show(ui, |ui| {
             let row = |ui: &mut egui::Ui, k: &str, v: String| {
                 ui.label(RichText::new(k).color(super::theme::dim(ui)));
                 ui.add(egui::Label::new(v).truncate());
                 ui.end_row();
             };
+            // its ID, for its pogue:// link (a click copies the link)
+            if let Some(id) = self.state.game_ids.get(&app.id()) {
+                let link = crate::links::run_link(id);
+                ui.label(RichText::new("ID").color(super::theme::dim(ui)));
+                let r = ui.add(egui::Label::new(id.as_str()).truncate().sense(egui::Sense::click()))
+                    .on_hover_text(format!("{link}: plays it from a link, a shortcut or a terminal. Click to copy the link."));
+                if r.clicked() {
+                    ui.ctx().copy_text(link.clone());
+                    copied = Some(link);
+                }
+                ui.end_row();
+            }
             if let Some(g) = &app.other {
                 row(ui, "From", if g.is_windows() { format!("Set up here ({})", g.label()) } else { g.source.label().to_string() });
                 row(ui, "Install size", if app.source.as_ref().map(|s| s.exists()).unwrap_or(false) { install.map(util::human_size).unwrap_or_else(|| "counting…".into()) } else { "?".into() });
@@ -201,6 +214,9 @@ impl Gui {
                 }
             }
         });
+        if let Some(link) = copied {
+            self.banner(super::Level::Info, format!("Copied {link}"));
+        }
         if let Some(desc) = app.description.as_ref().filter(|d| Some(d.as_str()) != app.display_name.as_deref() && d.len() > 12) {
             ui.add_space(4.0);
             ui.add(egui::Label::new(RichText::new(desc).color(super::theme::dim(ui))).wrap());

@@ -292,36 +292,25 @@ impl Gui {
                 close
             }
             Dialog::SelfInstall { wine } => modal(ctx, "selfinstall", 440.0, |ui| {
-                ui.heading("Install Pogue?");
-                ui.label("This puts Pogue in your applications menu under Games, and makes it open .appx and .msix files. \
-                          It is copied to ~/.local/share/pogue; nothing needs root.");
+                ui.heading("Pogue is installed");
+                ui.label("It's in your applications menu under Games, and opens .appx and .msix files and pogue:// links. \
+                          It lives in ~/.local/share/pogue; nothing needed root. You can delete the file you downloaded.");
                 ui.add_space(6.0);
                 super::check(ui, wine, "Also open Windows programs (.exe, .msi) with wine-pogue");
                 ui.dim("Double-clicking one runs it with wine-pogue's Wine, in a Wine prefix kept for these \
                         (~/.local/share/pogue/prefixes/default). You can change this in Settings.");
                 ui.add_space(8.0);
                 let wine = *wine;
-                ui.horizontal(|ui| {
-                    if ui.button(RichText::new("Install").bold()).clicked() {
-                        match selfinstall::install() {
-                            Ok(()) => {
-                                if wine {
-                                    self.settings.wine_default = true;
-                                    self.settings.save();
-                                    selfinstall::set_wine_default(true);
-                                }
-                                self.banner(Level::Info, "Pogue is in your applications menu under Games. You can delete the file you downloaded.");
-                                // run from the installed copy from now on
-                                if !self.jobs.busy() {
-                                    selfinstall::restart(&paths::installed_exe());
-                                }
-                            }
-                            Err(e) => self.banner(Level::Error, format!("Couldn't install Pogue: {e}")),
-                        }
-                        return Outcome::Close;
+                if ui.button(RichText::new("Done").bold()).clicked() {
+                    if wine {
+                        self.settings.wine_default = true;
+                        self.settings.save();
+                        selfinstall::set_wine_default(true);
                     }
-                    if ui.button("Just run it").clicked() { Outcome::Close } else { Outcome::Keep }
-                }).inner
+                    Outcome::Close
+                } else {
+                    Outcome::Keep
+                }
             }),
             Dialog::SelfUpdate(rel) => {
                 let rel = rel.clone();
@@ -375,7 +364,8 @@ impl Gui {
             Dialog::ConfirmRemoveSelf => modal(ctx, "rmself", 440.0, |ui| {
                 ui.heading("Remove Pogue from this computer?");
                 ui.label("This removes its menu entry, file associations and its copy in ~/.local/share/pogue/bin. \
-                          Your games, their saves and wine-pogue stay; launchers made for games keep needing it, so remove those first if you won't reinstall.");
+                          Your games, their saves and wine-pogue stay; launchers made for games keep needing it, so remove those first if you won't reinstall. \
+                          Starting Pogue again installs it again.");
                 ui.horizontal(|ui| {
                     if ui.button(RichText::new("Remove").color(super::theme::red(ui))).clicked() {
                         match selfinstall::uninstall() {
@@ -1010,15 +1000,10 @@ impl Gui {
         });
         ui.add_space(4.0);
         ui.label(format!("wine-pogue: {} ({})", self.rt_version.clone().unwrap_or_else(|| "not installed".into()), self.rt.dir.display()));
-        ui.horizontal(|ui| {
-            if selfinstall::is_installed() {
-                if ui.button("Remove Pogue from this computer…").clicked() {
-                    self.dialog = Some(Dialog::ConfirmRemoveSelf);
-                }
-            } else if ui.button("Install to the applications menu").clicked() {
-                self.dialog = Some(Dialog::SelfInstall { wine: false });
-            }
-        });
+        ui.dim(format!("Pogue is installed in {}.", paths::installed_exe().parent().map(|p| p.display().to_string()).unwrap_or_default()));
+        if selfinstall::is_installed() && ui.button("Remove Pogue from this computer…").clicked() {
+            self.dialog = Some(Dialog::ConfirmRemoveSelf);
+        }
     }
 
     /// wine-pogue: the runner games use unless they choose another, the other types to download, or a folder of one's own.

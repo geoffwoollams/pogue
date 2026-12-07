@@ -184,13 +184,35 @@ pub fn migrate_shortcuts() -> bool {
     true
 }
 
-/// Point the shortcuts that start wine-uwp-gui at `exe`, and their icons from `old_data` to `new_data`; everything
-/// else (appid, name, launch options, artwork) stays. Whether any changed.
+/// Pogue's shortcuts that start another copy of it (a download, a build, wine-uwp-gui before 0.5) start `exe`, the
+/// installed one, now, keeping their appid (Steam names the artwork and keeps the play time by it). false while Steam
+/// is running (it rewrites the file when it exits): the next start tries again.
+pub fn repoint_shortcuts(exe: &Path) -> bool {
+    if steam_running() {
+        return false;
+    }
+    let exe = util::desktop_quote(&exe.to_string_lossy());
+    let data = format!("{}/", paths::gui_data().display());
+    for c in user_configs() {
+        let file = c.join("shortcuts.vdf");
+        let mut list = entries(&file);
+        if migrate_entries(&mut list, &exe, &data, &data) {
+            let _ = std::fs::copy(&file, file.with_extension("vdf.pogue.bak"));
+            if util::write_atomic(&file, &serialize(&[("shortcuts".into(), Value::Map(list))])).is_err() {
+                return false;
+            }
+        }
+    }
+    true
+}
+
+/// Point the shortcuts that start a copy of Pogue other than `exe` at `exe`, and their icons from `old_data` to
+/// `new_data`; everything else (appid, name, launch options, artwork) stays. Whether any changed.
 fn migrate_entries(list: &mut [(String, Value)], exe: &str, old_data: &str, new_data: &str) -> bool {
     let mut changed = false;
     for (_, e) in list.iter_mut() {
         let Value::Map(m) = e else { continue };
-        let old = matches!(m.iter().find(|(k, _)| k.eq_ignore_ascii_case("Exe")), Some((_, Value::Str(s))) if s.contains("wine-uwp-gui"));
+        let old = matches!(m.iter().find(|(k, _)| k.eq_ignore_ascii_case("Exe")), Some((_, Value::Str(s))) if is_pogue_exe(s) && s.trim().trim_matches('"') != exe.trim_matches('"'));
         if !old {
             continue;
         }
@@ -318,7 +340,10 @@ mod tests {
         assert_eq!(get(m, "LaunchOptions"), Some(&Value::Str("--run X".into())));
         let Value::Map(o) = &list[1].1 else { panic!() };
         assert_eq!(get(o, "Exe"), Some(&Value::Str("\"/usr/bin/other\"".into())));
-        assert!(!migrate_entries(&mut list, "x", "a", "b"));
+        assert!(!migrate_entries(&mut list, "\"/h/.local/share/pogue/bin/pogue\"", "a", "b"));
+        // a download or a build of Pogue started the shortcut: the installed copy does now
+        let mut list = vec![("0".into(), entry("\"/h/Downloads/pogue-x86_64\""))];
+        assert!(migrate_entries(&mut list, "\"/h/.local/share/pogue/bin/pogue\"", "/x/", "/x/"));
     }
 
     #[test]

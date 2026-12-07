@@ -14,7 +14,12 @@ impl Gui {
         panel.frame(frame).show_separator_line(false).show(ctx, |ui| {
             // the status line's text centred in the strip (measured: its capitals' middle on the strip's)
             ui.add_space(3.0);
-            let current = self.jobs.current().cloned().or_else(|| self.jobs.list.last().cloned());
+            // what the Updating popup shows (wine-pogue's download) isn't repeated here
+            let hidden = self.overlay_jobs();
+            let shown = |j: &&crate::jobs::Job| !hidden.contains(&j.id);
+            let current = self.jobs.list.iter().filter(shown).find(|j| j.state == JobState::Running)
+                .or_else(|| self.jobs.list.iter().filter(shown).find(|j| j.state == JobState::Queued))
+                .or_else(|| self.jobs.list.iter().filter(shown).last()).cloned();
             ui.horizontal(|ui| {
                 match &current {
                     Some(j) => {
@@ -57,7 +62,7 @@ impl Gui {
                             };
                             ui.add(bar.desired_width(220.0));
                         }
-                        let queued = self.jobs.list.iter().filter(|j| j.state == JobState::Queued).count();
+                        let queued = self.jobs.list.iter().filter(|j| j.state == JobState::Queued && !hidden.contains(&j.id)).count();
                         if queued > 0 {
                             ui.dim(format!("{queued} waiting"));
                         }
@@ -108,13 +113,14 @@ impl Gui {
 impl Gui {
     /// While Pogue or wine-pogue updates, a modal covers the window: nothing can be started or changed.
     pub(super) fn update_overlay(&mut self, ctx: &egui::Context) {
-        let ids: Vec<usize> = self.runtime_job.iter().map(|(id, _)| *id).chain(self.self_update_job).collect();
+        let ids = self.overlay_jobs();
         egui::Modal::new(egui::Id::new("updating")).show(ctx, |ui| {
             egui::Frame::default().inner_margin(egui::Margin::symmetric(16, 14)).show(ui, |ui| {
                 ui.set_width(480.0);
                 ui.horizontal(|ui| {
                     ui.spinner();
-                    ui.heading(if self.restart_pending { "Restarting Pogue" } else { "Updating" });
+                    // the first start: wine-pogue isn't there yet
+                    ui.heading(if self.restart_pending { "Restarting Pogue" } else if !self.rt.installed() { "Setting up" } else { "Updating" });
                 });
                 if self.restart_pending {
                     ui.label("The new version starts as soon as the other updates finish.");
