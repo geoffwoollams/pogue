@@ -106,6 +106,121 @@ fn copy_exe(to: &Path) -> Result<(), String> {
     std::fs::rename(&tmp, to).map_err(|e| e.to_string())
 }
 
+/// What happened at the start of a library window (`handoff`).
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Installed {
+    /// This is the installed copy (or the handoff was skipped).
+    Already,
+    /// Pogue wasn't installed: this copy is now (the first start).
+    Fresh,
+}
+
+/// The version the installed copy says it is.
+fn installed_version(exe: &Path) -> Option<String> {
+    let out = Command::new(exe).arg("--version").stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
+    let s = String::from_utf8_lossy(&out.stdout);
+    s.trim().strip_prefix("pogue ").map(str::to_string)
+}
+
+fn same_file(a: &Path, b: &Path) -> bool {
+    match (std::fs::read(a), std::fs::read(b)) {
+        (Ok(x), Ok(y)) => x == y,
+        _ => false,
+    }
+}
+
+/// Pogue always runs as its installed copy, ~/.local/share/pogue/bin/pogue (which keeps the menu entry current). Any
+/// other copy started for the library (a download, a build) installs itself when none is installed, or puts itself in
+/// place of the installed one when it's a newer version (or a development build that differs from it), then starts
+/// the installed copy with the same arguments in its place. Returns only when this process is to carry on: it's the
+/// installed copy, or the hand-off couldn't be made. `POGUE_FIRST_START` tells the installed copy it was just installed.
+pub fn handoff() -> Installed {
+    if std::env::var_os("POGUE_FIRST_START").is_some() {
+        std::env::remove_var("POGUE_FIRST_START");
+        return Installed::Fresh;
+    }
+    // the tests' screenshots run the build itself
+    if running_installed_copy() || std::env::vars_os().any(|(k, _)| k.to_string_lossy().starts_with("POGUE_TEST_")) {
+        return Installed::Already;
+    }
+    let inst = paths::installed_exe();
+    let Some(cur) = exe_path() else { return Installed::Already };
+    let fresh = !inst.exists();
+    let replace = fresh || match installed_version(&inst) {
+        None => true,
+        Some(v) => github::newer(VERSION, &v) || (v == VERSION && dev_build() && !same_file(&cur, &inst)),
+    };
+    if replace {
+        if let Err(e) = copy_exe(&inst) {
+            eprintln!("Pogue couldn't install itself ({e}): running this copy");
+            return Installed::Already;
+        }
+    }
+    let _ = write_menu_entry(&inst);
+    use std::os::unix::process::CommandExt;
+    let mut c = Command::new(&inst);
+    c.args(std::env::args_os().skip(1));
+    if fresh {
+        c.env("POGUE_FIRST_START", "1");
+    }
+    let e = c.exec();
+    eprintln!("Pogue couldn't start its installed copy ({e}): running this one");
+    if fresh { Installed::Fresh } else { Installed::Already }
+}
+
+/// Pogue's launchers (games' menu and desktop entries, its file associations' entries) and Steam shortcuts that start
+/// another copy of it (a download, a build, one from before 0.5) start the installed one instead: run by the installed
+/// copy at every start, so a copy that's gone never leaves a launcher broken.
+pub fn repoint_launchers() {
+    let exe = paths::installed_exe();
+    let mut changed = false;
+    for dir in [paths::applications(), crate::uwp::desktop_dir()] {
+        let Ok(rd) = std::fs::read_dir(&dir) else { continue };
+        for e in rd.flatten() {
+            let name = e.file_name().to_string_lossy().to_string();
+            if !name.ends_with(".desktop") || !(name.starts_with("pogue") || name.starts_with("wine-pogue-")) {
+                continue;
+            }
+            let Ok(text) = std::fs::read_to_string(e.path()) else { continue };
+            if let Some(fixed) = repoint_text(&text, &exe) {
+                changed |= util::write_if_changed(&e.path(), fixed.as_bytes()).unwrap_or(false);
+            }
+        }
+    }
+    if changed {
+        refresh_caches();
+    }
+    crate::steam::repoint_shortcuts(&exe);
+}
+
+/// A desktop entry's text with its Exec lines that start a copy of Pogue other than `exe` starting `exe`; None when
+/// none do.
+fn repoint_text(text: &str, exe: &Path) -> Option<String> {
+    let mut out = String::new();
+    let mut changed = false;
+    for line in text.lines() {
+        if let Some(cmd) = line.strip_prefix("Exec=").or_else(|| line.strip_prefix("TryExec=")) {
+            let key = &line[..line.len() - cmd.len()];
+            let (first, rest) = match cmd.strip_prefix('"') {
+                Some(q) => match q.find('"') {
+                    Some(end) => (&q[..end], &q[end + 1..]),
+                    None => (q, ""),
+                },
+                None => cmd.split_at(cmd.find(' ').unwrap_or(cmd.len())),
+            };
+            let file = Path::new(first).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+            if (file.starts_with("pogue") || file.starts_with("wine-uwp-gui")) && Path::new(first) != exe {
+                out += &format!("{key}{}{rest}\n", util::desktop_quote(&exe.to_string_lossy()));
+                changed = true;
+                continue;
+            }
+        }
+        out += line;
+        out.push('\n');
+    }
+    changed.then_some(out)
+}
+
 /// Copy this binary to ~/.local/share/pogue/bin and add the menu entry, icon and file associations.
 pub fn install() -> Result<(), String> {
     let exe = paths::installed_exe();
@@ -121,8 +236,8 @@ pub fn write_menu_entry(exe: &Path) -> Result<(), String> {
     let entry = format!(
         "[Desktop Entry]\nType=Application\nName=Pogue\nGenericName=Game Launcher\n\
          Comment=Install and play UWP (Microsoft Store) apps and games with wine-pogue\n\
-         Exec={} %F\nIcon={}\nTerminal=false\nCategories=Game;\nKeywords=pogue;uwp;appx;msix;wine;xbox;store;\n\
-         MimeType={};\nStartupWMClass={APP_ID}\nStartupNotify=true\n",
+         Exec={} %U\nIcon={}\nTerminal=false\nCategories=Game;\nKeywords=pogue;uwp;appx;msix;wine;xbox;store;\n\
+         MimeType={};x-scheme-handler/pogue;\nStartupWMClass={APP_ID}\nStartupNotify=true\n",
         util::desktop_quote(&exe.to_string_lossy()),
         icon_file().display(),
         mimes.join(";")
@@ -140,7 +255,9 @@ pub fn write_menu_entry(exe: &Path) -> Result<(), String> {
         refresh_caches();
     }
     let desktop = format!("{APP_ID}.desktop");
-    set_default_entries(&mimes.iter().map(|m| (m.to_string(), desktop.clone())).collect::<Vec<_>>(), None);
+    // and pogue:// links (a game's link: pogue://run/<its id>)
+    let entries: Vec<(String, String)> = mimes.iter().copied().chain(["x-scheme-handler/pogue"]).map(|m| (m.to_string(), desktop.clone())).collect();
+    set_default_entries(&entries, None);
     Ok(())
 }
 
@@ -218,24 +335,9 @@ pub fn refresh_caches() {
     }
 }
 
-/// Wayland desktops take a window's icon from the desktop entry named after its app id, not from the window. A
-/// development build gets a hidden entry (with the icon) so its window shows the right one; installing writes the
-/// real entry over it.
-pub fn write_dev_entry() {
-    if !dev_build() || is_installed() {
-        return;
-    }
-    let Some(exe) = exe_path() else { return };
-    let _ = util::write_atomic(&icon_file(), &icon::png());
-    let entry = format!("[Desktop Entry]\nType=Application\nName=Pogue (development build)\nExec={}\nIcon={}\n\
-                         NoDisplay=true\nTerminal=false\nStartupWMClass={APP_ID}\n", util::desktop_quote(&exe.to_string_lossy()),
-                        icon_file().display());
-    let _ = util::write_atomic(&desktop_file(), entry.as_bytes());
-    refresh_caches();
-}
-
 /// Remove Pogue from the menu (and its binary). Games, wine-pogue and its data stay.
 pub fn uninstall() -> Result<(), String> {
+    set_wine_default(false);
     for f in [desktop_file(), icon_file(), mime_file(), paths::installed_exe()] {
         match std::fs::remove_file(&f) {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(format!("{}: {e}", f.display())),
@@ -310,4 +412,20 @@ pub fn restart(exe: &Path) -> ! {
     let err = util::restore_env(&mut Command::new(exe)).args(args).exec();
     eprintln!("couldn't restart: {err}");
     std::process::exit(1)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn launchers_repointed() {
+        let exe = Path::new("/h/.local/share/pogue/bin/pogue");
+        let t = "[Desktop Entry]\nName=Kye\nExec=\"/h/src/pogue/app/pogue-x86_64\" --run \"win:kye\"\nIcon=/i.png\n";
+        assert_eq!(repoint_text(t, exe).as_deref(), Some("[Desktop Entry]\nName=Kye\nExec=\"/h/.local/share/pogue/bin/pogue\" --run \"win:kye\"\nIcon=/i.png\n"));
+        assert_eq!(repoint_text("Exec=/h/Downloads/wine-uwp-gui-x86_64 --run X\n", exe).as_deref(), Some("Exec=\"/h/.local/share/pogue/bin/pogue\" --run X\n"));
+        // already the installed copy, or not Pogue at all: left alone
+        assert_eq!(repoint_text("Exec=\"/h/.local/share/pogue/bin/pogue\" --run X\n", exe), None);
+        assert_eq!(repoint_text("Exec=/usr/bin/wine game.exe\n", exe), None);
+    }
 }

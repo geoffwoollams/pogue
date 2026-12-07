@@ -8,7 +8,7 @@ A game library for **UWP (Microsoft Store) apps and games on Linux**, run with [
 
 ![Pogue's library](docs/screenshot.png)
 
-- **One file, no installer.** Download `pogue-x86_64` from the [releases](https://github.com/geoffwoollams/pogue/releases), make it executable and run it. It offers to put itself in your applications menu under **Games** (beside Lutris and Heroic) and to open `.appx`, `.msix` and bundle files. Nothing needs root, and it runs on any x86-64 distribution with glibc 2.29 or later. wine-pogue itself needs a 2025-or-newer distribution and a Vulkan GPU.
+- **One file, no installer.** Download `pogue-x86_64` from the [releases](https://github.com/geoffwoollams/pogue/releases), make it executable and run it. It installs itself (into `~/.local/share/pogue/bin`) and puts itself in your applications menu under **Games** (beside Lutris and Heroic), opening `.appx`, `.msix` and bundle files and `pogue://` links. Starting another copy later starts the installed one instead, after putting itself in its place if it's a newer version. Nothing needs root, and it runs on any x86-64 distribution with glibc 2.29 or later. wine-pogue itself needs a 2025-or-newer distribution and a Vulkan GPU.
 - **wine-pogue's runners.** Pogue runs games on the same wine-pogue runners Lutris and Heroic use, downloaded from wine-pogue's releases and checked against their SHA-256: the **standard** one (`wine-pogue-runner`: 64-bit and 32-bit games, no Wine Gecko), the one **with web views** (`wine-pogue-runner-gecko`: Wine Gecko for in-game web pages, the casual games' ads, WebView and WebView2) and a **64-bit-only** one (`wine-pogue-runner-64only`, the smallest). A new user downloads only the standard one. Settings choose the default and download or remove the others; each game can use another in its Options (Runner). A game that would show web pages (the Microsoft casual games, or one whose XAML pages or WinRT metadata name WebView or WebView2, or that depends on WebView2) is offered the one with web views, once. Everything else wine-pogue's command-line scripts did (the prefix, unpacking packages, frameworks, version slots, launchers, the start itself and its log) Pogue does itself, with the runner's own helper, `uwptool.py`.
 - **Everything stays up to date by itself.** On start, Pogue downloads a new wine-pogue release in the background while you keep playing on the one you have, and puts it in place once no game is running and nothing else (an install, say) is using Wine; the bar at the bottom shows its progress and says when it's done. A new version of Pogue downloads behind an Updating overlay, then Pogue restarts into it. Each game's Wine prefix is brought up to date with the new Wine as that game next starts, or, with "update every game's prefix at once" in Settings, all of them right after the update. Starting a game from a menu launcher or Steam updates the same way first (checked at most once an hour), then starts the game. Either can be switched to asking first in Settings, and Settings' Updates can take pre-releases of both too.
 - **The library**: every app set up, with its icon and artwork, play time and last played, in a grid or a list, searchable and sortable.
@@ -43,6 +43,8 @@ pogue [FILE...]               open the library; package files, folders and ISOs 
 pogue --run PACKAGE-NAME      start an app set up with wine-pogue, keeping its play time (or a game from
                               elsewhere by its id: steam:<appid>, lutris:<slug>, heroic:…, bottles:…, win:<id>)
       [--open FILE|LINK]      ... and pass it a file or link to open
+pogue pogue://run/ID          play a game by its ID (in its details); pogue://show/ID selects it in the library
+pogue --wine PROGRAM [ARGS]   run a Windows program with wine-pogue in ~/.local/share/pogue/prefixes/default
 pogue --stop PACKAGE-NAME     stop a game as the library's Stop does: it is killed if it hasn't closed after 10 s
 pogue --install-self          add Pogue to the applications menu and open package files with it
 pogue --uninstall-self        remove it from the menu again (games and wine-pogue stay)
@@ -53,7 +55,7 @@ pogue --export-appx PACKAGE-NAME[@VERSION] FILE.appx [--no-frameworks]
                               pack an app into an .appx, with its frameworks in redist/ unless told not to
 ```
 
-Launchers and Steam shortcuts run `pogue --run <package>`, so play time counts however a game is started. If a game fails to start from a launcher, a small window says why and opens its log.
+Launchers and Steam shortcuts run `pogue --run <package>`, so play time counts however a game is started. Every game also has a short ID (`minecraft`, `commander-keen-1`), shown in its details, given once and kept when it's renamed: `pogue://run/<id>` plays it from a browser, a desktop shortcut or `xdg-open`, and clicking the ID copies that link. If a game fails to start from a launcher, a small window says why and opens its log.
 
 ## Where things are
 
