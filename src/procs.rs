@@ -51,7 +51,8 @@ const NOT_THE_GAME: &[&str] = &["steam", "steamwebhelper", "steam-runtime-l", "l
                                 "tabtip.exe", "conhost.exe", "start.exe", "winedbg.exe", "wineboot.exe", "rundll32.exe"];
 
 /// What tells a game's processes from the rest.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
 pub struct Matcher {
     /// Any of these environment variables set to the value (Steam's SteamAppId for its games).
     pub env: Vec<(String, String)>,

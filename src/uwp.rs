@@ -430,6 +430,7 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, St
         let f: Vec<&str> = line.split('\t').collect();
         match f.as_slice() {
             ["LINKED", n, ..] => ctx.line(format!("Framework {n}")),
+            ["MISSING", n, _, ..] if !crate::apps::framework_needed(n) => {}
             ["MISSING", n, v, ..] => ctx.warning(format!("{name} needs the framework package {n} (version {v} or later), which isn't imported: \
                                                            copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it")),
             _ => {}
