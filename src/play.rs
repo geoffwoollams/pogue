@@ -453,7 +453,7 @@ fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, Stri
     // the program chosen in the game's Options instead of the manifest's
     let exe = match crate::apps::AppOptions::load_with_defaults(&app.settings_file, false, false).exe {
         Some(e) => {
-            if !app.app_dir.join(e.replace('\\', "/")).is_file() {
+            if !util::find_case_insensitive(&app.app_dir, &e).is_some_and(|p| p.is_file()) {
                 return Err(format!("{e}, chosen in {}'s Options to start instead of {exe}, isn't in its package any more", app.title()));
             }
             e

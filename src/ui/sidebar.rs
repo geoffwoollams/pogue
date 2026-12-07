@@ -399,7 +399,8 @@ impl Gui {
                     egui::ComboBox::from_id_salt(("exe", &app.settings_file)).selected_text(shown).width(260.0).show_ui(ui, |ui| {
                         ui.selectable_value(&mut opts.exe, None, format!("Default ({manifest})"));
                         for e in &exes {
-                            if Some(e) != app.executable.as_ref() {
+                            // the manifest's own program, whatever the case of its file's name
+                            if !app.executable.as_ref().is_some_and(|m| m.replace('/', "\\").eq_ignore_ascii_case(e)) {
                                 ui.selectable_value(&mut opts.exe, Some(e.clone()), e);
                             }
                         }
