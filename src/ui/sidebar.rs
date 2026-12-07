@@ -13,33 +13,21 @@ pub(super) fn veil(dark: bool) -> Color32 {
 }
 
 impl Gui {
-    /// The sidebar's veil fading in over the library's last few points, so it is whole where the sidebar begins.
-    pub(super) fn veil_fade(&self, ui: &egui::Ui) {
-        let Some(left) = self.sidebar_left else { return };
-        let r = self.content_rect;
-        let fade = 28.0;
-        let c = veil(ui.visuals().dark_mode);
-        let mut mesh = egui::Mesh::default();
-        for (x, col) in [(left - fade, Color32::TRANSPARENT), (left, c)] {
-            mesh.colored_vertex(egui::pos2(x, r.top()), col);
-            mesh.colored_vertex(egui::pos2(x, r.bottom()), col);
-        }
-        mesh.add_triangle(0, 1, 2);
-        mesh.add_triangle(1, 3, 2);
-        ui.painter().add(mesh);
-    }
-
     pub(super) fn sidebar(&mut self, ctx: &egui::Context) {
         self.sidebar_left = None;
         let Some(app) = self.selected_app().cloned() else { return };
         let frame = egui::Frame::side_top_panel(&ctx.style()).fill(Color32::TRANSPARENT);
         egui::SidePanel::right("sidebar").frame(frame).show_separator_line(false).resizable(true).default_width(350.0)
             .width_range(300.0..=520.0).show(ctx, |ui| {
-            // the library's backdrop carries on under the sidebar, with no line between them; a veil sets the sidebar
-            // apart, whole from its edge (the library fades into it, under the sidebar's text: veil_fade)
+            // the library's backdrop carries on under the sidebar; a veil sets the sidebar apart, and along its left edge
+            // a fine line and a darker band fading out before its text, as along the top bar's foot
             self.backdrop(ui);
             let panel = ui.clip_rect();
-            ui.painter().rect_filled(panel, 0.0, veil(ui.visuals().dark_mode));
+            let dark = ui.visuals().dark_mode;
+            ui.painter().rect_filled(panel, 0.0, veil(dark));
+            let fill = self.bar_fill(ui.ctx(), if dark { 0.55 } else { 0.42 });
+            let deep = super::tint::mix(fill, Color32::BLACK, if dark { 0.45 } else { 0.3 });
+            ui.painter().add(super::shade::side_edge(panel, 12.0, deep));
             self.sidebar_left = Some(panel.left());
             // another app: its details fade in, rising a little
             let now = ui.input(|i| i.time);
@@ -63,13 +51,23 @@ impl Gui {
     fn sidebar_body(&mut self, ui: &mut egui::Ui, app: &App) {
         let w = ui.available_width();
         ui.add_space(8.0);
-        // artwork: the wide tile, the square one, or the splash screen, on the app's colour
-        let art = app.wide_image.as_ref().or(app.splash_image.as_ref()).or(app.square_image.as_ref()).or(app.icon.as_ref());
+        // artwork: the wide tile, the splash screen, the square tile or the icon. Wide art that is a picture edge to edge
+        // fills its place; anything else (a logo on a transparent tile, as Media Player's) sits on a slanting gradient
+        // from its logo's brightest colour to its darkest, or on the app's tile colour when the logo is grey
+        let art = super::tint::sidebar_art(app);
         let h = (w * 150.0 / 310.0).min(220.0);
         let (rect, _) = ui.allocate_exact_size(egui::vec2(w, h), egui::Sense::hover());
         let color = app.background().or_else(|| app.splash_color.as_deref().and_then(crate::apps::parse_color))
             .map(|[r, g, b]| Color32::from_rgb(r, g, b)).unwrap_or(super::theme::tile(ui));
-        ui.painter().rect_filled(rect, 10.0, color);
+        let fills = art.is_some_and(|p| Some(p) != app.icon.as_ref() && self.tints.look(p).is_some_and(|l| l.picture));
+        let range = super::tint::logo(app).and_then(|p| self.tints.look(p)).and_then(|l| l.range);
+        match range.filter(|_| !fills) {
+            Some((bright, dark)) => {
+                let c = |[r, g, b]: [u8; 3]| Color32::from_rgb(r, g, b);
+                super::tint::angled(ui.painter(), rect, 10.0, c(bright), c(dark));
+            }
+            None => { ui.painter().rect_filled(rect, 10.0, color); }
+        }
         if let Some(p) = art {
             // an icon, square, in the middle (painting stretches an image to its rect)
             let inner = if Some(p) == app.icon.as_ref() {
