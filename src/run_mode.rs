@@ -71,6 +71,22 @@ fn run_other(id: &str, from_gui: bool) -> i32 {
     o.exit
 }
 
+/// `--wine <file>`: a Windows program (or installer, shortcut, batch file) the desktop opened, run with wine-pogue's
+/// Wine in the prefix kept for these (made the first time), started as Windows would (`wine start /unix`), in its own
+/// folder. Pogue doesn't wait for it.
+pub fn open_with_wine(file: &std::path::Path, args: Vec<String>) -> i32 {
+    let settings = Settings::load();
+    let rt = Runtime::current(&settings);
+    let name = file.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| file.display().to_string());
+    match crate::wingames::open_with_wine(&rt, file, &args) {
+        Ok(()) => 0,
+        Err(e) => {
+            show_error(format!("{name} didn't start"), e, None, None, None);
+            1
+        }
+    }
+}
+
 pub fn main(pkg: &str, from_gui: bool, open: Option<String>) -> i32 {
     if crate::others::source_of(pkg).is_some() {
         return run_other(pkg, from_gui);

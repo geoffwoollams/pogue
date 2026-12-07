@@ -405,6 +405,7 @@ impl Gui {
         };
         let Some((_, g)) = self.win_edit.as_mut() else { return };
         let before = g.clone();
+        let mut choose = false;
         let mangohud = util::have("mangohud");
         let gamemode = util::have("gamemoderun");
         super::check(ui, &mut g.dxvk_hud, "Show the frame rate (DXVK)");
@@ -422,7 +423,7 @@ impl Gui {
                 ui.label("Program to start:");
                 if exes.len() > 1 {
                     let mut pick: Option<String> = None;
-                    egui::ComboBox::from_id_salt(("win-exe", &id)).selected_text(&shown).width(240.0).show_ui(ui, |ui| {
+                    egui::ComboBox::from_id_salt(("win-exe", &id)).selected_text(&shown).width((ui.available_width() - 24.0).clamp(80.0, 240.0)).show_ui(ui, |ui| {
                         for e in &exes {
                             if ui.selectable_label(e.eq_ignore_ascii_case(&shown), e).clicked() {
                                 pick = Some(e.clone());
@@ -433,11 +434,17 @@ impl Gui {
                         g.exe = dir.join(e.replace('\\', "/"));
                         // it starts in its own folder (a shortcut's folder was the old program's)
                         g.workdir = None;
+                        // and is whatever kind that program is
+                        g.kind = None;
                     }
                 } else {
                     ui.add(egui::Label::new(RichText::new(&shown).monospace().size(11.5)).truncate()).on_hover_text(g.exe.display().to_string());
                 }
             });
+            if ui.button("Choose another program…").on_hover_text("Any program, anywhere: the game takes that program's icon").clicked() {
+                choose = true;
+            }
+            ui.add_space(4.0);
             ui.label("Arguments:");
             let r = ui.add(egui::TextEdit::singleline(&mut g.args).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY).roomy());
             super::text_nav(ui, &r, &g.args);
@@ -447,7 +454,7 @@ impl Gui {
         }
         let changed = *g != before;
         let g = g.clone();
-        if full && ui.button("Choose another program…").on_hover_text("Any program, anywhere: the game takes that program's icon").clicked() {
+        if choose {
             self.pick(Pick::WinChangeExe(id.clone()));
         }
         if changed {

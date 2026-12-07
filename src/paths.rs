@@ -73,6 +73,10 @@ pub fn uwp_logs() -> PathBuf {
 pub fn applications() -> PathBuf {
     data_home().join("applications")
 }
+/// The Wine prefix Windows programs opened from the desktop run in, when wine-pogue is the desktop's Wine (Settings).
+pub fn default_prefix() -> PathBuf {
+    gui_data().join("prefixes/default")
+}
 /// The Wine prefix Windows 3.x and DOS games share (they are small, and were made for one C: drive).
 pub fn retro_prefix() -> PathBuf {
     gui_data().join("prefixes/retro")

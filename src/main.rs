@@ -46,6 +46,9 @@ Usage:
                                lutris:<slug>, heroic:..., bottles:..., win:<id>)
   pogue --stop PACKAGE-NAME    stop a game started with --run, as the library's Stop does: it is killed if it
                                hasn't closed after 10 seconds
+  pogue --wine PROGRAM [ARGS]  run a Windows program (.exe, .msi, .lnk, .bat) with wine-pogue's Wine in the
+                               prefix ~/.local/share/pogue/prefixes/default (what the desktop runs when wine-pogue
+                               opens Windows programs: Settings, Files and links)
   pogue --install-self         add Pogue to the applications menu (Games) and open package files with it
   pogue --uninstall-self       remove it from the menu again (games and wine-pogue stay)
   pogue --update-wine-pogue    install or update the wine-pogue runners now, in the terminal
@@ -79,6 +82,14 @@ fn main() {
                     }
                 }
                 std::process::exit(run_mode::main(&pkg, from_gui, open));
+            }
+            "--wine" => {
+                // the desktop opened a Windows program with wine-pogue (Settings: wine-pogue is the desktop's Wine)
+                let Some(file) = args.next() else {
+                    eprintln!("usage: pogue --wine <program> [arguments]");
+                    std::process::exit(2);
+                };
+                std::process::exit(run_mode::open_with_wine(std::path::Path::new(&file), args.collect()));
             }
             "--version" | "-V" => {
                 println!("pogue {}", selfinstall::VERSION);

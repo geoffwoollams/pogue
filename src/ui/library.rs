@@ -12,13 +12,20 @@ const CARD: Vec2 = Vec2::new(156.0, 212.0);
 const PAD: f32 = 3.0;
 const TILE: f32 = CARD.x - 2.0 * PAD;
 /// The card sizes the zoom buttons, keys and controller step through (the slider goes anywhere between).
-pub(super) const ZOOMS: [f32; 7] = [0.7, 0.8, 0.9, 1.0, 1.15, 1.3, 1.5];
+pub(super) const ZOOMS: [f32; 8] = [0.6, 0.7, 0.8, 0.9, 1.0, 1.15, 1.3, 1.5];
 
 /// A card's size at a zoom: the tile scales with it, the text under it more gently (so it stays readable small and
 /// doesn't shout large).
+/// The two smallest card sizes: the name may take two lines, and there's no status line.
+fn compact(z: f32) -> bool {
+    z <= ZOOMS[1] + 0.01
+}
+
 fn card_size(z: f32) -> Vec2 {
     let t = z.sqrt();
-    Vec2::new(CARD.x * z, (PAD + TILE) * z + (CARD.y - PAD - TILE) * t)
+    // at the two smallest sizes there's no status line under the name, so less room below the tile
+    let text = if compact(z) { 46.0 } else { CARD.y - PAD - TILE };
+    Vec2::new(CARD.x * z, (PAD + TILE) * z + text * t)
 }
 
 /// How far a card or row is into being pointed at and being selected, each easing in and out over a moment.
@@ -296,17 +303,25 @@ impl Gui {
         // the name and status fit inside the card, with a little room either side
         let room = rect.width() - 14.0;
         let font = egui::FontId::new(14.0 * t, fonts::medium_family());
-        let title = fit(ui, &self.title_of(a), &font, room);
-        ui.painter().text(egui::pos2(rect.center().x, tile.bottom() + 10.0 * t), egui::Align2::CENTER_TOP, title, font,
-                          ui.visuals().strong_text_color());
-        let (status, color) = self.status_line(ui, a);
-        let status = match self.version_label(a) {
-            Some(v) => format!("{v} · {status}"),
-            None => status,
-        };
-        let font = egui::FontId::proportional(11.5 * t);
-        let status = fit(ui, &status, &font, room);
-        ui.painter().text(egui::pos2(rect.center().x, tile.bottom() + 32.0 * t), egui::Align2::CENTER_TOP, status, font, color);
+        if compact(z) {
+            let mut job = egui::text::LayoutJob::single_section(self.title_of(a), egui::TextFormat::simple(font, ui.visuals().strong_text_color()));
+            job.wrap = egui::text::TextWrapping { max_width: room, max_rows: 2, break_anywhere: false, overflow_character: Some('…') };
+            job.halign = egui::Align::Center;
+            let galley = ui.fonts(|f| f.layout_job(job));
+            ui.painter().galley(egui::pos2(rect.center().x, tile.bottom() + 8.0 * t), galley, Color32::WHITE);
+        } else {
+            let title = fit(ui, &self.title_of(a), &font, room);
+            ui.painter().text(egui::pos2(rect.center().x, tile.bottom() + 10.0 * t), egui::Align2::CENTER_TOP, title, font,
+                              ui.visuals().strong_text_color());
+            let (status, color) = self.status_line(ui, a);
+            let status = match self.version_label(a) {
+                Some(v) => format!("{v} · {status}"),
+                None => status,
+            };
+            let font = egui::FontId::proportional(11.5 * t);
+            let status = fit(ui, &status, &font, room);
+            ui.painter().text(egui::pos2(rect.center().x, tile.bottom() + 32.0 * t), egui::Align2::CENTER_TOP, status, font, color);
+        }
         self.item_interaction(&resp, a);
     }
 

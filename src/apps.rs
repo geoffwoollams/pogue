@@ -377,6 +377,7 @@ mod tests {
             cover: None, wide: None, dir: Some("/g".into()), prefix: None, launch: vec!["steam".into()], uninstall: None,
             open_launcher: None,
             matcher: crate::procs::Matcher { env: vec![("SteamAppId".into(), "13210".into())], ..Default::default() },
+            kind: None,
         };
         let other = crate::others::to_app(&game);
         let uwp = App { name: "A.B".into(), slot: Some("2".into()), home: Some("/v/A.B/2".into()), dependencies: vec!["X".into()], ..Default::default() };
