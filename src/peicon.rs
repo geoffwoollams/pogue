@@ -230,8 +230,85 @@ pub fn win16_title(exe: &Path) -> Option<String> {
     let mut data = Vec::new();
     std::fs::File::open(exe).ok()?.take(32 << 20).read_to_end(&mut data).ok()?;
     let ne = Ne::new(&data)?;
+    let stem = exe.file_stem().unwrap_or_default().to_string_lossy().to_string();
     [ne.description(), ne.version_string("ProductName"), ne.version_string("FileDescription")]
         .into_iter().flatten().find_map(|s| name_from(&s))
+        .or_else(|| name_in_strings(&data, &stem))
+        .or_else(|| help_title(exe))
+        // MAXWELL.EXE -> Maxwell, at least
+        .or_else(|| (stem.len() > 3 && stem.chars().all(|c| !c.is_lowercase())).then(|| {
+            let mut c = stem.chars();
+            c.next().map(|f| f.to_string() + &c.as_str().to_lowercase()).unwrap_or_default()
+        }))
+}
+
+/// A name the program spells out among its strings, starting with its file's name: MAXWELL.EXE says "Maxwell's
+/// Maniac".  Only a whole string of capitalised words, found at least twice (titles of its windows and boxes), so
+/// "Chess already running" or "TriPeaks Penalty" aren't taken.
+fn name_in_strings(data: &[u8], stem: &str) -> Option<String> {
+    if stem.len() < 4 {
+        return None;
+    }
+    let mut counts: Vec<(String, usize)> = Vec::new();
+    for run in data.split(|b| !(0x20..0x7f).contains(b)) {
+        if run.len() <= stem.len() || run.len() > 60 || !run[..stem.len()].eq_ignore_ascii_case(stem.as_bytes()) {
+            continue;
+        }
+        let s = String::from_utf8_lossy(run).trim().to_string();
+        let next = s[stem.len()..].chars().next().unwrap_or(' ');
+        let words: Vec<&str> = s.split_whitespace().collect();
+        let lower = s.to_lowercase();
+        if next.is_alphanumeric() || words.len() > 4 || words.iter().skip(1).any(|w| !w.starts_with(|c: char| c.is_uppercase()))
+            || [".exe", ".hlp", ".ini", ".dll", ".dat"].iter().any(|x| lower.ends_with(x)) {
+            continue;
+        }
+        match counts.iter_mut().find(|(t, _)| *t == s) {
+            Some((_, n)) => *n += 1,
+            None => counts.push((s, 1)),
+        }
+    }
+    counts.sort_by(|a, b| b.1.cmp(&a.1));
+    counts.into_iter().filter(|(_, n)| *n >= 2).find_map(|(s, _)| name_from(&s))
+}
+
+/// The title of the program's help file beside it (<name>.HLP, as most games had): WinHelp's |SYSTEM file holds it.
+fn help_title(exe: &Path) -> Option<String> {
+    let stem = exe.file_stem()?.to_string_lossy().to_lowercase();
+    let hlp = std::fs::read_dir(exe.parent()?).ok()?.flatten().map(|e| e.path())
+        .find(|p| p.extension().map(|e| e.eq_ignore_ascii_case("hlp")).unwrap_or(false)
+              && p.file_stem().map(|s| s.to_string_lossy().to_lowercase() == stem).unwrap_or(false))?;
+    let d = std::fs::read(hlp).ok()?;
+    let at = d.windows(8).position(|w| w == b"|SYSTEM\0")?;
+    let file = u32_at(&d, at + 8)? as usize;
+    // the file's header (reserved, used size, flags), then |SYSTEM's: magic, minor and major version, date, flags
+    let used = u32_at(&d, file + 4)? as usize;
+    let h = file + 9;
+    if u16_at(&d, h)? != 0x036c {
+        return None;
+    }
+    let minor = u16_at(&d, h + 2)?;
+    let mut p = h + 12;
+    let cstr = |from: usize| -> Option<String> {
+        let rest = d.get(from..)?;
+        Some(rest[..rest.iter().position(|&b| b == 0)?].iter().map(|&b| b as char).collect())
+    };
+    let title = if minor <= 16 {
+        cstr(p)?
+    } else {
+        // WinHelp 3.1: records of a type and a size; type 1 is the title
+        let end = (file + 9 + used).min(d.len());
+        loop {
+            if p + 4 > end {
+                return None;
+            }
+            let (kind, size) = (u16_at(&d, p)?, u16_at(&d, p + 2)? as usize);
+            if kind == 1 {
+                break cstr(p + 4)?;
+            }
+            p += 4 + size;
+        }
+    };
+    name_from(title.trim().trim_start_matches("Help for ").trim_end_matches(" Help"))
 }
 
 /// "Taipei for Windows 3.0" -> "Taipei", "BlackJack (c) Someone, 1992" -> "BlackJack"; nothing for what isn't a name
@@ -427,6 +504,14 @@ mod tests {
         for bad in ["?", "TYRIAN2.EXE", "APP Windows Application", "SETUP MFC Application", "Microsoft® Windows(TM) Operating System", ""] {
             assert_eq!(name_from(bad), None, "{bad}");
         }
+    }
+
+    #[test]
+    fn names_in_strings() {
+        let data = b"\0Maxwell's Maniac\0x\0Maxwell's Maniac\0MAXWELL.INI\0Maxwell Fame\0".to_vec();
+        assert_eq!(name_in_strings(&data, "MAXWELL").as_deref(), Some("Maxwell's Maniac"));
+        assert_eq!(name_in_strings(b"\0Chess already running\0Chess already running\0", "CHESS"), None);
+        assert_eq!(name_in_strings(&data, "MAX"), None);
     }
 
     #[test]
