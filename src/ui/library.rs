@@ -253,28 +253,28 @@ impl Gui {
             let c = self.tint_of(ui, a).map(|t| if v.dark_mode { tint::mix(t, Color32::WHITE, 0.25) } else { t })
                 .unwrap_or(v.selection.bg_fill);
             let glow = egui::epaint::Shadow { offset: [0, 0], blur: 26, spread: 3, color: c.gamma_multiply(if v.dark_mode { 0.85 } else { 0.6 } * sel) };
-            ui.painter().add(glow.as_shape(rect, 10.0));
+            ui.painter().add(glow.as_shape(rect, 0.0));
         }
-        // the card takes on its app's colour: faintly, more when pointed at, most when selected, with an outline;
+        // square corners; the card takes on its app's colour: faintly, more when pointed at, most when selected, with an outline;
         // each change eases in
         match self.tint_of(ui, a) {
             Some(t) => {
                 let base = if v.dark_mode { v.faint_bg_color } else { Color32::from_gray(250) };
                 let k = 0.14 + 0.10 * hover.max(sel) + 0.10 * sel;
-                ui.painter().rect_filled(rect, 10.0, tint::mix(base, t, k));
+                ui.painter().rect_filled(rect, 0.0, tint::mix(base, t, k));
                 if sel > 0.0 {
-                    ui.painter().rect_stroke(rect.shrink(0.75), 10.0, egui::Stroke::new(1.5, t.gamma_multiply(sel)), egui::StrokeKind::Inside);
+                    ui.painter().rect_stroke(rect.shrink(0.75), 0.0, egui::Stroke::new(1.5, t.gamma_multiply(sel)), egui::StrokeKind::Inside);
                 }
             }
             None => {
                 let plain = tint::mix(tint::mix(v.faint_bg_color, v.widgets.hovered.bg_fill, hover), v.selection.bg_fill.gamma_multiply(0.6), sel);
-                ui.painter().rect_filled(rect, 10.0, plain);
+                ui.painter().rect_filled(rect, 0.0, plain);
             }
         }
         // the tile grows a little when pointed at
         let tile = Rect::from_min_size(rect.min + egui::vec2(PAD * z, PAD * z), Vec2::splat(TILE * z))
             .expand(3.0 * hover.max(sel * 0.5));
-        self.paint_icon(ui, a, tile, 8.0);
+        self.paint_icon(ui, a, tile, 0.0);
         if self.is_running(a) {
             ui.painter().circle_filled(tile.right_top() + egui::vec2(-10.0, 10.0), 6.0, Color32::from_rgb(90, 210, 110));
         }
