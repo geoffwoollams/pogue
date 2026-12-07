@@ -995,7 +995,7 @@ impl Gui {
             // Settings says so, otherwise offered
             if let (Some(l), Some(a)) = (&r.last_log, self.apps.iter().find(|a| a.play_key() == key)) {
                 if self.settings.auto_submit_reports {
-                    let wine = self.rt.version().unwrap_or_else(|| "?".into());
+                    let wine = self.rt.wine_version().unwrap_or_else(|| "?".into());
                     crate::crash_report::submit(a, &wine, l);
                     text += " A crash report was sent to Pogue's developer.";
                 } else {
@@ -1977,7 +1977,7 @@ impl Gui {
                 }
                 BannerAction::RetryChecks => self.start_checks(),
                 BannerAction::SubmitReport(app, log) => {
-                    let wine = self.rt.version().unwrap_or_else(|| "?".into());
+                    let wine = self.rt.wine_version().unwrap_or_else(|| "?".into());
                     crate::crash_report::submit(&app, &wine, &log);
                     // sent once: the button goes, and whether it arrived is never shown
                     for b in &mut self.banners {
