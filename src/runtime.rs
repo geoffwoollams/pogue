@@ -176,6 +176,14 @@ impl Runtime {
             _ => self.root.clone(),
         }
     }
+    /// A file of this Wine's lib/wine (x86_64-windows/user32.dll, …).
+    pub fn lib_wine(&self, rel: &str) -> PathBuf {
+        self.wine_tree().join("lib/wine").join(rel)
+    }
+    /// A DOSBox for Wine to run DOS programs in (winevdm looks for these, in this order), if one is installed.
+    pub fn dosbox() -> Option<PathBuf> {
+        ["dosbox-x", "dosbox-staging", "dosbox"].into_iter().find_map(crate::util::which)
+    }
     /// This Wine has Wine Gecko: web views work.
     pub fn has_gecko(&self) -> bool {
         self.wine_tree().join("share/wine/gecko").is_dir()
