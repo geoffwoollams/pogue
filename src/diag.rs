@@ -1,0 +1,625 @@
+//! What a crash report carries besides its text (crash_report.rs): the system (graphics drivers, the desktop session,
+//! the machine, controllers), the game (how its last run ended, its last good run, the runner, its settings in Pogue,
+//! its package, the folders it's in) and its files (checked against the package's block map, and listed with their
+//! sizes and SHA-256), and its whole log, compressed. The user's home folder and name are taken out of everything.
+use crate::apps::App;
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, HashSet};
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+
+// ----------------------------------------------------------------------------------------------------- the home folder
+
+/// Text with the user's home folder written `~` and their name (in Wine's C:\users\<name>) `<user>`.
+pub fn scrub(s: &str) -> String {
+    let home = crate::paths::home().to_string_lossy().trim_end_matches('/').to_string();
+    let user = std::env::var("USER").ok().filter(|u| u.len() > 1)
+        .or_else(|| Path::new(&home).file_name().map(|n| n.to_string_lossy().to_string()))
+        .unwrap_or_default();
+    scrub_with(s, &home, &user)
+}
+
+fn scrub_with(s: &str, home: &str, user: &str) -> String {
+    let mut out = s.to_string();
+    if home.len() > 1 {
+        let back = home.replace('/', "\\");
+        for (from, to) in [(home.to_string(), "~".to_string()), (back.clone(), "~".into()), (back.replace('\\', "\\\\"), "~".into())] {
+            out = out.replace(&from, &to);
+        }
+    }
+    if !user.is_empty() {
+        for sep in ["\\", "\\\\", "/"] {
+            for u in [user.to_string(), user.to_lowercase()] {
+                for users in ["users", "Users"] {
+                    out = out.replace(&format!("{users}{sep}{u}"), &format!("{users}{sep}<user>"));
+                }
+            }
+        }
+    }
+    out
+}
+
+fn scrub_path(p: &Path) -> String {
+    scrub(&p.to_string_lossy())
+}
+
+// ------------------------------------------------------------------------------------------------------------ system
+
+fn read(p: &str) -> String {
+    std::fs::read_to_string(p).unwrap_or_default().trim().to_string()
+}
+
+fn env(k: &str) -> String {
+    std::env::var(k).unwrap_or_default()
+}
+
+fn output(cmd: &str, args: &[&str]) -> Option<String> {
+    let o = Command::new(cmd).args(args).stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
+    o.status.success().then(|| String::from_utf8_lossy(&o.stdout).to_string())
+}
+
+/// The OS's name (PRETTY_NAME).
+pub fn os_name() -> String {
+    std::fs::read_to_string("/etc/os-release").ok()
+        .and_then(|t| t.lines().find_map(|l| l.strip_prefix("PRETTY_NAME=").map(|s| s.trim_matches('"').to_string())))
+        .unwrap_or_default()
+}
+
+/// Each GPU vulkaninfo lists: its name, type, vendor, driver and Vulkan version.
+pub fn gpus() -> Vec<BTreeMap<String, String>> {
+    let Some(text) = output("vulkaninfo", &["--summary"]) else { return Vec::new() };
+    let mut out: Vec<BTreeMap<String, String>> = Vec::new();
+    let mut in_devices = false;
+    for line in text.lines() {
+        let t = line.trim();
+        if t.starts_with("Devices:") {
+            in_devices = true;
+            continue;
+        }
+        if !in_devices {
+            continue;
+        }
+        if t.starts_with("GPU") && t.ends_with(':') {
+            out.push(BTreeMap::new());
+        } else if let (Some(gpu), Some((k, v))) = (out.last_mut(), t.split_once('=')) {
+            let k = k.trim();
+            let keep = ["deviceName", "deviceType", "vendorID", "deviceID", "driverID", "driverName", "driverInfo", "driverVersion", "apiVersion"];
+            if keep.contains(&k) {
+                let v = v.trim().trim_start_matches("PHYSICAL_DEVICE_TYPE_").trim_start_matches("DRIVER_ID_");
+                gpu.insert(k.to_string(), v.to_string());
+            }
+        }
+    }
+    // llvmpipe (Mesa's software renderer) is listed on every machine: only worth saying when it's all there is
+    if out.iter().any(|g| g.get("deviceType").map(|t| t != "CPU").unwrap_or(true)) {
+        out.retain(|g| g.get("deviceType").map(|t| t != "CPU").unwrap_or(true));
+    }
+    out
+}
+
+/// A GPU's driver for people: "Mesa 26.2.4", "NVIDIA 620.73.04".
+pub fn driver_of(g: &BTreeMap<String, String>) -> String {
+    let name = g.get("driverName").cloned().unwrap_or_default();
+    let info = g.get("driverInfo").cloned().unwrap_or_default();
+    match (name.is_empty(), info.is_empty()) {
+        (_, true) => name,
+        (true, _) => info,
+        _ if info.contains("Mesa") => format!("{name} ({info})"),
+        _ => format!("{name} {info}"),
+    }
+}
+
+/// The display controllers lspci lists (when vulkaninfo isn't installed, or for the ones without a Vulkan driver).
+fn lspci() -> Vec<String> {
+    output("lspci", &[]).map(|t| t.lines().filter(|l| l.contains("VGA") || l.contains("3D controller") || l.contains("Display controller"))
+        .map(|l| l.split_once(' ').map(|(_, r)| r).unwrap_or(l).to_string()).collect()).unwrap_or_default()
+}
+
+/// Game controllers the kernel sees: input devices with a gamepad's south button (A).
+pub fn controllers() -> Vec<Value> {
+    let text = read("/proc/bus/input/devices");
+    let mut out = Vec::new();
+    for dev in text.split("\n\n") {
+        let mut name = String::new();
+        let mut ids = String::new();
+        let mut keys: Vec<u64> = Vec::new();
+        let mut virt = false;
+        for l in dev.lines() {
+            if let Some(n) = l.strip_prefix("N: Name=") {
+                name = n.trim_matches('"').to_string();
+            } else if let Some(i) = l.strip_prefix("I: ") {
+                let f: BTreeMap<&str, &str> = i.split_whitespace().filter_map(|p| p.split_once('=')).collect();
+                ids = format!("{}:{} (bus {})", f.get("Vendor").unwrap_or(&""), f.get("Product").unwrap_or(&""), f.get("Bus").unwrap_or(&""));
+            } else if let Some(k) = l.strip_prefix("B: KEY=") {
+                // 64-bit words, the highest first
+                keys = k.split_whitespace().rev().map(|w| u64::from_str_radix(w, 16).unwrap_or(0)).collect();
+            } else if let Some(s) = l.strip_prefix("S: Sysfs=") {
+                virt = s.contains("/virtual/");
+            }
+        }
+        let has = |code: usize| keys.get(code / 64).map(|w| w >> (code % 64) & 1 == 1).unwrap_or(false);
+        if has(0x130) && !name.is_empty() {
+            out.push(json!({ "name": name, "ids": ids, "virtual": virt }));
+        }
+    }
+    out
+}
+
+fn meminfo() -> BTreeMap<String, u64> {
+    read("/proc/meminfo").lines().filter_map(|l| {
+        let (k, v) = l.split_once(':')?;
+        Some((k.to_string(), v.split_whitespace().next()?.parse::<u64>().ok()? / 1024))
+    }).collect()
+}
+
+fn virtual_machine() -> String {
+    if let Some(v) = output("systemd-detect-virt", &[]) {
+        return v.trim().to_string();
+    }
+    let p = read("/sys/class/dmi/id/product_name").to_lowercase();
+    ["virtualbox", "vmware", "kvm", "qemu", "hyper-v", "virtual machine"].iter().find(|v| p.contains(*v)).map(|v| v.to_string())
+        .unwrap_or_else(|| "none".into())
+}
+
+/// The system: the OS, the machine, the graphics drivers, the desktop session, controllers.
+pub fn system() -> Value {
+    let gpus = gpus();
+    let mem = meminfo();
+    let cpu = read("/proc/cpuinfo").lines().find_map(|l| l.strip_prefix("model name").and_then(|r| r.split_once(':')).map(|(_, v)| v.trim().to_string()))
+        .unwrap_or_default();
+    let product = format!("{} {}", read("/sys/class/dmi/id/sys_vendor"), read("/sys/class/dmi/id/product_name")).trim().to_string();
+    // the library window runs on XWayland and keeps the Wayland display aside (main.rs): the session is Wayland still
+    let wayland = !env("WAYLAND_DISPLAY").is_empty() || !env("UWP_GUI_SAVED_WAYLAND_DISPLAY").is_empty();
+    let timezone = std::fs::read_link("/etc/localtime").ok().map(|p| p.to_string_lossy().split("zoneinfo/").last().unwrap_or("").to_string())
+        .filter(|s| !s.is_empty()).unwrap_or_else(|| read("/etc/timezone"));
+    let locale = [env("LC_ALL"), env("LANG")].into_iter().find(|s| !s.is_empty()).unwrap_or_default();
+    json!({
+        "os": os_name(),
+        "kernel": read("/proc/sys/kernel/osrelease"),
+        "machine": product,
+        "virtual_machine": virtual_machine(),
+        "cpu": cpu,
+        "cores": std::thread::available_parallelism().map(|n| n.get()).unwrap_or(0),
+        "ram_mb": mem.get("MemTotal"),
+        "ram_available_mb": mem.get("MemAvailable"),
+        "swap_mb": mem.get("SwapTotal"),
+        "gpus": gpus,
+        "display_controllers": lspci(),
+        "nvidia_kernel_driver": read("/proc/driver/nvidia/version").lines().next().unwrap_or("").to_string(),
+        "session_type": env("XDG_SESSION_TYPE"),
+        "wayland": wayland,
+        "x11": !env("DISPLAY").is_empty(),
+        "desktop": env("XDG_CURRENT_DESKTOP"),
+        "desktop_session": env("DESKTOP_SESSION"),
+        "gamescope": !env("GAMESCOPE_WAYLAND_DISPLAY").is_empty() || env("XDG_CURRENT_DESKTOP").eq_ignore_ascii_case("gamescope"),
+        "steam_deck": env("SteamDeck") == "1" || ["Jupiter", "Galileo"].contains(&read("/sys/class/dmi/id/product_name").as_str()),
+        "flatpak": Path::new("/.flatpak-info").exists(),
+        "locale": locale,
+        "timezone": timezone,
+        "controllers": controllers(),
+    })
+}
+
+// -------------------------------------------------------------------------------------------------------------- game
+
+/// The filesystem `p` is on: its type, mount options and free space.
+pub fn folder(p: &Path) -> Value {
+    let real = std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    let mut best: Option<(usize, Value)> = None;
+    for line in read("/proc/self/mountinfo").lines() {
+        let (left, right) = match line.split_once(" - ") { Some(x) => x, None => continue };
+        let l: Vec<&str> = left.split_whitespace().collect();
+        let r: Vec<&str> = right.split_whitespace().collect();
+        if l.len() < 6 || r.len() < 3 {
+            continue;
+        }
+        let mount = l[4].replace("\\040", " ");
+        if real.starts_with(&mount) && best.as_ref().map(|(n, _)| mount.len() >= *n).unwrap_or(true) {
+            best = Some((mount.len(), json!({ "fs": r[0], "mount_options": l[5], "fs_options": r[2] })));
+        }
+    }
+    let mut v = best.map(|(_, v)| v).unwrap_or_else(|| json!({}));
+    if let Ok(c) = std::ffi::CString::new(real.to_string_lossy().as_bytes()) {
+        let mut st: libc::statvfs = unsafe { std::mem::zeroed() };
+        if unsafe { libc::statvfs(c.as_ptr(), &mut st) } == 0 {
+            v["free_mb"] = json!(st.f_bavail as u64 * st.f_frsize as u64 / 1048576);
+            v["size_mb"] = json!(st.f_blocks as u64 * st.f_frsize as u64 / 1048576);
+        }
+    }
+    v["path"] = json!(scrub_path(p));
+    v["exists"] = json!(p.exists());
+    v
+}
+
+fn env_names(text: &str) -> Vec<String> {
+    text.lines().filter_map(|l| l.trim().trim_start_matches("export ").split_once('=').map(|(k, _)| k.trim().to_string()))
+        .filter(|k| !k.is_empty() && !k.starts_with('#')).collect()
+}
+
+fn runner(rt: &crate::runtime::Runtime) -> Value {
+    json!({
+        "kind": rt.kind.map(|k| k.key()).unwrap_or("own folder"),
+        "version": rt.wine_version().unwrap_or_default(),
+        "folder": scrub_path(&rt.dir),
+        "checkout": rt.dev.is_some(),
+        "gecko": rt.has_gecko(),
+        "has_32bit": rt.has_32bit(),
+    })
+}
+
+/// The app's manifest: its identity, the Windows it was made for, what it depends on, and whether the frameworks are here.
+fn package(app: &App) -> Value {
+    let Some(xml) = crate::assoc::manifest_xml(app).map(|x| crate::manifest::strip_comments(&x)) else { return json!({ "manifest": false }) };
+    let attr = |tag: &str, a: &str| crate::util::xml_attr(&xml, tag, a).unwrap_or_default();
+    let frameworks = crate::paths::uwp_data().join("frameworks");
+    let have: Vec<String> = std::fs::read_dir(&frameworks).into_iter().flatten().flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect();
+    let mut deps = Vec::new();
+    let mut rest = xml.as_str();
+    while let Some(i) = rest.find("<PackageDependency") {
+        rest = &rest[i..];
+        let end = rest.find('>').unwrap_or(rest.len());
+        let el = &rest[..end];
+        let get = |a: &str| el.split(&format!("{a}=\"")).nth(1).and_then(|r| r.split('"').next()).unwrap_or("").to_string();
+        let name = get("Name");
+        let here: Vec<&String> = have.iter().filter(|h| h.starts_with(&name)).collect();
+        deps.push(json!({ "name": name, "min_version": get("MinVersion"), "installed": here }));
+        rest = &rest[end..];
+    }
+    let dir = app.source.clone().unwrap_or_else(|| app.app_dir.clone());
+    json!({
+        "manifest": true,
+        "name": attr("Identity", "Name"),
+        "version": attr("Identity", "Version"),
+        "architecture": attr("Identity", "ProcessorArchitecture"),
+        "publisher": attr("Identity", "Publisher"),
+        "target": attr("TargetDeviceFamily", "Name"),
+        "min_windows": attr("TargetDeviceFamily", "MinVersion"),
+        "max_tested": attr("TargetDeviceFamily", "MaxVersionTested"),
+        "executable": attr("Application", "Executable"),
+        "entry_point": attr("Application", "EntryPoint"),
+        "dependencies": deps,
+        "signature": dir.join("AppxSignature.p7x").exists(),
+        "block_map": dir.join("AppxBlockMap.xml").exists(),
+        "kept_as_version": app.slot,
+    })
+}
+
+/// The game: how its last run ended, its last good run, the runner, its settings in Pogue, its package and folders.
+pub fn game(app: &App) -> Value {
+    let settings = crate::settings::Settings::load();
+    let rec = crate::play::record(&app.play_key());
+    let signal = rec.last_exit.filter(|e| *e > 128 && *e < 160).map(|e| e - 128);
+    let last_run = json!({
+        "exit": rec.last_exit,
+        "signal": signal,
+        "seconds": rec.last_seconds,
+        "backtrace": rec.last_crash.as_ref().map(|c| c.exists()).unwrap_or(false),
+        "stopped": rec.last_stopped,
+        "error": rec.last_error.as_deref().map(scrub),
+        "sessions": rec.sessions,
+        "play_seconds": rec.seconds,
+    });
+    let mut v = json!({
+        "id": crate::settings::State::load().game_ids.get(&app.id()).cloned().unwrap_or_default(),
+        "last_run": last_run,
+        "last_good": rec.last_good,
+    });
+    match &app.other {
+        None => {
+            let o = crate::apps::AppOptions::load_with_defaults(&app.settings_file, false, false);
+            v["kind"] = json!("uwp");
+            v["runner"] = runner(&crate::play::runner_for(&settings, app));
+            v["settings"] = json!({
+                "windowed": o.windowed, "mangohud": o.mangohud, "gamemode": o.gamemode, "dxvk_hud": o.dxvk_hud,
+                "offline": o.offline, "block_net": o.block_net, "runner": o.runner.map(|k| k.key()), "exe": o.exe,
+                "env": env_names(&o.extra), "addons_added": o.dlc.lines().filter(|l| !l.trim().is_empty()).count(),
+                "addons_off": o.dlc_off.len(), "own_prefix": app.own_prefix,
+            });
+            v["package"] = package(app);
+            v["folder"] = folder(app.source.as_deref().unwrap_or(&app.app_dir));
+            v["prefix"] = folder(&app.prefix);
+        }
+        Some(g) => {
+            v["kind"] = json!(g.label());
+            if let Some(w) = g.is_windows().then(|| crate::wingames::load(g.native_id())).flatten() {
+                v["runner"] = match w.runner {
+                    crate::wingames::Runner::Umu => json!({ "kind": "umu-run (Proton)" }),
+                    crate::wingames::Runner::WinePogue => runner(&crate::runtime::Runtime::current(&settings)),
+                };
+                v["settings"] = json!({
+                    "mangohud": w.mangohud, "gamemode": w.gamemode, "dxvk_hud": w.dxvk_hud, "env": env_names(&w.env),
+                    "program": scrub_path(&w.exe), "arguments": scrub(&w.args), "workdir": w.workdir.as_deref().map(scrub_path),
+                    "type": w.kind().label(), "program_type": format!("{:?}", crate::peicon::kind(&w.exe)),
+                });
+                v["prefix"] = folder(&w.prefix);
+            }
+            if let Some(d) = &g.dir {
+                v["folder"] = folder(d);
+            }
+        }
+    }
+    v
+}
+
+// ------------------------------------------------------------------------------------------------------------- files
+
+const LISTED: [&str; 5] = ["dll", "exe", "winmd", "xml", "json"];
+const MAX_LISTED: usize = 2000;
+const MAX_HASHED: u64 = 2 << 30;
+const MAX_NAMED: usize = 200;
+
+/// A file the package's block map lists: its size, the SHA-256 of each 64 KB block, and whether those are of its
+/// encrypted form (an .eappx's: only its size can be checked).
+#[derive(Debug, PartialEq)]
+struct Mapped {
+    size: u64,
+    blocks: Vec<String>,
+    encrypted: bool,
+}
+
+/// The files the package's block map lists, by path (as Windows writes it, lowercased). Its elements may have a namespace
+/// prefix (`<b2:File>`).
+fn block_map(xml: &str) -> BTreeMap<String, Mapped> {
+    let mut out = BTreeMap::new();
+    let attr = |el: &str, a: &str| el.split(&format!(" {a}=\"")).nth(1).and_then(|r| r.split('"').next()).map(unescape);
+    let mut current: Option<(String, Mapped)> = None;
+    let mut rest = xml;
+    while let Some(i) = rest.find('<') {
+        rest = &rest[i + 1..];
+        let Some(end) = rest.find('>') else { break };
+        let el = &rest[..end];
+        rest = &rest[end + 1..];
+        let closing = el.starts_with('/');
+        let name = el.trim_start_matches('/').split(|c: char| c.is_whitespace() || c == '/').next().unwrap_or("");
+        let local = name.rsplit(':').next().unwrap_or(name);
+        let el = format!(" {}", el.split_once(char::is_whitespace).map(|(_, r)| r).unwrap_or(""));
+        match (local, closing) {
+            ("File", false) => {
+                if let Some((n, m)) = current.take() {
+                    out.insert(n, m);
+                }
+                if let (Some(n), Some(size)) = (attr(&el, "Name"), attr(&el, "Size").and_then(|s| s.parse().ok())) {
+                    let m = Mapped { size, blocks: Vec::new(), encrypted: attr(&el, "Encrypted").map(|e| e == "true").unwrap_or(false) };
+                    current = Some((n.replace('/', "\\").to_lowercase(), m));
+                }
+            }
+            ("File", true) => {
+                if let Some((n, m)) = current.take() {
+                    out.insert(n, m);
+                }
+            }
+            ("Block", false) => {
+                if let (Some((_, m)), Some(h)) = (current.as_mut(), attr(&el, "Hash")) {
+                    m.blocks.push(h);
+                }
+            }
+            _ => {}
+        }
+    }
+    if let Some((n, m)) = current {
+        out.insert(n, m);
+    }
+    out
+}
+
+fn unescape(s: &str) -> String {
+    s.replace("&apos;", "'").replace("&quot;", "\"").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+}
+
+/// The whole file's SHA-256 (hex) and each 64 KB block's (base64, as block maps write them).
+fn hash_file(p: &Path) -> Option<(String, Vec<String>)> {
+    use std::io::Read;
+    let mut f = std::fs::File::open(p).ok()?;
+    let mut whole = Sha256::new();
+    let mut blocks = Vec::new();
+    let mut buf = vec![0u8; 65536];
+    loop {
+        let mut n = 0;
+        while n < buf.len() {
+            match f.read(&mut buf[n..]) {
+                Ok(0) => break,
+                Ok(k) => n += k,
+                Err(_) => return None,
+            }
+        }
+        if n == 0 {
+            break;
+        }
+        whole.update(&buf[..n]);
+        blocks.push(base64(&Sha256::digest(&buf[..n])));
+        if n < buf.len() {
+            break;
+        }
+    }
+    Some((hex(&whole.finalize()), blocks))
+}
+
+fn hex(b: &[u8]) -> String {
+    b.iter().map(|x| format!("{x:02x}")).collect()
+}
+
+pub fn base64(data: &[u8]) -> String {
+    const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
+    for c in data.chunks(3) {
+        let n = (c[0] as u32) << 16 | (*c.get(1).unwrap_or(&0) as u32) << 8 | *c.get(2).unwrap_or(&0) as u32;
+        out.push(T[(n >> 18) as usize & 63] as char);
+        out.push(T[(n >> 12) as usize & 63] as char);
+        out.push(if c.len() > 1 { T[(n >> 6) as usize & 63] as char } else { '=' });
+        out.push(if c.len() > 2 { T[n as usize & 63] as char } else { '=' });
+    }
+    out
+}
+
+/// Every file under `dir` (not following links), as paths relative to it, Windows style.
+fn walk(dir: &Path) -> Vec<(String, PathBuf, u64)> {
+    let mut out = Vec::new();
+    let mut stack = vec![dir.to_path_buf()];
+    while let Some(d) = stack.pop() {
+        let Ok(rd) = std::fs::read_dir(&d) else { continue };
+        for e in rd.flatten() {
+            let Ok(ft) = e.file_type() else { continue };
+            let p = e.path();
+            if ft.is_dir() {
+                stack.push(p);
+            } else if ft.is_file() {
+                let rel = p.strip_prefix(dir).unwrap_or(&p).to_string_lossy().replace('/', "\\");
+                out.push((rel, p.clone(), e.metadata().map(|m| m.len()).unwrap_or(0)));
+            }
+            if out.len() > 200_000 {
+                return out;
+            }
+        }
+    }
+    out.sort();
+    out
+}
+
+/// The game's files: for a UWP app, checked against its block map (every file there, each one's size; the programs,
+/// libraries and data files block by block), with what was changed, is missing or was added; and the programs,
+/// libraries and data files listed with their sizes and SHA-256. Other launchers' games aren't looked at.
+pub fn files(app: &App) -> Value {
+    let dir = match &app.other {
+        None => app.source.clone().unwrap_or_else(|| app.app_dir.clone()),
+        Some(g) if g.is_windows() => match &g.dir {
+            Some(d) => d.clone(),
+            None => return json!({ "status": "not checked" }),
+        },
+        Some(_) => return json!({ "status": "not checked" }),
+    };
+    // a Windows game installed straight into a home folder or the root: far too much to look through
+    if dir.components().count() <= 3 || dir == crate::paths::home() {
+        return json!({ "status": "not checked", "root": scrub_path(&dir) });
+    }
+    let map = std::fs::read_to_string(dir.join("AppxBlockMap.xml")).ok().map(|x| block_map(&x));
+    let all = walk(&dir);
+    let present: HashSet<String> = all.iter().map(|(r, _, _)| r.to_lowercase()).collect();
+    let (mut changed, mut added, mut list) = (Vec::new(), Vec::new(), Vec::new());
+    let (mut hashed, mut truncated) = (0u64, false);
+    for (rel, path, size) in &all {
+        let lower = rel.to_lowercase();
+        let listed = path.extension().map(|e| LISTED.iter().any(|x| e.eq_ignore_ascii_case(x))).unwrap_or(false);
+        let expected = map.as_ref().and_then(|m| m.get(&lower));
+        // the package's own signature files aren't in its block map
+        let own = ["appxblockmap.xml", "appxsignature.p7x", "[content_types].xml"].contains(&lower.as_str()) || lower.starts_with("appxmetadata\\");
+        if let Some(Mapped { size: want, .. }) = expected {
+            if want != size {
+                changed.push(json!({ "name": rel, "why": format!("size {size}, the block map says {want}") }));
+            }
+        } else if map.is_some() && listed && !own {
+            added.push(rel.clone());
+        }
+        if !listed {
+            continue;
+        }
+        if list.len() >= MAX_LISTED || hashed + size > MAX_HASHED {
+            truncated = true;
+            continue;
+        }
+        hashed += size;
+        let Some((sha, blocks)) = hash_file(path) else { continue };
+        if let Some(m) = expected {
+            if m.size == *size && !m.encrypted && !m.blocks.is_empty() && m.blocks != blocks {
+                changed.push(json!({ "name": rel, "why": "its contents differ from the block map" }));
+            }
+        }
+        list.push(json!({ "name": rel, "size": size, "sha256": sha }));
+    }
+    let missing: Vec<&String> = map.as_ref().map(|m| m.keys().filter(|k| !present.contains(*k)).collect()).unwrap_or_default();
+    let status = match &map {
+        None if app.other.is_none() => "no block map",
+        None => "no block map (not a package)",
+        Some(_) if changed.is_empty() && missing.is_empty() && added.is_empty() => "unchanged",
+        Some(_) => "changed",
+    };
+    json!({
+        "status": status,
+        "root": scrub_path(&dir),
+        "signature": dir.join("AppxSignature.p7x").exists(),
+        "files_in_folder": all.len(),
+        "files_in_block_map": map.as_ref().map(|m| m.len()),
+        // an .eappx's block map hashes the encrypted files: only their sizes were compared
+        "encrypted_block_map": map.as_ref().map(|m| m.values().any(|f| f.encrypted)),
+        "changed_count": changed.len(), "missing_count": missing.len(), "added_count": added.len(),
+        "changed": changed.into_iter().take(MAX_NAMED).collect::<Vec<_>>(),
+        "missing": missing.into_iter().take(MAX_NAMED).collect::<Vec<_>>(),
+        "added": added.into_iter().take(MAX_NAMED).collect::<Vec<_>>(),
+        "list": list,
+        "list_truncated": truncated,
+    })
+}
+
+// --------------------------------------------------------------------------------------------------------------- log
+
+/// The log, home folder taken out, gzip-compressed and in base64, cut to its first `head` and last `tail` bytes when it's
+/// longer (with a line saying how much was cut): (the base64, its size before compressing, whether it was cut).
+pub fn log_gz(log: &Path, head: usize, tail: usize) -> Option<(String, usize, bool)> {
+    use std::io::Write;
+    let data = std::fs::read(log).ok()?;
+    let cut = data.len() > head + tail;
+    let text = if cut {
+        let a = String::from_utf8_lossy(&data[..head]);
+        let b = String::from_utf8_lossy(&data[data.len() - tail..]);
+        format!("{a}\n\n[... {} MB of the log cut here ...]\n\n{b}", (data.len() - head - tail) / 1048576)
+    } else {
+        String::from_utf8_lossy(&data).to_string()
+    };
+    let text = scrub(&text);
+    let mut gz = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+    gz.write_all(text.as_bytes()).ok()?;
+    Some((base64(&gz.finish().ok()?), data.len(), cut))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn home_and_name_taken_out() {
+        let s = "Z:\\home\\geoff\\Games\\x.exe /home/geoff/.local/share/pogue C:\\users\\geoff\\AppData C:\\\\users\\\\geoff";
+        assert_eq!(scrub_with(s, "/home/geoff", "geoff"), "Z:~\\Games\\x.exe ~/.local/share/pogue C:\\users\\<user>\\AppData C:\\\\users\\\\<user>");
+    }
+
+    #[test]
+    fn base64_like_block_maps() {
+        assert_eq!(base64(b""), "");
+        assert_eq!(base64(b"f"), "Zg==");
+        assert_eq!(base64(b"foobar"), "Zm9vYmFy");
+        // the SHA-256 of an empty block, as AppxBlockMap.xml writes hashes
+        assert_eq!(base64(&Sha256::digest(b"")), "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=");
+    }
+
+    #[test]
+    fn block_maps_read() {
+        let xml = r#"<BlockMap HashMethod="x"><File Name="Bin\Game.exe" Size="70000" LfhSize="40"><Block Hash="AAA=" Size="100"/><Block Hash="BBB="/></File><File Name="empty.txt" Size="0" LfhSize="39"/><File Name="a &amp; b.dll" Size="5" LfhSize="1"><Block Hash="CCC="/></File></BlockMap>"#;
+        let m = block_map(xml);
+        assert_eq!(m["bin\\game.exe"], Mapped { size: 70000, blocks: vec!["AAA=".into(), "BBB=".into()], encrypted: false });
+        assert_eq!(m["empty.txt"], Mapped { size: 0, blocks: vec![], encrypted: false });
+        assert_eq!(m["a & b.dll"].blocks, vec!["CCC=".to_string()]);
+        // an .eappx's, with a namespace prefix
+        let m = block_map(r#"<b2:BlockMap><b2:File Name="x.dll" Id="1" Size="3" Encrypted="true"><b2:Block Hash="Q="/></b2:File></b2:BlockMap>"#);
+        assert_eq!(m["x.dll"], Mapped { size: 3, blocks: vec!["Q=".into()], encrypted: true });
+    }
+
+    #[test]
+    fn files_checked_against_the_block_map() {
+        let dir = std::env::temp_dir().join(format!("pogue-diag-{}", std::process::id())).join("pkg");
+        std::fs::create_dir_all(dir.join("Bin")).unwrap();
+        std::fs::write(dir.join("Bin/Game.exe"), b"good").unwrap();
+        std::fs::write(dir.join("data.xml"), b"<x/>").unwrap();
+        std::fs::write(dir.join("crack.dll"), b"bad").unwrap();
+        let block = |d: &[u8]| base64(&Sha256::digest(d));
+        std::fs::write(dir.join("AppxBlockMap.xml"), format!(
+            r#"<BlockMap><File Name="Bin\Game.exe" Size="4"><Block Hash="{}"/></File><File Name="data.xml" Size="4"><Block Hash="{}"/></File><File Name="gone.pak" Size="9"><Block Hash="x"/></File></BlockMap>"#,
+            block(b"good"), block(b"<y/>"))).unwrap();
+        let app = App { source: Some(dir.clone()), ..Default::default() };
+        let f = files(&app);
+        assert_eq!(f["status"], "changed");
+        assert_eq!(f["changed"][0]["name"], "data.xml");
+        assert_eq!(f["missing"][0], "gone.pak");
+        assert_eq!(f["added"][0], "crack.dll");
+        assert_eq!(f["list"].as_array().unwrap().len(), 4);
+        std::fs::remove_dir_all(dir.parent().unwrap()).unwrap();
+    }
+}

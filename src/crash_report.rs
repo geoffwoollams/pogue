@@ -2,6 +2,7 @@
 //! sends it to Pogue's crash report collector. Sending happens on a thread of its own, and whatever goes wrong with it
 //! (no network, a TLS error, 403, 404, a server error, a timeout) is ignored: nothing about it is ever shown.
 use crate::apps::App;
+use crate::diag;
 use std::path::Path;
 
 /// Where "Submit Report" sends crash reports: a POST of JSON (see `submit`).
@@ -13,47 +14,74 @@ fn tail(p: &Path, n: usize) -> String {
     l[l.len().saturating_sub(n)..].join("\n")
 }
 
-fn os_name() -> String {
-    std::fs::read_to_string("/etc/os-release").ok()
-        .and_then(|t| t.lines().find_map(|l| l.strip_prefix("PRETTY_NAME=").map(|s| s.trim_matches('"').to_string())))
-        .unwrap_or_default()
-}
-
-fn gpu() -> String {
-    std::process::Command::new("vulkaninfo").arg("--summary").stdin(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null()).output().ok()
-        .map(|o| String::from_utf8_lossy(&o.stdout).lines().filter(|l| l.contains("deviceName") || l.contains("driverInfo"))
-            .map(|l| l.trim().to_string()).collect::<Vec<_>>().join("; "))
-        .unwrap_or_default()
-}
-
 /// The report on `app`'s run whose log is `log`: the versions, the system, the end of the log and, after a crash, of
-/// its backtrace (the log's `.crash.txt`).
+/// its backtrace (the log's `.crash.txt`). What "Copy problem report" copies; a submitted report sends the details
+/// (diag.rs) and the whole log besides.
 pub fn text(app: &App, wine: &str, log: &Path) -> String {
-    let mut r = format!("App: {} ({}) {}{}\nPogue {}, wine-pogue {wine}\nSystem: {}\nGPU: {}\n\nEnd of {}:\n```\n{}\n```\n",
+    let gpus = diag::gpus();
+    let gpu = gpus.iter().map(|g| format!("{} ({})", g.get("deviceName").cloned().unwrap_or_default(), diag::driver_of(g)))
+        .collect::<Vec<_>>().join("; ");
+    let session = match (std::env::var("XDG_SESSION_TYPE").unwrap_or_default(), std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_default()) {
+        (t, d) if d.is_empty() => t,
+        (t, d) => format!("{t}, {d}"),
+    };
+    let mut r = format!("App: {} ({}) {}{}\nPogue {}, wine-pogue {wine}\nSystem: {}\nGPU: {}\nSession: {}\n\nEnd of {}:\n```\n{}\n```\n",
                         app.title(), app.name, app.version.as_deref().unwrap_or("?"),
                         app.slot.as_ref().map(|s| format!(" (slot {s})")).unwrap_or_default(),
-                        crate::selfinstall::VERSION, os_name(), gpu(),
+                        crate::selfinstall::VERSION, diag::os_name(), gpu, session,
                         log.file_name().unwrap_or_default().to_string_lossy(), tail(log, 200));
     let crash = log.with_extension("crash.txt");
     if crash.exists() {
-        r += &format!("\nCrash backtrace:\n```\n{}\n```\n", tail(&crash, 120));
+        r += &format!("\nCrash backtrace:\n```\n{}\n```\n", tail(&crash, 400));
     }
-    r
+    diag::scrub(&r)
 }
 
-/// What a submitted report carries, besides its text.
-fn body(app: &App, wine: &str, report: &str) -> serde_json::Value {
-    serde_json::json!({
+/// The JSON a report is sent as is kept under this (the collector takes 4 MB): a long log is cut harder until it fits.
+const MAX_BODY: usize = 3_800_000;
+
+/// The report's version: 2 adds system, game, files and log_gz to the fields of 1.
+const REPORT_VERSION: u32 = 2;
+
+/// What a submitted report carries: its text, the details (diag.rs) and the whole log, compressed.
+fn body(app: &App, wine: &str, report: &str, log: &Path) -> serde_json::Value {
+    let mut b = serde_json::json!({
+        "report_version": REPORT_VERSION,
         "pogue": crate::selfinstall::VERSION,
         "wine_pogue": wine,
         "app": app.title(),
         "package": app.name,
         "app_version": app.version.clone().unwrap_or_default(),
         "slot": app.slot.clone().unwrap_or_default(),
-        "os": os_name(),
+        "os": diag::os_name(),
         "report": report,
-    })
+        "system": diag::system(),
+        "game": diag::game(app),
+        "files": diag::files(app),
+    });
+    let base = serde_json::to_vec(&b).map(|v| v.len()).unwrap_or(0);
+    // the first megabyte and the last 7 of a long log; less while it doesn't fit
+    for (head, tail) in [(1 << 20, 7 << 20), (512 << 10, 3 << 20), (256 << 10, 1 << 20), (128 << 10, 256 << 10)] {
+        if let Some((gz, size, cut)) = diag::log_gz(log, head, tail) {
+            if base + gz.len() < MAX_BODY {
+                b["log_gz"] = gz.into();
+                b["log_bytes"] = size.into();
+                b["log_cut"] = cut.into();
+                break;
+            }
+        }
+    }
+    b
+}
+
+/// For testing (--test-report): what a report on `app` sends, without the log itself (only its compressed size).
+pub fn preview(app: &App, wine: &str, log: &Path) -> serde_json::Value {
+    let mut b = body(app, wine, &text(app, wine, log), log);
+    // POGUE_TEST_REPORT_FULL=1 keeps the log, to send the body to a test receiver
+    if let Some(gz) = b.get("log_gz").and_then(|v| v.as_str()).map(str::len).filter(|_| std::env::var_os("POGUE_TEST_REPORT_FULL").is_none()) {
+        b["log_gz"] = format!("<{gz} bytes of base64>").into();
+    }
+    b
 }
 
 /// Send the report on `app`'s run (its log `log`) in the background. Its outcome is ignored; the handle lets a caller
@@ -62,13 +90,14 @@ pub fn submit(app: &App, wine: &str, log: &Path) -> std::thread::JoinHandle<()> 
     let (app, wine, log) = (app.clone(), wine.to_string(), log.to_path_buf());
     std::thread::spawn(move || {
         let report = text(&app, &wine, &log);
+        let body = body(&app, &wine, &report, &log);
         let agent = ureq::AgentBuilder::new()
             .timeout_connect(std::time::Duration::from_secs(10))
             .timeout(std::time::Duration::from_secs(20))
             .user_agent(concat!("pogue/", env!("CARGO_PKG_VERSION")))
             .try_proxy_from_env(true)
             .build();
-        let _ = agent.post(URL).send_json(body(&app, &wine, &report));
+        let _ = agent.post(URL).send_json(body);
     })
 }
 
@@ -86,9 +115,12 @@ mod tests {
         std::fs::write(&log, "line\n").unwrap();
         let t = text(&app, "12.0-rc1-pogue13", &log);
         assert!(t.contains("wine-pogue 12.0-rc1-pogue13") && t.contains("line"));
-        let b = body(&app, "12.0-rc1-pogue13", &t);
+        let b = body(&app, "12.0-rc1-pogue13", &t, &log);
         assert_eq!(b["wine_pogue"], "12.0-rc1-pogue13");
         assert_eq!(b["report"], t.as_str());
+        assert_eq!(b["report_version"], 2);
+        assert_eq!(b["log_bytes"], 5);
+        assert!(b["system"]["kernel"].is_string() && b["game"]["last_run"].is_object());
         let agent = ureq::AgentBuilder::new().timeout(std::time::Duration::from_secs(2)).build();
         assert!(agent.post("http://127.0.0.1:9/pogue_crash_report.php").send_json(b).is_err());
         std::fs::remove_dir_all(&dir).unwrap();

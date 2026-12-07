@@ -27,6 +27,29 @@ pub struct Record {
     pub last_crash: Option<PathBuf>,
     pub last_error: Option<String>,
     pub last_stopped: bool,
+    /// How long the last run lasted.
+    pub last_seconds: u64,
+    /// The last run that ended well (closed by itself without an error, or stopped, or played a while), for crash
+    /// reports: a crash after one on another version points at what changed.
+    pub last_good: Option<GoodRun>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+pub struct GoodRun {
+    /// When it started (seconds since 1970), and how long it ran.
+    pub at: u64,
+    pub seconds: u64,
+    pub pogue: String,
+    /// The runner's release tag (or what its Wine says, for a folder of the user's own).
+    pub wine: String,
+}
+
+/// The version of the Wine whose wineserver is `ws` (a runner's bin/wineserver): its release tag.
+fn wine_of(ws: &std::path::Path) -> String {
+    let root = ws.parent().and_then(|b| b.parent());
+    root.and_then(|r| std::fs::read_to_string(r.join("INSTALLED_TAG")).ok()).map(|s| s.trim().to_string()).filter(|s| !s.is_empty())
+        .or_else(|| root.map(|r| format!("own folder {}", r.display())))
+        .unwrap_or_default()
 }
 
 fn record_path(key: &str) -> PathBuf {
@@ -190,6 +213,7 @@ pub fn force_stop(key: &str) {
         r.sessions += 1;
     }
     r.last_exit = Some(128 + libc::SIGKILL);
+    r.last_seconds = if m.start > 0 { util::now().saturating_sub(m.start) } else { 0 };
     r.last_crash = None;
     r.last_error = None;
     r.last_stopped = true;
@@ -284,6 +308,13 @@ impl Session {
     pub fn finish(self, exit: i32, stopped: bool, log: Option<PathBuf>, crash: Option<PathBuf>, error: Option<String>) -> Outcome {
         let seconds = util::now().saturating_sub(self.start);
         let mut r = record(&self.key);
+        // a run that ended well: closed by itself without an error or a backtrace (or stopped, or played a while
+        // before it went wrong)
+        if crash.is_none() && error.is_none() && (exit == 0 || stopped || seconds >= 120) {
+            let wine = read_marker(&self.key).and_then(|m| m.wineserver).map(|w| wine_of(&w)).unwrap_or_default();
+            r.last_good = Some(GoodRun { at: self.start, seconds, pogue: crate::selfinstall::VERSION.to_string(), wine });
+        }
+        r.last_seconds = seconds;
         r.seconds += seconds;
         r.last_played = self.start;
         r.sessions += 1;
@@ -306,6 +337,7 @@ impl Session {
     pub fn failed(self, exit: i32, error: String, log: Option<PathBuf>) -> Outcome {
         let mut r = record(&self.key);
         r.last_exit = Some(exit);
+        r.last_seconds = 0;
         r.last_log = log.clone();
         r.last_crash = None;
         r.last_error = Some(error.clone());
