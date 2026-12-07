@@ -201,6 +201,24 @@ mod tests {
     use super::*;
 
     #[test]
+    fn manifest_paths_ignore_case() {
+        let d = std::env::temp_dir().join(format!("pogue-ci-{}", std::process::id()));
+        std::fs::create_dir_all(d.join("real/bin")).unwrap();
+        std::fs::write(d.join("real/bin/forzamotorsport7.exe"), b"MZ").unwrap();
+        std::fs::write(d.join("real/Game.exe"), b"MZ").unwrap();
+        // a package linked into the prefix file by file, as wine-pogue sets one up from its folder
+        std::fs::create_dir_all(d.join("pkg")).unwrap();
+        std::os::unix::fs::symlink(d.join("real/bin"), d.join("pkg/bin")).unwrap();
+        std::os::unix::fs::symlink(d.join("real/Game.exe"), d.join("pkg/Game.exe")).unwrap();
+        let pkg = d.join("pkg");
+        assert_eq!(find_case_insensitive(&pkg, "Bin\\ForzaMotorsport7.exe"), Some(pkg.join("bin/forzamotorsport7.exe")));
+        assert_eq!(find_case_insensitive(&pkg, "Game.exe"), Some(pkg.join("Game.exe")));
+        assert_eq!(find_case_insensitive(&pkg, "Other.exe"), None);
+        assert_eq!(find_exes(&pkg, 2), vec!["bin\\forzamotorsport7.exe".to_string(), "Game.exe".to_string()]);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
     fn sizes() {
         assert_eq!(human_size(512), "512 B");
         assert_eq!(human_size(1_500_000), "1.5 MB");
@@ -256,15 +274,33 @@ pub fn default_gamertag() -> String {
 
 /// The Windows programs in a folder and its subfolders (to `depth`), as paths inside it the way Windows writes them
 /// (`Bin\Game.exe`), sorted.
+/// `root` joined with a path from a manifest (`\\` or `/` between its parts), each part matched regardless of case as
+/// Windows and Wine do: a manifest's ForzaMotorsport7.exe is the package's forzamotorsport7.exe. None if a part isn't
+/// there in any case.
+pub fn find_case_insensitive(root: &std::path::Path, relative: &str) -> Option<std::path::PathBuf> {
+    let mut path = root.to_path_buf();
+    for part in relative.split(['\\', '/']).filter(|p| !p.is_empty() && *p != ".") {
+        let exact = path.join(part);
+        if exact.exists() {
+            path = exact;
+            continue;
+        }
+        let found = std::fs::read_dir(&path).ok()?.flatten()
+            .find(|e| e.file_name().to_string_lossy().eq_ignore_ascii_case(part))?;
+        path = found.path();
+    }
+    Some(path)
+}
+
 pub fn find_exes(dir: &std::path::Path, depth: usize) -> Vec<String> {
     fn walk(base: &std::path::Path, dir: &std::path::Path, depth: usize, out: &mut Vec<String>) {
         let Ok(rd) = std::fs::read_dir(dir) else { return };
         for e in rd.flatten() {
             let p = e.path();
-            let Ok(ft) = e.file_type() else { continue };
-            if ft.is_dir() && depth > 0 {
+            // followed through symlinks: a package set up from its folder is linked into the prefix file by file
+            if p.is_dir() && depth > 0 {
                 walk(base, &p, depth - 1, out);
-            } else if ft.is_file() && p.extension().is_some_and(|x| x.eq_ignore_ascii_case("exe")) {
+            } else if p.is_file() && p.extension().is_some_and(|x| x.eq_ignore_ascii_case("exe")) {
                 if let Ok(rel) = p.strip_prefix(base) {
                     out.push(rel.to_string_lossy().replace('/', "\\"));
                 }
