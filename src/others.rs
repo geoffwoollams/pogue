@@ -670,6 +670,13 @@ pub fn scan(shown: &[String]) -> Vec<Game> {
     out
 }
 
+/// How many games each launcher has installed here, for those with any (the first start's choice of what to show).
+pub fn launcher_counts() -> Vec<(Source, usize)> {
+    let mut todo = Vec::new();
+    [(Source::Steam, scan_steam()), (Source::Lutris, scan_lutris()), (Source::Heroic, scan_heroic(&mut todo)), (Source::Bottles, scan_bottles())]
+        .into_iter().map(|(s, g)| (s, g.len())).filter(|x| x.1 > 0).collect()
+}
+
 /// One game by its id (for `--run`), whether or not its launcher is shown in the library.
 pub fn find(id: &str) -> Option<Game> {
     let mut todo = Vec::new();
