@@ -13,8 +13,53 @@ pub(super) fn veil(dark: bool) -> Color32 {
 }
 
 impl Gui {
+    /// Fold the sidebar away, or bring it back (remembered).
+    pub(super) fn toggle_sidebar(&mut self) {
+        self.settings.sidebar_hidden = !self.settings.sidebar_hidden;
+        self.settings.save();
+    }
+
+    /// A thin button on the sidebar's left edge (on the window's right edge while the sidebar is folded away): ">" folds
+    /// it away, "<" brings it back. Drawn over both, after them.
+    pub(super) fn sidebar_toggle(&mut self, ctx: &egui::Context) {
+        if self.selected_app().is_none() {
+            return;
+        }
+        let hidden = self.settings.sidebar_hidden;
+        let edge = match self.sidebar_left {
+            Some(x) if !hidden => x,
+            _ => self.content_rect.right(),
+        };
+        let size = egui::vec2(14.0, 52.0);
+        // across the edge while the sidebar shows (mostly on the library's side, clear of the sidebar's text); against
+        // the window's edge while it's folded away
+        let left = if hidden { edge - size.x } else { edge - size.x + 4.0 };
+        let rect = egui::Rect::from_min_size(egui::pos2(left, self.content_rect.center().y - size.y / 2.0), size);
+        egui::Area::new(egui::Id::new("sidebar-toggle")).order(egui::Order::Foreground).fixed_pos(rect.min).show(ctx, |ui| {
+            let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click());
+            let resp = resp.on_hover_text(if hidden { "Show the sidebar (Ctrl+B)" } else { "Hide the sidebar (Ctrl+B)" });
+            let hot = ui.ctx().animate_bool_with_time(resp.id, resp.hovered() || resp.has_focus(), 0.12);
+            let radius = egui::CornerRadius { nw: 5, sw: 5, ne: if hidden { 0 } else { 5 }, se: if hidden { 0 } else { 5 } };
+            ui.painter().rect_filled(rect, radius, super::tint::mix(Color32::from_gray(22), Color32::from_gray(70), hot).gamma_multiply(0.85));
+            ui.painter().rect_stroke(rect, radius, egui::Stroke::new(1.0, Color32::from_white_alpha((40.0 + 60.0 * hot) as u8)), egui::StrokeKind::Inside);
+            // the chevron: > folds the sidebar away to the right, < brings it back
+            let c = rect.center();
+            let (w, h) = (3.0, 6.0);
+            let dir = if hidden { -1.0 } else { 1.0 };
+            let stroke = egui::Stroke::new(1.8, Color32::from_white_alpha((190.0 + 65.0 * hot) as u8));
+            ui.painter().line_segment([c + egui::vec2(-w * dir, -h), c + egui::vec2(w * dir, 0.0)], stroke);
+            ui.painter().line_segment([c + egui::vec2(w * dir, 0.0), c + egui::vec2(-w * dir, h)], stroke);
+            if resp.clicked() {
+                self.toggle_sidebar();
+            }
+        });
+    }
+
     pub(super) fn sidebar(&mut self, ctx: &egui::Context) {
         self.sidebar_left = None;
+        if self.settings.sidebar_hidden {
+            return;
+        }
         let Some(app) = self.selected_app().cloned() else { return };
         let frame = egui::Frame::side_top_panel(&ctx.style()).fill(Color32::TRANSPARENT);
         egui::SidePanel::right("sidebar").frame(frame).show_separator_line(false).resizable(true).default_width(350.0)

@@ -79,6 +79,8 @@ pub struct Settings {
     pub permissions_open: bool,
     /// The sidebar's Add-ons (DLC) section open.
     pub addons_open: bool,
+    /// The sidebar folded away (the toggle on its edge, or Ctrl+B): the library takes the whole width.
+    pub sidebar_hidden: bool,
     /// Launchers whose games are shown in the library ("steam", "lutris", "heroic", "bottles"): none until chosen.
     pub sources_on: Vec<String>,
     /// The player name games see (WINE_UWP_GAMERTAG): empty for wine-pogue's own (the first name of the account).
@@ -190,6 +192,7 @@ impl Default for Settings {
             launchers_open: false,
             permissions_open: false,
             addons_open: true,
+            sidebar_hidden: false,
             sources_on: Vec::new(),
             gamertag: String::new(),
             gamerpic: None,

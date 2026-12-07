@@ -225,6 +225,9 @@ impl Gui {
         if self.updating() || self.frames <= 5 {
             return;
         }
+        if ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, Key::B)) {
+            self.toggle_sidebar();
+        }
         // the grid's zoom: Ctrl with - and + (or =) and 0, Ctrl with the mouse wheel, a controller's shoulder buttons
         let pad_zoom = std::mem::take(&mut self.pad_zoom);
         if matches!(self.dialog, Some(super::dialogs::Dialog::Settings { .. })) {
