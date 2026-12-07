@@ -27,8 +27,8 @@ pub enum Dialog {
     Rename { name: String, text: String },
     /// `section`: the one shown (SECTIONS).
     Settings { custom: String, use_custom: bool, section: usize },
-    /// Pogue's first start: install it (and make wine-pogue the desktop's Wine, if `wine`).
-    SelfInstall { wine: bool },
+    /// Pogue's first start, once it has installed itself: what to show and how to run (welcome.rs).
+    Welcome(Box<super::welcome::WelcomeForm>),
     SelfUpdate(crate::github::Release),
     ConfirmRemoveSelf,
     /// A game that would show web pages, offered the runner with Wine Gecko (once: it's remembered as asked).
@@ -291,27 +291,7 @@ impl Gui {
                 }
                 close
             }
-            Dialog::SelfInstall { wine } => modal(ctx, "selfinstall", 440.0, |ui| {
-                ui.heading("Pogue is installed");
-                ui.label("It's in your applications menu under Games, and opens .appx and .msix files and pogue:// links. \
-                          It lives in ~/.local/share/pogue; nothing needed root. You can delete the file you downloaded.");
-                ui.add_space(6.0);
-                super::check(ui, wine, "Also open Windows programs (.exe, .msi) with wine-pogue");
-                ui.dim("Double-clicking one runs it with wine-pogue's Wine, in a Wine prefix kept for these \
-                        (~/.local/share/pogue/prefixes/default). You can change this in Settings.");
-                ui.add_space(8.0);
-                let wine = *wine;
-                if ui.button(RichText::new("Done").bold()).clicked() {
-                    if wine {
-                        self.settings.wine_default = true;
-                        self.settings.save();
-                        selfinstall::set_wine_default(true);
-                    }
-                    Outcome::Close
-                } else {
-                    Outcome::Keep
-                }
-            }),
+            Dialog::Welcome(form) => modal(ctx, "welcome", 480.0, |ui| self.welcome_dialog(ui, form)),
             Dialog::SelfUpdate(rel) => {
                 let rel = rel.clone();
                 modal(ctx, "selfupdate", 480.0, |ui| {

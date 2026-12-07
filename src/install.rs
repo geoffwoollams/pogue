@@ -1,4 +1,4 @@
-//! Installing apps: package files, package folders, and games already on this PC (Lutris prefixes, ~/Games/UWP).
+//! Installing apps: package files, package folders, and games already on this PC (~/Games, Lutris prefixes).
 use crate::jobs::{Ctx, UiEvent};
 use crate::runtime::Runtime;
 use crate::{paths, util};
@@ -112,20 +112,19 @@ pub struct Found {
     pub info: PackageInfo,
 }
 
-/// Packages on this PC that aren't set up: in Lutris-style prefixes under ~/Games, in Lutris's game configs, and in
-/// ~/Games/UWP. `known` are the package folders already set up (and every version kept).
+/// Packages on this PC that aren't set up: in ~/Games and its folders (the prefixes there among them) and in the
+/// prefixes Lutris's game configs name. `known` are the package folders already set up (and every version kept).
 pub fn scan_existing(known: &[PathBuf], set_up: &[String]) -> Vec<Found> {
     let mut roots: Vec<(PathBuf, usize)> = Vec::new();
-    let games = paths::games_dir();
-    if let Ok(rd) = std::fs::read_dir(&games) {
+    // every folder in ~/Games, from its top (so ~/Games/UWP isn't passed over as a prefix's own uwp folder is), deep
+    // enough for a prefix's drive_c/Program Files/WindowsApps/<package>
+    if let Ok(rd) = std::fs::read_dir(paths::games_dir()) {
         for e in rd.flatten() {
-            let drive_c = e.path().join("drive_c");
-            if drive_c.is_dir() {
-                roots.push((drive_c, 5));
+            if e.file_type().map(|t| t.is_dir()).unwrap_or(false) {
+                roots.push((e.path(), 6));
             }
         }
     }
-    roots.push((games.join("UWP"), 3));
     // Lutris keeps each game's prefix in ~/.config/lutris/games/*.yml ("prefix: /path")
     for dir in [paths::config_home().join("lutris/games"), paths::data_home().join("lutris/games")] {
         if let Ok(rd) = std::fs::read_dir(dir) {
