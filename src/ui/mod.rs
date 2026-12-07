@@ -1565,7 +1565,6 @@ impl eframe::App for Gui {
         self.content_rect = ctx.available_rect();
         self.sidebar(ctx);
         self.library(ctx);
-        self.sidebar_toggle(ctx);
         // a modal shown from the very first frames, while the window is still being sized, stays invisible
         self.frames += 1;
         // for testing: the notice a game's last failed run gives (POGUE_TEST_CRASH=<package name>), once the library is read
@@ -1694,7 +1693,12 @@ impl Gui {
                     if r.clicked() {
                         ui.ctx().send_viewport_cmd(egui::ViewportCommand::Fullscreen(!self.fullscreen));
                     }
-                    let r = ui.button("⚙ Settings");
+                    let r = sidebar_button(ui, !self.settings.sidebar_hidden);
+                    item(&r);
+                    if r.clicked() {
+                        self.toggle_sidebar();
+                    }
+                    let r = settings_button(ui);
                     item(&r);
                     if r.clicked() {
                         self.dialog = Some(Dialog::Settings {
@@ -2304,6 +2308,32 @@ fn fullscreen_button(ui: &mut egui::Ui, on: bool) -> egui::Response {
         ui.painter().line_segment([p, p + egui::vec2(sx * l, 0.0)], stroke);
         ui.painter().line_segment([p, p + egui::vec2(0.0, sy * l)], stroke);
     }
+    resp
+}
+
+/// Settings: a gear, the size of the bar's other icon buttons.
+fn settings_button(ui: &mut egui::Ui) -> egui::Response {
+    let h = ui.spacing().interact_size.y;
+    let resp = ui.add(egui::Button::new("").min_size(egui::vec2(h + 6.0, h))).on_hover_text("Settings");
+    let color = ui.style().interact(&resp).fg_stroke.color;
+    ui.painter().text(resp.rect.center(), egui::Align2::CENTER_CENTER, "⚙", egui::FontId::proportional(16.0), color);
+    resp
+}
+
+/// The sidebar's toggle: a window with a pane down its right side, the pane filled while the sidebar shows.
+fn sidebar_button(ui: &mut egui::Ui, shown: bool) -> egui::Response {
+    let h = ui.spacing().interact_size.y;
+    let resp = ui.add(egui::Button::new("").min_size(egui::vec2(h + 6.0, h)))
+        .on_hover_text(if shown { "Hide the sidebar (Ctrl+B)" } else { "Show the sidebar (Ctrl+B)" });
+    let color = ui.style().interact(&resp).fg_stroke.color;
+    let r = egui::Rect::from_center_size(resp.rect.center(), egui::vec2(16.0, 13.0));
+    let stroke = egui::Stroke::new(1.5, color);
+    let pane = egui::Rect::from_min_max(egui::pos2(r.right() - 6.0, r.top()), r.max);
+    if shown {
+        ui.painter().rect_filled(pane, egui::CornerRadius { nw: 0, sw: 0, ne: 2, se: 2 }, color.gamma_multiply(0.55));
+    }
+    ui.painter().rect_stroke(r, 2.0, stroke, egui::StrokeKind::Inside);
+    ui.painter().line_segment([egui::pos2(pane.left(), r.top()), egui::pos2(pane.left(), r.bottom())], stroke);
     resp
 }
 
