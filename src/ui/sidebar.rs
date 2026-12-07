@@ -63,6 +63,7 @@ impl Gui {
         let range = super::tint::logo(app).and_then(|p| self.tints.look(p)).and_then(|l| l.range);
         match range.filter(|_| !fills) {
             Some((bright, dark)) => {
+                let (bright, dark) = super::tint::widen(bright, dark);
                 let c = |[r, g, b]: [u8; 3]| Color32::from_rgb(r, g, b);
                 super::tint::angled(ui.painter(), rect, 10.0, c(bright), c(dark));
             }
