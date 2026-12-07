@@ -9,6 +9,7 @@ mod sidebar;
 mod tint;
 mod game_menu;
 mod nav;
+mod welcome;
 mod windows;
 mod shade;
 
@@ -165,6 +166,8 @@ pub struct Gui {
     uwp_apps: Vec<App>,
     other_apps: Vec<App>,
     others_loading: bool,
+    /// The launchers shown changed while they were being read: read them again when that's done.
+    others_again: bool,
     others_scanned: bool,
     last_others_scan: Instant,
     others_tx: Sender<Vec<App>>,
@@ -319,6 +322,7 @@ impl Gui {
             uwp_apps: Vec::new(),
             other_apps: Vec::new(),
             others_loading: false,
+            others_again: false,
             others_scanned: false,
             last_others_scan: Instant::now(),
             others_tx,
@@ -404,9 +408,9 @@ impl Gui {
             // and games' launchers and Steam shortcuts that start another copy of Pogue start this one
             std::thread::spawn(selfinstall::repoint_launchers);
         }
-        // the first start: Pogue just installed itself; it offers to open Windows programs too
+        // the first start: Pogue just installed itself; what to show and how to run is chosen
         if fresh {
-            gui.dialog = Some(Dialog::SelfInstall { wine: false });
+            gui.dialog = Some(Dialog::Welcome(Box::new(welcome::WelcomeForm::new(&gui.settings, gui.wake()))));
         }
         // wine-pogue's entry for Windows programs names this binary: kept current
         if gui.settings.wine_default {
@@ -436,7 +440,7 @@ impl Gui {
         }
         // for testing: the first start's install offer (POGUE_TEST_SELFINSTALL=1)
         if std::env::var_os("POGUE_TEST_SELFINSTALL").is_some() {
-            gui.dialog = Some(Dialog::SelfInstall { wine: false });
+            gui.dialog = Some(Dialog::Welcome(Box::new(welcome::WelcomeForm::new(&gui.settings, gui.wake()))));
         }
         // for testing: open Settings at a section (POGUE_TEST_SETTINGS=0..5)
         if let Some(section) = std::env::var("POGUE_TEST_SETTINGS").ok().and_then(|v| v.parse::<usize>().ok()) {
@@ -731,6 +735,7 @@ impl Gui {
     /// Read the games of the other launchers (and the Windows games set up here) again, in the background.
     pub fn scan_others(&mut self) {
         if self.others_loading {
+            self.others_again = true;
             return;
         }
         self.others_loading = true;
@@ -827,6 +832,9 @@ impl Gui {
         }
         if let Ok(list) = self.others_rx.try_recv() {
             self.others_loading = false;
+            if std::mem::take(&mut self.others_again) {
+                self.scan_others();
+            }
             let was_scanned = std::mem::replace(&mut self.others_scanned, true);
             // the same as before (most rescans): nothing to do
             if !apps::same(&list, &self.other_apps) {
@@ -1572,7 +1580,7 @@ impl Gui {
         }
         let set_up: Vec<String> = self.apps.iter().map(|a| a.name.clone()).collect();
         self.jobs.spawn("Looking for games on this PC", move |ctx| {
-            ctx.step("Looking in ~/Games, Lutris's prefixes and ~/Games/UWP");
+            ctx.step("Looking in ~/Games and Lutris's prefixes");
             let found = install::scan_existing(&known, &set_up);
             let n = found.len();
             ctx.ui(UiEvent::FoundExisting(found));
