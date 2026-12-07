@@ -62,8 +62,17 @@ pub fn title_from_installer(p: &Path) -> String {
     words.join(" ")
 }
 
-fn new_prefix_for(title: &str) -> String {
+/// A new game's prefix: the shared one for a Windows 3.x or DOS program, else one of its own under ~/Games.
+fn new_prefix_for(title: &str, exe: &Path) -> String {
+    if crate::peicon::kind(exe).is_retro() {
+        return paths::retro_prefix().to_string_lossy().to_string();
+    }
     paths::games_dir().join(util::slug(title)).to_string_lossy().to_string()
+}
+
+fn is_retro_prefix(p: &Path) -> bool {
+    let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    canon(p) == canon(&paths::retro_prefix())
 }
 
 impl Gui {
@@ -75,7 +84,7 @@ impl Gui {
             WinKind::Installer => title_from_installer(&path),
             _ => wingames::title_from_exe(&path),
         };
-        let prefix = in_prefix.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| new_prefix_for(&title));
+        let prefix = in_prefix.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| new_prefix_for(&title, &path));
         self.dialog = Some(Dialog::AddWindows(WinForm { path: path.clone(), kind, title, prefix, programs: vec![path], choice: 0,
                                                         runner: Runner::WinePogue, launcher: self.settings.install_launcher, in_prefix }));
     }
@@ -88,7 +97,7 @@ impl Gui {
         }
         let in_prefix = wingames::prefix_of(&dir);
         let title = dir.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| wingames::title_from_exe(&programs[0]));
-        let prefix = in_prefix.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| new_prefix_for(&title));
+        let prefix = in_prefix.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| new_prefix_for(&title, &programs[0]));
         self.dialog = Some(Dialog::AddWindows(WinForm { path: dir, kind: WinKind::Folder, title, prefix, programs, choice: 0,
                                                         runner: Runner::WinePogue, launcher: self.settings.install_launcher, in_prefix }));
         true
@@ -119,11 +128,12 @@ impl Gui {
             if before != f.kind {
                 f.title = if f.kind == WinKind::Installer { title_from_installer(&f.path) } else { wingames::title_from_exe(&f.path) };
                 if f.in_prefix.is_none() {
-                    f.prefix = new_prefix_for(&f.title);
+                    f.prefix = new_prefix_for(&f.title, &f.path);
                 }
             }
         }
         if f.kind == WinKind::Folder {
+            let before = f.choice;
             ui.horizontal(|ui| {
                 ui.label("Program");
                 let dir = f.path.clone();
@@ -136,13 +146,20 @@ impl Gui {
                         }
                     });
             });
+            if before != f.choice && f.in_prefix.is_none() {
+                if let Some(exe) = f.programs.get(f.choice) {
+                    f.prefix = new_prefix_for(&f.title, exe);
+                }
+            }
         }
         ui.horizontal(|ui| {
             ui.label("Name");
             let r = ui.add(egui::TextEdit::singleline(&mut f.title).desired_width(360.0).roomy());
             super::text_nav(ui, &r, &f.title);
             if r.changed() && f.in_prefix.is_none() {
-                f.prefix = new_prefix_for(&f.title);
+                if let Some(exe) = f.programs.get(f.choice) {
+                    f.prefix = new_prefix_for(&f.title, exe);
+                }
             }
         });
         match &f.in_prefix {
@@ -155,7 +172,9 @@ impl Gui {
                     let r = ui.add(egui::TextEdit::singleline(&mut f.prefix).desired_width(360.0).roomy());
                     super::text_nav(ui, &r, &f.prefix);
                 });
-                if Path::new(f.prefix.trim()).join("system.reg").exists() {
+                if is_retro_prefix(Path::new(f.prefix.trim())) {
+                    ui.dim("The prefix Windows 3.x and DOS games share (one C: drive, as they were made for).");
+                } else if Path::new(f.prefix.trim()).join("system.reg").exists() {
                     ui.colored_label(super::theme::warn(ui), "That prefix exists already: the game is set up in it as it is.");
                 } else {
                     ui.dim("A Wine prefix of its own (its C: drive and settings), made now.");
@@ -211,7 +230,8 @@ impl Gui {
             let p = f.prefix.trim();
             if let Some(rest) = p.strip_prefix("~/") { paths::home().join(rest) } else { PathBuf::from(p) }
         });
-        let created = f.in_prefix.is_none() && !prefix.join("system.reg").exists();
+        // the shared prefix of Windows 3.x and DOS games is never deleted with one of them
+        let created = f.in_prefix.is_none() && !prefix.join("system.reg").exists() && !is_retro_prefix(&prefix);
         match f.kind {
             WinKind::Installer => {
                 let (runner, launcher, installer) = (f.runner, f.launcher, f.path.clone());
