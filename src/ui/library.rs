@@ -181,7 +181,7 @@ impl Gui {
             if ui.add(egui::Button::new("Add an unpacked package folder…").min_size(egui::vec2(320.0, 32.0))).clicked() {
                 self.pick(super::Pick::Folder);
             }
-            if ui.add(egui::Button::new("Install from an ISO image…").min_size(egui::vec2(320.0, 32.0))).clicked() {
+            if ui.add(egui::Button::new("Install from a disc image…").min_size(egui::vec2(320.0, 32.0))).clicked() {
                 self.pick(super::Pick::Iso);
             }
             if ui.add(egui::Button::new("Look for UWP games already on this PC").min_size(egui::vec2(320.0, 32.0))).clicked() {
@@ -195,7 +195,7 @@ impl Gui {
                 self.pick(super::Pick::WinFolder);
             }
             ui.add_space(10.0);
-            ui.dim("You can also drop a package file, a Windows installer or program, a folder or an ISO on this window.");
+            ui.dim("You can also drop a package file, a Windows installer or program, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window.");
         });
     }
 

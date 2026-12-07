@@ -30,6 +30,10 @@ use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+/// What the file picker offers as disc images (lower and upper case: the picker matches case on Linux).
+const DISC_EXTENSIONS: &[&str] = &["iso", "ISO", "cue", "CUE", "bin", "BIN", "img", "IMG", "mdf", "MDF", "mds", "MDS", "ccd", "CCD",
+                                   "nrg", "NRG", "udf", "UDF"];
+
 pub fn icon_data() -> egui::IconData {
     egui::IconData { rgba: crate::icon::rgba(), width: crate::icon::SIZE, height: crate::icon::SIZE }
 }
@@ -1164,7 +1168,7 @@ impl Gui {
                 Pick::Package | Pick::AddVersionFile => packages(rfd::FileDialog::new().set_directory(&home)).set_title("Choose a package file").pick_file(),
                 Pick::FrameworkFile(_) => rfd::FileDialog::new().add_filter("Framework packages and DLLs", &["appx", "msix", "dll"])
                     .set_title("Choose a framework package or mrt100.dll").set_directory(&home).pick_file(),
-                Pick::Iso => rfd::FileDialog::new().add_filter("Disc images", &["iso", "ISO"]).set_title("Choose an ISO image").set_directory(&home).pick_file(),
+                Pick::Iso => rfd::FileDialog::new().add_filter("Disc images", DISC_EXTENSIONS).set_title("Choose a disc image").set_directory(&home).pick_file(),
                 Pick::Folder | Pick::AddVersionFolder => rfd::FileDialog::new().set_title("Choose the folder with AppxManifest.xml").set_directory(&home).pick_folder(),
                 Pick::FrameworkFolder(_) => rfd::FileDialog::new().set_title("Choose a folder of framework packages").set_directory(&home).pick_folder(),
                 Pick::RuntimeFolder => rfd::FileDialog::new().set_title("Choose a wine-pogue folder").set_directory(&home).pick_folder(),
@@ -1266,7 +1270,7 @@ impl Gui {
         let (path, is_file, info) = if p.is_file() {
             if !install::is_package_file(&p) && !install::is_encrypted_package(&p) {
                 self.banner(Level::Warning, format!("{name} isn't something Pogue installs: drop a package file (.appx, .msix, \
-                                                     .appxbundle, .msixbundle), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), a game's folder or an ISO."));
+                                                     .appxbundle, .msixbundle), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), a game's folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."));
                 return;
             }
             let info = install::inspect_package_file(&p);
@@ -1674,7 +1678,7 @@ impl eframe::App for Gui {
             let screen = ctx.screen_rect();
             let p = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("drop")));
             p.rect_filled(screen, 0.0, egui::Color32::from_black_alpha(170));
-            p.text(screen.center(), egui::Align2::CENTER_CENTER, "Drop a package, a Windows, Windows 3.x or DOS game or installer, a folder or an ISO to add it",
+            p.text(screen.center(), egui::Align2::CENTER_CENTER, "Drop a package, a Windows, Windows 3.x or DOS game or installer, a folder or a disc image to add it",
                    egui::FontId::new(22.0, fonts::title_family()), egui::Color32::WHITE);
         }
         ctx.request_repaint_after(Duration::from_millis(if self.jobs.busy() || !self.starting.is_empty() { 250 } else { 1000 }));
@@ -1793,7 +1797,7 @@ impl Gui {
                                 self.pick(Pick::Folder);
                                 ui.close_menu();
                             }
-                            if ui.button("From an ISO image (UWP or Windows)…").clicked() {
+                            if ui.button("From a disc image (.iso, .cue/.bin, .mdf, .nrg…)…").clicked() {
                                 self.pick(Pick::Iso);
                                 ui.close_menu();
                             }
