@@ -1126,6 +1126,12 @@ impl Gui {
         let q = self.search.to_lowercase();
         let mut v: Vec<&App> = self.apps.iter()
             .filter(|a| self.settings.show_hidden || !self.settings.hidden.contains(&a.id()))
+            .filter(|a| match self.settings.filter {
+                crate::settings::GameFilter::All => true,
+                crate::settings::GameFilter::Uwp => a.other.is_none(),
+                crate::settings::GameFilter::Retro => a.other.as_ref().and_then(|g| g.kind)
+                    .is_some_and(|k| matches!(k, crate::wingames::GameKind::Win3x | crate::wingames::GameKind::Dos)),
+            })
             .filter(|a| q.is_empty() || self.title_of(a).to_lowercase().contains(&q) || a.name.to_lowercase().contains(&q)
                         || a.publisher.as_deref().unwrap_or("").to_lowercase().contains(&q))
             .collect();
@@ -1757,6 +1763,8 @@ impl Gui {
                 items.push((search.rect.left(), search.id));
                 ui.add_space(4.0);
                 self.zoom_control(ui, &mut items);
+                ui.add_space(10.0);
+                self.filter_control(ui, &mut items);
                 // Enter leaves the search for the results (a single-line field lets go of the focus on Enter by itself);
                 // Down does too (nav.rs)
                 if search.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
@@ -2313,6 +2321,29 @@ fn minimise_button(ui: &mut egui::Ui) -> egui::Response {
 
 impl Gui {
     /// The grid's zoom beside the search: smaller, a slider, larger (only for the grid).
+    /// The library's filter beside the zoom: All | UWP | Retro, kept in the settings. Reached like the bar's other
+    /// controls: the mouse, a tap, or the keyboard's and controller's left and right along the bar.
+    fn filter_control(&mut self, ui: &mut egui::Ui, items: &mut Vec<(f32, egui::Id)>) {
+        use crate::settings::GameFilter;
+        let h = ui.spacing().interact_size.y;
+        ui.scope(|ui| {
+            ui.spacing_mut().item_spacing.x = 2.0;
+            for (filter, label, about) in [
+                (GameFilter::All, "All", "Every game in the library"),
+                (GameFilter::Uwp, "UWP", "Store apps and games (UWP) only"),
+                (GameFilter::Retro, "Retro", "Windows 3.x and DOS games only"),
+            ] {
+                let on = self.settings.filter == filter;
+                let r = ui.add(egui::Button::new(label).selected(on).min_size(egui::vec2(h * 1.6, h))).on_hover_text(about);
+                items.push((r.rect.left(), r.id));
+                if r.clicked() && !on {
+                    self.settings.filter = filter;
+                    self.settings.save();
+                }
+            }
+        });
+    }
+
     fn zoom_control(&mut self, ui: &mut egui::Ui, items: &mut Vec<(f32, egui::Id)>) {
         let grid = self.settings.view == crate::settings::ViewMode::Grid;
         let h = ui.spacing().interact_size.y;

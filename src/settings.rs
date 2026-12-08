@@ -21,6 +21,15 @@ pub enum Theme {
     Dark,
 }
 
+/// Which games the library shows: all of them, the Store (UWP) apps, or the Windows 3.x and DOS games.
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Default, Debug)]
+pub enum GameFilter {
+    #[default]
+    All,
+    Uwp,
+    Retro,
+}
+
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Default, Debug)]
 pub enum SortBy {
     #[default]
@@ -46,6 +55,8 @@ pub struct Settings {
     pub update_prefixes_now: bool,
     pub view: ViewMode,
     pub sort: SortBy,
+    /// The top bar's All | UWP | Retro filter.
+    pub filter: GameFilter,
     /// Package names hidden from the library.
     pub hidden: Vec<String>,
     pub show_hidden: bool,
@@ -180,6 +191,7 @@ impl Default for Settings {
             update_prefixes_now: false,
             view: ViewMode::Grid,
             sort: SortBy::Name,
+            filter: GameFilter::All,
             hidden: Vec::new(),
             show_hidden: false,
             install_launcher: true,
