@@ -80,6 +80,76 @@ pub struct WinGame {
     pub env: String,
     /// Windows, Windows 3.x or DOS: none until it's found from the program (when saved, or loaded).
     pub kind: Option<GameKind>,
+    /// How DOSBox runs it (DOS games only).
+    pub dos: DosSettings,
+}
+
+/// A DOS game's DOSBox settings, given to wine-pogue's winevdm as WINEDOSBOX_* variables for its start only. Each is
+/// empty (or off) for winevdm's own choice.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(default)]
+pub struct DosSettings {
+    /// The emulated PC's speed, a DOSBox cycles setting (WINEDOSBOX_CYCLES): empty for winevdm's, from the program's date.
+    pub cycles: String,
+    /// The OpenGL shader (WINEDOSBOX_SHADER): empty for wine-pogue's CRT look, "none" for sharp pixels.
+    pub shader: String,
+    /// Start in a window rather than full screen (WINEDOSBOX_WINDOWED).
+    pub windowed: bool,
+    /// IPX network play (WINEDOSBOX_IPX): empty for none, "server", or "<host>[:<port>]" to join one.
+    pub ipx: String,
+    /// DOSBox's own window rather than wine-pogue's title bar window (WINE_WIN16_FRAME=system).
+    pub system_frame: bool,
+}
+
+/// Speed presets for a DOS game: the label, DOSBox's cycles setting, and what it's like.
+pub const DOS_SPEEDS: &[(&str, &str, &str)] = &[
+    ("8088 PC (4.77 MHz)", "fixed 300", "The first IBM PC and XT: for games from before 1986"),
+    ("286 (8 to 12 MHz)", "auto 1500 limit 80000", "An IBM AT: for games from 1986 to 1988"),
+    ("386 (16 to 33 MHz)", "auto 4000 limit 80000", "For games from 1989 to 1991"),
+    ("486 (66 MHz)", "auto 20000 limit 80000", "For games from 1992 on, and most DOS/4GW games"),
+    ("Pentium (as fast as it goes)", "max", "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"),
+];
+
+/// Shaders DOSBox-X ships, for a DOS game's look: the name, its label, and what it looks like.
+pub const DOS_SHADERS: &[(&str, &str, &str)] = &[
+    ("crt-lottes-flat", "CRT monitor (flat)", "Scanlines, shadow mask and glow, on a flat screen: wine-pogue's default"),
+    ("none", "Sharp pixels", "No CRT effects: every pixel square and sharp"),
+    ("crt-geom", "CRT monitor (curved)", "A curved CRT screen, as it bulged on the desk"),
+    ("crt-lottes", "CRT monitor (curved, Lottes)", "The flat look's original, with a curved screen"),
+    ("crt-easymode", "CRT (easy mode)", "A lighter CRT look, with soft scanlines"),
+    ("crt-aperture", "CRT (aperture grille)", "A Trinitron-like monitor's vertical stripes"),
+    ("crt-hyllian", "CRT (Hyllian)", "Sharp CRT scanlines"),
+    ("zfast_crt", "CRT (fast)", "A simple, quick CRT look for slower graphics chips"),
+    ("tv2x", "Television", "A TV's softer picture"),
+    ("pixel_perfect", "Pixel perfect", "Sharp pixels in whole-number sizes only, with borders"),
+    ("pixel_perfect-scanlines", "Pixel perfect with scanlines", "Sharp whole-number pixels with dark lines between rows"),
+    ("sharp", "Sharp, smoothed edges", "Sharp pixels, their edges smoothed when the size isn't a whole number"),
+    ("xbr-lv2", "Smoothed (xBR)", "Pixel art smoothed into curves"),
+    ("advmame2x", "Smoothed (AdvMAME2x)", "A light smoothing of edges"),
+];
+
+impl DosSettings {
+    /// The variables for winevdm, for this game's start only.
+    pub fn env(&self) -> Vec<(&'static str, String)> {
+        let mut v = Vec::new();
+        let clean = |s: &str| s.trim().replace(['\r', '\n'], " ");
+        if !self.cycles.trim().is_empty() {
+            v.push(("WINEDOSBOX_CYCLES", clean(&self.cycles)));
+        }
+        if !self.shader.trim().is_empty() {
+            v.push(("WINEDOSBOX_SHADER", clean(&self.shader)));
+        }
+        if self.windowed {
+            v.push(("WINEDOSBOX_WINDOWED", "1".into()));
+        }
+        if !self.ipx.trim().is_empty() {
+            v.push(("WINEDOSBOX_IPX", clean(&self.ipx)));
+        }
+        if self.system_frame {
+            v.push(("WINE_WIN16_FRAME", "system".into()));
+        }
+        v
+    }
 }
 
 pub fn dir() -> PathBuf {
@@ -751,6 +821,12 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     if g.dxvk_hud {
         cmd.env("DXVK_HUD", "fps");
     }
+    // a DOS game's DOSBox settings (its own environment variables below still win)
+    if g.kind() == GameKind::Dos {
+        for (k, v) in g.dos.env() {
+            cmd.env(k, v);
+        }
+    }
     for line in g.env.lines() {
         if let Some((k, v)) = line.trim().split_once('=') {
             let k = k.trim().trim_start_matches("export ").trim();
@@ -822,6 +898,17 @@ fn last_error(log: &Path) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn dos_settings_env() {
+        assert!(DosSettings::default().env().is_empty());
+        let d = DosSettings { cycles: " auto 4000 limit 80000\n".into(), shader: "none".into(), windowed: true, ipx: "10.0.0.2:213".into(), system_frame: true };
+        assert_eq!(d.env(), vec![("WINEDOSBOX_CYCLES", "auto 4000 limit 80000".to_string()), ("WINEDOSBOX_SHADER", "none".into()),
+                                 ("WINEDOSBOX_WINDOWED", "1".into()), ("WINEDOSBOX_IPX", "10.0.0.2:213".into()), ("WINE_WIN16_FRAME", "system".into())]);
+        // a game saved before DOS settings existed loads with the defaults
+        let g: WinGame = serde_json::from_str(r#"{"id":"x","title":"X","exe":"/x.exe"}"#).unwrap();
+        assert_eq!(g.dos, DosSettings::default());
+    }
 
     #[test]
     fn args() {

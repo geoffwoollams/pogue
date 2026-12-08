@@ -388,12 +388,136 @@ impl Gui {
         self.scan_others();
     }
 
-    /// The options of a Windows game set up here: saved to its file as they change.
-    pub(super) fn win_options_ui(&mut self, ui: &mut egui::Ui, app: &App, full: bool) {
-        let Some(id) = app.other.as_ref().map(|g| g.native_id().to_string()) else { return };
+    /// The Windows game set up here that is being edited: loaded again when another is shown. Its id.
+    fn win_editing(&mut self, app: &App) -> Option<String> {
+        let id = app.other.as_ref().map(|g| g.native_id().to_string())?;
         if self.win_edit.as_ref().map(|(i, _)| i != &id).unwrap_or(true) {
             self.win_edit = wingames::load(&id).map(|g| (id.clone(), g));
         }
+        Some(id)
+    }
+
+    /// A DOS game's DOSBox settings (speed, picture, window, network play): saved to its file as they change, given to
+    /// winevdm as WINEDOSBOX_* variables when it starts.
+    pub(super) fn dos_settings_ui(&mut self, ui: &mut egui::Ui, app: &App) {
+        let Some(id) = self.win_editing(app) else { return };
+        let Some((_, g)) = self.win_edit.as_mut() else { return };
+        let before = g.dos.clone();
+        let d = &mut g.dos;
+        // "Custom" and "Join a game" chosen with nothing typed yet: remembered while Pogue runs
+        let custom_id = egui::Id::new(("dos-cycles-custom", &id));
+        let other_id = egui::Id::new(("dos-shader-other", &id));
+        let join_id = egui::Id::new(("dos-ipx-join", &id));
+        let flag = |ui: &egui::Ui, k: egui::Id| ui.ctx().data(|m| m.get_temp::<bool>(k).unwrap_or(false));
+        let set_flag = |ui: &egui::Ui, k: egui::Id, v: bool| ui.ctx().data_mut(|m| m.insert_temp(k, v));
+        let width = (ui.available_width() - 8.0).clamp(120.0, 260.0);
+
+        // speed
+        let preset = wingames::DOS_SPEEDS.iter().find(|p| p.1 == d.cycles.trim());
+        let custom = flag(ui, custom_id) || (!d.cycles.trim().is_empty() && preset.is_none());
+        let shown = if custom { "Custom".to_string() } else { preset.map(|p| p.0.to_string()).unwrap_or_else(|| "Automatic".into()) };
+        ui.label("PC speed:").on_hover_text("How fast the emulated PC runs. Too fast and a game is unplayable; too slow and it stutters.");
+        egui::ComboBox::from_id_salt(("dos-cycles", &id)).selected_text(shown).width(width).show_ui(ui, |ui| {
+            if ui.selectable_label(!custom && d.cycles.trim().is_empty(), "Automatic")
+                .on_hover_text("The PC the game was made for, from its program's date (the usual choice)").clicked() {
+                d.cycles.clear();
+                set_flag(ui, custom_id, false);
+            }
+            for (label, value, about) in wingames::DOS_SPEEDS {
+                if ui.selectable_label(!custom && d.cycles.trim() == *value, *label).on_hover_text(*about).clicked() {
+                    d.cycles = value.to_string();
+                    set_flag(ui, custom_id, false);
+                }
+            }
+            if ui.selectable_label(custom, "Custom…").on_hover_text("Type DOSBox's own cycles setting (\"fixed 3000\", \"auto 8000 limit 50000\", \"max\")").clicked() {
+                set_flag(ui, custom_id, true);
+            }
+        });
+        if custom {
+            let r = ui.add(egui::TextEdit::singleline(&mut d.cycles).hint_text("fixed 3000").font(egui::TextStyle::Monospace).desired_width(width).roomy())
+                .on_hover_text("DOSBox's cycles setting: \"fixed <n>\", \"auto <n> limit <n>\" or \"max\". Empty: automatic.");
+            super::text_nav(ui, &r, &d.cycles);
+        }
+        ui.dim("Ctrl+F11 and Ctrl+F12 slow it down and speed it up while playing.");
+        ui.add_space(4.0);
+
+        // picture
+        let known = wingames::DOS_SHADERS.iter().find(|s| s.0 == d.shader.trim());
+        let other = flag(ui, other_id) || (!d.shader.trim().is_empty() && known.is_none());
+        let shown = if other { "Other".to_string() } else { known.map(|s| s.1).unwrap_or(wingames::DOS_SHADERS[0].1).to_string() };
+        ui.label("Picture:").on_hover_text("How the game's picture is drawn: like the CRT monitor it was made for, or with sharp pixels");
+        egui::ComboBox::from_id_salt(("dos-shader", &id)).selected_text(shown).width(width).show_ui(ui, |ui| {
+            for (i, (name, label, about)) in wingames::DOS_SHADERS.iter().enumerate() {
+                let on = !other && (d.shader.trim() == *name || (i == 0 && d.shader.trim().is_empty()));
+                if ui.selectable_label(on, *label).on_hover_text(*about).clicked() {
+                    // the default is kept as none chosen, so a new default in wine-pogue reaches it
+                    d.shader = if i == 0 { String::new() } else { name.to_string() };
+                    set_flag(ui, other_id, false);
+                }
+            }
+            if ui.selectable_label(other, "Other…").on_hover_text("Type the name of another of DOSBox-X's shaders (its glshaders folder)").clicked() {
+                set_flag(ui, other_id, true);
+            }
+        });
+        if other {
+            let r = ui.add(egui::TextEdit::singleline(&mut d.shader).hint_text("crt-pi").font(egui::TextStyle::Monospace).desired_width(width).roomy())
+                .on_hover_text("A DOSBox-X shader's name, without .glsl. Empty: the CRT monitor.");
+            super::text_nav(ui, &r, &d.shader);
+        }
+        ui.add_space(4.0);
+
+        // network play
+        let join = flag(ui, join_id) || (!d.ipx.trim().is_empty() && d.ipx.trim() != "server");
+        let shown = if join { "Join a game" } else if d.ipx.trim() == "server" { "Host a game" } else { "Off" };
+        ui.label("Network play (IPX):").on_hover_text("For DOS games' network multiplayer (Doom, Warcraft II, Duke Nukem 3D ...): \
+                                                         one player hosts, the others join them over the LAN or the internet");
+        egui::ComboBox::from_id_salt(("dos-ipx", &id)).selected_text(shown).width(width).show_ui(ui, |ui| {
+            if ui.selectable_label(shown == "Off", "Off").on_hover_text("No network play").clicked() {
+                d.ipx.clear();
+                set_flag(ui, join_id, false);
+            }
+            if ui.selectable_label(shown == "Host a game", "Host a game")
+                .on_hover_text("The others join this computer (UDP port 213 must be open to them)").clicked() {
+                d.ipx = "server".into();
+                set_flag(ui, join_id, false);
+            }
+            if ui.selectable_label(join, "Join a game…").on_hover_text("Join the computer hosting the game, by its address").clicked() {
+                if !join {
+                    d.ipx.clear();
+                }
+                set_flag(ui, join_id, true);
+            }
+        });
+        if join {
+            let r = ui.add(egui::TextEdit::singleline(&mut d.ipx).hint_text("192.168.1.20 or host:port").font(egui::TextStyle::Monospace).desired_width(width).roomy())
+                .on_hover_text("The host's name or IP address, and its port if it isn't 213 (host:port)");
+            super::text_nav(ui, &r, &d.ipx);
+        }
+        ui.add_space(4.0);
+
+        super::check(ui, &mut d.windowed, "Start in a window")
+            .on_hover_text("Start the game in a window instead of full screen (Alt+Enter switches while playing)");
+        super::check(ui, &mut d.system_frame, "Use DOSBox's own window")
+            .on_hover_text("DOSBox-X's own window, with its menus, instead of Pogue's title bar");
+        ui.add_space(4.0);
+        let default = *d == wingames::DosSettings::default();
+        if ui.add_enabled(!default, egui::Button::new("Reset to defaults")).on_hover_text("Automatic speed, the CRT monitor, full screen, no network play").clicked() {
+            *d = wingames::DosSettings::default();
+            for k in [custom_id, other_id, join_id] {
+                set_flag(ui, k, false);
+            }
+        }
+        if g.dos != before {
+            let g = g.clone();
+            if let Err(e) = g.save() {
+                self.banner(Level::Error, e);
+            }
+        }
+    }
+
+    /// The options of a Windows game set up here: saved to its file as they change.
+    pub(super) fn win_options_ui(&mut self, ui: &mut egui::Ui, app: &App, full: bool) {
+        let Some(id) = self.win_editing(app) else { return };
         // the programs in its install folder, for choosing which one starts (read once)
         let exes = match &self.win_edit {
             // never a whole home folder or the root (a program run from there): too much to look through
