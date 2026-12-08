@@ -636,10 +636,42 @@ impl Gui {
             let r = ui.add(egui::TextEdit::multiline(&mut g.env).desired_rows(2).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY).roomy());
             super::text_nav(ui, &r, &g.env);
         }
+        // a DOS or Windows 3.x game's CD, as an image
+        let mut choose_cd = false;
+        if full && matches!(g.kind(), wingames::GameKind::Dos | wingames::GameKind::Win3x) {
+            ui.add_space(4.0);
+            let images = wingames::cd_images(g);
+            let names: Vec<String> = images.iter().map(|p| p.file_name().unwrap_or_default().to_string_lossy().to_string()).collect();
+            ui.horizontal(|ui| {
+                ui.label("CD image:");
+                let text = if names.is_empty() { "None".to_string() } else { names.join(", ") };
+                let auto = g.cd_image.trim().is_empty() && !names.is_empty();
+                ui.add(egui::Label::new(RichText::new(if auto { format!("{text} (found beside the game)") } else { text }).size(11.5)).truncate())
+                    .on_hover_text(images.iter().map(|p| p.display().to_string()).collect::<Vec<_>>().join("\n"));
+            });
+            ui.horizontal(|ui| {
+                if ui.button("Choose…").on_hover_text("The game's CD as a .cue (with its .bin or .wav tracks) or .iso image; \
+                                                         choose one per disc for a game on several (Ctrl+F4 changes disc in DOS games)").clicked() {
+                    choose_cd = true;
+                }
+                if ui.add_enabled(!g.cd_image.trim().is_empty(), egui::Button::new("Automatic"))
+                    .on_hover_text("Use the .cue or .iso images in the game's folder, if there are any").clicked() {
+                    g.cd_image.clear();
+                }
+            });
+            ui.dim(if g.kind() == wingames::GameKind::Dos {
+                "DOS games find it as drive D:, with its CD music."
+            } else {
+                "Windows 3.x games play its CD music."
+            });
+        }
         let changed = *g != before;
         let g = g.clone();
         if choose {
             self.pick(Pick::WinChangeExe(id.clone()));
+        }
+        if choose_cd {
+            self.pick(Pick::WinCdImage(id.clone()));
         }
         if changed {
             if let Err(e) = g.save() {
