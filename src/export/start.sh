@@ -135,7 +135,12 @@ if [ "$GAMEMODE" = 1 ]; then
     if command -v gamemoderun >/dev/null; then WRAPPER+=(gamemoderun); else echo "warning: GAMEMODE=1 but GameMode isn't installed" >&2; fi
 fi
 if [ -n "${1:-}" ]; then
-    if [ -e "$1" ]; then UWP_OPEN_FILE="$(readlink -f "$1")"; else UWP_OPEN_FILE="$1"; fi
+    # every file named (several open together, one per line: Media Player plays them as a queue), or a link
+    UWP_OPEN_FILE=
+    for f in "$@"; do
+        if [ -e "$f" ]; then f="$(readlink -f "$f")"; fi
+        UWP_OPEN_FILE="${UWP_OPEN_FILE:+$UWP_OPEN_FILE$'\n'}$f"
+    done
     export UWP_OPEN_FILE
 fi
 declare -F game_fixes >/dev/null && game_fixes

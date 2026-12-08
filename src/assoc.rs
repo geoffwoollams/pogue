@@ -219,7 +219,7 @@ pub fn apply(owners: &BTreeMap<String, String>, apps: &[App], handled: &BTreeMap
             None => app.title().to_string(),
         };
         let icon = app.icon.as_ref().map(|i| format!("Icon={}\n", i.display())).unwrap_or_default();
-        let entry = format!("[Desktop Entry]\nType=Application\nName={name}\nExec={exe} --run {id} --open %u\nNoDisplay=true\nTerminal=false\n{icon}MimeType={};\n",
+        let entry = format!("[Desktop Entry]\nType=Application\nName={name}\nExec={exe} --run {id} --open %U\nNoDisplay=true\nTerminal=false\n{icon}MimeType={};\n",
                             mimes.join(";"));
         desired.insert(desktop_name(id), entry);
     }
