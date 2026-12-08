@@ -140,6 +140,8 @@ pub enum Pick {
     WinProgramIn(crate::wingames::Installed),
     /// Another program for a Windows game set up here, by its id.
     WinChangeExe(String),
+    /// A CD image (or several, one per disc) for a DOS or Windows 3.x game, by its id.
+    WinCdImage(String),
 }
 
 #[derive(Default)]
@@ -1197,6 +1199,13 @@ impl Gui {
                     let dir = crate::wingames::load(id).and_then(|g| g.exe.parent().map(Path::to_path_buf)).unwrap_or(home.clone());
                     rfd::FileDialog::new().add_filter("Windows programs", &["exe", "EXE", "bat"]).set_title("Choose the game's program").set_directory(dir).pick_file()
                 }
+                Pick::WinCdImage(id) => {
+                    let dir = crate::wingames::load(id).and_then(|g| g.exe.parent().map(Path::to_path_buf)).unwrap_or(home.clone());
+                    // several for a game on more than one disc: joined, the first disc first
+                    rfd::FileDialog::new().add_filter("CD images", &["cue", "CUE", "iso", "ISO"]).set_title("Choose the game's CD image (one per disc)")
+                        .set_directory(dir).pick_files()
+                        .map(|mut v| { v.sort(); PathBuf::from(v.iter().map(|p| p.to_string_lossy().to_string()).collect::<Vec<_>>().join(";")) })
+                }
             };
             if let Some(p) = result {
                 let _ = tx.send((what, p));
@@ -1246,6 +1255,15 @@ impl Gui {
                 }
             }
             Pick::WinProgramIn(i) => self.win_program_chosen(i, path),
+            Pick::WinCdImage(id) => {
+                if let Some(mut g) = crate::wingames::load(&id) {
+                    g.cd_image = path.to_string_lossy().to_string();
+                    if let Err(e) = g.save() {
+                        self.banner(Level::Error, e);
+                    }
+                    self.win_edit = None;
+                }
+            }
             Pick::WinChangeExe(id) => {
                 if let Some(mut g) = crate::wingames::load(&id) {
                     g.exe = path;
