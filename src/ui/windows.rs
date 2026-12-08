@@ -566,7 +566,7 @@ impl Gui {
         } else {
             "While the game reads the joystick itself, the controller is its joystick instead."
         });
-        ui.dim("Hold Start and Back (Options and Share) for 3 seconds to quit the game.");
+        ui.dim("Hold the two middle buttons together for 3 seconds to quit the game (Start and Back, Options and Create, + and −).");
         ui.add_space(4.0);
         if ui.add_enabled(!g.controls.is_empty(), egui::Button::new("Reset to defaults")).clicked() {
             g.controls.clear();

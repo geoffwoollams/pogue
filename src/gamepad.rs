@@ -51,6 +51,11 @@ const BTN_TL2: u16 = 0x138;
 const BTN_TR2: u16 = 0x139;
 const BTN_SELECT: u16 = 0x13a;
 const BTN_START: u16 = 0x13b;
+// generic USB controllers without a gamepad mapping number their buttons from BTN_TRIGGER; their 9th and 10th
+// (BTN_BASE3, BTN_BASE4) are the Select and Start in the middle on nearly every one
+const BTN_TRIGGER: u16 = 0x120;
+const BTN_BASE3: u16 = 0x128;
+const BTN_BASE4: u16 = 0x129;
 // the D-pad as buttons (some controllers): up, down, left, right
 const BTN_DPAD_UP: u16 = 0x220;
 const BTN_DPAD_RIGHT: u16 = 0x223;
@@ -83,11 +88,11 @@ pub fn watch(tx: Sender<PadEvent>, wake: impl Fn() + Send + Sync + 'static) {
 }
 
 /// Is the device a controller? As udev says (ID_INPUT_JOYSTICK, what lets the user read it), and with a gamepad's A
-/// button (BTN_SOUTH, from the key capability bitmap in sysfs): a virtual keyboard can claim every key there is.
-/// Without udev's data, the bitmap alone.
+/// button (BTN_SOUTH) or a generic controller's first button (BTN_TRIGGER), from the key capability bitmap in sysfs:
+/// a virtual keyboard can claim every key there is. Without udev's data, the bitmap alone.
 fn is_gamepad(event: &str) -> bool {
     let caps = std::fs::read_to_string(format!("/sys/class/input/{event}/device/capabilities/key")).unwrap_or_default();
-    if !has_bit(&caps, BTN_SOUTH as usize) {
+    if !has_bit(&caps, BTN_SOUTH as usize) && !has_bit(&caps, BTN_TRIGGER as usize) {
         return false;
     }
     let dev = std::fs::read_to_string(format!("/sys/class/input/{event}/dev")).unwrap_or_default();
@@ -119,7 +124,9 @@ fn abs_range(file: &std::fs::File, code: u16) -> Option<(i32, i32)> {
     (r >= 0 && info[2] > info[1]).then_some((info[1], info[2]))
 }
 
-/// How long Start and Back (Options and Share) are held together to quit the game being played.
+/// How long the two middle buttons are held together to quit the game being played: Start and Back (Xbox: Menu and
+/// View), Options and Create (PlayStation), + and − (Switch), Start and Select (others). The kernel's drivers give
+/// each controller's pair as BTN_START and BTN_SELECT, generic USB controllers as BTN_BASE4 and BTN_BASE3.
 const QUIT_HOLD: std::time::Duration = std::time::Duration::from_secs(3);
 
 /// The controller's Alt+F4: stop every game Pogue started that is running now (as its Stop button does: closed, then
@@ -167,7 +174,7 @@ fn read_device(mut file: std::fs::File, tx: &Sender<PadEvent>, wake: &dyn Fn()) 
         None => 0.0,
     };
     let mut st = State::default();
-    // Start and Back held together: a game's quit, after QUIT_HOLD (any change in between starts it again)
+    // the two middle buttons held together: a game's quit, after QUIT_HOLD (any change in between starts it again)
     let (mut start, mut select) = (false, false);
     let quit_gen = Arc::new(std::sync::atomic::AtomicU64::new(0));
     // struct input_event: a timeval (two longs), type u16, code u16, value i32
@@ -181,8 +188,8 @@ fn read_device(mut file: std::fs::File, tx: &Sender<PadEvent>, wake: &dyn Fn()) 
             let _ = tx.send(e);
             wake();
         };
-        if t == EV_KEY && (code == BTN_START || code == BTN_SELECT) && value != 2 {
-            if code == BTN_START { start = value != 0 } else { select = value != 0 }
+        if t == EV_KEY && matches!(code, BTN_START | BTN_SELECT | BTN_BASE4 | BTN_BASE3) && value != 2 {
+            if matches!(code, BTN_START | BTN_BASE4) { start = value != 0 } else { select = value != 0 }
             let gen = quit_gen.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1;
             if start && select {
                 let quit_gen = quit_gen.clone();
