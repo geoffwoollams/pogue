@@ -82,14 +82,21 @@ fn main() {
                     eprintln!("--run needs a package name");
                     std::process::exit(2);
                 };
-                let (mut from_gui, mut open) = (false, None);
+                // --open takes every file after it (the desktop's %U: a selection opened together, which an app such
+                // as Media Player plays as a queue); wine-pogue gets them one per line
+                let (mut from_gui, mut opening, mut open) = (false, false, Vec::new());
                 while let Some(a) = args.next() {
                     match a.as_str() {
-                        "--from-gui" => from_gui = true,
-                        "--open" => open = args.next().map(|f| assoc::open_target(&f)),
+                        "--from-gui" => {
+                            from_gui = true;
+                            opening = false;
+                        }
+                        "--open" => opening = true,
+                        _ if opening => open.push(assoc::open_target(&a)),
                         _ => {}
                     }
                 }
+                let open = if open.is_empty() { None } else { Some(open.join("\n")) };
                 std::process::exit(run_mode::main(&pkg, from_gui, open));
             }
             "--wine" => {
