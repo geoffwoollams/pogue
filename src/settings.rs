@@ -83,6 +83,8 @@ pub struct Settings {
     pub addons_open: bool,
     /// A DOS game's DOS settings section open.
     pub dos_open: bool,
+    /// The sidebar's Controller section is open (DOS and Windows 3.x games).
+    pub controls_open: bool,
     /// The sidebar folded away (the toggle on its edge, or Ctrl+B): the library takes the whole width.
     pub sidebar_hidden: bool,
     /// Launchers whose games are shown in the library ("steam", "lutris", "heroic", "bottles"): none until chosen.
@@ -198,6 +200,7 @@ impl Default for Settings {
             permissions_open: false,
             addons_open: true,
             dos_open: false,
+            controls_open: false,
             sidebar_hidden: false,
             sources_on: Vec::new(),
             gamertag: String::new(),
