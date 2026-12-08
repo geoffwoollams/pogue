@@ -299,6 +299,18 @@ impl Gui {
             }
         }
 
+        // a DOS or Windows 3.x game's controller layout
+        let kind = app.other.as_ref().and_then(|g| g.kind);
+        if windows && matches!(kind, Some(crate::wingames::GameKind::Dos) | Some(crate::wingames::GameKind::Win3x)) {
+            let r = egui::CollapsingHeader::new("Controller").open(Some(self.settings.controls_open))
+                .show(ui, |ui| self.controls_ui(ui, app));
+            r.header_response.clone().on_hover_text("What each of the controller's buttons and sticks does in this game");
+            if r.header_response.clicked() {
+                self.settings.controls_open = !self.settings.controls_open;
+                self.settings.save();
+            }
+        }
+
         // add-ons, per version like the options
         if app.is_uwp() {
             let title = if app.slot.is_some() { format!("Add-ons (DLC) for version {}", app.slot.as_deref().unwrap_or("")) } else { "Add-ons (DLC)".into() };
