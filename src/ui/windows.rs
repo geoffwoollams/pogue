@@ -515,6 +515,66 @@ impl Gui {
         }
     }
 
+    /// A DOS or Windows 3.x game's controller layout: each button, the D-pad and the sticks, changed from wine-pogue's
+    /// own layout; saved to its file as it changes, given to winevdm as WINE_PAD_MAP.
+    pub(super) fn controls_ui(&mut self, ui: &mut egui::Ui, app: &App) {
+        let Some(id) = self.win_editing(app) else { return };
+        let Some((_, g)) = self.win_edit.as_mut() else { return };
+        let dos = g.kind() == wingames::GameKind::Dos;
+        let before = g.controls.clone();
+        let width = (ui.available_width() - 8.0).clamp(120.0, 200.0);
+        egui::Grid::new(("pad-grid", &id)).num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
+            for (input, label, set) in wingames::PAD_INPUTS {
+                let default = wingames::pad_default(input, dos);
+                let current = g.controls.get(*input).cloned().unwrap_or_else(|| default.to_string());
+                let choices: Vec<(&str, &str)> = if *set {
+                    // the mouse from a stick, in Windows 3.x games only
+                    wingames::PAD_STICKS.iter().copied().filter(|(k, _)| *k != "mouse" || (!dos && *input != "dpad")).collect()
+                } else {
+                    wingames::PAD_KEYS.iter().copied().filter(|(k, _)| !dos || !k.ends_with("mouse")).collect()
+                };
+                let name = |k: &str| choices.iter().find(|c| c.0 == k).map(|c| c.1.to_string()).unwrap_or_else(|| k.to_string());
+                ui.label(*label);
+                let mut chosen = None;
+                egui::ComboBox::from_id_salt(("pad", &id, *input)).selected_text(name(&current)).width(width).height(320.0)
+                    .show_ui(ui, |ui| {
+                        for (k, l) in &choices {
+                            let text = if *k == default { format!("{l} (default)") } else { l.to_string() };
+                            if ui.selectable_label(current == *k, text).clicked() {
+                                chosen = Some(k.to_string());
+                            }
+                        }
+                    });
+                if let Some(k) = chosen {
+                    // the default is kept as no change, so a new default in wine-pogue reaches it
+                    if k == default {
+                        g.controls.remove(*input);
+                    } else {
+                        g.controls.insert(input.to_string(), k);
+                    }
+                }
+                ui.end_row();
+            }
+        });
+        ui.add_space(2.0);
+        ui.dim(if dos {
+            "The game's own joystick support still sees the controller as a joystick."
+        } else {
+            "While the game reads the joystick itself, the controller is its joystick instead."
+        });
+        ui.dim("Hold Start and Back (Options and Share) for 3 seconds to quit the game.");
+        ui.add_space(4.0);
+        if ui.add_enabled(!g.controls.is_empty(), egui::Button::new("Reset to defaults")).clicked() {
+            g.controls.clear();
+        }
+        if g.controls != before {
+            let g = g.clone();
+            if let Err(e) = g.save() {
+                self.banner(Level::Error, e);
+            }
+        }
+    }
+
     /// The options of a Windows game set up here: saved to its file as they change.
     pub(super) fn win_options_ui(&mut self, ui: &mut egui::Ui, app: &App, full: bool) {
         let Some(id) = self.win_editing(app) else { return };

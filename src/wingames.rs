@@ -82,6 +82,9 @@ pub struct WinGame {
     pub kind: Option<GameKind>,
     /// How DOSBox runs it (DOS games only).
     pub dos: DosSettings,
+    /// Its controller layout's changes from wine-pogue's (DOS and Windows 3.x games): input -> action, given to
+    /// winevdm as WINE_PAD_MAP.
+    pub controls: std::collections::BTreeMap<String, String>,
 }
 
 /// A DOS game's DOSBox settings, given to wine-pogue's winevdm as WINEDOSBOX_* variables for its start only. Each is
@@ -150,6 +153,94 @@ impl DosSettings {
         }
         v
     }
+}
+
+/// A controller's inputs a DOS or Windows 3.x game's layout can change: WINE_PAD_MAP's name, the label, and whether it
+/// is a stick or the D-pad (which take a set of four keys) rather than one button.
+pub const PAD_INPUTS: &[(&str, &str, bool)] = &[
+    ("a", "A (cross)", false),
+    ("b", "B (circle)", false),
+    ("x", "X (square)", false),
+    ("y", "Y (triangle)", false),
+    ("start", "Start (options)", false),
+    ("back", "Back (share)", false),
+    ("lb", "LB (L1)", false),
+    ("rb", "RB (R1)", false),
+    ("lt", "LT (L2)", false),
+    ("rt", "RT (R2)", false),
+    ("ls", "Left stick click (L3)", false),
+    ("rs", "Right stick click (R3)", false),
+    ("dpad", "D-pad", true),
+    ("lstick", "Left stick", true),
+    ("rstick", "Right stick", true),
+];
+
+/// What a button can do: WINE_PAD_MAP's name and the label. Mouse buttons only in Windows 3.x games.
+pub const PAD_KEYS: &[(&str, &str)] = &[
+    ("none", "Nothing"),
+    ("enter", "Enter"), ("esc", "Esc"), ("space", "Space"), ("tab", "Tab"), ("backspace", "Backspace"),
+    ("alt", "Alt"), ("ctrl", "Ctrl"), ("shift", "Shift"),
+    ("up", "Up"), ("down", "Down"), ("left", "Left"), ("right", "Right"),
+    ("pgup", "Page Up"), ("pgdn", "Page Down"), ("home", "Home"), ("end", "End"), ("ins", "Insert"), ("del", "Delete"),
+    ("f1", "F1"), ("f2", "F2"), ("f3", "F3"), ("f4", "F4"), ("f5", "F5"), ("f6", "F6"), ("f7", "F7"), ("f8", "F8"),
+    ("f9", "F9"), ("f10", "F10"), ("f11", "F11"), ("f12", "F12"),
+    ("a", "A"), ("b", "B"), ("c", "C"), ("d", "D"), ("e", "E"), ("f", "F"), ("g", "G"), ("h", "H"), ("i", "I"),
+    ("j", "J"), ("k", "K"), ("l", "L"), ("m", "M"), ("n", "N"), ("o", "O"), ("p", "P"), ("q", "Q"), ("r", "R"),
+    ("s", "S"), ("t", "T"), ("u", "U"), ("v", "V"), ("w", "W"), ("x", "X"), ("y", "Y"), ("z", "Z"),
+    ("0", "0"), ("1", "1"), ("2", "2"), ("3", "3"), ("4", "4"), ("5", "5"), ("6", "6"), ("7", "7"), ("8", "8"), ("9", "9"),
+    ("minus", "-"), ("equals", "="), ("comma", ","), ("period", "."), ("slash", "/"), ("semicolon", ";"), ("quote", "'"),
+    ("lbracket", "["), ("rbracket", "]"), ("backslash", "\\"), ("grave", "`"), ("capslock", "Caps Lock"), ("pause", "Pause"),
+    ("kp0", "Keypad 0"), ("kp1", "Keypad 1"), ("kp2", "Keypad 2"), ("kp3", "Keypad 3"), ("kp4", "Keypad 4"),
+    ("kp5", "Keypad 5"), ("kp6", "Keypad 6"), ("kp7", "Keypad 7"), ("kp8", "Keypad 8"), ("kp9", "Keypad 9"),
+    ("lmouse", "Left mouse button"), ("rmouse", "Right mouse button"), ("mmouse", "Middle mouse button"),
+];
+
+/// What a stick or the D-pad can do. The mouse only in Windows 3.x games, and not the D-pad.
+pub const PAD_STICKS: &[(&str, &str)] = &[("arrows", "Arrow keys"), ("wasd", "W A S D"), ("mouse", "Mouse"), ("none", "Nothing")];
+
+/// wine-pogue's own layout for an input: what WINE_PAD_MAP starts from.
+pub fn pad_default(input: &str, dos: bool) -> &'static str {
+    match input {
+        "a" => "enter",
+        "b" => "alt",
+        "x" => "space",
+        "y" => "ctrl",
+        "start" => "esc",
+        "back" => "tab",
+        "lb" => "shift",
+        "rb" => "f1",
+        "ls" => "y",
+        "rs" => "n",
+        "lt" => if dos { "pgup" } else { "rmouse" },
+        "rt" => if dos { "pgdn" } else { "lmouse" },
+        "dpad" | "lstick" => "arrows",
+        "rstick" => if dos { "none" } else { "mouse" },
+        _ => "none",
+    }
+}
+
+/// WINE_PAD_MAP for a game's layout changes (empty: wine-pogue's layout). The D-pad is four keys to winevdm.
+pub fn pad_map_env(controls: &std::collections::BTreeMap<String, String>) -> String {
+    let mut out: Vec<String> = Vec::new();
+    for (k, v) in controls {
+        let ok = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_alphanumeric());
+        if !ok(k) || !ok(v) {
+            continue;
+        }
+        if k == "dpad" {
+            let keys = match v.as_str() {
+                "wasd" => ["w", "s", "a", "d"],
+                "none" => ["none"; 4],
+                _ => ["up", "down", "left", "right"],
+            };
+            for (dir, key) in ["up", "down", "left", "right"].iter().zip(keys) {
+                out.push(format!("{dir}={key}"));
+            }
+        } else {
+            out.push(format!("{k}={v}"));
+        }
+    }
+    out.join(" ")
 }
 
 pub fn dir() -> PathBuf {
@@ -822,9 +913,23 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
         cmd.env("DXVK_HUD", "fps");
     }
     // a DOS game's DOSBox settings (its own environment variables below still win)
+    let fullscreen = std::env::var(crate::play::FULLSCREEN_VAR).as_deref() == Ok("1");
     if g.kind() == GameKind::Dos {
         for (k, v) in g.dos.env() {
+            // started from a fullscreen library: fullscreen whatever the game's own "Start in a window" says
+            if fullscreen && k == "WINEDOSBOX_WINDOWED" {
+                continue;
+            }
             cmd.env(k, v);
+        }
+    }
+    if g.kind() == GameKind::Win3x && fullscreen {
+        cmd.env("WINE_WIN16_FULLSCREEN", "1");
+    }
+    if matches!(g.kind(), GameKind::Dos | GameKind::Win3x) {
+        let map = pad_map_env(&g.controls);
+        if !map.is_empty() {
+            cmd.env("WINE_PAD_MAP", map);
         }
     }
     for line in g.env.lines() {

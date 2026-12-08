@@ -119,6 +119,17 @@ fn abs_range(file: &std::fs::File, code: u16) -> Option<(i32, i32)> {
     (r >= 0 && info[2] > info[1]).then_some((info[1], info[2]))
 }
 
+/// How long Start and Back (Options and Share) are held together to quit the game being played.
+const QUIT_HOLD: std::time::Duration = std::time::Duration::from_secs(3);
+
+/// The controller's Alt+F4: stop every game Pogue started that is running now (as its Stop button does: closed, then
+/// killed if it doesn't close). Nothing when no game runs, so the library itself is never closed this way.
+fn quit_running_games() {
+    for key in crate::play::all_running() {
+        crate::play::stop(&key);
+    }
+}
+
 #[derive(Default)]
 struct State {
     hat: (i32, i32),
@@ -156,6 +167,9 @@ fn read_device(mut file: std::fs::File, tx: &Sender<PadEvent>, wake: &dyn Fn()) 
         None => 0.0,
     };
     let mut st = State::default();
+    // Start and Back held together: a game's quit, after QUIT_HOLD (any change in between starts it again)
+    let (mut start, mut select) = (false, false);
+    let quit_gen = Arc::new(std::sync::atomic::AtomicU64::new(0));
     // struct input_event: a timeval (two longs), type u16, code u16, value i32
     const SIZE: usize = 2 * std::mem::size_of::<libc::c_long>() + 8;
     let mut buf = [0u8; SIZE];
@@ -167,6 +181,19 @@ fn read_device(mut file: std::fs::File, tx: &Sender<PadEvent>, wake: &dyn Fn()) 
             let _ = tx.send(e);
             wake();
         };
+        if t == EV_KEY && (code == BTN_START || code == BTN_SELECT) && value != 2 {
+            if code == BTN_START { start = value != 0 } else { select = value != 0 }
+            let gen = quit_gen.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1;
+            if start && select {
+                let quit_gen = quit_gen.clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(QUIT_HOLD);
+                    if quit_gen.load(std::sync::atomic::Ordering::SeqCst) == gen {
+                        quit_running_games();
+                    }
+                });
+            }
+        }
         match (t, code) {
             (EV_KEY, BTN_DPAD_UP..=BTN_DPAD_RIGHT) => st.dpad[(code - BTN_DPAD_UP) as usize] = value != 0,
             (EV_KEY, _) if value == 1 => {
