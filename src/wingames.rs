@@ -85,6 +85,10 @@ pub struct WinGame {
     /// Its controller layout's changes from wine-pogue's (DOS and Windows 3.x games): input -> action, given to
     /// winevdm as WINE_PAD_MAP.
     pub controls: std::collections::BTreeMap<String, String>,
+    /// Its CD as an image (DOS and Windows 3.x games): a .cue or .iso, or several for its discs; empty to look for
+    /// them in its folder (cd_images). Given to wine-pogue as WINE_CD_IMAGE: DOSBox mounts it as D:, and Windows 3.x
+    /// games play its CD music.
+    pub cd_image: String,
 }
 
 /// A DOS game's DOSBox settings, given to wine-pogue's winevdm as WINEDOSBOX_* variables for its start only. Each is
@@ -241,6 +245,26 @@ pub fn pad_map_env(controls: &std::collections::BTreeMap<String, String>) -> Str
         }
     }
     out.join(" ")
+}
+
+/// The CD images a game uses: those chosen, or else the .cue sheets in its program's folder (their .bin files
+/// beside them), or else its .iso images; sorted by name, so the first disc is first.
+pub fn cd_images(g: &WinGame) -> Vec<PathBuf> {
+    if !g.cd_image.trim().is_empty() {
+        return g.cd_image.split(';').map(str::trim).filter(|s| !s.is_empty()).map(PathBuf::from).collect();
+    }
+    let Some(dir) = g.exe.parent() else { return Vec::new() };
+    let mut found: Vec<PathBuf> = Vec::new();
+    for ext in ["cue", "iso"] {
+        found = std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path())
+            .filter(|p| p.is_file() && p.extension().map(|e| e.eq_ignore_ascii_case(ext)).unwrap_or(false))
+            .collect();
+        if !found.is_empty() {
+            break;
+        }
+    }
+    found.sort();
+    found
 }
 
 pub fn dir() -> PathBuf {
@@ -927,6 +951,10 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
         cmd.env("WINE_WIN16_FULLSCREEN", "1");
     }
     if matches!(g.kind(), GameKind::Dos | GameKind::Win3x) {
+        let images: Vec<String> = cd_images(&g).iter().map(|p| p.to_string_lossy().to_string()).filter(|p| !p.contains(';')).collect();
+        if !images.is_empty() {
+            cmd.env("WINE_CD_IMAGE", images.join(";"));
+        }
         let map = pad_map_env(&g.controls);
         if !map.is_empty() {
             cmd.env("WINE_PAD_MAP", map);
