@@ -288,6 +288,17 @@ impl Gui {
             }
         }
 
+        // a DOS game's DOSBox settings
+        if windows && app.other.as_ref().and_then(|g| g.kind) == Some(crate::wingames::GameKind::Dos) {
+            let r = egui::CollapsingHeader::new("DOS settings").open(Some(self.settings.dos_open))
+                .show(ui, |ui| self.dos_settings_ui(ui, app));
+            r.header_response.clone().on_hover_text("How DOSBox runs this game: its speed, picture, window and network play");
+            if r.header_response.clicked() {
+                self.settings.dos_open = !self.settings.dos_open;
+                self.settings.save();
+            }
+        }
+
         // add-ons, per version like the options
         if app.is_uwp() {
             let title = if app.slot.is_some() { format!("Add-ons (DLC) for version {}", app.slot.as_deref().unwrap_or("")) } else { "Add-ons (DLC)".into() };
