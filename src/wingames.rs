@@ -106,6 +106,8 @@ pub struct DosSettings {
     pub ipx: String,
     /// DOSBox's own window rather than wine-pogue's title bar window (WINE_WIN16_FRAME=system).
     pub system_frame: bool,
+    /// Frames shown as soon as they're drawn rather than in step with the display (WINEDOSBOX_VSYNC=0).
+    pub no_vsync: bool,
 }
 
 /// Speed presets for a DOS game: the label, DOSBox's cycles setting, and what it's like.
@@ -154,6 +156,9 @@ impl DosSettings {
         }
         if self.system_frame {
             v.push(("WINE_WIN16_FRAME", "system".into()));
+        }
+        if self.no_vsync {
+            v.push(("WINEDOSBOX_VSYNC", "0".into()));
         }
         v
     }
@@ -1035,7 +1040,7 @@ mod tests {
     #[test]
     fn dos_settings_env() {
         assert!(DosSettings::default().env().is_empty());
-        let d = DosSettings { cycles: " auto 4000 limit 80000\n".into(), shader: "none".into(), windowed: true, ipx: "10.0.0.2:213".into(), system_frame: true };
+        let d = DosSettings { cycles: " auto 4000 limit 80000\n".into(), shader: "none".into(), windowed: true, ipx: "10.0.0.2:213".into(), system_frame: true, no_vsync: false };
         assert_eq!(d.env(), vec![("WINEDOSBOX_CYCLES", "auto 4000 limit 80000".to_string()), ("WINEDOSBOX_SHADER", "none".into()),
                                  ("WINEDOSBOX_WINDOWED", "1".into()), ("WINEDOSBOX_IPX", "10.0.0.2:213".into()), ("WINE_WIN16_FRAME", "system".into())]);
         // a game saved before DOS settings existed loads with the defaults
