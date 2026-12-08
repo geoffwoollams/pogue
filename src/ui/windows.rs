@@ -499,6 +499,10 @@ impl Gui {
             .on_hover_text("Start the game in a window instead of full screen (Alt+Enter switches while playing)");
         super::check(ui, &mut d.system_frame, "Use DOSBox's own window")
             .on_hover_text("DOSBox-X's own window, with its menus, instead of Pogue's title bar");
+        let mut vsync = !d.no_vsync;
+        super::check(ui, &mut vsync, "Sync to the display")
+            .on_hover_text("Show each frame in step with the display's refresh, without tearing (the game's speed stays the same)");
+        d.no_vsync = !vsync;
         ui.add_space(4.0);
         let default = *d == wingames::DosSettings::default();
         if ui.add_enabled(!default, egui::Button::new("Reset to defaults")).on_hover_text("Automatic speed, the CRT monitor, full screen, no network play").clicked() {
