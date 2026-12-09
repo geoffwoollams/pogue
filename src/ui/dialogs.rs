@@ -17,6 +17,9 @@ pub enum Dialog {
     IsoPick { installed: iso::Installed, choice: usize },
     Uninstall { app: App, saves: bool, prefix: Option<(PathBuf, bool)>, delete_prefix: bool },
     RemoveVersion { app: App, slot: String, saves: bool },
+    /// "Submit the last log to the developer": for a run that went wrong without a crash notice, with what the player
+    /// says happened.
+    SubmitLog { app: App, log: PathBuf, note: String },
     /// Export as standalone: what to include, before choosing the folder.
     Export { app: App, saves: bool, block_net: bool },
     /// Export to .appx: whether to carry its frameworks (found when the dialog opened), before choosing the file.
@@ -153,6 +156,29 @@ impl Gui {
                     ui.horizontal(|ui| {
                         if ui.button(RichText::new("Remove").color(super::theme::red(ui))).clicked() {
                             self.remove_version(&app, slot.clone(), *saves);
+                            return Outcome::Close;
+                        }
+                        if ui.button("Cancel").clicked() { Outcome::Close } else { Outcome::Keep }
+                    }).inner
+                })
+            }
+            Dialog::SubmitLog { app, log, note } => {
+                let (app, log) = (app.clone(), log.clone());
+                modal(ctx, "submitlog", 480.0, |ui| {
+                    ui.heading(format!("Send the last log of {}?", self.title_of(&app)));
+                    ui.label("For a game that went wrong without an error: it stopped, froze, showed nothing or misbehaved. \
+                              Pogue's developer gets the log of its last run with the versions of Pogue, wine-pogue and the game, \
+                              and what the computer has (system, graphics, desktop). Your user name is taken out.");
+                    ui.add_space(4.0);
+                    ui.label("What happened? (optional)");
+                    ui.add(egui::TextEdit::multiline(note).desired_rows(4).desired_width(f32::INFINITY)
+                        .hint_text("e.g. a black screen after the intro; it closes when I press Continue"));
+                    ui.add_space(8.0);
+                    ui.horizontal(|ui| {
+                        if ui.button("Send").clicked() {
+                            let wine = self.rt.wine_version().unwrap_or_else(|| "?".into());
+                            crate::crash_report::submit_with(&app, &wine, &log, crate::crash_report::Kind::Log, note);
+                            self.banner(Level::Info, "Thanks: the log has been sent.");
                             return Outcome::Close;
                         }
                         if ui.button("Cancel").clicked() { Outcome::Close } else { Outcome::Keep }

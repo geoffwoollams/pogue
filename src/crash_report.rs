@@ -40,13 +40,32 @@ pub fn text(app: &App, wine: &str, log: &Path) -> String {
 /// The JSON a report is sent as is kept under this (the collector takes 4 MB): a long log is cut harder until it fits.
 const MAX_BODY: usize = 3_800_000;
 
-/// The report's version: 2 adds system, game, files and log_gz to the fields of 1.
-const REPORT_VERSION: u32 = 2;
+/// The report's version: 2 adds system, game, files and log_gz to the fields of 1; 3 adds kind and note.
+const REPORT_VERSION: u32 = 3;
+
+/// Why a report was sent: a crash notice's "Submit Report", or a player sending the last log of a run that went wrong
+/// without one ("Submit the last log to the developer").
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Kind {
+    Crash,
+    Log,
+}
+
+impl Kind {
+    fn as_str(self) -> &'static str {
+        match self {
+            Kind::Crash => "crash",
+            Kind::Log => "log",
+        }
+    }
+}
 
 /// What a submitted report carries: its text, the details (diag.rs) and the whole log, compressed.
-fn body(app: &App, wine: &str, report: &str, log: &Path) -> serde_json::Value {
+fn body(app: &App, wine: &str, report: &str, log: &Path, kind: Kind, note: &str) -> serde_json::Value {
     let mut b = serde_json::json!({
         "report_version": REPORT_VERSION,
+        "kind": kind.as_str(),
+        "note": diag::scrub(note.trim()),
         "pogue": crate::selfinstall::VERSION,
         "wine_pogue": wine,
         "app": app.title(),
@@ -76,7 +95,7 @@ fn body(app: &App, wine: &str, report: &str, log: &Path) -> serde_json::Value {
 
 /// For testing (--test-report): what a report on `app` sends, without the log itself (only its compressed size).
 pub fn preview(app: &App, wine: &str, log: &Path) -> serde_json::Value {
-    let mut b = body(app, wine, &text(app, wine, log), log);
+    let mut b = body(app, wine, &text(app, wine, log), log, Kind::Crash, "");
     // POGUE_TEST_REPORT_FULL=1 keeps the log, to send the body to a test receiver
     if let Some(gz) = b.get("log_gz").and_then(|v| v.as_str()).map(str::len).filter(|_| std::env::var_os("POGUE_TEST_REPORT_FULL").is_none()) {
         b["log_gz"] = format!("<{gz} bytes of base64>").into();
@@ -87,10 +106,15 @@ pub fn preview(app: &App, wine: &str, log: &Path) -> serde_json::Value {
 /// Send the report on `app`'s run (its log `log`) in the background. Its outcome is ignored; the handle lets a caller
 /// that is about to exit wait for it to finish (it gives up after 20 seconds).
 pub fn submit(app: &App, wine: &str, log: &Path) -> std::thread::JoinHandle<()> {
-    let (app, wine, log) = (app.clone(), wine.to_string(), log.to_path_buf());
+    submit_with(app, wine, log, Kind::Crash, "")
+}
+
+/// `submit`, saying why it is sent, with what the player wrote about it (`note`, may be empty).
+pub fn submit_with(app: &App, wine: &str, log: &Path, kind: Kind, note: &str) -> std::thread::JoinHandle<()> {
+    let (app, wine, log, note) = (app.clone(), wine.to_string(), log.to_path_buf(), note.to_string());
     std::thread::spawn(move || {
         let report = text(&app, &wine, &log);
-        let body = body(&app, &wine, &report, &log);
+        let body = body(&app, &wine, &report, &log, kind, &note);
         let agent = ureq::AgentBuilder::new()
             .timeout_connect(std::time::Duration::from_secs(10))
             .timeout(std::time::Duration::from_secs(20))
@@ -115,10 +139,12 @@ mod tests {
         std::fs::write(&log, "line\n").unwrap();
         let t = text(&app, "12.0-rc1-pogue13", &log);
         assert!(t.contains("wine-pogue 12.0-rc1-pogue13") && t.contains("line"));
-        let b = body(&app, "12.0-rc1-pogue13", &t, &log);
+        let b = body(&app, "12.0-rc1-pogue13", &t, &log, Kind::Log, "  black screen after the intro \n");
         assert_eq!(b["wine_pogue"], "12.0-rc1-pogue13");
         assert_eq!(b["report"], t.as_str());
-        assert_eq!(b["report_version"], 2);
+        assert_eq!(b["report_version"], 3);
+        assert_eq!(b["kind"], "log");
+        assert_eq!(b["note"], "black screen after the intro");
         assert_eq!(b["log_bytes"], 5);
         assert!(b["system"]["kernel"].is_string() && b["game"]["last_run"].is_object());
         let agent = ureq::AgentBuilder::new().timeout(std::time::Duration::from_secs(2)).build();
