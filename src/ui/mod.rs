@@ -510,9 +510,11 @@ impl Gui {
     }
 
     /// Once wine-pogue is here: Pogue's prefixes made and every runtime and framework downloaded, in the background
-    /// (setup.rs), until that has gone through once.
+    /// (setup.rs), until that has gone through once for this wine-pogue version (a new one may download more).
     fn first_setup(&mut self) {
-        if self.state.first_setup_done || !self.rt.installed() || self.runtime_job.is_some()
+        let done = self.state.first_setup_done && self.state.first_setup_for.is_some()
+            && self.state.first_setup_for == self.rt.wine_version();
+        if done || !self.rt.installed() || self.runtime_job.is_some()
             || self.jobs.list.iter().any(|j| j.title == crate::setup::JOB_TITLE && matches!(j.state, JobState::Queued | JobState::Running)) {
             return;
         }
@@ -911,7 +913,9 @@ impl Gui {
             }
             // the first setup records itself as done: kept, as this copy of the state is saved again later
             if title == crate::setup::JOB_TITLE {
-                self.state.first_setup_done = State::load().first_setup_done;
+                let saved = State::load();
+                self.state.first_setup_done = saved.first_setup_done;
+                self.state.first_setup_for = saved.first_setup_for;
             }
             if let Some((id, _)) = &self.runtime_job {
                 if !self.jobs.list.iter().any(|j| j.id == *id && matches!(j.state, JobState::Queued | JobState::Running)) {
