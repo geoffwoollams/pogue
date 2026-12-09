@@ -457,12 +457,16 @@ pub fn runner_for(settings: &crate::settings::Settings, app: &App) -> Runtime {
     rt
 }
 
-/// A 32-bit (x86) package.
+/// A 32-bit (x86) package, or a neutral one whose .NET program runs as 32-bit (a Windows 8.x C# app preferring 32-bit).
 fn is_x86(app: &App) -> bool {
-    std::fs::read_to_string(app.app_dir.join("AppxManifest.xml")).ok()
-        .and_then(|x| util::xml_attr(&crate::manifest::strip_comments(&x), "Identity", "ProcessorArchitecture"))
-        .map(|a| a.eq_ignore_ascii_case("x86"))
-        .unwrap_or(false)
+    let Ok(manifest) = std::fs::read_to_string(app.app_dir.join("AppxManifest.xml")) else { return false };
+    let manifest = crate::manifest::strip_comments(&manifest);
+    if util::xml_attr(&manifest, "Identity", "ProcessorArchitecture").is_some_and(|a| a.eq_ignore_ascii_case("x86")) {
+        return true;
+    }
+    util::xml_attr(&manifest, "Application", "Executable")
+        .and_then(|e| util::find_case_insensitive(&app.app_dir, &e.replace('\\', "/")))
+        .is_some_and(|exe| crate::iso::il_runs_32bit(&exe))
 }
 
 /// Everything before Wine starts: the prefix brought up to date, the environment (the app's defaults, its conf, the

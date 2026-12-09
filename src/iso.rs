@@ -461,6 +461,50 @@ pub fn pe_is_32bit(exe: &Path) -> bool {
     u16::from_le_bytes([h[4], h[5]]) == 0x14c
 }
 
+/// Does a .NET program run as 32-bit although its package is neutral? An IL-only PE32 executable that requires or prefers
+/// 32-bit (Visual Studio's "Prefer 32-bit", the default of Windows 8.x C# apps built for Any CPU), which Windows, and
+/// wine-pogue, run as a 32-bit process.
+pub fn il_runs_32bit(exe: &Path) -> bool {
+    use std::io::{Read, Seek, SeekFrom};
+    let Ok(mut f) = std::fs::File::open(exe) else { return false };
+    let mut head = vec![0u8; 4096];
+    let Ok(n) = f.read(&mut head) else { return false };
+    head.truncate(n);
+    let u16_at = |o: usize| head.get(o..o + 2).map(|b| u16::from_le_bytes([b[0], b[1]]) as usize);
+    let u32_at = |o: usize| head.get(o..o + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]) as usize);
+    let flags = (|| {
+        let pe = u32_at(0x3c)?;
+        if head.get(pe..pe + 4)? != b"PE\0\0" {
+            return None;
+        }
+        let opt = pe + 24;
+        if u16_at(opt)? != 0x10b || u32_at(opt + 92)? <= 14 {
+            return None; // PE32+ runs as 64-bit anyway
+        }
+        let com = u32_at(opt + 96 + 14 * 8)?;
+        if com == 0 {
+            return None; // native code
+        }
+        let mut sec = opt + u16_at(pe + 20)?;
+        for _ in 0..u16_at(pe + 6)? {
+            let (va, size, raw) = (u32_at(sec + 12)?, u32_at(sec + 16)?, u32_at(sec + 20)?);
+            if com >= va && com < va + size {
+                return Some((raw + com - va + 16) as u64);
+            }
+            sec += 40;
+        }
+        None
+    })()
+    .and_then(|at| {
+        let mut b = [0u8; 4];
+        f.seek(SeekFrom::Start(at)).ok()?;
+        f.read_exact(&mut b).ok()?;
+        Some(u32::from_le_bytes(b))
+    });
+    // ILONLY, and 32BITREQUIRED or 32BITPREFERRED
+    flags.is_some_and(|f| f & 1 != 0 && f & 0x20002 != 0)
+}
+
 /// Create the prefix, run the installer in it, and find what it installed. Unmounts the disc at the end.
 pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, prefix: &Path, title: &str, launcher: bool)
     -> Result<String, String> {
@@ -566,6 +610,18 @@ mod tests {
         let r = rank_installers(&root, exes);
         assert_eq!(r[0], root.join("Setup.exe"));
         assert!(!r.iter().any(|p| p.to_string_lossy().contains("vc_redist")));
+    }
+
+    #[test]
+    fn il_32bit_preference() {
+        // wine-pogue's CLR test apps (its tests/clr/build.sh), when copied into target/clrtest: Any CPU, and Any CPU
+        // preferring 32-bit
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target/clrtest");
+        if dir.join("xamlapp32.exe").is_file() {
+            assert!(il_runs_32bit(&dir.join("xamlapp32.exe")));
+            assert!(!il_runs_32bit(&dir.join("xamlapp.exe")));
+        }
+        assert!(!il_runs_32bit(std::path::Path::new("/nonexistent.exe")));
     }
 
     #[test]
