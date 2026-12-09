@@ -161,6 +161,10 @@ impl Gui {
                 self.banner(Level::Info, "The problem report is on the clipboard.");
                 return true;
             }
+            if item(ui, true, "Submit the last log to the developer…") {
+                self.dialog = Some(Dialog::SubmitLog { app: a.clone(), log, note: String::new() });
+                return true;
+            }
         }
         if !self.missing_frameworks(a).is_empty() {
             if item(ui, true, "Import missing frameworks from a file…") {
