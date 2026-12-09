@@ -263,6 +263,8 @@ pub struct State {
     pub game_ids: BTreeMap<String, String>,
     /// The first setup (setup.rs: both prefixes made, every runtime and framework downloaded) went through.
     pub first_setup_done: bool,
+    /// The wine-pogue version it last went through with: a new one may download more, so it runs again for it.
+    pub first_setup_for: Option<String>,
 }
 
 impl State {
