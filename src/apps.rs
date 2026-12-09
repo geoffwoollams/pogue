@@ -26,6 +26,9 @@ pub struct App {
     pub description: Option<String>,
     pub background_color: Option<String>,
     pub executable: Option<String>,
+    /// What the package is: the Windows it was made for and its code ("Windows 8.1, .NET (IL-only)"), from wine-pogue's
+    /// uwptool.py (none from wine-pogue 12.0-rc1-pogue14 and older).
+    pub kind: Option<String>,
     pub family: Option<String>,
     pub icon: Option<PathBuf>,
     pub square_image: Option<PathBuf>,
