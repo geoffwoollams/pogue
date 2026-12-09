@@ -202,6 +202,9 @@ impl Gui {
                 return;
             }
             row(ui, "Version", app.version.clone().unwrap_or_else(|| "?".into()));
+            if let Some(k) = &app.kind {
+                row(ui, "Type", k.clone());
+            }
             row(ui, "Install size", install.map(util::human_size).unwrap_or_else(|| "counting…".into()));
             row(ui, "Saves and settings", if app.data_dir.exists() { saves.map(util::human_size).unwrap_or_else(|| "counting…".into()) } else { "none yet".into() });
             row(ui, "Last played", if rec.last_played > 0 { util::human_when(rec.last_played) } else { "never".into() });
