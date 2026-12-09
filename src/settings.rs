@@ -21,13 +21,18 @@ pub enum Theme {
     Dark,
 }
 
-/// Which games the library shows: all of them, the Store (UWP) apps, or the Windows 3.x and DOS games.
+/// Which games the library shows: all of them, the Store (UWP) apps, the 16-bit ones (Windows 3.x and DOS), the other
+/// Windows games set up here, or other launchers' (Steam, Lutris, Heroic, Bottles).
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Default, Debug)]
 pub enum GameFilter {
     #[default]
     All,
     Uwp,
-    Retro,
+    /// Windows 3.x and DOS games ("Retro" before).
+    #[serde(alias = "Retro")]
+    Bit16,
+    Win32,
+    External,
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Default, Debug)]
@@ -55,7 +60,7 @@ pub struct Settings {
     pub update_prefixes_now: bool,
     pub view: ViewMode,
     pub sort: SortBy,
-    /// The top bar's All | UWP | Retro filter.
+    /// The top bar's filter (its menu: All, UWP, 16-bit, Win32, External).
     pub filter: GameFilter,
     /// Package names hidden from the library.
     pub hidden: Vec<String>,
@@ -270,6 +275,32 @@ impl State {
     pub fn save(&self) {
         if let Ok(data) = serde_json::to_vec_pretty(self) {
             let _ = util::write_atomic(&Self::path(), &data);
+        }
+    }
+}
+
+impl GameFilter {
+    /// The filter menu's choices: the filter, its name, and what it shows.
+    pub const CHOICES: [(GameFilter, &'static str, &'static str); 5] = [
+        (GameFilter::All, "All", "Every game in the library"),
+        (GameFilter::Uwp, "UWP", "Store apps and games (UWP)"),
+        (GameFilter::Bit16, "16-bit", "Windows 3.x and DOS games"),
+        (GameFilter::Win32, "Win32", "Other Windows games and programs set up in Pogue"),
+        (GameFilter::External, "External", "Other launchers' games: Steam, Lutris, Heroic and Bottles"),
+    ];
+
+    /// Does the library show this app with this filter?
+    pub fn shows(self, a: &crate::apps::App) -> bool {
+        use crate::wingames::GameKind;
+        let other = a.other.as_deref();
+        let kind = other.and_then(|g| g.kind);
+        let own = other.is_some_and(|g| g.source == crate::others::Source::Windows);
+        match self {
+            GameFilter::All => true,
+            GameFilter::Uwp => other.is_none(),
+            GameFilter::Bit16 => matches!(kind, Some(GameKind::Win3x | GameKind::Dos)),
+            GameFilter::Win32 => own && !matches!(kind, Some(GameKind::Win3x | GameKind::Dos)),
+            GameFilter::External => other.is_some() && !own,
         }
     }
 }

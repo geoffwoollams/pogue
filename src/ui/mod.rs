@@ -264,6 +264,14 @@ pub struct Gui {
     /// The Install menu's and the sort box's buttons: opened while focused, the focus goes into them.
     install_id: Option<egui::Id>,
     sort_id: Option<egui::Id>,
+    filter_id: Option<egui::Id>,
+    /// The top bar's room, measured as it was last laid out: the width of what always shows, and of the controls hidden
+    /// in turn as the window narrows (List/Grid, the sort, the zoom). The window can't be narrower than the first, less
+    /// the 40 points the search can give up.
+    bar_base: f32,
+    bar_widths: [f32; 3],
+    /// The minimum window width last asked for.
+    bar_min_sent: f32,
     scroll_to_selected: bool,
     /// The window was minimised for a game started from it.
     minimized_for_game: bool,
@@ -397,6 +405,10 @@ impl Gui {
             top_items: Vec::new(),
             install_id: None,
             sort_id: None,
+            filter_id: None,
+            bar_base: 0.0,
+            bar_widths: [100.0, 130.0, 160.0],
+            bar_min_sent: 0.0,
             scroll_to_selected: true,
             minimized_for_game: false,
             played_from_here: false,
@@ -1126,12 +1138,7 @@ impl Gui {
         let q = self.search.to_lowercase();
         let mut v: Vec<&App> = self.apps.iter()
             .filter(|a| self.settings.show_hidden || !self.settings.hidden.contains(&a.id()))
-            .filter(|a| match self.settings.filter {
-                crate::settings::GameFilter::All => true,
-                crate::settings::GameFilter::Uwp => a.other.is_none(),
-                crate::settings::GameFilter::Retro => a.other.as_ref().and_then(|g| g.kind)
-                    .is_some_and(|k| matches!(k, crate::wingames::GameKind::Win3x | crate::wingames::GameKind::Dos)),
-            })
+            .filter(|a| self.settings.filter.shows(a))
             .filter(|a| q.is_empty() || self.title_of(a).to_lowercase().contains(&q) || a.name.to_lowercase().contains(&q)
                         || a.publisher.as_deref().unwrap_or("").to_lowercase().contains(&q))
             .collect();
@@ -1747,7 +1754,23 @@ impl Gui {
             self.title_bar_drag(ui, self.top_rect);
             // the controls centred in the bar: 2 (the panel's margin) + 8 above, 6 (item spacing) + 2 + 2 below
             ui.add_space(8.0);
+            // as the window narrows, List/Grid go first, then the sort, then the zoom (measured last time: below)
+            let row = ui.available_width();
+            let mut show = [true; 3];
+            let mut need = self.bar_base + self.bar_widths.iter().sum::<f32>();
+            for i in 0..3 {
+                if need <= row {
+                    break;
+                }
+                show[i] = false;
+                need -= self.bar_widths[i];
+            }
+            // with all three hidden, the search gives up to 40 points (the window can be 800 wide)
+            let search_w = if show[2] { 240.0 } else { (240.0 + row - self.bar_base).clamp(200.0, 240.0) };
+            let mut measured = [None::<f32>; 3];
+            let (mut left_end, mut right_start, mut row_rect) = (0.0, 0.0, egui::Rect::NOTHING);
             ui.horizontal(|ui| {
+                row_rect = ui.max_rect();
                 // the logo fills most of the bar's 48 points (4 above and below), overhanging the 28-point row
                 // without making it taller
                 let (slot, _) = ui.allocate_exact_size(egui::vec2(40.0, ui.spacing().interact_size.y), egui::Sense::hover());
@@ -1757,14 +1780,20 @@ impl Gui {
                 ui.add_space(12.0);
                 let h = ui.spacing().interact_size.y;
                 let search = ui.add(egui::TextEdit::singleline(&mut self.search).id(egui::Id::new(SEARCH_ID)).hint_text("Search  (type, or Ctrl+F)")
-                    .desired_width(240.0).min_size(egui::vec2(0.0, h)).margin(egui::Margin::symmetric(8, 6)).vertical_align(egui::Align::Center)
+                    .desired_width(search_w).min_size(egui::vec2(0.0, h)).margin(egui::Margin::symmetric(8, 6)).vertical_align(egui::Align::Center)
                     .roomy());
                 text_nav_with(ui, &search, &self.search, true);
                 items.push((search.rect.left(), search.id));
+                if show[2] {
+                    let x = ui.cursor().min.x;
+                    ui.add_space(4.0);
+                    self.zoom_control(ui, &mut items);
+                    ui.add_space(6.0);
+                    measured[2] = Some(ui.cursor().min.x - x);
+                }
                 ui.add_space(4.0);
-                self.zoom_control(ui, &mut items);
-                ui.add_space(10.0);
-                self.filter_control(ui, &mut items);
+                self.filter_control(ui, &mut items, was_focused);
+                left_end = ui.cursor().min.x;
                 // Enter leaves the search for the results (a single-line field lets go of the focus on Enter by itself);
                 // Down does too (nav.rs)
                 if search.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
@@ -1858,30 +1887,39 @@ impl Gui {
                     self.install_id = Some(r.id);
                     let mut item = |r: &egui::Response| items.push((r.rect.left(), r.id));
                     item(&r);
-                    ui.separator();
                     let mut v = self.settings.view;
-                    item(&ui.selectable_value(&mut v, crate::settings::ViewMode::List, "List"));
-                    item(&ui.selectable_value(&mut v, crate::settings::ViewMode::Grid, "Grid"));
                     let mut s = self.settings.sort;
-                    let sort_id = self.sort_id;
-                    let r = egui::ComboBox::from_id_salt("sort").selected_text(match s {
-                        crate::settings::SortBy::Name => "Name",
-                        crate::settings::SortBy::LastPlayed => "Last played",
-                        crate::settings::SortBy::PlayTime => "Play time",
-                    }).width(110.0).show_ui(ui, |ui| {
-                        let choices = [(crate::settings::SortBy::Name, "Name"), (crate::settings::SortBy::LastPlayed, "Last played"),
-                                       (crate::settings::SortBy::PlayTime, "Play time")];
-                        let current = s;
-                        for (v, text) in choices {
-                            let r = ui.selectable_value(&mut s, v, text);
-                            // opened from the keyboard or a controller: onto the current choice
-                            if v == current && was_focused.is_some() && was_focused == sort_id {
-                                r.request_focus();
+                    if show[0] {
+                        let x = ui.min_rect().left();
+                        ui.separator();
+                        item(&ui.selectable_value(&mut v, crate::settings::ViewMode::List, "List"));
+                        item(&ui.selectable_value(&mut v, crate::settings::ViewMode::Grid, "Grid"));
+                        measured[0] = Some(x - ui.min_rect().left());
+                    }
+                    if show[1] {
+                        let x = ui.min_rect().left();
+                        let sort_id = self.sort_id;
+                        let r = egui::ComboBox::from_id_salt("sort").selected_text(match s {
+                            crate::settings::SortBy::Name => "Name",
+                            crate::settings::SortBy::LastPlayed => "Last played",
+                            crate::settings::SortBy::PlayTime => "Play time",
+                        }).width(110.0).show_ui(ui, |ui| {
+                            let choices = [(crate::settings::SortBy::Name, "Name"), (crate::settings::SortBy::LastPlayed, "Last played"),
+                                           (crate::settings::SortBy::PlayTime, "Play time")];
+                            let current = s;
+                            for (v, text) in choices {
+                                let r = ui.selectable_value(&mut s, v, text);
+                                // opened from the keyboard or a controller: onto the current choice
+                                if v == current && was_focused.is_some() && was_focused == sort_id {
+                                    r.request_focus();
+                                }
                             }
-                        }
-                    }).response;
-                    self.sort_id = Some(r.id);
-                    item(&r);
+                        }).response;
+                        self.sort_id = Some(r.id);
+                        item(&r);
+                        measured[1] = Some(x - ui.min_rect().left());
+                    }
+                    right_start = ui.min_rect().left();
                     if v != self.settings.view || s != self.settings.sort {
                         self.settings.view = v;
                         self.settings.sort = s;
@@ -1889,6 +1927,26 @@ impl Gui {
                     }
                 });
             });
+            // what always shows: the row's controls less those that can hide, and a gap between the two sides
+            for i in 0..3 {
+                if let Some(w) = measured[i] {
+                    self.bar_widths[i] = w;
+                }
+            }
+            let gap = ui.spacing().item_spacing.x * 2.0;
+            let used = (left_end - row_rect.left()) + (row_rect.right() - right_start) + gap;
+            // (as if the search were its full width)
+            let base = used - measured.iter().flatten().sum::<f32>() + (240.0 - search_w);
+            if (base - self.bar_base).abs() > 0.5 {
+                self.bar_base = base;
+                ui.ctx().request_repaint();
+            }
+            // no narrower than the bar with everything hidden that can be (the panel's margins either side)
+            let min = (self.bar_base - 40.0 + ctx.screen_rect().width() - row).ceil();
+            if (min - self.bar_min_sent).abs() > 0.5 {
+                self.bar_min_sent = min;
+                ctx.send_viewport_cmd(egui::ViewportCommand::MinInnerSize(egui::vec2(min, 480.0)));
+            }
             ui.add_space(2.0);
             // the bar's foot (with the panel's 2-point margin), where its shading ends: notices start below it
             bar_bottom = ui.min_rect().bottom() + 2.0;
@@ -2321,27 +2379,48 @@ fn minimise_button(ui: &mut egui::Ui) -> egui::Response {
 
 impl Gui {
     /// The grid's zoom beside the search: smaller, a slider, larger (only for the grid).
-    /// The library's filter beside the zoom: All | UWP | Retro, kept in the settings. Reached like the bar's other
-    /// controls: the mouse, a tap, or the keyboard's and controller's left and right along the bar.
-    fn filter_control(&mut self, ui: &mut egui::Ui, items: &mut Vec<(f32, egui::Id)>) {
+    /// The library's filter beside the zoom: an icon button whose menu chooses the games shown (All, UWP, 16-bit, Win32,
+    /// External), kept in the settings; lit while it hides some. Reached like the bar's other controls: the mouse, a
+    /// tap, or the keyboard's and controller's left and right along the bar.
+    fn filter_control(&mut self, ui: &mut egui::Ui, items: &mut Vec<(f32, egui::Id)>, was_focused: Option<egui::Id>) {
         use crate::settings::GameFilter;
         let h = ui.spacing().interact_size.y;
-        ui.scope(|ui| {
-            ui.spacing_mut().item_spacing.x = 2.0;
-            for (filter, label, about) in [
-                (GameFilter::All, "All", "Every game in the library"),
-                (GameFilter::Uwp, "UWP", "Store apps and games (UWP) only"),
-                (GameFilter::Retro, "Retro", "Windows 3.x and DOS games only"),
-            ] {
-                let on = self.settings.filter == filter;
-                let r = ui.add(egui::Button::new(label).selected(on).min_size(egui::vec2(h * 1.6, h))).on_hover_text(about);
-                items.push((r.rect.left(), r.id));
-                if r.clicked() && !on {
-                    self.settings.filter = filter;
-                    self.settings.save();
+        let current = self.settings.filter;
+        let on = current != GameFilter::All;
+        let filter_id = self.filter_id;
+        let name = GameFilter::CHOICES.iter().find(|c| c.0 == current).map(|c| c.1).unwrap_or("All");
+        let mut chosen = None;
+        let r = egui::menu::menu_custom_button(ui, egui::Button::new("").selected(on).min_size(egui::vec2(h + 6.0, h)), |ui| {
+            for (filter, label, about) in GameFilter::CHOICES {
+                let r = ui.add(egui::Button::new(label).selected(filter == current)).on_hover_text(about);
+                // opened from the keyboard or a controller: onto the current choice
+                if filter == current && was_focused.is_some() && was_focused == filter_id {
+                    r.request_focus();
+                }
+                if r.clicked() {
+                    chosen = Some(filter);
+                    ui.close_menu();
                 }
             }
-        });
+        }).response.on_hover_text(format!("Show: {name}"));
+        self.filter_id = Some(r.id);
+        items.push((r.rect.left(), r.id));
+        // a funnel, filled while the filter hides some games
+        let color = ui.style().interact(&r).fg_stroke.color;
+        let c = r.rect.center();
+        let at = |pts: &[(f32, f32)]| -> Vec<egui::Pos2> { pts.iter().map(|(x, y)| c + egui::vec2(*x, *y)).collect() };
+        if on {
+            // filled in two convex parts, the cone and its stem
+            for part in [&[(-7.0, -5.5), (7.0, -5.5), (1.6, 0.5), (-1.6, 0.5)][..], &[(-1.6, 0.5), (1.6, 0.5), (1.6, 6.0), (-1.6, 4.5)]] {
+                ui.painter().add(egui::Shape::convex_polygon(at(part), color, egui::Stroke::NONE));
+            }
+        }
+        ui.painter().add(egui::Shape::closed_line(at(&[(-7.0, -5.5), (7.0, -5.5), (1.6, 0.5), (1.6, 6.0), (-1.6, 4.5), (-1.6, 0.5)]),
+                                                  egui::Stroke::new(1.5, color)));
+        if let Some(f) = chosen.filter(|f| *f != current) {
+            self.settings.filter = f;
+            self.settings.save();
+        }
     }
 
     fn zoom_control(&mut self, ui: &mut egui::Ui, items: &mut Vec<(f32, egui::Id)>) {
