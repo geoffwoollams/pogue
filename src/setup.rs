@@ -6,6 +6,10 @@
 //!     wine-pogue's win16rt (Wine's download cache keeps them for other prefixes too);
 //!   - every framework package UWP apps depend on that Microsoft publishes (VC++ runtimes, .NET Native, WinUI 2), x64
 //!     and x86, into the shared framework store (uwptool.py fetch-frameworks).
+//!   - the .NET Core runtime (x64, x86) and the WinRT metadata for .NET apps not compiled to native code (Windows 8.x,
+//!     Windows Phone 8.1), into the same store (fetch-frameworks too);
+//!   - wine-pogue's DOSBox-X for DOS games (win16rt --all).
+//! It runs again whenever wine-pogue's version changes, as a new release may download more.
 //! Each download is checked against its pinned SHA-256 by wine-pogue before it is used.
 use crate::jobs::Ctx;
 use crate::paths;
@@ -37,7 +41,7 @@ pub fn fetch_frameworks(ctx: &Ctx, rt: &Runtime) -> Result<String, String> {
         }
     }
 
-    ctx.step("Downloading the framework packages UWP apps use");
+    ctx.step("Downloading the framework packages and the .NET runtime UWP apps use");
     let store = paths::uwp_data().join("frameworks");
     let mut c = rt.python();
     c.arg("fetch-frameworks").arg(&store);
@@ -49,6 +53,7 @@ pub fn fetch_frameworks(ctx: &Ctx, rt: &Runtime) -> Result<String, String> {
     if failed.is_empty() {
         let mut state = State::load();
         state.first_setup_done = true;
+        state.first_setup_for = rt.wine_version();
         state.save();
         Ok("Pogue's prefixes are ready and every runtime and framework is downloaded".into())
     } else {
