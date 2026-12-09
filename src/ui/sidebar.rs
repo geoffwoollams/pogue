@@ -268,6 +268,9 @@ impl Gui {
                         ui.ctx().copy_text(self.problem_report(app, &log));
                         self.banner(super::Level::Info, "The problem report is on the clipboard.");
                     }
+                    if ui.button("📨 Submit last log").on_hover_text("Send the last log to Pogue's developer, for a game that went wrong without an error").clicked() {
+                        self.dialog = Some(super::dialogs::Dialog::SubmitLog { app: app.clone(), log: log.clone(), note: String::new() });
+                    }
                 }
                 None => {
                     ui.add_enabled(false, egui::Button::new("📄 No log yet"));

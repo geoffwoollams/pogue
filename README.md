@@ -82,7 +82,7 @@ Coming from an older version (from when it was called UWP Launcher), which kept 
 
 ## Privacy
 
-Pogue sends nothing about you or your games except a crash report, and only when you click **Submit Crash Report** or have turned on sending them automatically in Settings (General). It goes over HTTPS to Pogue's developer, to see why games crash and fix it. A report holds:
+Pogue sends nothing about you or your games except a crash report, and only when you click **Submit Crash Report**, have turned on sending them automatically in Settings (General), or send one yourself with **Submit the last log to the developer** (a game's right-click menu, or **Submit last log** in the sidebar), for a game that went wrong without an error: it asks first, and takes a few words on what happened. It goes over HTTPS to Pogue's developer, to see why games crash and fix it. A report holds what you wrote, if anything, and:
 
 - **The game**: its name, package name, version and publisher, how it's set up (its package's manifest details and the frameworks it depends on, or the kind of Windows game), its options in Pogue (windowed, MangoHud, the runner and so on, and the *names* of environment variables you added, not their values), how its last run ended (exit status, signal, how long it ran, any error) and when it last ran without a problem, with which versions of Pogue and wine-pogue.
 - **The game's files**: whether they still match its package's block map (the list of files and checksums a package carries), the names of those that don't or that were added, and the name, size and SHA-256 checksum of its programs, libraries and data files (`.exe`, `.dll`, `.winmd`, `.xml`, `.json`), not their contents.
