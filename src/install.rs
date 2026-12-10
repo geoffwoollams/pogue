@@ -67,6 +67,20 @@ pub fn inspect_package_file(path: &Path) -> Result<PackageInfo, String> {
     Err(format!("{} has no AppxManifest.xml: is it a UWP package?", path.display()))
 }
 
+/// A bundle unpacked into a folder: its packages as files beside AppxMetadata/AppxBundleManifest.xml (set up like the
+/// bundle file it came from).
+pub fn is_bundle_folder(dir: &Path) -> bool {
+    dir.join("AppxMetadata/AppxBundleManifest.xml").is_file() && !dir.join("AppxManifest.xml").is_file()
+}
+
+pub fn inspect_bundle_folder(dir: &Path) -> Option<PackageInfo> {
+    let xml = std::fs::read_to_string(dir.join("AppxMetadata/AppxBundleManifest.xml")).ok()?;
+    let mut info = info_from_manifest(&xml)?;
+    info.bundle = true;
+    info.display_name = info.name.clone();
+    Some(info)
+}
+
 pub fn inspect_folder(dir: &Path) -> Option<PackageInfo> {
     let xml = std::fs::read_to_string(dir.join("AppxManifest.xml")).ok()?;
     info_from_manifest(&xml)
