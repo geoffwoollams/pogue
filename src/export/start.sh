@@ -25,7 +25,7 @@ export WINEDLLOVERRIDES="mscoree=d;dxgi=n;d3d11=n;d3d10core=n;d3d12=n;d3d12core=
 export WINEDEBUG="${WINEDEBUG:-err+all,fixme-all}"   # errors only: set WINEDEBUG for more
 export DXVK_LOG_LEVEL="${DXVK_LOG_LEVEL:-warn}" DXVK_LOG_PATH="$HERE/logs"
 
-WINE_USER=player GAMERTAG="" GAMERPIC="" XBL_DENY="" WINDOWED=0 FPS_HUD=0 OFFLINE=0 BLOCK_NET=0 MANGOHUD=0 GAMEMODE=0 DLC=() PACKAGE="" EXE="" TITLE=""
+WINE_USER=player GAMERTAG="" GAMERPIC="" XBL_DENY="" WINDOWED=0 FPS_HUD=0 OFFLINE=0 BLOCK_NET=0 BLOCK_ADS=0 MANGOHUD=0 GAMEMODE=0 DLC=() PACKAGE="" EXE="" TITLE=""
 source "$HERE/game.conf" || die "game.conf has an error"
 [ -n "$PACKAGE" ] && [ -n "$EXE" ] || die "game.conf lacks PACKAGE or EXE (its last section)"
 [[ "$WINE_USER" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || die "WINE_USER in game.conf is letters, digits, dots, dashes and underscores (got '$WINE_USER')"
@@ -117,6 +117,7 @@ scrub_registry
 [ "$FPS_HUD" = 1 ] && export DXVK_HUD=fps
 export WINE_UWP_OFFLINE="$OFFLINE"
 export WINE_UWP_BLOCK_NET="$BLOCK_NET"
+[ "$BLOCK_ADS" = 1 ] && export WINE_UWP_BLOCK_ADS=1
 [ -n "$GAMERTAG" ] && export WINE_UWP_GAMERTAG="$GAMERTAG"
 if [ -n "$GAMERPIC" ]; then
     case "$GAMERPIC" in /*) pic="$GAMERPIC" ;; *) pic="$HERE/$GAMERPIC" ;; esac
