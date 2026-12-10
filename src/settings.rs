@@ -75,6 +75,12 @@ pub struct Settings {
     pub grid_zoom: f32,
     /// The selected game's artwork, blurred, behind the library.
     pub backdrop_art: bool,
+    /// Live tiles: the cards show what UWP apps put on their Start tiles (tiles.rs).
+    pub live_tiles: bool,
+    /// Fetch the web addresses apps give their tiles and badges to update from (and the pictures tiles show from the web).
+    pub tile_web: bool,
+    /// Tiles change without sliding (and anything else that moves, where it can).
+    pub reduce_motion: bool,
     /// The app selected when the window was last closed.
     pub last_selected: Option<String>,
     /// The window's size (points) when it was last closed.
@@ -205,6 +211,9 @@ impl Default for Settings {
             theme: Theme::System,
             grid_zoom: 1.0,
             backdrop_art: true,
+            live_tiles: true,
+            tile_web: true,
+            reduce_motion: false,
             last_selected: None,
             window_size: None,
             maximized: false,
