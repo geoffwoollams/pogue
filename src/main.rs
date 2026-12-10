@@ -31,12 +31,14 @@ mod selfinstall;
 mod settings;
 mod setup;
 mod sizes;
+mod tiles;
 mod steam;
 mod ui;
 mod updates;
 mod util;
 mod uwp;
 mod wingames;
+mod xml;
 mod yaml;
 
 use std::path::PathBuf;
@@ -176,6 +178,15 @@ fn main() {
                     }
                     std::thread::sleep(std::time::Duration::from_millis(100));
                 }
+            }
+            "--test-tile-fetch" => {
+                // for testing: fetch a tile's (or badge's) periodic URI as the library does, printing what came
+                let Some(url) = args.next() else { std::process::exit(2) };
+                match tiles::fetch_xml(&url) {
+                    Some(f) => println!("tag={:?} expires={:?}\n{}", f.tag, f.expires, f.xml),
+                    None => std::process::exit(1),
+                }
+                return;
             }
             "--list-games" => {
                 // for testing: the games other launchers have (and the Windows games set up here), as the library sees them

@@ -210,7 +210,7 @@ impl Gui {
     /// colour round it; a glyph on a transparent background (Calculator's, Camera's) sits on the tile colour with a
     /// little room round it, a Windows game's icon (Windows 3.x ones are small pixel art) with hardly any. Without a tile
     /// colour of its own, a glyph sits on a gradient of its own colours.
-    fn paint_icon(&self, ui: &egui::Ui, a: &App, rect: Rect, rounding: f32) {
+    pub(super) fn paint_icon(&self, ui: &egui::Ui, a: &App, rect: Rect, rounding: f32) {
         let Some(icon) = &a.icon else {
             ui.painter().rect_filled(rect, rounding, Self::tile_color(ui, a));
             let letter = a.title().chars().next().unwrap_or('?').to_uppercase().to_string();
@@ -286,7 +286,9 @@ impl Gui {
         }
         // the icon in a frame of the card's colour, growing with the card
         let tile = Rect::from_min_size(rect.min + egui::vec2(PAD * z, PAD * z), Vec2::splat(rect.width() - 2.0 * PAD * z));
-        self.paint_icon(ui, a, tile, 0.0);
+        if !self.paint_live_tile(ui, a, tile) {
+            self.paint_icon(ui, a, tile, 0.0);
+        }
         // pointed at: the same outline, thinner, without growing
         let pointed = hover * (1.0 - sel);
         if pointed > 0.0 {
