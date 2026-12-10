@@ -1497,7 +1497,9 @@ impl Gui {
 
     pub fn options_for(&mut self, a: &App) -> &mut (PathBuf, AppOptions, AppOptions) {
         if self.options.as_ref().map(|(p, _, _)| p != &a.settings_file).unwrap_or(true) {
-            let o = crate::export::app_options(&self.rt, a);
+            let mut o = crate::export::app_options(&self.rt, a);
+            // phone mode is wine-pogue's own choice for phone apps (twinapi.appcore reads their manifest)
+            o.phone_default = a.kind.as_deref().is_some_and(|k| k.starts_with("Windows 10 Mobile") || k.starts_with("Windows Phone"));
             self.options = Some((a.settings_file.clone(), o.clone(), o));
         }
         self.options.as_mut().unwrap()

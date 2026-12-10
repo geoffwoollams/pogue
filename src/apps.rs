@@ -222,6 +222,11 @@ pub struct AppOptions {
     pub block_net: bool,
     /// Ad servers don't resolve, so the app's ads don't load (WINE_UWP_BLOCK_ADS).
     pub block_ads: bool,
+    /// Phone mode (WINE_UWP_PHONE): a portrait phone-sized window with Windows 10 Mobile's status bar, and the app told
+    /// it runs on a phone. None: wine-pogue decides (on for Windows Phone 8.1 and Windows 10 Mobile apps: phone_default).
+    pub phone: Option<bool>,
+    /// Whether wine-pogue turns phone mode on for the app by itself (its kind): the UI shows it when `phone` is None.
+    pub phone_default: bool,
     /// What wine-pogue's defaults for the app set for these two: the file only records a choice that differs.
     pub offline_default: bool,
     pub block_net_default: bool,
@@ -272,6 +277,7 @@ impl AppOptions {
                 "WINE_CORE_WINDOWED" => o.windowed = v == "1",
                 "DXVK_HUD" if v == "fps" => o.dxvk_hud = true,
                 "WINE_UWP_OFFLINE" => o.offline = !v.is_empty() && v != "0",
+                "WINE_UWP_PHONE" if v == "1" || v == "0" => o.phone = Some(v == "1"),
                 "WINE_UWP_BLOCK_NET" => o.block_net = !v.is_empty() && v != "0",
                 // a list of more ad servers stays among the other variables
                 "WINE_UWP_BLOCK_ADS" if v == "1" || v == "0" => o.block_ads = v == "1",
@@ -328,6 +334,9 @@ impl AppOptions {
         }
         if self.block_ads {
             out.push("export WINE_UWP_BLOCK_ADS=1".into());
+        }
+        if let Some(p) = self.phone {
+            out.push(format!("export WINE_UWP_PHONE={}", if p { 1 } else { 0 }));
         }
         let dlc: Vec<String> = self.dlc.split(|c| c == '\n' || c == ';')
             .map(|e| e.chars().filter(|c| !matches!(c, '"' | '$' | '`' | '\\')).collect::<String>().trim().to_string())
@@ -408,7 +417,7 @@ mod tests {
                              block_ads: true, extra: "FOO=bar baz\nQUOTE=it's".into(),
                              dlc: "9ABC:Token One:Durable\n9DEF:Coins:Consumable".into(), runner: Some(RunnerKind::Gecko),
                              exe: Some("Bin\\Game Launcher.exe".into()), dlc_off: vec!["9FREE".into(), "9COIN".into()],
-                             ..Default::default() };
+                             phone: Some(true), ..Default::default() };
         o.save(&f).unwrap();
         assert_eq!(AppOptions::load(&f), o);
         AppOptions::default().save(&f).unwrap();
