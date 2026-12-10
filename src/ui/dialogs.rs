@@ -877,6 +877,19 @@ impl Gui {
             self.settings.save();
         }
         super::check(ui, &mut self.settings.backdrop_art, "Show the selected game's artwork behind the library");
+        super::check(ui, &mut self.settings.live_tiles, "Live tiles")
+            .on_hover_text("Cards show what UWP apps put on their tiles, as the Start menu would: their news, weather, \
+                            messages and badges, turning over every few seconds. Off: the app's logo.");
+        ui.add_enabled_ui(self.settings.live_tiles, |ui| {
+            ui.indent("tile-web", |ui| {
+                super::check(ui, &mut self.settings.tile_web, "Fetch tile updates from the web")
+                    .on_hover_text("Some apps give their tiles a web address to update from, every half hour or more. While Pogue is \
+                                    open it fetches them (once when it starts, then at the interval the app asked for), and \
+                                    the pictures tiles show from the web. Off: tiles show only what the apps sent themselves.");
+            });
+        });
+        super::check(ui, &mut self.settings.reduce_motion, "Reduce motion")
+            .on_hover_text("Tiles change without sliding.");
         ui.add_space(6.0);
         ui.label(RichText::new("Library and playing").bold());
         super::check(ui, &mut self.settings.show_hidden, "Show hidden apps in the library");

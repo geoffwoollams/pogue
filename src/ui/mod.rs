@@ -12,6 +12,7 @@ mod nav;
 mod welcome;
 mod windows;
 mod shade;
+mod tile;
 
 use crate::apps::{self, App, AppOptions};
 use crate::github::Release;
@@ -280,6 +281,10 @@ pub struct Gui {
     /// The focused widget in the last frame.
     last_focus: Option<egui::Id>,
     shade: [f32; 3],
+    /// The apps' live tiles (tiles.rs), how each card's is moving (tile.rs), and in how many seconds one next moves.
+    tiles: crate::tiles::Tiles,
+    tile_anim: HashMap<String, tile::Anim>,
+    tile_wake: f64,
     ctx: egui::Context,
 }
 
@@ -414,6 +419,9 @@ impl Gui {
             played_from_here: false,
             last_focus: None,
             shade: [128.0; 3],
+            tiles: crate::tiles::Tiles::new(wake.clone()),
+            tile_anim: HashMap::new(),
+            tile_wake: f64::MAX,
             ctx,
         };
         // the installed copy keeps its menu entry current (a self-update may change it)
@@ -1676,7 +1684,20 @@ impl eframe::App for Gui {
         self.activity_panel(ctx);
         self.content_rect = ctx.available_rect();
         self.sidebar(ctx);
+        if self.settings.live_tiles {
+            self.tiles.tick(&self.apps, self.settings.tile_web);
+        }
+        self.tile_wake = f64::MAX;
         self.library(ctx);
+        // live tiles move again (or a scheduled notification comes) in a while: slides draw every frame
+        if self.settings.live_tiles {
+            let next = self.tiles.next_change_in().map(|s| s.max(0) as f64 + 0.5).unwrap_or(f64::MAX).min(self.tile_wake).min(30.0);
+            if next <= 0.0 {
+                ctx.request_repaint();
+            } else {
+                ctx.request_repaint_after(Duration::from_secs_f64(next));
+            }
+        }
         // a modal shown from the very first frames, while the window is still being sized, stays invisible
         self.frames += 1;
         // for testing: the notice a game's last failed run gives (POGUE_TEST_CRASH=<package name>), once the library is read
