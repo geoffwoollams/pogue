@@ -312,7 +312,7 @@ pub fn game(app: &App) -> Value {
             v["runner"] = runner(&crate::play::runner_for(&settings, app));
             v["settings"] = json!({
                 "windowed": o.windowed, "mangohud": o.mangohud, "gamemode": o.gamemode, "dxvk_hud": o.dxvk_hud,
-                "offline": o.offline, "block_net": o.block_net, "runner": o.runner.map(|k| k.key()), "exe": o.exe,
+                "offline": o.offline, "block_net": o.block_net, "block_ads": o.block_ads, "runner": o.runner.map(|k| k.key()), "exe": o.exe,
                 "env": env_names(&o.extra), "addons_added": o.dlc.lines().filter(|l| !l.trim().is_empty()).count(),
                 "addons_off": o.dlc_off.len(), "own_prefix": app.own_prefix,
             });
