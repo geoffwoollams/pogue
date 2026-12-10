@@ -119,6 +119,11 @@ pub struct Settings {
     pub denied: Vec<String>,
     /// Update to pre-releases of wine-pogue and Pogue too.
     pub prereleases: bool,
+    /// Where the player is, which games get as their location: found when Pogue starts while there is none
+    /// (unless the player cleared it), or chosen in Settings.
+    pub location: Option<crate::location::Location>,
+    /// The player cleared the location: games get none (Windows' location off), and it isn't looked for again.
+    pub location_cleared: bool,
 }
 
 /// Parental controls: what a game may do, as groups of Xbox Live privileges (wine-pogue's WINE_UWP_XBL_DENY).
@@ -161,9 +166,12 @@ impl Settings {
         Some(logo)
     }
 
-    /// The Xbox Live variables Pogue gives every game (its own settings file can still set them).
+    /// The variables Pogue gives every game, for Xbox Live and the location (its own settings file can still set them).
     pub fn xbox_env(&self) -> Vec<(&'static str, String)> {
         let mut v = Vec::new();
+        if let Some(l) = &self.location {
+            v.push(("WINE_UWP_LOCATION", l.env()));
+        }
         if !self.gamertag.trim().is_empty() {
             v.push(("WINE_UWP_GAMERTAG", self.gamertag.trim().to_string()));
         }
@@ -233,6 +241,8 @@ impl Default for Settings {
             gamerpic: None,
             denied: Vec::new(),
             prereleases: false,
+            location: None,
+            location_cleared: false,
         }
     }
 }
