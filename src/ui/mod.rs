@@ -13,6 +13,7 @@ mod welcome;
 mod windows;
 mod shade;
 mod tile;
+mod location;
 
 use crate::apps::{self, App, AppOptions};
 use crate::github::Release;
@@ -285,6 +286,8 @@ pub struct Gui {
     tiles: crate::tiles::Tiles,
     tile_anim: HashMap<String, tile::Anim>,
     tile_wake: f64,
+    /// The Location settings' lookups (location.rs).
+    location: location::LocationUi,
     ctx: egui::Context,
 }
 
@@ -422,8 +425,10 @@ impl Gui {
             tiles: crate::tiles::Tiles::new(wake.clone()),
             tile_anim: HashMap::new(),
             tile_wake: f64::MAX,
+            location: Default::default(),
             ctx,
         };
+        gui.location_at_start();
         // the installed copy keeps its menu entry current (a self-update may change it)
         if selfinstall::running_installed_copy() {
             let _ = selfinstall::write_menu_entry(&paths::installed_exe());
@@ -1684,6 +1689,7 @@ impl eframe::App for Gui {
         self.activity_panel(ctx);
         self.content_rect = ctx.available_rect();
         self.sidebar(ctx);
+        self.location_poll();
         if self.settings.live_tiles {
             self.tiles.tick(&self.apps, self.settings.tile_web);
         }

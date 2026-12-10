@@ -901,6 +901,8 @@ impl Gui {
         super::check(ui, &mut self.settings.fullscreen_games, "Start games fullscreen while Pogue is fullscreen")
             .on_hover_text("Whatever a game's own \"Run in a window\" says. Menu launchers and Steam still use the game's own setting.");
         ui.add_space(6.0);
+        self.location_settings(ui);
+        ui.add_space(6.0);
         ui.label(RichText::new("Problem reports").bold());
         if super::check(ui, &mut self.settings.auto_submit_reports, "Send crash reports to the developer automatically").changed() {
             self.settings.save();

@@ -31,6 +31,7 @@ mod selfinstall;
 mod settings;
 mod setup;
 mod sizes;
+mod location;
 mod tiles;
 mod steam;
 mod ui;
@@ -178,6 +179,21 @@ fn main() {
                     }
                     std::thread::sleep(std::time::Duration::from_millis(100));
                 }
+            }
+            "--test-location" => {
+                // for testing: find the location as Pogue does at start (or search for a place), printing it
+                let r = match args.next() {
+                    Some(q) => location::search(&q).map(|v| format!("{v:#?}")),
+                    None => location::detect().map(|l| format!("{l:#?}\nWINE_UWP_LOCATION={}", l.env())),
+                };
+                match r {
+                    Ok(t) => println!("{t}"),
+                    Err(e) => {
+                        eprintln!("{e}");
+                        std::process::exit(1);
+                    }
+                }
+                return;
             }
             "--test-tile-fetch" => {
                 // for testing: fetch a tile's (or badge's) periodic URI as the library does, printing what came
