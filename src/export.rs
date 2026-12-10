@@ -866,6 +866,8 @@ fn game_conf(info: &GameInfo, conf: &str, conf_vars: &BTreeMap<String, String>, 
     o += &format!("OFFLINE={}      # tell the game there's no internet connection (it can still connect)\n", bit(offline));
     o += &format!("BLOCK_NET={}    # really cut it off: no network beyond this computer (LAN games too)\n", bit(block_net));
     o += &format!("BLOCK_ADS={}    # ad servers can't be reached, so the game's ads don't load\n", bit(opts.block_ads));
+    o += &format!("PHONE={}        # phone window (Windows 10 Mobile's status bar, portrait); empty: on for phone apps only\n",
+                  opts.phone.map(|p| bit(p).to_string()).unwrap_or_default());
     o += &format!("MANGOHUD={}     # the MangoHud overlay, when MangoHud is installed\n", bit(opts.mangohud));
     o += &format!("GAMEMODE={}     # GameMode, when it is installed\n\n", bit(opts.gamemode));
     o += "# ---- Add-ons (DLC) ----\n";
