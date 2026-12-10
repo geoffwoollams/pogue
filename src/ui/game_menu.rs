@@ -19,6 +19,13 @@ pub fn option_checks(ui: &mut egui::Ui, opts: &mut AppOptions) {
         .on_hover_text("Nothing beyond this computer is reachable: no internet, no LAN games");
     super::check(ui, &mut opts.block_ads, "Block ads")
         .on_hover_text("Ad servers can't be reached, so the app's ads don't load (as when offline)");
+    let mut phone = opts.phone.unwrap_or(opts.phone_default);
+    if super::check(ui, &mut phone, "Phone window (Windows 10 Mobile)")
+        .on_hover_text("A portrait phone-sized window whose title bar is the phone's status bar, and the app is told it runs on a \
+                        phone. On by itself for Windows Phone 8.1 and Windows 10 Mobile apps.")
+        .changed() {
+        opts.phone = (phone != opts.phone_default).then_some(phone);
+    }
     ui.add_enabled(mangohud || opts.mangohud, super::Check(egui::Checkbox::new(&mut opts.mangohud, "MangoHud overlay")))
         .on_disabled_hover_text("MangoHud isn't installed");
     ui.add_enabled(gamemode || opts.gamemode, super::Check(egui::Checkbox::new(&mut opts.gamemode, "GameMode")))
