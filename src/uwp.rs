@@ -317,7 +317,7 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, St
     }
     let mut slot = req.slot.clone();
     let mut pkg_dir = path.clone();
-    if path.is_file() {
+    if path.is_file() || crate::install::is_bundle_folder(&path) {
         // unpacked once into packages/ (again when it is a different version); with a version slot, into the slot's
         // own folder, so it doesn't replace another version's files
         let ident = tool(rt, os!("package-identity", &path))?;
