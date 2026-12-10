@@ -357,8 +357,12 @@ impl Tiles {
             let Some(file) = tiles_file(a) else { continue };
             let stamp = std::fs::metadata(&file).ok().map(|m| (m.modified().unwrap_or(UNIX_EPOCH), m.len()));
             let feed = self.feeds.entry(id.clone()).or_insert_with(|| {
-                let (fetched, badge_fetched) = load_fetched(&id);
-                Feed { stamp: None, saved: Saved::default(), fetched, badge_fetched, next_fetch: None, next_badge_fetch: None }
+                // what was fetched before, with the URIs it came from, so the first read keeps it only if the app
+                // still asks for the same ones
+                let (fetched, badge_fetched, uris, badge_uris) = load_fetched(&id);
+                let from = |u: Option<Vec<String>>| u.map(|uris| Periodic { uris, minutes: 0, start: None });
+                let saved = Saved { periodic: from(uris), badge_periodic: from(badge_uris), ..Saved::default() };
+                Feed { stamp: None, saved, fetched, badge_fetched, next_fetch: None, next_badge_fetch: None }
             });
             if feed.stamp != stamp {
                 feed.stamp = stamp;
@@ -558,6 +562,8 @@ fn save_fetched(id: &str, f: &Feed) {
     let v = serde_json::json!({
         "tile": f.fetched.iter().map(|x| x.as_ref().map(to_json).unwrap_or(serde_json::Value::Null)).collect::<Vec<_>>(),
         "badge": f.badge_fetched.as_ref().map(to_json),
+        "uris": f.saved.periodic.as_ref().map(|p| &p.uris),
+        "badge_uris": f.saved.badge_periodic.as_ref().map(|p| &p.uris),
     });
     let file = fetched_file(id);
     if let Some(d) = file.parent() {
@@ -566,12 +572,20 @@ fn save_fetched(id: &str, f: &Feed) {
     let _ = std::fs::write(file, v.to_string());
 }
 
-fn load_fetched(id: &str) -> (Vec<Option<Fetched>>, Option<Fetched>) {
+/// What was fetched for a package before (its tile URIs' results, the badge's) and the URIs it came from; results
+/// whose URIs aren't known are dropped.
+fn load_fetched(id: &str) -> (Vec<Option<Fetched>>, Option<Fetched>, Option<Vec<String>>, Option<Vec<String>>) {
     let Some(v) = std::fs::read_to_string(fetched_file(id)).ok().and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok()) else {
-        return (Vec::new(), None);
+        return (Vec::new(), None, None, None);
     };
-    let tiles = v["tile"].as_array().map(|a| a.iter().map(from_json).collect()).unwrap_or_default();
-    (tiles, from_json(&v["badge"]))
+    let uris = |k: &str| v[k].as_array().map(|a| a.iter().filter_map(|u| u.as_str().map(str::to_string)).collect::<Vec<_>>());
+    let (u, bu) = (uris("uris"), uris("badge_uris"));
+    let tiles = match &u {
+        Some(_) => v["tile"].as_array().map(|a| a.iter().map(from_json).collect()).unwrap_or_default(),
+        None => Vec::new(),
+    };
+    let badge = bu.as_ref().and_then(|_| from_json(&v["badge"]));
+    (tiles, badge, u, bu)
 }
 
 // ---- tile content: what a notification's XML says to draw ----
