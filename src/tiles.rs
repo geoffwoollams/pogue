@@ -688,7 +688,9 @@ pub struct Content {
     pub collection: Vec<String>,
 }
 
-/// How a binding is chosen for a square card: the medium tile's first, then the large and wide ones, the small last.
+/// How a binding is chosen for a square card: the medium tile's first, then the large one (square too, so it scales to
+/// the card); wide and small ones (and unknown templates) aren't drawn on it, as Windows shows a notification only on
+/// tiles of a size it has content for (Weather's forecast comes for wide tiles only).
 fn binding_rank(template: &str) -> u32 {
     let t = template.to_ascii_lowercase();
     if t == "tilemedium" || t.starts_with("tilesquare150x150") || (t.starts_with("tilesquare") && !t.starts_with("tilesquare310") && !t.starts_with("tilesquare71")) {
@@ -891,7 +893,8 @@ impl Content {
     /// one can show.
     pub fn from_tile(tile: &Element) -> Option<Content> {
         let visual = if tile.name.eq_ignore_ascii_case("visual") { tile } else { tile.first("visual")? };
-        let binding = visual.named("binding").min_by_key(|b| binding_rank(b.attr("template").unwrap_or("")))?;
+        let binding = visual.named("binding").map(|b| (binding_rank(b.attr("template").unwrap_or("")), b))
+            .filter(|(r, _)| *r <= 1).min_by_key(|(r, _)| *r).map(|(_, b)| b)?;
         let template = binding.attr("template").unwrap_or("");
         let base = binding.attr("baseUri").or(visual.attr("baseUri")).unwrap_or("");
         let adaptive = matches!(template.to_ascii_lowercase().as_str(), "tilemedium" | "tilewide" | "tilelarge" | "tilesmall");
@@ -1025,6 +1028,10 @@ mod tests {
         let Block::Text(b) = &c.blocks[0] else { panic!() };
         assert!(b.style.numeral && b.style.size == 46.0);
         assert!(Content::from_tile(&xml::parse("<tile><visual><binding template=\"TileMedium\"/></visual></tile>").unwrap()).is_none());
+        // a notification for wide (or small) tiles only isn't drawn on the square card; a large one is
+        let only = |t: &str| Content::from_tile(&xml::parse(&format!("<tile><visual><binding template=\"{t}\"><text>Fri Sat Sun</text></binding></visual></tile>")).unwrap());
+        assert!(only("TileWide").is_none() && only("TileSmall").is_none() && only("TileWide310x150Text01").is_none());
+        assert!(only("TileLarge").is_some() && only("TileMedium").is_some());
     }
 
     #[test]
