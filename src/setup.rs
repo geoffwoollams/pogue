@@ -8,6 +8,8 @@
 //!     and x86, into the shared framework store (uwptool.py fetch-frameworks).
 //!   - the .NET Core runtime (x64, x86) and the WinRT metadata for .NET apps not compiled to native code (Windows 8.x,
 //!     Windows Phone 8.1), into the same store (fetch-frameworks too);
+//!   - Cisco's OpenH264 (games' video recording when the GPU has no encoder), into the store's codecs folder
+//!     (fetch-frameworks too);
 //!   - wine-pogue's DOSBox-X for DOS games (win16rt --all).
 //! It runs again whenever wine-pogue's version changes, as a new release may download more.
 //! Each download is checked against its pinned SHA-256 by wine-pogue before it is used.
