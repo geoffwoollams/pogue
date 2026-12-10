@@ -826,7 +826,7 @@ fn game_conf(info: &GameInfo, conf: &str, conf_vars: &BTreeMap<String, String>, 
         vars.push((k.to_string(), v));
     };
     for (k, v) in conf_vars {
-        if !matches!(k.as_str(), "WINE_APP_STORE_PACKAGES" | "WINE_UWP_OFFLINE" | "WINE_UWP_BLOCK_NET" | "USER" | "PREFIX" | "HOME" | "PATH")
+        if !matches!(k.as_str(), "WINE_APP_STORE_PACKAGES" | "WINE_UWP_OFFLINE" | "WINE_UWP_BLOCK_NET" | "WINE_UWP_BLOCK_ADS" | "USER" | "PREFIX" | "HOME" | "PATH")
             && !(k == "WINEDLLOVERRIDES" && v == "@WINEDLLOVERRIDES@") {
             set(k, conf_value(v));
         }
@@ -865,6 +865,7 @@ fn game_conf(info: &GameInfo, conf: &str, conf_vars: &BTreeMap<String, String>, 
     o += &format!("FPS_HUD={}      # DXVK's frame rate counter\n", bit(opts.dxvk_hud));
     o += &format!("OFFLINE={}      # tell the game there's no internet connection (it can still connect)\n", bit(offline));
     o += &format!("BLOCK_NET={}    # really cut it off: no network beyond this computer (LAN games too)\n", bit(block_net));
+    o += &format!("BLOCK_ADS={}    # ad servers can't be reached, so the game's ads don't load\n", bit(opts.block_ads));
     o += &format!("MANGOHUD={}     # the MangoHud overlay, when MangoHud is installed\n", bit(opts.mangohud));
     o += &format!("GAMEMODE={}     # GameMode, when it is installed\n\n", bit(opts.gamemode));
     o += "# ---- Add-ons (DLC) ----\n";

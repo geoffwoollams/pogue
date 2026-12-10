@@ -17,6 +17,8 @@ pub fn option_checks(ui: &mut egui::Ui, opts: &mut AppOptions) {
         .on_hover_text("The app is told it's offline, but can still connect");
     super::check(ui, &mut opts.block_net, "Block all network access")
         .on_hover_text("Nothing beyond this computer is reachable: no internet, no LAN games");
+    super::check(ui, &mut opts.block_ads, "Block ads")
+        .on_hover_text("Ad servers can't be reached, so the app's ads don't load (as when offline)");
     ui.add_enabled(mangohud || opts.mangohud, super::Check(egui::Checkbox::new(&mut opts.mangohud, "MangoHud overlay")))
         .on_disabled_hover_text("MangoHud isn't installed");
     ui.add_enabled(gamemode || opts.gamemode, super::Check(egui::Checkbox::new(&mut opts.gamemode, "GameMode")))

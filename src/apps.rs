@@ -220,6 +220,8 @@ pub struct AppOptions {
     pub offline: bool,
     /// No network beyond this computer at all (WINE_UWP_BLOCK_NET).
     pub block_net: bool,
+    /// Ad servers don't resolve, so the app's ads don't load (WINE_UWP_BLOCK_ADS).
+    pub block_ads: bool,
     /// What wine-pogue's defaults for the app set for these two: the file only records a choice that differs.
     pub offline_default: bool,
     pub block_net_default: bool,
@@ -271,6 +273,8 @@ impl AppOptions {
                 "DXVK_HUD" if v == "fps" => o.dxvk_hud = true,
                 "WINE_UWP_OFFLINE" => o.offline = !v.is_empty() && v != "0",
                 "WINE_UWP_BLOCK_NET" => o.block_net = !v.is_empty() && v != "0",
+                // a list of more ad servers stays among the other variables
+                "WINE_UWP_BLOCK_ADS" if v == "1" || v == "0" => o.block_ads = v == "1",
                 "UWP_RUNNER" => o.runner = RunnerKind::from_key(&v),
                 "UWP_EXE" => o.exe = Some(v).filter(|v| !v.trim().is_empty()),
                 "UWP_DLC_OFF" => o.dlc_off = v.split(';').map(str::trim).filter(|e| !e.is_empty()).map(String::from).collect(),
@@ -321,6 +325,9 @@ impl AppOptions {
         }
         if self.block_net != self.block_net_default {
             out.push(format!("export WINE_UWP_BLOCK_NET={}", if self.block_net { 1 } else { 0 }));
+        }
+        if self.block_ads {
+            out.push("export WINE_UWP_BLOCK_ADS=1".into());
         }
         let dlc: Vec<String> = self.dlc.split(|c| c == '\n' || c == ';')
             .map(|e| e.chars().filter(|c| !matches!(c, '"' | '$' | '`' | '\\')).collect::<String>().trim().to_string())
@@ -398,7 +405,7 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let f = dir.join("x.env");
         let o = AppOptions { windowed: true, mangohud: true, gamemode: true, dxvk_hud: false, offline: true, block_net: true,
-                             extra: "FOO=bar baz\nQUOTE=it's".into(),
+                             block_ads: true, extra: "FOO=bar baz\nQUOTE=it's".into(),
                              dlc: "9ABC:Token One:Durable\n9DEF:Coins:Consumable".into(), runner: Some(RunnerKind::Gecko),
                              exe: Some("Bin\\Game Launcher.exe".into()), dlc_off: vec!["9FREE".into(), "9COIN".into()],
                              ..Default::default() };
