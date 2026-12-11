@@ -317,7 +317,7 @@ impl Gui {
                 }
                 close
             }
-            Dialog::Welcome(form) => modal(ctx, "welcome", 480.0, |ui| self.welcome_dialog(ui, form)),
+            Dialog::Welcome(form) => modal(ctx, "welcome", 600.0, |ui| self.welcome_dialog(ui, form)),
             Dialog::SelfUpdate(rel) => {
                 let rel = rel.clone();
                 modal(ctx, "selfupdate", 480.0, |ui| {
@@ -991,7 +991,7 @@ impl Gui {
         }
         ui.add_space(6.0);
         ui.horizontal(|ui| {
-            ui.label(format!("Pogue {} · wine-pogue {}", selfinstall::VERSION, self.rt_version.clone().unwrap_or_else(|| "not installed".into())));
+            ui.label(format!("Pogue {} · {}", selfinstall::VERSION, self.rt_version.as_ref().map(|v| format!("wine-{v}")).unwrap_or_else(|| "wine-pogue not installed".into())));
             if ui.button("Check now").clicked() {
                 self.settings.save();
                 self.start_checks();
@@ -1018,7 +1018,7 @@ impl Gui {
             ui.hyperlink_to("wine-pogue on GitHub", "https://github.com/geoffwoollams/wine-pogue");
         });
         ui.add_space(4.0);
-        ui.label(format!("wine-pogue: {} ({})", self.rt_version.clone().unwrap_or_else(|| "not installed".into()), self.rt.dir.display()));
+        ui.label(format!("wine-pogue: {} ({})", self.rt_version.as_ref().map(|v| format!("wine-{v}")).unwrap_or_else(|| "not installed".into()), self.rt.dir.display()));
         ui.dim(format!("Pogue is installed in {}.", paths::installed_exe().parent().map(|p| p.display().to_string()).unwrap_or_default()));
         if selfinstall::is_installed() && ui.button("Remove Pogue from this computer…").clicked() {
             self.dialog = Some(Dialog::ConfirmRemoveSelf);
@@ -1071,7 +1071,7 @@ impl Gui {
                 }
             });
         });
-        ui.label(format!("In use: {} ({})", self.rt.dir.display(), self.rt_version.clone().unwrap_or_else(|| "not installed".into())));
+        ui.label(format!("In use: {} ({})", self.rt.dir.display(), self.rt_version.as_ref().map(|v| format!("wine-{v}")).unwrap_or_else(|| "not installed".into())));
     }
 
     /// Done (or the close button): the runtime folder chosen is checked and used, and everything saved.
