@@ -574,7 +574,7 @@ pub fn write_launcher(rt: &Runtime, d: &Data, name: &str, pkg_dir: &Path, exe: &
     }
     let exe_name = exe.replace('\\', "/").rsplit('/').next().unwrap_or(exe).to_lowercase();
     let launcher = util::desktop_quote(&paths::launcher_exe().to_string_lossy());
-    let text = format!("[Desktop Entry]\nType=Application\nName={title}\nComment={title} (UWP app, run with wine-pogue)\nExec={launcher} --run {}\n{icon_line}Terminal=false\nCategories=Game;\nStartupWMClass={exe_name}\n",
+    let text = format!("[Desktop Entry]\nType=Application\nName={title}\nComment={title} (run with wine-pogue)\nExec={launcher} --run {}\n{icon_line}Terminal=false\nCategories=Game;\nStartupWMClass={exe_name}\n",
                        util::desktop_quote(name));
     let [menu, desk] = launcher_files(name);
     std::fs::create_dir_all(paths::applications()).map_err(|e| e.to_string())?;
