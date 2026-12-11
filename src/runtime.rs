@@ -427,15 +427,15 @@ fn install_inner(ctx: &Ctx, kind: RunnerKind, rel: &github::Release, background:
     }
     remove_leftovers(kind.key());
     let replacing = rt.installed();
-    let name = kind.asset_in(rel).ok_or_else(|| format!("wine-pogue {tag} has no {}", kind.asset()))?;
-    let asset = rel.asset(name).ok_or_else(|| format!("wine-pogue {tag} has no {name}"))?;
-    let sum = rel.asset(&format!("{name}.sha256")).ok_or_else(|| format!("wine-pogue {tag} has no checksum for {name}"))?;
+    let name = kind.asset_in(rel).ok_or_else(|| format!("wine-{tag} has no {}", kind.asset()))?;
+    let asset = rel.asset(name).ok_or_else(|| format!("wine-{tag} has no {name}"))?;
+    let sum = rel.asset(&format!("{name}.sha256")).ok_or_else(|| format!("wine-{tag} has no checksum for {name}"))?;
     let expected = github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?).ok_or("the runner's checksum file is unreadable")?;
     let cache = paths::gui_cache();
     // named for this process: another copy of Pogue (a launcher's game start) may be downloading it too
     let download_dir = cache.join(format!("runner-download.{}", std::process::id()));
     let archive = download_dir.join(kind.asset());
-    ctx.step(format!("Downloading the wine-pogue {tag} runner ({})", kind.label().to_lowercase()));
+    ctx.step(format!("Downloading the wine-{tag} runner ({})", kind.label().to_lowercase()));
     github::download(&asset.browser_download_url, &archive, |p, _| ctx.progress(p))?;
     ctx.progress(None);
     ctx.step("Checking the download");

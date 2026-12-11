@@ -248,9 +248,9 @@ impl Gui {
         let rec = self.records.get(&a.play_key()).cloned().unwrap_or_default();
         let ver = String::new();
         if rec.last_played > 0 {
-            (format!("{ver}Played {}", util::human_when(rec.last_played)), super::theme::dim(ui))
+            (format!("{ver}Opened {}", util::human_when(rec.last_played)), super::theme::dim(ui))
         } else {
-            (format!("{ver}Not played yet"), super::theme::dim(ui))
+            (format!("{ver}Not opened yet"), super::theme::dim(ui))
         }
     }
 

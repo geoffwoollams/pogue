@@ -42,7 +42,7 @@ impl Gui {
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let version = match &self.rt_version {
-                        Some(v) => format!("wine-pogue {v}"),
+                        Some(v) => format!("wine-{v}"),
                         None => "wine-pogue not installed".into(),
                     };
                     ui.dim(version).on_hover_text(format!("{}{}", self.rt.dir.display(),

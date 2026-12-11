@@ -191,7 +191,7 @@ impl Gui {
             if let Some(g) = &app.other {
                 row(ui, "From", if g.is_windows() { format!("Set up here ({})", g.label()) } else { g.source.label().to_string() });
                 row(ui, "Install size", if app.source.as_ref().map(|s| s.exists()).unwrap_or(false) { install.map(util::human_size).unwrap_or_else(|| "counting…".into()) } else { "?".into() });
-                row(ui, "Last played", if rec.last_played > 0 { util::human_when(rec.last_played) } else { "never here".into() });
+                row(ui, "Last opened", if rec.last_played > 0 { util::human_when(rec.last_played) } else { "never here".into() });
                 row(ui, "Play time", util::human_duration(rec.seconds));
                 if let Some(d) = &app.source {
                     row(ui, "Folder", d.display().to_string());
@@ -207,7 +207,7 @@ impl Gui {
             }
             row(ui, "Install size", install.map(util::human_size).unwrap_or_else(|| "counting…".into()));
             row(ui, "Saves and settings", if app.data_dir.exists() { saves.map(util::human_size).unwrap_or_else(|| "counting…".into()) } else { "none yet".into() });
-            row(ui, "Last played", if rec.last_played > 0 { util::human_when(rec.last_played) } else { "never".into() });
+            row(ui, "Last opened", if rec.last_played > 0 { util::human_when(rec.last_played) } else { "never".into() });
             row(ui, "Play time", util::human_duration(rec.seconds));
             row(ui, "Package", app.name.clone());
             row(ui, "Prefix", if app.own_prefix { app.prefix.display().to_string() } else { "shared".into() });

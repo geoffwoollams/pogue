@@ -252,7 +252,15 @@ impl Settings {
         paths::gui_config().join("settings.json")
     }
     pub fn load() -> Self {
-        std::fs::read(Self::path()).ok().and_then(|d| serde_json::from_slice(&d).ok()).unwrap_or_default()
+        match std::fs::read(Self::path()) {
+            Ok(d) => serde_json::from_slice(&d).unwrap_or_default(),
+            // the first start: maximised, or fullscreen on a Steam Deck (or in gamescope); after that the window opens
+            // as it was last closed (ui::window_state keeps both)
+            Err(_) => {
+                let couch = util::couch();
+                Settings { maximized: !couch, fullscreen: couch, ..Default::default() }
+            }
+        }
     }
     pub fn save(&self) {
         if let Ok(data) = serde_json::to_vec_pretty(self) {

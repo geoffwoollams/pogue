@@ -312,3 +312,12 @@ pub fn find_exes(dir: &std::path::Path, depth: usize) -> Vec<String> {
     out.sort_by_key(|s| s.to_lowercase());
     out
 }
+
+/// On a Steam Deck, or in a gamescope session (Steam's Gaming Mode): played with a controller, on a TV or handheld.
+pub fn couch() -> bool {
+    let env = |k: &str| std::env::var(k).unwrap_or_default();
+    env("SteamDeck") == "1"
+        || ["Jupiter", "Galileo"].contains(&std::fs::read_to_string("/sys/class/dmi/id/product_name").unwrap_or_default().trim())
+        || !env("GAMESCOPE_WAYLAND_DISPLAY").is_empty()
+        || env("XDG_CURRENT_DESKTOP").eq_ignore_ascii_case("gamescope")
+}
