@@ -1328,7 +1328,7 @@ impl Gui {
         let (path, is_file, info) = if p.is_file() {
             if !install::is_package_file(&p) && !install::is_encrypted_package(&p) {
                 self.banner(Level::Warning, format!("{name} isn't something Pogue installs: drop a package file (.appx, .msix, \
-                                                     .appxbundle, .msixbundle), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), a game's folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."));
+                                                     .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), a game's folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."));
                 return;
             }
             let info = install::inspect_package_file(&p);
