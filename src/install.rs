@@ -112,7 +112,29 @@ pub fn info_from_wmapp_manifest(xml: &str, stem: &str) -> Option<PackageInfo> {
     let product: String = util::xml_attr(xml, "App", "ProductID").unwrap_or_default().chars()
         .filter(|c| c.is_ascii_alphanumeric()).take(8).collect::<String>().to_lowercase();
     let product = if product.is_empty() { "0".to_string() } else { product };
-    Some(PackageInfo { name: format!("WindowsPhone.{clean}.{product}"), version: parts[..4].join("."), display_name: title, bundle: false, framework: false })
+    // the name shown: the title, or its Start tile's token name when that says more (Angry Birds Space's title is
+    // "Angry Birds", its token AngryBirdsSpaceToken), as wine-pogue's uwptool names it; the package name stays the title's
+    let display_name = util::xml_attr(xml, "PrimaryToken", "TokenID").map(|t| token_words(t.strip_suffix("Token").unwrap_or(&t)))
+        .filter(|w| {
+            let squeeze = |s: &str| s.chars().filter(|c| c.is_ascii_alphanumeric()).collect::<String>().to_lowercase();
+            squeeze(w).len() > clean.len() && squeeze(w).starts_with(&clean.to_lowercase())
+        })
+        .unwrap_or(title);
+    Some(PackageInfo { name: format!("WindowsPhone.{clean}.{product}"), version: parts[..4].join("."), display_name, bundle: false, framework: false })
+}
+
+/// "AngryBirdsSpace" -> "Angry Birds Space": a space before each capital that follows a small letter or a digit
+fn token_words(token: &str) -> String {
+    let mut out = String::new();
+    let mut prev: Option<char> = None;
+    for c in token.chars() {
+        if c.is_ascii_uppercase() && prev.is_some_and(|p| p.is_ascii_lowercase() || p.is_ascii_digit()) {
+            out.push(' ');
+        }
+        out.push(c);
+        prev = Some(c);
+    }
+    out.trim().to_string()
 }
 
 pub fn inspect_bundle_folder(dir: &Path) -> Option<PackageInfo> {
