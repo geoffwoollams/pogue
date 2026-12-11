@@ -579,7 +579,7 @@ impl Gui {
                     let none = runtime::installed_kinds().is_empty();
                     let todo = runtime::outdated(&self.settings, &rel);
                     if none && todo.is_empty() {
-                        self.banner_with(Level::Error, format!("wine-pogue {} has no {} to download.", rel.tag_name, self.settings.default_runner.asset()),
+                        self.banner_with(Level::Error, format!("wine-{} has no {} to download.", rel.tag_name, self.settings.default_runner.asset()),
                                          vec![("Try again".into(), BannerAction::RetryChecks)]);
                     } else if none {
                         self.install_runners(rel, todo, "Installing");
@@ -587,7 +587,7 @@ impl Gui {
                         if self.settings.auto_update_runtime {
                             self.update_runners_in_background(rel, todo);
                         } else {
-                            self.banner_with(Level::Info, format!("wine-pogue {} is available.", rel.tag_name),
+                            self.banner_with(Level::Info, format!("wine-{} is available.", rel.tag_name),
                                              vec![("Update".into(), BannerAction::UpdateRuntime(rel))]);
                         }
                     }
@@ -643,7 +643,7 @@ impl Gui {
         if self.runtime_job.is_some() || self.bg_runtime_job.is_some() || kinds.is_empty() {
             return;
         }
-        let title = format!("{verb} wine-pogue {}", rel.tag_name);
+        let title = format!("{verb} wine-{}", rel.tag_name);
         let id = self.jobs.queue(title.clone(), move |ctx| {
             let mut done = Vec::new();
             for k in kinds {
@@ -670,7 +670,7 @@ impl Gui {
             for k in kinds {
                 runtime::install_in_background(ctx, k, &rel)?;
             }
-            Ok(format!("wine-pogue {tag} is installed: games start on it from now on"))
+            Ok(format!("wine-{tag} is installed: games start on it from now on"))
         }));
     }
 
@@ -966,7 +966,9 @@ impl Gui {
         }
         let others_busy = self.jobs.list.iter().any(|j| matches!(j.state, JobState::Queued | JobState::Running) && Some(j.id) != self.bg_runtime_job);
         let swapping = crate::jobs::SWAPPING.load(std::sync::atomic::Ordering::SeqCst);
-        if self.restart_pending && !others_busy && !swapping {
+        // not while the first start's choices are being made: the restart would lose them
+        let welcome = matches!(self.dialog, Some(Dialog::Welcome(_)));
+        if self.restart_pending && !others_busy && !swapping && !welcome {
             if let Some(sel) = &self.selected {
                 self.settings.last_selected = Some(sel.clone());
                 self.settings.save();
@@ -1737,7 +1739,9 @@ impl eframe::App for Gui {
             }
             ctx.request_repaint();
         }
-        if self.frames > 5 && self.updating() {
+        // the first start's choices stay on screen while wine-pogue downloads: they show its progress themselves
+        let welcome = matches!(self.dialog, Some(Dialog::Welcome(_)));
+        if self.frames > 5 && self.updating() && !welcome {
             self.update_overlay(ctx);
         } else if self.frames > 5 {
             self.dialogs(ctx);
@@ -1937,10 +1941,10 @@ impl Gui {
                         let sort_id = self.sort_id;
                         let r = egui::ComboBox::from_id_salt("sort").selected_text(match s {
                             crate::settings::SortBy::Name => "Name",
-                            crate::settings::SortBy::LastPlayed => "Last played",
+                            crate::settings::SortBy::LastPlayed => "Last opened",
                             crate::settings::SortBy::PlayTime => "Play time",
                         }).width(110.0).show_ui(ui, |ui| {
-                            let choices = [(crate::settings::SortBy::Name, "Name"), (crate::settings::SortBy::LastPlayed, "Last played"),
+                            let choices = [(crate::settings::SortBy::Name, "Name"), (crate::settings::SortBy::LastPlayed, "Last opened"),
                                            (crate::settings::SortBy::PlayTime, "Play time")];
                             let current = s;
                             for (v, text) in choices {

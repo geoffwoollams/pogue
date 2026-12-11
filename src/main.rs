@@ -476,7 +476,7 @@ fn update_runtime_cli() -> i32 {
         return 0;
     }
     let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
-    jobs.queue(format!("wine-pogue {}", rel.tag_name), move |ctx| {
+    jobs.queue(format!("wine-{}", rel.tag_name), move |ctx| {
         let mut done = Vec::new();
         for k in kinds {
             done.push(runtime::install(ctx, k, &rel)?);
