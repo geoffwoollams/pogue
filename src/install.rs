@@ -5,7 +5,7 @@ use crate::{paths, util};
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
-pub const PACKAGE_EXTENSIONS: [&str; 4] = ["appx", "msix", "appxbundle", "msixbundle"];
+pub const PACKAGE_EXTENSIONS: [&str; 5] = ["appx", "msix", "appxbundle", "msixbundle", "xap"];
 
 pub fn is_package_file(p: &Path) -> bool {
     p.extension().map(|e| PACKAGE_EXTENSIONS.contains(&e.to_string_lossy().to_lowercase().as_str())).unwrap_or(false)
@@ -51,6 +51,13 @@ pub fn inspect_package_file(path: &Path) -> Result<PackageInfo, String> {
     }
     let f = std::fs::File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let mut z = zip::ZipArchive::new(f).map_err(|_| format!("{} isn't a readable package file", path.display()))?;
+    if let Ok(mut m) = z.by_name("WMAppManifest.xml") {
+        // a Windows Phone 7/8.0 package (.xap): wine-pogue writes it an AppxManifest.xml when it unpacks it
+        let mut xml = String::new();
+        m.read_to_string(&mut xml).map_err(|e| e.to_string())?;
+        let stem = path.file_stem().unwrap_or_default().to_string_lossy().to_string();
+        return info_from_wmapp_manifest(&xml, &stem).ok_or_else(|| "its WMAppManifest.xml names no app".into());
+    }
     for (member, bundle) in [("AppxMetadata/AppxBundleManifest.xml", true), ("AppxManifest.xml", false)] {
         if let Ok(mut m) = z.by_name(member) {
             let mut xml = String::new();
@@ -69,11 +76,50 @@ pub fn inspect_package_file(path: &Path) -> Result<PackageInfo, String> {
 
 /// A bundle unpacked into a folder: its packages as files beside AppxMetadata/AppxBundleManifest.xml (set up like the
 /// bundle file it came from).
+/// A Windows Phone 7/8.0 package (.xap) unpacked into a folder counts too: it is set up like the file.
 pub fn is_bundle_folder(dir: &Path) -> bool {
-    dir.join("AppxMetadata/AppxBundleManifest.xml").is_file() && !dir.join("AppxManifest.xml").is_file()
+    (dir.join("AppxMetadata/AppxBundleManifest.xml").is_file() || is_xap_folder(dir)) && !dir.join("AppxManifest.xml").is_file()
+}
+
+/// An unpacked Windows Phone 7/8.0 package (.xap): WMAppManifest.xml and no AppxManifest.xml.
+pub fn is_xap_folder(dir: &Path) -> bool {
+    dir.join("WMAppManifest.xml").is_file() && !dir.join("AppxManifest.xml").is_file()
+}
+
+/// What a Windows Phone 7/8.0 WMAppManifest.xml says, named as wine-pogue's uwptool.py names the package it makes of
+/// it: WindowsPhone.<title without spaces or punctuation>.<product id's first 8 characters>. `stem` (the file or folder name) stands in for a title kept
+/// in the app's resources.
+pub fn info_from_wmapp_manifest(xml: &str, stem: &str) -> Option<PackageInfo> {
+    let xml = &crate::manifest::strip_comments(xml);
+    let mut title = util::xml_attr(xml, "App", "Title").unwrap_or_default();
+    if title.is_empty() || title.starts_with('@') {
+        // "Game v1.2.0.0" -> "Game"
+        let words: Vec<&str> = stem.split_whitespace().collect();
+        let n = words.len() - words.last().map(|w| {
+            let w = w.trim_start_matches(['v', 'V']);
+            w.contains('.') && w.split('.').all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit()))
+        }).filter(|x| *x && words.len() > 1).map(|_| 1).unwrap_or(0);
+        title = words[..n].join(" ");
+    }
+    let clean: String = title.chars().filter(|c| c.is_ascii_alphanumeric()).collect();
+    if clean.is_empty() {
+        return None;
+    }
+    let mut parts: Vec<String> = util::xml_attr(xml, "App", "Version").unwrap_or_else(|| "1.0.0.0".into())
+        .split('.').map(|p| p.parse::<u64>().map(|n| n.to_string()).unwrap_or_else(|_| "0".into())).collect();
+    parts.resize(4, "0".into());
+    // two apps may share a title (Angry Birds Space calls itself Angry Birds): the product id tells them apart
+    let product: String = util::xml_attr(xml, "App", "ProductID").unwrap_or_default().chars()
+        .filter(|c| c.is_ascii_alphanumeric()).take(8).collect::<String>().to_lowercase();
+    let product = if product.is_empty() { "0".to_string() } else { product };
+    Some(PackageInfo { name: format!("WindowsPhone.{clean}.{product}"), version: parts[..4].join("."), display_name: title, bundle: false, framework: false })
 }
 
 pub fn inspect_bundle_folder(dir: &Path) -> Option<PackageInfo> {
+    if is_xap_folder(dir) {
+        let xml = std::fs::read_to_string(dir.join("WMAppManifest.xml")).ok()?;
+        return info_from_wmapp_manifest(xml.trim_start_matches('\u{feff}'), &dir.file_name()?.to_string_lossy());
+    }
     let xml = std::fs::read_to_string(dir.join("AppxMetadata/AppxBundleManifest.xml")).ok()?;
     let mut info = info_from_manifest(&xml)?;
     info.bundle = true;
