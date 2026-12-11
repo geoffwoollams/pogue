@@ -1497,7 +1497,10 @@ impl Gui {
         let have: Vec<String> = std::fs::read_dir(&store).map(|rd| rd.flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect()).unwrap_or_default();
         let mut out: Vec<String> = a.dependencies.iter()
             .filter(|d| apps::framework_needed(d))
-            .filter(|d| !have.iter().any(|h| h.starts_with(&format!("{d}_")) && !h.ends_with(".tmp")))
+            // a Windows Phone 8.1 app's phone build of a framework (Microsoft.VCLibs.120.00.Phone) is the same
+            // runtime as the PC's, which wine-pogue links instead (uwptool.py's framework_lookup)
+            .filter(|d| { let d = d.strip_suffix(".Phone").unwrap_or(d);
+                          !have.iter().any(|h| h.starts_with(&format!("{d}_")) && !h.ends_with(".tmp")) })
             .cloned().collect();
         if a.dependencies.iter().any(|d| d.starts_with("Microsoft.NET.Native.Runtime.")) && !store.join("system/mrt100.dll").exists()
             && !self.rt.has_builtin("mrt100.dll") {
