@@ -551,12 +551,6 @@ fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, Stri
     if !packages.is_empty() {
         vars.push(("WINE_APP_STORE_PACKAGES".into(), packages));
     }
-    // an app installed from a Windows Phone .xap never has the network beyond this computer, whatever its settings
-    // say (Wine's ws2_32 also refuses it by itself, seeing WinePogue.xap beside the app)
-    if app.app_dir.join("WinePogue.xap").is_file() {
-        vars.retain(|(k, _)| k != "WINE_UWP_BLOCK_NET");
-        vars.push(("WINE_UWP_BLOCK_NET".into(), "1".into()));
-    }
     let wrapper: Vec<String> = vars.iter().find(|(k, _)| k == "UWP_WRAPPER").map(|(_, v)| v.split_whitespace().map(String::from).collect()).unwrap_or_default();
 
     std::fs::create_dir_all(&logs).map_err(|e| format!("{}: {e}", logs.display()))?;
