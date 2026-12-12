@@ -1543,6 +1543,12 @@ impl Gui {
         if shared.starts_with(&p) || p.starts_with(canon(&paths::uwp_data())) {
             return false;
         }
+        // Pogue's shared prefixes (and anything holding them) are never a game's own
+        for kept in [paths::default_prefix(), paths::retro_prefix()] {
+            if canon(&kept).starts_with(&p) {
+                return false;
+            }
+        }
         !self.apps.iter().filter(|o| o.id() != app.id()).any(|o| {
             canon(&o.prefix).starts_with(&p) || o.source.as_ref().map(|s| canon(s).starts_with(&p)).unwrap_or(false)
         })

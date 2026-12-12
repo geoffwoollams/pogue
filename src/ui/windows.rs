@@ -62,12 +62,13 @@ pub fn title_from_installer(p: &Path) -> String {
     words.join(" ")
 }
 
-/// A new game's prefix: the shared one for a Windows 3.x or DOS program, else one of its own under ~/Games.
-fn new_prefix_for(title: &str, exe: &Path) -> String {
+/// A new game's prefix: the shared retro one for a Windows 3.x or DOS program, else the shared default one (what
+/// the desktop runs Windows programs in too). A game can still be given a prefix of its own in the dialog.
+fn new_prefix_for(_title: &str, exe: &Path) -> String {
     if crate::peicon::kind(exe).is_retro() {
         return paths::retro_prefix().to_string_lossy().to_string();
     }
-    paths::games_dir().join(util::slug(title)).to_string_lossy().to_string()
+    paths::default_prefix().to_string_lossy().to_string()
 }
 
 fn is_retro_prefix(p: &Path) -> bool {
@@ -231,7 +232,8 @@ impl Gui {
             if let Some(rest) = p.strip_prefix("~/") { paths::home().join(rest) } else { PathBuf::from(p) }
         });
         // the shared prefix of Windows 3.x and DOS games is never deleted with one of them
-        let created = f.in_prefix.is_none() && !prefix.join("system.reg").exists() && !is_retro_prefix(&prefix);
+        let created = f.in_prefix.is_none() && !prefix.join("system.reg").exists() && !is_retro_prefix(&prefix)
+            && prefix != paths::default_prefix();
         match f.kind {
             WinKind::Installer => {
                 let (runner, launcher, installer) = (f.runner, f.launcher, f.path.clone());
