@@ -89,6 +89,20 @@ pub struct WinGame {
     /// them in its folder (cd_images). Given to wine-pogue as WINE_CD_IMAGE: DOSBox mounts it as D:, and Windows 3.x
     /// games play its CD music.
     pub cd_image: String,
+    /// Windows 3.x games: keep the window at the game's original size and scale it up as a whole when it's enlarged or
+    /// full screen, rather than letting the game maximise its window and draw in its top left corner (WINE_WIN16_SCALE).
+    /// None for wine-pogue's choice, on for the games in KEEP_SIZE_GAMES.
+    pub keep_size: Option<bool>,
+}
+
+/// The Windows 3.x games that keep their original size by default, as in wine-pogue's user.exe16: they let their window
+/// be maximised but go on drawing at their original size.
+pub const KEEP_SIZE_GAMES: &[&str] = &["CHIPS", "JEZZBALL", "TETRAVEX", "TRIPEAKS", "TUTSTOMB"];
+
+/// Whether a Windows 3.x program keeps its original size when nothing is chosen for it.
+pub fn keep_size_default(exe: &std::path::Path) -> bool {
+    let stem = exe.file_stem().map(|s| s.to_string_lossy().to_uppercase()).unwrap_or_default();
+    KEEP_SIZE_GAMES.contains(&stem.as_str())
 }
 
 /// A DOS game's DOSBox settings, given to wine-pogue's winevdm as WINEDOSBOX_* variables for its start only. Each is
@@ -954,6 +968,11 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     }
     if g.kind() == GameKind::Win3x && fullscreen {
         cmd.env("WINE_WIN16_FULLSCREEN", "1");
+    }
+    if g.kind() == GameKind::Win3x {
+        if let Some(keep) = g.keep_size {
+            cmd.env("WINE_WIN16_SCALE", if keep { "1" } else { "0" });
+        }
     }
     if matches!(g.kind(), GameKind::Dos | GameKind::Win3x) {
         let images: Vec<String> = cd_images(&g).iter().map(|p| p.to_string_lossy().to_string()).filter(|p| !p.contains(';')).collect();
