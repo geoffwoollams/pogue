@@ -601,6 +601,18 @@ impl Gui {
             .on_disabled_hover_text("MangoHud isn't installed");
         ui.add_enabled(gamemode || g.gamemode, super::Check(egui::Checkbox::new(&mut g.gamemode, "GameMode")))
             .on_disabled_hover_text("GameMode (gamemoderun) isn't installed");
+        if g.kind() == wingames::GameKind::Win3x {
+            let default = wingames::keep_size_default(&g.exe);
+            let mut keep = g.keep_size.unwrap_or(default);
+            if super::check(ui, &mut keep, "Keep its original size when enlarged")
+                .on_hover_text("Scale the whole game up when its window is enlarged or full screen, instead of letting it \
+                                maximise and draw in its top left corner (on by default for Chip's Challenge, JezzBall, \
+                                Tetravex, TriPeaks and Tut's Tomb)")
+                .changed()
+            {
+                g.keep_size = if keep == default { None } else { Some(keep) };
+            }
+        }
         if full {
             Self::runner_choice(ui, &mut g.runner);
             // the program to start, from those in its install folder (a launcher, the game, a tool beside it); the game
