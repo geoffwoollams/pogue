@@ -2,11 +2,13 @@
 
 <h1 align="center">Pogue Launcher</h1>
 
-<p align="center"><i>Pronounced like Vogue. Formerly wine-uwp-gui and UWP Launcher</i></p>
+<p align="center"><i>Forty years of Windows games, one library.</i></p>
 
 A game library for **Windows games and apps from every era, on Linux**: DOS and Windows 3.x classics, Windows 95/98 programs, Windows 8 and Microsoft Store (UWP) apps, and Windows Phone games, all run with [wine-pogue](https://github.com/geoffwoollams/wine-pogue). It downloads and updates wine-pogue's runner for you, sets games up from package files, folders, programs or install discs, and starts them with their play time kept.
 
 ![Pogue's library](docs/screenshot.png)
+
+Pogue is pronounced like Vogue. It was formerly wine-uwp-gui and UWP Launcher.
 
 - **One file, no installer.** Download `pogue-x86_64` from the [releases](https://github.com/geoffwoollams/pogue/releases), make it executable and run it. It installs itself (into `~/.local/share/pogue/bin`) and puts itself in your applications menu under **Games** (beside Lutris and Heroic), opening `.appx`, `.msix` and bundle files and `pogue://` links. Starting another copy later starts the installed one instead, after putting itself in its place if it's a newer version. Nothing needs root, and it runs on any x86-64 distribution with glibc 2.29 or later. wine-pogue itself needs a 2025-or-newer distribution and a Vulkan GPU.
 - **wine-pogue's runners.** Pogue runs games on the same wine-pogue runners Lutris and Heroic use, downloaded from wine-pogue's releases and checked against their SHA-256: the **standard** one (`wine-pogue-runner`: 64-bit and 32-bit games, no Wine Gecko), the one **with web views** (`wine-pogue-runner-gecko`: Wine Gecko for in-game web pages, the casual games' ads, WebView and WebView2) and a **64-bit-only** one (`wine-pogue-runner-64only`, the smallest). A new user downloads only the standard one. Settings choose the default and download or remove the others; each game can use another in its Options (Runner). A game that would show web pages (the Microsoft casual games, or one whose XAML pages or WinRT metadata name WebView or WebView2, or that depends on WebView2) is offered the one with web views, once. Everything else wine-pogue's command-line scripts did (the prefix, unpacking packages, frameworks, version slots, launchers, the start itself and its log) Pogue does itself, with the runner's own helper, `uwptool.py`.
