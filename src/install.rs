@@ -280,7 +280,7 @@ pub fn prepare_home(home: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// Set up a package file or folder (uwp.rs: what wine-pogue's setup-prefix.sh did).
+/// Set up a package file or folder (uwp.rs; wine-pogue's setup-prefix.sh did this before pogue15).
 pub fn setup(ctx: &Ctx, rt: &Runtime, path: &Path, name: &str, slot: Option<String>, home: Option<PathBuf>, launcher: bool,
              frameworks: Option<PathBuf>) -> Result<String, String> {
     ctx.step(format!("Setting up {}", path.file_name().unwrap_or_default().to_string_lossy()));

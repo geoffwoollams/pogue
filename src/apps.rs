@@ -1,4 +1,4 @@
-//! The apps wine-pogue has set up (uwp.rs reads them as wine-pogue's list-apps.sh --json did), and their per-user settings
+//! The apps wine-pogue has set up (uwp.rs reads them: the list wine-pogue's player scripts, gone since pogue15, kept the same way), and their per-user settings
 //! files.
 use crate::runtime::{RunnerKind, Runtime};
 use crate::{paths, util};
