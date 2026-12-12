@@ -15,6 +15,7 @@ pub fn run() {
     let done = paths::gui_data().join(DONE);
     let state = std::fs::read_to_string(&done).unwrap_or_default();
     fix_script_launchers();
+    move_uwp_prefix();
     if state.contains("steam") {
         return;
     }
@@ -117,6 +118,19 @@ fn move_all() {
         fix_tree(&dir, &renames);
     }
     fix_desktop(&renames);
+}
+
+/// The UWP apps' prefix joins Pogue's other prefixes (prefixes/uwp), with a link at its old place in wine-pogue's
+/// data folder for its scripts, launchers and app links that name it. A rename: a running wineserver keeps going.
+fn move_uwp_prefix() {
+    if std::env::var_os("UWP_PREFIX").is_some() || std::env::var_os("UWP_DATA_DIR").is_some() {
+        return;
+    }
+    let new = paths::uwp_prefix();
+    if let Some(parent) = new.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    move_dir(&paths::uwp_data().join("prefix"), &new);
 }
 
 /// Move `old` to `new` and leave a link to it at `old` (relative, as both are in one folder). Nothing happens when

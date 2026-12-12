@@ -44,6 +44,7 @@ impl Data {
         let dir = paths::uwp_data();
         let prefix = match std::env::var_os("UWP_PREFIX") {
             Some(p) if !p.is_empty() => PathBuf::from(p),
+            _ if std::env::var_os("UWP_DATA_DIR").map_or(true, |v| v.is_empty()) => paths::uwp_prefix(),
             _ => dir.join("prefix"),
         };
         Data { dir, prefix }
