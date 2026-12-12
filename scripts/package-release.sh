@@ -3,8 +3,8 @@
 #   gh release create v$VERSION --title "Pogue $VERSION" dist/pogue-x86_64 dist/pogue-x86_64.sha256 \
 #       dist/wine-uwp-gui-x86_64 dist/wine-uwp-gui-x86_64.sha256 --notes-file dist/NOTES.md
 # The asset names stay the same in every release: self-update and releases/latest/download/... rely on them.
-# While OLD_ASSET_NAME=1, the binary is also written as wine-uwp-gui-x86_64 (Pogue's name before 0.5, a hard link of
-# the same file with its own checksum), which Pogue 0.4 and older update from. Set it to 0 once they have had time to.
+# While OLD_ASSET_NAME=0, the binary is also written as wine-uwp-gui-x86_64 (Pogue's name before 0.5, a hard link of
+# the same file with its own checksum), which Pogue 0.4 and older update from. Off since 0.6.0: releases carry only pogue-x86_64.
 # Refuses uncommitted changes, so a release is always a commit's build.
 set -euo pipefail
 OLD_ASSET_NAME=1
