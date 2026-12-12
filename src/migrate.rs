@@ -14,6 +14,7 @@ const DONE: &str = ".migrated-from-0.4";
 pub fn run() {
     let done = paths::gui_data().join(DONE);
     let state = std::fs::read_to_string(&done).unwrap_or_default();
+    fix_script_launchers();
     if state.contains("steam") {
         return;
     }
@@ -25,6 +26,53 @@ pub fn run() {
     if steam::migrate_shortcuts() {
         let _ = std::fs::write(&done, "moved\nsteam\n");
     }
+}
+
+/// Launchers made by wine-pogue's player scripts (setup-prefix.sh, before pogue15 left only the runners) start
+/// scripts/run-app.sh, which is gone: they start the app with Pogue instead. Once; a marker file records it.
+fn fix_script_launchers() {
+    use std::os::unix::fs::PermissionsExt;
+    let done = paths::gui_data().join("script-launchers.done");
+    if done.exists() {
+        return;
+    }
+    for dir in [paths::applications(), uwp::desktop_dir()] {
+        let Ok(rd) = std::fs::read_dir(&dir) else { continue };
+        for e in rd.flatten() {
+            let p = e.path();
+            if p.extension().and_then(|x| x.to_str()) != Some("desktop") {
+                continue;
+            }
+            let Ok(text) = std::fs::read_to_string(&p) else { continue };
+            let fixed = fix_script_launcher_text(&text);
+            if fixed != text && util::write_atomic(&p, fixed.as_bytes()).is_ok() {
+                let _ = std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755));
+            }
+        }
+    }
+    let _ = std::fs::create_dir_all(paths::gui_data());
+    let _ = std::fs::write(&done, "");
+}
+
+/// A launcher's text with `Exec=".../scripts/run-app.sh" "<package>"` made `Exec=<pogue> --run "<package>"`.
+fn fix_script_launcher_text(text: &str) -> String {
+    let exe = util::desktop_quote(&paths::launcher_exe().to_string_lossy());
+    let mut out = String::new();
+    for line in text.lines() {
+        let mut l = line.to_string();
+        if let Some(cmd) = line.strip_prefix("Exec=") {
+            let (first, rest) = match cmd.strip_prefix('"').and_then(|q| q.find('"').map(|end| (&q[..end], &q[end + 1..]))) {
+                Some(x) => x,
+                None => cmd.split_at(cmd.find(' ').unwrap_or(cmd.len())),
+            };
+            if first.ends_with("/scripts/run-app.sh") && !rest.trim().is_empty() {
+                l = format!("Exec={exe} --run{rest}");
+            }
+        }
+        out += &l;
+        out.push('\n');
+    }
+    out
 }
 
 /// The folders' old and new paths, as text with a trailing slash, for rewriting paths that name them.
@@ -256,9 +304,10 @@ mod tests {
         assert!(f.contains(&format!("Exec={exe} --run \"Microsoft.Dakota\"\n")), "{f}");
         assert!(f.contains("Icon=/home/u/.local/share/wine-pogue/icons/Microsoft.Dakota.png"));
         assert!(f.contains("(UWP app, run with wine-pogue)"));
-        // a launcher of the scripts (run-app.sh) keeps its command
+        // a launcher of the removed player scripts (run-app.sh) keeps its command through the rename, then starts Pogue
         let s = "Exec=\"/home/u/src/wine-uwp/scripts/run-app.sh\" \"X\"\n";
         assert_eq!(fix_desktop_text(s, &r), s);
+        assert_eq!(fix_script_launcher_text(s), format!("Exec={exe} --run \"X\"\n"));
         let plain = "Exec=/home/u/.local/share/wine-uwp-gui/bin/wine-uwp-gui --run X\n";
         assert_eq!(fix_desktop_text(plain, &r), format!("Exec={exe} --run X\n"));
     }

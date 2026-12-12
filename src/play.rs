@@ -371,7 +371,7 @@ pub fn new_log(key: &str) -> (PathBuf, Option<std::fs::File>) {
     (p, f)
 }
 
-/// The --run mode's work: run the game to the end and record it (run-app.sh's work, with the runner's Wine).
+/// The --run mode's work: run the game to the end and record it (with the runner's Wine; what wine-pogue's run-app.sh did before pogue15).
 pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
     let key = app.play_key();
     let session = match begin(&key, app.title()) {
