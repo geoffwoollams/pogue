@@ -612,6 +612,18 @@ impl Gui {
             {
                 g.keep_size = if keep == default { None } else { Some(keep) };
             }
+            let label = |z: Option<f32>| z.map(|z| format!("{z}×")).unwrap_or_else(|| "Auto".to_string());
+            ui.horizontal(|ui| {
+                ui.label("Scale in full screen:").on_hover_text("How much bigger a game whose window can be resized is \
+                    drawn in full screen: 2× fills the screen with a game drawn at half its size, twice as big. Auto is 1×.");
+                egui::ComboBox::from_id_salt("win16-zoom").selected_text(label(g.zoom)).show_ui(ui, |ui| {
+                    ui.selectable_value(&mut g.zoom, None, "Auto");
+                    for i in 1..=20 {
+                        let z = i as f32 * 0.25;
+                        ui.selectable_value(&mut g.zoom, Some(z), label(Some(z)));
+                    }
+                });
+            });
         }
         if full {
             Self::runner_choice(ui, &mut g.runner);

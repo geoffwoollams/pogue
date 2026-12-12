@@ -93,6 +93,10 @@ pub struct WinGame {
     /// full screen, rather than letting the game maximise its window and draw in its top left corner (WINE_WIN16_SCALE).
     /// None for wine-pogue's choice, on for the games in KEEP_SIZE_GAMES.
     pub keep_size: Option<bool>,
+    /// Windows 3.x games: how many screen pixels each of a resizable game's pixels takes in full screen (Scale, 0.25 to
+    /// 5 in steps of 0.25; WINE_WIN16_ZOOM). None for Auto (1).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zoom: Option<f32>,
 }
 
 /// The Windows 3.x games that keep their original size by default, as in wine-pogue's user.exe16: they let their window
@@ -972,6 +976,9 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     if g.kind() == GameKind::Win3x {
         if let Some(keep) = g.keep_size {
             cmd.env("WINE_WIN16_SCALE", if keep { "1" } else { "0" });
+        }
+        if let Some(zoom) = g.zoom {
+            cmd.env("WINE_WIN16_ZOOM", format!("{zoom}"));
         }
     }
     if matches!(g.kind(), GameKind::Dos | GameKind::Win3x) {
