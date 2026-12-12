@@ -77,6 +77,11 @@ pub fn applications() -> PathBuf {
 pub fn default_prefix() -> PathBuf {
     gui_data().join("prefixes/default")
 }
+/// The Wine prefix UWP apps share (their packages and frameworks registered in it); before Pogue 0.6.1 it was
+/// wine-pogue's data folder's prefix, a link to here now (migrate::move_uwp_prefix).
+pub fn uwp_prefix() -> PathBuf {
+    gui_data().join("prefixes/uwp")
+}
 /// The Wine prefix Windows 3.x and DOS games share (they are small, and were made for one C: drive).
 pub fn retro_prefix() -> PathBuf {
     gui_data().join("prefixes/retro")

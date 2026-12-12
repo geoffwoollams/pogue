@@ -1544,7 +1544,7 @@ impl Gui {
             return false;
         }
         // Pogue's shared prefixes (and anything holding them) are never a game's own
-        for kept in [paths::default_prefix(), paths::retro_prefix()] {
+        for kept in [paths::default_prefix(), paths::retro_prefix(), paths::uwp_prefix()] {
             if canon(&kept).starts_with(&p) {
                 return false;
             }
