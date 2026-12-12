@@ -469,6 +469,11 @@ impl Gui {
         if std::env::var_os("POGUE_TEST_SELFINSTALL").is_some() {
             gui.dialog = Some(Dialog::Welcome(Box::new(welcome::WelcomeForm::new(&gui.settings, gui.wake()))));
         }
+        // wine-pogue draws through X11: without an X display (Xwayland on a Wayland desktop) no game can open a window
+        if !crate::diag::x11_display().0 {
+            gui.banner(Level::Warning, "There's no X11 display, so games can't open their windows: install Xwayland \
+                (the xwayland or xorg-xwayland package), or turn it on in your desktop's settings, then restart Pogue.");
+        }
         // for testing: open Settings at a section (POGUE_TEST_SETTINGS=0..5)
         if let Some(section) = std::env::var("POGUE_TEST_SETTINGS").ok().and_then(|v| v.parse::<usize>().ok()) {
             gui.dialog = Some(Dialog::Settings {

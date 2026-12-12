@@ -25,7 +25,8 @@ pub fn text(app: &App, wine: &str, log: &Path) -> String {
         (t, d) if d.is_empty() => t,
         (t, d) => format!("{t}, {d}"),
     };
-    let mut r = format!("App: {} ({}) {}{}\nPogue {}, wine-pogue {wine}\nSystem: {}\nGPU: {}\nSession: {}\n\nEnd of {}:\n```\n{}\n```\n",
+    let x11 = diag::x11_display().1;
+    let mut r = format!("App: {} ({}) {}{}\nPogue {}, wine-pogue {wine}\nSystem: {}\nGPU: {}\nSession: {}\nX11: {x11}\n\nEnd of {}:\n```\n{}\n```\n",
                         app.title(), app.name, app.version.as_deref().unwrap_or("?"),
                         app.slot.as_ref().map(|s| format!(" (slot {s})")).unwrap_or_default(),
                         crate::selfinstall::VERSION, diag::os_name(), gpu, session,
