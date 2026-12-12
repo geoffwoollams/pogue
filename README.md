@@ -4,7 +4,7 @@
 
 <p align="center"><i>Pronounced like Vogue. Formerly wine-uwp-gui and UWP Launcher</i></p>
 
-A game library for **UWP (Microsoft Store) apps and games on Linux**, run with [wine-pogue](https://github.com/geoffwoollams/wine-pogue). It downloads and updates wine-pogue's runner for you, sets apps up from package files, folders or install discs, and starts them with their play time kept.
+A game library for **Windows games and apps from every era, on Linux**: DOS and Windows 3.x classics, Windows 95/98 programs, Windows 8 and Microsoft Store (UWP) apps, and Windows Phone games, all run with [wine-pogue](https://github.com/geoffwoollams/wine-pogue). It downloads and updates wine-pogue's runner for you, sets games up from package files, folders, programs or install discs, and starts them with their play time kept.
 
 ![Pogue's library](docs/screenshot.png)
 
