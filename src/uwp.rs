@@ -1,4 +1,4 @@
-//! What wine-pogue's scripts did around Wine (setup-prefix.sh, list-apps.sh, remove-app.sh and run-app.sh's preparation),
+//! What Pogue does around Wine to set up, list, remove and prepare apps (wine-pogue's player scripts did this before pogue15, which ships only runners),
 //! done here with a runner's Wine and its share/wine/uwp/uwptool.py. Wine's runner mode does the rest as an app starts:
 //! it reads the app's AppxManifest.xml (its WinRT classes, the frameworks it depends on), applies the app's defaults
 //! (share/wine/uwp/apps/<package>.defaults) and uses its own DXVK and vkd3d-proton.
@@ -294,7 +294,7 @@ pub enum SetUp {
     Framework,
 }
 
-/// Set an app up: setup-prefix.sh's work. Returns the package name.
+/// Set an app up (in a shared or its own prefix). Returns the package name.
 pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, String> {
     if let Some(s) = &req.slot {
         if !safe_name(s) {
@@ -455,7 +455,7 @@ fn import_frameworks(ctx: &Ctx, rt: &Runtime, src: &Path, store: &Path) -> Resul
     ctx.run_ok(&mut c, "uwptool.py import-frameworks")
 }
 
-/// setup-prefix.sh's version slots: the first version kept apart turns the one set up until then into a slot of its own
+/// Version slots: the first version kept apart turns the one set up until then into a slot of its own
 /// (named after its version, keeping the saves made so far), and the saves folder links to the slot's data folder.
 #[allow(clippy::too_many_arguments)]
 fn slot_links(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, slot: &str, pkg_dir: &Path, old_src: Option<&Path>, old_slot: Option<&str>,
@@ -529,7 +529,7 @@ fn slot_links(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, slot: &str, pkg_dir
     Ok(())
 }
 
-/// Set an app up again from the folder a version slot was set up from (setup-prefix.sh --switch).
+/// Set an app up again from the folder a version slot was set up from (switching versions).
 pub fn switch(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, slot: &str, shortcut: bool) -> Result<SetUp, String> {
     if !safe_name(name) || !safe_name(slot) {
         return Err(format!("not a package or slot name: {name} {slot}"));
@@ -610,7 +610,7 @@ pub fn remove_launcher(d: &Data, name: &str) {
     update_desktop_database();
 }
 
-/// Every app set up, with its manifest's details: list-apps.sh --json (uwptool.py apps-json reads the manifests).
+/// Every app set up, with its manifest's details (uwptool.py apps-json reads the manifests).
 pub fn list_json(rt: &Runtime, d: &Data) -> Result<Vec<crate::apps::App>, String> {
     let mut lines = String::new();
     for name in d.list() {
@@ -667,7 +667,7 @@ fn remove_tree(ctx: &Ctx, p: &Path) {
 }
 
 /// Remove an app: what wine-pogue made for it, never the package folder it was set up from (unless wine-pogue unpacked it).
-/// Its saves (and every version slot's) only with `data_too`. remove-app.sh's work.
+/// Its saves (and every version slot's) only with `data_too`.
 pub fn remove(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, data_too: bool, keep_package: bool) -> Result<String, String> {
     if !safe_name(name) {
         return Err(format!("not a package name: '{name}'"));
