@@ -59,6 +59,23 @@ fn output(cmd: &str, args: &[&str]) -> Option<String> {
     o.status.success().then(|| String::from_utf8_lossy(&o.stdout).to_string())
 }
 
+/// Whether Wine can open windows: wine-pogue draws through X11, so a Wayland session needs Xwayland. The X display
+/// (DISPLAY), and whether the Xwayland program is installed, for problem reports.
+pub fn x11_display() -> (bool, String) {
+    let display = std::env::var("DISPLAY").unwrap_or_default();
+    let xwayland = ["/usr/bin/Xwayland", "/usr/local/bin/Xwayland"].iter().any(|p| std::path::Path::new(p).exists())
+        || std::env::var_os("PATH").is_some_and(|p| std::env::split_paths(&p).any(|d| d.join("Xwayland").exists()));
+    let wayland = std::env::var_os("WAYLAND_DISPLAY").is_some();
+    let ok = !display.is_empty();
+    let text = match (ok, wayland, xwayland) {
+        (true, true, _) => format!("{display} (Xwayland)"),
+        (true, false, _) => display,
+        (false, _, true) => "none (Xwayland is installed but not running)".to_string(),
+        (false, _, false) => "none (Xwayland is not installed)".to_string(),
+    };
+    (ok, text)
+}
+
 /// The OS's name (PRETTY_NAME).
 pub fn os_name() -> String {
     std::fs::read_to_string("/etc/os-release").ok()
