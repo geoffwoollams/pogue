@@ -17,15 +17,10 @@ pub(super) const ZOOMS: [f32; 8] = [0.6, 0.7, 0.8, 0.9, 1.0, 1.15, 1.3, 1.5];
 /// A card's size at a zoom: the tile scales with it, the text under it more gently (so it stays readable small and
 /// doesn't shout large).
 /// The two smallest card sizes: the name may take two lines, and there's no status line.
-fn compact(z: f32) -> bool {
-    z <= ZOOMS[1] + 0.01
-}
-
 fn card_size(z: f32) -> Vec2 {
     let t = z.sqrt();
-    // at the two smallest sizes there's no status line under the name, so less room below the tile
-    let text = if compact(z) { 46.0 } else { CARD.y - PAD - TILE };
-    Vec2::new(CARD.x * z, (PAD + TILE) * z + text * t)
+    // room under the tile for the name, on up to two lines
+    Vec2::new(CARD.x * z, (PAD + TILE) * z + 48.0 * t)
 }
 
 /// How far a card or row is into being pointed at and being selected, each easing in and out over a moment.
@@ -149,12 +144,23 @@ impl Gui {
                 ui.add_space(6.0);
                 match self.settings.view {
                     ViewMode::Grid => {
-                        self.grid_cols = (((ui.available_width() + 12.0) / (card_size(self.zoom()).x + 12.0)).floor() as usize).max(1);
-                        ui.horizontal_wrapped(|ui| {
-                            ui.spacing_mut().item_spacing = egui::vec2(12.0, 12.0);
-                            for a in &apps {
-                                self.card(ui, a);
-                            }
+                        let (avail, card) = (ui.available_width(), card_size(self.zoom()).x);
+                        self.grid_cols = (((avail + 12.0) / (card + 13.0)).floor() as usize).max(1);
+                        // the columns that fit, in the middle (the last row fills from the left, as in any grid)
+                        let cols = self.grid_cols.min(apps.len().max(1));
+                        // (a pixel a card to spare: egui rounds each card to whole pixels, which could wrap the last one)
+                        let width = cols as f32 * (card + 1.0) + (cols as f32 - 1.0) * 12.0;
+                        ui.horizontal(|ui| {
+                            ui.add_space(((avail - width) / 2.0).max(0.0));
+                            ui.vertical(|ui| {
+                                ui.set_width(width);
+                                ui.horizontal_wrapped(|ui| {
+                                    ui.spacing_mut().item_spacing = egui::vec2(12.0, 12.0);
+                                    for a in &apps {
+                                        self.card(ui, a);
+                                    }
+                                });
+                            });
                         });
                     }
                     ViewMode::List => {
@@ -303,28 +309,25 @@ impl Gui {
         if self.is_running(a) {
             ui.painter().circle_filled(tile.right_top() + egui::vec2(-10.0, 10.0), 6.0, Color32::from_rgb(90, 210, 110));
         }
-        // the name and status fit inside the card, with a little room either side
+        // the name, on up to two lines, inside the card with a little room either side (when it was last opened is in
+        // the sidebar and the list view)
+        // a name too long for two lines a little smaller first (cut short only if it still doesn't fit), and one
+        // line in the middle of the two lines' space
         let room = rect.width() - 14.0;
-        let font = egui::FontId::new(14.0 * t, fonts::medium_family());
-        if compact(z) {
+        let lay = |size: f32| {
+            let font = egui::FontId::new(size * t, fonts::medium_family());
             let mut job = egui::text::LayoutJob::single_section(self.title_of(a), egui::TextFormat::simple(font, ui.visuals().strong_text_color()));
             job.wrap = egui::text::TextWrapping { max_width: room, max_rows: 2, break_anywhere: false, overflow_character: Some('…') };
             job.halign = egui::Align::Center;
-            let galley = ui.fonts(|f| f.layout_job(job));
-            ui.painter().galley(egui::pos2(rect.center().x, tile.bottom() + 8.0 * t), galley, Color32::WHITE);
-        } else {
-            let title = fit(ui, &self.title_of(a), &font, room);
-            ui.painter().text(egui::pos2(rect.center().x, tile.bottom() + 10.0 * t), egui::Align2::CENTER_TOP, title, font,
-                              ui.visuals().strong_text_color());
-            let (status, color) = self.status_line(ui, a);
-            let status = match self.version_label(a) {
-                Some(v) => format!("{v} · {status}"),
-                None => status,
-            };
-            let font = egui::FontId::proportional(11.5 * t);
-            let status = fit(ui, &status, &font, room);
-            ui.painter().text(egui::pos2(rect.center().x, tile.bottom() + 32.0 * t), egui::Align2::CENTER_TOP, status, font, color);
+            ui.fonts(|f| f.layout_job(job))
+        };
+        let mut galley = lay(14.0);
+        if galley.elided {
+            galley = lay(12.0);
         }
+        let band = 2.0 * ui.fonts(|f| f.row_height(&egui::FontId::new(14.0 * t, fonts::medium_family())));
+        let y = tile.bottom() + 8.0 * t + ((band - galley.size().y) / 2.0).max(0.0);
+        ui.painter().galley(egui::pos2(rect.center().x, y), galley, Color32::WHITE);
         self.item_interaction(&resp, a);
     }
 
