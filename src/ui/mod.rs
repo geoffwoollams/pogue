@@ -1476,7 +1476,11 @@ impl Gui {
             (p, true, info)
         } else if p.is_dir() {
             if install::is_bundle_folder(&p) {
-                let info = install::inspect_bundle_folder(&p).ok_or_else(|| "its AppxBundleManifest.xml has no package identity".to_string());
+                let info = install::inspect_bundle_folder(&p).ok_or_else(|| if install::is_gdk_folder(&p) {
+                    "its MicrosoftGame.config names no game".to_string()
+                } else {
+                    "its AppxBundleManifest.xml has no package identity".to_string()
+                });
                 (p, true, info)
             } else if p.join("AppxManifest.xml").is_file() {
                 let info = install::inspect_folder(&p).ok_or_else(|| "its AppxManifest.xml has no package identity".to_string());
