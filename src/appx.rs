@@ -271,7 +271,7 @@ fn free_space(p: &Path) -> Option<u64> {
 }
 
 /// A part name as the package's zip stores it: OPC percent-encoding of what isn't allowed in a URI path segment.
-fn part_name(rel: &str) -> String {
+pub(crate) fn part_name(rel: &str) -> String {
     let mut out = String::with_capacity(rel.len());
     for b in rel.bytes() {
         if b.is_ascii_alphanumeric() || b"-._~!$&'()*+,;=:@/".contains(&b) {

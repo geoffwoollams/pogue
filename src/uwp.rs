@@ -296,6 +296,13 @@ pub enum SetUp {
 }
 
 /// Set an app up (in a shared or its own prefix). Returns the package name.
+/// The package's program under the name the package's zip gives it ("Crossy%20Road.exe" for "Crossy Road.exe"), as a
+/// folder unpacked by a plain unzip has it.
+fn program_encoded(pkg_dir: &Path, exe: &str) -> bool {
+    let rel = exe.replace('\\', "/");
+    util::find_case_insensitive(pkg_dir, &crate::appx::part_name(&rel)).is_some_and(|p| p.is_file())
+}
+
 pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, String> {
     if let Some(s) = &req.slot {
         if !safe_name(s) {
@@ -341,8 +348,12 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, St
     if !safe_name(&name) {
         return Err(format!("not a package name: '{name}'"));
     }
-    // the manifest's Executable is a Windows path, and its case need not match the file's: Windows and Wine ignore it
-    tool(rt, os!("resolve", &pkg_dir, &exe)).map_err(|_| format!("{exe} (from AppxManifest.xml) not found in {}", pkg_dir.display()))?;
+    // the manifest's Executable is a Windows path, and its case need not match the file's: Windows and Wine ignore it.
+    // A folder unpacked with its names as the package stores them ("Crossy%20Road.exe") has it encoded:
+    // link-package below links those under their real names (wine-pogue 12.0-rc2-pogue15 and older don't resolve them)
+    if tool(rt, os!("resolve", &pkg_dir, &exe)).is_err() && !program_encoded(&pkg_dir, &exe) {
+        return Err(format!("{exe} (from AppxManifest.xml) not found in {}", pkg_dir.display()));
+    }
     ctx.step(format!("Setting up {name}"));
     ctx.line(format!("Package {name} ({exe})"));
 
@@ -801,6 +812,18 @@ pub fn remove_slot(ctx: &Ctx, d: &Data, name: &str, slot: &str, data_too: bool) 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn programs_with_encoded_names() {
+        let dir = std::env::temp_dir().join(format!("pogue-encoded-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("Bin")).unwrap();
+        std::fs::write(dir.join("Crossy%20Road.exe"), b"MZ").unwrap();
+        std::fs::write(dir.join("Bin/My%20Game.exe"), b"MZ").unwrap();
+        assert!(program_encoded(&dir, "Crossy Road.exe"));
+        assert!(program_encoded(&dir, "bin\\my game.EXE"));
+        assert!(!program_encoded(&dir, "Other Game.exe"));
+        let _ = std::fs::remove_dir_all(dir);
+    }
 
     #[test]
     fn source_records() {
