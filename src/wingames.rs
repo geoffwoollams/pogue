@@ -142,7 +142,7 @@ pub struct DosSettings {
     pub no_vsync: bool,
 }
 
-pub use crate::knownapps_schema::{pad_default, DOS_SHADERS, DOS_SPEEDS, PAD_INPUTS, PAD_KEYS, PAD_STICKS};
+pub use crate::knownapps_schema::{pad_default, DOS_SHADERS, DOS_SPEEDS, PAD_CHORD, PAD_INPUTS, PAD_KEYS, PAD_STICKS};
 
 impl DosSettings {
     /// The variables for winevdm, for this game's start only.
@@ -171,12 +171,13 @@ impl DosSettings {
     }
 }
 
-/// WINE_PAD_MAP for a game's layout changes (empty: wine-pogue's layout). The D-pad is four keys to winevdm.
+/// WINE_PAD_MAP for a game's layout changes (empty: wine-pogue's layout). The D-pad is four keys to winevdm. A button
+/// pressing several keys together has them joined by "+" ("a=ctrl+alt").
 pub fn pad_map_env(controls: &std::collections::BTreeMap<String, String>) -> String {
     let mut out: Vec<String> = Vec::new();
     for (k, v) in controls {
         let ok = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_alphanumeric());
-        if !ok(k) || !ok(v) {
+        if !ok(k) || !v.split('+').all(ok) {
             continue;
         }
         if k == "dpad" {
@@ -1050,6 +1051,16 @@ mod tests {
         // a game saved before DOS settings existed loads with the defaults
         let g: WinGame = serde_json::from_str(r#"{"id":"x","title":"X","exe":"/x.exe"}"#).unwrap();
         assert_eq!(g.dos, DosSettings::default());
+    }
+
+    #[test]
+    fn pad_map_chords() {
+        let mut c = std::collections::BTreeMap::new();
+        c.insert("a".to_string(), "ctrl+alt".to_string());
+        c.insert("y".to_string(), "enter+alt".to_string());
+        c.insert("b".to_string(), "ctrl+".to_string()); // an empty key: not passed on
+        c.insert("x".to_string(), "space".to_string());
+        assert_eq!(pad_map_env(&c), "a=ctrl+alt x=space y=enter+alt");
     }
 
     #[test]
