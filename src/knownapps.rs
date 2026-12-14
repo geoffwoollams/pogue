@@ -557,6 +557,7 @@ fn uwp_flat(o: &AppOptions) -> BTreeMap<String, Value> {
     m.insert("phone".into(), o.phone.map(Value::Bool).unwrap_or(Value::Null));
     m.insert("runner".into(), o.runner.map(|r| Value::String(r.key().into())).unwrap_or(Value::Null));
     m.insert("exe".into(), o.exe.clone().map(Value::String).unwrap_or(Value::Null));
+    m.insert("pointer".into(), Value::String(o.pointer.key().into()));
     m.insert("env".into(), Value::String(o.extra.clone()));
     m
 }
@@ -576,6 +577,7 @@ fn uwp_set(o: &mut AppOptions, changes: &[(String, Value)]) -> Option<()> {
             "phone" => o.phone = if v.is_null() { None } else { Some(b()?) },
             "runner" => o.runner = if v.is_null() { None } else { Some(RunnerKind::from_key(v.as_str()?)?) },
             "exe" => o.exe = if v.is_null() { None } else { Some(v.as_str()?.to_string()) },
+            "pointer" => o.pointer = crate::apps::Pointer::from_key(v.as_str()?)?,
             "env" => o.extra = v.as_str()?.to_string(),
             _ => {}
         }
@@ -782,6 +784,14 @@ mod tests {
         assert_eq!(g.controls.get("a").map(String::as_str), Some("space"));
         assert_eq!(g.zoom, Some(2.0));
         assert_eq!(g.prefix, PathBuf::new());
+        assert_eq!(g.pointer, crate::apps::Pointer::Idle);
+        let shown = entry(r#"{"id":"x","title":"X","options":{"pointer":"shown"}}"#);
+        let mut h = game();
+        assert!(apply(&mut h, Some(&shown)));
+        assert_eq!(h.pointer, crate::apps::Pointer::Shown);
+        // a value it doesn't know changes nothing
+        let mut h = game();
+        assert!(!apply(&mut h, Some(&entry(r#"{"id":"x","options":{"pointer":"blinking"}}"#))) || h.pointer == crate::apps::Pointer::Idle);
         // the same again changes nothing
         assert!(!apply(&mut g, Some(&e)));
     }

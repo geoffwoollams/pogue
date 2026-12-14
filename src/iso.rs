@@ -577,7 +577,7 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, pre
             .filter(|p| !candidates.iter().any(|c| p.exe.starts_with(&c.dir))).collect();
         if rc != 0 {
             if candidates.is_empty() && programs.is_empty() {
-                return Err(format!("the installer didn't run to the end (exit status {rc}); its output is in the panel at the bottom"));
+                return Err(format!("the installer didn't run to the end (exit status {rc}); its notice's Output button shows what it said"));
             }
             ctx.warning(format!("the installer exited with status {rc}"));
         }

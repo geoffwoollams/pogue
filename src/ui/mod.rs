@@ -131,6 +131,8 @@ pub enum BannerAction {
     UpdateRuntime(Release),
     RetryChecks,
     OpenFolder(PathBuf),
+    /// A job's output, in a window of its own.
+    ShowOutput(usize),
 }
 
 #[derive(Clone)]
@@ -144,9 +146,12 @@ pub struct Banner {
     closing: Option<f64>,
     /// Its height (with the space after it) as last drawn, for the slide.
     height: f32,
-    /// The job it tells of (an install), and what it says once that job has finished well: it stays while the job
-    /// runs, then turns green with that text (or goes, when the job failed: its error has a banner of its own).
+    /// The job it tells of, and what it says once that job has finished well (empty: what the job says): it stays
+    /// while the job runs, showing its step and progress, then turns green with that text (or goes, when the job
+    /// failed: its error has a banner of its own).
     job: Option<(usize, String)>,
+    /// The job whose output its Output button shows.
+    output: Option<usize>,
 }
 
 const BANNER_SECONDS: f32 = 10.0;
@@ -154,7 +159,7 @@ const BANNER_SLIDE: f64 = 0.25;
 
 impl Banner {
     fn new(level: Level, text: String, actions: Vec<(String, BannerAction)>) -> Self {
-        Banner { level, text, actions, shown: 0.0, closing: None, height: 0.0, job: None }
+        Banner { level, text, actions, shown: 0.0, closing: None, height: 0.0, job: None, output: None }
     }
 }
 
@@ -250,8 +255,10 @@ pub struct Gui {
     last_poll: Instant,
     dialog: Option<Dialog>,
     banners: Vec<Banner>,
-    activity_open: bool,
-    activity_job: Option<usize>,
+    /// The job whose output is shown in a window.
+    output_job: Option<usize>,
+    /// Jobs that have had a notice (one closed by hand doesn't come back).
+    noticed_jobs: HashSet<usize>,
     missing_deps: Vec<deps::Missing>,
     checks: Arc<Mutex<Checks>>,
     checks_handled: (bool, bool),
@@ -425,8 +432,8 @@ impl Gui {
             last_poll: Instant::now() - Duration::from_secs(10),
             dialog: None,
             banners: Vec::new(),
-            activity_open: false,
-            activity_job: None,
+            output_job: None,
+            noticed_jobs: HashSet::new(),
             missing_deps: deps::check(),
             checks: Arc::default(),
             checks_handled: (false, false),
@@ -561,12 +568,31 @@ impl Gui {
         self.banners.push(Banner::new(level, text.into(), actions));
     }
 
-    /// A blue "Installing …" banner for an install job, turning green ("… is installed.") when it finishes.
+    /// An install job's notice, turning green ("… is installed.") when it finishes.
     pub fn install_banner(&mut self, job: usize, title: &str, version: &str) {
         let what = if version.is_empty() { title.to_string() } else { format!("{title} {version}") };
-        let mut b = Banner::new(Level::Info, format!("Installing {what}: its progress is in the panel at the bottom."), Vec::new());
-        b.job = Some((job, format!("{what} is installed.")));
+        self.job_notice(job, format!("Installing {what}"), format!("{what} is installed."));
+    }
+
+    fn job_notice(&mut self, job: usize, text: String, done: String) {
+        if !self.noticed_jobs.insert(job) {
+            return;
+        }
+        let mut b = Banner::new(Level::Info, text, Vec::new());
+        b.job = Some((job, done));
+        b.output = Some(job);
         self.banners.push(b);
+    }
+
+    /// Every job (but the updates the Updating popup shows) gets a notice, showing its step and progress as it runs.
+    fn job_notices(&mut self) {
+        let hidden = self.overlay_jobs();
+        let new: Vec<(usize, String)> = self.jobs.list.iter()
+            .filter(|j| matches!(j.state, JobState::Queued | JobState::Running) && !hidden.contains(&j.id) && !self.noticed_jobs.contains(&j.id))
+            .map(|j| (j.id, j.title.clone())).collect();
+        for (id, title) in new {
+            self.job_notice(id, title, String::new());
+        }
     }
 
     /// Banners whose jobs have finished: green when they went well, gone when they failed.
@@ -574,14 +600,18 @@ impl Gui {
         let now = self.ctx.input(|i| i.time);
         for b in self.banners.iter_mut() {
             let Some((id, done)) = &b.job else { continue };
-            match self.jobs.list.iter().find(|j| j.id == *id).map(|j| &j.state) {
-                Some(JobState::Done(_)) => {
+            match self.jobs.list.iter().find(|j| j.id == *id).map(|j| (&j.state, &j.title)) {
+                Some((JobState::Done(said), title)) => {
                     b.level = Level::Success;
-                    b.text = done.clone();
+                    b.text = match (done.is_empty(), said.trim().is_empty()) {
+                        (false, _) => done.clone(),
+                        (true, false) => said.trim().to_string(),
+                        (true, true) => format!("{title}: done"),
+                    };
                     b.shown = 0.0;
                     b.job = None;
                 }
-                Some(JobState::Failed(_)) | None => {
+                Some((JobState::Failed(_), _)) | None => {
                     b.job = None;
                     b.closing.get_or_insert(now);
                 }
@@ -962,6 +992,7 @@ impl Gui {
             self.scan_others();
         }
         let (ui_events, finished) = self.jobs.poll();
+        self.job_notices();
         for e in ui_events {
             match e {
                 UiEvent::RefreshApps { select } => {
@@ -1004,7 +1035,11 @@ impl Gui {
         }
         for (title, r) in finished {
             if let Err(e) = &r {
-                self.banner(Level::Error, format!("{title}: {e}"));
+                // with the job's output (the newest of that name that failed)
+                let id = self.jobs.list.iter().rev().find(|j| j.title == title && matches!(j.state, JobState::Failed(_))).map(|j| j.id);
+                let mut b = Banner::new(Level::Error, format!("{title}: {e}"), Vec::new());
+                b.output = id;
+                self.banners.push(b);
             }
             // the first setup records itself as done: kept, as this copy of the state is saved again later
             if title == crate::setup::JOB_TITLE {
@@ -1813,7 +1848,7 @@ impl eframe::App for Gui {
         self.handle_checks();
         self.handle_drops(ctx);
         self.top_bar(ctx);
-        self.activity_panel(ctx);
+        self.output_window(ctx);
         self.content_rect = ctx.available_rect();
         self.sidebar(ctx);
         self.location_poll();
@@ -2204,6 +2239,13 @@ impl Gui {
             }
             let top = ui.cursor().top();
             let mut pressed = false;
+            // a job still running: its step and progress, live
+            let job = b.job.as_ref().and_then(|(id, _)| self.jobs.list.iter().find(|j| j.id == *id))
+                .filter(|j| matches!(j.state, JobState::Queued | JobState::Running));
+            if job.is_some() {
+                animating |= job.is_some_and(|j| j.progress.is_none());
+            }
+            let output = b.output.filter(|id| self.jobs.list.iter().any(|j| j.id == *id && !j.lines.is_empty()));
             banner_frame(ui, b.level, |ui| {
                 // the buttons first, from the right, so the text wraps in the width left of them
                 ui.horizontal(|ui| {
@@ -2211,16 +2253,55 @@ impl Gui {
                         if close_button(ui, "Dismiss").clicked() {
                             pressed = true;
                         }
+                        if let Some(id) = output {
+                            if ui.button("Output").clicked() {
+                                act = Some((i, BannerAction::ShowOutput(id)));
+                            }
+                        }
                         for (label, a) in b.actions.iter().rev() {
                             if ui.button(label).clicked() {
                                 act = Some((i, a.clone()));
                                 // looking at a log or backtrace leaves the notice up, so the report can still be sent
                                 // (or it closed by hand); the other actions close it
-                                pressed = !matches!(a, BannerAction::OpenLog(_) | BannerAction::OpenCrash(_));
+                                pressed = !matches!(a, BannerAction::OpenLog(_) | BannerAction::OpenCrash(_) | BannerAction::ShowOutput(_));
                             }
                         }
-                        ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                            ui.add(egui::Label::new(&b.text).wrap().selectable(false));
+                        ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| match job {
+                            Some(j) => {
+                                ui.vertical(|ui| {
+                                    ui.spacing_mut().item_spacing.y = 4.0;
+                                    // in the notice's own text colour (strong text is its buttons' dark one); the bar a
+                                    // light fill on a see-through track
+                                    let text = ui.visuals().widgets.noninteractive.fg_stroke.color;
+                                    ui.visuals_mut().extreme_bg_color = egui::Color32::from_black_alpha(70);
+                                    ui.visuals_mut().selection.bg_fill = text.gamma_multiply(0.85);
+                                    ui.horizontal(|ui| {
+                                        ui.add(egui::Spinner::new().color(text));
+                                        ui.add(egui::Label::new(egui::RichText::new(&b.text).color(text).size(15.0)).truncate().selectable(false));
+                                    });
+                                    let step = match j.state {
+                                        JobState::Queued => "Waiting for the job before it".to_string(),
+                                        _ => j.step.clone(),
+                                    };
+                                    if !step.is_empty() && step != b.text {
+                                        ui.add(egui::Label::new(step).truncate().selectable(false));
+                                    }
+                                    if j.state == JobState::Running {
+                                        let bar = match j.progress {
+                                            Some(p) => egui::ProgressBar::new(p),
+                                            None => egui::ProgressBar::new(0.0).animate(true),
+                                        };
+                                        ui.add(bar.desired_height(8.0));
+                                    }
+                                    if !j.warnings.is_empty() {
+                                        let n = j.warnings.len();
+                                        ui.label(format!("⚠ {n} warning{}: see Output", if n == 1 { "" } else { "s" }));
+                                    }
+                                });
+                            }
+                            None => {
+                                ui.add(egui::Label::new(&b.text).wrap().selectable(false));
+                            }
                         });
                     });
                 });
@@ -2232,8 +2313,8 @@ impl Gui {
                 b.shown = b.shown.min(BANNER_SECONDS - 2.0); // not while it is being read
                 ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
             }
-            // a click anywhere on it closes it (its buttons do their own thing first)
-            if pressed || (hovered && clicked && act.is_none()) {
+            // a click anywhere on it closes it (its buttons do their own thing first); a running job's only with its ✕
+            if pressed || (hovered && clicked && act.is_none() && job.is_none()) {
                 b.closing = Some(now);
                 animating = true;
             }
@@ -2251,6 +2332,7 @@ impl Gui {
                     self.update_runners_in_background(rel, kinds)
                 }
                 BannerAction::RetryChecks => self.start_checks(),
+                BannerAction::ShowOutput(id) => self.output_job = Some(id),
                 BannerAction::SubmitReport(app, log) => {
                     let wine = self.rt.wine_version().unwrap_or_else(|| "?".into());
                     crate::crash_report::submit(&app, &wine, &log);
@@ -2319,6 +2401,21 @@ fn setup_style(ctx: &egui::Context) {
         w.noninteractive.fg_stroke.color = if s.visuals.dark_mode { egui::Color32::from_gray(212) } else { egui::Color32::from_gray(30) };
         s.visuals.menu_corner_radius = egui::CornerRadius::same(10);
         s.visuals.window_corner_radius = egui::CornerRadius::same(12);
+    });
+}
+
+/// The mouse pointer over a game's windows (wine-pogue's WINE_POINTER).
+pub(super) fn pointer_choice(ui: &mut egui::Ui, p: &mut crate::apps::Pointer) {
+    ui.horizontal(|ui| {
+        ui.label("Mouse pointer:").on_hover_text("Over the game's windows. Hidden until the mouse moves: it shows when you \
+            move or click the mouse, and hides again after a few seconds, so it isn't left over the picture while you \
+            play with a controller.");
+    });
+    // radio buttons, not a list: this is in the right-click menu too, which a list's popup would close
+    ui.indent("pointer", |ui| {
+        for c in crate::apps::Pointer::ALL {
+            ui.radio_value(p, c, c.label());
+        }
     });
 }
 

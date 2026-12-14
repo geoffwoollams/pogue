@@ -62,8 +62,8 @@ pub fn title_from_installer(p: &Path) -> String {
     words.join(" ")
 }
 
-/// A new game's prefix: the shared retro one for a Windows 3.x or DOS program, else the shared default one (what
-/// the desktop runs Windows programs in too). A game can still be given a prefix of its own in the dialog.
+/// A new game's prefix, chosen for it: the shared retro one for a Windows 3.x or DOS program, else the shared default
+/// one (what the desktop runs Windows programs in too). Store apps have one of their own (prefixes/uwp).
 fn new_prefix_for(_title: &str, exe: &Path) -> String {
     if crate::peicon::kind(exe).is_retro() {
         return paths::retro_prefix().to_string_lossy().to_string();
@@ -187,17 +187,11 @@ impl Gui {
                 ui.dim(format!("It's in the Wine prefix {}: it runs there.", p.display()));
             }
             None => {
-                ui.horizontal(|ui| {
-                    ui.label("Prefix");
-                    let r = ui.add(egui::TextEdit::singleline(&mut f.prefix).desired_width(360.0).roomy());
-                    super::text_nav(ui, &r, &f.prefix);
-                });
+                // chosen for it (new_prefix_for): never typed in
                 if is_retro_prefix(Path::new(f.prefix.trim())) {
-                    ui.dim("The prefix Windows 3.x and DOS games share (one C: drive, as they were made for).");
-                } else if Path::new(f.prefix.trim()).join("system.reg").exists() {
-                    ui.colored_label(super::theme::warn(ui), "That prefix exists already: the game is set up in it as it is.");
+                    ui.dim("It goes in the prefix Windows 3.x and DOS games share (one C: drive, as they were made for).");
                 } else {
-                    ui.dim("A Wine prefix of its own (its C: drive and settings), made now.");
+                    ui.dim("It goes in the prefix Windows games share.");
                 }
             }
         }
@@ -668,6 +662,9 @@ impl Gui {
                     }
                 });
             });
+        }
+        if g.kind() != wingames::GameKind::Dos {
+            super::pointer_choice(ui, &mut g.pointer);
         }
         if full {
             Self::runner_choice(ui, &mut g.runner);

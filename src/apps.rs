@@ -214,6 +214,42 @@ pub fn latest_log(logs: &Path, app: &App) -> Option<(PathBuf, Option<PathBuf>)> 
     Some((log, crash))
 }
 
+/// The mouse pointer over a game's windows (WINE_POINTER, wine-pogue's winex11): shown, hidden until the mouse moves
+/// (and again once it rests a few seconds: out of the way of a controller), or never shown.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum Pointer {
+    Shown,
+    #[default]
+    Idle,
+    Hidden,
+}
+
+impl Pointer {
+    pub const ALL: [Pointer; 3] = [Pointer::Idle, Pointer::Shown, Pointer::Hidden];
+
+    /// WINE_POINTER's value, and how the list writes it.
+    pub fn key(self) -> &'static str {
+        match self {
+            Pointer::Shown => "shown",
+            Pointer::Idle => "idle",
+            Pointer::Hidden => "hidden",
+        }
+    }
+
+    pub fn from_key(k: &str) -> Option<Pointer> {
+        Pointer::ALL.into_iter().find(|p| p.key() == k)
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Pointer::Shown => "Shown",
+            Pointer::Idle => "Hidden until the mouse moves",
+            Pointer::Hidden => "Always hidden",
+        }
+    }
+}
+
 /// Settings for one app (version), kept in its wine-pogue settings file (read before every start, from the library,
 /// launchers and Steam alike).
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -247,6 +283,8 @@ pub struct AppOptions {
     /// The program started instead of the one the manifest names (UWP_EXE): a path inside the package, as Windows
     /// writes it (`Bin\\Game.exe`).
     pub exe: Option<String>,
+    /// The mouse pointer over its windows (WINE_POINTER): play.rs gives every app the default, the file only a change.
+    pub pointer: Pointer,
 }
 
 /// What the settings file's WINE_APP_STORE_PACKAGES starts with, so it adds to the repository's list rather than replacing it.
@@ -289,6 +327,7 @@ impl AppOptions {
                 "WINE_UWP_BLOCK_ADS" if v == "1" || v == "0" => o.block_ads = v == "1",
                 "UWP_RUNNER" => o.runner = RunnerKind::from_key(&v),
                 "UWP_EXE" => o.exe = Some(v).filter(|v| !v.trim().is_empty()),
+                "WINE_POINTER" if Pointer::from_key(&v).is_some() => o.pointer = Pointer::from_key(&v).unwrap_or_default(),
                 "UWP_DLC_OFF" => o.dlc_off = v.split(';').map(str::trim).filter(|e| !e.is_empty()).map(String::from).collect(),
                 "WINE_APP_STORE_PACKAGES" => {
                     let list = v.strip_prefix(DLC_APPEND).unwrap_or(&v);
@@ -343,6 +382,9 @@ impl AppOptions {
         }
         if let Some(p) = self.phone {
             out.push(format!("export WINE_UWP_PHONE={}", if p { 1 } else { 0 }));
+        }
+        if self.pointer != Pointer::default() {
+            out.push(format!("export WINE_POINTER={}", self.pointer.key()));
         }
         let dlc: Vec<String> = self.dlc.split(|c| c == '\n' || c == ';')
             .map(|e| e.chars().filter(|c| !matches!(c, '"' | '$' | '`' | '\\')).collect::<String>().trim().to_string())
@@ -423,9 +465,13 @@ mod tests {
                              block_ads: true, extra: "FOO=bar baz\nQUOTE=it's".into(),
                              dlc: "9ABC:Token One:Durable\n9DEF:Coins:Consumable".into(), runner: Some(RunnerKind::Gecko),
                              exe: Some("Bin\\Game Launcher.exe".into()), dlc_off: vec!["9FREE".into(), "9COIN".into()],
-                             phone: Some(true), ..Default::default() };
+                             phone: Some(true), pointer: Pointer::Hidden, ..Default::default() };
         o.save(&f).unwrap();
         assert_eq!(AppOptions::load(&f), o);
+        assert!(std::fs::read_to_string(&f).unwrap().contains("export WINE_POINTER=hidden"));
+        // the default pointer (hidden until the mouse moves) isn't written: play.rs gives it to every app
+        AppOptions { pointer: Pointer::Idle, ..Default::default() }.save(&f).unwrap();
+        assert!(!f.exists());
         AppOptions::default().save(&f).unwrap();
         assert!(!f.exists());
         // the app's conf blocks the network: turning it off is recorded, leaving it on isn't
