@@ -85,6 +85,9 @@ pub struct Settings {
     pub last_selected: Option<String>,
     /// The window's size (points) when it was last closed.
     pub window_size: Option<[f32; 2]>,
+    /// The window's top-left corner (points) when it was last closed, and the scale (pixels per point) it had then.
+    pub window_pos: Option<[f32; 2]>,
+    pub window_ppp: Option<f32>,
     /// The window was maximised when it was last closed.
     pub maximized: bool,
     /// It was fullscreen.
@@ -224,6 +227,8 @@ impl Default for Settings {
             reduce_motion: false,
             last_selected: None,
             window_size: None,
+            window_pos: None,
+            window_ppp: None,
             maximized: false,
             fullscreen: false,
             minimize_while_playing: false,

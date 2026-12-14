@@ -1,0 +1,235 @@
+//! What an entry of Pogue's list of known games (knownapps.json, knownapps.rs) may set, as plain data: shared by Pogue
+//! and the list's editor (tools/known-editor, which includes this file), so an option added here can be set there.
+//! No dependencies: the editor builds it on its own.
+//!
+//! When a game gets a new option Pogue should take from the list, add it to FIELDS (with the Pogue version that first
+//! reads it as `since`): knownapps.rs takes the list's value for it, and the editor shows it.
+
+/// Which games a field is for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum For {
+    /// Windows games (not Windows 3.x or DOS ones).
+    Windows,
+    Win3x,
+    Dos,
+    /// Store (UWP) apps.
+    Store,
+}
+
+/// How a field's value is written in the list, and edited.
+#[derive(Clone, Copy, Debug)]
+pub enum Kind {
+    /// true or false.
+    Bool,
+    /// true, false, or null for Pogue's or wine-pogue's choice.
+    OptBool,
+    /// One line of text.
+    Text,
+    /// NAME=value lines (the unsafe names in UNSAFE_ENV are never taken from the list).
+    Env,
+    /// One of these values: (value, label).
+    Choice(&'static [(&'static str, &'static str)]),
+    /// Text, with presets: a list of (.., .., what it's like) whose `value` and `label` columns are those.
+    Preset { list: &'static [(&'static str, &'static str, &'static str)], value: usize, label: usize },
+    /// A number from `min` to `max` in steps of `step`, or null.
+    Number { min: f32, max: f32, step: f32 },
+    /// A controller layout: input -> action (PAD_INPUTS, PAD_KEYS, PAD_STICKS).
+    Controls,
+}
+
+pub struct Field {
+    /// Its key in an entry's `options`: "dos.cycles" is `"dos": { "cycles": ... }`.
+    pub key: &'static str,
+    pub label: &'static str,
+    pub help: &'static str,
+    pub kind: Kind,
+    pub games: &'static [For],
+    /// The first Pogue that reads it from the list (an entry using it gets this as its min_pogue).
+    pub since: &'static str,
+}
+
+/// The first Pogue with the list.
+pub const FIRST_VERSION: &str = "0.7.0";
+
+const WIN: &[For] = &[For::Windows, For::Win3x, For::Dos];
+const RETRO: &[For] = &[For::Win3x, For::Dos];
+const STORE: &[For] = &[For::Store];
+
+pub const FIELDS: &[Field] = &[
+    // Windows, Windows 3.x and DOS games (wingames::WinGame's fields)
+    Field { key: "args", label: "Arguments", help: "What the program is started with", kind: Kind::Text, games: WIN, since: FIRST_VERSION },
+    Field { key: "env", label: "Environment variables", help: "NAME=value, one per line", kind: Kind::Env, games: WIN, since: FIRST_VERSION },
+    Field { key: "runner", label: "Run it with", help: "wine-pogue's Wine, or Proton through umu-run",
+            kind: Kind::Choice(&[("WinePogue", "wine-pogue's Wine"), ("Umu", "Proton (umu-run)")]), games: &[For::Windows], since: FIRST_VERSION },
+    Field { key: "dxvk_hud", label: "Show the frame rate (DXVK)", help: "", kind: Kind::Bool, games: &[For::Windows], since: FIRST_VERSION },
+    Field { key: "mangohud", label: "MangoHud overlay", help: "Only where MangoHud is installed", kind: Kind::Bool, games: WIN, since: FIRST_VERSION },
+    Field { key: "gamemode", label: "GameMode", help: "Only where GameMode is installed", kind: Kind::Bool, games: WIN, since: FIRST_VERSION },
+    Field { key: "keep_size", label: "Keep its original size when enlarged", help: "Scale the whole game up rather than letting it maximise",
+            kind: Kind::OptBool, games: &[For::Win3x], since: FIRST_VERSION },
+    Field { key: "zoom", label: "Scale in full screen", help: "How big a resizable game is drawn in full screen (null: Auto)",
+            kind: Kind::Number { min: 0.25, max: 5.0, step: 0.25 }, games: &[For::Win3x], since: FIRST_VERSION },
+    Field { key: "dos.cycles", label: "PC speed", help: "DOSBox's cycles setting: a preset or your own", kind: Kind::Preset { list: DOS_SPEEDS, value: 1, label: 0 }, games: &[For::Dos], since: FIRST_VERSION },
+    Field { key: "dos.shader", label: "Picture", help: "DOSBox-X's shader: a CRT look, or sharp pixels", kind: Kind::Preset { list: DOS_SHADERS, value: 0, label: 1 }, games: &[For::Dos], since: FIRST_VERSION },
+    Field { key: "dos.windowed", label: "Start in a window", help: "", kind: Kind::Bool, games: &[For::Dos], since: FIRST_VERSION },
+    Field { key: "dos.system_frame", label: "Use DOSBox's own window", help: "", kind: Kind::Bool, games: &[For::Dos], since: FIRST_VERSION },
+    Field { key: "dos.no_vsync", label: "Don't sync to the display", help: "", kind: Kind::Bool, games: &[For::Dos], since: FIRST_VERSION },
+    Field { key: "controls", label: "Controller", help: "What each button and stick does (only what differs from wine-pogue's layout)",
+            kind: Kind::Controls, games: RETRO, since: FIRST_VERSION },
+    // Store apps (apps::AppOptions)
+    Field { key: "windowed", label: "Run in a window", help: "", kind: Kind::Bool, games: STORE, since: FIRST_VERSION },
+    Field { key: "phone", label: "Phone mode", help: "A phone-sized window, the app told it runs on a phone (null: wine-pogue decides)",
+            kind: Kind::OptBool, games: STORE, since: FIRST_VERSION },
+    Field { key: "offline", label: "Tell it there's no internet", help: "", kind: Kind::Bool, games: STORE, since: FIRST_VERSION },
+    Field { key: "block_net", label: "Block the network", help: "", kind: Kind::Bool, games: STORE, since: FIRST_VERSION },
+    Field { key: "block_ads", label: "Block ads", help: "", kind: Kind::Bool, games: STORE, since: FIRST_VERSION },
+    Field { key: "dxvk_hud", label: "Show the frame rate (DXVK)", help: "", kind: Kind::Bool, games: STORE, since: FIRST_VERSION },
+    Field { key: "mangohud", label: "MangoHud overlay", help: "", kind: Kind::Bool, games: STORE, since: FIRST_VERSION },
+    Field { key: "gamemode", label: "GameMode", help: "", kind: Kind::Bool, games: STORE, since: FIRST_VERSION },
+    Field { key: "runner", label: "Runner", help: "Which wine-pogue runner (null: the player's default)",
+            kind: Kind::Choice(&[("normal", "wine-pogue-runner"), ("gecko", "wine-pogue-runner-gecko (web pages)"), ("64only", "wine-pogue-runner-64only")]),
+            games: STORE, since: FIRST_VERSION },
+    Field { key: "exe", label: "Program to start", help: "A program inside the package, as Windows writes it (Bin\\Game.exe)", kind: Kind::Text, games: STORE, since: FIRST_VERSION },
+    Field { key: "env", label: "Environment variables", help: "NAME=value, one per line", kind: Kind::Env, games: STORE, since: FIRST_VERSION },
+];
+
+/// The top-level option keys an entry may set for these games ("dos" for "dos.cycles").
+pub fn option_keys(store: bool) -> Vec<&'static str> {
+    let mut out: Vec<&'static str> = Vec::new();
+    for f in FIELDS.iter().filter(|f| f.games.contains(&For::Store) == store) {
+        let top = f.key.split('.').next().unwrap_or(f.key);
+        if !out.contains(&top) {
+            out.push(top);
+        }
+    }
+    out
+}
+
+/// Speed presets for a DOS game: the label, DOSBox's cycles setting, and what it's like.
+pub const DOS_SPEEDS: &[(&str, &str, &str)] = &[
+    ("8088 PC (4.77 MHz)", "fixed 300", "The first IBM PC and XT: for games from before 1986"),
+    ("286 (8 to 12 MHz)", "auto 1500 limit 80000", "An IBM AT: for games from 1986 to 1988"),
+    ("386 (16 to 33 MHz)", "auto 4000 limit 80000", "For games from 1989 to 1991"),
+    ("486 (66 MHz)", "auto 20000 limit 80000", "For games from 1992 on, and most DOS/4GW games"),
+    ("Pentium (as fast as it goes)", "max", "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"),
+];
+
+/// Shaders DOSBox-X ships, for a DOS game's look: the name, its label, and what it looks like.
+pub const DOS_SHADERS: &[(&str, &str, &str)] = &[
+    ("crt-lottes-flat", "CRT monitor (flat)", "Scanlines, shadow mask and glow, on a flat screen: wine-pogue's default"),
+    ("none", "Sharp pixels", "No CRT effects: every pixel square and sharp"),
+    ("crt-geom", "CRT monitor (curved)", "A curved CRT screen, as it bulged on the desk"),
+    ("crt-lottes", "CRT monitor (curved, Lottes)", "The flat look's original, with a curved screen"),
+    ("crt-easymode", "CRT (easy mode)", "A lighter CRT look, with soft scanlines"),
+    ("crt-aperture", "CRT (aperture grille)", "A Trinitron-like monitor's vertical stripes"),
+    ("crt-hyllian", "CRT (Hyllian)", "Sharp CRT scanlines"),
+    ("zfast_crt", "CRT (fast)", "A simple, quick CRT look for slower graphics chips"),
+    ("tv2x", "Television", "A TV's softer picture"),
+    ("pixel_perfect", "Pixel perfect", "Sharp pixels in whole-number sizes only, with borders"),
+    ("pixel_perfect-scanlines", "Pixel perfect with scanlines", "Sharp whole-number pixels with dark lines between rows"),
+    ("sharp", "Sharp, smoothed edges", "Sharp pixels, their edges smoothed when the size isn't a whole number"),
+    ("xbr-lv2", "Smoothed (xBR)", "Pixel art smoothed into curves"),
+    ("advmame2x", "Smoothed (AdvMAME2x)", "A light smoothing of edges"),
+];
+
+/// A controller's inputs a DOS or Windows 3.x game's layout can change: WINE_PAD_MAP's name, the label, and whether it
+/// is a stick or the D-pad (which take a set of four keys) rather than one button.
+pub const PAD_INPUTS: &[(&str, &str, bool)] = &[
+    ("a", "A (cross)", false),
+    ("b", "B (circle)", false),
+    ("x", "X (square)", false),
+    ("y", "Y (triangle)", false),
+    ("start", "Start (options)", false),
+    ("back", "Back (share)", false),
+    ("lb", "LB (L1)", false),
+    ("rb", "RB (R1)", false),
+    ("lt", "LT (L2)", false),
+    ("rt", "RT (R2)", false),
+    ("ls", "Left stick click (L3)", false),
+    ("rs", "Right stick click (R3)", false),
+    ("dpad", "D-pad", true),
+    ("lstick", "Left stick", true),
+    ("rstick", "Right stick", true),
+];
+
+/// What a button can do: WINE_PAD_MAP's name and the label. Mouse buttons only in Windows 3.x games.
+pub const PAD_KEYS: &[(&str, &str)] = &[
+    ("none", "Nothing"),
+    ("enter", "Enter"), ("esc", "Esc"), ("space", "Space"), ("tab", "Tab"), ("backspace", "Backspace"),
+    ("alt", "Alt"), ("ctrl", "Ctrl"), ("shift", "Shift"),
+    ("up", "Up"), ("down", "Down"), ("left", "Left"), ("right", "Right"),
+    ("pgup", "Page Up"), ("pgdn", "Page Down"), ("home", "Home"), ("end", "End"), ("ins", "Insert"), ("del", "Delete"),
+    ("f1", "F1"), ("f2", "F2"), ("f3", "F3"), ("f4", "F4"), ("f5", "F5"), ("f6", "F6"), ("f7", "F7"), ("f8", "F8"),
+    ("f9", "F9"), ("f10", "F10"), ("f11", "F11"), ("f12", "F12"),
+    ("a", "A"), ("b", "B"), ("c", "C"), ("d", "D"), ("e", "E"), ("f", "F"), ("g", "G"), ("h", "H"), ("i", "I"),
+    ("j", "J"), ("k", "K"), ("l", "L"), ("m", "M"), ("n", "N"), ("o", "O"), ("p", "P"), ("q", "Q"), ("r", "R"),
+    ("s", "S"), ("t", "T"), ("u", "U"), ("v", "V"), ("w", "W"), ("x", "X"), ("y", "Y"), ("z", "Z"),
+    ("0", "0"), ("1", "1"), ("2", "2"), ("3", "3"), ("4", "4"), ("5", "5"), ("6", "6"), ("7", "7"), ("8", "8"), ("9", "9"),
+    ("minus", "-"), ("equals", "="), ("comma", ","), ("period", "."), ("slash", "/"), ("semicolon", ";"), ("quote", "'"),
+    ("lbracket", "["), ("rbracket", "]"), ("backslash", "\\"), ("grave", "`"), ("capslock", "Caps Lock"), ("pause", "Pause"),
+    ("kp0", "Keypad 0"), ("kp1", "Keypad 1"), ("kp2", "Keypad 2"), ("kp3", "Keypad 3"), ("kp4", "Keypad 4"),
+    ("kp5", "Keypad 5"), ("kp6", "Keypad 6"), ("kp7", "Keypad 7"), ("kp8", "Keypad 8"), ("kp9", "Keypad 9"),
+    ("lmouse", "Left mouse button"), ("rmouse", "Right mouse button"), ("mmouse", "Middle mouse button"),
+];
+
+/// What a stick or the D-pad can do. The mouse only in Windows 3.x games, and not the D-pad.
+pub const PAD_STICKS: &[(&str, &str)] = &[("arrows", "Arrow keys"), ("wasd", "W A S D"), ("mouse", "Mouse"), ("none", "Nothing")];
+
+/// wine-pogue's own layout for an input: what WINE_PAD_MAP starts from.
+pub fn pad_default(input: &str, dos: bool) -> &'static str {
+    match input {
+        "a" => "enter",
+        "b" => "alt",
+        "x" => "space",
+        "y" => "ctrl",
+        "start" => "esc",
+        "back" => "tab",
+        "lb" => "shift",
+        "rb" => "f1",
+        "ls" => "y",
+        "rs" => "n",
+        "lt" => if dos { "pgup" } else { "rmouse" },
+        "rt" => if dos { "pgdn" } else { "lmouse" },
+        "dpad" | "lstick" => "arrows",
+        "rstick" => if dos { "none" } else { "mouse" },
+        _ => "none",
+    }
+}
+
+/// Environment variables the list may never set: they make Linux, the shell, or a library load code or programs
+/// from a path (LD_PRELOAD loads any library into the game; PATH decides which programs run), or move the user's
+/// own folders. Players can still set any of them in a game's options; only the list's are dropped. Everything a game
+/// genuinely needs (WINEDLLOVERRIDES, DXVK_*, VKD3D_*, MESA_*, __GL_*, SDL_*, PROTON_* ...) is left alone.
+pub const UNSAFE_ENV: &[&str] = &[
+    "PATH", "HOME", "SHELL", "ENV", "BASH_ENV", "BASHOPTS", "SHELLOPTS", "PROMPT_COMMAND", "IFS", "PS4", "CDPATH",
+    "GCONV_PATH", "PERLLIB", "RUBYOPT", "RUBYLIB", "NODE_OPTIONS", "GTK_PATH", "GTK_MODULES", "GIO_EXTRA_MODULES",
+    "QT_PLUGIN_PATH", "LIBGL_DRIVERS_PATH", "VK_LAYER_PATH", "VK_ADD_LAYER_PATH", "VK_ICD_FILENAMES", "VK_DRIVER_FILES",
+    "VK_ADD_DRIVER_FILES", "WINELOADER", "WINESERVER", "WINEDLLPATH", "WINEPREFIX", "WINE", "UWP_WRAPPER", "UWP_DATA_DIR",
+    "PROTONPATH", "STEAM_COMPAT_DATA_PATH", "STEAM_COMPAT_CLIENT_INSTALL_PATH", "STEAM_COMPAT_TOOL_PATHS",
+];
+/// And any beginning with these.
+pub const UNSAFE_ENV_PREFIX: &[&str] = &["LD_", "PYTHON", "PERL5", "XDG_", "GST_PLUGIN", "__EGL_VENDOR_LIBRARY", "DYLD_"];
+
+/// Whether the list may set a variable of this name.
+pub fn env_name_safe(name: &str) -> bool {
+    let n = name.trim().trim_start_matches("export ").trim().to_ascii_uppercase();
+    !n.is_empty() && n.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+        && !UNSAFE_ENV.contains(&n.as_str()) && !UNSAFE_ENV_PREFIX.iter().any(|p| n.starts_with(p))
+}
+
+/// The shape each picture is made (width:height): the icon square (the library's cards), the cover 2:3 (Steam's
+/// library grid, for games added to Steam), the banner (wide) the sidebar's picture place, Steam's header shape (460 by
+/// 215; also blurred behind the library, and Steam's header). None: as it is.
+pub fn art_aspect(what: &str) -> Option<(u32, u32)> {
+    match what {
+        "icon" => Some((1, 1)),
+        "cover" => Some((2, 3)),
+        "wide" => Some((460, 215)),
+        _ => None,
+    }
+}
+
+/// Where a picture can sit in its shape.
+pub const ALIGNS: &[(&str, &str)] = &[
+    ("", "Centre"), ("top", "Top"), ("bottom", "Bottom"), ("left", "Left"), ("right", "Right"),
+    ("top left", "Top left"), ("top right", "Top right"), ("bottom left", "Bottom left"), ("bottom right", "Bottom right"),
+];

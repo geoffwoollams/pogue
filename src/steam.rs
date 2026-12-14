@@ -286,11 +286,11 @@ pub fn add(app: &App) -> Result<usize, String> {
             let _ = std::fs::copy(&file, file.with_extension("vdf.pogue.bak"));
         }
         util::write_atomic(&file, &serialize(&[("shortcuts".into(), Value::Map(list))])).map_err(|e| format!("{}: {e}", file.display()))?;
-        // artwork: the wide tile as the header and hero, the square tile as the logo
+        // artwork: the wide tile as the header and hero, the square tile as the logo, a cover (2:3) as the library's
         let grid = c.join("grid");
         let _ = std::fs::create_dir_all(&grid);
         let art = [(app.wide_image.as_ref(), format!("{id}")), (app.wide_image.as_ref(), format!("{id}_hero")),
-                   (app.square_image.as_ref().or(app.icon.as_ref()), format!("{id}_logo")), (app.square_image.as_ref(), format!("{id}p"))];
+                   (app.square_image.as_ref().or(app.icon.as_ref()), format!("{id}_logo")), (app.cover.as_ref().or(app.square_image.as_ref()), format!("{id}p"))];
         for (src, stem) in art {
             if let Some(src) = src {
                 let ext = src.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_else(|| "png".into());

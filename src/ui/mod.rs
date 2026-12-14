@@ -47,8 +47,13 @@ pub fn run(files: Vec<PathBuf>, select: Option<String>, fresh: bool) -> eframe::
     play::clear_stale_markers();
     let settings = Settings::load();
     let size = settings.window_size.filter(|s| s[0] >= 760.0 && s[1] >= 480.0 && s[0] <= 10000.0 && s[1] <= 10000.0).unwrap_or([1200.0, 780.0]);
+    let mut viewport = egui::ViewportBuilder::default();
+    // where it was, as long as that is still on a screen (a monitor since unplugged would hide it)
+    if let Some(pos) = settings.window_pos.filter(|p| on_screen(*p, size, settings.window_ppp.unwrap_or(1.0))) {
+        viewport = viewport.with_position(pos);
+    }
     let opts = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
+        viewport: viewport
             .with_title("Pogue")
             .with_app_id(selfinstall::APP_ID)
             .with_inner_size(size)
@@ -63,6 +68,43 @@ pub fn run(files: Vec<PathBuf>, select: Option<String>, fresh: bool) -> eframe::
         ..Default::default()
     };
     eframe::run_native("Pogue", opts, Box::new(move |cc| Ok(Box::new(Gui::new(cc, files, select, fresh)))))
+}
+
+/// Whether a window at `pos` (points) of `size` would show enough of itself on one of the X screen's monitors to be
+/// grabbed: its top bar's middle part. Without xrandr to ask, it is trusted.
+fn on_screen(pos: [f32; 2], size: [f32; 2], ppp: f32) -> bool {
+    if !pos.iter().all(|v| v.is_finite() && v.abs() < 100_000.0) {
+        return false;
+    }
+    let Ok(o) = std::process::Command::new("xrandr").arg("--listmonitors")
+        .stdin(std::process::Stdio::null()).stderr(std::process::Stdio::null()).output() else { return true };
+    let monitors = monitor_rects(&String::from_utf8_lossy(&o.stdout));
+    if !o.status.success() || monitors.is_empty() {
+        return true;
+    }
+    let ppp = if ppp.is_finite() && ppp > 0.1 { ppp } else { 1.0 };
+    // the top bar, less its ends: at least 120 pixels of it, 8 pixels down
+    let (x0, x1) = ((pos[0] + size[0] * 0.25) * ppp, (pos[0] + size[0] * 0.75) * ppp);
+    let y = pos[1] * ppp + 8.0;
+    monitors.iter().any(|&[mx, my, mw, mh]| {
+        let overlap = x1.min(mx + mw) - x0.max(mx);
+        overlap >= 120.0_f32.min(x1 - x0) && y >= my && y < my + mh
+    })
+}
+
+/// The monitors' rectangles (pixels: x, y, width, height) in `xrandr --listmonitors`'s output, lines such as
+/// ` 0: +*eDP-1 1920/344x1080/194+0+0  eDP-1`.
+fn monitor_rects(text: &str) -> Vec<[f32; 4]> {
+    text.lines().filter_map(|l| {
+        let geo = l.split_whitespace().nth(2)?;
+        let (w, rest) = geo.split_once('/')?;
+        let (_, rest) = rest.split_once('x')?;
+        let (h, rest) = rest.split_once('/')?;
+        let i = rest.find(['+', '-'])?;
+        let off = &rest[i..];
+        let j = off[1..].find(['+', '-'])? + 1;
+        Some([off[..j].parse().ok()?, off[j..].parse().ok()?, w.parse().ok()?, h.parse().ok()?])
+    }).collect()
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -144,6 +186,8 @@ pub enum Pick {
     WinChangeExe(String),
     /// A CD image (or several, one per disc) for a DOS or Windows 3.x game, by its id.
     WinCdImage(String),
+    /// A picture for a Windows game's icon, by its id.
+    WinIcon(String),
 }
 
 #[derive(Default)]
@@ -155,6 +199,8 @@ struct Checks {
 pub struct Gui {
     settings: Settings,
     window_size: Option<[f32; 2]>,
+    /// Its top-left corner (points) and scale, while neither maximised nor fullscreen.
+    window_pos: Option<([f32; 2], f32)>,
     /// Whether the window is fullscreen now.
     fullscreen: bool,
     /// Whether the window is maximised now.
@@ -176,6 +222,10 @@ pub struct Gui {
     last_others_scan: Instant,
     others_tx: Sender<Vec<App>>,
     others_rx: Receiver<Vec<App>>,
+    /// knownapps.json was fetched and matched against the Windows games: whether any changed.
+    known_rx: Receiver<bool>,
+    /// Pogue's list of known games as last fetched: the sidebar shows their notes.
+    pub known: crate::knownapps::Db,
     apps_loading: bool,
     /// A job changed the apps (an install, a version switch): their images are read again even when the list is the same.
     apps_changed: bool,
@@ -314,6 +364,7 @@ impl Gui {
         let rt = Runtime::current(&settings);
         let (apps_tx, apps_rx) = channel();
         let (others_tx, others_rx) = channel();
+        let (known_tx, known_rx) = channel();
         let (web_tx, web_rx) = channel();
         let (picks_tx, picks_rx) = channel();
         let (ipc_tx, ipc_rx) = channel();
@@ -330,6 +381,7 @@ impl Gui {
         let mut gui = Gui {
             settings,
             window_size: None,
+            window_pos: None,
             fullscreen: false,
             maximized: false,
             opened: Instant::now(),
@@ -345,6 +397,8 @@ impl Gui {
             last_others_scan: Instant::now(),
             others_tx,
             others_rx,
+            known_rx,
+            known: crate::knownapps::load(),
             web_tx,
             web_rx,
             web_scanning: false,
@@ -462,6 +516,15 @@ impl Gui {
         gui.start_checks();
         gui.first_setup();
         gui.reload_apps(None);
+        // the known games' list, fetched quietly each time the library opens, and the games matched against it
+        if std::env::var_os("POGUE_TEST_SCREENSHOT").is_none() {
+            let w = gui.wake();
+            let rt = gui.rt.clone();
+            std::thread::spawn(move || {
+                let _ = known_tx.send(crate::knownapps::refresh(&rt));
+                w();
+            });
+        }
         for f in files {
             gui.open_path(f);
         }
@@ -761,7 +824,12 @@ impl Gui {
         let tx = self.apps_tx.clone();
         let wake = self.wake();
         std::thread::spawn(move || {
-            let _ = tx.send(apps::load(&rt));
+            // with the names and pictures Pogue's list of known games gives them
+            let list = apps::load(&rt).map(|mut l| {
+                crate::knownapps::decorate(&crate::knownapps::load(), &mut l);
+                l
+            });
+            let _ = tx.send(list);
             wake();
         });
     }
@@ -881,6 +949,15 @@ impl Gui {
                 self.rebuild_apps();
             }
         }
+        if let Ok(true) = self.known_rx.try_recv() {
+            // names, options, notes or pictures changed under the same files
+            self.known = crate::knownapps::load();
+            self.ctx.forget_all_images();
+            self.win_edit = None;
+            self.options = None;
+            self.apps_changed = true;
+            self.reload_apps(None);
+        }
         if !self.others_loading && self.last_others_scan.elapsed() >= Duration::from_secs(30) {
             self.scan_others();
         }
@@ -915,7 +992,7 @@ impl Gui {
                     self.banner_with(Level::Info, format!("Saved {}.", p.display()),
                                      vec![("Open folder".into(), BannerAction::OpenFolder(dir))]);
                 }
-                UiEvent::WinInstalled(i) => self.dialog = Some(Dialog::WinPick { found: i, choice: 0 }),
+                UiEvent::WinInstalled(i) => self.win_installed(i),
                 UiEvent::RuntimeReady => {
                     self.rt = Runtime::current(&self.settings);
                     self.rt_version = self.rt.wine_version();
@@ -1236,6 +1313,11 @@ impl Gui {
                     let dir = crate::wingames::load(id).and_then(|g| g.exe.parent().map(Path::to_path_buf)).unwrap_or(home.clone());
                     rfd::FileDialog::new().add_filter("Windows programs", &["exe", "EXE", "bat"]).set_title("Choose the game's program").set_directory(dir).pick_file()
                 }
+                Pick::WinIcon(id) => {
+                    let dir = crate::wingames::load(id).and_then(|g| g.exe.parent().map(Path::to_path_buf)).unwrap_or(home.clone());
+                    rfd::FileDialog::new().add_filter("Pictures", &["png", "PNG", "jpg", "JPG", "jpeg", "ico", "ICO", "bmp", "BMP"])
+                        .set_title("Choose the game's icon").set_directory(dir).pick_file()
+                }
                 Pick::WinCdImage(id) => {
                     let dir = crate::wingames::load(id).and_then(|g| g.exe.parent().map(Path::to_path_buf)).unwrap_or(home.clone());
                     // several for a game on more than one disc: joined, the first disc first
@@ -1301,12 +1383,31 @@ impl Gui {
                     self.win_edit = None;
                 }
             }
+            Pick::WinIcon(id) => {
+                if let Some(mut g) = crate::wingames::load(&id) {
+                    match crate::wingames::set_user_icon(&mut g, &path) {
+                        Ok(()) => {
+                            self.ctx.forget_all_images();
+                            self.scan_others();
+                        }
+                        Err(e) => self.banner(Level::Error, e),
+                    }
+                    self.win_edit = None;
+                }
+            }
             Pick::WinChangeExe(id) => {
                 if let Some(mut g) = crate::wingames::load(&id) {
                     g.exe = path;
                     g.workdir = None;
                     g.kind = None;
-                    let _ = std::fs::remove_file(g.icon());
+                    // the new program's icon (or a known game's), unless the player chose one
+                    if g.icon_from != Some(crate::knownapps::IconFrom::User) {
+                        let _ = std::fs::remove_file(g.icon());
+                        g.icon_from = None;
+                        if let Some(k) = g.known.as_mut() {
+                            k.art.clear();
+                        }
+                    }
                     self.win_edit = None;
                     self.queue_win_add(g, false);
                 }
@@ -1678,16 +1779,23 @@ impl eframe::App for Gui {
         if let Some(s) = self.window_size {
             self.settings.window_size = Some(s);
         }
+        if let Some((p, ppp)) = self.window_pos {
+            self.settings.window_pos = Some(p);
+            self.settings.window_ppp = Some(ppp);
+        }
         self.settings.save();
     }
 
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        let (inner, maximized, fullscreen) = ctx.input(|i| {
+        let (inner, outer, ppp, maximized, fullscreen) = ctx.input(|i| {
             let v = i.viewport();
-            (v.inner_rect, v.maximized.unwrap_or(false), v.fullscreen.unwrap_or(false))
+            (v.inner_rect, v.outer_rect, v.native_pixels_per_point, v.maximized.unwrap_or(false), v.fullscreen.unwrap_or(false))
         });
         if let (Some(r), false, false) = (inner, maximized, fullscreen) {
             self.window_size = Some([r.width().round(), r.height().round()]);
+        }
+        if let (Some(r), false, false) = (outer, maximized, fullscreen) {
+            self.window_pos = Some(([r.min.x.round(), r.min.y.round()], ppp.unwrap_or(1.0)));
         }
         self.fullscreen = fullscreen;
         self.maximized = maximized;
@@ -2581,4 +2689,13 @@ fn sidebar_button(ui: &mut egui::Ui, shown: bool) -> egui::Response {
 
 pub fn file_uri(p: &Path) -> String {
     format!("file://{}", p.display())
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn monitor_rects() {
+        let text = "Monitors: 2\n 0: +*eDP-1 1920/344x1080/194+0+0  eDP-1\n 1: +HDMI-1 2560/600x1440/340-2560+120  HDMI-1\n";
+        assert_eq!(super::monitor_rects(text), vec![[0.0, 0.0, 1920.0, 1080.0], [-2560.0, 120.0, 2560.0, 1440.0]]);
+    }
 }

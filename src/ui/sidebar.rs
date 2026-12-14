@@ -70,7 +70,8 @@ impl Gui {
         // fills its place; anything else (a logo on a transparent tile, as Media Player's) sits on a slanting gradient
         // from its logo's brightest colour to its darkest, or on the app's tile colour when the logo is grey
         let art = super::tint::sidebar_art(app);
-        let h = (w * 150.0 / 310.0).min(220.0);
+        // Steam's header shape (460 by 215), the commonest wide game art (SteamGridDB's, the known games list's banners)
+        let h = (w * 215.0 / 460.0).min(220.0);
         let (rect, _) = ui.allocate_exact_size(egui::vec2(w, h), egui::Sense::hover());
         let color = app.background().or_else(|| app.splash_color.as_deref().and_then(crate::apps::parse_color))
             .map(|[r, g, b]| Color32::from_rgb(r, g, b)).unwrap_or(super::theme::tile(ui));
@@ -91,7 +92,14 @@ impl Gui {
             } else {
                 rect.shrink(2.0)
             };
-            egui::Image::new(file_uri(p)).maintain_aspect_ratio(true).paint_at(ui, inner);
+            // never stretched: a picture edge to edge is cropped to fill its place (a Store app's 310:150 wide tile
+            // loses a sliver top and bottom), anything else fits inside it on the tile's colour
+            let image = egui::Image::new(file_uri(p));
+            if let Ok(egui::load::TexturePoll::Ready { texture }) = image.load_for_size(ui.ctx(), inner.size()) {
+                let (iw, ih) = (texture.size.x.max(1.0), texture.size.y.max(1.0));
+                let (place, uv) = shape(inner, iw / ih, fills);
+                egui::widgets::paint_texture_at(ui.painter(), place, &egui::widgets::ImageOptions { uv, ..image.image_options().clone() }, &texture);
+            }
         }
         ui.add_space(8.0);
         ui.label(RichText::new(self.title_of(app)).size(22.0).title());
@@ -225,6 +233,17 @@ impl Gui {
             ui.add(egui::Label::new(RichText::new(desc).color(super::theme::dim(ui))).wrap());
         }
         ui.add_space(6.0);
+
+        // notes from Pogue's list of known games (what to know to play it), like the missing frameworks below
+        let notes: Vec<(bool, String)> = app.known.as_deref().and_then(|id| self.known.by_id(id))
+            .map(|e| e.notes.iter().filter(|n| !n.text().trim().is_empty()).map(|n| (n.warning(), n.text().trim().to_string())).collect())
+            .unwrap_or_default();
+        for (warning, text) in notes {
+            super::banner_frame(ui, if warning { super::Level::Warning } else { super::Level::Info }, |ui| {
+                ui.add(egui::Label::new(text).wrap());
+            });
+            ui.add_space(4.0);
+        }
 
         // missing frameworks
         let missing = self.missing_frameworks(app);
@@ -566,5 +585,48 @@ impl Gui {
 
     pub(super) fn problem_report(&self, app: &App, log: &std::path::Path) -> String {
         crate::crash_report::text(app, &self.rt.wine_version().unwrap_or_else(|| "?".into()), log)
+    }
+}
+
+/// Where a picture of this aspect (width / height) goes in `rect`, and which part of it shows: cropped to fill (`fill`)
+/// or whole, fitted in the middle.
+fn shape(rect: egui::Rect, aspect: f32, fill: bool) -> (egui::Rect, egui::Rect) {
+    let whole = egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
+    let ra = rect.width() / rect.height().max(1.0);
+    if (aspect / ra - 1.0).abs() < 0.001 {
+        return (rect, whole);
+    }
+    if fill {
+        // the middle part of the picture of the rect's shape
+        let uv = if aspect > ra {
+            let w = ra / aspect;
+            egui::Rect::from_min_max(egui::pos2((1.0 - w) / 2.0, 0.0), egui::pos2((1.0 + w) / 2.0, 1.0))
+        } else {
+            let h = aspect / ra;
+            egui::Rect::from_min_max(egui::pos2(0.0, (1.0 - h) / 2.0), egui::pos2(1.0, (1.0 + h) / 2.0))
+        };
+        (rect, uv)
+    } else {
+        let size = if aspect > ra { egui::vec2(rect.width(), rect.width() / aspect) } else { egui::vec2(rect.height() * aspect, rect.height()) };
+        (egui::Rect::from_center_size(rect.center(), size), whole)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use eframe::egui;
+
+    #[test]
+    fn pictures_keep_their_shape() {
+        let rect = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(460.0, 215.0));
+        // a Store app's wide tile: cropped top and bottom to fill, or whole and narrower
+        let (place, uv) = super::shape(rect, 310.0 / 150.0, true);
+        assert_eq!(place, rect);
+        assert!(uv.min.x == 0.0 && uv.max.x == 1.0 && uv.min.y > 0.0 && uv.max.y < 1.0);
+        let (place, uv) = super::shape(rect, 310.0 / 150.0, false);
+        assert!(place.width() < 460.0 && (place.height() - 215.0).abs() < 0.01 && uv.max == egui::pos2(1.0, 1.0));
+        // a hero (1920x620): cropped at the sides
+        let (_, uv) = super::shape(rect, 1920.0 / 620.0, true);
+        assert!(uv.min.x > 0.0 && uv.min.y == 0.0);
     }
 }

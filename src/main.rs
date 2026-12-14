@@ -16,6 +16,10 @@ mod iso;
 mod manifest;
 mod assoc;
 mod jobs;
+mod knownapps;
+#[allow(dead_code)] // the labels and choices are the editor's (tools/known-editor)
+mod knownapps_schema;
+mod known_art;
 mod crash_report;
 mod links;
 mod lnk;
@@ -68,6 +72,8 @@ Usage:
                                with its saves unless --no-saves, the network as the app has it unless told
   pogue --export-appx PACKAGE-NAME[@VERSION] FILE.appx [--no-frameworks]
                                pack an app into one unsigned .appx again, with the frameworks it uses in redist/
+  pogue --known-entry PROGRAM  print a knownapps.json entry for a Windows, Windows 3.x or DOS game's program (with
+                               the name and options it has here when it is set up here), for Pogue's list of games
   pogue --version
 ";
 
@@ -112,6 +118,20 @@ fn main() {
             }
             "--version" | "-V" => {
                 println!("pogue {}", selfinstall::VERSION);
+                return;
+            }
+            "--known-entry" => {
+                let Some(what) = args.next() else {
+                    eprintln!("usage: pogue --known-entry <game id | program>");
+                    std::process::exit(2);
+                };
+                match knownapps::entry_for(&what) {
+                    Ok(json) => println!("{json}"),
+                    Err(e) => {
+                        eprintln!("{e}");
+                        std::process::exit(1);
+                    }
+                }
                 return;
             }
             "--help" | "-h" => {
