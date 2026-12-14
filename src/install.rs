@@ -12,7 +12,14 @@ pub fn is_package_file(p: &Path) -> bool {
 }
 pub fn is_encrypted_package(p: &Path) -> bool {
     p.extension().map(|e| matches!(e.to_string_lossy().to_lowercase().as_str(), "eappx" | "emsix" | "eappxbundle" | "emsixbundle")).unwrap_or(false)
+        || is_gdk_package(p)
 }
+/// A GDK game's package as Microsoft serves it (.msixvc): encrypted for the account that bought it.
+pub fn is_gdk_package(p: &Path) -> bool {
+    p.extension().map(|e| matches!(e.to_string_lossy().to_lowercase().as_str(), "msixvc" | "xvc")).unwrap_or(false)
+}
+pub const GDK_PACKAGE_MESSAGE: &str = "This is a GDK game's package (.msixvc), which is encrypted for the Microsoft account that bought \
+    the game. Install the game on Windows and add its installed folder (the one with MicrosoftGame.config) instead.";
 /// A disc image: an .iso, or a CD's .cue/.bin.
 pub fn is_iso(p: &Path) -> bool {
     crate::disc::is_disc_image(p)
@@ -46,6 +53,9 @@ pub fn info_from_manifest(xml: &str) -> Option<PackageInfo> {
 }
 
 pub fn inspect_package_file(path: &Path) -> Result<PackageInfo, String> {
+    if is_gdk_package(path) {
+        return Err(GDK_PACKAGE_MESSAGE.into());
+    }
     if is_encrypted_package(path) {
         return Err("This is an encrypted Store download (.eappx/.emsix). Only plain .appx and .msix packages can be used.".into());
     }
@@ -77,8 +87,37 @@ pub fn inspect_package_file(path: &Path) -> Result<PackageInfo, String> {
 /// A bundle unpacked into a folder: its packages as files beside AppxMetadata/AppxBundleManifest.xml (set up like the
 /// bundle file it came from).
 /// A Windows Phone 7/8.0 package (.xap) unpacked into a folder counts too: it is set up like the file.
+/// An installed GDK game counts too: wine-pogue copies it and gives it an AppxManifest.xml.
 pub fn is_bundle_folder(dir: &Path) -> bool {
-    (dir.join("AppxMetadata/AppxBundleManifest.xml").is_file() || is_xap_folder(dir)) && !dir.join("AppxManifest.xml").is_file()
+    (dir.join("AppxMetadata/AppxBundleManifest.xml").is_file() || is_xap_folder(dir) || is_gdk_folder(dir))
+        && !dir.join("AppxManifest.xml").is_file()
+}
+
+/// A file in `dir` by its name in any case (Windows doesn't tell them apart; GDK games have "appxmanifest.xml").
+fn file_any_case(dir: &Path, name: &str) -> Option<PathBuf> {
+    std::fs::read_dir(dir).ok()?.flatten()
+        .find(|e| e.file_name().to_string_lossy().eq_ignore_ascii_case(name) && e.path().is_file())
+        .map(|e| e.path())
+}
+
+/// A game made with Microsoft's Game Development Kit, as Windows installs it: MicrosoftGame.config at its top.
+pub fn is_gdk_folder(dir: &Path) -> bool {
+    file_any_case(dir, "MicrosoftGame.config").is_some()
+}
+
+/// What a GDK game's MicrosoftGame.config says.
+pub fn info_from_gdk_config(xml: &str) -> Option<PackageInfo> {
+    let xml = &crate::manifest::strip_comments(xml);
+    let name = util::xml_attr(xml, "Identity", "Name")?;
+    let version = util::xml_attr(xml, "Identity", "Version").unwrap_or_else(|| "1.0.0.0".into());
+    let display_name = util::xml_attr(xml, "ShellVisuals", "DefaultDisplayName").filter(|d| !d.starts_with("ms-resource:"))
+        .unwrap_or_else(|| name.clone());
+    Some(PackageInfo { name, version, display_name, bundle: false, framework: false })
+}
+
+pub fn inspect_gdk_folder(dir: &Path) -> Option<PackageInfo> {
+    let xml = std::fs::read_to_string(file_any_case(dir, "MicrosoftGame.config")?).ok()?;
+    info_from_gdk_config(xml.trim_start_matches('\u{feff}'))
 }
 
 /// An unpacked Windows Phone 7/8.0 package (.xap): WMAppManifest.xml and no AppxManifest.xml.
@@ -138,6 +177,9 @@ fn token_words(token: &str) -> String {
 }
 
 pub fn inspect_bundle_folder(dir: &Path) -> Option<PackageInfo> {
+    if is_gdk_folder(dir) && !dir.join("AppxMetadata/AppxBundleManifest.xml").is_file() {
+        return inspect_gdk_folder(dir);
+    }
     if is_xap_folder(dir) {
         let xml = std::fs::read_to_string(dir.join("WMAppManifest.xml")).ok()?;
         return info_from_wmapp_manifest(xml.trim_start_matches('\u{feff}'), &dir.file_name()?.to_string_lossy());
@@ -150,8 +192,11 @@ pub fn inspect_bundle_folder(dir: &Path) -> Option<PackageInfo> {
 }
 
 pub fn inspect_folder(dir: &Path) -> Option<PackageInfo> {
-    let xml = std::fs::read_to_string(dir.join("AppxManifest.xml")).ok()?;
-    info_from_manifest(&xml)
+    match std::fs::read_to_string(dir.join("AppxManifest.xml")) {
+        Ok(xml) => info_from_manifest(&xml),
+        Err(_) if is_gdk_folder(dir) => inspect_gdk_folder(dir),
+        Err(_) => None,
+    }
 }
 
 /// The folder with AppxManifest.xml: this one, or one or two levels down.
@@ -171,7 +216,7 @@ pub fn find_manifests(dir: &Path, depth: usize, out: &mut Vec<PathBuf>) {
     for e in rd.flatten() {
         let Ok(ft) = e.file_type() else { continue };
         let name = e.file_name().to_string_lossy().to_lowercase();
-        if ft.is_file() && name == "appxmanifest.xml" {
+        if ft.is_file() && (name == "appxmanifest.xml" || name == "microsoftgame.config") {
             out.push(dir.to_path_buf());
             return; // a package's subfolders are its own files
         }
@@ -410,5 +455,24 @@ mod tests {
             <Applications><Application><uap:VisualElements DisplayName="Minecraft"/></Application></Applications></Package>"#;
         let i = info_from_manifest(m).unwrap();
         assert_eq!((i.name.as_str(), i.version.as_str(), i.display_name.as_str()), ("Microsoft.MinecraftUWP", "1.21.11401.0", "Minecraft"));
+    }
+
+    #[test]
+    fn gdk_folder() {
+        let dir = std::env::temp_dir().join(format!("pogue-gdk-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("MicrosoftGame.Config"), r#"<?xml version="1.0" encoding="utf-8"?><Game configVersion="1">
+            <Identity Name="Microsoft.MinecraftUWP" Publisher="CN=Microsoft" Version="1.26.3301.0" />
+            <ShellVisuals DefaultDisplayName="Minecraft for Windows" PublisherDisplayName="Microsoft Studios"/></Game>"#).unwrap();
+        std::fs::write(dir.join("appxmanifest.xml"), "<Package/>").unwrap();
+        assert!(is_gdk_folder(&dir) && is_bundle_folder(&dir));
+        let i = inspect_bundle_folder(&dir).unwrap();
+        assert_eq!((i.name.as_str(), i.version.as_str(), i.display_name.as_str()), ("Microsoft.MinecraftUWP", "1.26.3301.0", "Minecraft for Windows"));
+        assert!(inspect_folder(&dir).is_some());
+        let mut found = Vec::new();
+        find_manifests(dir.parent().unwrap(), 1, &mut found);
+        assert!(found.contains(&dir));
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert!(is_gdk_package(Path::new("/x/Minecraft-GDK-1.26.70.3-x64.msixvc")) && is_encrypted_package(Path::new("a.MSIXVC")));
     }
 }
