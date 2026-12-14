@@ -511,7 +511,10 @@ fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, Stri
         .env("DXVK_LOG_LEVEL", std::env::var("DXVK_LOG_LEVEL").unwrap_or_else(|_| "warn".into()))
         .env("DXVK_LOG_PATH", &logs)
         // the pointer hidden until the mouse moves, unless the app's settings file says otherwise
-        .env("WINE_POINTER", crate::apps::Pointer::default().key());
+        .env("WINE_POINTER", crate::apps::Pointer::default().key())
+        // full screen even when the app last asked to launch windowed (wine-pogue's patch 0905); its settings file's
+        // Start in a window (WINE_CORE_WINDOWED) still wins
+        .env("WINE_CORE_FULLSCREEN", "1");
     if let Some(o) = open {
         // the file or link the app was asked to open (a file type it registered): Wine passes it to the app's Activated
         env.env("UWP_OPEN_FILE", o);

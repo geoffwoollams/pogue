@@ -640,6 +640,8 @@ impl Gui {
         ui.add_enabled(gamemode || g.gamemode, super::Check(egui::Checkbox::new(&mut g.gamemode, "GameMode")))
             .on_disabled_hover_text("GameMode (gamemoderun) isn't installed");
         if g.kind() == wingames::GameKind::Win3x {
+            super::check(ui, &mut g.windowed, "Start in a window")
+                .on_hover_text("Games start full screen: this starts it in a window instead. Its title bar's button switches either way.");
             let default = wingames::keep_size_default(&g.exe);
             let mut keep = g.keep_size.unwrap_or(default);
             if super::check(ui, &mut keep, "Keep its original size when enlarged")

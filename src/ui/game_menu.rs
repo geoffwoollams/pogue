@@ -11,7 +11,8 @@ use eframe::egui;
 pub fn option_checks(ui: &mut egui::Ui, opts: &mut AppOptions) {
     let mangohud = util::have("mangohud");
     let gamemode = util::have("gamemoderun");
-    super::check(ui, &mut opts.windowed, "Run in a window (not fullscreen)");
+    super::check(ui, &mut opts.windowed, "Start in a window")
+        .on_hover_text("Games start full screen: this starts it in a window instead. Its title bar's button switches either way.");
     super::check(ui, &mut opts.dxvk_hud, "Show the frame rate (DXVK)");
     super::pointer_choice(ui, &mut opts.pointer);
     super::check(ui, &mut opts.offline, "Report no internet connection to the app")

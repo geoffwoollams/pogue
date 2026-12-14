@@ -70,7 +70,8 @@ pub const FIELDS: &[Field] = &[
             kind: Kind::Number { min: 0.25, max: 5.0, step: 0.25 }, games: &[For::Win3x], since: FIRST_VERSION },
     Field { key: "dos.cycles", label: "PC speed", help: "DOSBox's cycles setting: a preset or your own", kind: Kind::Preset { list: DOS_SPEEDS, value: 1, label: 0 }, games: &[For::Dos], since: FIRST_VERSION },
     Field { key: "dos.shader", label: "Picture", help: "DOSBox-X's shader: a CRT look, or sharp pixels", kind: Kind::Preset { list: DOS_SHADERS, value: 0, label: 1 }, games: &[For::Dos], since: FIRST_VERSION },
-    Field { key: "dos.windowed", label: "Start in a window", help: "", kind: Kind::Bool, games: &[For::Dos], since: FIRST_VERSION },
+    Field { key: "windowed", label: "Start in a window", help: "Rather than full screen", kind: Kind::Bool, games: &[For::Win3x], since: FIRST_VERSION },
+    Field { key: "dos.windowed", label: "Start in a window", help: "Rather than full screen", kind: Kind::Bool, games: &[For::Dos], since: FIRST_VERSION },
     Field { key: "dos.system_frame", label: "Use DOSBox's own window", help: "", kind: Kind::Bool, games: &[For::Dos], since: FIRST_VERSION },
     Field { key: "dos.no_vsync", label: "Don't sync to the display", help: "", kind: Kind::Bool, games: &[For::Dos], since: FIRST_VERSION },
     Field { key: "pointer", label: "Mouse pointer", help: "Over the game: hidden until the mouse moves (the default), always shown, or never",
@@ -78,7 +79,7 @@ pub const FIELDS: &[Field] = &[
     Field { key: "controls", label: "Controller", help: "What each button and stick does (only what differs from wine-pogue's layout)",
             kind: Kind::Controls, games: RETRO, since: FIRST_VERSION },
     // Store apps (apps::AppOptions)
-    Field { key: "windowed", label: "Run in a window", help: "", kind: Kind::Bool, games: STORE, since: FIRST_VERSION },
+    Field { key: "windowed", label: "Start in a window", help: "Rather than full screen", kind: Kind::Bool, games: STORE, since: FIRST_VERSION },
     Field { key: "phone", label: "Phone mode", help: "A phone-sized window, the app told it runs on a phone (null: wine-pogue decides)",
             kind: Kind::OptBool, games: STORE, since: FIRST_VERSION },
     Field { key: "offline", label: "Tell it there's no internet", help: "", kind: Kind::Bool, games: STORE, since: FIRST_VERSION },
