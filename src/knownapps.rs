@@ -729,6 +729,34 @@ fn stale_art(db: &Db, names: &[String]) -> Vec<String> {
     names.iter().filter(|n| (n.ends_with(".png") || n.ends_with(".part")) && !keep.contains(n.as_str())).cloned().collect()
 }
 
+/// Whether a flattened key ("dos.cycles", "controls.a") is an option the list may set for these games.
+fn listed_key(key: &str, store: bool) -> bool {
+    use crate::knownapps_schema::{For, Kind, FIELDS};
+    FIELDS.iter().any(|f| f.games.contains(&For::Store) == store
+        && (f.key == key || (matches!(f.kind, Kind::Controls) && key.starts_with("controls."))))
+}
+
+/// A Windows game's options as the list writes them: the ones it sets differently from a new game.
+fn win_values(g: &WinGame) -> Map<String, Value> {
+    let full = serde_json::to_value(g).unwrap_or_default();
+    let defaults = flatten(&serde_json::to_value(WinGame::default()).unwrap_or_default(), &win_options());
+    let mut options = Map::new();
+    for (k, v) in flatten(&full, &win_options()) {
+        if k != "title" && listed_key(&k, false) && defaults.get(&k).unwrap_or(&Value::Null) != &v && !v.is_null() {
+            set(&mut options, &k, v);
+        }
+    }
+    options
+}
+
+/// A Store app's options as the list writes them: the ones it sets differently from wine-pogue's defaults for it.
+fn uwp_values(rt: &Runtime, app: &App) -> Map<String, Value> {
+    let o = crate::export::app_options(rt, app);
+    let defaults = uwp_flat(&AppOptions { offline: o.offline_default, block_net: o.block_net_default,
+                                          offline_default: o.offline_default, block_net_default: o.block_net_default, ..Default::default() });
+    uwp_flat(&o).into_iter().filter(|(k, v)| defaults.get(k).unwrap_or(&Value::Null) != v && listed_key(k, true)).collect()
+}
+
 /// `pogue --known-entry <program>`: a knownapps.json entry for a game as it is set up here (or a program), with its
 /// SHA-256, name and options, to paste into the list.
 pub fn entry_for(what: &str) -> Result<String, String> {
@@ -738,14 +766,7 @@ pub fn entry_for(what: &str) -> Result<String, String> {
             .or_else(|| Some(WinGame { title: wingames::title_from_exe(&exe), exe, ..Default::default() }))
     }).ok_or_else(|| format!("{what}: no such game or program"))?;
     let sha = github::sha256_file(&g.exe)?;
-    let full = serde_json::to_value(&g).map_err(|e| e.to_string())?;
-    let defaults = flatten(&serde_json::to_value(WinGame::default()).unwrap_or_default(), &win_options());
-    let mut options = Map::new();
-    for (k, v) in flatten(&full, &win_options()) {
-        if k != "title" && defaults.get(&k).unwrap_or(&Value::Null) != &v && !v.is_null() {
-            set(&mut options, &k, v);
-        }
-    }
+    let options = win_values(&g);
     let id = util::slug(&g.title);
     let mut e = Map::new();
     e.insert("id".into(), Value::String(id.clone()));
@@ -762,6 +783,48 @@ pub fn entry_for(what: &str) -> Result<String, String> {
     serde_json::to_string_pretty(&Value::Object(e)).map_err(|e| e.to_string())
 }
 
+/// `pogue --known-games`: every game set up here as the list's editor imports it (tools/known-editor), as JSON: for
+/// each, its kind, name (`title_auto`: one Pogue made up from its program), the options it sets as the list writes them, the entry it matched (`known`), and what finds it
+/// in the list: a Windows game's program (`exe`, `sha256`) and the icon the player chose (`icon`, a path), a Store app's
+/// package name and family.
+pub fn games_for_list(rt: &Runtime) -> String {
+    let mut out = Vec::new();
+    for mut g in wingames::load_all() {
+        hash_exe(&mut g);
+        let kind = match g.kind {
+            Some(wingames::GameKind::Dos) => "dos",
+            Some(wingames::GameKind::Win3x) => "win3x",
+            _ => "windows",
+        };
+        let mut e = serde_json::json!({ "kind": kind, "id": format!("win:{}", g.id), "title": g.title, "exe": g.exe,
+                                        "title_auto": title_is_auto(&g), "options": win_values(&g) });
+        if let Some(h) = &g.exe_hash {
+            e["sha256"] = Value::String(h.sha256.clone());
+        }
+        if let Some(k) = &g.known {
+            e["known"] = Value::String(k.id.clone());
+        }
+        if g.icon_from == Some(IconFrom::User) && g.icon().is_file() {
+            e["icon"] = serde_json::to_value(g.icon()).unwrap_or_default();
+        }
+        out.push(e);
+    }
+    if rt.installed() {
+        for a in crate::apps::load(rt).unwrap_or_default().iter().filter(|a| a.error.is_none() && a.other.is_none()) {
+            let mut e = serde_json::json!({ "kind": "store", "id": a.name, "title": a.title(), "package": a.name,
+                                            "options": uwp_values(rt, a) });
+            if let Some(f) = &a.family {
+                e["family"] = Value::String(f.clone());
+            }
+            if let Some(k) = load_record(&a.name) {
+                e["known"] = Value::String(k.id);
+            }
+            out.push(e);
+        }
+    }
+    serde_json::to_string_pretty(&Value::Array(out)).unwrap_or_default()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -772,6 +835,16 @@ mod tests {
 
     fn entry(json: &str) -> Entry {
         serde_json::from_str(json).unwrap()
+    }
+
+    #[test]
+    fn values_for_the_list() {
+        let mut g = game();
+        g.windowed = true;
+        g.keep_size = Some(false);
+        g.dos.ipx = "server".into();
+        g.controls.insert("a".into(), "ctrl+alt".into());
+        assert_eq!(Value::Object(win_values(&g)), serde_json::json!({ "windowed": true, "keep_size": false, "controls": { "a": "ctrl+alt" } }));
     }
 
     #[test]

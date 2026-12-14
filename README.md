@@ -66,6 +66,7 @@ pogue --export PACKAGE-NAME[@VERSION] FOLDER [--no-saves] [--block-net | --allow
 pogue --export-appx PACKAGE-NAME[@VERSION] FILE.appx [--no-frameworks]
                               pack an app into an .appx, with its frameworks in redist/ unless told not to
 pogue --known-entry PROGRAM   print a knownapps.json entry (SHA-256, name, options) for a Windows or DOS game's program
+pogue --known-games           print every game set up here (Store apps too) with its name and options as the list writes them, as JSON
 ```
 
 Launchers and Steam shortcuts run `pogue --run <package>`, so play time counts however a game is started. Every game also has a short ID (`minecraft`, `commander-keen-1`), shown in its details, given once and kept when it's renamed: `pogue://run/<id>` plays it from a browser, a desktop shortcut or `xdg-open`, and clicking the ID copies that link. If a game fails to start from a launcher, a small window says why and opens its log.
