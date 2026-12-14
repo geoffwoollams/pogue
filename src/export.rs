@@ -861,7 +861,7 @@ fn game_conf(info: &GameInfo, conf: &str, conf_vars: &BTreeMap<String, String>, 
     o += "# 211 220 190 198 199 sharing and broadcasting). Empty: everything allowed.\n";
     o += &format!("XBL_DENY={}\n\n", util::shell_quote(&info.xbl_deny));
     o += "# ---- Options (1 = on, 0 = off) ----\n";
-    o += &format!("WINDOWED={}     # in a window rather than fullscreen\n", bit(opts.windowed));
+    o += &format!("WINDOWED={}     # start in a window rather than full screen\n", bit(opts.windowed));
     o += &format!("FPS_HUD={}      # DXVK's frame rate counter\n", bit(opts.dxvk_hud));
     o += &format!("OFFLINE={}      # tell the game there's no internet connection (it can still connect)\n", bit(offline));
     o += &format!("BLOCK_NET={}    # really cut it off: no network beyond this computer (LAN games too)\n", bit(block_net));

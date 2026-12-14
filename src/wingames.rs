@@ -97,6 +97,9 @@ pub struct WinGame {
     /// 5 in steps of 0.25; WINE_WIN16_ZOOM). None for Auto (1).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zoom: Option<f32>,
+    /// Windows 3.x games: start in a window rather than full screen (WINE_WIN16_FULLSCREEN not set). DOS games have
+    /// theirs in `dos`.
+    pub windowed: bool,
     /// The mouse pointer over its windows (WINE_POINTER; not for DOS games, which DOSBox draws).
     pub pointer: crate::apps::Pointer,
     /// Its program's SHA-256 (with the file's size and time), to find it in knownapps.json.
@@ -944,7 +947,8 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     if g.kind() != GameKind::Dos {
         cmd.env("WINE_POINTER", g.pointer.key());
     }
-    if g.kind() == GameKind::Win3x && fullscreen {
+    // full screen unless the game starts in a window (a full screen library starts it full screen whatever it says)
+    if g.kind() == GameKind::Win3x && (fullscreen || !g.windowed) {
         cmd.env("WINE_WIN16_FULLSCREEN", "1");
     }
     if g.kind() == GameKind::Win3x {

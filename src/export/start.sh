@@ -113,7 +113,8 @@ scrub_registry() {
 scrub_registry
 
 # game.conf's options
-[ "$WINDOWED" = 1 ] && export WINE_CORE_WINDOWED=1
+# full screen even when the game last asked to launch windowed (wine-pogue 12.0-rc2-pogue16 and newer)
+if [ "$WINDOWED" = 1 ]; then export WINE_CORE_WINDOWED=1; else export WINE_CORE_FULLSCREEN=1; fi
 [ "$FPS_HUD" = 1 ] && export DXVK_HUD=fps
 export WINE_UWP_OFFLINE="$OFFLINE"
 export WINE_UWP_BLOCK_NET="$BLOCK_NET"
