@@ -563,7 +563,12 @@ impl Gui {
         let Some((_, g)) = self.win_edit.as_mut() else { return };
         let dos = g.kind() == wingames::GameKind::Dos;
         let before = g.controls.clone();
-        let width = (ui.available_width() - 8.0).clamp(120.0, 200.0);
+        // the boxes take what the labels leave, with room beside them for a button's + (another key), so they line up
+        let font = egui::TextStyle::Body.resolve(ui.style());
+        let labels = wingames::PAD_INPUTS.iter()
+            .map(|(_, l, _)| ui.painter().layout_no_wrap(l.to_string(), font.clone(), egui::Color32::WHITE).size().x)
+            .fold(0.0, f32::max);
+        let width = (ui.available_width() - labels - 8.0 - 36.0).clamp(100.0, 200.0);
         egui::Grid::new(("pad-grid", &id)).num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
             for (input, label, set) in wingames::PAD_INPUTS {
                 let default = wingames::pad_default(input, dos);
@@ -576,17 +581,65 @@ impl Gui {
                 };
                 let name = |k: &str| choices.iter().find(|c| c.0 == k).map(|c| c.1.to_string()).unwrap_or_else(|| k.to_string());
                 ui.label(*label);
-                let mut chosen = None;
-                egui::ComboBox::from_id_salt(("pad", &id, *input)).selected_text(name(&current)).width(width).height(320.0)
-                    .show_ui(ui, |ui| {
-                        for (k, l) in &choices {
-                            let text = if *k == default { format!("{l} (default)") } else { l.to_string() };
-                            if ui.selectable_label(current == *k, text).clicked() {
-                                chosen = Some(k.to_string());
+                // a button's keys: one, or several joined by "+" that it presses together (Ctrl+Alt); a stick one mode
+                let mut keys: Vec<String> = if *set { vec![current.clone()] } else { current.split('+').map(str::to_string).collect() };
+                let mut changed = false;
+                let can_add = !*set && keys.len() < wingames::PAD_CHORD && keys[0] != "none";
+                ui.vertical(|ui| {
+                    for i in 0..keys.len() {
+                        ui.horizontal(|ui| {
+                            let last = i + 1 == keys.len();
+                            let mut chosen = None;
+                            egui::ComboBox::from_id_salt(("pad", &id, *input, i)).selected_text(name(&keys[i])).width(width).height(320.0)
+                                .show_ui(ui, |ui| {
+                                    for (k, l) in &choices {
+                                        // the first key's choices name the default; a further key is taken away by Nothing
+                                        let text = if i == 0 && *k == default { format!("{l} (default)") } else { l.to_string() };
+                                        if (i == 0 || !keys.iter().any(|x| x == k) || keys[i] == *k)
+                                            && ui.selectable_label(keys[i] == *k, text).clicked()
+                                        {
+                                            chosen = Some(k.to_string());
+                                        }
+                                    }
+                                });
+                            if let Some(k) = chosen {
+                                if k == "none" && i > 0 {
+                                    keys.remove(i);
+                                } else if k == "none" || i == 0 && keys.len() > 1 && keys[1..].contains(&k) {
+                                    // Nothing for the first key, or a key the button already presses: that alone
+                                    keys = vec![k];
+                                } else {
+                                    keys[i] = k;
+                                }
+                                changed = true;
                             }
+                            if last && can_add {
+                                let mut add = None;
+                                ui.menu_button("+", |ui| {
+                                    egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
+                                        for (k, l) in choices.iter().filter(|(k, _)| *k != "none" && !keys.iter().any(|x| x == k)) {
+                                            if ui.button(*l).clicked() {
+                                                add = Some(k.to_string());
+                                                ui.close_menu();
+                                            }
+                                        }
+                                    });
+                                })
+                                .response
+                                .on_hover_text("Another key this button presses at the same time");
+                                if let Some(k) = add {
+                                    keys.push(k);
+                                    changed = true;
+                                }
+                            }
+                        });
+                        if changed {
+                            break;
                         }
-                    });
-                if let Some(k) = chosen {
+                    }
+                });
+                if changed {
+                    let k = keys.join("+");
                     // the default is kept as no change, so a new default in wine-pogue reaches it
                     if k == default {
                         g.controls.remove(*input);
@@ -603,6 +656,7 @@ impl Gui {
         } else {
             "While the game reads the joystick itself, the controller is its joystick instead."
         });
+        ui.dim("+ adds another key a button presses at the same time, such as Ctrl+Alt, or Enter and Alt for menus and play alike.");
         ui.dim("Hold the two middle buttons together for 3 seconds to quit the game (Start and Back, Options and Create, + and −).");
         ui.add_space(4.0);
         if ui.add_enabled(!g.controls.is_empty(), egui::Button::new("Reset to defaults")).clicked() {

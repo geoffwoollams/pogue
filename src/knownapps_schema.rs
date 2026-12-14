@@ -159,7 +159,11 @@ pub const PAD_INPUTS: &[(&str, &str, bool)] = &[
     ("rstick", "Right stick", true),
 ];
 
-/// What a button can do: WINE_PAD_MAP's name and the label. Mouse buttons only in Windows 3.x games.
+/// The most keys one button presses together (WINE_PAD_MAP's "ctrl+alt"; winevdm's PAD_CHORD).
+pub const PAD_CHORD: usize = 4;
+
+/// What a button can do: WINE_PAD_MAP's name and the label. Mouse buttons only in Windows 3.x games. Several joined
+/// by "+" are pressed together.
 pub const PAD_KEYS: &[(&str, &str)] = &[
     ("none", "Nothing"),
     ("enter", "Enter"), ("esc", "Esc"), ("space", "Space"), ("tab", "Tab"), ("backspace", "Backspace"),
