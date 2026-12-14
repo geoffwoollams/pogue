@@ -73,6 +73,8 @@ pub const FIELDS: &[Field] = &[
     Field { key: "dos.windowed", label: "Start in a window", help: "", kind: Kind::Bool, games: &[For::Dos], since: FIRST_VERSION },
     Field { key: "dos.system_frame", label: "Use DOSBox's own window", help: "", kind: Kind::Bool, games: &[For::Dos], since: FIRST_VERSION },
     Field { key: "dos.no_vsync", label: "Don't sync to the display", help: "", kind: Kind::Bool, games: &[For::Dos], since: FIRST_VERSION },
+    Field { key: "pointer", label: "Mouse pointer", help: "Over the game: hidden until the mouse moves (the default), always shown, or never",
+            kind: Kind::Choice(POINTER), games: &[For::Windows, For::Win3x], since: FIRST_VERSION },
     Field { key: "controls", label: "Controller", help: "What each button and stick does (only what differs from wine-pogue's layout)",
             kind: Kind::Controls, games: RETRO, since: FIRST_VERSION },
     // Store apps (apps::AppOptions)
@@ -88,9 +90,14 @@ pub const FIELDS: &[Field] = &[
     Field { key: "runner", label: "Runner", help: "Which wine-pogue runner (null: the player's default)",
             kind: Kind::Choice(&[("normal", "wine-pogue-runner"), ("gecko", "wine-pogue-runner-gecko (web pages)"), ("64only", "wine-pogue-runner-64only")]),
             games: STORE, since: FIRST_VERSION },
+    Field { key: "pointer", label: "Mouse pointer", help: "Over the app: hidden until the mouse moves (the default), always shown, or never",
+            kind: Kind::Choice(POINTER), games: STORE, since: FIRST_VERSION },
     Field { key: "exe", label: "Program to start", help: "A program inside the package, as Windows writes it (Bin\\Game.exe)", kind: Kind::Text, games: STORE, since: FIRST_VERSION },
     Field { key: "env", label: "Environment variables", help: "NAME=value, one per line", kind: Kind::Env, games: STORE, since: FIRST_VERSION },
 ];
+
+/// The mouse pointer's choices (apps::Pointer, WINE_POINTER).
+pub const POINTER: &[(&str, &str)] = &[("idle", "Hidden until the mouse moves"), ("shown", "Shown"), ("hidden", "Always hidden")];
 
 /// The top-level option keys an entry may set for these games ("dos" for "dos.cycles").
 pub fn option_keys(store: bool) -> Vec<&'static str> {

@@ -97,6 +97,8 @@ pub struct WinGame {
     /// 5 in steps of 0.25; WINE_WIN16_ZOOM). None for Auto (1).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zoom: Option<f32>,
+    /// The mouse pointer over its windows (WINE_POINTER; not for DOS games, which DOSBox draws).
+    pub pointer: crate::apps::Pointer,
     /// Its program's SHA-256 (with the file's size and time), to find it in knownapps.json.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub exe_hash: Option<crate::knownapps::ExeHash>,
@@ -781,7 +783,7 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, installer: &Path, prefix: &Path, r
     ctx.step("Looking for what it installed");
     let found = detect(prefix, &before);
     if rc != 0 && found.is_empty() {
-        return Err(format!("the installer didn't run to the end (exit status {rc}); its output is in the panel at the bottom"));
+        return Err(format!("the installer didn't run to the end (exit status {rc}); its notice's Output button shows what it said"));
     }
     if rc != 0 {
         ctx.warning(format!("the installer exited with status {rc}"));
@@ -938,6 +940,9 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
             }
             cmd.env(k, v);
         }
+    }
+    if g.kind() != GameKind::Dos {
+        cmd.env("WINE_POINTER", g.pointer.key());
     }
     if g.kind() == GameKind::Win3x && fullscreen {
         cmd.env("WINE_WIN16_FULLSCREEN", "1");

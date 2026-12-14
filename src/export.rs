@@ -868,6 +868,7 @@ fn game_conf(info: &GameInfo, conf: &str, conf_vars: &BTreeMap<String, String>, 
     o += &format!("BLOCK_ADS={}    # ad servers can't be reached, so the game's ads don't load\n", bit(opts.block_ads));
     o += &format!("PHONE={}        # phone window (Windows 10 Mobile's status bar, portrait); empty: on for phone apps only\n",
                   opts.phone.map(|p| bit(p).to_string()).unwrap_or_default());
+    o += &format!("POINTER={}     # the mouse pointer: idle (hidden until the mouse moves), shown or hidden\n", opts.pointer.key());
     o += &format!("MANGOHUD={}     # the MangoHud overlay, when MangoHud is installed\n", bit(opts.mangohud));
     o += &format!("GAMEMODE={}     # GameMode, when it is installed\n\n", bit(opts.gamemode));
     o += "# ---- Add-ons (DLC) ----\n";
