@@ -210,16 +210,17 @@ impl Gui {
     /// colour round it; a glyph on a transparent background (Calculator's, Camera's) sits on the tile colour with a
     /// little room round it, a Windows game's icon (Windows 3.x ones are small pixel art) with hardly any. Without a tile
     /// colour of its own, a glyph sits on a gradient of its own colours.
-    pub(super) fn paint_icon(&self, ui: &egui::Ui, a: &App, rect: Rect, rounding: f32) {
+    /// Drawn with `p`, so a live tile sliding between it and a notification keeps it inside the card.
+    pub(super) fn paint_icon(&self, ui: &egui::Ui, p: &egui::Painter, a: &App, rect: Rect, rounding: f32) {
         let Some(icon) = &a.icon else {
-            ui.painter().rect_filled(rect, rounding, Self::tile_color(ui, a));
+            p.rect_filled(rect, rounding, Self::tile_color(ui, a));
             let letter = a.title().chars().next().unwrap_or('?').to_uppercase().to_string();
-            ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, letter, egui::FontId::new(rect.height() * 0.45, fonts::title_family()), ui.visuals().strong_text_color());
+            p.text(rect.center(), egui::Align2::CENTER_CENTER, letter, egui::FontId::new(rect.height() * 0.45, fonts::title_family()), ui.visuals().strong_text_color());
             return;
         };
         let image = egui::Image::new(file_uri(icon)).maintain_aspect_ratio(true);
         if self.tints.look(icon).is_some_and(|l| l.picture) {
-            image.corner_radius(rounding).paint_at(ui, rect);
+            paint_image(ui, p, &image.corner_radius(rounding), rect);
             return;
         }
         // its own tile colour (Calculator's blue); without one, the gradient between its brightest and darkest colours
@@ -227,12 +228,12 @@ impl Gui {
         match self.tints.look(icon).and_then(|l| l.range).filter(|_| a.background().is_none()) {
             Some((bright, dark)) => {
                 let ([r1, g1, b1], [r2, g2, b2]) = tint::widen(bright, dark);
-                tint::angled(ui.painter(), rect, rounding, Color32::from_rgb(r1, g1, b1), Color32::from_rgb(r2, g2, b2));
+                tint::angled(p, rect, rounding, Color32::from_rgb(r1, g1, b1), Color32::from_rgb(r2, g2, b2));
             }
-            None => { ui.painter().rect_filled(rect, rounding, Self::tile_color(ui, a)); }
+            None => { p.rect_filled(rect, rounding, Self::tile_color(ui, a)); }
         }
         let room = if a.other_source() == Some(crate::others::Source::Windows) { 0.04 } else { 0.08 };
-        image.paint_at(ui, rect.shrink(rect.width() * room));
+        paint_image(ui, p, &image, rect.shrink(rect.width() * room));
     }
 
     fn status_line(&self, ui: &egui::Ui, a: &App) -> (String, Color32) {
@@ -287,7 +288,7 @@ impl Gui {
         // the icon in a frame of the card's colour, growing with the card
         let tile = Rect::from_min_size(rect.min + egui::vec2(PAD * z, PAD * z), Vec2::splat(rect.width() - 2.0 * PAD * z));
         if !self.paint_live_tile(ui, a, tile) {
-            self.paint_icon(ui, a, tile, 0.0);
+            self.paint_icon(ui, ui.painter(), a, tile, 0.0);
         }
         // pointed at: the same outline, thinner, without growing
         let pointed = hover * (1.0 - sel);
@@ -351,7 +352,7 @@ impl Gui {
             ui.painter().rect_filled(bar, 1.5, t);
         }
         let icon = Rect::from_min_size(rect.min + egui::vec2(10.0, 6.0), Vec2::splat(40.0));
-        self.paint_icon(ui, a, icon, 5.0);
+        self.paint_icon(ui, ui.painter(), a, icon, 5.0);
         let x = icon.right() + 12.0;
         // the name and the line under it stop short of the status and play time on the right
         let room = (rect.right() - 170.0 - x).max(60.0);
@@ -389,5 +390,12 @@ impl Gui {
                 ui.close_menu();
             }
         });
+    }
+}
+
+/// A picture drawn in `rect` with the painter given (and its clip), once loaded.
+pub(super) fn paint_image(ui: &egui::Ui, p: &egui::Painter, image: &egui::Image, rect: Rect) {
+    if let Ok(egui::load::TexturePoll::Ready { texture }) = image.load_for_size(ui.ctx(), rect.size()) {
+        egui::widgets::paint_texture_at(p, rect, image.image_options(), &texture);
     }
 }

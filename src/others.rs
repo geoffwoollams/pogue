@@ -72,6 +72,9 @@ pub struct Game {
     /// A Windows game set up here: Windows, Windows 3.x or DOS.
     #[serde(default)]
     pub kind: Option<wingames::GameKind>,
+    /// Its entry in Pogue's list of known games.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub known: Option<String>,
 }
 
 impl Game {
@@ -296,6 +299,7 @@ fn scan_steam() -> Vec<Game> {
                         ..Default::default()
                     },
                     kind: None,
+                    known: None,
                 });
             }
         }
@@ -420,6 +424,7 @@ fn scan_lutris() -> Vec<Game> {
                     ..Default::default()
                 },
                 kind: None,
+                known: None,
             });
         }
     }
@@ -578,6 +583,7 @@ fn scan_heroic(todo: &mut Vec<(String, PathBuf)>) -> Vec<Game> {
                     ..Default::default()
                 },
                 kind: None,
+                known: None,
             });
         }
     }
@@ -627,6 +633,7 @@ fn scan_bottles() -> Vec<Game> {
                     open_launcher: gui.clone(),
                     matcher: Matcher { prefix: Some(b.clone()), hint, ..Default::default() },
                     kind: None,
+                    known: None,
                 });
             }
         }
@@ -638,13 +645,14 @@ fn scan_bottles() -> Vec<Game> {
 
 pub fn from_wingame(g: &wingames::WinGame) -> Game {
     let icon = g.icon();
+    let (cover, wide) = (g.cover(), g.wide());
     Game {
         id: format!("win:{}", g.id),
         source: Source::Windows,
         title: g.title.clone(),
         icon: icon.is_file().then_some(icon),
-        cover: None,
-        wide: None,
+        cover: cover.is_file().then_some(cover),
+        wide: wide.is_file().then_some(wide),
         dir: Some(g.install_dir()),
         prefix: Some(g.prefix.clone()),
         launch: Vec::new(),
@@ -652,6 +660,7 @@ pub fn from_wingame(g: &wingames::WinGame) -> Game {
         open_launcher: None,
         matcher: Matcher { prefix: Some(g.prefix.clone()), hint: g.exe.parent().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string()), ..Default::default() },
         kind: Some(g.kind()),
+        known: g.known.as_ref().map(|k| k.id.clone()),
     }
 }
 
@@ -698,12 +707,14 @@ pub fn to_app(g: &Game) -> App {
         publisher: Some(g.label().to_string()),
         icon: g.icon.clone(),
         square_image: g.cover.clone(),
+        cover: g.cover.clone(),
         wide_image: g.wide.clone(),
         source: g.dir.clone(),
         prefix: g.prefix.clone().unwrap_or_default(),
         own_prefix: g.prefix.is_some(),
         launcher: Some(launcher_file(&g.id)).filter(|f| f.is_file()),
         other: Some(Box::new(g.clone())),
+        known: g.known.clone(),
         ..Default::default()
     }
 }

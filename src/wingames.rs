@@ -97,6 +97,15 @@ pub struct WinGame {
     /// 5 in steps of 0.25; WINE_WIN16_ZOOM). None for Auto (1).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zoom: Option<f32>,
+    /// Its program's SHA-256 (with the file's size and time), to find it in knownapps.json.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub exe_hash: Option<crate::knownapps::ExeHash>,
+    /// What knownapps.json put in for it, so a newer list changes only what the player hasn't.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub known: Option<crate::knownapps::Known>,
+    /// Its icon is knownapps.json's, or one the player chose; None: its program's (or the DOS games' icon).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub icon_from: Option<crate::knownapps::IconFrom>,
 }
 
 /// The Windows 3.x games that keep their original size by default, as in wine-pogue's user.exe16: they let their window
@@ -128,32 +137,7 @@ pub struct DosSettings {
     pub no_vsync: bool,
 }
 
-/// Speed presets for a DOS game: the label, DOSBox's cycles setting, and what it's like.
-pub const DOS_SPEEDS: &[(&str, &str, &str)] = &[
-    ("8088 PC (4.77 MHz)", "fixed 300", "The first IBM PC and XT: for games from before 1986"),
-    ("286 (8 to 12 MHz)", "auto 1500 limit 80000", "An IBM AT: for games from 1986 to 1988"),
-    ("386 (16 to 33 MHz)", "auto 4000 limit 80000", "For games from 1989 to 1991"),
-    ("486 (66 MHz)", "auto 20000 limit 80000", "For games from 1992 on, and most DOS/4GW games"),
-    ("Pentium (as fast as it goes)", "max", "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"),
-];
-
-/// Shaders DOSBox-X ships, for a DOS game's look: the name, its label, and what it looks like.
-pub const DOS_SHADERS: &[(&str, &str, &str)] = &[
-    ("crt-lottes-flat", "CRT monitor (flat)", "Scanlines, shadow mask and glow, on a flat screen: wine-pogue's default"),
-    ("none", "Sharp pixels", "No CRT effects: every pixel square and sharp"),
-    ("crt-geom", "CRT monitor (curved)", "A curved CRT screen, as it bulged on the desk"),
-    ("crt-lottes", "CRT monitor (curved, Lottes)", "The flat look's original, with a curved screen"),
-    ("crt-easymode", "CRT (easy mode)", "A lighter CRT look, with soft scanlines"),
-    ("crt-aperture", "CRT (aperture grille)", "A Trinitron-like monitor's vertical stripes"),
-    ("crt-hyllian", "CRT (Hyllian)", "Sharp CRT scanlines"),
-    ("zfast_crt", "CRT (fast)", "A simple, quick CRT look for slower graphics chips"),
-    ("tv2x", "Television", "A TV's softer picture"),
-    ("pixel_perfect", "Pixel perfect", "Sharp pixels in whole-number sizes only, with borders"),
-    ("pixel_perfect-scanlines", "Pixel perfect with scanlines", "Sharp whole-number pixels with dark lines between rows"),
-    ("sharp", "Sharp, smoothed edges", "Sharp pixels, their edges smoothed when the size isn't a whole number"),
-    ("xbr-lv2", "Smoothed (xBR)", "Pixel art smoothed into curves"),
-    ("advmame2x", "Smoothed (AdvMAME2x)", "A light smoothing of edges"),
-];
+pub use crate::knownapps_schema::{pad_default, DOS_SHADERS, DOS_SPEEDS, PAD_INPUTS, PAD_KEYS, PAD_STICKS};
 
 impl DosSettings {
     /// The variables for winevdm, for this game's start only.
@@ -179,70 +163,6 @@ impl DosSettings {
             v.push(("WINEDOSBOX_VSYNC", "0".into()));
         }
         v
-    }
-}
-
-/// A controller's inputs a DOS or Windows 3.x game's layout can change: WINE_PAD_MAP's name, the label, and whether it
-/// is a stick or the D-pad (which take a set of four keys) rather than one button.
-pub const PAD_INPUTS: &[(&str, &str, bool)] = &[
-    ("a", "A (cross)", false),
-    ("b", "B (circle)", false),
-    ("x", "X (square)", false),
-    ("y", "Y (triangle)", false),
-    ("start", "Start (options)", false),
-    ("back", "Back (share)", false),
-    ("lb", "LB (L1)", false),
-    ("rb", "RB (R1)", false),
-    ("lt", "LT (L2)", false),
-    ("rt", "RT (R2)", false),
-    ("ls", "Left stick click (L3)", false),
-    ("rs", "Right stick click (R3)", false),
-    ("dpad", "D-pad", true),
-    ("lstick", "Left stick", true),
-    ("rstick", "Right stick", true),
-];
-
-/// What a button can do: WINE_PAD_MAP's name and the label. Mouse buttons only in Windows 3.x games.
-pub const PAD_KEYS: &[(&str, &str)] = &[
-    ("none", "Nothing"),
-    ("enter", "Enter"), ("esc", "Esc"), ("space", "Space"), ("tab", "Tab"), ("backspace", "Backspace"),
-    ("alt", "Alt"), ("ctrl", "Ctrl"), ("shift", "Shift"),
-    ("up", "Up"), ("down", "Down"), ("left", "Left"), ("right", "Right"),
-    ("pgup", "Page Up"), ("pgdn", "Page Down"), ("home", "Home"), ("end", "End"), ("ins", "Insert"), ("del", "Delete"),
-    ("f1", "F1"), ("f2", "F2"), ("f3", "F3"), ("f4", "F4"), ("f5", "F5"), ("f6", "F6"), ("f7", "F7"), ("f8", "F8"),
-    ("f9", "F9"), ("f10", "F10"), ("f11", "F11"), ("f12", "F12"),
-    ("a", "A"), ("b", "B"), ("c", "C"), ("d", "D"), ("e", "E"), ("f", "F"), ("g", "G"), ("h", "H"), ("i", "I"),
-    ("j", "J"), ("k", "K"), ("l", "L"), ("m", "M"), ("n", "N"), ("o", "O"), ("p", "P"), ("q", "Q"), ("r", "R"),
-    ("s", "S"), ("t", "T"), ("u", "U"), ("v", "V"), ("w", "W"), ("x", "X"), ("y", "Y"), ("z", "Z"),
-    ("0", "0"), ("1", "1"), ("2", "2"), ("3", "3"), ("4", "4"), ("5", "5"), ("6", "6"), ("7", "7"), ("8", "8"), ("9", "9"),
-    ("minus", "-"), ("equals", "="), ("comma", ","), ("period", "."), ("slash", "/"), ("semicolon", ";"), ("quote", "'"),
-    ("lbracket", "["), ("rbracket", "]"), ("backslash", "\\"), ("grave", "`"), ("capslock", "Caps Lock"), ("pause", "Pause"),
-    ("kp0", "Keypad 0"), ("kp1", "Keypad 1"), ("kp2", "Keypad 2"), ("kp3", "Keypad 3"), ("kp4", "Keypad 4"),
-    ("kp5", "Keypad 5"), ("kp6", "Keypad 6"), ("kp7", "Keypad 7"), ("kp8", "Keypad 8"), ("kp9", "Keypad 9"),
-    ("lmouse", "Left mouse button"), ("rmouse", "Right mouse button"), ("mmouse", "Middle mouse button"),
-];
-
-/// What a stick or the D-pad can do. The mouse only in Windows 3.x games, and not the D-pad.
-pub const PAD_STICKS: &[(&str, &str)] = &[("arrows", "Arrow keys"), ("wasd", "W A S D"), ("mouse", "Mouse"), ("none", "Nothing")];
-
-/// wine-pogue's own layout for an input: what WINE_PAD_MAP starts from.
-pub fn pad_default(input: &str, dos: bool) -> &'static str {
-    match input {
-        "a" => "enter",
-        "b" => "alt",
-        "x" => "space",
-        "y" => "ctrl",
-        "start" => "esc",
-        "back" => "tab",
-        "lb" => "shift",
-        "rb" => "f1",
-        "ls" => "y",
-        "rs" => "n",
-        "lt" => if dos { "pgup" } else { "rmouse" },
-        "rt" => if dos { "pgdn" } else { "lmouse" },
-        "dpad" | "lstick" => "arrows",
-        "rstick" => if dos { "none" } else { "mouse" },
-        _ => "none",
     }
 }
 
@@ -301,6 +221,13 @@ impl WinGame {
     pub fn icon(&self) -> PathBuf {
         dir().join(format!("{}.png", self.id))
     }
+    /// A cover (the library's tile) and a wide banner (the sidebar), when knownapps.json has them.
+    pub fn cover(&self) -> PathBuf {
+        dir().join(format!("{}.cover.png", self.id))
+    }
+    pub fn wide(&self) -> PathBuf {
+        dir().join(format!("{}.wide.png", self.id))
+    }
     pub fn kind(&self) -> GameKind {
         self.kind.unwrap_or_else(|| GameKind::of(&self.exe))
     }
@@ -313,6 +240,8 @@ impl WinGame {
     pub fn remove(&self) {
         let _ = std::fs::remove_file(self.file());
         let _ = std::fs::remove_file(self.icon());
+        let _ = std::fs::remove_file(self.cover());
+        let _ = std::fs::remove_file(self.wide());
     }
     pub fn workdir(&self) -> PathBuf {
         self.workdir.clone().filter(|d| d.is_dir()).or_else(|| self.exe.parent().map(Path::to_path_buf)).unwrap_or_else(paths::home)
@@ -347,10 +276,42 @@ fn with_kind(mut g: WinGame) -> WinGame {
         g.kind = Some(g.kind());
         let _ = g.save();
     }
-    if g.kind() == GameKind::Dos {
+    if g.kind() == GameKind::Dos && g.icon_from.is_none() {
         let _ = util::write_if_changed(&g.icon(), crate::icon::dos_png());
     }
     g
+}
+
+/// A picture the player chose as the game's icon, saved as a PNG (no bigger than 256 pixels): never replaced by
+/// knownapps.json's.
+pub fn set_user_icon(g: &mut WinGame, picture: &Path) -> Result<(), String> {
+    let img = image::open(picture).map_err(|e| format!("{} isn't a picture Pogue can read: {e}", picture.display()))?;
+    let img = if img.width() > 256 || img.height() > 256 { img.resize(256, 256, image::imageops::FilterType::Lanczos3) } else { img };
+    let mut png = Vec::new();
+    img.write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png).map_err(|e| e.to_string())?;
+    util::write_atomic(&g.icon(), &png).map_err(|e| e.to_string())?;
+    g.icon_from = Some(crate::knownapps::IconFrom::User);
+    g.save()
+}
+
+/// Its icon back from knownapps.json, or else its program.
+pub fn reset_icon(g: &mut WinGame) -> Result<(), String> {
+    g.icon_from = None;
+    if let Some(k) = g.known.as_mut() {
+        k.art.remove("icon");
+    }
+    program_icon(g);
+    crate::knownapps::update_game(&crate::knownapps::load(), g);
+    g.save()
+}
+
+/// The game's icon from its program again (the DOS games' icon for a DOS one), after knownapps.json's or the player's.
+pub fn program_icon(g: &WinGame) {
+    if g.kind() == GameKind::Dos {
+        let _ = util::write_atomic(&g.icon(), crate::icon::dos_png());
+    } else if !crate::peicon::save_icon(&g.exe, &g.icon()) {
+        let _ = std::fs::remove_file(g.icon());
+    }
 }
 
 pub fn load_all() -> Vec<WinGame> {
@@ -904,6 +865,14 @@ pub fn add(ctx: &Ctx, rt: &Runtime, g: &WinGame, launcher: bool) -> Result<Strin
     if crate::peicon::kind(&g.exe) == crate::peicon::ExeKind::Dos && g.runner == Runner::WinePogue && Runtime::dosbox().is_none() {
         ctx.warning("Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it");
     }
+    // a game knownapps.json knows: its name, options and pictures
+    let mut g = g.clone();
+    let known_before = g.known.as_ref().map(|k| k.id.clone());
+    crate::knownapps::update_game(&crate::knownapps::load(), &mut g);
+    if g.known.as_ref().is_some_and(|k| known_before.as_ref() != Some(&k.id)) {
+        ctx.line(format!("(a known game: {} has its name, options and pictures from Pogue's list of games)", g.title));
+    }
+    let g = &g;
     g.save()?;
     if launcher {
         let icon = g.icon();

@@ -1,0 +1,23 @@
+[package]
+name = "pogue-known-editor"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+license = "GPL-3.0-or-later"
+description = "Editor for Pogue's list of known games (wine-pogue-downloads' knownapps.json): for the list's maintainer, not shipped with Pogue"
+publish = false
+
+[dependencies]
+eframe = "0.31"
+egui_extras = { version = "0.31", features = ["image"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "ico", "bmp", "gif", "webp"] }
+rfd = "0.15"
+ureq = { version = "2", features = ["json"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+
+[profile.release]
+strip = true
+lto = "thin"
+codegen-units = 4

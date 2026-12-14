@@ -266,7 +266,7 @@ impl Gui {
         if matches!(branding, Branding::Logo | Branding::NameAndLogo) {
             if let Some(icon) = &a.icon {
                 let r = Rect::from_min_size(Pos2::new(x, base - 18.0 * k), Vec2::splat(18.0 * k));
-                egui::Image::new(file_uri(icon)).maintain_aspect_ratio(true).paint_at(ui, r);
+                super::library::paint_image(ui, p, &egui::Image::new(file_uri(icon)).maintain_aspect_ratio(true), r);
                 x = r.right() + 6.0 * k;
             }
         }
@@ -296,7 +296,7 @@ impl Gui {
         let k = rect.width() / 150.0;
         let bg = a.background().map(|[r, g, b]| Color32::from_rgb(r, g, b)).unwrap_or(ACCENT);
         if key == ICON {
-            self.paint_icon(ui, a, rect, 0.0);
+            self.paint_icon(ui, p, a, rect, 0.0);
             if badge.is_some() {
                 self.tile_branding(ui, p, a, None, badge, rect, k);
             }
@@ -304,7 +304,7 @@ impl Gui {
         }
         let content = self.tiles.content(key);
         let Some(c) = content.as_ref().as_ref() else {
-            self.paint_icon(ui, a, rect, 0.0);
+            self.paint_icon(ui, p, a, rect, 0.0);
             return;
         };
         let room = if c.branding == Branding::None && badge.is_none() { 0.0 } else { 22.0 * k };

@@ -32,6 +32,9 @@ pub struct App {
     pub family: Option<String>,
     pub icon: Option<PathBuf>,
     pub square_image: Option<PathBuf>,
+    /// A 2:3 cover (the known games list's): Steam's library grid picture, for a game added to Steam.
+    #[serde(skip)]
+    pub cover: Option<PathBuf>,
     pub wide_image: Option<PathBuf>,
     pub splash_image: Option<PathBuf>,
     pub splash_color: Option<String>,
@@ -51,6 +54,9 @@ pub struct App {
     pub error: Option<String>,
     /// Not a UWP app: a game from another launcher, or a Windows game Pogue set up itself (others.rs).
     pub other: Option<Box<crate::others::Game>>,
+    /// Its entry in Pogue's list of known games (knownapps.rs), for its notes.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub known: Option<String>,
 }
 
 impl App {
@@ -396,7 +402,7 @@ mod tests {
             cover: None, wide: None, dir: Some("/g".into()), prefix: None, launch: vec!["steam".into()], uninstall: None,
             open_launcher: None,
             matcher: crate::procs::Matcher { env: vec![("SteamAppId".into(), "13210".into())], ..Default::default() },
-            kind: None,
+            kind: None, known: None,
         };
         let other = crate::others::to_app(&game);
         let uwp = App { name: "A.B".into(), slot: Some("2".into()), home: Some("/v/A.B/2".into()), dependencies: vec!["X".into()], ..Default::default() };

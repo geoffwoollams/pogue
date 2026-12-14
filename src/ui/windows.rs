@@ -83,7 +83,7 @@ impl Gui {
         let kind = kind.unwrap_or(if wingames::looks_like_installer(&path) && in_prefix.is_none() { WinKind::Installer } else { WinKind::Program });
         let title = match kind {
             WinKind::Installer => title_from_installer(&path),
-            _ => wingames::title_from_exe(&path),
+            _ => self.known_title(&path).unwrap_or_else(|| wingames::title_from_exe(&path)),
         };
         let prefix = in_prefix.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| new_prefix_for(&title, &path));
         self.dialog = Some(Dialog::AddWindows(WinForm { path: path.clone(), kind, title, prefix, programs: vec![path], choice: 0,
@@ -92,12 +92,20 @@ impl Gui {
 
     /// Offer a folder a Windows game is installed in.
     pub(super) fn open_windows_folder(&mut self, dir: PathBuf) -> bool {
-        let programs = wingames::programs_in(&dir);
+        let mut programs = wingames::programs_in(&dir);
         if programs.is_empty() {
             return false;
         }
+        // a program Pogue's list knows is the game: first, with its name
+        let known = programs.iter().position(|p| self.known_title(p).is_some());
+        if let Some(i) = known {
+            let p = programs.remove(i);
+            programs.insert(0, p);
+        }
         let in_prefix = wingames::prefix_of(&dir);
-        let title = dir.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| wingames::title_from_exe(&programs[0]));
+        let title = known.and_then(|_| self.known_title(&programs[0]))
+            .or_else(|| dir.file_name().map(|n| n.to_string_lossy().to_string()))
+            .unwrap_or_else(|| wingames::title_from_exe(&programs[0]));
         let prefix = in_prefix.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| new_prefix_for(&title, &programs[0]));
         self.dialog = Some(Dialog::AddWindows(WinForm { path: dir, kind: WinKind::Folder, title, prefix, programs, choice: 0,
                                                         runner: Runner::WinePogue, launcher: self.settings.install_launcher, in_prefix }));
@@ -127,7 +135,8 @@ impl Gui {
             ui.radio_value(&mut f.kind, WinKind::Installer, "It's an installer: run it, then add the game it installs");
             ui.radio_value(&mut f.kind, WinKind::Program, "It's the game itself: add it as it is");
             if before != f.kind {
-                f.title = if f.kind == WinKind::Installer { title_from_installer(&f.path) } else { wingames::title_from_exe(&f.path) };
+                f.title = if f.kind == WinKind::Installer { title_from_installer(&f.path) }
+                          else { self.known_title(&f.path).unwrap_or_else(|| wingames::title_from_exe(&f.path)) };
                 if f.in_prefix.is_none() {
                     f.prefix = new_prefix_for(&f.title, &f.path);
                 }
@@ -147,9 +156,19 @@ impl Gui {
                         }
                     });
             });
-            if before != f.choice && f.in_prefix.is_none() {
-                if let Some(exe) = f.programs.get(f.choice) {
-                    f.prefix = new_prefix_for(&f.title, exe);
+            if before != f.choice {
+                // the name follows the program while it's one Pogue gave (a known name, or the folder's)
+                let old = f.programs.get(before).and_then(|p| self.known_title(p))
+                    .or_else(|| f.path.file_name().map(|n| n.to_string_lossy().to_string()));
+                if old.as_deref() == Some(f.title.as_str()) {
+                    if let Some(t) = f.programs.get(f.choice).and_then(|p| self.known_title(p)).or(old) {
+                        f.title = t;
+                    }
+                }
+                if f.in_prefix.is_none() {
+                    if let Some(exe) = f.programs.get(f.choice) {
+                        f.prefix = new_prefix_for(&f.title, exe);
+                    }
                 }
             }
         }
@@ -252,6 +271,25 @@ impl Gui {
         }
     }
 
+    /// A program's name in Pogue's list of known games.
+    fn known_title(&self, exe: &Path) -> Option<String> {
+        crate::knownapps::title_for(&self.known, exe)
+    }
+
+    /// An installer finished: a program Pogue's list knows among what it installed is the game, offered first and
+    /// with its name.
+    pub(super) fn win_installed(&mut self, mut found: WinInstalled) {
+        if let Some(i) = found.programs.iter().position(|p| self.known_title(&p.exe).is_some()) {
+            let mut p = found.programs.remove(i);
+            if let Some(t) = self.known_title(&p.exe) {
+                p.name = t.clone();
+                found.title = t;
+            }
+            found.programs.insert(0, p);
+        }
+        self.dialog = Some(Dialog::WinPick { found, choice: 0 });
+    }
+
     pub(super) fn queue_win_add(&mut self, g: WinGame, launcher: bool) {
         let rt = self.rt.clone();
         self.jobs.queue(format!("Adding {}", g.title), move |ctx| wingames::add(ctx, &rt, &g, launcher));
@@ -299,7 +337,10 @@ impl Gui {
 
     /// A program chosen by hand for what an installer installed.
     pub(super) fn win_program_chosen(&mut self, mut inst: WinInstalled, exe: PathBuf) {
-        let name = wingames::title_from_exe(&exe);
+        let name = self.known_title(&exe).unwrap_or_else(|| wingames::title_from_exe(&exe));
+        if self.known_title(&exe).is_some() {
+            inst.title = name.clone();
+        }
         inst.programs.retain(|p| p.exe != exe);
         inst.programs.insert(0, Program { exe, name, args: String::new(), workdir: None, how: "your choice".into() });
         self.dialog = Some(Dialog::WinPick { found: inst, choice: 0 });
@@ -596,6 +637,7 @@ impl Gui {
         let Some((_, g)) = self.win_edit.as_mut() else { return };
         let before = g.clone();
         let mut choose = false;
+        let (mut choose_icon, mut reset_icon) = (false, false);
         let mangohud = util::have("mangohud");
         let gamemode = util::have("gamemoderun");
         super::check(ui, &mut g.dxvk_hud, "Show the frame rate (DXVK)");
@@ -658,6 +700,15 @@ impl Gui {
             if ui.button("Choose another program…").on_hover_text("Any program, anywhere: the game takes that program's icon").clicked() {
                 choose = true;
             }
+            ui.horizontal(|ui| {
+                if ui.button("Choose icon…").on_hover_text("A picture of your own (PNG, JPEG, ICO or BMP) as the game's icon").clicked() {
+                    choose_icon = true;
+                }
+                if g.icon_from == Some(crate::knownapps::IconFrom::User) && ui.button("Default icon")
+                    .on_hover_text("The game's own icon again").clicked() {
+                    reset_icon = true;
+                }
+            });
             ui.add_space(4.0);
             ui.label("Arguments:");
             let r = ui.add(egui::TextEdit::singleline(&mut g.args).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY).roomy());
@@ -702,6 +753,19 @@ impl Gui {
         }
         if choose_cd {
             self.pick(Pick::WinCdImage(id.clone()));
+        }
+        if choose_icon {
+            self.pick(Pick::WinIcon(id.clone()));
+        }
+        if reset_icon {
+            let mut g = g.clone();
+            if let Err(e) = wingames::reset_icon(&mut g) {
+                self.banner(Level::Error, e);
+            }
+            self.win_edit = None;
+            self.ctx.forget_all_images();
+            self.scan_others();
+            return;
         }
         if changed {
             if let Err(e) = g.save() {

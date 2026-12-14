@@ -1,0 +1,921 @@
+//! Known games: knownapps.json, kept in the wine-pogue-downloads repository on GitHub, lists games with what Pogue
+//! should know about them: their name (GAUNTLET.EXE is "Gauntlet II"), their options (a DOS game's PC speed, its
+//! controller layout, a Store app's phone mode ...), notes shown in the sidebar, and their pictures (an icon for DOS
+//! games, which have none). Windows, Windows 3.x and DOS games are found in it by their program's SHA-256, Store
+//! (UWP) apps by their package name. It's fetched each time the library opens (kept in ~/.cache/pogue/knownapps.json
+//! for when it can't be), and every game is matched against it, as is each one added: names, defaults and art reach
+//! players without a Pogue release.
+//!
+//! A known game's values only fill in what the player hasn't chosen: each game remembers what was put in for it
+//! (`WinGame::known`, and for a Store app a file in ~/.local/share/pogue/known), and a value is changed again (by a
+//! newer list) only while it is still the one put in. The name a player gives a game (Rename) is kept apart and always
+//! wins; an icon they chose is never replaced.
+//!
+//! The file (the wine-pogue-downloads README describes every field):
+//! ```json
+//! { "format": 1,
+//!   "apps": [ { "id": "gauntlet-2", "title": "Gauntlet II", "sha256": ["<the program's SHA-256>", ...],
+//!               "icon": { "file": "art/gauntlet-ii.png", "sha256": "...", "background": "#000000", "align": "bottom" },
+//!               "notes": [ { "text": "Press F1 for the controls.", "level": "info" } ],
+//!               "options": { "dos": { "cycles": "auto 4000 limit 80000" }, "controls": { "a": "space" } } },
+//!             { "id": "minecraft", "package": ["Microsoft.MinecraftUWP"], "options": { "windowed": true } } ] }
+//! ```
+//! Values from the list that would make Linux or another program load code from somewhere (LD_PRELOAD, PATH ...) are
+//! never used: see `UNSAFE_ENV`.
+use crate::apps::{App, AppOptions};
+use crate::runtime::{RunnerKind, Runtime};
+use crate::wingames::{self, WinGame};
+use crate::{github, paths, util};
+use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
+use sha2::{Digest, Sha256};
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+
+pub const URL: &str = "https://raw.githubusercontent.com/geoffwoollams/wine-pogue-downloads/main/knownapps.json";
+
+/// The format this Pogue reads; a file of a newer one is not used.
+const FORMAT: u32 = 1;
+
+/// Options set field by field.
+const NESTED: &[&str] = &["dos", "controls"];
+
+/// The options a known Windows game may set (knownapps_schema::FIELDS): a game's own fields (the rest are this PC's:
+/// its prefix, its program's path ...).
+fn win_options() -> Vec<&'static str> {
+    crate::knownapps_schema::option_keys(false)
+}
+
+/// The options a known Store app may set (AppOptions).
+fn uwp_options() -> Vec<&'static str> {
+    crate::knownapps_schema::option_keys(true)
+}
+
+/// Programs hashed while a dialog waits for a name, up to this size (bigger ones are matched once added).
+const QUICK_HASH_MAX: u64 = 64 << 20;
+
+#[derive(Deserialize, Default, Debug, Clone)]
+#[serde(default)]
+pub struct Db {
+    pub format: u32,
+    pub apps: Vec<Entry>,
+}
+
+#[derive(Deserialize, Default, Debug, Clone)]
+#[serde(default)]
+pub struct Entry {
+    pub id: String,
+    pub title: Option<String>,
+    /// A Windows, Windows 3.x or DOS game: its program's SHA-256, one per release of it.
+    pub sha256: Vec<String>,
+    /// A Store app: its package name (Microsoft.MinecraftUWP) or family name (with the publisher's hash).
+    pub package: Vec<String>,
+    /// The oldest Pogue that can use the entry ("0.7.0").
+    pub min_pogue: Option<String>,
+    pub icon: Option<Art>,
+    pub cover: Option<Art>,
+    pub wide: Option<Art>,
+    /// Shown in the game's sidebar.
+    pub notes: Vec<Note>,
+    pub options: Map<String, Value>,
+}
+
+#[derive(Deserialize, Debug, Clone, PartialEq)]
+pub struct Art {
+    /// A PNG file, relative to knownapps.json.
+    pub file: String,
+    pub sha256: String,
+    /// What fills the rest of a picture that isn't the shape it's shown in (an icon is square, a cover 2:3):
+    /// "#rrggbb" or "#rrggbbaa"; none for transparent.
+    #[serde(default)]
+    pub background: Option<String>,
+    /// Where the picture sits in that shape: center (the default), top, bottom, left, right, or two of them
+    /// ("bottom left").
+    #[serde(default)]
+    pub align: Option<String>,
+}
+
+impl Art {
+    /// What the picture put in was made from: a change to any of it makes it again.
+    fn key(&self) -> String {
+        format!("{}|{}|{}", self.sha256.trim().to_lowercase(), self.background.as_deref().unwrap_or("").trim().to_lowercase(),
+                self.align.as_deref().unwrap_or("").trim().to_lowercase())
+    }
+}
+
+#[derive(Deserialize, Debug, Clone, PartialEq)]
+#[serde(untagged)]
+pub enum Note {
+    Text(String),
+    Full {
+        text: String,
+        /// info (the default) or warning.
+        #[serde(default)]
+        level: Option<String>,
+    },
+}
+
+impl Note {
+    pub fn text(&self) -> &str {
+        match self {
+            Note::Text(t) | Note::Full { text: t, .. } => t,
+        }
+    }
+    pub fn warning(&self) -> bool {
+        matches!(self, Note::Full { level: Some(l), .. } if l.eq_ignore_ascii_case("warning"))
+    }
+}
+
+/// A program's SHA-256, kept with its size and modification time so it is only counted again when the file changes.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+pub struct ExeHash {
+    pub sha256: String,
+    pub size: u64,
+    pub mtime: i64,
+}
+
+/// What a known game put into a game: the entry, and each value as it was put in ("dos.cycles", "title" ...).
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(default)]
+pub struct Known {
+    pub id: String,
+    pub applied: BTreeMap<String, Value>,
+    /// What each picture put in was made from (icon, cover, wide: Art::key).
+    pub art: BTreeMap<String, String>,
+}
+
+/// Where a game's icon came from, when it isn't its program's.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum IconFrom {
+    /// knownapps.json's.
+    Known,
+    /// The player chose it: never replaced.
+    User,
+}
+
+fn cache_file() -> PathBuf {
+    paths::gui_cache().join("knownapps.json")
+}
+
+fn art_dir() -> PathBuf {
+    paths::gui_cache().join("known-art")
+}
+
+/// Where what was put into each Store app is remembered.
+fn uwp_dir() -> PathBuf {
+    paths::gui_data().join("known")
+}
+
+/// Where the list comes from: POGUE_KNOWNAPPS_URL (an https:// address, or a file to try changes with) or GitHub.
+fn source() -> String {
+    std::env::var("POGUE_KNOWNAPPS_URL").ok().filter(|s| !s.trim().is_empty()).unwrap_or_else(|| URL.to_string())
+}
+
+fn is_url(s: &str) -> bool {
+    s.starts_with("https://") || s.starts_with("http://")
+}
+
+/// Fetch knownapps.json again, keeping it in the cache when it reads as one. Whether it changed.
+pub fn fetch() -> Result<bool, String> {
+    let src = source();
+    let data = if is_url(&src) {
+        // a fresh copy (raw.githubusercontent.com caches for minutes; the query changes every hour)
+        let url = format!("{src}?h={}", util::now() / 3600);
+        let resp = github::agent().get(&url).timeout(std::time::Duration::from_secs(15)).call().map_err(|e| e.to_string())?;
+        let mut buf = Vec::new();
+        std::io::Read::read_to_end(&mut std::io::Read::take(resp.into_reader(), 8 << 20), &mut buf).map_err(|e| e.to_string())?;
+        buf
+    } else {
+        std::fs::read(&src).map_err(|e| format!("{src}: {e}"))?
+    };
+    let db: Db = serde_json::from_slice(&data).map_err(|e| format!("knownapps.json doesn't read: {e}"))?;
+    if db.format > FORMAT {
+        return Err(format!("knownapps.json is format {}, newer than this Pogue reads", db.format));
+    }
+    util::write_if_changed(&cache_file(), &data).map_err(|e| e.to_string())
+}
+
+/// The list as last fetched (empty without one).
+pub fn load() -> Db {
+    let Ok(data) = std::fs::read(cache_file()) else { return Db::default() };
+    let Ok(mut db) = serde_json::from_slice::<Db>(&data) else { return Db::default() };
+    if db.format > FORMAT {
+        return Db::default();
+    }
+    db.apps.retain(|e| !e.id.is_empty() && e.min_pogue.as_deref().is_none_or(version_ok));
+    for e in &mut db.apps {
+        e.sha256.iter_mut().for_each(|h| *h = h.trim().to_lowercase());
+    }
+    db
+}
+
+/// Whether this Pogue is `min` or newer.
+fn version_ok(min: &str) -> bool {
+    let parse = |v: &str| -> Vec<u64> { v.trim().trim_start_matches('v').split('.').map(|p| p.parse().unwrap_or(0)).collect() };
+    parse(crate::selfinstall::VERSION) >= parse(min)
+}
+
+impl Db {
+    /// A Windows game's entry, by its program's SHA-256.
+    pub fn find(&self, sha256: &str) -> Option<&Entry> {
+        self.apps.iter().find(|e| e.sha256.iter().any(|h| h == sha256))
+    }
+    /// A Store app's entry, by its package name or family name.
+    pub fn find_package(&self, name: &str, family: Option<&str>) -> Option<&Entry> {
+        self.apps.iter().find(|e| e.package.iter().any(|p| p.trim().eq_ignore_ascii_case(name)
+            || family.is_some_and(|f| p.trim().eq_ignore_ascii_case(f))))
+    }
+    pub fn by_id(&self, id: &str) -> Option<&Entry> {
+        self.apps.iter().find(|e| e.id == id)
+    }
+}
+
+fn file_stamp(p: &Path) -> Option<(u64, i64)> {
+    let meta = std::fs::metadata(p).ok()?;
+    let mtime = meta.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs() as i64).unwrap_or(0);
+    Some((meta.len(), mtime))
+}
+
+/// The program's SHA-256, counted again only when its size or time changed. Whether it was (the game should be saved).
+pub fn hash_exe(g: &mut WinGame) -> bool {
+    let Some((size, mtime)) = file_stamp(&g.exe) else { return false };
+    if g.exe_hash.as_ref().is_some_and(|h| h.size == size && h.mtime == mtime && !h.sha256.is_empty()) {
+        return false;
+    }
+    match github::sha256_file(&g.exe) {
+        Ok(sha256) => {
+            g.exe_hash = Some(ExeHash { sha256, size, mtime });
+            true
+        }
+        Err(_) => false,
+    }
+}
+
+/// A program's name in the list, for a dialog offering it (the Add dialog's Name): only a program small enough to
+/// hash at once; each one hashed once while Pogue runs.
+pub fn title_for(db: &Db, exe: &Path) -> Option<String> {
+    static HASHES: std::sync::Mutex<BTreeMap<PathBuf, (u64, i64, String)>> = std::sync::Mutex::new(BTreeMap::new());
+    if db.apps.is_empty() {
+        return None;
+    }
+    let (size, mtime) = file_stamp(exe)?;
+    if size > QUICK_HASH_MAX {
+        return None;
+    }
+    let mut hashes = HASHES.lock().ok()?;
+    let sha = match hashes.get(exe) {
+        Some((s, m, h)) if *s == size && *m == mtime => h.clone(),
+        _ => {
+            let h = github::sha256_file(exe).ok()?;
+            hashes.insert(exe.to_path_buf(), (size, mtime, h.clone()));
+            h
+        }
+    };
+    db.find(&sha)?.title.clone().map(|t| t.trim().to_string()).filter(|t| !t.is_empty())
+}
+
+// ------------------------------------------------------------------------------------------------------ safety
+
+pub use crate::knownapps_schema::env_name_safe;
+
+/// The list's variables (NAME=value lines) without the unsafe ones.
+fn safe_env(text: &str) -> String {
+    text.lines().filter(|l| l.split_once('=').is_some_and(|(k, _)| env_name_safe(k))).collect::<Vec<_>>().join("\n")
+}
+
+/// The list's options, made safe: unsafe variables dropped, and a Store app's program only a path inside its package.
+fn safe_options(mut want: BTreeMap<String, Value>) -> BTreeMap<String, Value> {
+    if let Some(Value::String(env)) = want.get("env") {
+        let s = safe_env(env);
+        want.insert("env".into(), Value::String(s));
+    }
+    if let Some(Value::String(exe)) = want.get("exe") {
+        let e = exe.replace('/', "\\");
+        if e.starts_with('\\') || e.contains(':') || e.split('\\').any(|p| p == "..") {
+            want.remove("exe");
+        }
+    }
+    want
+}
+
+// --------------------------------------------------------------------------------------------- putting values in
+
+/// Options as "key" or "dos.key" -> value, for the keys an entry may set (and `title`).
+fn flatten(v: &Value, allowed: &[&str]) -> BTreeMap<String, Value> {
+    let mut out = BTreeMap::new();
+    let Some(obj) = v.as_object() else { return out };
+    for (k, v) in obj {
+        if k == "title" || allowed.contains(&k.as_str()) {
+            match (NESTED.contains(&k.as_str()), v.as_object()) {
+                (true, Some(inner)) => {
+                    for (ik, iv) in inner {
+                        out.insert(format!("{k}.{ik}"), iv.clone());
+                    }
+                }
+                (true, None) => {}
+                (false, _) => {
+                    out.insert(k.clone(), v.clone());
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Set a flattened key in a game's JSON; null takes a controller mapping out.
+fn set(obj: &mut Map<String, Value>, key: &str, v: Value) {
+    match key.split_once('.') {
+        Some((outer, inner)) => {
+            let m = obj.entry(outer.to_string()).or_insert_with(|| Value::Object(Map::new()));
+            if !m.is_object() {
+                *m = Value::Object(Map::new());
+            }
+            let m = m.as_object_mut().unwrap();
+            if v.is_null() && outer == "controls" {
+                m.remove(inner);
+            } else {
+                m.insert(inner.to_string(), v);
+            }
+        }
+        None => {
+            obj.insert(key.to_string(), v);
+        }
+    }
+}
+
+/// What to change: for each key the entry sets (`want`) or set before (`prev`), whether it is still untouched (the
+/// value put in, Pogue's own default, the entry's own value, or for the name, one Pogue made up) and so changes to the
+/// entry's value (or back to the default when the entry no longer sets it). The changes, and the keys now the list's.
+fn merge(cur: &BTreeMap<String, Value>, defaults: &BTreeMap<String, Value>, want: &BTreeMap<String, Value>,
+         prev: &Known, title_auto: bool) -> (Vec<(String, Value)>, Vec<String>) {
+    let keys: std::collections::BTreeSet<&String> = want.keys().chain(prev.applied.keys()).collect();
+    let (mut changes, mut ours) = (Vec::new(), Vec::new());
+    for key in keys {
+        let now = cur.get(key).cloned().unwrap_or(Value::Null);
+        let default = defaults.get(key).cloned().unwrap_or(Value::Null);
+        let untouched = match prev.applied.get(key) {
+            Some(p) => *p == now,
+            None => want.get(key) == Some(&now) || if key == "title" { title_auto } else { now == default },
+        };
+        if !untouched {
+            continue;
+        }
+        match want.get(key) {
+            Some(v) => {
+                changes.push((key.clone(), v.clone()));
+                ours.push(key.clone());
+            }
+            // a value no longer listed goes back to the default (a name stays)
+            None if key != "title" => changes.push((key.clone(), default)),
+            None => {}
+        }
+    }
+    (changes, ours)
+}
+
+/// An entry's values as flattened options, its name among them.
+fn wanted(entry: Option<&Entry>, allowed: &[&str]) -> BTreeMap<String, Value> {
+    let mut want = entry.map(|e| flatten(&Value::Object(e.options.clone()), allowed)).unwrap_or_default();
+    want.remove("title");
+    if let Some(t) = entry.and_then(|e| e.title.as_ref()).filter(|t| !t.trim().is_empty()) {
+        want.insert("title".into(), Value::String(t.trim().to_string()));
+    }
+    safe_options(want)
+}
+
+/// Whether a game's name is still the one Pogue made up from its program (so a known name may replace it).
+fn title_is_auto(g: &WinGame) -> bool {
+    let norm = |s: &str| s.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect::<String>();
+    let t = norm(&g.title);
+    t.is_empty() || [wingames::title_from_exe(&g.exe), g.exe.file_stem().unwrap_or_default().to_string_lossy().to_string(),
+        g.exe.parent().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string()).unwrap_or_default()]
+        .iter().any(|a| norm(a) == t)
+}
+
+/// Put an entry's values into a game (None: the game matches no entry, so what an entry put in before goes back to
+/// the defaults), leaving what the player changed. Whether anything changed.
+pub fn apply(g: &mut WinGame, entry: Option<&Entry>) -> bool {
+    if entry.is_none() && g.known.is_none() {
+        return false;
+    }
+    let before = g.clone();
+    let prev = g.known.take().unwrap_or_default();
+    let Ok(Value::Object(mut obj)) = serde_json::to_value(&*g) else { return false };
+    let cur = flatten(&Value::Object(obj.clone()), &win_options());
+    let defaults = flatten(&serde_json::to_value(WinGame::default()).unwrap_or_default(), &win_options());
+    let want = wanted(entry, &win_options());
+    let (changes, ours) = merge(&cur, &defaults, &want, &prev, title_is_auto(g));
+    for (k, v) in changes {
+        set(&mut obj, &k, v);
+    }
+    // read back as a game, so the values are kept as a game keeps them (2 as 2.0 ...); an entry with a value of the
+    // wrong kind changes nothing
+    let Ok(mut new) = serde_json::from_value::<WinGame>(Value::Object(obj)) else {
+        *g = before;
+        return false;
+    };
+    let now = flatten(&serde_json::to_value(&new).unwrap_or_default(), &win_options());
+    if let Some(e) = entry {
+        let applied = ours.into_iter().filter_map(|k| now.get(&k).cloned().map(|v| (k, v))).collect();
+        new.known = Some(Known { id: e.id.clone(), applied, art: prev.art.clone() });
+    }
+    // the identity and this PC's own fields are never an entry's
+    new.id = before.id.clone();
+    new.exe = before.exe.clone();
+    new.prefix = before.prefix.clone();
+    *g = new;
+    *g != before
+}
+
+// ---------------------------------------------------------------------------------------------------- pictures
+
+/// The URL (or file) of a picture beside knownapps.json.
+fn art_source(file: &str) -> String {
+    let src = source();
+    match src.rfind('/') {
+        Some(i) => format!("{}/{}", &src[..i], file.trim_start_matches('/')),
+        None => file.to_string(),
+    }
+}
+
+/// A known game's picture as published, downloaded once into the cache and checked against its SHA-256.
+fn art_file(art: &Art) -> Option<PathBuf> {
+    let sha = art.sha256.trim().to_lowercase();
+    if sha.len() != 64 || !sha.chars().all(|c| c.is_ascii_hexdigit()) || art.file.contains("..") {
+        return None;
+    }
+    let dest = art_dir().join(format!("{sha}.png"));
+    if dest.is_file() {
+        return Some(dest);
+    }
+    let src = art_source(&art.file);
+    let tmp = art_dir().join(format!("{sha}.part"));
+    std::fs::create_dir_all(art_dir()).ok()?;
+    if is_url(&src) {
+        // the picture's hash in the address: a picture replaced under the same name is fetched new, not as
+        // raw.githubusercontent.com cached the old one for a few minutes
+        github::download(&format!("{src}?{}", &sha[..12]), &tmp, |_, _| {}).ok()?;
+    } else {
+        std::fs::copy(&src, &tmp).ok()?;
+    }
+    if github::sha256_file(&tmp).ok()? != sha || !std::fs::read(&tmp).ok()?.starts_with(b"\x89PNG") {
+        let _ = std::fs::remove_file(&tmp);
+        return None;
+    }
+    std::fs::rename(&tmp, &dest).ok()?;
+    Some(dest)
+}
+
+/// A known picture made ready (downloaded, shaped) and written to `dest`.
+fn put_art(what: &str, art: &Art, dest: &Path) -> bool {
+    let Some(file) = art_file(art) else { return false };
+    let Some(png) = std::fs::read(&file).ok().and_then(|d| crate::known_art::compose(&d, crate::knownapps_schema::art_aspect(what), art.background.as_deref(), art.align.as_deref())) else {
+        return false;
+    };
+    util::write_if_changed(dest, &png).is_ok()
+}
+
+/// Put a known game's pictures beside the game: its icon (unless the player chose one), its cover and banner.
+/// Whether any changed.
+fn apply_art(g: &mut WinGame, entry: Option<&Entry>) -> bool {
+    let mut changed = false;
+    let pics: [(&str, Option<&Art>, PathBuf); 3] = [
+        ("icon", entry.and_then(|e| e.icon.as_ref()), g.icon()),
+        ("cover", entry.and_then(|e| e.cover.as_ref()), g.cover()),
+        ("wide", entry.and_then(|e| e.wide.as_ref()), g.wide()),
+    ];
+    for (what, art, dest) in pics {
+        if what == "icon" && g.icon_from == Some(IconFrom::User) {
+            continue;
+        }
+        let had = g.known.as_ref().and_then(|k| k.art.get(what).cloned());
+        match art {
+            Some(art) if had.as_deref() != Some(&art.key()) => {
+                if put_art(what, art, &dest) {
+                    if let Some(k) = g.known.as_mut() {
+                        k.art.insert(what.into(), art.key());
+                    }
+                    if what == "icon" {
+                        g.icon_from = Some(IconFrom::Known);
+                    }
+                    changed = true;
+                }
+            }
+            Some(_) => {}
+            None if had.is_some() => {
+                // no longer listed: the cover and banner go, the icon is the program's again
+                if let Some(k) = g.known.as_mut() {
+                    k.art.remove(what);
+                }
+                if what == "icon" {
+                    g.icon_from = None;
+                    wingames::program_icon(g);
+                } else {
+                    let _ = std::fs::remove_file(&dest);
+                }
+                changed = true;
+            }
+            None => {}
+        }
+    }
+    changed
+}
+
+/// Match a game against the list and put its entry's values and pictures in. Whether the game changed (it isn't
+/// saved here).
+pub fn update_game(db: &Db, g: &mut WinGame) -> bool {
+    let mut changed = hash_exe(g);
+    let entry = g.exe_hash.as_ref().and_then(|h| db.find(&h.sha256));
+    let had_art = g.known.as_ref().is_some_and(|k| !k.art.is_empty());
+    changed |= apply(g, entry);
+    if entry.is_some() {
+        return changed | apply_art(g, entry);
+    }
+    // it matches nothing (any more): what was put in for it goes, its pictures too
+    if had_art || g.icon_from == Some(IconFrom::Known) {
+        if g.icon_from == Some(IconFrom::Known) {
+            g.icon_from = None;
+            wingames::program_icon(g);
+        }
+        let _ = std::fs::remove_file(g.cover());
+        let _ = std::fs::remove_file(g.wide());
+        changed = true;
+    }
+    changed
+}
+
+// --------------------------------------------------------------------------------------------------- Store apps
+
+/// A Store app's options, flattened as the list writes them.
+fn uwp_flat(o: &AppOptions) -> BTreeMap<String, Value> {
+    let mut m = BTreeMap::new();
+    for (k, v) in [("windowed", o.windowed), ("mangohud", o.mangohud), ("gamemode", o.gamemode), ("dxvk_hud", o.dxvk_hud),
+                   ("offline", o.offline), ("block_net", o.block_net), ("block_ads", o.block_ads)] {
+        m.insert(k.to_string(), Value::Bool(v));
+    }
+    m.insert("phone".into(), o.phone.map(Value::Bool).unwrap_or(Value::Null));
+    m.insert("runner".into(), o.runner.map(|r| Value::String(r.key().into())).unwrap_or(Value::Null));
+    m.insert("exe".into(), o.exe.clone().map(Value::String).unwrap_or(Value::Null));
+    m.insert("env".into(), Value::String(o.extra.clone()));
+    m
+}
+
+/// Set flattened values in a Store app's options; None when one is of the wrong kind.
+fn uwp_set(o: &mut AppOptions, changes: &[(String, Value)]) -> Option<()> {
+    for (k, v) in changes {
+        let b = || v.as_bool();
+        match k.as_str() {
+            "windowed" => o.windowed = b()?,
+            "mangohud" => o.mangohud = b()?,
+            "gamemode" => o.gamemode = b()?,
+            "dxvk_hud" => o.dxvk_hud = b()?,
+            "offline" => o.offline = b()?,
+            "block_net" => o.block_net = b()?,
+            "block_ads" => o.block_ads = b()?,
+            "phone" => o.phone = if v.is_null() { None } else { Some(b()?) },
+            "runner" => o.runner = if v.is_null() { None } else { Some(RunnerKind::from_key(v.as_str()?)?) },
+            "exe" => o.exe = if v.is_null() { None } else { Some(v.as_str()?.to_string()) },
+            "env" => o.extra = v.as_str()?.to_string(),
+            _ => {}
+        }
+    }
+    Some(())
+}
+
+fn uwp_record(name: &str) -> PathBuf {
+    uwp_dir().join(format!("{}.json", util::slug(name)))
+}
+
+fn load_record(name: &str) -> Option<Known> {
+    serde_json::from_slice(&std::fs::read(uwp_record(name)).ok()?).ok()
+}
+
+/// Put an entry's options into a Store app's settings file, leaving what the player changed. Whether any changed.
+fn apply_uwp(rt: &Runtime, app: &App, entry: Option<&Entry>) -> bool {
+    let prev = load_record(&app.name);
+    if entry.is_none() && prev.is_none() {
+        return false;
+    }
+    let prev = prev.unwrap_or_default();
+    let mut o = crate::export::app_options(rt, app);
+    let cur = uwp_flat(&o);
+    let defaults = uwp_flat(&AppOptions { offline: o.offline_default, block_net: o.block_net_default,
+                                          offline_default: o.offline_default, block_net_default: o.block_net_default, ..Default::default() });
+    let mut want = wanted(entry, &uwp_options());
+    // a Store app's name is the list's whenever it has one (decorate): never written into the app
+    want.remove("title");
+    let (changes, ours) = merge(&cur, &defaults, &want, &prev, false);
+    let before = o.clone();
+    if uwp_set(&mut o, &changes).is_none() {
+        return false;
+    }
+    let now = uwp_flat(&o);
+    let mut changed = false;
+    if o != before {
+        changed = o.save(&app.settings_file).is_ok();
+    }
+    match entry {
+        Some(e) => {
+            let applied = ours.into_iter().filter_map(|k| now.get(&k).cloned().map(|v| (k, v))).collect();
+            let rec = Known { id: e.id.clone(), applied, art: BTreeMap::new() };
+            if let Ok(data) = serde_json::to_vec_pretty(&rec) {
+                let _ = util::write_if_changed(&uwp_record(&app.name), &data);
+            }
+        }
+        None => {
+            let _ = std::fs::remove_file(uwp_record(&app.name));
+        }
+    }
+    changed
+}
+
+/// Where a Store app's known picture is kept, made from its key.
+fn uwp_art_path(what: &str, art: &Art) -> PathBuf {
+    let h: String = Sha256::digest(art.key().as_bytes()).iter().take(10).map(|b| format!("{b:02x}")).collect();
+    art_dir().join(format!("{what}-{h}.png"))
+}
+
+/// The list's name, pictures and entry for the Store apps it knows (the library shows those), from the list as last
+/// fetched: pictures only once they're downloaded (refresh does that).
+pub fn decorate(db: &Db, apps: &mut [App]) {
+    for a in apps.iter_mut() {
+        let Some(e) = db.find_package(&a.name, a.family.as_deref()) else { continue };
+        a.known = Some(e.id.clone());
+        if let Some(t) = e.title.as_ref().filter(|t| !t.trim().is_empty()) {
+            a.display_name = Some(t.trim().to_string());
+        }
+        for (what, art) in [("icon", &e.icon), ("cover", &e.cover), ("wide", &e.wide)] {
+            let Some(art) = art else { continue };
+            let p = uwp_art_path(what, art);
+            if p.is_file() {
+                match what {
+                    "icon" => a.icon = Some(p),
+                    "cover" => a.cover = Some(p),
+                    _ => a.wide_image = Some(p),
+                }
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------------------------------------------------ refresh
+
+/// Fetch the list, then match every game set up here against it: the Windows games, and the Store apps (when
+/// wine-pogue is installed). Whether any game changed (the library reloads).
+pub fn refresh(rt: &Runtime) -> bool {
+    // a changed list may change what the library shows (a Store app's name) without changing a game
+    let fetched = fetch();
+    let mut any = *fetched.as_ref().unwrap_or(&false);
+    let db = load();
+    for mut g in wingames::load_all() {
+        let (title, icon) = (g.title.clone(), g.icon_from);
+        if update_game(&db, &mut g) {
+            let _ = g.save();
+            any = true;
+            // its menu entry, when it has one, gets the new name and icon
+            let id = format!("win:{}", g.id);
+            if (g.title != title || g.icon_from != icon) && crate::others::launcher_file(&id).is_file() {
+                let icon = g.icon();
+                let _ = crate::others::write_launcher(&id, &g.title, icon.is_file().then_some(icon.as_path()));
+            }
+        }
+    }
+    if rt.installed() {
+        if let Ok(apps) = crate::apps::load(rt) {
+            for a in apps.iter().filter(|a| a.error.is_none()) {
+                let entry = db.find_package(&a.name, a.family.as_deref());
+                any |= apply_uwp(rt, a, entry);
+                for (what, art) in entry.iter().flat_map(|e| [("icon", &e.icon), ("cover", &e.cover), ("wide", &e.wide)]) {
+                    if let Some(art) = art {
+                        let p = uwp_art_path(what, art);
+                        if !p.is_file() && put_art(what, art, &p) {
+                            any = true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    // pictures the list no longer has (one changed or taken out): only with this start's list, never from a list
+    // that couldn't be fetched
+    if fetched.is_ok() && !db.apps.is_empty() {
+        let names: Vec<String> = std::fs::read_dir(art_dir()).into_iter().flatten().flatten()
+            .map(|e| e.file_name().to_string_lossy().to_string()).collect();
+        for n in stale_art(&db, &names) {
+            let _ = std::fs::remove_file(art_dir().join(n));
+        }
+    }
+    any
+}
+
+/// The files of the pictures' cache (`names`) the list no longer uses: downloads (`<sha256>.png`) of pictures it no
+/// longer has, Store apps' shaped copies (`<what>-<hash>.png`) of pictures or shapes it no longer has, and downloads
+/// left unfinished (`.part`).
+fn stale_art(db: &Db, names: &[String]) -> Vec<String> {
+    let mut keep = std::collections::HashSet::new();
+    for e in &db.apps {
+        for (what, art) in [("icon", &e.icon), ("cover", &e.cover), ("wide", &e.wide)] {
+            if let Some(art) = art {
+                keep.insert(format!("{}.png", art.sha256.trim().to_lowercase()));
+                if let Some(n) = uwp_art_path(what, art).file_name() {
+                    keep.insert(n.to_string_lossy().to_string());
+                }
+            }
+        }
+    }
+    names.iter().filter(|n| (n.ends_with(".png") || n.ends_with(".part")) && !keep.contains(n.as_str())).cloned().collect()
+}
+
+/// `pogue --known-entry <program>`: a knownapps.json entry for a game as it is set up here (or a program), with its
+/// SHA-256, name and options, to paste into the list.
+pub fn entry_for(what: &str) -> Result<String, String> {
+    let g = wingames::load(what.strip_prefix("win:").unwrap_or(what)).or_else(|| {
+        let exe = std::fs::canonicalize(what).ok()?;
+        wingames::load_all().into_iter().find(|g| std::fs::canonicalize(&g.exe).ok().as_ref() == Some(&exe))
+            .or_else(|| Some(WinGame { title: wingames::title_from_exe(&exe), exe, ..Default::default() }))
+    }).ok_or_else(|| format!("{what}: no such game or program"))?;
+    let sha = github::sha256_file(&g.exe)?;
+    let full = serde_json::to_value(&g).map_err(|e| e.to_string())?;
+    let defaults = flatten(&serde_json::to_value(WinGame::default()).unwrap_or_default(), &win_options());
+    let mut options = Map::new();
+    for (k, v) in flatten(&full, &win_options()) {
+        if k != "title" && defaults.get(&k).unwrap_or(&Value::Null) != &v && !v.is_null() {
+            set(&mut options, &k, v);
+        }
+    }
+    let id = util::slug(&g.title);
+    let mut e = Map::new();
+    e.insert("id".into(), Value::String(id.clone()));
+    e.insert("title".into(), Value::String(g.title.clone()));
+    e.insert("exe".into(), Value::String(g.exe.file_name().unwrap_or_default().to_string_lossy().to_string()));
+    e.insert("sha256".into(), Value::Array(vec![Value::String(sha)]));
+    if g.icon_from == Some(IconFrom::User) && g.icon().is_file() {
+        let sha = github::sha256_file(&g.icon())?;
+        e.insert("icon".into(), serde_json::json!({ "file": format!("art/{id}.png"), "sha256": sha }));
+    }
+    if !options.is_empty() {
+        e.insert("options".into(), Value::Object(options));
+    }
+    serde_json::to_string_pretty(&Value::Object(e)).map_err(|e| e.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn game() -> WinGame {
+        WinGame { id: "gauntlet2".into(), title: "GAUNTLET2".into(), exe: "/g/GAUNTLET/GAUNTLET2.EXE".into(), ..Default::default() }
+    }
+
+    fn entry(json: &str) -> Entry {
+        serde_json::from_str(json).unwrap()
+    }
+
+    #[test]
+    fn fills_in_a_new_game() {
+        let mut g = game();
+        let e = entry(r#"{"id":"gauntlet-2","title":"Gauntlet II","sha256":["ab"],"options":{"dos":{"cycles":"max"},"controls":{"a":"space"},"zoom":2,"prefix":"/x"}}"#);
+        assert!(apply(&mut g, Some(&e)));
+        assert_eq!(g.title, "Gauntlet II");
+        assert_eq!(g.dos.cycles, "max");
+        assert_eq!(g.controls.get("a").map(String::as_str), Some("space"));
+        assert_eq!(g.zoom, Some(2.0));
+        assert_eq!(g.prefix, PathBuf::new());
+        // the same again changes nothing
+        assert!(!apply(&mut g, Some(&e)));
+    }
+
+    #[test]
+    fn a_name_filled_in_when_added_is_the_lists() {
+        let mut g = game();
+        g.title = "Gauntlet 2".into();
+        apply(&mut g, Some(&entry(r#"{"id":"x","title":"Gauntlet 2"}"#)));
+        apply(&mut g, Some(&entry(r#"{"id":"x","title":"Gauntlet II"}"#)));
+        assert_eq!(g.title, "Gauntlet II");
+    }
+
+    #[test]
+    fn keeps_what_the_player_chose() {
+        let mut g = game();
+        g.dos.shader = "none".into();
+        let e = entry(r#"{"id":"x","options":{"dos":{"shader":"crt","cycles":"max"}}}"#);
+        apply(&mut g, Some(&e));
+        assert_eq!(g.dos.shader, "none");
+        assert_eq!(g.dos.cycles, "max");
+        // the player changes the speed; a newer list changes it too: the player's stays
+        g.dos.cycles = "fixed 300".into();
+        let e2 = entry(r#"{"id":"x","options":{"dos":{"cycles":"auto"}}}"#);
+        apply(&mut g, Some(&e2));
+        assert_eq!(g.dos.cycles, "fixed 300");
+    }
+
+    #[test]
+    fn follows_a_newer_list() {
+        let mut g = game();
+        apply(&mut g, Some(&entry(r#"{"id":"x","title":"Gauntlet 2","options":{"dos":{"cycles":"max"},"env":"A=1"}}"#)));
+        apply(&mut g, Some(&entry(r#"{"id":"x","title":"Gauntlet II","options":{"dos":{"cycles":"auto"}}}"#)));
+        assert_eq!(g.title, "Gauntlet II");
+        assert_eq!(g.dos.cycles, "auto");
+        // no longer listed: back to the default
+        assert_eq!(g.env, "");
+        // and when the game matches nothing any more, everything put in goes
+        apply(&mut g, None);
+        assert_eq!(g.dos.cycles, "");
+        assert!(g.known.is_none());
+        assert_eq!(g.title, "Gauntlet II");
+    }
+
+    #[test]
+    fn renamed_games_keep_their_name() {
+        let mut g = game();
+        g.title = "My Gauntlet".into();
+        apply(&mut g, Some(&entry(r#"{"id":"x","title":"Gauntlet II"}"#)));
+        assert_eq!(g.title, "My Gauntlet");
+    }
+
+    #[test]
+    fn wrong_kinds_change_nothing() {
+        let mut g = game();
+        assert!(!apply(&mut g, Some(&entry(r#"{"id":"x","title":"Gauntlet II","options":{"zoom":"big"}}"#))));
+        assert_eq!(g.title, "GAUNTLET2");
+    }
+
+    #[test]
+    fn unsafe_variables_are_dropped() {
+        let mut g = game();
+        apply(&mut g, Some(&entry(r#"{"id":"x","options":{"env":"LD_PRELOAD=/tmp/x.so\nWINEDLLOVERRIDES=ddraw=n,b\nPATH=/tmp\nDXVK_HUD=fps\nld_library_path=/x\nXDG_DATA_HOME=/x"}}"#)));
+        assert_eq!(g.env, "WINEDLLOVERRIDES=ddraw=n,b\nDXVK_HUD=fps");
+        assert!(env_name_safe("SDL_GAMECONTROLLERCONFIG") && env_name_safe("PROTON_USE_WINED3D") && env_name_safe("__GL_SYNC_TO_VBLANK"));
+        assert!(!env_name_safe("export LD_AUDIT") && !env_name_safe("BASH_ENV") && !env_name_safe("PYTHONPATH"));
+        let w = safe_options(BTreeMap::from([("exe".to_string(), Value::String("..\\..\\x.exe".into()))]));
+        assert!(w.get("exe").is_none());
+    }
+
+    #[test]
+    fn store_app_options() {
+        let mut o = AppOptions::default();
+        let want = safe_options(flatten(&serde_json::json!({ "phone": true, "runner": "gecko", "windowed": true }), &uwp_options()));
+        let (changes, ours) = merge(&uwp_flat(&o), &uwp_flat(&AppOptions::default()), &want, &Known::default(), false);
+        uwp_set(&mut o, &changes).unwrap();
+        assert_eq!((o.phone, o.runner, o.windowed), (Some(true), Some(RunnerKind::Gecko), true));
+        assert_eq!(ours.len(), 3);
+        let db: Db = serde_json::from_str(r#"{"format":1,"apps":[{"id":"mc","package":["Microsoft.MinecraftUWP"],"notes":["Hi",{"text":"Careful","level":"warning"}]}]}"#).unwrap();
+        let e = db.find_package("microsoft.minecraftuwp", None).unwrap();
+        assert!(!e.notes[0].warning() && e.notes[1].warning() && e.notes[1].text() == "Careful");
+        assert!(db.find_package("Other", Some("Microsoft.MinecraftUWP")).is_some());
+    }
+
+    #[test]
+    fn old_pictures_go() {
+        let art = |sha: &str, bg: Option<&str>| Some(Art { file: "art/x.png".into(), sha256: sha.into(), background: bg.map(String::from), align: None });
+        let a = "a".repeat(64);
+        let db = Db { format: 1, apps: vec![Entry { id: "x".into(), icon: art(&a, Some("#000000")), ..Default::default() }] };
+        let shaped = uwp_art_path("icon", db.apps[0].icon.as_ref().unwrap()).file_name().unwrap().to_string_lossy().to_string();
+        // its icon changed (a new picture, and a new background on the old one)
+        let old_shaped = uwp_art_path("icon", art(&a, None).as_ref().unwrap()).file_name().unwrap().to_string_lossy().to_string();
+        let names: Vec<String> = vec![format!("{a}.png"), shaped.clone(), format!("{}.png", "b".repeat(64)), old_shaped.clone(), "c.part".into(), "notes.txt".into()];
+        let mut gone = stale_art(&db, &names);
+        gone.sort();
+        let mut want = vec![format!("{}.png", "b".repeat(64)), old_shaped, "c.part".to_string()];
+        want.sort();
+        assert_eq!(gone, want);
+    }
+
+    #[test]
+    fn pictures_take_their_shape() {
+        let src = image::RgbaImage::from_pixel(4, 2, image::Rgba([255, 0, 0, 255]));
+        let mut png = Vec::new();
+        image::DynamicImage::ImageRgba8(src).write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png).unwrap();
+        let out = image::load_from_memory(&crate::known_art::compose(&png, Some((1, 1)), Some("#a8a8a8"), Some("bottom")).unwrap()).unwrap().to_rgba8();
+        assert_eq!(out.dimensions(), (4, 4));
+        assert_eq!(out.get_pixel(0, 0).0, [0xa8, 0xa8, 0xa8, 255]);
+        assert_eq!(out.get_pixel(0, 3).0, [255, 0, 0, 255]);
+        let centred = image::load_from_memory(&crate::known_art::compose(&png, Some((1, 1)), Some("000000"), None).unwrap()).unwrap().to_rgba8();
+        assert_eq!((centred.get_pixel(0, 0).0, centred.get_pixel(0, 1).0, centred.get_pixel(0, 3).0), ([0, 0, 0, 255], [255, 0, 0, 255], [0, 0, 0, 255]));
+        // already square, no colour: as it is
+        assert_eq!(crate::known_art::compose(&png, None, None, None).unwrap(), png);
+    }
+
+    /// Every option the list's editor offers (knownapps_schema::FIELDS) is a game's or Store app's own setting.
+    #[test]
+    fn schema_matches_the_games() {
+        use crate::knownapps_schema::{For, FIELDS};
+        let g = serde_json::to_value(WinGame { zoom: Some(1.0), ..Default::default() }).unwrap();
+        let store = uwp_flat(&AppOptions::default());
+        for f in FIELDS {
+            if f.games.contains(&For::Store) {
+                assert!(store.contains_key(f.key), "{} isn't a Store app option", f.key);
+            } else {
+                let v = f.key.split('.').try_fold(&g, |v, k| v.get(k));
+                assert!(v.is_some(), "{} isn't a WinGame field", f.key);
+            }
+        }
+    }
+
+    #[test]
+    fn versions() {
+        assert!(version_ok("0.0.1"));
+        assert!(!version_ok("999.0"));
+    }
+}
