@@ -74,6 +74,8 @@ Usage:
                                pack an app into one unsigned .appx again, with the frameworks it uses in redist/
   pogue --known-entry PROGRAM  print a knownapps.json entry for a Windows, Windows 3.x or DOS game's program (with
                                the name and options it has here when it is set up here), for Pogue's list of games
+  pogue --known-games          print every game set up here (Store apps too) with its name and options as the list
+                               writes them, as JSON: what the list's editor imports
   pogue --version
 ";
 
@@ -132,6 +134,11 @@ fn main() {
                         std::process::exit(1);
                     }
                 }
+                return;
+            }
+            "--known-games" => {
+                let rt = runtime::Runtime::current(&settings::Settings::load());
+                println!("{}", knownapps::games_for_list(&rt));
                 return;
             }
             "--help" | "-h" => {

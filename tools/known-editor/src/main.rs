@@ -14,6 +14,7 @@ mod known_art;
 mod peicon;
 mod data;
 mod names;
+mod pogue;
 mod web;
 
 /// What peicon.rs needs of Pogue's util.rs.
@@ -136,18 +137,7 @@ struct Prog {
     names: Vec<String>,
 }
 
-/// A game set up in Pogue, to import.
-struct PogueGame {
-    title: String,
-    exe: PathBuf,
-    kind: For,
-    sha: Option<String>,
-    options: Map<String, Value>,
-    icon: Option<Vec<u8>>,
-    /// Already in the list (by its hash).
-    listed: Option<String>,
-    pick: bool,
-}
+use pogue::PogueGame;
 
 enum Msg {
     /// Programs hashed: added to the entry with this id, or as new entries.
@@ -157,7 +147,7 @@ enum Msg {
     Found(Result<Vec<web::Found>, String>),
     Thumb { url: String, data: Option<Vec<u8>> },
     Picture { id: String, slot: String, data: Result<Vec<u8>, String> },
-    Pogue(Vec<PogueGame>),
+    Pogue(Result<Vec<PogueGame>, String>),
     Git(String),
 }
 
@@ -377,10 +367,14 @@ impl Editor {
                     Ok(d) => self.set_picture(&id, &slot, &d),
                     Err(e) => self.status = e,
                 },
-                Msg::Pogue(games) => {
+                Msg::Pogue(Ok(mut games)) => {
+                    if let Some(l) = &self.list {
+                        pogue::match_list(l, &mut games);
+                    }
                     self.status = format!("{} game(s) in Pogue", games.len());
                     self.importing = Some(games);
                 }
+                Msg::Pogue(Err(e)) => self.status = e,
                 Msg::Git(out) => {
                     if let Some(p) = self.publish.as_mut() {
                         p.output = out;
@@ -462,90 +456,34 @@ impl Editor {
         }
     }
 
-    /// The games set up in Pogue (its windows/*.json), hashed in the background, to import.
+    /// The games set up in Pogue (`pogue --known-games`, which hashes a changed program), read in the background.
     fn read_pogue(&mut self) {
         let (tx, ctx) = self.send();
-        let listed: Vec<(String, Vec<String>)> = self.list.as_ref().map(|l| l.apps().iter().map(|e| (str_of(e, "title"), list_of(e, "sha256"))).collect()).unwrap_or_default();
         self.status = "Reading Pogue's games…".into();
         std::thread::spawn(move || {
-            let dir = data_home().join("pogue/windows");
-            let mut out = Vec::new();
-            for f in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
-                let p = f.path();
-                if p.extension().is_none_or(|x| x != "json") {
-                    continue;
-                }
-                let Ok(Value::Object(g)) = std::fs::read(&p).map_err(|_| ()).and_then(|d| serde_json::from_slice::<Value>(&d).map_err(|_| ())) else { continue };
-                let exe = PathBuf::from(g.get("exe").and_then(Value::as_str).unwrap_or_default());
-                let kind = match g.get("kind").and_then(Value::as_str) {
-                    Some("Dos") => For::Dos,
-                    Some("Win3x") => For::Win3x,
-                    _ => For::Windows,
-                };
-                // the hash Pogue keeps, while the program is unchanged; else counted now
-                let sha = g.get("exe_hash").and_then(|h| h.get("sha256")).and_then(Value::as_str).map(String::from)
-                    .or_else(|| data::sha256_file(&exe).ok());
-                let mut options = Map::new();
-                let gv = Value::Object(g.clone());
-                for f in schema::FIELDS.iter().filter(|f| f.games.contains(&kind)) {
-                    let v = f.key.split('.').try_fold(&gv, |v, k| v.get(k)).cloned();
-                    let Some(v) = v else { continue };
-                    let empty = match &v {
-                        Value::Null => true,
-                        Value::Bool(b) => !b,
-                        Value::String(s) => s.is_empty() || (f.key == "runner" && s == "WinePogue"),
-                        Value::Object(m) => m.is_empty(),
-                        _ => false,
-                    };
-                    if !empty {
-                        match f.key.split_once('.') {
-                            Some((o, i)) => {
-                                let m = options.entry(o.to_string()).or_insert_with(|| Value::Object(Map::new()));
-                                if let Value::Object(m) = m {
-                                    m.insert(i.into(), v);
-                                }
-                            }
-                            None => {
-                                options.insert(f.key.into(), v);
-                            }
-                        }
-                    }
-                }
-                let icon = (g.get("icon_from").and_then(Value::as_str) == Some("user")).then(|| std::fs::read(p.with_extension("png")).ok()).flatten();
-                let listed = sha.as_ref().and_then(|s| listed.iter().find(|(_, h)| h.contains(s)).map(|(t, _)| t.clone()));
-                out.push(PogueGame {
-                    title: g.get("title").and_then(Value::as_str).unwrap_or_default().to_string(), exe, kind, sha, options, icon,
-                    pick: false, listed,
-                });
-            }
-            out.sort_by_key(|g| g.title.to_lowercase());
-            let _ = tx.send(Msg::Pogue(out));
+            let _ = tx.send(Msg::Pogue(pogue::read(&pogue_exe())));
             ctx.request_repaint();
         });
     }
 
     fn import(&mut self, games: Vec<PogueGame>) {
         let Some(list) = self.list.as_mut() else { return };
-        let mut n = 0;
-        for g in games.into_iter().filter(|g| g.pick && g.listed.is_none()) {
-            let Some(sha) = g.sha else { continue };
-            self.programs.insert(sha.clone(), g.exe.clone());
-            let id = list.new_id(&g.title, None);
-            let mut e = serde_json::json!({ "id": id, "title": g.title, "kind": data::kind_key(g.kind),
-                                            "exe": g.exe.file_name().unwrap_or_default().to_string_lossy(), "sha256": [sha] });
-            if !g.options.is_empty() {
-                e["options"] = Value::Object(g.options);
+        let (mut added, mut updated) = (0, 0);
+        for g in games.iter().filter(|g| g.pick && g.importable()) {
+            let Some(i) = pogue::import(list, g) else { continue };
+            let id = str_of(&list.apps()[i], "id");
+            if g.listed.is_some() {
+                updated += 1;
+            } else {
+                added += 1;
+                if let (Some(sha), Some(exe)) = (&g.sha, &g.exe) {
+                    self.programs.insert(sha.clone(), exe.clone());
+                    self.suggested.insert(id, names::suggestions(exe));
+                }
             }
-            list.apps_mut().push(e);
-            let i = list.apps().len() - 1;
-            if let Some(icon) = g.icon {
-                let _ = data::set_art(list, i, "icon", &icon);
-            }
-            self.suggested.insert(id, names::suggestions(&g.exe));
             self.selected = Some(i);
-            n += 1;
         }
-        self.status = format!("Imported {n} game(s) from Pogue");
+        self.status = format!("From Pogue: {added} added, {updated} updated (their pictures left as they are)");
     }
 
     /// A texture for a picture's bytes (cached by `key`).
@@ -602,8 +540,7 @@ impl Editor {
             self.status = "Pogue is open: close it first (an open Pogue keeps the list it has)".into();
             return;
         }
-        let installed = data_home().join("pogue/bin/pogue");
-        let exe = if installed.is_file() { installed } else { PathBuf::from("pogue") };
+        let exe = pogue_exe();
         match std::process::Command::new(&exe).env("POGUE_KNOWNAPPS_URL", &l.path).stdin(std::process::Stdio::null()).spawn() {
             Ok(_) => self.status = "Pogue started with this list: it matches your games against it (the published list comes back the next time it starts normally)".into(),
             Err(e) => self.status = format!("couldn't start {}: {e}", exe.display()),
@@ -623,6 +560,12 @@ impl Editor {
         let message = if titles.is_empty() { "knownapps: update entries".to_string() } else { format!("knownapps: {}", titles.join(", ")) };
         self.publish = Some(Publish { status, message, output: String::new() });
     }
+}
+
+/// The Pogue installed for this user, else the one on the PATH.
+fn pogue_exe() -> PathBuf {
+    let installed = data_home().join("pogue/bin/pogue");
+    if installed.is_file() { installed } else { PathBuf::from("pogue") }
 }
 
 fn git_status(dir: &Path) -> String {
@@ -750,7 +693,7 @@ impl Editor {
                 if ui.button("+ Store app…").clicked() {
                     self.store_pick = Some(String::new());
                 }
-                if ui.button("Import from Pogue…").on_hover_text("Games set up in Pogue, with their name, options and the icon you chose").clicked() {
+                if ui.button("Import from Pogue…").on_hover_text("Games set up in Pogue: new ones added, and the name and options of those in the list updated to how you set them up there (never their pictures)").clicked() {
                     self.read_pogue();
                 }
             });
@@ -1578,13 +1521,21 @@ impl Editor {
         let Some(mut games) = self.importing.take() else { return };
         let mut open = true;
         let mut go = false;
-        popup(ctx, "Import from Pogue").open(&mut open).default_size([640.0, 520.0]).show(ctx, |ui| {
-        roomy_rows(ui);
-            ui.label("The games set up in your Pogue: each comes in with its program's hash, its name, the options you set and an icon you chose.");
+        popup(ctx, "Import from Pogue").open(&mut open).default_size([700.0, 560.0]).show(ctx, |ui| {
+            roomy_rows(ui);
+            ui.label("The games set up in your Pogue. A new one comes in with its program's hash, name, options and the icon you chose; \
+                      one already in the list takes the name and options it has in Pogue (a Store app keeps the list's name). \
+                      Pictures already in the list are never replaced.");
             // above the list, so they're there without scrolling to its end
             ui.horizontal(|ui| {
-                if ui.button("All").clicked() {
-                    games.iter_mut().filter(|g| g.listed.is_none() && g.sha.is_some()).for_each(|g| g.pick = true);
+                if ui.button("All changed").on_hover_text("Every listed game that differs from its entry").clicked() {
+                    games.iter_mut().filter(|g| g.listed.is_some() && g.importable()).for_each(|g| g.pick = true);
+                }
+                if ui.button("All new").clicked() {
+                    games.iter_mut().filter(|g| g.listed.is_none() && g.importable()).for_each(|g| g.pick = true);
+                }
+                if ui.button("None").clicked() {
+                    games.iter_mut().for_each(|g| g.pick = false);
                 }
                 let n = games.iter().filter(|g| g.pick).count();
                 if ui.add_enabled(n > 0, egui::Button::new(format!("Import {n}"))).clicked() {
@@ -1592,17 +1543,41 @@ impl Editor {
                 }
             });
             ui.separator();
-            ui.vertical(|ui| {
-                for g in games.iter_mut() {
-                    ui.horizontal(|ui| {
-                        let can = g.listed.is_none() && g.sha.is_some();
-                        ui.add_enabled(can, egui::Checkbox::new(&mut g.pick, format!("{} ({})", g.title, kind_label(g.kind))));
-                        if let Some(t) = &g.listed {
-                            ui.label(RichText::new(format!("in the list as {t}")).weak().small());
-                        } else if g.sha.is_none() {
-                            ui.label(RichText::new("its program isn't there").weak().small());
-                        } else if !g.options.is_empty() || g.icon.is_some() {
-                            ui.label(RichText::new(format!("{} option(s){}", g.options.len(), if g.icon.is_some() { ", its icon" } else { "" })).weak().small());
+            egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
+                for (heading, listed) in [("Changed in Pogue", true), ("Not in the list", false)] {
+                    let mut shown = false;
+                    for g in games.iter_mut().filter(|g| g.listed.is_some() == listed && g.importable()) {
+                        if !shown {
+                            ui.strong(heading);
+                            shown = true;
+                        }
+                        let label = pogue::label(g);
+                        ui.checkbox(&mut g.pick, label);
+                        let extra = !listed && (!g.options.is_empty() || g.icon.is_some());
+                        if g.changes.is_empty() && !extra {
+                            continue;
+                        }
+                        ui.indent(&g.title, |ui| {
+                            for c in &g.changes {
+                                ui.label(RichText::new(pogue::describe(c, g.kind)).small());
+                            }
+                            if extra {
+                                ui.label(RichText::new(format!("{} option(s){}", g.options.len(), if g.icon.is_some() { ", its icon" } else { "" })).weak().small());
+                            }
+                        });
+                    }
+                    if shown {
+                        ui.add_space(8.0);
+                    }
+                }
+                let same: Vec<String> = games.iter().filter(|g| !g.importable()).map(|g| match &g.listed {
+                    Some(id) => format!("{} (as {id})", pogue::label(g)),
+                    None => format!("{}: its program isn't there", pogue::label(g)),
+                }).collect();
+                if !same.is_empty() {
+                    ui.collapsing(RichText::new(format!("{} already as they are in the list, or can't be imported", same.len())).weak(), |ui| {
+                        for s in same {
+                            ui.label(RichText::new(s).weak().small());
                         }
                     });
                 }
