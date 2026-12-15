@@ -266,6 +266,8 @@ pub struct Outcome {
 pub struct Session {
     key: String,
     start: u64,
+    /// A controller's own keyboard (the Steam Deck's), held while the game runs (padkeys.rs).
+    _pad_keys: crate::padkeys::Grab,
 }
 
 /// Start a session for `key`, unless the game is running already.
@@ -288,7 +290,7 @@ pub fn begin(key: &str, title: &str) -> Result<Session, Outcome> {
         libc::signal(libc::SIGINT, on_term as libc::sighandler_t);
         libc::signal(libc::SIGHUP, on_term as libc::sighandler_t);
     }
-    Ok(Session { key: key.to_string(), start })
+    Ok(Session { key: key.to_string(), start, _pad_keys: crate::padkeys::grab() })
 }
 
 /// Stop was asked for (SIGTERM from the library, or the terminal's Ctrl+C).
