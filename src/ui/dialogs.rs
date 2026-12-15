@@ -510,7 +510,7 @@ impl Gui {
                 }
             }
             for (d, info) in &insp.folders {
-                if ui.button(format!("Copy {} {} to ~/Games and install it", info.display_name, info.version)).clicked() {
+                if ui.button(format!("Copy {} {} to ~/Games/Pogue and install it", info.display_name, info.version)).clicked() {
                     self.iso_install_package(insp, d.clone(), info.clone(), true, *launcher);
                     return Outcome::Close;
                 }

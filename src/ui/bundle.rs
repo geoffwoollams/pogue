@@ -64,7 +64,7 @@ impl Gui {
         let name = path.file_name().unwrap_or_default().to_string_lossy().to_string();
         ui.heading(format!("Add the games in {name}"));
         ui.label("Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine \
-                  go back into Pogue's own prefix; the others into a folder of their own in ~/Games.");
+                  go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue.");
         if !m.made_by.is_empty() {
             ui.dim(format!("Made by {}.", m.made_by));
         }
@@ -88,7 +88,7 @@ impl Gui {
                         } else if let Some(f) = g.folder.and_then(|f| m.folders.get(f)) {
                             match &f.drive_c {
                                 Some(c) => about.push_str(&format!(", into C:\\{}", c.replace('/', "\\"))),
-                                None => about.push_str(&format!(", into ~/Games/{}", f.name)),
+                                None => about.push_str(&format!(", into ~/Games/Pogue/{}", f.name)),
                             }
                         }
                         ui.dim(about);
