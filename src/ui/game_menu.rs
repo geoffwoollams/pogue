@@ -232,6 +232,10 @@ impl Gui {
             self.dialog = Some(Dialog::Export { app: a.clone(), saves: true, block_net });
             return true;
         }
+        if crate::bundle::can_bundle(a) && item(ui, !self.is_running(a), "Export as a .pogue bundle…") {
+            self.ask_bundle_file(vec![a.id()]);
+            return true;
+        }
         if !a.broken() && a.is_uwp() && a.source.is_some() && item(ui, true, "Export to .appx…") {
             self.dialog = Some(super::dialogs::export_appx(a));
             return true;

@@ -521,16 +521,26 @@ impl Gui {
             }
             if fetching {
                 ui.spinner();
-            } else if ui.small_button("⟳").on_hover_text("Fetch this game's add-ons from the Microsoft Store again").clicked() {
-                refresh = true;
+            } else {
+                // a game the Store doesn't answer for is often just old: no error, only the reason on the button
+                let tip = match failed {
+                    Some(e) => format!("Fetch this game's add-ons from the Microsoft Store again (it didn't list them: {e})"),
+                    None => "Fetch this game's add-ons from the Microsoft Store again".to_string(),
+                };
+                if ui.small_button("⟳").on_hover_text(tip).clicked() {
+                    refresh = true;
+                }
             }
         });
-        if let Some(e) = failed {
-            ui.dim(format!("Couldn't fetch the add-ons from the Microsoft Store: {e}"));
+        if failed.is_some() {
+            ui.dim("No add-ons are listed for this game.");
         } else if cat.is_none() {
             ui.dim("Fetching the add-ons from the Microsoft Store…");
         }
         if let Some(cat) = cat {
+            if cat.from_list {
+                ui.dim("From Pogue's list of games (the Microsoft Store didn't list them).");
+            }
             if cat.addons.is_empty() {
                 ui.dim("The Microsoft Store lists no add-ons for this game.");
             }

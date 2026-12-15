@@ -44,6 +44,8 @@ pub enum Dialog {
     WinPick { found: crate::wingames::Installed, choice: usize },
     /// Several Windows games' programs and folders dropped at once: each added as its own game (windows.rs).
     AddMany { rows: Vec<super::windows::ManyRow>, launcher: bool },
+    /// A .pogue bundle's games, to add: each ticked or not, with the name it gets.
+    ImportBundle { path: PathBuf, manifest: crate::bundle::Manifest, rows: Vec<(bool, String)>, launcher: bool },
     /// Removing a game that isn't a UWP app: a Windows game set up here, or a launcher's game.
     RemoveOther { app: App, delete_prefix: bool },
 }
@@ -129,6 +131,8 @@ impl Gui {
             }
             Dialog::Found { items, launcher } => modal(ctx, "found", 560.0, |ui| self.found_dialog(ui, items, launcher)),
             Dialog::AddMany { rows, launcher } => modal(ctx, "addmany", 620.0, |ui| self.add_many_dialog(ui, rows, launcher)),
+            Dialog::ImportBundle { path, manifest, rows, launcher } =>
+                modal(ctx, "importbundle", 620.0, |ui| self.import_bundle_dialog(ui, path, manifest, rows, launcher)),
             Dialog::IsoChoose { insp, choice, prefix, title, launcher } => {
                 let insp = insp.clone();
                 let close = modal(ctx, "iso", 520.0, |ui| self.iso_choose_dialog(ui, &insp, choice, prefix, title, launcher));
@@ -997,13 +1001,42 @@ impl Gui {
             self.settings.save();
         }
         ui.add_space(6.0);
+        ui.label(format!("Pogue {} · {}", selfinstall::VERSION, self.rt_version.as_ref().map(|v| format!("wine-{v}")).unwrap_or_else(|| "wine-pogue not installed".into())));
         ui.horizontal(|ui| {
-            ui.label(format!("Pogue {} · {}", selfinstall::VERSION, self.rt_version.as_ref().map(|v| format!("wine-{v}")).unwrap_or_else(|| "wine-pogue not installed".into())));
-            if ui.button("Check now").clicked() {
+            let checking = self.checking_for_updates();
+            if ui.add_enabled(!checking, egui::Button::new("Check for updates")).on_hover_text("Look for new versions of Pogue and wine-pogue now").clicked() {
                 self.settings.save();
-                self.start_checks();
+                self.check_for_updates();
+            }
+            if checking {
+                ui.spinner();
+                ui.dim("Checking…");
             }
         });
+        if let Some(r) = self.check_result.clone() {
+            if r.error {
+                ui.colored_label(super::theme::warn(ui), &r.text);
+            } else {
+                ui.label(&r.text);
+            }
+            ui.horizontal(|ui| {
+                if let Some(rel) = r.pogue {
+                    if ui.button(format!("Update Pogue to {}", rel.tag_name)).clicked() {
+                        self.update_self(rel);
+                        self.check_result = None;
+                    }
+                }
+                if let Some(rel) = r.wine {
+                    if ui.button(format!("Update to wine-{}", rel.tag_name)).clicked() {
+                        let kinds = crate::runtime::outdated(&self.settings, &rel);
+                        self.update_runners_in_background(rel, kinds);
+                        if let Some(c) = self.check_result.as_mut() {
+                            c.wine = None;
+                        }
+                    }
+                }
+            });
+        }
     }
 
     fn about_settings(&mut self, ui: &mut egui::Ui) {

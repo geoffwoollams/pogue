@@ -39,6 +39,8 @@ pub enum UiEvent {
     ExportedAppx(std::path::PathBuf),
     /// A Windows installer finished: which of what it installed is the game?
     WinInstalled(crate::wingames::Installed),
+    /// A Store app's name in the library, as the player gave it (a .pogue bundle's).
+    Renamed { name: String, title: String },
 }
 
 #[derive(Debug, Clone)]

@@ -1,5 +1,6 @@
 //! The library window.
 mod activity;
+mod bundle;
 mod fonts;
 mod backdrop;
 mod dialogs;
@@ -193,6 +194,28 @@ pub enum Pick {
     WinCdImage(String),
     /// A picture for a Windows game's icon, by its id.
     WinIcon(String),
+    /// Where to save a .pogue bundle of these games (by id).
+    SaveBundle { ids: Vec<String>, file_name: String },
+}
+
+/// What a check for updates asked from Settings is still waiting for, and what it found so far.
+#[derive(Default)]
+pub struct AskedCheck {
+    runtime: bool,
+    gui: bool,
+    pogue: Option<Release>,
+    wine: Option<Release>,
+    failed: Vec<String>,
+}
+
+/// What the last check asked from Settings found, shown under its button.
+#[derive(Clone)]
+pub struct CheckResult {
+    pub text: String,
+    pub error: bool,
+    /// Newer releases not installed by themselves (automatic updates off): Settings offers them.
+    pub pogue: Option<Release>,
+    pub wine: Option<Release>,
 }
 
 #[derive(Default)]
@@ -241,6 +264,8 @@ pub struct Gui {
     apps_rx: Receiver<Result<Vec<App>, String>>,
     select_after_load: Option<String>,
     selected: Option<String>,
+    /// Games picked with Ctrl+click (their ids), for a .pogue bundle of them.
+    picked: Vec<String>,
     migration_tried: HashSet<String>,
     handled: std::collections::BTreeMap<String, crate::assoc::Handled>,
     known_types: Option<std::sync::Arc<crate::assoc::Known>>,
@@ -264,6 +289,9 @@ pub struct Gui {
     missing_deps: Vec<deps::Missing>,
     checks: Arc<Mutex<Checks>>,
     checks_handled: (bool, bool),
+    /// Settings' Check for updates button started the checks: what they found is reported, "up to date" too.
+    asked_check: Option<AskedCheck>,
+    pub(super) check_result: Option<CheckResult>,
     last_check: Instant,
     picks_tx: Sender<(Pick, PathBuf)>,
     picks_rx: Receiver<(Pick, PathBuf)>,
@@ -420,6 +448,7 @@ impl Gui {
             apps_rx,
             select_after_load: None,
             selected: None,
+            picked: Vec::new(),
             migration_tried: HashSet::new(),
             handled: Default::default(),
             known_types: None,
@@ -440,6 +469,8 @@ impl Gui {
             missing_deps: deps::check(),
             checks: Arc::default(),
             checks_handled: (false, false),
+            asked_check: None,
+            check_result: None,
             last_check: Instant::now(),
             picks_tx,
             picks_rx,
@@ -634,6 +665,62 @@ impl Gui {
         self.jobs.spawn(crate::setup::JOB_TITLE, move |ctx| crate::setup::fetch_frameworks(ctx, &rt));
     }
 
+    /// Settings' Check for updates: the checks run now, and say what they found even when nothing is new.
+    pub fn check_for_updates(&mut self) {
+        if self.asked_check.is_some() {
+            return;
+        }
+        self.start_checks();
+        self.check_result = None;
+        self.asked_check = Some(AskedCheck {
+            runtime: runtime::custom_dir(&self.settings).is_none(),
+            gui: selfinstall::can_self_update(),
+            ..Default::default()
+        });
+        self.report_asked_check();
+    }
+
+    pub fn checking_for_updates(&self) -> bool {
+        self.asked_check.is_some()
+    }
+
+    /// Once both checks of an asked check are in: say so when nothing was new, or what went wrong.
+    fn report_asked_check(&mut self) {
+        let Some(a) = &self.asked_check else { return };
+        if a.runtime || a.gui {
+            return; // still waiting
+        }
+        let a = self.asked_check.take().unwrap();
+        let mut parts = Vec::new();
+        match &a.pogue {
+            Some(r) if self.settings.auto_update_self => parts.push(format!("Pogue {} is being installed", r.tag_name)),
+            Some(r) => parts.push(format!("Pogue {} is available", r.tag_name)),
+            None if selfinstall::can_self_update() && !a.failed.iter().any(|f| f.starts_with("Pogue")) =>
+                parts.push(format!("Pogue {} is the newest", selfinstall::VERSION)),
+            None if !selfinstall::can_self_update() => parts.push("this Pogue can't update itself (a build of your own, or a folder it can't write to)".into()),
+            None => {}
+        }
+        match &a.wine {
+            Some(r) if self.settings.auto_update_runtime => parts.push(format!("wine-{} is being installed", r.tag_name)),
+            Some(r) => parts.push(format!("wine-{} is available", r.tag_name)),
+            None if runtime::custom_dir(&self.settings).is_some() => parts.push("your own wine-pogue folder is in use".into()),
+            None if !a.failed.iter().any(|f| f.starts_with("wine-pogue")) =>
+                parts.push(format!("{} is the newest", self.rt.wine_version().unwrap_or_else(|| "wine-pogue".into()))),
+            None => {}
+        }
+        parts.extend(a.failed.iter().map(|f| format!("couldn't check {f}")));
+        let mut text = parts.join("; ");
+        if let Some(c) = text.get(0..1) {
+            text = c.to_uppercase() + &text[1..] + ".";
+        }
+        self.check_result = Some(CheckResult {
+            text,
+            error: !a.failed.is_empty(),
+            pogue: a.pogue.filter(|_| !self.settings.auto_update_self),
+            wine: a.wine.filter(|_| !self.settings.auto_update_runtime),
+        });
+    }
+
     /// The latest wine-pogue and Pogue releases, in the background.
     fn start_checks(&mut self) {
         // a wine-pogue checkout built again since its runner was made: made again in the background, games starting on
@@ -671,8 +758,17 @@ impl Gui {
             let c = self.checks.lock().unwrap();
             (if self.checks_handled.0 { None } else { c.runtime.clone() }, if self.checks_handled.1 { None } else { c.gui.clone() })
         };
+        let asked = self.asked_check.is_some();
         if let Some(r) = rt_result {
             self.checks_handled.0 = true;
+            if let Some(a) = self.asked_check.as_mut() {
+                a.runtime = false;
+                match &r {
+                    Ok(rel) if !runtime::outdated(&self.settings, rel).is_empty() => a.wine = Some(rel.clone()),
+                    Ok(_) => {}
+                    Err(e) => a.failed.push(format!("wine-pogue ({e})")),
+                }
+            }
             match r {
                 Ok(rel) => {
                     let none = runtime::installed_kinds().is_empty();
@@ -699,10 +795,20 @@ impl Gui {
                 }
             }
         }
+        if let (Some(a), Some(r)) = (self.asked_check.as_mut(), &gui_result) {
+            a.gui = false;
+            match r {
+                Ok(Some(rel)) => a.pogue = Some(rel.clone()),
+                Ok(None) => {}
+                Err(e) => a.failed.push(format!("Pogue ({e})")),
+            }
+        }
         if let Some(Ok(Some(rel))) = gui_result {
             self.checks_handled.1 = true;
             if self.settings.auto_update_self {
                 self.update_self(rel);
+            } else if asked {
+                // Settings, open, offers it under its Check for updates button
             } else if self.settings.skipped_self_version.as_deref() != Some(rel.tag_name.as_str()) && self.dialog.is_none() {
                 self.dialog = Some(Dialog::SelfUpdate(rel));
             } else if self.dialog.is_some() {
@@ -711,6 +817,7 @@ impl Gui {
         } else if gui_result.is_some() {
             self.checks_handled.1 = true;
         }
+        self.report_asked_check();
     }
 
     /// Download a new Pogue; it restarts into it once no job is running.
@@ -1018,6 +1125,10 @@ impl Gui {
                 UiEvent::Exported(p) => {
                     self.banner_with(Level::Info, format!("Exported to {}: start it with start.sh, options are in game.conf.", p.display()),
                                      vec![("Open folder".into(), BannerAction::OpenFolder(p))]);
+                }
+                UiEvent::Renamed { name, title } => {
+                    self.state.renamed.insert(name, title);
+                    self.state.save();
                 }
                 UiEvent::ExportedAppx(p) => {
                     let dir = p.parent().map(Path::to_path_buf).unwrap_or_default();
@@ -1337,6 +1448,8 @@ impl Gui {
                 Pick::InstalledFolder(i) => rfd::FileDialog::new().set_title("Choose the installed game's folder (with AppxManifest.xml)").set_directory(i.prefix.join("drive_c")).pick_folder(),
                 Pick::ExportAppx { file_name, .. } => rfd::FileDialog::new().add_filter("App package", &["appx"]).set_title("Save the package as")
                     .set_directory(&home).set_file_name(file_name).save_file(),
+                Pick::SaveBundle { file_name, .. } => rfd::FileDialog::new().add_filter("Pogue bundle", &[crate::bundle::EXTENSION])
+                    .set_title("Save the games as a .pogue bundle").set_directory(&home).set_file_name(file_name).save_file(),
                 Pick::ExportFolder { .. } => rfd::FileDialog::new().set_title("Choose where to put the standalone copy (a folder named after the game is made in it)").set_directory(&home).pick_folder(),
                 Pick::WinInstaller => rfd::FileDialog::new().add_filter("Windows installers", &["exe", "EXE", "msi", "MSI"])
                     .set_title("Choose the game's installer").set_directory(&home).pick_file(),
@@ -1402,6 +1515,7 @@ impl Gui {
             },
             Pick::ExportFolder { id, saves, block_net } => self.export(&id, path, saves, block_net),
             Pick::ExportAppx { id, frameworks, .. } => self.export_appx(&id, path, frameworks),
+            Pick::SaveBundle { ids, .. } => self.export_bundle(&ids, path),
             Pick::WinInstaller => self.open_windows(path, Some(windows::WinKind::Installer)),
             Pick::WinProgram => self.open_windows(path, Some(windows::WinKind::Program)),
             Pick::WinFolder => {
@@ -1453,6 +1567,10 @@ impl Gui {
 
     /// Offer whatever was opened (a file, a folder, an ISO) for install.
     pub fn open_path(&mut self, p: PathBuf) {
+        if crate::bundle::is_bundle(&p) {
+            self.open_bundle(p);
+            return;
+        }
         if install::is_iso(&p) {
             let iso_path = p.clone();
             self.jobs.spawn(format!("Reading {}", p.file_name().unwrap_or_default().to_string_lossy()), move |ctx| {
@@ -1470,7 +1588,7 @@ impl Gui {
         let (path, is_file, info) = if p.is_file() {
             if !install::is_package_file(&p) && !install::is_encrypted_package(&p) {
                 self.banner(Level::Warning, format!("{name} isn't something Pogue installs: drop a package file (.appx, .msix, \
-                                                     .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), a game's folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."));
+                                                     .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."));
                 return;
             }
             let info = install::inspect_package_file(&p);
@@ -1819,6 +1937,10 @@ impl Gui {
         let mut rows = Vec::new();
         let mut rest = Vec::new();
         for p in paths {
+            if crate::bundle::is_bundle(&p) {
+                rest.push(p);
+                continue;
+            }
             match self.windows_row(&p) {
                 Some(r) => rows.push(r),
                 None => rest.push(p),

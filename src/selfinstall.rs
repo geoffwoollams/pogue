@@ -12,11 +12,12 @@ pub const APP_ID: &str = "pogue";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// The package types Pogue opens, with their file patterns. Package files are zip archives.
-pub const MIME_TYPES: [(&str, &str, &str); 4] = [
+pub const MIME_TYPES: [(&str, &str, &str); 5] = [
     ("application/vnd.ms-appx", "*.appx", "UWP app package"),
     ("application/x-msix", "*.msix", "MSIX app package"),
     ("application/x-appxbundle", "*.appxbundle", "UWP app bundle"),
     ("application/x-msixbundle", "*.msixbundle", "MSIX app bundle"),
+    ("application/x-pogue-bundle", "*.pogue", "Pogue game bundle"),
 ];
 
 /// The Windows program types the desktop opens with wine-pogue when it's the desktop's Wine (as Wine's own wine.desktop).

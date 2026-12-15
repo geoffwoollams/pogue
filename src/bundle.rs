@@ -1,0 +1,619 @@
+//! .pogue bundles: games copied from one computer's Pogue to another's, with their names, pictures, options and
+//! controller layouts, as they were set up. A bundle is a zip file:
+//!
+//! ```text
+//! pogue.json                 the manifest (Manifest): what is in it
+//! folders/<n>/...            a Windows, Windows 3.x or DOS game's folder (shared by the games of one folder)
+//! games/<id>/game.json       a Windows game's settings (wingames::WinGame), its paths relative to its folder
+//! games/<id>/icon.png        its pictures (cover.png, wide.png), as the library showed them
+//! store/<package>/package/   a Store app's package folder (with AppxManifest.xml)
+//! store/<package>/settings.env  its options (the settings file Pogue keeps for it)
+//! store/<package>/data/      its saves (its folder under AppData\Local\Packages)
+//! store/<package>/known.json what Pogue's list of games put in for it
+//! ```
+//!
+//! A game installed into a prefix (C:\Program Files\<Game>) goes back to the same place in Pogue's prefix on the other
+//! computer (Windows 3.x and DOS games: the one they share); a game in a folder of its own goes into ~/Games. Nothing
+//! is replaced there: a folder already taken gets a number. Only the game's own folder travels, not the rest of its
+//! prefix (the registry, other programs).
+use crate::apps::App;
+use crate::jobs::{Ctx, UiEvent};
+use crate::runtime::Runtime;
+use crate::wingames::{self, GameKind, Runner, WinGame};
+use crate::{paths, util};
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+use std::fs::File;
+use std::io::{Read, Write};
+use std::os::unix::fs::PermissionsExt;
+use std::path::{Component, Path, PathBuf};
+
+pub const EXTENSION: &str = "pogue";
+const MANIFEST: &str = "pogue.json";
+const FORMAT: u32 = 1;
+
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct Manifest {
+    pub format: u32,
+    /// The Pogue that made it ("Pogue 0.9.0").
+    pub made_by: String,
+    pub folders: Vec<Folder>,
+    pub games: Vec<Item>,
+}
+
+/// A game's folder.
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct Folder {
+    /// Where it is in the bundle ("folders/0/").
+    pub dir: String,
+    /// Its name (the folder made for it in ~/Games).
+    pub name: String,
+    /// Its place inside a prefix's C: drive ("Program Files/Game"), for a game installed in one.
+    pub drive_c: Option<String>,
+    pub size: u64,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct Item {
+    /// windows, win3x, dos or store.
+    pub kind: String,
+    pub title: String,
+    /// The game's id in the library it came from (a Store app's: its package name).
+    pub id: String,
+    /// Where it is in the bundle ("games/<id>/", "store/<package>/").
+    pub dir: String,
+    /// A Windows game's folder (an index in `folders`).
+    pub folder: Option<usize>,
+    /// A Store app's package name and version.
+    pub package: Option<String>,
+    pub version: Option<String>,
+    /// Bytes it takes (its folder's included).
+    pub size: u64,
+}
+
+impl Item {
+    pub fn kind_label(&self) -> &'static str {
+        match self.kind.as_str() {
+            "store" => "Store app",
+            "win3x" => "Windows 3.x game",
+            "dos" => "DOS game",
+            _ => "Windows game",
+        }
+    }
+}
+
+pub fn is_bundle(p: &Path) -> bool {
+    p.is_file() && p.extension().is_some_and(|e| e.eq_ignore_ascii_case(EXTENSION))
+}
+
+/// Can this game go in a bundle? Windows games Pogue set up and Store apps (not another launcher's games).
+pub fn can_bundle(a: &App) -> bool {
+    !a.broken() && (a.is_uwp() || a.other_source() == Some(crate::others::Source::Windows))
+}
+
+// ---------------------------------------------------------------------------------------------------------------- export
+
+/// The folder a Windows game's files are in: its install folder inside a prefix, or the folder its program is in
+/// (widened to hold its starting folder and CD images when they are beside it).
+fn game_root(g: &WinGame) -> PathBuf {
+    let root = g.install_dir();
+    if g.exe.starts_with(g.prefix.join("drive_c")) {
+        return root;
+    }
+    let mut root = root;
+    let near: Vec<PathBuf> = g.workdir.iter().cloned().chain(wingames::cd_images(g)).collect();
+    for p in near {
+        while !p.starts_with(&root) {
+            match root.parent() {
+                Some(up) => root = up.to_path_buf(),
+                None => break,
+            }
+        }
+    }
+    // never more than the game: not the home folder, ~/Games or the file system's top
+    let too_wide = |p: &Path| p.components().count() < 3 || p == paths::home() || p == paths::games_dir();
+    if too_wide(&root) { g.install_dir() } else { root }
+}
+
+/// A path relative to the game's folder, as text with / (None when it is outside).
+fn relative(p: &Path, root: &Path) -> Option<String> {
+    p.strip_prefix(root).ok().map(|r| r.to_string_lossy().to_string())
+}
+
+/// A game's settings as they go in the bundle: its paths relative to its folder, nothing of this computer's.
+fn portable(g: &WinGame, root: &Path) -> WinGame {
+    let mut p = g.clone();
+    p.exe = relative(&g.exe, root).map(PathBuf::from).unwrap_or_else(|| g.exe.file_name().map(PathBuf::from).unwrap_or_default());
+    p.workdir = g.workdir.as_ref().and_then(|w| relative(w, root)).map(PathBuf::from);
+    p.cd_image = g.cd_image.split(';').map(str::trim).filter(|s| !s.is_empty())
+        .filter_map(|c| relative(Path::new(c), root)).collect::<Vec<_>>().join(";");
+    p.prefix = PathBuf::new();
+    p.created_prefix = false;
+    p
+}
+
+/// Every file under a folder (links to files followed, links to folders left out), with its path in the folder.
+fn files_in(dir: &Path) -> Vec<(PathBuf, String)> {
+    let mut out = Vec::new();
+    fn walk(dir: &Path, rel: &str, out: &mut Vec<(PathBuf, String)>) {
+        let Ok(rd) = std::fs::read_dir(dir) else { return };
+        let mut entries: Vec<_> = rd.flatten().collect();
+        entries.sort_by_key(|e| e.file_name());
+        for e in entries {
+            let p = e.path();
+            let name = e.file_name().to_string_lossy().to_string();
+            let r = if rel.is_empty() { name } else { format!("{rel}/{name}") };
+            let Ok(meta) = std::fs::symlink_metadata(&p) else { continue };
+            if meta.is_dir() {
+                walk(&p, &r, out);
+            } else if meta.is_file() || (meta.file_type().is_symlink() && p.is_file()) {
+                out.push((p, r));
+            }
+        }
+    }
+    // the folder itself may be a link (C:\UWP\<package>)
+    let dir = std::fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf());
+    walk(&dir, "", &mut out);
+    out
+}
+
+fn size_of(files: &[(PathBuf, String)]) -> u64 {
+    files.iter().filter_map(|(p, _)| std::fs::metadata(p).ok()).map(|m| m.len()).sum()
+}
+
+/// What goes in the bundle: (file on disk or bytes, path in the bundle).
+enum Entry {
+    File(PathBuf),
+    Bytes(Vec<u8>),
+}
+
+/// The games' files and the manifest, before they are written.
+#[derive(Default)]
+struct Plan {
+    manifest: Manifest,
+    entries: Vec<(Entry, String)>,
+}
+
+impl Plan {
+    fn add_dir(&mut self, dir: &Path, into: &str) -> u64 {
+        let files = files_in(dir);
+        let size = size_of(&files);
+        for (p, r) in files {
+            self.entries.push((Entry::File(p), format!("{into}{r}")));
+        }
+        size
+    }
+    fn add_file(&mut self, p: &Path, into: String) -> u64 {
+        if !p.is_file() {
+            return 0;
+        }
+        let size = std::fs::metadata(p).map(|m| m.len()).unwrap_or(0);
+        self.entries.push((Entry::File(p.to_path_buf()), into));
+        size
+    }
+}
+
+/// The ids (library ids: "win:<id>", a Store app's package name) of the games to bundle, and the apps they are.
+fn plan(rt: &Runtime, apps: &[App]) -> Result<Plan, String> {
+    let mut plan = Plan::default();
+    let mut roots: Vec<PathBuf> = Vec::new();
+    let renamed = crate::settings::State::load().renamed;
+    for a in apps {
+        if let Some(id) = a.id().strip_prefix("win:") {
+            let g = wingames::load(id).ok_or_else(|| format!("{} isn't set up any more", a.title()))?;
+            if !g.exe.is_file() {
+                return Err(format!("{}'s program, {}, isn't there", g.title, g.exe.display()));
+            }
+            let root = game_root(&g);
+            let folder = match roots.iter().position(|r| *r == root) {
+                Some(i) => i,
+                None => {
+                    let i = roots.len();
+                    let dir = format!("folders/{i}/");
+                    let size = plan.add_dir(&root, &dir);
+                    let drive_c = root.strip_prefix(g.prefix.join("drive_c")).ok().map(|r| r.to_string_lossy().to_string());
+                    let name = root.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| util::slug(&g.title));
+                    plan.manifest.folders.push(Folder { dir, name, drive_c, size });
+                    roots.push(root.clone());
+                    i
+                }
+            };
+            let dir = format!("games/{}/", g.id);
+            let json = serde_json::to_vec_pretty(&portable(&g, &root)).map_err(|e| e.to_string())?;
+            plan.entries.push((Entry::Bytes(json), format!("{dir}game.json")));
+            let mut size = 0;
+            for (file, name) in [(g.icon(), "icon.png"), (g.cover(), "cover.png"), (g.wide(), "wide.png")] {
+                size += plan.add_file(&file, format!("{dir}{name}"));
+            }
+            let kind = match g.kind() {
+                GameKind::Dos => "dos",
+                GameKind::Win3x => "win3x",
+                GameKind::Windows => "windows",
+            };
+            plan.manifest.games.push(Item { kind: kind.into(), title: g.title.clone(), id: g.id.clone(), dir, folder: Some(folder),
+                                            size: size + plan.manifest.folders[folder].size, ..Default::default() });
+        } else if a.is_uwp() {
+            let dir = format!("store/{}/", a.name);
+            let pkg = std::fs::canonicalize(&a.app_dir).unwrap_or_else(|_| a.app_dir.clone());
+            if !pkg.join("AppxManifest.xml").is_file() && !pkg.join("appxmanifest.xml").is_file() {
+                return Err(format!("{}'s package folder ({}) has no AppxManifest.xml", a.title(), pkg.display()));
+            }
+            let mut size = plan.add_dir(&pkg, &format!("{dir}package/"));
+            size += plan.add_dir(&a.data_dir, &format!("{dir}data/"));
+            size += plan.add_file(&a.settings_file, format!("{dir}settings.env"));
+            if let Some(rec) = crate::knownapps::record_file(&a.name).filter(|p| p.is_file()) {
+                size += plan.add_file(&rec, format!("{dir}known.json"));
+            }
+            let _ = rt;
+            let title = renamed.get(&a.name).cloned().unwrap_or_else(|| a.title().to_string());
+            plan.manifest.games.push(Item { kind: "store".into(), title, id: a.name.clone(), dir,
+                                            package: Some(a.name.clone()), version: a.version.clone(), size, ..Default::default() });
+        }
+    }
+    plan.manifest.format = FORMAT;
+    plan.manifest.made_by = format!("Pogue {}", crate::selfinstall::VERSION);
+    Ok(plan)
+}
+
+/// Pack the games into a .pogue bundle at `dest`. Pictures and the like are stored as they are; the rest compressed.
+pub fn export(ctx: &Ctx, rt: &Runtime, apps: &[App], dest: &Path) -> Result<String, String> {
+    ctx.step("Gathering the games' files");
+    let plan = plan(rt, apps)?;
+    let total: u64 = plan.entries.iter().map(|(e, _)| match e {
+        Entry::File(p) => std::fs::metadata(p).map(|m| m.len()).unwrap_or(0),
+        Entry::Bytes(b) => b.len() as u64,
+    }).sum::<u64>().max(1);
+    let n = plan.manifest.games.len();
+    ctx.line(format!("{n} game{}, {}", if n == 1 { "" } else { "s" }, util::human_size(total)));
+    if let Some(free) = free_space(dest.parent().unwrap_or(Path::new("/"))) {
+        if free < total / 2 {
+            return Err(format!("there's only {} free where the bundle goes ({} of games to pack)", util::human_size(free), util::human_size(total)));
+        }
+    }
+    let tmp = dest.with_extension("pogue.part");
+    let r = (|| -> Result<(), String> {
+        let f = File::create(&tmp).map_err(|e| format!("{}: {e}", tmp.display()))?;
+        let mut z = zip::ZipWriter::new(std::io::BufWriter::new(f));
+        let opts = |mode: u32, deflate: bool| zip::write::SimpleFileOptions::default()
+            .compression_method(if deflate { zip::CompressionMethod::Deflated } else { zip::CompressionMethod::Stored })
+            .large_file(true).unix_permissions(mode);
+        let manifest = serde_json::to_vec_pretty(&plan.manifest).map_err(|e| e.to_string())?;
+        z.start_file(MANIFEST, opts(0o644, true)).map_err(|e| e.to_string())?;
+        z.write_all(&manifest).map_err(|e| e.to_string())?;
+        ctx.step("Packing");
+        let mut done = 0u64;
+        let mut buf = vec![0u8; 1 << 20];
+        for (entry, name) in &plan.entries {
+            match entry {
+                Entry::Bytes(b) => {
+                    z.start_file(name, opts(0o644, true)).map_err(|e| e.to_string())?;
+                    z.write_all(b).map_err(|e| e.to_string())?;
+                }
+                Entry::File(p) => {
+                    let mut f = File::open(p).map_err(|e| format!("{}: {e}", p.display()))?;
+                    let meta = f.metadata().map_err(|e| format!("{}: {e}", p.display()))?;
+                    let mut o = opts(meta.permissions().mode() & 0o777, compressible(p));
+                    if let Some(t) = meta.modified().ok().and_then(zip_time) {
+                        o = o.last_modified_time(t);
+                    }
+                    z.start_file(name, o).map_err(|e| e.to_string())?;
+                    loop {
+                        let k = f.read(&mut buf).map_err(|e| format!("{}: {e}", p.display()))?;
+                        if k == 0 {
+                            break;
+                        }
+                        z.write_all(&buf[..k]).map_err(|e| format!("{}: {e}", tmp.display()))?;
+                        done += k as u64;
+                        ctx.progress(Some(done as f32 / total as f32));
+                    }
+                }
+            }
+        }
+        let w = z.finish().map_err(|e| e.to_string())?;
+        w.into_inner().map_err(|e| e.to_string())?.sync_all().map_err(|e| e.to_string())?;
+        std::fs::rename(&tmp, dest).map_err(|e| format!("{}: {e}", dest.display()))
+    })();
+    if r.is_err() {
+        let _ = std::fs::remove_file(&tmp);
+    }
+    r?;
+    let size = std::fs::metadata(dest).map(|m| m.len()).unwrap_or(0);
+    Ok(format!("Saved {} ({}, {n} game{})", dest.display(), util::human_size(size), if n == 1 { "" } else { "s" }))
+}
+
+/// A file's time as a zip keeps it (local time, to two seconds; none before 1980).
+fn zip_time(t: std::time::SystemTime) -> Option<zip::DateTime> {
+    let secs = t.duration_since(std::time::UNIX_EPOCH).ok()?.as_secs() as libc::time_t;
+    let mut tm: libc::tm = unsafe { std::mem::zeroed() };
+    if unsafe { libc::localtime_r(&secs, &mut tm) }.is_null() {
+        return None;
+    }
+    zip::DateTime::from_date_and_time((tm.tm_year + 1900) as u16, (tm.tm_mon + 1) as u8, tm.tm_mday as u8,
+                                      tm.tm_hour as u8, tm.tm_min as u8, tm.tm_sec.min(59) as u8).ok()
+}
+
+/// A zip time as a file's (local time).
+fn file_time(d: zip::DateTime) -> Option<std::time::SystemTime> {
+    let mut tm: libc::tm = unsafe { std::mem::zeroed() };
+    tm.tm_year = d.year() as i32 - 1900;
+    tm.tm_mon = d.month() as i32 - 1;
+    tm.tm_mday = d.day() as i32;
+    tm.tm_hour = d.hour() as i32;
+    tm.tm_min = d.minute() as i32;
+    tm.tm_sec = d.second() as i32;
+    tm.tm_isdst = -1;
+    let secs = unsafe { libc::mktime(&mut tm) };
+    (secs > 0).then(|| std::time::UNIX_EPOCH + std::time::Duration::from_secs(secs as u64))
+}
+
+/// Files already compressed (pictures, sound, video, archives) are stored, not compressed again.
+fn compressible(p: &Path) -> bool {
+    let ext = p.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+    !matches!(ext.as_str(), "png" | "jpg" | "jpeg" | "ogg" | "mp3" | "mp4" | "webm" | "wmv" | "bik" | "bk2" | "zip" | "7z" | "rar"
+                            | "gz" | "xz" | "cab" | "pak" | "appx" | "msix" | "xnb" | "wma" | "m4a" | "opus" | "flac")
+}
+
+fn free_space(p: &Path) -> Option<u64> {
+    let c = std::ffi::CString::new(p.to_string_lossy().as_bytes()).ok()?;
+    let mut s: libc::statvfs = unsafe { std::mem::zeroed() };
+    (unsafe { libc::statvfs(c.as_ptr(), &mut s) } == 0).then(|| s.f_bavail as u64 * s.f_frsize as u64)
+}
+
+// ---------------------------------------------------------------------------------------------------------------- import
+
+/// What a bundle holds, from its manifest.
+pub fn read(path: &Path) -> Result<Manifest, String> {
+    let f = File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let mut z = zip::ZipArchive::new(f).map_err(|_| format!("{} isn't a Pogue bundle", path.display()))?;
+    let mut text = String::new();
+    z.by_name(MANIFEST).map_err(|_| format!("{} isn't a Pogue bundle (it has no {MANIFEST})", path.display()))?
+        .read_to_string(&mut text).map_err(|e| e.to_string())?;
+    let m: Manifest = serde_json::from_str(&text).map_err(|e| format!("{}'s {MANIFEST} can't be read: {e}", path.display()))?;
+    if m.format > FORMAT {
+        return Err(format!("{} was made by a newer Pogue ({}): update Pogue to open it", path.display(), m.made_by));
+    }
+    Ok(m)
+}
+
+/// A folder that isn't there yet: `want`, else "<want> (2)" and so on.
+fn free_folder(want: PathBuf) -> PathBuf {
+    let taken = |p: &Path| p.symlink_metadata().is_ok() && std::fs::read_dir(p).map(|mut d| d.next().is_some()).unwrap_or(true);
+    if !taken(&want) {
+        return want;
+    }
+    let name = want.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    (2..).map(|n| want.with_file_name(format!("{name} ({n})"))).find(|p| !taken(p)).unwrap()
+}
+
+/// A path inside the bundle, safe to put under a folder (no "..", no absolute path).
+fn safe_relative(name: &str) -> Option<PathBuf> {
+    let p = Path::new(name);
+    p.components().all(|c| matches!(c, Component::Normal(_))).then(|| p.to_path_buf())
+}
+
+/// Unpack everything under `prefix` in the bundle into `dest`.
+fn unpack(ctx: &Ctx, z: &mut zip::ZipArchive<File>, prefix: &str, dest: &Path, done: &mut u64, total: u64) -> Result<(), String> {
+    std::fs::create_dir_all(dest).map_err(|e| format!("{}: {e}", dest.display()))?;
+    let mut buf = vec![0u8; 1 << 20];
+    for i in 0..z.len() {
+        let mut f = z.by_index(i).map_err(|e| e.to_string())?;
+        let Some(rel) = f.name().strip_prefix(prefix).and_then(safe_relative) else { continue };
+        if rel.as_os_str().is_empty() {
+            continue;
+        }
+        let out = dest.join(&rel);
+        if f.is_dir() {
+            std::fs::create_dir_all(&out).map_err(|e| format!("{}: {e}", out.display()))?;
+            continue;
+        }
+        if let Some(d) = out.parent() {
+            std::fs::create_dir_all(d).map_err(|e| format!("{}: {e}", d.display()))?;
+        }
+        let mode = f.unix_mode().map(|m| m & 0o777).unwrap_or(0o644) | 0o600;
+        let time = f.last_modified().and_then(file_time);
+        let mut w = File::create(&out).map_err(|e| format!("{}: {e}", out.display()))?;
+        loop {
+            let k = f.read(&mut buf).map_err(|e| format!("{}: {e}", f.name()))?;
+            if k == 0 {
+                break;
+            }
+            w.write_all(&buf[..k]).map_err(|e| format!("{}: {e}", out.display()))?;
+            *done += k as u64;
+            ctx.progress(Some(*done as f32 / total.max(1) as f32));
+        }
+        if let Some(t) = time {
+            let _ = w.set_modified(t);
+        }
+        let _ = std::fs::set_permissions(&out, std::fs::Permissions::from_mode(mode));
+    }
+    Ok(())
+}
+
+fn read_entry(z: &mut zip::ZipArchive<File>, name: &str) -> Option<Vec<u8>> {
+    let mut f = z.by_name(name).ok()?;
+    let mut v = Vec::new();
+    f.read_to_end(&mut v).ok()?;
+    Some(v)
+}
+
+/// What to import: the bundle's games by their `id`, with the name each is to have.
+pub struct Import {
+    pub path: PathBuf,
+    pub games: Vec<(String, String)>,
+    pub launcher: bool,
+    /// Store apps already set up here (by package name): left out.
+    pub set_up: Vec<String>,
+}
+
+/// Set the chosen games of a bundle up here.
+pub fn import(ctx: &Ctx, rt: &Runtime, req: Import) -> Result<String, String> {
+    let m = read(&req.path)?;
+    let f = File::open(&req.path).map_err(|e| format!("{}: {e}", req.path.display()))?;
+    let mut z = zip::ZipArchive::new(f).map_err(|e| e.to_string())?;
+    let chosen: Vec<(&Item, &String)> = req.games.iter()
+        .filter_map(|(id, title)| m.games.iter().find(|g| &g.id == id).map(|g| (g, title))).collect();
+    let total: u64 = chosen.iter().map(|(g, _)| g.size).sum();
+    let mut done = 0u64;
+    // a folder several games share is unpacked once
+    let mut unpacked: BTreeMap<usize, PathBuf> = BTreeMap::new();
+    let mut added = Vec::new();
+    let mut select = None;
+    for (item, title) in chosen {
+        if item.kind == "store" {
+            let name = item.package.clone().unwrap_or_else(|| item.id.clone());
+            if req.set_up.iter().any(|n| n.eq_ignore_ascii_case(&name)) {
+                ctx.warning(format!("{title} is set up here already: left as it is"));
+                continue;
+            }
+            ctx.step(format!("Unpacking {title}"));
+            let version = item.version.clone().unwrap_or_else(|| "0".into());
+            let pkg = free_folder(paths::games_dir().join(util::slug(title)).join(format!("{name}_{version}")));
+            unpack(ctx, &mut z, &format!("{}package/", item.dir), &pkg, &mut done, total)?;
+            crate::install::setup(ctx, rt, &pkg, &name, None, None, req.launcher, None)?;
+            // its options, saves and what the list put in, as they were
+            let app = crate::apps::load(rt).unwrap_or_default().into_iter().find(|a| a.name == name && a.slot.is_none() && a.error.is_none());
+            if let Some(app) = app {
+                if let Some(env) = read_entry(&mut z, &format!("{}settings.env", item.dir)) {
+                    if let Some(d) = app.settings_file.parent() {
+                        let _ = std::fs::create_dir_all(d);
+                    }
+                    util::write_atomic(&app.settings_file, &env).map_err(|e| format!("{}: {e}", app.settings_file.display()))?;
+                }
+                if let Some(rec) = read_entry(&mut z, &format!("{}known.json", item.dir)) {
+                    if let Some(p) = crate::knownapps::record_file(&name) {
+                        let _ = std::fs::create_dir_all(p.parent().unwrap_or(Path::new("/")));
+                        let _ = util::write_atomic(&p, &rec);
+                    }
+                }
+                if !app.data_dir.as_os_str().is_empty() {
+                    ctx.step(format!("Putting back {title}'s saves"));
+                    let data = std::fs::canonicalize(&app.data_dir).unwrap_or(app.data_dir.clone());
+                    unpack(ctx, &mut z, &format!("{}data/", item.dir), &data, &mut done, total)?;
+                }
+                if *title != app.title() {
+                    ctx.ui(UiEvent::Renamed { name: name.clone(), title: title.clone() });
+                }
+                select = Some(app.id());
+            }
+            added.push(title.clone());
+            continue;
+        }
+        // a Windows, Windows 3.x or DOS game
+        let json = read_entry(&mut z, &format!("{}game.json", item.dir)).ok_or_else(|| format!("{title}'s settings aren't in the bundle"))?;
+        let mut g: WinGame = serde_json::from_slice(&json).map_err(|e| format!("{title}'s settings can't be read: {e}"))?;
+        let retro = matches!(g.kind, Some(GameKind::Dos | GameKind::Win3x));
+        let prefix = if retro { paths::retro_prefix() } else { paths::default_prefix() };
+        let fi = item.folder.ok_or_else(|| format!("{title} has no folder in the bundle"))?;
+        let folder = m.folders.get(fi).ok_or_else(|| format!("{title}'s folder isn't in the bundle"))?;
+        let root = match unpacked.get(&fi) {
+            Some(r) => r.clone(),
+            None => {
+                let want = match folder.drive_c.as_deref().and_then(safe_relative) {
+                    Some(rel) => prefix.join("drive_c").join(rel),
+                    None => paths::games_dir().join(safe_relative(&folder.name).unwrap_or_else(|| PathBuf::from(util::slug(title)))),
+                };
+                let root = free_folder(want);
+                if g.runner == Runner::WinePogue || wingames::umu().is_none() {
+                    wingames::ensure_prefix(ctx, rt, &prefix, Runner::WinePogue)?;
+                }
+                ctx.step(format!("Unpacking {title} into {}", root.display()));
+                unpack(ctx, &mut z, &folder.dir, &root, &mut done, total)?;
+                unpacked.insert(fi, root.clone());
+                root
+            }
+        };
+        g.id = wingames::new_id(title);
+        g.title = title.clone();
+        g.exe = root.join(&g.exe);
+        g.workdir = g.workdir.take().map(|w| root.join(w));
+        g.cd_image = g.cd_image.split(';').map(str::trim).filter(|s| !s.is_empty())
+            .map(|c| root.join(c).to_string_lossy().to_string()).collect::<Vec<_>>().join(";");
+        g.prefix = prefix.clone();
+        g.created_prefix = false;
+        if g.runner == Runner::Umu && wingames::umu().is_none() {
+            ctx.warning(format!("{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"));
+            g.runner = Runner::WinePogue;
+        }
+        g.exe_hash = None;
+        if !g.exe.is_file() {
+            return Err(format!("{title}'s program isn't in the bundle ({})", g.exe.display()));
+        }
+        // the list's pictures and options where the game has none of its own, then the pictures it came with
+        crate::knownapps::update_game(&crate::knownapps::load(), &mut g);
+        let mut pictures = false;
+        for (name, file) in [("icon.png", g.icon()), ("cover.png", g.cover()), ("wide.png", g.wide())] {
+            if let Some(png) = read_entry(&mut z, &format!("{}{name}", item.dir)) {
+                util::write_atomic(&file, &png).map_err(|e| format!("{}: {e}", file.display()))?;
+                pictures |= name == "icon.png";
+            }
+        }
+        if !pictures {
+            let _ = wingames::save_icon(rt, &g.exe, &g.icon());
+        }
+        g.save()?;
+        if req.launcher {
+            let icon = g.icon();
+            if let Err(e) = crate::others::write_launcher(&format!("win:{}", g.id), &g.title, icon.is_file().then_some(icon.as_path())) {
+                ctx.warning(format!("no menu launcher: {e}"));
+            }
+        }
+        select = Some(format!("win:{}", g.id));
+        added.push(title.clone());
+    }
+    ctx.ui(UiEvent::RefreshApps { select });
+    match added.len() {
+        0 => Err("nothing was added".into()),
+        1 => Ok(format!("{} is in the library", added[0])),
+        n => Ok(format!("{n} games are in the library: {}", added.join(", "))),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn paths_travel_relative() {
+        let g = WinGame { id: "stunts".into(), title: "Stunts".into(), exe: "/home/x/Games/Stunts/bin/STUNTS.EXE".into(),
+                          workdir: Some("/home/x/Games/Stunts".into()), cd_image: "/home/x/Games/Stunts/cd.cue".into(),
+                          prefix: "/home/x/.local/share/pogue/prefixes/retro".into(), created_prefix: true, ..Default::default() };
+        let root = game_root(&g);
+        assert_eq!(root, PathBuf::from("/home/x/Games/Stunts"));
+        let p = portable(&g, &root);
+        assert_eq!(p.exe, PathBuf::from("bin/STUNTS.EXE"));
+        assert_eq!(p.workdir, Some(PathBuf::from("")));
+        assert_eq!(p.cd_image, "cd.cue");
+        assert_eq!(p.prefix, PathBuf::new());
+        // installed in a prefix: its folder there
+        let g = WinGame { exe: "/p/drive_c/Program Files/Game/Bin/game.exe".into(), prefix: "/p".into(), ..Default::default() };
+        assert_eq!(game_root(&g), PathBuf::from("/p/drive_c/Program Files/Game"));
+    }
+
+    #[test]
+    fn unsafe_names_are_refused() {
+        assert!(safe_relative("a/b.txt").is_some());
+        assert!(safe_relative("../x").is_none());
+        assert!(safe_relative("/etc/passwd").is_none());
+        assert!(safe_relative("a/../../x").is_none());
+    }
+
+    #[test]
+    fn bundles_round_trip() {
+        let tmp = std::env::temp_dir().join(format!("pogue-bundle-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&tmp);
+        let src = tmp.join("src/Game");
+        std::fs::create_dir_all(src.join("sub")).unwrap();
+        std::fs::write(src.join("GAME.EXE"), b"MZ").unwrap();
+        std::fs::write(src.join("sub/data.png"), b"png").unwrap();
+        let mut plan = Plan::default();
+        plan.add_dir(&src, "folders/0/");
+        let names: Vec<&str> = plan.entries.iter().map(|(_, n)| n.as_str()).collect();
+        assert_eq!(names, ["folders/0/GAME.EXE", "folders/0/sub/data.png"]);
+        assert_eq!(free_folder(src.clone()), tmp.join("src/Game (2)"));
+        assert_eq!(free_folder(tmp.join("src/Other")), tmp.join("src/Other"));
+        let _ = std::fs::remove_dir_all(&tmp);
+    }
+}

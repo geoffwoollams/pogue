@@ -54,6 +54,9 @@ pub struct Catalogue {
     /// When it was fetched (seconds since 1970).
     #[serde(default)]
     pub fetched: u64,
+    /// From Pogue's list of games (knownapps.json), the Store not answering.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub from_list: bool,
 }
 
 impl Catalogue {
@@ -85,6 +88,11 @@ pub fn cache_file(name: &str) -> PathBuf {
 /// The cached catalogue of a package, if it was fetched before.
 pub fn cached(name: &str) -> Option<Catalogue> {
     serde_json::from_slice(&std::fs::read(cache_file(name)).ok()?).ok()
+}
+
+/// Has the Store's own catalogue of the package been fetched (not only the list's)?
+fn store_cached(name: &str) -> bool {
+    cached(name).is_some_and(|c| !c.from_list) || (cache_file(name).exists() && cached(name).is_none())
 }
 
 /// What a fetch runs: the game's executable in its prefix, and the Store ID wine-pogue's conf or defaults give it.
@@ -149,6 +157,25 @@ pub fn runner_lists_dlc(rt: &Runtime) -> bool {
 /// Ask the catalogue through the runner (`wine Game.exe --list-dlc --json`: Wine prints the list and exits without
 /// starting the game) and cache what it says.
 pub fn fetch(rt: &Runtime, name: &str, target: &Target) -> Result<Catalogue, String> {
+    fetch_store(rt, name, target).or_else(|e| {
+        // the Store didn't answer: the add-ons Pogue's list of games keeps for it, if it keeps any, cached like the
+        // Store's (marked from_list: the background asks the Store again once a day has passed)
+        let cat = crate::knownapps::addons_for(name).ok_or(e)?;
+        let _ = save(name, &cat);
+        Ok(cat)
+    })
+}
+
+fn save(name: &str, cat: &Catalogue) -> Result<(), String> {
+    let file = cache_file(name);
+    if let Some(dir) = file.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    crate::util::write_atomic(&file, serde_json::to_string_pretty(cat).unwrap_or_default().as_bytes())
+        .map_err(|e| format!("{}: {e}", file.display()))
+}
+
+fn fetch_store(rt: &Runtime, name: &str, target: &Target) -> Result<Catalogue, String> {
     if !runner_lists_dlc(rt) {
         return Err("this runner can't list add-ons yet: update it to the newest wine-pogue".into());
     }
@@ -179,13 +206,8 @@ pub fn fetch(rt: &Runtime, name: &str, target: &Target) -> Result<Catalogue, Str
         format!("the Store's add-on list couldn't be read: {e}")
     })?;
     cat.fetched = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
-    let file = cache_file(name);
-    if let Some(dir) = file.parent() {
-        let _ = std::fs::create_dir_all(dir);
-    }
     let _ = std::fs::remove_file(failed_file(name));
-    crate::util::write_atomic(&file, serde_json::to_string_pretty(&cat).unwrap_or_default().as_bytes())
-        .map_err(|e| format!("{}: {e}", file.display()))?;
+    save(name, &cat)?;
     Ok(cat)
 }
 
@@ -253,7 +275,7 @@ impl Store {
     /// button does that. A fetch that failed waits a day.
     pub fn prefetch(&self, rt: &Runtime, apps: &[crate::apps::App], ctx: &eframe::egui::Context) {
         let todo: Vec<crate::apps::App> = apps.iter()
-            .filter(|a| a.is_uwp() && !a.broken() && !cache_file(&a.name).exists() && !failed_recently(&a.name))
+            .filter(|a| a.is_uwp() && !a.broken() && !store_cached(&a.name) && !failed_recently(&a.name))
             .cloned().collect();
         if todo.is_empty() || !runner_lists_dlc(rt) {
             return;
@@ -281,7 +303,7 @@ impl Store {
                 p.queue.remove(0)
             };
             // fetched meanwhile (the add-ons were opened, or a launch did it)
-            if cache_file(&app.name).exists() {
+            if store_cached(&app.name) {
                 continue;
             }
             {
@@ -302,20 +324,23 @@ impl Store {
 
     /// Fetch the package's catalogue again, in the background.
     pub fn refresh(&self, rt: &Runtime, name: &str, target: Target, ctx: &eframe::egui::Context) {
-        {
+        let shown = {
             let mut map = self.0.lock().unwrap();
             let shown = match map.get(name) {
                 Some(State::Fetching(_)) => return,
                 Some(State::Ready(c)) => Some(c.clone()),
                 _ => cached(name),
             };
-            map.insert(name.to_string(), State::Fetching(shown));
-        }
+            map.insert(name.to_string(), State::Fetching(shown.clone()));
+            shown
+        };
         let (me, rt, name, ctx) = (self.clone(), rt.clone(), name.to_string(), ctx.clone());
         std::thread::spawn(move || {
-            let state = match fetch(&rt, &name, &target) {
-                Ok(c) => State::Ready(c),
-                Err(e) => State::Failed(e),
+            // a failed refresh keeps showing what was fetched before
+            let state = match (fetch(&rt, &name, &target), shown) {
+                (Ok(c), _) => State::Ready(c),
+                (Err(_), Some(c)) => State::Ready(c),
+                (Err(e), None) => State::Failed(e),
             };
             me.0.lock().unwrap().insert(name, state);
             ctx.request_repaint();
@@ -333,7 +358,7 @@ mod tests {
     }
 
     fn cat() -> Catalogue {
-        Catalogue { store_id: "9APP".into(), fetched: 0, addons: vec![
+        Catalogue { store_id: "9APP".into(), fetched: 0, from_list: false, addons: vec![
             addon("9FREE", "Free One", "Durable", Some(0.0)),
             addon("9COIN", "Coins", "Consumable", Some(0.0)),
             addon("9PAID", "Paid One", "Durable", Some(5.99)),

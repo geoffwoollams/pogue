@@ -78,6 +78,10 @@ pub struct Entry {
     /// Shown in the game's sidebar.
     pub notes: Vec<Note>,
     pub options: Map<String, Value>,
+    /// A Store app's Store ID (9WZDNCRFHVNP), and its free add-ons as the Microsoft Store's catalogue listed them: used when
+    /// the Store can't be asked (offline, an old package it no longer knows, or its servers gone).
+    pub store_id: Option<String>,
+    pub addons: Vec<crate::dlc::Addon>,
 }
 
 #[derive(Deserialize, Debug, Clone, PartialEq)]
@@ -589,6 +593,11 @@ fn uwp_record(name: &str) -> PathBuf {
     uwp_dir().join(format!("{}.json", util::slug(name)))
 }
 
+/// Where what the list put in for a Store app is recorded (a .pogue bundle carries it).
+pub fn record_file(name: &str) -> Option<PathBuf> {
+    Some(uwp_record(name))
+}
+
 fn load_record(name: &str) -> Option<Known> {
     serde_json::from_slice(&std::fs::read(uwp_record(name)).ok()?).ok()
 }
@@ -802,10 +811,25 @@ pub fn entry_for(what: &str) -> Result<String, String> {
     serde_json::to_string_pretty(&Value::Object(e)).map_err(|e| e.to_string())
 }
 
+/// The add-ons the list keeps for a Store app, as a catalogue (`from_list`), if it keeps any.
+pub fn addons_for(name: &str) -> Option<crate::dlc::Catalogue> {
+    let db = load();
+    let e = db.find_package(name, None)?;
+    if e.addons.is_empty() {
+        return None;
+    }
+    // only free ones belong in the list; one marked otherwise is left out (Wine can't check a purchase)
+    let addons: Vec<crate::dlc::Addon> = e.addons.iter().filter(|a| a.free && a.reportable()).cloned().collect();
+    if addons.is_empty() {
+        return None;
+    }
+    Some(crate::dlc::Catalogue { store_id: e.store_id.clone().unwrap_or_default(), addons, fetched: 0, from_list: true })
+}
+
 /// `pogue --known-games`: every game set up here as the list's editor imports it (tools/known-editor), as JSON: for
 /// each, its kind, name (`title_auto`: one Pogue made up from its program), the options it sets as the list writes them, the entry it matched (`known`), and what finds it
 /// in the list: a Windows game's program (`exe`, `sha256`) and the icon the player chose (`icon`, a path), a Store app's
-/// package name and family.
+/// package name and family, and the add-ons the Microsoft Store listed for it (`store_id`, `addons`).
 pub fn games_for_list(rt: &Runtime) -> String {
     let mut out = Vec::new();
     for mut g in wingames::load_all() {
@@ -837,6 +861,16 @@ pub fn games_for_list(rt: &Runtime) -> String {
             }
             if let Some(k) = load_record(&a.name) {
                 e["known"] = Value::String(k.id);
+            }
+            // the free add-ons the Store listed (the ones a game gets; not those that came from the list itself)
+            if let Some(c) = crate::dlc::cached(&a.name).filter(|c| !c.from_list) {
+                let free: Vec<&crate::dlc::Addon> = c.addons.iter().filter(|a| a.free && a.reportable()).collect();
+                if !free.is_empty() {
+                    if !c.store_id.is_empty() {
+                        e["store_id"] = Value::String(c.store_id.clone());
+                    }
+                    e["addons"] = serde_json::to_value(&free).unwrap_or_default();
+                }
             }
             out.push(e);
         }

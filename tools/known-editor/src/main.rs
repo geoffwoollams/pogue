@@ -874,6 +874,35 @@ impl Editor {
                         }
                     });
                 });
+                // the free add-ons the Store listed, imported from Pogue: what a game gets when the Store can't be asked
+                let mut addons = e.get("addons").and_then(Value::as_array).cloned().unwrap_or_default();
+                if !addons.is_empty() {
+                    ui.add_space(6.0);
+                    ui.heading("Free add-ons");
+                    ui.label(RichText::new(format!("Turned on in the game when the Microsoft Store can't list them (Store ID {}). Imported from Pogue.",
+                                                   Some(str_of(e, "store_id")).filter(|s| !s.is_empty()).unwrap_or_else(|| "unknown".into()))).weak().small());
+                    let mut remove = None;
+                    for (j, a) in addons.iter().enumerate() {
+                        ui.horizontal(|ui| {
+                            ui.label(str_of(a, "title"));
+                            ui.monospace(RichText::new(str_of(a, "store_id")).weak());
+                            if ui.button("✖").clicked() {
+                                remove = Some(j);
+                            }
+                        });
+                    }
+                    if let Some(j) = remove {
+                        addons.remove(j);
+                        if let Value::Object(m) = e {
+                            if addons.is_empty() {
+                                m.remove("addons");
+                                m.remove("store_id");
+                            } else {
+                                m.insert("addons".into(), Value::Array(addons));
+                            }
+                        }
+                    }
+                }
             } else {
                 ui.heading("Releases (the program's SHA-256)");
                 ui.label(RichText::new("One per release of the game whose program differs (shareware, registered, 1.0, 1.1, GOG …): each is found by it.").weak().small());
