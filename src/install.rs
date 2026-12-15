@@ -21,8 +21,8 @@ pub fn is_gdk_package(p: &Path) -> bool {
 pub const GDK_PACKAGE_MESSAGE: &str = "This is a GDK game's package (.msixvc), which is encrypted: only Windows can unpack it. \
     Install it on Windows (in PowerShell: Add-AppxPackage -Path <file>.msixvc), disconnect the network (online, the Xbox \
     app updates it to the newest version), start it once, and add its installed folder instead, \
-    copied with wine-pogue's gdk-export.ps1 (it copies the game from inside its package, where Windows decrypts it, \
-    and writes a zip to add here): https://github.com/geoffwoollams/wine-pogue/blob/main/scripts/gdk-export.ps1";
+    copied with Bedrock Downloader's gdk-export.ps1 (it copies the game from inside its package, where Windows decrypts \
+    it, and writes a zip to add here): https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1";
 /// A disc image: an .iso, or a CD's .cue/.bin.
 pub fn is_iso(p: &Path) -> bool {
     crate::disc::is_disc_image(p)
@@ -121,8 +121,8 @@ pub fn gdk_content_dir(dir: &Path) -> Option<PathBuf> {
 
 pub const GDK_ENCRYPTED_MESSAGE: &str = "The game's files are still encrypted: Windows keeps GDK games encrypted on the \
     drive and decrypts them only for the game itself, so a copy made with Explorer or from outside Windows (a live Linux \
-    system, or the drive opened in Linux) can't run. Copy it on Windows with wine-pogue's gdk-export.ps1, which copies \
-    it from inside the game's package: https://github.com/geoffwoollams/wine-pogue/blob/main/scripts/gdk-export.ps1";
+    system, or the drive opened in Linux) can't run. Copy it on Windows with Bedrock Downloader's \
+    gdk-export.ps1, which copies it from inside the game's package: https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1";
 
 /// Whether an installed GDK game's files are still encrypted as Windows stores them (copied from outside Windows): its
 /// program, or a DLL beside it, doesn't start as Windows programs do.
