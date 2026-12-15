@@ -20,7 +20,8 @@ pub fn is_gdk_package(p: &Path) -> bool {
 }
 pub const GDK_PACKAGE_MESSAGE: &str = "This is a GDK game's package (.msixvc), which is encrypted: only Windows can unpack it. \
     Install it on Windows (in PowerShell: Add-AppxPackage -Path <file>.msixvc) and add its installed folder instead, \
-    C:\\XboxGames\\<game>\\Content (the one with MicrosoftGame.config).";
+    C:\\XboxGames\\<game>\\Content (the one with MicrosoftGame.config). If Windows won't let you copy its files, copy the \
+    folder from a live Linux USB stick.";
 /// A disc image: an .iso, or a CD's .cue/.bin.
 pub fn is_iso(p: &Path) -> bool {
     crate::disc::is_disc_image(p)
@@ -106,10 +107,24 @@ pub fn is_gdk_folder(dir: &Path) -> bool {
     file_any_case(dir, "MicrosoftGame.config").is_some()
 }
 
+/// Package names as Pogue and wine-pogue spell them. A GDK game's MicrosoftGame.config may write its name in capitals
+/// (Minecraft's MICROSOFT.MINECRAFTUWP); Windows doesn't tell them apart, but folders and settings files here do.
+const KNOWN_PACKAGE_NAMES: &[&str] = &["Microsoft.MinecraftUWP"];
+
+/// `name` as Pogue spells the package (the names above, the built-in fixes', the known-games list's), else as given.
+pub fn canonical_package_name(name: &str) -> String {
+    let builtin = KNOWN_PACKAGE_NAMES.iter().chain(crate::export::builtin_conf_names()).map(|n| n.to_string());
+    if let Some(n) = builtin.into_iter().find(|n| n.eq_ignore_ascii_case(name)) {
+        return n;
+    }
+    crate::knownapps::load().apps.iter().flat_map(|e| e.package.iter()).map(|p| p.trim())
+        .find(|p| p.eq_ignore_ascii_case(name) && !p.contains('_')).map(String::from).unwrap_or_else(|| name.to_string())
+}
+
 /// What a GDK game's MicrosoftGame.config says.
 pub fn info_from_gdk_config(xml: &str) -> Option<PackageInfo> {
     let xml = &crate::manifest::strip_comments(xml);
-    let name = util::xml_attr(xml, "Identity", "Name")?;
+    let name = canonical_package_name(&util::xml_attr(xml, "Identity", "Name")?);
     let version = util::xml_attr(xml, "Identity", "Version").unwrap_or_else(|| "1.0.0.0".into());
     let display_name = util::xml_attr(xml, "ShellVisuals", "DefaultDisplayName").filter(|d| !d.starts_with("ms-resource:"))
         .unwrap_or_else(|| name.clone());
@@ -467,6 +482,8 @@ mod tests {
             <ShellVisuals DefaultDisplayName="Minecraft for Windows" PublisherDisplayName="Microsoft Studios"/></Game>"#).unwrap();
         std::fs::write(dir.join("appxmanifest.xml"), "<Package/>").unwrap();
         assert!(is_gdk_folder(&dir) && is_bundle_folder(&dir));
+        assert_eq!(canonical_package_name("MICROSOFT.MINECRAFTUWP"), "Microsoft.MinecraftUWP");
+        assert_eq!(canonical_package_name("Some.Other"), "Some.Other");
         let i = inspect_bundle_folder(&dir).unwrap();
         assert_eq!((i.name.as_str(), i.version.as_str(), i.display_name.as_str()), ("Microsoft.MinecraftUWP", "1.26.3301.0", "Minecraft for Windows"));
         assert!(inspect_folder(&dir).is_some());
