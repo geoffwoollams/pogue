@@ -19,7 +19,8 @@ pub fn is_gdk_package(p: &Path) -> bool {
     p.extension().map(|e| matches!(e.to_string_lossy().to_lowercase().as_str(), "msixvc" | "xvc")).unwrap_or(false)
 }
 pub const GDK_PACKAGE_MESSAGE: &str = "This is a GDK game's package (.msixvc), which is encrypted: only Windows can unpack it. \
-    Install it on Windows (in PowerShell: Add-AppxPackage -Path <file>.msixvc) and add its installed folder instead, \
+    Install it on Windows (in PowerShell: Add-AppxPackage -Path <file>.msixvc), disconnect the network (online, the Xbox \
+    app updates it to the newest version), start it once, and add its installed folder instead, \
     copied with wine-pogue's gdk-export.ps1 (it copies the game from inside its package, where Windows decrypts it, \
     and writes a zip to add here): https://github.com/geoffwoollams/wine-pogue/blob/main/scripts/gdk-export.ps1";
 /// A disc image: an .iso, or a CD's .cue/.bin.
