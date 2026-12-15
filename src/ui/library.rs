@@ -268,7 +268,7 @@ impl Gui {
         if selected_now(self, a) && self.scroll_to_selected {
             ui.scroll_to_rect(rect, None);
         }
-        let selected = self.selected.as_deref() == Some(a.id().as_str());
+        let selected = self.selected.as_deref() == Some(a.id().as_str()) || self.picked.contains(&a.id());
         let (hover, sel) = eased(ui, a, &resp, selected);
         let v = ui.visuals();
         // the selected card stands out whatever the backdrop (which takes on its colour): a little bigger, lifted on a
@@ -337,7 +337,7 @@ impl Gui {
         if selected_now(self, a) && self.scroll_to_selected {
             ui.scroll_to_rect(rect, None);
         }
-        let selected = self.selected.as_deref() == Some(a.id().as_str());
+        let selected = self.selected.as_deref() == Some(a.id().as_str()) || self.picked.contains(&a.id());
         let (hover, sel) = eased(ui, a, &resp, selected);
         let v = ui.visuals();
         let t = self.tint_of(ui, a);
@@ -379,6 +379,21 @@ impl Gui {
     }
 
     fn item_interaction(&mut self, resp: &egui::Response, a: &App) {
+        let ctrl = resp.ctx.input(|i| i.modifiers.command);
+        if resp.clicked() && ctrl {
+            // Ctrl+click picks several games (for a .pogue bundle): the one selected before is picked first
+            if self.picked.is_empty() {
+                if let Some(s) = self.selected.clone().filter(|s| *s != a.id()) {
+                    self.picked.push(s);
+                }
+            }
+            match self.picked.iter().position(|p| *p == a.id()) {
+                Some(i) => { self.picked.remove(i); }
+                None => self.picked.push(a.id()),
+            }
+        } else if resp.clicked() {
+            self.picked.clear();
+        }
         if resp.clicked() {
             self.selected = Some(a.id());
             self.settings.last_selected = Some(a.id());
@@ -389,6 +404,20 @@ impl Gui {
         }
         let a2 = a.clone();
         resp.context_menu(|ui| {
+            // several games picked, this one among them: what can be done with all of them
+            let ids = self.bundle_ids(&a2.id());
+            if ids.len() > 1 {
+                ui.label(egui::RichText::new(format!("{} games picked", ids.len())).strong());
+                if ui.button("Export as a .pogue bundle…").on_hover_text("One file with these games, their pictures and settings,                               to add them to Pogue on another computer").clicked() {
+                    self.ask_bundle_file(ids);
+                    ui.close_menu();
+                }
+                if ui.button("Clear the picks").clicked() {
+                    self.picked.clear();
+                    ui.close_menu();
+                }
+                return;
+            }
             if self.game_actions(ui, &a2, true) {
                 ui.close_menu();
             }

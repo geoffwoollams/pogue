@@ -1,6 +1,7 @@
 //! Pogue: a game library for UWP (Microsoft Store) apps run with wine-pogue.
 mod apps;
 mod appx;
+mod bundle;
 mod deps;
 mod diag;
 mod disc;
@@ -76,6 +77,11 @@ Usage:
                                the name and options it has here when it is set up here), for Pogue's list of games
   pogue --known-games          print every game set up here (Store apps too) with its name and options as the list
                                writes them, as JSON: what the list's editor imports
+  pogue --bundle FILE.pogue GAME...
+                               save games set up here as a .pogue bundle (their files, names, pictures, options and
+                               controller layouts), to add to Pogue on another computer by opening it there. GAME:
+                               a Store app's package name, or win:<id> for a Windows, Windows 3.x or DOS game
+                               (pogue --known-games lists them)
   pogue --version
 ";
 
@@ -437,6 +443,14 @@ fn main() {
                 };
                 std::process::exit(export_appx_cli(id, &PathBuf::from(file), flags.is_empty()));
             }
+            "--bundle" => {
+                let rest: Vec<String> = args.by_ref().collect();
+                let Some((file, ids)) = rest.split_first().filter(|(_, ids)| !ids.is_empty()) else {
+                    eprintln!("usage: pogue --bundle FILE.pogue GAME...");
+                    std::process::exit(2);
+                };
+                std::process::exit(bundle_cli(&PathBuf::from(file), ids));
+            }
             "--install" => files.extend(args.next().map(PathBuf::from)),
             s if s.starts_with("file://") => files.push(PathBuf::from(assoc::open_target(s))),
             s if s.to_ascii_lowercase().starts_with("pogue:") => match links::parse(s) {
@@ -561,6 +575,29 @@ fn export_appx_cli(id: &str, dest: &std::path::Path, frameworks: bool) -> i32 {
     let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
     let req = appx::Request { app, title: title.clone(), dest, frameworks };
     jobs.queue(format!("Packing {title}"), move |ctx| appx::run(ctx, req).map(|d| format!("Saved {}", d.display())));
+    job_in_terminal(jobs)
+}
+
+fn bundle_cli(dest: &std::path::Path, ids: &[String]) -> i32 {
+    let rt = runtime::Runtime::current(&settings::Settings::load());
+    let installed = if rt.installed() { apps::load(&rt).unwrap_or_default() } else { Vec::new() };
+    let mut picked = Vec::new();
+    for id in ids {
+        let app = match id.strip_prefix("win:") {
+            Some(_) => others::find(id).map(|g| others::to_app(&g)),
+            None => installed.iter().find(|a| a.id() == *id).or_else(|| installed.iter().find(|a| a.name == *id && a.home.is_none())).cloned(),
+        };
+        match app.filter(bundle::can_bundle) {
+            Some(a) => picked.push(a),
+            None => {
+                eprintln!("error: no game {id} is set up here that can go in a bundle (pogue --known-games lists them)");
+                return 1;
+            }
+        }
+    }
+    let dest = if dest.extension().is_some_and(|e| e == bundle::EXTENSION) { dest.to_path_buf() } else { dest.with_extension(bundle::EXTENSION) };
+    let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+    jobs.queue("Saving the bundle", move |ctx| bundle::export(ctx, &rt, &picked, &dest));
     job_in_terminal(jobs)
 }
 

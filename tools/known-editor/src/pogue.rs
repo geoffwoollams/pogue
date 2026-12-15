@@ -21,6 +21,9 @@ pub struct PogueGame {
     pub options: Map<String, Value>,
     /// The icon the player chose for it.
     pub icon: Option<PathBuf>,
+    /// A Store app's Store ID and the free add-ons the Microsoft Store listed for it.
+    pub store_id: Option<String>,
+    pub addons: Vec<Value>,
     /// The entry Pogue matched it to, by id.
     known: Option<String>,
     /// The entry it is in the list as, by id.
@@ -37,6 +40,8 @@ pub enum Change {
     Option(String, Option<Value>, Option<Value>),
     /// The entry has no icon: the one chosen in Pogue goes in.
     Icon,
+    /// The free add-ons the Store lists differ from the entry's: their names, the list's and Pogue's.
+    Addons(Vec<String>, Vec<String>),
 }
 
 impl PogueGame {
@@ -70,7 +75,8 @@ fn from_json(g: &Value) -> PogueGame {
     PogueGame {
         title: s("title").unwrap_or_default(), title_auto: g.get("title_auto").and_then(Value::as_bool).unwrap_or(false), kind, exe: s("exe").map(PathBuf::from), sha: s("sha256"), package: s("package"),
         family: s("family"), options: g.get("options").and_then(Value::as_object).cloned().unwrap_or_default(),
-        icon: s("icon").map(PathBuf::from), known: s("known"), listed: None, changes: Vec::new(), pick: false,
+        icon: s("icon").map(PathBuf::from), store_id: s("store_id"),
+        addons: g.get("addons").and_then(Value::as_array).cloned().unwrap_or_default(), known: s("known"), listed: None, changes: Vec::new(), pick: false,
     }
 }
 
@@ -133,7 +139,29 @@ pub fn changes(entry: &Value, g: &PogueGame) -> Vec<Change> {
     if g.icon.as_ref().is_some_and(|p| p.is_file()) && entry.get("icon").is_none() {
         out.push(Change::Icon);
     }
+    // add-ons: Pogue's replace the entry's when they differ (the Store's list being the newer); none in Pogue (the
+    // Store didn't answer) never empties the entry
+    let ids = |v: &[Value]| v.iter().map(|a| str_of(a, "store_id").to_ascii_uppercase()).collect::<BTreeSet<_>>();
+    let have = entry.get("addons").and_then(Value::as_array).cloned().unwrap_or_default();
+    if !g.addons.is_empty() && ids(&have) != ids(&g.addons) {
+        out.push(Change::Addons(addon_names(&have), addon_names(&g.addons)));
+    }
     out
+}
+
+fn addon_names(v: &[Value]) -> Vec<String> {
+    v.iter().map(|a| Some(str_of(a, "title")).filter(|t| !t.is_empty()).unwrap_or_else(|| str_of(a, "store_id"))).collect()
+}
+
+/// Put a game's free add-ons (and Store ID) in its entry.
+fn set_addons(e: &mut Value, g: &PogueGame) {
+    if g.addons.is_empty() {
+        return;
+    }
+    if let Some(id) = &g.store_id {
+        data::set_str(e, "store_id", id);
+    }
+    e["addons"] = Value::Array(g.addons.clone());
 }
 
 /// Import a game: into its entry, or as a new one. The entry's index.
@@ -146,6 +174,7 @@ pub fn import(list: &mut List, g: &PogueGame) -> Option<usize> {
                     Change::Title(_, t) => data::set_str(e, "title", t),
                     Change::Option(key, _, v) => data::set_option(e, key, v.clone()),
                     Change::Icon => {}
+                    Change::Addons(..) => set_addons(e, g),
                 }
             }
             i
@@ -164,6 +193,7 @@ pub fn import(list: &mut List, g: &PogueGame) -> Option<usize> {
             for (key, v) in flat(&g.options, g.kind) {
                 data::set_option(&mut e, &key, Some(v));
             }
+            set_addons(&mut e, g);
             list.apps_mut().push(e);
             list.apps().len() - 1
         }
@@ -183,6 +213,9 @@ pub fn describe(c: &Change, k: For) -> String {
         Change::Title(a, b) if a.is_empty() => format!("Name: {b}"),
         Change::Title(a, b) => format!("Name: {b} (the list: {a})"),
         Change::Icon => "Icon: the one chosen in Pogue (the entry has none)".into(),
+        Change::Addons(from, to) => format!("Free add-ons: {} (the list: {})",
+                                            if to.is_empty() { "none".into() } else { to.join(", ") },
+                                            if from.is_empty() { "none".into() } else { from.join(", ") }),
         Change::Option(key, from, to) => {
             let label = match key.strip_prefix("controls.") {
                 Some(input) => format!("Controller {}", schema::PAD_INPUTS.iter().find(|p| p.0 == input).map(|p| p.1).unwrap_or(input)),
@@ -232,7 +265,8 @@ mod tests {
                 "options": { "dos": { "cycles": "max", "windowed": true, "ipx": "server" }, "controls": { "a": "ctrl+alt", "b": "esc" } } })),
             game(serde_json::json!({ "kind": "store", "title": "Minecraft for Windows", "package": "microsoft.minecraftuwp",
                 "options": { "windowed": true, "phone": false, "mangohud": true } })),
-            game(serde_json::json!({ "kind": "store", "title": "Halo", "package": "Microsoft.Halo", "options": { "pointer": "shown" } })),
+            game(serde_json::json!({ "kind": "store", "title": "Halo", "package": "Microsoft.Halo", "options": { "pointer": "shown" },
+                "store_id": "9HALO", "addons": [{ "store_id": "9MAP", "token": "Map", "kind": "Durable", "title": "Map pack", "price": 0.0, "free": true }] })),
         ];
         let mut auto = game(serde_json::json!({ "kind": "dos", "title": "GAUNTLET", "title_auto": true, "sha256": "ab", "options": {} }));
         match_list(&l, &mut games);
@@ -256,7 +290,9 @@ mod tests {
         assert_eq!(e["icon"]["file"], "art/gauntlet-ii.png");
         assert_eq!(e["notes"][0]["text"], "hi");
         assert_eq!(l.apps()[1]["options"]["mangohud"], true);
-        assert_eq!(l.apps()[2], serde_json::json!({ "id": "halo", "title": "Halo", "kind": "store", "package": ["Microsoft.Halo"], "options": { "pointer": "shown" } }));
+        assert_eq!(l.apps()[2]["options"], serde_json::json!({ "pointer": "shown" }));
+        assert_eq!(l.apps()[2]["store_id"], "9HALO");
+        assert_eq!(l.apps()[2]["addons"][0]["title"], "Map pack");
         // imported again: nothing left to change
         match_list(&l, &mut games);
         assert!(games.iter().all(|g| g.changes.is_empty()));
