@@ -2396,7 +2396,11 @@ impl Gui {
                 banner_frame(&mut child, b.level, |ui| { ui.add(egui::Label::new(&b.text).wrap()); });
                 continue;
             }
-            if focused && b.level != Level::Error && b.job.is_none() {
+            // a job still running: its step and progress, live
+            let job = b.job.as_ref().and_then(|(id, _)| self.jobs.list.iter().find(|j| j.id == *id))
+                .filter(|j| matches!(j.state, JobState::Queued | JobState::Running));
+            // info and warnings close by themselves, a job's once it has finished (green); errors stay
+            if focused && b.level != Level::Error && job.is_none() {
                 b.shown += dt;
                 counting = true;
                 if b.shown >= BANNER_SECONDS {
@@ -2405,9 +2409,6 @@ impl Gui {
             }
             let top = ui.cursor().top();
             let mut pressed = false;
-            // a job still running: its step and progress, live
-            let job = b.job.as_ref().and_then(|(id, _)| self.jobs.list.iter().find(|j| j.id == *id))
-                .filter(|j| matches!(j.state, JobState::Queued | JobState::Running));
             if job.is_some() {
                 animating |= job.is_some_and(|j| j.progress.is_none());
             }

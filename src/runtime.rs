@@ -180,8 +180,14 @@ impl Runtime {
     pub fn lib_wine(&self, rel: &str) -> PathBuf {
         self.wine_tree().join("lib/wine").join(rel)
     }
-    /// A DOSBox for Wine to run DOS programs in (winevdm looks for these, in this order), if one is installed.
+    /// A DOSBox for Wine to run DOS programs in, if one is installed: wine-pogue's own DOSBox-X (win16rt puts it in
+    /// wine-pogue's data folder, at first setup or when a DOS game first starts), else the system's (winevdm looks for
+    /// these, in this order).
     pub fn dosbox() -> Option<PathBuf> {
+        let own = crate::paths::uwp_data().join("dosbox-x/bin/dosbox-x");
+        if own.is_file() {
+            return Some(own);
+        }
         ["dosbox-x", "dosbox-staging", "dosbox"].into_iter().find_map(crate::util::which)
     }
     /// This Wine has Wine Gecko: web views work.
