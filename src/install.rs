@@ -275,6 +275,35 @@ pub fn find_manifest_dir(dir: &Path) -> Option<PathBuf> {
 }
 
 /// Folders holding AppxManifest.xml under `dir`, to `depth` levels, skipping Windows' own folders.
+/// A folder holding package files rather than an unpacked package (a download with Game\*.appx for each
+/// architecture beside a Dependencies folder): the app's package for this PC, x64 first, then a bundle or a neutral
+/// one, then x86 (ARM ones only when there is nothing else). Framework packages are left out: Pogue fetches those.
+pub fn package_file_in(dir: &Path) -> Option<PathBuf> {
+    fn walk(d: &Path, depth: usize, out: &mut Vec<PathBuf>) {
+        for e in std::fs::read_dir(d).into_iter().flatten().flatten() {
+            let p = e.path();
+            match e.file_type() {
+                Ok(t) if t.is_dir() && depth > 0 => walk(&p, depth - 1, out),
+                Ok(t) if t.is_file() && is_package_file(&p) => out.push(p),
+                _ => {}
+            }
+        }
+    }
+    let mut files = Vec::new();
+    walk(dir, 4, &mut files);
+    let rank = |p: &Path| {
+        let n = p.file_name().unwrap_or_default().to_string_lossy().to_lowercase();
+        let bundle = n.ends_with("bundle");
+        if n.contains("_x64_") { 0 } else if bundle || n.contains("_neutral_") { 1 } else if n.contains("_x86_") { 2 }
+        else if n.contains("_arm") { 4 } else { 3 }
+    };
+    let mut apps: Vec<(i32, PathBuf)> = files.into_iter()
+        .filter(|p| inspect_package_file(p).map(|i| !i.framework).unwrap_or(false))
+        .map(|p| (rank(&p), p)).collect();
+    apps.sort();
+    apps.into_iter().next().map(|(_, p)| p)
+}
+
 pub fn find_manifests(dir: &Path, depth: usize, out: &mut Vec<PathBuf>) {
     let Ok(rd) = std::fs::read_dir(dir) else { return };
     let mut subdirs = Vec::new();

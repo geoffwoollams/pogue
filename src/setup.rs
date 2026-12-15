@@ -1,6 +1,6 @@
 //! A new installation's first setup (`pogue --fetch-frameworks`, and once in the background after wine-pogue is first
-//! installed): the two prefixes Pogue keeps (prefixes/default for Windows programs, prefixes/retro for Windows 3.x and
-//! DOS games) made ahead of time without Wine's setup window, and everything wine-pogue knows how to download fetched
+//! installed): the three prefixes Pogue keeps (prefixes/default for Windows programs, prefixes/retro for Windows 3.x and
+//! DOS games, prefixes/uwp for Store apps) made ahead of time without Wine's setup window, and everything wine-pogue knows how to download fetched
 //! now, so no game waits for a download the first time it starts:
 //!   - the Windows 3.x runtimes (Visual Basic 1-3, the Entertainment Packs' libraries) into the retro prefix, from
 //!     wine-pogue's win16rt (Wine's download cache keeps them for other prefixes too);
@@ -32,6 +32,8 @@ pub fn fetch_frameworks(ctx: &Ctx, rt: &Runtime) -> Result<String, String> {
     for prefix in [paths::default_prefix(), paths::retro_prefix()] {
         wingames::ensure_prefix_quietly(ctx, rt, &prefix)?;
     }
+    // the one Store apps share, so the first app set up doesn't wait for it
+    crate::uwp::prepare_prefix(ctx, rt, &paths::uwp_prefix())?;
 
     if rt.has_32bit() {
         ctx.step("Downloading the Windows 3.x runtimes (Visual Basic, Entertainment Pack libraries)");

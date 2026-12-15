@@ -321,3 +321,12 @@ pub fn couch() -> bool {
         || !env("GAMESCOPE_WAYLAND_DISPLAY").is_empty()
         || env("XDG_CURRENT_DESKTOP").eq_ignore_ascii_case("gamescope")
 }
+
+/// "A", "A and B", "A, B and C".
+pub fn and_list(items: &[String]) -> String {
+    match items {
+        [] => String::new(),
+        [one] => one.clone(),
+        [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
+    }
+}

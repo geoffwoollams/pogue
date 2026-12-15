@@ -311,6 +311,43 @@ fn help_title(exe: &Path) -> Option<String> {
     name_from(title.trim().trim_start_matches("Help for ").trim_end_matches(" Help"))
 }
 
+/// A string of a Windows program's version resource (ProductName, FileDescription): the UTF-16 key, then its value
+/// at the next 32-bit boundary.
+fn pe_version_string(ver: &[u8], key: &str) -> Option<String> {
+    let mut pat: Vec<u8> = key.encode_utf16().flat_map(|c| c.to_le_bytes()).collect();
+    pat.extend_from_slice(&[0, 0]);
+    let at = ver.windows(pat.len()).position(|w| w == pat.as_slice())?;
+    let start = (at + pat.len() + 3) & !3;
+    let units: Vec<u16> = ver.get(start..)?.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).take_while(|&u| u != 0).take(200).collect();
+    Some(String::from_utf16_lossy(&units).trim().to_string()).filter(|s| !s.is_empty())
+}
+
+/// A program's own name for itself, for a folder holding several: a Windows 3.x program's (win16_title), a Windows
+/// program's product name or description; never a helper's ("Setup", "Help", "Uninstall", "Configuration").
+pub fn program_title(exe: &Path) -> Option<String> {
+    let t = match kind(exe) {
+        ExeKind::Win16 => win16_title(exe)?,
+        ExeKind::Windows => {
+            let mut f = std::fs::File::open(exe).ok()?;
+            let r = rsrc(&mut f)?;
+            let ver = r.find(16, None)?;
+            ["ProductName", "FileDescription"].iter().filter_map(|k| pe_version_string(ver, k)).find_map(|s| name_from(&s))?
+        }
+        _ => return None,
+    };
+    (!helper_name(&t)).then_some(t)
+}
+
+/// A name a helper program gives itself.
+fn helper_name(t: &str) -> bool {
+    let l = t.to_lowercase();
+    let words = ["help", "setup", "set up", "install", "installer", "uninstall", "uninstaller", "readme", "read me", "config",
+                 "configuration", "configure", "settings", "options", "update", "updater", "patch", "register", "registration",
+                 "crash reporter", "launcher", "editor", "manual", "order form", "sound setup", "setsound", "dos4gw"];
+    words.iter().any(|w| l == *w || l.starts_with(&format!("{w} ")) || l.ends_with(&format!(" {w}")))
+        || l.contains("uninstall") || l.contains("installation") || l.contains("redistributable") || l == "wine"
+}
+
 /// "Taipei for Windows 3.0" -> "Taipei", "BlackJack (c) Someone, 1992" -> "BlackJack"; nothing for what isn't a name
 /// (a file name, "?", "APP Windows Application", "Microsoft® Windows(TM) Operating System").
 pub fn name_from(s: &str) -> Option<String> {
@@ -493,6 +530,26 @@ mod tests {
         s.extend_from_slice(png);
         d.extend(s);
         d
+    }
+
+    #[test]
+    fn helper_names() {
+        assert!(helper_name("Setup"));
+        assert!(helper_name("Chip's Challenge Help"));
+        assert!(helper_name("Uninstall Foo"));
+        assert!(!helper_name("Chip's Challenge"));
+        assert!(!helper_name("Helpless"));
+        let mut v = Vec::new();
+        for (k, val) in [("FileVersion", "1.0"), ("ProductName", "Jezz")] {
+            let k: Vec<u8> = k.encode_utf16().flat_map(|c| c.to_le_bytes()).chain([0, 0]).collect();
+            v.extend_from_slice(&[0; 6]);
+            v.extend(k);
+            while v.len() % 4 != 0 { v.push(0); }
+            v.extend(val.encode_utf16().flat_map(|c| c.to_le_bytes()).chain([0, 0]));
+            while v.len() % 4 != 0 { v.push(0); }
+        }
+        assert_eq!(pe_version_string(&v, "ProductName").as_deref(), Some("Jezz"));
+        assert_eq!(pe_version_string(&v, "FileVersion").as_deref(), Some("1.0"));
     }
 
     #[test]

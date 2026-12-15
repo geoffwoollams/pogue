@@ -674,6 +674,9 @@ pub fn is_helper(exe: &Path) -> bool {
      "patch", "helper", "unitycrash", "ue4prereq", "prereq", "easyanticheat_setup", "cefprocess", "webhelper", "dxwebsetup",
      "oalinst", "physx", "touchup", "cleanup", "register", "activation", "quicksfv", "notification_helper"]
         .iter().any(|w| n.contains(w))
+        // DOS games' own: the DOS extender, help and order-form programs beside them
+        || ["dos4gw", "dos4g", "dos32a", "pmodew", "cwsdpmi", "helpme", "help", "readme", "order", "orderfrm", "catalog", "vendor", "info"]
+            .contains(&exe.file_stem().unwrap_or_default().to_string_lossy().to_lowercase().as_str())
         || p.contains("/_commonredist/") || p.contains("/redist/") || p.contains("/directx/") || p.contains("/__installer/")
         || p.contains("/windows/system32/") || p.contains("/windows/syswow64/") || p.contains("/support/")
 }
@@ -696,12 +699,12 @@ fn walk(dir: &Path, depth: usize, f: &mut dyn FnMut(&Path)) {
     }
 }
 
-/// The programs in a folder, the likeliest game first: by depth, then size (the game is usually the biggest program
-/// near the top), helpers last.
+/// The programs in a folder (.exe, and .com for DOS games), the likeliest game first: by depth, then size (the game is
+/// usually the biggest program near the top), helpers last.
 pub fn programs_in(dir: &Path) -> Vec<PathBuf> {
     let mut found: Vec<(bool, usize, std::cmp::Reverse<u64>, PathBuf)> = Vec::new();
     walk(dir, 4, &mut |p| {
-        if p.extension().map(|e| e.eq_ignore_ascii_case("exe")).unwrap_or(false) {
+        if p.extension().map(|e| e.eq_ignore_ascii_case("exe") || e.eq_ignore_ascii_case("com")).unwrap_or(false) {
             let depth = p.strip_prefix(dir).map(|r| r.components().count()).unwrap_or(9);
             let size = p.metadata().map(|m| m.len()).unwrap_or(0);
             found.push((is_helper(p), depth.min(3), std::cmp::Reverse(size), p.to_path_buf()));
@@ -794,6 +797,31 @@ pub fn detect(prefix: &Path, before: &Snapshot) -> Vec<Program> {
         }
     }
     out
+}
+
+/// A folder's name as a game's name, without the notes archives add in brackets: "Doom (1993)(Id Software)(Rev)" and
+/// "Tyrian [v2.1]" are "Doom" and "Tyrian".
+pub fn title_from_folder(dir: &Path) -> String {
+    let name = dir.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    let mut t = name.trim().to_string();
+    loop {
+        let open = match t.chars().last() { Some(')') => '(', Some(']') => '[', _ => break };
+        match t.rfind(open) {
+            Some(i) if i > 0 => t = t[..i].trim_end().to_string(),
+            _ => break,
+        }
+    }
+    if t.is_empty() { name } else { t }
+}
+
+/// A folder with no program but installers (setup.exe, install.exe, an .msi; never an uninstaller): its game has to
+/// be installed before it can be played. The installer to run, if so.
+pub fn installer_only(programs: &[PathBuf]) -> Option<PathBuf> {
+    let uninstaller = |p: &PathBuf| p.file_name().unwrap_or_default().to_string_lossy().to_lowercase().starts_with("unins");
+    if programs.is_empty() || !programs.iter().all(|p| looks_like_installer(p) && !uninstaller(p)) {
+        return None;
+    }
+    programs.first().cloned()
 }
 
 /// A title for a program: a Windows 3.x program's own name for itself; else its folder's name when the program's own
@@ -1143,6 +1171,15 @@ mod tests {
     fn install_dirs() {
         let g = WinGame { prefix: "/p".into(), exe: "/p/drive_c/Program Files/Studio/Game/bin/x.exe".into(), ..Default::default() };
         assert_eq!(g.install_dir(), PathBuf::from("/p/drive_c/Program Files/Studio"));
+        assert_eq!(title_from_folder(Path::new("/g/Doom (1993)(Id Software)(Rev)")), "Doom");
+        assert_eq!(title_from_folder(Path::new("/g/Commander Keen 4 Secret Of The Oracle (1991)(Apogee Software Ltd)")), "Commander Keen 4 Secret Of The Oracle");
+        assert_eq!(title_from_folder(Path::new("/g/Tyrian [v2.1]")), "Tyrian");
+        assert_eq!(title_from_folder(Path::new("/g/(Untitled)")), "(Untitled)");
+        assert_eq!(installer_only(&["/g/omf/install.exe".into()]), Some(PathBuf::from("/g/omf/install.exe")));
+        assert_eq!(installer_only(&["/g/omf/install.exe".into(), "/g/omf/omf.exe".into()]), None);
+        assert_eq!(installer_only(&["/g/x/uninstall.exe".into()]), None);
+        assert!(is_helper(Path::new("/g/omf/DOS4GW.EXE")) && is_helper(Path::new("/g/omf/ORDER.EXE")) && !is_helper(Path::new("/g/omf/OMF.EXE")));
+        assert!(!is_helper(Path::new("/g/x/BORDER.EXE")));
         let g = WinGame { prefix: "/p".into(), exe: "/p/drive_c/Games/Max Payne 3/x.exe".into(), ..Default::default() };
         assert_eq!(g.install_dir(), PathBuf::from("/p/drive_c/Games/Max Payne 3"));
         let g = WinGame { prefix: "/p".into(), exe: "/home/u/Games/Thing/x.exe".into(), ..Default::default() };

@@ -70,7 +70,7 @@ pub fn title_from_installer(p: &Path) -> String {
         .map(|w| { let mut c = w.chars(); c.next().map(|f| f.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_default() })
         .collect();
     if words.is_empty() {
-        return p.parent().and_then(|d| d.file_name()).map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| "Game".into());
+        return p.parent().map(wingames::title_from_folder).filter(|t| !t.is_empty()).unwrap_or_else(|| "Game".into());
     }
     words.join(" ")
 }
@@ -103,11 +103,33 @@ impl Gui {
                                               runner: Runner::WinePogue, launcher: self.settings.install_launcher, in_prefix }));
     }
 
-    /// Offer a folder a Windows game is installed in.
+    /// Offer a folder a Windows game is installed in. A folder holding several games Pogue's list knows (a Windows
+    /// Entertainment Pack) offers each as a game of its own; one holding only an installer runs it first.
     pub(super) fn open_windows_folder(&mut self, dir: PathBuf) -> bool {
         let mut programs = wingames::programs_in(&dir);
         if programs.is_empty() {
             return false;
+        }
+        let in_prefix = wingames::prefix_of(&dir);
+        let games = self.games_in(&programs);
+        if games.len() > 1 {
+            let all_known = games.iter().all(|(_, _, k)| *k);
+            let rows: Vec<ManyRow> = games.into_iter().map(|(p, title, _)| ManyRow { path: p.clone(), folder: false, programs: vec![p], choice: 0,
+                                                                                    title, on: true, in_prefix: in_prefix.clone() }).collect();
+            if all_known {
+                // every one a game Pogue's list knows: nothing to ask
+                self.add_rows(&rows, self.settings.install_launcher);
+            } else {
+                self.ask(Dialog::AddMany { rows, launcher: self.settings.install_launcher });
+            }
+            return true;
+        }
+        let known: Vec<_> = games.into_iter().filter(|(_, _, k)| *k).collect();
+        if known.is_empty() && in_prefix.is_none() {
+            if let Some(installer) = wingames::installer_only(&programs) {
+                self.open_windows(installer, Some(WinKind::Installer));
+                return true;
+            }
         }
         // a program Pogue's list knows is the game: first, with its name
         let known = programs.iter().position(|p| self.known_title(p).is_some());
@@ -115,9 +137,8 @@ impl Gui {
             let p = programs.remove(i);
             programs.insert(0, p);
         }
-        let in_prefix = wingames::prefix_of(&dir);
         let title = known.and_then(|_| self.known_title(&programs[0]))
-            .or_else(|| dir.file_name().map(|n| n.to_string_lossy().to_string()))
+            .or_else(|| Some(wingames::title_from_folder(&dir)).filter(|t| !t.is_empty()))
             .unwrap_or_else(|| wingames::title_from_exe(&programs[0]));
         let prefix = in_prefix.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| new_prefix_for(&title, &programs[0]));
         self.ask(Dialog::AddWindows(WinForm { path: dir, kind: WinKind::Folder, title, prefix, programs, choice: 0,
@@ -240,7 +261,8 @@ impl Gui {
         }
         ui.horizontal(|ui| {
             let go = if f.kind == WinKind::Installer { "Run the installer" } else { "Add it" };
-            if ui.add_enabled(can && !f.title.trim().is_empty(), egui::Button::new(RichText::new(go).bold())).clicked() {
+            let ok = can && !f.title.trim().is_empty();
+            if ui.add_enabled(ok, egui::Button::new(RichText::new(go).bold())).clicked() || (ok && super::enter_confirms(ui)) {
                 self.settings.install_launcher = f.launcher;
                 self.settings.save();
                 self.start_windows(f.clone());
@@ -278,9 +300,53 @@ impl Gui {
         }
     }
 
-    /// A dropped program or folder as a row of the window for several: a Windows game's own program (not an
-    /// installer, which runs first and is asked about on its own), or a folder with programs and no Store package.
-    pub(super) fn windows_row(&self, p: &Path) -> Option<ManyRow> {
+    /// A dropped program or folder as rows of the window for several: a Windows game's own program (not an
+    /// installer, which runs first and is asked about on its own), a folder with programs and no Store package, or
+    /// each game Pogue's list knows in a folder holding several. None for a folder with only an installer (it runs
+    /// first, asked about on its own).
+    pub(super) fn windows_rows(&self, p: &Path) -> Vec<ManyRow> {
+        let in_prefix = wingames::prefix_of(p);
+        if p.is_dir() {
+            let programs = wingames::programs_in(p);
+            let games = self.games_in(&programs);
+            if games.len() > 1 {
+                return games.into_iter().map(|(x, title, _)| ManyRow { path: x.clone(), folder: false, programs: vec![x], choice: 0, title,
+                                                                        on: true, in_prefix: in_prefix.clone() }).collect();
+            }
+            if !games.iter().any(|(_, _, k)| *k) && in_prefix.is_none() && wingames::installer_only(&programs).is_some() {
+                return Vec::new();
+            }
+        }
+        self.windows_row(p).into_iter().collect()
+    }
+
+    /// The games among a folder's programs, each with its name and whether Pogue's list knows it: every program the
+    /// list knows, and every other (not a helper) that names itself (a Windows 3.x program's description, a Windows
+    /// program's product name; not "Setup" or "Help"). One program for each game: the likeliest, as programs_in sorts
+    /// them. A folder of one game usually gives one, and is then offered as before.
+    /// Games already in the library are left out (the folder added again after more games were put in it).
+    fn games_in(&self, programs: &[PathBuf]) -> Vec<(PathBuf, String, bool)> {
+        let mut seen = std::collections::HashSet::new();
+        let added: std::collections::HashSet<PathBuf> = wingames::load_all().into_iter()
+            .map(|g| std::fs::canonicalize(&g.exe).unwrap_or(g.exe)).collect();
+        programs.iter().filter(|p| !added.contains(&std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf()))).filter_map(|p| {
+            if let Some(e) = crate::knownapps::known_entry(&self.known, p) {
+                let title = e.title.as_deref().map(str::trim).filter(|t| !t.is_empty()).map(String::from)
+                    .unwrap_or_else(|| wingames::title_from_exe(p));
+                return (seen.insert(e.id.clone()) && seen.insert(title.to_lowercase())).then_some((p.clone(), title, true));
+            }
+            // nor Wine's own programs, in a prefix dropped as a whole
+            let wine_own = ["/drive_c/windows/", "/internet explorer/", "/windows nt/", "/windows media player/"]
+                .iter().any(|d| p.to_string_lossy().to_lowercase().contains(d));
+            if wingames::is_helper(p) || wingames::looks_like_installer(p) || wine_own {
+                return None;
+            }
+            let title = crate::peicon::program_title(p)?;
+            seen.insert(title.to_lowercase()).then_some((p.clone(), title, false))
+        }).collect()
+    }
+
+    fn windows_row(&self, p: &Path) -> Option<ManyRow> {
         let in_prefix = wingames::prefix_of(p);
         let (folder, mut programs) = if p.is_file() {
             if crate::install::is_iso(p) || !wingames::is_windows_program(p) || (wingames::looks_like_installer(p) && in_prefix.is_none()) {
@@ -310,7 +376,7 @@ impl Gui {
             programs.insert(0, x);
         }
         let title = self.known_title(&programs[0]).unwrap_or_else(|| match folder {
-            true => p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default(),
+            true => wingames::title_from_folder(p),
             false => wingames::title_from_exe(p),
         });
         Some(ManyRow { path: p.to_path_buf(), folder, programs, choice: 0, title, on: true, in_prefix })
@@ -375,25 +441,10 @@ impl Gui {
         }
         ui.horizontal(|ui| {
             let n = rows.iter().filter(|r| r.on && !r.title.trim().is_empty()).count();
-            if ui.add_enabled(can && n > 0, egui::Button::new(RichText::new(format!("Add {n}")).bold())).clicked() {
+            if ui.add_enabled(can && n > 0, egui::Button::new(RichText::new(format!("Add {n}")).bold())).clicked() || (can && n > 0 && super::enter_confirms(ui)) {
                 self.settings.install_launcher = *launcher;
                 self.settings.save();
-                // ids kept apart from each other too: none of these is saved yet
-                let mut taken: Vec<String> = Vec::new();
-                for r in rows.iter().filter(|r| r.on && !r.title.trim().is_empty()) {
-                    let Some(exe) = r.programs.get(r.choice).cloned() else { continue };
-                    let title = r.title.trim().to_string();
-                    let mut id = wingames::new_id(&title);
-                    let mut k = 2;
-                    while taken.contains(&id) {
-                        id = wingames::new_id(&format!("{title} {k}"));
-                        k += 1;
-                    }
-                    taken.push(id.clone());
-                    let prefix = r.in_prefix.clone().unwrap_or_else(|| PathBuf::from(new_prefix_for(&title, &exe)));
-                    let g = WinGame { id, title, exe, prefix, runner: Runner::WinePogue, ..Default::default() };
-                    self.queue_win_add(g, *launcher);
-                }
+                self.add_rows(rows, *launcher);
                 return Outcome::Close;
             }
             if ui.button("Cancel").clicked() { Outcome::Close } else { Outcome::Keep }
@@ -417,6 +468,48 @@ impl Gui {
             found.programs.insert(0, p);
         }
         self.ask(Dialog::WinPick { found, choice: 0 });
+    }
+
+    /// Add the ticked rows of the window for several, each as a game of its own: one job (one notice) for them all.
+    fn add_rows(&mut self, rows: &[ManyRow], launcher: bool) {
+        // ids kept apart from each other too: none of these is saved yet
+        let mut taken: Vec<String> = Vec::new();
+        let mut games = Vec::new();
+        for r in rows.iter().filter(|r| r.on && !r.title.trim().is_empty()) {
+            let Some(exe) = r.programs.get(r.choice).cloned() else { continue };
+            let title = r.title.trim().to_string();
+            let mut id = wingames::new_id(&title);
+            let mut k = 2;
+            while taken.contains(&id) {
+                id = wingames::new_id(&format!("{title} {k}"));
+                k += 1;
+            }
+            taken.push(id.clone());
+            let prefix = r.in_prefix.clone().unwrap_or_else(|| PathBuf::from(new_prefix_for(&title, &exe)));
+            games.push(WinGame { id, title, exe, prefix, runner: Runner::WinePogue, ..Default::default() });
+        }
+        match games.len() {
+            0 => {}
+            1 => self.queue_win_add(games.remove(0), launcher),
+            n => {
+                let rt = self.rt.clone();
+                self.jobs.queue(format!("Adding {n} games"), move |ctx| {
+                    let mut added = Vec::new();
+                    for (i, g) in games.iter().enumerate() {
+                        ctx.step(format!("Adding {} ({} of {n})", g.title, i + 1));
+                        match wingames::add(ctx, &rt, g, launcher) {
+                            Ok(_) => added.push(g.title.clone()),
+                            Err(e) => ctx.warning(format!("{}: {e}", g.title)),
+                        }
+                    }
+                    match added.len() {
+                        0 => Err("none of the games could be added".into()),
+                        k if k == n => Ok(format!("{n} games are in the library: {}", crate::util::and_list(&added))),
+                        k => Ok(format!("{k} of {n} games are in the library: {} (the output says why not the rest)", crate::util::and_list(&added))),
+                    }
+                });
+            }
+        }
     }
 
     pub(super) fn queue_win_add(&mut self, g: WinGame, launcher: bool) {
@@ -445,7 +538,7 @@ impl Gui {
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             if let Some(p) = inst.programs.get(*choice) {
-                if ui.button(RichText::new("Add it").bold()).clicked() {
+                if ui.button(RichText::new("Add it").bold()).clicked() || super::enter_confirms(ui) {
                     let g = WinGame { id: wingames::new_id(&inst.title), title: inst.title.trim().to_string(), exe: p.exe.clone(), args: p.args.clone(),
                                       workdir: p.workdir.clone(), prefix: inst.prefix.clone(), created_prefix: inst.created, runner: inst.runner, ..Default::default() };
                     self.queue_win_add(g, inst.launcher);

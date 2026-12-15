@@ -259,6 +259,12 @@ pub fn hash_exe(g: &mut WinGame) -> bool {
 /// A program's name in the list, for a dialog offering it (the Add dialog's Name): only a program small enough to
 /// hash at once; each one hashed once while Pogue runs.
 pub fn title_for(db: &Db, exe: &Path) -> Option<String> {
+    known_entry(db, exe)?.title.clone().map(|t| t.trim().to_string()).filter(|t| !t.is_empty())
+}
+
+/// The list's entry for a program, if it knows it: only a program small enough to hash at once; each one hashed once
+/// while Pogue runs.
+pub fn known_entry<'a>(db: &'a Db, exe: &Path) -> Option<&'a Entry> {
     static HASHES: std::sync::Mutex<BTreeMap<PathBuf, (u64, i64, String)>> = std::sync::Mutex::new(BTreeMap::new());
     if db.apps.is_empty() {
         return None;
@@ -276,7 +282,7 @@ pub fn title_for(db: &Db, exe: &Path) -> Option<String> {
             h
         }
     };
-    db.find(&sha)?.title.clone().map(|t| t.trim().to_string()).filter(|t| !t.is_empty())
+    db.find(&sha)
 }
 
 // ------------------------------------------------------------------------------------------------------ safety
