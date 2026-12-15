@@ -50,6 +50,11 @@ pub struct Request {
 /// checkout's own apps/ wins.
 const BUILTIN_CONFS: &[(&str, &str)] = &[("Microsoft.MinecraftUWP", include_str!("fixes/Microsoft.MinecraftUWP.conf"))];
 
+/// The packages Pogue has its own copy of a conf for.
+pub fn builtin_conf_names() -> impl Iterator<Item = &'static &'static str> {
+    BUILTIN_CONFS.iter().map(|(n, _)| n)
+}
+
 pub fn conf_text(rt: &Runtime, name: &str) -> Option<String> {
     if rt.dev.is_some() {
         return std::fs::read_to_string(rt.apps_dir().join(format!("{name}.conf"))).ok();
