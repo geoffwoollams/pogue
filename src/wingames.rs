@@ -699,19 +699,27 @@ fn walk(dir: &Path, depth: usize, f: &mut dyn FnMut(&Path)) {
     }
 }
 
-/// The programs in a folder (.exe, and .com for DOS games), the likeliest game first: by depth, then size (the game is
-/// usually the biggest program near the top), helpers last.
+/// The programs in a folder (.exe, and .com for DOS games), the likeliest game first: one named like the folder
+/// (STUNTS.COM in "Stunts 1.1", not its bigger LOAD.EXE; MaxPayne3.exe in "Max Payne 3"), then by depth, then size
+/// (the game is usually the biggest program near the top), helpers last.
 pub fn programs_in(dir: &Path) -> Vec<PathBuf> {
-    let mut found: Vec<(bool, usize, std::cmp::Reverse<u64>, PathBuf)> = Vec::new();
+    let alnum = |s: &str| s.chars().filter(|c| c.is_alphanumeric()).collect::<String>().to_lowercase();
+    let title = title_from_folder(dir);
+    let (whole, words): (String, Vec<String>) = (alnum(&title), title.split_whitespace().map(alnum).collect());
+    let named = |p: &Path| {
+        let stem = alnum(&p.file_stem().unwrap_or_default().to_string_lossy());
+        stem.len() >= 3 && (stem == whole || words.contains(&stem))
+    };
+    let mut found: Vec<(bool, bool, usize, std::cmp::Reverse<u64>, PathBuf)> = Vec::new();
     walk(dir, 4, &mut |p| {
         if p.extension().map(|e| e.eq_ignore_ascii_case("exe") || e.eq_ignore_ascii_case("com")).unwrap_or(false) {
             let depth = p.strip_prefix(dir).map(|r| r.components().count()).unwrap_or(9);
             let size = p.metadata().map(|m| m.len()).unwrap_or(0);
-            found.push((is_helper(p), depth.min(3), std::cmp::Reverse(size), p.to_path_buf()));
+            found.push((is_helper(p), !named(p), depth.min(3), std::cmp::Reverse(size), p.to_path_buf()));
         }
     });
     found.sort();
-    found.into_iter().map(|f| f.3).collect()
+    found.into_iter().map(|f| f.4).collect()
 }
 
 /// Shortcuts and top folders of a prefix, before an installer runs: what is new afterwards is what it installed.
@@ -1180,6 +1188,15 @@ mod tests {
         assert_eq!(installer_only(&["/g/x/uninstall.exe".into()]), None);
         assert!(is_helper(Path::new("/g/omf/DOS4GW.EXE")) && is_helper(Path::new("/g/omf/ORDER.EXE")) && !is_helper(Path::new("/g/omf/OMF.EXE")));
         assert!(!is_helper(Path::new("/g/x/BORDER.EXE")));
+        let d = std::env::temp_dir().join(format!("pogue-test-stunts-{}", std::process::id())).join("Stunts 1.1 (1990)(Broderbund Software Inc)");
+        std::fs::create_dir_all(&d).unwrap();
+        for (n, len) in [("load.exe", 20829), ("setup.exe", 15065), ("st.com", 208), ("stunts.com", 758), ("stunts_k.exe", 5411)] {
+            std::fs::write(d.join(n), vec![0u8; len]).unwrap();
+        }
+        let names: Vec<String> = programs_in(&d).iter().map(|p| p.file_name().unwrap().to_string_lossy().to_string()).collect();
+        assert_eq!(names[0], "stunts.com");
+        assert_eq!(names.last().unwrap(), "setup.exe");
+        let _ = std::fs::remove_dir_all(d.parent().unwrap());
         let g = WinGame { prefix: "/p".into(), exe: "/p/drive_c/Games/Max Payne 3/x.exe".into(), ..Default::default() };
         assert_eq!(g.install_dir(), PathBuf::from("/p/drive_c/Games/Max Payne 3"));
         let g = WinGame { prefix: "/p".into(), exe: "/home/u/Games/Thing/x.exe".into(), ..Default::default() };
