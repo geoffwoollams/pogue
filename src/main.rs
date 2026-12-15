@@ -26,6 +26,7 @@ mod links;
 mod lnk;
 mod migrate;
 mod others;
+mod padkeys;
 mod paths;
 mod peicon;
 mod play;
