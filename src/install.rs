@@ -14,12 +14,13 @@ pub fn is_encrypted_package(p: &Path) -> bool {
     p.extension().map(|e| matches!(e.to_string_lossy().to_lowercase().as_str(), "eappx" | "emsix" | "eappxbundle" | "emsixbundle")).unwrap_or(false)
         || is_gdk_package(p)
 }
-/// A GDK game's package as Microsoft serves it (.msixvc): encrypted for the account that bought it.
+/// A GDK game's package as Microsoft serves it (.msixvc): encrypted, only Windows (Gaming Services) unpacks it.
 pub fn is_gdk_package(p: &Path) -> bool {
     p.extension().map(|e| matches!(e.to_string_lossy().to_lowercase().as_str(), "msixvc" | "xvc")).unwrap_or(false)
 }
-pub const GDK_PACKAGE_MESSAGE: &str = "This is a GDK game's package (.msixvc), which is encrypted for the Microsoft account that bought \
-    the game. Install the game on Windows and add its installed folder (the one with MicrosoftGame.config) instead.";
+pub const GDK_PACKAGE_MESSAGE: &str = "This is a GDK game's package (.msixvc), which is encrypted: only Windows can unpack it. \
+    Install it on Windows (in PowerShell: Add-AppxPackage -Path <file>.msixvc) and add its installed folder instead, \
+    C:\\XboxGames\\<game>\\Content (the one with MicrosoftGame.config).";
 /// A disc image: an .iso, or a CD's .cue/.bin.
 pub fn is_iso(p: &Path) -> bool {
     crate::disc::is_disc_image(p)
