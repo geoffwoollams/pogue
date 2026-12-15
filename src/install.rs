@@ -20,8 +20,8 @@ pub fn is_gdk_package(p: &Path) -> bool {
 }
 pub const GDK_PACKAGE_MESSAGE: &str = "This is a GDK game's package (.msixvc), which is encrypted: only Windows can unpack it. \
     Install it on Windows (in PowerShell: Add-AppxPackage -Path <file>.msixvc) and add its installed folder instead, \
-    C:\\XboxGames\\<game>\\Content (the one with MicrosoftGame.config). If Windows won't let you copy its files, copy the \
-    folder from a live Linux USB stick.";
+    C:\\XboxGames\\<game>\\Content (the one with MicrosoftGame.config), copied while Windows is running: a copy made \
+    from outside Windows stays encrypted.";
 /// A disc image: an .iso, or a CD's .cue/.bin.
 pub fn is_iso(p: &Path) -> bool {
     crate::disc::is_disc_image(p)
@@ -105,6 +105,53 @@ fn file_any_case(dir: &Path, name: &str) -> Option<PathBuf> {
 /// A game made with Microsoft's Game Development Kit, as Windows installs it: MicrosoftGame.config at its top.
 pub fn is_gdk_folder(dir: &Path) -> bool {
     file_any_case(dir, "MicrosoftGame.config").is_some()
+}
+
+/// The game folder in `dir`: `dir` itself, or its Content folder when `dir` is the one Windows installed the game in
+/// (C:\\XboxGames\\<game>, beside the game's own files).
+pub fn gdk_content_dir(dir: &Path) -> Option<PathBuf> {
+    if is_gdk_folder(dir) {
+        return Some(dir.to_path_buf());
+    }
+    let content = std::fs::read_dir(dir).ok()?.flatten()
+        .find(|e| e.file_name().to_string_lossy().eq_ignore_ascii_case("content") && e.path().is_dir())?.path();
+    is_gdk_folder(&content).then_some(content)
+}
+
+pub const GDK_ENCRYPTED_MESSAGE: &str = "The game's files are still encrypted: Windows keeps GDK games encrypted on the \
+    drive and decrypts them only as Windows itself reads them, so a copy made from outside Windows (a live Linux system, \
+    or the drive opened in Linux) can't run. Copy the folder while Windows is running.";
+
+/// Whether an installed GDK game's files are still encrypted as Windows stores them (copied from outside Windows): its
+/// program, or a DLL beside it, doesn't start as Windows programs do.
+pub fn gdk_encrypted(dir: &Path) -> bool {
+    let Some(xml) = file_any_case(dir, "MicrosoftGame.config").and_then(|p| std::fs::read_to_string(p).ok()) else {
+        return false;
+    };
+    let Some(exe) = util::xml_attr(&crate::manifest::strip_comments(&xml), "Executable", "Name") else { return false };
+    let mut program = dir.to_path_buf();
+    for part in exe.split(['\\', '/']).filter(|p| !p.is_empty()) {
+        match file_any_case_entry(&program, part) {
+            Some(p) => program = p,
+            None => return false,
+        }
+    }
+    let not_pe = |p: &Path| {
+        let mut b = [0u8; 2];
+        std::fs::File::open(p).and_then(|mut f| f.read_exact(&mut b)).map(|_| &b != b"MZ").unwrap_or(false)
+    };
+    if !program.is_file() {
+        return false;
+    }
+    let here = program.parent().unwrap_or(dir);
+    not_pe(&program) || std::fs::read_dir(here).into_iter().flatten().flatten().any(|e| {
+        e.file_name().to_string_lossy().to_lowercase().ends_with(".dll") && e.path().is_file() && not_pe(&e.path())
+    })
+}
+
+fn file_any_case_entry(dir: &Path, name: &str) -> Option<PathBuf> {
+    std::fs::read_dir(dir).ok()?.flatten()
+        .find(|e| e.file_name().to_string_lossy().eq_ignore_ascii_case(name)).map(|e| e.path())
 }
 
 /// Package names as Pogue and wine-pogue spell them. A GDK game's MicrosoftGame.config may write its name in capitals
@@ -490,7 +537,19 @@ mod tests {
         let mut found = Vec::new();
         find_manifests(dir.parent().unwrap(), 1, &mut found);
         assert!(found.contains(&dir));
-        std::fs::remove_dir_all(&dir).unwrap();
+        // copied from outside Windows: still encrypted
+        std::fs::write(dir.join("MicrosoftGame.Config"), r#"<Game><Identity Name="A.B" Version="1.0.0.0"/>
+            <ExecutableList><Executable Name="Game.exe" Id="Game"/></ExecutableList></Game>"#).unwrap();
+        std::fs::write(dir.join("Game.exe"), b"MZ\x90\0").unwrap();
+        std::fs::write(dir.join("x.dll"), b"MZ\x90\0").unwrap();
+        assert!(!gdk_encrypted(&dir));
+        std::fs::write(dir.join("x.dll"), b"\x72\xe6\x62\xad").unwrap();
+        assert!(gdk_encrypted(&dir));
+        let outer = std::env::temp_dir().join(format!("pogue-gdk-outer-{}", std::process::id()));
+        std::fs::create_dir_all(&outer).unwrap();
+        std::fs::rename(&dir, outer.join("Content")).unwrap();
+        assert_eq!(gdk_content_dir(&outer), Some(outer.join("Content")));
+        std::fs::remove_dir_all(&outer).unwrap();
         assert!(is_gdk_package(Path::new("/x/Minecraft-GDK-1.26.70.3-x64.msixvc")) && is_encrypted_package(Path::new("a.MSIXVC")));
     }
 }
