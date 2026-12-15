@@ -278,6 +278,9 @@ pub fn load(id: &str) -> Option<WinGame> {
 /// A game saved before games had a kind gets it from its program, saved so it's only looked for once. A DOS game
 /// set up before DOS games had an icon of their own (it had Wine's) gets it.
 fn with_kind(mut g: WinGame) -> WinGame {
+    if !g.exe.is_file() && find_moved(&mut g) {
+        let _ = g.save();
+    }
     if g.kind.is_none() && g.exe.is_file() {
         g.kind = Some(g.kind());
         let _ = g.save();
@@ -286,6 +289,60 @@ fn with_kind(mut g: WinGame) -> WinGame {
         let _ = util::write_if_changed(&g.icon(), crate::icon::dos_png());
     }
     g
+}
+
+/// A game whose program is gone from where it was added: the same program (its name, size and SHA-256) looked for under
+/// the nearest folder of its old path that's still there, a few folders deep, as when its folder was moved into another
+/// one beside it. Its working folder follows it. Looked for once per game while Pogue runs.
+fn find_moved(g: &mut WinGame) -> bool {
+    static TRIED: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+    let Some(hash) = g.exe_hash.clone().filter(|h| !h.sha256.is_empty()) else { return false };
+    let Some(name) = g.exe.file_name().map(|n| n.to_string_lossy().to_lowercase()) else { return false };
+    {
+        let mut tried = TRIED.lock().unwrap_or_else(|e| e.into_inner());
+        if tried.contains(&g.id) {
+            return false;
+        }
+        tried.push(g.id.clone());
+    }
+    let home = paths::home();
+    let Some(root) = g.exe.ancestors().skip(1).find(|d| d.is_dir()) else { return false };
+    // not the whole home folder or anything above it
+    if !root.starts_with(&home) || root == home {
+        return false;
+    }
+    let mut seen = 0usize;
+    let mut stack = vec![(root.to_path_buf(), 0u32)];
+    while let Some((dir, depth)) = stack.pop() {
+        for e in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
+            seen += 1;
+            if seen > 50_000 {
+                return false;
+            }
+            let p = e.path();
+            let Ok(t) = e.file_type() else { continue };
+            if t.is_dir() {
+                if depth < 5 {
+                    stack.push((p, depth + 1));
+                }
+            } else if t.is_file()
+                && e.file_name().to_string_lossy().to_lowercase() == name
+                && e.metadata().is_ok_and(|m| m.len() == hash.size)
+                && crate::github::sha256_file(&p).is_ok_and(|s| s.eq_ignore_ascii_case(&hash.sha256))
+            {
+                let (old_dir, new_dir) = (g.exe.parent().map(Path::to_path_buf), p.parent().map(Path::to_path_buf));
+                if let (Some(w), Some(old_dir), Some(new_dir)) = (g.workdir.as_ref(), old_dir, new_dir) {
+                    if let Ok(rest) = w.strip_prefix(&old_dir) {
+                        g.workdir = Some(new_dir.join(rest));
+                    }
+                }
+                eprintln!("{}: its program moved to {}", g.title, p.display());
+                g.exe = p;
+                return true;
+            }
+        }
+    }
+    false
 }
 
 /// A picture the player chose as the game's icon, saved as a PNG (no bigger than 256 pixels): never replaced by
