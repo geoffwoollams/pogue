@@ -414,6 +414,10 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, path: &Path, name: &str, slot: Option<Stri
         Some(s) if home.is_some() => format!("{set_up}@{s}"),
         _ => set_up.clone(),
     };
+    // a game Pogue's list knows: its options and pictures now (its name the library takes from the list itself)
+    if crate::knownapps::match_set_up(rt, &set_up).is_some() {
+        ctx.line(format!("(a known game: {set_up} has its options and pictures from Pogue's list of games)"));
+    }
     ctx.ui(UiEvent::RefreshApps { select: Some(select) });
     Ok(format!("{set_up} is set up"))
 }
