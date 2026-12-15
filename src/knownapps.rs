@@ -686,16 +686,7 @@ pub fn refresh(rt: &Runtime) -> bool {
     if rt.installed() {
         if let Ok(apps) = crate::apps::load(rt) {
             for a in apps.iter().filter(|a| a.error.is_none()) {
-                let entry = db.find_package(&a.name, a.family.as_deref());
-                any |= apply_uwp(rt, a, entry);
-                for (what, art) in entry.iter().flat_map(|e| [("icon", &e.icon), ("cover", &e.cover), ("wide", &e.wide)]) {
-                    if let Some(art) = art {
-                        let p = uwp_art_path(what, art);
-                        if !p.is_file() && put_art(what, art, &p) {
-                            any = true;
-                        }
-                    }
-                }
+                any |= match_uwp(rt, &db, a);
             }
         }
     }
@@ -709,6 +700,34 @@ pub fn refresh(rt: &Runtime) -> bool {
         }
     }
     any
+}
+
+/// Match a Store app against the list: its options, and its pictures downloaded. Whether anything changed.
+fn match_uwp(rt: &Runtime, db: &Db, a: &App) -> bool {
+    let entry = db.find_package(&a.name, a.family.as_deref());
+    let mut any = apply_uwp(rt, a, entry);
+    for (what, art) in entry.iter().flat_map(|e| [("icon", &e.icon), ("cover", &e.cover), ("wide", &e.wide)]) {
+        if let Some(art) = art {
+            let p = uwp_art_path(what, art);
+            if !p.is_file() && put_art(what, art, &p) {
+                any = true;
+            }
+        }
+    }
+    any
+}
+
+/// A Store app just set up (every version of it), matched against the list as last fetched, as a Windows game is
+/// when it's added: its options and pictures from the start, not from Pogue's next start. Its entry's id, if any.
+pub fn match_set_up(rt: &Runtime, name: &str) -> Option<String> {
+    let db = load();
+    let apps = crate::apps::load(rt).ok()?;
+    let mut id = None;
+    for a in apps.iter().filter(|a| a.error.is_none() && a.name == name) {
+        match_uwp(rt, &db, a);
+        id = id.or_else(|| db.find_package(&a.name, a.family.as_deref()).map(|e| e.id.clone()));
+    }
+    id
 }
 
 /// The files of the pictures' cache (`names`) the list no longer uses: downloads (`<sha256>.png`) of pictures it no
