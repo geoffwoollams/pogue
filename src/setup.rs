@@ -28,6 +28,7 @@ pub fn fetch_frameworks(ctx: &Ctx, rt: &Runtime) -> Result<String, String> {
         return Err("wine-pogue isn't installed yet: open Pogue once to set it up".into());
     }
     let mut failed = Vec::new();
+    ctx.step("Making the Wine prefixes games start in");
     for prefix in [paths::default_prefix(), paths::retro_prefix()] {
         wingames::ensure_prefix_quietly(ctx, rt, &prefix)?;
     }
