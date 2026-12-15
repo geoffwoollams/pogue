@@ -1475,6 +1475,12 @@ impl Gui {
             let info = install::inspect_package_file(&p);
             (p, true, info)
         } else if p.is_dir() {
+            // a GDK game's folder as Windows installed it (C:\\XboxGames\\<game>): its Content folder
+            let p = install::gdk_content_dir(&p).filter(|c| *c != p && install::is_bundle_folder(c)).unwrap_or(p);
+            if install::is_gdk_folder(&p) && install::gdk_encrypted(&p) {
+                self.banner(Level::Error, format!("{name}: {}", install::GDK_ENCRYPTED_MESSAGE));
+                return;
+            }
             if install::is_bundle_folder(&p) {
                 let info = install::inspect_bundle_folder(&p).ok_or_else(|| if install::is_gdk_folder(&p) {
                     "its MicrosoftGame.config names no game".to_string()
