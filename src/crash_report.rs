@@ -41,8 +41,9 @@ pub fn text(app: &App, wine: &str, log: &Path) -> String {
 /// The JSON a report is sent as is kept under this (the collector takes 4 MB): a long log is cut harder until it fits.
 const MAX_BODY: usize = 3_800_000;
 
-/// The report's version: 2 adds system, game, files and log_gz to the fields of 1; 3 adds kind and note.
-const REPORT_VERSION: u32 = 3;
+/// The report's version: 2 adds system, game, files and log_gz to the fields of 1; 3 adds kind and note; 4 adds
+/// custom_title (the name the player gave the game, "" for its own) and program (its program's name, size and SHA-256).
+const REPORT_VERSION: u32 = 4;
 
 /// Why a report was sent: a crash notice's "Submit Report", or a player sending the last log of a run that went wrong
 /// without one ("Submit the last log to the developer").
@@ -70,6 +71,8 @@ fn body(app: &App, wine: &str, report: &str, log: &Path, kind: Kind, note: &str)
         "pogue": crate::selfinstall::VERSION,
         "wine_pogue": wine,
         "app": app.title(),
+        "custom_title": diag::custom_title(app),
+        "program": diag::program(app),
         "package": app.name,
         "app_version": app.version.clone().unwrap_or_default(),
         "slot": app.slot.clone().unwrap_or_default(),
@@ -143,7 +146,8 @@ mod tests {
         let b = body(&app, "12.0-rc1-pogue13", &t, &log, Kind::Log, "  black screen after the intro \n");
         assert_eq!(b["wine_pogue"], "12.0-rc1-pogue13");
         assert_eq!(b["report"], t.as_str());
-        assert_eq!(b["report_version"], 3);
+        assert_eq!(b["report_version"], 4);
+        assert!(b["custom_title"].is_string() && b["program"].is_null());
         assert_eq!(b["kind"], "log");
         assert_eq!(b["note"], "black screen after the intro");
         assert_eq!(b["log_bytes"], 5);

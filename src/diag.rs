@@ -359,6 +359,40 @@ pub fn game(app: &App) -> Value {
     v
 }
 
+/// The name the player gave the game in Pogue ("" when they kept its own).
+pub fn custom_title(app: &App) -> String {
+    crate::settings::State::load().renamed.get(&app.name).cloned().unwrap_or_default()
+}
+
+/// The program the game starts (a Store app's chosen or manifest program; a Windows, 3.x or DOS game's program).
+fn main_program(app: &App) -> Option<PathBuf> {
+    match &app.other {
+        None => {
+            let o = crate::apps::AppOptions::load_with_defaults(&app.settings_file, false, false);
+            let exe = o.exe.filter(|e| !e.trim().is_empty()).or_else(|| {
+                let xml = std::fs::read_to_string(app.app_dir.join("AppxManifest.xml")).ok()?;
+                crate::util::xml_attr(&crate::manifest::strip_comments(&xml), "Application", "Executable")
+            })?;
+            crate::util::find_case_insensitive(&app.app_dir, &exe.replace('\\', "/"))
+        }
+        Some(g) => g.is_windows().then(|| crate::wingames::load(g.native_id())).flatten().map(|w| w.exe),
+    }
+}
+
+/// The game's program and its SHA-256, which says exactly which build of the game it is: `{name, size, sha256}`
+/// (the name relative to the game's folder when it's inside it), or null when there's none to read.
+pub fn program(app: &App) -> Value {
+    let Some(exe) = main_program(app).filter(|p| p.is_file()) else { return Value::Null };
+    let Some((sha, _)) = hash_file(&exe) else { return Value::Null };
+    let root = match &app.other {
+        None => Some(app.app_dir.clone()),
+        Some(g) => g.dir.clone(),
+    };
+    let name = root.as_deref().and_then(|r| exe.strip_prefix(r).ok()).map(|p| p.to_string_lossy().to_string())
+        .unwrap_or_else(|| scrub_path(&exe));
+    json!({ "name": name, "size": exe.metadata().map(|m| m.len()).unwrap_or(0), "sha256": sha })
+}
+
 // ------------------------------------------------------------------------------------------------------------- files
 
 const LISTED: [&str; 5] = ["dll", "exe", "winmd", "xml", "json"];
