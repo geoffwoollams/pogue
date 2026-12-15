@@ -1987,6 +1987,7 @@ impl eframe::App for Gui {
     }
 
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        touch_mode(ctx);
         let (inner, outer, ppp, maximized, fullscreen) = ctx.input(|i| {
             let v = i.viewport();
             (v.inner_rect, v.outer_rect, v.native_pixels_per_point, v.maximized.unwrap_or(false), v.fullscreen.unwrap_or(false))
@@ -2564,6 +2565,9 @@ fn setup_style(ctx: &egui::Context) {
         }
         // plain text clearer than egui's grey (140 on dark, 80 on light)
         w.noninteractive.fg_stroke.color = if s.visuals.dark_mode { egui::Color32::from_gray(212) } else { egui::Color32::from_gray(30) };
+        // scroll bars always shown where there is more to scroll to (egui's float in only under a mouse pointer, so
+        // never with a touch screen or a controller), wide enough to drag with a finger
+        s.spacing.scroll = egui::style::ScrollStyle { bar_width: 10.0, handle_min_length: 32.0, ..egui::style::ScrollStyle::solid() };
         s.visuals.menu_corner_radius = egui::CornerRadius::same(10);
         s.visuals.window_corner_radius = egui::CornerRadius::same(12);
     });
@@ -2687,6 +2691,7 @@ pub(super) const FOCUS_MOVED: &str = "focus_moved";
 /// there. (egui scrolls to a widget that gains focus mid-frame, but the focus moved by Tab and the arrows changes
 /// between frames, where egui's gained_focus never sees it.) Nested areas each bring it into their own view.
 pub fn in_view<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    touch_scroll(ui);
     let r = add(ui);
     let ctx = ui.ctx().clone();
     if ctx.data(|d| d.get_temp::<bool>(egui::Id::new(FOCUS_MOVED))).unwrap_or(false) {
@@ -2697,6 +2702,55 @@ pub fn in_view<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R 
         }
     }
     r
+}
+
+/// Swiping scrolls the scroll area this content ui is in, with momentum after a flick, as egui's drag_to_scroll does
+/// but without its focusable drag area (see in_view). The drag area lies under the content: a tap still reaches the
+/// control under the finger, a swipe scrolls, and a press that moved further than a tap (egui's max_click_dist) is no
+/// click, so a swipe never changes what it started on. A tap during a flick stops it.
+fn touch_scroll(ui: &mut egui::Ui) {
+    let id = ui.id().with("touch-scroll");
+    let resp = ui.interact(ui.clip_rect(), id, egui::Sense::DRAG);
+    let ctx = ui.ctx().clone();
+    let vel_id = id.with("velocity");
+    let none = egui::style::ScrollAnimation::none();
+    if resp.dragged_by(egui::PointerButton::Primary) {
+        ui.scroll_with_delta_animation(ui.input(|i| i.pointer.delta()), none);
+        ctx.data_mut(|d| d.remove::<egui::Vec2>(vel_id));
+    } else if resp.drag_stopped() {
+        let v = ui.input(|i| i.pointer.velocity());
+        if v.length() > 60.0 {
+            ctx.data_mut(|d| d.insert_temp(vel_id, v));
+            ctx.request_repaint();
+        }
+    } else if let Some(v) = ctx.data(|d| d.get_temp::<egui::Vec2>(vel_id)) {
+        let dt = ui.input(|i| i.stable_dt).min(0.1);
+        let speed = v.length();
+        let slower = (speed - 2000.0 * dt).max(0.0);
+        if ui.input(|i| i.pointer.any_pressed()) || slower < 20.0 {
+            ctx.data_mut(|d| d.remove::<egui::Vec2>(vel_id));
+        } else {
+            ui.scroll_with_delta_animation(v * dt, none);
+            ctx.data_mut(|d| d.insert_temp(vel_id, v * (slower / speed)));
+            ctx.request_repaint();
+        }
+    }
+}
+
+/// Text can't be selected while a touch screen is in use, so a swipe that starts on text scrolls (a selectable label
+/// takes the drag for selecting); a mouse moving with no finger down makes text selectable again. Called each frame.
+pub(super) fn touch_mode(ctx: &egui::Context) {
+    let (touched, mouse) = ctx.input(|i| {
+        let touched = i.events.iter().any(|e| matches!(e, egui::Event::Touch { .. }));
+        let moved = i.events.iter().any(|e| matches!(e, egui::Event::PointerMoved(_)));
+        (touched, moved && !touched && !i.any_touches())
+    });
+    let selectable = ctx.style().interaction.selectable_labels;
+    if touched && selectable {
+        ctx.all_styles_mut(|s| s.interaction.selectable_labels = false);
+    } else if mouse && !selectable {
+        ctx.all_styles_mut(|s| s.interaction.selectable_labels = true);
+    }
 }
 
 pub(super) const SEARCH_ID: &str = "search";
