@@ -35,7 +35,7 @@ pub enum Dialog {
     SelfUpdate(crate::github::Release),
     ConfirmRemoveSelf,
     /// A game that would show web pages, offered the runner with Wine Gecko (once: it's remembered as asked).
-    GeckoOffer { app: App },
+    GeckoOffer { apps: Vec<App> },
     /// File types a newly added app (version) also opens: which to hand over to it.
     FileTypes { conflicts: Vec<(crate::assoc::Conflict, bool)> },
     /// A Windows game to add: from its installer, its program or its folder (windows.rs).
@@ -353,21 +353,29 @@ impl Gui {
                     }).inner
                 })
             }
-            Dialog::GeckoOffer { app } => {
-                let app = app.clone();
+            Dialog::GeckoOffer { apps } => {
+                let apps = apps.clone();
                 modal(ctx, "gecko", 480.0, |ui| {
-                    let title = self.title_of(&app);
+                    let titles: Vec<String> = apps.iter().map(|a| self.title_of(a)).collect();
+                    let (title, one) = (crate::util::and_list(&titles), apps.len() == 1);
                     let have = crate::runtime::RunnerKind::Gecko.installed();
                     ui.heading(format!("Web views for {title}?"));
-                    ui.label(format!("{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner \
-                                      leaves them empty; the runner with Wine Gecko shows them{}.",
+                    ui.label(format!("{title} {} web pages inside the game (ads, news, sign-in or help pages). The standard runner \
+                                      leaves them empty; the runner with Wine Gecko shows them{}.", if one { "shows" } else { "show" },
                                      if have { "" } else { ". It is a download of its own, about 210 MB more" }));
-                    ui.dim("This can be changed later in the game's Options (Runner).");
+                    ui.dim(if one { "This can be changed later in the game's Options (Runner)." } else { "This can be changed later in each game's Options (Runner)." });
                     ui.add_space(6.0);
                     ui.horizontal(|ui| {
-                        let yes = if have { "Use it for this game" } else { "Download it and use it for this game" };
+                        let yes = match (have, one) {
+                            (true, true) => "Use it for this game",
+                            (true, false) => "Use it for these games",
+                            (false, true) => "Download it and use it for this game",
+                            (false, false) => "Download it and use it for these games",
+                        };
                         if ui.button(RichText::new(yes).strong()).clicked() {
-                            self.use_runner(&app, crate::runtime::RunnerKind::Gecko);
+                            for app in &apps {
+                                self.use_runner(app, crate::runtime::RunnerKind::Gecko);
+                            }
                             return Outcome::Close;
                         }
                         if ui.button("No thanks").clicked() { Outcome::Close } else { Outcome::Keep }

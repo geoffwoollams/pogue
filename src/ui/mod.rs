@@ -630,6 +630,10 @@ impl Gui {
     /// Banners whose jobs have finished: green when they went well, gone when they failed.
     fn finish_job_banners(&mut self) {
         let now = self.ctx.input(|i| i.time);
+        // a package whose manifest names it only through its resources (ms-resource:) was announced by its package
+        // name: once it is set up, by the name the library shows
+        let titles: Vec<(String, String)> = self.apps.iter().map(|a| (a.name.clone(), self.title_of(a)))
+            .filter(|(n, t)| n != t && !t.is_empty()).collect();
         for b in self.banners.iter_mut() {
             let Some((id, done)) = &b.job else { continue };
             match self.jobs.list.iter().find(|j| j.id == *id).map(|j| (&j.state, &j.title)) {
@@ -640,6 +644,9 @@ impl Gui {
                         (true, false) => said.trim().to_string(),
                         (true, true) => format!("{title}: done"),
                     };
+                    if let Some((n, t)) = titles.iter().find(|(n, _)| b.text.contains(n.as_str())) {
+                        b.text = b.text.replace(n.as_str(), t);
+                    }
                     b.shown = 0.0;
                     b.job = None;
                 }
@@ -916,24 +923,30 @@ impl Gui {
         });
     }
 
-    /// Offer the runner with Wine Gecko to a game that would show web pages and doesn't have it (once per game).
+    /// Offer the runner with Wine Gecko to the games that would show web pages and don't have it (once per game): all
+    /// of them in one question, asked once the Store apps being set up are (several added at once: one question).
     fn offer_gecko(&mut self) {
         if self.dialog.is_some() || self.updating() {
+            return;
+        }
+        if self.jobs.list.iter().any(|j| j.title.starts_with("Setting up ") && matches!(j.state, JobState::Queued | JobState::Running)) {
             return;
         }
         self.gecko_pending = false;
         if self.settings.default_runner == runtime::RunnerKind::Gecko || runtime::custom_dir(&self.settings).is_some() {
             return;
         }
-        let app = self.uwp_apps.iter().find(|a| {
+        let apps: Vec<App> = self.uwp_apps.iter().filter(|a| {
             !self.state.gecko_offered.contains(&a.name)
                 && self.state.web_views.get(&crate::gecko::key(a)).copied().unwrap_or(false)
                 && AppOptions::load_with_defaults(&a.settings_file, false, false).runner != Some(runtime::RunnerKind::Gecko)
-        }).cloned();
-        if let Some(app) = app {
-            self.state.gecko_offered.insert(app.name.clone());
+        }).cloned().collect();
+        if !apps.is_empty() {
+            for a in &apps {
+                self.state.gecko_offered.insert(a.name.clone());
+            }
             self.state.save();
-            self.dialog = Some(Dialog::GeckoOffer { app });
+            self.dialog = Some(Dialog::GeckoOffer { apps });
         }
     }
 
@@ -1212,7 +1225,7 @@ impl Gui {
         while let Ok(m) = self.ipc_rx.try_recv() {
             match m {
                 ipc::Message::Show => self.ctx.send_viewport_cmd(egui::ViewportCommand::Focus),
-                ipc::Message::Open(p) => self.open_path(p),
+                ipc::Message::Open(p) => self.open_paths(p),
                 ipc::Message::Select(id) => {
                     self.pending_select = Some(id);
                     self.select_pending();
@@ -1627,6 +1640,13 @@ impl Gui {
                         if !any_package && self.open_windows_folder(p.clone()) {
                             return;
                         }
+                        // or a download holding package files (Game\*.appx for each architecture)
+                        if !any_package {
+                            if let Some(file) = install::package_file_in(&p) {
+                                self.open_path(file);
+                                return;
+                            }
+                        }
                         self.banner(Level::Warning, format!("There's no UWP package or Windows program in {name} that isn't set up already."));
                         return;
                     }
@@ -1647,6 +1667,13 @@ impl Gui {
             return;
         };
         let existing: Vec<App> = info.as_ref().ok().map(|i| self.apps.iter().filter(|a| a.name == i.name).cloned().collect()).unwrap_or_default();
+        // a manifest naming the app only through its resources (ms-resource:): by the name the library has for it
+        let mut info = info;
+        if let (Ok(i), Some(a)) = (&mut info, existing.first()) {
+            if i.display_name == i.name {
+                i.display_name = self.title_of(a);
+            }
+        }
         match (&info, &existing) {
             // nothing to decide: install it straight away (unpacking a package file first), as the menu would
             (Ok(i), _) if i.framework => {
@@ -1941,9 +1968,11 @@ impl Gui {
                 rest.push(p);
                 continue;
             }
-            match self.windows_row(&p) {
-                Some(r) => rows.push(r),
-                None => rest.push(p),
+            let r = self.windows_rows(&p);
+            if r.is_empty() {
+                rest.push(p);
+            } else {
+                rows.extend(r);
             }
         }
         match rows.len() {
@@ -2374,7 +2403,9 @@ impl Gui {
         }
         let mut remove = None;
         let mut act = None;
-        let (now, dt, focused, clicked) = ui.input(|i| (i.time, i.stable_dt.min(0.1), i.viewport().focused.unwrap_or(true), i.pointer.primary_clicked()));
+        // the countdown takes the real time between frames: frames come every 250 ms while it counts, where egui's
+        // stable_dt is a sixtieth of a second, so 10 seconds took minutes
+        let (now, dt, focused, clicked) = ui.input(|i| (i.time, i.unstable_dt.min(1.0), i.viewport().focused.unwrap_or(true), i.pointer.primary_clicked()));
         let mut animating = false;
         let mut counting = false;
         for (i, b) in self.banners.iter_mut().enumerate() {
@@ -2752,6 +2783,12 @@ pub(super) fn touch_mode(ctx: &egui::Context) {
     } else if mouse && !selectable {
         ctx.all_styles_mut(|s| s.interaction.selectable_labels = true);
     }
+}
+
+/// Enter (a controller's A) pressed in a dialog with no control taking it (none has the focus, or the text field it
+/// was typed in has just let it go): the dialog's main button.
+pub(super) fn enter_confirms(ui: &egui::Ui) -> bool {
+    ui.input(|i| i.key_pressed(egui::Key::Enter)) && ui.memory(|m| m.focused().is_none() && !m.any_popup_open())
 }
 
 pub(super) const SEARCH_ID: &str = "search";

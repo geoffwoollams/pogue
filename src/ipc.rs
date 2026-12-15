@@ -8,7 +8,8 @@ use std::sync::mpsc::Sender;
 
 pub enum Message {
     Show,
-    Open(PathBuf),
+    /// Files and folders given to another Pogue together: opened together, as if dropped at once.
+    Open(Vec<PathBuf>),
     /// Select a game (by its app id): a pogue://show link.
     Select(String),
 }
@@ -35,17 +36,25 @@ pub fn listen(tx: Sender<Message>, wake: impl Fn() + Send + 'static) {
     let Ok(listener) = UnixListener::bind(&path) else { return };
     std::thread::spawn(move || {
         for stream in listener.incoming().flatten() {
+            let mut open = Vec::new();
             for line in std::io::BufReader::new(stream).lines().map_while(Result::ok) {
                 let m = if line == "SHOW" {
                     Message::Show
                 } else if let Some(id) = line.strip_prefix("SELECT\t") {
                     Message::Select(id.to_string())
                 } else if let Some(p) = line.strip_prefix("OPEN\t") {
-                    Message::Open(PathBuf::from(p))
+                    open.push(PathBuf::from(p));
+                    continue;
                 } else {
                     continue;
                 };
                 if tx.send(m).is_err() {
+                    return;
+                }
+                wake();
+            }
+            if !open.is_empty() {
+                if tx.send(Message::Open(open)).is_err() {
                     return;
                 }
                 wake();

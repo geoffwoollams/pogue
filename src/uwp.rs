@@ -199,7 +199,8 @@ pub fn prepare_prefix(ctx: &Ctx, rt: &Runtime, prefix: &Path) -> Result<(), Stri
         ctx.step(format!("Creating the Wine prefix in {}", prefix.display()));
         std::fs::create_dir_all(prefix).map_err(|e| format!("{}: {e}", prefix.display()))?;
         let mut c = rt.wine_cmd("wineboot", prefix);
-        c.arg("-i").env("WINEDLLOVERRIDES", setup_overrides(rt));
+        // no "configuration is being updated" window (wine-pogue 12.0-rc2-pogue15 and later): the notice shows the step
+        c.arg("-i").env("WINEDLLOVERRIDES", setup_overrides(rt)).env("WINEBOOT_HIDE_DIALOG", "1");
         if ctx.run(&mut c).map(|rc| rc != 0).unwrap_or(true) || !prefix.join("system.reg").is_file() {
             return Err(format!("Wine could not create the prefix in {} (run WINEPREFIX=\"{}\" {} -i to see why)",
                                prefix.display(), prefix.display(), rt.wine_bin().join("wineboot").display()));
