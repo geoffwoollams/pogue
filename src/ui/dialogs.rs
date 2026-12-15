@@ -42,6 +42,8 @@ pub enum Dialog {
     AddWindows(super::windows::WinForm),
     /// Which of what a Windows installer installed is the game.
     WinPick { found: crate::wingames::Installed, choice: usize },
+    /// Several Windows games' programs and folders dropped at once: each added as its own game (windows.rs).
+    AddMany { rows: Vec<super::windows::ManyRow>, launcher: bool },
     /// Removing a game that isn't a UWP app: a Windows game set up here, or a launcher's game.
     RemoveOther { app: App, delete_prefix: bool },
 }
@@ -126,6 +128,7 @@ impl Gui {
                 modal(ctx, "install", 480.0, |ui| self.install_dialog(ui, &path, is_file, info, existing, same, launcher))
             }
             Dialog::Found { items, launcher } => modal(ctx, "found", 560.0, |ui| self.found_dialog(ui, items, launcher)),
+            Dialog::AddMany { rows, launcher } => modal(ctx, "addmany", 620.0, |ui| self.add_many_dialog(ui, rows, launcher)),
             Dialog::IsoChoose { insp, choice, prefix, title, launcher } => {
                 let insp = insp.clone();
                 let close = modal(ctx, "iso", 520.0, |ui| self.iso_choose_dialog(ui, &insp, choice, prefix, title, launcher));
@@ -386,6 +389,10 @@ impl Gui {
         };
         if !close && self.dialog.is_none() {
             self.dialog = Some(d);
+        }
+        // the next question waiting
+        if self.dialog.is_none() {
+            self.dialog = self.asks.pop_front();
         }
     }
 

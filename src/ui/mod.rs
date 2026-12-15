@@ -254,6 +254,8 @@ pub struct Gui {
     starting: HashMap<String, Instant>,
     last_poll: Instant,
     dialog: Option<Dialog>,
+    /// Questions waiting for the one open to close (several things dropped at once): asked one after another.
+    asks: std::collections::VecDeque<Dialog>,
     banners: Vec<Banner>,
     /// The job whose output is shown in a window.
     output_job: Option<usize>,
@@ -431,6 +433,7 @@ impl Gui {
             starting: HashMap::new(),
             last_poll: Instant::now() - Duration::from_secs(10),
             dialog: None,
+            asks: Default::default(),
             banners: Vec::new(),
             output_job: None,
             noticed_jobs: HashSet::new(),
@@ -532,9 +535,7 @@ impl Gui {
                 w();
             });
         }
-        for f in files {
-            gui.open_path(f);
-        }
+        gui.open_paths(files);
         // for testing: the first start's install offer (POGUE_TEST_SELFINSTALL=1)
         if std::env::var_os("POGUE_TEST_SELFINSTALL").is_some() {
             gui.dialog = Some(Dialog::Welcome(Box::new(welcome::WelcomeForm::new(&gui.settings, gui.wake()))));
@@ -1003,9 +1004,9 @@ impl Gui {
                 UiEvent::IsoInspected(i) => {
                     self.state.mounts.push(i.mount.record());
                     self.state.save();
-                    self.dialog = Some(dialogs::iso_choose(i));
+                    self.ask(dialogs::iso_choose(i));
                 }
-                UiEvent::IsoInstalled(i) => self.dialog = Some(Dialog::IsoPick { installed: i, choice: 0 }),
+                UiEvent::IsoInstalled(i) => self.ask(Dialog::IsoPick { installed: i, choice: 0 }),
                 UiEvent::FoundExisting(f) => {
                     if f.is_empty() {
                         self.banner(Level::Info, "No other UWP games found in ~/Games or Lutris's prefixes.");
@@ -1517,8 +1518,8 @@ impl Gui {
                     }
                     _ => {
                         let names: HashSet<String> = self.apps.iter().map(|a| a.name.clone()).collect();
-                        self.dialog = Some(Dialog::Found { items: found.into_iter().map(|x| { let other = names.contains(&x.info.name); (x, !other) }).collect(),
-                                                           launcher: self.settings.install_launcher });
+                        self.ask(Dialog::Found { items: found.into_iter().map(|x| { let other = names.contains(&x.info.name); (x, !other) }).collect(),
+                                                 launcher: self.settings.install_launcher });
                         return;
                     }
                 }
@@ -1542,7 +1543,7 @@ impl Gui {
                 self.install_banner(id, &i.display_name, &i.version);
             }
             // set up already (replace it, or keep both?), or unreadable: ask
-            _ => self.dialog = Some(Dialog::Install { path, is_file, info, existing, same: SameName::Replace(0), launcher: self.settings.install_launcher }),
+            _ => self.ask(Dialog::Install { path, is_file, info, existing, same: SameName::Replace(0), launcher: self.settings.install_launcher }),
         }
     }
 
@@ -1805,8 +1806,40 @@ impl Gui {
 
     fn handle_drops(&mut self, ctx: &egui::Context) {
         let dropped: Vec<PathBuf> = ctx.input(|i| i.raw.dropped_files.iter().filter_map(|f| f.path.clone()).collect());
-        for p in dropped {
+        self.open_paths(dropped);
+    }
+
+    /// Several things opened at once (dropped, or given to Pogue together): each its own game. The Windows games' programs
+    /// and folders are offered together in one window; packages are set up (or asked about) one after another.
+    pub fn open_paths(&mut self, paths: Vec<PathBuf>) {
+        if paths.len() < 2 {
+            paths.into_iter().for_each(|p| self.open_path(p));
+            return;
+        }
+        let mut rows = Vec::new();
+        let mut rest = Vec::new();
+        for p in paths {
+            match self.windows_row(&p) {
+                Some(r) => rows.push(r),
+                None => rest.push(p),
+            }
+        }
+        match rows.len() {
+            0 => {}
+            1 => rest.insert(0, rows.remove(0).path),
+            _ => self.ask(Dialog::AddMany { rows, launcher: self.settings.install_launcher }),
+        }
+        for p in rest {
             self.open_path(p);
+        }
+    }
+
+    /// Show a question now, or once the one open (and those waiting before it) are answered.
+    pub(super) fn ask(&mut self, d: Dialog) {
+        if self.dialog.is_none() {
+            self.dialog = Some(d);
+        } else {
+            self.asks.push_back(d);
         }
     }
 }

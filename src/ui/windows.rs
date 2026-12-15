@@ -41,6 +41,19 @@ pub struct WinForm {
 
 pub use crate::wingames::Installed as WinInstalled;
 
+/// A game in the window for several dropped at once: a Windows game's program, or the folder it's installed in.
+#[derive(Clone, Debug)]
+pub struct ManyRow {
+    pub path: PathBuf,
+    pub folder: bool,
+    /// Its programs, likeliest first (a program: itself).
+    pub programs: Vec<PathBuf>,
+    pub choice: usize,
+    pub title: String,
+    pub on: bool,
+    pub in_prefix: Option<PathBuf>,
+}
+
 /// "setup_the_witcher_3_wild_hunt_4.04.exe" -> "The Witcher 3 Wild Hunt"; a plain setup.exe takes its folder's name.
 pub fn title_from_installer(p: &Path) -> String {
     let stem = p.file_stem().unwrap_or_default().to_string_lossy().to_string();
@@ -86,8 +99,8 @@ impl Gui {
             _ => self.known_title(&path).unwrap_or_else(|| wingames::title_from_exe(&path)),
         };
         let prefix = in_prefix.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| new_prefix_for(&title, &path));
-        self.dialog = Some(Dialog::AddWindows(WinForm { path: path.clone(), kind, title, prefix, programs: vec![path], choice: 0,
-                                                        runner: Runner::WinePogue, launcher: self.settings.install_launcher, in_prefix }));
+        self.ask(Dialog::AddWindows(WinForm { path: path.clone(), kind, title, prefix, programs: vec![path], choice: 0,
+                                              runner: Runner::WinePogue, launcher: self.settings.install_launcher, in_prefix }));
     }
 
     /// Offer a folder a Windows game is installed in.
@@ -107,8 +120,8 @@ impl Gui {
             .or_else(|| dir.file_name().map(|n| n.to_string_lossy().to_string()))
             .unwrap_or_else(|| wingames::title_from_exe(&programs[0]));
         let prefix = in_prefix.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| new_prefix_for(&title, &programs[0]));
-        self.dialog = Some(Dialog::AddWindows(WinForm { path: dir, kind: WinKind::Folder, title, prefix, programs, choice: 0,
-                                                        runner: Runner::WinePogue, launcher: self.settings.install_launcher, in_prefix }));
+        self.ask(Dialog::AddWindows(WinForm { path: dir, kind: WinKind::Folder, title, prefix, programs, choice: 0,
+                                              runner: Runner::WinePogue, launcher: self.settings.install_launcher, in_prefix }));
         true
     }
 
@@ -265,6 +278,128 @@ impl Gui {
         }
     }
 
+    /// A dropped program or folder as a row of the window for several: a Windows game's own program (not an
+    /// installer, which runs first and is asked about on its own), or a folder with programs and no Store package.
+    pub(super) fn windows_row(&self, p: &Path) -> Option<ManyRow> {
+        let in_prefix = wingames::prefix_of(p);
+        let (folder, mut programs) = if p.is_file() {
+            if crate::install::is_iso(p) || !wingames::is_windows_program(p) || (wingames::looks_like_installer(p) && in_prefix.is_none()) {
+                return None;
+            }
+            (false, vec![p.to_path_buf()])
+        } else if p.is_dir() {
+            let content = crate::install::gdk_content_dir(p);
+            if content.is_some() || crate::install::is_bundle_folder(p) || p.join("AppxManifest.xml").is_file() {
+                return None;
+            }
+            let mut dirs = Vec::new();
+            crate::install::find_manifests(p, 4, &mut dirs);
+            if !dirs.is_empty() {
+                return None;
+            }
+            (true, wingames::programs_in(p))
+        } else {
+            return None;
+        };
+        if programs.is_empty() {
+            return None;
+        }
+        let known = programs.iter().position(|x| self.known_title(x).is_some());
+        if let Some(i) = known {
+            let x = programs.remove(i);
+            programs.insert(0, x);
+        }
+        let title = self.known_title(&programs[0]).unwrap_or_else(|| match folder {
+            true => p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default(),
+            false => wingames::title_from_exe(p),
+        });
+        Some(ManyRow { path: p.to_path_buf(), folder, programs, choice: 0, title, on: true, in_prefix })
+    }
+
+    pub(super) fn add_many_dialog(&mut self, ui: &mut egui::Ui, rows: &mut [ManyRow], launcher: &mut bool) -> Outcome {
+        ui.heading(format!("Add {} games", rows.len()));
+        ui.label("Each is added as a game of its own, its files left where they are. Its options (the runner and the rest) can be changed once it's added.");
+        egui::ScrollArea::vertical().drag_to_scroll(false).max_height(420.0).show(ui, |ui| super::in_view(ui, |ui| {
+            for (i, r) in rows.iter_mut().enumerate() {
+                ui.push_id(i, |ui| {
+                    ui.horizontal(|ui| {
+                        super::check(ui, &mut r.on, "");
+                        let edit = ui.add_enabled(r.on, egui::TextEdit::singleline(&mut r.title).desired_width(440.0).roomy());
+                        super::text_nav(ui, &edit, &r.title);
+                    });
+                    ui.indent("about", |ui| {
+                        ui.add(egui::Label::new(RichText::new(r.path.display().to_string()).color(super::theme::dim(ui)).size(11.5)).truncate());
+                        if r.folder && r.programs.len() > 1 {
+                            let before = r.choice;
+                            ui.horizontal(|ui| {
+                                ui.label("Program");
+                                let dir = r.path.clone();
+                                let rel = |p: &PathBuf| p.strip_prefix(&dir).unwrap_or(p).display().to_string();
+                                egui::ComboBox::from_id_salt("exe").width(380.0)
+                                    .selected_text(r.programs.get(r.choice).map(rel).unwrap_or_default())
+                                    .show_ui(ui, |ui| {
+                                        for (j, p) in r.programs.iter().enumerate() {
+                                            ui.selectable_value(&mut r.choice, j, rel(p));
+                                        }
+                                    });
+                            });
+                            // the name follows the program while it's one Pogue gave (a known name, or the folder's)
+                            if before != r.choice {
+                                let folder_name = r.path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+                                let old = r.programs.get(before).and_then(|p| self.known_title(p)).unwrap_or(folder_name.clone());
+                                if old == r.title {
+                                    r.title = r.programs.get(r.choice).and_then(|p| self.known_title(p)).unwrap_or(folder_name);
+                                }
+                            }
+                        }
+                        let what = match r.programs.get(r.choice).map(|p| crate::peicon::kind(p)) {
+                            Some(ExeKind::Win16) => "A Windows 3.x game",
+                            Some(ExeKind::Dos) if crate::runtime::Runtime::dosbox().is_none() => "A DOS game: DOSBox isn't installed, which it needs",
+                            Some(ExeKind::Dos) => "A DOS game",
+                            _ => "A Windows game",
+                        };
+                        ui.dim(match &r.in_prefix {
+                            Some(p) => format!("{what}, in the Wine prefix {}: it runs there.", p.display()),
+                            None => format!("{what}."),
+                        });
+                    });
+                    ui.add_space(4.0);
+                });
+            }
+        }));
+        super::check(ui, launcher, "Add launchers to the applications menu");
+        ui.add_space(8.0);
+        let can = self.rt.installed();
+        if !can {
+            ui.colored_label(super::theme::warn(ui), "wine-pogue is still being set up: this works once it's ready.");
+        }
+        ui.horizontal(|ui| {
+            let n = rows.iter().filter(|r| r.on && !r.title.trim().is_empty()).count();
+            if ui.add_enabled(can && n > 0, egui::Button::new(RichText::new(format!("Add {n}")).bold())).clicked() {
+                self.settings.install_launcher = *launcher;
+                self.settings.save();
+                // ids kept apart from each other too: none of these is saved yet
+                let mut taken: Vec<String> = Vec::new();
+                for r in rows.iter().filter(|r| r.on && !r.title.trim().is_empty()) {
+                    let Some(exe) = r.programs.get(r.choice).cloned() else { continue };
+                    let title = r.title.trim().to_string();
+                    let mut id = wingames::new_id(&title);
+                    let mut k = 2;
+                    while taken.contains(&id) {
+                        id = wingames::new_id(&format!("{title} {k}"));
+                        k += 1;
+                    }
+                    taken.push(id.clone());
+                    let prefix = r.in_prefix.clone().unwrap_or_else(|| PathBuf::from(new_prefix_for(&title, &exe)));
+                    let g = WinGame { id, title, exe, prefix, runner: Runner::WinePogue, ..Default::default() };
+                    self.queue_win_add(g, *launcher);
+                }
+                return Outcome::Close;
+            }
+            if ui.button("Cancel").clicked() { Outcome::Close } else { Outcome::Keep }
+        }).inner
+    }
+
     /// A program's name in Pogue's list of known games.
     fn known_title(&self, exe: &Path) -> Option<String> {
         crate::knownapps::title_for(&self.known, exe)
@@ -281,7 +416,7 @@ impl Gui {
             }
             found.programs.insert(0, p);
         }
-        self.dialog = Some(Dialog::WinPick { found, choice: 0 });
+        self.ask(Dialog::WinPick { found, choice: 0 });
     }
 
     pub(super) fn queue_win_add(&mut self, g: WinGame, launcher: bool) {
