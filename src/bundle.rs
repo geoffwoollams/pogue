@@ -13,7 +13,7 @@
 //! ```
 //!
 //! A game installed into a prefix (C:\Program Files\<Game>) goes back to the same place in Pogue's prefix on the other
-//! computer (Windows 3.x and DOS games: the one they share); a game in a folder of its own goes into ~/Games. Nothing
+//! computer (Windows 3.x and DOS games: the one they share); a game in a folder of its own goes into ~/Games/Pogue. Nothing
 //! is replaced there: a folder already taken gets a number. Only the game's own folder travels, not the rest of its
 //! prefix (the registry, other programs).
 use crate::apps::App;
@@ -48,7 +48,7 @@ pub struct Manifest {
 pub struct Folder {
     /// Where it is in the bundle ("folders/0/").
     pub dir: String,
-    /// Its name (the folder made for it in ~/Games).
+    /// Its name (the folder made for it in ~/Games/Pogue).
     pub name: String,
     /// Its place inside a prefix's C: drive ("Program Files/Game"), for a game installed in one.
     pub drive_c: Option<String>,
@@ -113,8 +113,8 @@ fn game_root(g: &WinGame) -> PathBuf {
             }
         }
     }
-    // never more than the game: not the home folder, ~/Games or the file system's top
-    let too_wide = |p: &Path| p.components().count() < 3 || p == paths::home() || p == paths::games_dir();
+    // never more than the game: not the home folder, ~/Games, ~/Games/Pogue or the file system's top
+    let too_wide = |p: &Path| p.components().count() < 3 || p == paths::home() || p == paths::games_root() || p == paths::games_dir();
     if too_wide(&root) { g.install_dir() } else { root }
 }
 

@@ -1802,7 +1802,7 @@ impl Gui {
         let p = canon(p);
         let home = canon(&paths::home());
         let shared = canon(&paths::uwp_data().join("prefix"));
-        if !p.starts_with(&home) || p == home || p == canon(&paths::games_dir()) || !p.join("drive_c").is_dir() {
+        if !p.starts_with(&home) || p == home || p == canon(&paths::games_root()) || p == canon(&paths::games_dir()) || !p.join("drive_c").is_dir() {
             return false;
         }
         if shared.starts_with(&p) || p.starts_with(canon(&paths::uwp_data())) {

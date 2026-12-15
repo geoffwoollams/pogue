@@ -310,7 +310,7 @@ pub fn scan_existing(known: &[PathBuf], set_up: &[String]) -> Vec<Found> {
     let mut roots: Vec<(PathBuf, usize)> = Vec::new();
     // every folder in ~/Games, from its top (so ~/Games/UWP isn't passed over as a prefix's own uwp folder is), deep
     // enough for a prefix's drive_c/Program Files/WindowsApps/<package>
-    if let Ok(rd) = std::fs::read_dir(paths::games_dir()) {
+    if let Ok(rd) = std::fs::read_dir(paths::games_root()) {
         for e in rd.flatten() {
             if e.file_type().map(|t| t.is_dir()).unwrap_or(false) {
                 roots.push((e.path(), 6));

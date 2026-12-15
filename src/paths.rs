@@ -86,7 +86,13 @@ pub fn uwp_prefix() -> PathBuf {
 pub fn retro_prefix() -> PathBuf {
     gui_data().join("prefixes/retro")
 }
+/// Where Pogue puts the games it installs (a game's own prefix or folder): ~/Games/Pogue, apart from the
+/// ~/Games/<game> folders of other launchers (Lutris, Heroic). Games set up earlier in ~/Games stay where they are.
 pub fn games_dir() -> PathBuf {
+    games_root().join("Pogue")
+}
+/// ~/Games, where launchers keep their games: searched for games already on this PC.
+pub fn games_root() -> PathBuf {
     home().join("Games")
 }
 pub fn runtime_socket() -> PathBuf {

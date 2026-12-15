@@ -85,7 +85,7 @@ impl App {
     pub fn other_source(&self) -> Option<crate::others::Source> {
         self.other.as_ref().map(|g| g.source)
     }
-    /// The prefix the package folder sits inside of (a Lutris or ISO install: ~/Games/<game>/drive_c/...), if any.
+    /// The prefix the package folder sits inside of (a Lutris install: ~/Games/<game>/drive_c/..., or an ISO install: ~/Games/Pogue/<game>/drive_c/...), if any.
     pub fn source_prefix(&self) -> Option<PathBuf> {
         if self.other.is_some() {
             return None;
