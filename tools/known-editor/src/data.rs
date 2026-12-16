@@ -438,7 +438,7 @@ pub fn check(list: &List, published: &BTreeMap<String, Vec<String>>) -> Vec<Prob
             let path = list.dir().join(&file);
             match std::fs::read(&path) {
                 Ok(d) if sha256_bytes(&d) != sha.to_lowercase() => p(Some(i), true, format!("{name}: its {label} ({file}) has changed since it was put in: put it in again")),
-                Ok(d) if !d.starts_with(b"\x89PNG") => p(Some(i), true, format!("{name}: its {label} ({file}) isn't a PNG")),
+                Ok(d) if !d.starts_with(b"\x89PNG") && !d.starts_with(b"\xFF\xD8\xFF") => p(Some(i), true, format!("{name}: its {label} ({file}) isn't a PNG or JPEG")),
                 Ok(_) => {}
                 Err(_) => p(Some(i), true, format!("{name}: its {label} file {file} isn't there")),
             }
@@ -550,6 +550,18 @@ mod tests {
         assert_eq!(edge_colour(&noisy), None);
         let clear = image::DynamicImage::ImageRgba8(image::RgbaImage::new(30, 30));
         assert_eq!(edge_colour(&clear), None);
+    }
+
+    #[test]
+    #[ignore]
+    fn check_file() {
+        let path = std::env::var("KNOWNAPPS").expect("KNOWNAPPS=<knownapps.json>");
+        let l = List::load(Path::new(&path)).expect("the list reads");
+        let problems = check(&l, &BTreeMap::new());
+        for p in &problems {
+            println!("{} {}", if p.serious { "SERIOUS" } else { "note" }, p.text);
+        }
+        assert!(!problems.iter().any(|p| p.serious));
     }
 
     #[test]

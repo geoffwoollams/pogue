@@ -1018,7 +1018,7 @@ impl Editor {
 
     fn pictures_ui(&mut self, ui: &mut egui::Ui, i: usize) {
         ui.heading("Pictures");
-        ui.label(RichText::new("PNG files in the list's art/ folder. A picture that isn't its slot's shape sits on its background colour.").weak().small());
+        ui.label(RichText::new("PNG or JPEG files in the list's art/ folder. A picture that isn't its slot's shape sits on its background colour.").weak().small());
         let (id, k, dir) = {
             let l = self.list.as_ref().unwrap();
             (str_of(&l.apps()[i], "id"), kind_of(&l.apps()[i]), l.dir())
