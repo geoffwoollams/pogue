@@ -792,8 +792,13 @@ pub fn detect(prefix: &Path, before: &Snapshot) -> Vec<Program> {
         if lnk::is_not_the_game(&fname, &link) {
             continue;
         }
-        let Some(exe) = link.target.as_deref().and_then(|t| crate::iso::unix_path(prefix, t)) else { continue };
+        // its real path (not through dosdevices/c:), to be told apart from Windows' folder and found once
+        let Some(exe) = link.target.as_deref().and_then(|t| crate::iso::unix_path(prefix, t)).map(|p| std::fs::canonicalize(&p).unwrap_or(p)) else { continue };
         if !exe.is_file() || !exe.extension().map(|e| e.eq_ignore_ascii_case("exe")).unwrap_or(false) || is_helper(&exe) {
+            continue;
+        }
+        // Windows' own folder holds no game: QuickTime for Windows and other runtimes put their tools there
+        if exe.starts_with(std::fs::canonicalize(prefix.join("drive_c/windows")).unwrap_or_else(|_| prefix.join("drive_c/windows"))) {
             continue;
         }
         if out.iter().any(|p| p.exe == exe) {
@@ -805,7 +810,7 @@ pub fn detect(prefix: &Path, before: &Snapshot) -> Vec<Program> {
     }
     for t in after.top.difference(&before.top) {
         let folder = t.file_name().unwrap_or_default().to_string_lossy().to_string();
-        for exe in programs_in(t).into_iter().filter(|e| !is_helper(e)).take(4) {
+        for exe in programs_in(t).into_iter().filter(|e| !is_helper(e)).take(4).map(|e| std::fs::canonicalize(&e).unwrap_or(e)) {
             if out.iter().any(|p| p.exe == exe) {
                 continue;
             }
@@ -813,6 +818,16 @@ pub fn detect(prefix: &Path, before: &Snapshot) -> Vec<Program> {
                                how: format!("the new folder {folder}") });
         }
     }
+    // the likeliest first (a sort that keeps desktop shortcuts ahead otherwise): in a folder the installer made, named
+    // like that folder (Myst32\myst32.exe
+    // before Myst32\making32.exe, and both before what another installer it ran put elsewhere)
+    let new_top: Vec<PathBuf> = after.top.difference(&before.top).map(|t| std::fs::canonicalize(t).unwrap_or_else(|_| t.clone())).collect();
+    let alnum = |s: &str| s.chars().filter(|c| c.is_alphanumeric()).collect::<String>().to_lowercase();
+    out.sort_by_key(|p| {
+        let top = new_top.iter().find(|t| p.exe.starts_with(t));
+        let named = top.is_some_and(|t| alnum(&title_from_folder(t)) == alnum(&p.exe.file_stem().unwrap_or_default().to_string_lossy()));
+        (top.is_none(), !named)
+    });
     out
 }
 
@@ -1166,6 +1181,22 @@ fn last_error(log: &Path) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
+    /// What detect finds in a prefix an installer ran in, its state before taken as everything older than SINCE (a
+    /// Unix time): POGUE_PREFIX=<prefix> SINCE=<time> cargo test -- --ignored detect_in_prefix --nocapture
+    #[test]
+    #[ignore]
+    fn detect_in_prefix() {
+        let prefix = std::path::PathBuf::from(std::env::var("POGUE_PREFIX").expect("POGUE_PREFIX"));
+        let since: u64 = std::env::var("SINCE").expect("SINCE").parse().unwrap();
+        let born = |p: &std::path::Path| p.metadata().and_then(|m| m.created()).map(|t| t.duration_since(std::time::UNIX_EPOCH).unwrap().as_secs()).unwrap_or(0);
+        let mut before = super::snapshot(&prefix);
+        before.links.retain(|l| born(l) < since);
+        before.top.retain(|t| born(t) < since);
+        for p in super::detect(&prefix, &before) {
+            println!("{} | {} | {}", p.name, p.exe.display(), p.how);
+        }
+    }
+
     use super::*;
 
     #[test]

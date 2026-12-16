@@ -439,11 +439,29 @@ pub fn unix_path(prefix: &Path, win: &str) -> Option<PathBuf> {
     if !p.exists() {
         if drive.eq_ignore_ascii_case("c") { p = prefix.join("drive_c") } else { return None }
     }
-    for part in rest.split(['\\', '/']).filter(|s| !s.is_empty()) {
-        let next = std::fs::read_dir(&p).ok()?.flatten().find(|e| e.file_name().to_string_lossy().eq_ignore_ascii_case(part))?;
-        p = next.path();
+    let parts: Vec<&str> = rest.split(['\\', '/']).filter(|s| !s.is_empty()).collect();
+    resolve_in(&p, &parts)
+}
+
+/// `parts` found under `dir`, whatever their case. A DOS short name (PROG~FBU for Program Files, as old installers'
+/// shortcuts give) is each folder its first letters begin, tried in turn until the rest of the path is found there.
+fn resolve_in(dir: &Path, parts: &[&str]) -> Option<PathBuf> {
+    let Some((part, rest)) = parts.split_first() else { return Some(dir.to_path_buf()) };
+    let entries: Vec<std::fs::DirEntry> = std::fs::read_dir(dir).ok()?.flatten().collect();
+    if let Some(e) = entries.iter().find(|e| e.file_name().to_string_lossy().eq_ignore_ascii_case(part)) {
+        return resolve_in(&e.path(), rest);
     }
-    Some(p)
+    let (stem, _) = part.split_once('~')?;
+    let squash = |s: &str| s.chars().filter(|c| !c.is_whitespace() && *c != '.').collect::<String>().to_uppercase();
+    let stem = squash(stem);
+    let ext = part.rsplit_once('.').map(|(_, x)| x.to_uppercase());
+    let mut fits: Vec<&std::fs::DirEntry> = entries.iter().filter(|e| {
+        let n = e.file_name().to_string_lossy().to_string();
+        let same_ext = match (&ext, n.rsplit_once('.')) { (Some(x), Some((_, y))) => y.to_uppercase().starts_with(x.as_str()), (None, _) => true, _ => false };
+        !stem.is_empty() && squash(&n).starts_with(&stem) && same_ext
+    }).collect();
+    fits.sort_by_key(|e| e.file_name());
+    fits.into_iter().find_map(|e| resolve_in(&e.path(), rest))
 }
 
 /// The nearest folder at or above `p` (inside drive_c) holding AppxManifest.xml.
@@ -717,6 +735,20 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, pre
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn short_names() {
+        let t = std::env::temp_dir().join(format!("pogue-short-{}", std::process::id()));
+        let c = t.join("drive_c");
+        std::fs::create_dir_all(c.join("Program Files/Myst32")).unwrap();
+        std::fs::create_dir_all(c.join("Program Files (x86)")).unwrap();
+        std::fs::create_dir_all(c.join("ProgramData")).unwrap();
+        std::fs::write(c.join("Program Files/Myst32/myst32.exe"), b"MZ").unwrap();
+        assert_eq!(unix_path(&t, "C:\\PROG~FBU\\Myst32\\myst32.exe"), Some(c.join("Program Files/Myst32/myst32.exe")));
+        assert_eq!(unix_path(&t, "C:\\PROGRA~1\\MYST32\\MYST32.EXE"), Some(c.join("Program Files/Myst32/myst32.exe")));
+        assert_eq!(unix_path(&t, "C:\\PROG~FBU\\Nothing\\x.exe"), None);
+        let _ = std::fs::remove_dir_all(&t);
+    }
 
     #[test]
     fn ranking() {
