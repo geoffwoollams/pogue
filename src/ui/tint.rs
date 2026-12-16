@@ -45,6 +45,14 @@ fn cache_key(p: &Path, bg: Option<[u8; 3]>) -> String {
 }
 
 /// The image the library shows for the app (its icon): the larger tiles can be other artwork altogether.
+impl Tints {
+    /// A picture replaced under the same file name: worked out again the next time it's asked for.
+    pub fn forget(&self, p: &std::path::Path) {
+        self.known.lock().unwrap().remove(p);
+        self.asked.lock().unwrap().remove(p);
+    }
+}
+
 pub fn logo(a: &App) -> Option<&PathBuf> {
     [&a.icon, &a.square_image].into_iter().flatten().find(|p| p.is_file())
 }
