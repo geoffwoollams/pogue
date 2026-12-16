@@ -436,11 +436,11 @@ pub fn check(list: &List, published: &BTreeMap<String, Vec<String>>) -> Vec<Prob
             let file = str_of(a, "file");
             let sha = str_of(a, "sha256");
             let path = list.dir().join(&file);
-            match std::fs::read(&path) {
-                Ok(d) if sha256_bytes(&d) != sha.to_lowercase() => p(Some(i), true, format!("{name}: its {label} ({file}) has changed since it was put in: put it in again")),
-                Ok(d) if !d.starts_with(b"\x89PNG") && !d.starts_with(b"\xFF\xD8\xFF") => p(Some(i), true, format!("{name}: its {label} ({file}) isn't a PNG or JPEG")),
-                Ok(_) => {}
-                Err(_) => p(Some(i), true, format!("{name}: its {label} file {file} isn't there")),
+            match picture_facts(&path) {
+                Some((h, _)) if h != sha.to_lowercase() => p(Some(i), true, format!("{name}: its {label} ({file}) has changed since it was put in: put it in again")),
+                Some((_, false)) => p(Some(i), true, format!("{name}: its {label} ({file}) isn't a PNG or JPEG")),
+                Some(_) => {}
+                None => p(Some(i), true, format!("{name}: its {label} file {file} isn't there")),
             }
             if let Some(bg) = a.get("background").and_then(Value::as_str) {
                 if crate::known_art::parse_color(bg).is_none() {
@@ -468,6 +468,24 @@ pub fn check(list: &List, published: &BTreeMap<String, Vec<String>>) -> Vec<Prob
         }
     }
     out
+}
+
+/// A picture's SHA-256 and whether it is a PNG or JPEG, read again only when its size or time changes (the check
+/// runs every frame, and a list has thousands of pictures).
+fn picture_facts(path: &Path) -> Option<(String, bool)> {
+    use std::sync::Mutex;
+    static SEEN: Mutex<BTreeMap<PathBuf, (u64, std::time::SystemTime, String, bool)>> = Mutex::new(BTreeMap::new());
+    let m = std::fs::metadata(path).ok()?;
+    let stamp = (m.len(), m.modified().ok()?);
+    if let Some((len, t, h, ok)) = SEEN.lock().unwrap().get(path) {
+        if (*len, *t) == stamp {
+            return Some((h.clone(), *ok));
+        }
+    }
+    let d = std::fs::read(path).ok()?;
+    let facts = (sha256_bytes(&d), d.starts_with(b"\x89PNG") || d.starts_with(b"\xFF\xD8\xFF"));
+    SEEN.lock().unwrap().insert(path.to_path_buf(), (stamp.0, stamp.1, facts.0.clone(), facts.1));
+    Some(facts)
 }
 
 /// The entry's options as "key" / "dos.key" / "controls.a" -> value.
