@@ -1083,7 +1083,7 @@ mod tests {
     #[test]
     fn schema_matches_the_games() {
         use crate::knownapps_schema::{For, FIELDS};
-        let g = serde_json::to_value(WinGame { zoom: Some(1.0), ..Default::default() }).unwrap();
+        let g = serde_json::to_value(WinGame { zoom: Some(1.0), winver: Some("win95".into()), ..Default::default() }).unwrap();
         let store = uwp_flat(&AppOptions::default());
         for f in FIELDS {
             if f.games.contains(&For::Store) {

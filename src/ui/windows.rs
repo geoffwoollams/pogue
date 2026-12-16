@@ -958,6 +958,20 @@ impl Gui {
         if g.kind() != wingames::GameKind::Dos {
             super::pointer_choice(ui, &mut g.pointer);
         }
+        if g.kind() == wingames::GameKind::Windows {
+            let names = crate::knownapps_schema::WINVER;
+            let label = |v: &Option<String>| v.as_deref().and_then(|v| names.iter().find(|(k, _)| *k == v)).map(|(_, l)| *l).unwrap_or("Automatic");
+            ui.horizontal(|ui| {
+                ui.label("Windows version:").on_hover_text("The Windows the game is told it runs on. Automatic is Windows 10;                     a game from the Windows 95 era that says it needs Windows 95 starts with Windows 95, \
+                    which also gives it the 256-colour screen modes it asks for, its picture scaled to the screen.");
+                egui::ComboBox::from_id_salt("winver").selected_text(label(&g.winver)).show_ui(ui, |ui| {
+                    ui.selectable_value(&mut g.winver, None, "Automatic");
+                    for (k, l) in names {
+                        ui.selectable_value(&mut g.winver, Some(k.to_string()), *l);
+                    }
+                });
+            });
+        }
         if full {
             Self::runner_choice(ui, &mut g.runner);
             // the program to start, from those in its install folder (a launcher, the game, a tool beside it); the game

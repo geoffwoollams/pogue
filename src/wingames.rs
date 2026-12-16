@@ -102,6 +102,10 @@ pub struct WinGame {
     pub windowed: bool,
     /// The mouse pointer over its windows (WINE_POINTER; not for DOS games, which DOSBox draws).
     pub pointer: crate::apps::Pointer,
+    /// Windows games: the Windows version it's told it runs on (WINE_WINVER: "win95", "winxp" ...; knownapps_schema::
+    /// WINVER). None for Wine's own (Windows 10): a game of the 95 era may refuse that, as an NT version.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub winver: Option<String>,
     /// Its program's SHA-256 (with the file's size and time), to find it in knownapps.json.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub exe_hash: Option<crate::knownapps::ExeHash>,
@@ -1065,6 +1069,13 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     }
     if g.kind() != GameKind::Dos {
         cmd.env("WINE_POINTER", g.pointer.key());
+    }
+    if let Some(v) = g.winver.as_deref().filter(|v| crate::knownapps_schema::WINVER.iter().any(|(k, _)| k == v)) {
+        cmd.env("WINE_WINVER", v);
+        // a game of Windows 95, 98 or ME asks for 640x480 in 256 colours: emulated, and its picture scaled to the screen
+        if matches!(v, "win95" | "win98" | "winme") {
+            cmd.env("WINE_EMULATE_MODESET", "1");
+        }
     }
     // full screen unless the game starts in a window (a full screen library starts it full screen whatever it says)
     if g.kind() == GameKind::Win3x && (fullscreen || !g.windowed) {
