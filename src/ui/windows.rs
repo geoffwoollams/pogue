@@ -894,7 +894,7 @@ impl Gui {
             "While the game reads the joystick itself, the controller is its joystick instead."
         });
         ui.dim("+ adds another key a button presses at the same time, such as Ctrl+Alt, or Enter and Alt for menus and play alike.");
-        ui.dim("Hold View and B together for 3 seconds to quit the game (Create and Circle on PlayStation, − and A on Switch).");
+        ui.dim("Press View and B together for the in-game menu: Resume or Quit Game (Create and Circle on PlayStation, − and A on Switch).");
         ui.add_space(4.0);
         if ui.add_enabled(!g.controls.is_empty(), egui::Button::new("Reset to defaults")).clicked() {
             g.controls.clear();

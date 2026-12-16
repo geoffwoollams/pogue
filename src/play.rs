@@ -181,6 +181,53 @@ pub fn stop(key: &str) {
     std::thread::spawn(move || { stop_and_wait(&key); });
 }
 
+/// The Wine a running game uses (beside its wineserver) when it has wine-pogue's in-game menu (pogueoverlay), and its
+/// prefix.
+fn menu_runner(key: &str) -> Option<(PathBuf, PathBuf)> {
+    let m = running(key).and_then(|_| read_marker(key))?;
+    let (ws, prefix) = (m.wineserver?, m.prefix?);
+    let bin = ws.parent()?;
+    let root = bin.parent()?;
+    let wine = bin.join("wine");
+    let has = ["lib/wine/x86_64-windows", "lib64/wine/x86_64-windows"].iter()
+        .any(|d| root.join(d).join("pogueoverlay.exe").is_file());
+    (has && wine.is_file()).then_some((wine, prefix))
+}
+
+/// Whether a running game has wine-pogue's in-game menu: its runner is a wine-pogue with it.
+pub fn has_menu(key: &str) -> bool {
+    menu_runner(key).is_some()
+}
+
+/// Open wine-pogue's in-game menu over a running game (the controller's View and B): `pogueoverlay --open` in its
+/// prefix, which asks the menu already running there (or starts it). False when its runner has no menu.
+pub fn open_menu(key: &str) -> bool {
+    let Some((wine, prefix)) = menu_runner(key) else { return false };
+    let mut c = Command::new(&wine);
+    util::restore_env(&mut c);
+    c.args(["pogueoverlay.exe", "--open"]).env("WINEPREFIX", &prefix).env("WINEDEBUG", "-all")
+        .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+    match c.spawn() {
+        Ok(mut child) => {
+            std::thread::spawn(move || { let _ = child.wait(); });
+            true
+        }
+        Err(_) => false,
+    }
+}
+
+/// wine-pogue's in-game menu (View and B, or Shift+Esc) for a game Pogue starts: the game's own picture above the
+/// menu, and its name under it. A variable already set (by the player, or the game's settings file, sourced after
+/// these) wins.
+pub fn overlay_env(title: &str, logo: Option<&std::path::Path>) -> Vec<(&'static str, String)> {
+    let mut vars = vec![("WINE_OVERLAY_TITLE", title.to_string())];
+    if let Some(logo) = logo.filter(|p| p.is_file()) {
+        vars.push(("WINE_OVERLAY_LOGO", logo.to_string_lossy().to_string()));
+    }
+    vars.retain(|(k, _)| std::env::var_os(k).is_none());
+    vars
+}
+
 /// Stop a game and wait until it has: SIGTERM to its --run process, and after STOP_GRACE everything killed.
 /// Returns whether a game was running.
 pub fn stop_and_wait(key: &str) -> bool {
@@ -541,6 +588,9 @@ fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, Stri
         // the file or link the app was asked to open (a file type it registered): Wine passes it to the app's Activated
         env.env("UWP_OPEN_FILE", o);
     }
+    // the game's own picture: its square tile, else its wide tile, else its icon
+    let logo = [&app.square_image, &app.wide_image, &app.icon].into_iter().flatten().find(|p| p.is_file());
+    env.envs(overlay_env(app.title(), logo.map(|p| p.as_path())));
     // the player: name, picture and parental controls (Settings' Xbox Live), which a game's own settings can still change
     for (k, v) in crate::settings::Settings::load().xbox_env() {
         if std::env::var_os(k).is_none() {
