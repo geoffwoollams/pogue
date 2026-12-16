@@ -186,7 +186,15 @@ pub fn fetch() -> Result<bool, String> {
     let data = if is_url(&src) {
         // a fresh copy (raw.githubusercontent.com caches for minutes; the query changes every hour)
         let url = format!("{src}?h={}", util::now() / 3600);
-        let resp = github::agent().get(&url).timeout(std::time::Duration::from_secs(15)).call().map_err(|e| e.to_string())?;
+        let mut req = github::agent().get(&url).timeout(std::time::Duration::from_secs(15));
+        // GitHub's ETag for a file is its SHA-256: unchanged since the copy here, it answers 304 and sends nothing
+        if let Ok(sha) = github::sha256_file(&cache_file()) {
+            req = req.set("If-None-Match", &format!("\"{sha}\""));
+        }
+        let resp = req.call().map_err(|e| e.to_string())?;
+        if resp.status() == 304 {
+            return Ok(false);
+        }
         let mut buf = Vec::new();
         std::io::Read::read_to_end(&mut std::io::Read::take(resp.into_reader(), 8 << 20), &mut buf).map_err(|e| e.to_string())?;
         buf
