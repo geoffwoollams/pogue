@@ -77,7 +77,7 @@ pub fn title_from_installer(p: &Path) -> String {
 
 /// A new game's prefix, chosen for it: the shared retro one for a Windows 3.x or DOS program, else the shared default
 /// one (what the desktop runs Windows programs in too). Store apps have one of their own (prefixes/uwp).
-fn new_prefix_for(_title: &str, exe: &Path) -> String {
+pub(super) fn new_prefix_for(_title: &str, exe: &Path) -> String {
     if crate::peicon::kind(exe).is_retro() {
         return paths::retro_prefix().to_string_lossy().to_string();
     }
