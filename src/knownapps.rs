@@ -469,7 +469,9 @@ fn art_file(art: &Art) -> Option<PathBuf> {
     } else {
         std::fs::copy(&src, &tmp).ok()?;
     }
-    if github::sha256_file(&tmp).ok()? != sha || !std::fs::read(&tmp).ok()?.starts_with(b"\x89PNG") {
+    // PNG, or JPEG (covers and banners, which are smaller as JPEG)
+    let head = std::fs::read(&tmp).ok()?;
+    if github::sha256_file(&tmp).ok()? != sha || !(head.starts_with(b"\x89PNG") || head.starts_with(b"\xFF\xD8\xFF")) {
         let _ = std::fs::remove_file(&tmp);
         return None;
     }
