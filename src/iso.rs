@@ -167,6 +167,94 @@ fn free_space(p: &Path) -> u64 {
     s.f_bavail as u64 * s.f_frsize as u64
 }
 
+// ------------------------------------------------------------------------------------------------- a game's disc
+
+/// Where a game's disc image is kept unpacked (a .cue/.bin, .mdf ...: Pogue reads these itself, so they are unpacked
+/// once and kept while a game uses them; an .iso is mounted at each start instead).
+pub fn disc_dir(image: &Path) -> PathBuf {
+    use sha2::{Digest, Sha256};
+    let id = format!("{:x}", Sha256::digest(image.to_string_lossy().as_bytes()));
+    paths::gui_data().join("discs").join(format!("{}-{}", util::slug(&image.file_stem().unwrap_or_default().to_string_lossy()), &id[..10]))
+}
+
+const DISC_DONE: &str = ".pogue-unpacked";
+
+/// A game's disc in its prefix's CD drive (D:) while it plays: taken out again when dropped.
+pub struct GameDisc {
+    dos: PathBuf,
+    lock: PathBuf,
+    mount: Option<Mount>,
+}
+
+impl Drop for GameDisc {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(self.dos.join("d:"));
+        let _ = std::fs::remove_file(self.dos.join("d::"));
+        if let Some(m) = &self.mount {
+            unmount(m);
+        }
+        let _ = std::fs::remove_file(&self.lock);
+    }
+}
+
+/// Put a game's disc in its prefix's CD drive (D:): unpacked the first time (a .cue/.bin), or mounted (an .iso). The
+/// drive is the prefix's, so another game of the prefix playing with its own disc keeps it: that one is named.
+pub fn insert_disc(prefix: &Path, image: &Path, title: &str) -> Result<GameDisc, String> {
+    if !image.is_file() {
+        return Err(format!("its disc image {} isn't there any more", image.display()));
+    }
+    let lock = prefix.join(".pogue-cd");
+    if let Ok(text) = std::fs::read_to_string(&lock) {
+        let mut l = text.lines();
+        let pid: i32 = l.next().and_then(|p| p.trim().parse().ok()).unwrap_or(0);
+        let other = l.next().unwrap_or("Another game").to_string();
+        let record = l.next().unwrap_or("").to_string();
+        if pid > 0 && pid != std::process::id() as i32 && unsafe { libc::kill(pid, 0) } == 0 {
+            return Err(format!("{other} is using the CD drive: close it first"));
+        }
+        // left by a game that didn't finish (Pogue was closed, the computer turned off)
+        if !record.is_empty() {
+            unmount_record(&record);
+        }
+    }
+    let ctx = Ctx::quiet();
+    let (dir, mount) = if crate::disc::read_by_pogue(image) {
+        let dir = disc_dir(image);
+        if !dir.join(DISC_DONE).is_file() {
+            let part = dir.with_extension("part");
+            let _ = std::fs::remove_dir_all(&part);
+            let _ = std::fs::remove_dir_all(&dir);
+            crate::disc::unpack(&ctx, image, &part).map_err(|e| { let _ = std::fs::remove_dir_all(&part); format!("couldn't read its disc: {e}") })?;
+            let _ = std::fs::write(part.join(DISC_DONE), "");
+            std::fs::rename(&part, &dir).map_err(|e| e.to_string())?;
+        }
+        (dir, None)
+    } else {
+        let m = mount(&ctx, image)?;
+        (m.dir.clone(), Some(m))
+    };
+    let dos = prefix.join("dosdevices");
+    let _ = std::fs::create_dir_all(&dos);
+    let _ = std::fs::remove_file(dos.join("d:"));
+    let _ = std::fs::remove_file(dos.join("d::"));
+    let disc = GameDisc { dos: dos.clone(), lock: lock.clone(), mount };
+    std::os::unix::fs::symlink(&dir, dos.join("d:")).map_err(|e| format!("couldn't make the CD drive D: {e}"))?;
+    if let Some(Mount { kind: MountKind::Udisks { loop_dev }, .. }) = &disc.mount {
+        let _ = std::os::unix::fs::symlink(loop_dev, dos.join("d::"));
+    }
+    let record = disc.mount.as_ref().map(Mount::record).unwrap_or_default();
+    let _ = std::fs::write(&lock, format!("{}\n{}\n{record}\n", std::process::id(), title.replace('\n', " ")));
+    Ok(disc)
+}
+
+/// The unpacked copy of a disc image no game uses any more, deleted.
+pub fn forget_disc(image: &Path) {
+    let used = crate::wingames::load_all().iter().any(|g| crate::wingames::cd_images(g).iter().any(|i| i == image));
+    if !used {
+        let _ = std::fs::remove_dir_all(disc_dir(image));
+    }
+}
+
 pub fn unmount(m: &Mount) {
     unmount_record(&m.record());
 }
@@ -383,6 +471,8 @@ pub struct Candidate {
 pub struct Installed {
     pub prefix: PathBuf,
     pub title: String,
+    /// The disc image it was installed from: a Windows game it installed gets it as its CD.
+    pub image: PathBuf,
     pub candidates: Vec<Candidate>,
     /// Windows programs it installed (a regular Windows game, not a UWP one).
     pub programs: Vec<crate::wingames::Program>,
@@ -592,6 +682,14 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, pre
         }
         Ok((candidates, programs))
     })();
+    // an unpacked disc that installed a Windows game is kept as that game's disc (insert_disc), not unpacked again
+    if insp.mount.kind == MountKind::Extracted && result.as_ref().is_ok_and(|(_, p)| !p.is_empty()) {
+        let dest = disc_dir(&insp.mount.iso);
+        let _ = std::fs::remove_dir_all(&dest);
+        if std::fs::create_dir_all(dest.parent().unwrap_or(&dest)).is_ok() && std::fs::rename(&insp.mount.dir, &dest).is_ok() {
+            let _ = std::fs::write(dest.join(DISC_DONE), "");
+        }
+    }
     ctx.step("Unmounting the disc");
     unmount(&insp.mount);
     // the loop device may be another disc's next
@@ -606,7 +704,8 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, pre
     let (candidates, programs) = result?;
     let n = candidates.len();
     let p = programs.len();
-    ctx.ui(UiEvent::IsoInstalled(Installed { prefix: prefix.to_path_buf(), title: title.to_string(), candidates, programs, launcher }));
+    ctx.ui(UiEvent::IsoInstalled(Installed { prefix: prefix.to_path_buf(), title: title.to_string(), image: insp.mount.iso.clone(),
+                                             candidates, programs, launcher }));
     Ok(match (n, p) {
         (0, 0) => "The installer finished, but nothing to set up was found: choose its folder".into(),
         (0, _) => "The installer finished: it installed a Windows game".into(),
