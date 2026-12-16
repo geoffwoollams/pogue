@@ -542,7 +542,6 @@ pub fn update_prefixes(ctx: &Ctx, target: &Runtime) {
         let _ = rt.wine_cmd("wineboot", &prefix).arg("-u").env("WINEDLLOVERRIDES", overrides)
             .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
         let _ = rt.wine_cmd("wineserver", &prefix).arg("-w").stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
-        let _ = crate::uwp::strip_timezone_mui(&rt, &prefix);
         crate::uwp::gecko_prefix(&rt, &prefix);
     }
     ctx.progress(None);

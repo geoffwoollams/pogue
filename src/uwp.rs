@@ -233,32 +233,6 @@ pub fn setup_controllers(ctx: &Ctx, rt: &Runtime, prefix: &Path) {
     }
 }
 
-/// Time zones without their MUI names: .NET resolves "@tzres.dll,-n" through Environment.SystemDirectory, which IL2CPP
-/// refuses in a UWP app, so DateTime.Now threw in the start-up of Microsoft Sudoku and Wordament and they stayed black
-/// (uwptool.py timezone-mui). Wine puts the names back whenever it updates the prefix (a new build), so this runs at
-/// set-up and before every start; it only does anything while they are there.
-pub fn strip_timezone_mui(rt: &Runtime, prefix: &Path) -> Result<(), String> {
-    let ov = "winemenubuilder.exe=d;mscoree=d;mshtml=d";
-    if !wine_ok(rt, prefix, &["reg", "query", "HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Time Zones\\Pacific Standard Time", "/v", "MUI_Std"], ov) {
-        return Ok(());
-    }
-    let root = prefix.join("drive_c");
-    let (exported, fixed) = (root.join("uwp-timezones.reg"), root.join("uwp-timezones-mui.reg"));
-    let result = (|| {
-        wine_ok(rt, prefix, &["regedit", "/E", "C:\\uwp-timezones.reg", "HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Time Zones"], ov);
-        let text = tool(rt, os!("timezone-mui", &exported))?;
-        std::fs::write(&fixed, text).map_err(|e| e.to_string())?;
-        if !wine_ok(rt, prefix, &["regedit", "/S", "C:\\uwp-timezones-mui.reg"], ov) {
-            return Err("regedit failed".into());
-        }
-        Ok(())
-    })();
-    let _ = std::fs::remove_file(&exported);
-    let _ = std::fs::remove_file(&fixed);
-    wineserver_wait(rt, prefix);
-    result
-}
-
 /// A prefix made by a runner without Wine Gecko, about to run a game with one: Wine sets it up again (registering its
 /// HTML engine), once.
 pub fn gecko_prefix(rt: &Runtime, prefix: &Path) {
@@ -450,9 +424,6 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, St
         }
     }
     d.write_source(&name, &Source { pkg_dir: pkg_dir.clone(), vclibs: String::new(), prefix: own_prefix, slot })?;
-    if let Err(e) = strip_timezone_mui(rt, &prefix) {
-        ctx.warning(format!("could not take the MUI names out of the time zones ({e}): some Unity (IL2CPP) apps may stay black"));
-    }
     if req.shortcut {
         match write_launcher(rt, d, &name, &pkg_dir, &exe) {
             Ok(f) => ctx.line(format!("Added a launcher: {}", f.display())),
