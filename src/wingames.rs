@@ -1033,6 +1033,7 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     if g.dxvk_hud {
         cmd.env("DXVK_HUD", "fps");
     }
+    cmd.envs(crate::play::overlay_env(&g.title, Some(&g.icon())));
     // a DOS game's DOSBox settings (its own environment variables below still win)
     let fullscreen = std::env::var(crate::play::FULLSCREEN_VAR).as_deref() == Ok("1");
     if g.kind() == GameKind::Dos {

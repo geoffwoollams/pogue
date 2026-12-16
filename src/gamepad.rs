@@ -115,7 +115,7 @@ fn deck_hidraws() -> Vec<PathBuf> {
 }
 
 /// The Deck's state reports (type 9): the buttons are a little-endian word at byte 8, B 0x20 and View 0x1000 in it
-/// (as SDL's Steam Deck driver reads them). View and B held for QUIT_HOLD quit the running games, once per hold.
+/// (as SDL's Steam Deck driver reads them). View and B pressed together open the in-game menu (chord_pressed).
 /// Only the interface that sends them (the third) gives any; the others' reads simply block.
 fn read_deck_quit(mut file: std::fs::File) {
     const B: u32 = 0x20;
@@ -129,7 +129,13 @@ fn read_deck_quit(mut file: std::fs::File) {
         }
         let buttons = u32::from_le_bytes([buf[8], buf[9], buf[10], buf[11]]);
         if buttons & (B | VIEW) == B | VIEW {
-            let since = *held_since.get_or_insert_with(std::time::Instant::now);
+            let since = *held_since.get_or_insert_with(|| {
+                // the menu at once: the quit's hold then never counts
+                if chord_pressed() {
+                    fired = true;
+                }
+                std::time::Instant::now()
+            });
             if !fired && since.elapsed() >= QUIT_HOLD {
                 fired = true;
                 quit_once();
@@ -139,6 +145,25 @@ fn read_deck_quit(mut file: std::fs::File) {
             fired = false;
         }
     }
+}
+
+/// View and B were just pressed together: wine-pogue's in-game menu (Resume, Quit Game) opens over the game being
+/// played, when its runner has one (play::open_menu). Once for one press seen by several readers. False when no
+/// running game has the menu: holding them on then quits the games, as before the menu.
+fn chord_pressed() -> bool {
+    static LAST: Mutex<Option<std::time::Instant>> = Mutex::new(None);
+    let keys: Vec<String> = crate::play::all_running().into_iter().filter(|k| crate::play::has_menu(k)).collect();
+    if keys.is_empty() {
+        return false;
+    }
+    let mut last = LAST.lock().unwrap();
+    if !last.is_some_and(|t| t.elapsed() < std::time::Duration::from_millis(500)) {
+        *last = Some(std::time::Instant::now());
+        drop(last);
+        // the menu opens over the game in front: any of them asks it
+        crate::play::open_menu(&keys[0]);
+    }
+    true
 }
 
 /// quit_running_games, once for one hold seen by several readers (the Deck's evdev device without Steam, and its
@@ -191,12 +216,13 @@ fn abs_range(file: &std::fs::File, code: u16) -> Option<(i32, i32)> {
     (r >= 0 && info[2] > info[1]).then_some((info[1], info[2]))
 }
 
-/// How long View and B are held together to quit the game being played: View and B (Xbox), Create and Circle
+/// View and B pressed together open the in-game menu; for a game whose runner has none (an older wine-pogue, another
+/// launcher's game), held this long they quit it instead: View and B (Xbox), Create and Circle
 /// (PlayStation), − and A (Switch: the right-hand face button, as B is on Xbox), Select and the right-hand face button
 /// (others). The kernel's drivers give each controller's pair as BTN_SELECT and BTN_EAST; generic USB controllers,
 /// whose face buttons have no fixed order, use their Select and Start (BTN_BASE3 and BTN_BASE4). Not the middle
 /// buttons together, as on the Steam Deck's desktop holding Menu (Start) switches Steam's controller layout.
-const QUIT_HOLD: std::time::Duration = std::time::Duration::from_secs(3);
+const QUIT_HOLD: std::time::Duration = std::time::Duration::from_secs(2);
 
 /// The controller's Alt+F4: stop every game Pogue started that is running now (as its Stop button does: closed, then
 /// killed if it doesn't close). Nothing when no game runs, so the library itself is never closed this way.
@@ -260,7 +286,9 @@ fn read_device(mut file: std::fs::File, tx: &Sender<PadEvent>, wake: &dyn Fn()) 
         if t == EV_KEY && matches!(code, BTN_EAST | BTN_SELECT | BTN_BASE4 | BTN_BASE3) && value != 2 {
             if matches!(code, BTN_EAST | BTN_BASE4) { b = value != 0 } else { select = value != 0 }
             let gen = quit_gen.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1;
-            if b && select {
+            if b && select && chord_pressed() {
+                // the menu opened: no quit
+            } else if b && select {
                 let quit_gen = quit_gen.clone();
                 std::thread::spawn(move || {
                     std::thread::sleep(QUIT_HOLD);
