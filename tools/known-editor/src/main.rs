@@ -698,7 +698,13 @@ impl Editor {
                 }
             });
             ui.separator();
-            let problems: Vec<Option<usize>> = self.list.as_ref().map(|l| data::check(l, &self.published).into_iter().filter(|p| p.serious).map(|p| p.entry).collect()).unwrap_or_default();
+            // entries with a problem: ✖ when Pogue would skip it or do something unwanted, ⚠ to look at
+            let mut marks: BTreeMap<usize, bool> = BTreeMap::new();
+            for p in self.list.as_ref().map(|l| data::check(l, &self.published)).unwrap_or_default() {
+                if let Some(i) = p.entry {
+                    *marks.entry(i).or_default() |= p.serious;
+                }
+            }
             let q = self.search.to_lowercase();
             egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
                 let Some(l) = &self.list else { return };
@@ -713,11 +719,11 @@ impl Editor {
                     let title = if str_of(e, "title").is_empty() { str_of(e, "id") } else { str_of(e, "title") };
                     let k = kind_of(e);
                     let n = list_of(e, "sha256").len() + list_of(e, "package").len();
-                    let bad = problems.contains(&Some(i));
-                    let mut text = RichText::new(format!("{}{title}", if bad { "✖ " } else { "" }));
-                    if bad {
-                        text = text.color(Color32::LIGHT_RED);
-                    }
+                    let text = match marks.get(&i) {
+                        Some(true) => RichText::new(format!("✖ {title}")).color(Color32::LIGHT_RED),
+                        Some(false) => RichText::new(format!("⚠ {title}")).color(Color32::from_rgb(220, 170, 60)),
+                        None => RichText::new(title),
+                    };
                     let r = list_row(ui, self.selected == Some(i), text);
                     let r = r.on_hover_text(format!("{} · {n} {}", kind_label(k), if k == For::Store { "package(s)" } else { "release(s)" }));
                     if r.clicked() {
@@ -760,6 +766,19 @@ impl Editor {
             return;
         };
         let published = self.published.clone();
+        // this entry's problems, at the top of its page
+        let mine: Vec<data::Problem> = self.list.as_ref().map(|l| data::check(l, &published)).unwrap_or_default()
+            .into_iter().filter(|p| p.entry == Some(i)).collect();
+        if !mine.is_empty() {
+            egui::Frame::group(ui.style()).show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                for p in &mine {
+                    ui.label(RichText::new(format!("{} {}", if p.serious { "✖" } else { "⚠" }, p.text))
+                        .color(if p.serious { Color32::LIGHT_RED } else { Color32::from_rgb(220, 170, 60) }));
+                }
+            });
+            ui.add_space(8.0);
+        }
         let mut act: Vec<Act> = Vec::new();
         {
             let list = self.list.as_mut().unwrap();
