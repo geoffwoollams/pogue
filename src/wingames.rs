@@ -282,7 +282,8 @@ pub fn load(id: &str) -> Option<WinGame> {
 }
 
 /// A game saved before games had a kind gets it from its program, saved so it's only looked for once. A DOS game
-/// set up before DOS games had an icon of their own (it had Wine's) gets it.
+/// without an icon gets the DOS games' icon: only when it has none, as this copy of the game may be older than the
+/// one on disk (the known games' list may have just put in its icon, which this would write over).
 fn with_kind(mut g: WinGame) -> WinGame {
     if !g.exe.is_file() && find_moved(&mut g) {
         let _ = g.save();
@@ -291,7 +292,7 @@ fn with_kind(mut g: WinGame) -> WinGame {
         g.kind = Some(g.kind());
         let _ = g.save();
     }
-    if g.kind() == GameKind::Dos && g.icon_from.is_none() {
+    if g.kind() == GameKind::Dos && g.icon_from.is_none() && !g.icon().is_file() {
         let _ = util::write_if_changed(&g.icon(), crate::icon::dos_png());
     }
     g
