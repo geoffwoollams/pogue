@@ -618,7 +618,10 @@ impl Gui {
         ui.horizontal(|ui| {
             if let Some(p) = choice.checked_sub(inst.candidates.len()).and_then(|i| inst.programs.get(i)) {
                 if ui.button(RichText::new("Add it").bold()).clicked() {
-                    let title = if inst.programs.len() == 1 { inst.title.clone() } else { p.name.clone() };
+                    // the name chosen for the game goes to the likeliest program (the game); another one it installed
+                    // (a tool, an editor) keeps its own
+                    let first = *choice == inst.candidates.len();
+                    let title = if first || inst.programs.len() == 1 { inst.title.clone() } else { p.name.clone() };
                     let g = crate::wingames::WinGame { id: crate::wingames::new_id(&title), title, exe: p.exe.clone(), args: p.args.clone(),
                                                        workdir: p.workdir.clone(), prefix: inst.prefix.clone(),
                                                        created_prefix: !paths::is_shared_prefix(&inst.prefix),
