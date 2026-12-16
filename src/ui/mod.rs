@@ -332,6 +332,9 @@ pub struct Gui {
     /// Controllers: what they send, the direction held (and when it repeats next), the menu and view buttons pressed.
     pad_rx: Receiver<crate::gamepad::PadEvent>,
     pad_held: Option<(crate::gamepad::Dir, Instant)>,
+    /// The controller's last press or direction change: Steam's desktop layout (the Steam Deck's desktop mode) types
+    /// keys for the same input then, which are dropped.
+    pad_last: Option<Instant>,
     pad_menu: bool,
     pad_view: bool,
     /// Steps of zoom the controller's shoulder buttons asked for since the last frame.
@@ -495,6 +498,7 @@ impl Gui {
             menu_focus_first: false,
             pad_rx,
             pad_held: None,
+            pad_last: None,
             pad_menu: false,
             pad_view: false,
             pad_zoom: 0,

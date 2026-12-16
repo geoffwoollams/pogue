@@ -9,6 +9,8 @@ use eframe::egui::{self, Key, Modifiers};
 use std::time::{Duration, Instant};
 
 /// A held direction repeats after this, then this often.
+/// How long after the controller's input Steam's keys for it are dropped.
+const PAD_ECHO: Duration = Duration::from_millis(200);
 const REPEAT_DELAY: Duration = Duration::from_millis(380);
 const REPEAT_EVERY: Duration = Duration::from_millis(110);
 
@@ -64,10 +66,18 @@ impl Gui {
     /// played has the controller then).
     pub(super) fn pad_input(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
         let now = Instant::now();
-        while let Ok(e) = self.pad_rx.try_recv() {
-            if !raw.focused {
-                continue;
-            }
+        let events: Vec<PadEvent> = std::iter::from_fn(|| self.pad_rx.try_recv().ok()).filter(|_| raw.focused).collect();
+        if !events.is_empty() {
+            self.pad_last = Some(now);
+        }
+        // Steam's desktop controller layout (the Steam Deck's desktop mode) types keys for the controller as well (the
+        // arrows, Enter for A, Escape for B), a little after the controller's own input: those keys are dropped, so
+        // each press moves once. A keyboard used with the controller untouched still types.
+        let steam_keys = self.pad_held.is_some() || self.pad_last.is_some_and(|t| now.duration_since(t) < PAD_ECHO);
+        if steam_keys {
+            raw.events.retain(|e| !matches!(e, egui::Event::Key { .. } | egui::Event::Text(_)));
+        }
+        for e in events {
             match e {
                 PadEvent::Dir(d) => {
                     self.pad_held = d.map(|d| (d, now + REPEAT_DELAY));
