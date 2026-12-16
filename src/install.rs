@@ -158,7 +158,7 @@ fn file_any_case_entry(dir: &Path, name: &str) -> Option<PathBuf> {
 
 /// Package names as Pogue and wine-pogue spell them. A GDK game's MicrosoftGame.config may write its name in capitals
 /// (Minecraft's MICROSOFT.MINECRAFTUWP); Windows doesn't tell them apart, but folders and settings files here do.
-const KNOWN_PACKAGE_NAMES: &[&str] = &["Microsoft.MinecraftUWP"];
+const KNOWN_PACKAGE_NAMES: &[&str] = &["Microsoft.MinecraftUWP", "Microsoft.MinecraftWindowsBeta"];
 
 /// `name` as Pogue spells the package (the names above, the built-in fixes', the known-games list's), else as given.
 pub fn canonical_package_name(name: &str) -> String {
@@ -565,6 +565,7 @@ mod tests {
         std::fs::write(dir.join("appxmanifest.xml"), "<Package/>").unwrap();
         assert!(is_gdk_folder(&dir) && is_bundle_folder(&dir));
         assert_eq!(canonical_package_name("MICROSOFT.MINECRAFTUWP"), "Microsoft.MinecraftUWP");
+        assert_eq!(canonical_package_name("MICROSOFT.MINECRAFTWINDOWSBETA"), "Microsoft.MinecraftWindowsBeta");
         assert_eq!(canonical_package_name("Some.Other"), "Some.Other");
         let i = inspect_bundle_folder(&dir).unwrap();
         assert_eq!((i.name.as_str(), i.version.as_str(), i.display_name.as_str()), ("Microsoft.MinecraftUWP", "1.26.3301.0", "Minecraft for Windows"));

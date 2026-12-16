@@ -48,7 +48,10 @@ pub struct Request {
 /// The shell an app's start runs first, for what a list of variables can't do (wine-pogue's apps/<package>.conf: Minecraft's
 /// player name in its options.txt). The runners don't carry these files, so Pogue has its own copies; a wine-pogue
 /// checkout's own apps/ wins.
-const BUILTIN_CONFS: &[(&str, &str)] = &[("Microsoft.MinecraftUWP", include_str!("fixes/Microsoft.MinecraftUWP.conf"))];
+const BUILTIN_CONFS: &[(&str, &str)] = &[
+    ("Microsoft.MinecraftUWP", include_str!("fixes/Microsoft.MinecraftUWP.conf")),
+    ("Microsoft.MinecraftWindowsBeta", include_str!("fixes/Microsoft.MinecraftWindowsBeta.conf")),
+];
 
 /// The packages Pogue has its own copy of a conf for.
 pub fn builtin_conf_names() -> impl Iterator<Item = &'static &'static str> {
