@@ -508,6 +508,7 @@ pub fn il_runs_32bit(exe: &Path) -> bool {
 /// Create the prefix, run the installer in it, and find what it installed. Unmounts the disc at the end.
 pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, prefix: &Path, title: &str, launcher: bool)
     -> Result<String, String> {
+    let mut kept: Vec<(PathBuf, PathBuf)> = Vec::new();
     let result = (|| -> Result<(Vec<Candidate>, Vec<crate::wingames::Program>), String> {
         let bin = rt.wine_bin();
         let env = |c: &mut Command| {
@@ -538,6 +539,14 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, pre
         // only two drives: C: and D: (the disc). No Z: exposing the whole Linux filesystem, so installers default to C:
         let dos = prefix.join("dosdevices");
         let _ = std::fs::create_dir_all(&dos);
+        // a shared prefix's drives are its other games' too: put back as they were afterwards
+        if crate::paths::is_shared_prefix(prefix) {
+            for d in ["z:", "z::", "d:"] {
+                if let Ok(t) = std::fs::read_link(dos.join(d)) {
+                    kept.push((dos.join(d), t));
+                }
+            }
+        }
         for z in ["z:", "z::"] {
             let _ = std::fs::remove_file(dos.join(z));
         }
@@ -587,6 +596,13 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, pre
     unmount(&insp.mount);
     // the loop device may be another disc's next
     let _ = std::fs::remove_file(prefix.join("dosdevices/d::"));
+    if crate::paths::is_shared_prefix(prefix) {
+        let _ = std::fs::remove_file(prefix.join("dosdevices/d:"));
+        for (link, target) in &kept {
+            let _ = std::fs::remove_file(link);
+            let _ = std::os::unix::fs::symlink(target, link);
+        }
+    }
     let (candidates, programs) = result?;
     let n = candidates.len();
     let p = programs.len();

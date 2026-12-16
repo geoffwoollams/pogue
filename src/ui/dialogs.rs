@@ -8,7 +8,7 @@ use crate::install::{self, Found, PackageInfo, SameName};
 use crate::iso;
 use crate::{paths, selfinstall, util};
 use eframe::egui::{self, RichText};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 pub enum Dialog {
     Install { path: PathBuf, is_file: bool, info: Result<PackageInfo, String>, existing: Vec<App>, same: SameName, launcher: bool },
@@ -52,7 +52,10 @@ pub enum Dialog {
 
 pub fn iso_choose(insp: iso::Inspection) -> Dialog {
     let title = insp.label.replace('_', " ");
-    let prefix = paths::games_dir().join(util::slug(&title)).to_string_lossy().to_string();
+    // the shared prefix a Windows game goes in (the retro one for a Windows 3.x or DOS installer), as for one added
+    // from its program
+    let prefix = insp.installers.first().map(|e| super::windows::new_prefix_for(&title, e))
+        .unwrap_or_else(|| paths::default_prefix().to_string_lossy().to_string());
     Dialog::IsoChoose { insp, choice: 0, prefix, title, launcher: true }
 }
 
@@ -526,7 +529,8 @@ impl Gui {
             ui.separator();
         }
         if !insp.installers.is_empty() {
-            ui.label("Run its installer in a Wine prefix of its own, then set up what it installs:");
+            ui.label("Run its installer, then set up what it installs:");
+            let was = *choice;
             egui::ComboBox::from_id_salt("exe").width(440.0)
                 .selected_text(insp.installers.get(*choice).and_then(|p| p.strip_prefix(&insp.mount.dir).ok()).map(|p| p.display().to_string()).unwrap_or_default())
                 .show_ui(ui, |ui| {
@@ -534,13 +538,16 @@ impl Gui {
                         ui.selectable_value(choice, i, p.strip_prefix(&insp.mount.dir).unwrap_or(p).display().to_string());
                     }
                 });
+            // another installer: the shared prefix for its kind (unless another prefix was typed in)
+            if *choice != was && paths::is_shared_prefix(Path::new(prefix.trim())) {
+                if let Some(e) = insp.installers.get(*choice) {
+                    *prefix = super::windows::new_prefix_for(title, e);
+                }
+            }
             ui.horizontal(|ui| {
                 ui.label("Game");
                 let r = ui.text_edit_singleline(title);
                 super::text_nav(ui, &r, title);
-                if r.changed() {
-                    *prefix = paths::games_dir().join(util::slug(title)).to_string_lossy().to_string();
-                }
             });
             ui.horizontal(|ui| {
                 ui.label("Prefix");
@@ -548,7 +555,7 @@ impl Gui {
                 super::text_nav(ui, &r, prefix);
             });
             let p = PathBuf::from(prefix.as_str());
-            let exists = p.join("system.reg").exists();
+            let exists = p.join("system.reg").exists() && !paths::is_shared_prefix(&p);
             if exists {
                 ui.colored_label(super::theme::warn(ui), "That prefix exists already: the installer runs in it as it is.");
             }
@@ -566,8 +573,10 @@ impl Gui {
                 let l = *launcher;
                 self.iso_job_started = true;
                 self.jobs.queue(format!("Installing {t} from its disc"), move |ctx| iso::run_installer(ctx, &rt, &i2, &exe, &p, &t, l));
-                self.state.created_prefixes.insert(format!("pending:{}", prefix.trim()), PathBuf::from(prefix.trim()));
-                self.state.save();
+                if !paths::is_shared_prefix(Path::new(prefix.trim())) {
+                    self.state.created_prefixes.insert(format!("pending:{}", prefix.trim()), PathBuf::from(prefix.trim()));
+                    self.state.save();
+                }
                 return Outcome::Close;
             }
             if ui.button("Cancel").clicked() { Outcome::Close } else { Outcome::Keep }
@@ -621,7 +630,8 @@ impl Gui {
                 if ui.button(RichText::new("Add it").bold()).clicked() {
                     let title = if inst.programs.len() == 1 { inst.title.clone() } else { p.name.clone() };
                     let g = crate::wingames::WinGame { id: crate::wingames::new_id(&title), title, exe: p.exe.clone(), args: p.args.clone(),
-                                                       workdir: p.workdir.clone(), prefix: inst.prefix.clone(), created_prefix: true, ..Default::default() };
+                                                       workdir: p.workdir.clone(), prefix: inst.prefix.clone(),
+                                                       created_prefix: !paths::is_shared_prefix(&inst.prefix), ..Default::default() };
                     self.queue_win_add(g, inst.launcher);
                     return Outcome::Close;
                 }
@@ -630,8 +640,10 @@ impl Gui {
                 if ui.button(RichText::new("Set it up").bold()).clicked() {
                     let existing: Vec<App> = self.apps.iter().filter(|a| a.name == c.info.name).cloned().collect();
                     let (slot, home) = self.plan_setup(&existing, &c.info.name, &c.info.version, Some(SameName::AddVersion));
-                    self.state.created_prefixes.insert(c.info.name.clone(), inst.prefix.clone());
-                    self.state.save();
+                    if !paths::is_shared_prefix(&inst.prefix) {
+                        self.state.created_prefixes.insert(c.info.name.clone(), inst.prefix.clone());
+                        self.state.save();
+                    }
                     let id = self.queue_setup(c.dir.clone(), c.info.name.clone(), slot, home, inst.launcher, None);
                     self.install_banner(id, &c.info.display_name, &c.info.version);
                     return Outcome::Close;
@@ -643,12 +655,15 @@ impl Gui {
             }
             if ui.button("Choose a program…").on_hover_text("For a regular Windows game: its .exe").clicked() {
                 let w = crate::wingames::Installed { title: inst.title.clone(), prefix: inst.prefix.clone(), programs: inst.programs.clone(),
-                                                     runner: crate::wingames::Runner::WinePogue, launcher: inst.launcher, created: true };
+                                                     runner: crate::wingames::Runner::WinePogue, launcher: inst.launcher,
+                                                     created: !paths::is_shared_prefix(&inst.prefix) };
                 self.pick(Pick::WinProgramIn(w));
                 return Outcome::Close;
             }
             if ui.button("Cancel").clicked() {
-                self.banner(Level::Info, format!("The installer's prefix is still in {}; delete it if you don't need it.", inst.prefix.display()));
+                if !paths::is_shared_prefix(&inst.prefix) {
+                    self.banner(Level::Info, format!("The installer's prefix is still in {}; delete it if you don't need it.", inst.prefix.display()));
+                }
                 return Outcome::Close;
             }
             Outcome::Keep

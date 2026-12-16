@@ -1,5 +1,5 @@
 //! Where things live. See docs/plan.md, "Where things live".
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 pub fn home() -> PathBuf {
     std::env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("/tmp"))
@@ -85,6 +85,12 @@ pub fn uwp_prefix() -> PathBuf {
 /// The Wine prefix Windows 3.x and DOS games share (they are small, and were made for one C: drive).
 pub fn retro_prefix() -> PathBuf {
     gui_data().join("prefixes/retro")
+}
+/// Whether a prefix is one of Pogue's shared ones (default, retro, uwp): never a game's own, never deleted with one.
+pub fn is_shared_prefix(p: &Path) -> bool {
+    let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    let p = canon(p);
+    [default_prefix(), retro_prefix(), uwp_prefix()].iter().any(|k| canon(k) == p)
 }
 /// Where Pogue puts the games it installs (a game's own prefix or folder): ~/Games/Pogue, apart from the
 /// ~/Games/<game> folders of other launchers (Lutris, Heroic). Games set up earlier in ~/Games stay where they are.
