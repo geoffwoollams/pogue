@@ -140,6 +140,9 @@ pub struct DosSettings {
     pub system_frame: bool,
     /// Frames shown as soon as they're drawn rather than in step with the display (WINEDOSBOX_VSYNC=0).
     pub no_vsync: bool,
+    /// The controller as its keys only, no joystick for the game (WINEDOSBOX_JOYSTICK=0): for games that read the
+    /// joystick while played with the keyboard (One Must Fall 2097), where a button's key would stand down.
+    pub keys_only: bool,
 }
 
 pub use crate::knownapps_schema::{pad_default, DOS_SHADERS, DOS_SPEEDS, PAD_CHORD, PAD_INPUTS, PAD_KEYS, PAD_STICKS};
@@ -166,6 +169,9 @@ impl DosSettings {
         }
         if self.no_vsync {
             v.push(("WINEDOSBOX_VSYNC", "0".into()));
+        }
+        if self.keys_only {
+            v.push(("WINEDOSBOX_JOYSTICK", "0".into()));
         }
         v
     }
@@ -1138,9 +1144,10 @@ mod tests {
     #[test]
     fn dos_settings_env() {
         assert!(DosSettings::default().env().is_empty());
-        let d = DosSettings { cycles: " auto 4000 limit 80000\n".into(), shader: "none".into(), windowed: true, ipx: "10.0.0.2:213".into(), system_frame: true, no_vsync: false };
+        let d = DosSettings { cycles: " auto 4000 limit 80000\n".into(), shader: "none".into(), windowed: true, ipx: "10.0.0.2:213".into(), system_frame: true, no_vsync: false, keys_only: true };
         assert_eq!(d.env(), vec![("WINEDOSBOX_CYCLES", "auto 4000 limit 80000".to_string()), ("WINEDOSBOX_SHADER", "none".into()),
-                                 ("WINEDOSBOX_WINDOWED", "1".into()), ("WINEDOSBOX_IPX", "10.0.0.2:213".into()), ("WINE_WIN16_FRAME", "system".into())]);
+                                 ("WINEDOSBOX_WINDOWED", "1".into()), ("WINEDOSBOX_IPX", "10.0.0.2:213".into()), ("WINE_WIN16_FRAME", "system".into()),
+                                 ("WINEDOSBOX_JOYSTICK", "0".into())]);
         // a game saved before DOS settings existed loads with the defaults
         let g: WinGame = serde_json::from_str(r#"{"id":"x","title":"X","exe":"/x.exe"}"#).unwrap();
         assert_eq!(g.dos, DosSettings::default());

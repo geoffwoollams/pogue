@@ -167,6 +167,14 @@ pub fn all_running() -> Vec<String> {
     out
 }
 
+/// Bring a running game's window to the front (restoring it when minimised). Whether a window was found.
+pub fn focus(key: &str) -> bool {
+    let Some(m) = running(key).and_then(|_| read_marker(key)) else { return false };
+    let others: Vec<i32> = all_running().iter().filter(|k| *k != key).filter_map(|k| read_marker(k)).map(|o| o.pgid).collect();
+    crate::focus::focus_game(&crate::focus::Game { pgid: m.pgid, prefix: m.prefix.as_deref() }, &others,
+                             std::time::Duration::from_secs(2))
+}
+
 /// Ask a running game to stop; if it hasn't after STOP_GRACE, kill it (from a thread: Stop doesn't wait).
 pub fn stop(key: &str) {
     let key = key.to_string();
@@ -304,6 +312,18 @@ impl Session {
         let m = Marker { pid: std::process::id() as i32, start: self.start, pgid,
                          prefix: prefix.map(|p| p.to_path_buf()), wineserver };
         let _ = util::write_atomic(&marker_path(&self.key), m.text().as_bytes());
+        // the game's window to the front as soon as it is there: a full-screen game that starts while the library has
+        // the focus can stay behind the desktop's panel (KDE keeps a full-screen window above it only while it is
+        // active). Looked for every 50 ms for 30 seconds, and once it is active, done: a window the player chooses
+        // later isn't taken away.
+        if pgid > 0 && std::env::var_os("POGUE_NO_FOCUS").is_none() {
+            let (key, prefix) = (self.key.clone(), prefix.map(|p| p.to_path_buf()));
+            std::thread::spawn(move || {
+                let others: Vec<i32> = all_running().iter().filter(|k| **k != key).filter_map(|k| read_marker(k)).map(|o| o.pgid).collect();
+                crate::focus::focus_game(&crate::focus::Game { pgid, prefix: prefix.as_deref() }, &others,
+                                         std::time::Duration::from_secs(30));
+            });
+        }
     }
 
     /// The game ended: add the session to its play record and remove the running marker.

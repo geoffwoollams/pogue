@@ -84,6 +84,11 @@ impl Gui {
 
         if !a.broken() {
             if self.is_running(a) {
+                if item(ui, true, "⬈  Focus") {
+                    let key = a.play_key();
+                    std::thread::spawn(move || play::focus(&key));
+                    return true;
+                }
                 if item(ui, true, "■  Stop") {
                     play::stop(&a.play_key());
                     return true;

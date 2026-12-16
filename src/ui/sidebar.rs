@@ -133,9 +133,27 @@ impl Gui {
         let (label, fill) = if running { ("■  Stop", Color32::from_rgb(150, 50, 50)) }
                             else if starting { ("Starting…", Color32::from_rgb(40, 90, 150)) }
                             else { ("▶  Play", Color32::from_rgb(40, 130, 70)) };
-        let b = egui::Button::new(RichText::new(label).size(17.0).title().color(Color32::WHITE)).fill(fill).min_size(egui::vec2(w, 40.0));
-        if ui.add_enabled(!starting, b).clicked() {
-            if running { play::stop(&app.play_key()) } else { self.play(app) }
+        if running {
+            // Stop, and Focus beside it: the game's window to the front, also after it was minimised
+            ui.horizontal(|ui| {
+                let gap = ui.spacing().item_spacing.x;
+                let stop = egui::Button::new(RichText::new(label).size(17.0).title().color(Color32::WHITE)).fill(fill)
+                    .min_size(egui::vec2((w - gap) * 0.5, 40.0));
+                if ui.add(stop).clicked() {
+                    play::stop(&app.play_key());
+                }
+                let focus = egui::Button::new(RichText::new("⬈  Focus").size(17.0).title().color(Color32::WHITE))
+                    .fill(Color32::from_rgb(40, 90, 150)).min_size(egui::vec2((w - gap) * 0.5, 40.0));
+                if ui.add(focus).on_hover_text("Bring the game's window to the front").clicked() {
+                    let key = app.play_key();
+                    std::thread::spawn(move || play::focus(&key));
+                }
+            });
+        } else {
+            let b = egui::Button::new(RichText::new(label).size(17.0).title().color(Color32::WHITE)).fill(fill).min_size(egui::vec2(w, 40.0));
+            if ui.add_enabled(!starting, b).clicked() {
+                self.play(app)
+            }
         }
         ui.add_space(8.0);
 
