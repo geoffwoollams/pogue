@@ -1074,13 +1074,22 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     if g.kind() != GameKind::Dos {
         cmd.env("WINE_POINTER", g.pointer.key());
     }
-    if g.colors256 && g.kind() == GameKind::Windows {
+    let colors256 = g.colors256 && g.kind() == GameKind::Windows;
+    if colors256 {
+        // drawn for a 640x480 screen in 256 colours (Myst32): a palette display, the mode change it asks for accepted
+        // without changing the screen, and its window scaled up as a whole as a Windows 3.x game's, full screen
         cmd.env("WINE_256COLORS", "1");
+        cmd.env("WINE_SCALE_GAME", "1");
+        cmd.env("WINE_EMULATE_MODESET", "2");
+        cmd.env("WINE_WIN16_FULLSCREEN", "1");
+        if let Some(zoom) = g.zoom {
+            cmd.env("WINE_WIN16_ZOOM", format!("{zoom}"));
+        }
     }
     if let Some(v) = g.winver.as_deref().filter(|v| crate::knownapps_schema::WINVER.iter().any(|(k, _)| k == v)) {
         cmd.env("WINE_WINVER", v);
-        // a game of Windows 95, 98 or ME asks for 640x480 in 256 colours: emulated, and its picture scaled to the screen
-        if matches!(v, "win95" | "win98" | "winme") {
+        // a game of Windows 95, 98 or ME may ask for a screen mode the screen lacks: emulated, its picture scaled
+        if matches!(v, "win95" | "win98" | "winme") && !colors256 {
             cmd.env("WINE_EMULATE_MODESET", "1");
         }
     }

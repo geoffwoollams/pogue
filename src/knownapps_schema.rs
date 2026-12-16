@@ -79,7 +79,7 @@ pub const FIELDS: &[Field] = &[
             kind: Kind::Choice(POINTER), games: &[For::Windows, For::Win3x], since: FIRST_VERSION },
     Field { key: "winver", label: "Windows version", help: "The Windows the game is told it runs on (null: Windows 10): Windows 95 for games that refuse an NT version",
             kind: Kind::Choice(WINVER), games: &[For::Windows], since: FIRST_VERSION },
-    Field { key: "colors256", label: "256-colour screen", help: "A palette display, for games that draw through their own 256-colour palette",
+    Field { key: "colors256", label: "256-colour screen", help: "A palette display, for games that draw through their own 256-colour palette; full screen, scaled as Windows 3.x games",
             kind: Kind::Bool, games: &[For::Windows], since: FIRST_VERSION },
     Field { key: "controls", label: "Controller", help: "What each button and stick does (only what differs from wine-pogue's layout)",
             kind: Kind::Controls, games: RETRO, since: FIRST_VERSION },

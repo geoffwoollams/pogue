@@ -973,7 +973,8 @@ impl Gui {
             });
             ui.add(super::Check(egui::Checkbox::new(&mut g.colors256, "256-colour screen"))).on_hover_text("Shows the game on \
                 a 256-colour palette display, as Windows 95 era games that draw through their own palette need: without \
-                it their colours can be wrong and their pointer leaves marks.");
+                it their colours can be wrong and their pointer leaves marks. The game is shown full screen, scaled \
+                up as a whole as Windows 3.x games are.");
         }
         if full {
             Self::runner_choice(ui, &mut g.runner);
