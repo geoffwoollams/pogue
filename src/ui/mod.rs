@@ -251,7 +251,8 @@ pub struct Gui {
     others_tx: Sender<Vec<App>>,
     others_rx: Receiver<Vec<App>>,
     /// knownapps.json was fetched and matched against the Windows games: whether any changed.
-    known_rx: Receiver<bool>,
+    /// Games the known games' list changed (ids; empty: the list itself changed).
+    known_rx: Receiver<Vec<String>>,
     /// Pogue's list of known games as last fetched: the sidebar shows their notes.
     pub known: crate::knownapps::Db,
     apps_loading: bool,
@@ -572,8 +573,17 @@ impl Gui {
             let w = gui.wake();
             let rt = gui.rt.clone();
             std::thread::spawn(move || {
-                let _ = known_tx.send(crate::knownapps::refresh(&rt));
-                w();
+                // each game as it changes, then the list itself (a changed list may change what the library shows)
+                let w = std::sync::Mutex::new(w);
+                let tx = std::sync::Mutex::new(known_tx);
+                let changed = crate::knownapps::refresh(&rt, |ids| {
+                    let _ = tx.lock().unwrap().send(ids);
+                    (w.lock().unwrap())();
+                });
+                if changed {
+                    let _ = tx.lock().unwrap().send(Vec::new());
+                    (w.lock().unwrap())();
+                }
             });
         }
         gui.open_paths(files);
@@ -1110,14 +1120,27 @@ impl Gui {
                 self.rebuild_apps();
             }
         }
-        if let Ok(true) = self.known_rx.try_recv() {
-            // names, options, notes or pictures changed under the same files
+        // names, options, notes or pictures changed under the same files: all reported since the last frame at once
+        let known: Vec<Vec<String>> = self.known_rx.try_iter().collect();
+        if !known.is_empty() {
+            let ids: Vec<&String> = known.iter().flatten().collect();
             self.known = crate::knownapps::load();
             self.ctx.forget_all_images();
-            self.win_edit = None;
-            self.options = None;
+            // the sidebar's copy of the selected game is read again only when that game changed
+            if self.win_edit.as_ref().is_some_and(|(id, _)| ids.contains(&id)) {
+                self.win_edit = None;
+            }
+            let uwp = ids.iter().any(|i| i.as_str() == crate::knownapps::UWP_CHANGED);
+            if uwp {
+                self.options = None;
+            }
             self.apps_changed = true;
-            self.reload_apps(None);
+            // only Windows games changed: only they are read again
+            if uwp || known.iter().any(Vec::is_empty) {
+                self.reload_apps(None);
+            } else {
+                self.scan_others();
+            }
         }
         if !self.others_loading && self.last_others_scan.elapsed() >= Duration::from_secs(30) {
             self.scan_others();

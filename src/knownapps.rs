@@ -468,7 +468,10 @@ fn art_file(art: &Art) -> Option<PathBuf> {
         return Some(dest);
     }
     let src = art_source(&art.file);
-    let tmp = art_dir().join(format!("{sha}.part"));
+    // its own name: two games downloading the same picture at once don't write one file
+    static PART: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let n = PART.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let tmp = art_dir().join(format!("{sha}.{}-{n}.part", std::process::id()));
     std::fs::create_dir_all(art_dir()).ok()?;
     if is_url(&src) {
         // the picture's hash in the address: a picture replaced under the same name is fetched new, not as
@@ -688,31 +691,51 @@ pub fn decorate(db: &Db, apps: &mut [App]) {
 
 // ------------------------------------------------------------------------------------------------------ refresh
 
+/// What `refresh` reports when Store apps changed.
+pub const UWP_CHANGED: &str = "\u{0}uwp";
+
 /// Fetch the list, then match every game set up here against it: the Windows games, and the Store apps (when
-/// wine-pogue is installed). Whether any game changed (the library reloads).
-pub fn refresh(rt: &Runtime) -> bool {
+/// wine-pogue is installed). Each game that changes is reported as it does (its id, or `UWP_CHANGED` for the Store
+/// apps), so the library shows it at once. Whether anything changed, the list itself included.
+pub fn refresh(rt: &Runtime, report: impl Fn(Vec<String>) + Sync) -> bool {
     // a changed list may change what the library shows (a Store app's name) without changing a game
     let fetched = fetch();
-    let mut any = *fetched.as_ref().unwrap_or(&false);
     let db = load();
-    for mut g in wingames::load_all() {
-        let (title, icon) = (g.title.clone(), g.icon_from);
-        if update_game(&db, &mut g) {
-            let _ = g.save();
-            any = true;
-            // its menu entry, when it has one, gets the new name and icon
-            let id = format!("win:{}", g.id);
-            if (g.title != title || g.icon_from != icon) && crate::others::launcher_file(&id).is_file() {
-                let icon = g.icon();
-                let _ = crate::others::write_launcher(&id, &g.title, icon.is_file().then_some(icon.as_path()));
-            }
+    // six games at a time, each shown as soon as its pictures are in: one after another, a library's pictures took
+    // minutes, showed only at the end, and closing Pogue meanwhile left the rest without
+    let todo = std::sync::Mutex::new(wingames::load_all());
+    let changed = std::sync::atomic::AtomicBool::new(false);
+    std::thread::scope(|s| {
+        for _ in 0..6 {
+            s.spawn(|| loop {
+                let Some(mut g) = todo.lock().unwrap().pop() else { break };
+                let (title, icon) = (g.title.clone(), g.icon_from);
+                if !update_game(&db, &mut g) {
+                    continue;
+                }
+                let _ = g.save();
+                changed.store(true, std::sync::atomic::Ordering::Relaxed);
+                // its menu entry, when it has one, gets the new name and icon
+                let id = format!("win:{}", g.id);
+                if (g.title != title || g.icon_from != icon) && crate::others::launcher_file(&id).is_file() {
+                    let icon = g.icon();
+                    let _ = crate::others::write_launcher(&id, &g.title, icon.is_file().then_some(icon.as_path()));
+                }
+                report(vec![g.id.clone()]);
+            });
         }
-    }
+    });
+    let mut any = changed.into_inner() || *fetched.as_ref().unwrap_or(&false);
     if rt.installed() {
         if let Ok(apps) = crate::apps::load(rt) {
+            let mut uwp = false;
             for a in apps.iter().filter(|a| a.error.is_none()) {
-                any |= match_uwp(rt, &db, a);
+                uwp |= match_uwp(rt, &db, a);
             }
+            if uwp {
+                report(vec![UWP_CHANGED.into()]);
+            }
+            any |= uwp;
         }
     }
     // pictures the list no longer has (one changed or taken out): only with this start's list, never from a list
