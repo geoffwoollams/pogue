@@ -601,6 +601,8 @@ fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, Stri
         }
     }
     let conf = crate::export::conf_text(rt, &app.name).unwrap_or_default();
+    // Pogue runs the conf itself (wine-pogue's own copy, or its builtin one for other runners): Wine doesn't again
+    env.env("WINE_UWP_CONF_DONE", "1");
     let out = env
         .args(["-c", r#"PREFIX="$1"; { eval "$2"; } </dev/null >&2; if [ -f "$3" ]; then source "$3" </dev/null >&2; fi; env -0"#, "bash"])
         .arg(&app.prefix).arg(&conf).arg(&app.settings_file)

@@ -116,6 +116,7 @@ scrub_registry
 # full screen even when the game last asked to launch windowed (wine-pogue 12.0-rc2-pogue16 and newer)
 if [ "$WINDOWED" = 1 ]; then export WINE_CORE_WINDOWED=1; else export WINE_CORE_FULLSCREEN=1; fi
 [ "$FPS_HUD" = 1 ] && export DXVK_HUD=fps
+export WINE_UWP_CONF_DONE=1   # game.conf has the app's conf in it: Wine doesn't run its own copy again
 export WINE_UWP_OFFLINE="$OFFLINE"
 export WINE_UWP_BLOCK_NET="$BLOCK_NET"
 [ "$BLOCK_ADS" = 1 ] && export WINE_UWP_BLOCK_ADS=1
