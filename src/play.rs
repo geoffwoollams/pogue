@@ -565,8 +565,6 @@ fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, Stri
         }
         None => exe,
     };
-    // a Wine update of the prefix puts the MUI time zone names back, which breaks IL2CPP apps
-    let _ = crate::uwp::strip_timezone_mui(rt, &app.prefix);
     crate::uwp::gecko_prefix(rt, &app.prefix);
 
     // the environment: Wine's, then wine-pogue's defaults for the app (which Wine would apply itself: set here first, so the
