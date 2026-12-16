@@ -83,8 +83,75 @@ pub fn watch(tx: Sender<PadEvent>, wake: impl Fn() + Send + Sync + 'static) {
                 open.lock().unwrap().remove(&path);
             });
         }
+        for path in deck_hidraws() {
+            if open.lock().unwrap().contains(&path) {
+                continue;
+            }
+            let Ok(file) = std::fs::File::open(&path) else { continue };
+            open.lock().unwrap().insert(path.clone());
+            let open = open.clone();
+            std::thread::spawn(move || {
+                read_deck_quit(file);
+                open.lock().unwrap().remove(&path);
+            });
+        }
         std::thread::sleep(std::time::Duration::from_secs(2));
     });
+}
+
+/// The Steam Deck's own controller (Valve 28de:1205) as hidraw devices. While Steam runs, the kernel's input device
+/// for it is gone and Steam's virtual controller only gets what Steam's layout gives it: on the desktop, View and B
+/// are keys (Tab and Escape) there, never buttons. Its reports (which Steam and Wine read too; reading them takes
+/// nothing from either) still carry every button, so the quit hold is read from them.
+fn deck_hidraws() -> Vec<PathBuf> {
+    let mut found = Vec::new();
+    for e in std::fs::read_dir("/sys/class/hidraw").into_iter().flatten().flatten() {
+        let uevent = std::fs::read_to_string(e.path().join("device/uevent")).unwrap_or_default();
+        if uevent.lines().any(|l| l.eq_ignore_ascii_case("HID_ID=0003:000028DE:00001205")) {
+            found.push(PathBuf::from("/dev").join(e.file_name()));
+        }
+    }
+    found
+}
+
+/// The Deck's state reports (type 9): the buttons are a little-endian word at byte 8, B 0x20 and View 0x1000 in it
+/// (as SDL's Steam Deck driver reads them). View and B held for QUIT_HOLD quit the running games, once per hold.
+/// Only the interface that sends them (the third) gives any; the others' reads simply block.
+fn read_deck_quit(mut file: std::fs::File) {
+    const B: u32 = 0x20;
+    const VIEW: u32 = 0x1000;
+    let mut buf = [0u8; 64];
+    let mut held_since: Option<std::time::Instant> = None;
+    let mut fired = false;
+    while let Ok(n) = file.read(&mut buf) {
+        if n < 12 || buf[2] != 0x09 {
+            continue;
+        }
+        let buttons = u32::from_le_bytes([buf[8], buf[9], buf[10], buf[11]]);
+        if buttons & (B | VIEW) == B | VIEW {
+            let since = *held_since.get_or_insert_with(std::time::Instant::now);
+            if !fired && since.elapsed() >= QUIT_HOLD {
+                fired = true;
+                quit_once();
+            }
+        } else {
+            held_since = None;
+            fired = false;
+        }
+    }
+}
+
+/// quit_running_games, once for one hold seen by several readers (the Deck's evdev device without Steam, and its
+/// hidraw reports).
+fn quit_once() {
+    static LAST: Mutex<Option<std::time::Instant>> = Mutex::new(None);
+    let mut last = LAST.lock().unwrap();
+    if last.is_some_and(|t| t.elapsed() < std::time::Duration::from_secs(5)) {
+        return;
+    }
+    *last = Some(std::time::Instant::now());
+    drop(last);
+    quit_running_games();
 }
 
 /// Is the device a controller? As udev says (ID_INPUT_JOYSTICK, what lets the user read it), and with a gamepad's A
@@ -124,9 +191,11 @@ fn abs_range(file: &std::fs::File, code: u16) -> Option<(i32, i32)> {
     (r >= 0 && info[2] > info[1]).then_some((info[1], info[2]))
 }
 
-/// How long the two middle buttons are held together to quit the game being played: Start and Back (Xbox: Menu and
-/// View), Options and Create (PlayStation), + and − (Switch), Start and Select (others). The kernel's drivers give
-/// each controller's pair as BTN_START and BTN_SELECT, generic USB controllers as BTN_BASE4 and BTN_BASE3.
+/// How long View and B are held together to quit the game being played: View and B (Xbox), Create and Circle
+/// (PlayStation), − and A (Switch: the right-hand face button, as B is on Xbox), Select and the right-hand face button
+/// (others). The kernel's drivers give each controller's pair as BTN_SELECT and BTN_EAST; generic USB controllers,
+/// whose face buttons have no fixed order, use their Select and Start (BTN_BASE3 and BTN_BASE4). Not the middle
+/// buttons together, as on the Steam Deck's desktop holding Menu (Start) switches Steam's controller layout.
 const QUIT_HOLD: std::time::Duration = std::time::Duration::from_secs(3);
 
 /// The controller's Alt+F4: stop every game Pogue started that is running now (as its Stop button does: closed, then
@@ -174,8 +243,8 @@ fn read_device(mut file: std::fs::File, tx: &Sender<PadEvent>, wake: &dyn Fn()) 
         None => 0.0,
     };
     let mut st = State::default();
-    // the two middle buttons held together: a game's quit, after QUIT_HOLD (any change in between starts it again)
-    let (mut start, mut select) = (false, false);
+    // View and B held together: a game's quit, after QUIT_HOLD (any change in between starts it again)
+    let (mut b, mut select) = (false, false);
     let quit_gen = Arc::new(std::sync::atomic::AtomicU64::new(0));
     // struct input_event: a timeval (two longs), type u16, code u16, value i32
     const SIZE: usize = 2 * std::mem::size_of::<libc::c_long>() + 8;
@@ -188,15 +257,15 @@ fn read_device(mut file: std::fs::File, tx: &Sender<PadEvent>, wake: &dyn Fn()) 
             let _ = tx.send(e);
             wake();
         };
-        if t == EV_KEY && matches!(code, BTN_START | BTN_SELECT | BTN_BASE4 | BTN_BASE3) && value != 2 {
-            if matches!(code, BTN_START | BTN_BASE4) { start = value != 0 } else { select = value != 0 }
+        if t == EV_KEY && matches!(code, BTN_EAST | BTN_SELECT | BTN_BASE4 | BTN_BASE3) && value != 2 {
+            if matches!(code, BTN_EAST | BTN_BASE4) { b = value != 0 } else { select = value != 0 }
             let gen = quit_gen.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1;
-            if start && select {
+            if b && select {
                 let quit_gen = quit_gen.clone();
                 std::thread::spawn(move || {
                     std::thread::sleep(QUIT_HOLD);
                     if quit_gen.load(std::sync::atomic::Ordering::SeqCst) == gen {
-                        quit_running_games();
+                        quit_once();
                     }
                 });
             }
