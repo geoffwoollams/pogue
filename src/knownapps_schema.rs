@@ -77,6 +77,8 @@ pub const FIELDS: &[Field] = &[
     Field { key: "dos.no_vsync", label: "Don't sync to the display", help: "", kind: Kind::Bool, games: &[For::Dos], since: FIRST_VERSION },
     Field { key: "pointer", label: "Mouse pointer", help: "Over the game: hidden until the mouse moves (the default), always shown, or never",
             kind: Kind::Choice(POINTER), games: &[For::Windows, For::Win3x], since: FIRST_VERSION },
+    Field { key: "winver", label: "Windows version", help: "The Windows the game is told it runs on (null: Windows 10): Windows 95 for games that refuse an NT version",
+            kind: Kind::Choice(WINVER), games: &[For::Windows], since: FIRST_VERSION },
     Field { key: "controls", label: "Controller", help: "What each button and stick does (only what differs from wine-pogue's layout)",
             kind: Kind::Controls, games: RETRO, since: FIRST_VERSION },
     // Store apps (apps::AppOptions)
@@ -97,6 +99,11 @@ pub const FIELDS: &[Field] = &[
     Field { key: "exe", label: "Program to start", help: "A program inside the package, as Windows writes it (Bin\\Game.exe)", kind: Kind::Text, games: STORE, since: FIRST_VERSION },
     Field { key: "env", label: "Environment variables", help: "NAME=value, one per line", kind: Kind::Env, games: STORE, since: FIRST_VERSION },
 ];
+
+/// The Windows versions a Windows game can be told it runs on (WinGame::winver, wine-pogue's WINE_WINVER).
+pub const WINVER: &[(&str, &str)] = &[("win95", "Windows 95"), ("win98", "Windows 98"), ("winme", "Windows ME"), ("win2k", "Windows 2000"),
+    ("winxp", "Windows XP"), ("vista", "Windows Vista"), ("win7", "Windows 7"), ("win8", "Windows 8"), ("win81", "Windows 8.1"),
+    ("win10", "Windows 10"), ("win11", "Windows 11")];
 
 /// The mouse pointer's choices (apps::Pointer, WINE_POINTER).
 pub const POINTER: &[(&str, &str)] = &[("idle", "Hidden until the mouse moves"), ("shown", "Shown"), ("hidden", "Always hidden")];
