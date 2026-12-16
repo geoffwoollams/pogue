@@ -700,6 +700,10 @@ pub const UWP_CHANGED: &str = "\u{0}uwp";
 pub fn refresh(rt: &Runtime, report: impl Fn(Vec<String>) + Sync) -> bool {
     // a changed list may change what the library shows (a Store app's name) without changing a game
     let fetched = fetch();
+    // a new list: what the library shows from it (Store apps' names) is read again
+    if let Ok(true) = fetched {
+        report(Vec::new());
+    }
     let db = load();
     // six games at a time, each shown as soon as its pictures are in: one after another, a library's pictures took
     // minutes, showed only at the end, and closing Pogue meanwhile left the rest without

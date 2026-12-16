@@ -576,14 +576,10 @@ impl Gui {
                 // each game as it changes, then the list itself (a changed list may change what the library shows)
                 let w = std::sync::Mutex::new(w);
                 let tx = std::sync::Mutex::new(known_tx);
-                let changed = crate::knownapps::refresh(&rt, |ids| {
+                crate::knownapps::refresh(&rt, |ids| {
                     let _ = tx.lock().unwrap().send(ids);
                     (w.lock().unwrap())();
                 });
-                if changed {
-                    let _ = tx.lock().unwrap().send(Vec::new());
-                    (w.lock().unwrap())();
-                }
             });
         }
         gui.open_paths(files);
@@ -1005,6 +1001,58 @@ impl Gui {
         });
     }
 
+    /// What the known games' list changed: each Windows game's card takes its new name and pictures in place (only
+    /// its own pictures are loaded again, nothing else in the library moves or reloads); a new list or changed Store
+    /// apps read the library again.
+    fn known_changed(&mut self, reports: Vec<Vec<String>>) {
+        let list_changed = reports.iter().any(Vec::is_empty);
+        let ids: Vec<String> = reports.into_iter().flatten().collect();
+        let uwp = ids.iter().any(|i| i == crate::knownapps::UWP_CHANGED);
+        if list_changed {
+            self.known = crate::knownapps::load();
+        }
+        let mut resort = false;
+        for id in ids.iter().filter(|i| i.as_str() != crate::knownapps::UWP_CHANGED) {
+            let Some(g) = crate::wingames::load(id) else { continue };
+            // the sidebar's copy of the selected game is read again
+            if self.win_edit.as_ref().is_some_and(|(e, _)| e == id) {
+                self.win_edit = None;
+            }
+            let app = crate::others::to_app(&crate::others::from_wingame(&g));
+            for p in [&app.icon, &app.square_image, &app.cover, &app.wide_image].into_iter().flatten() {
+                self.ctx.forget_image(&file_uri(p));
+                self.tints.forget(p);
+            }
+            for a in self.other_apps.iter_mut().chain(self.apps.iter_mut()).filter(|a| a.name == app.name) {
+                resort |= a.display_name != app.display_name;
+                *a = app.clone();
+            }
+        }
+        if !ids.is_empty() {
+            // a scan of the games running now may have read them before this change: it would put the old card back
+            if self.others_loading {
+                self.others_again = true;
+            }
+            self.tints.compute(&self.apps, self.wake());
+            apps::Cached::save(&self.uwp_apps, &self.other_apps);
+        }
+        if resort {
+            self.rebuild_apps();
+        }
+        if uwp {
+            self.options = None;
+            for a in &self.uwp_apps {
+                for p in [&a.icon, &a.square_image, &a.cover, &a.wide_image].into_iter().flatten() {
+                    self.ctx.forget_image(&file_uri(p));
+                }
+            }
+        }
+        if uwp || list_changed {
+            self.apps_changed = true;
+            self.reload_apps(None);
+        }
+    }
+
     /// Read the games of the other launchers (and the Windows games set up here) again, in the background.
     pub fn scan_others(&mut self) {
         if self.others_loading {
@@ -1105,9 +1153,13 @@ impl Gui {
         }
         if let Ok(list) = self.others_rx.try_recv() {
             self.others_loading = false;
-            if std::mem::take(&mut self.others_again) {
+            // a newer scan was asked for meanwhile (games changed while this one read them): only its list is shown,
+            // never this older one, which would put old cards back for a moment
+            let stale = std::mem::take(&mut self.others_again);
+            if stale {
                 self.scan_others();
             }
+            let list = if stale { self.other_apps.clone() } else { list };
             let was_scanned = std::mem::replace(&mut self.others_scanned, true);
             // the same as before (most rescans): nothing to do
             if !apps::same(&list, &self.other_apps) {
@@ -1123,24 +1175,7 @@ impl Gui {
         // names, options, notes or pictures changed under the same files: all reported since the last frame at once
         let known: Vec<Vec<String>> = self.known_rx.try_iter().collect();
         if !known.is_empty() {
-            let ids: Vec<&String> = known.iter().flatten().collect();
-            self.known = crate::knownapps::load();
-            self.ctx.forget_all_images();
-            // the sidebar's copy of the selected game is read again only when that game changed
-            if self.win_edit.as_ref().is_some_and(|(id, _)| ids.contains(&id)) {
-                self.win_edit = None;
-            }
-            let uwp = ids.iter().any(|i| i.as_str() == crate::knownapps::UWP_CHANGED);
-            if uwp {
-                self.options = None;
-            }
-            self.apps_changed = true;
-            // only Windows games changed: only they are read again
-            if uwp || known.iter().any(Vec::is_empty) {
-                self.reload_apps(None);
-            } else {
-                self.scan_others();
-            }
+            self.known_changed(known);
         }
         if !self.others_loading && self.last_others_scan.elapsed() >= Duration::from_secs(30) {
             self.scan_others();
