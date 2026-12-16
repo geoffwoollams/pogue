@@ -220,14 +220,8 @@ impl Gui {
             Some(p) => {
                 ui.dim(format!("It's in the Wine prefix {}: it runs there.", p.display()));
             }
-            None => {
-                // chosen for it (new_prefix_for): never typed in
-                if is_retro_prefix(Path::new(f.prefix.trim())) {
-                    ui.dim("It goes in the prefix Windows 3.x and DOS games share (one C: drive, as they were made for).");
-                } else {
-                    ui.dim("It goes in the prefix Windows games share.");
-                }
-            }
+            // chosen for it behind the scenes (new_prefix_for)
+            None => {}
         }
         Self::runner_choice(ui, &mut f.runner);
         if let Some(exe) = f.programs.get(f.choice) {
@@ -288,7 +282,7 @@ impl Gui {
                 self.jobs.queue(format!("Installing {title}"), move |ctx| {
                     let programs = wingames::run_installer(ctx, &rt, &installer, &prefix, runner)?;
                     let n = programs.len();
-                    ctx.ui(crate::jobs::UiEvent::WinInstalled(WinInstalled { title, prefix, programs, runner, launcher, created }));
+                    ctx.ui(crate::jobs::UiEvent::WinInstalled(WinInstalled { title, prefix, programs, runner, launcher, created, cd_image: String::new() }));
                     Ok(if n == 0 { "The installer finished, but no program was found: choose it".into() } else { "The installer finished".into() })
                 });
             }
@@ -540,7 +534,8 @@ impl Gui {
             if let Some(p) = inst.programs.get(*choice) {
                 if ui.button(RichText::new("Add it").bold()).clicked() || super::enter_confirms(ui) {
                     let g = WinGame { id: wingames::new_id(&inst.title), title: inst.title.trim().to_string(), exe: p.exe.clone(), args: p.args.clone(),
-                                      workdir: p.workdir.clone(), prefix: inst.prefix.clone(), created_prefix: inst.created, runner: inst.runner, ..Default::default() };
+                                      workdir: p.workdir.clone(), prefix: inst.prefix.clone(), created_prefix: inst.created, runner: inst.runner,
+                                      cd_image: inst.cd_image.clone(), ..Default::default() };
                     self.queue_win_add(g, inst.launcher);
                     return Outcome::Close;
                 }
@@ -636,6 +631,10 @@ impl Gui {
         }
         crate::others::remove_launcher(&app.id());
         g.remove();
+        // its disc's unpacked copy, unless another game uses that disc too
+        for image in wingames::cd_images(&g) {
+            crate::iso::forget_disc(&image);
+        }
         self.state.renamed.remove(&app.name);
         self.state.save();
         self.settings.hidden.retain(|h| h != &app.id());

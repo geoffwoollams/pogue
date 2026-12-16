@@ -538,8 +538,8 @@ impl Gui {
                         ui.selectable_value(choice, i, p.strip_prefix(&insp.mount.dir).unwrap_or(p).display().to_string());
                     }
                 });
-            // another installer: the shared prefix for its kind (unless another prefix was typed in)
-            if *choice != was && paths::is_shared_prefix(Path::new(prefix.trim())) {
+            // another installer: the shared prefix for its kind, chosen behind the scenes
+            if *choice != was {
                 if let Some(e) = insp.installers.get(*choice) {
                     *prefix = super::windows::new_prefix_for(title, e);
                 }
@@ -549,16 +549,6 @@ impl Gui {
                 let r = ui.text_edit_singleline(title);
                 super::text_nav(ui, &r, title);
             });
-            ui.horizontal(|ui| {
-                ui.label("Prefix");
-                let r = ui.add(egui::TextEdit::singleline(prefix).desired_width(380.0).roomy());
-                super::text_nav(ui, &r, prefix);
-            });
-            let p = PathBuf::from(prefix.as_str());
-            let exists = p.join("system.reg").exists() && !paths::is_shared_prefix(&p);
-            if exists {
-                ui.colored_label(super::theme::warn(ui), "That prefix exists already: the installer runs in it as it is.");
-            }
             super::check(ui, launcher, "Add a launcher to the applications menu and the desktop");
             ui.dim("The installer opens in its own window. Install to its suggested folder; the game is found afterwards.");
         }
@@ -631,7 +621,9 @@ impl Gui {
                     let title = if inst.programs.len() == 1 { inst.title.clone() } else { p.name.clone() };
                     let g = crate::wingames::WinGame { id: crate::wingames::new_id(&title), title, exe: p.exe.clone(), args: p.args.clone(),
                                                        workdir: p.workdir.clone(), prefix: inst.prefix.clone(),
-                                                       created_prefix: !paths::is_shared_prefix(&inst.prefix), ..Default::default() };
+                                                       created_prefix: !paths::is_shared_prefix(&inst.prefix),
+                                                       // its disc, there as D: whenever it starts (wingames::run)
+                                                       cd_image: inst.image.to_string_lossy().to_string(), ..Default::default() };
                     self.queue_win_add(g, inst.launcher);
                     return Outcome::Close;
                 }
@@ -640,6 +632,8 @@ impl Gui {
                 if ui.button(RichText::new("Set it up").bold()).clicked() {
                     let existing: Vec<App> = self.apps.iter().filter(|a| a.name == c.info.name).cloned().collect();
                     let (slot, home) = self.plan_setup(&existing, &c.info.name, &c.info.version, Some(SameName::AddVersion));
+                    // a Store app copies its package: it never needs the disc again
+                    crate::iso::forget_disc(&inst.image);
                     if !paths::is_shared_prefix(&inst.prefix) {
                         self.state.created_prefixes.insert(c.info.name.clone(), inst.prefix.clone());
                         self.state.save();
@@ -656,11 +650,13 @@ impl Gui {
             if ui.button("Choose a program…").on_hover_text("For a regular Windows game: its .exe").clicked() {
                 let w = crate::wingames::Installed { title: inst.title.clone(), prefix: inst.prefix.clone(), programs: inst.programs.clone(),
                                                      runner: crate::wingames::Runner::WinePogue, launcher: inst.launcher,
-                                                     created: !paths::is_shared_prefix(&inst.prefix) };
+                                                     created: !paths::is_shared_prefix(&inst.prefix),
+                                                     cd_image: inst.image.to_string_lossy().to_string() };
                 self.pick(Pick::WinProgramIn(w));
                 return Outcome::Close;
             }
             if ui.button("Cancel").clicked() {
+                crate::iso::forget_disc(&inst.image);
                 if !paths::is_shared_prefix(&inst.prefix) {
                     self.banner(Level::Info, format!("The installer's prefix is still in {}; delete it if you don't need it.", inst.prefix.display()));
                 }

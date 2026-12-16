@@ -671,6 +671,8 @@ pub struct Installed {
     pub launcher: bool,
     /// Pogue made the prefix for this installer.
     pub created: bool,
+    /// Installed from this disc image: the game gets it as its CD (`WinGame::cd_image`).
+    pub cd_image: String,
 }
 
 /// Programs that are rarely the game: uninstallers, redistributables, crash reporters, updaters, helpers.
@@ -1087,6 +1089,17 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
         Some((a, b)) => { cmd.stdout(a).stderr(b); }
         None => { cmd.stdout(Stdio::null()).stderr(Stdio::null()); }
     }
+    // a Windows game installed from a disc: its disc in the prefix's CD drive (D:) while it plays, taken out after
+    let _disc = match (g.kind(), g.runner, cd_images(&g).first()) {
+        (GameKind::Windows, Runner::WinePogue, Some(image)) => {
+            cd_drive(rt, &g.prefix);
+            match crate::iso::insert_disc(&g.prefix, image, &g.title) {
+                Ok(d) => Some(d),
+                Err(e) => return fail(session, e),
+            }
+        }
+        _ => None,
+    };
     let mut child = match cmd.process_group(0).spawn() {
         Ok(c) => c,
         Err(e) => return fail(session, format!("couldn't start Wine: {e}")),
@@ -1128,6 +1141,18 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     }
     let error = (!stopped && status != 0).then(|| last_error(&log)).flatten();
     session.finish(status, stopped, Some(log), None, error)
+}
+
+/// The prefix's D: is a CD drive for Wine (the drive type installers and games check), set once.
+fn cd_drive(rt: &Runtime, prefix: &Path) {
+    let set = std::fs::read_to_string(prefix.join("user.reg")).is_ok_and(|r| r.contains("\"d:\"=\"cdrom\""));
+    if set {
+        return;
+    }
+    let mut c = Command::new(rt.wine_bin().join("wine"));
+    c.args(["reg", "add", "HKCU\\Software\\Wine\\Drives", "/v", "d:", "/d", "cdrom", "/f"]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+    wine_env(&mut c, rt, prefix);
+    let _ = c.status();
 }
 
 /// The likeliest reason in a Wine log for a game that didn't start.

@@ -81,6 +81,12 @@ pub struct Ctx {
 }
 
 impl Ctx {
+    /// For work done outside a job (a game's start, in `pogue --run`): what it reports goes nowhere.
+    pub fn quiet() -> Ctx {
+        let (tx, _) = std::sync::mpsc::channel();
+        Ctx { id: 0, tx, wake: Arc::new(|| {}) }
+    }
+
     #[cfg(test)]
     pub fn for_test(tx: Sender<(usize, Event)>) -> Ctx {
         Ctx { id: 0, tx, wake: Arc::new(|| {}) }
