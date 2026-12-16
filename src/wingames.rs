@@ -106,6 +106,10 @@ pub struct WinGame {
     /// WINVER). None for Wine's own (Windows 10): a game of the 95 era may refuse that, as an NT version.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub winver: Option<String>,
+    /// Windows games: shown on a 256-colour palette display (WINE_256COLORS=1), as games that draw through their own
+    /// palette need (Myst32: wrong colours, a box around its pointer and trails where it moved without it).
+    #[serde(default)]
+    pub colors256: bool,
     /// Its program's SHA-256 (with the file's size and time), to find it in knownapps.json.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub exe_hash: Option<crate::knownapps::ExeHash>,
@@ -1069,6 +1073,9 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     }
     if g.kind() != GameKind::Dos {
         cmd.env("WINE_POINTER", g.pointer.key());
+    }
+    if g.colors256 && g.kind() == GameKind::Windows {
+        cmd.env("WINE_256COLORS", "1");
     }
     if let Some(v) = g.winver.as_deref().filter(|v| crate::knownapps_schema::WINVER.iter().any(|(k, _)| k == v)) {
         cmd.env("WINE_WINVER", v);
