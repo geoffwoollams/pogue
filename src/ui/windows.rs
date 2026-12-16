@@ -791,6 +791,7 @@ impl Gui {
         let Some((_, g)) = self.win_edit.as_mut() else { return };
         let dos = g.kind() == wingames::GameKind::Dos;
         let before = g.controls.clone();
+        let keys_only_before = g.dos.keys_only;
         // the boxes take what the labels leave, with room beside them for a button's + (another key), so they line up
         let font = egui::TextStyle::Body.resolve(ui.style());
         let labels = wingames::PAD_INPUTS.iter()
@@ -879,7 +880,15 @@ impl Gui {
             }
         });
         ui.add_space(2.0);
-        ui.dim(if dos {
+        if dos {
+            ui.add_space(2.0);
+            super::check(ui, &mut g.dos.keys_only, "Keys only, no joystick")
+                .on_hover_text("The game sees no joystick, and every button and stick always acts as its keys. For games that \
+                                read the joystick while played with the keyboard, where a button's key otherwise does nothing");
+        }
+        ui.dim(if dos && g.dos.keys_only {
+            "The game sees no joystick: the controller acts only as these keys."
+        } else if dos {
             "The game's own joystick support still sees the controller as a joystick."
         } else {
             "While the game reads the joystick itself, the controller is its joystick instead."
@@ -890,7 +899,7 @@ impl Gui {
         if ui.add_enabled(!g.controls.is_empty(), egui::Button::new("Reset to defaults")).clicked() {
             g.controls.clear();
         }
-        if g.controls != before {
+        if g.controls != before || g.dos.keys_only != keys_only_before {
             let g = g.clone();
             if let Err(e) = g.save() {
                 self.banner(Level::Error, e);

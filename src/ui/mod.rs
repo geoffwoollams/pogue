@@ -365,6 +365,10 @@ pub struct Gui {
     /// The minimum window width last asked for.
     bar_min_sent: f32,
     scroll_to_selected: bool,
+    /// Whether the window had the focus at the last frame (release_lost_buttons).
+    had_focus: bool,
+    /// The game the last click in the library was on: a double-click plays a game only when both clicks were on it.
+    first_click: Option<String>,
     /// The window was minimised for a game started from it.
     minimized_for_game: bool,
     /// A game started here is running: the window comes to the front when the last game closes.
@@ -517,6 +521,8 @@ impl Gui {
             bar_widths: [100.0, 130.0, 160.0],
             bar_min_sent: 0.0,
             scroll_to_selected: true,
+            had_focus: true,
+            first_click: None,
             minimized_for_game: false,
             played_from_here: false,
             last_focus: None,
@@ -1399,6 +1405,26 @@ impl Gui {
         (self.apps.iter().filter(|o| o.name == a.name).count() > 1).then(|| a.version.clone().unwrap_or_else(|| "?".into()))
     }
 
+    /// A button or touch that went down here and came up in another window (a game started by a double-click or tap
+    /// takes the focus before the release) stays held as far as egui knows: the next touch dragged the library (it
+    /// scrolled) and clicks landed on other games. When the window loses or gets back the focus, whatever egui still
+    /// holds is released, and the pointer is gone until it moves again.
+    fn release_lost_buttons(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        if raw.focused == self.had_focus {
+            return;
+        }
+        self.had_focus = raw.focused;
+        let (pos, down) = ctx.input(|i| (i.pointer.latest_pos(), [egui::PointerButton::Primary, egui::PointerButton::Secondary,
+                                                                    egui::PointerButton::Middle].map(|b| i.pointer.button_down(b))));
+        let pos = pos.unwrap_or_default();
+        for (b, d) in [egui::PointerButton::Primary, egui::PointerButton::Secondary, egui::PointerButton::Middle].into_iter().zip(down) {
+            if d {
+                raw.events.insert(0, egui::Event::PointerButton { pos, button: b, pressed: false, modifiers: Default::default() });
+            }
+        }
+        raw.events.insert(down.iter().filter(|d| **d).count(), egui::Event::PointerGone);
+    }
+
     pub fn visible_apps(&self) -> Vec<&App> {
         let q = self.search.to_lowercase();
         let mut v: Vec<&App> = self.apps.iter()
@@ -2001,6 +2027,7 @@ impl Gui {
 
 impl eframe::App for Gui {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        self.release_lost_buttons(ctx, raw);
         self.pad_input(ctx, raw);
     }
 

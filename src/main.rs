@@ -8,6 +8,7 @@ mod disc;
 mod dlc;
 mod export;
 mod gecko;
+mod focus;
 mod gamepad;
 mod github;
 mod icon;
@@ -150,6 +151,18 @@ fn main() {
             }
             "--help" | "-h" => {
                 print!("{HELP}");
+                return;
+            }
+            "--focus" => {
+                // bring a running game's window to the front, as the library's Focus does
+                let Some(key) = args.next() else {
+                    eprintln!("usage: pogue --focus <package name>");
+                    std::process::exit(2);
+                };
+                if !play::focus(&key) {
+                    eprintln!("{key} isn't running, or no window of it could be brought to the front");
+                    std::process::exit(1);
+                }
                 return;
             }
             "--stop" => {

@@ -399,8 +399,12 @@ impl Gui {
             self.settings.last_selected = Some(a.id());
             self.settings.save();
         }
-        if resp.double_clicked() && !a.broken() {
+        // both clicks on this game: not the first on another one that moved away under the pointer
+        if resp.double_clicked() && !a.broken() && self.first_click.as_deref() == Some(a.id().as_str()) {
             self.play(a);
+        }
+        if resp.clicked() {
+            self.first_click = Some(a.id());
         }
         let a2 = a.clone();
         resp.context_menu(|ui| {
