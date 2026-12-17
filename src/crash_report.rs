@@ -14,6 +14,51 @@ fn tail(p: &Path, n: usize) -> String {
     l[l.len().saturating_sub(n)..].join("\n")
 }
 
+/// winedbg's crash file, cut to what helps: the registers and the whole backtrace (its top frames name the cause), the
+/// module list, the threads of the crashed process only (the `<==` one), and the system information. A plain tail cut
+/// off a big app's top frames: Paint 3D's 200 modules and 300 threads filled it (crash report 13).
+fn backtrace(t: &str) -> String {
+    const HEAD: usize = 600;
+    let lines: Vec<&str> = t.lines().collect();
+    let at = |name: &str| lines.iter().position(|l| *l == name);
+    let (modules, threads, system) = (at("Modules:"), at("Threads:"), at("System information:"));
+    let head_end = modules.or(threads).or(system).unwrap_or(lines.len());
+    let mut out: Vec<&str> = lines[..head_end.min(HEAD)].to_vec();
+    if head_end > HEAD {
+        out.push("...");
+    }
+    if let Some(m) = modules {
+        out.extend(&lines[m..threads.or(system).unwrap_or(lines.len()).max(m)]);
+    }
+    if let Some(th) = threads {
+        let end = system.unwrap_or(lines.len()).max(th);
+        out.push(lines[th]);
+        // a process line starts without a tab, its threads with one; keep the block holding the crashed thread
+        let mut block: Vec<&str> = Vec::new();
+        let mut keep = false;
+        for l in &lines[th + 1..end] {
+            if !l.starts_with('\t') && !l.starts_with("process") {
+                if keep {
+                    break;
+                }
+                block.clear();
+            }
+            keep |= l.contains("<==");
+            block.push(l);
+        }
+        if keep {
+            if let Some(h) = lines[th + 1..end].iter().find(|l| l.starts_with("process")) {
+                out.push(h);
+            }
+            out.extend(block.iter().filter(|l| !l.starts_with("process")));
+        }
+    }
+    if let Some(sy) = system {
+        out.extend(&lines[sy..]);
+    }
+    out.join("\n")
+}
+
 /// The report on `app`'s run whose log is `log`: the versions, the system, the end of the log and, after a crash, of
 /// its backtrace (the log's `.crash.txt`). What "Copy problem report" copies; a submitted report sends the details
 /// (diag.rs) and the whole log besides.
@@ -33,7 +78,7 @@ pub fn text(app: &App, wine: &str, log: &Path) -> String {
                         log.file_name().unwrap_or_default().to_string_lossy(), tail(log, 200));
     let crash = log.with_extension("crash.txt");
     if crash.exists() {
-        r += &format!("\nCrash backtrace:\n```\n{}\n```\n", tail(&crash, 400));
+        r += &format!("\nCrash backtrace:\n```\n{}\n```\n", backtrace(&std::fs::read_to_string(&crash).unwrap_or_default()));
     }
     diag::scrub(&r)
 }
@@ -135,6 +180,26 @@ pub fn submit_with(app: &App, wine: &str, log: &Path, kind: Kind, note: &str) ->
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn backtrace_keeps_top_frames() {
+        let mut t = String::from("Unhandled exception: page fault\nBacktrace:\n");
+        for i in 0..80 {
+            t += &format!("  {i} 0x1 in app (+0x{i:x})\n");
+        }
+        t += "0x1 app+0x1: movq (%rcx), %rax\nModules:\nModule  Address\nPE  1-2  Deferred  app\nThreads:\n";
+        t += "process  tid      prio    name (all IDs are in hex)\n00000020 (D) C:\\app.exe\n\t00000024    1 <== \n\t00000028    0\n";
+        for p in 0..200 {
+            t += &format!("{p:08x} other.exe\n\t{p:08x}    0\n");
+        }
+        t += "System information:\n    Wine build: wine-x\n";
+        let b = backtrace(&t);
+        assert!(b.contains("  0 0x1 in app (+0x0)") && b.contains("  79 0x1"));
+        assert!(b.contains("PE  1-2  Deferred  app") && b.contains("C:\\app.exe") && b.contains("00000028"));
+        assert!(!b.contains("other.exe") && b.ends_with("    Wine build: wine-x"));
+        // a file without the sections (winedbg could not attach) is kept as it is
+        assert_eq!(backtrace("Can't attach process 0020: error 5"), "Can't attach process 0020: error 5");
+    }
 
     #[test]
     fn failures_stay_quiet() {
