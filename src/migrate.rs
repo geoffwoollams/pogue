@@ -14,15 +14,16 @@ const DONE: &str = ".migrated-from-0.4";
 pub fn run() {
     let done = paths::gui_data().join(DONE);
     let state = std::fs::read_to_string(&done).unwrap_or_default();
-    fix_script_launchers();
-    move_uwp_prefix();
-    if state.contains("steam") {
-        return;
-    }
+    // the folders first: the steps below make Pogue's data folder, and an old one isn't moved onto one that exists
     if state.is_empty() {
         move_all();
         let _ = std::fs::create_dir_all(paths::gui_data());
         let _ = std::fs::write(&done, "moved\n");
+    }
+    fix_script_launchers();
+    move_uwp_prefix();
+    if state.contains("steam") {
+        return;
     }
     if steam::migrate_shortcuts() {
         let _ = std::fs::write(&done, "moved\nsteam\n");
