@@ -152,10 +152,26 @@ struct ErrorWindow {
     report: Option<Report>,
     /// The report being sent, once "Submit Report" was clicked: waited for when the window closes.
     sending: std::sync::Arc<std::sync::Mutex<Option<std::thread::JoinHandle<()>>>>,
+    /// When the window closes by itself (20 s, for a player on the couch with a controller), until a click or a key
+    /// says someone is reading it.
+    closes_at: Option<std::time::Instant>,
 }
+
+/// How long the window waits before closing by itself.
+const AUTO_CLOSE: std::time::Duration = std::time::Duration::from_secs(20);
 
 impl eframe::App for ErrorWindow {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        if self.closes_at.is_some() && ctx.input(|i| i.pointer.any_pressed() || i.events.iter().any(|e| matches!(e, egui::Event::Key { .. })))
+        {
+            self.closes_at = None;
+        }
+        let left = self.closes_at.map(|t| t.saturating_duration_since(std::time::Instant::now()));
+        if left.is_some_and(|l| l.is_zero()) {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        } else if left.is_some() {
+            ctx.request_repaint_after(std::time::Duration::from_millis(250));
+        }
         egui::CentralPanel::default().show(ctx, |ui| {
             ui.heading(&self.title);
             ui.label(&self.text);
@@ -193,7 +209,11 @@ impl eframe::App for ErrorWindow {
                     }
                     ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                 }
-                if ui.button("Close").clicked() {
+                let close = match left {
+                    Some(l) => format!("Close ({})", l.as_secs_f32().ceil() as u64),
+                    None => "Close".to_string(),
+                };
+                if ui.button(close).clicked() {
                     ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                 }
             });
@@ -217,7 +237,7 @@ pub fn show_error(title: String, text: String, log: Option<PathBuf>, crash: Opti
     let sending = std::sync::Arc::new(std::sync::Mutex::new(auto));
     let window_sending = sending.clone();
     let _ = eframe::run_native("Pogue", opts, Box::new(move |_cc| {
-        Ok(Box::new(ErrorWindow { title, text, log, crash, tail, report, sending: window_sending }))
+        Ok(Box::new(ErrorWindow { title, text, log, crash, tail, report, sending: window_sending, closes_at: Some(std::time::Instant::now() + AUTO_CLOSE) }))
     }));
     // a report on its way when the window closed: let it finish (it gives up by itself), whatever its outcome
     let handle = sending.lock().ok().and_then(|mut s| s.take());
