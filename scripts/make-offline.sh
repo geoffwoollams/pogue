@@ -1,0 +1,441 @@
+#!/bin/bash
+# Makes the offline installer, dist/offline/PogueOffline.sh: one file that sets up Pogue and wine-pogue on a computer
+# without internet the same as a normal install does with it, or brings an install up to date (never to an older
+# version). For my own computers only: it carries files that aren't ours to give (Microsoft's frameworks and runtimes,
+# the Windows 3.x runtimes, OpenH264, the known games' pictures), so it is never published, uploaded or committed.
+#
+# It holds, each checked against its SHA-256:
+# - Pogue: app/pogue-x86_64 (the latest build) unless the latest release is newer, then the release's;
+# - wine-pogue's runner with Wine Gecko (wine-pogue-runner-gecko-x86_64.tar.xz, the latest release's; the normal runner
+#   plus Wine Gecko, so the other two aren't needed: a game set to them starts on it);
+# - every file of wine-pogue's downloads.txt (as published) and of uwptool.py's built-in tables: frameworks, CoreCLR,
+#   the Windows 3.x runtimes, the Best of Entertainment Pack, DOSBox-X, OpenH264;
+# - the known games list (knownapps.json) and every picture it names.
+# A file in wine-pogue's dist/ (~/src/wine-uwp, or $WINE_POGUE_SRC) with the published file's checksum is taken from
+# there; the rest is downloaded once and kept in dist/offline-cache/ for the next run.
+#
+# PogueOffline.sh is a shell header and a .tar.xz payload, whose SHA-256 the header checks before unpacking anything.
+# It leaves the computer as a normal install that has downloaded everything does, every file where Pogue and wine-pogue
+# keep their downloads, so they find them as they would their own and update as usual once there is internet:
+# - Pogue installs itself (pogue --install-self: ~/.local/share/pogue/bin/pogue, its menu entry and file types; an
+#   install from before 0.5 moves to the new folders first);
+# - the runner is unpacked into ~/.local/share/pogue/runners/gecko (INSTALLED_TAG), as Pogue does (runtime.rs); a normal
+#   or 64-bit-only runner older than it is removed, so games start on the new one (it has everything they have);
+# - the known games list and pictures go into Pogue's cache (~/.cache/pogue/knownapps.json, known-art/<sha256>.png);
+# - downloads.txt into ~/.cache/wine-pogue, the Windows 3.x runtimes and DOSBox-X into Wine's download cache
+#   (~/.cache/wine/win16), where win16rt looks before downloading;
+# - the frameworks, CoreCLR and OpenH264 are put into wine-pogue's store (~/.local/share/wine-pogue/frameworks) by the
+#   runner's own uwptool.py, as its fetch-frameworks does, from the installer's copies instead of their addresses;
+# - then Pogue's first setup runs (pogue --fetch-frameworks: its prefixes, the Windows 3.x runtimes, DOSBox-X), finding
+#   everything there already.
+# Anything new Pogue or wine-pogue downloads on players' machines belongs here too, put where they keep it.
+#
+# Usage: scripts/make-offline.sh [--pogue FILE] [--runner FILE]
+#   --pogue FILE    this Pogue binary instead (a test build)
+#   --runner FILE   this gecko runner archive instead (a test build: its folder, wine-<tag>-gecko, gives its tag)
+set -euo pipefail
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+WINE_POGUE_SRC="${WINE_POGUE_SRC:-$HOME/src/wine-uwp}"
+OUT="$REPO/dist/offline"
+CACHE="$REPO/dist/offline-cache"
+WINE_REPO=geoffwoollams/wine-pogue
+POGUE_REPO=geoffwoollams/pogue
+DL_REPO=geoffwoollams/wine-pogue-downloads
+RUNNER_ASSET=wine-pogue-runner-gecko-x86_64.tar.xz
+die() { echo "error: $*" >&2; exit 1; }
+say() { echo "==> $*"; }
+
+POGUE_FILE= RUNNER_FILE=
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --pogue) POGUE_FILE="$(realpath "${2:?}")"; shift 2 ;;
+        --runner) RUNNER_FILE="$(realpath "${2:?}")"; shift 2 ;;
+        -h|--help) sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
+        *) die "unknown option $1 (see --help)" ;;
+    esac
+done
+for c in curl python3 xz tar sha256sum; do command -v "$c" >/dev/null || die "$c is needed"; done
+[ -f "$WINE_POGUE_SRC/scripts/uwptool.py" ] || die "no wine-pogue checkout in $WINE_POGUE_SRC (set WINE_POGUE_SRC)"
+
+sha() { sha256sum "$1" | cut -d' ' -f1; }
+# api PATH: GitHub's API (gh's login when there is one: no rate limit)
+api() { if command -v gh >/dev/null && gh auth status >/dev/null 2>&1; then gh api "$1"; else curl -fsSL "https://api.github.com/$1"; fi; }
+# cached SHA256 URL...: the file with this checksum in the cache, downloaded from the first address that gives it
+cached() {
+    local want=$1 url; shift
+    local f="$CACHE/sha256/$want"
+    [ -f "$f" ] && [ "$(sha "$f")" = "$want" ] && return 0
+    for url in "$@"; do
+        curl -fsSL --retry 3 -o "$f.part" "$url" && [ "$(sha "$f.part")" = "$want" ] && { mv "$f.part" "$f"; return 0; }
+        echo "    $url: not available or not the right file" >&2
+    done
+    rm -f "$f.part"
+    return 1
+}
+# take SHA256 FILE: a local copy of the file with this checksum, into the cache (a hard link when it can be)
+take() { [ -f "$2" ] && [ "$(sha "$2")" = "$1" ] && { [ -f "$CACHE/sha256/$1" ] || ln -f "$2" "$CACHE/sha256/$1" 2>/dev/null || cp "$2" "$CACHE/sha256/$1"; }; }
+
+# only the newest installer is kept
+rm -rf "$OUT"
+mkdir -p "$OUT" "$CACHE/sha256"
+STAGE="$CACHE/stage"
+rm -rf "$STAGE"
+mkdir -p "$STAGE/files"
+WORK="$CACHE/work"
+rm -rf "$WORK"; mkdir -p "$WORK"
+trap 'rm -rf "$STAGE" "$WORK"' EXIT
+
+# ---- wine-pogue's runner
+if [ -n "$RUNNER_FILE" ]; then
+    top="$(tar -tJf "$RUNNER_FILE" 2>/dev/null | head -1 || true)"; top="${top%%/*}"
+    [[ "$top" =~ ^wine-(.+)-gecko$ ]] || die "$RUNNER_FILE doesn't hold a wine-<tag>-gecko folder"
+    TAG="${BASH_REMATCH[1]}"
+    RUNNER_SHA="$(sha "$RUNNER_FILE")"
+    take "$RUNNER_SHA" "$RUNNER_FILE"
+    say "wine-pogue $TAG: $RUNNER_FILE"
+else
+    api "repos/$WINE_REPO/releases/latest" > "$WORK/wine.json" || die "couldn't read wine-pogue's latest release"
+    TAG="$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["tag_name"])' "$WORK/wine.json")"
+    base="https://github.com/$WINE_REPO/releases/download/$TAG"
+    RUNNER_SHA="$(curl -fsSL "$base/$RUNNER_ASSET.sha256" | cut -d' ' -f1)"
+    [[ "$RUNNER_SHA" =~ ^[0-9a-f]{64}$ ]] || die "couldn't read $RUNNER_ASSET.sha256 of $TAG"
+    if take "$RUNNER_SHA" "$WINE_POGUE_SRC/dist/$RUNNER_ASSET"; then
+        say "wine-pogue $TAG: $WINE_POGUE_SRC/dist/$RUNNER_ASSET (the published file)"
+    else
+        say "wine-pogue $TAG: downloading $RUNNER_ASSET"
+        cached "$RUNNER_SHA" "$base/$RUNNER_ASSET" || die "couldn't download $RUNNER_ASSET"
+    fi
+fi
+ln "$CACHE/sha256/$RUNNER_SHA" "$STAGE/$RUNNER_ASSET"
+
+# ---- Pogue
+version_of() { "$1" --version 2>/dev/null | sed -n 's/^pogue //p'; }
+newer() { [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -1)" = "$1" ]; }
+if [ -z "$POGUE_FILE" ]; then
+    api "repos/$POGUE_REPO/releases/latest" > "$WORK/pogue.json" || die "couldn't read Pogue's latest release"
+    ptag="$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["tag_name"])' "$WORK/pogue.json")"
+    app="$REPO/app/pogue-x86_64"
+    [ -x "$app" ] || app="$HOME/src/wine-uwp-gui/app/pogue-x86_64"
+    if [ -x "$app" ] && ! newer "${ptag#v}" "$(version_of "$app")"; then
+        POGUE_FILE="$app"
+    else
+        psha="$(curl -fsSL "https://github.com/$POGUE_REPO/releases/download/$ptag/pogue-x86_64.sha256" | cut -d' ' -f1)"
+        [[ "$psha" =~ ^[0-9a-f]{64}$ ]] || die "couldn't read pogue-x86_64.sha256 of $ptag"
+        take "$psha" "$REPO/dist/pogue-x86_64" ||
+            cached "$psha" "https://github.com/$POGUE_REPO/releases/download/$ptag/pogue-x86_64" || die "couldn't download Pogue $ptag"
+        POGUE_FILE="$CACHE/sha256/$psha"
+        chmod 755 "$POGUE_FILE"
+    fi
+fi
+POGUE_VERSION="$(version_of "$POGUE_FILE")"
+[ -n "$POGUE_VERSION" ] || die "$POGUE_FILE doesn't say its version"
+say "Pogue $POGUE_VERSION: $POGUE_FILE"
+cp "$POGUE_FILE" "$STAGE/pogue-x86_64"
+chmod 755 "$STAGE/pogue-x86_64"
+
+# ---- wine-pogue's downloads: downloads.txt as published (what players' wine-pogue reads) and uwptool.py's built-in ones
+say "wine-pogue's downloads (frameworks, CoreCLR, Windows 3.x runtimes, DOSBox-X, OpenH264)"
+curl -fsSL "https://raw.githubusercontent.com/$DL_REPO/main/downloads.txt" -o "$WORK/downloads.txt" ||
+    die "couldn't fetch downloads.txt"
+cp "$WORK/downloads.txt" "$STAGE/downloads.txt"
+# wine-pogue's own builds (DOSBox-X) from its dist/ when they are the published ones
+for f in "$WINE_POGUE_SRC"/dist/*.tar.xz; do
+    s="$(sha "$f")"
+    grep -q " $s " "$WORK/downloads.txt" && take "$s" "$f"
+done
+python3 -I - "$WINE_POGUE_SRC/scripts" "$WORK/downloads.txt" "$CACHE/sha256" <<'EOF' || die "some of wine-pogue's downloads couldn't be had"
+import hashlib, os, sys
+sys.path.insert(0, sys.argv[1])
+import uwptool
+want = {}   # sha256 -> (name, [(url, member)])
+for e in uwptool.parse_downloads(open(sys.argv[2]).read()):
+    want.setdefault(e["sha256"], (e["name"], []))[1].extend(e["sources"])
+for name, archs in uwptool.FRAMEWORK_DOWNLOADS.items():
+    for arch, (version, url, member, sha256) in archs.items():
+        want.setdefault(sha256, ("framework/%s/%s" % (name, arch), []))[1].append((url, member))
+for table, kind in ((uwptool.CLR_DOWNLOADS, "clr"), (uwptool.CODEC_DOWNLOADS, "codec")):
+    for key, (version, url, sha256) in table.items():
+        want.setdefault(sha256, ("%s/%s" % (kind, key), []))[1].append((url, None))
+
+def digest(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+missing = []
+for sha256, (name, sources) in sorted(want.items(), key=lambda i: i[1][0]):
+    out = os.path.join(sys.argv[3], sha256)
+    if os.path.exists(out) and digest(out) == sha256:
+        continue
+    print("    " + name, flush=True)
+    for url, member in sources:
+        try:
+            uwptool.fetch_source(url, member, out + ".part")
+            if digest(out + ".part") == sha256:
+                os.replace(out + ".part", out)
+                break
+            print("      %s: not the right file" % url)
+        except Exception as e:
+            print("      %s: %s" % (url, e))
+    else:
+        missing.append(name)
+    if os.path.exists(out + ".part"):
+        os.remove(out + ".part")
+for name in missing:
+    print("error: no source gave " + name, file=sys.stderr)
+with open(os.path.join(sys.argv[3], "..", "downloads.list"), "w") as f:
+    f.write("".join(s + "\n" for s in want))
+sys.exit(1 if missing else 0)
+EOF
+while read -r s; do ln "$CACHE/sha256/$s" "$STAGE/files/$s"; done < "$CACHE/downloads.list"
+
+# ---- the known games list and its pictures
+say "The known games list and its pictures"
+curl -fsSL "https://raw.githubusercontent.com/$DL_REPO/main/knownapps.json" -o "$STAGE/knownapps.json" ||
+    die "couldn't fetch knownapps.json"
+python3 -I - "$STAGE/knownapps.json" > "$WORK/art" <<'EOF'
+import json, re, sys
+seen = set()
+def walk(o):
+    if isinstance(o, dict):
+        sha, f = str(o.get("sha256", "")).strip().lower(), o.get("file")
+        if isinstance(f, str) and re.fullmatch(r"[0-9a-f]{64}", sha) and ".." not in f and sha not in seen:
+            seen.add(sha)
+            print(sha, f)
+        for v in o.values():
+            walk(v)
+    elif isinstance(o, list):
+        for v in o:
+            walk(v)
+walk(json.load(open(sys.argv[1])))
+EOF
+# what isn't in the cache yet comes from the repository's archive in one download, then one by one
+art_missing() { local s f; while read -r s f; do [ -f "$CACHE/sha256/$s" ] || return 0; done < "$WORK/art"; return 1; }
+if art_missing; then
+    mkdir -p "$WORK/dl"
+    curl -fsSL "https://codeload.github.com/$DL_REPO/tar.gz/refs/heads/main" | tar -xz -C "$WORK/dl" ||
+        echo "    the repository's archive couldn't be had: one picture at a time"
+    while read -r s f; do take "$s" "$(echo "$WORK"/dl/*/"$f")" || true; done < "$WORK/art"
+    rm -rf "$WORK/dl"
+fi
+n=0
+while read -r s f; do
+    cached "$s" "https://raw.githubusercontent.com/$DL_REPO/main/$f" || die "couldn't download $f"
+    ln "$CACHE/sha256/$s" "$STAGE/files/$s" 2>/dev/null || true   # a picture shared with a download
+    n=$((n + 1))
+done < "$WORK/art"
+echo "    $n pictures"
+
+# ---- the installer: the header with the payload's checksum written in once the payload is
+F="$OUT/PogueOffline.sh"
+cat > "$F" <<EOF
+#!/bin/bash
+# Pogue offline installer: Pogue $POGUE_VERSION and wine-pogue $TAG (the runner with Wine Gecko), with everything
+# they download (frameworks, runtimes, DOSBox-X, the known games list and pictures). Made $(date -u +%Y-%m-%d) by Pogue's
+# scripts/make-offline.sh for its maker's own computers: never share or publish it.
+POGUE_VERSION=$POGUE_VERSION
+WINE_TAG=$TAG
+RUNNER_ASSET=$RUNNER_ASSET
+PAYLOAD_SHA256=$(printf '0%.0s' {1..64})
+EOF
+cat >> "$F" <<'EOF'
+set -euo pipefail
+SELF="$(readlink -f "$0")"
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}"
+P="$DATA/pogue"
+die() { echo "error: $*" >&2; exit 1; }
+usage() {
+    cat <<EOT
+Sets up Pogue $POGUE_VERSION and wine-pogue $WINE_TAG on this computer without the internet, the same as a normal
+install that has downloaded everything: Pogue with its menu entry, the wine-pogue runner with Wine Gecko, the
+frameworks, runtimes, DOSBox-X and the known games list and pictures, each where Pogue and wine-pogue keep their
+downloads. Pogue and wine-pogue update as usual once there is internet. Brings any older install up to date; never
+installs an older Pogue or wine-pogue than the one installed.
+
+Usage: $(basename "$0") [--check] [--no-start] [--help]
+  --check      only check this file is whole, and say what it would do
+  --no-start   don't start Pogue after a first install
+EOT
+}
+CHECK=0 START=1
+for a in "$@"; do
+    case "$a" in
+        --check) CHECK=1 ;;
+        --no-start) START=0 ;;
+        -h|--help) usage; exit 0 ;;
+        *) usage >&2; exit 2 ;;
+    esac
+done
+for c in tail awk xz tar sha256sum sort python3; do command -v "$c" >/dev/null || die "$c is needed"; done
+payload() { tail -n +"$(awk '/^__PAYLOAD_BELOW__$/ { print NR + 1; exit }' "$SELF")" "$SELF"; }
+# a version that sorts: Pogue's "0.7.0"; wine-pogue's "12.0-rc2-pogue18" (a release candidate before the release),
+# "11.22-uwp6" before the rename
+newer() { [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -1)" = "$1" ]; }
+wine_key() {
+    local t="$1" n wine rc a b c
+    case "$t" in *-pogue*) n="${t##*-pogue}" wine="${t%-pogue*}" ;; *-uwp*) n="${t##*-uwp}" wine="${t%-uwp*}" ;; *) n=0 wine="$t" ;; esac
+    case "$wine" in *-rc*) rc="${wine##*-rc}" wine="${wine%-rc*}" ;; *) rc=99999 ;; esac
+    IFS=. read -r a b c _ <<< "$wine"
+    echo "${a:-0}.${b:-0}.${c:-0}.$rc.${n%%.*}"
+}
+
+echo "Checking the installer ..."
+[ "$(payload | sha256sum | cut -d' ' -f1)" = "$PAYLOAD_SHA256" ] || die "this file is damaged or incomplete (its SHA-256 doesn't match): copy it again"
+echo "  whole: Pogue $POGUE_VERSION, wine-pogue $WINE_TAG"
+
+# never an older version than the one here (Pogue before 0.5 was wine-uwp-gui, in folders of that name)
+refuse=
+for exe in "$P/bin/pogue" "$DATA/wine-uwp-gui/bin/wine-uwp-gui"; do
+    [ -x "$exe" ] || continue
+    have="$("$exe" --version 2>/dev/null | sed -n 's/^\(pogue\|wine-uwp-gui\) //p')"
+    if [ -n "$have" ] && newer "$have" "$POGUE_VERSION"; then
+        refuse+="  Pogue $have is installed, newer than this installer's $POGUE_VERSION"$'\n'
+    fi
+done
+for d in "$P"/runners/normal "$P"/runners/gecko "$P"/runners/64only; do
+    have="$(cat "$d/INSTALLED_TAG" 2>/dev/null || true)"
+    if [ -n "$have" ] && newer "$(wine_key "$have")" "$(wine_key "$WINE_TAG")"; then
+        refuse+="  wine-pogue $have is installed ($(basename "$d") runner), newer than this installer's $WINE_TAG"$'\n'
+    fi
+done
+[ -z "$refuse" ] || { printf '%s' "$refuse" >&2; die "not installing older versions: make a new offline installer (scripts/make-offline.sh)"; }
+# the runners this one replaces: the gecko one unless it is this version, and the others older than it
+R="$P/runners/gecko"
+runner_ok() { [ -x "$R/bin/wine" ] && [ "$(cat "$R/INSTALLED_TAG" 2>/dev/null)" = "$WINE_TAG" ]; }
+replace=()
+runner_ok || replace+=("$R")
+for d in "$P"/runners/normal "$P"/runners/64only; do
+    have="$(cat "$d/INSTALLED_TAG" 2>/dev/null || true)"
+    if [ -n "$have" ] && newer "$(wine_key "$WINE_TAG")" "$(wine_key "$have")"; then replace+=("$d"); fi
+done
+for d in "${replace[@]}"; do
+    if pgrep -f "$d/" >/dev/null 2>&1; then die "a game is running on wine-pogue's $(basename "$d") runner: close it, then run this again"; fi
+done
+if [ "$CHECK" = 1 ]; then
+    if runner_ok; then echo "  the gecko runner $WINE_TAG is installed"; else echo "  would install the gecko runner $WINE_TAG"; fi
+    for d in "${replace[@]}"; do [ "$d" = "$R" ] || echo "  would remove the older $(basename "$d") runner, $(cat "$d/INSTALLED_TAG")"; done
+    echo "  would install Pogue $POGUE_VERSION and put the frameworks, runtimes and known games where Pogue keeps them"
+    exit 0
+fi
+
+mkdir -p "$DATA"
+T="$DATA/.pogue-offline.$$"
+trap 'rm -rf "${T:?}"' EXIT
+mkdir "$T"
+echo "Unpacking ..."
+payload | xz -dc | tar -x -C "$T" --no-same-owner || die "couldn't unpack the installer (is there room in $DATA?)"
+
+# Pogue: into ~/.local/share/pogue/bin with its menu entry, icon and file types, as its first start does (an install from
+# before 0.5 moves to the new folders first)
+fresh=1
+[ -e "$P/bin/pogue" ] && fresh=0
+"$T/pogue-x86_64" --install-self >/dev/null || die "Pogue couldn't install itself"
+echo "  Pogue $POGUE_VERSION is installed: $P/bin/pogue"
+
+# the runner, as Pogue installs it (runtime.rs): one folder in runners/gecko, its tag in INSTALLED_TAG
+mkdir -p "$P/runners"
+if runner_ok; then
+    echo "  wine-pogue $WINE_TAG (the runner with Wine Gecko) is installed already"
+else
+    echo "  installing wine-pogue $WINE_TAG (the runner with Wine Gecko) ..."
+    mkdir "$T/runner"
+    tar -xJf "$T/$RUNNER_ASSET" -C "$T/runner" --no-same-owner
+    tops=("$T"/runner/*)
+    [ ${#tops[@]} = 1 ] && [ -x "${tops[0]}/bin/wine" ] && [ -f "${tops[0]}/share/wine/uwp/uwptool.py" ] ||
+        die "$RUNNER_ASSET isn't a wine-pogue runner"
+    echo "$WINE_TAG" > "${tops[0]}/INSTALLED_TAG"
+    rm -rf "${P:?}/runners/.gecko.old"
+    if [ -d "$R" ]; then mv "$R" "$P/runners/.gecko.old"; fi
+    mv "${tops[0]}" "$R"
+    rm -rf "${P:?}/runners/.gecko.old"
+fi
+for d in "${replace[@]}"; do
+    [ "$d" = "$R" ] && continue
+    echo "  removing the older $(basename "$d") runner, $(cat "$d/INSTALLED_TAG") (games start on the new one)"
+    rm -rf "${d:?}"
+done
+
+# the downloads, where Pogue and wine-pogue keep theirs; the frameworks, CoreCLR and OpenH264 by the runner's uwptool.py
+echo "  putting the frameworks, runtimes and known games in place ..."
+UWP_DATA="${UWP_DATA_DIR:-$DATA/wine-pogue}"
+python3 -I - "$R/share/wine/uwp" "$T" "$UWP_DATA/frameworks" "$CACHE" > "$T/files.log" 2>&1 <<'PY' || { tail -20 "$T/files.log" >&2; die "couldn't put the downloads in place"; }
+import json, os, re, shutil, sys, urllib.request
+tool, t, store, cache = sys.argv[1:]
+files = os.path.join(t, "files")
+
+def put(sha256, dest, replace=False):
+    src = os.path.join(files, sha256)
+    if os.path.isfile(src) and (replace or not os.path.exists(dest)):
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        shutil.copyfile(src, dest + ".part")
+        os.replace(dest + ".part", dest)
+
+def newer(src, dest):
+    return not os.path.exists(dest) or os.path.getmtime(src) > os.path.getmtime(dest)
+
+# wine-pogue's list of downloads (fetched at most once a day), unless the one there is newer
+dl = os.path.join(cache, "wine-pogue", "downloads.txt")
+if newer(os.path.join(t, "downloads.txt"), dl) or not re.search(r"(?m)^[^# ]+ \S+ [0-9a-f]{64} ", open(dl).read()):
+    os.makedirs(os.path.dirname(dl), exist_ok=True)
+    shutil.copyfile(os.path.join(t, "downloads.txt"), dl)
+# the Windows 3.x runtimes and DOSBox-X in Wine's download cache, under win16rt's names
+sys.path.insert(0, tool)
+import uwptool
+for e in uwptool.parse_downloads(open(os.path.join(t, "downloads.txt")).read()):
+    if e["name"] == "dosbox-x":
+        put(e["sha256"], os.path.join(cache, "wine", "win16", "wine-pogue-%s.tar.xz" % e["version"]), True)
+    elif "/" not in e["name"]:
+        put(e["sha256"], os.path.join(cache, "wine", "win16", e["name"]), True)
+# the known games list (unless the one there is newer) and its pictures, in Pogue's cache
+known = os.path.join(cache, "pogue", "knownapps.json")
+if newer(os.path.join(t, "knownapps.json"), known):
+    os.makedirs(os.path.dirname(known), exist_ok=True)
+    shutil.copyfile(os.path.join(t, "knownapps.json"), known)
+def art(o):
+    if isinstance(o, dict):
+        sha = str(o.get("sha256", "")).strip().lower()
+        if isinstance(o.get("file"), str) and re.fullmatch(r"[0-9a-f]{64}", sha):
+            put(sha, os.path.join(cache, "pogue", "known-art", sha + ".png"))
+        for v in o.values():
+            art(v)
+    elif isinstance(o, list):
+        for v in o:
+            art(v)
+art(json.load(open(os.path.join(t, "knownapps.json"))))
+# frameworks, CoreCLR and OpenH264: uwptool's fetch-frameworks, from the copies here
+def local(offers_of):
+    def offers(*a):
+        return [(v, s, [("file://" + urllib.request.pathname2url(os.path.join(files, s)), None)])
+                for v, s, _ in offers_of(*a) if os.path.isfile(os.path.join(files, s))]
+    return offers
+for name in ("framework_offers", "clr_offers", "codec_offers"):
+    setattr(uwptool, name, local(getattr(uwptool, name)))
+os.makedirs(store, exist_ok=True)
+sys.exit(0 if uwptool.fetch_frameworks(store) else 1)
+PY
+
+# Pogue's first setup, as on its first start: its prefixes, the Windows 3.x runtimes and DOSBox-X, the frameworks
+echo "  Pogue's first setup (its Wine prefixes, the Windows 3.x runtimes, DOSBox-X) ..."
+"$P/bin/pogue" --fetch-frameworks > "$T/setup.log" 2>&1 || { tail -20 "$T/setup.log" >&2; die "Pogue's first setup failed"; }
+echo "  $(grep -v '^ *[0-9.]*%$' "$T/setup.log" | tail -1)"
+
+if [ "$fresh" = 1 ] && [ "$START" = 1 ] && [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
+    echo "Done. Starting Pogue ..."
+    POGUE_FIRST_START=1 setsid "$P/bin/pogue" < /dev/null > /dev/null 2>&1 &
+else
+    echo "Done. Pogue is in your applications menu (Games)."
+fi
+exit 0
+__PAYLOAD_BELOW__
+EOF
+at="$(grep -bo "PAYLOAD_SHA256=0\{64\}" "$F" | head -1 | cut -d: -f1)"
+[ -n "$at" ] || die "the installer's header has no checksum to fill in"
+say "Packing (xz) ..."
+payload_sha="$(tar -C "$STAGE" -cf - --owner=0 --group=0 --sort=name . | xz -T0 -3 | tee -a "$F" | sha256sum | cut -d' ' -f1)"
+printf 'PAYLOAD_SHA256=%s' "$payload_sha" | dd of="$F" bs=1 seek="$at" conv=notrunc status=none
+chmod 755 "$F"
+"$F" --help >/dev/null
+say "$F ($(du -h "$F" | cut -f1)): Pogue $POGUE_VERSION, wine-pogue $TAG. For your own computers only: never upload or share it."
