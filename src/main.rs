@@ -8,6 +8,7 @@ mod bundle;
 mod deps;
 mod diag;
 mod disc;
+mod dosboot;
 mod dlc;
 mod export;
 mod gecko;
