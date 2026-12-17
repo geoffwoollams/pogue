@@ -14,6 +14,7 @@ mod export;
 mod gecko;
 mod guestos;
 mod guestsetup;
+mod nthive;
 mod focus;
 mod gamepad;
 mod github;

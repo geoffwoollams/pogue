@@ -267,6 +267,7 @@ One convention, the one Māori software (MS, G) uses:
 | card (library tile) | kāri | — | |
 | live tile / tile | tāpa hohe / tāpa | — | MS (Taiuru): "live tile → tāpa hohe", "Tile → Tāpa". |
 | mod (n/v) | whakarerekē (mod) | — | TA whakarerekē modify. |
+| change (v.t.) | whakarerekē (whakarerekētia) | — | TA whakarerekē to change, alter; also for mod (above). |
 | today / yesterday / never | i tēnei rā / inanahi / kāore anō | — | |
 | minute / hour / day | meneti / hāora / rā | — | |
 | OK / Done | Kua oti | — | |
