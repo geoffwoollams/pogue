@@ -77,10 +77,10 @@ pub struct Item {
 impl Item {
     pub fn kind_label(&self) -> &'static str {
         match self.kind.as_str() {
-            "store" => "Store app",
-            "win3x" => "Windows 3.x game",
-            "dos" => "DOS game",
-            _ => "Windows game",
+            "store" => n!("Store app"),
+            "win3x" => n!("Windows 3.x game"),
+            "dos" => n!("DOS game"),
+            _ => n!("Windows game"),
         }
     }
 }
@@ -203,9 +203,12 @@ fn plan(rt: &Runtime, apps: &[App]) -> Result<Plan, String> {
     let renamed = crate::settings::State::load().renamed;
     for a in apps {
         if let Some(id) = a.id().strip_prefix("win:") {
-            let g = wingames::load(id).ok_or_else(|| format!("{} isn't set up any more", a.title()))?;
+            let g = wingames::load(id).ok_or_else(|| t!("{title} isn't set up any more", title = a.title()))?;
+            if g.os.is_some() {
+                return Err(t!("{title} is a whole Windows installation, which a bundle can't carry yet.", title = g.title));
+            }
             if !g.exe.is_file() {
-                return Err(format!("{}'s program, {}, isn't there", g.title, g.exe.display()));
+                return Err(t!("{title}'s program, {file}, isn't there", title = g.title, file = g.exe.display()));
             }
             let root = game_root(&g);
             let folder = match roots.iter().position(|r| *r == root) {
@@ -231,7 +234,7 @@ fn plan(rt: &Runtime, apps: &[App]) -> Result<Plan, String> {
             let kind = match g.kind() {
                 GameKind::Dos => "dos",
                 GameKind::Win3x => "win3x",
-                GameKind::Windows => "windows",
+                GameKind::Windows | GameKind::Os(_) => "windows",
             };
             plan.manifest.games.push(Item { kind: kind.into(), title: g.title.clone(), id: g.id.clone(), dir, folder: Some(folder),
                                             size: size + plan.manifest.folders[folder].size, ..Default::default() });
@@ -239,7 +242,7 @@ fn plan(rt: &Runtime, apps: &[App]) -> Result<Plan, String> {
             let dir = format!("store/{}/", a.name);
             let pkg = std::fs::canonicalize(&a.app_dir).unwrap_or_else(|_| a.app_dir.clone());
             if !pkg.join("AppxManifest.xml").is_file() && !pkg.join("appxmanifest.xml").is_file() {
-                return Err(format!("{}'s package folder ({}) has no AppxManifest.xml", a.title(), pkg.display()));
+                return Err(t!("{title}'s package folder ({folder}) has no AppxManifest.xml", title = a.title(), folder = pkg.display()));
             }
             let mut size = plan.add_dir(&pkg, &format!("{dir}package/"));
             size += plan.add_dir(&a.data_dir, &format!("{dir}data/"));
@@ -260,17 +263,18 @@ fn plan(rt: &Runtime, apps: &[App]) -> Result<Plan, String> {
 
 /// Pack the games into a .pogue bundle at `dest`. Pictures and the like are stored as they are; the rest compressed.
 pub fn export(ctx: &Ctx, rt: &Runtime, apps: &[App], dest: &Path) -> Result<String, String> {
-    ctx.step("Gathering the games' files");
+    ctx.step(t!("Gathering the games' files"));
     let plan = plan(rt, apps)?;
     let total: u64 = plan.entries.iter().map(|(e, _)| match e {
         Entry::File(p) => std::fs::metadata(p).map(|m| m.len()).unwrap_or(0),
         Entry::Bytes(b) => b.len() as u64,
     }).sum::<u64>().max(1);
     let n = plan.manifest.games.len();
-    ctx.line(format!("{n} game{}, {}", if n == 1 { "" } else { "s" }, util::human_size(total)));
+    ctx.line(tn!(n, "{n} game, {size}", "{n} games, {size}", size = util::human_size(total)));
     if let Some(free) = free_space(dest.parent().unwrap_or(Path::new("/"))) {
         if free < total / 2 {
-            return Err(format!("there's only {} free where the bundle goes ({} of games to pack)", util::human_size(free), util::human_size(total)));
+            return Err(t!("there's only {free} free where the bundle goes ({size} of games to pack)", free = util::human_size(free),
+                          size = util::human_size(total)));
         }
     }
     let tmp = dest.with_extension("pogue.part");
@@ -283,7 +287,7 @@ pub fn export(ctx: &Ctx, rt: &Runtime, apps: &[App], dest: &Path) -> Result<Stri
         let manifest = serde_json::to_vec_pretty(&plan.manifest).map_err(|e| e.to_string())?;
         z.start_file(MANIFEST, opts(0o644, true)).map_err(|e| e.to_string())?;
         z.write_all(&manifest).map_err(|e| e.to_string())?;
-        ctx.step("Packing");
+        ctx.step(t!("Packing"));
         let mut done = 0u64;
         let mut buf = vec![0u8; 1 << 20];
         for (entry, name) in &plan.entries {
@@ -321,7 +325,7 @@ pub fn export(ctx: &Ctx, rt: &Runtime, apps: &[App], dest: &Path) -> Result<Stri
     }
     r?;
     let size = std::fs::metadata(dest).map(|m| m.len()).unwrap_or(0);
-    Ok(format!("Saved {} ({}, {n} game{})", dest.display(), util::human_size(size), if n == 1 { "" } else { "s" }))
+    Ok(tn!(n, "Saved {file} ({size}, {n} game)", "Saved {file} ({size}, {n} games)", file = dest.display(), size = util::human_size(size)))
 }
 
 /// A file's time as a zip keeps it (local time, to two seconds; none before 1980).
@@ -367,13 +371,14 @@ fn free_space(p: &Path) -> Option<u64> {
 /// What a bundle holds, from its manifest.
 pub fn read(path: &Path) -> Result<Manifest, String> {
     let f = File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
-    let mut z = zip::ZipArchive::new(f).map_err(|_| format!("{} isn't a Pogue bundle", path.display()))?;
+    let mut z = zip::ZipArchive::new(f).map_err(|_| t!("{file} isn't a Pogue bundle", file = path.display()))?;
     let mut text = String::new();
-    z.by_name(MANIFEST).map_err(|_| format!("{} isn't a Pogue bundle (it has no {MANIFEST})", path.display()))?
+    z.by_name(MANIFEST).map_err(|_| t!("{file} isn't a Pogue bundle (it has no {manifest})", file = path.display(), manifest = MANIFEST))?
         .read_to_string(&mut text).map_err(|e| e.to_string())?;
-    let m: Manifest = serde_json::from_str(&text).map_err(|e| format!("{}'s {MANIFEST} can't be read: {e}", path.display()))?;
+    let m: Manifest = serde_json::from_str(&text)
+        .map_err(|e| t!("{file}'s {manifest} can't be read: {e}", file = path.display(), manifest = MANIFEST, e))?;
     if m.format > FORMAT {
-        return Err(format!("{} was made by a newer Pogue ({}): update Pogue to open it", path.display(), m.made_by));
+        return Err(t!("{file} was made by a newer Pogue ({version}): update Pogue to open it", file = path.display(), version = m.made_by));
     }
     Ok(m)
 }
@@ -465,10 +470,10 @@ pub fn import(ctx: &Ctx, rt: &Runtime, req: Import) -> Result<String, String> {
         if item.kind == "store" {
             let name = item.package.clone().unwrap_or_else(|| item.id.clone());
             if req.set_up.iter().any(|n| n.eq_ignore_ascii_case(&name)) {
-                ctx.warning(format!("{title} is set up here already: left as it is"));
+                ctx.warning(t!("{title} is set up here already: left as it is", title));
                 continue;
             }
-            ctx.step(format!("Unpacking {title}"));
+            ctx.step(t!("Unpacking {title}", title));
             let version = item.version.clone().unwrap_or_else(|| "0".into());
             let pkg = free_folder(paths::games_dir().join(util::slug(title)).join(format!("{name}_{version}")));
             unpack(ctx, &mut z, &format!("{}package/", item.dir), &pkg, &mut done, total)?;
@@ -489,7 +494,7 @@ pub fn import(ctx: &Ctx, rt: &Runtime, req: Import) -> Result<String, String> {
                     }
                 }
                 if !app.data_dir.as_os_str().is_empty() {
-                    ctx.step(format!("Putting back {title}'s saves"));
+                    ctx.step(t!("Putting back {title}'s saves", title));
                     let data = std::fs::canonicalize(&app.data_dir).unwrap_or(app.data_dir.clone());
                     unpack(ctx, &mut z, &format!("{}data/", item.dir), &data, &mut done, total)?;
                 }
@@ -502,12 +507,12 @@ pub fn import(ctx: &Ctx, rt: &Runtime, req: Import) -> Result<String, String> {
             continue;
         }
         // a Windows, Windows 3.x or DOS game
-        let json = read_entry(&mut z, &format!("{}game.json", item.dir)).ok_or_else(|| format!("{title}'s settings aren't in the bundle"))?;
-        let mut g: WinGame = serde_json::from_slice(&json).map_err(|e| format!("{title}'s settings can't be read: {e}"))?;
+        let json = read_entry(&mut z, &format!("{}game.json", item.dir)).ok_or_else(|| t!("{title}'s settings aren't in the bundle", title))?;
+        let mut g: WinGame = serde_json::from_slice(&json).map_err(|e| t!("{title}'s settings can't be read: {e}", title, e))?;
         let retro = matches!(g.kind, Some(GameKind::Dos | GameKind::Win3x));
         let prefix = if retro { paths::retro_prefix() } else { paths::default_prefix() };
-        let fi = item.folder.ok_or_else(|| format!("{title} has no folder in the bundle"))?;
-        let folder = m.folders.get(fi).ok_or_else(|| format!("{title}'s folder isn't in the bundle"))?;
+        let fi = item.folder.ok_or_else(|| t!("{title} has no folder in the bundle", title))?;
+        let folder = m.folders.get(fi).ok_or_else(|| t!("{title}'s folder isn't in the bundle", title))?;
         let root = match unpacked.get(&fi) {
             Some(r) => r.clone(),
             None => {
@@ -519,7 +524,7 @@ pub fn import(ctx: &Ctx, rt: &Runtime, req: Import) -> Result<String, String> {
                 if g.runner == Runner::WinePogue || wingames::umu().is_none() {
                     wingames::ensure_prefix(ctx, rt, &prefix, Runner::WinePogue)?;
                 }
-                ctx.step(format!("Unpacking {title} into {}", root.display()));
+                ctx.step(t!("Unpacking {title} into {folder}", title, folder = root.display()));
                 unpack(ctx, &mut z, &folder.dir, &root, &mut done, total)?;
                 unpacked.insert(fi, root.clone());
                 root
@@ -534,12 +539,12 @@ pub fn import(ctx: &Ctx, rt: &Runtime, req: Import) -> Result<String, String> {
         g.prefix = prefix.clone();
         g.created_prefix = false;
         if g.runner == Runner::Umu && wingames::umu().is_none() {
-            ctx.warning(format!("{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"));
+            ctx.warning(t!("{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine", title));
             g.runner = Runner::WinePogue;
         }
         g.exe_hash = None;
         if !g.exe.is_file() {
-            return Err(format!("{title}'s program isn't in the bundle ({})", g.exe.display()));
+            return Err(t!("{title}'s program isn't in the bundle ({file})", title, file = g.exe.display()));
         }
         // the list's pictures and options where the game has none of its own, then the pictures it came with
         crate::knownapps::update_game(&crate::knownapps::load(), &mut g);
@@ -557,7 +562,7 @@ pub fn import(ctx: &Ctx, rt: &Runtime, req: Import) -> Result<String, String> {
         if req.launcher {
             let icon = g.icon();
             if let Err(e) = crate::others::write_launcher(&format!("win:{}", g.id), &g.title, icon.is_file().then_some(icon.as_path())) {
-                ctx.warning(format!("no menu launcher: {e}"));
+                ctx.warning(t!("no menu launcher: {e}", e));
             }
         }
         select = Some(format!("win:{}", g.id));
@@ -565,9 +570,9 @@ pub fn import(ctx: &Ctx, rt: &Runtime, req: Import) -> Result<String, String> {
     }
     ctx.ui(UiEvent::RefreshApps { select });
     match added.len() {
-        0 => Err("nothing was added".into()),
-        1 => Ok(format!("{} is in the library", added[0])),
-        n => Ok(format!("{n} games are in the library: {}", added.join(", "))),
+        0 => Err(t!("nothing was added").into()),
+        1 => Ok(t!("{title} is in the library", title = added[0])),
+        n => Ok(tn!(n, "{n} game is in the library: {titles}", "{n} games are in the library: {titles}", titles = added.join(", "))),
     }
 }
 

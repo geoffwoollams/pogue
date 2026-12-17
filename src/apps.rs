@@ -243,9 +243,9 @@ impl Pointer {
 
     pub fn label(self) -> &'static str {
         match self {
-            Pointer::Shown => "Shown",
-            Pointer::Idle => "Hidden until the mouse moves",
-            Pointer::Hidden => "Always hidden",
+            Pointer::Shown => t!("Shown"),
+            Pointer::Idle => t!("Hidden until the mouse moves"),
+            Pointer::Hidden => t!("Always hidden"),
         }
     }
 }

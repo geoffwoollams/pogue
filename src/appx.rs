@@ -169,14 +169,14 @@ fn files_of(root: &Path) -> std::io::Result<Vec<(String, PathBuf)>> {
 pub fn run(ctx: &Ctx, req: Request) -> Result<PathBuf, String> {
     let app = &req.app;
     if let Some(e) = &app.error {
-        return Err(format!("{} can't be read: {e}", req.title));
+        return Err(t!("{title} can't be read: {e}", title = req.title, e));
     }
-    let src = app.source.clone().ok_or("the folder it was set up from isn't known")?;
+    let src = app.source.clone().ok_or_else(|| t!("the folder it was set up from isn't known").to_string())?;
     if !src.join("AppxManifest.xml").is_file() {
-        return Err(format!("there's no AppxManifest.xml in {}", src.display()));
+        return Err(t!("there's no AppxManifest.xml in {folder}", folder = src.display()));
     }
-    ctx.step("Working out what to pack");
-    let files = files_of(&src).map_err(|e| format!("couldn't read {}: {e}", src.display()))?;
+    ctx.step(t!("Working out what to pack"));
+    let files = files_of(&src).map_err(|e| t!("couldn't read {file}: {e}", file = src.display(), e))?;
     let extras = if req.frameworks { frameworks_of(app) } else { Vec::new() };
     let redist = files.iter().find_map(|(r, _)| r.split('/').next().filter(|d| d.eq_ignore_ascii_case("redist") && r.contains('/')))
         .unwrap_or("redist").to_string();
@@ -189,17 +189,17 @@ pub fn run(ctx: &Ctx, req: Request) -> Result<PathBuf, String> {
     let parent = req.dest.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new("."));
     if let Some(free) = free_space(parent) {
         if total > free {
-            return Err(format!("up to {} is needed and {} has {} free", util::human_size(total), parent.display(), util::human_size(free)));
+            return Err(t!("up to {size} is needed and {folder} has {free} free", size = util::human_size(total), folder = parent.display(), free = util::human_size(free)));
         }
     }
     let part = req.dest.with_extension("appx.part");
     let result = (|| -> Result<(), String> {
-        let f = std::fs::File::create(&part).map_err(|e| format!("couldn't create {}: {e}", part.display()))?;
+        let f = std::fs::File::create(&part).map_err(|e| t!("couldn't create {file}: {e}", file = part.display(), e))?;
         let mut zip = PackageWriter::new(std::io::BufWriter::with_capacity(1 << 20, f));
         let mut done = 0u64;
-        ctx.step("Packing");
+        ctx.step(t!("Packing"));
         for (rel, path) in &files {
-            let mut f = std::fs::File::open(path).map_err(|e| format!("couldn't read {}: {e}", path.display()))?;
+            let mut f = std::fs::File::open(path).map_err(|e| t!("couldn't read {file}: {e}", file = path.display(), e))?;
             let len = f.metadata().map(|m| m.len()).unwrap_or(0);
             if len > 256 << 20 {
                 ctx.line(format!("Packing {rel} ({})", util::human_size(len)));
@@ -209,27 +209,27 @@ pub fn run(ctx: &Ctx, req: Request) -> Result<PathBuf, String> {
                 if total > 0 {
                     ctx.progress(Some((done as f64 / total as f64).min(1.0) as f32));
                 }
-            }).map_err(|e| format!("couldn't pack {rel}: {e}"))?;
+            }).map_err(|e| t!("couldn't pack {file}: {e}", file = rel, e))?;
         }
         for x in &extras {
             match x {
                 Extra::Framework(dir) => {
-                    ctx.step(format!("Packing {}", x.label()));
-                    let inner = pack_to_vec(dir).map_err(|e| format!("couldn't pack {}: {e}", dir.display()))?;
+                    ctx.step(t!("Packing {name}", name = x.label()));
+                    let inner = pack_to_vec(dir).map_err(|e| t!("couldn't pack {file}: {e}", file = dir.display(), e))?;
                     // already compressed: stored as it is
                     zip.add(&format!("{redist}/{}.appx", x.label()), &mut inner.as_slice(), inner.len() as u64, false, |_| {})
                         .map_err(|e| e.to_string())?;
                     done += x.size();
                 }
                 Extra::SystemDll(p) => {
-                    let mut f = std::fs::File::open(p).map_err(|e| format!("couldn't read {}: {e}", p.display()))?;
+                    let mut f = std::fs::File::open(p).map_err(|e| t!("couldn't read {file}: {e}", file = p.display(), e))?;
                     let len = f.metadata().map(|m| m.len()).unwrap_or(0);
                     zip.add(&format!("{redist}/{}", x.label()), &mut f, len, true, |n| done += n as u64).map_err(|e| e.to_string())?;
                 }
             }
         }
-        ctx.step("Writing the block map");
-        let mut w = zip.finish().map_err(|e| format!("couldn't finish the package: {e}"))?;
+        ctx.step(t!("Writing the block map"));
+        let mut w = zip.finish().map_err(|e| t!("couldn't finish the package: {e}", e))?;
         w.flush().map_err(|e| e.to_string())?;
         w.into_inner().map_err(|e| e.to_string())?.sync_all().map_err(|e| e.to_string())?;
         Ok(())
@@ -238,7 +238,7 @@ pub fn run(ctx: &Ctx, req: Request) -> Result<PathBuf, String> {
         let _ = std::fs::remove_file(&part);
         return Err(e);
     }
-    std::fs::rename(&part, &req.dest).map_err(|e| format!("couldn't rename {}: {e}", part.display()))?;
+    std::fs::rename(&part, &req.dest).map_err(|e| t!("couldn't rename {file}: {e}", file = part.display(), e))?;
     let size = std::fs::metadata(&req.dest).map(|m| m.len()).unwrap_or(0);
     ctx.line(format!("{} ({})", req.dest.display(), util::human_size(size)));
     Ok(req.dest.clone())
@@ -475,11 +475,11 @@ impl<W: Write + Seek> PackageWriter<W> {
             }
         }
         if read != len {
-            return Err(std::io::Error::other(format!("{rel} changed while being packed")));
+            return Err(std::io::Error::other(t!("{file} changed while being packed", file = rel)));
         }
         let method: u16 = if deflate == Some(true) { 8 } else { 0 };
         if !zip64 && csize >= 0xFFFF_FFFF {
-            return Err(std::io::Error::other(format!("{rel} grew past 4 GB when compressed")));
+            return Err(std::io::Error::other(t!("{file} grew past 4 GB when compressed", file = rel)));
         }
         let end = self.w.stream_position()?;
         self.w.seek(SeekFrom::Start(offset + 8))?;

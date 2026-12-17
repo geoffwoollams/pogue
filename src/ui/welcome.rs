@@ -1,7 +1,8 @@
 //! Pogue's first start, once it has installed itself: what to show and how to run, chosen before the library opens.
 //! The launchers whose games are found here are ticked (counted in the background as the screen shows), as are
 //! updates, and, on a Steam Deck or in gamescope, controller and TV mode;
-//! opening Windows programs with wine-pogue and sending problem reports without asking are left for the player to tick.
+//! opening Windows programs with wine-pogue, sending problem reports without asking and sending analytics are left for
+//! the player to tick.
 use super::dialogs::Outcome;
 use super::fonts::Weight;
 use super::{check, theme, Dim, Gui};
@@ -20,6 +21,7 @@ pub struct WelcomeForm {
     updates: bool,
     prereleases: bool,
     reports: bool,
+    analytics: bool,
     /// Pogue's icon, for the title.
     icon: Option<egui::TextureHandle>,
 }
@@ -41,6 +43,7 @@ impl WelcomeForm {
             updates: settings.auto_update_self && settings.auto_update_runtime,
             prereleases: settings.prereleases,
             reports: settings.auto_submit_reports,
+            analytics: settings.analytics,
             icon: None,
         }
     }
@@ -71,58 +74,65 @@ impl Gui {
                     ui.add(egui::Image::new(&icon).fit_to_exact_size(egui::vec2(46.0, 46.0)));
                     ui.add_space(8.0);
                     ui.vertical(|ui| {
-                        ui.label(RichText::new("Welcome to Pogue").title().size(24.0).color(text));
-                        ui.label(RichText::new("A few choices before your library opens.").color(text.gamma_multiply(0.85)));
+                        ui.label(RichText::new(t!("Welcome to Pogue")).title().size(24.0).color(text));
+                        ui.label(RichText::new(t!("A few choices before your library opens.")).color(text.gamma_multiply(0.85)));
                     });
                 });
             });
             self.welcome_download(ui);
 
             ui.add_space(6.0);
-            section(ui, "Your library", colour(ui, (120, 175, 240), (30, 95, 180)), |ui| {
+            section(ui, t!("Your library"), colour(ui, (120, 175, 240), (30, 95, 180)), |ui| {
                 match &mut f.sources {
                     None => {
                         ui.horizontal(|ui| {
                             ui.spinner();
-                            ui.dim("Looking for Steam, Lutris, Heroic and Bottles games…");
+                            ui.dim(t!("Looking for Steam, Lutris, Heroic and Bottles games…"));
                         });
                     }
                     Some(s) if s.is_empty() => {
-                        ui.dim("No Steam, Lutris, Heroic or Bottles games found.");
+                        ui.dim(t!("No Steam, Lutris, Heroic or Bottles games found."));
                     }
                     Some(s) => {
-                        ui.label("Show games from");
+                        ui.label(t!("Show games from"));
                         ui.horizontal_wrapped(|ui| {
                             ui.spacing_mut().item_spacing.x = 14.0;
                             for (src, n, on) in s.iter_mut() {
-                                check(ui, on, format!("{} ({n})", src.label()));
+                                check(ui, on, format!("{} ({n})", crate::i18n::tr(src.label())));
                             }
                         });
                     }
                 }
                 ui.add_space(4.0);
-                check(ui, &mut f.wine, "Open .exe and .msi files with wine-pogue");
+                check(ui, &mut f.wine, t!("Open .exe and .msi files with wine-pogue"));
             });
-            section(ui, "Playing", colour(ui, (110, 205, 130), (30, 130, 60)), |ui| {
-                check(ui, &mut f.tv, "Controller and TV mode");
-                option_hint(ui, "Pogue and its games start fullscreen, for a Steam Deck or a TV. F11 switches back.");
+            section(ui, t!("Playing"), colour(ui, (110, 205, 130), (30, 130, 60)), |ui| {
+                check(ui, &mut f.tv, t!("Controller and TV mode"));
+                option_hint(ui, t!("Pogue and its games start fullscreen, for a Steam Deck or a TV. F11 switches back."));
             });
-            section(ui, "Updates and reports", colour(ui, (235, 180, 80), (160, 100, 0)), |ui| {
-                check(ui, &mut f.updates, "Keep Pogue and wine-pogue up to date");
+            section(ui, t!("Updates and reports"), colour(ui, (235, 180, 80), (160, 100, 0)), |ui| {
+                check(ui, &mut f.updates, t!("Keep Pogue and wine-pogue up to date"));
                 ui.add_enabled_ui(f.updates, |ui| {
-                    ui.indent("pre", |ui| check(ui, &mut f.prereleases, "Include pre-releases"));
+                    ui.indent("pre", |ui| check(ui, &mut f.prereleases, t!("Include pre-releases")));
                 });
                 ui.add_space(4.0);
-                check(ui, &mut f.reports, "Send problem reports automatically");
+                check(ui, &mut f.reports, t!("Send problem reports automatically"));
+                check(ui, &mut f.analytics, t!("Send analytics")).on_hover_text(super::dialogs::analytics_about());
+                ui.horizontal(|ui| {
+                    option_hint(ui, t!("What your computer is and how your games run, to help decide what to fix next."));
+                    if ui.small_button(t!("Show what's sent")).clicked() {
+                        super::dialogs::show_analytics();
+                    }
+                });
             });
         });
         ui.add_space(8.0);
         ui.horizontal(|ui| {
-            ui.dim("You can change these later in Settings.");
+            ui.dim(t!("You can change these later in Settings."));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let (_, edge, _) = theme::banner(ui, super::Level::Info);
                 let fill = if ui.visuals().dark_mode { edge } else { theme::accent(ui) };
-                let b = egui::Button::new(RichText::new("Start").bold().size(17.0).color(egui::Color32::WHITE))
+                let b = egui::Button::new(RichText::new(t!("Start")).bold().size(17.0).color(egui::Color32::WHITE))
                     .fill(fill).corner_radius(8.0).min_size(egui::vec2(150.0, 40.0));
                 start = ui.add(b).clicked();
             });
@@ -145,8 +155,8 @@ impl Gui {
                 ui.set_width(ui.available_width());
                 ui.horizontal(|ui| {
                     ui.spinner();
-                    ui.label(RichText::new(&j.title).bold());
-                    ui.dim("· in the background");
+                    ui.label(RichText::new(crate::i18n::tr(&j.title)).bold());
+                    ui.dim(t!("· in the background"));
                 });
                 let bar = match j.progress {
                     Some(p) => egui::ProgressBar::new(p).show_percentage(),
@@ -170,6 +180,7 @@ impl Gui {
         s.auto_update_runtime = f.updates;
         s.prereleases = f.updates && f.prereleases;
         s.auto_submit_reports = f.reports;
+        s.analytics = f.analytics;
         if f.wine {
             s.wine_default = true;
             selfinstall::set_wine_default(true);
@@ -186,6 +197,7 @@ impl Gui {
             self.ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(true));
         }
         self.settings.save();
+        crate::analytics::send_if_on();
         if !self.settings.sources_on.is_empty() {
             self.scan_others();
         }

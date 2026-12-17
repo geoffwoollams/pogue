@@ -1,4 +1,7 @@
 //! Pogue: a game library for UWP (Microsoft Store) apps run with wine-pogue.
+#[macro_use]
+mod i18n;
+mod analytics;
 mod apps;
 mod appx;
 mod bundle;
@@ -8,6 +11,8 @@ mod disc;
 mod dlc;
 mod export;
 mod gecko;
+mod guestos;
+mod guestsetup;
 mod focus;
 mod gamepad;
 mod github;
@@ -91,6 +96,7 @@ fn main() {
     if !std::env::args().skip(1).any(|a| a == "--version" || a == "-V" || a == "--help" || a == "-h") {
         migrate::run();
     }
+    i18n::set(settings::Settings::load().language.as_deref());
     let mut args = std::env::args().skip(1);
     let mut files = Vec::new();
     let mut select = None;
@@ -199,7 +205,7 @@ fn main() {
                 // for testing: unpack a disc image into DIR with Pogue's own reader
                 let (Some(image), Some(dir)) = (args.next(), args.next()) else { std::process::exit(2) };
                 let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
-                jobs.queue("unpack", move |ctx| {
+                jobs.queue("unpack", move |ctx| { // not translated: a job run in the terminal (CLI), its title never shown
                     let (label, fs) = disc::unpack(ctx, std::path::Path::new(&image), std::path::Path::new(&dir))?;
                     Ok(format!("{label}: {fs}"))
                 });
@@ -209,7 +215,7 @@ fn main() {
                 // for testing: mount an ISO, print what is on it, unmount
                 let Some(f) = args.next() else { std::process::exit(2) };
                 let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
-                jobs.queue("inspect", move |ctx| {
+                jobs.queue("inspect", move |ctx| { // not translated: a job run in the terminal (CLI), its title never shown
                     let i = iso::inspect(ctx, std::path::Path::new(&f))?;
                     let r = format!("mounted at {} ({:?}); label {}; packages {:?}; folders {:?}; installers {:?}",
                                     i.mount.dir.display(), i.mount.kind, i.label,
@@ -267,7 +273,55 @@ fn main() {
                 let rt = runtime::Runtime::current(&settings::Settings::load());
                 let g = wingames::WinGame { id: wingames::new_id(&title), title, exe: exe.into(), prefix: prefix.into(), created_prefix: true, ..Default::default() };
                 let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
-                jobs.queue("test", move |ctx| wingames::add(ctx, &rt, &g, false));
+                jobs.queue("test", move |ctx| wingames::add(ctx, &rt, &g, false)); // not translated: a job run in the terminal (CLI), its title never shown
+                std::process::exit(job_in_terminal(jobs));
+            }
+            "--test-os-add" => {
+                // for testing: add the Windows installation in a folder or disk image to the library, as its add dialog
+                // does (prints what was found)
+                let Some(path) = args.next().map(PathBuf::from) else { std::process::exit(2) };
+                let found = match guestos::detect_folder(&path) {
+                    Some(guestos::Detected::Found(f)) => Some(f),
+                    Some(guestos::Detected::NeedsImage(v, d)) => {
+                        eprintln!("{} in {}: needs its disk image", v.label(), d.display());
+                        std::process::exit(1);
+                    }
+                    None => guestos::detect_image(&path),
+                };
+                let Some(found) = found else {
+                    // its setup media: added to install (the product key from POGUE_TEST_KEY)
+                    let Some(media) = guestsetup::detect_media(&path) else {
+                        eprintln!("no Windows installation or setup media in {}", path.display());
+                        std::process::exit(1);
+                    };
+                    let title = args.next().unwrap_or_else(|| format!("{} setup", media.version.label()));
+                    println!("{} setup media: {:?}", media.version.label(), media.kind);
+                    let id = wingames::new_id(&title);
+                    let (mut os, install) = guestsetup::plan_install(&media, &id);
+                    os.install = Some(install);
+                    let g = wingames::WinGame { id, title, exe: os.disk.clone(), prefix: paths::retro_prefix(),
+                                                kind: Some(wingames::GameKind::Os(media.version)), os: Some(os), ..Default::default() };
+                    let disks = match &media.kind { guestsetup::MediaKind::Disks(d) => d.clone(), _ => Vec::new() };
+                    let answers = guestsetup::msbatch(media.version, "Tester", &std::env::var("POGUE_TEST_KEY").unwrap_or_default());
+                    let rt = runtime::Runtime::current(&settings::Settings::load());
+                    let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+                    jobs.queue("test", move |ctx| wingames::add_os_install(ctx, &rt, &g, false, &disks, &answers)); // not translated: a job run in the terminal (CLI), its title never shown
+                    std::process::exit(job_in_terminal(jobs));
+                };
+                let title = args.next().unwrap_or_else(|| guestos::title(&found));
+                println!("{} ({}) in {}, Windows folder {}: \"{title}\"", found.version.label(), found.version.key(), found.disk.display(), found.windir);
+                let rt = runtime::Runtime::current(&settings::Settings::load());
+                let g = wingames::os_game(&found, &title);
+                let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+                jobs.queue("test", move |ctx| wingames::add(ctx, &rt, &g, false)); // not translated: a job run in the terminal (CLI), its title never shown
+                std::process::exit(job_in_terminal(jobs));
+            }
+            "--test-os-tune" => {
+                // for testing: tune a whole Windows in the library for Pogue, as its Tune for Pogue button does
+                let Some(id) = args.next() else { std::process::exit(2) };
+                let rt = runtime::Runtime::current(&settings::Settings::load());
+                let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+                jobs.queue("test", move |ctx| wingames::tune_os(ctx, &rt, &id)); // not translated: a job run in the terminal (CLI), its title never shown
                 std::process::exit(job_in_terminal(jobs));
             }
             "--exe-icon" => {
@@ -284,6 +338,11 @@ fn main() {
                              None => "none",
                          });
                 std::process::exit(if saved.is_some() { 0 } else { 1 });
+            }
+            "--test-analytics" => {
+                // for testing: print what analytics would send now (whether or not they are on)
+                println!("{}", serde_json::to_string_pretty(&analytics::body()).unwrap_or_default());
+                return;
             }
             "--test-report" => {
                 // for testing: print what a crash report on a game (its app id) would send, with its last log
@@ -312,7 +371,7 @@ fn main() {
                 let (Some(f), Some(prefix)) = (args.next(), args.next()) else { std::process::exit(2) };
                 let rt = runtime::Runtime::current(&settings::Settings::load());
                 let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
-                jobs.queue("test", move |ctx| {
+                jobs.queue("test", move |ctx| { // not translated: a job run in the terminal (CLI), its title never shown
                     let i = iso::inspect(ctx, std::path::Path::new(&f))?;
                     ctx.line(format!("packages on the disc: {:?}; folders: {:?}; installers: {:?}",
                                      i.packages.iter().map(|p| &p.1.name).collect::<Vec<_>>(),
@@ -344,7 +403,7 @@ fn main() {
                 let todo: Vec<_> = apps.iter().filter(|a| a.home.is_none() && a.versions.len() > 1)
                     .flat_map(|a| a.versions.iter().filter(|v| !v.active && v.available).map(|v| (a.name.clone(), v.slot.clone(), v.source.clone()))).collect();
                 let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
-                jobs.queue("migrate", move |ctx| {
+                jobs.queue("migrate", move |ctx| { // not translated: a job run in the terminal (CLI), its title never shown
                     for (n, s, src) in todo {
                         ctx.line(format!("== {n} {s}"));
                         if let Err(e) = install::migrate_version(ctx, &rt, &n, &s, &src) { ctx.line(format!("FAILED: {e}")); }
@@ -377,7 +436,7 @@ fn main() {
                     false => (flags.iter().position(|f| f == "--slot").and_then(|i| flags.get(i + 1).cloned()), None),
                 };
                 let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
-                jobs.queue("setup", move |ctx| install::setup(ctx, &rt, &path, "", slot, home, launcher, None));
+                jobs.queue("setup", move |ctx| install::setup(ctx, &rt, &path, "", slot, home, launcher, None)); // not translated: a job run in the terminal (CLI), its title never shown
                 std::process::exit(job_in_terminal(jobs));
             }
             "--test-remove" => {
@@ -386,7 +445,7 @@ fn main() {
                 let data = args.next().as_deref() == Some("--data");
                 let rt = runtime::Runtime::current(&settings::Settings::load());
                 let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
-                jobs.queue("remove", move |ctx| uwp::remove(ctx, &rt, &uwp::Data::main(), &name, data, false));
+                jobs.queue("remove", move |ctx| uwp::remove(ctx, &rt, &uwp::Data::main(), &name, data, false)); // not translated: a job run in the terminal (CLI), its title never shown
                 std::process::exit(job_in_terminal(jobs));
             }
             "--test-install-runner" => {
@@ -400,7 +459,7 @@ fn main() {
                 if std::env::var_os("POGUE_TEST_BACKGROUND").is_some() {
                     jobs.spawn("install", move |ctx| runtime::install_in_background(ctx, kind, &rel));
                 } else {
-                    jobs.queue("install", move |ctx| runtime::install(ctx, kind, &rel));
+                    jobs.queue("install", move |ctx| runtime::install(ctx, kind, &rel)); // not translated: a job run in the terminal (CLI), its title never shown
                 }
                 std::process::exit(job_in_terminal(jobs));
             }
@@ -412,7 +471,7 @@ fn main() {
                 if std::env::var_os("POGUE_TEST_BACKGROUND").is_some() {
                     jobs.spawn("stage", move |ctx| rt.stage_dev_in_background(ctx).map(|_| "staged".into()));
                 } else {
-                    jobs.queue("stage", move |ctx| rt.stage_dev(ctx).map(|_| "staged".into()));
+                    jobs.queue("stage", move |ctx| rt.stage_dev(ctx).map(|_| "staged".into())); // not translated: a job run in the terminal (CLI), its title never shown
                 }
                 std::process::exit(job_in_terminal(jobs));
             }
@@ -472,8 +531,8 @@ fn main() {
                 Some(links::Link::Run(id)) => match links::app_id(&id) {
                     Some(key) => std::process::exit(run_mode::main(&key, false, None)),
                     None => {
-                        run_mode::show_error(format!("No game is called {id}"), "The link names a game Pogue doesn't have (any more). \
-                                                     Open Pogue to see your games.".into(), None, None, None);
+                        run_mode::show_error(t!("No game is called {id}", id), t!("The link names a game Pogue doesn't have (any more). \
+                                                     Open Pogue to see your games.").into(), None, None, None);
                         std::process::exit(1);
                     }
                 },
@@ -611,7 +670,7 @@ fn bundle_cli(dest: &std::path::Path, ids: &[String]) -> i32 {
     }
     let dest = if dest.extension().is_some_and(|e| e == bundle::EXTENSION) { dest.to_path_buf() } else { dest.with_extension(bundle::EXTENSION) };
     let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
-    jobs.queue("Saving the bundle", move |ctx| bundle::export(ctx, &rt, &picked, &dest));
+    jobs.queue("Saving the bundle", move |ctx| bundle::export(ctx, &rt, &picked, &dest)); // not translated: a job run in the terminal (CLI), its title never shown
     job_in_terminal(jobs)
 }
 

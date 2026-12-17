@@ -179,6 +179,150 @@ fn virtual_machine() -> String {
         .unwrap_or_else(|| "none".into())
 }
 
+/// What kind of computer this is: a handheld (named when it's one we know), a laptop, a desktop ... From the firmware's
+/// (DMI) names and chassis type.
+pub fn device() -> Value {
+    let vendor = read("/sys/class/dmi/id/sys_vendor");
+    let product = read("/sys/class/dmi/id/product_name");
+    let family = read("/sys/class/dmi/id/product_family");
+    let version = read("/sys/class/dmi/id/product_version");
+    let board = read("/sys/class/dmi/id/board_name");
+    let chassis: u32 = read("/sys/class/dmi/id/chassis_type").parse().unwrap_or(0);
+    let all = format!("{vendor} {product} {family} {version} {board}").to_lowercase();
+    let handheld = match () {
+        _ if product == "Jupiter" => Some("Steam Deck (LCD)"),
+        _ if product == "Galileo" => Some("Steam Deck (OLED)"),
+        _ if all.contains("rc72la") || all.contains("ally x") => Some("ROG Ally X"),
+        _ if all.contains("rc71l") || all.contains("rog ally") => Some("ROG Ally"),
+        _ if all.contains("legion go s") => Some("Legion Go S"),
+        _ if all.contains("legion go") || product == "83E1" => Some("Legion Go"),
+        _ if all.contains("claw") && vendor.to_lowercase().contains("micro-star") => Some("MSI Claw"),
+        _ if vendor.to_lowercase().starts_with("aya") => Some("AYANEO"),
+        _ if vendor == "GPD" => Some("GPD"),
+        _ if vendor.to_lowercase().contains("one-netbook") || all.contains("onexplayer") => Some("OneXPlayer"),
+        _ if all.contains("zotac gaming zone") => Some("ZOTAC Zone"),
+        _ => None,
+    };
+    let kind = match (handheld, chassis) {
+        (Some(_), _) => "handheld",
+        (_, 8 | 9 | 10 | 14) => "laptop",
+        (_, 30 | 31 | 32) => "tablet",
+        (_, 3..=7 | 15 | 16 | 24) => "desktop",
+        (_, 13) => "all-in-one",
+        (_, 35 | 36) => "mini PC",
+        _ if virtual_machine() != "none" => "virtual machine",
+        _ => "unknown",
+    };
+    json!({ "kind": kind, "handheld": handheld, "vendor": vendor, "product": product, "family": family, "chassis_type": chassis })
+}
+
+/// The screens X sees (Pogue's window is on X, Xwayland in a Wayland session): each connected output's mode, refresh
+/// rate and whether it is the primary one.
+pub fn screens() -> Vec<Value> {
+    let Some(text) = output("xrandr", &["--current"]) else { return Vec::new() };
+    let mut out: Vec<Value> = Vec::new();
+    for line in text.lines() {
+        if !line.starts_with(' ') {
+            let f: Vec<&str> = line.split_whitespace().collect();
+            if f.get(1) == Some(&"connected") {
+                let primary = f.get(2) == Some(&"primary");
+                let geometry = f.iter().find(|w| w.contains('x') && w.contains('+')).map(|g| g.split('+').next().unwrap_or("").to_string());
+                let mm: Vec<&str> = f.iter().filter(|w| w.ends_with("mm")).copied().collect();
+                out.push(json!({ "output": f[0], "primary": primary, "size": geometry, "physical": mm.join(" x "), "refresh": Value::Null }));
+            }
+        } else if let Some(last) = out.last_mut() {
+            // the mode in use is marked '*'
+            if last["refresh"].is_null() {
+                if let Some(rate) = line.split_whitespace().find(|w| w.contains('*')) {
+                    last["refresh"] = json!(rate.trim_end_matches(['*', '+']).parse::<f32>().ok());
+                }
+            }
+        }
+    }
+    out
+}
+
+/// The first line a program prints for --version (on stdout or stderr), or None when it isn't installed.
+fn version_of(cmd: &str, arg: &str) -> Option<String> {
+    let o = Command::new(cmd).arg(arg).stdin(Stdio::null()).output().ok()?;
+    let text = format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr));
+    // without terminal colours (gamescope's), the first line with a version number in it
+    let plain: String = {
+        let mut out = String::new();
+        let mut esc = false;
+        for c in text.chars() {
+            match (esc, c) {
+                (false, '\u{1b}') => esc = true,
+                (true, c) if c.is_ascii_alphabetic() => esc = false,
+                (true, _) => {}
+                (false, c) => out.push(c),
+            }
+        }
+        out
+    };
+    plain.lines().map(str::trim).find(|l| l.chars().any(|c| c.is_ascii_digit()))
+        .map(|l| l.rsplit("] ").next().unwrap_or(l).trim().chars().take(120).collect())
+}
+
+/// A shared library's version from the file its soname points to ("libSDL2-2.0.so.0" -> "2.32.10" ...).
+fn library_version(soname: &str) -> Option<String> {
+    let text = output("ldconfig", &["-p"]).or_else(|| output("/sbin/ldconfig", &["-p"]))?;
+    let path = text.lines().filter(|l| l.contains(soname) && l.contains("x86-64")).find_map(|l| l.split("=> ").nth(1))?.trim().to_string();
+    let real = std::fs::canonicalize(&path).ok()?;
+    let name = real.file_name()?.to_string_lossy().to_string();
+    Some(name.split(".so.").nth(1).unwrap_or(&name).to_string())
+}
+
+/// The versions of what games depend on: the kernel, the graphics drivers, Vulkan, Xwayland, gamescope, PipeWire, SDL,
+/// glibc, the desktop, MangoHud, GameMode, umu.
+pub fn versions() -> Value {
+    let vulkan = output("vulkaninfo", &["--summary"]).and_then(|t| t.lines().find_map(|l| l.trim().strip_prefix("Vulkan Instance Version:").map(|v| v.trim().to_string())));
+    let mesa = gpus().iter().filter_map(|g| g.get("driverInfo")).find(|i| i.contains("Mesa")).cloned();
+    json!({
+        "kernel": read("/proc/sys/kernel/osrelease"),
+        "mesa": mesa,
+        "nvidia": read("/proc/driver/nvidia/version").lines().next().map(|l| l.split("  ").filter(|p| !p.trim().is_empty()).nth(1).unwrap_or(l).trim().to_string()),
+        "vulkan_loader": vulkan,
+        "xwayland": version_of("Xwayland", "-version"),
+        "xwayland_installed": x11_display().1 != "none (Xwayland is not installed)" || Path::new("/usr/bin/Xwayland").exists(),
+        "gamescope": version_of("gamescope", "--version"),
+        "pipewire": version_of("pipewire", "--version"),
+        "pulseaudio": version_of("pactl", "--version"),
+        "sdl2": library_version("libSDL2-2.0.so.0"),
+        "sdl3": library_version("libSDL3.so.0"),
+        "glibc": version_of("ldd", "--version"),
+        "plasma": version_of("plasmashell", "--version"),
+        "gnome": version_of("gnome-shell", "--version"),
+        "mangohud": version_of("mangohud", "--version"),
+        "gamemode": version_of("gamemoded", "--version"),
+        "umu": version_of("umu-run", "--version"),
+        "steam": Path::new(&format!("{}/.steam/root", crate::paths::home().display())).exists(),
+    })
+}
+
+/// /etc/os-release in full: NAME, VERSION_ID, ID_LIKE, VARIANT, BUILD_ID (SteamOS's image) ...
+pub fn os_release() -> Value {
+    let mut m = serde_json::Map::new();
+    for l in std::fs::read_to_string("/etc/os-release").unwrap_or_default().lines() {
+        if let Some((k, v)) = l.split_once('=') {
+            if !k.ends_with("_URL") {
+                m.insert(k.to_string(), json!(v.trim_matches('"')));
+            }
+        }
+    }
+    Value::Object(m)
+}
+
+/// The system's languages (LANGUAGE, LANG, LC_MESSAGES) and Pogue's own (Settings, or the system's).
+pub fn languages() -> Value {
+    json!({
+        "lang": env("LANG"), "language": env("LANGUAGE"), "lc_messages": env("LC_MESSAGES"),
+        "system": crate::i18n::os_language(),
+        "pogue": crate::i18n::current().code,
+        "pogue_setting": crate::settings::Settings::load().language,
+    })
+}
+
 /// The system: the OS, the machine, the graphics drivers, the desktop session, controllers.
 pub fn system() -> Value {
     let gpus = gpus();
@@ -215,6 +359,12 @@ pub fn system() -> Value {
         "locale": locale,
         "timezone": timezone,
         "controllers": controllers(),
+        "device": device(),
+        "screens": screens(),
+        "versions": versions(),
+        "os_release": os_release(),
+        "languages": languages(),
+        "x11_display": x11_display().1,
     })
 }
 
@@ -313,7 +463,7 @@ pub fn game(app: &App) -> Value {
         "seconds": rec.last_seconds,
         "backtrace": rec.last_crash.as_ref().map(|c| c.exists()).unwrap_or(false),
         "stopped": rec.last_stopped,
-        "error": rec.last_error.as_deref().map(scrub),
+        "error": rec.last_error.as_deref().map(|e| scrub(&crate::i18n::to_english(e))),
         "sessions": rec.sessions,
         "play_seconds": rec.seconds,
     });
@@ -327,12 +477,7 @@ pub fn game(app: &App) -> Value {
             let o = crate::apps::AppOptions::load_with_defaults(&app.settings_file, false, false);
             v["kind"] = json!("uwp");
             v["runner"] = runner(&crate::play::runner_for(&settings, app));
-            v["settings"] = json!({
-                "windowed": o.windowed, "mangohud": o.mangohud, "gamemode": o.gamemode, "dxvk_hud": o.dxvk_hud,
-                "offline": o.offline, "block_net": o.block_net, "block_ads": o.block_ads, "runner": o.runner.map(|k| k.key()), "exe": o.exe, "pointer": o.pointer.key(),
-                "env": env_names(&o.extra), "addons_added": o.dlc.lines().filter(|l| !l.trim().is_empty()).count(),
-                "addons_off": o.dlc_off.len(), "own_prefix": app.own_prefix,
-            });
+            v["settings"] = uwp_settings(app, &o);
             v["package"] = package(app);
             v["folder"] = folder(app.source.as_deref().unwrap_or(&app.app_dir));
             v["prefix"] = folder(&app.prefix);
@@ -359,13 +504,23 @@ pub fn game(app: &App) -> Value {
     v
 }
 
+/// A Store app's settings in Pogue, as reports carry them (environment variables by name only).
+pub fn uwp_settings(app: &App, o: &crate::apps::AppOptions) -> Value {
+    json!({
+        "windowed": o.windowed, "mangohud": o.mangohud, "gamemode": o.gamemode, "dxvk_hud": o.dxvk_hud,
+        "offline": o.offline, "block_net": o.block_net, "block_ads": o.block_ads, "runner": o.runner.map(|k| k.key()), "exe": o.exe, "pointer": o.pointer.key(),
+        "env": env_names(&o.extra), "addons_added": o.dlc.lines().filter(|l| !l.trim().is_empty()).count(),
+        "addons_off": o.dlc_off.len(), "own_prefix": app.own_prefix,
+    })
+}
+
 /// The name the player gave the game in Pogue ("" when they kept its own).
 pub fn custom_title(app: &App) -> String {
     crate::settings::State::load().renamed.get(&app.name).cloned().unwrap_or_default()
 }
 
 /// The program the game starts (a Store app's chosen or manifest program; a Windows, 3.x or DOS game's program).
-fn main_program(app: &App) -> Option<PathBuf> {
+pub fn main_program(app: &App) -> Option<PathBuf> {
     match &app.other {
         None => {
             let o = crate::apps::AppOptions::load_with_defaults(&app.settings_file, false, false);

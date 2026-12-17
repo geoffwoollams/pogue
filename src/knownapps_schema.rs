@@ -108,7 +108,7 @@ pub const WINVER: &[(&str, &str)] = &[("win95", "Windows 95"), ("win98", "Window
     ("win10", "Windows 10"), ("win11", "Windows 11")];
 
 /// The mouse pointer's choices (apps::Pointer, WINE_POINTER).
-pub const POINTER: &[(&str, &str)] = &[("idle", "Hidden until the mouse moves"), ("shown", "Shown"), ("hidden", "Always hidden")];
+pub const POINTER: &[(&str, &str)] = &[("idle", n!("Hidden until the mouse moves")), ("shown", n!("Shown")), ("hidden", n!("Always hidden"))];
 
 /// The top-level option keys an entry may set for these games ("dos" for "dos.cycles").
 pub fn option_keys(store: bool) -> Vec<&'static str> {
@@ -124,49 +124,49 @@ pub fn option_keys(store: bool) -> Vec<&'static str> {
 
 /// Speed presets for a DOS game: the label, DOSBox's cycles setting, and what it's like.
 pub const DOS_SPEEDS: &[(&str, &str, &str)] = &[
-    ("8088 PC (4.77 MHz)", "fixed 300", "The first IBM PC and XT: for games from before 1986"),
-    ("286 (8 to 12 MHz)", "auto 1500 limit 80000", "An IBM AT: for games from 1986 to 1988"),
-    ("386 (16 to 33 MHz)", "auto 4000 limit 80000", "For games from 1989 to 1991"),
-    ("486 (66 MHz)", "auto 20000 limit 80000", "For games from 1992 on, and most DOS/4GW games"),
-    ("Pentium (as fast as it goes)", "max", "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"),
+    (n!("8088 PC (4.77 MHz)"), "fixed 300", n!("The first IBM PC and XT: for games from before 1986")),
+    (n!("286 (8 to 12 MHz)"), "auto 1500 limit 80000", n!("An IBM AT: for games from 1986 to 1988")),
+    (n!("386 (16 to 33 MHz)"), "auto 4000 limit 80000", n!("For games from 1989 to 1991")),
+    (n!("486 (66 MHz)"), "auto 20000 limit 80000", n!("For games from 1992 on, and most DOS/4GW games")),
+    (n!("Pentium (as fast as it goes)"), "max", n!("As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)")),
 ];
 
 /// Shaders DOSBox-X ships, for a DOS game's look: the name, its label, and what it looks like.
 pub const DOS_SHADERS: &[(&str, &str, &str)] = &[
-    ("crt-lottes-flat", "CRT monitor (flat)", "Scanlines, shadow mask and glow, on a flat screen: wine-pogue's default"),
-    ("none", "Sharp pixels", "No CRT effects: every pixel square and sharp"),
-    ("crt-geom", "CRT monitor (curved)", "A curved CRT screen, as it bulged on the desk"),
-    ("crt-lottes", "CRT monitor (curved, Lottes)", "The flat look's original, with a curved screen"),
-    ("crt-easymode", "CRT (easy mode)", "A lighter CRT look, with soft scanlines"),
-    ("crt-aperture", "CRT (aperture grille)", "A Trinitron-like monitor's vertical stripes"),
-    ("crt-hyllian", "CRT (Hyllian)", "Sharp CRT scanlines"),
-    ("zfast_crt", "CRT (fast)", "A simple, quick CRT look for slower graphics chips"),
-    ("tv2x", "Television", "A TV's softer picture"),
-    ("pixel_perfect", "Pixel perfect", "Sharp pixels in whole-number sizes only, with borders"),
-    ("pixel_perfect-scanlines", "Pixel perfect with scanlines", "Sharp whole-number pixels with dark lines between rows"),
-    ("sharp", "Sharp, smoothed edges", "Sharp pixels, their edges smoothed when the size isn't a whole number"),
-    ("xbr-lv2", "Smoothed (xBR)", "Pixel art smoothed into curves"),
-    ("advmame2x", "Smoothed (AdvMAME2x)", "A light smoothing of edges"),
+    ("crt-lottes-flat", n!("CRT monitor (flat)"), n!("Scanlines, shadow mask and glow, on a flat screen: wine-pogue's default")),
+    ("none", n!("Sharp pixels"), n!("No CRT effects: every pixel square and sharp")),
+    ("crt-geom", n!("CRT monitor (curved)"), n!("A curved CRT screen, as it bulged on the desk")),
+    ("crt-lottes", n!("CRT monitor (curved, Lottes)"), n!("The flat look's original, with a curved screen")),
+    ("crt-easymode", n!("CRT (easy mode)"), n!("A lighter CRT look, with soft scanlines")),
+    ("crt-aperture", n!("CRT (aperture grille)"), n!("A Trinitron-like monitor's vertical stripes")),
+    ("crt-hyllian", n!("CRT (Hyllian)"), n!("Sharp CRT scanlines")),
+    ("zfast_crt", n!("CRT (fast)"), n!("A simple, quick CRT look for slower graphics chips")),
+    ("tv2x", n!("Television"), n!("A TV's softer picture")),
+    ("pixel_perfect", n!("Pixel perfect"), n!("Sharp pixels in whole-number sizes only, with borders")),
+    ("pixel_perfect-scanlines", n!("Pixel perfect with scanlines"), n!("Sharp whole-number pixels with dark lines between rows")),
+    ("sharp", n!("Sharp, smoothed edges"), n!("Sharp pixels, their edges smoothed when the size isn't a whole number")),
+    ("xbr-lv2", n!("Smoothed (xBR)"), n!("Pixel art smoothed into curves")),
+    ("advmame2x", n!("Smoothed (AdvMAME2x)"), n!("A light smoothing of edges")),
 ];
 
 /// A controller's inputs a DOS or Windows 3.x game's layout can change: WINE_PAD_MAP's name, the label, and whether it
 /// is a stick or the D-pad (which take a set of four keys) rather than one button.
 pub const PAD_INPUTS: &[(&str, &str, bool)] = &[
-    ("a", "A (cross)", false),
-    ("b", "B (circle)", false),
-    ("x", "X (square)", false),
-    ("y", "Y (triangle)", false),
-    ("start", "Start (options)", false),
-    ("back", "Back (share)", false),
+    ("a", n!("A (cross)"), false),
+    ("b", n!("B (circle)"), false),
+    ("x", n!("X (square)"), false),
+    ("y", n!("Y (triangle)"), false),
+    ("start", n!("Start (options)"), false),
+    ("back", n!("Back (share)"), false),
     ("lb", "LB (L1)", false),
     ("rb", "RB (R1)", false),
     ("lt", "LT (L2)", false),
     ("rt", "RT (R2)", false),
-    ("ls", "Left stick click (L3)", false),
-    ("rs", "Right stick click (R3)", false),
-    ("dpad", "D-pad", true),
-    ("lstick", "Left stick", true),
-    ("rstick", "Right stick", true),
+    ("ls", n!("Left stick click (L3)"), false),
+    ("rs", n!("Right stick click (R3)"), false),
+    ("dpad", n!("D-pad"), true),
+    ("lstick", n!("Left stick"), true),
+    ("rstick", n!("Right stick"), true),
 ];
 
 /// The most keys one button presses together (WINE_PAD_MAP's "ctrl+alt"; winevdm's PAD_CHORD).
@@ -175,13 +175,13 @@ pub const PAD_CHORD: usize = 4;
 /// What a button can do: WINE_PAD_MAP's name and the label. Mouse buttons only in Windows 3.x games. Several joined
 /// by "+" are pressed together.
 pub const PAD_KEYS: &[(&str, &str)] = &[
-    ("none", "Nothing"),
-    ("enter", "Enter"), ("esc", "Esc"), ("space", "Space"), ("tab", "Tab"), ("backspace", "Backspace"),
-    ("alt", "Alt"), ("ctrl", "Ctrl"), ("shift", "Shift"),
-    ("lalt", "Left Alt"), ("ralt", "Right Alt"), ("lctrl", "Left Ctrl"), ("rctrl", "Right Ctrl"),
-    ("lshift", "Left Shift"), ("rshift", "Right Shift"),
-    ("up", "Up"), ("down", "Down"), ("left", "Left"), ("right", "Right"),
-    ("pgup", "Page Up"), ("pgdn", "Page Down"), ("home", "Home"), ("end", "End"), ("ins", "Insert"), ("del", "Delete"),
+    ("none", n!("Nothing")),
+    ("enter", n!("Enter")), ("esc", n!("Esc")), ("space", n!("Space")), ("tab", n!("Tab")), ("backspace", n!("Backspace")),
+    ("alt", n!("Alt")), ("ctrl", n!("Ctrl")), ("shift", n!("Shift")),
+    ("lalt", n!("Left Alt")), ("ralt", n!("Right Alt")), ("lctrl", n!("Left Ctrl")), ("rctrl", n!("Right Ctrl")),
+    ("lshift", n!("Left Shift")), ("rshift", n!("Right Shift")),
+    ("up", n!("Up")), ("down", n!("Down")), ("left", n!("Left")), ("right", n!("Right")),
+    ("pgup", n!("Page Up")), ("pgdn", n!("Page Down")), ("home", n!("Home")), ("end", n!("End")), ("ins", n!("Insert")), ("del", n!("Delete")),
     ("f1", "F1"), ("f2", "F2"), ("f3", "F3"), ("f4", "F4"), ("f5", "F5"), ("f6", "F6"), ("f7", "F7"), ("f8", "F8"),
     ("f9", "F9"), ("f10", "F10"), ("f11", "F11"), ("f12", "F12"),
     ("a", "A"), ("b", "B"), ("c", "C"), ("d", "D"), ("e", "E"), ("f", "F"), ("g", "G"), ("h", "H"), ("i", "I"),
@@ -189,17 +189,17 @@ pub const PAD_KEYS: &[(&str, &str)] = &[
     ("s", "S"), ("t", "T"), ("u", "U"), ("v", "V"), ("w", "W"), ("x", "X"), ("y", "Y"), ("z", "Z"),
     ("0", "0"), ("1", "1"), ("2", "2"), ("3", "3"), ("4", "4"), ("5", "5"), ("6", "6"), ("7", "7"), ("8", "8"), ("9", "9"),
     ("minus", "-"), ("equals", "="), ("comma", ","), ("period", "."), ("slash", "/"), ("semicolon", ";"), ("quote", "'"),
-    ("lbracket", "["), ("rbracket", "]"), ("backslash", "\\"), ("grave", "`"), ("capslock", "Caps Lock"), ("numlock", "Num Lock"),
-    ("scrolllock", "Scroll Lock"), ("pause", "Pause"),
-    ("kp0", "Keypad 0"), ("kp1", "Keypad 1"), ("kp2", "Keypad 2"), ("kp3", "Keypad 3"), ("kp4", "Keypad 4"),
-    ("kp5", "Keypad 5"), ("kp6", "Keypad 6"), ("kp7", "Keypad 7"), ("kp8", "Keypad 8"), ("kp9", "Keypad 9"),
-    ("kpplus", "Keypad +"), ("kpminus", "Keypad -"), ("kpstar", "Keypad *"), ("kpslash", "Keypad /"),
-    ("kpperiod", "Keypad ."),
-    ("lmouse", "Left mouse button"), ("rmouse", "Right mouse button"), ("mmouse", "Middle mouse button"),
+    ("lbracket", "["), ("rbracket", "]"), ("backslash", "\\"), ("grave", "`"), ("capslock", n!("Caps Lock")), ("numlock", n!("Num Lock")),
+    ("scrolllock", n!("Scroll Lock")), ("pause", n!("Pause")),
+    ("kp0", n!("Keypad 0")), ("kp1", n!("Keypad 1")), ("kp2", n!("Keypad 2")), ("kp3", n!("Keypad 3")), ("kp4", n!("Keypad 4")),
+    ("kp5", n!("Keypad 5")), ("kp6", n!("Keypad 6")), ("kp7", n!("Keypad 7")), ("kp8", n!("Keypad 8")), ("kp9", n!("Keypad 9")),
+    ("kpplus", n!("Keypad +")), ("kpminus", n!("Keypad -")), ("kpstar", n!("Keypad *")), ("kpslash", n!("Keypad /")),
+    ("kpperiod", n!("Keypad .")),
+    ("lmouse", n!("Left mouse button")), ("rmouse", n!("Right mouse button")), ("mmouse", n!("Middle mouse button")),
 ];
 
 /// What a stick or the D-pad can do. The mouse only in Windows 3.x games, and not the D-pad.
-pub const PAD_STICKS: &[(&str, &str)] = &[("arrows", "Arrow keys"), ("wasd", "W A S D"), ("mouse", "Mouse"), ("none", "Nothing")];
+pub const PAD_STICKS: &[(&str, &str)] = &[("arrows", n!("Arrow keys")), ("wasd", "W A S D"), ("mouse", n!("Mouse")), ("none", n!("Nothing"))];
 
 /// wine-pogue's own layout for an input: what WINE_PAD_MAP starts from.
 pub fn pad_default(input: &str, dos: bool) -> &'static str {

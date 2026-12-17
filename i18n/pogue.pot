@@ -1,0 +1,5892 @@
+# Pogue's text, for translating: i18n/<language>.po. Written by `UPDATE_POT=1 cargo test i18n`.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: src/wingames.rs:1021
+msgid "(DOS programs have no icon: it has Pogue's DOS game icon)"
+msgstr ""
+
+#: src/install.rs:450
+msgid "(a known game: {name} has its options and pictures from Pogue's list of games)"
+msgstr ""
+
+#: src/wingames.rs:1033
+msgid "(a known game: {title} has its name, options and pictures from Pogue's list of games)"
+msgstr ""
+
+#: src/wingames.rs:1059
+msgid "(no icon found in it)"
+msgstr ""
+
+#: src/ui/sidebar.rs:437
+msgid "(restricted)"
+msgstr ""
+
+#: src/wingames.rs:1022
+msgid "(the program has no icon of its own)"
+msgstr ""
+
+#: src/wingames.rs:1020
+msgid "(the program has no icon of its own: it has Wine's)"
+msgstr ""
+
+#: src/ui/mod.rs:2404
+msgid "+ Install"
+msgstr ""
+
+#: src/ui/windows.rs:1223
+msgid "+ adds another key a button presses at the same time, such as Ctrl+Alt, or Enter and Alt for menus and play alike."
+msgstr ""
+
+#: src/settings.rs:329
+msgid "16-bit"
+msgstr ""
+
+#: src/ui/windows.rs:1084
+msgid "192.168.1.20 or host:port"
+msgstr ""
+
+#: src/ui/windows.rs:1307
+msgid "256-colour screen"
+msgstr ""
+
+#: src/knownapps_schema.rs:128
+msgid "286 (8 to 12 MHz)"
+msgstr ""
+
+#: src/knownapps_schema.rs:129
+msgid "386 (16 to 33 MHz)"
+msgstr ""
+
+#: src/knownapps_schema.rs:130
+msgid "486 (66 MHz)"
+msgstr ""
+
+#: src/guestos.rs:116
+msgid "486 DX2, 66 MHz"
+msgstr ""
+
+#: src/runtime.rs:79
+msgid "64-bit and 32-bit games. Web views (in-game browsers, casual games' ads) stay empty."
+msgstr ""
+
+#: src/runtime.rs:81
+msgid "64-bit games only, without web views: the smallest."
+msgstr ""
+
+#: src/runtime.rs:74
+msgid "64-bit only"
+msgstr ""
+
+#: src/knownapps_schema.rs:127
+msgid "8088 PC (4.77 MHz)"
+msgstr ""
+
+#: src/knownapps_schema.rs:155
+msgid "A (cross)"
+msgstr ""
+
+#: src/ui/windows.rs:780
+msgid "A CD as a .cue or .iso image, in the PC's CD-ROM drive"
+msgstr ""
+
+#: src/ui/windows.rs:420
+msgid "A DOS game, in the Wine prefix {prefix}: it runs there."
+msgstr ""
+
+#: src/ui/windows.rs:424
+msgid "A DOS game."
+msgstr ""
+
+#: src/ui/windows.rs:419
+msgid "A DOS game: DOSBox isn't installed, which it needs, in the Wine prefix {prefix}: it runs there."
+msgstr ""
+
+#: src/ui/windows.rs:423
+msgid "A DOS game: DOSBox isn't installed, which it needs."
+msgstr ""
+
+#: src/ui/windows.rs:234
+msgid "A DOS program: Wine runs it in {dosbox}, in the program's folder."
+msgstr ""
+
+#: src/ui/windows.rs:238
+msgid "A DOS program: Wine runs these in DOSBox, which isn't installed. Install DOSBox-X, DOSBox Staging or DOSBox to play it."
+msgstr ""
+
+#: src/ui/windows.rs:1055
+msgid "A DOSBox-X shader's name, without .glsl. Empty: the CRT monitor."
+msgstr ""
+
+#: src/ui/tutorial.rs:182
+msgid "A Select   B Resume"
+msgstr ""
+
+#: src/knownapps_schema.rs:144
+msgid "A TV's softer picture"
+msgstr ""
+
+#: src/knownapps_schema.rs:141
+msgid "A Trinitron-like monitor's vertical stripes"
+msgstr ""
+
+#: src/ui/windows.rs:418
+msgid "A Windows 3.x game, in the Wine prefix {prefix}: it runs there."
+msgstr ""
+
+#: src/ui/windows.rs:422
+msgid "A Windows 3.x game."
+msgstr ""
+
+#: src/ui/windows.rs:230
+msgid "A Windows 3.x program: Wine runs it with its 16-bit support, in the program's folder."
+msgstr ""
+
+#: src/ui/windows.rs:421
+msgid "A Windows game, in the Wine prefix {prefix}: it runs there."
+msgstr ""
+
+#: src/ui/windows.rs:425
+msgid "A Windows game."
+msgstr ""
+
+#: src/ui/mod.rs:2427
+msgid "A Windows game: its installed folder…"
+msgstr ""
+
+#: src/ui/mod.rs:2431
+msgid "A Windows game: its program (.exe)…"
+msgstr ""
+
+#: src/ui/mod.rs:2423
+msgid "A Windows game: run its installer (.exe, .msi)…"
+msgstr ""
+
+#: src/ui/mod.rs:1394
+msgid "A crash report was sent to Pogue's developer."
+msgstr ""
+
+#: src/knownapps_schema.rs:138
+msgid "A curved CRT screen, as it bulged on the desk"
+msgstr ""
+
+#: src/ui/welcome.rs:78
+msgid "A few choices before your library opens."
+msgstr ""
+
+#: src/ui/dialogs.rs:1199
+msgid "A folder of my own, for every game, never updated: a runner, or a wine-pogue checkout with its own build"
+msgstr ""
+
+#: src/ui/dialogs.rs:741
+msgid "A game you added opens file types that another one opens already. Tick the ones the new one should open instead; the rest stay as they are. You can change any of them later in Settings."
+msgstr ""
+
+#: src/knownapps_schema.rs:149
+msgid "A light smoothing of edges"
+msgstr ""
+
+#: src/knownapps_schema.rs:140
+msgid "A lighter CRT look, with soft scanlines"
+msgstr ""
+
+#: src/ui/dialogs.rs:484
+msgid "A new version is set up once, now, in a prefix of its own (a few hundred MB), so it starts without any setup."
+msgstr ""
+
+#: src/ui/dialogs.rs:303
+msgid "A package file…"
+msgstr ""
+
+#: src/ui/dialogs.rs:307
+msgid "A package folder…"
+msgstr ""
+
+#: src/ui/windows.rs:788
+msgid "A picture of your own (PNG, JPEG, ICO or BMP) as its icon"
+msgstr ""
+
+#: src/ui/windows.rs:1344
+msgid "A picture of your own (PNG, JPEG, ICO or BMP) as the game's icon"
+msgstr ""
+
+#: src/ui/game_menu.rs:26
+msgid "A portrait phone-sized window whose title bar is the phone's status bar, and the app is told it runs on a phone. On by itself for Windows Phone 8.1 and Windows 10 Mobile apps."
+msgstr ""
+
+#: src/knownapps_schema.rs:143
+msgid "A simple, quick CRT look for slower graphics chips"
+msgstr ""
+
+#: src/ui/windows.rs:635
+msgid "A whole {version} installation, in this folder: it starts in DOSBox-X with the folder as its C: drive, on a PC of its time with an S3 graphics card, a Sound Blaster 16 and {memory} MB of memory."
+msgstr ""
+
+#: src/ui/windows.rs:638
+msgid "A whole {version} installation, on this hard disk image: it boots in DOSBox-X as a PC of its own, with an S3 graphics card, a Sound Blaster 16 and {memory} MB of memory. Windows writes to the image as it runs."
+msgstr ""
+
+#: src/guestos.rs:119
+msgid "AMD K6-2, 300 MHz"
+msgstr ""
+
+#: src/ui/dialogs.rs:98
+msgid "About"
+msgstr ""
+
+#: src/ui/tutorial.rs:171
+msgid "Achievements"
+msgstr ""
+
+#: src/ui/game_menu.rs:23
+msgid "Ad servers can't be reached, so the app's ads don't load (as when offline)"
+msgstr ""
+
+#: src/ui/windows.rs:165
+msgid "Add a Windows game or app"
+msgstr ""
+
+#: src/ui/library.rs:200
+msgid "Add a Windows game: its installed folder…"
+msgstr ""
+
+#: src/ui/library.rs:197
+msgid "Add a Windows game: run its installer…"
+msgstr ""
+
+#: src/ui/windows.rs:245
+#: src/ui/windows.rs:568
+#: src/ui/windows.rs:646
+msgid "Add a launcher to the applications menu"
+msgstr ""
+
+#: src/ui/dialogs.rs:488
+#: src/ui/dialogs.rs:584
+msgid "Add a launcher to the applications menu and the desktop"
+msgstr ""
+
+#: src/ui/game_menu.rs:215
+msgid "Add a menu and desktop launcher"
+msgstr ""
+
+#: src/ui/game_menu.rs:217
+msgid "Add a menu launcher"
+msgstr ""
+
+#: src/ui/dialogs.rs:299
+msgid "Add a version"
+msgstr ""
+
+#: src/ui/sidebar.rs:195
+msgid "Add a version (from a package file or folder)"
+msgstr ""
+
+#: src/ui/game_menu.rs:131
+#: src/ui/sidebar.rs:464
+msgid "Add a version…"
+msgstr ""
+
+#: src/ui/library.rs:187
+msgid "Add an unpacked package folder…"
+msgstr ""
+
+#: src/settings.rs:151
+msgid "Add friends"
+msgstr ""
+
+#: src/ui/dialogs.rs:652
+#: src/ui/windows.rs:257
+#: src/ui/windows.rs:576
+#: src/ui/windows.rs:664
+#: src/ui/windows.rs:862
+msgid "Add it"
+msgstr ""
+
+#: src/ui/dialogs.rs:482
+msgid "Add it as a new version, {slot}, ready beside the others: its own prefix, saves, settings and logs"
+msgstr ""
+
+#: src/ui/bundle.rs:101
+#: src/ui/windows.rs:432
+msgid "Add launchers to the applications menu"
+msgstr ""
+
+#: src/ui/dialogs.rs:519
+msgid "Add launchers to the applications menu and the desktop"
+msgstr ""
+
+#: src/ui/dialogs.rs:986
+msgid "Add new games to the applications menu"
+msgstr ""
+
+#: src/ui/bundle.rs:65
+msgid "Add the games in {name}"
+msgstr ""
+
+#: src/ui/game_menu.rs:226
+#: src/ui/sidebar.rs:410
+msgid "Add to Steam"
+msgstr ""
+
+#: src/manifest.rs:279
+msgid "Add to other apps, or let other apps add to it"
+msgstr ""
+
+#: src/manifest.rs:264
+msgid "Add to the Game Bar"
+msgstr ""
+
+#: src/ui/dialogs.rs:523
+#: src/ui/windows.rs:440
+msgid "Add {n}"
+msgstr ""
+
+#: src/ui/windows.rs:380
+msgid "Add {n} game"
+msgid_plural "Add {n} games"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/bundle.rs:119
+msgid "Add {n} game ({size})"
+msgid_plural "Add {n} games ({size})"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/windows.rs:842
+msgid "Add {title}"
+msgstr ""
+
+#: src/ui/windows.rs:631
+msgid "Add {version}"
+msgstr ""
+
+#: src/ui/sidebar.rs:387
+msgid "Add-ons (DLC)"
+msgstr ""
+
+#: src/ui/sidebar.rs:387
+msgid "Add-ons (DLC) for version {version}"
+msgstr ""
+
+#: src/ui/mod.rs:1936
+msgid "Added {title} to Steam for {n} Steam user: it shows in the library when Steam starts."
+msgid_plural "Added {title} to Steam for {n} Steam users: it shows in the library when Steam starts."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/mod.rs:1939
+msgid "Added {title} to Steam: it shows in the library when Steam starts."
+msgstr ""
+
+#: src/ui/bundle.rs:125
+msgid "Adding the games in {name}"
+msgstr ""
+
+#: src/ui/windows.rs:492
+msgid "Adding {n} game"
+msgid_plural "Adding {n} games"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/windows.rs:588
+#: src/ui/windows.rs:670
+#: src/ui/windows.rs:838
+msgid "Adding {title}"
+msgstr ""
+
+#: src/ui/windows.rs:495
+msgid "Adding {title} ({i} of {n})"
+msgstr ""
+
+#: src/ui/dialogs.rs:1082
+msgid "After wine-pogue is updated, update every game's prefix at once"
+msgstr ""
+
+#: src/settings.rs:327
+msgid "All"
+msgstr ""
+
+#: src/ui/dialogs.rs:1061
+msgid "Allow everything"
+msgstr ""
+
+#: src/ui/dialogs.rs:1065
+msgid "Allow nothing"
+msgstr ""
+
+#: src/ui/windows.rs:934
+msgid "Also delete its Wine prefix, with what's installed in it and its saves ({size})"
+msgstr ""
+
+#: src/ui/dialogs.rs:715
+msgid "Also delete its saves and settings"
+msgstr ""
+
+#: src/ui/dialogs.rs:718
+msgid "Also delete the game's own prefix, with its files ({size})"
+msgstr ""
+
+#: src/ui/dialogs.rs:714
+msgid "Also delete the saves and settings of all {n} version"
+msgid_plural "Also delete the saves and settings of all {n} versions"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/dialogs.rs:173
+msgid "Also delete the saves and settings of version {slot}"
+msgstr ""
+
+#: src/ui/sidebar.rs:633
+msgid "Also on, from wine-pogue's settings for this game: {addons}"
+msgstr ""
+
+#: src/knownapps_schema.rs:180
+msgid "Alt"
+msgstr ""
+
+#: src/apps.rs:248
+#: src/knownapps_schema.rs:111
+msgid "Always hidden"
+msgstr ""
+
+#: src/knownapps_schema.rs:128
+msgid "An IBM AT: for games from 1986 to 1988"
+msgstr ""
+
+#: src/updates.rs:60
+msgid "Another copy of Pogue is updating wine-pogue"
+msgstr ""
+
+#: src/iso.rs:210
+msgid "Another game"
+msgstr ""
+
+#: src/ui/windows.rs:1185
+msgid "Another key this button presses at the same time"
+msgstr ""
+
+#: src/ui/dialogs.rs:518
+msgid "Another version of an app set up is added beside it, ready to play, with its own saves."
+msgstr ""
+
+#: src/manifest.rs:267
+msgid "Answer Windows searches"
+msgstr ""
+
+#: src/ui/windows.rs:1340
+msgid "Any program, anywhere: the game takes that program's icon"
+msgstr ""
+
+#: src/ui/mod.rs:1573
+msgid "App package"
+msgstr ""
+
+#: src/ui/dialogs.rs:958
+msgid "Appearance"
+msgstr ""
+
+#: src/ui/dialogs.rs:757
+msgid "Apply"
+msgstr ""
+
+#: src/ui/windows.rs:1353
+msgid "Arguments:"
+msgstr ""
+
+#: src/knownapps_schema.rs:202
+msgid "Arrow keys"
+msgstr ""
+
+#: src/ui/dialogs.rs:242
+msgid "Arrows or a controller to move, Enter or A to choose, Escape or B to close."
+msgstr ""
+
+#: src/guestos.rs:115
+msgid "As fast as this computer"
+msgstr ""
+
+#: src/knownapps_schema.rs:131
+msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
+msgstr ""
+
+#: src/manifest.rs:211
+msgid "Ask before it is closed"
+msgstr ""
+
+#: src/manifest.rs:206
+msgid "Ask to run as administrator"
+msgstr ""
+
+#: src/ui/location.rs:126
+msgid "Asks your desktop's location service, or else beaconDB, from the Wi-Fi networks around (or your internet address)"
+msgstr ""
+
+#: src/ui/windows.rs:1277
+#: src/ui/windows.rs:1282
+msgid "Auto"
+msgstr ""
+
+#: src/ui/windows.rs:1009
+#: src/ui/windows.rs:1012
+#: src/ui/windows.rs:1295
+#: src/ui/windows.rs:1301
+#: src/ui/windows.rs:1378
+msgid "Automatic"
+msgstr ""
+
+#: src/ui/windows.rs:709
+#: src/ui/windows.rs:711
+msgid "Automatic ({memory})"
+msgstr ""
+
+#: src/ui/windows.rs:1100
+msgid "Automatic speed, the CRT monitor, full screen, no network play"
+msgstr ""
+
+#: src/knownapps_schema.rs:156
+msgid "B (circle)"
+msgstr ""
+
+#: src/ui/tutorial.rs:237
+msgid "Back"
+msgstr ""
+
+#: src/knownapps_schema.rs:160
+msgid "Back (share)"
+msgstr ""
+
+#: src/knownapps_schema.rs:179
+msgid "Backspace"
+msgstr ""
+
+#: src/manifest.rs:250
+msgid "Be started by name from a command line"
+msgstr ""
+
+#: src/manifest.rs:262
+msgid "Be started from another device (DIAL)"
+msgstr ""
+
+#: src/ui/game_menu.rs:22
+msgid "Block ads"
+msgstr ""
+
+#: src/ui/dialogs.rs:217
+#: src/ui/game_menu.rs:20
+msgid "Block all network access"
+msgstr ""
+
+#: src/wingames.rs:1196
+msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
+msgstr ""
+
+#: src/ui/sidebar.rs:167
+msgid "Bring the game's window to the front"
+msgstr ""
+
+#: src/ui/dialogs.rs:1204
+msgid "Browse…"
+msgstr ""
+
+#: src/settings.rs:150
+msgid "Buy content"
+msgstr ""
+
+#: src/ui/windows.rs:770
+msgid "C: drive:"
+msgstr ""
+
+#: src/ui/windows.rs:776
+#: src/ui/windows.rs:1367
+msgid "CD image:"
+msgstr ""
+
+#: src/ui/mod.rs:1601
+msgid "CD images"
+msgstr ""
+
+#: src/knownapps_schema.rs:142
+msgid "CRT (Hyllian)"
+msgstr ""
+
+#: src/knownapps_schema.rs:141
+msgid "CRT (aperture grille)"
+msgstr ""
+
+#: src/knownapps_schema.rs:140
+msgid "CRT (easy mode)"
+msgstr ""
+
+#: src/knownapps_schema.rs:143
+msgid "CRT (fast)"
+msgstr ""
+
+#: src/knownapps_schema.rs:138
+msgid "CRT monitor (curved)"
+msgstr ""
+
+#: src/knownapps_schema.rs:139
+msgid "CRT monitor (curved, Lottes)"
+msgstr ""
+
+#: src/knownapps_schema.rs:136
+msgid "CRT monitor (flat)"
+msgstr ""
+
+#: src/ui/bundle.rs:128
+#: src/ui/dialogs.rs:180
+#: src/ui/dialogs.rs:203
+#: src/ui/dialogs.rs:225
+#: src/ui/dialogs.rs:274
+#: src/ui/dialogs.rs:311
+#: src/ui/dialogs.rs:339
+#: src/ui/dialogs.rs:433
+#: src/ui/dialogs.rs:500
+#: src/ui/dialogs.rs:539
+#: src/ui/dialogs.rs:604
+#: src/ui/dialogs.rs:693
+#: src/ui/dialogs.rs:735
+#: src/ui/windows.rs:265
+#: src/ui/windows.rs:446
+#: src/ui/windows.rs:591
+#: src/ui/windows.rs:614
+#: src/ui/windows.rs:680
+#: src/ui/windows.rs:874
+#: src/ui/windows.rs:925
+#: src/ui/windows.rs:948
+msgid "Cancel"
+msgstr ""
+
+#: src/knownapps_schema.rs:192
+msgid "Caps Lock"
+msgstr ""
+
+#: src/manifest.rs:177
+msgid "Capture what is on the screen"
+msgstr ""
+
+#: src/ui/mod.rs:3129
+msgid "Card size (Ctrl+0: the usual size)"
+msgstr ""
+
+#: src/ui/mod.rs:3141
+msgid "Card size, for the grid view"
+msgstr ""
+
+#: src/ui/dialogs.rs:971
+msgid "Cards show what UWP apps put on their tiles, as the Start menu would: their news, weather, messages and badges, turning over every few seconds. Off: the app's logo."
+msgstr ""
+
+#: src/ui/windows.rs:693
+msgid "Changes that suit it to Pogue, listed before they're made"
+msgstr ""
+
+#: src/settings.rs:147
+msgid "Chat with other players"
+msgstr ""
+
+#: src/ui/mod.rs:2566
+msgid "Check again"
+msgstr ""
+
+#: src/ui/dialogs.rs:1097
+msgid "Check for updates"
+msgstr ""
+
+#: src/manifest.rs:202
+msgid "Check its Store licence"
+msgstr ""
+
+#: src/runtime.rs:447
+msgid "Checking the download"
+msgstr ""
+
+#: src/ui/dialogs.rs:1103
+msgid "Checking…"
+msgstr ""
+
+#: src/ui/mod.rs:1586
+msgid "Choose Windows' CD image, its first setup floppy, or a hard disk image with Windows on it"
+msgstr ""
+
+#: src/ui/mod.rs:1583
+msgid "Choose Windows' setup disks, its CD's folder, or an installed Windows' C: folder"
+msgstr ""
+
+#: src/ui/mod.rs:1566
+msgid "Choose a disc image"
+msgstr ""
+
+#: src/ui/dialogs.rs:221
+msgid "Choose a folder and export…"
+msgstr ""
+
+#: src/ui/mod.rs:1568
+msgid "Choose a folder of framework packages"
+msgstr ""
+
+#: src/ui/mod.rs:1565
+msgid "Choose a framework package or mrt100.dll"
+msgstr ""
+
+#: src/ui/mod.rs:1563
+msgid "Choose a package file"
+msgstr ""
+
+#: src/ui/dialogs.rs:681
+msgid "Choose a package folder…"
+msgstr ""
+
+#: src/ui/dialogs.rs:1034
+msgid "Choose a picture…"
+msgstr ""
+
+#: src/ui/dialogs.rs:685
+#: src/ui/windows.rs:870
+msgid "Choose a program…"
+msgstr ""
+
+#: src/ui/mod.rs:1569
+msgid "Choose a wine-pogue folder"
+msgstr ""
+
+#: src/ui/windows.rs:1340
+msgid "Choose another program…"
+msgstr ""
+
+#: src/ui/dialogs.rs:300
+msgid "Choose another version of this app. It is kept beside the others, with saves, settings and logs of its own."
+msgstr ""
+
+#: src/ui/windows.rs:788
+#: src/ui/windows.rs:1344
+msgid "Choose icon…"
+msgstr ""
+
+#: src/ui/sidebar.rs:123
+msgid "Choose its folder…"
+msgstr ""
+
+#: src/ui/mod.rs:1582
+msgid "Choose the folder the game is installed in"
+msgstr ""
+
+#: src/ui/mod.rs:1567
+msgid "Choose the folder with AppxManifest.xml"
+msgstr ""
+
+#: src/ui/mod.rs:1601
+msgid "Choose the game's CD image (one per disc)"
+msgstr ""
+
+#: src/ui/mod.rs:1596
+msgid "Choose the game's icon"
+msgstr ""
+
+#: src/ui/mod.rs:1579
+msgid "Choose the game's installer"
+msgstr ""
+
+#: src/ui/mod.rs:1581
+#: src/ui/mod.rs:1588
+#: src/ui/mod.rs:1591
+msgid "Choose the game's program"
+msgstr ""
+
+#: src/ui/mod.rs:1572
+msgid "Choose the installed game's folder (with AppxManifest.xml)"
+msgstr ""
+
+#: src/ui/mod.rs:1577
+msgid "Choose where to put the standalone copy (a folder named after the game is made in it)"
+msgstr ""
+
+#: src/ui/dialogs.rs:270
+msgid "Choose where to save it…"
+msgstr ""
+
+#: src/ui/mod.rs:1571
+msgid "Choose your profile picture"
+msgstr ""
+
+#: src/ui/windows.rs:780
+#: src/ui/windows.rs:1374
+msgid "Choose…"
+msgstr ""
+
+#: src/ui/location.rs:134
+msgid "Clear"
+msgstr ""
+
+#: src/ui/library.rs:419
+msgid "Clear the picks"
+msgstr ""
+
+#: src/run_mode.rs:216
+#: src/ui/dialogs.rs:243
+#: src/ui/dialogs.rs:460
+msgid "Close"
+msgstr ""
+
+#: src/run_mode.rs:215
+msgid "Close ({seconds})"
+msgstr ""
+
+#: src/ui/mod.rs:2359
+msgid "Close Pogue"
+msgstr ""
+
+#: src/ui/sidebar.rs:469
+msgid "Close the game first"
+msgstr ""
+
+#: src/ui/dialogs.rs:859
+msgid "Close the settings"
+msgstr ""
+
+#: src/ui/tutorial.rs:206
+msgid "Closing a game"
+msgstr ""
+
+#: src/manifest.rs:153
+msgid "Connect to and accept connections from your home or work network"
+msgstr ""
+
+#: src/manifest.rs:196
+msgid "Control Wi-Fi"
+msgstr ""
+
+#: src/manifest.rs:179
+msgid "Control other apps' media playback"
+msgstr ""
+
+#: src/ui/sidebar.rs:376
+msgid "Controller"
+msgstr ""
+
+#: src/ui/welcome.rs:110
+msgid "Controller and TV mode"
+msgstr ""
+
+#: src/ui/sidebar.rs:267
+msgid "Copied {link}"
+msgstr ""
+
+#: src/ui/sidebar.rs:624
+msgid "Copied {title}'s Store ID, {id}."
+msgstr ""
+
+#: src/ui/dialogs.rs:212
+msgid "Copies the game, Wine and everything they need into a folder of their own, to play without Pogue or move to another computer. A folder named after the game is made where you choose."
+msgstr ""
+
+#: src/ui/mod.rs:2563
+msgid "Copy"
+msgstr ""
+
+#: src/ui/game_menu.rs:187
+msgid "Copy a problem report"
+msgstr ""
+
+#: src/ui/activity.rs:30
+msgid "Copy output"
+msgstr ""
+
+#: src/manifest.rs:228
+msgid "Copy the screen to another device"
+msgstr ""
+
+#: src/ui/sidebar.rs:468
+msgid "Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer"
+msgstr ""
+
+#: src/ui/dialogs.rs:556
+msgid "Copy {name} {version} to ~/Games/Pogue and install it"
+msgstr ""
+
+#: src/wingames.rs:1081
+msgid "Copying Windows' setup disks into one folder"
+msgstr ""
+
+#: src/ui/dialogs.rs:618
+msgid "Copying the package to {folder}"
+msgstr ""
+
+#: src/ui/mod.rs:1877
+#: src/ui/mod.rs:1886
+msgid "Couldn't add the launcher: {e}"
+msgstr ""
+
+#: src/ui/library.rs:132
+msgid "Couldn't read the library: {e}"
+msgstr ""
+
+#: src/ui/game_menu.rs:47
+msgid "Couldn't save the options: {error}"
+msgstr ""
+
+#: src/ui/mod.rs:933
+msgid "Couldn't save the options: {e}"
+msgstr ""
+
+#: src/ui/dialogs.rs:996
+msgid "Crash reports and analytics"
+msgstr ""
+
+#: src/uwp.rs:199
+msgid "Creating the Wine prefix in {folder}"
+msgstr ""
+
+#: src/iso.rs:636
+msgid "Creating the Wine prefix {folder}"
+msgstr ""
+
+#: src/wingames.rs:648
+msgid "Creating the Wine prefix {prefix}"
+msgstr ""
+
+#: src/knownapps_schema.rs:180
+msgid "Ctrl"
+msgstr ""
+
+#: src/ui/windows.rs:1032
+msgid "Ctrl+F11 and Ctrl+F12 slow it down and speed it up while playing."
+msgstr ""
+
+#: src/ui/windows.rs:1009
+msgid "Custom"
+msgstr ""
+
+#: src/ui/windows.rs:1023
+msgid "Custom…"
+msgstr ""
+
+#: src/knownapps_schema.rs:167
+msgid "D-pad"
+msgstr ""
+
+#: src/bundle.rs:82
+#: src/wingames.rs:50
+msgid "DOS game"
+msgstr ""
+
+#: src/ui/windows.rs:1384
+msgid "DOS games find it as drive D:, with its CD music."
+msgstr ""
+
+#: src/ui/sidebar.rs:364
+msgid "DOS settings"
+msgstr ""
+
+#: src/ui/windows.rs:1029
+msgid "DOSBox's cycles setting: \"fixed <n>\", \"auto <n> limit <n>\" or \"max\". Empty: automatic."
+msgstr ""
+
+#: src/ui/windows.rs:1093
+msgid "DOSBox-X's own window, with its menus, instead of Pogue's title bar"
+msgstr ""
+
+#: src/ui/dialogs.rs:963
+msgid "Dark"
+msgstr ""
+
+#: src/ui/sidebar.rs:518
+msgid "Default (the manifest's)"
+msgstr ""
+
+#: src/ui/sidebar.rs:517
+msgid "Default ({program})"
+msgstr ""
+
+#: src/ui/sidebar.rs:500
+msgid "Default ({runner})"
+msgstr ""
+
+#: src/ui/windows.rs:791
+#: src/ui/windows.rs:1347
+msgid "Default icon"
+msgstr ""
+
+#: src/knownapps_schema.rs:184
+msgid "Delete"
+msgstr ""
+
+#: src/ui/dialogs.rs:1185
+msgid "Delete {runner} ({folder}). Games set to it use the default."
+msgstr ""
+
+#: src/ui/mod.rs:2067
+msgid "Deleting the game's prefix {folder}"
+msgstr ""
+
+#: src/ui/windows.rs:971
+msgid "Deleting the prefix of {title}"
+msgstr ""
+
+#: src/ui/windows.rs:972
+msgid "Deleting {folder}"
+msgstr ""
+
+#: src/ui/mod.rs:1585
+msgid "Disc and disk images"
+msgstr ""
+
+#: src/ui/mod.rs:1566
+msgid "Disc images"
+msgstr ""
+
+#: src/ui/windows.rs:770
+msgid "Disk image:"
+msgstr ""
+
+#: src/ui/mod.rs:2623
+msgid "Dismiss"
+msgstr ""
+
+#: src/ui/tutorial.rs:222
+msgid "Don't show this again"
+msgstr ""
+
+#: src/ui/dialogs.rs:925
+#: src/ui/tutorial.rs:225
+#: src/updates.rs:64
+msgid "Done"
+msgstr ""
+
+#: src/ui/dialogs.rs:775
+msgid "Double-clicking one on the desktop runs it with wine-pogue's Wine, in a Wine prefix kept for these (~/.local/share/pogue/prefixes/default)."
+msgstr ""
+
+#: src/knownapps_schema.rs:183
+msgid "Down"
+msgstr ""
+
+#: src/ui/dialogs.rs:1192
+msgid "Download"
+msgstr ""
+
+#: src/ui/dialogs.rs:409
+msgid "Download it and use it for this game"
+msgid_plural "Download it and use it for these games"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/mod.rs:875
+#: src/updates.rs:81
+msgid "Downloading"
+msgstr ""
+
+#: src/setup.rs:40
+msgid "Downloading the Windows 3.x runtimes (Visual Basic, Entertainment Pack libraries)"
+msgstr ""
+
+#: src/wingames.rs:1085
+#: src/wingames.rs:1130
+msgid "Downloading the drivers Pogue puts into it"
+msgstr ""
+
+#: src/setup.rs:50
+msgid "Downloading the framework packages and the .NET runtime UWP apps use"
+msgstr ""
+
+#: src/uwp.rs:405
+msgid "Downloading the framework packages it needs"
+msgstr ""
+
+#: src/runtime.rs:444
+msgid "Downloading the wine-{tag} runner ({kind})"
+msgstr ""
+
+#: src/ui/mod.rs:123
+msgid "Downloading {name}"
+msgstr ""
+
+#: src/ui/mod.rs:2275
+msgid "Drop a package, a Windows, Windows 3.x or DOS game or installer, a folder or a disc image to add it"
+msgstr ""
+
+#: src/ui/bundle.rs:66
+msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
+msgstr ""
+
+#: src/ui/windows.rs:381
+msgid "Each is added as a game of its own, its files left where they are. Its options (the runner and the rest) can be changed once it's added."
+msgstr ""
+
+#: src/ui/sidebar.rs:199
+msgid "Each version keeps its own saves, settings and logs."
+msgstr ""
+
+#: src/ui/dialogs.rs:1025
+msgid "Empty: your first name"
+msgstr ""
+
+#: src/knownapps_schema.rs:184
+msgid "End"
+msgstr ""
+
+#: src/knownapps_schema.rs:179
+msgid "Enter"
+msgstr ""
+
+#: src/ui/windows.rs:795
+#: src/ui/windows.rs:1356
+msgid "Environment variables (NAME=value, one per line):"
+msgstr ""
+
+#: src/knownapps_schema.rs:179
+msgid "Esc"
+msgstr ""
+
+#: src/settings.rs:327
+msgid "Every game in the library"
+msgstr ""
+
+#: src/ui/mod.rs:1447
+msgid "Every version is ready to play"
+msgstr ""
+
+#: src/ui/sidebar.rs:483
+msgid "Everything for this game in one menu (Space, or X on a controller)"
+msgstr ""
+
+#: src/ui/game_menu.rs:252
+#: src/ui/library.rs:414
+msgid "Export as a .pogue bundle…"
+msgstr ""
+
+#: src/ui/game_menu.rs:247
+#: src/ui/sidebar.rs:467
+msgid "Export as standalone…"
+msgstr ""
+
+#: src/ui/game_menu.rs:256
+#: src/ui/sidebar.rs:474
+msgid "Export to .appx…"
+msgstr ""
+
+#: src/ui/dialogs.rs:211
+msgid "Export {title}"
+msgstr ""
+
+#: src/ui/dialogs.rs:251
+msgid "Export {title} to .appx"
+msgstr ""
+
+#: src/ui/mod.rs:1915
+msgid "Exported to {folder}"
+msgstr ""
+
+#: src/ui/mod.rs:1229
+msgid "Exported to {folder}: start it with start.sh, options are in game.conf."
+msgstr ""
+
+#: src/ui/mod.rs:1912
+msgid "Exporting {title}"
+msgstr ""
+
+#: src/settings.rs:331
+msgid "External"
+msgstr ""
+
+#: src/ui/activity.rs:28
+msgid "Failed: {e}"
+msgstr ""
+
+#: src/ui/sidebar.rs:577
+msgid "Fetch this game's add-ons from the Microsoft Store again"
+msgstr ""
+
+#: src/ui/sidebar.rs:576
+msgid "Fetch this game's add-ons from the Microsoft Store again (it didn't list them: {error})"
+msgstr ""
+
+#: src/ui/dialogs.rs:975
+msgid "Fetch tile updates from the web"
+msgstr ""
+
+#: src/ui/sidebar.rs:587
+msgid "Fetching the add-ons from the Microsoft Store…"
+msgstr ""
+
+#: src/ui/dialogs.rs:782
+msgid "File types and links"
+msgstr ""
+
+#: src/ui/game_menu.rs:164
+msgid "Files"
+msgstr ""
+
+#: src/ui/dialogs.rs:97
+msgid "Files and links"
+msgstr ""
+
+#: src/manifest.rs:155
+msgid "Find and use AllJoyn devices on the network"
+msgstr ""
+
+#: src/manifest.rs:173
+msgid "Find and use your other devices"
+msgstr ""
+
+#: src/ui/location.rs:125
+msgid "Find my location"
+msgstr ""
+
+#: src/ui/location.rs:118
+msgid "Finding your location…"
+msgstr ""
+
+#: src/ui/activity.rs:27
+msgid "Finished"
+msgstr ""
+
+#: src/ui/sidebar.rs:243
+msgid "Folder"
+msgstr ""
+
+#: src/ui/dialogs.rs:961
+msgid "Follow the desktop"
+msgstr ""
+
+#: src/ui/windows.rs:1064
+msgid "For DOS games' network multiplayer (Doom, Warcraft II, Duke Nukem 3D ...): one player hosts, the others join them over the LAN or the internet"
+msgstr ""
+
+#: src/ui/dialogs.rs:188
+msgid "For a game that went wrong without an error: it stopped, froze, showed nothing or misbehaved. Pogue's developer gets the log of its last run with the versions of Pogue, wine-pogue and the game, and what the computer has (system, graphics, desktop). Your user name is taken out."
+msgstr ""
+
+#: src/ui/dialogs.rs:685
+msgid "For a regular Windows game: its .exe"
+msgstr ""
+
+#: src/knownapps_schema.rs:129
+msgid "For games from 1989 to 1991"
+msgstr ""
+
+#: src/knownapps_schema.rs:130
+msgid "For games from 1992 on, and most DOS/4GW games"
+msgstr ""
+
+#: src/ui/dialogs.rs:638
+msgid "Found in the installer's prefix:"
+msgstr ""
+
+#: src/ui/location.rs:172
+msgid "Found when Pogue starts while there is none: by your desktop's location service, or else by beaconDB from the Wi-Fi networks around (or your internet address, which is less precise). Place names and the search come from OpenStreetMap. Used from each game's next start."
+msgstr ""
+
+#: src/ui/mod.rs:1564
+msgid "Framework packages and DLLs"
+msgstr ""
+
+#: src/ui/sidebar.rs:238
+msgid "From"
+msgstr ""
+
+#: src/ui/sidebar.rs:591
+msgid "From Pogue's list of games (the Microsoft Store didn't list them)."
+msgstr ""
+
+#: src/ui/mod.rs:2418
+msgid "From a disc image (.iso, .cue/.bin, .mdf, .nrg…)…"
+msgstr ""
+
+#: src/ui/mod.rs:2405
+msgid "From a package file (.appx, .msix, bundles)…"
+msgstr ""
+
+#: src/ui/mod.rs:2414
+msgid "From a package folder…"
+msgstr ""
+
+#: src/ui/mod.rs:3176
+msgid "Fullscreen (F11)"
+msgstr ""
+
+#: src/ui/dialogs.rs:580
+#: src/ui/windows.rs:73
+msgid "Game"
+msgstr ""
+
+#: src/ui/game_menu.rs:33
+#: src/ui/windows.rs:1262
+msgid "GameMode"
+msgstr ""
+
+#: src/ui/game_menu.rs:34
+#: src/ui/windows.rs:1263
+msgid "GameMode (gamemoderun) isn't installed"
+msgstr ""
+
+#: src/ui/dialogs.rs:1017
+msgid "Gamertag"
+msgstr ""
+
+#: src/ui/location.rs:135
+msgid "Games are told location is turned off, and Pogue doesn't look for it again"
+msgstr ""
+
+#: src/ui/activity.rs:78
+msgid "Games can't be started until this finishes."
+msgstr ""
+
+#: src/ui/tutorial.rs:208
+msgid "Games fill the whole screen, without a title bar. Move the pointer to the very top of the screen and the title bar slides down: close the game there, or make it a window or minimise it."
+msgstr ""
+
+#: src/ui/dialogs.rs:505
+msgid "Games found on this PC"
+msgstr ""
+
+#: src/ui/dialogs.rs:831
+msgid "Games from other launchers"
+msgstr ""
+
+#: src/ui/dialogs.rs:1170
+msgid "Games run on the default runner unless one is chosen for them (a game's Options)."
+msgstr ""
+
+#: src/ui/dialogs.rs:1016
+msgid "Games see you signed in to Xbox Live as this player. Nothing reaches Microsoft: wine-pogue answers for Xbox Live itself. Used from each game's next start."
+msgstr ""
+
+#: src/ui/game_menu.rs:15
+#: src/ui/windows.rs:1266
+msgid "Games start full screen: this starts it in a window instead. Its title bar's button switches either way."
+msgstr ""
+
+#: src/ui/location.rs:114
+msgid "Games that ask where you are get {place}"
+msgstr ""
+
+#: src/ui/dialogs.rs:783
+msgid "Games that open files or links (a save file, a game's own link scheme) can be the desktop's app for them."
+msgstr ""
+
+#: src/bundle.rs:266
+msgid "Gathering the games' files"
+msgstr ""
+
+#: src/ui/dialogs.rs:93
+msgid "General"
+msgstr ""
+
+#: src/manifest.rs:154
+msgid "Generate code as it runs (a script engine or emulator)"
+msgstr ""
+
+#: src/ui/windows.rs:730
+msgid "Graphics card:"
+msgstr ""
+
+#: src/ui/mod.rs:2460
+msgid "Grid"
+msgstr ""
+
+#: src/manifest.rs:214
+msgid "Have more memory and processor time when in front (game mode)"
+msgstr ""
+
+#: src/apps.rs:247
+#: src/knownapps_schema.rs:111
+msgid "Hidden until the mouse moves"
+msgstr ""
+
+#: src/ui/game_menu.rs:261
+msgid "Hide from the library"
+msgstr ""
+
+#: src/ui/windows.rs:918
+msgid "Hide it here instead"
+msgstr ""
+
+#: src/ui/mod.rs:3203
+msgid "Hide the sidebar (Ctrl+B)"
+msgstr ""
+
+#: src/manifest.rs:220
+msgid "Hold back keyboard and mouse input from other apps"
+msgstr ""
+
+#: src/knownapps_schema.rs:184
+msgid "Home"
+msgstr ""
+
+#: src/ui/windows.rs:1063
+#: src/ui/windows.rs:1071
+msgid "Host a game"
+msgstr ""
+
+#: src/ui/sidebar.rs:366
+msgid "How DOSBox runs this game: its speed, picture, window and network play"
+msgstr ""
+
+#: src/ui/windows.rs:719
+msgid "How fast the PC runs: as fast as this computer can, or as a PC of its time for games that run too fast"
+msgstr ""
+
+#: src/ui/windows.rs:1010
+msgid "How fast the emulated PC runs. Too fast and a game is unplayable; too slow and it stutters."
+msgstr ""
+
+#: src/ui/windows.rs:1279
+msgid "How much bigger a game whose window can be resized is drawn in full screen: 2× fills the screen with a game drawn at half its size, twice as big. Auto is 1×."
+msgstr ""
+
+#: src/ui/windows.rs:706
+msgid "How much memory the PC has. The automatic amount is what this Windows takes without changes to its own settings; more can make it fail to start."
+msgstr ""
+
+#: src/ui/windows.rs:1039
+msgid "How the game's picture is drawn: like the CRT monitor it was made for, or with sharp pixels"
+msgstr ""
+
+#: src/ui/windows.rs:750
+msgid "How the picture is drawn: like the CRT monitor of its time, or with sharp pixels"
+msgstr ""
+
+#: src/ui/sidebar.rs:228
+msgid "ID"
+msgstr ""
+
+#: src/ui/sidebar.rs:304
+msgid "Import a file…"
+msgstr ""
+
+#: src/ui/sidebar.rs:307
+msgid "Import a folder…"
+msgstr ""
+
+#: src/ui/game_menu.rs:198
+msgid "Import missing frameworks from a file…"
+msgstr ""
+
+#: src/ui/game_menu.rs:202
+msgid "Import missing frameworks from a folder…"
+msgstr ""
+
+#: src/uwp.rs:354
+msgid "Importing framework packages from {folder}"
+msgstr ""
+
+#: src/ui/sidebar.rs:402
+msgid "In the applications menu"
+msgstr ""
+
+#: src/ui/sidebar.rs:402
+msgid "In the applications menu and on the desktop"
+msgstr ""
+
+#: src/ui/dialogs.rs:1209
+msgid "In use: {folder} ({version})"
+msgstr ""
+
+#: src/ui/dialogs.rs:215
+msgid "Include its saves and settings"
+msgstr ""
+
+#: src/ui/welcome.rs:116
+msgid "Include pre-releases"
+msgstr ""
+
+#: src/ui/dialogs.rs:259
+msgid "Include the frameworks it uses ({size})"
+msgstr ""
+
+#: src/knownapps_schema.rs:184
+msgid "Insert"
+msgstr ""
+
+#: src/ui/dialogs.rs:455
+#: src/ui/dialogs.rs:492
+msgid "Install"
+msgstr ""
+
+#: src/ui/library.rs:181
+msgid "Install a UWP app or game, add a Windows game, or add the UWP games already on this PC. Games from Steam, Lutris, Heroic and Bottles can show here too: tick them in Settings."
+msgstr ""
+
+#: src/manifest.rs:259
+msgid "Install a Windows service"
+msgstr ""
+
+#: src/manifest.rs:208
+msgid "Install and remove other apps"
+msgstr ""
+
+#: src/manifest.rs:236
+msgid "Install background services"
+msgstr ""
+
+#: src/ui/library.rs:190
+msgid "Install from a disc image…"
+msgstr ""
+
+#: src/ui/library.rs:184
+msgid "Install from a package file (.appx, .msix)…"
+msgstr ""
+
+#: src/ui/dialogs.rs:546
+msgid "Install from {file}"
+msgstr ""
+
+#: src/ui/dialogs.rs:1074
+msgid "Install new versions of Pogue and restart into them"
+msgstr ""
+
+#: src/manifest.rs:222
+msgid "Install services that run as the system"
+msgstr ""
+
+#: src/ui/sidebar.rs:239
+#: src/ui/sidebar.rs:254
+msgid "Install size"
+msgstr ""
+
+#: src/ui/dialogs.rs:1080
+msgid "Install wine-pogue updates automatically"
+msgstr ""
+
+#: src/ui/mod.rs:2561
+msgid "Install with:"
+msgstr ""
+
+#: src/ui/dialogs.rs:550
+msgid "Install {name} {version} (package file)"
+msgstr ""
+
+#: src/ui/windows.rs:533
+msgid "Install {version}"
+msgstr ""
+
+#: src/wingames.rs:918
+msgid "Installer running: finish it in its own window ({file})"
+msgstr ""
+
+#: src/iso.rs:680
+msgid "Installer running: finish it in its own window ({program})"
+msgstr ""
+
+#: src/ui/mod.rs:897
+msgid "Installing wine-{version}"
+msgstr ""
+
+#: src/ui/mod.rs:637
+#: src/ui/windows.rs:282
+msgid "Installing {title}"
+msgstr ""
+
+#: src/ui/dialogs.rs:597
+#: src/ui/dialogs.rs:614
+msgid "Installing {title} from its disc"
+msgstr ""
+
+#: src/ui/mod.rs:639
+msgid "Installing {title} {version}"
+msgstr ""
+
+#: src/ui/windows.rs:565
+msgid "It goes in {folder}."
+msgstr ""
+
+#: src/run_mode.rs:117
+msgid "It may have been removed. Open Pogue to install it again."
+msgstr ""
+
+#: src/run_mode.rs:49
+msgid "It may have been uninstalled. Open Pogue to see what is."
+msgstr ""
+
+#: src/ui/dialogs.rs:256
+msgid "It uses no framework packages (VCLibs, .NET Native, WinUI) that wine-pogue has."
+msgstr ""
+
+#: src/ui/windows.rs:169
+msgid "It's an installer: run it, then add the game it installs"
+msgstr ""
+
+#: src/ui/windows.rs:221
+msgid "It's in the Wine prefix {prefix}: it runs there."
+msgstr ""
+
+#: src/ui/windows.rs:170
+msgid "It's the game itself: add it as it is"
+msgstr ""
+
+#: src/ui/windows.rs:544
+msgid "Its CD: when you start it, a new hard disk image is made, the CD's setup files are copied onto it and its Setup runs from there in DOSBox-X, then Windows restarts a few times as it sets itself up."
+msgstr ""
+
+#: src/ui/dialogs.rs:726
+msgid "Its Steam shortcut is removed too (Steam must be closed)."
+msgstr ""
+
+#: src/guestsetup.rs:414
+msgid "Its file cache is limited (SYSTEM.INI's MaxFileCache), so that it can have more memory: 256 MB, up to 512 MB"
+msgstr ""
+
+#: src/ui/dialogs.rs:710
+#: src/ui/windows.rs:940
+msgid "Its files in {folder} are left alone."
+msgstr ""
+
+#: src/ui/windows.rs:249
+msgid "Its files stay where they are."
+msgstr ""
+
+#: src/ui/sidebar.rs:430
+msgid "Its manifest asks for nothing special."
+msgstr ""
+
+#: src/ui/sidebar.rs:262
+msgid "Its own install prefix"
+msgstr ""
+
+#: src/ui/windows.rs:937
+msgid "Its prefix {prefix} is left alone."
+msgstr ""
+
+#: src/ui/windows.rs:537
+msgid "Its setup disk: its files are copied into one folder on a new C: drive, and its Setup runs from there in DOSBox-X when you start it, without swapping disks."
+msgid_plural "Its {n} setup disks: their files are copied into one folder on a new C: drive, and its Setup runs from there in DOSBox-X when you start it, without swapping disks."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/windows.rs:1063
+msgid "Join a game"
+msgstr ""
+
+#: src/ui/windows.rs:1076
+msgid "Join a game…"
+msgstr ""
+
+#: src/settings.rs:146
+msgid "Join parties"
+msgstr ""
+
+#: src/ui/windows.rs:1076
+msgid "Join the computer hosting the game, by its address"
+msgstr ""
+
+#: src/ui/welcome.rs:114
+msgid "Keep Pogue and wine-pogue up to date"
+msgstr ""
+
+#: src/manifest.rs:258
+msgid "Keep a folder that can be modded"
+msgstr ""
+
+#: src/ui/sidebar.rs:464
+msgid "Keep another version of this game ready beside this one"
+msgstr ""
+
+#: src/ui/windows.rs:1269
+msgid "Keep its original size when enlarged"
+msgstr ""
+
+#: src/manifest.rs:270
+msgid "Keep other apps' copies of its files up to date"
+msgstr ""
+
+#: src/manifest.rs:175
+msgid "Keep playing sound in the background"
+msgstr ""
+
+#: src/manifest.rs:212
+msgid "Keep running in the background without limits"
+msgstr ""
+
+#: src/ui/dialogs.rs:767
+msgid "Keep them all as they are"
+msgstr ""
+
+#: src/ui/tutorial.rs:171
+msgid "Keyboard"
+msgstr ""
+
+#: src/knownapps_schema.rs:196
+msgid "Keypad *"
+msgstr ""
+
+#: src/knownapps_schema.rs:196
+msgid "Keypad +"
+msgstr ""
+
+#: src/knownapps_schema.rs:196
+msgid "Keypad -"
+msgstr ""
+
+#: src/knownapps_schema.rs:197
+msgid "Keypad ."
+msgstr ""
+
+#: src/knownapps_schema.rs:196
+msgid "Keypad /"
+msgstr ""
+
+#: src/knownapps_schema.rs:194
+msgid "Keypad 0"
+msgstr ""
+
+#: src/knownapps_schema.rs:194
+msgid "Keypad 1"
+msgstr ""
+
+#: src/knownapps_schema.rs:194
+msgid "Keypad 2"
+msgstr ""
+
+#: src/knownapps_schema.rs:194
+msgid "Keypad 3"
+msgstr ""
+
+#: src/knownapps_schema.rs:194
+msgid "Keypad 4"
+msgstr ""
+
+#: src/knownapps_schema.rs:195
+msgid "Keypad 5"
+msgstr ""
+
+#: src/knownapps_schema.rs:195
+msgid "Keypad 6"
+msgstr ""
+
+#: src/knownapps_schema.rs:195
+msgid "Keypad 7"
+msgstr ""
+
+#: src/knownapps_schema.rs:195
+msgid "Keypad 8"
+msgstr ""
+
+#: src/knownapps_schema.rs:195
+msgid "Keypad 9"
+msgstr ""
+
+#: src/ui/windows.rs:1212
+msgid "Keys only, no joystick"
+msgstr ""
+
+#: src/manifest.rs:198
+msgid "Know how you are moving (walking, driving)"
+msgstr ""
+
+#: src/manifest.rs:186
+msgid "Know where you are"
+msgstr ""
+
+#: src/ui/dialogs.rs:934
+msgid "Language"
+msgstr ""
+
+#: src/ui/mod.rs:3134
+msgid "Larger cards (Ctrl and +, Ctrl and the mouse wheel, or a controller's right shoulder button)"
+msgstr ""
+
+#: src/ui/mod.rs:2468
+#: src/ui/mod.rs:2471
+#: src/ui/sidebar.rs:240
+#: src/ui/sidebar.rs:256
+msgid "Last opened"
+msgstr ""
+
+#: src/ui/game_menu.rs:210
+#: src/ui/sidebar.rs:399
+msgid "Launchers"
+msgstr ""
+
+#: src/ui/mod.rs:3176
+msgid "Leave fullscreen (F11)"
+msgstr ""
+
+#: src/knownapps_schema.rs:183
+msgid "Left"
+msgstr ""
+
+#: src/knownapps_schema.rs:181
+msgid "Left Alt"
+msgstr ""
+
+#: src/knownapps_schema.rs:181
+msgid "Left Ctrl"
+msgstr ""
+
+#: src/knownapps_schema.rs:182
+msgid "Left Shift"
+msgstr ""
+
+#: src/knownapps_schema.rs:198
+msgid "Left mouse button"
+msgstr ""
+
+#: src/knownapps_schema.rs:168
+msgid "Left stick"
+msgstr ""
+
+#: src/knownapps_schema.rs:165
+msgid "Left stick click (L3)"
+msgstr ""
+
+#: src/manifest.rs:237
+msgid "Let its files be modded"
+msgstr ""
+
+#: src/ui/dialogs.rs:984
+msgid "Library and playing"
+msgstr ""
+
+#: src/ui/dialogs.rs:962
+msgid "Light"
+msgstr ""
+
+#: src/uwp.rs:391
+msgid "Linking the package into C:\\{dir}\\{name}"
+msgstr ""
+
+#: src/ui/mod.rs:2459
+msgid "List"
+msgstr ""
+
+#: src/ui/dialogs.rs:970
+msgid "Live tiles"
+msgstr ""
+
+#: src/manifest.rs:257
+msgid "Load DLLs from its own folders first"
+msgstr ""
+
+#: src/ui/location.rs:111
+msgid "Location"
+msgstr ""
+
+#: src/ui/library.rs:193
+msgid "Look for UWP games already on this PC"
+msgstr ""
+
+#: src/ui/mod.rs:2445
+msgid "Look for games already on this PC"
+msgstr ""
+
+#: src/ui/dialogs.rs:1097
+msgid "Look for new versions of Pogue and wine-pogue now"
+msgstr ""
+
+#: src/iso.rs:294
+msgid "Looking at what is on the disc"
+msgstr ""
+
+#: src/ui/welcome.rs:90
+msgid "Looking for Steam, Lutris, Heroic and Bottles games…"
+msgstr ""
+
+#: src/ui/mod.rs:2102
+msgid "Looking for games on this PC"
+msgstr ""
+
+#: src/ui/mod.rs:997
+msgid "Looking for the latest wine-pogue release"
+msgstr ""
+
+#: src/iso.rs:690
+#: src/wingames.rs:938
+msgid "Looking for what it installed"
+msgstr ""
+
+#: src/ui/mod.rs:2103
+msgid "Looking in ~/Games and Lutris's prefixes"
+msgstr ""
+
+#: src/ui/bundle.rs:69
+msgid "Made by {who}."
+msgstr ""
+
+#: src/manifest.rs:171
+msgid "Make internet voice and video calls"
+msgstr ""
+
+#: src/manifest.rs:167
+msgid "Make phone calls"
+msgstr ""
+
+#: src/manifest.rs:216
+msgid "Make purchases in the Store"
+msgstr ""
+
+#: src/runtime.rs:294
+msgid "Making a runner from the build in {folder}"
+msgstr ""
+
+#: src/runtime.rs:324
+msgid "Making a runner from your wine-pogue build"
+msgstr ""
+
+#: src/setup.rs:32
+msgid "Making the Wine prefixes games start in"
+msgstr ""
+
+#: src/ui/game_menu.rs:234
+msgid "Manage"
+msgstr ""
+
+#: src/manifest.rs:215
+msgid "Manage Xbox accessories"
+msgstr ""
+
+#: src/manifest.rs:235
+msgid "Manage accessories"
+msgstr ""
+
+#: src/manifest.rs:181
+msgid "Manage the system (shut down, change the time)"
+msgstr ""
+
+#: src/ui/game_menu.rs:32
+#: src/ui/windows.rs:1261
+msgid "MangoHud isn't installed"
+msgstr ""
+
+#: src/ui/game_menu.rs:31
+#: src/ui/windows.rs:1260
+msgid "MangoHud overlay"
+msgstr ""
+
+#: src/ui/mod.rs:3154
+msgid "Maximise"
+msgstr ""
+
+#: src/ui/windows.rs:706
+msgid "Memory:"
+msgstr ""
+
+#: src/knownapps_schema.rs:198
+msgid "Middle mouse button"
+msgstr ""
+
+#: src/ui/mod.rs:3061
+msgid "Minimise"
+msgstr ""
+
+#: src/ui/dialogs.rs:988
+msgid "Minimise while a game runs"
+msgstr ""
+
+#: src/ui/mod.rs:2558
+msgid "Missing on this PC: {list}."
+msgstr ""
+
+#: src/ui/game_menu.rs:142
+#: src/ui/game_menu.rs:154
+msgid "More in the sidebar."
+msgstr ""
+
+#: src/iso.rs:82
+msgid "Mounting the ISO with fuseiso"
+msgstr ""
+
+#: src/iso.rs:53
+msgid "Mounting the ISO with udisks"
+msgstr ""
+
+#: src/knownapps_schema.rs:202
+msgid "Mouse"
+msgstr ""
+
+#: src/ui/mod.rs:2783
+msgid "Mouse pointer:"
+msgstr ""
+
+#: src/ui/mod.rs:1440
+msgid "Moving {name} {slot} to a version of its own"
+msgstr ""
+
+#: src/ui/mod.rs:2467
+#: src/ui/mod.rs:2471
+#: src/ui/windows.rs:210
+#: src/ui/windows.rs:561
+#: src/ui/windows.rs:642
+#: src/ui/windows.rs:855
+msgid "Name"
+msgstr ""
+
+#: src/ui/sidebar.rs:292
+msgid "Needs {names} from a Windows PC: there's no public download. Copy mrt100.dll from {system32} (and framework packages from {windowsapps}) and import it."
+msgid_plural "Needs {names} from a Windows PC: there's no public download. Copy mrt100.dll from {system32} (and framework packages from {windowsapps}) and import them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/sidebar.rs:298
+msgid "Needs {names} from a Windows PC: there's no public download. Copy the x64 folders from {windowsapps} and import it."
+msgid_plural "Needs {names} from a Windows PC: there's no public download. Copy the x64 folders from {windowsapps} and import them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/windows.rs:1064
+msgid "Network play (IPX):"
+msgstr ""
+
+#: src/ui/dialogs.rs:1081
+msgid "New releases download in the background and are put in place once no game is running."
+msgstr ""
+
+#: src/ui/tutorial.rs:225
+msgid "Next"
+msgstr ""
+
+#: src/knownapps_schema.rs:137
+msgid "No CRT effects: every pixel square and sharp"
+msgstr ""
+
+#: src/ui/welcome.rs:94
+msgid "No Steam, Lutris, Heroic or Bottles games found."
+msgstr ""
+
+#: src/ui/sidebar.rs:585
+msgid "No add-ons are listed for this game."
+msgstr ""
+
+#: src/main.rs:534
+msgid "No game is called {id}"
+msgstr ""
+
+#: src/ui/library.rs:180
+msgid "No games yet"
+msgstr ""
+
+#: src/ui/windows.rs:1067
+msgid "No network play"
+msgstr ""
+
+#: src/ui/mod.rs:1222
+msgid "No other UWP games found in ~/Games or Lutris's prefixes."
+msgstr ""
+
+#: src/ui/location.rs:84
+msgid "No place of that name was found."
+msgstr ""
+
+#: src/guestsetup.rs:416
+msgid "No screen saver"
+msgstr ""
+
+#: src/ui/dialogs.rs:416
+msgid "No thanks"
+msgstr ""
+
+#: src/ui/dialogs.rs:807
+msgid "Nobody"
+msgstr ""
+
+#: src/ui/dialogs.rs:810
+msgid "Nobody (leave it to the desktop)"
+msgstr ""
+
+#: src/guestos.rs:138
+#: src/ui/windows.rs:777
+#: src/ui/windows.rs:1368
+msgid "None"
+msgstr ""
+
+#: src/ui/dialogs.rs:791
+msgid "None of your apps declares file types or links."
+msgstr ""
+
+#: src/ui/location.rs:121
+msgid "None: games are told location is turned off."
+msgstr ""
+
+#: src/ui/mod.rs:2018
+msgid "Not deleting {folder}: it isn't only this game's prefix."
+msgstr ""
+
+#: src/ui/windows.rs:691
+msgid "Not installed yet: start it to install Windows from {media}."
+msgstr ""
+
+#: src/ui/dialogs.rs:375
+msgid "Not now"
+msgstr ""
+
+#: src/ui/library.rs:259
+msgid "Not opened yet"
+msgstr ""
+
+#: src/knownapps_schema.rs:178
+#: src/knownapps_schema.rs:202
+msgid "Nothing"
+msgstr ""
+
+#: src/ui/dialogs.rs:218
+msgid "Nothing beyond the computer is reachable: no internet, no LAN games. BLOCK_NET in game.conf changes it later."
+msgstr ""
+
+#: src/ui/game_menu.rs:21
+msgid "Nothing beyond this computer is reachable: no internet, no LAN games"
+msgstr ""
+
+#: src/runtime.rs:574
+msgid "Nothing to remove"
+msgstr ""
+
+#: src/knownapps_schema.rs:192
+msgid "Num Lock"
+msgstr ""
+
+#: src/ui/windows.rs:1063
+#: src/ui/windows.rs:1067
+msgid "Off"
+msgstr ""
+
+#: src/ui/dialogs.rs:989
+msgid "Off, Pogue stays behind the game, with no glimpse of the desktop while it starts or closes. Either way it comes to the front again when the game closes."
+msgstr ""
+
+#: src/ui/dialogs.rs:1083
+msgid "Off: each game's prefix is updated as it next starts, which makes that start slower once. On: all of them are updated right after the update."
+msgstr ""
+
+#: src/ui/dialogs.rs:1075
+msgid "Off: you're asked first. Updates are looked for when Pogue (or a game from its launchers) starts."
+msgstr ""
+
+#: src/manifest.rs:255
+msgid "Offer COM objects to other programs"
+msgstr ""
+
+#: src/manifest.rs:271
+msgid "Offer contacts to other apps"
+msgstr ""
+
+#: src/manifest.rs:269
+msgid "Offer its files in other apps' open and save dialogs"
+msgstr ""
+
+#: src/manifest.rs:261
+msgid "Offer itself when a drive or device is plugged in"
+msgstr ""
+
+#: src/manifest.rs:251
+msgid "Offer services to other apps"
+msgstr ""
+
+#: src/ui/windows.rs:566
+msgid "Once it's installed, Pogue tunes it:"
+msgstr ""
+
+#: src/ui/library.rs:414
+msgid "One file with these games, their pictures and settings, to add them to Pogue on another computer"
+msgstr ""
+
+#: src/settings.rs:145
+msgid "Online and LAN multiplayer sessions"
+msgstr ""
+
+#: src/ui/sidebar.rs:404
+msgid "Only the first version of a game has a launcher: add the others to Steam, or start them here"
+msgstr ""
+
+#: src/ui/dialogs.rs:325
+msgid "Only the name shown here changes."
+msgstr ""
+
+#: src/ui/welcome.rs:107
+msgid "Open .exe and .msi files with wine-pogue"
+msgstr ""
+
+#: src/run_mode.rs:208
+msgid "Open Pogue"
+msgstr ""
+
+#: src/run_mode.rs:111
+msgid "Open Pogue once: it downloads the wine-pogue runner, then games start from here."
+msgstr ""
+
+#: src/ui/dialogs.rs:774
+msgid "Open Windows programs (.exe, .msi) with wine-pogue"
+msgstr ""
+
+#: src/ui/mod.rs:1230
+#: src/ui/mod.rs:1239
+msgid "Open folder"
+msgstr ""
+
+#: src/ui/game_menu.rs:240
+#: src/ui/sidebar.rs:458
+msgid "Open in {launcher}"
+msgstr ""
+
+#: src/manifest.rs:256
+msgid "Open ports in the firewall"
+msgstr ""
+
+#: src/run_mode.rs:194
+msgid "Open the backtrace"
+msgstr ""
+
+#: src/ui/game_menu.rs:166
+msgid "Open the game's files"
+msgstr ""
+
+#: src/run_mode.rs:189
+msgid "Open the log"
+msgstr ""
+
+#: src/ui/game_menu.rs:171
+msgid "Open the saves folder"
+msgstr ""
+
+#: src/ui/dialogs.rs:785
+msgid "Open them with their apps from the desktop"
+msgstr ""
+
+#: src/manifest.rs:273
+msgid "Open web links to its website"
+msgstr ""
+
+#: src/ui/windows.rs:911
+msgid "Open {launcher}"
+msgstr ""
+
+#: src/manifest.rs:324
+msgid "Open {links} links"
+msgstr ""
+
+#: src/manifest.rs:319
+msgid "Open {types} files"
+msgstr ""
+
+#: src/ui/library.rs:257
+msgid "Opened {when}"
+msgstr ""
+
+#: src/ui/dialogs.rs:1006
+msgid "Opens what analytics would send now, in your text editor"
+msgstr ""
+
+#: src/ui/game_menu.rs:140
+#: src/ui/game_menu.rs:145
+#: src/ui/game_menu.rs:150
+#: src/ui/sidebar.rs:354
+msgid "Options"
+msgstr ""
+
+#: src/ui/game_menu.rs:150
+#: src/ui/sidebar.rs:354
+msgid "Options for version {version}"
+msgstr ""
+
+#: src/ui/location.rs:144
+msgid "Or choose a town or city"
+msgstr ""
+
+#: src/ui/windows.rs:1038
+msgid "Other"
+msgstr ""
+
+#: src/settings.rs:330
+msgid "Other Windows games and programs set up in Pogue"
+msgstr ""
+
+#: src/ui/sidebar.rs:539
+msgid "Other environment variables (NAME=value, one per line):"
+msgstr ""
+
+#: src/ui/sidebar.rs:636
+msgid "Other free add-ons (StoreId:OfferToken:Durable, one per line):"
+msgstr ""
+
+#: src/settings.rs:331
+msgid "Other launchers' games: Steam, Lutris, Heroic and Bottles"
+msgstr ""
+
+#: src/ui/windows.rs:1049
+msgid "Other…"
+msgstr ""
+
+#: src/ui/activity.rs:80
+#: src/ui/mod.rs:2627
+msgid "Output"
+msgstr ""
+
+#: src/ui/mod.rs:2783
+msgid "Over the game's windows. Hidden until the mouse moves: it shows when you move or click the mouse, and hides again after a few seconds, so it isn't left over the picture while you play with a controller."
+msgstr ""
+
+#: src/ui/windows.rs:719
+#: src/ui/windows.rs:1010
+msgid "PC speed:"
+msgstr ""
+
+#: src/ui/sidebar.rs:475
+msgid "Pack the game into one package file again, with the frameworks it uses, to keep or install elsewhere"
+msgstr ""
+
+#: src/ui/sidebar.rs:258
+msgid "Package"
+msgstr ""
+
+#: src/ui/library.rs:247
+msgid "Package folder missing"
+msgstr ""
+
+#: src/appx.rs:200
+#: src/bundle.rs:290
+msgid "Packing"
+msgstr ""
+
+#: src/appx.rs:217
+msgid "Packing {name}"
+msgstr ""
+
+#: src/ui/mod.rs:1925
+msgid "Packing {title} into an .appx"
+msgstr ""
+
+#: src/ui/dialogs.rs:252
+msgid "Packs the game's package folder into one package file again, to keep or install on another computer. Pogue and wine-pogue install it as it is. It isn't signed: Windows only installs it once you sign it yourself."
+msgstr ""
+
+#: src/knownapps_schema.rs:184
+msgid "Page Down"
+msgstr ""
+
+#: src/knownapps_schema.rs:184
+msgid "Page Up"
+msgstr ""
+
+#: src/ui/sidebar.rs:613
+msgid "Paid"
+msgstr ""
+
+#: src/guestos.rs:127
+msgid "Paradise PVGA1A"
+msgstr ""
+
+#: src/ui/dialogs.rs:1048
+msgid "Parental controls"
+msgstr ""
+
+#: src/settings.rs:146
+msgid "Party chat and joining friends' parties"
+msgstr ""
+
+#: src/knownapps_schema.rs:193
+msgid "Pause"
+msgstr ""
+
+#: src/knownapps_schema.rs:131
+msgid "Pentium (as fast as it goes)"
+msgstr ""
+
+#: src/guestos.rs:118
+msgid "Pentium MMX, 166 MHz"
+msgstr ""
+
+#: src/guestos.rs:117
+msgid "Pentium, 100 MHz"
+msgstr ""
+
+#: src/ui/sidebar.rs:428
+msgid "Permissions"
+msgstr ""
+
+#: src/ui/game_menu.rs:25
+msgid "Phone window (Windows 10 Mobile)"
+msgstr ""
+
+#: src/ui/windows.rs:750
+#: src/ui/windows.rs:1039
+msgid "Picture:"
+msgstr ""
+
+#: src/ui/mod.rs:1570
+#: src/ui/mod.rs:1595
+msgid "Pictures"
+msgstr ""
+
+#: src/knownapps_schema.rs:148
+msgid "Pixel art smoothed into curves"
+msgstr ""
+
+#: src/knownapps_schema.rs:145
+msgid "Pixel perfect"
+msgstr ""
+
+#: src/knownapps_schema.rs:146
+msgid "Pixel perfect with scanlines"
+msgstr ""
+
+#: src/manifest.rs:277
+msgid "Play media in another process"
+msgstr ""
+
+#: src/settings.rs:145
+msgid "Play multiplayer games"
+msgstr ""
+
+#: src/ui/mod.rs:2469
+#: src/ui/mod.rs:2472
+#: src/ui/sidebar.rs:241
+#: src/ui/sidebar.rs:257
+msgid "Play time"
+msgstr ""
+
+#: src/ui/welcome.rs:109
+msgid "Playing"
+msgstr ""
+
+#: src/ui/welcome.rs:111
+msgid "Pogue and its games start fullscreen, for a Steam Deck or a TV. F11 switches back."
+msgstr ""
+
+#: src/ui/mod.rs:1575
+msgid "Pogue bundle"
+msgstr ""
+
+#: src/ui/location.rs:77
+msgid "Pogue couldn't find your location: {e}"
+msgstr ""
+
+#: src/ui/dialogs.rs:721
+msgid "Pogue didn't make this prefix (Lutris may have): anything else installed in it goes too."
+msgstr ""
+
+#: src/ui/dialogs.rs:1157
+msgid "Pogue is installed in {folder}."
+msgstr ""
+
+#: src/ui/dialogs.rs:428
+msgid "Pogue is no longer in the menu. This window keeps running until you close it."
+msgstr ""
+
+#: src/ui/dialogs.rs:362
+#: src/ui/mod.rs:741
+msgid "Pogue {version} is available"
+msgstr ""
+
+#: src/ui/mod.rs:740
+msgid "Pogue {version} is being installed"
+msgstr ""
+
+#: src/ui/mod.rs:743
+msgid "Pogue {version} is the newest"
+msgstr ""
+
+#: src/ui/dialogs.rs:1093
+msgid "Pogue {version} · {wine}"
+msgstr ""
+
+#: src/ui/dialogs.rs:1044
+msgid "Pogue's logo, until you choose one."
+msgstr ""
+
+#: src/setup.rs:64
+msgid "Pogue's prefixes are ready and every runtime and framework is downloaded"
+msgstr ""
+
+#: src/setup.rs:66
+msgid "Pogue's prefixes are ready; some downloads failed ({what}), tried again on the next start"
+msgstr ""
+
+#: src/guestsetup.rs:418
+msgid "Power management never puts the PC on standby (its Always On scheme, set as Windows next starts)"
+msgstr ""
+
+#: src/ui/dialogs.rs:1085
+msgid "Pre-releases"
+msgstr ""
+
+#: src/ui/sidebar.rs:246
+#: src/ui/sidebar.rs:259
+msgid "Prefix"
+msgstr ""
+
+#: src/ui/tutorial.rs:214
+msgid "Press Shift+Esc, or View and B together on a controller (Create and Circle on a PlayStation controller), to pause the game and open its menu: the on-screen keyboard, volume, screenshots, achievements, or quit the game. B or Esc goes back to the game."
+msgstr ""
+
+#: src/ui/windows.rs:1224
+msgid "Press View and B together for the in-game menu: Resume or Quit Game (Create and Circle on PlayStation, − and A on Switch)."
+msgstr ""
+
+#: src/ui/windows.rs:552
+msgid "Product key"
+msgstr ""
+
+#: src/ui/dialogs.rs:1027
+msgid "Profile picture"
+msgstr ""
+
+#: src/ui/windows.rs:182
+#: src/ui/windows.rs:395
+msgid "Program"
+msgstr ""
+
+#: src/ui/sidebar.rs:524
+#: src/ui/windows.rs:1319
+msgid "Program to start:"
+msgstr ""
+
+#: src/manifest.rs:223
+msgid "Protect its content from capture"
+msgstr ""
+
+#: src/manifest.rs:266
+msgid "Provide web sign-in to other apps"
+msgstr ""
+
+#: src/settings.rs:150
+msgid "Purchases in games and add-ons"
+msgstr ""
+
+#: src/ui/dialogs.rs:260
+msgid "Put inside the package, in its redist folder, where wine-pogue takes them from on install: it then sets the game up with no downloads. Windows ignores the folder."
+msgstr ""
+
+#: src/wingames.rs:587
+msgid "Putting DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) in the prefix"
+msgstr ""
+
+#: src/bundle.rs:497
+msgid "Putting back {title}'s saves"
+msgstr ""
+
+#: src/ui/tutorial.rs:171
+msgid "Quit Game"
+msgstr ""
+
+#: src/ui/windows.rs:655
+msgid "Quitting shuts Windows down, as its own Shut Down does; if it hasn't after 30 seconds, Force quit is offered. Keep a copy of it: a PC switched off while Windows runs can damage its files."
+msgstr ""
+
+#: src/ui/windows.rs:799
+msgid "Quitting shuts Windows down; Force quit is offered if it hasn't after 30 seconds."
+msgstr ""
+
+#: src/manifest.rs:205
+msgid "Read and change all your files"
+msgstr ""
+
+#: src/manifest.rs:160
+msgid "Read and change files on USB drives and memory cards"
+msgstr ""
+
+#: src/manifest.rs:161
+msgid "Read and change your 3D Objects"
+msgstr ""
+
+#: src/manifest.rs:159
+msgid "Read and change your Documents"
+msgstr ""
+
+#: src/manifest.rs:158
+msgid "Read and change your Music"
+msgstr ""
+
+#: src/manifest.rs:156
+msgid "Read and change your Pictures"
+msgstr ""
+
+#: src/manifest.rs:157
+msgid "Read and change your Videos"
+msgstr ""
+
+#: src/manifest.rs:165
+msgid "Read and change your calendar"
+msgstr ""
+
+#: src/manifest.rs:166
+msgid "Read and change your contacts"
+msgstr ""
+
+#: src/manifest.rs:170
+msgid "Read and send text messages"
+msgstr ""
+
+#: src/manifest.rs:169
+msgid "Read blocked text messages"
+msgstr ""
+
+#: src/manifest.rs:226
+msgid "Read every account's personal data"
+msgstr ""
+
+#: src/manifest.rs:172
+msgid "Read recorded calls"
+msgstr ""
+
+#: src/manifest.rs:229
+msgid "Read the PC's hardware details (SMBIOS)"
+msgstr ""
+
+#: src/ui/mod.rs:2396
+msgid "Read the library again"
+msgstr ""
+
+#: src/manifest.rs:230
+msgid "Read the phone's identity"
+msgstr ""
+
+#: src/manifest.rs:168
+msgid "Read your call history"
+msgstr ""
+
+#: src/manifest.rs:176
+msgid "Read your notifications"
+msgstr ""
+
+#: src/ui/mod.rs:1741
+msgid "Reading {file}"
+msgstr ""
+
+#: src/manifest.rs:252
+msgid "Receive things shared from other apps"
+msgstr ""
+
+#: src/ui/dialogs.rs:981
+msgid "Reduce motion"
+msgstr ""
+
+#: src/manifest.rs:263
+msgid "Register in the Games folder"
+msgstr ""
+
+#: src/export.rs:157
+msgid "Registering the game in its prefix"
+msgstr ""
+
+#: src/ui/dialogs.rs:176
+#: src/ui/dialogs.rs:426
+#: src/ui/dialogs.rs:1185
+#: src/ui/windows.rs:944
+msgid "Remove"
+msgstr ""
+
+#: src/ui/dialogs.rs:421
+msgid "Remove Pogue from this computer?"
+msgstr ""
+
+#: src/ui/dialogs.rs:1158
+msgid "Remove Pogue from this computer…"
+msgstr ""
+
+#: src/ui/game_menu.rs:226
+#: src/ui/sidebar.rs:410
+msgid "Remove from Steam"
+msgstr ""
+
+#: src/ui/game_menu.rs:214
+msgid "Remove the menu and desktop launcher"
+msgstr ""
+
+#: src/ui/game_menu.rs:216
+msgid "Remove the menu launcher"
+msgstr ""
+
+#: src/ui/dialogs.rs:170
+msgid "Remove version {slot}?"
+msgstr ""
+
+#: src/ui/sidebar.rs:205
+msgid "Remove version {version}"
+msgstr ""
+
+#: src/ui/game_menu.rs:125
+msgid "Remove version {version}…"
+msgstr ""
+
+#: src/ui/windows.rs:929
+msgid "Remove {title}?"
+msgstr ""
+
+#: src/ui/sidebar.rs:203
+msgid "Remove:"
+msgstr ""
+
+#: src/ui/mod.rs:1934
+msgid "Removed from Steam."
+msgstr ""
+
+#: src/runtime.rs:579
+msgid "Removed the old wine-uwp copy: games run on the runner now"
+msgstr ""
+
+#: src/ui/dialogs.rs:707
+msgid "Removes what wine-pogue set up for it: its links in the prefix, its registrations, launchers, settings, and the copies it unpacked from package files."
+msgstr ""
+
+#: src/ui/game_menu.rs:266
+#: src/ui/sidebar.rs:126
+#: src/ui/sidebar.rs:479
+msgid "Remove…"
+msgstr ""
+
+#: src/ui/mod.rs:2034
+msgid "Removing its prefix"
+msgstr ""
+
+#: src/runtime.rs:498
+msgid "Removing the old runner"
+msgstr ""
+
+#: src/ui/mod.rs:570
+msgid "Removing the old wine-uwp copy"
+msgstr ""
+
+#: src/runtime.rs:576
+msgid "Removing the old wine-uwp copy in {folder}"
+msgstr ""
+
+#: src/export.rs:166
+msgid "Removing the unfinished copy"
+msgstr ""
+
+#: src/ui/mod.rs:2084
+msgid "Removing version {slot} of {title}"
+msgstr ""
+
+#: src/uwp.rs:665
+msgid "Removing {name}"
+msgstr ""
+
+#: src/ui/mod.rs:2061
+msgid "Removing {title}"
+msgstr ""
+
+#: src/ui/mod.rs:2030
+msgid "Removing {title} {version}"
+msgstr ""
+
+#: src/ui/dialogs.rs:318
+msgid "Rename"
+msgstr ""
+
+#: src/ui/game_menu.rs:235
+#: src/ui/sidebar.rs:454
+msgid "Rename…"
+msgstr ""
+
+#: src/manifest.rs:275
+msgid "Replace a desktop program's shortcuts"
+msgstr ""
+
+#: src/ui/game_menu.rs:18
+msgid "Report no internet connection to the app"
+msgstr ""
+
+#: src/ui/windows.rs:803
+#: src/ui/windows.rs:1100
+#: src/ui/windows.rs:1226
+msgid "Reset to defaults"
+msgstr ""
+
+#: src/ui/activity.rs:62
+msgid "Restarting Pogue"
+msgstr ""
+
+#: src/ui/mod.rs:3154
+msgid "Restore the window"
+msgstr ""
+
+#: src/ui/tutorial.rs:171
+msgid "Resume"
+msgstr ""
+
+#: src/knownapps_schema.rs:183
+msgid "Right"
+msgstr ""
+
+#: src/knownapps_schema.rs:181
+msgid "Right Alt"
+msgstr ""
+
+#: src/knownapps_schema.rs:181
+msgid "Right Ctrl"
+msgstr ""
+
+#: src/knownapps_schema.rs:182
+msgid "Right Shift"
+msgstr ""
+
+#: src/knownapps_schema.rs:198
+msgid "Right mouse button"
+msgstr ""
+
+#: src/knownapps_schema.rs:169
+msgid "Right stick"
+msgstr ""
+
+#: src/knownapps_schema.rs:166
+msgid "Right stick click (R3)"
+msgstr ""
+
+#: src/manifest.rs:253
+msgid "Run a task when it is updated"
+msgstr ""
+
+#: src/manifest.rs:238
+msgid "Run as administrator when installed by an administrator"
+msgstr ""
+
+#: src/manifest.rs:204
+msgid "Run as an ordinary desktop program, with everything your account can do"
+msgstr ""
+
+#: src/ui/windows.rs:155
+msgid "Run it with"
+msgstr ""
+
+#: src/ui/dialogs.rs:564
+msgid "Run its installer, then set up what it installs:"
+msgstr ""
+
+#: src/manifest.rs:224
+msgid "Run its own steps when installed"
+msgstr ""
+
+#: src/manifest.rs:213
+msgid "Run long background tasks"
+msgstr ""
+
+#: src/manifest.rs:247
+msgid "Run tasks in the background"
+msgstr ""
+
+#: src/ui/dialogs.rs:589
+#: src/ui/windows.rs:257
+msgid "Run the installer"
+msgstr ""
+
+#: src/ui/dialogs.rs:95
+msgid "Runner"
+msgstr ""
+
+#: src/ui/sidebar.rs:498
+msgid "Runner:"
+msgstr ""
+
+#: src/ui/dialogs.rs:1167
+msgid "Runners downloaded by Pogue"
+msgstr ""
+
+#: src/ui/library.rs:250
+msgid "Running"
+msgstr ""
+
+#: src/guestos.rs:125
+msgid "S3 Trio64 (Windows' S3 driver)"
+msgstr ""
+
+#: src/guestsetup.rs:548
+msgid "S3's display driver hasn't been downloaded (wine-pogue's win16rt --drivers)"
+msgstr ""
+
+#: src/guestsetup.rs:504
+msgid "S3's display driver: 800 by 600 with 256 colours (downloaded from the Internet Archive)"
+msgstr ""
+
+#: src/ui/dialogs.rs:328
+msgid "Save"
+msgstr ""
+
+#: src/ui/mod.rs:1576
+msgid "Save the games as a .pogue bundle"
+msgstr ""
+
+#: src/ui/mod.rs:1573
+msgid "Save the package as"
+msgstr ""
+
+#: src/ui/sidebar.rs:542
+msgid "Saved as you change them; used from the next start, by launchers too."
+msgstr ""
+
+#: src/ui/mod.rs:1928
+msgid "Saved {file}"
+msgstr ""
+
+#: src/bundle.rs:328
+msgid "Saved {file} ({size}, {n} game)"
+msgid_plural "Saved {file} ({size}, {n} games)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/mod.rs:1238
+msgid "Saved {file}."
+msgstr ""
+
+#: src/ui/sidebar.rs:255
+msgid "Saves and settings"
+msgstr ""
+
+#: src/ui/bundle.rs:43
+msgid "Saving {n} game as a .pogue bundle"
+msgid_plural "Saving {n} games as a .pogue bundle"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/bundle.rs:42
+msgid "Saving {title} as a .pogue bundle"
+msgstr ""
+
+#: src/ui/windows.rs:1279
+msgid "Scale in full screen:"
+msgstr ""
+
+#: src/ui/windows.rs:1270
+msgid "Scale the whole game up when its window is enlarged or full screen, instead of letting it maximise and draw in its top left corner (on by default for Chip's Challenge, JezzBall, Tetravex, TriPeaks and Tut's Tomb)"
+msgstr ""
+
+#: src/guestsetup.rs:411
+msgid "ScanDisk doesn't run at start after a force quit, and Windows starts without its logo or waiting for keys (MSDOS.SYS)"
+msgstr ""
+
+#: src/knownapps_schema.rs:136
+msgid "Scanlines, shadow mask and glow, on a flat screen: wine-pogue's default"
+msgstr ""
+
+#: src/ui/tutorial.rs:171
+msgid "Screenshot"
+msgstr ""
+
+#: src/knownapps_schema.rs:193
+msgid "Scroll Lock"
+msgstr ""
+
+#: src/ui/location.rs:147
+msgid "Search"
+msgstr ""
+
+#: src/ui/mod.rs:2337
+msgid "Search  (type, or Ctrl+F)"
+msgstr ""
+
+#: src/manifest.rs:219
+msgid "See all keyboard and mouse input"
+msgstr ""
+
+#: src/settings.rs:149
+msgid "See content other players made"
+msgstr ""
+
+#: src/manifest.rs:218
+msgid "See keyboard input while in front"
+msgstr ""
+
+#: src/manifest.rs:210
+msgid "See other apps' processes and memory"
+msgstr ""
+
+#: src/settings.rs:152
+msgid "See other players' profiles"
+msgstr ""
+
+#: src/manifest.rs:174
+msgid "See the space around a mixed reality headset"
+msgstr ""
+
+#: src/manifest.rs:209
+msgid "See which apps are installed"
+msgstr ""
+
+#: src/manifest.rs:178
+msgid "See which games are installed"
+msgstr ""
+
+#: src/manifest.rs:164
+msgid "See your name and account picture"
+msgstr ""
+
+#: src/ui/dialogs.rs:197
+msgid "Send"
+msgstr ""
+
+#: src/ui/welcome.rs:120
+msgid "Send analytics"
+msgstr ""
+
+#: src/ui/dialogs.rs:1001
+msgid "Send analytics each time Pogue opens"
+msgstr ""
+
+#: src/ui/dialogs.rs:997
+msgid "Send crash reports to the developer automatically"
+msgstr ""
+
+#: src/manifest.rs:182
+msgid "Send keyboard, mouse and touch input to other apps"
+msgstr ""
+
+#: src/ui/welcome.rs:119
+msgid "Send problem reports automatically"
+msgstr ""
+
+#: src/ui/dialogs.rs:187
+msgid "Send the last log of {title}?"
+msgstr ""
+
+#: src/ui/sidebar.rs:339
+msgid "Send the last log to Pogue's developer, for a game that went wrong without an error"
+msgstr ""
+
+#: src/settings.rs:151
+msgid "Sending and accepting friend requests"
+msgstr ""
+
+#: src/ui/dialogs.rs:667
+msgid "Set it up"
+msgstr ""
+
+#: src/ui/sidebar.rs:238
+msgid "Set up here ({kind})"
+msgstr ""
+
+#: src/ui/dialogs.rs:481
+msgid "Set up version {slot} again from this"
+msgstr ""
+
+#: src/ui/dialogs.rs:632
+msgid "Set up {title}"
+msgstr ""
+
+#: src/ui/activity.rs:62
+msgid "Setting up"
+msgstr ""
+
+#: src/setup.rs:23
+msgid "Setting up Pogue's prefixes and downloading frameworks"
+msgstr ""
+
+#: src/ui/mod.rs:1437
+msgid "Setting up the other versions of your games"
+msgstr ""
+
+#: src/install.rs:425
+msgid "Setting up {file}"
+msgstr ""
+
+#: src/ui/mod.rs:1849
+#: src/uwp.rs:332
+msgid "Setting up {name}"
+msgstr ""
+
+#: src/ui/dialogs.rs:858
+#: src/ui/mod.rs:3193
+msgid "Settings"
+msgstr ""
+
+#: src/ui/windows.rs:918
+msgid "Settings can show hidden games again"
+msgstr ""
+
+#: src/ui/windows.rs:540
+msgid "Setup asks a few questions: choose Express Setup. When it has finished, choose Return to MS-DOS or Reboot; Windows then starts as it will each time."
+msgstr ""
+
+#: src/manifest.rs:274
+msgid "Share a folder with its publisher's other apps"
+msgstr ""
+
+#: src/settings.rs:153
+msgid "Share and broadcast"
+msgstr ""
+
+#: src/settings.rs:153
+msgid "Sharing clips and screenshots, social networks and broadcasting"
+msgstr ""
+
+#: src/knownapps_schema.rs:142
+msgid "Sharp CRT scanlines"
+msgstr ""
+
+#: src/knownapps_schema.rs:137
+msgid "Sharp pixels"
+msgstr ""
+
+#: src/knownapps_schema.rs:145
+msgid "Sharp pixels in whole-number sizes only, with borders"
+msgstr ""
+
+#: src/knownapps_schema.rs:147
+msgid "Sharp pixels, their edges smoothed when the size isn't a whole number"
+msgstr ""
+
+#: src/knownapps_schema.rs:146
+msgid "Sharp whole-number pixels with dark lines between rows"
+msgstr ""
+
+#: src/knownapps_schema.rs:147
+msgid "Sharp, smoothed edges"
+msgstr ""
+
+#: src/knownapps_schema.rs:180
+msgid "Shift"
+msgstr ""
+
+#: src/ui/dialogs.rs:928
+msgid "Shoulder buttons or Ctrl+Tab: another section"
+msgstr ""
+
+#: src/manifest.rs:260
+msgid "Show calls on the lock screen"
+msgstr ""
+
+#: src/ui/windows.rs:764
+msgid "Show each frame in step with the display's refresh, without tearing"
+msgstr ""
+
+#: src/ui/windows.rs:1096
+msgid "Show each frame in step with the display's refresh, without tearing (the game's speed stays the same)"
+msgstr ""
+
+#: src/ui/welcome.rs:97
+msgid "Show games from"
+msgstr ""
+
+#: src/ui/dialogs.rs:985
+msgid "Show hidden apps in the library"
+msgstr ""
+
+#: src/ui/game_menu.rs:261
+msgid "Show in the library"
+msgstr ""
+
+#: src/manifest.rs:268
+msgid "Show its own camera settings"
+msgstr ""
+
+#: src/manifest.rs:265
+msgid "Show its own printer settings"
+msgstr ""
+
+#: src/manifest.rs:254
+msgid "Show notifications you can act on"
+msgstr ""
+
+#: src/manifest.rs:272
+msgid "Show on the lock screen"
+msgstr ""
+
+#: src/ui/game_menu.rs:16
+#: src/ui/windows.rs:1259
+msgid "Show the frame rate (DXVK)"
+msgstr ""
+
+#: src/ui/dialogs.rs:969
+msgid "Show the selected game's artwork behind the library"
+msgstr ""
+
+#: src/ui/mod.rs:3203
+msgid "Show the sidebar (Ctrl+B)"
+msgstr ""
+
+#: src/ui/dialogs.rs:1148
+msgid "Show the tutorial again"
+msgstr ""
+
+#: src/ui/dialogs.rs:1006
+#: src/ui/welcome.rs:123
+msgid "Show what's sent"
+msgstr ""
+
+#: src/ui/mod.rs:3093
+msgid "Show: {name}"
+msgstr ""
+
+#: src/apps.rs:246
+#: src/knownapps_schema.rs:111
+msgid "Shown"
+msgstr ""
+
+#: src/ui/windows.rs:1307
+msgid "Shows the game on a 256-colour palette display, as Windows 95 era games that draw through their own palette need: without it their colours can be wrong and their pointer leaves marks. The game is shown full screen, scaled up as a whole as Windows 3.x games are."
+msgstr ""
+
+#: src/ui/windows.rs:604
+msgid "Shut it down first."
+msgstr ""
+
+#: src/ui/game_menu.rs:102
+#: src/ui/sidebar.rs:142
+msgid "Shutting down…"
+msgstr ""
+
+#: src/manifest.rs:232
+msgid "Sign in to Microsoft accounts"
+msgstr ""
+
+#: src/manifest.rs:233
+msgid "Sign in to Xbox Live accounts"
+msgstr ""
+
+#: src/manifest.rs:162
+msgid "Sign in to work networks with your Windows account"
+msgstr ""
+
+#: src/ui/tutorial.rs:241
+msgid "Skip"
+msgstr ""
+
+#: src/ui/dialogs.rs:378
+msgid "Skip this version"
+msgstr ""
+
+#: src/ui/mod.rs:3123
+msgid "Smaller cards (Ctrl and −, Ctrl and the mouse wheel, or a controller's left shoulder button)"
+msgstr ""
+
+#: src/knownapps_schema.rs:149
+msgid "Smoothed (AdvMAME2x)"
+msgstr ""
+
+#: src/knownapps_schema.rs:148
+msgid "Smoothed (xBR)"
+msgstr ""
+
+#: src/ui/dialogs.rs:976
+msgid "Some apps give their tiles a web address to update from, every half hour or more. While Pogue is open it fetches them (once when it starts, then at the interval the app asked for), and the pictures tiles show from the web. Off: tiles show only what the apps sent themselves."
+msgstr ""
+
+#: src/guestos.rs:135
+msgid "Sound Blaster 16"
+msgstr ""
+
+#: src/guestos.rs:134
+msgid "Sound Blaster 16 (Vibra 16 for Windows 9x)"
+msgstr ""
+
+#: src/guestos.rs:136
+msgid "Sound Blaster 16 Vibra (plug and play)"
+msgstr ""
+
+#: src/guestos.rs:137
+msgid "Sound Blaster Pro 2"
+msgstr ""
+
+#: src/ui/windows.rs:738
+msgid "Sound card:"
+msgstr ""
+
+#: src/knownapps_schema.rs:179
+msgid "Space"
+msgstr ""
+
+#: src/runtime.rs:72
+msgid "Standard"
+msgstr ""
+
+#: src/guestos.rs:129
+msgid "Standard VGA"
+msgstr ""
+
+#: src/ui/welcome.rs:135
+msgid "Start"
+msgstr ""
+
+#: src/knownapps_schema.rs:159
+msgid "Start (options)"
+msgstr ""
+
+#: src/manifest.rs:249
+msgid "Start an ordinary desktop program beside it"
+msgstr ""
+
+#: src/ui/sidebar.rs:534
+msgid "Start another program in the game's package instead of the one its manifest names: a launcher, a tool or a second game beside it"
+msgstr ""
+
+#: src/ui/dialogs.rs:991
+msgid "Start games fullscreen while Pogue is fullscreen"
+msgstr ""
+
+#: src/ui/game_menu.rs:14
+#: src/ui/windows.rs:760
+#: src/ui/windows.rs:1090
+#: src/ui/windows.rs:1265
+msgid "Start in a window"
+msgstr ""
+
+#: src/ui/windows.rs:761
+msgid "Start in a window instead of full screen (Alt+Enter switches while it runs)"
+msgstr ""
+
+#: src/ui/windows.rs:1091
+msgid "Start the game in a window instead of full screen (Alt+Enter switches while playing)"
+msgstr ""
+
+#: src/manifest.rs:248
+msgid "Start when you sign in"
+msgstr ""
+
+#: src/jobs.rs:255
+msgid "Starting"
+msgstr ""
+
+#: src/ui/library.rs:253
+#: src/ui/sidebar.rs:144
+msgid "Starting…"
+msgstr ""
+
+#: src/steam.rs:307
+msgid "Steam is running: close it first"
+msgstr ""
+
+#: src/steam.rs:241
+msgid "Steam is running: close it first (it rewrites its shortcuts when it exits)"
+msgstr ""
+
+#: src/ui/tutorial.rs:202
+msgid "Step {n} of {all}"
+msgstr ""
+
+#: src/bundle.rs:80
+msgid "Store app"
+msgstr ""
+
+#: src/settings.rs:328
+msgid "Store apps and games (UWP)"
+msgstr ""
+
+#: src/run_mode.rs:202
+#: src/ui/mod.rs:1396
+msgid "Submit Crash Report"
+msgstr ""
+
+#: src/ui/game_menu.rs:192
+msgid "Submit the last log to the developer…"
+msgstr ""
+
+#: src/ui/game_menu.rs:119
+msgid "Switch to version {version}"
+msgstr ""
+
+#: src/ui/mod.rs:1860
+msgid "Switching {title} to {slot}"
+msgstr ""
+
+#: src/ui/windows.rs:763
+#: src/ui/windows.rs:1095
+msgid "Sync to the display"
+msgstr ""
+
+#: src/knownapps_schema.rs:179
+msgid "Tab"
+msgstr ""
+
+#: src/ui/windows.rs:783
+msgid "Take it out"
+msgstr ""
+
+#: src/ui/windows.rs:930
+msgid "Takes it out of the library, with its menu launcher and Steam shortcut."
+msgstr ""
+
+#: src/wingames.rs:1056
+msgid "Taking its icon from its Windows"
+msgstr ""
+
+#: src/wingames.rs:1018
+msgid "Taking its icon from its program"
+msgstr ""
+
+#: src/manifest.rs:187
+msgid "Talk to nearby devices (NFC, Wi-Fi Direct)"
+msgstr ""
+
+#: src/manifest.rs:278
+msgid "Talk to other apps over this PC's own network (loopback)"
+msgstr ""
+
+#: src/knownapps_schema.rs:144
+msgid "Television"
+msgstr ""
+
+#: src/ui/dialogs.rs:1088
+msgid "Test versions, published before a release: newer, but they may have problems. Off again, you stay on the version you have until a release is newer."
+msgstr ""
+
+#: src/settings.rs:147
+msgid "Text and voice chat, in games and outside them"
+msgstr ""
+
+#: src/run_mode.rs:201
+#: src/ui/mod.rs:2713
+msgid "Thanks: the crash report has been sent."
+msgstr ""
+
+#: src/ui/dialogs.rs:200
+msgid "Thanks: the log has been sent."
+msgstr ""
+
+#: src/ui/sidebar.rs:594
+msgid "The Microsoft Store lists no add-ons for this game."
+msgstr ""
+
+#: src/ui/windows.rs:1013
+msgid "The PC the game was made for, from its program's date (the usual choice)"
+msgstr ""
+
+#: src/ui/windows.rs:730
+msgid "The PC's graphics card. Windows needs a driver for it: keep the one Windows was set up with, unless it has the other card's driver too."
+msgstr ""
+
+#: src/ui/windows.rs:738
+msgid "The PC's sound card. Windows 95, 98 and ME find the plug and play Sound Blaster 16 Vibra and have its driver; Windows 3.x needs Creative's driver installed for a Sound Blaster 16."
+msgstr ""
+
+#: src/ui/windows.rs:1297
+msgid "The Windows the game is told it runs on. Automatic is Windows 10; a game from the Windows 95 era that says it needs Windows 95 starts with Windows 95, which also gives it the 256-colour screen modes it asks for, its picture scaled to the screen."
+msgstr ""
+
+#: src/ui/dialogs.rs:1166
+msgid "The Wine games run on"
+msgstr ""
+
+#: src/ui/game_menu.rs:19
+msgid "The app is told it's offline, but can still connect"
+msgstr ""
+
+#: src/ui/dialogs.rs:216
+msgid "The app's data folder (LocalState and the rest). Without it the copy starts as if new."
+msgstr ""
+
+#: src/ui/dialogs.rs:987
+msgid "The choice the install dialog starts with"
+msgstr ""
+
+#: src/ui/dialogs.rs:548
+msgid "The disc holds a UWP package:"
+msgstr ""
+
+#: src/ui/mod.rs:1744
+msgid "The disc is open"
+msgstr ""
+
+#: src/knownapps_schema.rs:127
+msgid "The first IBM PC and XT: for games from before 1986"
+msgstr ""
+
+#: src/knownapps_schema.rs:139
+msgid "The flat look's original, with a curved screen"
+msgstr ""
+
+#: src/ui/dialogs.rs:469
+msgid "The folder is used where it is, only linked into the prefix, never changed: keep it there."
+msgstr ""
+
+#: src/ui/windows.rs:1213
+msgid "The game sees no joystick, and every button and stick always acts as its keys. For games that read the joystick while played with the keyboard, where a button's key otherwise does nothing"
+msgstr ""
+
+#: src/ui/windows.rs:1217
+msgid "The game sees no joystick: the controller acts only as these keys."
+msgstr ""
+
+#: src/ui/windows.rs:1374
+msgid "The game's CD as a .cue (with its .bin or .wav tracks) or .iso image; choose one per disc for a game on several (Ctrl+F4 changes disc in DOS games)"
+msgstr ""
+
+#: src/install.rs:122
+msgid "The game's files are still encrypted: Windows keeps GDK games encrypted on the drive and decrypts them only for the game itself, so a copy made with Explorer or from outside Windows (a live Linux system, or the drive opened in Linux) can't run. Copy it on Windows with Bedrock Downloader's gdk-export.ps1, which copies it from inside the game's package: https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1"
+msgstr ""
+
+#: src/ui/windows.rs:1348
+msgid "The game's own icon again"
+msgstr ""
+
+#: src/ui/windows.rs:1219
+msgid "The game's own joystick support still sees the controller as a joystick."
+msgstr ""
+
+#: src/ui/windows.rs:1085
+msgid "The host's name or IP address, and its port if it isn't 213 (host:port)"
+msgstr ""
+
+#: src/ui/tutorial.rs:212
+msgid "The in-game menu"
+msgstr ""
+
+#: src/iso.rs:730
+#: src/ui/windows.rs:286
+msgid "The installer finished"
+msgstr ""
+
+#: src/ui/windows.rs:844
+msgid "The installer finished, but no new shortcut or program folder was found. Choose the game's program."
+msgstr ""
+
+#: src/ui/windows.rs:286
+msgid "The installer finished, but no program was found: choose it"
+msgstr ""
+
+#: src/ui/dialogs.rs:635
+msgid "The installer finished, but nothing it installed was found in its prefix: no UWP package (a folder with AppxManifest.xml), no new shortcut. Choose its folder."
+msgstr ""
+
+#: src/iso.rs:728
+msgid "The installer finished, but nothing to set up was found: choose its folder"
+msgstr ""
+
+#: src/iso.rs:729
+msgid "The installer finished: it installed a Windows game"
+msgstr ""
+
+#: src/iso.rs:731
+msgid "The installer finished: {n} package found"
+msgid_plural "The installer finished: {n} packages found"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/dialogs.rs:585
+msgid "The installer opens in its own window. Install to its suggested folder; the game is found afterwards."
+msgstr ""
+
+#: src/ui/windows.rs:247
+msgid "The installer opens in its own window: install to the folder it suggests. What it installed is found afterwards."
+msgstr ""
+
+#: src/ui/dialogs.rs:696
+msgid "The installer's prefix is still in {folder}; delete it if you don't need it."
+msgstr ""
+
+#: src/ui/windows.rs:557
+msgid "The key on its CD's case or certificate. Left empty, Setup asks for it. It's kept only until Windows is installed."
+msgstr ""
+
+#: src/main.rs:534
+msgid "The link names a game Pogue doesn't have (any more). Open Pogue to see your games."
+msgstr ""
+
+#: src/ui/activity.rs:65
+msgid "The new version starts as soon as the other updates finish."
+msgstr ""
+
+#: src/ui/windows.rs:1072
+msgid "The others join this computer (UDP port 213 must be open to them)"
+msgstr ""
+
+#: src/ui/sidebar.rs:117
+msgid "The package folder it was set up from is gone ({folder}). Set it up again from where it is now, or remove it."
+msgstr ""
+
+#: src/ui/sidebar.rs:119
+msgid "The package folder it was set up from is gone. Set it up again from where it is now, or remove it."
+msgstr ""
+
+#: src/ui/dialogs.rs:467
+msgid "The package is unpacked once into wine-pogue's packages folder; the file itself isn't changed."
+msgstr ""
+
+#: src/ui/game_menu.rs:189
+#: src/ui/sidebar.rs:337
+msgid "The problem report is on the clipboard."
+msgstr ""
+
+#: src/ui/location.rs:86
+msgid "The search didn't work: {e}"
+msgstr ""
+
+#: src/runtime.rs:80
+msgid "The standard runner plus Wine Gecko, for games with web views (WebView, WebView2, ads). About 210 MB more."
+msgstr ""
+
+#: src/ui/dialogs.rs:944
+#: src/ui/dialogs.rs:947
+msgid "The system's ({language})"
+msgstr ""
+
+#: src/ui/mod.rs:2548
+msgid "The wine-pogue folder {folder} can't be used: choose another one in Settings."
+msgstr ""
+
+#: src/ui/mod.rs:1652
+msgid "There's no AppxManifest.xml in {folder}."
+msgstr ""
+
+#: src/ui/mod.rs:1802
+msgid "There's no UWP package or Windows program in {name} that isn't set up already."
+msgstr ""
+
+#: src/ui/mod.rs:1623
+msgid "There's no Windows 3.x, 95, 98 or ME in {path}, nor its setup disks or CD."
+msgstr ""
+
+#: src/guestsetup.rs:432
+#: src/guestsetup.rs:539
+msgid "There's no Windows on {file}"
+msgstr ""
+
+#: src/ui/mod.rs:1661
+msgid "There's no Windows program (.exe) in {folder}."
+msgstr ""
+
+#: src/ui/mod.rs:607
+msgid "There's no X11 display, so games can't open their windows: install Xwayland (the xwayland or xorg-xwayland package), or turn it on in your desktop's settings, then restart Pogue."
+msgstr ""
+
+#: src/disc/fat.rs:340
+msgid "There's no folder {folder} on the disk"
+msgstr ""
+
+#: src/ui/dialogs.rs:506
+msgid "These aren't set up yet. Their files stay where they are and are only linked."
+msgstr ""
+
+#: src/ui/windows.rs:600
+msgid "These changes are made to it while it's off:"
+msgstr ""
+
+#: src/ui/dialogs.rs:405
+msgid "This can be changed later in the game's Options (Runner)."
+msgid_plural "This can be changed later in each game's Options (Runner)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/dialogs.rs:1243
+msgid "This computer (its kind, system, graphics drivers, screens and controllers), the settings you changed, and the games set up in Pogue: their names, which version, how often and how long they were played, and how they last ran. Never your name or files: your home folder is sent as ~, and this computer as a code made from its ID, not the ID itself. It shows the developer what to fix and support next."
+msgstr ""
+
+#: src/install.rs:21
+msgid "This is a GDK game's package (.msixvc), which is encrypted: only Windows can unpack it. Install it on Windows (in PowerShell: Add-AppxPackage -Path <file>.msixvc), disconnect the network (online, the Xbox app updates it to the newest version), start it once, and add its installed folder instead, copied with Bedrock Downloader's gdk-export.ps1 (it copies the game from inside its package, where Windows decrypts it, and writes a zip to add here): https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1"
+msgstr ""
+
+#: src/install.rs:63
+msgid "This is an encrypted Store download (.eappx/.emsix). Only plain .appx and .msix packages can be used."
+msgstr ""
+
+#: src/ui/dialogs.rs:422
+msgid "This removes its menu entry, file associations and its copy in ~/.local/share/pogue/bin. Your games, their saves and wine-pogue stay; launchers made for games keep needing it, so remove those first if you won't reinstall. Starting Pogue again installs it again."
+msgstr ""
+
+#: src/ui/dialogs.rs:171
+msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one. A folder you set it up from is left alone."
+msgstr ""
+
+#: src/wingames.rs:1201
+msgid "This wine-pogue ({version}) can't boot a whole Windows yet: update wine-pogue (Settings)."
+msgstr ""
+
+#: src/wingames.rs:1115
+msgid "This wine-pogue ({version}) can't install Windows yet: update wine-pogue (Settings)."
+msgstr ""
+
+#: src/ui/dialogs.rs:832
+msgid "Tick a launcher to show the games it has installed in the library, kept up to date by themselves. They start through the launcher, without its window."
+msgstr ""
+
+#: src/ui/dialogs.rs:982
+msgid "Tiles change without sliding."
+msgstr ""
+
+#: src/ui/mod.rs:823
+#: src/ui/mod.rs:838
+msgid "Try again"
+msgstr ""
+
+#: src/guestos.rs:126
+msgid "Tseng ET4000"
+msgstr ""
+
+#: src/ui/windows.rs:692
+msgid "Tune for Pogue…"
+msgstr ""
+
+#: src/ui/windows.rs:608
+msgid "Tune it"
+msgstr ""
+
+#: src/ui/windows.rs:649
+msgid "Tune it for Pogue"
+msgstr ""
+
+#: src/ui/windows.rs:599
+msgid "Tune {title} for Pogue"
+msgstr ""
+
+#: src/ui/windows.rs:610
+#: src/wingames.rs:1138
+msgid "Tuning {title}"
+msgstr ""
+
+#: src/manifest.rs:197
+msgid "Turn radios (Wi-Fi, Bluetooth) on and off"
+msgstr ""
+
+#: src/ui/sidebar.rs:639
+msgid "Turned on and off from the game's next start."
+msgstr ""
+
+#: src/ui/tutorial.rs:201
+msgid "Two things worth knowing"
+msgstr ""
+
+#: src/ui/sidebar.rs:252
+msgid "Type"
+msgstr ""
+
+#: src/ui/windows.rs:1023
+msgid "Type DOSBox's own cycles setting (\"fixed 3000\", \"auto 8000 limit 50000\", \"max\")"
+msgstr ""
+
+#: src/ui/windows.rs:1049
+msgid "Type the name of another of DOSBox-X's shaders (its glshaders folder)"
+msgstr ""
+
+#: src/settings.rs:328
+msgid "UWP"
+msgstr ""
+
+#: src/ui/mod.rs:1560
+msgid "UWP packages"
+msgstr ""
+
+#: src/ui/dialogs.rs:730
+msgid "Uninstall"
+msgstr ""
+
+#: src/ui/windows.rs:904
+msgid "Uninstall in {launcher}"
+msgstr ""
+
+#: src/ui/dialogs.rs:706
+#: src/ui/windows.rs:899
+msgid "Uninstall {title}?"
+msgstr ""
+
+#: src/ui/game_menu.rs:266
+#: src/ui/sidebar.rs:479
+msgid "Uninstall…"
+msgstr ""
+
+#: src/manifest.rs:231
+msgid "Unlock the device for development"
+msgstr ""
+
+#: src/iso.rs:711
+msgid "Unmounting the disc"
+msgstr ""
+
+#: src/iso.rs:96
+msgid "Unpacking the ISO with {tool} (it couldn't be mounted)"
+msgstr ""
+
+#: src/iso.rs:135
+msgid "Unpacking the disc image"
+msgstr ""
+
+#: src/runtime.rs:458
+msgid "Unpacking the runner"
+msgstr ""
+
+#: src/uwp.rs:318
+msgid "Unpacking {file}"
+msgstr ""
+
+#: src/bundle.rs:476
+msgid "Unpacking {title}"
+msgstr ""
+
+#: src/bundle.rs:527
+msgid "Unpacking {title} into {folder}"
+msgstr ""
+
+#: src/knownapps_schema.rs:183
+msgid "Up"
+msgstr ""
+
+#: src/ui/mod.rs:831
+msgid "Update"
+msgstr ""
+
+#: src/ui/dialogs.rs:1114
+msgid "Update Pogue to {version}"
+msgstr ""
+
+#: src/ui/dialogs.rs:371
+msgid "Update and restart"
+msgstr ""
+
+#: src/ui/dialogs.rs:1087
+msgid "Update to pre-releases of Pogue and wine-pogue too"
+msgstr ""
+
+#: src/ui/dialogs.rs:1120
+msgid "Update to wine-{version}"
+msgstr ""
+
+#: src/ui/dialogs.rs:479
+msgid "Update {version} to this one, keeping its saves"
+msgstr ""
+
+#: src/updates.rs:75
+#: src/updates.rs:84
+msgid "Updated"
+msgstr ""
+
+#: src/ui/mod.rs:877
+msgid "Updated: restarting"
+msgstr ""
+
+#: src/ui/dialogs.rs:96
+msgid "Updates"
+msgstr ""
+
+#: src/ui/welcome.rs:113
+msgid "Updates and reports"
+msgstr ""
+
+#: src/ui/activity.rs:62
+msgid "Updating"
+msgstr ""
+
+#: src/ui/mod.rs:874
+#: src/updates.rs:80
+msgid "Updating Pogue to {tag}"
+msgstr ""
+
+#: src/updates.rs:47
+#: src/updates.rs:102
+msgid "Updating before {title} starts"
+msgstr ""
+
+#: src/runtime.rs:540
+msgid "Updating the games' Wine prefix for the new Wine"
+msgstr ""
+
+#: src/runtime.rs:538
+msgid "Updating the games' Wine prefixes for the new Wine ({i} of {n})"
+msgstr ""
+
+#: src/ui/mod.rs:775
+msgid "Updating wine-pogue from your build"
+msgstr ""
+
+#: src/ui/mod.rs:920
+#: src/updates.rs:68
+msgid "Updating wine-pogue to {tag}"
+msgstr ""
+
+#: src/manifest.rs:189
+msgid "Use Bluetooth LE devices"
+msgstr ""
+
+#: src/manifest.rs:188
+msgid "Use Bluetooth devices"
+msgstr ""
+
+#: src/manifest.rs:190
+msgid "Use Bluetooth serial devices"
+msgstr ""
+
+#: src/manifest.rs:201
+msgid "Use CD, DVD and Blu-ray drives"
+msgstr ""
+
+#: src/manifest.rs:221
+msgid "Use Cortana speech"
+msgstr ""
+
+#: src/ui/windows.rs:1092
+msgid "Use DOSBox's own window"
+msgstr ""
+
+#: src/ui/dialogs.rs:1037
+msgid "Use Pogue's logo"
+msgstr ""
+
+#: src/manifest.rs:227
+msgid "Use Surface Hub features"
+msgstr ""
+
+#: src/manifest.rs:192
+msgid "Use USB devices directly"
+msgstr ""
+
+#: src/manifest.rs:302
+msgid "Use a particular kind of device"
+msgstr ""
+
+#: src/manifest.rs:194
+msgid "Use barcode scanners, receipt printers and card readers"
+msgstr ""
+
+#: src/manifest.rs:200
+msgid "Use custom sensors"
+msgstr ""
+
+#: src/manifest.rs:195
+msgid "Use eye tracking"
+msgstr ""
+
+#: src/manifest.rs:191
+msgid "Use game controllers and other input devices directly (HID)"
+msgstr ""
+
+#: src/ui/dialogs.rs:408
+msgid "Use it for this game"
+msgid_plural "Use it for these games"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/manifest.rs:199
+msgid "Use low-level hardware"
+msgstr ""
+
+#: src/manifest.rs:180
+msgid "Use low-level hardware (GPIO, I2C, SPI)"
+msgstr ""
+
+#: src/manifest.rs:225
+msgid "Use network shares in development mode"
+msgstr ""
+
+#: src/manifest.rs:217
+msgid "Use preview window effects"
+msgstr ""
+
+#: src/manifest.rs:193
+msgid "Use serial ports"
+msgstr ""
+
+#: src/ui/windows.rs:1379
+msgid "Use the .cue or .iso images in the game's folder, if there are any"
+msgstr ""
+
+#: src/manifest.rs:234
+msgid "Use the Game Bar"
+msgstr ""
+
+#: src/ui/dialogs.rs:334
+msgid "Use the app's own name"
+msgstr ""
+
+#: src/manifest.rs:184
+msgid "Use the camera"
+msgstr ""
+
+#: src/manifest.rs:163
+msgid "Use the certificates and smart cards on this PC"
+msgstr ""
+
+#: src/manifest.rs:151
+msgid "Use the internet"
+msgstr ""
+
+#: src/manifest.rs:152
+msgid "Use the internet, and accept connections from it"
+msgstr ""
+
+#: src/manifest.rs:185
+msgid "Use the microphone"
+msgstr ""
+
+#: src/settings.rs:149
+msgid "User-created levels, worlds, skins and mods"
+msgstr ""
+
+#: src/guestos.rs:128
+msgid "VESA (the VBEMP driver)"
+msgstr ""
+
+#: src/ui/sidebar.rs:183
+#: src/ui/sidebar.rs:250
+msgid "Version"
+msgstr ""
+
+#: src/ui/dialogs.rs:236
+#: src/ui/dialogs.rs:1140
+#: src/ui/sidebar.rs:107
+msgid "Version {v}"
+msgstr ""
+
+#: src/ui/library.rs:365
+msgid "Version {v} · {publisher}"
+msgstr ""
+
+#: src/ui/game_menu.rs:116
+msgid "Versions"
+msgstr ""
+
+#: src/ui/sidebar.rs:335
+msgid "Versions, the end of the last log and the backtrace, for a bug report"
+msgstr ""
+
+#: src/settings.rs:148
+msgid "Video chat"
+msgstr ""
+
+#: src/settings.rs:148
+msgid "Video communications"
+msgstr ""
+
+#: src/ui/mod.rs:1382
+msgid "View backtrace"
+msgstr ""
+
+#: src/ui/mod.rs:1379
+msgid "View log"
+msgstr ""
+
+#: src/ui/game_menu.rs:182
+msgid "View the crash backtrace"
+msgstr ""
+
+#: src/ui/game_menu.rs:177
+msgid "View the last log"
+msgstr ""
+
+#: src/settings.rs:152
+msgid "Viewing other players' profiles and gamercards"
+msgstr ""
+
+#: src/ui/tutorial.rs:171
+msgid "Volume"
+msgstr ""
+
+#: src/ui/activity.rs:25
+msgid "Waiting"
+msgstr ""
+
+#: src/updates.rs:59
+msgid "Waiting for Pogue to finish updating wine-pogue"
+msgstr ""
+
+#: src/runtime.rs:613
+msgid "Waiting for Pogue's other jobs to finish"
+msgstr ""
+
+#: src/runtime.rs:629
+msgid "Waiting for another copy of Pogue to finish updating wine-pogue"
+msgstr ""
+
+#: src/iso.rs:685
+#: src/wingames.rs:936
+msgid "Waiting for the installer's programs to finish"
+msgstr ""
+
+#: src/ui/mod.rs:2653
+msgid "Waiting for the job before it"
+msgstr ""
+
+#: src/jobs.rs:290
+msgid "Waiting for the jobs before it"
+msgstr ""
+
+#: src/ui/dialogs.rs:393
+msgid "Web views for {title}?"
+msgstr ""
+
+#: src/ui/welcome.rs:77
+msgid "Welcome to Pogue"
+msgstr ""
+
+#: src/ui/dialogs.rs:794
+msgid "What each app's manifest says it opens. The app starts with the file or link, as it does on Windows."
+msgstr ""
+
+#: src/ui/sidebar.rs:378
+msgid "What each of the controller's buttons and sticks does in this game"
+msgstr ""
+
+#: src/ui/dialogs.rs:1049
+msgid "What games may do online. Games that check Xbox Live's privileges (most do) follow these: switched off, they act as for a child's account."
+msgstr ""
+
+#: src/ui/dialogs.rs:192
+msgid "What happened? (optional)"
+msgstr ""
+
+#: src/ui/sidebar.rs:444
+msgid "What its manifest says it may do. Under Wine it can reach whatever your account can."
+msgstr ""
+
+#: src/ui/windows.rs:875
+msgid "What the installer installed is still in {prefix}; delete it if you don't need it."
+msgstr ""
+
+#: src/ui/welcome.rs:122
+msgid "What your computer is and how your games run, to help decide what to fix next."
+msgstr ""
+
+#: src/ui/dialogs.rs:992
+msgid "Whatever a game's own \"Run in a window\" says. Menu launchers and Steam still use the game's own setting."
+msgstr ""
+
+#: src/ui/windows.rs:846
+msgid "Which of these is the game?"
+msgstr ""
+
+#: src/ui/dialogs.rs:740
+msgid "Which version opens these files?"
+msgstr ""
+
+#: src/ui/windows.rs:1221
+msgid "While the game reads the joystick itself, the controller is its joystick instead."
+msgstr ""
+
+#: src/settings.rs:330
+msgid "Win32"
+msgstr ""
+
+#: src/guestos.rs:26
+msgid "Windows 3.0"
+msgstr ""
+
+#: src/guestos.rs:27
+msgid "Windows 3.1"
+msgstr ""
+
+#: src/settings.rs:329
+msgid "Windows 3.x and DOS games"
+msgstr ""
+
+#: src/bundle.rs:81
+#: src/wingames.rs:49
+msgid "Windows 3.x game"
+msgstr ""
+
+#: src/ui/windows.rs:1386
+msgid "Windows 3.x games play its CD music."
+msgstr ""
+
+#: src/setup.rs:46
+msgid "Windows 3.x runtimes"
+msgstr ""
+
+#: src/ui/mod.rs:2440
+msgid "Windows 3.x to ME: a CD image, floppy disk image or hard disk image…"
+msgstr ""
+
+#: src/ui/mod.rs:2436
+msgid "Windows 3.x to ME: its setup disks or CD folder, or an installed one's folder…"
+msgstr ""
+
+#: src/guestos.rs:28
+msgid "Windows 95"
+msgstr ""
+
+#: src/guestos.rs:29
+msgid "Windows 98"
+msgstr ""
+
+#: src/guestos.rs:30
+msgid "Windows 98 SE"
+msgstr ""
+
+#: src/guestos.rs:31
+msgid "Windows ME"
+msgstr ""
+
+#: src/bundle.rs:83
+#: src/others.rs:35
+#: src/wingames.rs:48
+msgid "Windows game"
+msgstr ""
+
+#: src/ui/sidebar.rs:154
+msgid "Windows hasn't shut down: end it now. What it hasn't saved is lost, and its disk may need checking the next time it starts."
+msgstr ""
+
+#: src/ui/mod.rs:1578
+msgid "Windows installers"
+msgstr ""
+
+#: src/ui/sidebar.rs:155
+msgid "Windows is shutting down. Click to ask again (Windows 3.x closes the program in front first)."
+msgstr ""
+
+#: src/ui/dialogs.rs:772
+#: src/ui/mod.rs:1580
+#: src/ui/mod.rs:1587
+#: src/ui/mod.rs:1591
+msgid "Windows programs"
+msgstr ""
+
+#: src/ui/windows.rs:1297
+msgid "Windows version:"
+msgstr ""
+
+#: src/guestsetup.rs:505
+msgid "Windows' own Sound Blaster driver, and Ad Lib music, from its setup files"
+msgstr ""
+
+#: src/uwp.rs:205
+msgid "Wine could not create the prefix in {folder} (run WINEPREFIX=\"{folder}\" {wineboot} -i to see why)"
+msgstr ""
+
+#: src/ui/sidebar.rs:615
+msgid "Wine has no Microsoft Store to check a purchase, so paid add-ons stay off."
+msgstr ""
+
+#: src/wingames.rs:1026
+msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
+msgstr ""
+
+#: src/runtime.rs:73
+msgid "With web views (Wine Gecko)"
+msgstr ""
+
+#: src/export.rs:137
+msgid "Working out what to copy"
+msgstr ""
+
+#: src/appx.rs:178
+msgid "Working out what to pack"
+msgstr ""
+
+#: src/manifest.rs:207
+msgid "Write outside its own folders and registry keys"
+msgstr ""
+
+#: src/manifest.rs:276
+msgid "Write over its own installed files (as copies)"
+msgstr ""
+
+#: src/export.rs:155
+msgid "Writing start.sh and game.conf"
+msgstr ""
+
+#: src/appx.rs:231
+msgid "Writing the block map"
+msgstr ""
+
+#: src/knownapps_schema.rs:157
+msgid "X (square)"
+msgstr ""
+
+#: src/ui/dialogs.rs:94
+msgid "Xbox Live"
+msgstr ""
+
+#: src/knownapps_schema.rs:158
+msgid "Y (triangle)"
+msgstr ""
+
+#: src/ui/library.rs:204
+msgid "You can also drop a package file, a Windows installer or program, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr ""
+
+#: src/ui/welcome.rs:131
+msgid "You can change these later in Settings."
+msgstr ""
+
+#: src/ui/dialogs.rs:363
+msgid "You have {version}."
+msgstr ""
+
+#: src/ui/tutorial.rs:80
+msgid "Your game"
+msgstr ""
+
+#: src/ui/tutorial.rs:168
+msgid "Your game · Paused"
+msgstr ""
+
+#: src/ui/welcome.rs:85
+msgid "Your library"
+msgstr ""
+
+#: src/ui/windows.rs:547
+msgid "Your name"
+msgstr ""
+
+#: src/ui/dialogs.rs:1078
+msgid "Your own wine-pogue folder is in use (the Runner section): Pogue never updates it."
+msgstr ""
+
+#: src/ui/dialogs.rs:1044
+msgid "Your picture, made square."
+msgstr ""
+
+#: src/uwp.rs:284
+msgid "a data slot name is letters, digits, dots, dashes and underscores (got '{s}')"
+msgstr ""
+
+#: src/disc/udf.rs:203
+msgid "a file entry's allocation descriptors run past it"
+msgstr ""
+
+#: src/disc/mod.rs:266
+msgid "a folder's records are too big ({size} bytes)"
+msgstr ""
+
+#: src/iso.rs:526
+msgid "a new package folder"
+msgstr ""
+
+#: src/disc/udf.rs:387
+msgid "a partition map of a kind not known here ({other})"
+msgstr ""
+
+#: src/disc/udf.rs:390
+msgid "a partition map of type {ty}"
+msgstr ""
+
+#: src/disc/udf.rs:364
+msgid "a partition map runs past its descriptor"
+msgstr ""
+
+#: src/disc/udf.rs:110
+#: src/disc/udf.rs:116
+msgid "a partition reference that isn't in the volume"
+msgstr ""
+
+#: src/export.rs:161
+msgid "a symlink was left in the export: {file} (a bug in Pogue)"
+msgstr ""
+
+#: src/disc/udf.rs:216
+msgid "allocation descriptors of type {ad_type}"
+msgstr ""
+
+#: src/disc/udf.rs:237
+msgid "allocation extent descriptors loop"
+msgstr ""
+
+#: src/disc/udf.rs:244
+msgid "an allocation extent descriptor runs past its extent"
+msgstr ""
+
+#: src/selfinstall.rs:102
+#: src/selfinstall.rs:394
+msgid "bad path"
+msgstr ""
+
+#: src/runtime.rs:289
+#: src/runtime.rs:290
+msgid "bad runner folder"
+msgstr ""
+
+#: src/location.rs:140
+#: src/location.rs:141
+msgid "beaconDB gave no position"
+msgstr ""
+
+#: src/disc/udf.rs:197
+msgid "block {block} isn't a file entry (tag {tag})"
+msgstr ""
+
+#: src/disc/udf.rs:241
+msgid "block {block} isn't an allocation extent descriptor"
+msgstr ""
+
+#: src/uwp.rs:481
+msgid "both {a} and {b} exist: move one aside"
+msgstr ""
+
+#: src/uwp.rs:375
+msgid "both {old_family} and {family} exist in {folder}: the app uses {family}; move saves over by hand"
+msgstr ""
+
+#: src/ui/dialogs.rs:1141
+msgid "by {author}"
+msgstr ""
+
+#: src/selfinstall.rs:393
+msgid "can't tell where Pogue is"
+msgstr ""
+
+#: src/location.rs:37
+msgid "chosen by you"
+msgstr ""
+
+#: src/export.rs:511
+msgid "copying {file}: {e}"
+msgstr ""
+
+#: src/uwp.rs:694
+msgid "could not remove its registry entries: {e}"
+msgstr ""
+
+#: src/uwp.rs:231
+msgid "could not set up {vid} controllers (WineBus\\Devices\\{vid})"
+msgstr ""
+
+#: src/uwp.rs:320
+msgid "could not unpack the package"
+msgstr ""
+
+#: src/uwp.rs:319
+msgid "could not unpack the package: {e}"
+msgstr ""
+
+#: src/uwp.rs:430
+msgid "couldn't add a launcher: {e}"
+msgstr ""
+
+#: src/ui/mod.rs:755
+msgid "couldn't check {what}"
+msgstr ""
+
+#: src/selfinstall.rs:105
+msgid "couldn't copy Pogue to {folder}: {e}"
+msgstr ""
+
+#: src/wingames.rs:579
+msgid "couldn't copy {file} into the prefix: {e}"
+msgstr ""
+
+#: src/wingames.rs:528
+msgid "couldn't create the Wine prefix {prefix}"
+msgstr ""
+
+#: src/appx.rs:197
+msgid "couldn't create {file}: {e}"
+msgstr ""
+
+#: src/export.rs:149
+msgid "couldn't create {folder}: {e}"
+msgstr ""
+
+#: src/runtime.rs:564
+#: src/runtime.rs:578
+#: src/ui/mod.rs:2037
+#: src/ui/mod.rs:2069
+#: src/ui/windows.rs:974
+msgid "couldn't delete {folder}: {e}"
+msgstr ""
+
+#: src/uwp.rs:410
+msgid "couldn't download the framework package {n}: {detail}"
+msgstr ""
+
+#: src/play.rs:358
+msgid "couldn't find Pogue's own program file"
+msgstr ""
+
+#: src/appx.rs:232
+msgid "couldn't finish the package: {e}"
+msgstr ""
+
+#: src/iso.rs:666
+msgid "couldn't make drive D: for the disc: {e}"
+msgstr ""
+
+#: src/iso.rs:241
+msgid "couldn't make the CD drive D: {e}"
+msgstr ""
+
+#: src/disc/mod.rs:349
+#: src/disc/mod.rs:353
+msgid "couldn't make {folder}: {e}"
+msgstr ""
+
+#: src/runtime.rs:492
+msgid "couldn't move the old runner aside: {e}"
+msgstr ""
+
+#: src/install.rs:481
+msgid "couldn't move the saves of {name} {slot}: {e}"
+msgstr ""
+
+#: src/install.rs:473
+msgid "couldn't move {file}: {e}"
+msgstr ""
+
+#: src/uwp.rs:453
+msgid "couldn't move {from} to {to}: {e}"
+msgstr ""
+
+#: src/ui/mod.rs:1447
+msgid "couldn't move {versions}"
+msgstr ""
+
+#: src/iso.rs:90
+msgid "couldn't open the ISO: {why}"
+msgstr ""
+
+#: src/iso.rs:112
+msgid "couldn't open the ISO: {why}. Installing udisks2 (or 7-Zip) helps."
+msgstr ""
+
+#: src/iso.rs:50
+msgid "couldn't open the disc image: {why}"
+msgstr ""
+
+#: src/disc/mod.rs:181
+msgid "couldn't open {file}: {e}"
+msgstr ""
+
+#: src/appx.rs:212
+#: src/appx.rs:218
+msgid "couldn't pack {file}: {e}"
+msgstr ""
+
+#: src/runtime.rs:496
+msgid "couldn't put the new runner in place: {e}"
+msgstr ""
+
+#: src/github.rs:51
+#: src/github.rs:64
+msgid "couldn't reach GitHub ({repo}): {e}"
+msgstr ""
+
+#: src/iso.rs:227
+msgid "couldn't read its disc: {e}"
+msgstr ""
+
+#: src/uwp.rs:624
+msgid "couldn't read the apps: {e}"
+msgstr ""
+
+#: src/appx.rs:179
+#: src/appx.rs:202
+#: src/appx.rs:225
+#: src/disc/mod.rs:72
+#: src/export.rs:760
+msgid "couldn't read {file}: {e}"
+msgstr ""
+
+#: src/uwp.rs:644
+msgid "couldn't remove {file}: {e}"
+msgstr ""
+
+#: src/appx.rs:241
+msgid "couldn't rename {file}: {e}"
+msgstr ""
+
+#: src/export.rs:163
+msgid "couldn't rename {folder}: {e}"
+msgstr ""
+
+#: src/dlc.rs:194
+msgid "couldn't run Wine: {e}"
+msgstr ""
+
+#: src/play.rs:708
+msgid "couldn't run bash: {e}"
+msgstr ""
+
+#: src/uwp.rs:156
+#: src/uwp.rs:617
+msgid "couldn't run python3: {e}"
+msgstr ""
+
+#: src/export.rs:418
+msgid "couldn't run the copy's Wine: {e}"
+msgstr ""
+
+#: src/others.rs:747
+msgid "couldn't run {program}: {e}"
+msgstr ""
+
+#: src/settings.rs:204
+msgid "couldn't save the picture: {e}"
+msgstr ""
+
+#: src/wingames.rs:272
+msgid "couldn't save {file}: {e}"
+msgstr ""
+
+#: src/wingames.rs:608
+msgid "couldn't set the Direct3D DLL overrides in the prefix"
+msgstr ""
+
+#: src/play.rs:563
+#: src/wingames.rs:541
+#: src/wingames.rs:1276
+#: src/wingames.rs:1450
+msgid "couldn't start Wine: {e}"
+msgstr ""
+
+#: src/jobs.rs:126
+msgid "couldn't start {command}: {error}"
+msgstr ""
+
+#: src/others.rs:776
+msgid "couldn't start {launcher}: {e}"
+msgstr ""
+
+#: src/play.rs:373
+msgid "couldn't start {title}: {e}"
+msgstr ""
+
+#: src/disc/mod.rs:359
+#: src/disc/mod.rs:360
+#: src/export.rs:432
+msgid "couldn't write {file}: {e}"
+msgstr ""
+
+#: src/ui/dialogs.rs:717
+#: src/ui/sidebar.rs:239
+#: src/ui/sidebar.rs:254
+#: src/ui/sidebar.rs:255
+#: src/ui/windows.rs:933
+msgid "counting…"
+msgstr ""
+
+#: src/github.rs:75
+msgid "download failed: {url}: {e}"
+msgstr ""
+
+#: src/github.rs:87
+msgid "download interrupted: {e}"
+msgstr ""
+
+#: src/ui/dialogs.rs:1191
+msgid "downloading…"
+msgstr ""
+
+#: src/deps.rs:28
+msgid "downloads framework packages"
+msgstr ""
+
+#: src/ui/dialogs.rs:194
+msgid "e.g. a black screen after the intro; it closes when I press Continue"
+msgstr ""
+
+#: src/setup.rs:56
+msgid "framework packages"
+msgstr ""
+
+#: src/uwp.rs:352
+msgid "framework source {folder} not found"
+msgstr ""
+
+#: src/location.rs:35
+msgid "from the Wi-Fi networks around, within {distance}"
+msgstr ""
+
+#: src/location.rs:34
+msgid "from the location service, within {distance}"
+msgstr ""
+
+#: src/location.rs:36
+msgid "from your internet address, within {distance}"
+msgstr ""
+
+#: src/deps.rs:32
+msgid "games draw with Vulkan (through DXVK and vkd3d-proton)"
+msgstr ""
+
+#: src/ui/sidebar.rs:414
+msgid "in your Steam library"
+msgstr ""
+
+#: src/disc/udf.rs:307
+msgid "it has no UDF anchor"
+msgstr ""
+
+#: src/disc/iso9660.rs:22
+msgid "it holds neither a UDF nor an ISO 9660 file system"
+msgstr ""
+
+#: src/ui/mod.rs:1772
+msgid "its AppxBundleManifest.xml has no package identity"
+msgstr ""
+
+#: src/ui/mod.rs:1776
+msgid "its AppxManifest.xml has no package identity"
+msgstr ""
+
+#: src/ui/mod.rs:1770
+msgid "its MicrosoftGame.config names no game"
+msgstr ""
+
+#: src/disc/mod.rs:332
+msgid "its UDF file system couldn't be read ({e})"
+msgstr ""
+
+#: src/disc/mod.rs:331
+msgid "its UDF file system is empty"
+msgstr ""
+
+#: src/install.rs:72
+msgid "its WMAppManifest.xml names no app"
+msgstr ""
+
+#: src/iso.rs:204
+msgid "its disc image {file} isn't there any more"
+msgstr ""
+
+#: src/disc/udf.rs:419
+msgid "its file set descriptor isn't where the volume says"
+msgstr ""
+
+#: src/disc/udf.rs:352
+msgid "its logical blocks are {bs} bytes"
+msgstr ""
+
+#: src/disc/udf.rs:408
+msgid "its metadata file is kept inline"
+msgstr ""
+
+#: src/disc/udf.rs:363
+msgid "its partition maps run past their descriptor"
+msgstr ""
+
+#: src/ui/windows.rs:690
+msgid "its setup disks"
+msgstr ""
+
+#: src/disc/udf.rs:381
+msgid "its sparing tables can't be read"
+msgstr ""
+
+#: src/disc/udf.rs:447
+msgid "its virtual allocation table can't be found"
+msgstr ""
+
+#: src/disc/udf.rs:342
+msgid "its volume descriptors have no logical volume or partition"
+msgstr ""
+
+#: src/knownapps.rs:204
+msgid "knownapps.json doesn't read: {e}"
+msgstr ""
+
+#: src/knownapps.rs:206
+msgid "knownapps.json is format {format}, newer than this Pogue reads"
+msgstr ""
+
+#: src/assoc.rs:71
+msgid "link"
+msgstr ""
+
+#: src/disc/udf.rs:161
+msgid "metadata block {block} is past the metadata file's end"
+msgstr ""
+
+#: src/deps.rs:34
+msgid "mounts ISO images rather than unpacking them first"
+msgstr ""
+
+#: src/disc/udf.rs:407
+msgid "neither its metadata file nor that file's mirror can be read"
+msgstr ""
+
+#: src/ui/sidebar.rs:256
+#: src/util.rs:44
+msgid "never"
+msgstr ""
+
+#: src/ui/sidebar.rs:240
+msgid "never here"
+msgstr ""
+
+#: src/util.rs:36
+msgid "never played"
+msgstr ""
+
+#: src/steam.rs:245
+msgid "no Steam user found (only the native Steam is supported, not the Flatpak)"
+msgstr ""
+
+#: src/play.rs:647
+msgid "no Wine in {folder}"
+msgstr ""
+
+#: src/bundle.rs:565
+#: src/wingames.rs:1040
+#: src/wingames.rs:1065
+#: src/wingames.rs:1102
+msgid "no menu launcher: {e}"
+msgstr ""
+
+#: src/dlc.rs:201
+#: src/uwp.rs:160
+msgid "no message"
+msgstr ""
+
+#: src/ui/windows.rs:502
+msgid "none of the games could be added"
+msgstr ""
+
+#: src/ui/sidebar.rs:255
+msgid "none yet"
+msgstr ""
+
+#: src/uwp.rs:324
+#: src/uwp.rs:657
+msgid "not a package name: '{name}'"
+msgstr ""
+
+#: src/uwp.rs:519
+#: src/uwp.rs:757
+msgid "not a package or slot name: {name} {slot}"
+msgstr ""
+
+#: src/iso.rs:125
+msgid "not enough free space in {folder} to unpack it"
+msgstr ""
+
+#: src/ui/dialogs.rs:1155
+#: src/ui/dialogs.rs:1210
+msgid "not installed"
+msgstr ""
+
+#: src/others.rs:765
+msgid "nothing starts it"
+msgstr ""
+
+#: src/others.rs:745
+msgid "nothing to run"
+msgstr ""
+
+#: src/bundle.rs:573
+msgid "nothing was added"
+msgstr ""
+
+#: src/ui/tutorial.rs:124
+msgid "or"
+msgstr ""
+
+#: src/disc/udf.rs:111
+msgid "partition {num} isn't described on the disc"
+msgstr ""
+
+#: src/export.rs:584
+msgid "reading {file}: {e}"
+msgstr ""
+
+#: src/deps.rs:26
+msgid "reads games' settings files before they start"
+msgstr ""
+
+#: src/export.rs:417
+msgid "registering {name} in the copy failed (regedit: {s})"
+msgstr ""
+
+#: src/ui/sidebar.rs:259
+msgid "shared"
+msgstr ""
+
+#: src/deps.rs:30
+msgid "tar and coreutils"
+msgstr ""
+
+#: src/dlc.rs:206
+msgid "the Store's add-on list couldn't be read: {e}"
+msgstr ""
+
+#: src/deps.rs:32
+msgid "the Vulkan loader"
+msgstr ""
+
+#: src/export.rs:203
+msgid "the app's executable isn't known"
+msgstr ""
+
+#: src/export.rs:202
+msgid "the app's package family isn't known"
+msgstr ""
+
+#: src/selfinstall.rs:400
+msgid "the download doesn't match its checksum"
+msgstr ""
+
+#: src/runtime.rs:451
+msgid "the download of {file} is damaged (its SHA-256 doesn't match the release's): try again"
+msgstr ""
+
+#: src/appx.rs:174
+msgid "the folder it was set up from isn't known"
+msgstr ""
+
+#: src/ui/mod.rs:1649
+msgid "the folder you chose"
+msgstr ""
+
+#: src/dlc.rs:184
+msgid "the game's program isn't in its package"
+msgstr ""
+
+#: src/disc/mod.rs:233
+msgid "the image ends early (at byte {pos}): {e}"
+msgstr ""
+
+#: src/disc/mod.rs:216
+msgid "the image ends early (at sector {lba}): {e}"
+msgstr ""
+
+#: src/disc/udf.rs:435
+msgid "the image is blank"
+msgstr ""
+
+#: src/disc/mod.rs:77
+msgid "the image {file} describes isn't beside it"
+msgstr ""
+
+#: src/iso.rs:697
+#: src/wingames.rs:941
+msgid "the installer didn't run to the end (exit status {rc}); its notice's Output button shows what it said"
+msgstr ""
+
+#: src/iso.rs:699
+#: src/wingames.rs:944
+msgid "the installer exited with status {rc}"
+msgstr ""
+
+#: src/jobs.rs:258
+#: src/jobs.rs:281
+msgid "the job stopped unexpectedly (a bug in Pogue)"
+msgstr ""
+
+#: src/wingames.rs:852
+msgid "the new folder {folder}"
+msgstr ""
+
+#: src/iso.rs:550
+msgid "the new folder {name}"
+msgstr ""
+
+#: src/uwp.rs:525
+msgid "the package folder of {name} {slot} is gone: {folder}"
+msgstr ""
+
+#: src/install.rs:78
+msgid "the package's manifest has no identity"
+msgstr ""
+
+#: src/uwp.rs:173
+msgid "the package's manifest names no app"
+msgstr ""
+
+#: src/selfinstall.rs:389
+#: src/selfinstall.rs:390
+msgid "the release has no binary"
+msgstr ""
+
+#: src/selfinstall.rs:391
+msgid "the release has no checksum"
+msgstr ""
+
+#: src/runtime.rs:439
+msgid "the runner's checksum file is unreadable"
+msgstr ""
+
+#: src/iso.rs:539
+#: src/wingames.rs:843
+msgid "the shortcut \"{name}\""
+msgstr ""
+
+#: src/iso.rs:325
+msgid "there is no package and no installer program on this disc"
+msgstr ""
+
+#: src/appx.rs:176
+msgid "there's no AppxManifest.xml in {folder}"
+msgstr ""
+
+#: src/bundle.rs:276
+msgid "there's only {free} free where the bundle goes ({size} of games to pack)"
+msgstr ""
+
+#: src/ui/mod.rs:744
+msgid "this Pogue can't update itself (a build of your own, or a folder it can't write to)"
+msgstr ""
+
+#: src/dlc.rs:180
+msgid "this runner can't list add-ons yet: update it to the newest wine-pogue"
+msgstr ""
+
+#: src/util.rs:48
+msgid "today"
+msgstr ""
+
+#: src/disc/udf.rs:211
+msgid "too many indirect entries"
+msgstr ""
+
+#: src/iso.rs:68
+msgid "udisks set up a loop device but couldn't mount it"
+msgstr ""
+
+#: src/iso.rs:78
+msgid "udisksctl isn't installed"
+msgstr ""
+
+#: src/iso.rs:72
+msgid "udisksctl said: {text}"
+msgstr ""
+
+#: src/wingames.rs:926
+msgid "umu-run isn't installed"
+msgstr ""
+
+#: src/wingames.rs:1351
+msgid "umu-run isn't installed (it comes with Lutris, or as the umu-launcher package)"
+msgstr ""
+
+#: src/util.rs:34
+msgid "under a minute"
+msgstr ""
+
+#: src/github.rs:53
+#: src/github.rs:66
+msgid "unexpected answer from GitHub: {e}"
+msgstr ""
+
+#: src/deps.rs:30
+msgid "unpack and check downloads"
+msgstr ""
+
+#: src/deps.rs:29
+msgid "unpacks the wine-pogue runners"
+msgstr ""
+
+#: src/selfinstall.rs:392
+msgid "unreadable checksum"
+msgstr ""
+
+#: src/appx.rs:192
+msgid "up to {size} is needed and {folder} has {free} free"
+msgstr ""
+
+#: src/uwp.rs:626
+msgid "uwptool.py apps-json printed something unexpected: {e}"
+msgstr ""
+
+#: src/uwp.rs:160
+msgid "uwptool.py {what} failed: {message}"
+msgstr ""
+
+#: src/ui/mod.rs:2091
+msgid "version {slot} is removed"
+msgstr ""
+
+#: src/disc/udf.rs:140
+msgid "virtual block {v} isn't in the allocation table"
+msgstr ""
+
+#: src/wingames.rs:1135
+msgid "warning: its display driver couldn't be downloaded"
+msgstr ""
+
+#: src/wingames.rs:1089
+msgid "warning: its display driver couldn't be downloaded: it starts with Windows' VGA driver"
+msgstr ""
+
+#: src/setup.rs:45
+msgid "warning: not every Windows 3.x runtime could be downloaded"
+msgstr ""
+
+#: src/setup.rs:55
+msgid "warning: not every framework package could be downloaded"
+msgstr ""
+
+#: src/ui/bundle.rs:105
+#: src/ui/windows.rs:254
+#: src/ui/windows.rs:436
+msgid "wine-pogue is still being set up: this works once it's ready."
+msgstr ""
+
+#: src/ui/mod.rs:777
+msgid "wine-pogue is up to date with your build: games start on it from now on"
+msgstr ""
+
+#: src/export.rs:120
+#: src/run_mode.rs:110
+msgid "wine-pogue isn't installed"
+msgstr ""
+
+#: src/uwp.rs:288
+msgid "wine-pogue isn't installed yet"
+msgstr ""
+
+#: src/ui/mod.rs:837
+msgid "wine-pogue isn't installed yet, and {e}."
+msgstr ""
+
+#: src/ui/library.rs:127
+msgid "wine-pogue isn't installed yet."
+msgstr ""
+
+#: src/wingames.rs:645
+msgid "wine-pogue isn't installed yet: it is, once Pogue has set it up"
+msgstr ""
+
+#: src/setup.rs:29
+msgid "wine-pogue isn't installed yet: open Pogue once to set it up"
+msgstr ""
+
+#: src/wingames.rs:517
+msgid "wine-pogue isn't installed yet: open Pogue once to set it up."
+msgstr ""
+
+#: src/wingames.rs:1219
+#: src/wingames.rs:1338
+msgid "wine-pogue isn't installed: open Pogue once to set it up"
+msgstr ""
+
+#: src/play.rs:643
+msgid "wine-pogue isn't installed: open Pogue once, it downloads the runner"
+msgstr ""
+
+#: src/ui/dialogs.rs:1094
+msgid "wine-pogue not installed"
+msgstr ""
+
+#: src/wingames.rs:28
+msgid "wine-pogue's Wine"
+msgstr ""
+
+#: src/ui/windows.rs:160
+msgid "wine-pogue's Wine comes with Pogue, with DXVK and vkd3d-proton for Direct3D 10 to 12. Proton (through umu-run, which Lutris has) suits some games better; it downloads itself the first time."
+msgstr ""
+
+#: src/deps.rs:27
+msgid "wine-pogue's helper reads packages with it"
+msgstr ""
+
+#: src/ui/dialogs.rs:1155
+msgid "wine-pogue: {version} ({folder})"
+msgstr ""
+
+#: src/runtime.rs:438
+msgid "wine-{tag} has no checksum for {file}"
+msgstr ""
+
+#: src/runtime.rs:436
+#: src/runtime.rs:437
+msgid "wine-{tag} has no {file}"
+msgstr ""
+
+#: src/ui/mod.rs:924
+msgid "wine-{tag} is installed: games start on it from now on"
+msgstr ""
+
+#: src/ui/mod.rs:822
+msgid "wine-{version} has no {file} to download."
+msgstr ""
+
+#: src/ui/mod.rs:749
+msgid "wine-{version} is available"
+msgstr ""
+
+#: src/ui/mod.rs:830
+msgid "wine-{version} is available."
+msgstr ""
+
+#: src/ui/mod.rs:748
+msgid "wine-{version} is being installed"
+msgstr ""
+
+#: src/util.rs:49
+msgid "yesterday"
+msgstr ""
+
+#: src/ui/windows.rs:889
+msgid "your choice"
+msgstr ""
+
+#: src/ui/mod.rs:750
+msgid "your own wine-pogue folder is in use"
+msgstr ""
+
+#: src/guestsetup.rs:551
+msgid "{archive} has no {file}: {error}"
+msgstr ""
+
+#: src/ui/sidebar.rs:440
+msgid "{capability}: a restricted capability, which Windows only grants apps the Store allows"
+msgstr ""
+
+#: src/ui/dialogs.rs:804
+msgid "{description} (your desktop opens this already)"
+msgstr ""
+
+#: src/updates.rs:115
+msgid "{error} (the game starts anyway)"
+msgstr ""
+
+#: src/uwp.rs:330
+msgid "{exe} (from AppxManifest.xml) not found in {folder}"
+msgstr ""
+
+#: src/ui/dialogs.rs:751
+msgid "{extension} files"
+msgstr ""
+
+#: src/ui/mod.rs:2547
+msgid "{e}. Choose another folder in Settings, or the downloaded runners."
+msgstr ""
+
+#: src/guestsetup.rs:431
+msgid "{file} can't be opened"
+msgstr ""
+
+#: src/appx.rs:478
+msgid "{file} changed while being packed"
+msgstr ""
+
+#: src/wingames.rs:1014
+#: src/wingames.rs:1052
+msgid "{file} doesn't exist"
+msgstr ""
+
+#: src/runtime.rs:465
+msgid "{file} doesn't hold one folder"
+msgstr ""
+
+#: src/appx.rs:482
+msgid "{file} grew past 4 GB when compressed"
+msgstr ""
+
+#: src/play.rs:710
+msgid "{file} has an error: {e}"
+msgstr ""
+
+#: src/install.rs:87
+msgid "{file} has no AppxManifest.xml: is it a UWP package?"
+msgstr ""
+
+#: src/guestsetup.rs:443
+#: src/guestsetup.rs:541
+msgid "{file} has no SYSTEM.INI"
+msgstr ""
+
+#: src/ui/bundle.rs:53
+msgid "{file} has no games in it."
+msgstr ""
+
+#: src/wingames.rs:679
+msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings), or choose Proton (umu-run)."
+msgstr ""
+
+#: src/wingames.rs:671
+msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
+msgstr ""
+
+#: src/wingames.rs:674
+msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
+msgstr ""
+
+#: src/install.rs:441
+msgid "{file} is a framework package: imported, for the apps that need it"
+msgstr ""
+
+#: src/uwp.rs:297
+msgid "{file} is a framework package: importing it"
+msgstr ""
+
+#: src/disc/mod.rs:87
+msgid "{file} isn't a CD, DVD or Blu-ray image Pogue can read"
+msgstr ""
+
+#: src/bundle.rs:374
+msgid "{file} isn't a Pogue bundle"
+msgstr ""
+
+#: src/bundle.rs:376
+msgid "{file} isn't a Pogue bundle (it has no {manifest})"
+msgstr ""
+
+#: src/guestsetup.rs:274
+msgid "{file} isn't a floppy disk image Pogue can read"
+msgstr ""
+
+#: src/settings.rs:197
+#: src/wingames.rs:384
+msgid "{file} isn't a picture Pogue can read: {e}"
+msgstr ""
+
+#: src/install.rs:66
+msgid "{file} isn't a readable package file"
+msgstr ""
+
+#: src/runtime.rs:467
+msgid "{file} isn't a wine-pogue runner (no bin/wine or share/wine/uwp/uwptool.py)"
+msgstr ""
+
+#: src/wingames.rs:1232
+msgid "{file} isn't there any more: was it moved?"
+msgstr ""
+
+#: src/wingames.rs:1332
+msgid "{file} isn't there any more: was the game moved or uninstalled?"
+msgstr ""
+
+#: src/disc/mod.rs:74
+msgid "{file} names no data track that's here"
+msgstr ""
+
+#: src/uwp.rs:309
+msgid "{file} names no package"
+msgstr ""
+
+#: src/bundle.rs:381
+msgid "{file} was made by a newer Pogue ({version}): update Pogue to open it"
+msgstr ""
+
+#: src/bundle.rs:379
+msgid "{file}'s {manifest} can't be read: {e}"
+msgstr ""
+
+#: src/export.rs:131
+msgid "{folder} already exists: choose another folder, or move it away first"
+msgstr ""
+
+#: src/runtime.rs:352
+msgid "{folder} has no build yet (build/wine-root): run scripts/build-wine.sh and scripts/build-dxvk.sh"
+msgstr ""
+
+#: src/ui/mod.rs:1726
+msgid "{folder} holds the files of {version}, which boots from its whole hard disk as an image (a .img file, as DOSBox-X's IMGMAKE makes), not from a folder: add the disk image instead."
+msgstr ""
+
+#: src/uwp.rs:496
+msgid "{folder} is a folder, not a link to {to}: move one aside"
+msgstr ""
+
+#: src/uwp.rs:670
+msgid "{folder} is a link, not wine-pogue's folder of links: not touching it"
+msgstr ""
+
+#: src/runtime.rs:356
+msgid "{folder} is neither a wine-pogue runner (bin/wine, share/wine/uwp) nor a wine-pogue checkout (scripts/make-runner.sh)"
+msgstr ""
+
+#: src/uwp.rs:717
+msgid "{folder} is not in the prefix's users folder"
+msgstr ""
+
+#: src/uwp.rs:674
+msgid "{folder} is not in the prefix's {dir} folder"
+msgstr ""
+
+#: src/uwp.rs:341
+msgid "{folder} was made by another Wine: wine-pogue's Wine upgrades it on first use, so the tool that made it may not run it properly afterwards"
+msgstr ""
+
+#: src/run_mode.rs:49
+msgid "{game} isn't installed"
+msgstr ""
+
+#: src/run_mode.rs:117
+msgid "{game} isn't set up"
+msgstr ""
+
+#: src/util.rs:30
+msgid "{h} h {m} min"
+msgstr ""
+
+#: src/ui/sidebar.rs:620
+msgid "{id} (click to copy)"
+msgstr ""
+
+#: src/wingames.rs:1123
+msgid "{id} isn't in the library"
+msgstr ""
+
+#: src/ui/windows.rs:1153
+msgid "{key} (default)"
+msgstr ""
+
+#: src/ui/bundle.rs:92
+msgid "{kind}, {size}"
+msgstr ""
+
+#: src/ui/bundle.rs:90
+#: src/ui/bundle.rs:91
+msgid "{kind}, {size}, into {folder}"
+msgstr ""
+
+#: src/ui/bundle.rs:87
+msgid "{kind}, {size}: set up here already"
+msgstr ""
+
+#: src/ui/windows.rs:504
+msgid "{k} of {n} game is in the library: {games} (the output says why not the rest)"
+msgid_plural "{k} of {n} games are in the library: {games} (the output says why not the rest)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/others.rs:832
+msgid "{launcher} couldn't start it (exit status {rc}): its output is in the log"
+msgstr ""
+
+#: src/others.rs:834
+msgid "{launcher} didn't start it, or it closed at once"
+msgstr ""
+
+#: src/ui/sidebar.rs:230
+msgid "{link}: plays it from a link, a shortcut or a terminal. Click to copy the link."
+msgstr ""
+
+#: src/ui/windows.rs:705
+msgid "{m} MB"
+msgstr ""
+
+#: src/util.rs:32
+msgid "{m} min"
+msgstr ""
+
+#: src/ui/dialogs.rs:645
+msgid "{name} (a Windows game, from {how})"
+msgstr ""
+
+#: src/ui/windows.rs:849
+msgid "{name} (from {how})"
+msgstr ""
+
+#: src/run_mode.rs:85
+msgid "{name} didn't start"
+msgstr ""
+
+#: src/uwp.rs:522
+#: src/uwp.rs:761
+msgid "{name} has no version slot {slot}"
+msgstr ""
+
+#: src/disc/fat.rs:347
+msgid "{name} is a folder"
+msgstr ""
+
+#: src/ui/mod.rs:1832
+msgid "{name} is a framework package (a runtime apps depend on), not an app: importing it, so the apps that need it find it."
+msgstr ""
+
+#: src/ui/mod.rs:1863
+msgid "{name} is at version {slot}"
+msgstr ""
+
+#: src/uwp.rs:663
+msgid "{name} is not set up"
+msgstr ""
+
+#: src/play.rs:650
+msgid "{name} is not set up in {folder}"
+msgstr ""
+
+#: src/install.rs:453
+msgid "{name} is set up"
+msgstr ""
+
+#: src/disc/fat.rs:343
+msgid "{name} isn't a DOS file name (8.3)"
+msgstr ""
+
+#: src/ui/mod.rs:1755
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr ""
+
+#: src/uwp.rs:421
+msgid "{name} needs the framework package {n} (version {v} or later), which isn't imported: copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it"
+msgstr ""
+
+#: src/ui/mod.rs:1442
+msgid "{name} {slot} stays as it was: {e}"
+msgstr ""
+
+#: src/ui/dialogs.rs:641
+msgid "{name} {version} (from {how})"
+msgstr ""
+
+#: src/ui/dialogs.rs:511
+msgid "{name} {version} — another version of {title}"
+msgstr ""
+
+#: src/ui/mod.rs:1765
+msgid "{name}: {message}"
+msgstr ""
+
+#: src/ui/dialogs.rs:745
+msgid "{new} instead of {owner}"
+msgstr ""
+
+#: src/util.rs:18
+msgid "{n} B"
+msgstr ""
+
+#: src/util.rs:21
+msgid "{n} GB"
+msgstr ""
+
+#: src/util.rs:19
+msgid "{n} KB"
+msgstr ""
+
+#: src/util.rs:20
+msgid "{n} MB"
+msgstr ""
+
+#: src/util.rs:22
+msgid "{n} TB"
+msgstr ""
+
+#: src/util.rs:50
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/wingames.rs:1083
+msgid "{n} file copied"
+msgid_plural "{n} files copied"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/mod.rs:2107
+msgid "{n} found"
+msgid_plural "{n} found"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/windows.rs:503
+msgid "{n} game is in the library: {games}"
+msgid_plural "{n} games are in the library: {games}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/bundle.rs:575
+msgid "{n} game is in the library: {titles}"
+msgid_plural "{n} games are in the library: {titles}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/library.rs:413
+msgid "{n} game picked"
+msgid_plural "{n} games picked"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/bundle.rs:273
+msgid "{n} game, {size}"
+msgid_plural "{n} games, {size}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/location.rs:32
+msgid "{n} km"
+msgstr ""
+
+#: src/location.rs:32
+msgid "{n} m"
+msgstr ""
+
+#: src/ui/sidebar.rs:569
+msgid "{on} of {n} free add-on on"
+msgid_plural "{on} of {n} free add-ons on"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/iso.rs:213
+msgid "{other} is using the CD drive: close it first"
+msgstr ""
+
+#: src/ui/mod.rs:1818
+msgid "{path} doesn't exist."
+msgstr ""
+
+#: src/ui/dialogs.rs:1146
+#: src/ui/dialogs.rs:1152
+msgid "{product} on GitHub"
+msgstr ""
+
+#: src/iso.rs:631
+msgid "{program} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings) and try again."
+msgstr ""
+
+#: src/play.rs:660
+msgid "{program}, chosen in {title}'s Options to start instead of {exe}, isn't in its package any more"
+msgstr ""
+
+#: src/github.rs:55
+msgid "{repo} has no releases"
+msgstr ""
+
+#: src/ui/sidebar.rs:502
+msgid "{runner} (not downloaded)"
+msgstr ""
+
+#: src/runtime.rs:432
+#: src/runtime.rs:485
+msgid "{runner} {tag} is installed"
+msgstr ""
+
+#: src/ui/dialogs.rs:751
+msgid "{scheme}// links"
+msgstr ""
+
+#: src/export.rs:144
+msgid "{size} is needed and {folder} has {free} free"
+msgstr ""
+
+#: src/uwp.rs:764
+msgid "{slot} is the version of {name} set up now: switch to another one first, or remove the app"
+msgstr ""
+
+#: src/ui/windows.rs:1370
+msgid "{text} (found beside the game)"
+msgstr ""
+
+#: src/ui/sidebar.rs:617
+msgid "{title} (a bundle of {n})"
+msgid_plural "{title} (a bundle of {n})"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/windows.rs:900
+msgid "{title} belongs to {launcher}: it's uninstalled there, and leaves this library by itself once it is."
+msgstr ""
+
+#: src/wingames.rs:1235
+msgid "{title} boots from a hard disk image only"
+msgstr ""
+
+#: src/appx.rs:172
+#: src/export.rs:200
+msgid "{title} can't be read: {e}"
+msgstr ""
+
+#: src/ui/mod.rs:1384
+msgid "{title} crashed."
+msgstr ""
+
+#: src/run_mode.rs:125
+msgid "{title} crashed. The backtrace and log below help when reporting it."
+msgstr ""
+
+#: src/run_mode.rs:70
+#: src/run_mode.rs:134
+msgid "{title} didn't run"
+msgstr ""
+
+#: src/ui/mod.rs:1385
+msgid "{title} didn't start: {e}."
+msgstr ""
+
+#: src/bundle.rs:514
+msgid "{title} has no folder in the bundle"
+msgstr ""
+
+#: src/play.rs:653
+msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it: download the standard runner in Settings"
+msgstr ""
+
+#: src/bundle.rs:208
+msgid "{title} is a whole Windows installation, which a bundle can't carry yet."
+msgstr ""
+
+#: src/play.rs:414
+msgid "{title} is already running (process {pid})"
+msgstr ""
+
+#: src/bundle.rs:574
+#: src/wingames.rs:1044
+#: src/wingames.rs:1069
+msgid "{title} is in the library"
+msgstr ""
+
+#: src/ui/windows.rs:622
+msgid "{title} is in the library already."
+msgstr ""
+
+#: src/wingames.rs:1106
+msgid "{title} is in the library: start it to install Windows"
+msgstr ""
+
+#: src/ui/mod.rs:637
+msgid "{title} is installed."
+msgstr ""
+
+#: src/ui/mod.rs:2056
+#: src/ui/mod.rs:2077
+#: src/ui/windows.rs:976
+msgid "{title} is removed"
+msgstr ""
+
+#: src/export.rs:117
+#: src/ui/mod.rs:2032
+#: src/ui/mod.rs:2063
+msgid "{title} is running: close it first"
+msgstr ""
+
+#: src/wingames.rs:1126
+msgid "{title} is running: shut it down first"
+msgstr ""
+
+#: src/ui/dialogs.rs:476
+msgid "{title} is set up already (version {version})."
+msgstr ""
+
+#: src/ui/dialogs.rs:477
+msgid "{title} is set up already, in {n} version."
+msgid_plural "{title} is set up already, in {n} versions."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/bundle.rs:473
+msgid "{title} is set up here already: left as it is"
+msgstr ""
+
+#: src/ui/mod.rs:2013
+#: src/ui/windows.rs:956
+msgid "{title} is still in Steam: {e}"
+msgstr ""
+
+#: src/wingames.rs:1149
+msgid "{title} is tuned for Pogue"
+msgstr ""
+
+#: src/wingames.rs:1050
+#: src/wingames.rs:1076
+#: src/wingames.rs:1077
+#: src/wingames.rs:1124
+#: src/wingames.rs:1139
+#: src/wingames.rs:1217
+msgid "{title} isn't a Windows installation"
+msgstr ""
+
+#: src/bundle.rs:206
+msgid "{title} isn't set up any more"
+msgstr ""
+
+#: src/bundle.rs:542
+msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"
+msgstr ""
+
+#: src/ui/dialogs.rs:395
+msgid "{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them."
+msgid_plural "{title} show web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/dialogs.rs:400
+msgid "{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them. It is a download of its own, about 210 MB more."
+msgid_plural "{title} show web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them. It is a download of its own, about 210 MB more."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/run_mode.rs:68
+#: src/run_mode.rs:129
+msgid "{title} stopped after {n} second with exit status {status}."
+msgid_plural "{title} stopped after {n} seconds with exit status {status}."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/mod.rs:1386
+msgid "{title} stopped with exit status {status}."
+msgstr ""
+
+#: src/ui/mod.rs:639
+msgid "{title} {version} is installed."
+msgstr ""
+
+#: src/bundle.rs:515
+msgid "{title}'s folder isn't in the bundle"
+msgstr ""
+
+#: src/bundle.rs:245
+msgid "{title}'s package folder ({folder}) has no AppxManifest.xml"
+msgstr ""
+
+#: src/bundle.rs:547
+msgid "{title}'s program isn't in the bundle ({file})"
+msgstr ""
+
+#: src/bundle.rs:211
+msgid "{title}'s program, {file}, isn't there"
+msgstr ""
+
+#: src/bundle.rs:510
+msgid "{title}'s settings aren't in the bundle"
+msgstr ""
+
+#: src/bundle.rs:511
+msgid "{title}'s settings can't be read: {e}"
+msgstr ""
+
+#: src/ui/mod.rs:681
+msgid "{title}: done"
+msgstr ""
+
+#: src/ui/mod.rs:1255
+msgid "{title}: {e}"
+msgstr ""
+
+#: src/iso.rs:108
+msgid "{tool} failed (exit status {rc})"
+msgstr ""
+
+#: src/ui/sidebar.rs:188
+msgid "{version} (folder missing)"
+msgstr ""
+
+#: src/ui/mod.rs:752
+msgid "{version} is the newest"
+msgstr ""
+
+#: src/ui/mod.rs:2554
+msgid "{what} ({why})"
+msgstr ""
+
+#: src/jobs.rs:164
+msgid "{what} failed (exit status {status})"
+msgstr ""
+
+#: src/jobs.rs:164
+msgid "{what} failed: {reason}"
+msgstr ""
+
+#: src/ui/windows.rs:1277
+msgid "{z}×"
+msgstr ""
+
+#: src/ui/welcome.rs:159
+msgid "· in the background"
+msgstr ""
+
+#: src/ui/game_menu.rs:96
+#: src/ui/sidebar.rs:141
+msgid "■  Force quit"
+msgstr ""
+
+#: src/ui/game_menu.rs:102
+#: src/ui/sidebar.rs:143
+msgid "■  Stop"
+msgstr ""
+
+#: src/ui/game_menu.rs:108
+#: src/ui/sidebar.rs:145
+msgid "▶  Play"
+msgstr ""
+
+#: src/ui/sidebar.rs:483
+msgid "☰ All actions"
+msgstr ""
+
+#: src/ui/sidebar.rs:331
+msgid "⚠ Crash backtrace"
+msgstr ""
+
+#: src/ui/mod.rs:2668
+msgid "⚠ {n} warning: see Output"
+msgid_plural "⚠ {n} warnings: see Output"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/game_menu.rs:87
+#: src/ui/sidebar.rs:165
+msgid "⬈  Focus"
+msgstr ""
+
+#: src/ui/sidebar.rs:321
+msgid "💾 Saves"
+msgstr ""
+
+#: src/ui/sidebar.rs:317
+msgid "📂 Game files"
+msgstr ""
+
+#: src/ui/sidebar.rs:327
+msgid "📄 Last log"
+msgstr ""
+
+#: src/ui/sidebar.rs:344
+msgid "📄 No log yet"
+msgstr ""
+
+#: src/ui/sidebar.rs:335
+msgid "📋 Copy problem report"
+msgstr ""
+
+#: src/ui/sidebar.rs:339
+msgid "📨 Submit last log"
+msgstr ""
+

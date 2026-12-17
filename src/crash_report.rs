@@ -42,8 +42,10 @@ pub fn text(app: &App, wine: &str, log: &Path) -> String {
 const MAX_BODY: usize = 3_800_000;
 
 /// The report's version: 2 adds system, game, files and log_gz to the fields of 1; 3 adds kind and note; 4 adds
-/// custom_title (the name the player gave the game, "" for its own) and program (its program's name, size and SHA-256).
-const REPORT_VERSION: u32 = 4;
+/// custom_title (the name the player gave the game, "" for its own) and program (its program's name, size and SHA-256);
+/// 5 adds machine_id (analytics.rs's, the same one analytics send) and system's device, screens, versions, os_release
+/// and languages.
+const REPORT_VERSION: u32 = 5;
 
 /// Why a report was sent: a crash notice's "Submit Report", or a player sending the last log of a run that went wrong
 /// without one ("Submit the last log to the developer").
@@ -66,6 +68,7 @@ impl Kind {
 fn body(app: &App, wine: &str, report: &str, log: &Path, kind: Kind, note: &str) -> serde_json::Value {
     let mut b = serde_json::json!({
         "report_version": REPORT_VERSION,
+        "machine_id": crate::analytics::machine_id(),
         "kind": kind.as_str(),
         "note": diag::scrub(note.trim()),
         "pogue": crate::selfinstall::VERSION,
@@ -146,7 +149,8 @@ mod tests {
         let b = body(&app, "12.0-rc1-pogue13", &t, &log, Kind::Log, "  black screen after the intro \n");
         assert_eq!(b["wine_pogue"], "12.0-rc1-pogue13");
         assert_eq!(b["report"], t.as_str());
-        assert_eq!(b["report_version"], 4);
+        assert_eq!(b["report_version"], 5);
+        assert_eq!(b["machine_id"].as_str().map(str::len), Some(64));
         assert!(b["custom_title"].is_string() && b["program"].is_null());
         assert_eq!(b["kind"], "log");
         assert_eq!(b["note"], "black screen after the intro");

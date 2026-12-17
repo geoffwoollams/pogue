@@ -29,12 +29,12 @@ impl Location {
 
     /// How it was found, for the settings.
     pub fn how(&self) -> String {
-        let near = |m: f64| if m >= 1000.0 { format!("{:.0} km", m / 1000.0) } else { format!("{m:.0} m") };
+        let near = |m: f64| if m >= 1000.0 { t!("{n} km", n = format!("{:.0}", m / 1000.0)) } else { t!("{n} m", n = format!("{m:.0}")) };
         match self.source.as_str() {
-            "gps" => format!("from the location service, within {}", near(self.accuracy)),
-            "wifi" => format!("from the Wi-Fi networks around, within {}", near(self.accuracy)),
-            "ip" => format!("from your internet address, within {}", near(self.accuracy)),
-            _ => "chosen by you".to_string(),
+            "gps" => t!("from the location service, within {distance}", distance = near(self.accuracy)),
+            "wifi" => t!("from the Wi-Fi networks around, within {distance}", distance = near(self.accuracy)),
+            "ip" => t!("from your internet address, within {distance}", distance = near(self.accuracy)),
+            _ => t!("chosen by you").to_string(),
         }
     }
 }
@@ -90,7 +90,7 @@ fn geoclue() -> Result<(f64, f64, f64, &'static str), String> {
         }
         std::thread::sleep(Duration::from_millis(500));
     };
-    let result = found.ok_or_else(|| "no position in 20 seconds".to_string()).and_then(|at| {
+    let result = found.ok_or_else(|| "no position in 20 seconds".to_string()).and_then(|at| { // not translated: logged
         let l = Proxy::new(&conn, "org.freedesktop.GeoClue2", at.as_str().to_string(), "org.freedesktop.GeoClue2.Location")
             .map_err(e)?;
         let get = |k: &str| l.get_property::<f64>(k).map_err(e);
@@ -136,15 +136,20 @@ fn beacondb() -> Result<(f64, f64, f64, &'static str), String> {
         .map(|(mac, dbm)| serde_json::json!({ "macAddress": mac, "signalStrength": dbm })).collect();
     let body = serde_json::json!({ "considerIp": true, "wifiAccessPoints": aps });
     let v: serde_json::Value = agent().post("https://api.beacondb.net/v1/geolocate").send_json(body)
-        .map_err(|e| format!("beaconDB: {e}"))?.into_json().map_err(|e| format!("beaconDB: {e}"))?;
-    let lat = v["location"]["lat"].as_f64().ok_or("beaconDB gave no position")?;
-    let lon = v["location"]["lng"].as_f64().ok_or("beaconDB gave no position")?;
+        .map_err(|e| format!("beaconDB: {e}"))?.into_json().map_err(|e| format!("beaconDB: {e}"))?; // not translated: a name and the error
+    let lat = v["location"]["lat"].as_f64().ok_or(t!("beaconDB gave no position"))?;
+    let lon = v["location"]["lng"].as_f64().ok_or(t!("beaconDB gave no position"))?;
     let accuracy = v["accuracy"].as_f64().unwrap_or(25000.0);
     Ok((lat, lon, accuracy, if v["fallback"].is_string() { "ip" } else { "wifi" }))
 }
 
 /// The language place names are wanted in ("en" from LANG=en_NZ.UTF-8).
 fn language() -> String {
+    // Pogue's language (Settings), else the system's
+    let shown = crate::i18n::current().code;
+    if shown != "en" && shown != "en-x-pirate" {
+        return shown.to_string();
+    }
     std::env::var("LANGUAGE").ok().and_then(|l| l.split(':').next().map(str::to_string))
         .or_else(|| std::env::var("LC_ALL").ok()).or_else(|| std::env::var("LANG").ok())
         .map(|l| l.split(['.', '@']).next().unwrap_or("").replace('_', "-"))
@@ -169,7 +174,7 @@ pub fn place_name(lat: f64, lon: f64) -> Result<String, String> {
         .query("format", "jsonv2").query("lat", &format!("{lat:.5}")).query("lon", &format!("{lon:.5}"))
         .query("zoom", "10").query("addressdetails", "1").query("accept-language", &language())
         .call().map_err(|e| e.to_string())?.into_json().map_err(|e| e.to_string())?;
-    short_name(&v).ok_or_else(|| "no place there".to_string())
+    short_name(&v).ok_or_else(|| "no place there".to_string()) // not translated: never shown (the position is, instead)
 }
 
 /// Places by name, from OpenStreetMap (as the player chooses one: at most a search a second, as it asks).

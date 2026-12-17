@@ -124,12 +124,12 @@ impl Gui {
             if !self.rt.installed() && self.apps.is_empty() {
                 // while it downloads, the Updating popup says so
                 if self.runtime_job.is_none() {
-                    ui.centered_and_justified(|ui| ui.label(egui::RichText::new("wine-pogue isn't installed yet.").size(16.0)));
+                    ui.centered_and_justified(|ui| ui.label(egui::RichText::new(t!("wine-pogue isn't installed yet.")).size(16.0)));
                 }
                 return;
             }
             if let Some(e) = &self.apps_error {
-                ui.colored_label(super::theme::red(ui), format!("Couldn't read the library: {e}"));
+                ui.colored_label(super::theme::red(ui), t!("Couldn't read the library: {e}", e));
             }
             let apps: Vec<App> = self.visible_apps().into_iter().cloned().collect();
             if apps.is_empty() {
@@ -177,31 +177,31 @@ impl Gui {
     fn empty_state(&mut self, ui: &mut egui::Ui) {
         ui.vertical_centered(|ui| {
             ui.add_space(80.0);
-            ui.label(egui::RichText::new("No games yet").size(22.0).title());
-            ui.label("Install a UWP app or game, add a Windows game, or add the UWP games already on this PC. \
-                      Games from Steam, Lutris, Heroic and Bottles can show here too: tick them in Settings.");
+            ui.label(egui::RichText::new(t!("No games yet")).size(22.0).title());
+            ui.label(t!("Install a UWP app or game, add a Windows game, or add the UWP games already on this PC. \
+                      Games from Steam, Lutris, Heroic and Bottles can show here too: tick them in Settings."));
             ui.add_space(16.0);
-            if ui.add(egui::Button::new("Install from a package file (.appx, .msix)…").min_size(egui::vec2(320.0, 32.0))).clicked() {
+            if ui.add(egui::Button::new(t!("Install from a package file (.appx, .msix)…")).min_size(egui::vec2(320.0, 32.0))).clicked() {
                 self.pick(super::Pick::Package);
             }
-            if ui.add(egui::Button::new("Add an unpacked package folder…").min_size(egui::vec2(320.0, 32.0))).clicked() {
+            if ui.add(egui::Button::new(t!("Add an unpacked package folder…")).min_size(egui::vec2(320.0, 32.0))).clicked() {
                 self.pick(super::Pick::Folder);
             }
-            if ui.add(egui::Button::new("Install from a disc image…").min_size(egui::vec2(320.0, 32.0))).clicked() {
+            if ui.add(egui::Button::new(t!("Install from a disc image…")).min_size(egui::vec2(320.0, 32.0))).clicked() {
                 self.pick(super::Pick::Iso);
             }
-            if ui.add(egui::Button::new("Look for UWP games already on this PC").min_size(egui::vec2(320.0, 32.0))).clicked() {
+            if ui.add(egui::Button::new(t!("Look for UWP games already on this PC")).min_size(egui::vec2(320.0, 32.0))).clicked() {
                 self.scan_existing();
             }
             ui.add_space(6.0);
-            if ui.add(egui::Button::new("Add a Windows game: run its installer…").min_size(egui::vec2(320.0, 32.0))).clicked() {
+            if ui.add(egui::Button::new(t!("Add a Windows game: run its installer…")).min_size(egui::vec2(320.0, 32.0))).clicked() {
                 self.pick(super::Pick::WinInstaller);
             }
-            if ui.add(egui::Button::new("Add a Windows game: its installed folder…").min_size(egui::vec2(320.0, 32.0))).clicked() {
+            if ui.add(egui::Button::new(t!("Add a Windows game: its installed folder…")).min_size(egui::vec2(320.0, 32.0))).clicked() {
                 self.pick(super::Pick::WinFolder);
             }
             ui.add_space(10.0);
-            ui.dim("You can also drop a package file, a Windows installer or program, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window.");
+            ui.dim(t!("You can also drop a package file, a Windows installer or program, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."));
         });
     }
 
@@ -244,20 +244,19 @@ impl Gui {
 
     fn status_line(&self, ui: &egui::Ui, a: &App) -> (String, Color32) {
         if a.broken() {
-            return ("Package folder missing".into(), super::theme::red(ui));
+            return (t!("Package folder missing").into(), super::theme::red(ui));
         }
         if self.is_running(a) {
-            return ("Running".into(), super::theme::ok(ui));
+            return (t!("Running").into(), super::theme::ok(ui));
         }
         if self.starting.contains_key(&a.play_key()) {
-            return ("Starting…".into(), super::theme::accent(ui));
+            return (t!("Starting…").into(), super::theme::accent(ui));
         }
         let rec = self.records.get(&a.play_key()).cloned().unwrap_or_default();
-        let ver = String::new();
         if rec.last_played > 0 {
-            (format!("{ver}Opened {}", util::human_when(rec.last_played)), super::theme::dim(ui))
+            (t!("Opened {when}", when = util::human_when(rec.last_played)), super::theme::dim(ui))
         } else {
-            (format!("{ver}Not opened yet"), super::theme::dim(ui))
+            (t!("Not opened yet").to_string(), super::theme::dim(ui))
         }
     }
 
@@ -363,7 +362,7 @@ impl Gui {
         let title = fit(ui, &self.title_of(a), &font, room);
         ui.painter().text(egui::pos2(x, rect.top() + 8.0), egui::Align2::LEFT_TOP, title, font, ui.visuals().strong_text_color());
         let sub = match self.version_label(a) {
-            Some(v) => format!("Version {v} · {}", a.publisher.as_deref().unwrap_or(&a.name)),
+            Some(v) => t!("Version {v} · {publisher}", v, publisher = a.publisher.as_deref().unwrap_or(&a.name)),
             None if !a.is_uwp() => a.publisher.clone().unwrap_or_default(),
             None => format!("{} · {}", a.publisher.as_deref().unwrap_or(&a.name), a.version.as_deref().unwrap_or("?")),
         };
@@ -411,12 +410,13 @@ impl Gui {
             // several games picked, this one among them: what can be done with all of them
             let ids = self.bundle_ids(&a2.id());
             if ids.len() > 1 {
-                ui.label(egui::RichText::new(format!("{} games picked", ids.len())).strong());
-                if ui.button("Export as a .pogue bundle…").on_hover_text("One file with these games, their pictures and settings,                               to add them to Pogue on another computer").clicked() {
+                ui.label(egui::RichText::new(tn!(ids.len(), "{n} game picked", "{n} games picked")).strong());
+                if ui.button(t!("Export as a .pogue bundle…")).on_hover_text(t!("One file with these games, their pictures and settings, \
+                                          to add them to Pogue on another computer")).clicked() {
                     self.ask_bundle_file(ids);
                     ui.close_menu();
                 }
-                if ui.button("Clear the picks").clicked() {
+                if ui.button(t!("Clear the picks")).clicked() {
                     self.picked.clear();
                     ui.close_menu();
                 }

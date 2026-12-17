@@ -1,0 +1,325 @@
+# Pogue in te reo Māori: glossary and conventions (mi)
+
+Every string in i18n/mi.po follows this list: one term per concept. Pass 1 (first translation); pass 2 (review)
+checked the [check] terms against the sources below and changed the ones Microsoft's Māori Windows has an attested
+term for. Terms still marked **[check]** have no attested term (a coinage) and should be looked at by a native speaker.
+
+Sources, abbreviated in the tables:
+- **TA**: Te Aka Māori Dictionary (maoridictionary.co.nz), the headwords and glosses as published (looked up for this list).
+- **TTW**: Te Taura Whiri i te Reo Māori's terminology (Te Matatiki, the Kupu o te Rā lists), the source of most of
+  TA's computing headwords (rorohiko, taupānga, kōnae, tikiake, tāuta, papapātuhi, papamahi ...).
+- **MS**: Microsoft's te reo Māori Windows/Office language packs (Windows 7 LIP onward; the mi-NZ download pages use
+  "Tikiake", "tāuta") and the Microsoft Terminology Collection's mi-NZ terms as widely used in NZ schools' software.
+- **Taiuru**: Karaitiana Taiuru, *A Dictionary of Māori Computer and Social Media Terms*, ed. 3 (2016), which lists
+  each term with where it is used: Microsoft (the Microsoft Language Portal, i.e. Windows/Office mi-NZ), 2Degrees
+  Mobile, Moodle, Linux. "MS (Taiuru)" below = a Microsoft string found there.
+- **MS (MT)**: the Microsoft Terminology Collection's mi-NZ entries as reproduced by Multitran (comp., MS).
+- **G**: Google's Māori interface (Google Search/Android "Te Reo Māori").
+- **own**: a phrase made for Pogue from TA words, where no established term was found (explained in the row).
+
+## Conventions
+
+### Spelling
+- Macrons always: ā ē ī ō ū (and Ā Ē Ī Ō Ū). Never doubled vowels (Waikato-style "aa"), never a missing macron.
+  Check words that differ only by the macron: kēmu (game), tāuta (install), tīmata (start), kōnae (file), kōpaki
+  (folder), kōwhiri (choose), pātuhi (key), pātene (button), wātea (free/available), whārangi (page), hōtaka (program).
+- Loanwords keep Māori spelling (kēmu, kāmera, meneti, hāora), brand and product names stay as they are
+  (Pogue, wine-pogue, Wine, Proton, DOSBox-X, Steam, Lutris, Heroic, Bottles, GOG, Xbox, Microsoft Store, UWP,
+  DirectX, Vulkan, DXVK ...). Keycap names stay in English as printed on keys (Esc, Ctrl, Alt, Shift, Tab, Enter,
+  Home, End, Page Up, Insert, Caps Lock, Num Lock, Backspace, F11) and controller letters (A, B, X, Y, L3, R3).
+  "Space" is not printed on the key and is translated (Mokowā, TA "pātuhi mokowā" = space bar).
+
+### Sentence structure
+- Verb first (VSO): "Kua tāutahia a {title}." (= "{title} is installed."), "Kāore i taea te tikiake i ..." for
+  "couldn't download ...". English word order is not kept.
+- Tense/aspect particles: "kua" for done states (Kua oti, Kua tāutahia), "e ... ana" for progress lines
+  ("E tāuta ana i a {title}" = "Installing {title}"), "ka" for what will happen, "kāore i/kāore anō kia" for
+  negatives (past / not yet).
+- Errors that start lower case in English (they are put inside other sentences, after "{title}: ") also start lower
+  case in Māori: "kāore i taea te ...".
+
+### Buttons and commands (imperatives)
+One convention, the one Māori software (MS, G) uses:
+- **A one-word button or menu item with no object: the bare verb** (the dictionary form), as MS does:
+  Tāuta (Install), Tiaki (Save), Muku (Delete), Whakakore (Cancel), Kati (Close), Tīmata (Start),
+  Tākaro (Play), Whakahou (Update), Tikiake (Download), Tango (Remove), Tārua (Copy), Rapu (Search).
+- **A command with an object: the passive imperative** (the grammatical rule for transitive commands):
+  "Tāutahia a {name}", "Mukua te kōpaki", "Tangohia i Steam", "Kōwhiria he kōpaki", "Whakamahia mō tēnei kēmu".
+  Passives used (TA's suffixes): tāuta → tāutahia; tikiake → tikiakehia; whakahou → whakahoungia; muku → mukua;
+  whakakore → whakakorea; tiaki → tiakina; kati → katia; huaki → huakina; tango → tangohia; tāpiri → tāpirihia;
+  tārua → tāruatia; kōwhiri → kōwhiria; rapu → rapua; tuku → tukua; whakamahi → whakamahia; whakaatu →
+  whakaaturia; huna → hunaia; whakarite → whakaritea; whakarewa → whakarewahia; whakahaere → whakahaerehia;
+  kaweake → kaweakehia; kawemai → kawemaihia; tapa → tapaina; wetewete → wetekina; tākai → tākaia; tiro → tirohia;
+  whakaū → whakaūngia; whakarārangi → whakarārangitia; tuhi → tuhia; pānui → pānuitia; hono → honoa.
+- Checkbox labels (an option that is on or off) follow the same two rules as buttons (pass 3 made them one
+  pattern; most already were): with an object the passive, "Whakaaturia te mokatere tāpare", "Mukua hoki ōna
+  tiakinga", "Tāutahia aunoatia ngā whakahoutanga o wine-pogue" (automatically → aunoatia after a passive, as
+  "ka whakahoungia aunoatia"); without one the bare verb, "Tīmata ki tētahi matapihi", "Tukutahi ki te mata";
+  or a noun phrase, "Tāpa hohe", "Matapihi waea".
+- Section headings and tab names that are one plural noun stay bare, without ngā (Putanga, Kōnae, Pokatata,
+  Whakaaetanga, Whakahoutanga); a heading joining two nouns has ngā/te on both ("Ngā whakahoutanga me ngā
+  pūrongo", "Te puna me te tākaro").
+- "Not yet": always "kāore anō kia [verb] a X" (Kāore anō kia tāutahia a wine-pogue, Kāore anō kia weto a
+  Windows), never "kāore anō a X kia ...". "At the same time / together": "i te wā kotahi".
+- Progress lines (title of a running job): "E ... ana": "E tikiake ana i a {name}".
+- Ellipsis "…" kept where English has it (the button opens a dialog).
+- Lists of a Store app's capabilities and Xbox Live privileges (what an app "may do") are written as nominalised
+  verbs with "Te": "Te whakamahi i te kāmera", "Te pānui i ō hoapā", "Te hono atu ki ngā rōpū", so they read as
+  abilities, not as orders to the player.
+- Questions before removing something: "Me tango a {title}?" (= should {title} be removed?).
+- Errors: "kāore i taea te ..." (couldn't ...), "kāore i tutuki ..." (... failed), "kāore anō kia tāutahia a X"
+  (X isn't installed), "ehara ... i te ..." (isn't a ...).
+
+### Address
+- The player is "koe" (singular, friendly), as MS/G software does; possessives tō/tāu (singular): "tō puna",
+  "āu kēmu", "tō rorohiko", "tō ingoa", "ō tautuhinga".
+- Possession: "o" for the parts and belongings of a game/app/program (inanimate possessor): "ngā tiakinga o {title}",
+  "te kōpaki o te kēmu", "te ata o te hōtaka". "a/ā" for what the player owns or makes: "āu kēmu", "āu kōnae".
+
+### {placeholders} and particles
+- {title}, {name}, {game}, {launcher} (a game's or program's name) are treated as proper names:
+  - as subject after the verb, or as object after "i", with the personal article **a**: "Kua tāutahia a {title}"
+    (subject), "E tāuta ana i a {title}" (object). Possessor "o {title}", "mō {title}" (for), "ki a {title}" (to).
+  - Where a location inside it is meant, a head noun is used instead: "i roto i te kēmu {title}".
+  - Never "te {title}".
+- {folder}, {file}, {prefix}, {path} (paths) get a head noun so the particle is natural:
+  "te kōpaki {folder}", "te kōnae {file}", "te kuhimua {prefix}". After i/ki: "ki te kōpaki {folder}".
+- {n} counts: number before the noun, as Māori UI counters do ("{n} kēmu"), or "e {n} ngā kēmu" in a sentence.
+- {e}, {error}, {why} (an error text) after a colon, as in English.
+- Units stay: B, KB, MB, GB, TB, km, m. Time: hāora (hour), meneti (minute), rā (day).
+
+### Plurals (Plural-Forms: nplurals=2; plural=(n > 1);)
+- Māori marks number on the determiner, not the noun: te (one) / ngā (more); tēnei/ēnei, tērā/ērā, tōna/ōna,
+  tō/ō. msgstr[0] (n = 0 or 1) uses te/tēnei/tōna; msgstr[1] uses ngā/ēnei/ōna. Where a sentence has no
+  determiner the two forms can be the same.
+- A few nouns lengthen a vowel in the plural (tangata → tāngata, wahine → wāhine, tamaiti → tamariki); none of
+  them occurs in Pogue's text except "kaitākaro" (player), which does not change.
+
+### Loanwords
+- An established Māori term is preferred over a transliteration (rorohiko not "kamupūta", kōnae not "pūkete
+  kōnae"), unless the transliteration is itself the established word (kēmu, kāmera, meneti, hāora).
+- Where Māori has no established term for a technical name (backtrace, shader, manifest, checksum, CRT), the
+  Māori phrase is followed by the English in brackets the first time in a string, so it can be searched for:
+  "te rārangi karanga (backtrace)".
+
+## Terms
+
+| English | Māori (used) | Alternatives | Source / reason |
+|---|---|---|---|
+| computer, PC | rorohiko | — | TTW/TA "rorohiko" computer. "PC" in names (Windows PC) → "rorohiko Windows". |
+| game | kēmu | tākaro (play, game) | TA/TTW "kēmu" (game, incl. video games); tākaro kept for the verb "play". |
+| app | taupānga | pūmanawa tautono | TA: both = "application software, app"; taupānga is the short TTW term MS/G use. |
+| Store app | taupānga Store | — | Microsoft Store kept in English. |
+| program (.exe) | hōtaka | papatono | TA "hōtaka" programme; for a Windows .exe. |
+| software | pūmanawa | — | TA/TTW. |
+| settings | Tautuhinga | Whakaritenga | MS/G Windows "Tautuhinga" (from tautuhi, TA "to specify, define"). |
+| options (a game's) | Kōwhiringa | — | TA "kōwhiringa" option, selection. Distinct from Settings (Pogue's own). |
+| file | kōnae | — | TA/TTW. |
+| folder | kōpaki | — | TA "kōpaki" folder, envelope; MS. |
+| download (v / n) | tikiake / tikiakenga | tuku mai | TA "tikiake" to download; MS mi-NZ "Tikiake". |
+| upload / send | tuku / tukuake | — | TA "tuku" send, submit. |
+| install | tāuta | whakauru | TA "tāuta" to install (example: software); MS. |
+| uninstall | wetetāuta | tangotāuta | Taiuru: "Uninstall → Wetetāuta" (2Degrees); MS has "Tangotāuta". Kept apart from tango (Remove), which Pogue uses for taking a game out of the library. |
+| remove | tango | — | TA "tango" take away, remove. |
+| delete | muku | whakakore | TA "muku" delete; "pātuhi muku" delete key. |
+| cancel | Whakakore | — | TA "whakakore" cancel, call off, undo; MS button. |
+| update (v) | whakahou (whakahoungia) | whakahāngai | TA "whakahou" update, renew. |
+| update (n) | whakahoutanga | whakahōunga (MS) | TA lists whakahoutanga as a noun of whakahou (renewal); MS writes whakahōunga, with a macron TA doesn't use. Kept TA's spelling, as for the verb. |
+| up to date | hou tonu | — | "kei te hou tonu" = still current. |
+| version | putanga | — | TTW/MS "putanga" edition, version (release). |
+| release (n) | tukunga | putanga | tuku = release; "tukunga" so it doesn't clash with putanga (version). |
+| pre-release | tukunga whakamātau | — | own: test release. |
+| error | hapa | hē | TA "hapa" error, fault; MS. |
+| crash (v / n) | hinga / hinganga | — | Taiuru: "crash → hinga". |
+| crash report | pūrongo hinganga | — | pūrongo = report (TTW). |
+| problem report | pūrongo raruraru | — | raruraru = problem, trouble. |
+| log (n) | rangitaki | — | MS (MT) log → rangitaki; MS (Taiuru) "Log files → Ngā kōnae rangitaki". pūkete is MS's "account". |
+| backtrace | rārangi karanga (backtrace) | — | own: list of calls; no term found in TA, MS or Taiuru. English kept in brackets. **[check]** |
+| window | matapihi | — | TA/MS. |
+| full screen | mata katoa | — | TA "mata" (computer) screen + katoa. |
+| screen | mata | papa whakaata | TA "mata" (computer) screen. |
+| in a window | i tētahi matapihi | — | |
+| maximise / minimise / restore | Whakanui / Whakamōkito / Whakaora | — | TA "pātene whakamōkito" minimise button, "pātene whakaora" restore button; whakanui (enlarge) for maximise as MS. |
+| controller (game pad) | pūmana kēmu | papakēmu (gamepad) | MS (Taiuru): "Game Controllers → Ngā Pūmana Kēmu", "Installed game controllers → Ngā pūmana kēmu kua tāutangia"; "Gamepad → Papakēmu". Replaces pass 1's coinage pūrere tākaro. |
+| keyboard | papapātuhi | papapato | TA "papa pātuhi" keyboard (computer); written as one word as MS. |
+| key (keyboard) | pātuhi | — | TA "pātuhi" key. |
+| mouse | kiore | — | TTW/MS. |
+| mouse button left/right/middle | pātene kiore mauī / matau / waenga | — | |
+| mouse pointer | atatohu kiore | — | MS (MT): mouse pointer → atatohu kiore, pointer → atatohu. pehu is MS/TA's text cursor, so not used for the pointer. |
+| button | pātene | — | TA "pātene" button (UI and device). |
+| stick (thumbstick) | kakautohu (mauī / matau) | — | MS (MT, Taiuru): joystick → kakautohu ("Joystick Devices → Ngā Pūrere Kakautohu"); no separate term for a thumbstick, which is a small joystick. "Pēhi kakautohu mauī (L3)" for stick click. |
+| joystick | kakautohu | — | MS (MT, Taiuru). Replaces pass 1's rākau tākaro. |
+| shoulder button | pātene pakihiwi | — | own: pakihiwi = shoulder. |
+| D-pad | papa ahunga | — | own: ahunga = direction; no attested term (MS's arrow keys are Pere Runga/Raro/...). **[check]** |
+| arrow keys | pātuhi pere | — | pere = arrow. |
+| keypad | papa nama | papa tau | own: number pad (keycaps say "Num"). |
+| Space (key) | Mokowā | — | TA "pātuhi mokowā" space bar. |
+| library | puna | kohinga | MS (Taiuru): "Add to Library → Tāpiri Ki Te Puna" (Windows Media Player); MS (MT) library → puna. Pass 1's pātaka is MS's word for Store ("Microsoft Store → Pātaka"), which would clash. Also for code libraries (DLLs). |
+| play (v) | tākaro (tākarohia) | — | TA. Button: "Tākaro". |
+| playing (in game) | e tākaro ana | — | |
+| play time | wā tākaro | — | |
+| player | kaitākaro | — | TA "kaitākaro" player. |
+| quit / exit (game) | Puta | Whakamutu | puta = go out; for the in-game menu "Puta i te Kēmu". |
+| resume | Haere tonu | — | carry on. |
+| start (a program, v.t.) | whakarewa (whakarewahia) | tīmata | TA "whakarewa" to launch (also a ship). |
+| start (v.i., "it starts") | tīmata | — | TA. Button "Start" → "Tīmata". |
+| run (a program) | whakahaere | — | TA "whakahaere" operate, run; MS "Run" = Whakahaere. |
+| runner (Wine build) | pūwhakahaere | — | own, on TTW's pattern pū- (instrument) + verb (pūtirotiro browser, pūmanawa software): the thing that runs games. Not kaiwhakahaere, which is MS's "administrator". No attested term found. Runner names (wine-pogue-runner) kept. **[check]** |
+| administrator | kaiwhakahaere | — | MS. |
+| launcher (menu shortcut) | pokatata | — | TA "pokatata" shortcut; Pogue's launchers are desktop shortcuts. |
+| launcher (Steam, Lutris, Heroic) | kaiwhakarewa | — | own: launches games. |
+| shortcut | pokatata | — | TA "pokatata"; "pokatata papa pātuhi" keyboard shortcut. |
+| applications menu | tahua taupānga | — | TA "tahua" menu (computers). |
+| menu | tahua | rārangi kōwhiri | TA "tahua" menu (computers), "pae tahua" menu bar. |
+| desktop | papamahi | — | TA "papa mahi" desktop; MS one word. |
+| icon | ata | tohu | TA "ata" icon, computer icon. |
+| picture, image | whakaahua | pikitia | TA/TTW. |
+| profile picture | whakaahua kōtaha | — | TA "kōtaha" profile. |
+| disc | kōpae | — | TA "kōpae" disc (CD/DVD). |
+| disc image (.iso) | atahanga kōpae | — | MS (MT): image → atahanga, disk → kōpae. |
+| drive (D:) | puku | — | MS (MT): drive → puku; puku kōpae (disk drive). |
+| mount / unmount | tāmau / wetetāmau | whakatū | Taiuru: "Mount → Tāmau", "Unmount → Wetetāmau" (2Degrees); MS "Mounted Volume → Rōrahi Tāmautia". Replaces pass 1's whakaeke/whakaheke. |
+| package (UWP) | mōkihi | pūkei | TA "mōkihi" parcel, package. |
+| framework package | mōkihi anga | — | anga = framework, frame. |
+| runtime | wāhanga whakahaere | — | own (runtime library); no term found in TA, MS or Taiuru. English kept in names (.NET runtime). **[check]** |
+| bundle (.pogue) | paihere | — | TA "paihere" bundle. Also the .appxbundle. |
+| pack / unpack | tākai / wetewete (wetekina) | — | TA "tākai" wrap up; "wetewete" untie, undo. |
+| export / import | kaweake / kawemai | — | TA "kaweake" export, "kawemai" import. |
+| copy (v / n) | tārua | — | TA/MS "tārua" copy, duplicate. |
+| rename | tapa anō | — | tapa = name (v). |
+| search | rapu | — | TA/MS. |
+| browse… | Tirotiro… | — | MS "Tirotiro" browse. |
+| choose / pick | kōwhiri | — | TA. |
+| add | tāpiri | — | TA "tāpiri" add. |
+| add-on (DLC) | tāpiringa (DLC) | tāpiri-atu | own: regular noun of tāpiri (TA "anything added"). MS (MT) has tāpiri-atu for add-on devices and Tāpiri-mai for Office add-ins, no Store add-on term. **[check]** |
+| save (v) | tiaki | pupuri | TA "tiaki" save (computer); "tiaki hei" save as. |
+| saves (game saves, n) | tiakinga | kēmu i tiakina | own noun of tiaki; MS (Taiuru) "Saved Games → Ngā Kēmu I Tiakina" is the same verb. |
+| saves and settings | ngā tiakinga me ngā tautuhinga | — | |
+| delete prefix | muku i te kuhimua | — | |
+| Wine prefix | kuhimua Wine | — | TA "kuhimua" prefix; MS (Taiuru) also kuhimua. |
+| default | taunoa | — | MS/TTW "taunoa" default. |
+| automatic / auto | aunoa / Aunoa | — | TTW "aunoa" automatic. |
+| custom | ritenga motuhake | — | own: a special setting. |
+| on / off | Kā / Weto | — | MS toggles "Kā"/"Weto". |
+| hidden / shown | huna / e kitea ana | — | |
+| language | reo | — | TA. |
+| appearance | āhua | — | |
+| light / dark (theme) | Mārama / Pōuri | — | |
+| internet | ipurangi | — | TTW/MS. |
+| online / offline | tuihono / tuimotu | — | TTW. |
+| network / LAN | whatunga / whatunga ā-rohe (LAN) | — | TTW "whatunga" network. |
+| web, web page, website | tukutuku, whārangi tukutuku, paetukutuku | — | TTW. |
+| web view | tirohanga tukutuku | — | own: web view inside an app. |
+| link | hononga | hono | TA. |
+| address (IP, internet) | wāhitau | — | TTW/MS "wāhitau". |
+| port | tauranga | — | MS (MT) tauranga = hardware/software port. |
+| firewall | pātūahi | taiapa ahi | MS. |
+| server | tūmau | — | TTW/MS. |
+| browser | pūtirotiro | — | TTW. |
+| device | pūrere | taputapu | TA "pūrere" device, machine. |
+| driver/hardware | taputapu (hardware) | — | |
+| account | pūkete | — | MS/G "pūkete" account. |
+| sign in | takiuru | — | MS/G "Takiuru". |
+| notification | whakamōhiotanga | pānui | MS (Notifications). pānui is kept for Pogue's own notices/banners. |
+| permissions | whakaaetanga | mana | consent, permission. |
+| location | tauwāhi | — | TTW. |
+| sound | oro | — | TA. |
+| microphone | hopuoro | — | TA. |
+| camera | kāmera | — | TA. |
+| clipboard | papatopenga | — | MS (MT, Taiuru "Papatopenga Putu" = clipboard empty). |
+| graphics chip | pūtukatuka whakairoiro | — | MS (MT) processor → pūtukatuka, TA whakairoiro = graphics. Pass 1's rehu is a stone chip (TA), not a microchip. |
+| pixel | pika | — | TTW "pika" pixel. |
+| scanlines | rārangi matawai (scanlines) | — | own: TA matawai = scan. No attested term. |
+| CRT monitor | mata CRT | — | CRT kept. |
+| shader | shader (DOSBox-X) | — | kept: DOSBox-X's own term, its file names. |
+| scale (up) | whakarahi | — | TA "whakarahi" enlarge. |
+| size | rahi | — | |
+| speed | tere | — | |
+| frame rate / frame | mokatere tāpare / tāpare | — | MS (Taiuru): "Frame rate → Mokatere tāpare" (several Windows strings). anga stays framework only. |
+| free (no charge) / free space | utu kore / wātea | — | |
+| paid | utu | — | "Me utu" / "He utu". |
+| purchase (n/v) | hoko | — | |
+| emulate / emulator | whairite (whairitea) / pūmanawa whairite | — | MS (Taiuru): "Emulated LANs → Ngā LAN i whairitea". Pass 1's whakatau mostly means decide/settle. |
+| developer | kaiwhakawhanake | — | TTW "whakawhanake" develop. |
+| background (in the) | i te papamuri | — | MS "papamuri". |
+| service | ratonga | — | TTW. |
+| process | tukanga | — | TTW. |
+| memory | pūmahara | — | TTW. |
+| registry | rēhita | rārangi rēhita | MS (MT) registry → rēhita. |
+| command line / terminal | rārangi whakahau / matapihi whakahau | — | whakahau = command. |
+| environment variables | tāupe taiao | — | MS (Taiuru): "Environment Variables → Ngā Tāupe Taiao". |
+| checksum | tohu manatoko (checksum) | — | own: verification mark. |
+| exit status | waehere mutunga | — | own: ending code. Pass 1's tohu putanga read as "version mark" (putanga = version); MS's "putaatu" (exit) breaks the macron convention. **[check]** |
+| job (queue) | mahi | — | |
+| warning | whakatūpato | — | TA. |
+| notice | pānui | — | |
+| friend | hoa | — | |
+| party (group chat) | rōpū | — | |
+| chat | kōrerorero | — | |
+| share | tiri | — | MS/G "Tiri". |
+| profile | kōtaha | — | TA. |
+| achievement | paetae | — | TA "paetae" achievement (not in Pogue's text yet). |
+| parental controls | mana mātua | — | own. |
+| television | pouaka whakaata | — | TA. |
+| bit (16-bit, 64-bit) | 16-bit, 64-bit | — | kept as written in Windows. |
+| title bar / sidebar | pae taitara / pae taha | — | MS "pae" bar. |
+| grid / list (view) | Mātiti / Rārangi | — | MS (MT) grid → mātiti. |
+| card (library tile) | kāri | — | |
+| live tile / tile | tāpa hohe / tāpa | — | MS (Taiuru): "live tile → tāpa hohe", "Tile → Tāpa". |
+| mod (n/v) | whakarerekē (mod) | — | TA whakarerekē modify. |
+| today / yesterday / never | i tēnei rā / inanahi / kāore anō | — | |
+| minute / hour / day | meneti / hāora / rā | — | |
+| OK / Done | Kua oti | — | |
+| Not now / No thanks | Ā tōna wā / Kāo, kia ora | — | |
+| Try again / Check again | Ngana anō / Tirohia anō | — | |
+| Welcome | Nau mai | Haere mai | |
+| About | Mō Pogue | — | MS "Mō" (About). |
+| Apply | Whakahāngai | — | MS. |
+| Reset to defaults | Tautuhi anō ki ngā taunoa | — | TA "tautuhi anō" reset. |
+| installer (setup.exe) | kaitāuta | — | own: kai- + tāuta, the program that installs. |
+| tick (a checkbox) | tohu (tohua) | — | TA "tohu" mark. |
+| click / double-click | pāwhiri / pāwhiri-rua | — | TA example "pāwhiria te pātene tīmata". |
+| drop (drag and drop) | whakataka (whakatakahia) | — | TA "whakataka" drop. |
+| host a game / join | whakatū / hono atu | — | whakatū = set up; host = kaiwhakatū. |
+| pause (a game) | whakatārewa | Taihoa (button) | TA "whakatārewa" suspend; in sentences. MS's Pause button is "Taihoa" (Resume "Haere anō"), for a button if one is added. |
+| encrypt / decrypt | whakamuna / wetemuna | — | TTW. |
+| manifest (AppxManifest.xml) | whakaaturanga | — | own: the declaration of what an app is; file names kept. No MS term found (Moodle is inconsistent). **[check]** |
+| analytics | tātaritanga | — | TTW "tātari" analyse. |
+| tutorial | akoranga | — | |
+| Next / Back / Skip | Panuku / Hoki / Peke | — | MS wizard buttons. |
+| logo | waitohu | — | TTW. |
+| input / output | tāuru / huaputa | — | TA "tāuru" input (computers); TTW "huaputa" output. |
+| content | ihirangi | — | TTW. |
+| user | kaiwhakamahi | — | TTW. |
+| data | raraunga | — | TTW. |
+| standard (runner) | paerewa | — | TTW "paerewa" standard. |
+| turn on / off | whakakā / whakaweto | — | |
+| accessories | taputapu āpiti | — | own. |
+| Start menu | tahua Tīmata | — | MS. |
+| text editor | ētita kuputuhi | — | |
+| byte / sector / block | paita / rāngai / poraka | — | TTW. |
+| partition / volume | pātaki / rōrahi | — | MS (MT, Taiuru): Partition → Pātaki, pātaki kōpae; volume → rōrahi. |
+| operating system | pūnaha whakahaere | — | MS "pūnaha whakahaere". Pogue's text names Windows itself ("he tāutanga Windows katoa"), so the term is rarely needed. |
+| installation (a whole Windows) | tāutanga | — | regular -nga noun of tāuta (TA's suffix pattern, as tikiakenga, whakahoutanga). "He tāutanga Windows katoa" = a whole Windows installation. **[check]** |
+| boot (a PC, Windows) | tīmata / whakarewa | — | no separate term used: a booted Windows "tīmata" (starts), Pogue "whakarewa" (launches) it, as for programs. |
+| shut down (Windows) | whakaweto (whakawetohia); weto | — | MS: Shut down → Whakaweto / "Whakawetohia" (and the file's turn off → whakaweto). "E whakaweto ana…" = Shutting down…; "kāore anō kia weto" = hasn't shut down. Windows' own menu item "Shut Down" is kept in English, as it shows in the (English) Windows. |
+| force quit | Whakamutu ināianei (whakamutua ināianei) | — | own: "end (it) now", the button that replaces Whakamutu (Stop); the English tooltip says "end it now". **[check]** |
+| tune (for Pogue) | whakapai (whakapaingia) mō Pogue | — | TA "whakapai" to improve, make good, prepare. Kept apart from whakarite (set up) and whakahāngai (Apply). The changes = ngā huringa. **[check]** |
+| disk image (hard disk) | atahanga kōpae mārō | — | MS (MT): image → atahanga; TTW/TA "kōpae mārō" hard disk. kōpae is disc and disk alike, as MS. |
+| floppy disk (image) | kōpae ngohengohe (atahanga kōpae ngohengohe) | — | own: kōpae + TA "ngohengohe" soft, flexible (MS has no floppy term found). **[check]** |
+| setup disks (Windows') | kōpae tāuta | — | own: installation disks. Windows' Setup program and its English choices (Express Setup, Return to MS-DOS, Reboot) are kept in English, as the player sees them. |
+| product key | kī hua | — | own: TA "hua" product + "kī" as in the file's "kī rēhita" (registry key); not pātuhi, which is a keyboard key. **[check]** |
+| memory / RAM | pūmahara | — | TTW/MS (already in the table under memory); "{memory} MB pūmahara". |
+| graphics card | kāri whakairoiro | — | own, on the file's pattern: kāri (as "kāri pūmahara" memory card) + TA whakairoiro graphics (as pūtukatuka whakairoiro). **[check]** |
+| sound card | kāri oro | — | own: kāri + TA "oro" sound. **[check]** |
+| driver (device) | pūtaraiwa; display driver = pūtaraiwa mata | — | pū- + TA "taraiwa" driver, as pass 1 used it ("pūtaraiwa whakairoiro"); no attested MS term found. **[check]** |
+| screen saver | tiaki mata | — | own: TA "tiaki" guard, protect + mata screen. **[check]** |
+| power management / standby | whakahaere hiko / whakamoe | — | own: TA "hiko" electricity; standby as MS's Sleep (Moe) → whakamoe (put to sleep). Windows' scheme name "Always On" kept in English. **[check]** |
+| file cache | keteroki kōnae | — | "keteroki" (cache), the computing term as remembered from TTW's lists; not verified against TA or MS in this pass. **[check]** |
+| volume (sound) | Rōrahi | — | TA "rōrahi" volume (capacity), MS (MT)'s term for a disk volume (in the table); used for sound volume too, in the in-game menu. Not verified as MS's sound term. **[check]** |
+| screenshot | hopumata | — | hopu (capture, TA) + mata (screen); in the file since pass 1 ("ngā hopumata"). Not verified in MS's list. **[check]** |
+| achievements | Paetae | — | TA "paetae" achievement (already in the table). |
+| on-screen keyboard | papapātuhi ā-mata | — | own: keyboard on the screen. **[check]** |
+| "or" (alone, between two key pictures) | rānei | — | own: "rānei" normally follows the last choice; alone it is the shortest divider. **[check]** |
+| CPU / card model names | kept | — | 486 DX2, Pentium MMX, S3 Trio64, Tseng ET4000, Sound Blaster 16, plug and play, VGA, VESA, MHz: kept as printed; "Standard VGA" → "VGA paerewa". |
+| descriptor (UDF) | whakaahuatanga (descriptor) | — | own: TA whakaahuatanga = description; only in disc-reading errors, English kept in brackets. Pass 1's kaiwhakaahua is TA's "photographer". **[check]** |

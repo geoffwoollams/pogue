@@ -48,11 +48,11 @@ pub fn newest_release(repo: &str) -> Result<Release, String> {
         .get(&url)
         .set("Accept", "application/vnd.github+json")
         .call()
-        .map_err(|e| format!("couldn't reach GitHub ({repo}): {e}"))?
+        .map_err(|e| t!("couldn't reach GitHub ({repo}): {e}", repo, e))?
         .into_json()
-        .map_err(|e| format!("unexpected answer from GitHub: {e}"))?;
+        .map_err(|e| t!("unexpected answer from GitHub: {e}", e))?;
     // newest first; drafts aren't listed to others
-    list.into_iter().find(|r| !r.draft).ok_or_else(|| format!("{repo} has no releases"))
+    list.into_iter().find(|r| !r.draft).ok_or_else(|| t!("{repo} has no releases", repo))
 }
 
 pub fn latest_release(repo: &str) -> Result<Release, String> {
@@ -61,18 +61,18 @@ pub fn latest_release(repo: &str) -> Result<Release, String> {
         .get(&url)
         .set("Accept", "application/vnd.github+json")
         .call()
-        .map_err(|e| format!("couldn't reach GitHub ({repo}): {e}"))?
+        .map_err(|e| t!("couldn't reach GitHub ({repo}): {e}", repo, e))?
         .into_json::<Release>()
-        .map_err(|e| format!("unexpected answer from GitHub: {e}"))
+        .map_err(|e| t!("unexpected answer from GitHub: {e}", e))
 }
 
 pub fn fetch_text(url: &str) -> Result<String, String> {
-    agent().get(url).call().map_err(|e| format!("{url}: {e}"))?.into_string().map_err(|e| e.to_string())
+    agent().get(url).call().map_err(|e| format!("{url}: {e}"))?.into_string().map_err(|e| e.to_string()) // not translated: only the URL and the error
 }
 
 /// Download to `dest` (through a .part file), calling `progress` with the fraction done when the size is known.
 pub fn download(url: &str, dest: &Path, mut progress: impl FnMut(Option<f32>, u64)) -> Result<(), String> {
-    let resp = agent().get(url).call().map_err(|e| format!("download failed: {url}: {e}"))?;
+    let resp = agent().get(url).call().map_err(|e| t!("download failed: {url}: {e}", url, e))?;
     let total: Option<u64> = resp.header("Content-Length").and_then(|v| v.parse().ok());
     if let Some(parent) = dest.parent() {
         std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
@@ -84,7 +84,7 @@ pub fn download(url: &str, dest: &Path, mut progress: impl FnMut(Option<f32>, u6
     let mut done: u64 = 0;
     let mut last = std::time::Instant::now();
     loop {
-        let n = reader.read(&mut buf).map_err(|e| format!("download interrupted: {e}"))?;
+        let n = reader.read(&mut buf).map_err(|e| t!("download interrupted: {e}", e))?;
         if n == 0 {
             break;
         }

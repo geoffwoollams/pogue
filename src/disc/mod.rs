@@ -3,6 +3,7 @@
 //! subchannel data; the first data track, read through its sectors' headers). Their file system is UDF (1.02 to
 //! 2.60, the DVDs' and Blu-rays', with metadata, sparable and virtual partitions) when the disc has it, else ISO 9660
 //! with Joliet's long names.
+pub mod fat;
 mod iso9660;
 mod udf;
 
@@ -68,12 +69,12 @@ fn sibling(p: &Path, e: &str) -> Option<PathBuf> {
 pub fn track(p: &Path) -> Result<Track, String> {
     match ext(p).as_str() {
         "cue" => {
-            let text = std::fs::read(p).map_err(|e| format!("couldn't read {}: {e}", p.display()))?;
+            let text = std::fs::read(p).map_err(|e| t!("couldn't read {file}: {e}", file = p.display(), e))?;
             return parse_cue(&String::from_utf8_lossy(&text), p.parent().unwrap_or(Path::new(".")))
-                .ok_or_else(|| format!("{} names no data track that's here", p.display()));
+                .ok_or_else(|| t!("{file} names no data track that's here", file = p.display()));
         }
         "mds" | "ccd" => {
-            let data = sidecar_data(p).ok_or_else(|| format!("the image {} describes isn't beside it", p.display()))?;
+            let data = sidecar_data(p).ok_or_else(|| t!("the image {file} describes isn't beside it", file = p.display()))?;
             return track(&data);
         }
         "bin" | "img" => {
@@ -83,7 +84,7 @@ pub fn track(p: &Path) -> Result<Track, String> {
         }
         _ => {}
     }
-    sniff(p).ok_or_else(|| format!("{} isn't a CD, DVD or Blu-ray image Pogue can read", p.display()))
+    sniff(p).ok_or_else(|| t!("{file} isn't a CD, DVD or Blu-ray image Pogue can read", file = p.display()))
 }
 
 fn same_file(a: &Path, b: &Path) -> bool {
@@ -177,7 +178,7 @@ pub struct Reader {
 
 impl Reader {
     pub fn open(t: Track) -> Result<Reader, String> {
-        let f = File::open(&t.file).map_err(|e| format!("couldn't open {}: {e}", t.file.display()))?;
+        let f = File::open(&t.file).map_err(|e| t!("couldn't open {file}: {e}", file = t.file.display(), e))?;
         let len = f.metadata().map(|m| m.len()).unwrap_or(0);
         Ok(Reader { f, t, len })
     }
@@ -212,7 +213,7 @@ impl Reader {
         out.resize(n * SECTOR as usize, 0);
         let pos = self.t.start + lba * self.t.stride;
         self.f.seek(SeekFrom::Start(pos)).map_err(|e| e.to_string())?;
-        let short = |e: std::io::Error| format!("the image ends early (at sector {lba}): {e}");
+        let short = |e: std::io::Error| t!("the image ends early (at sector {lba}): {e}", lba, e);
         if self.t.stride == SECTOR {
             return self.f.read_exact(out).map_err(short);
         }
@@ -229,7 +230,7 @@ impl Reader {
         if self.t.stride == SECTOR {
             let mut out = vec![0u8; len];
             self.f.seek(SeekFrom::Start(self.t.start + pos)).map_err(|e| e.to_string())?;
-            self.f.read_exact(&mut out).map_err(|e| format!("the image ends early (at byte {pos}): {e}"))?;
+            self.f.read_exact(&mut out).map_err(|e| t!("the image ends early (at byte {pos}): {e}", pos, e))?;
             return Ok(out);
         }
         let first = pos / SECTOR;
@@ -262,7 +263,7 @@ impl Data {
     /// All of it, for a directory's records (at most `cap` bytes).
     fn read_all(&self, r: &mut Reader, cap: u64) -> Result<Vec<u8>, String> {
         if self.len() > cap {
-            return Err(format!("a folder's records are too big ({} bytes)", self.len()));
+            return Err(t!("a folder's records are too big ({size} bytes)", size = self.len()));
         }
         match self {
             Data::Inline(b) => Ok(b.clone()),
@@ -278,6 +279,11 @@ impl Data {
             }
         }
     }
+}
+
+/// A file's contents from the disc, at most `cap` bytes.
+pub fn read_file(r: &mut Reader, e: &Entry, cap: u64) -> Result<Vec<u8>, String> {
+    e.data.read_all(r, cap)
 }
 
 /// Add a run to a list of them, joining it to the last when it carries straight on.
@@ -322,8 +328,8 @@ pub fn list(r: &mut Reader) -> Result<Listing, String> {
     if udf::present(r) {
         match udf::list(r) {
             Ok(l) if !l.entries.is_empty() => return Ok(l),
-            Ok(_) => why = Some("its UDF file system is empty".to_string()),
-            Err(e) => why = Some(format!("its UDF file system couldn't be read ({e})")),
+            Ok(_) => why = Some(t!("its UDF file system is empty").to_string()),
+            Err(e) => why = Some(t!("its UDF file system couldn't be read ({e})", e)),
         }
     }
     match iso9660::list(r) {
@@ -340,18 +346,18 @@ pub fn unpack(ctx: &Ctx, image: &Path, dest: &Path) -> Result<(String, String), 
     ctx.line(format!("{}: {}, {} files and folders", if l.label.is_empty() { "the disc" } else { &l.label }, l.fs, l.entries.len()));
     let total = l.entries.iter().map(|e| e.data.len()).sum::<u64>().max(1);
     let mut done = 0u64;
-    std::fs::create_dir_all(dest).map_err(|e| format!("couldn't make {}: {e}", dest.display()))?;
+    std::fs::create_dir_all(dest).map_err(|e| t!("couldn't make {folder}: {e}", folder = dest.display(), e))?;
     for e in &l.entries {
         let to = dest.join(&e.path);
         if e.dir {
-            std::fs::create_dir_all(&to).map_err(|err| format!("couldn't make {}: {err}", to.display()))?;
+            std::fs::create_dir_all(&to).map_err(|err| t!("couldn't make {folder}: {e}", folder = to.display(), e = err))?;
             continue;
         }
         if let Some(parent) = to.parent() {
             let _ = std::fs::create_dir_all(parent);
         }
-        let mut f = File::create(&to).map_err(|err| format!("couldn't write {}: {err}", to.display()))?;
-        let werr = |err: std::io::Error| format!("couldn't write {}: {err}", to.display());
+        let mut f = File::create(&to).map_err(|err| t!("couldn't write {file}: {e}", file = to.display(), e = err))?;
+        let werr = |err: std::io::Error| t!("couldn't write {file}: {e}", file = to.display(), e = err);
         match &e.data {
             Data::Inline(b) => f.write_all(b).map_err(werr)?,
             Data::Extents(v) => {

@@ -127,6 +127,10 @@ pub struct Settings {
     pub location: Option<crate::location::Location>,
     /// The player cleared the location: games get none (Windows' location off), and it isn't looked for again.
     pub location_cleared: bool,
+    /// The language Pogue is shown in (i18n.rs's code); None: the OS's.
+    pub language: Option<String>,
+    /// Send analytics each time Pogue opens (analytics.rs). Off unless the player turns it on.
+    pub analytics: bool,
 }
 
 /// Parental controls: what a game may do, as groups of Xbox Live privileges (wine-pogue's WINE_UWP_XBL_DENY).
@@ -138,15 +142,15 @@ pub struct Privilege {
 }
 
 pub const PRIVILEGES: &[Privilege] = &[
-    Privilege { key: "multiplayer", label: "Play multiplayer games", about: "Online and LAN multiplayer sessions", ids: &[254] },
-    Privilege { key: "parties", label: "Join parties", about: "Party chat and joining friends' parties", ids: &[203] },
-    Privilege { key: "chat", label: "Chat with other players", about: "Text and voice chat, in games and outside them", ids: &[252, 205, 206] },
-    Privilege { key: "video", label: "Video chat", about: "Video communications", ids: &[235] },
-    Privilege { key: "ugc", label: "See content other players made", about: "User-created levels, worlds, skins and mods", ids: &[247] },
-    Privilege { key: "purchases", label: "Buy content", about: "Purchases in games and add-ons", ids: &[245, 214, 219] },
-    Privilege { key: "friends", label: "Add friends", about: "Sending and accepting friend requests", ids: &[255, 197] },
-    Privilege { key: "profiles", label: "See other players' profiles", about: "Viewing other players' profiles and gamercards", ids: &[249] },
-    Privilege { key: "sharing", label: "Share and broadcast", about: "Sharing clips and screenshots, social networks and broadcasting", ids: &[211, 220, 190, 198, 199] },
+    Privilege { key: "multiplayer", label: n!("Play multiplayer games"), about: n!("Online and LAN multiplayer sessions"), ids: &[254] },
+    Privilege { key: "parties", label: n!("Join parties"), about: n!("Party chat and joining friends' parties"), ids: &[203] },
+    Privilege { key: "chat", label: n!("Chat with other players"), about: n!("Text and voice chat, in games and outside them"), ids: &[252, 205, 206] },
+    Privilege { key: "video", label: n!("Video chat"), about: n!("Video communications"), ids: &[235] },
+    Privilege { key: "ugc", label: n!("See content other players made"), about: n!("User-created levels, worlds, skins and mods"), ids: &[247] },
+    Privilege { key: "purchases", label: n!("Buy content"), about: n!("Purchases in games and add-ons"), ids: &[245, 214, 219] },
+    Privilege { key: "friends", label: n!("Add friends"), about: n!("Sending and accepting friend requests"), ids: &[255, 197] },
+    Privilege { key: "profiles", label: n!("See other players' profiles"), about: n!("Viewing other players' profiles and gamercards"), ids: &[249] },
+    Privilege { key: "sharing", label: n!("Share and broadcast"), about: n!("Sharing clips and screenshots, social networks and broadcasting"), ids: &[211, 220, 190, 198, 199] },
 ];
 
 impl Settings {
@@ -190,14 +194,14 @@ impl Settings {
 
 /// Make a picture into the gamer picture: square (the middle of it), 424 pixels, PNG, in Pogue's settings folder.
 pub fn import_gamerpic(src: &std::path::Path) -> Result<PathBuf, String> {
-    let img = image::open(src).map_err(|e| format!("{} isn't a picture Pogue can read: {e}", src.display()))?;
+    let img = image::open(src).map_err(|e| t!("{file} isn't a picture Pogue can read: {e}", file = src.display(), e))?;
     let side = img.width().min(img.height());
     let sq = img.crop_imm((img.width() - side) / 2, (img.height() - side) / 2, side, side)
         .resize_exact(424, 424, image::imageops::FilterType::Lanczos3);
     let dest = paths::gui_config().join("gamerpic.png");
     let _ = std::fs::create_dir_all(paths::gui_config());
     let tmp = dest.with_extension("png.new");
-    sq.save_with_format(&tmp, image::ImageFormat::Png).map_err(|e| format!("couldn't save the picture: {e}"))?;
+    sq.save_with_format(&tmp, image::ImageFormat::Png).map_err(|e| t!("couldn't save the picture: {e}", e))?;
     std::fs::rename(&tmp, &dest).map_err(|e| e.to_string())?;
     Ok(dest)
 }
@@ -248,6 +252,8 @@ impl Default for Settings {
             prereleases: false,
             location: None,
             location_cleared: false,
+            language: None,
+            analytics: false,
         }
     }
 }
@@ -297,6 +303,8 @@ pub struct State {
     pub first_setup_done: bool,
     /// The wine-pogue version it last went through with: a new one may download more, so it runs again for it.
     pub first_setup_for: Option<String>,
+    /// The first start's tutorial was seen with "Don't show this again" ticked.
+    pub tutorial_done: bool,
 }
 
 impl State {
@@ -316,11 +324,11 @@ impl State {
 impl GameFilter {
     /// The filter menu's choices: the filter, its name, and what it shows.
     pub const CHOICES: [(GameFilter, &'static str, &'static str); 5] = [
-        (GameFilter::All, "All", "Every game in the library"),
-        (GameFilter::Uwp, "UWP", "Store apps and games (UWP)"),
-        (GameFilter::Bit16, "16-bit", "Windows 3.x and DOS games"),
-        (GameFilter::Win32, "Win32", "Other Windows games and programs set up in Pogue"),
-        (GameFilter::External, "External", "Other launchers' games: Steam, Lutris, Heroic and Bottles"),
+        (GameFilter::All, n!("All"), n!("Every game in the library")),
+        (GameFilter::Uwp, n!("UWP"), n!("Store apps and games (UWP)")),
+        (GameFilter::Bit16, n!("16-bit"), n!("Windows 3.x and DOS games")),
+        (GameFilter::Win32, n!("Win32"), n!("Other Windows games and programs set up in Pogue")),
+        (GameFilter::External, n!("External"), n!("Other launchers' games: Steam, Lutris, Heroic and Bottles")),
     ];
 
     /// Does the library show this app with this filter?

@@ -47,10 +47,10 @@ pub fn mount(ctx: &Ctx, iso: &Path) -> Result<Mount, String> {
     let mut why = Vec::new();
     // a .cue/.bin, .mdf, .nrg and the like are read by Pogue itself: udisks and 7-Zip don't read them
     if crate::disc::read_by_pogue(iso) {
-        return unpack_here(ctx, iso, &mut why).ok_or_else(|| format!("couldn't open the disc image: {}", why.join("; ")));
+        return unpack_here(ctx, iso, &mut why).ok_or_else(|| t!("couldn't open the disc image: {why}", why = why.join("; ")));
     }
     if util::have("udisksctl") {
-        ctx.step("Mounting the ISO with udisks");
+        ctx.step(t!("Mounting the ISO with udisks"));
         match output(Command::new("udisksctl").args(["loop-setup", "-r", "--no-user-interaction", "-f"]).arg(iso)) {
             Ok(text) => {
                 // "Mapped file /x.iso as /dev/loop12."
@@ -65,21 +65,21 @@ pub fn mount(ctx: &Ctx, iso: &Path) -> Result<Mount, String> {
                         Some(dir) => return Ok(Mount { iso: iso.into(), dir, kind: MountKind::Udisks { loop_dev: dev }, label: None }),
                         None => {
                             let _ = output(Command::new("udisksctl").args(["loop-delete", "-b", &dev]));
-                            why.push("udisks set up a loop device but couldn't mount it".to_string());
+                            why.push(t!("udisks set up a loop device but couldn't mount it").to_string());
                         }
                     }
                 } else {
-                    why.push(format!("udisksctl said: {}", text.trim()));
+                    why.push(t!("udisksctl said: {text}", text = text.trim()));
                 }
             }
             Err(e) => why.push(format!("udisks: {e}")),
         }
     } else {
-        why.push("udisksctl isn't installed".into());
+        why.push(t!("udisksctl isn't installed").into());
     }
     let dir = paths::gui_cache().join("mnt").join(util::slug(&iso.file_stem().unwrap_or_default().to_string_lossy()));
     if util::have("fuseiso") {
-        ctx.step("Mounting the ISO with fuseiso");
+        ctx.step(t!("Mounting the ISO with fuseiso"));
         let _ = std::fs::create_dir_all(&dir);
         match output(Command::new("fuseiso").arg(iso).arg(&dir)) {
             Ok(_) => return Ok(Mount { iso: iso.into(), dir, kind: MountKind::Fuse, label: None }),
@@ -87,13 +87,13 @@ pub fn mount(ctx: &Ctx, iso: &Path) -> Result<Mount, String> {
         }
     }
     if !room_to_unpack(iso, &mut why) {
-        return Err(format!("couldn't open the ISO: {}", why.join("; ")));
+        return Err(t!("couldn't open the ISO: {why}", why = why.join("; ")));
     }
     for tool in ["7z", "bsdtar"] {
         if !util::have(tool) {
             continue;
         }
-        ctx.step(format!("Unpacking the ISO with {tool} (it couldn't be mounted)"));
+        ctx.step(t!("Unpacking the ISO with {tool} (it couldn't be mounted)", tool));
         let dir = unpack_dir(iso);
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
@@ -105,11 +105,11 @@ pub fn mount(ctx: &Ctx, iso: &Path) -> Result<Mount, String> {
         }
         match ctx.run(&mut cmd) {
             Ok(0) => return Ok(Mount { iso: iso.into(), dir, kind: MountKind::Extracted, label: None }),
-            Ok(rc) => why.push(format!("{tool} failed (exit status {rc})")),
+            Ok(rc) => why.push(t!("{tool} failed (exit status {rc})", tool, rc)),
             Err(e) => why.push(e),
         }
     }
-    unpack_here(ctx, iso, &mut why).ok_or_else(|| format!("couldn't open the ISO: {}. Installing udisks2 (or 7-Zip) helps.", why.join("; ")))
+    unpack_here(ctx, iso, &mut why).ok_or_else(|| t!("couldn't open the ISO: {why}. Installing udisks2 (or 7-Zip) helps.", why = why.join("; ")))
 }
 
 /// Where a disc image is unpacked when it isn't mounted.
@@ -122,7 +122,7 @@ fn room_to_unpack(iso: &Path, why: &mut Vec<String>) -> bool {
         .unwrap_or_else(|| iso.metadata().map(|m| m.len()).unwrap_or(0));
     let ok = free_space(&paths::gui_cache()) >= size + (1 << 30);
     if !ok {
-        why.push(format!("not enough free space in {} to unpack it", paths::gui_cache().display()));
+        why.push(t!("not enough free space in {folder} to unpack it", folder = paths::gui_cache().display()));
     }
     ok
 }
@@ -132,7 +132,7 @@ fn unpack_here(ctx: &Ctx, iso: &Path, why: &mut Vec<String>) -> Option<Mount> {
     if !room_to_unpack(iso, why) {
         return None;
     }
-    ctx.step("Unpacking the disc image");
+    ctx.step(t!("Unpacking the disc image"));
     let dir = unpack_dir(iso);
     let _ = std::fs::remove_dir_all(&dir);
     match crate::disc::unpack(ctx, iso, &dir) {
@@ -201,16 +201,16 @@ impl Drop for GameDisc {
 /// drive is the prefix's, so another game of the prefix playing with its own disc keeps it: that one is named.
 pub fn insert_disc(prefix: &Path, image: &Path, title: &str) -> Result<GameDisc, String> {
     if !image.is_file() {
-        return Err(format!("its disc image {} isn't there any more", image.display()));
+        return Err(t!("its disc image {file} isn't there any more", file = image.display()));
     }
     let lock = prefix.join(".pogue-cd");
     if let Ok(text) = std::fs::read_to_string(&lock) {
         let mut l = text.lines();
         let pid: i32 = l.next().and_then(|p| p.trim().parse().ok()).unwrap_or(0);
-        let other = l.next().unwrap_or("Another game").to_string();
+        let other = l.next().unwrap_or(t!("Another game")).to_string();
         let record = l.next().unwrap_or("").to_string();
         if pid > 0 && pid != std::process::id() as i32 && unsafe { libc::kill(pid, 0) } == 0 {
-            return Err(format!("{other} is using the CD drive: close it first"));
+            return Err(t!("{other} is using the CD drive: close it first", other));
         }
         // left by a game that didn't finish (Pogue was closed, the computer turned off)
         if !record.is_empty() {
@@ -224,7 +224,7 @@ pub fn insert_disc(prefix: &Path, image: &Path, title: &str) -> Result<GameDisc,
             let part = dir.with_extension("part");
             let _ = std::fs::remove_dir_all(&part);
             let _ = std::fs::remove_dir_all(&dir);
-            crate::disc::unpack(&ctx, image, &part).map_err(|e| { let _ = std::fs::remove_dir_all(&part); format!("couldn't read its disc: {e}") })?;
+            crate::disc::unpack(&ctx, image, &part).map_err(|e| { let _ = std::fs::remove_dir_all(&part); t!("couldn't read its disc: {e}", e) })?;
             let _ = std::fs::write(part.join(DISC_DONE), "");
             std::fs::rename(&part, &dir).map_err(|e| e.to_string())?;
         }
@@ -238,7 +238,7 @@ pub fn insert_disc(prefix: &Path, image: &Path, title: &str) -> Result<GameDisc,
     let _ = std::fs::remove_file(dos.join("d:"));
     let _ = std::fs::remove_file(dos.join("d::"));
     let disc = GameDisc { dos: dos.clone(), lock: lock.clone(), mount };
-    std::os::unix::fs::symlink(&dir, dos.join("d:")).map_err(|e| format!("couldn't make the CD drive D: {e}"))?;
+    std::os::unix::fs::symlink(&dir, dos.join("d:")).map_err(|e| t!("couldn't make the CD drive D: {e}", e))?;
     if let Some(Mount { kind: MountKind::Udisks { loop_dev }, .. }) = &disc.mount {
         let _ = std::os::unix::fs::symlink(loop_dev, dos.join("d::"));
     }
@@ -291,7 +291,7 @@ pub struct Inspection {
 
 pub fn inspect(ctx: &Ctx, iso: &Path) -> Result<Inspection, String> {
     let mount = mount(ctx, iso)?;
-    ctx.step("Looking at what is on the disc");
+    ctx.step(t!("Looking at what is on the disc"));
     let root = mount.dir.clone();
     // a mounted disc's folder has its name; an unpacked one's is the image's file name made safe, so not that
     let label = mount.label.clone()
@@ -322,7 +322,7 @@ pub fn inspect(ctx: &Ctx, iso: &Path) -> Result<Inspection, String> {
     let installers = rank_installers(&root, exes);
     if packages.is_empty() && folders.is_empty() && installers.is_empty() {
         unmount(&mount);
-        return Err("there is no package and no installer program on this disc".into());
+        return Err(t!("there is no package and no installer program on this disc").into());
     }
     Ok(Inspection { mount, label, packages, folders, installers })
 }
@@ -523,7 +523,7 @@ fn detect(prefix: &Path, before: &Snapshot) -> Vec<Candidate> {
     let mut new: Vec<PathBuf> = after.manifests.difference(&before.manifests).cloned().collect();
     new.sort_by_key(|d| std::cmp::Reverse(d.join("AppxManifest.xml").metadata().and_then(|m| m.modified()).ok()));
     for d in new {
-        push(d, "a new package folder".into(), &mut out);
+        push(d, t!("a new package folder").into(), &mut out);
     }
     // 2. new shortcuts
     for l in after.links.difference(&before.links) {
@@ -536,7 +536,7 @@ fn detect(prefix: &Path, before: &Snapshot) -> Vec<Candidate> {
         for win in [link.target.as_deref(), link.working_dir.as_deref()].into_iter().flatten() {
             if let Some(p) = unix_path(prefix, win) {
                 if let Some(d) = manifest_above(prefix, &p) {
-                    push(d, format!("the shortcut \"{}\"", fname.trim_end_matches(".lnk")), &mut out);
+                    push(d, t!("the shortcut \"{name}\"", name = fname.trim_end_matches(".lnk")), &mut out);
                     break;
                 }
             }
@@ -547,7 +547,7 @@ fn detect(prefix: &Path, before: &Snapshot) -> Vec<Candidate> {
         let mut found = Vec::new();
         install::find_manifests(t, 4, &mut found);
         for d in found {
-            push(d, format!("the new folder {}", t.file_name().unwrap_or_default().to_string_lossy()), &mut out);
+            push(d, t!("the new folder {name}", name = t.file_name().unwrap_or_default().to_string_lossy()), &mut out);
         }
     }
     out
@@ -628,12 +628,12 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, pre
                 .env("PATH", format!("{}:{}", bin.display(), std::env::var("PATH").unwrap_or_default()));
         };
         if pe_is_32bit(exe) && !bin.join("../lib/wine/i386-windows/ntdll.dll").exists() {
-            return Err(format!("{} is a 32-bit program, and this wine-pogue ({}) can't run 32-bit programs: wine-uwp 11.22-uwp7 \
-                                and later can. Update wine-pogue (Settings) and try again.",
-                               exe.file_name().unwrap_or_default().to_string_lossy(), rt.wine_version().unwrap_or_else(|| "?".into())));
+            return Err(t!("{program} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 \
+                           and later can. Update wine-pogue (Settings) and try again.",
+                          program = exe.file_name().unwrap_or_default().to_string_lossy(), version = rt.wine_version().unwrap_or_else(|| "?".into())));
         }
         if !prefix.join("system.reg").exists() {
-            ctx.step(format!("Creating the Wine prefix {}", prefix.display()));
+            ctx.step(t!("Creating the Wine prefix {folder}", folder = prefix.display()));
             std::fs::create_dir_all(prefix).map_err(|e| e.to_string())?;
             let mut c = Command::new(bin.join("wineboot"));
             c.arg("-i");
@@ -663,7 +663,7 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, pre
         // mounted here would give that disc's name.
         let _ = std::fs::remove_file(dos.join("d:"));
         let _ = std::fs::remove_file(dos.join("d::"));
-        std::os::unix::fs::symlink(&insp.mount.dir, dos.join("d:")).map_err(|e| format!("couldn't make drive D: for the disc: {e}"))?;
+        std::os::unix::fs::symlink(&insp.mount.dir, dos.join("d:")).map_err(|e| t!("couldn't make drive D: for the disc: {e}", e))?;
         if let MountKind::Udisks { loop_dev } = &insp.mount.kind {
             let _ = std::os::unix::fs::symlink(loop_dev, dos.join("d::"));
         }
@@ -677,26 +677,26 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, pre
         };
         let before = snapshot(prefix);
         let before_programs = crate::wingames::snapshot(prefix);
-        ctx.step(format!("Installer running: finish it in its own window ({})", exe.file_name().unwrap_or_default().to_string_lossy()));
+        ctx.step(t!("Installer running: finish it in its own window ({program})", program = exe.file_name().unwrap_or_default().to_string_lossy()));
         let mut c = Command::new(bin.join("wine"));
         c.arg(&win_exe).current_dir(exe.parent().unwrap_or(&insp.mount.dir));
         env(&mut c);
         let rc = ctx.run(&mut c)?;
-        ctx.step("Waiting for the installer's programs to finish");
+        ctx.step(t!("Waiting for the installer's programs to finish"));
         let mut c = Command::new(bin.join("wineserver"));
         c.arg("-w");
         env(&mut c);
         let _ = ctx.run(&mut c);
-        ctx.step("Looking for what it installed");
+        ctx.step(t!("Looking for what it installed"));
         let candidates = detect(prefix, &before);
         // the programs it installed that aren't inside a UWP package: a regular Windows game
         let programs: Vec<crate::wingames::Program> = crate::wingames::detect(prefix, &before_programs).into_iter()
             .filter(|p| !candidates.iter().any(|c| p.exe.starts_with(&c.dir))).collect();
         if rc != 0 {
             if candidates.is_empty() && programs.is_empty() {
-                return Err(format!("the installer didn't run to the end (exit status {rc}); its notice's Output button shows what it said"));
+                return Err(t!("the installer didn't run to the end (exit status {rc}); its notice's Output button shows what it said", rc));
             }
-            ctx.warning(format!("the installer exited with status {rc}"));
+            ctx.warning(t!("the installer exited with status {rc}", rc));
         }
         Ok((candidates, programs))
     })();
@@ -708,7 +708,7 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, pre
             let _ = std::fs::write(dest.join(DISC_DONE), "");
         }
     }
-    ctx.step("Unmounting the disc");
+    ctx.step(t!("Unmounting the disc"));
     unmount(&insp.mount);
     // the loop device may be another disc's next
     let _ = std::fs::remove_file(prefix.join("dosdevices/d::"));
@@ -725,10 +725,10 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, pre
     ctx.ui(UiEvent::IsoInstalled(Installed { prefix: prefix.to_path_buf(), title: title.to_string(), image: insp.mount.iso.clone(),
                                              candidates, programs, launcher }));
     Ok(match (n, p) {
-        (0, 0) => "The installer finished, but nothing to set up was found: choose its folder".into(),
-        (0, _) => "The installer finished: it installed a Windows game".into(),
-        (1, _) => "The installer finished".into(),
-        (n, _) => format!("The installer finished: {n} packages found"),
+        (0, 0) => t!("The installer finished, but nothing to set up was found: choose its folder").into(),
+        (0, _) => t!("The installer finished: it installed a Windows game").into(),
+        (1, _) => t!("The installer finished").into(),
+        (n, _) => tn!(n, "The installer finished: {n} package found", "The installer finished: {n} packages found"),
     })
 }
 

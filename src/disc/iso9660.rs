@@ -19,7 +19,7 @@ pub fn list(r: &mut Reader) -> Result<Listing, String> {
     let (vd, j) = match (joliet, primary) {
         (Some(v), _) => (v, true),
         (None, Some(v)) => (v, false),
-        _ => return Err("it holds neither a UDF nor an ISO 9660 file system".into()),
+        _ => return Err(t!("it holds neither a UDF nor an ISO 9660 file system").into()),
     };
     let label = name(&vd[40..72], j).trim().to_string();
     let root = &vd[156..190];

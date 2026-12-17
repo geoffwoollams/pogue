@@ -99,10 +99,10 @@ fn copy_exe(to: &Path) -> Result<(), String> {
     if std::fs::canonicalize(&cur).ok() == std::fs::canonicalize(to).ok() {
         return Ok(());
     }
-    let dir = to.parent().ok_or("bad path")?;
+    let dir = to.parent().ok_or(t!("bad path"))?;
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     let tmp = dir.join(".pogue.new");
-    std::fs::copy(&cur, &tmp).map_err(|e| format!("couldn't copy Pogue to {}: {e}", dir.display()))?;
+    std::fs::copy(&cur, &tmp).map_err(|e| t!("couldn't copy Pogue to {folder}: {e}", folder = dir.display(), e))?;
     std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o755)).map_err(|e| e.to_string())?;
     std::fs::rename(&tmp, to).map_err(|e| e.to_string())
 }
@@ -386,18 +386,18 @@ pub fn can_self_update() -> bool {
 /// Download the release's binary, check it, and put it in place of this one. The caller restarts.
 pub fn apply_update(r: &github::Release, mut progress: impl FnMut(Option<f32>)) -> Result<PathBuf, String> {
     use std::os::unix::fs::PermissionsExt;
-    let name = release_asset(r).ok_or("the release has no binary")?;
-    let asset = r.asset(name).ok_or("the release has no binary")?;
-    let sum = r.asset(&format!("{name}.sha256")).ok_or("the release has no checksum")?;
-    let expected = github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?).ok_or("unreadable checksum")?;
-    let cur = exe_path().ok_or("can't tell where Pogue is")?;
-    let dir = cur.parent().ok_or("bad path")?;
+    let name = release_asset(r).ok_or(t!("the release has no binary"))?;
+    let asset = r.asset(name).ok_or(t!("the release has no binary"))?;
+    let sum = r.asset(&format!("{name}.sha256")).ok_or(t!("the release has no checksum"))?;
+    let expected = github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?).ok_or(t!("unreadable checksum"))?;
+    let cur = exe_path().ok_or(t!("can't tell where Pogue is"))?;
+    let dir = cur.parent().ok_or(t!("bad path"))?;
     let tmp = dir.join(".pogue.download");
     github::download(&asset.browser_download_url, &tmp, |p, _| progress(p))?;
     let got = github::sha256_file(&tmp)?;
     if got != expected {
         let _ = std::fs::remove_file(&tmp);
-        return Err("the download doesn't match its checksum".into());
+        return Err(t!("the download doesn't match its checksum").into());
     }
     std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o755)).map_err(|e| e.to_string())?;
     std::fs::rename(&tmp, &cur).map_err(|e| e.to_string())?;

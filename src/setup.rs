@@ -10,7 +10,7 @@
 //!     Windows Phone 8.1), into the same store (fetch-frameworks too);
 //!   - Cisco's OpenH264 (games' video recording when the GPU has no encoder), into the store's codecs folder
 //!     (fetch-frameworks too);
-//!   - wine-pogue's DOSBox-X for DOS games (win16rt --all).
+//!   - wine-pogue's DOSBox-X for DOS games, and S3's display driver for a whole Windows 3.1 (win16rt --all).
 //! It runs again whenever wine-pogue's version changes, as a new release may download more.
 //! Each download is checked against its pinned SHA-256 by wine-pogue before it is used.
 use crate::jobs::Ctx;
@@ -19,16 +19,17 @@ use crate::runtime::Runtime;
 use crate::settings::State;
 use crate::wingames;
 
-pub const JOB_TITLE: &str = "Setting up Pogue's prefixes and downloading frameworks";
+/// English, as jobs are told apart by their title: translated where it is shown (i18n::tr).
+pub const JOB_TITLE: &str = n!("Setting up Pogue's prefixes and downloading frameworks");
 
 /// Make both prefixes and download everything; Err when a prefix couldn't be made, a warning for each download that
 /// failed (the run is done again on the next start then).
 pub fn fetch_frameworks(ctx: &Ctx, rt: &Runtime) -> Result<String, String> {
     if !rt.installed() {
-        return Err("wine-pogue isn't installed yet: open Pogue once to set it up".into());
+        return Err(t!("wine-pogue isn't installed yet: open Pogue once to set it up").into());
     }
     let mut failed = Vec::new();
-    ctx.step("Making the Wine prefixes games start in");
+    ctx.step(t!("Making the Wine prefixes games start in"));
     for prefix in [paths::default_prefix(), paths::retro_prefix()] {
         wingames::ensure_prefix_quietly(ctx, rt, &prefix)?;
     }
@@ -36,23 +37,23 @@ pub fn fetch_frameworks(ctx: &Ctx, rt: &Runtime) -> Result<String, String> {
     crate::uwp::prepare_prefix(ctx, rt, &paths::uwp_prefix())?;
 
     if rt.has_32bit() {
-        ctx.step("Downloading the Windows 3.x runtimes (Visual Basic, Entertainment Pack libraries)");
+        ctx.step(t!("Downloading the Windows 3.x runtimes (Visual Basic, Entertainment Pack libraries)"));
         let retro = paths::retro_prefix();
         let mut c = wingames::wine_command(rt, &retro);
         c.args([r"C:\windows\syswow64\win16rt.exe", "--all"]);
         if ctx.run(&mut c).map(|code| code != 0).unwrap_or(true) {
-            ctx.warning("warning: not every Windows 3.x runtime could be downloaded");
-            failed.push("Windows 3.x runtimes");
+            ctx.warning(t!("warning: not every Windows 3.x runtime could be downloaded"));
+            failed.push(t!("Windows 3.x runtimes"));
         }
     }
 
-    ctx.step("Downloading the framework packages and the .NET runtime UWP apps use");
+    ctx.step(t!("Downloading the framework packages and the .NET runtime UWP apps use"));
     let store = paths::uwp_data().join("frameworks");
     let mut c = rt.python();
     c.arg("fetch-frameworks").arg(&store);
     if ctx.run(&mut c).map(|code| code != 0).unwrap_or(true) {
-        ctx.warning("warning: not every framework package could be downloaded");
-        failed.push("framework packages");
+        ctx.warning(t!("warning: not every framework package could be downloaded"));
+        failed.push(t!("framework packages"));
     }
 
     if failed.is_empty() {
@@ -60,8 +61,8 @@ pub fn fetch_frameworks(ctx: &Ctx, rt: &Runtime) -> Result<String, String> {
         state.first_setup_done = true;
         state.first_setup_for = rt.wine_version();
         state.save();
-        Ok("Pogue's prefixes are ready and every runtime and framework is downloaded".into())
+        Ok(t!("Pogue's prefixes are ready and every runtime and framework is downloaded").into())
     } else {
-        Ok(format!("Pogue's prefixes are ready; some downloads failed ({}), tried again on the next start", failed.join(", ")))
+        Ok(t!("Pogue's prefixes are ready; some downloads failed ({what}), tried again on the next start", what = failed.join(", ")))
     }
 }

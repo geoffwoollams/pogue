@@ -43,7 +43,7 @@ fn parse_map(d: &[u8], pos: &mut usize) -> Result<Vec<(String, Value)>, String> 
                 *pos += 8;
                 Value::U64(u64::from_le_bytes(b.try_into().unwrap()))
             }
-            t => return Err(format!("unknown VDF type {t:#x}")),
+            t => return Err(format!("unknown VDF type {t:#x}")), // not translated: never shown (an unreadable file is skipped)
         };
         out.push((key, v));
     }
@@ -238,11 +238,11 @@ pub fn has_shortcut(app: &App) -> bool {
 /// Add (or update) the app's shortcut for every Steam user. Steam must be closed.
 pub fn add(app: &App) -> Result<usize, String> {
     if steam_running() {
-        return Err("Steam is running: close it first (it rewrites its shortcuts when it exits)".into());
+        return Err(t!("Steam is running: close it first (it rewrites its shortcuts when it exits)").into());
     }
     let configs = user_configs();
     if configs.is_empty() {
-        return Err("no Steam user found (only the native Steam is supported, not the Flatpak)".into());
+        return Err(t!("no Steam user found (only the native Steam is supported, not the Flatpak)").into());
     }
     let exe = util::desktop_quote(&paths::launcher_exe().to_string_lossy());
     let name = app.title().to_string();
@@ -304,7 +304,7 @@ pub fn add(app: &App) -> Result<usize, String> {
 
 pub fn remove(app: &App) -> Result<(), String> {
     if steam_running() {
-        return Err("Steam is running: close it first".into());
+        return Err(t!("Steam is running: close it first").into());
     }
     for c in user_configs() {
         let file = c.join("shortcuts.vdf");
