@@ -2482,11 +2482,11 @@ impl Gui {
                                 ui.close_menu();
                             }
                             ui.separator();
-                            if ui.button(t!("Windows 3.x to ME: its setup disks or CD folder, or an installed one's folder…")).clicked() {
+                            if ui.button(t!("Old Windows: its setup disks or CD folder, or an installed one's folder…")).clicked() {
                                 self.pick(Pick::OsFolder);
                                 ui.close_menu();
                             }
-                            if ui.button(t!("Windows 3.x to ME: a CD image, floppy disk image or hard disk image…")).clicked() {
+                            if ui.button(t!("Old Windows: a CD image, floppy disk image or hard disk image…")).clicked() {
                                 self.pick(Pick::OsFile);
                                 ui.close_menu();
                             }
