@@ -279,6 +279,22 @@ fn main() {
                 jobs.queue("test", move |ctx| wingames::add(ctx, &rt, &g, false)); // not translated: a job run in the terminal (CLI), its title never shown
                 std::process::exit(job_in_terminal(jobs));
             }
+            "--test-win-install" => {
+                // for testing: run a Windows installer in PREFIX (made if needed) as the add dialog's Installer does,
+                // and print the programs it installed
+                let (Some(installer), Some(prefix)) = (args.next(), args.next()) else { std::process::exit(2) };
+                let rt = runtime::Runtime::current(&settings::Settings::load());
+                let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+                jobs.queue("test", move |ctx| { // not translated: a job run in the terminal (CLI), its title never shown
+                    let found = wingames::run_installer(ctx, &rt, std::path::Path::new(&installer), std::path::Path::new(&prefix),
+                                                         wingames::Runner::WinePogue)?;
+                    for p in found {
+                        println!("found: {} ({}) {}", p.name, p.how, p.exe.display());
+                    }
+                    Ok(String::new())
+                });
+                std::process::exit(job_in_terminal(jobs));
+            }
             "--test-os-add" => {
                 // for testing: add the Windows installation in a folder or disk image to the library, as its add dialog
                 // does (prints what was found)
