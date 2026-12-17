@@ -9,9 +9,15 @@
 //!   (WINEDOSBOX_BOOT_SETUP ...); the entry boots as usual once the run that installed it ends with Windows there.
 //!   Windows 1.x and 2.x from their setup disks as 3.x, copied into C:\WININST, which winevdm makes drive A: for their
 //!   SETUP (it reads its disks from there only): every disk is in the drive when SETUP asks for it.
+//!   Windows NT from its CD (I386\WINNT.EXE, run in DOSBox-X's DOS) onto a new FAT16 disk image: 3.51 and 4.0's
+//!   WINNT /B copies the CD's files onto it and makes it start NT's setup, an answer file (UNATTEND.TXT) answering all
+//!   its questions; NT 3.1's WINNT (it has no /B, nor answer files) writes a setup boot floppy (a blank image winevdm
+//!   makes), and its setup asks its questions (the Add dialog says what to answer). NT counts as installed once its
+//!   setup has removed its copy of the CD ($WIN_NT$.~LS), at the end of its last part.
 //! - Tuning (`tune`): changes made while Windows is off, each listed to the player first. No ScanDisk at start
 //!   after a force quit, no logo or wait (MSDOS.SYS); Windows 98 and ME's file cache limited, so that they can have
-//!   256 MB (up to 512 MB); no screen saver; no power management standby.
+//!   256 MB (up to 512 MB); no screen saver; no power management standby. Windows NT: no wait in its boot menu
+//!   (BOOT.INI).
 //! - Drivers (`drivers`), for Windows 3.x (9x and ME have their own for DOSBox-X's S3 card and Sound Blaster 16):
 //!   S3's display driver and Creative's Sound Blaster 16 driver (downloaded by wine-pogue's win16rt, with their
 //!   SHA-256s pinned), 800x600 with 256 colours; Windows 3.1's own Sound Blaster driver from its setup files when
@@ -27,13 +33,15 @@ use std::path::{Path, PathBuf};
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
 #[serde(default)]
 pub struct OsInstall {
-    /// Windows 9x's CD: its folder, .iso or .cue. Empty for Windows 3.x (its files are copied onto C:).
+    /// Windows 9x or NT's CD: its folder, .iso or .cue. Empty for Windows 3.x (its files are copied onto C:).
     pub media: PathBuf,
-    /// The setup folder: on the CD (WIN95, WIN98, WIN9X), copied to C: with it; Windows 3.x's on C: (WININST).
+    /// The setup folder: on the CD (WIN95, WIN98, WIN9X; NT's I386), 9x's copied to C: with it; Windows 3.x's on C:
+    /// (WININST).
     pub setup_dir: String,
     /// SETUP's arguments.
     pub args: String,
-    /// A folder of files copied beside SETUP (MSBATCH.INF), deleted once Windows is installed (its product key).
+    /// A folder of files copied beside SETUP (MSBATCH.INF; NT's UNATTEND.TXT, drive E: for its WINNT, and NT 3.1's
+    /// floppy images), deleted once Windows is installed (its product key).
     pub files: PathBuf,
     /// The disk image to make, as IMGMAKE's type and FAT ("hd_8gig 32").
     pub make: String,
@@ -43,7 +51,7 @@ impl OsInstall {
     /// winevdm's variables for it.
     pub fn env(&self, version: OsVersion) -> Vec<(&'static str, String)> {
         let mut v = Vec::new();
-        if version.is_9x() {
+        if version.image_only() {
             v.push(("WINEDOSBOX_BOOT_SETUP", self.media.to_string_lossy().to_string()));
             v.push(("WINEDOSBOX_BOOT_SETUP_DIR", self.setup_dir.clone()));
         } else {
@@ -73,8 +81,8 @@ pub struct Media {
 pub enum MediaKind {
     /// Windows 3.x's setup disks, in order: folders, or floppy images.
     Disks(Vec<PathBuf>),
-    /// Windows 9x's CD (a folder, an .iso or a .cue) and its setup folder on it; whether its Windows can use FAT32
-    /// (all but 95's first releases: OSR2 on).
+    /// Windows 9x or NT's CD (a folder, an .iso or a .cue) and its setup folder on it (NT's I386); whether its Windows
+    /// can use FAT32 (all but 95's first releases: OSR2 on; NT 3.x and 4.0 can't).
     Cd { source: PathBuf, dir: String, fat32: bool },
 }
 
@@ -206,8 +214,22 @@ fn cd_fat32(version: OsVersion, setup: Option<&[u8]>) -> bool {
     version != OsVersion::Win95 || matches!(setup.and_then(crate::guestos::file_version), Some((4, 0, b)) if b >= 1111)
 }
 
+/// Windows NT's setup folder on its CD, with its WINNT.EXE (the DOS setup winevdm runs).
+const NT_DIR: &str = "I386";
+
+/// Which Windows NT a CD's setup is for: 3.51 and later name their version in TXTSETUP.SIF's [SetupData]
+/// (MajorVersion, MinorVersion); NT 3.1's setup has TXTSETUP.INF instead.
+fn nt_version(sif: Option<&[u8]>, has_inf: bool) -> Option<OsVersion> {
+    if let Some(sif) = sif {
+        let text = latin1(sif);
+        let get = |k: &str| ini_get(&text, "SetupData", k).and_then(|v| v.trim_matches('"').trim().parse::<u32>().ok());
+        return OsVersion::nt_from_version(get("MajorVersion")?, get("MinorVersion")?);
+    }
+    has_inf.then_some(OsVersion::WinNt31)
+}
+
 /// Windows' setup media in a folder or file: 1.x, 2.x or 3.x's setup disks (a folder of
-/// them, the first one, or a floppy image), or 95, 98 or ME's CD (its folder, .iso or .cue).
+/// them, the first one, or a floppy image), or 95, 98, ME or NT's CD (its folder, .iso or .cue).
 pub fn detect_media(p: &Path) -> Option<Media> {
     if p.is_dir() {
         // a 9x CD's folder
@@ -218,6 +240,13 @@ pub fn detect_media(p: &Path) -> Option<Media> {
                 let version = cd_version(dir, setup.as_deref());
                 let fat32 = cd_fat32(version, setup.as_deref());
                 return Some(Media { version, kind: MediaKind::Cd { source: p.to_path_buf(), dir: dir.into(), fat32 } });
+            }
+        }
+        // an NT CD's folder
+        if cd.exists(&[NT_DIR, "WINNT.EXE"]) {
+            let sif = cd.read(&[NT_DIR, "TXTSETUP.SIF"], 4 << 20);
+            if let Some(version) = nt_version(sif.as_deref(), cd.exists(&[NT_DIR, "TXTSETUP.INF"])) {
+                return Some(Media { version, kind: MediaKind::Cd { source: p.to_path_buf(), dir: NT_DIR.into(), fat32: false } });
             }
         }
         // Windows 1.x or 2.x's first disk, or a folder of their disks
@@ -265,6 +294,16 @@ pub fn detect_media(p: &Path) -> Option<Media> {
             let fat32 = cd_fat32(version, setup.as_deref());
             return Some(Media { version, kind: MediaKind::Cd { source: p.to_path_buf(), dir: dir.into(), fat32 } });
         }
+        let find = |name: &str| {
+            let want = Path::new(NT_DIR).join(name).to_string_lossy().to_string();
+            listing.entries.iter().find(|e| !e.dir && e.path.to_string_lossy().eq_ignore_ascii_case(&want)).cloned()
+        };
+        if find("WINNT.EXE").is_some() {
+            let sif = find("TXTSETUP.SIF").and_then(|e| crate::disc::read_file(&mut r, &e, 4 << 20).ok());
+            if let Some(version) = nt_version(sif.as_deref(), find("TXTSETUP.INF").is_some()) {
+                return Some(Media { version, kind: MediaKind::Cd { source: p.to_path_buf(), dir: NT_DIR.into(), fat32: false } });
+            }
+        }
     }
     None
 }
@@ -274,10 +313,10 @@ pub fn systems_dir() -> PathBuf {
     paths::gui_data().join("systems")
 }
 
-/// The C: a new Windows gets: Windows 3.x's folder, or the disk image of 9x.
+/// The C: a new Windows gets: Windows 3.x's folder, or the disk image of 9x and NT.
 pub fn new_disk(version: OsVersion, id: &str) -> PathBuf {
     let dir = systems_dir().join(id);
-    if version.is_9x() { dir.join("C.img") } else { dir.join("C") }
+    if version.image_only() { dir.join("C.img") } else { dir.join("C") }
 }
 
 /// The Windows 9x name of this computer's time zone (MSBATCH.INF's TimeZone), for the common ones; None: setup asks.
@@ -331,6 +370,104 @@ fn time_zone_name(tz: &str) -> Option<&'static str> {
         ("Hawaiian", &["Pacific/Honolulu", "US/Hawaii", "HST"]),
     ];
     ZONES.iter().find(|(_, z)| z.iter().any(|z| z.eq_ignore_ascii_case(tz))).map(|(w, _)| *w)
+}
+
+/// Windows NT 3.51 and 4.0's name for a Windows 9x time zone (their answer file's TimeZone: the names their setup
+/// lists, as on their CDs; 4.0's Adelaide ends with a space).
+fn nt_time_zone(zone: &str, version: OsVersion) -> Option<String> {
+    const ZONES: &[(&str, &str)] = &[
+        ("New Zealand", "(GMT+12:00) Wellington"),
+        ("AUS Eastern", "(GMT+10:00) Brisbane, Melbourne, Sydney"),
+        ("E. Australia", "(GMT+10:00) Brisbane, Melbourne, Sydney"),
+        ("Tasmania", "(GMT+10:00) Hobart"),
+        ("Cen. Australia", "(GMT+09:30) Adelaide"),
+        ("AUS Central", "(GMT+09:30) Darwin"),
+        ("W. Australia", "(GMT+08:00) Hong Kong, Perth, Singapore, Taipei"),
+        ("Tokyo", "(GMT+09:00) Tokyo, Osaka, Sapporo, Seoul, Yakutsk"),
+        ("Korea", "(GMT+09:00) Tokyo, Osaka, Sapporo, Seoul, Yakutsk"),
+        ("China", "(GMT+08:00) Beijing, Chongqing, Urumqi"),
+        ("Singapore", "(GMT+08:00) Hong Kong, Perth, Singapore, Taipei"),
+        ("SE Asia", "(GMT+07:00) Bangkok, Jakarta, Hanoi"),
+        ("India", "(GMT+05:30) Bombay, Calcutta, Madras, New Delhi, Colombo"),
+        ("Arabian", "(GMT+04:00) Abu Dhabi, Muscat, Tbilisi, Kazan, Volgograd"),
+        ("Russian", "(GMT+03:00) Moscow, St. Petersburg"),
+        ("Israel", "(GMT+02:00) Israel"),
+        ("Egypt", "(GMT+02:00) Cairo"),
+        ("South Africa", "(GMT+02:00) Harare, Pretoria"),
+        ("E. Europe", "(GMT+02:00) Eastern Europe"),
+        ("Central Europe", "(GMT+01:00) Prague"),
+        ("Romance", "(GMT+01:00) Paris, Madrid"),
+        ("W. Europe", "(GMT+01:00) Berlin, Stockholm, Rome, Bern, Brussels, Vienna"),
+        ("GMT", "(GMT) Greenwich Mean Time; Dublin, Edinburgh, London"),
+        ("E. South America", "(GMT-03:00) Rio de Janeiro"),
+        ("SA Eastern", "(GMT-03:00) Buenos Aires, Georgetown"),
+        ("Atlantic", "(GMT-04:00) Atlantic Time (Canada)"),
+        ("Newfoundland", "(GMT-03:30) Newfoundland"),
+        ("Eastern", "(GMT-05:00) Eastern Time (US & Canada)"),
+        ("Central", "(GMT-06:00) Central Time (US & Canada)"),
+        ("Mexico", "(GMT-06:00) Mexico City, Tegucigalpa"),
+        ("Mountain", "(GMT-07:00) Mountain Time (US & Canada)"),
+        ("US Mountain", "(GMT-07:00) Arizona"),
+        ("Pacific", "(GMT-08:00) Pacific Time (US & Canada); Tijuana"),
+        ("Alaskan", "(GMT-09:00) Alaska"),
+        ("Hawaiian", "(GMT-10:00) Hawaii"),
+    ];
+    let name = ZONES.iter().find(|(z, _)| *z == zone)?.1;
+    // 4.0's own spelling, with its trailing spaces
+    let spaced = version == OsVersion::WinNt4 && (name.ends_with("Adelaide") || name.ends_with("Volgograd"));
+    Some(if spaced { format!("{name} ") } else { name.to_string() })
+}
+
+/// Windows NT 3.51 and 4.0's answer file (WINNT /U:UNATTEND.TXT): every question answered. Express setup, no network
+/// (3.51's !SetupNetWork, whose name its setup reads with that capital W; 4.0 installs none without a [Network]
+/// section), the player's name, the computer's name (POGUE), the time zone when it's a common one (else setup asks),
+/// Windows in \WINNT on the FAT disk as it is, no waits at the ends of setup's parts, 4.0 at 800 by 600 with 256
+/// colours and its Administrator without a password; 4.0's product key when one was typed (3.51's setup asks none).
+/// NT 3.1 has no answer files: empty.
+pub fn unattend_txt(version: OsVersion, name: &str, key: &str, zone: Option<&str>) -> String {
+    let clean = |s: &str| s.chars().filter(|c| !matches!(c, '"' | '\r' | '\n')).collect::<String>().trim().to_string();
+    let name = Some(clean(name)).filter(|n| !n.is_empty()).unwrap_or_else(|| "Player".into());
+    let zone = zone.and_then(|z| nt_time_zone(z, version));
+    match version {
+        OsVersion::WinNt351 => {
+            let mut s = String::from("[Unattended]\r\nMethod = express\r\nConfirmHardware = no\r\nNtUpgrade = no\r\nWin31Upgrade = no\r\n\
+                TargetPath = WINNT\r\nOverwriteOemFilesOnUpgrade = no\r\n\r\n[GuiUnattended]\r\n!SetupNetWork = NO\r\n!SetupApplications = YES\r\n");
+            if let Some(z) = zone {
+                s += &format!("!TimeZone = \"{z}\"\r\n");
+            }
+            s += &format!("\r\n[UserData]\r\n!FullName = \"{name}\"\r\n!OrgName = \"Pogue\"\r\n!ComputerName = POGUE\r\n");
+            s
+        }
+        OsVersion::WinNt4 => {
+            let mut s = String::from("[Unattended]\r\nOemPreinstall = No\r\nConfirmHardware = No\r\nNtUpgrade = No\r\nWin31Upgrade = No\r\n\
+                TargetPath = WINNT\r\nOverwriteOemFilesOnUpgrade = No\r\nNoWaitAfterTextMode = 1\r\nNoWaitAfterGUIMode = 1\r\nFileSystem = LeaveAlone\r\n");
+            s += &format!("\r\n[UserData]\r\nFullName = \"{name}\"\r\nOrgName = \"Pogue\"\r\nComputerName = POGUE\r\n");
+            let key = clean(key).to_uppercase();
+            if !key.is_empty() {
+                s += &format!("ProductId = \"{key}\"\r\n");
+            }
+            s += "\r\n[GuiUnattended]\r\nOemSkipWelcome = 1\r\nOEMBlankAdminPassword = 1\r\n";
+            if let Some(z) = zone {
+                s += &format!("TimeZone = \"{z}\"\r\n");
+            }
+            s += "\r\n[Display]\r\nConfigureAtLogon = 0\r\nBitsPerPel = 8\r\nXResolution = 800\r\nYResolution = 600\r\nVRefresh = 60\r\n\
+                AutoConfirm = 1\r\n";
+            s
+        }
+        _ => String::new(),
+    }
+}
+
+/// The name of the answer file a Windows' setup is given (beside it, or for NT on drive E:): 9x's MSBATCH.INF, NT
+/// 3.51 and 4.0's UNATTEND.TXT; Windows 3.1's goes with its disks' files (POGUE.SHH).
+pub fn answer_name(version: OsVersion) -> Option<&'static str> {
+    if version.is_9x() {
+        Some("MSBATCH.INF")
+    } else if matches!(version, OsVersion::WinNt351 | OsVersion::WinNt4) {
+        Some("UNATTEND.TXT")
+    } else {
+        None
+    }
 }
 
 /// An answer file for 9x setup: the questions it can skip (no startup disk, no network, the usual components, the
@@ -430,6 +567,8 @@ pub fn answer_file(media: &Media, name: &str, key: &str) -> String {
             let (language, kblayout) = win31_locale(&inf.unwrap_or_default());
             setup_shh(name, &language, &kblayout)
         }
+        OsVersion::WinNt31 => String::new(),
+        OsVersion::WinNt351 | OsVersion::WinNt4 => unattend_txt(media.version, name, key, time_zone()),
         _ => msbatch(media.version, name, key),
     }
 }
@@ -445,6 +584,16 @@ pub fn plan_install(media: &Media, id: &str) -> (OsSettings, OsInstall) {
         MediaKind::Disks(_) => OsInstall { setup_dir: "WININST".into(),
                                            args: if media.version == OsVersion::Win31 { "/H:POGUE.SHH".into() } else { String::new() },
                                            ..Default::default() },
+        MediaKind::Cd { source, dir, .. } if media.version.is_nt() => {
+            // WINNT in DOSBox-X's DOS (winevdm): the CD on D:, its answer file (and NT 3.1's floppy images) on E:. 3.51
+            // and 4.0: /B, no setup floppies (C: starts setup); NT 3.1 writes one to A: (/F: without checking what it
+            // copied, /T:C: its files go to C:), and needs a disk with no more than 16 heads (ATDISK can't translate)
+            let (args, make) = match media.version {
+                OsVersion::WinNt31 => (format!("/S:D:\\{dir} /T:C /F"), "hd_520 16"),
+                _ => (format!("/B /S:D:\\{dir} /U:E:\\UNATTEND.TXT"), "hd_2gig 16"),
+            };
+            OsInstall { media: source.clone(), setup_dir: dir.clone(), args, files: systems_dir().join(id).join("setup"), make: make.into() }
+        }
         MediaKind::Cd { source, dir, fat32 } => {
             // /iw: no licence agreement to accept
             let (args, make) = match media.version {
@@ -520,6 +669,11 @@ pub fn copy_disks(disks: &[PathBuf], dest: &Path) -> Result<usize, String> {
 pub fn installed(os: &OsSettings) -> bool {
     let Some(mut d) = open_system(os, false) else { return false };
     let Some((version, windir)) = crate::guestos::which_windows(d.as_mut()) else { return false };
+    // NT's kernel is there from its text mode setup on: its graphical setup, last, removes the CD's files it copied
+    // ($WIN_NT$.~LS) and WINNT /B's boot files ($WIN_NT$.~BT) as it ends
+    if version.is_nt() {
+        return !d.exists(&["$WIN_NT$.~LS"]) && !d.exists(&["$WIN_NT$.~BT"]);
+    }
     if !version.is_9x() {
         return true;
     }
@@ -662,6 +816,10 @@ pub fn tune_plan(version: OsVersion) -> Vec<String> {
     if version.is_early() {
         return v;
     }
+    if version.is_nt() {
+        v.push(t!("Its boot menu doesn't wait 30 seconds at each start (BOOT.INI)").to_string());
+        return v;
+    }
     if version.is_9x() {
         v.push(t!("ScanDisk doesn't run at start after a force quit, and Windows starts without its logo or waiting for keys (MSDOS.SYS)").to_string());
         v.push(t!("No Welcome window at each start").to_string());
@@ -685,7 +843,8 @@ fn scrub_key(data: &[u8]) -> Vec<u8> {
     let text = latin1(data);
     let mut out = String::with_capacity(text.len());
     for line in text.split_inclusive('\n') {
-        let key = line.trim_start().to_ascii_lowercase();
+        // "ProductKey=" (9x), "ProductId = " (NT 4.0)
+        let key = line.trim_start().to_ascii_lowercase().replace(' ', "");
         if key.starts_with("productkey=") || key.starts_with("productid=") {
             let eq = line.find('=').unwrap_or(0) + 1;
             out += &line[..eq];
@@ -762,6 +921,25 @@ pub fn tune(version: OsVersion, os: &mut OsSettings) -> Result<Vec<String>, Stri
     let (_, windir) = crate::guestos::which_windows(d.as_mut()).ok_or_else(|| t!("There's no Windows on {file}", file = os.disk.display()))?;
     let w = windir.as_str();
     let read = |d: &mut Box<dyn Disk>, path: &[&str]| d.read(path, 1 << 20).map(|b| latin1(&b));
+    if version.is_nt() {
+        // no 30 seconds in its boot menu (BOOT.INI's timeout)
+        if let Some(old) = read(&mut d, &["BOOT.INI"]) {
+            let new = ini_set(&old, "boot loader", "timeout", Some("0"));
+            if new != old {
+                d.write(&["BOOT.INI"], &bytes(&new))?;
+            }
+        }
+        // the answer file its setup kept (4.0's product key in it)
+        let inf = [w, "SYSTEM32", "$WINNT$.INF"];
+        if let Some(old) = d.read(&inf, 1 << 20) {
+            let new = scrub_key(&old);
+            if new != old {
+                d.write(&inf, &new)?;
+            }
+        }
+        os.tuned = true;
+        return Ok(tune_plan(version));
+    }
     if version.is_9x() {
         // the answer file setup was given, copied onto C: with the CD's files: its product key goes, overwritten in
         // place (the same length, so the same clusters); Windows keeps the key in its registry as it always does
@@ -1371,6 +1549,63 @@ mod tests {
         for p in [d, f, c, cd] {
             let _ = std::fs::remove_dir_all(p);
         }
+    }
+
+    #[test]
+    fn windows_nt() {
+        // NT 4.0's CD: its version in TXTSETUP.SIF
+        let cd = temp("nt4");
+        std::fs::create_dir_all(cd.join("i386")).unwrap();
+        std::fs::write(cd.join("i386/WINNT.EXE"), b"MZ").unwrap();
+        std::fs::write(cd.join("i386/TXTSETUP.SIF"), b"[SetupData]\r\nMajorVersion = 4\r\nMinorVersion = 0\r\n").unwrap();
+        let m = detect_media(&cd).unwrap();
+        assert_eq!(m.version, OsVersion::WinNt4);
+        assert_eq!(m.kind, MediaKind::Cd { source: cd.clone(), dir: "I386".into(), fat32: false });
+        let (os, inst) = plan_install(&m, "nt");
+        assert!(os.disk.ends_with("nt/C.img"));
+        assert_eq!((inst.args.as_str(), inst.make.as_str()), ("/B /S:D:\\I386 /U:E:\\UNATTEND.TXT", "hd_2gig 16"));
+        assert!(inst.env(OsVersion::WinNt4).iter().any(|(k, v)| *k == "WINEDOSBOX_BOOT_SETUP" && *v == cd.to_string_lossy()));
+        std::fs::write(cd.join("i386/TXTSETUP.SIF"), b"[SetupData]\r\nMajorVersion = 3\r\nMinorVersion = 51\r\n").unwrap();
+        assert_eq!(detect_media(&cd).unwrap().version, OsVersion::WinNt351);
+        // NT 3.1's: TXTSETUP.INF, a setup floppy
+        std::fs::remove_file(cd.join("i386/TXTSETUP.SIF")).unwrap();
+        std::fs::write(cd.join("i386/TXTSETUP.INF"), b"x").unwrap();
+        let m = detect_media(&cd).unwrap();
+        assert_eq!(m.version, OsVersion::WinNt31);
+        assert_eq!(plan_install(&m, "nt").1.make, "hd_520 16");
+        assert_eq!(answer_name(OsVersion::WinNt31), None);
+        let _ = std::fs::remove_dir_all(cd);
+
+        // answer files: the name, the time zone, 4.0's key; none for 3.1
+        let a = unattend_txt(OsVersion::WinNt4, "Ana \"x\"", "abc-1234567", Some("Cen. Australia"));
+        assert!(a.contains("FullName = \"Ana x\"\r\n") && a.contains("ProductId = \"ABC-1234567\"\r\n"));
+        assert!(a.contains("TimeZone = \"(GMT+09:30) Adelaide \"\r\n") && a.contains("OEMBlankAdminPassword = 1"));
+        let b = unattend_txt(OsVersion::WinNt351, "", "abc-1234567", Some("Mars"));
+        assert!(b.contains("!FullName = \"Player\"") && b.contains("!SetupNetWork = NO") && !b.contains("TimeZone") && !b.contains("ABC"));
+        assert!(unattend_txt(OsVersion::WinNt31, "Ana", "", None).is_empty());
+        let scrubbed = latin1(&scrub_key(a.as_bytes()));
+        assert!(scrubbed.contains("ProductId = \"XXX-XXXXXXX\"\r\n") && !scrubbed.contains("ABC"));
+
+        // installed once setup has removed its copy of the CD; tuning: no wait in the boot menu
+        let mut k = vec![0u8; 64];
+        k.extend([0xbd, 0x04, 0xef, 0xfe, 0, 0, 1, 0]);
+        k.extend((4u32 << 16).to_le_bytes());
+        k.extend(1381u32.to_le_bytes());
+        let ini: &[u8] = b"[boot loader]\r\ntimeout=30\r\ndefault=multi(0)disk(0)rdisk(0)partition(1)\\WINNT\r\n";
+        let d = temp("ntimg");
+        let p = d.join("nt.img");
+        std::fs::write(&p, testimg::build(&[("BOOT.INI", ini), ("WINNT/SYSTEM32/NTOSKRNL.EXE", &k), ("$WIN_NT$.~LS/I386/X", b"x")], true, false)).unwrap();
+        let mut os = OsSettings { version: Some(OsVersion::WinNt4), disk: p.clone(), ..Default::default() };
+        assert!(!installed(&os));
+        std::fs::write(&p, testimg::build(&[("BOOT.INI", ini), ("WINNT/SYSTEM32/NTOSKRNL.EXE", &k),
+                                            ("WINNT/SYSTEM32/$WINNT$.INF", b"[UserData]\r\nProductId = \"ABC-1234567\"\r\n")], true, false)).unwrap();
+        assert!(installed(&os));
+        tune(OsVersion::WinNt4, &mut os).unwrap();
+        let mut f = Fat::open(&p).unwrap();
+        let mut read = |path: &[&str]| { let e = f.find(path).unwrap(); latin1(&f.read(&e, 1 << 20).unwrap()) };
+        assert_eq!(ini_get(&read(&["BOOT.INI"]), "boot loader", "timeout").as_deref(), Some("0"));
+        assert!(!read(&["WINNT", "SYSTEM32", "$WINNT$.INF"]).contains("ABC"));
+        let _ = std::fs::remove_dir_all(d);
     }
 
     #[test]

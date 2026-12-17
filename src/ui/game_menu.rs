@@ -99,6 +99,11 @@ impl Gui {
                         }
                     }
                     state => {
+                        // NT's logon asks for Ctrl+Alt+Del, which the desktop would take for itself
+                        if state == play::StopState::Stop && play::is_booted_windows(&key) && item(ui, true, t!("Press Ctrl+Alt+Del")) {
+                            play::ctrl_alt_del(&key);
+                            return true;
+                        }
                         if item(ui, true, if state == play::StopState::ShuttingDown { t!("Shutting down…") } else { t!("■  Stop") }) {
                             play::stop(&key);
                             return true;

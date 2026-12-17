@@ -1,14 +1,15 @@
-//! Whole installations of Windows 1.x, 2.x, 3.x, 95, 98 and ME, booted in wine-pogue's DOSBox-X: found in a folder
-//! (Windows 1.x to 3.x, its C: drive) or a hard disk image (any of them), and started with `winevdm --boot` (wine-pogue's
-//! winevdm.c, boot_dosbox), which gives each one the PC that suits it best. Quitting shuts Windows down with its own
+//! Whole installations of Windows 1.x, 2.x, 3.x, 95, 98, ME and NT 3.1 to 4.0, booted in wine-pogue's DOSBox-X: found
+//! in a folder (Windows 1.x to 3.x, its C: drive) or a hard disk image (any of them), and started with `winevdm --boot`
+//! (wine-pogue's winevdm.c, boot_dosbox), which gives each one the PC that suits it best. Quitting shuts Windows down with its own
 //! keys; Force quit is offered when it doesn't (play.rs, winevdm's dosbox_window.c).
 //!
 //! Windows 1.x and 2.x run in real mode on DOSBox-X's DOS (Windows/386's 386 mode needs MS-DOS itself: its WIN86.COM,
 //! its real mode Windows, starts instead, unless the player gave it an MS-DOS 3.1 to 4.01 boot disk: then it boots
 //! that MS-DOS from a hard disk image made from its folder each time, dosboot.rs).
 //!
-//! Windows 9x runs from a disk image only: DOSBox-X can boot a folder as a FAT disk, but keeps what Windows writes to
-//! it in memory, lost when it ends.
+//! Windows 9x and NT run from a disk image only: DOSBox-X can boot a folder as a FAT disk, but keeps what Windows
+//! writes to it in memory, lost when it ends. Windows NT is found on a FAT disk only (not NTFS), by its kernel
+//! (SYSTEM32\NTOSKRNL.EXE) and that file's version; Windows 2000 and XP are to come as more rows of OsVersion.
 use crate::disc::fat::Fat;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -23,6 +24,9 @@ pub enum OsVersion {
     Win98,
     Win98Se,
     WinMe,
+    WinNt31,
+    WinNt351,
+    WinNt4,
 }
 
 impl OsVersion {
@@ -37,6 +41,9 @@ impl OsVersion {
             OsVersion::Win98 => n!("Windows 98"),
             OsVersion::Win98Se => n!("Windows 98 SE"),
             OsVersion::WinMe => n!("Windows ME"),
+            OsVersion::WinNt31 => n!("Windows NT 3.1"),
+            OsVersion::WinNt351 => n!("Windows NT 3.51"),
+            OsVersion::WinNt4 => n!("Windows NT 4.0"),
         }
     }
     /// winevdm's WINEDOSBOX_BOOT.
@@ -49,10 +56,30 @@ impl OsVersion {
             OsVersion::Win95 => "win95",
             OsVersion::Win98 | OsVersion::Win98Se => "win98",
             OsVersion::WinMe => "winme",
+            OsVersion::WinNt31 => "nt31",
+            OsVersion::WinNt351 => "nt351",
+            OsVersion::WinNt4 => "nt4",
         }
     }
     pub fn is_9x(self) -> bool {
-        !matches!(self, OsVersion::Win1 | OsVersion::Win2 | OsVersion::Win30 | OsVersion::Win31)
+        matches!(self, OsVersion::Win95 | OsVersion::Win98 | OsVersion::Win98Se | OsVersion::WinMe)
+    }
+    /// Windows NT: installed from its CD by its WINNT.EXE in DOSBox-X's DOS, logged on to with Ctrl+Alt+Del.
+    pub fn is_nt(self) -> bool {
+        matches!(self, OsVersion::WinNt31 | OsVersion::WinNt351 | OsVersion::WinNt4)
+    }
+    /// It boots from a hard disk image only (9x and NT), never from a folder.
+    pub fn image_only(self) -> bool {
+        self.is_9x() || self.is_nt()
+    }
+    /// The NT version its kernel's version resource has (NTOSKRNL.EXE: 3.10, 3.51, 4.0); 3.5 counts as 3.51.
+    pub fn nt_from_version(major: u32, minor: u32) -> Option<OsVersion> {
+        match (major, minor) {
+            (3, 10) => Some(OsVersion::WinNt31),
+            (3, 50 | 51) => Some(OsVersion::WinNt351),
+            (4, 0) => Some(OsVersion::WinNt4),
+            _ => None,
+        }
     }
     /// Windows 1.x or 2.x: set up from floppies that are all drive A: (winevdm), on a VGA card with a serial mouse, no
     /// sound card driver, nothing to tune.
@@ -66,6 +93,9 @@ impl OsVersion {
             OsVersion::Win1 | OsVersion::Win2 | OsVersion::Win30 => (16, 16),
             OsVersion::Win31 => (64, 256),
             OsVersion::Win95 => (128, 480),
+            OsVersion::WinNt31 => (32, 64),
+            OsVersion::WinNt351 => (64, 256),
+            OsVersion::WinNt4 => (64, 512),
             _ => (128, 512),
         }
     }
@@ -261,7 +291,8 @@ pub(crate) fn file_version(data: &[u8]) -> Option<(u32, u32, u32)> {
 
 /// Which Windows is on a disk, and its folder: a folder on it with WIN.COM and SYSTEM\KERNEL32.DLL (9x, with
 /// IO.SYS or MSDOS.SYS at the root) or SYSTEM\KRNL386.EXE (3.x), or with WIN100.BIN (1.x) or WIN200.BIN (2.x; WIN86.COM
-/// starts Windows/386's). The folder named WINDOWS first.
+/// starts Windows/386's), or Windows NT's SYSTEM32\NTOSKRNL.EXE with BOOT.INI at the root (its folder WINNT, or 3.51's
+/// WINNT35), the version from its version resource. The folder named WINDOWS first.
 pub(crate) fn which_windows(disk: &mut dyn Disk) -> Option<(OsVersion, String)> {
     let mut dirs: Vec<String> = disk.list(&[]).into_iter().filter(|(_, d)| *d).map(|(n, _)| n).collect();
     dirs.sort_by_key(|d| !d.eq_ignore_ascii_case("windows"));
@@ -271,6 +302,12 @@ pub(crate) fn which_windows(disk: &mut dyn Disk) -> Option<(OsVersion, String)> 
         }
         if disk.exists(&[&d, "WIN200.BIN"]) && (disk.exists(&[&d, "WIN.COM"]) || disk.exists(&[&d, "WIN86.COM"])) {
             return Some((OsVersion::Win2, d));
+        }
+        if disk.exists(&["BOOT.INI"]) && disk.exists(&[&d, "SYSTEM32", "NTOSKRNL.EXE"]) {
+            let version = disk.read(&[&d, "SYSTEM32", "NTOSKRNL.EXE"], 8 << 20).as_deref().and_then(file_version);
+            if let Some(v) = version.and_then(|(major, minor, _)| OsVersion::nt_from_version(major, minor)) {
+                return Some((v, d));
+            }
         }
         if !disk.exists(&[&d, "WIN.COM"]) {
             continue;
@@ -317,7 +354,7 @@ pub fn detect_folder(dir: &Path) -> Option<Detected> {
             continue;
         }
         let root = f.resolve(&[]).unwrap_or_else(|| root.clone());
-        if version.is_9x() {
+        if version.image_only() {
             return Some(Detected::NeedsImage(version, root));
         }
         return Some(Detected::Found(Found { version, disk: root, windir }));
@@ -356,6 +393,9 @@ pub fn art(version: OsVersion) -> (&'static [u8], &'static [u8], &'static [u8]) 
         OsVersion::Win98 => art!("win98"),
         OsVersion::Win98Se => art!("win98se"),
         OsVersion::WinMe => art!("winme"),
+        OsVersion::WinNt31 => art!("nt31"),
+        OsVersion::WinNt351 => art!("nt351"),
+        OsVersion::WinNt4 => art!("nt4"),
     }
 }
 
@@ -392,7 +432,8 @@ pub fn title(f: &Found) -> String {
     let generic = ["cdrive", "c", "drivec", "hdd", "disk", "disk0", "hd", "image", "windows", "win", "c_drive"];
     let n = plain(&name);
     if n.is_empty() || generic.contains(&n.as_str()) || plain(&label).contains(&n) || n.contains(&plain(&label))
-        || ["win95", "win98", "98se", "win98se", "winme", "win31", "win30", "95", "98", "me", "31", "win1", "win2", "win386", "win104", "win21"]
+        || ["win95", "win98", "98se", "win98se", "winme", "win31", "win30", "95", "98", "me", "31", "win1", "win2", "win386", "win104", "win21",
+            "nt", "winnt", "nt31", "nt351", "nt35", "nt4", "nt40", "winnt4", "winnt351", "winnt31"]
             .contains(&n.as_str()) {
         return label;
     }

@@ -560,6 +560,50 @@ impl Gui {
                     });
                 }
             }
+            MediaKind::Cd { .. } if media.version.is_nt() => {
+                use crate::guestos::OsVersion;
+                ui.label(t!("Its CD: when you start it, a new hard disk image is made and Windows NT's setup copies the CD's files onto it in \
+                    DOSBox-X, then restarts a few times as it installs Windows."));
+                ui.dim(if media.version == OsVersion::WinNt31 {
+                    t!("Setup asks a few questions. On its blue screens, press Enter each time; when it asks for Ctrl+Alt+Del to restart, \
+                        choose Press Ctrl+Alt+Del in the game's menu. Then type your name and a computer name, keep the language, Cancel \
+                        the printer, choose No Network and then OK, leave the Administrator password empty (Continue, then OK), Cancel \
+                        the local account (then OK), keep the date and time, choose Cancel and then OK when it can't make an Emergency \
+                        Repair Disk, and finally Restart Computer.")
+                } else {
+                    t!("Setup runs by itself, without questions, then Windows starts as it will each time.")
+                });
+                ui.dim(t!("Windows NT asks for Ctrl+Alt+Del to log on: choose Press Ctrl+Alt+Del in the game's menu in Pogue (right-click \
+                    the game) or in the in-game menu. Log on as Administrator, with no password."));
+                let first = match media.version {
+                    OsVersion::WinNt31 => Some(t!("The first time, type Administrator as the user name.")),
+                    OsVersion::WinNt351 => Some(t!("The first time, type Administrator as the user name; Windows then says it found your \
+                        display: choose OK, then Cancel.")),
+                    _ => None,
+                };
+                if let Some(first) = first {
+                    ui.dim(first);
+                }
+                // 3.51 and 4.0's answer file has the player's name; 4.0's has its product key when one is typed
+                if media.version != OsVersion::WinNt31 {
+                    ui.horizontal(|ui| {
+                        ui.label(t!("Your name"));
+                        let r = ui.add(egui::TextEdit::singleline(name).desired_width(300.0).roomy());
+                        super::text_nav(ui, &r, name);
+                    });
+                }
+                if media.version == OsVersion::WinNt4 {
+                    ui.horizontal(|ui| {
+                        ui.label(t!("Product key"));
+                        let r = ui.add(egui::TextEdit::singleline(key).hint_text("XXX-XXXXXXX").font(egui::TextStyle::Monospace)
+                            .desired_width(300.0).roomy());
+                        super::text_nav(ui, &r, key);
+                    });
+                    ui.dim(t!("The key on its CD's case or certificate. Left empty, Setup asks for it. It's kept only until Windows is installed."));
+                } else {
+                    key.clear();
+                }
+            }
             MediaKind::Cd { .. } => {
                 ui.label(t!("Its CD: when you start it, a new hard disk image is made, the CD's setup files are copied onto it and its Setup \
                     runs from there in DOSBox-X, then Windows restarts a few times as it sets itself up."));
@@ -601,7 +645,7 @@ impl Gui {
         ui.dim(t!("It goes in {folder}.", folder = crate::guestsetup::systems_dir().display()));
         if !crate::guestsetup::tune_plan(media.version).is_empty() {
             ui.label(t!("Once it's installed, Pogue tunes it:"));
-            Self::tune_list(ui, media.version, !media.version.is_9x());
+            Self::tune_list(ui, media.version, !media.version.image_only());
         }
         super::check(ui, launcher, t!("Add a launcher to the applications menu"));
         let can = wingames::check_install(&self.rt).and_then(|_| wingames::check_version(&self.rt, media.version));
@@ -684,6 +728,10 @@ impl Gui {
             && crate::guestos::Folder(found.disk.clone()).resolve(&[&found.windir, "WIN386.EXE"]).is_some() {
             ui.dim(t!("This is Windows/386: it starts in real mode. For its 386 mode, choose an MS-DOS 3.1 to 4.01 boot disk in \
                 its Options once it's added."));
+        }
+        if found.version.is_nt() {
+            ui.dim(t!("Windows NT asks for Ctrl+Alt+Del to log on: choose Press Ctrl+Alt+Del in the game's menu in Pogue (right-click \
+                the game) or in the in-game menu. Log on as Administrator, with no password."));
         }
         ui.horizontal(|ui| {
             ui.label(t!("Name"));

@@ -349,3 +349,12 @@ One convention, the one Māori software (MS, G) uses:
 | German (language; a German Windows) | reo Tiamana (he Windows 98 reo Tiamana) | Tiamana alone | TA "Tiamana" German, Germany; "reo Tiamana" for a Windows in that language, as a Windows is in a language, not of a people. |
 | came with (a CD that came with a PC: OEM) | tae tahi mai me (i tae tahi mai tēnei CD me tētahi rorohiko) | i hokona tahitia me | own: TA "tae mai" arrive + "tahi" together; "OEM" kept, as the CD says it. **[check]** |
 | Shut Down dialog (Windows') | te matapihi Shut Down | — | the file's "matapihi" for a dialog (matapihi tāuta); its name and choice (Shut down) kept in English, as row "shut down (Windows)". |
+| press (a key) | pēhi (pēhia) | — | TA "pēhi" to press; with a key as object the passive, "Pēhia a Ctrl+Alt+Del" (Pogue's menu item, a command with an object), as "Pēhia a Shift+Esc". Named in a sentence in quotes: kōwhiria a "Pēhia a Ctrl+Alt+Del". |
+| log on (Windows NT) | takiuru | — | as sign in (MS/G "Takiuru"). "Takiuru hei Administrator" = log on as Administrator. |
+| user name | ingoa kaiwhakamahi | — | MS "ingoa kaiwhakamahi" (user = kaiwhakamahi, TTW); already in the file ("tō ingoa kaiwhakamahi"). |
+| password | kupuhipa | — | MS/G "Kupuhipa" (Taiuru: Password → Kupuhipa). "me te kore kupuhipa" = with no password. |
+| local account | pūkete ā-rohe | — | pūkete (account, MS/G) + ā-rohe (local, as whatunga ā-rohe for LAN). |
+| right-click (a game) | pāwhiria ... ki te pātene kiore matau | pāwhiri-matau | own: TA pāwhiri (click) + the table's "pātene kiore matau" (right mouse button), so no new verb is needed; pāwhiri-matau (MS-style compound) not verified. **[check]** |
+| display (monitor, Windows NT's "found your display") | mata | — | the table's screen (TA "mata"). Not whakaaturanga, which is the manifest in this file. |
+| boot menu (Windows NT, BOOT.INI) | tahua whakarewa | — | own: tahua (menu) + whakarewa (boot, as row "boot"). Not "tahua tīmata", which reads as the Start menu (tahua Tīmata). **[check]** |
+| then (between two choices: "No Network, then OK") | i muri iho ko ... | — | TA "i muri iho" afterwards: "kōwhiria a No Network, i muri iho ko OK". Not "ka mutu", which reads as "moreover / once finished". |

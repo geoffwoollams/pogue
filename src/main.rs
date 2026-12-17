@@ -69,6 +69,7 @@ Usage:
   pogue pogue://run/ID         play a game by its ID (shown in its details; pogue://show/ID selects it instead)
   pogue --stop PACKAGE-NAME    stop a game started with --run, as the library's Stop does: it is killed if it
                                hasn't closed after 10 seconds
+  pogue --ctrl-alt-del win:ID  press Ctrl+Alt+Del in a running whole Windows (Windows NT's logon asks for it)
   pogue --wine PROGRAM [ARGS]  run a Windows program (.exe, .msi, .lnk, .bat) with wine-pogue's Wine in the
                                prefix ~/.local/share/pogue/prefixes/default (what the desktop runs when wine-pogue
                                opens Windows programs: Settings, Files and links)
@@ -184,6 +185,18 @@ fn main() {
                     eprintln!("{key} isn't running");
                     std::process::exit(1);
                 }
+                return;
+            }
+            "--ctrl-alt-del" => {
+                let Some(key) = args.next() else {
+                    eprintln!("usage: pogue --ctrl-alt-del win:<id>");
+                    std::process::exit(2);
+                };
+                if !play::is_booted_windows(&key) {
+                    eprintln!("{key} isn't a running whole Windows");
+                    std::process::exit(1);
+                }
+                play::ctrl_alt_del(&key);
                 return;
             }
             "--install-self" => {
