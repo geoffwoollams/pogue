@@ -11,11 +11,11 @@ msgstr ""
 msgid "(a known game: {name} has its options and pictures from Pogue's list of games)"
 msgstr ""
 
-#: src/wingames.rs:1112
+#: src/wingames.rs:1116
 msgid "(a known game: {title} has its name, options and pictures from Pogue's list of games)"
 msgstr ""
 
-#: src/wingames.rs:1139
+#: src/wingames.rs:1143
 msgid "(no icon found in it)"
 msgstr ""
 
@@ -609,7 +609,7 @@ msgstr ""
 msgid "Block all network access"
 msgstr ""
 
-#: src/wingames.rs:1310
+#: src/wingames.rs:1314
 msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
 msgstr ""
 
@@ -979,7 +979,7 @@ msgstr ""
 msgid "Copy {name} {version} to ~/Games/Pogue and install it"
 msgstr ""
 
-#: src/wingames.rs:1162
+#: src/wingames.rs:1166
 msgid "Copying Windows' setup disks into one folder"
 msgstr ""
 
@@ -1028,7 +1028,7 @@ msgstr ""
 msgid "Creating the Wine prefix {prefix}"
 msgstr ""
 
-#: src/guestsetup.rs:1049
+#: src/guestsetup.rs:1175
 msgid "Creative's Sound Blaster 16 driver, with FM music (downloaded from the Internet Archive)"
 msgstr ""
 
@@ -1171,8 +1171,8 @@ msgstr ""
 msgid "Downloading the Windows 3.x runtimes (Visual Basic, Entertainment Pack libraries)"
 msgstr ""
 
-#: src/wingames.rs:1170
-#: src/wingames.rs:1239
+#: src/wingames.rs:1174
+#: src/wingames.rs:1243
 msgid "Downloading the drivers Pogue puts into it"
 msgstr ""
 
@@ -1700,6 +1700,10 @@ msgstr ""
 msgid "It goes in {folder}."
 msgstr ""
 
+#: src/guestsetup.rs:838
+msgid "It logs on as Administrator by itself at each start, without Ctrl+Alt+Del (when Administrator has no password)"
+msgstr ""
+
 #: src/run_mode.rs:117
 msgid "It may have been removed. Open Pogue to install it again."
 msgstr ""
@@ -1762,11 +1766,11 @@ msgstr ""
 msgid "Its Steam shortcut is removed too (Steam must be closed)."
 msgstr ""
 
-#: src/guestsetup.rs:820
+#: src/guestsetup.rs:837
 msgid "Its boot menu doesn't wait 30 seconds at each start (BOOT.INI)"
 msgstr ""
 
-#: src/guestsetup.rs:828
+#: src/guestsetup.rs:852
 msgid "Its file cache is limited (SYSTEM.INI's MaxFileCache), so that it can have more memory: 256 MB, up to 512 MB"
 msgstr ""
 
@@ -2206,11 +2210,16 @@ msgstr ""
 msgid "No CRT effects: every pixel square and sharp"
 msgstr ""
 
+#: src/guestsetup.rs:840
+msgid "No Detected Display window at each start: the display driver setup chose is kept"
+msgstr ""
+
 #: src/ui/welcome.rs:94
 msgid "No Steam, Lutris, Heroic or Bottles games found."
 msgstr ""
 
-#: src/guestsetup.rs:825
+#: src/guestsetup.rs:843
+#: src/guestsetup.rs:849
 msgid "No Welcome window at each start"
 msgstr ""
 
@@ -2218,7 +2227,7 @@ msgstr ""
 msgid "No add-ons are listed for this game."
 msgstr ""
 
-#: src/main.rs:570
+#: src/main.rs:571
 msgid "No game is called {id}"
 msgstr ""
 
@@ -2230,7 +2239,7 @@ msgstr ""
 msgid "No network play"
 msgstr ""
 
-#: src/guestsetup.rs:832
+#: src/guestsetup.rs:856
 msgid "No network: Windows 3.0's setup finds one in DOSBox-X that isn't there, and warns about it at each start"
 msgstr ""
 
@@ -2242,7 +2251,7 @@ msgstr ""
 msgid "No place of that name was found."
 msgstr ""
 
-#: src/guestsetup.rs:830
+#: src/guestsetup.rs:854
 msgid "No screen saver"
 msgstr ""
 
@@ -2656,6 +2665,10 @@ msgstr ""
 msgid "Pogue can't tell which MS-DOS is on {file}"
 msgstr ""
 
+#: src/guestsetup.rs:1095
+msgid "Pogue couldn't change Windows' registry ({file}): {error}"
+msgstr ""
+
 #: src/ui/location.rs:77
 msgid "Pogue couldn't find your location: {e}"
 msgstr ""
@@ -2705,7 +2718,7 @@ msgstr ""
 msgid "Pogue's prefixes are ready; some downloads failed ({what}), tried again on the next start"
 msgstr ""
 
-#: src/guestsetup.rs:835
+#: src/guestsetup.rs:859
 msgid "Power management never puts the PC on standby (its Always On scheme, set as Windows next starts)"
 msgstr ""
 
@@ -3130,11 +3143,11 @@ msgstr ""
 msgid "S3 Trio64 (Windows' S3 driver)"
 msgstr ""
 
-#: src/guestsetup.rs:1126
+#: src/guestsetup.rs:1252
 msgid "S3's display driver hasn't been downloaded (wine-pogue's win16rt --drivers)"
 msgstr ""
 
-#: src/guestsetup.rs:1048
+#: src/guestsetup.rs:1174
 msgid "S3's display driver: 800 by 600 with 256 colours (downloaded from the Internet Archive)"
 msgstr ""
 
@@ -3198,7 +3211,7 @@ msgstr ""
 msgid "Scale the whole game up when its window is enlarged or full screen, instead of letting it maximise and draw in its top left corner (on by default for Chip's Challenge, JezzBall, Tetravex, TriPeaks and Tut's Tomb)"
 msgstr ""
 
-#: src/guestsetup.rs:824
+#: src/guestsetup.rs:848
 msgid "ScanDisk doesn't run at start after a force quit, and Windows starts without its logo or waiting for keys (MSDOS.SYS)"
 msgstr ""
 
@@ -3530,7 +3543,7 @@ msgstr ""
 msgid "Shows the game on a 256-colour palette display, as Windows 95 era games that draw through their own palette need: without it their colours can be wrong and their pointer leaves marks. The game is shown full screen, scaled up as a whole as Windows 3.x games are."
 msgstr ""
 
-#: src/guestsetup.rs:836
+#: src/guestsetup.rs:860
 msgid "Shut down is chosen in its Shut Down dialog, so that quitting it from Pogue shuts it down"
 msgstr ""
 
@@ -3722,7 +3735,7 @@ msgstr ""
 msgid "Takes it out of the library, with its menu launcher and Steam shortcut."
 msgstr ""
 
-#: src/wingames.rs:1136
+#: src/wingames.rs:1140
 msgid "Taking its icon from its Windows"
 msgstr ""
 
@@ -3915,7 +3928,7 @@ msgstr ""
 msgid "The key on its CD's case or certificate. Left empty, Setup asks for it. It's kept only until Windows is installed."
 msgstr ""
 
-#: src/main.rs:570
+#: src/main.rs:571
 msgid "The link names a game Pogue doesn't have (any more). Open Pogue to see your games."
 msgstr ""
 
@@ -3994,8 +4007,8 @@ msgstr ""
 msgid "There's no Windows 3.x, 95, 98 or ME in {path}, nor its setup disks or CD."
 msgstr ""
 
-#: src/guestsetup.rs:921
-#: src/guestsetup.rs:1117
+#: src/guestsetup.rs:968
+#: src/guestsetup.rs:1243
 msgid "There's no Windows on {file}"
 msgstr ""
 
@@ -4065,15 +4078,15 @@ msgstr ""
 msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one. A folder you set it up from is left alone."
 msgstr ""
 
-#: src/wingames.rs:1315
+#: src/wingames.rs:1319
 msgid "This wine-pogue ({version}) can't boot a whole Windows yet: update wine-pogue (Settings)."
 msgstr ""
 
-#: src/wingames.rs:1223
+#: src/wingames.rs:1227
 msgid "This wine-pogue ({version}) can't boot {windows} yet: update wine-pogue (Settings)."
 msgstr ""
 
-#: src/wingames.rs:1205
+#: src/wingames.rs:1209
 msgid "This wine-pogue ({version}) can't install Windows yet: update wine-pogue (Settings)."
 msgstr ""
 
@@ -4115,7 +4128,7 @@ msgid "Tune {title} for Pogue"
 msgstr ""
 
 #: src/ui/windows.rs:692
-#: src/wingames.rs:1248
+#: src/wingames.rs:1252
 msgid "Tuning {title}"
 msgstr ""
 
@@ -4658,8 +4671,12 @@ msgstr ""
 msgid "Windows version:"
 msgstr ""
 
-#: src/guestsetup.rs:1192
+#: src/guestsetup.rs:1318
 msgid "Windows' own Sound Blaster driver, and Ad Lib music, from its setup files"
+msgstr ""
+
+#: src/guestsetup.rs:1090
+msgid "Windows' registry ({file}) wasn't written completely the last time Windows ran: start it, shut it down, then tune it again"
 msgstr ""
 
 #: src/ui/windows.rs:833
@@ -5083,8 +5100,8 @@ msgstr ""
 
 #: src/play.rs:576
 #: src/wingames.rs:544
-#: src/wingames.rs:1421
-#: src/wingames.rs:1605
+#: src/wingames.rs:1425
+#: src/wingames.rs:1609
 msgid "couldn't start Wine: {e}"
 msgstr ""
 
@@ -5288,9 +5305,9 @@ msgid "no Wine in {folder}"
 msgstr ""
 
 #: src/bundle.rs:990
-#: src/wingames.rs:1119
-#: src/wingames.rs:1145
-#: src/wingames.rs:1192
+#: src/wingames.rs:1123
+#: src/wingames.rs:1149
+#: src/wingames.rs:1196
 msgid "no menu launcher: {e}"
 msgstr ""
 
@@ -5552,7 +5569,7 @@ msgstr ""
 msgid "umu-run isn't installed"
 msgstr ""
 
-#: src/wingames.rs:1506
+#: src/wingames.rs:1510
 msgid "umu-run isn't installed (it comes with Lutris, or as the umu-launcher package)"
 msgstr ""
 
@@ -5597,11 +5614,11 @@ msgstr ""
 msgid "virtual block {v} isn't in the allocation table"
 msgstr ""
 
-#: src/wingames.rs:1245
+#: src/wingames.rs:1249
 msgid "warning: its display driver couldn't be downloaded"
 msgstr ""
 
-#: src/wingames.rs:1176
+#: src/wingames.rs:1180
 msgid "warning: its display driver couldn't be downloaded: it starts with Windows' VGA driver"
 msgstr ""
 
@@ -5652,8 +5669,8 @@ msgstr ""
 msgid "wine-pogue isn't installed yet: open Pogue once to set it up."
 msgstr ""
 
-#: src/wingames.rs:1333
-#: src/wingames.rs:1493
+#: src/wingames.rs:1337
+#: src/wingames.rs:1497
 msgid "wine-pogue isn't installed: open Pogue once to set it up"
 msgstr ""
 
@@ -5722,7 +5739,7 @@ msgstr ""
 msgid "your own wine-pogue folder is in use"
 msgstr ""
 
-#: src/guestsetup.rs:1129
+#: src/guestsetup.rs:1255
 msgid "{archive} has no {file}: {error}"
 msgstr ""
 
@@ -5750,7 +5767,7 @@ msgstr ""
 msgid "{e}. Choose another folder in Settings, or the downloaded runners."
 msgstr ""
 
-#: src/guestsetup.rs:920
+#: src/guestsetup.rs:967
 msgid "{file} can't be opened"
 msgstr ""
 
@@ -5767,7 +5784,7 @@ msgid "{file} couldn't be read from {image}"
 msgstr ""
 
 #: src/wingames.rs:1093
-#: src/wingames.rs:1131
+#: src/wingames.rs:1135
 msgid "{file} doesn't exist"
 msgstr ""
 
@@ -5787,8 +5804,8 @@ msgstr ""
 msgid "{file} has no AppxManifest.xml: is it a UWP package?"
 msgstr ""
 
-#: src/guestsetup.rs:964
-#: src/guestsetup.rs:1119
+#: src/guestsetup.rs:1026
+#: src/guestsetup.rs:1245
 msgid "{file} has no SYSTEM.INI"
 msgstr ""
 
@@ -5831,7 +5848,7 @@ msgstr ""
 #: src/dosboot.rs:108
 #: src/dosboot.rs:121
 #: src/dosboot.rs:137
-#: src/guestsetup.rs:639
+#: src/guestsetup.rs:651
 msgid "{file} isn't a floppy disk image Pogue can read"
 msgstr ""
 
@@ -5856,11 +5873,11 @@ msgstr ""
 msgid "{file} isn't an MS-DOS boot disk: it has no IO.SYS, MSDOS.SYS and COMMAND.COM"
 msgstr ""
 
-#: src/wingames.rs:1346
+#: src/wingames.rs:1350
 msgid "{file} isn't there any more: was it moved?"
 msgstr ""
 
-#: src/wingames.rs:1487
+#: src/wingames.rs:1491
 msgid "{file} isn't there any more: was the game moved or uninstalled?"
 msgstr ""
 
@@ -5932,7 +5949,7 @@ msgstr ""
 msgid "{id} (click to copy)"
 msgstr ""
 
-#: src/wingames.rs:1232
+#: src/wingames.rs:1236
 msgid "{id} isn't in the library"
 msgstr ""
 
@@ -6151,7 +6168,7 @@ msgid_plural "{n} days ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/wingames.rs:1164
+#: src/wingames.rs:1168
 msgid "{n} file copied"
 msgid_plural "{n} files copied"
 msgstr[0] ""
@@ -6278,7 +6295,7 @@ msgstr[1] ""
 msgid "{title} belongs to {launcher}: it's uninstalled there, and leaves this library by itself once it is."
 msgstr ""
 
-#: src/wingames.rs:1349
+#: src/wingames.rs:1353
 msgid "{title} boots from a hard disk image only"
 msgstr ""
 
@@ -6321,8 +6338,8 @@ msgid "{title} is already running (process {pid})"
 msgstr ""
 
 #: src/bundle.rs:999
-#: src/wingames.rs:1123
-#: src/wingames.rs:1149
+#: src/wingames.rs:1127
+#: src/wingames.rs:1153
 msgid "{title} is in the library"
 msgstr ""
 
@@ -6330,7 +6347,7 @@ msgstr ""
 msgid "{title} is in the library already."
 msgstr ""
 
-#: src/wingames.rs:1196
+#: src/wingames.rs:1200
 msgid "{title} is in the library: start it to install Windows"
 msgstr ""
 
@@ -6350,7 +6367,7 @@ msgstr ""
 msgid "{title} is running: close it first"
 msgstr ""
 
-#: src/wingames.rs:1235
+#: src/wingames.rs:1239
 msgid "{title} is running: shut it down first"
 msgstr ""
 
@@ -6373,16 +6390,16 @@ msgstr ""
 msgid "{title} is still in Steam: {e}"
 msgstr ""
 
-#: src/wingames.rs:1259
+#: src/wingames.rs:1263
 msgid "{title} is tuned for Pogue"
 msgstr ""
 
-#: src/wingames.rs:1129
-#: src/wingames.rs:1156
-#: src/wingames.rs:1157
-#: src/wingames.rs:1233
-#: src/wingames.rs:1249
-#: src/wingames.rs:1331
+#: src/wingames.rs:1133
+#: src/wingames.rs:1160
+#: src/wingames.rs:1161
+#: src/wingames.rs:1237
+#: src/wingames.rs:1253
+#: src/wingames.rs:1335
 msgid "{title} isn't a Windows installation"
 msgstr ""
 

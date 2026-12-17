@@ -6451,3 +6451,15 @@ msgstr "Windows NT 3.51"
 
 msgid "Windows NT 4.0"
 msgstr "Windows NT 4.0"
+
+msgid "It logs on as Administrator by itself at each start, without Ctrl+Alt+Del (when Administrator has no password)"
+msgstr "每次启动时自动以 Administrator 身份登录，无需按 Ctrl+Alt+Del（前提是 Administrator 没有密码）"
+
+msgid "No Detected Display window at each start: the display driver setup chose is kept"
+msgstr "每次启动时不再显示 Detected Display 窗口：保留安装程序选择的显示驱动程序"
+
+msgid "Pogue couldn't change Windows' registry ({file}): {error}"
+msgstr "Pogue 无法修改 Windows 的注册表（{file}）：{error}"
+
+msgid "Windows' registry ({file}) wasn't written completely the last time Windows ran: start it, shut it down, then tune it again"
+msgstr "上次运行 Windows 时，其注册表（{file}）未能完整写入：请启动 Windows，将其关机，然后再调整一次"

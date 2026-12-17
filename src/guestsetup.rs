@@ -24,6 +24,7 @@
 //!   Creative's isn't downloaded.
 use crate::disc::fat::Fat;
 use crate::guestos::{Disk, Folder, OsSettings, OsVersion};
+use crate::nthive::{self, Hive};
 use crate::paths;
 use serde::{Deserialize, Serialize};
 use sha2::Digest;
@@ -500,11 +501,22 @@ pub fn msbatch(version: OsVersion, name: &str, key: &str) -> String {
     // the dialog's choice, which is Standby on a PC with power management until the player picks another, and a
     // Windows on standby doesn't quit (setup's AddReg: binary, as Explorer writes it)
     if let Some(choice) = shutdown_setting(version) {
-        s += &format!("\r\n[Install]\r\nAddReg=Pogue.Reg\r\n\r\n[Pogue.Reg]\r\n\
-            HKCU,\"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\",\"Shutdown Setting\",1,{choice:02X},00,00,00\r\n");
+        // ME's retail setup has its intro video (a Shockwave movie in an HTA) start with Windows' first desktop, at the
+        // end of the run that installs it: in DOSBox-X it shows a white screen that never ends, its DirectDraw helper
+        // hung (setup's Setup.RetailSKU adds it; this section is done after it)
+        let me = version == OsVersion::WinMe;
+        s += &format!("\r\n[Install]\r\nAddReg=Pogue.Reg\r\n{}\r\n[Pogue.Reg]\r\n\
+            HKCU,\"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\",\"Shutdown Setting\",1,{choice:02X},00,00,00\r\n",
+            if me { "DelReg=Pogue.DelReg\r\n" } else { "" });
+        if me {
+            s += &format!("\r\n[Pogue.DelReg]\r\nHKLM,\"Software\\Microsoft\\Windows\\CurrentVersion\\Run\",\"{ME_INTRO}\"\r\n");
+        }
     }
     s
 }
+
+/// The Run value of ME's intro video (a retail ME's setup adds it).
+const ME_INTRO: &str = "Windows Millennium Edition Intro Video";
 
 /// The Shut Down dialog's choice for Shut down in "Shutdown Setting": 98 numbers its choices from Standby (0), ME
 /// uses Shut down's flag (2); 95's dialog remembers none.
@@ -670,9 +682,14 @@ pub fn installed(os: &OsSettings) -> bool {
     let Some(mut d) = open_system(os, false) else { return false };
     let Some((version, windir)) = crate::guestos::which_windows(d.as_mut()) else { return false };
     // NT's kernel is there from its text mode setup on: its graphical setup, last, removes the CD's files it copied
-    // ($WIN_NT$.~LS) and WINNT /B's boot files ($WIN_NT$.~BT) as it ends
+    // ($WIN_NT$.~LS) and WINNT /B's boot files ($WIN_NT$.~BT) as it ends (NT 3.1's text mode setup already removes
+    // them), and its last step marks setup done in the registry (SystemSetupInProgress, set by the text mode setup)
     if version.is_nt() {
-        return !d.exists(&["$WIN_NT$.~LS"]) && !d.exists(&["$WIN_NT$.~BT"]);
+        if d.exists(&["$WIN_NT$.~LS"]) || d.exists(&["$WIN_NT$.~BT"]) {
+            return false;
+        }
+        let system = d.read(&[windir.as_str(), "SYSTEM32", "CONFIG", "SYSTEM"], HIVE_MAX).and_then(Hive::parse);
+        return system.and_then(|h| h.value(&["Setup"], "SystemSetupInProgress")).is_some_and(|(_, v)| v.iter().all(|&b| b == 0));
     }
     if !version.is_9x() {
         return true;
@@ -818,6 +835,13 @@ pub fn tune_plan(version: OsVersion) -> Vec<String> {
     }
     if version.is_nt() {
         v.push(t!("Its boot menu doesn't wait 30 seconds at each start (BOOT.INI)").to_string());
+        v.push(t!("It logs on as Administrator by itself at each start, without Ctrl+Alt+Del (when Administrator has no password)").to_string());
+        if version == OsVersion::WinNt351 {
+            v.push(t!("No Detected Display window at each start: the display driver setup chose is kept").to_string());
+        }
+        if version == OsVersion::WinNt4 {
+            v.push(t!("No Welcome window at each start").to_string());
+        }
         return v;
     }
     if version.is_9x() {
@@ -858,15 +882,15 @@ fn scrub_key(data: &[u8]) -> Vec<u8> {
 
 /// The registry settings imported once (POGUE.REG) before Windows next starts, by REGEDIT in DOS (AUTOEXEC.BAT), or
 /// by POGUE.BAT as ME starts (WIN.INI's run=; ME's DOS runs no programs from AUTOEXEC.BAT): the Always On power
-/// scheme, no screen saver, no Welcome window at each start (95's Tips, 98's Run value), and for 98 and ME Shut down
+/// scheme, no screen saver, no Welcome window at each start (95's Tips, 98's Run value; ME's intro video), and for 98 and ME Shut down
 /// as the choice their Shut Down dialog remembers (a German 98's first one is Standby), which winevdm's shut down keys
 /// take with Enter in any language. (WIN.INI's run= can't run REGEDIT itself: it takes each word for a program of its
 /// own.)
 fn pogue_reg(version: OsVersion) -> String {
-    let mut reg = String::from("REGEDIT4\r\n\r\n[HKEY_CURRENT_USER\\Control Panel\\PowerCfg]\r\n\"CurrentPowerPolicy\"=\"2\"\r\n\r\n\
+    let mut reg = format!("REGEDIT4\r\n\r\n[HKEY_CURRENT_USER\\Control Panel\\PowerCfg]\r\n\"CurrentPowerPolicy\"=\"2\"\r\n\r\n\
         [HKEY_CURRENT_USER\\Control Panel\\Desktop]\r\n\"ScreenSaveActive\"=\"0\"\r\n\r\n\
         [HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Tips]\r\n\"Show\"=hex:00,00,00,00\r\n\r\n\
-        [HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\Run]\r\n\"Welcome\"=-\r\n");
+        [HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\Run]\r\n\"Welcome\"=-\r\n\"{ME_INTRO}\"=-\r\n");
     if let Some(s) = shutdown_setting(version) {
         reg += &format!("\r\n[HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer]\r\n\"Shutdown Setting\"=dword:{s:08x}\r\n");
     }
@@ -893,8 +917,31 @@ fn run_without_pogue(run: &str) -> String {
     rest.split_whitespace().filter(|w| !w.to_ascii_lowercase().ends_with("pogue.bat")).collect::<Vec<_>>().join(" ")
 }
 
-/// After a run: ME's POGUE.BAT taken out of WIN.INI's run= once it has imported POGUE.REG (it is gone). What was done.
+/// After a run: ME's POGUE.BAT taken out of WIN.INI's run= once it has imported POGUE.REG (it is gone); a tuned NT's
+/// AutoAdminLogon on again (Winlogon turns it off), and NT 4.0's Welcome window turned off for the profiles its logons
+/// have made since. What was done (for the log).
 pub fn after_run(os: &OsSettings) -> Option<String> {
+    if os.version.is_some_and(|v| v.is_nt()) {
+        if !os.tuned || !os.disk.is_file() {
+            return None;
+        }
+        let mut d = open_system(os, true)?;
+        let (_, windir) = crate::guestos::which_windows(d.as_mut())?;
+        let w = windir.as_str();
+        let mut said = Vec::new();
+        // Winlogon turns AutoAdminLogon off once it has logged Administrator on with no password: on again for the
+        // next start
+        if nt_hive(&mut d, &[w, "SYSTEM32", "CONFIG", "SOFTWARE"], nt_autologon).unwrap_or(false) {
+            said.push("logs on by itself again (AutoAdminLogon)".to_string());
+        }
+        if os.version == Some(OsVersion::WinNt4) {
+            let done = nt4_no_welcome(&mut d, w).unwrap_or_default();
+            if !done.is_empty() {
+                said.push(format!("no Welcome window for {}", done.join(", ")));
+            }
+        }
+        return (!said.is_empty()).then(|| said.join("; "));
+    }
     if os.version != Some(OsVersion::WinMe) || !os.disk.is_file() {
         return None;
     }
@@ -936,6 +983,21 @@ pub fn tune(version: OsVersion, os: &mut OsSettings) -> Result<Vec<String>, Stri
             if new != old {
                 d.write(&inf, &new)?;
             }
+        }
+        // its registry: Administrator logged on at each start
+        nt_hive(&mut d, &[w, "SYSTEM32", "CONFIG", "SOFTWARE"], nt_autologon)?;
+        // 3.51 asks to set the display up at each start until its Display applet's settings are tested and kept
+        if version == OsVersion::WinNt351 {
+            nt_hive(&mut d, &[w, "SYSTEM32", "CONFIG", "SYSTEM"], |h| {
+                let mut changed = false;
+                for set in h.subkeys(&[]).into_iter().filter(|k| k.to_ascii_lowercase().starts_with("controlset")) {
+                    changed |= h.delete_key(&[&set, "Control", "GraphicsDrivers", "DetectDisplay"])?;
+                }
+                Ok(changed)
+            })?;
+        }
+        if version == OsVersion::WinNt4 {
+            nt4_no_welcome(&mut d, w)?;
         }
         os.tuned = true;
         return Ok(tune_plan(version));
@@ -1014,6 +1076,70 @@ pub fn tune(version: OsVersion, os: &mut OsSettings) -> Result<Vec<String>, Stri
     }
     os.tuned = true;
     Ok(tune_plan(version))
+}
+
+/// The most a registry hive read from an NT's disk may take.
+const HIVE_MAX: u64 = 16 << 20;
+
+/// Changes a Windows NT's registry hive on its disk (and SYSTEM's mirror, SYSTEM.ALT, as Windows keeps them both):
+/// whether anything changed. One whose last write didn't end (Windows recovers it from its log as it starts) is an
+/// error: Windows has to start once first.
+fn nt_hive(d: &mut Box<dyn Disk>, path: &[&str], change: impl FnOnce(&mut Hive) -> Result<bool, String>) -> Result<bool, String> {
+    let Some(data) = d.read(path, HIVE_MAX) else { return Ok(false) };
+    let mut hive = Hive::parse(data).ok_or_else(|| {
+        t!("Windows' registry ({file}) wasn't written completely the last time Windows ran: start it, shut it down, then tune it again",
+           file = path.join("\\")).to_string()
+    })?;
+    let changed = change(&mut hive).map_err(|e| {
+        eprintln!("pogue: {} unchanged: {e}", path.join("\\"));
+        t!("Pogue couldn't change Windows' registry ({file}): {error}", file = path.join("\\"), error = e).to_string()
+    })?;
+    if !changed {
+        return Ok(false);
+    }
+    d.write(path, &hive.bytes(0))?;
+    if let Some((name, dir)) = path.split_last() {
+        let alt = format!("{name}.ALT");
+        let alt_path: Vec<&str> = dir.iter().copied().chain(std::iter::once(alt.as_str())).collect();
+        if d.exists(&alt_path) {
+            d.write(&alt_path, &hive.bytes(1))?;
+        }
+    }
+    Ok(true)
+}
+
+/// Winlogon logs Administrator on at each start (AutoAdminLogon), with no password unless one is set there already.
+fn nt_autologon(h: &mut Hive) -> Result<bool, String> {
+    let key = ["Microsoft", "Windows NT", "CurrentVersion", "Winlogon"];
+    if !h.has_key(&key) {
+        return Ok(false);
+    }
+    let mut changed = h.set_value(&key, "AutoAdminLogon", nthive::REG_SZ, &nthive::sz("1"))?;
+    if h.value(&key, "DefaultUserName").is_none_or(|(_, v)| nthive::text(&v).trim().is_empty()) {
+        changed |= h.set_value(&key, "DefaultUserName", nthive::REG_SZ, &nthive::sz("Administrator"))?;
+    }
+    if h.value(&key, "DefaultPassword").is_none() {
+        changed |= h.set_value(&key, "DefaultPassword", nthive::REG_SZ, &nthive::sz(""))?;
+    }
+    Ok(changed)
+}
+
+/// NT 4.0's Welcome window off (Explorer's Tips\Show) for each profile that has had it (made at its first logon):
+/// the profiles changed.
+fn nt4_no_welcome(d: &mut Box<dyn Disk>, w: &str) -> Result<Vec<String>, String> {
+    let tips = ["Software", "Microsoft", "Windows", "CurrentVersion", "Explorer", "Tips"];
+    let mut done = Vec::new();
+    for (dir, is_dir) in d.list(&[w, "PROFILES"]) {
+        if !is_dir || dir == "." || dir == ".." {
+            continue;
+        }
+        let path = [w, "PROFILES", dir.as_str(), "NTUSER.DAT"];
+        let off = |h: &mut Hive| if h.has_key(&tips) { h.set_value(&tips, "Show", nthive::REG_BINARY, &[0; 4]) } else { Ok(false) };
+        if nt_hive(d, &path, off)? {
+            done.push(dir);
+        }
+    }
+    Ok(done)
 }
 
 // ---- drivers (Windows 3.x) ----
@@ -1597,9 +1723,23 @@ mod tests {
         std::fs::write(&p, testimg::build(&[("BOOT.INI", ini), ("WINNT/SYSTEM32/NTOSKRNL.EXE", &k), ("$WIN_NT$.~LS/I386/X", b"x")], true, false)).unwrap();
         let mut os = OsSettings { version: Some(OsVersion::WinNt4), disk: p.clone(), ..Default::default() };
         assert!(!installed(&os));
-        std::fs::write(&p, testimg::build(&[("BOOT.INI", ini), ("WINNT/SYSTEM32/NTOSKRNL.EXE", &k),
-                                            ("WINNT/SYSTEM32/$WINNT$.INF", b"[UserData]\r\nProductId = \"ABC-1234567\"\r\n")], true, false)).unwrap();
-        assert!(installed(&os));
+        // ... and once its registry says setup is done
+        let system = |done: bool| {
+            let mut h = Hive::parse(nthive::tests::sample(3, "Setup")).unwrap();
+            h.set_value(&["Setup"], "SystemSetupInProgress", nthive::REG_DWORD, &u32::from(!done).to_le_bytes()).unwrap();
+            h.bytes(0)
+        };
+        let winlogon = {
+            let mut h = Hive::parse(nthive::tests::sample(3, "Microsoft")).unwrap();
+            assert!(!nt_autologon(&mut h).unwrap()); // no Winlogon key: nothing
+            h.bytes(0)
+        };
+        for done in [false, true] {
+            std::fs::write(&p, testimg::build(&[("BOOT.INI", ini), ("WINNT/SYSTEM32/NTOSKRNL.EXE", &k),
+                                                ("WINNT/SYSTEM32/CONFIG/SYSTEM", &system(done)), ("WINNT/SYSTEM32/CONFIG/SOFTWARE", &winlogon),
+                                                ("WINNT/SYSTEM32/$WINNT$.INF", b"[UserData]\r\nProductId = \"ABC-1234567\"\r\n")], true, false)).unwrap();
+            assert_eq!(installed(&os), done);
+        }
         tune(OsVersion::WinNt4, &mut os).unwrap();
         let mut f = Fat::open(&p).unwrap();
         let mut read = |path: &[&str]| { let e = f.find(path).unwrap(); latin1(&f.read(&e, 1 << 20).unwrap()) };
