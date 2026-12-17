@@ -715,7 +715,7 @@ fn without_host_paths(reg: &str, home: &Path) -> String {
 
 /// A registry file with the paths to C:\users\<from> made C:\users\<to> (they are written out in only a few values,
 /// "Personal" for one: the rest use %USERPROFILE%).
-fn rename_user_in_reg(reg: &str, from: &str, to: &str) -> String {
+pub(crate) fn rename_user_in_reg(reg: &str, from: &str, to: &str) -> String {
     if from.is_empty() || from == to {
         return reg.to_string();
     }

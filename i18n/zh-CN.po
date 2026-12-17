@@ -164,6 +164,10 @@ msgstr "Windows 游戏：选择其程序（.exe）…"
 msgid "A Windows game: run its installer (.exe, .msi)…"
 msgstr "Windows 游戏：运行其安装程序（.exe、.msi）…"
 
+#: src/ui/network.rs:217
+msgid "A computer you trust ({id})."
+msgstr "你信任的电脑（{id}）。"
+
 #: src/ui/mod.rs:1394
 msgid "A crash report was sent to Pogue's developer."
 msgstr "已向 Pogue 的开发者发送崩溃报告。"
@@ -235,6 +239,11 @@ msgstr "AMD K6-2，300 MHz"
 #: src/ui/dialogs.rs:98
 msgid "About"
 msgstr "关于"
+
+#: src/ui/network.rs:315
+msgid "Accept {n} game ({size})"
+msgid_plural "Accept {n} games ({size})"
+msgstr[0] "接收 {n} 个游戏（{size}）"
 
 #: src/ui/tutorial.rs:171
 msgid "Achievements"
@@ -413,6 +422,10 @@ msgstr "全部允许"
 msgid "Allow nothing"
 msgstr "全部禁止"
 
+#: src/ui/network.rs:237
+msgid "Already here."
+msgstr "这里已有。"
+
 #: src/ui/windows.rs:934
 msgid "Also delete its Wine prefix, with what's installed in it and its saves ({size})"
 msgstr "同时删除它的 Wine 前缀，包括其中安装的内容和存档（{size}）"
@@ -434,6 +447,14 @@ msgstr[0] "同时删除全部 {n} 个版本的存档和设置"
 msgid "Also delete the saves and settings of version {slot}"
 msgstr "同时删除版本 {slot} 的存档和设置"
 
+#: src/ui/network.rs:293
+msgid "Also get DOSBox-X from {name} ({size})"
+msgstr "同时从 {name} 获取 DOSBox-X（{size}）"
+
+#: src/ui/network.rs:289
+msgid "Also get the {runner} runner they play on from {name} ({size})"
+msgstr "同时从 {name} 获取它们所用的 {runner} 运行器（{size}）"
+
 #: src/ui/sidebar.rs:633
 msgid "Also on, from wine-pogue's settings for this game: {addons}"
 msgstr "同样开启（来自 wine-pogue 对此游戏的设置）：{addons}"
@@ -446,6 +467,10 @@ msgstr "Alt"
 #: src/knownapps_schema.rs:111
 msgid "Always hidden"
 msgstr "始终隐藏"
+
+#: src/ui/network.rs:298
+msgid "Always trust this computer (no code next time)"
+msgstr "始终信任这台电脑（下次无需配对码）"
 
 #: src/knownapps_schema.rs:128
 msgid "An IBM AT: for games from 1986 to 1988"
@@ -655,6 +680,16 @@ msgstr "CRT 显示器（平面）"
 msgid "Cancel"
 msgstr "取消"
 
+#: src/net/receive.rs:718
+#: src/net/receive.rs:782
+#: src/net/receive.rs:847
+#: src/net/send.rs:163
+#: src/net/send.rs:198
+#: src/net/send.rs:297
+#: src/net/send.rs:489
+msgid "Cancelled"
+msgstr "已取消"
+
 #: src/knownapps_schema.rs:192
 msgid "Caps Lock"
 msgstr "Caps Lock"
@@ -678,6 +713,10 @@ msgstr "卡片会像“开始”菜单一样显示 UWP 应用在磁贴上的内�
 #: src/ui/windows.rs:693
 msgid "Changes that suit it to Pogue, listed before they're made"
 msgstr "让它更适合 Pogue 的更改，执行前会先列出"
+
+#: src/ui/network.rs:283
+msgid "Change…"
+msgstr "更改…"
 
 #: src/settings.rs:147
 msgid "Chat with other players"
@@ -795,6 +834,10 @@ msgstr "选择游戏的程序"
 msgid "Choose the installed game's folder (with AppxManifest.xml)"
 msgstr "选择已安装游戏的文件夹（包含 AppxManifest.xml）"
 
+#: src/ui/mod.rs:1596
+msgid "Choose where the games go"
+msgstr "选择游戏存放位置"
+
 #: src/ui/mod.rs:1577
 msgid "Choose where to put the standalone copy (a folder named after the game is made in it)"
 msgstr "选择独立副本的存放位置（会在其中创建一个以游戏命名的文件夹）"
@@ -849,6 +892,14 @@ msgstr "关闭游戏"
 #: src/manifest.rs:153
 msgid "Connect to and accept connections from your home or work network"
 msgstr "连接到家庭或工作网络，并接受来自该网络的连接"
+
+#: src/net/send.rs:422
+msgid "Connecting to {name}"
+msgstr "正在连接 {name}"
+
+#: src/net/send.rs:483
+msgid "Connecting to {name} again"
+msgstr "正在重新连接 {name}"
 
 #: src/manifest.rs:196
 msgid "Control Wi-Fi"
@@ -914,6 +965,14 @@ msgstr "正在将应用包复制到 {folder}"
 #: src/ui/mod.rs:1886
 msgid "Couldn't add the launcher: {e}"
 msgstr "无法添加启动器：{e}"
+
+#: src/net/receive.rs:161
+msgid "Couldn't listen for other Pogues: {error}"
+msgstr "无法监听其他 Pogue：{error}"
+
+#: src/net/identity.rs:39
+msgid "Couldn't make this Pogue's key: {error}"
+msgstr "无法生成此 Pogue 的密钥：{error}"
 
 #: src/ui/library.rs:132
 msgid "Couldn't read the library: {e}"
@@ -987,6 +1046,10 @@ msgstr "使用 DOSBox-X 自己的窗口及其菜单，而不是 Pogue 的标题�
 #: src/ui/dialogs.rs:963
 msgid "Dark"
 msgstr "深色"
+
+#: src/ui/network.rs:342
+msgid "Decline"
+msgstr "拒绝"
 
 #: src/ui/sidebar.rs:518
 msgid "Default (the manifest's)"
@@ -1341,6 +1404,14 @@ msgstr "在这台电脑上找到的游戏"
 msgid "Games from other launchers"
 msgstr "来自其他启动器的游戏"
 
+#: src/ui/network.rs:190
+msgid "Games from {name}"
+msgstr "来自 {name} 的游戏"
+
+#: src/ui/network.rs:282
+msgid "Games go into {folder}"
+msgstr "游戏将存放到 {folder}"
+
 #: src/ui/dialogs.rs:1170
 msgid "Games run on the default runner unless one is chosen for them (a game's Options)."
 msgstr "游戏默认使用默认运行器，除非为其另选（游戏的“选项”）。"
@@ -1600,6 +1671,10 @@ msgstr "它可能已被卸载。打开 Pogue 查看现有内容。"
 msgid "It uses no framework packages (VCLibs, .NET Native, WinUI) that wine-pogue has."
 msgstr "它没有使用 wine-pogue 所带的框架包（VCLibs、.NET Native、WinUI）。"
 
+#: src/ui/network.rs:476
+msgid "It will need a code again next time it sends"
+msgstr "下次它发送时将再次需要配对码"
+
 #: src/ui/windows.rs:169
 msgid "It's an installer: run it, then add the game it installs"
 msgstr "这是安装程序：运行它，然后添加它安装的游戏"
@@ -1615,6 +1690,10 @@ msgstr "这就是游戏本身：直接添加"
 #: src/ui/windows.rs:544
 msgid "Its CD: when you start it, a new hard disk image is made, the CD's setup files are copied onto it and its Setup runs from there in DOSBox-X, then Windows restarts a few times as it sets itself up."
 msgstr "它的 CD：启动时会新建一个硬盘镜像，把 CD 的安装文件复制进去，然后在 DOSBox-X 中从那里运行安装程序，接着 Windows 会在设置过程中重启几次。"
+
+#: src/ui/network.rs:219
+msgid "Its ID is {id}. Once you accept, you'll get a code to type on it, so you know it's the computer you think."
+msgstr "它的 ID 是 {id}。接受后，你会得到一个配对码，需要在那台电脑上输入，以确认它就是你所想的那台电脑。"
 
 #: src/ui/dialogs.rs:726
 msgid "Its Steam shortcut is removed too (Steam must be closed)."
@@ -1693,6 +1772,14 @@ msgstr "在后台继续播放声音"
 #: src/manifest.rs:212
 msgid "Keep running in the background without limits"
 msgstr "在后台不受限制地持续运行"
+
+#: src/ui/network.rs:276
+msgid "Keep the newer of each file"
+msgstr "每个文件保留较新的版本"
+
+#: src/ui/network.rs:277
+msgid "Keep the ones here"
+msgstr "保留这里的存档"
 
 #: src/ui/dialogs.rs:767
 msgid "Keep them all as they are"
@@ -1830,6 +1917,10 @@ msgstr "按下左摇杆（L3）"
 msgid "Let its files be modded"
 msgstr "允许修改（mod）它的文件"
 
+#: src/ui/network.rs:453
+msgid "Let other Pogues on this network find me"
+msgstr "允许此网络中的其他 Pogue 发现我"
+
 #: src/ui/dialogs.rs:984
 msgid "Library and playing"
 msgstr "游戏库和游玩"
@@ -1881,6 +1972,10 @@ msgstr "正在查找 Steam、Lutris、Heroic 和 Bottles 游戏…"
 #: src/ui/mod.rs:2102
 msgid "Looking for games on this PC"
 msgstr "正在这台电脑上查找游戏"
+
+#: src/ui/network.rs:409
+msgid "Looking for other Pogues on this network…"
+msgstr "正在查找此网络中的其他 Pogue…"
 
 #: src/ui/mod.rs:997
 msgid "Looking for the latest wine-pogue release"
@@ -2017,6 +2112,10 @@ msgid "Needs {names} from a Windows PC: there's no public download. Copy the x64
 msgid_plural "Needs {names} from a Windows PC: there's no public download. Copy the x64 folders from {windowsapps} and import them."
 msgstr[0] "需要来自 Windows 电脑的 {names}：没有公开下载。请从 {windowsapps} 复制 x64 文件夹并导入。"
 
+#: src/ui/dialogs.rs:100
+msgid "Network"
+msgstr "网络"
+
 #: src/ui/windows.rs:1064
 msgid "Network play (IPX):"
 msgstr "联机对战（IPX）："
@@ -2087,6 +2186,10 @@ msgstr "无"
 msgid "None of your apps declares file types or links."
 msgstr "你的应用都没有声明文件类型或链接。"
 
+#: src/ui/network.rs:469
+msgid "None yet. A computer is trusted when you tick \"Always trust this computer\" while accepting from it."
+msgstr "暂无。接收某台电脑发来的内容时勾选“始终信任这台电脑”，即可信任它。"
+
 #: src/ui/location.rs:121
 msgid "None: games are told location is turned off."
 msgstr "无：告诉游戏位置服务已关闭。"
@@ -2094,6 +2197,10 @@ msgstr "无：告诉游戏位置服务已关闭。"
 #: src/ui/mod.rs:2018
 msgid "Not deleting {folder}: it isn't only this game's prefix."
 msgstr "不删除 {folder}：它不只是此游戏的前缀。"
+
+#: src/ui/network.rs:245
+msgid "Not here: its saves can't be used without it."
+msgstr "这里没有：没有该游戏，它的存档无法使用。"
 
 #: src/ui/windows.rs:691
 msgid "Not installed yet: start it to install Windows from {media}."
@@ -2168,6 +2275,10 @@ msgstr "向其他应用提供服务"
 #: src/ui/windows.rs:566
 msgid "Once it's installed, Pogue tunes it:"
 msgstr "安装完成后，Pogue 会对它进行以下调整："
+
+#: src/ui/network.rs:199
+msgid "Once it's typed there, the games come. This code is for this transfer only."
+msgstr "在那边输入后，游戏就会开始传输。此配对码仅用于本次传输。"
 
 #: src/ui/library.rs:414
 msgid "One file with these games, their pictures and settings, to add them to Pogue on another computer"
@@ -2279,6 +2390,10 @@ msgstr "或选择一个城镇或城市"
 msgid "Other"
 msgstr "其他"
 
+#: src/ui/network.rs:454
+msgid "Other Pogues on this network see this computer by its name and can offer it games and saves. Nothing comes without you accepting it here."
+msgstr "此网络中的其他 Pogue 会看到这台电脑的名称，并可以向它发送游戏和存档。未经你在这里接受，不会收到任何内容。"
+
 #: src/settings.rs:330
 msgid "Other Windows games and programs set up in Pogue"
 msgstr "在 Pogue 中设置的其他 Windows 游戏和程序"
@@ -2353,6 +2468,14 @@ msgstr "Page Up"
 #: src/ui/sidebar.rs:613
 msgid "Paid"
 msgstr "付费"
+
+#: src/ui/network.rs:380
+msgid "Pair"
+msgstr "配对"
+
+#: src/ui/network.rs:363
+msgid "Pair with {name}"
+msgstr "与 {name} 配对"
 
 #: src/guestos.rs:127
 msgid "Paradise PVGA1A"
@@ -2472,6 +2595,10 @@ msgstr "Pogue {version} 已是最新版本"
 msgid "Pogue {version} · {wine}"
 msgstr "Pogue {version} · {wine}"
 
+#: src/ui/network.rs:420
+msgid "Pogue {version}, ID {id}"
+msgstr "Pogue {version}，ID {id}"
+
 #: src/ui/dialogs.rs:1044
 msgid "Pogue's logo, until you choose one."
 msgstr "在你选择之前使用 Pogue 的徽标。"
@@ -2539,6 +2666,10 @@ msgstr "游戏内购买和附加内容"
 msgid "Put inside the package, in its redist folder, where wine-pogue takes them from on install: it then sets the game up with no downloads. Windows ignores the folder."
 msgstr "放入应用包的 redist 文件夹中，wine-pogue 安装时会从那里取用：这样设置游戏时无需下载。Windows 会忽略该文件夹。"
 
+#: src/bundle.rs:860
+msgid "Putting DOSBox-X in place"
+msgstr "正在安装 DOSBox-X"
+
 #: src/wingames.rs:587
 msgid "Putting DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) in the prefix"
 msgstr "正在将 DXVK 和 vkd3d-proton（基于 Vulkan 的 Direct3D 10 至 12）放入前缀"
@@ -2546,6 +2677,10 @@ msgstr "正在将 DXVK 和 vkd3d-proton（基于 Vulkan 的 Direct3D 10 至 12�
 #: src/bundle.rs:497
 msgid "Putting back {title}'s saves"
 msgstr "正在恢复 {title} 的存档"
+
+#: src/bundle.rs:854
+msgid "Putting the {runner} runner in place"
+msgstr "正在安装 {runner} 运行器"
 
 #: src/ui/tutorial.rs:171
 msgid "Quit Game"
@@ -2638,6 +2773,17 @@ msgstr "正在读取 {file}"
 #: src/manifest.rs:252
 msgid "Receive things shared from other apps"
 msgstr "接收其他应用分享的内容"
+
+#: src/net/receive.rs:729
+msgid "Received {n} game from {name}"
+msgid_plural "Received {n} games from {name}"
+msgstr[0] "已从 {name} 接收 {n} 个游戏"
+
+#: src/net/receive.rs:800
+#: src/ui/network.rs:86
+#: src/ui/network.rs:328
+msgid "Receiving from {name}"
+msgstr "正在从 {name} 接收"
 
 #: src/ui/dialogs.rs:981
 msgid "Reduce motion"
@@ -2765,6 +2911,10 @@ msgstr "重命名…"
 #: src/manifest.rs:275
 msgid "Replace a desktop program's shortcuts"
 msgstr "替换桌面程序的快捷方式"
+
+#: src/ui/network.rs:275
+msgid "Replace them (the ones here are backed up first)"
+msgstr "替换（会先备份这里的存档）"
 
 #: src/ui/game_menu.rs:18
 msgid "Report no internet connection to the app"
@@ -2910,9 +3060,17 @@ msgstr[0] "已保存 {file}（{size}，{n} 个游戏）"
 msgid "Saved {file}."
 msgstr "已保存 {file}。"
 
+#: src/ui/network.rs:271
+msgid "Saves already here"
+msgstr "这里已有存档"
+
 #: src/ui/sidebar.rs:255
 msgid "Saves and settings"
 msgstr "存档和设置"
+
+#: src/ui/network.rs:190
+msgid "Saves from {name}"
+msgstr "来自 {name} 的存档"
 
 #: src/ui/bundle.rs:43
 msgid "Saving {n} game as a .pogue bundle"
@@ -3015,6 +3173,11 @@ msgstr "向其他应用发送键盘、鼠标和触摸输入"
 msgid "Send problem reports automatically"
 msgstr "自动发送问题报告"
 
+#: src/ui/game_menu.rs:260
+#: src/ui/library.rs:424
+msgid "Send saves to another Pogue…"
+msgstr "将存档发送到另一个 Pogue…"
+
 #: src/ui/dialogs.rs:187
 msgid "Send the last log of {title}?"
 msgstr "要发送 {title} 的最近一次日志吗？"
@@ -3023,9 +3186,47 @@ msgstr "要发送 {title} 的最近一次日志吗？"
 msgid "Send the last log to Pogue's developer, for a game that went wrong without an error"
 msgstr "将最近一次日志发送给 Pogue 的开发者，用于没有报错却出了问题的游戏"
 
+#: src/ui/network.rs:404
+msgid "Send the saves of {what} to another Pogue"
+msgstr "将 {what} 的存档发送到另一个 Pogue"
+
+#: src/ui/network.rs:427
+msgid "Send their saves too"
+msgstr "同时发送存档"
+
+#: src/ui/game_menu.rs:256
+#: src/ui/library.rs:419
+msgid "Send to another Pogue…"
+msgstr "发送到另一个 Pogue…"
+
+#: src/ui/network.rs:414
+msgid "Send to:"
+msgstr "发送到："
+
+#: src/ui/network.rs:404
+msgid "Send {what} to another Pogue"
+msgstr "将 {what} 发送到另一个 Pogue"
+
+#: src/net/send.rs:392
+msgid "Sending"
+msgstr "正在发送"
+
 #: src/settings.rs:151
 msgid "Sending and accepting friend requests"
 msgstr "发送和接受好友请求"
+
+#: src/ui/network.rs:441
+msgid "Sending saves to {name}"
+msgstr "正在向 {name} 发送存档"
+
+#: src/ui/network.rs:441
+msgid "Sending to {name}"
+msgstr "正在发送到 {name}"
+
+#: src/net/send.rs:513
+msgid "Sent {n} game to {name}"
+msgid_plural "Sent {n} games to {name}"
+msgstr[0] "已向 {name} 发送 {n} 个游戏"
 
 #: src/ui/dialogs.rs:667
 msgid "Set it up"
@@ -3054,6 +3255,11 @@ msgstr "正在设置 Pogue 的前缀并下载框架"
 #: src/ui/mod.rs:1437
 msgid "Setting up the other versions of your games"
 msgstr "正在设置你的游戏的其他版本"
+
+#: src/net/receive.rs:726
+#: src/ui/network.rs:135
+msgid "Setting up what {name} sent"
+msgstr "正在设置 {name} 发来的内容"
 
 #: src/install.rs:425
 msgid "Setting up {file}"
@@ -3241,6 +3447,10 @@ msgstr "平滑（xBR）"
 msgid "Some apps give their tiles a web address to update from, every half hour or more. While Pogue is open it fetches them (once when it starts, then at the interval the app asked for), and the pictures tiles show from the web. Off: tiles show only what the apps sent themselves."
 msgstr "有些应用会为磁贴提供一个网址用于更新，每半小时或更久一次。Pogue 打开时会获取这些更新（启动时一次，之后按应用要求的间隔），磁贴会显示来自网络的图片。关闭时：磁贴只显示应用自己发送的内容。"
 
+#: src/ui/network.rs:273
+msgid "Some saves here are newer than those coming."
+msgstr "这里的部分存档比传来的更新。"
+
 #: src/guestos.rs:135
 msgid "Sound Blaster 16"
 msgstr "Sound Blaster 16"
@@ -3371,6 +3581,10 @@ msgstr "Tab"
 msgid "Take it out"
 msgstr "取出"
 
+#: src/ui/network.rs:239
+msgid "Take its saves ({size})"
+msgstr "接收它的存档（{size}）"
+
 #: src/ui/windows.rs:930
 msgid "Takes it out of the library, with its menu launcher and Steam shortcut."
 msgstr "将它从库中移除，连同菜单启动器和 Steam 快捷方式。"
@@ -3412,6 +3626,11 @@ msgstr "谢谢：崩溃报告已发送。"
 msgid "Thanks: the log has been sent."
 msgstr "谢谢：日志已发送。"
 
+#: src/ui/network.rs:371
+msgid "That code was wrong: {n} try left."
+msgid_plural "That code was wrong: {n} tries left."
+msgstr[0] "配对码错误：还剩 {n} 次机会。"
+
 #: src/ui/sidebar.rs:594
 msgid "The Microsoft Store lists no add-ons for this game."
 msgstr "Microsoft Store 没有列出此游戏的附加内容。"
@@ -3447,6 +3666,11 @@ msgstr "应用的数据文件夹（LocalState 等）。不包括它的话，副�
 #: src/ui/dialogs.rs:987
 msgid "The choice the install dialog starts with"
 msgstr "安装对话框的默认选择"
+
+#: src/ui/network.rs:201
+msgid "The code typed there was wrong: {n} try left."
+msgid_plural "The code typed there was wrong: {n} tries left."
+msgstr[0] "那边输入的配对码错误：还剩 {n} 次机会。"
 
 #: src/ui/dialogs.rs:548
 msgid "The disc holds a UWP package:"
@@ -3554,6 +3778,19 @@ msgstr "该链接指向的游戏 Pogue 中没有（或已不再有）。打开 P
 msgid "The new version starts as soon as the other updates finish."
 msgstr "其他更新完成后，新版本就会启动。"
 
+#: src/net/receive.rs:880
+#: src/net/receive.rs:891
+#: src/net/send.rs:203
+#: src/net/wire.rs:203
+#: src/net/wire.rs:213
+#: src/net/wire.rs:221
+msgid "The other computer sent something it shouldn't have"
+msgstr "对方电脑发送了不该发送的内容"
+
+#: src/net/wire.rs:82
+msgid "The other computer's Pogue is too new for this one: update Pogue"
+msgstr "对方电脑上的 Pogue 版本比这里的新：请更新 Pogue"
+
 #: src/ui/windows.rs:1072
 msgid "The others join this computer (UDP port 213 must be open to them)"
 msgstr "其他玩家加入这台电脑（必须对他们开放 UDP 端口 213）"
@@ -3575,6 +3812,10 @@ msgstr "应用包会一次性解包到 wine-pogue 的应用包文件夹中；文
 msgid "The problem report is on the clipboard."
 msgstr "问题报告已复制到剪贴板。"
 
+#: src/ui/network.rs:428
+msgid "The saves Pogue finds for each game (a Store app's, and folders named after a Windows game in its Documents and AppData). DOS and Windows 3.x games keep theirs in their own folder, which always goes."
+msgstr "Pogue 为每个游戏找到的存档（商店应用的存档，以及 Windows 游戏在其 Documents 和 AppData 中以游戏命名的文件夹）。DOS 和 Windows 3.x 游戏的存档保存在游戏自己的文件夹中，总是会一起发送。"
+
 #: src/ui/location.rs:86
 msgid "The search didn't work: {e}"
 msgstr "搜索失败：{e}"
@@ -3591,6 +3832,10 @@ msgstr "跟随系统（{language}）"
 #: src/ui/mod.rs:2548
 msgid "The wine-pogue folder {folder} can't be used: choose another one in Settings."
 msgstr "无法使用 wine-pogue 文件夹 {folder}：请在“设置”中另选一个。"
+
+#: src/ui/network.rs:310
+msgid "There isn't room: {size} to receive, {free} free."
+msgstr "空间不足：需接收 {size}，可用 {free}。"
 
 #: src/ui/mod.rs:1652
 msgid "There's no AppxManifest.xml in {folder}."
@@ -3629,6 +3874,18 @@ msgstr "这些尚未设置。它们的文件保留在原处，只会被链接。
 msgid "These changes are made to it while it's off:"
 msgstr "在它关机时会做出以下更改："
 
+#: src/ui/library.rs:419
+msgid "These games, their pictures and settings, to Pogue on another computer on this network"
+msgstr "将这些游戏及其图片和设置发送到此网络中另一台电脑上的 Pogue"
+
+#: src/ui/network.rs:411
+msgid "They need to be open, on the same network, with \"Let other Pogues on this network find me\" on in Settings, Network."
+msgstr "对方需要打开 Pogue、处于同一网络，并在“设置”的“网络”中开启“允许此网络中的其他 Pogue 发现我”。"
+
+#: src/ui/network.rs:460
+msgid "This Pogue's ID: {id}"
+msgstr "此 Pogue 的 ID：{id}"
+
 #: src/ui/dialogs.rs:405
 msgid "This can be changed later in the game's Options (Runner)."
 msgid_plural "This can be changed later in each game's Options (Runner)."
@@ -3637,6 +3894,10 @@ msgstr[0] "以后可在各游戏的“选项”（运行器）中更改。"
 #: src/ui/dialogs.rs:1243
 msgid "This computer (its kind, system, graphics drivers, screens and controllers), the settings you changed, and the games set up in Pogue: their names, which version, how often and how long they were played, and how they last ran. Never your name or files: your home folder is sent as ~, and this computer as a code made from its ID, not the ID itself. It shows the developer what to fix and support next."
 msgstr "这台电脑（类型、系统、显卡驱动、屏幕和控制器）、你更改过的设置，以及在 Pogue 中设置的游戏：名称、版本、游玩频率和时长，以及最近一次的运行情况。绝不包括你的名字或文件：你的主文件夹以 ~ 发送，这台电脑以根据其 ID 生成的代码表示，而不是 ID 本身。这能让开发者知道接下来该修复和支持什么。"
+
+#: src/ui/network.rs:456
+msgid "This computer's name"
+msgstr "这台电脑的名称"
 
 #: src/install.rs:21
 msgid "This is a GDK game's package (.msixvc), which is encrypted: only Windows can unpack it. Install it on Windows (in PowerShell: Add-AppxPackage -Path <file>.msixvc), disconnect the network (online, the Xbox app updates it to the newest version), start it once, and add its installed folder instead, copied with Bedrock Downloader's gdk-export.ps1 (it copies the game from inside its package, where Windows decrypts it, and writes a zip to add here): https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1"
@@ -3669,6 +3930,10 @@ msgstr "勾选启动器即可在库中显示它已安装的游戏，并自动保
 #: src/ui/dialogs.rs:982
 msgid "Tiles change without sliding."
 msgstr "磁贴切换时不滑动。"
+
+#: src/ui/network.rs:466
+msgid "Trusted computers"
+msgstr "受信任的电脑"
 
 #: src/ui/mod.rs:823
 #: src/ui/mod.rs:838
@@ -3720,9 +3985,17 @@ msgstr "类型"
 msgid "Type DOSBox's own cycles setting (\"fixed 3000\", \"auto 8000 limit 50000\", \"max\")"
 msgstr "输入 DOSBox 自己的 cycles 设置（“fixed 3000”、“auto 8000 limit 50000”、“max”）"
 
+#: src/net/send.rs:195
+msgid "Type the code {name} shows"
+msgstr "输入 {name} 上显示的配对码"
+
 #: src/ui/windows.rs:1049
 msgid "Type the name of another of DOSBox-X's shaders (its glshaders folder)"
 msgstr "输入 DOSBox-X 的另一个着色器的名称（在其 glshaders 文件夹中）"
+
+#: src/ui/network.rs:197
+msgid "Type this code on {name}"
+msgstr "请在 {name} 上输入此配对码"
 
 #: src/settings.rs:328
 msgid "UWP"
@@ -4050,6 +4323,10 @@ msgstr "正在等待 Pogue 的其他任务完成"
 msgid "Waiting for another copy of Pogue to finish updating wine-pogue"
 msgstr "正在等待另一个 Pogue 完成 wine-pogue 的更新"
 
+#: src/net/receive.rs:698
+msgid "Waiting for the code to be typed on {name}"
+msgstr "正在等待在 {name} 上输入配对码"
+
 #: src/iso.rs:685
 #: src/wingames.rs:936
 msgid "Waiting for the installer's programs to finish"
@@ -4062,6 +4339,14 @@ msgstr "正在等待前一个任务"
 #: src/jobs.rs:290
 msgid "Waiting for the jobs before it"
 msgstr "正在等待之前的任务"
+
+#: src/net/send.rs:442
+msgid "Waiting for {name} to accept"
+msgstr "正在等待 {name} 接受"
+
+#: src/net/receive.rs:776
+msgid "Waiting for {name} to come back"
+msgstr "正在等待 {name} 恢复连接"
 
 #: src/ui/dialogs.rs:393
 msgid "Web views for {title}?"
@@ -4301,9 +4586,22 @@ msgstr "数据槽名称只能包含字母、数字、点、短横线和下划线
 msgid "a file entry's allocation descriptors run past it"
 msgstr "文件条目的分配描述符超出了范围"
 
+#: src/net/receive.rs:442
+#: src/net/receive.rs:453
+msgid "a file that can't be put anywhere safe: {file}"
+msgstr "一个无法安全存放的文件：{file}"
+
 #: src/disc/mod.rs:266
 msgid "a folder's records are too big ({size} bytes)"
 msgstr "文件夹的记录过大（{size} 字节）"
+
+#: src/net/receive.rs:467
+msgid "a game that wasn't accepted"
+msgstr "一个未被接受的游戏"
+
+#: src/net/receive.rs:481
+msgid "a game that would go among Windows' own files"
+msgstr "一个会放进 Windows 系统文件中的游戏"
 
 #: src/iso.rs:526
 msgid "a new package folder"
@@ -4341,6 +4639,19 @@ msgstr "分配扩展描述符形成了循环"
 #: src/disc/udf.rs:244
 msgid "an allocation extent descriptor runs past its extent"
 msgstr "分配扩展描述符超出了其范围"
+
+#: src/net/receive.rs:382
+msgid "an offer of {n} game"
+msgid_plural "an offer of {n} games"
+msgstr[0] "发送 {n} 个游戏的请求"
+
+#: src/net/receive.rs:392
+msgid "an offer that can't be read"
+msgstr "无法读取的发送请求"
+
+#: src/net/receive.rs:385
+msgid "an offer this Pogue doesn't understand: update Pogue"
+msgstr "此 Pogue 无法识别的发送请求：请更新 Pogue"
 
 #: src/selfinstall.rs:102
 #: src/selfinstall.rs:394
@@ -4381,6 +4692,16 @@ msgstr "作者：{author}"
 msgid "can't tell where Pogue is"
 msgstr "无法确定 Pogue 所在的位置"
 
+#: src/net/send.rs:162
+#: src/net/send.rs:197
+msgid "cancelled"
+msgstr "已取消"
+
+#: src/net/receive.rs:716
+#: src/net/receive.rs:846
+msgid "cancelled on the other computer"
+msgstr "已在对方电脑上取消"
+
 #: src/location.rs:37
 msgid "chosen by you"
 msgstr "由你选择"
@@ -4408,6 +4729,10 @@ msgstr "无法解包应用包：{e}"
 #: src/uwp.rs:430
 msgid "couldn't add a launcher: {e}"
 msgstr "无法添加启动器：{e}"
+
+#: src/bundle.rs:772
+msgid "couldn't back up the saves in {folder}"
+msgstr "无法备份 {folder} 中的存档"
 
 #: src/ui/mod.rs:755
 msgid "couldn't check {what}"
@@ -4630,6 +4955,10 @@ msgstr "用于下载框架包"
 msgid "e.g. a black screen after the intro; it closes when I press Continue"
 msgstr "例如：片头动画后黑屏；按“继续”后游戏关闭"
 
+#: src/net/send.rs:417
+msgid "files kept arriving wrong"
+msgstr "文件反复传输出错"
+
 #: src/setup.rs:56
 msgid "framework packages"
 msgstr "框架包"
@@ -4742,6 +5071,14 @@ msgstr "链接"
 msgid "metadata block {block} is past the metadata file's end"
 msgstr "元数据块 {block} 超出了元数据文件的末尾"
 
+#: src/net/receive.rs:865
+msgid "more of {file} than its size"
+msgstr "{file} 收到的数据超过了它的大小"
+
+#: src/net/receive.rs:460
+msgid "more was sent ({sent}) than was offered ({offered})"
+msgstr "发送的数据（{sent}）多于请求中的（{offered}）"
+
 #: src/deps.rs:34
 msgid "mounts ISO images rather than unpacking them first"
 msgstr "直接挂载 ISO 镜像，而无需先解包"
@@ -4782,6 +5119,10 @@ msgstr "没有菜单启动器：{e}"
 #: src/uwp.rs:160
 msgid "no message"
 msgstr "无消息"
+
+#: src/net/receive.rs:322
+msgid "no one answered"
+msgstr "无人应答"
 
 #: src/ui/windows.rs:502
 msgid "none of the games could be added"
@@ -4842,6 +5183,10 @@ msgstr "在游戏启动前读取其设置文件"
 msgid "registering {name} in the copy failed (regedit: {s})"
 msgstr "在副本中注册 {name} 失败（regedit：{s}）"
 
+#: src/net/receive.rs:473
+msgid "saves that would go outside the game's places"
+msgstr "会放到游戏位置之外的存档"
+
 #: src/ui/sidebar.rs:259
 msgid "shared"
 msgstr "共享"
@@ -4866,6 +5211,10 @@ msgstr "应用的可执行文件未知"
 msgid "the app's package family isn't known"
 msgstr "应用的包系列未知"
 
+#: src/net/receive.rs:744
+msgid "the connection to {name} kept being cut off"
+msgstr "与 {name} 的连接反复中断"
+
 #: src/selfinstall.rs:400
 msgid "the download doesn't match its checksum"
 msgstr "下载的文件与校验和不符"
@@ -4873,6 +5222,10 @@ msgstr "下载的文件与校验和不符"
 #: src/runtime.rs:451
 msgid "the download of {file} is damaged (its SHA-256 doesn't match the release's): try again"
 msgstr "{file} 的下载已损坏（其 SHA-256 与发布版本的不符）：请重试"
+
+#: src/net/receive.rs:587
+msgid "the file to go on with isn't as far as that: {file}"
+msgstr "要续传的文件没有那么多进度：{file}"
 
 #: src/appx.rs:174
 msgid "the folder it was set up from isn't known"
@@ -4937,6 +5290,11 @@ msgstr "应用包的清单没有标识"
 msgid "the package's manifest names no app"
 msgstr "应用包的清单没有指定应用"
 
+#: src/net/receive.rs:646
+#: src/net/send.rs:226
+msgid "the pairing code was typed wrong three times"
+msgstr "配对码已输错三次"
+
 #: src/selfinstall.rs:389
 #: src/selfinstall.rs:390
 msgid "the release has no binary"
@@ -4955,6 +5313,14 @@ msgstr "无法读取运行器的校验和文件"
 msgid "the shortcut \"{name}\""
 msgstr "快捷方式“{name}”"
 
+#: src/net/receive.rs:273
+msgid "the transfer is still going"
+msgstr "传输仍在进行"
+
+#: src/net/receive.rs:257
+msgid "the transfer was cancelled"
+msgstr "传输已被取消"
+
 #: src/iso.rs:325
 msgid "there is no package and no installer program on this disc"
 msgstr "这张光盘上既没有应用包，也没有安装程序"
@@ -4962,6 +5328,10 @@ msgstr "这张光盘上既没有应用包，也没有安装程序"
 #: src/appx.rs:176
 msgid "there's no AppxManifest.xml in {folder}"
 msgstr "{folder} 中没有 AppxManifest.xml"
+
+#: src/net/receive.rs:815
+msgid "there's only {free} free here, and {size} to receive"
+msgstr "这里只有 {free} 可用，而需要接收 {size}"
 
 #: src/bundle.rs:276
 msgid "there's only {free} free where the bundle goes ({size} of games to pack)"
@@ -4978,6 +5348,10 @@ msgstr "此运行器尚不能列出附加内容：请将其更新到最新的 wi
 #: src/util.rs:48
 msgid "today"
 msgstr "今天"
+
+#: src/net/receive.rs:432
+msgid "too many files"
+msgstr "文件过多"
 
 #: src/disc/udf.rs:211
 msgid "too many indirect entries"
@@ -5205,6 +5579,10 @@ msgstr "无法打开 {file}"
 msgid "{file} changed while being packed"
 msgstr "{file} 在打包过程中发生了变化"
 
+#: src/net/send.rs:304
+msgid "{file} changed while it was being sent"
+msgstr "{file} 在发送过程中发生了变化"
+
 #: src/wingames.rs:1014
 #: src/wingames.rs:1052
 msgid "{file} doesn't exist"
@@ -5377,6 +5755,10 @@ msgstr "{kind}，{size}"
 msgid "{kind}, {size}, into {folder}"
 msgstr "{kind}，{size}，放入 {folder}"
 
+#: src/ui/network.rs:256
+msgid "{kind}, {size}, with its saves ({saves})"
+msgstr "{kind}，{size}，含存档（{saves}）"
+
 #: src/ui/bundle.rs:87
 msgid "{kind}, {size}: set up here already"
 msgstr "{kind}，{size}：已在此处设置"
@@ -5414,9 +5796,53 @@ msgstr "{name}（Windows 游戏，来自{how}）"
 msgid "{name} (from {how})"
 msgstr "{name}（来自{how}）"
 
+#: src/ui/network.rs:369
+msgid "{name} accepted. Type the code it shows, so it knows this is your computer."
+msgstr "{name} 已接受。请输入它显示的配对码，让它确认这是你的电脑。"
+
+#: src/net/send.rs:56
+msgid "{name} answered with another key than it announced: not sending"
+msgstr "{name} 应答时使用的密钥与它公布的不同：不予发送"
+
+#: src/net/send.rs:48
+msgid "{name} can't be reached"
+msgstr "无法连接到 {name}"
+
+#: src/net/send.rs:492
+msgid "{name} can't be reached any more"
+msgstr "已无法连接到 {name}"
+
+#: src/net/receive.rs:619
+#: src/net/receive.rs:627
+#: src/net/receive.rs:805
+#: src/net/receive.rs:929
+msgid "{name} cancelled: {reason}"
+msgstr "{name} 已取消：{reason}"
+
+#: src/net/send.rs:213
+msgid "{name} couldn't prove it's the computer the code came from"
+msgstr "{name} 无法证明它就是显示配对码的那台电脑"
+
+#: src/net/send.rs:451
+msgid "{name} declined"
+msgstr "{name} 已拒绝"
+
+#: src/net/send.rs:451
+#: src/net/send.rs:501
+msgid "{name} declined: {reason}"
+msgstr "{name} 已拒绝：{reason}"
+
+#: src/net/receive.rs:786
+msgid "{name} didn't come back"
+msgstr "{name} 未恢复连接"
+
 #: src/run_mode.rs:85
 msgid "{name} didn't start"
 msgstr "{name} 未能启动"
+
+#: src/net/send.rs:66
+msgid "{name} has a Pogue too old or too new to receive from this one: update both"
+msgstr "{name} 上的 Pogue 太旧或太新，无法接收此 Pogue 发送的内容：请将两边都更新"
 
 #: src/uwp.rs:522
 #: src/uwp.rs:761
@@ -5434,6 +5860,10 @@ msgstr "{name} 是框架包（应用所依赖的运行库），不是应用：�
 #: src/ui/mod.rs:1863
 msgid "{name} is at version {slot}"
 msgstr "{name} 现为版本 {slot}"
+
+#: src/net/receive.rs:299
+msgid "{name} is busy: try again in a minute"
+msgstr "{name} 正忙：请稍后再试"
 
 #: src/uwp.rs:663
 msgid "{name} is not set up"
@@ -5459,6 +5889,18 @@ msgstr "{name} 不是 Pogue 能安装的内容：请拖入应用包文件（.app
 msgid "{name} needs the framework package {n} (version {v} or later), which isn't imported: copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it"
 msgstr "{name} 需要框架包 {n}（版本 {v} 或更高），但尚未导入：请从 Windows 电脑上的 C:\\Program Files\\WindowsApps 复制并导入"
 
+#: src/ui/network.rs:93
+msgid "{name} took back its offer."
+msgstr "{name} 已撤回发送请求。"
+
+#: src/ui/network.rs:213
+msgid "{name} wants to send you games."
+msgstr "{name} 想向你发送游戏。"
+
+#: src/ui/network.rs:211
+msgid "{name} wants to send you saves for games you have."
+msgstr "{name} 想向你发送你已有游戏的存档。"
+
 #: src/ui/mod.rs:1442
 msgid "{name} {slot} stays as it was: {e}"
 msgstr "{name} {slot} 保持不变：{e}"
@@ -5470,6 +5912,14 @@ msgstr "{name} {version}（来自{how}）"
 #: src/ui/dialogs.rs:511
 msgid "{name} {version} — another version of {title}"
 msgstr "{name} {version} — {title} 的另一个版本"
+
+#: src/net/send.rs:429
+msgid "{name}'s Pogue can't take saves on their own: update it"
+msgstr "{name} 上的 Pogue 无法单独接收存档：请更新它"
+
+#: src/net/receive.rs:244
+msgid "{name}'s Pogue is too new for this one: update Pogue"
+msgstr "{name} 上的 Pogue 版本比这里的新：请更新 Pogue"
 
 #: src/ui/mod.rs:1765
 msgid "{name}: {message}"
@@ -5509,10 +5959,20 @@ msgid "{n} file copied"
 msgid_plural "{n} files copied"
 msgstr[0] "已复制 {n} 个文件"
 
+#: src/net/receive.rs:918
+msgid "{n} file didn't arrive right"
+msgid_plural "{n} files didn't arrive right"
+msgstr[0] "{n} 个文件传输出错"
+
 #: src/ui/mod.rs:2107
 msgid "{n} found"
 msgid_plural "{n} found"
 msgstr[0] "找到 {n} 个"
+
+#: src/ui/network.rs:402
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} 个游戏"
 
 #: src/ui/windows.rs:503
 msgid "{n} game is in the library: {games}"
@@ -5554,6 +6014,11 @@ msgstr "{other} 正在使用 CD 驱动器：请先关闭它"
 #: src/ui/mod.rs:1818
 msgid "{path} doesn't exist."
 msgstr "{path} 不存在。"
+
+#: src/bundle.rs:691
+#: src/net/receive.rs:571
+msgid "{path}: a folder is in the way"
+msgstr "{path}：被一个文件夹占用"
 
 #: src/ui/dialogs.rs:1146
 #: src/ui/dialogs.rs:1152
@@ -5716,6 +6181,10 @@ msgstr "{title} 不是 Windows 安装"
 #: src/bundle.rs:206
 msgid "{title} isn't set up any more"
 msgstr "{title} 已不再设置"
+
+#: src/bundle.rs:872
+msgid "{title} isn't set up here any more"
+msgstr "这里已不再有 {title}"
 
 #: src/bundle.rs:542
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"

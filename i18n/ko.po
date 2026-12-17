@@ -164,6 +164,10 @@ msgstr "Windows 게임: 실행 파일(.exe)…"
 msgid "A Windows game: run its installer (.exe, .msi)…"
 msgstr "Windows 게임: 설치 프로그램 실행(.exe, .msi)…"
 
+#: src/ui/network.rs:217
+msgid "A computer you trust ({id})."
+msgstr "신뢰하는 컴퓨터입니다({id})."
+
 #: src/ui/mod.rs:1394
 msgid "A crash report was sent to Pogue's developer."
 msgstr "개발자에게 충돌 보고서를 보냈습니다."
@@ -235,6 +239,11 @@ msgstr "AMD K6-2, 300MHz"
 #: src/ui/dialogs.rs:98
 msgid "About"
 msgstr "정보"
+
+#: src/ui/network.rs:315
+msgid "Accept {n} game ({size})"
+msgid_plural "Accept {n} games ({size})"
+msgstr[0] "게임 {n}개 받기({size})"
 
 #: src/ui/tutorial.rs:171
 msgid "Achievements"
@@ -413,6 +422,10 @@ msgstr "모두 허용"
 msgid "Allow nothing"
 msgstr "모두 차단"
 
+#: src/ui/network.rs:237
+msgid "Already here."
+msgstr "이미 있습니다."
+
 #: src/ui/windows.rs:934
 msgid "Also delete its Wine prefix, with what's installed in it and its saves ({size})"
 msgstr "Wine 프리픽스도 삭제(설치된 항목과 저장 데이터 포함, {size})"
@@ -434,6 +447,14 @@ msgstr[0] "버전 {n}개 모두의 저장 데이터와 설정도 삭제"
 msgid "Also delete the saves and settings of version {slot}"
 msgstr "버전 {slot}의 저장 데이터와 설정도 삭제"
 
+#: src/ui/network.rs:293
+msgid "Also get DOSBox-X from {name} ({size})"
+msgstr "{name}에서 DOSBox-X도 받기({size})"
+
+#: src/ui/network.rs:289
+msgid "Also get the {runner} runner they play on from {name} ({size})"
+msgstr "플레이에 쓰는 {runner} 러너도 {name}에서 받기({size})"
+
 #: src/ui/sidebar.rs:633
 msgid "Also on, from wine-pogue's settings for this game: {addons}"
 msgstr "이 게임의 wine-pogue 설정에서 함께 켜짐: {addons}"
@@ -446,6 +467,10 @@ msgstr "Alt"
 #: src/knownapps_schema.rs:111
 msgid "Always hidden"
 msgstr "항상 숨김"
+
+#: src/ui/network.rs:298
+msgid "Always trust this computer (no code next time)"
+msgstr "이 컴퓨터를 항상 신뢰(다음부터 코드 없음)"
 
 #: src/knownapps_schema.rs:128
 msgid "An IBM AT: for games from 1986 to 1988"
@@ -655,6 +680,16 @@ msgstr "CRT 모니터(평면)"
 msgid "Cancel"
 msgstr "취소"
 
+#: src/net/receive.rs:718
+#: src/net/receive.rs:782
+#: src/net/receive.rs:847
+#: src/net/send.rs:163
+#: src/net/send.rs:198
+#: src/net/send.rs:297
+#: src/net/send.rs:489
+msgid "Cancelled"
+msgstr "취소됨"
+
 #: src/knownapps_schema.rs:192
 msgid "Caps Lock"
 msgstr "Caps Lock"
@@ -678,6 +713,10 @@ msgstr "카드에 UWP 앱이 타일에 띄우는 내용을 시작 메뉴처럼 �
 #: src/ui/windows.rs:693
 msgid "Changes that suit it to Pogue, listed before they're made"
 msgstr "Pogue에 맞추는 변경 사항으로, 적용하기 전에 목록으로 보여 줍니다"
+
+#: src/ui/network.rs:283
+msgid "Change…"
+msgstr "변경…"
 
 #: src/settings.rs:147
 msgid "Chat with other players"
@@ -795,6 +834,10 @@ msgstr "게임 실행 파일 선택"
 msgid "Choose the installed game's folder (with AppxManifest.xml)"
 msgstr "설치된 게임 폴더 선택(AppxManifest.xml이 있는 폴더)"
 
+#: src/ui/mod.rs:1596
+msgid "Choose where the games go"
+msgstr "게임을 둘 위치 선택"
+
 #: src/ui/mod.rs:1577
 msgid "Choose where to put the standalone copy (a folder named after the game is made in it)"
 msgstr "독립 실행형 사본을 둘 위치를 선택하세요(그 안에 게임 이름의 폴더가 만들어집니다)"
@@ -849,6 +892,14 @@ msgstr "게임 닫기"
 #: src/manifest.rs:153
 msgid "Connect to and accept connections from your home or work network"
 msgstr "집이나 회사 네트워크에 연결하고 연결 받기"
+
+#: src/net/send.rs:422
+msgid "Connecting to {name}"
+msgstr "{name}에 연결하는 중"
+
+#: src/net/send.rs:483
+msgid "Connecting to {name} again"
+msgstr "{name}에 다시 연결하는 중"
 
 #: src/manifest.rs:196
 msgid "Control Wi-Fi"
@@ -914,6 +965,14 @@ msgstr "패키지를 {folder}에 복사하는 중"
 #: src/ui/mod.rs:1886
 msgid "Couldn't add the launcher: {e}"
 msgstr "바로 가기를 추가하지 못했습니다: {e}"
+
+#: src/net/receive.rs:161
+msgid "Couldn't listen for other Pogues: {error}"
+msgstr "다른 Pogue의 연결을 기다릴 수 없습니다: {error}"
+
+#: src/net/identity.rs:39
+msgid "Couldn't make this Pogue's key: {error}"
+msgstr "이 Pogue의 키를 만들 수 없습니다: {error}"
 
 #: src/ui/library.rs:132
 msgid "Couldn't read the library: {e}"
@@ -987,6 +1046,10 @@ msgstr "Pogue 제목 표시줄 대신 메뉴가 있는 DOSBox-X 자체 창"
 #: src/ui/dialogs.rs:963
 msgid "Dark"
 msgstr "어둡게"
+
+#: src/ui/network.rs:342
+msgid "Decline"
+msgstr "거절"
 
 #: src/ui/sidebar.rs:518
 msgid "Default (the manifest's)"
@@ -1341,6 +1404,14 @@ msgstr "이 PC에서 찾은 게임"
 msgid "Games from other launchers"
 msgstr "다른 런처의 게임"
 
+#: src/ui/network.rs:190
+msgid "Games from {name}"
+msgstr "{name}에서 온 게임"
+
+#: src/ui/network.rs:282
+msgid "Games go into {folder}"
+msgstr "게임 저장 위치: {folder}"
+
 #: src/ui/dialogs.rs:1170
 msgid "Games run on the default runner unless one is chosen for them (a game's Options)."
 msgstr "게임에 러너를 따로 고르지 않으면(게임의 옵션) 기본 러너로 실행됩니다."
@@ -1600,6 +1671,10 @@ msgstr "제거되었을 수 있습니다. Pogue를 열어 확인하세요."
 msgid "It uses no framework packages (VCLibs, .NET Native, WinUI) that wine-pogue has."
 msgstr "wine-pogue에 있는 프레임워크 패키지(VCLibs, .NET Native, WinUI)를 사용하지 않습니다."
 
+#: src/ui/network.rs:476
+msgid "It will need a code again next time it sends"
+msgstr "다음에 보낼 때 다시 코드가 필요합니다"
+
 #: src/ui/windows.rs:169
 msgid "It's an installer: run it, then add the game it installs"
 msgstr "설치 프로그램입니다: 실행한 뒤 설치된 게임을 추가하세요"
@@ -1615,6 +1690,10 @@ msgstr "게임 자체입니다: 그대로 추가하세요"
 #: src/ui/windows.rs:544
 msgid "Its CD: when you start it, a new hard disk image is made, the CD's setup files are copied onto it and its Setup runs from there in DOSBox-X, then Windows restarts a few times as it sets itself up."
 msgstr "CD로 설치: 시작하면 새 하드 디스크 이미지를 만들고 CD의 설치 파일을 거기에 복사한 뒤 DOSBox-X에서 설치 프로그램을 실행합니다. 그런 다음 Windows가 설정을 마치는 동안 몇 번 다시 시작됩니다."
+
+#: src/ui/network.rs:219
+msgid "Its ID is {id}. Once you accept, you'll get a code to type on it, so you know it's the computer you think."
+msgstr "ID는 {id}입니다. 수락하면 그 컴퓨터에 입력할 코드가 표시되어, 생각한 그 컴퓨터가 맞는지 확인할 수 있습니다."
 
 #: src/ui/dialogs.rs:726
 msgid "Its Steam shortcut is removed too (Steam must be closed)."
@@ -1693,6 +1772,14 @@ msgstr "백그라운드에서 소리 계속 재생"
 #: src/manifest.rs:212
 msgid "Keep running in the background without limits"
 msgstr "백그라운드에서 제한 없이 계속 실행"
+
+#: src/ui/network.rs:276
+msgid "Keep the newer of each file"
+msgstr "파일마다 더 새로운 쪽 유지"
+
+#: src/ui/network.rs:277
+msgid "Keep the ones here"
+msgstr "여기 있는 것 유지"
 
 #: src/ui/dialogs.rs:767
 msgid "Keep them all as they are"
@@ -1830,6 +1917,10 @@ msgstr "왼쪽 스틱 누르기 (L3)"
 msgid "Let its files be modded"
 msgstr "파일 모드 허용"
 
+#: src/ui/network.rs:453
+msgid "Let other Pogues on this network find me"
+msgstr "이 네트워크의 다른 Pogue가 나를 찾을 수 있게 하기"
+
 #: src/ui/dialogs.rs:984
 msgid "Library and playing"
 msgstr "라이브러리와 플레이"
@@ -1881,6 +1972,10 @@ msgstr "Steam, Lutris, Heroic, Bottles 게임 찾는 중…"
 #: src/ui/mod.rs:2102
 msgid "Looking for games on this PC"
 msgstr "이 PC에서 게임 찾는 중"
+
+#: src/ui/network.rs:409
+msgid "Looking for other Pogues on this network…"
+msgstr "이 네트워크에서 다른 Pogue를 찾는 중…"
 
 #: src/ui/mod.rs:997
 msgid "Looking for the latest wine-pogue release"
@@ -2017,6 +2112,10 @@ msgid "Needs {names} from a Windows PC: there's no public download. Copy the x64
 msgid_plural "Needs {names} from a Windows PC: there's no public download. Copy the x64 folders from {windowsapps} and import them."
 msgstr[0] "Windows PC에서 가져와야 하는 {names}이(가) 필요합니다. 공개된 다운로드가 없습니다. {windowsapps}에서 x64 폴더를 복사해 가져오세요."
 
+#: src/ui/dialogs.rs:100
+msgid "Network"
+msgstr "네트워크"
+
 #: src/ui/windows.rs:1064
 msgid "Network play (IPX):"
 msgstr "네트워크 플레이(IPX):"
@@ -2087,6 +2186,10 @@ msgstr "없음"
 msgid "None of your apps declares file types or links."
 msgstr "파일 형식이나 링크를 지정한 앱이 없습니다."
 
+#: src/ui/network.rs:469
+msgid "None yet. A computer is trusted when you tick \"Always trust this computer\" while accepting from it."
+msgstr "아직 없습니다. 받을 때 \"이 컴퓨터를 항상 신뢰\"를 체크하면 그 컴퓨터를 신뢰하게 됩니다."
+
 #: src/ui/location.rs:121
 msgid "None: games are told location is turned off."
 msgstr "없음: 게임에는 위치가 꺼져 있다고 알립니다."
@@ -2094,6 +2197,10 @@ msgstr "없음: 게임에는 위치가 꺼져 있다고 알립니다."
 #: src/ui/mod.rs:2018
 msgid "Not deleting {folder}: it isn't only this game's prefix."
 msgstr "{folder}은(는) 이 게임만의 프리픽스가 아니므로 삭제하지 않습니다."
+
+#: src/ui/network.rs:245
+msgid "Not here: its saves can't be used without it."
+msgstr "여기에 없음: 게임이 없으면 저장 데이터를 쓸 수 없습니다."
 
 #: src/ui/windows.rs:691
 msgid "Not installed yet: start it to install Windows from {media}."
@@ -2168,6 +2275,10 @@ msgstr "다른 앱에 서비스 제공"
 #: src/ui/windows.rs:566
 msgid "Once it's installed, Pogue tunes it:"
 msgstr "설치가 끝나면 Pogue가 다음과 같이 조정합니다:"
+
+#: src/ui/network.rs:199
+msgid "Once it's typed there, the games come. This code is for this transfer only."
+msgstr "그쪽에서 입력하면 게임이 전송됩니다. 이 코드는 이번 전송에만 쓸 수 있습니다."
 
 #: src/ui/library.rs:414
 msgid "One file with these games, their pictures and settings, to add them to Pogue on another computer"
@@ -2279,6 +2390,10 @@ msgstr "또는 도시를 선택하세요"
 msgid "Other"
 msgstr "기타"
 
+#: src/ui/network.rs:454
+msgid "Other Pogues on this network see this computer by its name and can offer it games and saves. Nothing comes without you accepting it here."
+msgstr "이 네트워크의 다른 Pogue에 이 컴퓨터의 이름이 표시되며, 게임과 저장 데이터를 보내겠다고 제안할 수 있습니다. 여기서 수락하지 않으면 아무것도 받지 않습니다."
+
 #: src/settings.rs:330
 msgid "Other Windows games and programs set up in Pogue"
 msgstr "Pogue에 설정된 다른 Windows 게임과 프로그램"
@@ -2353,6 +2468,14 @@ msgstr "Page Up"
 #: src/ui/sidebar.rs:613
 msgid "Paid"
 msgstr "유료"
+
+#: src/ui/network.rs:380
+msgid "Pair"
+msgstr "페어링"
+
+#: src/ui/network.rs:363
+msgid "Pair with {name}"
+msgstr "{name}와(과) 페어링"
 
 #: src/guestos.rs:127
 msgid "Paradise PVGA1A"
@@ -2472,6 +2595,10 @@ msgstr "Pogue {version}이(가) 최신 버전입니다"
 msgid "Pogue {version} · {wine}"
 msgstr "Pogue {version} · {wine}"
 
+#: src/ui/network.rs:420
+msgid "Pogue {version}, ID {id}"
+msgstr "Pogue {version}, ID {id}"
+
 #: src/ui/dialogs.rs:1044
 msgid "Pogue's logo, until you choose one."
 msgstr "직접 고르기 전까지는 Pogue 로고입니다."
@@ -2539,6 +2666,10 @@ msgstr "게임 내 구매 및 추가 콘텐츠"
 msgid "Put inside the package, in its redist folder, where wine-pogue takes them from on install: it then sets the game up with no downloads. Windows ignores the folder."
 msgstr "패키지 안의 redist 폴더에 넣어 두면 wine-pogue가 설치할 때 거기서 가져가므로, 다운로드 없이 게임이 설정됩니다. Windows는 이 폴더를 무시합니다."
 
+#: src/bundle.rs:860
+msgid "Putting DOSBox-X in place"
+msgstr "DOSBox-X 설치하는 중"
+
 #: src/wingames.rs:587
 msgid "Putting DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) in the prefix"
 msgstr "프리픽스에 DXVK와 vkd3d-proton(Vulkan 기반 Direct3D 10~12) 넣는 중"
@@ -2546,6 +2677,10 @@ msgstr "프리픽스에 DXVK와 vkd3d-proton(Vulkan 기반 Direct3D 10~12) 넣�
 #: src/bundle.rs:497
 msgid "Putting back {title}'s saves"
 msgstr "{title}의 저장 데이터 되돌리는 중"
+
+#: src/bundle.rs:854
+msgid "Putting the {runner} runner in place"
+msgstr "{runner} 러너 설치하는 중"
 
 #: src/ui/tutorial.rs:171
 msgid "Quit Game"
@@ -2638,6 +2773,17 @@ msgstr "{file} 읽는 중"
 #: src/manifest.rs:252
 msgid "Receive things shared from other apps"
 msgstr "다른 앱에서 공유한 항목 받기"
+
+#: src/net/receive.rs:729
+msgid "Received {n} game from {name}"
+msgid_plural "Received {n} games from {name}"
+msgstr[0] "{name}에서 게임 {n}개를 받았습니다"
+
+#: src/net/receive.rs:800
+#: src/ui/network.rs:86
+#: src/ui/network.rs:328
+msgid "Receiving from {name}"
+msgstr "{name}에서 받는 중"
 
 #: src/ui/dialogs.rs:981
 msgid "Reduce motion"
@@ -2765,6 +2911,10 @@ msgstr "이름 바꾸기…"
 #: src/manifest.rs:275
 msgid "Replace a desktop program's shortcuts"
 msgstr "데스크톱 프로그램의 바로 가기 대체"
+
+#: src/ui/network.rs:275
+msgid "Replace them (the ones here are backed up first)"
+msgstr "교체(여기 있는 것은 먼저 백업됨)"
 
 #: src/ui/game_menu.rs:18
 msgid "Report no internet connection to the app"
@@ -2910,9 +3060,17 @@ msgstr[0] "{file} 저장됨({size}, 게임 {n}개)"
 msgid "Saved {file}."
 msgstr "{file}을(를) 저장했습니다."
 
+#: src/ui/network.rs:271
+msgid "Saves already here"
+msgstr "이미 있는 저장 데이터"
+
 #: src/ui/sidebar.rs:255
 msgid "Saves and settings"
 msgstr "저장 데이터와 설정"
+
+#: src/ui/network.rs:190
+msgid "Saves from {name}"
+msgstr "{name}에서 온 저장 데이터"
 
 #: src/ui/bundle.rs:43
 msgid "Saving {n} game as a .pogue bundle"
@@ -3015,6 +3173,11 @@ msgstr "다른 앱에 키보드·마우스·터치 입력 보내기"
 msgid "Send problem reports automatically"
 msgstr "문제 보고서 자동으로 보내기"
 
+#: src/ui/game_menu.rs:260
+#: src/ui/library.rs:424
+msgid "Send saves to another Pogue…"
+msgstr "다른 Pogue로 저장 데이터 보내기…"
+
 #: src/ui/dialogs.rs:187
 msgid "Send the last log of {title}?"
 msgstr "{title}의 마지막 로그를 보낼까요?"
@@ -3023,9 +3186,47 @@ msgstr "{title}의 마지막 로그를 보낼까요?"
 msgid "Send the last log to Pogue's developer, for a game that went wrong without an error"
 msgstr "오류 없이 문제가 생긴 게임의 마지막 로그를 개발자에게 보내기"
 
+#: src/ui/network.rs:404
+msgid "Send the saves of {what} to another Pogue"
+msgstr "{what}의 저장 데이터를 다른 Pogue로 보내기"
+
+#: src/ui/network.rs:427
+msgid "Send their saves too"
+msgstr "저장 데이터도 보내기"
+
+#: src/ui/game_menu.rs:256
+#: src/ui/library.rs:419
+msgid "Send to another Pogue…"
+msgstr "다른 Pogue로 보내기…"
+
+#: src/ui/network.rs:414
+msgid "Send to:"
+msgstr "보낼 곳:"
+
+#: src/ui/network.rs:404
+msgid "Send {what} to another Pogue"
+msgstr "{what}을(를) 다른 Pogue로 보내기"
+
+#: src/net/send.rs:392
+msgid "Sending"
+msgstr "보내는 중"
+
 #: src/settings.rs:151
 msgid "Sending and accepting friend requests"
 msgstr "친구 요청 보내기 및 수락"
+
+#: src/ui/network.rs:441
+msgid "Sending saves to {name}"
+msgstr "{name}에 저장 데이터를 보내는 중"
+
+#: src/ui/network.rs:441
+msgid "Sending to {name}"
+msgstr "{name}에 보내는 중"
+
+#: src/net/send.rs:513
+msgid "Sent {n} game to {name}"
+msgid_plural "Sent {n} games to {name}"
+msgstr[0] "{name}에 게임 {n}개를 보냈습니다"
 
 #: src/ui/dialogs.rs:667
 msgid "Set it up"
@@ -3054,6 +3255,11 @@ msgstr "Pogue 프리픽스 설정 및 프레임워크 다운로드 중"
 #: src/ui/mod.rs:1437
 msgid "Setting up the other versions of your games"
 msgstr "게임의 다른 버전 설정 중"
+
+#: src/net/receive.rs:726
+#: src/ui/network.rs:135
+msgid "Setting up what {name} sent"
+msgstr "{name}에서 보낸 것을 설정하는 중"
 
 #: src/install.rs:425
 msgid "Setting up {file}"
@@ -3241,6 +3447,10 @@ msgstr "부드럽게(xBR)"
 msgid "Some apps give their tiles a web address to update from, every half hour or more. While Pogue is open it fetches them (once when it starts, then at the interval the app asked for), and the pictures tiles show from the web. Off: tiles show only what the apps sent themselves."
 msgstr "일부 앱은 타일을 30분 이상 간격으로 업데이트할 웹 주소를 지정합니다. Pogue가 열려 있는 동안 이를 가져오며(시작할 때 한 번, 이후 앱이 요청한 간격으로), 타일에 웹의 그림이 표시됩니다. 끄면 타일에는 앱이 직접 보낸 내용만 표시됩니다."
 
+#: src/ui/network.rs:273
+msgid "Some saves here are newer than those coming."
+msgstr "여기 있는 저장 데이터 일부가 받을 것보다 더 새롭습니다."
+
 #: src/guestos.rs:135
 msgid "Sound Blaster 16"
 msgstr "Sound Blaster 16"
@@ -3371,6 +3581,10 @@ msgstr "Tab"
 msgid "Take it out"
 msgstr "꺼내기"
 
+#: src/ui/network.rs:239
+msgid "Take its saves ({size})"
+msgstr "저장 데이터 받기({size})"
+
 #: src/ui/windows.rs:930
 msgid "Takes it out of the library, with its menu launcher and Steam shortcut."
 msgstr "메뉴 바로 가기와 Steam 바로 가기를 포함해 라이브러리에서 제거합니다."
@@ -3412,6 +3626,11 @@ msgstr "감사합니다. 충돌 보고서를 보냈습니다."
 msgid "Thanks: the log has been sent."
 msgstr "감사합니다. 로그를 보냈습니다."
 
+#: src/ui/network.rs:371
+msgid "That code was wrong: {n} try left."
+msgid_plural "That code was wrong: {n} tries left."
+msgstr[0] "코드가 틀렸습니다: {n}번 남았습니다."
+
 #: src/ui/sidebar.rs:594
 msgid "The Microsoft Store lists no add-ons for this game."
 msgstr "Microsoft Store에 이 게임의 추가 콘텐츠가 없습니다."
@@ -3447,6 +3666,11 @@ msgstr "앱의 데이터 폴더(LocalState 등). 포함하지 않으면 사본�
 #: src/ui/dialogs.rs:987
 msgid "The choice the install dialog starts with"
 msgstr "설치 대화 상자의 기본 선택"
+
+#: src/ui/network.rs:201
+msgid "The code typed there was wrong: {n} try left."
+msgid_plural "The code typed there was wrong: {n} tries left."
+msgstr[0] "그쪽에서 입력한 코드가 틀렸습니다: {n}번 남았습니다."
 
 #: src/ui/dialogs.rs:548
 msgid "The disc holds a UWP package:"
@@ -3554,6 +3778,19 @@ msgstr "이 링크가 가리키는 게임이 Pogue에 없습니다(더 이상). 
 msgid "The new version starts as soon as the other updates finish."
 msgstr "다른 업데이트가 끝나는 대로 새 버전이 시작됩니다."
 
+#: src/net/receive.rs:880
+#: src/net/receive.rs:891
+#: src/net/send.rs:203
+#: src/net/wire.rs:203
+#: src/net/wire.rs:213
+#: src/net/wire.rs:221
+msgid "The other computer sent something it shouldn't have"
+msgstr "상대 컴퓨터가 보내서는 안 되는 것을 보냈습니다"
+
+#: src/net/wire.rs:82
+msgid "The other computer's Pogue is too new for this one: update Pogue"
+msgstr "상대 컴퓨터의 Pogue가 이 Pogue보다 너무 새롭습니다: Pogue를 업데이트하세요"
+
 #: src/ui/windows.rs:1072
 msgid "The others join this computer (UDP port 213 must be open to them)"
 msgstr "다른 플레이어가 이 컴퓨터에 참가합니다(UDP 포트 213이 열려 있어야 합니다)"
@@ -3575,6 +3812,10 @@ msgstr "패키지는 wine-pogue의 패키지 폴더에 한 번 풀리며, 파일
 msgid "The problem report is on the clipboard."
 msgstr "문제 보고서를 클립보드에 복사했습니다."
 
+#: src/ui/network.rs:428
+msgid "The saves Pogue finds for each game (a Store app's, and folders named after a Windows game in its Documents and AppData). DOS and Windows 3.x games keep theirs in their own folder, which always goes."
+msgstr "Pogue가 게임마다 찾은 저장 데이터(스토어 앱의 저장 데이터, 그리고 Documents와 AppData에 있는 Windows 게임 이름의 폴더). DOS와 Windows 3.x 게임은 저장 데이터를 게임 폴더 안에 두므로 항상 함께 보내집니다."
+
 #: src/ui/location.rs:86
 msgid "The search didn't work: {e}"
 msgstr "검색하지 못했습니다: {e}"
@@ -3591,6 +3832,10 @@ msgstr "시스템 설정({language})"
 #: src/ui/mod.rs:2548
 msgid "The wine-pogue folder {folder} can't be used: choose another one in Settings."
 msgstr "wine-pogue 폴더 {folder}을(를) 쓸 수 없습니다: 설정에서 다른 폴더를 선택하세요."
+
+#: src/ui/network.rs:310
+msgid "There isn't room: {size} to receive, {free} free."
+msgstr "공간이 부족합니다: 받을 크기 {size}, 남은 공간 {free}."
 
 #: src/ui/mod.rs:1652
 msgid "There's no AppxManifest.xml in {folder}."
@@ -3629,6 +3874,18 @@ msgstr "아직 설정되지 않았습니다. 파일은 그 자리에 두고 연�
 msgid "These changes are made to it while it's off:"
 msgstr "꺼져 있는 동안 다음과 같이 변경합니다:"
 
+#: src/ui/library.rs:419
+msgid "These games, their pictures and settings, to Pogue on another computer on this network"
+msgstr "이 게임들을 그림과 설정까지 이 네트워크의 다른 컴퓨터에 있는 Pogue로 보냅니다"
+
+#: src/ui/network.rs:411
+msgid "They need to be open, on the same network, with \"Let other Pogues on this network find me\" on in Settings, Network."
+msgstr "상대 Pogue가 실행 중이고, 같은 네트워크에 있으며, 설정의 네트워크에서 \"이 네트워크의 다른 Pogue가 나를 찾을 수 있게 하기\"가 켜져 있어야 합니다."
+
+#: src/ui/network.rs:460
+msgid "This Pogue's ID: {id}"
+msgstr "이 Pogue의 ID: {id}"
+
 #: src/ui/dialogs.rs:405
 msgid "This can be changed later in the game's Options (Runner)."
 msgid_plural "This can be changed later in each game's Options (Runner)."
@@ -3637,6 +3894,10 @@ msgstr[0] "나중에 게임의 옵션(러너)에서 바꿀 수 있습니다."
 #: src/ui/dialogs.rs:1243
 msgid "This computer (its kind, system, graphics drivers, screens and controllers), the settings you changed, and the games set up in Pogue: their names, which version, how often and how long they were played, and how they last ran. Never your name or files: your home folder is sent as ~, and this computer as a code made from its ID, not the ID itself. It shows the developer what to fix and support next."
 msgstr "이 컴퓨터(종류, 시스템, 그래픽 드라이버, 화면, 컨트롤러), 바꾼 설정, Pogue에 추가한 게임(이름, 버전, 플레이 빈도와 시간, 마지막 실행 결과). 이름이나 파일은 절대 보내지 않습니다. 홈 폴더는 ~로, 이 컴퓨터는 ID 자체가 아니라 ID로 만든 코드로 보냅니다. 개발자가 다음에 무엇을 고치고 지원할지 아는 데 도움이 됩니다."
+
+#: src/ui/network.rs:456
+msgid "This computer's name"
+msgstr "이 컴퓨터의 이름"
 
 #: src/install.rs:21
 msgid "This is a GDK game's package (.msixvc), which is encrypted: only Windows can unpack it. Install it on Windows (in PowerShell: Add-AppxPackage -Path <file>.msixvc), disconnect the network (online, the Xbox app updates it to the newest version), start it once, and add its installed folder instead, copied with Bedrock Downloader's gdk-export.ps1 (it copies the game from inside its package, where Windows decrypts it, and writes a zip to add here): https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1"
@@ -3669,6 +3930,10 @@ msgstr "런처를 체크하면 그 런처로 설치한 게임이 라이브러리
 #: src/ui/dialogs.rs:982
 msgid "Tiles change without sliding."
 msgstr "타일이 밀리지 않고 바뀝니다."
+
+#: src/ui/network.rs:466
+msgid "Trusted computers"
+msgstr "신뢰하는 컴퓨터"
 
 #: src/ui/mod.rs:823
 #: src/ui/mod.rs:838
@@ -3720,9 +3985,17 @@ msgstr "종류"
 msgid "Type DOSBox's own cycles setting (\"fixed 3000\", \"auto 8000 limit 50000\", \"max\")"
 msgstr "DOSBox의 cycles 설정을 직접 입력(\"fixed 3000\", \"auto 8000 limit 50000\", \"max\")"
 
+#: src/net/send.rs:195
+msgid "Type the code {name} shows"
+msgstr "{name}에 표시된 코드를 입력하세요"
+
 #: src/ui/windows.rs:1049
 msgid "Type the name of another of DOSBox-X's shaders (its glshaders folder)"
 msgstr "다른 DOSBox-X 셰이더 이름 입력(glshaders 폴더)"
+
+#: src/ui/network.rs:197
+msgid "Type this code on {name}"
+msgstr "{name}에서 이 코드를 입력하세요"
 
 #: src/settings.rs:328
 msgid "UWP"
@@ -4050,6 +4323,10 @@ msgstr "Pogue의 다른 작업이 끝나기를 기다리는 중"
 msgid "Waiting for another copy of Pogue to finish updating wine-pogue"
 msgstr "다른 Pogue 창이 wine-pogue 업데이트를 마치기를 기다리는 중"
 
+#: src/net/receive.rs:698
+msgid "Waiting for the code to be typed on {name}"
+msgstr "{name}에서 코드를 입력하기를 기다리는 중"
+
 #: src/iso.rs:685
 #: src/wingames.rs:936
 msgid "Waiting for the installer's programs to finish"
@@ -4062,6 +4339,14 @@ msgstr "앞 작업을 기다리는 중"
 #: src/jobs.rs:290
 msgid "Waiting for the jobs before it"
 msgstr "앞 작업들을 기다리는 중"
+
+#: src/net/send.rs:442
+msgid "Waiting for {name} to accept"
+msgstr "{name}의 수락을 기다리는 중"
+
+#: src/net/receive.rs:776
+msgid "Waiting for {name} to come back"
+msgstr "{name}이(가) 다시 연결되기를 기다리는 중"
 
 #: src/ui/dialogs.rs:393
 msgid "Web views for {title}?"
@@ -4301,9 +4586,22 @@ msgstr "데이터 슬롯 이름에는 문자, 숫자, 점, 대시, 밑줄만 쓸
 msgid "a file entry's allocation descriptors run past it"
 msgstr "파일 항목의 할당 디스크립터가 범위를 넘어갑니다"
 
+#: src/net/receive.rs:442
+#: src/net/receive.rs:453
+msgid "a file that can't be put anywhere safe: {file}"
+msgstr "안전한 곳에 둘 수 없는 파일: {file}"
+
 #: src/disc/mod.rs:266
 msgid "a folder's records are too big ({size} bytes)"
 msgstr "폴더의 레코드가 너무 큽니다({size}바이트)"
+
+#: src/net/receive.rs:467
+msgid "a game that wasn't accepted"
+msgstr "수락하지 않은 게임"
+
+#: src/net/receive.rs:481
+msgid "a game that would go among Windows' own files"
+msgstr "Windows 시스템 파일 사이에 들어가게 될 게임"
 
 #: src/iso.rs:526
 msgid "a new package folder"
@@ -4341,6 +4639,19 @@ msgstr "할당 익스텐트 디스크립터가 순환합니다"
 #: src/disc/udf.rs:244
 msgid "an allocation extent descriptor runs past its extent"
 msgstr "할당 익스텐트 디스크립터가 익스텐트 범위를 넘어갑니다"
+
+#: src/net/receive.rs:382
+msgid "an offer of {n} game"
+msgid_plural "an offer of {n} games"
+msgstr[0] "게임 {n}개 전송 제안"
+
+#: src/net/receive.rs:392
+msgid "an offer that can't be read"
+msgstr "읽을 수 없는 전송 제안"
+
+#: src/net/receive.rs:385
+msgid "an offer this Pogue doesn't understand: update Pogue"
+msgstr "이 Pogue가 이해할 수 없는 전송 제안: Pogue를 업데이트하세요"
 
 #: src/selfinstall.rs:102
 #: src/selfinstall.rs:394
@@ -4381,6 +4692,16 @@ msgstr "제작: {author}"
 msgid "can't tell where Pogue is"
 msgstr "Pogue의 위치를 알 수 없습니다"
 
+#: src/net/send.rs:162
+#: src/net/send.rs:197
+msgid "cancelled"
+msgstr "취소됨"
+
+#: src/net/receive.rs:716
+#: src/net/receive.rs:846
+msgid "cancelled on the other computer"
+msgstr "상대 컴퓨터에서 취소됨"
+
 #: src/location.rs:37
 msgid "chosen by you"
 msgstr "직접 선택함"
@@ -4408,6 +4729,10 @@ msgstr "패키지 압축을 풀지 못했습니다: {e}"
 #: src/uwp.rs:430
 msgid "couldn't add a launcher: {e}"
 msgstr "바로 가기를 추가하지 못했습니다: {e}"
+
+#: src/bundle.rs:772
+msgid "couldn't back up the saves in {folder}"
+msgstr "{folder}의 저장 데이터를 백업할 수 없음"
 
 #: src/ui/mod.rs:755
 msgid "couldn't check {what}"
@@ -4630,6 +4955,10 @@ msgstr "프레임워크 패키지 다운로드"
 msgid "e.g. a black screen after the intro; it closes when I press Continue"
 msgstr "예: 인트로 뒤에 화면이 검게 나오고, 계속을 누르면 닫힙니다"
 
+#: src/net/send.rs:417
+msgid "files kept arriving wrong"
+msgstr "파일이 계속 잘못 도착함"
+
 #: src/setup.rs:56
 msgid "framework packages"
 msgstr "프레임워크 패키지"
@@ -4742,6 +5071,14 @@ msgstr "링크"
 msgid "metadata block {block} is past the metadata file's end"
 msgstr "메타데이터 블록 {block}이(가) 메타데이터 파일의 끝을 넘어갑니다"
 
+#: src/net/receive.rs:865
+msgid "more of {file} than its size"
+msgstr "{file}이(가) 크기보다 많이 도착함"
+
+#: src/net/receive.rs:460
+msgid "more was sent ({sent}) than was offered ({offered})"
+msgstr "제안한 것({offered})보다 많이 보냄({sent})"
+
 #: src/deps.rs:34
 msgid "mounts ISO images rather than unpacking them first"
 msgstr "ISO 이미지를 먼저 풀지 않고 마운트"
@@ -4782,6 +5119,10 @@ msgstr "메뉴 바로 가기 없음: {e}"
 #: src/uwp.rs:160
 msgid "no message"
 msgstr "메시지 없음"
+
+#: src/net/receive.rs:322
+msgid "no one answered"
+msgstr "응답이 없음"
 
 #: src/ui/windows.rs:502
 msgid "none of the games could be added"
@@ -4842,6 +5183,10 @@ msgstr "게임이 시작하기 전에 설정 파일 읽기"
 msgid "registering {name} in the copy failed (regedit: {s})"
 msgstr "사본에 {name} 등록 실패(regedit: {s})"
 
+#: src/net/receive.rs:473
+msgid "saves that would go outside the game's places"
+msgstr "게임 위치 밖으로 들어가게 될 저장 데이터"
+
 #: src/ui/sidebar.rs:259
 msgid "shared"
 msgstr "공유"
@@ -4866,6 +5211,10 @@ msgstr "앱 실행 파일을 알 수 없습니다"
 msgid "the app's package family isn't known"
 msgstr "앱 패키지 패밀리를 알 수 없습니다"
 
+#: src/net/receive.rs:744
+msgid "the connection to {name} kept being cut off"
+msgstr "{name}와(과)의 연결이 계속 끊김"
+
 #: src/selfinstall.rs:400
 msgid "the download doesn't match its checksum"
 msgstr "다운로드한 파일이 체크섬과 맞지 않습니다"
@@ -4873,6 +5222,10 @@ msgstr "다운로드한 파일이 체크섬과 맞지 않습니다"
 #: src/runtime.rs:451
 msgid "the download of {file} is damaged (its SHA-256 doesn't match the release's): try again"
 msgstr "{file} 다운로드가 손상되었습니다(SHA-256이 릴리스와 맞지 않음): 다시 시도하세요"
+
+#: src/net/receive.rs:587
+msgid "the file to go on with isn't as far as that: {file}"
+msgstr "이어서 받을 파일이 그만큼 진행되지 않았음: {file}"
 
 #: src/appx.rs:174
 msgid "the folder it was set up from isn't known"
@@ -4937,6 +5290,11 @@ msgstr "패키지 매니페스트에 ID가 없습니다"
 msgid "the package's manifest names no app"
 msgstr "패키지 매니페스트에 앱이 지정되어 있지 않습니다"
 
+#: src/net/receive.rs:646
+#: src/net/send.rs:226
+msgid "the pairing code was typed wrong three times"
+msgstr "페어링 코드를 세 번 잘못 입력함"
+
 #: src/selfinstall.rs:389
 #: src/selfinstall.rs:390
 msgid "the release has no binary"
@@ -4955,6 +5313,14 @@ msgstr "러너의 체크섬 파일을 읽을 수 없습니다"
 msgid "the shortcut \"{name}\""
 msgstr "바로 가기 \"{name}\""
 
+#: src/net/receive.rs:273
+msgid "the transfer is still going"
+msgstr "전송이 아직 진행 중임"
+
+#: src/net/receive.rs:257
+msgid "the transfer was cancelled"
+msgstr "전송이 취소됨"
+
 #: src/iso.rs:325
 msgid "there is no package and no installer program on this disc"
 msgstr "이 디스크에 패키지도 설치 프로그램도 없습니다"
@@ -4962,6 +5328,10 @@ msgstr "이 디스크에 패키지도 설치 프로그램도 없습니다"
 #: src/appx.rs:176
 msgid "there's no AppxManifest.xml in {folder}"
 msgstr "{folder}에 AppxManifest.xml이 없습니다"
+
+#: src/net/receive.rs:815
+msgid "there's only {free} free here, and {size} to receive"
+msgstr "여기 남은 공간은 {free}뿐인데 받을 크기는 {size}임"
 
 #: src/bundle.rs:276
 msgid "there's only {free} free where the bundle goes ({size} of games to pack)"
@@ -4978,6 +5348,10 @@ msgstr "이 러너는 아직 추가 콘텐츠 목록을 볼 수 없습니다: �
 #: src/util.rs:48
 msgid "today"
 msgstr "오늘"
+
+#: src/net/receive.rs:432
+msgid "too many files"
+msgstr "파일이 너무 많음"
 
 #: src/disc/udf.rs:211
 msgid "too many indirect entries"
@@ -5205,6 +5579,10 @@ msgstr "{file}을(를) 열 수 없습니다"
 msgid "{file} changed while being packed"
 msgstr "{file}이(가) 묶는 도중에 바뀌었습니다"
 
+#: src/net/send.rs:304
+msgid "{file} changed while it was being sent"
+msgstr "{file}이(가) 보내는 중에 바뀜"
+
 #: src/wingames.rs:1014
 #: src/wingames.rs:1052
 msgid "{file} doesn't exist"
@@ -5377,6 +5755,10 @@ msgstr "{kind}, {size}"
 msgid "{kind}, {size}, into {folder}"
 msgstr "{kind}, {size}, {folder}에 설치"
 
+#: src/ui/network.rs:256
+msgid "{kind}, {size}, with its saves ({saves})"
+msgstr "{kind}, {size}, 저장 데이터 포함({saves})"
+
 #: src/ui/bundle.rs:87
 msgid "{kind}, {size}: set up here already"
 msgstr "{kind}, {size}: 이미 여기에 설정됨"
@@ -5414,9 +5796,53 @@ msgstr "{name}({how}에서 찾은 Windows 게임)"
 msgid "{name} (from {how})"
 msgstr "{name}({how}에서 찾음)"
 
+#: src/ui/network.rs:369
+msgid "{name} accepted. Type the code it shows, so it knows this is your computer."
+msgstr "{name}이(가) 수락했습니다. 그쪽에 표시된 코드를 입력해 내 컴퓨터임을 확인시켜 주세요."
+
+#: src/net/send.rs:56
+msgid "{name} answered with another key than it announced: not sending"
+msgstr "{name}이(가) 알린 것과 다른 키로 응답했습니다: 보내지 않습니다"
+
+#: src/net/send.rs:48
+msgid "{name} can't be reached"
+msgstr "{name}에 연결할 수 없습니다"
+
+#: src/net/send.rs:492
+msgid "{name} can't be reached any more"
+msgstr "{name}에 더 이상 연결할 수 없습니다"
+
+#: src/net/receive.rs:619
+#: src/net/receive.rs:627
+#: src/net/receive.rs:805
+#: src/net/receive.rs:929
+msgid "{name} cancelled: {reason}"
+msgstr "{name}에서 취소함: {reason}"
+
+#: src/net/send.rs:213
+msgid "{name} couldn't prove it's the computer the code came from"
+msgstr "{name}이(가) 코드를 표시한 컴퓨터임을 증명하지 못했습니다"
+
+#: src/net/send.rs:451
+msgid "{name} declined"
+msgstr "{name}에서 거절했습니다"
+
+#: src/net/send.rs:451
+#: src/net/send.rs:501
+msgid "{name} declined: {reason}"
+msgstr "{name}에서 거절함: {reason}"
+
+#: src/net/receive.rs:786
+msgid "{name} didn't come back"
+msgstr "{name}이(가) 다시 연결되지 않았습니다"
+
 #: src/run_mode.rs:85
 msgid "{name} didn't start"
 msgstr "{name}이(가) 시작되지 않았습니다"
+
+#: src/net/send.rs:66
+msgid "{name} has a Pogue too old or too new to receive from this one: update both"
+msgstr "{name}의 Pogue가 너무 오래되었거나 너무 새로워 이 Pogue에서 받을 수 없습니다: 둘 다 업데이트하세요"
 
 #: src/uwp.rs:522
 #: src/uwp.rs:761
@@ -5434,6 +5860,10 @@ msgstr "{name}은(는) 앱이 아니라 프레임워크 패키지(앱이 의존�
 #: src/ui/mod.rs:1863
 msgid "{name} is at version {slot}"
 msgstr "{name}은(는) 버전 {slot}입니다"
+
+#: src/net/receive.rs:299
+msgid "{name} is busy: try again in a minute"
+msgstr "{name}이(가) 사용 중입니다: 잠시 후 다시 시도하세요"
 
 #: src/uwp.rs:663
 msgid "{name} is not set up"
@@ -5459,6 +5889,18 @@ msgstr "{name}은(는) Pogue가 설치할 수 있는 항목이 아닙니다. 패
 msgid "{name} needs the framework package {n} (version {v} or later), which isn't imported: copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it"
 msgstr "{name}에는 가져오지 않은 프레임워크 패키지 {n}(버전 {v} 이상)이(가) 필요합니다: Windows PC의 C:\\Program Files\\WindowsApps에서 복사해 가져오세요"
 
+#: src/ui/network.rs:93
+msgid "{name} took back its offer."
+msgstr "{name}에서 전송 제안을 취소했습니다."
+
+#: src/ui/network.rs:213
+msgid "{name} wants to send you games."
+msgstr "{name}에서 게임을 보내려고 합니다."
+
+#: src/ui/network.rs:211
+msgid "{name} wants to send you saves for games you have."
+msgstr "{name}에서 가지고 있는 게임의 저장 데이터를 보내려고 합니다."
+
 #: src/ui/mod.rs:1442
 msgid "{name} {slot} stays as it was: {e}"
 msgstr "{name} {slot}은(는) 그대로 둡니다: {e}"
@@ -5470,6 +5912,14 @@ msgstr "{name} {version}({how}에서 찾음)"
 #: src/ui/dialogs.rs:511
 msgid "{name} {version} — another version of {title}"
 msgstr "{name} {version} — {title}의 다른 버전"
+
+#: src/net/send.rs:429
+msgid "{name}'s Pogue can't take saves on their own: update it"
+msgstr "{name}의 Pogue는 저장 데이터만 따로 받을 수 없습니다: 업데이트하세요"
+
+#: src/net/receive.rs:244
+msgid "{name}'s Pogue is too new for this one: update Pogue"
+msgstr "{name}의 Pogue가 이 Pogue보다 너무 새롭습니다: Pogue를 업데이트하세요"
 
 #: src/ui/mod.rs:1765
 msgid "{name}: {message}"
@@ -5509,10 +5959,20 @@ msgid "{n} file copied"
 msgid_plural "{n} files copied"
 msgstr[0] "파일 {n}개 복사됨"
 
+#: src/net/receive.rs:918
+msgid "{n} file didn't arrive right"
+msgid_plural "{n} files didn't arrive right"
+msgstr[0] "파일 {n}개가 제대로 도착하지 않았습니다"
+
 #: src/ui/mod.rs:2107
 msgid "{n} found"
 msgid_plural "{n} found"
 msgstr[0] "{n}개 찾음"
+
+#: src/ui/network.rs:402
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "게임 {n}개"
 
 #: src/ui/windows.rs:503
 msgid "{n} game is in the library: {games}"
@@ -5554,6 +6014,11 @@ msgstr "{other}이(가) CD 드라이브를 사용 중입니다: 먼저 닫으세
 #: src/ui/mod.rs:1818
 msgid "{path} doesn't exist."
 msgstr "{path}이(가) 없습니다."
+
+#: src/bundle.rs:691
+#: src/net/receive.rs:571
+msgid "{path}: a folder is in the way"
+msgstr "{path}: 같은 이름의 폴더가 있어 둘 수 없음"
 
 #: src/ui/dialogs.rs:1146
 #: src/ui/dialogs.rs:1152
@@ -5716,6 +6181,10 @@ msgstr "{title}은(는) Windows 설치본이 아닙니다"
 #: src/bundle.rs:206
 msgid "{title} isn't set up any more"
 msgstr "{title}은(는) 더 이상 설정되어 있지 않습니다"
+
+#: src/bundle.rs:872
+msgid "{title} isn't set up here any more"
+msgstr "{title}이(가) 더 이상 여기에 설정되어 있지 않습니다"
 
 #: src/bundle.rs:542
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"

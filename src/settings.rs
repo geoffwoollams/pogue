@@ -131,6 +131,10 @@ pub struct Settings {
     pub language: Option<String>,
     /// Send analytics each time Pogue opens (analytics.rs). Off unless the player turns it on.
     pub analytics: bool,
+    /// Other Pogues on the network can find this one and offer it games (net.rs): on unless turned off.
+    pub network_visible: bool,
+    /// The name other Pogues list this computer by: empty for its host name.
+    pub network_name: String,
 }
 
 /// Parental controls: what a game may do, as groups of Xbox Live privileges (wine-pogue's WINE_UWP_XBL_DENY).
@@ -254,6 +258,8 @@ impl Default for Settings {
             location_cleared: false,
             language: None,
             analytics: false,
+            network_visible: true,
+            network_name: String::new(),
         }
     }
 }

@@ -164,6 +164,10 @@ msgstr "Windows のゲーム：プログラム（.exe）…"
 msgid "A Windows game: run its installer (.exe, .msi)…"
 msgstr "Windows のゲーム：インストーラー（.exe、.msi）を実行…"
 
+#: src/ui/network.rs:217
+msgid "A computer you trust ({id})."
+msgstr "信頼済みのコンピューターです（{id}）。"
+
 #: src/ui/mod.rs:1394
 msgid "A crash report was sent to Pogue's developer."
 msgstr "クラッシュレポートを Pogue の開発者に送信しました。"
@@ -235,6 +239,11 @@ msgstr "AMD K6-2、300 MHz"
 #: src/ui/dialogs.rs:98
 msgid "About"
 msgstr "情報"
+
+#: src/ui/network.rs:315
+msgid "Accept {n} game ({size})"
+msgid_plural "Accept {n} games ({size})"
+msgstr[0] "{n} 本のゲームを受け取る（{size}）"
 
 #: src/ui/tutorial.rs:171
 msgid "Achievements"
@@ -413,6 +422,10 @@ msgstr "すべて許可"
 msgid "Allow nothing"
 msgstr "すべて拒否"
 
+#: src/ui/network.rs:237
+msgid "Already here."
+msgstr "すでにあります。"
+
 #: src/ui/windows.rs:934
 msgid "Also delete its Wine prefix, with what's installed in it and its saves ({size})"
 msgstr "Wine プレフィックスも削除する（インストールされているものとセーブデータを含む、{size}）"
@@ -434,6 +447,14 @@ msgstr[0] "{n} 個すべてのバージョンのセーブデータと設定も�
 msgid "Also delete the saves and settings of version {slot}"
 msgstr "バージョン {slot} のセーブデータと設定も削除する"
 
+#: src/ui/network.rs:293
+msgid "Also get DOSBox-X from {name} ({size})"
+msgstr "{name} から DOSBox-X も受け取る（{size}）"
+
+#: src/ui/network.rs:289
+msgid "Also get the {runner} runner they play on from {name} ({size})"
+msgstr "プレイに使っている {runner} ランナーも {name} から受け取る（{size}）"
+
 #: src/ui/sidebar.rs:633
 msgid "Also on, from wine-pogue's settings for this game: {addons}"
 msgstr "このゲーム用の wine-pogue の設定により、次もオンになっています：{addons}"
@@ -446,6 +467,10 @@ msgstr "Alt"
 #: src/knownapps_schema.rs:111
 msgid "Always hidden"
 msgstr "常に非表示"
+
+#: src/ui/network.rs:298
+msgid "Always trust this computer (no code next time)"
+msgstr "このコンピューターを常に信頼する（次回からコード不要）"
 
 #: src/knownapps_schema.rs:128
 msgid "An IBM AT: for games from 1986 to 1988"
@@ -655,6 +680,16 @@ msgstr "CRT モニター（平面）"
 msgid "Cancel"
 msgstr "キャンセル"
 
+#: src/net/receive.rs:718
+#: src/net/receive.rs:782
+#: src/net/receive.rs:847
+#: src/net/send.rs:163
+#: src/net/send.rs:198
+#: src/net/send.rs:297
+#: src/net/send.rs:489
+msgid "Cancelled"
+msgstr "キャンセルしました"
+
 #: src/knownapps_schema.rs:192
 msgid "Caps Lock"
 msgstr "Caps Lock"
@@ -678,6 +713,10 @@ msgstr "カードには、スタートメニューと同じように UWP アプ�
 #: src/ui/windows.rs:693
 msgid "Changes that suit it to Pogue, listed before they're made"
 msgstr "Pogue に合わせるための変更です。実行する前に一覧で確認できます"
+
+#: src/ui/network.rs:283
+msgid "Change…"
+msgstr "変更…"
 
 #: src/settings.rs:147
 msgid "Chat with other players"
@@ -795,6 +834,10 @@ msgstr "ゲームのプログラムを選択"
 msgid "Choose the installed game's folder (with AppxManifest.xml)"
 msgstr "インストール済みのゲームのフォルダーを選択（AppxManifest.xml のあるもの）"
 
+#: src/ui/mod.rs:1596
+msgid "Choose where the games go"
+msgstr "ゲームの保存先を選ぶ"
+
 #: src/ui/mod.rs:1577
 msgid "Choose where to put the standalone copy (a folder named after the game is made in it)"
 msgstr "スタンドアロン版の保存先を選択（中にゲーム名のフォルダーが作られます）"
@@ -849,6 +892,14 @@ msgstr "ゲームを閉じる"
 #: src/manifest.rs:153
 msgid "Connect to and accept connections from your home or work network"
 msgstr "自宅や職場のネットワークに接続し、接続を受け付ける"
+
+#: src/net/send.rs:422
+msgid "Connecting to {name}"
+msgstr "{name} に接続中"
+
+#: src/net/send.rs:483
+msgid "Connecting to {name} again"
+msgstr "{name} に再接続中"
 
 #: src/manifest.rs:196
 msgid "Control Wi-Fi"
@@ -914,6 +965,14 @@ msgstr "パッケージを {folder} にコピーしています"
 #: src/ui/mod.rs:1886
 msgid "Couldn't add the launcher: {e}"
 msgstr "ランチャーを追加できませんでした：{e}"
+
+#: src/net/receive.rs:161
+msgid "Couldn't listen for other Pogues: {error}"
+msgstr "他の Pogue からの接続を待ち受けられませんでした：{error}"
+
+#: src/net/identity.rs:39
+msgid "Couldn't make this Pogue's key: {error}"
+msgstr "この Pogue の鍵を作成できませんでした：{error}"
 
 #: src/ui/library.rs:132
 msgid "Couldn't read the library: {e}"
@@ -987,6 +1046,10 @@ msgstr "Pogue のタイトルバーではなく、メニュー付きの DOSBox-X
 #: src/ui/dialogs.rs:963
 msgid "Dark"
 msgstr "ダーク"
+
+#: src/ui/network.rs:342
+msgid "Decline"
+msgstr "断る"
 
 #: src/ui/sidebar.rs:518
 msgid "Default (the manifest's)"
@@ -1341,6 +1404,14 @@ msgstr "この PC で見つかったゲーム"
 msgid "Games from other launchers"
 msgstr "他のランチャーのゲーム"
 
+#: src/ui/network.rs:190
+msgid "Games from {name}"
+msgstr "{name} からのゲーム"
+
+#: src/ui/network.rs:282
+msgid "Games go into {folder}"
+msgstr "ゲームの保存先：{folder}"
+
 #: src/ui/dialogs.rs:1170
 msgid "Games run on the default runner unless one is chosen for them (a game's Options)."
 msgstr "ゲームごとに選ばない限り（ゲームのオプション）、ゲームは既定のランナーで動作します。"
@@ -1600,6 +1671,10 @@ msgstr "アンインストールされた可能性があります。Pogue を開
 msgid "It uses no framework packages (VCLibs, .NET Native, WinUI) that wine-pogue has."
 msgstr "wine-pogue が持つフレームワークパッケージ（VCLibs、.NET Native、WinUI）は使用していません。"
 
+#: src/ui/network.rs:476
+msgid "It will need a code again next time it sends"
+msgstr "次回送信してくるときは、またコードが必要になります"
+
 #: src/ui/windows.rs:169
 msgid "It's an installer: run it, then add the game it installs"
 msgstr "インストーラーです：実行してから、インストールされたゲームを追加します"
@@ -1615,6 +1690,10 @@ msgstr "ゲーム本体です：そのまま追加します"
 #: src/ui/windows.rs:544
 msgid "Its CD: when you start it, a new hard disk image is made, the CD's setup files are copied onto it and its Setup runs from there in DOSBox-X, then Windows restarts a few times as it sets itself up."
 msgstr "CD から：起動すると新しいハードディスクイメージが作られ、CD のセットアップファイルがそこへコピーされて、DOSBox-X でそこからセットアップを実行します。その後、Windows は設定のために何度か再起動します。"
+
+#: src/ui/network.rs:219
+msgid "Its ID is {id}. Once you accept, you'll get a code to type on it, so you know it's the computer you think."
+msgstr "ID は {id} です。受け入れると、相手のコンピューターで入力するコードが表示されます。これで思っているとおりのコンピューターか確認できます。"
 
 #: src/ui/dialogs.rs:726
 msgid "Its Steam shortcut is removed too (Steam must be closed)."
@@ -1693,6 +1772,14 @@ msgstr "バックグラウンドでもサウンドを再生し続ける"
 #: src/manifest.rs:212
 msgid "Keep running in the background without limits"
 msgstr "バックグラウンドで制限なく動作し続ける"
+
+#: src/ui/network.rs:276
+msgid "Keep the newer of each file"
+msgstr "ファイルごとに新しいほうを残す"
+
+#: src/ui/network.rs:277
+msgid "Keep the ones here"
+msgstr "こちらのものを残す"
 
 #: src/ui/dialogs.rs:767
 msgid "Keep them all as they are"
@@ -1830,6 +1917,10 @@ msgstr "左スティック押し込み（L3）"
 msgid "Let its files be modded"
 msgstr "ファイルの MOD を許可する"
 
+#: src/ui/network.rs:453
+msgid "Let other Pogues on this network find me"
+msgstr "このネットワーク上の他の Pogue から見つけられるようにする"
+
 #: src/ui/dialogs.rs:984
 msgid "Library and playing"
 msgstr "ライブラリとプレイ"
@@ -1881,6 +1972,10 @@ msgstr "Steam、Lutris、Heroic、Bottles のゲームを探しています…"
 #: src/ui/mod.rs:2102
 msgid "Looking for games on this PC"
 msgstr "この PC のゲームを探しています"
+
+#: src/ui/network.rs:409
+msgid "Looking for other Pogues on this network…"
+msgstr "このネットワーク上の他の Pogue を探しています…"
 
 #: src/ui/mod.rs:997
 msgid "Looking for the latest wine-pogue release"
@@ -2017,6 +2112,10 @@ msgid "Needs {names} from a Windows PC: there's no public download. Copy the x64
 msgid_plural "Needs {names} from a Windows PC: there's no public download. Copy the x64 folders from {windowsapps} and import them."
 msgstr[0] "Windows PC にある {names} が必要です。公開されているダウンロードはありません。{windowsapps} から x64 のフォルダーをコピーしてインポートしてください。"
 
+#: src/ui/dialogs.rs:100
+msgid "Network"
+msgstr "ネットワーク"
+
 #: src/ui/windows.rs:1064
 msgid "Network play (IPX):"
 msgstr "ネットワークプレイ（IPX）："
@@ -2087,6 +2186,10 @@ msgstr "なし"
 msgid "None of your apps declares file types or links."
 msgstr "ファイルの種類やリンクを宣言しているアプリはありません。"
 
+#: src/ui/network.rs:469
+msgid "None yet. A computer is trusted when you tick \"Always trust this computer\" while accepting from it."
+msgstr "まだありません。受け取るときに「このコンピューターを常に信頼する」にチェックを入れると、そのコンピューターが信頼済みになります。"
+
 #: src/ui/location.rs:121
 msgid "None: games are told location is turned off."
 msgstr "なし：ゲームには位置情報がオフと伝えます。"
@@ -2094,6 +2197,10 @@ msgstr "なし：ゲームには位置情報がオフと伝えます。"
 #: src/ui/mod.rs:2018
 msgid "Not deleting {folder}: it isn't only this game's prefix."
 msgstr "{folder} は削除しません：このゲーム専用のプレフィックスではないためです。"
+
+#: src/ui/network.rs:245
+msgid "Not here: its saves can't be used without it."
+msgstr "ここにはありません。ゲーム本体がないとセーブデータは使えません。"
 
 #: src/ui/windows.rs:691
 msgid "Not installed yet: start it to install Windows from {media}."
@@ -2168,6 +2275,10 @@ msgstr "他のアプリにサービスを提供する"
 #: src/ui/windows.rs:566
 msgid "Once it's installed, Pogue tunes it:"
 msgstr "インストールが終わると、Pogue が次のように調整します："
+
+#: src/ui/network.rs:199
+msgid "Once it's typed there, the games come. This code is for this transfer only."
+msgstr "相手側で入力されると、ゲームが届きます。このコードは今回の転送でのみ有効です。"
 
 #: src/ui/library.rs:414
 msgid "One file with these games, their pictures and settings, to add them to Pogue on another computer"
@@ -2279,6 +2390,10 @@ msgstr "または市区町村を選ぶ"
 msgid "Other"
 msgstr "その他"
 
+#: src/ui/network.rs:454
+msgid "Other Pogues on this network see this computer by its name and can offer it games and saves. Nothing comes without you accepting it here."
+msgstr "このネットワーク上の他の Pogue にこのコンピューターの名前が表示され、ゲームやセーブデータを送ってもらえるようになります。ここで受け入れない限り、何も届きません。"
+
 #: src/settings.rs:330
 msgid "Other Windows games and programs set up in Pogue"
 msgstr "Pogue でセットアップしたその他の Windows ゲームとプログラム"
@@ -2353,6 +2468,14 @@ msgstr "Page Up"
 #: src/ui/sidebar.rs:613
 msgid "Paid"
 msgstr "有料"
+
+#: src/ui/network.rs:380
+msgid "Pair"
+msgstr "ペアリング"
+
+#: src/ui/network.rs:363
+msgid "Pair with {name}"
+msgstr "{name} とペアリング"
 
 #: src/guestos.rs:127
 msgid "Paradise PVGA1A"
@@ -2472,6 +2595,10 @@ msgstr "Pogue {version} が最新です"
 msgid "Pogue {version} · {wine}"
 msgstr "Pogue {version} · {wine}"
 
+#: src/ui/network.rs:420
+msgid "Pogue {version}, ID {id}"
+msgstr "Pogue {version}、ID {id}"
+
 #: src/ui/dialogs.rs:1044
 msgid "Pogue's logo, until you choose one."
 msgstr "画像を選ぶまでは Pogue のロゴを使います。"
@@ -2539,6 +2666,10 @@ msgstr "ゲーム内購入とアドオン"
 msgid "Put inside the package, in its redist folder, where wine-pogue takes them from on install: it then sets the game up with no downloads. Windows ignores the folder."
 msgstr "パッケージ内の redist フォルダーに入れます。wine-pogue はインストール時にそこから取り出すので、ダウンロードなしでゲームをセットアップできます。Windows はこのフォルダーを無視します。"
 
+#: src/bundle.rs:860
+msgid "Putting DOSBox-X in place"
+msgstr "DOSBox-X を配置中"
+
 #: src/wingames.rs:587
 msgid "Putting DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) in the prefix"
 msgstr "DXVK と vkd3d-proton（Vulkan 上の Direct3D 10〜12）をプレフィックスに配置しています"
@@ -2546,6 +2677,10 @@ msgstr "DXVK と vkd3d-proton（Vulkan 上の Direct3D 10〜12）をプレフィ
 #: src/bundle.rs:497
 msgid "Putting back {title}'s saves"
 msgstr "{title} のセーブデータを戻しています"
+
+#: src/bundle.rs:854
+msgid "Putting the {runner} runner in place"
+msgstr "{runner} ランナーを配置中"
 
 #: src/ui/tutorial.rs:171
 msgid "Quit Game"
@@ -2638,6 +2773,17 @@ msgstr "{file} を読み込んでいます"
 #: src/manifest.rs:252
 msgid "Receive things shared from other apps"
 msgstr "他のアプリから共有されたものを受け取る"
+
+#: src/net/receive.rs:729
+msgid "Received {n} game from {name}"
+msgid_plural "Received {n} games from {name}"
+msgstr[0] "{name} から {n} 本のゲームを受け取りました"
+
+#: src/net/receive.rs:800
+#: src/ui/network.rs:86
+#: src/ui/network.rs:328
+msgid "Receiving from {name}"
+msgstr "{name} から受信中"
 
 #: src/ui/dialogs.rs:981
 msgid "Reduce motion"
@@ -2765,6 +2911,10 @@ msgstr "名前を変更…"
 #: src/manifest.rs:275
 msgid "Replace a desktop program's shortcuts"
 msgstr "デスクトッププログラムのショートカットを置き換える"
+
+#: src/ui/network.rs:275
+msgid "Replace them (the ones here are backed up first)"
+msgstr "置き換える（こちらのものは先にバックアップされます）"
 
 #: src/ui/game_menu.rs:18
 msgid "Report no internet connection to the app"
@@ -2910,9 +3060,17 @@ msgstr[0] "{file} を保存しました（{size}、{n} 本のゲーム）"
 msgid "Saved {file}."
 msgstr "{file} を保存しました。"
 
+#: src/ui/network.rs:271
+msgid "Saves already here"
+msgstr "すでにあるセーブデータ"
+
 #: src/ui/sidebar.rs:255
 msgid "Saves and settings"
 msgstr "セーブデータと設定"
+
+#: src/ui/network.rs:190
+msgid "Saves from {name}"
+msgstr "{name} からのセーブデータ"
 
 #: src/ui/bundle.rs:43
 msgid "Saving {n} game as a .pogue bundle"
@@ -3015,6 +3173,11 @@ msgstr "キーボード、マウス、タッチの入力を他のアプリに送
 msgid "Send problem reports automatically"
 msgstr "問題レポートを自動で送信する"
 
+#: src/ui/game_menu.rs:260
+#: src/ui/library.rs:424
+msgid "Send saves to another Pogue…"
+msgstr "セーブデータを他の Pogue に送る…"
+
 #: src/ui/dialogs.rs:187
 msgid "Send the last log of {title}?"
 msgstr "{title} の前回のログを送信しますか？"
@@ -3023,9 +3186,47 @@ msgstr "{title} の前回のログを送信しますか？"
 msgid "Send the last log to Pogue's developer, for a game that went wrong without an error"
 msgstr "エラーは出ずにうまく動かなかったゲームについて、前回のログを Pogue の開発者に送信します"
 
+#: src/ui/network.rs:404
+msgid "Send the saves of {what} to another Pogue"
+msgstr "{what} のセーブデータを他の Pogue に送る"
+
+#: src/ui/network.rs:427
+msgid "Send their saves too"
+msgstr "セーブデータも送る"
+
+#: src/ui/game_menu.rs:256
+#: src/ui/library.rs:419
+msgid "Send to another Pogue…"
+msgstr "他の Pogue に送る…"
+
+#: src/ui/network.rs:414
+msgid "Send to:"
+msgstr "送信先："
+
+#: src/ui/network.rs:404
+msgid "Send {what} to another Pogue"
+msgstr "{what} を他の Pogue に送る"
+
+#: src/net/send.rs:392
+msgid "Sending"
+msgstr "送信中"
+
 #: src/settings.rs:151
 msgid "Sending and accepting friend requests"
 msgstr "フレンドリクエストの送信と承認"
+
+#: src/ui/network.rs:441
+msgid "Sending saves to {name}"
+msgstr "{name} にセーブデータを送信中"
+
+#: src/ui/network.rs:441
+msgid "Sending to {name}"
+msgstr "{name} に送信中"
+
+#: src/net/send.rs:513
+msgid "Sent {n} game to {name}"
+msgid_plural "Sent {n} games to {name}"
+msgstr[0] "{name} に {n} 本のゲームを送りました"
 
 #: src/ui/dialogs.rs:667
 msgid "Set it up"
@@ -3054,6 +3255,11 @@ msgstr "Pogue のプレフィックスをセットアップし、フレームワ
 #: src/ui/mod.rs:1437
 msgid "Setting up the other versions of your games"
 msgstr "ゲームの他のバージョンをセットアップしています"
+
+#: src/net/receive.rs:726
+#: src/ui/network.rs:135
+msgid "Setting up what {name} sent"
+msgstr "{name} から届いたものをセットアップ中"
 
 #: src/install.rs:425
 msgid "Setting up {file}"
@@ -3241,6 +3447,10 @@ msgstr "スムージング（xBR）"
 msgid "Some apps give their tiles a web address to update from, every half hour or more. While Pogue is open it fetches them (once when it starts, then at the interval the app asked for), and the pictures tiles show from the web. Off: tiles show only what the apps sent themselves."
 msgstr "一部のアプリは、タイルを更新するための Web アドレスを指定しています（30分以上の間隔）。Pogue を開いている間はそこから取得し（起動時に1回、その後はアプリが指定した間隔で）、タイルには Web からの画像も表示されます。オフ：タイルにはアプリ自身が送った内容だけが表示されます。"
 
+#: src/ui/network.rs:273
+msgid "Some saves here are newer than those coming."
+msgstr "こちらのセーブデータの一部は、届くものより新しいです。"
+
 #: src/guestos.rs:135
 msgid "Sound Blaster 16"
 msgstr "Sound Blaster 16"
@@ -3371,6 +3581,10 @@ msgstr "Tab"
 msgid "Take it out"
 msgstr "取り出す"
 
+#: src/ui/network.rs:239
+msgid "Take its saves ({size})"
+msgstr "セーブデータを受け取る（{size}）"
+
 #: src/ui/windows.rs:930
 msgid "Takes it out of the library, with its menu launcher and Steam shortcut."
 msgstr "ライブラリから削除します。メニューのランチャーと Steam のショートカットも削除されます。"
@@ -3412,6 +3626,11 @@ msgstr "ありがとうございます。クラッシュレポートを送信し
 msgid "Thanks: the log has been sent."
 msgstr "ありがとうございます。ログを送信しました。"
 
+#: src/ui/network.rs:371
+msgid "That code was wrong: {n} try left."
+msgid_plural "That code was wrong: {n} tries left."
+msgstr[0] "コードが違います。残り {n} 回です。"
+
 #: src/ui/sidebar.rs:594
 msgid "The Microsoft Store lists no add-ons for this game."
 msgstr "Microsoft Store にはこのゲームのアドオンがありません。"
@@ -3447,6 +3666,11 @@ msgstr "アプリのデータフォルダー（LocalState など）。これが�
 #: src/ui/dialogs.rs:987
 msgid "The choice the install dialog starts with"
 msgstr "インストールダイアログの初期選択"
+
+#: src/ui/network.rs:201
+msgid "The code typed there was wrong: {n} try left."
+msgid_plural "The code typed there was wrong: {n} tries left."
+msgstr[0] "相手側で入力されたコードが違います。残り {n} 回です。"
 
 #: src/ui/dialogs.rs:548
 msgid "The disc holds a UWP package:"
@@ -3554,6 +3778,19 @@ msgstr "リンク先のゲームは Pogue にありません（もうありま�
 msgid "The new version starts as soon as the other updates finish."
 msgstr "新しいバージョンは、他の更新が終わり次第起動します。"
 
+#: src/net/receive.rs:880
+#: src/net/receive.rs:891
+#: src/net/send.rs:203
+#: src/net/wire.rs:203
+#: src/net/wire.rs:213
+#: src/net/wire.rs:221
+msgid "The other computer sent something it shouldn't have"
+msgstr "相手のコンピューターから想定外のデータが送られてきました"
+
+#: src/net/wire.rs:82
+msgid "The other computer's Pogue is too new for this one: update Pogue"
+msgstr "相手のコンピューターの Pogue はこちらより新しすぎます：Pogue を更新してください"
+
 #: src/ui/windows.rs:1072
 msgid "The others join this computer (UDP port 213 must be open to them)"
 msgstr "他のプレイヤーがこのコンピューターに接続します（UDP ポート 213 を開けておく必要があります）"
@@ -3575,6 +3812,10 @@ msgstr "パッケージは wine-pogue のパッケージフォルダーに一度
 msgid "The problem report is on the clipboard."
 msgstr "問題レポートをクリップボードにコピーしました。"
 
+#: src/ui/network.rs:428
+msgid "The saves Pogue finds for each game (a Store app's, and folders named after a Windows game in its Documents and AppData). DOS and Windows 3.x games keep theirs in their own folder, which always goes."
+msgstr "Pogue が各ゲームについて見つけたセーブデータ（ストアアプリのもの、および Documents と AppData 内の Windows ゲーム名のフォルダー）。DOS と Windows 3.x のゲームはセーブデータをゲーム自体のフォルダーに保存するため、常に一緒に送られます。"
+
 #: src/ui/location.rs:86
 msgid "The search didn't work: {e}"
 msgstr "検索できませんでした：{e}"
@@ -3591,6 +3832,10 @@ msgstr "システムの言語（{language}）"
 #: src/ui/mod.rs:2548
 msgid "The wine-pogue folder {folder} can't be used: choose another one in Settings."
 msgstr "wine-pogue のフォルダー {folder} は使用できません：設定で別のフォルダーを選んでください。"
+
+#: src/ui/network.rs:310
+msgid "There isn't room: {size} to receive, {free} free."
+msgstr "空き容量が足りません：受信 {size}、空き {free}。"
 
 #: src/ui/mod.rs:1652
 msgid "There's no AppxManifest.xml in {folder}."
@@ -3629,6 +3874,18 @@ msgstr "これらはまだセットアップされていません。ファイル
 msgid "These changes are made to it while it's off:"
 msgstr "電源が切れている間に、次の変更を加えます："
 
+#: src/ui/library.rs:419
+msgid "These games, their pictures and settings, to Pogue on another computer on this network"
+msgstr "これらのゲームを画像や設定ごと、このネットワーク上の別のコンピューターの Pogue に送ります"
+
+#: src/ui/network.rs:411
+msgid "They need to be open, on the same network, with \"Let other Pogues on this network find me\" on in Settings, Network."
+msgstr "相手の Pogue が起動していて、同じネットワーク上にあり、設定の「ネットワーク」で「このネットワーク上の他の Pogue から見つけられるようにする」がオンになっている必要があります。"
+
+#: src/ui/network.rs:460
+msgid "This Pogue's ID: {id}"
+msgstr "この Pogue の ID：{id}"
+
 #: src/ui/dialogs.rs:405
 msgid "This can be changed later in the game's Options (Runner)."
 msgid_plural "This can be changed later in each game's Options (Runner)."
@@ -3637,6 +3894,10 @@ msgstr[0] "これは後からゲームのオプション（ランナー）で変
 #: src/ui/dialogs.rs:1243
 msgid "This computer (its kind, system, graphics drivers, screens and controllers), the settings you changed, and the games set up in Pogue: their names, which version, how often and how long they were played, and how they last ran. Never your name or files: your home folder is sent as ~, and this computer as a code made from its ID, not the ID itself. It shows the developer what to fix and support next."
 msgstr "このコンピューター（種類、システム、グラフィックドライバー、画面、コントローラー）、変更した設定、Pogue に登録したゲーム（名前、バージョン、プレイの頻度と時間、前回の動作状況）。名前やファイルは決して送りません。ホームフォルダーは ~ として、このコンピューターは ID そのものではなく ID から作ったコードとして送られます。次に何を修正・サポートすべきかを開発者が知るのに役立ちます。"
+
+#: src/ui/network.rs:456
+msgid "This computer's name"
+msgstr "このコンピューターの名前"
 
 #: src/install.rs:21
 msgid "This is a GDK game's package (.msixvc), which is encrypted: only Windows can unpack it. Install it on Windows (in PowerShell: Add-AppxPackage -Path <file>.msixvc), disconnect the network (online, the Xbox app updates it to the newest version), start it once, and add its installed folder instead, copied with Bedrock Downloader's gdk-export.ps1 (it copies the game from inside its package, where Windows decrypts it, and writes a zip to add here): https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1"
@@ -3669,6 +3930,10 @@ msgstr "ランチャーにチェックを入れると、そのランチャーで
 #: src/ui/dialogs.rs:982
 msgid "Tiles change without sliding."
 msgstr "タイルをスライドさせずに切り替えます。"
+
+#: src/ui/network.rs:466
+msgid "Trusted computers"
+msgstr "信頼済みのコンピューター"
 
 #: src/ui/mod.rs:823
 #: src/ui/mod.rs:838
@@ -3720,9 +3985,17 @@ msgstr "種類"
 msgid "Type DOSBox's own cycles setting (\"fixed 3000\", \"auto 8000 limit 50000\", \"max\")"
 msgstr "DOSBox の cycles 設定を直接入力（\"fixed 3000\"、\"auto 8000 limit 50000\"、\"max\"）"
 
+#: src/net/send.rs:195
+msgid "Type the code {name} shows"
+msgstr "{name} に表示されたコードを入力してください"
+
 #: src/ui/windows.rs:1049
 msgid "Type the name of another of DOSBox-X's shaders (its glshaders folder)"
 msgstr "DOSBox-X の別のシェーダー名を入力（glshaders フォルダー内のもの）"
+
+#: src/ui/network.rs:197
+msgid "Type this code on {name}"
+msgstr "{name} でこのコードを入力してください"
 
 #: src/settings.rs:328
 msgid "UWP"
@@ -4050,6 +4323,10 @@ msgstr "Pogue の他の処理が終わるのを待っています"
 msgid "Waiting for another copy of Pogue to finish updating wine-pogue"
 msgstr "別の Pogue が wine-pogue の更新を終えるのを待っています"
 
+#: src/net/receive.rs:698
+msgid "Waiting for the code to be typed on {name}"
+msgstr "{name} でのコード入力を待っています"
+
 #: src/iso.rs:685
 #: src/wingames.rs:936
 msgid "Waiting for the installer's programs to finish"
@@ -4062,6 +4339,14 @@ msgstr "前の処理を待っています"
 #: src/jobs.rs:290
 msgid "Waiting for the jobs before it"
 msgstr "前の処理を待っています"
+
+#: src/net/send.rs:442
+msgid "Waiting for {name} to accept"
+msgstr "{name} の承認を待っています"
+
+#: src/net/receive.rs:776
+msgid "Waiting for {name} to come back"
+msgstr "{name} の再接続を待っています"
 
 #: src/ui/dialogs.rs:393
 msgid "Web views for {title}?"
@@ -4301,9 +4586,22 @@ msgstr "データスロット名に使えるのは英字、数字、ドット、
 msgid "a file entry's allocation descriptors run past it"
 msgstr "ファイルエントリの割り当て記述子が範囲外に及んでいます"
 
+#: src/net/receive.rs:442
+#: src/net/receive.rs:453
+msgid "a file that can't be put anywhere safe: {file}"
+msgstr "安全な場所に置けないファイル：{file}"
+
 #: src/disc/mod.rs:266
 msgid "a folder's records are too big ({size} bytes)"
 msgstr "フォルダーのレコードが大きすぎます（{size} バイト）"
+
+#: src/net/receive.rs:467
+msgid "a game that wasn't accepted"
+msgstr "受け入れていないゲーム"
+
+#: src/net/receive.rs:481
+msgid "a game that would go among Windows' own files"
+msgstr "Windows のシステムファイルの中に置かれてしまうゲーム"
 
 #: src/iso.rs:526
 msgid "a new package folder"
@@ -4341,6 +4639,19 @@ msgstr "割り当てエクステント記述子がループしています"
 #: src/disc/udf.rs:244
 msgid "an allocation extent descriptor runs past its extent"
 msgstr "割り当てエクステント記述子がエクステントの範囲外に及んでいます"
+
+#: src/net/receive.rs:382
+msgid "an offer of {n} game"
+msgid_plural "an offer of {n} games"
+msgstr[0] "{n} 本のゲームの送信依頼"
+
+#: src/net/receive.rs:392
+msgid "an offer that can't be read"
+msgstr "読み取れない送信依頼"
+
+#: src/net/receive.rs:385
+msgid "an offer this Pogue doesn't understand: update Pogue"
+msgstr "この Pogue では理解できない送信依頼：Pogue を更新してください"
 
 #: src/selfinstall.rs:102
 #: src/selfinstall.rs:394
@@ -4381,6 +4692,16 @@ msgstr "作成者：{author}"
 msgid "can't tell where Pogue is"
 msgstr "Pogue の場所がわかりません"
 
+#: src/net/send.rs:162
+#: src/net/send.rs:197
+msgid "cancelled"
+msgstr "キャンセルされました"
+
+#: src/net/receive.rs:716
+#: src/net/receive.rs:846
+msgid "cancelled on the other computer"
+msgstr "相手のコンピューターでキャンセルされました"
+
 #: src/location.rs:37
 msgid "chosen by you"
 msgstr "手動で選択"
@@ -4408,6 +4729,10 @@ msgstr "パッケージを展開できませんでした：{e}"
 #: src/uwp.rs:430
 msgid "couldn't add a launcher: {e}"
 msgstr "ランチャーを追加できませんでした：{e}"
+
+#: src/bundle.rs:772
+msgid "couldn't back up the saves in {folder}"
+msgstr "{folder} のセーブデータをバックアップできませんでした"
 
 #: src/ui/mod.rs:755
 msgid "couldn't check {what}"
@@ -4630,6 +4955,10 @@ msgstr "フレームワークパッケージのダウンロードに使います
 msgid "e.g. a black screen after the intro; it closes when I press Continue"
 msgstr "例：オープニングの後に画面が真っ黒になり、「続ける」を押すと閉じる"
 
+#: src/net/send.rs:417
+msgid "files kept arriving wrong"
+msgstr "ファイルが何度も正しく届きませんでした"
+
 #: src/setup.rs:56
 msgid "framework packages"
 msgstr "フレームワークパッケージ"
@@ -4742,6 +5071,14 @@ msgstr "リンク"
 msgid "metadata block {block} is past the metadata file's end"
 msgstr "メタデータブロック {block} がメタデータファイルの末尾を超えています"
 
+#: src/net/receive.rs:865
+msgid "more of {file} than its size"
+msgstr "{file} のサイズを超えるデータが届きました"
+
+#: src/net/receive.rs:460
+msgid "more was sent ({sent}) than was offered ({offered})"
+msgstr "送信依頼（{offered}）より多いデータ（{sent}）が送られてきました"
+
 #: src/deps.rs:34
 msgid "mounts ISO images rather than unpacking them first"
 msgstr "ISO イメージを先に展開せず、マウントして使います"
@@ -4782,6 +5119,10 @@ msgstr "メニューのランチャーなし：{e}"
 #: src/uwp.rs:160
 msgid "no message"
 msgstr "メッセージなし"
+
+#: src/net/receive.rs:322
+msgid "no one answered"
+msgstr "応答がありませんでした"
 
 #: src/ui/windows.rs:502
 msgid "none of the games could be added"
@@ -4842,6 +5183,10 @@ msgstr "ゲームの起動前に設定ファイルを読み込みます"
 msgid "registering {name} in the copy failed (regedit: {s})"
 msgstr "コピー内での {name} の登録に失敗しました（regedit：{s}）"
 
+#: src/net/receive.rs:473
+msgid "saves that would go outside the game's places"
+msgstr "ゲームの保存場所の外に置かれてしまうセーブデータ"
+
 #: src/ui/sidebar.rs:259
 msgid "shared"
 msgstr "共有"
@@ -4866,6 +5211,10 @@ msgstr "アプリの実行ファイルが不明です"
 msgid "the app's package family isn't known"
 msgstr "アプリのパッケージファミリーが不明です"
 
+#: src/net/receive.rs:744
+msgid "the connection to {name} kept being cut off"
+msgstr "{name} との接続が何度も切れました"
+
 #: src/selfinstall.rs:400
 msgid "the download doesn't match its checksum"
 msgstr "ダウンロードしたファイルがチェックサムと一致しません"
@@ -4873,6 +5222,10 @@ msgstr "ダウンロードしたファイルがチェックサムと一致しま
 #: src/runtime.rs:451
 msgid "the download of {file} is damaged (its SHA-256 doesn't match the release's): try again"
 msgstr "{file} のダウンロードが破損しています（SHA-256 がリリースのものと一致しません）：もう一度お試しください"
+
+#: src/net/receive.rs:587
+msgid "the file to go on with isn't as far as that: {file}"
+msgstr "続きを受け取るファイルがそこまで進んでいません：{file}"
 
 #: src/appx.rs:174
 msgid "the folder it was set up from isn't known"
@@ -4937,6 +5290,11 @@ msgstr "パッケージのマニフェストに ID がありません"
 msgid "the package's manifest names no app"
 msgstr "パッケージのマニフェストにアプリが指定されていません"
 
+#: src/net/receive.rs:646
+#: src/net/send.rs:226
+msgid "the pairing code was typed wrong three times"
+msgstr "ペアリングコードが3回間違って入力されました"
+
 #: src/selfinstall.rs:389
 #: src/selfinstall.rs:390
 msgid "the release has no binary"
@@ -4955,6 +5313,14 @@ msgstr "ランナーのチェックサムファイルを読み取れません"
 msgid "the shortcut \"{name}\""
 msgstr "ショートカット「{name}」"
 
+#: src/net/receive.rs:273
+msgid "the transfer is still going"
+msgstr "転送はまだ続いています"
+
+#: src/net/receive.rs:257
+msgid "the transfer was cancelled"
+msgstr "転送はキャンセルされました"
+
 #: src/iso.rs:325
 msgid "there is no package and no installer program on this disc"
 msgstr "このディスクにはパッケージもインストーラーもありません"
@@ -4962,6 +5328,10 @@ msgstr "このディスクにはパッケージもインストーラーもあり
 #: src/appx.rs:176
 msgid "there's no AppxManifest.xml in {folder}"
 msgstr "{folder} に AppxManifest.xml がありません"
+
+#: src/net/receive.rs:815
+msgid "there's only {free} free here, and {size} to receive"
+msgstr "空きが {free} しかなく、受信するのは {size} です"
 
 #: src/bundle.rs:276
 msgid "there's only {free} free where the bundle goes ({size} of games to pack)"
@@ -4978,6 +5348,10 @@ msgstr "このランナーはまだアドオンを一覧表示できません：
 #: src/util.rs:48
 msgid "today"
 msgstr "今日"
+
+#: src/net/receive.rs:432
+msgid "too many files"
+msgstr "ファイルが多すぎます"
 
 #: src/disc/udf.rs:211
 msgid "too many indirect entries"
@@ -5205,6 +5579,10 @@ msgstr "{file} を開けません"
 msgid "{file} changed while being packed"
 msgstr "{file} がパッケージ化の途中で変更されました"
 
+#: src/net/send.rs:304
+msgid "{file} changed while it was being sent"
+msgstr "{file} が送信中に変更されました"
+
 #: src/wingames.rs:1014
 #: src/wingames.rs:1052
 msgid "{file} doesn't exist"
@@ -5377,6 +5755,10 @@ msgstr "{kind}、{size}"
 msgid "{kind}, {size}, into {folder}"
 msgstr "{kind}、{size}、追加先：{folder}"
 
+#: src/ui/network.rs:256
+msgid "{kind}, {size}, with its saves ({saves})"
+msgstr "{kind}、{size}、セーブデータ付き（{saves}）"
+
 #: src/ui/bundle.rs:87
 msgid "{kind}, {size}: set up here already"
 msgstr "{kind}、{size}：既にここでセットアップ済み"
@@ -5414,9 +5796,53 @@ msgstr "{name}（Windows のゲーム、{how}）"
 msgid "{name} (from {how})"
 msgstr "{name}（{how}）"
 
+#: src/ui/network.rs:369
+msgid "{name} accepted. Type the code it shows, so it knows this is your computer."
+msgstr "{name} が受け入れました。相手に表示されたコードを入力して、あなたのコンピューターであることを確認させてください。"
+
+#: src/net/send.rs:56
+msgid "{name} answered with another key than it announced: not sending"
+msgstr "{name} が通知とは別の鍵で応答しました：送信を中止します"
+
+#: src/net/send.rs:48
+msgid "{name} can't be reached"
+msgstr "{name} に接続できません"
+
+#: src/net/send.rs:492
+msgid "{name} can't be reached any more"
+msgstr "{name} に接続できなくなりました"
+
+#: src/net/receive.rs:619
+#: src/net/receive.rs:627
+#: src/net/receive.rs:805
+#: src/net/receive.rs:929
+msgid "{name} cancelled: {reason}"
+msgstr "{name} がキャンセルしました：{reason}"
+
+#: src/net/send.rs:213
+msgid "{name} couldn't prove it's the computer the code came from"
+msgstr "{name} がコードを表示したコンピューターであることを証明できませんでした"
+
+#: src/net/send.rs:451
+msgid "{name} declined"
+msgstr "{name} が断りました"
+
+#: src/net/send.rs:451
+#: src/net/send.rs:501
+msgid "{name} declined: {reason}"
+msgstr "{name} が断りました：{reason}"
+
+#: src/net/receive.rs:786
+msgid "{name} didn't come back"
+msgstr "{name} が再接続しませんでした"
+
 #: src/run_mode.rs:85
 msgid "{name} didn't start"
 msgstr "{name} が起動しませんでした"
+
+#: src/net/send.rs:66
+msgid "{name} has a Pogue too old or too new to receive from this one: update both"
+msgstr "{name} の Pogue はこちらから受信するには古すぎるか新しすぎます：両方を更新してください"
 
 #: src/uwp.rs:522
 #: src/uwp.rs:761
@@ -5434,6 +5860,10 @@ msgstr "{name} はアプリではなくフレームワークパッケージ（�
 #: src/ui/mod.rs:1863
 msgid "{name} is at version {slot}"
 msgstr "{name} はバージョン {slot} になりました"
+
+#: src/net/receive.rs:299
+msgid "{name} is busy: try again in a minute"
+msgstr "{name} は取り込み中です：少ししてからもう一度お試しください"
 
 #: src/uwp.rs:663
 msgid "{name} is not set up"
@@ -5459,6 +5889,18 @@ msgstr "{name} は Pogue でインストールできるものではありませ�
 msgid "{name} needs the framework package {n} (version {v} or later), which isn't imported: copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it"
 msgstr "{name} にはフレームワークパッケージ {n}（バージョン {v} 以降）が必要ですが、インポートされていません：Windows PC の C:\\Program Files\\WindowsApps からコピーしてインポートしてください"
 
+#: src/ui/network.rs:93
+msgid "{name} took back its offer."
+msgstr "{name} が送信依頼を取り消しました。"
+
+#: src/ui/network.rs:213
+msgid "{name} wants to send you games."
+msgstr "{name} がゲームを送ろうとしています。"
+
+#: src/ui/network.rs:211
+msgid "{name} wants to send you saves for games you have."
+msgstr "{name} が、お持ちのゲームのセーブデータを送ろうとしています。"
+
 #: src/ui/mod.rs:1442
 msgid "{name} {slot} stays as it was: {e}"
 msgstr "{name} {slot} は元のままです：{e}"
@@ -5470,6 +5912,14 @@ msgstr "{name} {version}（{how}）"
 #: src/ui/dialogs.rs:511
 msgid "{name} {version} — another version of {title}"
 msgstr "{name} {version} — {title} の別バージョン"
+
+#: src/net/send.rs:429
+msgid "{name}'s Pogue can't take saves on their own: update it"
+msgstr "{name} の Pogue はセーブデータだけを受け取れません：更新してください"
+
+#: src/net/receive.rs:244
+msgid "{name}'s Pogue is too new for this one: update Pogue"
+msgstr "{name} の Pogue はこちらより新しすぎます：Pogue を更新してください"
 
 #: src/ui/mod.rs:1765
 msgid "{name}: {message}"
@@ -5509,10 +5959,20 @@ msgid "{n} file copied"
 msgid_plural "{n} files copied"
 msgstr[0] "{n} 個のファイルをコピーしました"
 
+#: src/net/receive.rs:918
+msgid "{n} file didn't arrive right"
+msgid_plural "{n} files didn't arrive right"
+msgstr[0] "{n} 個のファイルが正しく届きませんでした"
+
 #: src/ui/mod.rs:2107
 msgid "{n} found"
 msgid_plural "{n} found"
 msgstr[0] "{n} 件見つかりました"
+
+#: src/ui/network.rs:402
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} 本のゲーム"
 
 #: src/ui/windows.rs:503
 msgid "{n} game is in the library: {games}"
@@ -5554,6 +6014,11 @@ msgstr "{other} が CD ドライブを使用中です：先に終了してくだ
 #: src/ui/mod.rs:1818
 msgid "{path} doesn't exist."
 msgstr "{path} が存在しません。"
+
+#: src/bundle.rs:691
+#: src/net/receive.rs:571
+msgid "{path}: a folder is in the way"
+msgstr "{path}：同名のフォルダーがあるため置けません"
 
 #: src/ui/dialogs.rs:1146
 #: src/ui/dialogs.rs:1152
@@ -5716,6 +6181,10 @@ msgstr "{title} は Windows のインストールではありません"
 #: src/bundle.rs:206
 msgid "{title} isn't set up any more"
 msgstr "{title} はもうセットアップされていません"
+
+#: src/bundle.rs:872
+msgid "{title} isn't set up here any more"
+msgstr "{title} はもうここにはセットアップされていません"
 
 #: src/bundle.rs:542
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"

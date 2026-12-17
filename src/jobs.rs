@@ -41,6 +41,12 @@ pub enum UiEvent {
     WinInstalled(crate::wingames::Installed),
     /// A Store app's name in the library, as the player gave it (a .pogue bundle's).
     Renamed { name: String, title: String },
+    /// Sending to another Pogue: the player is to type the code it shows (None back: cancelled).
+    NetAskCode { transfer: String, peer: String, tries: u32, wrong: bool, reply: Sender<Option<String>> },
+    /// Pairing for a transfer went through (or a try failed, with the tries left).
+    NetPaired { transfer: String, ok: bool, tries: u32 },
+    /// Games received from another Pogue, to set up.
+    NetReceived(Box<crate::net::receive::Received>),
 }
 
 #[derive(Debug, Clone)]
@@ -70,6 +76,8 @@ pub struct Job {
     pub progress: Option<f32>,
     pub warnings: Vec<String>,
     pub state: JobState,
+    /// A job that can be cancelled (its notice has Cancel): set to ask it to stop.
+    pub cancel: Option<Arc<AtomicBool>>,
 }
 
 /// What a job's closure gets: a way to report, and to run commands with their output reported.
@@ -78,18 +86,25 @@ pub struct Ctx {
     id: usize,
     tx: Sender<(usize, Event)>,
     wake: Arc<dyn Fn() + Send + Sync>,
+    cancel: Option<Arc<AtomicBool>>,
 }
 
 impl Ctx {
     /// For work done outside a job (a game's start, in `pogue --run`): what it reports goes nowhere.
     pub fn quiet() -> Ctx {
         let (tx, _) = std::sync::mpsc::channel();
-        Ctx { id: 0, tx, wake: Arc::new(|| {}) }
+        Ctx { id: 0, tx, wake: Arc::new(|| {}), cancel: None }
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, debug_assertions))]
     pub fn for_test(tx: Sender<(usize, Event)>) -> Ctx {
-        Ctx { id: 0, tx, wake: Arc::new(|| {}) }
+        Ctx { id: 0, tx, wake: Arc::new(|| {}), cancel: None }
+    }
+
+    #[cfg(debug_assertions)]
+    pub fn with_cancel(mut self, cancel: Arc<AtomicBool>) -> Ctx {
+        self.cancel = Some(cancel);
+        self
     }
 
     fn send(&self, e: Event) {
@@ -112,6 +127,10 @@ impl Ctx {
     }
     pub fn ui(&self, e: UiEvent) {
         self.send(Event::Ui(e));
+    }
+    /// The player asked the job to stop (its notice's Cancel).
+    pub fn cancelled(&self) -> bool {
+        self.cancel.as_ref().is_some_and(|c| c.load(Ordering::SeqCst))
     }
 
     /// Run a command with stdout and stderr reported line by line: "==> " lines become the step, "warning:" lines
@@ -142,7 +161,7 @@ impl Ctx {
         let id = self.id;
         // remember the last line as the reason, by watching our own events
         let (wtx, wrx) = channel::<(usize, Event)>();
-        let watcher = Ctx { id, tx: wtx, wake: self.wake.clone() };
+        let watcher = Ctx { id, tx: wtx, wake: self.wake.clone(), cancel: self.cancel.clone() };
         let fwd = std::thread::spawn(move || {
             for (i, e) in wrx {
                 if let Event::Line(s) = &e {
@@ -251,7 +270,7 @@ impl Jobs {
             .name("jobs".into())
             .spawn(move || {
                 for (id, work) in qrx {
-                    let ctx = Ctx { id, tx: wtx.clone(), wake: wwake.clone() };
+                    let ctx = Ctx { id, tx: wtx.clone(), wake: wwake.clone(), cancel: None };
                     let _ = wtx.send((id, Event::Step(t!("Starting").into())));
                     enter_queue();
                     let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| work(&ctx)))
@@ -274,8 +293,21 @@ impl Jobs {
 
     /// Run a job now on a thread of its own: for work that only reads (inspecting an ISO, looking for games).
     pub fn spawn(&mut self, title: impl Into<String>, work: impl FnOnce(&Ctx) -> Result<String, String> + Send + 'static) -> usize {
+        self.spawn_with(title, None, work)
+    }
+
+    /// As spawn, for a job the player can cancel: it looks at Ctx::cancelled.
+    pub fn spawn_cancellable(&mut self, title: impl Into<String>, work: impl FnOnce(&Ctx) -> Result<String, String> + Send + 'static) -> usize {
+        self.spawn_with(title, Some(Arc::new(AtomicBool::new(false))), work)
+    }
+
+    fn spawn_with(&mut self, title: impl Into<String>, cancel: Option<Arc<AtomicBool>>,
+                  work: impl FnOnce(&Ctx) -> Result<String, String> + Send + 'static) -> usize {
         let id = self.add(title.into());
-        let ctx = Ctx { id, tx: self.tx.clone(), wake: self.wake.clone() };
+        if let Some(j) = self.list.iter_mut().find(|j| j.id == id) {
+            j.cancel = cancel.clone();
+        }
+        let ctx = Ctx { id, tx: self.tx.clone(), wake: self.wake.clone(), cancel };
         std::thread::spawn(move || {
             let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| work(&ctx)))
                 .unwrap_or_else(|_| Err(t!("the job stopped unexpectedly (a bug in Pogue)").into()));
@@ -288,7 +320,7 @@ impl Jobs {
         let id = self.next_id;
         self.next_id += 1;
         self.list.push(Job { id, title, lines: Vec::new(), step: t!("Waiting for the jobs before it").into(), progress: None,
-                             warnings: Vec::new(), state: JobState::Queued });
+                             warnings: Vec::new(), state: JobState::Queued, cancel: None });
         // keep the last 20
         let excess = self.list.len().saturating_sub(20);
         if excess > 0 {
@@ -340,6 +372,13 @@ impl Jobs {
             }
         }
         (ui, finished)
+    }
+
+    /// Ask a cancellable job to stop.
+    pub fn cancel(&self, id: usize) {
+        if let Some(c) = self.list.iter().find(|j| j.id == id).and_then(|j| j.cancel.as_ref()) {
+            c.store(true, Ordering::SeqCst);
+        }
     }
 
     pub fn busy(&self) -> bool {
