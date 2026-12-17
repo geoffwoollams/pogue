@@ -302,7 +302,7 @@ fn main() {
                     let g = wingames::WinGame { id, title, exe: os.disk.clone(), prefix: paths::retro_prefix(),
                                                 kind: Some(wingames::GameKind::Os(media.version)), os: Some(os), ..Default::default() };
                     let disks = match &media.kind { guestsetup::MediaKind::Disks(d) => d.clone(), _ => Vec::new() };
-                    let answers = guestsetup::msbatch(media.version, "Tester", &std::env::var("POGUE_TEST_KEY").unwrap_or_default());
+                    let answers = guestsetup::answer_file(&media, "Tester", &std::env::var("POGUE_TEST_KEY").unwrap_or_default());
                     let rt = runtime::Runtime::current(&settings::Settings::load());
                     let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
                     jobs.queue("test", move |ctx| wingames::add_os_install(ctx, &rt, &g, false, &disks, &answers)); // not translated: a job run in the terminal (CLI), its title never shown

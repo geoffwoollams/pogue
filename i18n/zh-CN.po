@@ -3074,8 +3074,8 @@ msgid "Settings can show hidden games again"
 msgstr "可在“设置”中重新显示隐藏的游戏"
 
 #: src/ui/windows.rs:540
-msgid "Setup asks a few questions: choose Express Setup. When it has finished, choose Return to MS-DOS or Reboot; Windows then starts as it will each time."
-msgstr "安装程序会问几个问题：请选择“Express Setup”（快速安装）。完成后选择“Return to MS-DOS”或“Reboot”；之后 Windows 每次都会这样启动。"
+msgid "Setup asks a few questions: Enter takes what it suggests, except on Set Up Applications, where you click OK. When it has finished, choose Reboot; Windows then starts as it will each time."
+msgstr "安装程序会问几个问题：按 Enter 即接受它的建议，但在“Set Up Applications”页面上请点击“OK”。完成后选择“Reboot”；之后 Windows 每次都会这样启动。"
 
 #: src/manifest.rs:274
 msgid "Share a folder with its publisher's other apps"
@@ -4200,6 +4200,10 @@ msgstr "Windows 版本："
 #: src/guestsetup.rs:505
 msgid "Windows' own Sound Blaster driver, and Ad Lib music, from its setup files"
 msgstr "Windows 自带的 Sound Blaster 驱动程序和 AdLib 音乐，来自其安装文件"
+
+#: src/guestsetup.rs
+msgid "Creative's Sound Blaster 16 driver, with FM music (downloaded from the Internet Archive)"
+msgstr "Creative 的 Sound Blaster 16 驱动程序和 FM 音乐（从 Internet Archive 下载）"
 
 #: src/uwp.rs:205
 msgid "Wine could not create the prefix in {folder} (run WINEPREFIX=\"{folder}\" {wineboot} -i to see why)"
@@ -5861,3 +5865,36 @@ msgstr "📋 复制问题报告"
 #: src/ui/sidebar.rs:339
 msgid "📨 Submit last log"
 msgstr "📨 提交最近一次日志"
+
+msgid "No network: Windows 3.0's setup finds one in DOSBox-X that isn't there, and warns about it at each start"
+msgstr "不使用网络：Windows 3.0 的安装程序会在 DOSBox-X 中发现一个并不存在的网络，并在每次启动时发出警告"
+
+msgid "Setup runs by itself, without questions, then Windows starts as it will each time."
+msgstr "安装程序会自动运行，不提任何问题，之后 Windows 每次都会这样启动。"
+
+msgid "No Welcome window at each start"
+msgstr "每次启动时不显示“欢迎”窗口"
+
+msgid "This wine-pogue ({version}) can't boot {windows} yet: update wine-pogue (Settings)."
+msgstr "此 wine-pogue（{version}）还不能启动 {windows}：请更新 wine-pogue（设置）。"
+
+msgid "Setup asks for its disks one by one: they're all in drive A: already, so press C each time. Choose a hard disk (H), Microsoft Mouse (2) and EGA with more than 64K (6), keep its other answers, and skip the printer (N). Windows starts when it has finished."
+msgstr "安装程序会逐张索要安装盘：它们都已在 A: 驱动器中，所以每次按 C 即可。请选择硬盘（H）、Microsoft Mouse（2）和超过 64K 的 EGA（6），其他问题保留默认答案，并跳过打印机（N）。安装完成后 Windows 会启动。"
+
+msgid "Setup asks a few questions: keep the answers it suggests, choose COMPAQ 80386-Based Personal Computers and compatibles if it asks which computer you have, and skip the printer (C). Windows starts when it has finished. Windows/386 runs here as Windows 2 in real mode: its 386 mode needs MS-DOS itself."
+msgstr "安装程序会问几个问题：保留它建议的答案；如果它问你用的是哪种电脑，请选择“COMPAQ 80386-Based Personal Computers and compatibles”；并跳过打印机（C）。安装完成后 Windows 会启动。Windows/386 在这里以实模式下的 Windows 2 运行：它的 386 模式需要真正的 MS-DOS。"
+
+msgid "Click in its window to use the mouse; Ctrl+F10 lets it go."
+msgstr "在它的窗口中点击即可使用鼠标；按 Ctrl+F10 释放鼠标。"
+
+msgid "A whole {version} installation, in this folder: it starts in DOSBox-X with the folder as its C: drive, on a PC of its time with a VGA graphics card and a mouse: click in its window to use the mouse; Ctrl+F10 lets it go."
+msgstr "此文件夹中的完整 {version} 安装：它在 DOSBox-X 中启动，以此文件夹作为 C: 盘，运行在一台同时代的 PC 上，配有 VGA 显卡和鼠标：在它的窗口中点击即可使用鼠标；按 Ctrl+F10 释放鼠标。"
+
+msgid "Windows 1.x"
+msgstr "Windows 1.x"
+
+msgid "Windows 2.x"
+msgstr "Windows 2.x"
+
+msgid "After its first restart, {windows}'s setup still shows a few pages: User Information and Product Key, both filled in already (choose Next), and its License Agreement (choose I accept)."
+msgstr "第一次重启后，{windows} 的安装程序仍会显示几个页面：已填好的“User Information”和“Product Key”（选择“Next”），以及它的许可协议（License Agreement：选择“I accept”）。"

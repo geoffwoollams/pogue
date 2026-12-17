@@ -3074,8 +3074,8 @@ msgid "Settings can show hidden games again"
 msgstr "非表示にしたゲームは設定で再表示できます"
 
 #: src/ui/windows.rs:540
-msgid "Setup asks a few questions: choose Express Setup. When it has finished, choose Return to MS-DOS or Reboot; Windows then starts as it will each time."
-msgstr "セットアップでいくつか質問されます。「Express Setup」（高速セットアップ）を選んでください。完了したら「Return to MS-DOS」か「Reboot」を選びます。以降、Windows は毎回そのように起動します。"
+msgid "Setup asks a few questions: Enter takes what it suggests, except on Set Up Applications, where you click OK. When it has finished, choose Reboot; Windows then starts as it will each time."
+msgstr "セットアップでいくつか質問されます。Enter キーで提案どおりに進めますが、「Set Up Applications」では「OK」をクリックしてください。完了したら「Reboot」を選びます。以降、Windows は毎回そのように起動します。"
 
 #: src/manifest.rs:274
 msgid "Share a folder with its publisher's other apps"
@@ -4200,6 +4200,10 @@ msgstr "Windows のバージョン："
 #: src/guestsetup.rs:505
 msgid "Windows' own Sound Blaster driver, and Ad Lib music, from its setup files"
 msgstr "Windows 付属の Sound Blaster ドライバーと AdLib の音楽（セットアップファイルから）"
+
+#: src/guestsetup.rs
+msgid "Creative's Sound Blaster 16 driver, with FM music (downloaded from the Internet Archive)"
+msgstr "Creative の Sound Blaster 16 ドライバーと FM 音源の音楽（Internet Archive からダウンロード）"
 
 #: src/uwp.rs:205
 msgid "Wine could not create the prefix in {folder} (run WINEPREFIX=\"{folder}\" {wineboot} -i to see why)"
@@ -5861,3 +5865,36 @@ msgstr "📋 問題レポートをコピー"
 #: src/ui/sidebar.rs:339
 msgid "📨 Submit last log"
 msgstr "📨 前回のログを送信"
+
+msgid "No network: Windows 3.0's setup finds one in DOSBox-X that isn't there, and warns about it at each start"
+msgstr "ネットワークなし（Windows 3.0 のセットアップは DOSBox-X に存在しないネットワークを見つけ、起動のたびに警告するため）"
+
+msgid "Setup runs by itself, without questions, then Windows starts as it will each time."
+msgstr "セットアップは質問なしで自動的に進み、その後 Windows は毎回そのように起動します。"
+
+msgid "No Welcome window at each start"
+msgstr "起動のたびに表示される「ようこそ」画面なし"
+
+msgid "This wine-pogue ({version}) can't boot {windows} yet: update wine-pogue (Settings)."
+msgstr "この wine-pogue（{version}）はまだ {windows} を起動できません。wine-pogue を更新してください（設定）。"
+
+msgid "Setup asks for its disks one by one: they're all in drive A: already, so press C each time. Choose a hard disk (H), Microsoft Mouse (2) and EGA with more than 64K (6), keep its other answers, and skip the printer (N). Windows starts when it has finished."
+msgstr "セットアップがディスクを 1 枚ずつ求めてきますが、すべてすでに A: ドライブに入っているので、毎回 C を押してください。ハードディスク（H）、Microsoft Mouse（2）、64K を超える EGA（6）を選び、ほかの回答はそのままにして、プリンターは省略します（N）。完了すると Windows が起動します。"
+
+msgid "Setup asks a few questions: keep the answers it suggests, choose COMPAQ 80386-Based Personal Computers and compatibles if it asks which computer you have, and skip the printer (C). Windows starts when it has finished. Windows/386 runs here as Windows 2 in real mode: its 386 mode needs MS-DOS itself."
+msgstr "セットアップでいくつか質問されます。提案された回答はそのままにし、コンピューターの種類を聞かれたら「COMPAQ 80386-Based Personal Computers and compatibles」を選び、プリンターは省略します（C）。完了すると Windows が起動します。Windows/386 はここでは実モードの Windows 2 として動きます。386 モードには本物の MS-DOS が必要です。"
+
+msgid "Click in its window to use the mouse; Ctrl+F10 lets it go."
+msgstr "マウスを使うにはウィンドウ内をクリックします。Ctrl+F10 で解放されます。"
+
+msgid "A whole {version} installation, in this folder: it starts in DOSBox-X with the folder as its C: drive, on a PC of its time with a VGA graphics card and a mouse: click in its window to use the mouse; Ctrl+F10 lets it go."
+msgstr "このフォルダーにある {version} 一式です。DOSBox-X でこのフォルダーを C: ドライブとして起動し、当時の PC（VGA のグラフィックカードとマウス）で動作します。マウスを使うにはウィンドウ内をクリックします。Ctrl+F10 で解放されます。"
+
+msgid "Windows 1.x"
+msgstr "Windows 1.x"
+
+msgid "Windows 2.x"
+msgstr "Windows 2.x"
+
+msgid "After its first restart, {windows}'s setup still shows a few pages: User Information and Product Key, both filled in already (choose Next), and its License Agreement (choose I accept)."
+msgstr "{windows} のセットアップは最初の再起動のあと、まだいくつかのページを表示します。「User Information」と「Product Key」（どちらも入力済みなので「Next」を選びます）、そして使用許諾契約（License Agreement。「I accept」を選びます）です。"

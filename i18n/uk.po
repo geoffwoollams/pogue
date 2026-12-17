@@ -3096,8 +3096,8 @@ msgid "Settings can show hidden games again"
 msgstr "Приховані ігри можна знову показати в налаштуваннях"
 
 #: src/ui/windows.rs:540
-msgid "Setup asks a few questions: choose Express Setup. When it has finished, choose Return to MS-DOS or Reboot; Windows then starts as it will each time."
-msgstr "Програма встановлення поставить кілька запитань: виберіть «Express Setup». Коли вона завершить, виберіть «Return to MS-DOS» або «Reboot»; після цього Windows запускатиметься вже як звичайно."
+msgid "Setup asks a few questions: Enter takes what it suggests, except on Set Up Applications, where you click OK. When it has finished, choose Reboot; Windows then starts as it will each time."
+msgstr "Програма встановлення поставить кілька запитань: Enter приймає те, що вона пропонує, крім екрана Set Up Applications — там натисніть OK. Коли вона завершить, виберіть «Reboot»; після цього Windows запускатиметься вже як звичайно."
 
 #: src/manifest.rs:274
 msgid "Share a folder with its publisher's other apps"
@@ -4228,6 +4228,10 @@ msgstr "Версія Windows:"
 #: src/guestsetup.rs:505
 msgid "Windows' own Sound Blaster driver, and Ad Lib music, from its setup files"
 msgstr "Власний драйвер Sound Blaster з Windows і музика AdLib, з її інсталяційних файлів"
+
+#: src/guestsetup.rs
+msgid "Creative's Sound Blaster 16 driver, with FM music (downloaded from the Internet Archive)"
+msgstr "Драйвер Sound Blaster 16 від Creative, з FM-музикою (завантажується з Internet Archive)"
 
 #: src/uwp.rs:205
 msgid "Wine could not create the prefix in {folder} (run WINEPREFIX=\"{folder}\" {wineboot} -i to see why)"
@@ -5919,3 +5923,36 @@ msgstr "📋 Скопіювати звіт про проблему"
 #: src/ui/sidebar.rs:339
 msgid "📨 Submit last log"
 msgstr "📨 Надіслати останній журнал"
+
+msgid "No network: Windows 3.0's setup finds one in DOSBox-X that isn't there, and warns about it at each start"
+msgstr "Без мережі: програма встановлення Windows 3.0 знаходить у DOSBox-X мережу, якої немає, і попереджає про неї під час кожного запуску"
+
+msgid "Setup runs by itself, without questions, then Windows starts as it will each time."
+msgstr "Встановлення йде саме, без запитань, а потім Windows запускається вже як звичайно."
+
+msgid "No Welcome window at each start"
+msgstr "Без вікна вітання під час кожного запуску"
+
+msgid "This wine-pogue ({version}) can't boot {windows} yet: update wine-pogue (Settings)."
+msgstr "Цей wine-pogue ({version}) поки не вміє завантажувати {windows}: оновіть wine-pogue (Налаштування)."
+
+msgid "Setup asks for its disks one by one: they're all in drive A: already, so press C each time. Choose a hard disk (H), Microsoft Mouse (2) and EGA with more than 64K (6), keep its other answers, and skip the printer (N). Windows starts when it has finished."
+msgstr "Програма встановлення по черзі просить свої дискети: усі вони вже в дисководі A:, тож щоразу просто натискайте C. Виберіть жорсткий диск (H), Microsoft Mouse (2) та EGA з пам'яттю понад 64K (6), решту відповідей залиште як є, а принтер пропустіть (N). Коли встановлення завершиться, запуститься Windows."
+
+msgid "Setup asks a few questions: keep the answers it suggests, choose COMPAQ 80386-Based Personal Computers and compatibles if it asks which computer you have, and skip the printer (C). Windows starts when it has finished. Windows/386 runs here as Windows 2 in real mode: its 386 mode needs MS-DOS itself."
+msgstr "Програма встановлення поставить кілька запитань: залиште запропоновані відповіді, виберіть COMPAQ 80386-Based Personal Computers and compatibles, якщо вона спитає, який у вас комп'ютер, і пропустіть принтер (C). Коли встановлення завершиться, запуститься Windows. Windows/386 працює тут як Windows 2 у реальному режимі: її режиму 386 потрібна справжня MS-DOS."
+
+msgid "Click in its window to use the mouse; Ctrl+F10 lets it go."
+msgstr "Клацніть у його вікні, щоб користуватися мишею; Ctrl+F10 відпускає її."
+
+msgid "A whole {version} installation, in this folder: it starts in DOSBox-X with the folder as its C: drive, on a PC of its time with a VGA graphics card and a mouse: click in its window to use the mouse; Ctrl+F10 lets it go."
+msgstr "Повністю встановлена {version} у цій теці: вона запускається в DOSBox-X, де тека слугує диском C:, на ПК свого часу з відеокартою VGA і мишею: клацніть у її вікні, щоб користуватися мишею; Ctrl+F10 відпускає її."
+
+msgid "Windows 1.x"
+msgstr "Windows 1.x"
+
+msgid "Windows 2.x"
+msgstr "Windows 2.x"
+
+msgid "After its first restart, {windows}'s setup still shows a few pages: User Information and Product Key, both filled in already (choose Next), and its License Agreement (choose I accept)."
+msgstr "Після першого перезапуску програма встановлення {windows} все ж показує кілька сторінок: User Information і Product Key, обидві вже заповнені (виберіть Next), та ліцензійну угоду (License Agreement: виберіть I accept)."

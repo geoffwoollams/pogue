@@ -537,10 +537,30 @@ impl Gui {
                 ui.label(tn!(disks.len(), "Its setup disk: its files are copied into one folder on a new C: drive, and its Setup runs from there \
                     in DOSBox-X when you start it, without swapping disks.", "Its {n} setup disks: their files are copied into one folder on a new C: \
                     drive, and its Setup runs from there in DOSBox-X when you start it, without swapping disks."));
-                ui.dim(t!("Setup asks a few questions: choose Express Setup. When it has finished, choose Return to MS-DOS or Reboot; \
-                           Windows then starts as it will each time."));
+                ui.dim(match media.version {
+                    crate::guestos::OsVersion::Win1 => t!("Setup asks for its disks one by one: they're all in drive A: already, so press C \
+                        each time. Choose a hard disk (H), Microsoft Mouse (2) and EGA with more than 64K (6), keep its other answers, and \
+                        skip the printer (N). Windows starts when it has finished."),
+                    crate::guestos::OsVersion::Win2 => t!("Setup asks a few questions: keep the answers it suggests, choose COMPAQ 80386-Based Personal Computers and compatibles if it asks which \
+                        computer you have, and skip the printer (C). Windows starts when it has finished. Windows/386 runs here as Windows 2 \
+                        in real mode: its 386 mode needs MS-DOS itself."),
+                    crate::guestos::OsVersion::Win31 => t!("Setup runs by itself, without questions, then Windows starts as it will each time."),
+                    _ => t!("Setup asks a few questions: Enter takes what it suggests, except on Set Up Applications, where you click OK. \
+                        When it has finished, choose Reboot; Windows then starts as it will each time."),
+                });
+                if media.version.is_early() {
+                    ui.dim(t!("Click in its window to use the mouse; Ctrl+F10 lets it go."));
+                }
+                // 3.1's answer file has the player's name
+                if media.version == crate::guestos::OsVersion::Win31 {
+                    ui.horizontal(|ui| {
+                        ui.label(t!("Your name"));
+                        let r = ui.add(egui::TextEdit::singleline(name).desired_width(300.0).roomy());
+                        super::text_nav(ui, &r, name);
+                    });
+                }
             }
-            MediaKind::Cd { .. } => {
+            MediaKind::Cd { fat32, .. } => {
                 ui.label(t!("Its CD: when you start it, a new hard disk image is made, the CD's setup files are copied onto it and its Setup \
                     runs from there in DOSBox-X, then Windows restarts a few times as it sets itself up."));
                 ui.horizontal(|ui| {
@@ -548,13 +568,26 @@ impl Gui {
                     let r = ui.add(egui::TextEdit::singleline(name).desired_width(300.0).roomy());
                     super::text_nav(ui, &r, name);
                 });
-                ui.horizontal(|ui| {
-                    ui.label(t!("Product key"));
-                    let r = ui.add(egui::TextEdit::singleline(key).hint_text("XXXXX-XXXXX-XXXXX-XXXXX-XXXXX").font(egui::TextStyle::Monospace)
-                        .desired_width(300.0).roomy());
-                    super::text_nav(ui, &r, key);
-                });
-                ui.dim(t!("The key on its CD's case or certificate. Left empty, Setup asks for it. It's kept only until Windows is installed."));
+                if matches!(media.version, crate::guestos::OsVersion::Win98 | crate::guestos::OsVersion::Win98Se | crate::guestos::OsVersion::WinMe) {
+                    let windows = crate::i18n::tr(media.version.label());
+                    ui.dim(t!("After its first restart, {windows}'s setup still shows a few pages: User Information and Product Key, both \
+                        filled in already (choose Next), and its License Agreement (choose I accept).", windows));
+                }
+                // 95 from OSR2 on installs without a key, and a key given makes its setup ask every question
+                let no_key = media.version == crate::guestos::OsVersion::Win95 && *fat32;
+                if !no_key {
+                    ui.horizontal(|ui| {
+                        ui.label(t!("Product key"));
+                        // 95's CD key (retail; OEM's is XXXXX-OEM-XXXXXXX-XXXXX), 98 and ME's product key
+                        let hint = if media.version == crate::guestos::OsVersion::Win95 { "XXX-XXXXXXX" } else { "XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" };
+                        let r = ui.add(egui::TextEdit::singleline(key).hint_text(hint).font(egui::TextStyle::Monospace)
+                            .desired_width(300.0).roomy());
+                        super::text_nav(ui, &r, key);
+                    });
+                    ui.dim(t!("The key on its CD's case or certificate. Left empty, Setup asks for it. It's kept only until Windows is installed."));
+                } else {
+                    key.clear();
+                }
             }
         }
         ui.horizontal(|ui| {
@@ -563,10 +596,12 @@ impl Gui {
             super::text_nav(ui, &r, title);
         });
         ui.dim(t!("It goes in {folder}.", folder = crate::guestsetup::systems_dir().display()));
-        ui.label(t!("Once it's installed, Pogue tunes it:"));
-        Self::tune_list(ui, media.version, !media.version.is_9x());
+        if !crate::guestsetup::tune_plan(media.version).is_empty() {
+            ui.label(t!("Once it's installed, Pogue tunes it:"));
+            Self::tune_list(ui, media.version, !media.version.is_9x());
+        }
         super::check(ui, launcher, t!("Add a launcher to the applications menu"));
-        let can = wingames::check_install(&self.rt);
+        let can = wingames::check_install(&self.rt).and_then(|_| wingames::check_version(&self.rt, media.version));
         if let Err(e) = &can {
             ui.colored_label(super::theme::warn(ui), e.as_str());
         }
@@ -583,7 +618,7 @@ impl Gui {
                 let g = WinGame { id, title: title.clone(), exe: os.disk.clone(), prefix: paths::retro_prefix(),
                                   kind: Some(wingames::GameKind::Os(media.version)), os: Some(os), ..Default::default() };
                 let disks = match &media.kind { MediaKind::Disks(d) => d.clone(), MediaKind::Cd { .. } => Vec::new() };
-                let answers = crate::guestsetup::msbatch(media.version, name, key);
+                let answers = crate::guestsetup::answer_file(media, name, key);
                 let (rt, launcher) = (self.rt.clone(), *launcher);
                 self.jobs.queue(t!("Adding {title}", title), move |ctx| wingames::add_os_install(ctx, &rt, &g, launcher, &disks, &answers));
                 return Outcome::Close;
@@ -631,7 +666,10 @@ impl Gui {
         ui.heading(t!("Add {version}", version));
         ui.add(egui::Label::new(RichText::new(found.disk.display().to_string()).color(super::theme::dim(ui)).size(11.5)).truncate());
         let memory = found.version.memory().0;
-        ui.label(if found.disk.is_dir() {
+        ui.label(if found.version.is_early() {
+            t!("A whole {version} installation, in this folder: it starts in DOSBox-X with the folder as its C: drive, on a PC of \
+                its time with a VGA graphics card and a mouse: click in its window to use the mouse; Ctrl+F10 lets it go.", version)
+        } else if found.disk.is_dir() {
             t!("A whole {version} installation, in this folder: it starts in DOSBox-X with the folder as its C: drive, on a PC of \
                 its time with an S3 graphics card, a Sound Blaster 16 and {memory} MB of memory.", version, memory)
         } else {
@@ -646,15 +684,18 @@ impl Gui {
         super::check(ui, launcher, t!("Add a launcher to the applications menu"));
         let tune_id = egui::Id::new("addos-tune");
         let mut tune = ui.ctx().data(|m| m.get_temp::<bool>(tune_id).unwrap_or(true));
-        if super::check(ui, &mut tune, t!("Tune it for Pogue")).changed() {
+        // Windows 1.x and 2.x: nothing to tune
+        let tunable = !crate::guestsetup::tune_plan(found.version).is_empty();
+        if tunable && super::check(ui, &mut tune, t!("Tune it for Pogue")).changed() {
             ui.ctx().data_mut(|m| m.insert_temp(tune_id, tune));
         }
+        tune &= tunable;
         if tune {
             Self::tune_list(ui, found.version, found.disk.is_dir());
         }
         ui.dim(t!("Quitting shuts Windows down, as its own Shut Down does; if it hasn't after 30 seconds, Force quit is offered. \
                    Keep a copy of it: a PC switched off while Windows runs can damage its files."));
-        let can = wingames::check_boot(&self.rt);
+        let can = wingames::check_boot(&self.rt).and_then(|_| wingames::check_version(&self.rt, found.version));
         if let Err(e) = &can {
             ui.colored_label(super::theme::warn(ui), e.as_str());
         }
@@ -689,7 +730,7 @@ impl Gui {
         if let Some(i) = g.os.as_ref().and_then(|o| o.install.as_ref()) {
             let from = if i.media.as_os_str().is_empty() { t!("its setup disks").to_string() } else { i.media.display().to_string() };
             ui.colored_label(super::theme::warn(ui), t!("Not installed yet: start it to install Windows from {media}.", media = from));
-        } else if !g.os.as_ref().is_some_and(|o| o.tuned) && ui.button(t!("Tune for Pogue…"))
+        } else if !g.os.as_ref().is_some_and(|o| o.tuned) && !crate::guestsetup::tune_plan(version).is_empty() && ui.button(t!("Tune for Pogue…"))
             .on_hover_text(t!("Changes that suit it to Pogue, listed before they're made")).clicked() {
             let id = id.to_string();
             self.ask(Dialog::TuneOs { id });
@@ -726,6 +767,10 @@ impl Gui {
                 }
             });
             ui.add_space(4.0);
+        }
+        // Windows 1.x and 2.x: a standard VGA (their EGA and VGA drivers), no sound card driver
+        if !version.is_early() {
+            let os = g.os.get_or_insert_with(Default::default);
             let choice = |list: &[(&str, &str)], v: &str| list.iter().find(|x| x.0 == v).map(|x| crate::i18n::tr(x.1).to_string()).unwrap_or_else(|| v.to_string());
             ui.label(t!("Graphics card:")).on_hover_text(t!("The PC's graphics card. Windows needs a driver for it: keep the one \
                 Windows was set up with, unless it has the other card's driver too."));
@@ -744,15 +789,15 @@ impl Gui {
             });
             ui.add_space(4.0);
         }
-        // its picture and window, as DOS games'
-        let shader = g.dos.shader.trim().to_string();
+        // its picture and window, as DOS games': sharp pixels unless another is chosen (a desktop's small text)
+        let shader = Some(g.dos.shader.trim()).filter(|s| !s.is_empty()).unwrap_or(wingames::OS_SHADER).to_string();
         let shown = wingames::DOS_SHADERS.iter().find(|s| s.0 == shader).map(|s| s.1).unwrap_or(wingames::DOS_SHADERS[0].1);
         ui.label(t!("Picture:")).on_hover_text(t!("How the picture is drawn: like the CRT monitor of its time, or with sharp pixels"));
         egui::ComboBox::from_id_salt(("os-shader", id)).width(width).selected_text(crate::i18n::tr(shown)).show_ui(ui, |ui| {
             for (i, (name, label, about)) in wingames::DOS_SHADERS.iter().enumerate() {
-                let on = shader == *name || (i == 0 && shader.is_empty());
-                if ui.selectable_label(on, crate::i18n::tr(label)).on_hover_text(crate::i18n::tr(about)).clicked() {
-                    g.dos.shader = if i == 0 { String::new() } else { name.to_string() };
+                let _ = i;
+                if ui.selectable_label(shader == *name, crate::i18n::tr(label)).on_hover_text(crate::i18n::tr(about)).clicked() {
+                    g.dos.shader = if *name == wingames::OS_SHADER { String::new() } else { name.to_string() };
                 }
             }
         });

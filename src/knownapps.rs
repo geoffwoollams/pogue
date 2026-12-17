@@ -555,6 +555,10 @@ fn apply_art(g: &mut WinGame, entry: Option<&Entry>) -> bool {
 /// Match a game against the list and put its entry's values and pictures in. Whether the game changed (it isn't
 /// saved here).
 pub fn update_game(db: &Db, g: &mut WinGame) -> bool {
+    // a whole Windows: its version's own pictures, built into Pogue
+    if g.os.is_some() {
+        return crate::guestos::put_art(g);
+    }
     let mut changed = hash_exe(g);
     let entry = g.exe_hash.as_ref().and_then(|h| db.find(&h.sha256));
     let had_art = g.known.as_ref().is_some_and(|k| !k.art.is_empty());

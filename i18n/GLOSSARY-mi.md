@@ -287,6 +287,7 @@ One convention, the one Māori software (MS, G) uses:
 | analytics | tātaritanga | — | TTW "tātari" analyse. |
 | tutorial | akoranga | — | |
 | Next / Back / Skip | Panuku / Hoki / Peke | — | MS wizard buttons. |
+| skip (a step, with an object) | pekea (passive of peke) | pekehia | TA "peke" jump, leap over; passive "pekea". |
 | logo | waitohu | — | TTW. |
 | input / output | tāuru / huaputa | — | TA "tāuru" input (computers); TTW "huaputa" output. |
 | content | ihirangi | — | TTW. |
@@ -307,6 +308,11 @@ One convention, the one Māori software (MS, G) uses:
 | tune (for Pogue) | whakapai (whakapaingia) mō Pogue | — | TA "whakapai" to improve, make good, prepare. Kept apart from whakarite (set up) and whakahāngai (Apply). The changes = ngā huringa. **[check]** |
 | disk image (hard disk) | atahanga kōpae mārō | — | MS (MT): image → atahanga; TTW/TA "kōpae mārō" hard disk. kōpae is disc and disk alike, as MS. |
 | floppy disk (image) | kōpae ngohengohe (atahanga kōpae ngohengohe) | — | own: kōpae + TA "ngohengohe" soft, flexible (MS has no floppy term found). **[check]** |
+| setup disks (Windows') | kōpae tāuta | — | own: installation disks. Windows' Setup program ("te Setup o Windows 3.0", never "te tāuta": tāuta is the verb), its English choices (Express Setup, Return to MS-DOS, Reboot) and window names (Windows 95/98's Welcome window: "te matapihi Welcome", not Nau mai) are kept in English, as the player sees them. |
+
+| printer | pūreretā | — | TA/TTW "pūreretā" printer (computer). |
+| real mode (Windows 2) | aratau tūturu (real mode) | — | own: MS (MT) mode → aratau + TA tūturu real, genuine; the English kept in brackets, as the player sees it in old manuals. **[check]** |
+| release (the mouse) | tuku (mā Ctrl+F10 e tuku te kiore) | — | TA "tuku" let go, release. |
 | setup disks (Windows') | kōpae tāuta | — | own: installation disks. Windows' Setup program and its English choices (Express Setup, Return to MS-DOS, Reboot) are kept in English, as the player sees them. |
 | product key | kī hua | — | own: TA "hua" product + "kī" as in the file's "kī rēhita" (registry key); not pātuhi, which is a keyboard key. **[check]** |
 | memory / RAM | pūmahara | — | TTW/MS (already in the table under memory); "{memory} MB pūmahara". |

@@ -534,7 +534,8 @@ pub fn new_log(key: &str) -> (PathBuf, Option<std::fs::File>) {
         let _ = std::fs::remove_file(old.remove(0).1);
     }
     let p = dir.join(format!("{stem}{}.log", util::now()));
-    let f = std::fs::File::create(&p).ok();
+    // appending: Wine's processes and Pogue write to it at once, each at the end, never over each other's lines
+    let f = std::fs::OpenOptions::new().create(true).append(true).open(&p).ok();
     (p, f)
 }
 
