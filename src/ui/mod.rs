@@ -971,7 +971,8 @@ impl Gui {
             return;
         }
         self.gecko_pending = false;
-        if self.settings.default_runner == runtime::RunnerKind::Gecko || runtime::custom_dir(&self.settings).is_some() {
+        // the runner games start on has Wine Gecko (the only one installed, as the offline installer leaves it)
+        if self.settings.default_runner == runtime::RunnerKind::Gecko || runtime::custom_dir(&self.settings).is_some() || self.rt.has_gecko() {
             return;
         }
         let apps: Vec<App> = self.uwp_apps.iter().filter(|a| {
