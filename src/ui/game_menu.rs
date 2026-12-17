@@ -253,6 +253,14 @@ impl Gui {
             self.ask_bundle_file(vec![a.id()]);
             return true;
         }
+        if crate::bundle::can_bundle(a) && item(ui, !self.is_running(a), t!("Send to another Pogue…")) {
+            self.ask_send(vec![a.id()], false);
+            return true;
+        }
+        if crate::bundle::can_bundle(a) && item(ui, !self.is_running(a), t!("Send saves to another Pogue…")) {
+            self.ask_send(vec![a.id()], true);
+            return true;
+        }
         if !a.broken() && a.is_uwp() && a.source.is_some() && item(ui, true, t!("Export to .appx…")) {
             self.dialog = Some(super::dialogs::export_appx(a));
             return true;

@@ -164,6 +164,10 @@ msgstr "Bir Windows oyunu: programı (.exe)…"
 msgid "A Windows game: run its installer (.exe, .msi)…"
 msgstr "Bir Windows oyunu: yükleyicisini çalıştır (.exe, .msi)…"
 
+#: src/ui/network.rs:217
+msgid "A computer you trust ({id})."
+msgstr "Güvendiğiniz bir bilgisayar ({id})."
+
 #: src/ui/mod.rs:1394
 msgid "A crash report was sent to Pogue's developer."
 msgstr "Pogue'un geliştiricisine bir çökme raporu gönderildi."
@@ -235,6 +239,12 @@ msgstr "AMD K6-2, 300 MHz"
 #: src/ui/dialogs.rs:98
 msgid "About"
 msgstr "Hakkında"
+
+#: src/ui/network.rs:315
+msgid "Accept {n} game ({size})"
+msgid_plural "Accept {n} games ({size})"
+msgstr[0] "{n} oyunu kabul et ({size})"
+msgstr[1] "{n} oyunu kabul et ({size})"
 
 #: src/ui/tutorial.rs:171
 msgid "Achievements"
@@ -417,6 +427,10 @@ msgstr "Her şeye izin ver"
 msgid "Allow nothing"
 msgstr "Hiçbir şeye izin verme"
 
+#: src/ui/network.rs:237
+msgid "Already here."
+msgstr "Zaten burada var."
+
 #: src/ui/windows.rs:934
 msgid "Also delete its Wine prefix, with what's installed in it and its saves ({size})"
 msgstr "Wine prefix'ini de, içinde yüklü olanlar ve kayıtlarıyla birlikte sil ({size})"
@@ -439,6 +453,14 @@ msgstr[1] "{n} sürümün tümünün kayıtlarını ve ayarlarını da sil"
 msgid "Also delete the saves and settings of version {slot}"
 msgstr "{slot} sürümünün kayıtlarını ve ayarlarını da sil"
 
+#: src/ui/network.rs:293
+msgid "Also get DOSBox-X from {name} ({size})"
+msgstr "DOSBox-X'i de {name} bilgisayarından al ({size})"
+
+#: src/ui/network.rs:289
+msgid "Also get the {runner} runner they play on from {name} ({size})"
+msgstr "Oyunların çalıştığı {runner} çalıştırıcısını da {name} bilgisayarından al ({size})"
+
 #: src/ui/sidebar.rs:633
 msgid "Also on, from wine-pogue's settings for this game: {addons}"
 msgstr "wine-pogue'un bu oyun için ayarlarına göre bunlar da açık: {addons}"
@@ -451,6 +473,10 @@ msgstr "Alt"
 #: src/knownapps_schema.rs:111
 msgid "Always hidden"
 msgstr "Her zaman gizli"
+
+#: src/ui/network.rs:298
+msgid "Always trust this computer (no code next time)"
+msgstr "Bu bilgisayara her zaman güven (bir dahaki sefere kod sorulmaz)"
 
 #: src/knownapps_schema.rs:128
 msgid "An IBM AT: for games from 1986 to 1988"
@@ -660,6 +686,16 @@ msgstr "CRT monitör (düz)"
 msgid "Cancel"
 msgstr "İptal"
 
+#: src/net/receive.rs:718
+#: src/net/receive.rs:782
+#: src/net/receive.rs:847
+#: src/net/send.rs:163
+#: src/net/send.rs:198
+#: src/net/send.rs:297
+#: src/net/send.rs:489
+msgid "Cancelled"
+msgstr "İptal edildi"
+
 #: src/knownapps_schema.rs:192
 msgid "Caps Lock"
 msgstr "Caps Lock"
@@ -683,6 +719,10 @@ msgstr "Kartlar, UWP uygulamalarının kutucuklarına koyduklarını Başlat men
 #: src/ui/windows.rs:693
 msgid "Changes that suit it to Pogue, listed before they're made"
 msgstr "Onu Pogue'a uyduran değişiklikler; yapılmadan önce listelenir"
+
+#: src/ui/network.rs:283
+msgid "Change…"
+msgstr "Değiştir…"
 
 #: src/settings.rs:147
 msgid "Chat with other players"
@@ -800,6 +840,10 @@ msgstr "Oyunun programını seçin"
 msgid "Choose the installed game's folder (with AppxManifest.xml)"
 msgstr "Yüklü oyunun klasörünü seçin (AppxManifest.xml ile)"
 
+#: src/ui/mod.rs:1596
+msgid "Choose where the games go"
+msgstr "Oyunların nereye gideceğini seçin"
+
 #: src/ui/mod.rs:1577
 msgid "Choose where to put the standalone copy (a folder named after the game is made in it)"
 msgstr "Bağımsız kopyanın nereye konacağını seçin (içinde oyunun adını taşıyan bir klasör oluşturulur)"
@@ -854,6 +898,14 @@ msgstr "Bir oyunu kapatmak"
 #: src/manifest.rs:153
 msgid "Connect to and accept connections from your home or work network"
 msgstr "Ev veya iş ağınıza bağlanmak ve oradan bağlantı kabul etmek"
+
+#: src/net/send.rs:422
+msgid "Connecting to {name}"
+msgstr "{name} bilgisayarına bağlanılıyor"
+
+#: src/net/send.rs:483
+msgid "Connecting to {name} again"
+msgstr "{name} bilgisayarına yeniden bağlanılıyor"
 
 #: src/manifest.rs:196
 msgid "Control Wi-Fi"
@@ -919,6 +971,14 @@ msgstr "Paket kopyalanıyor: {folder}"
 #: src/ui/mod.rs:1886
 msgid "Couldn't add the launcher: {e}"
 msgstr "Kısayol eklenemedi: {e}"
+
+#: src/net/receive.rs:161
+msgid "Couldn't listen for other Pogues: {error}"
+msgstr "Diğer Pogue'lar dinlenemedi: {error}"
+
+#: src/net/identity.rs:39
+msgid "Couldn't make this Pogue's key: {error}"
+msgstr "Bu Pogue'un anahtarı oluşturulamadı: {error}"
 
 #: src/ui/library.rs:132
 msgid "Couldn't read the library: {e}"
@@ -992,6 +1052,10 @@ msgstr "Pogue'un başlık çubuğu yerine DOSBox-X'in menüleriyle kendi pencere
 #: src/ui/dialogs.rs:963
 msgid "Dark"
 msgstr "Koyu"
+
+#: src/ui/network.rs:342
+msgid "Decline"
+msgstr "Reddet"
 
 #: src/ui/sidebar.rs:518
 msgid "Default (the manifest's)"
@@ -1347,6 +1411,14 @@ msgstr "Bu bilgisayarda bulunan oyunlar"
 msgid "Games from other launchers"
 msgstr "Diğer başlatıcılardaki oyunlar"
 
+#: src/ui/network.rs:190
+msgid "Games from {name}"
+msgstr "{name} bilgisayarından oyunlar"
+
+#: src/ui/network.rs:282
+msgid "Games go into {folder}"
+msgstr "Oyunlar şuraya gider: {folder}"
+
 #: src/ui/dialogs.rs:1170
 msgid "Games run on the default runner unless one is chosen for them (a game's Options)."
 msgstr "Oyunlar, kendileri için bir tane seçilmedikçe (oyunun Seçenekleri) varsayılan çalıştırıcıyla çalışır."
@@ -1606,6 +1678,10 @@ msgstr "Kaldırılmış olabilir. Neler olduğunu görmek için Pogue'u açın."
 msgid "It uses no framework packages (VCLibs, .NET Native, WinUI) that wine-pogue has."
 msgstr "wine-pogue'da bulunan hiçbir framework paketini (VCLibs, .NET Native, WinUI) kullanmıyor."
 
+#: src/ui/network.rs:476
+msgid "It will need a code again next time it sends"
+msgstr "Bir dahaki gönderişinde yine kod gerekecek"
+
 #: src/ui/windows.rs:169
 msgid "It's an installer: run it, then add the game it installs"
 msgstr "Bu bir yükleyici: çalıştırın, ardından yüklediği oyunu ekleyin"
@@ -1621,6 +1697,10 @@ msgstr "Bu oyunun kendisi: olduğu gibi ekleyin"
 #: src/ui/windows.rs:544
 msgid "Its CD: when you start it, a new hard disk image is made, the CD's setup files are copied onto it and its Setup runs from there in DOSBox-X, then Windows restarts a few times as it sets itself up."
 msgstr "CD'si: başlattığınızda yeni bir sabit disk kalıbı oluşturulur, CD'nin kurulum dosyaları ona kopyalanır ve Kurulum programı oradan DOSBox-X'te çalışır; ardından Windows kendini ayarlarken birkaç kez yeniden başlar."
+
+#: src/ui/network.rs:219
+msgid "Its ID is {id}. Once you accept, you'll get a code to type on it, so you know it's the computer you think."
+msgstr "Kimliği: {id}. Kabul ettiğinizde, onda yazmanız için bir kod alacaksınız; böylece düşündüğünüz bilgisayar olduğundan emin olursunuz."
 
 #: src/ui/dialogs.rs:726
 msgid "Its Steam shortcut is removed too (Steam must be closed)."
@@ -1700,6 +1780,14 @@ msgstr "Arka planda ses çalmaya devam etmek"
 #: src/manifest.rs:212
 msgid "Keep running in the background without limits"
 msgstr "Arka planda sınırsız çalışmaya devam etmek"
+
+#: src/ui/network.rs:276
+msgid "Keep the newer of each file"
+msgstr "Her dosyanın daha yeni olanını tut"
+
+#: src/ui/network.rs:277
+msgid "Keep the ones here"
+msgstr "Buradakileri tut"
 
 #: src/ui/dialogs.rs:767
 msgid "Keep them all as they are"
@@ -1837,6 +1925,10 @@ msgstr "Sol çubuk tıklaması (L3)"
 msgid "Let its files be modded"
 msgstr "Dosyalarında mod yapılmasına izin vermek"
 
+#: src/ui/network.rs:453
+msgid "Let other Pogues on this network find me"
+msgstr "Bu ağdaki diğer Pogue'lar beni bulabilsin"
+
 #: src/ui/dialogs.rs:984
 msgid "Library and playing"
 msgstr "Kütüphane ve oynama"
@@ -1888,6 +1980,10 @@ msgstr "Steam, Lutris, Heroic ve Bottles oyunları aranıyor…"
 #: src/ui/mod.rs:2102
 msgid "Looking for games on this PC"
 msgstr "Bu bilgisayardaki oyunlar aranıyor"
+
+#: src/ui/network.rs:409
+msgid "Looking for other Pogues on this network…"
+msgstr "Bu ağdaki diğer Pogue'lar aranıyor…"
 
 #: src/ui/mod.rs:997
 msgid "Looking for the latest wine-pogue release"
@@ -2026,6 +2122,10 @@ msgid_plural "Needs {names} from a Windows PC: there's no public download. Copy 
 msgstr[0] "Bir Windows bilgisayardan şu gerekiyor: {names}. Herkese açık bir indirmesi yok. x64 klasörlerini {windowsapps} klasöründen kopyalayıp içe aktarın."
 msgstr[1] "Bir Windows bilgisayardan şu gerekiyor: {names}. Herkese açık bir indirmesi yok. x64 klasörlerini {windowsapps} klasöründen kopyalayıp içe aktarın."
 
+#: src/ui/dialogs.rs:100
+msgid "Network"
+msgstr "Ağ"
+
 #: src/ui/windows.rs:1064
 msgid "Network play (IPX):"
 msgstr "Ağ üzerinden oyun (IPX):"
@@ -2096,6 +2196,10 @@ msgstr "Yok"
 msgid "None of your apps declares file types or links."
 msgstr "Uygulamalarınızın hiçbiri dosya türü veya bağlantı bildirmiyor."
 
+#: src/ui/network.rs:469
+msgid "None yet. A computer is trusted when you tick \"Always trust this computer\" while accepting from it."
+msgstr "Henüz yok. Bir bilgisayardan gelenleri kabul ederken \"Bu bilgisayara her zaman güven\" kutusunu işaretlerseniz o bilgisayar güvenilir olur."
+
 #: src/ui/location.rs:121
 msgid "None: games are told location is turned off."
 msgstr "Yok: oyunlara konumun kapalı olduğu söylenir."
@@ -2103,6 +2207,10 @@ msgstr "Yok: oyunlara konumun kapalı olduğu söylenir."
 #: src/ui/mod.rs:2018
 msgid "Not deleting {folder}: it isn't only this game's prefix."
 msgstr "{folder} silinmiyor: yalnızca bu oyunun prefix'i değil."
+
+#: src/ui/network.rs:245
+msgid "Not here: its saves can't be used without it."
+msgstr "Burada yok: kayıtları oyun olmadan kullanılamaz."
 
 #: src/ui/windows.rs:691
 msgid "Not installed yet: start it to install Windows from {media}."
@@ -2177,6 +2285,10 @@ msgstr "Diğer uygulamalara hizmet sunmak"
 #: src/ui/windows.rs:566
 msgid "Once it's installed, Pogue tunes it:"
 msgstr "Yüklendikten sonra Pogue onu şöyle uyarlar:"
+
+#: src/ui/network.rs:199
+msgid "Once it's typed there, the games come. This code is for this transfer only."
+msgstr "Kod orada yazılınca oyunlar gelir. Bu kod yalnızca bu aktarım için geçerlidir."
 
 #: src/ui/library.rs:414
 msgid "One file with these games, their pictures and settings, to add them to Pogue on another computer"
@@ -2288,6 +2400,10 @@ msgstr "Ya da bir kasaba veya şehir seçin"
 msgid "Other"
 msgstr "Diğer"
 
+#: src/ui/network.rs:454
+msgid "Other Pogues on this network see this computer by its name and can offer it games and saves. Nothing comes without you accepting it here."
+msgstr "Bu ağdaki diğer Pogue'lar bu bilgisayarı adıyla görür ve ona oyun ve kayıt önerebilir. Siz burada kabul etmedikçe hiçbir şey gelmez."
+
 #: src/settings.rs:330
 msgid "Other Windows games and programs set up in Pogue"
 msgstr "Pogue'da kurulmuş diğer Windows oyunları ve programları"
@@ -2362,6 +2478,14 @@ msgstr "Page Up"
 #: src/ui/sidebar.rs:613
 msgid "Paid"
 msgstr "Ücretli"
+
+#: src/ui/network.rs:380
+msgid "Pair"
+msgstr "Eşleştir"
+
+#: src/ui/network.rs:363
+msgid "Pair with {name}"
+msgstr "{name} ile eşleştir"
 
 #: src/guestos.rs:127
 msgid "Paradise PVGA1A"
@@ -2481,6 +2605,10 @@ msgstr "Pogue {version} en yeni sürüm"
 msgid "Pogue {version} · {wine}"
 msgstr "Pogue {version} · {wine}"
 
+#: src/ui/network.rs:420
+msgid "Pogue {version}, ID {id}"
+msgstr "Pogue {version}, kimlik {id}"
+
 #: src/ui/dialogs.rs:1044
 msgid "Pogue's logo, until you choose one."
 msgstr "Siz bir tane seçene kadar Pogue'un logosu."
@@ -2548,6 +2676,10 @@ msgstr "Oyun içi ve eklenti satın alımları"
 msgid "Put inside the package, in its redist folder, where wine-pogue takes them from on install: it then sets the game up with no downloads. Windows ignores the folder."
 msgstr "Paketin içine, wine-pogue'un yüklerken onları aldığı redist klasörüne konur: oyun böylece hiçbir şey indirmeden kurulur. Windows bu klasörü yok sayar."
 
+#: src/bundle.rs:860
+msgid "Putting DOSBox-X in place"
+msgstr "DOSBox-X yerleştiriliyor"
+
 #: src/wingames.rs:587
 msgid "Putting DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) in the prefix"
 msgstr "Prefix'e DXVK ve vkd3d-proton (Vulkan üzerinde Direct3D 10–12) konuyor"
@@ -2555,6 +2687,10 @@ msgstr "Prefix'e DXVK ve vkd3d-proton (Vulkan üzerinde Direct3D 10–12) konuyo
 #: src/bundle.rs:497
 msgid "Putting back {title}'s saves"
 msgstr "Kayıtlar geri konuyor: {title}"
+
+#: src/bundle.rs:854
+msgid "Putting the {runner} runner in place"
+msgstr "{runner} çalıştırıcısı yerleştiriliyor"
 
 #: src/ui/tutorial.rs:171
 msgid "Quit Game"
@@ -2647,6 +2783,18 @@ msgstr "Okunuyor: {file}"
 #: src/manifest.rs:252
 msgid "Receive things shared from other apps"
 msgstr "Diğer uygulamalardan paylaşılanları almak"
+
+#: src/net/receive.rs:729
+msgid "Received {n} game from {name}"
+msgid_plural "Received {n} games from {name}"
+msgstr[0] "{name} bilgisayarından {n} oyun alındı"
+msgstr[1] "{name} bilgisayarından {n} oyun alındı"
+
+#: src/net/receive.rs:800
+#: src/ui/network.rs:86
+#: src/ui/network.rs:328
+msgid "Receiving from {name}"
+msgstr "{name} bilgisayarından alınıyor"
 
 #: src/ui/dialogs.rs:981
 msgid "Reduce motion"
@@ -2774,6 +2922,10 @@ msgstr "Yeniden adlandır…"
 #: src/manifest.rs:275
 msgid "Replace a desktop program's shortcuts"
 msgstr "Bir masaüstü programının kısayollarının yerini almak"
+
+#: src/ui/network.rs:275
+msgid "Replace them (the ones here are backed up first)"
+msgstr "Değiştir (buradakilerin önce yedeği alınır)"
 
 #: src/ui/game_menu.rs:18
 msgid "Report no internet connection to the app"
@@ -2920,9 +3072,17 @@ msgstr[1] "Kaydedildi: {file} ({size}, {n} oyun)"
 msgid "Saved {file}."
 msgstr "Kaydedildi: {file}."
 
+#: src/ui/network.rs:271
+msgid "Saves already here"
+msgstr "Burada zaten olan kayıtlar"
+
 #: src/ui/sidebar.rs:255
 msgid "Saves and settings"
 msgstr "Kayıtlar ve ayarlar"
+
+#: src/ui/network.rs:190
+msgid "Saves from {name}"
+msgstr "{name} bilgisayarından kayıtlar"
 
 #: src/ui/bundle.rs:43
 msgid "Saving {n} game as a .pogue bundle"
@@ -3026,6 +3186,11 @@ msgstr "Diğer uygulamalara klavye, fare ve dokunma girdisi göndermek"
 msgid "Send problem reports automatically"
 msgstr "Sorun raporlarını otomatik olarak gönder"
 
+#: src/ui/game_menu.rs:260
+#: src/ui/library.rs:424
+msgid "Send saves to another Pogue…"
+msgstr "Kayıtları başka bir Pogue'a gönder…"
+
 #: src/ui/dialogs.rs:187
 msgid "Send the last log of {title}?"
 msgstr "{title} için son günlük gönderilsin mi?"
@@ -3034,9 +3199,48 @@ msgstr "{title} için son günlük gönderilsin mi?"
 msgid "Send the last log to Pogue's developer, for a game that went wrong without an error"
 msgstr "Hata vermeden ters giden bir oyun için son günlüğü Pogue'un geliştiricisine gönder"
 
+#: src/ui/network.rs:404
+msgid "Send the saves of {what} to another Pogue"
+msgstr "Kayıtları başka bir Pogue'a gönder: {what}"
+
+#: src/ui/network.rs:427
+msgid "Send their saves too"
+msgstr "Kayıtlarını da gönder"
+
+#: src/ui/game_menu.rs:256
+#: src/ui/library.rs:419
+msgid "Send to another Pogue…"
+msgstr "Başka bir Pogue'a gönder…"
+
+#: src/ui/network.rs:414
+msgid "Send to:"
+msgstr "Gönderilecek yer:"
+
+#: src/ui/network.rs:404
+msgid "Send {what} to another Pogue"
+msgstr "Başka bir Pogue'a gönder: {what}"
+
+#: src/net/send.rs:392
+msgid "Sending"
+msgstr "Gönderiliyor"
+
 #: src/settings.rs:151
 msgid "Sending and accepting friend requests"
 msgstr "Arkadaşlık istekleri gönderme ve kabul etme"
+
+#: src/ui/network.rs:441
+msgid "Sending saves to {name}"
+msgstr "Kayıtlar {name} bilgisayarına gönderiliyor"
+
+#: src/ui/network.rs:441
+msgid "Sending to {name}"
+msgstr "{name} bilgisayarına gönderiliyor"
+
+#: src/net/send.rs:513
+msgid "Sent {n} game to {name}"
+msgid_plural "Sent {n} games to {name}"
+msgstr[0] "{name} bilgisayarına {n} oyun gönderildi"
+msgstr[1] "{name} bilgisayarına {n} oyun gönderildi"
 
 #: src/ui/dialogs.rs:667
 msgid "Set it up"
@@ -3065,6 +3269,11 @@ msgstr "Pogue'un prefix'leri kuruluyor ve framework'ler indiriliyor"
 #: src/ui/mod.rs:1437
 msgid "Setting up the other versions of your games"
 msgstr "Oyunlarınızın diğer sürümleri kuruluyor"
+
+#: src/net/receive.rs:726
+#: src/ui/network.rs:135
+msgid "Setting up what {name} sent"
+msgstr "{name} bilgisayarının gönderdikleri kuruluyor"
 
 #: src/install.rs:425
 msgid "Setting up {file}"
@@ -3252,6 +3461,10 @@ msgstr "Yumuşatılmış (xBR)"
 msgid "Some apps give their tiles a web address to update from, every half hour or more. While Pogue is open it fetches them (once when it starts, then at the interval the app asked for), and the pictures tiles show from the web. Off: tiles show only what the apps sent themselves."
 msgstr "Bazı uygulamalar kutucuklarına yarım saatte bir veya daha seyrek güncellenecekleri bir web adresi verir. Pogue açıkken bunları alır (başlarken bir kez, sonra uygulamanın istediği aralıklarla) ve kutucuklar web'deki resimleri gösterir. Kapalı: kutucuklar yalnızca uygulamaların kendi gönderdiklerini gösterir."
 
+#: src/ui/network.rs:273
+msgid "Some saves here are newer than those coming."
+msgstr "Buradaki bazı kayıtlar gelenlerden daha yeni."
+
 #: src/guestos.rs:135
 msgid "Sound Blaster 16"
 msgstr "Sound Blaster 16"
@@ -3382,6 +3595,10 @@ msgstr "Tab"
 msgid "Take it out"
 msgstr "Çıkar"
 
+#: src/ui/network.rs:239
+msgid "Take its saves ({size})"
+msgstr "Kayıtlarını al ({size})"
+
 #: src/ui/windows.rs:930
 msgid "Takes it out of the library, with its menu launcher and Steam shortcut."
 msgstr "Onu menü kısayolu ve Steam kısayoluyla birlikte kütüphaneden çıkarır."
@@ -3423,6 +3640,12 @@ msgstr "Teşekkürler: çökme raporu gönderildi."
 msgid "Thanks: the log has been sent."
 msgstr "Teşekkürler: günlük gönderildi."
 
+#: src/ui/network.rs:371
+msgid "That code was wrong: {n} try left."
+msgid_plural "That code was wrong: {n} tries left."
+msgstr[0] "Kod yanlıştı: {n} deneme hakkı kaldı."
+msgstr[1] "Kod yanlıştı: {n} deneme hakkı kaldı."
+
 #: src/ui/sidebar.rs:594
 msgid "The Microsoft Store lists no add-ons for this game."
 msgstr "Microsoft Store bu oyun için hiç eklenti listelemiyor."
@@ -3458,6 +3681,12 @@ msgstr "Uygulamanın veri klasörü (LocalState ve diğerleri). Bu olmadan kopya
 #: src/ui/dialogs.rs:987
 msgid "The choice the install dialog starts with"
 msgstr "Yükleme penceresinin başlangıçtaki seçimi"
+
+#: src/ui/network.rs:201
+msgid "The code typed there was wrong: {n} try left."
+msgid_plural "The code typed there was wrong: {n} tries left."
+msgstr[0] "Orada yazılan kod yanlıştı: {n} deneme hakkı kaldı."
+msgstr[1] "Orada yazılan kod yanlıştı: {n} deneme hakkı kaldı."
 
 #: src/ui/dialogs.rs:548
 msgid "The disc holds a UWP package:"
@@ -3566,6 +3795,19 @@ msgstr "Bağlantı, Pogue'da olmayan (artık olmayan) bir oyunu gösteriyor. Oyu
 msgid "The new version starts as soon as the other updates finish."
 msgstr "Yeni sürüm, diğer güncellemeler biter bitmez başlar."
 
+#: src/net/receive.rs:880
+#: src/net/receive.rs:891
+#: src/net/send.rs:203
+#: src/net/wire.rs:203
+#: src/net/wire.rs:213
+#: src/net/wire.rs:221
+msgid "The other computer sent something it shouldn't have"
+msgstr "Diğer bilgisayar göndermemesi gereken bir şey gönderdi"
+
+#: src/net/wire.rs:82
+msgid "The other computer's Pogue is too new for this one: update Pogue"
+msgstr "Diğer bilgisayardaki Pogue bunun için fazla yeni: Pogue'u güncelleyin"
+
 #: src/ui/windows.rs:1072
 msgid "The others join this computer (UDP port 213 must be open to them)"
 msgstr "Diğerleri bu bilgisayara katılır (UDP 213 numaralı bağlantı noktası onlara açık olmalıdır)"
@@ -3587,6 +3829,10 @@ msgstr "Paket, wine-pogue'un paketler klasörüne bir kez açılır; dosyanın k
 msgid "The problem report is on the clipboard."
 msgstr "Sorun raporu panoda."
 
+#: src/ui/network.rs:428
+msgid "The saves Pogue finds for each game (a Store app's, and folders named after a Windows game in its Documents and AppData). DOS and Windows 3.x games keep theirs in their own folder, which always goes."
+msgstr "Pogue'un her oyun için bulduğu kayıtlar (bir Store uygulamasının kendi kayıtları; bir Windows oyunu için Documents ve AppData içinde oyunun adını taşıyan klasörler). DOS ve Windows 3.x oyunları kayıtlarını kendi klasörlerinde tutar; o klasör her zaman gönderilir."
+
 #: src/ui/location.rs:86
 msgid "The search didn't work: {e}"
 msgstr "Arama çalışmadı: {e}"
@@ -3603,6 +3849,10 @@ msgstr "Sistemin dili ({language})"
 #: src/ui/mod.rs:2548
 msgid "The wine-pogue folder {folder} can't be used: choose another one in Settings."
 msgstr "{folder} wine-pogue klasörü kullanılamıyor: Ayarlar'dan başka bir tane seçin."
+
+#: src/ui/network.rs:310
+msgid "There isn't room: {size} to receive, {free} free."
+msgstr "Yer yok: alınacak {size}, boş {free}."
 
 #: src/ui/mod.rs:1652
 msgid "There's no AppxManifest.xml in {folder}."
@@ -3641,6 +3891,18 @@ msgstr "Bunlar henüz kurulmadı. Dosyaları oldukları yerde kalır ve yalnızc
 msgid "These changes are made to it while it's off:"
 msgstr "Kapalıyken ona şu değişiklikler yapılır:"
 
+#: src/ui/library.rs:419
+msgid "These games, their pictures and settings, to Pogue on another computer on this network"
+msgstr "Bu oyunlar, resimleri ve ayarlarıyla, bu ağdaki başka bir bilgisayardaki Pogue'a"
+
+#: src/ui/network.rs:411
+msgid "They need to be open, on the same network, with \"Let other Pogues on this network find me\" on in Settings, Network."
+msgstr "Açık, aynı ağda ve Ayarlar, Ağ bölümünde \"Bu ağdaki diğer Pogue'lar beni bulabilsin\" açık olmalılar."
+
+#: src/ui/network.rs:460
+msgid "This Pogue's ID: {id}"
+msgstr "Bu Pogue'un kimliği: {id}"
+
 #: src/ui/dialogs.rs:405
 msgid "This can be changed later in the game's Options (Runner)."
 msgid_plural "This can be changed later in each game's Options (Runner)."
@@ -3650,6 +3912,10 @@ msgstr[1] "Bu daha sonra her oyunun Seçenekleri'nden (Çalıştırıcı) deği�
 #: src/ui/dialogs.rs:1243
 msgid "This computer (its kind, system, graphics drivers, screens and controllers), the settings you changed, and the games set up in Pogue: their names, which version, how often and how long they were played, and how they last ran. Never your name or files: your home folder is sent as ~, and this computer as a code made from its ID, not the ID itself. It shows the developer what to fix and support next."
 msgstr "Bu bilgisayar (türü, sistemi, ekran sürücüleri, ekranları ve kontrolcüleri), değiştirdiğiniz ayarlar ve Pogue'da kurulu oyunlar: adları, hangi sürüm oldukları, ne sıklıkla ve ne kadar oynandıkları ve en son nasıl çalıştıkları. Asla adınız veya dosyalarınız değil: ev klasörünüz ~ olarak, bu bilgisayar ise kimliğinin kendisi değil, ondan üretilen bir kod olarak gönderilir. Geliştiriciye sırada neyi düzeltip destekleyeceğini gösterir."
+
+#: src/ui/network.rs:456
+msgid "This computer's name"
+msgstr "Bu bilgisayarın adı"
 
 #: src/install.rs:21
 msgid "This is a GDK game's package (.msixvc), which is encrypted: only Windows can unpack it. Install it on Windows (in PowerShell: Add-AppxPackage -Path <file>.msixvc), disconnect the network (online, the Xbox app updates it to the newest version), start it once, and add its installed folder instead, copied with Bedrock Downloader's gdk-export.ps1 (it copies the game from inside its package, where Windows decrypts it, and writes a zip to add here): https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1"
@@ -3682,6 +3948,10 @@ msgstr "Bir başlatıcının yüklediği oyunları kütüphanede göstermek içi
 #: src/ui/dialogs.rs:982
 msgid "Tiles change without sliding."
 msgstr "Kutucuklar kaymadan değişir."
+
+#: src/ui/network.rs:466
+msgid "Trusted computers"
+msgstr "Güvenilen bilgisayarlar"
 
 #: src/ui/mod.rs:823
 #: src/ui/mod.rs:838
@@ -3733,9 +4003,17 @@ msgstr "Tür"
 msgid "Type DOSBox's own cycles setting (\"fixed 3000\", \"auto 8000 limit 50000\", \"max\")"
 msgstr "DOSBox'ın kendi cycles ayarını yazın (\"fixed 3000\", \"auto 8000 limit 50000\", \"max\")"
 
+#: src/net/send.rs:195
+msgid "Type the code {name} shows"
+msgstr "{name} bilgisayarının gösterdiği kodu yazın"
+
 #: src/ui/windows.rs:1049
 msgid "Type the name of another of DOSBox-X's shaders (its glshaders folder)"
 msgstr "DOSBox-X'in başka bir gölgelendiricisinin adını yazın (glshaders klasörü)"
+
+#: src/ui/network.rs:197
+msgid "Type this code on {name}"
+msgstr "Bu kodu {name} bilgisayarında yazın"
 
 #: src/settings.rs:328
 msgid "UWP"
@@ -4064,6 +4342,10 @@ msgstr "Pogue'un diğer işlerini bitirmesi bekleniyor"
 msgid "Waiting for another copy of Pogue to finish updating wine-pogue"
 msgstr "Pogue'un başka bir kopyasının wine-pogue güncellemesini bitirmesi bekleniyor"
 
+#: src/net/receive.rs:698
+msgid "Waiting for the code to be typed on {name}"
+msgstr "Kodun {name} bilgisayarında yazılması bekleniyor"
+
 #: src/iso.rs:685
 #: src/wingames.rs:936
 msgid "Waiting for the installer's programs to finish"
@@ -4076,6 +4358,14 @@ msgstr "Önceki işin bitmesi bekleniyor"
 #: src/jobs.rs:290
 msgid "Waiting for the jobs before it"
 msgstr "Önceki işlerin bitmesi bekleniyor"
+
+#: src/net/send.rs:442
+msgid "Waiting for {name} to accept"
+msgstr "{name} bilgisayarının kabul etmesi bekleniyor"
+
+#: src/net/receive.rs:776
+msgid "Waiting for {name} to come back"
+msgstr "{name} bilgisayarının geri gelmesi bekleniyor"
 
 #: src/ui/dialogs.rs:393
 msgid "Web views for {title}?"
@@ -4315,9 +4605,22 @@ msgstr "veri yuvası adı harf, rakam, nokta, tire ve alt çizgiden oluşur (gel
 msgid "a file entry's allocation descriptors run past it"
 msgstr "bir dosya girdisinin ayırma tanımlayıcıları onun sonunu aşıyor"
 
+#: src/net/receive.rs:442
+#: src/net/receive.rs:453
+msgid "a file that can't be put anywhere safe: {file}"
+msgstr "güvenli bir yere konamayan bir dosya: {file}"
+
 #: src/disc/mod.rs:266
 msgid "a folder's records are too big ({size} bytes)"
 msgstr "bir klasörün kayıtları çok büyük ({size} bayt)"
+
+#: src/net/receive.rs:467
+msgid "a game that wasn't accepted"
+msgstr "kabul edilmemiş bir oyun"
+
+#: src/net/receive.rs:481
+msgid "a game that would go among Windows' own files"
+msgstr "Windows'un kendi dosyalarının arasına gidecek bir oyun"
 
 #: src/iso.rs:526
 msgid "a new package folder"
@@ -4355,6 +4658,20 @@ msgstr "ayırma kapsamı tanımlayıcıları döngüye giriyor"
 #: src/disc/udf.rs:244
 msgid "an allocation extent descriptor runs past its extent"
 msgstr "bir ayırma kapsamı tanımlayıcısı kapsamının sonunu aşıyor"
+
+#: src/net/receive.rs:382
+msgid "an offer of {n} game"
+msgid_plural "an offer of {n} games"
+msgstr[0] "{n} oyunluk bir teklif"
+msgstr[1] "{n} oyunluk bir teklif"
+
+#: src/net/receive.rs:392
+msgid "an offer that can't be read"
+msgstr "okunamayan bir teklif"
+
+#: src/net/receive.rs:385
+msgid "an offer this Pogue doesn't understand: update Pogue"
+msgstr "bu Pogue'un anlamadığı bir teklif: Pogue'u güncelleyin"
 
 #: src/selfinstall.rs:102
 #: src/selfinstall.rs:394
@@ -4395,6 +4712,16 @@ msgstr "yapan: {author}"
 msgid "can't tell where Pogue is"
 msgstr "Pogue'un nerede olduğu anlaşılamıyor"
 
+#: src/net/send.rs:162
+#: src/net/send.rs:197
+msgid "cancelled"
+msgstr "iptal edildi"
+
+#: src/net/receive.rs:716
+#: src/net/receive.rs:846
+msgid "cancelled on the other computer"
+msgstr "diğer bilgisayarda iptal edildi"
+
 #: src/location.rs:37
 msgid "chosen by you"
 msgstr "sizin seçtiğiniz"
@@ -4422,6 +4749,10 @@ msgstr "paket açılamadı: {e}"
 #: src/uwp.rs:430
 msgid "couldn't add a launcher: {e}"
 msgstr "kısayol eklenemedi: {e}"
+
+#: src/bundle.rs:772
+msgid "couldn't back up the saves in {folder}"
+msgstr "{folder} içindeki kayıtlar yedeklenemedi"
 
 #: src/ui/mod.rs:755
 msgid "couldn't check {what}"
@@ -4644,6 +4975,10 @@ msgstr "framework paketlerini indirir"
 msgid "e.g. a black screen after the intro; it closes when I press Continue"
 msgstr "ör. girişten sonra siyah ekran; Devam'a bastığımda kapanıyor"
 
+#: src/net/send.rs:417
+msgid "files kept arriving wrong"
+msgstr "dosyalar sürekli hatalı geldi"
+
 #: src/setup.rs:56
 msgid "framework packages"
 msgstr "framework paketleri"
@@ -4756,6 +5091,14 @@ msgstr "bağlantı"
 msgid "metadata block {block} is past the metadata file's end"
 msgstr "{block} meta veri bloğu, meta veri dosyasının sonunu aşıyor"
 
+#: src/net/receive.rs:865
+msgid "more of {file} than its size"
+msgstr "{file} boyutundan fazla veri"
+
+#: src/net/receive.rs:460
+msgid "more was sent ({sent}) than was offered ({offered})"
+msgstr "teklif edilenden ({offered}) fazlası gönderildi ({sent})"
+
 #: src/deps.rs:34
 msgid "mounts ISO images rather than unpacking them first"
 msgstr "ISO kalıplarını önce açmak yerine bağlar"
@@ -4796,6 +5139,10 @@ msgstr "menü kısayolu yok: {e}"
 #: src/uwp.rs:160
 msgid "no message"
 msgstr "mesaj yok"
+
+#: src/net/receive.rs:322
+msgid "no one answered"
+msgstr "kimse yanıt vermedi"
 
 #: src/ui/windows.rs:502
 msgid "none of the games could be added"
@@ -4856,6 +5203,10 @@ msgstr "oyunların ayar dosyalarını başlamadan önce okur"
 msgid "registering {name} in the copy failed (regedit: {s})"
 msgstr "kopyada {name} kaydedilemedi (regedit: {s})"
 
+#: src/net/receive.rs:473
+msgid "saves that would go outside the game's places"
+msgstr "oyunun yerlerinin dışına gidecek kayıtlar"
+
 #: src/ui/sidebar.rs:259
 msgid "shared"
 msgstr "ortak"
@@ -4880,6 +5231,10 @@ msgstr "uygulamanın çalıştırılabilir dosyası bilinmiyor"
 msgid "the app's package family isn't known"
 msgstr "uygulamanın paket ailesi bilinmiyor"
 
+#: src/net/receive.rs:744
+msgid "the connection to {name} kept being cut off"
+msgstr "{name} ile bağlantı sürekli koptu"
+
 #: src/selfinstall.rs:400
 msgid "the download doesn't match its checksum"
 msgstr "indirilen dosya sağlama toplamıyla eşleşmiyor"
@@ -4887,6 +5242,10 @@ msgstr "indirilen dosya sağlama toplamıyla eşleşmiyor"
 #: src/runtime.rs:451
 msgid "the download of {file} is damaged (its SHA-256 doesn't match the release's): try again"
 msgstr "{file} indirmesi bozuk (SHA-256 değeri sürümdekiyle eşleşmiyor): yeniden deneyin"
+
+#: src/net/receive.rs:587
+msgid "the file to go on with isn't as far as that: {file}"
+msgstr "devam edilecek dosya o noktaya kadar gelmemiş: {file}"
 
 #: src/appx.rs:174
 msgid "the folder it was set up from isn't known"
@@ -4951,6 +5310,11 @@ msgstr "paketin manifest'inde kimlik yok"
 msgid "the package's manifest names no app"
 msgstr "paketin manifest'i hiçbir uygulama belirtmiyor"
 
+#: src/net/receive.rs:646
+#: src/net/send.rs:226
+msgid "the pairing code was typed wrong three times"
+msgstr "eşleştirme kodu üç kez yanlış yazıldı"
+
 #: src/selfinstall.rs:389
 #: src/selfinstall.rs:390
 msgid "the release has no binary"
@@ -4969,6 +5333,14 @@ msgstr "çalıştırıcının sağlama toplamı dosyası okunamıyor"
 msgid "the shortcut \"{name}\""
 msgstr "\"{name}\" kısayolu"
 
+#: src/net/receive.rs:273
+msgid "the transfer is still going"
+msgstr "aktarım hâlâ sürüyor"
+
+#: src/net/receive.rs:257
+msgid "the transfer was cancelled"
+msgstr "aktarım iptal edildi"
+
 #: src/iso.rs:325
 msgid "there is no package and no installer program on this disc"
 msgstr "bu diskte ne paket ne de yükleyici program var"
@@ -4976,6 +5348,10 @@ msgstr "bu diskte ne paket ne de yükleyici program var"
 #: src/appx.rs:176
 msgid "there's no AppxManifest.xml in {folder}"
 msgstr "{folder} içinde AppxManifest.xml yok"
+
+#: src/net/receive.rs:815
+msgid "there's only {free} free here, and {size} to receive"
+msgstr "burada yalnızca {free} boş yer var, alınacak olan ise {size}"
 
 #: src/bundle.rs:276
 msgid "there's only {free} free where the bundle goes ({size} of games to pack)"
@@ -4992,6 +5368,10 @@ msgstr "bu çalıştırıcı henüz eklentileri listeleyemiyor: en yeni wine-pog
 #: src/util.rs:48
 msgid "today"
 msgstr "bugün"
+
+#: src/net/receive.rs:432
+msgid "too many files"
+msgstr "çok fazla dosya"
 
 #: src/disc/udf.rs:211
 msgid "too many indirect entries"
@@ -5219,6 +5599,10 @@ msgstr "{file} açılamıyor"
 msgid "{file} changed while being packed"
 msgstr "{file} paketlenirken değişti"
 
+#: src/net/send.rs:304
+msgid "{file} changed while it was being sent"
+msgstr "{file} gönderilirken değişti"
+
 #: src/wingames.rs:1014
 #: src/wingames.rs:1052
 msgid "{file} doesn't exist"
@@ -5391,6 +5775,10 @@ msgstr "{kind}, {size}"
 msgid "{kind}, {size}, into {folder}"
 msgstr "{kind}, {size}, hedef: {folder}"
 
+#: src/ui/network.rs:256
+msgid "{kind}, {size}, with its saves ({saves})"
+msgstr "{kind}, {size}, kayıtlarıyla birlikte ({saves})"
+
 #: src/ui/bundle.rs:87
 msgid "{kind}, {size}: set up here already"
 msgstr "{kind}, {size}: burada zaten kurulu"
@@ -5429,9 +5817,53 @@ msgstr "{name} (bir Windows oyunu, kaynak: {how})"
 msgid "{name} (from {how})"
 msgstr "{name} (kaynak: {how})"
 
+#: src/ui/network.rs:369
+msgid "{name} accepted. Type the code it shows, so it knows this is your computer."
+msgstr "{name} kabul etti. Bunun sizin bilgisayarınız olduğunu bilmesi için orada gösterilen kodu yazın."
+
+#: src/net/send.rs:56
+msgid "{name} answered with another key than it announced: not sending"
+msgstr "{name} duyurduğundan farklı bir anahtarla yanıt verdi: gönderilmiyor"
+
+#: src/net/send.rs:48
+msgid "{name} can't be reached"
+msgstr "{name} bilgisayarına ulaşılamıyor"
+
+#: src/net/send.rs:492
+msgid "{name} can't be reached any more"
+msgstr "{name} bilgisayarına artık ulaşılamıyor"
+
+#: src/net/receive.rs:619
+#: src/net/receive.rs:627
+#: src/net/receive.rs:805
+#: src/net/receive.rs:929
+msgid "{name} cancelled: {reason}"
+msgstr "{name} iptal etti: {reason}"
+
+#: src/net/send.rs:213
+msgid "{name} couldn't prove it's the computer the code came from"
+msgstr "{name}, kodun geldiği bilgisayar olduğunu kanıtlayamadı"
+
+#: src/net/send.rs:451
+msgid "{name} declined"
+msgstr "{name} reddetti"
+
+#: src/net/send.rs:451
+#: src/net/send.rs:501
+msgid "{name} declined: {reason}"
+msgstr "{name} reddetti: {reason}"
+
+#: src/net/receive.rs:786
+msgid "{name} didn't come back"
+msgstr "{name} geri gelmedi"
+
 #: src/run_mode.rs:85
 msgid "{name} didn't start"
 msgstr "{name} başlamadı"
+
+#: src/net/send.rs:66
+msgid "{name} has a Pogue too old or too new to receive from this one: update both"
+msgstr "{name} bilgisayarındaki Pogue, bundan almak için fazla eski ya da fazla yeni: ikisini de güncelleyin"
 
 #: src/uwp.rs:522
 #: src/uwp.rs:761
@@ -5449,6 +5881,10 @@ msgstr "{name} bir uygulama değil, bir framework paketi (uygulamaların dayand�
 #: src/ui/mod.rs:1863
 msgid "{name} is at version {slot}"
 msgstr "{name} artık {slot} sürümünde"
+
+#: src/net/receive.rs:299
+msgid "{name} is busy: try again in a minute"
+msgstr "{name} meşgul: bir dakika sonra yeniden deneyin"
 
 #: src/uwp.rs:663
 msgid "{name} is not set up"
@@ -5474,6 +5910,18 @@ msgstr "{name}, Pogue'un yükleyebileceği bir şey değil: bir paket dosyası (
 msgid "{name} needs the framework package {n} (version {v} or later), which isn't imported: copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it"
 msgstr "{name} için {n} framework paketi gerekiyor (sürüm {v} veya sonrası), ama içe aktarılmamış: bir Windows bilgisayardaki C:\\Program Files\\WindowsApps klasöründen kopyalayıp içe aktarın"
 
+#: src/ui/network.rs:93
+msgid "{name} took back its offer."
+msgstr "{name} teklifini geri çekti."
+
+#: src/ui/network.rs:213
+msgid "{name} wants to send you games."
+msgstr "{name} size oyun göndermek istiyor."
+
+#: src/ui/network.rs:211
+msgid "{name} wants to send you saves for games you have."
+msgstr "{name} size sahip olduğunuz oyunlar için kayıt göndermek istiyor."
+
 #: src/ui/mod.rs:1442
 msgid "{name} {slot} stays as it was: {e}"
 msgstr "{name} {slot} olduğu gibi kalıyor: {e}"
@@ -5485,6 +5933,14 @@ msgstr "{name} {version} (kaynak: {how})"
 #: src/ui/dialogs.rs:511
 msgid "{name} {version} — another version of {title}"
 msgstr "{name} {version} — {title} için başka bir sürüm"
+
+#: src/net/send.rs:429
+msgid "{name}'s Pogue can't take saves on their own: update it"
+msgstr "{name} bilgisayarındaki Pogue tek başına kayıt alamıyor: onu güncelleyin"
+
+#: src/net/receive.rs:244
+msgid "{name}'s Pogue is too new for this one: update Pogue"
+msgstr "{name} bilgisayarındaki Pogue bunun için fazla yeni: Pogue'u güncelleyin"
 
 #: src/ui/mod.rs:1765
 msgid "{name}: {message}"
@@ -5526,11 +5982,23 @@ msgid_plural "{n} files copied"
 msgstr[0] "{n} dosya kopyalandı"
 msgstr[1] "{n} dosya kopyalandı"
 
+#: src/net/receive.rs:918
+msgid "{n} file didn't arrive right"
+msgid_plural "{n} files didn't arrive right"
+msgstr[0] "{n} dosya hatalı geldi"
+msgstr[1] "{n} dosya hatalı geldi"
+
 #: src/ui/mod.rs:2107
 msgid "{n} found"
 msgid_plural "{n} found"
 msgstr[0] "{n} tane bulundu"
 msgstr[1] "{n} tane bulundu"
+
+#: src/ui/network.rs:402
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} oyun"
+msgstr[1] "{n} oyun"
 
 #: src/ui/windows.rs:503
 msgid "{n} game is in the library: {games}"
@@ -5577,6 +6045,11 @@ msgstr "CD sürücüsünü {other} kullanıyor: önce onu kapatın"
 #: src/ui/mod.rs:1818
 msgid "{path} doesn't exist."
 msgstr "{path} mevcut değil."
+
+#: src/bundle.rs:691
+#: src/net/receive.rs:571
+msgid "{path}: a folder is in the way"
+msgstr "{path}: orada bir klasör engel oluyor"
 
 #: src/ui/dialogs.rs:1146
 #: src/ui/dialogs.rs:1152
@@ -5741,6 +6214,10 @@ msgstr "{title} bir Windows kurulumu değil"
 #: src/bundle.rs:206
 msgid "{title} isn't set up any more"
 msgstr "{title} artık kurulu değil"
+
+#: src/bundle.rs:872
+msgid "{title} isn't set up here any more"
+msgstr "{title} artık burada kurulu değil"
 
 #: src/bundle.rs:542
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"

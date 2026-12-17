@@ -56,6 +56,8 @@ pub enum Dialog {
     ImportBundle { path: PathBuf, manifest: crate::bundle::Manifest, rows: Vec<(bool, String)>, launcher: bool },
     /// Removing a game that isn't a UWP app: a Windows game set up here, or a launcher's game.
     RemoveOther { app: App, delete_prefix: bool },
+    /// Sending games (by id) to another Pogue: with their saves, or only their saves; to which (its fingerprint).
+    NetSend { ids: Vec<String>, saves: bool, saves_only: bool, peer: Option<String> },
 }
 
 pub fn iso_choose(insp: iso::Inspection) -> Dialog {
@@ -89,12 +91,13 @@ pub(super) enum Outcome {
 }
 
 /// The settings window's sections: icon and name.
-pub const SECTIONS: [(&str, &str); 6] = [
+pub const SECTIONS: [(&str, &str); 7] = [
     ("⚙", n!("General")),
     ("🎮", n!("Xbox Live")),
     ("🍷", n!("Runner")),
     ("⟳", n!("Updates")),
     ("🔗", n!("Files and links")),
+    ("📡", n!("Network")),
     ("ℹ", n!("About")),
 ];
 
@@ -142,6 +145,10 @@ impl Gui {
             }
             Dialog::Found { items, launcher } => modal(ctx, "found", 560.0, |ui| self.found_dialog(ui, items, launcher)),
             Dialog::AddMany { rows, launcher } => modal(ctx, "addmany", 620.0, |ui| self.add_many_dialog(ui, rows, launcher)),
+            Dialog::NetSend { ids, saves, saves_only, peer } => {
+                let (ids, saves_only) = (ids.clone(), *saves_only);
+                modal(ctx, "netsend", 520.0, |ui| self.send_dialog(ui, &ids, saves, saves_only, peer))
+            }
             Dialog::ImportBundle { path, manifest, rows, launcher } =>
                 modal(ctx, "importbundle", 620.0, |ui| self.import_bundle_dialog(ui, path, manifest, rows, launcher)),
             Dialog::IsoChoose { insp, choice, prefix, title, launcher } => {
@@ -911,6 +918,7 @@ impl Gui {
                     2 => self.runner_settings(ui, custom, use_custom),
                     3 => self.update_settings(ui),
                     4 => self.file_types_settings(ui),
+                    5 => self.network_settings(ui),
                     _ => self.about_settings(ui),
                 }
             }));

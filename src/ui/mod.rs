@@ -16,6 +16,7 @@ mod windows;
 mod shade;
 mod tile;
 mod location;
+mod network;
 
 use crate::apps::{self, App, AppOptions};
 use crate::github::Release;
@@ -135,6 +136,8 @@ pub enum BannerAction {
     OpenFolder(PathBuf),
     /// A job's output, in a window of its own.
     ShowOutput(usize),
+    /// Ask a job to stop.
+    CancelJob(usize),
 }
 
 #[derive(Clone)]
@@ -197,6 +200,8 @@ pub enum Pick {
     WinIcon(String),
     /// Where to save a .pogue bundle of these games (by id).
     SaveBundle { ids: Vec<String>, file_name: String },
+    /// Where the games offered in this transfer (by its id) go.
+    NetDest(String),
     /// A whole Windows: its setup media or an installed one, a folder or an image (guestos.rs, guestsetup.rs).
     OsFolder,
     OsFile,
@@ -271,6 +276,13 @@ pub struct Gui {
     selected: Option<String>,
     /// Games picked with Ctrl+click (their ids), for a .pogue bundle of them.
     picked: Vec<String>,
+    /// The network side (net.rs): other Pogues found, transfers offered; started once.
+    net: Option<crate::net::Service>,
+    net_tried: bool,
+    net_offers: Vec<network::OfferView>,
+    net_codes: Vec<network::CodeAsk>,
+    /// Settings' network name or switch changed: the network side starts again once the typing stops.
+    net_dirty: Option<Instant>,
     migration_tried: HashSet<String>,
     handled: std::collections::BTreeMap<String, crate::assoc::Handled>,
     known_types: Option<std::sync::Arc<crate::assoc::Known>>,
@@ -463,6 +475,11 @@ impl Gui {
             select_after_load: None,
             selected: None,
             picked: Vec::new(),
+            net: None,
+            net_tried: false,
+            net_offers: Vec::new(),
+            net_codes: Vec::new(),
+            net_dirty: None,
             migration_tried: HashSet::new(),
             handled: Default::default(),
             known_types: None,
@@ -1240,6 +1257,9 @@ impl Gui {
                                      vec![(t!("Open folder").into(), BannerAction::OpenFolder(dir))]);
                 }
                 UiEvent::WinInstalled(i) => self.win_installed(i),
+                UiEvent::NetAskCode { transfer, peer, tries, wrong, reply } => self.net_ask_code(transfer, peer, tries, wrong, reply),
+                UiEvent::NetPaired { transfer, ok, tries } => self.net_paired(&transfer, ok, tries),
+                UiEvent::NetReceived(r) => self.net_received(*r),
                 UiEvent::RuntimeReady => {
                     self.rt = Runtime::current(&self.settings);
                     self.rt_version = self.rt.wine_version();
@@ -1573,6 +1593,7 @@ impl Gui {
                 Pick::InstalledFolder(i) => rfd::FileDialog::new().set_title(t!("Choose the installed game's folder (with AppxManifest.xml)")).set_directory(i.prefix.join("drive_c")).pick_folder(),
                 Pick::ExportAppx { file_name, .. } => rfd::FileDialog::new().add_filter(t!("App package"), &["appx"]).set_title(t!("Save the package as"))
                     .set_directory(&home).set_file_name(file_name).save_file(),
+                Pick::NetDest(_) => rfd::FileDialog::new().set_title(t!("Choose where the games go")).set_directory(&home).pick_folder(),
                 Pick::SaveBundle { file_name, .. } => rfd::FileDialog::new().add_filter(t!("Pogue bundle"), &[crate::bundle::EXTENSION])
                     .set_title(t!("Save the games as a .pogue bundle")).set_directory(&home).set_file_name(file_name).save_file(),
                 Pick::ExportFolder { .. } => rfd::FileDialog::new().set_title(t!("Choose where to put the standalone copy (a folder named after the game is made in it)")).set_directory(&home).pick_folder(),
@@ -1655,6 +1676,7 @@ impl Gui {
             Pick::ExportFolder { id, saves, block_net } => self.export(&id, path, saves, block_net),
             Pick::ExportAppx { id, frameworks, .. } => self.export_appx(&id, path, frameworks),
             Pick::SaveBundle { ids, .. } => self.export_bundle(&ids, path),
+            Pick::NetDest(transfer) => self.net_dest(&transfer, path),
             Pick::WinInstaller => self.open_windows(path, Some(windows::WinKind::Installer)),
             Pick::WinProgram => self.open_windows(path, Some(windows::WinKind::Program)),
             Pick::WinFolder => {
@@ -2264,6 +2286,10 @@ impl eframe::App for Gui {
         } else {
             ctx.request_repaint();
         }
+        if self.frames > 5 {
+            self.net_poll(ctx);
+            self.net_windows(ctx);
+        }
         self.focus_ring(ctx);
         shade::buttons(ctx, &self.button_shade);
         // last, so its resize pointer wins over what the widgets under it asked for
@@ -2629,12 +2655,19 @@ impl Gui {
                                 act = Some((i, BannerAction::ShowOutput(id)));
                             }
                         }
+                        // a job that can be stopped (a transfer to or from another Pogue)
+                        if let Some(j) = job.filter(|j| j.cancel.is_some()) {
+                            let asked = j.cancel.as_ref().is_some_and(|c| c.load(std::sync::atomic::Ordering::SeqCst));
+                            if ui.add_enabled(!asked, egui::Button::new(t!("Cancel"))).clicked() {
+                                act = Some((i, BannerAction::CancelJob(j.id)));
+                            }
+                        }
                         for (label, a) in b.actions.iter().rev() {
                             if ui.button(label).clicked() {
                                 act = Some((i, a.clone()));
                                 // looking at a log or backtrace leaves the notice up, so the report can still be sent
                                 // (or it closed by hand); the other actions close it
-                                pressed = !matches!(a, BannerAction::OpenLog(_) | BannerAction::OpenCrash(_) | BannerAction::ShowOutput(_));
+                                pressed = !matches!(a, BannerAction::OpenLog(_) | BannerAction::OpenCrash(_) | BannerAction::ShowOutput(_) | BannerAction::CancelJob(_));
                             }
                         }
                         ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| match job {
@@ -2704,6 +2737,7 @@ impl Gui {
                 }
                 BannerAction::RetryChecks => self.start_checks(),
                 BannerAction::ShowOutput(id) => self.output_job = Some(id),
+                BannerAction::CancelJob(id) => self.jobs.cancel(id),
                 BannerAction::SubmitReport(app, log) => {
                     let wine = self.rt.wine_version().unwrap_or_else(|| "?".into());
                     crate::crash_report::submit(&app, &wine, &log);

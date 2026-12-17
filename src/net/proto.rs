@@ -1,0 +1,203 @@
+//! What two Pogues say to each other, once the connection is encrypted (wire.rs): JSON messages, each with its kind
+//! in "t". A kind a Pogue doesn't know is read as Unknown, and each side tells the other its protocol version and what
+//! it can do (Hello's `caps`): a newer Pogue uses only what both can, so it still sends to and receives from older ones.
+//!
+//! Sending, the sender (S) and receiver (R):
+//!
+//! ```text
+//! S: Hello            R: Hello              each other's version, name and what they can do; R: whether it trusts S
+//! S: Offer                                  the games: names, kinds, sizes, small pictures; nothing else until accepted
+//!                     R: Wait ...           while the player there decides (every few seconds)
+//!                     R: Decision           declined, or accepted: which games, whether pairing is needed
+//! S: Pake             R: Pake               pairing (pair.rs), when R doesn't trust S: up to three tries
+//! S: Proof            R: Paired             ...R's proof back, and whether each now trusts the other
+//!                     R: Ready
+//! S: Files                                  the bundle's manifest and every file: path, size, mode, time
+//!                     R: Have               files already there from an earlier try (resuming), and how far in
+//! S: File, data, End  (each file)           its contents, in frames of data, and its SHA-256 at the end
+//! S: Done             R: Verify             files that didn't arrive right: sent again, once
+//! S: Done             R: Verify (none)      all there: R sets the games up
+//! ```
+//!
+//! Either side may send Cancel at any point it is listening. A transfer cut off is taken up again: S connects again
+//! with the same transfer ID, and R, which kept what arrived, accepts it without asking (the same sender, proven by its
+//! key).
+use serde::{Deserialize, Serialize};
+
+/// This protocol's version, and the oldest this Pogue still talks to.
+pub const PROTOCOL: u32 = 1;
+pub const MIN_PROTOCOL: u32 = 1;
+
+/// What this Pogue can do: whole prefixes, saves, saves on their own, resuming, compressed data, runners and DOSBox-X
+/// sent along.
+pub const CAPS: &[&str] = &["games", "store", "prefix", "saves", "saves-only", "resume", "zstd", "runner", "dosbox"];
+
+/// Limits for what the other side sends: a stranger's offer is small; a file list only comes once a transfer was accepted.
+pub const HELLO_LIMIT: usize = 16 << 10;
+pub const OFFER_LIMIT: usize = 4 << 20;
+pub const SMALL_LIMIT: usize = 64 << 10;
+pub const FILES_LIMIT: usize = 512 << 20;
+pub const MAX_GAMES: usize = 100;
+pub const MAX_FILES: usize = 4_000_000;
+/// A game's picture in an offer: a PNG of at most this many bytes and pixels a side.
+pub const ICON_BYTES: usize = 192 << 10;
+pub const ICON_SIDE: u32 = 512;
+
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct Hello {
+    pub proto: u32,
+    pub min_proto: u32,
+    /// "0.10.0"
+    pub pogue: String,
+    /// The computer's name, as its player set it (or its host name).
+    pub name: String,
+    pub caps: Vec<String>,
+    /// The receiver: whether it trusts the sender already (no pairing code).
+    pub trusted: bool,
+    /// The receiver: the runner types it has, and whether it has wine-pogue's DOSBox-X.
+    pub runners: Vec<String>,
+    pub dosbox: bool,
+}
+
+impl Hello {
+    pub fn can(&self, cap: &str) -> bool {
+        self.caps.iter().any(|c| c == cap)
+    }
+}
+
+/// A game offered.
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct OfferGame {
+    /// Its id in the sender's library (a Store app's package name).
+    pub id: String,
+    /// windows, win3x, dos or store.
+    pub kind: String,
+    pub title: String,
+    /// Bytes of the game (its saves not counted).
+    pub size: u64,
+    /// Bytes of its saves (0: none found, or none sent), and their newest file's time (seconds since 1970).
+    pub saves: u64,
+    pub saves_newest: u64,
+    /// A small PNG, in hex.
+    pub icon: String,
+    /// A Store app's package name and version.
+    pub package: Option<String>,
+    pub version: Option<String>,
+    /// A Windows game's program's file name and SHA-256 (when known), to know it when it is here already.
+    pub exe: Option<String>,
+    pub exe_sha256: Option<String>,
+    /// The runner type it plays on, and whether it needs DOSBox-X.
+    pub runner: Option<String>,
+    pub dosbox: bool,
+}
+
+/// Something that can be sent along: a runner type or DOSBox-X.
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct Extra {
+    pub kind: String,
+    pub version: String,
+    pub size: u64,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct Offer {
+    /// 32 hex digits: the same when a cut-off transfer is taken up again.
+    pub transfer: String,
+    /// "games", or "saves": only the saves, for games the receiver has.
+    pub what: String,
+    pub games: Vec<OfferGame>,
+    /// Runners and DOSBox-X the sender can send along, should the receiver need them.
+    pub runners: Vec<Extra>,
+    pub dosbox: Option<Extra>,
+}
+
+/// What the receiver wants of a game offered.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum Want {
+    /// The game, with its saves if they're sent.
+    #[default]
+    All,
+    /// Its saves only: it's here already.
+    Saves,
+    None,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct Decision {
+    pub accept: bool,
+    /// Why not, in the receiver's words (shown to the sender).
+    pub reason: String,
+    /// The sender must pair first.
+    pub pair: bool,
+    /// By the game's id.
+    pub games: Vec<(String, Want)>,
+    /// Runner types and DOSBox-X to send along.
+    pub runners: Vec<String>,
+    pub dosbox: bool,
+}
+
+/// A file (or empty folder) in a transfer.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(default)]
+pub struct FileEntry {
+    /// Its path in the bundle.
+    pub p: String,
+    /// Size, permissions (the low 9 bits) and time (seconds since 1970).
+    pub s: u64,
+    pub m: u32,
+    pub t: i64,
+    /// An empty folder.
+    pub d: bool,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug)]
+#[serde(tag = "t", rename_all = "snake_case")]
+pub enum Msg {
+    Hello(Hello),
+    Offer(Offer),
+    Wait,
+    Decision(Decision),
+    /// A pairing message (hex).
+    Pake { msg: String },
+    /// The sender's pairing proof (hex).
+    Proof { mac: String },
+    /// The receiver's answer: whether the code was right (and its proof, hex), tries left, and whether it now trusts the
+    /// sender for good.
+    Paired { ok: bool, mac: String, tries: u32, trust: bool },
+    Ready,
+    Files { manifest: Box<crate::bundle::Manifest>, files: Vec<FileEntry> },
+    /// Files already there (by index), and files partly there with how much of them.
+    Have { done: Vec<u32>, partial: Vec<(u32, u64)> },
+    /// A file's contents follow, from this far in.
+    File { i: u32, from: u64 },
+    /// A file's end: its SHA-256 (hex).
+    End { i: u32, sha256: String },
+    Done,
+    /// Files that didn't arrive right.
+    Verify { bad: Vec<u32> },
+    Cancel { reason: String },
+    #[serde(other)]
+    Unknown,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn unknown_kinds_are_read() {
+        let m: Msg = serde_json::from_str(r#"{"t":"something_new","x":1}"#).unwrap();
+        assert!(matches!(m, Msg::Unknown));
+        let m: Msg = serde_json::from_str(r#"{"t":"hello","proto":7,"name":"Desk","future":true}"#).unwrap();
+        assert!(matches!(m, Msg::Hello(h) if h.proto == 7 && h.name == "Desk"));
+        let d = Msg::Decision(Decision { accept: true, games: vec![("a".into(), Want::Saves)], ..Default::default() });
+        let s = serde_json::to_string(&d).unwrap();
+        assert!(s.contains("\"saves\""));
+    }
+}

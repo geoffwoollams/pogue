@@ -164,6 +164,10 @@ msgstr "A Windows game: its program (.exe)…"
 msgid "A Windows game: run its installer (.exe, .msi)…"
 msgstr "A Windows game: run its installer (.exe, .msi)…"
 
+#: src/ui/network.rs:217
+msgid "A computer you trust ({id})."
+msgstr "A trusty ship ye know ({id})."
+
 #: src/ui/mod.rs:1394
 msgid "A crash report was sent to Pogue's developer."
 msgstr "A crash report was sent by bottle to Pogue's developer."
@@ -235,6 +239,12 @@ msgstr "AMD K6-2, 300 MHz"
 #: src/ui/dialogs.rs:98
 msgid "About"
 msgstr "About this ship"
+
+#: src/ui/network.rs:315
+msgid "Accept {n} game ({size})"
+msgid_plural "Accept {n} games ({size})"
+msgstr[0] "Take aboard {n} game ({size})"
+msgstr[1] "Take aboard {n} games ({size})"
 
 #: src/ui/tutorial.rs:171
 msgid "Achievements"
@@ -417,6 +427,10 @@ msgstr "Allow everythin'"
 msgid "Allow nothing"
 msgstr "Allow nothin'"
 
+#: src/ui/network.rs:237
+msgid "Already here."
+msgstr "Already in the hold."
+
 #: src/ui/windows.rs:934
 msgid "Also delete its Wine prefix, with what's installed in it and its saves ({size})"
 msgstr "Also send its Wine prefix to Davy Jones' locker, with what's installed in it and its saves ({size})"
@@ -439,6 +453,14 @@ msgstr[1] "Also send the saves and settin's o' all {n} versions to Davy Jones' l
 msgid "Also delete the saves and settings of version {slot}"
 msgstr "Also send the saves and settin's o' version {slot} to Davy Jones' locker"
 
+#: src/ui/network.rs:293
+msgid "Also get DOSBox-X from {name} ({size})"
+msgstr "Also haul DOSBox-X over from {name} ({size})"
+
+#: src/ui/network.rs:289
+msgid "Also get the {runner} runner they play on from {name} ({size})"
+msgstr "Also haul the {runner} runner they sail on from {name} ({size})"
+
 #: src/ui/sidebar.rs:633
 msgid "Also on, from wine-pogue's settings for this game: {addons}"
 msgstr "Also on, from wine-pogue's settin's fer this game: {addons}"
@@ -451,6 +473,10 @@ msgstr "Alt"
 #: src/knownapps_schema.rs:111
 msgid "Always hidden"
 msgstr "Always hidden, like buried treasure"
+
+#: src/ui/network.rs:298
+msgid "Always trust this computer (no code next time)"
+msgstr "Always trust this ship (no code next time)"
 
 #: src/knownapps_schema.rs:128
 msgid "An IBM AT: for games from 1986 to 1988"
@@ -660,6 +686,16 @@ msgstr "CRT monitor (flat)"
 msgid "Cancel"
 msgstr "Belay that"
 
+#: src/net/receive.rs:718
+#: src/net/receive.rs:782
+#: src/net/receive.rs:847
+#: src/net/send.rs:163
+#: src/net/send.rs:198
+#: src/net/send.rs:297
+#: src/net/send.rs:489
+msgid "Cancelled"
+msgstr "Belayed"
+
 #: src/knownapps_schema.rs:192
 msgid "Caps Lock"
 msgstr "Caps Lock"
@@ -683,6 +719,10 @@ msgstr "Cards show what UWP apps put on their tiles, as the Start menu would: th
 #: src/ui/windows.rs:693
 msgid "Changes that suit it to Pogue, listed before they're made"
 msgstr "Changes that suit it to Pogue, listed afore they're made"
+
+#: src/ui/network.rs:283
+msgid "Change…"
+msgstr "Change…"
 
 #: src/settings.rs:147
 msgid "Chat with other players"
@@ -800,6 +840,10 @@ msgstr "Choose the game's program"
 msgid "Choose the installed game's folder (with AppxManifest.xml)"
 msgstr "Choose the installed game's folder (with AppxManifest.xml)"
 
+#: src/ui/mod.rs:1596
+msgid "Choose where the games go"
+msgstr "Choose where the games be stowed"
+
 #: src/ui/mod.rs:1577
 msgid "Choose where to put the standalone copy (a folder named after the game is made in it)"
 msgstr "Choose where to stow the standalone copy (a folder named after the game be made in it)"
@@ -854,6 +898,14 @@ msgstr "Closin' a game"
 #: src/manifest.rs:153
 msgid "Connect to and accept connections from your home or work network"
 msgstr "Connect to and accept connections from yer home or work network"
+
+#: src/net/send.rs:422
+msgid "Connecting to {name}"
+msgstr "Hailin' {name}"
+
+#: src/net/send.rs:483
+msgid "Connecting to {name} again"
+msgstr "Hailin' {name} again"
 
 #: src/manifest.rs:196
 msgid "Control Wi-Fi"
@@ -919,6 +971,14 @@ msgstr "Copyin' the package to {folder}"
 #: src/ui/mod.rs:1886
 msgid "Couldn't add the launcher: {e}"
 msgstr "Blimey, couldn't add the launcher: {e}"
+
+#: src/net/receive.rs:161
+msgid "Couldn't listen for other Pogues: {error}"
+msgstr "Blimey, couldn't listen fer other Pogues: {error}"
+
+#: src/net/identity.rs:39
+msgid "Couldn't make this Pogue's key: {error}"
+msgstr "Blimey, couldn't forge this Pogue's key: {error}"
 
 #: src/ui/library.rs:132
 msgid "Couldn't read the library: {e}"
@@ -992,6 +1052,10 @@ msgstr "DOSBox-X's own window, with its menus, instead o' Pogue's title bar"
 #: src/ui/dialogs.rs:963
 msgid "Dark"
 msgstr "Dark as night"
+
+#: src/ui/network.rs:342
+msgid "Decline"
+msgstr "Turn 'em away"
 
 #: src/ui/sidebar.rs:518
 msgid "Default (the manifest's)"
@@ -1347,6 +1411,14 @@ msgstr "Games found on this PC"
 msgid "Games from other launchers"
 msgstr "Games from other launchers"
 
+#: src/ui/network.rs:190
+msgid "Games from {name}"
+msgstr "Games from {name}"
+
+#: src/ui/network.rs:282
+msgid "Games go into {folder}"
+msgstr "Games be stowed in {folder}"
+
 #: src/ui/dialogs.rs:1170
 msgid "Games run on the default runner unless one is chosen for them (a game's Options)."
 msgstr "Games run on the default runner unless one be chosen fer them (a game's Options)."
@@ -1606,6 +1678,10 @@ msgstr "It may have been uninstalled. Open Pogue to see what's still aboard."
 msgid "It uses no framework packages (VCLibs, .NET Native, WinUI) that wine-pogue has."
 msgstr "It uses no framework packages (VCLibs, .NET Native, WinUI) that wine-pogue has."
 
+#: src/ui/network.rs:476
+msgid "It will need a code again next time it sends"
+msgstr "It'll be needin' a code again next time it sends"
+
 #: src/ui/windows.rs:169
 msgid "It's an installer: run it, then add the game it installs"
 msgstr "It be an installer: run it, then add the game it installs"
@@ -1621,6 +1697,10 @@ msgstr "It be the game itself: add it as it is"
 #: src/ui/windows.rs:544
 msgid "Its CD: when you start it, a new hard disk image is made, the CD's setup files are copied onto it and its Setup runs from there in DOSBox-X, then Windows restarts a few times as it sets itself up."
 msgstr "Its CD: when ye start it, a new hard disk image be made, the CD's setup files are copied onto it and its Setup runs from there in DOSBox-X, then Windows restarts a few times as it sets itself up."
+
+#: src/ui/network.rs:219
+msgid "Its ID is {id}. Once you accept, you'll get a code to type on it, so you know it's the computer you think."
+msgstr "Its ID be {id}. Once ye accept, ye'll get a code to type on it, so ye know it be the ship ye think."
 
 #: src/ui/dialogs.rs:726
 msgid "Its Steam shortcut is removed too (Steam must be closed)."
@@ -1700,6 +1780,14 @@ msgstr "Keep playin' sound in the background"
 #: src/manifest.rs:212
 msgid "Keep running in the background without limits"
 msgstr "Keep runnin' in the background without limits"
+
+#: src/ui/network.rs:276
+msgid "Keep the newer of each file"
+msgstr "Keep the newer o' each file"
+
+#: src/ui/network.rs:277
+msgid "Keep the ones here"
+msgstr "Keep the ones aboard"
 
 #: src/ui/dialogs.rs:767
 msgid "Keep them all as they are"
@@ -1837,6 +1925,10 @@ msgstr "Left stick click (L3)"
 msgid "Let its files be modded"
 msgstr "Let its files be modded"
 
+#: src/ui/network.rs:453
+msgid "Let other Pogues on this network find me"
+msgstr "Let other Pogues in these waters find me"
+
 #: src/ui/dialogs.rs:984
 msgid "Library and playing"
 msgstr "Library and playin'"
@@ -1888,6 +1980,10 @@ msgstr "Spyin' fer Steam, Lutris, Heroic and Bottles games…"
 #: src/ui/mod.rs:2102
 msgid "Looking for games on this PC"
 msgstr "Searchin' this PC fer games"
+
+#: src/ui/network.rs:409
+msgid "Looking for other Pogues on this network…"
+msgstr "Scannin' these waters fer other Pogues…"
 
 #: src/ui/mod.rs:997
 msgid "Looking for the latest wine-pogue release"
@@ -2026,6 +2122,10 @@ msgid_plural "Needs {names} from a Windows PC: there's no public download. Copy 
 msgstr[0] "Needs {names} from a Windows PC: there be no public download. Copy the x64 folders from {windowsapps} and import it."
 msgstr[1] "Needs {names} from a Windows PC: there be no public download. Copy the x64 folders from {windowsapps} and import them."
 
+#: src/ui/dialogs.rs:100
+msgid "Network"
+msgstr "Network"
+
 #: src/ui/windows.rs:1064
 msgid "Network play (IPX):"
 msgstr "Network play (IPX):"
@@ -2096,6 +2196,10 @@ msgstr "None"
 msgid "None of your apps declares file types or links."
 msgstr "None o' yer apps declares file types or links."
 
+#: src/ui/network.rs:469
+msgid "None yet. A computer is trusted when you tick \"Always trust this computer\" while accepting from it."
+msgstr "None yet. A ship be trusted when ye tick \"Always trust this ship\" while acceptin' from it."
+
 #: src/ui/location.rs:121
 msgid "None: games are told location is turned off."
 msgstr "None: games be told location is turned off."
@@ -2103,6 +2207,10 @@ msgstr "None: games be told location is turned off."
 #: src/ui/mod.rs:2018
 msgid "Not deleting {folder}: it isn't only this game's prefix."
 msgstr "Not sendin' {folder} to Davy Jones' locker: it isn't only this game's prefix."
+
+#: src/ui/network.rs:245
+msgid "Not here: its saves can't be used without it."
+msgstr "Not aboard: its saves be no use without it."
 
 #: src/ui/windows.rs:691
 msgid "Not installed yet: start it to install Windows from {media}."
@@ -2177,6 +2285,10 @@ msgstr "Offer services to other apps"
 #: src/ui/windows.rs:566
 msgid "Once it's installed, Pogue tunes it:"
 msgstr "Once it's installed, Pogue trims its sails:"
+
+#: src/ui/network.rs:199
+msgid "Once it's typed there, the games come. This code is for this transfer only."
+msgstr "Once it be typed there, the games come aboard. This code be fer this haul only."
 
 #: src/ui/library.rs:414
 msgid "One file with these games, their pictures and settings, to add them to Pogue on another computer"
@@ -2288,6 +2400,10 @@ msgstr "Or choose a town or port"
 msgid "Other"
 msgstr "Other"
 
+#: src/ui/network.rs:454
+msgid "Other Pogues on this network see this computer by its name and can offer it games and saves. Nothing comes without you accepting it here."
+msgstr "Other Pogues in these waters see this ship by its name and can offer it games and saves. Nothin' comes aboard without ye acceptin' it here."
+
 #: src/settings.rs:330
 msgid "Other Windows games and programs set up in Pogue"
 msgstr "Other Windows games and programs set up in Pogue"
@@ -2362,6 +2478,14 @@ msgstr "Page Up"
 #: src/ui/sidebar.rs:613
 msgid "Paid"
 msgstr "Paid"
+
+#: src/ui/network.rs:380
+msgid "Pair"
+msgstr "Shake hands"
+
+#: src/ui/network.rs:363
+msgid "Pair with {name}"
+msgstr "Shake hands with {name}"
 
 #: src/guestos.rs:127
 msgid "Paradise PVGA1A"
@@ -2481,6 +2605,10 @@ msgstr "Pogue {version} be the newest"
 msgid "Pogue {version} · {wine}"
 msgstr "Pogue {version} · {wine}"
 
+#: src/ui/network.rs:420
+msgid "Pogue {version}, ID {id}"
+msgstr "Pogue {version}, ID {id}"
+
 #: src/ui/dialogs.rs:1044
 msgid "Pogue's logo, until you choose one."
 msgstr "Pogue's logo, until ye choose one."
@@ -2548,6 +2676,10 @@ msgstr "Purchases in games and add-ons"
 msgid "Put inside the package, in its redist folder, where wine-pogue takes them from on install: it then sets the game up with no downloads. Windows ignores the folder."
 msgstr "Put inside the package, in its redist folder, where wine-pogue takes them from on install: it then sets the game up with no downloads. Windows ignores the folder."
 
+#: src/bundle.rs:860
+msgid "Putting DOSBox-X in place"
+msgstr "Stowin' DOSBox-X"
+
 #: src/wingames.rs:587
 msgid "Putting DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) in the prefix"
 msgstr "Puttin' DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) in the prefix"
@@ -2555,6 +2687,10 @@ msgstr "Puttin' DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) in the prefi
 #: src/bundle.rs:497
 msgid "Putting back {title}'s saves"
 msgstr "Puttin' back {title}'s saves"
+
+#: src/bundle.rs:854
+msgid "Putting the {runner} runner in place"
+msgstr "Stowin' the {runner} runner"
 
 #: src/ui/tutorial.rs:171
 msgid "Quit Game"
@@ -2647,6 +2783,18 @@ msgstr "Readin' {file}"
 #: src/manifest.rs:252
 msgid "Receive things shared from other apps"
 msgstr "Receive things shared from other apps"
+
+#: src/net/receive.rs:729
+msgid "Received {n} game from {name}"
+msgid_plural "Received {n} games from {name}"
+msgstr[0] "Took aboard {n} game from {name}"
+msgstr[1] "Took aboard {n} games from {name}"
+
+#: src/net/receive.rs:800
+#: src/ui/network.rs:86
+#: src/ui/network.rs:328
+msgid "Receiving from {name}"
+msgstr "Takin' cargo from {name}"
 
 #: src/ui/dialogs.rs:981
 msgid "Reduce motion"
@@ -2774,6 +2922,10 @@ msgstr "Rename…"
 #: src/manifest.rs:275
 msgid "Replace a desktop program's shortcuts"
 msgstr "Replace a desktop program's shortcuts"
+
+#: src/ui/network.rs:275
+msgid "Replace them (the ones here are backed up first)"
+msgstr "Replace 'em (the ones aboard be backed up first)"
 
 #: src/ui/game_menu.rs:18
 msgid "Report no internet connection to the app"
@@ -2920,9 +3072,17 @@ msgstr[1] "Stowed {file} ({size}, {n} games)"
 msgid "Saved {file}."
 msgstr "Stowed {file}."
 
+#: src/ui/network.rs:271
+msgid "Saves already here"
+msgstr "Saves already aboard"
+
 #: src/ui/sidebar.rs:255
 msgid "Saves and settings"
 msgstr "Saves and settin's"
+
+#: src/ui/network.rs:190
+msgid "Saves from {name}"
+msgstr "Saves from {name}"
 
 #: src/ui/bundle.rs:43
 msgid "Saving {n} game as a .pogue bundle"
@@ -3026,6 +3186,11 @@ msgstr "Send keyboard, mouse and touch input to other apps"
 msgid "Send problem reports automatically"
 msgstr "Send problem reports automatically"
 
+#: src/ui/game_menu.rs:260
+#: src/ui/library.rs:424
+msgid "Send saves to another Pogue…"
+msgstr "Send saves to another Pogue…"
+
 #: src/ui/dialogs.rs:187
 msgid "Send the last log of {title}?"
 msgstr "Send the last log o' {title}?"
@@ -3034,9 +3199,48 @@ msgstr "Send the last log o' {title}?"
 msgid "Send the last log to Pogue's developer, for a game that went wrong without an error"
 msgstr "Send the last log to Pogue's developer, fer a game that went wrong without an error"
 
+#: src/ui/network.rs:404
+msgid "Send the saves of {what} to another Pogue"
+msgstr "Send the saves o' {what} to another Pogue"
+
+#: src/ui/network.rs:427
+msgid "Send their saves too"
+msgstr "Send their saves too"
+
+#: src/ui/game_menu.rs:256
+#: src/ui/library.rs:419
+msgid "Send to another Pogue…"
+msgstr "Send to another Pogue…"
+
+#: src/ui/network.rs:414
+msgid "Send to:"
+msgstr "Send to:"
+
+#: src/ui/network.rs:404
+msgid "Send {what} to another Pogue"
+msgstr "Send {what} to another Pogue"
+
+#: src/net/send.rs:392
+msgid "Sending"
+msgstr "Sendin'"
+
 #: src/settings.rs:151
 msgid "Sending and accepting friend requests"
 msgstr "Sendin' and acceptin' friend requests"
+
+#: src/ui/network.rs:441
+msgid "Sending saves to {name}"
+msgstr "Sendin' saves to {name}"
+
+#: src/ui/network.rs:441
+msgid "Sending to {name}"
+msgstr "Sendin' to {name}"
+
+#: src/net/send.rs:513
+msgid "Sent {n} game to {name}"
+msgid_plural "Sent {n} games to {name}"
+msgstr[0] "Sent {n} game across to {name}"
+msgstr[1] "Sent {n} games across to {name}"
 
 #: src/ui/dialogs.rs:667
 msgid "Set it up"
@@ -3065,6 +3269,11 @@ msgstr "Riggin' up Pogue's prefixes and haulin' in frameworks"
 #: src/ui/mod.rs:1437
 msgid "Setting up the other versions of your games"
 msgstr "Riggin' up the other versions o' yer games"
+
+#: src/net/receive.rs:726
+#: src/ui/network.rs:135
+msgid "Setting up what {name} sent"
+msgstr "Riggin' up what {name} sent"
 
 #: src/install.rs:425
 msgid "Setting up {file}"
@@ -3252,6 +3461,10 @@ msgstr "Smoothed (xBR)"
 msgid "Some apps give their tiles a web address to update from, every half hour or more. While Pogue is open it fetches them (once when it starts, then at the interval the app asked for), and the pictures tiles show from the web. Off: tiles show only what the apps sent themselves."
 msgstr "Some apps give their tiles a web address to update from, every half hour or more. While Pogue be open it fetches them (once when it starts, then at the interval the app asked fer), and the pictures tiles show from the web. Off: tiles show only what the apps sent themselves."
 
+#: src/ui/network.rs:273
+msgid "Some saves here are newer than those coming."
+msgstr "Some saves aboard be newer than those comin'."
+
 #: src/guestos.rs:135
 msgid "Sound Blaster 16"
 msgstr "Sound Blaster 16"
@@ -3382,6 +3595,10 @@ msgstr "Tab"
 msgid "Take it out"
 msgstr "Take it out"
 
+#: src/ui/network.rs:239
+msgid "Take its saves ({size})"
+msgstr "Take its saves ({size})"
+
 #: src/ui/windows.rs:930
 msgid "Takes it out of the library, with its menu launcher and Steam shortcut."
 msgstr "Takes it out o' the library, with its menu launcher and Steam shortcut."
@@ -3423,6 +3640,12 @@ msgstr "Thank ye: the crash report has been sent."
 msgid "Thanks: the log has been sent."
 msgstr "Thank ye: the log has been sent."
 
+#: src/ui/network.rs:371
+msgid "That code was wrong: {n} try left."
+msgid_plural "That code was wrong: {n} tries left."
+msgstr[0] "That code be wrong: {n} try left."
+msgstr[1] "That code be wrong: {n} tries left."
+
 #: src/ui/sidebar.rs:594
 msgid "The Microsoft Store lists no add-ons for this game."
 msgstr "The Microsoft Store lists no add-ons fer this game."
@@ -3458,6 +3681,12 @@ msgstr "The app's data folder (LocalState and the rest). Without it the copy sta
 #: src/ui/dialogs.rs:987
 msgid "The choice the install dialog starts with"
 msgstr "The choice the install dialog starts with"
+
+#: src/ui/network.rs:201
+msgid "The code typed there was wrong: {n} try left."
+msgid_plural "The code typed there was wrong: {n} tries left."
+msgstr[0] "The code typed there be wrong: {n} try left."
+msgstr[1] "The code typed there be wrong: {n} tries left."
 
 #: src/ui/dialogs.rs:548
 msgid "The disc holds a UWP package:"
@@ -3566,6 +3795,19 @@ msgstr "The link names a game Pogue doesn't have (any more). Open Pogue to see y
 msgid "The new version starts as soon as the other updates finish."
 msgstr "The new version sets sail as soon as the other updates finish."
 
+#: src/net/receive.rs:880
+#: src/net/receive.rs:891
+#: src/net/send.rs:203
+#: src/net/wire.rs:203
+#: src/net/wire.rs:213
+#: src/net/wire.rs:221
+msgid "The other computer sent something it shouldn't have"
+msgstr "The other ship sent somethin' it shouldn't have"
+
+#: src/net/wire.rs:82
+msgid "The other computer's Pogue is too new for this one: update Pogue"
+msgstr "The other ship's Pogue be too new fer this one: update Pogue"
+
 #: src/ui/windows.rs:1072
 msgid "The others join this computer (UDP port 213 must be open to them)"
 msgstr "The others join this computer (UDP port 213 must be open to them)"
@@ -3587,6 +3829,10 @@ msgstr "The package be unpacked once into wine-pogue's packages folder; the file
 msgid "The problem report is on the clipboard."
 msgstr "The problem report be on the clipboard."
 
+#: src/ui/network.rs:428
+msgid "The saves Pogue finds for each game (a Store app's, and folders named after a Windows game in its Documents and AppData). DOS and Windows 3.x games keep theirs in their own folder, which always goes."
+msgstr "The saves Pogue finds fer each game (a Store app's, and folders named after a Windows game in its Documents and AppData). DOS and Windows 3.x games keep theirs in their own folder, which always sails along."
+
 #: src/ui/location.rs:86
 msgid "The search didn't work: {e}"
 msgstr "The search ran aground: {e}"
@@ -3603,6 +3849,10 @@ msgstr "The system's ({language})"
 #: src/ui/mod.rs:2548
 msgid "The wine-pogue folder {folder} can't be used: choose another one in Settings."
 msgstr "The wine-pogue folder {folder} can't be used: choose another one in Settin's."
+
+#: src/ui/network.rs:310
+msgid "There isn't room: {size} to receive, {free} free."
+msgstr "There ain't room in the hold: {size} to receive, {free} free."
 
 #: src/ui/mod.rs:1652
 msgid "There's no AppxManifest.xml in {folder}."
@@ -3641,6 +3891,18 @@ msgstr "These aren't set up yet. Their files stay where they lie and be only lin
 msgid "These changes are made to it while it's off:"
 msgstr "These changes are made to it while it's off:"
 
+#: src/ui/library.rs:419
+msgid "These games, their pictures and settings, to Pogue on another computer on this network"
+msgstr "These games, their pictures and settin's, to Pogue on another ship in these waters"
+
+#: src/ui/network.rs:411
+msgid "They need to be open, on the same network, with \"Let other Pogues on this network find me\" on in Settings, Network."
+msgstr "They need to be open, in the same waters, with \"Let other Pogues in these waters find me\" on in Settin's, Network."
+
+#: src/ui/network.rs:460
+msgid "This Pogue's ID: {id}"
+msgstr "This Pogue's ID: {id}"
+
 #: src/ui/dialogs.rs:405
 msgid "This can be changed later in the game's Options (Runner)."
 msgid_plural "This can be changed later in each game's Options (Runner)."
@@ -3650,6 +3912,10 @@ msgstr[1] "This can be changed later in each game's Options (Runner)."
 #: src/ui/dialogs.rs:1243
 msgid "This computer (its kind, system, graphics drivers, screens and controllers), the settings you changed, and the games set up in Pogue: their names, which version, how often and how long they were played, and how they last ran. Never your name or files: your home folder is sent as ~, and this computer as a code made from its ID, not the ID itself. It shows the developer what to fix and support next."
 msgstr "This computer (its kind, system, graphics drivers, screens and controllers), the settin's ye changed, and the games set up in Pogue: their names, which version, how often and how long they were played, and how they last ran. Never yer name or files: yer home folder be sent as ~, and this computer as a code made from its ID, not the ID itself. It shows the developer what to fix and support next."
+
+#: src/ui/network.rs:456
+msgid "This computer's name"
+msgstr "This ship's name"
 
 #: src/install.rs:21
 msgid "This is a GDK game's package (.msixvc), which is encrypted: only Windows can unpack it. Install it on Windows (in PowerShell: Add-AppxPackage -Path <file>.msixvc), disconnect the network (online, the Xbox app updates it to the newest version), start it once, and add its installed folder instead, copied with Bedrock Downloader's gdk-export.ps1 (it copies the game from inside its package, where Windows decrypts it, and writes a zip to add here): https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1"
@@ -3682,6 +3948,10 @@ msgstr "Tick a launcher to show the games it has installed in the library, kept 
 #: src/ui/dialogs.rs:982
 msgid "Tiles change without sliding."
 msgstr "Tiles change without slidin'."
+
+#: src/ui/network.rs:466
+msgid "Trusted computers"
+msgstr "Trusty ships"
 
 #: src/ui/mod.rs:823
 #: src/ui/mod.rs:838
@@ -3733,9 +4003,17 @@ msgstr "Type"
 msgid "Type DOSBox's own cycles setting (\"fixed 3000\", \"auto 8000 limit 50000\", \"max\")"
 msgstr "Type DOSBox's own cycles settin' (\"fixed 3000\", \"auto 8000 limit 50000\", \"max\")"
 
+#: src/net/send.rs:195
+msgid "Type the code {name} shows"
+msgstr "Type the code {name} shows"
+
 #: src/ui/windows.rs:1049
 msgid "Type the name of another of DOSBox-X's shaders (its glshaders folder)"
 msgstr "Type the name o' another o' DOSBox-X's shaders (its glshaders folder)"
+
+#: src/ui/network.rs:197
+msgid "Type this code on {name}"
+msgstr "Type this code on {name}"
 
 #: src/settings.rs:328
 msgid "UWP"
@@ -4064,6 +4342,10 @@ msgstr "Waitin' fer Pogue's other jobs to finish"
 msgid "Waiting for another copy of Pogue to finish updating wine-pogue"
 msgstr "Waitin' fer another copy o' Pogue to finish refittin' wine-pogue"
 
+#: src/net/receive.rs:698
+msgid "Waiting for the code to be typed on {name}"
+msgstr "Waitin' fer the code to be typed on {name}"
+
 #: src/iso.rs:685
 #: src/wingames.rs:936
 msgid "Waiting for the installer's programs to finish"
@@ -4076,6 +4358,14 @@ msgstr "Waitin' fer the job afore it"
 #: src/jobs.rs:290
 msgid "Waiting for the jobs before it"
 msgstr "Waitin' fer the jobs afore it"
+
+#: src/net/send.rs:442
+msgid "Waiting for {name} to accept"
+msgstr "Waitin' fer {name} to accept"
+
+#: src/net/receive.rs:776
+msgid "Waiting for {name} to come back"
+msgstr "Waitin' fer {name} to come back"
 
 #: src/ui/dialogs.rs:393
 msgid "Web views for {title}?"
@@ -4315,9 +4605,22 @@ msgstr "a data slot name be letters, digits, dots, dashes and underscores (got '
 msgid "a file entry's allocation descriptors run past it"
 msgstr "a file entry's allocation descriptors run past it"
 
+#: src/net/receive.rs:442
+#: src/net/receive.rs:453
+msgid "a file that can't be put anywhere safe: {file}"
+msgstr "a file that can't be stowed anywhere safe: {file}"
+
 #: src/disc/mod.rs:266
 msgid "a folder's records are too big ({size} bytes)"
 msgstr "a folder's records be too big ({size} bytes)"
+
+#: src/net/receive.rs:467
+msgid "a game that wasn't accepted"
+msgstr "a game that weren't accepted"
+
+#: src/net/receive.rs:481
+msgid "a game that would go among Windows' own files"
+msgstr "a game that would go among Windows' own files"
 
 #: src/iso.rs:526
 msgid "a new package folder"
@@ -4355,6 +4658,20 @@ msgstr "allocation extent descriptors loop"
 #: src/disc/udf.rs:244
 msgid "an allocation extent descriptor runs past its extent"
 msgstr "an allocation extent descriptor runs past its extent"
+
+#: src/net/receive.rs:382
+msgid "an offer of {n} game"
+msgid_plural "an offer of {n} games"
+msgstr[0] "an offer o' {n} game"
+msgstr[1] "an offer o' {n} games"
+
+#: src/net/receive.rs:392
+msgid "an offer that can't be read"
+msgstr "an offer that can't be read"
+
+#: src/net/receive.rs:385
+msgid "an offer this Pogue doesn't understand: update Pogue"
+msgstr "an offer this Pogue don't understand: update Pogue"
 
 #: src/selfinstall.rs:102
 #: src/selfinstall.rs:394
@@ -4395,6 +4712,16 @@ msgstr "by {author}"
 msgid "can't tell where Pogue is"
 msgstr "can't tell where Pogue be moored"
 
+#: src/net/send.rs:162
+#: src/net/send.rs:197
+msgid "cancelled"
+msgstr "belayed"
+
+#: src/net/receive.rs:716
+#: src/net/receive.rs:846
+msgid "cancelled on the other computer"
+msgstr "belayed on the other ship"
+
 #: src/location.rs:37
 msgid "chosen by you"
 msgstr "chosen by ye"
@@ -4422,6 +4749,10 @@ msgstr "could not unpack the package: {e}"
 #: src/uwp.rs:430
 msgid "couldn't add a launcher: {e}"
 msgstr "couldn't add a launcher: {e}"
+
+#: src/bundle.rs:772
+msgid "couldn't back up the saves in {folder}"
+msgstr "couldn't back up the saves in {folder}"
 
 #: src/ui/mod.rs:755
 msgid "couldn't check {what}"
@@ -4644,6 +4975,10 @@ msgstr "hauls in framework packages"
 msgid "e.g. a black screen after the intro; it closes when I press Continue"
 msgstr "e.g. a black screen after the intro; it closes when I press Continue"
 
+#: src/net/send.rs:417
+msgid "files kept arriving wrong"
+msgstr "files kept arrivin' wrong"
+
 #: src/setup.rs:56
 msgid "framework packages"
 msgstr "framework packages"
@@ -4756,6 +5091,14 @@ msgstr "link"
 msgid "metadata block {block} is past the metadata file's end"
 msgstr "metadata block {block} be past the metadata file's end"
 
+#: src/net/receive.rs:865
+msgid "more of {file} than its size"
+msgstr "more o' {file} than its size"
+
+#: src/net/receive.rs:460
+msgid "more was sent ({sent}) than was offered ({offered})"
+msgstr "more were sent ({sent}) than were offered ({offered})"
+
 #: src/deps.rs:34
 msgid "mounts ISO images rather than unpacking them first"
 msgstr "mounts ISO images rather than unpackin' them first"
@@ -4796,6 +5139,10 @@ msgstr "no menu launcher: {e}"
 #: src/uwp.rs:160
 msgid "no message"
 msgstr "no message"
+
+#: src/net/receive.rs:322
+msgid "no one answered"
+msgstr "no soul answered"
 
 #: src/ui/windows.rs:502
 msgid "none of the games could be added"
@@ -4856,6 +5203,10 @@ msgstr "reads games' settings files afore they start"
 msgid "registering {name} in the copy failed (regedit: {s})"
 msgstr "registerin' {name} in the copy failed (regedit: {s})"
 
+#: src/net/receive.rs:473
+msgid "saves that would go outside the game's places"
+msgstr "saves that would go outside the game's places"
+
 #: src/ui/sidebar.rs:259
 msgid "shared"
 msgstr "shared"
@@ -4880,6 +5231,10 @@ msgstr "the app's executable isn't known"
 msgid "the app's package family isn't known"
 msgstr "the app's package family isn't known"
 
+#: src/net/receive.rs:744
+msgid "the connection to {name} kept being cut off"
+msgstr "the line to {name} kept bein' cut"
+
 #: src/selfinstall.rs:400
 msgid "the download doesn't match its checksum"
 msgstr "the download doesn't match its checksum"
@@ -4887,6 +5242,10 @@ msgstr "the download doesn't match its checksum"
 #: src/runtime.rs:451
 msgid "the download of {file} is damaged (its SHA-256 doesn't match the release's): try again"
 msgstr "the download o' {file} be damaged (its SHA-256 doesn't match the release's): try again"
+
+#: src/net/receive.rs:587
+msgid "the file to go on with isn't as far as that: {file}"
+msgstr "the file to go on with ain't as far as that: {file}"
 
 #: src/appx.rs:174
 msgid "the folder it was set up from isn't known"
@@ -4951,6 +5310,11 @@ msgstr "the package's manifest has no identity"
 msgid "the package's manifest names no app"
 msgstr "the package's manifest names no app"
 
+#: src/net/receive.rs:646
+#: src/net/send.rs:226
+msgid "the pairing code was typed wrong three times"
+msgstr "the pairin' code were typed wrong three times"
+
 #: src/selfinstall.rs:389
 #: src/selfinstall.rs:390
 msgid "the release has no binary"
@@ -4969,6 +5333,14 @@ msgstr "the runner's checksum file be unreadable"
 msgid "the shortcut \"{name}\""
 msgstr "the shortcut \"{name}\""
 
+#: src/net/receive.rs:273
+msgid "the transfer is still going"
+msgstr "the haul be still underway"
+
+#: src/net/receive.rs:257
+msgid "the transfer was cancelled"
+msgstr "the haul were belayed"
+
 #: src/iso.rs:325
 msgid "there is no package and no installer program on this disc"
 msgstr "there be no package and no installer program on this disc"
@@ -4976,6 +5348,10 @@ msgstr "there be no package and no installer program on this disc"
 #: src/appx.rs:176
 msgid "there's no AppxManifest.xml in {folder}"
 msgstr "there be no AppxManifest.xml in {folder}"
+
+#: src/net/receive.rs:815
+msgid "there's only {free} free here, and {size} to receive"
+msgstr "there be only {free} free here, and {size} to receive"
 
 #: src/bundle.rs:276
 msgid "there's only {free} free where the bundle goes ({size} of games to pack)"
@@ -4992,6 +5368,10 @@ msgstr "this runner can't list add-ons yet: update it to the newest wine-pogue"
 #: src/util.rs:48
 msgid "today"
 msgstr "today"
+
+#: src/net/receive.rs:432
+msgid "too many files"
+msgstr "too many files"
 
 #: src/disc/udf.rs:211
 msgid "too many indirect entries"
@@ -5219,6 +5599,10 @@ msgstr "{file} can't be opened"
 msgid "{file} changed while being packed"
 msgstr "{file} changed while bein' packed"
 
+#: src/net/send.rs:304
+msgid "{file} changed while it was being sent"
+msgstr "{file} changed while it were bein' sent"
+
 #: src/wingames.rs:1014
 #: src/wingames.rs:1052
 msgid "{file} doesn't exist"
@@ -5391,6 +5775,10 @@ msgstr "{kind}, {size}"
 msgid "{kind}, {size}, into {folder}"
 msgstr "{kind}, {size}, into {folder}"
 
+#: src/ui/network.rs:256
+msgid "{kind}, {size}, with its saves ({saves})"
+msgstr "{kind}, {size}, with its saves ({saves})"
+
 #: src/ui/bundle.rs:87
 msgid "{kind}, {size}: set up here already"
 msgstr "{kind}, {size}: set up here already"
@@ -5429,9 +5817,53 @@ msgstr "{name} (a Windows game, from {how})"
 msgid "{name} (from {how})"
 msgstr "{name} (from {how})"
 
+#: src/ui/network.rs:369
+msgid "{name} accepted. Type the code it shows, so it knows this is your computer."
+msgstr "{name} accepted. Type the code it shows, so it knows this be yer ship."
+
+#: src/net/send.rs:56
+msgid "{name} answered with another key than it announced: not sending"
+msgstr "{name} answered with another key than it announced: not sendin'"
+
+#: src/net/send.rs:48
+msgid "{name} can't be reached"
+msgstr "{name} can't be reached"
+
+#: src/net/send.rs:492
+msgid "{name} can't be reached any more"
+msgstr "{name} can't be reached no more"
+
+#: src/net/receive.rs:619
+#: src/net/receive.rs:627
+#: src/net/receive.rs:805
+#: src/net/receive.rs:929
+msgid "{name} cancelled: {reason}"
+msgstr "{name} belayed: {reason}"
+
+#: src/net/send.rs:213
+msgid "{name} couldn't prove it's the computer the code came from"
+msgstr "{name} couldn't prove it be the ship the code came from"
+
+#: src/net/send.rs:451
+msgid "{name} declined"
+msgstr "{name} turned ye away"
+
+#: src/net/send.rs:451
+#: src/net/send.rs:501
+msgid "{name} declined: {reason}"
+msgstr "{name} turned ye away: {reason}"
+
+#: src/net/receive.rs:786
+msgid "{name} didn't come back"
+msgstr "{name} never came back"
+
 #: src/run_mode.rs:85
 msgid "{name} didn't start"
 msgstr "{name} didn't set sail"
+
+#: src/net/send.rs:66
+msgid "{name} has a Pogue too old or too new to receive from this one: update both"
+msgstr "{name} has a Pogue too old or too new to receive from this one: update both"
 
 #: src/uwp.rs:522
 #: src/uwp.rs:761
@@ -5449,6 +5881,10 @@ msgstr "{name} be a framework package (a runtime apps depend on), not an app: im
 #: src/ui/mod.rs:1863
 msgid "{name} is at version {slot}"
 msgstr "{name} be at version {slot}"
+
+#: src/net/receive.rs:299
+msgid "{name} is busy: try again in a minute"
+msgstr "{name} be busy: try again in a minute"
 
 #: src/uwp.rs:663
 msgid "{name} is not set up"
@@ -5474,6 +5910,18 @@ msgstr "{name} isn't somethin' Pogue installs: drop a package file (.appx, .msix
 msgid "{name} needs the framework package {n} (version {v} or later), which isn't imported: copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it"
 msgstr "{name} needs the framework package {n} (version {v} or later), which isn't imported: copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it"
 
+#: src/ui/network.rs:93
+msgid "{name} took back its offer."
+msgstr "{name} took back its offer."
+
+#: src/ui/network.rs:213
+msgid "{name} wants to send you games."
+msgstr "{name} wants to send ye games."
+
+#: src/ui/network.rs:211
+msgid "{name} wants to send you saves for games you have."
+msgstr "{name} wants to send ye saves fer games ye have."
+
 #: src/ui/mod.rs:1442
 msgid "{name} {slot} stays as it was: {e}"
 msgstr "{name} {slot} stays as it was: {e}"
@@ -5485,6 +5933,14 @@ msgstr "{name} {version} (from {how})"
 #: src/ui/dialogs.rs:511
 msgid "{name} {version} — another version of {title}"
 msgstr "{name} {version} — another version o' {title}"
+
+#: src/net/send.rs:429
+msgid "{name}'s Pogue can't take saves on their own: update it"
+msgstr "{name}'s Pogue can't take saves on their own: update it"
+
+#: src/net/receive.rs:244
+msgid "{name}'s Pogue is too new for this one: update Pogue"
+msgstr "{name}'s Pogue be too new fer this one: update Pogue"
 
 #: src/ui/mod.rs:1765
 msgid "{name}: {message}"
@@ -5526,11 +5982,23 @@ msgid_plural "{n} files copied"
 msgstr[0] "{n} file copied"
 msgstr[1] "{n} files copied"
 
+#: src/net/receive.rs:918
+msgid "{n} file didn't arrive right"
+msgid_plural "{n} files didn't arrive right"
+msgstr[0] "{n} file didn't arrive right"
+msgstr[1] "{n} files didn't arrive right"
+
 #: src/ui/mod.rs:2107
 msgid "{n} found"
 msgid_plural "{n} found"
 msgstr[0] "{n} found"
 msgstr[1] "{n} found"
+
+#: src/ui/network.rs:402
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} game"
+msgstr[1] "{n} games"
 
 #: src/ui/windows.rs:503
 msgid "{n} game is in the library: {games}"
@@ -5577,6 +6045,11 @@ msgstr "{other} be usin' the CD drive: close it first"
 #: src/ui/mod.rs:1818
 msgid "{path} doesn't exist."
 msgstr "{path} doesn't exist."
+
+#: src/bundle.rs:691
+#: src/net/receive.rs:571
+msgid "{path}: a folder is in the way"
+msgstr "{path}: a folder be in the way"
 
 #: src/ui/dialogs.rs:1146
 #: src/ui/dialogs.rs:1152
@@ -5741,6 +6214,10 @@ msgstr "{title} isn't a Windows installation"
 #: src/bundle.rs:206
 msgid "{title} isn't set up any more"
 msgstr "{title} isn't set up any more"
+
+#: src/bundle.rs:872
+msgid "{title} isn't set up here any more"
+msgstr "{title} ain't set up here no more"
 
 #: src/bundle.rs:542
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"

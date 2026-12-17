@@ -31,6 +31,7 @@ mod crash_report;
 mod links;
 mod lnk;
 mod migrate;
+mod net;
 mod others;
 mod padkeys;
 mod paths;
@@ -39,6 +40,7 @@ mod play;
 mod procs;
 mod run_mode;
 mod runtime;
+mod saves;
 mod selfinstall;
 mod settings;
 mod setup;
@@ -482,6 +484,10 @@ fn main() {
                 jobs.queue(setup::JOB_TITLE, move |ctx| setup::fetch_frameworks(ctx, &rt));
                 std::process::exit(job_in_terminal(jobs));
             }
+            #[cfg(debug_assertions)]
+            "--net-test-receive" => std::process::exit(net::cli::receive(&args.by_ref().collect::<Vec<_>>())),
+            #[cfg(debug_assertions)]
+            "--net-test-send" => std::process::exit(net::cli::send(&args.by_ref().collect::<Vec<_>>())),
             "--export" => {
                 let rest: Vec<String> = args.by_ref().collect();
                 let (flags, pos): (Vec<&String>, Vec<&String>) = rest.iter().partition(|a| a.starts_with("--"));

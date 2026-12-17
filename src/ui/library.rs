@@ -413,7 +413,16 @@ impl Gui {
                 ui.label(egui::RichText::new(tn!(ids.len(), "{n} game picked", "{n} games picked")).strong());
                 if ui.button(t!("Export as a .pogue bundle…")).on_hover_text(t!("One file with these games, their pictures and settings, \
                                           to add them to Pogue on another computer")).clicked() {
-                    self.ask_bundle_file(ids);
+                    self.ask_bundle_file(ids.clone());
+                    ui.close_menu();
+                }
+                if ui.button(t!("Send to another Pogue…")).on_hover_text(t!("These games, their pictures and settings, to Pogue on another \
+                                          computer on this network")).clicked() {
+                    self.ask_send(ids.clone(), false);
+                    ui.close_menu();
+                }
+                if ui.button(t!("Send saves to another Pogue…")).clicked() {
+                    self.ask_send(ids, true);
                     ui.close_menu();
                 }
                 if ui.button(t!("Clear the picks")).clicked() {

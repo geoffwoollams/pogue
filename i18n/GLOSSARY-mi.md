@@ -84,7 +84,7 @@ One convention, the one Māori software (MS, G) uses:
   - Never "te {title}".
 - {folder}, {file}, {prefix}, {path} (paths) get a head noun so the particle is natural:
   "te kōpaki {folder}", "te kōnae {file}", "te kuhimua {prefix}". After i/ki: "ki te kōpaki {folder}".
-- {n} counts: number before the noun, as Māori UI counters do ("{n} kēmu"), or "e {n} ngā kēmu" in a sentence.
+- {n} counts: alone, number before the noun, as Māori UI counters do ("{n} kēmu"); in a sentence, "te kēmu ({n})" for one and "ngā kēmu e {n}" for more (msgstr[0] / msgstr[1]), as the file does throughout.
 - {e}, {error}, {why} (an error text) after a colon, as in English.
 - Units stay: B, KB, MB, GB, TB, km, m. Time: hāora (hour), meneti (minute), rā (day).
 
@@ -329,3 +329,16 @@ One convention, the one Māori software (MS, G) uses:
 | "or" (alone, between two key pictures) | rānei | — | own: "rānei" normally follows the last choice; alone it is the shortest divider. **[check]** |
 | CPU / card model names | kept | — | 486 DX2, Pentium MMX, S3 Trio64, Tseng ET4000, Sound Blaster 16, plug and play, VGA, VESA, MHz: kept as printed; "Standard VGA" → "VGA paerewa". |
 | descriptor (UDF) | whakaahuatanga (descriptor) | — | own: TA whakaahuatanga = description; only in disc-reading errors, English kept in brackets. Pass 1's kaiwhakaahua is TA's "photographer". **[check]** |
+| trust (a computer) | whakawhirinaki (whakawhirinakitia) | whirinaki | TA "whakawhirinaki" to trust, rely on; the passive for the checkbox and "kua whakawhirinakitia" for a trusted computer ("Ngā rorohiko kua whakawhirinakitia"). |
+| accept / decline (an offer) | whakaae (whakaaetia) / Whakakāhore | — | TA "whakaae" agree, accept (already in the file); TA "whakakāhore" refuse, reject, say no, for the Decline button. |
+| offer (n / v) | tāpaetanga / tāpae (tāpaetia) | — | TA "tāpae" to present, offer; regular -tanga noun. "Kua unuhia e {name} tāna tāpaetanga" (TA "unu" withdraw) = took back its offer. |
+| pair (two computers, with a code) | hono (Hono ki a {name}) | tūhono | own: TA "hono" join, connect; the pairing code = te waehere hono. Kept apart from tūhono, used for a network connection (E tūhono ana ki a {name} = Connecting to). **[check]** |
+| code (pairing, six digits) | waehere | — | TTW "waehere" code (already in the file for program code and exit codes). |
+| type (a code) | patopato (patopatohia) | — | as "Rapu (patopato, ...)" in the file; TA "pato" to tap, type. |
+| transfer (n) | whakawhitinga | — | TA "whakawhiti" exchange, transfer; regular -nga noun. |
+| receive | whiwhi | — | TA "whiwhi" to get, receive (already in the file: "Te whiwhi i ngā mea ka tiria mai"). "E whiwhi ana i ngā mea mai i a {name}" = Receiving from {name}. |
+| ID (this Pogue's, a key's fingerprint) | ID | — | kept, as the file's "ID Store". |
+| back up (saves) | pupuri i tētahi tārua | — | own: keep a copy; TA "tārua" copy. No backup noun needed in these strings. **[check]** |
+| the other computer | te rorohiko kē | tērā atu rorohiko | kē = other, different. |
+| try, attempt (n: "{n} tries left") | nganatanga | ngana (verb only) | TA "nganatanga" attempt, effort, the noun of ngana; "e toe ana ngā nganatanga e {n}". The button "Try again" stays the verb, Ngana anō. |
+| received from {name} | i tukuna mai e {name} | nā {name} | "Kua tae mai te kēmu ({n}) i tukuna mai e {name}" (arrived, sent by {name}), as "ngā mea i tukuna mai e {name}"; nā {name} reads as "because of / belonging to {name}". |
