@@ -44,7 +44,7 @@ pub fn before_run(settings: &Settings, rt: &Runtime, title: &str) -> bool {
     let title = title.to_string();
     let opts = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title(format!("Updating before {title} starts"))
+            .with_title(t!("Updating before {title} starts", title))
             .with_app_id(selfinstall::APP_ID)
             .with_inner_size([520.0, 190.0])
             .with_resizable(false)
@@ -52,35 +52,36 @@ pub fn before_run(settings: &Settings, rt: &Runtime, title: &str) -> bool {
         ..Default::default()
     };
     let _ = eframe::run_native("Pogue", opts, Box::new(move |cc| {
+        crate::ui::fonts::language_changed(&cc.egui_ctx);
         let c = cc.egui_ctx.clone();
         let mut jobs = Jobs::new(Arc::new(move || c.request_repaint()));
         if waiting {
-            jobs.queue("Waiting for Pogue to finish updating wine-pogue", |ctx| {
-                ctx.step("Another copy of Pogue is updating wine-pogue");
+            jobs.queue(t!("Waiting for Pogue to finish updating wine-pogue"), |ctx| {
+                ctx.step(t!("Another copy of Pogue is updating wine-pogue"));
                 while runtime::update_in_progress().is_some() {
                     std::thread::sleep(std::time::Duration::from_secs(1));
                 }
-                Ok("Done".into())
+                Ok(t!("Done").into())
             });
         }
         if let Some((rel, kinds)) = rt_rel {
-            jobs.queue(format!("Updating wine-pogue to {}", rel.tag_name), move |ctx| {
+            jobs.queue(t!("Updating wine-pogue to {tag}", tag = rel.tag_name), move |ctx| {
                 for k in kinds {
                     runtime::install(ctx, k, &rel)?;
                 }
                 if paths::managed_runtime().exists() {
                     runtime::remove_old_managed(ctx)?;
                 }
-                Ok("Updated".into())
+                Ok(t!("Updated").into())
             });
         }
         if let Some(rel) = self_rel {
             let r3 = r2.clone();
-            jobs.queue(format!("Updating Pogue to {}", rel.tag_name), move |ctx| {
-                ctx.step("Downloading");
+            jobs.queue(t!("Updating Pogue to {tag}", tag = rel.tag_name), move |ctx| {
+                ctx.step(t!("Downloading"));
                 selfinstall::apply_update(&rel, |p| ctx.progress(p))?;
                 r3.store(true, Ordering::SeqCst);
-                Ok("Updated".into())
+                Ok(t!("Updated").into())
             });
         }
         Ok(Box::new(UpdateWindow { jobs, title }))
@@ -98,7 +99,7 @@ impl eframe::App for UpdateWindow {
         let _ = self.jobs.poll();
         egui::CentralPanel::default().show(ctx, |ui| {
             ui.add_space(6.0);
-            ui.heading(format!("Updating before {} starts", self.title));
+            ui.heading(t!("Updating before {title} starts", title = self.title));
             let job = self.jobs.current().cloned().or_else(|| self.jobs.list.last().cloned());
             if let Some(j) = job {
                 ui.label(egui::RichText::new(&j.title).strong());
@@ -111,7 +112,7 @@ impl eframe::App for UpdateWindow {
             }
             let failed: Vec<String> = self.jobs.list.iter().filter_map(|j| match &j.state { JobState::Failed(e) => Some(e.clone()), _ => None }).collect();
             for e in &failed {
-                ui.colored_label(egui::Color32::from_rgb(200, 60, 60), format!("{e} (the game starts anyway)"));
+                ui.colored_label(egui::Color32::from_rgb(200, 60, 60), t!("{error} (the game starts anyway)", error = e));
             }
         });
         if !self.jobs.busy() {

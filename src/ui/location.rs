@@ -74,16 +74,16 @@ impl Gui {
                         Ok(_) => {}
                         Err(e) => {
                             eprintln!("location: {e}");
-                            self.location.error = Some(format!("Pogue couldn't find your location: {e}"));
+                            self.location.error = Some(t!("Pogue couldn't find your location: {e}", e));
                         }
                     }
                 }
                 Msg::Found(r) => {
                     self.location.searching = false;
                     match r {
-                        Ok(v) if v.is_empty() => self.location.error = Some("No place of that name was found.".into()),
+                        Ok(v) if v.is_empty() => self.location.error = Some(t!("No place of that name was found.").into()),
                         Ok(v) => self.location.results = v,
-                        Err(e) => self.location.error = Some(format!("The search didn't work: {e}")),
+                        Err(e) => self.location.error = Some(t!("The search didn't work: {e}", e)),
                     }
                 }
             }
@@ -108,31 +108,31 @@ impl Gui {
 
     /// Settings > General > Location.
     pub(super) fn location_settings(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new("Location").bold());
+        ui.label(RichText::new(t!("Location")).bold());
         match &self.settings.location {
             Some(l) => {
-                ui.label(format!("Games that ask where you are get {}", l.name));
+                ui.label(t!("Games that ask where you are get {place}", place = l.name));
                 ui.dim(format!("{:.4}, {:.4}, {}", l.lat, l.lon, l.how()));
             }
             None if self.location.detecting => {
-                ui.label("Finding your location…");
+                ui.label(t!("Finding your location…"));
             }
             None => {
-                ui.label("None: games are told location is turned off.");
+                ui.label(t!("None: games are told location is turned off."));
             }
         }
         ui.horizontal(|ui| {
-            let find = ui.add_enabled(!self.location.detecting, egui::Button::new("Find my location"))
-                .on_hover_text("Asks your desktop's location service, or else beaconDB, from the Wi-Fi networks around \
-                                (or your internet address)");
+            let find = ui.add_enabled(!self.location.detecting, egui::Button::new(t!("Find my location")))
+                .on_hover_text(t!("Asks your desktop's location service, or else beaconDB, from the Wi-Fi networks around \
+                                (or your internet address)"));
             if find.clicked() {
                 self.location_detect(false);
             }
             if self.location.detecting {
                 ui.spinner();
             }
-            let clear = ui.add_enabled(self.settings.location.is_some(), egui::Button::new("Clear"))
-                .on_hover_text("Games are told location is turned off, and Pogue doesn't look for it again");
+            let clear = ui.add_enabled(self.settings.location.is_some(), egui::Button::new(t!("Clear")))
+                .on_hover_text(t!("Games are told location is turned off, and Pogue doesn't look for it again"));
             if clear.clicked() {
                 self.settings.location = None;
                 self.settings.location_cleared = true;
@@ -141,10 +141,10 @@ impl Gui {
         });
         ui.horizontal(|ui| {
             let r = ui.add(egui::TextEdit::singleline(&mut self.location.query).desired_width(260.0)
-                .hint_text("Or choose a town or city").roomy());
+                .hint_text(t!("Or choose a town or city")).roomy());
             super::text_nav(ui, &r, &self.location.query);
             let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-            let search = ui.add_enabled(!self.location.searching && !self.location.query.trim().is_empty(), egui::Button::new("Search"));
+            let search = ui.add_enabled(!self.location.searching && !self.location.query.trim().is_empty(), egui::Button::new(t!("Search")));
             if enter || search.clicked() {
                 self.location_search();
             }
@@ -169,8 +169,8 @@ impl Gui {
         if let Some(e) = &self.location.error {
             ui.colored_label(ui.visuals().warn_fg_color, e);
         }
-        ui.dim("Found when Pogue starts while there is none: by your desktop's location service, or else by beaconDB from the \
+        ui.dim(t!("Found when Pogue starts while there is none: by your desktop's location service, or else by beaconDB from the \
                 Wi-Fi networks around (or your internet address, which is less precise). Place names and the search come from \
-                OpenStreetMap. Used from each game's next start.");
+                OpenStreetMap. Used from each game's next start."));
     }
 }

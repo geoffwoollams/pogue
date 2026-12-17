@@ -7,6 +7,10 @@
 //! game's process group and the prefix's wineserver, then records the time; a game that hasn't closed after
 //! STOP_GRACE is killed from the marker (process group, wineserver -k, the --run process) and recorded as stopped.
 //! A marker whose process is gone, or isn't a Pogue --run process any more (a pid used again), is removed.
+//!
+//! A whole Windows booted in DOSBox-X (guestos.rs) is never killed by Stop: its disk could be damaged. Its marker says
+//! so (`os=1`); Stop asks Windows to shut down (the --run process tells winevdm, again at each Stop), and the marker
+//! says since when (`stopping=`). Once it has had SHUTDOWN_GRACE, the library offers Force quit (force_stop).
 use crate::apps::App;
 use crate::runtime::Runtime;
 use crate::{paths, util};
@@ -75,6 +79,8 @@ fn alive(pid: i32) -> bool {
 
 /// How long Stop lets a game close by itself before killing it.
 pub const STOP_GRACE: std::time::Duration = std::time::Duration::from_secs(10);
+/// How long a booted Windows has to shut down before Force quit is offered.
+pub const SHUTDOWN_GRACE: u64 = 30;
 
 /// A running marker: the --run process, when it started, and what to kill if it doesn't stop.
 #[derive(Default, Clone, Debug, PartialEq)]
@@ -84,6 +90,10 @@ pub struct Marker {
     pub pgid: i32,
     pub prefix: Option<PathBuf>,
     pub wineserver: Option<PathBuf>,
+    /// A whole Windows booted in DOSBox-X: Stop asks it to shut down, and never kills it.
+    pub os: bool,
+    /// When it was asked to shut down (seconds since 1970), 0 before.
+    pub stopping: u64,
 }
 
 impl Marker {
@@ -97,6 +107,8 @@ impl Marker {
                 Some(("pgid", v)) => m.pgid = v.trim().parse().unwrap_or(0),
                 Some(("prefix", v)) if !v.is_empty() => m.prefix = Some(PathBuf::from(v)),
                 Some(("wineserver", v)) if !v.is_empty() => m.wineserver = Some(PathBuf::from(v)),
+                Some(("os", v)) => m.os = v.trim() == "1",
+                Some(("stopping", v)) => m.stopping = v.trim().parse().unwrap_or(0),
                 Some(_) => {}
                 None => m.pid = line.parse().ok()?,
             }
@@ -111,6 +123,12 @@ impl Marker {
         }
         if let Some(w) = &self.wineserver {
             t += &format!("wineserver={}\n", w.display());
+        }
+        if self.os {
+            t += "os=1\n";
+        }
+        if self.stopping > 0 {
+            t += &format!("stopping={}\n", self.stopping);
         }
         t
     }
@@ -175,10 +193,54 @@ pub fn focus(key: &str) -> bool {
                              std::time::Duration::from_secs(2))
 }
 
-/// Ask a running game to stop; if it hasn't after STOP_GRACE, kill it (from a thread: Stop doesn't wait).
+/// Ask a running game to stop; if it hasn't after STOP_GRACE, kill it (from a thread: Stop doesn't wait). A booted
+/// Windows is asked to shut down, and left to.
 pub fn stop(key: &str) {
+    if let Some(pid) = running(key).filter(|_| read_marker(key).is_some_and(|m| m.os)) {
+        unsafe { libc::kill(pid, libc::SIGTERM) };
+        return;
+    }
     let key = key.to_string();
     std::thread::spawn(move || { stop_and_wait(&key); });
+}
+
+/// A booted Windows asked to shut down: since when (seconds since 1970).
+pub fn shutdown_since(key: &str) -> Option<u64> {
+    running(key)?;
+    read_marker(key).filter(|m| m.os && m.stopping > 0).map(|m| m.stopping)
+}
+
+/// What a running game's Stop button does now: stop it, (a booted Windows) shut it down again while it does, or offer
+/// Force quit once it has had SHUTDOWN_GRACE.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StopState {
+    Stop,
+    ShuttingDown,
+    ForceQuit,
+}
+
+pub fn stop_state(key: &str) -> StopState {
+    match shutdown_since(key) {
+        None => StopState::Stop,
+        Some(t) if util::now().saturating_sub(t) >= SHUTDOWN_GRACE => StopState::ForceQuit,
+        Some(_) => StopState::ShuttingDown,
+    }
+}
+
+/// Force quit, from a thread: a booted Windows that didn't shut down, ended as a game that didn't stop is.
+pub fn force_quit(key: &str) {
+    let key = key.to_string();
+    std::thread::spawn(move || {
+        // winevdm ends DOSBox-X itself first; killed if it hasn't after a few seconds
+        let _ = std::fs::write(crate::wingames::stop_file(&key), "force");
+        let until = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while std::time::Instant::now() < until && running(&key).is_some() {
+            std::thread::sleep(std::time::Duration::from_millis(250));
+        }
+        if running(&key).is_some() {
+            force_stop(&key);
+        }
+    });
 }
 
 /// The Wine a running game uses (beside its wineserver) when it has wine-pogue's in-game menu (pogueoverlay), and its
@@ -224,6 +286,10 @@ pub fn overlay_env(title: &str, logo: Option<&std::path::Path>) -> Vec<(&'static
     if let Some(logo) = logo.filter(|p| p.is_file()) {
         vars.push(("WINE_OVERLAY_LOGO", logo.to_string_lossy().to_string()));
     }
+    // Reduce motion: the menu doesn't slide in and out, and its stripes stay still
+    if crate::settings::Settings::load().reduce_motion {
+        vars.push(("WINE_OVERLAY_MOTION", "0".to_string()));
+    }
     vars.retain(|(k, _)| std::env::var_os(k).is_none());
     vars
 }
@@ -233,6 +299,14 @@ pub fn overlay_env(title: &str, logo: Option<&std::path::Path>) -> Vec<(&'static
 pub fn stop_and_wait(key: &str) -> bool {
     let Some(pid) = running(key) else { return false };
     unsafe { libc::kill(pid, libc::SIGTERM) };
+    // a booted Windows: waited for while it shuts down, never killed
+    if read_marker(key).is_some_and(|m| m.os) {
+        let until = std::time::Instant::now() + std::time::Duration::from_secs(120);
+        while std::time::Instant::now() < until && running(key) == Some(pid) {
+            std::thread::sleep(std::time::Duration::from_millis(250));
+        }
+        return true;
+    }
     let until = std::time::Instant::now() + STOP_GRACE;
     while std::time::Instant::now() < until {
         if running(key) != Some(pid) {
@@ -281,7 +355,7 @@ pub fn force_stop(key: &str) {
 /// fullscreen): its settings file leaves WINE_CORE_WINDOWED unset when UWP_GUI_FULLSCREEN=1 (apps.rs).
 pub fn start(app: &App, fullscreen: bool) -> Result<(), String> {
     // exe_path: Pogue's file may have been replaced (an update, a new build) since it started
-    let exe = crate::selfinstall::exe_path().ok_or("couldn't find Pogue's own program file")?;
+    let exe = crate::selfinstall::exe_path().ok_or_else(|| t!("couldn't find Pogue's own program file").to_string())?;
     let mut cmd = Command::new(exe);
     if fullscreen {
         cmd.env(FULLSCREEN_VAR, "1");
@@ -296,7 +370,7 @@ pub fn start(app: &App, fullscreen: bool) -> Result<(), String> {
         .process_group(0)
         .spawn()
         .map_or_else(Err, |c| util::reap(Ok(c)))
-        .map_err(|e| format!("couldn't start {}: {e}", app.title()))
+        .map_err(|e| t!("couldn't start {title}: {e}", title = app.title(), e))
 }
 
 use std::os::unix::process::CommandExt;
@@ -304,8 +378,15 @@ use std::os::unix::process::CommandExt;
 pub const FULLSCREEN_VAR: &str = "UWP_GUI_FULLSCREEN";
 
 static STOP: AtomicBool = AtomicBool::new(false);
+static STOPS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
 extern "C" fn on_term(_: libc::c_int) {
     STOP.store(true, Ordering::SeqCst);
+    STOPS.fetch_add(1, Ordering::SeqCst);
+}
+
+/// How many times Stop was asked for (each one asks a booted Windows to shut down again).
+pub fn stop_count() -> u32 {
+    STOPS.load(Ordering::SeqCst)
 }
 
 pub struct Outcome {
@@ -330,7 +411,7 @@ pub fn begin(key: &str, title: &str) -> Result<Session, Outcome> {
     let _ = std::fs::create_dir_all(paths::play_dir());
     if let Some(pid) = running(key) {
         return Err(Outcome { exit: 1, seconds: 0, stopped: false, log: None, crash: None,
-                             error: Some(format!("{title} is already running (process {pid})")) });
+                             error: Some(t!("{title} is already running (process {pid})", title, pid)) });
     }
     let start = util::now();
     let marker = Marker { pid: std::process::id() as i32, start, ..Default::default() };
@@ -357,7 +438,7 @@ impl Session {
     /// Wine (or the launcher) is started, in process group `pgid`: what Stop kills if the game doesn't close.
     pub fn started(&self, pgid: i32, prefix: Option<&std::path::Path>, wineserver: Option<PathBuf>) {
         let m = Marker { pid: std::process::id() as i32, start: self.start, pgid,
-                         prefix: prefix.map(|p| p.to_path_buf()), wineserver };
+                         prefix: prefix.map(|p| p.to_path_buf()), wineserver, ..Default::default() };
         let _ = util::write_atomic(&marker_path(&self.key), m.text().as_bytes());
         // the game's window to the front as soon as it is there: a full-screen game that starts while the library has
         // the focus can stay behind the desktop's panel (KDE keeps a full-screen window above it only while it is
@@ -370,6 +451,23 @@ impl Session {
                 crate::focus::focus_game(&crate::focus::Game { pgid, prefix: prefix.as_deref() }, &others,
                                          std::time::Duration::from_secs(30));
             });
+        }
+    }
+
+    /// A booted Windows is started (winevdm, in process group `pgid`): Stop asks it to shut down rather than kill it.
+    pub fn started_os(&self, pgid: i32, prefix: &std::path::Path, wineserver: PathBuf) {
+        self.started(pgid, Some(prefix), Some(wineserver));
+        if let Some(mut m) = read_marker(&self.key) {
+            m.os = true;
+            let _ = util::write_atomic(&marker_path(&self.key), m.text().as_bytes());
+        }
+    }
+
+    /// The booted Windows was asked to shut down: the marker says since when (the first time).
+    pub fn shutting_down(&self) {
+        if let Some(mut m) = read_marker(&self.key).filter(|m| m.stopping == 0) {
+            m.stopping = util::now();
+            let _ = util::write_atomic(&marker_path(&self.key), m.text().as_bytes());
         }
     }
 
@@ -462,7 +560,7 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
     let Prepared { mut cmd, log } = prepared;
     let mut child = match cmd.spawn() {
         Ok(c) => c,
-        Err(e) => return session.failed(127, format!("couldn't start Wine: {e}"), Some(log)),
+        Err(e) => return session.failed(127, t!("couldn't start Wine: {e}", e), Some(log)),
     };
     let pgid = child.id() as i32;
     session.started(pgid, Some(&app.prefix), Some(rt.wine_bin().join("wineserver")));
@@ -542,24 +640,24 @@ fn is_x86(app: &App) -> bool {
 /// user's settings file), the log.
 fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, String> {
     if !rt.installed() {
-        return Err("wine-pogue isn't installed: open Pogue once, it downloads the runner".into());
+        return Err(t!("wine-pogue isn't installed: open Pogue once, it downloads the runner").into());
     }
     rt.stage_dev_quietly()?;
     if !rt.wine().is_file() {
-        return Err(format!("no Wine in {}", rt.root.display()));
+        return Err(t!("no Wine in {folder}", folder = rt.root.display()));
     }
     if !app.app_dir.is_dir() {
-        return Err(format!("{} is not set up in {}", app.name, app.prefix.display()));
+        return Err(t!("{name} is not set up in {folder}", name = app.name, folder = app.prefix.display()));
     }
     if is_x86(app) && !rt.has_32bit() {
-        return Err(format!("{} is a 32-bit game and the 64-bit-only runner can't run it: download the standard runner in Settings", app.title()));
+        return Err(t!("{title} is a 32-bit game and the 64-bit-only runner can't run it: download the standard runner in Settings", title = app.title()));
     }
     let (_, exe) = crate::uwp::package_info(rt, &app.app_dir)?;
     // the program chosen in the game's Options instead of the manifest's
     let exe = match crate::apps::AppOptions::load_with_defaults(&app.settings_file, false, false).exe {
         Some(e) => {
             if !util::find_case_insensitive(&app.app_dir, &e).is_some_and(|p| p.is_file()) {
-                return Err(format!("{e}, chosen in {}'s Options to start instead of {exe}, isn't in its package any more", app.title()));
+                return Err(t!("{program}, chosen in {title}'s Options to start instead of {exe}, isn't in its package any more", program = e, title = app.title(), exe));
             }
             e
         }
@@ -607,9 +705,9 @@ fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, Stri
         .args(["-c", r#"PREFIX="$1"; { eval "$2"; } </dev/null >&2; if [ -f "$3" ]; then source "$3" </dev/null >&2; fi; env -0"#, "bash"])
         .arg(&app.prefix).arg(&conf).arg(&app.settings_file)
         .stdin(Stdio::null()).stderr(Stdio::piped()).output()
-        .map_err(|e| format!("couldn't run bash: {e}"))?;
+        .map_err(|e| t!("couldn't run bash: {e}", e))?;
     if !out.status.success() {
-        return Err(format!("{} has an error: {}", app.settings_file.display(), String::from_utf8_lossy(&out.stderr).trim()));
+        return Err(t!("{file} has an error: {e}", file = app.settings_file.display(), e = String::from_utf8_lossy(&out.stderr).trim()));
     }
     let mut vars: Vec<(String, String)> = out.stdout.split(|b| *b == 0)
         .filter_map(|kv| { let s = String::from_utf8_lossy(kv); s.split_once('=').map(|(k, v)| (k.to_string(), v.to_string())) })
@@ -727,7 +825,10 @@ mod tests {
     #[test]
     fn marker_formats() {
         assert_eq!(Marker::parse("1234\n"), Some(Marker { pid: 1234, ..Default::default() }));
-        let m = Marker { pid: 42, start: 1700000000, pgid: 43, prefix: Some("/p/x".into()), wineserver: Some("/w/wineserver".into()) };
+        let m = Marker { pid: 42, start: 1700000000, pgid: 43, prefix: Some("/p/x".into()), wineserver: Some("/w/wineserver".into()), ..Default::default() };
+        assert_eq!(Marker::parse(&m.text()), Some(m));
+        // a booted Windows, shutting down
+        let m = Marker { pid: 42, start: 1700000000, pgid: 43, os: true, stopping: 1700000100, ..Default::default() };
         assert_eq!(Marker::parse(&m.text()), Some(m));
         assert_eq!(Marker::parse("pid=0\n"), None);
         assert_eq!(Marker::parse(""), None);

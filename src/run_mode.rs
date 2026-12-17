@@ -46,7 +46,7 @@ fn run_other(id: &str, from_gui: bool) -> i32 {
     let settings = Settings::load();
     let Some(game) = crate::others::find(id) else {
         if !from_gui {
-            show_error(format!("{id} isn't installed"), "It may have been uninstalled. Open Pogue to see what is.".into(), None, None, None);
+            show_error(t!("{game} isn't installed", game = id), t!("It may have been uninstalled. Open Pogue to see what is.").into(), None, None, None);
         }
         return 1;
     };
@@ -65,8 +65,9 @@ fn run_other(id: &str, from_gui: bool) -> i32 {
     };
     let failed = !o.stopped && (o.error.is_some() || (o.exit != 0 && o.seconds < 20));
     if failed && !from_gui {
-        let what = o.error.clone().unwrap_or_else(|| format!("{} stopped after {} seconds with exit status {}.", game.title, o.seconds, o.exit));
-        show_error(format!("{} didn't run", game.title), what, o.log, o.crash, None);
+        let what = o.error.clone().unwrap_or_else(|| tn!(o.seconds, "{title} stopped after {n} second with exit status {status}.",
+            "{title} stopped after {n} seconds with exit status {status}.", title = game.title, status = o.exit));
+        show_error(t!("{title} didn't run", title = game.title), what, o.log, o.crash, None);
     }
     o.exit
 }
@@ -81,7 +82,7 @@ pub fn open_with_wine(file: &std::path::Path, args: Vec<String>) -> i32 {
     match crate::wingames::open_with_wine(&rt, file, &args) {
         Ok(()) => 0,
         Err(e) => {
-            show_error(format!("{name} didn't start"), e, None, None, None);
+            show_error(t!("{name} didn't start", name), e, None, None, None);
             1
         }
     }
@@ -106,14 +107,14 @@ pub fn main(pkg: &str, from_gui: bool, open: Option<String>) -> i32 {
     let rt = quick_app(pkg).map(|a| play::runner_for(&settings, &a)).unwrap_or_else(|| Runtime::current(&settings));
     if !rt.installed() {
         if !from_gui {
-            show_error("wine-pogue isn't installed".into(),
-                       "Open Pogue once: it downloads the wine-pogue runner, then games start from here.".into(), None, None, None);
+            show_error(t!("wine-pogue isn't installed").into(),
+                       t!("Open Pogue once: it downloads the wine-pogue runner, then games start from here.").into(), None, None, None);
         }
         return 1;
     }
     let Some(app) = quick_app(pkg) else {
         if !from_gui {
-            show_error(format!("{pkg} isn't set up"), "It may have been removed. Open Pogue to install it again.".into(), None, None, None);
+            show_error(t!("{game} isn't set up", game = pkg), t!("It may have been removed. Open Pogue to install it again.").into(), None, None, None);
         }
         return 1;
     };
@@ -121,15 +122,16 @@ pub fn main(pkg: &str, from_gui: bool, open: Option<String>) -> i32 {
     let failed = !o.stopped && (o.crash.is_some() || o.error.is_some() || (o.exit != 0 && o.seconds < 20));
     if failed && !from_gui {
         let what = if o.crash.is_some() {
-            format!("{} crashed. The backtrace and log below help when reporting it.", app.title())
+            t!("{title} crashed. The backtrace and log below help when reporting it.", title = app.title())
         } else if let Some(e) = &o.error {
             e.clone()
         } else {
-            format!("{} stopped after {} seconds with exit status {}.", app.title(), o.seconds, o.exit)
+            tn!(o.seconds, "{title} stopped after {n} second with exit status {status}.",
+                "{title} stopped after {n} seconds with exit status {status}.", title = app.title(), status = o.exit)
         };
         // the report "Submit Crash Report" sends: any failed run with a log, not only one with a backtrace
         let report = o.log.as_ref().map(|l| (app.clone(), rt.wine_version().unwrap_or_else(|| "?".into()), l.clone()));
-        show_error(format!("{} didn't run", app.title()), what, o.log, o.crash, report);
+        show_error(t!("{title} didn't run", title = app.title()), what, o.log, o.crash, report);
     }
     o.exit
 }
@@ -184,34 +186,34 @@ impl eframe::App for ErrorWindow {
             ui.add_space(8.0);
             ui.horizontal(|ui| {
                 if let Some(l) = &self.log {
-                    if ui.button("Open the log").clicked() {
+                    if ui.button(t!("Open the log")).clicked() {
                         crate::util::open_path(l);
                     }
                 }
                 if let Some(c) = &self.crash {
-                    if ui.button("Open the backtrace").clicked() {
+                    if ui.button(t!("Open the backtrace")).clicked() {
                         crate::util::open_path(c);
                     }
                 }
                 if let Some((app, wine, log)) = &self.report {
                     let sent = self.sending.lock().map(|s| s.is_some()).unwrap_or(true);
                     if sent {
-                        ui.dim("Thanks: the crash report has been sent.");
-                    } else if ui.button("Submit Crash Report").clicked() {
+                        ui.dim(t!("Thanks: the crash report has been sent."));
+                    } else if ui.button(t!("Submit Crash Report")).clicked() {
                         if let Ok(mut s) = self.sending.lock() {
                             *s = Some(crate::crash_report::submit(app, wine, log));
                         }
                     }
                 }
-                if ui.button("Open Pogue").clicked() {
+                if ui.button(t!("Open Pogue")).clicked() {
                     if let Some(exe) = crate::selfinstall::exe_path() {
                         let _ = std::process::Command::new(exe).spawn();
                     }
                     ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                 }
                 let close = match left {
-                    Some(l) => format!("Close ({})", l.as_secs_f32().ceil() as u64),
-                    None => "Close".to_string(),
+                    Some(l) => t!("Close ({seconds})", seconds = l.as_secs_f32().ceil() as u64),
+                    None => t!("Close").to_string(),
                 };
                 if ui.button(close).clicked() {
                     ctx.send_viewport_cmd(egui::ViewportCommand::Close);
@@ -236,7 +238,8 @@ pub fn show_error(title: String, text: String, log: Option<PathBuf>, crash: Opti
         .map(|(app, wine, log)| crate::crash_report::submit(app, wine, log));
     let sending = std::sync::Arc::new(std::sync::Mutex::new(auto));
     let window_sending = sending.clone();
-    let _ = eframe::run_native("Pogue", opts, Box::new(move |_cc| {
+    let _ = eframe::run_native("Pogue", opts, Box::new(move |cc| {
+        crate::ui::fonts::language_changed(&cc.egui_ctx);
         Ok(Box::new(ErrorWindow { title, text, log, crash, tail, report, sending: window_sending, closes_at: Some(std::time::Instant::now() + AUTO_CLOSE) }))
     }));
     // a report on its way when the window closed: let it finish (it gives up by itself), whatever its outcome

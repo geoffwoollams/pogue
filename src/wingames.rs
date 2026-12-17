@@ -25,7 +25,7 @@ pub enum Runner {
 impl Runner {
     pub fn label(self) -> &'static str {
         match self {
-            Runner::WinePogue => "wine-pogue's Wine",
+            Runner::WinePogue => t!("wine-pogue's Wine"),
             Runner::Umu => "Proton (umu-run)",
         }
     }
@@ -38,14 +38,17 @@ pub enum GameKind {
     Windows,
     Win3x,
     Dos,
+    /// A whole Windows installation, booted in DOSBox-X (guestos.rs): its settings are `WinGame::os`.
+    Os(crate::guestos::OsVersion),
 }
 
 impl GameKind {
     pub fn label(self) -> &'static str {
         match self {
-            GameKind::Windows => "Windows game",
-            GameKind::Win3x => "Windows 3.x game",
-            GameKind::Dos => "DOS game",
+            GameKind::Windows => n!("Windows game"),
+            GameKind::Win3x => n!("Windows 3.x game"),
+            GameKind::Dos => n!("DOS game"),
+            GameKind::Os(v) => v.label(),
         }
     }
     /// From a program's headers.
@@ -113,6 +116,9 @@ pub struct WinGame {
     /// Its program's SHA-256 (with the file's size and time), to find it in knownapps.json.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub exe_hash: Option<crate::knownapps::ExeHash>,
+    /// A whole Windows installation booted in DOSBox-X (guestos.rs): its disk and PC. `exe` is its disk too.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub os: Option<crate::guestos::OsSettings>,
     /// What knownapps.json put in for it, so a newer list changes only what the player hasn't.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub known: Option<crate::knownapps::Known>,
@@ -249,13 +255,21 @@ impl WinGame {
         dir().join(format!("{}.wide.png", self.id))
     }
     pub fn kind(&self) -> GameKind {
+        if let Some(v) = self.os.as_ref().and_then(|o| o.version) {
+            return GameKind::Os(v);
+        }
         self.kind.unwrap_or_else(|| GameKind::of(&self.exe))
+    }
+    /// A whole Windows booted in DOSBox-X, and which.
+    pub fn guest_os(&self) -> Option<(crate::guestos::OsVersion, &crate::guestos::OsSettings)> {
+        let os = self.os.as_ref()?;
+        Some((os.version?, os))
     }
     pub fn save(&self) -> Result<(), String> {
         let mut g = self.clone();
         g.kind = Some(self.kind());
         let data = serde_json::to_vec_pretty(&g).map_err(|e| e.to_string())?;
-        util::write_atomic(&self.file(), &data).map_err(|e| format!("couldn't save {}: {e}", self.file().display()))
+        util::write_atomic(&self.file(), &data).map_err(|e| t!("couldn't save {file}: {e}", file = self.file().display(), e))
     }
     pub fn remove(&self) {
         let _ = std::fs::remove_file(self.file());
@@ -266,8 +280,12 @@ impl WinGame {
     pub fn workdir(&self) -> PathBuf {
         self.workdir.clone().filter(|d| d.is_dir()).or_else(|| self.exe.parent().map(Path::to_path_buf)).unwrap_or_else(paths::home)
     }
-    /// The folder its files are in: the top folder of its install inside the prefix, or the folder its program is in.
+    /// The folder its files are in: the top folder of its install inside the prefix, or the folder its program is in
+    /// (a booted Windows': its C: folder, or the folder its disk image is in).
     pub fn install_dir(&self) -> PathBuf {
+        if let Some((_, os)) = self.guest_os() {
+            return if os.disk.is_dir() { os.disk.clone() } else { os.disk.parent().map(Path::to_path_buf).unwrap_or_default() };
+        }
         let c = self.prefix.join("drive_c");
         if let Ok(rel) = self.exe.strip_prefix(&c) {
             let parts: Vec<_> = rel.components().collect();
@@ -293,10 +311,10 @@ pub fn load(id: &str) -> Option<WinGame> {
 /// without an icon gets the DOS games' icon: only when it has none, as this copy of the game may be older than the
 /// one on disk (the known games' list may have just put in its icon, which this would write over).
 fn with_kind(mut g: WinGame) -> WinGame {
-    if !g.exe.is_file() && find_moved(&mut g) {
+    if g.os.is_none() && !g.exe.is_file() && find_moved(&mut g) {
         let _ = g.save();
     }
-    if g.kind.is_none() && g.exe.is_file() {
+    if g.kind.is_none() && g.os.is_none() && g.exe.is_file() {
         g.kind = Some(g.kind());
         let _ = g.save();
     }
@@ -363,7 +381,7 @@ fn find_moved(g: &mut WinGame) -> bool {
 /// A picture the player chose as the game's icon, saved as a PNG (no bigger than 256 pixels): never replaced by
 /// knownapps.json's.
 pub fn set_user_icon(g: &mut WinGame, picture: &Path) -> Result<(), String> {
-    let img = image::open(picture).map_err(|e| format!("{} isn't a picture Pogue can read: {e}", picture.display()))?;
+    let img = image::open(picture).map_err(|e| t!("{file} isn't a picture Pogue can read: {e}", file = picture.display(), e))?;
     let img = if img.width() > 256 || img.height() > 256 { img.resize(256, 256, image::imageops::FilterType::Lanczos3) } else { img };
     let mut png = Vec::new();
     img.write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png).map_err(|e| e.to_string())?;
@@ -385,7 +403,12 @@ pub fn reset_icon(g: &mut WinGame) -> Result<(), String> {
 
 /// The game's icon from its program again (the DOS games' icon for a DOS one), after knownapps.json's or the player's.
 pub fn program_icon(g: &WinGame) {
-    if g.kind() == GameKind::Dos {
+    if let Some((version, os)) = g.guest_os() {
+        let found = crate::guestos::Found { version, disk: os.disk.clone(), windir: if os.windir.is_empty() { "WINDOWS".into() } else { os.windir.clone() } };
+        if !crate::guestos::save_icon(&found, &g.icon()) {
+            let _ = std::fs::remove_file(g.icon());
+        }
+    } else if g.kind() == GameKind::Dos {
         let _ = util::write_atomic(&g.icon(), crate::icon::dos_png());
     } else if !crate::peicon::save_icon(&g.exe, &g.icon()) {
         let _ = std::fs::remove_file(g.icon());
@@ -491,7 +514,7 @@ fn wine_env(c: &mut Command, rt: &Runtime, prefix: &Path) {
 /// (paths::default_prefix, made now the first time, with DXVK and vkd3d-proton), not waited for.
 pub fn open_with_wine(rt: &Runtime, file: &Path, args: &[String]) -> Result<(), String> {
     if !rt.installed() {
-        return Err("wine-pogue isn't installed yet: open Pogue once to set it up.".into());
+        return Err(t!("wine-pogue isn't installed yet: open Pogue once to set it up.").into());
     }
     let file = std::fs::canonicalize(file).map_err(|e| format!("{}: {e}", file.display()))?;
     let prefix = paths::default_prefix();
@@ -502,7 +525,7 @@ pub fn open_with_wine(rt: &Runtime, file: &Path, args: &[String]) -> Result<(), 
         wine_env(&mut c, rt, &prefix);
         let ok = c.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status().map(|s| s.success()).unwrap_or(false);
         if !ok {
-            return Err(format!("couldn't create the Wine prefix {}", prefix.display()));
+            return Err(t!("couldn't create the Wine prefix {prefix}", prefix = prefix.display()));
         }
     }
     let _ = install_d3d(None, rt, &prefix);
@@ -515,7 +538,7 @@ pub fn open_with_wine(rt: &Runtime, file: &Path, args: &[String]) -> Result<(), 
     c.args(["start", "/unix"]).arg(&file).args(args)
         .current_dir(file.parent().unwrap_or(Path::new("/")))
         .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
-    Err(format!("couldn't start Wine: {}", c.exec()))
+    Err(t!("couldn't start Wine: {e}", e = c.exec()))
 }
 
 fn umu_env(c: &mut Command, prefix: &Path) {
@@ -553,7 +576,7 @@ pub fn install_d3d(ctx: Option<&Ctx>, rt: &Runtime, prefix: &Path) -> Result<(),
             let same = dest.metadata().ok().map(|m| m.len()) == dll.metadata().ok().map(|m| m.len());
             if !same && (ours || !dest.exists() || is_wine_builtin(&dest)) {
                 let _ = std::fs::write(&marker, b"");
-                std::fs::copy(&dll, &dest).map_err(|e| format!("couldn't copy {} into the prefix: {e}", dll.display()))?;
+                std::fs::copy(&dll, &dest).map_err(|e| t!("couldn't copy {file} into the prefix: {e}", file = dll.display(), e))?;
                 changed = true;
             }
         }
@@ -561,7 +584,7 @@ pub fn install_d3d(ctx: Option<&Ctx>, rt: &Runtime, prefix: &Path) -> Result<(),
     let reg = std::fs::read_to_string(prefix.join("user.reg")).unwrap_or_default();
     if changed || (marker.exists() && !reg.contains("\"d3d12core\"=\"native\"")) {
         if let Some(ctx) = ctx {
-            ctx.step("Putting DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) in the prefix");
+            ctx.step(t!("Putting DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) in the prefix"));
         }
         let mut text = String::from("REGEDIT4\n\n[HKEY_CURRENT_USER\\Software\\Wine\\DllOverrides]\n");
         for d in ["dxgi", "d3d11", "d3d10core", "d3d12", "d3d12core"] {
@@ -582,7 +605,7 @@ pub fn install_d3d(ctx: Option<&Ctx>, rt: &Runtime, prefix: &Path) -> Result<(),
         let _ = w.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
         let _ = std::fs::remove_file(&file);
         if !ok {
-            return Err("couldn't set the Direct3D DLL overrides in the prefix".into());
+            return Err(t!("couldn't set the Direct3D DLL overrides in the prefix").into());
         }
     }
     Ok(())
@@ -619,10 +642,10 @@ fn make_prefix(ctx: &Ctx, rt: &Runtime, prefix: &Path, runner: Runner, quiet: bo
         return std::fs::create_dir_all(prefix).map_err(|e| e.to_string());
     }
     if !rt.installed() {
-        return Err("wine-pogue isn't installed yet: it is, once Pogue has set it up".into());
+        return Err(t!("wine-pogue isn't installed yet: it is, once Pogue has set it up").into());
     }
     if !prefix.join("system.reg").exists() {
-        ctx.step(format!("Creating the Wine prefix {}", prefix.display()));
+        ctx.step(t!("Creating the Wine prefix {prefix}", prefix = prefix.display()));
         std::fs::create_dir_all(prefix).map_err(|e| e.to_string())?;
         let mut c = Command::new(rt.wine_bin().join("wineboot"));
         c.arg("-i");
@@ -643,16 +666,19 @@ fn make_prefix(ctx: &Ctx, rt: &Runtime, prefix: &Path, runner: Runner, quiet: bo
 pub fn check_32bit(rt: &Runtime, exe: &Path, runner: Runner) -> Result<(), String> {
     let kind = crate::peicon::kind(exe);
     if runner == Runner::WinePogue && kind.is_retro() && !rt.has_32bit() {
-        return Err(format!("{} is a {} program, which Wine runs with its 32-bit side, and this wine-pogue ({}) has none (the \
-                            64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings.",
-                           exe.file_name().unwrap_or_default().to_string_lossy(),
-                           if kind == crate::peicon::ExeKind::Dos { "DOS" } else { "Windows 3.x" },
-                           rt.wine_version().unwrap_or_else(|| "?".into())));
+        let (file, version) = (exe.file_name().unwrap_or_default().to_string_lossy(), rt.wine_version().unwrap_or_else(|| "?".into()));
+        return Err(if kind == crate::peicon::ExeKind::Dos {
+            t!("{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the \
+                64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings.", file, version)
+        } else {
+            t!("{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none \
+                (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings.", file, version)
+        });
     }
     if runner == Runner::WinePogue && crate::iso::pe_is_32bit(exe) && !rt.wine_bin().join("../lib/wine/i386-windows/ntdll.dll").exists() {
-        return Err(format!("{} is a 32-bit program, and this wine-pogue ({}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later \
-                            can. Update wine-pogue (Settings), or choose Proton (umu-run).",
-                           exe.file_name().unwrap_or_default().to_string_lossy(), rt.wine_version().unwrap_or_else(|| "?".into())));
+        return Err(t!("{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 \
+                       and later can. Update wine-pogue (Settings), or choose Proton (umu-run).",
+                      file = exe.file_name().unwrap_or_default().to_string_lossy(), version = rt.wine_version().unwrap_or_else(|| "?".into())));
     }
     Ok(())
 }
@@ -814,7 +840,7 @@ pub fn detect(prefix: &Path, before: &Snapshot) -> Vec<Program> {
         }
         let workdir = link.working_dir.as_deref().and_then(|w| crate::iso::unix_path(prefix, w)).filter(|w| w.is_dir());
         out.push(Program { exe, name: fname.clone(), args: link.arguments.clone().unwrap_or_default(), workdir,
-                           how: format!("the shortcut \"{fname}\"") });
+                           how: t!("the shortcut \"{name}\"", name = fname) });
     }
     for t in after.top.difference(&before.top) {
         let folder = t.file_name().unwrap_or_default().to_string_lossy().to_string();
@@ -823,7 +849,7 @@ pub fn detect(prefix: &Path, before: &Snapshot) -> Vec<Program> {
                 continue;
             }
             out.push(Program { name: title_from_exe(&exe), exe, args: String::new(), workdir: None,
-                               how: format!("the new folder {folder}") });
+                               how: t!("the new folder {folder}", folder) });
         }
     }
     // the likeliest first (a sort that keeps desktop shortcuts ahead otherwise): in a folder the installer made, named
@@ -889,7 +915,7 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, installer: &Path, prefix: &Path, r
     ensure_prefix(ctx, rt, prefix, runner)?;
     let before = snapshot(prefix);
     let msi = installer.extension().map(|e| e.eq_ignore_ascii_case("msi")).unwrap_or(false);
-    ctx.step(format!("Installer running: finish it in its own window ({})", installer.file_name().unwrap_or_default().to_string_lossy()));
+    ctx.step(t!("Installer running: finish it in its own window ({file})", file = installer.file_name().unwrap_or_default().to_string_lossy()));
     let mut c = match runner {
         Runner::WinePogue => {
             let mut c = Command::new(rt.wine_bin().join("wine"));
@@ -897,7 +923,7 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, installer: &Path, prefix: &Path, r
             c
         }
         Runner::Umu => {
-            let mut c = Command::new(umu().ok_or("umu-run isn't installed")?);
+            let mut c = Command::new(umu().ok_or(t!("umu-run isn't installed"))?);
             umu_env(&mut c, prefix);
             c
         }
@@ -907,15 +933,15 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, installer: &Path, prefix: &Path, r
     }
     c.arg(installer).current_dir(installer.parent().unwrap_or(Path::new("/")));
     let rc = ctx.run(&mut c)?;
-    ctx.step("Waiting for the installer's programs to finish");
+    ctx.step(t!("Waiting for the installer's programs to finish"));
     wait_prefix(rt, prefix, runner, None);
-    ctx.step("Looking for what it installed");
+    ctx.step(t!("Looking for what it installed"));
     let found = detect(prefix, &before);
     if rc != 0 && found.is_empty() {
-        return Err(format!("the installer didn't run to the end (exit status {rc}); its notice's Output button shows what it said"));
+        return Err(t!("the installer didn't run to the end (exit status {rc}); its notice's Output button shows what it said", rc));
     }
     if rc != 0 {
-        ctx.warning(format!("the installer exited with status {rc}"));
+        ctx.warning(t!("the installer exited with status {rc}", rc));
     }
     Ok(found)
 }
@@ -981,38 +1007,312 @@ pub fn save_icon(rt: &Runtime, exe: &Path, dest: &Path) -> Option<IconFrom> {
 
 /// Set a game up: its prefix (with DXVK), its icon, its file. The library shows it once this is done.
 pub fn add(ctx: &Ctx, rt: &Runtime, g: &WinGame, launcher: bool) -> Result<String, String> {
+    if g.os.is_some() {
+        return add_os(ctx, rt, g, launcher);
+    }
     if !g.exe.is_file() {
-        return Err(format!("{} doesn't exist", g.exe.display()));
+        return Err(t!("{file} doesn't exist", file = g.exe.display()));
     }
     check_32bit(rt, &g.exe, g.runner)?;
     ensure_prefix(ctx, rt, &g.prefix, g.runner)?;
-    ctx.step("Taking its icon from its program");
+    ctx.step(t!("Taking its icon from its program"));
     match save_icon(rt, &g.exe, &g.icon()) {
-        Some(IconFrom::Wine) => ctx.line("(the program has no icon of its own: it has Wine's)"),
-        Some(IconFrom::Dos) => ctx.line("(DOS programs have no icon: it has Pogue's DOS game icon)"),
-        None => ctx.line("(the program has no icon of its own)"),
+        Some(IconFrom::Wine) => ctx.line(t!("(the program has no icon of its own: it has Wine's)")),
+        Some(IconFrom::Dos) => ctx.line(t!("(DOS programs have no icon: it has Pogue's DOS game icon)")),
+        None => ctx.line(t!("(the program has no icon of its own)")),
         Some(IconFrom::Own) => {}
     }
     if crate::peicon::kind(&g.exe) == crate::peicon::ExeKind::Dos && g.runner == Runner::WinePogue && Runtime::dosbox().is_none() {
-        ctx.warning("Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it");
+        ctx.warning(t!("Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"));
     }
     // a game knownapps.json knows: its name, options and pictures
     let mut g = g.clone();
     let known_before = g.known.as_ref().map(|k| k.id.clone());
     crate::knownapps::update_game(&crate::knownapps::load(), &mut g);
     if g.known.as_ref().is_some_and(|k| known_before.as_ref() != Some(&k.id)) {
-        ctx.line(format!("(a known game: {} has its name, options and pictures from Pogue's list of games)", g.title));
+        ctx.line(t!("(a known game: {title} has its name, options and pictures from Pogue's list of games)", title = g.title));
     }
     let g = &g;
     g.save()?;
     if launcher {
         let icon = g.icon();
         if let Err(e) = crate::others::write_launcher(&format!("win:{}", g.id), &g.title, icon.is_file().then_some(icon.as_path())) {
-            ctx.warning(format!("no menu launcher: {e}"));
+            ctx.warning(t!("no menu launcher: {e}", e));
         }
     }
     ctx.ui(UiEvent::RefreshApps { select: Some(format!("win:{}", g.id)) });
-    Ok(format!("{} is in the library", g.title))
+    Ok(t!("{title} is in the library", title = g.title))
+}
+
+/// A whole Windows to boot (guestos.rs): the prefix winevdm runs in, its icon (from its Explorer or Program Manager),
+/// its file. Nothing is written to its disk.
+fn add_os(ctx: &Ctx, rt: &Runtime, g: &WinGame, launcher: bool) -> Result<String, String> {
+    let Some((version, os)) = g.guest_os() else { return Err(t!("{title} isn't a Windows installation", title = g.title)) };
+    if !os.disk.exists() {
+        return Err(t!("{file} doesn't exist", file = os.disk.display()));
+    }
+    check_boot(rt)?;
+    ensure_prefix(ctx, rt, &g.prefix, Runner::WinePogue)?;
+    ctx.step(t!("Taking its icon from its Windows"));
+    let found = crate::guestos::Found { version, disk: os.disk.clone(), windir: if os.windir.is_empty() { "WINDOWS".into() } else { os.windir.clone() } };
+    if !crate::guestos::save_icon(&found, &g.icon()) {
+        ctx.line(t!("(no icon found in it)"));
+    }
+    g.save()?;
+    if launcher {
+        let icon = g.icon();
+        if let Err(e) = crate::others::write_launcher(&format!("win:{}", g.id), &g.title, icon.is_file().then_some(icon.as_path())) {
+            ctx.warning(t!("no menu launcher: {e}", e));
+        }
+    }
+    ctx.ui(UiEvent::RefreshApps { select: Some(format!("win:{}", g.id)) });
+    Ok(t!("{title} is in the library", title = g.title))
+}
+
+/// A Windows to install from its media (guestsetup.rs) as a game in the library: its C: made ready (Windows 3.x's
+/// disks copied onto it; 9x's answer file written), its drivers downloaded; its first start installs it. `disks`:
+/// Windows 3.x's setup disks; `answers`: 9x's MSBATCH.INF.
+pub fn add_os_install(ctx: &Ctx, rt: &Runtime, g: &WinGame, launcher: bool, disks: &[PathBuf], answers: &str) -> Result<String, String> {
+    let Some((version, os)) = g.guest_os() else { return Err(t!("{title} isn't a Windows installation", title = g.title)) };
+    let Some(install) = os.install.clone() else { return Err(t!("{title} isn't a Windows installation", title = g.title)) };
+    check_install(rt)?;
+    ensure_prefix(ctx, rt, &g.prefix, Runner::WinePogue)?;
+    if !version.is_9x() {
+        ctx.step(t!("Copying Windows' setup disks into one folder"));
+        let n = crate::guestsetup::copy_disks(disks, &os.disk.join(&install.setup_dir))?;
+        ctx.line(tn!(n, "{n} file copied", "{n} files copied"));
+        if !crate::guestsetup::drivers_plan(version).is_empty() && !crate::guestsetup::have_s3() {
+            ctx.step(t!("Downloading the drivers Pogue puts into it"));
+            let mut c = wine_command(rt, &g.prefix);
+            c.args([r"C:\windows\syswow64\win16rt.exe", "--drivers"]);
+            if ctx.run(&mut c).map(|code| code != 0).unwrap_or(true) {
+                ctx.warning(t!("warning: its display driver couldn't be downloaded: it starts with Windows' VGA driver"));
+            }
+        }
+    } else if !install.files.as_os_str().is_empty() {
+        std::fs::create_dir_all(&install.files).map_err(|e| format!("{}: {e}", install.files.display()))?;
+        crate::util::write_atomic(&install.files.join("MSBATCH.INF"), answers.as_bytes()).map_err(|e| e.to_string())?;
+    }
+    if let Some(dir) = os.disk.parent() {
+        std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    }
+    g.save()?;
+    if launcher {
+        if let Err(e) = crate::others::write_launcher(&format!("win:{}", g.id), &g.title, None) {
+            ctx.warning(t!("no menu launcher: {e}", e));
+        }
+    }
+    ctx.ui(UiEvent::RefreshApps { select: Some(format!("win:{}", g.id)) });
+    Ok(t!("{title} is in the library: start it to install Windows", title = g.title))
+}
+
+/// Whether this wine-pogue can install a whole Windows from its media (winevdm's WINEDOSBOX_BOOT_SETUP).
+pub fn check_install(rt: &Runtime) -> Result<(), String> {
+    check_boot(rt)?;
+    let vdm = std::fs::read(rt.lib_wine("i386-windows/winevdm.exe")).unwrap_or_default();
+    if !vdm.windows(21).any(|w| w == b"WINEDOSBOX_BOOT_SETUP") {
+        let version = rt.wine_version().unwrap_or_else(|| "?".into());
+        return Err(t!("This wine-pogue ({version}) can't install Windows yet: update wine-pogue (Settings).", version));
+    }
+    Ok(())
+}
+
+/// Tunes a Windows in the library for Pogue (guestsetup::tune), with Windows 3.1's drivers (downloaded first when
+/// they aren't yet), and saves it.
+pub fn tune_os(ctx: &Ctx, rt: &Runtime, id: &str) -> Result<String, String> {
+    let mut g = load(id).ok_or_else(|| t!("{id} isn't in the library", id))?;
+    let Some((version, _)) = g.guest_os() else { return Err(t!("{title} isn't a Windows installation", title = g.title)) };
+    if play::running(&format!("win:{id}")).is_some() {
+        return Err(t!("{title} is running: shut it down first", title = g.title));
+    }
+    let folder = g.os.as_ref().is_some_and(|o| o.disk.is_dir());
+    if folder && !crate::guestsetup::drivers_plan(version).is_empty() && !crate::guestsetup::have_s3() && rt.has_32bit() {
+        ctx.step(t!("Downloading the drivers Pogue puts into it"));
+        ensure_prefix(ctx, rt, &g.prefix, Runner::WinePogue)?;
+        let mut c = wine_command(rt, &g.prefix);
+        c.args([r"C:\windows\syswow64\win16rt.exe", "--drivers"]);
+        if ctx.run(&mut c).map(|code| code != 0).unwrap_or(true) {
+            ctx.warning(t!("warning: its display driver couldn't be downloaded"));
+        }
+    }
+    ctx.step(t!("Tuning {title}", title = g.title));
+    let Some(os) = g.os.as_mut() else { return Err(t!("{title} isn't a Windows installation", title = g.title)) };
+    for d in crate::guestsetup::tune(version, os)? {
+        ctx.line(d);
+    }
+    match crate::guestsetup::drivers(version, os) {
+        Ok(done) => done.into_iter().for_each(|d| ctx.line(d)),
+        Err(e) => ctx.warning(e),
+    }
+    g.save()?;
+    ctx.ui(UiEvent::RefreshApps { select: Some(format!("win:{id}")) });
+    Ok(t!("{title} is tuned for Pogue", title = g.title))
+}
+
+/// Once the run that installs a Windows ends with it there: it boots as any other from then on, its answer file
+/// (with its product key) is deleted, it is tuned for Pogue and gets its drivers, and its icon. What was done, for
+/// the log.
+pub fn finish_install(g: &mut WinGame) -> Vec<String> {
+    let mut out = Vec::new();
+    let Some((version, _)) = g.guest_os() else { return out };
+    let Some(os) = g.os.as_mut() else { return out };
+    if os.install.is_none() || !crate::guestsetup::installed(os) {
+        return out;
+    }
+    if let Some(i) = os.install.take() {
+        if !i.files.as_os_str().is_empty() {
+            let _ = std::fs::remove_dir_all(&i.files);
+        }
+    }
+    match crate::guestsetup::tune(version, os) {
+        Ok(done) => out.extend(done),
+        Err(e) => out.push(format!("tuning: {e}")),
+    }
+    match crate::guestsetup::drivers(version, os) {
+        Ok(done) => out.extend(done),
+        Err(e) => out.push(format!("drivers: {e}")),
+    }
+    let found = crate::guestos::Found { version, disk: os.disk.clone(), windir: if os.windir.is_empty() { "WINDOWS".into() } else { os.windir.clone() } };
+    let _ = crate::guestos::save_icon(&found, &g.icon());
+    if let Err(e) = g.save() {
+        out.push(e);
+    }
+    out
+}
+
+/// A whole Windows found in a folder or disk image as a game in the library, in the shared retro prefix (winevdm runs
+/// there; Windows' own files are on its disk).
+pub fn os_game(found: &crate::guestos::Found, title: &str) -> WinGame {
+    let windir = if found.windir.eq_ignore_ascii_case("windows") { String::new() } else { found.windir.clone() };
+    let os = crate::guestos::OsSettings { version: Some(found.version), disk: found.disk.clone(), windir, ..Default::default() };
+    WinGame { id: new_id(title), title: title.to_string(), exe: found.disk.clone(), prefix: paths::retro_prefix(),
+              kind: Some(GameKind::Os(found.version)), os: Some(os), ..Default::default() }
+}
+
+/// Whether this wine-pogue can boot a whole Windows: a winevdm with `--boot`, and its 32-bit side (winevdm is 32-bit).
+pub fn check_boot(rt: &Runtime) -> Result<(), String> {
+    let version = rt.wine_version().unwrap_or_else(|| "?".into());
+    if !rt.has_32bit() {
+        return Err(t!("Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). \
+                       Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings.", version));
+    }
+    let vdm = std::fs::read(rt.lib_wine("i386-windows/winevdm.exe")).unwrap_or_default();
+    if !vdm.windows(15).any(|w| w == b"WINEDOSBOX_BOOT") {
+        return Err(t!("This wine-pogue ({version}) can't boot a whole Windows yet: update wine-pogue (Settings).", version));
+    }
+    Ok(())
+}
+
+/// The file Pogue writes to ask a booted Windows to shut down ("shutdown") or to force quit it ("force"), which winevdm
+/// reads (WINEDOSBOX_STOP_FILE).
+pub fn stop_file(key: &str) -> PathBuf {
+    paths::play_dir().join(format!("{key}.stop"))
+}
+
+/// The `--run` mode's work for a whole Windows: `winevdm --boot` with its settings, waited for. Stop asks Windows to
+/// shut down (again each time it is asked), and never ends it: Force quit (play::force_stop) does, when the player
+/// chooses it.
+fn run_os(rt: &Runtime, g: &WinGame, key: &str, session: play::Session) -> play::Outcome {
+    let fail = |session: play::Session, e: String| session.failed(127, e, None);
+    let Some((version, os)) = g.guest_os() else { return fail(session, t!("{title} isn't a Windows installation", title = g.title)) };
+    if !rt.installed() {
+        return fail(session, t!("wine-pogue isn't installed: open Pogue once to set it up").into());
+    }
+    if let Err(e) = check_boot(rt) {
+        return fail(session, e);
+    }
+    let installing = os.install.is_some();
+    if installing {
+        if let Err(e) = check_install(rt) {
+            return fail(session, e);
+        }
+    }
+    // a disk image being installed onto is made by its first start
+    if !os.disk.exists() && !(installing && version.is_9x()) {
+        return fail(session, t!("{file} isn't there any more: was it moved?", file = os.disk.display()));
+    }
+    if version.is_9x() && os.disk.is_dir() {
+        return fail(session, t!("{title} boots from a hard disk image only", title = g.title));
+    }
+    let (log, file) = play::new_log(key);
+    let stop = stop_file(key);
+    let _ = std::fs::remove_file(&stop);
+    let mut cmd = wine_command(rt, &g.prefix);
+    cmd.envs(crate::play::overlay_env(&g.title, Some(&g.icon())));
+    cmd.envs(os.env(version));
+    cmd.env("WINEDOSBOX_STOP_FILE", &stop);
+    let fullscreen = std::env::var(crate::play::FULLSCREEN_VAR).as_deref() == Ok("1");
+    for (k, v) in g.dos.env() {
+        // the look and window only: the PC is the Windows' own
+        if (k == "WINEDOSBOX_WINDOWED" && fullscreen) || matches!(k, "WINEDOSBOX_IPX" | "WINE_WIN16_FRAME" | "WINEDOSBOX_JOYSTICK") {
+            continue;
+        }
+        cmd.env(k, v);
+    }
+    let images: Vec<String> = g.cd_image.split(';').map(str::trim).filter(|s| !s.is_empty() && !s.contains(';')).map(String::from).collect();
+    if !images.is_empty() {
+        cmd.env("WINE_CD_IMAGE", images.join(";"));
+    }
+    let map = pad_map_env(&g.controls);
+    if !map.is_empty() {
+        cmd.env("WINE_PAD_MAP", map);
+    }
+    for line in g.env.lines() {
+        if let Some((k, v)) = line.trim().split_once('=') {
+            let k = k.trim().trim_start_matches("export ").trim();
+            if !k.is_empty() && k.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
+                cmd.env(k, v.trim());
+            }
+        }
+    }
+    // winevdm is 32-bit: Windows' 32-bit folder
+    cmd.args(["C:\\windows\\syswow64\\winevdm.exe", "--boot"]).current_dir(install_dir_or_home(g)).stdin(Stdio::null());
+    match file.and_then(|f| Some((f.try_clone().ok()?, f))) {
+        Some((a, b)) => { cmd.stdout(a).stderr(b); }
+        None => { cmd.stdout(Stdio::null()).stderr(Stdio::null()); }
+    }
+    let mut child = match cmd.process_group(0).spawn() {
+        Ok(c) => c,
+        Err(e) => return fail(session, t!("couldn't start Wine: {e}", e)),
+    };
+    let pgid = child.id() as i32;
+    session.started_os(pgid, &g.prefix, rt.wine_bin().join("wineserver"));
+    let mut asked = 0;
+    let status = loop {
+        let stops = play::stop_count();
+        if stops != asked {
+            asked = stops;
+            let _ = std::fs::write(&stop, "shutdown");
+            session.shutting_down();
+        }
+        match child.try_wait() {
+            Ok(Some(s)) => break s.code().unwrap_or(-1),
+            Ok(None) => std::thread::sleep(std::time::Duration::from_millis(250)),
+            Err(_) => break -1,
+        }
+    };
+    let _ = std::fs::remove_file(&stop);
+    let stopped = asked > 0;
+    if installing {
+        // installed now: tuned, with its drivers (written to its log)
+        if let Some(mut fresh) = load(&g.id) {
+            let done = finish_install(&mut fresh);
+            if !done.is_empty() {
+                use std::io::Write;
+                if let Ok(mut f) = std::fs::OpenOptions::new().append(true).open(&log) {
+                    for d in done {
+                        let _ = writeln!(f, "pogue: {d}");
+                    }
+                }
+            }
+        }
+    }
+    let error = (status != 0).then(|| last_error(&log)).flatten();
+    session.finish(status, stopped, Some(log), None, error)
+}
+
+fn install_dir_or_home(g: &WinGame) -> PathBuf {
+    Some(g.install_dir()).filter(|d| d.is_dir()).unwrap_or_else(paths::home)
 }
 
 /// The `--run` mode's work for a Windows game: start it, wait for it and everything it started to close, record it.
@@ -1021,18 +1321,21 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
         Ok(s) => s,
         Err(o) => return o,
     };
+    if g.os.is_some() {
+        return run_os(rt, g, key, session);
+    }
     let fail = |session: play::Session, e: String| session.failed(127, e, None);
     if let Err(e) = check_32bit(rt, &g.exe, g.runner) {
         return fail(session, e);
     }
     if !g.exe.is_file() {
-        return fail(session, format!("{} isn't there any more: was the game moved or uninstalled?", g.exe.display()));
+        return fail(session, t!("{file} isn't there any more: was the game moved or uninstalled?", file = g.exe.display()));
     }
     let (log, file) = play::new_log(key);
     let mut cmd = match g.runner {
         Runner::WinePogue => {
             if !rt.installed() {
-                return fail(session, "wine-pogue isn't installed: open Pogue once to set it up".into());
+                return fail(session, t!("wine-pogue isn't installed: open Pogue once to set it up").into());
             }
             let _ = install_d3d(None, rt, &g.prefix);
             let mut wrap: Vec<String> = Vec::new();
@@ -1045,7 +1348,7 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
             c
         }
         Runner::Umu => {
-            let Some(umu) = umu() else { return fail(session, "umu-run isn't installed (it comes with Lutris, or as the umu-launcher package)".into()) };
+            let Some(umu) = umu() else { return fail(session, t!("umu-run isn't installed (it comes with Lutris, or as the umu-launcher package)").into()) };
             let mut wrap: Vec<String> = Vec::new();
             if g.mangohud && util::have("mangohud") { wrap.push("mangohud".into()) }
             if g.gamemode && util::have("gamemoderun") { wrap.push("gamemoderun".into()) }
@@ -1144,7 +1447,7 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     };
     let mut child = match cmd.process_group(0).spawn() {
         Ok(c) => c,
-        Err(e) => return fail(session, format!("couldn't start Wine: {e}")),
+        Err(e) => return fail(session, t!("couldn't start Wine: {e}", e)),
     };
     let pgid = child.id() as i32;
     match g.runner {
@@ -1203,6 +1506,7 @@ fn last_error(log: &Path) -> Option<String> {
     text.lines().rev().map(str::trim).find(|l| {
         let l = l.to_lowercase();
         l.contains("could not load") || l.contains("not found") || l.contains("cannot find") || l.starts_with("err:")
+            || l.starts_with("winevdm:")
     }).map(|l| l.chars().take(200).collect())
 }
 

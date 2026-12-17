@@ -7,19 +7,19 @@ pub fn now() -> u64 {
 }
 
 pub fn human_size(bytes: u64) -> String {
-    const UNITS: [&str; 5] = ["B", "KB", "MB", "GB", "TB"];
     let mut v = bytes as f64;
     let mut i = 0;
-    while v >= 1000.0 && i < UNITS.len() - 1 {
+    while v >= 1000.0 && i < 4 {
         v /= 1000.0;
         i += 1;
     }
-    if i == 0 {
-        format!("{bytes} B")
-    } else if v < 10.0 {
-        format!("{v:.1} {}", UNITS[i])
-    } else {
-        format!("{v:.0} {}", UNITS[i])
+    let n = if v < 10.0 { format!("{v:.1}") } else { format!("{v:.0}") };
+    match i {
+        0 => t!("{n} B", n = bytes),
+        1 => t!("{n} KB", n),
+        2 => t!("{n} MB", n),
+        3 => t!("{n} GB", n),
+        _ => t!("{n} TB", n),
     }
 }
 
@@ -27,13 +27,13 @@ pub fn human_duration(secs: u64) -> String {
     let h = secs / 3600;
     let m = (secs % 3600) / 60;
     if h > 0 {
-        format!("{h} h {m} min")
+        t!("{h} h {m} min", h, m)
     } else if m > 0 {
-        format!("{m} min")
+        t!("{m} min", m)
     } else if secs > 0 {
-        "under a minute".into()
+        t!("under a minute").into()
     } else {
-        "never played".into()
+        t!("never played").into()
     }
 }
 
@@ -41,13 +41,13 @@ pub fn human_duration(secs: u64) -> String {
 pub fn human_when(unix: u64) -> String {
     let now = now();
     if unix == 0 || unix > now + 60 {
-        return "never".into();
+        return t!("never").into();
     }
     let days = (now - unix) / 86400;
     match days {
-        0 => "today".into(),
-        1 => "yesterday".into(),
-        2..=30 => format!("{days} days ago"),
+        0 => t!("today").into(),
+        1 => t!("yesterday").into(),
+        2..=30 => tn!(days, "{n} day ago", "{n} days ago"),
         _ => {
             // a date without a time-zone library: civil-from-days (Howard Hinnant's algorithm), in UTC
             let z = (unix / 86400) as i64 + 719468;

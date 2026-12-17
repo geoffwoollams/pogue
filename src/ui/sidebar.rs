@@ -104,7 +104,7 @@ impl Gui {
         ui.add_space(8.0);
         ui.label(RichText::new(self.title_of(app)).size(22.0).title());
         if let Some(v) = self.version_label(app) {
-            ui.label(RichText::new(format!("Version {v}")).color(super::theme::dim(ui)));
+            ui.label(RichText::new(t!("Version {v}", v)).color(super::theme::dim(ui)));
         }
         if let Some(p) = &app.publisher {
             ui.label(RichText::new(p).color(super::theme::dim(ui)));
@@ -113,14 +113,17 @@ impl Gui {
 
         if app.broken() {
             super::banner_frame(ui, super::Level::Error, |ui| {
-                ui.label(format!("The package folder it was set up from is gone{}. Set it up again from where it is now, or remove it.",
-                                 app.source.as_ref().map(|s| format!(" ({})", s.display())).unwrap_or_default()));
+                ui.label(match &app.source {
+                    Some(s) => t!("The package folder it was set up from is gone ({folder}). Set it up again from where it is now, or remove it.",
+                                  folder = s.display()),
+                    None => t!("The package folder it was set up from is gone. Set it up again from where it is now, or remove it.").to_string(),
+                });
             });
             ui.horizontal(|ui| {
-                if ui.button("Choose its folder…").clicked() {
+                if ui.button(t!("Choose its folder…")).clicked() {
                     self.pick(Pick::Folder);
                 }
-                if ui.button("Remove…").clicked() {
+                if ui.button(t!("Remove…")).clicked() {
                     self.dialog = Some(super::dialogs::uninstall(self, app));
                 }
             });
@@ -130,21 +133,38 @@ impl Gui {
         // play / stop
         let running = self.is_running(app);
         let starting = self.starting.contains_key(&app.play_key());
-        let (label, fill) = if running { ("■  Stop", Color32::from_rgb(150, 50, 50)) }
-                            else if starting { ("Starting…", Color32::from_rgb(40, 90, 150)) }
-                            else { ("▶  Play", Color32::from_rgb(40, 130, 70)) };
+        // a booted Windows shuts down when stopped, and is offered Force quit when it hasn't after a while
+        let stop_state = if running { play::stop_state(&app.play_key()) } else { play::StopState::Stop };
+        if stop_state != play::StopState::Stop {
+            ui.ctx().request_repaint_after(std::time::Duration::from_secs(1));
+        }
+        let (label, fill) = if running && stop_state == play::StopState::ForceQuit { (t!("■  Force quit"), Color32::from_rgb(170, 40, 40)) }
+                            else if running && stop_state == play::StopState::ShuttingDown { (t!("Shutting down…"), Color32::from_rgb(150, 50, 50)) }
+                            else if running { (t!("■  Stop"), Color32::from_rgb(150, 50, 50)) }
+                            else if starting { (t!("Starting…"), Color32::from_rgb(40, 90, 150)) }
+                            else { (t!("▶  Play"), Color32::from_rgb(40, 130, 70)) };
         if running {
             // Stop, and Focus beside it: the game's window to the front, also after it was minimised
             ui.horizontal(|ui| {
                 let gap = ui.spacing().item_spacing.x;
                 let stop = egui::Button::new(RichText::new(label).size(17.0).title().color(Color32::WHITE)).fill(fill)
                     .min_size(egui::vec2((w - gap) * 0.5, 40.0));
-                if ui.add(stop).clicked() {
-                    play::stop(&app.play_key());
+                let stop = ui.add(stop);
+                let stop = match stop_state {
+                    play::StopState::ForceQuit => stop.on_hover_text(t!("Windows hasn't shut down: end it now. What it hasn't saved is lost, and its disk may need checking the next time it starts.")),
+                    play::StopState::ShuttingDown => stop.on_hover_text(t!("Windows is shutting down. Click to ask again (Windows 3.x closes the program in front first).")),
+                    play::StopState::Stop => stop,
+                };
+                if stop.clicked() {
+                    if stop_state == play::StopState::ForceQuit {
+                        play::force_quit(&app.play_key());
+                    } else {
+                        play::stop(&app.play_key());
+                    }
                 }
-                let focus = egui::Button::new(RichText::new("⬈  Focus").size(17.0).title().color(Color32::WHITE))
+                let focus = egui::Button::new(RichText::new(t!("⬈  Focus")).size(17.0).title().color(Color32::WHITE))
                     .fill(Color32::from_rgb(40, 90, 150)).min_size(egui::vec2((w - gap) * 0.5, 40.0));
-                if ui.add(focus).on_hover_text("Bring the game's window to the front").clicked() {
+                if ui.add(focus).on_hover_text(t!("Bring the game's window to the front")).clicked() {
                     let key = app.play_key();
                     std::thread::spawn(move || play::focus(&key));
                 }
@@ -160,29 +180,29 @@ impl Gui {
         // versions
         if app.home.is_none() && app.versions.len() > 1 {
             ui.horizontal(|ui| {
-                ui.label("Version");
+                ui.label(t!("Version"));
                 let current = app.slot.clone().unwrap_or_default();
                 let mut chosen = current.clone();
                 egui::ComboBox::from_id_salt("versions").selected_text(&current).width(170.0).show_ui(ui, |ui| {
                     for v in &app.versions {
-                        let text = if v.available { v.slot.clone() } else { format!("{} (folder missing)", v.slot) };
+                        let text = if v.available { v.slot.clone() } else { t!("{version} (folder missing)", version = v.slot) };
                         ui.add_enabled_ui(v.available || v.active, |ui| { ui.selectable_value(&mut chosen, v.slot.clone(), text); });
                     }
                 });
                 if chosen != current && !running {
                     self.switch_version(app, &chosen);
                 }
-                if ui.small_button("+").on_hover_text("Add a version (from a package file or folder)").clicked() {
+                if ui.small_button("+").on_hover_text(t!("Add a version (from a package file or folder)")).clicked() {
                     self.dialog = Some(super::dialogs::Dialog::AddVersionChoice);
                 }
             });
-            ui.dim("Each version keeps its own saves, settings and logs.");
+            ui.dim(t!("Each version keeps its own saves, settings and logs."));
             let others: Vec<String> = app.versions.iter().filter(|v| !v.active).map(|v| v.slot.clone()).collect();
             if !others.is_empty() {
                 ui.horizontal_wrapped(|ui| {
-                    ui.dim("Remove:");
+                    ui.dim(t!("Remove:"));
                     for s in others {
-                        if ui.small_button(&s).on_hover_text(format!("Remove version {s}")).clicked() {
+                        if ui.small_button(&s).on_hover_text(t!("Remove version {version}", version = s)).clicked() {
                             self.dialog = Some(super::dialogs::Dialog::RemoveVersion { app: app.clone(), slot: s.clone(), saves: false });
                         }
                     }
@@ -205,9 +225,9 @@ impl Gui {
             // its ID, for its pogue:// link (a click copies the link)
             if let Some(id) = self.state.game_ids.get(&app.id()) {
                 let link = crate::links::run_link(id);
-                ui.label(RichText::new("ID").color(super::theme::dim(ui)));
+                ui.label(RichText::new(t!("ID")).color(super::theme::dim(ui)));
                 let r = ui.add(egui::Label::new(id.as_str()).truncate().sense(egui::Sense::click()))
-                    .on_hover_text(format!("{link}: plays it from a link, a shortcut or a terminal. Click to copy the link."));
+                    .on_hover_text(t!("{link}: plays it from a link, a shortcut or a terminal. Click to copy the link.", link));
                 if r.clicked() {
                     ui.ctx().copy_text(link.clone());
                     copied = Some(link);
@@ -215,36 +235,36 @@ impl Gui {
                 ui.end_row();
             }
             if let Some(g) = &app.other {
-                row(ui, "From", if g.is_windows() { format!("Set up here ({})", g.label()) } else { g.source.label().to_string() });
-                row(ui, "Install size", if app.source.as_ref().map(|s| s.exists()).unwrap_or(false) { install.map(util::human_size).unwrap_or_else(|| "counting…".into()) } else { "?".into() });
-                row(ui, "Last opened", if rec.last_played > 0 { util::human_when(rec.last_played) } else { "never here".into() });
-                row(ui, "Play time", util::human_duration(rec.seconds));
+                row(ui, t!("From"), if g.is_windows() { t!("Set up here ({kind})", kind = crate::i18n::tr(g.label())) } else { g.source.label().to_string() });
+                row(ui, t!("Install size"), if app.source.as_ref().map(|s| s.exists()).unwrap_or(false) { install.map(util::human_size).unwrap_or_else(|| t!("counting…").into()) } else { "?".into() });
+                row(ui, t!("Last opened"), if rec.last_played > 0 { util::human_when(rec.last_played) } else { t!("never here").into() });
+                row(ui, t!("Play time"), util::human_duration(rec.seconds));
                 if let Some(d) = &app.source {
-                    row(ui, "Folder", d.display().to_string());
+                    row(ui, t!("Folder"), d.display().to_string());
                 }
                 if let Some(p) = &g.prefix {
-                    row(ui, "Prefix", p.display().to_string());
+                    row(ui, t!("Prefix"), p.display().to_string());
                 }
                 return;
             }
-            row(ui, "Version", app.version.clone().unwrap_or_else(|| "?".into()));
+            row(ui, t!("Version"), app.version.clone().unwrap_or_else(|| "?".into()));
             if let Some(k) = &app.kind {
-                row(ui, "Type", k.clone());
+                row(ui, t!("Type"), k.clone());
             }
-            row(ui, "Install size", install.map(util::human_size).unwrap_or_else(|| "counting…".into()));
-            row(ui, "Saves and settings", if app.data_dir.exists() { saves.map(util::human_size).unwrap_or_else(|| "counting…".into()) } else { "none yet".into() });
-            row(ui, "Last opened", if rec.last_played > 0 { util::human_when(rec.last_played) } else { "never".into() });
-            row(ui, "Play time", util::human_duration(rec.seconds));
-            row(ui, "Package", app.name.clone());
-            row(ui, "Prefix", if app.own_prefix { app.prefix.display().to_string() } else { "shared".into() });
+            row(ui, t!("Install size"), install.map(util::human_size).unwrap_or_else(|| t!("counting…").into()));
+            row(ui, t!("Saves and settings"), if app.data_dir.exists() { saves.map(util::human_size).unwrap_or_else(|| t!("counting…").into()) } else { t!("none yet").into() });
+            row(ui, t!("Last opened"), if rec.last_played > 0 { util::human_when(rec.last_played) } else { t!("never").into() });
+            row(ui, t!("Play time"), util::human_duration(rec.seconds));
+            row(ui, t!("Package"), app.name.clone());
+            row(ui, t!("Prefix"), if app.own_prefix { app.prefix.display().to_string() } else { t!("shared").into() });
             if let Some(p) = app.source_prefix() {
                 if let Some(s) = self.sizes.get(&p) {
-                    row(ui, "Its own install prefix", util::human_size(s));
+                    row(ui, t!("Its own install prefix"), util::human_size(s));
                 }
             }
         });
         if let Some(link) = copied {
-            self.banner(super::Level::Info, format!("Copied {link}"));
+            self.banner(super::Level::Info, t!("Copied {link}", link));
         }
         if let Some(desc) = app.description.as_ref().filter(|d| Some(d.as_str()) != app.display_name.as_deref() && d.len() > 12) {
             ui.add_space(4.0);
@@ -267,16 +287,24 @@ impl Gui {
         let missing = self.missing_frameworks(app);
         if !missing.is_empty() {
             super::banner_frame(ui, super::Level::Warning, |ui| {
-                ui.label(format!("Needs {} from a Windows PC: there's no public download. Copy {} and import {}.",
-                                 missing.join(", "),
-                                 if missing.iter().any(|m| m == "mrt100.dll") { "mrt100.dll from C:\\Windows\\System32 (and framework packages from C:\\Program Files\\WindowsApps)" }
-                                 else { "the x64 folders from C:\\Program Files\\WindowsApps" },
-                                 if missing.len() == 1 { "it" } else { "them" }));
+                let names = missing.join(", ");
+                ui.label(if missing.iter().any(|m| m == "mrt100.dll") { // not translated: a file name
+                    tn!(missing.len(), "Needs {names} from a Windows PC: there's no public download. Copy mrt100.dll from {system32} (and framework \
+                                        packages from {windowsapps}) and import it.",
+                        "Needs {names} from a Windows PC: there's no public download. Copy mrt100.dll from {system32} (and framework \
+                         packages from {windowsapps}) and import them.",
+                        names, system32 = "C:\\Windows\\System32", windowsapps = "C:\\Program Files\\WindowsApps")
+                } else {
+                    tn!(missing.len(), "Needs {names} from a Windows PC: there's no public download. Copy the x64 folders from {windowsapps} \
+                                        and import it.",
+                        "Needs {names} from a Windows PC: there's no public download. Copy the x64 folders from {windowsapps} and import them.",
+                        names, windowsapps = "C:\\Program Files\\WindowsApps")
+                });
                 ui.horizontal(|ui| {
-                    if ui.button("Import a file…").clicked() {
+                    if ui.button(t!("Import a file…")).clicked() {
                         self.pick(Pick::FrameworkFile(app.name.clone()));
                     }
-                    if ui.button("Import a folder…").clicked() {
+                    if ui.button(t!("Import a folder…")).clicked() {
                         self.pick(Pick::FrameworkFolder(app.name.clone()));
                     }
                 });
@@ -286,34 +314,34 @@ impl Gui {
         // folders and logs
         ui.horizontal_wrapped(|ui| {
             if let Some(src) = &app.source {
-                if ui.button("📂 Game files").clicked() {
+                if ui.button(t!("📂 Game files")).clicked() {
                     util::open_path(src);
                 }
             }
-            if app.is_uwp() && ui.button("💾 Saves").clicked() {
+            if app.is_uwp() && ui.button(t!("💾 Saves")).clicked() {
                 let _ = std::fs::create_dir_all(&app.data_dir);
                 util::open_path(&app.data_dir);
             }
             match self.latest_log(app) {
                 Some((log, crash)) => {
-                    if ui.button("📄 Last log").clicked() {
+                    if ui.button(t!("📄 Last log")).clicked() {
                         util::open_path(&log);
                     }
                     if let Some(c) = crash {
-                        if ui.button("⚠ Crash backtrace").clicked() {
+                        if ui.button(t!("⚠ Crash backtrace")).clicked() {
                             util::open_path(&c);
                         }
                     }
-                    if ui.button("📋 Copy problem report").on_hover_text("Versions, the end of the last log and the backtrace, for a bug report").clicked() {
+                    if ui.button(t!("📋 Copy problem report")).on_hover_text(t!("Versions, the end of the last log and the backtrace, for a bug report")).clicked() {
                         ui.ctx().copy_text(self.problem_report(app, &log));
-                        self.banner(super::Level::Info, "The problem report is on the clipboard.");
+                        self.banner(super::Level::Info, t!("The problem report is on the clipboard."));
                     }
-                    if ui.button("📨 Submit last log").on_hover_text("Send the last log to Pogue's developer, for a game that went wrong without an error").clicked() {
+                    if ui.button(t!("📨 Submit last log")).on_hover_text(t!("Send the last log to Pogue's developer, for a game that went wrong without an error")).clicked() {
                         self.dialog = Some(super::dialogs::Dialog::SubmitLog { app: app.clone(), log: log.clone(), note: String::new() });
                     }
                 }
                 None => {
-                    ui.add_enabled(false, egui::Button::new("📄 No log yet"));
+                    ui.add_enabled(false, egui::Button::new(t!("📄 No log yet")));
                 }
             }
         });
@@ -323,7 +351,7 @@ impl Gui {
         // open or closed for every app alike, remembered in the settings
         let windows = app.other_source() == Some(crate::others::Source::Windows);
         if app.is_uwp() || windows {
-            let r = egui::CollapsingHeader::new(if app.slot.is_some() { format!("Options for version {}", app.slot.as_deref().unwrap_or("")) } else { "Options".into() })
+            let r = egui::CollapsingHeader::new(if app.slot.is_some() { t!("Options for version {version}", version = app.slot.as_deref().unwrap_or("")) } else { t!("Options").into() })
                 .open(Some(self.settings.options_open)).show(ui, |ui| if windows { self.win_options_ui(ui, app, true) } else { self.options_ui(ui, app) });
             if r.header_response.clicked() {
                 self.settings.options_open = !self.settings.options_open;
@@ -333,9 +361,9 @@ impl Gui {
 
         // a DOS game's DOSBox settings
         if windows && app.other.as_ref().and_then(|g| g.kind) == Some(crate::wingames::GameKind::Dos) {
-            let r = egui::CollapsingHeader::new("DOS settings").open(Some(self.settings.dos_open))
+            let r = egui::CollapsingHeader::new(t!("DOS settings")).open(Some(self.settings.dos_open))
                 .show(ui, |ui| self.dos_settings_ui(ui, app));
-            r.header_response.clone().on_hover_text("How DOSBox runs this game: its speed, picture, window and network play");
+            r.header_response.clone().on_hover_text(t!("How DOSBox runs this game: its speed, picture, window and network play"));
             if r.header_response.clicked() {
                 self.settings.dos_open = !self.settings.dos_open;
                 self.settings.save();
@@ -345,9 +373,9 @@ impl Gui {
         // a DOS or Windows 3.x game's controller layout
         let kind = app.other.as_ref().and_then(|g| g.kind);
         if windows && matches!(kind, Some(crate::wingames::GameKind::Dos) | Some(crate::wingames::GameKind::Win3x)) {
-            let r = egui::CollapsingHeader::new("Controller").open(Some(self.settings.controls_open))
+            let r = egui::CollapsingHeader::new(t!("Controller")).open(Some(self.settings.controls_open))
                 .show(ui, |ui| self.controls_ui(ui, app));
-            r.header_response.clone().on_hover_text("What each of the controller's buttons and sticks does in this game");
+            r.header_response.clone().on_hover_text(t!("What each of the controller's buttons and sticks does in this game"));
             if r.header_response.clicked() {
                 self.settings.controls_open = !self.settings.controls_open;
                 self.settings.save();
@@ -356,7 +384,7 @@ impl Gui {
 
         // add-ons, per version like the options
         if app.is_uwp() {
-            let title = if app.slot.is_some() { format!("Add-ons (DLC) for version {}", app.slot.as_deref().unwrap_or("")) } else { "Add-ons (DLC)".into() };
+            let title = if app.slot.is_some() { t!("Add-ons (DLC) for version {version}", version = app.slot.as_deref().unwrap_or("")) } else { t!("Add-ons (DLC)").to_string() };
             let r = egui::CollapsingHeader::new(title).open(Some(self.settings.addons_open)).show(ui, |ui| {
                 self.dlc_ui(ui, app);
                 self.commit_options();
@@ -368,22 +396,22 @@ impl Gui {
         }
 
         // launcher and Steam
-        let r = egui::CollapsingHeader::new("Launchers").open(Some(self.settings.launchers_open)).show(ui, |ui| {
+        let r = egui::CollapsingHeader::new(t!("Launchers")).open(Some(self.settings.launchers_open)).show(ui, |ui| {
             let mut launcher = app.launcher.is_some();
             let own = app.home.is_none();
-            let text = if app.is_uwp() { "In the applications menu and on the desktop" } else { "In the applications menu" };
+            let text = if app.is_uwp() { t!("In the applications menu and on the desktop") } else { t!("In the applications menu") };
             if ui.add_enabled(own, super::Check(egui::Checkbox::new(&mut launcher, text)))
-                .on_disabled_hover_text("Only the first version of a game has a launcher: add the others to Steam, or start them here").changed() {
+                .on_disabled_hover_text(t!("Only the first version of a game has a launcher: add the others to Steam, or start them here")).changed() {
                 self.set_launcher(app, launcher);
             }
             if steam::available() && app.other_source() != Some(crate::others::Source::Steam) {
                 let in_steam = self.steam_state(app);
                 ui.horizontal(|ui| {
-                    if ui.button(if in_steam { "Remove from Steam" } else { "Add to Steam" }).clicked() {
+                    if ui.button(if in_steam { t!("Remove from Steam") } else { t!("Add to Steam") }).clicked() {
                         self.toggle_steam(app);
                     }
                     if in_steam {
-                        ui.dim("in your Steam library");
+                        ui.dim(t!("in your Steam library"));
                     }
                 });
             }
@@ -397,23 +425,23 @@ impl Gui {
         if app.is_uwp() {
             let perms = self.permissions.entry(app.app_dir.clone())
                 .or_insert_with(|| crate::assoc::manifest_xml(app).map(|x| crate::manifest::permissions(&x)).unwrap_or_default()).clone();
-            let r = egui::CollapsingHeader::new("Permissions").open(Some(self.settings.permissions_open)).show(ui, |ui| {
+            let r = egui::CollapsingHeader::new(t!("Permissions")).open(Some(self.settings.permissions_open)).show(ui, |ui| {
                 if perms.is_empty() {
-                    ui.dim("Its manifest asks for nothing special.");
+                    ui.dim(t!("Its manifest asks for nothing special."));
                 }
                 for p in &perms {
                     let r = ui.horizontal_wrapped(|ui| {
                         ui.label("•");
                         ui.label(&p.what);
                         if p.restricted {
-                            ui.dim("(restricted)");
+                            ui.dim(t!("(restricted)"));
                         }
                     }).response;
-                    let tip = if p.restricted { format!("{}: a restricted capability, which Windows only grants apps the Store allows", p.name) } else { p.name.clone() };
+                    let tip = if p.restricted { t!("{capability}: a restricted capability, which Windows only grants apps the Store allows", capability = p.name) } else { p.name.clone() };
                     r.on_hover_text(tip);
                 }
                 ui.add_space(2.0);
-                ui.dim("What its manifest says it may do. Under Wine it can reach whatever your account can.");
+                ui.dim(t!("What its manifest says it may do. Under Wine it can reach whatever your account can."));
             });
             if r.header_response.clicked() {
                 self.settings.permissions_open = !self.settings.permissions_open;
@@ -423,36 +451,36 @@ impl Gui {
 
         ui.add_space(10.0);
         ui.horizontal_wrapped(|ui| {
-            if ui.button("Rename…").clicked() {
+            if ui.button(t!("Rename…")).clicked() {
                 self.dialog = Some(super::dialogs::Dialog::Rename { name: app.name.clone(), text: self.title_of(app) });
             }
             if let Some(cmd) = app.other.as_ref().and_then(|g| g.open_launcher.clone().map(|c| (g.source.label(), c))) {
-                if ui.button(format!("Open in {}", cmd.0)).clicked() {
+                if ui.button(t!("Open in {launcher}", launcher = cmd.0)).clicked() {
                     if let Err(e) = crate::others::spawn_detached(&cmd.1) {
                         self.banner(super::Level::Warning, e);
                     }
                 }
             }
-            if app.is_uwp() && ui.button("Add a version…").on_hover_text("Keep another version of this game ready beside this one").clicked() {
+            if app.is_uwp() && ui.button(t!("Add a version…")).on_hover_text(t!("Keep another version of this game ready beside this one")).clicked() {
                 self.dialog = Some(super::dialogs::Dialog::AddVersionChoice);
             }
-            if app.is_uwp() && ui.add_enabled(!self.is_running(app), egui::Button::new("Export as standalone…"))
-                .on_hover_text("Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer")
-                .on_disabled_hover_text("Close the game first")
+            if app.is_uwp() && ui.add_enabled(!self.is_running(app), egui::Button::new(t!("Export as standalone…")))
+                .on_hover_text(t!("Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer"))
+                .on_disabled_hover_text(t!("Close the game first"))
                 .clicked() {
                 let block_net = self.options_for(app).2.block_net;
                 self.dialog = Some(super::dialogs::Dialog::Export { app: app.clone(), saves: true, block_net });
             }
-            if app.is_uwp() && ui.add_enabled(app.source.is_some(), egui::Button::new("Export to .appx…"))
-                .on_hover_text("Pack the game into one package file again, with the frameworks it uses, to keep or install elsewhere")
+            if app.is_uwp() && ui.add_enabled(app.source.is_some(), egui::Button::new(t!("Export to .appx…")))
+                .on_hover_text(t!("Pack the game into one package file again, with the frameworks it uses, to keep or install elsewhere"))
                 .clicked() {
                 self.dialog = Some(super::dialogs::export_appx(app));
             }
-            let remove = if app.other_source() == Some(crate::others::Source::Windows) { "Remove…" } else { "Uninstall…" };
+            let remove = if app.other_source() == Some(crate::others::Source::Windows) { t!("Remove…") } else { t!("Uninstall…") };
             if ui.button(remove).clicked() {
                 self.dialog = Some(super::dialogs::uninstall(self, app));
             }
-            if ui.button("☰ All actions").on_hover_text("Everything for this game in one menu (Space, or X on a controller)").clicked() {
+            if ui.button(t!("☰ All actions")).on_hover_text(t!("Everything for this game in one menu (Space, or X on a controller)")).clicked() {
                 self.open_game_menu();
             }
         });
@@ -467,11 +495,11 @@ impl Gui {
         let mut download = None;
         if !custom {
             ui.horizontal(|ui| {
-                ui.label("Runner:");
+                ui.label(t!("Runner:"));
                 let name = |k: Option<crate::runtime::RunnerKind>| match k {
-                    None => format!("Default ({})", default.label()),
+                    None => t!("Default ({runner})", runner = default.label()),
                     Some(k) if k.installed() => k.label().to_string(),
-                    Some(k) => format!("{} (not downloaded)", k.label()),
+                    Some(k) => t!("{runner} (not downloaded)", runner = k.label()),
                 };
                 egui::ComboBox::from_id_salt(("runner", &app.settings_file)).selected_text(name(opts.runner)).show_ui(ui, |ui| {
                     ui.selectable_value(&mut opts.runner, None, name(None));
@@ -485,30 +513,33 @@ impl Gui {
         }
         if app.is_uwp() {
             // the program to start, when the manifest's isn't the one to play (a launcher, a tool beside the game)
-            let manifest = app.executable.clone().unwrap_or_else(|| "the manifest's".into());
+            let default_exe = match &app.executable {
+                Some(e) => t!("Default ({program})", program = e),
+                None => t!("Default (the manifest's)").to_string(),
+            };
             let exes = self.exe_lists.entry(app.app_dir.clone()).or_insert_with(|| crate::util::find_exes(&app.app_dir, 4)).clone();
             let (_, opts, _) = self.options_for(app);
             if exes.len() > 1 || opts.exe.is_some() {
                 ui.horizontal(|ui| {
-                    ui.label("Program to start:");
-                    let shown = opts.exe.clone().unwrap_or_else(|| format!("Default ({manifest})"));
+                    ui.label(t!("Program to start:"));
+                    let shown = opts.exe.clone().unwrap_or_else(|| default_exe.clone());
                     egui::ComboBox::from_id_salt(("exe", &app.settings_file)).selected_text(shown).width(260.0).show_ui(ui, |ui| {
-                        ui.selectable_value(&mut opts.exe, None, format!("Default ({manifest})"));
+                        ui.selectable_value(&mut opts.exe, None, default_exe.clone());
                         for e in &exes {
                             // the manifest's own program, whatever the case of its file's name
                             if !app.executable.as_ref().is_some_and(|m| m.replace('/', "\\").eq_ignore_ascii_case(e)) {
                                 ui.selectable_value(&mut opts.exe, Some(e.clone()), e);
                             }
                         }
-                    }).response.on_hover_text("Start another program in the game's package instead of the one its manifest names: a launcher, a tool or a second game beside it");
+                    }).response.on_hover_text(t!("Start another program in the game's package instead of the one its manifest names: a launcher, a tool or a second game beside it"));
                 });
             }
         }
         let (_, opts, _) = self.options_for(app);
-        ui.label("Other environment variables (NAME=value, one per line):");
+        ui.label(t!("Other environment variables (NAME=value, one per line):"));
         let r = ui.add(egui::TextEdit::multiline(&mut opts.extra).desired_rows(2).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY).roomy());
         super::text_nav(ui, &r, &opts.extra);
-        ui.dim("Saved as you change them; used from the next start, by launchers too.");
+        ui.dim(t!("Saved as you change them; used from the next start, by launchers too."));
         self.commit_options();
         if let Some(k) = download {
             self.download_runner(k);
@@ -535,15 +566,15 @@ impl Gui {
         let mut copied = None;
         ui.horizontal(|ui| {
             if cat.is_some() {
-                ui.label(format!("{on} of {free} free add-ons on"));
+                ui.label(tn!(free, "{on} of {n} free add-on on", "{on} of {n} free add-ons on", on));
             }
             if fetching {
                 ui.spinner();
             } else {
                 // a game the Store doesn't answer for is often just old: no error, only the reason on the button
                 let tip = match failed {
-                    Some(e) => format!("Fetch this game's add-ons from the Microsoft Store again (it didn't list them: {e})"),
-                    None => "Fetch this game's add-ons from the Microsoft Store again".to_string(),
+                    Some(e) => t!("Fetch this game's add-ons from the Microsoft Store again (it didn't list them: {error})", error = e),
+                    None => t!("Fetch this game's add-ons from the Microsoft Store again").to_string(),
                 };
                 if ui.small_button("⟳").on_hover_text(tip).clicked() {
                     refresh = true;
@@ -551,16 +582,16 @@ impl Gui {
             }
         });
         if failed.is_some() {
-            ui.dim("No add-ons are listed for this game.");
+            ui.dim(t!("No add-ons are listed for this game."));
         } else if cat.is_none() {
-            ui.dim("Fetching the add-ons from the Microsoft Store…");
+            ui.dim(t!("Fetching the add-ons from the Microsoft Store…"));
         }
         if let Some(cat) = cat {
             if cat.from_list {
-                ui.dim("From Pogue's list of games (the Microsoft Store didn't list them).");
+                ui.dim(t!("From Pogue's list of games (the Microsoft Store didn't list them)."));
             }
             if cat.addons.is_empty() {
-                ui.dim("The Microsoft Store lists no add-ons for this game.");
+                ui.dim(t!("The Microsoft Store lists no add-ons for this game."));
             }
             // long names wrap at the sidebar's width rather than widening it
             ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
@@ -578,31 +609,34 @@ impl Gui {
             let paid: Vec<&crate::dlc::Addon> = cat.addons.iter().filter(|a| !(a.free && a.reportable())).collect();
             if !paid.is_empty() {
                 ui.add_space(4.0);
-                ui.label(egui::RichText::new("Paid (can't be turned on)").strong())
-                    .on_hover_text("Wine has no Microsoft Store to check a purchase, so paid add-ons stay off");
-                for a in paid {
-                    let name = if a.contains.is_empty() { a.title.clone() } else { format!("{} (a bundle of {})", a.title, a.contains.len()) };
-                    // a click copies its Store ID (for wine-pogue's own list, or a bug report)
-                    let r = ui.add(egui::Label::new(format!("🔒 {name}")).sense(egui::Sense::click()).selectable(false))
-                        .on_hover_text(format!("{} (click to copy)", a.store_id))
-                        .on_hover_cursor(egui::CursorIcon::PointingHand);
-                    if r.clicked() {
-                        ui.ctx().copy_text(a.store_id.clone());
-                        copied = Some(format!("Copied {}'s Store ID, {}.", a.title, a.store_id));
+                // collapsed at first: the list is for reference (its Store IDs copy on a click)
+                egui::CollapsingHeader::new(egui::RichText::new(t!("Paid")).strong()).id_salt(("paid-addons", &app.name))
+                    .default_open(false).show(ui, |ui| {
+                    ui.dim(t!("Wine has no Microsoft Store to check a purchase, so paid add-ons stay off."));
+                    for a in paid {
+                        let name = if a.contains.is_empty() { a.title.clone() } else { tn!(a.contains.len(), "{title} (a bundle of {n})", "{title} (a bundle of {n})", title = a.title) };
+                        // a click copies its Store ID (for wine-pogue's own list, or a bug report)
+                        let r = ui.add(egui::Label::new(format!("🔒 {name}")).sense(egui::Sense::click()).selectable(false))
+                            .on_hover_text(t!("{id} (click to copy)", id = a.store_id))
+                            .on_hover_cursor(egui::CursorIcon::PointingHand);
+                        if r.clicked() {
+                            ui.ctx().copy_text(a.store_id.clone());
+                            copied = Some(t!("Copied {title}'s Store ID, {id}.", title = a.title, id = a.store_id));
+                        }
                     }
-                }
+                });
             }
         }
         // wine-pogue's own list for the game (add-ons the catalogue may not show): always on
         let others: Vec<&String> = defaults.iter().filter(|e| cat.and_then(|c| c.find(crate::dlc::store_id_of(e))).is_none()).collect();
         if !others.is_empty() {
-            ui.dim(format!("Also on, from wine-pogue's settings for this game: {}",
-                            others.iter().map(|e| e.split(':').nth(1).unwrap_or(e)).collect::<Vec<_>>().join(", ")));
+            ui.dim(t!("Also on, from wine-pogue's settings for this game: {addons}",
+                       addons = others.iter().map(|e| e.split(':').nth(1).unwrap_or(e)).collect::<Vec<_>>().join(", ")));
         }
-        ui.label("Other free add-ons (StoreId:OfferToken:Durable, one per line):");
+        ui.label(t!("Other free add-ons (StoreId:OfferToken:Durable, one per line):"));
         let r = ui.add(egui::TextEdit::multiline(&mut opts.dlc).desired_rows(1).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY).roomy());
         super::text_nav(ui, &r, &opts.dlc);
-        ui.dim("Turned on and off from the game's next start.");
+        ui.dim(t!("Turned on and off from the game's next start."));
         if refresh {
             self.dlc.refresh(&rt, &app.name, crate::dlc::Target::for_app(&rt, app), ui.ctx());
         }

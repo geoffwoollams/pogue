@@ -4,6 +4,13 @@
 //!
 //! Usage: pogue-known-editor [knownapps.json] [GAME.EXE ...]   (else the list last opened, else
 //! ~/src/wine-pogue-downloads'; programs given are added as games)
+/// Pogue marks the shared tables' labels for translation with n! (src/i18n.rs); here they are only English.
+macro_rules! n {
+    ($s:literal) => {
+        $s
+    };
+}
+
 #[path = "../../../src/knownapps_schema.rs"]
 #[allow(dead_code)]
 mod schema;
@@ -1464,8 +1471,13 @@ impl Editor {
         let mut pick: Option<String> = None;
         let has_key = !self.cfg.sgdb_key.trim().is_empty();
         let slot_label = data::SLOTS.iter().find(|s| s.0 == f.slot).map(|s| s.1).unwrap_or("");
-        popup(ctx, format!("Find a {}", slot_label.to_lowercase())).open(&mut open).default_size([800.0, 640.0]).show(ctx, |ui| {
+        // a fixed size, from the editor's window each frame: a search with many pictures wraps and scrolls inside it
+        // rather than widening the window past the screen (where its close button can't be reached)
+        let area = ctx.screen_rect().shrink(32.0);
+        let size = egui::vec2((area.width() - 36.0).clamp(300.0, 980.0), (area.height() - 70.0 - 36.0).clamp(200.0, 760.0));
+        popup(ctx, format!("Find a {}", slot_label.to_lowercase())).open(&mut open).fixed_size(size).show(ctx, |ui| {
         roomy_rows(ui);
+        ui.set_max_width(size.x);
             ui.horizontal(|ui| {
                 let r = ui.add(egui::TextEdit::singleline(&mut f.query).roomy().desired_width(360.0));
                 if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
@@ -1523,6 +1535,7 @@ impl Editor {
                     f.found.clear();
                 }
                 ui.vertical(|ui| {
+                    ui.set_max_width(size.x);
                     ui.horizontal_wrapped(|ui| {
                         for x in f.found.clone() {
                             ui.vertical(|ui| {

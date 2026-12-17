@@ -32,7 +32,7 @@ impl Source {
             Source::Lutris => "Lutris",
             Source::Heroic => "Heroic",
             Source::Bottles => "Bottles",
-            Source::Windows => "Windows game",
+            Source::Windows => n!("Windows game"),
         }
     }
     /// The id prefix, and the name in settings.
@@ -704,7 +704,7 @@ pub fn to_app(g: &Game) -> App {
     App {
         name: g.id.clone(),
         display_name: Some(g.title.clone()),
-        publisher: Some(g.label().to_string()),
+        publisher: Some(crate::i18n::tr(g.label()).to_string()),
         icon: g.icon.clone(),
         square_image: g.cover.clone(),
         cover: g.cover.clone(),
@@ -742,9 +742,9 @@ pub fn remove_launcher(id: &str) {
 
 /// Run a launcher's command (to uninstall a game in it, or show its window), detached.
 pub fn spawn_detached(argv: &[String]) -> Result<(), String> {
-    let (first, rest) = argv.split_first().ok_or("nothing to run")?;
+    let (first, rest) = argv.split_first().ok_or(t!("nothing to run"))?;
     util::restore_env(&mut Command::new(first)).args(rest).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null())
-        .process_group(0).spawn().map_or_else(Err, |c| util::reap(Ok(c))).map_err(|e| format!("couldn't run {first}: {e}"))
+        .process_group(0).spawn().map_or_else(Err, |c| util::reap(Ok(c))).map_err(|e| t!("couldn't run {program}: {e}", program = first, e))
 }
 
 // ---------------------------------------------------------------------------------------------------------------- run
@@ -762,7 +762,7 @@ pub fn run(g: &Game) -> play::Outcome {
     let (log, file) = play::new_log(&g.id);
     let Some((first, rest)) = g.launch.split_first() else {
         session.abandon();
-        return play::Outcome { exit: 1, seconds: 0, stopped: false, log: None, crash: None, error: Some("nothing starts it".into()) };
+        return play::Outcome { exit: 1, seconds: 0, stopped: false, log: None, crash: None, error: Some(t!("nothing starts it").into()) };
     };
     let mut cmd = Command::new(first);
     util::restore_env(&mut cmd).args(rest).stdin(Stdio::null()).process_group(0);
@@ -773,7 +773,7 @@ pub fn run(g: &Game) -> play::Outcome {
     }
     let mut child = match cmd.spawn() {
         Ok(c) => c,
-        Err(e) => return session.failed(127, format!("couldn't start {}: {e}", g.source.label()), Some(log)),
+        Err(e) => return session.failed(127, t!("couldn't start {launcher}: {e}", launcher = crate::i18n::tr(g.source.label()), e), Some(log)),
     };
     session.started(child.id() as i32, None, None);
     let started = std::time::Instant::now();
@@ -829,8 +829,9 @@ pub fn run(g: &Game) -> play::Outcome {
     }
     if !seen && !stopped {
         let why = match launcher_exit {
-            Some(rc) if rc != 0 => format!("{} couldn't start it (exit status {rc}): its output is in the log", g.source.label()),
-            _ => format!("{} didn't start it, or it closed at once", g.source.label()),
+            Some(rc) if rc != 0 => t!("{launcher} couldn't start it (exit status {rc}): its output is in the log",
+                                      launcher = crate::i18n::tr(g.source.label()), rc),
+            _ => t!("{launcher} didn't start it, or it closed at once", launcher = crate::i18n::tr(g.source.label())),
         };
         return session.failed(launcher_exit.unwrap_or(1).max(1), why, Some(log));
     }

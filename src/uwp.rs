@@ -153,11 +153,11 @@ pub fn safe_name(s: &str) -> bool {
 
 /// uwptool.py's output (stdout), or why it failed.
 pub fn tool(rt: &Runtime, args: &[&std::ffi::OsStr]) -> Result<String, String> {
-    let out = rt.python().args(args).stdin(Stdio::null()).output().map_err(|e| format!("couldn't run python3: {e}"))?;
+    let out = rt.python().args(args).stdin(Stdio::null()).output().map_err(|e| t!("couldn't run python3: {e}", e))?;
     if !out.status.success() {
         let err = String::from_utf8_lossy(&out.stderr);
         let what = args.first().map(|a| a.to_string_lossy().to_string()).unwrap_or_default();
-        return Err(format!("uwptool.py {what} failed: {}", err.trim().lines().last().unwrap_or("no message")));
+        return Err(t!("uwptool.py {what} failed: {message}", what, message = err.trim().lines().last().unwrap_or(t!("no message"))));
     }
     Ok(String::from_utf8_lossy(&out.stdout).to_string())
 }
@@ -170,7 +170,7 @@ macro_rules! os {
 pub fn package_info(rt: &Runtime, dir: &Path) -> Result<(String, String), String> {
     let out = tool(rt, os!("info", dir))?;
     let line = out.lines().next().unwrap_or("");
-    let (name, exe) = line.split_once('\t').ok_or("the package's manifest names no app")?;
+    let (name, exe) = line.split_once('\t').ok_or_else(|| t!("the package's manifest names no app").to_string())?;
     Ok((name.to_string(), exe.to_string()))
 }
 
@@ -196,14 +196,14 @@ const NO_GECKO_MARKER: &str = ".wine-uwp-no-gecko";
 /// Create the prefix if it isn't there, and set up the controllers.
 pub fn prepare_prefix(ctx: &Ctx, rt: &Runtime, prefix: &Path) -> Result<(), String> {
     if !prefix.join("system.reg").is_file() {
-        ctx.step(format!("Creating the Wine prefix in {}", prefix.display()));
+        ctx.step(t!("Creating the Wine prefix in {folder}", folder = prefix.display()));
         std::fs::create_dir_all(prefix).map_err(|e| format!("{}: {e}", prefix.display()))?;
         let mut c = rt.wine_cmd("wineboot", prefix);
         // no "configuration is being updated" window (wine-pogue 12.0-rc2-pogue15 and later): the notice shows the step
         c.arg("-i").env("WINEDLLOVERRIDES", setup_overrides(rt)).env("WINEBOOT_HIDE_DIALOG", "1");
         if ctx.run(&mut c).map(|rc| rc != 0).unwrap_or(true) || !prefix.join("system.reg").is_file() {
-            return Err(format!("Wine could not create the prefix in {} (run WINEPREFIX=\"{}\" {} -i to see why)",
-                               prefix.display(), prefix.display(), rt.wine_bin().join("wineboot").display()));
+            return Err(t!("Wine could not create the prefix in {folder} (run WINEPREFIX=\"{folder}\" {wineboot} -i to see why)",
+                          folder = prefix.display(), wineboot = rt.wine_bin().join("wineboot").display()));
         }
         wineserver_wait(rt, prefix);
         let _ = std::fs::write(prefix.join(".wine-pogue"), b"");
@@ -228,7 +228,7 @@ pub fn setup_controllers(ctx: &Ctx, rt: &Runtime, prefix: &Path) {
         let key = format!("HKLM\\System\\CurrentControlSet\\Services\\WineBus\\Devices\\{vid}");
         if !wine_ok(rt, prefix, &["reg", "query", &key, "/v", "Hidraw"], setup_overrides(rt))
             && !wine_ok(rt, prefix, &["reg", "add", &key, "/v", "Hidraw", "/t", "REG_DWORD", "/d", "0", "/f"], setup_overrides(rt)) {
-            ctx.warning(format!("could not set up {vid} controllers (WineBus\\Devices\\{vid})"));
+            ctx.warning(t!("could not set up {vid} controllers (WineBus\\Devices\\{vid})", vid));
         }
     }
 }
@@ -281,11 +281,11 @@ fn program_encoded(pkg_dir: &Path, exe: &str) -> bool {
 pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, String> {
     if let Some(s) = &req.slot {
         if !safe_name(s) {
-            return Err(format!("a data slot name is letters, digits, dots, dashes and underscores (got '{s}')"));
+            return Err(t!("a data slot name is letters, digits, dots, dashes and underscores (got '{s}')", s));
         }
     }
     if !rt.installed() {
-        return Err("wine-pogue isn't installed yet".into());
+        return Err(t!("wine-pogue isn't installed yet").into());
     }
     rt.stage_dev(ctx)?;
     let store = paths::uwp_data().join("frameworks");
@@ -294,7 +294,7 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, St
     // app that depends on it finds it
     if rt.python().args([std::ffi::OsStr::new("is-framework"), path.as_os_str()]).stdin(Stdio::null()).stdout(Stdio::null())
         .stderr(Stdio::null()).status().map(|s| s.success()).unwrap_or(false) {
-        ctx.step(format!("{} is a framework package: importing it", path.file_name().unwrap_or_default().to_string_lossy()));
+        ctx.step(t!("{file} is a framework package: importing it", file = path.file_name().unwrap_or_default().to_string_lossy()));
         import_frameworks(ctx, rt, &path, &store)?;
         return Ok(SetUp::Framework);
     }
@@ -306,7 +306,7 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, St
         let ident = tool(rt, os!("package-identity", &path))?;
         let file_name = ident.split('\t').next().unwrap_or("").trim().to_string();
         if !safe_name(&file_name) {
-            return Err(format!("{} names no package", path.display()));
+            return Err(t!("{file} names no package", file = path.display()));
         }
         if slot.is_none() {
             slot = d.app_slot(&file_name);
@@ -315,21 +315,21 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, St
             Some(s) => d.versions().join(&file_name).join(s),
             None => d.packages(),
         };
-        ctx.step(format!("Unpacking {}", path.file_name().unwrap_or_default().to_string_lossy()));
-        let out = tool(rt, os!("extract-package", &path, &root)).map_err(|e| format!("could not unpack the package: {e}"))?;
-        pkg_dir = out.lines().rev().find(|l| !l.trim().is_empty()).map(|l| PathBuf::from(l.trim())).ok_or("could not unpack the package")?;
+        ctx.step(t!("Unpacking {file}", file = path.file_name().unwrap_or_default().to_string_lossy()));
+        let out = tool(rt, os!("extract-package", &path, &root)).map_err(|e| t!("could not unpack the package: {e}", e))?;
+        pkg_dir = out.lines().rev().find(|l| !l.trim().is_empty()).map(|l| PathBuf::from(l.trim())).ok_or_else(|| t!("could not unpack the package").to_string())?;
     }
     let (name, exe) = package_info(rt, &pkg_dir)?;
     if !safe_name(&name) {
-        return Err(format!("not a package name: '{name}'"));
+        return Err(t!("not a package name: '{name}'", name));
     }
     // the manifest's Executable is a Windows path, and its case need not match the file's: Windows and Wine ignore it.
     // A folder unpacked with its names as the package stores them ("Crossy%20Road.exe") has it encoded:
     // link-package below links those under their real names (wine-pogue 12.0-rc2-pogue15 and older don't resolve them)
     if tool(rt, os!("resolve", &pkg_dir, &exe)).is_err() && !program_encoded(&pkg_dir, &exe) {
-        return Err(format!("{exe} (from AppxManifest.xml) not found in {}", pkg_dir.display()));
+        return Err(t!("{exe} (from AppxManifest.xml) not found in {folder}", exe, folder = pkg_dir.display()));
     }
-    ctx.step(format!("Setting up {name}"));
+    ctx.step(t!("Setting up {name}", name));
     ctx.line(format!("Package {name} ({exe})"));
 
     let old = d.read_source(&name);
@@ -338,7 +338,7 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, St
     if own_prefix.is_some() {
         ctx.line(format!("Using the prefix {} for this app", prefix.display()));
         if prefix.join("system.reg").is_file() && !prefix.join(".wine-pogue").exists() && !prefix.join(".wine-uwp").exists() {
-            ctx.warning(format!("{} was made by another Wine: wine-pogue's Wine upgrades it on first use, so the tool that made it may not run it properly afterwards", prefix.display()));
+            ctx.warning(t!("{folder} was made by another Wine: wine-pogue's Wine upgrades it on first use, so the tool that made it may not run it properly afterwards", folder = prefix.display()));
         }
     }
 
@@ -349,9 +349,9 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, St
     }
     for src in &fw {
         if !src.exists() {
-            return Err(format!("framework source {} not found", src.display()));
+            return Err(t!("framework source {folder} not found", folder = src.display()));
         }
-        ctx.step(format!("Importing framework packages from {}", src.display()));
+        ctx.step(t!("Importing framework packages from {folder}", folder = src.display()));
         import_frameworks(ctx, rt, src, &store)?;
     }
 
@@ -372,7 +372,7 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, St
                 std::fs::rename(&old_dir, &new_dir).map_err(|e| e.to_string())?;
                 ctx.line(format!("Moved its saves and settings from {old_family} to {family}"));
             } else {
-                ctx.warning(format!("both {old_family} and {family} exist in {}: the app uses {family}; move saves over by hand", packages_dir.display()));
+                ctx.warning(t!("both {old_family} and {family} exist in {folder}: the app uses {family}; move saves over by hand", old_family, family, folder = packages_dir.display()));
             }
         }
     }
@@ -388,7 +388,7 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, St
     }
 
     let app = prefix.join("drive_c").join(APPS_DIR).join(&name);
-    ctx.step(format!("Linking the package into C:\\{APPS_DIR}\\{name}"));
+    ctx.step(t!("Linking the package into C:\\{dir}\\{name}", dir = APPS_DIR, name));
     std::fs::create_dir_all(&app).map_err(|e| format!("{}: {e}", app.display()))?;
     // the VC++ runtime an earlier version copied in
     for e in std::fs::read_dir(&app).into_iter().flatten().flatten() {
@@ -402,12 +402,12 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, St
     ctx.run_ok(&mut c, "uwptool.py link-package")?;
     // frameworks it needs that the store lacks, from Microsoft's public downloads
     if req.download {
-        ctx.step("Downloading the framework packages it needs");
+        ctx.step(t!("Downloading the framework packages it needs"));
         for line in tool(rt, os!("download-frameworks", &pkg_dir, &store)).unwrap_or_default().lines() {
             let f: Vec<&str> = line.split('\t').collect();
             match f.as_slice() {
                 ["DOWNLOADED", n, detail, ..] => ctx.line(format!("Downloaded the framework package {n} {detail}")),
-                ["FAILED", n, detail, ..] => ctx.warning(format!("couldn't download the framework package {n}: {detail}")),
+                ["FAILED", n, detail, ..] => ctx.warning(t!("couldn't download the framework package {n}: {detail}", n, detail)),
                 _ => {}
             }
         }
@@ -418,8 +418,8 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, St
         match f.as_slice() {
             ["LINKED", n, ..] => ctx.line(format!("Framework {n}")),
             ["MISSING", n, _, ..] if !crate::apps::framework_needed(n) => {}
-            ["MISSING", n, v, ..] => ctx.warning(format!("{name} needs the framework package {n} (version {v} or later), which isn't imported: \
-                                                           copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it")),
+            ["MISSING", n, v, ..] => ctx.warning(t!("{name} needs the framework package {n} (version {v} or later), which isn't imported: \
+                                                      copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it", name, n, v)),
             _ => {}
         }
     }
@@ -427,7 +427,7 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, St
     if req.shortcut {
         match write_launcher(rt, d, &name, &pkg_dir, &exe) {
             Ok(f) => ctx.line(format!("Added a launcher: {}", f.display())),
-            Err(e) => ctx.warning(format!("couldn't add a launcher: {e}")),
+            Err(e) => ctx.warning(t!("couldn't add a launcher: {e}", e)),
         }
     }
     Ok(SetUp::App(name))
@@ -450,7 +450,7 @@ fn slot_links(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, slot: &str, pkg_dir
         if let Some(p) = to.parent() {
             std::fs::create_dir_all(p).map_err(|e| e.to_string())?;
         }
-        std::fs::rename(from, to).map_err(|e| format!("couldn't move {} to {}: {e}", from.display(), to.display()))
+        std::fs::rename(from, to).map_err(|e| t!("couldn't move {from} to {to}: {e}", from = from.display(), to = to.display(), e))
     };
     match (old_slot, old_src) {
         (None, Some(old_src)) => {
@@ -478,7 +478,7 @@ fn slot_links(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, slot: &str, pkg_dir
             if is_dir_not_link(pkg_data) {
                 let to = vers.join(&keep).join("data");
                 if to.exists() {
-                    return Err(format!("both {} and {} exist: move one aside", pkg_data.display(), to.display()));
+                    return Err(t!("both {a} and {b} exist: move one aside", a = pkg_data.display(), b = to.display()));
                 }
                 mv(pkg_data, &to)?;
                 ctx.line(format!("Moved its saves and settings to {}", to.display()));
@@ -493,7 +493,7 @@ fn slot_links(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, slot: &str, pkg_dir
             // a saves folder made while the app wasn't linked: it belongs to the slot in use
             let to = vers.join(old_slot).join("data");
             if to.exists() {
-                return Err(format!("{} is a folder, not a link to {}: move one aside", pkg_data.display(), to.display()));
+                return Err(t!("{folder} is a folder, not a link to {to}: move one aside", folder = pkg_data.display(), to = to.display()));
             }
             mv(pkg_data, &to)?;
         }
@@ -516,13 +516,13 @@ fn slot_links(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, slot: &str, pkg_dir
 /// Set an app up again from the folder a version slot was set up from (switching versions).
 pub fn switch(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, slot: &str, shortcut: bool) -> Result<SetUp, String> {
     if !safe_name(name) || !safe_name(slot) {
-        return Err(format!("not a package or slot name: {name} {slot}"));
+        return Err(t!("not a package or slot name: {name} {slot}", name, slot));
     }
     let src = std::fs::read_to_string(d.versions().join(name).join(slot).join("source"))
-        .map_err(|_| format!("{name} has no version slot {slot}"))?;
+        .map_err(|_| t!("{name} has no version slot {slot}", name, slot))?;
     let pkg_dir = PathBuf::from(src.lines().next().unwrap_or("").trim());
     if !pkg_dir.join("AppxManifest.xml").is_file() {
-        return Err(format!("the package folder of {name} {slot} is gone: {}", pkg_dir.display()));
+        return Err(t!("the package folder of {name} {slot} is gone: {folder}", name, slot, folder = pkg_dir.display()));
     }
     setup(ctx, rt, d, &Setup { path: pkg_dir, shortcut, download: true, slot: Some(slot.to_string()), ..Default::default() })
 }
@@ -614,16 +614,16 @@ pub fn list_json(rt: &Runtime, d: &Data) -> Result<Vec<crate::apps::App>, String
     }
     let mut child = rt.python().arg("apps-json").arg(prefix_user()).env("UWP_VERSIONS", d.versions())
         .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped())
-        .spawn().map_err(|e| format!("couldn't run python3: {e}"))?;
+        .spawn().map_err(|e| t!("couldn't run python3: {e}", e))?;
     let mut stdin = child.stdin.take().unwrap();
     std::thread::spawn(move || {
         let _ = stdin.write_all(lines.as_bytes());
     });
     let out = child.wait_with_output().map_err(|e| e.to_string())?;
     if !out.status.success() {
-        return Err(format!("couldn't read the apps: {}", String::from_utf8_lossy(&out.stderr).trim().lines().last().unwrap_or("")));
+        return Err(t!("couldn't read the apps: {e}", e = String::from_utf8_lossy(&out.stderr).trim().lines().last().unwrap_or("")));
     }
-    serde_json::from_slice(&out.stdout).map_err(|e| format!("uwptool.py apps-json printed something unexpected: {e}"))
+    serde_json::from_slice(&out.stdout).map_err(|e| t!("uwptool.py apps-json printed something unexpected: {e}", e))
 }
 
 /// An existing path strictly inside `parent`, after resolving the path's parents (not the path itself).
@@ -641,7 +641,7 @@ fn remove_tree(ctx: &Ctx, p: &Path) {
         }
         Ok(_) => {
             if let Err(e) = std::fs::remove_dir_all(p) {
-                ctx.warning(format!("couldn't remove {}: {e}", p.display()));
+                ctx.warning(t!("couldn't remove {file}: {e}", file = p.display(), e));
                 return;
             }
         }
@@ -654,24 +654,24 @@ fn remove_tree(ctx: &Ctx, p: &Path) {
 /// Its saves (and every version slot's) only with `data_too`.
 pub fn remove(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, data_too: bool, keep_package: bool) -> Result<String, String> {
     if !safe_name(name) {
-        return Err(format!("not a package name: '{name}'"));
+        return Err(t!("not a package name: '{name}'", name));
     }
     let prefix = d.app_prefix(name);
     let app = prefix.join("drive_c").join(APPS_DIR).join(name);
     let src = d.read_source(name).map(|s| s.pkg_dir).filter(|p| !p.as_os_str().is_empty());
     if !app.is_dir() && src.is_none() && !d.source_file(name).is_file() {
-        return Err(format!("{name} is not set up"));
+        return Err(t!("{name} is not set up", name));
     }
-    ctx.step(format!("Removing {name}"));
+    ctx.step(t!("Removing {name}", name));
     let family = [Some(app.clone()), src.clone()].into_iter().flatten().find(|p| p.join("AppxManifest.xml").is_file())
         .and_then(|p| tool(rt, os!("family", &p)).ok()).map(|f| f.trim().to_string()).filter(|f| !f.is_empty());
     let pkg_data = family.map(|f| prefix.join("drive_c/users").join(prefix_user()).join("AppData/Local/Packages").join(f));
     if app.is_symlink() {
-        return Err(format!("{} is a link, not wine-pogue's folder of links: not touching it", app.display()));
+        return Err(t!("{folder} is a link, not wine-pogue's folder of links: not touching it", folder = app.display()));
     }
     if app.is_dir() {
         if !inside(&app, &prefix.join("drive_c").join(APPS_DIR)) {
-            return Err(format!("{} is not in the prefix's {APPS_DIR} folder", app.display()));
+            return Err(t!("{folder} is not in the prefix's {dir} folder", folder = app.display(), dir = APPS_DIR));
         }
         remove_tree(ctx, &app);
     }
@@ -691,7 +691,7 @@ pub fn remove(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, data_too: bool, kee
                     wineserver_wait(rt, &prefix);
                     ctx.line("  removed its WinRT class registrations");
                 }
-                Err(e) => ctx.warning(format!("could not remove its registry entries: {e}")),
+                Err(e) => ctx.warning(t!("could not remove its registry entries: {e}", e)),
             }
             let _ = std::fs::remove_file(removal);
         }
@@ -714,7 +714,7 @@ pub fn remove(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, data_too: bool, kee
         if let Some(p) = &pkg_data {
             if p.symlink_metadata().is_ok() {
                 if !inside(p, &prefix.join("drive_c/users")) {
-                    return Err(format!("{} is not in the prefix's users folder", p.display()));
+                    return Err(t!("{folder} is not in the prefix's users folder", folder = p.display()));
                 }
                 remove_tree(ctx, p);
             }
@@ -754,14 +754,14 @@ pub fn remove(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, data_too: bool, kee
 /// Remove one version kept apart (not the one set up now): its unpacked copy, and with `data_too` its saves.
 pub fn remove_slot(ctx: &Ctx, d: &Data, name: &str, slot: &str, data_too: bool) -> Result<String, String> {
     if !safe_name(name) || !safe_name(slot) {
-        return Err(format!("not a package or slot name: {name} {slot}"));
+        return Err(t!("not a package or slot name: {name} {slot}", name, slot));
     }
     let dir = d.versions().join(name).join(slot);
     if !dir.is_dir() {
-        return Err(format!("{name} has no version slot {slot}"));
+        return Err(t!("{name} has no version slot {slot}", name, slot));
     }
     if d.app_slot(name).as_deref() == Some(slot) {
-        return Err(format!("{slot} is the version of {name} set up now: switch to another one first, or remove the app"));
+        return Err(t!("{slot} is the version of {name} set up now: switch to another one first, or remove the app", slot, name));
     }
     let src = std::fs::read_to_string(dir.join("source")).ok().map(|s| PathBuf::from(s.lines().next().unwrap_or("").trim()));
     remove_tree(ctx, &dir.join(name));

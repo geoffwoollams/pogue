@@ -123,7 +123,7 @@ impl Ctx {
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .spawn()
-            .map_err(|e| format!("couldn't start {}: {e}", describe(cmd)))?;
+            .map_err(|e| t!("couldn't start {command}: {error}", command = describe(cmd), error = e))?;
         let out = child.stdout.take().unwrap();
         let err = child.stderr.take().unwrap();
         let c2 = self.clone();
@@ -161,7 +161,7 @@ impl Ctx {
             rc => {
                 let last = last.lock().unwrap().clone();
                 let last = last.trim_start_matches("error: ").to_string();
-                Err(if last.is_empty() { format!("{what} failed (exit status {rc})") } else { format!("{what} failed: {last}") })
+                Err(if last.is_empty() { t!("{what} failed (exit status {status})", what, status = rc) } else { t!("{what} failed: {reason}", what, reason = last) })
             }
         }
     }
@@ -252,10 +252,10 @@ impl Jobs {
             .spawn(move || {
                 for (id, work) in qrx {
                     let ctx = Ctx { id, tx: wtx.clone(), wake: wwake.clone() };
-                    let _ = wtx.send((id, Event::Step("Starting".into())));
+                    let _ = wtx.send((id, Event::Step(t!("Starting").into())));
                     enter_queue();
                     let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| work(&ctx)))
-                        .unwrap_or_else(|_| Err("the job stopped unexpectedly (a bug in Pogue)".into()));
+                        .unwrap_or_else(|_| Err(t!("the job stopped unexpectedly (a bug in Pogue)").into()));
                     QUEUE_BUSY.store(false, Ordering::SeqCst);
                     let _ = wtx.send((id, Event::Finished(r)));
                     wwake();
@@ -278,7 +278,7 @@ impl Jobs {
         let ctx = Ctx { id, tx: self.tx.clone(), wake: self.wake.clone() };
         std::thread::spawn(move || {
             let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| work(&ctx)))
-                .unwrap_or_else(|_| Err("the job stopped unexpectedly (a bug in Pogue)".into()));
+                .unwrap_or_else(|_| Err(t!("the job stopped unexpectedly (a bug in Pogue)").into()));
             ctx.send(Event::Finished(r));
         });
         id
@@ -287,7 +287,7 @@ impl Jobs {
     fn add(&mut self, title: String) -> usize {
         let id = self.next_id;
         self.next_id += 1;
-        self.list.push(Job { id, title, lines: Vec::new(), step: "Waiting for the jobs before it".into(), progress: None,
+        self.list.push(Job { id, title, lines: Vec::new(), step: t!("Waiting for the jobs before it").into(), progress: None,
                              warnings: Vec::new(), state: JobState::Queued });
         // keep the last 20
         let excess = self.list.len().saturating_sub(20);

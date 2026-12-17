@@ -1,0 +1,5863 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ja\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/wingames.rs:1021
+msgid "(DOS programs have no icon: it has Pogue's DOS game icon)"
+msgstr "（DOS のプログラムにはアイコンがないため、Pogue の DOS ゲーム用アイコンを使います）"
+
+#: src/install.rs:450
+msgid "(a known game: {name} has its options and pictures from Pogue's list of games)"
+msgstr "（既知のゲーム：{name} のオプションと画像は Pogue のゲームリストから取得しています）"
+
+#: src/wingames.rs:1033
+msgid "(a known game: {title} has its name, options and pictures from Pogue's list of games)"
+msgstr "（既知のゲーム：{title} の名前、オプション、画像は Pogue のゲームリストから取得しています）"
+
+#: src/wingames.rs:1059
+msgid "(no icon found in it)"
+msgstr "（アイコンが見つかりませんでした）"
+
+#: src/ui/sidebar.rs:437
+msgid "(restricted)"
+msgstr "（制限あり）"
+
+#: src/wingames.rs:1022
+msgid "(the program has no icon of its own)"
+msgstr "（このプログラムには独自のアイコンがありません）"
+
+#: src/wingames.rs:1020
+msgid "(the program has no icon of its own: it has Wine's)"
+msgstr "（このプログラムには独自のアイコンがないため、Wine のアイコンを使います）"
+
+#: src/ui/mod.rs:2404
+msgid "+ Install"
+msgstr "+ インストール"
+
+#: src/ui/windows.rs:1223
+msgid "+ adds another key a button presses at the same time, such as Ctrl+Alt, or Enter and Alt for menus and play alike."
+msgstr "+ を押すと、ボタンで同時に押すキーを追加できます。例：Ctrl+Alt、メニューとプレイの両方で使う Enter と Alt など。"
+
+#: src/settings.rs:329
+msgid "16-bit"
+msgstr "16ビット"
+
+#: src/ui/windows.rs:1084
+msgid "192.168.1.20 or host:port"
+msgstr "192.168.1.20 または ホスト:ポート"
+
+#: src/ui/windows.rs:1307
+msgid "256-colour screen"
+msgstr "256色の画面"
+
+#: src/knownapps_schema.rs:128
+msgid "286 (8 to 12 MHz)"
+msgstr "286（8〜12 MHz）"
+
+#: src/knownapps_schema.rs:129
+msgid "386 (16 to 33 MHz)"
+msgstr "386（16〜33 MHz）"
+
+#: src/knownapps_schema.rs:130
+msgid "486 (66 MHz)"
+msgstr "486（66 MHz）"
+
+#: src/guestos.rs:116
+msgid "486 DX2, 66 MHz"
+msgstr "486 DX2、66 MHz"
+
+#: src/runtime.rs:79
+msgid "64-bit and 32-bit games. Web views (in-game browsers, casual games' ads) stay empty."
+msgstr "64ビットと32ビットのゲームに対応。Web ビュー（ゲーム内ブラウザーやカジュアルゲームの広告）は空白のままです。"
+
+#: src/runtime.rs:81
+msgid "64-bit games only, without web views: the smallest."
+msgstr "64ビットのゲームのみ、Web ビューなし：最小サイズです。"
+
+#: src/runtime.rs:74
+msgid "64-bit only"
+msgstr "64ビットのみ"
+
+#: src/knownapps_schema.rs:127
+msgid "8088 PC (4.77 MHz)"
+msgstr "8088 PC（4.77 MHz）"
+
+#: src/knownapps_schema.rs:155
+msgid "A (cross)"
+msgstr "A（×）"
+
+#: src/ui/windows.rs:780
+msgid "A CD as a .cue or .iso image, in the PC's CD-ROM drive"
+msgstr ".cue または .iso イメージの CD を PC の CD-ROM ドライブに入れます"
+
+#: src/ui/windows.rs:420
+msgid "A DOS game, in the Wine prefix {prefix}: it runs there."
+msgstr "DOS のゲームです。Wine プレフィックス {prefix} 内で動作します。"
+
+#: src/ui/windows.rs:424
+msgid "A DOS game."
+msgstr "DOS のゲームです。"
+
+#: src/ui/windows.rs:419
+msgid "A DOS game: DOSBox isn't installed, which it needs, in the Wine prefix {prefix}: it runs there."
+msgstr "DOS のゲームです。動作に必要な DOSBox が Wine プレフィックス {prefix} にインストールされていません。このゲームはそのプレフィックス内で動作します。"
+
+#: src/ui/windows.rs:423
+msgid "A DOS game: DOSBox isn't installed, which it needs."
+msgstr "DOS のゲームです。動作に必要な DOSBox がインストールされていません。"
+
+#: src/ui/windows.rs:234
+msgid "A DOS program: Wine runs it in {dosbox}, in the program's folder."
+msgstr "DOS のプログラムです。Wine が {dosbox} を使い、プログラムのフォルダー内で実行します。"
+
+#: src/ui/windows.rs:238
+msgid "A DOS program: Wine runs these in DOSBox, which isn't installed. Install DOSBox-X, DOSBox Staging or DOSBox to play it."
+msgstr "DOS のプログラムです。Wine は DOSBox で実行しますが、DOSBox がインストールされていません。プレイするには DOSBox-X、DOSBox Staging、または DOSBox をインストールしてください。"
+
+#: src/ui/windows.rs:1055
+msgid "A DOSBox-X shader's name, without .glsl. Empty: the CRT monitor."
+msgstr "DOSBox-X のシェーダー名（.glsl は不要）。空欄の場合は CRT モニターになります。"
+
+#: src/ui/tutorial.rs:182
+msgid "A Select   B Resume"
+msgstr "A 選択   B 再開"
+
+#: src/knownapps_schema.rs:144
+msgid "A TV's softer picture"
+msgstr "テレビのような柔らかい映像"
+
+#: src/knownapps_schema.rs:141
+msgid "A Trinitron-like monitor's vertical stripes"
+msgstr "トリニトロン風モニターの縦じま"
+
+#: src/ui/windows.rs:418
+msgid "A Windows 3.x game, in the Wine prefix {prefix}: it runs there."
+msgstr "Windows 3.x のゲームです。Wine プレフィックス {prefix} 内で動作します。"
+
+#: src/ui/windows.rs:422
+msgid "A Windows 3.x game."
+msgstr "Windows 3.x のゲームです。"
+
+#: src/ui/windows.rs:230
+msgid "A Windows 3.x program: Wine runs it with its 16-bit support, in the program's folder."
+msgstr "Windows 3.x のプログラムです。Wine が16ビット対応機能を使い、プログラムのフォルダー内で実行します。"
+
+#: src/ui/windows.rs:421
+msgid "A Windows game, in the Wine prefix {prefix}: it runs there."
+msgstr "Windows のゲームです。Wine プレフィックス {prefix} 内で動作します。"
+
+#: src/ui/windows.rs:425
+msgid "A Windows game."
+msgstr "Windows のゲームです。"
+
+#: src/ui/mod.rs:2427
+msgid "A Windows game: its installed folder…"
+msgstr "Windows のゲーム：インストール済みのフォルダー…"
+
+#: src/ui/mod.rs:2431
+msgid "A Windows game: its program (.exe)…"
+msgstr "Windows のゲーム：プログラム（.exe）…"
+
+#: src/ui/mod.rs:2423
+msgid "A Windows game: run its installer (.exe, .msi)…"
+msgstr "Windows のゲーム：インストーラー（.exe、.msi）を実行…"
+
+#: src/ui/mod.rs:1394
+msgid "A crash report was sent to Pogue's developer."
+msgstr "クラッシュレポートを Pogue の開発者に送信しました。"
+
+#: src/knownapps_schema.rs:138
+msgid "A curved CRT screen, as it bulged on the desk"
+msgstr "机の上で膨らんでいた、湾曲した CRT 画面"
+
+#: src/ui/welcome.rs:78
+msgid "A few choices before your library opens."
+msgstr "ライブラリを開く前に、いくつか選んでください。"
+
+#: src/ui/dialogs.rs:1199
+msgid "A folder of my own, for every game, never updated: a runner, or a wine-pogue checkout with its own build"
+msgstr "すべてのゲームで使う、更新されない自分専用のフォルダー：ランナー、または独自ビルドの wine-pogue チェックアウト"
+
+#: src/ui/dialogs.rs:741
+msgid "A game you added opens file types that another one opens already. Tick the ones the new one should open instead; the rest stay as they are. You can change any of them later in Settings."
+msgstr "追加したゲームが、既に別のゲームで開くファイルの種類を開こうとしています。新しいゲームで開く種類にチェックを入れてください。それ以外はそのままです。後から設定でいつでも変更できます。"
+
+#: src/knownapps_schema.rs:149
+msgid "A light smoothing of edges"
+msgstr "エッジを軽くなめらかに"
+
+#: src/knownapps_schema.rs:140
+msgid "A lighter CRT look, with soft scanlines"
+msgstr "柔らかい走査線の、軽めの CRT 風表示"
+
+#: src/ui/dialogs.rs:484
+msgid "A new version is set up once, now, in a prefix of its own (a few hundred MB), so it starts without any setup."
+msgstr "新しいバージョンは今すぐ専用のプレフィックス（数百 MB）に一度だけセットアップされるので、起動時の準備は不要です。"
+
+#: src/ui/dialogs.rs:303
+msgid "A package file…"
+msgstr "パッケージファイル…"
+
+#: src/ui/dialogs.rs:307
+msgid "A package folder…"
+msgstr "パッケージフォルダー…"
+
+#: src/ui/windows.rs:788
+msgid "A picture of your own (PNG, JPEG, ICO or BMP) as its icon"
+msgstr "自分で用意した画像（PNG、JPEG、ICO、BMP）をアイコンにします"
+
+#: src/ui/windows.rs:1344
+msgid "A picture of your own (PNG, JPEG, ICO or BMP) as the game's icon"
+msgstr "自分で用意した画像（PNG、JPEG、ICO、BMP）をゲームのアイコンにする"
+
+#: src/ui/game_menu.rs:26
+msgid "A portrait phone-sized window whose title bar is the phone's status bar, and the app is told it runs on a phone. On by itself for Windows Phone 8.1 and Windows 10 Mobile apps."
+msgstr "スマートフォンサイズの縦長ウィンドウで、タイトルバーがスマートフォンのステータスバーになり、アプリにはスマートフォンで動作していると伝えます。Windows Phone 8.1 と Windows 10 Mobile のアプリでは自動でオンになります。"
+
+#: src/knownapps_schema.rs:143
+msgid "A simple, quick CRT look for slower graphics chips"
+msgstr "性能の低いグラフィックチップ向けの、シンプルで軽い CRT 風表示"
+
+#: src/ui/windows.rs:635
+msgid "A whole {version} installation, in this folder: it starts in DOSBox-X with the folder as its C: drive, on a PC of its time with an S3 graphics card, a Sound Blaster 16 and {memory} MB of memory."
+msgstr "このフォルダーにある {version} 一式です。DOSBox-X でこのフォルダーを C: ドライブとして起動し、当時の PC（S3 のグラフィックカード、Sound Blaster 16、メモリ {memory} MB）で動作します。"
+
+#: src/ui/windows.rs:638
+msgid "A whole {version} installation, on this hard disk image: it boots in DOSBox-X as a PC of its own, with an S3 graphics card, a Sound Blaster 16 and {memory} MB of memory. Windows writes to the image as it runs."
+msgstr "このハードディスクイメージにある {version} 一式です。DOSBox-X で独立した PC（S3 のグラフィックカード、Sound Blaster 16、メモリ {memory} MB）として起動します。Windows は実行中にイメージへ書き込みます。"
+
+#: src/guestos.rs:119
+msgid "AMD K6-2, 300 MHz"
+msgstr "AMD K6-2、300 MHz"
+
+#: src/ui/dialogs.rs:98
+msgid "About"
+msgstr "情報"
+
+#: src/ui/tutorial.rs:171
+msgid "Achievements"
+msgstr "実績"
+
+#: src/ui/game_menu.rs:23
+msgid "Ad servers can't be reached, so the app's ads don't load (as when offline)"
+msgstr "広告サーバーに接続できなくなるため、アプリの広告は読み込まれません（オフライン時と同じ）"
+
+#: src/ui/windows.rs:165
+msgid "Add a Windows game or app"
+msgstr "Windows のゲームまたはアプリを追加"
+
+#: src/ui/library.rs:200
+msgid "Add a Windows game: its installed folder…"
+msgstr "Windows のゲームを追加：インストール済みのフォルダー…"
+
+#: src/ui/library.rs:197
+msgid "Add a Windows game: run its installer…"
+msgstr "Windows のゲームを追加：インストーラーを実行…"
+
+#: src/ui/windows.rs:245
+#: src/ui/windows.rs:568
+#: src/ui/windows.rs:646
+msgid "Add a launcher to the applications menu"
+msgstr "アプリケーションメニューにランチャーを追加"
+
+#: src/ui/dialogs.rs:488
+#: src/ui/dialogs.rs:584
+msgid "Add a launcher to the applications menu and the desktop"
+msgstr "アプリケーションメニューとデスクトップにランチャーを追加"
+
+#: src/ui/game_menu.rs:215
+msgid "Add a menu and desktop launcher"
+msgstr "メニューとデスクトップにランチャーを追加"
+
+#: src/ui/game_menu.rs:217
+msgid "Add a menu launcher"
+msgstr "メニューにランチャーを追加"
+
+#: src/ui/dialogs.rs:299
+msgid "Add a version"
+msgstr "バージョンを追加"
+
+#: src/ui/sidebar.rs:195
+msgid "Add a version (from a package file or folder)"
+msgstr "バージョンを追加（パッケージファイルまたはフォルダーから）"
+
+#: src/ui/game_menu.rs:131
+#: src/ui/sidebar.rs:464
+msgid "Add a version…"
+msgstr "バージョンを追加…"
+
+#: src/ui/library.rs:187
+msgid "Add an unpacked package folder…"
+msgstr "展開済みのパッケージフォルダーを追加…"
+
+#: src/settings.rs:151
+msgid "Add friends"
+msgstr "フレンドを追加"
+
+#: src/ui/dialogs.rs:652
+#: src/ui/windows.rs:257
+#: src/ui/windows.rs:576
+#: src/ui/windows.rs:664
+#: src/ui/windows.rs:862
+msgid "Add it"
+msgstr "追加する"
+
+#: src/ui/dialogs.rs:482
+msgid "Add it as a new version, {slot}, ready beside the others: its own prefix, saves, settings and logs"
+msgstr "新しいバージョン {slot} として、他のバージョンと並べて追加します。プレフィックス、セーブデータ、設定、ログは専用のものになります"
+
+#: src/ui/bundle.rs:101
+#: src/ui/windows.rs:432
+msgid "Add launchers to the applications menu"
+msgstr "アプリケーションメニューにランチャーを追加"
+
+#: src/ui/dialogs.rs:519
+msgid "Add launchers to the applications menu and the desktop"
+msgstr "アプリケーションメニューとデスクトップにランチャーを追加"
+
+#: src/ui/dialogs.rs:986
+msgid "Add new games to the applications menu"
+msgstr "新しいゲームをアプリケーションメニューに追加"
+
+#: src/ui/bundle.rs:65
+msgid "Add the games in {name}"
+msgstr "{name} 内のゲームを追加"
+
+#: src/ui/game_menu.rs:226
+#: src/ui/sidebar.rs:410
+msgid "Add to Steam"
+msgstr "Steam に追加"
+
+#: src/manifest.rs:279
+msgid "Add to other apps, or let other apps add to it"
+msgstr "他のアプリに追加する、または他のアプリからの追加を受け付ける"
+
+#: src/manifest.rs:264
+msgid "Add to the Game Bar"
+msgstr "ゲームバーに追加"
+
+#: src/ui/dialogs.rs:523
+#: src/ui/windows.rs:440
+msgid "Add {n}"
+msgstr "{n} 件を追加"
+
+#: src/ui/windows.rs:380
+msgid "Add {n} game"
+msgid_plural "Add {n} games"
+msgstr[0] "{n} 本のゲームを追加"
+
+#: src/ui/bundle.rs:119
+msgid "Add {n} game ({size})"
+msgid_plural "Add {n} games ({size})"
+msgstr[0] "{n} 本のゲームを追加（{size}）"
+
+#: src/ui/windows.rs:842
+msgid "Add {title}"
+msgstr "{title} を追加"
+
+#: src/ui/windows.rs:631
+msgid "Add {version}"
+msgstr "{version} を追加"
+
+#: src/ui/sidebar.rs:387
+msgid "Add-ons (DLC)"
+msgstr "アドオン（DLC）"
+
+#: src/ui/sidebar.rs:387
+msgid "Add-ons (DLC) for version {version}"
+msgstr "バージョン {version} のアドオン（DLC）"
+
+#: src/ui/mod.rs:1936
+msgid "Added {title} to Steam for {n} Steam user: it shows in the library when Steam starts."
+msgid_plural "Added {title} to Steam for {n} Steam users: it shows in the library when Steam starts."
+msgstr[0] "{title} を {n} 人の Steam ユーザーの Steam に追加しました。Steam の起動時にライブラリに表示されます。"
+
+#: src/ui/mod.rs:1939
+msgid "Added {title} to Steam: it shows in the library when Steam starts."
+msgstr "{title} を Steam に追加しました。Steam の起動時にライブラリに表示されます。"
+
+#: src/ui/bundle.rs:125
+msgid "Adding the games in {name}"
+msgstr "{name} 内のゲームを追加しています"
+
+#: src/ui/windows.rs:492
+msgid "Adding {n} game"
+msgid_plural "Adding {n} games"
+msgstr[0] "{n} 本のゲームを追加しています"
+
+#: src/ui/windows.rs:588
+#: src/ui/windows.rs:670
+#: src/ui/windows.rs:838
+msgid "Adding {title}"
+msgstr "{title} を追加しています"
+
+#: src/ui/windows.rs:495
+msgid "Adding {title} ({i} of {n})"
+msgstr "{title} を追加しています（{n} 本中 {i} 本目）"
+
+#: src/ui/dialogs.rs:1082
+msgid "After wine-pogue is updated, update every game's prefix at once"
+msgstr "wine-pogue の更新後、すべてのゲームのプレフィックスをまとめて更新する"
+
+#: src/settings.rs:327
+msgid "All"
+msgstr "すべて"
+
+#: src/ui/dialogs.rs:1061
+msgid "Allow everything"
+msgstr "すべて許可"
+
+#: src/ui/dialogs.rs:1065
+msgid "Allow nothing"
+msgstr "すべて拒否"
+
+#: src/ui/windows.rs:934
+msgid "Also delete its Wine prefix, with what's installed in it and its saves ({size})"
+msgstr "Wine プレフィックスも削除する（インストールされているものとセーブデータを含む、{size}）"
+
+#: src/ui/dialogs.rs:715
+msgid "Also delete its saves and settings"
+msgstr "セーブデータと設定も削除する"
+
+#: src/ui/dialogs.rs:718
+msgid "Also delete the game's own prefix, with its files ({size})"
+msgstr "ゲーム専用のプレフィックスとそのファイルも削除する（{size}）"
+
+#: src/ui/dialogs.rs:714
+msgid "Also delete the saves and settings of all {n} version"
+msgid_plural "Also delete the saves and settings of all {n} versions"
+msgstr[0] "{n} 個すべてのバージョンのセーブデータと設定も削除する"
+
+#: src/ui/dialogs.rs:173
+msgid "Also delete the saves and settings of version {slot}"
+msgstr "バージョン {slot} のセーブデータと設定も削除する"
+
+#: src/ui/sidebar.rs:633
+msgid "Also on, from wine-pogue's settings for this game: {addons}"
+msgstr "このゲーム用の wine-pogue の設定により、次もオンになっています：{addons}"
+
+#: src/knownapps_schema.rs:180
+msgid "Alt"
+msgstr "Alt"
+
+#: src/apps.rs:248
+#: src/knownapps_schema.rs:111
+msgid "Always hidden"
+msgstr "常に非表示"
+
+#: src/knownapps_schema.rs:128
+msgid "An IBM AT: for games from 1986 to 1988"
+msgstr "IBM AT：1986〜1988年のゲーム向け"
+
+#: src/updates.rs:60
+msgid "Another copy of Pogue is updating wine-pogue"
+msgstr "別の Pogue が wine-pogue を更新しています"
+
+#: src/iso.rs:210
+msgid "Another game"
+msgstr "別のゲーム"
+
+#: src/ui/windows.rs:1185
+msgid "Another key this button presses at the same time"
+msgstr "このボタンで同時に押す別のキー"
+
+#: src/ui/dialogs.rs:518
+msgid "Another version of an app set up is added beside it, ready to play, with its own saves."
+msgstr "セットアップ済みのアプリの別バージョンを並べて追加します。すぐにプレイでき、セーブデータも別になります。"
+
+#: src/manifest.rs:267
+msgid "Answer Windows searches"
+msgstr "Windows の検索に応答する"
+
+#: src/ui/windows.rs:1340
+msgid "Any program, anywhere: the game takes that program's icon"
+msgstr "任意の場所の任意のプログラム：ゲームはそのプログラムのアイコンを使います"
+
+#: src/ui/mod.rs:1573
+msgid "App package"
+msgstr "アプリパッケージ"
+
+#: src/ui/dialogs.rs:958
+msgid "Appearance"
+msgstr "外観"
+
+#: src/ui/dialogs.rs:757
+msgid "Apply"
+msgstr "適用"
+
+#: src/ui/windows.rs:1353
+msgid "Arguments:"
+msgstr "引数："
+
+#: src/knownapps_schema.rs:202
+msgid "Arrow keys"
+msgstr "矢印キー"
+
+#: src/ui/dialogs.rs:242
+msgid "Arrows or a controller to move, Enter or A to choose, Escape or B to close."
+msgstr "矢印キーかコントローラーで移動、Enter か A で決定、Esc か B で閉じます。"
+
+#: src/guestos.rs:115
+msgid "As fast as this computer"
+msgstr "このコンピューターと同じ速さ"
+
+#: src/knownapps_schema.rs:131
+msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
+msgstr "このコンピューターでエミュレートできる最高速度：後期の DOS ゲーム（Quake、Duke Nukem 3D）向け"
+
+#: src/manifest.rs:211
+msgid "Ask before it is closed"
+msgstr "閉じる前に確認する"
+
+#: src/manifest.rs:206
+msgid "Ask to run as administrator"
+msgstr "管理者として実行するよう求める"
+
+#: src/ui/location.rs:126
+msgid "Asks your desktop's location service, or else beaconDB, from the Wi-Fi networks around (or your internet address)"
+msgstr "デスクトップの位置情報サービス、なければ beaconDB に、周囲の Wi-Fi ネットワーク（またはインターネットアドレス）から問い合わせます"
+
+#: src/ui/windows.rs:1277
+#: src/ui/windows.rs:1282
+msgid "Auto"
+msgstr "自動"
+
+#: src/ui/windows.rs:1009
+#: src/ui/windows.rs:1012
+#: src/ui/windows.rs:1295
+#: src/ui/windows.rs:1301
+#: src/ui/windows.rs:1378
+msgid "Automatic"
+msgstr "自動"
+
+#: src/ui/windows.rs:709
+#: src/ui/windows.rs:711
+msgid "Automatic ({memory})"
+msgstr "自動（{memory}）"
+
+#: src/ui/windows.rs:1100
+msgid "Automatic speed, the CRT monitor, full screen, no network play"
+msgstr "自動速度、CRT モニター、フルスクリーン、ネットワークプレイなし"
+
+#: src/knownapps_schema.rs:156
+msgid "B (circle)"
+msgstr "B（○）"
+
+#: src/ui/tutorial.rs:237
+msgid "Back"
+msgstr "戻る"
+
+#: src/knownapps_schema.rs:160
+msgid "Back (share)"
+msgstr "Back（シェア）"
+
+#: src/knownapps_schema.rs:179
+msgid "Backspace"
+msgstr "Backspace"
+
+#: src/manifest.rs:250
+msgid "Be started by name from a command line"
+msgstr "コマンドラインから名前で起動される"
+
+#: src/manifest.rs:262
+msgid "Be started from another device (DIAL)"
+msgstr "別のデバイスから起動される（DIAL）"
+
+#: src/ui/game_menu.rs:22
+msgid "Block ads"
+msgstr "広告をブロック"
+
+#: src/ui/dialogs.rs:217
+#: src/ui/game_menu.rs:20
+msgid "Block all network access"
+msgstr "すべてのネットワークアクセスをブロック"
+
+#: src/wingames.rs:1196
+msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
+msgstr "Windows の起動には wine-pogue の32ビット側が必要ですが、この wine-pogue（{version}）にはそれがありません（64ビット専用のランナー？）。設定で wine-pogue-runner か wine-pogue-runner-gecko を選んでください。"
+
+#: src/ui/sidebar.rs:167
+msgid "Bring the game's window to the front"
+msgstr "ゲームのウィンドウを最前面に表示"
+
+#: src/ui/dialogs.rs:1204
+msgid "Browse…"
+msgstr "参照…"
+
+#: src/settings.rs:150
+msgid "Buy content"
+msgstr "コンテンツを購入"
+
+#: src/ui/windows.rs:770
+msgid "C: drive:"
+msgstr "C: ドライブ："
+
+#: src/ui/windows.rs:776
+#: src/ui/windows.rs:1367
+msgid "CD image:"
+msgstr "CD イメージ："
+
+#: src/ui/mod.rs:1601
+msgid "CD images"
+msgstr "CD イメージ"
+
+#: src/knownapps_schema.rs:142
+msgid "CRT (Hyllian)"
+msgstr "CRT（Hyllian）"
+
+#: src/knownapps_schema.rs:141
+msgid "CRT (aperture grille)"
+msgstr "CRT（アパーチャーグリル）"
+
+#: src/knownapps_schema.rs:140
+msgid "CRT (easy mode)"
+msgstr "CRT（イージーモード）"
+
+#: src/knownapps_schema.rs:143
+msgid "CRT (fast)"
+msgstr "CRT（高速）"
+
+#: src/knownapps_schema.rs:138
+msgid "CRT monitor (curved)"
+msgstr "CRT モニター（曲面）"
+
+#: src/knownapps_schema.rs:139
+msgid "CRT monitor (curved, Lottes)"
+msgstr "CRT モニター（曲面、Lottes）"
+
+#: src/knownapps_schema.rs:136
+msgid "CRT monitor (flat)"
+msgstr "CRT モニター（平面）"
+
+#: src/ui/bundle.rs:128
+#: src/ui/dialogs.rs:180
+#: src/ui/dialogs.rs:203
+#: src/ui/dialogs.rs:225
+#: src/ui/dialogs.rs:274
+#: src/ui/dialogs.rs:311
+#: src/ui/dialogs.rs:339
+#: src/ui/dialogs.rs:433
+#: src/ui/dialogs.rs:500
+#: src/ui/dialogs.rs:539
+#: src/ui/dialogs.rs:604
+#: src/ui/dialogs.rs:693
+#: src/ui/dialogs.rs:735
+#: src/ui/windows.rs:265
+#: src/ui/windows.rs:446
+#: src/ui/windows.rs:591
+#: src/ui/windows.rs:614
+#: src/ui/windows.rs:680
+#: src/ui/windows.rs:874
+#: src/ui/windows.rs:925
+#: src/ui/windows.rs:948
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: src/knownapps_schema.rs:192
+msgid "Caps Lock"
+msgstr "Caps Lock"
+
+#: src/manifest.rs:177
+msgid "Capture what is on the screen"
+msgstr "画面の内容をキャプチャする"
+
+#: src/ui/mod.rs:3129
+msgid "Card size (Ctrl+0: the usual size)"
+msgstr "カードのサイズ（Ctrl+0：標準サイズ）"
+
+#: src/ui/mod.rs:3141
+msgid "Card size, for the grid view"
+msgstr "グリッド表示のカードのサイズ"
+
+#: src/ui/dialogs.rs:971
+msgid "Cards show what UWP apps put on their tiles, as the Start menu would: their news, weather, messages and badges, turning over every few seconds. Off: the app's logo."
+msgstr "カードには、スタートメニューと同じように UWP アプリがタイルに表示する内容（ニュース、天気、メッセージ、バッジ）が表示され、数秒ごとに切り替わります。オフ：アプリのロゴ。"
+
+#: src/ui/windows.rs:693
+msgid "Changes that suit it to Pogue, listed before they're made"
+msgstr "Pogue に合わせるための変更です。実行する前に一覧で確認できます"
+
+#: src/settings.rs:147
+msgid "Chat with other players"
+msgstr "他のプレイヤーとチャット"
+
+#: src/ui/mod.rs:2566
+msgid "Check again"
+msgstr "再確認"
+
+#: src/ui/dialogs.rs:1097
+msgid "Check for updates"
+msgstr "更新を確認"
+
+#: src/manifest.rs:202
+msgid "Check its Store licence"
+msgstr "ストアのライセンスを確認する"
+
+#: src/runtime.rs:447
+msgid "Checking the download"
+msgstr "ダウンロードを確認しています"
+
+#: src/ui/dialogs.rs:1103
+msgid "Checking…"
+msgstr "確認しています…"
+
+#: src/ui/mod.rs:1586
+msgid "Choose Windows' CD image, its first setup floppy, or a hard disk image with Windows on it"
+msgstr "Windows の CD イメージ、1枚目のセットアップ用フロッピー、または Windows の入ったハードディスクイメージを選択"
+
+#: src/ui/mod.rs:1583
+msgid "Choose Windows' setup disks, its CD's folder, or an installed Windows' C: folder"
+msgstr "Windows のセットアップディスク、CD のフォルダー、またはインストール済み Windows の C: フォルダーを選択"
+
+#: src/ui/mod.rs:1566
+msgid "Choose a disc image"
+msgstr "ディスクイメージを選択"
+
+#: src/ui/dialogs.rs:221
+msgid "Choose a folder and export…"
+msgstr "フォルダーを選んで書き出す…"
+
+#: src/ui/mod.rs:1568
+msgid "Choose a folder of framework packages"
+msgstr "フレームワークパッケージのフォルダーを選択"
+
+#: src/ui/mod.rs:1565
+msgid "Choose a framework package or mrt100.dll"
+msgstr "フレームワークパッケージまたは mrt100.dll を選択"
+
+#: src/ui/mod.rs:1563
+msgid "Choose a package file"
+msgstr "パッケージファイルを選択"
+
+#: src/ui/dialogs.rs:681
+msgid "Choose a package folder…"
+msgstr "パッケージフォルダーを選択…"
+
+#: src/ui/dialogs.rs:1034
+msgid "Choose a picture…"
+msgstr "画像を選択…"
+
+#: src/ui/dialogs.rs:685
+#: src/ui/windows.rs:870
+msgid "Choose a program…"
+msgstr "プログラムを選択…"
+
+#: src/ui/mod.rs:1569
+msgid "Choose a wine-pogue folder"
+msgstr "wine-pogue のフォルダーを選択"
+
+#: src/ui/windows.rs:1340
+msgid "Choose another program…"
+msgstr "別のプログラムを選択…"
+
+#: src/ui/dialogs.rs:300
+msgid "Choose another version of this app. It is kept beside the others, with saves, settings and logs of its own."
+msgstr "このアプリの別のバージョンを選んでください。他のバージョンと並べて保存され、セーブデータ、設定、ログも専用になります。"
+
+#: src/ui/windows.rs:788
+#: src/ui/windows.rs:1344
+msgid "Choose icon…"
+msgstr "アイコンを選択…"
+
+#: src/ui/sidebar.rs:123
+msgid "Choose its folder…"
+msgstr "フォルダーを選択…"
+
+#: src/ui/mod.rs:1582
+msgid "Choose the folder the game is installed in"
+msgstr "ゲームがインストールされているフォルダーを選択"
+
+#: src/ui/mod.rs:1567
+msgid "Choose the folder with AppxManifest.xml"
+msgstr "AppxManifest.xml のあるフォルダーを選択"
+
+#: src/ui/mod.rs:1601
+msgid "Choose the game's CD image (one per disc)"
+msgstr "ゲームの CD イメージを選択（ディスクごとに1つ）"
+
+#: src/ui/mod.rs:1596
+msgid "Choose the game's icon"
+msgstr "ゲームのアイコンを選択"
+
+#: src/ui/mod.rs:1579
+msgid "Choose the game's installer"
+msgstr "ゲームのインストーラーを選択"
+
+#: src/ui/mod.rs:1581
+#: src/ui/mod.rs:1588
+#: src/ui/mod.rs:1591
+msgid "Choose the game's program"
+msgstr "ゲームのプログラムを選択"
+
+#: src/ui/mod.rs:1572
+msgid "Choose the installed game's folder (with AppxManifest.xml)"
+msgstr "インストール済みのゲームのフォルダーを選択（AppxManifest.xml のあるもの）"
+
+#: src/ui/mod.rs:1577
+msgid "Choose where to put the standalone copy (a folder named after the game is made in it)"
+msgstr "スタンドアロン版の保存先を選択（中にゲーム名のフォルダーが作られます）"
+
+#: src/ui/dialogs.rs:270
+msgid "Choose where to save it…"
+msgstr "保存先を選択…"
+
+#: src/ui/mod.rs:1571
+msgid "Choose your profile picture"
+msgstr "プロフィール画像を選択"
+
+#: src/ui/windows.rs:780
+#: src/ui/windows.rs:1374
+msgid "Choose…"
+msgstr "選択…"
+
+#: src/ui/location.rs:134
+msgid "Clear"
+msgstr "クリア"
+
+#: src/ui/library.rs:419
+msgid "Clear the picks"
+msgstr "選択を解除"
+
+#: src/run_mode.rs:216
+#: src/ui/dialogs.rs:243
+#: src/ui/dialogs.rs:460
+msgid "Close"
+msgstr "閉じる"
+
+#: src/run_mode.rs:215
+msgid "Close ({seconds})"
+msgstr "閉じる（{seconds}）"
+
+#: src/ui/mod.rs:2359
+msgid "Close Pogue"
+msgstr "Pogue を閉じる"
+
+#: src/ui/sidebar.rs:469
+msgid "Close the game first"
+msgstr "先にゲームを終了してください"
+
+#: src/ui/dialogs.rs:859
+msgid "Close the settings"
+msgstr "設定を閉じる"
+
+#: src/ui/tutorial.rs:206
+msgid "Closing a game"
+msgstr "ゲームを閉じる"
+
+#: src/manifest.rs:153
+msgid "Connect to and accept connections from your home or work network"
+msgstr "自宅や職場のネットワークに接続し、接続を受け付ける"
+
+#: src/manifest.rs:196
+msgid "Control Wi-Fi"
+msgstr "Wi-Fi を制御する"
+
+#: src/manifest.rs:179
+msgid "Control other apps' media playback"
+msgstr "他のアプリのメディア再生を制御する"
+
+#: src/ui/sidebar.rs:376
+msgid "Controller"
+msgstr "コントローラー"
+
+#: src/ui/welcome.rs:110
+msgid "Controller and TV mode"
+msgstr "コントローラーとテレビモード"
+
+#: src/ui/sidebar.rs:267
+msgid "Copied {link}"
+msgstr "{link} をコピーしました"
+
+#: src/ui/sidebar.rs:624
+msgid "Copied {title}'s Store ID, {id}."
+msgstr "{title} のストア ID（{id}）をコピーしました。"
+
+#: src/ui/dialogs.rs:212
+msgid "Copies the game, Wine and everything they need into a folder of their own, to play without Pogue or move to another computer. A folder named after the game is made where you choose."
+msgstr "ゲームと Wine、必要なものすべてを専用のフォルダーにコピーし、Pogue なしでプレイしたり、別のコンピューターに移したりできるようにします。選んだ場所にゲーム名のフォルダーが作られます。"
+
+#: src/ui/mod.rs:2563
+msgid "Copy"
+msgstr "コピー"
+
+#: src/ui/game_menu.rs:187
+msgid "Copy a problem report"
+msgstr "問題レポートをコピー"
+
+#: src/ui/activity.rs:30
+msgid "Copy output"
+msgstr "出力をコピー"
+
+#: src/manifest.rs:228
+msgid "Copy the screen to another device"
+msgstr "画面を別のデバイスに映す"
+
+#: src/ui/sidebar.rs:468
+msgid "Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer"
+msgstr "このゲーム、セーブデータと設定、Wine を、Pogue なしで動く専用のフォルダーにコピーします：別のコンピューターに移すときに"
+
+#: src/ui/dialogs.rs:556
+msgid "Copy {name} {version} to ~/Games/Pogue and install it"
+msgstr "{name} {version} を ~/Games/Pogue にコピーしてインストール"
+
+#: src/wingames.rs:1081
+msgid "Copying Windows' setup disks into one folder"
+msgstr "Windows のセットアップディスクを1つのフォルダーにコピーしています"
+
+#: src/ui/dialogs.rs:618
+msgid "Copying the package to {folder}"
+msgstr "パッケージを {folder} にコピーしています"
+
+#: src/ui/mod.rs:1877
+#: src/ui/mod.rs:1886
+msgid "Couldn't add the launcher: {e}"
+msgstr "ランチャーを追加できませんでした：{e}"
+
+#: src/ui/library.rs:132
+msgid "Couldn't read the library: {e}"
+msgstr "ライブラリを読み込めませんでした：{e}"
+
+#: src/ui/game_menu.rs:47
+msgid "Couldn't save the options: {error}"
+msgstr "オプションを保存できませんでした：{error}"
+
+#: src/ui/mod.rs:933
+msgid "Couldn't save the options: {e}"
+msgstr "オプションを保存できませんでした：{e}"
+
+#: src/ui/dialogs.rs:996
+msgid "Crash reports and analytics"
+msgstr "クラッシュレポートと分析データ"
+
+#: src/uwp.rs:199
+msgid "Creating the Wine prefix in {folder}"
+msgstr "{folder} に Wine プレフィックスを作成しています"
+
+#: src/iso.rs:636
+msgid "Creating the Wine prefix {folder}"
+msgstr "Wine プレフィックス {folder} を作成しています"
+
+#: src/wingames.rs:648
+msgid "Creating the Wine prefix {prefix}"
+msgstr "Wine プレフィックス {prefix} を作成しています"
+
+#: src/knownapps_schema.rs:180
+msgid "Ctrl"
+msgstr "Ctrl"
+
+#: src/ui/windows.rs:1032
+msgid "Ctrl+F11 and Ctrl+F12 slow it down and speed it up while playing."
+msgstr "プレイ中に Ctrl+F11 で遅く、Ctrl+F12 で速くなります。"
+
+#: src/ui/windows.rs:1009
+msgid "Custom"
+msgstr "カスタム"
+
+#: src/ui/windows.rs:1023
+msgid "Custom…"
+msgstr "カスタム…"
+
+#: src/knownapps_schema.rs:167
+msgid "D-pad"
+msgstr "十字キー"
+
+#: src/bundle.rs:82
+#: src/wingames.rs:50
+msgid "DOS game"
+msgstr "DOS ゲーム"
+
+#: src/ui/windows.rs:1384
+msgid "DOS games find it as drive D:, with its CD music."
+msgstr "DOS のゲームからは CD 音源付きの D: ドライブとして見えます。"
+
+#: src/ui/sidebar.rs:364
+msgid "DOS settings"
+msgstr "DOS の設定"
+
+#: src/ui/windows.rs:1029
+msgid "DOSBox's cycles setting: \"fixed <n>\", \"auto <n> limit <n>\" or \"max\". Empty: automatic."
+msgstr "DOSBox の cycles 設定：\"fixed <n>\"、\"auto <n> limit <n>\"、または \"max\"。空欄の場合は自動。"
+
+#: src/ui/windows.rs:1093
+msgid "DOSBox-X's own window, with its menus, instead of Pogue's title bar"
+msgstr "Pogue のタイトルバーではなく、メニュー付きの DOSBox-X 独自のウィンドウを使う"
+
+#: src/ui/dialogs.rs:963
+msgid "Dark"
+msgstr "ダーク"
+
+#: src/ui/sidebar.rs:518
+msgid "Default (the manifest's)"
+msgstr "既定（マニフェストの設定）"
+
+#: src/ui/sidebar.rs:517
+msgid "Default ({program})"
+msgstr "既定（{program}）"
+
+#: src/ui/sidebar.rs:500
+msgid "Default ({runner})"
+msgstr "既定（{runner}）"
+
+#: src/ui/windows.rs:791
+#: src/ui/windows.rs:1347
+msgid "Default icon"
+msgstr "既定のアイコン"
+
+#: src/knownapps_schema.rs:184
+msgid "Delete"
+msgstr "Delete"
+
+#: src/ui/dialogs.rs:1185
+msgid "Delete {runner} ({folder}). Games set to it use the default."
+msgstr "{runner}（{folder}）を削除します。これを使うゲームは既定のものを使います。"
+
+#: src/ui/mod.rs:2067
+msgid "Deleting the game's prefix {folder}"
+msgstr "ゲームのプレフィックス {folder} を削除しています"
+
+#: src/ui/windows.rs:971
+msgid "Deleting the prefix of {title}"
+msgstr "{title} のプレフィックスを削除しています"
+
+#: src/ui/windows.rs:972
+msgid "Deleting {folder}"
+msgstr "{folder} を削除しています"
+
+#: src/ui/mod.rs:1585
+msgid "Disc and disk images"
+msgstr "CD とディスクのイメージ"
+
+#: src/ui/mod.rs:1566
+msgid "Disc images"
+msgstr "ディスクイメージ"
+
+#: src/ui/windows.rs:770
+msgid "Disk image:"
+msgstr "ディスクイメージ："
+
+#: src/ui/mod.rs:2623
+msgid "Dismiss"
+msgstr "閉じる"
+
+#: src/ui/tutorial.rs:222
+msgid "Don't show this again"
+msgstr "今後は表示しない"
+
+#: src/ui/dialogs.rs:925
+#: src/ui/tutorial.rs:225
+#: src/updates.rs:64
+msgid "Done"
+msgstr "完了"
+
+#: src/ui/dialogs.rs:775
+msgid "Double-clicking one on the desktop runs it with wine-pogue's Wine, in a Wine prefix kept for these (~/.local/share/pogue/prefixes/default)."
+msgstr "デスクトップでダブルクリックすると、wine-pogue の Wine を使い、これら専用の Wine プレフィックス（~/.local/share/pogue/prefixes/default）で実行します。"
+
+#: src/knownapps_schema.rs:183
+msgid "Down"
+msgstr "↓キー"
+
+#: src/ui/dialogs.rs:1192
+msgid "Download"
+msgstr "ダウンロード"
+
+#: src/ui/dialogs.rs:409
+msgid "Download it and use it for this game"
+msgid_plural "Download it and use it for these games"
+msgstr[0] "ダウンロードしてこのゲームで使う"
+
+#: src/ui/mod.rs:875
+#: src/updates.rs:81
+msgid "Downloading"
+msgstr "ダウンロード中"
+
+#: src/setup.rs:40
+msgid "Downloading the Windows 3.x runtimes (Visual Basic, Entertainment Pack libraries)"
+msgstr "Windows 3.x のランタイム（Visual Basic、Entertainment Pack のライブラリ）をダウンロードしています"
+
+#: src/wingames.rs:1085
+#: src/wingames.rs:1130
+msgid "Downloading the drivers Pogue puts into it"
+msgstr "Pogue が組み込むドライバーをダウンロードしています"
+
+#: src/setup.rs:50
+msgid "Downloading the framework packages and the .NET runtime UWP apps use"
+msgstr "UWP アプリが使うフレームワークパッケージと .NET ランタイムをダウンロードしています"
+
+#: src/uwp.rs:405
+msgid "Downloading the framework packages it needs"
+msgstr "必要なフレームワークパッケージをダウンロードしています"
+
+#: src/runtime.rs:444
+msgid "Downloading the wine-{tag} runner ({kind})"
+msgstr "wine-{tag} ランナー（{kind}）をダウンロードしています"
+
+#: src/ui/mod.rs:123
+msgid "Downloading {name}"
+msgstr "{name} をダウンロードしています"
+
+#: src/ui/mod.rs:2275
+msgid "Drop a package, a Windows, Windows 3.x or DOS game or installer, a folder or a disc image to add it"
+msgstr "パッケージ、Windows／Windows 3.x／DOS のゲームやインストーラー、フォルダー、ディスクイメージをドロップして追加"
+
+#: src/ui/bundle.rs:66
+msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
+msgstr "どのゲームも、設定時の名前、画像、オプション、コントローラー配置ごと追加されます。Wine にインストールされたゲームは Pogue 自身のプレフィックスに戻り、それ以外は ~/Games/Pogue 内の専用フォルダーに入ります。"
+
+#: src/ui/windows.rs:381
+msgid "Each is added as a game of its own, its files left where they are. Its options (the runner and the rest) can be changed once it's added."
+msgstr "それぞれ独立したゲームとして追加され、ファイルはその場所に残ります。オプション（ランナーなど）は追加後に変更できます。"
+
+#: src/ui/sidebar.rs:199
+msgid "Each version keeps its own saves, settings and logs."
+msgstr "バージョンごとにセーブデータ、設定、ログが別になります。"
+
+#: src/ui/dialogs.rs:1025
+msgid "Empty: your first name"
+msgstr "空欄の場合：あなたの名前"
+
+#: src/knownapps_schema.rs:184
+msgid "End"
+msgstr "End"
+
+#: src/knownapps_schema.rs:179
+msgid "Enter"
+msgstr "Enter"
+
+#: src/ui/windows.rs:795
+#: src/ui/windows.rs:1356
+msgid "Environment variables (NAME=value, one per line):"
+msgstr "環境変数（NAME=value、1行に1つ）："
+
+#: src/knownapps_schema.rs:179
+msgid "Esc"
+msgstr "Esc"
+
+#: src/settings.rs:327
+msgid "Every game in the library"
+msgstr "ライブラリ内のすべてのゲーム"
+
+#: src/ui/mod.rs:1447
+msgid "Every version is ready to play"
+msgstr "すべてのバージョンがプレイ可能です"
+
+#: src/ui/sidebar.rs:483
+msgid "Everything for this game in one menu (Space, or X on a controller)"
+msgstr "このゲームに関するすべてを1つのメニューに（Space、またはコントローラーの X）"
+
+#: src/ui/game_menu.rs:252
+#: src/ui/library.rs:414
+msgid "Export as a .pogue bundle…"
+msgstr ".pogue バンドルとして書き出す…"
+
+#: src/ui/game_menu.rs:247
+#: src/ui/sidebar.rs:467
+msgid "Export as standalone…"
+msgstr "スタンドアロンとして書き出す…"
+
+#: src/ui/game_menu.rs:256
+#: src/ui/sidebar.rs:474
+msgid "Export to .appx…"
+msgstr ".appx に書き出す…"
+
+#: src/ui/dialogs.rs:211
+msgid "Export {title}"
+msgstr "{title} を書き出す"
+
+#: src/ui/dialogs.rs:251
+msgid "Export {title} to .appx"
+msgstr "{title} を .appx に書き出す"
+
+#: src/ui/mod.rs:1915
+msgid "Exported to {folder}"
+msgstr "{folder} に書き出しました"
+
+#: src/ui/mod.rs:1229
+msgid "Exported to {folder}: start it with start.sh, options are in game.conf."
+msgstr "{folder} に書き出しました。start.sh で起動します。オプションは game.conf にあります。"
+
+#: src/ui/mod.rs:1912
+msgid "Exporting {title}"
+msgstr "{title} を書き出しています"
+
+#: src/settings.rs:331
+msgid "External"
+msgstr "外部"
+
+#: src/ui/activity.rs:28
+msgid "Failed: {e}"
+msgstr "失敗しました：{e}"
+
+#: src/ui/sidebar.rs:577
+msgid "Fetch this game's add-ons from the Microsoft Store again"
+msgstr "このゲームのアドオンを Microsoft Store から再取得する"
+
+#: src/ui/sidebar.rs:576
+msgid "Fetch this game's add-ons from the Microsoft Store again (it didn't list them: {error})"
+msgstr "このゲームのアドオンを Microsoft Store から再取得する（一覧を取得できませんでした：{error}）"
+
+#: src/ui/dialogs.rs:975
+msgid "Fetch tile updates from the web"
+msgstr "タイルの更新を Web から取得する"
+
+#: src/ui/sidebar.rs:587
+msgid "Fetching the add-ons from the Microsoft Store…"
+msgstr "Microsoft Store からアドオンを取得しています…"
+
+#: src/ui/dialogs.rs:782
+msgid "File types and links"
+msgstr "ファイルの種類とリンク"
+
+#: src/ui/game_menu.rs:164
+msgid "Files"
+msgstr "ファイル"
+
+#: src/ui/dialogs.rs:97
+msgid "Files and links"
+msgstr "ファイルとリンク"
+
+#: src/manifest.rs:155
+msgid "Find and use AllJoyn devices on the network"
+msgstr "ネットワーク上の AllJoyn デバイスを検出して使う"
+
+#: src/manifest.rs:173
+msgid "Find and use your other devices"
+msgstr "他のデバイスを検出して使う"
+
+#: src/ui/location.rs:125
+msgid "Find my location"
+msgstr "現在地を調べる"
+
+#: src/ui/location.rs:118
+msgid "Finding your location…"
+msgstr "現在地を調べています…"
+
+#: src/ui/activity.rs:27
+msgid "Finished"
+msgstr "完了しました"
+
+#: src/ui/sidebar.rs:243
+msgid "Folder"
+msgstr "フォルダー"
+
+#: src/ui/dialogs.rs:961
+msgid "Follow the desktop"
+msgstr "デスクトップに合わせる"
+
+#: src/ui/windows.rs:1064
+msgid "For DOS games' network multiplayer (Doom, Warcraft II, Duke Nukem 3D ...): one player hosts, the others join them over the LAN or the internet"
+msgstr "DOS ゲームのネットワーク対戦（Doom、Warcraft II、Duke Nukem 3D など）用：1人がホストになり、他のプレイヤーは LAN またはインターネット経由で参加します"
+
+#: src/ui/dialogs.rs:188
+msgid "For a game that went wrong without an error: it stopped, froze, showed nothing or misbehaved. Pogue's developer gets the log of its last run with the versions of Pogue, wine-pogue and the game, and what the computer has (system, graphics, desktop). Your user name is taken out."
+msgstr "エラーは出ずにうまく動かなかったゲーム（停止した、フリーズした、何も表示されない、おかしな動作をする）向けです。Pogue の開発者に、前回の実行ログと Pogue、wine-pogue、ゲームのバージョン、コンピューターの構成（システム、グラフィックス、デスクトップ）が送られます。ユーザー名は取り除かれます。"
+
+#: src/ui/dialogs.rs:685
+msgid "For a regular Windows game: its .exe"
+msgstr "通常の Windows ゲームの場合：その .exe"
+
+#: src/knownapps_schema.rs:129
+msgid "For games from 1989 to 1991"
+msgstr "1989〜1991年のゲーム向け"
+
+#: src/knownapps_schema.rs:130
+msgid "For games from 1992 on, and most DOS/4GW games"
+msgstr "1992年以降のゲームと、ほとんどの DOS/4GW ゲーム向け"
+
+#: src/ui/dialogs.rs:638
+msgid "Found in the installer's prefix:"
+msgstr "インストーラーのプレフィックス内で見つかったもの："
+
+#: src/ui/location.rs:172
+msgid "Found when Pogue starts while there is none: by your desktop's location service, or else by beaconDB from the Wi-Fi networks around (or your internet address, which is less precise). Place names and the search come from OpenStreetMap. Used from each game's next start."
+msgstr "Pogue の起動時に現在地が未設定なら、デスクトップの位置情報サービス、なければ beaconDB が周囲の Wi-Fi ネットワーク（またはインターネットアドレス、こちらは精度が低め）から調べます。地名と検索は OpenStreetMap のものです。各ゲームの次回起動時から使われます。"
+
+#: src/ui/mod.rs:1564
+msgid "Framework packages and DLLs"
+msgstr "フレームワークパッケージと DLL"
+
+#: src/ui/sidebar.rs:238
+msgid "From"
+msgstr "入手元"
+
+#: src/ui/sidebar.rs:591
+msgid "From Pogue's list of games (the Microsoft Store didn't list them)."
+msgstr "Pogue のゲームリストから取得（Microsoft Store に一覧がありませんでした）。"
+
+#: src/ui/mod.rs:2418
+msgid "From a disc image (.iso, .cue/.bin, .mdf, .nrg…)…"
+msgstr "ディスクイメージから（.iso、.cue/.bin、.mdf、.nrg…）…"
+
+#: src/ui/mod.rs:2405
+msgid "From a package file (.appx, .msix, bundles)…"
+msgstr "パッケージファイルから（.appx、.msix、バンドル）…"
+
+#: src/ui/mod.rs:2414
+msgid "From a package folder…"
+msgstr "パッケージフォルダーから…"
+
+#: src/ui/mod.rs:3176
+msgid "Fullscreen (F11)"
+msgstr "フルスクリーン（F11）"
+
+#: src/ui/dialogs.rs:580
+#: src/ui/windows.rs:73
+msgid "Game"
+msgstr "ゲーム"
+
+#: src/ui/game_menu.rs:33
+#: src/ui/windows.rs:1262
+msgid "GameMode"
+msgstr "GameMode"
+
+#: src/ui/game_menu.rs:34
+#: src/ui/windows.rs:1263
+msgid "GameMode (gamemoderun) isn't installed"
+msgstr "GameMode（gamemoderun）がインストールされていません"
+
+#: src/ui/dialogs.rs:1017
+msgid "Gamertag"
+msgstr "ゲーマータグ"
+
+#: src/ui/location.rs:135
+msgid "Games are told location is turned off, and Pogue doesn't look for it again"
+msgstr "ゲームには位置情報がオフと伝え、Pogue は再び調べません"
+
+#: src/ui/activity.rs:78
+msgid "Games can't be started until this finishes."
+msgstr "これが終わるまでゲームを起動できません。"
+
+#: src/ui/tutorial.rs:208
+msgid "Games fill the whole screen, without a title bar. Move the pointer to the very top of the screen and the title bar slides down: close the game there, or make it a window or minimise it."
+msgstr "ゲームはタイトルバーなしで画面いっぱいに表示されます。ポインターを画面のいちばん上まで動かすとタイトルバーが下りてくるので、そこでゲームを閉じたり、ウィンドウにしたり、最小化したりできます。"
+
+#: src/ui/dialogs.rs:505
+msgid "Games found on this PC"
+msgstr "この PC で見つかったゲーム"
+
+#: src/ui/dialogs.rs:831
+msgid "Games from other launchers"
+msgstr "他のランチャーのゲーム"
+
+#: src/ui/dialogs.rs:1170
+msgid "Games run on the default runner unless one is chosen for them (a game's Options)."
+msgstr "ゲームごとに選ばない限り（ゲームのオプション）、ゲームは既定のランナーで動作します。"
+
+#: src/ui/dialogs.rs:1016
+msgid "Games see you signed in to Xbox Live as this player. Nothing reaches Microsoft: wine-pogue answers for Xbox Live itself. Used from each game's next start."
+msgstr "ゲームからは、あなたがこのプレイヤーとして Xbox Live にサインインしているように見えます。Microsoft には何も送られません。wine-pogue が Xbox Live の代わりに応答します。各ゲームの次回起動時から使われます。"
+
+#: src/ui/game_menu.rs:15
+#: src/ui/windows.rs:1266
+msgid "Games start full screen: this starts it in a window instead. Its title bar's button switches either way."
+msgstr "ゲームはフルスクリーンで起動しますが、これをオンにするとウィンドウで起動します。タイトルバーのボタンでどちらにも切り替えられます。"
+
+#: src/ui/location.rs:114
+msgid "Games that ask where you are get {place}"
+msgstr "現在地を尋ねるゲームには {place} と伝えます"
+
+#: src/ui/dialogs.rs:783
+msgid "Games that open files or links (a save file, a game's own link scheme) can be the desktop's app for them."
+msgstr "ファイルやリンク（セーブファイル、ゲーム独自のリンク形式）を開くゲームを、それらを開くデスクトップの既定アプリにできます。"
+
+#: src/bundle.rs:266
+msgid "Gathering the games' files"
+msgstr "ゲームのファイルを集めています"
+
+#: src/ui/dialogs.rs:93
+msgid "General"
+msgstr "全般"
+
+#: src/manifest.rs:154
+msgid "Generate code as it runs (a script engine or emulator)"
+msgstr "実行中にコードを生成する（スクリプトエンジンやエミュレーター）"
+
+#: src/ui/windows.rs:730
+msgid "Graphics card:"
+msgstr "グラフィックカード："
+
+#: src/ui/mod.rs:2460
+msgid "Grid"
+msgstr "グリッド"
+
+#: src/manifest.rs:214
+msgid "Have more memory and processor time when in front (game mode)"
+msgstr "前面にあるときにより多くのメモリと CPU 時間を使う（ゲームモード）"
+
+#: src/apps.rs:247
+#: src/knownapps_schema.rs:111
+msgid "Hidden until the mouse moves"
+msgstr "マウスを動かすまで非表示"
+
+#: src/ui/game_menu.rs:261
+msgid "Hide from the library"
+msgstr "ライブラリから非表示にする"
+
+#: src/ui/windows.rs:918
+msgid "Hide it here instead"
+msgstr "代わりにここで非表示にする"
+
+#: src/ui/mod.rs:3203
+msgid "Hide the sidebar (Ctrl+B)"
+msgstr "サイドバーを隠す（Ctrl+B）"
+
+#: src/manifest.rs:220
+msgid "Hold back keyboard and mouse input from other apps"
+msgstr "キーボードとマウスの入力を他のアプリに渡さない"
+
+#: src/knownapps_schema.rs:184
+msgid "Home"
+msgstr "Home"
+
+#: src/ui/windows.rs:1063
+#: src/ui/windows.rs:1071
+msgid "Host a game"
+msgstr "ゲームをホストする"
+
+#: src/ui/sidebar.rs:366
+msgid "How DOSBox runs this game: its speed, picture, window and network play"
+msgstr "DOSBox でのこのゲームの動かし方：速度、映像、ウィンドウ、ネットワークプレイ"
+
+#: src/ui/windows.rs:719
+msgid "How fast the PC runs: as fast as this computer can, or as a PC of its time for games that run too fast"
+msgstr "PC の動作速度：このコンピューターで出せる最高速度か、速く動きすぎるゲーム向けに当時の PC 相当の速度か"
+
+#: src/ui/windows.rs:1010
+msgid "How fast the emulated PC runs. Too fast and a game is unplayable; too slow and it stutters."
+msgstr "エミュレートする PC の速度です。速すぎるとゲームにならず、遅すぎるとカクつきます。"
+
+#: src/ui/windows.rs:1279
+msgid "How much bigger a game whose window can be resized is drawn in full screen: 2× fills the screen with a game drawn at half its size, twice as big. Auto is 1×."
+msgstr "ウィンドウサイズを変更できるゲームをフルスクリーンでどれだけ拡大して描くか：2× では半分のサイズで描いたゲームを2倍にして画面いっぱいに表示します。自動は 1× です。"
+
+#: src/ui/windows.rs:706
+msgid "How much memory the PC has. The automatic amount is what this Windows takes without changes to its own settings; more can make it fail to start."
+msgstr "PC のメモリ容量です。自動の値は、この Windows が自身の設定を変えずに使える量です。これより多くすると起動しなくなることがあります。"
+
+#: src/ui/windows.rs:1039
+msgid "How the game's picture is drawn: like the CRT monitor it was made for, or with sharp pixels"
+msgstr "ゲームの映像の描き方：本来想定された CRT モニター風、またはくっきりしたピクセル"
+
+#: src/ui/windows.rs:750
+msgid "How the picture is drawn: like the CRT monitor of its time, or with sharp pixels"
+msgstr "映像の描き方：当時の CRT モニター風、またはくっきりしたピクセル"
+
+#: src/ui/sidebar.rs:228
+msgid "ID"
+msgstr "ID"
+
+#: src/ui/sidebar.rs:304
+msgid "Import a file…"
+msgstr "ファイルからインポート…"
+
+#: src/ui/sidebar.rs:307
+msgid "Import a folder…"
+msgstr "フォルダーからインポート…"
+
+#: src/ui/game_menu.rs:198
+msgid "Import missing frameworks from a file…"
+msgstr "足りないフレームワークをファイルからインポート…"
+
+#: src/ui/game_menu.rs:202
+msgid "Import missing frameworks from a folder…"
+msgstr "足りないフレームワークをフォルダーからインポート…"
+
+#: src/uwp.rs:354
+msgid "Importing framework packages from {folder}"
+msgstr "{folder} からフレームワークパッケージをインポートしています"
+
+#: src/ui/sidebar.rs:402
+msgid "In the applications menu"
+msgstr "アプリケーションメニュー内"
+
+#: src/ui/sidebar.rs:402
+msgid "In the applications menu and on the desktop"
+msgstr "アプリケーションメニューとデスクトップ"
+
+#: src/ui/dialogs.rs:1209
+msgid "In use: {folder} ({version})"
+msgstr "使用中：{folder}（{version}）"
+
+#: src/ui/dialogs.rs:215
+msgid "Include its saves and settings"
+msgstr "セーブデータと設定も含める"
+
+#: src/ui/welcome.rs:116
+msgid "Include pre-releases"
+msgstr "プレリリース版も含める"
+
+#: src/ui/dialogs.rs:259
+msgid "Include the frameworks it uses ({size})"
+msgstr "使用しているフレームワークも含める（{size}）"
+
+#: src/knownapps_schema.rs:184
+msgid "Insert"
+msgstr "Insert"
+
+#: src/ui/dialogs.rs:455
+#: src/ui/dialogs.rs:492
+msgid "Install"
+msgstr "インストール"
+
+#: src/ui/library.rs:181
+msgid "Install a UWP app or game, add a Windows game, or add the UWP games already on this PC. Games from Steam, Lutris, Heroic and Bottles can show here too: tick them in Settings."
+msgstr "UWP アプリやゲームをインストールしたり、Windows のゲームや、この PC に既にある UWP ゲームを追加したりできます。Steam、Lutris、Heroic、Bottles のゲームもここに表示できます：設定でチェックを入れてください。"
+
+#: src/manifest.rs:259
+msgid "Install a Windows service"
+msgstr "Windows サービスをインストールする"
+
+#: src/manifest.rs:208
+msgid "Install and remove other apps"
+msgstr "他のアプリをインストール・削除する"
+
+#: src/manifest.rs:236
+msgid "Install background services"
+msgstr "バックグラウンドサービスをインストールする"
+
+#: src/ui/library.rs:190
+msgid "Install from a disc image…"
+msgstr "ディスクイメージからインストール…"
+
+#: src/ui/library.rs:184
+msgid "Install from a package file (.appx, .msix)…"
+msgstr "パッケージファイル（.appx、.msix）からインストール…"
+
+#: src/ui/dialogs.rs:546
+msgid "Install from {file}"
+msgstr "{file} からインストール"
+
+#: src/ui/dialogs.rs:1074
+msgid "Install new versions of Pogue and restart into them"
+msgstr "Pogue の新しいバージョンをインストールして再起動する"
+
+#: src/manifest.rs:222
+msgid "Install services that run as the system"
+msgstr "システム権限で動くサービスをインストールする"
+
+#: src/ui/sidebar.rs:239
+#: src/ui/sidebar.rs:254
+msgid "Install size"
+msgstr "インストールサイズ"
+
+#: src/ui/dialogs.rs:1080
+msgid "Install wine-pogue updates automatically"
+msgstr "wine-pogue の更新を自動でインストールする"
+
+#: src/ui/mod.rs:2561
+msgid "Install with:"
+msgstr "インストールに使うもの："
+
+#: src/ui/dialogs.rs:550
+msgid "Install {name} {version} (package file)"
+msgstr "{name} {version} をインストール（パッケージファイル）"
+
+#: src/ui/windows.rs:533
+msgid "Install {version}"
+msgstr "{version} をインストール"
+
+#: src/wingames.rs:918
+msgid "Installer running: finish it in its own window ({file})"
+msgstr "インストーラーを実行中：そのウィンドウで完了させてください（{file}）"
+
+#: src/iso.rs:680
+msgid "Installer running: finish it in its own window ({program})"
+msgstr "インストーラーを実行中：そのウィンドウで完了させてください（{program}）"
+
+#: src/ui/mod.rs:897
+msgid "Installing wine-{version}"
+msgstr "wine-{version} をインストールしています"
+
+#: src/ui/mod.rs:637
+#: src/ui/windows.rs:282
+msgid "Installing {title}"
+msgstr "{title} をインストールしています"
+
+#: src/ui/dialogs.rs:597
+#: src/ui/dialogs.rs:614
+msgid "Installing {title} from its disc"
+msgstr "{title} をディスクからインストールしています"
+
+#: src/ui/mod.rs:639
+msgid "Installing {title} {version}"
+msgstr "{title} {version} をインストールしています"
+
+#: src/ui/windows.rs:565
+msgid "It goes in {folder}."
+msgstr "インストール先は {folder} です。"
+
+#: src/run_mode.rs:117
+msgid "It may have been removed. Open Pogue to install it again."
+msgstr "削除された可能性があります。Pogue を開いて再インストールしてください。"
+
+#: src/run_mode.rs:49
+msgid "It may have been uninstalled. Open Pogue to see what is."
+msgstr "アンインストールされた可能性があります。Pogue を開いて確認してください。"
+
+#: src/ui/dialogs.rs:256
+msgid "It uses no framework packages (VCLibs, .NET Native, WinUI) that wine-pogue has."
+msgstr "wine-pogue が持つフレームワークパッケージ（VCLibs、.NET Native、WinUI）は使用していません。"
+
+#: src/ui/windows.rs:169
+msgid "It's an installer: run it, then add the game it installs"
+msgstr "インストーラーです：実行してから、インストールされたゲームを追加します"
+
+#: src/ui/windows.rs:221
+msgid "It's in the Wine prefix {prefix}: it runs there."
+msgstr "Wine プレフィックス {prefix} 内にあり、そこで動作します。"
+
+#: src/ui/windows.rs:170
+msgid "It's the game itself: add it as it is"
+msgstr "ゲーム本体です：そのまま追加します"
+
+#: src/ui/windows.rs:544
+msgid "Its CD: when you start it, a new hard disk image is made, the CD's setup files are copied onto it and its Setup runs from there in DOSBox-X, then Windows restarts a few times as it sets itself up."
+msgstr "CD から：起動すると新しいハードディスクイメージが作られ、CD のセットアップファイルがそこへコピーされて、DOSBox-X でそこからセットアップを実行します。その後、Windows は設定のために何度か再起動します。"
+
+#: src/ui/dialogs.rs:726
+msgid "Its Steam shortcut is removed too (Steam must be closed)."
+msgstr "Steam のショートカットも削除されます（Steam を終了しておく必要があります）。"
+
+#: src/guestsetup.rs:414
+msgid "Its file cache is limited (SYSTEM.INI's MaxFileCache), so that it can have more memory: 256 MB, up to 512 MB"
+msgstr "ファイルキャッシュを制限して（SYSTEM.INI の MaxFileCache）、より多くのメモリを使えるようにします：256 MB、最大 512 MB"
+
+#: src/ui/dialogs.rs:710
+#: src/ui/windows.rs:940
+msgid "Its files in {folder} are left alone."
+msgstr "{folder} 内のファイルはそのまま残ります。"
+
+#: src/ui/windows.rs:249
+msgid "Its files stay where they are."
+msgstr "ファイルはその場所に残ります。"
+
+#: src/ui/sidebar.rs:430
+msgid "Its manifest asks for nothing special."
+msgstr "マニフェストに特別な要求はありません。"
+
+#: src/ui/sidebar.rs:262
+msgid "Its own install prefix"
+msgstr "専用のインストール用プレフィックス"
+
+#: src/ui/windows.rs:937
+msgid "Its prefix {prefix} is left alone."
+msgstr "プレフィックス {prefix} はそのまま残ります。"
+
+#: src/ui/windows.rs:537
+msgid "Its setup disk: its files are copied into one folder on a new C: drive, and its Setup runs from there in DOSBox-X when you start it, without swapping disks."
+msgid_plural "Its {n} setup disks: their files are copied into one folder on a new C: drive, and its Setup runs from there in DOSBox-X when you start it, without swapping disks."
+msgstr[0] "セットアップディスクから：ファイルは新しい C: ドライブ上の1つのフォルダーにコピーされ、起動すると DOSBox-X でそこからセットアップを実行します。ディスクを入れ替える必要はありません。"
+
+#: src/ui/windows.rs:1063
+msgid "Join a game"
+msgstr "ゲームに参加する"
+
+#: src/ui/windows.rs:1076
+msgid "Join a game…"
+msgstr "ゲームに参加…"
+
+#: src/settings.rs:146
+msgid "Join parties"
+msgstr "パーティーに参加"
+
+#: src/ui/windows.rs:1076
+msgid "Join the computer hosting the game, by its address"
+msgstr "ゲームをホストしているコンピューターにアドレスで接続します"
+
+#: src/ui/welcome.rs:114
+msgid "Keep Pogue and wine-pogue up to date"
+msgstr "Pogue と wine-pogue を最新に保つ"
+
+#: src/manifest.rs:258
+msgid "Keep a folder that can be modded"
+msgstr "MOD 用のフォルダーを用意する"
+
+#: src/ui/sidebar.rs:464
+msgid "Keep another version of this game ready beside this one"
+msgstr "このゲームの別バージョンを並べて用意する"
+
+#: src/ui/windows.rs:1269
+msgid "Keep its original size when enlarged"
+msgstr "拡大時に元のサイズを保つ"
+
+#: src/manifest.rs:270
+msgid "Keep other apps' copies of its files up to date"
+msgstr "他のアプリが持つファイルのコピーを最新に保つ"
+
+#: src/manifest.rs:175
+msgid "Keep playing sound in the background"
+msgstr "バックグラウンドでもサウンドを再生し続ける"
+
+#: src/manifest.rs:212
+msgid "Keep running in the background without limits"
+msgstr "バックグラウンドで制限なく動作し続ける"
+
+#: src/ui/dialogs.rs:767
+msgid "Keep them all as they are"
+msgstr "すべてそのままにする"
+
+#: src/ui/tutorial.rs:171
+msgid "Keyboard"
+msgstr "キーボード"
+
+#: src/knownapps_schema.rs:196
+msgid "Keypad *"
+msgstr "テンキー *"
+
+#: src/knownapps_schema.rs:196
+msgid "Keypad +"
+msgstr "テンキー +"
+
+#: src/knownapps_schema.rs:196
+msgid "Keypad -"
+msgstr "テンキー -"
+
+#: src/knownapps_schema.rs:197
+msgid "Keypad ."
+msgstr "テンキー ."
+
+#: src/knownapps_schema.rs:196
+msgid "Keypad /"
+msgstr "テンキー /"
+
+#: src/knownapps_schema.rs:194
+msgid "Keypad 0"
+msgstr "テンキー 0"
+
+#: src/knownapps_schema.rs:194
+msgid "Keypad 1"
+msgstr "テンキー 1"
+
+#: src/knownapps_schema.rs:194
+msgid "Keypad 2"
+msgstr "テンキー 2"
+
+#: src/knownapps_schema.rs:194
+msgid "Keypad 3"
+msgstr "テンキー 3"
+
+#: src/knownapps_schema.rs:194
+msgid "Keypad 4"
+msgstr "テンキー 4"
+
+#: src/knownapps_schema.rs:195
+msgid "Keypad 5"
+msgstr "テンキー 5"
+
+#: src/knownapps_schema.rs:195
+msgid "Keypad 6"
+msgstr "テンキー 6"
+
+#: src/knownapps_schema.rs:195
+msgid "Keypad 7"
+msgstr "テンキー 7"
+
+#: src/knownapps_schema.rs:195
+msgid "Keypad 8"
+msgstr "テンキー 8"
+
+#: src/knownapps_schema.rs:195
+msgid "Keypad 9"
+msgstr "テンキー 9"
+
+#: src/ui/windows.rs:1212
+msgid "Keys only, no joystick"
+msgstr "キーのみ（ジョイスティックなし）"
+
+#: src/manifest.rs:198
+msgid "Know how you are moving (walking, driving)"
+msgstr "移動の様子（歩行、運転）を知る"
+
+#: src/manifest.rs:186
+msgid "Know where you are"
+msgstr "現在地を知る"
+
+#: src/ui/dialogs.rs:934
+msgid "Language"
+msgstr "言語"
+
+#: src/ui/mod.rs:3134
+msgid "Larger cards (Ctrl and +, Ctrl and the mouse wheel, or a controller's right shoulder button)"
+msgstr "カードを大きく（Ctrl と +、Ctrl とマウスホイール、またはコントローラーの右ショルダーボタン）"
+
+#: src/ui/mod.rs:2468
+#: src/ui/mod.rs:2471
+#: src/ui/sidebar.rs:240
+#: src/ui/sidebar.rs:256
+msgid "Last opened"
+msgstr "最後に開いた順"
+
+#: src/ui/game_menu.rs:210
+#: src/ui/sidebar.rs:399
+msgid "Launchers"
+msgstr "ランチャー"
+
+#: src/ui/mod.rs:3176
+msgid "Leave fullscreen (F11)"
+msgstr "フルスクリーンを解除（F11）"
+
+#: src/knownapps_schema.rs:183
+msgid "Left"
+msgstr "←キー"
+
+#: src/knownapps_schema.rs:181
+msgid "Left Alt"
+msgstr "左 Alt"
+
+#: src/knownapps_schema.rs:181
+msgid "Left Ctrl"
+msgstr "左 Ctrl"
+
+#: src/knownapps_schema.rs:182
+msgid "Left Shift"
+msgstr "左 Shift"
+
+#: src/knownapps_schema.rs:198
+msgid "Left mouse button"
+msgstr "マウスの左ボタン"
+
+#: src/knownapps_schema.rs:168
+msgid "Left stick"
+msgstr "左スティック"
+
+#: src/knownapps_schema.rs:165
+msgid "Left stick click (L3)"
+msgstr "左スティック押し込み（L3）"
+
+#: src/manifest.rs:237
+msgid "Let its files be modded"
+msgstr "ファイルの MOD を許可する"
+
+#: src/ui/dialogs.rs:984
+msgid "Library and playing"
+msgstr "ライブラリとプレイ"
+
+#: src/ui/dialogs.rs:962
+msgid "Light"
+msgstr "ライト"
+
+#: src/uwp.rs:391
+msgid "Linking the package into C:\\{dir}\\{name}"
+msgstr "パッケージを C:\\{dir}\\{name} にリンクしています"
+
+#: src/ui/mod.rs:2459
+msgid "List"
+msgstr "リスト"
+
+#: src/ui/dialogs.rs:970
+msgid "Live tiles"
+msgstr "ライブタイル"
+
+#: src/manifest.rs:257
+msgid "Load DLLs from its own folders first"
+msgstr "DLL を自身のフォルダーから優先して読み込む"
+
+#: src/ui/location.rs:111
+msgid "Location"
+msgstr "位置情報"
+
+#: src/ui/library.rs:193
+msgid "Look for UWP games already on this PC"
+msgstr "この PC に既にある UWP ゲームを探す"
+
+#: src/ui/mod.rs:2445
+msgid "Look for games already on this PC"
+msgstr "この PC に既にあるゲームを探す"
+
+#: src/ui/dialogs.rs:1097
+msgid "Look for new versions of Pogue and wine-pogue now"
+msgstr "Pogue と wine-pogue の新しいバージョンを今すぐ確認する"
+
+#: src/iso.rs:294
+msgid "Looking at what is on the disc"
+msgstr "ディスクの内容を確認しています"
+
+#: src/ui/welcome.rs:90
+msgid "Looking for Steam, Lutris, Heroic and Bottles games…"
+msgstr "Steam、Lutris、Heroic、Bottles のゲームを探しています…"
+
+#: src/ui/mod.rs:2102
+msgid "Looking for games on this PC"
+msgstr "この PC のゲームを探しています"
+
+#: src/ui/mod.rs:997
+msgid "Looking for the latest wine-pogue release"
+msgstr "wine-pogue の最新リリースを確認しています"
+
+#: src/iso.rs:690
+#: src/wingames.rs:938
+msgid "Looking for what it installed"
+msgstr "インストールされたものを探しています"
+
+#: src/ui/mod.rs:2103
+msgid "Looking in ~/Games and Lutris's prefixes"
+msgstr "~/Games と Lutris のプレフィックスを探しています"
+
+#: src/ui/bundle.rs:69
+msgid "Made by {who}."
+msgstr "作成者：{who}。"
+
+#: src/manifest.rs:171
+msgid "Make internet voice and video calls"
+msgstr "インターネット経由で音声通話・ビデオ通話をする"
+
+#: src/manifest.rs:167
+msgid "Make phone calls"
+msgstr "電話をかける"
+
+#: src/manifest.rs:216
+msgid "Make purchases in the Store"
+msgstr "ストアで購入する"
+
+#: src/runtime.rs:294
+msgid "Making a runner from the build in {folder}"
+msgstr "{folder} のビルドからランナーを作成しています"
+
+#: src/runtime.rs:324
+msgid "Making a runner from your wine-pogue build"
+msgstr "あなたの wine-pogue ビルドからランナーを作成しています"
+
+#: src/setup.rs:32
+msgid "Making the Wine prefixes games start in"
+msgstr "ゲームを起動する Wine プレフィックスを作成しています"
+
+#: src/ui/game_menu.rs:234
+msgid "Manage"
+msgstr "管理"
+
+#: src/manifest.rs:215
+msgid "Manage Xbox accessories"
+msgstr "Xbox アクセサリーを管理する"
+
+#: src/manifest.rs:235
+msgid "Manage accessories"
+msgstr "アクセサリーを管理する"
+
+#: src/manifest.rs:181
+msgid "Manage the system (shut down, change the time)"
+msgstr "システムを管理する（シャットダウン、時刻の変更）"
+
+#: src/ui/game_menu.rs:32
+#: src/ui/windows.rs:1261
+msgid "MangoHud isn't installed"
+msgstr "MangoHud がインストールされていません"
+
+#: src/ui/game_menu.rs:31
+#: src/ui/windows.rs:1260
+msgid "MangoHud overlay"
+msgstr "MangoHud オーバーレイ"
+
+#: src/ui/mod.rs:3154
+msgid "Maximise"
+msgstr "最大化"
+
+#: src/ui/windows.rs:706
+msgid "Memory:"
+msgstr "メモリ："
+
+#: src/knownapps_schema.rs:198
+msgid "Middle mouse button"
+msgstr "マウスの中ボタン"
+
+#: src/ui/mod.rs:3061
+msgid "Minimise"
+msgstr "最小化"
+
+#: src/ui/dialogs.rs:988
+msgid "Minimise while a game runs"
+msgstr "ゲームの実行中は最小化する"
+
+#: src/ui/mod.rs:2558
+msgid "Missing on this PC: {list}."
+msgstr "この PC にないもの：{list}。"
+
+#: src/ui/game_menu.rs:142
+#: src/ui/game_menu.rs:154
+msgid "More in the sidebar."
+msgstr "その他はサイドバーにあります。"
+
+#: src/iso.rs:82
+msgid "Mounting the ISO with fuseiso"
+msgstr "fuseiso で ISO をマウントしています"
+
+#: src/iso.rs:53
+msgid "Mounting the ISO with udisks"
+msgstr "udisks で ISO をマウントしています"
+
+#: src/knownapps_schema.rs:202
+msgid "Mouse"
+msgstr "マウス"
+
+#: src/ui/mod.rs:2783
+msgid "Mouse pointer:"
+msgstr "マウスポインター："
+
+#: src/ui/mod.rs:1440
+msgid "Moving {name} {slot} to a version of its own"
+msgstr "{name} {slot} を専用のバージョンに移動しています"
+
+#: src/ui/mod.rs:2467
+#: src/ui/mod.rs:2471
+#: src/ui/windows.rs:210
+#: src/ui/windows.rs:561
+#: src/ui/windows.rs:642
+#: src/ui/windows.rs:855
+msgid "Name"
+msgstr "名前"
+
+#: src/ui/sidebar.rs:292
+msgid "Needs {names} from a Windows PC: there's no public download. Copy mrt100.dll from {system32} (and framework packages from {windowsapps}) and import it."
+msgid_plural "Needs {names} from a Windows PC: there's no public download. Copy mrt100.dll from {system32} (and framework packages from {windowsapps}) and import them."
+msgstr[0] "Windows PC にある {names} が必要です。公開されているダウンロードはありません。{system32} から mrt100.dll を（{windowsapps} からフレームワークパッケージも）コピーしてインポートしてください。"
+
+#: src/ui/sidebar.rs:298
+msgid "Needs {names} from a Windows PC: there's no public download. Copy the x64 folders from {windowsapps} and import it."
+msgid_plural "Needs {names} from a Windows PC: there's no public download. Copy the x64 folders from {windowsapps} and import them."
+msgstr[0] "Windows PC にある {names} が必要です。公開されているダウンロードはありません。{windowsapps} から x64 のフォルダーをコピーしてインポートしてください。"
+
+#: src/ui/windows.rs:1064
+msgid "Network play (IPX):"
+msgstr "ネットワークプレイ（IPX）："
+
+#: src/ui/dialogs.rs:1081
+msgid "New releases download in the background and are put in place once no game is running."
+msgstr "新しいリリースはバックグラウンドでダウンロードされ、ゲームが動いていないときに適用されます。"
+
+#: src/ui/tutorial.rs:225
+msgid "Next"
+msgstr "次へ"
+
+#: src/knownapps_schema.rs:137
+msgid "No CRT effects: every pixel square and sharp"
+msgstr "CRT 効果なし：すべてのピクセルが正方形でくっきり"
+
+#: src/ui/welcome.rs:94
+msgid "No Steam, Lutris, Heroic or Bottles games found."
+msgstr "Steam、Lutris、Heroic、Bottles のゲームは見つかりませんでした。"
+
+#: src/ui/sidebar.rs:585
+msgid "No add-ons are listed for this game."
+msgstr "このゲームのアドオンはありません。"
+
+#: src/main.rs:534
+msgid "No game is called {id}"
+msgstr "{id} という名前のゲームはありません"
+
+#: src/ui/library.rs:180
+msgid "No games yet"
+msgstr "まだゲームがありません"
+
+#: src/ui/windows.rs:1067
+msgid "No network play"
+msgstr "ネットワークプレイなし"
+
+#: src/ui/mod.rs:1222
+msgid "No other UWP games found in ~/Games or Lutris's prefixes."
+msgstr "~/Games と Lutris のプレフィックスに他の UWP ゲームは見つかりませんでした。"
+
+#: src/ui/location.rs:84
+msgid "No place of that name was found."
+msgstr "その名前の場所は見つかりませんでした。"
+
+#: src/guestsetup.rs:416
+msgid "No screen saver"
+msgstr "スクリーンセーバーなし"
+
+#: src/ui/dialogs.rs:416
+msgid "No thanks"
+msgstr "いいえ、結構です"
+
+#: src/ui/dialogs.rs:807
+msgid "Nobody"
+msgstr "なし"
+
+#: src/ui/dialogs.rs:810
+msgid "Nobody (leave it to the desktop)"
+msgstr "なし（デスクトップに任せる）"
+
+#: src/guestos.rs:138
+#: src/ui/windows.rs:777
+#: src/ui/windows.rs:1368
+msgid "None"
+msgstr "なし"
+
+#: src/ui/dialogs.rs:791
+msgid "None of your apps declares file types or links."
+msgstr "ファイルの種類やリンクを宣言しているアプリはありません。"
+
+#: src/ui/location.rs:121
+msgid "None: games are told location is turned off."
+msgstr "なし：ゲームには位置情報がオフと伝えます。"
+
+#: src/ui/mod.rs:2018
+msgid "Not deleting {folder}: it isn't only this game's prefix."
+msgstr "{folder} は削除しません：このゲーム専用のプレフィックスではないためです。"
+
+#: src/ui/windows.rs:691
+msgid "Not installed yet: start it to install Windows from {media}."
+msgstr "まだインストールされていません。起動すると {media} から Windows をインストールします。"
+
+#: src/ui/dialogs.rs:375
+msgid "Not now"
+msgstr "今はしない"
+
+#: src/ui/library.rs:259
+msgid "Not opened yet"
+msgstr "まだ開いていません"
+
+#: src/knownapps_schema.rs:178
+#: src/knownapps_schema.rs:202
+msgid "Nothing"
+msgstr "なし"
+
+#: src/ui/dialogs.rs:218
+msgid "Nothing beyond the computer is reachable: no internet, no LAN games. BLOCK_NET in game.conf changes it later."
+msgstr "このコンピューターの外には一切接続できません（インターネットも LAN ゲームも不可）。後から game.conf の BLOCK_NET で変更できます。"
+
+#: src/ui/game_menu.rs:21
+msgid "Nothing beyond this computer is reachable: no internet, no LAN games"
+msgstr "このコンピューターの外には一切接続できません（インターネットも LAN ゲームも不可）"
+
+#: src/runtime.rs:574
+msgid "Nothing to remove"
+msgstr "削除するものはありません"
+
+#: src/knownapps_schema.rs:192
+msgid "Num Lock"
+msgstr "Num Lock"
+
+#: src/ui/windows.rs:1063
+#: src/ui/windows.rs:1067
+msgid "Off"
+msgstr "オフ"
+
+#: src/ui/dialogs.rs:989
+msgid "Off, Pogue stays behind the game, with no glimpse of the desktop while it starts or closes. Either way it comes to the front again when the game closes."
+msgstr "オフの場合、Pogue はゲームの後ろに残り、ゲームの起動時や終了時にデスクトップが見えることはありません。どちらの場合も、ゲームが終了すると Pogue は再び前面に戻ります。"
+
+#: src/ui/dialogs.rs:1083
+msgid "Off: each game's prefix is updated as it next starts, which makes that start slower once. On: all of them are updated right after the update."
+msgstr "オフ：各ゲームのプレフィックスは次回起動時に更新されるため、その1回だけ起動が遅くなります。オン：更新直後にすべてまとめて更新されます。"
+
+#: src/ui/dialogs.rs:1075
+msgid "Off: you're asked first. Updates are looked for when Pogue (or a game from its launchers) starts."
+msgstr "オフ：先に確認します。更新は Pogue（またはそのランチャーからのゲーム）の起動時に確認されます。"
+
+#: src/manifest.rs:255
+msgid "Offer COM objects to other programs"
+msgstr "COM オブジェクトを他のプログラムに提供する"
+
+#: src/manifest.rs:271
+msgid "Offer contacts to other apps"
+msgstr "連絡先を他のアプリに提供する"
+
+#: src/manifest.rs:269
+msgid "Offer its files in other apps' open and save dialogs"
+msgstr "他のアプリの「開く」「保存」ダイアログに自身のファイルを表示する"
+
+#: src/manifest.rs:261
+msgid "Offer itself when a drive or device is plugged in"
+msgstr "ドライブやデバイスの接続時に候補として表示される"
+
+#: src/manifest.rs:251
+msgid "Offer services to other apps"
+msgstr "他のアプリにサービスを提供する"
+
+#: src/ui/windows.rs:566
+msgid "Once it's installed, Pogue tunes it:"
+msgstr "インストールが終わると、Pogue が次のように調整します："
+
+#: src/ui/library.rs:414
+msgid "One file with these games, their pictures and settings, to add them to Pogue on another computer"
+msgstr "これらのゲームと画像、設定をまとめた1つのファイル。別のコンピューターの Pogue に追加するためのものです"
+
+#: src/settings.rs:145
+msgid "Online and LAN multiplayer sessions"
+msgstr "オンラインと LAN のマルチプレイセッション"
+
+#: src/ui/sidebar.rs:404
+msgid "Only the first version of a game has a launcher: add the others to Steam, or start them here"
+msgstr "ランチャーがあるのはゲームの最初のバージョンだけです。他のバージョンは Steam に追加するか、ここから起動してください"
+
+#: src/ui/dialogs.rs:325
+msgid "Only the name shown here changes."
+msgstr "ここに表示される名前だけが変わります。"
+
+#: src/ui/welcome.rs:107
+msgid "Open .exe and .msi files with wine-pogue"
+msgstr ".exe と .msi のファイルを wine-pogue で開く"
+
+#: src/run_mode.rs:208
+msgid "Open Pogue"
+msgstr "Pogue を開く"
+
+#: src/run_mode.rs:111
+msgid "Open Pogue once: it downloads the wine-pogue runner, then games start from here."
+msgstr "一度 Pogue を開いてください。wine-pogue ランナーがダウンロードされ、以後ゲームはここから起動できます。"
+
+#: src/ui/dialogs.rs:774
+msgid "Open Windows programs (.exe, .msi) with wine-pogue"
+msgstr "Windows のプログラム（.exe、.msi）を wine-pogue で開く"
+
+#: src/ui/mod.rs:1230
+#: src/ui/mod.rs:1239
+msgid "Open folder"
+msgstr "フォルダーを開く"
+
+#: src/ui/game_menu.rs:240
+#: src/ui/sidebar.rs:458
+msgid "Open in {launcher}"
+msgstr "{launcher} で開く"
+
+#: src/manifest.rs:256
+msgid "Open ports in the firewall"
+msgstr "ファイアウォールのポートを開く"
+
+#: src/run_mode.rs:194
+msgid "Open the backtrace"
+msgstr "バックトレースを開く"
+
+#: src/ui/game_menu.rs:166
+msgid "Open the game's files"
+msgstr "ゲームのファイルを開く"
+
+#: src/run_mode.rs:189
+msgid "Open the log"
+msgstr "ログを開く"
+
+#: src/ui/game_menu.rs:171
+msgid "Open the saves folder"
+msgstr "セーブデータのフォルダーを開く"
+
+#: src/ui/dialogs.rs:785
+msgid "Open them with their apps from the desktop"
+msgstr "デスクトップからそれぞれのアプリで開く"
+
+#: src/manifest.rs:273
+msgid "Open web links to its website"
+msgstr "自身の Web サイトへのリンクを開く"
+
+#: src/ui/windows.rs:911
+msgid "Open {launcher}"
+msgstr "{launcher} を開く"
+
+#: src/manifest.rs:324
+msgid "Open {links} links"
+msgstr "{links} のリンクを開く"
+
+#: src/manifest.rs:319
+msgid "Open {types} files"
+msgstr "{types} ファイルを開く"
+
+#: src/ui/library.rs:257
+msgid "Opened {when}"
+msgstr "最終起動：{when}"
+
+#: src/ui/dialogs.rs:1006
+msgid "Opens what analytics would send now, in your text editor"
+msgstr "分析データとして今送られる内容をテキストエディターで開きます"
+
+#: src/ui/game_menu.rs:140
+#: src/ui/game_menu.rs:145
+#: src/ui/game_menu.rs:150
+#: src/ui/sidebar.rs:354
+msgid "Options"
+msgstr "オプション"
+
+#: src/ui/game_menu.rs:150
+#: src/ui/sidebar.rs:354
+msgid "Options for version {version}"
+msgstr "バージョン {version} のオプション"
+
+#: src/ui/location.rs:144
+msgid "Or choose a town or city"
+msgstr "または市区町村を選ぶ"
+
+#: src/ui/windows.rs:1038
+msgid "Other"
+msgstr "その他"
+
+#: src/settings.rs:330
+msgid "Other Windows games and programs set up in Pogue"
+msgstr "Pogue でセットアップしたその他の Windows ゲームとプログラム"
+
+#: src/ui/sidebar.rs:539
+msgid "Other environment variables (NAME=value, one per line):"
+msgstr "その他の環境変数（NAME=value、1行に1つ）："
+
+#: src/ui/sidebar.rs:636
+msgid "Other free add-ons (StoreId:OfferToken:Durable, one per line):"
+msgstr "その他の無料アドオン（StoreId:OfferToken:Durable、1行に1つ）："
+
+#: src/settings.rs:331
+msgid "Other launchers' games: Steam, Lutris, Heroic and Bottles"
+msgstr "他のランチャーのゲーム：Steam、Lutris、Heroic、Bottles"
+
+#: src/ui/windows.rs:1049
+msgid "Other…"
+msgstr "その他…"
+
+#: src/ui/activity.rs:80
+#: src/ui/mod.rs:2627
+msgid "Output"
+msgstr "出力"
+
+#: src/ui/mod.rs:2783
+msgid "Over the game's windows. Hidden until the mouse moves: it shows when you move or click the mouse, and hides again after a few seconds, so it isn't left over the picture while you play with a controller."
+msgstr "ゲームのウィンドウの上に表示されます。「マウスを動かすまで非表示」の場合、マウスを動かすかクリックすると表示され、数秒後に再び隠れるので、コントローラーでプレイ中に画面に残りません。"
+
+#: src/ui/windows.rs:719
+#: src/ui/windows.rs:1010
+msgid "PC speed:"
+msgstr "PC の速度："
+
+#: src/ui/sidebar.rs:475
+msgid "Pack the game into one package file again, with the frameworks it uses, to keep or install elsewhere"
+msgstr "使用するフレームワークと一緒に、ゲームを再び1つのパッケージファイルにまとめます。保管用や別の場所でのインストール用に"
+
+#: src/ui/sidebar.rs:258
+msgid "Package"
+msgstr "パッケージ"
+
+#: src/ui/library.rs:247
+msgid "Package folder missing"
+msgstr "パッケージフォルダーがありません"
+
+#: src/appx.rs:200
+#: src/bundle.rs:290
+msgid "Packing"
+msgstr "パッケージ化しています"
+
+#: src/appx.rs:217
+msgid "Packing {name}"
+msgstr "{name} をパッケージ化しています"
+
+#: src/ui/mod.rs:1925
+msgid "Packing {title} into an .appx"
+msgstr "{title} を .appx にパッケージ化しています"
+
+#: src/ui/dialogs.rs:252
+msgid "Packs the game's package folder into one package file again, to keep or install on another computer. Pogue and wine-pogue install it as it is. It isn't signed: Windows only installs it once you sign it yourself."
+msgstr "ゲームのパッケージフォルダーを再び1つのパッケージファイルにまとめ、保管したり別のコンピューターにインストールしたりできるようにします。Pogue と wine-pogue ではそのままインストールできます。署名されていないため、Windows では自分で署名しないとインストールできません。"
+
+#: src/knownapps_schema.rs:184
+msgid "Page Down"
+msgstr "Page Down"
+
+#: src/knownapps_schema.rs:184
+msgid "Page Up"
+msgstr "Page Up"
+
+#: src/ui/sidebar.rs:613
+msgid "Paid"
+msgstr "有料"
+
+#: src/guestos.rs:127
+msgid "Paradise PVGA1A"
+msgstr "Paradise PVGA1A"
+
+#: src/ui/dialogs.rs:1048
+msgid "Parental controls"
+msgstr "保護者による制限"
+
+#: src/settings.rs:146
+msgid "Party chat and joining friends' parties"
+msgstr "パーティーチャットとフレンドのパーティーへの参加"
+
+#: src/knownapps_schema.rs:193
+msgid "Pause"
+msgstr "Pause"
+
+#: src/knownapps_schema.rs:131
+msgid "Pentium (as fast as it goes)"
+msgstr "Pentium（最高速度）"
+
+#: src/guestos.rs:118
+msgid "Pentium MMX, 166 MHz"
+msgstr "Pentium MMX、166 MHz"
+
+#: src/guestos.rs:117
+msgid "Pentium, 100 MHz"
+msgstr "Pentium、100 MHz"
+
+#: src/ui/sidebar.rs:428
+msgid "Permissions"
+msgstr "権限"
+
+#: src/ui/game_menu.rs:25
+msgid "Phone window (Windows 10 Mobile)"
+msgstr "スマートフォンのウィンドウ（Windows 10 Mobile）"
+
+#: src/ui/windows.rs:750
+#: src/ui/windows.rs:1039
+msgid "Picture:"
+msgstr "映像："
+
+#: src/ui/mod.rs:1570
+#: src/ui/mod.rs:1595
+msgid "Pictures"
+msgstr "画像"
+
+#: src/knownapps_schema.rs:148
+msgid "Pixel art smoothed into curves"
+msgstr "ドット絵をなめらかな曲線に"
+
+#: src/knownapps_schema.rs:145
+msgid "Pixel perfect"
+msgstr "ピクセルパーフェクト"
+
+#: src/knownapps_schema.rs:146
+msgid "Pixel perfect with scanlines"
+msgstr "ピクセルパーフェクト（走査線あり）"
+
+#: src/manifest.rs:277
+msgid "Play media in another process"
+msgstr "別のプロセスでメディアを再生する"
+
+#: src/settings.rs:145
+msgid "Play multiplayer games"
+msgstr "マルチプレイゲームをプレイ"
+
+#: src/ui/mod.rs:2469
+#: src/ui/mod.rs:2472
+#: src/ui/sidebar.rs:241
+#: src/ui/sidebar.rs:257
+msgid "Play time"
+msgstr "プレイ時間"
+
+#: src/ui/welcome.rs:109
+msgid "Playing"
+msgstr "プレイ"
+
+#: src/ui/welcome.rs:111
+msgid "Pogue and its games start fullscreen, for a Steam Deck or a TV. F11 switches back."
+msgstr "Pogue とそのゲームが Steam Deck やテレビ向けにフルスクリーンで起動します。F11 で元に戻せます。"
+
+#: src/ui/mod.rs:1575
+msgid "Pogue bundle"
+msgstr "Pogue バンドル"
+
+#: src/ui/location.rs:77
+msgid "Pogue couldn't find your location: {e}"
+msgstr "Pogue は現在地を見つけられませんでした：{e}"
+
+#: src/ui/dialogs.rs:721
+msgid "Pogue didn't make this prefix (Lutris may have): anything else installed in it goes too."
+msgstr "このプレフィックスは Pogue が作成したものではありません（Lutris かもしれません）。中にインストールされている他のものも削除されます。"
+
+#: src/ui/dialogs.rs:1157
+msgid "Pogue is installed in {folder}."
+msgstr "Pogue は {folder} にインストールされています。"
+
+#: src/ui/dialogs.rs:428
+msgid "Pogue is no longer in the menu. This window keeps running until you close it."
+msgstr "Pogue はメニューから削除されました。このウィンドウは閉じるまで動き続けます。"
+
+#: src/ui/dialogs.rs:362
+#: src/ui/mod.rs:741
+msgid "Pogue {version} is available"
+msgstr "Pogue {version} が利用可能です"
+
+#: src/ui/mod.rs:740
+msgid "Pogue {version} is being installed"
+msgstr "Pogue {version} をインストールしています"
+
+#: src/ui/mod.rs:743
+msgid "Pogue {version} is the newest"
+msgstr "Pogue {version} が最新です"
+
+#: src/ui/dialogs.rs:1093
+msgid "Pogue {version} · {wine}"
+msgstr "Pogue {version} · {wine}"
+
+#: src/ui/dialogs.rs:1044
+msgid "Pogue's logo, until you choose one."
+msgstr "画像を選ぶまでは Pogue のロゴを使います。"
+
+#: src/setup.rs:64
+msgid "Pogue's prefixes are ready and every runtime and framework is downloaded"
+msgstr "Pogue のプレフィックスの準備ができ、すべてのランタイムとフレームワークをダウンロードしました"
+
+#: src/setup.rs:66
+msgid "Pogue's prefixes are ready; some downloads failed ({what}), tried again on the next start"
+msgstr "Pogue のプレフィックスの準備はできましたが、一部のダウンロードに失敗しました（{what}）。次回起動時に再試行します"
+
+#: src/guestsetup.rs:418
+msgid "Power management never puts the PC on standby (its Always On scheme, set as Windows next starts)"
+msgstr "電源管理で PC をスタンバイにしません（「常にオン」の設定。Windows の次回起動時に設定されます）"
+
+#: src/ui/dialogs.rs:1085
+msgid "Pre-releases"
+msgstr "プレリリース版"
+
+#: src/ui/sidebar.rs:246
+#: src/ui/sidebar.rs:259
+msgid "Prefix"
+msgstr "プレフィックス"
+
+#: src/ui/tutorial.rs:214
+msgid "Press Shift+Esc, or View and B together on a controller (Create and Circle on a PlayStation controller), to pause the game and open its menu: the on-screen keyboard, volume, screenshots, achievements, or quit the game. B or Esc goes back to the game."
+msgstr "Shift+Esc を押すか、コントローラーの View と B を同時に押す（PlayStation のコントローラーではクリエイトと○）と、ゲームが一時停止してメニューが開きます：スクリーンキーボード、音量、スクリーンショット、実績、ゲームの終了。B か Esc でゲームに戻ります。"
+
+#: src/ui/windows.rs:1224
+msgid "Press View and B together for the in-game menu: Resume or Quit Game (Create and Circle on PlayStation, − and A on Switch)."
+msgstr "View と B を同時に押すとゲーム内メニューを開きます：再開またはゲームを終了（PlayStation ではクリエイトと○、Switch では − と A）。"
+
+#: src/ui/windows.rs:552
+msgid "Product key"
+msgstr "プロダクトキー"
+
+#: src/ui/dialogs.rs:1027
+msgid "Profile picture"
+msgstr "プロフィール画像"
+
+#: src/ui/windows.rs:182
+#: src/ui/windows.rs:395
+msgid "Program"
+msgstr "プログラム"
+
+#: src/ui/sidebar.rs:524
+#: src/ui/windows.rs:1319
+msgid "Program to start:"
+msgstr "起動するプログラム："
+
+#: src/manifest.rs:223
+msgid "Protect its content from capture"
+msgstr "コンテンツをキャプチャから保護する"
+
+#: src/manifest.rs:266
+msgid "Provide web sign-in to other apps"
+msgstr "他のアプリに Web サインインを提供する"
+
+#: src/settings.rs:150
+msgid "Purchases in games and add-ons"
+msgstr "ゲーム内購入とアドオン"
+
+#: src/ui/dialogs.rs:260
+msgid "Put inside the package, in its redist folder, where wine-pogue takes them from on install: it then sets the game up with no downloads. Windows ignores the folder."
+msgstr "パッケージ内の redist フォルダーに入れます。wine-pogue はインストール時にそこから取り出すので、ダウンロードなしでゲームをセットアップできます。Windows はこのフォルダーを無視します。"
+
+#: src/wingames.rs:587
+msgid "Putting DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) in the prefix"
+msgstr "DXVK と vkd3d-proton（Vulkan 上の Direct3D 10〜12）をプレフィックスに配置しています"
+
+#: src/bundle.rs:497
+msgid "Putting back {title}'s saves"
+msgstr "{title} のセーブデータを戻しています"
+
+#: src/ui/tutorial.rs:171
+msgid "Quit Game"
+msgstr "ゲームを終了"
+
+#: src/ui/windows.rs:655
+msgid "Quitting shuts Windows down, as its own Shut Down does; if it hasn't after 30 seconds, Force quit is offered. Keep a copy of it: a PC switched off while Windows runs can damage its files."
+msgstr "終了すると、Windows 自身の「シャットダウン」と同じように Windows をシャットダウンします。30秒たっても終わらない場合は「強制終了」を選べます。バックアップを取っておいてください：Windows の実行中に PC の電源を切ると、ファイルが壊れることがあります。"
+
+#: src/ui/windows.rs:799
+msgid "Quitting shuts Windows down; Force quit is offered if it hasn't after 30 seconds."
+msgstr "終了すると Windows をシャットダウンします。30秒たっても終わらない場合は「強制終了」を選べます。"
+
+#: src/manifest.rs:205
+msgid "Read and change all your files"
+msgstr "すべてのファイルの読み取りと変更"
+
+#: src/manifest.rs:160
+msgid "Read and change files on USB drives and memory cards"
+msgstr "USB ドライブとメモリーカード上のファイルの読み取りと変更"
+
+#: src/manifest.rs:161
+msgid "Read and change your 3D Objects"
+msgstr "3D オブジェクトの読み取りと変更"
+
+#: src/manifest.rs:159
+msgid "Read and change your Documents"
+msgstr "ドキュメントの読み取りと変更"
+
+#: src/manifest.rs:158
+msgid "Read and change your Music"
+msgstr "ミュージックの読み取りと変更"
+
+#: src/manifest.rs:156
+msgid "Read and change your Pictures"
+msgstr "ピクチャの読み取りと変更"
+
+#: src/manifest.rs:157
+msgid "Read and change your Videos"
+msgstr "ビデオの読み取りと変更"
+
+#: src/manifest.rs:165
+msgid "Read and change your calendar"
+msgstr "カレンダーの読み取りと変更"
+
+#: src/manifest.rs:166
+msgid "Read and change your contacts"
+msgstr "連絡先の読み取りと変更"
+
+#: src/manifest.rs:170
+msgid "Read and send text messages"
+msgstr "テキストメッセージの読み取りと送信"
+
+#: src/manifest.rs:169
+msgid "Read blocked text messages"
+msgstr "ブロックされたテキストメッセージの読み取り"
+
+#: src/manifest.rs:226
+msgid "Read every account's personal data"
+msgstr "すべてのアカウントの個人データの読み取り"
+
+#: src/manifest.rs:172
+msgid "Read recorded calls"
+msgstr "録音された通話の読み取り"
+
+#: src/manifest.rs:229
+msgid "Read the PC's hardware details (SMBIOS)"
+msgstr "PC のハードウェア情報（SMBIOS）の読み取り"
+
+#: src/ui/mod.rs:2396
+msgid "Read the library again"
+msgstr "ライブラリを再読み込み"
+
+#: src/manifest.rs:230
+msgid "Read the phone's identity"
+msgstr "電話の識別情報の読み取り"
+
+#: src/manifest.rs:168
+msgid "Read your call history"
+msgstr "通話履歴の読み取り"
+
+#: src/manifest.rs:176
+msgid "Read your notifications"
+msgstr "通知の読み取り"
+
+#: src/ui/mod.rs:1741
+msgid "Reading {file}"
+msgstr "{file} を読み込んでいます"
+
+#: src/manifest.rs:252
+msgid "Receive things shared from other apps"
+msgstr "他のアプリから共有されたものを受け取る"
+
+#: src/ui/dialogs.rs:981
+msgid "Reduce motion"
+msgstr "視覚効果を減らす"
+
+#: src/manifest.rs:263
+msgid "Register in the Games folder"
+msgstr "ゲームフォルダーに登録する"
+
+#: src/export.rs:157
+msgid "Registering the game in its prefix"
+msgstr "ゲームをプレフィックスに登録しています"
+
+#: src/ui/dialogs.rs:176
+#: src/ui/dialogs.rs:426
+#: src/ui/dialogs.rs:1185
+#: src/ui/windows.rs:944
+msgid "Remove"
+msgstr "削除"
+
+#: src/ui/dialogs.rs:421
+msgid "Remove Pogue from this computer?"
+msgstr "このコンピューターから Pogue を削除しますか？"
+
+#: src/ui/dialogs.rs:1158
+msgid "Remove Pogue from this computer…"
+msgstr "このコンピューターから Pogue を削除…"
+
+#: src/ui/game_menu.rs:226
+#: src/ui/sidebar.rs:410
+msgid "Remove from Steam"
+msgstr "Steam から削除"
+
+#: src/ui/game_menu.rs:214
+msgid "Remove the menu and desktop launcher"
+msgstr "メニューとデスクトップのランチャーを削除"
+
+#: src/ui/game_menu.rs:216
+msgid "Remove the menu launcher"
+msgstr "メニューのランチャーを削除"
+
+#: src/ui/dialogs.rs:170
+msgid "Remove version {slot}?"
+msgstr "バージョン {slot} を削除しますか？"
+
+#: src/ui/sidebar.rs:205
+msgid "Remove version {version}"
+msgstr "バージョン {version} を削除"
+
+#: src/ui/game_menu.rs:125
+msgid "Remove version {version}…"
+msgstr "バージョン {version} を削除…"
+
+#: src/ui/windows.rs:929
+msgid "Remove {title}?"
+msgstr "{title} を削除しますか？"
+
+#: src/ui/sidebar.rs:203
+msgid "Remove:"
+msgstr "削除："
+
+#: src/ui/mod.rs:1934
+msgid "Removed from Steam."
+msgstr "Steam から削除しました。"
+
+#: src/runtime.rs:579
+msgid "Removed the old wine-uwp copy: games run on the runner now"
+msgstr "古い wine-uwp のコピーを削除しました：ゲームは今後ランナーで動作します"
+
+#: src/ui/dialogs.rs:707
+msgid "Removes what wine-pogue set up for it: its links in the prefix, its registrations, launchers, settings, and the copies it unpacked from package files."
+msgstr "wine-pogue がこのゲーム用にセットアップしたもの（プレフィックス内のリンク、登録情報、ランチャー、設定、パッケージファイルから展開したコピー）を削除します。"
+
+#: src/ui/game_menu.rs:266
+#: src/ui/sidebar.rs:126
+#: src/ui/sidebar.rs:479
+msgid "Remove…"
+msgstr "削除…"
+
+#: src/ui/mod.rs:2034
+msgid "Removing its prefix"
+msgstr "プレフィックスを削除しています"
+
+#: src/runtime.rs:498
+msgid "Removing the old runner"
+msgstr "古いランナーを削除しています"
+
+#: src/ui/mod.rs:570
+msgid "Removing the old wine-uwp copy"
+msgstr "古い wine-uwp のコピーを削除しています"
+
+#: src/runtime.rs:576
+msgid "Removing the old wine-uwp copy in {folder}"
+msgstr "{folder} にある古い wine-uwp のコピーを削除しています"
+
+#: src/export.rs:166
+msgid "Removing the unfinished copy"
+msgstr "未完成のコピーを削除しています"
+
+#: src/ui/mod.rs:2084
+msgid "Removing version {slot} of {title}"
+msgstr "{title} のバージョン {slot} を削除しています"
+
+#: src/uwp.rs:665
+msgid "Removing {name}"
+msgstr "{name} を削除しています"
+
+#: src/ui/mod.rs:2061
+msgid "Removing {title}"
+msgstr "{title} を削除しています"
+
+#: src/ui/mod.rs:2030
+msgid "Removing {title} {version}"
+msgstr "{title} {version} を削除しています"
+
+#: src/ui/dialogs.rs:318
+msgid "Rename"
+msgstr "名前を変更"
+
+#: src/ui/game_menu.rs:235
+#: src/ui/sidebar.rs:454
+msgid "Rename…"
+msgstr "名前を変更…"
+
+#: src/manifest.rs:275
+msgid "Replace a desktop program's shortcuts"
+msgstr "デスクトッププログラムのショートカットを置き換える"
+
+#: src/ui/game_menu.rs:18
+msgid "Report no internet connection to the app"
+msgstr "アプリにはインターネット接続がないと伝える"
+
+#: src/ui/windows.rs:803
+#: src/ui/windows.rs:1100
+#: src/ui/windows.rs:1226
+msgid "Reset to defaults"
+msgstr "既定に戻す"
+
+#: src/ui/activity.rs:62
+msgid "Restarting Pogue"
+msgstr "Pogue を再起動しています"
+
+#: src/ui/mod.rs:3154
+msgid "Restore the window"
+msgstr "ウィンドウを元に戻す"
+
+#: src/ui/tutorial.rs:171
+msgid "Resume"
+msgstr "再開"
+
+#: src/knownapps_schema.rs:183
+msgid "Right"
+msgstr "→キー"
+
+#: src/knownapps_schema.rs:181
+msgid "Right Alt"
+msgstr "右 Alt"
+
+#: src/knownapps_schema.rs:181
+msgid "Right Ctrl"
+msgstr "右 Ctrl"
+
+#: src/knownapps_schema.rs:182
+msgid "Right Shift"
+msgstr "右 Shift"
+
+#: src/knownapps_schema.rs:198
+msgid "Right mouse button"
+msgstr "マウスの右ボタン"
+
+#: src/knownapps_schema.rs:169
+msgid "Right stick"
+msgstr "右スティック"
+
+#: src/knownapps_schema.rs:166
+msgid "Right stick click (R3)"
+msgstr "右スティック押し込み（R3）"
+
+#: src/manifest.rs:253
+msgid "Run a task when it is updated"
+msgstr "更新時にタスクを実行する"
+
+#: src/manifest.rs:238
+msgid "Run as administrator when installed by an administrator"
+msgstr "管理者がインストールした場合は管理者として実行する"
+
+#: src/manifest.rs:204
+msgid "Run as an ordinary desktop program, with everything your account can do"
+msgstr "通常のデスクトッププログラムとして、アカウントでできるすべての操作を行う"
+
+#: src/ui/windows.rs:155
+msgid "Run it with"
+msgstr "実行に使うもの"
+
+#: src/ui/dialogs.rs:564
+msgid "Run its installer, then set up what it installs:"
+msgstr "インストーラーを実行し、インストールされたものをセットアップします："
+
+#: src/manifest.rs:224
+msgid "Run its own steps when installed"
+msgstr "インストール時に独自の処理を実行する"
+
+#: src/manifest.rs:213
+msgid "Run long background tasks"
+msgstr "長時間のバックグラウンドタスクを実行する"
+
+#: src/manifest.rs:247
+msgid "Run tasks in the background"
+msgstr "バックグラウンドでタスクを実行する"
+
+#: src/ui/dialogs.rs:589
+#: src/ui/windows.rs:257
+msgid "Run the installer"
+msgstr "インストーラーを実行"
+
+#: src/ui/dialogs.rs:95
+msgid "Runner"
+msgstr "ランナー"
+
+#: src/ui/sidebar.rs:498
+msgid "Runner:"
+msgstr "ランナー："
+
+#: src/ui/dialogs.rs:1167
+msgid "Runners downloaded by Pogue"
+msgstr "Pogue がダウンロードしたランナー"
+
+#: src/ui/library.rs:250
+msgid "Running"
+msgstr "実行中"
+
+#: src/guestos.rs:125
+msgid "S3 Trio64 (Windows' S3 driver)"
+msgstr "S3 Trio64（Windows の S3 ドライバー）"
+
+#: src/guestsetup.rs:548
+msgid "S3's display driver hasn't been downloaded (wine-pogue's win16rt --drivers)"
+msgstr "S3 のディスプレイドライバーがダウンロードされていません（wine-pogue の win16rt --drivers）"
+
+#: src/guestsetup.rs:504
+msgid "S3's display driver: 800 by 600 with 256 colours (downloaded from the Internet Archive)"
+msgstr "S3 のディスプレイドライバー：800×600、256色（Internet Archive からダウンロード）"
+
+#: src/ui/dialogs.rs:328
+msgid "Save"
+msgstr "保存"
+
+#: src/ui/mod.rs:1576
+msgid "Save the games as a .pogue bundle"
+msgstr "ゲームを .pogue バンドルとして保存"
+
+#: src/ui/mod.rs:1573
+msgid "Save the package as"
+msgstr "パッケージの保存先"
+
+#: src/ui/sidebar.rs:542
+msgid "Saved as you change them; used from the next start, by launchers too."
+msgstr "変更するたびに保存され、次回の起動時から（ランチャーからの起動でも）使われます。"
+
+#: src/ui/mod.rs:1928
+msgid "Saved {file}"
+msgstr "{file} を保存しました"
+
+#: src/bundle.rs:328
+msgid "Saved {file} ({size}, {n} game)"
+msgid_plural "Saved {file} ({size}, {n} games)"
+msgstr[0] "{file} を保存しました（{size}、{n} 本のゲーム）"
+
+#: src/ui/mod.rs:1238
+msgid "Saved {file}."
+msgstr "{file} を保存しました。"
+
+#: src/ui/sidebar.rs:255
+msgid "Saves and settings"
+msgstr "セーブデータと設定"
+
+#: src/ui/bundle.rs:43
+msgid "Saving {n} game as a .pogue bundle"
+msgid_plural "Saving {n} games as a .pogue bundle"
+msgstr[0] "{n} 本のゲームを .pogue バンドルとして保存しています"
+
+#: src/ui/bundle.rs:42
+msgid "Saving {title} as a .pogue bundle"
+msgstr "{title} を .pogue バンドルとして保存しています"
+
+#: src/ui/windows.rs:1279
+msgid "Scale in full screen:"
+msgstr "フルスクリーン時の拡大率："
+
+#: src/ui/windows.rs:1270
+msgid "Scale the whole game up when its window is enlarged or full screen, instead of letting it maximise and draw in its top left corner (on by default for Chip's Challenge, JezzBall, Tetravex, TriPeaks and Tut's Tomb)"
+msgstr "ウィンドウを大きくしたときやフルスクリーン時に、最大化して左上に描画させるのではなく、ゲーム全体を拡大します（Chip's Challenge、JezzBall、Tetravex、TriPeaks、Tut's Tomb では既定でオン）"
+
+#: src/guestsetup.rs:411
+msgid "ScanDisk doesn't run at start after a force quit, and Windows starts without its logo or waiting for keys (MSDOS.SYS)"
+msgstr "強制終了の後でも起動時に ScanDisk を実行せず、Windows はロゴを表示せず、キー入力も待たずに起動します（MSDOS.SYS）"
+
+#: src/knownapps_schema.rs:136
+msgid "Scanlines, shadow mask and glow, on a flat screen: wine-pogue's default"
+msgstr "平面画面に走査線、シャドウマスク、グロー：wine-pogue の既定"
+
+#: src/ui/tutorial.rs:171
+msgid "Screenshot"
+msgstr "スクリーンショット"
+
+#: src/knownapps_schema.rs:193
+msgid "Scroll Lock"
+msgstr "Scroll Lock"
+
+#: src/ui/location.rs:147
+msgid "Search"
+msgstr "検索"
+
+#: src/ui/mod.rs:2337
+msgid "Search  (type, or Ctrl+F)"
+msgstr "検索（入力するか Ctrl+F）"
+
+#: src/manifest.rs:219
+msgid "See all keyboard and mouse input"
+msgstr "すべてのキーボードとマウスの入力を見る"
+
+#: src/settings.rs:149
+msgid "See content other players made"
+msgstr "他のプレイヤーが作成したコンテンツを見る"
+
+#: src/manifest.rs:218
+msgid "See keyboard input while in front"
+msgstr "前面にあるときにキーボード入力を見る"
+
+#: src/manifest.rs:210
+msgid "See other apps' processes and memory"
+msgstr "他のアプリのプロセスとメモリを見る"
+
+#: src/settings.rs:152
+msgid "See other players' profiles"
+msgstr "他のプレイヤーのプロフィールを見る"
+
+#: src/manifest.rs:174
+msgid "See the space around a mixed reality headset"
+msgstr "Mixed Reality ヘッドセットの周囲の空間を見る"
+
+#: src/manifest.rs:209
+msgid "See which apps are installed"
+msgstr "インストールされているアプリを見る"
+
+#: src/manifest.rs:178
+msgid "See which games are installed"
+msgstr "インストールされているゲームを見る"
+
+#: src/manifest.rs:164
+msgid "See your name and account picture"
+msgstr "名前とアカウントの画像を見る"
+
+#: src/ui/dialogs.rs:197
+msgid "Send"
+msgstr "送信"
+
+#: src/ui/welcome.rs:120
+msgid "Send analytics"
+msgstr "分析データを送信する"
+
+#: src/ui/dialogs.rs:1001
+msgid "Send analytics each time Pogue opens"
+msgstr "Pogue を開くたびに分析データを送信する"
+
+#: src/ui/dialogs.rs:997
+msgid "Send crash reports to the developer automatically"
+msgstr "クラッシュレポートを開発者に自動で送信する"
+
+#: src/manifest.rs:182
+msgid "Send keyboard, mouse and touch input to other apps"
+msgstr "キーボード、マウス、タッチの入力を他のアプリに送る"
+
+#: src/ui/welcome.rs:119
+msgid "Send problem reports automatically"
+msgstr "問題レポートを自動で送信する"
+
+#: src/ui/dialogs.rs:187
+msgid "Send the last log of {title}?"
+msgstr "{title} の前回のログを送信しますか？"
+
+#: src/ui/sidebar.rs:339
+msgid "Send the last log to Pogue's developer, for a game that went wrong without an error"
+msgstr "エラーは出ずにうまく動かなかったゲームについて、前回のログを Pogue の開発者に送信します"
+
+#: src/settings.rs:151
+msgid "Sending and accepting friend requests"
+msgstr "フレンドリクエストの送信と承認"
+
+#: src/ui/dialogs.rs:667
+msgid "Set it up"
+msgstr "セットアップする"
+
+#: src/ui/sidebar.rs:238
+msgid "Set up here ({kind})"
+msgstr "ここでセットアップ（{kind}）"
+
+#: src/ui/dialogs.rs:481
+msgid "Set up version {slot} again from this"
+msgstr "これを使ってバージョン {slot} をセットアップし直す"
+
+#: src/ui/dialogs.rs:632
+msgid "Set up {title}"
+msgstr "{title} をセットアップ"
+
+#: src/ui/activity.rs:62
+msgid "Setting up"
+msgstr "セットアップ中"
+
+#: src/setup.rs:23
+msgid "Setting up Pogue's prefixes and downloading frameworks"
+msgstr "Pogue のプレフィックスをセットアップし、フレームワークをダウンロードしています"
+
+#: src/ui/mod.rs:1437
+msgid "Setting up the other versions of your games"
+msgstr "ゲームの他のバージョンをセットアップしています"
+
+#: src/install.rs:425
+msgid "Setting up {file}"
+msgstr "{file} をセットアップしています"
+
+#: src/ui/mod.rs:1849
+#: src/uwp.rs:332
+msgid "Setting up {name}"
+msgstr "{name} をセットアップしています"
+
+#: src/ui/dialogs.rs:858
+#: src/ui/mod.rs:3193
+msgid "Settings"
+msgstr "設定"
+
+#: src/ui/windows.rs:918
+msgid "Settings can show hidden games again"
+msgstr "非表示にしたゲームは設定で再表示できます"
+
+#: src/ui/windows.rs:540
+msgid "Setup asks a few questions: choose Express Setup. When it has finished, choose Return to MS-DOS or Reboot; Windows then starts as it will each time."
+msgstr "セットアップでいくつか質問されます。「Express Setup」（高速セットアップ）を選んでください。完了したら「Return to MS-DOS」か「Reboot」を選びます。以降、Windows は毎回そのように起動します。"
+
+#: src/manifest.rs:274
+msgid "Share a folder with its publisher's other apps"
+msgstr "同じ発行元の他のアプリとフォルダーを共有する"
+
+#: src/settings.rs:153
+msgid "Share and broadcast"
+msgstr "共有と配信"
+
+#: src/settings.rs:153
+msgid "Sharing clips and screenshots, social networks and broadcasting"
+msgstr "クリップやスクリーンショットの共有、SNS、配信"
+
+#: src/knownapps_schema.rs:142
+msgid "Sharp CRT scanlines"
+msgstr "くっきりした CRT 走査線"
+
+#: src/knownapps_schema.rs:137
+msgid "Sharp pixels"
+msgstr "くっきりしたピクセル"
+
+#: src/knownapps_schema.rs:145
+msgid "Sharp pixels in whole-number sizes only, with borders"
+msgstr "整数倍のサイズのみのくっきりしたピクセル（余白あり）"
+
+#: src/knownapps_schema.rs:147
+msgid "Sharp pixels, their edges smoothed when the size isn't a whole number"
+msgstr "くっきりしたピクセル。整数倍でないサイズではエッジをなめらかに"
+
+#: src/knownapps_schema.rs:146
+msgid "Sharp whole-number pixels with dark lines between rows"
+msgstr "行間に暗い線が入る、整数倍のくっきりしたピクセル"
+
+#: src/knownapps_schema.rs:147
+msgid "Sharp, smoothed edges"
+msgstr "くっきり、エッジはなめらか"
+
+#: src/knownapps_schema.rs:180
+msgid "Shift"
+msgstr "Shift"
+
+#: src/ui/dialogs.rs:928
+msgid "Shoulder buttons or Ctrl+Tab: another section"
+msgstr "ショルダーボタンまたは Ctrl+Tab：別のセクションへ"
+
+#: src/manifest.rs:260
+msgid "Show calls on the lock screen"
+msgstr "ロック画面に通話を表示する"
+
+#: src/ui/windows.rs:764
+msgid "Show each frame in step with the display's refresh, without tearing"
+msgstr "画面のリフレッシュに合わせて各フレームを表示し、ティアリングを防ぎます"
+
+#: src/ui/windows.rs:1096
+msgid "Show each frame in step with the display's refresh, without tearing (the game's speed stays the same)"
+msgstr "画面のリフレッシュに合わせて各フレームを表示し、ティアリングをなくします（ゲームの速度は変わりません）"
+
+#: src/ui/welcome.rs:97
+msgid "Show games from"
+msgstr "表示するゲーム"
+
+#: src/ui/dialogs.rs:985
+msgid "Show hidden apps in the library"
+msgstr "非表示のアプリをライブラリに表示する"
+
+#: src/ui/game_menu.rs:261
+msgid "Show in the library"
+msgstr "ライブラリに表示する"
+
+#: src/manifest.rs:268
+msgid "Show its own camera settings"
+msgstr "独自のカメラ設定を表示する"
+
+#: src/manifest.rs:265
+msgid "Show its own printer settings"
+msgstr "独自のプリンター設定を表示する"
+
+#: src/manifest.rs:254
+msgid "Show notifications you can act on"
+msgstr "操作できる通知を表示する"
+
+#: src/manifest.rs:272
+msgid "Show on the lock screen"
+msgstr "ロック画面に表示する"
+
+#: src/ui/game_menu.rs:16
+#: src/ui/windows.rs:1259
+msgid "Show the frame rate (DXVK)"
+msgstr "フレームレートを表示（DXVK）"
+
+#: src/ui/dialogs.rs:969
+msgid "Show the selected game's artwork behind the library"
+msgstr "選択中のゲームのアートワークをライブラリの背景に表示する"
+
+#: src/ui/mod.rs:3203
+msgid "Show the sidebar (Ctrl+B)"
+msgstr "サイドバーを表示（Ctrl+B）"
+
+#: src/ui/dialogs.rs:1148
+msgid "Show the tutorial again"
+msgstr "チュートリアルをもう一度表示"
+
+#: src/ui/dialogs.rs:1006
+#: src/ui/welcome.rs:123
+msgid "Show what's sent"
+msgstr "送信内容を見る"
+
+#: src/ui/mod.rs:3093
+msgid "Show: {name}"
+msgstr "表示：{name}"
+
+#: src/apps.rs:246
+#: src/knownapps_schema.rs:111
+msgid "Shown"
+msgstr "表示"
+
+#: src/ui/windows.rs:1307
+msgid "Shows the game on a 256-colour palette display, as Windows 95 era games that draw through their own palette need: without it their colours can be wrong and their pointer leaves marks. The game is shown full screen, scaled up as a whole as Windows 3.x games are."
+msgstr "独自のパレットで描画する Windows 95 時代のゲームに必要な、256色パレットの画面でゲームを表示します。これがないと色がおかしくなったり、ポインターの跡が残ったりすることがあります。ゲームは Windows 3.x のゲームと同様に、全体を拡大してフルスクリーンで表示されます。"
+
+#: src/ui/windows.rs:604
+msgid "Shut it down first."
+msgstr "先にシャットダウンしてください。"
+
+#: src/ui/game_menu.rs:102
+#: src/ui/sidebar.rs:142
+msgid "Shutting down…"
+msgstr "シャットダウン中…"
+
+#: src/manifest.rs:232
+msgid "Sign in to Microsoft accounts"
+msgstr "Microsoft アカウントにサインインする"
+
+#: src/manifest.rs:233
+msgid "Sign in to Xbox Live accounts"
+msgstr "Xbox Live アカウントにサインインする"
+
+#: src/manifest.rs:162
+msgid "Sign in to work networks with your Windows account"
+msgstr "Windows アカウントで職場のネットワークにサインインする"
+
+#: src/ui/tutorial.rs:241
+msgid "Skip"
+msgstr "スキップ"
+
+#: src/ui/dialogs.rs:378
+msgid "Skip this version"
+msgstr "このバージョンをスキップ"
+
+#: src/ui/mod.rs:3123
+msgid "Smaller cards (Ctrl and −, Ctrl and the mouse wheel, or a controller's left shoulder button)"
+msgstr "カードを小さく（Ctrl と −、Ctrl とマウスホイール、またはコントローラーの左ショルダーボタン）"
+
+#: src/knownapps_schema.rs:149
+msgid "Smoothed (AdvMAME2x)"
+msgstr "スムージング（AdvMAME2x）"
+
+#: src/knownapps_schema.rs:148
+msgid "Smoothed (xBR)"
+msgstr "スムージング（xBR）"
+
+#: src/ui/dialogs.rs:976
+msgid "Some apps give their tiles a web address to update from, every half hour or more. While Pogue is open it fetches them (once when it starts, then at the interval the app asked for), and the pictures tiles show from the web. Off: tiles show only what the apps sent themselves."
+msgstr "一部のアプリは、タイルを更新するための Web アドレスを指定しています（30分以上の間隔）。Pogue を開いている間はそこから取得し（起動時に1回、その後はアプリが指定した間隔で）、タイルには Web からの画像も表示されます。オフ：タイルにはアプリ自身が送った内容だけが表示されます。"
+
+#: src/guestos.rs:135
+msgid "Sound Blaster 16"
+msgstr "Sound Blaster 16"
+
+#: src/guestos.rs:134
+msgid "Sound Blaster 16 (Vibra 16 for Windows 9x)"
+msgstr "Sound Blaster 16（Windows 9x では Vibra 16）"
+
+#: src/guestos.rs:136
+msgid "Sound Blaster 16 Vibra (plug and play)"
+msgstr "Sound Blaster 16 Vibra（プラグアンドプレイ）"
+
+#: src/guestos.rs:137
+msgid "Sound Blaster Pro 2"
+msgstr "Sound Blaster Pro 2"
+
+#: src/ui/windows.rs:738
+msgid "Sound card:"
+msgstr "サウンドカード："
+
+#: src/knownapps_schema.rs:179
+msgid "Space"
+msgstr "Space"
+
+#: src/runtime.rs:72
+msgid "Standard"
+msgstr "標準"
+
+#: src/guestos.rs:129
+msgid "Standard VGA"
+msgstr "標準 VGA"
+
+#: src/ui/welcome.rs:135
+msgid "Start"
+msgstr "始める"
+
+#: src/knownapps_schema.rs:159
+msgid "Start (options)"
+msgstr "Start（オプション）"
+
+#: src/manifest.rs:249
+msgid "Start an ordinary desktop program beside it"
+msgstr "通常のデスクトッププログラムを並行して起動する"
+
+#: src/ui/sidebar.rs:534
+msgid "Start another program in the game's package instead of the one its manifest names: a launcher, a tool or a second game beside it"
+msgstr "マニフェストで指定されたものではなく、ゲームのパッケージ内の別のプログラムを起動します：ランチャー、ツール、同梱の別ゲームなど"
+
+#: src/ui/dialogs.rs:991
+msgid "Start games fullscreen while Pogue is fullscreen"
+msgstr "Pogue がフルスクリーンのときはゲームもフルスクリーンで起動する"
+
+#: src/ui/game_menu.rs:14
+#: src/ui/windows.rs:760
+#: src/ui/windows.rs:1090
+#: src/ui/windows.rs:1265
+msgid "Start in a window"
+msgstr "ウィンドウで起動"
+
+#: src/ui/windows.rs:761
+msgid "Start in a window instead of full screen (Alt+Enter switches while it runs)"
+msgstr "フルスクリーンではなくウィンドウで起動します（実行中は Alt+Enter で切り替え）"
+
+#: src/ui/windows.rs:1091
+msgid "Start the game in a window instead of full screen (Alt+Enter switches while playing)"
+msgstr "フルスクリーンではなくウィンドウでゲームを起動します（プレイ中は Alt+Enter で切り替え）"
+
+#: src/manifest.rs:248
+msgid "Start when you sign in"
+msgstr "サインイン時に起動する"
+
+#: src/jobs.rs:255
+msgid "Starting"
+msgstr "起動中"
+
+#: src/ui/library.rs:253
+#: src/ui/sidebar.rs:144
+msgid "Starting…"
+msgstr "起動中…"
+
+#: src/steam.rs:307
+msgid "Steam is running: close it first"
+msgstr "Steam が実行中です：先に終了してください"
+
+#: src/steam.rs:241
+msgid "Steam is running: close it first (it rewrites its shortcuts when it exits)"
+msgstr "Steam が実行中です：先に終了してください（Steam は終了時にショートカットを書き換えます）"
+
+#: src/ui/tutorial.rs:202
+msgid "Step {n} of {all}"
+msgstr "ステップ {n}/{all}"
+
+#: src/bundle.rs:80
+msgid "Store app"
+msgstr "ストアアプリ"
+
+#: src/settings.rs:328
+msgid "Store apps and games (UWP)"
+msgstr "ストアのアプリとゲーム（UWP）"
+
+#: src/run_mode.rs:202
+#: src/ui/mod.rs:1396
+msgid "Submit Crash Report"
+msgstr "クラッシュレポートを送信"
+
+#: src/ui/game_menu.rs:192
+msgid "Submit the last log to the developer…"
+msgstr "前回のログを開発者に送信…"
+
+#: src/ui/game_menu.rs:119
+msgid "Switch to version {version}"
+msgstr "バージョン {version} に切り替え"
+
+#: src/ui/mod.rs:1860
+msgid "Switching {title} to {slot}"
+msgstr "{title} を {slot} に切り替えています"
+
+#: src/ui/windows.rs:763
+#: src/ui/windows.rs:1095
+msgid "Sync to the display"
+msgstr "画面と同期する"
+
+#: src/knownapps_schema.rs:179
+msgid "Tab"
+msgstr "Tab"
+
+#: src/ui/windows.rs:783
+msgid "Take it out"
+msgstr "取り出す"
+
+#: src/ui/windows.rs:930
+msgid "Takes it out of the library, with its menu launcher and Steam shortcut."
+msgstr "ライブラリから削除します。メニューのランチャーと Steam のショートカットも削除されます。"
+
+#: src/wingames.rs:1056
+msgid "Taking its icon from its Windows"
+msgstr "Windows からアイコンを取得しています"
+
+#: src/wingames.rs:1018
+msgid "Taking its icon from its program"
+msgstr "プログラムからアイコンを取得しています"
+
+#: src/manifest.rs:187
+msgid "Talk to nearby devices (NFC, Wi-Fi Direct)"
+msgstr "近くのデバイスと通信する（NFC、Wi-Fi Direct）"
+
+#: src/manifest.rs:278
+msgid "Talk to other apps over this PC's own network (loopback)"
+msgstr "この PC 内のネットワーク（ループバック）で他のアプリと通信する"
+
+#: src/knownapps_schema.rs:144
+msgid "Television"
+msgstr "テレビ"
+
+#: src/ui/dialogs.rs:1088
+msgid "Test versions, published before a release: newer, but they may have problems. Off again, you stay on the version you have until a release is newer."
+msgstr "リリース前に公開されるテスト版です。新しいものの、問題がある場合があります。再びオフにすると、それより新しいリリースが出るまで今のバージョンのままになります。"
+
+#: src/settings.rs:147
+msgid "Text and voice chat, in games and outside them"
+msgstr "ゲーム内外でのテキストチャットとボイスチャット"
+
+#: src/run_mode.rs:201
+#: src/ui/mod.rs:2713
+msgid "Thanks: the crash report has been sent."
+msgstr "ありがとうございます。クラッシュレポートを送信しました。"
+
+#: src/ui/dialogs.rs:200
+msgid "Thanks: the log has been sent."
+msgstr "ありがとうございます。ログを送信しました。"
+
+#: src/ui/sidebar.rs:594
+msgid "The Microsoft Store lists no add-ons for this game."
+msgstr "Microsoft Store にはこのゲームのアドオンがありません。"
+
+#: src/ui/windows.rs:1013
+msgid "The PC the game was made for, from its program's date (the usual choice)"
+msgstr "プログラムの日付から判断した、ゲームが想定している PC（通常はこれ）"
+
+#: src/ui/windows.rs:730
+msgid "The PC's graphics card. Windows needs a driver for it: keep the one Windows was set up with, unless it has the other card's driver too."
+msgstr "PC のグラフィックカードです。Windows にはそのドライバーが必要です。もう一方のカードのドライバーも入っていない限り、Windows をセットアップしたときのカードのままにしてください。"
+
+#: src/ui/windows.rs:738
+msgid "The PC's sound card. Windows 95, 98 and ME find the plug and play Sound Blaster 16 Vibra and have its driver; Windows 3.x needs Creative's driver installed for a Sound Blaster 16."
+msgstr "PC のサウンドカードです。Windows 95、98、ME はプラグアンドプレイの Sound Blaster 16 Vibra を認識し、そのドライバーも持っています。Windows 3.x で Sound Blaster 16 を使うには Creative のドライバーのインストールが必要です。"
+
+#: src/ui/windows.rs:1297
+msgid "The Windows the game is told it runs on. Automatic is Windows 10; a game from the Windows 95 era that says it needs Windows 95 starts with Windows 95, which also gives it the 256-colour screen modes it asks for, its picture scaled to the screen."
+msgstr "ゲームに伝える Windows のバージョンです。自動は Windows 10 です。Windows 95 時代のゲームで Windows 95 が必要と表示するものは Windows 95 として起動し、要求する256色の画面モードも使え、映像は画面に合わせて拡大されます。"
+
+#: src/ui/dialogs.rs:1166
+msgid "The Wine games run on"
+msgstr "ゲームを動かす Wine"
+
+#: src/ui/game_menu.rs:19
+msgid "The app is told it's offline, but can still connect"
+msgstr "アプリにはオフラインと伝えますが、接続は可能なままです"
+
+#: src/ui/dialogs.rs:216
+msgid "The app's data folder (LocalState and the rest). Without it the copy starts as if new."
+msgstr "アプリのデータフォルダー（LocalState など）。これがないと、コピーは新規状態で起動します。"
+
+#: src/ui/dialogs.rs:987
+msgid "The choice the install dialog starts with"
+msgstr "インストールダイアログの初期選択"
+
+#: src/ui/dialogs.rs:548
+msgid "The disc holds a UWP package:"
+msgstr "ディスクに UWP パッケージが含まれています："
+
+#: src/ui/mod.rs:1744
+msgid "The disc is open"
+msgstr "ディスクを開きました"
+
+#: src/knownapps_schema.rs:127
+msgid "The first IBM PC and XT: for games from before 1986"
+msgstr "初代 IBM PC と XT：1986年より前のゲーム向け"
+
+#: src/knownapps_schema.rs:139
+msgid "The flat look's original, with a curved screen"
+msgstr "平面表示の元になった、曲面画面のもの"
+
+#: src/ui/dialogs.rs:469
+msgid "The folder is used where it is, only linked into the prefix, never changed: keep it there."
+msgstr "フォルダーはその場所のまま使われ、プレフィックスにリンクされるだけで変更されません。そこに置いたままにしてください。"
+
+#: src/ui/windows.rs:1213
+msgid "The game sees no joystick, and every button and stick always acts as its keys. For games that read the joystick while played with the keyboard, where a button's key otherwise does nothing"
+msgstr "ゲームからはジョイスティックが見えず、すべてのボタンとスティックが常にキーとして動作します。キーボードでプレイ中にもジョイスティックを読み取ってしまい、ボタンに割り当てたキーが効かないゲーム向けです"
+
+#: src/ui/windows.rs:1217
+msgid "The game sees no joystick: the controller acts only as these keys."
+msgstr "ゲームからはジョイスティックが見えません：コントローラーはこれらのキーとしてのみ動作します。"
+
+#: src/ui/windows.rs:1374
+msgid "The game's CD as a .cue (with its .bin or .wav tracks) or .iso image; choose one per disc for a game on several (Ctrl+F4 changes disc in DOS games)"
+msgstr "ゲームの CD の .cue（.bin や .wav のトラック付き）または .iso イメージ。複数枚組のゲームではディスクごとに1つ選びます（DOS ゲームでは Ctrl+F4 でディスクを交換）"
+
+#: src/install.rs:122
+msgid "The game's files are still encrypted: Windows keeps GDK games encrypted on the drive and decrypts them only for the game itself, so a copy made with Explorer or from outside Windows (a live Linux system, or the drive opened in Linux) can't run. Copy it on Windows with Bedrock Downloader's gdk-export.ps1, which copies it from inside the game's package: https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1"
+msgstr "ゲームのファイルがまだ暗号化されています。Windows は GDK ゲームをドライブ上で暗号化したまま保存し、ゲーム自身のためにだけ復号するため、エクスプローラーや Windows の外（Linux のライブシステムや、Linux で開いたドライブ）からコピーしたものは動きません。Windows 上で、ゲームのパッケージ内からコピーする Bedrock Downloader の gdk-export.ps1 を使ってコピーしてください：https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1"
+
+#: src/ui/windows.rs:1348
+msgid "The game's own icon again"
+msgstr "ゲーム本来のアイコンに戻す"
+
+#: src/ui/windows.rs:1219
+msgid "The game's own joystick support still sees the controller as a joystick."
+msgstr "ゲーム自身のジョイスティック機能からは、コントローラーは引き続きジョイスティックとして見えます。"
+
+#: src/ui/windows.rs:1085
+msgid "The host's name or IP address, and its port if it isn't 213 (host:port)"
+msgstr "ホストの名前または IP アドレス。ポートが 213 でない場合はポートも（ホスト:ポート）"
+
+#: src/ui/tutorial.rs:212
+msgid "The in-game menu"
+msgstr "ゲーム内メニュー"
+
+#: src/iso.rs:730
+#: src/ui/windows.rs:286
+msgid "The installer finished"
+msgstr "インストーラーが終了しました"
+
+#: src/ui/windows.rs:844
+msgid "The installer finished, but no new shortcut or program folder was found. Choose the game's program."
+msgstr "インストーラーは終了しましたが、新しいショートカットやプログラムのフォルダーが見つかりませんでした。ゲームのプログラムを選んでください。"
+
+#: src/ui/windows.rs:286
+msgid "The installer finished, but no program was found: choose it"
+msgstr "インストーラーは終了しましたが、プログラムが見つかりませんでした：選んでください"
+
+#: src/ui/dialogs.rs:635
+msgid "The installer finished, but nothing it installed was found in its prefix: no UWP package (a folder with AppxManifest.xml), no new shortcut. Choose its folder."
+msgstr "インストーラーは終了しましたが、インストールされたものがプレフィックス内に見つかりませんでした（UWP パッケージ（AppxManifest.xml のあるフォルダー）も新しいショートカットもありません）。フォルダーを選んでください。"
+
+#: src/iso.rs:728
+msgid "The installer finished, but nothing to set up was found: choose its folder"
+msgstr "インストーラーは終了しましたが、セットアップするものが見つかりませんでした：フォルダーを選んでください"
+
+#: src/iso.rs:729
+msgid "The installer finished: it installed a Windows game"
+msgstr "インストーラーが終了しました：Windows のゲームがインストールされました"
+
+#: src/iso.rs:731
+msgid "The installer finished: {n} package found"
+msgid_plural "The installer finished: {n} packages found"
+msgstr[0] "インストーラーが終了しました：{n} 個のパッケージが見つかりました"
+
+#: src/ui/dialogs.rs:585
+msgid "The installer opens in its own window. Install to its suggested folder; the game is found afterwards."
+msgstr "インストーラーが別のウィンドウで開きます。提案されたフォルダーにインストールしてください。ゲームは後から自動で見つかります。"
+
+#: src/ui/windows.rs:247
+msgid "The installer opens in its own window: install to the folder it suggests. What it installed is found afterwards."
+msgstr "インストーラーが別のウィンドウで開きます：提案されたフォルダーにインストールしてください。インストールされたものは後から自動で見つかります。"
+
+#: src/ui/dialogs.rs:696
+msgid "The installer's prefix is still in {folder}; delete it if you don't need it."
+msgstr "インストーラーのプレフィックスは {folder} に残っています。不要なら削除してください。"
+
+#: src/ui/windows.rs:557
+msgid "The key on its CD's case or certificate. Left empty, Setup asks for it. It's kept only until Windows is installed."
+msgstr "CD のケースまたは証明書に記載されているキーです。空欄にするとセットアップ中に入力を求められます。キーは Windows のインストールが終わるまでしか保存されません。"
+
+#: src/main.rs:534
+msgid "The link names a game Pogue doesn't have (any more). Open Pogue to see your games."
+msgstr "リンク先のゲームは Pogue にありません（もうありません）。Pogue を開いてゲームを確認してください。"
+
+#: src/ui/activity.rs:65
+msgid "The new version starts as soon as the other updates finish."
+msgstr "新しいバージョンは、他の更新が終わり次第起動します。"
+
+#: src/ui/windows.rs:1072
+msgid "The others join this computer (UDP port 213 must be open to them)"
+msgstr "他のプレイヤーがこのコンピューターに接続します（UDP ポート 213 を開けておく必要があります）"
+
+#: src/ui/sidebar.rs:117
+msgid "The package folder it was set up from is gone ({folder}). Set it up again from where it is now, or remove it."
+msgstr "セットアップ元のパッケージフォルダーがなくなっています（{folder}）。今ある場所からセットアップし直すか、削除してください。"
+
+#: src/ui/sidebar.rs:119
+msgid "The package folder it was set up from is gone. Set it up again from where it is now, or remove it."
+msgstr "セットアップ元のパッケージフォルダーがなくなっています。今ある場所からセットアップし直すか、削除してください。"
+
+#: src/ui/dialogs.rs:467
+msgid "The package is unpacked once into wine-pogue's packages folder; the file itself isn't changed."
+msgstr "パッケージは wine-pogue のパッケージフォルダーに一度だけ展開されます。ファイル自体は変更されません。"
+
+#: src/ui/game_menu.rs:189
+#: src/ui/sidebar.rs:337
+msgid "The problem report is on the clipboard."
+msgstr "問題レポートをクリップボードにコピーしました。"
+
+#: src/ui/location.rs:86
+msgid "The search didn't work: {e}"
+msgstr "検索できませんでした：{e}"
+
+#: src/runtime.rs:80
+msgid "The standard runner plus Wine Gecko, for games with web views (WebView, WebView2, ads). About 210 MB more."
+msgstr "標準のランナーに Wine Gecko を加えたもので、Web ビュー（WebView、WebView2、広告）を使うゲーム向けです。約 210 MB 大きくなります。"
+
+#: src/ui/dialogs.rs:944
+#: src/ui/dialogs.rs:947
+msgid "The system's ({language})"
+msgstr "システムの言語（{language}）"
+
+#: src/ui/mod.rs:2548
+msgid "The wine-pogue folder {folder} can't be used: choose another one in Settings."
+msgstr "wine-pogue のフォルダー {folder} は使用できません：設定で別のフォルダーを選んでください。"
+
+#: src/ui/mod.rs:1652
+msgid "There's no AppxManifest.xml in {folder}."
+msgstr "{folder} に AppxManifest.xml がありません。"
+
+#: src/ui/mod.rs:1802
+msgid "There's no UWP package or Windows program in {name} that isn't set up already."
+msgstr "{name} には、まだセットアップされていない UWP パッケージや Windows のプログラムはありません。"
+
+#: src/ui/mod.rs:1623
+msgid "There's no Windows 3.x, 95, 98 or ME in {path}, nor its setup disks or CD."
+msgstr "{path} には Windows 3.x、95、98、ME も、そのセットアップディスクや CD もありません。"
+
+#: src/guestsetup.rs:432
+#: src/guestsetup.rs:539
+msgid "There's no Windows on {file}"
+msgstr "{file} に Windows がありません"
+
+#: src/ui/mod.rs:1661
+msgid "There's no Windows program (.exe) in {folder}."
+msgstr "{folder} に Windows のプログラム（.exe）がありません。"
+
+#: src/ui/mod.rs:607
+msgid "There's no X11 display, so games can't open their windows: install Xwayland (the xwayland or xorg-xwayland package), or turn it on in your desktop's settings, then restart Pogue."
+msgstr "X11 ディスプレイがないため、ゲームがウィンドウを開けません。Xwayland（xwayland または xorg-xwayland パッケージ）をインストールするか、デスクトップの設定でオンにしてから、Pogue を再起動してください。"
+
+#: src/disc/fat.rs:340
+msgid "There's no folder {folder} on the disk"
+msgstr "ディスクにフォルダー {folder} がありません"
+
+#: src/ui/dialogs.rs:506
+msgid "These aren't set up yet. Their files stay where they are and are only linked."
+msgstr "これらはまだセットアップされていません。ファイルはその場所に残り、リンクされるだけです。"
+
+#: src/ui/windows.rs:600
+msgid "These changes are made to it while it's off:"
+msgstr "電源が切れている間に、次の変更を加えます："
+
+#: src/ui/dialogs.rs:405
+msgid "This can be changed later in the game's Options (Runner)."
+msgid_plural "This can be changed later in each game's Options (Runner)."
+msgstr[0] "これは後からゲームのオプション（ランナー）で変更できます。"
+
+#: src/ui/dialogs.rs:1243
+msgid "This computer (its kind, system, graphics drivers, screens and controllers), the settings you changed, and the games set up in Pogue: their names, which version, how often and how long they were played, and how they last ran. Never your name or files: your home folder is sent as ~, and this computer as a code made from its ID, not the ID itself. It shows the developer what to fix and support next."
+msgstr "このコンピューター（種類、システム、グラフィックドライバー、画面、コントローラー）、変更した設定、Pogue に登録したゲーム（名前、バージョン、プレイの頻度と時間、前回の動作状況）。名前やファイルは決して送りません。ホームフォルダーは ~ として、このコンピューターは ID そのものではなく ID から作ったコードとして送られます。次に何を修正・サポートすべきかを開発者が知るのに役立ちます。"
+
+#: src/install.rs:21
+msgid "This is a GDK game's package (.msixvc), which is encrypted: only Windows can unpack it. Install it on Windows (in PowerShell: Add-AppxPackage -Path <file>.msixvc), disconnect the network (online, the Xbox app updates it to the newest version), start it once, and add its installed folder instead, copied with Bedrock Downloader's gdk-export.ps1 (it copies the game from inside its package, where Windows decrypts it, and writes a zip to add here): https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1"
+msgstr "これは GDK ゲームのパッケージ（.msixvc）で、暗号化されているため Windows でしか展開できません。Windows にインストールし（PowerShell で：Add-AppxPackage -Path <file>.msixvc）、ネットワークを切断して（オンラインだと Xbox アプリが最新版に更新してしまいます）一度起動してから、Bedrock Downloader の gdk-export.ps1 でコピーしたインストール済みフォルダーを代わりに追加してください（Windows が復号するパッケージ内からゲームをコピーし、ここに追加できる zip を作成します）：https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1"
+
+#: src/install.rs:63
+msgid "This is an encrypted Store download (.eappx/.emsix). Only plain .appx and .msix packages can be used."
+msgstr "これは暗号化されたストアのダウンロード（.eappx/.emsix）です。使えるのは暗号化されていない .appx と .msix パッケージだけです。"
+
+#: src/ui/dialogs.rs:422
+msgid "This removes its menu entry, file associations and its copy in ~/.local/share/pogue/bin. Your games, their saves and wine-pogue stay; launchers made for games keep needing it, so remove those first if you won't reinstall. Starting Pogue again installs it again."
+msgstr "メニュー項目、ファイルの関連付け、~/.local/share/pogue/bin 内のコピーを削除します。ゲームとそのセーブデータ、wine-pogue は残ります。ゲーム用に作ったランチャーは引き続き Pogue を必要とするため、再インストールしない場合は先にそれらを削除してください。Pogue を再び起動すると、再インストールされます。"
+
+#: src/ui/dialogs.rs:171
+msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one. A folder you set it up from is left alone."
+msgstr "wine-pogue が展開した {title} {slot} のコピーがあれば削除します。セットアップ元のフォルダーはそのまま残ります。"
+
+#: src/wingames.rs:1201
+msgid "This wine-pogue ({version}) can't boot a whole Windows yet: update wine-pogue (Settings)."
+msgstr "この wine-pogue（{version}）はまだ Windows 一式を起動できません。wine-pogue を更新してください（設定）。"
+
+#: src/wingames.rs:1115
+msgid "This wine-pogue ({version}) can't install Windows yet: update wine-pogue (Settings)."
+msgstr "この wine-pogue（{version}）はまだ Windows をインストールできません。wine-pogue を更新してください（設定）。"
+
+#: src/ui/dialogs.rs:832
+msgid "Tick a launcher to show the games it has installed in the library, kept up to date by themselves. They start through the launcher, without its window."
+msgstr "ランチャーにチェックを入れると、そのランチャーでインストールしたゲームがライブラリに表示され、自動で最新の状態に保たれます。ゲームはランチャー経由で、そのウィンドウを開かずに起動します。"
+
+#: src/ui/dialogs.rs:982
+msgid "Tiles change without sliding."
+msgstr "タイルをスライドさせずに切り替えます。"
+
+#: src/ui/mod.rs:823
+#: src/ui/mod.rs:838
+msgid "Try again"
+msgstr "再試行"
+
+#: src/guestos.rs:126
+msgid "Tseng ET4000"
+msgstr "Tseng ET4000"
+
+#: src/ui/windows.rs:692
+msgid "Tune for Pogue…"
+msgstr "Pogue 向けに調整…"
+
+#: src/ui/windows.rs:608
+msgid "Tune it"
+msgstr "調整する"
+
+#: src/ui/windows.rs:649
+msgid "Tune it for Pogue"
+msgstr "Pogue 向けに調整する"
+
+#: src/ui/windows.rs:599
+msgid "Tune {title} for Pogue"
+msgstr "{title} を Pogue 向けに調整"
+
+#: src/ui/windows.rs:610
+#: src/wingames.rs:1138
+msgid "Tuning {title}"
+msgstr "{title} を調整しています"
+
+#: src/manifest.rs:197
+msgid "Turn radios (Wi-Fi, Bluetooth) on and off"
+msgstr "無線（Wi-Fi、Bluetooth）のオン・オフを切り替える"
+
+#: src/ui/sidebar.rs:639
+msgid "Turned on and off from the game's next start."
+msgstr "ゲームの次回起動時からオン・オフが反映されます。"
+
+#: src/ui/tutorial.rs:201
+msgid "Two things worth knowing"
+msgstr "知っておきたい2つのこと"
+
+#: src/ui/sidebar.rs:252
+msgid "Type"
+msgstr "種類"
+
+#: src/ui/windows.rs:1023
+msgid "Type DOSBox's own cycles setting (\"fixed 3000\", \"auto 8000 limit 50000\", \"max\")"
+msgstr "DOSBox の cycles 設定を直接入力（\"fixed 3000\"、\"auto 8000 limit 50000\"、\"max\"）"
+
+#: src/ui/windows.rs:1049
+msgid "Type the name of another of DOSBox-X's shaders (its glshaders folder)"
+msgstr "DOSBox-X の別のシェーダー名を入力（glshaders フォルダー内のもの）"
+
+#: src/settings.rs:328
+msgid "UWP"
+msgstr "UWP"
+
+#: src/ui/mod.rs:1560
+msgid "UWP packages"
+msgstr "UWP パッケージ"
+
+#: src/ui/dialogs.rs:730
+msgid "Uninstall"
+msgstr "アンインストール"
+
+#: src/ui/windows.rs:904
+msgid "Uninstall in {launcher}"
+msgstr "{launcher} でアンインストール"
+
+#: src/ui/dialogs.rs:706
+#: src/ui/windows.rs:899
+msgid "Uninstall {title}?"
+msgstr "{title} をアンインストールしますか？"
+
+#: src/ui/game_menu.rs:266
+#: src/ui/sidebar.rs:479
+msgid "Uninstall…"
+msgstr "アンインストール…"
+
+#: src/manifest.rs:231
+msgid "Unlock the device for development"
+msgstr "デバイスを開発用にロック解除する"
+
+#: src/iso.rs:711
+msgid "Unmounting the disc"
+msgstr "ディスクをアンマウントしています"
+
+#: src/iso.rs:96
+msgid "Unpacking the ISO with {tool} (it couldn't be mounted)"
+msgstr "{tool} で ISO を展開しています（マウントできませんでした）"
+
+#: src/iso.rs:135
+msgid "Unpacking the disc image"
+msgstr "ディスクイメージを展開しています"
+
+#: src/runtime.rs:458
+msgid "Unpacking the runner"
+msgstr "ランナーを展開しています"
+
+#: src/uwp.rs:318
+msgid "Unpacking {file}"
+msgstr "{file} を展開しています"
+
+#: src/bundle.rs:476
+msgid "Unpacking {title}"
+msgstr "{title} を展開しています"
+
+#: src/bundle.rs:527
+msgid "Unpacking {title} into {folder}"
+msgstr "{title} を {folder} に展開しています"
+
+#: src/knownapps_schema.rs:183
+msgid "Up"
+msgstr "↑キー"
+
+#: src/ui/mod.rs:831
+msgid "Update"
+msgstr "更新"
+
+#: src/ui/dialogs.rs:1114
+msgid "Update Pogue to {version}"
+msgstr "Pogue を {version} に更新"
+
+#: src/ui/dialogs.rs:371
+msgid "Update and restart"
+msgstr "更新して再起動"
+
+#: src/ui/dialogs.rs:1087
+msgid "Update to pre-releases of Pogue and wine-pogue too"
+msgstr "Pogue と wine-pogue のプレリリース版にも更新する"
+
+#: src/ui/dialogs.rs:1120
+msgid "Update to wine-{version}"
+msgstr "wine-{version} に更新"
+
+#: src/ui/dialogs.rs:479
+msgid "Update {version} to this one, keeping its saves"
+msgstr "{version} をこれに更新し、セーブデータは残す"
+
+#: src/updates.rs:75
+#: src/updates.rs:84
+msgid "Updated"
+msgstr "更新しました"
+
+#: src/ui/mod.rs:877
+msgid "Updated: restarting"
+msgstr "更新しました：再起動しています"
+
+#: src/ui/dialogs.rs:96
+msgid "Updates"
+msgstr "更新"
+
+#: src/ui/welcome.rs:113
+msgid "Updates and reports"
+msgstr "更新とレポート"
+
+#: src/ui/activity.rs:62
+msgid "Updating"
+msgstr "更新中"
+
+#: src/ui/mod.rs:874
+#: src/updates.rs:80
+msgid "Updating Pogue to {tag}"
+msgstr "Pogue を {tag} に更新しています"
+
+#: src/updates.rs:47
+#: src/updates.rs:102
+msgid "Updating before {title} starts"
+msgstr "{title} の起動前に更新しています"
+
+#: src/runtime.rs:540
+msgid "Updating the games' Wine prefix for the new Wine"
+msgstr "新しい Wine に合わせてゲームの Wine プレフィックスを更新しています"
+
+#: src/runtime.rs:538
+msgid "Updating the games' Wine prefixes for the new Wine ({i} of {n})"
+msgstr "新しい Wine に合わせてゲームの Wine プレフィックスを更新しています（{n} 個中 {i} 個目）"
+
+#: src/ui/mod.rs:775
+msgid "Updating wine-pogue from your build"
+msgstr "あなたのビルドから wine-pogue を更新しています"
+
+#: src/ui/mod.rs:920
+#: src/updates.rs:68
+msgid "Updating wine-pogue to {tag}"
+msgstr "wine-pogue を {tag} に更新しています"
+
+#: src/manifest.rs:189
+msgid "Use Bluetooth LE devices"
+msgstr "Bluetooth LE デバイスを使う"
+
+#: src/manifest.rs:188
+msgid "Use Bluetooth devices"
+msgstr "Bluetooth デバイスを使う"
+
+#: src/manifest.rs:190
+msgid "Use Bluetooth serial devices"
+msgstr "Bluetooth シリアルデバイスを使う"
+
+#: src/manifest.rs:201
+msgid "Use CD, DVD and Blu-ray drives"
+msgstr "CD、DVD、Blu-ray ドライブを使う"
+
+#: src/manifest.rs:221
+msgid "Use Cortana speech"
+msgstr "Cortana の音声を使う"
+
+#: src/ui/windows.rs:1092
+msgid "Use DOSBox's own window"
+msgstr "DOSBox 独自のウィンドウを使う"
+
+#: src/ui/dialogs.rs:1037
+msgid "Use Pogue's logo"
+msgstr "Pogue のロゴを使う"
+
+#: src/manifest.rs:227
+msgid "Use Surface Hub features"
+msgstr "Surface Hub の機能を使う"
+
+#: src/manifest.rs:192
+msgid "Use USB devices directly"
+msgstr "USB デバイスを直接使う"
+
+#: src/manifest.rs:302
+msgid "Use a particular kind of device"
+msgstr "特定の種類のデバイスを使う"
+
+#: src/manifest.rs:194
+msgid "Use barcode scanners, receipt printers and card readers"
+msgstr "バーコードスキャナー、レシートプリンター、カードリーダーを使う"
+
+#: src/manifest.rs:200
+msgid "Use custom sensors"
+msgstr "カスタムセンサーを使う"
+
+#: src/manifest.rs:195
+msgid "Use eye tracking"
+msgstr "視線追跡を使う"
+
+#: src/manifest.rs:191
+msgid "Use game controllers and other input devices directly (HID)"
+msgstr "ゲームコントローラーなどの入力デバイスを直接使う（HID）"
+
+#: src/ui/dialogs.rs:408
+msgid "Use it for this game"
+msgid_plural "Use it for these games"
+msgstr[0] "このゲームで使う"
+
+#: src/manifest.rs:199
+msgid "Use low-level hardware"
+msgstr "低レベルのハードウェアを使う"
+
+#: src/manifest.rs:180
+msgid "Use low-level hardware (GPIO, I2C, SPI)"
+msgstr "低レベルのハードウェアを使う（GPIO、I2C、SPI）"
+
+#: src/manifest.rs:225
+msgid "Use network shares in development mode"
+msgstr "開発者モードでネットワーク共有を使う"
+
+#: src/manifest.rs:217
+msgid "Use preview window effects"
+msgstr "プレビュー版のウィンドウ効果を使う"
+
+#: src/manifest.rs:193
+msgid "Use serial ports"
+msgstr "シリアルポートを使う"
+
+#: src/ui/windows.rs:1379
+msgid "Use the .cue or .iso images in the game's folder, if there are any"
+msgstr "ゲームのフォルダーに .cue または .iso イメージがあればそれを使う"
+
+#: src/manifest.rs:234
+msgid "Use the Game Bar"
+msgstr "ゲームバーを使う"
+
+#: src/ui/dialogs.rs:334
+msgid "Use the app's own name"
+msgstr "アプリ本来の名前を使う"
+
+#: src/manifest.rs:184
+msgid "Use the camera"
+msgstr "カメラを使う"
+
+#: src/manifest.rs:163
+msgid "Use the certificates and smart cards on this PC"
+msgstr "この PC の証明書とスマートカードを使う"
+
+#: src/manifest.rs:151
+msgid "Use the internet"
+msgstr "インターネットを使う"
+
+#: src/manifest.rs:152
+msgid "Use the internet, and accept connections from it"
+msgstr "インターネットを使い、そこからの接続を受け付ける"
+
+#: src/manifest.rs:185
+msgid "Use the microphone"
+msgstr "マイクを使う"
+
+#: src/settings.rs:149
+msgid "User-created levels, worlds, skins and mods"
+msgstr "ユーザーが作成したレベル、ワールド、スキン、MOD"
+
+#: src/guestos.rs:128
+msgid "VESA (the VBEMP driver)"
+msgstr "VESA（VBEMP ドライバー）"
+
+#: src/ui/sidebar.rs:183
+#: src/ui/sidebar.rs:250
+msgid "Version"
+msgstr "バージョン"
+
+#: src/ui/dialogs.rs:236
+#: src/ui/dialogs.rs:1140
+#: src/ui/sidebar.rs:107
+msgid "Version {v}"
+msgstr "バージョン {v}"
+
+#: src/ui/library.rs:365
+msgid "Version {v} · {publisher}"
+msgstr "バージョン {v} · {publisher}"
+
+#: src/ui/game_menu.rs:116
+msgid "Versions"
+msgstr "バージョン"
+
+#: src/ui/sidebar.rs:335
+msgid "Versions, the end of the last log and the backtrace, for a bug report"
+msgstr "バグ報告用の、バージョン、前回のログの末尾、バックトレース"
+
+#: src/settings.rs:148
+msgid "Video chat"
+msgstr "ビデオチャット"
+
+#: src/settings.rs:148
+msgid "Video communications"
+msgstr "ビデオ通信"
+
+#: src/ui/mod.rs:1382
+msgid "View backtrace"
+msgstr "バックトレースを表示"
+
+#: src/ui/mod.rs:1379
+msgid "View log"
+msgstr "ログを表示"
+
+#: src/ui/game_menu.rs:182
+msgid "View the crash backtrace"
+msgstr "クラッシュのバックトレースを表示"
+
+#: src/ui/game_menu.rs:177
+msgid "View the last log"
+msgstr "前回のログを表示"
+
+#: src/settings.rs:152
+msgid "Viewing other players' profiles and gamercards"
+msgstr "他のプレイヤーのプロフィールとゲーマーカードの閲覧"
+
+#: src/ui/tutorial.rs:171
+msgid "Volume"
+msgstr "音量"
+
+#: src/ui/activity.rs:25
+msgid "Waiting"
+msgstr "待機中"
+
+#: src/updates.rs:59
+msgid "Waiting for Pogue to finish updating wine-pogue"
+msgstr "Pogue が wine-pogue の更新を終えるのを待っています"
+
+#: src/runtime.rs:613
+msgid "Waiting for Pogue's other jobs to finish"
+msgstr "Pogue の他の処理が終わるのを待っています"
+
+#: src/runtime.rs:629
+msgid "Waiting for another copy of Pogue to finish updating wine-pogue"
+msgstr "別の Pogue が wine-pogue の更新を終えるのを待っています"
+
+#: src/iso.rs:685
+#: src/wingames.rs:936
+msgid "Waiting for the installer's programs to finish"
+msgstr "インストーラーのプログラムが終わるのを待っています"
+
+#: src/ui/mod.rs:2653
+msgid "Waiting for the job before it"
+msgstr "前の処理を待っています"
+
+#: src/jobs.rs:290
+msgid "Waiting for the jobs before it"
+msgstr "前の処理を待っています"
+
+#: src/ui/dialogs.rs:393
+msgid "Web views for {title}?"
+msgstr "{title} で Web ビューを使いますか？"
+
+#: src/ui/welcome.rs:77
+msgid "Welcome to Pogue"
+msgstr "Pogue へようこそ"
+
+#: src/ui/dialogs.rs:794
+msgid "What each app's manifest says it opens. The app starts with the file or link, as it does on Windows."
+msgstr "各アプリのマニフェストに書かれている、開ける種類です。Windows と同じように、アプリはそのファイルやリンクを渡されて起動します。"
+
+#: src/ui/sidebar.rs:378
+msgid "What each of the controller's buttons and sticks does in this game"
+msgstr "このゲームでのコントローラーの各ボタンとスティックの割り当て"
+
+#: src/ui/dialogs.rs:1049
+msgid "What games may do online. Games that check Xbox Live's privileges (most do) follow these: switched off, they act as for a child's account."
+msgstr "ゲームがオンラインでできること。Xbox Live の権限を確認するゲーム（ほとんどがそうです）はこれに従います。オフにすると、子どものアカウントと同じように動作します。"
+
+#: src/ui/dialogs.rs:192
+msgid "What happened? (optional)"
+msgstr "何が起きましたか？（任意）"
+
+#: src/ui/sidebar.rs:444
+msgid "What its manifest says it may do. Under Wine it can reach whatever your account can."
+msgstr "マニフェストに書かれている、このアプリに許可された操作です。Wine 上では、あなたのアカウントでアクセスできるものすべてにアクセスできます。"
+
+#: src/ui/windows.rs:875
+msgid "What the installer installed is still in {prefix}; delete it if you don't need it."
+msgstr "インストーラーがインストールしたものは {prefix} に残っています。不要なら削除してください。"
+
+#: src/ui/welcome.rs:122
+msgid "What your computer is and how your games run, to help decide what to fix next."
+msgstr "お使いのコンピューターとゲームの動作状況です。次に何を修正するかを決めるのに役立ちます。"
+
+#: src/ui/dialogs.rs:992
+msgid "Whatever a game's own \"Run in a window\" says. Menu launchers and Steam still use the game's own setting."
+msgstr "各ゲームの「ウィンドウで起動」の設定に従います。メニューのランチャーと Steam は引き続きゲーム自身の設定を使います。"
+
+#: src/ui/windows.rs:846
+msgid "Which of these is the game?"
+msgstr "どれがゲームですか？"
+
+#: src/ui/dialogs.rs:740
+msgid "Which version opens these files?"
+msgstr "これらのファイルをどのバージョンで開きますか？"
+
+#: src/ui/windows.rs:1221
+msgid "While the game reads the joystick itself, the controller is its joystick instead."
+msgstr "ゲームがジョイスティックを直接読み取る間は、コントローラーがそのジョイスティックになります。"
+
+#: src/settings.rs:330
+msgid "Win32"
+msgstr "Win32"
+
+#: src/guestos.rs:26
+msgid "Windows 3.0"
+msgstr "Windows 3.0"
+
+#: src/guestos.rs:27
+msgid "Windows 3.1"
+msgstr "Windows 3.1"
+
+#: src/settings.rs:329
+msgid "Windows 3.x and DOS games"
+msgstr "Windows 3.x と DOS のゲーム"
+
+#: src/bundle.rs:81
+#: src/wingames.rs:49
+msgid "Windows 3.x game"
+msgstr "Windows 3.x ゲーム"
+
+#: src/ui/windows.rs:1386
+msgid "Windows 3.x games play its CD music."
+msgstr "Windows 3.x のゲームでは CD 音源が再生されます。"
+
+#: src/setup.rs:46
+msgid "Windows 3.x runtimes"
+msgstr "Windows 3.x ランタイム"
+
+#: src/ui/mod.rs:2440
+msgid "Windows 3.x to ME: a CD image, floppy disk image or hard disk image…"
+msgstr "Windows 3.x～ME：CD イメージ、フロッピーディスクイメージ、ハードディスクイメージ…"
+
+#: src/ui/mod.rs:2436
+msgid "Windows 3.x to ME: its setup disks or CD folder, or an installed one's folder…"
+msgstr "Windows 3.x～ME：セットアップディスク、CD のフォルダー、またはインストール済みのフォルダー…"
+
+#: src/guestos.rs:28
+msgid "Windows 95"
+msgstr "Windows 95"
+
+#: src/guestos.rs:29
+msgid "Windows 98"
+msgstr "Windows 98"
+
+#: src/guestos.rs:30
+msgid "Windows 98 SE"
+msgstr "Windows 98 SE"
+
+#: src/guestos.rs:31
+msgid "Windows ME"
+msgstr "Windows ME"
+
+#: src/bundle.rs:83
+#: src/others.rs:35
+#: src/wingames.rs:48
+msgid "Windows game"
+msgstr "Windows ゲーム"
+
+#: src/ui/sidebar.rs:154
+msgid "Windows hasn't shut down: end it now. What it hasn't saved is lost, and its disk may need checking the next time it starts."
+msgstr "Windows がシャットダウンしていません。今すぐ終了させます。保存していない内容は失われ、次回の起動時にディスクのチェックが必要になることがあります。"
+
+#: src/ui/mod.rs:1578
+msgid "Windows installers"
+msgstr "Windows インストーラー"
+
+#: src/ui/sidebar.rs:155
+msgid "Windows is shutting down. Click to ask again (Windows 3.x closes the program in front first)."
+msgstr "Windows をシャットダウンしています。クリックするともう一度要求します（Windows 3.x では先に最前面のプログラムが閉じます）。"
+
+#: src/ui/dialogs.rs:772
+#: src/ui/mod.rs:1580
+#: src/ui/mod.rs:1587
+#: src/ui/mod.rs:1591
+msgid "Windows programs"
+msgstr "Windows プログラム"
+
+#: src/ui/windows.rs:1297
+msgid "Windows version:"
+msgstr "Windows のバージョン："
+
+#: src/guestsetup.rs:505
+msgid "Windows' own Sound Blaster driver, and Ad Lib music, from its setup files"
+msgstr "Windows 付属の Sound Blaster ドライバーと AdLib の音楽（セットアップファイルから）"
+
+#: src/uwp.rs:205
+msgid "Wine could not create the prefix in {folder} (run WINEPREFIX=\"{folder}\" {wineboot} -i to see why)"
+msgstr "Wine が {folder} にプレフィックスを作成できませんでした（原因は WINEPREFIX=\"{folder}\" {wineboot} -i を実行すると確認できます）"
+
+#: src/ui/sidebar.rs:615
+msgid "Wine has no Microsoft Store to check a purchase, so paid add-ons stay off."
+msgstr "Wine には購入を確認する Microsoft Store がないため、有料アドオンはオフのままです。"
+
+#: src/wingames.rs:1026
+msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
+msgstr "Wine は DOS のプログラムを DOSBox で実行しますが、DOSBox がインストールされていません：プレイするには DOSBox-X、DOSBox Staging、または DOSBox をインストールしてください"
+
+#: src/runtime.rs:73
+msgid "With web views (Wine Gecko)"
+msgstr "Web ビューあり（Wine Gecko）"
+
+#: src/export.rs:137
+msgid "Working out what to copy"
+msgstr "コピーするものを調べています"
+
+#: src/appx.rs:178
+msgid "Working out what to pack"
+msgstr "パッケージに含めるものを調べています"
+
+#: src/manifest.rs:207
+msgid "Write outside its own folders and registry keys"
+msgstr "自身のフォルダーとレジストリキーの外に書き込む"
+
+#: src/manifest.rs:276
+msgid "Write over its own installed files (as copies)"
+msgstr "インストール済みの自身のファイルを上書きする（コピーとして）"
+
+#: src/export.rs:155
+msgid "Writing start.sh and game.conf"
+msgstr "start.sh と game.conf を書き込んでいます"
+
+#: src/appx.rs:231
+msgid "Writing the block map"
+msgstr "ブロックマップを書き込んでいます"
+
+#: src/knownapps_schema.rs:157
+msgid "X (square)"
+msgstr "X（□）"
+
+#: src/ui/dialogs.rs:94
+msgid "Xbox Live"
+msgstr "Xbox Live"
+
+#: src/knownapps_schema.rs:158
+msgid "Y (triangle)"
+msgstr "Y（△）"
+
+#: src/ui/library.rs:204
+msgid "You can also drop a package file, a Windows installer or program, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "パッケージファイル、Windows のインストーラーやプログラム、フォルダー、ディスクイメージ（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）をこのウィンドウにドロップすることもできます。"
+
+#: src/ui/welcome.rs:131
+msgid "You can change these later in Settings."
+msgstr "これらは後から設定で変更できます。"
+
+#: src/ui/dialogs.rs:363
+msgid "You have {version}."
+msgstr "現在のバージョンは {version} です。"
+
+#: src/ui/tutorial.rs:80
+msgid "Your game"
+msgstr "あなたのゲーム"
+
+#: src/ui/tutorial.rs:168
+msgid "Your game · Paused"
+msgstr "あなたのゲーム · 一時停止中"
+
+#: src/ui/welcome.rs:85
+msgid "Your library"
+msgstr "ライブラリ"
+
+#: src/ui/windows.rs:547
+msgid "Your name"
+msgstr "使用者の名前"
+
+#: src/ui/dialogs.rs:1078
+msgid "Your own wine-pogue folder is in use (the Runner section): Pogue never updates it."
+msgstr "独自の wine-pogue フォルダーを使用中です（ランナーのセクション）：Pogue はこれを更新しません。"
+
+#: src/ui/dialogs.rs:1044
+msgid "Your picture, made square."
+msgstr "あなたの画像（正方形にします）。"
+
+#: src/uwp.rs:284
+msgid "a data slot name is letters, digits, dots, dashes and underscores (got '{s}')"
+msgstr "データスロット名に使えるのは英字、数字、ドット、ハイフン、アンダースコアです（'{s}' が指定されました）"
+
+#: src/disc/udf.rs:203
+msgid "a file entry's allocation descriptors run past it"
+msgstr "ファイルエントリの割り当て記述子が範囲外に及んでいます"
+
+#: src/disc/mod.rs:266
+msgid "a folder's records are too big ({size} bytes)"
+msgstr "フォルダーのレコードが大きすぎます（{size} バイト）"
+
+#: src/iso.rs:526
+msgid "a new package folder"
+msgstr "新しいパッケージフォルダー"
+
+#: src/disc/udf.rs:387
+msgid "a partition map of a kind not known here ({other})"
+msgstr "不明な種類のパーティションマップ（{other}）"
+
+#: src/disc/udf.rs:390
+msgid "a partition map of type {ty}"
+msgstr "タイプ {ty} のパーティションマップ"
+
+#: src/disc/udf.rs:364
+msgid "a partition map runs past its descriptor"
+msgstr "パーティションマップが記述子の範囲外に及んでいます"
+
+#: src/disc/udf.rs:110
+#: src/disc/udf.rs:116
+msgid "a partition reference that isn't in the volume"
+msgstr "ボリュームにないパーティションへの参照"
+
+#: src/export.rs:161
+msgid "a symlink was left in the export: {file} (a bug in Pogue)"
+msgstr "書き出し先にシンボリックリンクが残っています：{file}（Pogue のバグです）"
+
+#: src/disc/udf.rs:216
+msgid "allocation descriptors of type {ad_type}"
+msgstr "タイプ {ad_type} の割り当て記述子"
+
+#: src/disc/udf.rs:237
+msgid "allocation extent descriptors loop"
+msgstr "割り当てエクステント記述子がループしています"
+
+#: src/disc/udf.rs:244
+msgid "an allocation extent descriptor runs past its extent"
+msgstr "割り当てエクステント記述子がエクステントの範囲外に及んでいます"
+
+#: src/selfinstall.rs:102
+#: src/selfinstall.rs:394
+msgid "bad path"
+msgstr "不正なパス"
+
+#: src/runtime.rs:289
+#: src/runtime.rs:290
+msgid "bad runner folder"
+msgstr "不正なランナーフォルダー"
+
+#: src/location.rs:140
+#: src/location.rs:141
+msgid "beaconDB gave no position"
+msgstr "beaconDB から位置情報が返されませんでした"
+
+#: src/disc/udf.rs:197
+msgid "block {block} isn't a file entry (tag {tag})"
+msgstr "ブロック {block} はファイルエントリではありません（タグ {tag}）"
+
+#: src/disc/udf.rs:241
+msgid "block {block} isn't an allocation extent descriptor"
+msgstr "ブロック {block} は割り当てエクステント記述子ではありません"
+
+#: src/uwp.rs:481
+msgid "both {a} and {b} exist: move one aside"
+msgstr "{a} と {b} の両方があります：どちらかを移動してください"
+
+#: src/uwp.rs:375
+msgid "both {old_family} and {family} exist in {folder}: the app uses {family}; move saves over by hand"
+msgstr "{folder} に {old_family} と {family} の両方があります。アプリは {family} を使います。セーブデータは手動で移してください"
+
+#: src/ui/dialogs.rs:1141
+msgid "by {author}"
+msgstr "作成者：{author}"
+
+#: src/selfinstall.rs:393
+msgid "can't tell where Pogue is"
+msgstr "Pogue の場所がわかりません"
+
+#: src/location.rs:37
+msgid "chosen by you"
+msgstr "手動で選択"
+
+#: src/export.rs:511
+msgid "copying {file}: {e}"
+msgstr "{file} のコピー中：{e}"
+
+#: src/uwp.rs:694
+msgid "could not remove its registry entries: {e}"
+msgstr "レジストリエントリを削除できませんでした：{e}"
+
+#: src/uwp.rs:231
+msgid "could not set up {vid} controllers (WineBus\\Devices\\{vid})"
+msgstr "{vid} のコントローラーを設定できませんでした（WineBus\\Devices\\{vid}）"
+
+#: src/uwp.rs:320
+msgid "could not unpack the package"
+msgstr "パッケージを展開できませんでした"
+
+#: src/uwp.rs:319
+msgid "could not unpack the package: {e}"
+msgstr "パッケージを展開できませんでした：{e}"
+
+#: src/uwp.rs:430
+msgid "couldn't add a launcher: {e}"
+msgstr "ランチャーを追加できませんでした：{e}"
+
+#: src/ui/mod.rs:755
+msgid "couldn't check {what}"
+msgstr "{what} を確認できませんでした"
+
+#: src/selfinstall.rs:105
+msgid "couldn't copy Pogue to {folder}: {e}"
+msgstr "Pogue を {folder} にコピーできませんでした：{e}"
+
+#: src/wingames.rs:579
+msgid "couldn't copy {file} into the prefix: {e}"
+msgstr "{file} をプレフィックスにコピーできませんでした：{e}"
+
+#: src/wingames.rs:528
+msgid "couldn't create the Wine prefix {prefix}"
+msgstr "Wine プレフィックス {prefix} を作成できませんでした"
+
+#: src/appx.rs:197
+msgid "couldn't create {file}: {e}"
+msgstr "{file} を作成できませんでした：{e}"
+
+#: src/export.rs:149
+msgid "couldn't create {folder}: {e}"
+msgstr "{folder} を作成できませんでした：{e}"
+
+#: src/runtime.rs:564
+#: src/runtime.rs:578
+#: src/ui/mod.rs:2037
+#: src/ui/mod.rs:2069
+#: src/ui/windows.rs:974
+msgid "couldn't delete {folder}: {e}"
+msgstr "{folder} を削除できませんでした：{e}"
+
+#: src/uwp.rs:410
+msgid "couldn't download the framework package {n}: {detail}"
+msgstr "フレームワークパッケージ {n} をダウンロードできませんでした：{detail}"
+
+#: src/play.rs:354
+msgid "couldn't find Pogue's own program file"
+msgstr "Pogue 自身のプログラムファイルが見つかりませんでした"
+
+#: src/appx.rs:232
+msgid "couldn't finish the package: {e}"
+msgstr "パッケージを完成できませんでした：{e}"
+
+#: src/iso.rs:666
+msgid "couldn't make drive D: for the disc: {e}"
+msgstr "ディスク用の D: ドライブを作成できませんでした：{e}"
+
+#: src/iso.rs:241
+msgid "couldn't make the CD drive D: {e}"
+msgstr "CD ドライブ D: を作成できませんでした：{e}"
+
+#: src/disc/mod.rs:349
+#: src/disc/mod.rs:353
+msgid "couldn't make {folder}: {e}"
+msgstr "{folder} を作成できませんでした：{e}"
+
+#: src/runtime.rs:492
+msgid "couldn't move the old runner aside: {e}"
+msgstr "古いランナーを退避できませんでした：{e}"
+
+#: src/install.rs:481
+msgid "couldn't move the saves of {name} {slot}: {e}"
+msgstr "{name} {slot} のセーブデータを移動できませんでした：{e}"
+
+#: src/install.rs:473
+msgid "couldn't move {file}: {e}"
+msgstr "{file} を移動できませんでした：{e}"
+
+#: src/uwp.rs:453
+msgid "couldn't move {from} to {to}: {e}"
+msgstr "{from} を {to} に移動できませんでした：{e}"
+
+#: src/ui/mod.rs:1447
+msgid "couldn't move {versions}"
+msgstr "{versions} を移動できませんでした"
+
+#: src/iso.rs:90
+msgid "couldn't open the ISO: {why}"
+msgstr "ISO を開けませんでした：{why}"
+
+#: src/iso.rs:112
+msgid "couldn't open the ISO: {why}. Installing udisks2 (or 7-Zip) helps."
+msgstr "ISO を開けませんでした：{why}。udisks2（または 7-Zip）をインストールすると解決します。"
+
+#: src/iso.rs:50
+msgid "couldn't open the disc image: {why}"
+msgstr "ディスクイメージを開けませんでした：{why}"
+
+#: src/disc/mod.rs:181
+msgid "couldn't open {file}: {e}"
+msgstr "{file} を開けませんでした：{e}"
+
+#: src/appx.rs:212
+#: src/appx.rs:218
+msgid "couldn't pack {file}: {e}"
+msgstr "{file} をパッケージに含められませんでした：{e}"
+
+#: src/runtime.rs:496
+msgid "couldn't put the new runner in place: {e}"
+msgstr "新しいランナーを配置できませんでした：{e}"
+
+#: src/github.rs:51
+#: src/github.rs:64
+msgid "couldn't reach GitHub ({repo}): {e}"
+msgstr "GitHub（{repo}）に接続できませんでした：{e}"
+
+#: src/iso.rs:227
+msgid "couldn't read its disc: {e}"
+msgstr "ディスクを読み取れませんでした：{e}"
+
+#: src/uwp.rs:624
+msgid "couldn't read the apps: {e}"
+msgstr "アプリを読み取れませんでした：{e}"
+
+#: src/appx.rs:179
+#: src/appx.rs:202
+#: src/appx.rs:225
+#: src/disc/mod.rs:72
+#: src/export.rs:760
+msgid "couldn't read {file}: {e}"
+msgstr "{file} を読み取れませんでした：{e}"
+
+#: src/uwp.rs:644
+msgid "couldn't remove {file}: {e}"
+msgstr "{file} を削除できませんでした：{e}"
+
+#: src/appx.rs:241
+msgid "couldn't rename {file}: {e}"
+msgstr "{file} の名前を変更できませんでした：{e}"
+
+#: src/export.rs:163
+msgid "couldn't rename {folder}: {e}"
+msgstr "{folder} の名前を変更できませんでした：{e}"
+
+#: src/dlc.rs:194
+msgid "couldn't run Wine: {e}"
+msgstr "Wine を実行できませんでした：{e}"
+
+#: src/play.rs:704
+msgid "couldn't run bash: {e}"
+msgstr "bash を実行できませんでした：{e}"
+
+#: src/uwp.rs:156
+#: src/uwp.rs:617
+msgid "couldn't run python3: {e}"
+msgstr "python3 を実行できませんでした：{e}"
+
+#: src/export.rs:418
+msgid "couldn't run the copy's Wine: {e}"
+msgstr "コピーの Wine を実行できませんでした：{e}"
+
+#: src/others.rs:747
+msgid "couldn't run {program}: {e}"
+msgstr "{program} を実行できませんでした：{e}"
+
+#: src/settings.rs:204
+msgid "couldn't save the picture: {e}"
+msgstr "画像を保存できませんでした：{e}"
+
+#: src/wingames.rs:272
+msgid "couldn't save {file}: {e}"
+msgstr "{file} を保存できませんでした：{e}"
+
+#: src/wingames.rs:608
+msgid "couldn't set the Direct3D DLL overrides in the prefix"
+msgstr "プレフィックスに Direct3D の DLL オーバーライドを設定できませんでした"
+
+#: src/play.rs:559
+#: src/wingames.rs:541
+#: src/wingames.rs:1276
+#: src/wingames.rs:1450
+msgid "couldn't start Wine: {e}"
+msgstr "Wine を起動できませんでした：{e}"
+
+#: src/jobs.rs:126
+msgid "couldn't start {command}: {error}"
+msgstr "{command} を起動できませんでした：{error}"
+
+#: src/others.rs:776
+msgid "couldn't start {launcher}: {e}"
+msgstr "{launcher} を起動できませんでした：{e}"
+
+#: src/play.rs:369
+msgid "couldn't start {title}: {e}"
+msgstr "{title} を起動できませんでした：{e}"
+
+#: src/disc/mod.rs:359
+#: src/disc/mod.rs:360
+#: src/export.rs:432
+msgid "couldn't write {file}: {e}"
+msgstr "{file} を書き込めませんでした：{e}"
+
+#: src/ui/dialogs.rs:717
+#: src/ui/sidebar.rs:239
+#: src/ui/sidebar.rs:254
+#: src/ui/sidebar.rs:255
+#: src/ui/windows.rs:933
+msgid "counting…"
+msgstr "計算中…"
+
+#: src/github.rs:75
+msgid "download failed: {url}: {e}"
+msgstr "ダウンロードに失敗しました：{url}：{e}"
+
+#: src/github.rs:87
+msgid "download interrupted: {e}"
+msgstr "ダウンロードが中断されました：{e}"
+
+#: src/ui/dialogs.rs:1191
+msgid "downloading…"
+msgstr "ダウンロード中…"
+
+#: src/deps.rs:28
+msgid "downloads framework packages"
+msgstr "フレームワークパッケージのダウンロードに使います"
+
+#: src/ui/dialogs.rs:194
+msgid "e.g. a black screen after the intro; it closes when I press Continue"
+msgstr "例：オープニングの後に画面が真っ黒になり、「続ける」を押すと閉じる"
+
+#: src/setup.rs:56
+msgid "framework packages"
+msgstr "フレームワークパッケージ"
+
+#: src/uwp.rs:352
+msgid "framework source {folder} not found"
+msgstr "フレームワークの入手元 {folder} が見つかりません"
+
+#: src/location.rs:35
+msgid "from the Wi-Fi networks around, within {distance}"
+msgstr "周囲の Wi-Fi ネットワークから（誤差 {distance} 以内）"
+
+#: src/location.rs:34
+msgid "from the location service, within {distance}"
+msgstr "位置情報サービスから（誤差 {distance} 以内）"
+
+#: src/location.rs:36
+msgid "from your internet address, within {distance}"
+msgstr "インターネットアドレスから（誤差 {distance} 以内）"
+
+#: src/deps.rs:32
+msgid "games draw with Vulkan (through DXVK and vkd3d-proton)"
+msgstr "ゲームの描画に Vulkan を使います（DXVK と vkd3d-proton 経由）"
+
+#: src/ui/sidebar.rs:414
+msgid "in your Steam library"
+msgstr "Steam ライブラリにあります"
+
+#: src/disc/udf.rs:307
+msgid "it has no UDF anchor"
+msgstr "UDF アンカーがありません"
+
+#: src/disc/iso9660.rs:22
+msgid "it holds neither a UDF nor an ISO 9660 file system"
+msgstr "UDF と ISO 9660 のどちらのファイルシステムもありません"
+
+#: src/ui/mod.rs:1772
+msgid "its AppxBundleManifest.xml has no package identity"
+msgstr "AppxBundleManifest.xml にパッケージ ID がありません"
+
+#: src/ui/mod.rs:1776
+msgid "its AppxManifest.xml has no package identity"
+msgstr "AppxManifest.xml にパッケージ ID がありません"
+
+#: src/ui/mod.rs:1770
+msgid "its MicrosoftGame.config names no game"
+msgstr "MicrosoftGame.config にゲームが指定されていません"
+
+#: src/disc/mod.rs:332
+msgid "its UDF file system couldn't be read ({e})"
+msgstr "UDF ファイルシステムを読み取れませんでした（{e}）"
+
+#: src/disc/mod.rs:331
+msgid "its UDF file system is empty"
+msgstr "UDF ファイルシステムが空です"
+
+#: src/install.rs:72
+msgid "its WMAppManifest.xml names no app"
+msgstr "WMAppManifest.xml にアプリが指定されていません"
+
+#: src/iso.rs:204
+msgid "its disc image {file} isn't there any more"
+msgstr "ディスクイメージ {file} がなくなっています"
+
+#: src/disc/udf.rs:419
+msgid "its file set descriptor isn't where the volume says"
+msgstr "ファイルセット記述子がボリュームの示す位置にありません"
+
+#: src/disc/udf.rs:352
+msgid "its logical blocks are {bs} bytes"
+msgstr "論理ブロックが {bs} バイトです"
+
+#: src/disc/udf.rs:408
+msgid "its metadata file is kept inline"
+msgstr "メタデータファイルがインラインで格納されています"
+
+#: src/disc/udf.rs:363
+msgid "its partition maps run past their descriptor"
+msgstr "パーティションマップが記述子の範囲外に及んでいます"
+
+#: src/ui/windows.rs:690
+msgid "its setup disks"
+msgstr "セットアップディスク"
+
+#: src/disc/udf.rs:381
+msgid "its sparing tables can't be read"
+msgstr "スペアリングテーブルを読み取れません"
+
+#: src/disc/udf.rs:447
+msgid "its virtual allocation table can't be found"
+msgstr "仮想割り当てテーブルが見つかりません"
+
+#: src/disc/udf.rs:342
+msgid "its volume descriptors have no logical volume or partition"
+msgstr "ボリューム記述子に論理ボリュームもパーティションもありません"
+
+#: src/knownapps.rs:204
+msgid "knownapps.json doesn't read: {e}"
+msgstr "knownapps.json を読み取れません：{e}"
+
+#: src/knownapps.rs:206
+msgid "knownapps.json is format {format}, newer than this Pogue reads"
+msgstr "knownapps.json の形式 {format} は、この Pogue が読める形式より新しいものです"
+
+#: src/assoc.rs:71
+msgid "link"
+msgstr "リンク"
+
+#: src/disc/udf.rs:161
+msgid "metadata block {block} is past the metadata file's end"
+msgstr "メタデータブロック {block} がメタデータファイルの末尾を超えています"
+
+#: src/deps.rs:34
+msgid "mounts ISO images rather than unpacking them first"
+msgstr "ISO イメージを先に展開せず、マウントして使います"
+
+#: src/disc/udf.rs:407
+msgid "neither its metadata file nor that file's mirror can be read"
+msgstr "メタデータファイルもそのミラーも読み取れません"
+
+#: src/ui/sidebar.rs:256
+#: src/util.rs:44
+msgid "never"
+msgstr "なし"
+
+#: src/ui/sidebar.rs:240
+msgid "never here"
+msgstr "ここではなし"
+
+#: src/util.rs:36
+msgid "never played"
+msgstr "未プレイ"
+
+#: src/steam.rs:245
+msgid "no Steam user found (only the native Steam is supported, not the Flatpak)"
+msgstr "Steam ユーザーが見つかりません（ネイティブ版の Steam のみ対応、Flatpak 版は非対応）"
+
+#: src/play.rs:643
+msgid "no Wine in {folder}"
+msgstr "{folder} に Wine がありません"
+
+#: src/bundle.rs:565
+#: src/wingames.rs:1040
+#: src/wingames.rs:1065
+#: src/wingames.rs:1102
+msgid "no menu launcher: {e}"
+msgstr "メニューのランチャーなし：{e}"
+
+#: src/dlc.rs:201
+#: src/uwp.rs:160
+msgid "no message"
+msgstr "メッセージなし"
+
+#: src/ui/windows.rs:502
+msgid "none of the games could be added"
+msgstr "どのゲームも追加できませんでした"
+
+#: src/ui/sidebar.rs:255
+msgid "none yet"
+msgstr "まだなし"
+
+#: src/uwp.rs:324
+#: src/uwp.rs:657
+msgid "not a package name: '{name}'"
+msgstr "パッケージ名ではありません：'{name}'"
+
+#: src/uwp.rs:519
+#: src/uwp.rs:757
+msgid "not a package or slot name: {name} {slot}"
+msgstr "パッケージ名またはスロット名ではありません：{name} {slot}"
+
+#: src/iso.rs:125
+msgid "not enough free space in {folder} to unpack it"
+msgstr "{folder} に展開するための空き容量が足りません"
+
+#: src/ui/dialogs.rs:1155
+#: src/ui/dialogs.rs:1210
+msgid "not installed"
+msgstr "未インストール"
+
+#: src/others.rs:765
+msgid "nothing starts it"
+msgstr "起動するものがありません"
+
+#: src/others.rs:745
+msgid "nothing to run"
+msgstr "実行するものがありません"
+
+#: src/bundle.rs:573
+msgid "nothing was added"
+msgstr "何も追加されませんでした"
+
+#: src/ui/tutorial.rs:124
+msgid "or"
+msgstr "または"
+
+#: src/disc/udf.rs:111
+msgid "partition {num} isn't described on the disc"
+msgstr "パーティション {num} はディスク上に記述されていません"
+
+#: src/export.rs:584
+msgid "reading {file}: {e}"
+msgstr "{file} の読み取り中：{e}"
+
+#: src/deps.rs:26
+msgid "reads games' settings files before they start"
+msgstr "ゲームの起動前に設定ファイルを読み込みます"
+
+#: src/export.rs:417
+msgid "registering {name} in the copy failed (regedit: {s})"
+msgstr "コピー内での {name} の登録に失敗しました（regedit：{s}）"
+
+#: src/ui/sidebar.rs:259
+msgid "shared"
+msgstr "共有"
+
+#: src/deps.rs:30
+msgid "tar and coreutils"
+msgstr "tar と coreutils"
+
+#: src/dlc.rs:206
+msgid "the Store's add-on list couldn't be read: {e}"
+msgstr "ストアのアドオン一覧を読み取れませんでした：{e}"
+
+#: src/deps.rs:32
+msgid "the Vulkan loader"
+msgstr "Vulkan ローダー"
+
+#: src/export.rs:203
+msgid "the app's executable isn't known"
+msgstr "アプリの実行ファイルが不明です"
+
+#: src/export.rs:202
+msgid "the app's package family isn't known"
+msgstr "アプリのパッケージファミリーが不明です"
+
+#: src/selfinstall.rs:400
+msgid "the download doesn't match its checksum"
+msgstr "ダウンロードしたファイルがチェックサムと一致しません"
+
+#: src/runtime.rs:451
+msgid "the download of {file} is damaged (its SHA-256 doesn't match the release's): try again"
+msgstr "{file} のダウンロードが破損しています（SHA-256 がリリースのものと一致しません）：もう一度お試しください"
+
+#: src/appx.rs:174
+msgid "the folder it was set up from isn't known"
+msgstr "セットアップ元のフォルダーが不明です"
+
+#: src/ui/mod.rs:1649
+msgid "the folder you chose"
+msgstr "選んだフォルダー"
+
+#: src/dlc.rs:184
+msgid "the game's program isn't in its package"
+msgstr "ゲームのプログラムがパッケージ内にありません"
+
+#: src/disc/mod.rs:233
+msgid "the image ends early (at byte {pos}): {e}"
+msgstr "イメージが途中で終わっています（{pos} バイト目）：{e}"
+
+#: src/disc/mod.rs:216
+msgid "the image ends early (at sector {lba}): {e}"
+msgstr "イメージが途中で終わっています（セクター {lba}）：{e}"
+
+#: src/disc/udf.rs:435
+msgid "the image is blank"
+msgstr "イメージが空です"
+
+#: src/disc/mod.rs:77
+msgid "the image {file} describes isn't beside it"
+msgstr "{file} が参照するイメージが同じ場所にありません"
+
+#: src/iso.rs:697
+#: src/wingames.rs:941
+msgid "the installer didn't run to the end (exit status {rc}); its notice's Output button shows what it said"
+msgstr "インストーラーが最後まで実行されませんでした（終了ステータス {rc}）。通知の「出力」ボタンで内容を確認できます"
+
+#: src/iso.rs:699
+#: src/wingames.rs:944
+msgid "the installer exited with status {rc}"
+msgstr "インストーラーがステータス {rc} で終了しました"
+
+#: src/jobs.rs:258
+#: src/jobs.rs:281
+msgid "the job stopped unexpectedly (a bug in Pogue)"
+msgstr "処理が予期せず停止しました（Pogue のバグです）"
+
+#: src/wingames.rs:852
+msgid "the new folder {folder}"
+msgstr "新しいフォルダー {folder}"
+
+#: src/iso.rs:550
+msgid "the new folder {name}"
+msgstr "新しいフォルダー {name}"
+
+#: src/uwp.rs:525
+msgid "the package folder of {name} {slot} is gone: {folder}"
+msgstr "{name} {slot} のパッケージフォルダーがなくなっています：{folder}"
+
+#: src/install.rs:78
+msgid "the package's manifest has no identity"
+msgstr "パッケージのマニフェストに ID がありません"
+
+#: src/uwp.rs:173
+msgid "the package's manifest names no app"
+msgstr "パッケージのマニフェストにアプリが指定されていません"
+
+#: src/selfinstall.rs:389
+#: src/selfinstall.rs:390
+msgid "the release has no binary"
+msgstr "リリースにバイナリがありません"
+
+#: src/selfinstall.rs:391
+msgid "the release has no checksum"
+msgstr "リリースにチェックサムがありません"
+
+#: src/runtime.rs:439
+msgid "the runner's checksum file is unreadable"
+msgstr "ランナーのチェックサムファイルを読み取れません"
+
+#: src/iso.rs:539
+#: src/wingames.rs:843
+msgid "the shortcut \"{name}\""
+msgstr "ショートカット「{name}」"
+
+#: src/iso.rs:325
+msgid "there is no package and no installer program on this disc"
+msgstr "このディスクにはパッケージもインストーラーもありません"
+
+#: src/appx.rs:176
+msgid "there's no AppxManifest.xml in {folder}"
+msgstr "{folder} に AppxManifest.xml がありません"
+
+#: src/bundle.rs:276
+msgid "there's only {free} free where the bundle goes ({size} of games to pack)"
+msgstr "バンドルの保存先の空き容量が {free} しかありません（まとめるゲームは {size}）"
+
+#: src/ui/mod.rs:744
+msgid "this Pogue can't update itself (a build of your own, or a folder it can't write to)"
+msgstr "この Pogue は自動更新できません（独自のビルド、または書き込めないフォルダーにあります）"
+
+#: src/dlc.rs:180
+msgid "this runner can't list add-ons yet: update it to the newest wine-pogue"
+msgstr "このランナーはまだアドオンを一覧表示できません：最新の wine-pogue に更新してください"
+
+#: src/util.rs:48
+msgid "today"
+msgstr "今日"
+
+#: src/disc/udf.rs:211
+msgid "too many indirect entries"
+msgstr "間接エントリが多すぎます"
+
+#: src/iso.rs:68
+msgid "udisks set up a loop device but couldn't mount it"
+msgstr "udisks はループデバイスを作成しましたが、マウントできませんでした"
+
+#: src/iso.rs:78
+msgid "udisksctl isn't installed"
+msgstr "udisksctl がインストールされていません"
+
+#: src/iso.rs:72
+msgid "udisksctl said: {text}"
+msgstr "udisksctl の出力：{text}"
+
+#: src/wingames.rs:926
+msgid "umu-run isn't installed"
+msgstr "umu-run がインストールされていません"
+
+#: src/wingames.rs:1351
+msgid "umu-run isn't installed (it comes with Lutris, or as the umu-launcher package)"
+msgstr "umu-run がインストールされていません（Lutris に付属しているほか、umu-launcher パッケージでも入手できます）"
+
+#: src/util.rs:34
+msgid "under a minute"
+msgstr "1分未満"
+
+#: src/github.rs:53
+#: src/github.rs:66
+msgid "unexpected answer from GitHub: {e}"
+msgstr "GitHub から予期しない応答がありました：{e}"
+
+#: src/deps.rs:30
+msgid "unpack and check downloads"
+msgstr "ダウンロードの展開と確認に使います"
+
+#: src/deps.rs:29
+msgid "unpacks the wine-pogue runners"
+msgstr "wine-pogue のランナーの展開に使います"
+
+#: src/selfinstall.rs:392
+msgid "unreadable checksum"
+msgstr "チェックサムを読み取れません"
+
+#: src/appx.rs:192
+msgid "up to {size} is needed and {folder} has {free} free"
+msgstr "最大 {size} が必要ですが、{folder} の空き容量は {free} です"
+
+#: src/uwp.rs:626
+msgid "uwptool.py apps-json printed something unexpected: {e}"
+msgstr "uwptool.py apps-json が予期しない内容を出力しました：{e}"
+
+#: src/uwp.rs:160
+msgid "uwptool.py {what} failed: {message}"
+msgstr "uwptool.py {what} に失敗しました：{message}"
+
+#: src/ui/mod.rs:2091
+msgid "version {slot} is removed"
+msgstr "バージョン {slot} を削除しました"
+
+#: src/disc/udf.rs:140
+msgid "virtual block {v} isn't in the allocation table"
+msgstr "仮想ブロック {v} が割り当てテーブルにありません"
+
+#: src/wingames.rs:1135
+msgid "warning: its display driver couldn't be downloaded"
+msgstr "警告：ディスプレイドライバーをダウンロードできませんでした"
+
+#: src/wingames.rs:1089
+msgid "warning: its display driver couldn't be downloaded: it starts with Windows' VGA driver"
+msgstr "警告：ディスプレイドライバーをダウンロードできませんでした。Windows の VGA ドライバーで起動します"
+
+#: src/setup.rs:45
+msgid "warning: not every Windows 3.x runtime could be downloaded"
+msgstr "警告：一部の Windows 3.x ランタイムをダウンロードできませんでした"
+
+#: src/setup.rs:55
+msgid "warning: not every framework package could be downloaded"
+msgstr "警告：一部のフレームワークパッケージをダウンロードできませんでした"
+
+#: src/ui/bundle.rs:105
+#: src/ui/windows.rs:254
+#: src/ui/windows.rs:436
+msgid "wine-pogue is still being set up: this works once it's ready."
+msgstr "wine-pogue はまだセットアップ中です：準備ができると使えるようになります。"
+
+#: src/ui/mod.rs:777
+msgid "wine-pogue is up to date with your build: games start on it from now on"
+msgstr "wine-pogue があなたのビルドで最新になりました：今後ゲームはこれで起動します"
+
+#: src/export.rs:120
+#: src/run_mode.rs:110
+msgid "wine-pogue isn't installed"
+msgstr "wine-pogue がインストールされていません"
+
+#: src/uwp.rs:288
+msgid "wine-pogue isn't installed yet"
+msgstr "wine-pogue はまだインストールされていません"
+
+#: src/ui/mod.rs:837
+msgid "wine-pogue isn't installed yet, and {e}."
+msgstr "wine-pogue はまだインストールされていません。また、{e}。"
+
+#: src/ui/library.rs:127
+msgid "wine-pogue isn't installed yet."
+msgstr "wine-pogue はまだインストールされていません。"
+
+#: src/wingames.rs:645
+msgid "wine-pogue isn't installed yet: it is, once Pogue has set it up"
+msgstr "wine-pogue はまだインストールされていません：Pogue がセットアップすればインストールされます"
+
+#: src/setup.rs:29
+msgid "wine-pogue isn't installed yet: open Pogue once to set it up"
+msgstr "wine-pogue はまだインストールされていません：一度 Pogue を開いてセットアップしてください"
+
+#: src/wingames.rs:517
+msgid "wine-pogue isn't installed yet: open Pogue once to set it up."
+msgstr "wine-pogue はまだインストールされていません：一度 Pogue を開いてセットアップしてください。"
+
+#: src/wingames.rs:1219
+#: src/wingames.rs:1338
+msgid "wine-pogue isn't installed: open Pogue once to set it up"
+msgstr "wine-pogue がインストールされていません：一度 Pogue を開いてセットアップしてください"
+
+#: src/play.rs:639
+msgid "wine-pogue isn't installed: open Pogue once, it downloads the runner"
+msgstr "wine-pogue がインストールされていません：一度 Pogue を開くと、ランナーがダウンロードされます"
+
+#: src/ui/dialogs.rs:1094
+msgid "wine-pogue not installed"
+msgstr "wine-pogue 未インストール"
+
+#: src/wingames.rs:28
+msgid "wine-pogue's Wine"
+msgstr "wine-pogue の Wine"
+
+#: src/ui/windows.rs:160
+msgid "wine-pogue's Wine comes with Pogue, with DXVK and vkd3d-proton for Direct3D 10 to 12. Proton (through umu-run, which Lutris has) suits some games better; it downloads itself the first time."
+msgstr "wine-pogue の Wine は Pogue に付属し、Direct3D 10〜12 用の DXVK と vkd3d-proton を含みます。ゲームによっては Proton（Lutris に含まれる umu-run 経由）の方が適しています。Proton は初回に自動でダウンロードされます。"
+
+#: src/deps.rs:27
+msgid "wine-pogue's helper reads packages with it"
+msgstr "wine-pogue の補助ツールがパッケージの読み取りに使います"
+
+#: src/ui/dialogs.rs:1155
+msgid "wine-pogue: {version} ({folder})"
+msgstr "wine-pogue：{version}（{folder}）"
+
+#: src/runtime.rs:438
+msgid "wine-{tag} has no checksum for {file}"
+msgstr "wine-{tag} には {file} のチェックサムがありません"
+
+#: src/runtime.rs:436
+#: src/runtime.rs:437
+msgid "wine-{tag} has no {file}"
+msgstr "wine-{tag} に {file} がありません"
+
+#: src/ui/mod.rs:924
+msgid "wine-{tag} is installed: games start on it from now on"
+msgstr "wine-{tag} をインストールしました：今後ゲームはこれで起動します"
+
+#: src/ui/mod.rs:822
+msgid "wine-{version} has no {file} to download."
+msgstr "wine-{version} にはダウンロードできる {file} がありません。"
+
+#: src/ui/mod.rs:749
+msgid "wine-{version} is available"
+msgstr "wine-{version} が利用可能です"
+
+#: src/ui/mod.rs:830
+msgid "wine-{version} is available."
+msgstr "wine-{version} が利用可能です。"
+
+#: src/ui/mod.rs:748
+msgid "wine-{version} is being installed"
+msgstr "wine-{version} をインストールしています"
+
+#: src/util.rs:49
+msgid "yesterday"
+msgstr "昨日"
+
+#: src/ui/windows.rs:889
+msgid "your choice"
+msgstr "手動で選択"
+
+#: src/ui/mod.rs:750
+msgid "your own wine-pogue folder is in use"
+msgstr "独自の wine-pogue フォルダーを使用中です"
+
+#: src/guestsetup.rs:551
+msgid "{archive} has no {file}: {error}"
+msgstr "{archive} に {file} がありません：{error}"
+
+#: src/ui/sidebar.rs:440
+msgid "{capability}: a restricted capability, which Windows only grants apps the Store allows"
+msgstr "{capability}：制限付きの機能で、Windows ではストアが許可したアプリにのみ与えられます"
+
+#: src/ui/dialogs.rs:804
+msgid "{description} (your desktop opens this already)"
+msgstr "{description}（デスクトップで既にこれで開きます）"
+
+#: src/updates.rs:115
+msgid "{error} (the game starts anyway)"
+msgstr "{error}（ゲームはそのまま起動します）"
+
+#: src/uwp.rs:330
+msgid "{exe} (from AppxManifest.xml) not found in {folder}"
+msgstr "AppxManifest.xml にある {exe} が {folder} に見つかりません"
+
+#: src/ui/dialogs.rs:751
+msgid "{extension} files"
+msgstr "{extension} ファイル"
+
+#: src/ui/mod.rs:2547
+msgid "{e}. Choose another folder in Settings, or the downloaded runners."
+msgstr "{e}。設定で別のフォルダーか、ダウンロード済みのランナーを選んでください。"
+
+#: src/guestsetup.rs:431
+msgid "{file} can't be opened"
+msgstr "{file} を開けません"
+
+#: src/appx.rs:478
+msgid "{file} changed while being packed"
+msgstr "{file} がパッケージ化の途中で変更されました"
+
+#: src/wingames.rs:1014
+#: src/wingames.rs:1052
+msgid "{file} doesn't exist"
+msgstr "{file} が存在しません"
+
+#: src/runtime.rs:465
+msgid "{file} doesn't hold one folder"
+msgstr "{file} には1つのフォルダーが入っていません"
+
+#: src/appx.rs:482
+msgid "{file} grew past 4 GB when compressed"
+msgstr "{file} が圧縮後に 4 GB を超えました"
+
+#: src/play.rs:706
+msgid "{file} has an error: {e}"
+msgstr "{file} にエラーがあります：{e}"
+
+#: src/install.rs:87
+msgid "{file} has no AppxManifest.xml: is it a UWP package?"
+msgstr "{file} に AppxManifest.xml がありません。UWP パッケージですか？"
+
+#: src/guestsetup.rs:443
+#: src/guestsetup.rs:541
+msgid "{file} has no SYSTEM.INI"
+msgstr "{file} に SYSTEM.INI がありません"
+
+#: src/ui/bundle.rs:53
+msgid "{file} has no games in it."
+msgstr "{file} にはゲームが入っていません。"
+
+#: src/wingames.rs:679
+msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings), or choose Proton (umu-run)."
+msgstr "{file} は32ビットのプログラムですが、この wine-pogue（{version}）は32ビットのプログラムを実行できません（wine-uwp 11.22-uwp7 以降は実行できます）。wine-pogue を更新する（設定）か、Proton（umu-run）を選んでください。"
+
+#: src/wingames.rs:671
+msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
+msgstr "{file} は DOS のプログラムで、Wine は32ビット側で実行しますが、この wine-pogue（{version}）にはそれがありません（64ビット専用のランナー？）。設定で wine-pogue-runner か wine-pogue-runner-gecko を選んでください。"
+
+#: src/wingames.rs:674
+msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
+msgstr "{file} は Windows 3.x のプログラムで、Wine は32ビット側で実行しますが、この wine-pogue（{version}）にはそれがありません（64ビット専用のランナー？）。設定で wine-pogue-runner か wine-pogue-runner-gecko を選んでください。"
+
+#: src/install.rs:441
+msgid "{file} is a framework package: imported, for the apps that need it"
+msgstr "{file} はフレームワークパッケージです：必要とするアプリのためにインポートしました"
+
+#: src/uwp.rs:297
+msgid "{file} is a framework package: importing it"
+msgstr "{file} はフレームワークパッケージです：インポートしています"
+
+#: src/disc/mod.rs:87
+msgid "{file} isn't a CD, DVD or Blu-ray image Pogue can read"
+msgstr "{file} は Pogue が読み取れる CD、DVD、Blu-ray のイメージではありません"
+
+#: src/bundle.rs:374
+msgid "{file} isn't a Pogue bundle"
+msgstr "{file} は Pogue バンドルではありません"
+
+#: src/bundle.rs:376
+msgid "{file} isn't a Pogue bundle (it has no {manifest})"
+msgstr "{file} は Pogue バンドルではありません（{manifest} がありません）"
+
+#: src/guestsetup.rs:274
+msgid "{file} isn't a floppy disk image Pogue can read"
+msgstr "{file} は Pogue が読み取れるフロッピーディスクイメージではありません"
+
+#: src/settings.rs:197
+#: src/wingames.rs:384
+msgid "{file} isn't a picture Pogue can read: {e}"
+msgstr "{file} は Pogue が読み取れる画像ではありません：{e}"
+
+#: src/install.rs:66
+msgid "{file} isn't a readable package file"
+msgstr "{file} は読み取れるパッケージファイルではありません"
+
+#: src/runtime.rs:467
+msgid "{file} isn't a wine-pogue runner (no bin/wine or share/wine/uwp/uwptool.py)"
+msgstr "{file} は wine-pogue のランナーではありません（bin/wine や share/wine/uwp/uwptool.py がありません）"
+
+#: src/wingames.rs:1232
+msgid "{file} isn't there any more: was it moved?"
+msgstr "{file} がなくなっています。移動しましたか？"
+
+#: src/wingames.rs:1332
+msgid "{file} isn't there any more: was the game moved or uninstalled?"
+msgstr "{file} がなくなっています。ゲームを移動またはアンインストールしましたか？"
+
+#: src/disc/mod.rs:74
+msgid "{file} names no data track that's here"
+msgstr "{file} が指定するデータトラックがここにありません"
+
+#: src/uwp.rs:309
+msgid "{file} names no package"
+msgstr "{file} にパッケージが指定されていません"
+
+#: src/bundle.rs:381
+msgid "{file} was made by a newer Pogue ({version}): update Pogue to open it"
+msgstr "{file} は新しい Pogue（{version}）で作成されています：開くには Pogue を更新してください"
+
+#: src/bundle.rs:379
+msgid "{file}'s {manifest} can't be read: {e}"
+msgstr "{file} の {manifest} を読み取れません：{e}"
+
+#: src/export.rs:131
+msgid "{folder} already exists: choose another folder, or move it away first"
+msgstr "{folder} は既に存在します：別のフォルダーを選ぶか、先に移動してください"
+
+#: src/runtime.rs:352
+msgid "{folder} has no build yet (build/wine-root): run scripts/build-wine.sh and scripts/build-dxvk.sh"
+msgstr "{folder} にはまだビルドがありません（build/wine-root）：scripts/build-wine.sh と scripts/build-dxvk.sh を実行してください"
+
+#: src/ui/mod.rs:1726
+msgid "{folder} holds the files of {version}, which boots from its whole hard disk as an image (a .img file, as DOSBox-X's IMGMAKE makes), not from a folder: add the disk image instead."
+msgstr "{folder} には {version} のファイルがありますが、これはフォルダーからではなく、ハードディスク全体のイメージ（DOSBox-X の IMGMAKE で作るような .img ファイル）から起動します。代わりにディスクイメージを追加してください。"
+
+#: src/uwp.rs:496
+msgid "{folder} is a folder, not a link to {to}: move one aside"
+msgstr "{folder} は {to} へのリンクではなくフォルダーです：どちらかを移動してください"
+
+#: src/uwp.rs:670
+msgid "{folder} is a link, not wine-pogue's folder of links: not touching it"
+msgstr "{folder} は wine-pogue のリンク用フォルダーではなくリンクです：手を加えません"
+
+#: src/runtime.rs:356
+msgid "{folder} is neither a wine-pogue runner (bin/wine, share/wine/uwp) nor a wine-pogue checkout (scripts/make-runner.sh)"
+msgstr "{folder} は wine-pogue のランナー（bin/wine、share/wine/uwp）でも wine-pogue のチェックアウト（scripts/make-runner.sh）でもありません"
+
+#: src/uwp.rs:717
+msgid "{folder} is not in the prefix's users folder"
+msgstr "{folder} はプレフィックスの users フォルダー内にありません"
+
+#: src/uwp.rs:674
+msgid "{folder} is not in the prefix's {dir} folder"
+msgstr "{folder} はプレフィックスの {dir} フォルダー内にありません"
+
+#: src/uwp.rs:341
+msgid "{folder} was made by another Wine: wine-pogue's Wine upgrades it on first use, so the tool that made it may not run it properly afterwards"
+msgstr "{folder} は別の Wine で作成されています。wine-pogue の Wine が初回使用時にアップグレードするため、作成元のツールでは以後正しく動かない可能性があります"
+
+#: src/run_mode.rs:49
+msgid "{game} isn't installed"
+msgstr "{game} はインストールされていません"
+
+#: src/run_mode.rs:117
+msgid "{game} isn't set up"
+msgstr "{game} はセットアップされていません"
+
+#: src/util.rs:30
+msgid "{h} h {m} min"
+msgstr "{h}時間{m}分"
+
+#: src/ui/sidebar.rs:620
+msgid "{id} (click to copy)"
+msgstr "{id}（クリックでコピー）"
+
+#: src/wingames.rs:1123
+msgid "{id} isn't in the library"
+msgstr "{id} はライブラリにありません"
+
+#: src/ui/windows.rs:1153
+msgid "{key} (default)"
+msgstr "{key}（既定）"
+
+#: src/ui/bundle.rs:92
+msgid "{kind}, {size}"
+msgstr "{kind}、{size}"
+
+#: src/ui/bundle.rs:90
+#: src/ui/bundle.rs:91
+msgid "{kind}, {size}, into {folder}"
+msgstr "{kind}、{size}、追加先：{folder}"
+
+#: src/ui/bundle.rs:87
+msgid "{kind}, {size}: set up here already"
+msgstr "{kind}、{size}：既にここでセットアップ済み"
+
+#: src/ui/windows.rs:504
+msgid "{k} of {n} game is in the library: {games} (the output says why not the rest)"
+msgid_plural "{k} of {n} games are in the library: {games} (the output says why not the rest)"
+msgstr[0] "{n} 本中 {k} 本のゲームがライブラリにあります：{games}（残りが追加されなかった理由は出力を参照）"
+
+#: src/others.rs:832
+msgid "{launcher} couldn't start it (exit status {rc}): its output is in the log"
+msgstr "{launcher} で起動できませんでした（終了ステータス {rc}）：出力はログにあります"
+
+#: src/others.rs:834
+msgid "{launcher} didn't start it, or it closed at once"
+msgstr "{launcher} で起動しなかったか、すぐに終了しました"
+
+#: src/ui/sidebar.rs:230
+msgid "{link}: plays it from a link, a shortcut or a terminal. Click to copy the link."
+msgstr "{link}：リンク、ショートカット、ターミナルからプレイできます。クリックでリンクをコピーします。"
+
+#: src/ui/windows.rs:705
+msgid "{m} MB"
+msgstr "{m} MB"
+
+#: src/util.rs:32
+msgid "{m} min"
+msgstr "{m}分"
+
+#: src/ui/dialogs.rs:645
+msgid "{name} (a Windows game, from {how})"
+msgstr "{name}（Windows のゲーム、{how}）"
+
+#: src/ui/windows.rs:849
+msgid "{name} (from {how})"
+msgstr "{name}（{how}）"
+
+#: src/run_mode.rs:85
+msgid "{name} didn't start"
+msgstr "{name} が起動しませんでした"
+
+#: src/uwp.rs:522
+#: src/uwp.rs:761
+msgid "{name} has no version slot {slot}"
+msgstr "{name} にバージョンスロット {slot} はありません"
+
+#: src/disc/fat.rs:347
+msgid "{name} is a folder"
+msgstr "{name} はフォルダーです"
+
+#: src/ui/mod.rs:1832
+msgid "{name} is a framework package (a runtime apps depend on), not an app: importing it, so the apps that need it find it."
+msgstr "{name} はアプリではなくフレームワークパッケージ（アプリが依存するランタイム）です：必要とするアプリが見つけられるようにインポートしています。"
+
+#: src/ui/mod.rs:1863
+msgid "{name} is at version {slot}"
+msgstr "{name} はバージョン {slot} になりました"
+
+#: src/uwp.rs:663
+msgid "{name} is not set up"
+msgstr "{name} はセットアップされていません"
+
+#: src/play.rs:646
+msgid "{name} is not set up in {folder}"
+msgstr "{name} は {folder} にセットアップされていません"
+
+#: src/install.rs:453
+msgid "{name} is set up"
+msgstr "{name} をセットアップしました"
+
+#: src/disc/fat.rs:343
+msgid "{name} isn't a DOS file name (8.3)"
+msgstr "{name} は DOS のファイル名（8.3 形式）ではありません"
+
+#: src/ui/mod.rs:1755
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "{name} は Pogue でインストールできるものではありません。パッケージファイル（.appx、.msix、.appxbundle、.msixbundle、Windows Phone の .xap）、Windows のインストーラーやプログラム（.exe、.msi）、Windows 3.x や DOS のゲーム（.exe、.com）、ゲームのフォルダー、.pogue バンドル、ディスクイメージ（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）をドロップしてください。"
+
+#: src/uwp.rs:421
+msgid "{name} needs the framework package {n} (version {v} or later), which isn't imported: copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it"
+msgstr "{name} にはフレームワークパッケージ {n}（バージョン {v} 以降）が必要ですが、インポートされていません：Windows PC の C:\\Program Files\\WindowsApps からコピーしてインポートしてください"
+
+#: src/ui/mod.rs:1442
+msgid "{name} {slot} stays as it was: {e}"
+msgstr "{name} {slot} は元のままです：{e}"
+
+#: src/ui/dialogs.rs:641
+msgid "{name} {version} (from {how})"
+msgstr "{name} {version}（{how}）"
+
+#: src/ui/dialogs.rs:511
+msgid "{name} {version} — another version of {title}"
+msgstr "{name} {version} — {title} の別バージョン"
+
+#: src/ui/mod.rs:1765
+msgid "{name}: {message}"
+msgstr "{name}：{message}"
+
+#: src/ui/dialogs.rs:745
+msgid "{new} instead of {owner}"
+msgstr "{owner} の代わりに {new}"
+
+#: src/util.rs:18
+msgid "{n} B"
+msgstr "{n} B"
+
+#: src/util.rs:21
+msgid "{n} GB"
+msgstr "{n} GB"
+
+#: src/util.rs:19
+msgid "{n} KB"
+msgstr "{n} KB"
+
+#: src/util.rs:20
+msgid "{n} MB"
+msgstr "{n} MB"
+
+#: src/util.rs:22
+msgid "{n} TB"
+msgstr "{n} TB"
+
+#: src/util.rs:50
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} 日前"
+
+#: src/wingames.rs:1083
+msgid "{n} file copied"
+msgid_plural "{n} files copied"
+msgstr[0] "{n} 個のファイルをコピーしました"
+
+#: src/ui/mod.rs:2107
+msgid "{n} found"
+msgid_plural "{n} found"
+msgstr[0] "{n} 件見つかりました"
+
+#: src/ui/windows.rs:503
+msgid "{n} game is in the library: {games}"
+msgid_plural "{n} games are in the library: {games}"
+msgstr[0] "{n} 本のゲームがライブラリにあります：{games}"
+
+#: src/bundle.rs:575
+msgid "{n} game is in the library: {titles}"
+msgid_plural "{n} games are in the library: {titles}"
+msgstr[0] "{n} 本のゲームがライブラリにあります：{titles}"
+
+#: src/ui/library.rs:413
+msgid "{n} game picked"
+msgid_plural "{n} games picked"
+msgstr[0] "{n} 本のゲームを選択中"
+
+#: src/bundle.rs:273
+msgid "{n} game, {size}"
+msgid_plural "{n} games, {size}"
+msgstr[0] "{n} 本のゲーム、{size}"
+
+#: src/location.rs:32
+msgid "{n} km"
+msgstr "{n} km"
+
+#: src/location.rs:32
+msgid "{n} m"
+msgstr "{n} m"
+
+#: src/ui/sidebar.rs:569
+msgid "{on} of {n} free add-on on"
+msgid_plural "{on} of {n} free add-ons on"
+msgstr[0] "{n} 個中 {on} 個の無料アドオンがオン"
+
+#: src/iso.rs:213
+msgid "{other} is using the CD drive: close it first"
+msgstr "{other} が CD ドライブを使用中です：先に終了してください"
+
+#: src/ui/mod.rs:1818
+msgid "{path} doesn't exist."
+msgstr "{path} が存在しません。"
+
+#: src/ui/dialogs.rs:1146
+#: src/ui/dialogs.rs:1152
+msgid "{product} on GitHub"
+msgstr "GitHub の {product}"
+
+#: src/iso.rs:631
+msgid "{program} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings) and try again."
+msgstr "{program} は32ビットのプログラムですが、この wine-pogue（{version}）は32ビットのプログラムを実行できません（wine-uwp 11.22-uwp7 以降は実行できます）。wine-pogue を更新して（設定）、もう一度お試しください。"
+
+#: src/play.rs:656
+msgid "{program}, chosen in {title}'s Options to start instead of {exe}, isn't in its package any more"
+msgstr "{title} のオプションで {exe} の代わりに起動するよう選んだ {program} が、パッケージ内になくなっています"
+
+#: src/github.rs:55
+msgid "{repo} has no releases"
+msgstr "{repo} にはリリースがありません"
+
+#: src/ui/sidebar.rs:502
+msgid "{runner} (not downloaded)"
+msgstr "{runner}（未ダウンロード）"
+
+#: src/runtime.rs:432
+#: src/runtime.rs:485
+msgid "{runner} {tag} is installed"
+msgstr "{runner} {tag} をインストールしました"
+
+#: src/ui/dialogs.rs:751
+msgid "{scheme}// links"
+msgstr "{scheme}// のリンク"
+
+#: src/export.rs:144
+msgid "{size} is needed and {folder} has {free} free"
+msgstr "{size} が必要ですが、{folder} の空き容量は {free} です"
+
+#: src/uwp.rs:764
+msgid "{slot} is the version of {name} set up now: switch to another one first, or remove the app"
+msgstr "{slot} は現在セットアップされている {name} のバージョンです：先に別のバージョンに切り替えるか、アプリを削除してください"
+
+#: src/ui/windows.rs:1370
+msgid "{text} (found beside the game)"
+msgstr "{text}（ゲームと同じ場所で発見）"
+
+#: src/ui/sidebar.rs:617
+msgid "{title} (a bundle of {n})"
+msgid_plural "{title} (a bundle of {n})"
+msgstr[0] "{title}（{n} 個入りのバンドル）"
+
+#: src/ui/windows.rs:900
+msgid "{title} belongs to {launcher}: it's uninstalled there, and leaves this library by itself once it is."
+msgstr "{title} は {launcher} のゲームです：そちらでアンインストールすると、このライブラリからも自動で消えます。"
+
+#: src/wingames.rs:1235
+msgid "{title} boots from a hard disk image only"
+msgstr "{title} はハードディスクイメージからしか起動できません"
+
+#: src/appx.rs:172
+#: src/export.rs:200
+msgid "{title} can't be read: {e}"
+msgstr "{title} を読み取れません：{e}"
+
+#: src/ui/mod.rs:1384
+msgid "{title} crashed."
+msgstr "{title} がクラッシュしました。"
+
+#: src/run_mode.rs:125
+msgid "{title} crashed. The backtrace and log below help when reporting it."
+msgstr "{title} がクラッシュしました。報告の際は、以下のバックトレースとログが役立ちます。"
+
+#: src/run_mode.rs:70
+#: src/run_mode.rs:134
+msgid "{title} didn't run"
+msgstr "{title} が動作しませんでした"
+
+#: src/ui/mod.rs:1385
+msgid "{title} didn't start: {e}."
+msgstr "{title} が起動しませんでした：{e}。"
+
+#: src/bundle.rs:514
+msgid "{title} has no folder in the bundle"
+msgstr "{title} のフォルダーがバンドルにありません"
+
+#: src/play.rs:649
+msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it: download the standard runner in Settings"
+msgstr "{title} は32ビットのゲームのため、64ビット専用のランナーでは実行できません：設定で標準のランナーをダウンロードしてください"
+
+#: src/bundle.rs:208
+msgid "{title} is a whole Windows installation, which a bundle can't carry yet."
+msgstr "{title} は Windows 一式のため、まだバンドルに含めることができません。"
+
+#: src/play.rs:410
+msgid "{title} is already running (process {pid})"
+msgstr "{title} は既に実行中です（プロセス {pid}）"
+
+#: src/bundle.rs:574
+#: src/wingames.rs:1044
+#: src/wingames.rs:1069
+msgid "{title} is in the library"
+msgstr "{title} はライブラリにあります"
+
+#: src/ui/windows.rs:622
+msgid "{title} is in the library already."
+msgstr "{title} はすでにライブラリにあります。"
+
+#: src/wingames.rs:1106
+msgid "{title} is in the library: start it to install Windows"
+msgstr "{title} がライブラリに追加されました。起動すると Windows をインストールします"
+
+#: src/ui/mod.rs:637
+msgid "{title} is installed."
+msgstr "{title} をインストールしました。"
+
+#: src/ui/mod.rs:2056
+#: src/ui/mod.rs:2077
+#: src/ui/windows.rs:976
+msgid "{title} is removed"
+msgstr "{title} を削除しました"
+
+#: src/export.rs:117
+#: src/ui/mod.rs:2032
+#: src/ui/mod.rs:2063
+msgid "{title} is running: close it first"
+msgstr "{title} が実行中です：先に終了してください"
+
+#: src/wingames.rs:1126
+msgid "{title} is running: shut it down first"
+msgstr "{title} は実行中です。先にシャットダウンしてください"
+
+#: src/ui/dialogs.rs:476
+msgid "{title} is set up already (version {version})."
+msgstr "{title} は既にセットアップ済みです（バージョン {version}）。"
+
+#: src/ui/dialogs.rs:477
+msgid "{title} is set up already, in {n} version."
+msgid_plural "{title} is set up already, in {n} versions."
+msgstr[0] "{title} は既に {n} 個のバージョンでセットアップ済みです。"
+
+#: src/bundle.rs:473
+msgid "{title} is set up here already: left as it is"
+msgstr "{title} は既にここでセットアップ済みです：そのままにします"
+
+#: src/ui/mod.rs:2013
+#: src/ui/windows.rs:956
+msgid "{title} is still in Steam: {e}"
+msgstr "{title} はまだ Steam にあります：{e}"
+
+#: src/wingames.rs:1149
+msgid "{title} is tuned for Pogue"
+msgstr "{title} を Pogue 向けに調整しました"
+
+#: src/wingames.rs:1050
+#: src/wingames.rs:1076
+#: src/wingames.rs:1077
+#: src/wingames.rs:1124
+#: src/wingames.rs:1139
+#: src/wingames.rs:1217
+msgid "{title} isn't a Windows installation"
+msgstr "{title} は Windows のインストールではありません"
+
+#: src/bundle.rs:206
+msgid "{title} isn't set up any more"
+msgstr "{title} はもうセットアップされていません"
+
+#: src/bundle.rs:542
+msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"
+msgstr "{title} は Proton（umu-run）で動作していましたが、ここにはインストールされていません：wine-pogue の Wine で動作します"
+
+#: src/ui/dialogs.rs:395
+msgid "{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them."
+msgid_plural "{title} show web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them."
+msgstr[0] "{title} はゲーム内に Web ページ（広告、ニュース、サインインやヘルプのページ）を表示します。標準のランナーでは空白になり、Wine Gecko 付きのランナーでは表示されます。"
+
+#: src/ui/dialogs.rs:400
+msgid "{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them. It is a download of its own, about 210 MB more."
+msgid_plural "{title} show web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them. It is a download of its own, about 210 MB more."
+msgstr[0] "{title} はゲーム内に Web ページ（広告、ニュース、サインインやヘルプのページ）を表示します。標準のランナーでは空白になり、Wine Gecko 付きのランナーでは表示されます。こちらは別途ダウンロードが必要で、約 210 MB 大きくなります。"
+
+#: src/run_mode.rs:68
+#: src/run_mode.rs:129
+msgid "{title} stopped after {n} second with exit status {status}."
+msgid_plural "{title} stopped after {n} seconds with exit status {status}."
+msgstr[0] "{title} は {n} 秒後に終了ステータス {status} で停止しました。"
+
+#: src/ui/mod.rs:1386
+msgid "{title} stopped with exit status {status}."
+msgstr "{title} は終了ステータス {status} で停止しました。"
+
+#: src/ui/mod.rs:639
+msgid "{title} {version} is installed."
+msgstr "{title} {version} をインストールしました。"
+
+#: src/bundle.rs:515
+msgid "{title}'s folder isn't in the bundle"
+msgstr "{title} のフォルダーがバンドルにありません"
+
+#: src/bundle.rs:245
+msgid "{title}'s package folder ({folder}) has no AppxManifest.xml"
+msgstr "{title} のパッケージフォルダー（{folder}）に AppxManifest.xml がありません"
+
+#: src/bundle.rs:547
+msgid "{title}'s program isn't in the bundle ({file})"
+msgstr "{title} のプログラムがバンドルにありません（{file}）"
+
+#: src/bundle.rs:211
+msgid "{title}'s program, {file}, isn't there"
+msgstr "{title} のプログラム {file} がありません"
+
+#: src/bundle.rs:510
+msgid "{title}'s settings aren't in the bundle"
+msgstr "{title} の設定がバンドルにありません"
+
+#: src/bundle.rs:511
+msgid "{title}'s settings can't be read: {e}"
+msgstr "{title} の設定を読み取れません：{e}"
+
+#: src/ui/mod.rs:681
+msgid "{title}: done"
+msgstr "{title}：完了"
+
+#: src/ui/mod.rs:1255
+msgid "{title}: {e}"
+msgstr "{title}：{e}"
+
+#: src/iso.rs:108
+msgid "{tool} failed (exit status {rc})"
+msgstr "{tool} に失敗しました（終了ステータス {rc}）"
+
+#: src/ui/sidebar.rs:188
+msgid "{version} (folder missing)"
+msgstr "{version}（フォルダーがありません）"
+
+#: src/ui/mod.rs:752
+msgid "{version} is the newest"
+msgstr "{version} が最新です"
+
+#: src/ui/mod.rs:2554
+msgid "{what} ({why})"
+msgstr "{what}（{why}）"
+
+#: src/jobs.rs:164
+msgid "{what} failed (exit status {status})"
+msgstr "{what} に失敗しました（終了ステータス {status}）"
+
+#: src/jobs.rs:164
+msgid "{what} failed: {reason}"
+msgstr "{what} に失敗しました：{reason}"
+
+#: src/ui/windows.rs:1277
+msgid "{z}×"
+msgstr "{z}×"
+
+#: src/ui/welcome.rs:159
+msgid "· in the background"
+msgstr "· バックグラウンドで実行中"
+
+#: src/ui/game_menu.rs:96
+#: src/ui/sidebar.rs:141
+msgid "■  Force quit"
+msgstr "■  強制終了"
+
+#: src/ui/game_menu.rs:102
+#: src/ui/sidebar.rs:143
+msgid "■  Stop"
+msgstr "■  停止"
+
+#: src/ui/game_menu.rs:108
+#: src/ui/sidebar.rs:145
+msgid "▶  Play"
+msgstr "▶  プレイ"
+
+#: src/ui/sidebar.rs:483
+msgid "☰ All actions"
+msgstr "☰ すべての操作"
+
+#: src/ui/sidebar.rs:331
+msgid "⚠ Crash backtrace"
+msgstr "⚠ クラッシュのバックトレース"
+
+#: src/ui/mod.rs:2668
+msgid "⚠ {n} warning: see Output"
+msgid_plural "⚠ {n} warnings: see Output"
+msgstr[0] "⚠ 警告 {n} 件：出力を参照"
+
+#: src/ui/game_menu.rs:87
+#: src/ui/sidebar.rs:165
+msgid "⬈  Focus"
+msgstr "⬈  前面に表示"
+
+#: src/ui/sidebar.rs:321
+msgid "💾 Saves"
+msgstr "💾 セーブデータ"
+
+#: src/ui/sidebar.rs:317
+msgid "📂 Game files"
+msgstr "📂 ゲームのファイル"
+
+#: src/ui/sidebar.rs:327
+msgid "📄 Last log"
+msgstr "📄 前回のログ"
+
+#: src/ui/sidebar.rs:344
+msgid "📄 No log yet"
+msgstr "📄 ログはまだありません"
+
+#: src/ui/sidebar.rs:335
+msgid "📋 Copy problem report"
+msgstr "📋 問題レポートをコピー"
+
+#: src/ui/sidebar.rs:339
+msgid "📨 Submit last log"
+msgstr "📨 前回のログを送信"

@@ -23,15 +23,15 @@ pub fn check() -> Vec<Missing> {
             v.push(Missing { what, why, required, packages });
         }
     };
-    need(util::have("bash"), "bash", "reads games' settings files before they start", true, ["bash", "bash", "bash", "bash"]);
-    need(util::have("python3"), "Python 3", "wine-pogue's helper reads packages with it", true, ["python3", "python3", "python", "python3"]);
-    need(util::have("curl"), "curl", "downloads framework packages", true, ["curl", "curl", "curl", "curl"]);
-    need(util::have("xz"), "xz", "unpacks the wine-pogue runners", true, ["xz-utils", "xz", "xz", "xz"]);
-    need(util::have("tar") && util::have("sha256sum"), "tar and coreutils", "unpack and check downloads", true,
+    need(util::have("bash"), "bash", t!("reads games' settings files before they start"), true, ["bash", "bash", "bash", "bash"]);
+    need(util::have("python3"), "Python 3", t!("wine-pogue's helper reads packages with it"), true, ["python3", "python3", "python", "python3"]);
+    need(util::have("curl"), "curl", t!("downloads framework packages"), true, ["curl", "curl", "curl", "curl"]);
+    need(util::have("xz"), "xz", t!("unpacks the wine-pogue runners"), true, ["xz-utils", "xz", "xz", "xz"]);
+    need(util::have("tar") && util::have("sha256sum"), t!("tar and coreutils"), t!("unpack and check downloads"), true,
          ["tar coreutils", "tar coreutils", "tar coreutils", "tar coreutils"]);
-    need(lib_present("libvulkan.so.1"), "the Vulkan loader", "games draw with Vulkan (through DXVK and vkd3d-proton)", true,
+    need(lib_present("libvulkan.so.1"), t!("the Vulkan loader"), t!("games draw with Vulkan (through DXVK and vkd3d-proton)"), true,
          ["libvulkan1", "vulkan-loader", "vulkan-icd-loader", "libvulkan1"]);
-    need(util::have("udisksctl") || util::have("fuseiso"), "udisks2", "mounts ISO images rather than unpacking them first", false,
+    need(util::have("udisksctl") || util::have("fuseiso"), "udisks2", t!("mounts ISO images rather than unpacking them first"), false,
          ["udisks2", "udisks2", "udisks2", "udisks2"]);
     v
 }

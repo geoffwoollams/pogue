@@ -18,11 +18,11 @@ pub fn is_encrypted_package(p: &Path) -> bool {
 pub fn is_gdk_package(p: &Path) -> bool {
     p.extension().map(|e| matches!(e.to_string_lossy().to_lowercase().as_str(), "msixvc" | "xvc")).unwrap_or(false)
 }
-pub const GDK_PACKAGE_MESSAGE: &str = "This is a GDK game's package (.msixvc), which is encrypted: only Windows can unpack it. \
+pub const GDK_PACKAGE_MESSAGE: &str = n!("This is a GDK game's package (.msixvc), which is encrypted: only Windows can unpack it. \
     Install it on Windows (in PowerShell: Add-AppxPackage -Path <file>.msixvc), disconnect the network (online, the Xbox \
     app updates it to the newest version), start it once, and add its installed folder instead, \
     copied with Bedrock Downloader's gdk-export.ps1 (it copies the game from inside its package, where Windows decrypts \
-    it, and writes a zip to add here): https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1";
+    it, and writes a zip to add here): https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1");
 /// A disc image: an .iso, or a CD's .cue/.bin.
 pub fn is_iso(p: &Path) -> bool {
     crate::disc::is_disc_image(p)
@@ -57,25 +57,25 @@ pub fn info_from_manifest(xml: &str) -> Option<PackageInfo> {
 
 pub fn inspect_package_file(path: &Path) -> Result<PackageInfo, String> {
     if is_gdk_package(path) {
-        return Err(GDK_PACKAGE_MESSAGE.into());
+        return Err(crate::i18n::tr(GDK_PACKAGE_MESSAGE).into());
     }
     if is_encrypted_package(path) {
-        return Err("This is an encrypted Store download (.eappx/.emsix). Only plain .appx and .msix packages can be used.".into());
+        return Err(t!("This is an encrypted Store download (.eappx/.emsix). Only plain .appx and .msix packages can be used.").into());
     }
     let f = std::fs::File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
-    let mut z = zip::ZipArchive::new(f).map_err(|_| format!("{} isn't a readable package file", path.display()))?;
+    let mut z = zip::ZipArchive::new(f).map_err(|_| t!("{file} isn't a readable package file", file = path.display()))?;
     if let Ok(mut m) = z.by_name("WMAppManifest.xml") {
         // a Windows Phone 7/8.0 package (.xap): wine-pogue writes it an AppxManifest.xml when it unpacks it
         let mut xml = String::new();
         m.read_to_string(&mut xml).map_err(|e| e.to_string())?;
         let stem = path.file_stem().unwrap_or_default().to_string_lossy().to_string();
-        return info_from_wmapp_manifest(&xml, &stem).ok_or_else(|| "its WMAppManifest.xml names no app".into());
+        return info_from_wmapp_manifest(&xml, &stem).ok_or_else(|| t!("its WMAppManifest.xml names no app").into());
     }
     for (member, bundle) in [("AppxMetadata/AppxBundleManifest.xml", true), ("AppxManifest.xml", false)] {
         if let Ok(mut m) = z.by_name(member) {
             let mut xml = String::new();
             m.read_to_string(&mut xml).map_err(|e| e.to_string())?;
-            let mut info = info_from_manifest(&xml).ok_or("the package's manifest has no identity")?;
+            let mut info = info_from_manifest(&xml).ok_or(t!("the package's manifest has no identity"))?;
             info.bundle = bundle;
             if bundle {
                 // a bundle's manifest has no display name: the package name stands in
@@ -84,7 +84,7 @@ pub fn inspect_package_file(path: &Path) -> Result<PackageInfo, String> {
             return Ok(info);
         }
     }
-    Err(format!("{} has no AppxManifest.xml: is it a UWP package?", path.display()))
+    Err(t!("{file} has no AppxManifest.xml: is it a UWP package?", file = path.display()))
 }
 
 /// A bundle unpacked into a folder: its packages as files beside AppxMetadata/AppxBundleManifest.xml (set up like the
@@ -119,10 +119,10 @@ pub fn gdk_content_dir(dir: &Path) -> Option<PathBuf> {
     is_gdk_folder(&content).then_some(content)
 }
 
-pub const GDK_ENCRYPTED_MESSAGE: &str = "The game's files are still encrypted: Windows keeps GDK games encrypted on the \
+pub const GDK_ENCRYPTED_MESSAGE: &str = n!("The game's files are still encrypted: Windows keeps GDK games encrypted on the \
     drive and decrypts them only for the game itself, so a copy made with Explorer or from outside Windows (a live Linux \
     system, or the drive opened in Linux) can't run. Copy it on Windows with Bedrock Downloader's \
-    gdk-export.ps1, which copies it from inside the game's package: https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1";
+    gdk-export.ps1, which copies it from inside the game's package: https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1");
 
 /// Whether an installed GDK game's files are still encrypted as Windows stores them (copied from outside Windows): its
 /// program, or a DLL beside it, doesn't start as Windows programs do.
@@ -422,7 +422,7 @@ pub fn prepare_home(home: &Path) -> Result<(), String> {
 /// Set up a package file or folder (uwp.rs; wine-pogue's setup-prefix.sh did this before pogue15).
 pub fn setup(ctx: &Ctx, rt: &Runtime, path: &Path, name: &str, slot: Option<String>, home: Option<PathBuf>, launcher: bool,
              frameworks: Option<PathBuf>) -> Result<String, String> {
-    ctx.step(format!("Setting up {}", path.file_name().unwrap_or_default().to_string_lossy()));
+    ctx.step(t!("Setting up {file}", file = path.file_name().unwrap_or_default().to_string_lossy()));
     if let Some(h) = &home {
         prepare_home(h)?;
     }
@@ -438,7 +438,7 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, path: &Path, name: &str, slot: Option<Stri
     let done = crate::uwp::setup(ctx, rt, &crate::uwp::Data::of(home.as_deref()), &req)?;
     let crate::uwp::SetUp::App(set_up) = done else {
         ctx.ui(UiEvent::RefreshApps { select: None });
-        return Ok(format!("{} is a framework package: imported, for the apps that need it", path.file_name().unwrap_or_default().to_string_lossy()));
+        return Ok(t!("{file} is a framework package: imported, for the apps that need it", file = path.file_name().unwrap_or_default().to_string_lossy()));
     };
     let set_up = if set_up.is_empty() { name.to_string() } else { set_up };
     let select = match &slot {
@@ -447,10 +447,10 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, path: &Path, name: &str, slot: Option<Stri
     };
     // a game Pogue's list knows: its options and pictures now (its name the library takes from the list itself)
     if crate::knownapps::match_set_up(rt, &set_up).is_some() {
-        ctx.line(format!("(a known game: {set_up} has its options and pictures from Pogue's list of games)"));
+        ctx.line(t!("(a known game: {name} has its options and pictures from Pogue's list of games)", name = set_up));
     }
     ctx.ui(UiEvent::RefreshApps { select: Some(select) });
-    Ok(format!("{set_up} is set up"))
+    Ok(t!("{name} is set up", name = set_up))
 }
 
 /// Move a version kept apart the old way (a slot of the first one, set up again on every switch) into one of its own that
@@ -470,7 +470,7 @@ pub fn migrate_version(ctx: &Ctx, rt: &Runtime, name: &str, slot: &str, source: 
     };
     if let Ok(rel) = source.strip_prefix(&old) {
         let to = new_dir.join(rel);
-        std::fs::rename(source, &to).map_err(|e| format!("couldn't move {}: {e}", source.display()))?;
+        std::fs::rename(source, &to).map_err(|e| t!("couldn't move {file}: {e}", file = source.display(), e))?;
         moved.push((source.to_path_buf(), to.clone()));
         src = to;
     }
@@ -478,7 +478,7 @@ pub fn migrate_version(ctx: &Ctx, rt: &Runtime, name: &str, slot: &str, source: 
     if data_old.is_dir() && !data_new.exists() {
         if let Err(e) = std::fs::rename(&data_old, &data_new) {
             undo(&moved);
-            return Err(format!("couldn't move the saves of {name} {slot}: {e}"));
+            return Err(t!("couldn't move the saves of {name} {slot}: {e}", name, slot, e));
         }
         moved.push((data_old, data_new));
     }

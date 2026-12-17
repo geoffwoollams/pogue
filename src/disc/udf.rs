@@ -107,13 +107,13 @@ struct Node {
 
 impl Udf {
     fn start(&self, part: usize) -> Result<u64, String> {
-        let num = self.parts.get(part).ok_or("a partition reference that isn't in the volume")?.num;
-        self.starts.get(&num).copied().ok_or_else(|| format!("partition {num} isn't described on the disc"))
+        let num = self.parts.get(part).ok_or_else(|| t!("a partition reference that isn't in the volume").to_string())?.num;
+        self.starts.get(&num).copied().ok_or_else(|| t!("partition {num} isn't described on the disc", num))
     }
 
     /// Where `len` bytes from block `block` of partition reference `part` are, as runs of the track's data.
     fn locate(&self, part: usize, block: u32, len: u64) -> Result<Vec<(Option<u64>, u64)>, String> {
-        let p = self.parts.get(part).ok_or("a partition reference that isn't in the volume")?;
+        let p = self.parts.get(part).ok_or_else(|| t!("a partition reference that isn't in the volume").to_string())?;
         let mut out = Vec::new();
         match &p.map {
             Map::Physical => push_run(&mut out, Some((self.start(part)? + block as u64) * self.bs), len),
@@ -137,7 +137,7 @@ impl Udf {
                 let start = self.start(p.under)?;
                 for i in 0..len.div_ceil(self.bs) {
                     let v = block as u64 + i;
-                    let phys = *vat.get(v as usize).ok_or_else(|| format!("virtual block {v} isn't in the allocation table"))?;
+                    let phys = *vat.get(v as usize).ok_or_else(|| t!("virtual block {v} isn't in the allocation table", v))?;
                     push_run(&mut out, Some((start + phys as u64) * self.bs), self.bs.min(len - i * self.bs));
                 }
             }
@@ -158,7 +158,7 @@ impl Udf {
                     skip = 0;
                 }
                 if left > 0 {
-                    return Err(format!("metadata block {block} is past the metadata file's end"));
+                    return Err(t!("metadata block {block} is past the metadata file's end", block));
                 }
             }
         }
@@ -194,13 +194,13 @@ impl Udf {
                     part = u16le(&b, 44) as usize;
                     continue;
                 }
-                t => return Err(format!("block {block} isn't a file entry (tag {t:?})")),
+                t => return Err(t!("block {block} isn't a file entry (tag {tag})", block, tag = format!("{t:?}"))),
             };
             let size = u64le(&b, 56);
             let ftype = b[16 + 11];
             let ad_type = u16le(&b, 16 + 18) & 7;
             let (lea, lad) = (u32le(&b, lea_at) as usize, u32le(&b, lea_at + 4) as usize);
-            let ads = b.get(base + lea..base + lea + lad).ok_or("a file entry's allocation descriptors run past it")?.to_vec();
+            let ads = b.get(base + lea..base + lea + lad).ok_or_else(|| t!("a file entry's allocation descriptors run past it").to_string())?.to_vec();
             let data = if ad_type == 3 {
                 Data::Inline(ads[..(size as usize).min(ads.len())].to_vec())
             } else {
@@ -208,12 +208,12 @@ impl Udf {
             };
             return Ok(Node { ftype, data });
         }
-        Err("too many indirect entries".into())
+        Err(t!("too many indirect entries").into())
     }
 
     /// A file's data from its allocation descriptors (short ones are in the entry's own partition), `size` bytes.
     fn extents(&self, r: &mut Reader, mut ads: Vec<u8>, ad_type: u16, part: usize, size: u64) -> Result<Vec<(Option<u64>, u64)>, String> {
-        let step = match ad_type { 0 => 8, 1 => 16, 2 => 20, _ => return Err(format!("allocation descriptors of type {ad_type}")) };
+        let step = match ad_type { 0 => 8, 1 => 16, 2 => 20, _ => return Err(t!("allocation descriptors of type {ad_type}", ad_type)) };
         let mut out = Vec::new();
         let mut total = 0u64;
         let mut i = 0;
@@ -234,14 +234,14 @@ impl Udf {
                 // the rest of the descriptors are in an allocation extent descriptor there
                 continued += 1;
                 if continued > 100_000 {
-                    return Err("allocation extent descriptors loop".into());
+                    return Err(t!("allocation extent descriptors loop").into());
                 }
                 let b = self.read(r, &self.locate(p, block, len.max(24))?)?;
                 if tag(&b) != Some(TAG_AED) {
-                    return Err(format!("block {block} isn't an allocation extent descriptor"));
+                    return Err(t!("block {block} isn't an allocation extent descriptor", block));
                 }
                 let n = u32le(&b, 20) as usize;
-                ads = b.get(24..24 + n).ok_or("an allocation extent descriptor runs past its extent")?.to_vec();
+                ads = b.get(24..24 + n).ok_or_else(|| t!("an allocation extent descriptor runs past its extent").to_string())?.to_vec();
                 i = 0;
                 continue;
             }
@@ -304,7 +304,7 @@ fn volume(r: &mut Reader) -> Result<(Vec<u8>, Vec<Vec<u8>>, String), String> {
     let last = r.sectors().saturating_sub(1);
     let anchor = [256, last, last.saturating_sub(256)].into_iter()
         .find_map(|s| r.bytes(s * SECTOR, 512).ok().filter(|b| tag(b) == Some(TAG_AVDP)))
-        .ok_or("it has no UDF anchor")?;
+        .ok_or_else(|| t!("it has no UDF anchor").to_string())?;
     let mut why = String::new();
     for (len_at, loc_at) in [(16, 20), (24, 28)] {
         let (mut len, mut loc) = (u32le(&anchor, len_at) as u64, u32le(&anchor, loc_at) as u64);
@@ -339,7 +339,7 @@ fn volume(r: &mut Reader) -> Result<(Vec<u8>, Vec<Vec<u8>>, String), String> {
         }
         match lvd {
             Some(l) if !pds.is_empty() => return Ok((l, pds, pvd_label)),
-            _ => why = "its volume descriptors have no logical volume or partition".into(),
+            _ => why = t!("its volume descriptors have no logical volume or partition").into(),
         }
     }
     Err(why)
@@ -349,7 +349,7 @@ pub fn list(r: &mut Reader) -> Result<Listing, String> {
     let (lvd, pds, pvd_label) = volume(r)?;
     let bs = u32le(&lvd, 212) as u64;
     if bs != SECTOR {
-        return Err(format!("its logical blocks are {bs} bytes"));
+        return Err(t!("its logical blocks are {bs} bytes", bs));
     }
     let revision = u16le(&lvd, 216 + 24);
     let label = Some(dstring(&lvd[84..212])).filter(|l| !l.trim().is_empty()).unwrap_or(pvd_label).trim().to_string();
@@ -360,8 +360,8 @@ pub fn list(r: &mut Reader) -> Result<Listing, String> {
     let mut at = 440;
     let mut pending = Vec::new();
     for i in 0..count {
-        let (ty, len) = (*lvd.get(at).ok_or("its partition maps run past their descriptor")?, *lvd.get(at + 1).unwrap_or(&0) as usize);
-        let m = lvd.get(at..at + len).filter(|_| len >= 6).ok_or("a partition map runs past its descriptor")?;
+        let (ty, len) = (*lvd.get(at).ok_or_else(|| t!("its partition maps run past their descriptor").to_string())?, *lvd.get(at + 1).unwrap_or(&0) as usize);
+        let m = lvd.get(at..at + len).filter(|_| len >= 6).ok_or_else(|| t!("a partition map runs past its descriptor").to_string())?;
         match ty {
             1 => udf.parts.push(Part { num: u16le(m, 4), map: Map::Physical, under: i, own: true }),
             2 if len >= 40 => {
@@ -378,16 +378,16 @@ pub fn list(r: &mut Reader) -> Result<Listing, String> {
                                 (0..u16le(&t, 48) as usize).filter_map(|k| t.get(56 + 8 * k..64 + 8 * k))
                                     .map(|e| (u32le(e, 0), u32le(e, 4))).filter(|e| e.0 < 0xffff_fff0).collect::<Vec<_>>()
                             })
-                        }).ok_or("its sparing tables can't be read")?;
+                        }).ok_or_else(|| t!("its sparing tables can't be read").to_string())?;
                         udf.parts[i].map = Map::Sparable { packet: packet.max(1), moved };
                         udf.parts[i].own = true;
                     }
                     "*UDF Virtual Partition" => pending.push((i, ident, 0, 0)),
                     "*UDF Metadata Partition" => pending.push((i, ident, u32le(m, 40), u32le(m, 44))),
-                    other => return Err(format!("a partition map of a kind not known here ({other})")),
+                    other => return Err(t!("a partition map of a kind not known here ({other})", other)),
                 }
             }
-            _ => return Err(format!("a partition map of type {ty}")),
+            _ => return Err(t!("a partition map of type {ty}", ty)),
         }
         at += len;
     }
@@ -404,8 +404,8 @@ pub fn list(r: &mut Reader) -> Result<Listing, String> {
         udf.parts[i].under = under;
         if ident == "*UDF Metadata Partition" {
             let file = [file, mirror].into_iter().find_map(|b| udf.node(r, under, b).ok().map(|n| n.data))
-                .ok_or("neither its metadata file nor that file's mirror can be read")?;
-            let Data::Extents(file) = file else { return Err("its metadata file is kept inline".into()) };
+                .ok_or_else(|| t!("neither its metadata file nor that file's mirror can be read").to_string())?;
+            let Data::Extents(file) = file else { return Err(t!("its metadata file is kept inline").into()) };
             udf.parts[i].map = Map::Metadata { file };
         } else {
             udf.parts[i].map = Map::Virtual { vat: vat(&udf, r, under)? };
@@ -416,7 +416,7 @@ pub fn list(r: &mut Reader) -> Result<Listing, String> {
     let (fsd_block, fsd_part) = (u32le(&lvd, 252), u16le(&lvd, 256) as usize);
     let fsd = udf.block(r, fsd_part, fsd_block)?;
     if tag(&fsd) != Some(TAG_FSD) {
-        return Err("its file set descriptor isn't where the volume says".into());
+        return Err(t!("its file set descriptor isn't where the volume says").into());
     }
     let (root_block, root_part) = (u32le(&fsd, 404), u16le(&fsd, 408) as usize);
     let root = udf.node(r, root_part, root_block)?;
@@ -432,7 +432,7 @@ pub fn list(r: &mut Reader) -> Result<Listing, String> {
 /// "*UDF Virtual Alloc Tbl" and the previous table's place.
 fn vat(udf: &Udf, r: &mut Reader, under: usize) -> Result<Vec<u32>, String> {
     let start = udf.start(under)?;
-    let last = r.last_written().ok_or("the image is blank")?;
+    let last = r.last_written().ok_or_else(|| t!("the image is blank").to_string())?;
     for s in (last.saturating_sub(512)..=last).rev() {
         let Some(block) = s.checked_sub(start) else { break };
         let Ok(node) = udf.node(r, under, block as u32) else { continue };
@@ -444,7 +444,7 @@ fn vat(udf: &Udf, r: &mut Reader, under: usize) -> Result<Vec<u32>, String> {
         };
         return Ok(entries.chunks_exact(4).map(|c| u32le(c, 0)).collect());
     }
-    Err("its virtual allocation table can't be found".into())
+    Err(t!("its virtual allocation table can't be found").into())
 }
 
 #[cfg(test)]

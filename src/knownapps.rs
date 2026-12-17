@@ -199,11 +199,11 @@ pub fn fetch() -> Result<bool, String> {
         std::io::Read::read_to_end(&mut std::io::Read::take(resp.into_reader(), 8 << 20), &mut buf).map_err(|e| e.to_string())?;
         buf
     } else {
-        std::fs::read(&src).map_err(|e| format!("{src}: {e}"))?
+        std::fs::read(&src).map_err(|e| format!("{src}: {e}"))? // not translated: a path and the error
     };
-    let db: Db = serde_json::from_slice(&data).map_err(|e| format!("knownapps.json doesn't read: {e}"))?;
+    let db: Db = serde_json::from_slice(&data).map_err(|e| t!("knownapps.json doesn't read: {e}", e))?;
     if db.format > FORMAT {
-        return Err(format!("knownapps.json is format {}, newer than this Pogue reads", db.format));
+        return Err(t!("knownapps.json is format {format}, newer than this Pogue reads", format = db.format));
     }
     util::write_if_changed(&cache_file(), &data).map_err(|e| e.to_string())
 }
@@ -251,6 +251,10 @@ fn file_stamp(p: &Path) -> Option<(u64, i64)> {
 
 /// The program's SHA-256, counted again only when its size or time changed. Whether it was (the game should be saved).
 pub fn hash_exe(g: &mut WinGame) -> bool {
+    // a whole Windows' disk image (gigabytes) is no program to look for
+    if g.os.is_some() {
+        return false;
+    }
     let Some((size, mtime)) = file_stamp(&g.exe) else { return false };
     if g.exe_hash.as_ref().is_some_and(|h| h.size == size && h.mtime == mtime && !h.sha256.is_empty()) {
         return false;
@@ -838,7 +842,7 @@ pub fn entry_for(what: &str) -> Result<String, String> {
         let exe = std::fs::canonicalize(what).ok()?;
         wingames::load_all().into_iter().find(|g| std::fs::canonicalize(&g.exe).ok().as_ref() == Some(&exe))
             .or_else(|| Some(WinGame { title: wingames::title_from_exe(&exe), exe, ..Default::default() }))
-    }).ok_or_else(|| format!("{what}: no such game or program"))?;
+    }).ok_or_else(|| format!("{what}: no such game or program"))?; // not translated: a developer's command line (--known-entry)
     let sha = github::sha256_file(&g.exe)?;
     let options = win_values(&g);
     let id = util::slug(&g.title);

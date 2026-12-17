@@ -104,20 +104,20 @@ impl Parser<'_> {
     }
     fn element(&mut self, depth: usize) -> Result<Element, String> {
         if depth > 64 {
-            return Err("nested too deeply".into());
+            return Err("nested too deeply".into()); // not translated: tiles.xml parse errors are never shown
         }
         if !self.starts("<") {
-            return Err(format!("expected an element at {}", self.i));
+            return Err(format!("expected an element at {}", self.i)); // not translated: tiles.xml parse errors are never shown
         }
         self.i += 1;
         let mut e = Element { name: self.name(), ..Default::default() };
         if e.name.is_empty() {
-            return Err(format!("an element without a name at {}", self.i));
+            return Err(format!("an element without a name at {}", self.i)); // not translated: tiles.xml parse errors are never shown
         }
         loop {
             self.skip_ws();
             if self.i >= self.s.len() {
-                return Err("unfinished element".into());
+                return Err("unfinished element".into()); // not translated: tiles.xml parse errors are never shown
             }
             if self.starts("/>") {
                 self.i += 2;
@@ -129,16 +129,16 @@ impl Parser<'_> {
             }
             let k = self.name();
             if k.is_empty() {
-                return Err(format!("unexpected character at {}", self.i));
+                return Err(format!("unexpected character at {}", self.i)); // not translated: tiles.xml parse errors are never shown
             }
             self.skip_ws();
             let mut v = String::new();
             if self.starts("=") {
                 self.i += 1;
                 self.skip_ws();
-                let q = *self.s.get(self.i).ok_or("unfinished attribute")?;
+                let q = *self.s.get(self.i).ok_or("unfinished attribute")?; // not translated: tiles.xml parse errors are never shown
                 if q != b'"' && q != b'\'' {
-                    return Err(format!("unquoted attribute at {}", self.i));
+                    return Err(format!("unquoted attribute at {}", self.i)); // not translated: tiles.xml parse errors are never shown
                 }
                 self.i += 1;
                 let start = self.i;
@@ -153,7 +153,7 @@ impl Parser<'_> {
         // its content
         loop {
             if self.i >= self.s.len() {
-                return Err(format!("<{}> isn't closed", e.name));
+                return Err(format!("<{}> isn't closed", e.name)); // not translated: tiles.xml parse errors are never shown
             }
             if self.starts("</") {
                 self.skip_past(">");

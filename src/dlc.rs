@@ -177,11 +177,11 @@ fn save(name: &str, cat: &Catalogue) -> Result<(), String> {
 
 fn fetch_store(rt: &Runtime, name: &str, target: &Target) -> Result<Catalogue, String> {
     if !runner_lists_dlc(rt) {
-        return Err("this runner can't list add-ons yet: update it to the newest wine-pogue".into());
+        return Err(t!("this runner can't list add-ons yet: update it to the newest wine-pogue").into());
     }
     // never anything but the game's own program: Wine would open a folder in Explorer, or run something else
     if !target.exe.is_file() {
-        return Err("the game's program isn't in its package".into());
+        return Err(t!("the game's program isn't in its package").into());
     }
     let mut cmd = rt.wine_cmd("wine", &target.prefix);
     if let Some(id) = &target.store_id {
@@ -191,19 +191,19 @@ fn fetch_store(rt: &Runtime, name: &str, target: &Target) -> Result<Catalogue, S
         cmd.current_dir(dir);
     }
     let out = cmd.arg(&target.exe).args(["--list-dlc", "--json"])
-        .stdin(std::process::Stdio::null()).output().map_err(|e| format!("couldn't run Wine: {e}"))?;
+        .stdin(std::process::Stdio::null()).output().map_err(|e| t!("couldn't run Wine: {e}", e))?;
     let text = String::from_utf8_lossy(&out.stdout);
     let json = text.find('{').map(|i| &text[i..]).unwrap_or("");
     if !out.status.success() || json.is_empty() {
         let _ = std::fs::write(failed_file(name), b"");
         let err = String::from_utf8_lossy(&out.stderr);
         let last = err.lines().rev().find(|l| !l.trim().is_empty() && !l.contains("MESA") && !l.starts_with("pci id"))
-            .unwrap_or("no message");
+            .unwrap_or(t!("no message"));
         return Err(last.trim().to_string());
     }
     let mut cat: Catalogue = serde_json::from_str(json).map_err(|e| {
         let _ = std::fs::write(failed_file(name), b"");
-        format!("the Store's add-on list couldn't be read: {e}")
+        t!("the Store's add-on list couldn't be read: {e}", e)
     })?;
     cat.fetched = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
     let _ = std::fs::remove_file(failed_file(name));

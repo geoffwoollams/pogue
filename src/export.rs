@@ -114,10 +114,10 @@ pub fn folder_name(title: &str) -> String {
 pub fn run(ctx: &Ctx, rt: &Runtime, req: Request) -> Result<PathBuf, String> {
     let app = &req.app;
     if crate::play::running(&app.play_key()).is_some() {
-        return Err(format!("{} is running: close it first", req.title));
+        return Err(t!("{title} is running: close it first", title = req.title));
     }
     if !rt.installed() {
-        return Err("wine-pogue isn't installed".into());
+        return Err(t!("wine-pogue isn't installed").into());
     }
     rt.stage_dev(ctx)?;
     // a version of a game kept beside others is named with its version, so several can be exported side by side
@@ -128,42 +128,42 @@ pub fn run(ctx: &Ctx, rt: &Runtime, req: Request) -> Result<PathBuf, String> {
     };
     let dest = req.parent.join(folder_name(&label));
     if dest.exists() {
-        return Err(format!("{} already exists: choose another folder, or move it away first", dest.display()));
+        return Err(t!("{folder} already exists: choose another folder, or move it away first", folder = dest.display()));
     }
     let staging = req.parent.join(format!(".{}.exporting", folder_name(&label)));
     let _ = std::fs::remove_dir_all(&staging);
     let plan = Plan::new(rt, &req)?;
 
-    ctx.step("Working out what to copy");
+    ctx.step(t!("Working out what to copy"));
     let mut count = Copier::counting();
     plan.copy_all(&mut count, &staging).map_err(|e| e.to_string())?;
     let free = free_space(&req.parent);
     ctx.line(format!("{} to copy, {} free", util::human_size(count.total), free.map(util::human_size).unwrap_or_else(|| "?".into())));
     if let Some(free) = free {
         if count.total > free {
-            return Err(format!("{} is needed and {} has {} free", util::human_size(count.total), req.parent.display(), util::human_size(free)));
+            return Err(t!("{size} is needed and {folder} has {free} free", size = util::human_size(count.total), folder = req.parent.display(), free = util::human_size(free)));
         }
     }
 
     let result = (|| -> Result<(), String> {
-        std::fs::create_dir_all(&staging).map_err(|e| format!("couldn't create {}: {e}", staging.display()))?;
+        std::fs::create_dir_all(&staging).map_err(|e| t!("couldn't create {folder}: {e}", folder = staging.display(), e))?;
         let mut copier = Copier::copying(ctx, count.total);
         plan.copy_all(&mut copier, &staging).map_err(|e| e.to_string())?;
         for w in copier.notes.iter().take(20) {
             ctx.line(w.clone());
         }
-        ctx.step("Writing start.sh and game.conf");
+        ctx.step(t!("Writing start.sh and game.conf"));
         plan.finish(&staging).map_err(|e| e.to_string())?;
-        ctx.step("Registering the game in its prefix");
+        ctx.step(t!("Registering the game in its prefix"));
         plan.register(ctx, &staging)?;
         let left = symlinks_in(&staging);
         if let Some(l) = left.first() {
-            return Err(format!("a symlink was left in the export: {} (a bug in Pogue)", l.display()));
+            return Err(t!("a symlink was left in the export: {file} (a bug in Pogue)", file = l.display()));
         }
-        std::fs::rename(&staging, &dest).map_err(|e| format!("couldn't rename {}: {e}", staging.display()))
+        std::fs::rename(&staging, &dest).map_err(|e| t!("couldn't rename {folder}: {e}", folder = staging.display(), e))
     })();
     if let Err(e) = result {
-        ctx.step("Removing the unfinished copy");
+        ctx.step(t!("Removing the unfinished copy"));
         let _ = std::fs::remove_dir_all(&staging);
         return Err(e);
     }
@@ -197,10 +197,10 @@ impl Plan {
     fn new(rt: &Runtime, req: &Request) -> Result<Plan, String> {
         let app = &req.app;
         if let Some(e) = &app.error {
-            return Err(format!("{} can't be read: {e}", req.title));
+            return Err(t!("{title} can't be read: {e}", title = req.title, e));
         }
-        let family = app.family.clone().ok_or("the app's package family isn't known")?;
-        let exe = app.executable.clone().ok_or("the app's executable isn't known")?;
+        let family = app.family.clone().ok_or_else(|| t!("the app's package family isn't known").to_string())?;
+        let exe = app.executable.clone().ok_or_else(|| t!("the app's executable isn't known").to_string())?;
         let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
         let prefix = canon(&app.prefix);
         // drive_c/users/<user>/AppData/Local/Packages/<family>
@@ -414,8 +414,8 @@ impl Plan {
                 .stderr(std::process::Stdio::null());
             match c.status() {
                 Ok(s) if s.success() => Ok(()),
-                Ok(s) => Err(format!("registering {} in the copy failed (regedit: {s})", self.name)),
-                Err(e) => Err(format!("couldn't run the copy's Wine: {e}")),
+                Ok(s) => Err(t!("registering {name} in the copy failed (regedit: {s})", name = self.name, s)),
+                Err(e) => Err(t!("couldn't run the copy's Wine: {e}", e)),
             }
         };
         wine(&["regedit", "/S", &reg])?;
@@ -429,7 +429,7 @@ impl Plan {
             if let Ok(text) = std::fs::read_to_string(&p) {
                 let clean = without_host_paths(&text, &self.home);
                 if clean != text {
-                    std::fs::write(&p, clean).map_err(|e| format!("couldn't write {}: {e}", p.display()))?;
+                    std::fs::write(&p, clean).map_err(|e| t!("couldn't write {file}: {e}", file = p.display(), e))?;
                 }
             }
         }
@@ -508,7 +508,7 @@ impl<'a> Copier<'a> {
             }
         }
         // copy_file_range: a reflink, taking no extra space, on btrfs and XFS
-        std::fs::copy(from, to).map_err(|e| std::io::Error::new(e.kind(), format!("copying {}: {e}", from.display())))?;
+        std::fs::copy(from, to).map_err(|e| std::io::Error::new(e.kind(), t!("copying {file}: {e}", file = from.display(), e)))?;
         self.advance(len);
         Ok(())
     }
@@ -581,7 +581,7 @@ impl<'a> Copier<'a> {
             let _ = std::fs::set_permissions(to, std::fs::Permissions::from_mode(meta.permissions().mode() | 0o700));
         }
         let mut entries: Vec<_> = std::fs::read_dir(from)
-            .map_err(|e| std::io::Error::new(e.kind(), format!("reading {}: {e}", from.display())))?
+            .map_err(|e| std::io::Error::new(e.kind(), t!("reading {file}: {e}", file = from.display(), e)))?
             .flatten()
             .collect();
         entries.sort_by_key(|e| e.file_name());
@@ -757,7 +757,7 @@ fn eval_conf(conf: &Path) -> Result<BTreeMap<String, String>, String> {
     };
     let (b, a) = (read(&before), read(&after));
     let _ = std::fs::remove_dir_all(&tmp);
-    st.map_err(|e| format!("couldn't read {}: {e}", conf.display()))?;
+    st.map_err(|e| t!("couldn't read {file}: {e}", file = conf.display(), e))?;
     Ok(a.into_iter().filter(|(k, v)| b.get(k) != Some(v) && !matches!(k.as_str(), "_" | "SHLVL" | "PWD" | "OLDPWD")).collect())
 }
 

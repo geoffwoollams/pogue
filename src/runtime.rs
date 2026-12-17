@@ -69,16 +69,16 @@ impl RunnerKind {
     }
     pub fn label(self) -> &'static str {
         match self {
-            RunnerKind::Normal => "Standard",
-            RunnerKind::Gecko => "With web views (Wine Gecko)",
-            RunnerKind::Only64 => "64-bit only",
+            RunnerKind::Normal => t!("Standard"),
+            RunnerKind::Gecko => t!("With web views (Wine Gecko)"),
+            RunnerKind::Only64 => t!("64-bit only"),
         }
     }
     pub fn about(self) -> &'static str {
         match self {
-            RunnerKind::Normal => "64-bit and 32-bit games. Web views (in-game browsers, casual games' ads) stay empty.",
-            RunnerKind::Gecko => "The standard runner plus Wine Gecko, for games with web views (WebView, WebView2, ads). About 210 MB more.",
-            RunnerKind::Only64 => "64-bit games only, without web views: the smallest.",
+            RunnerKind::Normal => t!("64-bit and 32-bit games. Web views (in-game browsers, casual games' ads) stay empty."),
+            RunnerKind::Gecko => t!("The standard runner plus Wine Gecko, for games with web views (WebView, WebView2, ads). About 210 MB more."),
+            RunnerKind::Only64 => t!("64-bit games only, without web views: the smallest."),
         }
     }
     pub fn dir(self) -> PathBuf {
@@ -286,12 +286,12 @@ impl Runtime {
             return Ok(());
         }
         let stamp = build_stamp(d);
-        let parent = self.root.parent().ok_or("bad runner folder")?;
-        let name = self.root.file_name().ok_or("bad runner folder")?.to_string_lossy().to_string();
+        let parent = self.root.parent().ok_or_else(|| t!("bad runner folder").to_string())?;
+        let name = self.root.file_name().ok_or_else(|| t!("bad runner folder").to_string())?.to_string_lossy().to_string();
         std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
         remove_leftovers(&name);
         let staging = parent.join(format!(".{name}.new.{}", std::process::id()));
-        ctx.step(format!("Making a runner from the build in {}", d.display()));
+        ctx.step(t!("Making a runner from the build in {folder}", folder = d.display()));
         let result: Result<(UpdateLock, bool), String> = (|| {
             let mut cmd = Command::new("bash");
             util::restore_env(&mut cmd);
@@ -321,7 +321,7 @@ impl Runtime {
         }
         let mut jobs = crate::jobs::Jobs::new(std::sync::Arc::new(|| {}));
         let rt = self.clone();
-        jobs.queue("Making a runner from your wine-pogue build", move |ctx| rt.stage_dev(ctx).map(|_| "done".into()));
+        jobs.queue(t!("Making a runner from your wine-pogue build"), move |ctx| rt.stage_dev(ctx).map(|_| "done".into()));
         loop {
             let (_, fin) = jobs.poll();
             if let Some((_, r)) = fin.into_iter().next() {
@@ -349,11 +349,11 @@ pub fn usable_folder(dir: &Path) -> Result<(), String> {
     }
     if is_checkout(dir) {
         if !dir.join("build/wine-root/usr/local/bin/wine").is_file() {
-            return Err(format!("{} has no build yet (build/wine-root): run scripts/build-wine.sh and scripts/build-dxvk.sh", dir.display()));
+            return Err(t!("{folder} has no build yet (build/wine-root): run scripts/build-wine.sh and scripts/build-dxvk.sh", folder = dir.display()));
         }
         return Ok(());
     }
-    Err(format!("{} is neither a wine-pogue runner (bin/wine, share/wine/uwp) nor a wine-pogue checkout (scripts/make-runner.sh)", dir.display()))
+    Err(t!("{folder} is neither a wine-pogue runner (bin/wine, share/wine/uwp) nor a wine-pogue checkout (scripts/make-runner.sh)", folder = dir.display()))
 }
 
 /// When the checkout's build last changed: the newest change time (ctime, which copying a file can't keep old, unlike
@@ -429,42 +429,42 @@ fn install_inner(ctx: &Ctx, kind: RunnerKind, rel: &github::Release, background:
     let rt = Runtime::runner(kind);
     if rt.installed() && rt.installed_tag().as_deref() == Some(tag.as_str()) {
         ctx.ui(crate::jobs::UiEvent::RuntimeReady);
-        return Ok(format!("{} {tag} is installed", kind.asset_name()));
+        return Ok(t!("{runner} {tag} is installed", runner = kind.asset_name(), tag));
     }
     remove_leftovers(kind.key());
     let replacing = rt.installed();
-    let name = kind.asset_in(rel).ok_or_else(|| format!("wine-{tag} has no {}", kind.asset()))?;
-    let asset = rel.asset(name).ok_or_else(|| format!("wine-{tag} has no {name}"))?;
-    let sum = rel.asset(&format!("{name}.sha256")).ok_or_else(|| format!("wine-{tag} has no checksum for {name}"))?;
-    let expected = github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?).ok_or("the runner's checksum file is unreadable")?;
+    let name = kind.asset_in(rel).ok_or_else(|| t!("wine-{tag} has no {file}", tag, file = kind.asset()))?;
+    let asset = rel.asset(name).ok_or_else(|| t!("wine-{tag} has no {file}", tag, file = name))?;
+    let sum = rel.asset(&format!("{name}.sha256")).ok_or_else(|| t!("wine-{tag} has no checksum for {file}", tag, file = name))?;
+    let expected = github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?).ok_or_else(|| t!("the runner's checksum file is unreadable").to_string())?;
     let cache = paths::gui_cache();
     // named for this process: another copy of Pogue (a launcher's game start) may be downloading it too
     let download_dir = cache.join(format!("runner-download.{}", std::process::id()));
     let archive = download_dir.join(kind.asset());
-    ctx.step(format!("Downloading the wine-{tag} runner ({})", kind.label().to_lowercase()));
+    ctx.step(t!("Downloading the wine-{tag} runner ({kind})", tag, kind = kind.label().to_lowercase()));
     github::download(&asset.browser_download_url, &archive, |p, _| ctx.progress(p))?;
     ctx.progress(None);
-    ctx.step("Checking the download");
+    ctx.step(t!("Checking the download"));
     let got = github::sha256_file(&archive)?;
     if got != expected {
         let _ = std::fs::remove_dir_all(&download_dir);
-        return Err(format!("the download of {} is damaged (its SHA-256 doesn't match the release's): try again", kind.asset()));
+        return Err(t!("the download of {file} is damaged (its SHA-256 doesn't match the release's): try again", file = kind.asset()));
     }
     let parent = paths::runners();
     std::fs::create_dir_all(&parent).map_err(|e| e.to_string())?;
     let staging = parent.join(format!(".{}.new.{}", kind.key(), std::process::id()));
     let _ = std::fs::remove_dir_all(&staging);
     std::fs::create_dir_all(&staging).map_err(|e| e.to_string())?;
-    ctx.step("Unpacking the runner");
+    ctx.step(t!("Unpacking the runner"));
     let result = (|| {
         let mut tar = Command::new("tar");
         tar.arg("-C").arg(&staging).arg("--no-same-owner").arg("-xJf").arg(&archive);
         ctx.run_ok(&mut tar, "tar")?;
         // one folder: wine-11.23-uwp12[-gecko|-64only]
         let tops: Vec<PathBuf> = std::fs::read_dir(&staging).map_err(|e| e.to_string())?.flatten().map(|e| e.path()).collect();
-        let [top] = tops.as_slice() else { return Err(format!("{} doesn't hold one folder", kind.asset())) };
+        let [top] = tops.as_slice() else { return Err(t!("{file} doesn't hold one folder", file = kind.asset())) };
         if !top.join("bin/wine").is_file() || !top.join("share/wine/uwp/uwptool.py").is_file() {
-            return Err(format!("{} isn't a wine-pogue runner (no bin/wine or share/wine/uwp/uwptool.py)", kind.asset()));
+            return Err(t!("{file} isn't a wine-pogue runner (no bin/wine or share/wine/uwp/uwptool.py)", file = kind.asset()));
         }
         std::fs::write(top.join("INSTALLED_TAG"), format!("{tag}\n")).map_err(|e| e.to_string())?;
         let lock = swap_lock(ctx, &rt, background);
@@ -482,20 +482,20 @@ fn install_inner(ctx: &Ctx, kind: RunnerKind, rel: &github::Release, background:
         update_prefixes(ctx, &Runtime::runner(kind));
     }
     ctx.ui(crate::jobs::UiEvent::RuntimeReady);
-    Ok(format!("{} {tag} is installed", kind.asset_name()))
+    Ok(t!("{runner} {tag} is installed", runner = kind.asset_name(), tag))
 }
 
 /// Put the runner made in `new` in place of the one in `root` (moved aside to `old` first, then removed).
 fn replace_dir(ctx: &Ctx, new: &Path, root: &Path, old: &Path) -> Result<(), String> {
     let _ = std::fs::remove_dir_all(old);
     if root.exists() {
-        std::fs::rename(root, old).map_err(|e| format!("couldn't move the old runner aside: {e}"))?;
+        std::fs::rename(root, old).map_err(|e| t!("couldn't move the old runner aside: {e}", e))?;
     }
     if let Err(e) = std::fs::rename(new, root) {
         let _ = std::fs::rename(old, root);
-        return Err(format!("couldn't put the new runner in place: {e}"));
+        return Err(t!("couldn't put the new runner in place: {e}", e));
     }
-    ctx.step("Removing the old runner");
+    ctx.step(t!("Removing the old runner"));
     let _ = std::fs::remove_dir_all(old);
     Ok(())
 }
@@ -534,8 +534,11 @@ pub fn update_prefixes(ctx: &Ctx, target: &Runtime) {
     }
     let n = todo.len();
     for (i, (prefix, rt)) in todo.into_iter().enumerate() {
-        ctx.step(format!("Updating the games' Wine prefix{} for the new Wine{}",
-                         if n > 1 { "es" } else { "" }, if n > 1 { format!(" ({} of {n})", i + 1) } else { String::new() }));
+        ctx.step(if n > 1 {
+            t!("Updating the games' Wine prefixes for the new Wine ({i} of {n})", i = i + 1, n)
+        } else {
+            t!("Updating the games' Wine prefix for the new Wine").to_string()
+        });
         ctx.progress(Some(i as f32 / n as f32));
         ctx.line(format!("Updating {}", prefix.display()));
         let overrides = if rt.has_gecko() { "winemenubuilder.exe=d;mscoree=d" } else { "winemenubuilder.exe=d;mscoree=d;mshtml=d" };
@@ -558,7 +561,7 @@ impl RunnerKind {
 pub fn remove(kind: RunnerKind) -> Result<(), String> {
     let dir = kind.dir();
     if dir.exists() {
-        std::fs::remove_dir_all(&dir).map_err(|e| format!("couldn't delete {}: {e}", dir.display()))?;
+        std::fs::remove_dir_all(&dir).map_err(|e| t!("couldn't delete {folder}: {e}", folder = dir.display(), e))?;
     }
     Ok(())
 }
@@ -568,12 +571,12 @@ pub fn remove(kind: RunnerKind) -> Result<(), String> {
 pub fn remove_old_managed(ctx: &Ctx) -> Result<String, String> {
     let old = paths::managed_runtime();
     if !old.exists() || installed_kinds().is_empty() {
-        return Ok("Nothing to remove".into());
+        return Ok(t!("Nothing to remove").into());
     }
-    ctx.step(format!("Removing the old wine-uwp copy in {}", old.display()));
+    ctx.step(t!("Removing the old wine-uwp copy in {folder}", folder = old.display()));
     crate::play::wait_until_idle(ctx);
-    std::fs::remove_dir_all(&old).map_err(|e| format!("couldn't delete {}: {e}", old.display()))?;
-    Ok("Removed the old wine-uwp copy: games run on the runner now".into())
+    std::fs::remove_dir_all(&old).map_err(|e| t!("couldn't delete {folder}: {e}", folder = old.display(), e))?;
+    Ok(t!("Removed the old wine-uwp copy: games run on the runner now").into())
 }
 
 fn lock_path() -> PathBuf {
@@ -607,7 +610,7 @@ fn swap_lock(ctx: &Ctx, rt: &Runtime, background: bool) -> UpdateLock {
         }
         drop(lock);
         if queue && !said {
-            ctx.step("Waiting for Pogue's other jobs to finish");
+            ctx.step(t!("Waiting for Pogue's other jobs to finish"));
             said = true;
         }
         std::thread::sleep(std::time::Duration::from_secs(1));
@@ -623,7 +626,7 @@ impl UpdateLock {
         let mut said = false;
         while update_in_progress().is_some() {
             if !said {
-                ctx.step("Waiting for another copy of Pogue to finish updating wine-pogue");
+                ctx.step(t!("Waiting for another copy of Pogue to finish updating wine-pogue"));
                 said = true;
             }
             std::thread::sleep(std::time::Duration::from_secs(1));

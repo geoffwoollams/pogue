@@ -68,7 +68,7 @@ pub fn collect(apps: &[App], label: &dyn Fn(&App) -> String) -> BTreeMap<String,
             }
         }
         for p in manifest::protocols(&xml) {
-            add(format!("{p}:"), "link".into());
+            add(format!("{p}:"), t!("link").into());
         }
     }
     out

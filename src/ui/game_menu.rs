@@ -11,27 +11,27 @@ use eframe::egui;
 pub fn option_checks(ui: &mut egui::Ui, opts: &mut AppOptions) {
     let mangohud = util::have("mangohud");
     let gamemode = util::have("gamemoderun");
-    super::check(ui, &mut opts.windowed, "Start in a window")
-        .on_hover_text("Games start full screen: this starts it in a window instead. Its title bar's button switches either way.");
-    super::check(ui, &mut opts.dxvk_hud, "Show the frame rate (DXVK)");
+    super::check(ui, &mut opts.windowed, t!("Start in a window"))
+        .on_hover_text(t!("Games start full screen: this starts it in a window instead. Its title bar's button switches either way."));
+    super::check(ui, &mut opts.dxvk_hud, t!("Show the frame rate (DXVK)"));
     super::pointer_choice(ui, &mut opts.pointer);
-    super::check(ui, &mut opts.offline, "Report no internet connection to the app")
-        .on_hover_text("The app is told it's offline, but can still connect");
-    super::check(ui, &mut opts.block_net, "Block all network access")
-        .on_hover_text("Nothing beyond this computer is reachable: no internet, no LAN games");
-    super::check(ui, &mut opts.block_ads, "Block ads")
-        .on_hover_text("Ad servers can't be reached, so the app's ads don't load (as when offline)");
+    super::check(ui, &mut opts.offline, t!("Report no internet connection to the app"))
+        .on_hover_text(t!("The app is told it's offline, but can still connect"));
+    super::check(ui, &mut opts.block_net, t!("Block all network access"))
+        .on_hover_text(t!("Nothing beyond this computer is reachable: no internet, no LAN games"));
+    super::check(ui, &mut opts.block_ads, t!("Block ads"))
+        .on_hover_text(t!("Ad servers can't be reached, so the app's ads don't load (as when offline)"));
     let mut phone = opts.phone.unwrap_or(opts.phone_default);
-    if super::check(ui, &mut phone, "Phone window (Windows 10 Mobile)")
-        .on_hover_text("A portrait phone-sized window whose title bar is the phone's status bar, and the app is told it runs on a \
-                        phone. On by itself for Windows Phone 8.1 and Windows 10 Mobile apps.")
+    if super::check(ui, &mut phone, t!("Phone window (Windows 10 Mobile)"))
+        .on_hover_text(t!("A portrait phone-sized window whose title bar is the phone's status bar, and the app is told it runs on a \
+                        phone. On by itself for Windows Phone 8.1 and Windows 10 Mobile apps."))
         .changed() {
         opts.phone = (phone != opts.phone_default).then_some(phone);
     }
-    ui.add_enabled(mangohud || opts.mangohud, super::Check(egui::Checkbox::new(&mut opts.mangohud, "MangoHud overlay")))
-        .on_disabled_hover_text("MangoHud isn't installed");
-    ui.add_enabled(gamemode || opts.gamemode, super::Check(egui::Checkbox::new(&mut opts.gamemode, "GameMode")))
-        .on_disabled_hover_text("GameMode (gamemoderun) isn't installed");
+    ui.add_enabled(mangohud || opts.mangohud, super::Check(egui::Checkbox::new(&mut opts.mangohud, t!("MangoHud overlay"))))
+        .on_disabled_hover_text(t!("MangoHud isn't installed"));
+    ui.add_enabled(gamemode || opts.gamemode, super::Check(egui::Checkbox::new(&mut opts.gamemode, t!("GameMode"))))
+        .on_disabled_hover_text(t!("GameMode (gamemoderun) isn't installed"));
 }
 
 impl Gui {
@@ -44,7 +44,7 @@ impl Gui {
         match opts.save(file) {
             Ok(()) => *saved = opts.clone(),
             Err(e) => {
-                let msg = format!("Couldn't save the options: {e}");
+                let msg = t!("Couldn't save the options: {error}", error = e);
                 self.banner(Level::Error, msg);
             }
         }
@@ -84,16 +84,28 @@ impl Gui {
 
         if !a.broken() {
             if self.is_running(a) {
-                if item(ui, true, "⬈  Focus") {
+                if item(ui, true, t!("⬈  Focus")) {
                     let key = a.play_key();
                     std::thread::spawn(move || play::focus(&key));
                     return true;
                 }
-                if item(ui, true, "■  Stop") {
-                    play::stop(&a.play_key());
-                    return true;
+                // a booted Windows shuts down, and is offered Force quit when it hasn't after a while
+                let key = a.play_key();
+                match play::stop_state(&key) {
+                    play::StopState::ForceQuit => {
+                        if item(ui, true, t!("■  Force quit")) {
+                            play::force_quit(&key);
+                            return true;
+                        }
+                    }
+                    state => {
+                        if item(ui, true, if state == play::StopState::ShuttingDown { t!("Shutting down…") } else { t!("■  Stop") }) {
+                            play::stop(&key);
+                            return true;
+                        }
+                    }
                 }
-            } else if item(ui, !self.starting.contains_key(&a.play_key()), "▶  Play") {
+            } else if item(ui, !self.starting.contains_key(&a.play_key()), t!("▶  Play")) {
                 self.play(a);
                 return true;
             }
@@ -101,22 +113,22 @@ impl Gui {
 
         // versions
         if a.home.is_none() && a.versions.len() > 1 && !a.broken() {
-            section(ui, "Versions");
+            section(ui, t!("Versions"));
             let running = self.is_running(a);
             for v in a.versions.iter().filter(|v| !v.active) {
-                if item(ui, v.available && !running, &format!("Switch to version {}", v.slot)) {
+                if item(ui, v.available && !running, &t!("Switch to version {version}", version = v.slot)) {
                     self.switch_version(a, &v.slot);
                     return true;
                 }
             }
             for v in a.versions.iter().filter(|v| !v.active) {
-                if item(ui, true, &format!("Remove version {}…", v.slot)) {
+                if item(ui, true, &t!("Remove version {version}…", version = v.slot)) {
                     self.dialog = Some(Dialog::RemoveVersion { app: a.clone(), slot: v.slot.clone(), saves: false });
                     return true;
                 }
             }
         }
-        if !a.broken() && a.is_uwp() && item(ui, true, "Add a version…") {
+        if !a.broken() && a.is_uwp() && item(ui, true, t!("Add a version…")) {
             self.selected = Some(a.id());
             self.dialog = Some(Dialog::AddVersionChoice);
             return true;
@@ -125,21 +137,21 @@ impl Gui {
         // options
         if a.other_source() == Some(crate::others::Source::Windows) {
             if popup {
-                ui.menu_button("Options", |ui| {
+                ui.menu_button(t!("Options"), |ui| {
                     self.win_options_ui(ui, a, false);
-                    ui.dim("More in the sidebar.");
+                    ui.dim(t!("More in the sidebar."));
                 });
             } else {
-                section(ui, "Options");
+                section(ui, t!("Options"));
                 self.win_options_ui(ui, a, false);
             }
         }
         if !a.broken() && a.is_uwp() {
-            let title = if a.slot.is_some() { format!("Options for version {}", a.slot.as_deref().unwrap_or("")) } else { "Options".into() };
+            let title = if a.slot.is_some() { t!("Options for version {version}", version = a.slot.as_deref().unwrap_or("")) } else { t!("Options").into() };
             if popup {
                 ui.menu_button(title, |ui| {
                     option_checks(ui, &mut self.options_for(a).1);
-                    ui.dim("More in the sidebar.");
+                    ui.dim(t!("More in the sidebar."));
                 });
             } else {
                 section(ui, &title);
@@ -149,45 +161,45 @@ impl Gui {
         }
 
         // folders and logs
-        section(ui, "Files");
+        section(ui, t!("Files"));
         if let Some(src) = &a.source {
-            if item(ui, true, "Open the game's files") {
+            if item(ui, true, t!("Open the game's files")) {
                 util::open_path(src);
                 return true;
             }
         }
-        if a.is_uwp() && item(ui, true, "Open the saves folder") {
+        if a.is_uwp() && item(ui, true, t!("Open the saves folder")) {
             let _ = std::fs::create_dir_all(&a.data_dir);
             util::open_path(&a.data_dir);
             return true;
         }
         if let Some((log, crash)) = self.latest_log(a) {
-            if item(ui, true, "View the last log") {
+            if item(ui, true, t!("View the last log")) {
                 util::open_path(&log);
                 return true;
             }
             if let Some(c) = crash {
-                if item(ui, true, "View the crash backtrace") {
+                if item(ui, true, t!("View the crash backtrace")) {
                     util::open_path(&c);
                     return true;
                 }
             }
-            if item(ui, true, "Copy a problem report") {
+            if item(ui, true, t!("Copy a problem report")) {
                 ui.ctx().copy_text(self.problem_report(a, &log));
-                self.banner(Level::Info, "The problem report is on the clipboard.");
+                self.banner(Level::Info, t!("The problem report is on the clipboard."));
                 return true;
             }
-            if item(ui, true, "Submit the last log to the developer…") {
+            if item(ui, true, t!("Submit the last log to the developer…")) {
                 self.dialog = Some(Dialog::SubmitLog { app: a.clone(), log, note: String::new() });
                 return true;
             }
         }
         if !self.missing_frameworks(a).is_empty() {
-            if item(ui, true, "Import missing frameworks from a file…") {
+            if item(ui, true, t!("Import missing frameworks from a file…")) {
                 self.pick(Pick::FrameworkFile(a.name.clone()));
                 return true;
             }
-            if item(ui, true, "Import missing frameworks from a folder…") {
+            if item(ui, true, t!("Import missing frameworks from a folder…")) {
                 self.pick(Pick::FrameworkFolder(a.name.clone()));
                 return true;
             }
@@ -195,14 +207,14 @@ impl Gui {
 
         // launchers
         if !a.broken() {
-            section(ui, "Launchers");
+            section(ui, t!("Launchers"));
             if a.home.is_none() {
                 let has = a.launcher.is_some();
                 let text = match (a.is_uwp(), has) {
-                    (true, true) => "Remove the menu and desktop launcher",
-                    (true, false) => "Add a menu and desktop launcher",
-                    (false, true) => "Remove the menu launcher",
-                    (false, false) => "Add a menu launcher",
+                    (true, true) => t!("Remove the menu and desktop launcher"),
+                    (true, false) => t!("Add a menu and desktop launcher"),
+                    (false, true) => t!("Remove the menu launcher"),
+                    (false, false) => t!("Add a menu launcher"),
                 };
                 if item(ui, true, text) {
                     self.set_launcher(a, !has);
@@ -211,7 +223,7 @@ impl Gui {
             }
             if steam::available() && a.other_source() != Some(crate::others::Source::Steam) {
                 let in_steam = self.steam_state(a);
-                if item(ui, true, if in_steam { "Remove from Steam" } else { "Add to Steam" }) {
+                if item(ui, true, if in_steam { t!("Remove from Steam") } else { t!("Add to Steam") }) {
                     self.toggle_steam(a);
                     return true;
                 }
@@ -219,39 +231,39 @@ impl Gui {
         }
 
         // the rest
-        section(ui, "Manage");
-        if item(ui, true, "Rename…") {
+        section(ui, t!("Manage"));
+        if item(ui, true, t!("Rename…")) {
             self.dialog = Some(Dialog::Rename { name: a.name.clone(), text: self.title_of(a) });
             return true;
         }
         if let Some((label, cmd)) = a.other.as_ref().and_then(|g| g.open_launcher.clone().map(|c| (g.source.label(), c))) {
-            if item(ui, true, &format!("Open in {label}")) {
+            if item(ui, true, &t!("Open in {launcher}", launcher = label)) {
                 if let Err(e) = crate::others::spawn_detached(&cmd) {
                     self.banner(Level::Warning, e);
                 }
                 return true;
             }
         }
-        if !a.broken() && a.is_uwp() && item(ui, !self.is_running(a), "Export as standalone…") {
+        if !a.broken() && a.is_uwp() && item(ui, !self.is_running(a), t!("Export as standalone…")) {
             let block_net = self.options_for(a).2.block_net;
             self.dialog = Some(Dialog::Export { app: a.clone(), saves: true, block_net });
             return true;
         }
-        if crate::bundle::can_bundle(a) && item(ui, !self.is_running(a), "Export as a .pogue bundle…") {
+        if crate::bundle::can_bundle(a) && item(ui, !self.is_running(a), t!("Export as a .pogue bundle…")) {
             self.ask_bundle_file(vec![a.id()]);
             return true;
         }
-        if !a.broken() && a.is_uwp() && a.source.is_some() && item(ui, true, "Export to .appx…") {
+        if !a.broken() && a.is_uwp() && a.source.is_some() && item(ui, true, t!("Export to .appx…")) {
             self.dialog = Some(super::dialogs::export_appx(a));
             return true;
         }
         let hidden = self.settings.hidden.contains(&a.id());
-        if item(ui, true, if hidden { "Show in the library" } else { "Hide from the library" }) {
+        if item(ui, true, if hidden { t!("Show in the library") } else { t!("Hide from the library") }) {
             if hidden { self.settings.hidden.retain(|n| n != &a.id()) } else { self.settings.hidden.push(a.id()) }
             self.settings.save();
             return true;
         }
-        if item(ui, true, if a.other_source() == Some(crate::others::Source::Windows) { "Remove…" } else { "Uninstall…" }) {
+        if item(ui, true, if a.other_source() == Some(crate::others::Source::Windows) { t!("Remove…") } else { t!("Uninstall…") }) {
             self.dialog = Some(super::dialogs::uninstall(self, a));
             return true;
         }
