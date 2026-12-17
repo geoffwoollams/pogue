@@ -1106,6 +1106,10 @@ pub fn add(ctx: &Ctx, rt: &Runtime, g: &WinGame, launcher: bool) -> Result<Strin
     }
     // a game knownapps.json knows: its name, options and pictures
     let mut g = g.clone();
+    // a screen saver started with no arguments only shows its settings: /s shows the saver itself
+    if g.args.is_empty() && g.exe.extension().is_some_and(|e| e.eq_ignore_ascii_case("scr")) {
+        g.args = "/s".into();
+    }
     let known_before = g.known.as_ref().map(|k| k.id.clone());
     crate::knownapps::update_game(&crate::knownapps::load(), &mut g);
     if g.known.as_ref().is_some_and(|k| known_before.as_ref() != Some(&k.id)) {
