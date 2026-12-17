@@ -6350,8 +6350,8 @@ msgstr "此 wine-pogue（{version}）还不能启动 {windows}：请更新 wine-
 msgid "Setup asks for its disks one by one: they're all in drive A: already, so press C each time. Choose a hard disk (H), Microsoft Mouse (2) and EGA with more than 64K (6), keep its other answers, and skip the printer (N). Windows starts when it has finished."
 msgstr "安装程序会逐张索要安装盘：它们都已在 A: 驱动器中，所以每次按 C 即可。请选择硬盘（H）、Microsoft Mouse（2）和超过 64K 的 EGA（6），其他问题保留默认答案，并跳过打印机（N）。安装完成后 Windows 会启动。"
 
-msgid "Setup asks a few questions: keep the answers it suggests, choose COMPAQ 80386-Based Personal Computers and compatibles if it asks which computer you have, and skip the printer (C). Windows starts when it has finished. Windows/386 runs here as Windows 2 in real mode: its 386 mode needs MS-DOS itself."
-msgstr "安装程序会问几个问题：保留它建议的答案；如果它问你用的是哪种电脑，请选择“COMPAQ 80386-Based Personal Computers and compatibles”；并跳过打印机（C）。安装完成后 Windows 会启动。Windows/386 在这里以实模式下的 Windows 2 运行：它的 386 模式需要真正的 MS-DOS。"
+msgid "Setup asks a few questions: keep the answers it suggests, choose COMPAQ 80386-Based Personal Computers and compatibles if it asks which computer you have, and skip the printer (C). Windows starts when it has finished. Windows/386 starts in real mode: for its 386 mode, choose an MS-DOS 3.1 to 4.01 boot disk in its Options once it's installed."
+msgstr "安装程序会问几个问题：保留它建议的答案；如果它问你用的是哪种电脑，请选择“COMPAQ 80386-Based Personal Computers and compatibles”；并跳过打印机（C）。安装完成后 Windows 会启动。Windows/386 以实模式启动：要使用它的 386 模式，请在安装后到它的选项中选择一张 MS-DOS 3.1 至 4.01 的启动盘。"
 
 msgid "Click in its window to use the mouse; Ctrl+F10 lets it go."
 msgstr "在它的窗口中点击即可使用鼠标；按 Ctrl+F10 释放鼠标。"
@@ -6367,3 +6367,54 @@ msgstr "Windows 2.x"
 
 msgid "After its first restart, {windows}'s setup still shows a few pages: User Information and Product Key, both filled in already (choose Next), and its License Agreement (choose I accept)."
 msgstr "第一次重启后，{windows} 的安装程序仍会显示几个页面：已填好的“User Information”和“Product Key”（选择“Next”），以及它的许可协议（License Agreement：选择“I accept”）。"
+
+msgid "Choose an MS-DOS 3.1 to 4.01 boot floppy image"
+msgstr "选择 MS-DOS 3.1 至 4.01 的启动软盘镜像"
+
+msgid "Choose another MS-DOS disk…"
+msgstr "选择其他 MS-DOS 磁盘…"
+
+msgid "Floppy images"
+msgstr "软盘镜像"
+
+msgid "It starts in real mode. Its 386 mode needs MS-DOS 3.1 to 4.01: tick Run in 386 mode and choose an MS-DOS boot floppy image (its first disk)."
+msgstr "它以实模式启动。它的 386 模式需要 MS-DOS 3.1 至 4.01：勾选“以 386 模式运行”，然后选择一个 MS-DOS 启动软盘镜像（第一张盘）。"
+
+msgid "It starts on MS-DOS {version} ({file}). What Windows changes on its hard disk is copied back into the C: folder when it ends."
+msgstr "它在 MS-DOS {version}（{file}）上启动。Windows 对其硬盘所做的更改会在结束时复制回 C: 文件夹。"
+
+msgid "Its C: folder doesn't fit on MS-DOS's hard disk"
+msgstr "它的 C: 文件夹放不进 MS-DOS 的硬盘"
+
+msgid "Its C: folder has more files and folders at its top than MS-DOS takes (512 at most)"
+msgstr "它的 C: 文件夹顶层的文件和文件夹超出了 MS-DOS 能容纳的数量（最多 512 个）"
+
+msgid "MS-DOS {version} can't start Windows/386 in 386 mode: it needs MS-DOS 3.1 to 4.01"
+msgstr "MS-DOS {version} 无法以 386 模式启动 Windows/386：需要 MS-DOS 3.1 至 4.01"
+
+msgid "Pogue can't tell which MS-DOS is on {file}"
+msgstr "Pogue 无法判断 {file} 上是哪个版本的 MS-DOS"
+
+msgid "Run in 386 mode"
+msgstr "以 386 模式运行"
+
+msgid "This is Windows/386: it starts in real mode. For its 386 mode, choose an MS-DOS 3.1 to 4.01 boot disk in its Options once it's added."
+msgstr "这是 Windows/386：它以实模式启动。要使用它的 386 模式，请在添加后到它的选项中选择一张 MS-DOS 3.1 至 4.01 的启动盘。"
+
+msgid "What Windows changed in its last run couldn't be copied back into its C: folder: {e}"
+msgstr "Windows 上次运行时所做的更改无法复制回它的 C: 文件夹：{e}"
+
+msgid "Windows/386's own 386 mode, with more memory and DOS programs in windows of their own. It needs MS-DOS 3.1 to 4.01, which Pogue boots from a hard disk it makes from the C: folder each time."
+msgstr "Windows/386 自己的 386 模式：内存更多，DOS 程序可在各自的窗口中运行。它需要 MS-DOS 3.1 至 4.01，Pogue 每次都会用 C: 文件夹制作一个硬盘，并从中启动它。"
+
+msgid "{file} couldn't be read from {image}"
+msgstr "无法从 {image} 读取 {file}"
+
+msgid "{file} isn't a hard disk image Pogue can read"
+msgstr "{file} 不是 Pogue 能读取的硬盘镜像"
+
+msgid "{file} isn't an MS-DOS boot disk: it has no IO.SYS, MSDOS.SYS and COMMAND.COM"
+msgstr "{file} 不是 MS-DOS 启动盘：其中没有 IO.SYS、MSDOS.SYS 和 COMMAND.COM"
+
+msgid "{title} starts in 386 mode now, on MS-DOS {version}."
+msgstr "{title} 现在以 386 模式在 MS-DOS {version} 上启动。"

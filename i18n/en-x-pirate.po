@@ -6387,8 +6387,8 @@ msgstr "This wine-pogue ({version}) can't boot {windows} yet: update wine-pogue 
 msgid "Setup asks for its disks one by one: they're all in drive A: already, so press C each time. Choose a hard disk (H), Microsoft Mouse (2) and EGA with more than 64K (6), keep its other answers, and skip the printer (N). Windows starts when it has finished."
 msgstr "Setup asks fer its disks one by one: they be all in drive A: already, so press C each time. Choose a hard disk (H), Microsoft Mouse (2) an' EGA with more than 64K (6), keep its other answers, an' skip the printer (N). Windows starts when it be done."
 
-msgid "Setup asks a few questions: keep the answers it suggests, choose COMPAQ 80386-Based Personal Computers and compatibles if it asks which computer you have, and skip the printer (C). Windows starts when it has finished. Windows/386 runs here as Windows 2 in real mode: its 386 mode needs MS-DOS itself."
-msgstr "Setup asks a few questions: keep the answers it be suggestin', choose COMPAQ 80386-Based Personal Computers and compatibles if it asks which computer ye have, an' skip the printer (C). Windows starts when it be done. Windows/386 sails here as Windows 2 in real mode: its 386 mode needs MS-DOS itself."
+msgid "Setup asks a few questions: keep the answers it suggests, choose COMPAQ 80386-Based Personal Computers and compatibles if it asks which computer you have, and skip the printer (C). Windows starts when it has finished. Windows/386 starts in real mode: for its 386 mode, choose an MS-DOS 3.1 to 4.01 boot disk in its Options once it's installed."
+msgstr "Setup asks a few questions: keep the answers it be suggestin', choose COMPAQ 80386-Based Personal Computers and compatibles if it asks which computer ye have, an' skip the printer (C). Windows starts when it be done. Windows/386 sets sail in real mode: fer its 386 mode, choose an MS-DOS 3.1 to 4.01 boot disk in its Options once it be installed."
 
 msgid "Click in its window to use the mouse; Ctrl+F10 lets it go."
 msgstr "Click in its window t' use the mouse; Ctrl+F10 lets it go."
@@ -6404,3 +6404,54 @@ msgstr "Windows 2.x"
 
 msgid "After its first restart, {windows}'s setup still shows a few pages: User Information and Product Key, both filled in already (choose Next), and its License Agreement (choose I accept)."
 msgstr "After its first restart, {windows}'s setup still shows a few pages: User Information an' Product Key, both filled in already (choose Next), an' its License Agreement (choose I accept)."
+
+msgid "Choose an MS-DOS 3.1 to 4.01 boot floppy image"
+msgstr "Choose an MS-DOS 3.1 to 4.01 boot floppy image, matey"
+
+msgid "Choose another MS-DOS disk…"
+msgstr "Choose another MS-DOS disk…"
+
+msgid "Floppy images"
+msgstr "Floppy images"
+
+msgid "It starts in real mode. Its 386 mode needs MS-DOS 3.1 to 4.01: tick Run in 386 mode and choose an MS-DOS boot floppy image (its first disk)."
+msgstr "It sets sail in real mode. Its 386 mode needs MS-DOS 3.1 to 4.01: tick Sail in 386 mode an' choose an MS-DOS boot floppy image (its first disk)."
+
+msgid "It starts on MS-DOS {version} ({file}). What Windows changes on its hard disk is copied back into the C: folder when it ends."
+msgstr "It sets sail on MS-DOS {version} ({file}). Whatever Windows changes on its hard disk be copied back into the C: folder when it be done."
+
+msgid "Its C: folder doesn't fit on MS-DOS's hard disk"
+msgstr "Its C: folder won't fit in MS-DOS's hard disk hold"
+
+msgid "Its C: folder has more files and folders at its top than MS-DOS takes (512 at most)"
+msgstr "Its C: folder has more files an' folders up top than MS-DOS can stow (512 at most)"
+
+msgid "MS-DOS {version} can't start Windows/386 in 386 mode: it needs MS-DOS 3.1 to 4.01"
+msgstr "MS-DOS {version} can't launch Windows/386 in 386 mode: it needs MS-DOS 3.1 to 4.01, arr"
+
+msgid "Pogue can't tell which MS-DOS is on {file}"
+msgstr "Pogue can't make out which MS-DOS be on {file}"
+
+msgid "Run in 386 mode"
+msgstr "Sail in 386 mode"
+
+msgid "This is Windows/386: it starts in real mode. For its 386 mode, choose an MS-DOS 3.1 to 4.01 boot disk in its Options once it's added."
+msgstr "This be Windows/386: it sets sail in real mode. Fer its 386 mode, choose an MS-DOS 3.1 to 4.01 boot disk in its Options once it be added."
+
+msgid "What Windows changed in its last run couldn't be copied back into its C: folder: {e}"
+msgstr "What Windows changed on its last voyage couldn't be copied back into its C: folder: {e}"
+
+msgid "Windows/386's own 386 mode, with more memory and DOS programs in windows of their own. It needs MS-DOS 3.1 to 4.01, which Pogue boots from a hard disk it makes from the C: folder each time."
+msgstr "Windows/386's own 386 mode, with more memory an' DOS programs in windows o' their own. It needs MS-DOS 3.1 to 4.01, which Pogue boots from a hard disk it builds from the C: folder every voyage."
+
+msgid "{file} couldn't be read from {image}"
+msgstr "{file} couldn't be read from {image}, arr"
+
+msgid "{file} isn't a hard disk image Pogue can read"
+msgstr "{file} ain't a hard disk image Pogue can read"
+
+msgid "{file} isn't an MS-DOS boot disk: it has no IO.SYS, MSDOS.SYS and COMMAND.COM"
+msgstr "{file} ain't an MS-DOS boot disk: it has no IO.SYS, MSDOS.SYS an' COMMAND.COM"
+
+msgid "{title} starts in 386 mode now, on MS-DOS {version}."
+msgstr "{title} sets sail in 386 mode now, on MS-DOS {version}."

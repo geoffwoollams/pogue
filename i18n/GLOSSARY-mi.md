@@ -312,6 +312,10 @@ One convention, the one Māori software (MS, G) uses:
 
 | printer | pūreretā | — | TA/TTW "pūreretā" printer (computer). |
 | real mode (Windows 2) | aratau tūturu (real mode) | — | own: MS (MT) mode → aratau + TA tūturu real, genuine; the English kept in brackets, as the player sees it in old manuals. **[check]** |
+| 386 mode (Windows/386) | aratau 386 | — | own: MS (MT) mode → aratau, as real mode. Checkbox "Run in 386 mode" → "Whakahaere i te aratau 386" (run = whakahaere, bare verb as the checkbox rule; "rere" is not used for programs in the file). **[check]** |
+| boot disk / boot floppy (MS-DOS) | kōpae hei whakarewa i a MS-DOS; atahanga kōpae ngohengohe hei whakarewa i a MS-DOS | kōpae whakarewa | own: a disk to launch MS-DOS with, as boot = whakarewa (row above); no attested term. **[check]** |
+| top level of a folder (root) | te taumata tuatahi o te kōpaki | kōpaki pūtake | own: TA "taumata" level + tuatahi first; "pūtake" is kept for the file's "pūtake anga" (framework root). **[check]** |
+| copy back (changes, into the C: folder) | whakahoki (whakahokia) ki te kōpaki C: | tārua anō | TA "whakahoki" to return, give back; "tārua anō" reads as "copy again". |
 | release (the mouse) | tuku (mā Ctrl+F10 e tuku te kiore) | — | TA "tuku" let go, release. |
 | setup disks (Windows') | kōpae tāuta | — | own: installation disks. Windows' Setup program and its English choices (Express Setup, Return to MS-DOS, Reboot) are kept in English, as the player sees them. |
 | product key | kī hua | — | own: TA "hua" product + "kī" as in the file's "kī rēhita" (registry key); not pātuhi, which is a keyboard key. **[check]** |

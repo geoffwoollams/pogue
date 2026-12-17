@@ -1266,11 +1266,33 @@ fn run_os(rt: &Runtime, g: &WinGame, key: &str, session: play::Session) -> play:
         return fail(session, t!("{title} boots from a hard disk image only", title = g.title));
     }
     let (log, file) = play::new_log(key);
+    let note = |lines: &[String]| {
+        use std::io::Write;
+        if let Ok(mut f) = std::fs::OpenOptions::new().append(true).open(&log) {
+            for l in lines {
+                let _ = writeln!(f, "pogue: {l}");
+            }
+        }
+    };
+    // Windows/386 in 386 mode: MS-DOS and its folder on a hard disk image made now, copied back when it ends
+    let dos386 = match os.dos.as_ref().filter(|_| crate::dosboot::is_win386(os)) {
+        Some(dos) => match crate::dosboot::prepare(&g.id, os, dos) {
+            Ok((image, lines)) => {
+                note(&lines);
+                Some(image)
+            }
+            Err(e) => return session.failed(1, e, Some(log)),
+        },
+        None => None,
+    };
     let stop = stop_file(key);
     let _ = std::fs::remove_file(&stop);
     let mut cmd = wine_command(rt, &g.prefix);
     cmd.envs(crate::play::overlay_env(&g.title, Some(&g.icon())));
     cmd.envs(os.env(version));
+    if let Some(image) = &dos386 {
+        cmd.env("WINEDOSBOX_BOOT_DISK", image);
+    }
     cmd.env("WINEDOSBOX_STOP_FILE", &stop);
     if g.dos.shader.trim().is_empty() {
         cmd.env("WINEDOSBOX_SHADER", OS_SHADER);
@@ -1331,6 +1353,13 @@ fn run_os(rt: &Runtime, g: &WinGame, key: &str, session: play::Session) -> play:
     };
     let _ = std::fs::remove_file(&stop);
     let stopped = asked > 0;
+    if let Some(image) = &dos386 {
+        match crate::dosboot::sync_back(image, &os.disk) {
+            Ok(done) => note(&done.into_iter().map(|d| format!("copied back: {d}")).collect::<Vec<_>>()),
+            // kept: copied back before its next start
+            Err(e) => note(&[format!("couldn't copy back what Windows changed (tried again at its next start): {e}")]),
+        }
+    }
     if installing {
         // installed now: tuned, with its drivers (written to its log)
         if let Some(mut fresh) = load(&g.id) {

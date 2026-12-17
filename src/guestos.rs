@@ -4,7 +4,8 @@
 //! keys; Force quit is offered when it doesn't (play.rs, winevdm's dosbox_window.c).
 //!
 //! Windows 1.x and 2.x run in real mode on DOSBox-X's DOS (Windows/386's 386 mode needs MS-DOS itself: its WIN86.COM,
-//! its real mode Windows, starts instead).
+//! its real mode Windows, starts instead, unless the player gave it an MS-DOS 3.1 to 4.01 boot disk: then it boots
+//! that MS-DOS from a hard disk image made from its folder each time, dosboot.rs).
 //!
 //! Windows 9x runs from a disk image only: DOSBox-X can boot a folder as a FAT disk, but keeps what Windows writes to
 //! it in memory, lost when it ends.
@@ -121,6 +122,9 @@ pub struct OsSettings {
     /// Tuned for Pogue (guestsetup::tune): not offered again.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub tuned: bool,
+    /// Windows/386 in its 386 mode: the MS-DOS it boots (dosboot.rs). None for its real mode.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dos: Option<crate::dosboot::DosBoot>,
 }
 
 /// The CPU speeds offered (WINEDOSBOX_CYCLES, the DOS games' `cycles`): empty for as fast as the computer goes;

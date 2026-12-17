@@ -6387,8 +6387,8 @@ msgstr "Questo wine-pogue ({version}) non può ancora avviare {windows}: aggiorn
 msgid "Setup asks for its disks one by one: they're all in drive A: already, so press C each time. Choose a hard disk (H), Microsoft Mouse (2) and EGA with more than 64K (6), keep its other answers, and skip the printer (N). Windows starts when it has finished."
 msgstr "Il programma di installazione chiede i suoi dischetti uno alla volta: sono già tutti nell'unità A:, quindi premi C ogni volta. Scegli il disco rigido (H), Microsoft Mouse (2) ed EGA con più di 64K (6), lascia le altre risposte e salta la stampante (N). Windows si avvia al termine."
 
-msgid "Setup asks a few questions: keep the answers it suggests, choose COMPAQ 80386-Based Personal Computers and compatibles if it asks which computer you have, and skip the printer (C). Windows starts when it has finished. Windows/386 runs here as Windows 2 in real mode: its 386 mode needs MS-DOS itself."
-msgstr "Il programma di installazione fa alcune domande: lascia le risposte che propone, scegli COMPAQ 80386-Based Personal Computers and compatibles se chiede quale computer hai e salta la stampante (C). Windows si avvia al termine. Windows/386 qui funziona come Windows 2 in modalità reale: la sua modalità 386 richiede il vero MS-DOS."
+msgid "Setup asks a few questions: keep the answers it suggests, choose COMPAQ 80386-Based Personal Computers and compatibles if it asks which computer you have, and skip the printer (C). Windows starts when it has finished. Windows/386 starts in real mode: for its 386 mode, choose an MS-DOS 3.1 to 4.01 boot disk in its Options once it's installed."
+msgstr "Il programma di installazione fa alcune domande: lascia le risposte che propone, scegli COMPAQ 80386-Based Personal Computers and compatibles se chiede quale computer hai e salta la stampante (C). Windows si avvia al termine. Windows/386 si avvia in modalità reale: per la sua modalità 386, scegli un disco di avvio di MS-DOS da 3.1 a 4.01 nelle sue Opzioni una volta installato."
 
 msgid "Click in its window to use the mouse; Ctrl+F10 lets it go."
 msgstr "Fai clic nella sua finestra per usare il mouse; Ctrl+F10 lo rilascia."
@@ -6404,3 +6404,54 @@ msgstr "Windows 2.x"
 
 msgid "After its first restart, {windows}'s setup still shows a few pages: User Information and Product Key, both filled in already (choose Next), and its License Agreement (choose I accept)."
 msgstr "Dopo il primo riavvio, l'installazione di {windows} mostra ancora alcune pagine: User Information e Product Key, entrambe già compilate (scegli Next), e il suo contratto di licenza (License Agreement: scegli I accept)."
+
+msgid "Choose an MS-DOS 3.1 to 4.01 boot floppy image"
+msgstr "Scegli l'immagine di un dischetto di avvio di MS-DOS da 3.1 a 4.01"
+
+msgid "Choose another MS-DOS disk…"
+msgstr "Scegli un altro disco di MS-DOS…"
+
+msgid "Floppy images"
+msgstr "Immagini di dischetto"
+
+msgid "It starts in real mode. Its 386 mode needs MS-DOS 3.1 to 4.01: tick Run in 386 mode and choose an MS-DOS boot floppy image (its first disk)."
+msgstr "Si avvia in modalità reale. La sua modalità 386 richiede MS-DOS da 3.1 a 4.01: spunta Avvia in modalità 386 e scegli l'immagine di un dischetto di avvio di MS-DOS (il suo primo disco)."
+
+msgid "It starts on MS-DOS {version} ({file}). What Windows changes on its hard disk is copied back into the C: folder when it ends."
+msgstr "Si avvia con MS-DOS {version} ({file}). Ciò che Windows modifica sul suo disco rigido viene ricopiato nella cartella C: quando termina."
+
+msgid "Its C: folder doesn't fit on MS-DOS's hard disk"
+msgstr "La sua cartella C: non entra nel disco rigido di MS-DOS"
+
+msgid "Its C: folder has more files and folders at its top than MS-DOS takes (512 at most)"
+msgstr "La sua cartella C: ha al primo livello più file e cartelle di quanti MS-DOS ne accetti (512 al massimo)"
+
+msgid "MS-DOS {version} can't start Windows/386 in 386 mode: it needs MS-DOS 3.1 to 4.01"
+msgstr "MS-DOS {version} non può avviare Windows/386 in modalità 386: serve MS-DOS da 3.1 a 4.01"
+
+msgid "Pogue can't tell which MS-DOS is on {file}"
+msgstr "Pogue non riesce a capire quale MS-DOS c'è in {file}"
+
+msgid "Run in 386 mode"
+msgstr "Avvia in modalità 386"
+
+msgid "This is Windows/386: it starts in real mode. For its 386 mode, choose an MS-DOS 3.1 to 4.01 boot disk in its Options once it's added."
+msgstr "Questo è Windows/386: si avvia in modalità reale. Per la sua modalità 386, scegli un disco di avvio di MS-DOS da 3.1 a 4.01 nelle sue Opzioni una volta aggiunto."
+
+msgid "What Windows changed in its last run couldn't be copied back into its C: folder: {e}"
+msgstr "Non è stato possibile ricopiare nella sua cartella C: ciò che Windows ha modificato nell'ultima sessione: {e}"
+
+msgid "Windows/386's own 386 mode, with more memory and DOS programs in windows of their own. It needs MS-DOS 3.1 to 4.01, which Pogue boots from a hard disk it makes from the C: folder each time."
+msgstr "La modalità 386 propria di Windows/386, con più memoria e programmi DOS in finestre proprie. Richiede MS-DOS da 3.1 a 4.01, che Pogue avvia ogni volta da un disco rigido creato dalla cartella C:."
+
+msgid "{file} couldn't be read from {image}"
+msgstr "Impossibile leggere {file} da {image}"
+
+msgid "{file} isn't a hard disk image Pogue can read"
+msgstr "{file} non è un'immagine di disco rigido che Pogue sa leggere"
+
+msgid "{file} isn't an MS-DOS boot disk: it has no IO.SYS, MSDOS.SYS and COMMAND.COM"
+msgstr "{file} non è un disco di avvio di MS-DOS: mancano IO.SYS, MSDOS.SYS e COMMAND.COM"
+
+msgid "{title} starts in 386 mode now, on MS-DOS {version}."
+msgstr "{title} ora si avvia in modalità 386, con MS-DOS {version}."

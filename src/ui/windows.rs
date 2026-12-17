@@ -542,8 +542,8 @@ impl Gui {
                         each time. Choose a hard disk (H), Microsoft Mouse (2) and EGA with more than 64K (6), keep its other answers, and \
                         skip the printer (N). Windows starts when it has finished."),
                     crate::guestos::OsVersion::Win2 => t!("Setup asks a few questions: keep the answers it suggests, choose COMPAQ 80386-Based Personal Computers and compatibles if it asks which \
-                        computer you have, and skip the printer (C). Windows starts when it has finished. Windows/386 runs here as Windows 2 \
-                        in real mode: its 386 mode needs MS-DOS itself."),
+                        computer you have, and skip the printer (C). Windows starts when it has finished. Windows/386 starts in real mode: for \
+                        its 386 mode, choose an MS-DOS 3.1 to 4.01 boot disk in its Options once it's installed."),
                     crate::guestos::OsVersion::Win31 => t!("Setup runs by itself, without questions, then Windows starts as it will each time."),
                     _ => t!("Setup asks a few questions: Enter takes what it suggests, except on Set Up Applications, where you click OK. \
                         When it has finished, choose Reboot; Windows then starts as it will each time."),
@@ -676,6 +676,12 @@ impl Gui {
             t!("A whole {version} installation, on this hard disk image: it boots in DOSBox-X as a PC of its own, with an S3 \
                 graphics card, a Sound Blaster 16 and {memory} MB of memory. Windows writes to the image as it runs.", version, memory)
         });
+        // Windows/386: its 386 mode once an MS-DOS boot disk is chosen (dosboot.rs)
+        if found.version == crate::guestos::OsVersion::Win2 && found.disk.is_dir()
+            && crate::guestos::Folder(found.disk.clone()).resolve(&[&found.windir, "WIN386.EXE"]).is_some() {
+            ui.dim(t!("This is Windows/386: it starts in real mode. For its 386 mode, choose an MS-DOS 3.1 to 4.01 boot disk in \
+                its Options once it's added."));
+        }
         ui.horizontal(|ui| {
             ui.label(t!("Name"));
             let r = ui.add(egui::TextEdit::singleline(title).desired_width(360.0).roomy());
@@ -740,6 +746,7 @@ impl Gui {
         let before = g.clone();
         let width = (ui.available_width() - 8.0).clamp(120.0, 260.0);
         let (choose_cd, mut choose_icon, mut reset_icon) = (std::cell::Cell::new(false), false, false);
+        let mut choose_dos = false;
         {
             let os = g.os.get_or_insert_with(Default::default);
             let (default_memory, max_memory) = version.memory();
@@ -766,6 +773,35 @@ impl Gui {
                     }
                 }
             });
+            ui.add_space(4.0);
+        }
+        // Windows/386: its 386 mode on a real MS-DOS the player gives (dosboot.rs)
+        if g.os.as_ref().is_some_and(crate::dosboot::is_win386) {
+            let os = g.os.get_or_insert_with(Default::default);
+            let mut on = os.dos.is_some();
+            if super::check(ui, &mut on, t!("Run in 386 mode")).on_hover_text(t!("Windows/386's own 386 mode, with more memory \
+                and DOS programs in windows of their own. It needs MS-DOS 3.1 to 4.01, which Pogue boots from a hard disk it \
+                makes from the C: folder each time.")).changed() {
+                if on {
+                    choose_dos = true;
+                } else {
+                    os.dos = None;
+                }
+            }
+            match &os.dos {
+                Some(d) => {
+                    let file = d.disk.file_name().unwrap_or_default().to_string_lossy().to_string();
+                    ui.dim(t!("It starts on MS-DOS {version} ({file}). What Windows changes on its hard disk is copied back \
+                        into the C: folder when it ends.", version = d.version, file));
+                    if ui.button(t!("Choose another MS-DOS disk…")).clicked() {
+                        choose_dos = true;
+                    }
+                }
+                None => {
+                    ui.dim(t!("It starts in real mode. Its 386 mode needs MS-DOS 3.1 to 4.01: tick Run in 386 mode and choose \
+                        an MS-DOS boot floppy image (its first disk)."));
+                }
+            }
             ui.add_space(4.0);
         }
         // Windows 1.x and 2.x: a standard VGA (their EGA and VGA drivers), no sound card driver
@@ -860,6 +896,9 @@ impl Gui {
         }
         if choose_icon {
             self.pick(Pick::WinIcon(id.to_string()));
+        }
+        if choose_dos {
+            self.pick(Pick::OsDosDisk(id.to_string()));
         }
         if reset_icon {
             let mut g = g.clone();

@@ -6350,8 +6350,8 @@ msgstr "この wine-pogue（{version}）はまだ {windows} を起動できま�
 msgid "Setup asks for its disks one by one: they're all in drive A: already, so press C each time. Choose a hard disk (H), Microsoft Mouse (2) and EGA with more than 64K (6), keep its other answers, and skip the printer (N). Windows starts when it has finished."
 msgstr "セットアップがディスクを 1 枚ずつ求めてきますが、すべてすでに A: ドライブに入っているので、毎回 C を押してください。ハードディスク（H）、Microsoft Mouse（2）、64K を超える EGA（6）を選び、ほかの回答はそのままにして、プリンターは省略します（N）。完了すると Windows が起動します。"
 
-msgid "Setup asks a few questions: keep the answers it suggests, choose COMPAQ 80386-Based Personal Computers and compatibles if it asks which computer you have, and skip the printer (C). Windows starts when it has finished. Windows/386 runs here as Windows 2 in real mode: its 386 mode needs MS-DOS itself."
-msgstr "セットアップでいくつか質問されます。提案された回答はそのままにし、コンピューターの種類を聞かれたら「COMPAQ 80386-Based Personal Computers and compatibles」を選び、プリンターは省略します（C）。完了すると Windows が起動します。Windows/386 はここでは実モードの Windows 2 として動きます。386 モードには本物の MS-DOS が必要です。"
+msgid "Setup asks a few questions: keep the answers it suggests, choose COMPAQ 80386-Based Personal Computers and compatibles if it asks which computer you have, and skip the printer (C). Windows starts when it has finished. Windows/386 starts in real mode: for its 386 mode, choose an MS-DOS 3.1 to 4.01 boot disk in its Options once it's installed."
+msgstr "セットアップでいくつか質問されます。提案された回答はそのままにし、コンピューターの種類を聞かれたら「COMPAQ 80386-Based Personal Computers and compatibles」を選び、プリンターは省略します（C）。完了すると Windows が起動します。Windows/386 は実モードで起動します。386 モードを使うには、インストール後にそのオプションで MS-DOS 3.1～4.01 の起動ディスクを選んでください。"
 
 msgid "Click in its window to use the mouse; Ctrl+F10 lets it go."
 msgstr "マウスを使うにはウィンドウ内をクリックします。Ctrl+F10 で解放されます。"
@@ -6367,3 +6367,54 @@ msgstr "Windows 2.x"
 
 msgid "After its first restart, {windows}'s setup still shows a few pages: User Information and Product Key, both filled in already (choose Next), and its License Agreement (choose I accept)."
 msgstr "{windows} のセットアップは最初の再起動のあと、まだいくつかのページを表示します。「User Information」と「Product Key」（どちらも入力済みなので「Next」を選びます）、そして使用許諾契約（License Agreement。「I accept」を選びます）です。"
+
+msgid "Choose an MS-DOS 3.1 to 4.01 boot floppy image"
+msgstr "MS-DOS 3.1～4.01 の起動フロッピーディスクイメージを選択"
+
+msgid "Choose another MS-DOS disk…"
+msgstr "別の MS-DOS ディスクを選択…"
+
+msgid "Floppy images"
+msgstr "フロッピーディスクイメージ"
+
+msgid "It starts in real mode. Its 386 mode needs MS-DOS 3.1 to 4.01: tick Run in 386 mode and choose an MS-DOS boot floppy image (its first disk)."
+msgstr "実モードで起動します。386 モードには MS-DOS 3.1～4.01 が必要です。「386 モードで実行」にチェックを入れ、MS-DOS の起動フロッピーディスクイメージ（1 枚目のディスク）を選んでください。"
+
+msgid "It starts on MS-DOS {version} ({file}). What Windows changes on its hard disk is copied back into the C: folder when it ends."
+msgstr "MS-DOS {version}（{file}）で起動します。Windows がハードディスク上で変更した内容は、終了時に C: フォルダーへコピーし戻されます。"
+
+msgid "Its C: folder doesn't fit on MS-DOS's hard disk"
+msgstr "C: フォルダーが MS-DOS のハードディスクに収まりません"
+
+msgid "Its C: folder has more files and folders at its top than MS-DOS takes (512 at most)"
+msgstr "C: フォルダーの最上位に、MS-DOS が扱える数（最大 512）より多くのファイルとフォルダーがあります"
+
+msgid "MS-DOS {version} can't start Windows/386 in 386 mode: it needs MS-DOS 3.1 to 4.01"
+msgstr "MS-DOS {version} では Windows/386 を 386 モードで起動できません。MS-DOS 3.1～4.01 が必要です"
+
+msgid "Pogue can't tell which MS-DOS is on {file}"
+msgstr "{file} の MS-DOS のバージョンを Pogue が判別できません"
+
+msgid "Run in 386 mode"
+msgstr "386 モードで実行"
+
+msgid "This is Windows/386: it starts in real mode. For its 386 mode, choose an MS-DOS 3.1 to 4.01 boot disk in its Options once it's added."
+msgstr "これは Windows/386 です。実モードで起動します。386 モードを使うには、追加後にそのオプションで MS-DOS 3.1～4.01 の起動ディスクを選んでください。"
+
+msgid "What Windows changed in its last run couldn't be copied back into its C: folder: {e}"
+msgstr "前回の実行で Windows が変更した内容を C: フォルダーにコピーし戻せませんでした: {e}"
+
+msgid "Windows/386's own 386 mode, with more memory and DOS programs in windows of their own. It needs MS-DOS 3.1 to 4.01, which Pogue boots from a hard disk it makes from the C: folder each time."
+msgstr "Windows/386 独自の 386 モードです。使えるメモリが増え、DOS プログラムをそれぞれのウィンドウで実行できます。MS-DOS 3.1～4.01 が必要で、Pogue は毎回 C: フォルダーから作ったハードディスクからそれを起動します。"
+
+msgid "{file} couldn't be read from {image}"
+msgstr "{image} から {file} を読み取れませんでした"
+
+msgid "{file} isn't a hard disk image Pogue can read"
+msgstr "{file} は Pogue が読み取れるハードディスクイメージではありません"
+
+msgid "{file} isn't an MS-DOS boot disk: it has no IO.SYS, MSDOS.SYS and COMMAND.COM"
+msgstr "{file} は MS-DOS の起動ディスクではありません。IO.SYS、MSDOS.SYS、COMMAND.COM がありません"
+
+msgid "{title} starts in 386 mode now, on MS-DOS {version}."
+msgstr "{title} は MS-DOS {version} 上の 386 モードで起動するようになりました。"

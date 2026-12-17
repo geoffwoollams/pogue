@@ -198,6 +198,8 @@ pub enum Pick {
     WinCdImage(String),
     /// A picture for a Windows game's icon, by its id.
     WinIcon(String),
+    /// The MS-DOS boot floppy a Windows/386 starts its 386 mode on, by its id (dosboot.rs).
+    OsDosDisk(String),
     /// Where to save a .pogue bundle of these games (by id).
     SaveBundle { ids: Vec<String>, file_name: String },
     /// Where the games offered in this transfer (by its id) go.
@@ -1617,6 +1619,8 @@ impl Gui {
                     rfd::FileDialog::new().add_filter(t!("Pictures"), &["png", "PNG", "jpg", "JPG", "jpeg", "ico", "ICO", "bmp", "BMP"])
                         .set_title(t!("Choose the game's icon")).set_directory(dir).pick_file()
                 }
+                Pick::OsDosDisk(_) => rfd::FileDialog::new().add_filter(t!("Floppy images"), &["img", "IMG", "ima", "IMA", "vfd", "VFD", "flp", "FLP"])
+                    .set_title(t!("Choose an MS-DOS 3.1 to 4.01 boot floppy image")).set_directory(&home).pick_file(),
                 Pick::WinCdImage(id) => {
                     let dir = crate::wingames::load(id).and_then(|g| g.exe.parent().map(Path::to_path_buf)).unwrap_or(home.clone());
                     // several for a game on more than one disc: joined, the first disc first
@@ -1690,6 +1694,24 @@ impl Gui {
                     g.cd_image = path.to_string_lossy().to_string();
                     if let Err(e) = g.save() {
                         self.banner(Level::Error, e);
+                    }
+                    self.win_edit = None;
+                }
+            }
+            Pick::OsDosDisk(id) => {
+                if let Some(mut g) = crate::wingames::load(&id) {
+                    match crate::dosboot::choose(&id, &path) {
+                        Ok(d) => {
+                            let version = d.version.clone();
+                            if let Some(os) = g.os.as_mut() {
+                                os.dos = Some(d);
+                            }
+                            match g.save() {
+                                Ok(()) => self.banner(Level::Info, t!("{title} starts in 386 mode now, on MS-DOS {version}.", title = g.title, version)),
+                                Err(e) => self.banner(Level::Error, e),
+                            }
+                        }
+                        Err(e) => self.banner(Level::Warning, e),
                     }
                     self.win_edit = None;
                 }
