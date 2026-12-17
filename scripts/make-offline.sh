@@ -10,7 +10,8 @@
 #   plus Wine Gecko, so the other two aren't needed: a game set to them starts on it);
 # - every file of wine-pogue's downloads.txt (as published) and of uwptool.py's built-in tables: frameworks, CoreCLR,
 #   the Windows 3.x runtimes, the Best of Entertainment Pack, DOSBox-X, OpenH264;
-# - the known games list (knownapps.json) and every picture it names.
+# - the known games list (knownapps.json) and every picture it names;
+# - the CJK font Pogue downloads for Chinese, Japanese and Korean (src/ui/fonts.rs's CJK_URLS and CJK_SHA256).
 # A file in wine-pogue's dist/ (~/src/wine-uwp, or $WINE_POGUE_SRC) with the published file's checksum is taken from
 # there; the rest is downloaded once and kept in dist/offline-cache/ for the next run.
 #
@@ -22,6 +23,7 @@
 # - the runner is unpacked into ~/.local/share/pogue/runners/gecko (INSTALLED_TAG), as Pogue does (runtime.rs); a normal
 #   or 64-bit-only runner older than it is removed, so games start on the new one (it has everything they have);
 # - the known games list and pictures go into Pogue's cache (~/.cache/pogue/knownapps.json, known-art/<sha256>.png);
+# - the CJK font into ~/.local/share/pogue/fonts, where Pogue downloads it to (unless one is there);
 # - downloads.txt into ~/.cache/wine-pogue, the Windows 3.x runtimes and DOSBox-X into Wine's download cache
 #   (~/.cache/wine/win16), where win16rt looks before downloading;
 # - the frameworks, CoreCLR and OpenH264 are put into wine-pogue's store (~/.local/share/wine-pogue/frameworks) by the
@@ -228,12 +230,28 @@ while read -r s f; do
 done < "$WORK/art"
 echo "    $n pictures"
 
+# ---- the CJK font, as src/ui/fonts.rs downloads it (its address and checksum read from there, so they follow it)
+say "The CJK font"
+FONTS_RS="$REPO/src/ui/fonts.rs"
+CJK_FILE="$(sed -n 's/^const CJK_FILE: &str = "\([^"/]*\)";.*/\1/p' "$FONTS_RS")"
+CJK_SHA="$(sed -n 's/^pub const CJK_SHA256: &str = "\([0-9a-f]\{64\}\)";.*/\1/p' "$FONTS_RS")"
+mapfile -t CJK_URLS < <(grep '^pub const CJK_URLS' "$FONTS_RS" | grep -o 'https://[^"]*')
+[ -n "$CJK_FILE" ] && [ -n "$CJK_SHA" ] && [ ${#CJK_URLS[@]} -gt 0 ] || die "couldn't read the CJK font's address from $FONTS_RS"
+# the system's copy or Pogue's download when it is the same file (Debian/Ubuntu's fonts-noto-cjk is)
+for f in /usr/share/fonts/opentype/noto/"$CJK_FILE" /usr/share/fonts/*/*/"$CJK_FILE" "${XDG_DATA_HOME:-$HOME/.local/share}/pogue/fonts/$CJK_FILE"; do
+    take "$CJK_SHA" "$f" && break
+done
+cached "$CJK_SHA" "${CJK_URLS[@]}" || die "couldn't download the CJK font"
+mkdir -p "$STAGE/fonts"
+ln "$CACHE/sha256/$CJK_SHA" "$STAGE/fonts/$CJK_FILE"
+echo "    $CJK_FILE"
+
 # ---- the installer: the header with the payload's checksum written in once the payload is
 F="$OUT/PogueOffline.sh"
 cat > "$F" <<EOF
 #!/bin/bash
 # Pogue offline installer: Pogue $POGUE_VERSION and wine-pogue $TAG (the runner with Wine Gecko), with everything
-# they download (frameworks, runtimes, DOSBox-X, the known games list and pictures). Made $(date -u +%Y-%m-%d) by Pogue's
+# they download (frameworks, runtimes, DOSBox-X, the known games list and pictures, the CJK font). Made $(date -u +%Y-%m-%d) by Pogue's
 # scripts/make-offline.sh for its maker's own computers: never share or publish it.
 POGUE_VERSION=$POGUE_VERSION
 WINE_TAG=$TAG
@@ -334,6 +352,15 @@ fresh=1
 [ -e "$P/bin/pogue" ] && fresh=0
 "$T/pogue-x86_64" --install-self >/dev/null || die "Pogue couldn't install itself"
 echo "  Pogue $POGUE_VERSION is installed: $P/bin/pogue"
+# the CJK font, where Pogue downloads it for Chinese, Japanese and Korean (ui/fonts.rs), unless one is there
+for f in "$T"/fonts/*; do
+    [ -f "$f" ] || continue
+    if [ ! -e "$P/fonts/${f##*/}" ]; then
+        mkdir -p "$P/fonts"
+        cp "$f" "$P/fonts/${f##*/}.part" && mv "$P/fonts/${f##*/}.part" "$P/fonts/${f##*/}"
+        echo "  the CJK font is in place: $P/fonts/${f##*/}"
+    fi
+done
 
 # the runner, as Pogue installs it (runtime.rs): one folder in runners/gecko, its tag in INSTALLED_TAG
 mkdir -p "$P/runners"
