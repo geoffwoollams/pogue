@@ -345,13 +345,10 @@ pub fn msbatch(version: OsVersion, name: &str, key: &str) -> String {
     if let Some(zone) = time_zone() {
         s += &format!("TimeZone=\"{zone}\"\r\n");
     }
-    if !key.is_empty() {
-        // 95's CD key is its product ID; 98 and ME's is the 25-character product key
-        if version == OsVersion::Win95 {
-            s += &format!("ProductID=\"{key}\"\r\n");
-        } else {
-            s += &format!("ProductKey=\"{key}\"\r\n");
-        }
+    // 98 and ME's 25-character product key; 95 is given none: a ProductID line makes its first releases' setup
+    // ignore the whole answer file and ask every question, and from OSR2 on it needs no key
+    if !key.is_empty() && version != OsVersion::Win95 {
+        s += &format!("ProductKey=\"{key}\"\r\n");
     }
     s += &format!("\r\n[NameAndOrg]\r\nName=\"{}\"\r\nOrg=\"\"\r\nDisplay=0\r\n", clean(name).trim());
     // 95 given a [Network] section installs networking anyway (asking for a network card, the computer's name, and a
@@ -362,7 +359,24 @@ pub fn msbatch(version: OsVersion, name: &str, key: &str) -> String {
             Clients=\r\nProtocols=\r\nServices=\r\n";
     }
     s += "\r\n[Printers]\r\n";
+    // Shut down chosen in the Shut Down dialog from the start, as tuning sets it later (pogue_reg): Pogue's Stop takes
+    // the dialog's choice, which is Standby on a PC with power management until the player picks another, and a
+    // Windows on standby doesn't quit (setup's AddReg: binary, as Explorer writes it)
+    if let Some(choice) = shutdown_setting(version) {
+        s += &format!("\r\n[Install]\r\nAddReg=Pogue.Reg\r\n\r\n[Pogue.Reg]\r\n\
+            HKCU,\"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\",\"Shutdown Setting\",1,{choice:02X},00,00,00\r\n");
+    }
     s
+}
+
+/// The Shut Down dialog's choice for Shut down in "Shutdown Setting": 98 numbers its choices from Standby (0), ME
+/// uses Shut down's flag (2); 95's dialog remembers none.
+fn shutdown_setting(version: OsVersion) -> Option<u32> {
+    match version {
+        OsVersion::Win98 | OsVersion::Win98Se => Some(1),
+        OsVersion::WinMe => Some(2),
+        _ => None,
+    }
 }
 
 /// The folder Windows 2.x's SETUP offers to install into, from its SETUP.INF ([data]'s third line, "C:\WIN386" for
@@ -509,9 +523,16 @@ pub fn installed(os: &OsSettings) -> bool {
     if !version.is_9x() {
         return true;
     }
-    // Windows' files are there minutes before its setup ends: 98 and ME make My Documents (MYDOCU~1) at its last start
+    // Windows' files are there minutes before its setup ends: 98 and ME make My Documents at its last start, named in
+    // Windows' own language (MYDOCU~1, EIGENE~1, MESDOC~1 ...): a folder at C:'s top that setup's earlier parts
+    // don't make
     let done = d.exists(&[windir.as_str(), "SYSTEM.INI"]) && !d.exists(&["WININST0.400"]);
-    done && (version == OsVersion::Win95 || d.list(&[]).iter().any(|(n, dir)| *dir && n.to_ascii_uppercase().starts_with("MYDOCU")))
+    let early = |n: &str| {
+        let n = n.to_ascii_uppercase();
+        n.eq_ignore_ascii_case(&windir) || CD_DIRS.contains(&n.as_str())
+            || ["PROGRA~1", "RECYCLED", "_RESTORE", "WININST0.400", "WINDOWS", "TEMP", "MSDOS", "DOS"].contains(&n.as_str())
+    };
+    done && (version == OsVersion::Win95 || d.list(&[]).iter().any(|(n, dir)| *dir && !early(n)))
 }
 
 /// The Windows on its C: and its folder, as which_windows finds them.
@@ -654,6 +675,7 @@ pub fn tune_plan(version: OsVersion) -> Vec<String> {
     }
     if matches!(version, OsVersion::Win98 | OsVersion::Win98Se | OsVersion::WinMe) {
         v.push(t!("Power management never puts the PC on standby (its Always On scheme, set as Windows next starts)").to_string());
+        v.push(t!("Shut down is chosen in its Shut Down dialog, so that quitting it from Pogue shuts it down").to_string());
     }
     v
 }
@@ -675,11 +697,59 @@ fn scrub_key(data: &[u8]) -> Vec<u8> {
     bytes(&out)
 }
 
-/// The registry settings imported once, by REGEDIT in DOS (AUTOEXEC.BAT) before Windows next starts: the Always On power
-/// scheme, and no Welcome window at each start. (WIN.INI's run= can't do it: it takes each word for a program of its own.)
-const POGUE_REG: &str = "REGEDIT4\r\n\r\n[HKEY_CURRENT_USER\\Control Panel\\PowerCfg]\r\n\"CurrentPowerPolicy\"=\"2\"\r\n\r\n\
-    [HKEY_CURRENT_USER\\Control Panel\\Desktop]\r\n\"ScreenSaveActive\"=\"0\"\r\n\r\n\
-    [HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Tips]\r\n\"Show\"=hex:00,00,00,00\r\n";
+/// The registry settings imported once (POGUE.REG) before Windows next starts, by REGEDIT in DOS (AUTOEXEC.BAT), or
+/// by POGUE.BAT as ME starts (WIN.INI's run=; ME's DOS runs no programs from AUTOEXEC.BAT): the Always On power
+/// scheme, no screen saver, no Welcome window at each start (95's Tips, 98's Run value), and for 98 and ME Shut down
+/// as the choice their Shut Down dialog remembers (a German 98's first one is Standby), which winevdm's shut down keys
+/// take with Enter in any language. (WIN.INI's run= can't run REGEDIT itself: it takes each word for a program of its
+/// own.)
+fn pogue_reg(version: OsVersion) -> String {
+    let mut reg = String::from("REGEDIT4\r\n\r\n[HKEY_CURRENT_USER\\Control Panel\\PowerCfg]\r\n\"CurrentPowerPolicy\"=\"2\"\r\n\r\n\
+        [HKEY_CURRENT_USER\\Control Panel\\Desktop]\r\n\"ScreenSaveActive\"=\"0\"\r\n\r\n\
+        [HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Tips]\r\n\"Show\"=hex:00,00,00,00\r\n\r\n\
+        [HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\Run]\r\n\"Welcome\"=-\r\n");
+    if let Some(s) = shutdown_setting(version) {
+        reg += &format!("\r\n[HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer]\r\n\"Shutdown Setting\"=dword:{s:08x}\r\n");
+    }
+    reg
+}
+
+/// ME's POGUE.BAT, run once from WIN.INI's run= (removed by `after_run` once POGUE.REG is gone): REGEDIT imports
+/// POGUE.REG (START /W waits for it, a Windows program), which then goes; its window closes as it ends, the screen
+/// clear.
+fn pogue_bat(w: &str) -> String {
+    format!("@echo off\r\nif not exist C:\\{w}\\POGUE.REG goto end\r\nC:\\{w}\\COMMAND\\START.EXE /w C:\\{w}\\REGEDIT.EXE /s C:\\{w}\\POGUE.REG\r\n\
+        del C:\\{w}\\POGUE.REG\r\n:end\r\ncls\r\n")
+}
+
+/// WIN.INI's run= without POGUE.BAT (and what an earlier Pogue put there: REGEDIT /S POGUE.REG).
+fn run_without_pogue(run: &str) -> String {
+    let lower = run.to_ascii_lowercase();
+    let mut rest = run.to_string();
+    if lower.contains("pogue.reg") {
+        let at = lower.find("regedit /s").unwrap_or(0);
+        let end = lower.find("pogue.reg").map_or(run.len(), |i| i + "pogue.reg".len());
+        rest = format!("{} {}", &run[..at], &run[end..]);
+    }
+    rest.split_whitespace().filter(|w| !w.to_ascii_lowercase().ends_with("pogue.bat")).collect::<Vec<_>>().join(" ")
+}
+
+/// After a run: ME's POGUE.BAT taken out of WIN.INI's run= once it has imported POGUE.REG (it is gone). What was done.
+pub fn after_run(os: &OsSettings) -> Option<String> {
+    if os.version != Some(OsVersion::WinMe) || !os.disk.is_file() {
+        return None;
+    }
+    let mut d = open_system(os, true)?;
+    let (_, windir) = crate::guestos::which_windows(d.as_mut())?;
+    let w = windir.as_str();
+    let win = d.read(&[w, "WIN.INI"], 1 << 20).map(|b| latin1(&b))?;
+    let run = ini_get(&win, "windows", "run")?;
+    if !run.to_ascii_lowercase().contains("pogue.bat") || d.exists(&[w, "POGUE.REG"]) {
+        return None;
+    }
+    d.write(&[w, "WIN.INI"], &bytes(&ini_set(&win, "windows", "run", Some(&run_without_pogue(&run))))).ok()?;
+    Some("POGUE.BAT is no longer run as Windows starts (POGUE.REG imported)".into())
+}
 
 /// Tunes it for Pogue, while it is off: what tune_plan lists. The memory it is given goes up to match (98 and ME:
 /// 256 MB). What was done, to say.
@@ -731,19 +801,25 @@ pub fn tune(version: OsVersion, os: &mut OsSettings) -> Result<Vec<String>, Stri
     if let Some(win) = read(&mut d, &[w, "WIN.INI"]) {
         let mut new = ini_set(&win, "windows", "ScreenSaveActive", Some("0"));
         if version.is_9x() {
-            d.write(&[w, "POGUE.REG"], POGUE_REG.as_bytes())?;
+            d.write(&[w, "POGUE.REG"], pogue_reg(version).as_bytes())?;
             // what an earlier Pogue put there
-            if let Some(run) = ini_get(&new, "windows", "run").filter(|r| r.to_ascii_lowercase().contains("pogue.reg")) {
-                let lower = run.to_ascii_lowercase();
-                let at = lower.find("regedit /s").unwrap_or(0);
-                let end = lower.find("pogue.reg").map_or(run.len(), |i| i + "pogue.reg".len());
-                let rest = format!("{} {}", &run[..at], &run[end..]);
-                new = ini_set(&new, "windows", "run", Some(rest.split_whitespace().collect::<Vec<_>>().join(" ").as_str()));
+            let me = version == OsVersion::WinMe;
+            let mut run = ini_get(&new, "windows", "run").map(|r| run_without_pogue(&r)).unwrap_or_default();
+            if me {
+                d.write(&[w, "POGUE.BAT"], pogue_bat(w).as_bytes())?;
+                run = format!("C:\\{w}\\POGUE.BAT {run}").trim_end().to_string();
+            }
+            if ini_get(&new, "windows", "run").is_some_and(|r| r != run) || (me && ini_get(&new, "windows", "run").is_none()) {
+                new = ini_set(&new, "windows", "run", Some(&run));
             }
             // not shown as they run (@); an earlier Pogue's, which were, are replaced
             let old = d.read(&["AUTOEXEC.BAT"], 1 << 20).map(|b| latin1(&b)).unwrap_or_default();
-            let lines = format!("@if exist C:\\{w}\\POGUE.REG C:\\{w}\\REGEDIT.EXE C:\\{w}\\POGUE.REG\r\n\
-                @if exist C:\\{w}\\POGUE.REG del C:\\{w}\\POGUE.REG\r\n");
+            let lines = if me {
+                String::new()
+            } else {
+                format!("@if exist C:\\{w}\\POGUE.REG C:\\{w}\\REGEDIT.EXE C:\\{w}\\POGUE.REG\r\n\
+                    @if exist C:\\{w}\\POGUE.REG del C:\\{w}\\POGUE.REG\r\n")
+            };
             let mut auto: String = old.trim_end_matches(['\r', '\n', '\x1a']).lines()
                 .filter(|l| !l.to_ascii_lowercase().contains("pogue.reg")).map(|l| l.trim_end_matches('\r').to_string() + "\r\n").collect();
             auto += &lines;
@@ -1151,9 +1227,11 @@ mod tests {
     #[test]
     fn answer_files() {
         let a = msbatch(OsVersion::Win95, "Ana", "123-4567890");
-        assert!(a.contains("ProductID=\"123-4567890\"") && a.contains("[Printers]") && !a.contains("[Network]"));
+        assert!(!a.contains("ProductID") && !a.contains("ProductKey") && a.contains("[Printers]") && !a.contains("[Network]"));
         let b = msbatch(OsVersion::Win98Se, "Ana", "");
         assert!(b.contains("[Network]") && !b.contains("ProductKey"));
+        assert!(b.contains("[Install]\r\nAddReg=Pogue.Reg\r\n") && b.contains("\"Shutdown Setting\",1,01,00,00,00\r\n") && !a.contains("[Install]"));
+        assert!(msbatch(OsVersion::WinMe, "Ana", "").contains("\"Shutdown Setting\",1,02,00,00,00\r\n"));
         assert_eq!(time_zone_name("Pacific/Auckland"), Some("New Zealand"));
         assert_eq!(time_zone_name("europe/london"), Some("GMT"));
         assert_eq!(time_zone_name("Mars/Olympus_Mons"), None);        // a German 3.1's SETUP.INF, and an English one's
@@ -1361,9 +1439,49 @@ mod tests {
         assert!(ini_get(&win, "windows", "run").is_none());
         assert!(read(&["AUTOEXEC.BAT"]).contains("C:\\WINDOWS\\REGEDIT.EXE C:\\WINDOWS\\POGUE.REG\r\n"));
         assert!(read(&["WINDOWS", "POGUE.REG"]).starts_with("REGEDIT4"));
+        assert!(read(&["WINDOWS", "POGUE.REG"]).contains("\"Shutdown Setting\"=dword:00000001"));
         let m = read(&["MSDOS.SYS"]);
         assert_eq!(ini_get(&m, "Options", "AutoScan").as_deref(), Some("0"));
         assert!(m.len() >= 1024);
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    #[test]
+    fn tunes_me_with_a_batch_file() {
+        let mut k = vec![0u8; 64];
+        k.extend([0xbd, 0x04, 0xef, 0xfe, 0, 0, 1, 0]);
+        k.extend(((4u32 << 16) | 90).to_le_bytes());
+        k.extend(3000u32.to_le_bytes());
+        let img = testimg::build(&[("IO.SYS", b"io"), ("MSDOS.SYS", b"[Paths]\r\nWinDir=C:\\WINDOWS\r\n"), ("WINDOWS/WIN.COM", b"w"),
+                                   ("WINDOWS/SYSTEM/KERNEL32.DLL", &k), ("WINDOWS/SYSTEM.INI", b"[boot]\r\n"),
+                                   ("WINDOWS/WIN.INI", b"[windows]\r\nrun=\r\n"), ("AUTOEXEC.BAT", b"SET PATH=C:\\WINDOWS\r\n"),
+                                   ("MYDOCU~1/DESKTOP.INI", b"d")], true, true);
+        let d = temp("tune-me");
+        let p = d.join("me.img");
+        std::fs::write(&p, img).unwrap();
+        let mut os = OsSettings { version: Some(OsVersion::WinMe), disk: p.clone(), ..Default::default() };
+        tune(OsVersion::WinMe, &mut os).unwrap();
+        let read = |path: &[&str]| { let mut f = Fat::open(&p).unwrap(); f.find(path).map(|e| latin1(&f.read(&e, 1 << 20).unwrap())) };
+        assert_eq!(ini_get(&read(&["WINDOWS", "WIN.INI"]).unwrap(), "windows", "run").as_deref(), Some("C:\\WINDOWS\\POGUE.BAT"));
+        assert!(read(&["WINDOWS", "POGUE.BAT"]).unwrap().contains("START.EXE /w C:\\WINDOWS\\REGEDIT.EXE /s C:\\WINDOWS\\POGUE.REG"));
+        assert!(read(&["WINDOWS", "POGUE.REG"]).unwrap().contains("\"Shutdown Setting\"=dword:00000002"));
+        assert!(!read(&["AUTOEXEC.BAT"]).unwrap().to_ascii_lowercase().contains("pogue"));
+        // tuned again: still once
+        tune(OsVersion::WinMe, &mut os).unwrap();
+        assert_eq!(ini_get(&read(&["WINDOWS", "WIN.INI"]).unwrap(), "windows", "run").as_deref(), Some("C:\\WINDOWS\\POGUE.BAT"));
+        // kept while POGUE.REG is there; taken out once POGUE.BAT has imported it (gone)
+        assert!(after_run(&os).is_none());
+        let img = testimg::build(&[("IO.SYS", b"io"), ("MSDOS.SYS", b"[Paths]\r\nWinDir=C:\\WINDOWS\r\n"), ("WINDOWS/WIN.COM", b"w"),
+                                   ("WINDOWS/SYSTEM/KERNEL32.DLL", &k), ("WINDOWS/POGUE.BAT", b"x"),
+                                   ("WINDOWS/WIN.INI", b"[windows]\r\nrun=C:\\WINDOWS\\POGUE.BAT a.exe\r\n")], true, true);
+        let p2 = d.join("me2.img");
+        std::fs::write(&p2, img).unwrap();
+        let os2 = OsSettings { version: Some(OsVersion::WinMe), disk: p2.clone(), ..Default::default() };
+        assert!(after_run(&os2).is_some());
+        let mut f = Fat::open(&p2).unwrap();
+        let e = f.find(&["WINDOWS", "WIN.INI"]).unwrap();
+        assert_eq!(ini_get(&latin1(&f.read(&e, 1 << 20).unwrap()), "windows", "run").as_deref(), Some("a.exe"));
+        assert_eq!(run_without_pogue("a.exe C:\\WINDOWS\\POGUE.BAT regedit /s c:\\windows\\pogue.reg b.exe"), "a.exe b.exe");
         let _ = std::fs::remove_dir_all(d);
     }
 }

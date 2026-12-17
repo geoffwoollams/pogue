@@ -2635,6 +2635,9 @@ msgstr "Префиксы Pogue готовы; некоторые загрузки
 msgid "Power management never puts the PC on standby (its Always On scheme, set as Windows next starts)"
 msgstr "Управление питанием никогда не переводит ПК в ждущий режим (схема «Постоянно включен», применяется при следующем запуске Windows)"
 
+msgid "Shut down is chosen in its Shut Down dialog, so that quitting it from Pogue shuts it down"
+msgstr "В окне «Завершение работы Windows» выбрано «Завершение работы», чтобы выход из Pogue завершал её работу"
+
 #: src/ui/dialogs.rs:1085
 msgid "Pre-releases"
 msgstr "Предварительные версии"
@@ -6439,8 +6442,8 @@ msgstr "Windows 1.x"
 msgid "Windows 2.x"
 msgstr "Windows 2.x"
 
-msgid "After its first restart, {windows}'s setup still shows a few pages: User Information and Product Key, both filled in already (choose Next), and its License Agreement (choose I accept)."
-msgstr "После первой перезагрузки установщик {windows} всё же показывает несколько страниц: User Information и Product Key, обе уже заполнены (выберите Next), и лицензионное соглашение (License Agreement: выберите I accept)."
+msgid "If this CD came with a PC (an OEM CD), {windows}'s setup still shows a few pages after its first restart: User Information and Product Key, both filled in already (choose Next), and its License Agreement (choose I accept); Windows 98 and 98 SE also show their Start Wizard (choose Finish, Fertig stellen on a German CD)."
+msgstr "Если этот CD шёл в комплекте с ПК (OEM-диск), установщик {windows} после первой перезагрузки всё же показывает несколько страниц: User Information и Product Key, обе уже заполнены (выберите Next), и лицензионное соглашение (License Agreement: выберите I accept); Windows 98 и 98 SE показывают ещё и свой мастер Start Wizard (выберите Finish, на немецком диске — Fertig stellen)."
 
 msgid "Choose an MS-DOS 3.1 to 4.01 boot floppy image"
 msgstr "Выберите образ загрузочной дискеты MS-DOS версии от 3.1 до 4.01"

@@ -2615,6 +2615,9 @@ msgstr "Pogue 的前缀已就绪；部分下载失败（{what}），将在下次
 msgid "Power management never puts the PC on standby (its Always On scheme, set as Windows next starts)"
 msgstr "电源管理永远不让 PC 进入待机（使用“始终打开”方案，在 Windows 下次启动时设置）"
 
+msgid "Shut down is chosen in its Shut Down dialog, so that quitting it from Pogue shuts it down"
+msgstr "它的“关闭 Windows”对话框中选中“关闭计算机”，这样从 Pogue 退出时会将它关机"
+
 #: src/ui/dialogs.rs:1085
 msgid "Pre-releases"
 msgstr "预发布版本"
@@ -6365,8 +6368,8 @@ msgstr "Windows 1.x"
 msgid "Windows 2.x"
 msgstr "Windows 2.x"
 
-msgid "After its first restart, {windows}'s setup still shows a few pages: User Information and Product Key, both filled in already (choose Next), and its License Agreement (choose I accept)."
-msgstr "第一次重启后，{windows} 的安装程序仍会显示几个页面：已填好的“User Information”和“Product Key”（选择“Next”），以及它的许可协议（License Agreement：选择“I accept”）。"
+msgid "If this CD came with a PC (an OEM CD), {windows}'s setup still shows a few pages after its first restart: User Information and Product Key, both filled in already (choose Next), and its License Agreement (choose I accept); Windows 98 and 98 SE also show their Start Wizard (choose Finish, Fertig stellen on a German CD)."
+msgstr "如果这张 CD 是随 PC 附带的（OEM CD），{windows} 的安装程序在第一次重启后仍会显示几个页面：已填好的“User Information”和“Product Key”（选择“Next”），以及它的许可协议（License Agreement：选择“I accept”）；Windows 98 和 98 SE 还会显示它们的“Start Wizard”（选择“Finish”，德文版 CD 上是“Fertig stellen”）。"
 
 msgid "Choose an MS-DOS 3.1 to 4.01 boot floppy image"
 msgstr "选择 MS-DOS 3.1 至 4.01 的启动软盘镜像"

@@ -2615,6 +2615,9 @@ msgstr "Pogue のプレフィックスの準備はできましたが、一部の
 msgid "Power management never puts the PC on standby (its Always On scheme, set as Windows next starts)"
 msgstr "電源管理で PC をスタンバイにしません（「常にオン」の設定。Windows の次回起動時に設定されます）"
 
+msgid "Shut down is chosen in its Shut Down dialog, so that quitting it from Pogue shuts it down"
+msgstr "「Windows の終了」ダイアログで「電源を切れる状態にする」が選ばれた状態になり、Pogue から終了するとシャットダウンします"
+
 #: src/ui/dialogs.rs:1085
 msgid "Pre-releases"
 msgstr "プレリリース版"
@@ -6365,8 +6368,8 @@ msgstr "Windows 1.x"
 msgid "Windows 2.x"
 msgstr "Windows 2.x"
 
-msgid "After its first restart, {windows}'s setup still shows a few pages: User Information and Product Key, both filled in already (choose Next), and its License Agreement (choose I accept)."
-msgstr "{windows} のセットアップは最初の再起動のあと、まだいくつかのページを表示します。「User Information」と「Product Key」（どちらも入力済みなので「Next」を選びます）、そして使用許諾契約（License Agreement。「I accept」を選びます）です。"
+msgid "If this CD came with a PC (an OEM CD), {windows}'s setup still shows a few pages after its first restart: User Information and Product Key, both filled in already (choose Next), and its License Agreement (choose I accept); Windows 98 and 98 SE also show their Start Wizard (choose Finish, Fertig stellen on a German CD)."
+msgstr "この CD が PC に付属していたもの（OEM 版の CD）なら、{windows} のセットアップは最初の再起動のあと、まだいくつかのページを表示します。「User Information」と「Product Key」（どちらも入力済みなので「Next」を選びます）、そして使用許諾契約（License Agreement。「I accept」を選びます）です。Windows 98 と 98 SE では「Start Wizard」も表示されます（「Finish」を選びます。ドイツ語版の CD では「Fertig stellen」です）。"
 
 msgid "Choose an MS-DOS 3.1 to 4.01 boot floppy image"
 msgstr "MS-DOS 3.1～4.01 の起動フロッピーディスクイメージを選択"

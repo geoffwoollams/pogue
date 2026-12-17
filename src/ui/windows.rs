@@ -560,7 +560,7 @@ impl Gui {
                     });
                 }
             }
-            MediaKind::Cd { fat32, .. } => {
+            MediaKind::Cd { .. } => {
                 ui.label(t!("Its CD: when you start it, a new hard disk image is made, the CD's setup files are copied onto it and its Setup \
                     runs from there in DOSBox-X, then Windows restarts a few times as it sets itself up."));
                 ui.horizontal(|ui| {
@@ -570,11 +570,14 @@ impl Gui {
                 });
                 if matches!(media.version, crate::guestos::OsVersion::Win98 | crate::guestos::OsVersion::Win98Se | crate::guestos::OsVersion::WinMe) {
                     let windows = crate::i18n::tr(media.version.label());
-                    ui.dim(t!("After its first restart, {windows}'s setup still shows a few pages: User Information and Product Key, both \
-                        filled in already (choose Next), and its License Agreement (choose I accept).", windows));
+                    // only an OEM CD's setup (its SETUPPP.INF says ProductType=9) shows them; a retail CD's shows none
+                    ui.dim(t!("If this CD came with a PC (an OEM CD), {windows}'s setup still shows a few pages after its first restart: \
+                        User Information and Product Key, both filled in already (choose Next), and its License Agreement (choose \
+                        I accept); Windows 98 and 98 SE also show their Start Wizard (choose Finish, Fertig stellen on a \
+                        German CD).", windows));
                 }
-                // 95 from OSR2 on installs without a key, and a key given makes its setup ask every question
-                let no_key = media.version == crate::guestos::OsVersion::Win95 && *fat32;
+                // 95 installs without a key (its first releases' setup, given one, asks every question)
+                let no_key = media.version == crate::guestos::OsVersion::Win95;
                 if !no_key {
                     ui.horizontal(|ui| {
                         ui.label(t!("Product key"));
