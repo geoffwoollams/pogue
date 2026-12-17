@@ -9,7 +9,7 @@
 #        ./start.sh --remove-launcher
 #
 # Each run is logged to logs/ (the last 8 are kept), with the crash backtrace next to it when there is one.
-# Needs a Vulkan graphics driver and a 2025-or-newer Linux distribution.
+# Needs a Vulkan graphics driver and glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36 or anything newer).
 set -uo pipefail
 HERE="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 die() { echo "error: $*" >&2; exit 1; }

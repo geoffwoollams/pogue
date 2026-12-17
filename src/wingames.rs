@@ -159,6 +159,9 @@ pub struct DosSettings {
     pub keys_only: bool,
 }
 
+/// A whole Windows' picture when none is chosen: sharp pixels, for its desktop's small text (DOS games' is the CRT).
+pub const OS_SHADER: &str = "none";
+
 pub use crate::knownapps_schema::{pad_default, DOS_SHADERS, DOS_SPEEDS, PAD_CHORD, PAD_INPUTS, PAD_KEYS, PAD_STICKS};
 
 impl DosSettings {
@@ -1052,6 +1055,7 @@ fn add_os(ctx: &Ctx, rt: &Runtime, g: &WinGame, launcher: bool) -> Result<String
         return Err(t!("{file} doesn't exist", file = os.disk.display()));
     }
     check_boot(rt)?;
+    check_version(rt, version)?;
     ensure_prefix(ctx, rt, &g.prefix, Runner::WinePogue)?;
     ctx.step(t!("Taking its icon from its Windows"));
     let found = crate::guestos::Found { version, disk: os.disk.clone(), windir: if os.windir.is_empty() { "WINDOWS".into() } else { os.windir.clone() } };
@@ -1076,16 +1080,23 @@ pub fn add_os_install(ctx: &Ctx, rt: &Runtime, g: &WinGame, launcher: bool, disk
     let Some((version, os)) = g.guest_os() else { return Err(t!("{title} isn't a Windows installation", title = g.title)) };
     let Some(install) = os.install.clone() else { return Err(t!("{title} isn't a Windows installation", title = g.title)) };
     check_install(rt)?;
+    check_version(rt, version)?;
     ensure_prefix(ctx, rt, &g.prefix, Runner::WinePogue)?;
     if !version.is_9x() {
         ctx.step(t!("Copying Windows' setup disks into one folder"));
         let n = crate::guestsetup::copy_disks(disks, &os.disk.join(&install.setup_dir))?;
         ctx.line(tn!(n, "{n} file copied", "{n} files copied"));
-        if !crate::guestsetup::drivers_plan(version).is_empty() && !crate::guestsetup::have_s3() {
+        // 3.1's answer file (SETUP /H:POGUE.SHH)
+        if !answers.is_empty() {
+            crate::util::write_atomic(&os.disk.join(&install.setup_dir).join("POGUE.SHH"), answers.as_bytes()).map_err(|e| e.to_string())?;
+        }
+        if !crate::guestsetup::drivers_plan(version).is_empty() && !crate::guestsetup::have_drivers() {
             ctx.step(t!("Downloading the drivers Pogue puts into it"));
             let mut c = wine_command(rt, &g.prefix);
             c.args([r"C:\windows\syswow64\win16rt.exe", "--drivers"]);
-            if ctx.run(&mut c).map(|code| code != 0).unwrap_or(true) {
+            // Creative's sound driver missing (an older wine-pogue, or a failed download) leaves Windows' own
+            let _ = ctx.run(&mut c);
+            if !crate::guestsetup::have_s3() {
                 ctx.warning(t!("warning: its display driver couldn't be downloaded: it starts with Windows' VGA driver"));
             }
         }
@@ -1117,6 +1128,21 @@ pub fn check_install(rt: &Runtime) -> Result<(), String> {
     Ok(())
 }
 
+/// Whether this wine-pogue's winevdm boots this Windows: Windows 1.x and 2.x came later than the others (winevdm's
+/// "early" ones, with their serial mouse).
+pub fn check_version(rt: &Runtime, version: crate::guestos::OsVersion) -> Result<(), String> {
+    if !version.is_early() {
+        return Ok(());
+    }
+    let vdm = std::fs::read(rt.lib_wine("i386-windows/winevdm.exe")).unwrap_or_default();
+    if !vdm.windows(19).any(|w| w == b"serial1=serialmouse") {
+        let wine = rt.wine_version().unwrap_or_else(|| "?".into());
+        return Err(t!("This wine-pogue ({version}) can't boot {windows} yet: update wine-pogue (Settings).", version = wine,
+                      windows = crate::i18n::tr(version.label())));
+    }
+    Ok(())
+}
+
 /// Tunes a Windows in the library for Pogue (guestsetup::tune), with Windows 3.1's drivers (downloaded first when
 /// they aren't yet), and saves it.
 pub fn tune_os(ctx: &Ctx, rt: &Runtime, id: &str) -> Result<String, String> {
@@ -1126,12 +1152,13 @@ pub fn tune_os(ctx: &Ctx, rt: &Runtime, id: &str) -> Result<String, String> {
         return Err(t!("{title} is running: shut it down first", title = g.title));
     }
     let folder = g.os.as_ref().is_some_and(|o| o.disk.is_dir());
-    if folder && !crate::guestsetup::drivers_plan(version).is_empty() && !crate::guestsetup::have_s3() && rt.has_32bit() {
+    if folder && !crate::guestsetup::drivers_plan(version).is_empty() && !crate::guestsetup::have_drivers() && rt.has_32bit() {
         ctx.step(t!("Downloading the drivers Pogue puts into it"));
         ensure_prefix(ctx, rt, &g.prefix, Runner::WinePogue)?;
         let mut c = wine_command(rt, &g.prefix);
         c.args([r"C:\windows\syswow64\win16rt.exe", "--drivers"]);
-        if ctx.run(&mut c).map(|code| code != 0).unwrap_or(true) {
+        let _ = ctx.run(&mut c);
+        if !crate::guestsetup::have_s3() {
             ctx.warning(t!("warning: its display driver couldn't be downloaded"));
         }
     }
@@ -1163,6 +1190,10 @@ pub fn finish_install(g: &mut WinGame) -> Vec<String> {
         if !i.files.as_os_str().is_empty() {
             let _ = std::fs::remove_dir_all(&i.files);
         }
+    }
+    // the folder its setup put it in (Windows/386's WIN386, or one the player typed)
+    if let Some((_, windir)) = crate::guestsetup::open_system_dir(os) {
+        os.windir = if windir.eq_ignore_ascii_case("windows") { String::new() } else { windir };
     }
     match crate::guestsetup::tune(version, os) {
         Ok(done) => out.extend(done),
@@ -1218,7 +1249,7 @@ fn run_os(rt: &Runtime, g: &WinGame, key: &str, session: play::Session) -> play:
     if !rt.installed() {
         return fail(session, t!("wine-pogue isn't installed: open Pogue once to set it up").into());
     }
-    if let Err(e) = check_boot(rt) {
+    if let Err(e) = check_boot(rt).and_then(|_| check_version(rt, version)) {
         return fail(session, e);
     }
     let installing = os.install.is_some();
@@ -1241,6 +1272,13 @@ fn run_os(rt: &Runtime, g: &WinGame, key: &str, session: play::Session) -> play:
     cmd.envs(crate::play::overlay_env(&g.title, Some(&g.icon())));
     cmd.envs(os.env(version));
     cmd.env("WINEDOSBOX_STOP_FILE", &stop);
+    if g.dos.shader.trim().is_empty() {
+        cmd.env("WINEDOSBOX_SHADER", OS_SHADER);
+    }
+    // 3.x's VGA driver (setup, and its first start) froze the picture in step with the display (X11)
+    if !version.is_9x() && os.install.is_some() {
+        cmd.env("WINEDOSBOX_VSYNC", "0");
+    }
     let fullscreen = std::env::var(crate::play::FULLSCREEN_VAR).as_deref() == Ok("1");
     for (k, v) in g.dos.env() {
         // the look and window only: the PC is the Windows' own

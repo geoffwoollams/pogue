@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
-#: src/wingames.rs:1021
+#: src/wingames.rs:1024
 msgid "(DOS programs have no icon: it has Pogue's DOS game icon)"
 msgstr ""
 
@@ -11,11 +11,11 @@ msgstr ""
 msgid "(a known game: {name} has its options and pictures from Pogue's list of games)"
 msgstr ""
 
-#: src/wingames.rs:1033
+#: src/wingames.rs:1036
 msgid "(a known game: {title} has its name, options and pictures from Pogue's list of games)"
 msgstr ""
 
-#: src/wingames.rs:1059
+#: src/wingames.rs:1063
 msgid "(no icon found in it)"
 msgstr ""
 
@@ -23,11 +23,11 @@ msgstr ""
 msgid "(restricted)"
 msgstr ""
 
-#: src/wingames.rs:1022
+#: src/wingames.rs:1025
 msgid "(the program has no icon of its own)"
 msgstr ""
 
-#: src/wingames.rs:1020
+#: src/wingames.rs:1023
 msgid "(the program has no icon of its own: it has Wine's)"
 msgstr ""
 
@@ -35,7 +35,7 @@ msgstr ""
 msgid "+ Install"
 msgstr ""
 
-#: src/ui/windows.rs:1223
+#: src/ui/windows.rs:1268
 msgid "+ adds another key a button presses at the same time, such as Ctrl+Alt, or Enter and Alt for menus and play alike."
 msgstr ""
 
@@ -43,11 +43,11 @@ msgstr ""
 msgid "16-bit"
 msgstr ""
 
-#: src/ui/windows.rs:1084
+#: src/ui/windows.rs:1129
 msgid "192.168.1.20 or host:port"
 msgstr ""
 
-#: src/ui/windows.rs:1307
+#: src/ui/windows.rs:1352
 msgid "256-colour screen"
 msgstr ""
 
@@ -63,7 +63,7 @@ msgstr ""
 msgid "486 (66 MHz)"
 msgstr ""
 
-#: src/guestos.rs:116
+#: src/guestos.rs:130
 msgid "486 DX2, 66 MHz"
 msgstr ""
 
@@ -87,7 +87,7 @@ msgstr ""
 msgid "A (cross)"
 msgstr ""
 
-#: src/ui/windows.rs:780
+#: src/ui/windows.rs:825
 msgid "A CD as a .cue or .iso image, in the PC's CD-ROM drive"
 msgstr ""
 
@@ -115,7 +115,7 @@ msgstr ""
 msgid "A DOS program: Wine runs these in DOSBox, which isn't installed. Install DOSBox-X, DOSBox Staging or DOSBox to play it."
 msgstr ""
 
-#: src/ui/windows.rs:1055
+#: src/ui/windows.rs:1100
 msgid "A DOSBox-X shader's name, without .glsl. Empty: the CRT monitor."
 msgstr ""
 
@@ -203,11 +203,11 @@ msgstr ""
 msgid "A package folder…"
 msgstr ""
 
-#: src/ui/windows.rs:788
+#: src/ui/windows.rs:833
 msgid "A picture of your own (PNG, JPEG, ICO or BMP) as its icon"
 msgstr ""
 
-#: src/ui/windows.rs:1344
+#: src/ui/windows.rs:1389
 msgid "A picture of your own (PNG, JPEG, ICO or BMP) as the game's icon"
 msgstr ""
 
@@ -219,15 +219,19 @@ msgstr ""
 msgid "A simple, quick CRT look for slower graphics chips"
 msgstr ""
 
-#: src/ui/windows.rs:635
+#: src/ui/windows.rs:670
+msgid "A whole {version} installation, in this folder: it starts in DOSBox-X with the folder as its C: drive, on a PC of its time with a VGA graphics card and a mouse: click in its window to use the mouse; Ctrl+F10 lets it go."
+msgstr ""
+
+#: src/ui/windows.rs:673
 msgid "A whole {version} installation, in this folder: it starts in DOSBox-X with the folder as its C: drive, on a PC of its time with an S3 graphics card, a Sound Blaster 16 and {memory} MB of memory."
 msgstr ""
 
-#: src/ui/windows.rs:638
+#: src/ui/windows.rs:676
 msgid "A whole {version} installation, on this hard disk image: it boots in DOSBox-X as a PC of its own, with an S3 graphics card, a Sound Blaster 16 and {memory} MB of memory. Windows writes to the image as it runs."
 msgstr ""
 
-#: src/guestos.rs:119
+#: src/guestos.rs:133
 msgid "AMD K6-2, 300 MHz"
 msgstr ""
 
@@ -256,8 +260,8 @@ msgid "Add a Windows game: run its installer…"
 msgstr ""
 
 #: src/ui/windows.rs:245
-#: src/ui/windows.rs:568
-#: src/ui/windows.rs:646
+#: src/ui/windows.rs:603
+#: src/ui/windows.rs:684
 msgid "Add a launcher to the applications menu"
 msgstr ""
 
@@ -297,9 +301,9 @@ msgstr ""
 
 #: src/ui/dialogs.rs:652
 #: src/ui/windows.rs:257
-#: src/ui/windows.rs:576
-#: src/ui/windows.rs:664
-#: src/ui/windows.rs:862
+#: src/ui/windows.rs:611
+#: src/ui/windows.rs:705
+#: src/ui/windows.rs:907
 msgid "Add it"
 msgstr ""
 
@@ -354,11 +358,11 @@ msgid_plural "Add {n} games ({size})"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/windows.rs:842
+#: src/ui/windows.rs:887
 msgid "Add {title}"
 msgstr ""
 
-#: src/ui/windows.rs:631
+#: src/ui/windows.rs:666
 msgid "Add {version}"
 msgstr ""
 
@@ -390,14 +394,18 @@ msgid_plural "Adding {n} games"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/windows.rs:588
-#: src/ui/windows.rs:670
-#: src/ui/windows.rs:838
+#: src/ui/windows.rs:623
+#: src/ui/windows.rs:711
+#: src/ui/windows.rs:883
 msgid "Adding {title}"
 msgstr ""
 
 #: src/ui/windows.rs:495
 msgid "Adding {title} ({i} of {n})"
+msgstr ""
+
+#: src/ui/windows.rs:573
+msgid "After its first restart, {windows}'s setup still shows a few pages: User Information and Product Key, both filled in already (choose Next), and its License Agreement (choose I accept)."
 msgstr ""
 
 #: src/ui/dialogs.rs:1082
@@ -416,7 +424,7 @@ msgstr ""
 msgid "Allow nothing"
 msgstr ""
 
-#: src/ui/windows.rs:934
+#: src/ui/windows.rs:979
 msgid "Also delete its Wine prefix, with what's installed in it and its saves ({size})"
 msgstr ""
 
@@ -463,7 +471,7 @@ msgstr ""
 msgid "Another game"
 msgstr ""
 
-#: src/ui/windows.rs:1185
+#: src/ui/windows.rs:1230
 msgid "Another key this button presses at the same time"
 msgstr ""
 
@@ -475,7 +483,7 @@ msgstr ""
 msgid "Answer Windows searches"
 msgstr ""
 
-#: src/ui/windows.rs:1340
+#: src/ui/windows.rs:1385
 msgid "Any program, anywhere: the game takes that program's icon"
 msgstr ""
 
@@ -491,7 +499,7 @@ msgstr ""
 msgid "Apply"
 msgstr ""
 
-#: src/ui/windows.rs:1353
+#: src/ui/windows.rs:1398
 msgid "Arguments:"
 msgstr ""
 
@@ -503,7 +511,7 @@ msgstr ""
 msgid "Arrows or a controller to move, Enter or A to choose, Escape or B to close."
 msgstr ""
 
-#: src/guestos.rs:115
+#: src/guestos.rs:129
 msgid "As fast as this computer"
 msgstr ""
 
@@ -523,25 +531,25 @@ msgstr ""
 msgid "Asks your desktop's location service, or else beaconDB, from the Wi-Fi networks around (or your internet address)"
 msgstr ""
 
-#: src/ui/windows.rs:1277
-#: src/ui/windows.rs:1282
+#: src/ui/windows.rs:1322
+#: src/ui/windows.rs:1327
 msgid "Auto"
 msgstr ""
 
-#: src/ui/windows.rs:1009
-#: src/ui/windows.rs:1012
-#: src/ui/windows.rs:1295
-#: src/ui/windows.rs:1301
-#: src/ui/windows.rs:1378
+#: src/ui/windows.rs:1054
+#: src/ui/windows.rs:1057
+#: src/ui/windows.rs:1340
+#: src/ui/windows.rs:1346
+#: src/ui/windows.rs:1423
 msgid "Automatic"
 msgstr ""
 
-#: src/ui/windows.rs:709
-#: src/ui/windows.rs:711
+#: src/ui/windows.rs:750
+#: src/ui/windows.rs:752
 msgid "Automatic ({memory})"
 msgstr ""
 
-#: src/ui/windows.rs:1100
+#: src/ui/windows.rs:1145
 msgid "Automatic speed, the CRT monitor, full screen, no network play"
 msgstr ""
 
@@ -578,7 +586,7 @@ msgstr ""
 msgid "Block all network access"
 msgstr ""
 
-#: src/wingames.rs:1196
+#: src/wingames.rs:1227
 msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
 msgstr ""
 
@@ -594,12 +602,12 @@ msgstr ""
 msgid "Buy content"
 msgstr ""
 
-#: src/ui/windows.rs:770
+#: src/ui/windows.rs:815
 msgid "C: drive:"
 msgstr ""
 
-#: src/ui/windows.rs:776
-#: src/ui/windows.rs:1367
+#: src/ui/windows.rs:821
+#: src/ui/windows.rs:1412
 msgid "CD image:"
 msgstr ""
 
@@ -650,12 +658,12 @@ msgstr ""
 #: src/ui/dialogs.rs:735
 #: src/ui/windows.rs:265
 #: src/ui/windows.rs:446
-#: src/ui/windows.rs:591
-#: src/ui/windows.rs:614
-#: src/ui/windows.rs:680
-#: src/ui/windows.rs:874
-#: src/ui/windows.rs:925
-#: src/ui/windows.rs:948
+#: src/ui/windows.rs:626
+#: src/ui/windows.rs:649
+#: src/ui/windows.rs:721
+#: src/ui/windows.rs:919
+#: src/ui/windows.rs:970
+#: src/ui/windows.rs:993
 msgid "Cancel"
 msgstr ""
 
@@ -679,7 +687,7 @@ msgstr ""
 msgid "Cards show what UWP apps put on their tiles, as the Start menu would: their news, weather, messages and badges, turning over every few seconds. Off: the app's logo."
 msgstr ""
 
-#: src/ui/windows.rs:693
+#: src/ui/windows.rs:734
 msgid "Changes that suit it to Pogue, listed before they're made"
 msgstr ""
 
@@ -744,7 +752,7 @@ msgid "Choose a picture…"
 msgstr ""
 
 #: src/ui/dialogs.rs:685
-#: src/ui/windows.rs:870
+#: src/ui/windows.rs:915
 msgid "Choose a program…"
 msgstr ""
 
@@ -752,7 +760,7 @@ msgstr ""
 msgid "Choose a wine-pogue folder"
 msgstr ""
 
-#: src/ui/windows.rs:1340
+#: src/ui/windows.rs:1385
 msgid "Choose another program…"
 msgstr ""
 
@@ -760,8 +768,8 @@ msgstr ""
 msgid "Choose another version of this app. It is kept beside the others, with saves, settings and logs of its own."
 msgstr ""
 
-#: src/ui/windows.rs:788
-#: src/ui/windows.rs:1344
+#: src/ui/windows.rs:833
+#: src/ui/windows.rs:1389
 msgid "Choose icon…"
 msgstr ""
 
@@ -811,8 +819,8 @@ msgstr ""
 msgid "Choose your profile picture"
 msgstr ""
 
-#: src/ui/windows.rs:780
-#: src/ui/windows.rs:1374
+#: src/ui/windows.rs:825
+#: src/ui/windows.rs:1419
 msgid "Choose…"
 msgstr ""
 
@@ -822,6 +830,10 @@ msgstr ""
 
 #: src/ui/library.rs:419
 msgid "Clear the picks"
+msgstr ""
+
+#: src/ui/windows.rs:552
+msgid "Click in its window to use the mouse; Ctrl+F10 lets it go."
 msgstr ""
 
 #: src/run_mode.rs:216
@@ -906,7 +918,7 @@ msgstr ""
 msgid "Copy {name} {version} to ~/Games/Pogue and install it"
 msgstr ""
 
-#: src/wingames.rs:1081
+#: src/wingames.rs:1086
 msgid "Copying Windows' setup disks into one folder"
 msgstr ""
 
@@ -943,23 +955,27 @@ msgstr ""
 msgid "Creating the Wine prefix {folder}"
 msgstr ""
 
-#: src/wingames.rs:648
+#: src/wingames.rs:651
 msgid "Creating the Wine prefix {prefix}"
+msgstr ""
+
+#: src/guestsetup.rs:795
+msgid "Creative's Sound Blaster 16 driver, with FM music (downloaded from the Internet Archive)"
 msgstr ""
 
 #: src/knownapps_schema.rs:180
 msgid "Ctrl"
 msgstr ""
 
-#: src/ui/windows.rs:1032
+#: src/ui/windows.rs:1077
 msgid "Ctrl+F11 and Ctrl+F12 slow it down and speed it up while playing."
 msgstr ""
 
-#: src/ui/windows.rs:1009
+#: src/ui/windows.rs:1054
 msgid "Custom"
 msgstr ""
 
-#: src/ui/windows.rs:1023
+#: src/ui/windows.rs:1068
 msgid "Custom…"
 msgstr ""
 
@@ -972,7 +988,7 @@ msgstr ""
 msgid "DOS game"
 msgstr ""
 
-#: src/ui/windows.rs:1384
+#: src/ui/windows.rs:1429
 msgid "DOS games find it as drive D:, with its CD music."
 msgstr ""
 
@@ -980,11 +996,11 @@ msgstr ""
 msgid "DOS settings"
 msgstr ""
 
-#: src/ui/windows.rs:1029
+#: src/ui/windows.rs:1074
 msgid "DOSBox's cycles setting: \"fixed <n>\", \"auto <n> limit <n>\" or \"max\". Empty: automatic."
 msgstr ""
 
-#: src/ui/windows.rs:1093
+#: src/ui/windows.rs:1138
 msgid "DOSBox-X's own window, with its menus, instead of Pogue's title bar"
 msgstr ""
 
@@ -1004,8 +1020,8 @@ msgstr ""
 msgid "Default ({runner})"
 msgstr ""
 
-#: src/ui/windows.rs:791
-#: src/ui/windows.rs:1347
+#: src/ui/windows.rs:836
+#: src/ui/windows.rs:1392
 msgid "Default icon"
 msgstr ""
 
@@ -1021,11 +1037,11 @@ msgstr ""
 msgid "Deleting the game's prefix {folder}"
 msgstr ""
 
-#: src/ui/windows.rs:971
+#: src/ui/windows.rs:1016
 msgid "Deleting the prefix of {title}"
 msgstr ""
 
-#: src/ui/windows.rs:972
+#: src/ui/windows.rs:1017
 msgid "Deleting {folder}"
 msgstr ""
 
@@ -1037,7 +1053,7 @@ msgstr ""
 msgid "Disc images"
 msgstr ""
 
-#: src/ui/windows.rs:770
+#: src/ui/windows.rs:815
 msgid "Disk image:"
 msgstr ""
 
@@ -1082,8 +1098,8 @@ msgstr ""
 msgid "Downloading the Windows 3.x runtimes (Visual Basic, Entertainment Pack libraries)"
 msgstr ""
 
-#: src/wingames.rs:1085
-#: src/wingames.rs:1130
+#: src/wingames.rs:1094
+#: src/wingames.rs:1156
 msgid "Downloading the drivers Pogue puts into it"
 msgstr ""
 
@@ -1131,8 +1147,8 @@ msgstr ""
 msgid "Enter"
 msgstr ""
 
-#: src/ui/windows.rs:795
-#: src/ui/windows.rs:1356
+#: src/ui/windows.rs:840
+#: src/ui/windows.rs:1401
 msgid "Environment variables (NAME=value, one per line):"
 msgstr ""
 
@@ -1251,7 +1267,7 @@ msgstr ""
 msgid "Follow the desktop"
 msgstr ""
 
-#: src/ui/windows.rs:1064
+#: src/ui/windows.rs:1109
 msgid "For DOS games' network multiplayer (Doom, Warcraft II, Duke Nukem 3D ...): one player hosts, the others join them over the LAN or the internet"
 msgstr ""
 
@@ -1313,12 +1329,12 @@ msgid "Game"
 msgstr ""
 
 #: src/ui/game_menu.rs:33
-#: src/ui/windows.rs:1262
+#: src/ui/windows.rs:1307
 msgid "GameMode"
 msgstr ""
 
 #: src/ui/game_menu.rs:34
-#: src/ui/windows.rs:1263
+#: src/ui/windows.rs:1308
 msgid "GameMode (gamemoderun) isn't installed"
 msgstr ""
 
@@ -1355,7 +1371,7 @@ msgid "Games see you signed in to Xbox Live as this player. Nothing reaches Micr
 msgstr ""
 
 #: src/ui/game_menu.rs:15
-#: src/ui/windows.rs:1266
+#: src/ui/windows.rs:1311
 msgid "Games start full screen: this starts it in a window instead. Its title bar's button switches either way."
 msgstr ""
 
@@ -1379,7 +1395,7 @@ msgstr ""
 msgid "Generate code as it runs (a script engine or emulator)"
 msgstr ""
 
-#: src/ui/windows.rs:730
+#: src/ui/windows.rs:775
 msgid "Graphics card:"
 msgstr ""
 
@@ -1400,7 +1416,7 @@ msgstr ""
 msgid "Hide from the library"
 msgstr ""
 
-#: src/ui/windows.rs:918
+#: src/ui/windows.rs:963
 msgid "Hide it here instead"
 msgstr ""
 
@@ -1416,8 +1432,8 @@ msgstr ""
 msgid "Home"
 msgstr ""
 
-#: src/ui/windows.rs:1063
-#: src/ui/windows.rs:1071
+#: src/ui/windows.rs:1108
+#: src/ui/windows.rs:1116
 msgid "Host a game"
 msgstr ""
 
@@ -1425,27 +1441,27 @@ msgstr ""
 msgid "How DOSBox runs this game: its speed, picture, window and network play"
 msgstr ""
 
-#: src/ui/windows.rs:719
+#: src/ui/windows.rs:760
 msgid "How fast the PC runs: as fast as this computer can, or as a PC of its time for games that run too fast"
 msgstr ""
 
-#: src/ui/windows.rs:1010
+#: src/ui/windows.rs:1055
 msgid "How fast the emulated PC runs. Too fast and a game is unplayable; too slow and it stutters."
 msgstr ""
 
-#: src/ui/windows.rs:1279
+#: src/ui/windows.rs:1324
 msgid "How much bigger a game whose window can be resized is drawn in full screen: 2× fills the screen with a game drawn at half its size, twice as big. Auto is 1×."
 msgstr ""
 
-#: src/ui/windows.rs:706
+#: src/ui/windows.rs:747
 msgid "How much memory the PC has. The automatic amount is what this Windows takes without changes to its own settings; more can make it fail to start."
 msgstr ""
 
-#: src/ui/windows.rs:1039
+#: src/ui/windows.rs:1084
 msgid "How the game's picture is drawn: like the CRT monitor it was made for, or with sharp pixels"
 msgstr ""
 
-#: src/ui/windows.rs:750
+#: src/ui/windows.rs:795
 msgid "How the picture is drawn: like the CRT monitor of its time, or with sharp pixels"
 msgstr ""
 
@@ -1563,7 +1579,7 @@ msgstr ""
 msgid "Install {version}"
 msgstr ""
 
-#: src/wingames.rs:918
+#: src/wingames.rs:921
 msgid "Installer running: finish it in its own window ({file})"
 msgstr ""
 
@@ -1589,7 +1605,7 @@ msgstr ""
 msgid "Installing {title} {version}"
 msgstr ""
 
-#: src/ui/windows.rs:565
+#: src/ui/windows.rs:598
 msgid "It goes in {folder}."
 msgstr ""
 
@@ -1617,7 +1633,7 @@ msgstr ""
 msgid "It's the game itself: add it as it is"
 msgstr ""
 
-#: src/ui/windows.rs:544
+#: src/ui/windows.rs:564
 msgid "Its CD: when you start it, a new hard disk image is made, the CD's setup files are copied onto it and its Setup runs from there in DOSBox-X, then Windows restarts a few times as it sets itself up."
 msgstr ""
 
@@ -1625,12 +1641,12 @@ msgstr ""
 msgid "Its Steam shortcut is removed too (Steam must be closed)."
 msgstr ""
 
-#: src/guestsetup.rs:414
+#: src/guestsetup.rs:649
 msgid "Its file cache is limited (SYSTEM.INI's MaxFileCache), so that it can have more memory: 256 MB, up to 512 MB"
 msgstr ""
 
 #: src/ui/dialogs.rs:710
-#: src/ui/windows.rs:940
+#: src/ui/windows.rs:985
 msgid "Its files in {folder} are left alone."
 msgstr ""
 
@@ -1646,7 +1662,7 @@ msgstr ""
 msgid "Its own install prefix"
 msgstr ""
 
-#: src/ui/windows.rs:937
+#: src/ui/windows.rs:982
 msgid "Its prefix {prefix} is left alone."
 msgstr ""
 
@@ -1656,11 +1672,11 @@ msgid_plural "Its {n} setup disks: their files are copied into one folder on a n
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/windows.rs:1063
+#: src/ui/windows.rs:1108
 msgid "Join a game"
 msgstr ""
 
-#: src/ui/windows.rs:1076
+#: src/ui/windows.rs:1121
 msgid "Join a game…"
 msgstr ""
 
@@ -1668,7 +1684,7 @@ msgstr ""
 msgid "Join parties"
 msgstr ""
 
-#: src/ui/windows.rs:1076
+#: src/ui/windows.rs:1121
 msgid "Join the computer hosting the game, by its address"
 msgstr ""
 
@@ -1684,7 +1700,7 @@ msgstr ""
 msgid "Keep another version of this game ready beside this one"
 msgstr ""
 
-#: src/ui/windows.rs:1269
+#: src/ui/windows.rs:1314
 msgid "Keep its original size when enlarged"
 msgstr ""
 
@@ -1768,7 +1784,7 @@ msgstr ""
 msgid "Keypad 9"
 msgstr ""
 
-#: src/ui/windows.rs:1212
+#: src/ui/windows.rs:1257
 msgid "Keys only, no joystick"
 msgstr ""
 
@@ -1893,7 +1909,7 @@ msgid "Looking for the latest wine-pogue release"
 msgstr ""
 
 #: src/iso.rs:690
-#: src/wingames.rs:938
+#: src/wingames.rs:941
 msgid "Looking for what it installed"
 msgstr ""
 
@@ -1946,12 +1962,12 @@ msgid "Manage the system (shut down, change the time)"
 msgstr ""
 
 #: src/ui/game_menu.rs:32
-#: src/ui/windows.rs:1261
+#: src/ui/windows.rs:1306
 msgid "MangoHud isn't installed"
 msgstr ""
 
 #: src/ui/game_menu.rs:31
-#: src/ui/windows.rs:1260
+#: src/ui/windows.rs:1305
 msgid "MangoHud overlay"
 msgstr ""
 
@@ -1959,7 +1975,7 @@ msgstr ""
 msgid "Maximise"
 msgstr ""
 
-#: src/ui/windows.rs:706
+#: src/ui/windows.rs:747
 msgid "Memory:"
 msgstr ""
 
@@ -2007,9 +2023,9 @@ msgstr ""
 #: src/ui/mod.rs:2468
 #: src/ui/mod.rs:2472
 #: src/ui/windows.rs:210
-#: src/ui/windows.rs:561
-#: src/ui/windows.rs:642
-#: src/ui/windows.rs:855
+#: src/ui/windows.rs:594
+#: src/ui/windows.rs:680
+#: src/ui/windows.rs:900
 msgid "Name"
 msgstr ""
 
@@ -2025,7 +2041,7 @@ msgid_plural "Needs {names} from a Windows PC: there's no public download. Copy 
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/windows.rs:1064
+#: src/ui/windows.rs:1109
 msgid "Network play (IPX):"
 msgstr ""
 
@@ -2045,6 +2061,10 @@ msgstr ""
 msgid "No Steam, Lutris, Heroic or Bottles games found."
 msgstr ""
 
+#: src/guestsetup.rs:646
+msgid "No Welcome window at each start"
+msgstr ""
+
 #: src/ui/sidebar.rs:585
 msgid "No add-ons are listed for this game."
 msgstr ""
@@ -2057,8 +2077,12 @@ msgstr ""
 msgid "No games yet"
 msgstr ""
 
-#: src/ui/windows.rs:1067
+#: src/ui/windows.rs:1112
 msgid "No network play"
+msgstr ""
+
+#: src/guestsetup.rs:653
+msgid "No network: Windows 3.0's setup finds one in DOSBox-X that isn't there, and warns about it at each start"
 msgstr ""
 
 #: src/ui/mod.rs:1223
@@ -2069,7 +2093,7 @@ msgstr ""
 msgid "No place of that name was found."
 msgstr ""
 
-#: src/guestsetup.rs:416
+#: src/guestsetup.rs:651
 msgid "No screen saver"
 msgstr ""
 
@@ -2085,9 +2109,9 @@ msgstr ""
 msgid "Nobody (leave it to the desktop)"
 msgstr ""
 
-#: src/guestos.rs:138
-#: src/ui/windows.rs:777
-#: src/ui/windows.rs:1368
+#: src/guestos.rs:152
+#: src/ui/windows.rs:822
+#: src/ui/windows.rs:1413
 msgid "None"
 msgstr ""
 
@@ -2103,7 +2127,7 @@ msgstr ""
 msgid "Not deleting {folder}: it isn't only this game's prefix."
 msgstr ""
 
-#: src/ui/windows.rs:691
+#: src/ui/windows.rs:732
 msgid "Not installed yet: start it to install Windows from {media}."
 msgstr ""
 
@@ -2136,8 +2160,8 @@ msgstr ""
 msgid "Num Lock"
 msgstr ""
 
-#: src/ui/windows.rs:1063
-#: src/ui/windows.rs:1067
+#: src/ui/windows.rs:1108
+#: src/ui/windows.rs:1112
 msgid "Off"
 msgstr ""
 
@@ -2173,7 +2197,7 @@ msgstr ""
 msgid "Offer services to other apps"
 msgstr ""
 
-#: src/ui/windows.rs:566
+#: src/ui/windows.rs:600
 msgid "Once it's installed, Pogue tunes it:"
 msgstr ""
 
@@ -2247,7 +2271,7 @@ msgstr ""
 msgid "Open web links to its website"
 msgstr ""
 
-#: src/ui/windows.rs:911
+#: src/ui/windows.rs:956
 msgid "Open {launcher}"
 msgstr ""
 
@@ -2283,7 +2307,7 @@ msgstr ""
 msgid "Or choose a town or city"
 msgstr ""
 
-#: src/ui/windows.rs:1038
+#: src/ui/windows.rs:1083
 msgid "Other"
 msgstr ""
 
@@ -2303,7 +2327,7 @@ msgstr ""
 msgid "Other launchers' games: Steam, Lutris, Heroic and Bottles"
 msgstr ""
 
-#: src/ui/windows.rs:1049
+#: src/ui/windows.rs:1094
 msgid "Other…"
 msgstr ""
 
@@ -2316,8 +2340,8 @@ msgstr ""
 msgid "Over the game's windows. Hidden until the mouse moves: it shows when you move or click the mouse, and hides again after a few seconds, so it isn't left over the picture while you play with a controller."
 msgstr ""
 
-#: src/ui/windows.rs:719
-#: src/ui/windows.rs:1010
+#: src/ui/windows.rs:760
+#: src/ui/windows.rs:1055
 msgid "PC speed:"
 msgstr ""
 
@@ -2362,7 +2386,7 @@ msgstr ""
 msgid "Paid"
 msgstr ""
 
-#: src/guestos.rs:127
+#: src/guestos.rs:141
 msgid "Paradise PVGA1A"
 msgstr ""
 
@@ -2382,11 +2406,11 @@ msgstr ""
 msgid "Pentium (as fast as it goes)"
 msgstr ""
 
-#: src/guestos.rs:118
+#: src/guestos.rs:132
 msgid "Pentium MMX, 166 MHz"
 msgstr ""
 
-#: src/guestos.rs:117
+#: src/guestos.rs:131
 msgid "Pentium, 100 MHz"
 msgstr ""
 
@@ -2398,8 +2422,8 @@ msgstr ""
 msgid "Phone window (Windows 10 Mobile)"
 msgstr ""
 
-#: src/ui/windows.rs:750
-#: src/ui/windows.rs:1039
+#: src/ui/windows.rs:795
+#: src/ui/windows.rs:1084
 msgid "Picture:"
 msgstr ""
 
@@ -2492,7 +2516,7 @@ msgstr ""
 msgid "Pogue's prefixes are ready; some downloads failed ({what}), tried again on the next start"
 msgstr ""
 
-#: src/guestsetup.rs:418
+#: src/guestsetup.rs:656
 msgid "Power management never puts the PC on standby (its Always On scheme, set as Windows next starts)"
 msgstr ""
 
@@ -2509,11 +2533,11 @@ msgstr ""
 msgid "Press Shift+Esc, or View and B together on a controller (Create and Circle on a PlayStation controller), to pause the game and open its menu: the on-screen keyboard, volume, screenshots, achievements, or quit the game. B or Esc goes back to the game."
 msgstr ""
 
-#: src/ui/windows.rs:1224
+#: src/ui/windows.rs:1269
 msgid "Press View and B together for the in-game menu: Resume or Quit Game (Create and Circle on PlayStation, − and A on Switch)."
 msgstr ""
 
-#: src/ui/windows.rs:552
+#: src/ui/windows.rs:580
 msgid "Product key"
 msgstr ""
 
@@ -2527,7 +2551,7 @@ msgid "Program"
 msgstr ""
 
 #: src/ui/sidebar.rs:524
-#: src/ui/windows.rs:1319
+#: src/ui/windows.rs:1364
 msgid "Program to start:"
 msgstr ""
 
@@ -2547,7 +2571,7 @@ msgstr ""
 msgid "Put inside the package, in its redist folder, where wine-pogue takes them from on install: it then sets the game up with no downloads. Windows ignores the folder."
 msgstr ""
 
-#: src/wingames.rs:587
+#: src/wingames.rs:590
 msgid "Putting DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) in the prefix"
 msgstr ""
 
@@ -2559,11 +2583,11 @@ msgstr ""
 msgid "Quit Game"
 msgstr ""
 
-#: src/ui/windows.rs:655
+#: src/ui/windows.rs:696
 msgid "Quitting shuts Windows down, as its own Shut Down does; if it hasn't after 30 seconds, Force quit is offered. Keep a copy of it: a PC switched off while Windows runs can damage its files."
 msgstr ""
 
-#: src/ui/windows.rs:799
+#: src/ui/windows.rs:844
 msgid "Quitting shuts Windows down; Force quit is offered if it hasn't after 30 seconds."
 msgstr ""
 
@@ -2662,7 +2686,7 @@ msgstr ""
 #: src/ui/dialogs.rs:176
 #: src/ui/dialogs.rs:426
 #: src/ui/dialogs.rs:1185
-#: src/ui/windows.rs:944
+#: src/ui/windows.rs:989
 msgid "Remove"
 msgstr ""
 
@@ -2699,7 +2723,7 @@ msgstr ""
 msgid "Remove version {version}…"
 msgstr ""
 
-#: src/ui/windows.rs:929
+#: src/ui/windows.rs:974
 msgid "Remove {title}?"
 msgstr ""
 
@@ -2778,9 +2802,9 @@ msgstr ""
 msgid "Report no internet connection to the app"
 msgstr ""
 
-#: src/ui/windows.rs:803
-#: src/ui/windows.rs:1100
-#: src/ui/windows.rs:1226
+#: src/ui/windows.rs:848
+#: src/ui/windows.rs:1145
+#: src/ui/windows.rs:1271
 msgid "Reset to defaults"
 msgstr ""
 
@@ -2877,15 +2901,15 @@ msgstr ""
 msgid "Running"
 msgstr ""
 
-#: src/guestos.rs:125
+#: src/guestos.rs:139
 msgid "S3 Trio64 (Windows' S3 driver)"
 msgstr ""
 
-#: src/guestsetup.rs:548
+#: src/guestsetup.rs:872
 msgid "S3's display driver hasn't been downloaded (wine-pogue's win16rt --drivers)"
 msgstr ""
 
-#: src/guestsetup.rs:504
+#: src/guestsetup.rs:794
 msgid "S3's display driver: 800 by 600 with 256 colours (downloaded from the Internet Archive)"
 msgstr ""
 
@@ -2933,15 +2957,15 @@ msgstr[1] ""
 msgid "Saving {title} as a .pogue bundle"
 msgstr ""
 
-#: src/ui/windows.rs:1279
+#: src/ui/windows.rs:1324
 msgid "Scale in full screen:"
 msgstr ""
 
-#: src/ui/windows.rs:1270
+#: src/ui/windows.rs:1315
 msgid "Scale the whole game up when its window is enlarged or full screen, instead of letting it maximise and draw in its top left corner (on by default for Chip's Challenge, JezzBall, Tetravex, TriPeaks and Tut's Tomb)"
 msgstr ""
 
-#: src/guestsetup.rs:411
+#: src/guestsetup.rs:645
 msgid "ScanDisk doesn't run at start after a force quit, and Windows starts without its logo or waiting for keys (MSDOS.SYS)"
 msgstr ""
 
@@ -3079,12 +3103,24 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: src/ui/windows.rs:918
+#: src/ui/windows.rs:963
 msgid "Settings can show hidden games again"
 msgstr ""
 
-#: src/ui/windows.rs:540
-msgid "Setup asks a few questions: choose Express Setup. When it has finished, choose Return to MS-DOS or Reboot; Windows then starts as it will each time."
+#: src/ui/windows.rs:548
+msgid "Setup asks a few questions: Enter takes what it suggests, except on Set Up Applications, where you click OK. When it has finished, choose Reboot; Windows then starts as it will each time."
+msgstr ""
+
+#: src/ui/windows.rs:544
+msgid "Setup asks a few questions: keep the answers it suggests, choose COMPAQ 80386-Based Personal Computers and compatibles if it asks which computer you have, and skip the printer (C). Windows starts when it has finished. Windows/386 runs here as Windows 2 in real mode: its 386 mode needs MS-DOS itself."
+msgstr ""
+
+#: src/ui/windows.rs:541
+msgid "Setup asks for its disks one by one: they're all in drive A: already, so press C each time. Choose a hard disk (H), Microsoft Mouse (2) and EGA with more than 64K (6), keep its other answers, and skip the printer (N). Windows starts when it has finished."
+msgstr ""
+
+#: src/ui/windows.rs:547
+msgid "Setup runs by itself, without questions, then Windows starts as it will each time."
 msgstr ""
 
 #: src/manifest.rs:274
@@ -3135,11 +3171,11 @@ msgstr ""
 msgid "Show calls on the lock screen"
 msgstr ""
 
-#: src/ui/windows.rs:764
+#: src/ui/windows.rs:809
 msgid "Show each frame in step with the display's refresh, without tearing"
 msgstr ""
 
-#: src/ui/windows.rs:1096
+#: src/ui/windows.rs:1141
 msgid "Show each frame in step with the display's refresh, without tearing (the game's speed stays the same)"
 msgstr ""
 
@@ -3172,7 +3208,7 @@ msgid "Show on the lock screen"
 msgstr ""
 
 #: src/ui/game_menu.rs:16
-#: src/ui/windows.rs:1259
+#: src/ui/windows.rs:1304
 msgid "Show the frame rate (DXVK)"
 msgstr ""
 
@@ -3202,11 +3238,11 @@ msgstr ""
 msgid "Shown"
 msgstr ""
 
-#: src/ui/windows.rs:1307
+#: src/ui/windows.rs:1352
 msgid "Shows the game on a 256-colour palette display, as Windows 95 era games that draw through their own palette need: without it their colours can be wrong and their pointer leaves marks. The game is shown full screen, scaled up as a whole as Windows 3.x games are."
 msgstr ""
 
-#: src/ui/windows.rs:604
+#: src/ui/windows.rs:639
 msgid "Shut it down first."
 msgstr ""
 
@@ -3251,23 +3287,23 @@ msgstr ""
 msgid "Some apps give their tiles a web address to update from, every half hour or more. While Pogue is open it fetches them (once when it starts, then at the interval the app asked for), and the pictures tiles show from the web. Off: tiles show only what the apps sent themselves."
 msgstr ""
 
-#: src/guestos.rs:135
+#: src/guestos.rs:149
 msgid "Sound Blaster 16"
 msgstr ""
 
-#: src/guestos.rs:134
+#: src/guestos.rs:148
 msgid "Sound Blaster 16 (Vibra 16 for Windows 9x)"
 msgstr ""
 
-#: src/guestos.rs:136
+#: src/guestos.rs:150
 msgid "Sound Blaster 16 Vibra (plug and play)"
 msgstr ""
 
-#: src/guestos.rs:137
+#: src/guestos.rs:151
 msgid "Sound Blaster Pro 2"
 msgstr ""
 
-#: src/ui/windows.rs:738
+#: src/ui/windows.rs:783
 msgid "Sound card:"
 msgstr ""
 
@@ -3279,7 +3315,7 @@ msgstr ""
 msgid "Standard"
 msgstr ""
 
-#: src/guestos.rs:129
+#: src/guestos.rs:143
 msgid "Standard VGA"
 msgstr ""
 
@@ -3304,17 +3340,17 @@ msgid "Start games fullscreen while Pogue is fullscreen"
 msgstr ""
 
 #: src/ui/game_menu.rs:14
-#: src/ui/windows.rs:760
-#: src/ui/windows.rs:1090
-#: src/ui/windows.rs:1265
+#: src/ui/windows.rs:805
+#: src/ui/windows.rs:1135
+#: src/ui/windows.rs:1310
 msgid "Start in a window"
 msgstr ""
 
-#: src/ui/windows.rs:761
+#: src/ui/windows.rs:806
 msgid "Start in a window instead of full screen (Alt+Enter switches while it runs)"
 msgstr ""
 
-#: src/ui/windows.rs:1091
+#: src/ui/windows.rs:1136
 msgid "Start the game in a window instead of full screen (Alt+Enter switches while playing)"
 msgstr ""
 
@@ -3368,8 +3404,8 @@ msgstr ""
 msgid "Switching {title} to {slot}"
 msgstr ""
 
-#: src/ui/windows.rs:763
-#: src/ui/windows.rs:1095
+#: src/ui/windows.rs:808
+#: src/ui/windows.rs:1140
 msgid "Sync to the display"
 msgstr ""
 
@@ -3377,19 +3413,19 @@ msgstr ""
 msgid "Tab"
 msgstr ""
 
-#: src/ui/windows.rs:783
+#: src/ui/windows.rs:828
 msgid "Take it out"
 msgstr ""
 
-#: src/ui/windows.rs:930
+#: src/ui/windows.rs:975
 msgid "Takes it out of the library, with its menu launcher and Steam shortcut."
 msgstr ""
 
-#: src/wingames.rs:1056
+#: src/wingames.rs:1060
 msgid "Taking its icon from its Windows"
 msgstr ""
 
-#: src/wingames.rs:1018
+#: src/wingames.rs:1021
 msgid "Taking its icon from its program"
 msgstr ""
 
@@ -3426,19 +3462,19 @@ msgstr ""
 msgid "The Microsoft Store lists no add-ons for this game."
 msgstr ""
 
-#: src/ui/windows.rs:1013
+#: src/ui/windows.rs:1058
 msgid "The PC the game was made for, from its program's date (the usual choice)"
 msgstr ""
 
-#: src/ui/windows.rs:730
+#: src/ui/windows.rs:775
 msgid "The PC's graphics card. Windows needs a driver for it: keep the one Windows was set up with, unless it has the other card's driver too."
 msgstr ""
 
-#: src/ui/windows.rs:738
+#: src/ui/windows.rs:783
 msgid "The PC's sound card. Windows 95, 98 and ME find the plug and play Sound Blaster 16 Vibra and have its driver; Windows 3.x needs Creative's driver installed for a Sound Blaster 16."
 msgstr ""
 
-#: src/ui/windows.rs:1297
+#: src/ui/windows.rs:1342
 msgid "The Windows the game is told it runs on. Automatic is Windows 10; a game from the Windows 95 era that says it needs Windows 95 starts with Windows 95, which also gives it the 256-colour screen modes it asks for, its picture scaled to the screen."
 msgstr ""
 
@@ -3478,15 +3514,15 @@ msgstr ""
 msgid "The folder is used where it is, only linked into the prefix, never changed: keep it there."
 msgstr ""
 
-#: src/ui/windows.rs:1213
+#: src/ui/windows.rs:1258
 msgid "The game sees no joystick, and every button and stick always acts as its keys. For games that read the joystick while played with the keyboard, where a button's key otherwise does nothing"
 msgstr ""
 
-#: src/ui/windows.rs:1217
+#: src/ui/windows.rs:1262
 msgid "The game sees no joystick: the controller acts only as these keys."
 msgstr ""
 
-#: src/ui/windows.rs:1374
+#: src/ui/windows.rs:1419
 msgid "The game's CD as a .cue (with its .bin or .wav tracks) or .iso image; choose one per disc for a game on several (Ctrl+F4 changes disc in DOS games)"
 msgstr ""
 
@@ -3494,15 +3530,15 @@ msgstr ""
 msgid "The game's files are still encrypted: Windows keeps GDK games encrypted on the drive and decrypts them only for the game itself, so a copy made with Explorer or from outside Windows (a live Linux system, or the drive opened in Linux) can't run. Copy it on Windows with Bedrock Downloader's gdk-export.ps1, which copies it from inside the game's package: https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1"
 msgstr ""
 
-#: src/ui/windows.rs:1348
+#: src/ui/windows.rs:1393
 msgid "The game's own icon again"
 msgstr ""
 
-#: src/ui/windows.rs:1219
+#: src/ui/windows.rs:1264
 msgid "The game's own joystick support still sees the controller as a joystick."
 msgstr ""
 
-#: src/ui/windows.rs:1085
+#: src/ui/windows.rs:1130
 msgid "The host's name or IP address, and its port if it isn't 213 (host:port)"
 msgstr ""
 
@@ -3515,7 +3551,7 @@ msgstr ""
 msgid "The installer finished"
 msgstr ""
 
-#: src/ui/windows.rs:844
+#: src/ui/windows.rs:889
 msgid "The installer finished, but no new shortcut or program folder was found. Choose the game's program."
 msgstr ""
 
@@ -3553,7 +3589,7 @@ msgstr ""
 msgid "The installer's prefix is still in {folder}; delete it if you don't need it."
 msgstr ""
 
-#: src/ui/windows.rs:557
+#: src/ui/windows.rs:587
 msgid "The key on its CD's case or certificate. Left empty, Setup asks for it. It's kept only until Windows is installed."
 msgstr ""
 
@@ -3565,7 +3601,7 @@ msgstr ""
 msgid "The new version starts as soon as the other updates finish."
 msgstr ""
 
-#: src/ui/windows.rs:1072
+#: src/ui/windows.rs:1117
 msgid "The others join this computer (UDP port 213 must be open to them)"
 msgstr ""
 
@@ -3615,8 +3651,8 @@ msgstr ""
 msgid "There's no Windows 3.x, 95, 98 or ME in {path}, nor its setup disks or CD."
 msgstr ""
 
-#: src/guestsetup.rs:432
-#: src/guestsetup.rs:539
+#: src/guestsetup.rs:692
+#: src/guestsetup.rs:863
 msgid "There's no Windows on {file}"
 msgstr ""
 
@@ -3636,7 +3672,7 @@ msgstr ""
 msgid "These aren't set up yet. Their files stay where they are and are only linked."
 msgstr ""
 
-#: src/ui/windows.rs:600
+#: src/ui/windows.rs:635
 msgid "These changes are made to it while it's off:"
 msgstr ""
 
@@ -3666,11 +3702,15 @@ msgstr ""
 msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one. A folder you set it up from is left alone."
 msgstr ""
 
-#: src/wingames.rs:1201
+#: src/wingames.rs:1232
 msgid "This wine-pogue ({version}) can't boot a whole Windows yet: update wine-pogue (Settings)."
 msgstr ""
 
-#: src/wingames.rs:1115
+#: src/wingames.rs:1140
+msgid "This wine-pogue ({version}) can't boot {windows} yet: update wine-pogue (Settings)."
+msgstr ""
+
+#: src/wingames.rs:1126
 msgid "This wine-pogue ({version}) can't install Windows yet: update wine-pogue (Settings)."
 msgstr ""
 
@@ -3687,28 +3727,28 @@ msgstr ""
 msgid "Try again"
 msgstr ""
 
-#: src/guestos.rs:126
+#: src/guestos.rs:140
 msgid "Tseng ET4000"
 msgstr ""
 
-#: src/ui/windows.rs:692
+#: src/ui/windows.rs:733
 msgid "Tune for Pogue…"
 msgstr ""
 
-#: src/ui/windows.rs:608
+#: src/ui/windows.rs:643
 msgid "Tune it"
 msgstr ""
 
-#: src/ui/windows.rs:649
+#: src/ui/windows.rs:689
 msgid "Tune it for Pogue"
 msgstr ""
 
-#: src/ui/windows.rs:599
+#: src/ui/windows.rs:634
 msgid "Tune {title} for Pogue"
 msgstr ""
 
-#: src/ui/windows.rs:610
-#: src/wingames.rs:1138
+#: src/ui/windows.rs:645
+#: src/wingames.rs:1165
 msgid "Tuning {title}"
 msgstr ""
 
@@ -3728,11 +3768,11 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
-#: src/ui/windows.rs:1023
+#: src/ui/windows.rs:1068
 msgid "Type DOSBox's own cycles setting (\"fixed 3000\", \"auto 8000 limit 50000\", \"max\")"
 msgstr ""
 
-#: src/ui/windows.rs:1049
+#: src/ui/windows.rs:1094
 msgid "Type the name of another of DOSBox-X's shaders (its glshaders folder)"
 msgstr ""
 
@@ -3748,12 +3788,12 @@ msgstr ""
 msgid "Uninstall"
 msgstr ""
 
-#: src/ui/windows.rs:904
+#: src/ui/windows.rs:949
 msgid "Uninstall in {launcher}"
 msgstr ""
 
 #: src/ui/dialogs.rs:706
-#: src/ui/windows.rs:899
+#: src/ui/windows.rs:944
 msgid "Uninstall {title}?"
 msgstr ""
 
@@ -3890,7 +3930,7 @@ msgstr ""
 msgid "Use Cortana speech"
 msgstr ""
 
-#: src/ui/windows.rs:1092
+#: src/ui/windows.rs:1137
 msgid "Use DOSBox's own window"
 msgstr ""
 
@@ -3952,7 +3992,7 @@ msgstr ""
 msgid "Use serial ports"
 msgstr ""
 
-#: src/ui/windows.rs:1379
+#: src/ui/windows.rs:1424
 msgid "Use the .cue or .iso images in the game's folder, if there are any"
 msgstr ""
 
@@ -3988,7 +4028,7 @@ msgstr ""
 msgid "User-created levels, worlds, skins and mods"
 msgstr ""
 
-#: src/guestos.rs:128
+#: src/guestos.rs:142
 msgid "VESA (the VBEMP driver)"
 msgstr ""
 
@@ -4064,7 +4104,7 @@ msgid "Waiting for another copy of Pogue to finish updating wine-pogue"
 msgstr ""
 
 #: src/iso.rs:685
-#: src/wingames.rs:936
+#: src/wingames.rs:939
 msgid "Waiting for the installer's programs to finish"
 msgstr ""
 
@@ -4104,7 +4144,7 @@ msgstr ""
 msgid "What its manifest says it may do. Under Wine it can reach whatever your account can."
 msgstr ""
 
-#: src/ui/windows.rs:875
+#: src/ui/windows.rs:920
 msgid "What the installer installed is still in {prefix}; delete it if you don't need it."
 msgstr ""
 
@@ -4116,7 +4156,7 @@ msgstr ""
 msgid "Whatever a game's own \"Run in a window\" says. Menu launchers and Steam still use the game's own setting."
 msgstr ""
 
-#: src/ui/windows.rs:846
+#: src/ui/windows.rs:891
 msgid "Which of these is the game?"
 msgstr ""
 
@@ -4124,7 +4164,7 @@ msgstr ""
 msgid "Which version opens these files?"
 msgstr ""
 
-#: src/ui/windows.rs:1221
+#: src/ui/windows.rs:1266
 msgid "While the game reads the joystick itself, the controller is its joystick instead."
 msgstr ""
 
@@ -4132,11 +4172,19 @@ msgstr ""
 msgid "Win32"
 msgstr ""
 
-#: src/guestos.rs:26
+#: src/guestos.rs:31
+msgid "Windows 1.x"
+msgstr ""
+
+#: src/guestos.rs:32
+msgid "Windows 2.x"
+msgstr ""
+
+#: src/guestos.rs:33
 msgid "Windows 3.0"
 msgstr ""
 
-#: src/guestos.rs:27
+#: src/guestos.rs:34
 msgid "Windows 3.1"
 msgstr ""
 
@@ -4149,7 +4197,7 @@ msgstr ""
 msgid "Windows 3.x game"
 msgstr ""
 
-#: src/ui/windows.rs:1386
+#: src/ui/windows.rs:1431
 msgid "Windows 3.x games play its CD music."
 msgstr ""
 
@@ -4165,19 +4213,19 @@ msgstr ""
 msgid "Windows 3.x to ME: its setup disks or CD folder, or an installed one's folder…"
 msgstr ""
 
-#: src/guestos.rs:28
+#: src/guestos.rs:35
 msgid "Windows 95"
 msgstr ""
 
-#: src/guestos.rs:29
+#: src/guestos.rs:36
 msgid "Windows 98"
 msgstr ""
 
-#: src/guestos.rs:30
+#: src/guestos.rs:37
 msgid "Windows 98 SE"
 msgstr ""
 
-#: src/guestos.rs:31
+#: src/guestos.rs:38
 msgid "Windows ME"
 msgstr ""
 
@@ -4206,11 +4254,11 @@ msgstr ""
 msgid "Windows programs"
 msgstr ""
 
-#: src/ui/windows.rs:1297
+#: src/ui/windows.rs:1342
 msgid "Windows version:"
 msgstr ""
 
-#: src/guestsetup.rs:505
+#: src/guestsetup.rs:938
 msgid "Windows' own Sound Blaster driver, and Ad Lib music, from its setup files"
 msgstr ""
 
@@ -4222,7 +4270,7 @@ msgstr ""
 msgid "Wine has no Microsoft Store to check a purchase, so paid add-ons stay off."
 msgstr ""
 
-#: src/wingames.rs:1026
+#: src/wingames.rs:1029
 msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
 msgstr ""
 
@@ -4290,7 +4338,8 @@ msgstr ""
 msgid "Your library"
 msgstr ""
 
-#: src/ui/windows.rs:547
+#: src/ui/windows.rs:557
+#: src/ui/windows.rs:567
 msgid "Your name"
 msgstr ""
 
@@ -4426,11 +4475,11 @@ msgstr ""
 msgid "couldn't copy Pogue to {folder}: {e}"
 msgstr ""
 
-#: src/wingames.rs:579
+#: src/wingames.rs:582
 msgid "couldn't copy {file} into the prefix: {e}"
 msgstr ""
 
-#: src/wingames.rs:528
+#: src/wingames.rs:531
 msgid "couldn't create the Wine prefix {prefix}"
 msgstr ""
 
@@ -4446,7 +4495,7 @@ msgstr ""
 #: src/runtime.rs:578
 #: src/ui/mod.rs:2038
 #: src/ui/mod.rs:2070
-#: src/ui/windows.rs:974
+#: src/ui/windows.rs:1019
 msgid "couldn't delete {folder}: {e}"
 msgstr ""
 
@@ -4557,7 +4606,7 @@ msgstr ""
 msgid "couldn't run Wine: {e}"
 msgstr ""
 
-#: src/play.rs:708
+#: src/play.rs:709
 msgid "couldn't run bash: {e}"
 msgstr ""
 
@@ -4578,18 +4627,18 @@ msgstr ""
 msgid "couldn't save the picture: {e}"
 msgstr ""
 
-#: src/wingames.rs:272
+#: src/wingames.rs:275
 msgid "couldn't save {file}: {e}"
 msgstr ""
 
-#: src/wingames.rs:608
+#: src/wingames.rs:611
 msgid "couldn't set the Direct3D DLL overrides in the prefix"
 msgstr ""
 
-#: src/play.rs:563
-#: src/wingames.rs:541
-#: src/wingames.rs:1276
-#: src/wingames.rs:1450
+#: src/play.rs:564
+#: src/wingames.rs:544
+#: src/wingames.rs:1314
+#: src/wingames.rs:1488
 msgid "couldn't start Wine: {e}"
 msgstr ""
 
@@ -4615,7 +4664,7 @@ msgstr ""
 #: src/ui/sidebar.rs:239
 #: src/ui/sidebar.rs:254
 #: src/ui/sidebar.rs:255
-#: src/ui/windows.rs:933
+#: src/ui/windows.rs:978
 msgid "counting…"
 msgstr ""
 
@@ -4719,7 +4768,7 @@ msgstr ""
 msgid "its partition maps run past their descriptor"
 msgstr ""
 
-#: src/ui/windows.rs:690
+#: src/ui/windows.rs:731
 msgid "its setup disks"
 msgstr ""
 
@@ -4776,14 +4825,14 @@ msgstr ""
 msgid "no Steam user found (only the native Steam is supported, not the Flatpak)"
 msgstr ""
 
-#: src/play.rs:647
+#: src/play.rs:648
 msgid "no Wine in {folder}"
 msgstr ""
 
 #: src/bundle.rs:565
-#: src/wingames.rs:1040
-#: src/wingames.rs:1065
-#: src/wingames.rs:1102
+#: src/wingames.rs:1043
+#: src/wingames.rs:1069
+#: src/wingames.rs:1113
 msgid "no menu launcher: {e}"
 msgstr ""
 
@@ -4912,12 +4961,12 @@ msgid "the image {file} describes isn't beside it"
 msgstr ""
 
 #: src/iso.rs:697
-#: src/wingames.rs:941
+#: src/wingames.rs:944
 msgid "the installer didn't run to the end (exit status {rc}); its notice's Output button shows what it said"
 msgstr ""
 
 #: src/iso.rs:699
-#: src/wingames.rs:944
+#: src/wingames.rs:947
 msgid "the installer exited with status {rc}"
 msgstr ""
 
@@ -4926,7 +4975,7 @@ msgstr ""
 msgid "the job stopped unexpectedly (a bug in Pogue)"
 msgstr ""
 
-#: src/wingames.rs:852
+#: src/wingames.rs:855
 msgid "the new folder {folder}"
 msgstr ""
 
@@ -4960,7 +5009,7 @@ msgid "the runner's checksum file is unreadable"
 msgstr ""
 
 #: src/iso.rs:539
-#: src/wingames.rs:843
+#: src/wingames.rs:846
 msgid "the shortcut \"{name}\""
 msgstr ""
 
@@ -5004,11 +5053,11 @@ msgstr ""
 msgid "udisksctl said: {text}"
 msgstr ""
 
-#: src/wingames.rs:926
+#: src/wingames.rs:929
 msgid "umu-run isn't installed"
 msgstr ""
 
-#: src/wingames.rs:1351
+#: src/wingames.rs:1389
 msgid "umu-run isn't installed (it comes with Lutris, or as the umu-launcher package)"
 msgstr ""
 
@@ -5053,11 +5102,11 @@ msgstr ""
 msgid "virtual block {v} isn't in the allocation table"
 msgstr ""
 
-#: src/wingames.rs:1135
+#: src/wingames.rs:1162
 msgid "warning: its display driver couldn't be downloaded"
 msgstr ""
 
-#: src/wingames.rs:1089
+#: src/wingames.rs:1100
 msgid "warning: its display driver couldn't be downloaded: it starts with Windows' VGA driver"
 msgstr ""
 
@@ -5096,7 +5145,7 @@ msgstr ""
 msgid "wine-pogue isn't installed yet."
 msgstr ""
 
-#: src/wingames.rs:645
+#: src/wingames.rs:648
 msgid "wine-pogue isn't installed yet: it is, once Pogue has set it up"
 msgstr ""
 
@@ -5104,16 +5153,16 @@ msgstr ""
 msgid "wine-pogue isn't installed yet: open Pogue once to set it up"
 msgstr ""
 
-#: src/wingames.rs:517
+#: src/wingames.rs:520
 msgid "wine-pogue isn't installed yet: open Pogue once to set it up."
 msgstr ""
 
-#: src/wingames.rs:1219
-#: src/wingames.rs:1338
+#: src/wingames.rs:1250
+#: src/wingames.rs:1376
 msgid "wine-pogue isn't installed: open Pogue once to set it up"
 msgstr ""
 
-#: src/play.rs:643
+#: src/play.rs:644
 msgid "wine-pogue isn't installed: open Pogue once, it downloads the runner"
 msgstr ""
 
@@ -5170,7 +5219,7 @@ msgstr ""
 msgid "yesterday"
 msgstr ""
 
-#: src/ui/windows.rs:889
+#: src/ui/windows.rs:934
 msgid "your choice"
 msgstr ""
 
@@ -5178,7 +5227,7 @@ msgstr ""
 msgid "your own wine-pogue folder is in use"
 msgstr ""
 
-#: src/guestsetup.rs:551
+#: src/guestsetup.rs:875
 msgid "{archive} has no {file}: {error}"
 msgstr ""
 
@@ -5206,7 +5255,7 @@ msgstr ""
 msgid "{e}. Choose another folder in Settings, or the downloaded runners."
 msgstr ""
 
-#: src/guestsetup.rs:431
+#: src/guestsetup.rs:691
 msgid "{file} can't be opened"
 msgstr ""
 
@@ -5214,8 +5263,8 @@ msgstr ""
 msgid "{file} changed while being packed"
 msgstr ""
 
-#: src/wingames.rs:1014
-#: src/wingames.rs:1052
+#: src/wingames.rs:1017
+#: src/wingames.rs:1055
 msgid "{file} doesn't exist"
 msgstr ""
 
@@ -5227,7 +5276,7 @@ msgstr ""
 msgid "{file} grew past 4 GB when compressed"
 msgstr ""
 
-#: src/play.rs:710
+#: src/play.rs:711
 msgid "{file} has an error: {e}"
 msgstr ""
 
@@ -5235,8 +5284,8 @@ msgstr ""
 msgid "{file} has no AppxManifest.xml: is it a UWP package?"
 msgstr ""
 
-#: src/guestsetup.rs:443
-#: src/guestsetup.rs:541
+#: src/guestsetup.rs:716
+#: src/guestsetup.rs:865
 msgid "{file} has no SYSTEM.INI"
 msgstr ""
 
@@ -5244,15 +5293,15 @@ msgstr ""
 msgid "{file} has no games in it."
 msgstr ""
 
-#: src/wingames.rs:679
+#: src/wingames.rs:682
 msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings), or choose Proton (umu-run)."
 msgstr ""
 
-#: src/wingames.rs:671
+#: src/wingames.rs:674
 msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
 msgstr ""
 
-#: src/wingames.rs:674
+#: src/wingames.rs:677
 msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
 msgstr ""
 
@@ -5276,12 +5325,12 @@ msgstr ""
 msgid "{file} isn't a Pogue bundle (it has no {manifest})"
 msgstr ""
 
-#: src/guestsetup.rs:274
+#: src/guestsetup.rs:476
 msgid "{file} isn't a floppy disk image Pogue can read"
 msgstr ""
 
 #: src/settings.rs:197
-#: src/wingames.rs:384
+#: src/wingames.rs:387
 msgid "{file} isn't a picture Pogue can read: {e}"
 msgstr ""
 
@@ -5293,11 +5342,11 @@ msgstr ""
 msgid "{file} isn't a wine-pogue runner (no bin/wine or share/wine/uwp/uwptool.py)"
 msgstr ""
 
-#: src/wingames.rs:1232
+#: src/wingames.rs:1263
 msgid "{file} isn't there any more: was it moved?"
 msgstr ""
 
-#: src/wingames.rs:1332
+#: src/wingames.rs:1370
 msgid "{file} isn't there any more: was the game moved or uninstalled?"
 msgstr ""
 
@@ -5369,11 +5418,11 @@ msgstr ""
 msgid "{id} (click to copy)"
 msgstr ""
 
-#: src/wingames.rs:1123
+#: src/wingames.rs:1149
 msgid "{id} isn't in the library"
 msgstr ""
 
-#: src/ui/windows.rs:1153
+#: src/ui/windows.rs:1198
 msgid "{key} (default)"
 msgstr ""
 
@@ -5408,7 +5457,7 @@ msgstr ""
 msgid "{link}: plays it from a link, a shortcut or a terminal. Click to copy the link."
 msgstr ""
 
-#: src/ui/windows.rs:705
+#: src/ui/windows.rs:746
 msgid "{m} MB"
 msgstr ""
 
@@ -5420,7 +5469,7 @@ msgstr ""
 msgid "{name} (a Windows game, from {how})"
 msgstr ""
 
-#: src/ui/windows.rs:849
+#: src/ui/windows.rs:894
 msgid "{name} (from {how})"
 msgstr ""
 
@@ -5449,7 +5498,7 @@ msgstr ""
 msgid "{name} is not set up"
 msgstr ""
 
-#: src/play.rs:650
+#: src/play.rs:651
 msgid "{name} is not set up in {folder}"
 msgstr ""
 
@@ -5515,7 +5564,7 @@ msgid_plural "{n} days ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/wingames.rs:1083
+#: src/wingames.rs:1088
 msgid "{n} file copied"
 msgid_plural "{n} files copied"
 msgstr[0] ""
@@ -5582,7 +5631,7 @@ msgstr ""
 msgid "{program} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings) and try again."
 msgstr ""
 
-#: src/play.rs:660
+#: src/play.rs:661
 msgid "{program}, chosen in {title}'s Options to start instead of {exe}, isn't in its package any more"
 msgstr ""
 
@@ -5611,7 +5660,7 @@ msgstr ""
 msgid "{slot} is the version of {name} set up now: switch to another one first, or remove the app"
 msgstr ""
 
-#: src/ui/windows.rs:1370
+#: src/ui/windows.rs:1415
 msgid "{text} (found beside the game)"
 msgstr ""
 
@@ -5621,11 +5670,11 @@ msgid_plural "{title} (a bundle of {n})"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/windows.rs:900
+#: src/ui/windows.rs:945
 msgid "{title} belongs to {launcher}: it's uninstalled there, and leaves this library by itself once it is."
 msgstr ""
 
-#: src/wingames.rs:1235
+#: src/wingames.rs:1266
 msgid "{title} boots from a hard disk image only"
 msgstr ""
 
@@ -5655,7 +5704,7 @@ msgstr ""
 msgid "{title} has no folder in the bundle"
 msgstr ""
 
-#: src/play.rs:653
+#: src/play.rs:654
 msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it: download the standard runner in Settings"
 msgstr ""
 
@@ -5668,16 +5717,16 @@ msgid "{title} is already running (process {pid})"
 msgstr ""
 
 #: src/bundle.rs:574
-#: src/wingames.rs:1044
-#: src/wingames.rs:1069
+#: src/wingames.rs:1047
+#: src/wingames.rs:1073
 msgid "{title} is in the library"
 msgstr ""
 
-#: src/ui/windows.rs:622
+#: src/ui/windows.rs:657
 msgid "{title} is in the library already."
 msgstr ""
 
-#: src/wingames.rs:1106
+#: src/wingames.rs:1117
 msgid "{title} is in the library: start it to install Windows"
 msgstr ""
 
@@ -5687,7 +5736,7 @@ msgstr ""
 
 #: src/ui/mod.rs:2057
 #: src/ui/mod.rs:2078
-#: src/ui/windows.rs:976
+#: src/ui/windows.rs:1021
 msgid "{title} is removed"
 msgstr ""
 
@@ -5697,7 +5746,7 @@ msgstr ""
 msgid "{title} is running: close it first"
 msgstr ""
 
-#: src/wingames.rs:1126
+#: src/wingames.rs:1152
 msgid "{title} is running: shut it down first"
 msgstr ""
 
@@ -5716,20 +5765,20 @@ msgid "{title} is set up here already: left as it is"
 msgstr ""
 
 #: src/ui/mod.rs:2014
-#: src/ui/windows.rs:956
+#: src/ui/windows.rs:1001
 msgid "{title} is still in Steam: {e}"
 msgstr ""
 
-#: src/wingames.rs:1149
+#: src/wingames.rs:1176
 msgid "{title} is tuned for Pogue"
 msgstr ""
 
-#: src/wingames.rs:1050
-#: src/wingames.rs:1076
-#: src/wingames.rs:1077
-#: src/wingames.rs:1124
-#: src/wingames.rs:1139
-#: src/wingames.rs:1217
+#: src/wingames.rs:1053
+#: src/wingames.rs:1080
+#: src/wingames.rs:1081
+#: src/wingames.rs:1150
+#: src/wingames.rs:1166
+#: src/wingames.rs:1248
 msgid "{title} isn't a Windows installation"
 msgstr ""
 
@@ -5824,7 +5873,7 @@ msgstr ""
 msgid "{what} failed: {reason}"
 msgstr ""
 
-#: src/ui/windows.rs:1277
+#: src/ui/windows.rs:1322
 msgid "{z}×"
 msgstr ""
 

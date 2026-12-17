@@ -322,6 +322,17 @@ fn pe_version_string(ver: &[u8], key: &str) -> Option<String> {
     Some(String::from_utf16_lossy(&units).trim().to_string()).filter(|s| !s.is_empty())
 }
 
+/// Strings of a Windows program's version resource ("ProductName", "CompanyName"), those it has.
+pub fn version_strings(exe: &Path, keys: &[&str]) -> Vec<String> {
+    if kind(exe) != ExeKind::Windows {
+        return Vec::new();
+    }
+    let Some(mut f) = std::fs::File::open(exe).ok() else { return Vec::new() };
+    let Some(r) = rsrc(&mut f) else { return Vec::new() };
+    let Some(ver) = r.find(16, None) else { return Vec::new() };
+    keys.iter().filter_map(|k| pe_version_string(ver, k)).collect()
+}
+
 /// A program's own name for itself, for a folder holding several: a Windows 3.x program's (win16_title), a Windows
 /// program's product name or description; never a helper's ("Setup", "Help", "Uninstall", "Configuration").
 pub fn program_title(exe: &Path) -> Option<String> {
@@ -412,6 +423,31 @@ fn group_png<'a>(group: &[u8], image_by_id: impl Fn(u32) -> Option<&'a [u8]>) ->
     Some(out.into_inner())
 }
 
+/// A Windows 1.x or 2.x icon (before icons came in groups) as PNG bytes: a header (its format, hot spot, width, height,
+/// bytes a row, planes and bits, 14 bytes), then its AND mask and its image, one bit a pixel (64 by 64, drawn for any
+/// display). Where the mask is set and the image isn't, it's clear.
+fn old_icon_png(img: &[u8]) -> Option<Vec<u8>> {
+    let (w, h, row) = (u16_at(img, 6)? as usize, u16_at(img, 8)? as usize, u16_at(img, 10)? as usize);
+    if !(8..=128).contains(&w) || !(8..=128).contains(&h) || row * 8 < w || row > 32 {
+        return None;
+    }
+    let mask = img.get(14..14 + h * row)?;
+    let bits = img.get(14 + h * row..14 + 2 * h * row)?;
+    let bit = |m: &[u8], x: usize, y: usize| m[y * row + x / 8] >> (7 - x % 8) & 1 == 1;
+    let mut out = image::RgbaImage::new(w as u32, h as u32);
+    for (x, y, p) in out.enumerate_pixels_mut() {
+        let (x, y) = (x as usize, y as usize);
+        *p = match (bit(mask, x, y), bit(bits, x, y)) {
+            (true, false) => image::Rgba([0, 0, 0, 0]),
+            (false, true) => image::Rgba([255, 255, 255, 255]),
+            _ => image::Rgba([0, 0, 0, 255]),
+        };
+    }
+    let mut png = std::io::Cursor::new(Vec::new());
+    out.write_to(&mut png, image::ImageFormat::Png).ok()?;
+    Some(png.into_inner())
+}
+
 /// The largest image of the program's main icon (or of icon group `id`), as PNG bytes: a Windows program's, or a
 /// Windows 3.x one's.
 pub fn group_icon_png(f: &mut (impl std::io::Read + std::io::Seek), id: Option<u32>) -> Option<Vec<u8>> {
@@ -430,7 +466,10 @@ pub fn group_icon_png(f: &mut (impl std::io::Read + std::io::Seek), id: Option<u
             let mut data = Vec::new();
             f.take(32 << 20).read_to_end(&mut data).ok()?;
             let ne = Ne::new(&data)?;
-            let group = ne.find(RT_GROUP_ICON, id)?;
+            let Some(group) = ne.find(RT_GROUP_ICON, id) else {
+                // a Windows 1.x or 2.x program's: icons came in groups with 3.0
+                return ne.find(RT_ICON, id).and_then(old_icon_png);
+            };
             return group_png(group, |i| ne.find(RT_ICON, Some(i)));
         }
     }
@@ -600,5 +639,24 @@ mod tests {
         let exe = exe_with_icon(&png);
         assert_eq!(icon_png(&mut std::io::Cursor::new(exe)), Some(png));
         assert_eq!(icon_png(&mut std::io::Cursor::new(b"MZ not really".to_vec())), None);
+    }
+
+    #[test]
+    fn old_icon() {
+        // 8 by 8: the left half clear (mask set), the right half white, black in the bottom row
+        let mut icon = vec![1, 1, 0, 0, 0, 0, 8, 0, 8, 0, 1, 0, 0, 0];
+        icon.extend([0xf0u8; 8]);
+        icon.extend([0x0f, 0x0f, 0x0f, 0x0f, 0x0f, 0x0f, 0x0f, 0x00]);
+        let img = image::load_from_memory(&old_icon_png(&icon).unwrap()).unwrap().to_rgba8();
+        assert_eq!((img.width(), img.height()), (8, 8));
+        assert_eq!(img.get_pixel(0, 0).0[3], 0);
+        assert_eq!(img.get_pixel(7, 0).0, [255, 255, 255, 255]);
+        assert_eq!(img.get_pixel(7, 7).0, [0, 0, 0, 255]);
+        assert!(old_icon_png(&icon[..20]).is_none());
+        // a Windows 1.x or 2.x program's, when POGUE_TEST_OLD_ICON names one (its CONTROL.EXE)
+        if let Ok(exe) = std::env::var("POGUE_TEST_OLD_ICON") {
+            let png = icon_png(&mut std::fs::File::open(exe).unwrap()).unwrap();
+            assert_eq!(image::load_from_memory(&png).unwrap().width(), 64);
+        }
     }
 }

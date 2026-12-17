@@ -3085,8 +3085,8 @@ msgid "Settings can show hidden games again"
 msgstr "Ka taea e ngā Tautuhinga te whakaatu anō i ngā kēmu huna"
 
 #: src/ui/windows.rs:540
-msgid "Setup asks a few questions: choose Express Setup. When it has finished, choose Return to MS-DOS or Reboot; Windows then starts as it will each time."
-msgstr "Ka pātai a Setup i ētahi pātai torutoru: kōwhiria a Express Setup. Ina oti, kōwhiria a Return to MS-DOS, a Reboot rānei; kātahi ka tīmata a Windows, pērā i tōna tīmata i ia wā."
+msgid "Setup asks a few questions: Enter takes what it suggests, except on Set Up Applications, where you click OK. When it has finished, choose Reboot; Windows then starts as it will each time."
+msgstr "Ka pātai a Setup i ētahi pātai torutoru: mā Enter e whakaae ki tāna e tūtohu ana, engari i te matapihi Set Up Applications, pāwhiria a OK. Ina oti, kōwhiria a Reboot; kātahi ka tīmata a Windows, ā, pērā tonu tōna tīmata i ia wā ā muri atu."
 
 #: src/manifest.rs:274
 msgid "Share a folder with its publisher's other apps"
@@ -4214,6 +4214,10 @@ msgstr "Putanga Windows:"
 #: src/guestsetup.rs:505
 msgid "Windows' own Sound Blaster driver, and Ad Lib music, from its setup files"
 msgstr "Te pūtaraiwa Sound Blaster ake o Windows, me te pūoro Ad Lib, mai i ōna kōnae tāuta"
+
+#: src/guestsetup.rs
+msgid "Creative's Sound Blaster 16 driver, with FM music (downloaded from the Internet Archive)"
+msgstr "Te pūtaraiwa Sound Blaster 16 o Creative, me te pūoro FM (ka tikiakehia mai i te Internet Archive)"
 
 #: src/uwp.rs:205
 msgid "Wine could not create the prefix in {folder} (run WINEPREFIX=\"{folder}\" {wineboot} -i to see why)"
@@ -5890,3 +5894,36 @@ msgstr "📋 Tāruatia te pūrongo raruraru"
 #: src/ui/sidebar.rs:339
 msgid "📨 Submit last log"
 msgstr "📨 Tukuna te rangitaki whakamutunga"
+
+msgid "No network: Windows 3.0's setup finds one in DOSBox-X that isn't there, and warns about it at each start"
+msgstr "Kāore he whatunga: ka kitea e te Setup o Windows 3.0 he whatunga kāore nei i roto i a DOSBox-X, ā, ka whakatūpato mai a Windows mōna i ia tīmatanga"
+
+msgid "Setup runs by itself, without questions, then Windows starts as it will each time."
+msgstr "Ka whakahaere aunoa a Setup, me te kore pātai, kātahi ka tīmata a Windows, ā, pērā tonu tōna tīmata i ia wā ā muri atu."
+
+msgid "No Welcome window at each start"
+msgstr "Kāore he matapihi Welcome i ia tīmatanga"
+
+msgid "This wine-pogue ({version}) can't boot {windows} yet: update wine-pogue (Settings)."
+msgstr "Kāore anō e taea e tēnei wine-pogue ({version}) te whakarewa i a {windows}: whakahoungia a wine-pogue (Tautuhinga)."
+
+msgid "Setup asks for its disks one by one: they're all in drive A: already, so press C each time. Choose a hard disk (H), Microsoft Mouse (2) and EGA with more than 64K (6), keep its other answers, and skip the printer (N). Windows starts when it has finished."
+msgstr "Ka tono a Setup i ōna kōpae tāuta, tētahi i muri i tētahi: kua kuhu kē te katoa ki te puku A:, nō reira pēhia a C i ia wā. Kōwhiria he kōpae mārō (H), a Microsoft Mouse (2) me te EGA nui ake i te 64K (6), waiho kia pērā tonu ōna whakautu kē atu, ā, pekea te pūreretā (N). Ka tīmata a Windows ina oti."
+
+msgid "Setup asks a few questions: keep the answers it suggests, choose COMPAQ 80386-Based Personal Computers and compatibles if it asks which computer you have, and skip the printer (C). Windows starts when it has finished. Windows/386 runs here as Windows 2 in real mode: its 386 mode needs MS-DOS itself."
+msgstr "Ka pātai a Setup i ētahi pātai torutoru: waiho ngā whakautu e tūtohutia ana e ia, kōwhiria a COMPAQ 80386-Based Personal Computers and compatibles mēnā ka pātai ia ko tēhea tō rorohiko, ā, pekea te pūreretā (C). Ka tīmata a Windows ina oti. Ka rere a Windows/386 i konei hei Windows 2 i te aratau tūturu (real mode): me whai MS-DOS tonu tōna aratau 386."
+
+msgid "Click in its window to use the mouse; Ctrl+F10 lets it go."
+msgstr "Pāwhiria tōna matapihi hei whakamahi i te kiore; mā Ctrl+F10 e tuku te kiore."
+
+msgid "A whole {version} installation, in this folder: it starts in DOSBox-X with the folder as its C: drive, on a PC of its time with a VGA graphics card and a mouse: click in its window to use the mouse; Ctrl+F10 lets it go."
+msgstr "He tāutanga katoa o {version}, kei tēnei kōpaki: ka tīmata i roto i a DOSBox-X, ko te kōpaki tōna puku C:, i runga i tētahi rorohiko o tōna wā, me tētahi kāri whakairoiro VGA me tētahi kiore: pāwhiria tōna matapihi hei whakamahi i te kiore; mā Ctrl+F10 e tuku te kiore."
+
+msgid "Windows 1.x"
+msgstr "Windows 1.x"
+
+msgid "Windows 2.x"
+msgstr "Windows 2.x"
+
+msgid "After its first restart, {windows}'s setup still shows a few pages: User Information and Product Key, both filled in already (choose Next), and its License Agreement (choose I accept)."
+msgstr "I muri i te tīmatanga anō tuatahi o {windows}, ka whakaatu tonu tōna Setup i ētahi whārangi: ko User Information me Product Key, kua oti kē ērā e rua te whakakī (kōwhiria a Next), ā, ko tōna License Agreement (kōwhiria a I accept)."

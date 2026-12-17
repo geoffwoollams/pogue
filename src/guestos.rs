@@ -1,7 +1,10 @@
-//! Whole installations of Windows 3.x, 95, 98 and ME, booted in wine-pogue's DOSBox-X: found in a folder (Windows 3.x,
-//! its C: drive) or a hard disk image (any of them), and started with `winevdm --boot` (wine-pogue's winevdm.c,
-//! boot_dosbox), which gives each one the PC that suits it best. Quitting shuts Windows down with its own keys; Force
-//! quit is offered when it doesn't (play.rs, winevdm's dosbox_window.c).
+//! Whole installations of Windows 1.x, 2.x, 3.x, 95, 98 and ME, booted in wine-pogue's DOSBox-X: found in a folder
+//! (Windows 1.x to 3.x, its C: drive) or a hard disk image (any of them), and started with `winevdm --boot` (wine-pogue's
+//! winevdm.c, boot_dosbox), which gives each one the PC that suits it best. Quitting shuts Windows down with its own
+//! keys; Force quit is offered when it doesn't (play.rs, winevdm's dosbox_window.c).
+//!
+//! Windows 1.x and 2.x run in real mode on DOSBox-X's DOS (Windows/386's 386 mode needs MS-DOS itself: its WIN86.COM,
+//! its real mode Windows, starts instead).
 //!
 //! Windows 9x runs from a disk image only: DOSBox-X can boot a folder as a FAT disk, but keeps what Windows writes to
 //! it in memory, lost when it ends.
@@ -11,6 +14,8 @@ use std::path::{Path, PathBuf};
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OsVersion {
+    Win1,
+    Win2,
     Win30,
     Win31,
     Win95,
@@ -23,6 +28,8 @@ impl OsVersion {
     /// Its name in the library (a constant to translate where shown).
     pub fn label(self) -> &'static str {
         match self {
+            OsVersion::Win1 => n!("Windows 1.x"),
+            OsVersion::Win2 => n!("Windows 2.x"),
             OsVersion::Win30 => n!("Windows 3.0"),
             OsVersion::Win31 => n!("Windows 3.1"),
             OsVersion::Win95 => n!("Windows 95"),
@@ -34,6 +41,8 @@ impl OsVersion {
     /// winevdm's WINEDOSBOX_BOOT.
     pub fn key(self) -> &'static str {
         match self {
+            OsVersion::Win1 => "win1",
+            OsVersion::Win2 => "win2",
             OsVersion::Win30 => "win30",
             OsVersion::Win31 => "win31",
             OsVersion::Win95 => "win95",
@@ -42,13 +51,18 @@ impl OsVersion {
         }
     }
     pub fn is_9x(self) -> bool {
-        !matches!(self, OsVersion::Win30 | OsVersion::Win31)
+        !matches!(self, OsVersion::Win1 | OsVersion::Win2 | OsVersion::Win30 | OsVersion::Win31)
+    }
+    /// Windows 1.x or 2.x: set up from floppies that are all drive A: (winevdm), on a VGA card with a serial mouse, no
+    /// sound card driver, nothing to tune.
+    pub fn is_early(self) -> bool {
+        matches!(self, OsVersion::Win1 | OsVersion::Win2)
     }
     /// The memory winevdm gives it (MB), and the most the Memory option offers: what it takes without changes to its
     /// own settings, and the most it can take at all (DOSBox-X's guides).
     pub fn memory(self) -> (u32, u32) {
         match self {
-            OsVersion::Win30 => (16, 16),
+            OsVersion::Win1 | OsVersion::Win2 | OsVersion::Win30 => (16, 16),
             OsVersion::Win31 => (64, 256),
             OsVersion::Win95 => (128, 480),
             _ => (128, 512),
@@ -242,11 +256,18 @@ pub(crate) fn file_version(data: &[u8]) -> Option<(u32, u32, u32)> {
 }
 
 /// Which Windows is on a disk, and its folder: a folder on it with WIN.COM and SYSTEM\KERNEL32.DLL (9x, with
-/// IO.SYS or MSDOS.SYS at the root) or SYSTEM\KRNL386.EXE (3.x). The folder named WINDOWS first.
+/// IO.SYS or MSDOS.SYS at the root) or SYSTEM\KRNL386.EXE (3.x), or with WIN100.BIN (1.x) or WIN200.BIN (2.x; WIN86.COM
+/// starts Windows/386's). The folder named WINDOWS first.
 pub(crate) fn which_windows(disk: &mut dyn Disk) -> Option<(OsVersion, String)> {
     let mut dirs: Vec<String> = disk.list(&[]).into_iter().filter(|(_, d)| *d).map(|(n, _)| n).collect();
     dirs.sort_by_key(|d| !d.eq_ignore_ascii_case("windows"));
     for d in dirs {
+        if disk.exists(&[&d, "WIN100.BIN"]) && disk.exists(&[&d, "WIN.COM"]) {
+            return Some((OsVersion::Win1, d));
+        }
+        if disk.exists(&[&d, "WIN200.BIN"]) && (disk.exists(&[&d, "WIN.COM"]) || disk.exists(&[&d, "WIN86.COM"])) {
+            return Some((OsVersion::Win2, d));
+        }
         if !disk.exists(&[&d, "WIN.COM"]) {
             continue;
         }
@@ -312,17 +333,50 @@ pub fn detect_image(p: &Path) -> Option<Found> {
     Some(Found { version, disk: p.to_path_buf(), windir })
 }
 
-/// Its icon, from its Explorer (9x) or Program Manager (3.x), as a PNG. Whether there was one.
-pub fn save_icon(f: &Found, dest: &Path) -> bool {
-    let program = if f.version.is_9x() { "EXPLORER.EXE" } else { "PROGMAN.EXE" };
-    if f.disk.is_dir() {
-        return Folder(f.disk.clone()).resolve(&[&f.windir, program]).is_some_and(|p| crate::peicon::save_icon(&p, dest));
+/// Its pictures, built into Pogue (assets/windows, made for each version with its logo of the time): icon (256x256
+/// PNG), cover (400x600) and banner (460x215) JPEGs.
+pub fn art(version: OsVersion) -> (&'static [u8], &'static [u8], &'static [u8]) {
+    macro_rules! art {
+        ($k:literal) => {
+            (include_bytes!(concat!("../assets/windows/", $k, ".png")).as_slice(),
+             include_bytes!(concat!("../assets/windows/", $k, "-cover.jpg")).as_slice(),
+             include_bytes!(concat!("../assets/windows/", $k, "-wide.jpg")).as_slice())
+        };
     }
-    let Some(data) = Fat::open(&f.disk).and_then(|mut fat| Disk::read(&mut fat, &[&f.windir, program], 8 << 20)) else { return false };
-    let temp = std::env::temp_dir().join(format!("pogue-os-icon-{}.exe", std::process::id()));
-    let ok = std::fs::write(&temp, data).is_ok() && crate::peicon::save_icon(&temp, dest);
-    let _ = std::fs::remove_file(&temp);
-    ok
+    match version {
+        OsVersion::Win1 => art!("win1"),
+        OsVersion::Win2 => art!("win2"),
+        OsVersion::Win30 => art!("win30"),
+        OsVersion::Win31 => art!("win31"),
+        OsVersion::Win95 => art!("win95"),
+        OsVersion::Win98 => art!("win98"),
+        OsVersion::Win98Se => art!("win98se"),
+        OsVersion::WinMe => art!("winme"),
+    }
+}
+
+/// Its icon: its version's logo.
+pub fn save_icon(f: &Found, dest: &Path) -> bool {
+    crate::util::write_if_changed(dest, art(f.version).0).is_ok()
+}
+
+/// Puts its version's pictures beside a whole Windows in the library: the icon (unless the player chose one), and
+/// the cover and banner when missing. Whether any changed.
+pub fn put_art(g: &mut crate::wingames::WinGame) -> bool {
+    let Some((version, _)) = g.guest_os() else { return false };
+    let (icon, cover, wide) = art(version);
+    let mut changed = false;
+    if g.icon_from != Some(crate::knownapps::IconFrom::User) && std::fs::read(g.icon()).ok().as_deref() != Some(icon) {
+        changed |= crate::util::write_if_changed(&g.icon(), icon).unwrap_or(false);
+    }
+    for (what, data, dest) in [("cover", cover, g.cover()), ("wide", wide, g.wide())] {
+        if !dest.is_file() {
+            if let Some(png) = crate::known_art::compose(data, crate::knownapps_schema::art_aspect(what), None, None) {
+                changed |= crate::util::write_if_changed(&dest, &png).unwrap_or(false);
+            }
+        }
+    }
+    changed
 }
 
 /// A title for it: its version, and the image's or folder's name when it says more ("Windows 98 SE (Games)").
@@ -334,7 +388,8 @@ pub fn title(f: &Found) -> String {
     let generic = ["cdrive", "c", "drivec", "hdd", "disk", "disk0", "hd", "image", "windows", "win", "c_drive"];
     let n = plain(&name);
     if n.is_empty() || generic.contains(&n.as_str()) || plain(&label).contains(&n) || n.contains(&plain(&label))
-        || ["win95", "win98", "98se", "win98se", "winme", "win31", "win30", "95", "98", "me", "31"].contains(&n.as_str()) {
+        || ["win95", "win98", "98se", "win98se", "winme", "win31", "win30", "95", "98", "me", "31", "win1", "win2", "win386", "win104", "win21"]
+            .contains(&n.as_str()) {
         return label;
     }
     format!("{label} ({name})")
@@ -414,6 +469,19 @@ mod tests {
         std::fs::write(n.join("WINDOWS/WIN.COM"), b"w").unwrap();
         std::fs::write(n.join("WINDOWS/SYSTEM/KERNEL32.DLL"), kernel32(4, 10, 1998)).unwrap();
         assert_eq!(detect_folder(&n), Some(Detected::NeedsImage(OsVersion::Win98, n.clone())));
+        // Windows 1.x's folder, and Windows/386's (no WIN.COM: WIN86.COM)
+        let c1 = d.join("1/C");
+        std::fs::create_dir_all(c1.join("WINDOWS")).unwrap();
+        for f in ["WIN.COM", "WIN100.BIN", "WIN100.OVL"] {
+            std::fs::write(c1.join("WINDOWS").join(f), b"w").unwrap();
+        }
+        assert_eq!(detect_folder(&c1), Some(Detected::Found(Found { version: OsVersion::Win1, disk: c1.clone(), windir: "WINDOWS".into() })));
+        let c2 = d.join("2/C");
+        std::fs::create_dir_all(c2.join("WIN386")).unwrap();
+        for f in ["WIN86.COM", "WIN200.BIN", "WIN386.EXE"] {
+            std::fs::write(c2.join("WIN386").join(f), b"w").unwrap();
+        }
+        assert_eq!(detect_folder(&c2.join("WIN386")), Some(Detected::Found(Found { version: OsVersion::Win2, disk: c2.clone(), windir: "WIN386".into() })));
         // a game's folder
         std::fs::create_dir_all(d.join("game/data")).unwrap();
         std::fs::write(d.join("game/game.exe"), b"MZ").unwrap();
@@ -431,5 +499,8 @@ mod tests {
         assert_eq!(title(&f(OsVersion::Win98Se, "/g/98se.img")), "Windows 98 SE");
         assert_eq!(title(&f(OsVersion::Win31, "/g/3.1/cdrive")), "Windows 3.1");
         assert_eq!(title(&f(OsVersion::Win95, "/g/Games.img")), "Windows 95 (Games)");
+        assert_eq!(title(&f(OsVersion::Win2, "/g/win386")), "Windows 2.x");
+        let early = OsSettings { version: Some(OsVersion::Win1), disk: "/g/1/C".into(), ..Default::default() };
+        assert_eq!(early.env(OsVersion::Win1), vec![("WINEDOSBOX_BOOT", "win1".to_string()), ("WINEDOSBOX_BOOT_DISK", "/g/1/C".into())]);
     }
 }

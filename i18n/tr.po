@@ -3085,8 +3085,8 @@ msgid "Settings can show hidden games again"
 msgstr "Gizli oyunlar Ayarlar'dan yeniden gösterilebilir"
 
 #: src/ui/windows.rs:540
-msgid "Setup asks a few questions: choose Express Setup. When it has finished, choose Return to MS-DOS or Reboot; Windows then starts as it will each time."
-msgstr "Kurulum programı birkaç soru sorar: Hızlı Kurulum'u (Express Setup) seçin. Bittiğinde MS-DOS'a dönmeyi veya yeniden başlatmayı seçin; ardından Windows artık her seferinde olduğu gibi başlar."
+msgid "Setup asks a few questions: Enter takes what it suggests, except on Set Up Applications, where you click OK. When it has finished, choose Reboot; Windows then starts as it will each time."
+msgstr "Kurulum programı birkaç soru sorar: Enter önerdiğini kabul eder; yalnızca Set Up Applications ekranında OK'a tıklayın. Bittiğinde yeniden başlatmayı (Reboot) seçin; ardından Windows artık her seferinde olduğu gibi başlar."
 
 #: src/manifest.rs:274
 msgid "Share a folder with its publisher's other apps"
@@ -4214,6 +4214,10 @@ msgstr "Windows sürümü:"
 #: src/guestsetup.rs:505
 msgid "Windows' own Sound Blaster driver, and Ad Lib music, from its setup files"
 msgstr "Windows'un kendi Sound Blaster sürücüsü ve AdLib müziği, kurulum dosyalarından"
+
+#: src/guestsetup.rs
+msgid "Creative's Sound Blaster 16 driver, with FM music (downloaded from the Internet Archive)"
+msgstr "Creative'in Sound Blaster 16 sürücüsü, FM müzikle (Internet Archive'dan indirilir)"
 
 #: src/uwp.rs:205
 msgid "Wine could not create the prefix in {folder} (run WINEPREFIX=\"{folder}\" {wineboot} -i to see why)"
@@ -5890,3 +5894,36 @@ msgstr "📋 Sorun raporunu kopyala"
 #: src/ui/sidebar.rs:339
 msgid "📨 Submit last log"
 msgstr "📨 Son günlüğü gönder"
+
+msgid "No network: Windows 3.0's setup finds one in DOSBox-X that isn't there, and warns about it at each start"
+msgstr "Ağ yok: Windows 3.0 kurulumu DOSBox-X'te olmayan bir ağ bulur ve her başlangıçta bununla ilgili uyarır"
+
+msgid "Setup runs by itself, without questions, then Windows starts as it will each time."
+msgstr "Kurulum soru sormadan kendi kendine ilerler, ardından Windows artık her seferinde olduğu gibi başlar."
+
+msgid "No Welcome window at each start"
+msgstr "Her başlangıçta Hoş Geldiniz penceresi yok"
+
+msgid "This wine-pogue ({version}) can't boot {windows} yet: update wine-pogue (Settings)."
+msgstr "Bu wine-pogue ({version}) henüz {windows} sistemini önyükleyemiyor: wine-pogue'u güncelleyin (Ayarlar)."
+
+msgid "Setup asks for its disks one by one: they're all in drive A: already, so press C each time. Choose a hard disk (H), Microsoft Mouse (2) and EGA with more than 64K (6), keep its other answers, and skip the printer (N). Windows starts when it has finished."
+msgstr "Kurulum programı disketlerini tek tek ister: hepsi zaten A: sürücüsünde, bu yüzden her seferinde C'ye basın. Sabit diski (H), Microsoft Mouse'u (2) ve 64K'dan büyük EGA'yı (6) seçin, diğer yanıtlarını olduğu gibi bırakın ve yazıcıyı atlayın (N). Bittiğinde Windows başlar."
+
+msgid "Setup asks a few questions: keep the answers it suggests, choose COMPAQ 80386-Based Personal Computers and compatibles if it asks which computer you have, and skip the printer (C). Windows starts when it has finished. Windows/386 runs here as Windows 2 in real mode: its 386 mode needs MS-DOS itself."
+msgstr "Kurulum programı birkaç soru sorar: önerdiği yanıtları bırakın, hangi bilgisayarınız olduğunu sorarsa COMPAQ 80386-Based Personal Computers and compatibles'ı seçin ve yazıcıyı atlayın (C). Bittiğinde Windows başlar. Windows/386 burada gerçek modda Windows 2 olarak çalışır: 386 modu için gerçek MS-DOS gerekir."
+
+msgid "Click in its window to use the mouse; Ctrl+F10 lets it go."
+msgstr "Fareyi kullanmak için penceresine tıklayın; Ctrl+F10 fareyi bırakır."
+
+msgid "A whole {version} installation, in this folder: it starts in DOSBox-X with the folder as its C: drive, on a PC of its time with a VGA graphics card and a mouse: click in its window to use the mouse; Ctrl+F10 lets it go."
+msgstr "Bu klasörde eksiksiz bir {version} kurulumu: DOSBox-X'te, klasör C: sürücüsü olarak, kendi döneminin bir PC'sinde VGA ekran kartı ve fareyle başlar: fareyi kullanmak için penceresine tıklayın; Ctrl+F10 fareyi bırakır."
+
+msgid "Windows 1.x"
+msgstr "Windows 1.x"
+
+msgid "Windows 2.x"
+msgstr "Windows 2.x"
+
+msgid "After its first restart, {windows}'s setup still shows a few pages: User Information and Product Key, both filled in already (choose Next), and its License Agreement (choose I accept)."
+msgstr "{windows} kurulumu ilk yeniden başlatmadan sonra yine de birkaç sayfa gösterir: ikisi de zaten doldurulmuş User Information ve Product Key (Next'i seçin) ile lisans sözleşmesi (License Agreement: I accept'i seçin)."

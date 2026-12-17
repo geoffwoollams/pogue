@@ -3074,8 +3074,8 @@ msgid "Settings can show hidden games again"
 msgstr "숨긴 게임은 설정에서 다시 표시할 수 있습니다"
 
 #: src/ui/windows.rs:540
-msgid "Setup asks a few questions: choose Express Setup. When it has finished, choose Return to MS-DOS or Reboot; Windows then starts as it will each time."
-msgstr "설치 프로그램이 몇 가지를 묻습니다. Express Setup(빠른 설치)을 선택하세요. 끝나면 Return to MS-DOS나 Reboot를 선택하세요. 이후 Windows는 매번 그렇게 시작합니다."
+msgid "Setup asks a few questions: Enter takes what it suggests, except on Set Up Applications, where you click OK. When it has finished, choose Reboot; Windows then starts as it will each time."
+msgstr "설치 프로그램이 몇 가지를 묻습니다. Enter 키를 누르면 제안대로 진행되지만, Set Up Applications에서는 OK를 클릭하세요. 끝나면 Reboot를 선택하세요. 이후 Windows는 매번 그렇게 시작합니다."
 
 #: src/manifest.rs:274
 msgid "Share a folder with its publisher's other apps"
@@ -4200,6 +4200,10 @@ msgstr "Windows 버전:"
 #: src/guestsetup.rs:505
 msgid "Windows' own Sound Blaster driver, and Ad Lib music, from its setup files"
 msgstr "Windows에 포함된 Sound Blaster 드라이버와 AdLib 음악(설치 파일에서)"
+
+#: src/guestsetup.rs
+msgid "Creative's Sound Blaster 16 driver, with FM music (downloaded from the Internet Archive)"
+msgstr "Creative의 Sound Blaster 16 드라이버와 FM 음악(Internet Archive에서 다운로드)"
 
 #: src/uwp.rs:205
 msgid "Wine could not create the prefix in {folder} (run WINEPREFIX=\"{folder}\" {wineboot} -i to see why)"
@@ -5861,3 +5865,36 @@ msgstr "📋 문제 보고서 복사"
 #: src/ui/sidebar.rs:339
 msgid "📨 Submit last log"
 msgstr "📨 마지막 로그 제출"
+
+msgid "No network: Windows 3.0's setup finds one in DOSBox-X that isn't there, and warns about it at each start"
+msgstr "네트워크 없음: Windows 3.0 설치 프로그램이 DOSBox-X에서 실제로 없는 네트워크를 찾아내 시작할 때마다 경고합니다"
+
+msgid "Setup runs by itself, without questions, then Windows starts as it will each time."
+msgstr "설치는 질문 없이 저절로 진행되고, 그다음 Windows는 매번 그렇게 시작합니다."
+
+msgid "No Welcome window at each start"
+msgstr "시작할 때마다 나오는 시작 창(Welcome) 없음"
+
+msgid "This wine-pogue ({version}) can't boot {windows} yet: update wine-pogue (Settings)."
+msgstr "이 wine-pogue({version})는 아직 {windows}를 부팅할 수 없습니다. wine-pogue를 업데이트하세요(설정)."
+
+msgid "Setup asks for its disks one by one: they're all in drive A: already, so press C each time. Choose a hard disk (H), Microsoft Mouse (2) and EGA with more than 64K (6), keep its other answers, and skip the printer (N). Windows starts when it has finished."
+msgstr "설치 프로그램이 디스크를 한 장씩 요청하지만 모두 이미 A: 드라이브에 들어 있으니 매번 C를 누르면 됩니다. 하드 디스크(H), Microsoft Mouse(2), 64K 이상의 EGA(6)를 선택하고, 나머지 답은 그대로 두고, 프린터는 건너뛰세요(N). 설치가 끝나면 Windows가 시작됩니다."
+
+msgid "Setup asks a few questions: keep the answers it suggests, choose COMPAQ 80386-Based Personal Computers and compatibles if it asks which computer you have, and skip the printer (C). Windows starts when it has finished. Windows/386 runs here as Windows 2 in real mode: its 386 mode needs MS-DOS itself."
+msgstr "설치 프로그램이 몇 가지를 묻습니다. 제안하는 답은 그대로 두고, 어떤 컴퓨터인지 물으면 COMPAQ 80386-Based Personal Computers and compatibles를 선택하고, 프린터는 건너뛰세요(C). 설치가 끝나면 Windows가 시작됩니다. Windows/386은 여기서 리얼 모드의 Windows 2로 실행됩니다. 386 모드에는 실제 MS-DOS가 필요합니다."
+
+msgid "Click in its window to use the mouse; Ctrl+F10 lets it go."
+msgstr "마우스를 쓰려면 창 안을 클릭하세요. Ctrl+F10을 누르면 마우스가 풀려납니다."
+
+msgid "A whole {version} installation, in this folder: it starts in DOSBox-X with the folder as its C: drive, on a PC of its time with a VGA graphics card and a mouse: click in its window to use the mouse; Ctrl+F10 lets it go."
+msgstr "이 폴더에 있는 {version} 전체 설치본입니다. DOSBox-X에서 이 폴더를 C: 드라이브로 삼아 시작하며, VGA 그래픽 카드와 마우스를 갖춘 그 시절 PC로 실행됩니다. 마우스를 쓰려면 창 안을 클릭하세요. Ctrl+F10을 누르면 마우스가 풀려납니다."
+
+msgid "Windows 1.x"
+msgstr "Windows 1.x"
+
+msgid "Windows 2.x"
+msgstr "Windows 2.x"
+
+msgid "After its first restart, {windows}'s setup still shows a few pages: User Information and Product Key, both filled in already (choose Next), and its License Agreement (choose I accept)."
+msgstr "{windows} 설치 프로그램은 첫 재시작 뒤에도 몇 페이지를 더 보여 줍니다. 이미 채워져 있는 User Information과 Product Key(Next를 선택하세요), 그리고 사용권 계약(License Agreement: I accept를 선택하세요)입니다."
