@@ -548,9 +548,6 @@ impl Gui {
                     _ => t!("Setup asks a few questions: Enter takes what it suggests, except on Set Up Applications, where you click OK. \
                         When it has finished, choose Reboot; Windows then starts as it will each time."),
                 });
-                if media.version.is_early() {
-                    ui.dim(t!("Click in its window to use the mouse; Ctrl+F10 lets it go."));
-                }
                 // 3.1's answer file has the player's name
                 if media.version == crate::guestos::OsVersion::Win31 {
                     ui.horizontal(|ui| {
@@ -637,6 +634,8 @@ impl Gui {
                 }
             }
         }
+        // every Windows' own mouse driver reads movements, which DOSBox-X passes on only while it holds the mouse
+        ui.dim(t!("Click in its window to use the mouse; Ctrl+F10 lets it go."));
         ui.horizontal(|ui| {
             ui.label(t!("Name"));
             let r = ui.add(egui::TextEdit::singleline(title).desired_width(360.0).roomy());
@@ -723,6 +722,11 @@ impl Gui {
             t!("A whole {version} installation, on this hard disk image: it boots in DOSBox-X as a PC of its own, with an S3 \
                 graphics card, a Sound Blaster 16 and {memory} MB of memory. Windows writes to the image as it runs.", version, memory)
         });
+        // 1.x and 2.x say it above; every Windows' own mouse driver reads movements, which DOSBox-X passes on only while
+        // it holds the mouse
+        if !found.version.is_early() {
+            ui.dim(t!("Click in its window to use the mouse; Ctrl+F10 lets it go."));
+        }
         // Windows/386: its 386 mode once an MS-DOS boot disk is chosen (dosboot.rs)
         if found.version == crate::guestos::OsVersion::Win2 && found.disk.is_dir()
             && crate::guestos::Folder(found.disk.clone()).resolve(&[&found.windir, "WIN386.EXE"]).is_some() {
