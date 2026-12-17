@@ -227,6 +227,18 @@ pub fn stop_state(key: &str) -> StopState {
     }
 }
 
+/// Whether a running game is a booted Windows (winevdm's DOSBox-X).
+pub fn is_booted_windows(key: &str) -> bool {
+    running(key).is_some() && read_marker(key).is_some_and(|m| m.os)
+}
+
+/// Press Ctrl+Alt+Del in a booted Windows (NT's logon asks for it; 9x's task list): winevdm has DOSBox-X press it.
+pub fn ctrl_alt_del(key: &str) {
+    if is_booted_windows(key) {
+        let _ = std::fs::write(crate::wingames::stop_file(key), "ctrlaltdel");
+    }
+}
+
 /// Force quit, from a thread: a booted Windows that didn't shut down, ended as a game that didn't stop is.
 pub fn force_quit(key: &str) {
     let key = key.to_string();

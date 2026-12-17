@@ -1150,15 +1150,15 @@ fn add_os(ctx: &Ctx, rt: &Runtime, g: &WinGame, launcher: bool) -> Result<String
 }
 
 /// A Windows to install from its media (guestsetup.rs) as a game in the library: its C: made ready (Windows 3.x's
-/// disks copied onto it; 9x's answer file written), its drivers downloaded; its first start installs it. `disks`:
-/// Windows 3.x's setup disks; `answers`: 9x's MSBATCH.INF.
+/// disks copied onto it; 9x and NT's answer file written), its drivers downloaded; its first start installs it.
+/// `disks`: Windows 3.x's setup disks; `answers`: 9x's MSBATCH.INF, NT's UNATTEND.TXT.
 pub fn add_os_install(ctx: &Ctx, rt: &Runtime, g: &WinGame, launcher: bool, disks: &[PathBuf], answers: &str) -> Result<String, String> {
     let Some((version, os)) = g.guest_os() else { return Err(t!("{title} isn't a Windows installation", title = g.title)) };
     let Some(install) = os.install.clone() else { return Err(t!("{title} isn't a Windows installation", title = g.title)) };
     check_install(rt)?;
     check_version(rt, version)?;
     ensure_prefix(ctx, rt, &g.prefix, Runner::WinePogue)?;
-    if !version.is_9x() {
+    if !version.image_only() {
         ctx.step(t!("Copying Windows' setup disks into one folder"));
         let n = crate::guestsetup::copy_disks(disks, &os.disk.join(&install.setup_dir))?;
         ctx.line(tn!(n, "{n} file copied", "{n} files copied"));
@@ -1177,8 +1177,11 @@ pub fn add_os_install(ctx: &Ctx, rt: &Runtime, g: &WinGame, launcher: bool, disk
             }
         }
     } else if !install.files.as_os_str().is_empty() {
+        // (NT 3.1's has none: winevdm makes its floppy images there)
         std::fs::create_dir_all(&install.files).map_err(|e| format!("{}: {e}", install.files.display()))?;
-        crate::util::write_atomic(&install.files.join("MSBATCH.INF"), answers.as_bytes()).map_err(|e| e.to_string())?;
+        if let Some(name) = crate::guestsetup::answer_name(version).filter(|_| !answers.is_empty()) {
+            crate::util::write_atomic(&install.files.join(name), answers.as_bytes()).map_err(|e| e.to_string())?;
+        }
     }
     if let Some(dir) = os.disk.parent() {
         std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
@@ -1205,13 +1208,17 @@ pub fn check_install(rt: &Runtime) -> Result<(), String> {
 }
 
 /// Whether this wine-pogue's winevdm boots this Windows: Windows 1.x and 2.x came later than the others (winevdm's
-/// "early" ones, with their serial mouse).
+/// "early" ones, with their serial mouse), and Windows NT later still (its PC's I/O without ISA delays, "iodelay16=0").
 pub fn check_version(rt: &Runtime, version: crate::guestos::OsVersion) -> Result<(), String> {
-    if !version.is_early() {
+    let marker: &[u8] = if version.is_early() {
+        b"serial1=serialmouse"
+    } else if version.is_nt() {
+        b"iodelay16=0"
+    } else {
         return Ok(());
-    }
+    };
     let vdm = std::fs::read(rt.lib_wine("i386-windows/winevdm.exe")).unwrap_or_default();
-    if !vdm.windows(19).any(|w| w == b"serial1=serialmouse") {
+    if !vdm.windows(marker.len()).any(|w| w == marker) {
         let wine = rt.wine_version().unwrap_or_else(|| "?".into());
         return Err(t!("This wine-pogue ({version}) can't boot {windows} yet: update wine-pogue (Settings).", version = wine,
                       windows = crate::i18n::tr(version.label())));
@@ -1335,10 +1342,10 @@ fn run_os(rt: &Runtime, g: &WinGame, key: &str, session: play::Session) -> play:
         }
     }
     // a disk image being installed onto is made by its first start
-    if !os.disk.exists() && !(installing && version.is_9x()) {
+    if !os.disk.exists() && !(installing && version.image_only()) {
         return fail(session, t!("{file} isn't there any more: was it moved?", file = os.disk.display()));
     }
-    if version.is_9x() && os.disk.is_dir() {
+    if version.image_only() && os.disk.is_dir() {
         return fail(session, t!("{title} boots from a hard disk image only", title = g.title));
     }
     let (log, file) = play::new_log(key);
@@ -1373,8 +1380,10 @@ fn run_os(rt: &Runtime, g: &WinGame, key: &str, session: play::Session) -> play:
     if g.dos.shader.trim().is_empty() {
         cmd.env("WINEDOSBOX_SHADER", OS_SHADER);
     }
-    // 3.x's VGA driver (setup, and its first start) froze the picture in step with the display (X11)
-    if !version.is_9x() && os.install.is_some() {
+    // 3.x's VGA driver (setup, and its first start) froze the picture in step with the display (X11), and NT 3.x's S3
+    // driver left most of it undrawn
+    let nt3 = matches!(version, crate::guestos::OsVersion::WinNt31 | crate::guestos::OsVersion::WinNt351);
+    if (!version.image_only() && os.install.is_some()) || nt3 {
         cmd.env("WINEDOSBOX_VSYNC", "0");
     }
     let fullscreen = std::env::var(crate::play::FULLSCREEN_VAR).as_deref() == Ok("1");

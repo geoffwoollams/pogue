@@ -19,6 +19,8 @@ not eligible); they are still Microsoft's trademarks.
 | win98, win98se | Microsoft Windows98 wordmark (banner; the icon's "98") | https://commons.wikimedia.org/wiki/File:Windows_98_logo.svg | Public domain |
 | win98, win98se | Stacked logo (cover) | https://commons.wikimedia.org/wiki/File:Windows_98_stacked_logo.svg | Public domain |
 | winme | Microsoft Windows Me Millennium Edition wordmark | https://commons.wikimedia.org/wiki/File:Microsoft_Windows_Me_logo.svg | Public domain |
+| nt31, nt351 | Flag, 1992, and the MICROSOFT WINDOWS wordmark of 3.1 (cut from win31's pictures) | as win31's above | Public domain |
+| nt4 | Flag, 1992-2001, and the Microsoft Windows wordmark of 95 without its 95 (cut from win95's pictures) | as win95's above | Public domain |
 
-Other text ("Version 3.1", "Second Edition", "SE", the title bars) is set in Arial, Nimbus Roman, Franklin Gothic
-Medium, Tahoma and Lucida Console.
+Other text ("Version 3.1", "Second Edition", "SE", NT's "NT", "Workstation 4.0" and version numbers, the title bars) is
+set in Arial, Nimbus Roman, Franklin Gothic Medium, Tahoma and Lucida Console.
