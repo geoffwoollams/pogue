@@ -934,10 +934,28 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, installer: &Path, prefix: &Path, r
     if msi {
         c.args(["msiexec", "/i"]);
     }
-    c.arg(installer).current_dir(installer.parent().unwrap_or(Path::new("/")));
-    let rc = ctx.run(&mut c)?;
+    // a Windows 3.x setup runs from a drive of its own: given its long Z:\home\... folder, the Entertainment Packs'
+    // decompressor installs nothing and their setup still says it is complete
+    let drive = (runner == Runner::WinePogue && crate::peicon::kind(installer) == crate::peicon::ExeKind::Win16)
+        .then(|| setup_drive(prefix, installer))
+        .flatten();
+    match &drive {
+        Some((_, path)) => c.arg(path),
+        None => c.arg(installer),
+    };
+    c.current_dir(installer.parent().unwrap_or(Path::new("/")));
+    let rc = ctx.run(&mut c);
+    if rc.is_err() {
+        if let Some((d, _)) = &drive {
+            d.remove();
+        }
+    }
+    let rc = rc?;
     ctx.step(t!("Waiting for the installer's programs to finish"));
     wait_prefix(rt, prefix, runner, None);
+    if let Some((d, _)) = &drive {
+        d.remove();
+    }
     ctx.step(t!("Looking for what it installed"));
     let found = detect(prefix, &before);
     if rc != 0 && found.is_empty() {
@@ -947,6 +965,64 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, installer: &Path, prefix: &Path, r
         ctx.warning(t!("the installer exited with status {rc}", rc));
     }
     Ok(found)
+}
+
+/// A drive of a 16-bit installer's own: its link in dosdevices and the folder it shows, removed once the installer is done.
+struct SetupDrive {
+    link: PathBuf,
+    dir: PathBuf,
+}
+
+impl SetupDrive {
+    fn remove(&self) {
+        let _ = std::fs::remove_file(&self.link);
+        // holds only links: removing it leaves the installer's files alone
+        let _ = std::fs::remove_dir_all(&self.dir);
+    }
+}
+
+/// A drive letter in the prefix for a 16-bit installer, from S: on (the first one free), and the installer's path on it.
+/// The drive shows the installer's folder as a folder of its own, beside its sibling folders (DISK1, DISK2, ...) for
+/// setups that ask for their next disk: Microsoft's setup toolkit refuses to copy from a drive's root ("Tried to create
+/// an invalid path"). Folder names that aren't valid MS-DOS names are left out, the installer's own becomes SETUP.
+fn setup_drive(prefix: &Path, installer: &Path) -> Option<(SetupDrive, String)> {
+    let folder = installer.parent()?;
+    let dos = prefix.join("dosdevices");
+    std::fs::create_dir_all(&dos).ok()?;
+    let letter = ('s'..='y').find(|letter| dos.join(format!("{letter}:")).symlink_metadata().is_err())?;
+    let drive = SetupDrive { link: dos.join(format!("{letter}:")), dir: prefix.join(format!("pogue-setup-{letter}")) };
+    let _ = std::fs::remove_dir_all(&drive.dir);
+    std::fs::create_dir(&drive.dir).ok()?;
+    let own = folder.file_name().and_then(dos_name).unwrap_or_else(|| "SETUP".into());
+    if std::os::unix::fs::symlink(folder, drive.dir.join(&own)).is_err() {
+        drive.remove();
+        return None;
+    }
+    let mut taken = vec![own.clone()];
+    if let Some(Ok(entries)) = folder.parent().map(std::fs::read_dir) {
+        for entry in entries.flatten().take(64) {
+            let path = entry.path();
+            let Some(name) = path.file_name().and_then(dos_name) else { continue };
+            if path != folder && path.is_dir() && !taken.contains(&name) {
+                let _ = std::os::unix::fs::symlink(&path, drive.dir.join(&name));
+                taken.push(name);
+            }
+        }
+    }
+    if std::os::unix::fs::symlink(&drive.dir, &drive.link).is_err() {
+        drive.remove();
+        return None;
+    }
+    let file = installer.file_name()?.to_string_lossy().into_owned();
+    Some((drive, format!("{}:\\{own}\\{file}", letter.to_ascii_uppercase())))
+}
+
+/// A file name as MS-DOS writes it (8.3, upper case), or None when it isn't one.
+fn dos_name(name: &std::ffi::OsStr) -> Option<String> {
+    let name = name.to_str()?;
+    let (base, ext) = name.split_once('.').unwrap_or((name, ""));
+    let ok = |s: &str| s.chars().all(|c| c.is_ascii_alphanumeric() || "_-!#$%&'()@^{}~".contains(c));
+    (!base.is_empty() && base.len() <= 8 && ext.len() <= 3 && ok(base) && ok(ext)).then(|| name.to_ascii_uppercase())
 }
 
 /// Wait until nothing runs in the prefix any more (or until `stop` says so).
@@ -1582,6 +1658,17 @@ fn last_error(log: &Path) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn dos_names() {
+        let n = |s: &str| super::dos_name(std::ffi::OsStr::new(s));
+        assert_eq!(n("disk1").as_deref(), Some("DISK1"));
+        assert_eq!(n("SETUP.EXE").as_deref(), Some("SETUP.EXE"));
+        assert_eq!(n("Windows Entertainment Pack"), None);
+        assert_eq!(n("longername1"), None);
+        assert_eq!(n("a.b.c"), None);
+        assert_eq!(n(".hidden"), None);
+    }
+
     /// What detect finds in a prefix an installer ran in, its state before taken as everything older than SINCE (a
     /// Unix time): POGUE_PREFIX=<prefix> SINCE=<time> cargo test -- --ignored detect_in_prefix --nocapture
     #[test]
