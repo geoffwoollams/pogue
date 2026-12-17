@@ -2615,6 +2615,9 @@ msgstr "Pogue 프리픽스가 준비되었습니다. 일부 다운로드({what})
 msgid "Power management never puts the PC on standby (its Always On scheme, set as Windows next starts)"
 msgstr "전원 관리에서 PC를 대기 모드로 전환하지 않습니다(\"항상 켜기\" 구성표, Windows를 다음에 시작할 때 설정됨)"
 
+msgid "Shut down is chosen in its Shut Down dialog, so that quitting it from Pogue shuts it down"
+msgstr "Windows 종료 대화 상자에서 시스템 종료가 선택되어 있어, Pogue에서 종료하면 시스템이 종료됩니다"
+
 #: src/ui/dialogs.rs:1085
 msgid "Pre-releases"
 msgstr "시험판"
@@ -6365,8 +6368,8 @@ msgstr "Windows 1.x"
 msgid "Windows 2.x"
 msgstr "Windows 2.x"
 
-msgid "After its first restart, {windows}'s setup still shows a few pages: User Information and Product Key, both filled in already (choose Next), and its License Agreement (choose I accept)."
-msgstr "{windows} 설치 프로그램은 첫 재시작 뒤에도 몇 페이지를 더 보여 줍니다. 이미 채워져 있는 User Information과 Product Key(Next를 선택하세요), 그리고 사용권 계약(License Agreement: I accept를 선택하세요)입니다."
+msgid "If this CD came with a PC (an OEM CD), {windows}'s setup still shows a few pages after its first restart: User Information and Product Key, both filled in already (choose Next), and its License Agreement (choose I accept); Windows 98 and 98 SE also show their Start Wizard (choose Finish, Fertig stellen on a German CD)."
+msgstr "이 CD가 PC와 함께 제공된 것(OEM CD)이라면, {windows} 설치 프로그램은 첫 재시작 뒤에도 몇 페이지를 더 보여 줍니다. 이미 채워져 있는 User Information과 Product Key(Next를 선택하세요), 그리고 사용권 계약(License Agreement: I accept를 선택하세요)입니다. Windows 98과 98 SE는 Start Wizard도 보여 줍니다(Finish를 선택하세요. 독일어판 CD에서는 Fertig stellen입니다)."
 
 msgid "Choose an MS-DOS 3.1 to 4.01 boot floppy image"
 msgstr "MS-DOS 3.1~4.01 부팅 플로피 디스크 이미지 선택"

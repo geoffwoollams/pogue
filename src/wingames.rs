@@ -1360,6 +1360,9 @@ fn run_os(rt: &Runtime, g: &WinGame, key: &str, session: play::Session) -> play:
             Err(e) => note(&[format!("couldn't copy back what Windows changed (tried again at its next start): {e}")]),
         }
     }
+    if let Some(done) = crate::guestsetup::after_run(os) {
+        note(&[done]);
+    }
     if installing {
         // installed now: tuned, with its drivers (written to its log)
         if let Some(mut fresh) = load(&g.id) {

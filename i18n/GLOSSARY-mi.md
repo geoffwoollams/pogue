@@ -346,3 +346,6 @@ One convention, the one Māori software (MS, G) uses:
 | the other computer | te rorohiko kē | tērā atu rorohiko | kē = other, different. |
 | try, attempt (n: "{n} tries left") | nganatanga | ngana (verb only) | TA "nganatanga" attempt, effort, the noun of ngana; "e toe ana ngā nganatanga e {n}". The button "Try again" stays the verb, Ngana anō. |
 | received from {name} | i tukuna mai e {name} | nā {name} | "Kua tae mai te kēmu ({n}) i tukuna mai e {name}" (arrived, sent by {name}), as "ngā mea i tukuna mai e {name}"; nā {name} reads as "because of / belonging to {name}". |
+| German (language; a German Windows) | reo Tiamana (he Windows 98 reo Tiamana) | Tiamana alone | TA "Tiamana" German, Germany; "reo Tiamana" for a Windows in that language, as a Windows is in a language, not of a people. |
+| came with (a CD that came with a PC: OEM) | tae tahi mai me (i tae tahi mai tēnei CD me tētahi rorohiko) | i hokona tahitia me | own: TA "tae mai" arrive + "tahi" together; "OEM" kept, as the CD says it. **[check]** |
+| Shut Down dialog (Windows') | te matapihi Shut Down | — | the file's "matapihi" for a dialog (matapihi tāuta); its name and choice (Shut down) kept in English, as row "shut down (Windows)". |
