@@ -612,12 +612,11 @@ impl Gui {
                 // collapsed at first: these can be added manually
                 egui::CollapsingHeader::new(egui::RichText::new(t!("Other add-ons")).strong()).id_salt(("paid-addons", &app.name))
                     .default_open(false).show(ui, |ui| {
-                    ui.dim(t!("These add-ons aren't enabled automatically. You can manually add their codes below if you own them."));
                     for a in paid {
                         let name = if a.contains.is_empty() { a.title.clone() } else { tn!(a.contains.len(), "{title} (a bundle of {n})", "{title} (a bundle of {n})", title = a.title) };
                         // a click copies the full add-on entry
                         let entry = a.entry();
-                        let r = ui.add(egui::Label::new(format!("{name}")).sense(egui::Sense::click()).selectable(false))
+                        let r = ui.add(egui::Label::new(format!("🔑 {name}")).sense(egui::Sense::click()).selectable(false))
                             .on_hover_text(t!("{entry} (click to copy)", entry = entry))
                             .on_hover_cursor(egui::CursorIcon::PointingHand);
                         if r.clicked() {
@@ -634,7 +633,7 @@ impl Gui {
             ui.dim(t!("Also on, from wine-pogue's settings for this game: {addons}",
                        addons = others.iter().map(|e| e.split(':').nth(1).unwrap_or(e)).collect::<Vec<_>>().join(", ")));
         }
-        ui.label(t!("Other free add-ons (StoreId:OfferToken:Durable, one per line):"));
+        ui.label(t!("Other add-ons (StoreId:OfferToken:Durable, one per line):"));
         let r = ui.add(egui::TextEdit::multiline(&mut opts.dlc).desired_rows(1).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY).roomy());
         super::text_nav(ui, &r, &opts.dlc);
         ui.dim(t!("Turned on and off from the game's next start."));
