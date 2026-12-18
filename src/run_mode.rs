@@ -26,7 +26,9 @@ fn quick_app(id: &str) -> Option<App> {
     if !app_dir.is_dir() {
         return None;
     }
-    let info = std::fs::read_to_string(app_dir.join("AppxManifest.xml")).ok().and_then(|x| crate::install::info_from_manifest(&x));
+    let manifest = std::fs::read_to_string(app_dir.join("AppxManifest.xml")).ok();
+    let info = manifest.as_deref().and_then(crate::install::info_from_manifest);
+    let (icon, square_image, wide_image) = pictures(&app_dir, manifest.as_deref());
     Some(App {
         name: pkg.to_string(),
         display_name: info.as_ref().map(|i| i.display_name.clone()),
@@ -37,8 +39,31 @@ fn quick_app(id: &str) -> Option<App> {
         app_dir,
         slot: source.slot.clone(),
         source: Some(source.pkg_dir).filter(|p| !p.as_os_str().is_empty()),
+        icon,
+        square_image,
+        wide_image,
         ..Default::default()
     })
+}
+
+/// The package's icon, square tile and wide tile (wine-pogue's in-game menu shows one of them over its menu): as the
+/// library last found them, else as its manifest names them.
+fn pictures(app_dir: &std::path::Path, manifest: Option<&str>) -> (Option<PathBuf>, Option<PathBuf>, Option<PathBuf>) {
+    let file = |p: &Option<PathBuf>| p.clone().filter(|p| p.is_file());
+    if let Some(a) = crate::apps::Cached::load().uwp.into_iter().find(|a| a.app_dir == app_dir) {
+        let found = (file(&a.icon), file(&a.square_image), file(&a.wide_image));
+        if found.0.is_some() || found.1.is_some() || found.2.is_some() {
+            return found;
+        }
+    }
+    let Some(m) = manifest else { return (None, None, None) };
+    let m = crate::manifest::strip_comments(m);
+    // Windows 8.1 and 10's names, then Windows 8.0's
+    let named = |tags: &[(&str, &str)]| tags.iter()
+        .find_map(|(tag, attr)| crate::util::xml_attr(&m, tag, attr).and_then(|r| crate::tiles::package_file(app_dir, &r)));
+    (named(&[("VisualElements", "Square44x44Logo"), ("VisualElements", "SmallLogo")]),
+     named(&[("DefaultTile", "Square310x310Logo"), ("VisualElements", "Square150x150Logo"), ("VisualElements", "Logo")]),
+     named(&[("DefaultTile", "Wide310x150Logo"), ("DefaultTile", "WideLogo")]))
 }
 
 /// `--run` for a game that isn't a UWP app: one from another launcher, or a Windows game set up here.
