@@ -1,10 +1,9 @@
 //! An app's add-ons (DLC) as the Microsoft Store's public catalogue lists them (the runner's `wine Game.exe --list-dlc
 //! --json`), cached per package under Pogue's cache folder and fetched again on request.
 //!
-//! The free ones are reported as owned unless the player turned them off (the settings file's UWP_DLC_OFF); paid ones
-//! are only listed: Wine has no Store client to check a purchase, so they are never turned on, and an add-on typed in
-//! by hand that the catalogue says is paid is left out too. Entries wine-pogue's defaults for the app list are kept as
-//! they are (hidden add-ons the catalogue doesn't show).
+//! Free add-ons are reported as owned unless the player turned them off (the settings file's UWP_DLC_OFF).
+//! Users can also manually add any add-on codes, including paid ones, through the app's settings.
+//! Entries wine-pogue's defaults for the app list are kept as they are (hidden add-ons the catalogue doesn't show).
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -19,7 +18,7 @@ pub struct Addon {
     pub store_id: String,
     #[serde(default)]
     pub token: String,
-    /// Durable, Consumable or Bundle (a bundle is bought, not reported: its contents are).
+    /// Durable, Consumable or Bundle.
     #[serde(default)]
     pub kind: String,
     #[serde(default)]
@@ -34,9 +33,9 @@ pub struct Addon {
 }
 
 impl Addon {
-    /// Something a game can be told it owns: an add-on with an offer token, not a bundle.
+    /// Something a game can be told it owns.
     pub fn reportable(&self) -> bool {
-        !self.token.is_empty() && self.kind != "Bundle"
+        !self.token.is_empty()
     }
     /// Its WINE_APP_STORE_PACKAGES entry.
     pub fn entry(&self) -> String {
@@ -211,12 +210,11 @@ fn fetch_store(rt: &Runtime, name: &str, target: &Target) -> Result<Catalogue, S
     Ok(cat)
 }
 
-/// The add-ons a game gets beyond wine-pogue's defaults for it: the free ones not turned off, then the ones typed in by
-/// hand that the catalogue doesn't say are paid.
+/// The add-ons a game gets beyond wine-pogue's defaults: free ones not turned off, then manually entered ones.
 pub fn extra_entries(cat: Option<&Catalogue>, typed: &str, off: &[String]) -> Vec<String> {
     let mut out: Vec<String> = cat.map(|c| c.free_on(off)).unwrap_or_default();
     for e in typed.split(|c| c == '\n' || c == ';').map(str::trim).filter(|e| !e.is_empty()) {
-        if cat.map(|c| c.is_paid(e)).unwrap_or(false) || out.iter().any(|o| store_id_of(o).eq_ignore_ascii_case(store_id_of(e))) {
+        if out.iter().any(|o| store_id_of(o).eq_ignore_ascii_case(store_id_of(e))) {
             continue;
         }
         out.push(e.to_string());
@@ -386,17 +384,39 @@ mod tests {
     }
 
     #[test]
-    fn paid_and_unsold_add_ons_are_never_added() {
-        let c = cat();
-        let extra = extra_entries(Some(&c), "9PAID:Paid One:Durable\n9GONE:Gone:Durable\n9HIDDEN:Hidden:Durable\n9FREE:Free One:Durable", &[]);
-        assert_eq!(extra, vec!["9FREE:Free One:Durable", "9COIN:Coins:Consumable", "9HIDDEN:Hidden:Durable"]);
-        // without a catalogue, typed entries pass as before
-        assert_eq!(extra_entries(None, "9X:T:Durable", &[]), vec!["9X:T:Durable"]);
+    fn extra_entries_allows_paid_codes() {
+        let c: Catalogue = serde_json::from_str(
+            include_str!("testdata/list-dlc-halo-wars-2.json")
+        ).unwrap();
+
+        let entries = extra_entries(
+            Some(&c),
+            "9NBLGGH4TQDD:Hollywood:Durable",
+            &[],
+        );
+
+        assert!(entries.iter().any(|e|
+            e.eq_ignore_ascii_case("9NBLGGH4TQDD:Hollywood:Durable")
+        ));
     }
 
     #[test]
     fn merge_keeps_the_defaults_first_and_drops_repeats() {
         let m = merge("9A:A:Durable;9FREE:Free One:Durable", &["9FREE:Free One:Durable".into(), "9B:B:Consumable".into()]);
         assert_eq!(m, "9A:A:Durable;9FREE:Free One:Durable;9B:B:Consumable");
+    }
+
+    #[test]
+    fn extra_entries_works_without_catalogue() {
+        let entries = extra_entries(
+            None,
+            "9PAID:Paid One:Durable\n9OTHER:Other:Consumable",
+            &[],
+        );
+
+        assert_eq!(entries, vec![
+            "9PAID:Paid One:Durable",
+            "9OTHER:Other:Consumable",
+        ]);
     }
 }
