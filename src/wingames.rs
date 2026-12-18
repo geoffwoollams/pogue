@@ -1385,9 +1385,9 @@ fn run_os(rt: &Runtime, g: &WinGame, key: &str, session: play::Session) -> play:
         cmd.env("WINEDOSBOX_SHADER", OS_SHADER);
     }
     // 3.x's VGA driver (setup, and its first start) froze the picture in step with the display (X11), and NT 3.x's S3
-    // driver left most of it undrawn
-    let nt3 = matches!(version, crate::guestos::OsVersion::WinNt31 | crate::guestos::OsVersion::WinNt351);
-    if (!version.image_only() && os.install.is_some()) || nt3 {
+    // driver left most of it undrawn; 3.0 has only its VGA driver, which froze its desktop half drawn
+    let unsynced = matches!(version, crate::guestos::OsVersion::WinNt31 | crate::guestos::OsVersion::WinNt351 | crate::guestos::OsVersion::Win30);
+    if (!version.image_only() && os.install.is_some()) || unsynced {
         cmd.env("WINEDOSBOX_VSYNC", "0");
     }
     let fullscreen = std::env::var(crate::play::FULLSCREEN_VAR).as_deref() == Ok("1");
