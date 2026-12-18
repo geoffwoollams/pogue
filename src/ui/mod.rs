@@ -2259,7 +2259,9 @@ impl eframe::App for Gui {
             self.tiles.tick(&self.apps, self.settings.tile_web);
         }
         self.tile_wake = f64::MAX;
+        let library_rect = ctx.available_rect();
         self.library(ctx);
+        self.notices(ctx, library_rect);
         // live tiles move again (or a scheduled notification comes) in a while: slides draw every frame
         if self.settings.live_tiles {
             let next = self.tiles.next_change_in().map(|s| s.max(0) as f64 + 0.5).unwrap_or(f64::MAX).min(self.tile_wake).min(30.0);
@@ -2561,18 +2563,11 @@ impl Gui {
                 ctx.send_viewport_cmd(egui::ViewportCommand::MinInnerSize(egui::vec2(min, 480.0)));
             }
             ui.add_space(2.0);
-            // the bar's foot (with the panel's 2-point margin), where its shading ends: notices start below it
+            // the bar's foot (with the panel's 2-point margin), where its shading ends
             bar_bottom = ui.min_rect().bottom() + 2.0;
-            // 8 points between the bar's foot and the notices, as below them (2 of spacing, a notice's own 4 and the
-            // panel's margin of 2)
-            if self.has_banners() {
-                ui.add_space(10.0);
-            }
-            self.banners_ui(ui);
         });
         self.top_rect = top.response.rect;
         if let Some((painter, idx)) = foot {
-            // the bar's own row only, not the notices under it
             let r = top.response.rect;
             let bar = egui::Rect::from_min_max(r.min, egui::pos2(r.max.x, bar_bottom.min(r.max.y)));
             // a deep shade of the bar's own colour (the selected game's), never black
@@ -2587,6 +2582,21 @@ impl Gui {
     fn has_banners(&self) -> bool {
         // (wine-pogue's download or update shows in the Updating popup only)
         (!self.rt.installed() && !self.rt.managed()) || !self.missing_deps.is_empty() || !self.banners.is_empty()
+    }
+
+    /// The notices, floating over the foot of the library (`area`): they never move the library or the sidebar.
+    fn notices(&mut self, ctx: &egui::Context, area: egui::Rect) {
+        if !self.has_banners() {
+            return;
+        }
+        let width = (area.width() - 32.0).clamp(200.0, 720.0);
+        // over the panels, under the dialogs (egui's modals and windows are in the foreground)
+        egui::Area::new(egui::Id::new("notices")).order(egui::Order::Middle)
+            .pivot(egui::Align2::CENTER_BOTTOM).fixed_pos(egui::pos2(area.center().x, area.bottom() - 16.0))
+            .show(ctx, |ui| {
+                ui.set_width(width);
+                self.banners_ui(ui);
+            });
     }
 
     fn banners_ui(&mut self, ui: &mut egui::Ui) {
@@ -2631,7 +2641,7 @@ impl Gui {
         let mut counting = false;
         for (i, b) in self.banners.iter_mut().enumerate() {
             if let Some(since) = b.closing {
-                // sliding up out of sight: drawn shifted up inside a shrinking, clipped space
+                // fading and sinking out of sight: drawn shifted down inside a shrinking, clipped space
                 let t = ((now - since) / BANNER_SLIDE).clamp(0.0, 1.0) as f32;
                 let t = 1.0 - (1.0 - t) * (1.0 - t);
                 if t >= 1.0 || b.height <= 0.0 {
@@ -2640,7 +2650,7 @@ impl Gui {
                 }
                 animating = true;
                 let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), b.height * (1.0 - t)), egui::Sense::hover());
-                let full = egui::Rect::from_min_size(rect.min - egui::vec2(0.0, b.height * t), egui::vec2(rect.width(), b.height));
+                let full = egui::Rect::from_min_size(rect.min + egui::vec2(0.0, b.height * t * 0.5), egui::vec2(rect.width(), b.height));
                 let mut child = ui.new_child(egui::UiBuilder::new().max_rect(full).layout(egui::Layout::top_down(egui::Align::Min)));
                 child.set_clip_rect(rect.intersect(ui.clip_rect()));
                 child.set_opacity(1.0 - t);

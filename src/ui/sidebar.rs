@@ -41,6 +41,10 @@ impl Gui {
             // another app: its details fade in, rising a little
             let now = ui.input(|i| i.time);
             if self.sidebar_for.as_deref() != Some(app.id().as_str()) {
+                // switched from another game: its lists start closed (on Pogue's start they are as they were left)
+                if self.sidebar_for.is_some() {
+                    self.collapse_sidebar_lists();
+                }
                 self.sidebar_for = Some(app.id());
                 self.sidebar_since = now;
             }
@@ -61,6 +65,21 @@ impl Gui {
             }));
             ui.expand_to_include_rect(full);
         });
+    }
+
+    /// Every list in the sidebar closed (the options, add-ons, launchers, ...).
+    fn collapse_sidebar_lists(&mut self) {
+        let s = &mut self.settings;
+        let open = [s.options_open, s.launchers_open, s.permissions_open, s.addons_open, s.dos_open, s.controls_open];
+        if open.iter().any(|o| *o) {
+            s.options_open = false;
+            s.launchers_open = false;
+            s.permissions_open = false;
+            s.addons_open = false;
+            s.dos_open = false;
+            s.controls_open = false;
+            s.save();
+        }
     }
 
     fn sidebar_body(&mut self, ui: &mut egui::Ui, app: &App) {
@@ -559,6 +578,7 @@ impl Gui {
         };
         let defaults: Vec<String> = crate::export::defaults_vars(&rt, &app.name).get("WINE_APP_STORE_PACKAGES")
             .map(|v| v.split(';').map(str::trim).filter(|e| !e.is_empty()).map(String::from).collect()).unwrap_or_default();
+        let shown_since = self.sidebar_since.to_bits();
         let (_, opts, _) = self.options_for(app);
         let on = cat.map(|c| c.free_on(&opts.dlc_off).len()).unwrap_or(0);
         let free = cat.map(|c| c.addons.iter().filter(|a| a.free && a.reportable()).count()).unwrap_or(0);
@@ -609,8 +629,9 @@ impl Gui {
             let paid: Vec<&crate::dlc::Addon> = cat.addons.iter().filter(|a| !(a.free && a.reportable())).collect();
             if !paid.is_empty() {
                 ui.add_space(4.0);
-                // collapsed at first: these can be added manually
-                egui::CollapsingHeader::new(egui::RichText::new(t!("Other add-ons")).strong()).id_salt(("paid-addons", &app.name))
+                // collapsed at first: these can be added manually (and again each time the game is selected: its
+                // id changes with the time the sidebar switched to it)
+                egui::CollapsingHeader::new(egui::RichText::new(t!("Other add-ons")).strong()).id_salt(("paid-addons", &app.name, shown_since))
                     .default_open(false).show(ui, |ui| {
                     for a in paid {
                         let name = if a.contains.is_empty() { a.title.clone() } else { tn!(a.contains.len(), "{title} (a bundle of {n})", "{title} (a bundle of {n})", title = a.title) };
