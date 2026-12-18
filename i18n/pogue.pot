@@ -465,7 +465,7 @@ msgstr ""
 msgid "Also get the {runner} runner they play on from {name} ({size})"
 msgstr ""
 
-#: src/ui/sidebar.rs:633
+#: src/ui/sidebar.rs:634
 msgid "Also on, from wine-pogue's settings for this game: {addons}"
 msgstr ""
 
@@ -948,8 +948,8 @@ msgstr ""
 msgid "Copied {link}"
 msgstr ""
 
-#: src/ui/sidebar.rs:624
-msgid "Copied {title}'s Store ID, {id}."
+#: src/ui/sidebar.rs:625
+msgid "Copied {title}'s add-on code: {entry}"
 msgstr ""
 
 #: src/ui/dialogs.rs:219
@@ -2498,11 +2498,15 @@ msgstr ""
 msgid "Other Windows games and programs set up in Pogue"
 msgstr ""
 
+#: src/ui/sidebar.rs:613
+msgid "Other add-ons"
+msgstr ""
+
 #: src/ui/sidebar.rs:539
 msgid "Other environment variables (NAME=value, one per line):"
 msgstr ""
 
-#: src/ui/sidebar.rs:636
+#: src/ui/sidebar.rs:637
 msgid "Other free add-ons (StoreId:OfferToken:Durable, one per line):"
 msgstr ""
 
@@ -2563,10 +2567,6 @@ msgstr ""
 
 #: src/knownapps_schema.rs:184
 msgid "Page Up"
-msgstr ""
-
-#: src/ui/sidebar.rs:613
-msgid "Paid"
 msgstr ""
 
 #: src/ui/network.rs:380
@@ -4025,6 +4025,10 @@ msgstr ""
 msgid "There's no folder {folder} on the disk"
 msgstr ""
 
+#: src/ui/sidebar.rs:615
+msgid "These add-ons aren't enabled automatically. You can manually add their codes below if you own them."
+msgstr ""
+
 #: src/ui/dialogs.rs:513
 msgid "These aren't set up yet. Their files stay where they are and are only linked."
 msgstr ""
@@ -4137,7 +4141,7 @@ msgstr ""
 msgid "Turn radios (Wi-Fi, Bluetooth) on and off"
 msgstr ""
 
-#: src/ui/sidebar.rs:639
+#: src/ui/sidebar.rs:640
 msgid "Turned on and off from the game's next start."
 msgstr ""
 
@@ -4688,10 +4692,6 @@ msgstr ""
 msgid "Wine could not create the prefix in {folder} (run WINEPREFIX=\"{folder}\" {wineboot} -i to see why)"
 msgstr ""
 
-#: src/ui/sidebar.rs:615
-msgid "Wine has no Microsoft Store to check a purchase, so paid add-ons stay off."
-msgstr ""
-
 #: src/wingames.rs:1105
 msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
 msgstr ""
@@ -5066,7 +5066,7 @@ msgstr ""
 msgid "couldn't rename {folder}: {e}"
 msgstr ""
 
-#: src/dlc.rs:194
+#: src/dlc.rs:193
 msgid "couldn't run Wine: {e}"
 msgstr ""
 
@@ -5312,7 +5312,7 @@ msgstr ""
 msgid "no menu launcher: {e}"
 msgstr ""
 
-#: src/dlc.rs:201
+#: src/dlc.rs:200
 #: src/uwp.rs:160
 msgid "no message"
 msgstr ""
@@ -5392,7 +5392,7 @@ msgstr ""
 msgid "tar and coreutils"
 msgstr ""
 
-#: src/dlc.rs:206
+#: src/dlc.rs:205
 msgid "the Store's add-on list couldn't be read: {e}"
 msgstr ""
 
@@ -5432,7 +5432,7 @@ msgstr ""
 msgid "the folder you chose"
 msgstr ""
 
-#: src/dlc.rs:184
+#: src/dlc.rs:183
 msgid "the game's program isn't in its package"
 msgstr ""
 
@@ -5538,7 +5538,7 @@ msgstr ""
 msgid "this Pogue can't update itself (a build of your own, or a folder it can't write to)"
 msgstr ""
 
-#: src/dlc.rs:180
+#: src/dlc.rs:179
 msgid "this runner can't list add-ons yet: update it to the newest wine-pogue"
 msgstr ""
 
@@ -5752,6 +5752,10 @@ msgstr ""
 msgid "{description} (your desktop opens this already)"
 msgstr ""
 
+#: src/ui/sidebar.rs:621
+msgid "{entry} (click to copy)"
+msgstr ""
+
 #: src/updates.rs:115
 msgid "{error} (the game starts anyway)"
 msgstr ""
@@ -5944,10 +5948,6 @@ msgstr ""
 
 #: src/util.rs:30
 msgid "{h} h {m} min"
-msgstr ""
-
-#: src/ui/sidebar.rs:620
-msgid "{id} (click to copy)"
 msgstr ""
 
 #: src/wingames.rs:1236
