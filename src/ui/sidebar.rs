@@ -605,23 +605,24 @@ impl Gui {
                     }
                 }
             }
-            // paid ones and bundles: listed, but Wine has no Store to check a purchase
+            // paid ones and bundles: listed for manual activation
             let paid: Vec<&crate::dlc::Addon> = cat.addons.iter().filter(|a| !(a.free && a.reportable())).collect();
             if !paid.is_empty() {
                 ui.add_space(4.0);
-                // collapsed at first: the list is for reference (its Store IDs copy on a click)
-                egui::CollapsingHeader::new(egui::RichText::new(t!("Paid")).strong()).id_salt(("paid-addons", &app.name))
+                // collapsed at first: these can be added manually
+                egui::CollapsingHeader::new(egui::RichText::new(t!("Other add-ons")).strong()).id_salt(("paid-addons", &app.name))
                     .default_open(false).show(ui, |ui| {
-                    ui.dim(t!("Wine has no Microsoft Store to check a purchase, so paid add-ons stay off."));
+                    ui.dim(t!("These add-ons aren't enabled automatically. You can manually add their codes below if you own them."));
                     for a in paid {
                         let name = if a.contains.is_empty() { a.title.clone() } else { tn!(a.contains.len(), "{title} (a bundle of {n})", "{title} (a bundle of {n})", title = a.title) };
-                        // a click copies its Store ID (for wine-pogue's own list, or a bug report)
-                        let r = ui.add(egui::Label::new(format!("🔒 {name}")).sense(egui::Sense::click()).selectable(false))
-                            .on_hover_text(t!("{id} (click to copy)", id = a.store_id))
+                        // a click copies the full add-on entry
+                        let entry = a.entry();
+                        let r = ui.add(egui::Label::new(format!("{name}")).sense(egui::Sense::click()).selectable(false))
+                            .on_hover_text(t!("{entry} (click to copy)", entry = entry))
                             .on_hover_cursor(egui::CursorIcon::PointingHand);
                         if r.clicked() {
-                            ui.ctx().copy_text(a.store_id.clone());
-                            copied = Some(t!("Copied {title}'s Store ID, {id}.", title = a.title, id = a.store_id));
+                            ui.ctx().copy_text(entry.clone());
+                            copied = Some(t!("Copied {title}'s add-on code: {entry}", title = a.title, entry = entry));
                         }
                     }
                 });
