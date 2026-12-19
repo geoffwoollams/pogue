@@ -44,16 +44,74 @@ impl Roomy for egui::TextEdit<'_> {
     }
 }
 
-/// A popup window: centred, never bigger than the editor's window less a margin and kept inside it, its contents
-/// scrolling when they don't fit.
-fn popup(ctx: &egui::Context, title: impl Into<egui::WidgetText>) -> egui::Window<'static> {
-    // in the middle, a margin from the window's edges, and kept inside that
-    let area = ctx.screen_rect().shrink(32.0);
-    // the limits are the contents': the title bar (about 70) and the frame's margins (18 a side) come on top
-    egui::Window::new(title).collapsible(false).constrain_to(area)
-        .pivot(egui::Align2::CENTER_CENTER).default_pos(area.center())
-        .max_width((area.width() - 36.0).max(200.0)).max_height((area.height() - 70.0 - 36.0).max(120.0))
-        .vscroll(true)
+/// A popup window: centred, never bigger than the editor's window less a margin and kept inside it. egui 0.31's windows
+/// grow to whatever their contents take, past any maximum (a wide row put the finder's close button off screen), so
+/// the contents go in a scroll area that is never bigger than the popup: what doesn't fit scrolls, either way.
+struct Popup<'o> {
+    title: egui::WidgetText,
+    open: Option<&'o mut bool>,
+    /// The contents' width (the popup's less its margins), at most what fits in the editor's window.
+    width: f32,
+    /// The contents' fixed height; None: as tall as they are, up to what fits.
+    height: Option<f32>,
+}
+
+fn popup<'o>(_ctx: &egui::Context, title: impl Into<egui::WidgetText>) -> Popup<'o> {
+    Popup { title: title.into(), open: None, width: 460.0, height: None }
+}
+
+impl<'o> Popup<'o> {
+    fn open(mut self, open: &'o mut bool) -> Self {
+        self.open = Some(open);
+        self
+    }
+    fn default_width(mut self, w: f32) -> Self {
+        self.width = w;
+        self
+    }
+    fn default_size(mut self, size: impl Into<egui::Vec2>) -> Self {
+        let size = size.into();
+        self.width = size.x;
+        self.height = Some(size.y);
+        self
+    }
+    fn fixed_size(self, size: impl Into<egui::Vec2>) -> Self {
+        self.default_size(size)
+    }
+    // (always so: kept so the call sites read as before)
+    fn collapsible(self, _: bool) -> Self {
+        self
+    }
+    fn resizable(self, _: bool) -> Self {
+        self
+    }
+
+    fn show(self, ctx: &egui::Context, add: impl FnOnce(&mut egui::Ui)) {
+        // in the middle, a margin from the window's edges, and kept inside that; the title bar (about 70) and the
+        // frame's margins (18 a side) come on top of the contents
+        let area = ctx.screen_rect().shrink(32.0);
+        let max = egui::vec2((area.width() - 36.0).max(160.0), (area.height() - 70.0 - 36.0).max(80.0));
+        let width = self.width.min(max.x);
+        let height = self.height.map(|h| h.min(max.y));
+        let mut w = egui::Window::new(self.title).collapsible(false).resizable(false).constrain_to(area)
+            .pivot(egui::Align2::CENTER_CENTER).default_pos(area.center());
+        if let Some(open) = self.open {
+            w = w.open(open);
+        }
+        w.show(ctx, |ui| {
+            ui.set_width(width);
+            let scroll = egui::ScrollArea::both().auto_shrink([false, height.is_none()])
+                .max_width(width).max_height(height.unwrap_or(max.y));
+            scroll.show(ui, |ui| {
+                // the contents wrap in the popup's width; only what can't (a long row of buttons) scrolls sideways
+                ui.set_max_width(width);
+                if let Some(h) = height {
+                    ui.set_min_height(h);
+                }
+                add(ui);
+            });
+        });
+    }
 }
 
 /// Rows as tall as the buttons, so a row's labels line up with them. Set in each panel and window's content: in the
@@ -220,6 +278,8 @@ struct Editor {
     published: BTreeMap<String, Vec<String>>,
     confirm_close: bool,
     confirm_delete: Option<usize>,
+    /// Merging another entry into this one (its index): the search, and the entry chosen.
+    merging: Option<(usize, String, Option<usize>)>,
     new_hash: String,
     new_package: String,
 }
@@ -259,7 +319,7 @@ impl Editor {
             cfg: Config::default(), list: None, error: None, selected: None, search: String::new(), tx, rx, ctx: cc.egui_ctx.clone(),
             programs: HashMap::new(), suggested: HashMap::new(), textures: HashMap::new(), pixels: HashMap::new(), picking: None, thumbs: HashMap::new(), finder: None,
             importing: None, dropped: None, publish: None, settings_open: false, problems_open: false, store_pick: None,
-            status: String::new(), published: BTreeMap::new(), confirm_close: false, confirm_delete: None,
+            status: String::new(), published: BTreeMap::new(), confirm_close: false, confirm_delete: None, merging: None,
             new_hash: String::new(), new_package: String::new(),
         };
         if let Some(p) = path {
@@ -282,6 +342,15 @@ impl Editor {
                 self.error = None;
                 self.cfg.list = Some(p.to_path_buf());
                 self.cfg.save();
+                // POGUE_EDITOR_POPUP=find-<icon|cover|wide> or merge: that popup open for the selected entry (screenshots)
+                if let (Some(i), Ok(what)) = (self.selected, std::env::var("POGUE_EDITOR_POPUP")) {
+                    let id = str_of(&self.list.as_ref().unwrap().apps()[i], "id");
+                    match what.strip_prefix("find-") {
+                        Some(slot) => self.act(Act::Find(id, slot.to_string())),
+                        None if what == "merge" => self.act(Act::AskMerge(i)),
+                        None => {}
+                    }
+                }
             }
             Err(e) => self.error = Some(e),
         }
@@ -859,6 +928,10 @@ impl Editor {
                 if ui.button("Duplicate").on_hover_text("A copy without its hashes: another edition with other options").clicked() {
                     act.push(Act::Duplicate(i));
                 }
+                if ui.button("Merge…").on_hover_text("Another entry for the same game merged into this one: its hashes, \
+                    package names, and the pictures and options this one hasn't got").clicked() {
+                    act.push(Act::AskMerge(i));
+                }
                 if ui.button(RichText::new("Delete…").color(Color32::LIGHT_RED)).clicked() {
                     act.push(Act::AskDelete(i));
                 }
@@ -1235,6 +1308,7 @@ impl Editor {
                 self.selected = Some(l.apps().len() - 1);
             }
             Act::AskDelete(i) => self.confirm_delete = Some(i),
+            Act::AskMerge(i) => self.merging = Some((i, String::new(), None)),
             Act::AddPrograms(id) => {
                 if let Some(ps) = rfd::FileDialog::new().add_filter("Programs", &["exe", "EXE", "com", "COM", "bat", "BAT"]).pick_files() {
                     self.add_programs(ps, Some(id));
@@ -1312,6 +1386,7 @@ impl Editor {
                 self.confirm_delete = None;
             }
         }
+        self.merge_window(ctx);
         if self.confirm_close {
             popup(ctx, "Save the list?").collapsible(false).resizable(false).show(ctx, |ui| {
         roomy_rows(ui);
@@ -1478,8 +1553,8 @@ impl Editor {
         popup(ctx, format!("Find a {}", slot_label.to_lowercase())).open(&mut open).fixed_size(size).show(ctx, |ui| {
         roomy_rows(ui);
         ui.set_max_width(size.x);
-            ui.horizontal(|ui| {
-                let r = ui.add(egui::TextEdit::singleline(&mut f.query).roomy().desired_width(360.0));
+            ui.horizontal_wrapped(|ui| {
+                let r = ui.add(egui::TextEdit::singleline(&mut f.query).roomy().desired_width(ui.available_width().min(360.0)));
                 if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                     f.game = None;
                     search = true;
@@ -1493,7 +1568,7 @@ impl Editor {
                     web::open_google_images(&format!("{}{extra}", f.query));
                 }
             });
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 let before = f.source;
                 ui.add_enabled_ui(has_key, |ui| ui.radio_value(&mut f.source, Source::Sgdb, "SteamGridDB"))
                     .response.on_disabled_hover_text("Needs an API key: Settings");
@@ -1504,9 +1579,9 @@ impl Editor {
                     search = true;
                 }
             });
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label("Or a picture's address:");
-                ui.add(egui::TextEdit::singleline(&mut f.url).roomy().hint_text("https://…").desired_width(420.0));
+                ui.add(egui::TextEdit::singleline(&mut f.url).roomy().hint_text("https://…").desired_width(ui.available_width().min(420.0)));
                 if ui.add_enabled(f.url.starts_with("http"), egui::Button::new("Use it")).clicked() {
                     pick = Some(f.url.trim().to_string());
                 }
@@ -1575,6 +1650,82 @@ impl Editor {
         }
         if open {
             self.finder = Some(f);
+        }
+    }
+
+    /// Another entry of the same kind chosen and merged into entry `into` (data::merge), then taken out of the list.
+    fn merge_window(&mut self, ctx: &egui::Context) {
+        let Some((into, mut query, mut chosen)) = self.merging.take() else { return };
+        let Some(l) = self.list.as_ref() else { return };
+        let Some(target) = l.apps().get(into).cloned() else { return };
+        let name = |e: &Value| { let t = str_of(e, "title"); if t.is_empty() { str_of(e, "id") } else { t } };
+        let kind = data::kind_of(&target);
+        let q = query.to_lowercase();
+        let others: Vec<(usize, String)> = l.apps().iter().enumerate()
+            .filter(|(j, e)| *j != into && data::kind_of(e) == kind)
+            .map(|(j, e)| (j, format!("{} ({})", name(e), str_of(e, "id"))))
+            .filter(|(_, label)| q.is_empty() || label.to_lowercase().contains(&q))
+            .collect();
+        let gains = chosen.and_then(|j| l.apps().get(j)).map(|e| {
+            let mut copy = target.clone();
+            (name(e), str_of(e, "id"), data::merge(&mut copy, e))
+        });
+        let mut open = true;
+        let mut go = false;
+        let mut cancel = false;
+        popup(ctx, format!("Merge into {}", name(&target))).open(&mut open).default_width(560.0).show(ctx, |ui| {
+            roomy_rows(ui);
+            ui.label(format!("Choose another {} entry for the same game. This one keeps its id, name and pictures, and gains the \
+                other's program hashes and package names, and the pictures and options it hasn't got; the other goes from the list.",
+                data::kind_label(kind)));
+            ui.add(egui::TextEdit::singleline(&mut query).roomy().hint_text("Search names and ids").desired_width(f32::INFINITY));
+            // short enough that Merge stays in sight in a small window
+            let list_height = (ctx.screen_rect().height() - 480.0).clamp(100.0, 260.0);
+            egui::ScrollArea::vertical().max_height(list_height).auto_shrink([false, true]).show(ui, |ui| {
+                for (j, label) in &others {
+                    if ui.selectable_label(chosen == Some(*j), label).clicked() {
+                        chosen = Some(*j);
+                    }
+                }
+                if others.is_empty() {
+                    ui.weak("No other entry of this kind matches.");
+                }
+            });
+            ui.separator();
+            match &gains {
+                Some((other, id, got)) => {
+                    let what = if got.is_empty() { "nothing new".to_string() } else { got.join(", ") };
+                    ui.label(format!("From {other}: {what}."));
+                    ui.weak(format!("Players' games that took \"{id}\"'s values match this entry by their program from now on, \
+                        and take its values again."));
+                }
+                None => {
+                    ui.weak("No entry chosen.");
+                }
+            }
+            ui.horizontal(|ui| {
+                if ui.add_enabled(gains.is_some(), egui::Button::new("Merge")).clicked() {
+                    go = true;
+                }
+                if ui.button("Cancel").clicked() {
+                    cancel = true;
+                }
+            });
+        });
+        let open = open && !cancel;
+        match (go, chosen) {
+            (true, Some(j)) => {
+                let l = self.list.as_mut().unwrap();
+                let from = l.apps()[j].clone();
+                let got = data::merge(&mut l.apps_mut()[into], &from);
+                l.apps_mut().remove(j);
+                let kept = if j < into { into - 1 } else { into };
+                self.selected = Some(kept);
+                self.status = format!("Merged {} into {}: {}.", name(&from), name(&target),
+                    if got.is_empty() { "nothing new".to_string() } else { got.join(", ") });
+            }
+            _ if open => self.merging = Some((into, query, chosen)),
+            _ => {}
         }
     }
 
@@ -1709,6 +1860,7 @@ enum Act {
     WebNames(String, String),
     Duplicate(usize),
     AskDelete(usize),
+    AskMerge(usize),
     AddPrograms(String),
     Find(String, String),
     Picture(String, String, Vec<u8>),

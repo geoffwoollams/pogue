@@ -379,6 +379,68 @@ pub fn set_art(list: &mut List, i: usize, slot: &str, data: &[u8]) -> Result<Opt
     Ok(bg)
 }
 
+/// Entry `from` merged into `into`, which keeps its id and whatever it has: its program hashes and package names
+/// gain `from`'s, its releases and options those it lacks (an option `into` sets keeps its value), and a picture or
+/// other field it doesn't have comes from `from` (a picture whole, never part of one). Returns what it gained.
+pub fn merge(into: &mut Value, from: &Value) -> Vec<String> {
+    let before_hashes = list_of(into, "sha256").len();
+    let before_packages = list_of(into, "package").len();
+    let before_options = flat_options(into).len();
+    let had: Vec<&str> = SLOTS.iter().map(|s| s.0).filter(|s| into.get(*s).is_some()).collect();
+    if let (Value::Object(a), Value::Object(b)) = (&mut *into, from) {
+        fill(a, b, true);
+    }
+    update_min_pogue(into);
+    let mut out = Vec::new();
+    let n = list_of(into, "sha256").len() - before_hashes;
+    if n > 0 {
+        out.push(format!("{n} program hash{}", if n == 1 { "" } else { "es" }));
+    }
+    let n = list_of(into, "package").len() - before_packages;
+    if n > 0 {
+        out.push(format!("{n} package name{}", if n == 1 { "" } else { "s" }));
+    }
+    for (slot, label, _) in SLOTS {
+        if !had.contains(slot) && into.get(*slot).is_some() {
+            out.push(format!("its {}", label.to_lowercase()));
+        }
+    }
+    let n = flat_options(into).len() - before_options;
+    if n > 0 {
+        out.push(format!("{n} option{}", if n == 1 { "" } else { "s" }));
+    }
+    out
+}
+
+fn fill(a: &mut Map<String, Value>, b: &Map<String, Value>, top: bool) {
+    for (k, v) in b {
+        if top && (k == "id" || k == "min_pogue") {
+            continue;
+        }
+        let empty = |v: &Value| v.is_null() || v.as_str().is_some_and(|s| s.trim().is_empty());
+        match (a.get_mut(k), v) {
+            (Some(Value::Array(x)), Value::Array(y)) => {
+                for item in y {
+                    let same = |i: &Value| match (i.as_str(), item.as_str()) {
+                        (Some(p), Some(q)) => p.eq_ignore_ascii_case(q),
+                        _ => i == item,
+                    };
+                    if !x.iter().any(same) {
+                        x.push(item.clone());
+                    }
+                }
+            }
+            // a picture is kept whole: its file, hash and background go together
+            (Some(Value::Object(_)), _) if top && SLOTS.iter().any(|s| s.0 == k) => {}
+            (Some(Value::Object(x)), Value::Object(y)) => fill(x, y, false),
+            (Some(x), _) if !empty(x) => {}
+            _ => {
+                a.insert(k.clone(), v.clone());
+            }
+        }
+    }
+}
+
 /// Something wrong with the list: the entry (if one) and what.
 pub struct Problem {
     pub entry: Option<usize>,
@@ -590,6 +652,26 @@ mod tests {
         let text: Vec<String> = check(&l, &BTreeMap::new()).into_iter().map(|p| p.text).collect();
         let has = |s: &str| text.iter().any(|t| t.contains(s));
         assert!(has("isn't a SHA-256") && has("the same id") && has("nothing to find it by") && has("LD_PRELOAD") && has("zoom isn't an option"));
+    }
+
+    #[test]
+    fn merges() {
+        let mut a: Value = serde_json::json!({"id": "keen", "title": "Keen", "kind": "dos", "sha256": ["AA"],
+            "releases": {"aa": "one"}, "icon": {"file": "art/keen.png", "sha256": "1"}, "options": {"cycles": "max"}});
+        let b: Value = serde_json::json!({"id": "keen-2", "title": "Keen copy", "kind": "dos", "exe": "KEEN.EXE", "sha256": ["aa", "bb"],
+            "releases": {"bb": "two", "aa": "other"}, "icon": {"file": "art/other.png", "sha256": "2", "background": "#000000"},
+            "cover": {"file": "art/keen-2-cover.png", "sha256": "3"}, "options": {"cycles": "3000", "windowed": true}});
+        let got = merge(&mut a, &b);
+        assert_eq!(str_of(&a, "id"), "keen");
+        assert_eq!(str_of(&a, "title"), "Keen");
+        assert_eq!(str_of(&a, "exe"), "KEEN.EXE");
+        assert_eq!(list_of(&a, "sha256"), vec!["AA", "bb"]);
+        assert_eq!(a["releases"], serde_json::json!({"aa": "one", "bb": "two"}));
+        assert_eq!(a["icon"], serde_json::json!({"file": "art/keen.png", "sha256": "1"}));
+        assert_eq!(str_of(&a["cover"], "file"), "art/keen-2-cover.png");
+        assert_eq!(option(&a, "cycles"), Some(Value::from("max")));
+        assert_eq!(option(&a, "windowed"), Some(Value::from(true)));
+        assert_eq!(got, vec!["1 program hash", "its cover", "1 option"]);
     }
 }
 
