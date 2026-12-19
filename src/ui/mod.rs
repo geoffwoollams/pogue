@@ -181,6 +181,8 @@ pub enum Pick {
     RuntimeFolder,
     /// A picture for the Xbox Live gamer picture.
     Gamerpic,
+    /// A Minecraft skin.
+    McSkin,
     InstalledFolder(iso::Installed),
     /// Where to export an app (version), by its id, with the choices made in the export dialog.
     ExportFolder { id: String, saves: bool, block_net: bool, appimage: bool },
@@ -315,6 +317,8 @@ pub struct Gui {
     pub(super) check_result: Option<CheckResult>,
     last_check: Instant,
     picks_tx: Sender<(Pick, PathBuf)>,
+    /// The Minecraft skin's preview, and the arms it was drawn with (dialogs.rs).
+    skin_texture: Option<(crate::skin::Model, Option<egui::TextureHandle>)>,
     picks_rx: Receiver<(Pick, PathBuf)>,
     ipc_rx: Receiver<ipc::Message>,
     options: Option<(PathBuf, AppOptions, AppOptions)>,
@@ -507,6 +511,7 @@ impl Gui {
             check_result: None,
             last_check: Instant::now(),
             picks_tx,
+            skin_texture: None,
             picks_rx,
             ipc_rx,
             options: None,
@@ -1597,6 +1602,8 @@ impl Gui {
                 Pick::RuntimeFolder => rfd::FileDialog::new().set_title(t!("Choose a wine-pogue folder")).set_directory(&home).pick_folder(),
                 Pick::Gamerpic => rfd::FileDialog::new().add_filter(t!("Pictures"), &["png", "PNG", "jpg", "JPG", "jpeg", "JPEG", "bmp", "BMP"])
                     .set_title(t!("Choose your profile picture")).set_directory(home.join("Pictures")).pick_file(),
+                Pick::McSkin => rfd::FileDialog::new().add_filter(t!("Pictures"), &["png", "PNG"])
+                    .set_title(t!("Choose your Minecraft skin")).set_directory(&home).pick_file(),
                 Pick::InstalledFolder(i) => rfd::FileDialog::new().set_title(t!("Choose the installed game's folder (with AppxManifest.xml)")).set_directory(i.prefix.join("drive_c")).pick_folder(),
                 Pick::ExportAppx { file_name, .. } => rfd::FileDialog::new().add_filter(t!("App package"), &["appx"]).set_title(t!("Save the package as"))
                     .set_directory(&home).set_file_name(file_name).save_file(),
@@ -1674,6 +1681,14 @@ impl Gui {
                 Ok(p) => {
                     self.ctx.forget_image(&file_uri(&p));
                     self.settings.gamerpic = Some(p);
+                    self.settings.save();
+                }
+                Err(e) => self.banner(Level::Warning, e),
+            },
+            Pick::McSkin => match crate::skin::import(&path) {
+                Ok(p) => {
+                    self.skin_texture = None;
+                    self.settings.mc_skin = Some(p);
                     self.settings.save();
                 }
                 Err(e) => self.banner(Level::Warning, e),

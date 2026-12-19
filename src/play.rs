@@ -700,7 +700,7 @@ fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, Stri
     // the game's own picture: its square tile, else its wide tile, else its icon
     let logo = [&app.square_image, &app.wide_image, &app.icon].into_iter().flatten().find(|p| p.is_file());
     env.envs(overlay_env(app.title(), logo.map(|p| p.as_path())));
-    // the player: name, picture and parental controls (Settings' Xbox Live), which a game's own settings can still change
+    // the player: name, picture, skin and parental controls (Settings' Player profile), which a game's own settings can still change
     for (k, v) in crate::settings::Settings::load().xbox_env() {
         if std::env::var_os(k).is_none() {
             env.env(k, v);

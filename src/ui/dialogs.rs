@@ -94,7 +94,7 @@ pub(super) enum Outcome {
 /// The settings window's sections: icon and name.
 pub const SECTIONS: [(&str, &str); 7] = [
     ("⚙", n!("General")),
-    ("🎮", n!("Xbox Live")),
+    ("👤", n!("Player profile")),
     ("🍷", n!("Runner")),
     ("⟳", n!("Updates")),
     ("🔗", n!("Files and links")),
@@ -927,7 +927,7 @@ impl Gui {
                 ui.spacing_mut().item_spacing.y = 8.0;
                 match chosen {
                     0 => self.general_settings(ui),
-                    1 => self.xbox_settings(ui),
+                    1 => self.profile_settings(ui),
                     2 => self.runner_settings(ui, custom, use_custom),
                     3 => self.update_settings(ui),
                     4 => self.file_types_settings(ui),
@@ -1034,12 +1034,13 @@ impl Gui {
         self.sources_settings(ui);
     }
 
-    /// The offline Xbox player every game sees: name, picture, and what games may do (parental controls).
-    fn xbox_settings(&mut self, ui: &mut egui::Ui) {
-        ui.dim(t!("Games see you signed in to Xbox Live as this player. Nothing reaches Microsoft: wine-pogue answers for Xbox Live itself. Used from each game's next start."));
+    /// The offline Microsoft and Xbox player every game sees: name, picture, Minecraft skin, and what games may do
+    /// (parental controls).
+    fn profile_settings(&mut self, ui: &mut egui::Ui) {
+        ui.dim(t!("Games see you signed in to this Microsoft and Xbox account. Nothing reaches Microsoft: wine-pogue answers for it. Used from each game's next start."));
         ui.label(RichText::new(t!("Gamertag")).bold());
         ui.horizontal(|ui| {
-            let r = ui.add(egui::TextEdit::singleline(&mut self.settings.gamertag).desired_width(260.0).char_limit(15)
+            let r = ui.add(egui::TextEdit::singleline(&mut self.settings.gamertag).desired_width(260.0).char_limit(crate::util::GAMERTAG_MAX)
                 .hint_text(crate::util::default_gamertag()).roomy());
             super::text_nav(ui, &r, &self.settings.gamertag);
             if r.lost_focus() {
@@ -1047,6 +1048,13 @@ impl Gui {
             }
             ui.dim(t!("Empty: your first name"));
         });
+        ui.dim(t!("Your Microsoft account's display name and your Minecraft LAN name too: up to 15 letters, numbers and spaces, not starting with a number."));
+        let typed = self.settings.gamertag.trim();
+        let seen = crate::util::clean_gamertag(typed);
+        if !typed.is_empty() && seen != typed {
+            let name = if seen.is_empty() { crate::util::default_gamertag() } else { seen };
+            ui.colored_label(ui.visuals().warn_fg_color, t!("Games will see {name}.", name));
+        }
         ui.label(RichText::new(t!("Profile picture")).bold());
         ui.horizontal(|ui| {
             if let Some(p) = self.settings.gamerpic_file() {
@@ -1067,6 +1075,8 @@ impl Gui {
                 ui.dim(if self.settings.gamerpic.is_some() { t!("Your picture, made square.") } else { t!("Pogue's logo, until you choose one.") });
             });
         });
+        ui.add_space(6.0);
+        self.skin_settings(ui);
         ui.add_space(6.0);
         ui.label(RichText::new(t!("Parental controls")).bold());
         ui.dim(t!("What games may do online. Games that check Xbox Live's privileges (most do) follow these: switched off, they act as for a child's account."));
@@ -1090,6 +1100,63 @@ impl Gui {
                 self.settings.save();
             }
         });
+    }
+
+    /// The Minecraft skin: its picture from the front, choosing and removing it, and its arms.
+    fn skin_settings(&mut self, ui: &mut egui::Ui) {
+        ui.label(RichText::new(t!("Minecraft skin")).bold());
+        ui.horizontal(|ui| {
+            let (r, _) = ui.allocate_exact_size(egui::vec2(96.0, 192.0), egui::Sense::hover());
+            ui.painter().rect_filled(r, 8.0, ui.visuals().extreme_bg_color);
+            if let Some(tex) = self.skin_preview(ui.ctx()) {
+                // whole multiples of the skin's pixels, so they stay square
+                let size = tex.size_vec2();
+                let scale = (r.width() / size.x).min(r.height() / size.y).floor().max(1.0);
+                let at = egui::Rect::from_center_size(r.center(), size * scale);
+                ui.painter().image(tex.id(), at, egui::Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(1.0, 1.0)), egui::Color32::WHITE);
+            }
+            ui.vertical(|ui| {
+                if ui.button(t!("Choose a skin…")).clicked() {
+                    self.pick(Pick::McSkin);
+                }
+                if self.settings.mc_skin.is_some() && ui.button(t!("Remove the skin")).clicked() {
+                    if let Some(p) = self.settings.mc_skin.take() {
+                        let _ = std::fs::remove_file(&p);
+                    }
+                    self.skin_texture = None;
+                    self.settings.save();
+                }
+                if self.settings.skin_file().is_some() {
+                    ui.horizontal(|ui| {
+                        ui.label(t!("Arms:"));
+                        let before = self.settings.mc_skin_model;
+                        ui.radio_value(&mut self.settings.mc_skin_model, crate::skin::Model::Classic, t!("Classic"));
+                        ui.radio_value(&mut self.settings.mc_skin_model, crate::skin::Model::Slim, t!("Slim"));
+                        if before != self.settings.mc_skin_model {
+                            self.settings.save();
+                        }
+                    });
+                } else {
+                    ui.dim(t!("No skin chosen: the game's own."));
+                }
+                ui.dim(t!("A PNG of 64×64, 64×32 or 128×128 pixels."));
+            });
+        });
+    }
+
+    /// The skin's front view as a texture, made again when the skin or its arms change.
+    fn skin_preview(&mut self, ctx: &egui::Context) -> Option<egui::TextureHandle> {
+        let path = self.settings.skin_file()?;
+        let model = self.settings.mc_skin_model;
+        if self.skin_texture.as_ref().is_none_or(|(m, _)| *m != model) {
+            let tex = crate::skin::read(&path).map(|skin| {
+                let v = crate::skin::front_view(&skin, model);
+                let size = [v.width() as usize, v.height() as usize];
+                ctx.load_texture("skin-preview", egui::ColorImage::from_rgba_unmultiplied(size, v.as_raw()), egui::TextureOptions::NEAREST)
+            });
+            self.skin_texture = Some((model, tex));
+        }
+        self.skin_texture.as_ref().and_then(|(_, t)| t.clone())
     }
 
     fn update_settings(&mut self, ui: &mut egui::Ui) {

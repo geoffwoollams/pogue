@@ -29,7 +29,7 @@ export WINEDLLOVERRIDES="mscoree=d;dxgi=n;d3d11=n;d3d10core=n;d3d12=n;d3d12core=
 export WINEDEBUG="${WINEDEBUG:-err+all,fixme-all}"   # errors only: set WINEDEBUG for more
 export DXVK_LOG_LEVEL="${DXVK_LOG_LEVEL:-warn}" DXVK_LOG_PATH="$DATA/logs"
 
-WINE_USER=player GAMERTAG="" GAMERPIC="" XBL_DENY="" WINDOWED=0 FPS_HUD=0 OFFLINE=0 BLOCK_NET=0 BLOCK_ADS=0 PHONE="" POINTER=idle MANGOHUD=0 GAMEMODE=0 DLC=() PACKAGE="" EXE="" TITLE=""
+WINE_USER=player GAMERTAG="" GAMERPIC="" MC_SKIN="" MC_SKIN_MODEL="" XBL_DENY="" WINDOWED=0 FPS_HUD=0 OFFLINE=0 BLOCK_NET=0 BLOCK_ADS=0 PHONE="" POINTER=idle MANGOHUD=0 GAMEMODE=0 DLC=() PACKAGE="" EXE="" TITLE=""
 KIND="" WORKDIR="" DISC="" SHUTDOWN_FILE=0 ARGS=()
 source "$DATA/game.conf" || die "game.conf has an error"
 [ -n "$PACKAGE" ] && [ -n "$EXE" ] || die "game.conf lacks PACKAGE or EXE (its last section)"
@@ -141,6 +141,14 @@ export WINE_UWP_BLOCK_NET="$BLOCK_NET"
 if [ -n "$GAMERPIC" ]; then
     case "$GAMERPIC" in /*) pic="$GAMERPIC" ;; *) pic="$DATA/$GAMERPIC"; [ -f "$pic" ] || pic="$HERE/$GAMERPIC" ;; esac
     if [ -f "$pic" ]; then export WINE_UWP_GAMERPIC="$pic"; else echo "warning: GAMERPIC $pic isn't there" >&2; fi
+fi
+if [ -n "$MC_SKIN" ]; then
+    case "$MC_SKIN" in /*) skin="$MC_SKIN" ;; *) skin="$DATA/$MC_SKIN"; [ -f "$skin" ] || skin="$HERE/$MC_SKIN" ;; esac
+    if [ -f "$skin" ]; then
+        export WINE_UWP_MC_SKIN="$skin" WINE_UWP_MC_SKIN_MODEL="${MC_SKIN_MODEL:-classic}"
+    else
+        echo "warning: MC_SKIN $skin isn't there" >&2
+    fi
 fi
 [ -n "$XBL_DENY" ] && export WINE_UWP_XBL_DENY="$XBL_DENY"
 if [ ${#DLC[@]} -gt 0 ]; then

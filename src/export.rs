@@ -211,8 +211,10 @@ struct Plan {
     wine: PathBuf,
     build: PathBuf,
     icon: Option<PathBuf>,
-    /// The player's picture (Settings' Xbox Live): copied to gamerpic.png.
+    /// The player's picture (Settings' Player profile): copied to gamerpic.png.
     gamerpic: Option<PathBuf>,
+    /// The player's Minecraft skin: copied to skin.png.
+    skin: Option<PathBuf>,
     game_conf: String,
     /// Wine's 32-bit side (lib/wine/i386-windows, the prefix's syswow64): only for a game with 32-bit programs.
     needs_32bit: bool,
@@ -257,10 +259,12 @@ impl Plan {
             exe: opts.exe.clone().unwrap_or(exe),
             version: app.version.clone(),
             wine: rt.wine_version(),
-            gamertag: settings.gamertag.trim().to_string(),
+            gamertag: util::clean_gamertag(&settings.gamertag),
+            skin: settings.skin_file().map(|_| settings.mc_skin_model),
             xbl_deny: settings.xbl_deny().unwrap_or_default(),
         }, conf.as_deref().unwrap_or(""), &conf_vars, &opts);
         let gamerpic = settings.gamerpic_file();
+        let skin = settings.skin_file();
         let icon = [&app.square_image, &app.icon].into_iter().flatten().find(|p| p.is_file()).cloned();
         let needs_32bit = has_32bit_programs(&app.app_dir);
         let mut rules = save_rules(app, &req.title);
@@ -279,6 +283,7 @@ impl Plan {
             build: rt.root.clone(),
             icon,
             gamerpic,
+            skin,
             game_conf: if needs_32bit { game_conf } else {
                 game_conf + "# Wine's 32-bit side is left out: this game has no 32-bit programs (an installer's uninstaller aside).\n"
             },
@@ -422,6 +427,9 @@ impl Plan {
         }
         if let Some(p) = &self.gamerpic {
             let _ = std::fs::copy(p, out.join("gamerpic.png"));
+        }
+        if let Some(p) = &self.skin {
+            let _ = std::fs::copy(p, out.join("skin.png"));
         }
         Ok(())
     }
@@ -837,9 +845,11 @@ struct GameInfo {
     exe: String,
     version: Option<String>,
     wine: Option<String>,
-    /// Pogue's Xbox Live settings: the gamertag (when the game's own options set none) and the privileges taken away.
+    /// Pogue's player profile settings: the gamertag (when the game's own options set none) and the privileges taken away.
     gamertag: String,
     xbl_deny: String,
+    /// The arm model of the player's Minecraft skin, when there is one (skin.png).
+    skin: Option<crate::skin::Model>,
 }
 
 /// A value for game.conf: in single quotes, or double quotes keeping `$WINEDLLOVERRIDES` where the conf added to it.
@@ -904,6 +914,10 @@ fn game_conf(info: &GameInfo, conf: &str, conf_vars: &BTreeMap<String, String>, 
     o += &format!("GAMERTAG={}\n", util::shell_quote(&gamertag));
     o += "# The player's picture games show: a PNG or JPEG in this folder. Empty: none.\n";
     o += "GAMERPIC=gamerpic.png\n";
+    o += "# The player's Minecraft skin, a PNG in this folder (64x64, 64x32 or 128x128), and its arms: classic or slim.\n";
+    o += "# Empty: none.\n";
+    o += &format!("MC_SKIN={}\n", if info.skin.is_some() { "skin.png" } else { "" });
+    o += &format!("MC_SKIN_MODEL={}\n", info.skin.map_or("", |m| m.key()));
     o += "# Parental controls: Xbox Live privileges taken away, space-separated (254 multiplayer, 203 parties, 252 205 206\n";
     o += "# chat, 235 video chat, 247 content other players made, 245 214 219 purchases, 255 197 friends, 249 profiles,\n";
     o += "# 211 220 190 198 199 sharing and broadcasting). Empty: everything allowed.\n";
@@ -1042,12 +1056,13 @@ mod tests {
         let opts = AppOptions { dlc: "9C:Three:Durable\n9A:One:Durable".into(), extra: "WINE_UWP_GAMERTAG=Me\nFOO=it's".into(), windowed: true,
                                 offline: conf_defaults(&v, &BTreeMap::new()).0, ..Default::default() };
         let info = GameInfo { title: "T".into(), package: "P".into(), exe: "a\\b.exe".into(), version: None, wine: None,
-                              gamertag: "Pogue".into(), xbl_deny: "254 252".into() };
+                              gamertag: "Pogue".into(), xbl_deny: "254 252".into(), skin: Some(crate::skin::Model::Slim) };
         let c = game_conf(&info, "", &v, &opts);
         assert!(c.contains("DLC=(\n    '9A:One:Durable'\n    '9B:Two:Durable'\n    '9C:Three:Durable'\n)"));
         assert!(c.contains("export WINEDLLOVERRIDES=\"$WINEDLLOVERRIDES;msvcr110=n,b\""));
         assert!(c.contains("OFFLINE=1") && c.contains("WINDOWED=1") && c.contains("GAMERTAG='Me'"));
         assert!(c.contains("GAMERPIC=gamerpic.png") && c.contains("XBL_DENY='254 252'"));
+        assert!(c.contains("MC_SKIN=skin.png\nMC_SKIN_MODEL=slim\n"));
         assert!(game_conf(&info, "", &v, &AppOptions::default()).contains("GAMERTAG='Pogue'"));
         assert!(c.contains("export FOO='it'\\''s'") && c.contains("EXE='a\\b.exe'"));
         assert!(!c.contains("game_fixes"));
@@ -1119,7 +1134,7 @@ mod tests {
         let plan = Plan {
             name: "A.Game".into(), prefix: prefix.clone(), app_dir: dc.join("UWP/A.Game"),
             src_user: "me".into(), home: home.clone(), skip_dirs: [dc.join("Games/Other")].into_iter().collect(),
-            wine: PathBuf::new(), build: PathBuf::new(), icon: None, gamerpic: None, game_conf: String::new(), needs_32bit: false,
+            wine: PathBuf::new(), build: PathBuf::new(), icon: None, gamerpic: None, skin: None, game_conf: String::new(), needs_32bit: false,
             rules: userfiles::Rules { family: "A.Game_x".into(), keys: vec!["agame".into()], app_dir: dc.join("UWP/A.Game"), include_saves: true, ..Default::default() },
         };
         let out = root.join("out");

@@ -55,6 +55,7 @@ fn hex(b: &[u8]) -> String {
 
 /// The keys of Pogue's settings never sent: the window, what was open, and what is personal.
 const PRIVATE_SETTINGS: &[&str] = &["window_size", "window_pos", "window_ppp", "maximized", "last_selected", "gamertag", "gamerpic",
+    "mc_skin", "mc_skin_model",
     "location", "location_cleared", "skipped_self_version", "options_open", "launchers_open", "permissions_open", "addons_open",
     "dos_open", "controls_open", "sidebar_hidden", "hidden"];
 

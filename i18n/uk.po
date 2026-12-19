@@ -1430,10 +1430,6 @@ msgstr "Ігри буде поміщено в {folder}"
 msgid "Games run on the default runner unless one is chosen for them (a game's Options)."
 msgstr "Ігри працюють на типовому раннері, якщо для них не вибрано інший (у параметрах гри)."
 
-#: src/ui/dialogs.rs:1016
-msgid "Games see you signed in to Xbox Live as this player. Nothing reaches Microsoft: wine-pogue answers for Xbox Live itself. Used from each game's next start."
-msgstr "Ігри бачать, що ви ввійшли в Xbox Live як цей гравець. До Microsoft нічого не надходить: wine-pogue сам відповідає за Xbox Live. Застосовується з наступного запуску кожної гри."
-
 #: src/ui/game_menu.rs:15
 #: src/ui/windows.rs:1266
 msgid "Games start full screen: this starts it in a window instead. Its title bar's button switches either way."
@@ -4575,10 +4571,6 @@ msgstr "Записуємо карту блоків"
 msgid "X (square)"
 msgstr "X (квадрат)"
 
-#: src/ui/dialogs.rs:94
-msgid "Xbox Live"
-msgstr "Xbox Live"
-
 #: src/knownapps_schema.rs:158
 msgid "Y (triangle)"
 msgstr "Y (трикутник)"
@@ -6603,3 +6595,48 @@ msgstr "{title} ще встановлюється: спершу завершіт
 
 msgid "{title} runs with Proton here: the copy runs it with wine-pogue's Wine"
 msgstr "{title} тут працює через Proton: копія запускає її через Wine з wine-pogue"
+
+msgid "A PNG of 64×64, 64×32 or 128×128 pixels."
+msgstr "PNG розміром 64×64, 64×32 або 128×128 пікселів."
+
+msgid "Arms:"
+msgstr "Руки:"
+
+msgid "Choose a skin…"
+msgstr "Вибрати скін…"
+
+msgid "Choose your Minecraft skin"
+msgstr "Виберіть скін Minecraft"
+
+msgid "Classic"
+msgstr "Класичні"
+
+msgid "Games see you signed in to this Microsoft and Xbox account. Nothing reaches Microsoft: wine-pogue answers for it. Used from each game's next start."
+msgstr "Ігри бачать, що ви ввійшли в цей обліковий запис Microsoft і Xbox. До Microsoft нічого не надходить: за нього відповідає сам wine-pogue. Застосовується з наступного запуску кожної гри."
+
+msgid "Games will see {name}."
+msgstr "Ігри побачать ім'я {name}."
+
+msgid "Minecraft skin"
+msgstr "Скін Minecraft"
+
+msgid "No skin chosen: the game's own."
+msgstr "Скін не вибрано: використовується ігровий."
+
+msgid "Player profile"
+msgstr "Профіль гравця"
+
+msgid "Remove the skin"
+msgstr "Прибрати скін"
+
+msgid "Slim"
+msgstr "Тонкі"
+
+msgid "Your Microsoft account's display name and your Minecraft LAN name too: up to 15 letters, numbers and spaces, not starting with a number."
+msgstr "Це також відображуване ім'я вашого облікового запису Microsoft і ваше ім'я в локальній мережі Minecraft: до 15 літер, цифр і пробілів, не починається з цифри."
+
+msgid "couldn't save the skin: {e}"
+msgstr "не вдалося зберегти скін: {e}"
+
+msgid "{file} isn't a Minecraft skin: it has to be a PNG of 64×64, 64×32 or 128×128 pixels."
+msgstr "{file} — не скін Minecraft: потрібен PNG розміром 64×64, 64×32 або 128×128 пікселів."

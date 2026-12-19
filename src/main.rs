@@ -45,6 +45,7 @@ mod runtime;
 mod saves;
 mod selfinstall;
 mod settings;
+mod skin;
 mod setup;
 mod sizes;
 mod location;

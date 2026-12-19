@@ -70,7 +70,7 @@ if [ $alone = 1 ]; then
         chmod u+w "$prefix/system.reg" "$prefix/userdef.reg"
         echo "$stamp" > "$data/.stamp"
     fi
-    for f in game.conf gamerpic.png icon.png; do
+    for f in game.conf gamerpic.png skin.png icon.png; do
         if [ -f "$APPDIR/$f" ] && [ ! -e "$data/$f" ]; then
             cp "$APPDIR/$f" "$data/$f" && chmod u+w "$data/$f"
         fi

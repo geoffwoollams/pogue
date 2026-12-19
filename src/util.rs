@@ -247,6 +247,14 @@ mod tests {
     }
 
     #[test]
+    fn gamertags() {
+        for (typed, got) in [("  Kiri  Te 9 ", "Kiri Te 9"), ("99 Luft:ballons!", "Luftballons"), ("Tāne Māhuta", "Tāne Māhuta"),
+                             ("abcdefghijklmnopq", "abcdefghijklmno"), ("Даниил Ким", "Даниил К"), ("123", ""), ("x'\"$y", "xy")] {
+            assert_eq!(clean_gamertag(typed), got.trim_end(), "{typed}");
+        }
+    }
+
+    #[test]
     fn quoting() {
         assert_eq!(desktop_quote("/a b/$x"), "\"/a b/\\$x\"");
         assert_eq!(shell_quote("it's"), "'it'\\''s'");
@@ -270,6 +278,27 @@ pub fn default_gamertag() -> String {
     }
     let mut c = user.chars();
     c.next().map(|f| f.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_else(|| "Player".into())
+}
+
+/// The longest gamertag in bytes: Xbox's classic gamertag holds 15 characters, and GDK games read it into a buffer of
+/// 16 bytes, so a longer one (in UTF-8) makes their XUserGetGamertag fail.
+pub const GAMERTAG_MAX: usize = 15;
+
+/// What games get for a gamertag typed: letters, digits and single spaces, no leading digit, at most GAMERTAG_MAX
+/// bytes, as Xbox and Minecraft take them. Empty when nothing of it is left.
+pub fn clean_gamertag(typed: &str) -> String {
+    let mut out = String::new();
+    for c in typed.chars() {
+        let c = if c.is_whitespace() { ' ' } else { c };
+        let ok = if c == ' ' { !out.is_empty() && !out.ends_with(' ') } else if c.is_numeric() { !out.is_empty() } else { c.is_alphabetic() };
+        if ok {
+            if out.len() + c.len_utf8() > GAMERTAG_MAX {
+                break;
+            }
+            out.push(c);
+        }
+    }
+    out.trim_end().to_string()
 }
 
 /// The Windows programs in a folder and its subfolders (to `depth`), as paths inside it the way Windows writes them

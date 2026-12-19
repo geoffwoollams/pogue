@@ -1423,10 +1423,6 @@ msgstr "Oyunlar şuraya gider: {folder}"
 msgid "Games run on the default runner unless one is chosen for them (a game's Options)."
 msgstr "Oyunlar, kendileri için bir tane seçilmedikçe (oyunun Seçenekleri) varsayılan çalıştırıcıyla çalışır."
 
-#: src/ui/dialogs.rs:1016
-msgid "Games see you signed in to Xbox Live as this player. Nothing reaches Microsoft: wine-pogue answers for Xbox Live itself. Used from each game's next start."
-msgstr "Oyunlar sizi bu oyuncu olarak Xbox Live'a giriş yapmış görür. Microsoft'a hiçbir şey ulaşmaz: Xbox Live'a wine-pogue'un kendisi yanıt verir. Her oyunun bir sonraki başlatılışından itibaren kullanılır."
-
 #: src/ui/game_menu.rs:15
 #: src/ui/windows.rs:1266
 msgid "Games start full screen: this starts it in a window instead. Its title bar's button switches either way."
@@ -4556,10 +4552,6 @@ msgstr "Blok haritası yazılıyor"
 msgid "X (square)"
 msgstr "X (kare)"
 
-#: src/ui/dialogs.rs:94
-msgid "Xbox Live"
-msgstr "Xbox Live"
-
 #: src/knownapps_schema.rs:158
 msgid "Y (triangle)"
 msgstr "Y (üçgen)"
@@ -6566,3 +6558,48 @@ msgstr "{title} hâlâ kuruluyor: önce onu bitirin"
 
 msgid "{title} runs with Proton here: the copy runs it with wine-pogue's Wine"
 msgstr "{title} burada Proton ile çalışıyor: kopya onu wine-pogue'un Wine'ı ile çalıştırır"
+
+msgid "A PNG of 64×64, 64×32 or 128×128 pixels."
+msgstr "64×64, 64×32 veya 128×128 piksellik bir PNG."
+
+msgid "Arms:"
+msgstr "Kollar:"
+
+msgid "Choose a skin…"
+msgstr "Bir görünüm seç…"
+
+msgid "Choose your Minecraft skin"
+msgstr "Minecraft görünümünüzü seçin"
+
+msgid "Classic"
+msgstr "Klasik"
+
+msgid "Games see you signed in to this Microsoft and Xbox account. Nothing reaches Microsoft: wine-pogue answers for it. Used from each game's next start."
+msgstr "Oyunlar sizi bu Microsoft ve Xbox hesabıyla giriş yapmış görür. Microsoft'a hiçbir şey ulaşmaz: onun yerine wine-pogue yanıt verir. Her oyunun bir sonraki başlatılışından itibaren kullanılır."
+
+msgid "Games will see {name}."
+msgstr "Oyunlar {name} adını görecek."
+
+msgid "Minecraft skin"
+msgstr "Minecraft görünümü"
+
+msgid "No skin chosen: the game's own."
+msgstr "Görünüm seçilmedi: oyunun kendi görünümü."
+
+msgid "Player profile"
+msgstr "Oyuncu profili"
+
+msgid "Remove the skin"
+msgstr "Görünümü kaldır"
+
+msgid "Slim"
+msgstr "İnce"
+
+msgid "Your Microsoft account's display name and your Minecraft LAN name too: up to 15 letters, numbers and spaces, not starting with a number."
+msgstr "Aynı zamanda Microsoft hesabınızın görünen adı ve Minecraft yerel ağ adınızdır: en fazla 15 harf, rakam ve boşluk; rakamla başlayamaz."
+
+msgid "couldn't save the skin: {e}"
+msgstr "görünüm kaydedilemedi: {e}"
+
+msgid "{file} isn't a Minecraft skin: it has to be a PNG of 64×64, 64×32 or 128×128 pixels."
+msgstr "{file} bir Minecraft görünümü değil: 64×64, 64×32 veya 128×128 piksellik bir PNG olmalı."

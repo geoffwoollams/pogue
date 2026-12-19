@@ -120,6 +120,10 @@ pub struct Settings {
     pub gamertag: String,
     /// The gamer picture games see (WINE_UWP_GAMERPIC): Pogue's copy of the picture chosen, or None for Pogue's logo.
     pub gamerpic: Option<PathBuf>,
+    /// The Minecraft skin (WINE_UWP_MC_SKIN): Pogue's copy of the PNG chosen, or None for none.
+    pub mc_skin: Option<PathBuf>,
+    /// The skin's arms (WINE_UWP_MC_SKIN_MODEL).
+    pub mc_skin_model: crate::skin::Model,
     /// Parental controls: the Xbox Live privileges switched off (Privilege keys), taken away in every game.
     pub denied: Vec<String>,
     /// Update to pre-releases of wine-pogue and Pogue too.
@@ -179,17 +183,27 @@ impl Settings {
         Some(logo)
     }
 
+    /// The Minecraft skin games get, when one is chosen and still there.
+    pub fn skin_file(&self) -> Option<PathBuf> {
+        self.mc_skin.clone().filter(|p| p.is_absolute() && p.is_file())
+    }
+
     /// The variables Pogue gives every game, for Xbox Live and the location (its own settings file can still set them).
     pub fn xbox_env(&self) -> Vec<(&'static str, String)> {
         let mut v = Vec::new();
         if let Some(l) = &self.location {
             v.push(("WINE_UWP_LOCATION", l.env()));
         }
-        if !self.gamertag.trim().is_empty() {
-            v.push(("WINE_UWP_GAMERTAG", self.gamertag.trim().to_string()));
+        let gamertag = util::clean_gamertag(&self.gamertag);
+        if !gamertag.is_empty() {
+            v.push(("WINE_UWP_GAMERTAG", gamertag));
         }
         if let Some(p) = self.gamerpic_file() {
             v.push(("WINE_UWP_GAMERPIC", p.to_string_lossy().into_owned()));
+        }
+        if let Some(p) = self.skin_file() {
+            v.push(("WINE_UWP_MC_SKIN", p.to_string_lossy().into_owned()));
+            v.push(("WINE_UWP_MC_SKIN_MODEL", self.mc_skin_model.key().to_string()));
         }
         if let Some(d) = self.xbl_deny() {
             v.push(("WINE_UWP_XBL_DENY", d));
@@ -255,6 +269,8 @@ impl Default for Settings {
             sources_on: Vec::new(),
             gamertag: String::new(),
             gamerpic: None,
+            mc_skin: None,
+            mc_skin_model: Default::default(),
             denied: Vec::new(),
             prereleases: false,
             location: None,

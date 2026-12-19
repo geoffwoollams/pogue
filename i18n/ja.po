@@ -1416,10 +1416,6 @@ msgstr "ゲームの保存先：{folder}"
 msgid "Games run on the default runner unless one is chosen for them (a game's Options)."
 msgstr "ゲームごとに選ばない限り（ゲームのオプション）、ゲームは既定のランナーで動作します。"
 
-#: src/ui/dialogs.rs:1016
-msgid "Games see you signed in to Xbox Live as this player. Nothing reaches Microsoft: wine-pogue answers for Xbox Live itself. Used from each game's next start."
-msgstr "ゲームからは、あなたがこのプレイヤーとして Xbox Live にサインインしているように見えます。Microsoft には何も送られません。wine-pogue が Xbox Live の代わりに応答します。各ゲームの次回起動時から使われます。"
-
 #: src/ui/game_menu.rs:15
 #: src/ui/windows.rs:1266
 msgid "Games start full screen: this starts it in a window instead. Its title bar's button switches either way."
@@ -4537,10 +4533,6 @@ msgstr "ブロックマップを書き込んでいます"
 msgid "X (square)"
 msgstr "X（□）"
 
-#: src/ui/dialogs.rs:94
-msgid "Xbox Live"
-msgstr "Xbox Live"
-
 #: src/knownapps_schema.rs:158
 msgid "Y (triangle)"
 msgstr "Y（△）"
@@ -6529,3 +6521,48 @@ msgstr "{title} はまだインストール中です。先に完了してくだ�
 
 msgid "{title} runs with Proton here: the copy runs it with wine-pogue's Wine"
 msgstr "{title} はここでは Proton で動いています。コピーは wine-pogue の Wine で実行します"
+
+msgid "A PNG of 64×64, 64×32 or 128×128 pixels."
+msgstr "64×64、64×32、または 128×128 ピクセルの PNG。"
+
+msgid "Arms:"
+msgstr "腕："
+
+msgid "Choose a skin…"
+msgstr "スキンを選択…"
+
+msgid "Choose your Minecraft skin"
+msgstr "Minecraft のスキンを選んでください"
+
+msgid "Classic"
+msgstr "クラシック"
+
+msgid "Games see you signed in to this Microsoft and Xbox account. Nothing reaches Microsoft: wine-pogue answers for it. Used from each game's next start."
+msgstr "ゲームからは、この Microsoft アカウント兼 Xbox アカウントにサインインしているように見えます。Microsoft には何も送られません。wine-pogue が代わりに応答します。各ゲームの次回起動時から使われます。"
+
+msgid "Games will see {name}."
+msgstr "ゲームには {name} と表示されます。"
+
+msgid "Minecraft skin"
+msgstr "Minecraft のスキン"
+
+msgid "No skin chosen: the game's own."
+msgstr "スキン未選択：ゲーム標準のスキンを使います。"
+
+msgid "Player profile"
+msgstr "プレイヤープロフィール"
+
+msgid "Remove the skin"
+msgstr "スキンを削除"
+
+msgid "Slim"
+msgstr "スリム"
+
+msgid "Your Microsoft account's display name and your Minecraft LAN name too: up to 15 letters, numbers and spaces, not starting with a number."
+msgstr "Microsoft アカウントの表示名と Minecraft の LAN 上の名前にもなります。文字・数字・スペースで 15 文字まで、先頭に数字は使えません。"
+
+msgid "couldn't save the skin: {e}"
+msgstr "スキンを保存できませんでした: {e}"
+
+msgid "{file} isn't a Minecraft skin: it has to be a PNG of 64×64, 64×32 or 128×128 pixels."
+msgstr "{file} は Minecraft のスキンではありません。64×64、64×32、または 128×128 ピクセルの PNG が必要です。"

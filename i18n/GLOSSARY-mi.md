@@ -175,6 +175,9 @@ One convention, the one Māori software (MS, G) uses:
 | icon | ata | tohu | TA "ata" icon, computer icon. |
 | picture, image | whakaahua | pikitia | TA/TTW. |
 | profile picture | whakaahua kōtaha | — | TA "kōtaha" profile. |
+| skin (Minecraft) | kiri | — | TA "kiri" skin, as "ngā kiri" in the content other players make. |
+| classic (arms) | tuku iho | — | TA "tuku iho" handed down, traditional: Minecraft's standard arms. **[check]** |
+| slim (arms) | whāiti | — | TA "whāiti" narrow. **[check]** |
 | disc | kōpae | — | TA "kōpae" disc (CD/DVD). |
 | disc image (.iso) | atahanga kōpae | — | MS (MT): image → atahanga, disk → kōpae. |
 | drive (D:) | puku | — | MS (MT): drive → puku; puku kōpae (disk drive). |

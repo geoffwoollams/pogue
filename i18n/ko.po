@@ -1416,10 +1416,6 @@ msgstr "게임 저장 위치: {folder}"
 msgid "Games run on the default runner unless one is chosen for them (a game's Options)."
 msgstr "게임에 러너를 따로 고르지 않으면(게임의 옵션) 기본 러너로 실행됩니다."
 
-#: src/ui/dialogs.rs:1016
-msgid "Games see you signed in to Xbox Live as this player. Nothing reaches Microsoft: wine-pogue answers for Xbox Live itself. Used from each game's next start."
-msgstr "게임에는 이 플레이어로 Xbox Live에 로그인한 것으로 보입니다. Microsoft로는 아무것도 전송되지 않으며, wine-pogue가 Xbox Live 대신 응답합니다. 각 게임을 다음에 시작할 때부터 적용됩니다."
-
 #: src/ui/game_menu.rs:15
 #: src/ui/windows.rs:1266
 msgid "Games start full screen: this starts it in a window instead. Its title bar's button switches either way."
@@ -4537,10 +4533,6 @@ msgstr "블록 맵 작성 중"
 msgid "X (square)"
 msgstr "X (□)"
 
-#: src/ui/dialogs.rs:94
-msgid "Xbox Live"
-msgstr "Xbox Live"
-
 #: src/knownapps_schema.rs:158
 msgid "Y (triangle)"
 msgstr "Y (△)"
@@ -6529,3 +6521,48 @@ msgstr "{title}이(가) 아직 설치 중입니다. 먼저 마치세요"
 
 msgid "{title} runs with Proton here: the copy runs it with wine-pogue's Wine"
 msgstr "{title}은(는) 여기서 Proton으로 실행됩니다. 사본은 wine-pogue의 Wine으로 실행합니다"
+
+msgid "A PNG of 64×64, 64×32 or 128×128 pixels."
+msgstr "64×64, 64×32 또는 128×128 픽셀 PNG."
+
+msgid "Arms:"
+msgstr "팔:"
+
+msgid "Choose a skin…"
+msgstr "스킨 선택…"
+
+msgid "Choose your Minecraft skin"
+msgstr "Minecraft 스킨을 선택하세요"
+
+msgid "Classic"
+msgstr "클래식"
+
+msgid "Games see you signed in to this Microsoft and Xbox account. Nothing reaches Microsoft: wine-pogue answers for it. Used from each game's next start."
+msgstr "게임에는 이 Microsoft 및 Xbox 계정으로 로그인한 것으로 보입니다. Microsoft로는 아무것도 전송되지 않으며, wine-pogue가 대신 응답합니다. 각 게임을 다음에 시작할 때부터 적용됩니다."
+
+msgid "Games will see {name}."
+msgstr "게임에는 {name}(으)로 보입니다."
+
+msgid "Minecraft skin"
+msgstr "Minecraft 스킨"
+
+msgid "No skin chosen: the game's own."
+msgstr "선택한 스킨 없음: 게임의 기본 스킨을 사용합니다."
+
+msgid "Player profile"
+msgstr "플레이어 프로필"
+
+msgid "Remove the skin"
+msgstr "스킨 제거"
+
+msgid "Slim"
+msgstr "슬림"
+
+msgid "Your Microsoft account's display name and your Minecraft LAN name too: up to 15 letters, numbers and spaces, not starting with a number."
+msgstr "Microsoft 계정의 표시 이름이자 Minecraft LAN 이름이기도 합니다. 글자, 숫자, 공백 15자까지이며 숫자로 시작할 수 없습니다."
+
+msgid "couldn't save the skin: {e}"
+msgstr "스킨을 저장할 수 없습니다: {e}"
+
+msgid "{file} isn't a Minecraft skin: it has to be a PNG of 64×64, 64×32 or 128×128 pixels."
+msgstr "{file}은(는) Minecraft 스킨이 아닙니다. 64×64, 64×32 또는 128×128 픽셀 PNG여야 합니다."

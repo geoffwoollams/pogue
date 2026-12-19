@@ -1416,10 +1416,6 @@ msgstr "游戏将存放到 {folder}"
 msgid "Games run on the default runner unless one is chosen for them (a game's Options)."
 msgstr "游戏默认使用默认运行器，除非为其另选（游戏的“选项”）。"
 
-#: src/ui/dialogs.rs:1016
-msgid "Games see you signed in to Xbox Live as this player. Nothing reaches Microsoft: wine-pogue answers for Xbox Live itself. Used from each game's next start."
-msgstr "游戏会认为你以此玩家身份登录了 Xbox Live。不会向 Microsoft 发送任何内容：wine-pogue 自己代为应答 Xbox Live。从各游戏下次启动时生效。"
-
 #: src/ui/game_menu.rs:15
 #: src/ui/windows.rs:1266
 msgid "Games start full screen: this starts it in a window instead. Its title bar's button switches either way."
@@ -4537,10 +4533,6 @@ msgstr "正在写入块映射"
 msgid "X (square)"
 msgstr "X（方块）"
 
-#: src/ui/dialogs.rs:94
-msgid "Xbox Live"
-msgstr "Xbox Live"
-
 #: src/knownapps_schema.rs:158
 msgid "Y (triangle)"
 msgstr "Y（三角）"
@@ -6529,3 +6521,48 @@ msgstr "{title} 仍在安装中：请先完成安装"
 
 msgid "{title} runs with Proton here: the copy runs it with wine-pogue's Wine"
 msgstr "{title} 在这里通过 Proton 运行：副本将用 wine-pogue 的 Wine 运行它"
+
+msgid "A PNG of 64×64, 64×32 or 128×128 pixels."
+msgstr "64×64、64×32 或 128×128 像素的 PNG 图片。"
+
+msgid "Arms:"
+msgstr "手臂："
+
+msgid "Choose a skin…"
+msgstr "选择皮肤…"
+
+msgid "Choose your Minecraft skin"
+msgstr "选择你的 Minecraft 皮肤"
+
+msgid "Classic"
+msgstr "经典"
+
+msgid "Games see you signed in to this Microsoft and Xbox account. Nothing reaches Microsoft: wine-pogue answers for it. Used from each game's next start."
+msgstr "游戏会认为你已登录此 Microsoft 和 Xbox 账户。不会向 Microsoft 发送任何内容：由 wine-pogue 代为应答。从各游戏下次启动时生效。"
+
+msgid "Games will see {name}."
+msgstr "游戏中将显示 {name}。"
+
+msgid "Minecraft skin"
+msgstr "Minecraft 皮肤"
+
+msgid "No skin chosen: the game's own."
+msgstr "未选择皮肤：使用游戏自带的皮肤。"
+
+msgid "Player profile"
+msgstr "玩家资料"
+
+msgid "Remove the skin"
+msgstr "移除皮肤"
+
+msgid "Slim"
+msgstr "纤细"
+
+msgid "Your Microsoft account's display name and your Minecraft LAN name too: up to 15 letters, numbers and spaces, not starting with a number."
+msgstr "同时也是你的 Microsoft 账户显示名称和 Minecraft 局域网名称：最多 15 个字母、数字和空格，不能以数字开头。"
+
+msgid "couldn't save the skin: {e}"
+msgstr "无法保存皮肤：{e}"
+
+msgid "{file} isn't a Minecraft skin: it has to be a PNG of 64×64, 64×32 or 128×128 pixels."
+msgstr "{file} 不是 Minecraft 皮肤：必须是 64×64、64×32 或 128×128 像素的 PNG 图片。"
