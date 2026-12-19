@@ -483,12 +483,12 @@ impl Gui {
             if app.is_uwp() && ui.button(t!("Add a version…")).on_hover_text(t!("Keep another version of this game ready beside this one")).clicked() {
                 self.dialog = Some(super::dialogs::Dialog::AddVersionChoice);
             }
-            if app.is_uwp() && ui.add_enabled(!self.is_running(app), egui::Button::new(t!("Export as standalone…")))
+            if super::game_menu::can_export(app) && ui.add_enabled(!self.is_running(app), egui::Button::new(t!("Export as standalone…")))
                 .on_hover_text(t!("Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer"))
                 .on_disabled_hover_text(t!("Close the game first"))
                 .clicked() {
-                let block_net = self.options_for(app).2.block_net;
-                self.dialog = Some(super::dialogs::Dialog::Export { app: app.clone(), saves: true, block_net });
+                let block_net = app.is_uwp() && self.options_for(app).2.block_net;
+                self.dialog = Some(super::dialogs::Dialog::Export { app: app.clone(), saves: true, block_net, appimage: false });
             }
             if app.is_uwp() && ui.add_enabled(app.source.is_some(), egui::Button::new(t!("Export to .appx…")))
                 .on_hover_text(t!("Pack the game into one package file again, with the frameworks it uses, to keep or install elsewhere"))

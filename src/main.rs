@@ -80,8 +80,9 @@ Usage:
   pogue --fetch-frameworks     set up Pogue's prefixes (prefixes/default and prefixes/retro) and download every
                                runtime and framework package wine-pogue knows of now, in the terminal (Pogue does
                                this once by itself after wine-pogue is first installed)
-  pogue --export PACKAGE-NAME[@VERSION] FOLDER [--no-saves] [--block-net | --allow-net]
-                               copy an app into FOLDER/<title>/ to run without Pogue (start.sh, game.conf),
+  pogue --export PACKAGE-NAME[@VERSION] FOLDER [--appimage] [--no-saves] [--block-net | --allow-net]
+                               copy an app into FOLDER/<title>/ to run without Pogue (start.sh, game.conf;
+                               --appimage: into FOLDER/<title>.AppImage instead),
                                with its saves unless --no-saves, the network as the app has it unless told
   pogue --export-appx PACKAGE-NAME[@VERSION] FILE.appx [--no-frameworks]
                                pack an app into one unsigned .appx again, with the frameworks it uses in redist/
@@ -525,7 +526,7 @@ fn main() {
                 let (saves, mut block) = (!flags.iter().any(|f| *f == "--no-saves"), None);
                 for f in &flags {
                     match f.as_str() {
-                        "--no-saves" => {}
+                        "--no-saves" | "--appimage" => {}
                         "--block-net" => block = Some(true),
                         "--allow-net" => block = Some(false),
                         _ => {
@@ -535,10 +536,11 @@ fn main() {
                     }
                 }
                 let [id, dir] = pos.as_slice() else {
-                    eprintln!("usage: pogue --export PACKAGE-NAME[@VERSION] FOLDER [--no-saves] [--block-net | --allow-net]");
+                    eprintln!("usage: pogue --export PACKAGE-NAME[@VERSION] FOLDER [--appimage] [--no-saves] [--block-net | --allow-net]");
                     std::process::exit(2);
                 };
-                std::process::exit(export_cli(id, &PathBuf::from(dir), saves, block));
+                let appimage = flags.iter().any(|f| *f == "--appimage");
+                std::process::exit(export_cli(id, &PathBuf::from(dir), saves, block, appimage));
             }
             "--export-appx" => {
                 let rest: Vec<String> = args.by_ref().collect();
@@ -640,8 +642,8 @@ fn update_runtime_cli() -> i32 {
     job_in_terminal(jobs)
 }
 
-/// --export: an app (version) copied into a folder of its own, with the output on the terminal.
-fn export_cli(id: &str, parent: &std::path::Path, include_saves: bool, block_net: Option<bool>) -> i32 {
+/// --export: an app (version) copied into an AppImage or a folder of its own, with the output on the terminal.
+fn export_cli(id: &str, parent: &std::path::Path, include_saves: bool, block_net: Option<bool>, appimage: bool) -> i32 {
     let rt = runtime::Runtime::current(&settings::Settings::load());
     let apps = match apps::load(&rt) {
         Ok(a) => a,
@@ -650,18 +652,30 @@ fn export_cli(id: &str, parent: &std::path::Path, include_saves: bool, block_net
             return 1;
         }
     };
+    let parent = std::fs::canonicalize(parent).unwrap_or_else(|_| parent.to_path_buf());
+    // a game Pogue installed itself (the id in windows/, with or without its "win:")
+    if let Some(game) = wingames::load(id.strip_prefix("win:").unwrap_or(id)) {
+        if appimage {
+            eprintln!("error: only Store apps can be an AppImage");
+            return 2;
+        }
+        let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+        let title = game.title.clone();
+        let req = export::GameRequest { game, title: title.clone(), parent, include_saves };
+        jobs.queue(format!("Exporting {title}"), move |ctx| export::run_game(ctx, &rt, req).map(|d| format!("Exported to {}", d.display())));
+        return job_in_terminal(jobs);
+    }
     // PACKAGE-NAME is the first version; PACKAGE-NAME@VERSION a version slot
     let Some(app) = apps.iter().find(|a| a.id() == id).or_else(|| apps.iter().find(|a| a.name == id && a.home.is_none())).cloned() else {
         eprintln!("error: no app {id} is set up (the names are the package names in the library's game details)");
         return 1;
     };
-    let parent = std::fs::canonicalize(parent).unwrap_or_else(|_| parent.to_path_buf());
     let title = settings::State::load().renamed.get(&app.name).cloned().unwrap_or_else(|| app.title().to_string());
     let other_sources = apps.iter().filter(|o| o.id() != app.id())
         .flat_map(|o| o.source.iter().cloned().chain(o.versions.iter().map(|v| v.source.clone())))
         .collect();
     let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
-    let req = export::Request { app, title: title.clone(), parent, other_sources, include_saves, block_net };
+    let req = export::Request { app, title: title.clone(), parent, other_sources, include_saves, block_net, appimage };
     jobs.queue(format!("Exporting {title}"), move |ctx| export::run(ctx, &rt, req).map(|d| format!("Exported to {}", d.display())));
     job_in_terminal(jobs)
 }

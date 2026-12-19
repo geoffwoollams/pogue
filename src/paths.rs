@@ -86,6 +86,20 @@ pub fn uwp_prefix() -> PathBuf {
 pub fn retro_prefix() -> PathBuf {
     gui_data().join("prefixes/retro")
 }
+/// The prefixes of games and apps given one each (Settings), one folder per app.
+pub fn app_prefixes() -> PathBuf {
+    gui_data().join("prefixes/apps")
+}
+/// A new prefix for the app `id` there: a number is added while the folder is taken (or in `taken`).
+pub fn new_app_prefix(id: &str, taken: &[PathBuf]) -> PathBuf {
+    let mut p = app_prefixes().join(id);
+    let mut n = 2;
+    while p.exists() || taken.contains(&p) {
+        p = app_prefixes().join(format!("{id}-{n}"));
+        n += 1;
+    }
+    p
+}
 /// Whether a prefix is one of Pogue's shared ones (default, retro, uwp): never a game's own, never deleted with one.
 pub fn is_shared_prefix(p: &Path) -> bool {
     let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());

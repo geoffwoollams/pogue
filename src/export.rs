@@ -10,6 +10,8 @@
 //!   wine-pogue/    Wine (the wine-pogue runner the game uses), its licences and source information
 //! ```
 //!
+//! By default the folder is then packed into one AppImage file (export/appimage.rs) and removed.
+//!
 //! Nothing in it is a symlink. The package's files and the frameworks C:\UWP\<package> links to are copied in as real
 //! files, a version's saves folder (a link to its data slot) as a real folder, and the folders Wine links to the home
 //! folder (Documents, Desktop ...) become empty folders. dosdevices/ is left out: Wine makes it again on the first start.
@@ -26,6 +28,12 @@ use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+pub use games::{run as run_game, Request as GameRequest};
+
+mod appimage;
+mod games;
+mod userfiles;
+
 const START_SH: &str = include_str!("export/start.sh");
 pub const DEFAULT_USER: &str = "player";
 
@@ -33,7 +41,7 @@ pub const DEFAULT_USER: &str = "player";
 pub struct Request {
     pub app: App,
     pub title: String,
-    /// Where the export's folder goes (a folder named after the title is made in it).
+    /// Where the export goes (an AppImage, or a folder, named after the title is made in it).
     pub parent: PathBuf,
     /// The package folders of every other app set up: those inside this app's prefix (another game of a Lutris prefix,
     /// say) are left out.
@@ -43,6 +51,8 @@ pub struct Request {
     pub include_saves: bool,
     /// Block the network in the copy (BLOCK_NET in game.conf), or None to keep the game's own setting.
     pub block_net: Option<bool>,
+    /// One AppImage file rather than a folder.
+    pub appimage: bool,
 }
 
 /// The shell an app's start runs first, for what a list of variables can't do (wine-pogue's apps/<package>.conf: Minecraft's
@@ -126,9 +136,14 @@ pub fn run(ctx: &Ctx, rt: &Runtime, req: Request) -> Result<PathBuf, String> {
         (Some(s), None) => format!("{} {s}", req.title),
         _ => req.title.clone(),
     };
-    let dest = req.parent.join(folder_name(&label));
+    let name = folder_name(&label);
+    let dest = req.parent.join(if req.appimage { format!("{name}.AppImage") } else { name });
     if dest.exists() {
-        return Err(t!("{folder} already exists: choose another folder, or move it away first", folder = dest.display()));
+        return Err(if req.appimage {
+            t!("{file} already exists: choose another folder, or move it away first", file = dest.display())
+        } else {
+            t!("{folder} already exists: choose another folder, or move it away first", folder = dest.display())
+        });
     }
     let staging = req.parent.join(format!(".{}.exporting", folder_name(&label)));
     let _ = std::fs::remove_dir_all(&staging);
@@ -140,8 +155,10 @@ pub fn run(ctx: &Ctx, rt: &Runtime, req: Request) -> Result<PathBuf, String> {
     let free = free_space(&req.parent);
     ctx.line(format!("{} to copy, {} free", util::human_size(count.total), free.map(util::human_size).unwrap_or_else(|| "?".into())));
     if let Some(free) = free {
-        if count.total > free {
-            return Err(t!("{size} is needed and {folder} has {free} free", size = util::human_size(count.total), folder = req.parent.display(), free = util::human_size(free)));
+        // an AppImage is packed from the finished folder: room for both
+        let needed = if req.appimage { count.total.saturating_mul(2) } else { count.total };
+        if needed > free {
+            return Err(t!("{size} is needed and {folder} has {free} free", size = util::human_size(needed), folder = req.parent.display(), free = util::human_size(free)));
         }
     }
 
@@ -160,7 +177,17 @@ pub fn run(ctx: &Ctx, rt: &Runtime, req: Request) -> Result<PathBuf, String> {
         if let Some(l) = left.first() {
             return Err(t!("a symlink was left in the export: {file} (a bug in Pogue)", file = l.display()));
         }
-        std::fs::rename(&staging, &dest).map_err(|e| t!("couldn't rename {folder}: {e}", folder = staging.display(), e))
+        if !req.appimage {
+            return std::fs::rename(&staging, &dest).map_err(|e| t!("couldn't rename {folder}: {e}", folder = staging.display(), e));
+        }
+        ctx.step(t!("Making the AppImage"));
+        let time = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+        let stamp = format!("{} {time}", rt.wine_version().unwrap_or_default());
+        let meta = appimage::Meta { title: &label, package: &plan.name, stamp: &stamp };
+        appimage::add_app_dir_files(&staging, &meta).map_err(|e| t!("couldn't make the AppImage: {e}", e))?;
+        appimage::write(ctx, &staging, &dest, count.total)?;
+        let _ = std::fs::remove_dir_all(&staging);
+        Ok(())
     })();
     if let Err(e) = result {
         ctx.step(t!("Removing the unfinished copy"));
@@ -173,7 +200,6 @@ pub fn run(ctx: &Ctx, rt: &Runtime, req: Request) -> Result<PathBuf, String> {
 /// Everything decided before copying.
 struct Plan {
     name: String,
-    family: String,
     prefix: PathBuf,
     app_dir: PathBuf,
     /// The prefix's Windows user folder name (the Linux user name).
@@ -190,7 +216,7 @@ struct Plan {
     game_conf: String,
     /// Wine's 32-bit side (lib/wine/i386-windows, the prefix's syswow64): only for a game with 32-bit programs.
     needs_32bit: bool,
-    include_saves: bool,
+    rules: userfiles::Rules,
 }
 
 impl Plan {
@@ -237,9 +263,12 @@ impl Plan {
         let gamerpic = settings.gamerpic_file();
         let icon = [&app.square_image, &app.icon].into_iter().flatten().find(|p| p.is_file()).cloned();
         let needs_32bit = has_32bit_programs(&app.app_dir);
+        let mut rules = save_rules(app, &req.title);
+        rules.family = family;
+        rules.include_saves = req.include_saves;
+        rules.whole = app.prefix.starts_with(crate::paths::app_prefixes());
         Ok(Plan {
             name: app.name.clone(),
-            family,
             prefix,
             app_dir: app.app_dir.clone(),
             src_user,
@@ -254,52 +283,14 @@ impl Plan {
                 game_conf + "# Wine's 32-bit side is left out: this game has no 32-bit programs (an installer's uninstaller aside).\n"
             },
             needs_32bit,
-            include_saves: req.include_saves,
+            rules,
         })
     }
 
     /// Copy (or count) everything: Wine, then the prefix.
     fn copy_all(&self, c: &mut Copier, out: &Path) -> std::io::Result<()> {
-        self.copy_wine(c, &out.join("wine-pogue"))?;
+        copy_wine(c, &self.wine, &self.build, self.needs_32bit, &out.join("wine-pogue"))?;
         self.copy_prefix(c, &out.join("prefix"))
-    }
-
-    /// Wine to run it, without what only building needs (headers, man pages, import libraries, the compilers) and
-    /// without the convenience links in bin/ (regedit, winecfg ...: all `wine`).
-    fn copy_wine(&self, c: &mut Copier, out: &Path) -> std::io::Result<()> {
-        const DEV_TOOLS: [&str; 10] = ["widl", "winebuild", "winecpp", "winedump", "wineg++", "winegcc", "winemaker", "wmc", "wrc", "function_grep.pl"];
-        c.mkdir(out)?;
-        c.mkdir(&out.join("bin"))?;
-        for e in std::fs::read_dir(self.wine.join("bin"))?.flatten() {
-            let n = e.file_name().to_string_lossy().to_string();
-            if e.file_type()?.is_file() && !DEV_TOOLS.contains(&n.as_str()) {
-                c.file(&e.path(), &out.join("bin").join(&n))?;
-            }
-        }
-        let no_dev = |rel: &Path, _: &Path| {
-            if rel.extension().map(|x| x == "a").unwrap_or(false) { Act::Skip } else { Act::Copy }
-        };
-        let no32 = !self.needs_32bit;
-        c.tree(&self.wine.join("lib"), &out.join("lib"), &|rel, abs| {
-            if no32 && (rel == Path::new("wine/i386-windows") || rel == Path::new("wine/i386-unix")) { Act::Skip } else { no_dev(rel, abs) }
-        })?;
-        let share = self.wine.join("share");
-        c.mkdir(&out.join("share"))?;
-        for e in std::fs::read_dir(&share)?.flatten() {
-            let n = e.file_name();
-            if n != "man" && n != "applications" {
-                c.tree(&e.path(), &out.join("share").join(&n), &|_, _| Act::Copy)?;
-            }
-        }
-        for f in ["VERSION", "SOURCE.txt", "README.txt"] {
-            if self.build.join(f).is_file() {
-                c.file(&self.build.join(f), &out.join(f))?;
-            }
-        }
-        if self.build.join("licenses").is_dir() {
-            c.tree(&self.build.join("licenses"), &out.join("licenses"), &|_, _| Act::Copy)?;
-        }
-        Ok(())
     }
 
     fn copy_prefix(&self, c: &mut Copier, out: &Path) -> std::io::Result<()> {
@@ -339,9 +330,14 @@ impl Plan {
                 "users" => {
                     c.mkdir(&out.join("users"))?;
                     for u in std::fs::read_dir(&path)?.flatten() {
+                        // links (a steamuser pointing at another prefix's user) and other users stay behind
                         let un = u.file_name().to_string_lossy().to_string();
-                        let to = if un == self.src_user { DEFAULT_USER.to_string() } else { un };
-                        c.tree(&u.path(), &out.join("users").join(to), &|rel, _| self.user_action(rel))?;
+                        let to = out.join("users");
+                        if un == self.src_user {
+                            userfiles::copy_player(c, &u.path(), &to.join(DEFAULT_USER), &self.rules)?;
+                        } else if un.eq_ignore_ascii_case("public") || un.eq_ignore_ascii_case("default") {
+                            userfiles::copy_shared(c, &u.path(), &to.join(&un))?;
+                        }
                     }
                 }
                 "crash.txt" => {}
@@ -367,27 +363,6 @@ impl Plan {
             }
         }
         Ok(())
-    }
-
-    /// Inside a user's folder: only this game's saves among the apps' (followed when it is a version's link), and
-    /// temporary files left out.
-    fn user_action(&self, rel: &Path) -> Act {
-        let parts: Vec<String> = rel.iter().map(|s| s.to_string_lossy().to_lowercase()).collect();
-        if parts.len() == 3 && parts[0] == "appdata" && parts[1] == "local" && parts[2] == "temp" {
-            return Act::Empty;
-        }
-        if parts.len() == 4 && parts[0] == "appdata" && parts[1] == "local" && parts[2] == "packages" {
-            return match (parts[3] == self.family.to_lowercase(), self.include_saves) {
-                (true, true) => Act::Follow,
-                (true, false) => Act::Empty,
-                _ => Act::Skip,
-            };
-        }
-        // the app's temporary files (Unity's logs, say, with this computer's paths in them)
-        if parts.len() == 5 && parts[0] == "appdata" && parts[2] == "packages" && parts[4] == "tempstate" {
-            return Act::Empty;
-        }
-        Act::Copy
     }
 
     /// Register the app's classes again in the copied prefix (its uwp-<package>.reg, made by older versions of the set-up, in the
@@ -452,6 +427,44 @@ impl Plan {
     }
 }
 
+/// Wine to run it, without what only building needs (headers, man pages, import libraries, the compilers) and
+/// without the convenience links in bin/ (regedit, winecfg ...: all `wine`).
+fn copy_wine(c: &mut Copier, wine: &Path, build: &Path, needs_32bit: bool, out: &Path) -> std::io::Result<()> {
+    const DEV_TOOLS: [&str; 10] = ["widl", "winebuild", "winecpp", "winedump", "wineg++", "winegcc", "winemaker", "wmc", "wrc", "function_grep.pl"];
+    c.mkdir(out)?;
+    c.mkdir(&out.join("bin"))?;
+    for e in std::fs::read_dir(wine.join("bin"))?.flatten() {
+        let n = e.file_name().to_string_lossy().to_string();
+        if e.file_type()?.is_file() && !DEV_TOOLS.contains(&n.as_str()) {
+            c.file(&e.path(), &out.join("bin").join(&n))?;
+        }
+    }
+    let no_dev = |rel: &Path, _: &Path| {
+        if rel.extension().map(|x| x == "a").unwrap_or(false) { Act::Skip } else { Act::Copy }
+    };
+    let no32 = !needs_32bit;
+    c.tree(&wine.join("lib"), &out.join("lib"), &|rel, abs| {
+        if no32 && (rel == Path::new("wine/i386-windows") || rel == Path::new("wine/i386-unix")) { Act::Skip } else { no_dev(rel, abs) }
+    })?;
+    let share = wine.join("share");
+    c.mkdir(&out.join("share"))?;
+    for e in std::fs::read_dir(&share)?.flatten() {
+        let n = e.file_name();
+        if n != "man" && n != "applications" {
+            c.tree(&e.path(), &out.join("share").join(&n), &|_, _| Act::Copy)?;
+        }
+    }
+    for f in ["VERSION", "SOURCE.txt", "README.txt"] {
+        if build.join(f).is_file() {
+            c.file(&build.join(f), &out.join(f))?;
+        }
+    }
+    if build.join("licenses").is_dir() {
+        c.tree(&build.join("licenses"), &out.join("licenses"), &|_, _| Act::Copy)?;
+    }
+    Ok(())
+}
+
 /// What to do with an entry met while copying a tree.
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Act {
@@ -461,6 +474,13 @@ enum Act {
     /// An empty folder in its place.
     Empty,
     Skip,
+}
+
+impl Act {
+    /// This when `yes`, else Copy.
+    fn when(self, yes: bool) -> Act {
+        if yes { self } else { Act::Copy }
+    }
 }
 
 /// Copies files, or (counting) only adds their sizes up. Never makes a symlink.
@@ -592,6 +612,26 @@ impl<'a> Copier<'a> {
         seen.remove(&key);
         Ok(())
     }
+}
+
+/// Where an app may keep its own files, beyond its package's folders (a desktop app packaged for the Store writes to
+/// Documents and AppData like any program).
+fn save_rules(app: &App, title: &str) -> userfiles::Rules {
+    let mut names = vec![title.to_string(), app.name.rsplit('.').next().unwrap_or("").to_string()];
+    if let Some(exe) = &app.executable {
+        names.extend(Path::new(&exe.replace('\\', "/")).file_stem().map(|s| s.to_string_lossy().to_string()));
+    }
+    let mut keys: Vec<String> = names.iter().map(|n| crate::saves::norm(n)).filter(|n| n.len() >= 3 && !["app", "game"].contains(&n.as_str())).collect();
+    keys.sort();
+    keys.dedup();
+    // Minecraft keeps its worlds in folders its names don't give
+    let folders = match app.name.as_str() {
+        "Microsoft.MinecraftUWP" => vec!["AppData/Roaming/Minecraft Bedrock"],
+        "Microsoft.MinecraftWindowsBeta" => vec!["AppData/Roaming/Minecraft Bedrock Preview"],
+        _ => Vec::new(),
+    };
+    let company = app.publisher.iter().map(|p| crate::saves::norm(p)).filter(|p| p.len() >= 3).collect();
+    userfiles::Rules { keys, company, folders, app_dir: app.app_dir.clone(), ..Default::default() }
 }
 
 /// Does the package (C:\UWP\<package>, links followed) have a 32-bit (x86) program? Uninstallers don't count: the
@@ -1064,12 +1104,23 @@ mod tests {
         std::os::unix::fs::symlink(&slot, user.join("AppData/Local/Packages/A.Game_x")).unwrap();
         std::os::unix::fs::symlink(home.join("Documents"), user.join("Documents")).unwrap();
         std::os::unix::fs::symlink("/", prefix.join("z-link")).unwrap();
+        // the player's own files, another game's, and a second user linked to the first: none of them go
+        for f in ["Pictures/Camera Roll/me.mp4", "Documents2/letter.txt", "AppData/Roaming/Other Game/save", "AppData/Roaming/AGame/save",
+                  "AppData/Roaming/Packages/B.Game_x/s", "AppData/Roaming/Packages/A.Game_x/s", "AppData/Local/wine-pogue/titlestorage/u/scids/1111/a",
+                  "AppData/Local/wine-pogue/titlestorage/u/scids/2222/b"] {
+            std::fs::create_dir_all(user.join(f).parent().unwrap()).unwrap();
+            std::fs::write(user.join(f), "x").unwrap();
+        }
+        std::fs::write(pkg.join("xboxservices.config"), "{\"PrimaryServiceConfigId\":\"1111\"}").unwrap();
+        std::os::unix::fs::symlink(pkg.join("xboxservices.config"), dc.join("UWP/A.Game/xboxservices.config")).unwrap();
+        std::os::unix::fs::symlink(&user, dc.join("users/steamuser")).unwrap();
         std::fs::write(prefix.join("user.reg"), "\"Personal\"=\"C:\\\\users\\\\me\\\\Documents\"\n").unwrap();
 
         let plan = Plan {
-            name: "A.Game".into(), family: "A.Game_x".into(), prefix: prefix.clone(), app_dir: dc.join("UWP/A.Game"),
+            name: "A.Game".into(), prefix: prefix.clone(), app_dir: dc.join("UWP/A.Game"),
             src_user: "me".into(), home: home.clone(), skip_dirs: [dc.join("Games/Other")].into_iter().collect(),
-            wine: PathBuf::new(), build: PathBuf::new(), icon: None, gamerpic: None, game_conf: String::new(), needs_32bit: false, include_saves: true,
+            wine: PathBuf::new(), build: PathBuf::new(), icon: None, gamerpic: None, game_conf: String::new(), needs_32bit: false,
+            rules: userfiles::Rules { family: "A.Game_x".into(), keys: vec!["agame".into()], app_dir: dc.join("UWP/A.Game"), include_saves: true, ..Default::default() },
         };
         let out = root.join("out");
         let mut count = Copier::counting();
@@ -1088,6 +1139,15 @@ mod tests {
         assert!(!odc.join("users/player/AppData/Local/Packages/B.Game_x").exists());
         assert!(odc.join("users/player/Documents").is_dir() && std::fs::read_dir(odc.join("users/player/Documents")).unwrap().next().is_none());
         assert!(!odc.join("users/player/AppData/Local/Temp/junk").exists());
+        let p = odc.join("users/player");
+        for kept in ["AppData/Roaming/AGame/save", "AppData/Roaming/Packages/A.Game_x/s", "AppData/Local/wine-pogue/titlestorage/u/scids/1111/a"] {
+            assert!(p.join(kept).is_file(), "{kept}");
+        }
+        for gone in ["Pictures/Camera Roll", "Documents2/letter.txt", "AppData/Roaming/Other Game", "AppData/Roaming/Packages/B.Game_x",
+                     "AppData/Local/wine-pogue/titlestorage/u/scids/2222"] {
+            assert!(!p.join(gone).exists(), "{gone}");
+        }
+        assert!(!odc.join("users/steamuser").exists());
         assert!(!odc.join("Games/Other").exists());
         assert!(odc.join("uwp-A.Game.reg").exists() && !odc.join("uwp-B.Game.reg").exists());
         assert!(odc.join("windows/system32/dxgi.dll").exists());
@@ -1097,7 +1157,7 @@ mod tests {
 
         // without saves: the app's data folder is there, empty
         let out2 = root.join("out-nosaves");
-        let plan2 = Plan { include_saves: false, ..plan };
+        let plan2 = Plan { rules: userfiles::Rules { include_saves: false, ..plan.rules }, ..plan };
         let mut c2 = Copier::copying(&ctx, 0);
         plan2.copy_prefix(&mut c2, &out2).unwrap();
         let fam = out2.join("drive_c/users/player/AppData/Local/Packages/A.Game_x");

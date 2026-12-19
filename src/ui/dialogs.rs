@@ -21,7 +21,7 @@ pub enum Dialog {
     /// says happened.
     SubmitLog { app: App, log: PathBuf, note: String },
     /// Export as standalone: what to include, before choosing the folder.
-    Export { app: App, saves: bool, block_net: bool },
+    Export { app: App, saves: bool, block_net: bool, appimage: bool },
     /// Export to .appx: whether to carry its frameworks (found when the dialog opened), before choosing the file.
     ExportAppx { app: App, frameworks: bool, extras: Vec<(String, u64)> },
     /// Everything that can be done with a game, for the keyboard and controllers (see game_menu.rs).
@@ -60,11 +60,11 @@ pub enum Dialog {
     NetSend { ids: Vec<String>, saves: bool, saves_only: bool, peer: Option<String> },
 }
 
-pub fn iso_choose(insp: iso::Inspection) -> Dialog {
+pub fn iso_choose(insp: iso::Inspection, own: bool) -> Dialog {
     let title = insp.label.replace('_', " ");
     // the shared prefix a Windows game goes in (the retro one for a Windows 3.x or DOS installer), as for one added
     // from its program
-    let prefix = insp.installers.first().map(|e| super::windows::new_prefix_for(&title, e))
+    let prefix = insp.installers.first().map(|e| super::windows::new_prefix_for(own, &title, e))
         .unwrap_or_else(|| paths::default_prefix().to_string_lossy().to_string());
     Dialog::IsoChoose { insp, choice: 0, prefix, title, launcher: true }
 }
@@ -79,7 +79,8 @@ pub fn uninstall(gui: &Gui, app: &App) -> Dialog {
         return Dialog::RemoveOther { app: app.clone(), delete_prefix: false };
     }
     // the game's own prefix: one the GUI made for an ISO install, or the Lutris-style one its files are in
-    let created = gui.state.created_prefixes.get(&app.name).cloned();
+    let created = gui.state.created_prefixes.get(&app.name).cloned()
+        .or_else(|| app.prefix.starts_with(paths::app_prefixes()).then(|| app.prefix.clone()));
     let prefix = created.clone().map(|p| (p, true)).or_else(|| app.source_prefix().map(|p| (p, false)))
         .filter(|(p, _)| gui.deletable_prefix(app, p));
     Dialog::Uninstall { app: app.clone(), saves: false, prefix, delete_prefix: false }
@@ -211,22 +212,34 @@ impl Gui {
                     }).inner
                 })
             }
-            Dialog::Export { app, saves, block_net } => {
+            Dialog::Export { app, saves, block_net, appimage } => {
                 let app = app.clone();
                 modal(ctx, "export", 480.0, |ui| {
                     let title = match &app.slot { Some(_) => format!("{} {}", self.title_of(&app), app.version.as_deref().unwrap_or("")), None => self.title_of(&app) };
                     ui.heading(t!("Export {title}", title = title.trim()));
-                    ui.label(t!("Copies the game, Wine and everything they need into a folder of their own, to play without Pogue \
-                              or move to another computer. A folder named after the game is made where you choose."));
+                    // only Store apps can be an AppImage or have their network blocked: other games write beside their
+                    // programs, which a read-only file can't take
+                    let store = app.is_uwp();
+                    ui.label(if *appimage {
+                        t!("Copies the game, Wine and everything they need into one AppImage file, to play without Pogue \
+                              or move to another computer. Its saves and options are kept in a folder beside it, made when it first runs.")
+                    } else {
+                        t!("Copies the game, Wine and everything they need into a folder of their own, to play without Pogue \
+                              or move to another computer. A folder named after the game is made where you choose.")
+                    });
                     ui.add_space(6.0);
                     super::check(ui, saves, t!("Include its saves and settings"))
                         .on_hover_text(t!("The app's data folder (LocalState and the rest). Without it the copy starts as if new."));
-                    super::check(ui, block_net, t!("Block all network access"))
-                        .on_hover_text(t!("Nothing beyond the computer is reachable: no internet, no LAN games. BLOCK_NET in game.conf changes it later."));
+                    if store {
+                        super::check(ui, block_net, t!("Block all network access"))
+                            .on_hover_text(t!("Nothing beyond the computer is reachable: no internet, no LAN games. BLOCK_NET in game.conf changes it later."));
+                        super::check(ui, appimage, t!("Make one AppImage file"))
+                            .on_hover_text(t!("One file to run, rather than a folder with start.sh, game.conf and the game's files in the open."));
+                    }
                     ui.add_space(8.0);
                     ui.horizontal(|ui| {
                         if ui.button(t!("Choose a folder and export…")).clicked() {
-                            self.pick(Pick::ExportFolder { id: app.id(), saves: *saves, block_net: *block_net });
+                            self.pick(Pick::ExportFolder { id: app.id(), saves: *saves, block_net: *block_net, appimage: *appimage });
                             return Outcome::Close;
                         }
                         if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
@@ -580,7 +593,7 @@ impl Gui {
             // another installer: the shared prefix for its kind, chosen behind the scenes
             if *choice != was {
                 if let Some(e) = insp.installers.get(*choice) {
-                    *prefix = super::windows::new_prefix_for(title, e);
+                    *prefix = super::windows::new_prefix_for(self.settings.own_prefixes, title, e);
                 }
             }
             ui.horizontal(|ui| {
@@ -993,6 +1006,8 @@ impl Gui {
         super::check(ui, &mut self.settings.show_hidden, t!("Show hidden apps in the library"));
         super::check(ui, &mut self.settings.install_launcher, t!("Add new games to the applications menu"))
             .on_hover_text(t!("The choice the install dialog starts with"));
+        super::check(ui, &mut self.settings.own_prefixes, t!("Each app gets its own prefix"))
+            .on_hover_text(t!("Games and apps added from now on each get a Wine prefix of their own, rather than sharing one. Each takes a few hundred MB more, and exports of them are cleaner."));
         super::check(ui, &mut self.settings.minimize_while_playing, t!("Minimise while a game runs"))
             .on_hover_text(t!("Off, Pogue stays behind the game, with no glimpse of the desktop while it starts or closes. \
                             Either way it comes to the front again when the game closes."));

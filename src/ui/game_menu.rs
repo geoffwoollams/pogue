@@ -34,6 +34,11 @@ pub fn option_checks(ui: &mut egui::Ui, opts: &mut AppOptions) {
         .on_disabled_hover_text(t!("GameMode (gamemoderun) isn't installed"));
 }
 
+/// A Store app, or a game Pogue installed itself; a launcher's games need their launcher.
+pub(super) fn can_export(app: &crate::apps::App) -> bool {
+    app.is_uwp() || app.other_source() == Some(crate::others::Source::Windows)
+}
+
 impl Gui {
     /// Save the app's options if they changed (they are saved as they change).
     pub(super) fn commit_options(&mut self) {
@@ -249,9 +254,9 @@ impl Gui {
                 return true;
             }
         }
-        if !a.broken() && a.is_uwp() && item(ui, !self.is_running(a), t!("Export as standalone…")) {
-            let block_net = self.options_for(a).2.block_net;
-            self.dialog = Some(Dialog::Export { app: a.clone(), saves: true, block_net });
+        if !a.broken() && can_export(a) && item(ui, !self.is_running(a), t!("Export as standalone…")) {
+            let block_net = a.is_uwp() && self.options_for(a).2.block_net;
+            self.dialog = Some(Dialog::Export { app: a.clone(), saves: true, block_net, appimage: false });
             return true;
         }
         if crate::bundle::can_bundle(a) && item(ui, !self.is_running(a), t!("Export as a .pogue bundle…")) {

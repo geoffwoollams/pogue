@@ -333,7 +333,11 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, St
     ctx.line(format!("Package {name} ({exe})"));
 
     let old = d.read_source(&name);
-    let own_prefix = req.prefix.clone().or_else(|| old.as_ref().and_then(|s| s.prefix.clone()));
+    let own_prefix = req.prefix.clone().or_else(|| old.as_ref().and_then(|s| s.prefix.clone())).or_else(|| {
+        // a new app, not a kept version (which has a prefix of its own already)
+        let wanted = old.is_none() && d.prefix == paths::uwp_prefix() && crate::settings::Settings::load().own_prefixes;
+        wanted.then(|| paths::new_app_prefix(&name, &[]))
+    });
     let prefix = own_prefix.clone().unwrap_or_else(|| d.prefix.clone());
     if own_prefix.is_some() {
         ctx.line(format!("Using the prefix {} for this app", prefix.display()));

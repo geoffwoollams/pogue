@@ -6515,3 +6515,54 @@ msgstr "{title} için eklenti kodu kopyalandı: {entry}"
 
 msgid "Other add-ons (StoreId:OfferToken:Durable, one per line):"
 msgstr "Diğer eklentiler (StoreId:OfferToken:Durable, her satıra bir tane):"
+
+msgid "Choose where to put the AppImage"
+msgstr "AppImage'ın nereye konacağını seçin"
+
+msgid "Copies the game, Wine and everything they need into one AppImage file, to play without Pogue or move to another computer. Its saves and options are kept in a folder beside it, made when it first runs."
+msgstr "Oyunu, Wine'ı ve gereken her şeyi tek bir AppImage dosyasına kopyalar; Pogue olmadan oynamak ya da başka bir bilgisayara taşımak için. Kayıtları ve seçenekleri, yanındaki ilk çalıştırmada oluşturulan bir klasörde tutulur."
+
+msgid "Exported to {file}: run it to play. Its saves and options (game.conf) are kept in {data}, made when it first runs."
+msgstr "{file} konumuna dışa aktarıldı: oynamak için çalıştırın. Kayıtlar ve seçenekler (game.conf) ilk çalıştırmada oluşturulan {data} klasöründe tutulur."
+
+msgid "Making the AppImage"
+msgstr "AppImage oluşturuluyor"
+
+msgid "couldn't make the AppImage: {e}"
+msgstr "AppImage oluşturulamadı: {e}"
+
+msgid "{file} already exists: choose another folder, or move it away first"
+msgstr "{file} zaten var: başka bir klasör seçin ya da önce onu taşıyın"
+
+msgid "Copying its disc"
+msgstr "Diski kopyalanıyor"
+
+msgid "Each app gets its own prefix"
+msgstr "Her uygulamanın kendi öneki olsun"
+
+msgid "Games and apps added from now on each get a Wine prefix of their own, rather than sharing one. Each takes a few hundred MB more, and exports of them are cleaner."
+msgstr "Bundan sonra eklenen oyun ve uygulamaların her biri, bir öneki paylaşmak yerine kendi Wine önekine sahip olur. Her biri birkaç yüz MB daha fazla yer kaplar ve dışa aktarımları daha temiz olur."
+
+msgid "Make one AppImage file"
+msgstr "Tek bir AppImage dosyası oluştur"
+
+msgid "One file to run, rather than a folder with start.sh, game.conf and the game's files in the open."
+msgstr "start.sh, game.conf ve oyun dosyalarının açıkta durduğu bir klasör yerine, çalıştırılacak tek bir dosya."
+
+msgid "Windows/386 in 386 mode can't be exported"
+msgstr "386 modundaki Windows/386 dışa aktarılamaz"
+
+msgid "its disc {file} can't be taken along: the copy has no CD drive"
+msgstr "{file} diski götürülemiyor: kopyada CD sürücüsü yok"
+
+msgid "{file} is outside the game's folder"
+msgstr "{file} oyunun klasörünün dışında"
+
+msgid "{title} is 32-bit, and this wine-pogue runs 64-bit programs only"
+msgstr "{title} 32 bit, bu wine-pogue ise yalnızca 64 bit programları çalıştırıyor"
+
+msgid "{title} is still being installed: finish that first"
+msgstr "{title} hâlâ kuruluyor: önce onu bitirin"
+
+msgid "{title} runs with Proton here: the copy runs it with wine-pogue's Wine"
+msgstr "{title} burada Proton ile çalışıyor: kopya onu wine-pogue'un Wine'ı ile çalıştırır"

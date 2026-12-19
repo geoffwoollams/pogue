@@ -6478,3 +6478,54 @@ msgstr "已复制 {title} 的附加内容代码：{entry}"
 
 msgid "Other add-ons (StoreId:OfferToken:Durable, one per line):"
 msgstr "其他附加内容（StoreId:OfferToken:Durable，每行一个）："
+
+msgid "Choose where to put the AppImage"
+msgstr "选择 AppImage 的保存位置"
+
+msgid "Copies the game, Wine and everything they need into one AppImage file, to play without Pogue or move to another computer. Its saves and options are kept in a folder beside it, made when it first runs."
+msgstr "将游戏、Wine 及其所需的一切打包成一个 AppImage 文件，无需 Pogue 即可游玩，或移到另一台电脑上。存档和选项保存在它旁边的文件夹中，该文件夹在首次运行时创建。"
+
+msgid "Exported to {file}: run it to play. Its saves and options (game.conf) are kept in {data}, made when it first runs."
+msgstr "已导出到 {file}：运行它即可游玩。存档和选项（game.conf）保存在 {data} 中，该文件夹在首次运行时创建。"
+
+msgid "Making the AppImage"
+msgstr "正在制作 AppImage"
+
+msgid "couldn't make the AppImage: {e}"
+msgstr "无法制作 AppImage：{e}"
+
+msgid "{file} already exists: choose another folder, or move it away first"
+msgstr "{file} 已存在：请选择其他文件夹，或先将它移走"
+
+msgid "Copying its disc"
+msgstr "正在复制光盘"
+
+msgid "Each app gets its own prefix"
+msgstr "每个应用使用单独的前缀"
+
+msgid "Games and apps added from now on each get a Wine prefix of their own, rather than sharing one. Each takes a few hundred MB more, and exports of them are cleaner."
+msgstr "从现在起添加的游戏和应用各自使用单独的 Wine 前缀，而不是共用。每个会多占几百 MB，导出结果也更干净。"
+
+msgid "Make one AppImage file"
+msgstr "制作成单个 AppImage 文件"
+
+msgid "One file to run, rather than a folder with start.sh, game.conf and the game's files in the open."
+msgstr "生成一个可直接运行的文件，而不是其中 start.sh、game.conf 和游戏文件可直接查看的文件夹。"
+
+msgid "Windows/386 in 386 mode can't be exported"
+msgstr "386 模式下的 Windows/386 无法导出"
+
+msgid "its disc {file} can't be taken along: the copy has no CD drive"
+msgstr "无法带上光盘 {file}：副本没有光驱"
+
+msgid "{file} is outside the game's folder"
+msgstr "{file} 在游戏文件夹之外"
+
+msgid "{title} is 32-bit, and this wine-pogue runs 64-bit programs only"
+msgstr "{title} 是 32 位程序，而此 wine-pogue 只能运行 64 位程序"
+
+msgid "{title} is still being installed: finish that first"
+msgstr "{title} 仍在安装中：请先完成安装"
+
+msgid "{title} runs with Proton here: the copy runs it with wine-pogue's Wine"
+msgstr "{title} 在这里通过 Proton 运行：副本将用 wine-pogue 的 Wine 运行它"

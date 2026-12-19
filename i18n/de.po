@@ -6515,3 +6515,54 @@ msgstr "Add-on-Code von {title} kopiert: {entry}"
 
 msgid "Other add-ons (StoreId:OfferToken:Durable, one per line):"
 msgstr "Weitere Add-ons (StoreId:OfferToken:Durable, eins pro Zeile):"
+
+msgid "Choose where to put the AppImage"
+msgstr "Speicherort für das AppImage wählen"
+
+msgid "Copies the game, Wine and everything they need into one AppImage file, to play without Pogue or move to another computer. Its saves and options are kept in a folder beside it, made when it first runs."
+msgstr "Kopiert das Spiel, Wine und alles Nötige in eine einzige AppImage-Datei, um ohne Pogue zu spielen oder es auf einen anderen Computer zu übertragen. Spielstände und Optionen liegen in einem Ordner daneben, der beim ersten Start angelegt wird."
+
+msgid "Exported to {file}: run it to play. Its saves and options (game.conf) are kept in {data}, made when it first runs."
+msgstr "Nach {file} exportiert: zum Spielen ausführen. Spielstände und Optionen (game.conf) liegen in {data}, angelegt beim ersten Start."
+
+msgid "Making the AppImage"
+msgstr "AppImage wird erstellt"
+
+msgid "couldn't make the AppImage: {e}"
+msgstr "Das AppImage konnte nicht erstellt werden: {e}"
+
+msgid "{file} already exists: choose another folder, or move it away first"
+msgstr "{file} existiert bereits: Wählen Sie einen anderen Ordner oder verschieben Sie die Datei zuerst"
+
+msgid "Copying its disc"
+msgstr "Disc wird kopiert"
+
+msgid "Each app gets its own prefix"
+msgstr "Jede Anwendung bekommt ein eigenes Präfix"
+
+msgid "Games and apps added from now on each get a Wine prefix of their own, rather than sharing one. Each takes a few hundred MB more, and exports of them are cleaner."
+msgstr "Ab jetzt hinzugefügte Spiele und Anwendungen bekommen jeweils ein eigenes Wine-Präfix, statt sich eines zu teilen. Jedes braucht ein paar hundert MB mehr, und ihre Exporte sind sauberer."
+
+msgid "Make one AppImage file"
+msgstr "Eine einzige AppImage-Datei erstellen"
+
+msgid "One file to run, rather than a folder with start.sh, game.conf and the game's files in the open."
+msgstr "Eine Datei zum Ausführen statt eines Ordners, in dem start.sh, game.conf und die Spieldateien offen liegen."
+
+msgid "Windows/386 in 386 mode can't be exported"
+msgstr "Windows/386 im 386-Modus kann nicht exportiert werden"
+
+msgid "its disc {file} can't be taken along: the copy has no CD drive"
+msgstr "Die Disc {file} kann nicht mitgenommen werden: Die Kopie hat kein CD-Laufwerk"
+
+msgid "{file} is outside the game's folder"
+msgstr "{file} liegt außerhalb des Spielordners"
+
+msgid "{title} is 32-bit, and this wine-pogue runs 64-bit programs only"
+msgstr "{title} ist ein 32-Bit-Programm, und dieses wine-pogue führt nur 64-Bit-Programme aus"
+
+msgid "{title} is still being installed: finish that first"
+msgstr "{title} wird noch installiert: Schließen Sie das zuerst ab"
+
+msgid "{title} runs with Proton here: the copy runs it with wine-pogue's Wine"
+msgstr "{title} läuft hier mit Proton: Die Kopie führt es mit dem Wine von wine-pogue aus"

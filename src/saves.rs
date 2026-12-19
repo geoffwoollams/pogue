@@ -54,7 +54,7 @@ pub fn user_dir(prefix: &Path) -> Option<PathBuf> {
 }
 
 /// The names a game's saves folder could have.
-fn keys(g: &WinGame) -> (Vec<String>, Vec<String>) {
+pub(crate) fn keys(g: &WinGame) -> (Vec<String>, Vec<String>) {
     let mut names = vec![g.title.clone()];
     if let Some(s) = g.exe.file_stem() {
         names.push(s.to_string_lossy().to_string());
@@ -85,7 +85,7 @@ pub fn find(g: &WinGame) -> Vec<SaveDir> {
     find_in(&user, &keys, &company)
 }
 
-fn find_in(user: &Path, keys: &[String], company: &[String]) -> Vec<SaveDir> {
+pub(crate) fn find_in(user: &Path, keys: &[String], company: &[String]) -> Vec<SaveDir> {
     let mut out: Vec<SaveDir> = Vec::new();
     let mut add = |path: PathBuf, place: String| {
         // never a whole folder of the user's (Documents itself), never one inside another found

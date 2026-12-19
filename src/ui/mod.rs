@@ -183,7 +183,7 @@ pub enum Pick {
     Gamerpic,
     InstalledFolder(iso::Installed),
     /// Where to export an app (version), by its id, with the choices made in the export dialog.
-    ExportFolder { id: String, saves: bool, block_net: bool },
+    ExportFolder { id: String, saves: bool, block_net: bool, appimage: bool },
     /// Where to save an app (version) packed as an .appx, and whether its frameworks go in it.
     ExportAppx { id: String, frameworks: bool, file_name: String },
     /// A Windows installer (.exe, .msi) to run, a Windows game's program, a folder a Windows game is installed in.
@@ -1234,7 +1234,7 @@ impl Gui {
                 UiEvent::IsoInspected(i) => {
                     self.state.mounts.push(i.mount.record());
                     self.state.save();
-                    self.ask(dialogs::iso_choose(i));
+                    self.ask(dialogs::iso_choose(i, self.settings.own_prefixes));
                 }
                 UiEvent::IsoInstalled(i) => self.ask(Dialog::IsoPick { installed: i, choice: 0 }),
                 UiEvent::FoundExisting(f) => {
@@ -1246,8 +1246,13 @@ impl Gui {
                     }
                 }
                 UiEvent::Exported(p) => {
-                    self.banner_with(Level::Info, t!("Exported to {folder}: start it with start.sh, options are in game.conf.", folder = p.display()),
-                                     vec![(t!("Open folder").into(), BannerAction::OpenFolder(p))]);
+                    let (text, folder) = if p.is_file() {
+                        (t!("Exported to {file}: run it to play. Its saves and options (game.conf) are kept in {data}, made when it first runs.",
+                            file = p.display(), data = format!("{}.data", p.display())), p.parent().map(Path::to_path_buf).unwrap_or_default())
+                    } else {
+                        (t!("Exported to {folder}: start it with start.sh, options are in game.conf.", folder = p.display()), p)
+                    };
+                    self.banner_with(Level::Info, text, vec![(t!("Open folder").into(), BannerAction::OpenFolder(folder))]);
                 }
                 UiEvent::Renamed { name, title } => {
                     self.state.renamed.insert(name, title);
@@ -1598,7 +1603,11 @@ impl Gui {
                 Pick::NetDest(_) => rfd::FileDialog::new().set_title(t!("Choose where the games go")).set_directory(&home).pick_folder(),
                 Pick::SaveBundle { file_name, .. } => rfd::FileDialog::new().add_filter(t!("Pogue bundle"), &[crate::bundle::EXTENSION])
                     .set_title(t!("Save the games as a .pogue bundle")).set_directory(&home).set_file_name(file_name).save_file(),
-                Pick::ExportFolder { .. } => rfd::FileDialog::new().set_title(t!("Choose where to put the standalone copy (a folder named after the game is made in it)")).set_directory(&home).pick_folder(),
+                Pick::ExportFolder { appimage, .. } => rfd::FileDialog::new().set_title(if *appimage {
+                    t!("Choose where to put the AppImage")
+                } else {
+                    t!("Choose where to put the standalone copy (a folder named after the game is made in it)")
+                }).set_directory(&home).pick_folder(),
                 Pick::WinInstaller => rfd::FileDialog::new().add_filter(t!("Windows installers"), &["exe", "EXE", "msi", "MSI"])
                     .set_title(t!("Choose the game's installer")).set_directory(&home).pick_file(),
                 Pick::WinProgram => rfd::FileDialog::new().add_filter(t!("Windows programs"), &["exe", "EXE", "bat"])
@@ -1677,7 +1686,7 @@ impl Gui {
                 }
                 None => self.banner(Level::Warning, t!("There's no AppxManifest.xml in {folder}.", folder = path.display())),
             },
-            Pick::ExportFolder { id, saves, block_net } => self.export(&id, path, saves, block_net),
+            Pick::ExportFolder { id, saves, block_net, appimage } => self.export(&id, path, saves, block_net, appimage),
             Pick::ExportAppx { id, frameworks, .. } => self.export_appx(&id, path, frameworks),
             Pick::SaveBundle { ids, .. } => self.export_bundle(&ids, path),
             Pick::NetDest(transfer) => self.net_dest(&transfer, path),
@@ -1945,15 +1954,24 @@ impl Gui {
         v
     }
 
-    /// Copy an app (version) into a folder of its own that runs without Pogue (see export.rs).
-    pub(super) fn export(&mut self, id: &str, parent: PathBuf, include_saves: bool, block_net: bool) {
+    /// Copy an app (version) into an AppImage or a folder of its own that runs without Pogue (see export.rs).
+    pub(super) fn export(&mut self, id: &str, parent: PathBuf, include_saves: bool, block_net: bool, appimage: bool) {
         let Some(app) = self.apps.iter().find(|a| a.id() == id).cloned() else { return };
         let title = self.title_of(&app);
+        let rt = self.rt.clone();
+        if let Some(game) = app.id().strip_prefix("win:").and_then(crate::wingames::load) {
+            let req = crate::export::GameRequest { game, title: title.clone(), parent, include_saves };
+            self.jobs.queue(t!("Exporting {title}", title), move |ctx| {
+                let dest = crate::export::run_game(ctx, &rt, req)?;
+                ctx.ui(UiEvent::Exported(dest.clone()));
+                Ok(t!("Exported to {folder}", folder = dest.display()))
+            });
+            return;
+        }
         let other_sources = self.apps.iter().filter(|o| o.id() != app.id())
             .flat_map(|o| o.source.iter().cloned().chain(o.versions.iter().map(|v| v.source.clone())))
             .collect();
-        let rt = self.rt.clone();
-        let req = crate::export::Request { app, title: title.clone(), parent, other_sources, include_saves, block_net: Some(block_net) };
+        let req = crate::export::Request { app, title: title.clone(), parent, other_sources, include_saves, block_net: Some(block_net), appimage };
         self.jobs.queue(t!("Exporting {title}", title), move |ctx| {
             let dest = crate::export::run(ctx, &rt, req)?;
             ctx.ui(UiEvent::Exported(dest.clone()));

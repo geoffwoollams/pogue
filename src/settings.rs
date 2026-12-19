@@ -58,6 +58,8 @@ pub struct Settings {
     /// After wine-pogue is updated, bring every game's prefix up to date at once (behind the Updating overlay). Off:
     /// Wine does it for each game as it next starts.
     pub update_prefixes_now: bool,
+    /// A newly added game or app gets a prefix of its own (prefixes/apps/) instead of a shared one.
+    pub own_prefixes: bool,
     pub view: ViewMode,
     pub sort: SortBy,
     /// The top bar's filter (its menu: All, UWP, 16-bit, Win32, External).
@@ -219,6 +221,7 @@ impl Default for Settings {
             skipped_self_version: None,
             auto_update_runtime: true,
             update_prefixes_now: false,
+            own_prefixes: false,
             view: ViewMode::Grid,
             sort: SortBy::Name,
             filter: GameFilter::All,

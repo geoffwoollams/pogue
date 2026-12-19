@@ -13,26 +13,39 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 die() { echo "error: $*" >&2; exit 1; }
-[ -f "$HERE/game.conf" ] || die "game.conf is missing from $HERE"
+# where the game's prefix, game.conf and logs are: this folder, or for an AppImage (read-only) the one its AppRun made
+DATA="${POGUE_DATA:-$HERE}"
+LAUNCH="${POGUE_APPIMAGE:-$HERE/start.sh}"
+unset POGUE_DATA POGUE_APPIMAGE
+[ -f "$DATA/game.conf" ] || die "game.conf is missing from $DATA"
 [ -x "$HERE/wine-pogue/bin/wine" ] || die "Wine is missing from $HERE/wine-pogue"
 
-export WINEPREFIX="$HERE/prefix" WINEARCH=win64
+export WINEPREFIX="$DATA/prefix" WINEARCH=win64
 export PATH="$HERE/wine-pogue/bin:$PATH"
 PREFIX="$WINEPREFIX"
 export WINEDLLOVERRIDES="mscoree=d;dxgi=n;d3d11=n;d3d10core=n;d3d12=n;d3d12core=n;windows.storage=n"
 # web views need Wine Gecko: a Wine without it (wine-pogue-runner, wine-pogue-runner-64only) doesn't load the HTML engine
 [ -d "$HERE/wine-pogue/share/wine/gecko" ] || WINEDLLOVERRIDES="$WINEDLLOVERRIDES;mshtml=d"
 export WINEDEBUG="${WINEDEBUG:-err+all,fixme-all}"   # errors only: set WINEDEBUG for more
-export DXVK_LOG_LEVEL="${DXVK_LOG_LEVEL:-warn}" DXVK_LOG_PATH="$HERE/logs"
+export DXVK_LOG_LEVEL="${DXVK_LOG_LEVEL:-warn}" DXVK_LOG_PATH="$DATA/logs"
 
 WINE_USER=player GAMERTAG="" GAMERPIC="" XBL_DENY="" WINDOWED=0 FPS_HUD=0 OFFLINE=0 BLOCK_NET=0 BLOCK_ADS=0 PHONE="" POINTER=idle MANGOHUD=0 GAMEMODE=0 DLC=() PACKAGE="" EXE="" TITLE=""
-source "$HERE/game.conf" || die "game.conf has an error"
+KIND="" WORKDIR="" DISC="" SHUTDOWN_FILE=0 ARGS=()
+source "$DATA/game.conf" || die "game.conf has an error"
 [ -n "$PACKAGE" ] && [ -n "$EXE" ] || die "game.conf lacks PACKAGE or EXE (its last section)"
 [[ "$WINE_USER" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || die "WINE_USER in game.conf is letters, digits, dots, dashes and underscores (got '$WINE_USER')"
-APP="$PREFIX/drive_c/UWP/$PACKAGE"
+# KIND=game: a Windows, Windows 3.x or DOS game, or a whole Windows (EXE is a path below this folder). Else a Store app.
+if [ "$KIND" = game ]; then
+    APP="$HERE/$WORKDIR"
+    export WINEDLLOVERRIDES="winemenubuilder.exe=d;mscoree,mshtml=d"
+    export UWP_DATA_DIR="$HERE/wine-data"   # where wine-pogue finds the DOSBox-X in this folder
+    [ -e "$HERE/$EXE" ] || die "the game's program is missing: $HERE/$EXE"
+else
+    APP="$PREFIX/drive_c/UWP/$PACKAGE"
+fi
 [ -d "$APP" ] || die "the game's files are missing: $APP"
 
-launcher_id() { echo "uwp-standalone-$PACKAGE-$(printf '%s' "$HERE" | cksum | cut -d' ' -f1)"; }
+launcher_id() { echo "uwp-standalone-$PACKAGE-$(printf '%s' "${LAUNCH%/start.sh}" | cksum | cut -d' ' -f1)"; }
 desktop_quote() { local v="${1//\\/\\\\}"; v="${v//\"/\\\"}"; v="${v//\$/\\\$}"; v="${v//\`/\\\`}"; printf '"%s"' "$v"; }
 case "${1:-}" in
     --kill)
@@ -48,9 +61,9 @@ case "${1:-}" in
             echo "[Desktop Entry]"
             echo "Type=Application"
             echo "Name=${TITLE:-$PACKAGE}"
-            echo "Comment=${TITLE:-$PACKAGE} (standalone, from $HERE)"
-            echo "Exec=$(desktop_quote "$HERE/start.sh")"
-            [ -f "$HERE/icon.png" ] && echo "Icon=$HERE/icon.png"
+            echo "Comment=${TITLE:-$PACKAGE} (standalone, from ${LAUNCH%/start.sh})"
+            echo "Exec=$(desktop_quote "$LAUNCH")"
+            [ -f "$DATA/icon.png" ] && echo "Icon=$DATA/icon.png"
             echo "Terminal=false"
             echo "Categories=Game;"
             echo "StartupWMClass=${exe_name,,}"
@@ -96,14 +109,14 @@ scrub_registry() {
     local f
     for f in "$PREFIX"/*.reg; do
         [ -f "$f" ] || continue
-        Z_HOME="Z:${HOME//\//\\\\}" Z_HERE="Z:${HERE//\//\\\\}" awk '
+        Z_HOME="Z:${HOME//\//\\\\}" Z_HERE="Z:${HERE//\//\\\\}" Z_DATA="Z:${DATA//\//\\\\}" awk '
             function names(p) { return p != "Z:" && (index($0, p "\\\\") || index($0, p "\"")) }
             /^\[/ { k = $0; sub(/\][^\]]*$/, "", k); skip = (k == "[Volatile Environment")
                     font = (k ~ /\\\\Fonts$/ || k ~ /\\\\External Fonts$/) }
             skip { next }
             /^"/ {
                 if (font && index($0, "Z:\\\\")) next
-                if (names(ENVIRON["Z_HOME"]) || names(ENVIRON["Z_HERE"])) next
+                if (names(ENVIRON["Z_HOME"]) || names(ENVIRON["Z_HERE"]) || names(ENVIRON["Z_DATA"])) next
                 if ($0 ~ /^"ComputerName"="/) { print "\"ComputerName\"=\"UWP-GAME\""; next }
                 if ($0 ~ /^"Hostname"="/) { print "\"Hostname\"=\"uwp-game\""; next }
             }
@@ -112,7 +125,8 @@ scrub_registry() {
 }
 scrub_registry
 
-# game.conf's options
+if [ -z "$KIND" ]; then
+# a Store app's options from game.conf
 # full screen even when the game last asked to launch windowed (wine-pogue 12.0-rc2-pogue16 and newer)
 if [ "$WINDOWED" = 1 ]; then export WINE_CORE_WINDOWED=1; else export WINE_CORE_FULLSCREEN=1; fi
 [ "$FPS_HUD" = 1 ] && export DXVK_HUD=fps
@@ -125,13 +139,24 @@ export WINE_UWP_BLOCK_NET="$BLOCK_NET"
 [ -n "$PHONE" ] && export WINE_UWP_PHONE="$PHONE"
 [ -n "$GAMERTAG" ] && export WINE_UWP_GAMERTAG="$GAMERTAG"
 if [ -n "$GAMERPIC" ]; then
-    case "$GAMERPIC" in /*) pic="$GAMERPIC" ;; *) pic="$HERE/$GAMERPIC" ;; esac
+    case "$GAMERPIC" in /*) pic="$GAMERPIC" ;; *) pic="$DATA/$GAMERPIC"; [ -f "$pic" ] || pic="$HERE/$GAMERPIC" ;; esac
     if [ -f "$pic" ]; then export WINE_UWP_GAMERPIC="$pic"; else echo "warning: GAMERPIC $pic isn't there" >&2; fi
 fi
 [ -n "$XBL_DENY" ] && export WINE_UWP_XBL_DENY="$XBL_DENY"
 if [ ${#DLC[@]} -gt 0 ]; then
     WINE_APP_STORE_PACKAGES="$(IFS=';'; echo "${DLC[*]}")"
     export WINE_APP_STORE_PACKAGES
+fi
+else
+    # a game installed from a disc finds it in its CD drive, D:
+    if [ -n "$DISC" ]; then
+        mkdir -p "$PREFIX/dosdevices"
+        [ -e "$PREFIX/dosdevices/c:" ] || ln -s ../drive_c "$PREFIX/dosdevices/c:"
+        [ -e "$PREFIX/dosdevices/z:" ] || ln -s / "$PREFIX/dosdevices/z:"
+        ln -sfn "$HERE/$DISC" "$PREFIX/dosdevices/d:"
+    fi
+    # a whole Windows is asked to shut down, not stopped under it
+    if [ "$SHUTDOWN_FILE" = 1 ]; then export WINEDOSBOX_STOP_FILE="$DATA/logs/shut-down"; rm -f "$WINEDOSBOX_STOP_FILE"; fi
 fi
 WRAPPER=()
 if [ "$MANGOHUD" = 1 ]; then
@@ -151,7 +176,7 @@ if [ -n "${1:-}" ]; then
 fi
 declare -F game_fixes >/dev/null && game_fixes
 
-LOGS="$HERE/logs"
+LOGS="$DATA/logs"
 mkdir -p "$LOGS"
 cd "$APP" || exit 1
 rm -f "$PREFIX/drive_c/crash.txt"
@@ -163,14 +188,26 @@ echo "Logging to $LOG"
 stopped() {
     trap - INT TERM HUP
     echo "Stopping the game"
-    wineserver -k
+    if [ "$SHUTDOWN_FILE" = 1 ]; then
+        echo "Asking Windows to shut down (stop again to force it)"
+        echo shutdown > "$WINEDOSBOX_STOP_FILE"
+        trap 'wineserver -k' INT TERM HUP
+    else
+        wineserver -k
+    fi
     wineserver -w
     scrub_registry
     echo "=== stopped at $(date +%T) ===" >> "$LOG"
     exit 130
 }
 trap stopped INT TERM HUP
-"${WRAPPER[@]}" wine "$EXE" >> "$LOG" 2>&1 &
+if [ "$KIND" = game ]; then
+    program=("$HERE/$EXE" "${ARGS[@]}")
+    case "${EXE,,}" in *.bat) program=(cmd /c "${program[@]}") ;; esac
+else
+    program=("$EXE")
+fi
+"${WRAPPER[@]}" wine "${program[@]}" >> "$LOG" 2>&1 &
 wait $!
 RC=$?
 trap - INT TERM HUP

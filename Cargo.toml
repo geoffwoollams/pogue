@@ -29,6 +29,8 @@ mdns-sd = "0.23.0"
 zstd = "0.14.5"
 hmac = "0.12"
 getrandom = "0.3"
+# writes the squashfs of an exported AppImage
+backhand = { version = "0.25.1", default-features = false, features = ["zstd", "parallel"] }
 
 [profile.release]
 strip = true

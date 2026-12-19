@@ -861,6 +861,8 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
         put_part(ctx, src, p, &paths::uwp_data().join("dosbox-x"), &mut done, total)?;
     }
     // a folder several games share is unpacked once
+    let own_prefixes = crate::settings::Settings::load().own_prefixes;
+    let mut own_of = std::collections::HashMap::new();
     let mut unpacked: BTreeMap<usize, PathBuf> = BTreeMap::new();
     let mut added = Vec::new();
     let mut select = None;
@@ -925,7 +927,15 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
         let retro = matches!(g.kind, Some(GameKind::Dos | GameKind::Win3x));
         let fi = item.folder.ok_or_else(|| t!("{title} has no folder in the bundle", title))?;
         let folder = m.folders.get(fi).ok_or_else(|| t!("{title}'s folder isn't in the bundle", title))?;
-        let shared = if retro { paths::retro_prefix() } else { paths::default_prefix() };
+        // Settings' "Each app gets its own prefix": one for the games of a folder, which stay together
+        let own = own_prefixes && !folder.prefix;
+        let shared = if own {
+            own_of.entry(fi).or_insert_with(|| paths::new_app_prefix(&util::slug(title), &[])).clone()
+        } else if retro {
+            paths::retro_prefix()
+        } else {
+            paths::default_prefix()
+        };
         let name = safe_relative(&folder.name).filter(|p| p.components().count() == 1).unwrap_or_else(|| PathBuf::from(util::slug(title)));
         let root = match unpacked.get(&fi) {
             Some(r) => r.clone(),
@@ -961,7 +971,7 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
             .map(|c| root.join(c).to_string_lossy().to_string()).collect::<Vec<_>>().join(";");
         g.prefix = prefix.clone();
         // a prefix of its own Pogue put here: removing the game may offer to delete it
-        g.created_prefix = folder.prefix;
+        g.created_prefix = folder.prefix || own;
         if g.runner == Runner::Umu && wingames::umu().is_none() {
             ctx.warning(t!("{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine", title));
             g.runner = Runner::WinePogue;

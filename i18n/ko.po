@@ -6478,3 +6478,54 @@ msgstr "{title}의 추가 콘텐츠 코드를 복사했습니다: {entry}"
 
 msgid "Other add-ons (StoreId:OfferToken:Durable, one per line):"
 msgstr "기타 추가 콘텐츠(StoreId:OfferToken:Durable, 한 줄에 하나씩):"
+
+msgid "Choose where to put the AppImage"
+msgstr "AppImage를 둘 위치를 선택하세요"
+
+msgid "Copies the game, Wine and everything they need into one AppImage file, to play without Pogue or move to another computer. Its saves and options are kept in a folder beside it, made when it first runs."
+msgstr "게임과 Wine, 필요한 모든 것을 AppImage 파일 하나에 담아 Pogue 없이 플레이하거나 다른 컴퓨터로 옮길 수 있게 합니다. 저장 데이터와 설정은 처음 실행할 때 옆에 만들어지는 폴더에 보관됩니다."
+
+msgid "Exported to {file}: run it to play. Its saves and options (game.conf) are kept in {data}, made when it first runs."
+msgstr "{file}(으)로 내보냈습니다. 실행하면 플레이할 수 있습니다. 저장 데이터와 설정(game.conf)은 처음 실행할 때 만들어지는 {data}에 보관됩니다."
+
+msgid "Making the AppImage"
+msgstr "AppImage 만드는 중"
+
+msgid "couldn't make the AppImage: {e}"
+msgstr "AppImage를 만들지 못했습니다: {e}"
+
+msgid "{file} already exists: choose another folder, or move it away first"
+msgstr "{file}이(가) 이미 있습니다. 다른 폴더를 선택하거나 먼저 옮기세요"
+
+msgid "Copying its disc"
+msgstr "디스크 복사 중"
+
+msgid "Each app gets its own prefix"
+msgstr "앱마다 전용 프리픽스 사용"
+
+msgid "Games and apps added from now on each get a Wine prefix of their own, rather than sharing one. Each takes a few hundred MB more, and exports of them are cleaner."
+msgstr "앞으로 추가하는 게임과 앱은 프리픽스를 공유하지 않고 각자 전용 Wine 프리픽스를 갖습니다. 각각 수백 MB를 더 차지하지만 내보내기가 더 깔끔해집니다."
+
+msgid "Make one AppImage file"
+msgstr "AppImage 파일 하나로 만들기"
+
+msgid "One file to run, rather than a folder with start.sh, game.conf and the game's files in the open."
+msgstr "start.sh, game.conf, 게임 파일이 그대로 보이는 폴더 대신 실행할 파일 하나로 만듭니다."
+
+msgid "Windows/386 in 386 mode can't be exported"
+msgstr "386 모드의 Windows/386은 내보낼 수 없습니다"
+
+msgid "its disc {file} can't be taken along: the copy has no CD drive"
+msgstr "디스크 {file}은(는) 가져갈 수 없습니다. 사본에는 CD 드라이브가 없습니다"
+
+msgid "{file} is outside the game's folder"
+msgstr "{file}이(가) 게임 폴더 밖에 있습니다"
+
+msgid "{title} is 32-bit, and this wine-pogue runs 64-bit programs only"
+msgstr "{title}은(는) 32비트인데 이 wine-pogue는 64비트 프로그램만 실행합니다"
+
+msgid "{title} is still being installed: finish that first"
+msgstr "{title}이(가) 아직 설치 중입니다. 먼저 마치세요"
+
+msgid "{title} runs with Proton here: the copy runs it with wine-pogue's Wine"
+msgstr "{title}은(는) 여기서 Proton으로 실행됩니다. 사본은 wine-pogue의 Wine으로 실행합니다"

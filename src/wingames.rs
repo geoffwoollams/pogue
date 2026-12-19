@@ -1376,44 +1376,12 @@ fn run_os(rt: &Runtime, g: &WinGame, key: &str, session: play::Session) -> play:
     let _ = std::fs::remove_file(&stop);
     let mut cmd = wine_command(rt, &g.prefix);
     cmd.envs(crate::play::overlay_env(&g.title, Some(&g.icon())));
-    cmd.envs(os.env(version));
+    let fullscreen = std::env::var(crate::play::FULLSCREEN_VAR).as_deref() == Ok("1");
+    cmd.envs(boot_env(g, version, os, fullscreen));
     if let Some(image) = &dos386 {
         cmd.env("WINEDOSBOX_BOOT_DISK", image);
     }
     cmd.env("WINEDOSBOX_STOP_FILE", &stop);
-    if g.dos.shader.trim().is_empty() {
-        cmd.env("WINEDOSBOX_SHADER", OS_SHADER);
-    }
-    // 3.x's VGA driver (setup, and its first start) froze the picture in step with the display (X11), and NT 3.x's S3
-    // driver left most of it undrawn; 3.0 has only its VGA driver, which froze its desktop half drawn
-    let unsynced = matches!(version, crate::guestos::OsVersion::WinNt31 | crate::guestos::OsVersion::WinNt351 | crate::guestos::OsVersion::Win30);
-    if (!version.image_only() && os.install.is_some()) || unsynced {
-        cmd.env("WINEDOSBOX_VSYNC", "0");
-    }
-    let fullscreen = std::env::var(crate::play::FULLSCREEN_VAR).as_deref() == Ok("1");
-    for (k, v) in g.dos.env() {
-        // the look and window only: the PC is the Windows' own
-        if (k == "WINEDOSBOX_WINDOWED" && fullscreen) || matches!(k, "WINEDOSBOX_IPX" | "WINE_WIN16_FRAME" | "WINEDOSBOX_JOYSTICK") {
-            continue;
-        }
-        cmd.env(k, v);
-    }
-    let images: Vec<String> = g.cd_image.split(';').map(str::trim).filter(|s| !s.is_empty() && !s.contains(';')).map(String::from).collect();
-    if !images.is_empty() {
-        cmd.env("WINE_CD_IMAGE", images.join(";"));
-    }
-    let map = pad_map_env(&g.controls);
-    if !map.is_empty() {
-        cmd.env("WINE_PAD_MAP", map);
-    }
-    for line in g.env.lines() {
-        if let Some((k, v)) = line.trim().split_once('=') {
-            let k = k.trim().trim_start_matches("export ").trim();
-            if !k.is_empty() && k.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
-                cmd.env(k, v.trim());
-            }
-        }
-    }
     // winevdm is 32-bit: Windows' 32-bit folder
     cmd.args(["C:\\windows\\syswow64\\winevdm.exe", "--boot"]).current_dir(install_dir_or_home(g)).stdin(Stdio::null());
     match file.and_then(|f| Some((f.try_clone().ok()?, f))) {
@@ -1518,73 +1486,10 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
             c
         }
     };
-    if g.dxvk_hud {
-        cmd.env("DXVK_HUD", "fps");
-    }
     cmd.envs(crate::play::overlay_env(&g.title, Some(&g.icon())));
-    // a DOS game's DOSBox settings (its own environment variables below still win)
     let fullscreen = std::env::var(crate::play::FULLSCREEN_VAR).as_deref() == Ok("1");
-    if g.kind() == GameKind::Dos {
-        for (k, v) in g.dos.env() {
-            // started from a fullscreen library: fullscreen whatever the game's own "Start in a window" says
-            if fullscreen && k == "WINEDOSBOX_WINDOWED" {
-                continue;
-            }
-            cmd.env(k, v);
-        }
-    }
-    if g.kind() != GameKind::Dos {
-        cmd.env("WINE_POINTER", g.pointer.key());
-    }
-    let colors256 = g.colors256 && g.kind() == GameKind::Windows;
-    if colors256 {
-        // drawn for a 640x480 screen in 256 colours (Myst32): a palette display, the mode change it asks for accepted
-        // without changing the screen, and its window scaled up as a whole as a Windows 3.x game's, full screen
-        cmd.env("WINE_256COLORS", "1");
-        cmd.env("WINE_SCALE_GAME", "1");
-        cmd.env("WINE_EMULATE_MODESET", "2");
-        cmd.env("WINE_WIN16_FULLSCREEN", "1");
-        if let Some(zoom) = g.zoom {
-            cmd.env("WINE_WIN16_ZOOM", format!("{zoom}"));
-        }
-    }
-    if let Some(v) = g.winver.as_deref().filter(|v| crate::knownapps_schema::WINVER.iter().any(|(k, _)| k == v)) {
-        cmd.env("WINE_WINVER", v);
-        // a game of Windows 95, 98 or ME may ask for a screen mode the screen lacks: emulated, its picture scaled
-        if matches!(v, "win95" | "win98" | "winme") && !colors256 {
-            cmd.env("WINE_EMULATE_MODESET", "1");
-        }
-    }
-    // full screen unless the game starts in a window (a full screen library starts it full screen whatever it says)
-    if g.kind() == GameKind::Win3x && (fullscreen || !g.windowed) {
-        cmd.env("WINE_WIN16_FULLSCREEN", "1");
-    }
-    if g.kind() == GameKind::Win3x {
-        if let Some(keep) = g.keep_size {
-            cmd.env("WINE_WIN16_SCALE", if keep { "1" } else { "0" });
-        }
-        if let Some(zoom) = g.zoom {
-            cmd.env("WINE_WIN16_ZOOM", format!("{zoom}"));
-        }
-    }
-    if matches!(g.kind(), GameKind::Dos | GameKind::Win3x) {
-        let images: Vec<String> = cd_images(&g).iter().map(|p| p.to_string_lossy().to_string()).filter(|p| !p.contains(';')).collect();
-        if !images.is_empty() {
-            cmd.env("WINE_CD_IMAGE", images.join(";"));
-        }
-        let map = pad_map_env(&g.controls);
-        if !map.is_empty() {
-            cmd.env("WINE_PAD_MAP", map);
-        }
-    }
-    for line in g.env.lines() {
-        if let Some((k, v)) = line.trim().split_once('=') {
-            let k = k.trim().trim_start_matches("export ").trim();
-            if !k.is_empty() && k.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
-                cmd.env(k, v.trim());
-            }
-        }
-    }
+    let images: Vec<String> = cd_images(&g).iter().map(|p| p.to_string_lossy().to_string()).filter(|p| !p.contains(';')).collect();
+    cmd.envs(play_env(g, fullscreen, &images));
     if g.exe.extension().map(|e| e.eq_ignore_ascii_case("bat")).unwrap_or(false) {
         cmd.args(["cmd", "/c"]);
     }
@@ -1647,8 +1552,112 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     session.finish(status, stopped, Some(log), None, error)
 }
 
+/// The variables a Windows, Windows 3.x or DOS game starts with: its options, its CD `images` and its own lines.
+pub(crate) fn play_env(g: &WinGame, fullscreen: bool, images: &[String]) -> Vec<(String, String)> {
+    let mut env: Vec<(String, String)> = Vec::new();
+    let mut set = |k: &str, v: String| env.push((k.to_string(), v));
+    if g.dxvk_hud {
+        set("DXVK_HUD", "fps".into());
+    }
+    // a DOS game's DOSBox settings (its own environment variables below still win)
+    if g.kind() == GameKind::Dos {
+        for (k, v) in g.dos.env() {
+            // started from a fullscreen library: fullscreen whatever the game's own "Start in a window" says
+            if fullscreen && k == "WINEDOSBOX_WINDOWED" {
+                continue;
+            }
+            set(k, v);
+        }
+    }
+    if g.kind() != GameKind::Dos {
+        set("WINE_POINTER", g.pointer.key().into());
+    }
+    let colors256 = g.colors256 && g.kind() == GameKind::Windows;
+    if colors256 {
+        // drawn for a 640x480 screen in 256 colours (Myst32): a palette display, the mode change it asks for accepted
+        // without changing the screen, and its window scaled up as a whole as a Windows 3.x game's, full screen
+        set("WINE_256COLORS", "1".into());
+        set("WINE_SCALE_GAME", "1".into());
+        set("WINE_EMULATE_MODESET", "2".into());
+        set("WINE_WIN16_FULLSCREEN", "1".into());
+        if let Some(zoom) = g.zoom {
+            set("WINE_WIN16_ZOOM", format!("{zoom}"));
+        }
+    }
+    if let Some(v) = g.winver.as_deref().filter(|v| crate::knownapps_schema::WINVER.iter().any(|(k, _)| k == v)) {
+        set("WINE_WINVER", v.into());
+        // a game of Windows 95, 98 or ME may ask for a screen mode the screen lacks: emulated, its picture scaled
+        if matches!(v, "win95" | "win98" | "winme") && !colors256 {
+            set("WINE_EMULATE_MODESET", "1".into());
+        }
+    }
+    // full screen unless the game starts in a window (a full screen library starts it full screen whatever it says)
+    if g.kind() == GameKind::Win3x {
+        if fullscreen || !g.windowed {
+            set("WINE_WIN16_FULLSCREEN", "1".into());
+        }
+        if let Some(keep) = g.keep_size {
+            set("WINE_WIN16_SCALE", if keep { "1" } else { "0" }.into());
+        }
+        if let Some(zoom) = g.zoom {
+            set("WINE_WIN16_ZOOM", format!("{zoom}"));
+        }
+    }
+    if matches!(g.kind(), GameKind::Dos | GameKind::Win3x) {
+        if !images.is_empty() {
+            set("WINE_CD_IMAGE", images.join(";"));
+        }
+        let map = pad_map_env(&g.controls);
+        if !map.is_empty() {
+            set("WINE_PAD_MAP", map);
+        }
+    }
+    env.extend(own_env(&g.env));
+    env
+}
+
+/// A game's "other environment variables" lines.
+fn own_env(lines: &str) -> Vec<(String, String)> {
+    lines.lines().filter_map(|line| line.trim().split_once('=')).filter_map(|(k, v)| {
+        let k = k.trim().trim_start_matches("export ").trim();
+        (!k.is_empty() && k.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')).then(|| (k.to_string(), v.trim().to_string()))
+    }).collect()
+}
+
+/// The variables a booted Windows starts with (without its stop file).
+pub(crate) fn boot_env(g: &WinGame, version: crate::guestos::OsVersion, os: &crate::guestos::OsSettings, fullscreen: bool) -> Vec<(String, String)> {
+    let mut env: Vec<(String, String)> = os.env(version).into_iter().map(|(k, v)| (k.to_string(), v)).collect();
+    let mut set = |k: &str, v: String| env.push((k.to_string(), v));
+    if g.dos.shader.trim().is_empty() {
+        set("WINEDOSBOX_SHADER", OS_SHADER.into());
+    }
+    // 3.x's VGA driver (setup, and its first start) froze the picture in step with the display (X11), and NT 3.x's S3
+    // driver left most of it undrawn; 3.0 has only its VGA driver, which froze its desktop half drawn
+    let unsynced = matches!(version, crate::guestos::OsVersion::WinNt31 | crate::guestos::OsVersion::WinNt351 | crate::guestos::OsVersion::Win30);
+    if (!version.image_only() && os.install.is_some()) || unsynced {
+        set("WINEDOSBOX_VSYNC", "0".into());
+    }
+    for (k, v) in g.dos.env() {
+        // the look and window only: the PC is the Windows' own
+        if (k == "WINEDOSBOX_WINDOWED" && fullscreen) || matches!(k, "WINEDOSBOX_IPX" | "WINE_WIN16_FRAME" | "WINEDOSBOX_JOYSTICK") {
+            continue;
+        }
+        set(k, v);
+    }
+    let images: Vec<String> = g.cd_image.split(';').map(str::trim).filter(|s| !s.is_empty() && !s.contains(';')).map(String::from).collect();
+    if !images.is_empty() {
+        set("WINE_CD_IMAGE", images.join(";"));
+    }
+    let map = pad_map_env(&g.controls);
+    if !map.is_empty() {
+        set("WINE_PAD_MAP", map);
+    }
+    env.extend(own_env(&g.env));
+    env
+}
+
 /// The prefix's D: is a CD drive for Wine (the drive type installers and games check), set once.
-fn cd_drive(rt: &Runtime, prefix: &Path) {
+pub(crate) fn cd_drive(rt: &Runtime, prefix: &Path) {
     let set = std::fs::read_to_string(prefix.join("user.reg")).is_ok_and(|r| r.contains("\"d:\"=\"cdrom\""));
     if set {
         return;

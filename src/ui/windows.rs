@@ -75,9 +75,13 @@ pub fn title_from_installer(p: &Path) -> String {
     words.join(" ")
 }
 
-/// A new game's prefix, chosen for it: the shared retro one for a Windows 3.x or DOS program, else the shared default
-/// one (what the desktop runs Windows programs in too). Store apps have one of their own (prefixes/uwp).
-pub(super) fn new_prefix_for(_title: &str, exe: &Path) -> String {
+/// A new game's prefix, chosen for it: one of its own when Settings ask for that; else the shared retro one for a
+/// Windows 3.x or DOS program, or the shared default one (what the desktop runs Windows programs in too). Store apps have
+/// theirs chosen as they are set up (uwp.rs).
+pub(super) fn new_prefix_for(own: bool, title: &str, exe: &Path) -> String {
+    if own {
+        return paths::new_app_prefix(&wingames::new_id(title), &[]).to_string_lossy().to_string();
+    }
     if crate::peicon::kind(exe).is_retro() {
         return paths::retro_prefix().to_string_lossy().to_string();
     }
@@ -98,7 +102,7 @@ impl Gui {
             WinKind::Installer => title_from_installer(&path),
             _ => self.known_title(&path).unwrap_or_else(|| wingames::title_from_exe(&path)),
         };
-        let prefix = in_prefix.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| new_prefix_for(&title, &path));
+        let prefix = in_prefix.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| new_prefix_for(self.settings.own_prefixes, &title, &path));
         self.ask(Dialog::AddWindows(WinForm { path: path.clone(), kind, title, prefix, programs: vec![path], choice: 0,
                                               runner: Runner::WinePogue, launcher: self.settings.install_launcher, in_prefix }));
     }
@@ -140,7 +144,7 @@ impl Gui {
         let title = known.and_then(|_| self.known_title(&programs[0]))
             .or_else(|| Some(wingames::title_from_folder(&dir)).filter(|t| !t.is_empty()))
             .unwrap_or_else(|| wingames::title_from_exe(&programs[0]));
-        let prefix = in_prefix.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| new_prefix_for(&title, &programs[0]));
+        let prefix = in_prefix.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| new_prefix_for(self.settings.own_prefixes, &title, &programs[0]));
         self.ask(Dialog::AddWindows(WinForm { path: dir, kind: WinKind::Folder, title, prefix, programs, choice: 0,
                                               runner: Runner::WinePogue, launcher: self.settings.install_launcher, in_prefix }));
         true
@@ -172,7 +176,7 @@ impl Gui {
                 f.title = if f.kind == WinKind::Installer { title_from_installer(&f.path) }
                           else { self.known_title(&f.path).unwrap_or_else(|| wingames::title_from_exe(&f.path)) };
                 if f.in_prefix.is_none() {
-                    f.prefix = new_prefix_for(&f.title, &f.path);
+                    f.prefix = new_prefix_for(self.settings.own_prefixes, &f.title, &f.path);
                 }
             }
         }
@@ -201,7 +205,7 @@ impl Gui {
                 }
                 if f.in_prefix.is_none() {
                     if let Some(exe) = f.programs.get(f.choice) {
-                        f.prefix = new_prefix_for(&f.title, exe);
+                        f.prefix = new_prefix_for(self.settings.own_prefixes, &f.title, exe);
                     }
                 }
             }
@@ -212,7 +216,7 @@ impl Gui {
             super::text_nav(ui, &r, &f.title);
             if r.changed() && f.in_prefix.is_none() {
                 if let Some(exe) = f.programs.get(f.choice) {
-                    f.prefix = new_prefix_for(&f.title, exe);
+                    f.prefix = new_prefix_for(self.settings.own_prefixes, &f.title, exe);
                 }
             }
         });
@@ -481,8 +485,14 @@ impl Gui {
                 k += 1;
             }
             taken.push(id.clone());
-            let prefix = r.in_prefix.clone().unwrap_or_else(|| PathBuf::from(new_prefix_for(&title, &exe)));
-            games.push(WinGame { id, title, exe, prefix, runner: Runner::WinePogue, ..Default::default() });
+            // several added at once: none has made its prefix yet
+            let own = self.settings.own_prefixes && r.in_prefix.is_none();
+            let prefix = r.in_prefix.clone().unwrap_or_else(|| if own {
+                paths::new_app_prefix(&id, &games.iter().map(|g: &WinGame| g.prefix.clone()).collect::<Vec<_>>())
+            } else {
+                PathBuf::from(new_prefix_for(false, &title, &exe))
+            });
+            games.push(WinGame { id, title, exe, prefix, created_prefix: own, runner: Runner::WinePogue, ..Default::default() });
         }
         match games.len() {
             0 => {}
