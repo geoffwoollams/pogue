@@ -242,6 +242,25 @@ pub fn screens() -> Vec<Value> {
     out
 }
 
+/// The display scaling the desktop applies, for problem reports: Xft.dpi, GNOME's and KDE's scale settings, and the
+/// lines of xdpyinfo that give the X screen's size and resolution and whether DRI3 is there.
+pub fn display_scale() -> Value {
+    let xft = output("xrdb", &["-query"]).and_then(|t| t.lines().find_map(|l| l.strip_prefix("Xft.dpi:").map(|v| v.trim().to_string())));
+    let gs = |key: &str| output("gsettings", &["get", "org.gnome.desktop.interface", key]).map(|v| v.trim().to_string());
+    let xdpyinfo = output("xdpyinfo", &[]).map(|t| {
+        t.lines().map(str::trim).filter(|l| l.starts_with("dimensions:") || l.starts_with("resolution:") || l.contains("DRI3") || l.contains("Present"))
+            .collect::<Vec<_>>().join("; ")
+    });
+    json!({
+        "xft_dpi": xft,
+        "gnome_scaling_factor": gs("scaling-factor"),
+        "gnome_text_scaling_factor": gs("text-scaling-factor"),
+        "gdk_scale": env("GDK_SCALE"), "gdk_dpi_scale": env("GDK_DPI_SCALE"), "qt_scale_factor": env("QT_SCALE_FACTOR"),
+        "kde_scale": env("KDE_SCALE"),
+        "xdpyinfo": xdpyinfo,
+    })
+}
+
 /// The first line a program prints for --version (on stdout or stderr), or None when it isn't installed.
 fn version_of(cmd: &str, arg: &str) -> Option<String> {
     let o = Command::new(cmd).arg(arg).stdin(Stdio::null()).output().ok()?;
@@ -361,6 +380,7 @@ pub fn system() -> Value {
         "controllers": controllers(),
         "device": device(),
         "screens": screens(),
+        "display_scale": display_scale(),
         "versions": versions(),
         "os_release": os_release(),
         "languages": languages(),
