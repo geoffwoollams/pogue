@@ -4448,12 +4448,18 @@ msgid "Windows 3.x runtimes"
 msgstr "Windows 3.x çalışma zamanları"
 
 #: src/ui/mod.rs:2440
-msgid "Old Windows: a CD image, floppy disk image or hard disk image…"
-msgstr "Eski Windows sürümleri: CD kalıbı, disket kalıbı veya sabit disk kalıbı…"
+msgid "Old Windows from an image file: a CD (.iso), floppy (.img) or hard disk image…"
+msgstr "Eski Windows sürümleri bir kalıp dosyasından: CD (.iso), disket (.img) veya sabit disk kalıbı…"
+
+msgid "Pick one file: a CD image, the first setup floppy's image, or a hard disk image with Windows on it."
+msgstr "Tek bir dosya seçin: bir CD kalıbı, ilk kurulum disketinin kalıbı veya üzerinde Windows bulunan bir sabit disk kalıbı."
 
 #: src/ui/mod.rs:2436
-msgid "Old Windows: its setup disks or CD folder, or an installed one's folder…"
-msgstr "Eski Windows sürümleri: kurulum disketleri, CD klasörü veya yüklü bir Windows'un klasörü…"
+msgid "Old Windows from a folder: setup disk files, a CD's files or an installed Windows…"
+msgstr "Eski Windows sürümleri bir klasörden: kurulum disketlerinin, bir CD'nin veya yüklü bir Windows'un dosyaları…"
+
+msgid "Pick a folder with Windows 3.x, 95, 98 or ME in it: its setup disks' files copied together, its CD's files, or the C: folder of an installed one."
+msgstr "İçinde Windows 3.x, 95, 98 veya ME bulunan bir klasör seçin: kurulum disketlerinin bir araya kopyalanmış dosyaları, CD'sinin dosyaları veya yüklü bir Windows'un C: klasörü."
 
 #: src/guestos.rs:28
 msgid "Windows 95"

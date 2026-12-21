@@ -4449,12 +4449,18 @@ msgid "Windows 3.x runtimes"
 msgstr "Entornos de ejecución de Windows 3.x"
 
 #: src/ui/mod.rs:2440
-msgid "Old Windows: a CD image, floppy disk image or hard disk image…"
-msgstr "Windows antiguos: una imagen de CD, de disquete o de disco duro…"
+msgid "Old Windows from an image file: a CD (.iso), floppy (.img) or hard disk image…"
+msgstr "Windows antiguos desde un archivo de imagen: de CD (.iso), de disquete (.img) o de disco duro…"
+
+msgid "Pick one file: a CD image, the first setup floppy's image, or a hard disk image with Windows on it."
+msgstr "Elige un solo archivo: una imagen de CD, la imagen del primer disquete de instalación o una imagen de disco duro con Windows."
 
 #: src/ui/mod.rs:2436
-msgid "Old Windows: its setup disks or CD folder, or an installed one's folder…"
-msgstr "Windows antiguos: sus disquetes de instalación o la carpeta de su CD, o la carpeta de uno instalado…"
+msgid "Old Windows from a folder: setup disk files, a CD's files or an installed Windows…"
+msgstr "Windows antiguos desde una carpeta: archivos de los disquetes de instalación, de un CD o de un Windows instalado…"
+
+msgid "Pick a folder with Windows 3.x, 95, 98 or ME in it: its setup disks' files copied together, its CD's files, or the C: folder of an installed one."
+msgstr "Elige una carpeta con Windows 3.x, 95, 98 o ME: los archivos de sus disquetes de instalación copiados juntos, los de su CD o la carpeta C: de uno instalado."
 
 #: src/guestos.rs:28
 msgid "Windows 95"

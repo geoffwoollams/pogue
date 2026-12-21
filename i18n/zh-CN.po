@@ -4429,12 +4429,18 @@ msgid "Windows 3.x runtimes"
 msgstr "Windows 3.x 运行库"
 
 #: src/ui/mod.rs:2440
-msgid "Old Windows: a CD image, floppy disk image or hard disk image…"
-msgstr "旧版 Windows：CD 镜像、软盘镜像或硬盘镜像…"
+msgid "Old Windows from an image file: a CD (.iso), floppy (.img) or hard disk image…"
+msgstr "旧版 Windows，来自镜像文件：CD (.iso)、软盘 (.img) 或硬盘镜像…"
+
+msgid "Pick one file: a CD image, the first setup floppy's image, or a hard disk image with Windows on it."
+msgstr "选择一个文件：CD 镜像、第一张安装软盘的镜像，或装有 Windows 的硬盘镜像。"
 
 #: src/ui/mod.rs:2436
-msgid "Old Windows: its setup disks or CD folder, or an installed one's folder…"
-msgstr "旧版 Windows：安装盘或 CD 文件夹，或已安装系统的文件夹…"
+msgid "Old Windows from a folder: setup disk files, a CD's files or an installed Windows…"
+msgstr "旧版 Windows，来自文件夹：安装盘的文件、CD 的文件或已安装系统…"
+
+msgid "Pick a folder with Windows 3.x, 95, 98 or ME in it: its setup disks' files copied together, its CD's files, or the C: folder of an installed one."
+msgstr "选择一个装有 Windows 3.x、95、98 或 ME 的文件夹：复制到一起的安装盘文件、CD 里的文件，或已安装系统的 C: 文件夹。"
 
 #: src/guestos.rs:28
 msgid "Windows 95"
