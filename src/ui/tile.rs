@@ -248,6 +248,11 @@ impl Gui {
             Stacking::Center => area.center().y - h / 2.0,
             Stacking::Bottom => area.bottom() - h,
         };
+        // text on a picture with no darkening of the tile's own: a soft shade behind it, as the band is
+        if !c.band && h > 0.0 && c.overlay < 0.3 && (c.background.is_some() || !c.collection.is_empty()) {
+            let (t, b) = ((top - 12.0 * k).max(rect.top()), if c.stacking == Stacking::Bottom { rect.bottom() } else { (top + h + 12.0 * k).min(rect.bottom()) });
+            shade(p, Rect::from_min_max(Pos2::new(rect.left(), t), Pos2::new(rect.right(), b)), 12.0 * k, if c.stacking == Stacking::Bottom { 0.0 } else { 12.0 * k }, 150);
+        }
         if c.band && h > 0.0 {
             let band = Rect::from_min_max(Pos2::new(rect.left(), top - 6.0 * k), Pos2::new(rect.right(), rect.bottom()));
             p.rect_filled(band, 0.0, Color32::from_black_alpha(150));
@@ -258,11 +263,15 @@ impl Gui {
     }
 
     /// The name and logo at the bottom, and the badge in the corner.
-    fn tile_branding(&mut self, ui: &egui::Ui, p: &egui::Painter, a: &App, c: Option<&Content>, badge: Option<&str>, rect: Rect, k: f32) {
+    fn tile_branding(&mut self, ui: &egui::Ui, p: &egui::Painter, a: &App, c: Option<&Content>, badge: Option<&str>, rect: Rect, k: f32, shaded: bool) {
         let pad = 8.0 * k;
         let branding = c.map_or(Branding::None, |c| c.branding);
         let mut x = rect.left() + pad;
         let base = rect.bottom() - 6.0 * k;
+        if shaded && (badge.is_some() || branding != Branding::None) {
+            let h = 30.0 * k;
+            shade(p, Rect::from_min_max(Pos2::new(rect.left(), rect.bottom() - h), rect.max), h, 0.0, 140);
+        }
         if matches!(branding, Branding::Logo | Branding::NameAndLogo) {
             if let Some(icon) = &a.icon {
                 let r = Rect::from_min_size(Pos2::new(x, base - 18.0 * k), Vec2::splat(18.0 * k));
@@ -298,11 +307,12 @@ impl Gui {
         if key == ICON {
             self.paint_icon(ui, p, a, rect, 0.0);
             if badge.is_some() {
-                self.tile_branding(ui, p, a, None, badge, rect, k);
+                self.tile_branding(ui, p, a, None, badge, rect, k, false);
             }
             return;
         }
-        let content = self.tiles.content(key);
+        let names = self.tile_names(a);
+        let content = self.tiles.content(key, &names);
         let Some(c) = content.as_ref().as_ref() else {
             self.paint_icon(ui, p, a, rect, 0.0);
             return;
@@ -329,7 +339,14 @@ impl Gui {
                 self.tile_face(ui, p, a, c, text, k, bg, room);
             }
         }
-        self.tile_branding(ui, p, a, Some(c), badge, rect, k);
+        // a picture under the name: shaded at the bottom so it reads
+        let shaded = c.background.is_some() || !c.collection.is_empty() || (!c.peek.is_empty() && shift < 0.5);
+        self.tile_branding(ui, p, a, Some(c), badge, rect, k, shaded);
+    }
+
+    /// What a tile's text may be that just repeats the app's name.
+    fn tile_names(&self, a: &App) -> Vec<String> {
+        vec![self.title_of(a), a.title().to_string(), a.name.clone()]
     }
 
     /// Draws an app's live tile on its card; false when it has none (the card shows its icon then).
@@ -342,9 +359,10 @@ impl Gui {
         let still = self.settings.reduce_motion;
         let shown = self.tiles.shown(a);
         // newest first: the queue turns over from the latest
+        let names = self.tile_names(a);
         let keys: Vec<String> = match &shown {
             Some(s) if !s.notes.is_empty() => s.notes.iter().rev().map(|n| n.xml.clone())
-                .filter(|x| self.tiles.content(x).is_some()).collect(),
+                .filter(|x| self.tiles.content(x, &names).is_some()).collect(),
             _ => Vec::new(),
         };
         let badge = shown.as_ref().and_then(|s| s.badge.clone());
@@ -387,7 +405,7 @@ impl Gui {
         // a peek tile's slide between picture and text
         let cycle = PEEK_PICTURE + SLIDE + PEEK_TEXT + SLIDE;
         let phase = (t + offset * cycle).rem_euclid(cycle);
-        let has_peek = |s: &mut Self, key: &str| s.tiles.content(key).as_ref().as_ref().is_some_and(|c| !c.peek.is_empty());
+        let has_peek = |s: &mut Self, key: &str| s.tiles.content(key, &names).as_ref().as_ref().is_some_and(|c| !c.peek.is_empty());
         let shift = if !has_peek(self, &current) {
             0.0
         } else if still {
@@ -422,6 +440,29 @@ impl Gui {
         self.tile_wake = self.tile_wake.min(wake);
         true
     }
+}
+
+/// A black shade over `rect` that fades in over `up` at the top and out over `down` at the bottom (a `down` of 0 stays solid
+/// to the bottom edge), `alpha` at the most.
+fn shade(p: &egui::Painter, rect: Rect, up: f32, down: f32, alpha: u8) {
+    let clear = Color32::from_black_alpha(0);
+    let dark = Color32::from_black_alpha(alpha);
+    let mut mesh = egui::Mesh::default();
+    let mut row = |y: f32, c: Color32| {
+        let i = mesh.vertices.len() as u32;
+        for x in [rect.left(), rect.right()] {
+            mesh.vertices.push(egui::epaint::Vertex { pos: Pos2::new(x, y), uv: egui::epaint::WHITE_UV, color: c });
+        }
+        i
+    };
+    let up = up.min(rect.height() / 2.0);
+    let down = down.min(rect.height() / 2.0);
+    let rows = [(rect.top(), clear), (rect.top() + up, dark), (rect.bottom() - down, dark), (rect.bottom(), if down > 0.0 { clear } else { dark })];
+    let ids: Vec<u32> = rows.iter().map(|(y, c)| row(*y, *c)).collect();
+    for w in ids.windows(2) {
+        mesh.indices.extend([w[0], w[0] + 1, w[1], w[0] + 1, w[1] + 1, w[1]]);
+    }
+    p.add(egui::Shape::mesh(mesh));
 }
 
 #[cfg(test)]

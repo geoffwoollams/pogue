@@ -451,15 +451,17 @@ impl Tiles {
     }
 
     /// The tile content of a notification's XML, parsed once.
-    pub fn content(&mut self, xml: &str) -> Arc<Option<Content>> {
-        if let Some(c) = self.parsed.get(xml) {
+    /// `names`: what the app is called; a face whose text is only that is shown without it (or not at all).
+    pub fn content(&mut self, xml: &str, names: &[String]) -> Arc<Option<Content>> {
+        let key = format!("{}\u{1}{xml}", names.join("\u{0}"));
+        if let Some(c) = self.parsed.get(&key) {
             return c.clone();
         }
         if self.parsed.len() > 400 {
             self.parsed.clear();
         }
-        let c = Arc::new(xml::parse(xml).ok().and_then(|e| Content::from_tile(&e)));
-        self.parsed.insert(xml.to_string(), c.clone());
+        let c = Arc::new(xml::parse(xml).ok().and_then(|e| Content::from_tile(&e)).and_then(|c| c.without_name(names)));
+        self.parsed.insert(key, c.clone());
         c
     }
 
@@ -888,7 +890,48 @@ fn branding_of(v: &str) -> Option<Branding> {
     })
 }
 
+/// A name for comparing: letters and digits only, lower case.
+fn plain(s: &str) -> String {
+    s.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect()
+}
+
+fn texts_of<'a>(blocks: &'a [Block], out: &mut Vec<&'a str>) {
+    for b in blocks {
+        match b {
+            Block::Text(t) if !t.text.trim().is_empty() => out.push(&t.text),
+            Block::Group(subs) => subs.iter().for_each(|s| texts_of(&s.blocks, out)),
+            _ => {}
+        }
+    }
+}
+
+fn drop_texts(blocks: &mut Vec<Block>) {
+    blocks.retain(|b| !matches!(b, Block::Text(_)));
+    for b in blocks.iter_mut() {
+        if let Block::Group(subs) = b {
+            subs.iter_mut().for_each(|s| drop_texts(&mut s.blocks));
+        }
+    }
+}
+
 impl Content {
+    /// Without its text when that is only the app's name (the tile's own name line says it already); None when nothing
+    /// else is left to show.
+    pub fn without_name(mut self, names: &[String]) -> Option<Content> {
+        let mut texts = Vec::new();
+        texts_of(&self.blocks, &mut texts);
+        let mine: Vec<String> = names.iter().chain(self.display_name.iter()).map(|n| plain(n)).filter(|n| !n.is_empty()).collect();
+        if !texts.is_empty() && texts.iter().all(|t| mine.contains(&plain(t))) {
+            drop_texts(&mut self.blocks);
+            // a group left with no text may still hold pictures; one that holds nothing goes
+            self.blocks.retain(|b| !matches!(b, Block::Group(subs) if subs.iter().all(|s| s.blocks.is_empty())));
+            self.band = false;
+            self.stacking = Stacking::Top;
+        }
+        let empty = self.blocks.is_empty() && self.background.is_none() && self.peek.is_empty() && self.collection.is_empty();
+        (!empty).then_some(self)
+    }
+
     /// The content of tile XML (`<tile><visual><binding template="...">`) for a square tile; None when it has no binding
     /// one can show.
     pub fn from_tile(tile: &Element) -> Option<Content> {
@@ -1032,6 +1075,20 @@ mod tests {
         let only = |t: &str| Content::from_tile(&xml::parse(&format!("<tile><visual><binding template=\"{t}\"><text>Fri Sat Sun</text></binding></visual></tile>")).unwrap());
         assert!(only("TileWide").is_none() && only("TileSmall").is_none() && only("TileWide310x150Text01").is_none());
         assert!(only("TileLarge").is_some() && only("TileMedium").is_some());
+    }
+
+    #[test]
+    fn a_face_that_is_only_the_name_is_skipped() {
+        let names = vec!["Microsoft Jigsaw".to_string()];
+        let face = |x: &str| Content::from_tile(&xml::parse(x).unwrap()).and_then(|c| c.without_name(&names));
+        // text only: dropped, whatever the case or punctuation
+        assert!(face(r#"<tile><visual><binding template="TileMedium"><text>MICROSOFT  jigsaw!</text></binding></visual></tile>"#).is_none());
+        // with a picture: the picture stays, the text goes
+        let c = face(r#"<tile><visual><binding template="TileSquare150x150ImageAndText01"><image id="1" src="a.png"/><text id="1">Microsoft Jigsaw</text></binding></visual></tile>"#).unwrap();
+        assert!(c.background.is_some() && c.blocks.is_empty() && !c.band);
+        // other text stays, name included
+        let c = face(r#"<tile><visual><binding template="TileMedium"><text>Microsoft Jigsaw</text><text>Daily puzzle</text></binding></visual></tile>"#).unwrap();
+        assert_eq!(c.blocks.len(), 2);
     }
 
     #[test]
