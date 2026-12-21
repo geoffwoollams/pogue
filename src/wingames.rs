@@ -113,6 +113,10 @@ pub struct WinGame {
     /// palette need (Myst32: wrong colours, a box around its pointer and trails where it moved without it).
     #[serde(default)]
     pub colors256: bool,
+    /// Windows games: wine-pogue's offline Steam is turned off (WINE_UWP_STEAM_FAKE=0), for a game run through a real
+    /// Steam client (steam.exe in its prefix): the game then finds that Steam and nothing of wine-pogue's stands in.
+    #[serde(default)]
+    pub real_steam: bool,
     /// Its program's SHA-256 (with the file's size and time), to find it in knownapps.json.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub exe_hash: Option<crate::knownapps::ExeHash>,
@@ -1582,6 +1586,9 @@ pub(crate) fn play_env(g: &WinGame, fullscreen: bool, images: &[String]) -> Vec<
     if g.kind() != GameKind::Dos {
         set("WINE_POINTER", g.pointer.key().into());
     }
+    if g.real_steam && g.kind() == GameKind::Windows {
+        set("WINE_UWP_STEAM_FAKE", "0".into());
+    }
     let colors256 = g.colors256 && g.kind() == GameKind::Windows;
     if colors256 {
         // drawn for a 640x480 screen in 256 colours (Myst32): a palette display, the mode change it asks for accepted
@@ -1786,5 +1793,13 @@ mod tests {
         assert_eq!(g.install_dir(), PathBuf::from("/p/drive_c/Games/Max Payne 3"));
         let g = WinGame { prefix: "/p".into(), exe: "/home/u/Games/Thing/x.exe".into(), ..Default::default() };
         assert_eq!(g.install_dir(), PathBuf::from("/home/u/Games/Thing"));
+    }
+
+    #[test]
+    fn real_steam_turns_the_offline_one_off() {
+        let g = WinGame { exe: "/g/x/game.exe".into(), ..Default::default() };
+        assert!(!play_env(&g, false, &[]).iter().any(|(k, _)| k == "WINE_UWP_STEAM_FAKE"));
+        let g = WinGame { real_steam: true, ..g };
+        assert!(play_env(&g, false, &[]).contains(&("WINE_UWP_STEAM_FAKE".to_string(), "0".to_string())));
     }
 }

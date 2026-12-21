@@ -1457,6 +1457,9 @@ impl Gui {
                 a 256-colour palette display, as Windows 95 era games that draw through their own palette need: without \
                 it their colours can be wrong and their pointer leaves marks. The game is shown full screen, scaled \
                 up as a whole as Windows 3.x games are."));
+            super::check(ui, &mut g.real_steam, t!("Use the real Steam, not wine-pogue's offline Steam"))
+                .on_hover_text(t!("wine-pogue gives games that use Steam their own offline Steam, so they run without the Steam client \
+                    (it never contacts Steam). Tick this to turn that off, when the game is run through a real Steam client."));
         }
         if full {
             Self::runner_choice(ui, &mut g.runner);
