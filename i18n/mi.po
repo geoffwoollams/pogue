@@ -4448,12 +4448,18 @@ msgid "Windows 3.x runtimes"
 msgstr "Ngā wāhanga whakahaere Windows 3.x"
 
 #: src/ui/mod.rs:2440
-msgid "Old Windows: a CD image, floppy disk image or hard disk image…"
-msgstr "He Windows tawhito: he atahanga CD, he atahanga kōpae ngohengohe, he atahanga kōpae mārō rānei…"
+msgid "Old Windows from an image file: a CD (.iso), floppy (.img) or hard disk image…"
+msgstr "He Windows tawhito mai i tētahi kōnae atahanga: he atahanga CD (.iso), he atahanga kōpae ngohengohe (.img), he atahanga kōpae mārō rānei…"
+
+msgid "Pick one file: a CD image, the first setup floppy's image, or a hard disk image with Windows on it."
+msgstr "Kōwhiria he kōnae kotahi: he atahanga CD, te atahanga o te kōpae ngohengohe tāuta tuatahi, he atahanga kōpae mārō rānei kei runga ko Windows."
 
 #: src/ui/mod.rs:2436
-msgid "Old Windows: its setup disks or CD folder, or an installed one's folder…"
-msgstr "He Windows tawhito: ōna kōpae tāuta, te kōpaki o tōna CD, te kōpaki rānei o tētahi kua tāutahia…"
+msgid "Old Windows from a folder: setup disk files, a CD's files or an installed Windows…"
+msgstr "He Windows tawhito mai i tētahi kōpaki: ngā kōnae o ngā kōpae tāuta, ngā kōnae o tētahi CD, o tētahi Windows kua tāutahia rānei…"
+
+msgid "Pick a folder with Windows 3.x, 95, 98 or ME in it: its setup disks' files copied together, its CD's files, or the C: folder of an installed one."
+msgstr "Kōwhiria he kōpaki kei roto a Windows 3.x, 95, 98, ME rānei: ngā kōnae o ōna kōpae tāuta kua tāruatia ki te kōpaki kotahi, ngā kōnae o tōna CD, te kōpaki C: rānei o tētahi kua tāutahia."
 
 #: src/guestos.rs:28
 msgid "Windows 95"

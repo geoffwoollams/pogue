@@ -4429,12 +4429,18 @@ msgid "Windows 3.x runtimes"
 msgstr "Windows 3.x 런타임"
 
 #: src/ui/mod.rs:2440
-msgid "Old Windows: a CD image, floppy disk image or hard disk image…"
-msgstr "옛 Windows: CD 이미지, 플로피 디스크 이미지 또는 하드 디스크 이미지…"
+msgid "Old Windows from an image file: a CD (.iso), floppy (.img) or hard disk image…"
+msgstr "옛 Windows를 이미지 파일에서: CD(.iso), 플로피(.img) 또는 하드 디스크 이미지…"
+
+msgid "Pick one file: a CD image, the first setup floppy's image, or a hard disk image with Windows on it."
+msgstr "파일 하나를 고르세요. CD 이미지, 첫 번째 설치 플로피의 이미지 또는 Windows가 들어 있는 하드 디스크 이미지입니다."
 
 #: src/ui/mod.rs:2436
-msgid "Old Windows: its setup disks or CD folder, or an installed one's folder…"
-msgstr "옛 Windows: 설치 디스크나 CD 폴더, 또는 설치된 Windows의 폴더…"
+msgid "Old Windows from a folder: setup disk files, a CD's files or an installed Windows…"
+msgstr "옛 Windows를 폴더에서: 설치 디스크 파일, CD 파일 또는 설치된 Windows…"
+
+msgid "Pick a folder with Windows 3.x, 95, 98 or ME in it: its setup disks' files copied together, its CD's files, or the C: folder of an installed one."
+msgstr "Windows 3.x, 95, 98 또는 ME가 들어 있는 폴더를 고르세요. 설치 디스크 파일을 한곳에 복사해 둔 폴더, CD의 파일, 또는 설치된 Windows의 C: 폴더입니다."
 
 #: src/guestos.rs:28
 msgid "Windows 95"

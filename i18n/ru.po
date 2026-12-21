@@ -4467,12 +4467,18 @@ msgid "Windows 3.x runtimes"
 msgstr "Среды выполнения Windows 3.x"
 
 #: src/ui/mod.rs:2440
-msgid "Old Windows: a CD image, floppy disk image or hard disk image…"
-msgstr "Старые Windows: образ CD, дискеты или жёсткого диска…"
+msgid "Old Windows from an image file: a CD (.iso), floppy (.img) or hard disk image…"
+msgstr "Старые Windows из файла образа: CD (.iso), дискеты (.img) или жёсткого диска…"
+
+msgid "Pick one file: a CD image, the first setup floppy's image, or a hard disk image with Windows on it."
+msgstr "Выберите один файл: образ CD, образ первой установочной дискеты или образ жёсткого диска с Windows."
 
 #: src/ui/mod.rs:2436
-msgid "Old Windows: its setup disks or CD folder, or an installed one's folder…"
-msgstr "Старые Windows: установочные дискеты, папка с CD или папка установленной системы…"
+msgid "Old Windows from a folder: setup disk files, a CD's files or an installed Windows…"
+msgstr "Старые Windows из папки: файлы установочных дискет, CD или установленной системы…"
+
+msgid "Pick a folder with Windows 3.x, 95, 98 or ME in it: its setup disks' files copied together, its CD's files, or the C: folder of an installed one."
+msgstr "Выберите папку с Windows 3.x, 95, 98 или ME: файлы её установочных дискет, скопированные вместе, файлы её CD или папку C: установленной системы."
 
 #: src/guestos.rs:28
 msgid "Windows 95"

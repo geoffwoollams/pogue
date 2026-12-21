@@ -4448,12 +4448,18 @@ msgid "Windows 3.x runtimes"
 msgstr "Windows-3.x-Laufzeitbibliotheken"
 
 #: src/ui/mod.rs:2440
-msgid "Old Windows: a CD image, floppy disk image or hard disk image…"
-msgstr "Ältere Windows-Versionen: ein CD-Image, Disketten-Image oder Festplatten-Image …"
+msgid "Old Windows from an image file: a CD (.iso), floppy (.img) or hard disk image…"
+msgstr "Ältere Windows-Versionen aus einer Image-Datei: CD (.iso), Diskette (.img) oder Festplatte …"
+
+msgid "Pick one file: a CD image, the first setup floppy's image, or a hard disk image with Windows on it."
+msgstr "Wählen Sie eine einzelne Datei: ein CD-Image, das Image der ersten Setup-Diskette oder ein Festplatten-Image mit Windows darauf."
 
 #: src/ui/mod.rs:2436
-msgid "Old Windows: its setup disks or CD folder, or an installed one's folder…"
-msgstr "Ältere Windows-Versionen: Setup-Disketten oder CD-Ordner oder der Ordner einer Installation …"
+msgid "Old Windows from a folder: setup disk files, a CD's files or an installed Windows…"
+msgstr "Ältere Windows-Versionen aus einem Ordner: Dateien der Setup-Disketten, einer CD oder einer Installation …"
+
+msgid "Pick a folder with Windows 3.x, 95, 98 or ME in it: its setup disks' files copied together, its CD's files, or the C: folder of an installed one."
+msgstr "Wählen Sie einen Ordner mit Windows 3.x, 95, 98 oder ME: die Dateien der Setup-Disketten, in einen Ordner zusammenkopiert, die Dateien der CD oder den Ordner C: einer Installation."
 
 #: src/guestos.rs:28
 msgid "Windows 95"

@@ -2517,11 +2517,13 @@ impl Gui {
                                 ui.close_menu();
                             }
                             ui.separator();
-                            if ui.button(t!("Old Windows: its setup disks or CD folder, or an installed one's folder…")).clicked() {
+                            if ui.button(t!("Old Windows from a folder: setup disk files, a CD's files or an installed Windows…"))
+                                .on_hover_text(t!("Pick a folder with Windows 3.x, 95, 98 or ME in it: its setup disks' files copied together, its CD's files, or the C: folder of an installed one.")).clicked() {
                                 self.pick(Pick::OsFolder);
                                 ui.close_menu();
                             }
-                            if ui.button(t!("Old Windows: a CD image, floppy disk image or hard disk image…")).clicked() {
+                            if ui.button(t!("Old Windows from an image file: a CD (.iso), floppy (.img) or hard disk image…"))
+                                .on_hover_text(t!("Pick one file: a CD image, the first setup floppy's image, or a hard disk image with Windows on it.")).clicked() {
                                 self.pick(Pick::OsFile);
                                 ui.close_menu();
                             }
