@@ -79,6 +79,8 @@ fn alive(pid: i32) -> bool {
 
 /// How long Stop lets a game close by itself before killing it.
 pub const STOP_GRACE: std::time::Duration = std::time::Duration::from_secs(10);
+/// How long a start waits for the same game's previous run to finish shutting its prefix down.
+const SHUTDOWN_WAIT: std::time::Duration = std::time::Duration::from_secs(60);
 /// How long a booted Windows has to shut down before Force quit is offered.
 pub const SHUTDOWN_GRACE: u64 = 30;
 
@@ -94,6 +96,10 @@ pub struct Marker {
     pub os: bool,
     /// When it was asked to shut down (seconds since 1970), 0 before.
     pub stopping: u64,
+    /// When the game itself was gone and only Wine's own processes were left shutting down (seconds since 1970), 0
+    /// before: the game counts as not running from then (`running()`), while the --run process lives on until the
+    /// prefix has shut down and the session is recorded.
+    pub exited: u64,
 }
 
 impl Marker {
@@ -109,6 +115,7 @@ impl Marker {
                 Some(("wineserver", v)) if !v.is_empty() => m.wineserver = Some(PathBuf::from(v)),
                 Some(("os", v)) => m.os = v.trim() == "1",
                 Some(("stopping", v)) => m.stopping = v.trim().parse().unwrap_or(0),
+                Some(("exited", v)) => m.exited = v.trim().parse().unwrap_or(0),
                 Some(_) => {}
                 None => m.pid = line.parse().ok()?,
             }
@@ -130,6 +137,9 @@ impl Marker {
         if self.stopping > 0 {
             t += &format!("stopping={}\n", self.stopping);
         }
+        if self.exited > 0 {
+            t += &format!("exited={}\n", self.exited);
+        }
         t
     }
 }
@@ -149,19 +159,31 @@ fn read_marker(key: &str) -> Option<Marker> {
     Marker::parse(&std::fs::read_to_string(marker_path(key)).ok()?)
 }
 
-/// The pid of the --run process of a running game, if it is running; a marker left by one that isn't is removed.
-pub fn running(key: &str) -> Option<i32> {
+/// The marker of a game whose --run process is alive (still shutting down Wine, or not); a marker left by one that
+/// isn't is removed.
+fn live_marker(key: &str) -> Option<Marker> {
     let path = marker_path(key);
     if !path.exists() {
         return None;
     }
     match read_marker(key) {
-        Some(m) if is_run_process(m.pid) => Some(m.pid),
+        Some(m) if is_run_process(m.pid) => Some(m),
         _ => {
             let _ = std::fs::remove_file(path);
             None
         }
     }
+}
+
+/// The pid of the --run process of a running game, if it is running: a game whose own processes are gone (Wine is still
+/// shutting its prefix down, see `alive_pid`) isn't. A marker left by a --run process that isn't is removed.
+pub fn running(key: &str) -> Option<i32> {
+    live_marker(key).filter(|m| m.exited == 0).map(|m| m.pid)
+}
+
+/// The pid of the --run process of a game that is running or whose prefix is still shutting down after it.
+pub fn alive_pid(key: &str) -> Option<i32> {
+    live_marker(key).map(|m| m.pid)
 }
 
 /// Remove every running marker whose game isn't running (Pogue's start, after a crash or a reboot).
@@ -171,12 +193,21 @@ pub fn clear_stale_markers() {
 
 /// The keys of every game running now.
 pub fn all_running() -> Vec<String> {
+    markers_where(|key| running(key).is_some())
+}
+
+/// The keys of every game running or whose prefix is still shutting down after it (its session isn't recorded yet).
+pub fn all_alive() -> Vec<String> {
+    markers_where(|key| alive_pid(key).is_some())
+}
+
+fn markers_where(f: impl Fn(&str) -> bool) -> Vec<String> {
     let mut out = Vec::new();
     if let Ok(rd) = std::fs::read_dir(paths::play_dir()) {
         for e in rd.flatten() {
             let n = e.file_name().to_string_lossy().to_string();
             if let Some(key) = n.strip_suffix(".running") {
-                if running(key).is_some() {
+                if f(key) {
                     out.push(key.to_string());
                 }
             }
@@ -425,6 +456,12 @@ pub fn begin(key: &str, title: &str) -> Result<Session, Outcome> {
         return Err(Outcome { exit: 1, seconds: 0, stopped: false, log: None, crash: None,
                              error: Some(t!("{title} is already running (process {pid})", title, pid)) });
     }
+    // the same game closed a moment ago and its prefix is still shutting down (its --run process records the session
+    // and removes its marker when it has): wait for that, so the two never share a marker or race over the prefix
+    let until = std::time::Instant::now() + SHUTDOWN_WAIT;
+    while alive_pid(key).is_some_and(|pid| pid != std::process::id() as i32) && std::time::Instant::now() < until {
+        std::thread::sleep(std::time::Duration::from_millis(200));
+    }
     let start = util::now();
     let marker = Marker { pid: std::process::id() as i32, start, ..Default::default() };
     let _ = util::write_atomic(&marker_path(key), marker.text().as_bytes());
@@ -483,6 +520,22 @@ impl Session {
         }
     }
 
+    /// Remove this session's marker (not one a later start of the same game wrote after the wait in `begin` gave up).
+    fn release(&self) {
+        if read_marker(&self.key).is_none_or(|m| m.pid == std::process::id() as i32) {
+            let _ = std::fs::remove_file(marker_path(&self.key));
+        }
+    }
+
+    /// The game itself is gone and only Wine's own processes remain: the marker says so, and the game counts as not
+    /// running (Play is back) while the prefix shuts down. A booted Windows is never marked: it stays until it has shut down.
+    pub fn game_exited(&self) {
+        if let Some(mut m) = read_marker(&self.key).filter(|m| !m.os && m.exited == 0 && m.pid == std::process::id() as i32) {
+            m.exited = util::now();
+            let _ = util::write_atomic(&marker_path(&self.key), m.text().as_bytes());
+        }
+    }
+
     /// The game ended: add the session to its play record and remove the running marker.
     pub fn finish(self, exit: i32, stopped: bool, log: Option<PathBuf>, crash: Option<PathBuf>, error: Option<String>) -> Outcome {
         let seconds = util::now().saturating_sub(self.start);
@@ -503,13 +556,13 @@ impl Session {
         r.last_error = error.clone();
         r.last_stopped = stopped;
         save_record(&self.key, &r);
-        let _ = std::fs::remove_file(marker_path(&self.key));
+        self.release();
         Outcome { exit, seconds, stopped, log, crash, error }
     }
 
     /// It never started: nothing is counted, only the marker removed.
     pub fn abandon(self) {
-        let _ = std::fs::remove_file(marker_path(&self.key));
+        self.release();
     }
 
     /// It didn't start, for this reason: no time is counted, but the reason is kept for the library to show.
@@ -522,7 +575,7 @@ impl Session {
         r.last_error = Some(error.clone());
         r.last_stopped = false;
         save_record(&self.key, &r);
-        let _ = std::fs::remove_file(marker_path(&self.key));
+        self.release();
         Outcome { exit, seconds: 0, stopped: false, log, crash: None, error: Some(error) }
     }
 }
@@ -549,6 +602,63 @@ pub fn new_log(key: &str) -> (PathBuf, Option<std::fs::File>) {
     // appending: Wine's processes and Pogue write to it at once, each at the end, never over each other's lines
     let f = std::fs::OpenOptions::new().create(true).append(true).open(&p).ok();
     (p, f)
+}
+
+/// Wine's own background processes (by program name, lower case): they run for as long as the prefix does.
+const WINE_BACKGROUND: &[&str] = &["wineserver", "services.exe", "winedevice.exe", "plugplay.exe", "svchost.exe", "explorer.exe",
+    "rpcss.exe", "wineboot.exe", "rundll32.exe", "conhost.exe", "pogueoverlay.exe", "wine", "wine64", "wine-preloader", "wine64-preloader"];
+
+fn is_wine_background(name: &str) -> bool {
+    WINE_BACKGROUND.contains(&name.to_ascii_lowercase().as_str())
+}
+
+/// The program name of a process's first argument: `C:\windows\system32\explorer.exe` -> `explorer.exe`.
+fn program_name(arg0: &str) -> &str {
+    arg0.rsplit(['\\', '/']).next().unwrap_or(arg0)
+}
+
+/// The process group of a /proc/<pid>/stat line, and whether the process is a zombie.
+fn parse_stat(stat: &str) -> Option<(i32, bool)> {
+    let rest = stat.get(stat.rfind(')')? + 1..)?;
+    let mut f = rest.split_whitespace();
+    let state = f.next()?;
+    let _ppid = f.next()?;
+    let pgrp = f.next()?.parse().ok()?;
+    Some((pgrp, state == "Z"))
+}
+
+/// Wait until the game's own processes are gone from its process group `pgid` (only Wine's background ones left, for a
+/// moment: a launcher may start the game just as it exits). `on_stop` is called while it waits whenever Stop was asked.
+pub fn wait_game_gone(pgid: i32, mut on_stop: impl FnMut()) {
+    let mut quiet = 0;
+    while quiet < 3 {
+        if stop_requested() {
+            on_stop();
+        }
+        quiet = if game_processes(pgid) == 0 { quiet + 1 } else { 0 };
+        std::thread::sleep(std::time::Duration::from_millis(250));
+    }
+}
+
+/// How many processes in the game's process group aren't Wine's own background ones: the game (or what it started).
+/// Where /proc can't be read, one: the game is taken as running until the prefix is gone.
+fn game_processes(pgid: i32) -> usize {
+    let Ok(rd) = std::fs::read_dir("/proc") else { return 1 };
+    let mut n = 0;
+    for e in rd.flatten() {
+        let name = e.file_name();
+        let Some(pid) = name.to_str().and_then(|s| s.parse::<i32>().ok()) else { continue };
+        let Some((pgrp, zombie)) = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok().and_then(|s| parse_stat(&s)) else { continue };
+        if pgrp != pgid || zombie {
+            continue;
+        }
+        let cmdline = std::fs::read(format!("/proc/{pid}/cmdline")).unwrap_or_default();
+        let arg0 = String::from_utf8_lossy(cmdline.split(|b| *b == 0).next().unwrap_or(&[])).to_string();
+        if arg0.is_empty() || !is_wine_background(program_name(&arg0)) {
+            n += 1;
+        }
+    }
+    n
 }
 
 /// The --run mode's work: run the game to the end and record it (with the runner's Wine; what wine-pogue's run-app.sh did before pogue15).
@@ -590,6 +700,15 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
             Err(_) => break -1,
         }
     };
+    // the game's own processes gone (a launcher stub's child exits while the game runs on in the prefix): only Wine's
+    // background processes left means the game is over for the library, which shows Play while the prefix shuts down
+    wait_game_gone(pgid, || {
+        if !stopped {
+            stopped = true;
+            rt.kill_prefix(&app.prefix);
+        }
+    });
+    session.game_exited();
     // let the prefix shut down first, so the exit line is the log's last (Stop ends it at once)
     let mut ws = rt.wine_cmd("wineserver", &app.prefix);
     if let Ok(mut w) = ws.arg("-w").stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn() {
@@ -808,10 +927,10 @@ fn last_wine_message(log: &std::path::Path) -> Option<String> {
         .map(|l| l.trim_start_matches("wine: ").to_string())
 }
 
-/// The games running now, other than one this process started.
+/// The games running now (or still shutting their prefix down), other than one this process started.
 pub fn others_running() -> Vec<String> {
     let own = std::process::id() as i32;
-    all_running().into_iter().filter(|k| running(k) != Some(own)).collect()
+    all_alive().into_iter().filter(|k| alive_pid(k) != Some(own)).collect()
 }
 
 /// Wait until no game is running (a runtime update replaces the Wine they run on). A game being started by this
@@ -843,10 +962,40 @@ mod tests {
         // a booted Windows, shutting down
         let m = Marker { pid: 42, start: 1700000000, pgid: 43, os: true, stopping: 1700000100, ..Default::default() };
         assert_eq!(Marker::parse(&m.text()), Some(m));
+        // a game whose prefix is shutting down
+        let m = Marker { pid: 42, start: 1700000000, pgid: 43, exited: 1700000100, ..Default::default() };
+        assert_eq!(Marker::parse(&m.text()), Some(m));
+        assert_eq!(Marker::parse("pid=7\n").map(|m| m.exited), Some(0));
         assert_eq!(Marker::parse("pid=0\n"), None);
         assert_eq!(Marker::parse(""), None);
         assert_eq!(Marker::parse("garbage\n"), None);
         assert_eq!(Marker::parse("pid=7\nfuture=1\n").map(|m| m.pid), Some(7));
+    }
+
+    #[test]
+    fn wine_background_names() {
+        assert_eq!(program_name(r"C:\windows\system32\explorer.exe"), "explorer.exe");
+        assert_eq!(program_name("/opt/wine/bin/wineserver"), "wineserver");
+        assert!(is_wine_background(program_name(r"C:\windows\system32\Services.EXE")));
+        assert!(is_wine_background(program_name("/x/bin/wineserver")));
+        assert!(!is_wine_background(program_name(r"C:\windows\syswow64\winevdm.exe")));
+        assert!(!is_wine_background(program_name("Minesweeper.exe")));
+    }
+
+    #[test]
+    fn stat_parsing() {
+        // the command may hold spaces and parentheses
+        assert_eq!(parse_stat("123 (my (game) x) S 1 456 456 0 -1 0"), Some((456, false)));
+        assert_eq!(parse_stat("123 (wine) Z 1 789 789 0"), Some((789, true)));
+        assert_eq!(parse_stat("garbage"), None);
+    }
+
+    #[test]
+    fn game_processes_of_a_group() {
+        // this test's own process group holds the test binary, which isn't a Wine background process
+        let pgid = unsafe { libc::getpgid(0) };
+        assert!(game_processes(pgid) >= 1);
+        assert_eq!(game_processes(i32::MAX), 0);
     }
 
     #[test]

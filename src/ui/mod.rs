@@ -297,6 +297,8 @@ pub struct Gui {
     sizes: Sizes,
     records: HashMap<String, play::Record>,
     running: HashSet<String>,
+    /// Games running or still shutting their prefix down: one that leaves it has its session recorded.
+    alive: HashSet<String>,
     starting: HashMap<String, Instant>,
     last_poll: Instant,
     dialog: Option<Dialog>,
@@ -496,6 +498,7 @@ impl Gui {
             sizes: Sizes::new(move || w2()),
             records: HashMap::new(),
             running: HashSet::new(),
+            alive: HashSet::new(),
             starting: HashMap::new(),
             last_poll: Instant::now() - Duration::from_secs(10),
             dialog: None,
@@ -1359,9 +1362,12 @@ impl Gui {
         if self.last_poll.elapsed() >= Duration::from_secs(1) {
             self.last_poll = Instant::now();
             let now: HashSet<String> = play::all_running().into_iter().collect();
-            for key in self.running.difference(&now).cloned().collect::<Vec<_>>() {
+            // a game's session is recorded when its prefix has shut down, a few seconds after the card shows Play
+            let alive: HashSet<String> = play::all_alive().into_iter().collect();
+            for key in self.alive.difference(&alive).cloned().collect::<Vec<_>>() {
                 self.game_ended(&key);
             }
+            self.alive = alive;
             // a game started here is running: out of its way until every game has closed
             let started_here = now.difference(&self.running).any(|k| self.starting.contains_key(k));
             if started_here && self.settings.minimize_while_playing && !self.minimized_for_game {

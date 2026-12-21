@@ -1540,7 +1540,17 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
             Err(_) => break -1,
         }
     };
-    // a launcher that starts the game and exits: the game runs on in the prefix until it closes
+    // a launcher that starts the game and exits: the game runs on in the prefix until it closes. Once its own processes
+    // are gone the library shows Play again, while the prefix shuts down (wineserver -w, below)
+    if !stopped && g.runner == Runner::WinePogue {
+        play::wait_game_gone(pgid, || {
+            if !stopped {
+                stopped = true;
+                stop_all(rt);
+            }
+        });
+        session.game_exited();
+    }
     if !stopped {
         wait_prefix(rt, &g.prefix, g.runner, Some(&play::stop_requested));
         if play::stop_requested() {
