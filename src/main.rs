@@ -50,6 +50,7 @@ mod setup;
 mod sizes;
 mod location;
 mod tiles;
+mod vcredist;
 mod steam;
 mod ui;
 mod updates;

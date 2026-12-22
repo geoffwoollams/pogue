@@ -1469,6 +1469,7 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
                 return fail(session, t!("wine-pogue isn't installed: open Pogue once to set it up").into());
             }
             let _ = install_d3d(None, rt, &g.prefix);
+            crate::vcredist::install_for(rt, &g.exe, &g.prefix);
             let mut wrap: Vec<String> = Vec::new();
             if g.mangohud && util::have("mangohud") { wrap.push("mangohud".into()) }
             if g.gamemode && util::have("gamemoderun") { wrap.push("gamemoderun".into()) }
