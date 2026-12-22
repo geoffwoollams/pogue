@@ -79,7 +79,7 @@ impl Gui {
                     });
                 });
             });
-            self.welcome_download(ui);
+            self.ready_inline(ui);
 
             ui.add_space(6.0);
             section(ui, t!("Your library"), colour(ui, (120, 175, 240), (30, 95, 180)), |ui| {
@@ -142,32 +142,6 @@ impl Gui {
         }
         self.welcome_done(f);
         Outcome::Close
-    }
-
-    /// wine-pogue downloading meanwhile (a new user's first start), then the frameworks: shown here, not over this screen.
-    fn welcome_download(&self, ui: &mut egui::Ui) {
-        let ids = self.overlay_jobs();
-        let shown = |j: &&crate::jobs::Job| ids.contains(&j.id)
-            || (j.title == crate::setup::JOB_TITLE && matches!(j.state, crate::jobs::JobState::Queued | crate::jobs::JobState::Running));
-        for j in self.jobs.list.iter().filter(shown) {
-            ui.add_space(6.0);
-            egui::Frame::default().fill(if ui.visuals().dark_mode { card(ui) } else { egui::Color32::from_gray(236) }).corner_radius(10.0).inner_margin(egui::Margin::symmetric(14, 10)).show(ui, |ui| {
-                ui.set_width(ui.available_width());
-                ui.horizontal(|ui| {
-                    ui.spinner();
-                    ui.label(RichText::new(crate::i18n::tr(&j.title)).bold());
-                    ui.dim(t!("· in the background"));
-                });
-                let bar = match j.progress {
-                    Some(p) => egui::ProgressBar::new(p).show_percentage(),
-                    None => egui::ProgressBar::new(0.0).animate(true),
-                };
-                ui.add(bar);
-                if !j.step.is_empty() {
-                    ui.add(egui::Label::new(RichText::new(&j.step).color(theme::dim(ui))).truncate());
-                }
-            });
-        }
     }
 
     /// Apply the first start's choices. Closing it any other way (Escape) keeps Pogue's defaults.

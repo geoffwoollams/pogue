@@ -34,6 +34,7 @@ impl Gui {
     pub(super) fn add_android(&mut self, files: Vec<PathBuf>) {
         if self.android.job.is_some() {
             self.android.files.extend(files); // they go on by themselves after it
+            self.show_ready();
             return;
         }
         if android::installed() {
@@ -88,6 +89,15 @@ impl Gui {
             let id = self.jobs.spawn_cancellable(title, android::set_up);
             self.android.job = Some((id, Doing::SetUp));
         }
+    }
+
+    pub(super) fn android_job(&self) -> Option<usize> {
+        self.android.job.as_ref().map(|(id, _)| *id)
+    }
+
+    /// What Android games run on, before the first of them.
+    pub(super) fn android_get_ready(&mut self) {
+        self.android_set_up(t!("Getting ready for Android games").into());
     }
 
     /// Bring what Android games run on up to date, in the background: put in place once none of them is running.

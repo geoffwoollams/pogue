@@ -54,6 +54,8 @@ pub enum Event {
     Line(String),
     Step(String),
     Progress(Option<f32>),
+    /// Which part of the job this is, for one made of several (setup.rs).
+    Stage(usize),
     Warning(String),
     Finished(Result<String, String>),
     Ui(UiEvent),
@@ -74,6 +76,7 @@ pub struct Job {
     pub lines: Vec<String>,
     pub step: String,
     pub progress: Option<f32>,
+    pub stage: usize,
     pub warnings: Vec<String>,
     pub state: JobState,
     /// A job that can be cancelled (its notice has Cancel): set to ask it to stop.
@@ -121,6 +124,9 @@ impl Ctx {
     }
     pub fn progress(&self, p: Option<f32>) {
         self.send(Event::Progress(p));
+    }
+    pub fn stage(&self, n: usize) {
+        self.send(Event::Stage(n));
     }
     pub fn warning(&self, s: impl Into<String>) {
         self.send(Event::Warning(s.into()));
@@ -319,7 +325,7 @@ impl Jobs {
     fn add(&mut self, title: String) -> usize {
         let id = self.next_id;
         self.next_id += 1;
-        self.list.push(Job { id, title, lines: Vec::new(), step: t!("Waiting for the jobs before it").into(), progress: None,
+        self.list.push(Job { id, title, lines: Vec::new(), step: t!("Waiting for the jobs before it").into(), progress: None, stage: 0,
                              warnings: Vec::new(), state: JobState::Queued, cancel: None });
         // keep the last 20
         let excess = self.list.len().saturating_sub(20);
@@ -352,6 +358,7 @@ impl Jobs {
                 }
                 Event::Step(s) => job.step = s,
                 Event::Progress(p) => job.progress = p,
+                Event::Stage(n) => job.stage = n,
                 Event::Warning(w) => job.warnings.push(w),
                 Event::Ui(u) => ui.push(u),
                 Event::Finished(r) => {

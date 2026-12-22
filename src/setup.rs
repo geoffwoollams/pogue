@@ -28,6 +28,25 @@ use crate::wingames;
 /// English, as jobs are told apart by their title: translated where it is shown (i18n::tr).
 pub const JOB_TITLE: &str = n!("Setting up Pogue's prefixes and downloading frameworks");
 
+/// What the first setup gets ready, one after the other: its job's stage.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Part {
+    /// Windows 3.x and DOS games.
+    Retro,
+    /// Newer Windows games and Store apps.
+    Modern,
+}
+
+impl Part {
+    /// The job's warning when not all of it could be downloaded.
+    pub fn failed(self) -> &'static str {
+        match self {
+            Part::Retro => t!("warning: not every Windows 3.x runtime could be downloaded"),
+            Part::Modern => t!("warning: not every framework package could be downloaded"),
+        }
+    }
+}
+
 /// Make both prefixes and download everything; Err when a prefix couldn't be made, a warning for each download that
 /// failed (the run is done again on the next start then).
 pub fn fetch_frameworks(ctx: &Ctx, rt: &Runtime) -> Result<String, String> {
@@ -48,17 +67,18 @@ pub fn fetch_frameworks(ctx: &Ctx, rt: &Runtime) -> Result<String, String> {
         let mut c = wingames::wine_command(rt, &retro);
         c.args([r"C:\windows\syswow64\win16rt.exe", "--all"]);
         if ctx.run(&mut c).map(|code| code != 0).unwrap_or(true) {
-            ctx.warning(t!("warning: not every Windows 3.x runtime could be downloaded"));
+            ctx.warning(Part::Retro.failed());
             failed.push(t!("Windows 3.x runtimes"));
         }
     }
 
+    ctx.stage(Part::Modern as usize);
     ctx.step(t!("Downloading the framework packages and the .NET runtime UWP apps use"));
     let store = paths::uwp_data().join("frameworks");
     let mut c = rt.python();
     c.arg("fetch-frameworks").arg(&store);
     if ctx.run(&mut c).map(|code| code != 0).unwrap_or(true) {
-        ctx.warning(t!("warning: not every framework package could be downloaded"));
+        ctx.warning(Part::Modern.failed());
         failed.push(t!("framework packages"));
     }
 

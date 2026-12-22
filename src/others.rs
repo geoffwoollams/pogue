@@ -23,6 +23,8 @@ pub enum Source {
     Windows,
     /// Set up by Pogue too (android.rs).
     Android,
+    /// And these (xbox360.rs).
+    Xbox360,
 }
 
 impl Source {
@@ -36,6 +38,7 @@ impl Source {
             Source::Bottles => "Bottles",
             Source::Windows => n!("Windows game"),
             Source::Android => n!("Android game"),
+            Source::Xbox360 => n!("Xbox 360 game"),
         }
     }
     /// The id prefix, and the name in settings.
@@ -47,10 +50,11 @@ impl Source {
             Source::Bottles => "bottles",
             Source::Windows => "win",
             Source::Android => "android",
+            Source::Xbox360 => "xbox360",
         }
     }
     fn from_key(k: &str) -> Option<Source> {
-        [Source::Steam, Source::Lutris, Source::Heroic, Source::Bottles, Source::Windows, Source::Android].into_iter().find(|s| s.key() == k)
+        [Source::Steam, Source::Lutris, Source::Heroic, Source::Bottles, Source::Windows, Source::Android, Source::Xbox360].into_iter().find(|s| s.key() == k)
     }
 }
 
@@ -90,7 +94,7 @@ impl Game {
     }
     /// Set up by Pogue, not found in another launcher.
     pub fn is_own(&self) -> bool {
-        matches!(self.source, Source::Windows | Source::Android)
+        matches!(self.source, Source::Windows | Source::Android | Source::Xbox360)
     }
     /// "Steam", or for a game set up here, "Windows game", "Windows 3.x game" or "DOS game".
     pub fn label(&self) -> &'static str {
@@ -684,6 +688,7 @@ pub fn scan(shown: &[String]) -> Vec<Game> {
     let mut todo = Vec::new();
     let mut out: Vec<Game> = wingames::load_all().iter().map(from_wingame).collect();
     out.extend(crate::android::scan());
+    out.extend(crate::xbox360::scan());
     if on(Source::Steam) { out.extend(scan_steam()) }
     if on(Source::Lutris) { out.extend(scan_lutris()) }
     if on(Source::Heroic) { out.extend(scan_heroic(&mut todo)) }
@@ -705,6 +710,7 @@ pub fn find(id: &str) -> Option<Game> {
     let list = match source_of(id)? {
         Source::Windows => return wingames::load(id.strip_prefix("win:")?).map(|g| from_wingame(&g)),
         Source::Android => crate::android::scan(),
+        Source::Xbox360 => crate::xbox360::scan(),
         Source::Steam => scan_steam(),
         Source::Lutris => scan_lutris(),
         Source::Heroic => scan_heroic(&mut todo),

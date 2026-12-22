@@ -1119,10 +1119,6 @@ msgstr "Загрузка нужных ему пакетов платформ"
 msgid "Downloading {name}"
 msgstr "Загрузка {name}"
 
-#: src/ui/mod.rs:2402
-msgid "Drop a package, a Windows, Windows 3.x, DOS or Android game or installer, a folder or a disc image to add it"
-msgstr "Перетащите сюда пакет, игру или установщик для Windows, Windows 3.x, DOS или Android, папку или образ диска, чтобы добавить"
-
 #: src/ui/bundle.rs:66
 msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
 msgstr "Каждая переносится с названием, картинками, параметрами и раскладкой контроллера, как была настроена. Игры, установленные в Wine, возвращаются в собственный префикс Pogue, остальные — в отдельную папку в ~/Games/Pogue."
@@ -4439,10 +4435,6 @@ msgstr "X (квадрат)"
 msgid "Y (triangle)"
 msgstr "Y (треугольник)"
 
-#: src/ui/library.rs:204
-msgid "You can also drop a package file, a Windows installer or program, an Android game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
-msgstr "Можно также перетащить в это окно файл пакета, установщик или программу для Windows, игру для Android, папку или образ диска (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-
 #: src/ui/welcome.rs:131
 msgid "You can change these later in Settings."
 msgstr "Это можно изменить позже в настройках."
@@ -5755,10 +5747,6 @@ msgstr "{name} настроено"
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr "{name} — не имя файла DOS (8.3)"
 
-#: src/ui/mod.rs:1860
-msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-msgstr "Pogue не умеет устанавливать {name}: перетащите файл пакета (.appx, .msix, .appxbundle, .msixbundle, .xap для Windows Phone), установщик или программу для Windows (.exe, .msi), игру для Windows 3.x или DOS (.exe, .com), игру для Android (.apk, .xapk, .apks, .apkm), папку игры, архив .pogue или образ диска (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-
 #: src/uwp.rs:421
 msgid "{name} needs the framework package {n} (version {v} or later), which isn't imported: copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it"
 msgstr "{name} нужен пакет платформы {n} (версии {v} или новее), который не импортирован: скопируйте его из C:\\Program Files\\WindowsApps на ПК с Windows и импортируйте"
@@ -6158,10 +6146,6 @@ msgstr "{what} не удалось: {reason}"
 #: src/ui/windows.rs:1277
 msgid "{z}×"
 msgstr "{z}×"
-
-#: src/ui/welcome.rs:159
-msgid "· in the background"
-msgstr "· в фоне"
 
 #: src/ui/game_menu.rs:96
 #: src/ui/sidebar.rs:141
@@ -6776,3 +6760,303 @@ msgstr "{e}. Чтобы вернуться к wine-pogue, который заг�
 
 msgid "Couldn't save the options: {e}"
 msgstr "Не удалось сохранить параметры: {e}"
+
+#: src/ui/xbox360.rs:60
+msgid "Adding Xbox 360 games"
+msgstr "Добавление игр для Xbox 360"
+
+#: src/ui/mod.rs:2605
+msgid "An Xbox 360 game: its disc image (.iso) or package…"
+msgstr "Игра для Xbox 360: образ диска (.iso) или пакет…"
+
+#: src/ui/mod.rs:872
+msgid "An update for what Xbox 360 games run on is available."
+msgstr "Доступно обновление среды для игр Xbox 360."
+
+#: src/ui/xbox360.rs:168
+msgid "Changes to this game made by its players. They count from its next start."
+msgstr "Изменения в этой игре, сделанные игроками. Действуют со следующего запуска."
+
+#: src/ui/mod.rs:1659
+msgid "Choose an Xbox 360 game"
+msgstr "Выберите игру для Xbox 360"
+
+#: src/ui/mod.rs:1660
+msgid "Choose an Xbox 360 game's folder, or a folder of them"
+msgstr "Выберите папку игры для Xbox 360 или папку с такими играми"
+
+#: src/ui/xbox360.rs:116
+msgid "Delete its saves too (this can't be undone)"
+msgstr "Удалить и сохранения (это нельзя отменить)"
+
+#: src/ui/xbox360.rs:97
+msgid "Download: about {size}."
+msgstr "Загрузка: около {size}."
+
+#: src/ui/mod.rs:2440
+msgid "Drop a package, a Windows, Windows 3.x, DOS, Android or Xbox 360 game or installer, a folder or a disc image to add it"
+msgstr "Перетащите сюда пакет, игру или установщик для Windows, Windows 3.x, DOS, Android или Xbox 360, папку или образ диска, чтобы добавить"
+
+#: src/ui/xbox360.rs:209
+msgid "Everything is player 1's unless you change it here. This counts for every Xbox 360 game, from its next start."
+msgstr "Пока вы не измените это здесь, всё относится к игроку 1. Это действует для всех игр Xbox 360 со следующего запуска."
+
+#: src/ui/xbox360.rs:167
+msgid "Game patches"
+msgstr "Патчи игры"
+
+#: src/ui/xbox360.rs:69
+msgid "Getting ready for Xbox 360 games"
+msgstr "Подготовка к играм для Xbox 360"
+
+#: src/xbox360.rs:344
+msgid "Looking at {name}"
+msgstr "Проверяем {name}"
+
+#: src/ui/xbox360.rs:239
+msgid "No controller is plugged in."
+msgstr "Ни один контроллер не подключён."
+
+#: src/ui/xbox360.rs:226
+#: src/ui/xbox360.rs:228
+msgid "Player {n}"
+msgstr "Игрок {n}"
+
+#: src/ui/sidebar.rs:406
+msgid "Players"
+msgstr "Игроки"
+
+#: src/ui/xbox360.rs:95
+msgid "Pogue needs a small extra part to play Xbox 360 games, downloaded once."
+msgstr "Для игр Xbox 360 Pogue нужен небольшой дополнительный компонент, он скачивается один раз."
+
+#: src/ui/xbox360.rs:114
+msgid "Remove {title} from the library?"
+msgstr "Удалить {title} из библиотеки?"
+
+#: src/ui/xbox360.rs:139
+msgid "Removing {title}: {e}"
+msgstr "Удаление {title}: {e}"
+
+#: src/ui/xbox360.rs:102
+msgid "Set it up and add"
+msgstr "Настроить и добавить"
+
+#: src/xbox360.rs:390
+msgid "Some games were added, but not all: {why}"
+msgstr "Добавлены не все игры: {why}"
+
+#: src/ui/xbox360.rs:164
+msgid "Start in a window instead of full screen. F11 switches while playing."
+msgstr "Запускать в окне, а не на весь экран. F11 переключает режим во время игры."
+
+#: src/ui/xbox360.rs:99
+msgid "The game's files stay where they are: keep them there to play it."
+msgstr "Файлы игры остаются на месте: не перемещайте их, чтобы в неё играть."
+
+#: src/ui/xbox360.rs:115
+msgid "The game's own files stay where they are, so you can add it again."
+msgstr "Собственные файлы игры остаются на месте, так что её можно добавить снова."
+
+#: src/ui/xbox360.rs:69
+msgid "Updating what Xbox 360 games run on"
+msgstr "Обновление среды для игр Xbox 360"
+
+#: src/xbox360.rs:191
+msgid "What Xbox 360 games run on is up to date"
+msgstr "Среда для игр Xbox 360 обновлена до последней версии"
+
+#: src/ui/sidebar.rs:407
+msgid "Which player each controller and the keyboard are"
+msgstr "Какому игроку назначены каждый контроллер и клавиатура"
+
+#: src/settings.rs:387
+msgid "Xbox 360"
+msgstr "Xbox 360"
+
+#: src/others.rs:41
+msgid "Xbox 360 game"
+msgstr "Игра для Xbox 360"
+
+#: src/xbox360.rs:191
+msgid "Xbox 360 games are ready to be added"
+msgstr "Теперь можно добавлять игры для Xbox 360"
+
+#: src/settings.rs:387
+msgid "Xbox 360 games set up in Pogue"
+msgstr "Игры для Xbox 360, настроенные в Pogue"
+
+#: src/ui/mod.rs:2609
+msgid "Xbox 360 games: a folder with one or more…"
+msgstr "Игры для Xbox 360: папка с одной или несколькими…"
+
+#: src/ui/library.rs:204
+msgid "You can also drop a package file, a Windows installer or program, an Android or Xbox 360 game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "Можно также перетащить в это окно файл пакета, установщик или программу для Windows, игру для Android или Xbox 360, папку или образ диска (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+
+#: src/ui/xbox360.rs:91
+msgid "Your first Xbox 360 game"
+msgstr "Ваша первая игра для Xbox 360"
+
+#: src/xbox360.rs:240
+msgid "it asks for disc {n}, which isn't in the library: add it to this game by dropping it on Pogue"
+msgstr "игра просит диск {n}, которого нет в библиотеке: добавьте его к этой игре, перетащив на Pogue"
+
+#: src/xbox360.rs:554
+msgid "it isn't in the library any more"
+msgstr "её больше нет в библиотеке"
+
+#: src/xbox360.rs:245
+msgid "its files aren't where they were"
+msgstr "её файлов нет там, где они были"
+
+#: src/xbox360.rs:560
+msgid "its files aren't where they were: {path}"
+msgstr "её файлов нет там, где они были: {path}"
+
+#: src/xbox360.rs:355
+msgid "no Xbox 360 game was found in it"
+msgstr "в нём не найдено ни одной игры для Xbox 360"
+
+#: src/xbox360.rs:244
+msgid "the game couldn't be started: its files may be damaged or incomplete"
+msgstr "не удалось запустить игру: возможно, её файлы повреждены или неполны"
+
+#: src/xbox360.rs:243
+msgid "the game crashed"
+msgstr "игра аварийно завершилась"
+
+#: src/xbox360.rs:246
+msgid "the graphics card can't run it: Xbox 360 games need Vulkan"
+msgstr "видеокарта не может её запустить: играм Xbox 360 нужен Vulkan"
+
+#: src/xbox360.rs:158
+msgid "there isn't enough room in {folder}: Xbox 360 games need {size} free to set up"
+msgstr "недостаточно места в {folder}: для подготовки к играм Xbox 360 нужно {size} свободного места"
+
+#: src/xbox360.rs:557
+msgid "what Xbox 360 games run on isn't here: open Pogue and start it from there"
+msgstr "среды для игр Xbox 360 здесь нет: откройте Pogue и запустите игру оттуда"
+
+#: src/ui/mod.rs:1894
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "Pogue не умеет устанавливать {name}: перетащите файл пакета (.appx, .msix, .appxbundle, .msixbundle, .xap для Windows Phone), установщик или программу для Windows (.exe, .msi), игру для Windows 3.x или DOS (.exe, .com), игру для Android (.apk, .xapk, .apks, .apkm), игру для Xbox 360, папку игры, архив .pogue или образ диска (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+
+#: src/xbox360.rs:393
+msgid "{n} game is in your library"
+msgid_plural "{n} games are in your library"
+msgstr[0] "{n} игра в вашей библиотеке"
+msgstr[1] "{n} игры в вашей библиотеке"
+msgstr[2] "{n} игр в вашей библиотеке"
+
+#: src/xbox360.rs:392
+msgid "{title} is in your library"
+msgstr "{title} теперь в вашей библиотеке"
+
+#: src/ui/xbox360.rs:185
+msgid "Controller vibration"
+msgstr "Вибрация геймпада"
+
+#: src/ui/ready.rs:214
+msgid "Downloading: {percent}%"
+msgstr "Загрузка: {percent}%"
+
+#: src/ui/ready.rs:236
+msgid "Everything is ready to play"
+msgstr "Всё готово к игре"
+
+#: src/ui/xbox360.rs:186
+msgid "For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game"
+msgstr "Для аркадных игр и дисков с аркадными играми, которые запускаются как пробная версия и предлагают разблокировать полную игру"
+
+#: src/ui/ready.rs:236
+msgid "Getting Pogue ready for every kind of game"
+msgstr "Pogue готовится к играм любого вида"
+
+#: src/ui/xbox360.rs:181
+msgid "Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
+msgstr "Чем выше, тем чётче изображение и тем больше нагрузка на видеокарту. Автоматически — это 2x на видеокарте с достаточным объёмом памяти и 1x на встроенной графике процессора. Если в игре что-то выглядит неправильно, попробуйте 1x."
+
+#: src/ui/xbox360.rs:184
+msgid "In the top left corner of the game"
+msgstr "В левом верхнем углу игры"
+
+#: src/ui/ready.rs:229
+msgid "Make this smaller: it goes on in the background"
+msgstr "Свернуть: загрузка продолжится в фоне"
+
+#: src/ui/ready.rs:33
+msgid "Modern games"
+msgstr "Новые игры"
+
+#: src/ui/ready.rs:352
+msgid "Not downloaded"
+msgstr "Не загружено"
+
+#: src/ui/ready.rs:353
+msgid "Not on this computer"
+msgstr "Не на этом компьютере"
+
+#: src/ui/xbox360.rs:185
+msgid "Off, no controller shakes in this game"
+msgstr "Если выключено, геймпады в этой игре не вибрируют"
+
+#: src/ui/ready.rs:242
+msgid "Pogue also tries again the next time it starts."
+msgstr "Pogue также попробует снова при следующем запуске."
+
+#: src/ui/ready.rs:351
+msgid "Ready"
+msgstr "Готово"
+
+#: src/ui/xbox360.rs:175
+msgid "Resolution"
+msgstr "Разрешение"
+
+#: src/ui/ready.rs:32
+msgid "Retro games"
+msgstr "Ретроигры"
+
+#: src/ui/xbox360.rs:183
+msgid "Roads, floors and walls stay sharp into the distance. In rare cases something looks wrong with it."
+msgstr "Дороги, полы и стены остаются чёткими вдали. В редких случаях что-то выглядит неправильно."
+
+#: src/ui/xbox360.rs:183
+msgid "Sharper textures"
+msgstr "Более чёткие текстуры"
+
+#: src/ui/ready.rs:216
+msgid "Show the downloads"
+msgstr "Показать загрузки"
+
+#: src/ui/xbox360.rs:184
+msgid "Show the frame rate"
+msgstr "Показывать частоту кадров"
+
+#: src/ui/ready.rs:236
+msgid "Some downloads didn't finish"
+msgstr "Некоторые загрузки не завершились"
+
+#: src/ui/xbox360.rs:186
+msgid "Unlock full arcade games"
+msgstr "Разблокировать полные аркадные игры"
+
+#: src/ui/ready.rs:31
+msgid "Windows games"
+msgstr "Игры для Windows"
+
+#: src/ui/ready.rs:350
+msgid "Working…"
+msgstr "Выполняется…"
+
+#: src/ui/ready.rs:34
+msgid "Xbox 360 games"
+msgstr "Игры для Xbox 360"
+
+#: src/ui/ready.rs:242
+msgid "You can play and add games meanwhile. This is done once."
+msgstr "Тем временем можно играть и добавлять игры. Это делается один раз."
+
+#: src/ui/activity.rs:83
+msgid "Your library opens once Windows games are ready. The rest goes on in the background."
+msgstr "Библиотека откроется, как только игры для Windows будут готовы. Остальное продолжится в фоне."

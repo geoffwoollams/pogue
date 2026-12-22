@@ -1113,10 +1113,6 @@ msgstr "E tikiake ana i ngā mōkihi anga e hiahiatia ana e ia"
 msgid "Downloading {name}"
 msgstr "E tikiake ana i a {name}"
 
-#: src/ui/mod.rs:2402
-msgid "Drop a package, a Windows, Windows 3.x, DOS or Android game or installer, a folder or a disc image to add it"
-msgstr "Whakatakahia mai he mōkihi, he kēmu, he kaitāuta rānei mō Windows, Windows 3.x, DOS, Android rānei, he kōpaki, he atahanga kōpae rānei, kia tāpirihia"
-
 #: src/ui/bundle.rs:66
 msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
 msgstr "Ka haere mai ia kēmu me tōna ingoa, ōna whakaahua, ōna kōwhiringa me te whakatakotoranga o te pūmana kēmu, pērā i tōna whakaritenga. Ko ngā kēmu i tāutahia ki Wine ka hoki ki te kuhimua ake o Pogue; ko ērā atu ki tō rātou ake kōpaki i ~/Games/Pogue."
@@ -4423,10 +4419,6 @@ msgstr "X (tapawhā)"
 msgid "Y (triangle)"
 msgstr "Y (tapatoru)"
 
-#: src/ui/library.rs:204
-msgid "You can also drop a package file, a Windows installer or program, an Android game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
-msgstr "Ka taea hoki e koe te whakataka mai he kōnae mōkihi, he kaitāuta, he hōtaka Windows rānei, he kēmu Android, he kōpaki, he atahanga kōpae rānei (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) ki runga i tēnei matapihi."
-
 #: src/ui/welcome.rs:131
 msgid "You can change these later in Settings."
 msgstr "Ka taea e koe te huri i ēnei ā muri ake i ngā Tautuhinga."
@@ -5737,10 +5729,6 @@ msgstr "kua whakaritea a {name}"
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr "ehara a {name} i te ingoa kōnae DOS (8.3)"
 
-#: src/ui/mod.rs:1860
-msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-msgstr "ehara a {name} i tētahi mea ka tāutahia e Pogue: whakatakahia mai he kōnae mōkihi (.appx, .msix, .appxbundle, .msixbundle, he .xap Windows Phone), he kaitāuta, he hōtaka Windows rānei (.exe, .msi), he kēmu Windows 3.x, DOS rānei (.exe, .com), he kēmu Android (.apk, .xapk, .apks, .apkm), te kōpaki o tētahi kēmu, he paihere .pogue, he atahanga kōpae rānei (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-
 #: src/uwp.rs:421
 msgid "{name} needs the framework package {n} (version {v} or later), which isn't imported: copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it"
 msgstr "e hiahia ana a {name} ki te mōkihi anga {n} (putanga {v}, hou ake rānei), ā, kāore anō kia kawemaihia: tāruatia mai i C:\\Program Files\\WindowsApps i tētahi rorohiko Windows, kātahi ka kawemai"
@@ -6127,10 +6115,6 @@ msgstr "kāore i tutuki a {what}: {reason}"
 #: src/ui/windows.rs:1277
 msgid "{z}×"
 msgstr "{z}×"
-
-#: src/ui/welcome.rs:159
-msgid "· in the background"
-msgstr "· i te papamuri"
 
 #: src/ui/game_menu.rs:96
 #: src/ui/sidebar.rs:141
@@ -6740,3 +6724,302 @@ msgstr "{e}. Kia hoki ai koe ki te wine-pogue ka tikiakehia e Pogue, huakina ng�
 
 msgid "Couldn't save the options: {e}"
 msgstr "Kāore i taea te tiaki i ngā kōwhiringa: {e}"
+
+#: src/ui/xbox360.rs:60
+msgid "Adding Xbox 360 games"
+msgstr "E tāpiri ana i ngā kēmu Xbox 360"
+
+#: src/ui/mod.rs:2605
+msgid "An Xbox 360 game: its disc image (.iso) or package…"
+msgstr "He kēmu Xbox 360: tōna atahanga kōpae (.iso), tōna mōkihi rānei…"
+
+#: src/ui/mod.rs:872
+msgid "An update for what Xbox 360 games run on is available."
+msgstr "Kua puta he whakahoutanga mō te pūnaha o ngā kēmu Xbox 360."
+
+#: src/ui/xbox360.rs:168
+msgid "Changes to this game made by its players. They count from its next start."
+msgstr "Ngā whakarerekētanga ki tēnei kēmu i hangaia e ōna kaitākaro. Ka whai mana mai i te tīmatanga e whai ake nei o te kēmu."
+
+#: src/ui/mod.rs:1659
+msgid "Choose an Xbox 360 game"
+msgstr "Kōwhiria he kēmu Xbox 360"
+
+#: src/ui/mod.rs:1660
+msgid "Choose an Xbox 360 game's folder, or a folder of them"
+msgstr "Kōwhiria te kōpaki o tētahi kēmu Xbox 360, tētahi kōpaki rānei kei roto ētahi kēmu pērā"
+
+#: src/ui/xbox360.rs:116
+msgid "Delete its saves too (this can't be undone)"
+msgstr "Mukua hoki ōna tiakinga (kāore e taea te whakahoki mai)"
+
+#: src/ui/xbox360.rs:97
+msgid "Download: about {size}."
+msgstr "Te tikiakenga: tata ki te {size}."
+
+#: src/ui/mod.rs:2440
+msgid "Drop a package, a Windows, Windows 3.x, DOS, Android or Xbox 360 game or installer, a folder or a disc image to add it"
+msgstr "Whakatakahia mai he mōkihi, he kēmu, he kaitāuta rānei mō Windows, Windows 3.x, DOS, Android, Xbox 360 rānei, he kōpaki, he atahanga kōpae rānei, kia tāpirihia"
+
+#: src/ui/xbox360.rs:209
+msgid "Everything is player 1's unless you change it here. This counts for every Xbox 360 game, from its next start."
+msgstr "Mā te kaitākaro 1 ngā pūmana kēmu katoa me te papapātuhi, ki te kore e hurihia e koe i konei. Ka whai mana tēnei ki ngā kēmu Xbox 360 katoa, mai i te tīmatanga e whai ake nei o ia kēmu."
+
+#: src/ui/xbox360.rs:167
+msgid "Game patches"
+msgstr "Whakarerekētanga kēmu (patches)"
+
+#: src/ui/xbox360.rs:69
+msgid "Getting ready for Xbox 360 games"
+msgstr "E whakarite ana mō ngā kēmu Xbox 360"
+
+#: src/xbox360.rs:344
+msgid "Looking at {name}"
+msgstr "E titiro ana ki a {name}"
+
+#: src/ui/xbox360.rs:239
+msgid "No controller is plugged in."
+msgstr "Kāore he pūmana kēmu kua honoa mai."
+
+#: src/ui/xbox360.rs:226
+#: src/ui/xbox360.rs:228
+msgid "Player {n}"
+msgstr "Kaitākaro {n}"
+
+#: src/ui/sidebar.rs:407
+msgid "Players"
+msgstr "Kaitākaro"
+
+#: src/ui/xbox360.rs:95
+msgid "Pogue needs a small extra part to play Xbox 360 games, downloaded once."
+msgstr "E hiahiatia ana e Pogue tētahi atu wāhanga iti hei whakahaere i ngā kēmu Xbox 360. Kotahi noa te wā me tikiake."
+
+#: src/ui/xbox360.rs:114
+msgid "Remove {title} from the library?"
+msgstr "Me tango a {title} i te puna?"
+
+#: src/ui/xbox360.rs:139
+msgid "Removing {title}: {e}"
+msgstr "Te tango i a {title}: {e}"
+
+#: src/ui/xbox360.rs:102
+msgid "Set it up and add"
+msgstr "Whakaritea, ka tāpiri ai"
+
+#: src/xbox360.rs:390
+msgid "Some games were added, but not all: {why}"
+msgstr "Kua tāpirihia ētahi o ngā kēmu, engari kāore i tāpirihia te katoa: {why}"
+
+#: src/ui/xbox360.rs:164
+msgid "Start in a window instead of full screen. F11 switches while playing."
+msgstr "Ka tīmata ki tētahi matapihi, kaua ki te mata katoa. Mā F11 e huri i te wā e tākaro ana."
+
+#: src/ui/xbox360.rs:99
+msgid "The game's files stay where they are: keep them there to play it."
+msgstr "Ka noho tonu ngā kōnae o te kēmu ki tō rātou wāhi: waiho ki reira kia taea ai te tākaro."
+
+#: src/ui/xbox360.rs:115
+msgid "The game's own files stay where they are, so you can add it again."
+msgstr "Ka noho tonu ngā kōnae ake o te kēmu ki tō rātou wāhi, nō reira ka taea e koe te tāpiri anō i te kēmu."
+
+#: src/ui/xbox360.rs:69
+msgid "Updating what Xbox 360 games run on"
+msgstr "E whakahou ana i te pūnaha o ngā kēmu Xbox 360"
+
+#: src/xbox360.rs:191
+msgid "What Xbox 360 games run on is up to date"
+msgstr "Kei te hou tonu te pūnaha o ngā kēmu Xbox 360"
+
+#: src/ui/sidebar.rs:408
+msgid "Which player each controller and the keyboard are"
+msgstr "Te kaitākaro mō ia pūmana kēmu, mō te papapātuhi hoki"
+
+#: src/settings.rs:387
+msgid "Xbox 360"
+msgstr "Xbox 360"
+
+#: src/others.rs:41
+msgid "Xbox 360 game"
+msgstr "Kēmu Xbox 360"
+
+#: src/xbox360.rs:191
+msgid "Xbox 360 games are ready to be added"
+msgstr "Ka taea ināianei te tāpiri kēmu Xbox 360"
+
+#: src/settings.rs:387
+msgid "Xbox 360 games set up in Pogue"
+msgstr "Ngā kēmu Xbox 360 kua whakaritea ki Pogue"
+
+#: src/ui/mod.rs:2609
+msgid "Xbox 360 games: a folder with one or more…"
+msgstr "He kēmu Xbox 360: he kōpaki kei roto tētahi kēmu, ētahi kēmu rānei…"
+
+#: src/ui/library.rs:204
+msgid "You can also drop a package file, a Windows installer or program, an Android or Xbox 360 game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "Ka taea hoki e koe te whakataka mai he kōnae mōkihi, he kaitāuta, he hōtaka Windows rānei, he kēmu Android, he kēmu Xbox 360, he kōpaki, he atahanga kōpae rānei (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) ki runga i tēnei matapihi."
+
+#: src/ui/xbox360.rs:91
+msgid "Your first Xbox 360 game"
+msgstr "Tāu kēmu Xbox 360 tuatahi"
+
+#: src/xbox360.rs:240
+msgid "it asks for disc {n}, which isn't in the library: add it to this game by dropping it on Pogue"
+msgstr "e tono ana te kēmu i te kōpae {n}, engari kāore taua kōpae i te puna: whakatakahia ki runga i a Pogue kia tāpirihia ki tēnei kēmu"
+
+#: src/xbox360.rs:554
+msgid "it isn't in the library any more"
+msgstr "kua kore te kēmu i te puna"
+
+#: src/xbox360.rs:245
+msgid "its files aren't where they were"
+msgstr "kāore ōna kōnae i te wāhi i noho ai i mua"
+
+#: src/xbox360.rs:560
+msgid "its files aren't where they were: {path}"
+msgstr "kāore ōna kōnae i te wāhi i noho ai i mua: {path}"
+
+#: src/xbox360.rs:355
+msgid "no Xbox 360 game was found in it"
+msgstr "kāore i kitea he kēmu Xbox 360 i roto"
+
+#: src/xbox360.rs:244
+msgid "the game couldn't be started: its files may be damaged or incomplete"
+msgstr "kāore i taea te whakarewa i te kēmu: tērā pea kua pakaru ōna kōnae, kei te ngaro rānei tētahi wāhanga"
+
+#: src/xbox360.rs:243
+msgid "the game crashed"
+msgstr "i hinga te kēmu"
+
+#: src/xbox360.rs:246
+msgid "the graphics card can't run it: Xbox 360 games need Vulkan"
+msgstr "kāore e taea e te kāri whakairoiro te whakahaere i te kēmu: me whai Vulkan ngā kēmu Xbox 360"
+
+#: src/xbox360.rs:158
+msgid "there isn't enough room in {folder}: Xbox 360 games need {size} free to set up"
+msgstr "kāore i te rawaka te wāhi wātea i te kōpaki {folder}: me wātea te {size} hei whakarite i ngā kēmu Xbox 360"
+
+#: src/xbox360.rs:557
+msgid "what Xbox 360 games run on isn't here: open Pogue and start it from there"
+msgstr "kāore te pūnaha o ngā kēmu Xbox 360 i konei: huakina a Pogue, ka whakarewa ai i te kēmu i reira"
+
+#: src/ui/mod.rs:1894
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "ehara a {name} i tētahi mea ka tāutahia e Pogue: whakatakahia mai he kōnae mōkihi (.appx, .msix, .appxbundle, .msixbundle, he .xap Windows Phone), he kaitāuta, he hōtaka Windows rānei (.exe, .msi), he kēmu Windows 3.x, DOS rānei (.exe, .com), he kēmu Android (.apk, .xapk, .apks, .apkm), he kēmu Xbox 360, te kōpaki o tētahi kēmu, he paihere .pogue, he atahanga kōpae rānei (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+
+#: src/xbox360.rs:393
+msgid "{n} game is in your library"
+msgid_plural "{n} games are in your library"
+msgstr[0] "Kei tō puna te kēmu ({n})"
+msgstr[1] "Kei tō puna ngā kēmu e {n}"
+
+#: src/xbox360.rs:392
+msgid "{title} is in your library"
+msgstr "Kei tō puna a {title}"
+
+#: src/ui/xbox360.rs:185
+msgid "Controller vibration"
+msgstr "Te wiri o te pūmana kēmu"
+
+#: src/ui/ready.rs:214
+msgid "Downloading: {percent}%"
+msgstr "E tikiake ana: {percent}%"
+
+#: src/ui/ready.rs:236
+msgid "Everything is ready to play"
+msgstr "Kua rite ngā mea katoa ki te tākaro"
+
+#: src/ui/xbox360.rs:186
+msgid "For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game"
+msgstr "Mō ngā kēmu ārakeiti, me ngā kōpae kei roto ērā momo kēmu, ka tīmata hei putanga whakamātautau, ā, ka tono kia wetekina te putanga katoa"
+
+#: src/ui/ready.rs:236
+msgid "Getting Pogue ready for every kind of game"
+msgstr "E whakarite ana i a Pogue mō ngā momo kēmu katoa"
+
+#: src/ui/xbox360.rs:181
+msgid "Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
+msgstr "Ki te piki ake te taumira, ka koi ake te whakaahua, ka nui ake hoki te mahi a te kāri whakairoiro. Ko te Aunoa he 2x i runga i te kāri whakairoiro he rawaka tōna pūmahara, he 1x i runga i ngā whakairoiro kei roto i te pūtukatuka. Mēnā he hē te āhua o tētahi mea i te kēmu, whakamātauria te 1x."
+
+#: src/ui/xbox360.rs:184
+msgid "In the top left corner of the game"
+msgstr "Kei te kokonga mauī o runga o te kēmu"
+
+#: src/ui/ready.rs:229
+msgid "Make this smaller: it goes on in the background"
+msgstr "Whakaitia tēnei: ka haere tonu i te papamuri"
+
+#: src/ui/ready.rs:33
+msgid "Modern games"
+msgstr "Kēmu o nāianei"
+
+#: src/ui/ready.rs:352
+msgid "Not downloaded"
+msgstr "Kāore i tikiakehia"
+
+#: src/ui/ready.rs:353
+msgid "Not on this computer"
+msgstr "Kāore e taea i konei"
+
+#: src/ui/xbox360.rs:185
+msgid "Off, no controller shakes in this game"
+msgstr "Ki te weto, kāore tētahi pūmana kēmu e wiri i tēnei kēmu"
+
+#: src/ui/ready.rs:242
+msgid "Pogue also tries again the next time it starts."
+msgstr "Ka ngana anō hoki a Pogue ā tōna tīmatanga e whai ake nei"
+
+#: src/ui/ready.rs:351
+msgid "Ready"
+msgstr "Kua rite"
+
+#: src/ui/xbox360.rs:175
+msgid "Resolution"
+msgstr "Taumira"
+
+#: src/ui/ready.rs:32
+msgid "Retro games"
+msgstr "Kēmu tawhito"
+
+#: src/ui/xbox360.rs:183
+msgid "Roads, floors and walls stay sharp into the distance. In rare cases something looks wrong with it."
+msgstr "Ka noho koi tonu ngā rori, ngā papa me ngā pakitara i tawhiti. Ruarua noa ngā wā ka hē te āhua o tētahi mea."
+
+#: src/ui/xbox360.rs:183
+msgid "Sharper textures"
+msgstr "Kanokano koi ake"
+
+#: src/ui/ready.rs:216
+msgid "Show the downloads"
+msgstr "Whakaaturia ngā tikiakenga"
+
+#: src/ui/xbox360.rs:184
+msgid "Show the frame rate"
+msgstr "Whakaaturia te mokatere tāpare"
+
+#: src/ui/ready.rs:236
+msgid "Some downloads didn't finish"
+msgstr "Kāore i oti ētahi tikiakenga"
+
+#: src/ui/xbox360.rs:186
+msgid "Unlock full arcade games"
+msgstr "Wetekina te putanga katoa o ngā kēmu ārakeiti"
+
+#: src/ui/ready.rs:31
+msgid "Windows games"
+msgstr "Kēmu Windows"
+
+#: src/ui/ready.rs:350
+msgid "Working…"
+msgstr "E mahi ana…"
+
+#: src/ui/ready.rs:34
+msgid "Xbox 360 games"
+msgstr "Kēmu Xbox 360"
+
+#: src/ui/ready.rs:242
+msgid "You can play and add games meanwhile. This is done once."
+msgstr "I te wā e haere ana tēnei, ka taea e koe te tākaro me te tāpiri kēmu. Kotahi noa te wā ka mahia tēnei."
+
+#: src/ui/activity.rs:83
+msgid "Your library opens once Windows games are ready. The rest goes on in the background."
+msgstr "Ka huakina tō puna ina rite ngā kēmu Windows. Ka haere tonu ērā atu i te papamuri."

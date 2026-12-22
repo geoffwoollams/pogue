@@ -1,6 +1,8 @@
 //! The library window.
 mod activity;
 mod android;
+mod ready;
+mod xbox360;
 mod bundle;
 pub(crate) mod fonts;
 mod backdrop;
@@ -131,6 +133,8 @@ pub enum BannerAction {
     UpdateRuntime(Release),
     /// Bring what Android games run on up to date.
     UpdateAndroid,
+    /// And what Xbox 360 games run on.
+    UpdateXbox360,
     RetryChecks,
     OpenFolder(PathBuf),
     /// A job's output, in a window of its own.
@@ -175,6 +179,9 @@ pub enum Pick {
     Iso,
     /// An Android game (or several).
     Android,
+    /// An Xbox 360 game: a disc image, or its folder.
+    Xbox360File,
+    Xbox360Folder,
     AddVersionFile,
     AddVersionFolder,
     FrameworkFile(String),
@@ -237,6 +244,8 @@ struct Checks {
     gui: Option<Result<Option<Release>, String>>,
     /// Something newer for Android games is out (looked for once they are used).
     android: bool,
+    /// And for Xbox 360 games.
+    xbox360: bool,
 }
 
 pub struct Gui {
@@ -306,7 +315,9 @@ pub struct Gui {
     dialog: Option<Dialog>,
     /// Questions waiting for the one open to close (several things dropped at once): asked one after another.
     asks: std::collections::VecDeque<Dialog>,
+    ready: ready::Ready,
     android: android::AndroidUi,
+    xbox360: xbox360::Xbox360Ui,
     banners: Vec<Banner>,
     /// The job whose output is shown in a window.
     output_job: Option<usize>,
@@ -493,7 +504,9 @@ impl Gui {
             last_poll: Instant::now() - Duration::from_secs(10),
             dialog: None,
             asks: Default::default(),
+            ready: Default::default(),
             android: Default::default(),
+            xbox360: Default::default(),
             banners: Vec::new(),
             output_job: None,
             noticed_jobs: HashSet::new(),
@@ -602,7 +615,7 @@ impl Gui {
         }
         gui.start_checks();
         crate::analytics::send_if_on();
-        gui.first_setup();
+        gui.get_ready();
         gui.reload_apps(None);
         // the known games' list, fetched quietly each time the library opens, and the games matched against it
         if std::env::var_os("POGUE_TEST_SCREENSHOT").is_none() {
@@ -670,7 +683,8 @@ impl Gui {
 
     /// Every job (but the updates the Updating popup shows) gets a notice, showing its step and progress as it runs.
     fn job_notices(&mut self) {
-        let hidden = self.overlay_jobs();
+        let mut hidden = self.overlay_jobs();
+        hidden.extend(self.ready_jobs());
         let new: Vec<(usize, String)> = self.jobs.list.iter()
             .filter(|j| matches!(j.state, JobState::Queued | JobState::Running) && !hidden.contains(&j.id) && !self.noticed_jobs.contains(&j.id))
             .map(|j| (j.id, j.title.clone())).collect();
@@ -715,14 +729,13 @@ impl Gui {
     /// Once wine-pogue is here: Pogue's prefixes made and every runtime and framework downloaded, in the background
     /// (setup.rs), until that has gone through once for this wine-pogue version (a new one may download more).
     fn first_setup(&mut self) {
-        let done = self.state.first_setup_done && self.state.first_setup_for.is_some()
-            && self.state.first_setup_for == self.rt.wine_version();
-        if done || !self.rt.installed() || self.runtime_job.is_some()
+        if self.setup_done() || !self.rt.installed() || self.runtime_job.is_some()
             || self.jobs.list.iter().any(|j| j.title == crate::setup::JOB_TITLE && matches!(j.state, JobState::Queued | JobState::Running)) {
             return;
         }
         let rt = self.rt.clone();
-        self.jobs.spawn(crate::setup::JOB_TITLE, move |ctx| crate::setup::fetch_frameworks(ctx, &rt));
+        let job = self.jobs.spawn(crate::setup::JOB_TITLE, move |ctx| crate::setup::fetch_frameworks(ctx, &rt));
+        self.ready_setup(job);
     }
 
     /// Settings' Check for updates: the checks run now, and say what they found even when nothing is new.
@@ -810,6 +823,10 @@ impl Gui {
                 checks.lock().unwrap().android = true;
                 wake();
             }
+            if crate::xbox360::installed() && crate::xbox360::outdated().unwrap_or(false) {
+                checks.lock().unwrap().xbox360 = true;
+                wake();
+            }
             if gui {
                 let r = selfinstall::check_update();
                 checks.lock().unwrap().gui = Some(r);
@@ -828,6 +845,12 @@ impl Gui {
             self.android_update();
         } else if android {
             self.banner_with(Level::Info, t!("An update for what Android games run on is available."), vec![(t!("Update").into(), BannerAction::UpdateAndroid)]);
+        }
+        let xbox360 = std::mem::take(&mut self.checks.lock().unwrap().xbox360);
+        if xbox360 && self.settings.auto_update_runtime {
+            self.xbox360_set_up();
+        } else if xbox360 {
+            self.banner_with(Level::Info, t!("An update for what Xbox 360 games run on is available."), vec![(t!("Update").into(), BannerAction::UpdateXbox360)]);
         }
         let asked = self.asked_check.is_some();
         if let Some(r) = rt_result {
@@ -1195,9 +1218,12 @@ impl Gui {
             if let Err(e) = &r {
                 // with the job's output (the newest of that name that failed)
                 let id = self.jobs.list.iter().rev().find(|j| j.title == title && matches!(j.state, JobState::Failed(_))).map(|j| j.id);
-                let mut b = Banner::new(Level::Error, t!("{title}: {e}", title = crate::i18n::tr(&title), e), Vec::new());
-                b.output = id;
-                self.banners.push(b);
+                // (what Pogue gets ready with is told by its card)
+                if !id.is_some_and(|id| self.ready_jobs().contains(&id)) {
+                    let mut b = Banner::new(Level::Error, t!("{title}: {e}", title = crate::i18n::tr(&title), e), Vec::new());
+                    b.output = id;
+                    self.banners.push(b);
+                }
             }
             // the first setup records itself as done: kept, as this copy of the state is saved again later
             if title == crate::setup::JOB_TITLE {
@@ -1216,6 +1242,8 @@ impl Gui {
             }
         }
         self.android_poll();
+        self.xbox360_poll();
+        self.get_ready();
         if let Some(id) = self.bg_runtime_job {
             if !self.jobs.list.iter().any(|j| j.id == id && matches!(j.state, JobState::Queued | JobState::Running)) {
                 self.bg_runtime_job = None;
@@ -1516,6 +1544,8 @@ impl Gui {
                     .set_title(t!("Choose a framework package or mrt100.dll")).set_directory(&home).pick_file(),
                 Pick::Android => rfd::FileDialog::new().add_filter(t!("Android games"), &["apk", "APK", "xapk", "XAPK", "apks", "APKS", "apkm", "APKM"])
                     .set_title(t!("Choose an Android game")).set_directory(&home).pick_file(),
+                Pick::Xbox360File => rfd::FileDialog::new().set_title(t!("Choose an Xbox 360 game")).set_directory(&home).pick_file(),
+                Pick::Xbox360Folder => rfd::FileDialog::new().set_title(t!("Choose an Xbox 360 game's folder, or a folder of them")).set_directory(&home).pick_folder(),
                 Pick::Iso => rfd::FileDialog::new().add_filter(t!("Disc images"), DISC_EXTENSIONS).set_title(t!("Choose a disc image")).set_directory(&home).pick_file(),
                 Pick::Folder | Pick::AddVersionFolder => rfd::FileDialog::new().set_title(t!("Choose the folder with AppxManifest.xml")).set_directory(&home).pick_folder(),
                 Pick::FrameworkFolder(_) => rfd::FileDialog::new().set_title(t!("Choose a folder of framework packages")).set_directory(&home).pick_folder(),
@@ -1573,7 +1603,7 @@ impl Gui {
 
     fn picked(&mut self, pick: Pick, path: PathBuf) {
         match pick {
-            Pick::Package | Pick::Folder | Pick::Iso | Pick::Android => self.open_path(path),
+            Pick::Package | Pick::Folder | Pick::Iso | Pick::Android | Pick::Xbox360File | Pick::Xbox360Folder => self.open_path(path),
             Pick::OsFolder | Pick::OsFile => {
                 let found = (path.is_dir() && crate::guestos::detect_folder(&path).is_some())
                     || (crate::guestos::maybe_disk_image(&path) && crate::guestos::detect_image(&path).is_some())
@@ -1696,6 +1726,10 @@ impl Gui {
             self.add_android(vec![p]);
             return;
         }
+        if crate::xbox360::is_game(&p) {
+            self.add_xbox360(vec![p]);
+            return;
+        }
         // a whole Windows installation: a hard disk image of Windows 3.x, 95, 98 or ME, or Windows 3.x's C: folder
         if crate::guestos::maybe_disk_image(&p) {
             if let Some(found) = crate::guestos::detect_image(&p) {
@@ -1740,7 +1774,7 @@ impl Gui {
         let (path, is_file, info) = if p.is_file() {
             if !install::is_package_file(&p) && !install::is_encrypted_package(&p) {
                 self.banner(Level::Warning, t!("{name} isn't something Pogue installs: drop a package file (.appx, .msix, \
-                                                     .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg).", name));
+                                                     .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg).", name));
                 return;
             }
             let info = install::inspect_package_file(&p);
@@ -2120,6 +2154,10 @@ impl Gui {
         if !android.is_empty() {
             self.add_android(android);
         }
+        let (xbox360, paths): (Vec<PathBuf>, Vec<PathBuf>) = paths.into_iter().partition(|p| crate::xbox360::is_game(p));
+        if !xbox360.is_empty() {
+            self.add_xbox360(xbox360);
+        }
         let mut rows = Vec::new();
         let mut rest = Vec::new();
         for p in paths {
@@ -2280,7 +2318,7 @@ impl eframe::App for Gui {
             let screen = ctx.screen_rect();
             let p = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("drop")));
             p.rect_filled(screen, 0.0, egui::Color32::from_black_alpha(170));
-            p.text(screen.center(), egui::Align2::CENTER_CENTER, t!("Drop a package, a Windows, Windows 3.x, DOS or Android game or installer, a folder or a disc image to add it"),
+            p.text(screen.center(), egui::Align2::CENTER_CENTER, t!("Drop a package, a Windows, Windows 3.x, DOS, Android or Xbox 360 game or installer, a folder or a disc image to add it"),
                    egui::FontId::new(22.0, fonts::title_family()), egui::Color32::WHITE);
         }
         ctx.request_repaint_after(Duration::from_millis(if self.jobs.busy() || !self.starting.is_empty() { 250 } else { 1000 }));
@@ -2441,6 +2479,14 @@ impl Gui {
                                 self.pick(Pick::Android);
                                 ui.close_menu();
                             }
+                            if ui.button(t!("An Xbox 360 game: its disc image (.iso) or package…")).clicked() {
+                                self.pick(Pick::Xbox360File);
+                                ui.close_menu();
+                            }
+                            if ui.button(t!("Xbox 360 games: a folder with one or more…")).clicked() {
+                                self.pick(Pick::Xbox360Folder);
+                                ui.close_menu();
+                            }
                             ui.separator();
                             if ui.button(t!("Old Windows from a folder: setup disk files, a CD's files or an installed Windows…"))
                                 .on_hover_text(t!("Pick a folder with Windows 3.x, 95, 98 or ME in it: its setup disks' files copied together, its CD's files, or the C: folder of an installed one.")).clicked() {
@@ -2541,7 +2587,7 @@ impl Gui {
     /// Anything to show under the top bar (what banners_ui shows).
     fn has_banners(&self) -> bool {
         // (wine-pogue's download or update shows in the Updating popup only)
-        (!self.rt.installed() && !self.rt.managed()) || !self.missing_deps.is_empty() || !self.banners.is_empty()
+        (!self.rt.installed() && !self.rt.managed()) || !self.missing_deps.is_empty() || !self.banners.is_empty() || self.ready_shows()
     }
 
     /// The notices, floating over the foot of the library (`area`): they never move the library or the sidebar.
@@ -2555,6 +2601,10 @@ impl Gui {
             .pivot(egui::Align2::CENTER_BOTTOM).fixed_pos(egui::pos2(area.center().x, area.bottom() - 16.0))
             .show(ctx, |ui| {
                 ui.set_width(width);
+                // (the first start's screens have it in them)
+                if !matches!(self.dialog, Some(Dialog::Welcome(_) | Dialog::Tutorial(_))) && !self.updating() {
+                    self.ready_card(ui);
+                }
                 self.banners_ui(ui);
             });
     }
@@ -2725,6 +2775,7 @@ impl Gui {
                 BannerAction::OpenLog(p) | BannerAction::OpenCrash(p) | BannerAction::OpenFolder(p) => util::open_path(&p),
                 BannerAction::UpdateRuntime(rel) => self.update_runner_in_background(rel),
                 BannerAction::UpdateAndroid => self.android_update(),
+                BannerAction::UpdateXbox360 => self.xbox360_set_up(),
                 BannerAction::RetryChecks => self.start_checks(),
                 BannerAction::ShowOutput(id) => self.output_job = Some(id),
                 BannerAction::CancelJob(id) => self.jobs.cancel(id),

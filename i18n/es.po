@@ -1114,10 +1114,6 @@ msgstr "Descargando los paquetes de framework que necesita"
 msgid "Downloading {name}"
 msgstr "Descargando {name}"
 
-#: src/ui/mod.rs:2402
-msgid "Drop a package, a Windows, Windows 3.x, DOS or Android game or installer, a folder or a disc image to add it"
-msgstr "Suelta aquí un paquete, un juego o instalador de Windows, Windows 3.x, DOS o Android, una carpeta o una imagen de disco para agregarlo"
-
 #: src/ui/bundle.rs:66
 msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
 msgstr "Cada uno viene con su nombre, imágenes, opciones y disposición del control tal como estaban configurados. Los juegos instalados en Wine vuelven al prefijo propio de Pogue; los demás, a una carpeta propia en ~/Games/Pogue."
@@ -4424,10 +4420,6 @@ msgstr "X (cuadrado)"
 msgid "Y (triangle)"
 msgstr "Y (triángulo)"
 
-#: src/ui/library.rs:204
-msgid "You can also drop a package file, a Windows installer or program, an Android game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
-msgstr "También puedes soltar en esta ventana un archivo de paquete, un instalador o programa de Windows, un juego de Android, una carpeta o una imagen de disco (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-
 #: src/ui/welcome.rs:131
 msgid "You can change these later in Settings."
 msgstr "Puedes cambiar esto más adelante en Configuración."
@@ -5738,10 +5730,6 @@ msgstr "{name} está configurado"
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr "{name} no es un nombre de archivo de DOS (8.3)"
 
-#: src/ui/mod.rs:1860
-msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-msgstr "{name} no es algo que Pogue instale: suelta un archivo de paquete (.appx, .msix, .appxbundle, .msixbundle, un .xap de Windows Phone), un instalador o programa de Windows (.exe, .msi), un juego de Windows 3.x o DOS (.exe, .com), un juego de Android (.apk, .xapk, .apks, .apkm), la carpeta de un juego, un lote .pogue o una imagen de disco (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-
 #: src/uwp.rs:421
 msgid "{name} needs the framework package {n} (version {v} or later), which isn't imported: copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it"
 msgstr "{name} necesita el paquete de framework {n} (versión {v} o posterior), que no está importado: cópialo desde C:\\Program Files\\WindowsApps en un PC con Windows e impórtalo"
@@ -6128,10 +6116,6 @@ msgstr "{what} falló: {reason}"
 #: src/ui/windows.rs:1277
 msgid "{z}×"
 msgstr "{z}×"
-
-#: src/ui/welcome.rs:159
-msgid "· in the background"
-msgstr "· en segundo plano"
 
 #: src/ui/game_menu.rs:96
 #: src/ui/sidebar.rs:141
@@ -6741,3 +6725,302 @@ msgstr "{e}. Para volver al wine-pogue que descarga Pogue, abre Configuración, 
 
 msgid "Couldn't save the options: {e}"
 msgstr "No se pudieron guardar las opciones: {e}"
+
+#: src/ui/xbox360.rs:60
+msgid "Adding Xbox 360 games"
+msgstr "Agregando juegos de Xbox 360"
+
+#: src/ui/mod.rs:2605
+msgid "An Xbox 360 game: its disc image (.iso) or package…"
+msgstr "Un juego de Xbox 360: su imagen de disco (.iso) o su paquete…"
+
+#: src/ui/mod.rs:872
+msgid "An update for what Xbox 360 games run on is available."
+msgstr "Hay una actualización del entorno de los juegos de Xbox 360."
+
+#: src/ui/xbox360.rs:168
+msgid "Changes to this game made by its players. They count from its next start."
+msgstr "Cambios a este juego hechos por sus jugadores. Se aplican a partir del próximo inicio del juego."
+
+#: src/ui/mod.rs:1659
+msgid "Choose an Xbox 360 game"
+msgstr "Elige un juego de Xbox 360"
+
+#: src/ui/mod.rs:1660
+msgid "Choose an Xbox 360 game's folder, or a folder of them"
+msgstr "Elige la carpeta de un juego de Xbox 360, o una carpeta con varios"
+
+#: src/ui/xbox360.rs:116
+msgid "Delete its saves too (this can't be undone)"
+msgstr "Eliminar también sus partidas guardadas (no se puede deshacer)"
+
+#: src/ui/xbox360.rs:97
+msgid "Download: about {size}."
+msgstr "Descarga: unos {size}."
+
+#: src/ui/mod.rs:2440
+msgid "Drop a package, a Windows, Windows 3.x, DOS, Android or Xbox 360 game or installer, a folder or a disc image to add it"
+msgstr "Suelta aquí un paquete, un juego o instalador de Windows, Windows 3.x, DOS, Android o Xbox 360, una carpeta o una imagen de disco para agregarlo"
+
+#: src/ui/xbox360.rs:209
+msgid "Everything is player 1's unless you change it here. This counts for every Xbox 360 game, from its next start."
+msgstr "Todo corresponde al jugador 1 a menos que lo cambies aquí. Vale para todos los juegos de Xbox 360, a partir de su próximo inicio."
+
+#: src/ui/xbox360.rs:167
+msgid "Game patches"
+msgstr "Parches del juego"
+
+#: src/ui/xbox360.rs:69
+msgid "Getting ready for Xbox 360 games"
+msgstr "Preparando los juegos de Xbox 360"
+
+#: src/xbox360.rs:344
+msgid "Looking at {name}"
+msgstr "Examinando {name}"
+
+#: src/ui/xbox360.rs:239
+msgid "No controller is plugged in."
+msgstr "No hay ningún control conectado."
+
+#: src/ui/xbox360.rs:226
+#: src/ui/xbox360.rs:228
+msgid "Player {n}"
+msgstr "Jugador {n}"
+
+#: src/ui/sidebar.rs:406
+msgid "Players"
+msgstr "Jugadores"
+
+#: src/ui/xbox360.rs:95
+msgid "Pogue needs a small extra part to play Xbox 360 games, downloaded once."
+msgstr "Para jugar juegos de Xbox 360, Pogue necesita un pequeño componente adicional, que se descarga una sola vez."
+
+#: src/ui/xbox360.rs:114
+msgid "Remove {title} from the library?"
+msgstr "¿Quitar {title} de la biblioteca?"
+
+#: src/ui/xbox360.rs:139
+msgid "Removing {title}: {e}"
+msgstr "Quitando {title}: {e}"
+
+#: src/ui/xbox360.rs:102
+msgid "Set it up and add"
+msgstr "Preparar y agregar"
+
+#: src/xbox360.rs:390
+msgid "Some games were added, but not all: {why}"
+msgstr "Se agregaron algunos juegos, pero no todos: {why}"
+
+#: src/ui/xbox360.rs:164
+msgid "Start in a window instead of full screen. F11 switches while playing."
+msgstr "Iniciar en una ventana en lugar de en pantalla completa. F11 cambia mientras juegas."
+
+#: src/ui/xbox360.rs:99
+msgid "The game's files stay where they are: keep them there to play it."
+msgstr "Los archivos del juego se quedan donde están: déjalos ahí para poder jugarlo."
+
+#: src/ui/xbox360.rs:115
+msgid "The game's own files stay where they are, so you can add it again."
+msgstr "Los archivos del juego se quedan donde están, así que puedes agregarlo de nuevo."
+
+#: src/ui/xbox360.rs:69
+msgid "Updating what Xbox 360 games run on"
+msgstr "Actualizando el entorno de los juegos de Xbox 360"
+
+#: src/xbox360.rs:191
+msgid "What Xbox 360 games run on is up to date"
+msgstr "El entorno de los juegos de Xbox 360 está al día"
+
+#: src/ui/sidebar.rs:407
+msgid "Which player each controller and the keyboard are"
+msgstr "A qué jugador corresponden cada control y el teclado"
+
+#: src/settings.rs:387
+msgid "Xbox 360"
+msgstr "Xbox 360"
+
+#: src/others.rs:41
+msgid "Xbox 360 game"
+msgstr "Juego de Xbox 360"
+
+#: src/xbox360.rs:191
+msgid "Xbox 360 games are ready to be added"
+msgstr "Ya se pueden agregar juegos de Xbox 360"
+
+#: src/settings.rs:387
+msgid "Xbox 360 games set up in Pogue"
+msgstr "Juegos de Xbox 360 configurados en Pogue"
+
+#: src/ui/mod.rs:2609
+msgid "Xbox 360 games: a folder with one or more…"
+msgstr "Juegos de Xbox 360: una carpeta con uno o más…"
+
+#: src/ui/library.rs:204
+msgid "You can also drop a package file, a Windows installer or program, an Android or Xbox 360 game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "También puedes soltar en esta ventana un archivo de paquete, un instalador o programa de Windows, un juego de Android o de Xbox 360, una carpeta o una imagen de disco (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+
+#: src/ui/xbox360.rs:91
+msgid "Your first Xbox 360 game"
+msgstr "Tu primer juego de Xbox 360"
+
+#: src/xbox360.rs:240
+msgid "it asks for disc {n}, which isn't in the library: add it to this game by dropping it on Pogue"
+msgstr "pide el disco {n}, que no está en la biblioteca: agrégalo a este juego soltándolo en Pogue"
+
+#: src/xbox360.rs:554
+msgid "it isn't in the library any more"
+msgstr "ya no está en la biblioteca"
+
+#: src/xbox360.rs:245
+msgid "its files aren't where they were"
+msgstr "sus archivos ya no están donde estaban"
+
+#: src/xbox360.rs:560
+msgid "its files aren't where they were: {path}"
+msgstr "sus archivos ya no están donde estaban: {path}"
+
+#: src/xbox360.rs:355
+msgid "no Xbox 360 game was found in it"
+msgstr "no se encontró en él ningún juego de Xbox 360"
+
+#: src/xbox360.rs:244
+msgid "the game couldn't be started: its files may be damaged or incomplete"
+msgstr "no se pudo iniciar el juego: puede que sus archivos estén dañados o incompletos"
+
+#: src/xbox360.rs:243
+msgid "the game crashed"
+msgstr "el juego se bloqueó"
+
+#: src/xbox360.rs:246
+msgid "the graphics card can't run it: Xbox 360 games need Vulkan"
+msgstr "la tarjeta gráfica no puede ejecutarlo: los juegos de Xbox 360 necesitan Vulkan"
+
+#: src/xbox360.rs:158
+msgid "there isn't enough room in {folder}: Xbox 360 games need {size} free to set up"
+msgstr "no hay suficiente espacio en {folder}: preparar los juegos de Xbox 360 necesita {size} libres"
+
+#: src/xbox360.rs:557
+msgid "what Xbox 360 games run on isn't here: open Pogue and start it from there"
+msgstr "el entorno de los juegos de Xbox 360 no está aquí: abre Pogue e inicia el juego desde ahí"
+
+#: src/ui/mod.rs:1894
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "{name} no es algo que Pogue instale: suelta un archivo de paquete (.appx, .msix, .appxbundle, .msixbundle, un .xap de Windows Phone), un instalador o programa de Windows (.exe, .msi), un juego de Windows 3.x o DOS (.exe, .com), un juego de Android (.apk, .xapk, .apks, .apkm), un juego de Xbox 360, la carpeta de un juego, un lote .pogue o una imagen de disco (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+
+#: src/xbox360.rs:393
+msgid "{n} game is in your library"
+msgid_plural "{n} games are in your library"
+msgstr[0] "{n} juego está en tu biblioteca"
+msgstr[1] "{n} juegos están en tu biblioteca"
+
+#: src/xbox360.rs:392
+msgid "{title} is in your library"
+msgstr "{title} está en tu biblioteca"
+
+#: src/ui/xbox360.rs:185
+msgid "Controller vibration"
+msgstr "Vibración del mando"
+
+#: src/ui/ready.rs:214
+msgid "Downloading: {percent}%"
+msgstr "Descargando: {percent} %"
+
+#: src/ui/ready.rs:236
+msgid "Everything is ready to play"
+msgstr "Todo está listo para jugar"
+
+#: src/ui/xbox360.rs:186
+msgid "For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game"
+msgstr "Para juegos arcade, y discos con juegos arcade, que empiezan como versión de prueba y ofrecen desbloquear el juego completo"
+
+#: src/ui/ready.rs:236
+msgid "Getting Pogue ready for every kind of game"
+msgstr "Preparando Pogue para todo tipo de juegos"
+
+#: src/ui/xbox360.rs:181
+msgid "Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
+msgstr "Cuanto más alta, más nitidez y más trabajo para la tarjeta gráfica. Automático es 2x en una tarjeta gráfica con memoria suficiente y 1x en los gráficos integrados del procesador. Si algo se ve mal en un juego, prueba 1x."
+
+#: src/ui/xbox360.rs:184
+msgid "In the top left corner of the game"
+msgstr "En la esquina superior izquierda del juego"
+
+#: src/ui/ready.rs:229
+msgid "Make this smaller: it goes on in the background"
+msgstr "Hacer esto más pequeño: sigue en segundo plano"
+
+#: src/ui/ready.rs:33
+msgid "Modern games"
+msgstr "Juegos modernos"
+
+#: src/ui/ready.rs:352
+msgid "Not downloaded"
+msgstr "Sin descargar"
+
+#: src/ui/ready.rs:353
+msgid "Not on this computer"
+msgstr "No en este equipo"
+
+#: src/ui/xbox360.rs:185
+msgid "Off, no controller shakes in this game"
+msgstr "Desactivada, ningún mando vibra en este juego"
+
+#: src/ui/ready.rs:242
+msgid "Pogue also tries again the next time it starts."
+msgstr "Pogue también vuelve a intentarlo la próxima vez que se inicia."
+
+#: src/ui/ready.rs:351
+msgid "Ready"
+msgstr "Listo"
+
+#: src/ui/xbox360.rs:175
+msgid "Resolution"
+msgstr "Resolución"
+
+#: src/ui/ready.rs:32
+msgid "Retro games"
+msgstr "Juegos retro"
+
+#: src/ui/xbox360.rs:183
+msgid "Roads, floors and walls stay sharp into the distance. In rare cases something looks wrong with it."
+msgstr "Las carreteras, los suelos y las paredes se ven nítidos a lo lejos. En raras ocasiones algo se ve mal."
+
+#: src/ui/xbox360.rs:183
+msgid "Sharper textures"
+msgstr "Texturas más nítidas"
+
+#: src/ui/ready.rs:216
+msgid "Show the downloads"
+msgstr "Mostrar las descargas"
+
+#: src/ui/xbox360.rs:184
+msgid "Show the frame rate"
+msgstr "Mostrar los fotogramas por segundo"
+
+#: src/ui/ready.rs:236
+msgid "Some downloads didn't finish"
+msgstr "Algunas descargas no terminaron"
+
+#: src/ui/xbox360.rs:186
+msgid "Unlock full arcade games"
+msgstr "Desbloquear juegos arcade completos"
+
+#: src/ui/ready.rs:31
+msgid "Windows games"
+msgstr "Juegos de Windows"
+
+#: src/ui/ready.rs:350
+msgid "Working…"
+msgstr "En curso…"
+
+#: src/ui/ready.rs:34
+msgid "Xbox 360 games"
+msgstr "Juegos de Xbox 360"
+
+#: src/ui/ready.rs:242
+msgid "You can play and add games meanwhile. This is done once."
+msgstr "Mientras tanto puedes jugar y añadir juegos. Esto se hace una sola vez."
+
+#: src/ui/activity.rs:83
+msgid "Your library opens once Windows games are ready. The rest goes on in the background."
+msgstr "Tu biblioteca se abre en cuanto los juegos de Windows están listos. El resto sigue en segundo plano."
