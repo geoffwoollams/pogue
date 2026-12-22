@@ -168,10 +168,6 @@ msgstr "弧形 CRT 屏幕，就像当年桌上那种鼓起的显示器"
 msgid "A few choices before your library opens."
 msgstr "在打开游戏库之前，先做几个选择。"
 
-#: src/ui/dialogs.rs:1199
-msgid "A folder of my own, for every game, never updated: a runner, or a wine-pogue checkout with its own build"
-msgstr "我自己的文件夹，用于所有游戏，从不更新：一个运行器，或自行构建的 wine-pogue 源码"
-
 #: src/ui/dialogs.rs:741
 msgid "A game you added opens file types that another one opens already. Tick the ones the new one should open instead; the rest stay as they are. You can change any of them later in Settings."
 msgstr "你添加的游戏会打开另一个游戏已在打开的文件类型。请勾选应改由新游戏打开的类型，其余保持不变。以后可随时在“设置”中更改。"
@@ -594,10 +590,6 @@ msgstr "启动 Windows 需要 wine-pogue 的 32 位部分，而此 wine-pogue（
 msgid "Bring the game's window to the front"
 msgstr "将游戏窗口置于最前"
 
-#: src/ui/dialogs.rs:1204
-msgid "Browse…"
-msgstr "浏览…"
-
 #: src/settings.rs:150
 msgid "Buy content"
 msgstr "购买内容"
@@ -770,10 +762,6 @@ msgstr "选择图片…"
 msgid "Choose a program…"
 msgstr "选择程序…"
 
-#: src/ui/mod.rs:1569
-msgid "Choose a wine-pogue folder"
-msgstr "选择 wine-pogue 文件夹"
-
 #: src/ui/windows.rs:1340
 msgid "Choose another program…"
 msgstr "选择其他程序…"
@@ -907,10 +895,6 @@ msgstr "控制器和电视模式"
 #: src/ui/sidebar.rs:267
 msgid "Copied {link}"
 msgstr "已复制 {link}"
-
-#: src/ui/sidebar.rs:624
-msgid "Copied {title}'s Store ID, {id}."
-msgstr "已复制 {title} 的商店 ID：{id}。"
 
 #: src/ui/dialogs.rs:212
 msgid "Copies the game, Wine and everything they need into a folder of their own, to play without Pogue or move to another computer. A folder named after the game is made where you choose."
@@ -1097,10 +1081,6 @@ msgstr "在桌面上双击即可用 wine-pogue 的 Wine 运行它，使用专为
 msgid "Down"
 msgstr "下"
 
-#: src/ui/dialogs.rs:1192
-msgid "Download"
-msgstr "下载"
-
 #: src/ui/mod.rs:875
 #: src/updates.rs:81
 msgid "Downloading"
@@ -1123,16 +1103,13 @@ msgstr "正在下载 UWP 应用所用的框架包和 .NET 运行库"
 msgid "Downloading the framework packages it needs"
 msgstr "正在下载它所需的框架包"
 
-msgid "Downloading the wine-{tag} runner"
-msgstr "正在下载 wine-{tag} 运行器"
-
 #: src/ui/mod.rs:123
 msgid "Downloading {name}"
 msgstr "正在下载 {name}"
 
-#: src/ui/mod.rs:2275
-msgid "Drop a package, a Windows, Windows 3.x or DOS game or installer, a folder or a disc image to add it"
-msgstr "拖入应用包、Windows、Windows 3.x 或 DOS 游戏或安装程序、文件夹或光盘镜像即可添加"
+#: src/ui/mod.rs:2402
+msgid "Drop a package, a Windows, Windows 3.x, DOS or Android game or installer, a folder or a disc image to add it"
+msgstr "拖入应用包、Windows、Windows 3.x、DOS 或 Android 游戏或安装程序、文件夹或光盘镜像即可添加"
 
 #: src/ui/bundle.rs:66
 msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
@@ -1507,10 +1484,6 @@ msgstr "在应用程序菜单中"
 #: src/ui/sidebar.rs:402
 msgid "In the applications menu and on the desktop"
 msgstr "在应用程序菜单和桌面上"
-
-#: src/ui/dialogs.rs:1209
-msgid "In use: {folder} ({version})"
-msgstr "正在使用：{folder}（{version}）"
 
 #: src/ui/dialogs.rs:215
 msgid "Include its saves and settings"
@@ -1938,10 +1911,6 @@ msgstr "正在这台电脑上查找游戏"
 msgid "Looking for other Pogues on this network…"
 msgstr "正在查找此网络中的其他 Pogue…"
 
-#: src/ui/mod.rs:997
-msgid "Looking for the latest wine-pogue release"
-msgstr "正在查找最新的 wine-pogue 版本"
-
 #: src/iso.rs:690
 #: src/wingames.rs:938
 msgid "Looking for what it installed"
@@ -2359,10 +2328,6 @@ msgstr "在 Pogue 中设置的其他 Windows 游戏和程序"
 msgid "Other environment variables (NAME=value, one per line):"
 msgstr "其他环境变量（名称=值，每行一个）："
 
-#: src/ui/sidebar.rs:636
-msgid "Other free add-ons (StoreId:OfferToken:Durable, one per line):"
-msgstr "其他免费附加内容（StoreId:OfferToken:Durable，每行一个）："
-
 #: src/settings.rs:331
 msgid "Other launchers' games: Steam, Lutris, Heroic and Bottles"
 msgstr "其他启动器的游戏：Steam、Lutris、Heroic 和 Bottles"
@@ -2421,10 +2386,6 @@ msgstr "Page Down"
 #: src/knownapps_schema.rs:184
 msgid "Page Up"
 msgstr "Page Up"
-
-#: src/ui/sidebar.rs:613
-msgid "Paid"
-msgstr "付费"
 
 #: src/ui/network.rs:380
 msgid "Pair"
@@ -2827,10 +2788,6 @@ msgstr "移除…"
 msgid "Removing its prefix"
 msgstr "正在移除它的前缀"
 
-#: src/runtime.rs:498
-msgid "Removing the old runner"
-msgstr "正在移除旧的运行器"
-
 #: src/ui/mod.rs:570
 msgid "Removing the old wine-uwp copy"
 msgstr "正在移除旧的 wine-uwp 副本"
@@ -2962,13 +2919,6 @@ msgstr "在后台运行任务"
 #: src/ui/windows.rs:257
 msgid "Run the installer"
 msgstr "运行安装程序"
-
-#: src/ui/dialogs.rs:95
-msgid "Runner"
-msgstr "运行器"
-
-msgid "The runner Pogue downloads and keeps up to date"
-msgstr "Pogue 下载并保持最新的运行器"
 
 #: src/ui/library.rs:250
 msgid "Running"
@@ -3602,10 +3552,6 @@ msgstr "PC 的声卡。Windows 95、98 和 ME 能识别即插即用的 Sound Bla
 msgid "The Windows the game is told it runs on. Automatic is Windows 10; a game from the Windows 95 era that says it needs Windows 95 starts with Windows 95, which also gives it the 256-colour screen modes it asks for, its picture scaled to the screen."
 msgstr "告诉游戏它运行在哪个 Windows 上。“自动”为 Windows 10；Windows 95 时代声称需要 Windows 95 的游戏会以 Windows 95 启动，这样也会提供它所要求的 256 色屏幕模式，画面缩放至全屏。"
 
-#: src/ui/dialogs.rs:1166
-msgid "The Wine games run on"
-msgstr "运行游戏的 Wine"
-
 #: src/ui/game_menu.rs:19
 msgid "The app is told it's offline, but can still connect"
 msgstr "告诉应用它处于离线状态，但仍可连接"
@@ -3775,10 +3721,6 @@ msgstr "搜索失败：{e}"
 #: src/ui/dialogs.rs:947
 msgid "The system's ({language})"
 msgstr "跟随系统（{language}）"
-
-#: src/ui/mod.rs:2548
-msgid "The wine-pogue folder {folder} can't be used: choose another one in Settings."
-msgstr "无法使用 wine-pogue 文件夹 {folder}：请在“设置”中另选一个。"
 
 #: src/ui/network.rs:310
 msgid "There isn't room: {size} to receive, {free} free."
@@ -3980,10 +3922,6 @@ msgstr "正在用 {tool} 解包 ISO（无法挂载）"
 #: src/iso.rs:135
 msgid "Unpacking the disc image"
 msgstr "正在解包光盘镜像"
-
-#: src/runtime.rs:458
-msgid "Unpacking the runner"
-msgstr "正在解包运行器"
 
 #: src/uwp.rs:318
 msgid "Unpacking {file}"
@@ -4433,10 +4371,6 @@ msgstr "Creative 的 Sound Blaster 16 驱动程序和 FM 音乐（从 Internet A
 msgid "Wine could not create the prefix in {folder} (run WINEPREFIX=\"{folder}\" {wineboot} -i to see why)"
 msgstr "Wine 无法在 {folder} 中创建前缀（运行 WINEPREFIX=\"{folder}\" {wineboot} -i 查看原因）"
 
-#: src/ui/sidebar.rs:615
-msgid "Wine has no Microsoft Store to check a purchase, so paid add-ons stay off."
-msgstr "Wine 没有可以验证购买的 Microsoft Store，因此付费附加内容保持关闭。"
-
 #: src/wingames.rs:1026
 msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
 msgstr "Wine 需要用 DOSBox 运行 DOS 程序，但尚未安装：请安装 DOSBox-X、DOSBox Staging 或 DOSBox 来玩它"
@@ -4474,8 +4408,8 @@ msgid "Y (triangle)"
 msgstr "Y（三角）"
 
 #: src/ui/library.rs:204
-msgid "You can also drop a package file, a Windows installer or program, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
-msgstr "你也可以将应用包文件、Windows 安装程序或程序、文件夹或光盘镜像（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）拖到此窗口上。"
+msgid "You can also drop a package file, a Windows installer or program, an Android game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "你也可以将应用包文件、Windows 安装程序或程序、Android 游戏、文件夹或光盘镜像（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）拖到此窗口上。"
 
 #: src/ui/welcome.rs:131
 msgid "You can change these later in Settings."
@@ -4500,10 +4434,6 @@ msgstr "你的游戏库"
 #: src/ui/windows.rs:547
 msgid "Your name"
 msgstr "你的名字"
-
-#: src/ui/dialogs.rs:1078
-msgid "Your own wine-pogue folder is in use (the Runner section): Pogue never updates it."
-msgstr "正在使用你自己的 wine-pogue 文件夹（见“运行器”部分）：Pogue 从不更新它。"
 
 #: src/ui/dialogs.rs:1044
 msgid "Your picture, made square."
@@ -4873,10 +4803,6 @@ msgstr "下载失败：{url}：{e}"
 #: src/github.rs:87
 msgid "download interrupted: {e}"
 msgstr "下载中断：{e}"
-
-#: src/ui/dialogs.rs:1191
-msgid "downloading…"
-msgstr "正在下载…"
 
 #: src/deps.rs:28
 msgid "downloads framework packages"
@@ -5437,18 +5363,9 @@ msgstr "wine-pogue：{version}（{folder}）"
 msgid "wine-{tag} has no checksum for {file}"
 msgstr "wine-{tag} 没有 {file} 的校验和"
 
-#: src/runtime.rs:436
-#: src/runtime.rs:437
-msgid "wine-{tag} has no {file}"
-msgstr "wine-{tag} 没有 {file}"
-
 #: src/ui/mod.rs:924
 msgid "wine-{tag} is installed: games start on it from now on"
 msgstr "已安装 wine-{tag}：从现在起游戏将使用它启动"
-
-#: src/ui/mod.rs:822
-msgid "wine-{version} has no {file} to download."
-msgstr "wine-{version} 没有可下载的 {file}。"
 
 #: src/ui/mod.rs:749
 msgid "wine-{version} is available"
@@ -5497,10 +5414,6 @@ msgstr "在 {folder} 中未找到 {exe}（来自 AppxManifest.xml）"
 #: src/ui/dialogs.rs:751
 msgid "{extension} files"
 msgstr "{extension} 文件"
-
-#: src/ui/mod.rs:2547
-msgid "{e}. Choose another folder in Settings, or the downloaded runners."
-msgstr "{e}。请在“设置”中另选一个文件夹，或使用下载的运行器。"
 
 #: src/guestsetup.rs:431
 msgid "{file} can't be opened"
@@ -5663,10 +5576,6 @@ msgstr "尚未设置 {game}"
 msgid "{h} h {m} min"
 msgstr "{h} 小时 {m} 分钟"
 
-#: src/ui/sidebar.rs:620
-msgid "{id} (click to copy)"
-msgstr "{id}（点击复制）"
-
 #: src/wingames.rs:1123
 msgid "{id} isn't in the library"
 msgstr "{id} 不在游戏库中"
@@ -5810,9 +5719,9 @@ msgstr "{name} 已设置"
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr "{name} 不是 DOS 文件名（8.3 格式）"
 
-#: src/ui/mod.rs:1755
-msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-msgstr "{name} 不是 Pogue 能安装的内容：请拖入应用包文件（.appx、.msix、.appxbundle、.msixbundle、Windows Phone 的 .xap）、Windows 安装程序或程序（.exe、.msi）、Windows 3.x 或 DOS 游戏（.exe、.com）、游戏文件夹、.pogue 包或光盘镜像（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）。"
+#: src/ui/mod.rs:1860
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "{name} 不是 Pogue 能安装的内容：请拖入应用包文件（.appx、.msix、.appxbundle、.msixbundle、Windows Phone 的 .xap）、Windows 安装程序或程序（.exe、.msi）、Windows 3.x 或 DOS 游戏（.exe、.com）、Android 游戏（.apk、.xapk、.apks、.apkm）、游戏文件夹、.pogue 包或光盘镜像（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）。"
 
 #: src/uwp.rs:421
 msgid "{name} needs the framework package {n} (version {v} or later), which isn't imported: copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it"
@@ -6378,9 +6287,6 @@ msgstr "上次运行 Windows 时，其注册表（{file}）未能完整写入：
 msgid "Other add-ons"
 msgstr "其他附加内容"
 
-msgid "These add-ons aren't enabled automatically. You can manually add their codes below if you own them."
-msgstr "这些附加内容不会自动启用。如果你拥有它们，可以在下方手动添加它们的代码。"
-
 msgid "{entry} (click to copy)"
 msgstr "{entry}（点击复制）"
 
@@ -6491,3 +6397,310 @@ msgstr "使用真正的 Steam,而不是 wine-pogue 的离线 Steam"
 
 msgid "wine-pogue gives games that use Steam their own offline Steam, so they run without the Steam client (it never contacts Steam). Tick this to turn that off, when the game is run through a real Steam client."
 msgstr "wine-pogue 会为使用 Steam 的游戏提供自带的离线 Steam,让它们无需 Steam 客户端即可运行(绝不会联系 Steam)。当游戏通过真正的 Steam 客户端运行时,勾选此项即可关闭它。"
+
+#: src/ui/mod.rs:2563
+msgid "An Android game (.apk, .xapk, .apks, .apkm)…"
+msgstr "Android 游戏（.apk、.xapk、.apks、.apkm）…"
+
+#: src/ui/mod.rs:851
+msgid "An update for what Android games run on is available."
+msgstr "Android 游戏的运行环境有可用更新。"
+
+#: src/settings.rs:358
+msgid "Android"
+msgstr "Android"
+
+#: src/others.rs:38
+msgid "Android game"
+msgstr "Android 游戏"
+
+#: src/ui/mod.rs:1629
+msgid "Android games"
+msgstr "Android 游戏"
+
+#: src/android.rs:445
+msgid "Android games are ready to be added"
+msgstr "现在可以添加 Android 游戏了"
+
+#: src/ui/android.rs:69
+msgid "Android games can't run: {e}"
+msgstr "无法运行 Android 游戏：{e}"
+
+#: src/android.rs:558
+msgid "Android games need a Wayland desktop, and this one is X11. Choose a Wayland session when you log in to play them."
+msgstr "Android 游戏需要 Wayland 桌面，而当前桌面是 X11。要玩这些游戏，请在登录时选择 Wayland 会话。"
+
+#: src/android.rs:567
+msgid "Android games need {list}, which this computer doesn't have."
+msgstr "Android 游戏需要 {list}，但这台电脑上没有。"
+
+#: src/android.rs:566
+msgid "Android games need {list}, which this computer doesn't have. Install it with: {command}"
+msgstr "Android 游戏需要 {list}，但这台电脑上没有。请用以下命令安装：{command}"
+
+#: src/ui/android.rs:146
+msgid "Android games run on a small Android of their own, made for Pogue. You only ever see the game: Android starts and stops with it. Pogue has to download it once."
+msgstr "Android 游戏在专为 Pogue 制作的小型 Android 系统上运行。你只会看到游戏本身：Android 随游戏启动，也随游戏关闭。Pogue 只需下载它一次。"
+
+#: src/settings.rs:358
+msgid "Android games set up in Pogue"
+msgstr "在 Pogue 中设置的 Android 游戏"
+
+#: src/ui/android.rs:234
+msgid "Block internet"
+msgstr "阻止访问互联网"
+
+#: src/ui/mod.rs:1630
+msgid "Choose an Android game"
+msgstr "选择 Android 游戏"
+
+#: src/ui/android.rs:184
+msgid "Continue"
+msgstr "继续"
+
+#: src/ui/android.rs:160
+msgid "Download and install"
+msgstr "下载并安装"
+
+#: src/ui/android.rs:152
+msgid "Download: about {size}. On the disk: about {disk}."
+msgstr "下载：约 {size}。占用磁盘：约 {disk}。"
+
+#: src/android.rs:369
+msgid "Downloading ({size})"
+msgstr "正在下载（{size}）"
+
+#: src/ui/android.rs:150
+msgid "Everything it needs is on this computer already: there's nothing to download."
+msgstr "所需的一切已在这台电脑上：无需下载。"
+
+#: src/ui/android.rs:163
+msgid "Getting ready for Android games"
+msgstr "正在为 Android 游戏做准备"
+
+#: src/android.rs:575
+msgid "Give your account spare user numbers, which keep Android games apart from your own files."
+msgstr "为你的账户分配备用的用户编号，让 Android 游戏与你自己的文件隔开。"
+
+#: src/ui/android.rs:76
+msgid "Installing {n} Android game"
+msgid_plural "Installing {n} Android games"
+msgstr[0] "正在安装 {n} 个 Android 游戏"
+
+#: src/android.rs:577
+msgid "Let Android games use the graphics card."
+msgstr "允许 Android 游戏使用显卡。"
+
+#: src/android.rs:576
+msgid "Let the program that runs Android games keep them in a space of their own."
+msgstr "允许运行 Android 游戏的程序将它们放在单独的空间中。"
+
+#: src/android.rs:343
+msgid "Looking for what to download"
+msgstr "正在查找需要下载的内容"
+
+#: src/ui/android.rs:172
+msgid "One more step for Android games"
+msgstr "Android 游戏还差一步"
+
+#: src/android.rs:950
+msgid "Pogue couldn't reach the Wayland desktop to show it on"
+msgstr "Pogue 无法连接到用来显示游戏的 Wayland 桌面"
+
+#: src/android.rs:742
+msgid "Pogue is adding, removing or updating Android games: wait until that is done"
+msgstr "Pogue 正在添加、移除或更新 Android 游戏：请等待完成"
+
+#: src/ui/android.rs:160
+msgid "Set it up and install"
+msgstr "设置并安装"
+
+#: src/ui/android.rs:187
+msgid "Setting up this computer for Android games"
+msgstr "正在为 Android 游戏设置这台电脑"
+
+#: src/ui/android.rs:199
+msgid "The game and its saves are deleted from this computer. This can't be undone."
+msgstr "游戏及其存档将从这台电脑上删除。此操作无法撤销。"
+
+#: src/ui/android.rs:235
+msgid "The game starts without any network: no ads, no online play and nothing sent. For a running game, it counts from its next start."
+msgstr "游戏启动时没有任何网络连接：没有广告，不能联机，也不会发送任何内容。如果游戏正在运行，则从下次启动时生效。"
+
+#: src/android.rs:596
+msgid "This computer is set up for Android games"
+msgstr "这台电脑已为 Android 游戏设置好"
+
+#: src/ui/android.rs:181
+msgid "This is done once. Your desktop asks for your password next; Pogue never sees it."
+msgstr "只需进行一次。接下来桌面会要求输入密码；Pogue 不会看到它。"
+
+#: src/android.rs:574
+msgid "Turn on the part of Linux that Android programs talk to each other with (binder)."
+msgstr "启用 Linux 中供 Android 程序相互通信的部分（binder）。"
+
+#: src/android.rs:410
+#: src/android.rs:420
+msgid "Unpacking"
+msgstr "正在解包"
+
+#: src/ui/android.rs:95
+msgid "Updating what Android games run on"
+msgstr "正在更新 Android 游戏的运行环境"
+
+#: src/android.rs:584
+msgid "Waiting for your password"
+msgstr "正在等待输入密码"
+
+#: src/android.rs:769
+msgid "Waiting for {title} to close"
+msgstr "正在等待 {title} 关闭"
+
+#: src/android.rs:446
+msgid "What Android games run on is up to date"
+msgstr "Android 游戏的运行环境已是最新"
+
+#: src/ui/android.rs:173
+msgid "Your computer needs one change that only an administrator can make:"
+msgid_plural "Your computer needs {n} changes that only an administrator can make:"
+msgstr[0] "你的电脑需要 {n} 项只有管理员才能进行的更改："
+
+#: src/ui/android.rs:138
+msgid "Your first Android game"
+msgstr "你的第一个 Android 游戏"
+
+#: src/android.rs:620
+msgid "a newer version is installed: uninstall it first (its saves go too)"
+msgstr "已安装更新的版本：请先将其卸载（存档也会一并删除）"
+
+#: src/ui/android.rs:144
+msgid "and {n} more"
+msgid_plural "and {n} more"
+msgstr[0] "以及另外 {n} 个"
+
+#: src/android.rs:228
+msgid "cancelled: what was downloaded is kept, and carries on from there next time"
+msgstr "已取消：已下载的内容会保留，下次从中断处继续"
+
+#: src/android.rs:279
+msgid "couldn't download {name}: {why}"
+msgstr "无法下载 {name}：{why}"
+
+#: src/android.rs:351
+msgid "couldn't get the list of downloads: {e}"
+msgstr "无法获取下载列表：{e}"
+
+#: src/android.rs:464
+#: src/android.rs:484
+msgid "couldn't unpack {file}: {e}"
+msgstr "无法解包 {file}：{e}"
+
+#: src/android.rs:632
+msgid "it gave no reason"
+msgstr "没有给出原因"
+
+#: src/android.rs:622
+msgid "it isn't made for this kind of processor"
+msgstr "它不支持这种处理器"
+
+#: src/android.rs:624
+msgid "it needs a newer Android than Android 13"
+msgstr "它需要比 Android 13 更新的 Android"
+
+#: src/android.rs:243
+msgid "nowhere to download it from"
+msgstr "没有可下载的来源"
+
+#: src/android.rs:738
+msgid "only one Android game can run at a time: close {title} first"
+msgstr "同一时间只能运行一个 Android 游戏：请先关闭 {title}"
+
+#: src/android.rs:594
+msgid "the computer couldn't be set up for Android games ({left}): see Output"
+msgstr "无法为 Android 游戏设置这台电脑（{left}）：请查看“输出”"
+
+#: src/android.rs:590
+msgid "the computer wasn't allowed to be set up for Android games"
+msgstr "未获准为 Android 游戏设置这台电脑"
+
+#: src/android.rs:630
+msgid "the file is damaged, or isn't an Android game"
+msgstr "文件已损坏，或者不是 Android 游戏"
+
+#: src/android.rs:142
+msgid "the list of downloads has no {name} for this Pogue"
+msgstr "下载列表中没有适用于此版本 Pogue 的 {name}"
+
+#: src/android.rs:618
+msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
+msgstr "已安装的版本由其他人签名：请先将其卸载（存档也会一并删除）"
+
+#: src/android.rs:345
+msgid "there isn't enough room in {folder}: Android games need {size} free to set up"
+msgstr "{folder} 中的空间不足：设置 Android 游戏需要 {size} 可用空间"
+
+#: src/android.rs:628
+msgid "there isn't enough room on the disk"
+msgstr "磁盘空间不足"
+
+#: src/android.rs:947
+msgid "this computer has to be set up for Android games first: open Pogue and start it from there"
+msgstr "需要先为 Android 游戏设置这台电脑：请打开 Pogue 并从中启动游戏"
+
+#: src/android.rs:626
+msgid "this file is only a part of the game: use its .xapk, .apks or .apkm"
+msgstr "此文件只是游戏的一部分：请使用它的 .xapk、.apks 或 .apkm 文件"
+
+#: src/android.rs:870
+msgid "{titles} is installed."
+msgid_plural "{titles} are installed."
+msgstr[0] "{titles} 已安装。"
+
+#: src/ui/android.rs:124
+msgid "{title} can't start: {why}."
+msgstr "{title} 无法启动：{why}。"
+
+#: src/android.rs:262
+msgid "{url}: not the right file (its SHA-256 doesn't match)"
+msgstr "{url}：文件不正确（SHA-256 不匹配）"
+
+#: src/ui/android.rs:235
+msgid "Start in a window instead of full screen. In full screen, move the mouse to the top of the screen for the game's title bar."
+msgstr "以窗口而非全屏方式启动。全屏时，将鼠标移到屏幕顶部即可显示游戏的标题栏。"
+
+#: src/android.rs:477
+msgid "Looking for Android games installed before"
+msgstr "正在查找之前安装的 Android 游戏"
+
+#: src/android.rs:681
+msgid "it crashed"
+msgstr "游戏崩溃了"
+
+#: src/ui/mod.rs:1446
+msgid "{title} stopped: {e}."
+msgstr "{title} 已停止：{e}。"
+
+#: src/android.rs:668
+msgid "it crashed because what Android games run on is incomplete: Pogue's next update puts that right, or Check for updates in Settings does it now"
+msgstr "游戏崩溃了，因为 Android 游戏的运行环境不完整：Pogue 下次更新时会修复，也可以在“设置”中点击“检查更新”立即修复"
+
+msgid "Removing the old wine-pogue"
+msgstr "正在移除旧的 wine-pogue"
+
+msgid "Use the downloaded wine-pogue instead"
+msgstr "改用下载的 wine-pogue"
+
+msgid "Your own wine-pogue folder is in use ({folder}): Pogue never updates it."
+msgstr "正在使用你自己的 wine-pogue 文件夹（{folder}）：Pogue 从不更新它。"
+
+msgid "wine-{tag} has nothing Pogue can download"
+msgstr "wine-{tag} 没有 Pogue 可以下载的内容"
+
+msgid "The wine-pogue folder {folder} can't be used. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
+msgstr "无法使用 wine-pogue 文件夹 {folder}。要换回 Pogue 下载的 wine-pogue，请打开“设置”中的“更新”。"
+
+msgid "{e}. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
+msgstr "{e}。要换回 Pogue 下载的 wine-pogue，请打开“设置”中的“更新”。"
+
+msgid "Couldn't save the options: {e}"
+msgstr "无法保存选项：{e}"

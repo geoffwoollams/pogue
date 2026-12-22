@@ -29,12 +29,17 @@ pub enum Dialog {
     AddVersionChoice,
     Rename { name: String, text: String },
     /// `section`: the one shown (SECTIONS).
-    Settings { custom: String, use_custom: bool, section: usize },
+    Settings { section: usize },
     /// Pogue's first start, once it has installed itself: what to show and how to run (welcome.rs).
     Welcome(Box<super::welcome::WelcomeForm>),
     Tutorial(Box<super::tutorial::TutorialForm>),
     SelfUpdate(crate::github::Release),
     ConfirmRemoveSelf,
+    /// The first Android games: what is downloaded for them (android.rs), and how much.
+    AndroidFirst { files: Vec<PathBuf>, size: u64 },
+    /// The system changes Android games need once, before the password is asked for; then these are installed, or this
+    /// game (by its id) starts.
+    AndroidAllow { needs: Vec<String>, files: Vec<PathBuf>, play: Option<String> },
     /// File types a newly added app (version) also opens: which to hand over to it.
     FileTypes { conflicts: Vec<(crate::assoc::Conflict, bool)> },
     /// A Windows game to add: from its installer, its program or its folder (windows.rs).
@@ -90,10 +95,9 @@ pub(super) enum Outcome {
 }
 
 /// The settings window's sections: icon and name.
-pub const SECTIONS: [(&str, &str); 7] = [
+pub const SECTIONS: [(&str, &str); 6] = [
     ("⚙", n!("General")),
     ("👤", n!("Player profile")),
-    ("🍷", n!("Runner")),
     ("⟳", n!("Updates")),
     ("🔗", n!("Files and links")),
     ("📡", n!("Network")),
@@ -358,9 +362,9 @@ impl Gui {
                     }).inner
                 })
             }
-            Dialog::Settings { custom, use_custom, section } => {
-                let close = modal(ctx, "settings", 760.0, |ui| self.settings_dialog(ui, custom, use_custom, section));
-                // Escape: what was ticked is kept (a runtime folder typed in only takes with Done)
+            Dialog::Settings { section } => {
+                let close = modal(ctx, "settings", 760.0, |ui| self.settings_dialog(ui, section));
+                // Escape: what was ticked is kept
                 if close {
                     self.settings.save();
                 }
@@ -402,6 +406,8 @@ impl Gui {
                     }).inner
                 })
             }
+            Dialog::AndroidFirst { files, size } => modal(ctx, "androidfirst", 500.0, |ui| self.android_first_dialog(ui, files, *size)),
+            Dialog::AndroidAllow { needs, files, play } => modal(ctx, "androidallow", 480.0, |ui| self.android_allow_dialog(ui, needs, files, play)),
             Dialog::ConfirmRemoveSelf => modal(ctx, "rmself", 440.0, |ui| {
                 ui.heading(t!("Remove Pogue from this computer?"));
                 ui.label(t!("This removes its menu entry, file associations and its copy in ~/.local/share/pogue/bin. \
@@ -837,14 +843,14 @@ impl Gui {
         ui.add_space(6.0);
     }
 
-    fn settings_dialog(&mut self, ui: &mut egui::Ui, custom: &mut String, use_custom: &mut bool, section: &mut usize) -> Outcome {
+    fn settings_dialog(&mut self, ui: &mut egui::Ui, section: &mut usize) -> Outcome {
         // a close button at the top right, as Done
         let close = ui.horizontal(|ui| {
             ui.heading(t!("Settings"));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| super::close_button(ui, t!("Close the settings")).clicked()).inner
         }).inner;
         if close {
-            return self.settings_done(custom, use_custom);
+            return self.settings_done();
         }
         // another section: a controller's shoulder buttons, Ctrl+Tab (nav.rs), Ctrl+Page Up and Down
         let (prev, next) = ui.ctx().input_mut(|i| (i.consume_key(egui::Modifiers::COMMAND, egui::Key::PageUp),
@@ -893,10 +899,9 @@ impl Gui {
                 match chosen {
                     0 => self.general_settings(ui),
                     1 => self.profile_settings(ui),
-                    2 => self.runner_settings(ui, custom, use_custom),
-                    3 => self.update_settings(ui),
-                    4 => self.file_types_settings(ui),
-                    5 => self.network_settings(ui),
+                    2 => self.update_settings(ui),
+                    3 => self.file_types_settings(ui),
+                    4 => self.network_settings(ui),
                     _ => self.about_settings(ui),
                 }
             }));
@@ -909,7 +914,7 @@ impl Gui {
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             if ui.button(RichText::new(t!("Done")).bold()).clicked() {
-                return self.settings_done(custom, use_custom);
+                return self.settings_done();
             }
             ui.dim(t!("Shoulder buttons or Ctrl+Tab: another section"));
             Outcome::Keep
@@ -1129,8 +1134,12 @@ impl Gui {
         super::check(ui, &mut self.settings.auto_update_self, t!("Install new versions of Pogue and restart into them"));
         ui.dim(t!("Off: you're asked first. Updates are looked for when Pogue (or a game from its launchers) starts."));
         ui.label(RichText::new("wine-pogue").bold()); // not translated: product name
-        if crate::runtime::custom_dir(&self.settings).is_some() {
-            ui.dim(t!("Your own wine-pogue folder is in use (the Runner section): Pogue never updates it."));
+        if let Some(folder) = crate::runtime::custom_dir(&self.settings) {
+            ui.dim(t!("Your own wine-pogue folder is in use ({folder}): Pogue never updates it.", folder = folder.display()));
+            // (not when WINE_UWP_DIR names it: that isn't Pogue's to change)
+            if self.settings.custom_runtime.as_ref() == Some(&folder) && ui.button(t!("Use the downloaded wine-pogue instead")).clicked() {
+                self.leave_custom_runtime();
+            }
         }
         super::check(ui, &mut self.settings.auto_update_runtime, t!("Install wine-pogue updates automatically"))
             .on_hover_text(t!("New releases download in the background and are put in place once no game is running."));
@@ -1214,60 +1223,20 @@ impl Gui {
         }
     }
 
-    /// wine-pogue: the runner Pogue downloads, or a folder of one's own.
-    fn runner_settings(&mut self, ui: &mut egui::Ui, custom: &mut String, use_custom: &mut bool) {
-        ui.label(RichText::new(t!("The Wine games run on")).bold());
-        ui.radio_value(use_custom, false, t!("The runner Pogue downloads and keeps up to date"));
-        let runner = crate::runtime::Runtime::runner(crate::runtime::RunnerKind::Gecko);
-        if !*use_custom {
-            ui.indent("runner", |ui| ui.horizontal(|ui| {
-                ui.label(crate::runtime::NAME); // not translated: the download's name
-                if runner.installed() {
-                    ui.dim(runner.installed_tag().unwrap_or_default());
-                } else if self.downloading_runner() {
-                    ui.dim(t!("downloading…"));
-                } else if ui.small_button(t!("Download")).clicked() {
-                    self.download_runner();
-                }
-            }));
-        }
-        ui.radio_value(use_custom, true, t!("A folder of my own, for every game, never updated: a runner, or a wine-pogue checkout with its own build"));
-        ui.add_enabled_ui(*use_custom, |ui| {
-            ui.horizontal(|ui| {
-                let r = ui.add(egui::TextEdit::singleline(custom).desired_width(360.0).hint_text("~/src/wine-pogue").roomy()); // not translated: a path
-                super::text_nav(ui, &r, custom);
-                if ui.button(t!("Browse…")).clicked() {
-                    self.pick(Pick::RuntimeFolder);
-                }
-            });
-        });
-        ui.label(t!("In use: {folder} ({version})", folder = self.rt.dir.display(),
-                    version = self.rt_version.as_ref().map(|v| format!("wine-{v}")).unwrap_or_else(|| t!("not installed").into())));
+    /// Back from a wine-pogue folder of the player's own (`custom_runtime` in settings.json) to the one Pogue downloads.
+    fn leave_custom_runtime(&mut self) {
+        self.settings.custom_runtime = None;
+        self.settings.save();
+        self.rt = crate::runtime::Runtime::current(&self.settings);
+        self.rt_version = self.rt.wine_version();
+        self.apps.clear();
+        self.reload_apps(None);
+        self.start_checks();
     }
 
-    /// Done (or the close button): the runtime folder chosen is checked and used, and everything saved.
-    fn settings_done(&mut self, custom: &mut String, use_custom: &mut bool) -> Outcome {
-        let new_custom = if *use_custom && !custom.trim().is_empty() {
-            let c = custom.trim();
-            let p = if let Some(rest) = c.strip_prefix("~/") { paths::home().join(rest) } else { PathBuf::from(c) };
-            if let Err(e) = crate::runtime::usable_folder(&p) {
-                self.banner(Level::Warning, e);
-                return Outcome::Keep;
-            }
-            Some(p)
-        } else {
-            None
-        };
-        let changed = new_custom != self.settings.custom_runtime;
-        self.settings.custom_runtime = new_custom;
+    /// Done (or the close button): everything is saved.
+    fn settings_done(&mut self) -> Outcome {
         self.settings.save();
-        if changed {
-            self.rt = crate::runtime::Runtime::current(&self.settings);
-            self.rt_version = self.rt.wine_version();
-            self.apps.clear();
-            self.reload_apps(None);
-            self.start_checks();
-        }
         Outcome::Close
     }
 }

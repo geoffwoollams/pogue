@@ -516,6 +516,10 @@ pub fn game(app: &App) -> Value {
                 });
                 v["prefix"] = folder(&w.prefix);
             }
+            if g.source == crate::others::Source::Android {
+                v["runner"] = json!({ "kind": "waydroid-pogue", "version": crate::android::version() });
+                v["settings"] = json!({ "options": crate::android::Options::load(g.native_id()) });
+            }
             if let Some(d) = &g.dir {
                 v["folder"] = folder(d);
             }

@@ -34,7 +34,8 @@ pub fn option_checks(ui: &mut egui::Ui, opts: &mut AppOptions) {
         .on_disabled_hover_text(t!("GameMode (gamemoderun) isn't installed"));
 }
 
-/// A Store app, or a game Pogue installed itself; a launcher's games need their launcher.
+/// A Store app, or a Windows game Pogue installed itself; a launcher's games need their launcher, and an Android game
+/// its Android (1.3 GB, with this computer's system set up for it), which no folder of its own can carry.
 pub(super) fn can_export(app: &crate::apps::App) -> bool {
     app.is_uwp() || app.other_source() == Some(crate::others::Source::Windows)
 }
@@ -89,7 +90,7 @@ impl Gui {
 
         if !a.broken() {
             if self.is_running(a) {
-                if item(ui, true, t!("⬈  Focus")) {
+                if a.other_source() != Some(crate::others::Source::Android) && item(ui, true, t!("⬈  Focus")) {
                     let key = a.play_key();
                     std::thread::spawn(move || play::focus(&key));
                     return true;
@@ -154,6 +155,14 @@ impl Gui {
             } else {
                 section(ui, t!("Options"));
                 self.win_options_ui(ui, a, false);
+            }
+        }
+        if a.other_source() == Some(crate::others::Source::Android) {
+            if popup {
+                ui.menu_button(t!("Options"), |ui| self.android_options_ui(ui, a));
+            } else {
+                section(ui, t!("Options"));
+                self.android_options_ui(ui, a);
             }
         }
         if !a.broken() && a.is_uwp() {

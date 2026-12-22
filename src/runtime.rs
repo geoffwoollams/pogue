@@ -11,7 +11,7 @@
 //! the gecko runner; from then on every game runs on that one, whatever it was set to (it has all the others have), and
 //! the old ones are removed. A game's old choice stays in its settings file, unused.
 //!
-//! A folder of the user's own (WINE_UWP_DIR, or Settings) is either a runner folder (bin/wine and share/wine/uwp), used
+//! A folder of the user's own (WINE_UWP_DIR, or `custom_runtime` in settings.json) is either a runner folder (bin/wine and share/wine/uwp), used
 //! as it is, or a wine-pogue checkout with its own build (build/wine-root and scripts/): its build is staged as a runner in
 //! runners/dev by the checkout's own scripts/make-runner.sh (again whenever the build is newer), and its scripts/uwptool.py
 //! and apps/ are used straight from the checkout.
@@ -27,8 +27,6 @@ pub const REPO: &str = "geoffwoollams/wine-pogue";
 /// first with runners). Every release with runners has it.
 pub const ASSET: &str = "wine-pogue-runner-gecko-x86_64.tar.xz";
 const OLD_ASSET: &str = "wine-uwp-runner-gecko-x86_64.tar.xz";
-/// The runner's name for showing: the asset's without its extension.
-pub const NAME: &str = "wine-pogue-runner-gecko";
 
 /// The name `rel` has the runner under, if it has it: its own, or the one from before the rename.
 pub fn asset_in(rel: &github::Release) -> Option<&'static str> {
@@ -352,7 +350,7 @@ impl Runtime {
     }
 }
 
-/// The user's own wine-pogue folder: WINE_UWP_DIR, or Settings.
+/// The user's own wine-pogue folder: WINE_UWP_DIR, or `custom_runtime` in settings.json.
 pub fn custom_dir(settings: &Settings) -> Option<PathBuf> {
     std::env::var_os("WINE_UWP_DIR").filter(|v| !v.is_empty()).map(PathBuf::from).or_else(|| settings.custom_runtime.clone())
 }
@@ -443,42 +441,43 @@ fn install_inner(ctx: &Ctx, rel: &github::Release, background: bool) -> Result<S
     let rt = Runtime::runner(kind);
     if rt.installed() && rt.installed_tag().as_deref() == Some(tag.as_str()) {
         ctx.ui(crate::jobs::UiEvent::RuntimeReady);
-        return Ok(t!("{runner} {tag} is installed", runner = NAME, tag));
+        return Ok(t!("{runner} {tag} is installed", runner = "wine-pogue", tag));
     }
-    remove_leftovers(kind.key());
+    remove_leftovers(kind.key()); // (an older Pogue's)
+    remove_leftovers("wine-pogue");
     let replacing = !installed_kinds().is_empty();
-    let name = asset_in(rel).ok_or_else(|| t!("wine-{tag} has no {file}", tag, file = ASSET))?;
-    let asset = rel.asset(name).ok_or_else(|| t!("wine-{tag} has no {file}", tag, file = name))?;
-    let sum = rel.asset(&format!("{name}.sha256")).ok_or_else(|| t!("wine-{tag} has no checksum for {file}", tag, file = name))?;
+    let name = asset_in(rel).ok_or_else(|| t!("wine-{tag} has nothing Pogue can download", tag))?;
+    let asset = rel.asset(name).ok_or_else(|| t!("wine-{tag} has nothing Pogue can download", tag))?;
+    let sum = rel.asset(&format!("{name}.sha256")).ok_or_else(|| t!("wine-{tag} has no checksum for {file}", tag, file = "wine-pogue"))?;
     let expected = github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?).ok_or_else(|| t!("the runner's checksum file is unreadable").to_string())?;
     let cache = paths::gui_cache();
     // named for this process: another copy of Pogue (a launcher's game start) may be downloading it too
     let download_dir = cache.join(format!("runner-download.{}", std::process::id()));
-    let archive = download_dir.join(ASSET);
-    ctx.step(t!("Downloading the wine-{tag} runner", tag));
+    let archive = download_dir.join("wine-pogue.tar.xz"); // the Updating popup's output shows it
+    ctx.step(t!("Downloading {name}", name = format!("wine-{tag}")));
     github::download(&asset.browser_download_url, &archive, |p, _| ctx.progress(p))?;
     ctx.progress(None);
     ctx.step(t!("Checking the download"));
     let got = github::sha256_file(&archive)?;
     if got != expected {
         let _ = std::fs::remove_dir_all(&download_dir);
-        return Err(t!("the download of {file} is damaged (its SHA-256 doesn't match the release's): try again", file = ASSET));
+        return Err(t!("the download of {file} is damaged (its SHA-256 doesn't match the release's): try again", file = "wine-pogue"));
     }
     let parent = paths::runners();
     std::fs::create_dir_all(&parent).map_err(|e| e.to_string())?;
-    let staging = parent.join(format!(".{}.new.{}", kind.key(), std::process::id()));
+    let staging = parent.join(format!(".wine-pogue.new.{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&staging);
     std::fs::create_dir_all(&staging).map_err(|e| e.to_string())?;
-    ctx.step(t!("Unpacking the runner"));
+    ctx.step(t!("Unpacking"));
     let result = (|| {
         let mut tar = Command::new("tar");
         tar.arg("-C").arg(&staging).arg("--no-same-owner").arg("-xJf").arg(&archive);
         ctx.run_ok(&mut tar, "tar")?;
         // one folder: wine-12.0-rc1-pogue13-gecko
         let tops: Vec<PathBuf> = std::fs::read_dir(&staging).map_err(|e| e.to_string())?.flatten().map(|e| e.path()).collect();
-        let [top] = tops.as_slice() else { return Err(t!("{file} doesn't hold one folder", file = ASSET)) };
+        let [top] = tops.as_slice() else { return Err(t!("{file} doesn't hold one folder", file = format!("wine-{tag}"))) };
         if !top.join("bin/wine").is_file() || !top.join("share/wine/uwp/uwptool.py").is_file() {
-            return Err(t!("{file} isn't a wine-pogue runner (no bin/wine or share/wine/uwp/uwptool.py)", file = ASSET));
+            return Err(t!("{file} isn't a wine-pogue runner (no bin/wine or share/wine/uwp/uwptool.py)", file = format!("wine-{tag}")));
         }
         std::fs::write(top.join("INSTALLED_TAG"), format!("{tag}\n")).map_err(|e| e.to_string())?;
         let lock = swap_lock(ctx, &rt, background);
@@ -498,7 +497,7 @@ fn install_inner(ctx: &Ctx, rel: &github::Release, background: bool) -> Result<S
         update_prefixes(ctx, &rt);
     }
     ctx.ui(crate::jobs::UiEvent::RuntimeReady);
-    Ok(t!("{runner} {tag} is installed", runner = NAME, tag))
+    Ok(t!("{runner} {tag} is installed", runner = "wine-pogue", tag))
 }
 
 /// Put the runner made in `new` in place of the one in `root` (moved aside to `old` first, then removed).
@@ -511,13 +510,13 @@ fn replace_dir(ctx: &Ctx, new: &Path, root: &Path, old: &Path) -> Result<(), Str
         let _ = std::fs::rename(old, root);
         return Err(t!("couldn't put the new runner in place: {e}", e));
     }
-    ctx.step(t!("Removing the old runner"));
+    ctx.step(t!("Removing the old wine-pogue"));
     let _ = std::fs::remove_dir_all(old);
     Ok(())
 }
 
 /// Downloads and runners made or unpacked by a copy of Pogue that stopped (or restarted into a new version) part way.
-/// `name`: the runner's folder name (normal, gecko, 64only, dev).
+/// `name`: what they were named after (wine-pogue, dev; a runner's folder in an older Pogue).
 fn remove_leftovers(name: &str) {
     let dead = |name: &str, prefix: &str| {
         name.strip_prefix(prefix).and_then(|pid| pid.parse::<i32>().ok())
@@ -598,7 +597,7 @@ pub fn has_superseded(settings: &Settings) -> bool {
 }
 
 pub fn remove_superseded(ctx: &Ctx) -> Result<String, String> {
-    ctx.step(t!("Removing the old runner"));
+    ctx.step(t!("Removing the old wine-pogue"));
     let _lock = swap_lock(ctx, &Runtime::runner(RunnerKind::Gecko), true);
     remove_superseded_in(&paths::runners());
     let tag = Runtime::runner(RunnerKind::Gecko).installed_tag().unwrap_or_default();
@@ -732,7 +731,6 @@ mod tests {
                    Some("wine-uwp-runner-gecko-x86_64.tar.xz"));
         // a release without it: nothing, never another type
         assert_eq!(asset_in(&release("12.0-pogue99", &["wine-pogue-runner-x86_64.tar.xz", "wine-pogue-runner-64only-x86_64.tar.xz"])), None);
-        assert!(ASSET.starts_with(NAME));
         for k in RunnerKind::ALL {
             assert_eq!(RunnerKind::from_key(k.key()), Some(k));
         }

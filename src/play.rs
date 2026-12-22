@@ -375,6 +375,7 @@ pub fn force_stop(key: &str) {
         util::restore_env(&mut c);
         let _ = c.arg("-k").env("WINEPREFIX", prefix).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
     }
+    crate::android::force_stop(key);
     if is_run_process(m.pid) {
         unsafe { libc::kill(m.pid, libc::SIGKILL) };
     }

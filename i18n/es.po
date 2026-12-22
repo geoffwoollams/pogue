@@ -169,10 +169,6 @@ msgstr "Una pantalla CRT curva, abombada como en el escritorio de antes"
 msgid "A few choices before your library opens."
 msgstr "Unas cuantas decisiones antes de abrir tu biblioteca."
 
-#: src/ui/dialogs.rs:1199
-msgid "A folder of my own, for every game, never updated: a runner, or a wine-pogue checkout with its own build"
-msgstr "Una carpeta propia, para todos los juegos, que nunca se actualiza: un runner o una copia de wine-pogue con su propia compilación"
-
 #: src/ui/dialogs.rs:741
 msgid "A game you added opens file types that another one opens already. Tick the ones the new one should open instead; the rest stay as they are. You can change any of them later in Settings."
 msgstr "Un juego que agregaste abre tipos de archivo que ya abre otro. Marca los que debe abrir el nuevo; los demás se quedan como están. Puedes cambiar cualquiera más adelante en Configuración."
@@ -601,10 +597,6 @@ msgstr "Para arrancar Windows se necesita la parte de 32 bits de wine-pogue, que
 msgid "Bring the game's window to the front"
 msgstr "Traer al frente la ventana del juego"
 
-#: src/ui/dialogs.rs:1204
-msgid "Browse…"
-msgstr "Examinar…"
-
 #: src/settings.rs:150
 msgid "Buy content"
 msgstr "Comprar contenido"
@@ -777,10 +769,6 @@ msgstr "Elegir una imagen…"
 msgid "Choose a program…"
 msgstr "Elegir un programa…"
 
-#: src/ui/mod.rs:1569
-msgid "Choose a wine-pogue folder"
-msgstr "Elige una carpeta de wine-pogue"
-
 #: src/ui/windows.rs:1340
 msgid "Choose another program…"
 msgstr "Elegir otro programa…"
@@ -914,10 +902,6 @@ msgstr "Control y modo TV"
 #: src/ui/sidebar.rs:267
 msgid "Copied {link}"
 msgstr "Se copió {link}"
-
-#: src/ui/sidebar.rs:624
-msgid "Copied {title}'s Store ID, {id}."
-msgstr "Se copió el ID de la Store de {title}, {id}."
 
 #: src/ui/dialogs.rs:212
 msgid "Copies the game, Wine and everything they need into a folder of their own, to play without Pogue or move to another computer. A folder named after the game is made where you choose."
@@ -1104,10 +1088,6 @@ msgstr "Al hacer doble clic en uno en el escritorio, se ejecuta con el Wine de w
 msgid "Down"
 msgstr "Abajo"
 
-#: src/ui/dialogs.rs:1192
-msgid "Download"
-msgstr "Descargar"
-
 #: src/ui/mod.rs:875
 #: src/updates.rs:81
 msgid "Downloading"
@@ -1130,16 +1110,13 @@ msgstr "Descargando los paquetes de framework y el entorno de ejecución .NET qu
 msgid "Downloading the framework packages it needs"
 msgstr "Descargando los paquetes de framework que necesita"
 
-msgid "Downloading the wine-{tag} runner"
-msgstr "Descargando el runner wine-{tag}"
-
 #: src/ui/mod.rs:123
 msgid "Downloading {name}"
 msgstr "Descargando {name}"
 
-#: src/ui/mod.rs:2275
-msgid "Drop a package, a Windows, Windows 3.x or DOS game or installer, a folder or a disc image to add it"
-msgstr "Suelta aquí un paquete, un juego o instalador de Windows, Windows 3.x o DOS, una carpeta o una imagen de disco para agregarlo"
+#: src/ui/mod.rs:2402
+msgid "Drop a package, a Windows, Windows 3.x, DOS or Android game or installer, a folder or a disc image to add it"
+msgstr "Suelta aquí un paquete, un juego o instalador de Windows, Windows 3.x, DOS o Android, una carpeta o una imagen de disco para agregarlo"
 
 #: src/ui/bundle.rs:66
 msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
@@ -1514,10 +1491,6 @@ msgstr "En el menú de aplicaciones"
 #: src/ui/sidebar.rs:402
 msgid "In the applications menu and on the desktop"
 msgstr "En el menú de aplicaciones y en el escritorio"
-
-#: src/ui/dialogs.rs:1209
-msgid "In use: {folder} ({version})"
-msgstr "En uso: {folder} ({version})"
 
 #: src/ui/dialogs.rs:215
 msgid "Include its saves and settings"
@@ -1946,10 +1919,6 @@ msgstr "Buscando juegos en este equipo"
 msgid "Looking for other Pogues on this network…"
 msgstr "Buscando otros Pogue en esta red…"
 
-#: src/ui/mod.rs:997
-msgid "Looking for the latest wine-pogue release"
-msgstr "Buscando la última versión de wine-pogue"
-
 #: src/iso.rs:690
 #: src/wingames.rs:938
 msgid "Looking for what it installed"
@@ -2369,10 +2338,6 @@ msgstr "Otros juegos y programas de Windows configurados en Pogue"
 msgid "Other environment variables (NAME=value, one per line):"
 msgstr "Otras variables de entorno (NOMBRE=valor, una por línea):"
 
-#: src/ui/sidebar.rs:636
-msgid "Other free add-ons (StoreId:OfferToken:Durable, one per line):"
-msgstr "Otros complementos gratuitos (StoreId:OfferToken:Durable, uno por línea):"
-
 #: src/settings.rs:331
 msgid "Other launchers' games: Steam, Lutris, Heroic and Bottles"
 msgstr "Juegos de otros launchers: Steam, Lutris, Heroic y Bottles"
@@ -2431,10 +2396,6 @@ msgstr "Av Pág"
 #: src/knownapps_schema.rs:184
 msgid "Page Up"
 msgstr "Re Pág"
-
-#: src/ui/sidebar.rs:613
-msgid "Paid"
-msgstr "De pago"
 
 #: src/ui/network.rs:380
 msgid "Pair"
@@ -2838,10 +2799,6 @@ msgstr "Quitar…"
 msgid "Removing its prefix"
 msgstr "Quitando su prefijo"
 
-#: src/runtime.rs:498
-msgid "Removing the old runner"
-msgstr "Quitando el runner antiguo"
-
 #: src/ui/mod.rs:570
 msgid "Removing the old wine-uwp copy"
 msgstr "Quitando la copia antigua de wine-uwp"
@@ -2973,13 +2930,6 @@ msgstr "Ejecutar tareas en segundo plano"
 #: src/ui/windows.rs:257
 msgid "Run the installer"
 msgstr "Ejecutar el instalador"
-
-#: src/ui/dialogs.rs:95
-msgid "Runner"
-msgstr "Runner"
-
-msgid "The runner Pogue downloads and keeps up to date"
-msgstr "El runner que Pogue descarga y mantiene actualizado"
 
 #: src/ui/library.rs:250
 msgid "Running"
@@ -3617,10 +3567,6 @@ msgstr "La tarjeta de sonido de la PC. Windows 95, 98 y ME detectan la Sound Bla
 msgid "The Windows the game is told it runs on. Automatic is Windows 10; a game from the Windows 95 era that says it needs Windows 95 starts with Windows 95, which also gives it the 256-colour screen modes it asks for, its picture scaled to the screen."
 msgstr "La versión de Windows que se le dice al juego que tiene. Automático es Windows 10; un juego de la época de Windows 95 que dice necesitar Windows 95 se inicia con Windows 95, que también le da los modos de pantalla de 256 colores que pide, con su imagen escalada a la pantalla."
 
-#: src/ui/dialogs.rs:1166
-msgid "The Wine games run on"
-msgstr "El Wine con el que se ejecutan los juegos"
-
 #: src/ui/game_menu.rs:19
 msgid "The app is told it's offline, but can still connect"
 msgstr "Se le dice a la app que no hay conexión, pero aún puede conectarse"
@@ -3792,10 +3738,6 @@ msgstr "La búsqueda no funcionó: {e}"
 #: src/ui/dialogs.rs:947
 msgid "The system's ({language})"
 msgstr "El del sistema ({language})"
-
-#: src/ui/mod.rs:2548
-msgid "The wine-pogue folder {folder} can't be used: choose another one in Settings."
-msgstr "No se puede usar la carpeta de wine-pogue {folder}: elige otra en Configuración."
 
 #: src/ui/network.rs:310
 msgid "There isn't room: {size} to receive, {free} free."
@@ -3997,10 +3939,6 @@ msgstr "Descomprimiendo la ISO con {tool} (no se pudo montar)"
 #: src/iso.rs:135
 msgid "Unpacking the disc image"
 msgstr "Descomprimiendo la imagen de disco"
-
-#: src/runtime.rs:458
-msgid "Unpacking the runner"
-msgstr "Descomprimiendo el runner"
 
 #: src/uwp.rs:318
 msgid "Unpacking {file}"
@@ -4450,10 +4388,6 @@ msgstr "El controlador Sound Blaster 16 de Creative, con música FM (descargado 
 msgid "Wine could not create the prefix in {folder} (run WINEPREFIX=\"{folder}\" {wineboot} -i to see why)"
 msgstr "Wine no pudo crear el prefijo en {folder} (ejecuta WINEPREFIX=\"{folder}\" {wineboot} -i para ver por qué)"
 
-#: src/ui/sidebar.rs:615
-msgid "Wine has no Microsoft Store to check a purchase, so paid add-ons stay off."
-msgstr "Wine no tiene Microsoft Store para comprobar una compra, así que los complementos de pago siguen desactivados."
-
 #: src/wingames.rs:1026
 msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
 msgstr "Wine ejecuta los programas de DOS en DOSBox, que no está instalado: instala DOSBox-X, DOSBox Staging o DOSBox para jugarlo"
@@ -4491,8 +4425,8 @@ msgid "Y (triangle)"
 msgstr "Y (triángulo)"
 
 #: src/ui/library.rs:204
-msgid "You can also drop a package file, a Windows installer or program, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
-msgstr "También puedes soltar en esta ventana un archivo de paquete, un instalador o programa de Windows, una carpeta o una imagen de disco (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgid "You can also drop a package file, a Windows installer or program, an Android game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "También puedes soltar en esta ventana un archivo de paquete, un instalador o programa de Windows, un juego de Android, una carpeta o una imagen de disco (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
 
 #: src/ui/welcome.rs:131
 msgid "You can change these later in Settings."
@@ -4517,10 +4451,6 @@ msgstr "Tu biblioteca"
 #: src/ui/windows.rs:547
 msgid "Your name"
 msgstr "Tu nombre"
-
-#: src/ui/dialogs.rs:1078
-msgid "Your own wine-pogue folder is in use (the Runner section): Pogue never updates it."
-msgstr "Se está usando tu propia carpeta de wine-pogue (la sección Runner): Pogue nunca la actualiza."
 
 #: src/ui/dialogs.rs:1044
 msgid "Your picture, made square."
@@ -4891,10 +4821,6 @@ msgstr "error en la descarga: {url}: {e}"
 #: src/github.rs:87
 msgid "download interrupted: {e}"
 msgstr "descarga interrumpida: {e}"
-
-#: src/ui/dialogs.rs:1191
-msgid "downloading…"
-msgstr "descargando…"
 
 #: src/deps.rs:28
 msgid "downloads framework packages"
@@ -5455,18 +5381,9 @@ msgstr "wine-pogue: {version} ({folder})"
 msgid "wine-{tag} has no checksum for {file}"
 msgstr "wine-{tag} no tiene suma de comprobación para {file}"
 
-#: src/runtime.rs:436
-#: src/runtime.rs:437
-msgid "wine-{tag} has no {file}"
-msgstr "wine-{tag} no tiene {file}"
-
 #: src/ui/mod.rs:924
 msgid "wine-{tag} is installed: games start on it from now on"
 msgstr "wine-{tag} está instalado: a partir de ahora los juegos se inician con él"
-
-#: src/ui/mod.rs:822
-msgid "wine-{version} has no {file} to download."
-msgstr "wine-{version} no tiene {file} para descargar."
 
 #: src/ui/mod.rs:749
 msgid "wine-{version} is available"
@@ -5515,10 +5432,6 @@ msgstr "no se encontró {exe} (de AppxManifest.xml) en {folder}"
 #: src/ui/dialogs.rs:751
 msgid "{extension} files"
 msgstr "Archivos {extension}"
-
-#: src/ui/mod.rs:2547
-msgid "{e}. Choose another folder in Settings, or the downloaded runners."
-msgstr "{e}. Elige otra carpeta en Configuración, o los runners descargados."
 
 #: src/guestsetup.rs:431
 msgid "{file} can't be opened"
@@ -5681,10 +5594,6 @@ msgstr "{game} no está configurado"
 msgid "{h} h {m} min"
 msgstr "{h} h {m} min"
 
-#: src/ui/sidebar.rs:620
-msgid "{id} (click to copy)"
-msgstr "{id} (haz clic para copiar)"
-
 #: src/wingames.rs:1123
 msgid "{id} isn't in the library"
 msgstr "{id} no está en la biblioteca"
@@ -5829,9 +5738,9 @@ msgstr "{name} está configurado"
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr "{name} no es un nombre de archivo de DOS (8.3)"
 
-#: src/ui/mod.rs:1755
-msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-msgstr "{name} no es algo que Pogue instale: suelta un archivo de paquete (.appx, .msix, .appxbundle, .msixbundle, un .xap de Windows Phone), un instalador o programa de Windows (.exe, .msi), un juego de Windows 3.x o DOS (.exe, .com), la carpeta de un juego, un lote .pogue o una imagen de disco (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+#: src/ui/mod.rs:1860
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "{name} no es algo que Pogue instale: suelta un archivo de paquete (.appx, .msix, .appxbundle, .msixbundle, un .xap de Windows Phone), un instalador o programa de Windows (.exe, .msi), un juego de Windows 3.x o DOS (.exe, .com), un juego de Android (.apk, .xapk, .apks, .apkm), la carpeta de un juego, un lote .pogue o una imagen de disco (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
 
 #: src/uwp.rs:421
 msgid "{name} needs the framework package {n} (version {v} or later), which isn't imported: copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it"
@@ -6411,9 +6320,6 @@ msgstr "El registro de Windows ({file}) no se escribió por completo la última 
 msgid "Other add-ons"
 msgstr "Otros complementos"
 
-msgid "These add-ons aren't enabled automatically. You can manually add their codes below if you own them."
-msgstr "Estos complementos no se activan automáticamente. Si los tienes, puedes añadir sus códigos a mano aquí abajo."
-
 msgid "{entry} (click to copy)"
 msgstr "{entry} (haz clic para copiar)"
 
@@ -6524,3 +6430,314 @@ msgstr "Usar el Steam real, no el Steam sin conexión de wine-pogue"
 
 msgid "wine-pogue gives games that use Steam their own offline Steam, so they run without the Steam client (it never contacts Steam). Tick this to turn that off, when the game is run through a real Steam client."
 msgstr "wine-pogue da a los juegos que usan Steam su propio Steam sin conexión, para que funcionen sin el cliente de Steam (nunca contacta con Steam). Marca esta casilla para desactivarlo cuando el juego se ejecute con un cliente de Steam real."
+
+#: src/ui/mod.rs:2563
+msgid "An Android game (.apk, .xapk, .apks, .apkm)…"
+msgstr "Un juego de Android (.apk, .xapk, .apks, .apkm)…"
+
+#: src/ui/mod.rs:851
+msgid "An update for what Android games run on is available."
+msgstr "Hay una actualización del entorno de los juegos de Android."
+
+#: src/settings.rs:358
+msgid "Android"
+msgstr "Android"
+
+#: src/others.rs:38
+msgid "Android game"
+msgstr "Juego de Android"
+
+#: src/ui/mod.rs:1629
+msgid "Android games"
+msgstr "Juegos de Android"
+
+#: src/android.rs:445
+msgid "Android games are ready to be added"
+msgstr "Ya se pueden agregar juegos de Android"
+
+#: src/ui/android.rs:69
+msgid "Android games can't run: {e}"
+msgstr "Los juegos de Android no pueden funcionar: {e}"
+
+#: src/android.rs:558
+msgid "Android games need a Wayland desktop, and this one is X11. Choose a Wayland session when you log in to play them."
+msgstr "Los juegos de Android necesitan un escritorio Wayland, y este es X11. Elige una sesión de Wayland al iniciar sesión para jugarlos."
+
+#: src/android.rs:567
+msgid "Android games need {list}, which this computer doesn't have."
+msgstr "Los juegos de Android necesitan {list}, que no está en este equipo."
+
+#: src/android.rs:566
+msgid "Android games need {list}, which this computer doesn't have. Install it with: {command}"
+msgstr "Los juegos de Android necesitan {list}, que no está en este equipo. Instálalo con: {command}"
+
+#: src/ui/android.rs:146
+msgid "Android games run on a small Android of their own, made for Pogue. You only ever see the game: Android starts and stops with it. Pogue has to download it once."
+msgstr "Los juegos de Android funcionan sobre un pequeño Android propio, hecho para Pogue. Solo verás el juego: Android se inicia y se cierra con él. Pogue tiene que descargarlo una sola vez."
+
+#: src/settings.rs:358
+msgid "Android games set up in Pogue"
+msgstr "Juegos de Android configurados en Pogue"
+
+#: src/ui/android.rs:234
+msgid "Block internet"
+msgstr "Bloquear Internet"
+
+#: src/ui/mod.rs:1630
+msgid "Choose an Android game"
+msgstr "Elige un juego de Android"
+
+#: src/ui/android.rs:184
+msgid "Continue"
+msgstr "Continuar"
+
+#: src/ui/android.rs:160
+msgid "Download and install"
+msgstr "Descargar e instalar"
+
+#: src/ui/android.rs:152
+msgid "Download: about {size}. On the disk: about {disk}."
+msgstr "Descarga: unos {size}. En el disco: unos {disk}."
+
+#: src/android.rs:369
+msgid "Downloading ({size})"
+msgstr "Descargando ({size})"
+
+#: src/ui/android.rs:150
+msgid "Everything it needs is on this computer already: there's nothing to download."
+msgstr "Todo lo necesario ya está en este equipo: no hay nada que descargar."
+
+#: src/ui/android.rs:163
+msgid "Getting ready for Android games"
+msgstr "Preparando los juegos de Android"
+
+#: src/android.rs:575
+msgid "Give your account spare user numbers, which keep Android games apart from your own files."
+msgstr "Dar a tu cuenta números de usuario de reserva, que mantienen los juegos de Android separados de tus archivos."
+
+#: src/ui/android.rs:76
+msgid "Installing {n} Android game"
+msgid_plural "Installing {n} Android games"
+msgstr[0] "Instalando {n} juego de Android"
+msgstr[1] "Instalando {n} juegos de Android"
+
+#: src/android.rs:577
+msgid "Let Android games use the graphics card."
+msgstr "Permitir que los juegos de Android usen la tarjeta gráfica."
+
+#: src/android.rs:576
+msgid "Let the program that runs Android games keep them in a space of their own."
+msgstr "Permitir que el programa que ejecuta los juegos de Android los mantenga en un espacio propio."
+
+#: src/android.rs:343
+msgid "Looking for what to download"
+msgstr "Buscando qué descargar"
+
+#: src/ui/android.rs:172
+msgid "One more step for Android games"
+msgstr "Un paso más para los juegos de Android"
+
+#: src/android.rs:950
+msgid "Pogue couldn't reach the Wayland desktop to show it on"
+msgstr "Pogue no pudo conectar con el escritorio Wayland para mostrar el juego"
+
+#: src/android.rs:742
+msgid "Pogue is adding, removing or updating Android games: wait until that is done"
+msgstr "Pogue está agregando, quitando o actualizando juegos de Android: espera a que termine"
+
+#: src/ui/android.rs:160
+msgid "Set it up and install"
+msgstr "Preparar e instalar"
+
+#: src/ui/android.rs:187
+msgid "Setting up this computer for Android games"
+msgstr "Preparando este equipo para los juegos de Android"
+
+#: src/ui/android.rs:199
+msgid "The game and its saves are deleted from this computer. This can't be undone."
+msgstr "El juego y sus partidas guardadas se eliminan de este equipo. Esto no se puede deshacer."
+
+#: src/ui/android.rs:235
+msgid "The game starts without any network: no ads, no online play and nothing sent. For a running game, it counts from its next start."
+msgstr "El juego se inicia sin ninguna red: sin anuncios, sin juego en línea y sin enviar nada. Si el juego está en marcha, se aplica la próxima vez que se inicie."
+
+#: src/android.rs:596
+msgid "This computer is set up for Android games"
+msgstr "Este equipo está listo para los juegos de Android"
+
+#: src/ui/android.rs:181
+msgid "This is done once. Your desktop asks for your password next; Pogue never sees it."
+msgstr "Esto se hace una sola vez. A continuación, tu escritorio te pedirá la contraseña; Pogue nunca la ve."
+
+#: src/android.rs:574
+msgid "Turn on the part of Linux that Android programs talk to each other with (binder)."
+msgstr "Activar la parte de Linux con la que los programas de Android se comunican entre sí (binder)."
+
+#: src/android.rs:410
+#: src/android.rs:420
+msgid "Unpacking"
+msgstr "Descomprimiendo"
+
+#: src/ui/android.rs:95
+msgid "Updating what Android games run on"
+msgstr "Actualizando el entorno de los juegos de Android"
+
+#: src/android.rs:584
+msgid "Waiting for your password"
+msgstr "Esperando tu contraseña"
+
+#: src/android.rs:769
+msgid "Waiting for {title} to close"
+msgstr "Esperando a que se cierre {title}"
+
+#: src/android.rs:446
+msgid "What Android games run on is up to date"
+msgstr "El entorno de los juegos de Android está al día"
+
+#: src/ui/android.rs:173
+msgid "Your computer needs one change that only an administrator can make:"
+msgid_plural "Your computer needs {n} changes that only an administrator can make:"
+msgstr[0] "Tu equipo necesita un cambio que solo puede hacer un administrador:"
+msgstr[1] "Tu equipo necesita {n} cambios que solo puede hacer un administrador:"
+
+#: src/ui/android.rs:138
+msgid "Your first Android game"
+msgstr "Tu primer juego de Android"
+
+#: src/android.rs:620
+msgid "a newer version is installed: uninstall it first (its saves go too)"
+msgstr "hay instalada una versión más reciente: desinstálala primero (sus partidas guardadas también se eliminan)"
+
+#: src/ui/android.rs:144
+msgid "and {n} more"
+msgid_plural "and {n} more"
+msgstr[0] "y {n} más"
+msgstr[1] "y {n} más"
+
+#: src/android.rs:228
+msgid "cancelled: what was downloaded is kept, and carries on from there next time"
+msgstr "cancelado: lo descargado se conserva, y la próxima vez continuará desde ahí"
+
+#: src/android.rs:279
+msgid "couldn't download {name}: {why}"
+msgstr "no se pudo descargar {name}: {why}"
+
+#: src/android.rs:351
+msgid "couldn't get the list of downloads: {e}"
+msgstr "no se pudo obtener la lista de descargas: {e}"
+
+#: src/android.rs:464
+#: src/android.rs:484
+msgid "couldn't unpack {file}: {e}"
+msgstr "no se pudo descomprimir {file}: {e}"
+
+#: src/android.rs:632
+msgid "it gave no reason"
+msgstr "no dio ningún motivo"
+
+#: src/android.rs:622
+msgid "it isn't made for this kind of processor"
+msgstr "no está hecho para este tipo de procesador"
+
+#: src/android.rs:624
+msgid "it needs a newer Android than Android 13"
+msgstr "necesita un Android más reciente que Android 13"
+
+#: src/android.rs:243
+msgid "nowhere to download it from"
+msgstr "no hay de dónde descargarlo"
+
+#: src/android.rs:738
+msgid "only one Android game can run at a time: close {title} first"
+msgstr "solo puede funcionar un juego de Android a la vez: cierra {title} primero"
+
+#: src/android.rs:594
+msgid "the computer couldn't be set up for Android games ({left}): see Output"
+msgstr "no se pudo preparar el equipo para los juegos de Android ({left}): consulta la Salida"
+
+#: src/android.rs:590
+msgid "the computer wasn't allowed to be set up for Android games"
+msgstr "no se autorizó preparar el equipo para los juegos de Android"
+
+#: src/android.rs:630
+msgid "the file is damaged, or isn't an Android game"
+msgstr "el archivo está dañado o no es un juego de Android"
+
+#: src/android.rs:142
+msgid "the list of downloads has no {name} for this Pogue"
+msgstr "la lista de descargas no tiene {name} para este Pogue"
+
+#: src/android.rs:618
+msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
+msgstr "la versión instalada está firmada por otra persona: desinstálala primero (sus partidas guardadas también se eliminan)"
+
+#: src/android.rs:345
+msgid "there isn't enough room in {folder}: Android games need {size} free to set up"
+msgstr "no hay suficiente espacio en {folder}: preparar los juegos de Android necesita {size} libres"
+
+#: src/android.rs:628
+msgid "there isn't enough room on the disk"
+msgstr "no hay suficiente espacio en el disco"
+
+#: src/android.rs:947
+msgid "this computer has to be set up for Android games first: open Pogue and start it from there"
+msgstr "primero hay que preparar este equipo para los juegos de Android: abre Pogue e inicia el juego desde ahí"
+
+#: src/android.rs:626
+msgid "this file is only a part of the game: use its .xapk, .apks or .apkm"
+msgstr "este archivo es solo una parte del juego: usa su .xapk, .apks o .apkm"
+
+#: src/android.rs:870
+msgid "{titles} is installed."
+msgid_plural "{titles} are installed."
+msgstr[0] "{titles} está instalado."
+msgstr[1] "{titles} están instalados."
+
+#: src/ui/android.rs:124
+msgid "{title} can't start: {why}."
+msgstr "{title} no puede iniciarse: {why}."
+
+#: src/android.rs:262
+msgid "{url}: not the right file (its SHA-256 doesn't match)"
+msgstr "{url}: no es el archivo correcto (su SHA-256 no coincide)"
+
+#: src/ui/android.rs:235
+msgid "Start in a window instead of full screen. In full screen, move the mouse to the top of the screen for the game's title bar."
+msgstr "Iniciar en una ventana en lugar de a pantalla completa. A pantalla completa, lleva el ratón a la parte superior de la pantalla para ver la barra de título del juego."
+
+#: src/android.rs:477
+msgid "Looking for Android games installed before"
+msgstr "Buscando juegos de Android instalados antes"
+
+#: src/android.rs:681
+msgid "it crashed"
+msgstr "se bloqueó"
+
+#: src/ui/mod.rs:1446
+msgid "{title} stopped: {e}."
+msgstr "{title} se detuvo: {e}."
+
+#: src/android.rs:668
+msgid "it crashed because what Android games run on is incomplete: Pogue's next update puts that right, or Check for updates in Settings does it now"
+msgstr "se bloqueó porque el entorno de los juegos de Android está incompleto: la próxima actualización de Pogue lo arregla, o «Buscar actualizaciones» en Configuración lo hace ahora"
+
+msgid "Removing the old wine-pogue"
+msgstr "Quitando el wine-pogue antiguo"
+
+msgid "Use the downloaded wine-pogue instead"
+msgstr "Usar en su lugar el wine-pogue descargado"
+
+msgid "Your own wine-pogue folder is in use ({folder}): Pogue never updates it."
+msgstr "Se está usando tu propia carpeta de wine-pogue ({folder}): Pogue nunca la actualiza."
+
+msgid "wine-{tag} has nothing Pogue can download"
+msgstr "wine-{tag} no tiene nada que Pogue pueda descargar"
+
+msgid "The wine-pogue folder {folder} can't be used. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
+msgstr "No se puede usar la carpeta de wine-pogue {folder}. Para volver al wine-pogue que descarga Pogue, abre Configuración, Actualizaciones."
+
+msgid "{e}. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
+msgstr "{e}. Para volver al wine-pogue que descarga Pogue, abre Configuración, Actualizaciones."
+
+msgid "Couldn't save the options: {e}"
+msgstr "No se pudieron guardar las opciones: {e}"

@@ -21,6 +21,8 @@ pub enum Source {
     Bottles,
     /// Set up by Pogue itself (wingames.rs).
     Windows,
+    /// Set up by Pogue too (android.rs).
+    Android,
 }
 
 impl Source {
@@ -33,6 +35,7 @@ impl Source {
             Source::Heroic => "Heroic",
             Source::Bottles => "Bottles",
             Source::Windows => n!("Windows game"),
+            Source::Android => n!("Android game"),
         }
     }
     /// The id prefix, and the name in settings.
@@ -43,10 +46,11 @@ impl Source {
             Source::Heroic => "heroic",
             Source::Bottles => "bottles",
             Source::Windows => "win",
+            Source::Android => "android",
         }
     }
     fn from_key(k: &str) -> Option<Source> {
-        [Source::Steam, Source::Lutris, Source::Heroic, Source::Bottles, Source::Windows].into_iter().find(|s| s.key() == k)
+        [Source::Steam, Source::Lutris, Source::Heroic, Source::Bottles, Source::Windows, Source::Android].into_iter().find(|s| s.key() == k)
     }
 }
 
@@ -75,11 +79,18 @@ pub struct Game {
     /// Its entry in Pogue's list of known games.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub known: Option<String>,
+    /// An Android game's version.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version: Option<String>,
 }
 
 impl Game {
     pub fn is_windows(&self) -> bool {
         self.source == Source::Windows
+    }
+    /// Set up by Pogue, not found in another launcher.
+    pub fn is_own(&self) -> bool {
+        matches!(self.source, Source::Windows | Source::Android)
     }
     /// "Steam", or for a game set up here, "Windows game", "Windows 3.x game" or "DOS game".
     pub fn label(&self) -> &'static str {
@@ -299,7 +310,7 @@ fn scan_steam() -> Vec<Game> {
                         ..Default::default()
                     },
                     kind: None,
-                    known: None,
+                    known: None, version: None,
                 });
             }
         }
@@ -424,7 +435,7 @@ fn scan_lutris() -> Vec<Game> {
                     ..Default::default()
                 },
                 kind: None,
-                known: None,
+                known: None, version: None,
             });
         }
     }
@@ -583,7 +594,7 @@ fn scan_heroic(todo: &mut Vec<(String, PathBuf)>) -> Vec<Game> {
                     ..Default::default()
                 },
                 kind: None,
-                known: None,
+                known: None, version: None,
             });
         }
     }
@@ -633,7 +644,7 @@ fn scan_bottles() -> Vec<Game> {
                     open_launcher: gui.clone(),
                     matcher: Matcher { prefix: Some(b.clone()), hint, ..Default::default() },
                     kind: None,
-                    known: None,
+                    known: None, version: None,
                 });
             }
         }
@@ -661,6 +672,7 @@ pub fn from_wingame(g: &wingames::WinGame) -> Game {
         matcher: Matcher { prefix: Some(g.prefix.clone()), hint: g.exe.parent().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string()), ..Default::default() },
         kind: Some(g.kind()),
         known: g.known.as_ref().map(|k| k.id.clone()),
+        version: None,
     }
 }
 
@@ -671,6 +683,7 @@ pub fn scan(shown: &[String]) -> Vec<Game> {
     let on = |s: Source| shown.iter().any(|o| o == s.key());
     let mut todo = Vec::new();
     let mut out: Vec<Game> = wingames::load_all().iter().map(from_wingame).collect();
+    out.extend(crate::android::scan());
     if on(Source::Steam) { out.extend(scan_steam()) }
     if on(Source::Lutris) { out.extend(scan_lutris()) }
     if on(Source::Heroic) { out.extend(scan_heroic(&mut todo)) }
@@ -691,6 +704,7 @@ pub fn find(id: &str) -> Option<Game> {
     let mut todo = Vec::new();
     let list = match source_of(id)? {
         Source::Windows => return wingames::load(id.strip_prefix("win:")?).map(|g| from_wingame(&g)),
+        Source::Android => crate::android::scan(),
         Source::Steam => scan_steam(),
         Source::Lutris => scan_lutris(),
         Source::Heroic => scan_heroic(&mut todo),
@@ -704,6 +718,7 @@ pub fn to_app(g: &Game) -> App {
     App {
         name: g.id.clone(),
         display_name: Some(g.title.clone()),
+        version: g.version.clone(),
         publisher: Some(crate::i18n::tr(g.label()).to_string()),
         icon: g.icon.clone(),
         square_image: g.cover.clone(),

@@ -11,7 +11,10 @@
 # - every file of wine-pogue's downloads.txt (as published) and of uwptool.py's built-in tables: frameworks, CoreCLR,
 #   the Windows 3.x runtimes, the Best of Entertainment Pack, DOSBox-X, OpenH264;
 # - the known games list (knownapps.json) and every picture it names;
-# - the CJK font Pogue downloads for Chinese, Japanese and Korean (src/ui/fonts.rs's CJK_URLS and CJK_SHA256).
+# - the CJK font Pogue downloads for Chinese, Japanese and Korean (src/ui/fonts.rs's CJK_URLS and CJK_SHA256);
+# - what Android games run on: every file of waydroid-pogue's downloads_waydroid.txt (both ARM translators, so the
+#   installer suits any computer, and WebView). The list and its files come from a checkout (~/src/waydroid-pogue, or
+#   $WAYDROID_POGUE_SRC: its dist/<version>/) when there is one, else from their addresses.
 # A file in wine-pogue's dist/ (~/src/wine-uwp, or $WINE_POGUE_SRC) with the published file's checksum is taken from
 # there; the rest is downloaded once and kept in dist/offline-cache/ for the next run.
 #
@@ -28,6 +31,8 @@
 #   (~/.cache/wine/win16), where win16rt looks before downloading;
 # - the frameworks, CoreCLR and OpenH264 are put into wine-pogue's store (~/.local/share/wine-pogue/frameworks) by the
 #   runner's own uwptool.py, as its fetch-frameworks does, from the installer's copies instead of their addresses;
+# - what Android games run on into Pogue's cache (~/.cache/pogue/android: the list, and each file under its SHA-256),
+#   where Pogue looks before downloading (android.rs): still only set up when the first Android game is added;
 # - then Pogue's first setup runs (pogue --fetch-frameworks: its prefixes, the Windows 3.x runtimes, DOSBox-X), finding
 #   everything there already.
 # Anything new Pogue or wine-pogue downloads on players' machines belongs here too, put where they keep it.
@@ -38,11 +43,13 @@
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 WINE_POGUE_SRC="${WINE_POGUE_SRC:-$HOME/src/wine-uwp}"
+WAYDROID_POGUE_SRC="${WAYDROID_POGUE_SRC:-$HOME/src/waydroid-pogue}"
 OUT="$REPO/dist/offline"
 CACHE="$REPO/dist/offline-cache"
 WINE_REPO=geoffwoollams/wine-pogue
 POGUE_REPO=geoffwoollams/pogue
 DL_REPO=geoffwoollams/wine-pogue-downloads
+WAYDROID_REPO=geoffwoollams/waydroid-pogue
 RUNNER_ASSET=wine-pogue-runner-gecko-x86_64.tar.xz
 die() { echo "error: $*" >&2; exit 1; }
 say() { echo "==> $*"; }
@@ -246,12 +253,35 @@ mkdir -p "$STAGE/fonts"
 ln "$CACHE/sha256/$CJK_SHA" "$STAGE/fonts/$CJK_FILE"
 echo "    $CJK_FILE"
 
+# ---- what Android games run on, as src/android.rs downloads it: every line's file of downloads_waydroid.txt
+say "What Android games run on (Android, the ARM translators, WebView)"
+mkdir -p "$STAGE/android"
+ALIST="$STAGE/android/downloads_waydroid.txt"
+if [ -f "$WAYDROID_POGUE_SRC/downloads_waydroid.txt" ]; then
+    cp "$WAYDROID_POGUE_SRC/downloads_waydroid.txt" "$ALIST"
+else
+    curl -fsSL "https://raw.githubusercontent.com/$WAYDROID_REPO/master/downloads_waydroid.txt" -o "$ALIST" ||
+        die "couldn't fetch downloads_waydroid.txt"
+fi
+n=0
+while read -r name version s _min urls; do
+    case "$name" in ''|\#*) continue ;; esac
+    [[ "$s" =~ ^[0-9a-f]{64}$ ]] || die "downloads_waydroid.txt: $name $version has no checksum"
+    read -ra urls <<< "$urls"
+    # the checkout's own build of it, under the name its address ends in
+    take "$s" "$WAYDROID_POGUE_SRC/dist/$version/${urls[0]##*/}" || cached "$s" "${urls[@]}" || die "couldn't get $name $version"
+    [ -e "$STAGE/android/$s" ] || ln "$CACHE/sha256/$s" "$STAGE/android/$s"
+    n=$((n + 1))
+done < "$ALIST"
+[ "$n" -gt 0 ] || die "downloads_waydroid.txt lists nothing"
+echo "    $n files"
+
 # ---- the installer: the header with the payload's checksum written in once the payload is
 F="$OUT/PogueOffline.sh"
 cat > "$F" <<EOF
 #!/bin/bash
 # Pogue offline installer: Pogue $POGUE_VERSION and wine-pogue $TAG (the runner with Wine Gecko), with everything
-# they download (frameworks, runtimes, DOSBox-X, the known games list and pictures, the CJK font). Made $(date -u +%Y-%m-%d) by Pogue's
+# they download (frameworks, runtimes, DOSBox-X, the known games list and pictures, the CJK font, Android). Made $(date -u +%Y-%m-%d) by Pogue's
 # scripts/make-offline.sh for its maker's own computers: never share or publish it.
 POGUE_VERSION=$POGUE_VERSION
 WINE_TAG=$TAG
@@ -269,9 +299,9 @@ usage() {
     cat <<EOT
 Sets up Pogue $POGUE_VERSION and wine-pogue $WINE_TAG on this computer without the internet, the same as a normal
 install that has downloaded everything: Pogue with its menu entry, the wine-pogue runner with Wine Gecko, the
-frameworks, runtimes, DOSBox-X and the known games list and pictures, each where Pogue and wine-pogue keep their
-downloads. Pogue and wine-pogue update as usual once there is internet. Brings any older install up to date; never
-installs an older Pogue or wine-pogue than the one installed.
+frameworks, runtimes, DOSBox-X, the known games list and pictures and what Android games run on, each where Pogue
+and wine-pogue keep their downloads. Pogue and wine-pogue update as usual once there is internet. Brings any older
+install up to date; never installs an older Pogue or wine-pogue than the one installed.
 
 Usage: $(basename "$0") [--check] [--no-start] [--help]
   --check      only check this file is whole, and say what it would do
@@ -362,6 +392,23 @@ for f in "$T"/fonts/*; do
         echo "  the CJK font is in place: $P/fonts/${f##*/}"
     fi
 done
+
+# what Android games run on, where Pogue looks before downloading it (android.rs): the list last, once its files are there.
+# What an earlier installer left there goes, and files Pogue has set up already are not put there again.
+A="$CACHE/pogue/android"
+have_android() { [ -f "$P/android/installed.json" ] && grep -q "$1" "$P/android/installed.json"; }
+mkdir -p "$A"
+rm -f "$A/downloads_waydroid.txt"
+for f in "$A"/*; do
+    [[ "${f##*/}" =~ ^[0-9a-f]{64}$ ]] && [ ! -e "$T/android/${f##*/}" ] && rm -f "$f"
+done
+for f in "$T"/android/*; do
+    s="${f##*/}"
+    [[ "$s" =~ ^[0-9a-f]{64}$ ]] || continue
+    if [ ! -f "$A/$s" ] && ! have_android "$s"; then mv "$f" "$A/$s"; fi
+done
+cp "$T/android/downloads_waydroid.txt" "$A/downloads_waydroid.txt"
+echo "  what Android games run on is in place: Pogue sets it up when the first one is added"
 
 # the runner, as Pogue installs it (runtime.rs): one folder in runners/gecko, its tag in INSTALLED_TAG
 mkdir -p "$P/runners"

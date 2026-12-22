@@ -366,3 +366,10 @@ One convention, the one Māori software (MS, G) uses:
 | image file (.iso/.img file) | kōnae atahanga | — | own: kōnae (file) + atahanga (MS (MT) image), as "atahanga kōpae"; used in "He Windows tawhito mai i tētahi kōnae atahanga: …" (the Install menu: from a folder / from an image file; "mai i" = from, as the picker choice). **[check]** |
 | manually (by hand) | ā-ringa | — | TA "ā-ringa" by hand, manual; after the verb, as "nekehia ā-ringa" and "te tāpiri ā-ringa i ō rātou waehere". |
 | own (a game, an add-on the player bought) | nāu (Mēnā nāu ēnei = if you own them) | nōu | a-class, as "āu kēmu" and "He whakaahua nāu" (what the player acquires or makes); nōu reads as belonging by nature or relation. |
+| Android game | kēmu Android | — | as "kēmu Windows"; Android, Wayland, X11, binder kept. |
+| what Android games run on (the small Android Pogue downloads) | te pūnaha o ngā kēmu Android | te pūnaha whakahaere o ngā kēmu Android | own: pūnaha (system, as "pūnaha whakahaere" operating system); shorter, and the player never meets it as an operating system. **[check]** |
+| session (a desktop's, chosen when logging in) | wātū (he wātū Wayland) | wāhanga (a multiplayer session, in the file) | as remembered from MS's list (session → wātū), not verified in this pass; wāhanga is part, section. **[check]** |
+| step (one more step) | hipanga | mahi (a job in the queue) | TA "hipanga" step, stage. |
+| sign (a program, digitally) | haina (nā tētahi atu te haina = signed by somebody else) | waitohu | TA "haina" to sign, signature; waitohu is logo in this file. |
+| user numbers (user IDs, for a container) | tau kaiwhakamahi | ID kaiwhakamahi | own: tau (number) + kaiwhakamahi (user), as the English says numbers for the player. **[check]** |
+| processor | pūtukatuka | — | MS (MT), as in "pūtukatuka whakairoiro" (graphics chip). |

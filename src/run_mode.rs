@@ -85,6 +85,8 @@ fn run_other(id: &str, from_gui: bool) -> i32 {
             }
         }
         crate::wingames::run(&Runtime::current(&settings), &g, id)
+    } else if game.source == crate::others::Source::Android {
+        crate::android::run(&game)
     } else {
         crate::others::run(&game)
     };

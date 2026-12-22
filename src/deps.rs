@@ -36,6 +36,15 @@ pub fn check() -> Vec<Missing> {
     v
 }
 
+/// What Android games need besides (android.rs): looked at only when one is added.
+pub fn android() -> Vec<Missing> {
+    let mut v = Vec::new();
+    if !util::have("newuidmap") {
+        v.push(Missing { what: "newuidmap", why: "", required: true, packages: ["uidmap", "shadow-utils", "shadow", "shadow"] });
+    }
+    v
+}
+
 /// The command that installs the missing packages here, if the package manager is known.
 pub fn install_command(missing: &[Missing]) -> Option<String> {
     let os = std::fs::read_to_string("/etc/os-release").unwrap_or_default();

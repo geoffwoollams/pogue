@@ -164,10 +164,12 @@ impl Gui {
                             else { (t!("▶  Play"), Color32::from_rgb(40, 130, 70)) };
         if running {
             // Stop, and Focus beside it: the game's window to the front, also after it was minimised
+            // (an Android game's is a Wayland window, which only the desktop can bring forward)
+            let can_focus = app.other_source() != Some(crate::others::Source::Android);
             ui.horizontal(|ui| {
                 let gap = ui.spacing().item_spacing.x;
                 let stop = egui::Button::new(RichText::new(label).size(17.0).title().color(Color32::WHITE)).fill(fill)
-                    .min_size(egui::vec2((w - gap) * 0.5, 40.0));
+                    .min_size(egui::vec2(if can_focus { (w - gap) * 0.5 } else { w }, 40.0));
                 let stop = ui.add(stop);
                 let stop = match stop_state {
                     play::StopState::ForceQuit => stop.on_hover_text(t!("Windows hasn't shut down: end it now. What it hasn't saved is lost, and its disk may need checking the next time it starts.")),
@@ -183,7 +185,7 @@ impl Gui {
                 }
                 let focus = egui::Button::new(RichText::new(t!("⬈  Focus")).size(17.0).title().color(Color32::WHITE))
                     .fill(Color32::from_rgb(40, 90, 150)).min_size(egui::vec2((w - gap) * 0.5, 40.0));
-                if ui.add(focus).on_hover_text(t!("Bring the game's window to the front")).clicked() {
+                if can_focus && ui.add(focus).on_hover_text(t!("Bring the game's window to the front")).clicked() {
                     let key = app.play_key();
                     std::thread::spawn(move || play::focus(&key));
                 }
@@ -254,8 +256,13 @@ impl Gui {
                 ui.end_row();
             }
             if let Some(g) = &app.other {
-                row(ui, t!("From"), if g.is_windows() { t!("Set up here ({kind})", kind = crate::i18n::tr(g.label())) } else { g.source.label().to_string() });
-                row(ui, t!("Install size"), if app.source.as_ref().map(|s| s.exists()).unwrap_or(false) { install.map(util::human_size).unwrap_or_else(|| t!("counting…").into()) } else { "?".into() });
+                row(ui, t!("From"), if g.is_own() { t!("Set up here ({kind})", kind = crate::i18n::tr(g.label())) } else { g.source.label().to_string() });
+                if g.source == crate::others::Source::Android {
+                    row(ui, t!("Version"), app.version.clone().unwrap_or_else(|| "?".into()));
+                    row(ui, t!("Package"), g.native_id().to_string());
+                } else {
+                    row(ui, t!("Install size"), if app.source.as_ref().map(|s| s.exists()).unwrap_or(false) { install.map(util::human_size).unwrap_or_else(|| t!("counting…").into()) } else { "?".into() });
+                }
                 row(ui, t!("Last opened"), if rec.last_played > 0 { util::human_when(rec.last_played) } else { t!("never here").into() });
                 row(ui, t!("Play time"), util::human_duration(rec.seconds));
                 if let Some(d) = &app.source {
@@ -372,6 +379,14 @@ impl Gui {
         if app.is_uwp() || windows {
             let r = egui::CollapsingHeader::new(if app.slot.is_some() { t!("Options for version {version}", version = app.slot.as_deref().unwrap_or("")) } else { t!("Options").into() })
                 .open(Some(self.settings.options_open)).show(ui, |ui| if windows { self.win_options_ui(ui, app, true) } else { self.options_ui(ui, app) });
+            if r.header_response.clicked() {
+                self.settings.options_open = !self.settings.options_open;
+                self.settings.save();
+            }
+        }
+
+        if app.other_source() == Some(crate::others::Source::Android) {
+            let r = egui::CollapsingHeader::new(t!("Options")).open(Some(self.settings.options_open)).show(ui, |ui| self.android_options_ui(ui, app));
             if r.header_response.clicked() {
                 self.settings.options_open = !self.settings.options_open;
                 self.settings.save();

@@ -168,10 +168,6 @@ msgstr "He mata CRT piko, pērā i tōna puku i runga i te tēpu"
 msgid "A few choices before your library opens."
 msgstr "He kōwhiringa torutoru i mua i te huakanga o tō puna."
 
-#: src/ui/dialogs.rs:1199
-msgid "A folder of my own, for every game, never updated: a runner, or a wine-pogue checkout with its own build"
-msgstr "Tōku ake kōpaki, mō ngā kēmu katoa, kāore rawa e whakahoungia: he pūwhakahaere, he tārua wine-pogue rānei me tōna ake hanganga"
-
 #: src/ui/dialogs.rs:741
 msgid "A game you added opens file types that another one opens already. Tick the ones the new one should open instead; the rest stay as they are. You can change any of them later in Settings."
 msgstr "Ka huakina e tētahi kēmu i tāpirihia e koe ētahi momo kōnae e huakina kētia ana e tētahi atu. Tohua ngā mea me huaki e te mea hou; ka noho ērā atu kia pērā tonu. Ka taea e koe te huri i tētahi o ērā ā muri ake, i ngā Tautuhinga."
@@ -600,10 +596,6 @@ msgstr "E hiahiatia ana te taha 32-bit o wine-pogue hei whakarewa i a Windows, �
 msgid "Bring the game's window to the front"
 msgstr "Kawea te matapihi o te kēmu ki mua"
 
-#: src/ui/dialogs.rs:1204
-msgid "Browse…"
-msgstr "Tirotiro…"
-
 #: src/settings.rs:150
 msgid "Buy content"
 msgstr "Te hoko ihirangi"
@@ -776,10 +768,6 @@ msgstr "Kōwhiria he whakaahua…"
 msgid "Choose a program…"
 msgstr "Kōwhiria he hōtaka…"
 
-#: src/ui/mod.rs:1569
-msgid "Choose a wine-pogue folder"
-msgstr "Kōwhiria he kōpaki wine-pogue"
-
 #: src/ui/windows.rs:1340
 msgid "Choose another program…"
 msgstr "Kōwhiria tētahi atu hōtaka…"
@@ -913,10 +901,6 @@ msgstr "Aratau pūmana kēmu me te pouaka whakaata"
 #: src/ui/sidebar.rs:267
 msgid "Copied {link}"
 msgstr "Kua tāruatia te hononga {link}"
-
-#: src/ui/sidebar.rs:624
-msgid "Copied {title}'s Store ID, {id}."
-msgstr "Kua tāruatia te ID Store o {title}, {id}."
 
 #: src/ui/dialogs.rs:212
 msgid "Copies the game, Wine and everything they need into a folder of their own, to play without Pogue or move to another computer. A folder named after the game is made where you choose."
@@ -1103,10 +1087,6 @@ msgstr "Ki te pāwhiri-rua koe i tētahi i te papamahi, ka whakahaerehia ki te W
 msgid "Down"
 msgstr "Raro"
 
-#: src/ui/dialogs.rs:1192
-msgid "Download"
-msgstr "Tikiake"
-
 #: src/ui/mod.rs:875
 #: src/updates.rs:81
 msgid "Downloading"
@@ -1129,16 +1109,13 @@ msgstr "E tikiake ana i ngā mōkihi anga me te .NET runtime e whakamahia ana e 
 msgid "Downloading the framework packages it needs"
 msgstr "E tikiake ana i ngā mōkihi anga e hiahiatia ana e ia"
 
-msgid "Downloading the wine-{tag} runner"
-msgstr "E tikiake ana i te pūwhakahaere wine-{tag}"
-
 #: src/ui/mod.rs:123
 msgid "Downloading {name}"
 msgstr "E tikiake ana i a {name}"
 
-#: src/ui/mod.rs:2275
-msgid "Drop a package, a Windows, Windows 3.x or DOS game or installer, a folder or a disc image to add it"
-msgstr "Whakatakahia mai he mōkihi, he kēmu, he kaitāuta rānei mō Windows, Windows 3.x, DOS rānei, he kōpaki, he atahanga kōpae rānei, kia tāpirihia"
+#: src/ui/mod.rs:2402
+msgid "Drop a package, a Windows, Windows 3.x, DOS or Android game or installer, a folder or a disc image to add it"
+msgstr "Whakatakahia mai he mōkihi, he kēmu, he kaitāuta rānei mō Windows, Windows 3.x, DOS, Android rānei, he kōpaki, he atahanga kōpae rānei, kia tāpirihia"
 
 #: src/ui/bundle.rs:66
 msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
@@ -1513,10 +1490,6 @@ msgstr "Kei te tahua taupānga"
 #: src/ui/sidebar.rs:402
 msgid "In the applications menu and on the desktop"
 msgstr "Kei te tahua taupānga me te papamahi"
-
-#: src/ui/dialogs.rs:1209
-msgid "In use: {folder} ({version})"
-msgstr "E whakamahia ana: {folder} ({version})"
 
 #: src/ui/dialogs.rs:215
 msgid "Include its saves and settings"
@@ -1945,10 +1918,6 @@ msgstr "E rapu ana i ngā kēmu i tēnei rorohiko"
 msgid "Looking for other Pogues on this network…"
 msgstr "E rapu ana i ētahi atu Pogue i tēnei whatunga…"
 
-#: src/ui/mod.rs:997
-msgid "Looking for the latest wine-pogue release"
-msgstr "E rapu ana i te tukunga hou rawa o wine-pogue"
-
 #: src/iso.rs:690
 #: src/wingames.rs:938
 msgid "Looking for what it installed"
@@ -2368,10 +2337,6 @@ msgstr "Ētahi atu kēmu me ngā hōtaka Windows kua whakaritea ki Pogue"
 msgid "Other environment variables (NAME=value, one per line):"
 msgstr "Ētahi atu tāupe taiao (NAME=value, kotahi ki ia rārangi):"
 
-#: src/ui/sidebar.rs:636
-msgid "Other free add-ons (StoreId:OfferToken:Durable, one per line):"
-msgstr "Ētahi atu tāpiringa utu kore (StoreId:OfferToken:Durable, kotahi ki ia rārangi):"
-
 #: src/settings.rs:331
 msgid "Other launchers' games: Steam, Lutris, Heroic and Bottles"
 msgstr "Ngā kēmu a ētahi atu kaiwhakarewa: Steam, Lutris, Heroic me Bottles"
@@ -2430,10 +2395,6 @@ msgstr "Page Down"
 #: src/knownapps_schema.rs:184
 msgid "Page Up"
 msgstr "Page Up"
-
-#: src/ui/sidebar.rs:613
-msgid "Paid"
-msgstr "Me utu"
 
 #: src/ui/network.rs:380
 msgid "Pair"
@@ -2837,10 +2798,6 @@ msgstr "Tango…"
 msgid "Removing its prefix"
 msgstr "E tango ana i tōna kuhimua"
 
-#: src/runtime.rs:498
-msgid "Removing the old runner"
-msgstr "E tango ana i te pūwhakahaere tawhito"
-
 #: src/ui/mod.rs:570
 msgid "Removing the old wine-uwp copy"
 msgstr "E tango ana i te tārua tawhito o wine-uwp"
@@ -2972,13 +2929,6 @@ msgstr "Te whakahaere mahi i te papamuri"
 #: src/ui/windows.rs:257
 msgid "Run the installer"
 msgstr "Whakahaerehia te kaitāuta"
-
-#: src/ui/dialogs.rs:95
-msgid "Runner"
-msgstr "Pūwhakahaere"
-
-msgid "The runner Pogue downloads and keeps up to date"
-msgstr "Te pūwhakahaere ka tikiakehia, ka whakahoungia hoki e Pogue"
 
 #: src/ui/library.rs:250
 msgid "Running"
@@ -3616,10 +3566,6 @@ msgstr "Te kāri oro o te rorohiko. Ka kitea e Windows 95, 98 me ME te Sound Bla
 msgid "The Windows the game is told it runs on. Automatic is Windows 10; a game from the Windows 95 era that says it needs Windows 95 starts with Windows 95, which also gives it the 256-colour screen modes it asks for, its picture scaled to the screen."
 msgstr "Te Windows ka kīia ki te kēmu kei runga ia e whakahaere ana. Ko te Aunoa ko Windows 10; ko tētahi kēmu nō te wā o Windows 95 e kī ana me whai ia i a Windows 95, ka tīmata ki a Windows 95, ā, ka whiwhi hoki ia i ngā aratau mata 256 tae e tonoa ana e ia, me tōna whakaahua kua whakarahia ki te mata."
 
-#: src/ui/dialogs.rs:1166
-msgid "The Wine games run on"
-msgstr "Te Wine e whakahaere ai ngā kēmu"
-
 #: src/ui/game_menu.rs:19
 msgid "The app is told it's offline, but can still connect"
 msgstr "Ka kīia ki te taupānga kei te tuimotu ia, engari ka taea tonu te tūhono"
@@ -3791,10 +3737,6 @@ msgstr "Kāore i tutuki te rapu: {e}"
 #: src/ui/dialogs.rs:947
 msgid "The system's ({language})"
 msgstr "Tō te pūnaha ({language})"
-
-#: src/ui/mod.rs:2548
-msgid "The wine-pogue folder {folder} can't be used: choose another one in Settings."
-msgstr "Kāore e taea te whakamahi i te kōpaki wine-pogue {folder}: kōwhiria tētahi atu i ngā Tautuhinga."
 
 #: src/ui/network.rs:310
 msgid "There isn't room: {size} to receive, {free} free."
@@ -3996,10 +3938,6 @@ msgstr "E wetewete ana i te ISO mā {tool} (kāore i taea te tāmau)"
 #: src/iso.rs:135
 msgid "Unpacking the disc image"
 msgstr "E wetewete ana i te atahanga kōpae"
-
-#: src/runtime.rs:458
-msgid "Unpacking the runner"
-msgstr "E wetewete ana i te pūwhakahaere"
 
 #: src/uwp.rs:318
 msgid "Unpacking {file}"
@@ -4449,10 +4387,6 @@ msgstr "Te pūtaraiwa Sound Blaster 16 o Creative, me te pūoro FM (ka tikiakehi
 msgid "Wine could not create the prefix in {folder} (run WINEPREFIX=\"{folder}\" {wineboot} -i to see why)"
 msgstr "Kāore i taea e Wine te hanga i te kuhimua ki te kōpaki {folder} (whakahaerehia WINEPREFIX=\"{folder}\" {wineboot} -i kia kite ai he aha ai)"
 
-#: src/ui/sidebar.rs:615
-msgid "Wine has no Microsoft Store to check a purchase, so paid add-ons stay off."
-msgstr "Kāore he Microsoft Store i a Wine hei tirotiro i tētahi hokonga, nō reira ka noho weto ngā tāpiringa me utu."
-
 #: src/wingames.rs:1026
 msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
 msgstr "Ka whakahaerehia e Wine ngā hōtaka DOS mā DOSBox, ā, kāore anō kia tāutahia: tāutahia a DOSBox-X, a DOSBox Staging, a DOSBox rānei kia tākaro ai"
@@ -4490,8 +4424,8 @@ msgid "Y (triangle)"
 msgstr "Y (tapatoru)"
 
 #: src/ui/library.rs:204
-msgid "You can also drop a package file, a Windows installer or program, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
-msgstr "Ka taea hoki e koe te whakataka mai he kōnae mōkihi, he kaitāuta, he hōtaka Windows rānei, he kōpaki, he atahanga kōpae rānei (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) ki runga i tēnei matapihi."
+msgid "You can also drop a package file, a Windows installer or program, an Android game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "Ka taea hoki e koe te whakataka mai he kōnae mōkihi, he kaitāuta, he hōtaka Windows rānei, he kēmu Android, he kōpaki, he atahanga kōpae rānei (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) ki runga i tēnei matapihi."
 
 #: src/ui/welcome.rs:131
 msgid "You can change these later in Settings."
@@ -4516,10 +4450,6 @@ msgstr "Tō puna"
 #: src/ui/windows.rs:547
 msgid "Your name"
 msgstr "Tō ingoa"
-
-#: src/ui/dialogs.rs:1078
-msgid "Your own wine-pogue folder is in use (the Runner section): Pogue never updates it."
-msgstr "Kei te whakamahia tō ake kōpaki wine-pogue (te wāhanga Pūwhakahaere): kāore rawa a Pogue e whakahou i a ia."
 
 #: src/ui/dialogs.rs:1044
 msgid "Your picture, made square."
@@ -4890,10 +4820,6 @@ msgstr "kāore i tutuki te tikiake: {url}: {e}"
 #: src/github.rs:87
 msgid "download interrupted: {e}"
 msgstr "i haukotia te tikiake: {e}"
-
-#: src/ui/dialogs.rs:1191
-msgid "downloading…"
-msgstr "e tikiake ana…"
 
 #: src/deps.rs:28
 msgid "downloads framework packages"
@@ -5454,18 +5380,9 @@ msgstr "wine-pogue: {version} ({folder})"
 msgid "wine-{tag} has no checksum for {file}"
 msgstr "kāore he tohu manatoko a wine-{tag} mō te kōnae {file}"
 
-#: src/runtime.rs:436
-#: src/runtime.rs:437
-msgid "wine-{tag} has no {file}"
-msgstr "kāore he kōnae {file} i a wine-{tag}"
-
 #: src/ui/mod.rs:924
 msgid "wine-{tag} is installed: games start on it from now on"
 msgstr "kua tāutahia a wine-{tag}: ka tīmata ngā kēmu ki runga i a ia mai i nāianei"
-
-#: src/ui/mod.rs:822
-msgid "wine-{version} has no {file} to download."
-msgstr "kāore he kōnae {file} i a wine-{version} hei tikiake."
 
 #: src/ui/mod.rs:749
 msgid "wine-{version} is available"
@@ -5514,10 +5431,6 @@ msgstr "kāore i kitea a {exe} (nō AppxManifest.xml) i te kōpaki {folder}"
 #: src/ui/dialogs.rs:751
 msgid "{extension} files"
 msgstr "Ngā kōnae {extension}"
-
-#: src/ui/mod.rs:2547
-msgid "{e}. Choose another folder in Settings, or the downloaded runners."
-msgstr "{e}. Kōwhiria tētahi atu kōpaki i ngā Tautuhinga, ngā pūwhakahaere kua tikiakehia rānei."
 
 #: src/guestsetup.rs:431
 msgid "{file} can't be opened"
@@ -5680,10 +5593,6 @@ msgstr "kāore anō kia whakaritea a {game}"
 msgid "{h} h {m} min"
 msgstr "{h} hāora {m} meneti"
 
-#: src/ui/sidebar.rs:620
-msgid "{id} (click to copy)"
-msgstr "{id} (pāwhiria hei tārua)"
-
 #: src/wingames.rs:1123
 msgid "{id} isn't in the library"
 msgstr "kāore a {id} i te puna"
@@ -5828,9 +5737,9 @@ msgstr "kua whakaritea a {name}"
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr "ehara a {name} i te ingoa kōnae DOS (8.3)"
 
-#: src/ui/mod.rs:1755
-msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-msgstr "ehara a {name} i tētahi mea ka tāutahia e Pogue: whakatakahia mai he kōnae mōkihi (.appx, .msix, .appxbundle, .msixbundle, he .xap Windows Phone), he kaitāuta, he hōtaka Windows rānei (.exe, .msi), he kēmu Windows 3.x, DOS rānei (.exe, .com), te kōpaki o tētahi kēmu, he paihere .pogue, he atahanga kōpae rānei (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+#: src/ui/mod.rs:1860
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "ehara a {name} i tētahi mea ka tāutahia e Pogue: whakatakahia mai he kōnae mōkihi (.appx, .msix, .appxbundle, .msixbundle, he .xap Windows Phone), he kaitāuta, he hōtaka Windows rānei (.exe, .msi), he kēmu Windows 3.x, DOS rānei (.exe, .com), he kēmu Android (.apk, .xapk, .apks, .apkm), te kōpaki o tētahi kēmu, he paihere .pogue, he atahanga kōpae rānei (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
 
 #: src/uwp.rs:421
 msgid "{name} needs the framework package {n} (version {v} or later), which isn't imported: copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it"
@@ -6410,9 +6319,6 @@ msgstr "Kāore i oti katoa te tuhi i te rēhita o Windows ({file}) i te wā whak
 msgid "Other add-ons"
 msgstr "Ētahi atu tāpiringa"
 
-msgid "These add-ons aren't enabled automatically. You can manually add their codes below if you own them."
-msgstr "Kāore ēnei tāpiringa e whakakāngia aunoatia. Mēnā nāu ēnei, ka taea e koe te tāpiri ā-ringa i ō rātou waehere ki raro iho nei."
-
 msgid "{entry} (click to copy)"
 msgstr "{entry} (pāwhiria hei tārua)"
 
@@ -6523,3 +6429,314 @@ msgstr "Whakamahia te Steam tūturu, kaua te Steam tuimotu a wine-pogue"
 
 msgid "wine-pogue gives games that use Steam their own offline Steam, so they run without the Steam client (it never contacts Steam). Tick this to turn that off, when the game is run through a real Steam client."
 msgstr "Ka hoatu e wine-pogue ki ngā kēmu e whakamahi ana i a Steam tana ake Steam tuimotu, kia rere ai rātou me te kore he kiritaki Steam (kāore e whakapā atu ki a Steam). Tohua tēnei hei whakaweto i a ia, ina whakahaerea te kēmu mā tētahi kiritaki Steam tūturu."
+
+#: src/ui/mod.rs:2563
+msgid "An Android game (.apk, .xapk, .apks, .apkm)…"
+msgstr "He kēmu Android (.apk, .xapk, .apks, .apkm)…"
+
+#: src/ui/mod.rs:851
+msgid "An update for what Android games run on is available."
+msgstr "Kua puta he whakahoutanga mō te pūnaha o ngā kēmu Android."
+
+#: src/settings.rs:358
+msgid "Android"
+msgstr "Android"
+
+#: src/others.rs:38
+msgid "Android game"
+msgstr "Kēmu Android"
+
+#: src/ui/mod.rs:1629
+msgid "Android games"
+msgstr "Kēmu Android"
+
+#: src/android.rs:445
+msgid "Android games are ready to be added"
+msgstr "Ka taea ināianei te tāpiri kēmu Android"
+
+#: src/ui/android.rs:69
+msgid "Android games can't run: {e}"
+msgstr "Kāore e taea ngā kēmu Android te whakahaere: {e}"
+
+#: src/android.rs:558
+msgid "Android games need a Wayland desktop, and this one is X11. Choose a Wayland session when you log in to play them."
+msgstr "Me whai papamahi Wayland ngā kēmu Android, engari he X11 tēnei. Kōwhiria he wātū Wayland i a koe e takiuru ana kia taea ai te tākaro."
+
+#: src/android.rs:567
+msgid "Android games need {list}, which this computer doesn't have."
+msgstr "E hiahiatia ana a {list} e ngā kēmu Android, engari kāore i runga i tēnei rorohiko."
+
+#: src/android.rs:566
+msgid "Android games need {list}, which this computer doesn't have. Install it with: {command}"
+msgstr "E hiahiatia ana a {list} e ngā kēmu Android, engari kāore i runga i tēnei rorohiko. Tāutahia mā tēnei whakahau: {command}"
+
+#: src/ui/android.rs:146
+msgid "Android games run on a small Android of their own, made for Pogue. You only ever see the game: Android starts and stops with it. Pogue has to download it once."
+msgstr "Ka whakahaerehia ngā kēmu Android i runga i tētahi Android iti, he mea hanga mō Pogue. Ko te kēmu anake ka kitea e koe: ka tīmata, ka mutu tahi a Android me te kēmu. Kotahi noa te wā me tikiake e Pogue."
+
+#: src/settings.rs:358
+msgid "Android games set up in Pogue"
+msgstr "Ngā kēmu Android kua whakaritea ki Pogue"
+
+#: src/ui/android.rs:234
+msgid "Block internet"
+msgstr "Āraia te ipurangi"
+
+#: src/ui/mod.rs:1630
+msgid "Choose an Android game"
+msgstr "Kōwhiria he kēmu Android"
+
+#: src/ui/android.rs:184
+msgid "Continue"
+msgstr "Haere tonu"
+
+#: src/ui/android.rs:160
+msgid "Download and install"
+msgstr "Tikiakehia, ka tāuta ai"
+
+#: src/ui/android.rs:152
+msgid "Download: about {size}. On the disk: about {disk}."
+msgstr "Te tikiakenga: tata ki te {size}. I te kōpae mārō: tata ki te {disk}."
+
+#: src/android.rs:369
+msgid "Downloading ({size})"
+msgstr "E tikiake ana ({size})"
+
+#: src/ui/android.rs:150
+msgid "Everything it needs is on this computer already: there's nothing to download."
+msgstr "Kei tēnei rorohiko kē ngā mea katoa e hiahiatia ana: kāore he mea hei tikiake."
+
+#: src/ui/android.rs:163
+msgid "Getting ready for Android games"
+msgstr "E whakarite ana mō ngā kēmu Android"
+
+#: src/android.rs:575
+msgid "Give your account spare user numbers, which keep Android games apart from your own files."
+msgstr "Tāpirihia ētahi tau kaiwhakamahi wātea ki tō pūkete, kia noho wehe ai ngā kēmu Android i āu ake kōnae."
+
+#: src/ui/android.rs:76
+msgid "Installing {n} Android game"
+msgid_plural "Installing {n} Android games"
+msgstr[0] "E tāuta ana i te kēmu Android ({n})"
+msgstr[1] "E tāuta ana i ngā kēmu Android e {n}"
+
+#: src/android.rs:577
+msgid "Let Android games use the graphics card."
+msgstr "Tukua ngā kēmu Android kia whakamahi i te kāri whakairoiro."
+
+#: src/android.rs:576
+msgid "Let the program that runs Android games keep them in a space of their own."
+msgstr "Tukua te hōtaka e whakahaere ana i ngā kēmu Android kia pupuri i aua kēmu ki tētahi wāhi motuhake."
+
+#: src/android.rs:343
+msgid "Looking for what to download"
+msgstr "E rapu ana i ngā mea hei tikiake"
+
+#: src/ui/android.rs:172
+msgid "One more step for Android games"
+msgstr "Kotahi atu anō te hipanga mō ngā kēmu Android"
+
+#: src/android.rs:950
+msgid "Pogue couldn't reach the Wayland desktop to show it on"
+msgstr "kāore i taea e Pogue te hono ki te papamahi Wayland hei whakaatu i te kēmu"
+
+#: src/android.rs:742
+msgid "Pogue is adding, removing or updating Android games: wait until that is done"
+msgstr "kei te tāpiri, kei te tango, kei te whakahou rānei a Pogue i ngā kēmu Android: taihoa kia oti tērā"
+
+#: src/ui/android.rs:160
+msgid "Set it up and install"
+msgstr "Whakaritea, ka tāuta ai"
+
+#: src/ui/android.rs:187
+msgid "Setting up this computer for Android games"
+msgstr "E whakarite ana i tēnei rorohiko mō ngā kēmu Android"
+
+#: src/ui/android.rs:199
+msgid "The game and its saves are deleted from this computer. This can't be undone."
+msgstr "Ka mukua te kēmu me ōna tiakinga i tēnei rorohiko. Kāore e taea te whakahoki mai."
+
+#: src/ui/android.rs:235
+msgid "The game starts without any network: no ads, no online play and nothing sent. For a running game, it counts from its next start."
+msgstr "Ka tīmata te kēmu me te kore whatunga: kāore he pānui whakatairanga, kāore he tākaro tuihono, kāore hoki he mea e tukuna atu. Mēnā e tākarohia ana te kēmu ināianei, ka whai mana tēnei mai i tōna tīmatanga e whai ake nei."
+
+#: src/android.rs:596
+msgid "This computer is set up for Android games"
+msgstr "Kua rite tēnei rorohiko mō ngā kēmu Android"
+
+#: src/ui/android.rs:181
+msgid "This is done once. Your desktop asks for your password next; Pogue never sees it."
+msgstr "Kotahi noa te wā ka mahia tēnei. Ā muri ake nei ka tonoa tō kupuhipa e tō papamahi; kāore rawa e kitea e Pogue."
+
+#: src/android.rs:574
+msgid "Turn on the part of Linux that Android programs talk to each other with (binder)."
+msgstr "Whakakāngia te wāhanga o Linux e whakawhitiwhiti kōrero ai ngā hōtaka Android (binder)."
+
+#: src/android.rs:410
+#: src/android.rs:420
+msgid "Unpacking"
+msgstr "E wetewete ana"
+
+#: src/ui/android.rs:95
+msgid "Updating what Android games run on"
+msgstr "E whakahou ana i te pūnaha o ngā kēmu Android"
+
+#: src/android.rs:584
+msgid "Waiting for your password"
+msgstr "E tatari ana ki tō kupuhipa"
+
+#: src/android.rs:769
+msgid "Waiting for {title} to close"
+msgstr "E tatari ana kia kati a {title}"
+
+#: src/android.rs:446
+msgid "What Android games run on is up to date"
+msgstr "Kei te hou tonu te pūnaha o ngā kēmu Android"
+
+#: src/ui/android.rs:173
+msgid "Your computer needs one change that only an administrator can make:"
+msgid_plural "Your computer needs {n} changes that only an administrator can make:"
+msgstr[0] "Kotahi te huringa e hiahiatia ana e tō rorohiko, mā tētahi kaiwhakahaere anake e mahi:"
+msgstr[1] "E {n} ngā huringa e hiahiatia ana e tō rorohiko, mā tētahi kaiwhakahaere anake e mahi:"
+
+#: src/ui/android.rs:138
+msgid "Your first Android game"
+msgstr "Tāu kēmu Android tuatahi"
+
+#: src/android.rs:620
+msgid "a newer version is installed: uninstall it first (its saves go too)"
+msgstr "kua tāutahia kētia he putanga hou ake: wetetāutahia i te tuatahi (ka mukua hoki ōna tiakinga)"
+
+#: src/ui/android.rs:144
+msgid "and {n} more"
+msgid_plural "and {n} more"
+msgstr[0] "me tētahi atu ({n})"
+msgstr[1] "me ētahi atu e {n}"
+
+#: src/android.rs:228
+msgid "cancelled: what was downloaded is kept, and carries on from there next time"
+msgstr "kua whakakorea: kei te mau tonu ngā mea kua tikiakehia, ā, ka haere tonu mai i reira ā tērā wā"
+
+#: src/android.rs:279
+msgid "couldn't download {name}: {why}"
+msgstr "kāore i taea te tikiake i a {name}: {why}"
+
+#: src/android.rs:351
+msgid "couldn't get the list of downloads: {e}"
+msgstr "kāore i taea te tiki i te rārangi o ngā tikiakenga: {e}"
+
+#: src/android.rs:464
+#: src/android.rs:484
+msgid "couldn't unpack {file}: {e}"
+msgstr "kāore i taea te wetewete i te kōnae {file}: {e}"
+
+#: src/android.rs:632
+msgid "it gave no reason"
+msgstr "kāore i homai he take"
+
+#: src/android.rs:622
+msgid "it isn't made for this kind of processor"
+msgstr "kāore i hangaia mō tēnei momo pūtukatuka"
+
+#: src/android.rs:624
+msgid "it needs a newer Android than Android 13"
+msgstr "me whai putanga Android hou ake i te Android 13"
+
+#: src/android.rs:243
+msgid "nowhere to download it from"
+msgstr "kāore he wāhi e taea ai te tikiake mai"
+
+#: src/android.rs:738
+msgid "only one Android game can run at a time: close {title} first"
+msgstr "kotahi anake te kēmu Android ka taea te tākaro i te wā kotahi: katia a {title} i te tuatahi"
+
+#: src/android.rs:594
+msgid "the computer couldn't be set up for Android games ({left}): see Output"
+msgstr "kāore i taea te whakarite i te rorohiko mō ngā kēmu Android ({left}): tirohia te Huaputa"
+
+#: src/android.rs:590
+msgid "the computer wasn't allowed to be set up for Android games"
+msgstr "kāore i whakaaetia te whakarite i te rorohiko mō ngā kēmu Android"
+
+#: src/android.rs:630
+msgid "the file is damaged, or isn't an Android game"
+msgstr "kua pakaru te kōnae, ehara rānei i te kēmu Android"
+
+#: src/android.rs:142
+msgid "the list of downloads has no {name} for this Pogue"
+msgstr "kāore a {name} mō tēnei Pogue i te rārangi o ngā tikiakenga"
+
+#: src/android.rs:618
+msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
+msgstr "nā tētahi atu te haina o te putanga kua tāutahia: wetetāutahia i te tuatahi (ka mukua hoki ōna tiakinga)"
+
+#: src/android.rs:345
+msgid "there isn't enough room in {folder}: Android games need {size} free to set up"
+msgstr "kāore i te rawaka te wāhi wātea i te kōpaki {folder}: me wātea te {size} hei whakarite i ngā kēmu Android"
+
+#: src/android.rs:628
+msgid "there isn't enough room on the disk"
+msgstr "kāore i te rawaka te wāhi wātea i te kōpae mārō"
+
+#: src/android.rs:947
+msgid "this computer has to be set up for Android games first: open Pogue and start it from there"
+msgstr "me whakarite tēnei rorohiko mō ngā kēmu Android i te tuatahi: huakina a Pogue, ka whakarewa ai i te kēmu i reira"
+
+#: src/android.rs:626
+msgid "this file is only a part of the game: use its .xapk, .apks or .apkm"
+msgstr "he wāhanga noa iho tēnei kōnae o te kēmu: whakamahia tōna kōnae .xapk, .apks, .apkm rānei"
+
+#: src/android.rs:870
+msgid "{titles} is installed."
+msgid_plural "{titles} are installed."
+msgstr[0] "Kua tāutahia a {titles}."
+msgstr[1] "Kua tāutahia a {titles}."
+
+#: src/ui/android.rs:124
+msgid "{title} can't start: {why}."
+msgstr "Kāore e taea a {title} te whakarewa: {why}."
+
+#: src/android.rs:262
+msgid "{url}: not the right file (its SHA-256 doesn't match)"
+msgstr "{url}: ehara i te kōnae tika (kāore tōna SHA-256 e ōrite)"
+
+#: src/ui/android.rs:235
+msgid "Start in a window instead of full screen. In full screen, move the mouse to the top of the screen for the game's title bar."
+msgstr "Ka tīmata ki tētahi matapihi, kaua ki te mata katoa. I te mata katoa, nekehia te kiore ki runga rawa o te mata kia kitea ai te pae taitara o te kēmu."
+
+#: src/android.rs:477
+msgid "Looking for Android games installed before"
+msgstr "E rapu ana i ngā kēmu Android i tāutahia i mua"
+
+#: src/android.rs:681
+msgid "it crashed"
+msgstr "i hinga te kēmu"
+
+#: src/ui/mod.rs:1446
+msgid "{title} stopped: {e}."
+msgstr "Kua mutu a {title}: {e}."
+
+#: src/android.rs:668
+msgid "it crashed because what Android games run on is incomplete: Pogue's next update puts that right, or Check for updates in Settings does it now"
+msgstr "i hinga te kēmu nā te mea kei te ngaro tētahi wāhanga o te pūnaha o ngā kēmu Android: mā te whakahoutanga e whai ake nei a Pogue e whakatika tēnei, mā “Rapua he whakahoutanga” rānei i ngā Tautuhinga e whakatika ināianei tonu"
+
+msgid "Removing the old wine-pogue"
+msgstr "E tango ana i te wine-pogue tawhito"
+
+msgid "Use the downloaded wine-pogue instead"
+msgstr "Whakamahia kē te wine-pogue kua tikiakehia"
+
+msgid "Your own wine-pogue folder is in use ({folder}): Pogue never updates it."
+msgstr "Kei te whakamahia tō ake kōpaki wine-pogue ({folder}): kāore rawa a Pogue e whakahou i a ia."
+
+msgid "wine-{tag} has nothing Pogue can download"
+msgstr "kāore he mea i a wine-{tag} hei tikiake mā Pogue"
+
+msgid "The wine-pogue folder {folder} can't be used. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
+msgstr "Kāore e taea te whakamahi i te kōpaki wine-pogue {folder}. Kia hoki ai koe ki te wine-pogue ka tikiakehia e Pogue, huakina ngā Tautuhinga, te wāhanga Whakahoutanga."
+
+msgid "{e}. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
+msgstr "{e}. Kia hoki ai koe ki te wine-pogue ka tikiakehia e Pogue, huakina ngā Tautuhinga, te wāhanga Whakahoutanga."
+
+msgid "Couldn't save the options: {e}"
+msgstr "Kāore i taea te tiaki i ngā kōwhiringa: {e}"

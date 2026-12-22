@@ -12,13 +12,19 @@ pub const APP_ID: &str = "pogue";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// The package types Pogue opens, with their file patterns. Package files are zip archives.
-pub const MIME_TYPES: [(&str, &str, &str); 5] = [
+pub const MIME_TYPES: [(&str, &str, &str); 9] = [
     ("application/vnd.ms-appx", "*.appx", "UWP app package"),
     ("application/x-msix", "*.msix", "MSIX app package"),
     ("application/x-appxbundle", "*.appxbundle", "UWP app bundle"),
     ("application/x-msixbundle", "*.msixbundle", "MSIX app bundle"),
     ("application/x-pogue-bundle", "*.pogue", "Pogue game bundle"),
+    (APK_MIME, "*.apk", "Android game or app"),
+    ("application/x-xapk", "*.xapk", "Android game bundle"),
+    ("application/x-apks", "*.apks", "Android game bundle"),
+    ("application/x-apkm", "*.apkm", "Android game bundle"),
 ];
+/// Offered for .apk files, but not made the desktop's default for them: other programs open those too.
+const APK_MIME: &str = "application/vnd.android.package-archive";
 
 /// The Windows program types the desktop opens with wine-pogue when it's the desktop's Wine (as Wine's own wine.desktop).
 pub const WINE_MIME_TYPES: [&str; 7] = [
@@ -236,8 +242,8 @@ pub fn write_menu_entry(exe: &Path) -> Result<(), String> {
     let mimes: Vec<&str> = MIME_TYPES.iter().map(|m| m.0).collect();
     let entry = format!(
         "[Desktop Entry]\nType=Application\nName=Pogue\nGenericName=Game Launcher\n\
-         Comment=Install and play Windows games and apps with wine-pogue: Microsoft Store and UWP, Windows 8, Windows Phone, Silverlight, Windows 3.x and DOS\n\
-         Exec={} %U\nIcon={}\nTerminal=false\nCategories=Game;\nKeywords=pogue;uwp;appx;msix;xap;wine;xbox;store;windows;phone;silverlight;dos;retro;\n\
+         Comment=Install and play Windows games and apps with wine-pogue: Microsoft Store and UWP, Windows 8, Windows Phone, Silverlight, Windows 3.x, DOS and Android\n\
+         Exec={} %U\nIcon={}\nTerminal=false\nCategories=Game;\nKeywords=pogue;uwp;appx;msix;xap;wine;xbox;store;windows;phone;silverlight;dos;retro;android;apk;\n\
          MimeType={};x-scheme-handler/pogue;\nStartupWMClass={APP_ID}\nStartupNotify=true\n",
         util::desktop_quote(&exe.to_string_lossy()),
         icon_file().display(),
@@ -245,7 +251,8 @@ pub fn write_menu_entry(exe: &Path) -> Result<(), String> {
     );
     changed |= util::write_if_changed(&desktop_file(), entry.as_bytes()).map_err(|e| e.to_string())?;
     let mut xml = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<mime-info xmlns=\"http://www.freedesktop.org/standards/shared-mime-info\">\n");
-    for (t, glob, comment) in MIME_TYPES {
+    // (the desktop knows .apk files itself)
+    for (t, glob, comment) in MIME_TYPES.into_iter().filter(|m| m.0 != APK_MIME) {
         xml += &format!("  <mime-type type=\"{t}\">\n    <comment>{comment}</comment>\n    <sub-class-of type=\"application/zip\"/>\n    \
                          <glob pattern=\"{glob}\" weight=\"60\"/>\n    <icon name=\"{APP_ID}\"/>\n  </mime-type>\n");
     }
@@ -257,7 +264,7 @@ pub fn write_menu_entry(exe: &Path) -> Result<(), String> {
     }
     let desktop = format!("{APP_ID}.desktop");
     // and pogue:// links (a game's link: pogue://run/<its id>)
-    let entries: Vec<(String, String)> = mimes.iter().copied().chain(["x-scheme-handler/pogue"]).map(|m| (m.to_string(), desktop.clone())).collect();
+    let entries: Vec<(String, String)> = mimes.iter().copied().filter(|m| *m != APK_MIME).chain(["x-scheme-handler/pogue"]).map(|m| (m.to_string(), desktop.clone())).collect();
     set_default_entries(&entries, None);
     Ok(())
 }

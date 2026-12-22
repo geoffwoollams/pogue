@@ -1044,6 +1044,9 @@ impl Gui {
     pub(super) fn remove_other_dialog(&mut self, ui: &mut egui::Ui, app: &App, delete_prefix: &mut bool) -> Outcome {
         let title = self.title_of(app);
         let Some(g) = app.other.as_ref() else { return Outcome::Close };
+        if g.source == Source::Android {
+            return self.android_remove_dialog(ui, app);
+        }
         if g.source != Source::Windows {
             ui.heading(t!("Uninstall {title}?", title));
             ui.label(t!("{title} belongs to {launcher}: it's uninstalled there, and leaves this library by itself once it is.", title, launcher = crate::i18n::tr(g.source.label())));
