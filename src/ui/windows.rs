@@ -1041,14 +1041,14 @@ impl Gui {
 
     /// Removing a game that isn't a UWP app: a Windows game set up here is taken out of the library (its prefix too, if
     /// asked); a launcher's game is uninstalled by its launcher.
-    pub(super) fn remove_other_dialog(&mut self, ui: &mut egui::Ui, app: &App, delete_prefix: &mut bool) -> Outcome {
+    pub(super) fn remove_other_dialog(&mut self, ui: &mut egui::Ui, app: &App, delete_prefix: &mut bool, installed: &mut bool) -> Outcome {
         let title = self.title_of(app);
         let Some(g) = app.other.as_ref() else { return Outcome::Close };
         if g.source == Source::Android {
             return self.android_remove_dialog(ui, app);
         }
         if let Some(c) = crate::consoles::Console::of(g.source) {
-            return self.console_remove_dialog(ui, c, app, delete_prefix);
+            return self.console_remove_dialog(ui, c, app, delete_prefix, installed);
         }
         if g.source != Source::Windows {
             ui.heading(t!("Uninstall {title}?", title));

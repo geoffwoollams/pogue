@@ -93,7 +93,7 @@ fn same_file(a: &Path, b: &Path) -> bool {
 }
 
 /// A file in `dir` by a name a .cue gave, whatever its case (cue files were mostly made on Windows).
-fn find_in(dir: &Path, name: &str) -> Option<PathBuf> {
+pub fn find_in(dir: &Path, name: &str) -> Option<PathBuf> {
     let name = name.replace('\\', "/");
     let name = name.rsplit('/').next().unwrap_or(&name);
     let exact = dir.join(name);
@@ -101,6 +101,13 @@ fn find_in(dir: &Path, name: &str) -> Option<PathBuf> {
         return Some(exact);
     }
     std::fs::read_dir(dir).ok()?.flatten().map(|e| e.path()).find(|p| p.file_name().map(|n| n.to_string_lossy().eq_ignore_ascii_case(name)).unwrap_or(false))
+}
+
+/// The file a .cue's line names: FILE "name with spaces.bin" BINARY
+pub fn cue_file(line: &str) -> Option<String> {
+    let (_, rest) = line.trim().split_once(char::is_whitespace).filter(|(w, _)| w.eq_ignore_ascii_case("FILE"))?;
+    let rest = rest.trim();
+    Some(if let Some(q) = rest.strip_prefix('"') { q.split('"').next().unwrap_or("") } else { rest.rsplit_once(' ').map(|r| r.0).unwrap_or(rest) }.to_string())
 }
 
 /// The first data track a .cue names, in a file that's there.
@@ -112,10 +119,7 @@ pub fn parse_cue(text: &str, dir: &Path) -> Option<Track> {
         let (word, rest) = line.split_once(char::is_whitespace).unwrap_or((line, ""));
         match word.to_ascii_uppercase().as_str() {
             "FILE" => {
-                // FILE "name with spaces.bin" BINARY
-                let rest = rest.trim();
-                let name = if let Some(q) = rest.strip_prefix('"') { q.split('"').next().unwrap_or("") } else { rest.rsplit_once(' ').map(|r| r.0).unwrap_or(rest) };
-                file = find_in(dir, name);
+                file = find_in(dir, &cue_file(line).unwrap_or_default());
                 mode = None;
             }
             "TRACK" => {

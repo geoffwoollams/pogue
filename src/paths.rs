@@ -33,6 +33,12 @@ pub fn gui_config() -> PathBuf {
 pub fn gui_cache() -> PathBuf {
     cache_home().join("pogue")
 }
+/// The player's Downloads folder, whatever the desktop calls it.
+pub fn downloads() -> PathBuf {
+    let dirs = std::fs::read_to_string(config_home().join("user-dirs.dirs")).unwrap_or_default();
+    let named = dirs.lines().find_map(|l| Some(l.trim().strip_prefix("XDG_DOWNLOAD_DIR=")?.trim_matches('"').replace("$HOME", &home().to_string_lossy())));
+    named.map(PathBuf::from).filter(|p| p.is_absolute() && *p != home()).unwrap_or_else(|| home().join("Downloads"))
+}
 pub fn installed_exe() -> PathBuf {
     gui_data().join("bin").join("pogue")
 }

@@ -396,3 +396,48 @@ One convention, the one Māori software (MS, G) uses:
 | fixes (patches that mend a game's faults) | whakatikanga | — | own: regular -nga noun of TA "whakatika" to correct, fix (TA has no whakatikanga entry; it lists whakatika itself as a noun, solution, correction, which as a heading would read as a command). **[check]** |
 | widescreen | mata whānui | — | own: mata (screen, in the table) + TA "whānui" broad, wide; no attested term found. **[check]** |
 | stopped responding (a game) | kāore ... e whakautu ana | — | TA "whakautu" to answer, respond: is not responding. **[check]** |
+| memory card | kāri pūmahara | — | already in the file ("ngā kāri pūmahara", USB drives and memory cards); own compound, kāri + pūmahara (TTW). **[check]** |
+| slot (for a memory card) | kapiti | haenga | TA "kapiti" (noun) slot; its example is a card put into one. |
+| motion sensors | paerongo nekehanga | pūoko nekehanga | own compound: TA "paerongo" sensor + TA "nekehanga" movement. **[check]** |
+| frame rate limit | tepe mokatere tāpare | tepenga | TA "tepe" boundary, limit + the glossary's mokatere tāpare. **[check]** |
+| at the most, maximum | mōrahi | — | TA "mōrahi" maximum, upper limit. |
+| accuracy (of the drawing) | tika o te tuhi | — | own: TA "tika" be correct, accurate; TA has no entry for accuracy. **[check]** |
+| Normal / High / Full (accuracy) | Paerewa / Tino tika / Tika katoa | — | own: standard (glossary) / very accurate / wholly accurate. Not māori (TA: normal, ordinary), which on its own reads as the people or language. **[check]** |
+| Safe / Fast / Fastest | Haumaru / Tere / Tere rawa atu | marutau (safe) | TA "haumaru" safe, risk-free; "rawa atu" for the superlative, as "tere rawa" is "too fast" in the file. |
+| smooth | maene | — | TA "maene" be smooth; as in the file. |
+| soft / softer (textures) | ngāwari / ngāwari ake | — | TA "ngāwari" soft; as the file's soft scanlines. |
+| Drawn (textures that look drawn) | he mea tuhi | — | own: tuhi is the file's verb for drawing. **[check]** |
+| steady 3D | 3D pūmau | — | own: TA "pūmau" fixed, constant; noun stability. **[check]** |
+| wobble (of the 3D) | ngāueue | hūkokikoki, tītaka | TA "ngāueue" to shake, tremble. Not wiri, which is the controller's vibration. |
+| whole (deinterlaced) pictures | whakaahua tōpū | whakaahua katoa | own: TA "tōpū" combined, merged, united (the two half pictures made one); as in the file's "tau tōpū" (whole number). Label and tooltip alike; "whakaahua katoa" as a label reads as "all pictures". **[check]** |
+| flicker | kōpura | kapokapo | TA "kōpura" (verb) to flash, flicker, twinkle; used as a verb, as the noun is a seed kūmara. TA's "kapokapo" is to twinkle, and as a noun clutching, grabbing. **[check]** |
+| blur | pūrehurehu | tārekoreko | TA "pūrehurehu" be hazy, blurred. |
+| shape (of the picture, the screen) | āhuahanga | āhua, hanga | TA "āhuahanga" (noun) shape; āhua is "appearance" in the file. |
+| stretch / stretched | kūmea / kua kūmea | — | TA "kume" pull, stretch; passive kūmea, with a macron. |
+| torn (pictures) | haehae | tīhae | as in the file for screen tearing ("kāore he haehae"); TA "haehae" to cut up, tear; (noun) slashing, tearing. For screen tearing: **[check]** |
+| leave out (pictures) | tīpoka (tīpokahia) | peke | TA "tīpoka" skip over, pass by, omit. peke stays for skipping a step. |
+| late (appear late) | tōmuri | tūreiti | TA "tōmuri" be late. |
+| stereo | tīwharawhara | — | TA "tīwharawhara" stereo. |
+| surround sound | oro karapoti | — | own: oro (sound) + TA "karapoti" surround, encircle. **[check]** |
+| see-through | pūataata | — | TA "pūataata" transparent. |
+| light (drawn in a game) | tūrama | mārama | TA "tūrama" (noun) light, lighting; Mārama is the light theme. |
+| true colours | tae tūturu | — | own: tae (in the file) + tūturu real, as "aratau tūturu". **[check]** |
+| dotted (shades) | tongitongi | — | TA "tongitongi" to be speckled; be grainy (of an image). |
+| 3D scenes | wāhanga 3D | kāpeka | own: the 3D parts; TA "kāpeka" is a scene of a play. **[check]** |
+| films | kiriata | — | TA "kiriata" film, movie. |
+| the console's own software (system software) | te pūmanawa ake o te {console} | pūmanawa pūnaha | own: "the console's own software". A console is a thing, so "te {console}". **[check]** |
+| BIOS | te BIOS o tētahi PlayStation 2; BIOS PlayStation 2 | — | kept. |
+| circle / cross (buttons) | porohita / rīpeka | porowhita | TA "porohita" circle; TA "rīpeka" cross. As button names: **[check]** |
+| laptop | rorohiko pōnaho | — | TA "rorohiko pōnaho" laptop computer. |
+| saves power | penapena hiko | — | own: TA "penapena" save up, husband + hiko. **[check]** |
+| Downloads folder | kōpaki Tikiakenga | kōpaki Tikiake | own: the glossary's noun; the name in a Māori desktop was not verified. **[check]** |
+| progress (in a game) | kauneke | ahunga whakamua | TA "kauneke" to progress, develop. As a noun for progress in a game: **[check]** |
+| extra content | ihirangi tāpiri | tāpiringa | own: ihirangi (TTW) + tāpiri; wider than tāpiringa (DLC). **[check]** |
+| installed data | raraunga kua tāutahia | — | own, from the file's words. |
+| licence file | kōnae raihana | — | TA "raihana" licence; raihana is in the file. |
+| copy-protected | kua āraia te tārua | — | own: copying is blocked; the file's āraia (block). **[check]** |
+| key (that decrypts a disc) | kī | — | as the file's "kī rēhita", "kī hua". |
+| the console's shop | te toa o te pūrere kēmu | — | TA "toa" (loan, noun) shop, store. |
+| testers | kaiwhakamātau | — | own: kai- + whakamātau (test), as "tukunga whakamātau". **[check]** |
+| a fifth faster | ka piki mā te 20% te tere | — | a figure, as TA has no entry for haurima (fifth). |
+| Europe / Japan | Ūropi / Hapani | Iuropi / Tiapani | TA. |

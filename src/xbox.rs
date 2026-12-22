@@ -3,7 +3,7 @@
 //!
 //! `downloads_xbox.txt` in xbox-pogue's repository lists the program. Its patches come with it, and it takes the ones
 //! a player puts into `data/patches/` too.
-use crate::consoles::{last_line, title_key, Console, Known, Options, Part, Runner, RUNTIME};
+use crate::consoles::{error_code, last_line, title_key, Console, Known, Options, Part, Runner, RUNTIME};
 use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -27,7 +27,7 @@ impl Runner for XboxPogue {
         "POGUE_TEST_XBOX_LIST"
     }
     fn parts(&self) -> &'static [Part] {
-        const PARTS: [Part; 1] = [Part { name: RUNTIME, size: 4_000_000, into: "runtime", only: None, optional: false }];
+        const PARTS: [Part; 1] = [Part { name: RUNTIME, size: 4_000_000, into: "runtime", only: None, optional: false, given: None }];
         &PARTS
     }
     fn may_not_be_out(&self) -> bool {
@@ -103,13 +103,6 @@ impl Runner for XboxPogue {
                 name == id || name.strip_prefix(&id).is_some_and(|v| v.starts_with('.'))
             }).map(|f| f.path()).collect()
     }
-}
-
-/// The code of the error in what it printed: {"error": {"code": ..., "message": ...}}, among whatever else was said.
-fn error_code(said: &str) -> Option<String> {
-    let at = said.rmatch_indices("\"error\"").find_map(|(i, _)| said[..i].rfind('{'))?;
-    let json: serde_json::Value = serde_json::Deserializer::from_str(&said[at..]).into_iter().next()?.ok()?;
-    Some(json["error"]["code"].as_str()?.to_string())
 }
 
 #[cfg(test)]

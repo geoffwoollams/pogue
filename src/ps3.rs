@@ -1,0 +1,405 @@
+//! PlayStation 3 games (folders, disc images and packages), run by ps3-pogue. What the PlayStations have in common is in
+//! playstation.rs, what is the same for every console in consoles.rs.
+//!
+//! `downloads_ps3.txt` lists the program and `firmware`, the console's own software, which comes from Sony's server and
+//! nowhere else.
+//!
+//! The settings made for each game and the game patches (RPCS3's) come from the addresses in `LIVE` while the list has no
+//! `settings` or `patches`: they change too often there for a checksum, so they are fetched again once a week. An entry in
+//! the list takes the place of an address, without a new Pogue: an archive with `settings.json` (the answer of that address
+//! as it is), or with `patch.yml`. Either way the last good copy stays when a newer one can't be got.
+use crate::consoles::{chosen, detect, progress_line, read_json, write_json, Choice, Console, Known, Options, Part, Runner, When, OFF, ON, RUNTIME};
+use crate::jobs::Ctx;
+use crate::playstation::{self as ps, RUMBLE, SHOW_FPS};
+use crate::{github, util};
+use serde::Deserialize;
+use sha2::Digest;
+use std::collections::BTreeMap;
+use std::ffi::OsString;
+use std::path::{Path, PathBuf};
+
+pub struct Ps3Pogue;
+
+/// The settings made for each game and the game patches, as the list and fetched.json call them.
+const ADVICE: &str = "settings";
+const PATCHES: &str = "patches";
+
+const CHOICES: &[Choice] = &[
+    Choice { set: "resolution", name: n!("Resolution"), about: ps::RESOLUTION,
+             values: &[("auto", n!("Automatic")), ("1", "1x (720p)"), ("1.5", "1.5x (1080p)"), ("2", "2x (1440p)"), ("3", "3x (2160p)"), ("4", "4x (2880p)")], when: When::Always },
+    Choice { set: "frame_limit", name: n!("Frame rate limit"), about: n!("Pictures a second at the most. Some games run too fast without the console's own limit."),
+             values: &[("auto", n!("As the game")), ("30", "30"), ("60", "60"), ("off", n!("None"))], when: When::Always },
+    Choice { set: "shaders", name: n!("New graphics"), about: n!("What happens the first time something is drawn: it appears a moment late, or the game stops for a moment."),
+             values: &[("background", n!("Appear late")), ("wait", n!("Stop the game"))], when: When::Always },
+    Choice { set: "processor", name: n!("Processor"), about: n!("The faster ones help some games on a slow processor, and break others."),
+             values: &[("safe", n!("Safe")), ("fast", n!("Fast")), ("fastest", n!("Fastest"))], when: When::Always },
+    Choice { set: "smooth_edges", name: n!("Smooth edges"), about: n!("Off is faster on a slow graphics card."), values: ON, when: When::Always },
+    Choice { set: "screen", name: n!("Picture"), about: n!("How the picture is fitted to the screen"), values: &[("smooth", n!("Smooth")), ("sharp", n!("Sharp"))], when: When::Always },
+    Choice { set: "sound", name: n!("Sound"), about: n!("What the game is told is connected"), values: &[("stereo", n!("Stereo")), ("surround", n!("Surround"))], when: When::Always },
+    SHOW_FPS,
+    RUMBLE,
+    Choice { set: "motion", name: n!("Motion sensors"), about: n!("The controller's, if it has any"), values: ON, when: When::Always },
+    Choice { set: "vsync", name: n!("No torn pictures"), about: n!("Waits for the display. The game answers a little later."), values: OFF, when: When::More },
+    Choice { set: "frame_skip", name: n!("Leave pictures out"), about: n!("When the graphics card is too slow for all of them"), values: OFF, when: When::More },
+    Choice { set: "picture_shape", name: n!("Stretch the picture"), about: n!("Fills the screen, whatever its shape"), values: &[("game", ""), ("stretch", "")], when: When::More },
+];
+/// The languages the console has that Pogue has too.
+const LANGUAGES: [(&str, &str); 11] = [("zh-CN", "zh"), ("fr", "fr"), ("ru", "ru"), ("es", "es"), ("pt-BR", "pt-BR"), ("de", "de"), ("ja", "ja"), ("ko", "ko"), ("it", "it"), ("pl", "pl"), ("tr", "tr")];
+
+impl Runner for Ps3Pogue {
+    fn program(&self) -> &'static str {
+        "ps3-pogue"
+    }
+    fn data_var(&self) -> &'static str {
+        "PS3_POGUE_DATA"
+    }
+    fn list_url(&self) -> &'static str {
+        "https://raw.githubusercontent.com/geoffwoollams/ps3-pogue/master/downloads_ps3.txt"
+    }
+    fn list_var(&self) -> &'static str {
+        "POGUE_TEST_PS3_LIST"
+    }
+    fn parts(&self) -> &'static [Part] {
+        const PARTS: [Part; 4] = [
+            Part { name: RUNTIME, size: 20_000_000, into: "runtime", only: None, optional: false, given: None },
+            Part { name: "firmware", size: 206_000_000, into: "", only: None, optional: false, given: Some("firmware") },
+            Part { name: ADVICE, size: 40_000, into: "recommended", only: None, optional: true, given: None },
+            Part { name: PATCHES, size: 700_000, into: "data/patches", only: None, optional: true, given: None },
+        ];
+        &PARTS
+    }
+    fn may_not_be_out(&self) -> bool {
+        true
+    }
+    fn why(&self, said: &str) -> String {
+        ps::why(Console::Ps3, said)
+    }
+    fn keep(&self, all: &mut BTreeMap<String, Known>, k: Known) -> String {
+        let id = ps::key(&k);
+        all.insert(id.clone(), k);
+        id
+    }
+    fn settings(&self, o: &Options) -> Vec<String> {
+        chosen(CHOICES, o)
+    }
+    fn choices(&self) -> &'static [Choice] {
+        CHOICES
+    }
+    fn for_every_game(&self, s: &crate::settings::Settings) -> Vec<String> {
+        let mut all = ps::graphics_card(s);
+        if s.playstation_circle {
+            all.push("confirm_button=circle".into());
+        }
+        // (Pogue's language may not be the desktop's)
+        let now = crate::i18n::current().code;
+        all.extend(LANGUAGES.iter().find(|l| l.0 == now).map(|l| format!("language={}", l.1)));
+        all
+    }
+    fn players(&self) -> u8 {
+        7
+    }
+    /// (closing took over 10 seconds on a busy computer, and a save may still be written)
+    fn stop_wait(&self) -> std::time::Duration {
+        std::time::Duration::from_secs(30)
+    }
+    fn patches_of(&self, k: &Known) -> Option<Vec<OsString>> {
+        Some(vec![k.path.clone().into()])
+    }
+    fn names_folders(&self, k: &Known) -> bool {
+        k.title_id.len() == 9 && ps::names_folders(k)
+    }
+    fn saves(&self, data: &Path, k: &Known) -> Vec<PathBuf> {
+        starting_with(&data.join("rpcs3/dev_hdd0/home/00000001/savedata"), &k.title_id)
+    }
+    fn installed(&self, data: &Path, k: &Known) -> Vec<PathBuf> {
+        starting_with(&data.join("rpcs3/dev_hdd0/game"), &k.title_id)
+    }
+    fn leftovers(&self, data: &Path, k: &Known) -> Vec<PathBuf> {
+        vec![data.join("cache/rpcs3/cache").join(&k.title_id)]
+    }
+
+    /// The console's own software, given by the player: a newer one than Sony's server had.
+    fn take(&self, ctx: &Ctx, c: Console, place: &Path) -> Option<Result<String, String>> {
+        (detect::look(place) == detect::Seen::Firmware).then(|| {
+            ctx.step(t!("Installing the {console}'s own software", console = c.name()));
+            c.ask_with_progress::<serde_json::Value>(ctx, c.command().arg("firmware").arg(place).arg("--progress"))
+                .map(|v| t!("The {console}'s own software is installed ({version})", console = c.name(), version = v["version"].as_str().unwrap_or("?")))
+        })
+    }
+
+    fn prepare(&self, ctx: &Ctx, c: Console, k: Known) -> Result<Option<Known>, String> {
+        let mut k = match (k.kind.as_str(), k.key.as_str()) {
+            (_, "missing") => return Err(ps::no_key().into()),
+            (_, "invalid") => return Err(ps::bad_key().into()),
+            ("package", _) => match install(ctx, c, &k.path)? {
+                Some(k) => k,
+                None => return Ok(None),
+            },
+            _ if k.playable == Some(false) => return Err(t!("its files are damaged or incomplete").into()),
+            _ => k,
+        };
+        // (in the player's language, when the game has it)
+        let code = crate::i18n::current().code;
+        if let Some(n) = [code, code.split('-').next().unwrap_or(code)].iter().find_map(|l| k.names.get(*l)).filter(|n| !n.trim().is_empty()) {
+            k.name = n.clone();
+        }
+        Ok(Some(k))
+    }
+
+    fn after_adding(&self, _: &Ctx, _: Console, _: &[PathBuf]) -> Option<String> {
+        Some(t!("A PlayStation 3 game's first start takes a few minutes, and later ones seconds.").into())
+    }
+
+    fn refresh(&self, c: Console, now: bool) -> Result<(), String> {
+        // (each one, whatever happens to the other; not one that came from the list)
+        let listed = crate::downloads::Installed::load(c.dir()).parts;
+        LIVE.iter().map(|l| if !listed.contains_key(l.what) && (now || is_due(c, l.what)) { get_and_note(c, l) } else { Ok(()) })
+            .collect::<Vec<_>>().into_iter().collect()
+    }
+
+    fn start_with(&self, c: Console, k: &Known, o: &Options) -> Result<Vec<OsString>, String> {
+        let mut a: Vec<OsString> = vec!["--wait-text".into(), t!("Getting the game ready. The first time takes a few minutes.").into(), "--progress".into()];
+        if let Some(text) = advice_for(c, k).filter(|_| !o.no_advice) {
+            let file = c.dir().join("recommended.yml");
+            // (without it a game may draw wrongly, and still starts)
+            if util::write_atomic(&file, text.as_bytes()).is_ok() {
+                a.extend(["--recommended".into(), file.into()]);
+            }
+        }
+        Ok(a)
+    }
+
+    fn played(&self, c: Console, id: &str, said: &str) {
+        // (it was closed before it was ready, when the last thing said about that isn't its end)
+        if said.lines().filter_map(progress_line).last().is_some_and(|p| p.is_none()) {
+            let mut all: BTreeMap<String, String> = read_json(&ready_file(c));
+            all.insert(id.to_string(), made_ready(c, id));
+            let _ = write_json(&ready_file(c), &all);
+        }
+    }
+
+    fn notes(&self, c: Console, id: &str, _: &Known) -> Vec<String> {
+        first_start(c, id).into_iter().collect()
+    }
+}
+
+/// The folders in `dir` whose name starts with a game's number: it has one for each of its saves.
+fn starting_with(dir: &Path, id: &str) -> Vec<PathBuf> {
+    std::fs::read_dir(dir).into_iter().flatten().flatten().filter(|f| f.file_type().is_ok_and(|t| t.is_dir()))
+        .filter(|f| f.file_name().to_string_lossy().starts_with(id)).map(|f| f.path()).collect()
+}
+
+/// Install a package. None: it was an update or extra content for a game, not a game.
+fn install(ctx: &Ctx, c: Console, file: &Path) -> Result<Option<Known>, String> {
+    #[derive(Deserialize, Default)]
+    #[serde(default)]
+    struct Done {
+        installed: Vec<One>,
+    }
+    #[derive(Deserialize, Default)]
+    #[serde(default)]
+    struct One {
+        category: String,
+        path: PathBuf,
+    }
+    ctx.step(t!("Installing {name}", name = file.file_name().unwrap_or_default().to_string_lossy()));
+    let mut cmd = c.command();
+    cmd.arg("install").arg(file).arg("--progress");
+    let done: Done = c.ask_with_progress(ctx, &mut cmd)?;
+    ctx.progress(None);
+    // ("GD" is data for a game that is elsewhere, on its disc)
+    let Some(game) = done.installed.into_iter().find(|i| i.category != "GD") else { return Ok(None) };
+    Ok(c.info(&game.path).unwrap_or_default().into_iter().find(|k| k.playable != Some(false)))
+}
+
+// ------------------------------------------------------------------------------------------------------- the first start
+
+/// The games that were made ready for this computer, and by which ps3-pogue: another one does it again.
+fn ready_file(c: Console) -> PathBuf {
+    c.dir().join("ready.json")
+}
+
+/// What a game is made ready with: another version, or other patches in the game's program, do it again.
+fn made_ready(c: Console, id: &str) -> String {
+    let o = Options::load(c, id);
+    let patches: String = o.patches.iter().map(|p| format!("|{p}{:?}", o.patch_values.get(p).into_iter().flatten().collect::<Vec<_>>())).collect();
+    c.version().unwrap_or_default() + &patches
+}
+
+/// What to say about a game that isn't ready yet: its next start takes minutes.
+pub fn first_start(c: Console, id: &str) -> Option<String> {
+    let all: BTreeMap<String, String> = read_json(&ready_file(c));
+    match all.get(id) {
+        None => Some(t!("The first start takes a few minutes: the game is made ready for this computer. Later starts take seconds.").into()),
+        Some(v) if *v != made_ready(c, id) => Some(t!("The next start may take a few minutes again: what the game runs with has changed.").into()),
+        _ => None,
+    }
+}
+
+// --------------------------------------------------------------------------------------- settings and patches
+
+/// What comes from an address that changes, until the list has it.
+struct Live {
+    what: &'static str,
+    /// Names another address or a file, for testing.
+    var: &'static str,
+    url: &'static str,
+    /// What the offline installer's copy of it is called, for when there is no internet.
+    left: &'static str,
+    get: fn(Console, &Live) -> Result<(), String>,
+    failed: &'static str,
+}
+const LIVE: [Live; 2] = [
+    Live { what: ADVICE, var: "POGUE_TEST_PS3_SETTINGS", url: "https://api.rpcs3.net/config/?api=v1", left: "live-settings.json", get: get_advice,
+           failed: n!("The settings made for each game can't be downloaded at the moment") },
+    Live { what: PATCHES, var: "POGUE_TEST_PS3_PATCHES", url: "https://rpcs3.net/compatibility?patch&api=v1&v=1.2", left: "live-patches.json", get: get_patches,
+           failed: n!("The game patches can't be downloaded at the moment") },
+];
+const WEEK: u64 = 7 * 24 * 3600;
+/// Not tried again sooner after it failed.
+const REST: u64 = 3 * 24 * 3600;
+/// The most that is taken of either.
+const MOST: u64 = 64 << 20;
+
+/// When each was got, and last tried.
+#[derive(serde::Serialize, Deserialize, Default, Clone, Copy)]
+struct Got {
+    at: u64,
+    tried: u64,
+}
+
+fn got_file(c: Console) -> PathBuf {
+    c.dir().join("fetched.json")
+}
+
+fn is_due(c: Console, what: &str) -> bool {
+    let g = read_json::<BTreeMap<String, Got>>(&got_file(c)).get(what).copied().unwrap_or_default();
+    // (a clock that was wrong doesn't stop it for ever)
+    let now = util::now();
+    now.abs_diff(g.at) > WEEK && now.abs_diff(g.tried) > REST
+}
+
+fn get_and_note(c: Console, l: &Live) -> Result<(), String> {
+    let r = (l.get)(c, l);
+    let mut all: BTreeMap<String, Got> = read_json(&got_file(c));
+    let g = all.entry(l.what.to_string()).or_default();
+    g.tried = util::now();
+    if r.is_ok() {
+        g.at = g.tried;
+    }
+    let _ = write_json(&got_file(c), &all);
+    r.map_err(|e| {
+        // (the player is told what, and a report's log why)
+        eprintln!("{}: {e}", l.what);
+        crate::i18n::tr(l.failed).to_string()
+    })
+}
+
+/// When the settings made for each game were last got.
+pub fn advice_from() -> Option<u64> {
+    read_json::<BTreeMap<String, Got>>(&got_file(Console::Ps3)).get(ADVICE).map(|g| g.at).filter(|t| *t > 0)
+}
+
+/// `more`: added to the address.
+fn answer<T: serde::de::DeserializeOwned>(l: &Live, more: &str) -> Result<T, String> {
+    let url = format!("{}{more}", l.url);
+    let at = std::env::var(l.var).ok().filter(|v| !v.is_empty());
+    let text = match &at {
+        Some(p) if !p.contains("://") => std::fs::read_to_string(p).map_err(|e| format!("{p}: {e}")),
+        _ => github::fetch_text_up_to(at.as_deref().unwrap_or(&url), MOST),
+    }.or_else(|e| std::fs::read_to_string(Console::Ps3.cache().join(l.left)).map_err(|_| e))?;
+    serde_json::from_str(&text).map_err(|e| format!("{url}: {e}")) // not translated: only the address and the error
+}
+
+#[derive(Deserialize, serde::Serialize, Default)]
+#[serde(default)]
+struct Advice {
+    return_code: i32,
+    games: BTreeMap<String, One>,
+}
+#[derive(Deserialize, serde::Serialize, Default)]
+#[serde(default)]
+struct One {
+    config: String,
+}
+
+fn advice_file(c: Console) -> PathBuf {
+    c.dir().join("recommended/settings.json")
+}
+
+fn get_advice(c: Console, l: &Live) -> Result<(), String> {
+    let a: Advice = answer(l, "")?;
+    if a.return_code != 0 || a.games.is_empty() {
+        return Err(format!("return code {}", a.return_code)); // not translated: for a report's log
+    }
+    write_json(&advice_file(c), &a)
+}
+
+/// The settings made for a game. Ones that name a place on this computer, or something besides how the console works, aren't
+/// taken: they come from elsewhere.
+fn advice_for(c: Console, k: &Known) -> Option<String> {
+    let text = read_json::<Advice>(&advice_file(c)).games.remove(&k.title_id)?.config;
+    is_harmless(&text).then_some(text)
+}
+
+fn is_harmless(text: &str) -> bool {
+    const PARTS: [&str; 5] = ["Core:", "Video:", "Audio:", "Input/Output:", "VFS:"];
+    !text.trim().is_empty() && text.len() < 100_000
+        && text.lines().filter(|l| !l.trim().is_empty()).all(|l| PARTS.contains(&l.trim_end()) || (l.starts_with(' ') && !l.contains(['/', '\\', '$', '&', '*']) || l.trim() == "RSX FIFO Fetch Accuracy: Ordered & Atomic"))
+}
+
+/// Whether there are settings made for a game.
+pub fn has_advice(k: &Known) -> bool {
+    advice_for(Console::Ps3, k).is_some()
+}
+
+fn get_patches(c: Console, l: &Live) -> Result<(), String> {
+    #[derive(Deserialize, Default)]
+    #[serde(default)]
+    struct Patches {
+        return_code: i32,
+        sha256: String,
+        patch: String,
+    }
+    let sum = |text: &[u8]| sha2::Sha256::digest(text).iter().map(|b| format!("{b:02x}")).collect::<String>();
+    let file = c.data().join("patches/patch.yml");
+    // (told which one is here, the server only sends a newer one)
+    let here = std::fs::read(&file).ok().map(|t| sum(&t));
+    let p: Patches = answer(l, &here.as_ref().map(|h| format!("&sha256={h}")).unwrap_or_default())?;
+    if here.is_some_and(|h| p.return_code == 1 || p.sha256.eq_ignore_ascii_case(&h)) {
+        return Ok(());
+    }
+    let sum = sum(p.patch.as_bytes());
+    if p.return_code != 0 || p.patch.is_empty() || !p.sha256.eq_ignore_ascii_case(&sum) {
+        return Err(format!("return code {}, or not what its checksum says", p.return_code)); // not translated: for a report's log
+    }
+    std::fs::create_dir_all(file.parent().unwrap_or(&file)).and_then(|_| util::write_atomic(&file, p.patch.as_bytes())).map_err(|e| format!("{}: {e}", file.display()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn settings_from_elsewhere() {
+        assert!(is_harmless("Video:\n  Read Color Buffers: true\n  Vulkan:\n    Asynchronous Texture Streaming: true"));
+        assert!(is_harmless("Core:\n  Libraries Control:\n    - libvdec.sprx:lle\nInput/Output:\n  Keyboard: Basic\n  Camera: Qt"));
+        assert!(is_harmless("Core:\n  RSX FIFO Fetch Accuracy: Ordered & Atomic"));
+        for bad in ["", "Net:\n  Internet enabled: Connected", "VFS:\n  Enable /host_root/: true", "Video: {}", "Core:\n  X: $(EmulatorDir)", "Core:\n\tX: ../.."] {
+            assert!(!is_harmless(bad), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn a_games_files_on_the_hard_disk() {
+        let d = std::env::temp_dir().join(format!("pogue-ps3-files-{}", std::process::id()));
+        for f in ["home/00000001/savedata/BCUS98362PROFILE", "home/00000001/savedata/BCUS98363", "game/BCUS98362", "game/BCUS98362DATA", "game/NPUA80001"] {
+            std::fs::create_dir_all(d.join("rpcs3/dev_hdd0").join(f)).unwrap();
+        }
+        let k = Known { title_id: "BCUS98362".into(), ..Default::default() };
+        assert!(Ps3Pogue.names_folders(&k) && !Ps3Pogue.names_folders(&Known { title_id: "BCUS9836".into(), ..Default::default() }));
+        assert_eq!(Ps3Pogue.saves(&d, &k), [d.join("rpcs3/dev_hdd0/home/00000001/savedata/BCUS98362PROFILE")]);
+        assert_eq!(Ps3Pogue.installed(&d, &k).len(), 2);
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+}

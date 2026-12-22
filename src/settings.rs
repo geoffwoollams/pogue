@@ -38,6 +38,10 @@ pub enum GameFilter {
     Xbox360,
     /// The original Xbox's.
     Xbox,
+    /// The first PlayStation's.
+    Psx,
+    Ps2,
+    Ps3,
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Default, Debug)]
@@ -129,6 +133,10 @@ pub struct Settings {
     pub mc_skin: Option<PathBuf>,
     /// The skin's arms (WINE_UWP_MC_SKIN_MODEL).
     pub mc_skin_model: crate::skin::Model,
+    /// PlayStation games run on the graphics card that saves power, on a computer with two.
+    pub playstation_saves_power: bool,
+    /// The PlayStation 3: circle confirms, as on Japanese consoles.
+    pub playstation_circle: bool,
     /// Parental controls: the Xbox Live privileges switched off (Privilege keys), taken away in every game.
     pub denied: Vec<String>,
     /// Update to pre-releases of wine-pogue and Pogue too.
@@ -276,6 +284,8 @@ impl Default for Settings {
             gamerpic: None,
             mc_skin: None,
             mc_skin_model: Default::default(),
+            playstation_saves_power: false,
+            playstation_circle: false,
             denied: Vec::new(),
             prereleases: false,
             location: None,
@@ -349,7 +359,7 @@ impl State {
 
 impl GameFilter {
     /// The filter menu's choices: the filter, its name, and what it shows.
-    pub const CHOICES: [(GameFilter, &'static str, &'static str); 8] = [
+    pub const CHOICES: [(GameFilter, &'static str, &'static str); 11] = [
         (GameFilter::All, n!("All"), n!("Every game in the library")),
         (GameFilter::Uwp, n!("UWP"), n!("Store apps and games (UWP)")),
         (GameFilter::Bit16, n!("16-bit"), n!("Windows 3.x and DOS games")),
@@ -357,6 +367,9 @@ impl GameFilter {
         (GameFilter::Android, n!("Android"), n!("Android games set up in Pogue")),
         (GameFilter::Xbox, n!("Xbox"), n!("Original Xbox games set up in Pogue")),
         (GameFilter::Xbox360, n!("Xbox 360"), n!("Xbox 360 games set up in Pogue")),
+        (GameFilter::Psx, "PlayStation", n!("Games of the first PlayStation set up in Pogue")),
+        (GameFilter::Ps2, "PlayStation 2", n!("PlayStation 2 games set up in Pogue")),
+        (GameFilter::Ps3, "PlayStation 3", n!("PlayStation 3 games set up in Pogue")),
         (GameFilter::External, n!("External"), n!("Other launchers' games: Steam, Lutris, Heroic and Bottles")),
     ];
 
@@ -373,6 +386,9 @@ impl GameFilter {
             GameFilter::Android => other.is_some_and(|g| g.source == crate::others::Source::Android),
             GameFilter::Xbox => other.is_some_and(|g| g.source == crate::others::Source::Xbox),
             GameFilter::Xbox360 => other.is_some_and(|g| g.source == crate::others::Source::Xbox360),
+            GameFilter::Psx => other.is_some_and(|g| g.source == crate::others::Source::Psx),
+            GameFilter::Ps2 => other.is_some_and(|g| g.source == crate::others::Source::Ps2),
+            GameFilter::Ps3 => other.is_some_and(|g| g.source == crate::others::Source::Ps3),
             GameFilter::Win32 => other.is_some_and(|g| g.is_windows()) && !matches!(kind, Some(GameKind::Win3x | GameKind::Dos)),
             GameFilter::External => other.is_some() && !own,
         }

@@ -39,6 +39,9 @@ pub enum Dialog {
     AndroidFirst { files: Vec<PathBuf>, size: u64 },
     /// The first games of a console: what is downloaded for them (`size` bytes).
     ConsoleFirst { console: crate::consoles::Console, places: Vec<PathBuf>, size: u64 },
+    /// PlayStation 2 games need a BIOS from the player: asked for, and then this game (by its id) starts. `looked`: what
+    /// the look in the Downloads folder said ("" for nothing).
+    Bios { play: Option<String>, looked: std::sync::Arc<std::sync::Mutex<Option<String>>> },
     /// The system changes Android games need once, before the password is asked for; then these are installed, or this
     /// game (by its id) starts.
     AndroidAllow { needs: Vec<String>, files: Vec<PathBuf>, play: Option<String> },
@@ -60,7 +63,7 @@ pub enum Dialog {
     /// A .pogue bundle's games, to add: each ticked or not, with the name it gets.
     ImportBundle { path: PathBuf, manifest: crate::bundle::Manifest, rows: Vec<(bool, String)>, launcher: bool },
     /// Removing a game that isn't a UWP app: a Windows game set up here, or a launcher's game.
-    RemoveOther { app: App, delete_prefix: bool },
+    RemoveOther { app: App, delete_prefix: bool, installed: bool },
     /// Sending games (by id) to another Pogue: with their saves, or only their saves; to which (its fingerprint).
     NetSend { ids: Vec<String>, saves: bool, saves_only: bool, peer: Option<String> },
 }
@@ -81,7 +84,7 @@ pub fn export_appx(app: &App) -> Dialog {
 
 pub fn uninstall(gui: &Gui, app: &App) -> Dialog {
     if !app.is_uwp() {
-        return Dialog::RemoveOther { app: app.clone(), delete_prefix: false };
+        return Dialog::RemoveOther { app: app.clone(), delete_prefix: false, installed: false };
     }
     // the game's own prefix: one the GUI made for an ISO install, or the Lutris-style one its files are in
     let created = gui.state.created_prefixes.get(&app.name).cloned()
@@ -97,12 +100,13 @@ pub(super) enum Outcome {
 }
 
 /// The settings window's sections: icon and name.
-pub const SECTIONS: [(&str, &str); 6] = [
+pub const SECTIONS: [(&str, &str); 7] = [
     ("⚙", n!("General")),
     ("👤", n!("Player profile")),
     ("⟳", n!("Updates")),
     ("🔗", n!("Files and links")),
     ("📡", n!("Network")),
+    ("🎮", "PlayStation"),
     ("ℹ", n!("About")),
 ];
 
@@ -314,9 +318,9 @@ impl Gui {
                 modal(ctx, "tuneos", 520.0, |ui| self.tune_os_dialog(ui, &id))
             }
             Dialog::WinPick { found, choice } => modal(ctx, "winpick", 540.0, |ui| self.win_pick_dialog(ui, found, choice)),
-            Dialog::RemoveOther { app, delete_prefix } => {
+            Dialog::RemoveOther { app, delete_prefix, installed } => {
                 let app = app.clone();
-                modal(ctx, "removeother", 500.0, |ui| self.remove_other_dialog(ui, &app, delete_prefix))
+                modal(ctx, "removeother", 500.0, |ui| self.remove_other_dialog(ui, &app, delete_prefix, installed))
             }
             Dialog::AddVersionChoice => {
                 modal(ctx, "addver", 420.0, |ui| {
@@ -410,6 +414,7 @@ impl Gui {
             }
             Dialog::AndroidFirst { files, size } => modal(ctx, "androidfirst", 500.0, |ui| self.android_first_dialog(ui, files, *size)),
             Dialog::ConsoleFirst { console, places, size } => modal(ctx, "consolefirst", 480.0, |ui| self.console_first_dialog(ui, *console, places, *size)),
+            Dialog::Bios { play, looked } => modal(ctx, "bios", 480.0, |ui| self.bios_dialog(ui, play, looked)),
             Dialog::AndroidAllow { needs, files, play } => modal(ctx, "androidallow", 480.0, |ui| self.android_allow_dialog(ui, needs, files, play)),
             Dialog::ConfirmRemoveSelf => modal(ctx, "rmself", 440.0, |ui| {
                 ui.heading(t!("Remove Pogue from this computer?"));
@@ -905,6 +910,7 @@ impl Gui {
                     2 => self.update_settings(ui),
                     3 => self.file_types_settings(ui),
                     4 => self.network_settings(ui),
+                    5 => self.playstation_settings(ui),
                     _ => self.about_settings(ui),
                 }
             }));

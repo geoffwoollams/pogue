@@ -240,6 +240,10 @@ impl Gui {
         let mut copied = None;
         let console = super::consoles::console_of(app);
         let console_size = console.zip(app.other.as_ref()).and_then(|(c, g)| self.console_size(c, g.native_id()));
+        let facts = console.zip(app.other.as_ref()).map(|(c, g)| self.console_facts(c, g.native_id())).unwrap_or_default();
+        for note in &facts.0 {
+            ui.dim(note.as_str());
+        }
         egui::Grid::new("facts").num_columns(2).spacing([12.0, 4.0]).min_row_height(18.0).show(ui, |ui| {
             let row = |ui: &mut egui::Ui, k: &str, v: String| {
                 ui.label(RichText::new(k).color(super::theme::dim(ui)));
@@ -265,6 +269,9 @@ impl Gui {
                     row(ui, t!("Package"), g.native_id().to_string());
                 } else if console.is_some() {
                     row(ui, t!("Install size"), console_size.map(util::human_size).unwrap_or_else(|| "?".into()));
+                    if let Some(size) = facts.1 {
+                        row(ui, t!("Installed data"), util::human_size(size));
+                    }
                 } else {
                     row(ui, t!("Install size"), if app.source.as_ref().map(|s| s.exists()).unwrap_or(false) { install.map(util::human_size).unwrap_or_else(|| t!("counting…").into()) } else { "?".into() });
                 }

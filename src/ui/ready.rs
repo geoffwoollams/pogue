@@ -17,6 +17,9 @@ const TILE: f32 = 116.0;
 /// The card at its widest, with room for a tile more when there is another kind of game.
 pub(super) const CARD: f32 = Kind::ALL.len() as f32 * 144.0;
 const RING: f32 = 27.0;
+/// The same where only one fits beside another: lower, so that all of them fit below each other.
+const LOW_TILE: f32 = 44.0;
+const LOW_RING: f32 = 17.0;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub(super) enum Kind {
@@ -25,11 +28,13 @@ pub(super) enum Kind {
     Modern,
     /// Both the original's and the Xbox 360's.
     Xbox,
+    /// All three's.
+    PlayStation,
     Android,
 }
 
 impl Kind {
-    const ALL: [Kind; 5] = [Kind::Windows, Kind::Retro, Kind::Modern, Kind::Xbox, Kind::Android];
+    const ALL: [Kind; 6] = [Kind::Windows, Kind::Retro, Kind::Modern, Kind::Xbox, Kind::PlayStation, Kind::Android];
 
     fn name(self) -> &'static str {
         match self {
@@ -37,6 +42,7 @@ impl Kind {
             Kind::Retro => t!("Retro games"),
             Kind::Modern => t!("Modern games"),
             Kind::Xbox => t!("Xbox games"),
+            Kind::PlayStation => t!("PlayStation games"),
             Kind::Android => t!("Android games"),
         }
     }
@@ -48,6 +54,7 @@ impl Kind {
             Kind::Retro => 40.0,
             Kind::Modern => 640.0,
             Kind::Xbox => 13.0,
+            Kind::PlayStation => 240.0,
             Kind::Android => 570.0,
         }
     }
@@ -56,6 +63,7 @@ impl Kind {
     fn consoles(self) -> &'static [Console] {
         match self {
             Kind::Xbox => &[Console::Xbox360, Console::Xbox],
+            Kind::PlayStation => &[Console::Psx, Console::Ps2, Console::Ps3],
             _ => &[],
         }
     }
@@ -67,6 +75,8 @@ enum Now {
     /// How far (None: not known yet) and what is being done.
     Busy(Option<f32>, String),
     Done,
+    /// All is here but a file only the player can bring, and which.
+    Needs(String),
     Failed(String),
     /// This computer can't run them, and why.
     Never(String),
@@ -92,6 +102,8 @@ pub(super) struct Ready {
     android: Option<usize>,
     /// Why Android games can't run here, looked up once.
     no_android: Option<Option<String>>,
+    /// Whether a BIOS is here for the PlayStation 2, and when that was looked at.
+    bios: Option<(bool, f64)>,
 }
 
 impl Gui {
@@ -176,9 +188,10 @@ impl Gui {
         if let Ok(show) = std::env::var("POGUE_TEST_READY") {
             let busy = |p: f32| Now::Busy(Some(p), String::new());
             return Kind::ALL.into_iter().zip(match show.as_str() {
-                "done" => [Now::Done, Now::Done, Now::Done, Now::Done, Now::Never(String::new())],
-                "failed" => [Now::Done, Now::Done, Now::Failed(String::new()), Now::Done, Now::Failed(String::new())],
-                _ => [Now::Done, Now::Busy(None, String::new()), Now::Waiting, Now::Done, busy(0.42)],
+                "done" => [Now::Done, Now::Done, Now::Done, Now::Done, Now::Done, Now::Never(String::new())],
+                "bios" => [Now::Done, Now::Done, Now::Done, Now::Done, Now::Needs(needs_bios()), Now::Done],
+                "failed" => [Now::Done, Now::Done, Now::Failed(String::new()), Now::Done, Now::Needs(needs_bios()), Now::Failed(String::new())],
+                _ => [Now::Done, Now::Busy(None, String::new()), Now::Waiting, Now::Done, busy(0.63), busy(0.42)],
             }).collect();
         }
         let no_android = self.no_android();
@@ -188,6 +201,7 @@ impl Gui {
             Some((JobState::Failed(e), _)) => Now::Failed(e.clone()),
             _ => Now::Waiting,
         };
+        let no_bios = Console::Ps2.installed() && !self.has_bios();
         let setup = self.job(self.ready.setup);
         let part = |p: setup::Part| match setup {
             _ if self.setup_done() => Now::Done,
@@ -206,18 +220,27 @@ impl Gui {
             *far = far.or(self.ready.modern);
         }
         let windows = of(self.job(self.runtime_job.as_ref().map(|(id, _)| *id)), self.rt.installed());
-        let consoles = |k: Kind| together(k.consoles().iter().filter(|c| !c.runner().may_not_be_out() || c.installed() || self.ready.consoles[**c as usize].is_some())
-            .map(|c| of(self.job(self.ready.consoles[*c as usize]), c.installed())).collect());
-        let all = vec![
+        let there = |c: &Console| !c.runner().may_not_be_out() || c.installed() || self.ready.consoles[*c as usize].is_some();
+        let consoles = |k: Kind| together(k.consoles().iter().filter(|c| there(c))
+            .map(|c| (c.runner().parts().iter().map(|p| p.size as f32).sum(), of(self.job(self.ready.consoles[*c as usize]), c.installed()))).collect());
+        let mut playstation = consoles(Kind::PlayStation);
+        if playstation == Now::Done && no_bios {
+            playstation = Now::Needs(needs_bios());
+        }
+        // (nothing is shown for consoles whose games can't be played yet)
+        let some = |k: Kind| k.consoles().is_empty() || k.consoles().iter().any(there);
+        let mut all = vec![
             (Kind::Windows, windows),
             (Kind::Retro, part(setup::Part::Retro)),
             (Kind::Modern, modern.clone()),
             (Kind::Xbox, consoles(Kind::Xbox)),
+            (Kind::PlayStation, playstation),
             (Kind::Android, match no_android {
                 Some(why) if !android::installed() => Now::Never(why),
                 _ => of(self.job(self.ready.android), android::installed()),
             }),
         ];
+        all.retain(|(k, _)| some(*k));
         if let Now::Busy(far, _) = modern {
             self.ready.modern = far;
         }
@@ -237,7 +260,9 @@ impl Gui {
         let now = ui.input(|i| i.time);
         let busy = all.iter().any(|(_, n)| matches!(n, Now::Waiting | Now::Busy(..)));
         let failed = all.iter().any(|(_, n)| matches!(n, Now::Failed(_)));
-        if !busy && !failed {
+        // (what is missing is said once: the card then stays until it is closed)
+        let needs = all.iter().any(|(_, n)| matches!(n, Now::Needs(_)));
+        if !busy && !failed && !needs {
             let since = *self.ready.done_at.get_or_insert(now);
             if now - since > STAY {
                 self.ready.showing = false;
@@ -285,8 +310,8 @@ impl Gui {
                     });
                 });
             });
-            if busy || failed {
-                let about = if busy { t!("You can play and add games meanwhile. This is done once.") } else { t!("Pogue also tries again the next time it starts.") };
+            if busy || failed || needs {
+                let about = if needs && !busy && !failed { t!("PlayStation 2 games also need a file from you, their BIOS: choose PlayStation games below to add it.") } else if busy { t!("You can play and add games meanwhile. This is done once.") } else { t!("Pogue also tries again the next time it starts.") };
                 ui.add(egui::Label::new(RichText::new(about).color(text.gamma_multiply(0.8))).wrap().selectable(false));
             }
             ui.add_space(8.0);
@@ -319,15 +344,20 @@ impl Gui {
         let columns = columns(((ui.available_width() + gap) / (TILE * 0.86 + gap)) as usize, all.len());
         let width = (ui.available_width() - gap * (columns - 1) as f32) / columns as f32;
         ui.spacing_mut().item_spacing = Vec2::new(gap, gap);
-        let mut output = None;
+        let (mut output, mut ask) = (None, false);
         for row in all.chunks(columns) {
             ui.horizontal(|ui| {
                 for (k, n) in row {
-                    if tile(ui, *k, n, width, text).clicked() {
+                    if tile(ui, *k, n, width, columns == 1, text).clicked() {
                         output = match k {
                             Kind::Windows => self.runtime_job.as_ref().map(|(id, _)| *id),
                             Kind::Retro | Kind::Modern => self.ready.setup,
-                            Kind::Xbox => {
+                            // (asked for once nothing is left to download)
+                            Kind::PlayStation if matches!(n, Now::Needs(_)) => {
+                                ask = true;
+                                None
+                            }
+                            Kind::Xbox | Kind::PlayStation => {
                                 let jobs = || k.consoles().iter().filter_map(|c| self.ready.consoles[*c as usize]);
                                 // (the one that has something to say)
                                 jobs().find(|id| self.job(Some(*id)).is_some_and(|j| !matches!(j.state, JobState::Done(_)))).or(jobs().last())
@@ -338,9 +368,21 @@ impl Gui {
                 }
             });
         }
+        if ask {
+            self.ask_bios(None);
+        }
         if output.is_some() && self.job(output).is_some() {
             self.output_job = output;
         }
+    }
+
+    /// (looked at once a second: the card is drawn far more often)
+    fn has_bios(&mut self) -> bool {
+        let now = self.ctx.input(|i| i.time);
+        if self.ready.bios.is_none_or(|(_, at)| now - at > 1.0) {
+            self.ready.bios = Some((!crate::ps2::all_bios().is_empty(), now));
+        }
+        self.ready.bios.is_some_and(|b| b.0)
     }
 
     /// Whether the first setup has gone through for this wine-pogue version.
@@ -354,13 +396,18 @@ fn columns(room: usize, all: usize) -> usize {
     all.div_ceil(all.div_ceil(room.clamp(1, all)))
 }
 
-/// What is going on with several that share a tile.
-fn together(parts: Vec<Now>) -> Now {
-    let far = parts.iter().map(|n| match n {
+fn needs_bios() -> String {
+    t!("PlayStation 2 games need the BIOS of a PlayStation 2. Click to add yours.").into()
+}
+
+/// What is going on with several that share a tile, each with how much it is to download.
+fn together(parts: Vec<(f32, Now)>) -> Now {
+    let far = parts.iter().map(|(size, n)| size * match n {
         Now::Done => 1.0,
         Now::Busy(p, _) => p.unwrap_or(0.0),
         _ => 0.0,
-    }).sum::<f32>() / parts.len().max(1) as f32;
+    }).sum::<f32>() / parts.iter().map(|p| p.0).sum::<f32>().max(1.0);
+    let parts: Vec<Now> = parts.into_iter().map(|p| p.1).collect();
     let busy = parts.iter().find(|n| matches!(n, Now::Busy(..)));
     match busy {
         Some(Now::Busy(p, step)) => Now::Busy(p.map(|_| far).or((far > 0.0).then_some(far)), step.clone()),
@@ -378,7 +425,7 @@ fn whole(all: &[(Kind, Now)]) -> f32 {
         }
         of += k.weight();
         got += k.weight() * match n {
-            Now::Done => 1.0,
+            Now::Done | Now::Needs(_) => 1.0,
             Now::Busy(p, _) => p.unwrap_or(0.0),
             _ => 0.0,
         };
@@ -387,30 +434,34 @@ fn whole(all: &[(Kind, Now)]) -> f32 {
 }
 
 /// One kind of game: its picture in a ring that fills, its name, and what is going on.
-fn tile(ui: &mut egui::Ui, kind: Kind, now: &Now, width: f32, text: Color32) -> egui::Response {
-    let (rect, r) = ui.allocate_exact_size(egui::vec2(width, TILE), egui::Sense::click());
+/// `low`: beside each other instead of below.
+fn tile(ui: &mut egui::Ui, kind: Kind, now: &Now, width: f32, low: bool, text: Color32) -> egui::Response {
+    let (rect, r) = ui.allocate_exact_size(egui::vec2(width, if low { LOW_TILE } else { TILE }), egui::Sense::click());
     let p = ui.painter_at(rect);
     let strength = if matches!(now, Now::Waiting | Now::Never(_)) { 0.5 } else { 1.0 };
     p.rect_filled(rect, 10.0, text.gamma_multiply(if r.hovered() { 0.14 } else { 0.07 }));
-    let c = egui::pos2(rect.center().x, rect.top() + 12.0 + RING);
+    let size = if low { LOW_RING } else { RING };
+    let c = if low { egui::pos2(rect.left() + 6.0 + size, rect.center().y) } else { egui::pos2(rect.center().x, rect.top() + 12.0 + size) };
     let colour = match now {
         Now::Done => theme::ok(ui),
         Now::Failed(_) => theme::red(ui),
+        Now::Needs(_) => theme::warn(ui),
         _ => theme::accent(ui),
     };
     // (full once it is done, filling the last of the way rather than jumping there)
-    let far = match now { Now::Done => Some(1.0), Now::Busy(p, _) => *p, Now::Failed(_) => Some(1.0), _ => Some(0.0) };
+    let far = match now { Now::Done => Some(1.0), Now::Busy(p, _) => *p, Now::Failed(_) | Now::Needs(_) => Some(1.0), _ => Some(0.0) };
     let shown = far.map(|f| ui.ctx().animate_value_with_time(ui.id().with(("ready", kind.name())), f, 0.4));
-    ring(ui, c, RING, 4.0, shown, colour);
-    picture(&p, kind, c, text.gamma_multiply(strength));
+    ring(ui, c, size, if low { 3.0 } else { 4.0 }, shown, colour);
+    picture(&p, kind, c, size / RING, text.gamma_multiply(strength));
     if *now == Now::Done {
-        let b = c + egui::vec2(RING * 0.75, RING * 0.75);
-        p.circle_filled(b, 9.0, colour);
+        let (b, k) = (c + Vec2::splat(size * 0.75), if low { 0.7 } else { 1.0 });
+        p.circle_filled(b, 9.0 * k, colour);
         let dark = if ui.visuals().dark_mode { Color32::from_gray(20) } else { Color32::WHITE };
-        p.line(vec![b + egui::vec2(-4.0, 0.0), b + egui::vec2(-1.0, 3.2), b + egui::vec2(4.2, -3.2)], Stroke::new(2.0, dark));
+        p.line([(-4.0, 0.0), (-1.0, 3.2), (4.2, -3.2)].map(|(x, y)| b + k * egui::vec2(x, y)).to_vec(), Stroke::new(2.0 * k, dark));
     }
     let line = |y: f32, s: &str, size: f32, color: Color32, family: egui::FontFamily| {
-        let room = width - 8.0;
+        let left = if low { 2.0 * size + 20.0 } else { 4.0 };
+        let room = width - left - 4.0;
         let fit = |size: f32| {
             let mut job = egui::text::LayoutJob::simple_singleline(s.to_string(), egui::FontId::new(size, family.clone()), color);
             job.wrap = egui::text::TextWrapping::truncate_at_width(room);
@@ -419,21 +470,22 @@ fn tile(ui: &mut egui::Ui, kind: Kind, now: &Now, width: f32, text: Color32) -> 
         // a long name in some languages: smaller first, cut only if that isn't enough
         let whole = ui.fonts(|f| f.layout_no_wrap(s.to_string(), egui::FontId::new(size, family.clone()), color)).size().x;
         let g = fit((size * (room / whole).min(1.0)).max(10.0).min(size));
-        p.galley(egui::pos2(rect.center().x - g.size().x / 2.0, rect.top() + y), g, color);
+        p.galley(egui::pos2(if low { rect.left() + left } else { rect.center().x - g.size().x / 2.0 }, rect.top() + y), g, color);
     };
     let status = match now {
         Now::Waiting => t!("Waiting").to_string(),
         Now::Busy(Some(f), _) => format!("{}%", (f * 100.0) as u32),
         Now::Busy(None, _) => t!("Working…").to_string(),
         Now::Done => t!("Ready").to_string(),
+        Now::Needs(_) => t!("Needs a file from you").to_string(),
         Now::Failed(_) => t!("Not downloaded").to_string(),
         Now::Never(_) => t!("Not on this computer").to_string(),
     };
-    line(76.0, kind.name(), 13.5, text.gamma_multiply(strength.max(0.75)), super::fonts::title_family());
-    line(95.0, &status, 12.0, text.gamma_multiply(0.75), egui::FontFamily::Proportional);
+    line(if low { 6.0 } else { 76.0 }, kind.name(), 13.5, text.gamma_multiply(strength.max(0.75)), super::fonts::title_family());
+    line(if low { 24.0 } else { 95.0 }, &status, 12.0, text.gamma_multiply(0.75), egui::FontFamily::Proportional);
     let hover = match now {
         Now::Busy(_, step) => step.as_str(),
-        Now::Failed(why) | Now::Never(why) => why.as_str(),
+        Now::Failed(why) | Now::Never(why) | Now::Needs(why) => why.as_str(),
         _ => "",
     };
     if hover.is_empty() { r } else { r.on_hover_text(hover) }
@@ -462,11 +514,11 @@ fn ring(ui: &egui::Ui, c: Pos2, radius: f32, thick: f32, far: Option<f32>, colou
     p.add(egui::Shape::line((0..=steps).map(at).collect(), Stroke::new(thick, colour)));
 }
 
-/// What stands for each kind of game, about 24 points across.
-fn picture(p: &egui::Painter, kind: Kind, c: Pos2, colour: Color32) {
-    let at = |x: f32, y: f32| c + egui::vec2(x, y);
-    let block = |x0: f32, y0: f32, x1: f32, y1: f32, round: f32| { p.rect_filled(Rect::from_min_max(at(x0, y0), at(x1, y1)), round, colour); };
-    let line = |a: Pos2, b: Pos2, w: f32| { p.line_segment([a, b], Stroke::new(w, colour)); };
+/// What stands for each kind of game, about 24 points across (times `k`).
+fn picture(p: &egui::Painter, kind: Kind, c: Pos2, k: f32, colour: Color32) {
+    let at = |x: f32, y: f32| c + k * egui::vec2(x, y);
+    let block = |x0: f32, y0: f32, x1: f32, y1: f32, round: f32| { p.rect_filled(Rect::from_min_max(at(x0, y0), at(x1, y1)), round * k, colour); };
+    let line = |a: Pos2, b: Pos2, w: f32| { p.line_segment([a, b], Stroke::new(w * k, colour)); };
     let clear = |r: Rect, round: f32| { p.rect_filled(r, round, Color32::from_black_alpha(120)); };
     match kind {
         // four panes
@@ -482,18 +534,27 @@ fn picture(p: &egui::Painter, kind: Kind, c: Pos2, colour: Color32) {
         // a gamepad
         Kind::Modern => {
             block(-12.0, -6.0, 12.0, 4.0, 5.0);
-            p.circle_filled(at(-9.0, 4.0), 4.5, colour);
-            p.circle_filled(at(9.0, 4.0), 4.5, colour);
-            clear(Rect::from_center_size(at(-6.0, -1.0), egui::vec2(6.0, 2.0)), 0.0);
-            clear(Rect::from_center_size(at(-6.0, -1.0), egui::vec2(2.0, 6.0)), 0.0);
-            p.circle_filled(at(5.0, 0.5), 1.4, Color32::from_black_alpha(120));
-            p.circle_filled(at(8.0, -2.5), 1.4, Color32::from_black_alpha(120));
+            p.circle_filled(at(-9.0, 4.0), 4.5 * k, colour);
+            p.circle_filled(at(9.0, 4.0), 4.5 * k, colour);
+            clear(Rect::from_center_size(at(-6.0, -1.0), k * egui::vec2(6.0, 2.0)), 0.0);
+            clear(Rect::from_center_size(at(-6.0, -1.0), k * egui::vec2(2.0, 6.0)), 0.0);
+            p.circle_filled(at(5.0, 0.5), 1.4 * k, Color32::from_black_alpha(120));
+            p.circle_filled(at(8.0, -2.5), 1.4 * k, Color32::from_black_alpha(120));
         }
         // a disc
         Kind::Xbox => {
-            p.circle_filled(c, 11.0, colour);
-            p.circle_stroke(c, 6.0, Stroke::new(1.0, Color32::from_black_alpha(90)));
-            p.circle_filled(c, 3.0, Color32::from_black_alpha(140));
+            p.circle_filled(c, 11.0 * k, colour);
+            p.circle_stroke(c, 6.0 * k, Stroke::new(1.0_f32, Color32::from_black_alpha(90)));
+            p.circle_filled(c, 3.0 * k, Color32::from_black_alpha(140));
+        }
+        // the four shapes on its buttons
+        Kind::PlayStation => {
+            let w = Stroke::new(1.7 * k, colour);
+            p.add(egui::Shape::closed_line(vec![at(0.0, -13.0), at(4.2, -6.0), at(-4.2, -6.0)], w));
+            p.circle_stroke(at(9.5, 0.0), 3.7 * k, w);
+            line(at(-3.3, 6.0), at(3.3, 12.6), 1.7);
+            line(at(3.3, 6.0), at(-3.3, 12.6), 1.7);
+            p.rect_stroke(Rect::from_center_size(at(-9.5, 0.0), Vec2::splat(6.8 * k)), 0.0, w, egui::StrokeKind::Middle);
         }
         // a phone
         Kind::Android => {
@@ -510,15 +571,15 @@ mod tests {
 
     #[test]
     fn the_whole_goes_by_size() {
-        let of = |n: [Now; 5]| whole(&Kind::ALL.into_iter().zip(n).collect::<Vec<_>>());
+        let of = |n: [Now; 6]| whole(&Kind::ALL.into_iter().zip(n).collect::<Vec<_>>());
         let wait = || Now::Waiting;
-        assert_eq!(of([wait(), wait(), wait(), wait(), wait()]), 0.0);
-        assert_eq!(of([Now::Done, Now::Done, Now::Done, Now::Done, Now::Done]), 1.0);
+        assert_eq!(of([wait(), wait(), wait(), wait(), wait(), wait()]), 0.0);
+        assert_eq!(of([Now::Done, Now::Done, Now::Done, Now::Done, Now::Needs(String::new()), Now::Done]), 1.0);
         // what this computer can't run isn't waited for
-        assert_eq!(of([Now::Done, Now::Done, Now::Done, Now::Done, Now::Never(String::new())]), 1.0);
-        let small = of([wait(), wait(), wait(), Now::Done, wait()]);
-        let half = of([wait(), wait(), Now::Busy(Some(0.5), String::new()), wait(), wait()]);
-        assert!(small < 0.01 && half > 0.2 && half < 0.25);
+        assert_eq!(of([Now::Done, Now::Done, Now::Done, Now::Done, Now::Done, Now::Never(String::new())]), 1.0);
+        let small = of([wait(), wait(), wait(), Now::Done, wait(), wait()]);
+        let half = of([wait(), wait(), Now::Busy(Some(0.5), String::new()), wait(), wait(), wait()]);
+        assert!(small < 0.01 && half > 0.15 && half < 0.2);
     }
 
     #[test]
@@ -529,6 +590,9 @@ mod tests {
     #[test]
     fn two_consoles_in_one_tile() {
         let busy = |p: Option<f32>| Now::Busy(p, "x".into());
+        // (the far larger download counts for more)
+        assert_eq!(super::together(vec![(10.0, Now::Done), (90.0, busy(Some(0.5)))]), busy(Some(0.55)));
+        let together = |all: Vec<Now>| super::together(all.into_iter().map(|n| (50.0, n)).collect());
         assert_eq!(together(vec![Now::Done]), Now::Done);
         assert_eq!(together(vec![Now::Done, Now::Done]), Now::Done);
         assert_eq!(together(vec![Now::Done, busy(None)]), busy(Some(0.5)));

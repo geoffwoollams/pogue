@@ -1,6 +1,6 @@
 //! Games of the consoles, each played by a runner of its own: one program that shows only the game's window, downloaded
 //! ahead of time (ui/ready.rs). What is the same for all of them is here; what is a console's own is in its `Runner`
-//! (xbox360.rs, xbox.rs), and which console a file is for is told by consoles/detect.rs.
+//! (xbox360.rs, xbox.rs, psx.rs, ps2.rs, ps3.rs), and which console a file is for is told by consoles/detect.rs.
 //!
 //! What a runner needs is in a list in its repository (downloads.rs reads it): its `runtime`, the program itself,
 //! unpacked into `runtime/` in the console's folder, and for some more.
@@ -23,10 +23,6 @@ pub mod detect;
 pub const RUNTIME: &str = "runtime";
 /// Room for the downloads and what is unpacked from them.
 const ROOM: u64 = 200_000_000;
-/// What stops a game that doesn't close.
-const STOP_WAIT: Duration = Duration::from_secs(8);
-/// How many players a console has.
-pub const PLAYERS: u8 = 4;
 /// The keyboard among the controllers.
 pub const KEYBOARD: &str = "keyboard";
 
@@ -37,22 +33,32 @@ pub enum Console {
     Xbox360,
     /// The original one.
     Xbox,
+    /// The first PlayStation.
+    Psx,
+    Ps2,
+    Ps3,
 }
 
 impl Console {
-    pub const ALL: [Console; 2] = [Console::Xbox360, Console::Xbox];
+    pub const ALL: [Console; 5] = [Console::Xbox360, Console::Xbox, Console::Psx, Console::Ps2, Console::Ps3];
 
     /// Its name, the same in every language.
     pub fn name(self) -> &'static str {
         match self {
             Console::Xbox360 => "Xbox 360",
             Console::Xbox => "Xbox",
+            Console::Psx => "PlayStation",
+            Console::Ps2 => "PlayStation 2",
+            Console::Ps3 => "PlayStation 3",
         }
     }
     pub fn source(self) -> Source {
         match self {
             Console::Xbox360 => Source::Xbox360,
             Console::Xbox => Source::Xbox,
+            Console::Psx => Source::Psx,
+            Console::Ps2 => Source::Ps2,
+            Console::Ps3 => Source::Ps3,
         }
     }
     pub fn of(s: Source) -> Option<Console> {
@@ -62,6 +68,9 @@ impl Console {
         match self {
             Console::Xbox360 => &crate::xbox360::XeniaPogue,
             Console::Xbox => &crate::xbox::XboxPogue,
+            Console::Psx => &crate::psx::PsxPogue,
+            Console::Ps2 => &crate::ps2::Ps2Pogue,
+            Console::Ps3 => &crate::ps3::Ps3Pogue,
         }
     }
 }
@@ -88,16 +97,134 @@ pub trait Runner: Sync {
     fn keep(&self, all: &mut BTreeMap<String, Known>, k: Known) -> String;
     /// What the options change with `--set`.
     fn settings(&self, o: &Options) -> Vec<String>;
-    /// The names a game's options offer for its picture's size: 0 is automatic.
-    fn resolutions(&self) -> &'static [(u8, &'static str)];
+    /// The names a game's options offer for its picture's size: 0 is automatic. Empty when it is among the `choices`.
+    fn resolutions(&self) -> &'static [(u8, &'static str)] {
+        &[]
+    }
+    /// What else a game's options offer, in the order they are shown.
+    fn choices(&self) -> &'static [Choice] {
+        &[]
+    }
+    /// What Pogue's own settings change, for every game.
+    fn for_every_game(&self, _: &crate::settings::Settings) -> Vec<String> {
+        Vec::new()
+    }
+    /// How many players can be chosen.
+    fn players(&self) -> u8 {
+        4
+    }
+    /// `info` gives a game's picture.
+    fn has_icons(&self) -> bool {
+        true
+    }
     /// What `patches` is asked with, for a game that can have some.
     fn patches_of(&self, k: &Known) -> Option<Vec<std::ffi::OsString>>;
     /// A patch that isn't there any more keeps a game from starting: left out first.
     fn strict_patches(&self) -> bool {
         false
     }
+    /// How long a game may take to close before it is killed.
+    fn stop_wait(&self) -> Duration {
+        Duration::from_secs(8)
+    }
+    /// Some of its patches count by themselves.
+    fn has_fixes(&self) -> bool {
+        false
+    }
     /// The folders a game's saves are in, among the runner's own files.
     fn saves(&self, data: &Path, k: &Known) -> Vec<PathBuf>;
+    /// Whether what a game is called by there can name folders to delete.
+    fn names_folders(&self, k: &Known) -> bool {
+        k.title_id.len() == 8 && k.title_id.chars().all(|c| c.is_ascii_hexdigit())
+    }
+    /// What a game put on the console's hard disk besides its saves, and what is made again when it isn't there.
+    fn installed(&self, _data: &Path, _k: &Known) -> Vec<PathBuf> {
+        Vec::new()
+    }
+    fn leftovers(&self, _data: &Path, _k: &Known) -> Vec<PathBuf> {
+        Vec::new()
+    }
+    /// A place given to `add` that isn't a game but something the console needs: what to say once it was taken.
+    fn take(&self, _: &Ctx, _: Console, _place: &Path) -> Option<Result<String, String>> {
+        None
+    }
+    /// A game that was found, before it is kept: installed first, if it has to be. None: it isn't one of its own.
+    fn prepare(&self, _: &Ctx, _: Console, k: Known) -> Result<Option<Known>, String> {
+        Ok(Some(k))
+    }
+    /// After games from these places were added: what to say about what they need.
+    fn after_adding(&self, _: &Ctx, _: Console, _places: &[PathBuf]) -> Option<String> {
+        None
+    }
+    /// Get again what its makers change often, when it is old (or `now`). What is here stays when that can't be done.
+    fn refresh(&self, _: Console, _now: bool) -> Result<(), String> {
+        Ok(())
+    }
+    /// What a game is started with besides its options; an error keeps it from starting.
+    fn start_with(&self, _: Console, _: &Known, _: &Options) -> Result<Vec<std::ffi::OsString>, String> {
+        Ok(Vec::new())
+    }
+    /// A game was played, and wrote this.
+    fn played(&self, _: Console, _id: &str, _said: &str) {}
+    /// What the player should know about a game before it is started.
+    fn notes(&self, _: Console, _id: &str, _: &Known) -> Vec<String> {
+        Vec::new()
+    }
+}
+
+/// One of a game's options, as its runner's `--set` takes it.
+pub struct Choice {
+    pub set: &'static str,
+    /// Its name and what it does, to be translated.
+    pub name: &'static str,
+    pub about: &'static str,
+    /// The values and what they are called, the runner's own default first. `ON` and `OFF` are a box to tick.
+    pub values: &'static [(&'static str, &'static str)],
+    pub when: When,
+}
+
+pub const ON: &[(&str, &str)] = &[("on", ""), ("off", "")];
+pub const OFF: &[(&str, &str)] = &[("off", ""), ("on", "")];
+
+/// Which games have a choice.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum When {
+    Always,
+    /// Rarely wanted: folded away.
+    More,
+    /// Only European games.
+    Europe,
+    /// Those the runner says it does something in.
+    Offered,
+}
+
+impl Choice {
+    pub fn is_switch(&self) -> bool {
+        self.values[0].1.is_empty()
+    }
+    pub fn is_for(&self, k: &Known, offered: &[String]) -> bool {
+        match self.when {
+            When::Always | When::More => true,
+            When::Europe => k.region == "Europe",
+            When::Offered => offered.iter().any(|o| o == self.set),
+        }
+    }
+    /// The value chosen for it (one that isn't there any more is the default).
+    pub fn value(&self, o: &Options) -> &'static str {
+        o.set.get(self.set).and_then(|v| self.values.iter().find(|x| x.0 == v)).unwrap_or(&self.values[0]).0
+    }
+    pub fn choose(&self, o: &mut Options, value: &str) {
+        if value == self.values[0].0 {
+            o.set.remove(self.set);
+        } else {
+            o.set.insert(self.set.to_string(), value.to_string());
+        }
+    }
+}
+
+/// What the choices change with `--set`: only what isn't as the runner has it.
+pub fn chosen(choices: &[Choice], o: &Options) -> Vec<String> {
+    choices.iter().map(|c| (c, c.value(o))).filter(|(c, v)| *v != c.values[0].0).map(|(c, v)| format!("{}={v}", c.set)).collect()
 }
 
 /// A line of a runner's list.
@@ -111,6 +238,8 @@ pub struct Part {
     pub only: Option<(&'static str, u32)>,
     /// Games play without it.
     pub optional: bool,
+    /// Not unpacked, but given to this command of the program's, which puts it in place.
+    pub given: Option<&'static str>,
 }
 
 /// What a game is called by: the console's own number for it, or its name when it has none.
@@ -122,17 +251,17 @@ pub fn title_key(k: &Known) -> String {
 // -------------------------------------------------------------------------------------------------------------- places
 
 impl Console {
-    fn dir(self) -> PathBuf {
+    pub fn dir(self) -> PathBuf {
         paths::gui_data().join(self.source().key())
     }
     fn binary(self) -> PathBuf {
         self.dir().join(RUNTIME).join(self.runner().program())
     }
     /// The runner's own files: saves, patches, shaders and its log.
-    fn data(self) -> PathBuf {
+    pub fn data(self) -> PathBuf {
         self.dir().join("data")
     }
-    fn cache(self) -> PathBuf {
+    pub fn cache(self) -> PathBuf {
         paths::gui_cache().join(self.source().key())
     }
     /// What the list is called where the offline installer leaves it.
@@ -197,8 +326,9 @@ impl Console {
         let console = self.name();
         let first = !self.installed();
         ctx.step(t!("Looking for what to download"));
-        if first && free_space(&self.dir()).is_some_and(|f| f < ROOM) {
-            return Err(t!("there isn't enough room in {folder}: {console} games need {size} free to set up", folder = self.dir().display(), console, size = util::human_size(ROOM)));
+        let room = ROOM.max(3 * self.runner().parts().iter().map(|p| p.size).sum::<u64>());
+        if first && free_space(&self.dir()).is_some_and(|f| f < room) {
+            return Err(t!("there isn't enough room in {folder}: {console} games need {size} free to set up", folder = self.dir().display(), console, size = util::human_size(room)));
         }
         let list = match if first { self.offline_list() } else { None } {
             Some(l) => l,
@@ -213,18 +343,32 @@ impl Console {
         let all = todo.iter().map(|(p, _)| p.size).sum::<u64>().max(1);
         let mut done = 0;
         for (p, e) in todo {
-            ctx.step(t!("Downloading ({size})", size = util::human_size(all)));
+            ctx.step(if p.given.is_some() { t!("Downloading the {console}'s own software from Sony ({size})", console, size = util::human_size(p.size)) } else { t!("Downloading ({size})", size = util::human_size(all)) });
             let got = fetch(ctx, e, &self.cache(), self.test_list().is_some(), &mut |n| ctx.progress(Some(((done + n.min(p.size)) as f32 / all as f32).min(1.0))))
                 .and_then(|f| {
+                    if let Some(command) = p.given {
+                        ctx.step(t!("Installing the {console}'s own software", console));
+                        self.ask_with_progress::<serde_json::Value>(ctx, self.command().arg(command).arg(&f).arg("--progress"))?;
+                        let _ = std::fs::remove_file(f);
+                        return have.set(e);
+                    }
                     put(&f, &self.dir().join(p.into), if p.name == RUNTIME { self.runner().program() } else { "" }, p.only)?;
                     let _ = std::fs::remove_file(f);
                     have.set(e)
                 });
             match got {
-                Err(why) if p.optional && !ctx.cancelled() => ctx.warning(why),
+                // (what is here already stays, and games play without it)
+                Err(why) if p.optional && !ctx.cancelled() => {
+                    ctx.line(why);
+                    ctx.warning(t!("The game patches can't be downloaded at the moment"));
+                }
                 other => other?,
             }
             done += p.size;
+        }
+        // (what couldn't be got is tried again later)
+        if let Err(e) = self.runner().refresh(self, first) {
+            ctx.warning(e);
         }
         if !have.ready {
             have.ready = true;
@@ -270,7 +414,7 @@ fn put(archive: &Path, to: &Path, program: &str, only: Option<(&str, u32)>) -> R
 // ------------------------------------------------------------------------------------------------------------- calling
 
 impl Console {
-    fn command(self) -> Command {
+    pub fn command(self) -> Command {
         let mut c = Command::new(self.binary());
         util::restore_env(&mut c).env(self.runner().data_var(), self.data());
         c
@@ -282,13 +426,52 @@ impl Console {
     }
 
     /// What the runner printed (JSON).
-    fn ask<T: serde::de::DeserializeOwned>(self, cmd: &mut Command) -> Result<T, String> {
+    pub fn ask<T: serde::de::DeserializeOwned>(self, cmd: &mut Command) -> Result<T, String> {
         let out = cmd.stdin(Stdio::null()).output().map_err(|e| t!("couldn't start {command}: {error}", command = self.binary().display(), error = e))?;
         if !out.status.success() {
             return Err(self.why(&[out.stdout, out.stderr].map(|o| String::from_utf8_lossy(&o).to_string()).join("\n")));
         }
         serde_json::from_slice(&out.stdout).map_err(|e| format!("{}: {e}", self.runner().program())) // not translated: a program's name and the error
     }
+
+    /// The same for something that takes a while: how far it is comes in lines of {"progress": ...} before the answer.
+    pub fn ask_with_progress<T: serde::de::DeserializeOwned>(self, ctx: &Ctx, cmd: &mut Command) -> Result<T, String> {
+        use std::io::{BufRead, Read};
+        let mut child = cmd.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()
+            .map_err(|e| t!("couldn't start {command}: {error}", command = self.binary().display(), error = e))?;
+        let mut stderr = child.stderr.take().unwrap();
+        let errors = std::thread::spawn(move || {
+            let mut b = Vec::new();
+            let _ = stderr.read_to_end(&mut b);
+            String::from_utf8_lossy(&b).to_string()
+        });
+        let mut said = String::new();
+        for line in std::io::BufReader::new(child.stdout.take().unwrap()).lines().map_while(Result::ok) {
+            if ctx.cancelled() {
+                let _ = child.kill();
+            }
+            match progress_line(&line) {
+                Some(p) => ctx.progress(p),
+                None => said += &(line + "\n"),
+            }
+        }
+        let status = child.wait().map_err(|e| e.to_string())?;
+        let errors = errors.join().unwrap_or_default();
+        if ctx.cancelled() {
+            return Err(crate::downloads::stopped());
+        }
+        if !status.success() {
+            return Err(self.why(&(said + &errors)));
+        }
+        serde_json::from_str(&said).map_err(|e| format!("{}: {e}", self.runner().program())) // not translated: a program's name and the error
+    }
+}
+
+/// {"progress": {"done": 3, "total": 10}} is how far something is, and {"progress": null} its end.
+pub fn progress_line(line: &str) -> Option<Option<f32>> {
+    let json: serde_json::Value = serde_json::from_str(line.trim()).ok()?;
+    let p = json.as_object()?.get("progress")?;
+    Some(p["done"].as_f64().zip(p["total"].as_f64()).filter(|(_, t)| *t > 0.0).map(|(d, t)| (d / t).clamp(0.0, 1.0) as f32))
 }
 
 // ----------------------------------------------------------------------------------------------------------- the games
@@ -299,17 +482,45 @@ impl Console {
 pub struct Known {
     pub path: PathBuf,
     pub name: String,
+    #[serde(alias = "id")]
     pub title_id: String,
     /// Xbox 360: the program's own checksum, which patches go by.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub hash: String,
     /// The original Xbox: the edition of the game.
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "edition")]
     pub version: Option<u32>,
     pub icon: Option<PathBuf>,
     /// Every disc of a game on several.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub discs: Vec<PathBuf>,
+    /// The PlayStations: how many discs the game has.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub disc_count: u32,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub region: String,
+    /// The first one: a copy-protected game without the small file it needs beside it.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub needs_sbi: bool,
+    /// The third: what it is ("disc", "image", "installed", "package"), its name in other languages, and what an
+    /// encrypted image's key is ("missing", "invalid").
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub kind: String,
+    #[serde(skip_serializing)]
+    pub names: BTreeMap<String, String>,
+    #[serde(skip_serializing)]
+    pub key: String,
+    #[serde(skip_serializing)]
+    pub playable: Option<bool>,
+}
+
+/// (another console's runner has something else under that name)
+fn edition<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<u32>, D::Error> {
+    Ok(serde_json::Value::deserialize(d)?.as_u64().and_then(|n| n.try_into().ok()))
+}
+
+fn is_zero(n: &u32) -> bool {
+    *n == 0
 }
 
 impl Known {
@@ -322,12 +533,12 @@ impl Known {
     }
 }
 
-fn write_json(file: &Path, what: &impl Serialize) -> Result<(), String> {
+pub fn write_json(file: &Path, what: &impl Serialize) -> Result<(), String> {
     let json = serde_json::to_vec_pretty(what).map_err(|e| e.to_string())?;
     std::fs::create_dir_all(file.parent().unwrap_or(file)).and_then(|_| util::write_atomic(file, &json)).map_err(|e| format!("{}: {e}", file.display()))
 }
 
-fn read_json<T: serde::de::DeserializeOwned + Default>(file: &Path) -> T {
+pub fn read_json<T: serde::de::DeserializeOwned + Default>(file: &Path) -> T {
     std::fs::read(file).ok().and_then(|d| serde_json::from_slice(&d).ok()).unwrap_or_default()
 }
 
@@ -370,6 +581,10 @@ impl Console {
             return Some(crate::saves::size_and_newest(f).0).filter(|s| *s > 0);
         }
         let of = |p: &PathBuf| -> u64 {
+            // (a CD's image is in the files its .cue names)
+            if p.extension().is_some_and(|e| e.eq_ignore_ascii_case("cue")) {
+                return detect::cue_files(p).iter().filter_map(|f| f.metadata().ok()).map(|m| m.len()).sum();
+            }
             // (an Xbox 360 package's data is in a folder beside it)
             let mut data = p.clone().into_os_string();
             data.push(".data");
@@ -380,13 +595,24 @@ impl Console {
 
     /// Add the games at these places (each a file, or a folder with some in it) to the library.
     pub fn add(self, ctx: &Ctx, places: &[PathBuf], launcher: bool) -> Result<String, String> {
-        let (mut added, mut failed): (Vec<Game>, Vec<String>) = (Vec::new(), Vec::new());
+        let (mut added, mut failed, mut taken): (Vec<Game>, Vec<String>, Vec<String>) = Default::default();
         for (i, p) in places.iter().enumerate() {
             let name = p.file_name().unwrap_or_default().to_string_lossy().to_string();
             ctx.step(t!("Looking at {name}", name));
             ctx.progress((places.len() > 1).then(|| i as f32 / places.len() as f32));
             let place = p.canonicalize().unwrap_or_else(|_| p.clone());
-            let found: Vec<Known> = match self.ask(self.command().arg("info").arg(&place).arg("--icons").arg(self.dir().join("icons"))) {
+            match self.runner().take(ctx, self, &place) {
+                Some(Ok(what)) => {
+                    taken.push(what);
+                    continue;
+                }
+                Some(Err(e)) => {
+                    failed.push(t!("{name}: {message}", name, message = e));
+                    continue;
+                }
+                None => {}
+            }
+            let found: Vec<Known> = match self.info(&place) {
                 Ok(f) => f,
                 Err(e) => {
                     failed.push(t!("{name}: {message}", name, message = e));
@@ -396,11 +622,20 @@ impl Console {
             if found.is_empty() {
                 failed.push(t!("{name}: {message}", name, message = t!("no {console} game was found in it", console = self.name())));
             }
-            let mut all = self.games();
+            let mut some = Vec::new();
             for mut k in found {
                 if k.name.trim().is_empty() {
                     k.name = name.clone();
                 }
+                let title = k.name.clone();
+                match self.runner().prepare(ctx, self, k) {
+                    Ok(Some(k)) => some.push(k),
+                    Ok(None) => taken.push(t!("{title} is installed", title)),
+                    Err(e) => failed.push(t!("{name}: {message}", name = title, message = e)),
+                }
+            }
+            let mut all = self.games();
+            for k in some {
                 let id = self.runner().keep(&mut all, k);
                 let game = self.to_game(&id, &all[&id]);
                 added.retain(|g| g.id != game.id);
@@ -419,7 +654,14 @@ impl Console {
         if let Some(g) = added.last() {
             ctx.ui(crate::jobs::UiEvent::RefreshApps { select: Some(g.id.clone()) });
         }
-        match (added.as_slice(), failed.is_empty()) {
+        if !added.is_empty() {
+            taken.extend(self.runner().after_adding(ctx, self, places));
+        }
+        for what in &taken {
+            ctx.line(what.clone());
+        }
+        let done = match (added.as_slice(), failed.is_empty()) {
+            ([], true) if !taken.is_empty() => return Ok(taken.join("\n")),
             ([], _) => Err(failed.join("\n")),
             (_, false) => {
                 ctx.warning(failed.join("\n"));
@@ -427,11 +669,37 @@ impl Console {
             }
             ([one], _) => Ok(t!("{title} is in your library", title = one.title)),
             (more, _) => Ok(tn!(more.len(), "{n} game is in your library", "{n} games are in your library")),
-        }
+        };
+        done.map(|d| std::iter::once(d).chain(taken).collect::<Vec<_>>().join("\n"))
     }
 
-    /// Take a game out of the library. Its files stay; its saves go if the player wants them to.
-    pub fn remove(self, id: &str, saves: bool) -> Result<(), String> {
+    /// The games at a place, as the runner describes them.
+    pub fn info(self, place: &Path) -> Result<Vec<Known>, String> {
+        let mut cmd = self.command();
+        cmd.arg("info").arg(place);
+        if self.runner().has_icons() {
+            cmd.arg("--icons").arg(self.dir().join("icons"));
+        }
+        self.ask(&mut cmd)
+    }
+
+    pub fn known(self, id: &str) -> Option<Known> {
+        self.games().remove(id)
+    }
+
+    /// How much room a game takes on the console's hard disk, besides its saves.
+    pub fn installed_size(self, id: &str) -> Option<u64> {
+        let k = self.known(id).filter(|k| self.runner().names_folders(k))?;
+        let all = self.runner().installed(&self.data(), &k);
+        Some(all.iter().map(|f| crate::saves::size_and_newest(f).0).sum()).filter(|s| *s > 0)
+    }
+
+    pub fn notes(self, id: &str) -> Vec<String> {
+        self.known(id).map(|k| self.runner().notes(self, id, &k)).unwrap_or_default()
+    }
+
+    /// Take a game out of the library. Its files stay; its saves, and what it installed, go if the player wants them to.
+    pub fn remove(self, id: &str, saves: bool, installed: bool) -> Result<(), String> {
         let mut all = self.games();
         let Some(k) = all.remove(id) else { return Ok(()) };
         write_json(&self.games_file(), &all)?;
@@ -446,9 +714,13 @@ impl Console {
             Options::save_all(self, &options)?;
         }
         // (another copy of the game in the library has the same saves)
-        if saves && k.title_id.len() == 8 && k.title_id.chars().all(|c| c.is_ascii_hexdigit()) && all.values().all(|o| o.title_id != k.title_id) {
-            for f in self.runner().saves(&self.data(), &k) {
-                std::fs::remove_dir_all(&f).map_err(|e| format!("{}: {e}", f.display()))?;
+        if self.runner().names_folders(&k) && all.values().all(|o| o.title_id != k.title_id) {
+            let (r, data) = (self.runner(), self.data());
+            let mut go = r.leftovers(&data, &k);
+            go.extend(if saves { r.saves(&data, &k) } else { Vec::new() });
+            go.extend(if installed { r.installed(&data, &k) } else { Vec::new() });
+            for f in go.iter().filter(|f| f.exists()) {
+                std::fs::remove_dir_all(f).map_err(|e| format!("{}: {e}", f.display()))?;
             }
         }
         Ok(())
@@ -466,6 +738,38 @@ pub struct Patch {
     pub author: String,
     /// What it is for: "widescreen", "frame rate", "picture", "fix", "cheat" or "other"; "" from a runner that doesn't say.
     pub kind: String,
+    /// A plain fix, which counts unless the player turns it off.
+    pub default: bool,
+    /// Of those with the same one (unless it is empty), only one can be on.
+    pub group: String,
+    /// What can be chosen in it.
+    pub values: Vec<PatchValue>,
+}
+
+/// A number in a patch that the player can change, or choose from a few.
+#[derive(Deserialize, Debug, Clone, PartialEq, Default)]
+#[serde(default)]
+pub struct PatchValue {
+    pub name: String,
+    pub default: f64,
+    pub whole: bool,
+    pub min: Option<f64>,
+    pub max: Option<f64>,
+    pub choices: Vec<PatchChoice>,
+}
+#[derive(Deserialize, Debug, Clone, PartialEq, Default)]
+#[serde(default)]
+pub struct PatchChoice {
+    pub name: String,
+    pub value: f64,
+}
+
+/// What there is for one game besides the options every game has.
+#[derive(Clone, Debug, Default)]
+pub struct Extras {
+    pub patches: Vec<Patch>,
+    pub offered: Vec<String>,
+    pub known: Known,
 }
 
 /// A game's options in the sidebar. Not every console has all of them.
@@ -474,6 +778,12 @@ pub struct Patch {
 pub struct Options {
     /// The patches turned on, by name.
     pub patches: BTreeSet<String>,
+    /// Those that count by themselves, and were turned off.
+    #[serde(skip_serializing_if = "BTreeSet::is_empty")]
+    pub no_patches: BTreeSet<String>,
+    /// What was chosen in them, where it isn't as the patch has it: a number, or a choice's name.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub patch_values: BTreeMap<String, BTreeMap<String, String>>,
     pub windowed: bool,
     /// Times the console's resolution; 0: by the graphics card, which the runner decides.
     pub resolution: u8,
@@ -487,12 +797,18 @@ pub struct Options {
     pub widescreen: bool,
     /// The original Xbox: the disc is read faster than the console's drive could.
     pub fast_loading: bool,
+    /// The PlayStations: what isn't as the runner has it by itself, of its `choices`.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub set: BTreeMap<String, String>,
+    /// The PlayStation 3: without the settings made for the game.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub no_advice: bool,
 }
 
 impl Default for Options {
     fn default() -> Self {
-        Options { patches: BTreeSet::new(), windowed: false, resolution: 0, frame_rate: false, vibration: true, sharp: false, full_games: true,
-                  widescreen: false, fast_loading: false }
+        Options { patches: BTreeSet::new(), no_patches: BTreeSet::new(), patch_values: BTreeMap::new(), windowed: false, resolution: 0, frame_rate: false, vibration: true, sharp: false, full_games: true,
+                  widescreen: false, fast_loading: false, set: BTreeMap::new(), no_advice: false }
     }
 }
 
@@ -509,6 +825,17 @@ impl Options {
     pub fn load(c: Console, id: &str) -> Options {
         Self::all(c).remove(id).unwrap_or_default()
     }
+    pub fn has(&self, p: &Patch) -> bool {
+        self.patches.contains(&p.name) || p.default && !self.no_patches.contains(&p.name)
+    }
+    /// Turn a patch on or off: only what isn't as the patch has it is kept.
+    pub fn turn(&mut self, p: &Patch, on: bool) {
+        self.patches.remove(&p.name);
+        self.no_patches.remove(&p.name);
+        if on != p.default {
+            if on { &mut self.patches } else { &mut self.no_patches }.insert(p.name.clone());
+        }
+    }
     pub fn save(&self, c: Console, id: &str) -> Result<(), String> {
         let mut all = Self::all(c);
         if *self == Options::default() {
@@ -521,15 +848,35 @@ impl Options {
 }
 
 impl Console {
-    /// The patches there are for a game, which the player turns on one by one.
-    pub fn patches(self, id: &str) -> Vec<Patch> {
-        self.games().get(id).and_then(|k| self.patches_for(k)).unwrap_or_default()
+    /// The patches there are for a game, which the player turns on one by one, and which of the choices that not every
+    /// game has do something in it.
+    pub fn extras(self, id: &str) -> Extras {
+        let Some(k) = self.known(id) else { return Extras::default() };
+        Extras { patches: self.patches_for(&k).unwrap_or_default(), offered: self.offered(&k), known: k }
+    }
+
+    fn offered(self, k: &Known) -> Vec<String> {
+        #[derive(Deserialize, Default)]
+        #[serde(default)]
+        struct Has {
+            patches: Vec<String>,
+        }
+        if !self.installed() || self.runner().choices().iter().all(|c| c.when != When::Offered) {
+            return Vec::new();
+        }
+        let has: Vec<Has> = self.ask(self.command().arg("info").arg(&k.path)).unwrap_or_default();
+        has.into_iter().next().unwrap_or_default().patches
     }
 
     /// None: it couldn't be asked.
     fn patches_for(self, k: &Known) -> Option<Vec<Patch>> {
         let what = self.runner().patches_of(k).filter(|_| self.installed())?;
-        self.ask(self.command().arg("patches").args(what)).ok()
+        let mut all: Vec<Patch> = self.ask(self.command().arg("patches").args(what)).ok()?;
+        // two shapes of the picture contradict each other, and ps2-pogue doesn't say so
+        for p in all.iter_mut().filter(|p| self == Console::Ps2 && p.kind == "widescreen" && p.group.is_empty()) {
+            p.group = p.kind.clone();
+        }
+        Some(all)
     }
 }
 
@@ -551,7 +898,7 @@ impl Console {
     }
 }
 
-/// Who plays with what, for every game of a console: a controller's id (or the keyboard) and its player, 1 to 4. What isn't
+/// Who plays with what, for every game of a console: a controller's id (or the keyboard) and its player. What isn't
 /// in it is player 1's.
 #[derive(Serialize, Deserialize, Default, Clone, Debug, PartialEq)]
 #[serde(transparent)]
@@ -568,7 +915,7 @@ impl Players {
         write_json(&Self::file(c), self)
     }
     pub fn of(&self, device: &str) -> u8 {
-        self.0.get(device).copied().filter(|p| (1..=PLAYERS).contains(p)).unwrap_or(1)
+        self.0.get(device).copied().filter(|p| (1..=8).contains(p)).unwrap_or(1)
     }
     pub fn give(&mut self, device: &str, player: u8) {
         if player == 1 {
@@ -595,6 +942,9 @@ fn launch_args(c: Console, k: &Known, o: &Options, players: &Players, fullscreen
     }
     for p in &o.patches {
         a.extend(["--patch".into(), p.into()]);
+        for (name, value) in o.patch_values.get(p).into_iter().flatten() {
+            a.extend(["--patch-value".into(), format!("{name}={value}").into()]);
+        }
     }
     for s in c.runner().settings(o) {
         a.extend(["--set".into(), s.into()]);
@@ -638,15 +988,22 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
         return session.failed(1, t!("its files aren't where they were: {path}", path = k.path.display()), None);
     }
     let mut options = Options::load(c, g.native_id());
-    if c.runner().strict_patches() && !options.patches.is_empty() {
+    if c.runner().has_fixes() || c.runner().strict_patches() && !options.patches.is_empty() {
         if let Some(there) = c.patches_for(&k) {
-            options.patches.retain(|p| there.iter().any(|t| t.name == *p));
+            options.patches = there.iter().filter(|p| options.has(p)).map(|p| p.name.clone()).collect();
         }
     }
+    let mut more: Vec<std::ffi::OsString> = c.runner().for_every_game(&crate::settings::Settings::load()).into_iter().flat_map(|s| ["--set".into(), s.into()]).collect();
+    match c.runner().start_with(c, &k, &options) {
+        Ok(a) => more.extend(a),
+        Err(e) => return session.failed(1, e, None),
+    }
+    // (got while it plays, for its next start)
+    std::thread::spawn(move || c.runner().refresh(c, false));
     let (log, file) = play::new_log(&g.id);
     let mut cmd = c.command();
     let fullscreen = std::env::var(play::FULLSCREEN_VAR).as_deref() == Ok("1");
-    cmd.args(launch_args(c, &k, &options, &Players::load(c), fullscreen)).envs(overlay_env(&k)).stdin(Stdio::null()).process_group(0);
+    cmd.args(launch_args(c, &k, &options, &Players::load(c), fullscreen)).args(more).envs(overlay_env(&k)).stdin(Stdio::null()).process_group(0);
     match file.and_then(|f| Some((f.try_clone().ok()?, f))) {
         Some((a, b)) => { cmd.stdout(a).stderr(b); }
         None => { cmd.stdout(Stdio::null()).stderr(Stdio::null()); }
@@ -672,7 +1029,7 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
                 stopping = Some(Instant::now());
                 unsafe { libc::kill(child.id() as i32, libc::SIGTERM) };
             }
-            Some(t) if t.elapsed() > STOP_WAIT => {
+            Some(t) if t.elapsed() > c.runner().stop_wait() => {
                 let _ = child.kill();
             }
             _ => {}
@@ -680,12 +1037,21 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
         std::thread::sleep(Duration::from_millis(100));
     };
     let stopped = stopping.is_some();
+    let wrote = std::fs::read(&log).map(|l| String::from_utf8_lossy(&l).to_string()).unwrap_or_default();
+    c.runner().played(c, g.native_id(), &wrote);
     if exit != 0 && !stopped {
-        let said = c.runner().why(&std::fs::read_to_string(&log).unwrap_or_default());
+        let said = c.runner().why(&wrote);
         let why = if said.is_empty() && crashed { t!("the game crashed").into() } else if said.is_empty() { t!("it gave no reason").into() } else { said };
         return session.failed(exit, why, Some(log));
     }
     session.finish(if stopped { 0 } else { exit }, stopped, Some(log), None, None)
+}
+
+/// The code of the error in what a runner printed: {"error": {"code": ..., "message": ...}}, among whatever else was said.
+pub fn error_code(said: &str) -> Option<String> {
+    let at = said.rmatch_indices("\"error\"").find_map(|(i, _)| said[..i].rfind('{'))?;
+    let json: serde_json::Value = serde_json::Deserializer::from_str(&said[at..]).into_iter().next()?.ok()?;
+    Some(json["error"]["code"].as_str()?.to_string())
 }
 
 /// The last line a runner wrote about itself: what comes after its name.
@@ -714,11 +1080,27 @@ mod tests {
         let k = Known { path: "/g/WET".into(), name: "WET".into(), title_id: "425307DB".into(), hash: "9A08".into(), ..Default::default() };
         let g = Console::Xbox360.to_game("425307db", &k);
         assert_eq!((g.id.as_str(), g.native_id(), g.is_own()), ("xbox360:425307db", "425307db", true));
-        let o = Options { patches: ["60 FPS".to_string()].into(), windowed: true, ..Default::default() };
+        let mut o = Options { patches: ["60 FPS".to_string()].into(), windowed: true, ..Default::default() };
         let args = |c, full| launch_args(c, &k, &o, &Players::default(), full);
         assert_eq!(args(Console::Xbox360, false), ["launch", "/g/WET", "--title", "WET", "--patch", "60 FPS", "--set", "license_mask=1", "--windowed"]);
         assert_eq!(args(Console::Xbox360, true).last().unwrap(), "license_mask=1");
         assert_eq!(args(Console::Xbox, false), ["launch", "/g/WET", "--title", "WET", "--patch", "60 FPS", "--set", "language=en", "--windowed"]);
+        // what was chosen in a patch comes after it, and only when it is on
+        o.patch_values = [("60 FPS", "50"), ("Off", "1")].map(|(p, v)| (p.to_string(), [("Speed".to_string(), v.to_string())].into())).into();
+        assert_eq!(launch_args(Console::Ps3, &k, &o, &Players::default(), true)[4..], ["--patch", "60 FPS", "--patch-value", "Speed=50"]);
+    }
+
+    #[test]
+    fn fixes_count_by_themselves() {
+        let (fix, cheat) = (Patch { name: "Fix".into(), default: true, ..Default::default() }, Patch { name: "Cheat".into(), ..Default::default() });
+        let mut o = Options::default();
+        assert!(o.has(&fix) && !o.has(&cheat));
+        o.turn(&fix, false);
+        o.turn(&cheat, true);
+        assert!(!o.has(&fix) && o.has(&cheat));
+        o.turn(&fix, true);
+        o.turn(&cheat, false);
+        assert_eq!(o, Options::default());
     }
 
     #[test]
@@ -730,7 +1112,7 @@ mod tests {
         std::fs::remove_dir_all(&d).unwrap();
         for c in Console::ALL {
             assert_eq!((Console::of(c.source()), c.runner().parts()[0].name), (Some(c), RUNTIME));
-            assert!(c.list_file().ends_with(".txt") && c.runner().resolutions()[0].0 == 0);
+            assert!(c.list_file().ends_with(".txt") && c.runner().resolutions().first().is_none_or(|r| r.0 == 0));
         }
     }
 }

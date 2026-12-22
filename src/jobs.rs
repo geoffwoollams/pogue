@@ -35,6 +35,8 @@ pub enum UiEvent {
     IsoInstalled(crate::iso::Installed),
     FoundExisting(Vec<crate::install::Found>),
     RuntimeReady,
+    /// PlayStation 2 games were added, and there is no BIOS for them (ps2.rs).
+    NeedsBios,
     Exported(std::path::PathBuf),
     ExportedAppx(std::path::PathBuf),
     /// A Windows installer finished: which of what it installed is the game?

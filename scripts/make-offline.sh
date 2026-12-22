@@ -19,7 +19,12 @@
 # - what Xbox 360 games run on: every file of xenia-pogue's downloads_xenia.txt (the program and the game patches), from
 #   ~/src/xenia-pogue (or $XENIA_POGUE_SRC) in the same way;
 # - what original Xbox games run on: every file of xbox-pogue's downloads_xbox.txt, from ~/src/xbox-pogue (or
-#   $XBOX_POGUE_SRC) in the same way. Left out while there is no such list, or nothing in it.
+#   $XBOX_POGUE_SRC) in the same way. Left out while there is no such list, or nothing in it;
+# - what PlayStation, PlayStation 2 and PlayStation 3 games run on: every file of downloads_psx.txt, downloads_ps2.txt (with
+#   PCSX2's game patches) and downloads_ps3.txt (with the console's own software, from Sony's server), from ~/src/psx-pogue,
+#   ps2-pogue and ps3-pogue (or $PSX_POGUE_SRC, $PS2_POGUE_SRC, $PS3_POGUE_SRC) in the same way, and RPCS3's settings and
+#   patches for games, from its server. Left out while the list has no program. A PlayStation 2's BIOS is never in it: the
+#   player brings one.
 # A file in wine-pogue's dist/ (~/src/wine-uwp, or $WINE_POGUE_SRC) with the published file's checksum is taken from
 # there; the rest is downloaded once and kept in dist/offline-cache/ for the next run.
 #
@@ -38,7 +43,7 @@
 #   runner's own uwptool.py, as its fetch-frameworks does, from the installer's copies instead of their addresses;
 # - what Android games run on into Pogue's cache (~/.cache/pogue/android: the list, and each file under its SHA-256),
 #   where Pogue looks before downloading (android.rs): still only set up when the first Android game is added;
-# - what Xbox and Xbox 360 games run on into ~/.cache/pogue/xbox and xbox360 in the same way (consoles.rs);
+# - what Xbox and PlayStation games run on into ~/.cache/pogue/xbox, xbox360, psx, ps2 and ps3 in the same way (consoles.rs);
 # - then Pogue's first setup runs (pogue --fetch-frameworks: its prefixes, the Windows 3.x runtimes, DOSBox-X), finding
 #   everything there already.
 # Anything new Pogue or wine-pogue downloads on players' machines belongs here too, put where they keep it.
@@ -52,6 +57,9 @@ WINE_POGUE_SRC="${WINE_POGUE_SRC:-$HOME/src/wine-uwp}"
 WAYDROID_POGUE_SRC="${WAYDROID_POGUE_SRC:-$HOME/src/waydroid-pogue}"
 XENIA_POGUE_SRC="${XENIA_POGUE_SRC:-$HOME/src/xenia-pogue}"
 XBOX_POGUE_SRC="${XBOX_POGUE_SRC:-$HOME/src/xbox-pogue}"
+PSX_POGUE_SRC="${PSX_POGUE_SRC:-$HOME/src/psx-pogue}"
+PS2_POGUE_SRC="${PS2_POGUE_SRC:-$HOME/src/ps2-pogue}"
+PS3_POGUE_SRC="${PS3_POGUE_SRC:-$HOME/src/ps3-pogue}"
 OUT="$REPO/dist/offline"
 CACHE="$REPO/dist/offline-cache"
 WINE_REPO=geoffwoollams/wine-pogue
@@ -279,8 +287,8 @@ mkdir -p "$STAGE/fonts"
 ln "$CACHE/sha256/$CJK_SHA" "$STAGE/fonts/$CJK_FILE"
 echo "    $CJK_FILE"
 
-# ---- what Android, Xbox and Xbox 360 games run on, as src/android.rs and src/consoles.rs download it: every line's file
-# of downloads_waydroid.txt, downloads_xenia.txt and downloads_xbox.txt
+# ---- what Android, Xbox and PlayStation games run on, as src/android.rs and src/consoles.rs download it: every line's file
+# of their lists
 runner_downloads() { # <folder in the payload> <list> <checkout> <repository> [optional: it may not be out yet]
     local dir="$STAGE/$1" list="$STAGE/$1/$2" src="$3" n=0 name version s _min urls
     mkdir -p "$dir"
@@ -289,7 +297,8 @@ runner_downloads() { # <folder in the payload> <list> <checkout> <repository> [o
     else
         curl -fsSL "https://raw.githubusercontent.com/$4/master/$2" -o "$list" || [ -n "${5:-}" ] || die "couldn't fetch $2"
     fi
-    if [ -n "${5:-}" ] && ! grep -qsE '^[^#[:space:]]' "$list"; then
+    # (without its program, the rest of a list is no use)
+    if [ -n "${5:-}" ] && ! grep -qsE '^runtime[[:space:]]' "$list"; then
         rm -rf "$dir"
         echo "    nothing is out yet: left out"
         return
@@ -312,6 +321,21 @@ say "What Xbox 360 games run on (xenia-pogue, the game patches)"
 runner_downloads xbox360 downloads_xenia.txt "$XENIA_POGUE_SRC" "$XENIA_REPO"
 say "What original Xbox games run on (xbox-pogue)"
 runner_downloads xbox downloads_xbox.txt "$XBOX_POGUE_SRC" "$XBOX_REPO" optional
+say "What PlayStation games run on (psx-pogue)"
+runner_downloads psx downloads_psx.txt "$PSX_POGUE_SRC" geoffwoollams/psx-pogue optional
+say "What PlayStation 2 games run on (ps2-pogue, the game patches)"
+runner_downloads ps2 downloads_ps2.txt "$PS2_POGUE_SRC" geoffwoollams/ps2-pogue optional
+say "What PlayStation 3 games run on (ps3-pogue, the console's own software, RPCS3's settings and patches)"
+runner_downloads ps3 downloads_ps3.txt "$PS3_POGUE_SRC" geoffwoollams/ps3-pogue optional
+# (src/ps3.rs reads them under these names when it can't fetch newer ones; they change too often for a checksum, and games
+# run without them)
+# (not what the list has an entry for: src/ps3.rs)
+live() { # <name in the list> <address>
+    [ -d "$STAGE/ps3" ] && ! grep -qE "^$1[[:space:]]" "$STAGE/ps3/downloads_ps3.txt" || return 0
+    curl -fsSL "$2" -o "$STAGE/ps3/live-$1.json" || rm -f "$STAGE/ps3/live-$1.json"
+}
+live settings "https://api.rpcs3.net/config/?api=v1"
+live patches "https://rpcs3.net/compatibility?patch&api=v1&v=1.2"
 
 # ---- the installer: the header with the payload's checksum written in once the payload is
 F="$OUT/PogueOffline.sh"
@@ -430,10 +454,11 @@ for f in "$T"/fonts/*; do
     fi
 done
 
-# what Android, Xbox and Xbox 360 games run on, where Pogue looks before downloading it (android.rs, consoles.rs): the list last,
+# what Android, Xbox and PlayStation games run on, where Pogue looks before downloading it (android.rs, consoles.rs): the list last,
 # once its files are there. What an earlier installer left there goes, and files Pogue has set up already are not put
 # there again.
-for list in android/downloads_waydroid.txt xbox360/downloads_xenia.txt xbox/downloads_xbox.txt; do
+for list in android/downloads_waydroid.txt xbox360/downloads_xenia.txt xbox/downloads_xbox.txt \
+        psx/downloads_psx.txt ps2/downloads_ps2.txt ps3/downloads_ps3.txt; do
     [ -f "$T/$list" ] || continue
     k="${list%%/*}" A="$CACHE/pogue/${list%%/*}"
     mkdir -p "$A"
@@ -446,9 +471,12 @@ for list in android/downloads_waydroid.txt xbox360/downloads_xenia.txt xbox/down
         [[ "$s" =~ ^[0-9a-f]{64}$ ]] || continue
         if [ ! -f "$A/$s" ] && ! grep -qs "$s" "$P/$k/installed.json"; then mv "$f" "$A/$s"; fi
     done
+    for f in "$T/$k"/*.json; do
+        [ -f "$f" ] && cp "$f" "$A/"
+    done
     cp "$T/$list" "$CACHE/pogue/$list"
 done
-echo "  what Android, Xbox and Xbox 360 games run on is in place: Pogue sets it up when it is chosen or the first game is added"
+echo "  what Android, Xbox and PlayStation games run on is in place: Pogue sets it up when it is chosen or the first game is added"
 
 # the runner, as Pogue installs it (runtime.rs): one folder in runners/wine-pogue, its tag in INSTALLED_TAG
 mkdir -p "$P/runners"

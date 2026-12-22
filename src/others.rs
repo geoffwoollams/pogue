@@ -26,6 +26,9 @@ pub enum Source {
     /// And the consoles' (consoles.rs).
     Xbox360,
     Xbox,
+    Psx,
+    Ps2,
+    Ps3,
 }
 
 impl Source {
@@ -41,6 +44,9 @@ impl Source {
             Source::Android => n!("Android game"),
             Source::Xbox360 => n!("Xbox 360 game"),
             Source::Xbox => n!("Xbox game"),
+            Source::Psx => n!("PlayStation game"),
+            Source::Ps2 => n!("PlayStation 2 game"),
+            Source::Ps3 => n!("PlayStation 3 game"),
         }
     }
     /// The id prefix, and the name in settings.
@@ -54,10 +60,13 @@ impl Source {
             Source::Android => "android",
             Source::Xbox360 => "xbox360",
             Source::Xbox => "xbox",
+            Source::Psx => "psx",
+            Source::Ps2 => "ps2",
+            Source::Ps3 => "ps3",
         }
     }
     fn from_key(k: &str) -> Option<Source> {
-        [Source::Steam, Source::Lutris, Source::Heroic, Source::Bottles, Source::Windows, Source::Android, Source::Xbox360, Source::Xbox].into_iter().find(|s| s.key() == k)
+        [Source::Steam, Source::Lutris, Source::Heroic, Source::Bottles, Source::Windows, Source::Android, Source::Xbox360, Source::Xbox, Source::Psx, Source::Ps2, Source::Ps3].into_iter().find(|s| s.key() == k)
     }
 }
 
@@ -97,7 +106,7 @@ impl Game {
     }
     /// Set up by Pogue, not found in another launcher.
     pub fn is_own(&self) -> bool {
-        matches!(self.source, Source::Windows | Source::Android | Source::Xbox360 | Source::Xbox)
+        matches!(self.source, Source::Windows | Source::Android) || crate::consoles::Console::of(self.source).is_some()
     }
     /// "Steam", or for a game set up here, "Windows game", "Windows 3.x game" or "DOS game".
     pub fn label(&self) -> &'static str {
@@ -713,8 +722,7 @@ pub fn find(id: &str) -> Option<Game> {
     let list = match source_of(id)? {
         Source::Windows => return wingames::load(id.strip_prefix("win:")?).map(|g| from_wingame(&g)),
         Source::Android => crate::android::scan(),
-        Source::Xbox360 => crate::consoles::Console::Xbox360.scan(),
-        Source::Xbox => crate::consoles::Console::Xbox.scan(),
+        s @ (Source::Xbox360 | Source::Xbox | Source::Psx | Source::Ps2 | Source::Ps3) => crate::consoles::Console::of(s)?.scan(),
         Source::Steam => scan_steam(),
         Source::Lutris => scan_lutris(),
         Source::Heroic => scan_heroic(&mut todo),

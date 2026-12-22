@@ -5,8 +5,8 @@ use super::dialogs::{Dialog, Outcome};
 use super::fonts::Weight;
 use super::{Dim, Gui, Level};
 use crate::apps::App;
-use crate::consoles::detect::{look, Seen};
-use crate::consoles::{Console, Controller, Options, Patch, Players, KEYBOARD, PLAYERS};
+use crate::consoles::detect::{cue_files, look, Seen};
+use crate::consoles::{Choice, Console, Controller, Extras, Options, Patch, PatchValue, Players, When, KEYBOARD};
 use crate::jobs::JobState;
 use crate::util;
 use eframe::egui::{self, RichText};
@@ -19,8 +19,10 @@ pub(super) struct ConsoleUi {
     /// Games to add once what they need is there.
     places: Vec<PathBuf>,
     job: Option<usize>,
-    /// The game whose options the sidebar shows, its options, and the patches there are for it (None: being read).
-    edit: Option<(String, Options, Arc<Mutex<Option<Vec<Patch>>>>)>,
+    /// The game whose options the sidebar shows, its options, and what there is for it alone (None: being read).
+    edit: Option<(String, Options, Arc<Mutex<Option<Extras>>>)>,
+    /// What to know about a game, how much room it takes on the console's hard disk, and when that was looked up.
+    facts: Option<(String, Vec<String>, Option<u64>, std::time::Instant)>,
     players: Option<Players>,
     /// How much room each game's files take, once it was shown.
     sizes: std::collections::HashMap<String, Option<u64>>,
@@ -53,11 +55,17 @@ impl Gui {
     /// `paths`. A disc that is damaged or has no game gets a message.
     pub(super) fn take_console_games(&mut self, paths: &mut Vec<PathBuf>) {
         let mut found: Vec<(PathBuf, Vec<Console>)> = Vec::new();
+        // (a CD's files dropped together with the .cue that names them are that one disc)
+        let parts: std::collections::HashSet<PathBuf> = paths.iter().filter(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("cue")))
+            .filter(|p| matches!(look(p), Seen::Games(_))).flat_map(|p| cue_files(p)).collect();
+        paths.retain(|p| !parts.contains(p));
         paths.retain(|p| {
             match look(p) {
                 Seen::Games(all) => found.push((p.clone(), all)),
                 Seen::Damaged => self.banner(Level::Error, t!("{name}: {message}", name = file_name(p), message = t!("this disc image is damaged or incomplete"))),
                 Seen::Empty => self.banner(Level::Error, t!("{name}: {message}", name = file_name(p), message = t!("no game was found on this disc"))),
+                Seen::Bios => found.push((p.clone(), vec![Console::Ps2])),
+                Seen::Firmware => found.push((p.clone(), vec![Console::Ps3])),
                 Seen::Other => return true,
             }
             false
@@ -119,6 +127,7 @@ impl Gui {
             let ui = &mut self.consoles[c as usize];
             ui.job = None;
             ui.edit = None;
+            ui.facts = None;
             ui.sizes.clear();
             // (an update that failed leaves the games on what was there)
             if c.installed() {
@@ -134,7 +143,13 @@ impl Gui {
         for p in places.iter().take(6) {
             ui.add(egui::Label::new(RichText::new(file_name(p)).bold()).truncate());
         }
-        ui.label(t!("Pogue needs a small extra part to play {console} games, downloaded once.", console = c.name()));
+        ui.label(match c {
+            Console::Ps3 => t!("Pogue needs an extra part to play {console} games, and the console's own software, which comes from Sony. Both are downloaded once.", console = c.name()),
+            _ => t!("Pogue needs a small extra part to play {console} games, downloaded once.", console = c.name()),
+        });
+        if c == Console::Ps2 && crate::ps2::all_bios().is_empty() {
+            ui.label(t!("They also need the BIOS of a PlayStation 2, which you have to bring. Pogue looks for it in your Downloads folder, and else asks for it."));
+        }
         if size > 0 {
             ui.label(RichText::new(t!("Download: about {size}.", size = util::human_size(size))).bold());
         }
@@ -151,24 +166,28 @@ impl Gui {
     }
 
     /// Removing a game: its files are the player's own, and stay. `saves`: delete those too.
-    pub(super) fn console_remove_dialog(&mut self, ui: &mut egui::Ui, c: Console, app: &App, saves: &mut bool) -> Outcome {
+    pub(super) fn console_remove_dialog(&mut self, ui: &mut egui::Ui, c: Console, app: &App, saves: &mut bool, installed: &mut bool) -> Outcome {
         let title = self.title_of(app);
         ui.heading(t!("Remove {title} from the library?", title));
         ui.label(t!("The game's own files stay where they are, so you can add it again."));
         super::check(ui, saves, t!("Delete its saves too (this can't be undone)"));
+        if let Some(size) = app.other.as_ref().and_then(|g| self.console_facts(c, g.native_id()).1) {
+            super::check(ui, installed, t!("Delete what the game installed too ({size})", size = util::human_size(size)))
+                .on_hover_text(t!("The game makes it again when it's next started, and its updates and extra content have to be installed again. A few games keep their progress there."));
+        }
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             let running = self.is_running(app);
             if ui.add_enabled(!running, egui::Button::new(RichText::new(t!("Remove")).color(super::theme::red(ui))))
                 .on_disabled_hover_text(t!("Close the game first")).clicked() {
-                self.remove_console_game(c, app, *saves);
+                self.remove_console_game(c, app, *saves, *installed);
                 return Outcome::Close;
             }
             if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
         }).inner
     }
 
-    fn remove_console_game(&mut self, c: Console, app: &App, saves: bool) {
+    fn remove_console_game(&mut self, c: Console, app: &App, saves: bool, installed: bool) {
         let (id, title) = (app.id(), self.title_of(app));
         if self.steam_state(app) {
             if let Err(e) = crate::steam::remove(app) {
@@ -176,7 +195,7 @@ impl Gui {
             }
         }
         let native = app.other.as_ref().map(|g| g.native_id().to_string()).unwrap_or_default();
-        match c.remove(&native, saves) {
+        match c.remove(&native, saves, installed) {
             Ok(()) => self.banner(Level::Success, t!("{title} is removed", title)),
             Err(e) => self.banner(Level::Error, t!("Removing {title}: {e}", title, e)),
         }
@@ -185,6 +204,7 @@ impl Gui {
         self.settings.hidden.retain(|h| h != &id);
         self.settings.save();
         self.consoles[c as usize].edit = None;
+        self.consoles[c as usize].facts = None;
         self.reload_apps(None);
     }
 
@@ -192,31 +212,56 @@ impl Gui {
     pub(super) fn console_options_ui(&mut self, ui: &mut egui::Ui, c: Console, app: &App) {
         let Some(id) = app.other.as_ref().map(|g| g.native_id().to_string()) else { return };
         if self.consoles[c as usize].edit.as_ref().is_none_or(|(i, ..)| *i != id) {
-            let patches = Arc::new(Mutex::new(None));
-            let (to, game, wake) = (patches.clone(), id.clone(), self.wake());
+            let extras = Arc::new(Mutex::new(None));
+            let (to, game, wake) = (extras.clone(), id.clone(), self.wake());
             std::thread::spawn(move || {
-                let found = c.patches(&game);
+                let found = c.extras(&game);
                 *to.lock().unwrap() = Some(found);
                 wake();
             });
-            self.consoles[c as usize].edit = Some((id.clone(), Options::load(c, &id), patches));
+            self.consoles[c as usize].edit = Some((id.clone(), Options::load(c, &id), extras));
         }
-        let Some((_, o, patches)) = self.consoles[c as usize].edit.as_mut() else { return };
+        let Some((_, o, extras)) = self.consoles[c as usize].edit.as_mut() else { return };
         let mut changed = super::check(ui, &mut o.windowed, t!("Start in a window"))
             .on_hover_text(t!("Start in a window instead of full screen. F11 switches while playing.")).changed();
-        ui.horizontal(|ui| {
-            ui.label(t!("Resolution"));
-            let sizes = c.runner().resolutions();
-            let now = sizes.iter().find(|s| s.0 == o.resolution).unwrap_or(&sizes[0]).1;
-            egui::ComboBox::from_id_salt(("resolution", &id)).width(120.0).selected_text(crate::i18n::tr(now)).show_ui(ui, |ui| {
-                for (n, name) in sizes {
-                    changed |= ui.selectable_value(&mut o.resolution, *n, crate::i18n::tr(name)).changed();
+        let sizes = c.runner().resolutions();
+        if !sizes.is_empty() {
+            ui.horizontal(|ui| {
+                ui.label(t!("Resolution"));
+                let now = sizes.iter().find(|s| s.0 == o.resolution).unwrap_or(&sizes[0]).1;
+                egui::ComboBox::from_id_salt(("resolution", &id)).width(120.0).selected_text(crate::i18n::tr(now)).show_ui(ui, |ui| {
+                    for (n, name) in sizes {
+                        changed |= ui.selectable_value(&mut o.resolution, *n, crate::i18n::tr(name)).changed();
+                    }
+                });
+            }).response.on_hover_text(match c {
+                Console::Xbox360 => t!("Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."),
+                _ => t!("Higher is sharper, and more work for the graphics card. Automatic goes by the display on a graphics card with enough memory, and is 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."),
+            });
+        }
+        let extras = extras.lock().unwrap().clone();
+        let choices = c.runner().choices();
+        if !choices.is_empty() {
+            let there = extras.clone().unwrap_or_default();
+            let mine = |when: bool| choices.iter().filter(move |x| (x.when == When::More) == when);
+            for x in mine(false).filter(|x| x.is_for(&there.known, &there.offered)) {
+                changed |= choice_ui(ui, &id, x, o);
+            }
+            // (one that isn't as it was made isn't hidden)
+            let open = mine(true).any(|x| o.set.contains_key(x.set)) || o.no_advice;
+            egui::CollapsingHeader::new(t!("More options")).id_salt(("more", &id)).default_open(open).show(ui, |ui| {
+                for x in mine(true) {
+                    changed |= choice_ui(ui, &id, x, o);
+                }
+                if c == Console::Ps3 && extras.is_some() && crate::ps3::has_advice(&there.known) {
+                    let mut on = !o.no_advice;
+                    if super::check(ui, &mut on, t!("Settings made for this game")).on_hover_text(t!("Testers found that this game needs them. They count unless you choose something else above.")).changed() {
+                        o.no_advice = !on;
+                        changed = true;
+                    }
                 }
             });
-        }).response.on_hover_text(match c {
-            Console::Xbox360 => t!("Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."),
-            Console::Xbox => t!("Higher is sharper, and more work for the graphics card. Automatic goes by the display on a graphics card with enough memory, and is 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."),
-        });
+        }
         let mut option = |on: &mut bool, name: &str, about: &str| changed |= super::check(ui, on, name).on_hover_text(about).changed();
         match c {
             Console::Xbox360 => option(&mut o.sharp, t!("Sharper textures"), t!("Roads, floors and walls stay sharp into the distance. In rare cases something looks wrong with it.")),
@@ -224,30 +269,35 @@ impl Gui {
                 option(&mut o.widescreen, t!("Widescreen"), t!("Tells the game that the television is wide. Games that know what to do with that fill the screen, and others stay as they are or look stretched."));
                 option(&mut o.fast_loading, t!("Faster loading"), t!("Reads the disc faster than the console could. A few games have trouble with it."));
             }
+            _ => {}
         }
-        option(&mut o.frame_rate, t!("Show the frame rate"), t!("In the top left corner of the game"));
-        option(&mut o.vibration, t!("Controller vibration"), t!("Off, no controller shakes in this game"));
+        if choices.is_empty() {
+            option(&mut o.frame_rate, t!("Show the frame rate"), t!("In the top left corner of the game"));
+            option(&mut o.vibration, t!("Controller vibration"), t!("Off, no controller shakes in this game"));
+        }
         if c == Console::Xbox360 {
             option(&mut o.full_games, t!("Unlock full arcade games"), t!("For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game"));
         }
+        if matches!(c, Console::Ps2 | Console::Ps3) && extras.as_ref().is_some_and(|e| !e.patches.is_empty()) {
+            ui.dim(t!("Changes made by players can crash the game or harm its saves."));
+        }
         for (kind, title) in KINDS {
-            let patches = patches.lock().unwrap();
-            let some: Vec<&Patch> = patches.iter().flatten().filter(|p| p.kind == kind || (kind == "other" && KINDS.iter().all(|k| k.0 != p.kind))).collect();
+            let some: Vec<&Patch> = extras.iter().flat_map(|e| &e.patches).filter(|p| p.kind == kind || (kind == "other" && KINDS.iter().all(|k| k.0 != p.kind))).collect();
             if some.is_empty() {
                 continue;
             }
             ui.add_space(4.0);
             let title = RichText::new(crate::i18n::tr(title)).bold();
             let about = if kind == "cheat" { t!("They count from the game's next start.") } else { t!("Changes to this game made by its players. They count from its next start.") };
-            let on = some.iter().filter(|p| o.patches.contains(&p.name)).count();
+            let on = some.iter().filter(|p| o.has(p)).count();
             if some.len() > FOLD {
                 // (one that is on isn't hidden)
                 let group = egui::CollapsingHeader::new(title); // not translated: it is, above
-                group.id_salt(("patches", &id, kind)).default_open(on > 0).show(ui, |ui| changed |= patch_checks(ui, &some, &mut o.patches))
+                group.id_salt(("patches", &id, kind)).default_open(on > 0).show(ui, |ui| changed |= patch_checks(ui, &some, o))
                     .header_response.on_hover_text(about);
             } else {
                 ui.label(title).on_hover_text(about);
-                changed |= patch_checks(ui, &some, &mut o.patches);
+                changed |= patch_checks(ui, &some, o);
             }
         }
         let failed = if changed { o.save(c, &id).err() } else { None };
@@ -258,6 +308,149 @@ impl Gui {
 
     pub(super) fn console_size(&mut self, c: Console, id: &str) -> Option<u64> {
         *self.consoles[c as usize].sizes.entry(id.to_string()).or_insert_with(|| c.size(id))
+    }
+
+    /// What the player should know about a game, and how much room it takes on the console's hard disk. Looked up again
+    /// every few seconds: a game that was played changes both.
+    pub(super) fn console_facts(&mut self, c: Console, id: &str) -> (Vec<String>, Option<u64>) {
+        let f = &mut self.consoles[c as usize].facts;
+        if f.as_ref().is_none_or(|(i, .., at)| i != id || at.elapsed() > std::time::Duration::from_secs(10)) {
+            *f = Some((id.to_string(), c.notes(id), c.installed_size(id), std::time::Instant::now()));
+        }
+        f.as_ref().map(|f| (f.1.clone(), f.2)).unwrap_or_default()
+    }
+
+    /// Whether a game can be started: a PlayStation 2 game needs a BIOS, which is asked for. A game that takes minutes
+    /// this time says so.
+    pub(super) fn console_can_play(&mut self, a: &App) -> bool {
+        let Some((c, g)) = console_of(a).zip(a.other.as_ref()) else { return true };
+        if c == Console::Ps2 && c.installed() && crate::ps2::all_bios().is_empty() {
+            self.ask_bios(Some(a.id()));
+            return false;
+        }
+        if c == Console::Ps3 && c.installed() {
+            if let Some(about) = crate::ps3::first_start(c, g.native_id()) {
+                self.banner(Level::Info, about);
+            }
+        }
+        true
+    }
+
+    /// Ask for the BIOS PlayStation 2 games need, after a look in the Downloads folder; then start this game.
+    pub(super) fn ask_bios(&mut self, play: Option<String>) {
+        if self.dialog.iter().chain(&self.asks).any(|d| matches!(d, Dialog::Bios { .. })) {
+            return;
+        }
+        let looked: Arc<Mutex<Option<String>>> = Default::default();
+        if crate::ps2::all_bios().is_empty() {
+            let (to, wake) = (looked.clone(), self.wake());
+            std::thread::spawn(move || {
+                let found = crate::ps2::find_bios(&[]);
+                *to.lock().unwrap() = Some(found.unwrap_or_default());
+                wake();
+            });
+        }
+        self.ask(Dialog::Bios { play, looked });
+    }
+
+    pub(super) fn test_console_dialog(&mut self, which: &str) {
+        let selected = self.selected.as_ref().and_then(|id| self.apps.iter().find(|a| &a.id() == id)).cloned();
+        match (which, selected) {
+            ("bios", _) => self.ask_bios(None),
+            ("remove", Some(app)) => self.ask(Dialog::RemoveOther { app, delete_prefix: false, installed: false }),
+            _ => for c in [Console::Ps2, Console::Ps3] {
+                self.ask(Dialog::ConsoleFirst { console: c, places: vec!["/games/A game.iso".into()], size: c.download_size() });
+            },
+        }
+    }
+
+    pub(super) fn bios_dialog(&mut self, ui: &mut egui::Ui, play: &Option<String>, looked: &Arc<Mutex<Option<String>>>) -> Outcome {
+        let all = crate::ps2::all_bios();
+        let looked = looked.lock().unwrap().clone();
+        ui.heading(t!("The PlayStation 2 BIOS"));
+        if !all.is_empty() {
+            match looked.filter(|l| !l.is_empty()) {
+                Some(found) => ui.label(found),
+                None => ui.label(t!("The PlayStation 2 BIOS is in place ({names})", names = all.iter().map(|b| b.name.as_str()).collect::<Vec<_>>().join(", "))),
+            };
+            ui.add_space(8.0);
+            return ui.horizontal(|ui| {
+                let game = play.as_ref().and_then(|id| self.apps.iter().find(|a| &a.id() == id).cloned());
+                if let Some(a) = game {
+                    if ui.button(RichText::new(t!("Play")).bold()).clicked() {
+                        self.play(&a);
+                        return Outcome::Close;
+                    }
+                }
+                if ui.button(t!("Close")).clicked() { Outcome::Close } else { Outcome::Keep }
+            }).inner;
+        }
+        ui.label(t!("PlayStation 2 games need the BIOS of a PlayStation 2, a file only you can bring. Drop yours on this window, its file or the folder it is in, or choose it here."));
+        ui.dim(t!("Pogue makes a copy of its own and leaves yours where it is. One is enough for every game."));
+        ui.horizontal(|ui| if looked.is_none() {
+            ui.spinner();
+            ui.dim(t!("Looking in your Downloads folder…"));
+        } else {
+            ui.dim(t!("There is none in your Downloads folder."));
+        });
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            if ui.button(RichText::new(t!("Choose the file…")).bold()).clicked() {
+                self.pick(super::Pick::ConsoleFile);
+            }
+            if ui.button(t!("Choose its folder…")).clicked() {
+                self.pick(super::Pick::ConsoleFolder);
+            }
+            if ui.button(t!("Not now")).clicked() { Outcome::Close } else { Outcome::Keep }
+        }).inner
+    }
+
+    /// Settings' section for the PlayStations.
+    pub(super) fn playstation_settings(&mut self, ui: &mut egui::Ui) {
+        let mut changed = false;
+        if two_graphics_cards() {
+            ui.label(RichText::new(t!("Graphics card")).bold());
+            ui.horizontal(|ui| {
+                changed |= ui.radio_value(&mut self.settings.playstation_saves_power, false, t!("The fast one")).changed();
+                changed |= ui.radio_value(&mut self.settings.playstation_saves_power, true, t!("The one that saves power")).changed();
+            });
+            ui.dim(t!("For every PlayStation game, from its next start. The one that saves power makes a laptop last longer and is slower."));
+            ui.add_space(6.0);
+        }
+        if Console::Ps2.installed() {
+            ui.label(RichText::new(t!("The PlayStation 2 BIOS")).bold());
+            let all = crate::ps2::all_bios();
+            for b in &all {
+                ui.horizontal(|ui| {
+                    ui.label(&b.name);
+                    if ui.small_button(t!("Remove")).on_hover_text(t!("Deletes Pogue's copy. Your own file stays.")).clicked() {
+                        if let Err(e) = crate::ps2::remove_bios(&b.id) {
+                            self.banner(Level::Error, e);
+                        }
+                    }
+                });
+            }
+            ui.dim(if all.is_empty() { t!("There is none yet, and PlayStation 2 games need one.") } else { t!("One is enough. With several, each game gets the one from its own part of the world.") });
+            if ui.button(t!("Add a BIOS…")).clicked() {
+                self.pick(super::Pick::ConsoleFile);
+            }
+            ui.add_space(6.0);
+        }
+        if Console::Ps3.installed() {
+            ui.label(RichText::new("PlayStation 3").bold()); // not translated: product name
+            changed |= super::check(ui, &mut self.settings.playstation_circle, t!("Circle confirms, and cross goes back"))
+                .on_hover_text(t!("As on Japanese consoles. Games made elsewhere may not follow it.")).changed();
+            if let Some(t) = crate::ps3::advice_from() {
+                ui.dim(t!("Settings made for each game are used by themselves. The last ones came: {when}", when = util::human_when(t)));
+            }
+            ui.add_space(6.0);
+        }
+        if ![Console::Psx, Console::Ps2, Console::Ps3].iter().any(|c| c.installed()) {
+            ui.label(t!("PlayStation games aren't set up yet: drop one on Pogue."));
+        }
+        if changed {
+            self.settings.save();
+        }
     }
 
     /// Who plays with what: each controller plugged in, and the keyboard, given to a player.
@@ -297,7 +490,7 @@ impl Gui {
                 let before = players.of(&d.id);
                 let mut now = before;
                 egui::ComboBox::from_id_salt(("player", &d.id)).width(CHOICE).selected_text(t!("Player {n}", n = now)).show_ui(ui, |ui| {
-                    for n in 1..=PLAYERS {
+                    for n in 1..=c.runner().players() {
                         ui.selectable_value(&mut now, n, t!("Player {n}", n));
                     }
                 });
@@ -322,21 +515,104 @@ impl Gui {
     }
 }
 
+/// One of a game's options: a box to tick, or a list to choose from.
+fn choice_ui(ui: &mut egui::Ui, game: &str, x: &Choice, o: &mut Options) -> bool {
+    let (name, about) = (crate::i18n::tr(x.name), crate::i18n::tr(x.about));
+    let before = x.value(o);
+    let mut now = before;
+    if x.is_switch() {
+        // (ticked means on, whichever of the two the runner has by itself)
+        let ticked = |v: &str| if x.values[0].0 == "on" { v == "on" } else { v != x.values[0].0 };
+        let mut on = ticked(before);
+        if super::check(ui, &mut on, name).on_hover_text(about).changed() {
+            now = x.values.iter().find(|v| ticked(v.0) == on).map_or(before, |v| v.0);
+        }
+    } else {
+        ui.horizontal(|ui| {
+            ui.label(name);
+            let shown = x.values.iter().find(|v| v.0 == before).map_or("", |v| v.1);
+            egui::ComboBox::from_id_salt((x.set, game)).width(120.0).selected_text(crate::i18n::tr(shown)).show_ui(ui, |ui| {
+                for (v, name) in x.values {
+                    ui.selectable_value(&mut now, *v, crate::i18n::tr(name));
+                }
+            });
+        }).response.on_hover_text(about);
+    }
+    if now != before {
+        x.choose(o, now);
+    }
+    now != before
+}
+
+fn two_graphics_cards() -> bool {
+    static MANY: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *MANY.get_or_init(|| std::fs::read_dir("/sys/class/drm").into_iter().flatten().flatten().filter(|d| d.file_name().to_string_lossy().starts_with("renderD")).count() > 1)
+}
+
 fn file_name(p: &Path) -> String {
     p.file_name().unwrap_or_default().to_string_lossy().to_string()
 }
 
 /// A line for each patch, to turn it on or off. Its name and description are its author's, in English.
-fn patch_checks(ui: &mut egui::Ui, patches: &[&Patch], on: &mut std::collections::BTreeSet<String>) -> bool {
+fn patch_checks(ui: &mut egui::Ui, patches: &[&Patch], o: &mut Options) -> bool {
     let mut changed = false;
     for p in patches {
-        let mut is_on = on.contains(&p.name);
+        let mut is_on = o.has(p);
         let r = super::check(ui, &mut is_on, &p.name);
         let r = if p.description.is_empty() { r } else { r.on_hover_text(&p.description) };
         if r.changed() {
             changed = true;
-            if is_on { on.insert(p.name.clone()); } else { on.remove(&p.name); }
+            if is_on {
+                // (they change the same thing)
+                for other in patches.iter().filter(|x| !p.group.is_empty() && x.group == p.group) {
+                    o.turn(other, false);
+                }
+            }
+            o.turn(p, is_on);
+        }
+        if is_on && !p.values.is_empty() {
+            ui.indent(("values", &p.name), |ui| for v in &p.values {
+                changed |= patch_value(ui, p, v, o);
+            });
         }
     }
     changed
+}
+
+/// Something to choose in a patch that is on.
+fn patch_value(ui: &mut egui::Ui, p: &Patch, v: &PatchValue, o: &mut Options) -> bool {
+    let chosen = o.patch_values.get(&p.name).and_then(|all| all.get(&v.name)).cloned();
+    let mut now = chosen.clone();
+    ui.horizontal(|ui| {
+        ui.label(&v.name);
+        if v.choices.is_empty() {
+            let before: f64 = chosen.as_ref().and_then(|c| c.parse().ok()).unwrap_or(v.default);
+            let (mut n, whole) = (before, v.whole);
+            let range = v.min.unwrap_or(f64::MIN)..=v.max.unwrap_or(f64::MAX);
+            ui.add(egui::DragValue::new(&mut n).range(range).speed(if whole { 1.0 } else { 0.01 }).max_decimals(if whole { 0 } else { 4 }));
+            if n != before {
+                now = Some(if whole { n.round() } else { n }).filter(|n| *n != v.default).map(|n| n.to_string());
+            }
+        } else {
+            let first = v.choices.iter().find(|c| c.value == v.default).unwrap_or(&v.choices[0]);
+            let shown = v.choices.iter().find(|c| Some(&c.name) == chosen.as_ref()).unwrap_or(first);
+            egui::ComboBox::from_id_salt(("value", &p.name, &v.name)).width(120.0).selected_text(&shown.name).show_ui(ui, |ui| {
+                for c in &v.choices {
+                    if ui.selectable_label(c.name == shown.name, &c.name).clicked() {
+                        now = Some(c.name.clone()).filter(|_| c.name != first.name);
+                    }
+                }
+            });
+        }
+    });
+    if now == chosen {
+        return false;
+    }
+    let all = o.patch_values.entry(p.name.clone()).or_default();
+    match now {
+        Some(n) => all.insert(v.name.clone(), n),
+        None => all.remove(&v.name),
+    };
+    o.patch_values.retain(|_, all| !all.is_empty());
+    true
 }

@@ -79,6 +79,13 @@ fn alive(pid: i32) -> bool {
 
 /// How long Stop lets a game close by itself before killing it.
 pub const STOP_GRACE: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// The same for this game: a console's runner says how long its own take, and gets 2 seconds more to end them itself.
+fn stop_grace(key: &str) -> std::time::Duration {
+    use crate::consoles::Console;
+    let console = Console::ALL.into_iter().find(|c| key.strip_prefix(c.source().key()).is_some_and(|k| k.starts_with(':')));
+    console.map_or(STOP_GRACE, |c| c.runner().stop_wait() + std::time::Duration::from_secs(2))
+}
 /// How long a start waits for the same game's previous run to finish shutting its prefix down.
 const SHUTDOWN_WAIT: std::time::Duration = std::time::Duration::from_secs(60);
 /// How long a booted Windows has to shut down before Force quit is offered.
@@ -350,7 +357,7 @@ pub fn stop_and_wait(key: &str) -> bool {
         }
         return true;
     }
-    let until = std::time::Instant::now() + STOP_GRACE;
+    let until = std::time::Instant::now() + stop_grace(key);
     while std::time::Instant::now() < until {
         if running(key) != Some(pid) {
             return true;
@@ -954,6 +961,12 @@ pub fn wait_until_idle(ctx: &crate::jobs::Ctx) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_playstation_3_game_gets_longer_to_close() {
+        let s = |k| stop_grace(k).as_secs();
+        assert_eq!((s("ps3:bcus98362"), s("ps2:slus-20439"), s("xbox:4d530064"), s("some.app")), (32, 10, 10, 10));
+    }
 
     #[test]
     fn marker_formats() {
