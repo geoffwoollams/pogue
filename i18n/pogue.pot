@@ -808,7 +808,7 @@ msgstr ""
 msgid "Check its Store licence"
 msgstr ""
 
-#: src/runtime.rs:505
+#: src/runtime.rs:506
 msgid "Checking the download"
 msgstr ""
 
@@ -1293,7 +1293,7 @@ msgstr ""
 msgid "Downloading the framework packages it needs"
 msgstr ""
 
-#: src/runtime.rs:502
+#: src/runtime.rs:503
 msgid "Downloading {name}"
 msgstr ""
 
@@ -2541,7 +2541,7 @@ msgstr ""
 msgid "Nothing beyond this computer is reachable: no internet, no LAN games"
 msgstr ""
 
-#: src/runtime.rs:653
+#: src/runtime.rs:654
 msgid "Nothing to remove"
 msgstr ""
 
@@ -3257,7 +3257,7 @@ msgstr ""
 msgid "Removed from Steam."
 msgstr ""
 
-#: src/runtime.rs:658
+#: src/runtime.rs:659
 msgid "Removed the old wine-uwp copy: games run on the runner now"
 msgstr ""
 
@@ -3275,8 +3275,8 @@ msgstr ""
 msgid "Removing its prefix"
 msgstr ""
 
-#: src/runtime.rs:558
-#: src/runtime.rs:640
+#: src/runtime.rs:559
+#: src/runtime.rs:641
 #: src/ui/mod.rs:604
 msgid "Removing the old wine-pogue"
 msgstr ""
@@ -3285,7 +3285,7 @@ msgstr ""
 msgid "Removing the old wine-uwp copy"
 msgstr ""
 
-#: src/runtime.rs:655
+#: src/runtime.rs:656
 msgid "Removing the old wine-uwp copy in {folder}"
 msgstr ""
 
@@ -4565,7 +4565,7 @@ msgstr ""
 
 #: src/android.rs:229
 #: src/android.rs:261
-#: src/runtime.rs:516
+#: src/runtime.rs:517
 msgid "Unpacking"
 msgstr ""
 
@@ -4650,11 +4650,11 @@ msgstr ""
 msgid "Updating before {title} starts"
 msgstr ""
 
-#: src/runtime.rs:600
+#: src/runtime.rs:601
 msgid "Updating the games' Wine prefix for the new Wine"
 msgstr ""
 
-#: src/runtime.rs:598
+#: src/runtime.rs:599
 msgid "Updating the games' Wine prefixes for the new Wine ({i} of {n})"
 msgstr ""
 
@@ -4864,11 +4864,11 @@ msgstr ""
 msgid "Waiting for Pogue to finish updating wine-pogue"
 msgstr ""
 
-#: src/runtime.rs:694
+#: src/runtime.rs:695
 msgid "Waiting for Pogue's other jobs to finish"
 msgstr ""
 
-#: src/runtime.rs:710
+#: src/runtime.rs:711
 msgid "Waiting for another copy of Pogue to finish updating wine-pogue"
 msgstr ""
 
@@ -5422,7 +5422,7 @@ msgstr ""
 msgid "couldn't create {folder}: {e}"
 msgstr ""
 
-#: src/runtime.rs:657
+#: src/runtime.rs:658
 #: src/ui/mod.rs:2072
 #: src/ui/mod.rs:2104
 #: src/ui/windows.rs:1129
@@ -5468,7 +5468,7 @@ msgstr ""
 msgid "couldn't make {folder}: {e}"
 msgstr ""
 
-#: src/runtime.rs:552
+#: src/runtime.rs:553
 msgid "couldn't move the old runner aside: {e}"
 msgstr ""
 
@@ -5509,7 +5509,7 @@ msgstr ""
 msgid "couldn't pack {file}: {e}"
 msgstr ""
 
-#: src/runtime.rs:556
+#: src/runtime.rs:557
 msgid "couldn't put the new runner in place: {e}"
 msgstr ""
 
@@ -5975,7 +5975,7 @@ msgstr ""
 msgid "the download doesn't match its checksum"
 msgstr ""
 
-#: src/runtime.rs:509
+#: src/runtime.rs:510
 msgid "the download of {file} is damaged (its SHA-256 doesn't match the release's): try again"
 msgstr ""
 
@@ -6080,7 +6080,7 @@ msgstr ""
 msgid "the release has no checksum"
 msgstr ""
 
-#: src/runtime.rs:497
+#: src/runtime.rs:498
 msgid "the runner's checksum file is unreadable"
 msgstr ""
 
@@ -6311,17 +6311,17 @@ msgstr ""
 msgid "wine-pogue: {version} ({folder})"
 msgstr ""
 
-#: src/runtime.rs:496
+#: src/runtime.rs:497
 msgid "wine-{tag} has no checksum for {file}"
 msgstr ""
 
-#: src/runtime.rs:494
 #: src/runtime.rs:495
+#: src/runtime.rs:496
 #: src/ui/mod.rs:877
 msgid "wine-{tag} has nothing Pogue can download"
 msgstr ""
 
-#: src/runtime.rs:645
+#: src/runtime.rs:646
 #: src/ui/mod.rs:973
 msgid "wine-{tag} is installed: games start on it from now on"
 msgstr ""
@@ -6407,7 +6407,7 @@ msgstr ""
 msgid "{file} doesn't exist"
 msgstr ""
 
-#: src/runtime.rs:523
+#: src/runtime.rs:524
 msgid "{file} doesn't hold one folder"
 msgstr ""
 
@@ -6492,7 +6492,7 @@ msgstr ""
 msgid "{file} isn't a readable package file"
 msgstr ""
 
-#: src/runtime.rs:525
+#: src/runtime.rs:526
 msgid "{file} isn't a wine-pogue runner (no bin/wine or share/wine/uwp/uwptool.py)"
 msgstr ""
 
@@ -6896,8 +6896,8 @@ msgstr ""
 msgid "{repo} has no releases"
 msgstr ""
 
-#: src/runtime.rs:489
-#: src/runtime.rs:545
+#: src/runtime.rs:490
+#: src/runtime.rs:546
 msgid "{runner} {tag} is installed"
 msgstr ""
 

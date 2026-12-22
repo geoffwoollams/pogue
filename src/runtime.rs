@@ -421,7 +421,7 @@ pub fn usable_folder(dir: &Path) -> Result<(), String> {
 
 /// When the checkout's build last changed: the newest change time (ctime, which copying a file can't keep old, unlike
 /// its mtime) of anything the runner is made from: Wine's programs, every module of lib/wine (a module rebuilt and
-/// copied in on its own counts too), share/wine's own files, DXVK and make-runner.sh.
+/// copied in on its own counts too), share/wine's own files, DXVK, the web engine's scripts and make-runner.sh.
 fn build_stamp(dir: &Path) -> u64 {
     use std::os::unix::fs::MetadataExt;
     let w = dir.join("build/wine-root/usr/local");
@@ -453,6 +453,7 @@ fn build_stamp(dir: &Path) -> u64 {
     scan(&w.join("lib/wine"), 1);
     scan(&w.join("share/wine"), 0);
     scan(&dir.join("build/dxvk"), 1);
+    scan(&dir.join("webengine"), 0);
     note(&dir.join("scripts/make-runner.sh"));
     newest.max(0) as u64
 }
