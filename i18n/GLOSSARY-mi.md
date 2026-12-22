@@ -379,6 +379,13 @@ One convention, the one Māori software (MS, G) uses:
 | Retro Gaming / retro games | Kēmu tawhito | kēmu o mua | own: TA "tawhito" old, out of date; no entry for retro in TA. As "He Windows tawhito". **[check]** |
 | Modern Gaming / modern games | Kēmu o nāianei | kēmu hou | own: TA "o nāianei" of the present time, contemporary. Not hou alone, which also reads as "new games"; "newer" is hou ake. **[check]** |
 | Players (sidebar) / Player {n} | Kaitākaro / Kaitākaro {n} | — | TA "kaitākaro" (in the table). A controller for a player to use: mā ("Mā te kaitākaro 1 ngā pūmana kēmu katoa"). |
+| resolution | taumira | — | MS (MT, Taiuru): "screen resolution → taumira mata". Not in TA. |
+| texture (graphics) | kanokano | kakano | MS (MT, Taiuru): "Add Texture → Tāpirihia te Kanokano". TA "kakano" is grain, texture of cloth, colour. |
+| full version (not a trial) | te putanga katoa | — | Taiuru (Google): "Full version → Putanga katoa". Singular te; "ngā putanga katoa" = every version. |
+| trial version | putanga whakamātautau | putanga whakamātau (pre-release) | own: MS (Taiuru) "after trial → i muri i te wā whakamātautau". **[check]** |
+| unlock (a full game) | wetewete (wetekina) | — | own: TA "wetewete" release, set free. **[check]** |
+| arcade game | kēmu ārakeiti | — | own: transliteration; not in TA. **[check]** |
+| vibration (controller) | wiri | — | own: TA "wiri" tremble, shake. **[check]** |
 | plugged in (a controller) | kua honoa mai | — | TA "hono" connect, as in the file ("ina honoa mai he puku"). |
 | required (a part that can't be left out) | me mātua tāuta | herenga | own: "must be installed"; TA "me mātua ..." must, first and foremost. TA "whakature" is compulsory by law, "herenga" an obligation. **[check]** |
 | support (Android support) | tautoko | — | TA "tautoko" support (verb, modifier, noun), as "tautoko 16-bit" in the file. |

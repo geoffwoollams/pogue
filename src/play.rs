@@ -744,8 +744,8 @@ struct Prepared {
     log: PathBuf,
 }
 
-/// The runner for a game: its own choice (its settings file), else the default; a 32-bit game never gets the 64-bit-only
-/// runner when another one is installed.
+/// The runner for a game (runtime.rs). In an installation yet to move to the gecko runner, a game set to one of the older
+/// types keeps it, but a 32-bit game never gets the 64-bit-only one when another is installed.
 pub fn runner_for(settings: &crate::settings::Settings, app: &App) -> Runtime {
     let want = crate::apps::AppOptions::load_with_defaults(&app.settings_file, false, false).runner;
     let rt = Runtime::choose(settings, want);
@@ -783,7 +783,7 @@ fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, Stri
         return Err(t!("{name} is not set up in {folder}", name = app.name, folder = app.prefix.display()));
     }
     if is_x86(app) && !rt.has_32bit() {
-        return Err(t!("{title} is a 32-bit game and the 64-bit-only runner can't run it: download the standard runner in Settings", title = app.title()));
+        return Err(t!("{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner-gecko: check for updates in Settings.", title = app.title()));
     }
     let (_, exe) = crate::uwp::package_info(rt, &app.app_dir)?;
     // the program chosen in the game's Options instead of the manifest's
@@ -796,7 +796,7 @@ fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, Stri
         }
         None => exe,
     };
-    crate::uwp::gecko_prefix(rt, &app.prefix);
+    crate::uwp::complete_prefix(rt, &app.prefix);
 
     // the environment: Wine's, then wine-pogue's defaults for the app (which Wine would apply itself: set here first, so the
     // settings file can add to them, as to the add-ons list), then the app's conf and the user's settings file, in bash

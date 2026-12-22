@@ -17,18 +17,35 @@
 //!   - Cisco's OpenH264 (games' video recording when the GPU has no encoder), into the store's codecs folder
 //!     (fetch-frameworks too);
 //!   - wine-pogue's DOSBox-X for DOS games, and S3's display driver for a whole Windows 3.1 (win16rt --all).
-//! What the player left out (settings.rs's Parts: retro or modern games) isn't fetched here: a game that needs it gets
-//! it when it starts.
 //! It runs again whenever wine-pogue's version changes, as a new release may download more.
 //! Each download is checked against its pinned SHA-256 by wine-pogue before it is used.
 use crate::jobs::Ctx;
 use crate::paths;
 use crate::runtime::Runtime;
-use crate::settings::{Settings, State};
+use crate::settings::State;
 use crate::wingames;
 
 /// English, as jobs are told apart by their title: translated where it is shown (i18n::tr).
 pub const JOB_TITLE: &str = n!("Setting up Pogue's prefixes and downloading frameworks");
+
+/// What the first setup gets ready, one after the other: its job's stage.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Part {
+    /// Windows 3.x and DOS games.
+    Retro,
+    /// Newer Windows games and Store apps.
+    Modern,
+}
+
+impl Part {
+    /// The job's warning when not all of it could be downloaded.
+    pub fn failed(self) -> &'static str {
+        match self {
+            Part::Retro => t!("warning: not every Windows 3.x runtime could be downloaded"),
+            Part::Modern => t!("warning: not every framework package could be downloaded"),
+        }
+    }
+}
 
 /// Make both prefixes and download everything; Err when a prefix couldn't be made, a warning for each download that
 /// failed (the run is done again on the next start then).
@@ -41,32 +58,28 @@ pub fn fetch_frameworks(ctx: &Ctx, rt: &Runtime) -> Result<String, String> {
     for prefix in [paths::default_prefix(), paths::retro_prefix()] {
         wingames::ensure_prefix_quietly(ctx, rt, &prefix)?;
     }
-    let parts = Settings::load().parts.unwrap_or_default();
-    if parts.modern {
-        // the one Store apps share, so the first app set up doesn't wait for it
-        crate::uwp::prepare_prefix(ctx, rt, &paths::uwp_prefix())?;
-    }
+    // the one Store apps share, so the first app set up doesn't wait for it
+    crate::uwp::prepare_prefix(ctx, rt, &paths::uwp_prefix())?;
 
-    if parts.retro && rt.has_32bit() {
+    if rt.has_32bit() {
         ctx.step(t!("Downloading the Windows 3.x runtimes (Visual Basic, Entertainment Pack libraries)"));
         let retro = paths::retro_prefix();
         let mut c = wingames::wine_command(rt, &retro);
         c.args([r"C:\windows\syswow64\win16rt.exe", "--all"]);
         if ctx.run(&mut c).map(|code| code != 0).unwrap_or(true) {
-            ctx.warning(t!("warning: not every Windows 3.x runtime could be downloaded"));
+            ctx.warning(Part::Retro.failed());
             failed.push(t!("Windows 3.x runtimes"));
         }
     }
 
-    if parts.modern {
-        ctx.step(t!("Downloading the framework packages and the .NET runtime UWP apps use"));
-        let store = paths::uwp_data().join("frameworks");
-        let mut c = rt.python();
-        c.arg("fetch-frameworks").arg(&store);
-        if ctx.run(&mut c).map(|code| code != 0).unwrap_or(true) {
-            ctx.warning(t!("warning: not every framework package could be downloaded"));
-            failed.push(t!("framework packages"));
-        }
+    ctx.stage(Part::Modern as usize);
+    ctx.step(t!("Downloading the framework packages and the .NET runtime UWP apps use"));
+    let store = paths::uwp_data().join("frameworks");
+    let mut c = rt.python();
+    c.arg("fetch-frameworks").arg(&store);
+    if ctx.run(&mut c).map(|code| code != 0).unwrap_or(true) {
+        ctx.warning(Part::Modern.failed());
+        failed.push(t!("framework packages"));
     }
 
     if failed.is_empty() {

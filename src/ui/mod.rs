@@ -1,7 +1,7 @@
 //! The library window.
 mod activity;
 mod android;
-mod parts;
+mod ready;
 mod xbox360;
 mod bundle;
 pub(crate) mod fonts;
@@ -123,18 +123,13 @@ pub enum Level {
     Success,
 }
 
-/// The job that downloads a runner type.
-pub fn download_title(kind: runtime::RunnerKind) -> String {
-    t!("Downloading {name}", name = kind.asset_name())
-}
-
 #[derive(Clone)]
 pub enum BannerAction {
     OpenLog(PathBuf),
     OpenCrash(PathBuf),
     /// Send the crash report on the app's run with this log (crash_report.rs): once, quietly.
     SubmitReport(Box<App>, PathBuf),
-    /// Bring the runners installed up to this release.
+    /// Install this release's runner.
     UpdateRuntime(Release),
     /// Bring what Android games run on up to date.
     UpdateAndroid,
@@ -191,7 +186,6 @@ pub enum Pick {
     AddVersionFolder,
     FrameworkFile(String),
     FrameworkFolder(String),
-    RuntimeFolder,
     /// A picture for the Xbox Live gamer picture.
     Gamerpic,
     /// A Minecraft skin.
@@ -321,6 +315,7 @@ pub struct Gui {
     dialog: Option<Dialog>,
     /// Questions waiting for the one open to close (several things dropped at once): asked one after another.
     asks: std::collections::VecDeque<Dialog>,
+    ready: ready::Ready,
     android: android::AndroidUi,
     xbox360: xbox360::Xbox360Ui,
     banners: Vec<Banner>,
@@ -328,8 +323,6 @@ pub struct Gui {
     output_job: Option<usize>,
     /// Jobs that have had a notice (one closed by hand doesn't come back).
     noticed_jobs: HashSet<usize>,
-    /// Jobs setting games or Pogue's prefixes up (the web views offer waits for them): by ID, as their titles are translated.
-    setup_jobs: Vec<usize>,
     missing_deps: Vec<deps::Missing>,
     checks: Arc<Mutex<Checks>>,
     checks_handled: (bool, bool),
@@ -355,12 +348,6 @@ pub struct Gui {
     runtime_job: Option<(usize, String)>,
     /// A wine-pogue update downloading while Pogue stays usable; put in place once no game or other job is running.
     bg_runtime_job: Option<usize>,
-    /// Which games would show web pages (gecko.rs), found in the background: "<package>@<version>", yes or no.
-    web_tx: Sender<Vec<(String, bool)>>,
-    web_rx: Receiver<Vec<(String, bool)>>,
-    web_scanning: bool,
-    /// Look for a game to offer the runner with Wine Gecko to, once no dialog is showing.
-    gecko_pending: bool,
     self_update_job: Option<usize>,
     restart_pending: bool,
     iso_job_started: bool,
@@ -455,7 +442,6 @@ impl Gui {
         let (apps_tx, apps_rx) = channel();
         let (others_tx, others_rx) = channel();
         let (known_tx, known_rx) = channel();
-        let (web_tx, web_rx) = channel();
         let (picks_tx, picks_rx) = channel();
         let (ipc_tx, ipc_rx) = channel();
         {
@@ -489,10 +475,6 @@ impl Gui {
             others_rx,
             known_rx,
             known: crate::knownapps::load(),
-            web_tx,
-            web_rx,
-            web_scanning: false,
-            gecko_pending: false,
             apps_loading: false,
             apps_changed: false,
             pending_select: select,
@@ -522,12 +504,12 @@ impl Gui {
             last_poll: Instant::now() - Duration::from_secs(10),
             dialog: None,
             asks: Default::default(),
+            ready: Default::default(),
             android: Default::default(),
             xbox360: Default::default(),
             banners: Vec::new(),
             output_job: None,
             noticed_jobs: HashSet::new(),
-            setup_jobs: Vec::new(),
             missing_deps: deps::check(),
             checks: Arc::default(),
             checks_handled: (false, false),
@@ -617,6 +599,10 @@ impl Gui {
         if paths::managed_runtime().exists() && !runtime::installed_kinds().is_empty() {
             gui.jobs.queue(t!("Removing the old wine-uwp copy").to_string(), runtime::remove_old_managed);
         }
+        // the runners of the types Pogue no longer installs, once every game is on the gecko one
+        if runtime::has_superseded(&gui.settings) {
+            gui.jobs.spawn(t!("Removing the old wine-pogue").to_string(), runtime::remove_superseded);
+        }
         gui.select_after_load = gui.settings.last_selected.clone();
         // the library as it was last time, at once; both halves are read again below and replace it when they differ
         let cached = apps::Cached::load();
@@ -629,7 +615,7 @@ impl Gui {
         }
         gui.start_checks();
         crate::analytics::send_if_on();
-        gui.first_setup();
+        gui.get_ready();
         gui.reload_apps(None);
         // the known games' list, fetched quietly each time the library opens, and the games matched against it
         if std::env::var_os("POGUE_TEST_SCREENSHOT").is_none() {
@@ -657,11 +643,7 @@ impl Gui {
         }
         // for testing: open Settings at a section (POGUE_TEST_SETTINGS=0..5)
         if let Some(section) = std::env::var("POGUE_TEST_SETTINGS").ok().and_then(|v| v.parse::<usize>().ok()) {
-            gui.dialog = Some(Dialog::Settings {
-                custom: gui.settings.custom_runtime.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_default(),
-                use_custom: gui.settings.custom_runtime.is_some(),
-                section: section.min(dialogs::SECTIONS.len() - 1),
-            });
+            gui.dialog = Some(Dialog::Settings { section: section.min(dialogs::SECTIONS.len() - 1) });
         }
         gui
     }
@@ -701,7 +683,8 @@ impl Gui {
 
     /// Every job (but the updates the Updating popup shows) gets a notice, showing its step and progress as it runs.
     fn job_notices(&mut self) {
-        let hidden = self.overlay_jobs();
+        let mut hidden = self.overlay_jobs();
+        hidden.extend(self.ready_jobs());
         let new: Vec<(usize, String)> = self.jobs.list.iter()
             .filter(|j| matches!(j.state, JobState::Queued | JobState::Running) && !hidden.contains(&j.id) && !self.noticed_jobs.contains(&j.id))
             .map(|j| (j.id, j.title.clone())).collect();
@@ -746,15 +729,13 @@ impl Gui {
     /// Once wine-pogue is here: Pogue's prefixes made and every runtime and framework downloaded, in the background
     /// (setup.rs), until that has gone through once for this wine-pogue version (a new one may download more).
     fn first_setup(&mut self) {
-        let done = self.state.first_setup_done && self.state.first_setup_for.is_some()
-            && self.state.first_setup_for == self.rt.wine_version();
-        if done || self.settings.parts.is_none() || !self.rt.installed() || self.runtime_job.is_some()
+        if self.setup_done() || !self.rt.installed() || self.runtime_job.is_some()
             || self.jobs.list.iter().any(|j| j.title == crate::setup::JOB_TITLE && matches!(j.state, JobState::Queued | JobState::Running)) {
             return;
         }
         let rt = self.rt.clone();
-        let id = self.jobs.spawn(crate::setup::JOB_TITLE, move |ctx| crate::setup::fetch_frameworks(ctx, &rt));
-        self.setup_jobs.push(id);
+        let job = self.jobs.spawn(crate::setup::JOB_TITLE, move |ctx| crate::setup::fetch_frameworks(ctx, &rt));
+        self.ready_setup(job);
     }
 
     /// Settings' Check for updates: the checks run now, and say what they found even when nothing is new.
@@ -877,7 +858,7 @@ impl Gui {
             if let Some(a) = self.asked_check.as_mut() {
                 a.runtime = false;
                 match &r {
-                    Ok(rel) if !runtime::outdated(&self.settings, rel).is_empty() => a.wine = Some(rel.clone()),
+                    Ok(rel) if runtime::outdated(rel) => a.wine = Some(rel.clone()),
                     Ok(_) => {}
                     Err(e) => a.failed.push(format!("wine-pogue ({e})")),
                 }
@@ -885,15 +866,15 @@ impl Gui {
             match r {
                 Ok(rel) => {
                     let none = runtime::installed_kinds().is_empty();
-                    let todo = runtime::outdated(&self.settings, &rel);
-                    if none && todo.is_empty() {
-                        self.banner_with(Level::Error, t!("wine-{version} has no {file} to download.", version = rel.tag_name, file = self.settings.default_runner.asset()),
+                    let todo = runtime::outdated(&rel);
+                    if none && !todo {
+                        self.banner_with(Level::Error, t!("wine-{tag} has nothing Pogue can download", tag = rel.tag_name),
                                          vec![(t!("Try again").into(), BannerAction::RetryChecks)]);
                     } else if none {
-                        self.install_runners(rel, todo);
-                    } else if !todo.is_empty() {
+                        self.install_runner(rel);
+                    } else if todo {
                         if self.settings.auto_update_runtime {
-                            self.update_runners_in_background(rel, todo);
+                            self.update_runner_in_background(rel);
                         } else {
                             self.banner_with(Level::Info, t!("wine-{version} is available.", version = rel.tag_name),
                                              vec![(t!("Update").into(), BannerAction::UpdateRuntime(rel))]);
@@ -956,117 +937,35 @@ impl Gui {
         self.runtime_job.is_some() || self.self_update_job.is_some() || self.restart_pending
     }
 
-    /// Download runners of a release (the default one for a new user; the ones installed for an update), then remove the
-    /// wine-uwp copy Pogue used before the runners.
-    fn install_runners(&mut self, rel: Release, kinds: Vec<runtime::RunnerKind>) {
-        if self.runtime_job.is_some() || self.bg_runtime_job.is_some() || kinds.is_empty() {
+    /// Download a new user's runner, then remove the wine-uwp copy Pogue used before the runners.
+    fn install_runner(&mut self, rel: Release) {
+        if self.runtime_job.is_some() || self.bg_runtime_job.is_some() {
             return;
         }
         let title = t!("Installing wine-{version}", version = rel.tag_name);
         let id = self.jobs.queue(title.clone(), move |ctx| {
-            let mut done = Vec::new();
-            for k in kinds {
-                done.push(runtime::install(ctx, k, &rel)?);
-            }
+            let done = runtime::install(ctx, &rel)?;
             if crate::paths::managed_runtime().exists() {
                 ctx.line(runtime::remove_old_managed(ctx)?);
             }
             ctx.ui(UiEvent::RefreshApps { select: None });
-            Ok(done.join("; "))
+            Ok(done)
         });
         self.runtime_job = Some((id, title));
     }
 
-    /// Bring the installed runners to a new release without the update overlay: games keep starting on the runners there
-    /// now while the new ones download, and each is put in place once no game and no queued job is running. The bottom
+    /// Bring the runner to a new release (or a player with a type an older Pogue installed to the gecko runner) without the
+    /// update overlay: games keep starting on the one there now while the new one downloads, and it is put in place once no game and no queued job is running. The bottom
     /// bar shows its progress, and that it's done.
-    fn update_runners_in_background(&mut self, rel: Release, kinds: Vec<runtime::RunnerKind>) {
-        if self.runtime_job.is_some() || self.bg_runtime_job.is_some() || kinds.is_empty() {
+    fn update_runner_in_background(&mut self, rel: Release) {
+        if self.runtime_job.is_some() || self.bg_runtime_job.is_some() || !runtime::outdated(&rel) {
             return;
         }
         let tag = rel.tag_name.clone();
         self.bg_runtime_job = Some(self.jobs.spawn(t!("Updating wine-pogue to {tag}", tag), move |ctx| {
-            for k in kinds {
-                runtime::install_in_background(ctx, k, &rel)?;
-            }
+            runtime::install_in_background(ctx, &rel)?;
             Ok(t!("wine-{tag} is installed: games start on it from now on", tag))
         }));
-    }
-
-    /// Set a game to a runner type, downloading it when it isn't yet.
-    pub fn use_runner(&mut self, app: &App, kind: runtime::RunnerKind) {
-        let mut o = crate::export::app_options(&self.rt, app);
-        o.runner = Some(kind);
-        if let Err(e) = o.save(&app.settings_file) {
-            self.banner(Level::Error, t!("Couldn't save the options: {e}", e));
-            return;
-        }
-        self.options = None;
-        if !kind.installed() {
-            self.download_runner(kind);
-        }
-    }
-
-    /// Look, in the background, at the games not looked at yet: which would show web pages (gecko.rs).
-    fn check_web_views(&mut self) {
-        if self.web_scanning || runtime::custom_dir(&self.settings).is_some() {
-            return;
-        }
-        let todo: Vec<App> = self.uwp_apps.iter()
-            .filter(|a| !a.broken() && !self.state.web_views.contains_key(&crate::gecko::key(a)))
-            .cloned().collect();
-        if todo.is_empty() {
-            self.gecko_pending = true;
-            return;
-        }
-        self.web_scanning = true;
-        let tx = self.web_tx.clone();
-        let wake = self.wake();
-        std::thread::spawn(move || {
-            let found = todo.iter().map(|a| (crate::gecko::key(a), crate::gecko::uses_web_views(a))).collect();
-            let _ = tx.send(found);
-            wake();
-        });
-    }
-
-    /// Offer the runner with Wine Gecko to the games that would show web pages and don't have it (once per game): all
-    /// of them in one question, asked once the Store apps being set up are (several added at once: one question).
-    fn offer_gecko(&mut self) {
-        if self.dialog.is_some() || self.updating() {
-            return;
-        }
-        if self.jobs.list.iter().any(|j| self.setup_jobs.contains(&j.id) && matches!(j.state, JobState::Queued | JobState::Running)) {
-            return;
-        }
-        self.gecko_pending = false;
-        // the runner games start on has Wine Gecko (the only one installed, as the offline installer leaves it)
-        if self.settings.default_runner == runtime::RunnerKind::Gecko || runtime::custom_dir(&self.settings).is_some() || self.rt.has_gecko() {
-            return;
-        }
-        let apps: Vec<App> = self.uwp_apps.iter().filter(|a| {
-            !self.state.gecko_offered.contains(&a.name)
-                && self.state.web_views.get(&crate::gecko::key(a)).copied().unwrap_or(false)
-                && AppOptions::load_with_defaults(&a.settings_file, false, false).runner != Some(runtime::RunnerKind::Gecko)
-        }).cloned().collect();
-        if !apps.is_empty() {
-            for a in &apps {
-                self.state.gecko_offered.insert(a.name.clone());
-            }
-            self.state.save();
-            self.dialog = Some(Dialog::GeckoOffer { apps });
-        }
-    }
-
-    /// Download one more runner type (Settings, the web views offer), from the latest release.
-    pub fn download_runner(&mut self, kind: runtime::RunnerKind) {
-        if self.jobs.list.iter().any(|j| j.title == download_title(kind) && matches!(j.state, JobState::Queued | JobState::Running)) {
-            return;
-        }
-        self.jobs.queue(download_title(kind), move |ctx| {
-            ctx.step(t!("Looking for the latest wine-pogue release"));
-            let rel = crate::github::newest_release(runtime::REPO)?;
-            runtime::install(ctx, kind, &rel)
-        });
     }
 
     pub fn reload_apps(&mut self, select: Option<String>) {
@@ -1228,19 +1127,9 @@ impl Gui {
                     self.dlc.prefetch(&self.rt, &self.uwp_apps, &self.ctx);
                     self.migrate_old_versions();
                     self.update_file_types();
-                    self.check_web_views();
                 }
                 Err(e) => self.apps_error = Some(e),
             }
-        }
-        if let Ok(found) = self.web_rx.try_recv() {
-            self.web_scanning = false;
-            self.state.web_views.extend(found);
-            self.state.save();
-            self.gecko_pending = true;
-        }
-        if self.gecko_pending && self.dialog.is_none() {
-            self.offer_gecko();
         }
         if let Ok(list) = self.others_rx.try_recv() {
             self.others_loading = false;
@@ -1329,9 +1218,12 @@ impl Gui {
             if let Err(e) = &r {
                 // with the job's output (the newest of that name that failed)
                 let id = self.jobs.list.iter().rev().find(|j| j.title == title && matches!(j.state, JobState::Failed(_))).map(|j| j.id);
-                let mut b = Banner::new(Level::Error, t!("{title}: {e}", title = crate::i18n::tr(&title), e), Vec::new());
-                b.output = id;
-                self.banners.push(b);
+                // (what Pogue gets ready with is told by its card)
+                if !id.is_some_and(|id| self.ready_jobs().contains(&id)) {
+                    let mut b = Banner::new(Level::Error, t!("{title}: {e}", title = crate::i18n::tr(&title), e), Vec::new());
+                    b.output = id;
+                    self.banners.push(b);
+                }
             }
             // the first setup records itself as done: kept, as this copy of the state is saved again later
             if title == crate::setup::JOB_TITLE {
@@ -1351,12 +1243,7 @@ impl Gui {
         }
         self.android_poll();
         self.xbox360_poll();
-        // what Pogue can play: asked once, of new players after the welcome screen and of everyone who had Pogue before
-        // (POGUE_TEST_PARTS shows it for a test's screenshot)
-        if self.settings.parts.is_none() && self.dialog.is_none() && self.asks.is_empty()
-            && (std::env::var_os("POGUE_TEST_SCREENSHOT").is_none() || std::env::var_os("POGUE_TEST_PARTS").is_some()) {
-            self.dialog = Some(Dialog::Parts(parts::PartsForm::new(None)));
-        }
+        self.get_ready();
         if let Some(id) = self.bg_runtime_job {
             if !self.jobs.list.iter().any(|j| j.id == id && matches!(j.state, JobState::Queued | JobState::Running)) {
                 self.bg_runtime_job = None;
@@ -1384,7 +1271,7 @@ impl Gui {
         let others_busy = self.jobs.list.iter().any(|j| matches!(j.state, JobState::Queued | JobState::Running) && Some(j.id) != self.bg_runtime_job);
         let swapping = crate::jobs::SWAPPING.load(std::sync::atomic::Ordering::SeqCst);
         // not while the first start's choices are being made: the restart would lose them
-        let welcome = matches!(self.dialog, Some(Dialog::Welcome(_) | Dialog::Tutorial(_) | Dialog::Parts(_)));
+        let welcome = matches!(self.dialog, Some(Dialog::Welcome(_) | Dialog::Tutorial(_)));
         if self.restart_pending && !others_busy && !swapping && !welcome {
             if let Some(sel) = &self.selected {
                 self.settings.last_selected = Some(sel.clone());
@@ -1470,7 +1357,9 @@ impl Gui {
                 actions.push((t!("View backtrace").to_string(), BannerAction::OpenCrash(c.clone())));
             }
             let mut text = if r.last_crash.is_some() { t!("{title} crashed.", title) }
-                           else if let Some(e) = &r.last_error { t!("{title} didn't start: {e}.", title, e) }
+                           else if let Some(e) = r.last_error.as_ref().filter(|_| r.last_seconds > 0 && crate::others::source_of(key) == Some(crate::others::Source::Android)) {
+                               t!("{title} stopped: {e}.", title, e)
+                           } else if let Some(e) = &r.last_error { t!("{title} didn't start: {e}.", title, e) }
                            else { t!("{title} stopped with exit status {status}.", title, status = r.last_exit.unwrap_or(-1)) };
             // any failed run with a log can be reported, not only one that left a backtrace: sent at once if
             // Settings says so, otherwise offered
@@ -1522,7 +1411,7 @@ impl Gui {
             self.migration_tried.insert(format!("{n}@{s}"));
         }
         let rt = self.rt.clone();
-        let id = self.jobs.queue(t!("Setting up the other versions of your games").to_string(), move |ctx| {
+        self.jobs.queue(t!("Setting up the other versions of your games").to_string(), move |ctx| {
             let mut failed = Vec::new();
             for (name, slot, src) in todo {
                 ctx.step(t!("Moving {name} {slot} to a version of its own", name, slot));
@@ -1534,7 +1423,6 @@ impl Gui {
             ctx.ui(UiEvent::RefreshApps { select: None });
             if failed.is_empty() { Ok(t!("Every version is ready to play").into()) } else { Err(t!("couldn't move {versions}", versions = failed.join(", "))) }
         });
-        self.setup_jobs.push(id);
     }
 
     /// An app (version) for people: its title, and its version when there are several.
@@ -1661,7 +1549,6 @@ impl Gui {
                 Pick::Iso => rfd::FileDialog::new().add_filter(t!("Disc images"), DISC_EXTENSIONS).set_title(t!("Choose a disc image")).set_directory(&home).pick_file(),
                 Pick::Folder | Pick::AddVersionFolder => rfd::FileDialog::new().set_title(t!("Choose the folder with AppxManifest.xml")).set_directory(&home).pick_folder(),
                 Pick::FrameworkFolder(_) => rfd::FileDialog::new().set_title(t!("Choose a folder of framework packages")).set_directory(&home).pick_folder(),
-                Pick::RuntimeFolder => rfd::FileDialog::new().set_title(t!("Choose a wine-pogue folder")).set_directory(&home).pick_folder(),
                 Pick::Gamerpic => rfd::FileDialog::new().add_filter(t!("Pictures"), &["png", "PNG", "jpg", "JPG", "jpeg", "JPEG", "bmp", "BMP"])
                     .set_title(t!("Choose your profile picture")).set_directory(home.join("Pictures")).pick_file(),
                 Pick::McSkin => rfd::FileDialog::new().add_filter(t!("Pictures"), &["png", "PNG"])
@@ -1734,11 +1621,6 @@ impl Gui {
                 }
             }
             Pick::FrameworkFile(pkg) | Pick::FrameworkFolder(pkg) => self.import_frameworks(&pkg, path),
-            Pick::RuntimeFolder => {
-                if let Some(Dialog::Settings { custom, .. }) = &mut self.dialog {
-                    *custom = path.to_string_lossy().to_string();
-                }
-            }
             Pick::Gamerpic => match crate::settings::import_gamerpic(&path) {
                 Ok(p) => {
                     self.ctx.forget_image(&file_uri(&p));
@@ -1987,7 +1869,6 @@ impl Gui {
         let rt = self.rt.clone();
         let title = t!("Setting up {name}", name);
         let id = self.jobs.queue(title, move |ctx| install::setup(ctx, &rt, &path, &name, slot, home, launcher, frameworks));
-        self.setup_jobs.push(id);
         id
     }
 
@@ -2416,7 +2297,7 @@ impl eframe::App for Gui {
             ctx.request_repaint();
         }
         // the first start's choices stay on screen while wine-pogue downloads: they show its progress themselves
-        let welcome = matches!(self.dialog, Some(Dialog::Welcome(_) | Dialog::Tutorial(_) | Dialog::Parts(_)));
+        let welcome = matches!(self.dialog, Some(Dialog::Welcome(_) | Dialog::Tutorial(_)));
         if self.frames > 5 && self.updating() && !welcome {
             self.update_overlay(ctx);
         } else if self.frames > 5 {
@@ -2552,11 +2433,7 @@ impl Gui {
                     let r = settings_button(ui);
                     item(&r);
                     if r.clicked() {
-                        self.dialog = Some(Dialog::Settings {
-                            custom: self.settings.custom_runtime.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_default(),
-                            use_custom: self.settings.custom_runtime.is_some(),
-                            section: 0,
-                        });
+                        self.dialog = Some(Dialog::Settings { section: 0 });
                     }
                     let r = ui.button("⟳").on_hover_text(t!("Read the library again"));
                     item(&r);
@@ -2710,7 +2587,7 @@ impl Gui {
     /// Anything to show under the top bar (what banners_ui shows).
     fn has_banners(&self) -> bool {
         // (wine-pogue's download or update shows in the Updating popup only)
-        (!self.rt.installed() && !self.rt.managed()) || !self.missing_deps.is_empty() || !self.banners.is_empty()
+        (!self.rt.installed() && !self.rt.managed()) || !self.missing_deps.is_empty() || !self.banners.is_empty() || self.ready_shows()
     }
 
     /// The notices, floating over the foot of the library (`area`): they never move the library or the sidebar.
@@ -2724,6 +2601,10 @@ impl Gui {
             .pivot(egui::Align2::CENTER_BOTTOM).fixed_pos(egui::pos2(area.center().x, area.bottom() - 16.0))
             .show(ctx, |ui| {
                 ui.set_width(width);
+                // (the first start's screens have it in them)
+                if !matches!(self.dialog, Some(Dialog::Welcome(_) | Dialog::Tutorial(_))) && !self.updating() {
+                    self.ready_card(ui);
+                }
                 self.banners_ui(ui);
             });
     }
@@ -2732,8 +2613,8 @@ impl Gui {
         ui.spacing_mut().item_spacing.y = 2.0;
         if !self.rt.installed() && !self.rt.managed() {
             let text = match runtime::usable_folder(&self.rt.dir) {
-                Err(e) => t!("{e}. Choose another folder in Settings, or the downloaded runners.", e),
-                Ok(()) => t!("The wine-pogue folder {folder} can't be used: choose another one in Settings.", folder = self.rt.dir.display()),
+                Err(e) => t!("{e}. To go back to the wine-pogue Pogue downloads, open Settings, Updates.", e),
+                Ok(()) => t!("The wine-pogue folder {folder} can't be used. To go back to the wine-pogue Pogue downloads, open Settings, Updates.", folder = self.rt.dir.display()),
             };
             banner_frame(ui, Level::Warning, |ui| { ui.label(text); });
         }
@@ -2892,10 +2773,7 @@ impl Gui {
         if let Some((_, a)) = act {
             match a {
                 BannerAction::OpenLog(p) | BannerAction::OpenCrash(p) | BannerAction::OpenFolder(p) => util::open_path(&p),
-                BannerAction::UpdateRuntime(rel) => {
-                    let kinds = runtime::outdated(&self.settings, &rel);
-                    self.update_runners_in_background(rel, kinds)
-                }
+                BannerAction::UpdateRuntime(rel) => self.update_runner_in_background(rel),
                 BannerAction::UpdateAndroid => self.android_update(),
                 BannerAction::UpdateXbox360 => self.xbox360_set_up(),
                 BannerAction::RetryChecks => self.start_checks(),

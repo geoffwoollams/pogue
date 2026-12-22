@@ -518,7 +518,7 @@ pub fn game(app: &App) -> Value {
             }
             if g.source == crate::others::Source::Android {
                 v["runner"] = json!({ "kind": "waydroid-pogue", "version": crate::android::version() });
-                v["settings"] = json!({ "options": crate::android::Options::load(g.native_id()), "webview": crate::android::has_webview() });
+                v["settings"] = json!({ "options": crate::android::Options::load(g.native_id()) });
             }
             if g.source == crate::others::Source::Xbox360 {
                 let o = crate::xbox360::Options::load(g.native_id());

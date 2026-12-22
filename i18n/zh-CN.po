@@ -68,18 +68,6 @@ msgstr "486（66 MHz）"
 msgid "486 DX2, 66 MHz"
 msgstr "486 DX2，66 MHz"
 
-#: src/runtime.rs:79
-msgid "64-bit and 32-bit games. Web views (in-game browsers, casual games' ads) stay empty."
-msgstr "64 位和 32 位游戏。网页视图（游戏内浏览器、休闲游戏的广告）保持空白。"
-
-#: src/runtime.rs:81
-msgid "64-bit games only, without web views: the smallest."
-msgstr "仅限 64 位游戏，不含网页视图：体积最小。"
-
-#: src/runtime.rs:74
-msgid "64-bit only"
-msgstr "仅限 64 位"
-
 #: src/knownapps_schema.rs:127
 msgid "8088 PC (4.77 MHz)"
 msgstr "8088 PC（4.77 MHz）"
@@ -179,10 +167,6 @@ msgstr "弧形 CRT 屏幕，就像当年桌上那种鼓起的显示器"
 #: src/ui/welcome.rs:78
 msgid "A few choices before your library opens."
 msgstr "在打开游戏库之前，先做几个选择。"
-
-#: src/ui/dialogs.rs:1199
-msgid "A folder of my own, for every game, never updated: a runner, or a wine-pogue checkout with its own build"
-msgstr "我自己的文件夹，用于所有游戏，从不更新：一个运行器，或自行构建的 wine-pogue 源码"
 
 #: src/ui/dialogs.rs:741
 msgid "A game you added opens file types that another one opens already. Tick the ones the new one should open instead; the rest stay as they are. You can change any of them later in Settings."
@@ -599,17 +583,12 @@ msgstr "屏蔽广告"
 msgid "Block all network access"
 msgstr "阻止所有网络访问"
 
-#: src/wingames.rs:1196
-msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "启动 Windows 需要 wine-pogue 的 32 位部分，而此 wine-pogue（{version}）没有该部分（是仅限 64 位的运行器吗？）。请在“设置”中选择 wine-pogue-runner 或 wine-pogue-runner-gecko。"
+msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "启动 Windows 需要 wine-pogue 的 32 位部分，而此 wine-pogue（{version}）没有该部分（是仅限 64 位的运行器吗？）。需要 wine-pogue-runner-gecko：请在“设置”中检查更新。"
 
 #: src/ui/sidebar.rs:167
 msgid "Bring the game's window to the front"
 msgstr "将游戏窗口置于最前"
-
-#: src/ui/dialogs.rs:1204
-msgid "Browse…"
-msgstr "浏览…"
 
 #: src/settings.rs:150
 msgid "Buy content"
@@ -782,10 +761,6 @@ msgstr "选择图片…"
 #: src/ui/windows.rs:870
 msgid "Choose a program…"
 msgstr "选择程序…"
-
-#: src/ui/mod.rs:1569
-msgid "Choose a wine-pogue folder"
-msgstr "选择 wine-pogue 文件夹"
 
 #: src/ui/windows.rs:1340
 msgid "Choose another program…"
@@ -978,10 +953,6 @@ msgstr "无法读取游戏库：{e}"
 msgid "Couldn't save the options: {error}"
 msgstr "无法保存选项：{error}"
 
-#: src/ui/mod.rs:933
-msgid "Couldn't save the options: {e}"
-msgstr "无法保存选项：{e}"
-
 #: src/ui/dialogs.rs:996
 msgid "Crash reports and analytics"
 msgstr "崩溃报告和统计数据"
@@ -1055,10 +1026,6 @@ msgstr "默认（清单中的设置）"
 msgid "Default ({program})"
 msgstr "默认（{program}）"
 
-#: src/ui/sidebar.rs:500
-msgid "Default ({runner})"
-msgstr "默认（{runner}）"
-
 #: src/ui/windows.rs:791
 #: src/ui/windows.rs:1347
 msgid "Default icon"
@@ -1067,10 +1034,6 @@ msgstr "默认图标"
 #: src/knownapps_schema.rs:184
 msgid "Delete"
 msgstr "Delete"
-
-#: src/ui/dialogs.rs:1185
-msgid "Delete {runner} ({folder}). Games set to it use the default."
-msgstr "删除 {runner}（{folder}）。使用它的游戏将改用默认设置。"
 
 #: src/ui/mod.rs:2067
 msgid "Deleting the game's prefix {folder}"
@@ -1118,15 +1081,6 @@ msgstr "在桌面上双击即可用 wine-pogue 的 Wine 运行它，使用专为
 msgid "Down"
 msgstr "下"
 
-#: src/ui/dialogs.rs:1192
-msgid "Download"
-msgstr "下载"
-
-#: src/ui/dialogs.rs:409
-msgid "Download it and use it for this game"
-msgid_plural "Download it and use it for these games"
-msgstr[0] "下载并用于此游戏"
-
 #: src/ui/mod.rs:875
 #: src/updates.rs:81
 msgid "Downloading"
@@ -1148,10 +1102,6 @@ msgstr "正在下载 UWP 应用所用的框架包和 .NET 运行库"
 #: src/uwp.rs:405
 msgid "Downloading the framework packages it needs"
 msgstr "正在下载它所需的框架包"
-
-#: src/runtime.rs:444
-msgid "Downloading the wine-{tag} runner ({kind})"
-msgstr "正在下载 wine-{tag} 运行器（{kind}）"
 
 #: src/ui/mod.rs:123
 msgid "Downloading {name}"
@@ -1404,10 +1354,6 @@ msgstr "来自 {name} 的游戏"
 msgid "Games go into {folder}"
 msgstr "游戏将存放到 {folder}"
 
-#: src/ui/dialogs.rs:1170
-msgid "Games run on the default runner unless one is chosen for them (a game's Options)."
-msgstr "游戏默认使用默认运行器，除非为其另选（游戏的“选项”）。"
-
 #: src/ui/game_menu.rs:15
 #: src/ui/windows.rs:1266
 msgid "Games start full screen: this starts it in a window instead. Its title bar's button switches either way."
@@ -1534,10 +1480,6 @@ msgstr "在应用程序菜单中"
 #: src/ui/sidebar.rs:402
 msgid "In the applications menu and on the desktop"
 msgstr "在应用程序菜单和桌面上"
-
-#: src/ui/dialogs.rs:1209
-msgid "In use: {folder} ({version})"
-msgstr "正在使用：{folder}（{version}）"
 
 #: src/ui/dialogs.rs:215
 msgid "Include its saves and settings"
@@ -1965,10 +1907,6 @@ msgstr "正在这台电脑上查找游戏"
 msgid "Looking for other Pogues on this network…"
 msgstr "正在查找此网络中的其他 Pogue…"
 
-#: src/ui/mod.rs:997
-msgid "Looking for the latest wine-pogue release"
-msgstr "正在查找最新的 wine-pogue 版本"
-
 #: src/iso.rs:690
 #: src/wingames.rs:938
 msgid "Looking for what it installed"
@@ -2151,10 +2089,6 @@ msgstr "未找到该名称的地点。"
 #: src/guestsetup.rs:416
 msgid "No screen saver"
 msgstr "不使用屏幕保护程序"
-
-#: src/ui/dialogs.rs:416
-msgid "No thanks"
-msgstr "不用了"
 
 #: src/ui/dialogs.rs:807
 msgid "Nobody"
@@ -2850,10 +2784,6 @@ msgstr "移除…"
 msgid "Removing its prefix"
 msgstr "正在移除它的前缀"
 
-#: src/runtime.rs:498
-msgid "Removing the old runner"
-msgstr "正在移除旧的运行器"
-
 #: src/ui/mod.rs:570
 msgid "Removing the old wine-uwp copy"
 msgstr "正在移除旧的 wine-uwp 副本"
@@ -2985,18 +2915,6 @@ msgstr "在后台运行任务"
 #: src/ui/windows.rs:257
 msgid "Run the installer"
 msgstr "运行安装程序"
-
-#: src/ui/dialogs.rs:95
-msgid "Runner"
-msgstr "运行器"
-
-#: src/ui/sidebar.rs:498
-msgid "Runner:"
-msgstr "运行器："
-
-#: src/ui/dialogs.rs:1167
-msgid "Runners downloaded by Pogue"
-msgstr "Pogue 下载的运行器"
 
 #: src/ui/library.rs:250
 msgid "Running"
@@ -3458,10 +3376,6 @@ msgstr "声卡："
 msgid "Space"
 msgstr "空格键"
 
-#: src/runtime.rs:72
-msgid "Standard"
-msgstr "标准"
-
 #: src/guestos.rs:129
 msgid "Standard VGA"
 msgstr "标准 VGA"
@@ -3634,10 +3548,6 @@ msgstr "PC 的声卡。Windows 95、98 和 ME 能识别即插即用的 Sound Bla
 msgid "The Windows the game is told it runs on. Automatic is Windows 10; a game from the Windows 95 era that says it needs Windows 95 starts with Windows 95, which also gives it the 256-colour screen modes it asks for, its picture scaled to the screen."
 msgstr "告诉游戏它运行在哪个 Windows 上。“自动”为 Windows 10；Windows 95 时代声称需要 Windows 95 的游戏会以 Windows 95 启动，这样也会提供它所要求的 256 色屏幕模式，画面缩放至全屏。"
 
-#: src/ui/dialogs.rs:1166
-msgid "The Wine games run on"
-msgstr "运行游戏的 Wine"
-
 #: src/ui/game_menu.rs:19
 msgid "The app is told it's offline, but can still connect"
 msgstr "告诉应用它处于离线状态，但仍可连接"
@@ -3803,18 +3713,10 @@ msgstr "Pogue 为每个游戏找到的存档（商店应用的存档，以及 Wi
 msgid "The search didn't work: {e}"
 msgstr "搜索失败：{e}"
 
-#: src/runtime.rs:80
-msgid "The standard runner plus Wine Gecko, for games with web views (WebView, WebView2, ads). About 210 MB more."
-msgstr "标准运行器加上 Wine Gecko，适用于带网页视图（WebView、WebView2、广告）的游戏。大约多 210 MB。"
-
 #: src/ui/dialogs.rs:944
 #: src/ui/dialogs.rs:947
 msgid "The system's ({language})"
 msgstr "跟随系统（{language}）"
-
-#: src/ui/mod.rs:2548
-msgid "The wine-pogue folder {folder} can't be used: choose another one in Settings."
-msgstr "无法使用 wine-pogue 文件夹 {folder}：请在“设置”中另选一个。"
 
 #: src/ui/network.rs:310
 msgid "There isn't room: {size} to receive, {free} free."
@@ -3868,11 +3770,6 @@ msgstr "对方需要打开 Pogue、处于同一网络，并在“设置”的“
 #: src/ui/network.rs:460
 msgid "This Pogue's ID: {id}"
 msgstr "此 Pogue 的 ID：{id}"
-
-#: src/ui/dialogs.rs:405
-msgid "This can be changed later in the game's Options (Runner)."
-msgid_plural "This can be changed later in each game's Options (Runner)."
-msgstr[0] "以后可在各游戏的“选项”（运行器）中更改。"
 
 #: src/ui/dialogs.rs:1243
 msgid "This computer (its kind, system, graphics drivers, screens and controllers), the settings you changed, and the games set up in Pogue: their names, which version, how often and how long they were played, and how they last ran. Never your name or files: your home folder is sent as ~, and this computer as a code made from its ID, not the ID itself. It shows the developer what to fix and support next."
@@ -4022,10 +3919,6 @@ msgstr "正在用 {tool} 解包 ISO（无法挂载）"
 msgid "Unpacking the disc image"
 msgstr "正在解包光盘镜像"
 
-#: src/runtime.rs:458
-msgid "Unpacking the runner"
-msgstr "正在解包运行器"
-
 #: src/uwp.rs:318
 msgid "Unpacking {file}"
 msgstr "正在解包 {file}"
@@ -4169,11 +4062,6 @@ msgstr "使用眼动追踪"
 #: src/manifest.rs:191
 msgid "Use game controllers and other input devices directly (HID)"
 msgstr "直接使用游戏控制器和其他输入设备（HID）"
-
-#: src/ui/dialogs.rs:408
-msgid "Use it for this game"
-msgid_plural "Use it for these games"
-msgstr[0] "用于此游戏"
 
 #: src/manifest.rs:199
 msgid "Use low-level hardware"
@@ -4331,10 +4219,6 @@ msgstr "正在等待 {name} 接受"
 msgid "Waiting for {name} to come back"
 msgstr "正在等待 {name} 恢复连接"
 
-#: src/ui/dialogs.rs:393
-msgid "Web views for {title}?"
-msgstr "要为 {title} 启用网页视图吗？"
-
 #: src/ui/welcome.rs:77
 msgid "Welcome to Pogue"
 msgstr "欢迎使用 Pogue"
@@ -4487,10 +4371,6 @@ msgstr "Wine 无法在 {folder} 中创建前缀（运行 WINEPREFIX=\"{folder}\"
 msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
 msgstr "Wine 需要用 DOSBox 运行 DOS 程序，但尚未安装：请安装 DOSBox-X、DOSBox Staging 或 DOSBox 来玩它"
 
-#: src/runtime.rs:73
-msgid "With web views (Wine Gecko)"
-msgstr "带网页视图（Wine Gecko）"
-
 #: src/export.rs:137
 msgid "Working out what to copy"
 msgstr "正在确定要复制的内容"
@@ -4546,10 +4426,6 @@ msgstr "你的游戏库"
 #: src/ui/windows.rs:547
 msgid "Your name"
 msgstr "你的名字"
-
-#: src/ui/dialogs.rs:1078
-msgid "Your own wine-pogue folder is in use (the Runner section): Pogue never updates it."
-msgstr "正在使用你自己的 wine-pogue 文件夹（见“运行器”部分）：Pogue 从不更新它。"
 
 #: src/ui/dialogs.rs:1044
 msgid "Your picture, made square."
@@ -4919,10 +4795,6 @@ msgstr "下载失败：{url}：{e}"
 #: src/github.rs:87
 msgid "download interrupted: {e}"
 msgstr "下载中断：{e}"
-
-#: src/ui/dialogs.rs:1191
-msgid "downloading…"
-msgstr "正在下载…"
 
 #: src/deps.rs:28
 msgid "downloads framework packages"
@@ -5483,18 +5355,9 @@ msgstr "wine-pogue：{version}（{folder}）"
 msgid "wine-{tag} has no checksum for {file}"
 msgstr "wine-{tag} 没有 {file} 的校验和"
 
-#: src/runtime.rs:436
-#: src/runtime.rs:437
-msgid "wine-{tag} has no {file}"
-msgstr "wine-{tag} 没有 {file}"
-
 #: src/ui/mod.rs:924
 msgid "wine-{tag} is installed: games start on it from now on"
 msgstr "已安装 wine-{tag}：从现在起游戏将使用它启动"
-
-#: src/ui/mod.rs:822
-msgid "wine-{version} has no {file} to download."
-msgstr "wine-{version} 没有可下载的 {file}。"
 
 #: src/ui/mod.rs:749
 msgid "wine-{version} is available"
@@ -5544,10 +5407,6 @@ msgstr "在 {folder} 中未找到 {exe}（来自 AppxManifest.xml）"
 msgid "{extension} files"
 msgstr "{extension} 文件"
 
-#: src/ui/mod.rs:2547
-msgid "{e}. Choose another folder in Settings, or the downloaded runners."
-msgstr "{e}。请在“设置”中另选一个文件夹，或使用下载的运行器。"
-
 #: src/guestsetup.rs:431
 msgid "{file} can't be opened"
 msgstr "无法打开 {file}"
@@ -5594,13 +5453,11 @@ msgstr "{file} 中没有游戏。"
 msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings), or choose Proton (umu-run)."
 msgstr "{file} 是 32 位程序，而此 wine-pogue（{version}）无法运行 32 位程序：wine-uwp 11.22-uwp7 及更高版本才可以。请更新 wine-pogue（设置），或选择 Proton（umu-run）。"
 
-#: src/wingames.rs:671
-msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "{file} 是 DOS 程序，Wine 需要用其 32 位部分运行，而此 wine-pogue（{version}）没有该部分（是仅限 64 位的运行器吗？）。请在“设置”中选择 wine-pogue-runner 或 wine-pogue-runner-gecko。"
+msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{file} 是 DOS 程序，Wine 需要用其 32 位部分运行，而此 wine-pogue（{version}）没有该部分（是仅限 64 位的运行器吗？）。需要 wine-pogue-runner-gecko：请在“设置”中检查更新。"
 
-#: src/wingames.rs:674
-msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "{file} 是 Windows 3.x 程序，Wine 需要用其 32 位部分运行，而此 wine-pogue（{version}）没有该部分（是仅限 64 位的运行器吗？）。请在“设置”中选择 wine-pogue-runner 或 wine-pogue-runner-gecko。"
+msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{file} 是 Windows 3.x 程序，Wine 需要用其 32 位部分运行，而此 wine-pogue（{version}）没有该部分（是仅限 64 位的运行器吗？）。需要 wine-pogue-runner-gecko：请在“设置”中检查更新。"
 
 #: src/install.rs:441
 msgid "{file} is a framework package: imported, for the apps that need it"
@@ -6006,10 +5863,6 @@ msgstr "在 {title} 的选项中选择用来代替 {exe} 启动的 {program} 已
 msgid "{repo} has no releases"
 msgstr "{repo} 没有发布版本"
 
-#: src/ui/sidebar.rs:502
-msgid "{runner} (not downloaded)"
-msgstr "{runner}（未下载）"
-
 #: src/runtime.rs:432
 #: src/runtime.rs:485
 msgid "{runner} {tag} is installed"
@@ -6070,9 +5923,8 @@ msgstr "{title} 未能启动：{e}。"
 msgid "{title} has no folder in the bundle"
 msgstr "包中没有 {title} 的文件夹"
 
-#: src/play.rs:649
-msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it: download the standard runner in Settings"
-msgstr "{title} 是 32 位游戏，仅限 64 位的运行器无法运行它：请在“设置”中下载标准运行器"
+msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{title} 是 32 位游戏，仅限 64 位的运行器无法运行它。需要 wine-pogue-runner-gecko：请在“设置”中检查更新。"
 
 #: src/bundle.rs:208
 msgid "{title} is a whole Windows installation, which a bundle can't carry yet."
@@ -6159,16 +6011,6 @@ msgstr "这里已不再有 {title}"
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"
 msgstr "{title} 原先使用 Proton（umu-run）运行，但这里未安装：它将使用 wine-pogue 的 Wine 运行"
 
-#: src/ui/dialogs.rs:395
-msgid "{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them."
-msgid_plural "{title} show web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them."
-msgstr[0] "{title} 会在游戏内显示网页（广告、新闻、登录或帮助页面）。标准运行器会让它们保持空白；带 Wine Gecko 的运行器可以显示它们。"
-
-#: src/ui/dialogs.rs:400
-msgid "{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them. It is a download of its own, about 210 MB more."
-msgid_plural "{title} show web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them. It is a download of its own, about 210 MB more."
-msgstr[0] "{title} 会在游戏内显示网页（广告、新闻、登录或帮助页面）。标准运行器会让它们保持空白；带 Wine Gecko 的运行器可以显示它们。它需要单独下载，大约多 210 MB。"
-
 #: src/run_mode.rs:68
 #: src/run_mode.rs:129
 msgid "{title} stopped after {n} second with exit status {status}."
@@ -6242,10 +6084,6 @@ msgstr "{what} 失败：{reason}"
 #: src/ui/windows.rs:1277
 msgid "{z}×"
 msgstr "{z}×"
-
-#: src/ui/welcome.rs:159
-msgid "· in the background"
-msgstr "· 在后台"
 
 #: src/ui/game_menu.rs:96
 #: src/ui/sidebar.rs:141
@@ -6544,14 +6382,6 @@ msgstr "使用真正的 Steam,而不是 wine-pogue 的离线 Steam"
 msgid "wine-pogue gives games that use Steam their own offline Steam, so they run without the Steam client (it never contacts Steam). Tick this to turn that off, when the game is run through a real Steam client."
 msgstr "wine-pogue 会为使用 Steam 的游戏提供自带的离线 Steam,让它们无需 Steam 客户端即可运行(绝不会联系 Steam)。当游戏通过真正的 Steam 客户端运行时,勾选此项即可关闭它。"
 
-#: src/ui/android.rs:244
-msgid "Add support for web pages…"
-msgstr "添加网页支持…"
-
-#: src/ui/android.rs:246
-msgid "Adding web pages to Android games"
-msgstr "正在为 Android 游戏添加网页支持"
-
 #: src/ui/mod.rs:2563
 msgid "An Android game (.apk, .xapk, .apks, .apkm)…"
 msgstr "Android 游戏（.apk、.xapk、.apks、.apkm）…"
@@ -6575,10 +6405,6 @@ msgstr "Android 游戏"
 #: src/android.rs:445
 msgid "Android games are ready to be added"
 msgstr "现在可以添加 Android 游戏了"
-
-#: src/android.rs:445
-msgid "Android games can show web pages now"
-msgstr "Android 游戏现在可以显示网页了"
 
 #: src/ui/android.rs:69
 msgid "Android games can't run: {e}"
@@ -6631,14 +6457,6 @@ msgstr "正在下载（{size}）"
 #: src/ui/android.rs:150
 msgid "Everything it needs is on this computer already: there's nothing to download."
 msgstr "所需的一切已在这台电脑上：无需下载。"
-
-#: src/ui/android.rs:157
-msgid "For games that show web pages, such as news, help or signing in. Most don't need it, and you can add it later in a game's Options."
-msgstr "适用于会显示网页的游戏，例如新闻、帮助或登录页面。大多数游戏不需要，之后也可以在游戏的“选项”中添加。"
-
-#: src/ui/android.rs:245
-msgid "For games that show web pages, such as news, help or signing in: a download of about {size}, for every Android game"
-msgstr "适用于会显示网页的游戏，例如新闻、帮助或登录页面：需下载约 {size}，对所有 Android 游戏生效"
 
 #: src/ui/android.rs:163
 msgid "Getting ready for Android games"
@@ -6721,10 +6539,6 @@ msgstr "正在等待输入密码"
 #: src/android.rs:769
 msgid "Waiting for {title} to close"
 msgstr "正在等待 {title} 关闭"
-
-#: src/ui/android.rs:156
-msgid "Web pages too (about {size} more)"
-msgstr "同时支持网页（另需约 {size}）"
 
 #: src/android.rs:446
 msgid "What Android games run on is up to date"
@@ -6842,13 +6656,42 @@ msgstr "以窗口而非全屏方式启动。全屏时，将鼠标移到屏幕顶
 msgid "Looking for Android games installed before"
 msgstr "正在查找之前安装的 Android 游戏"
 
+#: src/android.rs:681
+msgid "it crashed"
+msgstr "游戏崩溃了"
+
+#: src/ui/mod.rs:1446
+msgid "{title} stopped: {e}."
+msgstr "{title} 已停止：{e}。"
+
+#: src/android.rs:668
+msgid "it crashed because what Android games run on is incomplete: Pogue's next update puts that right, or Check for updates in Settings does it now"
+msgstr "游戏崩溃了，因为 Android 游戏的运行环境不完整：Pogue 下次更新时会修复，也可以在“设置”中点击“检查更新”立即修复"
+
+msgid "Removing the old wine-pogue"
+msgstr "正在移除旧的 wine-pogue"
+
+msgid "Use the downloaded wine-pogue instead"
+msgstr "改用下载的 wine-pogue"
+
+msgid "Your own wine-pogue folder is in use ({folder}): Pogue never updates it."
+msgstr "正在使用你自己的 wine-pogue 文件夹（{folder}）：Pogue 从不更新它。"
+
+msgid "wine-{tag} has nothing Pogue can download"
+msgstr "wine-{tag} 没有 Pogue 可以下载的内容"
+
+msgid "The wine-pogue folder {folder} can't be used. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
+msgstr "无法使用 wine-pogue 文件夹 {folder}。要换回 Pogue 下载的 wine-pogue，请打开“设置”中的“更新”。"
+
+msgid "{e}. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
+msgstr "{e}。要换回 Pogue 下载的 wine-pogue，请打开“设置”中的“更新”。"
+
+msgid "Couldn't save the options: {e}"
+msgstr "无法保存选项：{e}"
+
 #: src/ui/xbox360.rs:60
 msgid "Adding Xbox 360 games"
 msgstr "正在添加 Xbox 360 游戏"
-
-#: src/ui/parts.rs:96
-msgid "Already here"
-msgstr "这里已有"
 
 #: src/ui/mod.rs:2605
 msgid "An Xbox 360 game: its disc image (.iso) or package…"
@@ -6857,10 +6700,6 @@ msgstr "Xbox 360 游戏：选择其光盘镜像（.iso）或包文件…"
 #: src/ui/mod.rs:872
 msgid "An update for what Xbox 360 games run on is available."
 msgstr "Xbox 360 游戏的运行环境有可用更新。"
-
-#: src/ui/parts.rs:47
-msgid "Android games, on a small Android of their own."
-msgstr "Android 游戏，运行在专属的小型 Android 系统上。"
 
 #: src/ui/xbox360.rs:168
 msgid "Changes to this game made by its players. They count from its next start."
@@ -6873,14 +6712,6 @@ msgstr "选择 Xbox 360 游戏"
 #: src/ui/mod.rs:1660
 msgid "Choose an Xbox 360 game's folder, or a folder of them"
 msgstr "选择一个 Xbox 360 游戏的文件夹，或包含多个游戏文件夹的文件夹"
-
-#: src/ui/dialogs.rs:1277
-msgid "Choose what Pogue can play…"
-msgstr "选择 Pogue 可以玩什么…"
-
-#: src/ui/parts.rs:41
-msgid "DOSBox-X for DOS games, and what games for Windows 1 to 3.x, 95, 98, ME, NT and 2000 need."
-msgstr "用于 DOS 游戏的 DOSBox-X，以及 Windows 1 至 3.x、95、98、ME、NT 和 2000 游戏所需的内容。"
 
 #: src/ui/xbox360.rs:116
 msgid "Delete its saves too (this can't be undone)"
@@ -6910,10 +6741,6 @@ msgstr "正在为 Xbox 360 游戏做准备"
 msgid "Looking at {name}"
 msgstr "正在查看 {name}"
 
-#: src/ui/parts.rs:43
-msgid "Modern Gaming"
-msgstr "现代游戏"
-
 #: src/ui/xbox360.rs:239
 msgid "No controller is plugged in."
 msgstr "未连接任何手柄。"
@@ -6927,10 +6754,6 @@ msgstr "玩家 {n}"
 msgid "Players"
 msgstr "玩家"
 
-#: src/ui/parts.rs:32
-msgid "Pogue downloads what you tick in the background. What you leave out is fetched only if a game needs it."
-msgstr "Pogue 会在后台下载你勾选的内容。未勾选的内容只在游戏需要时才会获取。"
-
 #: src/ui/xbox360.rs:95
 msgid "Pogue needs a small extra part to play Xbox 360 games, downloaded once."
 msgstr "Pogue 需要一个小型附加组件才能运行 Xbox 360 游戏，只需下载一次。"
@@ -6943,18 +6766,6 @@ msgstr "要从库中移除 {title} 吗？"
 msgid "Removing {title}: {e}"
 msgstr "移除 {title} 时出错：{e}"
 
-#: src/ui/parts.rs:41
-msgid "Retro Gaming"
-msgstr "怀旧游戏"
-
-#: src/ui/dialogs.rs:1277
-msgid "Retro and modern Windows games, Xbox 360 games and Android games: what is downloaded for each"
-msgstr "怀旧与现代 Windows 游戏、Xbox 360 游戏和 Android 游戏：各自要下载的内容"
-
-#: src/ui/parts.rs:37
-msgid "Runs Windows games and apps, with the web pages some of them show."
-msgstr "运行 Windows 游戏和应用，包括其中部分显示的网页。"
-
 #: src/ui/xbox360.rs:102
 msgid "Set it up and add"
 msgstr "设置并添加"
@@ -6966,10 +6777,6 @@ msgstr "部分游戏已添加，但并非全部：{why}"
 #: src/ui/xbox360.rs:164
 msgid "Start in a window instead of full screen. F11 switches while playing."
 msgstr "在窗口中而非全屏启动。游玩时按 F11 切换。"
-
-#: src/ui/parts.rs:43
-msgid "The frameworks and runtimes newer Windows games and Microsoft Store apps need: Visual C++, .NET, DirectX and more."
-msgstr "较新的 Windows 游戏和 Microsoft Store 应用所需的框架和运行库：Visual C++、.NET、DirectX 等。"
 
 #: src/ui/xbox360.rs:99
 msgid "The game's files stay where they are: keep them there to play it."
@@ -6986,10 +6793,6 @@ msgstr "正在更新 Xbox 360 游戏的运行环境"
 #: src/xbox360.rs:191
 msgid "What Xbox 360 games run on is up to date"
 msgstr "Xbox 360 游戏的运行环境已是最新"
-
-#: src/ui/parts.rs:31
-msgid "What would you like to play?"
-msgstr "你想玩什么？"
 
 #: src/ui/sidebar.rs:407
 msgid "Which player each controller and the keyboard are"
@@ -7011,10 +6814,6 @@ msgstr "现在可以添加 Xbox 360 游戏了"
 msgid "Xbox 360 games set up in Pogue"
 msgstr "在 Pogue 中设置的 Xbox 360 游戏"
 
-#: src/ui/parts.rs:45
-msgid "Xbox 360 games, from disc images and game folders."
-msgstr "从光盘镜像和游戏文件夹运行 Xbox 360 游戏。"
-
 #: src/ui/mod.rs:2609
 msgid "Xbox 360 games: a folder with one or more…"
 msgstr "Xbox 360 游戏：选择包含一个或多个游戏的文件夹…"
@@ -7026,10 +6825,6 @@ msgstr "你也可以将应用包文件、Windows 安装程序或程序、Android
 #: src/ui/xbox360.rs:91
 msgid "Your first Xbox 360 game"
 msgstr "你的第一个 Xbox 360 游戏"
-
-#: src/ui/parts.rs:96
-msgid "about {size}"
-msgstr "约 {size}"
 
 #: src/xbox360.rs:240
 msgid "it asks for disc {n}, which isn't in the library: add it to this game by dropping it on Pogue"
@@ -7067,21 +6862,9 @@ msgstr "显卡无法运行它：Xbox 360 游戏需要 Vulkan"
 msgid "there isn't enough room in {folder}: Xbox 360 games need {size} free to set up"
 msgstr "{folder} 中的空间不足：设置 Xbox 360 游戏需要 {size} 可用空间"
 
-#: src/ui/parts.rs:48
-msgid "waydroid-pogue (Android support)"
-msgstr "waydroid-pogue（Android 支持）"
-
 #: src/xbox360.rs:557
 msgid "what Xbox 360 games run on isn't here: open Pogue and start it from there"
 msgstr "缺少 Xbox 360 游戏的运行环境：请打开 Pogue 并从那里启动"
-
-#: src/ui/parts.rs:37
-msgid "wine-pogue-gecko (required)"
-msgstr "wine-pogue-gecko（必需）"
-
-#: src/ui/parts.rs:45
-msgid "xenia-pogue (Xbox 360 support)"
-msgstr "xenia-pogue（Xbox 360 支持）"
 
 #: src/ui/mod.rs:1894
 msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
@@ -7095,3 +6878,111 @@ msgstr[0] "库中已有 {n} 个游戏"
 #: src/xbox360.rs:392
 msgid "{title} is in your library"
 msgstr "{title} 已在库中"
+
+#: src/ui/xbox360.rs:185
+msgid "Controller vibration"
+msgstr "手柄振动"
+
+#: src/ui/ready.rs:214
+msgid "Downloading: {percent}%"
+msgstr "正在下载：{percent}%"
+
+#: src/ui/ready.rs:236
+msgid "Everything is ready to play"
+msgstr "一切就绪，可以开始玩了"
+
+#: src/ui/xbox360.rs:186
+msgid "For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game"
+msgstr "适用于以试用版启动并提示解锁完整版的街机游戏，以及包含这类游戏的光盘"
+
+#: src/ui/ready.rs:236
+msgid "Getting Pogue ready for every kind of game"
+msgstr "正在为各类游戏准备 Pogue"
+
+#: src/ui/xbox360.rs:181
+msgid "Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
+msgstr "越高越清晰，显卡负担也越重。“自动”在显存充足的显卡上为 2x，在处理器内置显卡上为 1x。如果游戏画面不对，请试试 1x。"
+
+#: src/ui/xbox360.rs:184
+msgid "In the top left corner of the game"
+msgstr "显示在游戏左上角"
+
+#: src/ui/ready.rs:229
+msgid "Make this smaller: it goes on in the background"
+msgstr "缩小：会在后台继续"
+
+#: src/ui/ready.rs:33
+msgid "Modern games"
+msgstr "现代游戏"
+
+#: src/ui/ready.rs:352
+msgid "Not downloaded"
+msgstr "未下载"
+
+#: src/ui/ready.rs:353
+msgid "Not on this computer"
+msgstr "此电脑不支持"
+
+#: src/ui/xbox360.rs:185
+msgid "Off, no controller shakes in this game"
+msgstr "关闭后，手柄在此游戏中不会振动"
+
+#: src/ui/ready.rs:242
+msgid "Pogue also tries again the next time it starts."
+msgstr "Pogue 下次启动时也会重试。"
+
+#: src/ui/ready.rs:351
+msgid "Ready"
+msgstr "就绪"
+
+#: src/ui/xbox360.rs:175
+msgid "Resolution"
+msgstr "分辨率"
+
+#: src/ui/ready.rs:32
+msgid "Retro games"
+msgstr "复古游戏"
+
+#: src/ui/xbox360.rs:183
+msgid "Roads, floors and walls stay sharp into the distance. In rare cases something looks wrong with it."
+msgstr "道路、地面和墙壁在远处依然清晰。极少数情况下画面会不对。"
+
+#: src/ui/xbox360.rs:183
+msgid "Sharper textures"
+msgstr "更清晰的纹理"
+
+#: src/ui/ready.rs:216
+msgid "Show the downloads"
+msgstr "显示下载"
+
+#: src/ui/xbox360.rs:184
+msgid "Show the frame rate"
+msgstr "显示帧率"
+
+#: src/ui/ready.rs:236
+msgid "Some downloads didn't finish"
+msgstr "有些下载未完成"
+
+#: src/ui/xbox360.rs:186
+msgid "Unlock full arcade games"
+msgstr "解锁完整版街机游戏"
+
+#: src/ui/ready.rs:31
+msgid "Windows games"
+msgstr "Windows 游戏"
+
+#: src/ui/ready.rs:350
+msgid "Working…"
+msgstr "进行中…"
+
+#: src/ui/ready.rs:34
+msgid "Xbox 360 games"
+msgstr "Xbox 360 游戏"
+
+#: src/ui/ready.rs:242
+msgid "You can play and add games meanwhile. This is done once."
+msgstr "在此期间你可以玩游戏和添加游戏。只需进行一次。"
+
+#: src/ui/activity.rs:83
+msgid "Your library opens once Windows games are ready. The rest goes on in the background."
+msgstr "Windows 游戏就绪后，游戏库就会打开。其余内容在后台继续。"

@@ -17,13 +17,13 @@ pub(super) struct AndroidUi {
     files: Vec<PathBuf>,
     play: Option<String>,
     job: Option<(usize, Doing)>,
-    /// The game whose options the sidebar shows: its package name, its options, and whether web pages are supported.
-    edit: Option<(String, Options, bool)>,
+    /// The game whose options the sidebar shows: its package name and its options.
+    edit: Option<(String, Options)>,
 }
 
 #[derive(Clone, Copy, PartialEq)]
 enum Doing {
-    /// Downloading what games run on (the first time, web pages, an update).
+    /// Downloading what games run on (the first time, an update).
     SetUp,
     /// The one-time system changes, with the player's password.
     Allow,
@@ -34,6 +34,7 @@ impl Gui {
     pub(super) fn add_android(&mut self, files: Vec<PathBuf>) {
         if self.android.job.is_some() {
             self.android.files.extend(files); // they go on by themselves after it
+            self.show_ready();
             return;
         }
         if android::installed() {
@@ -50,7 +51,7 @@ impl Gui {
             f.extend(files);
             return;
         }
-        self.ask(Dialog::AndroidFirst { files, webview: false, sizes: [android::download_size(false), android::download_size(true)] });
+        self.ask(Dialog::AndroidFirst { files, size: android::download_size() });
     }
 
     /// What was asked for, now that nothing is in its way: the games installed, or the one to play started.
@@ -83,21 +84,25 @@ impl Gui {
         }
     }
 
-    fn android_set_up(&mut self, title: String, webview: bool) {
+    fn android_set_up(&mut self, title: String) {
         if self.android.job.is_none() {
-            let id = self.jobs.spawn_cancellable(title, move |ctx| android::set_up(ctx, webview));
+            let id = self.jobs.spawn_cancellable(title, android::set_up);
             self.android.job = Some((id, Doing::SetUp));
         }
     }
 
+    pub(super) fn android_job(&self) -> Option<usize> {
+        self.android.job.as_ref().map(|(id, _)| *id)
+    }
+
     /// What Android games run on, before the first of them.
     pub(super) fn android_get_ready(&mut self) {
-        self.android_set_up(t!("Getting ready for Android games").into(), false);
+        self.android_set_up(t!("Getting ready for Android games").into());
     }
 
     /// Bring what Android games run on up to date, in the background: put in place once none of them is running.
     pub(super) fn android_update(&mut self) {
-        self.android_set_up(t!("Updating what Android games run on").into(), false);
+        self.android_set_up(t!("Updating what Android games run on").into());
     }
 
     /// The job for Android games finished: on to what waited for it.
@@ -138,8 +143,8 @@ impl Gui {
         true
     }
 
-    /// The first Android game: what is downloaded for it, and whether web pages are wanted too.
-    pub(super) fn android_first_dialog(&mut self, ui: &mut egui::Ui, files: &[PathBuf], webview: &mut bool, sizes: [u64; 2]) -> Outcome {
+    /// The first Android game: what is downloaded for it.
+    pub(super) fn android_first_dialog(&mut self, ui: &mut egui::Ui, files: &[PathBuf], size: u64) -> Outcome {
         ui.heading(t!("Your first Android game"));
         for f in files.iter().take(6) {
             ui.add(egui::Label::new(RichText::new(f.file_name().unwrap_or_default().to_string_lossy()).bold()).truncate());
@@ -150,22 +155,18 @@ impl Gui {
         }
         ui.label(t!("Android games run on a small Android of their own, made for Pogue. You only ever see the game: \
                      Android starts and stops with it. Pogue has to download it once."));
-        let size = sizes[*webview as usize];
         if size == 0 {
             ui.label(t!("Everything it needs is on this computer already: there's nothing to download."));
         } else {
             ui.label(RichText::new(t!("Download: about {size}. On the disk: about {disk}.", size = util::human_size(size),
-                                      disk = util::human_size(if *webview { 1_800_000_000 } else { 1_400_000_000 }))).bold());
+                                      disk = util::human_size(android::DISK_SIZE))).bold());
         }
-        ui.add_space(4.0);
-        super::check(ui, webview, t!("Web pages too (about {size} more)", size = util::human_size(android::webview_size())));
-        ui.dim(t!("For games that show web pages, such as news, help or signing in. Most don't need it, and you can add it later in a game's Options."));
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             let yes = if size == 0 { t!("Set it up and install") } else { t!("Download and install") };
             if ui.button(RichText::new(yes).bold()).clicked() {
                 self.android.files.extend(files.iter().cloned());
-                self.android_set_up(t!("Getting ready for Android games").into(), *webview);
+                self.android_set_up(t!("Getting ready for Android games").into());
                 return Outcome::Close;
             }
             if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
@@ -231,10 +232,10 @@ impl Gui {
     /// An Android game's options (the sidebar's, and the game menu's): saved as they change.
     pub(super) fn android_options_ui(&mut self, ui: &mut egui::Ui, app: &App) {
         let Some(package) = app.other.as_ref().map(|g| g.native_id().to_string()) else { return };
-        if self.android.edit.as_ref().is_none_or(|(p, ..)| *p != package) {
-            self.android.edit = Some((package.clone(), Options::load(&package), android::has_webview()));
+        if self.android.edit.as_ref().is_none_or(|(p, _)| *p != package) {
+            self.android.edit = Some((package.clone(), Options::load(&package)));
         }
-        let Some((_, o, webview)) = self.android.edit.as_mut() else { return };
+        let Some((_, o)) = self.android.edit.as_mut() else { return };
         let mut failed = None;
         if super::check(ui, &mut o.windowed, t!("Start in a window"))
             .on_hover_text(t!("Start in a window instead of full screen. In full screen, move the mouse to the top of the screen for the game's title bar.")).changed() {
@@ -244,16 +245,8 @@ impl Gui {
             .on_hover_text(t!("The game starts without any network: no ads, no online play and nothing sent. For a running game, it counts from its next start.")).changed() {
             failed = o.save(&package).err().or(failed);
         }
-        let webview = *webview;
         if let Some(e) = failed {
             self.banner(Level::Error, t!("Couldn't save the options: {e}", e));
-        }
-        if !webview {
-            let size = util::human_size(android::webview_size());
-            if ui.add_enabled(self.android.job.is_none(), egui::Button::new(t!("Add support for web pages…")))
-                .on_hover_text(t!("For games that show web pages, such as news, help or signing in: a download of about {size}, for every Android game", size)).clicked() {
-                self.android_set_up(t!("Adding web pages to Android games").into(), true);
-            }
         }
     }
 }

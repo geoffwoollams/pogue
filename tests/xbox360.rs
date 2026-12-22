@@ -125,10 +125,12 @@ fn set_up_add_play_and_remove() {
     assert!(std::fs::read_to_string(&launcher).unwrap().contains("xbox360:425307db"));
 
     // played with its patches, by the players chosen, then stopped as the library does
-    std::fs::write(h.data("xbox360/options.json"), r#"{"425307db":{"patches":["60 FPS"],"windowed":true}}"#).unwrap();
+    std::fs::write(h.data("xbox360/options.json"), r#"{"425307db":{"patches":["60 FPS"],"windowed":true,"resolution":1,"vibration":false}}"#).unwrap();
     std::fs::write(h.data("xbox360/players.json"), r#"{"0300#2":2}"#).unwrap();
     let running = h.data("xbox360/data/running");
-    for (full, end) in [("", "--patch 60 FPS --player 0300#2=2 --windowed"), ("1", "--patch 60 FPS --player 0300#2=2")] {
+    for (full, end) in [
+        ("", "--patch 60 FPS --set draw_resolution_scale_x=1 --set draw_resolution_scale_y=1 --set vibration=false --player 0300#2=2 --windowed"),
+        ("1", "--patch 60 FPS --set draw_resolution_scale_x=1 --set draw_resolution_scale_y=1 --set vibration=false --player 0300#2=2")] {
         let mut game = h.pogue(&["--run", "xbox360:425307db", "--from-gui"]).env("UWP_GUI_FULLSCREEN", full).spawn().unwrap();
         h.wait("the game to start", || running.exists());
         assert!(h.calls().trim_end().ends_with(end), "{}", h.calls());

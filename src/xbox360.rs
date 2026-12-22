@@ -1,5 +1,5 @@
 //! Xbox 360 games (disc images, game folders and packages), run by xenia-pogue: one program that shows only the game's
-//! window. Nothing of it is downloaded before it is wanted (the first game added, or ticked in the parts Pogue has).
+//! window. Pogue downloads it ahead of time (ui/ready.rs).
 //!
 //! What it needs is listed in `downloads_xenia.txt` in xenia-pogue's repository (downloads.rs reads it):
 //! - `runtime`: the program itself, unpacked into `runtime/` in Pogue's Xbox 360 folder;
@@ -444,15 +444,47 @@ pub fn patches(id: &str) -> Vec<Patch> {
 }
 
 /// A game's options in the sidebar.
-#[derive(Serialize, Deserialize, Default, Clone, Debug, PartialEq)]
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(default)]
 pub struct Options {
     /// The patches turned on, by name.
     pub patches: BTreeSet<String>,
     pub windowed: bool,
+    /// Times the console's resolution (1280x720); 0: by the graphics card, which the runner decides.
+    pub resolution: u8,
+    /// Textures seen at an angle kept sharp (anisotropic filtering).
+    pub sharp: bool,
+    pub frame_rate: bool,
+    pub vibration: bool,
+    /// Arcade games that would start as a trial start as the full game.
+    pub full_games: bool,
 }
 
+impl Default for Options {
+    fn default() -> Self {
+        Options { patches: BTreeSet::new(), windowed: false, resolution: 0, sharp: false, frame_rate: false, vibration: true, full_games: false }
+    }
+}
+
+/// The highest `resolution`.
+pub const MOST_RESOLUTION: u8 = 3;
+
 impl Options {
+    /// What changes the runner's own settings (the rest are the runner's options).
+    fn settings(&self) -> Vec<String> {
+        let mut s = Vec::new();
+        if (1..=MOST_RESOLUTION).contains(&self.resolution) {
+            s.extend(["x", "y"].map(|a| format!("draw_resolution_scale_{a}={}", self.resolution)));
+        }
+        for (on, setting) in [(self.sharp, "anisotropic_override=5"), (self.frame_rate, "fps_overlay=true"),
+                              (!self.vibration, "vibration=false"), (self.full_games, "license_mask=1")] {
+            if on {
+                s.push(setting.to_string());
+            }
+        }
+        s
+    }
+
     fn file() -> PathBuf {
         dir().join("options.json")
     }
@@ -536,6 +568,9 @@ fn launch_args(k: &Known, o: &Options, players: &Players, fullscreen: bool) -> V
     }
     for p in &o.patches {
         a.extend(["--patch".into(), p.into()]);
+    }
+    for s in o.settings() {
+        a.extend(["--set".into(), s.into()]);
     }
     a.extend(players.args().into_iter().map(Into::into));
     if o.windowed && !fullscreen {
@@ -641,9 +676,14 @@ mod tests {
         assert_eq!(key(&k[0]), "425307db");
         let g = to_game(&key(&k[0]), &k[0]);
         assert_eq!((g.id.as_str(), g.native_id(), g.is_own()), ("xbox360:425307db", "425307db", true));
-        let o = Options { patches: ["60 FPS".to_string()].into(), windowed: true };
+        let o = Options { patches: ["60 FPS".to_string()].into(), windowed: true, ..Default::default() };
         assert_eq!(launch_args(&k[0], &o, &Players::default(), false), ["launch", "/g/WET", "--title", "WET", "--patch", "60 FPS", "--windowed"]);
         assert_eq!(launch_args(&k[0], &o, &Players::default(), true).last().unwrap(), "60 FPS");
+        assert!(Options::default().settings().is_empty());
+        let o: Options = serde_json::from_str(r#"{"resolution":2,"sharp":true,"frame_rate":true,"vibration":false,"full_games":true}"#).unwrap();
+        assert_eq!(o.settings(), ["draw_resolution_scale_x=2", "draw_resolution_scale_y=2", "anisotropic_override=5", "fps_overlay=true", "vibration=false", "license_mask=1"]);
+        // options kept by a Pogue without these
+        assert!(serde_json::from_str::<Options>(r#"{"windowed":true}"#).unwrap().vibration);
         assert_eq!(key(&Known { name: "My Game".into(), title_id: "00000000".into(), ..Default::default() }), util::slug("My Game"));
     }
 }

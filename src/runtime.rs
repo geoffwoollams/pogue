@@ -1,91 +1,111 @@
 //! wine-pogue's Wine: the runners Pogue downloads, or a folder of the user's own.
 //!
-//! Each wine-pogue release has three runners (scripts/make-runner.sh in wine-pogue), each a folder with bin/wine, lib/wine,
-//! share/wine and share/wine/uwp (uwptool.py, the apps' defaults and the `runner` marker):
-//! - wine-pogue-runner: 64-bit and 32-bit apps, no Wine Gecko (web views stay empty), the default;
-//! - wine-pogue-runner-gecko: the same with Wine Gecko (WebView, WebView2, casual games' ads);
-//! - wine-pogue-runner-64only: 64-bit apps only, the smallest.
+//! Pogue installs one runner, wine-pogue-runner-gecko: 64-bit and 32-bit games, with Wine Gecko for web views (WebView,
+//! WebView2, casual games' ads). It is a folder with bin/wine, lib/wine, share/wine and share/wine/uwp (uwptool.py, the
+//! apps' defaults and the `runner` marker), kept in ~/.local/share/pogue/runners/gecko with its release tag in
+//! INSTALLED_TAG. wine-pogue's releases have two more, for other launchers: wine-pogue-runner (no Wine Gecko) and
+//! wine-pogue-runner-64only (no 32-bit side either).
 //!
-//! Each type is kept in a folder of its own, ~/.local/share/pogue/runners/<normal|gecko|64only>, with the release
-//! tag in INSTALLED_TAG; any of them may be installed. Settings choose the default, and a game may use another type.
+//! Pogue 0.8 and older installed those two as well (runners/normal, runners/64only), and a game could choose one
+//! (UWP_RUNNER in its settings file). An installation that has one still plays on it until the usual update has brought
+//! the gecko runner; from then on every game runs on that one, whatever it was set to (it has all the others have), and
+//! the old ones are removed. A game's old choice stays in its settings file, unused.
 //!
-//! A folder of the user's own (WINE_UWP_DIR, or Settings) is either a runner folder (bin/wine and share/wine/uwp), used
+//! A folder of the user's own (WINE_UWP_DIR, or `custom_runtime` in settings.json) is either a runner folder (bin/wine and share/wine/uwp), used
 //! as it is, or a wine-pogue checkout with its own build (build/wine-root and scripts/): its build is staged as a runner in
 //! runners/dev by the checkout's own scripts/make-runner.sh (again whenever the build is newer), and its scripts/uwptool.py
 //! and apps/ are used straight from the checkout.
 use crate::jobs::Ctx;
 use crate::settings::Settings;
 use crate::{github, paths, util};
-use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 pub const REPO: &str = "geoffwoollams/wine-pogue";
 
-#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug, Default, Hash, PartialOrd, Ord)]
+/// The release asset Pogue installs, and its name in releases from before wine-uwp became wine-pogue (11.23-uwp12, the
+/// first with runners). Every release with runners has it.
+pub const ASSET: &str = "wine-pogue-runner-gecko-x86_64.tar.xz";
+const OLD_ASSET: &str = "wine-uwp-runner-gecko-x86_64.tar.xz";
+
+/// The name `rel` has the runner under, if it has it: its own, or the one from before the rename.
+pub fn asset_in(rel: &github::Release) -> Option<&'static str> {
+    [ASSET, OLD_ASSET].into_iter().find(|a| rel.asset(a).is_some())
+}
+
+/// The runner types that may be installed. Pogue installs only Gecko; the others are from Pogue 0.8 and older.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Hash, PartialOrd, Ord)]
 pub enum RunnerKind {
-    /// wine-pogue-runner: 64-bit and 32-bit apps, without Wine Gecko.
-    #[default]
-    Normal,
-    /// wine-pogue-runner-gecko: with Wine Gecko, for web views.
+    /// wine-pogue-runner-gecko: 64-bit and 32-bit apps, with Wine Gecko for web views.
     Gecko,
+    /// wine-pogue-runner: without Wine Gecko.
+    Normal,
     /// wine-pogue-runner-64only: 64-bit apps only, without Wine Gecko.
     Only64,
 }
 
 impl RunnerKind {
-    pub const ALL: [RunnerKind; 3] = [RunnerKind::Normal, RunnerKind::Gecko, RunnerKind::Only64];
+    pub const ALL: [RunnerKind; 3] = [RunnerKind::Gecko, RunnerKind::Normal, RunnerKind::Only64];
 
     /// Its folder under runners/, and its name in a game's settings file (UWP_RUNNER=...).
     pub fn key(self) -> &'static str {
         match self {
-            RunnerKind::Normal => "normal",
             RunnerKind::Gecko => "gecko",
+            RunnerKind::Normal => "normal",
             RunnerKind::Only64 => "64only",
         }
     }
     pub fn from_key(s: &str) -> Option<RunnerKind> {
         RunnerKind::ALL.into_iter().find(|k| k.key() == s.trim())
     }
-    /// The release asset.
-    pub fn asset(self) -> &'static str {
-        match self {
-            RunnerKind::Normal => "wine-pogue-runner-x86_64.tar.xz",
-            RunnerKind::Gecko => "wine-pogue-runner-gecko-x86_64.tar.xz",
-            RunnerKind::Only64 => "wine-pogue-runner-64only-x86_64.tar.xz",
-        }
-    }
-    /// Its name in releases from before wine-uwp became wine-pogue (11.23-uwp12 and older).
-    pub fn old_asset(self) -> &'static str {
-        match self {
-            RunnerKind::Normal => "wine-uwp-runner-x86_64.tar.xz",
-            RunnerKind::Gecko => "wine-uwp-runner-gecko-x86_64.tar.xz",
-            RunnerKind::Only64 => "wine-uwp-runner-64only-x86_64.tar.xz",
-        }
-    }
-    /// The name `rel` has this runner under: its own, or the one from before the rename.
-    pub fn asset_in(self, rel: &github::Release) -> Option<&'static str> {
-        [self.asset(), self.old_asset()].into_iter().find(|a| rel.asset(a).is_some())
-    }
-    pub fn label(self) -> &'static str {
-        match self {
-            RunnerKind::Normal => t!("Standard"),
-            RunnerKind::Gecko => t!("With web views (Wine Gecko)"),
-            RunnerKind::Only64 => t!("64-bit only"),
-        }
-    }
-    pub fn about(self) -> &'static str {
-        match self {
-            RunnerKind::Normal => t!("64-bit and 32-bit games. Web views (in-game browsers, casual games' ads) stay empty."),
-            RunnerKind::Gecko => t!("The standard runner plus Wine Gecko, for games with web views (WebView, WebView2, ads). About 210 MB more."),
-            RunnerKind::Only64 => t!("64-bit games only, without web views: the smallest."),
-        }
-    }
     pub fn dir(self) -> PathBuf {
         paths::runners().join(self.key())
     }
     pub fn installed(self) -> bool {
         Runtime::runner(self).installed()
+    }
+}
+
+/// The runners installed in a folder (paths::runners()), each with its release tag.
+struct Installed(Vec<(RunnerKind, Option<String>)>);
+
+impl Installed {
+    fn read(runners: &Path) -> Installed {
+        Installed(RunnerKind::ALL.into_iter().filter_map(|k| {
+            let rt = Runtime::at(runners, k);
+            rt.installed().then(|| (k, rt.installed_tag()))
+        }).collect())
+    }
+    fn now() -> Installed {
+        Installed::read(&paths::runners())
+    }
+    fn has(&self, kind: RunnerKind) -> bool {
+        self.0.iter().any(|(k, _)| *k == kind)
+    }
+    /// An old type here is of a newer release than `tag`.
+    fn old_newer_than(&self, tag: &str) -> bool {
+        self.0.iter().any(|(k, t)| *k != RunnerKind::Gecko && t.as_deref().is_some_and(|t| github::runtime_newer(t, tag)))
+    }
+    /// The gecko runner is here and no older than the others: every game runs on it, and the others aren't needed.
+    fn moved(&self) -> bool {
+        self.0.iter().find(|(k, _)| *k == RunnerKind::Gecko)
+            .is_some_and(|(_, tag)| !tag.as_deref().is_some_and(|t| self.old_newer_than(t)))
+    }
+    /// The runner for a game set to `want` (from Pogue 0.8 or older): the gecko one, except in an installation that
+    /// hasn't moved to it yet: the one the game was set to, else any (the 64-bit-only one last).
+    fn pick(&self, want: Option<RunnerKind>) -> RunnerKind {
+        if self.moved() {
+            return RunnerKind::Gecko;
+        }
+        want.into_iter().chain([RunnerKind::Normal, RunnerKind::Gecko, RunnerKind::Only64]).find(|k| self.has(*k)).unwrap_or(RunnerKind::Gecko)
+    }
+    /// `rel`'s gecko runner is to be installed: none is here, or an older one. Not when `rel` has none, nor when it is
+    /// older than the runner an installation yet to move plays on (it moves with the next release then).
+    fn outdated(&self, rel: &github::Release) -> bool {
+        asset_in(rel).is_some() && match self.0.iter().find(|(k, _)| *k == RunnerKind::Gecko) {
+            Some((_, tag)) => tag.as_deref().is_none_or(|t| github::runtime_newer(&rel.tag_name, t)),
+            None => !self.old_newer_than(&rel.tag_name),
+        }
     }
 }
 
@@ -102,29 +122,27 @@ pub struct Runtime {
 }
 
 impl Runtime {
-    /// The default runner (Settings), or the user's own folder.
+    /// The runner, or the user's own folder.
     pub fn current(settings: &Settings) -> Runtime {
         Runtime::choose(settings, None)
     }
 
-    /// The runner for a game that asks for `want` (its own choice, or None for the default): the user's own folder when
-    /// one is set (it is used for every game), else `want` when installed, else the default, else any runner installed.
-    /// With none installed, the default (not installed: Pogue downloads it).
+    /// The runner for a game set to `want` by an older Pogue (Installed::pick): the user's own folder when one is set
+    /// (it is used for every game), else the gecko runner once it is here. With none installed, the gecko runner (not
+    /// installed: Pogue downloads it).
     pub fn choose(settings: &Settings, want: Option<RunnerKind>) -> Runtime {
-        if let Some(dir) = custom_dir(settings) {
-            return Runtime::custom(&dir);
+        match custom_dir(settings) {
+            Some(dir) => Runtime::custom(&dir),
+            None => Runtime::runner(Installed::now().pick(want)),
         }
-        let order = want.into_iter().chain(std::iter::once(settings.default_runner)).chain(RunnerKind::ALL);
-        for k in order {
-            if k.installed() {
-                return Runtime::runner(k);
-            }
-        }
-        Runtime::runner(settings.default_runner)
     }
 
     pub fn runner(kind: RunnerKind) -> Runtime {
-        Runtime { root: kind.dir(), kind: Some(kind), dev: None, dir: kind.dir() }
+        Runtime::at(&paths::runners(), kind)
+    }
+    fn at(runners: &Path, kind: RunnerKind) -> Runtime {
+        let dir = runners.join(kind.key());
+        Runtime { root: dir.clone(), kind: Some(kind), dev: None, dir }
     }
 
     /// A folder of the user's own: a runner folder, or a wine-pogue checkout (staged as a runner in runners/dev).
@@ -332,7 +350,7 @@ impl Runtime {
     }
 }
 
-/// The user's own wine-pogue folder: WINE_UWP_DIR, or Settings.
+/// The user's own wine-pogue folder: WINE_UWP_DIR, or `custom_runtime` in settings.json.
 pub fn custom_dir(settings: &Settings) -> Option<PathBuf> {
     std::env::var_os("WINE_UWP_DIR").filter(|v| !v.is_empty()).map(PathBuf::from).or_else(|| settings.custom_runtime.clone())
 }
@@ -399,72 +417,67 @@ pub fn installed_kinds() -> Vec<RunnerKind> {
     RunnerKind::ALL.into_iter().filter(|k| k.installed()).collect()
 }
 
-/// The runner types to bring up to date, and the release to bring them to: every one installed that is older than
-/// `rel`, and the default when none is installed.
-pub fn outdated(settings: &Settings, rel: &github::Release) -> Vec<RunnerKind> {
-    let mut out: Vec<RunnerKind> = installed_kinds().into_iter()
-        .filter(|k| Runtime::runner(*k).installed_tag().map(|t| github::runtime_newer(&rel.tag_name, &t)).unwrap_or(true))
-        .collect();
-    if installed_kinds().is_empty() {
-        out.push(settings.default_runner);
-    }
-    out.retain(|k| k.asset_in(rel).is_some());
-    out
+/// Is `rel`'s runner to be downloaded: no gecko runner is installed (a new user, or one an older Pogue gave another
+/// type), or an older one is.
+pub fn outdated(rel: &github::Release) -> bool {
+    Installed::now().outdated(rel)
 }
 
-/// Download, check and unpack a runner of `rel` into its folder, replacing the one there. Waits for running games first
-/// when there is one to replace.
-pub fn install(ctx: &Ctx, kind: RunnerKind, rel: &github::Release) -> Result<String, String> {
-    install_inner(ctx, kind, rel, false)
+/// Download, check and unpack `rel`'s runner into its folder, replacing the one there (and the types older Pogues
+/// installed). Waits for running games first when there is one to replace.
+pub fn install(ctx: &Ctx, rel: &github::Release) -> Result<String, String> {
+    install_inner(ctx, rel, false)
 }
 
 /// The same, while Pogue stays usable (a job of its own thread, not the queue): games start on the runner there now
 /// while the new one downloads, and it is put in place once no game is running and no queued job (an install, say) is.
-pub fn install_in_background(ctx: &Ctx, kind: RunnerKind, rel: &github::Release) -> Result<String, String> {
-    install_inner(ctx, kind, rel, true)
+pub fn install_in_background(ctx: &Ctx, rel: &github::Release) -> Result<String, String> {
+    install_inner(ctx, rel, true)
 }
 
-fn install_inner(ctx: &Ctx, kind: RunnerKind, rel: &github::Release, background: bool) -> Result<String, String> {
+fn install_inner(ctx: &Ctx, rel: &github::Release, background: bool) -> Result<String, String> {
+    let kind = RunnerKind::Gecko;
     let tag = &rel.tag_name;
     let rt = Runtime::runner(kind);
     if rt.installed() && rt.installed_tag().as_deref() == Some(tag.as_str()) {
         ctx.ui(crate::jobs::UiEvent::RuntimeReady);
-        return Ok(t!("{runner} {tag} is installed", runner = kind.asset_name(), tag));
+        return Ok(t!("{runner} {tag} is installed", runner = "wine-pogue", tag));
     }
-    remove_leftovers(kind.key());
-    let replacing = rt.installed();
-    let name = kind.asset_in(rel).ok_or_else(|| t!("wine-{tag} has no {file}", tag, file = kind.asset()))?;
-    let asset = rel.asset(name).ok_or_else(|| t!("wine-{tag} has no {file}", tag, file = name))?;
-    let sum = rel.asset(&format!("{name}.sha256")).ok_or_else(|| t!("wine-{tag} has no checksum for {file}", tag, file = name))?;
+    remove_leftovers(kind.key()); // (an older Pogue's)
+    remove_leftovers("wine-pogue");
+    let replacing = !installed_kinds().is_empty();
+    let name = asset_in(rel).ok_or_else(|| t!("wine-{tag} has nothing Pogue can download", tag))?;
+    let asset = rel.asset(name).ok_or_else(|| t!("wine-{tag} has nothing Pogue can download", tag))?;
+    let sum = rel.asset(&format!("{name}.sha256")).ok_or_else(|| t!("wine-{tag} has no checksum for {file}", tag, file = "wine-pogue"))?;
     let expected = github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?).ok_or_else(|| t!("the runner's checksum file is unreadable").to_string())?;
     let cache = paths::gui_cache();
     // named for this process: another copy of Pogue (a launcher's game start) may be downloading it too
     let download_dir = cache.join(format!("runner-download.{}", std::process::id()));
-    let archive = download_dir.join(kind.asset());
-    ctx.step(t!("Downloading the wine-{tag} runner ({kind})", tag, kind = kind.label().to_lowercase()));
+    let archive = download_dir.join("wine-pogue.tar.xz"); // the Updating popup's output shows it
+    ctx.step(t!("Downloading {name}", name = format!("wine-{tag}")));
     github::download(&asset.browser_download_url, &archive, |p, _| ctx.progress(p))?;
     ctx.progress(None);
     ctx.step(t!("Checking the download"));
     let got = github::sha256_file(&archive)?;
     if got != expected {
         let _ = std::fs::remove_dir_all(&download_dir);
-        return Err(t!("the download of {file} is damaged (its SHA-256 doesn't match the release's): try again", file = kind.asset()));
+        return Err(t!("the download of {file} is damaged (its SHA-256 doesn't match the release's): try again", file = "wine-pogue"));
     }
     let parent = paths::runners();
     std::fs::create_dir_all(&parent).map_err(|e| e.to_string())?;
-    let staging = parent.join(format!(".{}.new.{}", kind.key(), std::process::id()));
+    let staging = parent.join(format!(".wine-pogue.new.{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&staging);
     std::fs::create_dir_all(&staging).map_err(|e| e.to_string())?;
-    ctx.step(t!("Unpacking the runner"));
+    ctx.step(t!("Unpacking"));
     let result = (|| {
         let mut tar = Command::new("tar");
         tar.arg("-C").arg(&staging).arg("--no-same-owner").arg("-xJf").arg(&archive);
         ctx.run_ok(&mut tar, "tar")?;
-        // one folder: wine-11.23-uwp12[-gecko|-64only]
+        // one folder: wine-12.0-rc1-pogue13-gecko
         let tops: Vec<PathBuf> = std::fs::read_dir(&staging).map_err(|e| e.to_string())?.flatten().map(|e| e.path()).collect();
-        let [top] = tops.as_slice() else { return Err(t!("{file} doesn't hold one folder", file = kind.asset())) };
+        let [top] = tops.as_slice() else { return Err(t!("{file} doesn't hold one folder", file = format!("wine-{tag}"))) };
         if !top.join("bin/wine").is_file() || !top.join("share/wine/uwp/uwptool.py").is_file() {
-            return Err(t!("{file} isn't a wine-pogue runner (no bin/wine or share/wine/uwp/uwptool.py)", file = kind.asset()));
+            return Err(t!("{file} isn't a wine-pogue runner (no bin/wine or share/wine/uwp/uwptool.py)", file = format!("wine-{tag}")));
         }
         std::fs::write(top.join("INSTALLED_TAG"), format!("{tag}\n")).map_err(|e| e.to_string())?;
         let lock = swap_lock(ctx, &rt, background);
@@ -473,16 +486,18 @@ fn install_inner(ctx: &Ctx, kind: RunnerKind, rel: &github::Release, background:
             return Ok((lock, false));
         }
         replace_dir(ctx, top, &rt.root, &parent.join(format!(".{}.old", kind.key())))?;
+        // the types an older Pogue installed: no game is running, and every one starts on this runner now
+        remove_superseded_in(&parent);
         Ok((lock, true))
     })();
     let _ = std::fs::remove_dir_all(&staging);
     let _ = std::fs::remove_dir_all(&download_dir);
     let (_lock, swapped) = result?;
     if replacing && swapped {
-        update_prefixes(ctx, &Runtime::runner(kind));
+        update_prefixes(ctx, &rt);
     }
     ctx.ui(crate::jobs::UiEvent::RuntimeReady);
-    Ok(t!("{runner} {tag} is installed", runner = kind.asset_name(), tag))
+    Ok(t!("{runner} {tag} is installed", runner = "wine-pogue", tag))
 }
 
 /// Put the runner made in `new` in place of the one in `root` (moved aside to `old` first, then removed).
@@ -495,13 +510,13 @@ fn replace_dir(ctx: &Ctx, new: &Path, root: &Path, old: &Path) -> Result<(), Str
         let _ = std::fs::rename(old, root);
         return Err(t!("couldn't put the new runner in place: {e}", e));
     }
-    ctx.step(t!("Removing the old runner"));
+    ctx.step(t!("Removing the old wine-pogue"));
     let _ = std::fs::remove_dir_all(old);
     Ok(())
 }
 
 /// Downloads and runners made or unpacked by a copy of Pogue that stopped (or restarted into a new version) part way.
-/// `name`: the runner's folder name (normal, gecko, 64only, dev).
+/// `name`: what they were named after (wine-pogue, dev; a runner's folder in an older Pogue).
 fn remove_leftovers(name: &str) {
     let dead = |name: &str, prefix: &str| {
         name.strip_prefix(prefix).and_then(|pid| pid.parse::<i32>().ok())
@@ -545,25 +560,48 @@ pub fn update_prefixes(ctx: &Ctx, target: &Runtime) {
         let _ = rt.wine_cmd("wineboot", &prefix).arg("-u").env("WINEDLLOVERRIDES", overrides)
             .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
         let _ = rt.wine_cmd("wineserver", &prefix).arg("-w").stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
-        crate::uwp::gecko_prefix(&rt, &prefix);
+        crate::uwp::complete_prefix(&rt, &prefix);
     }
     ctx.progress(None);
 }
 
-impl RunnerKind {
-    /// "wine-pogue-runner-gecko": the asset's name without its extension.
-    pub fn asset_name(self) -> &'static str {
-        self.asset().trim_end_matches("-x86_64.tar.xz")
+/// The folders of the types Pogue 0.8 and older installed that no game uses any more: all of them once the gecko runner
+/// is here and no older than they are.
+fn superseded(runners: &Path) -> Vec<PathBuf> {
+    if !Installed::read(runners).moved() {
+        return Vec::new();
+    }
+    [RunnerKind::Normal, RunnerKind::Only64].into_iter().map(|k| runners.join(k.key())).filter(|d| d.is_dir()).collect()
+}
+
+/// Remove them, except one something is still running from (a program opened outside the library, say): the next start of
+/// Pogue does then. The caller holds the update lock.
+fn remove_superseded_in(runners: &Path) {
+    let old = superseded(runners);
+    if old.is_empty() {
+        return;
+    }
+    let running = crate::procs::scan();
+    for d in old {
+        let real = std::fs::canonicalize(&d).unwrap_or_else(|_| d.clone());
+        if !running.iter().any(|p| p.exe.as_ref().is_some_and(|e| e.starts_with(&real))) {
+            let _ = std::fs::remove_dir_all(&d);
+        }
     }
 }
 
-/// Remove a downloaded runner (Settings). Games set to it use the default then.
-pub fn remove(kind: RunnerKind) -> Result<(), String> {
-    let dir = kind.dir();
-    if dir.exists() {
-        std::fs::remove_dir_all(&dir).map_err(|e| t!("couldn't delete {folder}: {e}", folder = dir.display(), e))?;
-    }
-    Ok(())
+/// Is there an old runner to remove as Pogue starts (one left by an update, or by the offline installer)? Not while a
+/// game runs, nor with a folder of the user's own (which may be one of them).
+pub fn has_superseded(settings: &Settings) -> bool {
+    custom_dir(settings).is_none() && !superseded(&paths::runners()).is_empty() && crate::play::all_alive().is_empty()
+}
+
+pub fn remove_superseded(ctx: &Ctx) -> Result<String, String> {
+    ctx.step(t!("Removing the old wine-pogue"));
+    let _lock = swap_lock(ctx, &Runtime::runner(RunnerKind::Gecko), true);
+    remove_superseded_in(&paths::runners());
+    let tag = Runtime::runner(RunnerKind::Gecko).installed_tag().unwrap_or_default();
+    Ok(t!("wine-{tag} is installed: games start on it from now on", tag))
 }
 
 /// The wine-pogue release and scripts Pogue kept before the runners (paths::managed_runtime()): removed once a runner
@@ -595,15 +633,17 @@ pub fn update_in_progress() -> Option<i32> {
 fn swap_lock(ctx: &Ctx, rt: &Runtime, background: bool) -> UpdateLock {
     use std::sync::atomic::Ordering;
     let mut said = false;
+    // games may run on another type than the gecko runner `rt` that is first installed now (from Pogue 0.8 or older)
+    let used = || rt.root.exists() || (rt.managed() && !installed_kinds().is_empty());
     loop {
-        if rt.root.exists() {
+        if used() {
             crate::play::wait_until_idle(ctx);
         }
         let lock = UpdateLock::take(ctx);
         if background {
             crate::jobs::SWAPPING.store(true, Ordering::SeqCst);
         }
-        let games = rt.root.exists() && !crate::play::others_running().is_empty();
+        let games = used() && !crate::play::others_running().is_empty();
         let queue = background && crate::jobs::QUEUE_BUSY.load(Ordering::SeqCst);
         if !games && !queue {
             return lock;
@@ -657,29 +697,107 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
+    fn release(tag: &str, assets: &[&str]) -> github::Release {
+        github::Release { tag_name: tag.into(), body: None, draft: false,
+                          assets: assets.iter().map(|a| github::Asset { name: a.to_string(), browser_download_url: String::new() }).collect() }
+    }
+    /// A release as wine-pogue publishes them, with all three runners.
+    fn full(tag: &str) -> github::Release {
+        release(tag, &["wine-pogue-runner-64only-x86_64.tar.xz", "wine-pogue-runner-x86_64.tar.xz", "wine-pogue-runner-gecko-x86_64.tar.xz"])
+    }
+    fn installed(l: &[(RunnerKind, &str)]) -> Installed {
+        Installed(l.iter().map(|(k, t)| (*k, (!t.is_empty()).then(|| t.to_string()))).collect())
+    }
+    /// A runners folder with these installed.
+    fn folder(name: &str, l: &[(RunnerKind, &str)]) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("runners-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        for (k, tag) in l {
+            let r = dir.join(k.key());
+            std::fs::create_dir_all(r.join("bin")).unwrap();
+            std::fs::create_dir_all(r.join("share/wine/uwp")).unwrap();
+            std::fs::write(r.join("bin/wine"), b"").unwrap();
+            std::fs::write(r.join("share/wine/uwp/uwptool.py"), b"").unwrap();
+            std::fs::write(r.join("INSTALLED_TAG"), format!("{tag}\n")).unwrap();
+        }
+        dir
+    }
+    use RunnerKind::{Gecko, Normal, Only64};
+
     #[test]
-    fn kinds() {
+    fn only_the_gecko_asset_is_picked() {
+        assert_eq!(asset_in(&full("12.0-rc3-pogue19")), Some("wine-pogue-runner-gecko-x86_64.tar.xz"));
+        assert_eq!(asset_in(&release("11.23-uwp12", &["wine-uwp-runner-x86_64.tar.xz", "wine-uwp-runner-gecko-x86_64.tar.xz"])),
+                   Some("wine-uwp-runner-gecko-x86_64.tar.xz"));
+        // a release without it: nothing, never another type
+        assert_eq!(asset_in(&release("12.0-pogue99", &["wine-pogue-runner-x86_64.tar.xz", "wine-pogue-runner-64only-x86_64.tar.xz"])), None);
         for k in RunnerKind::ALL {
             assert_eq!(RunnerKind::from_key(k.key()), Some(k));
         }
-        assert_eq!(RunnerKind::Gecko.asset_name(), "wine-pogue-runner-gecko");
-        assert_eq!(RunnerKind::Normal.asset_name(), "wine-pogue-runner");
-        let old = github::Release { tag_name: "11.23-uwp12".into(), body: None, draft: false, assets: vec![
-            github::Asset { name: RunnerKind::Gecko.old_asset().into(), browser_download_url: String::new() }] };
-        assert_eq!(RunnerKind::Gecko.asset_in(&old), Some("wine-uwp-runner-gecko-x86_64.tar.xz"));
-        assert_eq!(RunnerKind::Normal.asset_in(&old), None);
         assert_eq!(RunnerKind::from_key("nope"), None);
     }
 
     #[test]
-    fn outdated_runners() {
-        let rel = github::Release { tag_name: "12.0-rc1-pogue99".into(), body: None, draft: false, assets: vec![
-            github::Asset { name: RunnerKind::Normal.asset().into(), browser_download_url: String::new() }] };
-        // with nothing installed, the default; a type the release lacks is left out
-        let s = Settings { default_runner: RunnerKind::Normal, ..Default::default() };
-        if installed_kinds().is_empty() {
-            assert!(outdated(&Settings::default(), &rel).is_empty());
-            assert_eq!(outdated(&s, &rel), vec![RunnerKind::Normal]);
+    fn a_new_player_gets_gecko() {
+        let none = installed(&[]);
+        assert_eq!(none.pick(None), Gecko);
+        assert_eq!(none.pick(Some(Only64)), Gecko);
+        assert!(none.outdated(&full("12.0-rc3-pogue19")));
+        assert!(!none.outdated(&release("11.23-uwp11", &["wine-uwp-x86_64.tar.xz"])));
+    }
+
+    #[test]
+    fn gecko_is_kept_up_to_date() {
+        let i = installed(&[(Gecko, "12.0-rc3-pogue19")]);
+        assert!(!i.outdated(&full("12.0-rc3-pogue19")) && !i.outdated(&full("12.0-rc2-pogue18")));
+        assert!(i.outdated(&full("12.0-pogue20")));
+        assert!(!i.outdated(&release("12.0-pogue20", &["wine-pogue-runner-x86_64.tar.xz"])));
+        assert!(installed(&[(Gecko, "")]).outdated(&full("12.0-rc3-pogue19")));
+    }
+
+    /// A player with one of the old types: it keeps working until the update, which comes even without a new release;
+    /// after it every game is on the gecko runner, one set to an old type too, and the old one is removed.
+    #[test]
+    fn a_player_moves_from_each_old_type() {
+        for old in [Normal, Only64] {
+            let before = [(old, "12.0-rc3-pogue19")];
+            let dir = folder(old.key(), &before);
+            let i = Installed::read(&dir);
+            for want in [None, Some(Gecko), Some(Normal), Some(Only64)] {
+                assert_eq!(i.pick(want), old, "{old:?}, set to {want:?}");
+            }
+            assert!(i.outdated(&full("12.0-rc3-pogue19")) && i.outdated(&full("12.0-pogue20")));
+            // no gecko runner to move to: it stays on what it has
+            assert!(!i.outdated(&release("12.0-pogue20", &["wine-pogue-runner-x86_64.tar.xz", "wine-pogue-runner-64only-x86_64.tar.xz"])));
+            // on a pre-release newer than the latest release: it isn't taken back
+            assert!(!i.outdated(&full("12.0-rc2-pogue18")));
+            remove_superseded_in(&dir);
+            assert!(dir.join(old.key()).is_dir());
+            std::fs::remove_dir_all(&dir).unwrap();
+
+            let dir = folder(old.key(), &[before[0], (Gecko, "12.0-rc3-pogue19")]);
+            let i = Installed::read(&dir);
+            for want in [None, Some(Gecko), Some(Normal), Some(Only64)] {
+                assert_eq!(i.pick(want), Gecko, "{old:?} and gecko, set to {want:?}");
+            }
+            assert!(!i.outdated(&full("12.0-rc3-pogue19")));
+            remove_superseded_in(&dir);
+            assert!(!dir.join(old.key()).exists() && dir.join("gecko/bin/wine").is_file());
+            std::fs::remove_dir_all(&dir).unwrap();
         }
+    }
+
+    #[test]
+    fn a_game_keeps_its_old_type_until_the_update() {
+        let i = installed(&[(Normal, "12.0-rc2-pogue18"), (Only64, "12.0-rc2-pogue18")]);
+        assert_eq!((i.pick(None), i.pick(Some(Only64)), i.pick(Some(Normal))), (Normal, Only64, Normal));
+        // an old gecko runner beside a newer one of another type: games don't go back to an older Wine
+        let dir = folder("older", &[(Normal, "12.0-rc3-pogue19"), (Gecko, "12.0-rc1-pogue14")]);
+        let i = Installed::read(&dir);
+        assert_eq!((i.pick(None), i.pick(Some(Gecko))), (Normal, Gecko));
+        assert!(i.outdated(&full("12.0-rc3-pogue19")));
+        remove_superseded_in(&dir);
+        assert!(dir.join("normal/bin/wine").is_file());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

@@ -68,18 +68,6 @@ msgstr "486 (66 МГц)"
 msgid "486 DX2, 66 MHz"
 msgstr "486 DX2, 66 МГц"
 
-#: src/runtime.rs:79
-msgid "64-bit and 32-bit games. Web views (in-game browsers, casual games' ads) stay empty."
-msgstr "64-бітні й 32-бітні ігри. Вебвікна (браузери в іграх, реклама в казуальних іграх) лишаються порожніми."
-
-#: src/runtime.rs:81
-msgid "64-bit games only, without web views: the smallest."
-msgstr "Лише 64-бітні ігри, без вебвікон: найменший."
-
-#: src/runtime.rs:74
-msgid "64-bit only"
-msgstr "Лише 64-біт"
-
 #: src/knownapps_schema.rs:127
 msgid "8088 PC (4.77 MHz)"
 msgstr "ПК 8088 (4,77 МГц)"
@@ -179,10 +167,6 @@ msgstr "Опуклий CRT-екран, як колись на столі"
 #: src/ui/welcome.rs:78
 msgid "A few choices before your library opens."
 msgstr "Кілька налаштувань, перш ніж відкриється бібліотека."
-
-#: src/ui/dialogs.rs:1199
-msgid "A folder of my own, for every game, never updated: a runner, or a wine-pogue checkout with its own build"
-msgstr "Моя власна тека, для всіх ігор, без оновлень: раннер або копія wine-pogue з власною збіркою"
 
 #: src/ui/dialogs.rs:741
 msgid "A game you added opens file types that another one opens already. Tick the ones the new one should open instead; the rest stay as they are. You can change any of them later in Settings."
@@ -611,17 +595,12 @@ msgstr "Блокувати рекламу"
 msgid "Block all network access"
 msgstr "Блокувати весь доступ до мережі"
 
-#: src/wingames.rs:1196
-msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "Щоб завантажити Windows, потрібна 32-бітна частина wine-pogue, якої немає в цьому wine-pogue ({version}) (раннер лише для 64 біт?). Виберіть wine-pogue-runner або wine-pogue-runner-gecko у Налаштуваннях."
+msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "Щоб завантажити Windows, потрібна 32-бітна частина wine-pogue, якої немає в цьому wine-pogue ({version}) (раннер лише для 64 біт?). Потрібен wine-pogue-runner-gecko: перевірте оновлення в налаштуваннях."
 
 #: src/ui/sidebar.rs:167
 msgid "Bring the game's window to the front"
 msgstr "Вивести вікно гри на передній план"
-
-#: src/ui/dialogs.rs:1204
-msgid "Browse…"
-msgstr "Огляд…"
 
 #: src/settings.rs:150
 msgid "Buy content"
@@ -794,10 +773,6 @@ msgstr "Вибрати зображення…"
 #: src/ui/windows.rs:870
 msgid "Choose a program…"
 msgstr "Вибрати програму…"
-
-#: src/ui/mod.rs:1569
-msgid "Choose a wine-pogue folder"
-msgstr "Виберіть теку wine-pogue"
 
 #: src/ui/windows.rs:1340
 msgid "Choose another program…"
@@ -990,10 +965,6 @@ msgstr "Не вдалося прочитати бібліотеку: {e}"
 msgid "Couldn't save the options: {error}"
 msgstr "Не вдалося зберегти параметри: {error}"
 
-#: src/ui/mod.rs:933
-msgid "Couldn't save the options: {e}"
-msgstr "Не вдалося зберегти параметри: {e}"
-
 #: src/ui/dialogs.rs:996
 msgid "Crash reports and analytics"
 msgstr "Звіти про збої та аналітика"
@@ -1067,10 +1038,6 @@ msgstr "Типово (з маніфесту)"
 msgid "Default ({program})"
 msgstr "Типово ({program})"
 
-#: src/ui/sidebar.rs:500
-msgid "Default ({runner})"
-msgstr "Типово ({runner})"
-
 #: src/ui/windows.rs:791
 #: src/ui/windows.rs:1347
 msgid "Default icon"
@@ -1079,10 +1046,6 @@ msgstr "Типовий значок"
 #: src/knownapps_schema.rs:184
 msgid "Delete"
 msgstr "Delete"
-
-#: src/ui/dialogs.rs:1185
-msgid "Delete {runner} ({folder}). Games set to it use the default."
-msgstr "Видалити {runner} ({folder}). Ігри, для яких його вибрано, використовуватимуть типовий."
 
 #: src/ui/mod.rs:2067
 msgid "Deleting the game's prefix {folder}"
@@ -1130,17 +1093,6 @@ msgstr "Подвійне клацання на такому файлі на ст
 msgid "Down"
 msgstr "Вниз"
 
-#: src/ui/dialogs.rs:1192
-msgid "Download"
-msgstr "Завантажити"
-
-#: src/ui/dialogs.rs:409
-msgid "Download it and use it for this game"
-msgid_plural "Download it and use it for these games"
-msgstr[0] "Завантажити й використовувати для цієї гри"
-msgstr[1] "Завантажити й використовувати для цих ігор"
-msgstr[2] "Завантажити й використовувати для цих ігор"
-
 #: src/ui/mod.rs:875
 #: src/updates.rs:81
 msgid "Downloading"
@@ -1162,10 +1114,6 @@ msgstr "Завантажуємо пакети фреймворків і сере
 #: src/uwp.rs:405
 msgid "Downloading the framework packages it needs"
 msgstr "Завантажуємо потрібні їй пакети фреймворків"
-
-#: src/runtime.rs:444
-msgid "Downloading the wine-{tag} runner ({kind})"
-msgstr "Завантажуємо раннер wine-{tag} ({kind})"
 
 #: src/ui/mod.rs:123
 msgid "Downloading {name}"
@@ -1418,10 +1366,6 @@ msgstr "Ігри з {name}"
 msgid "Games go into {folder}"
 msgstr "Ігри буде поміщено в {folder}"
 
-#: src/ui/dialogs.rs:1170
-msgid "Games run on the default runner unless one is chosen for them (a game's Options)."
-msgstr "Ігри працюють на типовому раннері, якщо для них не вибрано інший (у параметрах гри)."
-
 #: src/ui/game_menu.rs:15
 #: src/ui/windows.rs:1266
 msgid "Games start full screen: this starts it in a window instead. Its title bar's button switches either way."
@@ -1548,10 +1492,6 @@ msgstr "У меню застосунків"
 #: src/ui/sidebar.rs:402
 msgid "In the applications menu and on the desktop"
 msgstr "У меню застосунків і на стільниці"
-
-#: src/ui/dialogs.rs:1209
-msgid "In use: {folder} ({version})"
-msgstr "Використовується: {folder} ({version})"
 
 #: src/ui/dialogs.rs:215
 msgid "Include its saves and settings"
@@ -1981,10 +1921,6 @@ msgstr "Шукаємо ігри на цьому ПК"
 msgid "Looking for other Pogues on this network…"
 msgstr "Пошук інших Pogue в цій мережі…"
 
-#: src/ui/mod.rs:997
-msgid "Looking for the latest wine-pogue release"
-msgstr "Шукаємо найновіший випуск wine-pogue"
-
 #: src/iso.rs:690
 #: src/wingames.rs:938
 msgid "Looking for what it installed"
@@ -2171,10 +2107,6 @@ msgstr "Місця з такою назвою не знайдено."
 #: src/guestsetup.rs:416
 msgid "No screen saver"
 msgstr "Без заставки"
-
-#: src/ui/dialogs.rs:416
-msgid "No thanks"
-msgstr "Ні, дякую"
 
 #: src/ui/dialogs.rs:807
 msgid "Nobody"
@@ -2872,10 +2804,6 @@ msgstr "Вилучити…"
 msgid "Removing its prefix"
 msgstr "Вилучаємо її префікс"
 
-#: src/runtime.rs:498
-msgid "Removing the old runner"
-msgstr "Вилучаємо старий раннер"
-
 #: src/ui/mod.rs:570
 msgid "Removing the old wine-uwp copy"
 msgstr "Вилучаємо стару копію wine-uwp"
@@ -3007,18 +2935,6 @@ msgstr "Виконувати завдання у фоні"
 #: src/ui/windows.rs:257
 msgid "Run the installer"
 msgstr "Запустити інсталятор"
-
-#: src/ui/dialogs.rs:95
-msgid "Runner"
-msgstr "Раннер"
-
-#: src/ui/sidebar.rs:498
-msgid "Runner:"
-msgstr "Раннер:"
-
-#: src/ui/dialogs.rs:1167
-msgid "Runners downloaded by Pogue"
-msgstr "Раннери, завантажені Pogue"
 
 #: src/ui/library.rs:250
 msgid "Running"
@@ -3486,10 +3402,6 @@ msgstr "Звукова карта:"
 msgid "Space"
 msgstr "Пробіл"
 
-#: src/runtime.rs:72
-msgid "Standard"
-msgstr "Стандартний"
-
 #: src/guestos.rs:129
 msgid "Standard VGA"
 msgstr "Стандартний VGA"
@@ -3664,10 +3576,6 @@ msgstr "Звукова карта ПК. Windows 95, 98 і ME самі знахо
 msgid "The Windows the game is told it runs on. Automatic is Windows 10; a game from the Windows 95 era that says it needs Windows 95 starts with Windows 95, which also gives it the 256-colour screen modes it asks for, its picture scaled to the screen."
 msgstr "Windows, про яку повідомляють грі. Автоматично — Windows 10; гра епохи Windows 95, що каже, ніби їй потрібна Windows 95, запускається з Windows 95, що також дає їй потрібні 256-кольорові режими екрана, а її зображення масштабується до екрана."
 
-#: src/ui/dialogs.rs:1166
-msgid "The Wine games run on"
-msgstr "Wine, на якому працюють ігри"
-
 #: src/ui/game_menu.rs:19
 msgid "The app is told it's offline, but can still connect"
 msgstr "Застосунку повідомляють, що мережі немає, але він усе ще може під'єднуватися"
@@ -3837,18 +3745,10 @@ msgstr "Збереження, які Pogue знаходить для кожно�
 msgid "The search didn't work: {e}"
 msgstr "Пошук не вдався: {e}"
 
-#: src/runtime.rs:80
-msgid "The standard runner plus Wine Gecko, for games with web views (WebView, WebView2, ads). About 210 MB more."
-msgstr "Стандартний раннер плюс Wine Gecko — для ігор з вебвікнами (WebView, WebView2, реклама). Приблизно на 210 МБ більше."
-
 #: src/ui/dialogs.rs:944
 #: src/ui/dialogs.rs:947
 msgid "The system's ({language})"
 msgstr "Системна ({language})"
-
-#: src/ui/mod.rs:2548
-msgid "The wine-pogue folder {folder} can't be used: choose another one in Settings."
-msgstr "Теку wine-pogue {folder} неможливо використати: виберіть іншу в налаштуваннях."
 
 #: src/ui/network.rs:310
 msgid "There isn't room: {size} to receive, {free} free."
@@ -3902,13 +3802,6 @@ msgstr "Вони мають бути відкриті, в тій самій ме
 #: src/ui/network.rs:460
 msgid "This Pogue's ID: {id}"
 msgstr "ID цього Pogue: {id}"
-
-#: src/ui/dialogs.rs:405
-msgid "This can be changed later in the game's Options (Runner)."
-msgid_plural "This can be changed later in each game's Options (Runner)."
-msgstr[0] "Це можна змінити пізніше в параметрах гри (Раннер)."
-msgstr[1] "Це можна змінити пізніше в параметрах кожної гри (Раннер)."
-msgstr[2] "Це можна змінити пізніше в параметрах кожної гри (Раннер)."
 
 #: src/ui/dialogs.rs:1243
 msgid "This computer (its kind, system, graphics drivers, screens and controllers), the settings you changed, and the games set up in Pogue: their names, which version, how often and how long they were played, and how they last ran. Never your name or files: your home folder is sent as ~, and this computer as a code made from its ID, not the ID itself. It shows the developer what to fix and support next."
@@ -4058,10 +3951,6 @@ msgstr "Розпаковуємо ISO за допомогою {tool} (змонт�
 msgid "Unpacking the disc image"
 msgstr "Розпаковуємо образ диска"
 
-#: src/runtime.rs:458
-msgid "Unpacking the runner"
-msgstr "Розпаковуємо раннер"
-
 #: src/uwp.rs:318
 msgid "Unpacking {file}"
 msgstr "Розпаковуємо {file}"
@@ -4205,13 +4094,6 @@ msgstr "Використовувати відстеження погляду"
 #: src/manifest.rs:191
 msgid "Use game controllers and other input devices directly (HID)"
 msgstr "Використовувати ігрові контролери й інші пристрої введення напряму (HID)"
-
-#: src/ui/dialogs.rs:408
-msgid "Use it for this game"
-msgid_plural "Use it for these games"
-msgstr[0] "Використовувати для цієї гри"
-msgstr[1] "Використовувати для цих ігор"
-msgstr[2] "Використовувати для цих ігор"
 
 #: src/manifest.rs:199
 msgid "Use low-level hardware"
@@ -4369,10 +4251,6 @@ msgstr "Очікування, поки {name} прийме"
 msgid "Waiting for {name} to come back"
 msgstr "Очікування, поки {name} повернеться"
 
-#: src/ui/dialogs.rs:393
-msgid "Web views for {title}?"
-msgstr "Вебвікна для {title}?"
-
 #: src/ui/welcome.rs:77
 msgid "Welcome to Pogue"
 msgstr "Ласкаво просимо до Pogue"
@@ -4525,10 +4403,6 @@ msgstr "Wine не зміг створити префікс у {folder} (вико
 msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
 msgstr "Wine запускає програми DOS у DOSBox, а його не встановлено: встановіть DOSBox-X, DOSBox Staging або DOSBox, щоб грати"
 
-#: src/runtime.rs:73
-msgid "With web views (Wine Gecko)"
-msgstr "З вебвікнами (Wine Gecko)"
-
 #: src/export.rs:137
 msgid "Working out what to copy"
 msgstr "З'ясовуємо, що копіювати"
@@ -4584,10 +4458,6 @@ msgstr "Ваша бібліотека"
 #: src/ui/windows.rs:547
 msgid "Your name"
 msgstr "Ваше ім'я"
-
-#: src/ui/dialogs.rs:1078
-msgid "Your own wine-pogue folder is in use (the Runner section): Pogue never updates it."
-msgstr "Використовується ваша власна тека wine-pogue (розділ «Раннер»): Pogue ніколи її не оновлює."
 
 #: src/ui/dialogs.rs:1044
 msgid "Your picture, made square."
@@ -4959,10 +4829,6 @@ msgstr "завантаження не вдалося: {url}: {e}"
 #: src/github.rs:87
 msgid "download interrupted: {e}"
 msgstr "завантаження перервано: {e}"
-
-#: src/ui/dialogs.rs:1191
-msgid "downloading…"
-msgstr "завантаження…"
 
 #: src/deps.rs:28
 msgid "downloads framework packages"
@@ -5523,18 +5389,9 @@ msgstr "wine-pogue: {version} ({folder})"
 msgid "wine-{tag} has no checksum for {file}"
 msgstr "у wine-{tag} немає контрольної суми для {file}"
 
-#: src/runtime.rs:436
-#: src/runtime.rs:437
-msgid "wine-{tag} has no {file}"
-msgstr "у wine-{tag} немає {file}"
-
 #: src/ui/mod.rs:924
 msgid "wine-{tag} is installed: games start on it from now on"
 msgstr "wine-{tag} встановлено: відтепер ігри запускаються на ньому"
-
-#: src/ui/mod.rs:822
-msgid "wine-{version} has no {file} to download."
-msgstr "у wine-{version} немає {file} для завантаження."
 
 #: src/ui/mod.rs:749
 msgid "wine-{version} is available"
@@ -5584,10 +5441,6 @@ msgstr "{exe} (з AppxManifest.xml) не знайдено в {folder}"
 msgid "{extension} files"
 msgstr "Файли {extension}"
 
-#: src/ui/mod.rs:2547
-msgid "{e}. Choose another folder in Settings, or the downloaded runners."
-msgstr "{e}. Виберіть іншу теку в налаштуваннях або завантажені раннери."
-
 #: src/guestsetup.rs:431
 msgid "{file} can't be opened"
 msgstr "Не вдається відкрити {file}"
@@ -5634,13 +5487,11 @@ msgstr "у {file} немає ігор."
 msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings), or choose Proton (umu-run)."
 msgstr "{file} — 32-бітна програма, а цей wine-pogue ({version}) не вміє запускати 32-бітні програми: це вміють wine-uwp 11.22-uwp7 і новіші. Оновіть wine-pogue (Налаштування) або виберіть Proton (umu-run)."
 
-#: src/wingames.rs:671
-msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "{file} — програма DOS, яку Wine запускає своєю 32-бітною частиною, а в цьому wine-pogue ({version}) її немає (раннер лише для 64-біт?). Виберіть wine-pogue-runner або wine-pogue-runner-gecko у налаштуваннях."
+msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{file} — програма DOS, яку Wine запускає своєю 32-бітною частиною, а в цьому wine-pogue ({version}) її немає (раннер лише для 64-біт?). Потрібен wine-pogue-runner-gecko: перевірте оновлення в налаштуваннях."
 
-#: src/wingames.rs:674
-msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "{file} — програма Windows 3.x, яку Wine запускає своєю 32-бітною частиною, а в цьому wine-pogue ({version}) її немає (раннер лише для 64-біт?). Виберіть wine-pogue-runner або wine-pogue-runner-gecko у налаштуваннях."
+msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{file} — програма Windows 3.x, яку Wine запускає своєю 32-бітною частиною, а в цьому wine-pogue ({version}) її немає (раннер лише для 64-біт?). Потрібен wine-pogue-runner-gecko: перевірте оновлення в налаштуваннях."
 
 #: src/install.rs:441
 msgid "{file} is a framework package: imported, for the apps that need it"
@@ -6068,10 +5919,6 @@ msgstr "Програми {program}, вибраної в параметрах {ti
 msgid "{repo} has no releases"
 msgstr "у {repo} немає випусків"
 
-#: src/ui/sidebar.rs:502
-msgid "{runner} (not downloaded)"
-msgstr "{runner} (не завантажено)"
-
 #: src/runtime.rs:432
 #: src/runtime.rs:485
 msgid "{runner} {tag} is installed"
@@ -6134,9 +5981,8 @@ msgstr "Не вдалося запустити {title}: {e}."
 msgid "{title} has no folder in the bundle"
 msgstr "для {title} немає теки в наборі"
 
-#: src/play.rs:649
-msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it: download the standard runner in Settings"
-msgstr "{title} — 32-бітна гра, а раннер лише для 64-біт не може її запустити: завантажте стандартний раннер у налаштуваннях"
+msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{title} — 32-бітна гра, а раннер лише для 64-біт не може її запустити. Потрібен wine-pogue-runner-gecko: перевірте оновлення в налаштуваннях."
 
 #: src/bundle.rs:208
 msgid "{title} is a whole Windows installation, which a bundle can't carry yet."
@@ -6225,20 +6071,6 @@ msgstr "{title}: тут більше не налаштовано"
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"
 msgstr "Гра {title} запускалася з Proton (umu-run), якого тут не встановлено: вона працюватиме з Wine від wine-pogue"
 
-#: src/ui/dialogs.rs:395
-msgid "{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them."
-msgid_plural "{title} show web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them."
-msgstr[0] "{title} показує вебсторінки всередині гри (рекламу, новини, сторінки входу чи довідки). Стандартний раннер лишає їх порожніми; раннер з Wine Gecko їх показує."
-msgstr[1] "{title} показують вебсторінки всередині гри (рекламу, новини, сторінки входу чи довідки). Стандартний раннер лишає їх порожніми; раннер з Wine Gecko їх показує."
-msgstr[2] "{title} показують вебсторінки всередині гри (рекламу, новини, сторінки входу чи довідки). Стандартний раннер лишає їх порожніми; раннер з Wine Gecko їх показує."
-
-#: src/ui/dialogs.rs:400
-msgid "{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them. It is a download of its own, about 210 MB more."
-msgid_plural "{title} show web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them. It is a download of its own, about 210 MB more."
-msgstr[0] "{title} показує вебсторінки всередині гри (рекламу, новини, сторінки входу чи довідки). Стандартний раннер лишає їх порожніми; раннер з Wine Gecko їх показує. Він завантажується окремо, приблизно на 210 МБ більше."
-msgstr[1] "{title} показують вебсторінки всередині гри (рекламу, новини, сторінки входу чи довідки). Стандартний раннер лишає їх порожніми; раннер з Wine Gecko їх показує. Він завантажується окремо, приблизно на 210 МБ більше."
-msgstr[2] "{title} показують вебсторінки всередині гри (рекламу, новини, сторінки входу чи довідки). Стандартний раннер лишає їх порожніми; раннер з Wine Gecko їх показує. Він завантажується окремо, приблизно на 210 МБ більше."
-
 #: src/run_mode.rs:68
 #: src/run_mode.rs:129
 msgid "{title} stopped after {n} second with exit status {status}."
@@ -6314,10 +6146,6 @@ msgstr "{what} не вдалося: {reason}"
 #: src/ui/windows.rs:1277
 msgid "{z}×"
 msgstr "{z}×"
-
-#: src/ui/welcome.rs:159
-msgid "· in the background"
-msgstr "· у фоні"
 
 #: src/ui/game_menu.rs:96
 #: src/ui/sidebar.rs:141
@@ -6618,14 +6446,6 @@ msgstr "Використовувати справжній Steam, а не офл�
 msgid "wine-pogue gives games that use Steam their own offline Steam, so they run without the Steam client (it never contacts Steam). Tick this to turn that off, when the game is run through a real Steam client."
 msgstr "wine-pogue дає іграм, що використовують Steam, власний офлайн-Steam, щоб вони запускалися без клієнта Steam (він ніколи не звертається до Steam). Позначте це, щоб вимкнути його, коли гра запускається через справжній клієнт Steam."
 
-#: src/ui/android.rs:244
-msgid "Add support for web pages…"
-msgstr "Додати підтримку вебсторінок…"
-
-#: src/ui/android.rs:246
-msgid "Adding web pages to Android games"
-msgstr "Додаємо вебсторінки до ігор для Android"
-
 #: src/ui/mod.rs:2563
 msgid "An Android game (.apk, .xapk, .apks, .apkm)…"
 msgstr "Гра для Android (.apk, .xapk, .apks, .apkm)…"
@@ -6649,10 +6469,6 @@ msgstr "Ігри для Android"
 #: src/android.rs:445
 msgid "Android games are ready to be added"
 msgstr "Тепер можна додавати ігри для Android"
-
-#: src/android.rs:445
-msgid "Android games can show web pages now"
-msgstr "Ігри для Android тепер можуть показувати вебсторінки"
 
 #: src/ui/android.rs:69
 msgid "Android games can't run: {e}"
@@ -6705,14 +6521,6 @@ msgstr "Завантажуємо ({size})"
 #: src/ui/android.rs:150
 msgid "Everything it needs is on this computer already: there's nothing to download."
 msgstr "Усе потрібне вже є на цьому комп'ютері: завантажувати нічого не треба."
-
-#: src/ui/android.rs:157
-msgid "For games that show web pages, such as news, help or signing in. Most don't need it, and you can add it later in a game's Options."
-msgstr "Для ігор, які показують вебсторінки: новини, довідку чи вхід в обліковий запис. Більшості це не потрібно, і додати це можна пізніше в параметрах гри."
-
-#: src/ui/android.rs:245
-msgid "For games that show web pages, such as news, help or signing in: a download of about {size}, for every Android game"
-msgstr "Для ігор, які показують вебсторінки (новини, довідку чи вхід в обліковий запис): завантаження близько {size}, одразу для всіх ігор Android"
 
 #: src/ui/android.rs:163
 msgid "Getting ready for Android games"
@@ -6797,10 +6605,6 @@ msgstr "Чекаємо на ваш пароль"
 #: src/android.rs:769
 msgid "Waiting for {title} to close"
 msgstr "Чекаємо, доки закриється {title}"
-
-#: src/ui/android.rs:156
-msgid "Web pages too (about {size} more)"
-msgstr "І вебсторінки теж (ще близько {size})"
 
 #: src/android.rs:446
 msgid "What Android games run on is up to date"
@@ -6924,13 +6728,42 @@ msgstr "Запускати у вікні, а не на весь екран. У �
 msgid "Looking for Android games installed before"
 msgstr "Шукаємо раніше встановлені ігри для Android"
 
+#: src/android.rs:681
+msgid "it crashed"
+msgstr "стався збій"
+
+#: src/ui/mod.rs:1446
+msgid "{title} stopped: {e}."
+msgstr "Гра {title} зупинилася: {e}."
+
+#: src/android.rs:668
+msgid "it crashed because what Android games run on is incomplete: Pogue's next update puts that right, or Check for updates in Settings does it now"
+msgstr "стався збій, бо середовище для ігор Android неповне: наступне оновлення в Pogue це виправить, а кнопка «Перевірити оновлення» в налаштуваннях зробить це одразу"
+
+msgid "Removing the old wine-pogue"
+msgstr "Вилучаємо старий wine-pogue"
+
+msgid "Use the downloaded wine-pogue instead"
+msgstr "Використовувати натомість завантажений wine-pogue"
+
+msgid "Your own wine-pogue folder is in use ({folder}): Pogue never updates it."
+msgstr "Використовується ваша власна тека wine-pogue ({folder}): Pogue ніколи її не оновлює."
+
+msgid "wine-{tag} has nothing Pogue can download"
+msgstr "у wine-{tag} немає нічого, що Pogue може завантажити"
+
+msgid "The wine-pogue folder {folder} can't be used. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
+msgstr "Теку wine-pogue {folder} неможливо використати. Щоб повернутися до wine-pogue, який завантажує Pogue, відкрийте «Налаштування», «Оновлення»."
+
+msgid "{e}. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
+msgstr "{e}. Щоб повернутися до wine-pogue, який завантажує Pogue, відкрийте «Налаштування», «Оновлення»."
+
+msgid "Couldn't save the options: {e}"
+msgstr "Не вдалося зберегти параметри: {e}"
+
 #: src/ui/xbox360.rs:60
 msgid "Adding Xbox 360 games"
 msgstr "Додаємо ігри для Xbox 360"
-
-#: src/ui/parts.rs:96
-msgid "Already here"
-msgstr "Уже є"
 
 #: src/ui/mod.rs:2605
 msgid "An Xbox 360 game: its disc image (.iso) or package…"
@@ -6939,10 +6772,6 @@ msgstr "Гра для Xbox 360: образ диска (.iso) або пакет�
 #: src/ui/mod.rs:872
 msgid "An update for what Xbox 360 games run on is available."
 msgstr "Доступне оновлення середовища для ігор Xbox 360."
-
-#: src/ui/parts.rs:47
-msgid "Android games, on a small Android of their own."
-msgstr "Ігри для Android у власному маленькому Android."
 
 #: src/ui/xbox360.rs:168
 msgid "Changes to this game made by its players. They count from its next start."
@@ -6955,14 +6784,6 @@ msgstr "Виберіть гру для Xbox 360"
 #: src/ui/mod.rs:1660
 msgid "Choose an Xbox 360 game's folder, or a folder of them"
 msgstr "Виберіть теку гри для Xbox 360 або теку з такими іграми"
-
-#: src/ui/dialogs.rs:1277
-msgid "Choose what Pogue can play…"
-msgstr "Вибрати, у що можна грати в Pogue…"
-
-#: src/ui/parts.rs:41
-msgid "DOSBox-X for DOS games, and what games for Windows 1 to 3.x, 95, 98, ME, NT and 2000 need."
-msgstr "DOSBox-X для ігор DOS і все, що потрібно іграм для Windows від 1 до 3.x, 95, 98, ME, NT та 2000."
 
 #: src/ui/xbox360.rs:116
 msgid "Delete its saves too (this can't be undone)"
@@ -6992,10 +6813,6 @@ msgstr "Готуємося до ігор для Xbox 360"
 msgid "Looking at {name}"
 msgstr "Перевіряємо {name}"
 
-#: src/ui/parts.rs:43
-msgid "Modern Gaming"
-msgstr "Сучасні ігри"
-
 #: src/ui/xbox360.rs:239
 msgid "No controller is plugged in."
 msgstr "Жодного контролера не під'єднано."
@@ -7009,10 +6826,6 @@ msgstr "Гравець {n}"
 msgid "Players"
 msgstr "Гравці"
 
-#: src/ui/parts.rs:32
-msgid "Pogue downloads what you tick in the background. What you leave out is fetched only if a game needs it."
-msgstr "Pogue завантажує позначене у фоновому режимі. Решта завантажується, лише якщо знадобиться якійсь грі."
-
 #: src/ui/xbox360.rs:95
 msgid "Pogue needs a small extra part to play Xbox 360 games, downloaded once."
 msgstr "Для ігор Xbox 360 Pogue потрібен невеликий додатковий компонент, який завантажується один раз."
@@ -7025,18 +6838,6 @@ msgstr "Вилучити {title} з бібліотеки?"
 msgid "Removing {title}: {e}"
 msgstr "Вилучення {title}: {e}"
 
-#: src/ui/parts.rs:41
-msgid "Retro Gaming"
-msgstr "Ретроігри"
-
-#: src/ui/dialogs.rs:1277
-msgid "Retro and modern Windows games, Xbox 360 games and Android games: what is downloaded for each"
-msgstr "Старі й нові ігри для Windows, ігри для Xbox 360 та Android: що завантажується для кожного виду"
-
-#: src/ui/parts.rs:37
-msgid "Runs Windows games and apps, with the web pages some of them show."
-msgstr "Запускає ігри та програми Windows разом із вебсторінками, які деякі з них показують."
-
 #: src/ui/xbox360.rs:102
 msgid "Set it up and add"
 msgstr "Налаштувати й додати"
@@ -7048,10 +6849,6 @@ msgstr "Додано не всі ігри: {why}"
 #: src/ui/xbox360.rs:164
 msgid "Start in a window instead of full screen. F11 switches while playing."
 msgstr "Запускати у вікні, а не на весь екран. F11 перемикає режим під час гри."
-
-#: src/ui/parts.rs:43
-msgid "The frameworks and runtimes newer Windows games and Microsoft Store apps need: Visual C++, .NET, DirectX and more."
-msgstr "Фреймворки та середовища виконання, потрібні новішим іграм для Windows і програмам із Microsoft Store: Visual C++, .NET, DirectX та інші."
 
 #: src/ui/xbox360.rs:99
 msgid "The game's files stay where they are: keep them there to play it."
@@ -7068,10 +6865,6 @@ msgstr "Оновлюємо середовище для ігор Xbox 360"
 #: src/xbox360.rs:191
 msgid "What Xbox 360 games run on is up to date"
 msgstr "Середовище для ігор Xbox 360 найновіше"
-
-#: src/ui/parts.rs:31
-msgid "What would you like to play?"
-msgstr "У що ви хочете грати?"
 
 #: src/ui/sidebar.rs:407
 msgid "Which player each controller and the keyboard are"
@@ -7093,10 +6886,6 @@ msgstr "Тепер можна додавати ігри для Xbox 360"
 msgid "Xbox 360 games set up in Pogue"
 msgstr "Ігри для Xbox 360, налаштовані в Pogue"
 
-#: src/ui/parts.rs:45
-msgid "Xbox 360 games, from disc images and game folders."
-msgstr "Ігри для Xbox 360 з образів дисків і тек з іграми."
-
 #: src/ui/mod.rs:2609
 msgid "Xbox 360 games: a folder with one or more…"
 msgstr "Ігри для Xbox 360: тека з однією чи кількома…"
@@ -7108,10 +6897,6 @@ msgstr "Також можна перетягнути на це вікно фай
 #: src/ui/xbox360.rs:91
 msgid "Your first Xbox 360 game"
 msgstr "Ваша перша гра для Xbox 360"
-
-#: src/ui/parts.rs:96
-msgid "about {size}"
-msgstr "близько {size}"
 
 #: src/xbox360.rs:240
 msgid "it asks for disc {n}, which isn't in the library: add it to this game by dropping it on Pogue"
@@ -7149,21 +6934,9 @@ msgstr "відеокарта не може її запустити: іграм X
 msgid "there isn't enough room in {folder}: Xbox 360 games need {size} free to set up"
 msgstr "недостатньо місця в {folder}: щоб налаштувати ігри для Xbox 360, потрібно {size} вільного місця"
 
-#: src/ui/parts.rs:48
-msgid "waydroid-pogue (Android support)"
-msgstr "waydroid-pogue (підтримка Android)"
-
 #: src/xbox360.rs:557
 msgid "what Xbox 360 games run on isn't here: open Pogue and start it from there"
 msgstr "середовища для ігор Xbox 360 тут немає: відкрийте Pogue і запустіть гру звідти"
-
-#: src/ui/parts.rs:37
-msgid "wine-pogue-gecko (required)"
-msgstr "wine-pogue-gecko (обов'язково)"
-
-#: src/ui/parts.rs:45
-msgid "xenia-pogue (Xbox 360 support)"
-msgstr "xenia-pogue (підтримка Xbox 360)"
 
 #: src/ui/mod.rs:1894
 msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
@@ -7179,3 +6952,111 @@ msgstr[2] "{n} ігор у вашій бібліотеці"
 #: src/xbox360.rs:392
 msgid "{title} is in your library"
 msgstr "{title} тепер у вашій бібліотеці"
+
+#: src/ui/xbox360.rs:185
+msgid "Controller vibration"
+msgstr "Вібрація геймпада"
+
+#: src/ui/ready.rs:214
+msgid "Downloading: {percent}%"
+msgstr "Завантаження: {percent}%"
+
+#: src/ui/ready.rs:236
+msgid "Everything is ready to play"
+msgstr "Усе готово до гри"
+
+#: src/ui/xbox360.rs:186
+msgid "For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game"
+msgstr "Для аркадних ігор і дисків з аркадними іграми, які запускаються як пробна версія й пропонують розблокувати повну гру"
+
+#: src/ui/ready.rs:236
+msgid "Getting Pogue ready for every kind of game"
+msgstr "Pogue готується до ігор будь-якого виду"
+
+#: src/ui/xbox360.rs:181
+msgid "Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
+msgstr "Що вища, то чіткіше зображення й більше навантаження на відеокарту. Автоматично — це 2x на відеокарті з достатнім обсягом пам'яті та 1x на вбудованій графіці процесора. Якщо в грі щось виглядає неправильно, спробуйте 1x."
+
+#: src/ui/xbox360.rs:184
+msgid "In the top left corner of the game"
+msgstr "У лівому верхньому куті гри"
+
+#: src/ui/ready.rs:229
+msgid "Make this smaller: it goes on in the background"
+msgstr "Згорнути: завантаження триватиме у фоні"
+
+#: src/ui/ready.rs:33
+msgid "Modern games"
+msgstr "Сучасні ігри"
+
+#: src/ui/ready.rs:352
+msgid "Not downloaded"
+msgstr "Не завантажено"
+
+#: src/ui/ready.rs:353
+msgid "Not on this computer"
+msgstr "Не на цьому комп'ютері"
+
+#: src/ui/xbox360.rs:185
+msgid "Off, no controller shakes in this game"
+msgstr "Якщо вимкнено, геймпади в цій грі не вібрують"
+
+#: src/ui/ready.rs:242
+msgid "Pogue also tries again the next time it starts."
+msgstr "Pogue також спробує знову під час наступного запуску."
+
+#: src/ui/ready.rs:351
+msgid "Ready"
+msgstr "Готово"
+
+#: src/ui/xbox360.rs:175
+msgid "Resolution"
+msgstr "Роздільна здатність"
+
+#: src/ui/ready.rs:32
+msgid "Retro games"
+msgstr "Ретроігри"
+
+#: src/ui/xbox360.rs:183
+msgid "Roads, floors and walls stay sharp into the distance. In rare cases something looks wrong with it."
+msgstr "Дороги, підлоги й стіни залишаються чіткими вдалині. Зрідка щось виглядає неправильно."
+
+#: src/ui/xbox360.rs:183
+msgid "Sharper textures"
+msgstr "Чіткіші текстури"
+
+#: src/ui/ready.rs:216
+msgid "Show the downloads"
+msgstr "Показати завантаження"
+
+#: src/ui/xbox360.rs:184
+msgid "Show the frame rate"
+msgstr "Показувати частоту кадрів"
+
+#: src/ui/ready.rs:236
+msgid "Some downloads didn't finish"
+msgstr "Деякі завантаження не завершилися"
+
+#: src/ui/xbox360.rs:186
+msgid "Unlock full arcade games"
+msgstr "Розблокувати повні аркадні ігри"
+
+#: src/ui/ready.rs:31
+msgid "Windows games"
+msgstr "Ігри для Windows"
+
+#: src/ui/ready.rs:350
+msgid "Working…"
+msgstr "Виконується…"
+
+#: src/ui/ready.rs:34
+msgid "Xbox 360 games"
+msgstr "Ігри для Xbox 360"
+
+#: src/ui/ready.rs:242
+msgid "You can play and add games meanwhile. This is done once."
+msgstr "Тим часом можна грати й додавати ігри. Це робиться один раз."
+
+#: src/ui/activity.rs:83
+msgid "Your library opens once Windows games are ready. The rest goes on in the background."
+msgstr "Бібліотека відкриється, щойно ігри для Windows будуть готові. Решта триватиме у фоні."

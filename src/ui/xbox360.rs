@@ -40,6 +40,7 @@ impl Gui {
     pub(super) fn add_xbox360(&mut self, places: Vec<PathBuf>) {
         if self.xbox360.job.is_some() {
             self.xbox360.places.extend(places); // they go on by themselves after it
+            self.show_ready();
         } else if xbox360::installed() {
             self.xbox360.places.extend(places);
             self.xbox360_go_on();
@@ -61,6 +62,10 @@ impl Gui {
         };
         let launcher = self.settings.install_launcher;
         self.jobs.spawn_cancellable(title, move |ctx| xbox360::add(ctx, &places, launcher));
+    }
+
+    pub(super) fn xbox360_job(&self) -> Option<usize> {
+        self.xbox360.job
     }
 
     /// Download what Xbox 360 games run on, or bring it up to date.
@@ -162,6 +167,26 @@ impl Gui {
         let Some((_, o, patches)) = self.xbox360.edit.as_mut() else { return };
         let mut changed = super::check(ui, &mut o.windowed, t!("Start in a window"))
             .on_hover_text(t!("Start in a window instead of full screen. F11 switches while playing.")).changed();
+        let resolution = |n: u8| match n {
+            0 => t!("Automatic").to_string(),
+            n => format!("{n}x ({}p)", 720 * n as u32),
+        };
+        ui.horizontal(|ui| {
+            ui.label(t!("Resolution"));
+            egui::ComboBox::from_id_salt(("resolution", &id)).width(120.0).selected_text(resolution(o.resolution)).show_ui(ui, |ui| {
+                for n in 0..=xbox360::MOST_RESOLUTION {
+                    changed |= ui.selectable_value(&mut o.resolution, n, resolution(n)).changed();
+                }
+            });
+        }).response.on_hover_text(t!("Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."));
+        for (on, name, about) in [
+            (&mut o.sharp, t!("Sharper textures"), t!("Roads, floors and walls stay sharp into the distance. In rare cases something looks wrong with it.")),
+            (&mut o.frame_rate, t!("Show the frame rate"), t!("In the top left corner of the game")),
+            (&mut o.vibration, t!("Controller vibration"), t!("Off, no controller shakes in this game")),
+            (&mut o.full_games, t!("Unlock full arcade games"), t!("For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game")),
+        ] {
+            changed |= super::check(ui, on, name).on_hover_text(about).changed();
+        }
         if let Some(patches) = patches.lock().unwrap().as_ref().filter(|p| !p.is_empty()) {
             ui.add_space(4.0);
             ui.label(RichText::new(t!("Game patches")).bold())

@@ -55,7 +55,8 @@ impl Gui {
         let ids = self.overlay_jobs();
         egui::Modal::new(egui::Id::new("updating")).show(ctx, |ui| {
             egui::Frame::default().inner_margin(egui::Margin::symmetric(16, 14)).show(ui, |ui| {
-                ui.set_width(480.0);
+                let first = !self.rt.installed();
+                ui.set_width(if first { 580.0 } else { 480.0 });
                 ui.horizontal(|ui| {
                     ui.spinner();
                     // the first start: wine-pogue isn't there yet
@@ -64,7 +65,11 @@ impl Gui {
                 if self.restart_pending {
                     ui.label(t!("The new version starts as soon as the other updates finish."));
                 }
-                for j in self.jobs.list.iter().filter(|j| ids.contains(&j.id)) {
+                // the first start: all that is being downloaded, not only what this waits for
+                if first {
+                    self.ready_inline(ui);
+                }
+                for j in self.jobs.list.iter().filter(|j| ids.contains(&j.id) && !first) {
                     ui.add_space(6.0);
                     ui.label(RichText::new(crate::i18n::tr(&j.title)).bold());
                     ui.add(egui::Label::new(RichText::new(&j.step).color(super::theme::dim(ui))).truncate());
@@ -75,7 +80,7 @@ impl Gui {
                     ui.add(bar);
                 }
                 ui.add_space(6.0);
-                ui.dim(t!("Games can't be started until this finishes."));
+                ui.dim(if first { t!("Your library opens once Windows games are ready. The rest goes on in the background.") } else { t!("Games can't be started until this finishes.") });
                 if let Some(j) = self.jobs.list.iter().filter(|j| ids.contains(&j.id)).last() {
                     egui::CollapsingHeader::new(t!("Output")).show(ui, |ui| {
                         egui::ScrollArea::vertical().max_height(180.0).stick_to_bottom(true).show(ui, |ui| {

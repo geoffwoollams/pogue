@@ -68,18 +68,6 @@ msgstr "486 (66MHz)"
 msgid "486 DX2, 66 MHz"
 msgstr "486 DX2, 66MHz"
 
-#: src/runtime.rs:79
-msgid "64-bit and 32-bit games. Web views (in-game browsers, casual games' ads) stay empty."
-msgstr "64비트와 32비트 게임. 웹 뷰(게임 내 브라우저, 캐주얼 게임 광고)는 비어 있습니다."
-
-#: src/runtime.rs:81
-msgid "64-bit games only, without web views: the smallest."
-msgstr "64비트 게임 전용, 웹 뷰 없음: 가장 작습니다."
-
-#: src/runtime.rs:74
-msgid "64-bit only"
-msgstr "64비트 전용"
-
 #: src/knownapps_schema.rs:127
 msgid "8088 PC (4.77 MHz)"
 msgstr "8088 PC (4.77MHz)"
@@ -179,10 +167,6 @@ msgstr "책상 위의 볼록한 CRT 화면처럼 휘어진 화면"
 #: src/ui/welcome.rs:78
 msgid "A few choices before your library opens."
 msgstr "라이브러리를 열기 전에 몇 가지만 정해 주세요."
-
-#: src/ui/dialogs.rs:1199
-msgid "A folder of my own, for every game, never updated: a runner, or a wine-pogue checkout with its own build"
-msgstr "모든 게임에 쓰는 내 폴더(업데이트하지 않음): 러너, 또는 직접 빌드한 wine-pogue 체크아웃"
 
 #: src/ui/dialogs.rs:741
 msgid "A game you added opens file types that another one opens already. Tick the ones the new one should open instead; the rest stay as they are. You can change any of them later in Settings."
@@ -599,17 +583,12 @@ msgstr "광고 차단"
 msgid "Block all network access"
 msgstr "모든 네트워크 접근 차단"
 
-#: src/wingames.rs:1196
-msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "Windows를 부팅하려면 wine-pogue의 32비트 부분이 필요한데 이 wine-pogue({version})에는 없습니다(64비트 전용 러너일까요?). 설정에서 wine-pogue-runner나 wine-pogue-runner-gecko를 선택하세요."
+msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "Windows를 부팅하려면 wine-pogue의 32비트 부분이 필요한데 이 wine-pogue({version})에는 없습니다(64비트 전용 러너일까요?). wine-pogue-runner-gecko가 필요합니다. 설정에서 업데이트를 확인하세요."
 
 #: src/ui/sidebar.rs:167
 msgid "Bring the game's window to the front"
 msgstr "게임 창을 앞으로 가져오기"
-
-#: src/ui/dialogs.rs:1204
-msgid "Browse…"
-msgstr "찾아보기…"
 
 #: src/settings.rs:150
 msgid "Buy content"
@@ -782,10 +761,6 @@ msgstr "그림 선택…"
 #: src/ui/windows.rs:870
 msgid "Choose a program…"
 msgstr "프로그램 선택…"
-
-#: src/ui/mod.rs:1569
-msgid "Choose a wine-pogue folder"
-msgstr "wine-pogue 폴더 선택"
 
 #: src/ui/windows.rs:1340
 msgid "Choose another program…"
@@ -978,10 +953,6 @@ msgstr "라이브러리를 읽지 못했습니다: {e}"
 msgid "Couldn't save the options: {error}"
 msgstr "옵션을 저장하지 못했습니다: {error}"
 
-#: src/ui/mod.rs:933
-msgid "Couldn't save the options: {e}"
-msgstr "옵션을 저장하지 못했습니다: {e}"
-
 #: src/ui/dialogs.rs:996
 msgid "Crash reports and analytics"
 msgstr "충돌 보고서와 분석 데이터"
@@ -1055,10 +1026,6 @@ msgstr "기본값(매니페스트 지정)"
 msgid "Default ({program})"
 msgstr "기본값({program})"
 
-#: src/ui/sidebar.rs:500
-msgid "Default ({runner})"
-msgstr "기본값({runner})"
-
 #: src/ui/windows.rs:791
 #: src/ui/windows.rs:1347
 msgid "Default icon"
@@ -1067,10 +1034,6 @@ msgstr "기본 아이콘"
 #: src/knownapps_schema.rs:184
 msgid "Delete"
 msgstr "삭제"
-
-#: src/ui/dialogs.rs:1185
-msgid "Delete {runner} ({folder}). Games set to it use the default."
-msgstr "{runner}({folder})을(를) 삭제합니다. 이 러너를 쓰던 게임은 기본값을 씁니다."
 
 #: src/ui/mod.rs:2067
 msgid "Deleting the game's prefix {folder}"
@@ -1118,15 +1081,6 @@ msgstr "바탕 화면에서 더블 클릭하면 wine-pogue의 Wine으로, 이런
 msgid "Down"
 msgstr "아래"
 
-#: src/ui/dialogs.rs:1192
-msgid "Download"
-msgstr "다운로드"
-
-#: src/ui/dialogs.rs:409
-msgid "Download it and use it for this game"
-msgid_plural "Download it and use it for these games"
-msgstr[0] "다운로드해서 이 게임에 사용"
-
 #: src/ui/mod.rs:875
 #: src/updates.rs:81
 msgid "Downloading"
@@ -1148,10 +1102,6 @@ msgstr "UWP 앱이 쓰는 프레임워크 패키지와 .NET 런타임 다운로�
 #: src/uwp.rs:405
 msgid "Downloading the framework packages it needs"
 msgstr "필요한 프레임워크 패키지 다운로드 중"
-
-#: src/runtime.rs:444
-msgid "Downloading the wine-{tag} runner ({kind})"
-msgstr "wine-{tag} 러너 다운로드 중({kind})"
 
 #: src/ui/mod.rs:123
 msgid "Downloading {name}"
@@ -1404,10 +1354,6 @@ msgstr "{name}에서 온 게임"
 msgid "Games go into {folder}"
 msgstr "게임 저장 위치: {folder}"
 
-#: src/ui/dialogs.rs:1170
-msgid "Games run on the default runner unless one is chosen for them (a game's Options)."
-msgstr "게임에 러너를 따로 고르지 않으면(게임의 옵션) 기본 러너로 실행됩니다."
-
 #: src/ui/game_menu.rs:15
 #: src/ui/windows.rs:1266
 msgid "Games start full screen: this starts it in a window instead. Its title bar's button switches either way."
@@ -1534,10 +1480,6 @@ msgstr "응용 프로그램 메뉴에"
 #: src/ui/sidebar.rs:402
 msgid "In the applications menu and on the desktop"
 msgstr "응용 프로그램 메뉴와 바탕 화면에"
-
-#: src/ui/dialogs.rs:1209
-msgid "In use: {folder} ({version})"
-msgstr "사용 중: {folder} ({version})"
 
 #: src/ui/dialogs.rs:215
 msgid "Include its saves and settings"
@@ -1965,10 +1907,6 @@ msgstr "이 PC에서 게임 찾는 중"
 msgid "Looking for other Pogues on this network…"
 msgstr "이 네트워크에서 다른 Pogue를 찾는 중…"
 
-#: src/ui/mod.rs:997
-msgid "Looking for the latest wine-pogue release"
-msgstr "최신 wine-pogue 릴리스 찾는 중"
-
 #: src/iso.rs:690
 #: src/wingames.rs:938
 msgid "Looking for what it installed"
@@ -2151,10 +2089,6 @@ msgstr "그런 이름의 장소를 찾지 못했습니다."
 #: src/guestsetup.rs:416
 msgid "No screen saver"
 msgstr "화면 보호기 없음"
-
-#: src/ui/dialogs.rs:416
-msgid "No thanks"
-msgstr "괜찮습니다"
 
 #: src/ui/dialogs.rs:807
 msgid "Nobody"
@@ -2850,10 +2784,6 @@ msgstr "제거…"
 msgid "Removing its prefix"
 msgstr "프리픽스 제거 중"
 
-#: src/runtime.rs:498
-msgid "Removing the old runner"
-msgstr "이전 러너 제거 중"
-
 #: src/ui/mod.rs:570
 msgid "Removing the old wine-uwp copy"
 msgstr "이전 wine-uwp 사본 제거 중"
@@ -2985,18 +2915,6 @@ msgstr "백그라운드에서 작업 실행"
 #: src/ui/windows.rs:257
 msgid "Run the installer"
 msgstr "설치 프로그램 실행"
-
-#: src/ui/dialogs.rs:95
-msgid "Runner"
-msgstr "러너"
-
-#: src/ui/sidebar.rs:498
-msgid "Runner:"
-msgstr "러너:"
-
-#: src/ui/dialogs.rs:1167
-msgid "Runners downloaded by Pogue"
-msgstr "Pogue가 다운로드한 러너"
 
 #: src/ui/library.rs:250
 msgid "Running"
@@ -3458,10 +3376,6 @@ msgstr "사운드 카드:"
 msgid "Space"
 msgstr "Space"
 
-#: src/runtime.rs:72
-msgid "Standard"
-msgstr "표준"
-
 #: src/guestos.rs:129
 msgid "Standard VGA"
 msgstr "표준 VGA"
@@ -3634,10 +3548,6 @@ msgstr "PC의 사운드 카드입니다. Windows 95, 98, ME는 플러그 앤 플
 msgid "The Windows the game is told it runs on. Automatic is Windows 10; a game from the Windows 95 era that says it needs Windows 95 starts with Windows 95, which also gives it the 256-colour screen modes it asks for, its picture scaled to the screen."
 msgstr "게임에 알려 주는 Windows 버전입니다. 자동은 Windows 10입니다. Windows 95가 필요하다고 하는 Windows 95 시절 게임은 Windows 95로 시작하며, 게임이 요청하는 256색 화면 모드도 제공되고 화면은 크기에 맞게 확대됩니다."
 
-#: src/ui/dialogs.rs:1166
-msgid "The Wine games run on"
-msgstr "게임을 실행할 Wine"
-
 #: src/ui/game_menu.rs:19
 msgid "The app is told it's offline, but can still connect"
 msgstr "앱에 오프라인이라고 알리지만 연결은 가능합니다"
@@ -3803,18 +3713,10 @@ msgstr "Pogue가 게임마다 찾은 저장 데이터(스토어 앱의 저장 �
 msgid "The search didn't work: {e}"
 msgstr "검색하지 못했습니다: {e}"
 
-#: src/runtime.rs:80
-msgid "The standard runner plus Wine Gecko, for games with web views (WebView, WebView2, ads). About 210 MB more."
-msgstr "표준 러너에 Wine Gecko를 더한 것으로, 웹 뷰(WebView, WebView2, 광고)를 쓰는 게임용입니다. 약 210MB 더 큽니다."
-
 #: src/ui/dialogs.rs:944
 #: src/ui/dialogs.rs:947
 msgid "The system's ({language})"
 msgstr "시스템 설정({language})"
-
-#: src/ui/mod.rs:2548
-msgid "The wine-pogue folder {folder} can't be used: choose another one in Settings."
-msgstr "wine-pogue 폴더 {folder}을(를) 쓸 수 없습니다: 설정에서 다른 폴더를 선택하세요."
 
 #: src/ui/network.rs:310
 msgid "There isn't room: {size} to receive, {free} free."
@@ -3868,11 +3770,6 @@ msgstr "상대 Pogue가 실행 중이고, 같은 네트워크에 있으며, 설�
 #: src/ui/network.rs:460
 msgid "This Pogue's ID: {id}"
 msgstr "이 Pogue의 ID: {id}"
-
-#: src/ui/dialogs.rs:405
-msgid "This can be changed later in the game's Options (Runner)."
-msgid_plural "This can be changed later in each game's Options (Runner)."
-msgstr[0] "나중에 게임의 옵션(러너)에서 바꿀 수 있습니다."
 
 #: src/ui/dialogs.rs:1243
 msgid "This computer (its kind, system, graphics drivers, screens and controllers), the settings you changed, and the games set up in Pogue: their names, which version, how often and how long they were played, and how they last ran. Never your name or files: your home folder is sent as ~, and this computer as a code made from its ID, not the ID itself. It shows the developer what to fix and support next."
@@ -4022,10 +3919,6 @@ msgstr "{tool}(으)로 ISO 압축 푸는 중(마운트할 수 없었습니다)"
 msgid "Unpacking the disc image"
 msgstr "디스크 이미지 압축 푸는 중"
 
-#: src/runtime.rs:458
-msgid "Unpacking the runner"
-msgstr "러너 압축 푸는 중"
-
 #: src/uwp.rs:318
 msgid "Unpacking {file}"
 msgstr "{file} 압축 푸는 중"
@@ -4169,11 +4062,6 @@ msgstr "시선 추적 사용"
 #: src/manifest.rs:191
 msgid "Use game controllers and other input devices directly (HID)"
 msgstr "게임 컨트롤러 등 입력 기기 직접 사용(HID)"
-
-#: src/ui/dialogs.rs:408
-msgid "Use it for this game"
-msgid_plural "Use it for these games"
-msgstr[0] "이 게임에 사용"
 
 #: src/manifest.rs:199
 msgid "Use low-level hardware"
@@ -4331,10 +4219,6 @@ msgstr "{name}의 수락을 기다리는 중"
 msgid "Waiting for {name} to come back"
 msgstr "{name}이(가) 다시 연결되기를 기다리는 중"
 
-#: src/ui/dialogs.rs:393
-msgid "Web views for {title}?"
-msgstr "{title}에 웹 뷰를 쓸까요?"
-
 #: src/ui/welcome.rs:77
 msgid "Welcome to Pogue"
 msgstr "Pogue에 오신 것을 환영합니다"
@@ -4487,10 +4371,6 @@ msgstr "Wine이 {folder}에 프리픽스를 만들지 못했습니다(원인을 
 msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
 msgstr "Wine은 DOS 프로그램을 DOSBox로 실행하는데, DOSBox가 설치되어 있지 않습니다: 플레이하려면 DOSBox-X, DOSBox Staging 또는 DOSBox를 설치하세요"
 
-#: src/runtime.rs:73
-msgid "With web views (Wine Gecko)"
-msgstr "웹 뷰 포함(Wine Gecko)"
-
 #: src/export.rs:137
 msgid "Working out what to copy"
 msgstr "복사할 항목 확인 중"
@@ -4546,10 +4426,6 @@ msgstr "내 라이브러리"
 #: src/ui/windows.rs:547
 msgid "Your name"
 msgstr "사용자 이름"
-
-#: src/ui/dialogs.rs:1078
-msgid "Your own wine-pogue folder is in use (the Runner section): Pogue never updates it."
-msgstr "내 wine-pogue 폴더를 사용 중입니다(러너 섹션). Pogue는 이 폴더를 업데이트하지 않습니다."
 
 #: src/ui/dialogs.rs:1044
 msgid "Your picture, made square."
@@ -4919,10 +4795,6 @@ msgstr "다운로드 실패: {url}: {e}"
 #: src/github.rs:87
 msgid "download interrupted: {e}"
 msgstr "다운로드 중단됨: {e}"
-
-#: src/ui/dialogs.rs:1191
-msgid "downloading…"
-msgstr "다운로드 중…"
 
 #: src/deps.rs:28
 msgid "downloads framework packages"
@@ -5483,18 +5355,9 @@ msgstr "wine-pogue: {version} ({folder})"
 msgid "wine-{tag} has no checksum for {file}"
 msgstr "wine-{tag}에 {file}의 체크섬이 없습니다"
 
-#: src/runtime.rs:436
-#: src/runtime.rs:437
-msgid "wine-{tag} has no {file}"
-msgstr "wine-{tag}에 {file}이(가) 없습니다"
-
 #: src/ui/mod.rs:924
 msgid "wine-{tag} is installed: games start on it from now on"
 msgstr "wine-{tag}이(가) 설치되었습니다: 이제부터 게임이 이것으로 시작됩니다"
-
-#: src/ui/mod.rs:822
-msgid "wine-{version} has no {file} to download."
-msgstr "wine-{version}에 다운로드할 {file}이(가) 없습니다."
 
 #: src/ui/mod.rs:749
 msgid "wine-{version} is available"
@@ -5544,10 +5407,6 @@ msgstr "{folder}에서 {exe}(AppxManifest.xml에 지정됨)을(를) 찾을 수 �
 msgid "{extension} files"
 msgstr "{extension} 파일"
 
-#: src/ui/mod.rs:2547
-msgid "{e}. Choose another folder in Settings, or the downloaded runners."
-msgstr "{e}. 설정에서 다른 폴더나 다운로드한 러너를 선택하세요."
-
 #: src/guestsetup.rs:431
 msgid "{file} can't be opened"
 msgstr "{file}을(를) 열 수 없습니다"
@@ -5594,13 +5453,11 @@ msgstr "{file}에 게임이 없습니다."
 msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings), or choose Proton (umu-run)."
 msgstr "{file}은(는) 32비트 프로그램인데, 이 wine-pogue({version})는 32비트 프로그램을 실행할 수 없습니다. wine-uwp 11.22-uwp7 이후 버전은 가능합니다. wine-pogue를 업데이트하거나(설정) Proton(umu-run)을 선택하세요."
 
-#: src/wingames.rs:671
-msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "{file}은(는) DOS 프로그램으로, Wine이 32비트 부분으로 실행하는데 이 wine-pogue({version})에는 그 부분이 없습니다(64비트 전용 러너일까요?). 설정에서 wine-pogue-runner나 wine-pogue-runner-gecko를 선택하세요."
+msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{file}은(는) DOS 프로그램으로, Wine이 32비트 부분으로 실행하는데 이 wine-pogue({version})에는 그 부분이 없습니다(64비트 전용 러너일까요?). wine-pogue-runner-gecko가 필요합니다. 설정에서 업데이트를 확인하세요."
 
-#: src/wingames.rs:674
-msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "{file}은(는) Windows 3.x 프로그램으로, Wine이 32비트 부분으로 실행하는데 이 wine-pogue({version})에는 그 부분이 없습니다(64비트 전용 러너일까요?). 설정에서 wine-pogue-runner나 wine-pogue-runner-gecko를 선택하세요."
+msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{file}은(는) Windows 3.x 프로그램으로, Wine이 32비트 부분으로 실행하는데 이 wine-pogue({version})에는 그 부분이 없습니다(64비트 전용 러너일까요?). wine-pogue-runner-gecko가 필요합니다. 설정에서 업데이트를 확인하세요."
 
 #: src/install.rs:441
 msgid "{file} is a framework package: imported, for the apps that need it"
@@ -6006,10 +5863,6 @@ msgstr "{title}의 옵션에서 {exe} 대신 시작하도록 선택한 {program}
 msgid "{repo} has no releases"
 msgstr "{repo}에 릴리스가 없습니다"
 
-#: src/ui/sidebar.rs:502
-msgid "{runner} (not downloaded)"
-msgstr "{runner}(다운로드 안 됨)"
-
 #: src/runtime.rs:432
 #: src/runtime.rs:485
 msgid "{runner} {tag} is installed"
@@ -6070,9 +5923,8 @@ msgstr "{title}을(를) 시작하지 못했습니다: {e}."
 msgid "{title} has no folder in the bundle"
 msgstr "번들에 {title}의 폴더가 없습니다"
 
-#: src/play.rs:649
-msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it: download the standard runner in Settings"
-msgstr "{title}은(는) 32비트 게임이라 64비트 전용 러너로는 실행할 수 없습니다: 설정에서 표준 러너를 다운로드하세요"
+msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{title}은(는) 32비트 게임이라 64비트 전용 러너로는 실행할 수 없습니다. wine-pogue-runner-gecko가 필요합니다. 설정에서 업데이트를 확인하세요."
 
 #: src/bundle.rs:208
 msgid "{title} is a whole Windows installation, which a bundle can't carry yet."
@@ -6159,16 +6011,6 @@ msgstr "{title}이(가) 더 이상 여기에 설정되어 있지 않습니다"
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"
 msgstr "{title}은(는) 여기 설치되지 않은 Proton(umu-run)으로 실행되던 게임입니다: wine-pogue의 Wine으로 실행합니다"
 
-#: src/ui/dialogs.rs:395
-msgid "{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them."
-msgid_plural "{title} show web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them."
-msgstr[0] "{title}은(는) 게임 안에서 웹 페이지(광고, 뉴스, 로그인, 도움말 페이지)를 보여 줍니다. 표준 러너에서는 비어 있고, Wine Gecko가 포함된 러너에서는 표시됩니다."
-
-#: src/ui/dialogs.rs:400
-msgid "{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them. It is a download of its own, about 210 MB more."
-msgid_plural "{title} show web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them. It is a download of its own, about 210 MB more."
-msgstr[0] "{title}은(는) 게임 안에서 웹 페이지(광고, 뉴스, 로그인, 도움말 페이지)를 보여 줍니다. 표준 러너에서는 비어 있고, Wine Gecko가 포함된 러너에서는 표시됩니다. 별도로 다운로드하며 약 210MB 더 큽니다."
-
 #: src/run_mode.rs:68
 #: src/run_mode.rs:129
 msgid "{title} stopped after {n} second with exit status {status}."
@@ -6242,10 +6084,6 @@ msgstr "{what} 실패: {reason}"
 #: src/ui/windows.rs:1277
 msgid "{z}×"
 msgstr "{z}×"
-
-#: src/ui/welcome.rs:159
-msgid "· in the background"
-msgstr "· 백그라운드에서"
 
 #: src/ui/game_menu.rs:96
 #: src/ui/sidebar.rs:141
@@ -6544,14 +6382,6 @@ msgstr "wine-pogue의 오프라인 Steam 대신 실제 Steam 사용"
 msgid "wine-pogue gives games that use Steam their own offline Steam, so they run without the Steam client (it never contacts Steam). Tick this to turn that off, when the game is run through a real Steam client."
 msgstr "wine-pogue는 Steam을 사용하는 게임에 자체 오프라인 Steam을 제공해 Steam 클라이언트 없이 실행되게 합니다(Steam에는 절대 접속하지 않습니다). 게임을 실제 Steam 클라이언트로 실행할 때는 이 항목을 선택해 끄세요."
 
-#: src/ui/android.rs:244
-msgid "Add support for web pages…"
-msgstr "웹 페이지 지원 추가…"
-
-#: src/ui/android.rs:246
-msgid "Adding web pages to Android games"
-msgstr "Android 게임에 웹 페이지 지원 추가 중"
-
 #: src/ui/mod.rs:2563
 msgid "An Android game (.apk, .xapk, .apks, .apkm)…"
 msgstr "Android 게임(.apk, .xapk, .apks, .apkm)…"
@@ -6575,10 +6405,6 @@ msgstr "Android 게임"
 #: src/android.rs:445
 msgid "Android games are ready to be added"
 msgstr "이제 Android 게임을 추가할 수 있습니다"
-
-#: src/android.rs:445
-msgid "Android games can show web pages now"
-msgstr "이제 Android 게임에서 웹 페이지를 표시할 수 있습니다"
 
 #: src/ui/android.rs:69
 msgid "Android games can't run: {e}"
@@ -6631,14 +6457,6 @@ msgstr "다운로드 중({size})"
 #: src/ui/android.rs:150
 msgid "Everything it needs is on this computer already: there's nothing to download."
 msgstr "필요한 것이 모두 이 컴퓨터에 있어 다운로드할 것이 없습니다."
-
-#: src/ui/android.rs:157
-msgid "For games that show web pages, such as news, help or signing in. Most don't need it, and you can add it later in a game's Options."
-msgstr "뉴스, 도움말, 로그인 같은 웹 페이지를 표시하는 게임용입니다. 대부분의 게임에는 필요 없으며, 나중에 게임의 옵션에서 추가할 수 있습니다."
-
-#: src/ui/android.rs:245
-msgid "For games that show web pages, such as news, help or signing in: a download of about {size}, for every Android game"
-msgstr "뉴스, 도움말, 로그인 같은 웹 페이지를 표시하는 게임용: 약 {size}를 다운로드하며 모든 Android 게임에 적용됩니다"
 
 #: src/ui/android.rs:163
 msgid "Getting ready for Android games"
@@ -6721,10 +6539,6 @@ msgstr "암호 입력을 기다리는 중"
 #: src/android.rs:769
 msgid "Waiting for {title} to close"
 msgstr "{title}이(가) 닫히기를 기다리는 중"
-
-#: src/ui/android.rs:156
-msgid "Web pages too (about {size} more)"
-msgstr "웹 페이지도 추가(약 {size} 더)"
 
 #: src/android.rs:446
 msgid "What Android games run on is up to date"
@@ -6842,13 +6656,42 @@ msgstr "전체 화면 대신 창으로 시작합니다. 전체 화면에서는 �
 msgid "Looking for Android games installed before"
 msgstr "이전에 설치한 Android 게임 찾는 중"
 
+#: src/android.rs:681
+msgid "it crashed"
+msgstr "게임이 충돌했습니다"
+
+#: src/ui/mod.rs:1446
+msgid "{title} stopped: {e}."
+msgstr "{title}이(가) 중지되었습니다: {e}."
+
+#: src/android.rs:668
+msgid "it crashed because what Android games run on is incomplete: Pogue's next update puts that right, or Check for updates in Settings does it now"
+msgstr "Android 게임 실행 환경이 불완전해서 충돌했습니다. Pogue의 다음 업데이트에서 해결되며, 설정의 '업데이트 확인'으로 지금 바로 해결할 수도 있습니다"
+
+msgid "Removing the old wine-pogue"
+msgstr "이전 wine-pogue 제거 중"
+
+msgid "Use the downloaded wine-pogue instead"
+msgstr "대신 다운로드한 wine-pogue 사용"
+
+msgid "Your own wine-pogue folder is in use ({folder}): Pogue never updates it."
+msgstr "내 wine-pogue 폴더를 사용 중입니다({folder}). Pogue는 이 폴더를 업데이트하지 않습니다."
+
+msgid "wine-{tag} has nothing Pogue can download"
+msgstr "wine-{tag}에 Pogue가 다운로드할 수 있는 것이 없습니다"
+
+msgid "The wine-pogue folder {folder} can't be used. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
+msgstr "wine-pogue 폴더 {folder}을(를) 쓸 수 없습니다. Pogue가 다운로드하는 wine-pogue로 돌아가려면 설정의 업데이트를 여세요."
+
+msgid "{e}. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
+msgstr "{e}. Pogue가 다운로드하는 wine-pogue로 돌아가려면 설정의 업데이트를 여세요."
+
+msgid "Couldn't save the options: {e}"
+msgstr "옵션을 저장하지 못했습니다: {e}"
+
 #: src/ui/xbox360.rs:60
 msgid "Adding Xbox 360 games"
 msgstr "Xbox 360 게임 추가 중"
-
-#: src/ui/parts.rs:96
-msgid "Already here"
-msgstr "이미 있음"
 
 #: src/ui/mod.rs:2605
 msgid "An Xbox 360 game: its disc image (.iso) or package…"
@@ -6857,10 +6700,6 @@ msgstr "Xbox 360 게임: 디스크 이미지(.iso) 또는 패키지…"
 #: src/ui/mod.rs:872
 msgid "An update for what Xbox 360 games run on is available."
 msgstr "Xbox 360 게임 실행 환경의 업데이트가 있습니다."
-
-#: src/ui/parts.rs:47
-msgid "Android games, on a small Android of their own."
-msgstr "자체적인 작은 Android에서 Android 게임을 실행합니다."
 
 #: src/ui/xbox360.rs:168
 msgid "Changes to this game made by its players. They count from its next start."
@@ -6873,14 +6712,6 @@ msgstr "Xbox 360 게임 선택"
 #: src/ui/mod.rs:1660
 msgid "Choose an Xbox 360 game's folder, or a folder of them"
 msgstr "Xbox 360 게임 폴더 또는 게임 폴더들이 든 폴더 선택"
-
-#: src/ui/dialogs.rs:1277
-msgid "Choose what Pogue can play…"
-msgstr "Pogue로 플레이할 항목 선택…"
-
-#: src/ui/parts.rs:41
-msgid "DOSBox-X for DOS games, and what games for Windows 1 to 3.x, 95, 98, ME, NT and 2000 need."
-msgstr "DOS 게임용 DOSBox-X와 Windows 1~3.x, 95, 98, ME, NT, 2000용 게임에 필요한 구성 요소."
 
 #: src/ui/xbox360.rs:116
 msgid "Delete its saves too (this can't be undone)"
@@ -6910,10 +6741,6 @@ msgstr "Xbox 360 게임 준비 중"
 msgid "Looking at {name}"
 msgstr "{name} 확인 중"
 
-#: src/ui/parts.rs:43
-msgid "Modern Gaming"
-msgstr "최신 게임"
-
 #: src/ui/xbox360.rs:239
 msgid "No controller is plugged in."
 msgstr "연결된 컨트롤러가 없습니다."
@@ -6927,10 +6754,6 @@ msgstr "플레이어 {n}"
 msgid "Players"
 msgstr "플레이어"
 
-#: src/ui/parts.rs:32
-msgid "Pogue downloads what you tick in the background. What you leave out is fetched only if a game needs it."
-msgstr "체크한 항목은 Pogue가 백그라운드에서 다운로드합니다. 체크하지 않은 항목은 게임에 필요할 때만 가져옵니다."
-
 #: src/ui/xbox360.rs:95
 msgid "Pogue needs a small extra part to play Xbox 360 games, downloaded once."
 msgstr "Xbox 360 게임을 플레이하려면 작은 추가 구성 요소가 필요합니다. 한 번만 다운로드합니다."
@@ -6943,18 +6766,6 @@ msgstr "라이브러리에서 {title}을(를) 제거할까요?"
 msgid "Removing {title}: {e}"
 msgstr "{title} 제거 실패: {e}"
 
-#: src/ui/parts.rs:41
-msgid "Retro Gaming"
-msgstr "레트로 게임"
-
-#: src/ui/dialogs.rs:1277
-msgid "Retro and modern Windows games, Xbox 360 games and Android games: what is downloaded for each"
-msgstr "레트로 및 최신 Windows 게임, Xbox 360 게임, Android 게임: 각각 무엇을 다운로드할지"
-
-#: src/ui/parts.rs:37
-msgid "Runs Windows games and apps, with the web pages some of them show."
-msgstr "Windows 게임과 앱을 실행하며, 일부가 보여 주는 웹 페이지도 표시합니다."
-
 #: src/ui/xbox360.rs:102
 msgid "Set it up and add"
 msgstr "설정하고 추가"
@@ -6966,10 +6777,6 @@ msgstr "일부 게임은 추가했지만 모두 추가하지는 못했습니다:
 #: src/ui/xbox360.rs:164
 msgid "Start in a window instead of full screen. F11 switches while playing."
 msgstr "전체 화면 대신 창 모드로 시작합니다. 플레이 중 F11로 전환합니다."
-
-#: src/ui/parts.rs:43
-msgid "The frameworks and runtimes newer Windows games and Microsoft Store apps need: Visual C++, .NET, DirectX and more."
-msgstr "최신 Windows 게임과 Microsoft Store 앱에 필요한 프레임워크와 런타임: Visual C++, .NET, DirectX 등."
 
 #: src/ui/xbox360.rs:99
 msgid "The game's files stay where they are: keep them there to play it."
@@ -6986,10 +6793,6 @@ msgstr "Xbox 360 게임 실행 환경 업데이트 중"
 #: src/xbox360.rs:191
 msgid "What Xbox 360 games run on is up to date"
 msgstr "Xbox 360 게임 실행 환경이 최신 상태입니다"
-
-#: src/ui/parts.rs:31
-msgid "What would you like to play?"
-msgstr "무엇을 플레이하시겠어요?"
 
 #: src/ui/sidebar.rs:407
 msgid "Which player each controller and the keyboard are"
@@ -7011,10 +6814,6 @@ msgstr "이제 Xbox 360 게임을 추가할 수 있습니다"
 msgid "Xbox 360 games set up in Pogue"
 msgstr "Pogue에서 설정한 Xbox 360 게임"
 
-#: src/ui/parts.rs:45
-msgid "Xbox 360 games, from disc images and game folders."
-msgstr "디스크 이미지와 게임 폴더에서 Xbox 360 게임을 실행합니다."
-
 #: src/ui/mod.rs:2609
 msgid "Xbox 360 games: a folder with one or more…"
 msgstr "Xbox 360 게임: 게임이 하나 이상 든 폴더…"
@@ -7026,10 +6825,6 @@ msgstr "이 창에 패키지 파일, Windows 설치 프로그램이나 프로그
 #: src/ui/xbox360.rs:91
 msgid "Your first Xbox 360 game"
 msgstr "첫 번째 Xbox 360 게임"
-
-#: src/ui/parts.rs:96
-msgid "about {size}"
-msgstr "약 {size}"
 
 #: src/xbox360.rs:240
 msgid "it asks for disc {n}, which isn't in the library: add it to this game by dropping it on Pogue"
@@ -7067,21 +6862,9 @@ msgstr "그래픽 카드에서 실행할 수 없습니다. Xbox 360 게임에는
 msgid "there isn't enough room in {folder}: Xbox 360 games need {size} free to set up"
 msgstr "{folder}에 공간이 부족합니다. Xbox 360 게임을 설정하려면 여유 공간 {size}가 필요합니다"
 
-#: src/ui/parts.rs:48
-msgid "waydroid-pogue (Android support)"
-msgstr "waydroid-pogue(Android 지원)"
-
 #: src/xbox360.rs:557
 msgid "what Xbox 360 games run on isn't here: open Pogue and start it from there"
 msgstr "Xbox 360 게임 실행 환경이 없습니다. Pogue를 열고 거기에서 시작하세요"
-
-#: src/ui/parts.rs:37
-msgid "wine-pogue-gecko (required)"
-msgstr "wine-pogue-gecko(필수)"
-
-#: src/ui/parts.rs:45
-msgid "xenia-pogue (Xbox 360 support)"
-msgstr "xenia-pogue(Xbox 360 지원)"
 
 #: src/ui/mod.rs:1894
 msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
@@ -7095,3 +6878,111 @@ msgstr[0] "게임 {n}개가 라이브러리에 있습니다"
 #: src/xbox360.rs:392
 msgid "{title} is in your library"
 msgstr "{title}이(가) 라이브러리에 있습니다"
+
+#: src/ui/xbox360.rs:185
+msgid "Controller vibration"
+msgstr "컨트롤러 진동"
+
+#: src/ui/ready.rs:214
+msgid "Downloading: {percent}%"
+msgstr "다운로드 중: {percent}%"
+
+#: src/ui/ready.rs:236
+msgid "Everything is ready to play"
+msgstr "모든 게임을 플레이할 준비가 되었습니다"
+
+#: src/ui/xbox360.rs:186
+msgid "For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game"
+msgstr "체험판으로 시작해 정식 버전 잠금 해제를 권하는 아케이드 게임과 그런 게임이 담긴 디스크용입니다"
+
+#: src/ui/ready.rs:236
+msgid "Getting Pogue ready for every kind of game"
+msgstr "모든 종류의 게임을 위해 Pogue를 준비하는 중"
+
+#: src/ui/xbox360.rs:181
+msgid "Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
+msgstr "높을수록 선명하지만 그래픽 카드의 부담이 커집니다. 자동은 메모리가 충분한 그래픽 카드에서는 2x, 프로세서 내장 그래픽에서는 1x입니다. 게임 화면이 이상하면 1x로 해 보세요."
+
+#: src/ui/xbox360.rs:184
+msgid "In the top left corner of the game"
+msgstr "게임의 왼쪽 위 모서리에 표시합니다"
+
+#: src/ui/ready.rs:229
+msgid "Make this smaller: it goes on in the background"
+msgstr "작게 보기: 백그라운드에서 계속됩니다"
+
+#: src/ui/ready.rs:33
+msgid "Modern games"
+msgstr "최신 게임"
+
+#: src/ui/ready.rs:352
+msgid "Not downloaded"
+msgstr "다운로드되지 않음"
+
+#: src/ui/ready.rs:353
+msgid "Not on this computer"
+msgstr "이 컴퓨터에서는 불가"
+
+#: src/ui/xbox360.rs:185
+msgid "Off, no controller shakes in this game"
+msgstr "끄면 이 게임에서 컨트롤러가 진동하지 않습니다"
+
+#: src/ui/ready.rs:242
+msgid "Pogue also tries again the next time it starts."
+msgstr "Pogue는 다음에 시작할 때도 다시 시도합니다."
+
+#: src/ui/ready.rs:351
+msgid "Ready"
+msgstr "준비됨"
+
+#: src/ui/xbox360.rs:175
+msgid "Resolution"
+msgstr "해상도"
+
+#: src/ui/ready.rs:32
+msgid "Retro games"
+msgstr "레트로 게임"
+
+#: src/ui/xbox360.rs:183
+msgid "Roads, floors and walls stay sharp into the distance. In rare cases something looks wrong with it."
+msgstr "도로, 바닥, 벽이 먼 곳까지 선명하게 보입니다. 드물게 화면이 이상해 보일 수 있습니다."
+
+#: src/ui/xbox360.rs:183
+msgid "Sharper textures"
+msgstr "더 선명한 텍스처"
+
+#: src/ui/ready.rs:216
+msgid "Show the downloads"
+msgstr "다운로드 보기"
+
+#: src/ui/xbox360.rs:184
+msgid "Show the frame rate"
+msgstr "프레임 속도 표시"
+
+#: src/ui/ready.rs:236
+msgid "Some downloads didn't finish"
+msgstr "일부 다운로드가 끝나지 않았습니다"
+
+#: src/ui/xbox360.rs:186
+msgid "Unlock full arcade games"
+msgstr "아케이드 게임 정식 버전 잠금 해제"
+
+#: src/ui/ready.rs:31
+msgid "Windows games"
+msgstr "Windows 게임"
+
+#: src/ui/ready.rs:350
+msgid "Working…"
+msgstr "작업 중…"
+
+#: src/ui/ready.rs:34
+msgid "Xbox 360 games"
+msgstr "Xbox 360 게임"
+
+#: src/ui/ready.rs:242
+msgid "You can play and add games meanwhile. This is done once."
+msgstr "그동안 게임을 플레이하고 추가할 수 있습니다. 이 작업은 한 번만 합니다."
+
+#: src/ui/activity.rs:83
+msgid "Your library opens once Windows games are ready. The rest goes on in the background."
+msgstr "Windows 게임이 준비되면 라이브러리가 열립니다. 나머지는 백그라운드에서 계속됩니다."

@@ -68,18 +68,6 @@ msgstr "486 (66 MHz)"
 msgid "486 DX2, 66 MHz"
 msgstr "486 DX2, 66 MHz"
 
-#: src/runtime.rs:79
-msgid "64-bit and 32-bit games. Web views (in-game browsers, casual games' ads) stay empty."
-msgstr "64 bit ve 32 bit oyunlar. Web görünümleri (oyun içi tarayıcılar, gündelik oyunların reklamları) boş kalır."
-
-#: src/runtime.rs:81
-msgid "64-bit games only, without web views: the smallest."
-msgstr "Yalnızca 64 bit oyunlar, web görünümleri olmadan: en küçüğü."
-
-#: src/runtime.rs:74
-msgid "64-bit only"
-msgstr "Yalnızca 64 bit"
-
 #: src/knownapps_schema.rs:127
 msgid "8088 PC (4.77 MHz)"
 msgstr "8088 PC (4,77 MHz)"
@@ -179,10 +167,6 @@ msgstr "Masada şişkin duran kavisli bir CRT ekran"
 #: src/ui/welcome.rs:78
 msgid "A few choices before your library opens."
 msgstr "Kütüphaneniz açılmadan önce birkaç seçim."
-
-#: src/ui/dialogs.rs:1199
-msgid "A folder of my own, for every game, never updated: a runner, or a wine-pogue checkout with its own build"
-msgstr "Her oyun için kendime ait, hiç güncellenmeyen bir klasör: bir çalıştırıcı (runner) ya da kendi derlemesiyle bir wine-pogue kopyası"
 
 #: src/ui/dialogs.rs:741
 msgid "A game you added opens file types that another one opens already. Tick the ones the new one should open instead; the rest stay as they are. You can change any of them later in Settings."
@@ -605,17 +589,12 @@ msgstr "Reklamları engelle"
 msgid "Block all network access"
 msgstr "Tüm ağ erişimini engelle"
 
-#: src/wingames.rs:1196
-msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "Windows'u önyüklemek için wine-pogue'un 32 bit kısmı gerekir; bu wine-pogue'da ({version}) o kısım yok (yalnızca 64 bit çalıştırıcı mı?). Ayarlar'dan wine-pogue-runner veya wine-pogue-runner-gecko'yu seçin."
+msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "Windows'u önyüklemek için wine-pogue'un 32 bit kısmı gerekir; bu wine-pogue'da ({version}) o kısım yok (yalnızca 64 bit çalıştırıcı mı?). Bunun için wine-pogue-runner-gecko gerekir: Ayarlar'dan güncellemeleri denetleyin."
 
 #: src/ui/sidebar.rs:167
 msgid "Bring the game's window to the front"
 msgstr "Oyunun penceresini öne getir"
-
-#: src/ui/dialogs.rs:1204
-msgid "Browse…"
-msgstr "Gözat…"
 
 #: src/settings.rs:150
 msgid "Buy content"
@@ -788,10 +767,6 @@ msgstr "Bir resim seç…"
 #: src/ui/windows.rs:870
 msgid "Choose a program…"
 msgstr "Bir program seç…"
-
-#: src/ui/mod.rs:1569
-msgid "Choose a wine-pogue folder"
-msgstr "Bir wine-pogue klasörü seçin"
 
 #: src/ui/windows.rs:1340
 msgid "Choose another program…"
@@ -984,10 +959,6 @@ msgstr "Kütüphane okunamadı: {e}"
 msgid "Couldn't save the options: {error}"
 msgstr "Seçenekler kaydedilemedi: {error}"
 
-#: src/ui/mod.rs:933
-msgid "Couldn't save the options: {e}"
-msgstr "Seçenekler kaydedilemedi: {e}"
-
 #: src/ui/dialogs.rs:996
 msgid "Crash reports and analytics"
 msgstr "Çökme raporları ve analiz verileri"
@@ -1061,10 +1032,6 @@ msgstr "Varsayılan (manifest'teki)"
 msgid "Default ({program})"
 msgstr "Varsayılan ({program})"
 
-#: src/ui/sidebar.rs:500
-msgid "Default ({runner})"
-msgstr "Varsayılan ({runner})"
-
 #: src/ui/windows.rs:791
 #: src/ui/windows.rs:1347
 msgid "Default icon"
@@ -1073,10 +1040,6 @@ msgstr "Varsayılan simge"
 #: src/knownapps_schema.rs:184
 msgid "Delete"
 msgstr "Delete"
-
-#: src/ui/dialogs.rs:1185
-msgid "Delete {runner} ({folder}). Games set to it use the default."
-msgstr "Sil: {runner} ({folder}). Bunu kullanan oyunlar varsayılanı kullanır."
 
 #: src/ui/mod.rs:2067
 msgid "Deleting the game's prefix {folder}"
@@ -1124,16 +1087,6 @@ msgstr "Masaüstünde birine çift tıklamak onu wine-pogue'un Wine'ıyla, bunla
 msgid "Down"
 msgstr "Aşağı"
 
-#: src/ui/dialogs.rs:1192
-msgid "Download"
-msgstr "İndir"
-
-#: src/ui/dialogs.rs:409
-msgid "Download it and use it for this game"
-msgid_plural "Download it and use it for these games"
-msgstr[0] "İndir ve bu oyun için kullan"
-msgstr[1] "İndir ve bu oyunlar için kullan"
-
 #: src/ui/mod.rs:875
 #: src/updates.rs:81
 msgid "Downloading"
@@ -1155,10 +1108,6 @@ msgstr "Framework paketleri ve UWP uygulamalarının kullandığı .NET çalış
 #: src/uwp.rs:405
 msgid "Downloading the framework packages it needs"
 msgstr "Gereken framework paketleri indiriliyor"
-
-#: src/runtime.rs:444
-msgid "Downloading the wine-{tag} runner ({kind})"
-msgstr "wine-{tag} çalıştırıcısı indiriliyor ({kind})"
 
 #: src/ui/mod.rs:123
 msgid "Downloading {name}"
@@ -1411,10 +1360,6 @@ msgstr "{name} bilgisayarından oyunlar"
 msgid "Games go into {folder}"
 msgstr "Oyunlar şuraya gider: {folder}"
 
-#: src/ui/dialogs.rs:1170
-msgid "Games run on the default runner unless one is chosen for them (a game's Options)."
-msgstr "Oyunlar, kendileri için bir tane seçilmedikçe (oyunun Seçenekleri) varsayılan çalıştırıcıyla çalışır."
-
 #: src/ui/game_menu.rs:15
 #: src/ui/windows.rs:1266
 msgid "Games start full screen: this starts it in a window instead. Its title bar's button switches either way."
@@ -1541,10 +1486,6 @@ msgstr "Uygulamalar menüsünde"
 #: src/ui/sidebar.rs:402
 msgid "In the applications menu and on the desktop"
 msgstr "Uygulamalar menüsünde ve masaüstünde"
-
-#: src/ui/dialogs.rs:1209
-msgid "In use: {folder} ({version})"
-msgstr "Kullanımda: {folder} ({version})"
 
 #: src/ui/dialogs.rs:215
 msgid "Include its saves and settings"
@@ -1973,10 +1914,6 @@ msgstr "Bu bilgisayardaki oyunlar aranıyor"
 msgid "Looking for other Pogues on this network…"
 msgstr "Bu ağdaki diğer Pogue'lar aranıyor…"
 
-#: src/ui/mod.rs:997
-msgid "Looking for the latest wine-pogue release"
-msgstr "En son wine-pogue sürümü aranıyor"
-
 #: src/iso.rs:690
 #: src/wingames.rs:938
 msgid "Looking for what it installed"
@@ -2161,10 +2098,6 @@ msgstr "Bu adda bir yer bulunamadı."
 #: src/guestsetup.rs:416
 msgid "No screen saver"
 msgstr "Ekran koruyucu yok"
-
-#: src/ui/dialogs.rs:416
-msgid "No thanks"
-msgstr "Hayır, teşekkürler"
 
 #: src/ui/dialogs.rs:807
 msgid "Nobody"
@@ -2861,10 +2794,6 @@ msgstr "Kaldır…"
 msgid "Removing its prefix"
 msgstr "Prefix'i kaldırılıyor"
 
-#: src/runtime.rs:498
-msgid "Removing the old runner"
-msgstr "Eski çalıştırıcı kaldırılıyor"
-
 #: src/ui/mod.rs:570
 msgid "Removing the old wine-uwp copy"
 msgstr "Eski wine-uwp kopyası kaldırılıyor"
@@ -2996,18 +2925,6 @@ msgstr "Arka planda görev çalıştırmak"
 #: src/ui/windows.rs:257
 msgid "Run the installer"
 msgstr "Yükleyiciyi çalıştır"
-
-#: src/ui/dialogs.rs:95
-msgid "Runner"
-msgstr "Çalıştırıcı"
-
-#: src/ui/sidebar.rs:498
-msgid "Runner:"
-msgstr "Çalıştırıcı:"
-
-#: src/ui/dialogs.rs:1167
-msgid "Runners downloaded by Pogue"
-msgstr "Pogue'un indirdiği çalıştırıcılar"
 
 #: src/ui/library.rs:250
 msgid "Running"
@@ -3472,10 +3389,6 @@ msgstr "Ses kartı:"
 msgid "Space"
 msgstr "Boşluk"
 
-#: src/runtime.rs:72
-msgid "Standard"
-msgstr "Standart"
-
 #: src/guestos.rs:129
 msgid "Standard VGA"
 msgstr "Standart VGA"
@@ -3649,10 +3562,6 @@ msgstr "PC'nin ses kartı. Windows 95, 98 ve ME, Tak ve Çalıştır Sound Blast
 msgid "The Windows the game is told it runs on. Automatic is Windows 10; a game from the Windows 95 era that says it needs Windows 95 starts with Windows 95, which also gives it the 256-colour screen modes it asks for, its picture scaled to the screen."
 msgstr "Oyuna üzerinde çalıştığı söylenen Windows. Otomatik, Windows 10'dur; Windows 95 gerektirdiğini söyleyen Windows 95 dönemi bir oyun Windows 95 ile başlar; bu ona istediği 256 renkli ekran modlarını da verir, görüntüsü ekrana ölçeklenir."
 
-#: src/ui/dialogs.rs:1166
-msgid "The Wine games run on"
-msgstr "Oyunların çalıştığı Wine"
-
 #: src/ui/game_menu.rs:19
 msgid "The app is told it's offline, but can still connect"
 msgstr "Uygulamaya çevrimdışı olduğu söylenir, ama yine de bağlanabilir"
@@ -3820,18 +3729,10 @@ msgstr "Pogue'un her oyun için bulduğu kayıtlar (bir Store uygulamasının ke
 msgid "The search didn't work: {e}"
 msgstr "Arama çalışmadı: {e}"
 
-#: src/runtime.rs:80
-msgid "The standard runner plus Wine Gecko, for games with web views (WebView, WebView2, ads). About 210 MB more."
-msgstr "Standart çalıştırıcı artı Wine Gecko; web görünümlü oyunlar için (WebView, WebView2, reklamlar). Yaklaşık 210 MB daha büyük."
-
 #: src/ui/dialogs.rs:944
 #: src/ui/dialogs.rs:947
 msgid "The system's ({language})"
 msgstr "Sistemin dili ({language})"
-
-#: src/ui/mod.rs:2548
-msgid "The wine-pogue folder {folder} can't be used: choose another one in Settings."
-msgstr "{folder} wine-pogue klasörü kullanılamıyor: Ayarlar'dan başka bir tane seçin."
 
 #: src/ui/network.rs:310
 msgid "There isn't room: {size} to receive, {free} free."
@@ -3885,12 +3786,6 @@ msgstr "Açık, aynı ağda ve Ayarlar, Ağ bölümünde \"Bu ağdaki diğer Pog
 #: src/ui/network.rs:460
 msgid "This Pogue's ID: {id}"
 msgstr "Bu Pogue'un kimliği: {id}"
-
-#: src/ui/dialogs.rs:405
-msgid "This can be changed later in the game's Options (Runner)."
-msgid_plural "This can be changed later in each game's Options (Runner)."
-msgstr[0] "Bu daha sonra oyunun Seçenekleri'nden (Çalıştırıcı) değiştirilebilir."
-msgstr[1] "Bu daha sonra her oyunun Seçenekleri'nden (Çalıştırıcı) değiştirilebilir."
 
 #: src/ui/dialogs.rs:1243
 msgid "This computer (its kind, system, graphics drivers, screens and controllers), the settings you changed, and the games set up in Pogue: their names, which version, how often and how long they were played, and how they last ran. Never your name or files: your home folder is sent as ~, and this computer as a code made from its ID, not the ID itself. It shows the developer what to fix and support next."
@@ -4040,10 +3935,6 @@ msgstr "ISO, {tool} ile açılıyor (bağlanamadı)"
 msgid "Unpacking the disc image"
 msgstr "Disk kalıbı açılıyor"
 
-#: src/runtime.rs:458
-msgid "Unpacking the runner"
-msgstr "Çalıştırıcı açılıyor"
-
 #: src/uwp.rs:318
 msgid "Unpacking {file}"
 msgstr "Açılıyor: {file}"
@@ -4187,12 +4078,6 @@ msgstr "Göz izlemeyi kullanmak"
 #: src/manifest.rs:191
 msgid "Use game controllers and other input devices directly (HID)"
 msgstr "Oyun kontrolcülerini ve diğer giriş cihazlarını doğrudan kullanmak (HID)"
-
-#: src/ui/dialogs.rs:408
-msgid "Use it for this game"
-msgid_plural "Use it for these games"
-msgstr[0] "Bu oyun için kullan"
-msgstr[1] "Bu oyunlar için kullan"
 
 #: src/manifest.rs:199
 msgid "Use low-level hardware"
@@ -4350,10 +4235,6 @@ msgstr "{name} bilgisayarının kabul etmesi bekleniyor"
 msgid "Waiting for {name} to come back"
 msgstr "{name} bilgisayarının geri gelmesi bekleniyor"
 
-#: src/ui/dialogs.rs:393
-msgid "Web views for {title}?"
-msgstr "{title} için web görünümleri gerekli mi?"
-
 #: src/ui/welcome.rs:77
 msgid "Welcome to Pogue"
 msgstr "Pogue'a hoş geldiniz"
@@ -4506,10 +4387,6 @@ msgstr "Wine, {folder} içinde prefix oluşturamadı (nedenini görmek için WIN
 msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
 msgstr "Wine, DOS programlarını DOSBox'ta çalıştırır, ama DOSBox yüklü değil: oynamak için DOSBox-X, DOSBox Staging veya DOSBox yükleyin"
 
-#: src/runtime.rs:73
-msgid "With web views (Wine Gecko)"
-msgstr "Web görünümleriyle (Wine Gecko)"
-
 #: src/export.rs:137
 msgid "Working out what to copy"
 msgstr "Neyin kopyalanacağı belirleniyor"
@@ -4565,10 +4442,6 @@ msgstr "Kütüphaneniz"
 #: src/ui/windows.rs:547
 msgid "Your name"
 msgstr "Adınız"
-
-#: src/ui/dialogs.rs:1078
-msgid "Your own wine-pogue folder is in use (the Runner section): Pogue never updates it."
-msgstr "Kendi wine-pogue klasörünüz kullanılıyor (Çalıştırıcı bölümü): Pogue onu hiçbir zaman güncellemez."
 
 #: src/ui/dialogs.rs:1044
 msgid "Your picture, made square."
@@ -4939,10 +4812,6 @@ msgstr "indirme başarısız: {url}: {e}"
 #: src/github.rs:87
 msgid "download interrupted: {e}"
 msgstr "indirme yarıda kesildi: {e}"
-
-#: src/ui/dialogs.rs:1191
-msgid "downloading…"
-msgstr "indiriliyor…"
 
 #: src/deps.rs:28
 msgid "downloads framework packages"
@@ -5503,18 +5372,9 @@ msgstr "wine-pogue: {version} ({folder})"
 msgid "wine-{tag} has no checksum for {file}"
 msgstr "wine-{tag} sürümünde şu dosyanın sağlama toplamı yok: {file}"
 
-#: src/runtime.rs:436
-#: src/runtime.rs:437
-msgid "wine-{tag} has no {file}"
-msgstr "wine-{tag} sürümünde şu dosya yok: {file}"
-
 #: src/ui/mod.rs:924
 msgid "wine-{tag} is installed: games start on it from now on"
 msgstr "wine-{tag} yüklendi: oyunlar bundan sonra onunla başlar"
-
-#: src/ui/mod.rs:822
-msgid "wine-{version} has no {file} to download."
-msgstr "wine-{version} sürümünde indirilecek şu dosya yok: {file}."
 
 #: src/ui/mod.rs:749
 msgid "wine-{version} is available"
@@ -5564,10 +5424,6 @@ msgstr "{exe} (AppxManifest.xml'deki) şurada bulunamadı: {folder}"
 msgid "{extension} files"
 msgstr "{extension} dosyaları"
 
-#: src/ui/mod.rs:2547
-msgid "{e}. Choose another folder in Settings, or the downloaded runners."
-msgstr "{e}. Ayarlar'dan başka bir klasör ya da indirilen çalıştırıcılardan birini seçin."
-
 #: src/guestsetup.rs:431
 msgid "{file} can't be opened"
 msgstr "{file} açılamıyor"
@@ -5614,13 +5470,11 @@ msgstr "{file} içinde hiç oyun yok."
 msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings), or choose Proton (umu-run)."
 msgstr "{file} 32 bit bir program ve bu wine-pogue ({version}) 32 bit programları çalıştıramıyor: wine-uwp 11.22-uwp7 ve sonrası çalıştırabilir. wine-pogue'u güncelleyin (Ayarlar) ya da Proton'u (umu-run) seçin."
 
-#: src/wingames.rs:671
-msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "{file} bir DOS programı; Wine bunu 32 bit tarafıyla çalıştırır ve bu wine-pogue'da ({version}) bu taraf yok (yalnızca 64 bit çalıştırıcı mı?). Ayarlar'dan wine-pogue-runner veya wine-pogue-runner-gecko seçin."
+msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{file} bir DOS programı; Wine bunu 32 bit tarafıyla çalıştırır ve bu wine-pogue'da ({version}) bu taraf yok (yalnızca 64 bit çalıştırıcı mı?). Bunun için wine-pogue-runner-gecko gerekir: Ayarlar'dan güncellemeleri denetleyin."
 
-#: src/wingames.rs:674
-msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "{file} bir Windows 3.x programı; Wine bunu 32 bit tarafıyla çalıştırır ve bu wine-pogue'da ({version}) bu taraf yok (yalnızca 64 bit çalıştırıcı mı?). Ayarlar'dan wine-pogue-runner veya wine-pogue-runner-gecko seçin."
+msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{file} bir Windows 3.x programı; Wine bunu 32 bit tarafıyla çalıştırır ve bu wine-pogue'da ({version}) bu taraf yok (yalnızca 64 bit çalıştırıcı mı?). Bunun için wine-pogue-runner-gecko gerekir: Ayarlar'dan güncellemeleri denetleyin."
 
 #: src/install.rs:441
 msgid "{file} is a framework package: imported, for the apps that need it"
@@ -6037,10 +5891,6 @@ msgstr "{exe} yerine başlatılmak üzere Seçenekler'de seçilen {program} ({ti
 msgid "{repo} has no releases"
 msgstr "{repo} deposunda hiç sürüm yok"
 
-#: src/ui/sidebar.rs:502
-msgid "{runner} (not downloaded)"
-msgstr "{runner} (indirilmedi)"
-
 #: src/runtime.rs:432
 #: src/runtime.rs:485
 msgid "{runner} {tag} is installed"
@@ -6102,9 +5952,8 @@ msgstr "{title} başlamadı: {e}."
 msgid "{title} has no folder in the bundle"
 msgstr "Arşivde {title} için klasör yok"
 
-#: src/play.rs:649
-msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it: download the standard runner in Settings"
-msgstr "{title} 32 bit bir oyun ve yalnızca 64 bit çalıştırıcı onu çalıştıramaz: Ayarlar'dan standart çalıştırıcıyı indirin"
+msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{title} 32 bit bir oyun ve yalnızca 64 bit çalıştırıcı onu çalıştıramaz. Bunun için wine-pogue-runner-gecko gerekir: Ayarlar'dan güncellemeleri denetleyin."
 
 #: src/bundle.rs:208
 msgid "{title} is a whole Windows installation, which a bundle can't carry yet."
@@ -6192,18 +6041,6 @@ msgstr "{title} artık burada kurulu değil"
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"
 msgstr "{title} Proton (umu-run) ile çalışıyordu, ama o burada yüklü değil: wine-pogue'un Wine'ı ile çalışacak"
 
-#: src/ui/dialogs.rs:395
-msgid "{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them."
-msgid_plural "{title} show web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them."
-msgstr[0] "{title} oyun içinde web sayfaları gösteriyor (reklamlar, haberler, oturum açma veya yardım sayfaları). Standart çalıştırıcı bunları boş bırakır; Wine Gecko'lu çalıştırıcı gösterir."
-msgstr[1] "{title} oyun içinde web sayfaları gösteriyor (reklamlar, haberler, oturum açma veya yardım sayfaları). Standart çalıştırıcı bunları boş bırakır; Wine Gecko'lu çalıştırıcı gösterir."
-
-#: src/ui/dialogs.rs:400
-msgid "{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them. It is a download of its own, about 210 MB more."
-msgid_plural "{title} show web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them. It is a download of its own, about 210 MB more."
-msgstr[0] "{title} oyun içinde web sayfaları gösteriyor (reklamlar, haberler, oturum açma veya yardım sayfaları). Standart çalıştırıcı bunları boş bırakır; Wine Gecko'lu çalıştırıcı gösterir. Ayrı bir indirmedir, yaklaşık 210 MB daha büyük."
-msgstr[1] "{title} oyun içinde web sayfaları gösteriyor (reklamlar, haberler, oturum açma veya yardım sayfaları). Standart çalıştırıcı bunları boş bırakır; Wine Gecko'lu çalıştırıcı gösterir. Ayrı bir indirmedir, yaklaşık 210 MB daha büyük."
-
 #: src/run_mode.rs:68
 #: src/run_mode.rs:129
 msgid "{title} stopped after {n} second with exit status {status}."
@@ -6278,10 +6115,6 @@ msgstr "{what} başarısız oldu: {reason}"
 #: src/ui/windows.rs:1277
 msgid "{z}×"
 msgstr "{z}×"
-
-#: src/ui/welcome.rs:159
-msgid "· in the background"
-msgstr "· arka planda"
 
 #: src/ui/game_menu.rs:96
 #: src/ui/sidebar.rs:141
@@ -6581,14 +6414,6 @@ msgstr "wine-pogue'un çevrimdışı Steam'i yerine gerçek Steam'i kullan"
 msgid "wine-pogue gives games that use Steam their own offline Steam, so they run without the Steam client (it never contacts Steam). Tick this to turn that off, when the game is run through a real Steam client."
 msgstr "wine-pogue, Steam kullanan oyunlara kendi çevrimdışı Steam'ini verir; böylece oyunlar Steam istemcisi olmadan çalışır (Steam ile hiç iletişim kurmaz). Oyun gerçek bir Steam istemcisiyle çalıştırılırken bunu kapatmak için işaretleyin."
 
-#: src/ui/android.rs:244
-msgid "Add support for web pages…"
-msgstr "Web sayfası desteği ekle…"
-
-#: src/ui/android.rs:246
-msgid "Adding web pages to Android games"
-msgstr "Android oyunlarına web sayfaları ekleniyor"
-
 #: src/ui/mod.rs:2563
 msgid "An Android game (.apk, .xapk, .apks, .apkm)…"
 msgstr "Bir Android oyunu (.apk, .xapk, .apks, .apkm)…"
@@ -6612,10 +6437,6 @@ msgstr "Android oyunları"
 #: src/android.rs:445
 msgid "Android games are ready to be added"
 msgstr "Artık Android oyunları eklenebilir"
-
-#: src/android.rs:445
-msgid "Android games can show web pages now"
-msgstr "Android oyunları artık web sayfalarını gösterebilir"
 
 #: src/ui/android.rs:69
 msgid "Android games can't run: {e}"
@@ -6668,14 +6489,6 @@ msgstr "İndiriliyor ({size})"
 #: src/ui/android.rs:150
 msgid "Everything it needs is on this computer already: there's nothing to download."
 msgstr "Gereken her şey zaten bu bilgisayarda: indirilecek bir şey yok."
-
-#: src/ui/android.rs:157
-msgid "For games that show web pages, such as news, help or signing in. Most don't need it, and you can add it later in a game's Options."
-msgstr "Haberler, yardım veya oturum açma gibi web sayfaları gösteren oyunlar için. Çoğu oyunun buna ihtiyacı yoktur; daha sonra bir oyunun Seçenekler bölümünden ekleyebilirsiniz."
-
-#: src/ui/android.rs:245
-msgid "For games that show web pages, such as news, help or signing in: a download of about {size}, for every Android game"
-msgstr "Haberler, yardım veya oturum açma gibi web sayfaları gösteren oyunlar için: yaklaşık {size} indirilir, tüm Android oyunlarında kullanılır"
 
 #: src/ui/android.rs:163
 msgid "Getting ready for Android games"
@@ -6759,10 +6572,6 @@ msgstr "Parolanız bekleniyor"
 #: src/android.rs:769
 msgid "Waiting for {title} to close"
 msgstr "Kapanması bekleniyor: {title}"
-
-#: src/ui/android.rs:156
-msgid "Web pages too (about {size} more)"
-msgstr "Web sayfaları da (yaklaşık {size} daha)"
 
 #: src/android.rs:446
 msgid "What Android games run on is up to date"
@@ -6883,13 +6692,42 @@ msgstr "Tam ekran yerine bir pencerede başlat. Tam ekranda, oyunun başlık çu
 msgid "Looking for Android games installed before"
 msgstr "Daha önce yüklenen Android oyunları aranıyor"
 
+#: src/android.rs:681
+msgid "it crashed"
+msgstr "çöktü"
+
+#: src/ui/mod.rs:1446
+msgid "{title} stopped: {e}."
+msgstr "{title} durdu: {e}."
+
+#: src/android.rs:668
+msgid "it crashed because what Android games run on is incomplete: Pogue's next update puts that right, or Check for updates in Settings does it now"
+msgstr "Android oyunlarının çalışma ortamı eksik olduğu için çöktü: Pogue'un bir sonraki güncellemesi bunu düzeltir, Ayarlar'daki “Güncellemeleri denetle” ise hemen düzeltir"
+
+msgid "Removing the old wine-pogue"
+msgstr "Eski wine-pogue kaldırılıyor"
+
+msgid "Use the downloaded wine-pogue instead"
+msgstr "Bunun yerine indirilen wine-pogue'u kullan"
+
+msgid "Your own wine-pogue folder is in use ({folder}): Pogue never updates it."
+msgstr "Kendi wine-pogue klasörünüz kullanılıyor ({folder}): Pogue onu hiçbir zaman güncellemez."
+
+msgid "wine-{tag} has nothing Pogue can download"
+msgstr "wine-{tag} sürümünde Pogue'un indirebileceği bir şey yok"
+
+msgid "The wine-pogue folder {folder} can't be used. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
+msgstr "{folder} wine-pogue klasörü kullanılamıyor. Pogue'un indirdiği wine-pogue'a dönmek için Ayarlar, Güncellemeler bölümünü açın."
+
+msgid "{e}. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
+msgstr "{e}. Pogue'un indirdiği wine-pogue'a dönmek için Ayarlar, Güncellemeler bölümünü açın."
+
+msgid "Couldn't save the options: {e}"
+msgstr "Seçenekler kaydedilemedi: {e}"
+
 #: src/ui/xbox360.rs:60
 msgid "Adding Xbox 360 games"
 msgstr "Xbox 360 oyunları ekleniyor"
-
-#: src/ui/parts.rs:96
-msgid "Already here"
-msgstr "Zaten burada"
 
 #: src/ui/mod.rs:2605
 msgid "An Xbox 360 game: its disc image (.iso) or package…"
@@ -6898,10 +6736,6 @@ msgstr "Bir Xbox 360 oyunu: disk kalıbı (.iso) veya paketi…"
 #: src/ui/mod.rs:872
 msgid "An update for what Xbox 360 games run on is available."
 msgstr "Xbox 360 oyunlarının çalışma ortamı için bir güncelleme var."
-
-#: src/ui/parts.rs:47
-msgid "Android games, on a small Android of their own."
-msgstr "Android oyunları, kendilerine ait küçük bir Android üzerinde."
 
 #: src/ui/xbox360.rs:168
 msgid "Changes to this game made by its players. They count from its next start."
@@ -6914,14 +6748,6 @@ msgstr "Bir Xbox 360 oyunu seçin"
 #: src/ui/mod.rs:1660
 msgid "Choose an Xbox 360 game's folder, or a folder of them"
 msgstr "Bir Xbox 360 oyununun klasörünü veya bu tür klasörleri içeren bir klasörü seçin"
-
-#: src/ui/dialogs.rs:1277
-msgid "Choose what Pogue can play…"
-msgstr "Pogue'un neler oynatabileceğini seçin…"
-
-#: src/ui/parts.rs:41
-msgid "DOSBox-X for DOS games, and what games for Windows 1 to 3.x, 95, 98, ME, NT and 2000 need."
-msgstr "DOS oyunları için DOSBox-X ve Windows 1 - 3.x, 95, 98, ME, NT ve 2000 oyunlarının ihtiyaç duyduğu şeyler."
 
 #: src/ui/xbox360.rs:116
 msgid "Delete its saves too (this can't be undone)"
@@ -6951,10 +6777,6 @@ msgstr "Xbox 360 oyunları için hazırlanıyor"
 msgid "Looking at {name}"
 msgstr "Bakılıyor: {name}"
 
-#: src/ui/parts.rs:43
-msgid "Modern Gaming"
-msgstr "Modern Oyunlar"
-
 #: src/ui/xbox360.rs:239
 msgid "No controller is plugged in."
 msgstr "Takılı bir oyun kumandası yok."
@@ -6968,10 +6790,6 @@ msgstr "{n}. oyuncu"
 msgid "Players"
 msgstr "Oyuncular"
 
-#: src/ui/parts.rs:32
-msgid "Pogue downloads what you tick in the background. What you leave out is fetched only if a game needs it."
-msgstr "Pogue işaretlediklerinizi arka planda indirir. İşaretlemedikleriniz yalnızca bir oyun gerektirirse indirilir."
-
 #: src/ui/xbox360.rs:95
 msgid "Pogue needs a small extra part to play Xbox 360 games, downloaded once."
 msgstr "Pogue'un Xbox 360 oyunlarını oynatmak için bir kez indirilen küçük bir ek parçaya ihtiyacı var."
@@ -6984,18 +6802,6 @@ msgstr "{title} kütüphaneden kaldırılsın mı?"
 msgid "Removing {title}: {e}"
 msgstr "{title} kaldırılırken: {e}"
 
-#: src/ui/parts.rs:41
-msgid "Retro Gaming"
-msgstr "Retro Oyunlar"
-
-#: src/ui/dialogs.rs:1277
-msgid "Retro and modern Windows games, Xbox 360 games and Android games: what is downloaded for each"
-msgstr "Retro ve modern Windows oyunları, Xbox 360 oyunları ve Android oyunları: her biri için neler indirileceği"
-
-#: src/ui/parts.rs:37
-msgid "Runs Windows games and apps, with the web pages some of them show."
-msgstr "Windows oyunlarını ve uygulamalarını, bazılarının gösterdiği web sayfalarıyla birlikte çalıştırır."
-
 #: src/ui/xbox360.rs:102
 msgid "Set it up and add"
 msgstr "Kur ve ekle"
@@ -7007,10 +6813,6 @@ msgstr "Bazı oyunlar eklendi, ama hepsi değil: {why}"
 #: src/ui/xbox360.rs:164
 msgid "Start in a window instead of full screen. F11 switches while playing."
 msgstr "Tam ekran yerine pencerede başlat. Oynarken F11 geçiş yapar."
-
-#: src/ui/parts.rs:43
-msgid "The frameworks and runtimes newer Windows games and Microsoft Store apps need: Visual C++, .NET, DirectX and more."
-msgstr "Yeni Windows oyunlarının ve Microsoft Store uygulamalarının ihtiyaç duyduğu çerçeveler ve çalışma zamanları: Visual C++, .NET, DirectX ve daha fazlası."
 
 #: src/ui/xbox360.rs:99
 msgid "The game's files stay where they are: keep them there to play it."
@@ -7027,10 +6829,6 @@ msgstr "Xbox 360 oyunlarının çalışma ortamı güncelleniyor"
 #: src/xbox360.rs:191
 msgid "What Xbox 360 games run on is up to date"
 msgstr "Xbox 360 oyunlarının çalışma ortamı güncel"
-
-#: src/ui/parts.rs:31
-msgid "What would you like to play?"
-msgstr "Ne oynamak istersiniz?"
 
 #: src/ui/sidebar.rs:407
 msgid "Which player each controller and the keyboard are"
@@ -7052,10 +6850,6 @@ msgstr "Artık Xbox 360 oyunları eklenebilir"
 msgid "Xbox 360 games set up in Pogue"
 msgstr "Pogue'da kurulan Xbox 360 oyunları"
 
-#: src/ui/parts.rs:45
-msgid "Xbox 360 games, from disc images and game folders."
-msgstr "Disk kalıplarından ve oyun klasörlerinden Xbox 360 oyunları."
-
 #: src/ui/mod.rs:2609
 msgid "Xbox 360 games: a folder with one or more…"
 msgstr "Xbox 360 oyunları: bir veya daha fazla oyun içeren bir klasör…"
@@ -7067,10 +6861,6 @@ msgstr "Bu pencereye bir paket dosyası, bir Windows yükleyicisi veya programı
 #: src/ui/xbox360.rs:91
 msgid "Your first Xbox 360 game"
 msgstr "İlk Xbox 360 oyununuz"
-
-#: src/ui/parts.rs:96
-msgid "about {size}"
-msgstr "yaklaşık {size}"
 
 #: src/xbox360.rs:240
 msgid "it asks for disc {n}, which isn't in the library: add it to this game by dropping it on Pogue"
@@ -7108,21 +6898,9 @@ msgstr "ekran kartı onu çalıştıramıyor: Xbox 360 oyunları Vulkan gerektir
 msgid "there isn't enough room in {folder}: Xbox 360 games need {size} free to set up"
 msgstr "{folder} klasöründe yeterli yer yok: Xbox 360 oyunlarını kurmak için {size} boş alan gerekiyor"
 
-#: src/ui/parts.rs:48
-msgid "waydroid-pogue (Android support)"
-msgstr "waydroid-pogue (Android desteği)"
-
 #: src/xbox360.rs:557
 msgid "what Xbox 360 games run on isn't here: open Pogue and start it from there"
 msgstr "Xbox 360 oyunlarının çalışma ortamı burada yok: Pogue'u açıp oyunu oradan başlatın"
-
-#: src/ui/parts.rs:37
-msgid "wine-pogue-gecko (required)"
-msgstr "wine-pogue-gecko (gerekli)"
-
-#: src/ui/parts.rs:45
-msgid "xenia-pogue (Xbox 360 support)"
-msgstr "xenia-pogue (Xbox 360 desteği)"
 
 #: src/ui/mod.rs:1894
 msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
@@ -7137,3 +6915,111 @@ msgstr[1] "Kütüphanenizde {n} oyun var"
 #: src/xbox360.rs:392
 msgid "{title} is in your library"
 msgstr "{title} kütüphanenizde"
+
+#: src/ui/xbox360.rs:185
+msgid "Controller vibration"
+msgstr "Oyun kolu titreşimi"
+
+#: src/ui/ready.rs:214
+msgid "Downloading: {percent}%"
+msgstr "İndiriliyor: %{percent}"
+
+#: src/ui/ready.rs:236
+msgid "Everything is ready to play"
+msgstr "Her şey oynamaya hazır"
+
+#: src/ui/xbox360.rs:186
+msgid "For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game"
+msgstr "Deneme sürümü olarak başlayıp tam oyunun kilidini açmayı öneren arcade oyunları ve bunları içeren diskler için"
+
+#: src/ui/ready.rs:236
+msgid "Getting Pogue ready for every kind of game"
+msgstr "Pogue her tür oyuna hazırlanıyor"
+
+#: src/ui/xbox360.rs:181
+msgid "Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
+msgstr "Yükseldikçe görüntü keskinleşir, ekran kartının işi artar. Otomatik, yeterli belleği olan bir ekran kartında 2x, işlemcinin tümleşik grafiklerinde 1x demektir. Oyunda bir şey yanlış görünüyorsa 1x'i deneyin."
+
+#: src/ui/xbox360.rs:184
+msgid "In the top left corner of the game"
+msgstr "Oyunun sol üst köşesinde"
+
+#: src/ui/ready.rs:229
+msgid "Make this smaller: it goes on in the background"
+msgstr "Küçült: arka planda devam eder"
+
+#: src/ui/ready.rs:33
+msgid "Modern games"
+msgstr "Modern oyunlar"
+
+#: src/ui/ready.rs:352
+msgid "Not downloaded"
+msgstr "İndirilmedi"
+
+#: src/ui/ready.rs:353
+msgid "Not on this computer"
+msgstr "Bu bilgisayarda yok"
+
+#: src/ui/xbox360.rs:185
+msgid "Off, no controller shakes in this game"
+msgstr "Kapalıyken bu oyunda hiçbir oyun kolu titremez"
+
+#: src/ui/ready.rs:242
+msgid "Pogue also tries again the next time it starts."
+msgstr "Pogue bir sonraki açılışında da yeniden dener."
+
+#: src/ui/ready.rs:351
+msgid "Ready"
+msgstr "Hazır"
+
+#: src/ui/xbox360.rs:175
+msgid "Resolution"
+msgstr "Çözünürlük"
+
+#: src/ui/ready.rs:32
+msgid "Retro games"
+msgstr "Retro oyunlar"
+
+#: src/ui/xbox360.rs:183
+msgid "Roads, floors and walls stay sharp into the distance. In rare cases something looks wrong with it."
+msgstr "Yollar, zeminler ve duvarlar uzakta da keskin kalır. Nadiren bir şey yanlış görünebilir."
+
+#: src/ui/xbox360.rs:183
+msgid "Sharper textures"
+msgstr "Daha keskin dokular"
+
+#: src/ui/ready.rs:216
+msgid "Show the downloads"
+msgstr "İndirmeleri göster"
+
+#: src/ui/xbox360.rs:184
+msgid "Show the frame rate"
+msgstr "Kare hızını göster"
+
+#: src/ui/ready.rs:236
+msgid "Some downloads didn't finish"
+msgstr "Bazı indirmeler tamamlanmadı"
+
+#: src/ui/xbox360.rs:186
+msgid "Unlock full arcade games"
+msgstr "Tam arcade oyunlarının kilidini aç"
+
+#: src/ui/ready.rs:31
+msgid "Windows games"
+msgstr "Windows oyunları"
+
+#: src/ui/ready.rs:350
+msgid "Working…"
+msgstr "Sürüyor…"
+
+#: src/ui/ready.rs:34
+msgid "Xbox 360 games"
+msgstr "Xbox 360 oyunları"
+
+#: src/ui/ready.rs:242
+msgid "You can play and add games meanwhile. This is done once."
+msgstr "Bu sırada oynayabilir ve oyun ekleyebilirsiniz. Bu yalnızca bir kez yapılır."
+
+#: src/ui/activity.rs:83
+msgid "Your library opens once Windows games are ready. The rest goes on in the background."
+msgstr "Windows oyunları hazır olunca kütüphaneniz açılır. Gerisi arka planda sürer."

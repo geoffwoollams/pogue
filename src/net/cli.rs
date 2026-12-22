@@ -15,7 +15,7 @@ fn printing_ctx(code_file: Option<String>, received: Option<std::sync::mpsc::Sen
                 Event::Line(l) => println!("  {l}"),
                 Event::Step(s) => println!("==> {s}"),
                 Event::Warning(w) => println!("warning: {w}"),
-                Event::Progress(_) => {}
+                Event::Progress(_) | Event::Stage(_) => {}
                 Event::Finished(r) => println!("finished: {r:?}"),
                 Event::Ui(UiEvent::NetAskCode { reply, wrong, .. }) => {
                     let code = code_file.as_ref().and_then(|f| {

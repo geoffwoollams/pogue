@@ -408,7 +408,7 @@ fn check(mut offer: Offer, name: &str, trusted: bool, fp: &str, hello: &Hello) -
     let have: Vec<String> = crate::runtime::installed_kinds().into_iter().map(|k| k.key().to_string()).collect();
     let need: HashSet<String> = offer.games.iter().filter_map(|g| g.runner.clone()).collect();
     let runners = if hello.can("runner") {
-        offer.runners.iter().filter(|r| crate::runtime::RunnerKind::from_key(&r.kind).is_some() && need.contains(&r.kind)
+        offer.runners.iter().filter(|r| crate::runtime::RunnerKind::from_key(&r.kind) == Some(crate::runtime::RunnerKind::Gecko) && need.contains(&r.kind)
                                          && !have.contains(&r.kind)).take(1).cloned().collect()
     } else {
         Vec::new()

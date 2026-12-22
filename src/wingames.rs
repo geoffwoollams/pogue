@@ -539,6 +539,7 @@ pub fn open_with_wine(rt: &Runtime, file: &Path, args: &[String]) -> Result<(), 
             return Err(t!("couldn't create the Wine prefix {prefix}", prefix = prefix.display()));
         }
     }
+    crate::uwp::complete_prefix(rt, &prefix);
     let _ = install_d3d(None, rt, &prefix);
     let mut c = Command::new(rt.wine_bin().join("wine"));
     wine_env(&mut c, rt, &prefix);
@@ -671,6 +672,7 @@ fn make_prefix(ctx: &Ctx, rt: &Runtime, prefix: &Path, runner: Runner, quiet: bo
         wine_env(&mut c, rt, prefix);
         let _ = ctx.run(&mut c);
     }
+    crate::uwp::complete_prefix(rt, prefix);
     install_d3d(Some(ctx), rt, prefix)
 }
 
@@ -680,10 +682,10 @@ pub fn check_32bit(rt: &Runtime, exe: &Path, runner: Runner) -> Result<(), Strin
         let (file, version) = (exe.file_name().unwrap_or_default().to_string_lossy(), rt.wine_version().unwrap_or_else(|| "?".into()));
         return Err(if kind == crate::peicon::ExeKind::Dos {
             t!("{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the \
-                64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings.", file, version)
+                64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings.", file, version)
         } else {
             t!("{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none \
-                (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings.", file, version)
+                (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings.", file, version)
         });
     }
     if runner == Runner::WinePogue && crate::iso::pe_is_32bit(exe) && !rt.wine_bin().join("../lib/wine/i386-windows/ntdll.dll").exists() {
@@ -1320,7 +1322,7 @@ pub fn check_boot(rt: &Runtime) -> Result<(), String> {
     let version = rt.wine_version().unwrap_or_else(|| "?".into());
     if !rt.has_32bit() {
         return Err(t!("Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). \
-                       Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings.", version));
+                       It needs wine-pogue-runner-gecko: check for updates in Settings.", version));
     }
     let vdm = std::fs::read(rt.lib_wine("i386-windows/winevdm.exe")).unwrap_or_default();
     if !vdm.windows(15).any(|w| w == b"WINEDOSBOX_BOOT") {
@@ -1382,6 +1384,7 @@ fn run_os(rt: &Runtime, g: &WinGame, key: &str, session: play::Session) -> play:
     };
     let stop = stop_file(key);
     let _ = std::fs::remove_file(&stop);
+    crate::uwp::complete_prefix(rt, &g.prefix);
     let mut cmd = wine_command(rt, &g.prefix);
     cmd.envs(crate::play::overlay_env(&g.title, Some(&g.icon())));
     let fullscreen = std::env::var(crate::play::FULLSCREEN_VAR).as_deref() == Ok("1");
@@ -1473,6 +1476,7 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
             if !rt.installed() {
                 return fail(session, t!("wine-pogue isn't installed: open Pogue once to set it up").into());
             }
+            crate::uwp::complete_prefix(rt, &g.prefix);
             let _ = install_d3d(None, rt, &g.prefix);
             managed = crate::vcredist::install_for(rt, &g.exe, &g.prefix, &g.directx);
             let mut wrap: Vec<String> = Vec::new();

@@ -68,18 +68,6 @@ msgstr "486（66 MHz）"
 msgid "486 DX2, 66 MHz"
 msgstr "486 DX2、66 MHz"
 
-#: src/runtime.rs:79
-msgid "64-bit and 32-bit games. Web views (in-game browsers, casual games' ads) stay empty."
-msgstr "64ビットと32ビットのゲームに対応。Web ビュー（ゲーム内ブラウザーやカジュアルゲームの広告）は空白のままです。"
-
-#: src/runtime.rs:81
-msgid "64-bit games only, without web views: the smallest."
-msgstr "64ビットのゲームのみ、Web ビューなし：最小サイズです。"
-
-#: src/runtime.rs:74
-msgid "64-bit only"
-msgstr "64ビットのみ"
-
 #: src/knownapps_schema.rs:127
 msgid "8088 PC (4.77 MHz)"
 msgstr "8088 PC（4.77 MHz）"
@@ -179,10 +167,6 @@ msgstr "机の上で膨らんでいた、湾曲した CRT 画面"
 #: src/ui/welcome.rs:78
 msgid "A few choices before your library opens."
 msgstr "ライブラリを開く前に、いくつか選んでください。"
-
-#: src/ui/dialogs.rs:1199
-msgid "A folder of my own, for every game, never updated: a runner, or a wine-pogue checkout with its own build"
-msgstr "すべてのゲームで使う、更新されない自分専用のフォルダー：ランナー、または独自ビルドの wine-pogue チェックアウト"
 
 #: src/ui/dialogs.rs:741
 msgid "A game you added opens file types that another one opens already. Tick the ones the new one should open instead; the rest stay as they are. You can change any of them later in Settings."
@@ -599,17 +583,12 @@ msgstr "広告をブロック"
 msgid "Block all network access"
 msgstr "すべてのネットワークアクセスをブロック"
 
-#: src/wingames.rs:1196
-msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "Windows の起動には wine-pogue の32ビット側が必要ですが、この wine-pogue（{version}）にはそれがありません（64ビット専用のランナー？）。設定で wine-pogue-runner か wine-pogue-runner-gecko を選んでください。"
+msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "Windows の起動には wine-pogue の32ビット側が必要ですが、この wine-pogue（{version}）にはそれがありません（64ビット専用のランナー？）。wine-pogue-runner-gecko が必要です。設定で更新を確認してください。"
 
 #: src/ui/sidebar.rs:167
 msgid "Bring the game's window to the front"
 msgstr "ゲームのウィンドウを最前面に表示"
-
-#: src/ui/dialogs.rs:1204
-msgid "Browse…"
-msgstr "参照…"
 
 #: src/settings.rs:150
 msgid "Buy content"
@@ -782,10 +761,6 @@ msgstr "画像を選択…"
 #: src/ui/windows.rs:870
 msgid "Choose a program…"
 msgstr "プログラムを選択…"
-
-#: src/ui/mod.rs:1569
-msgid "Choose a wine-pogue folder"
-msgstr "wine-pogue のフォルダーを選択"
 
 #: src/ui/windows.rs:1340
 msgid "Choose another program…"
@@ -978,10 +953,6 @@ msgstr "ライブラリを読み込めませんでした：{e}"
 msgid "Couldn't save the options: {error}"
 msgstr "オプションを保存できませんでした：{error}"
 
-#: src/ui/mod.rs:933
-msgid "Couldn't save the options: {e}"
-msgstr "オプションを保存できませんでした：{e}"
-
 #: src/ui/dialogs.rs:996
 msgid "Crash reports and analytics"
 msgstr "クラッシュレポートと分析データ"
@@ -1055,10 +1026,6 @@ msgstr "既定（マニフェストの設定）"
 msgid "Default ({program})"
 msgstr "既定（{program}）"
 
-#: src/ui/sidebar.rs:500
-msgid "Default ({runner})"
-msgstr "既定（{runner}）"
-
 #: src/ui/windows.rs:791
 #: src/ui/windows.rs:1347
 msgid "Default icon"
@@ -1067,10 +1034,6 @@ msgstr "既定のアイコン"
 #: src/knownapps_schema.rs:184
 msgid "Delete"
 msgstr "Delete"
-
-#: src/ui/dialogs.rs:1185
-msgid "Delete {runner} ({folder}). Games set to it use the default."
-msgstr "{runner}（{folder}）を削除します。これを使うゲームは既定のものを使います。"
 
 #: src/ui/mod.rs:2067
 msgid "Deleting the game's prefix {folder}"
@@ -1118,15 +1081,6 @@ msgstr "デスクトップでダブルクリックすると、wine-pogue の Win
 msgid "Down"
 msgstr "↓キー"
 
-#: src/ui/dialogs.rs:1192
-msgid "Download"
-msgstr "ダウンロード"
-
-#: src/ui/dialogs.rs:409
-msgid "Download it and use it for this game"
-msgid_plural "Download it and use it for these games"
-msgstr[0] "ダウンロードしてこのゲームで使う"
-
 #: src/ui/mod.rs:875
 #: src/updates.rs:81
 msgid "Downloading"
@@ -1148,10 +1102,6 @@ msgstr "UWP アプリが使うフレームワークパッケージと .NET ラ�
 #: src/uwp.rs:405
 msgid "Downloading the framework packages it needs"
 msgstr "必要なフレームワークパッケージをダウンロードしています"
-
-#: src/runtime.rs:444
-msgid "Downloading the wine-{tag} runner ({kind})"
-msgstr "wine-{tag} ランナー（{kind}）をダウンロードしています"
 
 #: src/ui/mod.rs:123
 msgid "Downloading {name}"
@@ -1404,10 +1354,6 @@ msgstr "{name} からのゲーム"
 msgid "Games go into {folder}"
 msgstr "ゲームの保存先：{folder}"
 
-#: src/ui/dialogs.rs:1170
-msgid "Games run on the default runner unless one is chosen for them (a game's Options)."
-msgstr "ゲームごとに選ばない限り（ゲームのオプション）、ゲームは既定のランナーで動作します。"
-
 #: src/ui/game_menu.rs:15
 #: src/ui/windows.rs:1266
 msgid "Games start full screen: this starts it in a window instead. Its title bar's button switches either way."
@@ -1534,10 +1480,6 @@ msgstr "アプリケーションメニュー内"
 #: src/ui/sidebar.rs:402
 msgid "In the applications menu and on the desktop"
 msgstr "アプリケーションメニューとデスクトップ"
-
-#: src/ui/dialogs.rs:1209
-msgid "In use: {folder} ({version})"
-msgstr "使用中：{folder}（{version}）"
 
 #: src/ui/dialogs.rs:215
 msgid "Include its saves and settings"
@@ -1965,10 +1907,6 @@ msgstr "この PC のゲームを探しています"
 msgid "Looking for other Pogues on this network…"
 msgstr "このネットワーク上の他の Pogue を探しています…"
 
-#: src/ui/mod.rs:997
-msgid "Looking for the latest wine-pogue release"
-msgstr "wine-pogue の最新リリースを確認しています"
-
 #: src/iso.rs:690
 #: src/wingames.rs:938
 msgid "Looking for what it installed"
@@ -2151,10 +2089,6 @@ msgstr "その名前の場所は見つかりませんでした。"
 #: src/guestsetup.rs:416
 msgid "No screen saver"
 msgstr "スクリーンセーバーなし"
-
-#: src/ui/dialogs.rs:416
-msgid "No thanks"
-msgstr "いいえ、結構です"
 
 #: src/ui/dialogs.rs:807
 msgid "Nobody"
@@ -2850,10 +2784,6 @@ msgstr "削除…"
 msgid "Removing its prefix"
 msgstr "プレフィックスを削除しています"
 
-#: src/runtime.rs:498
-msgid "Removing the old runner"
-msgstr "古いランナーを削除しています"
-
 #: src/ui/mod.rs:570
 msgid "Removing the old wine-uwp copy"
 msgstr "古い wine-uwp のコピーを削除しています"
@@ -2985,18 +2915,6 @@ msgstr "バックグラウンドでタスクを実行する"
 #: src/ui/windows.rs:257
 msgid "Run the installer"
 msgstr "インストーラーを実行"
-
-#: src/ui/dialogs.rs:95
-msgid "Runner"
-msgstr "ランナー"
-
-#: src/ui/sidebar.rs:498
-msgid "Runner:"
-msgstr "ランナー："
-
-#: src/ui/dialogs.rs:1167
-msgid "Runners downloaded by Pogue"
-msgstr "Pogue がダウンロードしたランナー"
 
 #: src/ui/library.rs:250
 msgid "Running"
@@ -3458,10 +3376,6 @@ msgstr "サウンドカード："
 msgid "Space"
 msgstr "Space"
 
-#: src/runtime.rs:72
-msgid "Standard"
-msgstr "標準"
-
 #: src/guestos.rs:129
 msgid "Standard VGA"
 msgstr "標準 VGA"
@@ -3634,10 +3548,6 @@ msgstr "PC のサウンドカードです。Windows 95、98、ME はプラグア
 msgid "The Windows the game is told it runs on. Automatic is Windows 10; a game from the Windows 95 era that says it needs Windows 95 starts with Windows 95, which also gives it the 256-colour screen modes it asks for, its picture scaled to the screen."
 msgstr "ゲームに伝える Windows のバージョンです。自動は Windows 10 です。Windows 95 時代のゲームで Windows 95 が必要と表示するものは Windows 95 として起動し、要求する256色の画面モードも使え、映像は画面に合わせて拡大されます。"
 
-#: src/ui/dialogs.rs:1166
-msgid "The Wine games run on"
-msgstr "ゲームを動かす Wine"
-
 #: src/ui/game_menu.rs:19
 msgid "The app is told it's offline, but can still connect"
 msgstr "アプリにはオフラインと伝えますが、接続は可能なままです"
@@ -3803,18 +3713,10 @@ msgstr "Pogue が各ゲームについて見つけたセーブデータ（スト
 msgid "The search didn't work: {e}"
 msgstr "検索できませんでした：{e}"
 
-#: src/runtime.rs:80
-msgid "The standard runner plus Wine Gecko, for games with web views (WebView, WebView2, ads). About 210 MB more."
-msgstr "標準のランナーに Wine Gecko を加えたもので、Web ビュー（WebView、WebView2、広告）を使うゲーム向けです。約 210 MB 大きくなります。"
-
 #: src/ui/dialogs.rs:944
 #: src/ui/dialogs.rs:947
 msgid "The system's ({language})"
 msgstr "システムの言語（{language}）"
-
-#: src/ui/mod.rs:2548
-msgid "The wine-pogue folder {folder} can't be used: choose another one in Settings."
-msgstr "wine-pogue のフォルダー {folder} は使用できません：設定で別のフォルダーを選んでください。"
 
 #: src/ui/network.rs:310
 msgid "There isn't room: {size} to receive, {free} free."
@@ -3868,11 +3770,6 @@ msgstr "相手の Pogue が起動していて、同じネットワーク上に�
 #: src/ui/network.rs:460
 msgid "This Pogue's ID: {id}"
 msgstr "この Pogue の ID：{id}"
-
-#: src/ui/dialogs.rs:405
-msgid "This can be changed later in the game's Options (Runner)."
-msgid_plural "This can be changed later in each game's Options (Runner)."
-msgstr[0] "これは後からゲームのオプション（ランナー）で変更できます。"
 
 #: src/ui/dialogs.rs:1243
 msgid "This computer (its kind, system, graphics drivers, screens and controllers), the settings you changed, and the games set up in Pogue: their names, which version, how often and how long they were played, and how they last ran. Never your name or files: your home folder is sent as ~, and this computer as a code made from its ID, not the ID itself. It shows the developer what to fix and support next."
@@ -4022,10 +3919,6 @@ msgstr "{tool} で ISO を展開しています（マウントできませんで
 msgid "Unpacking the disc image"
 msgstr "ディスクイメージを展開しています"
 
-#: src/runtime.rs:458
-msgid "Unpacking the runner"
-msgstr "ランナーを展開しています"
-
 #: src/uwp.rs:318
 msgid "Unpacking {file}"
 msgstr "{file} を展開しています"
@@ -4169,11 +4062,6 @@ msgstr "視線追跡を使う"
 #: src/manifest.rs:191
 msgid "Use game controllers and other input devices directly (HID)"
 msgstr "ゲームコントローラーなどの入力デバイスを直接使う（HID）"
-
-#: src/ui/dialogs.rs:408
-msgid "Use it for this game"
-msgid_plural "Use it for these games"
-msgstr[0] "このゲームで使う"
 
 #: src/manifest.rs:199
 msgid "Use low-level hardware"
@@ -4331,10 +4219,6 @@ msgstr "{name} の承認を待っています"
 msgid "Waiting for {name} to come back"
 msgstr "{name} の再接続を待っています"
 
-#: src/ui/dialogs.rs:393
-msgid "Web views for {title}?"
-msgstr "{title} で Web ビューを使いますか？"
-
 #: src/ui/welcome.rs:77
 msgid "Welcome to Pogue"
 msgstr "Pogue へようこそ"
@@ -4487,10 +4371,6 @@ msgstr "Wine が {folder} にプレフィックスを作成できませんでし
 msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
 msgstr "Wine は DOS のプログラムを DOSBox で実行しますが、DOSBox がインストールされていません：プレイするには DOSBox-X、DOSBox Staging、または DOSBox をインストールしてください"
 
-#: src/runtime.rs:73
-msgid "With web views (Wine Gecko)"
-msgstr "Web ビューあり（Wine Gecko）"
-
 #: src/export.rs:137
 msgid "Working out what to copy"
 msgstr "コピーするものを調べています"
@@ -4546,10 +4426,6 @@ msgstr "ライブラリ"
 #: src/ui/windows.rs:547
 msgid "Your name"
 msgstr "使用者の名前"
-
-#: src/ui/dialogs.rs:1078
-msgid "Your own wine-pogue folder is in use (the Runner section): Pogue never updates it."
-msgstr "独自の wine-pogue フォルダーを使用中です（ランナーのセクション）：Pogue はこれを更新しません。"
 
 #: src/ui/dialogs.rs:1044
 msgid "Your picture, made square."
@@ -4919,10 +4795,6 @@ msgstr "ダウンロードに失敗しました：{url}：{e}"
 #: src/github.rs:87
 msgid "download interrupted: {e}"
 msgstr "ダウンロードが中断されました：{e}"
-
-#: src/ui/dialogs.rs:1191
-msgid "downloading…"
-msgstr "ダウンロード中…"
 
 #: src/deps.rs:28
 msgid "downloads framework packages"
@@ -5483,18 +5355,9 @@ msgstr "wine-pogue：{version}（{folder}）"
 msgid "wine-{tag} has no checksum for {file}"
 msgstr "wine-{tag} には {file} のチェックサムがありません"
 
-#: src/runtime.rs:436
-#: src/runtime.rs:437
-msgid "wine-{tag} has no {file}"
-msgstr "wine-{tag} に {file} がありません"
-
 #: src/ui/mod.rs:924
 msgid "wine-{tag} is installed: games start on it from now on"
 msgstr "wine-{tag} をインストールしました：今後ゲームはこれで起動します"
-
-#: src/ui/mod.rs:822
-msgid "wine-{version} has no {file} to download."
-msgstr "wine-{version} にはダウンロードできる {file} がありません。"
 
 #: src/ui/mod.rs:749
 msgid "wine-{version} is available"
@@ -5544,10 +5407,6 @@ msgstr "AppxManifest.xml にある {exe} が {folder} に見つかりません"
 msgid "{extension} files"
 msgstr "{extension} ファイル"
 
-#: src/ui/mod.rs:2547
-msgid "{e}. Choose another folder in Settings, or the downloaded runners."
-msgstr "{e}。設定で別のフォルダーか、ダウンロード済みのランナーを選んでください。"
-
 #: src/guestsetup.rs:431
 msgid "{file} can't be opened"
 msgstr "{file} を開けません"
@@ -5594,13 +5453,11 @@ msgstr "{file} にはゲームが入っていません。"
 msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings), or choose Proton (umu-run)."
 msgstr "{file} は32ビットのプログラムですが、この wine-pogue（{version}）は32ビットのプログラムを実行できません（wine-uwp 11.22-uwp7 以降は実行できます）。wine-pogue を更新する（設定）か、Proton（umu-run）を選んでください。"
 
-#: src/wingames.rs:671
-msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "{file} は DOS のプログラムで、Wine は32ビット側で実行しますが、この wine-pogue（{version}）にはそれがありません（64ビット専用のランナー？）。設定で wine-pogue-runner か wine-pogue-runner-gecko を選んでください。"
+msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{file} は DOS のプログラムで、Wine は32ビット側で実行しますが、この wine-pogue（{version}）にはそれがありません（64ビット専用のランナー？）。wine-pogue-runner-gecko が必要です。設定で更新を確認してください。"
 
-#: src/wingames.rs:674
-msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "{file} は Windows 3.x のプログラムで、Wine は32ビット側で実行しますが、この wine-pogue（{version}）にはそれがありません（64ビット専用のランナー？）。設定で wine-pogue-runner か wine-pogue-runner-gecko を選んでください。"
+msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{file} は Windows 3.x のプログラムで、Wine は32ビット側で実行しますが、この wine-pogue（{version}）にはそれがありません（64ビット専用のランナー？）。wine-pogue-runner-gecko が必要です。設定で更新を確認してください。"
 
 #: src/install.rs:441
 msgid "{file} is a framework package: imported, for the apps that need it"
@@ -6006,10 +5863,6 @@ msgstr "{title} のオプションで {exe} の代わりに起動するよう選
 msgid "{repo} has no releases"
 msgstr "{repo} にはリリースがありません"
 
-#: src/ui/sidebar.rs:502
-msgid "{runner} (not downloaded)"
-msgstr "{runner}（未ダウンロード）"
-
 #: src/runtime.rs:432
 #: src/runtime.rs:485
 msgid "{runner} {tag} is installed"
@@ -6070,9 +5923,8 @@ msgstr "{title} が起動しませんでした：{e}。"
 msgid "{title} has no folder in the bundle"
 msgstr "{title} のフォルダーがバンドルにありません"
 
-#: src/play.rs:649
-msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it: download the standard runner in Settings"
-msgstr "{title} は32ビットのゲームのため、64ビット専用のランナーでは実行できません：設定で標準のランナーをダウンロードしてください"
+msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{title} は32ビットのゲームのため、64ビット専用のランナーでは実行できません。wine-pogue-runner-gecko が必要です。設定で更新を確認してください。"
 
 #: src/bundle.rs:208
 msgid "{title} is a whole Windows installation, which a bundle can't carry yet."
@@ -6159,16 +6011,6 @@ msgstr "{title} はもうここにはセットアップされていません"
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"
 msgstr "{title} は Proton（umu-run）で動作していましたが、ここにはインストールされていません：wine-pogue の Wine で動作します"
 
-#: src/ui/dialogs.rs:395
-msgid "{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them."
-msgid_plural "{title} show web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them."
-msgstr[0] "{title} はゲーム内に Web ページ（広告、ニュース、サインインやヘルプのページ）を表示します。標準のランナーでは空白になり、Wine Gecko 付きのランナーでは表示されます。"
-
-#: src/ui/dialogs.rs:400
-msgid "{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them. It is a download of its own, about 210 MB more."
-msgid_plural "{title} show web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them. It is a download of its own, about 210 MB more."
-msgstr[0] "{title} はゲーム内に Web ページ（広告、ニュース、サインインやヘルプのページ）を表示します。標準のランナーでは空白になり、Wine Gecko 付きのランナーでは表示されます。こちらは別途ダウンロードが必要で、約 210 MB 大きくなります。"
-
 #: src/run_mode.rs:68
 #: src/run_mode.rs:129
 msgid "{title} stopped after {n} second with exit status {status}."
@@ -6242,10 +6084,6 @@ msgstr "{what} に失敗しました：{reason}"
 #: src/ui/windows.rs:1277
 msgid "{z}×"
 msgstr "{z}×"
-
-#: src/ui/welcome.rs:159
-msgid "· in the background"
-msgstr "· バックグラウンドで実行中"
 
 #: src/ui/game_menu.rs:96
 #: src/ui/sidebar.rs:141
@@ -6544,14 +6382,6 @@ msgstr "wine-pogue のオフライン Steam ではなく本物の Steam を使�
 msgid "wine-pogue gives games that use Steam their own offline Steam, so they run without the Steam client (it never contacts Steam). Tick this to turn that off, when the game is run through a real Steam client."
 msgstr "wine-pogue は Steam を使うゲームに専用のオフライン Steam を用意し、Steam クライアントなしで動作させます(Steam には一切接続しません)。ゲームを本物の Steam クライアント経由で実行するときは、これをオンにして無効にします。"
 
-#: src/ui/android.rs:244
-msgid "Add support for web pages…"
-msgstr "Web ページのサポートを追加…"
-
-#: src/ui/android.rs:246
-msgid "Adding web pages to Android games"
-msgstr "Android ゲームに Web ページのサポートを追加しています"
-
 #: src/ui/mod.rs:2563
 msgid "An Android game (.apk, .xapk, .apks, .apkm)…"
 msgstr "Android ゲーム（.apk、.xapk、.apks、.apkm）…"
@@ -6575,10 +6405,6 @@ msgstr "Android ゲーム"
 #: src/android.rs:445
 msgid "Android games are ready to be added"
 msgstr "Android ゲームを追加できるようになりました"
-
-#: src/android.rs:445
-msgid "Android games can show web pages now"
-msgstr "Android ゲームで Web ページを表示できるようになりました"
 
 #: src/ui/android.rs:69
 msgid "Android games can't run: {e}"
@@ -6631,14 +6457,6 @@ msgstr "ダウンロードしています（{size}）"
 #: src/ui/android.rs:150
 msgid "Everything it needs is on this computer already: there's nothing to download."
 msgstr "必要なものはすべてこのコンピューターにあります。ダウンロードするものはありません。"
-
-#: src/ui/android.rs:157
-msgid "For games that show web pages, such as news, help or signing in. Most don't need it, and you can add it later in a game's Options."
-msgstr "ニュース、ヘルプ、サインインなどの Web ページを表示するゲーム向けです。ほとんどのゲームには不要で、後からゲームのオプションで追加できます。"
-
-#: src/ui/android.rs:245
-msgid "For games that show web pages, such as news, help or signing in: a download of about {size}, for every Android game"
-msgstr "ニュース、ヘルプ、サインインなどの Web ページを表示するゲーム向け：約 {size} のダウンロードで、すべての Android ゲームに使われます"
 
 #: src/ui/android.rs:163
 msgid "Getting ready for Android games"
@@ -6721,10 +6539,6 @@ msgstr "パスワードの入力を待っています"
 #: src/android.rs:769
 msgid "Waiting for {title} to close"
 msgstr "{title} の終了を待っています"
-
-#: src/ui/android.rs:156
-msgid "Web pages too (about {size} more)"
-msgstr "Web ページも（さらに約 {size}）"
 
 #: src/android.rs:446
 msgid "What Android games run on is up to date"
@@ -6842,13 +6656,42 @@ msgstr "全画面ではなくウィンドウで起動します。全画面では
 msgid "Looking for Android games installed before"
 msgstr "以前にインストールした Android ゲームを探しています"
 
+#: src/android.rs:681
+msgid "it crashed"
+msgstr "クラッシュしました"
+
+#: src/ui/mod.rs:1446
+msgid "{title} stopped: {e}."
+msgstr "{title} が停止しました：{e}。"
+
+#: src/android.rs:668
+msgid "it crashed because what Android games run on is incomplete: Pogue's next update puts that right, or Check for updates in Settings does it now"
+msgstr "Android ゲームの実行環境が不完全なため、クラッシュしました。Pogue の次回の更新で修復されます。設定の「更新を確認」ですぐに修復することもできます"
+
+msgid "Removing the old wine-pogue"
+msgstr "古い wine-pogue を削除しています"
+
+msgid "Use the downloaded wine-pogue instead"
+msgstr "代わりにダウンロード版の wine-pogue を使う"
+
+msgid "Your own wine-pogue folder is in use ({folder}): Pogue never updates it."
+msgstr "独自の wine-pogue フォルダーを使用中です（{folder}）：Pogue はこれを更新しません。"
+
+msgid "wine-{tag} has nothing Pogue can download"
+msgstr "wine-{tag} には Pogue がダウンロードできるものがありません"
+
+msgid "The wine-pogue folder {folder} can't be used. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
+msgstr "wine-pogue のフォルダー {folder} は使用できません。Pogue がダウンロードする wine-pogue に戻すには、「設定」の「更新」を開いてください。"
+
+msgid "{e}. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
+msgstr "{e}。Pogue がダウンロードする wine-pogue に戻すには、「設定」の「更新」を開いてください。"
+
+msgid "Couldn't save the options: {e}"
+msgstr "オプションを保存できませんでした：{e}"
+
 #: src/ui/xbox360.rs:60
 msgid "Adding Xbox 360 games"
 msgstr "Xbox 360 ゲームを追加しています"
-
-#: src/ui/parts.rs:96
-msgid "Already here"
-msgstr "すでにあります"
 
 #: src/ui/mod.rs:2605
 msgid "An Xbox 360 game: its disc image (.iso) or package…"
@@ -6857,10 +6700,6 @@ msgstr "Xbox 360 のゲーム：ディスクイメージ（.iso）またはパ�
 #: src/ui/mod.rs:872
 msgid "An update for what Xbox 360 games run on is available."
 msgstr "Xbox 360 ゲームの実行環境の更新があります。"
-
-#: src/ui/parts.rs:47
-msgid "Android games, on a small Android of their own."
-msgstr "Android ゲームを、専用の小さな Android 上で動かします。"
 
 #: src/ui/xbox360.rs:168
 msgid "Changes to this game made by its players. They count from its next start."
@@ -6873,14 +6712,6 @@ msgstr "Xbox 360 ゲームを選択"
 #: src/ui/mod.rs:1660
 msgid "Choose an Xbox 360 game's folder, or a folder of them"
 msgstr "Xbox 360 ゲームのフォルダー、または複数のゲームが入ったフォルダーを選択"
-
-#: src/ui/dialogs.rs:1277
-msgid "Choose what Pogue can play…"
-msgstr "Pogue でプレイするものを選ぶ…"
-
-#: src/ui/parts.rs:41
-msgid "DOSBox-X for DOS games, and what games for Windows 1 to 3.x, 95, 98, ME, NT and 2000 need."
-msgstr "DOS ゲーム用の DOSBox-X と、Windows 1～3.x、95、98、ME、NT、2000 のゲームに必要なもの。"
 
 #: src/ui/xbox360.rs:116
 msgid "Delete its saves too (this can't be undone)"
@@ -6910,10 +6741,6 @@ msgstr "Xbox 360 ゲームの準備をしています"
 msgid "Looking at {name}"
 msgstr "{name} を確認しています"
 
-#: src/ui/parts.rs:43
-msgid "Modern Gaming"
-msgstr "最新ゲーム"
-
 #: src/ui/xbox360.rs:239
 msgid "No controller is plugged in."
 msgstr "コントローラーが接続されていません。"
@@ -6927,10 +6754,6 @@ msgstr "プレイヤー{n}"
 msgid "Players"
 msgstr "プレイヤー"
 
-#: src/ui/parts.rs:32
-msgid "Pogue downloads what you tick in the background. What you leave out is fetched only if a game needs it."
-msgstr "チェックを入れたものは、Pogue がバックグラウンドでダウンロードします。外したものは、ゲームで必要になった場合にのみ取得します。"
-
 #: src/ui/xbox360.rs:95
 msgid "Pogue needs a small extra part to play Xbox 360 games, downloaded once."
 msgstr "Xbox 360 ゲームをプレイするには、小さな追加コンポーネントが必要です。ダウンロードは一度だけです。"
@@ -6943,18 +6766,6 @@ msgstr "{title} をライブラリから削除しますか？"
 msgid "Removing {title}: {e}"
 msgstr "{title} を削除できませんでした：{e}"
 
-#: src/ui/parts.rs:41
-msgid "Retro Gaming"
-msgstr "レトロゲーム"
-
-#: src/ui/dialogs.rs:1277
-msgid "Retro and modern Windows games, Xbox 360 games and Android games: what is downloaded for each"
-msgstr "レトロと最新の Windows ゲーム、Xbox 360 ゲーム、Android ゲーム：それぞれのためにダウンロードするもの"
-
-#: src/ui/parts.rs:37
-msgid "Runs Windows games and apps, with the web pages some of them show."
-msgstr "Windows のゲームとアプリを実行します。一部が表示する Web ページにも対応します。"
-
 #: src/ui/xbox360.rs:102
 msgid "Set it up and add"
 msgstr "セットアップして追加"
@@ -6966,10 +6777,6 @@ msgstr "一部のゲームは追加できましたが、追加できなかった
 #: src/ui/xbox360.rs:164
 msgid "Start in a window instead of full screen. F11 switches while playing."
 msgstr "フルスクリーンではなくウィンドウで起動します。プレイ中は F11 で切り替えられます。"
-
-#: src/ui/parts.rs:43
-msgid "The frameworks and runtimes newer Windows games and Microsoft Store apps need: Visual C++, .NET, DirectX and more."
-msgstr "新しめの Windows ゲームや Microsoft Store アプリに必要なフレームワークとランタイム：Visual C++、.NET、DirectX など。"
 
 #: src/ui/xbox360.rs:99
 msgid "The game's files stay where they are: keep them there to play it."
@@ -6986,10 +6793,6 @@ msgstr "Xbox 360 ゲームの実行環境を更新しています"
 #: src/xbox360.rs:191
 msgid "What Xbox 360 games run on is up to date"
 msgstr "Xbox 360 ゲームの実行環境は最新です"
-
-#: src/ui/parts.rs:31
-msgid "What would you like to play?"
-msgstr "何をプレイしますか？"
 
 #: src/ui/sidebar.rs:407
 msgid "Which player each controller and the keyboard are"
@@ -7011,10 +6814,6 @@ msgstr "Xbox 360 ゲームを追加できるようになりました"
 msgid "Xbox 360 games set up in Pogue"
 msgstr "Pogue でセットアップした Xbox 360 ゲーム"
 
-#: src/ui/parts.rs:45
-msgid "Xbox 360 games, from disc images and game folders."
-msgstr "ディスクイメージやゲームフォルダーから Xbox 360 ゲームを動かします。"
-
 #: src/ui/mod.rs:2609
 msgid "Xbox 360 games: a folder with one or more…"
 msgstr "Xbox 360 のゲーム：1本以上が入ったフォルダー…"
@@ -7026,10 +6825,6 @@ msgstr "パッケージファイル、Windows のインストーラーやプロ�
 #: src/ui/xbox360.rs:91
 msgid "Your first Xbox 360 game"
 msgstr "初めての Xbox 360 ゲーム"
-
-#: src/ui/parts.rs:96
-msgid "about {size}"
-msgstr "約 {size}"
 
 #: src/xbox360.rs:240
 msgid "it asks for disc {n}, which isn't in the library: add it to this game by dropping it on Pogue"
@@ -7067,21 +6862,9 @@ msgstr "グラフィックカードで実行できません。Xbox 360 ゲーム
 msgid "there isn't enough room in {folder}: Xbox 360 games need {size} free to set up"
 msgstr "{folder} の空き容量が足りません。Xbox 360 ゲームの設定には {size} の空きが必要です"
 
-#: src/ui/parts.rs:48
-msgid "waydroid-pogue (Android support)"
-msgstr "waydroid-pogue（Android サポート）"
-
 #: src/xbox360.rs:557
 msgid "what Xbox 360 games run on isn't here: open Pogue and start it from there"
 msgstr "Xbox 360 ゲームの実行環境がありません。Pogue を開いて、そこから起動してください"
-
-#: src/ui/parts.rs:37
-msgid "wine-pogue-gecko (required)"
-msgstr "wine-pogue-gecko（必須）"
-
-#: src/ui/parts.rs:45
-msgid "xenia-pogue (Xbox 360 support)"
-msgstr "xenia-pogue（Xbox 360 サポート）"
 
 #: src/ui/mod.rs:1894
 msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
@@ -7095,3 +6878,111 @@ msgstr[0] "{n} 本のゲームがライブラリにあります"
 #: src/xbox360.rs:392
 msgid "{title} is in your library"
 msgstr "{title} はライブラリにあります"
+
+#: src/ui/xbox360.rs:185
+msgid "Controller vibration"
+msgstr "コントローラーの振動"
+
+#: src/ui/ready.rs:214
+msgid "Downloading: {percent}%"
+msgstr "ダウンロード中: {percent}%"
+
+#: src/ui/ready.rs:236
+msgid "Everything is ready to play"
+msgstr "すべてプレイできます"
+
+#: src/ui/xbox360.rs:186
+msgid "For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game"
+msgstr "体験版として起動し、製品版のロック解除を勧めるアーケードゲームや、それらを収録したディスク向けです"
+
+#: src/ui/ready.rs:236
+msgid "Getting Pogue ready for every kind of game"
+msgstr "あらゆる種類のゲームに向けて Pogue を準備しています"
+
+#: src/ui/xbox360.rs:181
+msgid "Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
+msgstr "高いほど鮮明になり、グラフィックカードの負荷も増えます。自動では、十分なメモリのあるグラフィックカードなら 2x、プロセッサ内蔵グラフィックスなら 1x になります。ゲームの表示がおかしい場合は 1x を試してください。"
+
+#: src/ui/xbox360.rs:184
+msgid "In the top left corner of the game"
+msgstr "ゲームの左上に表示します"
+
+#: src/ui/ready.rs:229
+msgid "Make this smaller: it goes on in the background"
+msgstr "小さくする（バックグラウンドで続きます）"
+
+#: src/ui/ready.rs:33
+msgid "Modern games"
+msgstr "最近のゲーム"
+
+#: src/ui/ready.rs:352
+msgid "Not downloaded"
+msgstr "未ダウンロード"
+
+#: src/ui/ready.rs:353
+msgid "Not on this computer"
+msgstr "このコンピューターでは不可"
+
+#: src/ui/xbox360.rs:185
+msgid "Off, no controller shakes in this game"
+msgstr "オフにすると、このゲームではどのコントローラーも振動しません"
+
+#: src/ui/ready.rs:242
+msgid "Pogue also tries again the next time it starts."
+msgstr "Pogue は次回の起動時にも再試行します。"
+
+#: src/ui/ready.rs:351
+msgid "Ready"
+msgstr "準備完了"
+
+#: src/ui/xbox360.rs:175
+msgid "Resolution"
+msgstr "解像度"
+
+#: src/ui/ready.rs:32
+msgid "Retro games"
+msgstr "レトロゲーム"
+
+#: src/ui/xbox360.rs:183
+msgid "Roads, floors and walls stay sharp into the distance. In rare cases something looks wrong with it."
+msgstr "道路、床、壁が遠くまで鮮明に見えます。まれに表示がおかしくなることがあります。"
+
+#: src/ui/xbox360.rs:183
+msgid "Sharper textures"
+msgstr "テクスチャをより鮮明に"
+
+#: src/ui/ready.rs:216
+msgid "Show the downloads"
+msgstr "ダウンロードを表示"
+
+#: src/ui/xbox360.rs:184
+msgid "Show the frame rate"
+msgstr "フレームレートを表示"
+
+#: src/ui/ready.rs:236
+msgid "Some downloads didn't finish"
+msgstr "一部のダウンロードが完了しませんでした"
+
+#: src/ui/xbox360.rs:186
+msgid "Unlock full arcade games"
+msgstr "アーケードゲームの製品版をロック解除"
+
+#: src/ui/ready.rs:31
+msgid "Windows games"
+msgstr "Windows ゲーム"
+
+#: src/ui/ready.rs:350
+msgid "Working…"
+msgstr "処理中…"
+
+#: src/ui/ready.rs:34
+msgid "Xbox 360 games"
+msgstr "Xbox 360 ゲーム"
+
+#: src/ui/ready.rs:242
+msgid "You can play and add games meanwhile. This is done once."
+msgstr "その間もゲームのプレイや追加ができます。この作業は一度だけです。"
+
+#: src/ui/activity.rs:83
+msgid "Your library opens once Windows games are ready. The rest goes on in the background."
+msgstr "Windows ゲームの準備ができるとライブラリが開きます。残りはバックグラウンドで続きます。"
