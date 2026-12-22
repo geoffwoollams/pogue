@@ -81,6 +81,8 @@ pub const FIELDS: &[Field] = &[
             kind: Kind::Choice(WINVER), games: &[For::Windows], since: FIRST_VERSION },
     Field { key: "colors256", label: "256-colour screen", help: "A palette display, for games that draw through their own 256-colour palette; full screen, scaled as Windows 3.x games",
             kind: Kind::Bool, games: &[For::Windows], since: FIRST_VERSION },
+    Field { key: "directx", label: "DirectX 2010 DLLs", help: "Microsoft's DirectX June 2010 DLLs the game needs, as native ones, separated by commas (d3dx9_43,xactengine3_7): only these are put in",
+            kind: Kind::Text, games: &[For::Windows], since: FIRST_VERSION },
     Field { key: "controls", label: "Controller", help: "What each button and stick does (only what differs from wine-pogue's layout)",
             kind: Kind::Controls, games: RETRO, since: FIRST_VERSION },
     // Store apps (apps::AppOptions)

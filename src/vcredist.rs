@@ -1,7 +1,8 @@
-//! Microsoft's Visual C++ 2012 MFC DLLs for the games that import them (Worms W.M.D. imports mfc110u.dll, which Wine
-//! has no copy of). wine-pogue's uwptool.py downloads the redistributable in Pogue's first setup (fetch-frameworks) and
-//! unpacks the DLLs a game needs into its prefix: here, as the game starts, from the names the game's executable
-//! imports. A game that has its own copy next to its executable keeps it.
+//! The runtimes games expect Windows to have and Wine hasn't: Microsoft's Visual C++ MFC DLLs (2005 to 2022; Worms
+//! W.M.D. imports mfc110u.dll), the Visual Basic 5/6 runtime and controls, NVIDIA's PhysX legacy software, Wine Mono, and
+//! (a knownapps entry names them) DirectX June 2010 DLLs. wine-pogue's uwptool.py downloads each in Pogue's first setup
+//! (fetch-frameworks) and unpacks what a game needs into its prefix: here, as the game starts, from the names the
+//! game's executable imports. A game that has its own copy next to its executable keeps it.
 use crate::paths;
 use crate::runtime::Runtime;
 use std::io::{Read, Seek, SeekFrom};
@@ -9,7 +10,9 @@ use std::path::Path;
 use std::process::Stdio;
 
 /// The MFC DLLs wine-pogue can unpack (uwptool.py's VCREDIST_MFC).
-const MFC: [&str; 4] = ["mfc110.dll", "mfc110u.dll", "mfcm110.dll", "mfcm110u.dll"];
+const MFC: [&str; 24] = ["mfc80.dll", "mfc80u.dll", "mfcm80.dll", "mfcm80u.dll", "mfc90.dll", "mfc90u.dll", "mfcm90.dll", "mfcm90u.dll",
+    "mfc100.dll", "mfc100u.dll", "mfcm100.dll", "mfcm100u.dll", "mfc110.dll", "mfc110u.dll", "mfcm110.dll", "mfcm110u.dll",
+    "mfc120.dll", "mfc120u.dll", "mfcm120.dll", "mfcm120u.dll", "mfc140.dll", "mfc140u.dll", "mfcm140.dll", "mfcm140u.dll"];
 
 fn u16_at(b: &[u8], at: usize) -> Option<usize> {
     Some(u16::from_le_bytes(b.get(at..at + 2)?.try_into().ok()?) as usize)
@@ -70,53 +73,259 @@ fn imports(exe: &Path) -> Option<(Vec<String>, bool)> {
     Some((names, is32))
 }
 
-/// Unpack the MFC DLLs `exe` imports into `prefix`, unless it has its own beside it; quietly, a game that then fails to
-/// start says so itself.
-pub fn install_for(rt: &Runtime, exe: &Path, prefix: &Path) {
-    let Some((names, is32)) = imports(exe) else { return };
-    let dir = exe.parent().unwrap_or(Path::new("."));
-    let wanted: Vec<&str> = MFC.iter().copied().filter(|m| names.iter().any(|n| n == m) && !dir.join(m).exists()).collect();
-    if wanted.is_empty() {
-        return;
+/// The Visual Basic 5/6 runtimes (uwptool.py's VB_RUNTIMES); a game importing one gets the SP6 common controls too.
+const VB_RUNTIMES: [&str; 2] = ["msvbvm60.dll", "msvbvm50.dll"];
+/// Visual Basic's common controls (uwptool.py installs every one of the SP6 set): a program that names one of them.
+const OCX: [&str; 17] = ["mscomctl.ocx", "comctl32.ocx", "comdlg32.ocx", "mscomct2.ocx", "richtx32.ocx", "mswinsck.ocx",
+    "msinet.ocx", "tabctl32.ocx", "msflxgrd.ocx", "mshflxgd.ocx", "msmask32.ocx", "msadodc.ocx", "dblist32.ocx", "comct332.ocx",
+    "mschrt20.ocx", "msdatgrd.ocx", "mscal.ocx"];
+/// NVIDIA's PhysX legacy loader and what it loads.
+const PHYSX: [&str; 5] = ["physxloader.dll", "physxloader64.dll", "physxcore.dll", "nxcooking.dll", "physxdevice.dll"];
+/// Files of a prefix's own that record what was put in it (one line each), so a start doesn't ask again.
+const DONE: &str = "pogue-runtimes.txt";
+/// The .NET runtime's start-up library: a program importing it is a managed one.
+const MSCOREE: &str = "mscoree.dll";
+
+fn done(prefix: &Path, key: &str) -> bool {
+    std::fs::read_to_string(prefix.join(DONE)).map(|s| s.lines().any(|l| l == key)).unwrap_or(false)
+}
+fn mark(prefix: &Path, key: &str) {
+    use std::io::Write;
+    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(prefix.join(DONE)) {
+        let _ = writeln!(f, "{key}");
     }
+}
+
+/// uwptool.py's output (stdout, whatever the result), or None when it couldn't be started.
+fn tool(rt: &Runtime, args: &[&std::ffi::OsStr]) -> Option<String> {
     let mut c = rt.python();
-    c.arg("install-vcredist")
-        .arg(prefix.join("drive_c"))
-        .arg(paths::uwp_data().join("frameworks"))
-        .arg(if is32 { "x86" } else { "x64" })
-        .args(&wanted)
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null());
-    let _ = c.status();
+    c.args(args).stdin(Stdio::null()).stderr(Stdio::null());
+    let out = c.output().ok()?;
+    Some(String::from_utf8_lossy(&out.stdout).to_string())
+}
+
+/// The `.reg` files and Windows paths uwptool.py asked the caller to import or register.
+fn lines_of<'a>(out: &'a str, word: &'a str) -> impl Iterator<Item = &'a str> {
+    out.lines().filter_map(move |l| l.strip_prefix(word)?.strip_prefix('\t'))
+}
+
+fn failed(out: &str) -> bool {
+    out.lines().any(|l| l.starts_with("FAILED\t"))
+}
+
+fn wine_quiet(rt: &Runtime, prefix: &Path, args: &[&str], overrides: Option<&str>) -> bool {
+    let mut c = crate::wingames::wine_command(rt, prefix);
+    c.args(args).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+    if let Some(o) = overrides {
+        c.env("WINEDLLOVERRIDES", o);
+    }
+    c.status().map(|s| s.success()).unwrap_or(false)
+}
+
+/// Whether `exe`'s bytes name any of `names` (as ASCII or UTF-16, in any case): a program that loads a control by name.
+fn names_in(exe: &Path, names: &[&str]) -> Vec<String> {
+    let Ok(f) = std::fs::File::open(exe) else { return Vec::new() };
+    let mut bytes = Vec::new();
+    if f.take(64 << 20).read_to_end(&mut bytes).is_err() {
+        return Vec::new();
+    }
+    bytes.make_ascii_lowercase();
+    names.iter().filter(|n| {
+        let wide: Vec<u8> = n.bytes().flat_map(|b| [b, 0]).collect();
+        let contains = |needle: &[u8]| bytes.windows(needle.len()).any(|w| w == needle);
+        contains(n.as_bytes()) || contains(&wide)
+    }).map(|n| n.to_string()).collect()
+}
+
+/// What a game needs put in its prefix before it starts: the MFC DLLs of every Visual C++ release it imports, the Visual
+/// Basic runtime and controls, NVIDIA's PhysX legacy software, Wine Mono for a .NET program, and the DirectX June 2010
+/// DLLs its knownapps entry names (`directx`: "d3dx9_43,xactengine3_7"). Each comes from wine-pogue's downloads (Pogue's
+/// first setup fetched them); none is put in where the game ships its own copy beside its executable, or has been
+/// before. Quietly: a game that then fails to start says so itself. Returns whether Wine Mono is in the prefix (the
+/// game is then started with .NET not turned off).
+pub fn install_for(rt: &Runtime, exe: &Path, prefix: &Path, directx: &str) -> bool {
+    let store = paths::uwp_data().join("frameworks");
+    let drive_c = prefix.join("drive_c");
+    let dir = exe.parent().unwrap_or(Path::new("."));
+    let mut managed = false;
+    if let Some((names, is32)) = imports(exe) {
+        let arch = if is32 { "x86" } else { "x64" };
+        let has = |n: &str| names.iter().any(|i| i == n);
+        let beside = |n: &str| dir.join(n).exists();
+        // Visual C++ MFC
+        let wanted: Vec<&str> = MFC.iter().copied().filter(|m| has(m) && !beside(m)).collect();
+        if !wanted.is_empty() {
+            let mut c = rt.python();
+            c.arg("install-vcredist").arg(&drive_c).arg(&store).arg(arch).args(&wanted)
+                .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+            let _ = c.status();
+        }
+        // Visual Basic
+        let vb: Vec<&str> = VB_RUNTIMES.iter().copied().filter(|m| has(m) && !beside(m)).collect();
+        let ocx = names_in(exe, &OCX);
+        if !vb.is_empty() || !ocx.is_empty() {
+            let mut wanted: Vec<String> = vb.iter().map(|s| s.to_string()).collect();
+            if !vb.is_empty() {
+                wanted.push("controls".into());
+            } else {
+                wanted.extend(ocx.iter().filter(|o| !beside(o)).cloned());
+            }
+            let key = format!("vb:{}", wanted.join(","));
+            if !wanted.is_empty() && !done(prefix, &key) {
+                let (a, b): (&std::ffi::OsStr, &std::ffi::OsStr) = (drive_c.as_os_str(), store.as_os_str());
+                let w: Vec<std::ffi::OsString> = wanted.iter().map(Into::into).collect();
+                let mut args: Vec<&std::ffi::OsStr> = vec!["install-vb".as_ref(), a, b];
+                args.extend(w.iter().map(|s| s.as_os_str()));
+                if let Some(out) = tool(rt, &args) {
+                    let mut ok = !failed(&out);
+                    for path in lines_of(&out, "REGISTER") {
+                        ok &= wine_quiet(rt, prefix, &[r"C:\windows\syswow64\regsvr32.exe", "/s", path], None);
+                    }
+                    if ok {
+                        mark(prefix, &key);
+                    }
+                }
+            }
+        }
+        // PhysX
+        let physx = names.iter().any(|n| PHYSX.contains(&n.as_str()))
+            || (std::fs::read_dir(dir).ok().map(|d| d.flatten().any(|e| e.file_name().to_string_lossy().to_lowercase().starts_with("physxloader"))).unwrap_or(false)
+                && !beside("physxcore.dll"));
+        if physx && !beside("physxcore.dll") && !done(prefix, "physx") {
+            let args: [&std::ffi::OsStr; 3] = ["install-physx".as_ref(), drive_c.as_os_str(), store.as_os_str()];
+            if let Some(out) = tool(rt, &args) {
+                let mut ok = !failed(&out);
+                for reg in lines_of(&out, "REGEDIT") {
+                    ok &= wine_quiet(rt, prefix, &["regedit", "/S", reg], None);
+                }
+                if ok {
+                    mark(prefix, "physx");
+                }
+            }
+        }
+        managed = has(MSCOREE);
+    }
+    if managed {
+        managed = mono_ready(rt, prefix, &store);
+    }
+    // DirectX June 2010: only the DLLs named, as native
+    let wanted: Vec<&str> = directx.split([',', ' ', ';']).map(str::trim).filter(|d| !d.is_empty()).collect();
+    if !wanted.is_empty() {
+        let is32 = imports(exe).map(|(_, is32)| is32).unwrap_or(false);
+        let arch = if is32 { "x86" } else { "x64" };
+        let key = format!("directx:{arch}:{}", wanted.join(","));
+        if !done(prefix, &key) {
+            let mut args: Vec<&std::ffi::OsStr> = vec!["install-directx".as_ref(), drive_c.as_os_str(), store.as_os_str(), arch.as_ref()];
+            args.extend(wanted.iter().map(|d| std::ffi::OsStr::new(*d)));
+            if let Some(out) = tool(rt, &args) {
+                let mut ok = !failed(&out);
+                for reg in lines_of(&out, "REGEDIT") {
+                    ok &= wine_quiet(rt, prefix, &["regedit", "/S", reg], None);
+                }
+                if ok {
+                    mark(prefix, &key);
+                }
+            }
+        }
+    }
+    managed
+}
+
+/// Wine Mono in the prefix: installed from the copy Pogue's first setup downloaded (put in Wine's own download cache
+/// by uwptool.py, where its add-on installer looks first), so nothing is fetched while a game starts.
+fn mono_ready(rt: &Runtime, prefix: &Path, store: &Path) -> bool {
+    if prefix.join("drive_c/windows/mono/mono-2.0").is_dir() {
+        return true;
+    }
+    let args: [&std::ffi::OsStr; 2] = ["install-mono".as_ref(), store.as_os_str()];
+    match tool(rt, &args) {
+        Some(out) if !failed(&out) => {}
+        _ => return false,
+    }
+    // Wine's add-on installer (appwiz.cpl), with .NET not turned off for it
+    wine_quiet(rt, prefix, &["rundll32.exe", "shell32.dll,Control_RunDLL", "appwiz.cpl,,install_mono"], Some("winemenubuilder.exe=d;mshtml=d"))
+        && prefix.join("drive_c/windows/mono/mono-2.0").is_dir()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// A minimal PE32 (or PE32+) file importing the named DLLs.
+    fn pe_with(names: &[&str], is32: bool) -> Vec<u8> {
+        let mut b = vec![0u8; 0x1000];
+        b[0x3c] = 0x40;
+        b[0x40..0x44].copy_from_slice(b"PE\0\0");
+        b[0x40 + 6] = 1;
+        let (opt, dir) = if is32 { (0xe0usize, 96usize) } else { (0xf0, 112) };
+        b[0x40 + 20] = opt as u8;
+        b[0x40 + 24..0x40 + 26].copy_from_slice(&(if is32 { 0x10bu16 } else { 0x20b }).to_le_bytes());
+        b[0x40 + 24 + dir + 8..0x40 + 24 + dir + 12].copy_from_slice(&0x1000u32.to_le_bytes());
+        let s = 0x40 + 24 + opt;
+        b[s + 8..s + 12].copy_from_slice(&0x1000u32.to_le_bytes());
+        b[s + 12..s + 16].copy_from_slice(&0x1000u32.to_le_bytes());
+        b[s + 16..s + 20].copy_from_slice(&0x1000u32.to_le_bytes());
+        b[s + 20..s + 24].copy_from_slice(&0x200u32.to_le_bytes());
+        b.resize(0x200 + 0x1000, 0);
+        for (i, n) in names.iter().enumerate() {
+            let name_at = 0x800 + i * 32;
+            b[0x200 + i * 20 + 12..0x200 + i * 20 + 16].copy_from_slice(&((0x1000 + name_at) as u32).to_le_bytes());
+            b[0x200 + name_at..0x200 + name_at + n.len()].copy_from_slice(n.as_bytes());
+        }
+        b
+    }
+
     #[test]
     fn reads_the_imports_of_a_pe_file() {
         let dir = std::env::temp_dir().join("pogue-vcredist-test");
         let _ = std::fs::create_dir_all(&dir);
-        // a minimal PE32 with one import, mfc110u.dll
-        let mut b = vec![0u8; 0x400];
-        b[0x3c] = 0x40;
-        b[0x40..0x44].copy_from_slice(b"PE\0\0");
-        b[0x40 + 6] = 1;                                   // one section
-        b[0x40 + 20] = 0xe0;                               // optional header size
-        b[0x40 + 24..0x40 + 26].copy_from_slice(&0x10bu16.to_le_bytes());
-        b[0x40 + 24 + 96 + 8..0x40 + 24 + 96 + 12].copy_from_slice(&0x1000u32.to_le_bytes());   // import table at RVA 0x1000
-        let s = 0x40 + 24 + 0xe0;
-        b[s + 8..s + 12].copy_from_slice(&0x200u32.to_le_bytes());       // virtual size
-        b[s + 12..s + 16].copy_from_slice(&0x1000u32.to_le_bytes());     // virtual address
-        b[s + 16..s + 20].copy_from_slice(&0x200u32.to_le_bytes());      // raw size
-        b[s + 20..s + 24].copy_from_slice(&0x200u32.to_le_bytes());      // raw offset
-        b[0x200 + 12..0x200 + 16].copy_from_slice(&0x1100u32.to_le_bytes());   // first descriptor: name at RVA 0x1100
-        b[0x300..0x300 + 12].copy_from_slice(b"MFC110U.dll\0");
         let exe = dir.join("t.exe");
+        std::fs::write(&exe, pe_with(&["MFC110U.dll", "KERNEL32.dll"], true)).unwrap();
+        assert_eq!(imports(&exe), Some((vec!["mfc110u.dll".to_string(), "kernel32.dll".to_string()], true)));
+        std::fs::write(&exe, pe_with(&["msvbvm60.dll"], false)).unwrap();
+        assert_eq!(imports(&exe), Some((vec!["msvbvm60.dll".to_string()], false)));
+        // a control named in the program's bytes, as ASCII or UTF-16
+        let mut b = pe_with(&["msvbvm60.dll"], true);
+        b.extend_from_slice(b"..MSCOMCTL.OCX..");
+        b.extend("r\0i\0c\0h\0t\0x\0\x33\0\x32\0.\0o\0c\0x\0".bytes());
         std::fs::write(&exe, &b).unwrap();
-        assert_eq!(imports(&exe), Some((vec!["mfc110u.dll".to_string()], true)));
+        assert_eq!(names_in(&exe, &OCX), vec!["mscomctl.ocx".to_string(), "richtx32.ocx".to_string()]);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Everything installed into a fresh prefix by programs importing what each runtime is for: with POGUE_TEST_RUNNER (a
+    /// wine-pogue runner folder), POGUE_TEST_PREFIX (an existing Wine prefix to put things in) and UWP_DATA_DIR
+    /// (whose frameworks folder has the downloads); run with --ignored.
+    #[test]
+    #[ignore]
+    fn installs_into_a_prefix() {
+        let rt = Runtime::custom(Path::new(&std::env::var("POGUE_TEST_RUNNER").unwrap()));
+        let prefix = std::path::PathBuf::from(std::env::var("POGUE_TEST_PREFIX").unwrap());
+        let dir = std::env::temp_dir().join("pogue-vcredist-install");
+        let _ = std::fs::create_dir_all(&dir);
+        let exe = dir.join("g.exe");
+        let c = prefix.join("drive_c");
+        // MFC 2008 and 2010, 64-bit
+        std::fs::write(&exe, pe_with(&["mfc90u.dll", "mfc100u.dll"], false)).unwrap();
+        assert!(!install_for(&rt, &exe, &prefix, ""));
+        assert!(c.join("windows/system32/mfc100u.dll").is_file());
+        assert!(std::fs::read_dir(c.join("windows/winsxs")).unwrap().any(|e| e.unwrap().file_name().to_string_lossy().contains("vc90.mfc")));
+        // Visual Basic
+        std::fs::write(&exe, pe_with(&["msvbvm60.dll"], true)).unwrap();
+        install_for(&rt, &exe, &prefix, "");
+        assert!(c.join("windows/syswow64/msvbvm60.dll").is_file());
+        assert!(c.join("windows/syswow64/mscomctl.ocx").is_file());
+        assert!(done(&prefix, "vb:msvbvm60.dll,controls"));
+        // PhysX
+        std::fs::write(&exe, pe_with(&["PhysXLoader.dll"], true)).unwrap();
+        install_for(&rt, &exe, &prefix, "");
+        assert!(done(&prefix, "physx"));
+        assert!(c.join("Program Files (x86)/NVIDIA Corporation/PhysX/Engine/v2.7.2/PhysXCore.dll").is_file());
+        // .NET: Wine Mono, and DirectX DLLs
+        std::fs::write(&exe, pe_with(&["mscoree.dll"], false)).unwrap();
+        assert!(install_for(&rt, &exe, &prefix, "d3dx9_43, xactengine3_7"));
+        assert!(c.join("windows/mono/mono-2.0").is_dir());
+        assert!(c.join("windows/system32/d3dx9_43.dll").is_file());
+        assert!(done(&prefix, "directx:x64:d3dx9_43,xactengine3_7"));
     }
 }

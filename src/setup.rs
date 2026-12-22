@@ -8,8 +8,12 @@
 //!     and x86, into the shared framework store (uwptool.py fetch-frameworks).
 //!   - the .NET Core runtime (x64, x86) and the WinRT metadata for .NET apps not compiled to native code (Windows 8.x,
 //!     Windows Phone 8.1), into the same store (fetch-frameworks too);
-//!   - Microsoft's Visual C++ 2012 redistributables (x64, x86), whole, into the store's vcredist folder (fetch-frameworks
-//!     too): the MFC DLLs are unpacked from them into a game's prefix when the game starts (vcredist.rs);
+//!   - Microsoft's Visual C++ 2005, 2008, 2010, 2012, 2013 and 2015-2022 redistributables (x64, x86), whole, into the
+//!     store (fetch-frameworks too): the MFC DLLs are unpacked from them into a game's prefix when the game starts
+//!     (vcredist.rs);
+//!   - Microsoft's Visual Basic 5 and 6 runtimes and the Visual Basic 6 common controls, NVIDIA's PhysX legacy system
+//!     software, Wine Mono (.NET) and the DirectX June 2010 redistributable (fetch-frameworks too): put into a game's
+//!     prefix when the game starts and needs them (vcredist.rs; the DirectX DLLs only when its knownapps entry names them);
 //!   - Cisco's OpenH264 (games' video recording when the GPU has no encoder), into the store's codecs folder
 //!     (fetch-frameworks too);
 //!   - wine-pogue's DOSBox-X for DOS games, and S3's display driver for a whole Windows 3.1 (win16rt --all).

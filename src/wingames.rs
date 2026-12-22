@@ -117,6 +117,10 @@ pub struct WinGame {
     /// Steam client (steam.exe in its prefix): the game then finds that Steam and nothing of wine-pogue's stands in.
     #[serde(default)]
     pub real_steam: bool,
+    /// Windows games: DirectX June 2010 DLLs put in its prefix as native ones, a comma-separated list ("d3dx9_43,
+    /// xactengine3_7"): for a game that needs one Wine has none of (vcredist.rs).
+    #[serde(default)]
+    pub directx: String,
     /// Its program's SHA-256 (with the file's size and time), to find it in knownapps.json.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub exe_hash: Option<crate::knownapps::ExeHash>,
@@ -1463,13 +1467,14 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
         return fail(session, t!("{file} isn't there any more: was the game moved or uninstalled?", file = g.exe.display()));
     }
     let (log, file) = play::new_log(key);
+    let mut managed = false;
     let mut cmd = match g.runner {
         Runner::WinePogue => {
             if !rt.installed() {
                 return fail(session, t!("wine-pogue isn't installed: open Pogue once to set it up").into());
             }
             let _ = install_d3d(None, rt, &g.prefix);
-            crate::vcredist::install_for(rt, &g.exe, &g.prefix);
+            managed = crate::vcredist::install_for(rt, &g.exe, &g.prefix, &g.directx);
             let mut wrap: Vec<String> = Vec::new();
             if g.mangohud && util::have("mangohud") { wrap.push("mangohud".into()) }
             if g.gamemode && util::have("gamemoderun") { wrap.push("gamemoderun".into()) }
@@ -1491,6 +1496,10 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
             c
         }
     };
+    if managed {
+        // a .NET program: Wine Mono is in its prefix now
+        cmd.env("WINEDLLOVERRIDES", "winemenubuilder.exe=d;mshtml=d");
+    }
     cmd.envs(crate::play::overlay_env(&g.title, Some(&g.icon())));
     let fullscreen = std::env::var(crate::play::FULLSCREEN_VAR).as_deref() == Ok("1");
     let images: Vec<String> = cd_images(&g).iter().map(|p| p.to_string_lossy().to_string()).filter(|p| !p.contains(';')).collect();
