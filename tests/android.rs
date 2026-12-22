@@ -17,7 +17,7 @@ case "$1" in
   addon) shift 2; for z in "${@:2}"; do [ -f "$z" ] || exit 1; done; mkdir -p "$H/addons/$1" ;;
   install) f=$2; case "$f" in *bad*) echo "waydroid-pogue: installing $f: install failed: Failure [INSTALL_FAILED_NO_MATCHING_ABIS: x]" >&2; exit 1;; esac
            p=com.test.$(basename "${f%.*}"); basename "${f%.*}" > "$H/games/$p"; echo "[$(game "$p")]" ;;
-  apps) s=; printf '['; for g in "$H"/games/*; do [ -f "$g" ] || continue; printf '%s' "$s"; game "$(basename "$g")"; s=,; done; echo ']' ;;
+  apps) [ "$2" = --refresh ] && touch "$H/apps.json"; s=; printf '['; for g in "$H"/games/*; do [ -f "$g" ] || continue; printf '%s' "$s"; game "$(basename "$g")"; s=,; done; echo ']' ;;
   uninstall) rm "$H/games/$2" ;;
   launch) case "$2" in *broken*) echo "waydroid-pogue: it went wrong" >&2; exit 1;; esac
           touch "$H/running"; while [ -f "$H/running" ]; do sleep 0.05; done ;;
@@ -187,11 +187,11 @@ fn set_up_play_and_uninstall() {
 
     // played without internet, then stopped as the library does
     let options = h.data("pogue/android/options.json");
-    std::fs::write(&options, r#"{"com.test.Kye":{"block_net":true}}"#).unwrap();
+    std::fs::write(&options, r#"{"com.test.Kye":{"block_net":true,"windowed":true}}"#).unwrap();
     let mut game = h.pogue(&["--run", "android:com.test.Kye", "--from-gui"]).spawn().unwrap();
     let running = h.data("waydroid-pogue/running");
     h.wait("the game to start", || running.exists());
-    assert!(h.calls().contains("launch com.test.Kye --no-network"));
+    assert!(h.calls().contains("launch com.test.Kye --no-network --windowed"));
     // another one can't start beside it, and says why
     let two = h.game_file("Two.apk");
     std::fs::write(h.data("waydroid-pogue/games/com.test.Two"), "Two").unwrap();
@@ -206,6 +206,13 @@ fn set_up_play_and_uninstall() {
     assert!(game.wait().unwrap().success());
     assert!(!running.exists() && record("Kye").contains("\"last_stopped\": true"), "{}", record("Kye"));
     assert!(install.wait().unwrap().success());
+
+    // from a full screen library: full screen, whatever its option says
+    let mut game = h.pogue(&["--run", "android:com.test.Kye", "--from-gui"]).env("UWP_GUI_FULLSCREEN", "1").spawn().unwrap();
+    h.wait("the game to start again", || running.exists());
+    assert!(h.calls().trim_end().ends_with("launch com.test.Kye --no-network"), "{}", h.calls());
+    run(&mut h.pogue(&["--stop", "android:com.test.Kye"]));
+    assert!(game.wait().unwrap().success());
 
     // one that doesn't start: why, in the runtime's words
     std::fs::write(h.data("waydroid-pogue/games/com.test.broken"), "Broken").unwrap();
@@ -242,6 +249,41 @@ fn downloads_carry_on_and_update() {
     assert!(std::fs::read_to_string(h.data("pogue/android/runtime/waydroid-pogue")).unwrap().ends_with("# version 2\n"));
     assert!(std::fs::read(h.data("waydroid-pogue/images/vendor.img")).unwrap().starts_with(b"vendor 2"));
     assert!(seen.lock().unwrap().contains(&"webview 0".to_string()) && !seen.lock().unwrap().iter().any(|r| r.starts_with("houdini")));
+}
+
+/// A new runtime doesn't start with old images: an update that fails, however late, leaves all of the old version.
+#[test]
+fn an_update_is_all_or_nothing() {
+    let h = Home::new("whole", "");
+    assert!(h.setup(&[]).status.success());
+    h.publish("2", "");
+    // the last image downloads whole, but can't be unpacked
+    let list = std::fs::read_to_string(h.srv().join("list")).unwrap();
+    let (vendor, was) = (h.srv().join("vendor"), sha256(&h.srv().join("vendor")));
+    let whole = std::fs::read(&vendor).unwrap();
+    std::fs::write(&vendor, &whole[..whole.len() / 2]).unwrap();
+    std::fs::write(h.srv().join("list"), list.replace(&was, &sha256(&vendor))).unwrap();
+    let o = h.setup(&[]);
+    assert!(!o.status.success() && text(&o).contains("couldn't unpack"), "{}", text(&o));
+    let runtime = || std::fs::read_to_string(h.data("pogue/android/runtime/waydroid-pogue")).unwrap();
+    let image = |n: &str| std::fs::read(h.data(&format!("waydroid-pogue/images/{n}.img"))).unwrap();
+    assert!(runtime().ends_with("# version 1\n") && image("system").starts_with(b"system 1") && image("vendor").starts_with(b"vendor 1"));
+    assert_eq!(std::fs::read_dir(h.data("waydroid-pogue/images")).unwrap().count(), 2, "nothing half unpacked stays");
+    // and the next one goes through
+    h.publish("2", "");
+    assert!(h.setup(&[]).status.success());
+    assert!(runtime().ends_with("# version 2\n") && image("system").starts_with(b"system 2") && image("vendor").starts_with(b"vendor 2"));
+}
+
+#[test]
+fn games_from_before_the_list_of_them_are_found_once() {
+    let h = Home::new("before", "");
+    std::fs::create_dir_all(h.data("waydroid-pogue/data")).unwrap();
+    assert!(h.setup(&[]).status.success());
+    assert!(h.calls().contains("apps --refresh") && h.calls().trim_end().ends_with("stop"), "{}", h.calls());
+    let n = h.calls().matches("--refresh").count();
+    assert!(h.setup(&[]).status.success());
+    assert_eq!(h.calls().matches("--refresh").count(), n);
 }
 
 #[test]

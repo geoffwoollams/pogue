@@ -518,7 +518,7 @@ pub fn game(app: &App) -> Value {
             }
             if g.source == crate::others::Source::Android {
                 v["runner"] = json!({ "kind": "waydroid-pogue", "version": crate::android::version() });
-                v["settings"] = json!({ "block_net": crate::android::Options::load(g.native_id()).block_net, "webview": crate::android::has_webview() });
+                v["settings"] = json!({ "options": crate::android::Options::load(g.native_id()), "webview": crate::android::has_webview() });
             }
             if let Some(d) = &g.dir {
                 v["folder"] = folder(d);

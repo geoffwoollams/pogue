@@ -339,7 +339,7 @@ msgstr ""
 msgid "Add new games to the applications menu"
 msgstr ""
 
-#: src/ui/android.rs:244
+#: src/ui/android.rs:248
 msgid "Add support for web pages…"
 msgstr ""
 
@@ -407,7 +407,7 @@ msgstr ""
 msgid "Adding the games in {name}"
 msgstr ""
 
-#: src/ui/android.rs:246
+#: src/ui/android.rs:250
 msgid "Adding web pages to Android games"
 msgstr ""
 
@@ -518,11 +518,11 @@ msgstr ""
 msgid "Android games"
 msgstr ""
 
-#: src/android.rs:445
+#: src/android.rs:467
 msgid "Android games are ready to be added"
 msgstr ""
 
-#: src/android.rs:445
+#: src/android.rs:467
 msgid "Android games can show web pages now"
 msgstr ""
 
@@ -530,15 +530,15 @@ msgstr ""
 msgid "Android games can't run: {e}"
 msgstr ""
 
-#: src/android.rs:558
+#: src/android.rs:593
 msgid "Android games need a Wayland desktop, and this one is X11. Choose a Wayland session when you log in to play them."
 msgstr ""
 
-#: src/android.rs:567
+#: src/android.rs:602
 msgid "Android games need {list}, which this computer doesn't have."
 msgstr ""
 
-#: src/android.rs:566
+#: src/android.rs:601
 msgid "Android games need {list}, which this computer doesn't have. Install it with: {command}"
 msgstr ""
 
@@ -677,7 +677,7 @@ msgstr ""
 msgid "Block all network access"
 msgstr ""
 
-#: src/ui/android.rs:234
+#: src/ui/android.rs:238
 msgid "Block internet"
 msgstr ""
 
@@ -1117,7 +1117,7 @@ msgstr ""
 msgid "Couldn't save the options: {error}"
 msgstr ""
 
-#: src/ui/android.rs:240
+#: src/ui/android.rs:244
 #: src/ui/mod.rs:980
 msgid "Couldn't save the options: {e}"
 msgstr ""
@@ -1504,7 +1504,7 @@ msgstr ""
 msgid "For games that show web pages, such as news, help or signing in. Most don't need it, and you can add it later in a game's Options."
 msgstr ""
 
-#: src/ui/android.rs:245
+#: src/ui/android.rs:249
 msgid "For games that show web pages, such as news, help or signing in: a download of about {size}, for every Android game"
 msgstr ""
 
@@ -1638,7 +1638,7 @@ msgstr ""
 msgid "Getting ready for Android games"
 msgstr ""
 
-#: src/android.rs:575
+#: src/android.rs:610
 msgid "Give your account spare user numbers, which keep Android games apart from your own files."
 msgstr ""
 
@@ -1848,7 +1848,7 @@ msgid_plural "Installing {n} Android games"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/android.rs:842
+#: src/android.rs:877
 #: src/ui/android.rs:75
 #: src/ui/mod.rs:674
 #: src/ui/windows.rs:286
@@ -2153,7 +2153,7 @@ msgstr ""
 msgid "Left stick click (L3)"
 msgstr ""
 
-#: src/android.rs:577
+#: src/android.rs:612
 msgid "Let Android games use the graphics card."
 msgstr ""
 
@@ -2165,7 +2165,7 @@ msgstr ""
 msgid "Let other Pogues on this network find me"
 msgstr ""
 
-#: src/android.rs:576
+#: src/android.rs:611
 msgid "Let the program that runs Android games keep them in a space of their own."
 msgstr ""
 
@@ -2211,6 +2211,10 @@ msgstr ""
 
 #: src/iso.rs:294
 msgid "Looking at what is on the disc"
+msgstr ""
+
+#: src/android.rs:477
+msgid "Looking for Android games installed before"
 msgstr ""
 
 #: src/ui/welcome.rs:90
@@ -2894,7 +2898,7 @@ msgstr ""
 msgid "Pogue couldn't find your location: {e}"
 msgstr ""
 
-#: src/android.rs:950
+#: src/android.rs:987
 msgid "Pogue couldn't reach the Wayland desktop to show it on"
 msgstr ""
 
@@ -2902,7 +2906,7 @@ msgstr ""
 msgid "Pogue didn't make this prefix (Lutris may have): anything else installed in it goes too."
 msgstr ""
 
-#: src/android.rs:742
+#: src/android.rs:777
 msgid "Pogue is adding, removing or updating Android games: wait until that is done"
 msgstr ""
 
@@ -3241,7 +3245,7 @@ msgstr ""
 msgid "Removing {name}"
 msgstr ""
 
-#: src/android.rs:878
+#: src/android.rs:913
 #: src/ui/android.rs:223
 #: src/ui/mod.rs:2175
 msgid "Removing {title}"
@@ -3897,6 +3901,7 @@ msgstr ""
 msgid "Start games fullscreen while Pogue is fullscreen"
 msgstr ""
 
+#: src/ui/android.rs:234
 #: src/ui/game_menu.rs:14
 #: src/ui/windows.rs:906
 #: src/ui/windows.rs:1242
@@ -3906,6 +3911,10 @@ msgstr ""
 
 #: src/ui/windows.rs:907
 msgid "Start in a window instead of full screen (Alt+Enter switches while it runs)"
+msgstr ""
+
+#: src/ui/android.rs:235
+msgid "Start in a window instead of full screen. In full screen, move the mouse to the top of the screen for the game's title bar."
 msgstr ""
 
 #: src/ui/windows.rs:1243
@@ -4108,7 +4117,7 @@ msgstr ""
 msgid "The game sees no joystick: the controller acts only as these keys."
 msgstr ""
 
-#: src/ui/android.rs:235
+#: src/ui/android.rs:239
 msgid "The game starts without any network: no ads, no online play and nothing sent. For a running game, it counts from its next start."
 msgstr ""
 
@@ -4310,7 +4319,7 @@ msgstr[1] ""
 msgid "This computer (its kind, system, graphics drivers, screens and controllers), the settings you changed, and the games set up in Pogue: their names, which version, how often and how long they were played, and how they last ran. Never your name or files: your home folder is sent as ~, and this computer as a code made from its ID, not the ID itself. It shows the developer what to fix and support next."
 msgstr ""
 
-#: src/android.rs:596
+#: src/android.rs:631
 msgid "This computer is set up for Android games"
 msgstr ""
 
@@ -4396,7 +4405,7 @@ msgstr ""
 msgid "Tuning {title}"
 msgstr ""
 
-#: src/android.rs:574
+#: src/android.rs:609
 msgid "Turn on the part of Linux that Android programs talk to each other with (binder)."
 msgstr ""
 
@@ -4468,8 +4477,8 @@ msgstr ""
 msgid "Unmounting the disc"
 msgstr ""
 
-#: src/android.rs:410
-#: src/android.rs:420
+#: src/android.rs:409
+#: src/android.rs:441
 msgid "Unpacking"
 msgstr ""
 
@@ -4785,7 +4794,7 @@ msgstr ""
 msgid "Waiting for the installer's programs to finish"
 msgstr ""
 
-#: src/android.rs:770
+#: src/android.rs:805
 #: src/ui/mod.rs:2802
 msgid "Waiting for the job before it"
 msgstr ""
@@ -4794,7 +4803,7 @@ msgstr ""
 msgid "Waiting for the jobs before it"
 msgstr ""
 
-#: src/android.rs:584
+#: src/android.rs:619
 msgid "Waiting for your password"
 msgstr ""
 
@@ -4806,7 +4815,7 @@ msgstr ""
 msgid "Waiting for {name} to come back"
 msgstr ""
 
-#: src/android.rs:769
+#: src/android.rs:804
 msgid "Waiting for {title} to close"
 msgstr ""
 
@@ -4822,7 +4831,7 @@ msgstr ""
 msgid "Welcome to Pogue"
 msgstr ""
 
-#: src/android.rs:446
+#: src/android.rs:468
 msgid "What Android games run on is up to date"
 msgstr ""
 
@@ -5116,7 +5125,7 @@ msgstr ""
 msgid "a new package folder"
 msgstr ""
 
-#: src/android.rs:620
+#: src/android.rs:655
 msgid "a newer version is installed: uninstall it first (its saves go too)"
 msgstr ""
 
@@ -5213,8 +5222,8 @@ msgstr ""
 msgid "can't tell where Pogue is"
 msgstr ""
 
-#: src/android.rs:674
-#: src/android.rs:763
+#: src/android.rs:709
+#: src/android.rs:798
 #: src/net/send.rs:162
 #: src/net/send.rs:197
 msgid "cancelled"
@@ -5456,10 +5465,10 @@ msgstr ""
 msgid "couldn't start Wine: {e}"
 msgstr ""
 
-#: src/android.rs:462
-#: src/android.rs:545
-#: src/android.rs:645
-#: src/android.rs:969
+#: src/android.rs:500
+#: src/android.rs:580
+#: src/android.rs:680
+#: src/android.rs:1011
 #: src/jobs.rs:145
 msgid "couldn't start {command}: {error}"
 msgstr ""
@@ -5472,8 +5481,8 @@ msgstr ""
 msgid "couldn't start {title}: {e}"
 msgstr ""
 
-#: src/android.rs:464
-#: src/android.rs:484
+#: src/android.rs:502
+#: src/android.rs:522
 msgid "couldn't unpack {file}: {e}"
 msgstr ""
 
@@ -5546,7 +5555,7 @@ msgstr ""
 msgid "in your Steam library"
 msgstr ""
 
-#: src/android.rs:632
+#: src/android.rs:667
 msgid "it gave no reason"
 msgstr ""
 
@@ -5558,11 +5567,11 @@ msgstr ""
 msgid "it holds neither a UDF nor an ISO 9660 file system"
 msgstr ""
 
-#: src/android.rs:622
+#: src/android.rs:657
 msgid "it isn't made for this kind of processor"
 msgstr ""
 
-#: src/android.rs:624
+#: src/android.rs:659
 msgid "it needs a newer Android than Android 13"
 msgstr ""
 
@@ -5743,7 +5752,7 @@ msgstr ""
 msgid "nowhere to download it from"
 msgstr ""
 
-#: src/android.rs:738
+#: src/android.rs:773
 msgid "only one Android game can run at a time: close {title} first"
 msgstr ""
 
@@ -5795,11 +5804,11 @@ msgstr ""
 msgid "the app's package family isn't known"
 msgstr ""
 
-#: src/android.rs:594
+#: src/android.rs:629
 msgid "the computer couldn't be set up for Android games ({left}): see Output"
 msgstr ""
 
-#: src/android.rs:590
+#: src/android.rs:625
 msgid "the computer wasn't allowed to be set up for Android games"
 msgstr ""
 
@@ -5815,7 +5824,7 @@ msgstr ""
 msgid "the download of {file} is damaged (its SHA-256 doesn't match the release's): try again"
 msgstr ""
 
-#: src/android.rs:630
+#: src/android.rs:665
 msgid "the file is damaged, or isn't an Android game"
 msgstr ""
 
@@ -5921,7 +5930,7 @@ msgstr ""
 msgid "the transfer was cancelled"
 msgstr ""
 
-#: src/android.rs:618
+#: src/android.rs:653
 msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
 msgstr ""
 
@@ -5933,7 +5942,7 @@ msgstr ""
 msgid "there isn't enough room in {folder}: Android games need {size} free to set up"
 msgstr ""
 
-#: src/android.rs:628
+#: src/android.rs:663
 msgid "there isn't enough room on the disk"
 msgstr ""
 
@@ -5953,11 +5962,11 @@ msgstr ""
 msgid "this Pogue can't update itself (a build of your own, or a folder it can't write to)"
 msgstr ""
 
-#: src/android.rs:947
+#: src/android.rs:984
 msgid "this computer has to be set up for Android games first: open Pogue and start it from there"
 msgstr ""
 
-#: src/android.rs:626
+#: src/android.rs:661
 msgid "this file is only a part of the game: use its .xapk, .apks or .apkm"
 msgstr ""
 
@@ -6579,7 +6588,7 @@ msgstr ""
 msgid "{name}'s Pogue is too new for this one: update Pogue"
 msgstr ""
 
-#: src/android.rs:846
+#: src/android.rs:881
 #: src/ui/mod.rs:1870
 msgid "{name}: {message}"
 msgstr ""
@@ -6732,7 +6741,7 @@ msgstr ""
 msgid "{text} (found beside the game)"
 msgstr ""
 
-#: src/android.rs:870
+#: src/android.rs:905
 msgid "{titles} is installed."
 msgid_plural "{titles} are installed."
 msgstr[0] ""
@@ -6816,7 +6825,7 @@ msgstr ""
 msgid "{title} is installed."
 msgstr ""
 
-#: src/android.rs:890
+#: src/android.rs:925
 #: src/ui/mod.rs:2170
 #: src/ui/mod.rs:2191
 #: src/ui/windows.rs:1128

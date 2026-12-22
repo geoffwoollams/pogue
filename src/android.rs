@@ -401,16 +401,37 @@ pub fn set_up(ctx: &Ctx, webview: bool) -> Result<String, String> {
     if !todo.is_empty() {
         let _lock = lock_waiting(ctx)?;
         let _ = std::fs::create_dir_all(home());
-        if let Some(f) = files.get("runtime") {
-            put_runtime(f)?;
-            have.set(runtime)?;
+        // the runtime and the images belong together (one of another release hangs at the start): everything is unpacked
+        // before any of it changes places, so that a cancelled or failed update leaves what was there
+        let images: Vec<&str> = ["system", "vendor"].into_iter().filter(|n| files.contains_key(n)).collect();
+        let image = |n: &str| home().join("images").join(format!("{n}.img"));
+        let unpacked = images.iter().try_for_each(|n| {
+            ctx.step(t!("Unpacking"));
+            unpack_image(ctx, &files[n], &image(n).with_extension("img.new"))
+        });
+        if let Err(e) = unpacked {
+            for n in &images {
+                let _ = std::fs::remove_file(image(n).with_extension("img.new"));
+            }
+            return Err(e);
         }
-        for n in ["system", "vendor"] {
-            if let Some(f) = files.get(n) {
-                ctx.step(t!("Unpacking"));
-                unpack_image(ctx, f, &home().join("images").join(format!("{n}.img")))?;
+        if !images.is_empty() || files.contains_key("runtime") {
+            // stopped from here on (a power cut), it counts as not set up, and is done again
+            let was = have.ready;
+            have.ready = false;
+            have.parts.retain(|k, _| !files.contains_key(k.as_str()));
+            have.save()?;
+            if let Some(f) = files.get("runtime") {
+                put_runtime(f)?;
+            }
+            for n in &images {
+                std::fs::rename(image(n).with_extension("img.new"), image(n)).map_err(|e| format!("{}: {e}", image(n).display()))?;
+            }
+            for n in images.iter().copied().chain(files.contains_key("runtime").then_some("runtime")) {
                 have.set(entry(&list, n)?)?;
             }
+            have.ready = was;
+            have.save()?;
         }
         let mut add = |names: &[&str]| -> Result<(), String> {
             let zips: Vec<&PathBuf> = names.iter().filter_map(|n| files.get(n)).collect();
@@ -438,12 +459,29 @@ pub fn set_up(ctx: &Ctx, webview: bool) -> Result<String, String> {
     for f in files.values() {
         let _ = std::fs::remove_file(f);
     }
+    look_again(ctx);
     // what an older list's downloads left half done
     for e in std::fs::read_dir(cache()).into_iter().flatten().flatten().filter(|e| e.path().extension().is_some_and(|x| x == "part")) {
         let _ = std::fs::remove_file(e.path());
     }
     Ok(if first { t!("Android games are ready to be added").into() } else if webview && todo == [WEBVIEW] { t!("Android games can show web pages now").into() }
        else { t!("What Android games run on is up to date").into() })
+}
+
+/// Games installed with an earlier waydroid-pogue, before it kept a list of them (apps.json): Android is asked for it, once.
+fn look_again(ctx: &Ctx) {
+    if !home().join("data").is_dir() || home().join("apps.json").exists() || !check().is_ok_and(|c| c.setup.is_empty()) {
+        return;
+    }
+    let Ok(_lock) = lock_waiting(ctx) else { return };
+    ctx.step(t!("Looking for Android games installed before"));
+    ctx.progress(None);
+    let r = call(ctx, &["apps".as_ref(), "--refresh".as_ref()], true);
+    stop_android();
+    match r {
+        Ok(_) => ctx.ui(crate::jobs::UiEvent::RefreshApps { select: None }),
+        Err(e) => ctx.warning(e),
+    }
 }
 
 /// Whether something newer than what is in place is out.
@@ -477,7 +515,7 @@ fn put_runtime(archive: &Path) -> Result<(), String> {
     r
 }
 
-/// Unpack an image (with the system's xz: they are packed with its x86 filter) beside its place, then into it.
+/// Unpack an image (with the system's xz: they are packed with its x86 filter) into this file.
 fn unpack_image(ctx: &Ctx, xz: &Path, to: &Path) -> Result<(), String> {
     let folder = to.parent().unwrap_or(Path::new("/"));
     std::fs::create_dir_all(folder).map_err(|e| format!("{}: {e}", folder.display()))?;
@@ -485,8 +523,7 @@ fn unpack_image(ctx: &Ctx, xz: &Path, to: &Path) -> Result<(), String> {
     // the size it unpacks to, for the progress ("totals" line: streams, blocks, compressed, uncompressed)
     let size = Command::new("xz").args(["--robot", "--list"]).arg(xz).stdin(Stdio::null()).stderr(Stdio::null()).output().ok()
         .and_then(|o| String::from_utf8_lossy(&o.stdout).lines().find(|l| l.starts_with("totals")).and_then(|l| l.split('\t').nth(4)?.parse::<u64>().ok()));
-    let new = to.with_extension("img.new");
-    let out = std::fs::File::create(&new).map_err(|e| format!("{}: {e}", new.display()))?;
+    let out = std::fs::File::create(to).map_err(|e| format!("{}: {e}", to.display()))?;
     let mut child = Command::new("xz").arg("-dc").arg("-T0").arg(xz).stdin(Stdio::null()).stdout(out).stderr(Stdio::piped()).spawn()
         .map_err(|e| failed(e.to_string()))?;
     let status = loop {
@@ -496,10 +533,9 @@ fn unpack_image(ctx: &Ctx, xz: &Path, to: &Path) -> Result<(), String> {
         if ctx.cancelled() {
             let _ = child.kill();
             let _ = child.wait();
-            let _ = std::fs::remove_file(&new);
             return Err(stopped());
         }
-        if let (Some(all), Ok(m)) = (size, new.metadata()) {
+        if let (Some(all), Ok(m)) = (size, to.metadata()) {
             ctx.progress(Some((m.len() as f32 / all.max(1) as f32).min(1.0)));
         }
         std::thread::sleep(Duration::from_millis(100));
@@ -507,10 +543,9 @@ fn unpack_image(ctx: &Ctx, xz: &Path, to: &Path) -> Result<(), String> {
     if !status.success() {
         let mut e = String::new();
         let _ = child.stderr.take().map(|mut s| s.read_to_string(&mut e));
-        let _ = std::fs::remove_file(&new);
         return Err(failed(e.trim().to_string()));
     }
-    std::fs::rename(&new, to).map_err(|e| format!("{}: {e}", to.display()))
+    Ok(())
 }
 
 /// The images, or what Android unpacked from them on its first start.
@@ -897,6 +932,8 @@ pub fn uninstall(ctx: &Ctx, id: &str, title: &str) -> Result<String, String> {
 #[serde(default)]
 pub struct Options {
     pub block_net: bool,
+    /// Start in a window rather than full screen.
+    pub windowed: bool,
 }
 
 impl Options {
@@ -956,8 +993,13 @@ pub fn run(g: &Game) -> play::Outcome {
     let (log, file) = play::new_log(&g.id);
     let mut cmd = command();
     cmd.arg("launch").arg(g.native_id()).stdin(Stdio::null()).process_group(0);
-    if Options::load(g.native_id()).block_net {
+    let o = Options::load(g.native_id());
+    if o.block_net {
         cmd.arg("--no-network");
+    }
+    // (started from a full screen library: full screen whatever the game's own option says, as Windows games are)
+    if o.windowed && std::env::var(play::FULLSCREEN_VAR).as_deref() != Ok("1") {
+        cmd.arg("--windowed");
     }
     match file.and_then(|f| Some((f.try_clone().ok()?, f))) {
         Some((a, b)) => { cmd.stdout(a).stderr(b); }
