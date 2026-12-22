@@ -148,7 +148,21 @@ pub fn install_for(rt: &Runtime, exe: &Path, prefix: &Path, directx: &str) -> bo
     let drive_c = prefix.join("drive_c");
     let dir = exe.parent().unwrap_or(Path::new("."));
     let mut managed = false;
-    if let Some((names, is32)) = imports(exe) {
+    if let Some((mut names, is32)) = imports(exe) {
+        // what the DLLs beside it import too (a game's plugins and engine DLLs: `mfc100u.dll` may be asked for by one of them)
+        if let Ok(rd) = std::fs::read_dir(dir) {
+            for e in rd.flatten().take(400) {
+                let p = e.path();
+                let ext = p.extension().map(|x| x.to_string_lossy().to_lowercase()).unwrap_or_default();
+                if p != exe && (ext == "dll" || ext == "exe") {
+                    if let Some((more, bits)) = imports(&p) {
+                        if bits == is32 {
+                            names.extend(more);
+                        }
+                    }
+                }
+            }
+        }
         let arch = if is32 { "x86" } else { "x64" };
         let has = |n: &str| names.iter().any(|i| i == n);
         let beside = |n: &str| dir.join(n).exists();
@@ -321,6 +335,13 @@ mod tests {
         install_for(&rt, &exe, &prefix, "");
         assert!(done(&prefix, "physx"));
         assert!(c.join("Program Files (x86)/NVIDIA Corporation/PhysX/Engine/v2.7.2/PhysXCore.dll").is_file());
+        // a DLL beside the program that imports MFC 2013 (not the program itself)
+        let game = dir.join("game");
+        let _ = std::fs::create_dir_all(&game);
+        std::fs::write(game.join("g.exe"), pe_with(&["kernel32.dll"], false)).unwrap();
+        std::fs::write(game.join("plugin.dll"), pe_with(&["mfc120u.dll"], false)).unwrap();
+        install_for(&rt, &game.join("g.exe"), &prefix, "");
+        assert!(c.join("windows/system32/mfc120u.dll").is_file());
         // .NET: Wine Mono, and DirectX DLLs
         std::fs::write(&exe, pe_with(&["mscoree.dll"], false)).unwrap();
         assert!(install_for(&rt, &exe, &prefix, "d3dx9_43, xactengine3_7"));
