@@ -2,6 +2,7 @@
 #[macro_use]
 mod i18n;
 mod analytics;
+mod android;
 mod apps;
 mod appx;
 mod bundle;
@@ -65,10 +66,12 @@ use std::path::PathBuf;
 const HELP: &str = "Pogue — install and play UWP apps and games with wine-pogue
 
 Usage:
-  pogue [FILE...]              open the library; package files, folders and ISOs given are offered for install
+  pogue [FILE...]              open the library; package files, folders, ISOs and Android games
+                               (.apk, .xapk, .apks, .apkm) given are offered for install
   pogue --run PACKAGE-NAME     start an app set up with wine-pogue, keeping its play time (what launchers and
                                Steam shortcuts run); or a game from elsewhere by its id (steam:<appid>,
-                               lutris:<slug>, heroic:..., bottles:..., win:<id>)
+                               lutris:<slug>, heroic:..., bottles:..., win:<id>,
+                               android:<package>)
   pogue pogue://run/ID         play a game by its ID (shown in its details; pogue://show/ID selects it instead)
   pogue --stop PACKAGE-NAME    stop a game started with --run, as the library's Stop does: it is killed if it
                                hasn't closed after 10 seconds
@@ -286,6 +289,27 @@ fn main() {
                              g.prefix.as_ref().map(|d| d.display().to_string()).unwrap_or_default(), g.launch);
                 }
                 return;
+            }
+            "--test-android-setup" => {
+                // for testing: download and put in place what Android games need, from POGUE_TEST_ANDROID_LIST
+                let webview = args.next().as_deref() == Some("webview");
+                let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+                jobs.queue("test", move |ctx| android::set_up(ctx, webview)); // not translated: a job run in the terminal (CLI), its title never shown
+                std::process::exit(job_in_terminal(jobs));
+            }
+            "--test-android-install" => {
+                // for testing: install Android games as dropping them on the library does
+                let files: Vec<PathBuf> = args.by_ref().map(PathBuf::from).collect();
+                let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+                jobs.queue("test", move |ctx| android::install(ctx, &files, true)); // not translated: a job run in the terminal (CLI), its title never shown
+                std::process::exit(job_in_terminal(jobs));
+            }
+            "--test-android-remove" => {
+                // for testing: uninstall an Android game (android:<package>) as the library's Uninstall does
+                let Some(id) = args.next() else { std::process::exit(2) };
+                let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+                jobs.queue("test", move |ctx| android::uninstall(ctx, &id, &id)); // not translated: a job run in the terminal (CLI), its title never shown
+                std::process::exit(job_in_terminal(jobs));
             }
             "--test-win-add" => {
                 // for testing: set a Windows program up as a game in PREFIX (made if needed), as the add dialog does

@@ -1175,9 +1175,9 @@ msgstr "Загрузка раннера wine-{tag} ({kind})"
 msgid "Downloading {name}"
 msgstr "Загрузка {name}"
 
-#: src/ui/mod.rs:2275
-msgid "Drop a package, a Windows, Windows 3.x or DOS game or installer, a folder or a disc image to add it"
-msgstr "Перетащите сюда пакет, игру или установщик для Windows, Windows 3.x или DOS, папку или образ диска, чтобы добавить"
+#: src/ui/mod.rs:2402
+msgid "Drop a package, a Windows, Windows 3.x, DOS or Android game or installer, a folder or a disc image to add it"
+msgstr "Перетащите сюда пакет, игру или установщик для Windows, Windows 3.x, DOS или Android, папку или образ диска, чтобы добавить"
 
 #: src/ui/bundle.rs:66
 msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
@@ -4582,8 +4582,8 @@ msgid "Y (triangle)"
 msgstr "Y (треугольник)"
 
 #: src/ui/library.rs:204
-msgid "You can also drop a package file, a Windows installer or program, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
-msgstr "Можно также перетащить в это окно файл пакета, установщик или программу для Windows, папку или образ диска (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgid "You can also drop a package file, a Windows installer or program, an Android game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "Можно также перетащить в это окно файл пакета, установщик или программу для Windows, игру для Android, папку или образ диска (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
 
 #: src/ui/welcome.rs:131
 msgid "You can change these later in Settings."
@@ -5924,9 +5924,9 @@ msgstr "{name} настроено"
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr "{name} — не имя файла DOS (8.3)"
 
-#: src/ui/mod.rs:1755
-msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-msgstr "Pogue не умеет устанавливать {name}: перетащите файл пакета (.appx, .msix, .appxbundle, .msixbundle, .xap для Windows Phone), установщик или программу для Windows (.exe, .msi), игру для Windows 3.x или DOS (.exe, .com), папку игры, архив .pogue или образ диска (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+#: src/ui/mod.rs:1860
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "Pogue не умеет устанавливать {name}: перетащите файл пакета (.appx, .msix, .appxbundle, .msixbundle, .xap для Windows Phone), установщик или программу для Windows (.exe, .msi), игру для Windows 3.x или DOS (.exe, .com), игру для Android (.apk, .xapk, .apks, .apkm), папку игры, архив .pogue или образ диска (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
 
 #: src/uwp.rs:421
 msgid "{name} needs the framework package {n} (version {v} or later), which isn't imported: copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it"
@@ -6652,3 +6652,301 @@ msgstr "Использовать настоящий Steam, а не офлайн-
 
 msgid "wine-pogue gives games that use Steam their own offline Steam, so they run without the Steam client (it never contacts Steam). Tick this to turn that off, when the game is run through a real Steam client."
 msgstr "wine-pogue даёт играм, которые используют Steam, собственный офлайн-Steam, чтобы они запускались без клиента Steam (он никогда не обращается к Steam). Отметьте это, чтобы отключить его, когда игра запускается через настоящий клиент Steam."
+
+#: src/ui/android.rs:244
+msgid "Add support for web pages…"
+msgstr "Добавить поддержку веб-страниц…"
+
+#: src/ui/android.rs:246
+msgid "Adding web pages to Android games"
+msgstr "Добавление веб-страниц в игры для Android"
+
+#: src/ui/mod.rs:2563
+msgid "An Android game (.apk, .xapk, .apks, .apkm)…"
+msgstr "Игра для Android (.apk, .xapk, .apks, .apkm)…"
+
+#: src/ui/mod.rs:851
+msgid "An update for what Android games run on is available."
+msgstr "Доступно обновление среды для игр Android."
+
+#: src/settings.rs:358
+msgid "Android"
+msgstr "Android"
+
+#: src/others.rs:38
+msgid "Android game"
+msgstr "Игра для Android"
+
+#: src/ui/mod.rs:1629
+msgid "Android games"
+msgstr "Игры для Android"
+
+#: src/android.rs:445
+msgid "Android games are ready to be added"
+msgstr "Теперь можно добавлять игры для Android"
+
+#: src/android.rs:445
+msgid "Android games can show web pages now"
+msgstr "Игры для Android теперь могут показывать веб-страницы"
+
+#: src/ui/android.rs:69
+msgid "Android games can't run: {e}"
+msgstr "Игры для Android не могут запуститься: {e}"
+
+#: src/android.rs:558
+msgid "Android games need a Wayland desktop, and this one is X11. Choose a Wayland session when you log in to play them."
+msgstr "Играм для Android нужен рабочий стол Wayland, а здесь X11. Чтобы играть в них, выберите сеанс Wayland при входе в систему."
+
+#: src/android.rs:567
+msgid "Android games need {list}, which this computer doesn't have."
+msgstr "Играм для Android нужно то, чего нет на этом компьютере: {list}."
+
+#: src/android.rs:566
+msgid "Android games need {list}, which this computer doesn't have. Install it with: {command}"
+msgstr "Играм для Android нужно то, чего нет на этом компьютере: {list}. Установите это командой: {command}"
+
+#: src/ui/android.rs:146
+msgid "Android games run on a small Android of their own, made for Pogue. You only ever see the game: Android starts and stops with it. Pogue has to download it once."
+msgstr "Игры для Android работают в отдельной небольшой системе Android, созданной для Pogue. Вы видите только саму игру: Android запускается и завершается вместе с ней. Pogue нужно скачать её один раз."
+
+#: src/settings.rs:358
+msgid "Android games set up in Pogue"
+msgstr "Игры для Android, установленные в Pogue"
+
+#: src/ui/android.rs:234
+msgid "Block internet"
+msgstr "Запретить доступ в интернет"
+
+#: src/ui/mod.rs:1630
+msgid "Choose an Android game"
+msgstr "Выберите игру для Android"
+
+#: src/ui/android.rs:184
+msgid "Continue"
+msgstr "Продолжить"
+
+#: src/ui/android.rs:160
+msgid "Download and install"
+msgstr "Скачать и установить"
+
+#: src/ui/android.rs:152
+msgid "Download: about {size}. On the disk: about {disk}."
+msgstr "Загрузка: около {size}. На диске: около {disk}."
+
+#: src/android.rs:369
+msgid "Downloading ({size})"
+msgstr "Загрузка ({size})"
+
+#: src/ui/android.rs:150
+msgid "Everything it needs is on this computer already: there's nothing to download."
+msgstr "Всё необходимое уже есть на этом компьютере: скачивать ничего не нужно."
+
+#: src/ui/android.rs:157
+msgid "For games that show web pages, such as news, help or signing in. Most don't need it, and you can add it later in a game's Options."
+msgstr "Для игр, которые показывают веб-страницы: новости, справку или вход в учётную запись. Большинству это не нужно, и добавить это можно позже в параметрах игры."
+
+#: src/ui/android.rs:245
+msgid "For games that show web pages, such as news, help or signing in: a download of about {size}, for every Android game"
+msgstr "Для игр, которые показывают веб-страницы (новости, справку или вход в учётную запись): загрузка около {size}, сразу для всех игр Android"
+
+#: src/ui/android.rs:163
+msgid "Getting ready for Android games"
+msgstr "Подготовка к играм для Android"
+
+#: src/android.rs:575
+msgid "Give your account spare user numbers, which keep Android games apart from your own files."
+msgstr "Выделить вашей учётной записи запасные номера пользователей, которые отделяют игры для Android от ваших файлов."
+
+#: src/ui/android.rs:76
+msgid "Installing {n} Android game"
+msgid_plural "Installing {n} Android games"
+msgstr[0] "Установка {n} игры для Android"
+msgstr[1] "Установка {n} игр для Android"
+msgstr[2] "Установка {n} игр для Android"
+
+#: src/android.rs:577
+msgid "Let Android games use the graphics card."
+msgstr "Разрешить играм для Android использовать видеокарту."
+
+#: src/android.rs:576
+msgid "Let the program that runs Android games keep them in a space of their own."
+msgstr "Разрешить программе, которая запускает игры для Android, держать их в отдельном пространстве."
+
+#: src/android.rs:343
+msgid "Looking for what to download"
+msgstr "Поиск того, что нужно скачать"
+
+#: src/ui/android.rs:172
+msgid "One more step for Android games"
+msgstr "Ещё один шаг для игр Android"
+
+#: src/android.rs:950
+msgid "Pogue couldn't reach the Wayland desktop to show it on"
+msgstr "Pogue не удалось подключиться к рабочему столу Wayland, чтобы показать на нём игру"
+
+#: src/android.rs:742
+msgid "Pogue is adding, removing or updating Android games: wait until that is done"
+msgstr "Pogue добавляет, удаляет или обновляет игры для Android: дождитесь завершения"
+
+#: src/ui/android.rs:160
+msgid "Set it up and install"
+msgstr "Подготовить и установить"
+
+#: src/ui/android.rs:187
+msgid "Setting up this computer for Android games"
+msgstr "Подготовка этого компьютера к играм для Android"
+
+#: src/ui/android.rs:199
+msgid "The game and its saves are deleted from this computer. This can't be undone."
+msgstr "Игра и её сохранения будут удалены с этого компьютера. Отменить это нельзя."
+
+#: src/ui/android.rs:235
+msgid "The game starts without any network: no ads, no online play and nothing sent. For a running game, it counts from its next start."
+msgstr "Игра запускается совсем без сети: ни рекламы, ни игры онлайн, ни отправки данных. Если игра уже запущена, это подействует при следующем запуске."
+
+#: src/android.rs:596
+msgid "This computer is set up for Android games"
+msgstr "Этот компьютер готов к играм для Android"
+
+#: src/ui/android.rs:181
+msgid "This is done once. Your desktop asks for your password next; Pogue never sees it."
+msgstr "Это делается один раз. Сейчас рабочий стол запросит ваш пароль; Pogue его не видит."
+
+#: src/android.rs:574
+msgid "Turn on the part of Linux that Android programs talk to each other with (binder)."
+msgstr "Включить часть Linux, через которую программы Android общаются друг с другом (binder)."
+
+#: src/android.rs:410
+#: src/android.rs:420
+msgid "Unpacking"
+msgstr "Распаковка"
+
+#: src/ui/android.rs:95
+msgid "Updating what Android games run on"
+msgstr "Обновление среды для игр Android"
+
+#: src/android.rs:584
+msgid "Waiting for your password"
+msgstr "Ожидание вашего пароля"
+
+#: src/android.rs:769
+msgid "Waiting for {title} to close"
+msgstr "Ожидание закрытия {title}"
+
+#: src/ui/android.rs:156
+msgid "Web pages too (about {size} more)"
+msgstr "И веб-страницы тоже (ещё около {size})"
+
+#: src/android.rs:446
+msgid "What Android games run on is up to date"
+msgstr "Среда для игр Android обновлена до последней версии"
+
+#: src/ui/android.rs:173
+msgid "Your computer needs one change that only an administrator can make:"
+msgid_plural "Your computer needs {n} changes that only an administrator can make:"
+msgstr[0] "Вашему компьютеру нужно {n} изменение, которое может внести только администратор:"
+msgstr[1] "Вашему компьютеру нужны {n} изменения, которые может внести только администратор:"
+msgstr[2] "Вашему компьютеру нужно {n} изменений, которые может внести только администратор:"
+
+#: src/ui/android.rs:138
+msgid "Your first Android game"
+msgstr "Ваша первая игра для Android"
+
+#: src/android.rs:620
+msgid "a newer version is installed: uninstall it first (its saves go too)"
+msgstr "установлена более новая версия: сначала удалите её (вместе с сохранениями)"
+
+#: src/ui/android.rs:144
+msgid "and {n} more"
+msgid_plural "and {n} more"
+msgstr[0] "и ещё {n}"
+msgstr[1] "и ещё {n}"
+msgstr[2] "и ещё {n}"
+
+#: src/android.rs:228
+msgid "cancelled: what was downloaded is kept, and carries on from there next time"
+msgstr "отменено: скачанное сохранено, и в следующий раз загрузка продолжится с этого места"
+
+#: src/android.rs:279
+msgid "couldn't download {name}: {why}"
+msgstr "не удалось скачать {name}: {why}"
+
+#: src/android.rs:351
+msgid "couldn't get the list of downloads: {e}"
+msgstr "не удалось получить список загрузок: {e}"
+
+#: src/android.rs:464
+#: src/android.rs:484
+msgid "couldn't unpack {file}: {e}"
+msgstr "не удалось распаковать {file}: {e}"
+
+#: src/android.rs:632
+msgid "it gave no reason"
+msgstr "причина не указана"
+
+#: src/android.rs:622
+msgid "it isn't made for this kind of processor"
+msgstr "она не рассчитана на такой процессор"
+
+#: src/android.rs:624
+msgid "it needs a newer Android than Android 13"
+msgstr "ей нужна версия Android новее, чем Android 13"
+
+#: src/android.rs:243
+msgid "nowhere to download it from"
+msgstr "неоткуда скачать"
+
+#: src/android.rs:738
+msgid "only one Android game can run at a time: close {title} first"
+msgstr "одновременно может работать только одна игра для Android: сначала закройте {title}"
+
+#: src/android.rs:594
+msgid "the computer couldn't be set up for Android games ({left}): see Output"
+msgstr "не удалось подготовить компьютер к играм для Android ({left}): см. «Вывод»"
+
+#: src/android.rs:590
+msgid "the computer wasn't allowed to be set up for Android games"
+msgstr "подготовка компьютера к играм для Android не была разрешена"
+
+#: src/android.rs:630
+msgid "the file is damaged, or isn't an Android game"
+msgstr "файл повреждён или это не игра для Android"
+
+#: src/android.rs:142
+msgid "the list of downloads has no {name} for this Pogue"
+msgstr "в списке загрузок нет {name} для этой версии Pogue"
+
+#: src/android.rs:618
+msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
+msgstr "установленная версия подписана кем-то другим: сначала удалите её (вместе с сохранениями)"
+
+#: src/android.rs:345
+msgid "there isn't enough room in {folder}: Android games need {size} free to set up"
+msgstr "недостаточно места в {folder}: для подготовки к играм Android нужно {size} свободного места"
+
+#: src/android.rs:628
+msgid "there isn't enough room on the disk"
+msgstr "недостаточно места на диске"
+
+#: src/android.rs:947
+msgid "this computer has to be set up for Android games first: open Pogue and start it from there"
+msgstr "сначала нужно подготовить этот компьютер к играм для Android: откройте Pogue и запустите игру оттуда"
+
+#: src/android.rs:626
+msgid "this file is only a part of the game: use its .xapk, .apks or .apkm"
+msgstr "этот файл — только часть игры: используйте её .xapk, .apks или .apkm"
+
+#: src/android.rs:870
+msgid "{titles} is installed."
+msgid_plural "{titles} are installed."
+msgstr[0] "Установлено: {titles}."
+msgstr[1] "Установлено: {titles}."
+msgstr[2] "Установлено: {titles}."
+
+#: src/ui/android.rs:124
+msgid "{title} can't start: {why}."
+msgstr "Не удаётся запустить {title}: {why}."
+
+#: src/android.rs:262
+msgid "{url}: not the right file (its SHA-256 doesn't match)"
+msgstr "{url}: не тот файл (его SHA-256 не совпадает)"

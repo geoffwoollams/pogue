@@ -1,5 +1,6 @@
 //! The library window.
 mod activity;
+mod android;
 mod bundle;
 pub(crate) mod fonts;
 mod backdrop;
@@ -48,6 +49,7 @@ pub fn icon_data() -> egui::IconData {
 pub fn run(files: Vec<PathBuf>, select: Option<String>, fresh: bool) -> eframe::Result<()> {
     // markers left by games whose --run process is gone (a crash, a reboot) would show them as running
     play::clear_stale_markers();
+    std::thread::spawn(crate::android::stop_leftover);
     let settings = Settings::load();
     let size = settings.window_size.filter(|s| s[0] >= 760.0 && s[1] >= 480.0 && s[0] <= 10000.0 && s[1] <= 10000.0).unwrap_or([1200.0, 780.0]);
     let mut viewport = egui::ViewportBuilder::default();
@@ -132,6 +134,8 @@ pub enum BannerAction {
     SubmitReport(Box<App>, PathBuf),
     /// Bring the runners installed up to this release.
     UpdateRuntime(Release),
+    /// Bring what Android games run on up to date.
+    UpdateAndroid,
     RetryChecks,
     OpenFolder(PathBuf),
     /// A job's output, in a window of its own.
@@ -174,6 +178,8 @@ pub enum Pick {
     Package,
     Folder,
     Iso,
+    /// An Android game (or several).
+    Android,
     AddVersionFile,
     AddVersionFolder,
     FrameworkFile(String),
@@ -235,6 +241,8 @@ pub struct CheckResult {
 struct Checks {
     runtime: Option<Result<Release, String>>,
     gui: Option<Result<Option<Release>, String>>,
+    /// Something newer for Android games is out (looked for once they are used).
+    android: bool,
 }
 
 pub struct Gui {
@@ -304,6 +312,7 @@ pub struct Gui {
     dialog: Option<Dialog>,
     /// Questions waiting for the one open to close (several things dropped at once): asked one after another.
     asks: std::collections::VecDeque<Dialog>,
+    android: android::AndroidUi,
     banners: Vec<Banner>,
     /// The job whose output is shown in a window.
     output_job: Option<usize>,
@@ -503,6 +512,7 @@ impl Gui {
             last_poll: Instant::now() - Duration::from_secs(10),
             dialog: None,
             asks: Default::default(),
+            android: Default::default(),
             banners: Vec::new(),
             output_job: None,
             noticed_jobs: HashSet::new(),
@@ -817,6 +827,10 @@ impl Gui {
                 checks.lock().unwrap().runtime = Some(r);
                 wake();
             }
+            if crate::android::installed() && crate::android::outdated().unwrap_or(false) {
+                checks.lock().unwrap().android = true;
+                wake();
+            }
             if gui {
                 let r = selfinstall::check_update();
                 checks.lock().unwrap().gui = Some(r);
@@ -830,6 +844,12 @@ impl Gui {
             let c = self.checks.lock().unwrap();
             (if self.checks_handled.0 { None } else { c.runtime.clone() }, if self.checks_handled.1 { None } else { c.gui.clone() })
         };
+        let android = std::mem::take(&mut self.checks.lock().unwrap().android);
+        if android && self.settings.auto_update_runtime {
+            self.android_update();
+        } else if android {
+            self.banner_with(Level::Info, t!("An update for what Android games run on is available."), vec![(t!("Update").into(), BannerAction::UpdateAndroid)]);
+        }
         let asked = self.asked_check.is_some();
         if let Some(r) = rt_result {
             self.checks_handled.0 = true;
@@ -1128,7 +1148,7 @@ impl Gui {
             .flat_map(|a| a.source_prefix().into_iter().chain(a.own_prefix.then(|| a.prefix.clone())))
             .map(|p| std::fs::canonicalize(&p).unwrap_or(p)).collect();
         let dup = |a: &App| {
-            a.other_source() != Some(crate::others::Source::Windows)
+            !a.other.as_ref().is_some_and(|g| g.is_own())
                 && a.other.as_ref().and_then(|g| g.prefix.clone()).map(|p| uwp_prefixes.contains(&std::fs::canonicalize(&p).unwrap_or(p))).unwrap_or(false)
         };
         let mut all: Vec<App> = self.uwp_apps.clone();
@@ -1308,6 +1328,7 @@ impl Gui {
                 }
             }
         }
+        self.android_poll();
         if let Some(id) = self.bg_runtime_job {
             if !self.jobs.list.iter().any(|j| j.id == id && matches!(j.state, JobState::Queued | JobState::Running)) {
                 self.bg_runtime_job = None;
@@ -1583,6 +1604,9 @@ impl Gui {
         if self.is_running(a) {
             return;
         }
+        if a.other_source() == Some(crate::others::Source::Android) && !self.android_can_play(a) {
+            return;
+        }
         let fullscreen = self.fullscreen && self.settings.fullscreen_games;
         match play::start(a, fullscreen) {
             Ok(()) => {
@@ -1602,6 +1626,8 @@ impl Gui {
                 Pick::Package | Pick::AddVersionFile => packages(rfd::FileDialog::new().set_directory(&home)).set_title(t!("Choose a package file")).pick_file(),
                 Pick::FrameworkFile(_) => rfd::FileDialog::new().add_filter(t!("Framework packages and DLLs"), &["appx", "msix", "dll"])
                     .set_title(t!("Choose a framework package or mrt100.dll")).set_directory(&home).pick_file(),
+                Pick::Android => rfd::FileDialog::new().add_filter(t!("Android games"), &["apk", "APK", "xapk", "XAPK", "apks", "APKS", "apkm", "APKM"])
+                    .set_title(t!("Choose an Android game")).set_directory(&home).pick_file(),
                 Pick::Iso => rfd::FileDialog::new().add_filter(t!("Disc images"), DISC_EXTENSIONS).set_title(t!("Choose a disc image")).set_directory(&home).pick_file(),
                 Pick::Folder | Pick::AddVersionFolder => rfd::FileDialog::new().set_title(t!("Choose the folder with AppxManifest.xml")).set_directory(&home).pick_folder(),
                 Pick::FrameworkFolder(_) => rfd::FileDialog::new().set_title(t!("Choose a folder of framework packages")).set_directory(&home).pick_folder(),
@@ -1660,7 +1686,7 @@ impl Gui {
 
     fn picked(&mut self, pick: Pick, path: PathBuf) {
         match pick {
-            Pick::Package | Pick::Folder | Pick::Iso => self.open_path(path),
+            Pick::Package | Pick::Folder | Pick::Iso | Pick::Android => self.open_path(path),
             Pick::OsFolder | Pick::OsFile => {
                 let found = (path.is_dir() && crate::guestos::detect_folder(&path).is_some())
                     || (crate::guestos::maybe_disk_image(&path) && crate::guestos::detect_image(&path).is_some())
@@ -1784,6 +1810,10 @@ impl Gui {
             self.open_bundle(p);
             return;
         }
+        if p.is_file() && crate::android::is_game_file(&p) {
+            self.add_android(vec![p]);
+            return;
+        }
         // a whole Windows installation: a hard disk image of Windows 3.x, 95, 98 or ME, or Windows 3.x's C: folder
         if crate::guestos::maybe_disk_image(&p) {
             if let Some(found) = crate::guestos::detect_image(&p) {
@@ -1828,7 +1858,7 @@ impl Gui {
         let (path, is_file, info) = if p.is_file() {
             if !install::is_package_file(&p) && !install::is_encrypted_package(&p) {
                 self.banner(Level::Warning, t!("{name} isn't something Pogue installs: drop a package file (.appx, .msix, \
-                                                     .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg).", name));
+                                                     .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg).", name));
                 return;
             }
             let info = install::inspect_package_file(&p);
@@ -2204,6 +2234,11 @@ impl Gui {
             paths.into_iter().for_each(|p| self.open_path(p));
             return;
         }
+        // Android games are installed in one go
+        let (android, paths): (Vec<PathBuf>, Vec<PathBuf>) = paths.into_iter().partition(|p| p.is_file() && crate::android::is_game_file(p));
+        if !android.is_empty() {
+            self.add_android(android);
+        }
         let mut rows = Vec::new();
         let mut rest = Vec::new();
         for p in paths {
@@ -2248,6 +2283,8 @@ impl eframe::App for Gui {
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        // Android isn't left running for an install Pogue is closed in the middle of
+        crate::android::stop_unfinished();
         // a test's screenshot leaves the player's window size alone
         if std::env::var_os("POGUE_TEST_SCREENSHOT").is_some() {
             return;
@@ -2362,7 +2399,7 @@ impl eframe::App for Gui {
             let screen = ctx.screen_rect();
             let p = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("drop")));
             p.rect_filled(screen, 0.0, egui::Color32::from_black_alpha(170));
-            p.text(screen.center(), egui::Align2::CENTER_CENTER, t!("Drop a package, a Windows, Windows 3.x or DOS game or installer, a folder or a disc image to add it"),
+            p.text(screen.center(), egui::Align2::CENTER_CENTER, t!("Drop a package, a Windows, Windows 3.x, DOS or Android game or installer, a folder or a disc image to add it"),
                    egui::FontId::new(22.0, fonts::title_family()), egui::Color32::WHITE);
         }
         ctx.request_repaint_after(Duration::from_millis(if self.jobs.busy() || !self.starting.is_empty() { 250 } else { 1000 }));
@@ -2520,6 +2557,11 @@ impl Gui {
                             }
                             if ui.button(t!("A Windows game: its program (.exe)…")).clicked() {
                                 self.pick(Pick::WinProgram);
+                                ui.close_menu();
+                            }
+                            ui.separator();
+                            if ui.button(t!("An Android game (.apk, .xapk, .apks, .apkm)…")).clicked() {
+                                self.pick(Pick::Android);
                                 ui.close_menu();
                             }
                             ui.separator();
@@ -2808,6 +2850,7 @@ impl Gui {
                     let kinds = runtime::outdated(&self.settings, &rel);
                     self.update_runners_in_background(rel, kinds)
                 }
+                BannerAction::UpdateAndroid => self.android_update(),
                 BannerAction::RetryChecks => self.start_checks(),
                 BannerAction::ShowOutput(id) => self.output_job = Some(id),
                 BannerAction::CancelJob(id) => self.jobs.cancel(id),

@@ -1161,9 +1161,9 @@ msgstr "wine-{tag} ランナー（{kind}）をダウンロードしています"
 msgid "Downloading {name}"
 msgstr "{name} をダウンロードしています"
 
-#: src/ui/mod.rs:2275
-msgid "Drop a package, a Windows, Windows 3.x or DOS game or installer, a folder or a disc image to add it"
-msgstr "パッケージ、Windows／Windows 3.x／DOS のゲームやインストーラー、フォルダー、ディスクイメージをドロップして追加"
+#: src/ui/mod.rs:2402
+msgid "Drop a package, a Windows, Windows 3.x, DOS or Android game or installer, a folder or a disc image to add it"
+msgstr "パッケージ、Windows／Windows 3.x／DOS／Android のゲームやインストーラー、フォルダー、ディスクイメージをドロップして追加"
 
 #: src/ui/bundle.rs:66
 msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
@@ -4544,8 +4544,8 @@ msgid "Y (triangle)"
 msgstr "Y（△）"
 
 #: src/ui/library.rs:204
-msgid "You can also drop a package file, a Windows installer or program, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
-msgstr "パッケージファイル、Windows のインストーラーやプログラム、フォルダー、ディスクイメージ（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）をこのウィンドウにドロップすることもできます。"
+msgid "You can also drop a package file, a Windows installer or program, an Android game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "パッケージファイル、Windows のインストーラーやプログラム、Android ゲーム、フォルダー、ディスクイメージ（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）をこのウィンドウにドロップすることもできます。"
 
 #: src/ui/welcome.rs:131
 msgid "You can change these later in Settings."
@@ -5882,9 +5882,9 @@ msgstr "{name} をセットアップしました"
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr "{name} は DOS のファイル名（8.3 形式）ではありません"
 
-#: src/ui/mod.rs:1755
-msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-msgstr "{name} は Pogue でインストールできるものではありません。パッケージファイル（.appx、.msix、.appxbundle、.msixbundle、Windows Phone の .xap）、Windows のインストーラーやプログラム（.exe、.msi）、Windows 3.x や DOS のゲーム（.exe、.com）、ゲームのフォルダー、.pogue バンドル、ディスクイメージ（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）をドロップしてください。"
+#: src/ui/mod.rs:1860
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "{name} は Pogue でインストールできるものではありません。パッケージファイル（.appx、.msix、.appxbundle、.msixbundle、Windows Phone の .xap）、Windows のインストーラーやプログラム（.exe、.msi）、Windows 3.x や DOS のゲーム（.exe、.com）、Android ゲーム（.apk、.xapk、.apks、.apkm）、ゲームのフォルダー、.pogue バンドル、ディスクイメージ（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）をドロップしてください。"
 
 #: src/uwp.rs:421
 msgid "{name} needs the framework package {n} (version {v} or later), which isn't imported: copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it"
@@ -6578,3 +6578,293 @@ msgstr "wine-pogue のオフライン Steam ではなく本物の Steam を使�
 
 msgid "wine-pogue gives games that use Steam their own offline Steam, so they run without the Steam client (it never contacts Steam). Tick this to turn that off, when the game is run through a real Steam client."
 msgstr "wine-pogue は Steam を使うゲームに専用のオフライン Steam を用意し、Steam クライアントなしで動作させます(Steam には一切接続しません)。ゲームを本物の Steam クライアント経由で実行するときは、これをオンにして無効にします。"
+
+#: src/ui/android.rs:244
+msgid "Add support for web pages…"
+msgstr "Web ページのサポートを追加…"
+
+#: src/ui/android.rs:246
+msgid "Adding web pages to Android games"
+msgstr "Android ゲームに Web ページのサポートを追加しています"
+
+#: src/ui/mod.rs:2563
+msgid "An Android game (.apk, .xapk, .apks, .apkm)…"
+msgstr "Android ゲーム（.apk、.xapk、.apks、.apkm）…"
+
+#: src/ui/mod.rs:851
+msgid "An update for what Android games run on is available."
+msgstr "Android ゲームの実行環境の更新があります。"
+
+#: src/settings.rs:358
+msgid "Android"
+msgstr "Android"
+
+#: src/others.rs:38
+msgid "Android game"
+msgstr "Android ゲーム"
+
+#: src/ui/mod.rs:1629
+msgid "Android games"
+msgstr "Android ゲーム"
+
+#: src/android.rs:445
+msgid "Android games are ready to be added"
+msgstr "Android ゲームを追加できるようになりました"
+
+#: src/android.rs:445
+msgid "Android games can show web pages now"
+msgstr "Android ゲームで Web ページを表示できるようになりました"
+
+#: src/ui/android.rs:69
+msgid "Android games can't run: {e}"
+msgstr "Android ゲームを実行できません：{e}"
+
+#: src/android.rs:558
+msgid "Android games need a Wayland desktop, and this one is X11. Choose a Wayland session when you log in to play them."
+msgstr "Android ゲームには Wayland デスクトップが必要ですが、現在は X11 です。プレイするには、ログイン時に Wayland セッションを選んでください。"
+
+#: src/android.rs:567
+msgid "Android games need {list}, which this computer doesn't have."
+msgstr "Android ゲームには {list} が必要ですが、このコンピューターにはありません。"
+
+#: src/android.rs:566
+msgid "Android games need {list}, which this computer doesn't have. Install it with: {command}"
+msgstr "Android ゲームには {list} が必要ですが、このコンピューターにはありません。次のコマンドでインストールしてください：{command}"
+
+#: src/ui/android.rs:146
+msgid "Android games run on a small Android of their own, made for Pogue. You only ever see the game: Android starts and stops with it. Pogue has to download it once."
+msgstr "Android ゲームは、Pogue 用に作られた専用の小さな Android の上で動きます。表示されるのはゲームだけで、Android はゲームと一緒に起動し、一緒に終了します。Pogue が一度だけダウンロードする必要があります。"
+
+#: src/settings.rs:358
+msgid "Android games set up in Pogue"
+msgstr "Pogue で設定した Android ゲーム"
+
+#: src/ui/android.rs:234
+msgid "Block internet"
+msgstr "インターネットをブロック"
+
+#: src/ui/mod.rs:1630
+msgid "Choose an Android game"
+msgstr "Android ゲームを選択"
+
+#: src/ui/android.rs:184
+msgid "Continue"
+msgstr "続ける"
+
+#: src/ui/android.rs:160
+msgid "Download and install"
+msgstr "ダウンロードしてインストール"
+
+#: src/ui/android.rs:152
+msgid "Download: about {size}. On the disk: about {disk}."
+msgstr "ダウンロード：約 {size}。ディスク使用量：約 {disk}。"
+
+#: src/android.rs:369
+msgid "Downloading ({size})"
+msgstr "ダウンロードしています（{size}）"
+
+#: src/ui/android.rs:150
+msgid "Everything it needs is on this computer already: there's nothing to download."
+msgstr "必要なものはすべてこのコンピューターにあります。ダウンロードするものはありません。"
+
+#: src/ui/android.rs:157
+msgid "For games that show web pages, such as news, help or signing in. Most don't need it, and you can add it later in a game's Options."
+msgstr "ニュース、ヘルプ、サインインなどの Web ページを表示するゲーム向けです。ほとんどのゲームには不要で、後からゲームのオプションで追加できます。"
+
+#: src/ui/android.rs:245
+msgid "For games that show web pages, such as news, help or signing in: a download of about {size}, for every Android game"
+msgstr "ニュース、ヘルプ、サインインなどの Web ページを表示するゲーム向け：約 {size} のダウンロードで、すべての Android ゲームに使われます"
+
+#: src/ui/android.rs:163
+msgid "Getting ready for Android games"
+msgstr "Android ゲームの準備をしています"
+
+#: src/android.rs:575
+msgid "Give your account spare user numbers, which keep Android games apart from your own files."
+msgstr "アカウントに予備のユーザー番号を割り当て、Android ゲームを自分のファイルから切り離します。"
+
+#: src/ui/android.rs:76
+msgid "Installing {n} Android game"
+msgid_plural "Installing {n} Android games"
+msgstr[0] "Android ゲーム {n} 本をインストールしています"
+
+#: src/android.rs:577
+msgid "Let Android games use the graphics card."
+msgstr "Android ゲームがグラフィックカードを使えるようにします。"
+
+#: src/android.rs:576
+msgid "Let the program that runs Android games keep them in a space of their own."
+msgstr "Android ゲームを動かすプログラムが、ゲームを専用の領域に分けておけるようにします。"
+
+#: src/android.rs:343
+msgid "Looking for what to download"
+msgstr "ダウンロードするものを確認しています"
+
+#: src/ui/android.rs:172
+msgid "One more step for Android games"
+msgstr "Android ゲームまであと一歩"
+
+#: src/android.rs:950
+msgid "Pogue couldn't reach the Wayland desktop to show it on"
+msgstr "ゲームを表示する Wayland デスクトップに接続できませんでした"
+
+#: src/android.rs:742
+msgid "Pogue is adding, removing or updating Android games: wait until that is done"
+msgstr "Pogue が Android ゲームを追加、削除、または更新しています。終わるまでお待ちください"
+
+#: src/ui/android.rs:160
+msgid "Set it up and install"
+msgstr "設定してインストール"
+
+#: src/ui/android.rs:187
+msgid "Setting up this computer for Android games"
+msgstr "このコンピューターを Android ゲーム用に設定しています"
+
+#: src/ui/android.rs:199
+msgid "The game and its saves are deleted from this computer. This can't be undone."
+msgstr "ゲームとそのセーブデータがこのコンピューターから削除されます。元に戻すことはできません。"
+
+#: src/ui/android.rs:235
+msgid "The game starts without any network: no ads, no online play and nothing sent. For a running game, it counts from its next start."
+msgstr "ゲームはネットワークなしで起動します。広告もオンラインプレイもなく、何も送信されません。実行中のゲームには、次の起動から反映されます。"
+
+#: src/android.rs:596
+msgid "This computer is set up for Android games"
+msgstr "このコンピューターは Android ゲーム用に設定されています"
+
+#: src/ui/android.rs:181
+msgid "This is done once. Your desktop asks for your password next; Pogue never sees it."
+msgstr "この作業は一度だけです。次にデスクトップがパスワードを尋ねますが、Pogue がそれを見ることはありません。"
+
+#: src/android.rs:574
+msgid "Turn on the part of Linux that Android programs talk to each other with (binder)."
+msgstr "Android のプログラムどうしが通信に使う Linux の機能（binder）を有効にします。"
+
+#: src/android.rs:410
+#: src/android.rs:420
+msgid "Unpacking"
+msgstr "展開しています"
+
+#: src/ui/android.rs:95
+msgid "Updating what Android games run on"
+msgstr "Android ゲームの実行環境を更新しています"
+
+#: src/android.rs:584
+msgid "Waiting for your password"
+msgstr "パスワードの入力を待っています"
+
+#: src/android.rs:769
+msgid "Waiting for {title} to close"
+msgstr "{title} の終了を待っています"
+
+#: src/ui/android.rs:156
+msgid "Web pages too (about {size} more)"
+msgstr "Web ページも（さらに約 {size}）"
+
+#: src/android.rs:446
+msgid "What Android games run on is up to date"
+msgstr "Android ゲームの実行環境は最新です"
+
+#: src/ui/android.rs:173
+msgid "Your computer needs one change that only an administrator can make:"
+msgid_plural "Your computer needs {n} changes that only an administrator can make:"
+msgstr[0] "管理者だけができる変更が {n} 件、このコンピューターに必要です："
+
+#: src/ui/android.rs:138
+msgid "Your first Android game"
+msgstr "はじめての Android ゲーム"
+
+#: src/android.rs:620
+msgid "a newer version is installed: uninstall it first (its saves go too)"
+msgstr "より新しいバージョンがインストールされています。先にアンインストールしてください（セーブデータも消えます）"
+
+#: src/ui/android.rs:144
+msgid "and {n} more"
+msgid_plural "and {n} more"
+msgstr[0] "ほか {n} 件"
+
+#: src/android.rs:228
+msgid "cancelled: what was downloaded is kept, and carries on from there next time"
+msgstr "キャンセルしました。ダウンロード済みの分は残り、次回はそこから続きます"
+
+#: src/android.rs:279
+msgid "couldn't download {name}: {why}"
+msgstr "{name} をダウンロードできませんでした：{why}"
+
+#: src/android.rs:351
+msgid "couldn't get the list of downloads: {e}"
+msgstr "ダウンロードの一覧を取得できませんでした：{e}"
+
+#: src/android.rs:464
+#: src/android.rs:484
+msgid "couldn't unpack {file}: {e}"
+msgstr "{file} を展開できませんでした：{e}"
+
+#: src/android.rs:632
+msgid "it gave no reason"
+msgstr "理由は示されませんでした"
+
+#: src/android.rs:622
+msgid "it isn't made for this kind of processor"
+msgstr "この種類のプロセッサ向けに作られていません"
+
+#: src/android.rs:624
+msgid "it needs a newer Android than Android 13"
+msgstr "Android 13 より新しい Android が必要です"
+
+#: src/android.rs:243
+msgid "nowhere to download it from"
+msgstr "ダウンロード元がありません"
+
+#: src/android.rs:738
+msgid "only one Android game can run at a time: close {title} first"
+msgstr "Android ゲームは一度に 1 本しか実行できません。先に {title} を終了してください"
+
+#: src/android.rs:594
+msgid "the computer couldn't be set up for Android games ({left}): see Output"
+msgstr "このコンピューターを Android ゲーム用に設定できませんでした（{left}）：出力を参照"
+
+#: src/android.rs:590
+msgid "the computer wasn't allowed to be set up for Android games"
+msgstr "このコンピューターを Android ゲーム用に設定することが許可されませんでした"
+
+#: src/android.rs:630
+msgid "the file is damaged, or isn't an Android game"
+msgstr "ファイルが壊れているか、Android ゲームではありません"
+
+#: src/android.rs:142
+msgid "the list of downloads has no {name} for this Pogue"
+msgstr "ダウンロードの一覧に、この Pogue 用の {name} がありません"
+
+#: src/android.rs:618
+msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
+msgstr "インストール済みのバージョンは別の人が署名したものです。先にアンインストールしてください（セーブデータも消えます）"
+
+#: src/android.rs:345
+msgid "there isn't enough room in {folder}: Android games need {size} free to set up"
+msgstr "{folder} の空き容量が足りません。Android ゲームの設定には {size} の空きが必要です"
+
+#: src/android.rs:628
+msgid "there isn't enough room on the disk"
+msgstr "ディスクの空き容量が足りません"
+
+#: src/android.rs:947
+msgid "this computer has to be set up for Android games first: open Pogue and start it from there"
+msgstr "先にこのコンピューターを Android ゲーム用に設定する必要があります。Pogue を開き、そこからゲームを起動してください"
+
+#: src/android.rs:626
+msgid "this file is only a part of the game: use its .xapk, .apks or .apkm"
+msgstr "このファイルはゲームの一部だけです。.xapk、.apks、.apkm のいずれかを使ってください"
+
+#: src/android.rs:870
+msgid "{titles} is installed."
+msgid_plural "{titles} are installed."
+msgstr[0] "{titles} をインストールしました。"
+
+#: src/ui/android.rs:124
+msgid "{title} can't start: {why}."
+msgstr "{title} を起動できません：{why}。"
+
+#: src/android.rs:262
+msgid "{url}: not the right file (its SHA-256 doesn't match)"
+msgstr "{url}：正しいファイルではありません（SHA-256 が一致しません）"

@@ -1161,9 +1161,9 @@ msgstr "wine-{tag} 러너 다운로드 중({kind})"
 msgid "Downloading {name}"
 msgstr "{name} 다운로드 중"
 
-#: src/ui/mod.rs:2275
-msgid "Drop a package, a Windows, Windows 3.x or DOS game or installer, a folder or a disc image to add it"
-msgstr "패키지, Windows·Windows 3.x·DOS 게임이나 설치 프로그램, 폴더, 디스크 이미지를 끌어다 놓으면 추가됩니다"
+#: src/ui/mod.rs:2402
+msgid "Drop a package, a Windows, Windows 3.x, DOS or Android game or installer, a folder or a disc image to add it"
+msgstr "패키지, Windows·Windows 3.x·DOS·Android 게임이나 설치 프로그램, 폴더, 디스크 이미지를 끌어다 놓으면 추가됩니다"
 
 #: src/ui/bundle.rs:66
 msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
@@ -4544,8 +4544,8 @@ msgid "Y (triangle)"
 msgstr "Y (△)"
 
 #: src/ui/library.rs:204
-msgid "You can also drop a package file, a Windows installer or program, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
-msgstr "이 창에 패키지 파일, Windows 설치 프로그램이나 프로그램, 폴더, 디스크 이미지(.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)를 끌어다 놓아도 됩니다."
+msgid "You can also drop a package file, a Windows installer or program, an Android game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "이 창에 패키지 파일, Windows 설치 프로그램이나 프로그램, Android 게임, 폴더, 디스크 이미지(.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)를 끌어다 놓아도 됩니다."
 
 #: src/ui/welcome.rs:131
 msgid "You can change these later in Settings."
@@ -5882,9 +5882,9 @@ msgstr "{name}이(가) 설정되었습니다"
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr "{name}은(는) DOS 파일 이름(8.3)이 아닙니다"
 
-#: src/ui/mod.rs:1755
-msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-msgstr "{name}은(는) Pogue가 설치할 수 있는 항목이 아닙니다. 패키지 파일(.appx, .msix, .appxbundle, .msixbundle, Windows Phone .xap), Windows 설치 프로그램이나 프로그램(.exe, .msi), Windows 3.x나 DOS 게임(.exe, .com), 게임 폴더, .pogue 번들, 디스크 이미지(.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)를 끌어다 놓으세요."
+#: src/ui/mod.rs:1860
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "{name}은(는) Pogue가 설치할 수 있는 항목이 아닙니다. 패키지 파일(.appx, .msix, .appxbundle, .msixbundle, Windows Phone .xap), Windows 설치 프로그램이나 프로그램(.exe, .msi), Windows 3.x나 DOS 게임(.exe, .com), Android 게임(.apk, .xapk, .apks, .apkm), 게임 폴더, .pogue 번들, 디스크 이미지(.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)를 끌어다 놓으세요."
 
 #: src/uwp.rs:421
 msgid "{name} needs the framework package {n} (version {v} or later), which isn't imported: copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it"
@@ -6578,3 +6578,293 @@ msgstr "wine-pogue의 오프라인 Steam 대신 실제 Steam 사용"
 
 msgid "wine-pogue gives games that use Steam their own offline Steam, so they run without the Steam client (it never contacts Steam). Tick this to turn that off, when the game is run through a real Steam client."
 msgstr "wine-pogue는 Steam을 사용하는 게임에 자체 오프라인 Steam을 제공해 Steam 클라이언트 없이 실행되게 합니다(Steam에는 절대 접속하지 않습니다). 게임을 실제 Steam 클라이언트로 실행할 때는 이 항목을 선택해 끄세요."
+
+#: src/ui/android.rs:244
+msgid "Add support for web pages…"
+msgstr "웹 페이지 지원 추가…"
+
+#: src/ui/android.rs:246
+msgid "Adding web pages to Android games"
+msgstr "Android 게임에 웹 페이지 지원 추가 중"
+
+#: src/ui/mod.rs:2563
+msgid "An Android game (.apk, .xapk, .apks, .apkm)…"
+msgstr "Android 게임(.apk, .xapk, .apks, .apkm)…"
+
+#: src/ui/mod.rs:851
+msgid "An update for what Android games run on is available."
+msgstr "Android 게임 실행 환경의 업데이트가 있습니다."
+
+#: src/settings.rs:358
+msgid "Android"
+msgstr "Android"
+
+#: src/others.rs:38
+msgid "Android game"
+msgstr "Android 게임"
+
+#: src/ui/mod.rs:1629
+msgid "Android games"
+msgstr "Android 게임"
+
+#: src/android.rs:445
+msgid "Android games are ready to be added"
+msgstr "이제 Android 게임을 추가할 수 있습니다"
+
+#: src/android.rs:445
+msgid "Android games can show web pages now"
+msgstr "이제 Android 게임에서 웹 페이지를 표시할 수 있습니다"
+
+#: src/ui/android.rs:69
+msgid "Android games can't run: {e}"
+msgstr "Android 게임을 실행할 수 없습니다: {e}"
+
+#: src/android.rs:558
+msgid "Android games need a Wayland desktop, and this one is X11. Choose a Wayland session when you log in to play them."
+msgstr "Android 게임에는 Wayland 데스크톱이 필요한데, 지금은 X11입니다. 플레이하려면 로그인할 때 Wayland 세션을 선택하세요."
+
+#: src/android.rs:567
+msgid "Android games need {list}, which this computer doesn't have."
+msgstr "Android 게임에 필요한 {list}이(가) 이 컴퓨터에 없습니다."
+
+#: src/android.rs:566
+msgid "Android games need {list}, which this computer doesn't have. Install it with: {command}"
+msgstr "Android 게임에 필요한 {list}이(가) 이 컴퓨터에 없습니다. 다음 명령으로 설치하세요: {command}"
+
+#: src/ui/android.rs:146
+msgid "Android games run on a small Android of their own, made for Pogue. You only ever see the game: Android starts and stops with it. Pogue has to download it once."
+msgstr "Android 게임은 Pogue용으로 만든 작은 전용 Android에서 실행됩니다. 화면에는 게임만 보이며, Android는 게임과 함께 시작되고 함께 종료됩니다. Pogue가 한 번만 다운로드하면 됩니다."
+
+#: src/settings.rs:358
+msgid "Android games set up in Pogue"
+msgstr "Pogue에 설정된 Android 게임"
+
+#: src/ui/android.rs:234
+msgid "Block internet"
+msgstr "인터넷 차단"
+
+#: src/ui/mod.rs:1630
+msgid "Choose an Android game"
+msgstr "Android 게임 선택"
+
+#: src/ui/android.rs:184
+msgid "Continue"
+msgstr "계속"
+
+#: src/ui/android.rs:160
+msgid "Download and install"
+msgstr "다운로드하고 설치"
+
+#: src/ui/android.rs:152
+msgid "Download: about {size}. On the disk: about {disk}."
+msgstr "다운로드: 약 {size}. 디스크 사용량: 약 {disk}."
+
+#: src/android.rs:369
+msgid "Downloading ({size})"
+msgstr "다운로드 중({size})"
+
+#: src/ui/android.rs:150
+msgid "Everything it needs is on this computer already: there's nothing to download."
+msgstr "필요한 것이 모두 이 컴퓨터에 있어 다운로드할 것이 없습니다."
+
+#: src/ui/android.rs:157
+msgid "For games that show web pages, such as news, help or signing in. Most don't need it, and you can add it later in a game's Options."
+msgstr "뉴스, 도움말, 로그인 같은 웹 페이지를 표시하는 게임용입니다. 대부분의 게임에는 필요 없으며, 나중에 게임의 옵션에서 추가할 수 있습니다."
+
+#: src/ui/android.rs:245
+msgid "For games that show web pages, such as news, help or signing in: a download of about {size}, for every Android game"
+msgstr "뉴스, 도움말, 로그인 같은 웹 페이지를 표시하는 게임용: 약 {size}를 다운로드하며 모든 Android 게임에 적용됩니다"
+
+#: src/ui/android.rs:163
+msgid "Getting ready for Android games"
+msgstr "Android 게임 준비 중"
+
+#: src/android.rs:575
+msgid "Give your account spare user numbers, which keep Android games apart from your own files."
+msgstr "계정에 예비 사용자 번호를 부여하여 Android 게임을 내 파일과 분리합니다."
+
+#: src/ui/android.rs:76
+msgid "Installing {n} Android game"
+msgid_plural "Installing {n} Android games"
+msgstr[0] "Android 게임 {n}개 설치 중"
+
+#: src/android.rs:577
+msgid "Let Android games use the graphics card."
+msgstr "Android 게임이 그래픽 카드를 사용하도록 허용합니다."
+
+#: src/android.rs:576
+msgid "Let the program that runs Android games keep them in a space of their own."
+msgstr "Android 게임을 실행하는 프로그램이 게임을 별도 공간에 두도록 허용합니다."
+
+#: src/android.rs:343
+msgid "Looking for what to download"
+msgstr "다운로드할 항목 확인 중"
+
+#: src/ui/android.rs:172
+msgid "One more step for Android games"
+msgstr "Android 게임까지 한 단계 남았습니다"
+
+#: src/android.rs:950
+msgid "Pogue couldn't reach the Wayland desktop to show it on"
+msgstr "게임을 표시할 Wayland 데스크톱에 연결할 수 없습니다"
+
+#: src/android.rs:742
+msgid "Pogue is adding, removing or updating Android games: wait until that is done"
+msgstr "Pogue가 Android 게임을 추가, 제거 또는 업데이트하고 있습니다. 끝날 때까지 기다리세요"
+
+#: src/ui/android.rs:160
+msgid "Set it up and install"
+msgstr "설정하고 설치"
+
+#: src/ui/android.rs:187
+msgid "Setting up this computer for Android games"
+msgstr "이 컴퓨터를 Android 게임용으로 설정 중"
+
+#: src/ui/android.rs:199
+msgid "The game and its saves are deleted from this computer. This can't be undone."
+msgstr "게임과 저장 데이터가 이 컴퓨터에서 삭제됩니다. 되돌릴 수 없습니다."
+
+#: src/ui/android.rs:235
+msgid "The game starts without any network: no ads, no online play and nothing sent. For a running game, it counts from its next start."
+msgstr "게임이 네트워크 없이 시작됩니다. 광고도 온라인 플레이도 없고 아무것도 전송되지 않습니다. 실행 중인 게임에는 다음 시작부터 적용됩니다."
+
+#: src/android.rs:596
+msgid "This computer is set up for Android games"
+msgstr "이 컴퓨터는 Android 게임용으로 설정되었습니다"
+
+#: src/ui/android.rs:181
+msgid "This is done once. Your desktop asks for your password next; Pogue never sees it."
+msgstr "이 작업은 한 번만 합니다. 이어서 데스크톱이 암호를 묻습니다. Pogue는 암호를 볼 수 없습니다."
+
+#: src/android.rs:574
+msgid "Turn on the part of Linux that Android programs talk to each other with (binder)."
+msgstr "Android 프로그램이 서로 통신하는 데 쓰는 Linux 기능(binder)을 켭니다."
+
+#: src/android.rs:410
+#: src/android.rs:420
+msgid "Unpacking"
+msgstr "압축 푸는 중"
+
+#: src/ui/android.rs:95
+msgid "Updating what Android games run on"
+msgstr "Android 게임 실행 환경 업데이트 중"
+
+#: src/android.rs:584
+msgid "Waiting for your password"
+msgstr "암호 입력을 기다리는 중"
+
+#: src/android.rs:769
+msgid "Waiting for {title} to close"
+msgstr "{title}이(가) 닫히기를 기다리는 중"
+
+#: src/ui/android.rs:156
+msgid "Web pages too (about {size} more)"
+msgstr "웹 페이지도 추가(약 {size} 더)"
+
+#: src/android.rs:446
+msgid "What Android games run on is up to date"
+msgstr "Android 게임 실행 환경이 최신 상태입니다"
+
+#: src/ui/android.rs:173
+msgid "Your computer needs one change that only an administrator can make:"
+msgid_plural "Your computer needs {n} changes that only an administrator can make:"
+msgstr[0] "관리자만 할 수 있는 변경 {n}개가 이 컴퓨터에 필요합니다:"
+
+#: src/ui/android.rs:138
+msgid "Your first Android game"
+msgstr "첫 Android 게임"
+
+#: src/android.rs:620
+msgid "a newer version is installed: uninstall it first (its saves go too)"
+msgstr "더 새로운 버전이 설치되어 있습니다. 먼저 제거하세요(저장 데이터도 삭제됩니다)"
+
+#: src/ui/android.rs:144
+msgid "and {n} more"
+msgid_plural "and {n} more"
+msgstr[0] "외 {n}개"
+
+#: src/android.rs:228
+msgid "cancelled: what was downloaded is kept, and carries on from there next time"
+msgstr "취소됨: 다운로드한 내용은 보관되며 다음에 이어서 받습니다"
+
+#: src/android.rs:279
+msgid "couldn't download {name}: {why}"
+msgstr "{name}을(를) 다운로드할 수 없습니다: {why}"
+
+#: src/android.rs:351
+msgid "couldn't get the list of downloads: {e}"
+msgstr "다운로드 목록을 가져올 수 없습니다: {e}"
+
+#: src/android.rs:464
+#: src/android.rs:484
+msgid "couldn't unpack {file}: {e}"
+msgstr "{file}의 압축을 풀 수 없습니다: {e}"
+
+#: src/android.rs:632
+msgid "it gave no reason"
+msgstr "이유가 표시되지 않았습니다"
+
+#: src/android.rs:622
+msgid "it isn't made for this kind of processor"
+msgstr "이 종류의 프로세서용으로 만들어지지 않았습니다"
+
+#: src/android.rs:624
+msgid "it needs a newer Android than Android 13"
+msgstr "Android 13보다 새로운 Android가 필요합니다"
+
+#: src/android.rs:243
+msgid "nowhere to download it from"
+msgstr "다운로드할 곳이 없습니다"
+
+#: src/android.rs:738
+msgid "only one Android game can run at a time: close {title} first"
+msgstr "Android 게임은 한 번에 하나만 실행할 수 있습니다. 먼저 {title}을(를) 닫으세요"
+
+#: src/android.rs:594
+msgid "the computer couldn't be set up for Android games ({left}): see Output"
+msgstr "컴퓨터를 Android 게임용으로 설정할 수 없습니다({left}): 출력을 확인하세요"
+
+#: src/android.rs:590
+msgid "the computer wasn't allowed to be set up for Android games"
+msgstr "컴퓨터를 Android 게임용으로 설정하는 것이 허용되지 않았습니다"
+
+#: src/android.rs:630
+msgid "the file is damaged, or isn't an Android game"
+msgstr "파일이 손상되었거나 Android 게임이 아닙니다"
+
+#: src/android.rs:142
+msgid "the list of downloads has no {name} for this Pogue"
+msgstr "다운로드 목록에 이 Pogue용 {name}이(가) 없습니다"
+
+#: src/android.rs:618
+msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
+msgstr "설치된 버전은 다른 사람이 서명한 것입니다. 먼저 제거하세요(저장 데이터도 삭제됩니다)"
+
+#: src/android.rs:345
+msgid "there isn't enough room in {folder}: Android games need {size} free to set up"
+msgstr "{folder}에 공간이 부족합니다. Android 게임을 설정하려면 여유 공간 {size}가 필요합니다"
+
+#: src/android.rs:628
+msgid "there isn't enough room on the disk"
+msgstr "디스크 공간이 부족합니다"
+
+#: src/android.rs:947
+msgid "this computer has to be set up for Android games first: open Pogue and start it from there"
+msgstr "먼저 이 컴퓨터를 Android 게임용으로 설정해야 합니다. Pogue를 열고 거기서 게임을 시작하세요"
+
+#: src/android.rs:626
+msgid "this file is only a part of the game: use its .xapk, .apks or .apkm"
+msgstr "이 파일은 게임의 일부일 뿐입니다. .xapk, .apks 또는 .apkm 파일을 사용하세요"
+
+#: src/android.rs:870
+msgid "{titles} is installed."
+msgid_plural "{titles} are installed."
+msgstr[0] "{titles}이(가) 설치되었습니다."
+
+#: src/ui/android.rs:124
+msgid "{title} can't start: {why}."
+msgstr "{title}을(를) 시작할 수 없습니다: {why}."
+
+#: src/android.rs:262
+msgid "{url}: not the right file (its SHA-256 doesn't match)"
+msgstr "{url}: 올바른 파일이 아닙니다(SHA-256이 일치하지 않음)"

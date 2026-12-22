@@ -1168,9 +1168,9 @@ msgstr "Téléchargement du runner wine-{tag} ({kind})"
 msgid "Downloading {name}"
 msgstr "Téléchargement de {name}"
 
-#: src/ui/mod.rs:2275
-msgid "Drop a package, a Windows, Windows 3.x or DOS game or installer, a folder or a disc image to add it"
-msgstr "Déposez un paquet, un jeu ou un installateur Windows, Windows 3.x ou DOS, un dossier ou une image disque pour l'ajouter"
+#: src/ui/mod.rs:2402
+msgid "Drop a package, a Windows, Windows 3.x, DOS or Android game or installer, a folder or a disc image to add it"
+msgstr "Déposez un paquet, un jeu ou un installateur Windows, Windows 3.x, DOS ou Android, un dossier ou une image disque pour l'ajouter"
 
 #: src/ui/bundle.rs:66
 msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
@@ -4563,8 +4563,8 @@ msgid "Y (triangle)"
 msgstr "Y (triangle)"
 
 #: src/ui/library.rs:204
-msgid "You can also drop a package file, a Windows installer or program, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
-msgstr "Vous pouvez aussi déposer sur cette fenêtre un fichier de paquet, un installateur ou programme Windows, un dossier ou une image disque (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgid "You can also drop a package file, a Windows installer or program, an Android game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "Vous pouvez aussi déposer sur cette fenêtre un fichier de paquet, un installateur ou programme Windows, un jeu Android, un dossier ou une image disque (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
 
 #: src/ui/welcome.rs:131
 msgid "You can change these later in Settings."
@@ -5903,9 +5903,9 @@ msgstr "{name} est configuré"
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr "{name} n'est pas un nom de fichier DOS (8.3)"
 
-#: src/ui/mod.rs:1755
-msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-msgstr "{name} n'est pas quelque chose que Pogue installe : déposez un fichier de paquet (.appx, .msix, .appxbundle, .msixbundle, un .xap Windows Phone), un installateur ou programme Windows (.exe, .msi), un jeu Windows 3.x ou DOS (.exe, .com), le dossier d'un jeu, une archive .pogue ou une image disque (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+#: src/ui/mod.rs:1860
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "{name} n'est pas quelque chose que Pogue installe : déposez un fichier de paquet (.appx, .msix, .appxbundle, .msixbundle, un .xap Windows Phone), un installateur ou programme Windows (.exe, .msi), un jeu Windows 3.x ou DOS (.exe, .com), un jeu Android (.apk, .xapk, .apks, .apkm), le dossier d'un jeu, une archive .pogue ou une image disque (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
 
 #: src/uwp.rs:421
 msgid "{name} needs the framework package {n} (version {v} or later), which isn't imported: copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it"
@@ -6615,3 +6615,297 @@ msgstr "Utiliser le vrai Steam, pas le Steam hors ligne de wine-pogue"
 
 msgid "wine-pogue gives games that use Steam their own offline Steam, so they run without the Steam client (it never contacts Steam). Tick this to turn that off, when the game is run through a real Steam client."
 msgstr "wine-pogue donne aux jeux qui utilisent Steam leur propre Steam hors ligne, pour qu'ils fonctionnent sans le client Steam (il ne contacte jamais Steam). Cochez cette case pour le désactiver quand le jeu est lancé avec un vrai client Steam."
+
+#: src/ui/android.rs:244
+msgid "Add support for web pages…"
+msgstr "Ajouter la prise en charge des pages web…"
+
+#: src/ui/android.rs:246
+msgid "Adding web pages to Android games"
+msgstr "Ajout des pages web aux jeux Android"
+
+#: src/ui/mod.rs:2563
+msgid "An Android game (.apk, .xapk, .apks, .apkm)…"
+msgstr "Un jeu Android (.apk, .xapk, .apks, .apkm)…"
+
+#: src/ui/mod.rs:851
+msgid "An update for what Android games run on is available."
+msgstr "Une mise à jour de l'environnement des jeux Android est disponible."
+
+#: src/settings.rs:358
+msgid "Android"
+msgstr "Android"
+
+#: src/others.rs:38
+msgid "Android game"
+msgstr "Jeu Android"
+
+#: src/ui/mod.rs:1629
+msgid "Android games"
+msgstr "Jeux Android"
+
+#: src/android.rs:445
+msgid "Android games are ready to be added"
+msgstr "Vous pouvez maintenant ajouter des jeux Android"
+
+#: src/android.rs:445
+msgid "Android games can show web pages now"
+msgstr "Les jeux Android peuvent maintenant afficher des pages web"
+
+#: src/ui/android.rs:69
+msgid "Android games can't run: {e}"
+msgstr "Les jeux Android ne peuvent pas fonctionner : {e}"
+
+#: src/android.rs:558
+msgid "Android games need a Wayland desktop, and this one is X11. Choose a Wayland session when you log in to play them."
+msgstr "Les jeux Android ont besoin d'un bureau Wayland, et celui-ci est en X11. Choisissez une session Wayland à la connexion pour y jouer."
+
+#: src/android.rs:567
+msgid "Android games need {list}, which this computer doesn't have."
+msgstr "Les jeux Android ont besoin de {list}, absent de cet ordinateur."
+
+#: src/android.rs:566
+msgid "Android games need {list}, which this computer doesn't have. Install it with: {command}"
+msgstr "Les jeux Android ont besoin de {list}, absent de cet ordinateur. Installez-le avec : {command}"
+
+#: src/ui/android.rs:146
+msgid "Android games run on a small Android of their own, made for Pogue. You only ever see the game: Android starts and stops with it. Pogue has to download it once."
+msgstr "Les jeux Android tournent sur un petit Android à part, conçu pour Pogue. Vous ne voyez que le jeu : Android démarre et s'arrête avec lui. Pogue doit le télécharger une seule fois."
+
+#: src/settings.rs:358
+msgid "Android games set up in Pogue"
+msgstr "Jeux Android installés dans Pogue"
+
+#: src/ui/android.rs:234
+msgid "Block internet"
+msgstr "Bloquer Internet"
+
+#: src/ui/mod.rs:1630
+msgid "Choose an Android game"
+msgstr "Choisissez un jeu Android"
+
+#: src/ui/android.rs:184
+msgid "Continue"
+msgstr "Continuer"
+
+#: src/ui/android.rs:160
+msgid "Download and install"
+msgstr "Télécharger et installer"
+
+#: src/ui/android.rs:152
+msgid "Download: about {size}. On the disk: about {disk}."
+msgstr "Téléchargement : environ {size}. Sur le disque : environ {disk}."
+
+#: src/android.rs:369
+msgid "Downloading ({size})"
+msgstr "Téléchargement ({size})"
+
+#: src/ui/android.rs:150
+msgid "Everything it needs is on this computer already: there's nothing to download."
+msgstr "Tout le nécessaire est déjà sur cet ordinateur : il n'y a rien à télécharger."
+
+#: src/ui/android.rs:157
+msgid "For games that show web pages, such as news, help or signing in. Most don't need it, and you can add it later in a game's Options."
+msgstr "Pour les jeux qui affichent des pages web : actualités, aide ou connexion, par exemple. La plupart n'en ont pas besoin, et vous pourrez l'ajouter plus tard dans les Options d'un jeu."
+
+#: src/ui/android.rs:245
+msgid "For games that show web pages, such as news, help or signing in: a download of about {size}, for every Android game"
+msgstr "Pour les jeux qui affichent des pages web (actualités, aide ou connexion, par exemple) : un téléchargement d'environ {size}, valable pour tous les jeux Android"
+
+#: src/ui/android.rs:163
+msgid "Getting ready for Android games"
+msgstr "Préparation des jeux Android"
+
+#: src/android.rs:575
+msgid "Give your account spare user numbers, which keep Android games apart from your own files."
+msgstr "Donner à votre compte des numéros d'utilisateur de réserve, qui séparent les jeux Android de vos propres fichiers."
+
+#: src/ui/android.rs:76
+msgid "Installing {n} Android game"
+msgid_plural "Installing {n} Android games"
+msgstr[0] "Installation de {n} jeu Android"
+msgstr[1] "Installation de {n} jeux Android"
+
+#: src/android.rs:577
+msgid "Let Android games use the graphics card."
+msgstr "Laisser les jeux Android utiliser la carte graphique."
+
+#: src/android.rs:576
+msgid "Let the program that runs Android games keep them in a space of their own."
+msgstr "Laisser le programme qui fait tourner les jeux Android les garder dans un espace à part."
+
+#: src/android.rs:343
+msgid "Looking for what to download"
+msgstr "Recherche des éléments à télécharger"
+
+#: src/ui/android.rs:172
+msgid "One more step for Android games"
+msgstr "Encore une étape pour les jeux Android"
+
+#: src/android.rs:950
+msgid "Pogue couldn't reach the Wayland desktop to show it on"
+msgstr "Pogue n'a pas pu atteindre le bureau Wayland pour y afficher le jeu"
+
+#: src/android.rs:742
+msgid "Pogue is adding, removing or updating Android games: wait until that is done"
+msgstr "Pogue ajoute, supprime ou met à jour des jeux Android : attendez que ce soit terminé"
+
+#: src/ui/android.rs:160
+msgid "Set it up and install"
+msgstr "Préparer et installer"
+
+#: src/ui/android.rs:187
+msgid "Setting up this computer for Android games"
+msgstr "Préparation de cet ordinateur pour les jeux Android"
+
+#: src/ui/android.rs:199
+msgid "The game and its saves are deleted from this computer. This can't be undone."
+msgstr "Le jeu et ses sauvegardes sont supprimés de cet ordinateur. Cette action est irréversible."
+
+#: src/ui/android.rs:235
+msgid "The game starts without any network: no ads, no online play and nothing sent. For a running game, it counts from its next start."
+msgstr "Le jeu démarre sans aucun réseau : ni publicités, ni jeu en ligne, ni envoi de données. Si le jeu est en cours, cela s'applique à son prochain démarrage."
+
+#: src/android.rs:596
+msgid "This computer is set up for Android games"
+msgstr "Cet ordinateur est prêt pour les jeux Android"
+
+#: src/ui/android.rs:181
+msgid "This is done once. Your desktop asks for your password next; Pogue never sees it."
+msgstr "Cela ne se fait qu'une fois. Votre bureau va vous demander votre mot de passe ; Pogue ne le voit jamais."
+
+#: src/android.rs:574
+msgid "Turn on the part of Linux that Android programs talk to each other with (binder)."
+msgstr "Activer la partie de Linux qui permet aux programmes Android de communiquer entre eux (binder)."
+
+#: src/android.rs:410
+#: src/android.rs:420
+msgid "Unpacking"
+msgstr "Décompression"
+
+#: src/ui/android.rs:95
+msgid "Updating what Android games run on"
+msgstr "Mise à jour de l'environnement des jeux Android"
+
+#: src/android.rs:584
+msgid "Waiting for your password"
+msgstr "En attente de votre mot de passe"
+
+#: src/android.rs:769
+msgid "Waiting for {title} to close"
+msgstr "En attente de la fermeture de {title}"
+
+#: src/ui/android.rs:156
+msgid "Web pages too (about {size} more)"
+msgstr "Pages web aussi (environ {size} de plus)"
+
+#: src/android.rs:446
+msgid "What Android games run on is up to date"
+msgstr "L'environnement des jeux Android est à jour"
+
+#: src/ui/android.rs:173
+msgid "Your computer needs one change that only an administrator can make:"
+msgid_plural "Your computer needs {n} changes that only an administrator can make:"
+msgstr[0] "Votre ordinateur a besoin d'une modification que seul un administrateur peut faire :"
+msgstr[1] "Votre ordinateur a besoin de {n} modifications que seul un administrateur peut faire :"
+
+#: src/ui/android.rs:138
+msgid "Your first Android game"
+msgstr "Votre premier jeu Android"
+
+#: src/android.rs:620
+msgid "a newer version is installed: uninstall it first (its saves go too)"
+msgstr "une version plus récente est installée : désinstallez-la d'abord (ses sauvegardes seront supprimées aussi)"
+
+#: src/ui/android.rs:144
+msgid "and {n} more"
+msgid_plural "and {n} more"
+msgstr[0] "et {n} autre"
+msgstr[1] "et {n} autres"
+
+#: src/android.rs:228
+msgid "cancelled: what was downloaded is kept, and carries on from there next time"
+msgstr "annulé : ce qui a été téléchargé est conservé, et le téléchargement reprendra de là la prochaine fois"
+
+#: src/android.rs:279
+msgid "couldn't download {name}: {why}"
+msgstr "impossible de télécharger {name} : {why}"
+
+#: src/android.rs:351
+msgid "couldn't get the list of downloads: {e}"
+msgstr "impossible d'obtenir la liste des téléchargements : {e}"
+
+#: src/android.rs:464
+#: src/android.rs:484
+msgid "couldn't unpack {file}: {e}"
+msgstr "impossible de décompresser {file} : {e}"
+
+#: src/android.rs:632
+msgid "it gave no reason"
+msgstr "aucune raison n'a été donnée"
+
+#: src/android.rs:622
+msgid "it isn't made for this kind of processor"
+msgstr "il n'est pas fait pour ce type de processeur"
+
+#: src/android.rs:624
+msgid "it needs a newer Android than Android 13"
+msgstr "il lui faut un Android plus récent qu'Android 13"
+
+#: src/android.rs:243
+msgid "nowhere to download it from"
+msgstr "aucune adresse où le télécharger"
+
+#: src/android.rs:738
+msgid "only one Android game can run at a time: close {title} first"
+msgstr "un seul jeu Android peut tourner à la fois : fermez d'abord {title}"
+
+#: src/android.rs:594
+msgid "the computer couldn't be set up for Android games ({left}): see Output"
+msgstr "l'ordinateur n'a pas pu être préparé pour les jeux Android ({left}) : voir la Sortie"
+
+#: src/android.rs:590
+msgid "the computer wasn't allowed to be set up for Android games"
+msgstr "la préparation de l'ordinateur pour les jeux Android n'a pas été autorisée"
+
+#: src/android.rs:630
+msgid "the file is damaged, or isn't an Android game"
+msgstr "le fichier est endommagé, ou n'est pas un jeu Android"
+
+#: src/android.rs:142
+msgid "the list of downloads has no {name} for this Pogue"
+msgstr "la liste des téléchargements ne contient pas {name} pour cette version de Pogue"
+
+#: src/android.rs:618
+msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
+msgstr "la version installée est signée par quelqu'un d'autre : désinstallez-la d'abord (ses sauvegardes seront supprimées aussi)"
+
+#: src/android.rs:345
+msgid "there isn't enough room in {folder}: Android games need {size} free to set up"
+msgstr "il n'y a pas assez de place dans {folder} : la préparation des jeux Android demande {size} d'espace libre"
+
+#: src/android.rs:628
+msgid "there isn't enough room on the disk"
+msgstr "il n'y a pas assez de place sur le disque"
+
+#: src/android.rs:947
+msgid "this computer has to be set up for Android games first: open Pogue and start it from there"
+msgstr "cet ordinateur doit d'abord être préparé pour les jeux Android : ouvrez Pogue et lancez le jeu depuis là"
+
+#: src/android.rs:626
+msgid "this file is only a part of the game: use its .xapk, .apks or .apkm"
+msgstr "ce fichier n'est qu'une partie du jeu : utilisez son .xapk, .apks ou .apkm"
+
+#: src/android.rs:870
+msgid "{titles} is installed."
+msgid_plural "{titles} are installed."
+msgstr[0] "{titles} est installé."
+msgstr[1] "{titles} sont installés."
+
+#: src/ui/android.rs:124
+msgid "{title} can't start: {why}."
+msgstr "{title} ne peut pas démarrer : {why}."
+
+#: src/android.rs:262
+msgid "{url}: not the right file (its SHA-256 doesn't match)"
+msgstr "{url} : ce n'est pas le bon fichier (son SHA-256 ne correspond pas)"

@@ -33,6 +33,8 @@ pub enum GameFilter {
     Bit16,
     Win32,
     External,
+    /// Android games.
+    Android,
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Default, Debug)]
@@ -348,11 +350,12 @@ impl State {
 
 impl GameFilter {
     /// The filter menu's choices: the filter, its name, and what it shows.
-    pub const CHOICES: [(GameFilter, &'static str, &'static str); 5] = [
+    pub const CHOICES: [(GameFilter, &'static str, &'static str); 6] = [
         (GameFilter::All, n!("All"), n!("Every game in the library")),
         (GameFilter::Uwp, n!("UWP"), n!("Store apps and games (UWP)")),
         (GameFilter::Bit16, n!("16-bit"), n!("Windows 3.x and DOS games")),
         (GameFilter::Win32, n!("Win32"), n!("Other Windows games and programs set up in Pogue")),
+        (GameFilter::Android, n!("Android"), n!("Android games set up in Pogue")),
         (GameFilter::External, n!("External"), n!("Other launchers' games: Steam, Lutris, Heroic and Bottles")),
     ];
 
@@ -361,12 +364,13 @@ impl GameFilter {
         use crate::wingames::GameKind;
         let other = a.other.as_deref();
         let kind = other.and_then(|g| g.kind);
-        let own = other.is_some_and(|g| g.source == crate::others::Source::Windows);
+        let own = other.is_some_and(|g| g.is_own());
         match self {
             GameFilter::All => true,
             GameFilter::Uwp => other.is_none(),
             GameFilter::Bit16 => matches!(kind, Some(GameKind::Win3x | GameKind::Dos)),
-            GameFilter::Win32 => own && !matches!(kind, Some(GameKind::Win3x | GameKind::Dos)),
+            GameFilter::Android => other.is_some_and(|g| g.source == crate::others::Source::Android),
+            GameFilter::Win32 => other.is_some_and(|g| g.is_windows()) && !matches!(kind, Some(GameKind::Win3x | GameKind::Dos)),
             GameFilter::External => other.is_some() && !own,
         }
     }

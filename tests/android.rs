@@ -1,0 +1,274 @@
+//! Android games through Pogue's own commands (`--test-android-…`, `--run`, `--stop`, `--list-games`), each test in a
+//! home of its own, with a small script in place of waydroid-pogue and its downloads served from here.
+use std::io::{BufRead, BufReader, Write};
+use std::net::TcpListener;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output, Stdio};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+const FAKE: &str = r#"#!/bin/bash
+# what waydroid-pogue does, without Android: its games are lines in games/, `launch` runs until `stop`
+H=$WAYDROID_POGUE_HOME; mkdir -p "$H/games"; echo "$*" >> "$H/calls"
+game() { printf '{"package":"%s","label":"%s","version":"1.0","icon":null,"updated":1}' "$1" "$(cat "$H/games/$1")"; }
+case "$1" in
+  check) i=false; [ -f "$H/images/system.img" ] && [ -f "$H/images/vendor.img" ] && i=true
+         echo "{\"setup\":[$(cat "$H/setup" 2>/dev/null)],\"translator\":\"ndk\",\"images\":$i,\"wayland\":\"/run/x\",\"addons\":[]}" ;;
+  addon) shift 2; for z in "${@:2}"; do [ -f "$z" ] || exit 1; done; mkdir -p "$H/addons/$1" ;;
+  install) f=$2; case "$f" in *bad*) echo "waydroid-pogue: installing $f: install failed: Failure [INSTALL_FAILED_NO_MATCHING_ABIS: x]" >&2; exit 1;; esac
+           p=com.test.$(basename "${f%.*}"); basename "${f%.*}" > "$H/games/$p"; echo "[$(game "$p")]" ;;
+  apps) s=; printf '['; for g in "$H"/games/*; do [ -f "$g" ] || continue; printf '%s' "$s"; game "$(basename "$g")"; s=,; done; echo ']' ;;
+  uninstall) rm "$H/games/$2" ;;
+  launch) case "$2" in *broken*) echo "waydroid-pogue: it went wrong" >&2; exit 1;; esac
+          touch "$H/running"; while [ -f "$H/running" ]; do sleep 0.05; done ;;
+  stop) rm -f "$H/running" ;;
+esac
+"#;
+
+struct Home(PathBuf);
+
+impl Drop for Home {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn run(cmd: &mut Command) -> Output {
+    let o = cmd.output().unwrap();
+    assert!(o.status.success(), "{cmd:?}: {}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr));
+    o
+}
+
+fn sha256(p: &Path) -> String {
+    let o = run(Command::new("sha256sum").arg(p));
+    String::from_utf8_lossy(&o.stdout)[..64].to_string()
+}
+
+impl Home {
+    /// A home with the runtime's downloads in `srv/`, and their list there, each at `base` + its file name.
+    fn new(name: &str, base: &str) -> Home {
+        let h = Home(std::env::temp_dir().join(format!("pogue-android-{name}-{}", std::process::id())));
+        let _ = std::fs::remove_dir_all(&h.0);
+        for d in ["srv", "bin", "run"] {
+            std::fs::create_dir_all(h.0.join(d)).unwrap();
+        }
+        // (a computer without newuidmap has the tests too)
+        h.script(&h.0.join("bin/newuidmap"), "#!/bin/sh\n");
+        h.publish("1", base);
+        h
+    }
+
+    fn script(&self, p: &Path, text: &str) {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::write(p, text).unwrap();
+        std::fs::set_permissions(p, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+
+    fn srv(&self) -> PathBuf {
+        self.0.join("srv")
+    }
+
+    /// The downloads of version `v`.
+    fn publish(&self, v: &str, base: &str) {
+        let s = self.srv();
+        let base = if base.is_empty() { format!("{}/", s.display()) } else { base.to_string() };
+        std::fs::create_dir_all(s.join("t")).unwrap();
+        self.script(&s.join("t/waydroid-pogue"), &format!("{FAKE}# version {v}\n"));
+        run(Command::new("tar").arg("-cJf").arg(s.join("runtime")).arg("-C").arg(s.join("t")).arg("."));
+        let mut list = String::from("# a comment\n");
+        for n in ["runtime", "system", "vendor", "ndk", "houdini", "icu70-arm", "webview"] {
+            let f = s.join(n);
+            if n == "system" || n == "vendor" {
+                let raw = s.join(format!("{n}.raw"));
+                std::fs::write(&raw, format!("{n} {v} ").repeat(200_000)).unwrap();
+                run(Command::new("sh").arg("-c").arg("xz -0 --x86 --lzma2=dict=1MiB -c \"$1\" > \"$2\"").arg("sh").arg(&raw).arg(&f));
+            } else if n != "runtime" {
+                std::fs::write(&f, format!("{n} {v}").repeat(20_000)).unwrap();
+            }
+            let name = if ["runtime", "system", "vendor"].contains(&n) { n.to_string() } else { format!("addon/{n}") };
+            list += &format!("{name} v{v} {} 0 {base}{n}\n", sha256(&f));
+            // one for a Pogue that isn't out yet
+            list += &format!("{name} v99 {} 999.0 {base}nothing\n", "0".repeat(64));
+        }
+        std::fs::write(s.join("list"), list).unwrap();
+    }
+
+    fn pogue(&self, args: &[&str]) -> Command {
+        let mut c = Command::new(env!("CARGO_BIN_EXE_pogue"));
+        let path = format!("{}:{}", self.0.join("bin").display(), std::env::var("PATH").unwrap());
+        c.args(args).env_clear().env("PATH", path).env("HOME", &self.0).env("XDG_RUNTIME_DIR", self.0.join("run"))
+            .env("WAYLAND_DISPLAY", "none").env("LANG", "C").env("POGUE_NO_FOCUS", "1").env("POGUE_TEST_ANDROID_LIST", self.srv().join("list")).stdin(Stdio::null());
+        c
+    }
+
+    fn setup(&self, more: &[&str]) -> Output {
+        self.pogue(&[&["--test-android-setup"], more].concat()).output().unwrap()
+    }
+
+    fn data(&self, p: &str) -> PathBuf {
+        self.0.join(".local/share").join(p)
+    }
+
+    fn games(&self) -> String {
+        String::from_utf8_lossy(&run(&mut self.pogue(&["--list-games"])).stdout).to_string()
+    }
+
+    fn calls(&self) -> String {
+        std::fs::read_to_string(self.data("waydroid-pogue/calls")).unwrap_or_default()
+    }
+
+    fn game_file(&self, name: &str) -> String {
+        let f = self.0.join(name);
+        std::fs::write(&f, "x").unwrap();
+        f.display().to_string()
+    }
+
+    fn wait(&self, what: &str, f: impl Fn() -> bool) {
+        let until = Instant::now() + Duration::from_secs(15);
+        while !f() {
+            assert!(Instant::now() < until, "waiting for {what}; calls:\n{}", self.calls());
+            std::thread::sleep(Duration::from_millis(30));
+        }
+    }
+}
+
+fn text(o: &Output) -> String {
+    format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr))
+}
+
+/// Serves `dir`, with ranges; the first answer for "system" stops halfway. The requests it got: path and Range.
+fn serve(dir: PathBuf) -> (String, Arc<Mutex<Vec<String>>>) {
+    let l = TcpListener::bind("127.0.0.1:0").unwrap();
+    let base = format!("http://{}/", l.local_addr().unwrap());
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let log = seen.clone();
+    std::thread::spawn(move || {
+        for s in l.incoming() {
+            let Ok(mut s) = s else { return };
+            let mut head = String::new();
+            let mut r = BufReader::new(s.try_clone().unwrap());
+            while r.read_line(&mut head).is_ok_and(|n| n > 2) {}
+            let name = head.split_whitespace().nth(1).unwrap_or("/").trim_start_matches('/').to_string();
+            let from: usize = head.lines().find_map(|l| l.strip_prefix("Range: bytes=")?.trim_end_matches('-').parse().ok()).unwrap_or(0);
+            let first = !log.lock().unwrap().iter().any(|x: &String| x.starts_with(&format!("{name} ")));
+            log.lock().unwrap().push(format!("{name} {from}"));
+            let Ok(body) = std::fs::read(dir.join(&name)) else {
+                let _ = s.write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                continue;
+            };
+            let part = &body[from.min(body.len())..];
+            let status = if from > 0 { "206 Partial Content" } else { "200 OK" };
+            let _ = write!(s, "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", part.len());
+            let _ = s.write_all(if name == "system" && first { &part[..part.len() / 2] } else { part });
+        }
+    });
+    (base, seen)
+}
+
+#[test]
+fn set_up_play_and_uninstall() {
+    let h = Home::new("all", "");
+    let o = h.setup(&[]);
+    assert!(o.status.success(), "{}", text(&o));
+    assert_eq!(std::fs::read(h.data("waydroid-pogue/images/system.img")).unwrap(), "system 1 ".repeat(200_000).as_bytes());
+    assert!(h.data("waydroid-pogue/addons/ndk").is_dir() && !h.data("waydroid-pogue/addons/webview").exists());
+    // the downloads aren't kept once in place
+    assert_eq!(std::fs::read_dir(h.0.join(".cache/pogue/android")).unwrap().count(), 0);
+
+    // two games in one go, the second one not for this processor
+    let (kye, bad) = (h.game_file("Kye.apk"), h.game_file("bad.xapk"));
+    let o = h.pogue(&["--test-android-install", &kye, &bad]).output().unwrap();
+    assert!(!o.status.success() && text(&o).contains("bad.xapk: it isn't made for this kind of processor"), "{}", text(&o));
+    assert!(h.calls().trim_end().ends_with("stop"), "Android is stopped after an install");
+    let games = h.games();
+    assert!(games.contains("android:com.test.Kye") && !games.contains("bad"), "{games}");
+    let launcher = std::fs::read_to_string(h.data("applications/pogue-android-com-test-kye.desktop")).unwrap();
+    assert!(launcher.contains("--run android:com.test.Kye") || launcher.contains("--run \"android:com.test.Kye\""), "{launcher}");
+
+    // played without internet, then stopped as the library does
+    let options = h.data("pogue/android/options.json");
+    std::fs::write(&options, r#"{"com.test.Kye":{"block_net":true}}"#).unwrap();
+    let mut game = h.pogue(&["--run", "android:com.test.Kye", "--from-gui"]).spawn().unwrap();
+    let running = h.data("waydroid-pogue/running");
+    h.wait("the game to start", || running.exists());
+    assert!(h.calls().contains("launch com.test.Kye --no-network"));
+    // another one can't start beside it, and says why
+    let two = h.game_file("Two.apk");
+    std::fs::write(h.data("waydroid-pogue/games/com.test.Two"), "Two").unwrap();
+    assert!(!h.pogue(&["--run", "android:com.test.Two", "--from-gui"]).status().unwrap().success());
+    let record = |k: &str| std::fs::read_to_string(h.data(&format!("pogue/play/android:com.test.{k}.json"))).unwrap();
+    assert!(record("Two").contains("only one Android game can run at a time: close Kye first"), "{}", record("Two"));
+    // an install waits for it
+    let mut install = h.pogue(&["--test-android-install", &two]).stdout(Stdio::null()).spawn().unwrap();
+    std::thread::sleep(Duration::from_millis(1200));
+    assert!(install.try_wait().unwrap().is_none() && running.exists());
+    run(&mut h.pogue(&["--stop", "android:com.test.Kye"]));
+    assert!(game.wait().unwrap().success());
+    assert!(!running.exists() && record("Kye").contains("\"last_stopped\": true"), "{}", record("Kye"));
+    assert!(install.wait().unwrap().success());
+
+    // one that doesn't start: why, in the runtime's words
+    std::fs::write(h.data("waydroid-pogue/games/com.test.broken"), "Broken").unwrap();
+    assert!(!h.pogue(&["--run", "android:com.test.broken", "--from-gui"]).status().unwrap().success());
+    assert!(record("broken").contains("it went wrong"));
+
+    // uninstalled: the game, its record, its launcher and its options
+    run(&mut h.pogue(&["--test-android-remove", "android:com.test.Kye"]));
+    assert!(!h.games().contains("com.test.Kye"));
+    assert!(!h.data("applications/pogue-android-com-test-kye.desktop").exists() && !h.data("pogue/play/android:com.test.Kye.json").exists());
+    assert!(!std::fs::read_to_string(&options).unwrap().contains("Kye"));
+}
+
+#[test]
+fn downloads_carry_on_and_update() {
+    let h = Home::new("net", "");
+    let (base, seen) = serve(h.srv());
+    h.publish("1", &base);
+    let o = h.setup(&[]);
+    assert!(o.status.success(), "{}", text(&o));
+    let system: Vec<String> = seen.lock().unwrap().iter().filter(|r| r.starts_with("system ")).cloned().collect();
+    assert!(system.len() == 2 && system[0] == "system 0" && system[1] != "system 0", "carried on from the middle: {system:?}");
+    // nothing new: nothing downloaded
+    seen.lock().unwrap().clear();
+    assert!(h.setup(&[]).status.success());
+    assert!(seen.lock().unwrap().is_empty(), "{:?}", seen.lock().unwrap());
+    // web pages, later
+    assert!(h.setup(&["webview"]).status.success());
+    assert_eq!(*seen.lock().unwrap(), ["webview 0"]);
+    assert!(h.data("waydroid-pogue/addons/webview").is_dir());
+    // a newer version of everything, WebView too as it is there
+    h.publish("2", &base);
+    assert!(h.setup(&[]).status.success());
+    assert!(std::fs::read_to_string(h.data("pogue/android/runtime/waydroid-pogue")).unwrap().ends_with("# version 2\n"));
+    assert!(std::fs::read(h.data("waydroid-pogue/images/vendor.img")).unwrap().starts_with(b"vendor 2"));
+    assert!(seen.lock().unwrap().contains(&"webview 0".to_string()) && !seen.lock().unwrap().iter().any(|r| r.starts_with("houdini")));
+}
+
+#[test]
+fn a_wrong_file_is_never_used() {
+    let h = Home::new("sha", "");
+    std::fs::write(h.srv().join("vendor"), "something else").unwrap();
+    let o = h.setup(&[]);
+    assert!(!o.status.success() && text(&o).contains("couldn't download vendor"), "{}", text(&o));
+    assert!(!h.data("waydroid-pogue/images").exists() && h.games().trim().is_empty());
+}
+
+#[test]
+fn the_offline_installers_files_need_no_internet() {
+    let h = Home::new("offline", "");
+    let cache = h.0.join(".cache/pogue/android");
+    std::fs::create_dir_all(&cache).unwrap();
+    let list = std::fs::read_to_string(h.srv().join("list")).unwrap().replace(&h.srv().display().to_string(), "/nowhere");
+    std::fs::write(cache.join("downloads_waydroid.txt"), &list).unwrap();
+    for n in ["runtime", "system", "vendor", "ndk", "houdini", "icu70-arm", "webview"] {
+        let f = h.srv().join(n);
+        std::fs::rename(&f, cache.join(sha256(&f))).unwrap();
+    }
+    std::fs::remove_file(h.srv().join("list")).unwrap();
+    // this computer's own translator is asked for by the script, whatever its processor
+    let o = h.setup(&[]);
+    assert!(o.status.success(), "{}", text(&o));
+    // WebView is still there to add later
+    let o = h.setup(&["webview"]);
+    assert!(o.status.success(), "{}", text(&o));
+}
