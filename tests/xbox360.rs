@@ -129,8 +129,8 @@ fn set_up_add_play_and_remove() {
     std::fs::write(h.data("xbox360/players.json"), r#"{"0300#2":2}"#).unwrap();
     let running = h.data("xbox360/data/running");
     for (full, end) in [
-        ("", "--patch 60 FPS --set draw_resolution_scale_x=1 --set draw_resolution_scale_y=1 --set vibration=false --player 0300#2=2 --windowed"),
-        ("1", "--patch 60 FPS --set draw_resolution_scale_x=1 --set draw_resolution_scale_y=1 --set vibration=false --player 0300#2=2")] {
+        ("", "--patch 60 FPS --set draw_resolution_scale_x=1 --set draw_resolution_scale_y=1 --set vibration=false --set license_mask=1 --player 0300#2=2 --windowed"),
+        ("1", "--patch 60 FPS --set draw_resolution_scale_x=1 --set draw_resolution_scale_y=1 --set vibration=false --set license_mask=1 --player 0300#2=2")] {
         let mut game = h.pogue(&["--run", "xbox360:425307db", "--from-gui"]).env("UWP_GUI_FULLSCREEN", full).spawn().unwrap();
         h.wait("the game to start", || running.exists());
         assert!(h.calls().trim_end().ends_with(end), "{}", h.calls());

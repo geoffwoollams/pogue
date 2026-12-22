@@ -462,7 +462,7 @@ pub struct Options {
 
 impl Default for Options {
     fn default() -> Self {
-        Options { patches: BTreeSet::new(), windowed: false, resolution: 0, sharp: false, frame_rate: false, vibration: true, full_games: false }
+        Options { patches: BTreeSet::new(), windowed: false, resolution: 0, sharp: false, frame_rate: false, vibration: true, full_games: true }
     }
 }
 
@@ -677,9 +677,10 @@ mod tests {
         let g = to_game(&key(&k[0]), &k[0]);
         assert_eq!((g.id.as_str(), g.native_id(), g.is_own()), ("xbox360:425307db", "425307db", true));
         let o = Options { patches: ["60 FPS".to_string()].into(), windowed: true, ..Default::default() };
-        assert_eq!(launch_args(&k[0], &o, &Players::default(), false), ["launch", "/g/WET", "--title", "WET", "--patch", "60 FPS", "--windowed"]);
-        assert_eq!(launch_args(&k[0], &o, &Players::default(), true).last().unwrap(), "60 FPS");
-        assert!(Options::default().settings().is_empty());
+        assert_eq!(launch_args(&k[0], &o, &Players::default(), false), ["launch", "/g/WET", "--title", "WET", "--patch", "60 FPS", "--set", "license_mask=1", "--windowed"]);
+        assert_eq!(launch_args(&k[0], &o, &Players::default(), true).last().unwrap(), "license_mask=1");
+        assert_eq!(Options::default().settings(), ["license_mask=1"]);
+        assert!(serde_json::from_str::<Options>(r#"{"full_games":false}"#).unwrap().settings().is_empty());
         let o: Options = serde_json::from_str(r#"{"resolution":2,"sharp":true,"frame_rate":true,"vibration":false,"full_games":true}"#).unwrap();
         assert_eq!(o.settings(), ["draw_resolution_scale_x=2", "draw_resolution_scale_y=2", "anisotropic_override=5", "fps_overlay=true", "vibration=false", "license_mask=1"]);
         // options kept by a Pogue without these
