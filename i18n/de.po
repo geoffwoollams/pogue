@@ -589,8 +589,8 @@ msgstr "Werbung blockieren"
 msgid "Block all network access"
 msgstr "Jeden Netzwerkzugriff blockieren"
 
-msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
-msgstr "Zum Booten von Windows braucht es den 32-Bit-Teil von wine-pogue, der diesem wine-pogue ({version}) fehlt (der Runner nur für 64-Bit?). Nötig ist wine-pogue-runner-gecko: Suchen Sie in den Einstellungen nach Updates."
+msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
+msgstr "Zum Booten von Windows braucht es den 32-Bit-Teil von wine-pogue, der diesem wine-pogue ({version}) fehlt (der Runner nur für 64-Bit?). Nötig ist wine-pogue-runner: Suchen Sie in den Einstellungen nach Updates."
 
 #: src/ui/sidebar.rs:167
 msgid "Bring the game's window to the front"
@@ -5470,11 +5470,11 @@ msgstr "{file} enthält keine Spiele."
 msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings), or choose Proton (umu-run)."
 msgstr "{file} ist ein 32-Bit-Programm, und dieses wine-pogue ({version}) kann keine 32-Bit-Programme ausführen: wine-uwp 11.22-uwp7 und neuer kann das. Aktualisieren Sie wine-pogue (Einstellungen) oder wählen Sie Proton (umu-run)."
 
-msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
-msgstr "{file} ist ein DOS-Programm, das Wine mit seinem 32-Bit-Teil ausführt, und dieses wine-pogue ({version}) hat keinen (der reine 64-Bit-Runner?). Nötig ist wine-pogue-runner-gecko: Suchen Sie in den Einstellungen nach Updates."
+msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
+msgstr "{file} ist ein DOS-Programm, das Wine mit seinem 32-Bit-Teil ausführt, und dieses wine-pogue ({version}) hat keinen (der reine 64-Bit-Runner?). Nötig ist wine-pogue-runner: Suchen Sie in den Einstellungen nach Updates."
 
-msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
-msgstr "{file} ist ein Windows-3.x-Programm, das Wine mit seinem 32-Bit-Teil ausführt, und dieses wine-pogue ({version}) hat keinen (der reine 64-Bit-Runner?). Nötig ist wine-pogue-runner-gecko: Suchen Sie in den Einstellungen nach Updates."
+msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
+msgstr "{file} ist ein Windows-3.x-Programm, das Wine mit seinem 32-Bit-Teil ausführt, und dieses wine-pogue ({version}) hat keinen (der reine 64-Bit-Runner?). Nötig ist wine-pogue-runner: Suchen Sie in den Einstellungen nach Updates."
 
 #: src/install.rs:441
 msgid "{file} is a framework package: imported, for the apps that need it"
@@ -5952,8 +5952,8 @@ msgstr "{title} wurde nicht gestartet: {e}."
 msgid "{title} has no folder in the bundle"
 msgstr "{title} hat keinen Ordner im Bundle"
 
-msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner-gecko: check for updates in Settings."
-msgstr "{title} ist ein 32-Bit-Spiel, und der reine 64-Bit-Runner kann es nicht ausführen. Nötig ist wine-pogue-runner-gecko: Suchen Sie in den Einstellungen nach Updates."
+msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner: check for updates in Settings."
+msgstr "{title} ist ein 32-Bit-Spiel, und der reine 64-Bit-Runner kann es nicht ausführen. Nötig ist wine-pogue-runner: Suchen Sie in den Einstellungen nach Updates."
 
 #: src/bundle.rs:208
 msgid "{title} is a whole Windows installation, which a bundle can't carry yet."

@@ -583,8 +583,8 @@ msgstr "広告をブロック"
 msgid "Block all network access"
 msgstr "すべてのネットワークアクセスをブロック"
 
-msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
-msgstr "Windows の起動には wine-pogue の32ビット側が必要ですが、この wine-pogue（{version}）にはそれがありません（64ビット専用のランナー？）。wine-pogue-runner-gecko が必要です。設定で更新を確認してください。"
+msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
+msgstr "Windows の起動には wine-pogue の32ビット側が必要ですが、この wine-pogue（{version}）にはそれがありません（64ビット専用のランナー？）。wine-pogue-runner が必要です。設定で更新を確認してください。"
 
 #: src/ui/sidebar.rs:167
 msgid "Bring the game's window to the front"
@@ -5453,11 +5453,11 @@ msgstr "{file} にはゲームが入っていません。"
 msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings), or choose Proton (umu-run)."
 msgstr "{file} は32ビットのプログラムですが、この wine-pogue（{version}）は32ビットのプログラムを実行できません（wine-uwp 11.22-uwp7 以降は実行できます）。wine-pogue を更新する（設定）か、Proton（umu-run）を選んでください。"
 
-msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
-msgstr "{file} は DOS のプログラムで、Wine は32ビット側で実行しますが、この wine-pogue（{version}）にはそれがありません（64ビット専用のランナー？）。wine-pogue-runner-gecko が必要です。設定で更新を確認してください。"
+msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
+msgstr "{file} は DOS のプログラムで、Wine は32ビット側で実行しますが、この wine-pogue（{version}）にはそれがありません（64ビット専用のランナー？）。wine-pogue-runner が必要です。設定で更新を確認してください。"
 
-msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
-msgstr "{file} は Windows 3.x のプログラムで、Wine は32ビット側で実行しますが、この wine-pogue（{version}）にはそれがありません（64ビット専用のランナー？）。wine-pogue-runner-gecko が必要です。設定で更新を確認してください。"
+msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
+msgstr "{file} は Windows 3.x のプログラムで、Wine は32ビット側で実行しますが、この wine-pogue（{version}）にはそれがありません（64ビット専用のランナー？）。wine-pogue-runner が必要です。設定で更新を確認してください。"
 
 #: src/install.rs:441
 msgid "{file} is a framework package: imported, for the apps that need it"
@@ -5923,8 +5923,8 @@ msgstr "{title} が起動しませんでした：{e}。"
 msgid "{title} has no folder in the bundle"
 msgstr "{title} のフォルダーがバンドルにありません"
 
-msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner-gecko: check for updates in Settings."
-msgstr "{title} は32ビットのゲームのため、64ビット専用のランナーでは実行できません。wine-pogue-runner-gecko が必要です。設定で更新を確認してください。"
+msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner: check for updates in Settings."
+msgstr "{title} は32ビットのゲームのため、64ビット専用のランナーでは実行できません。wine-pogue-runner が必要です。設定で更新を確認してください。"
 
 #: src/bundle.rs:208
 msgid "{title} is a whole Windows installation, which a bundle can't carry yet."

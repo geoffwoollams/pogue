@@ -16,6 +16,8 @@
 //!     prefix when the game starts and needs them (vcredist.rs; the DirectX DLLs only when its knownapps entry names them);
 //!   - Cisco's OpenH264 (games' video recording when the GPU has no encoder), into the store's codecs folder
 //!     (fetch-frameworks too);
+//!   - Electron, which shows web pages in games (WebView, WebView2, Internet Explorer's control), when the one in
+//!     wine-pogue isn't the newest wine-pogue's list of downloads names (fetch-frameworks too; update_electron);
 //!   - wine-pogue's DOSBox-X for DOS games, and S3's display driver for a whole Windows 3.1 (win16rt --all).
 //! It runs again whenever wine-pogue's version changes, as a new release may download more.
 //! Each download is checked against its pinned SHA-256 by wine-pogue before it is used.
@@ -44,6 +46,16 @@ impl Part {
             Part::Retro => t!("warning: not every Windows 3.x runtime could be downloaded"),
             Part::Modern => t!("warning: not every framework package could be downloaded"),
         }
+    }
+}
+
+/// A newer Electron than this wine-pogue came with, once wine-pogue's list of downloads names one: its web engine is kept
+/// up to date without a new wine-pogue. Quiet, for a thread of its own: the helper looks at the list at most once a day,
+/// checks what it downloads, and leaves alone the copy a running game uses; without a newer one it does nothing.
+pub fn update_electron(rt: &Runtime) {
+    if rt.installed() {
+        let _ = rt.python().arg("fetch-electron").stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null()).status();
     }
 }
 

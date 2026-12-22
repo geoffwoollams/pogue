@@ -583,8 +583,8 @@ msgstr "광고 차단"
 msgid "Block all network access"
 msgstr "모든 네트워크 접근 차단"
 
-msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
-msgstr "Windows를 부팅하려면 wine-pogue의 32비트 부분이 필요한데 이 wine-pogue({version})에는 없습니다(64비트 전용 러너일까요?). wine-pogue-runner-gecko가 필요합니다. 설정에서 업데이트를 확인하세요."
+msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
+msgstr "Windows를 부팅하려면 wine-pogue의 32비트 부분이 필요한데 이 wine-pogue({version})에는 없습니다(64비트 전용 러너일까요?). wine-pogue-runner가 필요합니다. 설정에서 업데이트를 확인하세요."
 
 #: src/ui/sidebar.rs:167
 msgid "Bring the game's window to the front"
@@ -5453,11 +5453,11 @@ msgstr "{file}에 게임이 없습니다."
 msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings), or choose Proton (umu-run)."
 msgstr "{file}은(는) 32비트 프로그램인데, 이 wine-pogue({version})는 32비트 프로그램을 실행할 수 없습니다. wine-uwp 11.22-uwp7 이후 버전은 가능합니다. wine-pogue를 업데이트하거나(설정) Proton(umu-run)을 선택하세요."
 
-msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
-msgstr "{file}은(는) DOS 프로그램으로, Wine이 32비트 부분으로 실행하는데 이 wine-pogue({version})에는 그 부분이 없습니다(64비트 전용 러너일까요?). wine-pogue-runner-gecko가 필요합니다. 설정에서 업데이트를 확인하세요."
+msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
+msgstr "{file}은(는) DOS 프로그램으로, Wine이 32비트 부분으로 실행하는데 이 wine-pogue({version})에는 그 부분이 없습니다(64비트 전용 러너일까요?). wine-pogue-runner가 필요합니다. 설정에서 업데이트를 확인하세요."
 
-msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
-msgstr "{file}은(는) Windows 3.x 프로그램으로, Wine이 32비트 부분으로 실행하는데 이 wine-pogue({version})에는 그 부분이 없습니다(64비트 전용 러너일까요?). wine-pogue-runner-gecko가 필요합니다. 설정에서 업데이트를 확인하세요."
+msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
+msgstr "{file}은(는) Windows 3.x 프로그램으로, Wine이 32비트 부분으로 실행하는데 이 wine-pogue({version})에는 그 부분이 없습니다(64비트 전용 러너일까요?). wine-pogue-runner가 필요합니다. 설정에서 업데이트를 확인하세요."
 
 #: src/install.rs:441
 msgid "{file} is a framework package: imported, for the apps that need it"
@@ -5923,8 +5923,8 @@ msgstr "{title}을(를) 시작하지 못했습니다: {e}."
 msgid "{title} has no folder in the bundle"
 msgstr "번들에 {title}의 폴더가 없습니다"
 
-msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner-gecko: check for updates in Settings."
-msgstr "{title}은(는) 32비트 게임이라 64비트 전용 러너로는 실행할 수 없습니다. wine-pogue-runner-gecko가 필요합니다. 설정에서 업데이트를 확인하세요."
+msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner: check for updates in Settings."
+msgstr "{title}은(는) 32비트 게임이라 64비트 전용 러너로는 실행할 수 없습니다. wine-pogue-runner가 필요합니다. 설정에서 업데이트를 확인하세요."
 
 #: src/bundle.rs:208
 msgid "{title} is a whole Windows installation, which a bundle can't carry yet."

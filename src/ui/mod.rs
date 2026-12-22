@@ -599,7 +599,7 @@ impl Gui {
         if paths::managed_runtime().exists() && !runtime::installed_kinds().is_empty() {
             gui.jobs.queue(t!("Removing the old wine-uwp copy").to_string(), runtime::remove_old_managed);
         }
-        // the runners of the types Pogue no longer installs, once every game is on the gecko one
+        // the runners of older releases, once every game is on the one runner there is today
         if runtime::has_superseded(&gui.settings) {
             gui.jobs.spawn(t!("Removing the old wine-pogue").to_string(), runtime::remove_superseded);
         }
@@ -811,6 +811,9 @@ impl Gui {
         let checks = self.checks.clone();
         let managed = runtime::custom_dir(&self.settings).is_none();
         let gui = selfinstall::can_self_update();
+        // (the first setup, until it is done, fetches it itself)
+        let electron = self.settings.auto_update_runtime && self.setup_done();
+        let rt = self.rt.clone();
         let wake = self.wake();
         *checks.lock().unwrap() = Checks::default();
         std::thread::spawn(move || {
@@ -831,6 +834,9 @@ impl Gui {
                 let r = selfinstall::check_update();
                 checks.lock().unwrap().gui = Some(r);
                 wake();
+            }
+            if electron {
+                crate::setup::update_electron(&rt);
             }
         });
     }
@@ -954,8 +960,8 @@ impl Gui {
         self.runtime_job = Some((id, title));
     }
 
-    /// Bring the runner to a new release (or a player with a type an older Pogue installed to the gecko runner) without the
-    /// update overlay: games keep starting on the one there now while the new one downloads, and it is put in place once no game and no queued job is running. The bottom
+    /// Bring the runner to a new release (or a player with a type of an older release to the one runner there is today) without
+    /// the update overlay: games keep starting on the one there now while the new one downloads, and it is put in place once no game and no queued job is running. The bottom
     /// bar shows its progress, and that it's done.
     fn update_runner_in_background(&mut self, rel: Release) {
         if self.runtime_job.is_some() || self.bg_runtime_job.is_some() || !runtime::outdated(&rel) {

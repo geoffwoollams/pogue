@@ -278,7 +278,7 @@ pub struct AppOptions {
     pub dlc: String,
     /// The free add-ons from the Store's catalogue the player turned off, by Store ID (the others are on: dlc.rs).
     pub dlc_off: Vec<String>,
-    /// The runner type chosen for this game in an older Pogue (UWP_RUNNER): kept as it is, and used only until the gecko
+    /// The runner type chosen for this game in an older Pogue (UWP_RUNNER): kept as it is, and used only until the one
     /// runner is installed (runtime.rs).
     pub runner: Option<RunnerKind>,
     /// The program started instead of the one the manifest names (UWP_EXE): a path inside the package, as Windows

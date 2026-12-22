@@ -595,8 +595,8 @@ msgstr "Блокировать рекламу"
 msgid "Block all network access"
 msgstr "Запретить любой доступ к сети"
 
-msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
-msgstr "Для загрузки Windows нужна 32-битная часть wine-pogue, которой нет в этом wine-pogue ({version}) (раннер только для 64 бит?). Нужен wine-pogue-runner-gecko: проверьте обновления в настройках."
+msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
+msgstr "Для загрузки Windows нужна 32-битная часть wine-pogue, которой нет в этом wine-pogue ({version}) (раннер только для 64 бит?). Нужен wine-pogue-runner: проверьте обновления в настройках."
 
 #: src/ui/sidebar.rs:167
 msgid "Bring the game's window to the front"
@@ -5487,11 +5487,11 @@ msgstr "в {file} нет игр."
 msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings), or choose Proton (umu-run)."
 msgstr "{file} — 32-битная программа, а этот wine-pogue ({version}) не может запускать 32-битные программы: это умеют wine-uwp 11.22-uwp7 и новее. Обновите wine-pogue (в настройках) или выберите Proton (umu-run)."
 
-msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
-msgstr "{file} — DOS-программа, которую Wine запускает своей 32-битной частью, а в этом wine-pogue ({version}) её нет (раннер только для 64-бит?). Нужен wine-pogue-runner-gecko: проверьте обновления в настройках."
+msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
+msgstr "{file} — DOS-программа, которую Wine запускает своей 32-битной частью, а в этом wine-pogue ({version}) её нет (раннер только для 64-бит?). Нужен wine-pogue-runner: проверьте обновления в настройках."
 
-msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
-msgstr "{file} — программа для Windows 3.x, которую Wine запускает своей 32-битной частью, а в этом wine-pogue ({version}) её нет (раннер только для 64-бит?). Нужен wine-pogue-runner-gecko: проверьте обновления в настройках."
+msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
+msgstr "{file} — программа для Windows 3.x, которую Wine запускает своей 32-битной частью, а в этом wine-pogue ({version}) её нет (раннер только для 64-бит?). Нужен wine-pogue-runner: проверьте обновления в настройках."
 
 #: src/install.rs:441
 msgid "{file} is a framework package: imported, for the apps that need it"
@@ -5981,8 +5981,8 @@ msgstr "{title} не запустилась: {e}."
 msgid "{title} has no folder in the bundle"
 msgstr "для {title} нет папки в архиве"
 
-msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner-gecko: check for updates in Settings."
-msgstr "{title} — 32-битная игра, и раннер только для 64-бит не может её запустить. Нужен wine-pogue-runner-gecko: проверьте обновления в настройках."
+msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner: check for updates in Settings."
+msgstr "{title} — 32-битная игра, и раннер только для 64-бит не может её запустить. Нужен wine-pogue-runner: проверьте обновления в настройках."
 
 #: src/bundle.rs:208
 msgid "{title} is a whole Windows installation, which a bundle can't carry yet."

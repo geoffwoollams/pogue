@@ -589,8 +589,8 @@ msgstr "Āraia ngā pānui whakatairanga"
 msgid "Block all network access"
 msgstr "Āraia te urunga katoa ki te whatunga"
 
-msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
-msgstr "E hiahiatia ana te taha 32-bit o wine-pogue hei whakarewa i a Windows, ā, kāore he taha pērā i tēnei wine-pogue ({version}) (ko te pūwhakahaere 64-bit anake?). E hiahiatia ana a wine-pogue-runner-gecko: rapua he whakahoutanga i ngā Tautuhinga."
+msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
+msgstr "E hiahiatia ana te taha 32-bit o wine-pogue hei whakarewa i a Windows, ā, kāore he taha pērā i tēnei wine-pogue ({version}) (ko te pūwhakahaere 64-bit anake?). E hiahiatia ana a wine-pogue-runner: rapua he whakahoutanga i ngā Tautuhinga."
 
 #: src/ui/sidebar.rs:167
 msgid "Bring the game's window to the front"
@@ -5470,11 +5470,11 @@ msgstr "kāore he kēmu i te kōnae {file}."
 msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings), or choose Proton (umu-run)."
 msgstr "he hōtaka 32-bit te kōnae {file}, ā, kāore e taea e tēnei wine-pogue ({version}) te whakahaere hōtaka 32-bit: ka taea e wine-uwp 11.22-uwp7 me ngā putanga o muri mai. Whakahoungia a wine-pogue (Tautuhinga), kōwhiria rānei a Proton (umu-run)."
 
-msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
-msgstr "he hōtaka DOS te kōnae {file}, ka whakahaerehia e Wine mā tōna taha 32-bit, ā, kāore he taha pērā i tēnei wine-pogue ({version}) (ko te pūwhakahaere 64-bit anake?). E hiahiatia ana a wine-pogue-runner-gecko: rapua he whakahoutanga i ngā Tautuhinga."
+msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
+msgstr "he hōtaka DOS te kōnae {file}, ka whakahaerehia e Wine mā tōna taha 32-bit, ā, kāore he taha pērā i tēnei wine-pogue ({version}) (ko te pūwhakahaere 64-bit anake?). E hiahiatia ana a wine-pogue-runner: rapua he whakahoutanga i ngā Tautuhinga."
 
-msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
-msgstr "he hōtaka Windows 3.x te kōnae {file}, ka whakahaerehia e Wine mā tōna taha 32-bit, ā, kāore he taha pērā i tēnei wine-pogue ({version}) (ko te pūwhakahaere 64-bit anake?). E hiahiatia ana a wine-pogue-runner-gecko: rapua he whakahoutanga i ngā Tautuhinga."
+msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
+msgstr "he hōtaka Windows 3.x te kōnae {file}, ka whakahaerehia e Wine mā tōna taha 32-bit, ā, kāore he taha pērā i tēnei wine-pogue ({version}) (ko te pūwhakahaere 64-bit anake?). E hiahiatia ana a wine-pogue-runner: rapua he whakahoutanga i ngā Tautuhinga."
 
 #: src/install.rs:441
 msgid "{file} is a framework package: imported, for the apps that need it"
@@ -5952,8 +5952,8 @@ msgstr "Kāore a {title} i tīmata: {e}."
 msgid "{title} has no folder in the bundle"
 msgstr "kāore he kōpaki o {title} i te paihere"
 
-msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner-gecko: check for updates in Settings."
-msgstr "he kēmu 32-bit a {title}, ā, kāore e taea e te pūwhakahaere 64-bit anake te whakahaere. E hiahiatia ana a wine-pogue-runner-gecko: rapua he whakahoutanga i ngā Tautuhinga."
+msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner: check for updates in Settings."
+msgstr "he kēmu 32-bit a {title}, ā, kāore e taea e te pūwhakahaere 64-bit anake te whakahaere. E hiahiatia ana a wine-pogue-runner: rapua he whakahoutanga i ngā Tautuhinga."
 
 #: src/bundle.rs:208
 msgid "{title} is a whole Windows installation, which a bundle can't carry yet."

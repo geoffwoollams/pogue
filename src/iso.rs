@@ -624,7 +624,7 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, pre
                 .env("WINEARCH", "win64")
                 .env("WINEDEBUG", "-all")
                 // no Linux menu entries for the installer's shortcuts: the launcher comes from Pogue's set-up
-                .env("WINEDLLOVERRIDES", "winemenubuilder.exe=d;mscoree,mshtml=d")
+                .env("WINEDLLOVERRIDES", rt.setup_overrides())
                 .env("PATH", format!("{}:{}", bin.display(), std::env::var("PATH").unwrap_or_default()));
         };
         if pe_is_32bit(exe) && !bin.join("../lib/wine/i386-windows/ntdll.dll").exists() {

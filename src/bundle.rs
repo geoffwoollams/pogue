@@ -53,7 +53,7 @@ pub struct Manifest {
 #[serde(default)]
 pub struct Part {
     pub dir: String,
-    /// A runner's type (gecko; an older Pogue's may be normal or 64only).
+    /// A runner's type (wine-pogue; an older Pogue's may be gecko, normal or 64only).
     pub kind: String,
     pub version: String,
     pub size: u64,
@@ -849,8 +849,8 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
     let mut total: u64 = chosen.iter().map(|(g, _)| g.size).sum();
     let mut done = 0u64;
     if let Some(p) = &m.runner {
-        // only the type Pogue uses (an older Pogue may send another)
-        if let Some(kind) = crate::runtime::RunnerKind::from_key(&p.kind).filter(|k| *k == crate::runtime::RunnerKind::Gecko) {
+        // only a complete one (an older Pogue may send another)
+        if let Some(kind) = crate::runtime::RunnerKind::from_key(&p.kind).filter(|k| k.complete()) {
             total += p.size;
             ctx.step(t!("Putting the {runner} runner in place", runner = "wine-pogue"));
             put_part(ctx, src, p, &kind.dir(), &mut done, total)?;

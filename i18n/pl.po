@@ -595,8 +595,8 @@ msgstr "Blokuj reklamy"
 msgid "Block all network access"
 msgstr "Blokuj cały dostęp do sieci"
 
-msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
-msgstr "Do uruchomienia Windows potrzebna jest 32-bitowa część wine-pogue, której brakuje w tym wine-pogue ({version}) (runner tylko 64-bitowy?). Potrzebny jest wine-pogue-runner-gecko: sprawdź aktualizacje w Ustawieniach."
+msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
+msgstr "Do uruchomienia Windows potrzebna jest 32-bitowa część wine-pogue, której brakuje w tym wine-pogue ({version}) (runner tylko 64-bitowy?). Potrzebny jest wine-pogue-runner: sprawdź aktualizacje w Ustawieniach."
 
 #: src/ui/sidebar.rs:167
 msgid "Bring the game's window to the front"
@@ -5487,11 +5487,11 @@ msgstr "{file} nie zawiera żadnych gier."
 msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings), or choose Proton (umu-run)."
 msgstr "{file} to program 32-bitowy, a ten wine-pogue ({version}) nie potrafi uruchamiać programów 32-bitowych: potrafi to wine-uwp 11.22-uwp7 i nowsze. Zaktualizuj wine-pogue (Ustawienia) albo wybierz Proton (umu-run)."
 
-msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
-msgstr "{file} to program DOS, który Wine uruchamia swoją 32-bitową częścią, a ten wine-pogue ({version}) jej nie ma (runner tylko 64-bitowy?). Potrzebny jest wine-pogue-runner-gecko: sprawdź aktualizacje w Ustawieniach."
+msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
+msgstr "{file} to program DOS, który Wine uruchamia swoją 32-bitową częścią, a ten wine-pogue ({version}) jej nie ma (runner tylko 64-bitowy?). Potrzebny jest wine-pogue-runner: sprawdź aktualizacje w Ustawieniach."
 
-msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
-msgstr "{file} to program Windows 3.x, który Wine uruchamia swoją 32-bitową częścią, a ten wine-pogue ({version}) jej nie ma (runner tylko 64-bitowy?). Potrzebny jest wine-pogue-runner-gecko: sprawdź aktualizacje w Ustawieniach."
+msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
+msgstr "{file} to program Windows 3.x, który Wine uruchamia swoją 32-bitową częścią, a ten wine-pogue ({version}) jej nie ma (runner tylko 64-bitowy?). Potrzebny jest wine-pogue-runner: sprawdź aktualizacje w Ustawieniach."
 
 #: src/install.rs:441
 msgid "{file} is a framework package: imported, for the apps that need it"
@@ -5981,8 +5981,8 @@ msgstr "{title} nie uruchomiła się: {e}."
 msgid "{title} has no folder in the bundle"
 msgstr "{title} nie ma folderu w paczce"
 
-msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner-gecko: check for updates in Settings."
-msgstr "{title} to gra 32-bitowa, a runner tylko 64-bitowy nie potrafi jej uruchomić. Potrzebny jest wine-pogue-runner-gecko: sprawdź aktualizacje w Ustawieniach."
+msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner: check for updates in Settings."
+msgstr "{title} to gra 32-bitowa, a runner tylko 64-bitowy nie potrafi jej uruchomić. Potrzebny jest wine-pogue-runner: sprawdź aktualizacje w Ustawieniach."
 
 #: src/bundle.rs:208
 msgid "{title} is a whole Windows installation, which a bundle can't carry yet."

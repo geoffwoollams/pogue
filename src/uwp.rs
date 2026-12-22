@@ -185,13 +185,9 @@ fn wineserver_wait(rt: &Runtime, prefix: &Path) {
     let _ = rt.wine_cmd("wineserver", prefix).arg("-w").stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
 }
 
-/// The DLL overrides for setting a prefix up: no Mono, and no HTML engine when the runner has no Wine Gecko.
-fn setup_overrides(rt: &Runtime) -> &'static str {
-    if rt.has_gecko() { "winemenubuilder.exe=d;mscoree=d" } else { "winemenubuilder.exe=d;mscoree=d;mshtml=d" }
-}
-
-/// A prefix made without Wine Gecko: once a runner with it starts a game there, the prefix is updated so web views work.
-const NO_GECKO_MARKER: &str = ".wine-uwp-no-gecko";
+/// A prefix made by a Wine that shows no web pages: once one that does starts a game there, the prefix is updated so they
+/// work. (Named after Wine Gecko, which showed them in older wine-pogue releases.)
+const NO_WEB_MARKER: &str = ".wine-uwp-no-gecko";
 
 /// Create the prefix if it isn't there, and set up the controllers.
 pub fn prepare_prefix(ctx: &Ctx, rt: &Runtime, prefix: &Path) -> Result<(), String> {
@@ -200,15 +196,15 @@ pub fn prepare_prefix(ctx: &Ctx, rt: &Runtime, prefix: &Path) -> Result<(), Stri
         std::fs::create_dir_all(prefix).map_err(|e| format!("{}: {e}", prefix.display()))?;
         let mut c = rt.wine_cmd("wineboot", prefix);
         // no "configuration is being updated" window (wine-pogue 12.0-rc2-pogue15 and later): the notice shows the step
-        c.arg("-i").env("WINEDLLOVERRIDES", setup_overrides(rt)).env("WINEBOOT_HIDE_DIALOG", "1");
+        c.arg("-i").env("WINEDLLOVERRIDES", rt.setup_overrides()).env("WINEBOOT_HIDE_DIALOG", "1");
         if ctx.run(&mut c).map(|rc| rc != 0).unwrap_or(true) || !prefix.join("system.reg").is_file() {
             return Err(t!("Wine could not create the prefix in {folder} (run WINEPREFIX=\"{folder}\" {wineboot} -i to see why)",
                           folder = prefix.display(), wineboot = rt.wine_bin().join("wineboot").display()));
         }
         wineserver_wait(rt, prefix);
         let _ = std::fs::write(prefix.join(".wine-pogue"), b"");
-        if !rt.has_gecko() {
-            let _ = std::fs::write(prefix.join(NO_GECKO_MARKER), b"");
+        if !rt.has_web() {
+            let _ = std::fs::write(prefix.join(NO_WEB_MARKER), b"");
         }
     }
     setup_controllers(ctx, rt, prefix);
@@ -226,28 +222,28 @@ pub fn setup_controllers(ctx: &Ctx, rt: &Runtime, prefix: &Path) {
             continue;
         }
         let key = format!("HKLM\\System\\CurrentControlSet\\Services\\WineBus\\Devices\\{vid}");
-        if !wine_ok(rt, prefix, &["reg", "query", &key, "/v", "Hidraw"], setup_overrides(rt))
-            && !wine_ok(rt, prefix, &["reg", "add", &key, "/v", "Hidraw", "/t", "REG_DWORD", "/d", "0", "/f"], setup_overrides(rt)) {
+        if !wine_ok(rt, prefix, &["reg", "query", &key, "/v", "Hidraw"], rt.setup_overrides())
+            && !wine_ok(rt, prefix, &["reg", "add", &key, "/v", "Hidraw", "/t", "REG_DWORD", "/d", "0", "/f"], rt.setup_overrides()) {
             ctx.warning(t!("could not set up {vid} controllers (WineBus\\Devices\\{vid})", vid));
         }
     }
 }
 
-/// A prefix made by a runner with less in it (Pogue 0.8 and older had one without Wine Gecko, and one without the 32-bit
-/// side too), about to run a game with a complete one: Wine sets it up again, once, so web views and 32-bit programs work.
+/// A prefix made by a runner with less in it (Pogue 0.8 and older had one without web pages, and one without the 32-bit
+/// side too), about to run a game with a complete one: Wine sets it up again, once, so web pages and 32-bit programs work.
 pub fn complete_prefix(rt: &Runtime, prefix: &Path) {
     if !prefix.join("system.reg").is_file() {
         return;
     }
-    let marker = prefix.join(NO_GECKO_MARKER);
-    let gecko = rt.has_gecko() && marker.exists();
-    if gecko || (rt.has_32bit() && lacks_32bit(prefix)) {
+    let marker = prefix.join(NO_WEB_MARKER);
+    let web = rt.has_web() && marker.exists();
+    if web || (rt.has_32bit() && lacks_32bit(prefix)) {
         // Wine skips the update when this says the same release (another of its runners) made the last one
         let _ = std::fs::remove_file(prefix.join(".update-timestamp"));
-        let _ = rt.wine_cmd("wineboot", prefix).arg("-u").env("WINEDLLOVERRIDES", setup_overrides(rt)).env("WINEBOOT_HIDE_DIALOG", "1")
+        let _ = rt.wine_cmd("wineboot", prefix).arg("-u").env("WINEDLLOVERRIDES", rt.setup_overrides()).env("WINEBOOT_HIDE_DIALOG", "1")
             .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
         wineserver_wait(rt, prefix);
-        if gecko {
+        if web {
             let _ = std::fs::remove_file(marker);
         }
     }

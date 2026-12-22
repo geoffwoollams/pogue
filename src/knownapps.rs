@@ -1046,7 +1046,7 @@ mod tests {
         let want = safe_options(flatten(&serde_json::json!({ "phone": true, "runner": "64only", "windowed": true }), &uwp_options()));
         let (changes, ours) = merge(&uwp_flat(&o), &uwp_flat(&AppOptions::default()), &want, &Known::default(), false);
         uwp_set(&mut o, &changes).unwrap();
-        // a runner isn't an option any more: every game runs on the gecko one
+        // a runner isn't an option any more: wine-pogue has one
         assert_eq!((o.phone, o.runner, o.windowed), (Some(true), None, true));
         assert_eq!(ours.len(), 2);
         let db: Db = serde_json::from_str(r#"{"format":1,"apps":[{"id":"mc","package":["Microsoft.MinecraftUWP"],"notes":["Hi",{"text":"Careful","level":"warning"}]}]}"#).unwrap();

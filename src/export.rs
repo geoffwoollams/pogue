@@ -380,13 +380,15 @@ impl Plan {
             return Ok(());
         }
         let bin = out.join("wine-pogue/bin");
+        // (as start.sh does)
+        let overrides = if crate::runtime::has_web_in(&out.join("wine-pogue")) { "mscoree=d" } else { "mscoree,mshtml=d" };
         let wine = |args: &[&str]| -> Result<(), String> {
             let mut c = Command::new(bin.join("wine"));
             c.args(args)
                 .env("WINEPREFIX", &prefix)
                 .env("WINEARCH", "win64")
                 .env("WINEDEBUG", "-all")
-                .env("WINEDLLOVERRIDES", "mscoree,mshtml=d")
+                .env("WINEDLLOVERRIDES", overrides)
                 .env("USER", DEFAULT_USER)
                 .env("LOGNAME", DEFAULT_USER)
                 .stdin(std::process::Stdio::null())

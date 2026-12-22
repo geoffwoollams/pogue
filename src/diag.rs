@@ -430,7 +430,7 @@ fn runner(rt: &crate::runtime::Runtime) -> Value {
         "version": rt.wine_version().unwrap_or_default(),
         "folder": scrub_path(&rt.dir),
         "checkout": rt.dev.is_some(),
-        "gecko": rt.has_gecko(),
+        "web": rt.has_web(),
         "has_32bit": rt.has_32bit(),
     })
 }

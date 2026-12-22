@@ -6,10 +6,11 @@
 #
 # It holds, each checked against its SHA-256:
 # - Pogue: app/pogue-x86_64 (the latest build) unless the latest release is newer, then the release's;
-# - wine-pogue's runner with Wine Gecko (wine-pogue-runner-gecko-x86_64.tar.xz, the latest release's; the normal runner
-#   plus Wine Gecko, and the only one Pogue uses);
+# - wine-pogue's runner (wine-pogue-runner-x86_64.tar.xz, the latest release's; from a release that had three, the
+#   complete one, wine-pogue-runner-gecko-x86_64.tar.xz, as Pogue picks it);
 # - every file of wine-pogue's downloads.txt (as published) and of uwptool.py's built-in tables: frameworks, CoreCLR,
-#   the Windows 3.x runtimes, the Best of Entertainment Pack, DOSBox-X, OpenH264;
+#   the Windows 3.x runtimes, the Best of Entertainment Pack, DOSBox-X, OpenH264, and
+#   Electron when the runner doesn't have that version;
 # - the known games list (knownapps.json) and every picture it names;
 # - the CJK font Pogue downloads for Chinese, Japanese and Korean (src/ui/fonts.rs's CJK_URLS and CJK_SHA256);
 # - what Android games run on: every file of waydroid-pogue's downloads_waydroid.txt (both ARM translators, so the
@@ -25,13 +26,13 @@
 # keep their downloads, so they find them as they would their own and update as usual once there is internet:
 # - Pogue installs itself (pogue --install-self: ~/.local/share/pogue/bin/pogue, its menu entry and file types; an
 #   install from before 0.5 moves to the new folders first);
-# - the runner is unpacked into ~/.local/share/pogue/runners/gecko (INSTALLED_TAG), as Pogue does (runtime.rs); a normal
-#   or 64-bit-only runner from Pogue 0.8 or older is removed (every game runs on this one);
+# - the runner is unpacked into ~/.local/share/pogue/runners/wine-pogue (INSTALLED_TAG), as Pogue does (runtime.rs); the
+#   runners of older releases (runners/gecko, normal, 64only) are removed (every game runs on this one);
 # - the known games list and pictures go into Pogue's cache (~/.cache/pogue/knownapps.json, known-art/<sha256>.png);
 # - the CJK font into ~/.local/share/pogue/fonts, where Pogue downloads it to (unless one is there);
 # - downloads.txt into ~/.cache/wine-pogue, the Windows 3.x runtimes and DOSBox-X into Wine's download cache
 #   (~/.cache/wine/win16), where win16rt looks before downloading;
-# - the frameworks, CoreCLR and OpenH264 are put into wine-pogue's store (~/.local/share/wine-pogue/frameworks) by the
+# - the frameworks, CoreCLR, OpenH264 and Electron are put into wine-pogue's store (~/.local/share/wine-pogue) by the
 #   runner's own uwptool.py, as its fetch-frameworks does, from the installer's copies instead of their addresses;
 # - what Android games run on into Pogue's cache (~/.cache/pogue/android: the list, and each file under its SHA-256),
 #   where Pogue looks before downloading (android.rs): still only set up when the first Android game is added;
@@ -42,7 +43,7 @@
 #
 # Usage: scripts/make-offline.sh [--pogue FILE] [--runner FILE]
 #   --pogue FILE    this Pogue binary instead (a test build)
-#   --runner FILE   this gecko runner archive instead (a test build: its folder, wine-<tag>-gecko, gives its tag)
+#   --runner FILE   this runner archive instead (a test build: its folder, wine-<tag>, gives its tag)
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 WINE_POGUE_SRC="${WINE_POGUE_SRC:-$HOME/src/wine-uwp}"
@@ -55,7 +56,8 @@ POGUE_REPO=geoffwoollams/pogue
 DL_REPO=geoffwoollams/wine-pogue-downloads
 WAYDROID_REPO=geoffwoollams/waydroid-pogue
 XENIA_REPO=geoffwoollams/xenia-pogue
-RUNNER_ASSET=wine-pogue-runner-gecko-x86_64.tar.xz
+RUNNER_ASSET=wine-pogue-runner-x86_64.tar.xz
+OLD_RUNNER_ASSET=wine-pogue-runner-gecko-x86_64.tar.xz   # the complete one in releases up to 12.0-rc3-pogue19
 die() { echo "error: $*" >&2; exit 1; }
 say() { echo "==> $*"; }
 
@@ -102,7 +104,7 @@ trap 'rm -rf "$STAGE" "$WORK"' EXIT
 # ---- wine-pogue's runner
 if [ -n "$RUNNER_FILE" ]; then
     top="$(tar -tJf "$RUNNER_FILE" 2>/dev/null | head -1 || true)"; top="${top%%/*}"
-    [[ "$top" =~ ^wine-(.+)-gecko$ ]] || die "$RUNNER_FILE doesn't hold a wine-<tag>-gecko folder"
+    [[ "$top" =~ ^wine-(.+-(pogue|uwp)[0-9]+)(-gecko)?$ ]] || die "$RUNNER_FILE doesn't hold a wine-<tag> folder"
     TAG="${BASH_REMATCH[1]}"
     RUNNER_SHA="$(sha "$RUNNER_FILE")"
     take "$RUNNER_SHA" "$RUNNER_FILE"
@@ -111,6 +113,9 @@ else
     api "repos/$WINE_REPO/releases/latest" > "$WORK/wine.json" || die "couldn't read wine-pogue's latest release"
     TAG="$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["tag_name"])' "$WORK/wine.json")"
     base="https://github.com/$WINE_REPO/releases/download/$TAG"
+    if python3 -I -c 'import json, sys; sys.exit(sys.argv[2] not in [a["name"] for a in json.load(open(sys.argv[1]))["assets"]])' "$WORK/wine.json" "$OLD_RUNNER_ASSET"; then
+        RUNNER_ASSET="$OLD_RUNNER_ASSET"
+    fi
     RUNNER_SHA="$(curl -fsSL "$base/$RUNNER_ASSET.sha256" | cut -d' ' -f1)"
     [[ "$RUNNER_SHA" =~ ^[0-9a-f]{64}$ ]] || die "couldn't read $RUNNER_ASSET.sha256 of $TAG"
     if take "$RUNNER_SHA" "$WINE_POGUE_SRC/dist/$RUNNER_ASSET"; then
@@ -121,6 +126,8 @@ else
     fi
 fi
 ln "$CACHE/sha256/$RUNNER_SHA" "$STAGE/$RUNNER_ASSET"
+# the Electron it has (its marker's "web electron <version>" line), so the same one isn't packed twice
+RUNNER_ELECTRON="$(tar -xJOf "$CACHE/sha256/$RUNNER_SHA" --wildcards '*/share/wine/uwp/runner' | sed -n 's/^web electron //p')"
 
 # ---- Pogue
 version_of() { "$1" --version 2>/dev/null | sed -n 's/^pogue //p'; }
@@ -157,12 +164,15 @@ for f in "$WINE_POGUE_SRC"/dist/*.tar.xz; do
     s="$(sha "$f")"
     grep -q " $s " "$WORK/downloads.txt" && take "$s" "$f"
 done
-python3 -I - "$WINE_POGUE_SRC/scripts" "$WORK/downloads.txt" "$CACHE/sha256" <<'EOF' || die "some of wine-pogue's downloads couldn't be had"
+python3 -I - "$WINE_POGUE_SRC/scripts" "$WORK/downloads.txt" "$CACHE/sha256" "$RUNNER_ELECTRON" <<'EOF' || die "some of wine-pogue's downloads couldn't be had"
 import hashlib, os, sys
 sys.path.insert(0, sys.argv[1])
 import uwptool
 want = {}   # sha256 -> (name, [(url, member)])
-for e in uwptool.parse_downloads(open(sys.argv[2]).read()):
+published = uwptool.parse_downloads(open(sys.argv[2]).read())
+for e in published:
+    if e["name"].startswith("electron/"):
+        continue   # below: only this processor's, and only when the runner hasn't got it
     want.setdefault(e["sha256"], (e["name"], []))[1].extend(e["sources"])
 for name, archs in uwptool.FRAMEWORK_DOWNLOADS.items():
     for arch, (version, url, member, sha256) in archs.items():
@@ -170,6 +180,13 @@ for name, archs in uwptool.FRAMEWORK_DOWNLOADS.items():
 for table, kind in ((uwptool.CLR_DOWNLOADS, "clr"), (uwptool.CODEC_DOWNLOADS, "codec")):
     for key, (version, url, sha256) in table.items():
         want.setdefault(sha256, ("%s/%s" % (kind, key), []))[1].append((url, None))
+electron = [(e["version"], e["sha256"], e["sources"]) for e in published if e["name"] == "electron/x64"]
+if not electron:
+    version, url, sha256 = uwptool.ELECTRON_DOWNLOADS["x64"]
+    electron = [(version, sha256, [(url, None)])]
+for version, sha256, sources in electron:
+    if version != sys.argv[4]:
+        want.setdefault(sha256, ("electron/x64", []))[1].extend(sources)
 
 def digest(path):
     h = hashlib.sha256()
@@ -289,7 +306,7 @@ runner_downloads xbox360 downloads_xenia.txt "$XENIA_POGUE_SRC" "$XENIA_REPO"
 F="$OUT/PogueOffline.sh"
 cat > "$F" <<EOF
 #!/bin/bash
-# Pogue offline installer: Pogue $POGUE_VERSION and wine-pogue $TAG (the runner with Wine Gecko), with everything
+# Pogue offline installer: Pogue $POGUE_VERSION and wine-pogue $TAG, with everything
 # they download (frameworks, runtimes, DOSBox-X, the known games list and pictures, the CJK font, Android, Xbox 360). Made $(date -u +%Y-%m-%d) by Pogue's
 # scripts/make-offline.sh for its maker's own computers: never share or publish it.
 POGUE_VERSION=$POGUE_VERSION
@@ -307,7 +324,7 @@ die() { echo "error: $*" >&2; exit 1; }
 usage() {
     cat <<EOT
 Sets up Pogue $POGUE_VERSION and wine-pogue $WINE_TAG on this computer without the internet, the same as a normal
-install that has downloaded everything: Pogue with its menu entry, the wine-pogue runner with Wine Gecko, the
+install that has downloaded everything: Pogue with its menu entry, the wine-pogue runner, the
 frameworks, runtimes, DOSBox-X, the known games list and pictures and what Android and Xbox 360 games run on, each where Pogue
 and wine-pogue keep their downloads. Pogue and wine-pogue update as usual once there is internet. Brings any older
 install up to date; never installs an older Pogue or wine-pogue than the one installed.
@@ -352,20 +369,20 @@ for exe in "$P/bin/pogue" "$DATA/wine-uwp-gui/bin/wine-uwp-gui"; do
         refuse+="  Pogue $have is installed, newer than this installer's $POGUE_VERSION"$'\n'
     fi
 done
-for d in "$P"/runners/normal "$P"/runners/gecko "$P"/runners/64only; do
+for d in "$P"/runners/wine-pogue "$P"/runners/gecko "$P"/runners/normal "$P"/runners/64only; do
     have="$(cat "$d/INSTALLED_TAG" 2>/dev/null || true)"
     if [ -n "$have" ] && newer "$(wine_key "$have")" "$(wine_key "$WINE_TAG")"; then
         refuse+="  wine-pogue $have is installed ($(basename "$d") runner), newer than this installer's $WINE_TAG"$'\n'
     fi
 done
 [ -z "$refuse" ] || { printf '%s' "$refuse" >&2; die "not installing older versions: make a new offline installer (scripts/make-offline.sh)"; }
-# the runners this one replaces: the gecko one unless it is this version, and the types older Pogues installed (none is
-# newer, checked above)
-R="$P/runners/gecko"
+# the runners this one replaces: the one here unless it is this version, and those of older releases (none is newer,
+# checked above)
+R="$P/runners/wine-pogue"
 runner_ok() { [ -x "$R/bin/wine" ] && [ "$(cat "$R/INSTALLED_TAG" 2>/dev/null)" = "$WINE_TAG" ]; }
 replace=()
 runner_ok || replace+=("$R")
-for d in "$P"/runners/normal "$P"/runners/64only; do
+for d in "$P"/runners/gecko "$P"/runners/normal "$P"/runners/64only; do
     have="$(cat "$d/INSTALLED_TAG" 2>/dev/null || true)"
     if [ -n "$have" ]; then replace+=("$d"); fi
 done
@@ -373,7 +390,7 @@ for d in "${replace[@]}"; do
     if pgrep -f "$d/" >/dev/null 2>&1; then die "a game is running on wine-pogue's $(basename "$d") runner: close it, then run this again"; fi
 done
 if [ "$CHECK" = 1 ]; then
-    if runner_ok; then echo "  the gecko runner $WINE_TAG is installed"; else echo "  would install the gecko runner $WINE_TAG"; fi
+    if runner_ok; then echo "  wine-pogue $WINE_TAG is installed"; else echo "  would install wine-pogue $WINE_TAG"; fi
     for d in "${replace[@]}"; do [ "$d" = "$R" ] || echo "  would remove the $(basename "$d") runner, $(cat "$d/INSTALLED_TAG")"; done
     echo "  would install Pogue $POGUE_VERSION and put the frameworks, runtimes and known games where Pogue keeps them"
     exit 0
@@ -421,30 +438,30 @@ for list in android/downloads_waydroid.txt xbox360/downloads_xenia.txt; do
 done
 echo "  what Android and Xbox 360 games run on is in place: Pogue sets it up when it is chosen or the first game is added"
 
-# the runner, as Pogue installs it (runtime.rs): one folder in runners/gecko, its tag in INSTALLED_TAG
+# the runner, as Pogue installs it (runtime.rs): one folder in runners/wine-pogue, its tag in INSTALLED_TAG
 mkdir -p "$P/runners"
 if runner_ok; then
-    echo "  wine-pogue $WINE_TAG (the runner with Wine Gecko) is installed already"
+    echo "  wine-pogue $WINE_TAG is installed already"
 else
-    echo "  installing wine-pogue $WINE_TAG (the runner with Wine Gecko) ..."
+    echo "  installing wine-pogue $WINE_TAG ..."
     mkdir "$T/runner"
     tar -xJf "$T/$RUNNER_ASSET" -C "$T/runner" --no-same-owner
     tops=("$T"/runner/*)
     [ ${#tops[@]} = 1 ] && [ -x "${tops[0]}/bin/wine" ] && [ -f "${tops[0]}/share/wine/uwp/uwptool.py" ] ||
         die "$RUNNER_ASSET isn't a wine-pogue runner"
     echo "$WINE_TAG" > "${tops[0]}/INSTALLED_TAG"
-    rm -rf "${P:?}/runners/.gecko.old"
-    if [ -d "$R" ]; then mv "$R" "$P/runners/.gecko.old"; fi
+    rm -rf "${P:?}/runners/.wine-pogue.old"
+    if [ -d "$R" ]; then mv "$R" "$P/runners/.wine-pogue.old"; fi
     mv "${tops[0]}" "$R"
-    rm -rf "${P:?}/runners/.gecko.old"
+    rm -rf "${P:?}/runners/.wine-pogue.old"
 fi
 for d in "${replace[@]}"; do
     [ "$d" = "$R" ] && continue
-    echo "  removing the $(basename "$d") runner, $(cat "$d/INSTALLED_TAG") (games start on the gecko runner)"
+    echo "  removing the $(basename "$d") runner, $(cat "$d/INSTALLED_TAG") (games start on wine-pogue $WINE_TAG)"
     rm -rf "${d:?}"
 done
 
-# the downloads, where Pogue and wine-pogue keep theirs; the frameworks, CoreCLR and OpenH264 by the runner's uwptool.py
+# the downloads, where Pogue and wine-pogue keep theirs; the frameworks, CoreCLR, OpenH264 and Electron by the runner's uwptool.py
 echo "  putting the frameworks, runtimes and known games in place ..."
 UWP_DATA="${UWP_DATA_DIR:-$DATA/wine-pogue}"
 python3 -I - "$R/share/wine/uwp" "$T" "$UWP_DATA/frameworks" "$CACHE" > "$T/files.log" 2>&1 <<'PY' || { tail -20 "$T/files.log" >&2; die "couldn't put the downloads in place"; }
@@ -491,14 +508,15 @@ def art(o):
         for v in o:
             art(v)
 art(json.load(open(os.path.join(t, "knownapps.json"))))
-# frameworks, CoreCLR and OpenH264: uwptool's fetch-frameworks, from the copies here
+# frameworks, CoreCLR, OpenH264 and Electron: uwptool's fetch-frameworks, from the copies here
 def local(offers_of):
     def offers(*a):
         return [(v, s, [("file://" + urllib.request.pathname2url(os.path.join(files, s)), None)])
                 for v, s, _ in offers_of(*a) if os.path.isfile(os.path.join(files, s))]
     return offers
-for name in ("framework_offers", "clr_offers", "codec_offers"):
-    setattr(uwptool, name, local(getattr(uwptool, name)))
+for name in ("framework_offers", "clr_offers", "codec_offers", "electron_offers"):
+    if hasattr(uwptool, name):   # (no Electron in 12.0-rc3-pogue19 and older)
+        setattr(uwptool, name, local(getattr(uwptool, name)))
 os.makedirs(store, exist_ok=True)
 sys.exit(0 if uwptool.fetch_frameworks(store) else 1)
 PY

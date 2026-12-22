@@ -405,11 +405,10 @@ fn check(mut offer: Offer, name: &str, trusted: bool, fp: &str, hello: &Hello) -
         g.icon.clear();
     }
     // what the games need that isn't here
-    let have: Vec<String> = crate::runtime::installed_kinds().into_iter().map(|k| k.key().to_string()).collect();
+    let have = crate::runtime::installed_kinds().into_iter().any(|k| k.complete());
     let need: HashSet<String> = offer.games.iter().filter_map(|g| g.runner.clone()).collect();
     let runners = if hello.can("runner") {
-        offer.runners.iter().filter(|r| crate::runtime::RunnerKind::from_key(&r.kind) == Some(crate::runtime::RunnerKind::Gecko) && need.contains(&r.kind)
-                                         && !have.contains(&r.kind)).take(1).cloned().collect()
+        offer.runners.iter().filter(|r| !have && need.contains(&r.kind) && crate::runtime::RunnerKind::from_key(&r.kind).is_some_and(|k| k.complete())).take(1).cloned().collect()
     } else {
         Vec::new()
     };

@@ -24,8 +24,10 @@ export WINEPREFIX="$DATA/prefix" WINEARCH=win64
 export PATH="$HERE/wine-pogue/bin:$PATH"
 PREFIX="$WINEPREFIX"
 export WINEDLLOVERRIDES="mscoree=d;dxgi=n;d3d11=n;d3d10core=n;d3d12=n;d3d12core=n;windows.storage=n"
-# web views need Wine Gecko: a Wine without it (wine-pogue-runner, wine-pogue-runner-64only) doesn't load the HTML engine
-[ -d "$HERE/wine-pogue/share/wine/gecko" ] || WINEDLLOVERRIDES="$WINEDLLOVERRIDES;mshtml=d"
+# web pages in the game are shown with the Wine's Electron (Wine Gecko in an older one): without either, no HTML engine
+WEB_OFF=";mshtml=d"
+for d in electron gecko; do [ ! -d "$HERE/wine-pogue/share/wine/$d" ] || WEB_OFF=""; done
+WINEDLLOVERRIDES="$WINEDLLOVERRIDES$WEB_OFF"
 export WINEDEBUG="${WINEDEBUG:-err+all,fixme-all}"   # errors only: set WINEDEBUG for more
 export DXVK_LOG_LEVEL="${DXVK_LOG_LEVEL:-warn}" DXVK_LOG_PATH="$DATA/logs"
 
@@ -37,7 +39,7 @@ source "$DATA/game.conf" || die "game.conf has an error"
 # KIND=game: a Windows, Windows 3.x or DOS game, or a whole Windows (EXE is a path below this folder). Else a Store app.
 if [ "$KIND" = game ]; then
     APP="$HERE/$WORKDIR"
-    export WINEDLLOVERRIDES="winemenubuilder.exe=d;mscoree,mshtml=d"
+    export WINEDLLOVERRIDES="winemenubuilder.exe=d;mscoree=d$WEB_OFF"
     export UWP_DATA_DIR="$HERE/wine-data"   # where wine-pogue finds the DOSBox-X in this folder
     [ -e "$HERE/$EXE" ] || die "the game's program is missing: $HERE/$EXE"
 else

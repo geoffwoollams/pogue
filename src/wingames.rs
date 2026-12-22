@@ -516,8 +516,8 @@ fn wine_env(c: &mut Command, rt: &Runtime, prefix: &Path) {
     c.env("WINEPREFIX", prefix)
         .env("WINEARCH", "win64")
         .env("WINEDEBUG", std::env::var("WINEDEBUG").unwrap_or_else(|_| "-all".into()))
-        // no Linux menu entries for what installers add; no Mono or Gecko download prompts
-        .env("WINEDLLOVERRIDES", "winemenubuilder.exe=d;mscoree,mshtml=d")
+        // no Linux menu entries for what installers add; no Mono download prompt
+        .env("WINEDLLOVERRIDES", rt.setup_overrides())
         .env("PATH", format!("{}:{}", bin.display(), std::env::var("PATH").unwrap_or_default()));
 }
 
@@ -543,10 +543,6 @@ pub fn open_with_wine(rt: &Runtime, file: &Path, args: &[String]) -> Result<(), 
     let _ = install_d3d(None, rt, &prefix);
     let mut c = Command::new(rt.wine_bin().join("wine"));
     wine_env(&mut c, rt, &prefix);
-    // web pages in programs and installers work when the runner has Wine Gecko
-    if rt.has_gecko() {
-        c.env("WINEDLLOVERRIDES", "winemenubuilder.exe=d;mscoree=d");
-    }
     c.args(["start", "/unix"]).arg(&file).args(args)
         .current_dir(file.parent().unwrap_or(Path::new("/")))
         .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
@@ -682,10 +678,10 @@ pub fn check_32bit(rt: &Runtime, exe: &Path, runner: Runner) -> Result<(), Strin
         let (file, version) = (exe.file_name().unwrap_or_default().to_string_lossy(), rt.wine_version().unwrap_or_else(|| "?".into()));
         return Err(if kind == crate::peicon::ExeKind::Dos {
             t!("{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the \
-                64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings.", file, version)
+                64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings.", file, version)
         } else {
             t!("{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none \
-                (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings.", file, version)
+                (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings.", file, version)
         });
     }
     if runner == Runner::WinePogue && crate::iso::pe_is_32bit(exe) && !rt.wine_bin().join("../lib/wine/i386-windows/ntdll.dll").exists() {
@@ -1322,7 +1318,7 @@ pub fn check_boot(rt: &Runtime) -> Result<(), String> {
     let version = rt.wine_version().unwrap_or_else(|| "?".into());
     if !rt.has_32bit() {
         return Err(t!("Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). \
-                       It needs wine-pogue-runner-gecko: check for updates in Settings.", version));
+                       It needs wine-pogue-runner: check for updates in Settings.", version));
     }
     let vdm = std::fs::read(rt.lib_wine("i386-windows/winevdm.exe")).unwrap_or_default();
     if !vdm.windows(15).any(|w| w == b"WINEDOSBOX_BOOT") {
@@ -1502,7 +1498,7 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     };
     if managed {
         // a .NET program: Wine Mono is in its prefix now
-        cmd.env("WINEDLLOVERRIDES", "winemenubuilder.exe=d;mshtml=d");
+        cmd.env("WINEDLLOVERRIDES", if rt.has_web() { "winemenubuilder.exe=d" } else { "winemenubuilder.exe=d;mshtml=d" });
     }
     cmd.envs(crate::play::overlay_env(&g.title, Some(&g.icon())));
     let fullscreen = std::env::var(crate::play::FULLSCREEN_VAR).as_deref() == Ok("1");

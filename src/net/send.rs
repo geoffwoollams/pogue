@@ -134,16 +134,16 @@ fn make_offer(transfer: &str, req: &Request, plan: &Plan, theirs: &Hello) -> Off
             dosbox: item.kind == "dos",
         });
     }
-    // the runner (only the gecko one: no Pogue is given another any more) and DOSBox-X the other side hasn't, should it
-    // need them
+    // the runner (only a complete one, and only if none is there) and DOSBox-X the other side hasn't, should it need
+    // them
     let mut runners = Vec::new();
     let mut dosbox = None;
     if !req.saves_only {
         for k in &needs {
-            if theirs.runners.contains(k) {
+            if theirs.runners.iter().filter_map(|k| RunnerKind::from_key(k)).any(|k| k.complete()) || theirs.runners.contains(k) {
                 continue;
             }
-            if let Some(kind) = RunnerKind::from_key(k).filter(|k| *k == RunnerKind::Gecko && k.installed()) {
+            if let Some(kind) = RunnerKind::from_key(k).filter(|k| k.complete() && k.installed()) {
                 let rt = Runtime::runner(kind);
                 runners.push(Extra { kind: k.clone(), version: rt.version().unwrap_or_default(), size: dir_size(&kind.dir()) });
             }

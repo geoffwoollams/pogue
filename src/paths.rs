@@ -41,7 +41,7 @@ pub fn installed_exe() -> PathBuf {
 pub fn managed_runtime() -> PathBuf {
     gui_data().join("wine-uwp")
 }
-/// The wine-pogue runner Pogue downloads (gecko; an older Pogue's normal and 64only until it has moved), and `dev`: a
+/// The wine-pogue runner Pogue downloads (wine-pogue; an older release's gecko, normal and 64only until it has moved), and `dev`: a
 /// runner staged from a wine-pogue checkout chosen in Settings.
 pub fn runners() -> PathBuf {
     gui_data().join("runners")
