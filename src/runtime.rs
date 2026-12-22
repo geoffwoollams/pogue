@@ -676,10 +676,10 @@ mod tests {
         let rel = github::Release { tag_name: "12.0-rc1-pogue99".into(), body: None, draft: false, assets: vec![
             github::Asset { name: RunnerKind::Normal.asset().into(), browser_download_url: String::new() }] };
         // with nothing installed, the default; a type the release lacks is left out
-        let s = Settings { default_runner: RunnerKind::Gecko, ..Default::default() };
+        let s = Settings { default_runner: RunnerKind::Normal, ..Default::default() };
         if installed_kinds().is_empty() {
-            assert!(outdated(&s, &rel).is_empty());
-            assert_eq!(outdated(&Settings::default(), &rel), vec![RunnerKind::Normal]);
+            assert!(outdated(&Settings::default(), &rel).is_empty());
+            assert_eq!(outdated(&s, &rel), vec![RunnerKind::Normal]);
         }
     }
 }

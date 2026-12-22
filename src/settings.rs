@@ -35,6 +35,28 @@ pub enum GameFilter {
     External,
     /// Android games.
     Android,
+    /// Xbox 360 games.
+    Xbox360,
+}
+
+/// What Pogue downloads ahead of time, by what it is played with (ui/parts.rs). wine-pogue itself is always there.
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
+#[serde(default)]
+pub struct Parts {
+    /// DOSBox-X and the old Windows runtimes.
+    pub retro: bool,
+    /// The frameworks and runtimes of newer Windows games and Store apps.
+    pub modern: bool,
+    /// xenia-pogue.
+    pub xbox360: bool,
+    /// waydroid-pogue.
+    pub android: bool,
+}
+
+impl Default for Parts {
+    fn default() -> Self {
+        Parts { retro: true, modern: true, xbox360: true, android: true }
+    }
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Default, Debug)]
@@ -53,6 +75,8 @@ pub struct Settings {
     pub custom_runtime: Option<PathBuf>,
     /// The runner games use unless they choose another (runtime.rs).
     pub default_runner: RunnerKind,
+    /// What the player chose to have downloaded: None until asked.
+    pub parts: Option<Parts>,
     /// Download new versions of Pogue and restart into them without asking.
     pub auto_update_self: bool,
     pub skipped_self_version: Option<String>,
@@ -114,6 +138,8 @@ pub struct Settings {
     pub dos_open: bool,
     /// The sidebar's Controller section is open (DOS and Windows 3.x games).
     pub controls_open: bool,
+    /// The sidebar's Players section is open (Xbox 360 games).
+    pub players_open: bool,
     /// The sidebar folded away (the toggle on its edge, or Ctrl+B): the library takes the whole width.
     pub sidebar_hidden: bool,
     /// Launchers whose games are shown in the library ("steam", "lutris", "heroic", "bottles"): none until chosen.
@@ -232,7 +258,8 @@ impl Default for Settings {
     fn default() -> Self {
         Settings {
             custom_runtime: None,
-            default_runner: RunnerKind::Normal,
+            default_runner: RunnerKind::Gecko,
+            parts: None,
             auto_update_self: true,
             skipped_self_version: None,
             auto_update_runtime: true,
@@ -267,6 +294,7 @@ impl Default for Settings {
             addons_open: true,
             dos_open: false,
             controls_open: false,
+            players_open: false,
             sidebar_hidden: false,
             sources_on: Vec::new(),
             gamertag: String::new(),
@@ -350,12 +378,13 @@ impl State {
 
 impl GameFilter {
     /// The filter menu's choices: the filter, its name, and what it shows.
-    pub const CHOICES: [(GameFilter, &'static str, &'static str); 6] = [
+    pub const CHOICES: [(GameFilter, &'static str, &'static str); 7] = [
         (GameFilter::All, n!("All"), n!("Every game in the library")),
         (GameFilter::Uwp, n!("UWP"), n!("Store apps and games (UWP)")),
         (GameFilter::Bit16, n!("16-bit"), n!("Windows 3.x and DOS games")),
         (GameFilter::Win32, n!("Win32"), n!("Other Windows games and programs set up in Pogue")),
         (GameFilter::Android, n!("Android"), n!("Android games set up in Pogue")),
+        (GameFilter::Xbox360, n!("Xbox 360"), n!("Xbox 360 games set up in Pogue")),
         (GameFilter::External, n!("External"), n!("Other launchers' games: Steam, Lutris, Heroic and Bottles")),
     ];
 
@@ -370,6 +399,7 @@ impl GameFilter {
             GameFilter::Uwp => other.is_none(),
             GameFilter::Bit16 => matches!(kind, Some(GameKind::Win3x | GameKind::Dos)),
             GameFilter::Android => other.is_some_and(|g| g.source == crate::others::Source::Android),
+            GameFilter::Xbox360 => other.is_some_and(|g| g.source == crate::others::Source::Xbox360),
             GameFilter::Win32 => other.is_some_and(|g| g.is_windows()) && !matches!(kind, Some(GameKind::Win3x | GameKind::Dos)),
             GameFilter::External => other.is_some() && !own,
         }

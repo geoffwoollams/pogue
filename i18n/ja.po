@@ -921,10 +921,6 @@ msgstr "コントローラーとテレビモード"
 msgid "Copied {link}"
 msgstr "{link} をコピーしました"
 
-#: src/ui/sidebar.rs:624
-msgid "Copied {title}'s Store ID, {id}."
-msgstr "{title} のストア ID（{id}）をコピーしました。"
-
 #: src/ui/dialogs.rs:212
 msgid "Copies the game, Wine and everything they need into a folder of their own, to play without Pogue or move to another computer. A folder named after the game is made where you choose."
 msgstr "ゲームと Wine、必要なものすべてを専用のフォルダーにコピーし、Pogue なしでプレイしたり、別のコンピューターに移したりできるようにします。選んだ場所にゲーム名のフォルダーが作られます。"
@@ -1160,10 +1156,6 @@ msgstr "wine-{tag} ランナー（{kind}）をダウンロードしています"
 #: src/ui/mod.rs:123
 msgid "Downloading {name}"
 msgstr "{name} をダウンロードしています"
-
-#: src/ui/mod.rs:2402
-msgid "Drop a package, a Windows, Windows 3.x, DOS or Android game or installer, a folder or a disc image to add it"
-msgstr "パッケージ、Windows／Windows 3.x／DOS／Android のゲームやインストーラー、フォルダー、ディスクイメージをドロップして追加"
 
 #: src/ui/bundle.rs:66
 msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
@@ -2398,10 +2390,6 @@ msgstr "Pogue でセットアップしたその他の Windows ゲームとプロ
 msgid "Other environment variables (NAME=value, one per line):"
 msgstr "その他の環境変数（NAME=value、1行に1つ）："
 
-#: src/ui/sidebar.rs:636
-msgid "Other free add-ons (StoreId:OfferToken:Durable, one per line):"
-msgstr "その他の無料アドオン（StoreId:OfferToken:Durable、1行に1つ）："
-
 #: src/settings.rs:331
 msgid "Other launchers' games: Steam, Lutris, Heroic and Bottles"
 msgstr "他のランチャーのゲーム：Steam、Lutris、Heroic、Bottles"
@@ -2460,10 +2448,6 @@ msgstr "Page Down"
 #: src/knownapps_schema.rs:184
 msgid "Page Up"
 msgstr "Page Up"
-
-#: src/ui/sidebar.rs:613
-msgid "Paid"
-msgstr "有料"
 
 #: src/ui/network.rs:380
 msgid "Pair"
@@ -4499,10 +4483,6 @@ msgstr "Creative の Sound Blaster 16 ドライバーと FM 音源の音楽（In
 msgid "Wine could not create the prefix in {folder} (run WINEPREFIX=\"{folder}\" {wineboot} -i to see why)"
 msgstr "Wine が {folder} にプレフィックスを作成できませんでした（原因は WINEPREFIX=\"{folder}\" {wineboot} -i を実行すると確認できます）"
 
-#: src/ui/sidebar.rs:615
-msgid "Wine has no Microsoft Store to check a purchase, so paid add-ons stay off."
-msgstr "Wine には購入を確認する Microsoft Store がないため、有料アドオンはオフのままです。"
-
 #: src/wingames.rs:1026
 msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
 msgstr "Wine は DOS のプログラムを DOSBox で実行しますが、DOSBox がインストールされていません：プレイするには DOSBox-X、DOSBox Staging、または DOSBox をインストールしてください"
@@ -4542,10 +4522,6 @@ msgstr "X（□）"
 #: src/knownapps_schema.rs:158
 msgid "Y (triangle)"
 msgstr "Y（△）"
-
-#: src/ui/library.rs:204
-msgid "You can also drop a package file, a Windows installer or program, an Android game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
-msgstr "パッケージファイル、Windows のインストーラーやプログラム、Android ゲーム、フォルダー、ディスクイメージ（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）をこのウィンドウにドロップすることもできます。"
 
 #: src/ui/welcome.rs:131
 msgid "You can change these later in Settings."
@@ -5735,10 +5711,6 @@ msgstr "{game} はセットアップされていません"
 msgid "{h} h {m} min"
 msgstr "{h}時間{m}分"
 
-#: src/ui/sidebar.rs:620
-msgid "{id} (click to copy)"
-msgstr "{id}（クリックでコピー）"
-
 #: src/wingames.rs:1123
 msgid "{id} isn't in the library"
 msgstr "{id} はライブラリにありません"
@@ -5881,10 +5853,6 @@ msgstr "{name} をセットアップしました"
 #: src/disc/fat.rs:343
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr "{name} は DOS のファイル名（8.3 形式）ではありません"
-
-#: src/ui/mod.rs:1860
-msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-msgstr "{name} は Pogue でインストールできるものではありません。パッケージファイル（.appx、.msix、.appxbundle、.msixbundle、Windows Phone の .xap）、Windows のインストーラーやプログラム（.exe、.msi）、Windows 3.x や DOS のゲーム（.exe、.com）、Android ゲーム（.apk、.xapk、.apks、.apkm）、ゲームのフォルダー、.pogue バンドル、ディスクイメージ（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）をドロップしてください。"
 
 #: src/uwp.rs:421
 msgid "{name} needs the framework package {n} (version {v} or later), which isn't imported: copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it"
@@ -6465,9 +6433,6 @@ msgstr "前回 Windows を実行したとき、レジストリ（{file}）が最
 msgid "Other add-ons"
 msgstr "その他のアドオン"
 
-msgid "These add-ons aren't enabled automatically. You can manually add their codes below if you own them."
-msgstr "これらのアドオンは自動では有効になりません。お持ちの場合は、下にそのコードを手動で追加できます。"
-
 msgid "{entry} (click to copy)"
 msgstr "{entry}（クリックでコピー）"
 
@@ -6876,3 +6841,257 @@ msgstr "全画面ではなくウィンドウで起動します。全画面では
 #: src/android.rs:477
 msgid "Looking for Android games installed before"
 msgstr "以前にインストールした Android ゲームを探しています"
+
+#: src/ui/xbox360.rs:60
+msgid "Adding Xbox 360 games"
+msgstr "Xbox 360 ゲームを追加しています"
+
+#: src/ui/parts.rs:96
+msgid "Already here"
+msgstr "すでにあります"
+
+#: src/ui/mod.rs:2605
+msgid "An Xbox 360 game: its disc image (.iso) or package…"
+msgstr "Xbox 360 のゲーム：ディスクイメージ（.iso）またはパッケージ…"
+
+#: src/ui/mod.rs:872
+msgid "An update for what Xbox 360 games run on is available."
+msgstr "Xbox 360 ゲームの実行環境の更新があります。"
+
+#: src/ui/parts.rs:47
+msgid "Android games, on a small Android of their own."
+msgstr "Android ゲームを、専用の小さな Android 上で動かします。"
+
+#: src/ui/xbox360.rs:168
+msgid "Changes to this game made by its players. They count from its next start."
+msgstr "このゲームのプレイヤーたちが作った変更です。次回の起動から反映されます。"
+
+#: src/ui/mod.rs:1659
+msgid "Choose an Xbox 360 game"
+msgstr "Xbox 360 ゲームを選択"
+
+#: src/ui/mod.rs:1660
+msgid "Choose an Xbox 360 game's folder, or a folder of them"
+msgstr "Xbox 360 ゲームのフォルダー、または複数のゲームが入ったフォルダーを選択"
+
+#: src/ui/dialogs.rs:1277
+msgid "Choose what Pogue can play…"
+msgstr "Pogue でプレイするものを選ぶ…"
+
+#: src/ui/parts.rs:41
+msgid "DOSBox-X for DOS games, and what games for Windows 1 to 3.x, 95, 98, ME, NT and 2000 need."
+msgstr "DOS ゲーム用の DOSBox-X と、Windows 1～3.x、95、98、ME、NT、2000 のゲームに必要なもの。"
+
+#: src/ui/xbox360.rs:116
+msgid "Delete its saves too (this can't be undone)"
+msgstr "セーブデータも削除する（元に戻せません）"
+
+#: src/ui/xbox360.rs:97
+msgid "Download: about {size}."
+msgstr "ダウンロード：約 {size}。"
+
+#: src/ui/mod.rs:2440
+msgid "Drop a package, a Windows, Windows 3.x, DOS, Android or Xbox 360 game or installer, a folder or a disc image to add it"
+msgstr "パッケージ、Windows／Windows 3.x／DOS／Android／Xbox 360 のゲームやインストーラー、フォルダー、ディスクイメージをドロップして追加"
+
+#: src/ui/xbox360.rs:209
+msgid "Everything is player 1's unless you change it here. This counts for every Xbox 360 game, from its next start."
+msgstr "ここで変更しない限り、すべてプレイヤー1になります。すべての Xbox 360 ゲームに、次回の起動から適用されます。"
+
+#: src/ui/xbox360.rs:167
+msgid "Game patches"
+msgstr "ゲームパッチ"
+
+#: src/ui/xbox360.rs:69
+msgid "Getting ready for Xbox 360 games"
+msgstr "Xbox 360 ゲームの準備をしています"
+
+#: src/xbox360.rs:344
+msgid "Looking at {name}"
+msgstr "{name} を確認しています"
+
+#: src/ui/parts.rs:43
+msgid "Modern Gaming"
+msgstr "最新ゲーム"
+
+#: src/ui/xbox360.rs:239
+msgid "No controller is plugged in."
+msgstr "コントローラーが接続されていません。"
+
+#: src/ui/xbox360.rs:226
+#: src/ui/xbox360.rs:228
+msgid "Player {n}"
+msgstr "プレイヤー{n}"
+
+#: src/ui/sidebar.rs:406
+msgid "Players"
+msgstr "プレイヤー"
+
+#: src/ui/parts.rs:32
+msgid "Pogue downloads what you tick in the background. What you leave out is fetched only if a game needs it."
+msgstr "チェックを入れたものは、Pogue がバックグラウンドでダウンロードします。外したものは、ゲームで必要になった場合にのみ取得します。"
+
+#: src/ui/xbox360.rs:95
+msgid "Pogue needs a small extra part to play Xbox 360 games, downloaded once."
+msgstr "Xbox 360 ゲームをプレイするには、小さな追加コンポーネントが必要です。ダウンロードは一度だけです。"
+
+#: src/ui/xbox360.rs:114
+msgid "Remove {title} from the library?"
+msgstr "{title} をライブラリから削除しますか？"
+
+#: src/ui/xbox360.rs:139
+msgid "Removing {title}: {e}"
+msgstr "{title} を削除できませんでした：{e}"
+
+#: src/ui/parts.rs:41
+msgid "Retro Gaming"
+msgstr "レトロゲーム"
+
+#: src/ui/dialogs.rs:1277
+msgid "Retro and modern Windows games, Xbox 360 games and Android games: what is downloaded for each"
+msgstr "レトロと最新の Windows ゲーム、Xbox 360 ゲーム、Android ゲーム：それぞれのためにダウンロードするもの"
+
+#: src/ui/parts.rs:37
+msgid "Runs Windows games and apps, with the web pages some of them show."
+msgstr "Windows のゲームとアプリを実行します。一部が表示する Web ページにも対応します。"
+
+#: src/ui/xbox360.rs:102
+msgid "Set it up and add"
+msgstr "セットアップして追加"
+
+#: src/xbox360.rs:390
+msgid "Some games were added, but not all: {why}"
+msgstr "一部のゲームは追加できましたが、追加できなかったものがあります：{why}"
+
+#: src/ui/xbox360.rs:164
+msgid "Start in a window instead of full screen. F11 switches while playing."
+msgstr "フルスクリーンではなくウィンドウで起動します。プレイ中は F11 で切り替えられます。"
+
+#: src/ui/parts.rs:43
+msgid "The frameworks and runtimes newer Windows games and Microsoft Store apps need: Visual C++, .NET, DirectX and more."
+msgstr "新しめの Windows ゲームや Microsoft Store アプリに必要なフレームワークとランタイム：Visual C++、.NET、DirectX など。"
+
+#: src/ui/xbox360.rs:99
+msgid "The game's files stay where they are: keep them there to play it."
+msgstr "ゲームのファイルは今の場所に残ります。プレイするには、そのまま置いておいてください。"
+
+#: src/ui/xbox360.rs:115
+msgid "The game's own files stay where they are, so you can add it again."
+msgstr "ゲーム自体のファイルは今の場所に残るので、後でもう一度追加できます。"
+
+#: src/ui/xbox360.rs:69
+msgid "Updating what Xbox 360 games run on"
+msgstr "Xbox 360 ゲームの実行環境を更新しています"
+
+#: src/xbox360.rs:191
+msgid "What Xbox 360 games run on is up to date"
+msgstr "Xbox 360 ゲームの実行環境は最新です"
+
+#: src/ui/parts.rs:31
+msgid "What would you like to play?"
+msgstr "何をプレイしますか？"
+
+#: src/ui/sidebar.rs:407
+msgid "Which player each controller and the keyboard are"
+msgstr "各コントローラーとキーボードをどのプレイヤーにするか"
+
+#: src/settings.rs:387
+msgid "Xbox 360"
+msgstr "Xbox 360"
+
+#: src/others.rs:41
+msgid "Xbox 360 game"
+msgstr "Xbox 360 ゲーム"
+
+#: src/xbox360.rs:191
+msgid "Xbox 360 games are ready to be added"
+msgstr "Xbox 360 ゲームを追加できるようになりました"
+
+#: src/settings.rs:387
+msgid "Xbox 360 games set up in Pogue"
+msgstr "Pogue でセットアップした Xbox 360 ゲーム"
+
+#: src/ui/parts.rs:45
+msgid "Xbox 360 games, from disc images and game folders."
+msgstr "ディスクイメージやゲームフォルダーから Xbox 360 ゲームを動かします。"
+
+#: src/ui/mod.rs:2609
+msgid "Xbox 360 games: a folder with one or more…"
+msgstr "Xbox 360 のゲーム：1本以上が入ったフォルダー…"
+
+#: src/ui/library.rs:204
+msgid "You can also drop a package file, a Windows installer or program, an Android or Xbox 360 game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "パッケージファイル、Windows のインストーラーやプログラム、Android や Xbox 360 のゲーム、フォルダー、ディスクイメージ（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）をこのウィンドウにドロップすることもできます。"
+
+#: src/ui/xbox360.rs:91
+msgid "Your first Xbox 360 game"
+msgstr "初めての Xbox 360 ゲーム"
+
+#: src/ui/parts.rs:96
+msgid "about {size}"
+msgstr "約 {size}"
+
+#: src/xbox360.rs:240
+msgid "it asks for disc {n}, which isn't in the library: add it to this game by dropping it on Pogue"
+msgstr "ライブラリにないディスク{n}が要求されています。Pogue にドロップして、このゲームに追加してください"
+
+#: src/xbox360.rs:554
+msgid "it isn't in the library any more"
+msgstr "ライブラリからなくなっています"
+
+#: src/xbox360.rs:245
+msgid "its files aren't where they were"
+msgstr "ファイルが元の場所にありません"
+
+#: src/xbox360.rs:560
+msgid "its files aren't where they were: {path}"
+msgstr "ファイルが元の場所にありません：{path}"
+
+#: src/xbox360.rs:355
+msgid "no Xbox 360 game was found in it"
+msgstr "Xbox 360 ゲームが見つかりませんでした"
+
+#: src/xbox360.rs:244
+msgid "the game couldn't be started: its files may be damaged or incomplete"
+msgstr "ゲームを起動できませんでした。ファイルが破損しているか、不足している可能性があります"
+
+#: src/xbox360.rs:243
+msgid "the game crashed"
+msgstr "ゲームがクラッシュしました"
+
+#: src/xbox360.rs:246
+msgid "the graphics card can't run it: Xbox 360 games need Vulkan"
+msgstr "グラフィックカードで実行できません。Xbox 360 ゲームには Vulkan が必要です"
+
+#: src/xbox360.rs:158
+msgid "there isn't enough room in {folder}: Xbox 360 games need {size} free to set up"
+msgstr "{folder} の空き容量が足りません。Xbox 360 ゲームの設定には {size} の空きが必要です"
+
+#: src/ui/parts.rs:48
+msgid "waydroid-pogue (Android support)"
+msgstr "waydroid-pogue（Android サポート）"
+
+#: src/xbox360.rs:557
+msgid "what Xbox 360 games run on isn't here: open Pogue and start it from there"
+msgstr "Xbox 360 ゲームの実行環境がありません。Pogue を開いて、そこから起動してください"
+
+#: src/ui/parts.rs:37
+msgid "wine-pogue-gecko (required)"
+msgstr "wine-pogue-gecko（必須）"
+
+#: src/ui/parts.rs:45
+msgid "xenia-pogue (Xbox 360 support)"
+msgstr "xenia-pogue（Xbox 360 サポート）"
+
+#: src/ui/mod.rs:1894
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "{name} は Pogue でインストールできるものではありません。パッケージファイル（.appx、.msix、.appxbundle、.msixbundle、Windows Phone の .xap）、Windows のインストーラーやプログラム（.exe、.msi）、Windows 3.x や DOS のゲーム（.exe、.com）、Android ゲーム（.apk、.xapk、.apks、.apkm）、Xbox 360 ゲーム、ゲームのフォルダー、.pogue バンドル、ディスクイメージ（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）をドロップしてください。"
+
+#: src/xbox360.rs:393
+msgid "{n} game is in your library"
+msgid_plural "{n} games are in your library"
+msgstr[0] "{n} 本のゲームがライブラリにあります"
+
+#: src/xbox360.rs:392
+msgid "{title} is in your library"
+msgstr "{title} はライブラリにあります"

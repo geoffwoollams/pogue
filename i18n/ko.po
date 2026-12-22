@@ -921,10 +921,6 @@ msgstr "컨트롤러와 TV 모드"
 msgid "Copied {link}"
 msgstr "{link} 복사됨"
 
-#: src/ui/sidebar.rs:624
-msgid "Copied {title}'s Store ID, {id}."
-msgstr "{title}의 스토어 ID {id}을(를) 복사했습니다."
-
 #: src/ui/dialogs.rs:212
 msgid "Copies the game, Wine and everything they need into a folder of their own, to play without Pogue or move to another computer. A folder named after the game is made where you choose."
 msgstr "게임과 Wine, 필요한 모든 것을 전용 폴더에 복사해 Pogue 없이 플레이하거나 다른 컴퓨터로 옮길 수 있게 합니다. 선택한 위치에 게임 이름의 폴더가 만들어집니다."
@@ -1160,10 +1156,6 @@ msgstr "wine-{tag} 러너 다운로드 중({kind})"
 #: src/ui/mod.rs:123
 msgid "Downloading {name}"
 msgstr "{name} 다운로드 중"
-
-#: src/ui/mod.rs:2402
-msgid "Drop a package, a Windows, Windows 3.x, DOS or Android game or installer, a folder or a disc image to add it"
-msgstr "패키지, Windows·Windows 3.x·DOS·Android 게임이나 설치 프로그램, 폴더, 디스크 이미지를 끌어다 놓으면 추가됩니다"
 
 #: src/ui/bundle.rs:66
 msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
@@ -2398,10 +2390,6 @@ msgstr "Pogue에 설정된 다른 Windows 게임과 프로그램"
 msgid "Other environment variables (NAME=value, one per line):"
 msgstr "기타 환경 변수(이름=값, 한 줄에 하나씩):"
 
-#: src/ui/sidebar.rs:636
-msgid "Other free add-ons (StoreId:OfferToken:Durable, one per line):"
-msgstr "기타 무료 추가 콘텐츠(StoreId:OfferToken:Durable, 한 줄에 하나씩):"
-
 #: src/settings.rs:331
 msgid "Other launchers' games: Steam, Lutris, Heroic and Bottles"
 msgstr "다른 런처의 게임: Steam, Lutris, Heroic, Bottles"
@@ -2460,10 +2448,6 @@ msgstr "Page Down"
 #: src/knownapps_schema.rs:184
 msgid "Page Up"
 msgstr "Page Up"
-
-#: src/ui/sidebar.rs:613
-msgid "Paid"
-msgstr "유료"
 
 #: src/ui/network.rs:380
 msgid "Pair"
@@ -4499,10 +4483,6 @@ msgstr "Creative의 Sound Blaster 16 드라이버와 FM 음악(Internet Archive�
 msgid "Wine could not create the prefix in {folder} (run WINEPREFIX=\"{folder}\" {wineboot} -i to see why)"
 msgstr "Wine이 {folder}에 프리픽스를 만들지 못했습니다(원인을 보려면 WINEPREFIX=\"{folder}\" {wineboot} -i 실행)"
 
-#: src/ui/sidebar.rs:615
-msgid "Wine has no Microsoft Store to check a purchase, so paid add-ons stay off."
-msgstr "Wine에는 구매를 확인할 Microsoft Store가 없으므로 유료 추가 콘텐츠는 꺼진 상태로 둡니다."
-
 #: src/wingames.rs:1026
 msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
 msgstr "Wine은 DOS 프로그램을 DOSBox로 실행하는데, DOSBox가 설치되어 있지 않습니다: 플레이하려면 DOSBox-X, DOSBox Staging 또는 DOSBox를 설치하세요"
@@ -4542,10 +4522,6 @@ msgstr "X (□)"
 #: src/knownapps_schema.rs:158
 msgid "Y (triangle)"
 msgstr "Y (△)"
-
-#: src/ui/library.rs:204
-msgid "You can also drop a package file, a Windows installer or program, an Android game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
-msgstr "이 창에 패키지 파일, Windows 설치 프로그램이나 프로그램, Android 게임, 폴더, 디스크 이미지(.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)를 끌어다 놓아도 됩니다."
 
 #: src/ui/welcome.rs:131
 msgid "You can change these later in Settings."
@@ -5735,10 +5711,6 @@ msgstr "{game}이(가) 설정되어 있지 않습니다"
 msgid "{h} h {m} min"
 msgstr "{h}시간 {m}분"
 
-#: src/ui/sidebar.rs:620
-msgid "{id} (click to copy)"
-msgstr "{id}(클릭해서 복사)"
-
 #: src/wingames.rs:1123
 msgid "{id} isn't in the library"
 msgstr "{id}이(가) 라이브러리에 없습니다"
@@ -5881,10 +5853,6 @@ msgstr "{name}이(가) 설정되었습니다"
 #: src/disc/fat.rs:343
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr "{name}은(는) DOS 파일 이름(8.3)이 아닙니다"
-
-#: src/ui/mod.rs:1860
-msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-msgstr "{name}은(는) Pogue가 설치할 수 있는 항목이 아닙니다. 패키지 파일(.appx, .msix, .appxbundle, .msixbundle, Windows Phone .xap), Windows 설치 프로그램이나 프로그램(.exe, .msi), Windows 3.x나 DOS 게임(.exe, .com), Android 게임(.apk, .xapk, .apks, .apkm), 게임 폴더, .pogue 번들, 디스크 이미지(.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)를 끌어다 놓으세요."
 
 #: src/uwp.rs:421
 msgid "{name} needs the framework package {n} (version {v} or later), which isn't imported: copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it"
@@ -6465,9 +6433,6 @@ msgstr "지난번 Windows를 실행했을 때 레지스트리({file})가 완전�
 msgid "Other add-ons"
 msgstr "기타 추가 콘텐츠"
 
-msgid "These add-ons aren't enabled automatically. You can manually add their codes below if you own them."
-msgstr "이 추가 콘텐츠는 자동으로 켜지지 않습니다. 보유하고 있다면 아래에 코드를 직접 추가할 수 있습니다."
-
 msgid "{entry} (click to copy)"
 msgstr "{entry}(클릭해서 복사)"
 
@@ -6876,3 +6841,257 @@ msgstr "전체 화면 대신 창으로 시작합니다. 전체 화면에서는 �
 #: src/android.rs:477
 msgid "Looking for Android games installed before"
 msgstr "이전에 설치한 Android 게임 찾는 중"
+
+#: src/ui/xbox360.rs:60
+msgid "Adding Xbox 360 games"
+msgstr "Xbox 360 게임 추가 중"
+
+#: src/ui/parts.rs:96
+msgid "Already here"
+msgstr "이미 있음"
+
+#: src/ui/mod.rs:2605
+msgid "An Xbox 360 game: its disc image (.iso) or package…"
+msgstr "Xbox 360 게임: 디스크 이미지(.iso) 또는 패키지…"
+
+#: src/ui/mod.rs:872
+msgid "An update for what Xbox 360 games run on is available."
+msgstr "Xbox 360 게임 실행 환경의 업데이트가 있습니다."
+
+#: src/ui/parts.rs:47
+msgid "Android games, on a small Android of their own."
+msgstr "자체적인 작은 Android에서 Android 게임을 실행합니다."
+
+#: src/ui/xbox360.rs:168
+msgid "Changes to this game made by its players. They count from its next start."
+msgstr "이 게임의 플레이어들이 만든 변경 사항입니다. 다음 시작부터 적용됩니다."
+
+#: src/ui/mod.rs:1659
+msgid "Choose an Xbox 360 game"
+msgstr "Xbox 360 게임 선택"
+
+#: src/ui/mod.rs:1660
+msgid "Choose an Xbox 360 game's folder, or a folder of them"
+msgstr "Xbox 360 게임 폴더 또는 게임 폴더들이 든 폴더 선택"
+
+#: src/ui/dialogs.rs:1277
+msgid "Choose what Pogue can play…"
+msgstr "Pogue로 플레이할 항목 선택…"
+
+#: src/ui/parts.rs:41
+msgid "DOSBox-X for DOS games, and what games for Windows 1 to 3.x, 95, 98, ME, NT and 2000 need."
+msgstr "DOS 게임용 DOSBox-X와 Windows 1~3.x, 95, 98, ME, NT, 2000용 게임에 필요한 구성 요소."
+
+#: src/ui/xbox360.rs:116
+msgid "Delete its saves too (this can't be undone)"
+msgstr "저장 데이터도 삭제(되돌릴 수 없음)"
+
+#: src/ui/xbox360.rs:97
+msgid "Download: about {size}."
+msgstr "다운로드: 약 {size}."
+
+#: src/ui/mod.rs:2440
+msgid "Drop a package, a Windows, Windows 3.x, DOS, Android or Xbox 360 game or installer, a folder or a disc image to add it"
+msgstr "패키지, Windows·Windows 3.x·DOS·Android·Xbox 360 게임이나 설치 프로그램, 폴더, 디스크 이미지를 끌어다 놓으면 추가됩니다"
+
+#: src/ui/xbox360.rs:209
+msgid "Everything is player 1's unless you change it here. This counts for every Xbox 360 game, from its next start."
+msgstr "여기서 바꾸지 않으면 모두 플레이어 1입니다. 모든 Xbox 360 게임에 다음 시작부터 적용됩니다."
+
+#: src/ui/xbox360.rs:167
+msgid "Game patches"
+msgstr "게임 패치"
+
+#: src/ui/xbox360.rs:69
+msgid "Getting ready for Xbox 360 games"
+msgstr "Xbox 360 게임 준비 중"
+
+#: src/xbox360.rs:344
+msgid "Looking at {name}"
+msgstr "{name} 확인 중"
+
+#: src/ui/parts.rs:43
+msgid "Modern Gaming"
+msgstr "최신 게임"
+
+#: src/ui/xbox360.rs:239
+msgid "No controller is plugged in."
+msgstr "연결된 컨트롤러가 없습니다."
+
+#: src/ui/xbox360.rs:226
+#: src/ui/xbox360.rs:228
+msgid "Player {n}"
+msgstr "플레이어 {n}"
+
+#: src/ui/sidebar.rs:406
+msgid "Players"
+msgstr "플레이어"
+
+#: src/ui/parts.rs:32
+msgid "Pogue downloads what you tick in the background. What you leave out is fetched only if a game needs it."
+msgstr "체크한 항목은 Pogue가 백그라운드에서 다운로드합니다. 체크하지 않은 항목은 게임에 필요할 때만 가져옵니다."
+
+#: src/ui/xbox360.rs:95
+msgid "Pogue needs a small extra part to play Xbox 360 games, downloaded once."
+msgstr "Xbox 360 게임을 플레이하려면 작은 추가 구성 요소가 필요합니다. 한 번만 다운로드합니다."
+
+#: src/ui/xbox360.rs:114
+msgid "Remove {title} from the library?"
+msgstr "라이브러리에서 {title}을(를) 제거할까요?"
+
+#: src/ui/xbox360.rs:139
+msgid "Removing {title}: {e}"
+msgstr "{title} 제거 실패: {e}"
+
+#: src/ui/parts.rs:41
+msgid "Retro Gaming"
+msgstr "레트로 게임"
+
+#: src/ui/dialogs.rs:1277
+msgid "Retro and modern Windows games, Xbox 360 games and Android games: what is downloaded for each"
+msgstr "레트로 및 최신 Windows 게임, Xbox 360 게임, Android 게임: 각각 무엇을 다운로드할지"
+
+#: src/ui/parts.rs:37
+msgid "Runs Windows games and apps, with the web pages some of them show."
+msgstr "Windows 게임과 앱을 실행하며, 일부가 보여 주는 웹 페이지도 표시합니다."
+
+#: src/ui/xbox360.rs:102
+msgid "Set it up and add"
+msgstr "설정하고 추가"
+
+#: src/xbox360.rs:390
+msgid "Some games were added, but not all: {why}"
+msgstr "일부 게임은 추가했지만 모두 추가하지는 못했습니다: {why}"
+
+#: src/ui/xbox360.rs:164
+msgid "Start in a window instead of full screen. F11 switches while playing."
+msgstr "전체 화면 대신 창 모드로 시작합니다. 플레이 중 F11로 전환합니다."
+
+#: src/ui/parts.rs:43
+msgid "The frameworks and runtimes newer Windows games and Microsoft Store apps need: Visual C++, .NET, DirectX and more."
+msgstr "최신 Windows 게임과 Microsoft Store 앱에 필요한 프레임워크와 런타임: Visual C++, .NET, DirectX 등."
+
+#: src/ui/xbox360.rs:99
+msgid "The game's files stay where they are: keep them there to play it."
+msgstr "게임 파일은 지금 위치에 그대로 있습니다. 플레이하려면 그 자리에 두세요."
+
+#: src/ui/xbox360.rs:115
+msgid "The game's own files stay where they are, so you can add it again."
+msgstr "게임 자체의 파일은 그대로 남으므로 다시 추가할 수 있습니다."
+
+#: src/ui/xbox360.rs:69
+msgid "Updating what Xbox 360 games run on"
+msgstr "Xbox 360 게임 실행 환경 업데이트 중"
+
+#: src/xbox360.rs:191
+msgid "What Xbox 360 games run on is up to date"
+msgstr "Xbox 360 게임 실행 환경이 최신 상태입니다"
+
+#: src/ui/parts.rs:31
+msgid "What would you like to play?"
+msgstr "무엇을 플레이하시겠어요?"
+
+#: src/ui/sidebar.rs:407
+msgid "Which player each controller and the keyboard are"
+msgstr "각 컨트롤러와 키보드를 어느 플레이어로 할지"
+
+#: src/settings.rs:387
+msgid "Xbox 360"
+msgstr "Xbox 360"
+
+#: src/others.rs:41
+msgid "Xbox 360 game"
+msgstr "Xbox 360 게임"
+
+#: src/xbox360.rs:191
+msgid "Xbox 360 games are ready to be added"
+msgstr "이제 Xbox 360 게임을 추가할 수 있습니다"
+
+#: src/settings.rs:387
+msgid "Xbox 360 games set up in Pogue"
+msgstr "Pogue에서 설정한 Xbox 360 게임"
+
+#: src/ui/parts.rs:45
+msgid "Xbox 360 games, from disc images and game folders."
+msgstr "디스크 이미지와 게임 폴더에서 Xbox 360 게임을 실행합니다."
+
+#: src/ui/mod.rs:2609
+msgid "Xbox 360 games: a folder with one or more…"
+msgstr "Xbox 360 게임: 게임이 하나 이상 든 폴더…"
+
+#: src/ui/library.rs:204
+msgid "You can also drop a package file, a Windows installer or program, an Android or Xbox 360 game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "이 창에 패키지 파일, Windows 설치 프로그램이나 프로그램, Android 또는 Xbox 360 게임, 폴더, 디스크 이미지(.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)를 끌어다 놓아도 됩니다."
+
+#: src/ui/xbox360.rs:91
+msgid "Your first Xbox 360 game"
+msgstr "첫 번째 Xbox 360 게임"
+
+#: src/ui/parts.rs:96
+msgid "about {size}"
+msgstr "약 {size}"
+
+#: src/xbox360.rs:240
+msgid "it asks for disc {n}, which isn't in the library: add it to this game by dropping it on Pogue"
+msgstr "라이브러리에 없는 디스크 {n}을(를) 요구합니다. Pogue에 끌어다 놓아 이 게임에 추가하세요"
+
+#: src/xbox360.rs:554
+msgid "it isn't in the library any more"
+msgstr "더 이상 라이브러리에 없습니다"
+
+#: src/xbox360.rs:245
+msgid "its files aren't where they were"
+msgstr "파일이 원래 있던 위치에 없습니다"
+
+#: src/xbox360.rs:560
+msgid "its files aren't where they were: {path}"
+msgstr "파일이 원래 있던 위치에 없습니다: {path}"
+
+#: src/xbox360.rs:355
+msgid "no Xbox 360 game was found in it"
+msgstr "Xbox 360 게임을 찾지 못했습니다"
+
+#: src/xbox360.rs:244
+msgid "the game couldn't be started: its files may be damaged or incomplete"
+msgstr "게임을 시작할 수 없습니다. 파일이 손상되었거나 불완전할 수 있습니다"
+
+#: src/xbox360.rs:243
+msgid "the game crashed"
+msgstr "게임이 충돌했습니다"
+
+#: src/xbox360.rs:246
+msgid "the graphics card can't run it: Xbox 360 games need Vulkan"
+msgstr "그래픽 카드에서 실행할 수 없습니다. Xbox 360 게임에는 Vulkan이 필요합니다"
+
+#: src/xbox360.rs:158
+msgid "there isn't enough room in {folder}: Xbox 360 games need {size} free to set up"
+msgstr "{folder}에 공간이 부족합니다. Xbox 360 게임을 설정하려면 여유 공간 {size}가 필요합니다"
+
+#: src/ui/parts.rs:48
+msgid "waydroid-pogue (Android support)"
+msgstr "waydroid-pogue(Android 지원)"
+
+#: src/xbox360.rs:557
+msgid "what Xbox 360 games run on isn't here: open Pogue and start it from there"
+msgstr "Xbox 360 게임 실행 환경이 없습니다. Pogue를 열고 거기에서 시작하세요"
+
+#: src/ui/parts.rs:37
+msgid "wine-pogue-gecko (required)"
+msgstr "wine-pogue-gecko(필수)"
+
+#: src/ui/parts.rs:45
+msgid "xenia-pogue (Xbox 360 support)"
+msgstr "xenia-pogue(Xbox 360 지원)"
+
+#: src/ui/mod.rs:1894
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "{name}은(는) Pogue가 설치할 수 있는 항목이 아닙니다. 패키지 파일(.appx, .msix, .appxbundle, .msixbundle, Windows Phone .xap), Windows 설치 프로그램이나 프로그램(.exe, .msi), Windows 3.x나 DOS 게임(.exe, .com), Android 게임(.apk, .xapk, .apks, .apkm), Xbox 360 게임, 게임 폴더, .pogue 번들, 디스크 이미지(.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)를 끌어다 놓으세요."
+
+#: src/xbox360.rs:393
+msgid "{n} game is in your library"
+msgid_plural "{n} games are in your library"
+msgstr[0] "게임 {n}개가 라이브러리에 있습니다"
+
+#: src/xbox360.rs:392
+msgid "{title} is in your library"
+msgstr "{title}이(가) 라이브러리에 있습니다"

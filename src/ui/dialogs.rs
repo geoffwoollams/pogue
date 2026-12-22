@@ -39,6 +39,10 @@ pub enum Dialog {
     GeckoOffer { apps: Vec<App> },
     /// The first Android games: what is downloaded for them, with web pages or not (android.rs). `sizes`: without, with.
     AndroidFirst { files: Vec<PathBuf>, webview: bool, sizes: [u64; 2] },
+    /// The first Xbox 360 games: what is downloaded for them (`size` bytes).
+    Xbox360First { places: Vec<PathBuf>, size: u64 },
+    /// What Pogue can play, to tick (parts.rs).
+    Parts(super::parts::PartsForm),
     /// The system changes Android games need once, before the password is asked for; then these are installed, or this
     /// game (by its id) starts.
     AndroidAllow { needs: Vec<String>, files: Vec<PathBuf>, play: Option<String> },
@@ -443,6 +447,16 @@ impl Gui {
                 })
             }
             Dialog::AndroidFirst { files, webview, sizes } => modal(ctx, "androidfirst", 500.0, |ui| self.android_first_dialog(ui, files, webview, *sizes)),
+            Dialog::Xbox360First { places, size } => modal(ctx, "xbox360first", 480.0, |ui| self.xbox360_first_dialog(ui, places, *size)),
+            Dialog::Parts(form) => {
+                let mut answered = false;
+                let close = modal(ctx, "parts", 600.0, |ui| {
+                    let o = self.parts_dialog(ui, form);
+                    answered = matches!(o, Outcome::Close);
+                    o
+                });
+                close && (answered || !form.first)
+            }
             Dialog::AndroidAllow { needs, files, play } => modal(ctx, "androidallow", 480.0, |ui| self.android_allow_dialog(ui, needs, files, play)),
             Dialog::ConfirmRemoveSelf => modal(ctx, "rmself", 440.0, |ui| {
                 ui.heading(t!("Remove Pogue from this computer?"));
@@ -1260,6 +1274,10 @@ impl Gui {
     /// wine-pogue: the runner games use unless they choose another, the other types to download, or a folder of one's own.
     fn runner_settings(&mut self, ui: &mut egui::Ui, custom: &mut String, use_custom: &mut bool) {
         use crate::runtime::{self, RunnerKind};
+        if ui.button(t!("Choose what Pogue can play…")).on_hover_text(t!("Retro and modern Windows games, Xbox 360 games and Android games: what is downloaded for each")).clicked() {
+            self.ask(Dialog::Parts(super::parts::PartsForm::new(Some(self.settings.parts.unwrap_or_default()))));
+        }
+        ui.add_space(6.0);
         ui.label(RichText::new(t!("The Wine games run on")).bold());
         ui.radio_value(use_custom, false, t!("Runners downloaded by Pogue"));
         ui.add_enabled_ui(!*use_custom, |ui| {

@@ -90,6 +90,11 @@ impl Gui {
         }
     }
 
+    /// What Android games run on, before the first of them.
+    pub(super) fn android_get_ready(&mut self) {
+        self.android_set_up(t!("Getting ready for Android games").into(), false);
+    }
+
     /// Bring what Android games run on up to date, in the background: put in place once none of them is running.
     pub(super) fn android_update(&mut self) {
         self.android_set_up(t!("Updating what Android games run on").into(), false);

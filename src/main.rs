@@ -8,6 +8,7 @@ mod appx;
 mod bundle;
 mod deps;
 mod diag;
+mod downloads;
 mod disc;
 mod dosboot;
 mod dlc;
@@ -58,6 +59,7 @@ mod updates;
 mod util;
 mod uwp;
 mod wingames;
+mod xbox360;
 mod xml;
 mod yaml;
 
@@ -66,12 +68,12 @@ use std::path::PathBuf;
 const HELP: &str = "Pogue — install and play UWP apps and games with wine-pogue
 
 Usage:
-  pogue [FILE...]              open the library; package files, folders, ISOs and Android games
-                               (.apk, .xapk, .apks, .apkm) given are offered for install
+  pogue [FILE...]              open the library; package files, folders, ISOs, Android games
+                               (.apk, .xapk, .apks, .apkm) and Xbox 360 games given are offered for install
   pogue --run PACKAGE-NAME     start an app set up with wine-pogue, keeping its play time (what launchers and
                                Steam shortcuts run); or a game from elsewhere by its id (steam:<appid>,
                                lutris:<slug>, heroic:..., bottles:..., win:<id>,
-                               android:<package>)
+                               android:<package>, xbox360:<title id>)
   pogue pogue://run/ID         play a game by its ID (shown in its details; pogue://show/ID selects it instead)
   pogue --stop PACKAGE-NAME    stop a game started with --run, as the library's Stop does: it is killed if it
                                hasn't closed after 10 seconds
@@ -310,6 +312,24 @@ fn main() {
                 let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
                 jobs.queue("test", move |ctx| android::uninstall(ctx, &id, &id)); // not translated: a job run in the terminal (CLI), its title never shown
                 std::process::exit(job_in_terminal(jobs));
+            }
+            "--test-xbox360-setup" => {
+                // for testing: download and put in place what Xbox 360 games need, from POGUE_TEST_XBOX360_LIST
+                let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+                jobs.queue("test", xbox360::set_up); // not translated: a job run in the terminal (CLI), its title never shown
+                std::process::exit(job_in_terminal(jobs));
+            }
+            "--test-xbox360-add" => {
+                // for testing: add Xbox 360 games as dropping them on the library does
+                let places: Vec<PathBuf> = args.by_ref().map(PathBuf::from).collect();
+                let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+                jobs.queue("test", move |ctx| xbox360::add(ctx, &places, true)); // not translated: a job run in the terminal (CLI), its title never shown
+                std::process::exit(job_in_terminal(jobs));
+            }
+            "--test-xbox360-remove" => {
+                // for testing: remove an Xbox 360 game (its title id) with its saves, as the library's Remove does
+                let r = xbox360::remove(&args.next().unwrap_or_default(), true);
+                std::process::exit(r.map_or_else(|e| { eprintln!("{e}"); 1 }, |_| 0));
             }
             "--test-win-add" => {
                 // for testing: set a Windows program up as a game in PREFIX (made if needed), as the add dialog does

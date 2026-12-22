@@ -14,12 +14,13 @@
 //!
 //! Only one Android runs at a time. Whoever starts it (a game, an install, an uninstall, an update being put in
 //! place) holds `lock` in Pogue's Android folder, which goes with the process.
+use crate::downloads::{entry, fetch, free_space, parse, stopped, Entry, Installed};
 use crate::jobs::Ctx;
 use crate::others::{Game, Source};
 use crate::{github, paths, play, util};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
-use std::io::{BufRead, Read, Write};
+use std::io::{BufRead, Read};
 use std::os::fd::AsRawFd;
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
@@ -63,84 +64,21 @@ fn cache() -> PathBuf {
 
 // ----------------------------------------------------------------------------------------------------- what's in place
 
-/// What is in place, by its name in the list.
-#[derive(Serialize, Deserialize, Default, Clone, Debug, PartialEq)]
-#[serde(default)]
-struct Installed {
-    parts: BTreeMap<String, Part>,
-    /// Everything needed was put in place once.
-    ready: bool,
-}
-
-#[derive(Serialize, Deserialize, Default, Clone, Debug, PartialEq)]
-struct Part {
-    version: String,
-    sha256: String,
-}
-
-impl Installed {
-    fn file() -> PathBuf {
-        dir().join("installed.json")
-    }
-    fn load() -> Installed {
-        std::fs::read(Self::file()).ok().and_then(|d| serde_json::from_slice(&d).ok()).unwrap_or_default()
-    }
-    fn save(&self) -> Result<(), String> {
-        let data = serde_json::to_vec_pretty(self).map_err(|e| e.to_string())?;
-        std::fs::create_dir_all(dir()).and_then(|_| util::write_atomic(&Self::file(), &data)).map_err(|e| format!("{}: {e}", Self::file().display()))
-    }
-    fn has(&self, e: &Entry) -> bool {
-        self.parts.get(&e.name).is_some_and(|p| p.sha256 == e.sha256)
-    }
-    fn set(&mut self, e: &Entry) -> Result<(), String> {
-        self.parts.insert(e.name.clone(), Part { version: e.version.clone(), sha256: e.sha256.clone() });
-        self.save()
-    }
-}
-
 /// Android games can be installed and played (what they need was downloaded and put in place).
 pub fn installed() -> bool {
-    binary().is_file() && Installed::load().ready
+    binary().is_file() && Installed::load(dir()).ready
 }
 
 /// The runtime's version, for reports.
 pub fn version() -> Option<String> {
-    Installed::load().parts.get("runtime").map(|p| p.version.clone())
+    Installed::load(dir()).parts.get("runtime").map(|p| p.version.clone())
 }
 
 pub fn has_webview() -> bool {
-    Installed::load().parts.contains_key(WEBVIEW)
+    Installed::load(dir()).parts.contains_key(WEBVIEW)
 }
 
 // ------------------------------------------------------------------------------------------------------------ the list
-
-#[derive(Clone, Debug, PartialEq)]
-struct Entry {
-    name: String,
-    version: String,
-    sha256: String,
-    sources: Vec<String>,
-}
-
-/// The list's entries for a Pogue of this version: for each name, the last line it can use.
-fn parse(text: &str, pogue: &str, testing: bool) -> Vec<Entry> {
-    let mut out: Vec<Entry> = Vec::new();
-    for line in text.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')) {
-        let f: Vec<&str> = line.split_whitespace().collect();
-        let [name, version, sha256, min, sources @ ..] = f.as_slice() else { continue };
-        let sources: Vec<String> = sources.iter().filter(|s| testing || s.starts_with("https://")).map(|s| s.to_string()).collect();
-        if github::parse_sha256(sha256).is_none() || github::newer(min, pogue) {
-            continue;
-        }
-        out.retain(|e| e.name != *name);
-        out.push(Entry { name: name.to_string(), version: version.to_string(), sha256: sha256.to_lowercase(), sources });
-    }
-    out
-}
-
-fn entry<'a>(list: &'a [Entry], name: &str) -> Result<&'a Entry, String> {
-    list.iter().find(|e| e.name == name).ok_or_else(|| t!("the list of downloads has no {name} for this Pogue", name))
-}
 
 fn test_list() -> Option<String> {
     std::env::var(LIST_VAR).ok().filter(|v| !v.is_empty())
@@ -165,7 +103,7 @@ fn online_list() -> Result<Vec<Entry>, String> {
 /// The list the offline installer left, if every file it needs for these names is there (or in place) too.
 fn offline_list(webview: bool) -> Option<Vec<Entry>> {
     let list = read_list(&std::fs::read_to_string(cache().join(LIST_FILE)).ok()?);
-    let have = Installed::load();
+    let have = Installed::load(dir());
     let whole = needed(translator_guess(), webview).iter()
         .all(|n| entry(&list, n).is_ok_and(|e| have.has(e) || cache().join(&e.sha256).is_file()));
     whole.then_some(list)
@@ -224,117 +162,6 @@ pub fn webview_size() -> u64 {
 
 // ---------------------------------------------------------------------------------------------------------- downloading
 
-fn stopped() -> String {
-    t!("cancelled: what was downloaded is kept, and carries on from there next time").to_string()
-}
-
-/// The file with this entry's checksum: the one here already, or downloaded from the first source that gives it. One
-/// cut short carries on where it stopped. `progress` gets the bytes there so far.
-fn fetch(ctx: &Ctx, e: &Entry, progress: &mut dyn FnMut(u64)) -> Result<PathBuf, String> {
-    let dest = cache().join(&e.sha256);
-    if dest.is_file() {
-        if github::sha256_file(&dest)? == e.sha256 {
-            return Ok(dest);
-        }
-        let _ = std::fs::remove_file(&dest);
-    }
-    std::fs::create_dir_all(cache()).map_err(|err| format!("{}: {err}", cache().display()))?;
-    let part = cache().join(format!("{}.part", e.sha256));
-    let mut why = t!("nowhere to download it from").to_string();
-    for url in &e.sources {
-        // a line dropped a few times over a big file: carried on each time
-        for attempt in 0..4 {
-            if attempt > 0 {
-                std::thread::sleep(Duration::from_secs(if test_list().is_some() { 0 } else { attempt * 2 }));
-            }
-            if ctx.cancelled() {
-                return Err(stopped());
-            }
-            let before = part.metadata().map(|m| m.len()).unwrap_or(0);
-            match fetch_from(ctx, url, &part, progress) {
-                Ok(()) => {
-                    if github::sha256_file(&part)? == e.sha256 {
-                        std::fs::rename(&part, &dest).map_err(|err| format!("{}: {err}", dest.display()))?;
-                        return Ok(dest);
-                    }
-                    // not the right file, or carried on from another one: from the start once, then the next source
-                    let _ = std::fs::remove_file(&part);
-                    why = t!("{url}: not the right file (its SHA-256 doesn't match)", url);
-                    if before == 0 {
-                        break;
-                    }
-                }
-                Err(_) if ctx.cancelled() => return Err(stopped()),
-                Err(err) => {
-                    why = err;
-                    // nothing came this time: another try gives the same
-                    if part.metadata().map(|m| m.len()).unwrap_or(0) == before {
-                        break;
-                    }
-                }
-            }
-            ctx.line(why.clone());
-        }
-    }
-    Err(t!("couldn't download {name}: {why}", name = e.name, why))
-}
-
-/// Download `url` to `part`, after what `part` has already.
-fn fetch_from(ctx: &Ctx, url: &str, part: &Path, progress: &mut dyn FnMut(u64)) -> Result<(), String> {
-    ctx.line(url);
-    let mut have = part.metadata().map(|m| m.len()).unwrap_or(0);
-    let mut reader: Box<dyn Read> = if let Some(p) = Path::new(url).is_absolute().then(|| Path::new(url)) {
-        have = 0;
-        let file = std::fs::File::open(p).map_err(|e| format!("{url}: {e}"))?; // not translated: a file's path and the system's error
-        Box::new(file)
-    } else {
-        let mut req = github::agent().get(url);
-        if have > 0 {
-            req = req.set("Range", &format!("bytes={have}-"));
-        }
-        match req.call() {
-            Ok(r) => {
-                if r.status() != 206 {
-                    have = 0; // the whole file again
-                }
-                Box::new(r.into_reader())
-            }
-            // everything was here already
-            Err(ureq::Error::Status(416, _)) if have > 0 => return Ok(()),
-            Err(e) => return Err(t!("download failed: {url}: {e}", url, e)),
-        }
-    };
-    let mut out = std::fs::OpenOptions::new().create(true).write(true).append(have > 0).truncate(have == 0).open(part)
-        .map_err(|e| format!("{}: {e}", part.display()))?;
-    let mut buf = vec![0u8; 1 << 16];
-    let mut last = Instant::now();
-    progress(have);
-    loop {
-        if ctx.cancelled() {
-            return Err(stopped());
-        }
-        let n = reader.read(&mut buf).map_err(|e| t!("download interrupted: {e}", e))?;
-        if n == 0 {
-            break;
-        }
-        out.write_all(&buf[..n]).map_err(|e| format!("{}: {e}", part.display()))?;
-        have += n as u64;
-        if last.elapsed().as_millis() > 100 {
-            progress(have);
-            last = Instant::now();
-        }
-    }
-    progress(have);
-    Ok(())
-}
-
-fn free_space(p: &Path) -> Option<u64> {
-    let there = p.ancestors().find(|a| a.exists())?;
-    let c = std::ffi::CString::new(there.as_os_str().as_encoded_bytes()).ok()?;
-    let mut s: libc::statvfs = unsafe { std::mem::zeroed() };
-    (unsafe { libc::statvfs(c.as_ptr(), &mut s) } == 0).then(|| s.f_bavail as u64 * s.f_frsize as u64)
-}
-
 /// Download and put in place what Android games need, or what is newer than what's here. `webview`: that too (it
 /// stays once it is there). Games keep starting while it downloads; it is put in place once none is running.
 pub fn set_up(ctx: &Ctx, webview: bool) -> Result<String, String> {
@@ -355,7 +182,7 @@ pub fn set_up(ctx: &Ctx, webview: bool) -> Result<String, String> {
     let total = |names: &[&str], have: &Installed| -> u64 {
         names.iter().filter_map(|n| entry(&list, n).ok()).filter(|e| !have.has(e)).map(|e| about_size(&e.name)).sum::<u64>().max(1)
     };
-    let mut have = Installed::load();
+    let mut have = Installed::load(dir());
     if !binary().is_file() {
         have.parts.remove("runtime");
     }
@@ -368,7 +195,7 @@ pub fn set_up(ctx: &Ctx, webview: bool) -> Result<String, String> {
         let e = entry(&list, name)?;
         ctx.step(t!("Downloading ({size})", size = util::human_size(all)));
         let size = about_size(name);
-        let f = fetch(ctx, e, &mut |n| ctx.progress(Some(((done + n.min(size)) as f32 / all as f32).min(1.0))))?;
+        let f = fetch(ctx, e, &cache(), test_list().is_some(), &mut |n| ctx.progress(Some(((done + n.min(size)) as f32 / all as f32).min(1.0))))?;
         done += size;
         Ok(f)
     };
@@ -486,7 +313,7 @@ fn look_again(ctx: &Ctx) {
 
 /// Whether something newer than what is in place is out.
 pub fn outdated() -> Result<bool, String> {
-    let have = Installed::load();
+    let have = Installed::load(dir());
     Ok(online_list()?.iter().any(|e| have.parts.contains_key(&e.name) && !have.has(e)))
 }
 
@@ -1052,17 +879,6 @@ mod tests {
     fn files() {
         assert!(["a.apk", "B.XAPK", "c.apks", "d.ApkM"].iter().all(|f| is_game_file(Path::new(f))));
         assert!(!is_game_file(Path::new("a.appx")) && !is_game_file(Path::new("apk")));
-    }
-
-    #[test]
-    fn the_last_line_this_pogue_can_use() {
-        let (a, b, c) = ("a".repeat(64), "b".repeat(64), "c".repeat(64));
-        let text = format!("# comment\n\nsystem v1 {a} 0 https://x/1\nsystem v2 {b} 0.8.0 https://x/2 http://plain/2\nsystem v3 {c} 9.0 https://x/3\n\
-                            vendor v1 nothash 0 https://x/v\nshort v1\n");
-        let l = parse(&text, "0.8.0", false);
-        assert_eq!(l, vec![Entry { name: "system".into(), version: "v2".into(), sha256: b, sources: vec!["https://x/2".into()] }]);
-        assert_eq!(parse(&text, "0.7.0", false)[0].version, "v1");
-        assert_eq!(parse(&text, "0.8.0", true)[0].sources.len(), 2);
     }
 
     #[test]

@@ -927,10 +927,6 @@ msgstr "Controller and TV mode"
 msgid "Copied {link}"
 msgstr "Copied {link}"
 
-#: src/ui/sidebar.rs:624
-msgid "Copied {title}'s Store ID, {id}."
-msgstr "Copied {title}'s Store ID, {id}."
-
 #: src/ui/dialogs.rs:212
 msgid "Copies the game, Wine and everything they need into a folder of their own, to play without Pogue or move to another computer. A folder named after the game is made where you choose."
 msgstr "Copies the game, Wine and everythin' they need into a folder o' their own, to play without Pogue or sail it to another computer. A folder named after the game be made where ye choose."
@@ -1167,10 +1163,6 @@ msgstr "Haulin' in the wine-{tag} runner ({kind})"
 #: src/ui/mod.rs:123
 msgid "Downloading {name}"
 msgstr "Haulin' in {name}"
-
-#: src/ui/mod.rs:2402
-msgid "Drop a package, a Windows, Windows 3.x, DOS or Android game or installer, a folder or a disc image to add it"
-msgstr "Drop a package, a Windows, Windows 3.x, DOS or Android game or installer, a folder or a disc image on deck to add it"
 
 #: src/ui/bundle.rs:66
 msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
@@ -2408,10 +2400,6 @@ msgstr "Other Windows games and programs set up in Pogue"
 msgid "Other environment variables (NAME=value, one per line):"
 msgstr "Other environment variables (NAME=value, one per line):"
 
-#: src/ui/sidebar.rs:636
-msgid "Other free add-ons (StoreId:OfferToken:Durable, one per line):"
-msgstr "Other free add-ons (StoreId:OfferToken:Durable, one per line):"
-
 #: src/settings.rs:331
 msgid "Other launchers' games: Steam, Lutris, Heroic and Bottles"
 msgstr "Other launchers' games: Steam, Lutris, Heroic and Bottles"
@@ -2470,10 +2458,6 @@ msgstr "Page Down"
 #: src/knownapps_schema.rs:184
 msgid "Page Up"
 msgstr "Page Up"
-
-#: src/ui/sidebar.rs:613
-msgid "Paid"
-msgstr "Paid"
 
 #: src/ui/network.rs:380
 msgid "Pair"
@@ -4518,10 +4502,6 @@ msgstr "Creative's Sound Blaster 16 driver, with FM music (hauled in from the In
 msgid "Wine could not create the prefix in {folder} (run WINEPREFIX=\"{folder}\" {wineboot} -i to see why)"
 msgstr "Wine could not build the prefix in {folder} (run WINEPREFIX=\"{folder}\" {wineboot} -i to see why)"
 
-#: src/ui/sidebar.rs:615
-msgid "Wine has no Microsoft Store to check a purchase, so paid add-ons stay off."
-msgstr "Wine has no Microsoft Store to check a purchase, so paid add-ons stay off."
-
 #: src/wingames.rs:1026
 msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
 msgstr "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
@@ -4561,10 +4541,6 @@ msgstr "X (square)"
 #: src/knownapps_schema.rs:158
 msgid "Y (triangle)"
 msgstr "Y (triangle)"
-
-#: src/ui/library.rs:204
-msgid "You can also drop a package file, a Windows installer or program, an Android game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
-msgstr "Ye can also drop a package file, a Windows installer or program, an Android game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
 
 #: src/ui/welcome.rs:131
 msgid "You can change these later in Settings."
@@ -5755,10 +5731,6 @@ msgstr "{game} isn't set up"
 msgid "{h} h {m} min"
 msgstr "{h} h {m} min"
 
-#: src/ui/sidebar.rs:620
-msgid "{id} (click to copy)"
-msgstr "{id} (click to copy)"
-
 #: src/wingames.rs:1123
 msgid "{id} isn't in the library"
 msgstr "{id} isn't in the library"
@@ -5902,10 +5874,6 @@ msgstr "{name} be set up"
 #: src/disc/fat.rs:343
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr "{name} isn't a DOS file name (8.3)"
-
-#: src/ui/mod.rs:1860
-msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-msgstr "{name} isn't somethin' Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
 
 #: src/uwp.rs:421
 msgid "{name} needs the framework package {n} (version {v} or later), which isn't imported: copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it"
@@ -6502,9 +6470,6 @@ msgstr "Windows' registry ({file}) weren't written all the way the last time Win
 msgid "Other add-ons"
 msgstr "Other add-ons"
 
-msgid "These add-ons aren't enabled automatically. You can manually add their codes below if you own them."
-msgstr "These add-ons don't be hoisted on their own, matey. If ye own 'em, ye can add their codes by hand below."
-
 msgid "{entry} (click to copy)"
 msgstr "{entry} (click to copy)"
 
@@ -6917,3 +6882,258 @@ msgstr "Set sail in a window instead of full screen. In full screen, steer the m
 #: src/android.rs:477
 msgid "Looking for Android games installed before"
 msgstr "Lookin' fer Android games brought aboard before"
+
+#: src/ui/xbox360.rs:60
+msgid "Adding Xbox 360 games"
+msgstr "Bringin' Xbox 360 games aboard"
+
+#: src/ui/parts.rs:96
+msgid "Already here"
+msgstr "Already in the hold"
+
+#: src/ui/mod.rs:2605
+msgid "An Xbox 360 game: its disc image (.iso) or package…"
+msgstr "An Xbox 360 game: its disc image (.iso) or package…"
+
+#: src/ui/mod.rs:872
+msgid "An update for what Xbox 360 games run on is available."
+msgstr "Fresh riggin' fer what Xbox 360 games run on be available."
+
+#: src/ui/parts.rs:47
+msgid "Android games, on a small Android of their own."
+msgstr "Android games, on a wee Android o' their own."
+
+#: src/ui/xbox360.rs:168
+msgid "Changes to this game made by its players. They count from its next start."
+msgstr "Changes to this game made by its players. They count from its next start."
+
+#: src/ui/mod.rs:1659
+msgid "Choose an Xbox 360 game"
+msgstr "Choose an Xbox 360 game"
+
+#: src/ui/mod.rs:1660
+msgid "Choose an Xbox 360 game's folder, or a folder of them"
+msgstr "Choose an Xbox 360 game's folder, or a folder o' them"
+
+#: src/ui/dialogs.rs:1277
+msgid "Choose what Pogue can play…"
+msgstr "Choose what Pogue can play…"
+
+#: src/ui/parts.rs:41
+msgid "DOSBox-X for DOS games, and what games for Windows 1 to 3.x, 95, 98, ME, NT and 2000 need."
+msgstr "DOSBox-X fer DOS games, an' what games fer Windows 1 to 3.x, 95, 98, ME, NT and 2000 need."
+
+#: src/ui/xbox360.rs:116
+msgid "Delete its saves too (this can't be undone)"
+msgstr "Send its saves to Davy Jones' locker too (there be no bringin' 'em back)"
+
+#: src/ui/xbox360.rs:97
+msgid "Download: about {size}."
+msgstr "Haul: about {size}."
+
+#: src/ui/mod.rs:2440
+msgid "Drop a package, a Windows, Windows 3.x, DOS, Android or Xbox 360 game or installer, a folder or a disc image to add it"
+msgstr "Drop a package, a Windows, Windows 3.x, DOS, Android or Xbox 360 game or installer, a folder or a disc image on deck to add it"
+
+#: src/ui/xbox360.rs:209
+msgid "Everything is player 1's unless you change it here. This counts for every Xbox 360 game, from its next start."
+msgstr "Everythin' be player 1's unless ye change it here. This counts fer every Xbox 360 game, from its next start."
+
+#: src/ui/xbox360.rs:167
+msgid "Game patches"
+msgstr "Game patches"
+
+#: src/ui/xbox360.rs:69
+msgid "Getting ready for Xbox 360 games"
+msgstr "Makin' ready fer Xbox 360 games"
+
+#: src/xbox360.rs:344
+msgid "Looking at {name}"
+msgstr "Lookin' at {name}"
+
+#: src/ui/parts.rs:43
+msgid "Modern Gaming"
+msgstr "Modern Gamin'"
+
+#: src/ui/xbox360.rs:239
+msgid "No controller is plugged in."
+msgstr "No controller be plugged in."
+
+#: src/ui/xbox360.rs:226
+#: src/ui/xbox360.rs:228
+msgid "Player {n}"
+msgstr "Player {n}"
+
+#: src/ui/sidebar.rs:406
+msgid "Players"
+msgstr "Players"
+
+#: src/ui/parts.rs:32
+msgid "Pogue downloads what you tick in the background. What you leave out is fetched only if a game needs it."
+msgstr "Pogue hauls in what ye tick in the background. What ye leave out be fetched only if a game needs it."
+
+#: src/ui/xbox360.rs:95
+msgid "Pogue needs a small extra part to play Xbox 360 games, downloaded once."
+msgstr "Pogue needs a wee extra part to play Xbox 360 games, hauled in just once."
+
+#: src/ui/xbox360.rs:114
+msgid "Remove {title} from the library?"
+msgstr "Remove {title} from the library?"
+
+#: src/ui/xbox360.rs:139
+msgid "Removing {title}: {e}"
+msgstr "Removin' {title}: {e}"
+
+#: src/ui/parts.rs:41
+msgid "Retro Gaming"
+msgstr "Retro Gamin'"
+
+#: src/ui/dialogs.rs:1277
+msgid "Retro and modern Windows games, Xbox 360 games and Android games: what is downloaded for each"
+msgstr "Retro and modern Windows games, Xbox 360 games and Android games: what be downloaded fer each"
+
+#: src/ui/parts.rs:37
+msgid "Runs Windows games and apps, with the web pages some of them show."
+msgstr "Runs Windows games and apps, with the web pages some o' them show."
+
+#: src/ui/xbox360.rs:102
+msgid "Set it up and add"
+msgstr "Rig it up and add"
+
+#: src/xbox360.rs:390
+msgid "Some games were added, but not all: {why}"
+msgstr "Some games came aboard, but not all: {why}"
+
+#: src/ui/xbox360.rs:164
+msgid "Start in a window instead of full screen. F11 switches while playing."
+msgstr "Start in a window instead o' full screen. F11 switches while ye play."
+
+#: src/ui/parts.rs:43
+msgid "The frameworks and runtimes newer Windows games and Microsoft Store apps need: Visual C++, .NET, DirectX and more."
+msgstr "The frameworks and runtimes newer Windows games and Microsoft Store apps need: Visual C++, .NET, DirectX and more."
+
+#: src/ui/xbox360.rs:99
+msgid "The game's files stay where they are: keep them there to play it."
+msgstr "The game's files stay where they be: keep 'em there to play it."
+
+#: src/ui/xbox360.rs:115
+msgid "The game's own files stay where they are, so you can add it again."
+msgstr "The game's own files stay where they be, so ye can add it again."
+
+#: src/ui/xbox360.rs:69
+msgid "Updating what Xbox 360 games run on"
+msgstr "Refittin' what Xbox 360 games run on"
+
+#: src/xbox360.rs:191
+msgid "What Xbox 360 games run on is up to date"
+msgstr "What Xbox 360 games run on be shipshape and up to date"
+
+#: src/ui/parts.rs:31
+msgid "What would you like to play?"
+msgstr "What would ye like to play?"
+
+#: src/ui/sidebar.rs:407
+msgid "Which player each controller and the keyboard are"
+msgstr "Which player each controller and the keyboard be"
+
+#: src/settings.rs:387
+msgid "Xbox 360"
+msgstr "Xbox 360"
+
+#: src/others.rs:41
+msgid "Xbox 360 game"
+msgstr "Xbox 360 game"
+
+#: src/xbox360.rs:191
+msgid "Xbox 360 games are ready to be added"
+msgstr "Xbox 360 games be ready to come aboard"
+
+#: src/settings.rs:387
+msgid "Xbox 360 games set up in Pogue"
+msgstr "Xbox 360 games rigged up in Pogue"
+
+#: src/ui/parts.rs:45
+msgid "Xbox 360 games, from disc images and game folders."
+msgstr "Xbox 360 games, from disc images and game folders."
+
+#: src/ui/mod.rs:2609
+msgid "Xbox 360 games: a folder with one or more…"
+msgstr "Xbox 360 games: a folder with one or more…"
+
+#: src/ui/library.rs:204
+msgid "You can also drop a package file, a Windows installer or program, an Android or Xbox 360 game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "Ye can also drop a package file, a Windows installer or program, an Android or Xbox 360 game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+
+#: src/ui/xbox360.rs:91
+msgid "Your first Xbox 360 game"
+msgstr "Yer first Xbox 360 game"
+
+#: src/ui/parts.rs:96
+msgid "about {size}"
+msgstr "about {size}"
+
+#: src/xbox360.rs:240
+msgid "it asks for disc {n}, which isn't in the library: add it to this game by dropping it on Pogue"
+msgstr "it asks fer disc {n}, which ain't in the library: add it to this game by droppin' it on Pogue"
+
+#: src/xbox360.rs:554
+msgid "it isn't in the library any more"
+msgstr "it ain't in the library no more"
+
+#: src/xbox360.rs:245
+msgid "its files aren't where they were"
+msgstr "its files ain't where they were"
+
+#: src/xbox360.rs:560
+msgid "its files aren't where they were: {path}"
+msgstr "its files ain't where they were: {path}"
+
+#: src/xbox360.rs:355
+msgid "no Xbox 360 game was found in it"
+msgstr "no Xbox 360 game was found in it"
+
+#: src/xbox360.rs:244
+msgid "the game couldn't be started: its files may be damaged or incomplete"
+msgstr "the game couldn't set sail: its files may be damaged or incomplete"
+
+#: src/xbox360.rs:243
+msgid "the game crashed"
+msgstr "the game ran aground (crashed)"
+
+#: src/xbox360.rs:246
+msgid "the graphics card can't run it: Xbox 360 games need Vulkan"
+msgstr "the graphics card can't run it: Xbox 360 games need Vulkan"
+
+#: src/xbox360.rs:158
+msgid "there isn't enough room in {folder}: Xbox 360 games need {size} free to set up"
+msgstr "there be not enough room in {folder}: Xbox 360 games need {size} free to set up"
+
+#: src/ui/parts.rs:48
+msgid "waydroid-pogue (Android support)"
+msgstr "waydroid-pogue (Android support)"
+
+#: src/xbox360.rs:557
+msgid "what Xbox 360 games run on isn't here: open Pogue and start it from there"
+msgstr "what Xbox 360 games run on ain't here: open Pogue and start it from there"
+
+#: src/ui/parts.rs:37
+msgid "wine-pogue-gecko (required)"
+msgstr "wine-pogue-gecko (required)"
+
+#: src/ui/parts.rs:45
+msgid "xenia-pogue (Xbox 360 support)"
+msgstr "xenia-pogue (Xbox 360 support)"
+
+#: src/ui/mod.rs:1894
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "{name} isn't somethin' Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+
+#: src/xbox360.rs:393
+msgid "{n} game is in your library"
+msgid_plural "{n} games are in your library"
+msgstr[0] "{n} game be in yer library"
+msgstr[1] "{n} games be in yer library"
+
+#: src/xbox360.rs:392
+msgid "{title} is in your library"
+msgstr "{title} be in yer library"

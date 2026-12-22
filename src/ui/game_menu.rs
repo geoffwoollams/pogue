@@ -165,6 +165,14 @@ impl Gui {
                 self.android_options_ui(ui, a);
             }
         }
+        if a.other_source() == Some(crate::others::Source::Xbox360) {
+            if popup {
+                ui.menu_button(t!("Options"), |ui| self.xbox360_options_ui(ui, a));
+            } else {
+                section(ui, t!("Options"));
+                self.xbox360_options_ui(ui, a);
+            }
+        }
         if !a.broken() && a.is_uwp() {
             let title = if a.slot.is_some() { t!("Options for version {version}", version = a.slot.as_deref().unwrap_or("")) } else { t!("Options").into() };
             if popup {
@@ -290,7 +298,7 @@ impl Gui {
             self.settings.save();
             return true;
         }
-        if item(ui, true, if a.other_source() == Some(crate::others::Source::Windows) { t!("Remove…") } else { t!("Uninstall…") }) {
+        if item(ui, true, if matches!(a.other_source(), Some(crate::others::Source::Windows | crate::others::Source::Xbox360)) { t!("Remove…") } else { t!("Uninstall…") }) {
             self.dialog = Some(super::dialogs::uninstall(self, a));
             return true;
         }

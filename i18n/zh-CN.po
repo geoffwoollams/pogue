@@ -921,10 +921,6 @@ msgstr "控制器和电视模式"
 msgid "Copied {link}"
 msgstr "已复制 {link}"
 
-#: src/ui/sidebar.rs:624
-msgid "Copied {title}'s Store ID, {id}."
-msgstr "已复制 {title} 的商店 ID：{id}。"
-
 #: src/ui/dialogs.rs:212
 msgid "Copies the game, Wine and everything they need into a folder of their own, to play without Pogue or move to another computer. A folder named after the game is made where you choose."
 msgstr "将游戏、Wine 及其所需的一切复制到单独的文件夹中，无需 Pogue 即可游玩，或移到另一台电脑上。会在你选择的位置创建一个以游戏命名的文件夹。"
@@ -1160,10 +1156,6 @@ msgstr "正在下载 wine-{tag} 运行器（{kind}）"
 #: src/ui/mod.rs:123
 msgid "Downloading {name}"
 msgstr "正在下载 {name}"
-
-#: src/ui/mod.rs:2402
-msgid "Drop a package, a Windows, Windows 3.x, DOS or Android game or installer, a folder or a disc image to add it"
-msgstr "拖入应用包、Windows、Windows 3.x、DOS 或 Android 游戏或安装程序、文件夹或光盘镜像即可添加"
 
 #: src/ui/bundle.rs:66
 msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
@@ -2398,10 +2390,6 @@ msgstr "在 Pogue 中设置的其他 Windows 游戏和程序"
 msgid "Other environment variables (NAME=value, one per line):"
 msgstr "其他环境变量（名称=值，每行一个）："
 
-#: src/ui/sidebar.rs:636
-msgid "Other free add-ons (StoreId:OfferToken:Durable, one per line):"
-msgstr "其他免费附加内容（StoreId:OfferToken:Durable，每行一个）："
-
 #: src/settings.rs:331
 msgid "Other launchers' games: Steam, Lutris, Heroic and Bottles"
 msgstr "其他启动器的游戏：Steam、Lutris、Heroic 和 Bottles"
@@ -2460,10 +2448,6 @@ msgstr "Page Down"
 #: src/knownapps_schema.rs:184
 msgid "Page Up"
 msgstr "Page Up"
-
-#: src/ui/sidebar.rs:613
-msgid "Paid"
-msgstr "付费"
 
 #: src/ui/network.rs:380
 msgid "Pair"
@@ -4499,10 +4483,6 @@ msgstr "Creative 的 Sound Blaster 16 驱动程序和 FM 音乐（从 Internet A
 msgid "Wine could not create the prefix in {folder} (run WINEPREFIX=\"{folder}\" {wineboot} -i to see why)"
 msgstr "Wine 无法在 {folder} 中创建前缀（运行 WINEPREFIX=\"{folder}\" {wineboot} -i 查看原因）"
 
-#: src/ui/sidebar.rs:615
-msgid "Wine has no Microsoft Store to check a purchase, so paid add-ons stay off."
-msgstr "Wine 没有可以验证购买的 Microsoft Store，因此付费附加内容保持关闭。"
-
 #: src/wingames.rs:1026
 msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
 msgstr "Wine 需要用 DOSBox 运行 DOS 程序，但尚未安装：请安装 DOSBox-X、DOSBox Staging 或 DOSBox 来玩它"
@@ -4542,10 +4522,6 @@ msgstr "X（方块）"
 #: src/knownapps_schema.rs:158
 msgid "Y (triangle)"
 msgstr "Y（三角）"
-
-#: src/ui/library.rs:204
-msgid "You can also drop a package file, a Windows installer or program, an Android game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
-msgstr "你也可以将应用包文件、Windows 安装程序或程序、Android 游戏、文件夹或光盘镜像（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）拖到此窗口上。"
 
 #: src/ui/welcome.rs:131
 msgid "You can change these later in Settings."
@@ -5735,10 +5711,6 @@ msgstr "尚未设置 {game}"
 msgid "{h} h {m} min"
 msgstr "{h} 小时 {m} 分钟"
 
-#: src/ui/sidebar.rs:620
-msgid "{id} (click to copy)"
-msgstr "{id}（点击复制）"
-
 #: src/wingames.rs:1123
 msgid "{id} isn't in the library"
 msgstr "{id} 不在游戏库中"
@@ -5881,10 +5853,6 @@ msgstr "{name} 已设置"
 #: src/disc/fat.rs:343
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr "{name} 不是 DOS 文件名（8.3 格式）"
-
-#: src/ui/mod.rs:1860
-msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-msgstr "{name} 不是 Pogue 能安装的内容：请拖入应用包文件（.appx、.msix、.appxbundle、.msixbundle、Windows Phone 的 .xap）、Windows 安装程序或程序（.exe、.msi）、Windows 3.x 或 DOS 游戏（.exe、.com）、Android 游戏（.apk、.xapk、.apks、.apkm）、游戏文件夹、.pogue 包或光盘镜像（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）。"
 
 #: src/uwp.rs:421
 msgid "{name} needs the framework package {n} (version {v} or later), which isn't imported: copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it"
@@ -6465,9 +6433,6 @@ msgstr "上次运行 Windows 时，其注册表（{file}）未能完整写入：
 msgid "Other add-ons"
 msgstr "其他附加内容"
 
-msgid "These add-ons aren't enabled automatically. You can manually add their codes below if you own them."
-msgstr "这些附加内容不会自动启用。如果你拥有它们，可以在下方手动添加它们的代码。"
-
 msgid "{entry} (click to copy)"
 msgstr "{entry}（点击复制）"
 
@@ -6876,3 +6841,257 @@ msgstr "以窗口而非全屏方式启动。全屏时，将鼠标移到屏幕顶
 #: src/android.rs:477
 msgid "Looking for Android games installed before"
 msgstr "正在查找之前安装的 Android 游戏"
+
+#: src/ui/xbox360.rs:60
+msgid "Adding Xbox 360 games"
+msgstr "正在添加 Xbox 360 游戏"
+
+#: src/ui/parts.rs:96
+msgid "Already here"
+msgstr "这里已有"
+
+#: src/ui/mod.rs:2605
+msgid "An Xbox 360 game: its disc image (.iso) or package…"
+msgstr "Xbox 360 游戏：选择其光盘镜像（.iso）或包文件…"
+
+#: src/ui/mod.rs:872
+msgid "An update for what Xbox 360 games run on is available."
+msgstr "Xbox 360 游戏的运行环境有可用更新。"
+
+#: src/ui/parts.rs:47
+msgid "Android games, on a small Android of their own."
+msgstr "Android 游戏，运行在专属的小型 Android 系统上。"
+
+#: src/ui/xbox360.rs:168
+msgid "Changes to this game made by its players. They count from its next start."
+msgstr "由该游戏的玩家制作的改动。从下次启动起生效。"
+
+#: src/ui/mod.rs:1659
+msgid "Choose an Xbox 360 game"
+msgstr "选择 Xbox 360 游戏"
+
+#: src/ui/mod.rs:1660
+msgid "Choose an Xbox 360 game's folder, or a folder of them"
+msgstr "选择一个 Xbox 360 游戏的文件夹，或包含多个游戏文件夹的文件夹"
+
+#: src/ui/dialogs.rs:1277
+msgid "Choose what Pogue can play…"
+msgstr "选择 Pogue 可以玩什么…"
+
+#: src/ui/parts.rs:41
+msgid "DOSBox-X for DOS games, and what games for Windows 1 to 3.x, 95, 98, ME, NT and 2000 need."
+msgstr "用于 DOS 游戏的 DOSBox-X，以及 Windows 1 至 3.x、95、98、ME、NT 和 2000 游戏所需的内容。"
+
+#: src/ui/xbox360.rs:116
+msgid "Delete its saves too (this can't be undone)"
+msgstr "同时删除其存档（无法撤销）"
+
+#: src/ui/xbox360.rs:97
+msgid "Download: about {size}."
+msgstr "下载：约 {size}。"
+
+#: src/ui/mod.rs:2440
+msgid "Drop a package, a Windows, Windows 3.x, DOS, Android or Xbox 360 game or installer, a folder or a disc image to add it"
+msgstr "拖入应用包、Windows、Windows 3.x、DOS、Android 或 Xbox 360 游戏或安装程序、文件夹或光盘镜像即可添加"
+
+#: src/ui/xbox360.rs:209
+msgid "Everything is player 1's unless you change it here. This counts for every Xbox 360 game, from its next start."
+msgstr "除非在此更改，否则全部属于玩家 1。此设置适用于所有 Xbox 360 游戏，从下次启动起生效。"
+
+#: src/ui/xbox360.rs:167
+msgid "Game patches"
+msgstr "游戏补丁"
+
+#: src/ui/xbox360.rs:69
+msgid "Getting ready for Xbox 360 games"
+msgstr "正在为 Xbox 360 游戏做准备"
+
+#: src/xbox360.rs:344
+msgid "Looking at {name}"
+msgstr "正在查看 {name}"
+
+#: src/ui/parts.rs:43
+msgid "Modern Gaming"
+msgstr "现代游戏"
+
+#: src/ui/xbox360.rs:239
+msgid "No controller is plugged in."
+msgstr "未连接任何手柄。"
+
+#: src/ui/xbox360.rs:226
+#: src/ui/xbox360.rs:228
+msgid "Player {n}"
+msgstr "玩家 {n}"
+
+#: src/ui/sidebar.rs:406
+msgid "Players"
+msgstr "玩家"
+
+#: src/ui/parts.rs:32
+msgid "Pogue downloads what you tick in the background. What you leave out is fetched only if a game needs it."
+msgstr "Pogue 会在后台下载你勾选的内容。未勾选的内容只在游戏需要时才会获取。"
+
+#: src/ui/xbox360.rs:95
+msgid "Pogue needs a small extra part to play Xbox 360 games, downloaded once."
+msgstr "Pogue 需要一个小型附加组件才能运行 Xbox 360 游戏，只需下载一次。"
+
+#: src/ui/xbox360.rs:114
+msgid "Remove {title} from the library?"
+msgstr "要从库中移除 {title} 吗？"
+
+#: src/ui/xbox360.rs:139
+msgid "Removing {title}: {e}"
+msgstr "移除 {title} 时出错：{e}"
+
+#: src/ui/parts.rs:41
+msgid "Retro Gaming"
+msgstr "怀旧游戏"
+
+#: src/ui/dialogs.rs:1277
+msgid "Retro and modern Windows games, Xbox 360 games and Android games: what is downloaded for each"
+msgstr "怀旧与现代 Windows 游戏、Xbox 360 游戏和 Android 游戏：各自要下载的内容"
+
+#: src/ui/parts.rs:37
+msgid "Runs Windows games and apps, with the web pages some of them show."
+msgstr "运行 Windows 游戏和应用，包括其中部分显示的网页。"
+
+#: src/ui/xbox360.rs:102
+msgid "Set it up and add"
+msgstr "设置并添加"
+
+#: src/xbox360.rs:390
+msgid "Some games were added, but not all: {why}"
+msgstr "部分游戏已添加，但并非全部：{why}"
+
+#: src/ui/xbox360.rs:164
+msgid "Start in a window instead of full screen. F11 switches while playing."
+msgstr "在窗口中而非全屏启动。游玩时按 F11 切换。"
+
+#: src/ui/parts.rs:43
+msgid "The frameworks and runtimes newer Windows games and Microsoft Store apps need: Visual C++, .NET, DirectX and more."
+msgstr "较新的 Windows 游戏和 Microsoft Store 应用所需的框架和运行库：Visual C++、.NET、DirectX 等。"
+
+#: src/ui/xbox360.rs:99
+msgid "The game's files stay where they are: keep them there to play it."
+msgstr "游戏文件保留在原处：要玩这个游戏，请不要移动它们。"
+
+#: src/ui/xbox360.rs:115
+msgid "The game's own files stay where they are, so you can add it again."
+msgstr "游戏本身的文件保留在原处，因此可以再次添加。"
+
+#: src/ui/xbox360.rs:69
+msgid "Updating what Xbox 360 games run on"
+msgstr "正在更新 Xbox 360 游戏的运行环境"
+
+#: src/xbox360.rs:191
+msgid "What Xbox 360 games run on is up to date"
+msgstr "Xbox 360 游戏的运行环境已是最新"
+
+#: src/ui/parts.rs:31
+msgid "What would you like to play?"
+msgstr "你想玩什么？"
+
+#: src/ui/sidebar.rs:407
+msgid "Which player each controller and the keyboard are"
+msgstr "每个手柄和键盘分别对应哪位玩家"
+
+#: src/settings.rs:387
+msgid "Xbox 360"
+msgstr "Xbox 360"
+
+#: src/others.rs:41
+msgid "Xbox 360 game"
+msgstr "Xbox 360 游戏"
+
+#: src/xbox360.rs:191
+msgid "Xbox 360 games are ready to be added"
+msgstr "现在可以添加 Xbox 360 游戏了"
+
+#: src/settings.rs:387
+msgid "Xbox 360 games set up in Pogue"
+msgstr "在 Pogue 中设置的 Xbox 360 游戏"
+
+#: src/ui/parts.rs:45
+msgid "Xbox 360 games, from disc images and game folders."
+msgstr "从光盘镜像和游戏文件夹运行 Xbox 360 游戏。"
+
+#: src/ui/mod.rs:2609
+msgid "Xbox 360 games: a folder with one or more…"
+msgstr "Xbox 360 游戏：选择包含一个或多个游戏的文件夹…"
+
+#: src/ui/library.rs:204
+msgid "You can also drop a package file, a Windows installer or program, an Android or Xbox 360 game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "你也可以将应用包文件、Windows 安装程序或程序、Android 或 Xbox 360 游戏、文件夹或光盘镜像（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）拖到此窗口上。"
+
+#: src/ui/xbox360.rs:91
+msgid "Your first Xbox 360 game"
+msgstr "你的第一个 Xbox 360 游戏"
+
+#: src/ui/parts.rs:96
+msgid "about {size}"
+msgstr "约 {size}"
+
+#: src/xbox360.rs:240
+msgid "it asks for disc {n}, which isn't in the library: add it to this game by dropping it on Pogue"
+msgstr "它要求插入第 {n} 张光盘，但库中没有：将该光盘拖到 Pogue 上即可添加到此游戏"
+
+#: src/xbox360.rs:554
+msgid "it isn't in the library any more"
+msgstr "它已不在库中"
+
+#: src/xbox360.rs:245
+msgid "its files aren't where they were"
+msgstr "它的文件已不在原来的位置"
+
+#: src/xbox360.rs:560
+msgid "its files aren't where they were: {path}"
+msgstr "它的文件已不在原来的位置：{path}"
+
+#: src/xbox360.rs:355
+msgid "no Xbox 360 game was found in it"
+msgstr "其中未找到 Xbox 360 游戏"
+
+#: src/xbox360.rs:244
+msgid "the game couldn't be started: its files may be damaged or incomplete"
+msgstr "游戏无法启动：其文件可能已损坏或不完整"
+
+#: src/xbox360.rs:243
+msgid "the game crashed"
+msgstr "游戏崩溃了"
+
+#: src/xbox360.rs:246
+msgid "the graphics card can't run it: Xbox 360 games need Vulkan"
+msgstr "显卡无法运行它：Xbox 360 游戏需要 Vulkan"
+
+#: src/xbox360.rs:158
+msgid "there isn't enough room in {folder}: Xbox 360 games need {size} free to set up"
+msgstr "{folder} 中的空间不足：设置 Xbox 360 游戏需要 {size} 可用空间"
+
+#: src/ui/parts.rs:48
+msgid "waydroid-pogue (Android support)"
+msgstr "waydroid-pogue（Android 支持）"
+
+#: src/xbox360.rs:557
+msgid "what Xbox 360 games run on isn't here: open Pogue and start it from there"
+msgstr "缺少 Xbox 360 游戏的运行环境：请打开 Pogue 并从那里启动"
+
+#: src/ui/parts.rs:37
+msgid "wine-pogue-gecko (required)"
+msgstr "wine-pogue-gecko（必需）"
+
+#: src/ui/parts.rs:45
+msgid "xenia-pogue (Xbox 360 support)"
+msgstr "xenia-pogue（Xbox 360 支持）"
+
+#: src/ui/mod.rs:1894
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "{name} 不是 Pogue 能安装的内容：请拖入应用包文件（.appx、.msix、.appxbundle、.msixbundle、Windows Phone 的 .xap）、Windows 安装程序或程序（.exe、.msi）、Windows 3.x 或 DOS 游戏（.exe、.com）、Android 游戏（.apk、.xapk、.apks、.apkm）、Xbox 360 游戏、游戏文件夹、.pogue 包或光盘镜像（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）。"
+
+#: src/xbox360.rs:393
+msgid "{n} game is in your library"
+msgid_plural "{n} games are in your library"
+msgstr[0] "库中已有 {n} 个游戏"
+
+#: src/xbox360.rs:392
+msgid "{title} is in your library"
+msgstr "{title} 已在库中"
