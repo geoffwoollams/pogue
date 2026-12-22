@@ -115,7 +115,7 @@ impl Gui {
         }
         self.ready.tried = true;
         self.first_setup();
-        for c in Console::ALL.into_iter().filter(|c| !c.installed()) {
+        for c in Console::ALL.into_iter().filter(|c| !c.installed() && c.unsupported().is_none()) {
             if !c.runner().may_not_be_out() {
                 self.console_get_ready(c);
                 continue;
@@ -207,7 +207,7 @@ impl Gui {
         }
         let windows = of(self.job(self.runtime_job.as_ref().map(|(id, _)| *id)), self.rt.installed());
         let consoles = |k: Kind| together(k.consoles().iter().filter(|c| !c.runner().may_not_be_out() || c.installed() || self.ready.consoles[**c as usize].is_some())
-            .map(|c| of(self.job(self.ready.consoles[*c as usize]), c.installed())).collect());
+            .map(|c| c.unsupported().map_or_else(|| of(self.job(self.ready.consoles[*c as usize]), c.installed()), Now::Never)).collect());
         let all = vec![
             (Kind::Windows, windows),
             (Kind::Retro, part(setup::Part::Retro)),

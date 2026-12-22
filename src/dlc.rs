@@ -149,7 +149,7 @@ pub fn fetch_if_missing(rt: &Runtime, app: &crate::apps::App) -> Option<Catalogu
 
 /// Whether the runner's Wine knows `--list-dlc` (wine-pogue's ntdll patch): an older one would start the game instead.
 pub fn runner_lists_dlc(rt: &Runtime) -> bool {
-    let ntdll = rt.wine_bin().parent().map(|r| r.join("lib/wine/x86_64-unix/ntdll.so")).unwrap_or_default();
+    let ntdll = rt.wine_bin().parent().map(|r| r.join(format!("lib/wine/{}-unix/ntdll.so", crate::arch::Arch::HERE.name()))).unwrap_or_default();
     std::fs::read(ntdll).map(|b| b.windows(10).any(|w| w == b"--list-dlc")).unwrap_or(false)
 }
 

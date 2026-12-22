@@ -135,10 +135,10 @@ fn make_offer(transfer: &str, req: &Request, plan: &Plan, theirs: &Hello) -> Off
         });
     }
     // the runner (only a complete one, and only if none is there) and DOSBox-X the other side hasn't, should it need
-    // them
+    // them: never one for another kind of computer
     let mut runners = Vec::new();
     let mut dosbox = None;
-    if !req.saves_only {
+    if !req.saves_only && theirs.same_kind(crate::arch::Arch::HERE) {
         for k in &needs {
             if theirs.runners.iter().filter_map(|k| RunnerKind::from_key(k)).any(|k| k.complete()) || theirs.runners.contains(k) {
                 continue;

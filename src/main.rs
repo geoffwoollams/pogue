@@ -4,6 +4,7 @@ mod i18n;
 mod analytics;
 mod android;
 mod apps;
+mod arch;
 mod appx;
 mod bundle;
 mod consoles;
@@ -544,6 +545,11 @@ fn main() {
                 let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
                 jobs.queue("remove", move |ctx| uwp::remove(ctx, &rt, &uwp::Data::main(), &name, data, false)); // not translated: a job run in the terminal (CLI), its title never shown
                 std::process::exit(job_in_terminal(jobs));
+            }
+            "--test-assets" => {
+                // for testing (scripts/package-release.sh): the files of the releases this Pogue updates itself and wine-pogue from
+                println!("{} {}", selfinstall::ASSET, runtime::ASSET);
+                return;
             }
             "--test-install-runner" => {
                 // for testing: install the runner from a release whose assets are at BASE-URL/<asset name>

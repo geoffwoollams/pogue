@@ -58,9 +58,16 @@ pub struct Hello {
     /// The receiver: the runner types it has, and whether it has wine-pogue's DOSBox-X.
     pub runners: Vec<String>,
     pub dosbox: bool,
+    /// The kind of computer it is for (arch.rs): a runner and DOSBox-X are only sent between two of the same. Empty from a
+    /// Pogue from before there was one for ARM64.
+    pub arch: String,
 }
 
 impl Hello {
+    /// A runner or DOSBox-X from the one works on the other.
+    pub fn same_kind(&self, arch: crate::arch::Arch) -> bool {
+        crate::arch::Arch::of_peer(&self.arch) == Some(arch)
+    }
     pub fn can(&self, cap: &str) -> bool {
         self.caps.iter().any(|c| c == cap)
     }

@@ -294,8 +294,8 @@ fn menu_runner(key: &str) -> Option<(PathBuf, PathBuf)> {
     let bin = ws.parent()?;
     let root = bin.parent()?;
     let wine = bin.join("wine");
-    let has = ["lib/wine/x86_64-windows", "lib64/wine/x86_64-windows"].iter()
-        .any(|d| root.join(d).join("pogueoverlay.exe").is_file());
+    let has = ["lib/wine", "lib64/wine"].iter()
+        .any(|d| root.join(d).join(crate::arch::Arch::HERE.windows_dir()).join("pogueoverlay.exe").is_file());
     (has && wine.is_file()).then_some((wine, prefix))
 }
 

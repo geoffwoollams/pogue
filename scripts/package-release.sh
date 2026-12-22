@@ -1,44 +1,77 @@
 #!/bin/bash
-# Builds the release binary in Docker and puts it, its checksum and release notes in dist/, ready for:
-#   gh release create v$VERSION --title "Pogue $VERSION" dist/pogue-x86_64 dist/pogue-x86_64.sha256 --notes-file dist/NOTES.md
-# The asset names stay the same in every release: self-update and releases/latest/download/... rely on them.
-# While OLD_ASSET_NAME=1, the binary is also written as wine-uwp-gui-x86_64 (Pogue's name before 0.5, a hard link of
-# the same file with its own checksum), which Pogue 0.4 and older update from. Off since 0.6.0: releases carry only pogue-x86_64.
+# Builds the release binaries in Docker, for x86-64 and for ARM64 Linux, and puts them, their checksums and release
+# notes in dist/, ready for the `gh release create` command it prints at its end.
+# The asset names stay the same in every release: self-update and releases/latest/download/... rely on them. Each Pogue
+# updates itself from the file for its own kind of computer (ASSET in src/selfinstall.rs), and takes the runner for it
+# (ASSET in src/runtime.rs): both are checked here, the ARM64 one's by running it with qemu-aarch64.
+# While OLD_ASSET_NAME=1, the x86-64 binary is also written as wine-uwp-gui-x86_64 (Pogue's name before 0.5, a hard link of
+# the same file with its own checksum), which Pogue 0.4 and older update from. Off since 0.6.0.
+# ARM64_ROOT: a folder with an ARM64 Linux's libraries (lib/ld-linux-aarch64.so.1, libc), for qemu; default: the one in
+# wine-pogue's build folder, else Debian's cross-building packages' (libc6-arm64-cross).
 # Refuses uncommitted changes, so a release is always a commit's build.
 set -euo pipefail
 OLD_ASSET_NAME=0
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$REPO"
+die() { echo "error: $*" >&2; exit 1; }
 VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
-[ -z "$(git status --porcelain)" ] || { echo "error: commit your changes first" >&2; exit 1; }
+[ -z "$(git status --porcelain)" ] || die "commit your changes first"
+if [ -z "${ARM64_ROOT:-}" ]; then
+    for ARM64_ROOT in "$HOME/src/wine-uwp/build/arm64/tc/root" /usr/aarch64-linux-gnu; do
+        [ ! -e "$ARM64_ROOT/lib/ld-linux-aarch64.so.1" ] || break
+    done
+fi
+command -v qemu-aarch64 >/dev/null && [ -e "$ARM64_ROOT/lib/ld-linux-aarch64.so.1" ] ||
+    die "checking the ARM64 Pogue needs qemu-aarch64 (qemu-user) and an ARM64 Linux's libraries: libc6-arm64-cross, or ARM64_ROOT"
 scripts/build.sh test --release
 scripts/build.sh
-BIN=target/x86_64-unknown-linux-gnu/release/pogue
-"$BIN" --version | grep -qx "pogue $VERSION" || { echo "error: the binary doesn't report $VERSION" >&2; exit 1; }
+scripts/build.sh --arm64
+
 mkdir -p dist
-rm -f dist/pogue-x86_64 dist/wine-uwp-gui-x86_64 dist/*.sha256
-cp "$BIN" dist/pogue-x86_64
-(cd dist && sha256sum pogue-x86_64 > pogue-x86_64.sha256)
-assets="dist/pogue-x86_64 dist/pogue-x86_64.sha256"
+rm -f dist/pogue-x86_64 dist/pogue-aarch64 dist/wine-uwp-gui-x86_64 dist/*.sha256
+assets=""
+for arch in x86_64 aarch64; do
+    f="dist/pogue-$arch"
+    cp "target/$arch-unknown-linux-gnu/release/pogue" "$f"
+    case "$arch" in
+        x86_64) machine="X86-64"; run=() ;;
+        aarch64) machine="AArch64"; run=(qemu-aarch64 -L "$ARM64_ROOT") ;;
+    esac
+    LC_ALL=C readelf -h "$f" | grep -q "Machine:.*$machine" || die "$f isn't a program for $arch"
+    "${run[@]}" "./$f" --version | grep -qx "pogue $VERSION" || die "$f doesn't report $VERSION"
+    [ "$("${run[@]}" "./$f" --test-assets)" = "pogue-$arch wine-pogue-runner-$arch.tar.xz" ] ||
+        die "$f doesn't update itself from pogue-$arch, or doesn't install wine-pogue-runner-$arch.tar.xz"
+    (cd dist && sha256sum "pogue-$arch" > "pogue-$arch.sha256")
+    assets="$assets $f $f.sha256"
+done
 if [ "$OLD_ASSET_NAME" = 1 ]; then
     ln -f dist/pogue-x86_64 dist/wine-uwp-gui-x86_64
     (cd dist && sha256sum wine-uwp-gui-x86_64 > wine-uwp-gui-x86_64.sha256)
     assets="$assets dist/wine-uwp-gui-x86_64 dist/wine-uwp-gui-x86_64.sha256"
 fi
-glibc="$(objdump -T dist/pogue-x86_64 | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1)"
+glibc="$(for f in dist/pogue-x86_64 dist/pogue-aarch64; do LC_ALL=C readelf -V "$f"; done | grep -o 'GLIBC_[0-9.]*[0-9]' | sort -uV | tail -1)"
 cat > dist/NOTES.md <<EOT
 Pogue $VERSION, built from $(git rev-parse --short HEAD).
 
-Download \`pogue-x86_64\`, make it executable and run it:
+| Your computer | Download |
+| --- | --- |
+| x86-64 (Intel and AMD: most PCs, the Steam Deck) | \`pogue-x86_64\` |
+| ARM64 (\`uname -m\` says \`aarch64\`) | \`pogue-aarch64\` |
+
+Make it executable and run it:
 
 \`\`\`bash
-chmod +x pogue-x86_64 && ./pogue-x86_64
+chmod +x pogue-\$(uname -m) && ./pogue-\$(uname -m)
 \`\`\`
 
-It offers to install itself into your applications menu (Games) and downloads wine-pogue on its first start. x86-64 Linux with
-glibc ${glibc#GLIBC_} or newer; wine-pogue itself needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36 or anything newer) and a Vulkan GPU.
-$([ "$OLD_ASSET_NAME" = 1 ] && printf '\n%s\n' "\`wine-uwp-gui-x86_64\` is the same file under Pogue's name before 0.5, so older copies find their update.")
+It offers to install itself into your applications menu (Games) and downloads the wine-pogue runner for your computer on its
+first start. It needs glibc ${glibc#GLIBC_} or newer; wine-pogue itself needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36
+or anything newer) and a Vulkan GPU.
+
+On ARM64 computers, Android, Xbox and Xbox 360 games can't be played yet, and DOS games and old Windows need the DOSBox-X of your
+Linux distribution: what they run on is made for x86-64 only.
+$([ "$OLD_ASSET_NAME" = 1 ] && printf '\n%s\n' "\`wine-uwp-gui-x86_64\` is the same file as \`pogue-x86_64\` under Pogue's name before 0.5, so older copies find their update.")
 EOT
 echo "dist/ is ready for v$VERSION:"
 ls -l dist
-echo "gh release create v$VERSION --title \"Pogue $VERSION\" $assets --notes-file dist/NOTES.md"
+echo "gh release create v$VERSION --title \"Pogue $VERSION\"$assets --notes-file dist/NOTES.md"

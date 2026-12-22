@@ -7089,3 +7089,15 @@ msgstr "{name}은(는) Pogue가 설치할 수 있는 항목이 아닙니다. 패
 #: src/xbox.rs:53
 msgid "the game stopped responding"
 msgstr "게임이 응답하지 않습니다"
+
+#: src/consoles.rs
+msgid "{console} games can't be played on this computer yet: what they run on isn't made for {arch} processors."
+msgstr "{console} 게임은 아직 이 컴퓨터에서 플레이할 수 없습니다. 게임 실행에 필요한 프로그램이 {arch} 프로세서용으로는 없습니다."
+
+#: src/runtime.rs
+msgid "{folder} is a wine-pogue for another kind of processor: this computer needs the one for {arch}"
+msgstr "{folder}은(는) 다른 종류의 프로세서용 wine-pogue입니다: 이 컴퓨터에는 {arch}용이 필요합니다"
+
+#: src/wingames.rs
+msgid "A whole Windows needs DOSBox-X, and wine-pogue has none for ARM64 computers yet: install the DOSBox-X package of your Linux distribution, if it has one."
+msgstr "Windows 전체를 실행하려면 DOSBox-X가 필요한데, wine-pogue에는 아직 ARM64 컴퓨터용이 없습니다. 사용 중인 Linux 배포판에 DOSBox-X 패키지가 있으면 설치하세요."

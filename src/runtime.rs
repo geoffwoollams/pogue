@@ -1,6 +1,6 @@
 //! wine-pogue's Wine: the runners Pogue downloads, or a folder of the user's own.
 //!
-//! wine-pogue has one runner, wine-pogue-runner: 64-bit and 32-bit games, and web pages in them (WebView, WebView2,
+//! wine-pogue has one runner for each kind of computer (x86-64, ARM64; Pogue only takes its own kind's, arch.rs), wine-pogue-runner: 64-bit and 32-bit games, and web pages in them (WebView, WebView2,
 //! Internet Explorer's control) with Electron. It is a folder with bin/wine, lib/wine, share/wine and share/wine/uwp
 //! (uwptool.py, the apps' defaults and the `runner` marker), kept in ~/.local/share/pogue/runners/wine-pogue with its
 //! release tag in INSTALLED_TAG.
@@ -16,6 +16,7 @@
 //! as it is, or a wine-pogue checkout with its own build (build/wine-root and scripts/): its build is staged as a runner in
 //! runners/dev by the checkout's own scripts/make-runner.sh (again whenever the build is newer), and its scripts/uwptool.py
 //! and apps/ are used straight from the checkout.
+use crate::arch::Arch;
 use crate::jobs::Ctx;
 use crate::settings::Settings;
 use crate::{github, paths, util};
@@ -24,16 +25,23 @@ use std::process::{Command, Stdio};
 
 pub const REPO: &str = "geoffwoollams/wine-pogue";
 
-/// The release asset Pogue installs.
-pub const ASSET: &str = "wine-pogue-runner-x86_64.tar.xz";
+/// The release asset Pogue installs: the runner for the kind of computer it was built for.
+pub const ASSET: &str = asset_for(Arch::HERE);
+const fn asset_for(arch: Arch) -> &'static str {
+    match arch {
+        Arch::X86_64 => "wine-pogue-runner-x86_64.tar.xz",
+        Arch::Aarch64 => "wine-pogue-runner-aarch64.tar.xz",
+    }
+}
 /// The complete runner in releases that had three (`ASSET` had no web pages there), and its name from before wine-uwp
-/// became wine-pogue (11.23-uwp12, the first with runners).
+/// became wine-pogue (11.23-uwp12, the first with runners). There were none for ARM64 then.
 const OLD_ASSETS: [&str; 2] = ["wine-pogue-runner-gecko-x86_64.tar.xz", "wine-uwp-runner-gecko-x86_64.tar.xz"];
 
-/// The name `rel` has the complete runner under, if it has it: a release with a gecko one is from before there was only
+/// The name `rel` has the complete runner for these computers under, if it has it: a release with a gecko one is from before there was only
 /// one (or has the same runner under both names, for Pogue 0.8 and older).
-pub fn asset_in(rel: &github::Release) -> Option<&'static str> {
-    OLD_ASSETS.into_iter().chain([ASSET]).find(|a| rel.asset(a).is_some())
+fn asset_in(rel: &github::Release, arch: Arch) -> Option<&'static str> {
+    let old = OLD_ASSETS.into_iter().filter(|_| arch == Arch::X86_64);
+    old.chain([asset_for(arch)]).find(|a| rel.asset(a).is_some())
 }
 
 /// The runner types that may be installed. Pogue installs only Main; the others are from before wine-pogue had one runner.
@@ -120,13 +128,13 @@ impl Installed {
         }
         want.into_iter().chain([RunnerKind::Normal, RunnerKind::Gecko, RunnerKind::Only64]).find(|k| self.has(*k)).unwrap_or(RunnerKind::Main)
     }
-    /// `rel`'s runner is to be installed: none is here, or an older one. Not when `rel` has none, nor when an
+    /// `rel`'s runner for these computers is to be installed: none is here, or an older one. Not when `rel` has none, nor when an
     /// installation yet to move plays on a newer one, or on this release's complete one (it moves with the next release
     /// then).
-    fn outdated(&self, rel: &github::Release) -> bool {
+    fn outdated(&self, rel: &github::Release, arch: Arch) -> bool {
         let tag_of = |kind| self.0.iter().find(|(k, _)| *k == kind).map(|(_, t)| t.as_deref());
         let older = |tag: Option<&str>| tag.is_none_or(|t| github::runtime_newer(&rel.tag_name, t));
-        asset_in(rel).is_some() && match tag_of(RunnerKind::Main) {
+        asset_in(rel, arch).is_some() && match tag_of(RunnerKind::Main) {
             Some(tag) => older(tag),
             None => !self.any_newer(&OLD_KINDS, &rel.tag_name) && tag_of(RunnerKind::Gecko).is_none_or(older),
         }
@@ -219,12 +227,13 @@ impl Runtime {
         }
     }
 
-    /// A Wine and the helper are both there. (A checkout's runner may still need staging: see `dev_stale`.)
+    /// A Wine and the helper are both there. A runner for the other kind of computer (a home folder copied from one)
+    /// counts as none: Pogue puts the right one in its place. (A checkout's runner may still need staging: see `dev_stale`.)
     pub fn installed(&self) -> bool {
         if let Some(d) = &self.dev {
             return d.join("build/wine-root/usr/local/bin/wine").is_file() && self.tool().is_file();
         }
-        self.wine().is_file() && self.tool().is_file()
+        self.wine().is_file() && self.tool().is_file() && (!self.managed() || Arch::HERE.runs_wine(&self.root))
     }
 
     /// Where this Wine's lib/ and share/ are: the runner, or a checkout's own build until a runner is staged from it.
@@ -234,7 +243,7 @@ impl Runtime {
             _ => self.root.clone(),
         }
     }
-    /// A file of this Wine's lib/wine (x86_64-windows/user32.dll, …).
+    /// A file of this Wine's lib/wine (i386-windows/user32.dll, …).
     pub fn lib_wine(&self, rel: &str) -> PathBuf {
         self.wine_tree().join("lib/wine").join(rel)
     }
@@ -243,10 +252,16 @@ impl Runtime {
     /// these, in this order).
     pub fn dosbox() -> Option<PathBuf> {
         let own = crate::paths::uwp_data().join("dosbox-x/bin/dosbox-x");
-        if own.is_file() {
+        // (not one for the other kind of computer, in a home folder copied from it)
+        if own.is_file() && Arch::of_program(&own).is_none_or(|a| a == Arch::HERE) {
             return Some(own);
         }
         ["dosbox-x", "dosbox-staging", "dosbox"].into_iter().find_map(crate::util::which)
+    }
+    /// wine-pogue has a DOSBox-X of its own to download for this computer, as far as is known here (its downloads.txt, as
+    /// it last fetched it: the one for ARM64 came later than the one for x86-64).
+    pub fn has_dosbox_download() -> bool {
+        lists_dosbox(&std::fs::read_to_string(crate::paths::cache_home().join("wine-pogue/downloads.txt")).unwrap_or_default(), Arch::HERE)
     }
     /// Web pages in programs work with this Wine.
     pub fn has_web(&self) -> bool {
@@ -264,7 +279,7 @@ impl Runtime {
     /// This Wine build has a DLL of its own (mrt100.dll since wine-uwp 11.23-uwp12), so it isn't needed from Windows.
     pub fn has_builtin(&self, dll: &str) -> bool {
         let lib = self.wine_tree().join("lib/wine");
-        lib.join("x86_64-windows").join(dll).is_file() || lib.join("i386-windows").join(dll).is_file()
+        lib.join(Arch::HERE.windows_dir()).join(dll).is_file() || lib.join("i386-windows").join(dll).is_file()
     }
 
     /// The release tag a downloaded runner came from.
@@ -407,6 +422,9 @@ pub fn is_checkout(dir: &Path) -> bool {
 
 /// Is this folder something Pogue can use as wine-pogue?
 pub fn usable_folder(dir: &Path) -> Result<(), String> {
+    if [dir.to_path_buf(), dir.join("build/wine-root/usr/local")].iter().any(|w| !Arch::HERE.runs_wine(w)) {
+        return Err(t!("{folder} is a wine-pogue for another kind of processor: this computer needs the one for {arch}", folder = dir.display(), arch = Arch::HERE.label()));
+    }
     if dir.join("bin/wine").is_file() && dir.join("share/wine/uwp/uwptool.py").is_file() {
         return Ok(());
     }
@@ -466,7 +484,7 @@ pub fn installed_kinds() -> Vec<RunnerKind> {
 /// Is `rel`'s runner to be downloaded: none is installed (a new user, or one who has a type of an older release), or an
 /// older one is.
 pub fn outdated(rel: &github::Release) -> bool {
-    Installed::now().outdated(rel)
+    Installed::now().outdated(rel, Arch::HERE)
 }
 
 /// Download, check and unpack `rel`'s runner into its folder, replacing the one there (and the types older Pogues
@@ -492,7 +510,7 @@ fn install_inner(ctx: &Ctx, rel: &github::Release, background: bool) -> Result<S
     remove_leftovers("gecko"); // (an older Pogue's)
     remove_leftovers("wine-pogue");
     let replacing = !installed_kinds().is_empty();
-    let name = asset_in(rel).ok_or_else(|| t!("wine-{tag} has nothing Pogue can download", tag))?;
+    let name = asset_in(rel, Arch::HERE).ok_or_else(|| t!("wine-{tag} has nothing Pogue can download", tag))?;
     let asset = rel.asset(name).ok_or_else(|| t!("wine-{tag} has nothing Pogue can download", tag))?;
     let sum = rel.asset(&format!("{name}.sha256")).ok_or_else(|| t!("wine-{tag} has no checksum for {file}", tag, file = "wine-pogue"))?;
     let expected = github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?).ok_or_else(|| t!("the runner's checksum file is unreadable").to_string())?;
@@ -725,6 +743,12 @@ impl Drop for UpdateLock {
     }
 }
 
+/// A downloads.txt names a DOSBox-X for a kind of computer (or none at all: then it says nothing about it).
+fn lists_dosbox(downloads: &str, arch: Arch) -> bool {
+    let has = |name: &str| downloads.lines().any(|l| l.split_whitespace().next() == Some(name));
+    arch == Arch::X86_64 || has("dosbox-x/arm64") || !has("dosbox-x")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -732,8 +756,8 @@ mod tests {
     #[test]
     fn builtin_dlls_of_an_unstaged_checkout() {
         let dir = std::env::temp_dir().join(format!("rt-checkout-{}", std::process::id()));
-        std::fs::create_dir_all(dir.join("build/wine-root/usr/local/lib/wine/x86_64-windows")).unwrap();
-        std::fs::write(dir.join("build/wine-root/usr/local/lib/wine/x86_64-windows/mrt100.dll"), b"").unwrap();
+        std::fs::create_dir_all(dir.join("build/wine-root/usr/local/lib/wine").join(Arch::HERE.windows_dir())).unwrap();
+        std::fs::write(dir.join("build/wine-root/usr/local/lib/wine").join(Arch::HERE.windows_dir()).join("mrt100.dll"), b"").unwrap();
         let rt = Runtime { root: dir.join("not-staged"), kind: None, dev: Some(dir.clone()), dir: dir.clone() };
         assert!(rt.has_builtin("mrt100.dll") && !rt.has_builtin("nope.dll"));
         std::fs::remove_dir_all(&dir).unwrap();
@@ -768,23 +792,68 @@ mod tests {
         }
         dir
     }
+    use Arch::{Aarch64, X86_64};
     use RunnerKind::{Gecko, Main, Normal, Only64};
     const WANTS: [Option<RunnerKind>; 5] = [None, Some(Main), Some(Gecko), Some(Normal), Some(Only64)];
 
     #[test]
     fn the_complete_runner_is_picked() {
-        assert_eq!(asset_in(&full("12.0-rc3-pogue20")), Some("wine-pogue-runner-x86_64.tar.xz"));
+        assert_eq!(asset_in(&full("12.0-rc3-pogue20"), X86_64), Some("wine-pogue-runner-x86_64.tar.xz"));
         // older releases: the one with web pages, whose plain runner had none
-        assert_eq!(asset_in(&three("12.0-rc3-pogue19")), Some("wine-pogue-runner-gecko-x86_64.tar.xz"));
-        assert_eq!(asset_in(&release("11.23-uwp12", &["wine-uwp-runner-x86_64.tar.xz", "wine-uwp-runner-gecko-x86_64.tar.xz"])),
+        assert_eq!(asset_in(&three("12.0-rc3-pogue19"), X86_64), Some("wine-pogue-runner-gecko-x86_64.tar.xz"));
+        assert_eq!(asset_in(&release("11.23-uwp12", &["wine-uwp-runner-x86_64.tar.xz", "wine-uwp-runner-gecko-x86_64.tar.xz"]), X86_64),
                    Some("wine-uwp-runner-gecko-x86_64.tar.xz"));
         // a release without one for this computer: nothing
-        assert_eq!(asset_in(&release("12.0-pogue99", &["wine-pogue-runner-aarch64.tar.xz"])), None);
+        assert_eq!(asset_in(&release("12.0-pogue99", &["wine-pogue-runner-aarch64.tar.xz"]), X86_64), None);
         for k in RunnerKind::ALL {
             assert_eq!(RunnerKind::from_key(k.key()), Some(k));
         }
         assert_eq!(RunnerKind::from_key("nope"), None);
         assert_eq!(RunnerKind::ALL.into_iter().filter(|k| k.complete()).collect::<Vec<_>>(), [Main, Gecko]);
+    }
+
+    /// Neither kind of computer ever takes the other's: a release without its own is no update.
+    #[test]
+    fn dosbox_for_this_computer() {
+        let old = "# dosbox-x/arm64 is only in a comment\ndosbox-x dosbox-x-2026-pogue5 00 0 https://x/a.tar.xz\n";
+        let new = format!("{old}dosbox-x/arm64 dosbox-x-2026-pogue7 00 0 https://x/b.tar.xz\n");
+        assert!(lists_dosbox(old, X86_64) && lists_dosbox(&new, X86_64) && lists_dosbox("", X86_64));
+        assert!(!lists_dosbox(old, Aarch64) && lists_dosbox(&new, Aarch64));
+        assert!(lists_dosbox("", Aarch64) && lists_dosbox("# not available\n", Aarch64)); // not known: not refused
+    }
+    #[test]
+    fn each_computer_gets_its_own_runner() {
+        let only = |arch| release("12.0-pogue21", &[asset_for(arch)]);
+        for (arch, other) in [(X86_64, Aarch64), (Aarch64, X86_64)] {
+            assert_eq!(asset_for(arch), format!("wine-pogue-runner-{}.tar.xz", arch.name()));
+            assert_eq!(asset_in(&full("12.0-pogue21"), arch), Some(asset_for(arch)));
+            assert_eq!(asset_in(&only(arch), arch), Some(asset_for(arch)));
+            assert_eq!(asset_in(&only(other), arch), None);
+            for here in [installed(&[]), installed(&[(Main, "12.0-rc3-pogue20")])] {
+                assert!(here.outdated(&only(arch), arch) && here.outdated(&full("12.0-pogue21"), arch));
+                assert!(!here.outdated(&only(other), arch));
+            }
+            assert!(!installed(&[(Main, "12.0-pogue21")]).outdated(&full("12.0-pogue21"), arch));
+        }
+        assert_eq!(ASSET, asset_for(Arch::HERE));
+        // the releases with three runners, and wine-uwp's: all for x86-64
+        for old in [three("12.0-rc3-pogue19"), release("11.23-uwp12", &["wine-uwp-runner-x86_64.tar.xz", "wine-uwp-runner-gecko-x86_64.tar.xz"])] {
+            assert_eq!(asset_in(&old, Aarch64), None);
+            assert!(!installed(&[]).outdated(&old, Aarch64));
+        }
+    }
+
+    /// A home folder copied from the other kind of computer: its runner is as good as none, and is replaced.
+    #[test]
+    fn the_other_computers_runner_is_none() {
+        for arch in Arch::ALL {
+            let dir = folder(&format!("for-{}", arch.name()), &[(Main, "12.0-pogue21")]);
+            std::fs::create_dir_all(dir.join("wine-pogue/lib/wine").join(format!("{}-unix", arch.name()))).unwrap();
+            let i = Installed::read(&dir);
+            assert_eq!((i.has(Main), i.outdated(&full("12.0-pogue21"), Arch::HERE)), (arch == Arch::HERE, arch != Arch::HERE));
+            assert_eq!(usable_folder(&dir.join("wine-pogue")).is_ok(), arch == Arch::HERE);
+            std::fs::remove_dir_all(&dir).unwrap();
+        }
     }
 
     #[test]
@@ -793,17 +862,17 @@ mod tests {
         for want in WANTS {
             assert_eq!(none.pick(want), Main);
         }
-        assert!(none.outdated(&full("12.0-rc3-pogue20")) && none.outdated(&three("12.0-rc3-pogue19")));
-        assert!(!none.outdated(&release("11.23-uwp11", &["wine-uwp-x86_64.tar.xz"])));
+        assert!(none.outdated(&full("12.0-rc3-pogue20"), X86_64) && none.outdated(&three("12.0-rc3-pogue19"), X86_64));
+        assert!(!none.outdated(&release("11.23-uwp11", &["wine-uwp-x86_64.tar.xz"]), X86_64));
     }
 
     #[test]
     fn the_runner_is_kept_up_to_date() {
         let i = installed(&[(Main, "12.0-rc3-pogue20")]);
-        assert!(!i.outdated(&full("12.0-rc3-pogue20")) && !i.outdated(&three("12.0-rc3-pogue19")));
-        assert!(i.outdated(&full("12.0-pogue21")));
-        assert!(!i.outdated(&release("12.0-pogue21", &["wine-pogue-runner-aarch64.tar.xz"])));
-        assert!(installed(&[(Main, "")]).outdated(&full("12.0-rc3-pogue20")));
+        assert!(!i.outdated(&full("12.0-rc3-pogue20"), X86_64) && !i.outdated(&three("12.0-rc3-pogue19"), X86_64));
+        assert!(i.outdated(&full("12.0-pogue21"), X86_64));
+        assert!(!i.outdated(&release("12.0-pogue21", &["wine-pogue-runner-aarch64.tar.xz"]), X86_64));
+        assert!(installed(&[(Main, "")]).outdated(&full("12.0-rc3-pogue20"), X86_64));
     }
 
     /// A player with the gecko runner (what Pogue installed before): it isn't downloaded again for the release it is of,
@@ -815,8 +884,8 @@ mod tests {
         for want in WANTS {
             assert_eq!(i.pick(want), Gecko, "set to {want:?}");
         }
-        assert!(!i.outdated(&three("12.0-rc3-pogue19")) && !i.outdated(&full("12.0-rc2-pogue18")));
-        assert!(i.outdated(&full("12.0-rc3-pogue20")) && installed(&[(Gecko, "")]).outdated(&full("12.0-rc3-pogue20")));
+        assert!(!i.outdated(&three("12.0-rc3-pogue19"), X86_64) && !i.outdated(&full("12.0-rc2-pogue18"), X86_64));
+        assert!(i.outdated(&full("12.0-rc3-pogue20"), X86_64) && installed(&[(Gecko, "")]).outdated(&full("12.0-rc3-pogue20"), X86_64));
         remove_superseded_in(&dir);
         assert!(dir.join("gecko/bin/wine").is_file() && !dir.join("normal").exists());
         std::fs::remove_dir_all(&dir).unwrap();
@@ -826,7 +895,7 @@ mod tests {
         for want in WANTS {
             assert_eq!(i.pick(want), Main, "set to {want:?}");
         }
-        assert!(!i.outdated(&full("12.0-rc3-pogue20")));
+        assert!(!i.outdated(&full("12.0-rc3-pogue20"), X86_64));
         remove_superseded_in(&dir);
         assert!(!dir.join("gecko").exists() && dir.join("wine-pogue/bin/wine").is_file());
         std::fs::remove_dir_all(&dir).unwrap();
@@ -842,11 +911,11 @@ mod tests {
             for want in WANTS {
                 assert_eq!(i.pick(want), old, "{old:?}, set to {want:?}");
             }
-            assert!(i.outdated(&three("12.0-rc3-pogue19")) && i.outdated(&full("12.0-pogue20")));
+            assert!(i.outdated(&three("12.0-rc3-pogue19"), X86_64) && i.outdated(&full("12.0-pogue20"), X86_64));
             // nothing to move to: it stays on what it has
-            assert!(!i.outdated(&release("12.0-pogue20", &["wine-pogue-runner-aarch64.tar.xz"])));
+            assert!(!i.outdated(&release("12.0-pogue20", &["wine-pogue-runner-aarch64.tar.xz"]), X86_64));
             // on a pre-release newer than the latest release: it isn't taken back
-            assert!(!i.outdated(&three("12.0-rc2-pogue18")));
+            assert!(!i.outdated(&three("12.0-rc2-pogue18"), X86_64));
             remove_superseded_in(&dir);
             assert!(dir.join(old.key()).is_dir());
             std::fs::remove_dir_all(&dir).unwrap();
@@ -873,7 +942,7 @@ mod tests {
             let dir = folder(&format!("older-{}", new.key()), &[(Normal, "12.0-rc3-pogue19"), (new, "12.0-rc1-pogue14")]);
             let i = Installed::read(&dir);
             assert_eq!((i.pick(None), i.pick(Some(new))), (Normal, new));
-            assert!(i.outdated(&three("12.0-rc3-pogue19")));
+            assert!(i.outdated(&three("12.0-rc3-pogue19"), X86_64));
             remove_superseded_in(&dir);
             assert!(dir.join("normal/bin/wine").is_file());
             std::fs::remove_dir_all(&dir).unwrap();

@@ -1084,8 +1084,8 @@ pub fn save_icon(rt: &Runtime, exe: &Path, dest: &Path) -> Option<IconFrom> {
     }
     match crate::peicon::kind(exe) {
         crate::peicon::ExeKind::Dos => util::write_atomic(dest, crate::icon::dos_png()).is_ok().then_some(IconFrom::Dos),
-        crate::peicon::ExeKind::Win16 => ["x86_64-windows/user32.dll", "i386-windows/user32.dll"].iter()
-            .any(|d| crate::peicon::save_wine_icon(&rt.lib_wine(d), dest)).then_some(IconFrom::Wine),
+        crate::peicon::ExeKind::Win16 => [&crate::arch::Arch::HERE.windows_dir(), "i386-windows"].iter()
+            .any(|d| crate::peicon::save_wine_icon(&rt.lib_wine(d).join("user32.dll"), dest)).then_some(IconFrom::Wine),
         _ => None,
     }
 }
@@ -1323,6 +1323,10 @@ pub fn check_boot(rt: &Runtime) -> Result<(), String> {
     let vdm = std::fs::read(rt.lib_wine("i386-windows/winevdm.exe")).unwrap_or_default();
     if !vdm.windows(15).any(|w| w == b"WINEDOSBOX_BOOT") {
         return Err(t!("This wine-pogue ({version}) can't boot a whole Windows yet: update wine-pogue (Settings).", version));
+    }
+    // (wine-pogue downloads its own when it is needed; no other DOSBox boots them)
+    if !Runtime::has_dosbox_download() && Runtime::dosbox().is_none_or(|d| d.file_name() != Some("dosbox-x".as_ref())) {
+        return Err(t!("A whole Windows needs DOSBox-X, and wine-pogue has none for ARM64 computers yet: install the DOSBox-X package of your Linux distribution, if it has one.").into());
     }
     Ok(())
 }

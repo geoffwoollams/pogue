@@ -28,6 +28,9 @@ use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
+/// waydroid-pogue is for x86-64 computers only (its Android too).
+const MADE_FOR_HERE: bool = matches!(crate::arch::Arch::HERE, crate::arch::Arch::X86_64);
+
 pub const EXTENSIONS: [&str; 4] = ["apk", "xapk", "apks", "apkm"];
 
 const LIST_URL: &str = "https://raw.githubusercontent.com/geoffwoollams/waydroid-pogue/master/downloads_waydroid.txt";
@@ -66,7 +69,7 @@ fn cache() -> PathBuf {
 
 /// Android games can be installed and played (what they need was downloaded and put in place).
 pub fn installed() -> bool {
-    binary().is_file() && Installed::load(dir()).ready
+    MADE_FOR_HERE && binary().is_file() && Installed::load(dir()).ready
 }
 
 /// The runtime's version, for reports.
@@ -158,6 +161,9 @@ pub const DISK_SIZE: u64 = 1_900_000_000;
 /// Download and put in place what Android games need, or what is newer than what's here, or missing from it. Games
 /// keep starting while it downloads; it is put in place once none is running.
 pub fn set_up(ctx: &Ctx) -> Result<String, String> {
+    if !MADE_FOR_HERE {
+        return Err(crate::consoles::not_made_for_here("Android"));
+    }
     let first = !installed();
     ctx.step(t!("Looking for what to download"));
     if first && free_space(&home()).is_some_and(|f| f < ROOM) {
@@ -421,6 +427,9 @@ pub fn check() -> Result<Check, String> {
 
 /// Why Android games can't run on this computer, if they can't.
 pub fn unsupported() -> Option<String> {
+    if !MADE_FOR_HERE {
+        return Some(crate::consoles::not_made_for_here("Android"));
+    }
     let missing = crate::deps::android();
     if missing.is_empty() {
         return None;

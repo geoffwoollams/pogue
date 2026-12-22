@@ -19,6 +19,11 @@ LAUNCH="${POGUE_APPIMAGE:-$HERE/start.sh}"
 unset POGUE_DATA POGUE_APPIMAGE
 [ -f "$DATA/game.conf" ] || die "game.conf is missing from $DATA"
 [ -x "$HERE/wine-pogue/bin/wine" ] || die "Wine is missing from $HERE/wine-pogue"
+# its Wine is for one kind of computer: the one it was exported on
+for kind in x86_64 aarch64; do
+    [ ! -d "$HERE/wine-pogue/lib/wine/$kind-unix" ] || [ "$(uname -m)" = "$kind" ] ||
+        die "this copy was made for $kind computers, and this one is $(uname -m): export the game again with Pogue on this kind of computer"
+done
 
 export WINEPREFIX="$DATA/prefix" WINEARCH=win64
 export PATH="$HERE/wine-pogue/bin:$PATH"
