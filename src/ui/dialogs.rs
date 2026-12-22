@@ -37,8 +37,8 @@ pub enum Dialog {
     ConfirmRemoveSelf,
     /// The first Android games: what is downloaded for them (android.rs), and how much.
     AndroidFirst { files: Vec<PathBuf>, size: u64 },
-    /// The first Xbox 360 games: what is downloaded for them (`size` bytes).
-    Xbox360First { places: Vec<PathBuf>, size: u64 },
+    /// The first games of a console: what is downloaded for them (`size` bytes).
+    ConsoleFirst { console: crate::consoles::Console, places: Vec<PathBuf>, size: u64 },
     /// The system changes Android games need once, before the password is asked for; then these are installed, or this
     /// game (by its id) starts.
     AndroidAllow { needs: Vec<String>, files: Vec<PathBuf>, play: Option<String> },
@@ -409,7 +409,7 @@ impl Gui {
                 })
             }
             Dialog::AndroidFirst { files, size } => modal(ctx, "androidfirst", 500.0, |ui| self.android_first_dialog(ui, files, *size)),
-            Dialog::Xbox360First { places, size } => modal(ctx, "xbox360first", 480.0, |ui| self.xbox360_first_dialog(ui, places, *size)),
+            Dialog::ConsoleFirst { console, places, size } => modal(ctx, "consolefirst", 480.0, |ui| self.console_first_dialog(ui, *console, places, *size)),
             Dialog::AndroidAllow { needs, files, play } => modal(ctx, "androidallow", 480.0, |ui| self.android_allow_dialog(ui, needs, files, play)),
             Dialog::ConfirmRemoveSelf => modal(ctx, "rmself", 440.0, |ui| {
                 ui.heading(t!("Remove Pogue from this computer?"));

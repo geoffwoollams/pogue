@@ -373,8 +373,8 @@ One convention, the one Māori software (MS, G) uses:
 | sign (a program, digitally) | haina (nā tētahi atu te haina = signed by somebody else) | waitohu | TA "haina" to sign, signature; waitohu is logo in this file. |
 | user numbers (user IDs, for a container) | tau kaiwhakamahi | ID kaiwhakamahi | own: tau (number) + kaiwhakamahi (user), as the English says numbers for the player. **[check]** |
 | processor | pūtukatuka | — | MS (MT), as in "pūtukatuka whakairoiro" (graphics chip). |
-| Xbox 360 game | kēmu Xbox 360 | — | as "kēmu Android", "kēmu Windows"; Xbox 360, xenia-pogue, waydroid-pogue, wine-pogue-gecko kept. |
-| what Xbox 360 games run on (what Pogue downloads for them) | te pūnaha o ngā kēmu Xbox 360 | — | own: the same phrase as "te pūnaha o ngā kēmu Android", so the two read alike. **[check]** |
+| Xbox game, Xbox 360 game (in the file "{console}") | kēmu Xbox, kēmu Xbox 360 | — | as "kēmu Android", "kēmu Windows"; Xbox 360, xenia-pogue, waydroid-pogue, wine-pogue-gecko kept. |
+| what {console} games run on (what Pogue downloads for them) | te pūnaha o ngā kēmu {console} | — | own: the same phrase as "te pūnaha o ngā kēmu Android", so the two read alike. **[check]** |
 | game patches (players' optional changes, such as 60 FPS) | whakarerekētanga kēmu (patches) | tapi | own: as the file's "ngā whakarerekētanga (mods)"; TA "whakarerekē" change, alteration, modification (TA has no -tanga entry). They change a game rather than mend it: TA "tapi" is to patch, mend, darn, with no computing sense given. English kept in brackets. **[check]** |
 | Retro Gaming / retro games | Kēmu tawhito | kēmu o mua | own: TA "tawhito" old, out of date; no entry for retro in TA. As "He Windows tawhito". **[check]** |
 | Modern Gaming / modern games | Kēmu o nāianei | kēmu hou | own: TA "o nāianei" of the present time, contemporary. Not hou alone, which also reads as "new games"; "newer" is hou ake. **[check]** |
@@ -390,3 +390,9 @@ One convention, the one Māori software (MS, G) uses:
 | required (a part that can't be left out) | me mātua tāuta | herenga | own: "must be installed"; TA "me mātua ..." must, first and foremost. TA "whakature" is compulsory by law, "herenga" an obligation. **[check]** |
 | support (Android support) | tautoko | — | TA "tautoko" support (verb, modifier, noun), as "tautoko 16-bit" in the file. |
 | counts, takes effect (from the next start) | ka whai mana | — | as in the file ("ka whai mana tēnei mai i tōna tīmatanga e whai ake nei"); no entry for the phrase in TA. **[check]** |
+| console (a games machine) | pūrere kēmu | mīhini kēmu | own: TA "pūrere" device, machine (in the table) + kēmu, as "pūmana kēmu" (controller). Not papatākaro: TA "papa tākaro" is a playground, sports field. **[check]** |
+| original Xbox (the first one) | Xbox taketake | — | own: TA "taketake" long-established, original; as the file's "te Steam taketake". It can also read as native. **[check]** |
+| cheats (patches that make a game easier) | tinihanga | — | own: TA "tinihanga" to deceive, cheat, trick; as a noun deceit, cheating, trickery. TA "purei tāhae" is to cheat at games, but of a person against other players. No computing sense given. **[check]** |
+| fixes (patches that mend a game's faults) | whakatikanga | — | own: regular -nga noun of TA "whakatika" to correct, fix (TA has no whakatikanga entry; it lists whakatika itself as a noun, solution, correction, which as a heading would read as a command). **[check]** |
+| widescreen | mata whānui | — | own: mata (screen, in the table) + TA "whānui" broad, wide; no attested term found. **[check]** |
+| stopped responding (a game) | kāore ... e whakautu ana | — | TA "whakautu" to answer, respond: is not responding. **[check]** |

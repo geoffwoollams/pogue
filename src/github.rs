@@ -70,6 +70,15 @@ pub fn fetch_text(url: &str) -> Result<String, String> {
     agent().get(url).call().map_err(|e| format!("{url}: {e}"))?.into_string().map_err(|e| e.to_string()) // not translated: only the URL and the error
 }
 
+/// The same; None when there is no such file.
+pub fn fetch_text_if_there(url: &str) -> Result<Option<String>, String> {
+    match agent().get(url).call() {
+        Ok(r) => r.into_string().map(Some).map_err(|e| e.to_string()),
+        Err(ureq::Error::Status(404, _)) => Ok(None),
+        Err(e) => Err(format!("{url}: {e}")), // not translated: only the URL and the error
+    }
+}
+
 /// Download to `dest` (through a .part file), calling `progress` with the fraction done when the size is known.
 pub fn download(url: &str, dest: &Path, mut progress: impl FnMut(Option<f32>, u64)) -> Result<(), String> {
     let resp = agent().get(url).call().map_err(|e| t!("download failed: {url}: {e}", url, e))?;

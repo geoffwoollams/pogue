@@ -1,4 +1,4 @@
-//! What the runners besides wine-pogue (android.rs, xbox360.rs) are downloaded with: a list in each one's repository
+//! What the runners besides wine-pogue (android.rs, consoles.rs) are downloaded with: a list in each one's repository
 //! (one line each: name, version, SHA-256, the oldest Pogue it is for, where it is), files kept by their SHA-256 until
 //! they are in place, and a record of what is.
 use crate::jobs::Ctx;

@@ -238,8 +238,8 @@ impl Gui {
         let install = app.source.as_ref().and_then(|s| self.sizes.get(s));
         let saves = self.sizes.get(&app.data_dir);
         let mut copied = None;
-        let xbox360 = app.other.as_ref().filter(|g| g.source == crate::others::Source::Xbox360).map(|g| g.native_id().to_string());
-        let xbox360_size = xbox360.and_then(|id| self.xbox360_size(&id));
+        let console = super::consoles::console_of(app);
+        let console_size = console.zip(app.other.as_ref()).and_then(|(c, g)| self.console_size(c, g.native_id()));
         egui::Grid::new("facts").num_columns(2).spacing([12.0, 4.0]).min_row_height(18.0).show(ui, |ui| {
             let row = |ui: &mut egui::Ui, k: &str, v: String| {
                 ui.label(RichText::new(k).color(super::theme::dim(ui)));
@@ -263,8 +263,8 @@ impl Gui {
                 if g.source == crate::others::Source::Android {
                     row(ui, t!("Version"), app.version.clone().unwrap_or_else(|| "?".into()));
                     row(ui, t!("Package"), g.native_id().to_string());
-                } else if g.source == crate::others::Source::Xbox360 {
-                    row(ui, t!("Install size"), xbox360_size.map(util::human_size).unwrap_or_else(|| "?".into()));
+                } else if console.is_some() {
+                    row(ui, t!("Install size"), console_size.map(util::human_size).unwrap_or_else(|| "?".into()));
                 } else {
                     row(ui, t!("Install size"), if app.source.as_ref().map(|s| s.exists()).unwrap_or(false) { install.map(util::human_size).unwrap_or_else(|| t!("counting…").into()) } else { "?".into() });
                 }
@@ -398,13 +398,13 @@ impl Gui {
             }
         }
 
-        if app.other_source() == Some(crate::others::Source::Xbox360) {
-            let r = egui::CollapsingHeader::new(t!("Options")).open(Some(self.settings.options_open)).show(ui, |ui| self.xbox360_options_ui(ui, app));
+        if let Some(c) = console {
+            let r = egui::CollapsingHeader::new(t!("Options")).open(Some(self.settings.options_open)).show(ui, |ui| self.console_options_ui(ui, c, app));
             if r.header_response.clicked() {
                 self.settings.options_open = !self.settings.options_open;
                 self.settings.save();
             }
-            let r = egui::CollapsingHeader::new(t!("Players")).open(Some(self.settings.players_open)).show(ui, |ui| self.players_ui(ui));
+            let r = egui::CollapsingHeader::new(t!("Players")).open(Some(self.settings.players_open)).show(ui, |ui| self.players_ui(ui, c));
             r.header_response.clone().on_hover_text(t!("Which player each controller and the keyboard are"));
             if r.header_response.clicked() {
                 self.settings.players_open = !self.settings.players_open;
@@ -529,7 +529,7 @@ impl Gui {
                 .clicked() {
                 self.dialog = Some(super::dialogs::export_appx(app));
             }
-            let remove = if matches!(app.other_source(), Some(crate::others::Source::Windows | crate::others::Source::Xbox360)) { t!("Remove…") } else { t!("Uninstall…") };
+            let remove = if app.other_source() == Some(crate::others::Source::Windows) || console.is_some() { t!("Remove…") } else { t!("Uninstall…") };
             if ui.button(remove).clicked() {
                 self.dialog = Some(super::dialogs::uninstall(self, app));
             }

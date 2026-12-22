@@ -6757,29 +6757,9 @@ msgstr "{e}. Щоб повернутися до wine-pogue, який заван�
 msgid "Couldn't save the options: {e}"
 msgstr "Не вдалося зберегти параметри: {e}"
 
-#: src/ui/xbox360.rs:60
-msgid "Adding Xbox 360 games"
-msgstr "Додаємо ігри для Xbox 360"
-
-#: src/ui/mod.rs:2605
-msgid "An Xbox 360 game: its disc image (.iso) or package…"
-msgstr "Гра для Xbox 360: образ диска (.iso) або пакет…"
-
-#: src/ui/mod.rs:872
-msgid "An update for what Xbox 360 games run on is available."
-msgstr "Доступне оновлення середовища для ігор Xbox 360."
-
 #: src/ui/xbox360.rs:168
 msgid "Changes to this game made by its players. They count from its next start."
 msgstr "Зміни в цій грі, зроблені гравцями. Діють із наступного запуску."
-
-#: src/ui/mod.rs:1659
-msgid "Choose an Xbox 360 game"
-msgstr "Виберіть гру для Xbox 360"
-
-#: src/ui/mod.rs:1660
-msgid "Choose an Xbox 360 game's folder, or a folder of them"
-msgstr "Виберіть теку гри для Xbox 360 або теку з такими іграми"
 
 #: src/ui/xbox360.rs:116
 msgid "Delete its saves too (this can't be undone)"
@@ -6789,21 +6769,9 @@ msgstr "Видалити і збереження (це не можна скас�
 msgid "Download: about {size}."
 msgstr "Завантаження: близько {size}."
 
-#: src/ui/mod.rs:2440
-msgid "Drop a package, a Windows, Windows 3.x, DOS, Android or Xbox 360 game or installer, a folder or a disc image to add it"
-msgstr "Перетягніть сюди пакет, гру чи інсталятор для Windows, Windows 3.x, DOS, Android або Xbox 360, теку чи образ диска, щоб додати"
-
-#: src/ui/xbox360.rs:209
-msgid "Everything is player 1's unless you change it here. This counts for every Xbox 360 game, from its next start."
-msgstr "Доки ви не зміните це тут, усе належить до гравця 1. Це діє для всіх ігор Xbox 360 із наступного запуску."
-
 #: src/ui/xbox360.rs:167
 msgid "Game patches"
 msgstr "Патчі гри"
-
-#: src/ui/xbox360.rs:69
-msgid "Getting ready for Xbox 360 games"
-msgstr "Готуємося до ігор для Xbox 360"
 
 #: src/xbox360.rs:344
 msgid "Looking at {name}"
@@ -6821,10 +6789,6 @@ msgstr "Гравець {n}"
 #: src/ui/sidebar.rs:406
 msgid "Players"
 msgstr "Гравці"
-
-#: src/ui/xbox360.rs:95
-msgid "Pogue needs a small extra part to play Xbox 360 games, downloaded once."
-msgstr "Для ігор Xbox 360 Pogue потрібен невеликий додатковий компонент, який завантажується один раз."
 
 #: src/ui/xbox360.rs:114
 msgid "Remove {title} from the library?"
@@ -6854,14 +6818,6 @@ msgstr "Файли гри лишаються на місці: не перемі�
 msgid "The game's own files stay where they are, so you can add it again."
 msgstr "Власні файли гри лишаються на місці, тож її можна додати знову."
 
-#: src/ui/xbox360.rs:69
-msgid "Updating what Xbox 360 games run on"
-msgstr "Оновлюємо середовище для ігор Xbox 360"
-
-#: src/xbox360.rs:191
-msgid "What Xbox 360 games run on is up to date"
-msgstr "Середовище для ігор Xbox 360 найновіше"
-
 #: src/ui/sidebar.rs:407
 msgid "Which player each controller and the keyboard are"
 msgstr "Якому гравцеві призначено кожен контролер і клавіатуру"
@@ -6874,25 +6830,9 @@ msgstr "Xbox 360"
 msgid "Xbox 360 game"
 msgstr "Гра для Xbox 360"
 
-#: src/xbox360.rs:191
-msgid "Xbox 360 games are ready to be added"
-msgstr "Тепер можна додавати ігри для Xbox 360"
-
 #: src/settings.rs:387
 msgid "Xbox 360 games set up in Pogue"
 msgstr "Ігри для Xbox 360, налаштовані в Pogue"
-
-#: src/ui/mod.rs:2609
-msgid "Xbox 360 games: a folder with one or more…"
-msgstr "Ігри для Xbox 360: тека з однією чи кількома…"
-
-#: src/ui/library.rs:204
-msgid "You can also drop a package file, a Windows installer or program, an Android or Xbox 360 game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
-msgstr "Також можна перетягнути на це вікно файл пакета, інсталятор чи програму Windows, гру для Android або Xbox 360, теку або образ диска (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-
-#: src/ui/xbox360.rs:91
-msgid "Your first Xbox 360 game"
-msgstr "Ваша перша гра для Xbox 360"
 
 #: src/xbox360.rs:240
 msgid "it asks for disc {n}, which isn't in the library: add it to this game by dropping it on Pogue"
@@ -6910,10 +6850,6 @@ msgstr "її файлів немає там, де вони були"
 msgid "its files aren't where they were: {path}"
 msgstr "її файлів немає там, де вони були: {path}"
 
-#: src/xbox360.rs:355
-msgid "no Xbox 360 game was found in it"
-msgstr "у ньому не знайдено жодної гри для Xbox 360"
-
 #: src/xbox360.rs:244
 msgid "the game couldn't be started: its files may be damaged or incomplete"
 msgstr "не вдалося запустити гру: можливо, її файли пошкоджені або неповні"
@@ -6921,22 +6857,6 @@ msgstr "не вдалося запустити гру: можливо, її фа
 #: src/xbox360.rs:243
 msgid "the game crashed"
 msgstr "гра аварійно завершилася"
-
-#: src/xbox360.rs:246
-msgid "the graphics card can't run it: Xbox 360 games need Vulkan"
-msgstr "відеокарта не може її запустити: іграм Xbox 360 потрібен Vulkan"
-
-#: src/xbox360.rs:158
-msgid "there isn't enough room in {folder}: Xbox 360 games need {size} free to set up"
-msgstr "недостатньо місця в {folder}: щоб налаштувати ігри для Xbox 360, потрібно {size} вільного місця"
-
-#: src/xbox360.rs:557
-msgid "what Xbox 360 games run on isn't here: open Pogue and start it from there"
-msgstr "середовища для ігор Xbox 360 тут немає: відкрийте Pogue і запустіть гру звідти"
-
-#: src/ui/mod.rs:1894
-msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-msgstr "{name} — не те, що встановлює Pogue: перетягніть файл пакета (.appx, .msix, .appxbundle, .msixbundle, .xap для Windows Phone), інсталятор чи програму Windows (.exe, .msi), гру для Windows 3.x чи DOS (.exe, .com), гру для Android (.apk, .xapk, .apks, .apkm), гру для Xbox 360, теку гри, набір .pogue або образ диска (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
 
 #: src/xbox360.rs:393
 msgid "{n} game is in your library"
@@ -7045,10 +6965,6 @@ msgstr "Ігри для Windows"
 msgid "Working…"
 msgstr "Виконується…"
 
-#: src/ui/ready.rs:34
-msgid "Xbox 360 games"
-msgstr "Ігри для Xbox 360"
-
 #: src/ui/ready.rs:242
 msgid "You can play and add games meanwhile. This is done once."
 msgstr "Тим часом можна грати й додавати ігри. Це робиться один раз."
@@ -7056,3 +6972,194 @@ msgstr "Тим часом можна грати й додавати ігри. Ц
 #: src/ui/activity.rs:83
 msgid "Your library opens once Windows games are ready. The rest goes on in the background."
 msgstr "Бібліотека відкриється, щойно ігри для Windows будуть готові. Решта триватиме у фоні."
+
+#: src/ui/consoles.rs:95
+msgid "Adding {console} games"
+msgstr "Додаємо ігри для {console}"
+
+#: src/ui/mod.rs:2488
+msgid "An Xbox or Xbox 360 game: its disc image or package…"
+msgstr "Гра для Xbox або Xbox 360: образ диска або пакет…"
+
+#: src/ui/mod.rs:861
+msgid "An update for what {console} games run on is available."
+msgstr "Доступне оновлення середовища для ігор {console}."
+
+#: src/ui/consoles.rs:42
+msgid "Cheats"
+msgstr "Чити"
+
+#: src/ui/mod.rs:1556
+msgid "Choose an Xbox or Xbox 360 game"
+msgstr "Виберіть гру для Xbox або Xbox 360"
+
+#: src/ui/mod.rs:1557
+msgid "Choose an Xbox or Xbox 360 game's folder, or a folder of them"
+msgstr "Виберіть теку гри для Xbox або Xbox 360 чи теку з такими іграми"
+
+#: src/ui/mod.rs:2327
+msgid "Drop a package, a Windows, Windows 3.x, DOS, Android, Xbox or Xbox 360 game or installer, a folder or a disc image to add it"
+msgstr "Перетягніть сюди пакет, гру чи інсталятор для Windows, Windows 3.x, DOS, Android, Xbox або Xbox 360, теку чи образ диска, щоб додати"
+
+#: src/ui/consoles.rs:281
+msgid "Everything is player 1's unless you change it here. This counts for every {console} game, from its next start."
+msgstr "Доки ви не зміните це тут, усе належить до гравця 1. Це діє для всіх ігор {console} із наступного запуску."
+
+#: src/ui/consoles.rs:225
+msgid "Faster loading"
+msgstr "Швидше завантаження"
+
+#: src/ui/consoles.rs:42
+msgid "Fixes"
+msgstr "Виправлення"
+
+#: src/ui/consoles.rs:41
+msgid "Frame rate patches"
+msgstr "Патчі частоти кадрів"
+
+#: src/ui/consoles.rs:108
+msgid "Getting ready for {console} games"
+msgstr "Готуємося до ігор для {console}"
+
+#: src/ui/consoles.rs:218
+msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display on a graphics card with enough memory, and is 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
+msgstr "Що вища, то чіткіше зображення й більше навантаження на відеокарту. Автоматично — це за розміром екрана на відеокарті з достатнім обсягом пам'яті та 1x на вбудованій графіці процесора. Якщо в грі щось виглядає неправильно, спробуйте 1x."
+
+#: src/settings.rs:358
+msgid "Original Xbox games set up in Pogue"
+msgstr "Ігри для першої Xbox, налаштовані в Pogue"
+
+#: src/ui/consoles.rs:42
+msgid "Other patches"
+msgstr "Інші патчі"
+
+#: src/ui/consoles.rs:42
+msgid "Picture patches"
+msgstr "Патчі зображення"
+
+#: src/ui/consoles.rs:137
+msgid "Pogue needs a small extra part to play {console} games, downloaded once."
+msgstr "Для ігор {console} Pogue потрібен невеликий додатковий компонент, який завантажується один раз."
+
+#: src/ui/consoles.rs:225
+msgid "Reads the disc faster than the console could. A few games have trouble with it."
+msgstr "Диск читається швидше, ніж це могла консоль. З деякими іграми виникають проблеми."
+
+#: src/ui/consoles.rs:224
+msgid "Tells the game that the television is wide. Games that know what to do with that fill the screen, and others stay as they are or look stretched."
+msgstr "Повідомляє грі, що телевізор широкоформатний. Ігри, які це підтримують, заповнюють екран, а решта не змінюються або мають розтягнутий вигляд."
+
+#: src/ui/consoles.rs:241
+msgid "They count from the game's next start."
+msgstr "Почнуть діяти з наступного запуску гри."
+
+#: src/ui/consoles.rs:108
+msgid "Updating what {console} games run on"
+msgstr "Оновлюємо середовище для ігор {console}"
+
+#: src/consoles.rs:233
+msgid "What {console} games run on is up to date"
+msgstr "Середовище для ігор {console} найновіше"
+
+#: src/ui/consoles.rs:224
+msgid "Widescreen"
+msgstr "Широкий екран"
+
+#: src/ui/consoles.rs:41
+msgid "Widescreen patches"
+msgstr "Патчі для широкого екрана"
+
+#: src/settings.rs:358
+msgid "Xbox"
+msgstr "Xbox"
+
+#: src/ui/mod.rs:2492
+msgid "Xbox and Xbox 360 games: a folder with one or more…"
+msgstr "Ігри для Xbox і Xbox 360: тека з однією чи кількома…"
+
+#: src/others.rs:43
+msgid "Xbox game"
+msgstr "Гра для Xbox"
+
+#: src/ui/ready.rs:37
+msgid "Xbox games"
+msgstr "Ігри для Xbox"
+
+#: src/ui/library.rs:204
+msgid "You can also drop a package file, a Windows installer or program, an Android, Xbox or Xbox 360 game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "Також можна перетягнути на це вікно файл пакета, інсталятор чи програму Windows, гру для Android, Xbox або Xbox 360, теку або образ диска (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+
+#: src/ui/consoles.rs:133
+msgid "Your first {console} game"
+msgstr "Ваша перша гра для {console}"
+
+#: src/xbox.rs:46
+msgid "another {console} game is running: close it first"
+msgstr "запущено іншу гру для {console}: спершу закрийте її"
+
+#: src/xbox.rs:48
+msgid "it couldn't open a window"
+msgstr "не вдалося відкрити вікно"
+
+#: src/xbox.rs:45
+msgid "its files are damaged or incomplete"
+msgstr "її файли пошкоджені або неповні"
+
+#: src/xbox.rs:43
+msgid "its files can't be read: check their permissions"
+msgstr "не вдається прочитати її файли: перевірте права доступу"
+
+#: src/ui/consoles.rs:60
+msgid "no game was found on this disc"
+msgstr "на цьому диску не знайдено жодної гри"
+
+#: src/consoles.rs:397
+#: src/xbox.rs:44
+#: src/xbox360.rs:46
+msgid "no {console} game was found in it"
+msgstr "у ньому не знайдено жодної гри для {console}"
+
+#: src/xbox.rs:51
+msgid "the controllers can't be read"
+msgstr "не вдається прочитати стан геймпадів"
+
+#: src/xbox.rs:47
+msgid "the folder for its saves can't be written to"
+msgstr "немає доступу на запис до теки її збережень"
+
+#: src/xbox.rs:49
+#: src/xbox360.rs:47
+msgid "the graphics card can't run it: {console} games need Vulkan"
+msgstr "відеокарта не може її запустити: іграм {console} потрібен Vulkan"
+
+#: src/consoles.rs:201
+msgid "there isn't enough room in {folder}: {console} games need {size} free to set up"
+msgstr "недостатньо місця в {folder}: щоб налаштувати ігри для {console}, потрібно {size} вільного місця"
+
+#: src/xbox.rs:50
+msgid "this computer's processor can't run {console} games"
+msgstr "процесор цього комп'ютера не може запускати ігри для {console}"
+
+#: src/ui/consoles.rs:59
+msgid "this disc image is damaged or incomplete"
+msgstr "цей образ диска пошкоджений або неповний"
+
+#: src/consoles.rs:206
+msgid "what {console} games run on can't be downloaded at the moment: try again later"
+msgstr "середовище для ігор {console} зараз не можна завантажити: спробуйте пізніше"
+
+#: src/consoles.rs:635
+msgid "what {console} games run on isn't here: open Pogue and start it from there"
+msgstr "середовища для ігор {console} тут немає: відкрийте Pogue і запустіть гру звідти"
+
+#: src/consoles.rs:233
+msgid "{console} games are ready to be added"
+msgstr "Тепер можна додавати ігри для {console}"
+
+#: src/ui/mod.rs:1784
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox or Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "{name} — не те, що встановлює Pogue: перетягніть файл пакета (.appx, .msix, .appxbundle, .msixbundle, .xap для Windows Phone), інсталятор чи програму Windows (.exe, .msi), гру для Windows 3.x чи DOS (.exe, .com), гру для Android (.apk, .xapk, .apks, .apkm), гру для Xbox або Xbox 360, теку гри, набір .pogue або образ диска (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+
+#: src/xbox.rs:53
+msgid "the game stopped responding"
+msgstr "гра перестала відповідати"

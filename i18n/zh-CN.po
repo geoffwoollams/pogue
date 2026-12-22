@@ -6685,29 +6685,9 @@ msgstr "{e}。要换回 Pogue 下载的 wine-pogue，请打开“设置”中的
 msgid "Couldn't save the options: {e}"
 msgstr "无法保存选项：{e}"
 
-#: src/ui/xbox360.rs:60
-msgid "Adding Xbox 360 games"
-msgstr "正在添加 Xbox 360 游戏"
-
-#: src/ui/mod.rs:2605
-msgid "An Xbox 360 game: its disc image (.iso) or package…"
-msgstr "Xbox 360 游戏：选择其光盘镜像（.iso）或包文件…"
-
-#: src/ui/mod.rs:872
-msgid "An update for what Xbox 360 games run on is available."
-msgstr "Xbox 360 游戏的运行环境有可用更新。"
-
 #: src/ui/xbox360.rs:168
 msgid "Changes to this game made by its players. They count from its next start."
 msgstr "由该游戏的玩家制作的改动。从下次启动起生效。"
-
-#: src/ui/mod.rs:1659
-msgid "Choose an Xbox 360 game"
-msgstr "选择 Xbox 360 游戏"
-
-#: src/ui/mod.rs:1660
-msgid "Choose an Xbox 360 game's folder, or a folder of them"
-msgstr "选择一个 Xbox 360 游戏的文件夹，或包含多个游戏文件夹的文件夹"
 
 #: src/ui/xbox360.rs:116
 msgid "Delete its saves too (this can't be undone)"
@@ -6717,21 +6697,9 @@ msgstr "同时删除其存档（无法撤销）"
 msgid "Download: about {size}."
 msgstr "下载：约 {size}。"
 
-#: src/ui/mod.rs:2440
-msgid "Drop a package, a Windows, Windows 3.x, DOS, Android or Xbox 360 game or installer, a folder or a disc image to add it"
-msgstr "拖入应用包、Windows、Windows 3.x、DOS、Android 或 Xbox 360 游戏或安装程序、文件夹或光盘镜像即可添加"
-
-#: src/ui/xbox360.rs:209
-msgid "Everything is player 1's unless you change it here. This counts for every Xbox 360 game, from its next start."
-msgstr "除非在此更改，否则全部属于玩家 1。此设置适用于所有 Xbox 360 游戏，从下次启动起生效。"
-
 #: src/ui/xbox360.rs:167
 msgid "Game patches"
 msgstr "游戏补丁"
-
-#: src/ui/xbox360.rs:69
-msgid "Getting ready for Xbox 360 games"
-msgstr "正在为 Xbox 360 游戏做准备"
 
 #: src/xbox360.rs:344
 msgid "Looking at {name}"
@@ -6749,10 +6717,6 @@ msgstr "玩家 {n}"
 #: src/ui/sidebar.rs:406
 msgid "Players"
 msgstr "玩家"
-
-#: src/ui/xbox360.rs:95
-msgid "Pogue needs a small extra part to play Xbox 360 games, downloaded once."
-msgstr "Pogue 需要一个小型附加组件才能运行 Xbox 360 游戏，只需下载一次。"
 
 #: src/ui/xbox360.rs:114
 msgid "Remove {title} from the library?"
@@ -6782,14 +6746,6 @@ msgstr "游戏文件保留在原处：要玩这个游戏，请不要移动它们
 msgid "The game's own files stay where they are, so you can add it again."
 msgstr "游戏本身的文件保留在原处，因此可以再次添加。"
 
-#: src/ui/xbox360.rs:69
-msgid "Updating what Xbox 360 games run on"
-msgstr "正在更新 Xbox 360 游戏的运行环境"
-
-#: src/xbox360.rs:191
-msgid "What Xbox 360 games run on is up to date"
-msgstr "Xbox 360 游戏的运行环境已是最新"
-
 #: src/ui/sidebar.rs:407
 msgid "Which player each controller and the keyboard are"
 msgstr "每个手柄和键盘分别对应哪位玩家"
@@ -6802,25 +6758,9 @@ msgstr "Xbox 360"
 msgid "Xbox 360 game"
 msgstr "Xbox 360 游戏"
 
-#: src/xbox360.rs:191
-msgid "Xbox 360 games are ready to be added"
-msgstr "现在可以添加 Xbox 360 游戏了"
-
 #: src/settings.rs:387
 msgid "Xbox 360 games set up in Pogue"
 msgstr "在 Pogue 中设置的 Xbox 360 游戏"
-
-#: src/ui/mod.rs:2609
-msgid "Xbox 360 games: a folder with one or more…"
-msgstr "Xbox 360 游戏：选择包含一个或多个游戏的文件夹…"
-
-#: src/ui/library.rs:204
-msgid "You can also drop a package file, a Windows installer or program, an Android or Xbox 360 game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
-msgstr "你也可以将应用包文件、Windows 安装程序或程序、Android 或 Xbox 360 游戏、文件夹或光盘镜像（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）拖到此窗口上。"
-
-#: src/ui/xbox360.rs:91
-msgid "Your first Xbox 360 game"
-msgstr "你的第一个 Xbox 360 游戏"
 
 #: src/xbox360.rs:240
 msgid "it asks for disc {n}, which isn't in the library: add it to this game by dropping it on Pogue"
@@ -6838,10 +6778,6 @@ msgstr "它的文件已不在原来的位置"
 msgid "its files aren't where they were: {path}"
 msgstr "它的文件已不在原来的位置：{path}"
 
-#: src/xbox360.rs:355
-msgid "no Xbox 360 game was found in it"
-msgstr "其中未找到 Xbox 360 游戏"
-
 #: src/xbox360.rs:244
 msgid "the game couldn't be started: its files may be damaged or incomplete"
 msgstr "游戏无法启动：其文件可能已损坏或不完整"
@@ -6849,22 +6785,6 @@ msgstr "游戏无法启动：其文件可能已损坏或不完整"
 #: src/xbox360.rs:243
 msgid "the game crashed"
 msgstr "游戏崩溃了"
-
-#: src/xbox360.rs:246
-msgid "the graphics card can't run it: Xbox 360 games need Vulkan"
-msgstr "显卡无法运行它：Xbox 360 游戏需要 Vulkan"
-
-#: src/xbox360.rs:158
-msgid "there isn't enough room in {folder}: Xbox 360 games need {size} free to set up"
-msgstr "{folder} 中的空间不足：设置 Xbox 360 游戏需要 {size} 可用空间"
-
-#: src/xbox360.rs:557
-msgid "what Xbox 360 games run on isn't here: open Pogue and start it from there"
-msgstr "缺少 Xbox 360 游戏的运行环境：请打开 Pogue 并从那里启动"
-
-#: src/ui/mod.rs:1894
-msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-msgstr "{name} 不是 Pogue 能安装的内容：请拖入应用包文件（.appx、.msix、.appxbundle、.msixbundle、Windows Phone 的 .xap）、Windows 安装程序或程序（.exe、.msi）、Windows 3.x 或 DOS 游戏（.exe、.com）、Android 游戏（.apk、.xapk、.apks、.apkm）、Xbox 360 游戏、游戏文件夹、.pogue 包或光盘镜像（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）。"
 
 #: src/xbox360.rs:393
 msgid "{n} game is in your library"
@@ -6971,10 +6891,6 @@ msgstr "Windows 游戏"
 msgid "Working…"
 msgstr "进行中…"
 
-#: src/ui/ready.rs:34
-msgid "Xbox 360 games"
-msgstr "Xbox 360 游戏"
-
 #: src/ui/ready.rs:242
 msgid "You can play and add games meanwhile. This is done once."
 msgstr "在此期间你可以玩游戏和添加游戏。只需进行一次。"
@@ -6982,3 +6898,194 @@ msgstr "在此期间你可以玩游戏和添加游戏。只需进行一次。"
 #: src/ui/activity.rs:83
 msgid "Your library opens once Windows games are ready. The rest goes on in the background."
 msgstr "Windows 游戏就绪后，游戏库就会打开。其余内容在后台继续。"
+
+#: src/ui/consoles.rs:95
+msgid "Adding {console} games"
+msgstr "正在添加 {console} 游戏"
+
+#: src/ui/mod.rs:2488
+msgid "An Xbox or Xbox 360 game: its disc image or package…"
+msgstr "Xbox 或 Xbox 360 游戏：选择其光盘镜像或包文件…"
+
+#: src/ui/mod.rs:861
+msgid "An update for what {console} games run on is available."
+msgstr "{console} 游戏的运行环境有可用更新。"
+
+#: src/ui/consoles.rs:42
+msgid "Cheats"
+msgstr "作弊"
+
+#: src/ui/mod.rs:1556
+msgid "Choose an Xbox or Xbox 360 game"
+msgstr "选择 Xbox 或 Xbox 360 游戏"
+
+#: src/ui/mod.rs:1557
+msgid "Choose an Xbox or Xbox 360 game's folder, or a folder of them"
+msgstr "选择一个 Xbox 或 Xbox 360 游戏的文件夹，或包含多个游戏文件夹的文件夹"
+
+#: src/ui/mod.rs:2327
+msgid "Drop a package, a Windows, Windows 3.x, DOS, Android, Xbox or Xbox 360 game or installer, a folder or a disc image to add it"
+msgstr "拖入应用包、Windows、Windows 3.x、DOS、Android、Xbox 或 Xbox 360 游戏或安装程序、文件夹或光盘镜像即可添加"
+
+#: src/ui/consoles.rs:281
+msgid "Everything is player 1's unless you change it here. This counts for every {console} game, from its next start."
+msgstr "除非在此更改，否则全部属于玩家 1。此设置适用于所有 {console} 游戏，从下次启动起生效。"
+
+#: src/ui/consoles.rs:225
+msgid "Faster loading"
+msgstr "更快加载"
+
+#: src/ui/consoles.rs:42
+msgid "Fixes"
+msgstr "修复"
+
+#: src/ui/consoles.rs:41
+msgid "Frame rate patches"
+msgstr "帧率补丁"
+
+#: src/ui/consoles.rs:108
+msgid "Getting ready for {console} games"
+msgstr "正在为 {console} 游戏做准备"
+
+#: src/ui/consoles.rs:218
+msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display on a graphics card with enough memory, and is 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
+msgstr "越高越清晰，显卡负担也越重。“自动”在显存充足的显卡上根据显示器决定，在处理器内置显卡上为 1x。如果游戏画面不对，请试试 1x。"
+
+#: src/settings.rs:358
+msgid "Original Xbox games set up in Pogue"
+msgstr "在 Pogue 中设置的初代 Xbox 游戏"
+
+#: src/ui/consoles.rs:42
+msgid "Other patches"
+msgstr "其他补丁"
+
+#: src/ui/consoles.rs:42
+msgid "Picture patches"
+msgstr "画面补丁"
+
+#: src/ui/consoles.rs:137
+msgid "Pogue needs a small extra part to play {console} games, downloaded once."
+msgstr "Pogue 需要一个小型附加组件才能运行 {console} 游戏，只需下载一次。"
+
+#: src/ui/consoles.rs:225
+msgid "Reads the disc faster than the console could. A few games have trouble with it."
+msgstr "以比主机更快的速度读取光盘。少数游戏可能会因此出现问题。"
+
+#: src/ui/consoles.rs:224
+msgid "Tells the game that the television is wide. Games that know what to do with that fill the screen, and others stay as they are or look stretched."
+msgstr "告诉游戏电视是宽屏。支持宽屏的游戏会填满屏幕，其他游戏则保持原样或画面被拉伸。"
+
+#: src/ui/consoles.rs:241
+msgid "They count from the game's next start."
+msgstr "从游戏下次启动起生效。"
+
+#: src/ui/consoles.rs:108
+msgid "Updating what {console} games run on"
+msgstr "正在更新 {console} 游戏的运行环境"
+
+#: src/consoles.rs:233
+msgid "What {console} games run on is up to date"
+msgstr "{console} 游戏的运行环境已是最新"
+
+#: src/ui/consoles.rs:224
+msgid "Widescreen"
+msgstr "宽屏"
+
+#: src/ui/consoles.rs:41
+msgid "Widescreen patches"
+msgstr "宽屏补丁"
+
+#: src/settings.rs:358
+msgid "Xbox"
+msgstr "Xbox"
+
+#: src/ui/mod.rs:2492
+msgid "Xbox and Xbox 360 games: a folder with one or more…"
+msgstr "Xbox 和 Xbox 360 游戏：选择包含一个或多个游戏的文件夹…"
+
+#: src/others.rs:43
+msgid "Xbox game"
+msgstr "Xbox 游戏"
+
+#: src/ui/ready.rs:37
+msgid "Xbox games"
+msgstr "Xbox 游戏"
+
+#: src/ui/library.rs:204
+msgid "You can also drop a package file, a Windows installer or program, an Android, Xbox or Xbox 360 game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "你也可以将应用包文件、Windows 安装程序或程序、Android、Xbox 或 Xbox 360 游戏、文件夹或光盘镜像（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）拖到此窗口上。"
+
+#: src/ui/consoles.rs:133
+msgid "Your first {console} game"
+msgstr "你的第一个 {console} 游戏"
+
+#: src/xbox.rs:46
+msgid "another {console} game is running: close it first"
+msgstr "另一个 {console} 游戏正在运行：请先关闭它"
+
+#: src/xbox.rs:48
+msgid "it couldn't open a window"
+msgstr "无法打开窗口"
+
+#: src/xbox.rs:45
+msgid "its files are damaged or incomplete"
+msgstr "其文件已损坏或不完整"
+
+#: src/xbox.rs:43
+msgid "its files can't be read: check their permissions"
+msgstr "无法读取其文件：请检查文件权限"
+
+#: src/ui/consoles.rs:60
+msgid "no game was found on this disc"
+msgstr "此光盘中未找到游戏"
+
+#: src/consoles.rs:397
+#: src/xbox.rs:44
+#: src/xbox360.rs:46
+msgid "no {console} game was found in it"
+msgstr "其中未找到 {console} 游戏"
+
+#: src/xbox.rs:51
+msgid "the controllers can't be read"
+msgstr "无法读取手柄"
+
+#: src/xbox.rs:47
+msgid "the folder for its saves can't be written to"
+msgstr "无法写入其存档文件夹"
+
+#: src/xbox.rs:49
+#: src/xbox360.rs:47
+msgid "the graphics card can't run it: {console} games need Vulkan"
+msgstr "显卡无法运行它：{console} 游戏需要 Vulkan"
+
+#: src/consoles.rs:201
+msgid "there isn't enough room in {folder}: {console} games need {size} free to set up"
+msgstr "{folder} 中的空间不足：设置 {console} 游戏需要 {size} 可用空间"
+
+#: src/xbox.rs:50
+msgid "this computer's processor can't run {console} games"
+msgstr "此电脑的处理器无法运行 {console} 游戏"
+
+#: src/ui/consoles.rs:59
+msgid "this disc image is damaged or incomplete"
+msgstr "此光盘镜像已损坏或不完整"
+
+#: src/consoles.rs:206
+msgid "what {console} games run on can't be downloaded at the moment: try again later"
+msgstr "目前无法下载 {console} 游戏的运行环境：请稍后再试"
+
+#: src/consoles.rs:635
+msgid "what {console} games run on isn't here: open Pogue and start it from there"
+msgstr "缺少 {console} 游戏的运行环境：请打开 Pogue 并从那里启动"
+
+#: src/consoles.rs:233
+msgid "{console} games are ready to be added"
+msgstr "现在可以添加 {console} 游戏了"
+
+#: src/ui/mod.rs:1784
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox or Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "{name} 不是 Pogue 能安装的内容：请拖入应用包文件（.appx、.msix、.appxbundle、.msixbundle、Windows Phone 的 .xap）、Windows 安装程序或程序（.exe、.msi）、Windows 3.x 或 DOS 游戏（.exe、.com）、Android 游戏（.apk、.xapk、.apks、.apkm）、Xbox 或 Xbox 360 游戏、游戏文件夹、.pogue 包或光盘镜像（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）。"
+
+#: src/xbox.rs:53
+msgid "the game stopped responding"
+msgstr "游戏停止响应"

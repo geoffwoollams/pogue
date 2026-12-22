@@ -17,7 +17,9 @@
 #   installer suits any computer, and WebView). The list and its files come from a checkout (~/src/waydroid-pogue, or
 #   $WAYDROID_POGUE_SRC: its dist/<version>/) when there is one, else from their addresses;
 # - what Xbox 360 games run on: every file of xenia-pogue's downloads_xenia.txt (the program and the game patches), from
-#   ~/src/xenia-pogue (or $XENIA_POGUE_SRC) in the same way.
+#   ~/src/xenia-pogue (or $XENIA_POGUE_SRC) in the same way;
+# - what original Xbox games run on: every file of xbox-pogue's downloads_xbox.txt, from ~/src/xbox-pogue (or
+#   $XBOX_POGUE_SRC) in the same way. Left out while there is no such list, or nothing in it.
 # A file in wine-pogue's dist/ (~/src/wine-uwp, or $WINE_POGUE_SRC) with the published file's checksum is taken from
 # there; the rest is downloaded once and kept in dist/offline-cache/ for the next run.
 #
@@ -36,7 +38,7 @@
 #   runner's own uwptool.py, as its fetch-frameworks does, from the installer's copies instead of their addresses;
 # - what Android games run on into Pogue's cache (~/.cache/pogue/android: the list, and each file under its SHA-256),
 #   where Pogue looks before downloading (android.rs): still only set up when the first Android game is added;
-# - what Xbox 360 games run on into ~/.cache/pogue/xbox360 in the same way (xbox360.rs);
+# - what Xbox and Xbox 360 games run on into ~/.cache/pogue/xbox and xbox360 in the same way (consoles.rs);
 # - then Pogue's first setup runs (pogue --fetch-frameworks: its prefixes, the Windows 3.x runtimes, DOSBox-X), finding
 #   everything there already.
 # Anything new Pogue or wine-pogue downloads on players' machines belongs here too, put where they keep it.
@@ -49,6 +51,7 @@ REPO="$(cd "$(dirname "$0")/.." && pwd)"
 WINE_POGUE_SRC="${WINE_POGUE_SRC:-$HOME/src/wine-uwp}"
 WAYDROID_POGUE_SRC="${WAYDROID_POGUE_SRC:-$HOME/src/waydroid-pogue}"
 XENIA_POGUE_SRC="${XENIA_POGUE_SRC:-$HOME/src/xenia-pogue}"
+XBOX_POGUE_SRC="${XBOX_POGUE_SRC:-$HOME/src/xbox-pogue}"
 OUT="$REPO/dist/offline"
 CACHE="$REPO/dist/offline-cache"
 WINE_REPO=geoffwoollams/wine-pogue
@@ -56,6 +59,7 @@ POGUE_REPO=geoffwoollams/pogue
 DL_REPO=geoffwoollams/wine-pogue-downloads
 WAYDROID_REPO=geoffwoollams/waydroid-pogue
 XENIA_REPO=geoffwoollams/xenia-pogue
+XBOX_REPO=geoffwoollams/xbox-pogue
 RUNNER_ASSET=wine-pogue-runner-x86_64.tar.xz
 OLD_RUNNER_ASSET=wine-pogue-runner-gecko-x86_64.tar.xz   # the complete one in releases up to 12.0-rc3-pogue19
 die() { echo "error: $*" >&2; exit 1; }
@@ -275,15 +279,20 @@ mkdir -p "$STAGE/fonts"
 ln "$CACHE/sha256/$CJK_SHA" "$STAGE/fonts/$CJK_FILE"
 echo "    $CJK_FILE"
 
-# ---- what Android and Xbox 360 games run on, as src/android.rs and src/xbox360.rs download it: every line's file of
-# downloads_waydroid.txt and downloads_xenia.txt
-runner_downloads() { # <folder in the payload> <list> <checkout> <repository>
+# ---- what Android, Xbox and Xbox 360 games run on, as src/android.rs and src/consoles.rs download it: every line's file
+# of downloads_waydroid.txt, downloads_xenia.txt and downloads_xbox.txt
+runner_downloads() { # <folder in the payload> <list> <checkout> <repository> [optional: it may not be out yet]
     local dir="$STAGE/$1" list="$STAGE/$1/$2" src="$3" n=0 name version s _min urls
     mkdir -p "$dir"
     if [ -f "$src/$2" ]; then
         cp "$src/$2" "$list"
     else
-        curl -fsSL "https://raw.githubusercontent.com/$4/master/$2" -o "$list" || die "couldn't fetch $2"
+        curl -fsSL "https://raw.githubusercontent.com/$4/master/$2" -o "$list" || [ -n "${5:-}" ] || die "couldn't fetch $2"
+    fi
+    if [ -n "${5:-}" ] && ! grep -qsE '^[^#[:space:]]' "$list"; then
+        rm -rf "$dir"
+        echo "    nothing is out yet: left out"
+        return
     fi
     while read -r name version s _min urls; do
         case "$name" in ''|\#*) continue ;; esac
@@ -301,13 +310,15 @@ say "What Android games run on (Android, the ARM translators, WebView)"
 runner_downloads android downloads_waydroid.txt "$WAYDROID_POGUE_SRC" "$WAYDROID_REPO"
 say "What Xbox 360 games run on (xenia-pogue, the game patches)"
 runner_downloads xbox360 downloads_xenia.txt "$XENIA_POGUE_SRC" "$XENIA_REPO"
+say "What original Xbox games run on (xbox-pogue)"
+runner_downloads xbox downloads_xbox.txt "$XBOX_POGUE_SRC" "$XBOX_REPO" optional
 
 # ---- the installer: the header with the payload's checksum written in once the payload is
 F="$OUT/PogueOffline.sh"
 cat > "$F" <<EOF
 #!/bin/bash
 # Pogue offline installer: Pogue $POGUE_VERSION and wine-pogue $TAG, with everything
-# they download (frameworks, runtimes, DOSBox-X, the known games list and pictures, the CJK font, Android, Xbox 360). Made $(date -u +%Y-%m-%d) by Pogue's
+# they download (frameworks, runtimes, DOSBox-X, the known games list and pictures, the CJK font, Android, Xbox, Xbox 360). Made $(date -u +%Y-%m-%d) by Pogue's
 # scripts/make-offline.sh for its maker's own computers: never share or publish it.
 POGUE_VERSION=$POGUE_VERSION
 WINE_TAG=$TAG
@@ -325,7 +336,7 @@ usage() {
     cat <<EOT
 Sets up Pogue $POGUE_VERSION and wine-pogue $WINE_TAG on this computer without the internet, the same as a normal
 install that has downloaded everything: Pogue with its menu entry, the wine-pogue runner, the
-frameworks, runtimes, DOSBox-X, the known games list and pictures and what Android and Xbox 360 games run on, each where Pogue
+frameworks, runtimes, DOSBox-X, the known games list and pictures and what Android, Xbox and Xbox 360 games run on, each where Pogue
 and wine-pogue keep their downloads. Pogue and wine-pogue update as usual once there is internet. Brings any older
 install up to date; never installs an older Pogue or wine-pogue than the one installed.
 
@@ -419,10 +430,11 @@ for f in "$T"/fonts/*; do
     fi
 done
 
-# what Android and Xbox 360 games run on, where Pogue looks before downloading it (android.rs, xbox360.rs): the list last,
+# what Android, Xbox and Xbox 360 games run on, where Pogue looks before downloading it (android.rs, consoles.rs): the list last,
 # once its files are there. What an earlier installer left there goes, and files Pogue has set up already are not put
 # there again.
-for list in android/downloads_waydroid.txt xbox360/downloads_xenia.txt; do
+for list in android/downloads_waydroid.txt xbox360/downloads_xenia.txt xbox/downloads_xbox.txt; do
+    [ -f "$T/$list" ] || continue
     k="${list%%/*}" A="$CACHE/pogue/${list%%/*}"
     mkdir -p "$A"
     rm -f "$CACHE/pogue/$list"
@@ -436,7 +448,7 @@ for list in android/downloads_waydroid.txt xbox360/downloads_xenia.txt; do
     done
     cp "$T/$list" "$CACHE/pogue/$list"
 done
-echo "  what Android and Xbox 360 games run on is in place: Pogue sets it up when it is chosen or the first game is added"
+echo "  what Android, Xbox and Xbox 360 games run on is in place: Pogue sets it up when it is chosen or the first game is added"
 
 # the runner, as Pogue installs it (runtime.rs): one folder in runners/wine-pogue, its tag in INSTALLED_TAG
 mkdir -p "$P/runners"

@@ -31,6 +31,7 @@ hmac = "0.12"
 getrandom = "0.3"
 # writes the squashfs of an exported AppImage
 backhand = { version = "0.25.1", default-features = false, features = ["zstd", "parallel"] }
+chd = { version = "0.3", default-features = false, features = ["std"] }
 
 [profile.release]
 strip = true

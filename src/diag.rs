@@ -520,10 +520,10 @@ pub fn game(app: &App) -> Value {
                 v["runner"] = json!({ "kind": "waydroid-pogue", "version": crate::android::version() });
                 v["settings"] = json!({ "options": crate::android::Options::load(g.native_id()) });
             }
-            if g.source == crate::others::Source::Xbox360 {
-                let o = crate::xbox360::Options::load(g.native_id());
-                v["runner"] = json!({ "kind": "xenia-pogue", "version": crate::xbox360::version() });
-                v["settings"] = json!({ "windowed": o.windowed, "patches": o.patches });
+            if let Some(c) = crate::consoles::Console::of(g.source) {
+                v["runner"] = json!({ "kind": c.runner().program(), "version": c.version() });
+                let o = crate::consoles::Options::load(c, g.native_id());
+                v["settings"] = json!({ "windowed": o.windowed, "patches": o.patches, "set": c.runner().settings(&o) });
             }
             if let Some(d) = &g.dir {
                 v["folder"] = folder(d);

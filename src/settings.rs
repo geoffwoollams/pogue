@@ -36,6 +36,8 @@ pub enum GameFilter {
     Android,
     /// Xbox 360 games.
     Xbox360,
+    /// The original Xbox's.
+    Xbox,
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Default, Debug)]
@@ -113,7 +115,7 @@ pub struct Settings {
     pub dos_open: bool,
     /// The sidebar's Controller section is open (DOS and Windows 3.x games).
     pub controls_open: bool,
-    /// The sidebar's Players section is open (Xbox 360 games).
+    /// The sidebar's Players section is open (the consoles' games).
     pub players_open: bool,
     /// The sidebar folded away (the toggle on its edge, or Ctrl+B): the library takes the whole width.
     pub sidebar_hidden: bool,
@@ -347,12 +349,13 @@ impl State {
 
 impl GameFilter {
     /// The filter menu's choices: the filter, its name, and what it shows.
-    pub const CHOICES: [(GameFilter, &'static str, &'static str); 7] = [
+    pub const CHOICES: [(GameFilter, &'static str, &'static str); 8] = [
         (GameFilter::All, n!("All"), n!("Every game in the library")),
         (GameFilter::Uwp, n!("UWP"), n!("Store apps and games (UWP)")),
         (GameFilter::Bit16, n!("16-bit"), n!("Windows 3.x and DOS games")),
         (GameFilter::Win32, n!("Win32"), n!("Other Windows games and programs set up in Pogue")),
         (GameFilter::Android, n!("Android"), n!("Android games set up in Pogue")),
+        (GameFilter::Xbox, n!("Xbox"), n!("Original Xbox games set up in Pogue")),
         (GameFilter::Xbox360, n!("Xbox 360"), n!("Xbox 360 games set up in Pogue")),
         (GameFilter::External, n!("External"), n!("Other launchers' games: Steam, Lutris, Heroic and Bottles")),
     ];
@@ -368,6 +371,7 @@ impl GameFilter {
             GameFilter::Uwp => other.is_none(),
             GameFilter::Bit16 => matches!(kind, Some(GameKind::Win3x | GameKind::Dos)),
             GameFilter::Android => other.is_some_and(|g| g.source == crate::others::Source::Android),
+            GameFilter::Xbox => other.is_some_and(|g| g.source == crate::others::Source::Xbox),
             GameFilter::Xbox360 => other.is_some_and(|g| g.source == crate::others::Source::Xbox360),
             GameFilter::Win32 => other.is_some_and(|g| g.is_windows()) && !matches!(kind, Some(GameKind::Win3x | GameKind::Dos)),
             GameFilter::External => other.is_some() && !own,

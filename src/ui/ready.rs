@@ -1,17 +1,21 @@
 //! Everything Pogue plays games with, downloaded ahead of time so that any game starts at once: wine-pogue (mod.rs starts
-//! that one), what old and newer Windows games need (setup.rs), and what Xbox 360 and Android games run on. Nothing is
+//! that one), what old and newer Windows games need (setup.rs), and what the consoles' and Android games run on. Nothing is
 //! asked: it starts with Pogue, in the background, and what couldn't be downloaded is tried again at the next start.
 //! One card over the library's foot shows how far each of them is (the welcome screen has the same in it), small if the
 //! player folds it, and gone once all of it is there.
 use super::fonts::Weight;
 use super::{theme, Gui};
 use crate::jobs::{Job, JobState};
-use crate::{android, setup, xbox360};
+use crate::consoles::Console;
+use crate::{android, setup};
+use std::sync::{Arc, Mutex};
 use eframe::egui::{self, Color32, Pos2, Rect, RichText, Stroke, Vec2};
 
 /// How long the card stays once everything is there.
 const STAY: f64 = 6.0;
 const TILE: f32 = 116.0;
+/// The card at its widest, with room for a tile more when there is another kind of game.
+pub(super) const CARD: f32 = Kind::ALL.len() as f32 * 144.0;
 const RING: f32 = 27.0;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -19,19 +23,20 @@ pub(super) enum Kind {
     Windows,
     Retro,
     Modern,
-    Xbox360,
+    /// Both the original's and the Xbox 360's.
+    Xbox,
     Android,
 }
 
 impl Kind {
-    const ALL: [Kind; 5] = [Kind::Windows, Kind::Retro, Kind::Modern, Kind::Xbox360, Kind::Android];
+    const ALL: [Kind; 5] = [Kind::Windows, Kind::Retro, Kind::Modern, Kind::Xbox, Kind::Android];
 
     fn name(self) -> &'static str {
         match self {
             Kind::Windows => t!("Windows games"),
             Kind::Retro => t!("Retro games"),
             Kind::Modern => t!("Modern games"),
-            Kind::Xbox360 => t!("Xbox 360 games"),
+            Kind::Xbox => t!("Xbox games"),
             Kind::Android => t!("Android games"),
         }
     }
@@ -42,8 +47,16 @@ impl Kind {
             Kind::Windows => 250.0,
             Kind::Retro => 40.0,
             Kind::Modern => 640.0,
-            Kind::Xbox360 => 8.0,
+            Kind::Xbox => 13.0,
             Kind::Android => 570.0,
+        }
+    }
+
+    /// The consoles whose games it is for.
+    fn consoles(self) -> &'static [Console] {
+        match self {
+            Kind::Xbox => &[Console::Xbox360, Console::Xbox],
+            _ => &[],
         }
     }
 }
@@ -72,7 +85,10 @@ pub(super) struct Ready {
     modern: Option<f32>,
     done_at: Option<f64>,
     setup: Option<usize>,
-    xbox360: Option<usize>,
+    /// Each console's.
+    consoles: [Option<usize>; Console::ALL.len()],
+    /// The consoles whose runner was looked for and is there to be downloaded.
+    out: Arc<Mutex<Vec<Console>>>,
     android: Option<usize>,
     /// Why Android games can't run here, looked up once.
     no_android: Option<Option<String>>,
@@ -90,20 +106,39 @@ impl Gui {
             return;
         }
         self.ready.showing |= self.runtime_job.is_some() && !self.rt.installed();
+        let out = std::mem::take(&mut *self.ready.out.lock().unwrap());
+        for c in out {
+            self.console_get_ready(c);
+        }
         if self.ready.tried || self.runtime_job.is_some() || (!self.rt.installed() && self.rt.managed()) {
             return;
         }
         self.ready.tried = true;
         self.first_setup();
-        if !xbox360::installed() {
-            self.ready.showing = true;
-            self.xbox360_set_up();
-            self.ready.xbox360 = self.xbox360_job();
+        for c in Console::ALL.into_iter().filter(|c| !c.installed()) {
+            if !c.runner().may_not_be_out() {
+                self.console_get_ready(c);
+                continue;
+            }
+            // (nothing is shown for one that can't be downloaded yet)
+            let (out, wake) = (self.ready.out.clone(), self.wake());
+            std::thread::spawn(move || if c.is_out() {
+                out.lock().unwrap().push(c);
+                wake();
+            });
         }
         if !android::installed() && self.no_android().is_none() {
             self.ready.showing = true;
             self.android_get_ready();
             self.ready.android = self.android_job();
+        }
+    }
+
+    fn console_get_ready(&mut self, c: Console) {
+        if !c.installed() {
+            self.ready.showing = true;
+            self.console_set_up(c);
+            self.ready.consoles[c as usize] = self.console_job(c);
         }
     }
 
@@ -125,7 +160,7 @@ impl Gui {
         if !r.showing {
             return Vec::new();
         }
-        [r.setup, r.xbox360, r.android].into_iter().flatten().collect()
+        [r.setup, r.android].into_iter().chain(r.consoles).flatten().collect()
     }
 
     fn no_android(&mut self) -> Option<String> {
@@ -171,11 +206,13 @@ impl Gui {
             *far = far.or(self.ready.modern);
         }
         let windows = of(self.job(self.runtime_job.as_ref().map(|(id, _)| *id)), self.rt.installed());
+        let consoles = |k: Kind| together(k.consoles().iter().filter(|c| !c.runner().may_not_be_out() || c.installed() || self.ready.consoles[**c as usize].is_some())
+            .map(|c| of(self.job(self.ready.consoles[*c as usize]), c.installed())).collect());
         let all = vec![
             (Kind::Windows, windows),
             (Kind::Retro, part(setup::Part::Retro)),
             (Kind::Modern, modern.clone()),
-            (Kind::Xbox360, of(self.job(self.ready.xbox360), xbox360::installed())),
+            (Kind::Xbox, consoles(Kind::Xbox)),
             (Kind::Android, match no_android {
                 Some(why) if !android::installed() => Now::Never(why),
                 _ => of(self.job(self.ready.android), android::installed()),
@@ -279,7 +316,7 @@ impl Gui {
 
     fn ready_tiles(&mut self, ui: &mut egui::Ui, all: &[(Kind, Now)], text: Color32) {
         let gap = 6.0;
-        let columns = (((ui.available_width() + gap) / (TILE * 0.86 + gap)) as usize).clamp(1, all.len());
+        let columns = columns(((ui.available_width() + gap) / (TILE * 0.86 + gap)) as usize, all.len());
         let width = (ui.available_width() - gap * (columns - 1) as f32) / columns as f32;
         ui.spacing_mut().item_spacing = Vec2::new(gap, gap);
         let mut output = None;
@@ -290,7 +327,11 @@ impl Gui {
                         output = match k {
                             Kind::Windows => self.runtime_job.as_ref().map(|(id, _)| *id),
                             Kind::Retro | Kind::Modern => self.ready.setup,
-                            Kind::Xbox360 => self.ready.xbox360,
+                            Kind::Xbox => {
+                                let jobs = || k.consoles().iter().filter_map(|c| self.ready.consoles[*c as usize]);
+                                // (the one that has something to say)
+                                jobs().find(|id| self.job(Some(*id)).is_some_and(|j| !matches!(j.state, JobState::Done(_)))).or(jobs().last())
+                            }
                             Kind::Android => self.ready.android,
                         };
                     }
@@ -305,6 +346,26 @@ impl Gui {
     /// Whether the first setup has gone through for this wine-pogue version.
     pub(super) fn setup_done(&self) -> bool {
         self.state.first_setup_done && self.state.first_setup_for.is_some() && self.state.first_setup_for == self.rt.wine_version()
+    }
+}
+
+/// How many tiles go in a row where `room` fit: as many in each row as can be, not one left over by itself.
+fn columns(room: usize, all: usize) -> usize {
+    all.div_ceil(all.div_ceil(room.clamp(1, all)))
+}
+
+/// What is going on with several that share a tile.
+fn together(parts: Vec<Now>) -> Now {
+    let far = parts.iter().map(|n| match n {
+        Now::Done => 1.0,
+        Now::Busy(p, _) => p.unwrap_or(0.0),
+        _ => 0.0,
+    }).sum::<f32>() / parts.len().max(1) as f32;
+    let busy = parts.iter().find(|n| matches!(n, Now::Busy(..)));
+    match busy {
+        Some(Now::Busy(p, step)) => Now::Busy(p.map(|_| far).or((far > 0.0).then_some(far)), step.clone()),
+        _ if parts.contains(&Now::Waiting) => Now::Waiting,
+        _ => parts.into_iter().find(|n| *n != Now::Done).unwrap_or(Now::Done),
     }
 }
 
@@ -429,7 +490,7 @@ fn picture(p: &egui::Painter, kind: Kind, c: Pos2, colour: Color32) {
             p.circle_filled(at(8.0, -2.5), 1.4, Color32::from_black_alpha(120));
         }
         // a disc
-        Kind::Xbox360 => {
+        Kind::Xbox => {
             p.circle_filled(c, 11.0, colour);
             p.circle_stroke(c, 6.0, Stroke::new(1.0, Color32::from_black_alpha(90)));
             p.circle_filled(c, 3.0, Color32::from_black_alpha(140));
@@ -458,5 +519,22 @@ mod tests {
         let small = of([wait(), wait(), wait(), Now::Done, wait()]);
         let half = of([wait(), wait(), Now::Busy(Some(0.5), String::new()), wait(), wait()]);
         assert!(small < 0.01 && half > 0.2 && half < 0.25);
+    }
+
+    #[test]
+    fn rows_are_even() {
+        assert_eq!((columns(9, 5), columns(5, 5), columns(5, 6), columns(4, 6), columns(3, 7), columns(2, 5), columns(0, 5)), (5, 5, 3, 3, 3, 2, 1));
+    }
+
+    #[test]
+    fn two_consoles_in_one_tile() {
+        let busy = |p: Option<f32>| Now::Busy(p, "x".into());
+        assert_eq!(together(vec![Now::Done]), Now::Done);
+        assert_eq!(together(vec![Now::Done, Now::Done]), Now::Done);
+        assert_eq!(together(vec![Now::Done, busy(None)]), busy(Some(0.5)));
+        assert_eq!(together(vec![Now::Waiting, busy(None)]), busy(None));
+        assert_eq!(together(vec![Now::Done, busy(Some(0.5))]), busy(Some(0.75)));
+        assert_eq!(together(vec![Now::Done, Now::Failed("why".into())]), Now::Failed("why".into()));
+        assert_eq!(together(vec![Now::Waiting, Now::Failed("why".into())]), Now::Waiting);
     }
 }

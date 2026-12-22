@@ -23,8 +23,9 @@ pub enum Source {
     Windows,
     /// Set up by Pogue too (android.rs).
     Android,
-    /// And these (xbox360.rs).
+    /// And the consoles' (consoles.rs).
     Xbox360,
+    Xbox,
 }
 
 impl Source {
@@ -39,6 +40,7 @@ impl Source {
             Source::Windows => n!("Windows game"),
             Source::Android => n!("Android game"),
             Source::Xbox360 => n!("Xbox 360 game"),
+            Source::Xbox => n!("Xbox game"),
         }
     }
     /// The id prefix, and the name in settings.
@@ -51,10 +53,11 @@ impl Source {
             Source::Windows => "win",
             Source::Android => "android",
             Source::Xbox360 => "xbox360",
+            Source::Xbox => "xbox",
         }
     }
     fn from_key(k: &str) -> Option<Source> {
-        [Source::Steam, Source::Lutris, Source::Heroic, Source::Bottles, Source::Windows, Source::Android, Source::Xbox360].into_iter().find(|s| s.key() == k)
+        [Source::Steam, Source::Lutris, Source::Heroic, Source::Bottles, Source::Windows, Source::Android, Source::Xbox360, Source::Xbox].into_iter().find(|s| s.key() == k)
     }
 }
 
@@ -94,7 +97,7 @@ impl Game {
     }
     /// Set up by Pogue, not found in another launcher.
     pub fn is_own(&self) -> bool {
-        matches!(self.source, Source::Windows | Source::Android | Source::Xbox360)
+        matches!(self.source, Source::Windows | Source::Android | Source::Xbox360 | Source::Xbox)
     }
     /// "Steam", or for a game set up here, "Windows game", "Windows 3.x game" or "DOS game".
     pub fn label(&self) -> &'static str {
@@ -688,7 +691,7 @@ pub fn scan(shown: &[String]) -> Vec<Game> {
     let mut todo = Vec::new();
     let mut out: Vec<Game> = wingames::load_all().iter().map(from_wingame).collect();
     out.extend(crate::android::scan());
-    out.extend(crate::xbox360::scan());
+    out.extend(crate::consoles::Console::ALL.into_iter().flat_map(|c| c.scan()));
     if on(Source::Steam) { out.extend(scan_steam()) }
     if on(Source::Lutris) { out.extend(scan_lutris()) }
     if on(Source::Heroic) { out.extend(scan_heroic(&mut todo)) }
@@ -710,7 +713,8 @@ pub fn find(id: &str) -> Option<Game> {
     let list = match source_of(id)? {
         Source::Windows => return wingames::load(id.strip_prefix("win:")?).map(|g| from_wingame(&g)),
         Source::Android => crate::android::scan(),
-        Source::Xbox360 => crate::xbox360::scan(),
+        Source::Xbox360 => crate::consoles::Console::Xbox360.scan(),
+        Source::Xbox => crate::consoles::Console::Xbox.scan(),
         Source::Steam => scan_steam(),
         Source::Lutris => scan_lutris(),
         Source::Heroic => scan_heroic(&mut todo),
