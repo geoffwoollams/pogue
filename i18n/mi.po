@@ -6458,10 +6458,6 @@ msgstr "Ka taea ināianei te tāpiri kēmu Android"
 msgid "Android games can't run: {e}"
 msgstr "Kāore e taea ngā kēmu Android te whakahaere: {e}"
 
-#: src/android.rs:558
-msgid "Android games need a Wayland desktop, and this one is X11. Choose a Wayland session when you log in to play them."
-msgstr "Me whai papamahi Wayland ngā kēmu Android, engari he X11 tēnei. Kōwhiria he wātū Wayland i a koe e takiuru ana kia taea ai te tākaro."
-
 #: src/android.rs:567
 msgid "Android games need {list}, which this computer doesn't have."
 msgstr "E hiahiatia ana a {list} e ngā kēmu Android, engari kāore i runga i tēnei rorohiko."
@@ -6537,8 +6533,8 @@ msgid "One more step for Android games"
 msgstr "Kotahi atu anō te hipanga mō ngā kēmu Android"
 
 #: src/android.rs:950
-msgid "Pogue couldn't reach the Wayland desktop to show it on"
-msgstr "kāore i taea e Pogue te hono ki te papamahi Wayland hei whakaatu i te kēmu"
+msgid "Pogue couldn't reach the desktop to show it on"
+msgstr "kāore i taea e Pogue te hono ki te papamahi hei whakaatu i te kēmu"
 
 #: src/android.rs:742
 msgid "Pogue is adding, removing or updating Android games: wait until that is done"

@@ -502,15 +502,11 @@ msgstr ""
 msgid "Android games can't run: {e}"
 msgstr ""
 
-#: src/android.rs:599
-msgid "Android games need a Wayland desktop, and this one is X11. Choose a Wayland session when you log in to play them."
-msgstr ""
-
-#: src/android.rs:608
+#: src/android.rs:604
 msgid "Android games need {list}, which this computer doesn't have."
 msgstr ""
 
-#: src/android.rs:607
+#: src/android.rs:603
 msgid "Android games need {list}, which this computer doesn't have. Install it with: {command}"
 msgstr ""
 
@@ -1567,7 +1563,7 @@ msgstr ""
 msgid "Getting ready for Android games"
 msgstr ""
 
-#: src/android.rs:616
+#: src/android.rs:612
 msgid "Give your account spare user numbers, which keep Android games apart from your own files."
 msgstr ""
 
@@ -1773,7 +1769,7 @@ msgid_plural "Installing {n} Android games"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/android.rs:896
+#: src/android.rs:892
 #: src/ui/android.rs:75
 #: src/ui/mod.rs:654
 #: src/ui/windows.rs:286
@@ -2078,7 +2074,7 @@ msgstr ""
 msgid "Left stick click (L3)"
 msgstr ""
 
-#: src/android.rs:618
+#: src/android.rs:614
 msgid "Let Android games use the graphics card."
 msgstr ""
 
@@ -2090,7 +2086,7 @@ msgstr ""
 msgid "Let other Pogues on this network find me"
 msgstr ""
 
-#: src/android.rs:617
+#: src/android.rs:613
 msgid "Let the program that runs Android games keep them in a space of their own."
 msgstr ""
 
@@ -2815,15 +2811,15 @@ msgstr ""
 msgid "Pogue couldn't find your location: {e}"
 msgstr ""
 
-#: src/android.rs:1006
-msgid "Pogue couldn't reach the Wayland desktop to show it on"
+#: src/android.rs:1002
+msgid "Pogue couldn't reach the desktop to show it on"
 msgstr ""
 
 #: src/ui/dialogs.rs:712
 msgid "Pogue didn't make this prefix (Lutris may have): anything else installed in it goes too."
 msgstr ""
 
-#: src/android.rs:796
+#: src/android.rs:792
 msgid "Pogue is adding, removing or updating Android games: wait until that is done"
 msgstr ""
 
@@ -3163,7 +3159,7 @@ msgstr ""
 msgid "Removing {name}"
 msgstr ""
 
-#: src/android.rs:932
+#: src/android.rs:928
 #: src/ui/android.rs:219
 #: src/ui/mod.rs:2056
 msgid "Removing {title}"
@@ -4207,7 +4203,7 @@ msgstr ""
 msgid "This computer (its kind, system, graphics drivers, screens and controllers), the settings you changed, and the games set up in Pogue: their names, which version, how often and how long they were played, and how they last ran. Never your name or files: your home folder is sent as ~, and this computer as a code made from its ID, not the ID itself. It shows the developer what to fix and support next."
 msgstr ""
 
-#: src/android.rs:637
+#: src/android.rs:633
 msgid "This computer is set up for Android games"
 msgstr ""
 
@@ -4293,7 +4289,7 @@ msgstr ""
 msgid "Tuning {title}"
 msgstr ""
 
-#: src/android.rs:615
+#: src/android.rs:611
 msgid "Turn on the part of Linux that Android programs talk to each other with (binder)."
 msgstr ""
 
@@ -4677,7 +4673,7 @@ msgstr ""
 msgid "Waiting for the installer's programs to finish"
 msgstr ""
 
-#: src/android.rs:824
+#: src/android.rs:820
 #: src/ui/mod.rs:2679
 msgid "Waiting for the job before it"
 msgstr ""
@@ -4686,7 +4682,7 @@ msgstr ""
 msgid "Waiting for the jobs before it"
 msgstr ""
 
-#: src/android.rs:625
+#: src/android.rs:621
 msgid "Waiting for your password"
 msgstr ""
 
@@ -4698,7 +4694,7 @@ msgstr ""
 msgid "Waiting for {name} to come back"
 msgstr ""
 
-#: src/android.rs:823
+#: src/android.rs:819
 msgid "Waiting for {title} to close"
 msgstr ""
 
@@ -4996,7 +4992,7 @@ msgstr ""
 msgid "a new package folder"
 msgstr ""
 
-#: src/android.rs:674
+#: src/android.rs:670
 msgid "a newer version is installed: uninstall it first (its saves go too)"
 msgstr ""
 
@@ -5093,8 +5089,8 @@ msgstr ""
 msgid "can't tell where Pogue is"
 msgstr ""
 
-#: src/android.rs:728
-#: src/android.rs:817
+#: src/android.rs:724
+#: src/android.rs:813
 #: src/net/send.rs:163
 #: src/net/send.rs:198
 msgid "cancelled"
@@ -5336,9 +5332,9 @@ msgid "couldn't start Wine: {e}"
 msgstr ""
 
 #: src/android.rs:506
-#: src/android.rs:586
-#: src/android.rs:699
-#: src/android.rs:1030
+#: src/android.rs:588
+#: src/android.rs:695
+#: src/android.rs:1026
 #: src/jobs.rs:145
 msgid "couldn't start {command}: {error}"
 msgstr ""
@@ -5421,15 +5417,15 @@ msgstr ""
 msgid "in your Steam library"
 msgstr ""
 
-#: src/android.rs:670
+#: src/android.rs:666
 msgid "it crashed"
 msgstr ""
 
-#: src/android.rs:668
+#: src/android.rs:664
 msgid "it crashed because what Android games run on is incomplete: Pogue's next update puts that right, or Check for updates in Settings does it now"
 msgstr ""
 
-#: src/android.rs:686
+#: src/android.rs:682
 msgid "it gave no reason"
 msgstr ""
 
@@ -5441,11 +5437,11 @@ msgstr ""
 msgid "it holds neither a UDF nor an ISO 9660 file system"
 msgstr ""
 
-#: src/android.rs:676
+#: src/android.rs:672
 msgid "it isn't made for this kind of processor"
 msgstr ""
 
-#: src/android.rs:678
+#: src/android.rs:674
 msgid "it needs a newer Android than Android 13"
 msgstr ""
 
@@ -5625,7 +5621,7 @@ msgstr ""
 msgid "nowhere to download it from"
 msgstr ""
 
-#: src/android.rs:792
+#: src/android.rs:788
 msgid "only one Android game can run at a time: close {title} first"
 msgstr ""
 
@@ -5677,11 +5673,11 @@ msgstr ""
 msgid "the app's package family isn't known"
 msgstr ""
 
-#: src/android.rs:635
+#: src/android.rs:631
 msgid "the computer couldn't be set up for Android games ({left}): see Output"
 msgstr ""
 
-#: src/android.rs:631
+#: src/android.rs:627
 msgid "the computer wasn't allowed to be set up for Android games"
 msgstr ""
 
@@ -5697,7 +5693,7 @@ msgstr ""
 msgid "the download of {file} is damaged (its SHA-256 doesn't match the release's): try again"
 msgstr ""
 
-#: src/android.rs:684
+#: src/android.rs:680
 msgid "the file is damaged, or isn't an Android game"
 msgstr ""
 
@@ -5803,7 +5799,7 @@ msgstr ""
 msgid "the transfer was cancelled"
 msgstr ""
 
-#: src/android.rs:672
+#: src/android.rs:668
 msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
 msgstr ""
 
@@ -5815,7 +5811,7 @@ msgstr ""
 msgid "there isn't enough room in {folder}: Android games need {size} free to set up"
 msgstr ""
 
-#: src/android.rs:682
+#: src/android.rs:678
 msgid "there isn't enough room on the disk"
 msgstr ""
 
@@ -5835,11 +5831,11 @@ msgstr ""
 msgid "this Pogue can't update itself (a build of your own, or a folder it can't write to)"
 msgstr ""
 
-#: src/android.rs:1003
+#: src/android.rs:999
 msgid "this computer has to be set up for Android games first: open Pogue and start it from there"
 msgstr ""
 
-#: src/android.rs:680
+#: src/android.rs:676
 msgid "this file is only a part of the game: use its .xapk, .apks or .apkm"
 msgstr ""
 
@@ -6459,7 +6455,7 @@ msgstr ""
 msgid "{name}'s Pogue is too new for this one: update Pogue"
 msgstr ""
 
-#: src/android.rs:900
+#: src/android.rs:896
 #: src/ui/mod.rs:1752
 msgid "{name}: {message}"
 msgstr ""
@@ -6608,7 +6604,7 @@ msgstr ""
 msgid "{text} (found beside the game)"
 msgstr ""
 
-#: src/android.rs:924
+#: src/android.rs:920
 msgid "{titles} is installed."
 msgid_plural "{titles} are installed."
 msgstr[0] ""
@@ -6692,7 +6688,7 @@ msgstr ""
 msgid "{title} is installed."
 msgstr ""
 
-#: src/android.rs:944
+#: src/android.rs:940
 #: src/ui/mod.rs:2051
 #: src/ui/mod.rs:2072
 #: src/ui/windows.rs:1128
