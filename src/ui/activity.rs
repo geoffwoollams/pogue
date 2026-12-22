@@ -56,7 +56,8 @@ impl Gui {
         egui::Modal::new(egui::Id::new("updating")).show(ctx, |ui| {
             egui::Frame::default().inner_margin(egui::Margin::symmetric(16, 14)).show(ui, |ui| {
                 let first = !self.rt.installed();
-                ui.set_width(if first { 580.0 } else { 480.0 });
+                // (room for a row of six kinds of games)
+                ui.set_width(if first { 640.0_f32.min(ctx.screen_rect().width() - 80.0) } else { 480.0 });
                 ui.horizontal(|ui| {
                     ui.spinner();
                     // the first start: wine-pogue isn't there yet

@@ -1047,8 +1047,8 @@ impl Gui {
         if g.source == Source::Android {
             return self.android_remove_dialog(ui, app);
         }
-        if g.source == Source::Xbox360 {
-            return self.xbox360_remove_dialog(ui, app, delete_prefix);
+        if let Some(c) = crate::consoles::Console::of(g.source) {
+            return self.console_remove_dialog(ui, c, app, delete_prefix);
         }
         if g.source != Source::Windows {
             ui.heading(t!("Uninstall {title}?", title));

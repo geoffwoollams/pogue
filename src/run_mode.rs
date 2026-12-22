@@ -87,8 +87,8 @@ fn run_other(id: &str, from_gui: bool) -> i32 {
         crate::wingames::run(&Runtime::current(&settings), &g, id)
     } else if game.source == crate::others::Source::Android {
         crate::android::run(&game)
-    } else if game.source == crate::others::Source::Xbox360 {
-        crate::xbox360::run(&game)
+    } else if let Some(console) = crate::consoles::Console::of(game.source) {
+        crate::consoles::run(console, &game)
     } else {
         crate::others::run(&game)
     };
