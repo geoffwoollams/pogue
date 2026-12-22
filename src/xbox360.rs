@@ -18,7 +18,7 @@ impl Runner for XeniaPogue {
         "XENIA_POGUE_DATA"
     }
     fn list_url(&self) -> &'static str {
-        "https://raw.githubusercontent.com/geoffwoollams/xenia-pogue/master/downloads_xenia.txt"
+        "https://raw.githubusercontent.com/geoffwoollams/xenia-pogue/main/downloads_xenia.txt"
     }
     fn list_var(&self) -> &'static str {
         "POGUE_TEST_XBOX360_LIST"

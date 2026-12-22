@@ -35,7 +35,7 @@ impl Runner for PsxPogue {
         "PSX_POGUE_DATA"
     }
     fn list_url(&self) -> &'static str {
-        "https://raw.githubusercontent.com/geoffwoollams/psx-pogue/master/downloads_psx.txt"
+        "https://raw.githubusercontent.com/geoffwoollams/psx-pogue/main/downloads_psx.txt"
     }
     fn list_var(&self) -> &'static str {
         "POGUE_TEST_PSX_LIST"

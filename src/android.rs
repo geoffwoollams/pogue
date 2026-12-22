@@ -30,7 +30,7 @@ use std::time::{Duration, Instant};
 
 pub const EXTENSIONS: [&str; 4] = ["apk", "xapk", "apks", "apkm"];
 
-const LIST_URL: &str = "https://raw.githubusercontent.com/geoffwoollams/waydroid-pogue/master/downloads_waydroid.txt";
+const LIST_URL: &str = "https://raw.githubusercontent.com/geoffwoollams/waydroid-pogue/main/downloads_waydroid.txt";
 const LIST_FILE: &str = "downloads_waydroid.txt";
 /// For testing: another list (a file or an address), whose own sources may be files and plain http.
 const LIST_VAR: &str = "POGUE_TEST_ANDROID_LIST";

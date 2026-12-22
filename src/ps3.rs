@@ -54,7 +54,7 @@ impl Runner for Ps3Pogue {
         "PS3_POGUE_DATA"
     }
     fn list_url(&self) -> &'static str {
-        "https://raw.githubusercontent.com/geoffwoollams/ps3-pogue/master/downloads_ps3.txt"
+        "https://raw.githubusercontent.com/geoffwoollams/ps3-pogue/main/downloads_ps3.txt"
     }
     fn list_var(&self) -> &'static str {
         "POGUE_TEST_PS3_LIST"

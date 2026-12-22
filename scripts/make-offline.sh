@@ -295,7 +295,7 @@ runner_downloads() { # <folder in the payload> <list> <checkout> <repository> [o
     if [ -f "$src/$2" ]; then
         cp "$src/$2" "$list"
     else
-        curl -fsSL "https://raw.githubusercontent.com/$4/master/$2" -o "$list" || [ -n "${5:-}" ] || die "couldn't fetch $2"
+        curl -fsSL "https://raw.githubusercontent.com/$4/main/$2" -o "$list" || [ -n "${5:-}" ] || die "couldn't fetch $2"
     fi
     # (without its program, the rest of a list is no use)
     if [ -n "${5:-}" ] && ! grep -qsE '^runtime[[:space:]]' "$list"; then

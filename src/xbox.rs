@@ -21,7 +21,7 @@ impl Runner for XboxPogue {
         "XBOX_POGUE_DATA"
     }
     fn list_url(&self) -> &'static str {
-        "https://raw.githubusercontent.com/geoffwoollams/xbox-pogue/master/downloads_xbox.txt"
+        "https://raw.githubusercontent.com/geoffwoollams/xbox-pogue/main/downloads_xbox.txt"
     }
     fn list_var(&self) -> &'static str {
         "POGUE_TEST_XBOX_LIST"

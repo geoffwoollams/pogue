@@ -44,7 +44,7 @@ impl Runner for Ps2Pogue {
         "PS2_POGUE_DATA"
     }
     fn list_url(&self) -> &'static str {
-        "https://raw.githubusercontent.com/geoffwoollams/ps2-pogue/master/downloads_ps2.txt"
+        "https://raw.githubusercontent.com/geoffwoollams/ps2-pogue/main/downloads_ps2.txt"
     }
     fn list_var(&self) -> &'static str {
         "POGUE_TEST_PS2_LIST"
