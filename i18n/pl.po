@@ -6757,29 +6757,9 @@ msgstr "{e}. Aby wrócić do wine-pogue pobieranego przez Pogue, otwórz Ustawie
 msgid "Couldn't save the options: {e}"
 msgstr "Nie udało się zapisać opcji: {e}"
 
-#: src/ui/xbox360.rs:60
-msgid "Adding Xbox 360 games"
-msgstr "Dodawanie gier na Xbox 360"
-
-#: src/ui/mod.rs:2605
-msgid "An Xbox 360 game: its disc image (.iso) or package…"
-msgstr "Gra na Xbox 360: jej obraz płyty (.iso) lub pakiet…"
-
-#: src/ui/mod.rs:872
-msgid "An update for what Xbox 360 games run on is available."
-msgstr "Dostępna jest aktualizacja środowiska gier na Xbox 360."
-
 #: src/ui/xbox360.rs:168
 msgid "Changes to this game made by its players. They count from its next start."
 msgstr "Zmiany w tej grze przygotowane przez graczy. Działają od jej następnego uruchomienia."
-
-#: src/ui/mod.rs:1659
-msgid "Choose an Xbox 360 game"
-msgstr "Wybierz grę na Xbox 360"
-
-#: src/ui/mod.rs:1660
-msgid "Choose an Xbox 360 game's folder, or a folder of them"
-msgstr "Wybierz folder gry na Xbox 360 lub folder z takimi grami"
 
 #: src/ui/xbox360.rs:116
 msgid "Delete its saves too (this can't be undone)"
@@ -6789,21 +6769,9 @@ msgstr "Usuń też zapisy gry (tego nie można cofnąć)"
 msgid "Download: about {size}."
 msgstr "Do pobrania: około {size}."
 
-#: src/ui/mod.rs:2440
-msgid "Drop a package, a Windows, Windows 3.x, DOS, Android or Xbox 360 game or installer, a folder or a disc image to add it"
-msgstr "Upuść tutaj pakiet, grę lub instalator Windows, Windows 3.x, DOS, Android albo Xbox 360, folder lub obraz płyty, aby go dodać"
-
-#: src/ui/xbox360.rs:209
-msgid "Everything is player 1's unless you change it here. This counts for every Xbox 360 game, from its next start."
-msgstr "Dopóki nie zmienisz tego tutaj, wszystko należy do gracza 1. Dotyczy to każdej gry na Xbox 360, od jej następnego uruchomienia."
-
 #: src/ui/xbox360.rs:167
 msgid "Game patches"
 msgstr "Łatki do gry"
-
-#: src/ui/xbox360.rs:69
-msgid "Getting ready for Xbox 360 games"
-msgstr "Przygotowywanie do gier na Xbox 360"
 
 #: src/xbox360.rs:344
 msgid "Looking at {name}"
@@ -6821,10 +6789,6 @@ msgstr "Gracz {n}"
 #: src/ui/sidebar.rs:406
 msgid "Players"
 msgstr "Gracze"
-
-#: src/ui/xbox360.rs:95
-msgid "Pogue needs a small extra part to play Xbox 360 games, downloaded once."
-msgstr "Do grania w gry na Xbox 360 Pogue potrzebuje małego dodatku, pobieranego tylko raz."
 
 #: src/ui/xbox360.rs:114
 msgid "Remove {title} from the library?"
@@ -6854,14 +6818,6 @@ msgstr "Pliki gry zostaną na miejscu: nie przenoś ich, aby móc w nią grać."
 msgid "The game's own files stay where they are, so you can add it again."
 msgstr "Własne pliki gry zostaną na miejscu, więc możesz ją dodać ponownie."
 
-#: src/ui/xbox360.rs:69
-msgid "Updating what Xbox 360 games run on"
-msgstr "Aktualizowanie środowiska gier na Xbox 360"
-
-#: src/xbox360.rs:191
-msgid "What Xbox 360 games run on is up to date"
-msgstr "Środowisko gier na Xbox 360 jest aktualne"
-
 #: src/ui/sidebar.rs:407
 msgid "Which player each controller and the keyboard are"
 msgstr "Który gracz korzysta z którego kontrolera i z klawiatury"
@@ -6874,25 +6830,9 @@ msgstr "Xbox 360"
 msgid "Xbox 360 game"
 msgstr "Gra na Xbox 360"
 
-#: src/xbox360.rs:191
-msgid "Xbox 360 games are ready to be added"
-msgstr "Można już dodawać gry na Xbox 360"
-
 #: src/settings.rs:387
 msgid "Xbox 360 games set up in Pogue"
 msgstr "Gry na Xbox 360 skonfigurowane w Pogue"
-
-#: src/ui/mod.rs:2609
-msgid "Xbox 360 games: a folder with one or more…"
-msgstr "Gry na Xbox 360: folder z jedną lub kilkoma…"
-
-#: src/ui/library.rs:204
-msgid "You can also drop a package file, a Windows installer or program, an Android or Xbox 360 game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
-msgstr "Możesz też upuścić na to okno plik pakietu, instalator lub program Windows, grę na Androida lub Xbox 360, folder albo obraz płyty (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-
-#: src/ui/xbox360.rs:91
-msgid "Your first Xbox 360 game"
-msgstr "Twoja pierwsza gra na Xbox 360"
 
 #: src/xbox360.rs:240
 msgid "it asks for disc {n}, which isn't in the library: add it to this game by dropping it on Pogue"
@@ -6910,10 +6850,6 @@ msgstr "jej plików nie ma tam, gdzie były"
 msgid "its files aren't where they were: {path}"
 msgstr "jej plików nie ma tam, gdzie były: {path}"
 
-#: src/xbox360.rs:355
-msgid "no Xbox 360 game was found in it"
-msgstr "nie znaleziono w tym żadnej gry na Xbox 360"
-
 #: src/xbox360.rs:244
 msgid "the game couldn't be started: its files may be damaged or incomplete"
 msgstr "nie udało się uruchomić gry: jej pliki mogą być uszkodzone lub niekompletne"
@@ -6921,22 +6857,6 @@ msgstr "nie udało się uruchomić gry: jej pliki mogą być uszkodzone lub niek
 #: src/xbox360.rs:243
 msgid "the game crashed"
 msgstr "gra uległa awarii"
-
-#: src/xbox360.rs:246
-msgid "the graphics card can't run it: Xbox 360 games need Vulkan"
-msgstr "karta graficzna nie może jej uruchomić: gry na Xbox 360 wymagają Vulkan"
-
-#: src/xbox360.rs:158
-msgid "there isn't enough room in {folder}: Xbox 360 games need {size} free to set up"
-msgstr "za mało miejsca w {folder}: przygotowanie gier na Xbox 360 wymaga {size} wolnego miejsca"
-
-#: src/xbox360.rs:557
-msgid "what Xbox 360 games run on isn't here: open Pogue and start it from there"
-msgstr "brakuje środowiska gier na Xbox 360: otwórz Pogue i uruchom grę stamtąd"
-
-#: src/ui/mod.rs:1894
-msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-msgstr "Pogue nie instaluje czegoś takiego jak {name}: upuść plik pakietu (.appx, .msix, .appxbundle, .msixbundle, .xap z Windows Phone), instalator lub program Windows (.exe, .msi), grę Windows 3.x lub DOS (.exe, .com), grę na Androida (.apk, .xapk, .apks, .apkm), grę na Xbox 360, folder gry, paczkę .pogue lub obraz płyty (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
 
 #: src/xbox360.rs:393
 msgid "{n} game is in your library"
@@ -7045,10 +6965,6 @@ msgstr "Gry Windows"
 msgid "Working…"
 msgstr "W toku…"
 
-#: src/ui/ready.rs:34
-msgid "Xbox 360 games"
-msgstr "Gry na Xbox 360"
-
 #: src/ui/ready.rs:242
 msgid "You can play and add games meanwhile. This is done once."
 msgstr "W tym czasie możesz grać i dodawać gry. Robi się to tylko raz."
@@ -7056,3 +6972,190 @@ msgstr "W tym czasie możesz grać i dodawać gry. Robi się to tylko raz."
 #: src/ui/activity.rs:83
 msgid "Your library opens once Windows games are ready. The rest goes on in the background."
 msgstr "Biblioteka otworzy się, gdy gry Windows będą gotowe. Reszta trwa w tle."
+
+#: src/ui/consoles.rs:95
+msgid "Adding {console} games"
+msgstr "Dodawanie gier na {console}"
+
+#: src/ui/mod.rs:2488
+msgid "An Xbox or Xbox 360 game: its disc image or package…"
+msgstr "Gra na Xbox lub Xbox 360: jej obraz płyty lub pakiet…"
+
+#: src/ui/mod.rs:861
+msgid "An update for what {console} games run on is available."
+msgstr "Dostępna jest aktualizacja środowiska gier na {console}."
+
+#: src/ui/consoles.rs:42
+msgid "Cheats"
+msgstr "Kody"
+
+#: src/ui/mod.rs:1556
+msgid "Choose an Xbox or Xbox 360 game"
+msgstr "Wybierz grę na Xbox lub Xbox 360"
+
+#: src/ui/mod.rs:1557
+msgid "Choose an Xbox or Xbox 360 game's folder, or a folder of them"
+msgstr "Wybierz folder gry na Xbox lub Xbox 360 albo folder z takimi grami"
+
+#: src/ui/mod.rs:2327
+msgid "Drop a package, a Windows, Windows 3.x, DOS, Android, Xbox or Xbox 360 game or installer, a folder or a disc image to add it"
+msgstr "Upuść tutaj pakiet, grę lub instalator Windows, Windows 3.x, DOS, Android, Xbox albo Xbox 360, folder lub obraz płyty, aby go dodać"
+
+#: src/ui/consoles.rs:281
+msgid "Everything is player 1's unless you change it here. This counts for every {console} game, from its next start."
+msgstr "Dopóki nie zmienisz tego tutaj, wszystko należy do gracza 1. Dotyczy to każdej gry na {console}, od jej następnego uruchomienia."
+
+#: src/ui/consoles.rs:225
+msgid "Faster loading"
+msgstr "Szybsze wczytywanie"
+
+#: src/ui/consoles.rs:42
+msgid "Fixes"
+msgstr "Poprawki"
+
+#: src/ui/consoles.rs:41
+msgid "Frame rate patches"
+msgstr "Łatki liczby klatek"
+
+#: src/ui/consoles.rs:108
+msgid "Getting ready for {console} games"
+msgstr "Przygotowywanie do gier na {console}"
+
+#: src/ui/consoles.rs:218
+msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display on a graphics card with enough memory, and is 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
+msgstr "Im wyższa, tym ostrzejszy obraz i więcej pracy dla karty graficznej. Automatycznie dopasowuje się do ekranu na karcie graficznej z wystarczającą pamięcią, a na grafice wbudowanej w procesor to 1x. Jeśli coś w grze wygląda źle, spróbuj 1x."
+
+#: src/settings.rs:358
+msgid "Original Xbox games set up in Pogue"
+msgstr "Gry na pierwszego Xboxa skonfigurowane w Pogue"
+
+#: src/ui/consoles.rs:42
+msgid "Other patches"
+msgstr "Inne łatki"
+
+#: src/ui/consoles.rs:42
+msgid "Picture patches"
+msgstr "Łatki obrazu"
+
+#: src/ui/consoles.rs:137
+msgid "Pogue needs a small extra part to play {console} games, downloaded once."
+msgstr "Do grania w gry na {console} Pogue potrzebuje małego dodatku, pobieranego tylko raz."
+
+#: src/ui/consoles.rs:225
+msgid "Reads the disc faster than the console could. A few games have trouble with it."
+msgstr "Odczytuje płytę szybciej, niż potrafiła konsola. Kilka gier ma z tym problemy."
+
+#: src/ui/consoles.rs:224
+msgid "Tells the game that the television is wide. Games that know what to do with that fill the screen, and others stay as they are or look stretched."
+msgstr "Informuje grę, że telewizor jest szerokoekranowy. Gry, które to obsługują, wypełniają ekran, a pozostałe wyglądają jak dotąd lub są rozciągnięte."
+
+#: src/ui/consoles.rs:241
+msgid "They count from the game's next start."
+msgstr "Działają od następnego uruchomienia gry."
+
+#: src/ui/consoles.rs:108
+msgid "Updating what {console} games run on"
+msgstr "Aktualizowanie środowiska gier na {console}"
+
+#: src/consoles.rs:233
+msgid "What {console} games run on is up to date"
+msgstr "Środowisko gier na {console} jest aktualne"
+
+#: src/ui/consoles.rs:224
+msgid "Widescreen"
+msgstr "Szeroki ekran"
+
+#: src/ui/consoles.rs:41
+msgid "Widescreen patches"
+msgstr "Łatki szerokiego ekranu"
+
+#: src/settings.rs:358
+msgid "Xbox"
+msgstr "Xbox"
+
+#: src/ui/mod.rs:2492
+msgid "Xbox and Xbox 360 games: a folder with one or more…"
+msgstr "Gry na Xbox i Xbox 360: folder z jedną lub kilkoma…"
+
+#: src/others.rs:43
+msgid "Xbox game"
+msgstr "Gra na Xbox"
+
+#: src/ui/ready.rs:37
+msgid "Xbox games"
+msgstr "Gry na Xbox"
+
+#: src/ui/library.rs:204
+msgid "You can also drop a package file, a Windows installer or program, an Android, Xbox or Xbox 360 game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "Możesz też upuścić na to okno plik pakietu, instalator lub program Windows, grę na Androida, Xbox lub Xbox 360, folder albo obraz płyty (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+
+#: src/ui/consoles.rs:133
+msgid "Your first {console} game"
+msgstr "Twoja pierwsza gra na {console}"
+
+#: src/xbox.rs:46
+msgid "another {console} game is running: close it first"
+msgstr "działa inna gra na {console}: najpierw ją zamknij"
+
+#: src/xbox.rs:48
+msgid "it couldn't open a window"
+msgstr "nie udało się otworzyć okna"
+
+#: src/xbox.rs:45
+msgid "its files are damaged or incomplete"
+msgstr "jej pliki są uszkodzone lub niekompletne"
+
+#: src/xbox.rs:43
+msgid "its files can't be read: check their permissions"
+msgstr "nie można odczytać jej plików: sprawdź ich uprawnienia"
+
+#: src/ui/consoles.rs:60
+msgid "no game was found on this disc"
+msgstr "na tej płycie nie znaleziono żadnej gry"
+
+#: src/consoles.rs:397
+#: src/xbox.rs:44
+#: src/xbox360.rs:46
+msgid "no {console} game was found in it"
+msgstr "nie znaleziono w tym żadnej gry na {console}"
+
+#: src/xbox.rs:51
+msgid "the controllers can't be read"
+msgstr "nie można odczytać kontrolerów"
+
+#: src/xbox.rs:47
+msgid "the folder for its saves can't be written to"
+msgstr "nie można zapisywać w folderze jej zapisów"
+
+#: src/xbox.rs:49
+#: src/xbox360.rs:47
+msgid "the graphics card can't run it: {console} games need Vulkan"
+msgstr "karta graficzna nie może jej uruchomić: gry na {console} wymagają Vulkan"
+
+#: src/consoles.rs:201
+msgid "there isn't enough room in {folder}: {console} games need {size} free to set up"
+msgstr "za mało miejsca w {folder}: przygotowanie gier na {console} wymaga {size} wolnego miejsca"
+
+#: src/xbox.rs:50
+msgid "this computer's processor can't run {console} games"
+msgstr "procesor tego komputera nie może uruchamiać gier na {console}"
+
+#: src/ui/consoles.rs:59
+msgid "this disc image is damaged or incomplete"
+msgstr "ten obraz płyty jest uszkodzony lub niekompletny"
+
+#: src/consoles.rs:206
+msgid "what {console} games run on can't be downloaded at the moment: try again later"
+msgstr "środowiska gier na {console} nie można teraz pobrać: spróbuj ponownie później"
+
+#: src/consoles.rs:635
+msgid "what {console} games run on isn't here: open Pogue and start it from there"
+msgstr "brakuje środowiska gier na {console}: otwórz Pogue i uruchom grę stamtąd"
+
+#: src/consoles.rs:233
+msgid "{console} games are ready to be added"
+msgstr "Można już dodawać gry na {console}"
+
+#: src/ui/mod.rs:1784
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox or Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "Pogue nie instaluje czegoś takiego jak {name}: upuść plik pakietu (.appx, .msix, .appxbundle, .msixbundle, .xap z Windows Phone), instalator lub program Windows (.exe, .msi), grę Windows 3.x lub DOS (.exe, .com), grę na Androida (.apk, .xapk, .apks, .apkm), grę na Xbox lub Xbox 360, folder gry, paczkę .pogue lub obraz płyty (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."

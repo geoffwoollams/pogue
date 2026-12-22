@@ -6685,29 +6685,9 @@ msgstr "{e}. Pogue가 다운로드하는 wine-pogue로 돌아가려면 설정의
 msgid "Couldn't save the options: {e}"
 msgstr "옵션을 저장하지 못했습니다: {e}"
 
-#: src/ui/xbox360.rs:60
-msgid "Adding Xbox 360 games"
-msgstr "Xbox 360 게임 추가 중"
-
-#: src/ui/mod.rs:2605
-msgid "An Xbox 360 game: its disc image (.iso) or package…"
-msgstr "Xbox 360 게임: 디스크 이미지(.iso) 또는 패키지…"
-
-#: src/ui/mod.rs:872
-msgid "An update for what Xbox 360 games run on is available."
-msgstr "Xbox 360 게임 실행 환경의 업데이트가 있습니다."
-
 #: src/ui/xbox360.rs:168
 msgid "Changes to this game made by its players. They count from its next start."
 msgstr "이 게임의 플레이어들이 만든 변경 사항입니다. 다음 시작부터 적용됩니다."
-
-#: src/ui/mod.rs:1659
-msgid "Choose an Xbox 360 game"
-msgstr "Xbox 360 게임 선택"
-
-#: src/ui/mod.rs:1660
-msgid "Choose an Xbox 360 game's folder, or a folder of them"
-msgstr "Xbox 360 게임 폴더 또는 게임 폴더들이 든 폴더 선택"
 
 #: src/ui/xbox360.rs:116
 msgid "Delete its saves too (this can't be undone)"
@@ -6717,21 +6697,9 @@ msgstr "저장 데이터도 삭제(되돌릴 수 없음)"
 msgid "Download: about {size}."
 msgstr "다운로드: 약 {size}."
 
-#: src/ui/mod.rs:2440
-msgid "Drop a package, a Windows, Windows 3.x, DOS, Android or Xbox 360 game or installer, a folder or a disc image to add it"
-msgstr "패키지, Windows·Windows 3.x·DOS·Android·Xbox 360 게임이나 설치 프로그램, 폴더, 디스크 이미지를 끌어다 놓으면 추가됩니다"
-
-#: src/ui/xbox360.rs:209
-msgid "Everything is player 1's unless you change it here. This counts for every Xbox 360 game, from its next start."
-msgstr "여기서 바꾸지 않으면 모두 플레이어 1입니다. 모든 Xbox 360 게임에 다음 시작부터 적용됩니다."
-
 #: src/ui/xbox360.rs:167
 msgid "Game patches"
 msgstr "게임 패치"
-
-#: src/ui/xbox360.rs:69
-msgid "Getting ready for Xbox 360 games"
-msgstr "Xbox 360 게임 준비 중"
 
 #: src/xbox360.rs:344
 msgid "Looking at {name}"
@@ -6749,10 +6717,6 @@ msgstr "플레이어 {n}"
 #: src/ui/sidebar.rs:406
 msgid "Players"
 msgstr "플레이어"
-
-#: src/ui/xbox360.rs:95
-msgid "Pogue needs a small extra part to play Xbox 360 games, downloaded once."
-msgstr "Xbox 360 게임을 플레이하려면 작은 추가 구성 요소가 필요합니다. 한 번만 다운로드합니다."
 
 #: src/ui/xbox360.rs:114
 msgid "Remove {title} from the library?"
@@ -6782,14 +6746,6 @@ msgstr "게임 파일은 지금 위치에 그대로 있습니다. 플레이하�
 msgid "The game's own files stay where they are, so you can add it again."
 msgstr "게임 자체의 파일은 그대로 남으므로 다시 추가할 수 있습니다."
 
-#: src/ui/xbox360.rs:69
-msgid "Updating what Xbox 360 games run on"
-msgstr "Xbox 360 게임 실행 환경 업데이트 중"
-
-#: src/xbox360.rs:191
-msgid "What Xbox 360 games run on is up to date"
-msgstr "Xbox 360 게임 실행 환경이 최신 상태입니다"
-
 #: src/ui/sidebar.rs:407
 msgid "Which player each controller and the keyboard are"
 msgstr "각 컨트롤러와 키보드를 어느 플레이어로 할지"
@@ -6802,25 +6758,9 @@ msgstr "Xbox 360"
 msgid "Xbox 360 game"
 msgstr "Xbox 360 게임"
 
-#: src/xbox360.rs:191
-msgid "Xbox 360 games are ready to be added"
-msgstr "이제 Xbox 360 게임을 추가할 수 있습니다"
-
 #: src/settings.rs:387
 msgid "Xbox 360 games set up in Pogue"
 msgstr "Pogue에서 설정한 Xbox 360 게임"
-
-#: src/ui/mod.rs:2609
-msgid "Xbox 360 games: a folder with one or more…"
-msgstr "Xbox 360 게임: 게임이 하나 이상 든 폴더…"
-
-#: src/ui/library.rs:204
-msgid "You can also drop a package file, a Windows installer or program, an Android or Xbox 360 game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
-msgstr "이 창에 패키지 파일, Windows 설치 프로그램이나 프로그램, Android 또는 Xbox 360 게임, 폴더, 디스크 이미지(.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)를 끌어다 놓아도 됩니다."
-
-#: src/ui/xbox360.rs:91
-msgid "Your first Xbox 360 game"
-msgstr "첫 번째 Xbox 360 게임"
 
 #: src/xbox360.rs:240
 msgid "it asks for disc {n}, which isn't in the library: add it to this game by dropping it on Pogue"
@@ -6838,10 +6778,6 @@ msgstr "파일이 원래 있던 위치에 없습니다"
 msgid "its files aren't where they were: {path}"
 msgstr "파일이 원래 있던 위치에 없습니다: {path}"
 
-#: src/xbox360.rs:355
-msgid "no Xbox 360 game was found in it"
-msgstr "Xbox 360 게임을 찾지 못했습니다"
-
 #: src/xbox360.rs:244
 msgid "the game couldn't be started: its files may be damaged or incomplete"
 msgstr "게임을 시작할 수 없습니다. 파일이 손상되었거나 불완전할 수 있습니다"
@@ -6849,22 +6785,6 @@ msgstr "게임을 시작할 수 없습니다. 파일이 손상되었거나 불�
 #: src/xbox360.rs:243
 msgid "the game crashed"
 msgstr "게임이 충돌했습니다"
-
-#: src/xbox360.rs:246
-msgid "the graphics card can't run it: Xbox 360 games need Vulkan"
-msgstr "그래픽 카드에서 실행할 수 없습니다. Xbox 360 게임에는 Vulkan이 필요합니다"
-
-#: src/xbox360.rs:158
-msgid "there isn't enough room in {folder}: Xbox 360 games need {size} free to set up"
-msgstr "{folder}에 공간이 부족합니다. Xbox 360 게임을 설정하려면 여유 공간 {size}가 필요합니다"
-
-#: src/xbox360.rs:557
-msgid "what Xbox 360 games run on isn't here: open Pogue and start it from there"
-msgstr "Xbox 360 게임 실행 환경이 없습니다. Pogue를 열고 거기에서 시작하세요"
-
-#: src/ui/mod.rs:1894
-msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-msgstr "{name}은(는) Pogue가 설치할 수 있는 항목이 아닙니다. 패키지 파일(.appx, .msix, .appxbundle, .msixbundle, Windows Phone .xap), Windows 설치 프로그램이나 프로그램(.exe, .msi), Windows 3.x나 DOS 게임(.exe, .com), Android 게임(.apk, .xapk, .apks, .apkm), Xbox 360 게임, 게임 폴더, .pogue 번들, 디스크 이미지(.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)를 끌어다 놓으세요."
 
 #: src/xbox360.rs:393
 msgid "{n} game is in your library"
@@ -6971,10 +6891,6 @@ msgstr "Windows 게임"
 msgid "Working…"
 msgstr "작업 중…"
 
-#: src/ui/ready.rs:34
-msgid "Xbox 360 games"
-msgstr "Xbox 360 게임"
-
 #: src/ui/ready.rs:242
 msgid "You can play and add games meanwhile. This is done once."
 msgstr "그동안 게임을 플레이하고 추가할 수 있습니다. 이 작업은 한 번만 합니다."
@@ -6982,3 +6898,190 @@ msgstr "그동안 게임을 플레이하고 추가할 수 있습니다. 이 작�
 #: src/ui/activity.rs:83
 msgid "Your library opens once Windows games are ready. The rest goes on in the background."
 msgstr "Windows 게임이 준비되면 라이브러리가 열립니다. 나머지는 백그라운드에서 계속됩니다."
+
+#: src/ui/consoles.rs:95
+msgid "Adding {console} games"
+msgstr "{console} 게임 추가 중"
+
+#: src/ui/mod.rs:2488
+msgid "An Xbox or Xbox 360 game: its disc image or package…"
+msgstr "Xbox 또는 Xbox 360 게임: 디스크 이미지 또는 패키지…"
+
+#: src/ui/mod.rs:861
+msgid "An update for what {console} games run on is available."
+msgstr "{console} 게임 실행 환경의 업데이트가 있습니다."
+
+#: src/ui/consoles.rs:42
+msgid "Cheats"
+msgstr "치트"
+
+#: src/ui/mod.rs:1556
+msgid "Choose an Xbox or Xbox 360 game"
+msgstr "Xbox 또는 Xbox 360 게임 선택"
+
+#: src/ui/mod.rs:1557
+msgid "Choose an Xbox or Xbox 360 game's folder, or a folder of them"
+msgstr "Xbox 또는 Xbox 360 게임 폴더, 또는 게임 폴더들이 든 폴더 선택"
+
+#: src/ui/mod.rs:2327
+msgid "Drop a package, a Windows, Windows 3.x, DOS, Android, Xbox or Xbox 360 game or installer, a folder or a disc image to add it"
+msgstr "패키지, Windows·Windows 3.x·DOS·Android·Xbox·Xbox 360 게임이나 설치 프로그램, 폴더, 디스크 이미지를 끌어다 놓으면 추가됩니다"
+
+#: src/ui/consoles.rs:281
+msgid "Everything is player 1's unless you change it here. This counts for every {console} game, from its next start."
+msgstr "여기서 바꾸지 않으면 모두 플레이어 1입니다. 모든 {console} 게임에 다음 시작부터 적용됩니다."
+
+#: src/ui/consoles.rs:225
+msgid "Faster loading"
+msgstr "더 빠른 로딩"
+
+#: src/ui/consoles.rs:42
+msgid "Fixes"
+msgstr "수정"
+
+#: src/ui/consoles.rs:41
+msgid "Frame rate patches"
+msgstr "프레임 속도 패치"
+
+#: src/ui/consoles.rs:108
+msgid "Getting ready for {console} games"
+msgstr "{console} 게임 준비 중"
+
+#: src/ui/consoles.rs:218
+msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display on a graphics card with enough memory, and is 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
+msgstr "높을수록 선명하지만 그래픽 카드의 부담이 커집니다. 자동은 메모리가 충분한 그래픽 카드에서는 디스플레이에 맞추고, 프로세서 내장 그래픽에서는 1x입니다. 게임 화면이 이상하면 1x로 해 보세요."
+
+#: src/settings.rs:358
+msgid "Original Xbox games set up in Pogue"
+msgstr "Pogue에서 설정한 초대 Xbox 게임"
+
+#: src/ui/consoles.rs:42
+msgid "Other patches"
+msgstr "기타 패치"
+
+#: src/ui/consoles.rs:42
+msgid "Picture patches"
+msgstr "화면 패치"
+
+#: src/ui/consoles.rs:137
+msgid "Pogue needs a small extra part to play {console} games, downloaded once."
+msgstr "{console} 게임을 플레이하려면 작은 추가 구성 요소가 필요합니다. 한 번만 다운로드합니다."
+
+#: src/ui/consoles.rs:225
+msgid "Reads the disc faster than the console could. A few games have trouble with it."
+msgstr "콘솔보다 빠르게 디스크를 읽습니다. 일부 게임에서는 문제가 생길 수 있습니다."
+
+#: src/ui/consoles.rs:224
+msgid "Tells the game that the television is wide. Games that know what to do with that fill the screen, and others stay as they are or look stretched."
+msgstr "TV가 와이드스크린이라고 게임에 알립니다. 이를 지원하는 게임은 화면을 가득 채우고, 나머지는 그대로이거나 늘어나 보입니다."
+
+#: src/ui/consoles.rs:241
+msgid "They count from the game's next start."
+msgstr "게임을 다음에 시작할 때부터 적용됩니다."
+
+#: src/ui/consoles.rs:108
+msgid "Updating what {console} games run on"
+msgstr "{console} 게임 실행 환경 업데이트 중"
+
+#: src/consoles.rs:233
+msgid "What {console} games run on is up to date"
+msgstr "{console} 게임 실행 환경이 최신 상태입니다"
+
+#: src/ui/consoles.rs:224
+msgid "Widescreen"
+msgstr "와이드스크린"
+
+#: src/ui/consoles.rs:41
+msgid "Widescreen patches"
+msgstr "와이드스크린 패치"
+
+#: src/settings.rs:358
+msgid "Xbox"
+msgstr "Xbox"
+
+#: src/ui/mod.rs:2492
+msgid "Xbox and Xbox 360 games: a folder with one or more…"
+msgstr "Xbox 및 Xbox 360 게임: 게임이 하나 이상 든 폴더…"
+
+#: src/others.rs:43
+msgid "Xbox game"
+msgstr "Xbox 게임"
+
+#: src/ui/ready.rs:37
+msgid "Xbox games"
+msgstr "Xbox 게임"
+
+#: src/ui/library.rs:204
+msgid "You can also drop a package file, a Windows installer or program, an Android, Xbox or Xbox 360 game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "이 창에 패키지 파일, Windows 설치 프로그램이나 프로그램, Android, Xbox 또는 Xbox 360 게임, 폴더, 디스크 이미지(.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)를 끌어다 놓아도 됩니다."
+
+#: src/ui/consoles.rs:133
+msgid "Your first {console} game"
+msgstr "첫 번째 {console} 게임"
+
+#: src/xbox.rs:46
+msgid "another {console} game is running: close it first"
+msgstr "다른 {console} 게임이 실행 중입니다. 먼저 닫으세요"
+
+#: src/xbox.rs:48
+msgid "it couldn't open a window"
+msgstr "창을 열 수 없습니다"
+
+#: src/xbox.rs:45
+msgid "its files are damaged or incomplete"
+msgstr "파일이 손상되었거나 불완전합니다"
+
+#: src/xbox.rs:43
+msgid "its files can't be read: check their permissions"
+msgstr "파일을 읽을 수 없습니다. 권한을 확인하세요"
+
+#: src/ui/consoles.rs:60
+msgid "no game was found on this disc"
+msgstr "이 디스크에서 게임을 찾지 못했습니다"
+
+#: src/consoles.rs:397
+#: src/xbox.rs:44
+#: src/xbox360.rs:46
+msgid "no {console} game was found in it"
+msgstr "{console} 게임을 찾지 못했습니다"
+
+#: src/xbox.rs:51
+msgid "the controllers can't be read"
+msgstr "컨트롤러를 읽을 수 없습니다"
+
+#: src/xbox.rs:47
+msgid "the folder for its saves can't be written to"
+msgstr "세이브 폴더에 쓸 수 없습니다"
+
+#: src/xbox.rs:49
+#: src/xbox360.rs:47
+msgid "the graphics card can't run it: {console} games need Vulkan"
+msgstr "그래픽 카드에서 실행할 수 없습니다. {console} 게임에는 Vulkan이 필요합니다"
+
+#: src/consoles.rs:201
+msgid "there isn't enough room in {folder}: {console} games need {size} free to set up"
+msgstr "{folder}에 공간이 부족합니다. {console} 게임을 설정하려면 여유 공간 {size}가 필요합니다"
+
+#: src/xbox.rs:50
+msgid "this computer's processor can't run {console} games"
+msgstr "이 컴퓨터의 프로세서에서는 {console} 게임을 실행할 수 없습니다"
+
+#: src/ui/consoles.rs:59
+msgid "this disc image is damaged or incomplete"
+msgstr "이 디스크 이미지는 손상되었거나 불완전합니다"
+
+#: src/consoles.rs:206
+msgid "what {console} games run on can't be downloaded at the moment: try again later"
+msgstr "지금은 {console} 게임 실행 환경을 다운로드할 수 없습니다. 나중에 다시 시도하세요"
+
+#: src/consoles.rs:635
+msgid "what {console} games run on isn't here: open Pogue and start it from there"
+msgstr "{console} 게임 실행 환경이 없습니다. Pogue를 열고 거기에서 시작하세요"
+
+#: src/consoles.rs:233
+msgid "{console} games are ready to be added"
+msgstr "이제 {console} 게임을 추가할 수 있습니다"
+
+#: src/ui/mod.rs:1784
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox or Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "{name}은(는) Pogue가 설치할 수 있는 항목이 아닙니다. 패키지 파일(.appx, .msix, .appxbundle, .msixbundle, Windows Phone .xap), Windows 설치 프로그램이나 프로그램(.exe, .msi), Windows 3.x나 DOS 게임(.exe, .com), Android 게임(.apk, .xapk, .apks, .apkm), Xbox 또는 Xbox 360 게임, 게임 폴더, .pogue 번들, 디스크 이미지(.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)를 끌어다 놓으세요."

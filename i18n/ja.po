@@ -6685,29 +6685,9 @@ msgstr "{e}。Pogue がダウンロードする wine-pogue に戻すには、「
 msgid "Couldn't save the options: {e}"
 msgstr "オプションを保存できませんでした：{e}"
 
-#: src/ui/xbox360.rs:60
-msgid "Adding Xbox 360 games"
-msgstr "Xbox 360 ゲームを追加しています"
-
-#: src/ui/mod.rs:2605
-msgid "An Xbox 360 game: its disc image (.iso) or package…"
-msgstr "Xbox 360 のゲーム：ディスクイメージ（.iso）またはパッケージ…"
-
-#: src/ui/mod.rs:872
-msgid "An update for what Xbox 360 games run on is available."
-msgstr "Xbox 360 ゲームの実行環境の更新があります。"
-
 #: src/ui/xbox360.rs:168
 msgid "Changes to this game made by its players. They count from its next start."
 msgstr "このゲームのプレイヤーたちが作った変更です。次回の起動から反映されます。"
-
-#: src/ui/mod.rs:1659
-msgid "Choose an Xbox 360 game"
-msgstr "Xbox 360 ゲームを選択"
-
-#: src/ui/mod.rs:1660
-msgid "Choose an Xbox 360 game's folder, or a folder of them"
-msgstr "Xbox 360 ゲームのフォルダー、または複数のゲームが入ったフォルダーを選択"
 
 #: src/ui/xbox360.rs:116
 msgid "Delete its saves too (this can't be undone)"
@@ -6717,21 +6697,9 @@ msgstr "セーブデータも削除する（元に戻せません）"
 msgid "Download: about {size}."
 msgstr "ダウンロード：約 {size}。"
 
-#: src/ui/mod.rs:2440
-msgid "Drop a package, a Windows, Windows 3.x, DOS, Android or Xbox 360 game or installer, a folder or a disc image to add it"
-msgstr "パッケージ、Windows／Windows 3.x／DOS／Android／Xbox 360 のゲームやインストーラー、フォルダー、ディスクイメージをドロップして追加"
-
-#: src/ui/xbox360.rs:209
-msgid "Everything is player 1's unless you change it here. This counts for every Xbox 360 game, from its next start."
-msgstr "ここで変更しない限り、すべてプレイヤー1になります。すべての Xbox 360 ゲームに、次回の起動から適用されます。"
-
 #: src/ui/xbox360.rs:167
 msgid "Game patches"
 msgstr "ゲームパッチ"
-
-#: src/ui/xbox360.rs:69
-msgid "Getting ready for Xbox 360 games"
-msgstr "Xbox 360 ゲームの準備をしています"
 
 #: src/xbox360.rs:344
 msgid "Looking at {name}"
@@ -6749,10 +6717,6 @@ msgstr "プレイヤー{n}"
 #: src/ui/sidebar.rs:406
 msgid "Players"
 msgstr "プレイヤー"
-
-#: src/ui/xbox360.rs:95
-msgid "Pogue needs a small extra part to play Xbox 360 games, downloaded once."
-msgstr "Xbox 360 ゲームをプレイするには、小さな追加コンポーネントが必要です。ダウンロードは一度だけです。"
 
 #: src/ui/xbox360.rs:114
 msgid "Remove {title} from the library?"
@@ -6782,14 +6746,6 @@ msgstr "ゲームのファイルは今の場所に残ります。プレイする
 msgid "The game's own files stay where they are, so you can add it again."
 msgstr "ゲーム自体のファイルは今の場所に残るので、後でもう一度追加できます。"
 
-#: src/ui/xbox360.rs:69
-msgid "Updating what Xbox 360 games run on"
-msgstr "Xbox 360 ゲームの実行環境を更新しています"
-
-#: src/xbox360.rs:191
-msgid "What Xbox 360 games run on is up to date"
-msgstr "Xbox 360 ゲームの実行環境は最新です"
-
 #: src/ui/sidebar.rs:407
 msgid "Which player each controller and the keyboard are"
 msgstr "各コントローラーとキーボードをどのプレイヤーにするか"
@@ -6802,25 +6758,9 @@ msgstr "Xbox 360"
 msgid "Xbox 360 game"
 msgstr "Xbox 360 ゲーム"
 
-#: src/xbox360.rs:191
-msgid "Xbox 360 games are ready to be added"
-msgstr "Xbox 360 ゲームを追加できるようになりました"
-
 #: src/settings.rs:387
 msgid "Xbox 360 games set up in Pogue"
 msgstr "Pogue でセットアップした Xbox 360 ゲーム"
-
-#: src/ui/mod.rs:2609
-msgid "Xbox 360 games: a folder with one or more…"
-msgstr "Xbox 360 のゲーム：1本以上が入ったフォルダー…"
-
-#: src/ui/library.rs:204
-msgid "You can also drop a package file, a Windows installer or program, an Android or Xbox 360 game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
-msgstr "パッケージファイル、Windows のインストーラーやプログラム、Android や Xbox 360 のゲーム、フォルダー、ディスクイメージ（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）をこのウィンドウにドロップすることもできます。"
-
-#: src/ui/xbox360.rs:91
-msgid "Your first Xbox 360 game"
-msgstr "初めての Xbox 360 ゲーム"
 
 #: src/xbox360.rs:240
 msgid "it asks for disc {n}, which isn't in the library: add it to this game by dropping it on Pogue"
@@ -6838,10 +6778,6 @@ msgstr "ファイルが元の場所にありません"
 msgid "its files aren't where they were: {path}"
 msgstr "ファイルが元の場所にありません：{path}"
 
-#: src/xbox360.rs:355
-msgid "no Xbox 360 game was found in it"
-msgstr "Xbox 360 ゲームが見つかりませんでした"
-
 #: src/xbox360.rs:244
 msgid "the game couldn't be started: its files may be damaged or incomplete"
 msgstr "ゲームを起動できませんでした。ファイルが破損しているか、不足している可能性があります"
@@ -6849,22 +6785,6 @@ msgstr "ゲームを起動できませんでした。ファイルが破損して
 #: src/xbox360.rs:243
 msgid "the game crashed"
 msgstr "ゲームがクラッシュしました"
-
-#: src/xbox360.rs:246
-msgid "the graphics card can't run it: Xbox 360 games need Vulkan"
-msgstr "グラフィックカードで実行できません。Xbox 360 ゲームには Vulkan が必要です"
-
-#: src/xbox360.rs:158
-msgid "there isn't enough room in {folder}: Xbox 360 games need {size} free to set up"
-msgstr "{folder} の空き容量が足りません。Xbox 360 ゲームの設定には {size} の空きが必要です"
-
-#: src/xbox360.rs:557
-msgid "what Xbox 360 games run on isn't here: open Pogue and start it from there"
-msgstr "Xbox 360 ゲームの実行環境がありません。Pogue を開いて、そこから起動してください"
-
-#: src/ui/mod.rs:1894
-msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-msgstr "{name} は Pogue でインストールできるものではありません。パッケージファイル（.appx、.msix、.appxbundle、.msixbundle、Windows Phone の .xap）、Windows のインストーラーやプログラム（.exe、.msi）、Windows 3.x や DOS のゲーム（.exe、.com）、Android ゲーム（.apk、.xapk、.apks、.apkm）、Xbox 360 ゲーム、ゲームのフォルダー、.pogue バンドル、ディスクイメージ（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）をドロップしてください。"
 
 #: src/xbox360.rs:393
 msgid "{n} game is in your library"
@@ -6971,10 +6891,6 @@ msgstr "Windows ゲーム"
 msgid "Working…"
 msgstr "処理中…"
 
-#: src/ui/ready.rs:34
-msgid "Xbox 360 games"
-msgstr "Xbox 360 ゲーム"
-
 #: src/ui/ready.rs:242
 msgid "You can play and add games meanwhile. This is done once."
 msgstr "その間もゲームのプレイや追加ができます。この作業は一度だけです。"
@@ -6982,3 +6898,190 @@ msgstr "その間もゲームのプレイや追加ができます。この作業
 #: src/ui/activity.rs:83
 msgid "Your library opens once Windows games are ready. The rest goes on in the background."
 msgstr "Windows ゲームの準備ができるとライブラリが開きます。残りはバックグラウンドで続きます。"
+
+#: src/ui/consoles.rs:95
+msgid "Adding {console} games"
+msgstr "{console} ゲームを追加しています"
+
+#: src/ui/mod.rs:2488
+msgid "An Xbox or Xbox 360 game: its disc image or package…"
+msgstr "Xbox または Xbox 360 のゲーム：ディスクイメージまたはパッケージ…"
+
+#: src/ui/mod.rs:861
+msgid "An update for what {console} games run on is available."
+msgstr "{console} ゲームの実行環境の更新があります。"
+
+#: src/ui/consoles.rs:42
+msgid "Cheats"
+msgstr "チート"
+
+#: src/ui/mod.rs:1556
+msgid "Choose an Xbox or Xbox 360 game"
+msgstr "Xbox または Xbox 360 のゲームを選択"
+
+#: src/ui/mod.rs:1557
+msgid "Choose an Xbox or Xbox 360 game's folder, or a folder of them"
+msgstr "Xbox または Xbox 360 のゲームのフォルダー、または複数のゲームが入ったフォルダーを選択"
+
+#: src/ui/mod.rs:2327
+msgid "Drop a package, a Windows, Windows 3.x, DOS, Android, Xbox or Xbox 360 game or installer, a folder or a disc image to add it"
+msgstr "パッケージ、Windows／Windows 3.x／DOS／Android／Xbox／Xbox 360 のゲームやインストーラー、フォルダー、ディスクイメージをドロップして追加"
+
+#: src/ui/consoles.rs:281
+msgid "Everything is player 1's unless you change it here. This counts for every {console} game, from its next start."
+msgstr "ここで変更しない限り、すべてプレイヤー1になります。すべての {console} ゲームに、次回の起動から適用されます。"
+
+#: src/ui/consoles.rs:225
+msgid "Faster loading"
+msgstr "読み込みの高速化"
+
+#: src/ui/consoles.rs:42
+msgid "Fixes"
+msgstr "修正"
+
+#: src/ui/consoles.rs:41
+msgid "Frame rate patches"
+msgstr "フレームレートのパッチ"
+
+#: src/ui/consoles.rs:108
+msgid "Getting ready for {console} games"
+msgstr "{console} ゲームの準備をしています"
+
+#: src/ui/consoles.rs:218
+msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display on a graphics card with enough memory, and is 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
+msgstr "高いほど鮮明になり、グラフィックカードの負荷も増えます。自動では、十分なメモリのあるグラフィックカードなら画面に合わせ、プロセッサ内蔵グラフィックスなら 1x になります。ゲームの表示がおかしい場合は 1x を試してください。"
+
+#: src/settings.rs:358
+msgid "Original Xbox games set up in Pogue"
+msgstr "Pogue でセットアップした初代 Xbox のゲーム"
+
+#: src/ui/consoles.rs:42
+msgid "Other patches"
+msgstr "その他のパッチ"
+
+#: src/ui/consoles.rs:42
+msgid "Picture patches"
+msgstr "映像のパッチ"
+
+#: src/ui/consoles.rs:137
+msgid "Pogue needs a small extra part to play {console} games, downloaded once."
+msgstr "{console} ゲームをプレイするには、小さな追加コンポーネントが必要です。ダウンロードは一度だけです。"
+
+#: src/ui/consoles.rs:225
+msgid "Reads the disc faster than the console could. A few games have trouble with it."
+msgstr "本体よりも速くディスクを読み込みます。一部のゲームでは問題が起きます。"
+
+#: src/ui/consoles.rs:224
+msgid "Tells the game that the television is wide. Games that know what to do with that fill the screen, and others stay as they are or look stretched."
+msgstr "テレビがワイド画面であることをゲームに伝えます。対応しているゲームは画面いっぱいに表示され、それ以外は変わらないか、横に伸びて表示されます。"
+
+#: src/ui/consoles.rs:241
+msgid "They count from the game's next start."
+msgstr "ゲームの次回の起動から適用されます。"
+
+#: src/ui/consoles.rs:108
+msgid "Updating what {console} games run on"
+msgstr "{console} ゲームの実行環境を更新しています"
+
+#: src/consoles.rs:233
+msgid "What {console} games run on is up to date"
+msgstr "{console} ゲームの実行環境は最新です"
+
+#: src/ui/consoles.rs:224
+msgid "Widescreen"
+msgstr "ワイド画面"
+
+#: src/ui/consoles.rs:41
+msgid "Widescreen patches"
+msgstr "ワイド画面のパッチ"
+
+#: src/settings.rs:358
+msgid "Xbox"
+msgstr "Xbox"
+
+#: src/ui/mod.rs:2492
+msgid "Xbox and Xbox 360 games: a folder with one or more…"
+msgstr "Xbox と Xbox 360 のゲーム：1本以上が入ったフォルダー…"
+
+#: src/others.rs:43
+msgid "Xbox game"
+msgstr "Xbox ゲーム"
+
+#: src/ui/ready.rs:37
+msgid "Xbox games"
+msgstr "Xbox ゲーム"
+
+#: src/ui/library.rs:204
+msgid "You can also drop a package file, a Windows installer or program, an Android, Xbox or Xbox 360 game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "パッケージファイル、Windows のインストーラーやプログラム、Android、Xbox、Xbox 360 のゲーム、フォルダー、ディスクイメージ（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）をこのウィンドウにドロップすることもできます。"
+
+#: src/ui/consoles.rs:133
+msgid "Your first {console} game"
+msgstr "初めての {console} ゲーム"
+
+#: src/xbox.rs:46
+msgid "another {console} game is running: close it first"
+msgstr "ほかの {console} ゲームが実行中です。先に終了してください"
+
+#: src/xbox.rs:48
+msgid "it couldn't open a window"
+msgstr "ウィンドウを開けませんでした"
+
+#: src/xbox.rs:45
+msgid "its files are damaged or incomplete"
+msgstr "ファイルが破損しているか、不足しています"
+
+#: src/xbox.rs:43
+msgid "its files can't be read: check their permissions"
+msgstr "ファイルを読み取れません。アクセス権を確認してください"
+
+#: src/ui/consoles.rs:60
+msgid "no game was found on this disc"
+msgstr "このディスクにゲームが見つかりませんでした"
+
+#: src/consoles.rs:397
+#: src/xbox.rs:44
+#: src/xbox360.rs:46
+msgid "no {console} game was found in it"
+msgstr "{console} ゲームが見つかりませんでした"
+
+#: src/xbox.rs:51
+msgid "the controllers can't be read"
+msgstr "コントローラーを読み取れません"
+
+#: src/xbox.rs:47
+msgid "the folder for its saves can't be written to"
+msgstr "セーブデータのフォルダーに書き込めません"
+
+#: src/xbox.rs:49
+#: src/xbox360.rs:47
+msgid "the graphics card can't run it: {console} games need Vulkan"
+msgstr "グラフィックカードで実行できません。{console} ゲームには Vulkan が必要です"
+
+#: src/consoles.rs:201
+msgid "there isn't enough room in {folder}: {console} games need {size} free to set up"
+msgstr "{folder} の空き容量が足りません。{console} ゲームの設定には {size} の空きが必要です"
+
+#: src/xbox.rs:50
+msgid "this computer's processor can't run {console} games"
+msgstr "このコンピューターのプロセッサでは {console} ゲームを実行できません"
+
+#: src/ui/consoles.rs:59
+msgid "this disc image is damaged or incomplete"
+msgstr "このディスクイメージは破損しているか、不完全です"
+
+#: src/consoles.rs:206
+msgid "what {console} games run on can't be downloaded at the moment: try again later"
+msgstr "{console} ゲームの実行環境を現在ダウンロードできません。後でもう一度お試しください"
+
+#: src/consoles.rs:635
+msgid "what {console} games run on isn't here: open Pogue and start it from there"
+msgstr "{console} ゲームの実行環境がありません。Pogue を開いて、そこから起動してください"
+
+#: src/consoles.rs:233
+msgid "{console} games are ready to be added"
+msgstr "{console} ゲームを追加できるようになりました"
+
+#: src/ui/mod.rs:1784
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox or Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "{name} は Pogue でインストールできるものではありません。パッケージファイル（.appx、.msix、.appxbundle、.msixbundle、Windows Phone の .xap）、Windows のインストーラーやプログラム（.exe、.msi）、Windows 3.x や DOS のゲーム（.exe、.com）、Android ゲーム（.apk、.xapk、.apks、.apkm）、Xbox や Xbox 360 のゲーム、ゲームのフォルダー、.pogue バンドル、ディスクイメージ（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）をドロップしてください。"
