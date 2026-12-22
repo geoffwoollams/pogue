@@ -68,18 +68,6 @@ msgstr "486 (66 MHz)"
 msgid "486 DX2, 66 MHz"
 msgstr "486 DX2, 66 MHz"
 
-#: src/runtime.rs:79
-msgid "64-bit and 32-bit games. Web views (in-game browsers, casual games' ads) stay empty."
-msgstr "64 bit ve 32 bit oyunlar. Web görünümleri (oyun içi tarayıcılar, gündelik oyunların reklamları) boş kalır."
-
-#: src/runtime.rs:81
-msgid "64-bit games only, without web views: the smallest."
-msgstr "Yalnızca 64 bit oyunlar, web görünümleri olmadan: en küçüğü."
-
-#: src/runtime.rs:74
-msgid "64-bit only"
-msgstr "Yalnızca 64 bit"
-
 #: src/knownapps_schema.rs:127
 msgid "8088 PC (4.77 MHz)"
 msgstr "8088 PC (4,77 MHz)"
@@ -605,9 +593,8 @@ msgstr "Reklamları engelle"
 msgid "Block all network access"
 msgstr "Tüm ağ erişimini engelle"
 
-#: src/wingames.rs:1196
-msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "Windows'u önyüklemek için wine-pogue'un 32 bit kısmı gerekir; bu wine-pogue'da ({version}) o kısım yok (yalnızca 64 bit çalıştırıcı mı?). Ayarlar'dan wine-pogue-runner veya wine-pogue-runner-gecko'yu seçin."
+msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "Windows'u önyüklemek için wine-pogue'un 32 bit kısmı gerekir; bu wine-pogue'da ({version}) o kısım yok (yalnızca 64 bit çalıştırıcı mı?). Bunun için wine-pogue-runner-gecko gerekir: Ayarlar'dan güncellemeleri denetleyin."
 
 #: src/ui/sidebar.rs:167
 msgid "Bring the game's window to the front"
@@ -988,10 +975,6 @@ msgstr "Kütüphane okunamadı: {e}"
 msgid "Couldn't save the options: {error}"
 msgstr "Seçenekler kaydedilemedi: {error}"
 
-#: src/ui/mod.rs:933
-msgid "Couldn't save the options: {e}"
-msgstr "Seçenekler kaydedilemedi: {e}"
-
 #: src/ui/dialogs.rs:996
 msgid "Crash reports and analytics"
 msgstr "Çökme raporları ve analiz verileri"
@@ -1065,10 +1048,6 @@ msgstr "Varsayılan (manifest'teki)"
 msgid "Default ({program})"
 msgstr "Varsayılan ({program})"
 
-#: src/ui/sidebar.rs:500
-msgid "Default ({runner})"
-msgstr "Varsayılan ({runner})"
-
 #: src/ui/windows.rs:791
 #: src/ui/windows.rs:1347
 msgid "Default icon"
@@ -1077,10 +1056,6 @@ msgstr "Varsayılan simge"
 #: src/knownapps_schema.rs:184
 msgid "Delete"
 msgstr "Delete"
-
-#: src/ui/dialogs.rs:1185
-msgid "Delete {runner} ({folder}). Games set to it use the default."
-msgstr "Sil: {runner} ({folder}). Bunu kullanan oyunlar varsayılanı kullanır."
 
 #: src/ui/mod.rs:2067
 msgid "Deleting the game's prefix {folder}"
@@ -1132,12 +1107,6 @@ msgstr "Aşağı"
 msgid "Download"
 msgstr "İndir"
 
-#: src/ui/dialogs.rs:409
-msgid "Download it and use it for this game"
-msgid_plural "Download it and use it for these games"
-msgstr[0] "İndir ve bu oyun için kullan"
-msgstr[1] "İndir ve bu oyunlar için kullan"
-
 #: src/ui/mod.rs:875
 #: src/updates.rs:81
 msgid "Downloading"
@@ -1160,9 +1129,8 @@ msgstr "Framework paketleri ve UWP uygulamalarının kullandığı .NET çalış
 msgid "Downloading the framework packages it needs"
 msgstr "Gereken framework paketleri indiriliyor"
 
-#: src/runtime.rs:444
-msgid "Downloading the wine-{tag} runner ({kind})"
-msgstr "wine-{tag} çalıştırıcısı indiriliyor ({kind})"
+msgid "Downloading the wine-{tag} runner"
+msgstr "wine-{tag} çalıştırıcısı indiriliyor"
 
 #: src/ui/mod.rs:123
 msgid "Downloading {name}"
@@ -1418,10 +1386,6 @@ msgstr "{name} bilgisayarından oyunlar"
 #: src/ui/network.rs:282
 msgid "Games go into {folder}"
 msgstr "Oyunlar şuraya gider: {folder}"
-
-#: src/ui/dialogs.rs:1170
-msgid "Games run on the default runner unless one is chosen for them (a game's Options)."
-msgstr "Oyunlar, kendileri için bir tane seçilmedikçe (oyunun Seçenekleri) varsayılan çalıştırıcıyla çalışır."
 
 #: src/ui/game_menu.rs:15
 #: src/ui/windows.rs:1266
@@ -2169,10 +2133,6 @@ msgstr "Bu adda bir yer bulunamadı."
 #: src/guestsetup.rs:416
 msgid "No screen saver"
 msgstr "Ekran koruyucu yok"
-
-#: src/ui/dialogs.rs:416
-msgid "No thanks"
-msgstr "Hayır, teşekkürler"
 
 #: src/ui/dialogs.rs:807
 msgid "Nobody"
@@ -3017,13 +2977,8 @@ msgstr "Yükleyiciyi çalıştır"
 msgid "Runner"
 msgstr "Çalıştırıcı"
 
-#: src/ui/sidebar.rs:498
-msgid "Runner:"
-msgstr "Çalıştırıcı:"
-
-#: src/ui/dialogs.rs:1167
-msgid "Runners downloaded by Pogue"
-msgstr "Pogue'un indirdiği çalıştırıcılar"
+msgid "The runner Pogue downloads and keeps up to date"
+msgstr "Pogue'un indirip güncel tuttuğu çalıştırıcı"
 
 #: src/ui/library.rs:250
 msgid "Running"
@@ -3488,10 +3443,6 @@ msgstr "Ses kartı:"
 msgid "Space"
 msgstr "Boşluk"
 
-#: src/runtime.rs:72
-msgid "Standard"
-msgstr "Standart"
-
 #: src/guestos.rs:129
 msgid "Standard VGA"
 msgstr "Standart VGA"
@@ -3836,10 +3787,6 @@ msgstr "Pogue'un her oyun için bulduğu kayıtlar (bir Store uygulamasının ke
 msgid "The search didn't work: {e}"
 msgstr "Arama çalışmadı: {e}"
 
-#: src/runtime.rs:80
-msgid "The standard runner plus Wine Gecko, for games with web views (WebView, WebView2, ads). About 210 MB more."
-msgstr "Standart çalıştırıcı artı Wine Gecko; web görünümlü oyunlar için (WebView, WebView2, reklamlar). Yaklaşık 210 MB daha büyük."
-
 #: src/ui/dialogs.rs:944
 #: src/ui/dialogs.rs:947
 msgid "The system's ({language})"
@@ -3901,12 +3848,6 @@ msgstr "Açık, aynı ağda ve Ayarlar, Ağ bölümünde \"Bu ağdaki diğer Pog
 #: src/ui/network.rs:460
 msgid "This Pogue's ID: {id}"
 msgstr "Bu Pogue'un kimliği: {id}"
-
-#: src/ui/dialogs.rs:405
-msgid "This can be changed later in the game's Options (Runner)."
-msgid_plural "This can be changed later in each game's Options (Runner)."
-msgstr[0] "Bu daha sonra oyunun Seçenekleri'nden (Çalıştırıcı) değiştirilebilir."
-msgstr[1] "Bu daha sonra her oyunun Seçenekleri'nden (Çalıştırıcı) değiştirilebilir."
 
 #: src/ui/dialogs.rs:1243
 msgid "This computer (its kind, system, graphics drivers, screens and controllers), the settings you changed, and the games set up in Pogue: their names, which version, how often and how long they were played, and how they last ran. Never your name or files: your home folder is sent as ~, and this computer as a code made from its ID, not the ID itself. It shows the developer what to fix and support next."
@@ -4204,12 +4145,6 @@ msgstr "Göz izlemeyi kullanmak"
 msgid "Use game controllers and other input devices directly (HID)"
 msgstr "Oyun kontrolcülerini ve diğer giriş cihazlarını doğrudan kullanmak (HID)"
 
-#: src/ui/dialogs.rs:408
-msgid "Use it for this game"
-msgid_plural "Use it for these games"
-msgstr[0] "Bu oyun için kullan"
-msgstr[1] "Bu oyunlar için kullan"
-
 #: src/manifest.rs:199
 msgid "Use low-level hardware"
 msgstr "Düşük düzeyli donanımı kullanmak"
@@ -4366,10 +4301,6 @@ msgstr "{name} bilgisayarının kabul etmesi bekleniyor"
 msgid "Waiting for {name} to come back"
 msgstr "{name} bilgisayarının geri gelmesi bekleniyor"
 
-#: src/ui/dialogs.rs:393
-msgid "Web views for {title}?"
-msgstr "{title} için web görünümleri gerekli mi?"
-
 #: src/ui/welcome.rs:77
 msgid "Welcome to Pogue"
 msgstr "Pogue'a hoş geldiniz"
@@ -4525,10 +4456,6 @@ msgstr "Wine'da bir satın alımı denetleyecek Microsoft Store yok, bu yüzden 
 #: src/wingames.rs:1026
 msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
 msgstr "Wine, DOS programlarını DOSBox'ta çalıştırır, ama DOSBox yüklü değil: oynamak için DOSBox-X, DOSBox Staging veya DOSBox yükleyin"
-
-#: src/runtime.rs:73
-msgid "With web views (Wine Gecko)"
-msgstr "Web görünümleriyle (Wine Gecko)"
 
 #: src/export.rs:137
 msgid "Working out what to copy"
@@ -5638,13 +5565,11 @@ msgstr "{file} içinde hiç oyun yok."
 msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings), or choose Proton (umu-run)."
 msgstr "{file} 32 bit bir program ve bu wine-pogue ({version}) 32 bit programları çalıştıramıyor: wine-uwp 11.22-uwp7 ve sonrası çalıştırabilir. wine-pogue'u güncelleyin (Ayarlar) ya da Proton'u (umu-run) seçin."
 
-#: src/wingames.rs:671
-msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "{file} bir DOS programı; Wine bunu 32 bit tarafıyla çalıştırır ve bu wine-pogue'da ({version}) bu taraf yok (yalnızca 64 bit çalıştırıcı mı?). Ayarlar'dan wine-pogue-runner veya wine-pogue-runner-gecko seçin."
+msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{file} bir DOS programı; Wine bunu 32 bit tarafıyla çalıştırır ve bu wine-pogue'da ({version}) bu taraf yok (yalnızca 64 bit çalıştırıcı mı?). Bunun için wine-pogue-runner-gecko gerekir: Ayarlar'dan güncellemeleri denetleyin."
 
-#: src/wingames.rs:674
-msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "{file} bir Windows 3.x programı; Wine bunu 32 bit tarafıyla çalıştırır ve bu wine-pogue'da ({version}) bu taraf yok (yalnızca 64 bit çalıştırıcı mı?). Ayarlar'dan wine-pogue-runner veya wine-pogue-runner-gecko seçin."
+msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{file} bir Windows 3.x programı; Wine bunu 32 bit tarafıyla çalıştırır ve bu wine-pogue'da ({version}) bu taraf yok (yalnızca 64 bit çalıştırıcı mı?). Bunun için wine-pogue-runner-gecko gerekir: Ayarlar'dan güncellemeleri denetleyin."
 
 #: src/install.rs:441
 msgid "{file} is a framework package: imported, for the apps that need it"
@@ -6069,10 +5994,6 @@ msgstr "{exe} yerine başlatılmak üzere Seçenekler'de seçilen {program} ({ti
 msgid "{repo} has no releases"
 msgstr "{repo} deposunda hiç sürüm yok"
 
-#: src/ui/sidebar.rs:502
-msgid "{runner} (not downloaded)"
-msgstr "{runner} (indirilmedi)"
-
 #: src/runtime.rs:432
 #: src/runtime.rs:485
 msgid "{runner} {tag} is installed"
@@ -6134,9 +6055,8 @@ msgstr "{title} başlamadı: {e}."
 msgid "{title} has no folder in the bundle"
 msgstr "Arşivde {title} için klasör yok"
 
-#: src/play.rs:649
-msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it: download the standard runner in Settings"
-msgstr "{title} 32 bit bir oyun ve yalnızca 64 bit çalıştırıcı onu çalıştıramaz: Ayarlar'dan standart çalıştırıcıyı indirin"
+msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{title} 32 bit bir oyun ve yalnızca 64 bit çalıştırıcı onu çalıştıramaz. Bunun için wine-pogue-runner-gecko gerekir: Ayarlar'dan güncellemeleri denetleyin."
 
 #: src/bundle.rs:208
 msgid "{title} is a whole Windows installation, which a bundle can't carry yet."
@@ -6223,18 +6143,6 @@ msgstr "{title} artık burada kurulu değil"
 #: src/bundle.rs:542
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"
 msgstr "{title} Proton (umu-run) ile çalışıyordu, ama o burada yüklü değil: wine-pogue'un Wine'ı ile çalışacak"
-
-#: src/ui/dialogs.rs:395
-msgid "{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them."
-msgid_plural "{title} show web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them."
-msgstr[0] "{title} oyun içinde web sayfaları gösteriyor (reklamlar, haberler, oturum açma veya yardım sayfaları). Standart çalıştırıcı bunları boş bırakır; Wine Gecko'lu çalıştırıcı gösterir."
-msgstr[1] "{title} oyun içinde web sayfaları gösteriyor (reklamlar, haberler, oturum açma veya yardım sayfaları). Standart çalıştırıcı bunları boş bırakır; Wine Gecko'lu çalıştırıcı gösterir."
-
-#: src/ui/dialogs.rs:400
-msgid "{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them. It is a download of its own, about 210 MB more."
-msgid_plural "{title} show web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them. It is a download of its own, about 210 MB more."
-msgstr[0] "{title} oyun içinde web sayfaları gösteriyor (reklamlar, haberler, oturum açma veya yardım sayfaları). Standart çalıştırıcı bunları boş bırakır; Wine Gecko'lu çalıştırıcı gösterir. Ayrı bir indirmedir, yaklaşık 210 MB daha büyük."
-msgstr[1] "{title} oyun içinde web sayfaları gösteriyor (reklamlar, haberler, oturum açma veya yardım sayfaları). Standart çalıştırıcı bunları boş bırakır; Wine Gecko'lu çalıştırıcı gösterir. Ayrı bir indirmedir, yaklaşık 210 MB daha büyük."
 
 #: src/run_mode.rs:68
 #: src/run_mode.rs:129

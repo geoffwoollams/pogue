@@ -233,16 +233,30 @@ pub fn setup_controllers(ctx: &Ctx, rt: &Runtime, prefix: &Path) {
     }
 }
 
-/// A prefix made by a runner without Wine Gecko, about to run a game with one: Wine sets it up again (registering its
-/// HTML engine), once.
-pub fn gecko_prefix(rt: &Runtime, prefix: &Path) {
+/// A prefix made by a runner with less in it (Pogue 0.8 and older had one without Wine Gecko, and one without the 32-bit
+/// side too), about to run a game with a complete one: Wine sets it up again, once, so web views and 32-bit programs work.
+pub fn complete_prefix(rt: &Runtime, prefix: &Path) {
+    if !prefix.join("system.reg").is_file() {
+        return;
+    }
     let marker = prefix.join(NO_GECKO_MARKER);
-    if rt.has_gecko() && marker.exists() {
-        let _ = rt.wine_cmd("wineboot", prefix).arg("-u").env("WINEDLLOVERRIDES", "winemenubuilder.exe=d;mscoree=d")
+    let gecko = rt.has_gecko() && marker.exists();
+    if gecko || (rt.has_32bit() && lacks_32bit(prefix)) {
+        // Wine skips the update when this says the same release (another of its runners) made the last one
+        let _ = std::fs::remove_file(prefix.join(".update-timestamp"));
+        let _ = rt.wine_cmd("wineboot", prefix).arg("-u").env("WINEDLLOVERRIDES", setup_overrides(rt)).env("WINEBOOT_HIDE_DIALOG", "1")
             .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
         wineserver_wait(rt, prefix);
-        let _ = std::fs::remove_file(marker);
+        if gecko {
+            let _ = std::fs::remove_file(marker);
+        }
     }
+}
+
+/// A 64-bit prefix whose 32-bit system folder is empty: made by the 64-bit-only runner. (A 32-bit prefix has no such folder.)
+fn lacks_32bit(prefix: &Path) -> bool {
+    let d = prefix.join("drive_c/windows/syswow64");
+    d.is_dir() && !d.join("ntdll.dll").exists()
 }
 
 /// What to set up.
@@ -788,6 +802,19 @@ pub fn remove_slot(ctx: &Ctx, d: &Data, name: &str, slot: &str, data_too: bool) 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_prefix_of_the_64bit_only_runner() {
+        let dir = std::env::temp_dir().join(format!("prefix-64only-{}", std::process::id()));
+        let wow = dir.join("drive_c/windows/syswow64");
+        std::fs::create_dir_all(dir.join("drive_c/windows")).unwrap();
+        assert!(!lacks_32bit(&dir)); // a 32-bit prefix
+        std::fs::create_dir(&wow).unwrap();
+        assert!(lacks_32bit(&dir));
+        std::fs::write(wow.join("ntdll.dll"), b"").unwrap();
+        assert!(!lacks_32bit(&dir));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn programs_with_encoded_names() {

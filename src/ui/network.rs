@@ -285,8 +285,7 @@ impl Gui {
                         }
                     });
                     if let Some(r) = o.inc.runners.first() {
-                        let kind = crate::runtime::RunnerKind::from_key(&r.kind).map(|k| k.label().to_string()).unwrap_or_else(|| r.kind.clone());
-                        super::check(ui, &mut o.runner, t!("Also get the {runner} runner they play on from {name} ({size})", runner = kind,
+                        super::check(ui, &mut o.runner, t!("Also get the {runner} runner they play on from {name} ({size})", runner = "wine-pogue",
                                                            name = o.inc.name, size = crate::util::human_size(r.size)));
                     }
                     if let Some(d) = &o.inc.dosbox {

@@ -23,7 +23,7 @@
 //! Values from the list that would make Linux or another program load code from somewhere (LD_PRELOAD, PATH ...) are
 //! never used: see `UNSAFE_ENV`.
 use crate::apps::{App, AppOptions};
-use crate::runtime::{RunnerKind, Runtime};
+use crate::runtime::Runtime;
 use crate::wingames::{self, WinGame};
 use crate::{github, paths, util};
 use serde::{Deserialize, Serialize};
@@ -589,7 +589,6 @@ fn uwp_flat(o: &AppOptions) -> BTreeMap<String, Value> {
         m.insert(k.to_string(), Value::Bool(v));
     }
     m.insert("phone".into(), o.phone.map(Value::Bool).unwrap_or(Value::Null));
-    m.insert("runner".into(), o.runner.map(|r| Value::String(r.key().into())).unwrap_or(Value::Null));
     m.insert("exe".into(), o.exe.clone().map(Value::String).unwrap_or(Value::Null));
     m.insert("pointer".into(), Value::String(o.pointer.key().into()));
     m.insert("env".into(), Value::String(o.extra.clone()));
@@ -609,7 +608,6 @@ fn uwp_set(o: &mut AppOptions, changes: &[(String, Value)]) -> Option<()> {
             "block_net" => o.block_net = b()?,
             "block_ads" => o.block_ads = b()?,
             "phone" => o.phone = if v.is_null() { None } else { Some(b()?) },
-            "runner" => o.runner = if v.is_null() { None } else { Some(RunnerKind::from_key(v.as_str()?)?) },
             "exe" => o.exe = if v.is_null() { None } else { Some(v.as_str()?.to_string()) },
             "pointer" => o.pointer = crate::apps::Pointer::from_key(v.as_str()?)?,
             "env" => o.extra = v.as_str()?.to_string(),
@@ -1045,11 +1043,12 @@ mod tests {
     #[test]
     fn store_app_options() {
         let mut o = AppOptions::default();
-        let want = safe_options(flatten(&serde_json::json!({ "phone": true, "runner": "gecko", "windowed": true }), &uwp_options()));
+        let want = safe_options(flatten(&serde_json::json!({ "phone": true, "runner": "64only", "windowed": true }), &uwp_options()));
         let (changes, ours) = merge(&uwp_flat(&o), &uwp_flat(&AppOptions::default()), &want, &Known::default(), false);
         uwp_set(&mut o, &changes).unwrap();
-        assert_eq!((o.phone, o.runner, o.windowed), (Some(true), Some(RunnerKind::Gecko), true));
-        assert_eq!(ours.len(), 3);
+        // a runner isn't an option any more: every game runs on the gecko one
+        assert_eq!((o.phone, o.runner, o.windowed), (Some(true), None, true));
+        assert_eq!(ours.len(), 2);
         let db: Db = serde_json::from_str(r#"{"format":1,"apps":[{"id":"mc","package":["Microsoft.MinecraftUWP"],"notes":["Hi",{"text":"Careful","level":"warning"}]}]}"#).unwrap();
         let e = db.find_package("microsoft.minecraftuwp", None).unwrap();
         assert!(!e.notes[0].warning() && e.notes[1].warning() && e.notes[1].text() == "Careful");

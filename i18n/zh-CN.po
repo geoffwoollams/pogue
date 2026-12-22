@@ -68,18 +68,6 @@ msgstr "486（66 MHz）"
 msgid "486 DX2, 66 MHz"
 msgstr "486 DX2，66 MHz"
 
-#: src/runtime.rs:79
-msgid "64-bit and 32-bit games. Web views (in-game browsers, casual games' ads) stay empty."
-msgstr "64 位和 32 位游戏。网页视图（游戏内浏览器、休闲游戏的广告）保持空白。"
-
-#: src/runtime.rs:81
-msgid "64-bit games only, without web views: the smallest."
-msgstr "仅限 64 位游戏，不含网页视图：体积最小。"
-
-#: src/runtime.rs:74
-msgid "64-bit only"
-msgstr "仅限 64 位"
-
 #: src/knownapps_schema.rs:127
 msgid "8088 PC (4.77 MHz)"
 msgstr "8088 PC（4.77 MHz）"
@@ -599,9 +587,8 @@ msgstr "屏蔽广告"
 msgid "Block all network access"
 msgstr "阻止所有网络访问"
 
-#: src/wingames.rs:1196
-msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "启动 Windows 需要 wine-pogue 的 32 位部分，而此 wine-pogue（{version}）没有该部分（是仅限 64 位的运行器吗？）。请在“设置”中选择 wine-pogue-runner 或 wine-pogue-runner-gecko。"
+msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "启动 Windows 需要 wine-pogue 的 32 位部分，而此 wine-pogue（{version}）没有该部分（是仅限 64 位的运行器吗？）。需要 wine-pogue-runner-gecko：请在“设置”中检查更新。"
 
 #: src/ui/sidebar.rs:167
 msgid "Bring the game's window to the front"
@@ -982,10 +969,6 @@ msgstr "无法读取游戏库：{e}"
 msgid "Couldn't save the options: {error}"
 msgstr "无法保存选项：{error}"
 
-#: src/ui/mod.rs:933
-msgid "Couldn't save the options: {e}"
-msgstr "无法保存选项：{e}"
-
 #: src/ui/dialogs.rs:996
 msgid "Crash reports and analytics"
 msgstr "崩溃报告和统计数据"
@@ -1059,10 +1042,6 @@ msgstr "默认（清单中的设置）"
 msgid "Default ({program})"
 msgstr "默认（{program}）"
 
-#: src/ui/sidebar.rs:500
-msgid "Default ({runner})"
-msgstr "默认（{runner}）"
-
 #: src/ui/windows.rs:791
 #: src/ui/windows.rs:1347
 msgid "Default icon"
@@ -1071,10 +1050,6 @@ msgstr "默认图标"
 #: src/knownapps_schema.rs:184
 msgid "Delete"
 msgstr "Delete"
-
-#: src/ui/dialogs.rs:1185
-msgid "Delete {runner} ({folder}). Games set to it use the default."
-msgstr "删除 {runner}（{folder}）。使用它的游戏将改用默认设置。"
 
 #: src/ui/mod.rs:2067
 msgid "Deleting the game's prefix {folder}"
@@ -1126,11 +1101,6 @@ msgstr "下"
 msgid "Download"
 msgstr "下载"
 
-#: src/ui/dialogs.rs:409
-msgid "Download it and use it for this game"
-msgid_plural "Download it and use it for these games"
-msgstr[0] "下载并用于此游戏"
-
 #: src/ui/mod.rs:875
 #: src/updates.rs:81
 msgid "Downloading"
@@ -1153,9 +1123,8 @@ msgstr "正在下载 UWP 应用所用的框架包和 .NET 运行库"
 msgid "Downloading the framework packages it needs"
 msgstr "正在下载它所需的框架包"
 
-#: src/runtime.rs:444
-msgid "Downloading the wine-{tag} runner ({kind})"
-msgstr "正在下载 wine-{tag} 运行器（{kind}）"
+msgid "Downloading the wine-{tag} runner"
+msgstr "正在下载 wine-{tag} 运行器"
 
 #: src/ui/mod.rs:123
 msgid "Downloading {name}"
@@ -1411,10 +1380,6 @@ msgstr "来自 {name} 的游戏"
 #: src/ui/network.rs:282
 msgid "Games go into {folder}"
 msgstr "游戏将存放到 {folder}"
-
-#: src/ui/dialogs.rs:1170
-msgid "Games run on the default runner unless one is chosen for them (a game's Options)."
-msgstr "游戏默认使用默认运行器，除非为其另选（游戏的“选项”）。"
 
 #: src/ui/game_menu.rs:15
 #: src/ui/windows.rs:1266
@@ -2159,10 +2124,6 @@ msgstr "未找到该名称的地点。"
 #: src/guestsetup.rs:416
 msgid "No screen saver"
 msgstr "不使用屏幕保护程序"
-
-#: src/ui/dialogs.rs:416
-msgid "No thanks"
-msgstr "不用了"
 
 #: src/ui/dialogs.rs:807
 msgid "Nobody"
@@ -3006,13 +2967,8 @@ msgstr "运行安装程序"
 msgid "Runner"
 msgstr "运行器"
 
-#: src/ui/sidebar.rs:498
-msgid "Runner:"
-msgstr "运行器："
-
-#: src/ui/dialogs.rs:1167
-msgid "Runners downloaded by Pogue"
-msgstr "Pogue 下载的运行器"
+msgid "The runner Pogue downloads and keeps up to date"
+msgstr "Pogue 下载并保持最新的运行器"
 
 #: src/ui/library.rs:250
 msgid "Running"
@@ -3474,10 +3430,6 @@ msgstr "声卡："
 msgid "Space"
 msgstr "空格键"
 
-#: src/runtime.rs:72
-msgid "Standard"
-msgstr "标准"
-
 #: src/guestos.rs:129
 msgid "Standard VGA"
 msgstr "标准 VGA"
@@ -3819,10 +3771,6 @@ msgstr "Pogue 为每个游戏找到的存档（商店应用的存档，以及 Wi
 msgid "The search didn't work: {e}"
 msgstr "搜索失败：{e}"
 
-#: src/runtime.rs:80
-msgid "The standard runner plus Wine Gecko, for games with web views (WebView, WebView2, ads). About 210 MB more."
-msgstr "标准运行器加上 Wine Gecko，适用于带网页视图（WebView、WebView2、广告）的游戏。大约多 210 MB。"
-
 #: src/ui/dialogs.rs:944
 #: src/ui/dialogs.rs:947
 msgid "The system's ({language})"
@@ -3884,11 +3832,6 @@ msgstr "对方需要打开 Pogue、处于同一网络，并在“设置”的“
 #: src/ui/network.rs:460
 msgid "This Pogue's ID: {id}"
 msgstr "此 Pogue 的 ID：{id}"
-
-#: src/ui/dialogs.rs:405
-msgid "This can be changed later in the game's Options (Runner)."
-msgid_plural "This can be changed later in each game's Options (Runner)."
-msgstr[0] "以后可在各游戏的“选项”（运行器）中更改。"
 
 #: src/ui/dialogs.rs:1243
 msgid "This computer (its kind, system, graphics drivers, screens and controllers), the settings you changed, and the games set up in Pogue: their names, which version, how often and how long they were played, and how they last ran. Never your name or files: your home folder is sent as ~, and this computer as a code made from its ID, not the ID itself. It shows the developer what to fix and support next."
@@ -4186,11 +4129,6 @@ msgstr "使用眼动追踪"
 msgid "Use game controllers and other input devices directly (HID)"
 msgstr "直接使用游戏控制器和其他输入设备（HID）"
 
-#: src/ui/dialogs.rs:408
-msgid "Use it for this game"
-msgid_plural "Use it for these games"
-msgstr[0] "用于此游戏"
-
 #: src/manifest.rs:199
 msgid "Use low-level hardware"
 msgstr "使用底层硬件"
@@ -4347,10 +4285,6 @@ msgstr "正在等待 {name} 接受"
 msgid "Waiting for {name} to come back"
 msgstr "正在等待 {name} 恢复连接"
 
-#: src/ui/dialogs.rs:393
-msgid "Web views for {title}?"
-msgstr "要为 {title} 启用网页视图吗？"
-
 #: src/ui/welcome.rs:77
 msgid "Welcome to Pogue"
 msgstr "欢迎使用 Pogue"
@@ -4506,10 +4440,6 @@ msgstr "Wine 没有可以验证购买的 Microsoft Store，因此付费附加内
 #: src/wingames.rs:1026
 msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
 msgstr "Wine 需要用 DOSBox 运行 DOS 程序，但尚未安装：请安装 DOSBox-X、DOSBox Staging 或 DOSBox 来玩它"
-
-#: src/runtime.rs:73
-msgid "With web views (Wine Gecko)"
-msgstr "带网页视图（Wine Gecko）"
 
 #: src/export.rs:137
 msgid "Working out what to copy"
@@ -5618,13 +5548,11 @@ msgstr "{file} 中没有游戏。"
 msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings), or choose Proton (umu-run)."
 msgstr "{file} 是 32 位程序，而此 wine-pogue（{version}）无法运行 32 位程序：wine-uwp 11.22-uwp7 及更高版本才可以。请更新 wine-pogue（设置），或选择 Proton（umu-run）。"
 
-#: src/wingames.rs:671
-msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "{file} 是 DOS 程序，Wine 需要用其 32 位部分运行，而此 wine-pogue（{version}）没有该部分（是仅限 64 位的运行器吗？）。请在“设置”中选择 wine-pogue-runner 或 wine-pogue-runner-gecko。"
+msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{file} 是 DOS 程序，Wine 需要用其 32 位部分运行，而此 wine-pogue（{version}）没有该部分（是仅限 64 位的运行器吗？）。需要 wine-pogue-runner-gecko：请在“设置”中检查更新。"
 
-#: src/wingames.rs:674
-msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "{file} 是 Windows 3.x 程序，Wine 需要用其 32 位部分运行，而此 wine-pogue（{version}）没有该部分（是仅限 64 位的运行器吗？）。请在“设置”中选择 wine-pogue-runner 或 wine-pogue-runner-gecko。"
+msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{file} 是 Windows 3.x 程序，Wine 需要用其 32 位部分运行，而此 wine-pogue（{version}）没有该部分（是仅限 64 位的运行器吗？）。需要 wine-pogue-runner-gecko：请在“设置”中检查更新。"
 
 #: src/install.rs:441
 msgid "{file} is a framework package: imported, for the apps that need it"
@@ -6038,10 +5966,6 @@ msgstr "在 {title} 的选项中选择用来代替 {exe} 启动的 {program} 已
 msgid "{repo} has no releases"
 msgstr "{repo} 没有发布版本"
 
-#: src/ui/sidebar.rs:502
-msgid "{runner} (not downloaded)"
-msgstr "{runner}（未下载）"
-
 #: src/runtime.rs:432
 #: src/runtime.rs:485
 msgid "{runner} {tag} is installed"
@@ -6102,9 +6026,8 @@ msgstr "{title} 未能启动：{e}。"
 msgid "{title} has no folder in the bundle"
 msgstr "包中没有 {title} 的文件夹"
 
-#: src/play.rs:649
-msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it: download the standard runner in Settings"
-msgstr "{title} 是 32 位游戏，仅限 64 位的运行器无法运行它：请在“设置”中下载标准运行器"
+msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{title} 是 32 位游戏，仅限 64 位的运行器无法运行它。需要 wine-pogue-runner-gecko：请在“设置”中检查更新。"
 
 #: src/bundle.rs:208
 msgid "{title} is a whole Windows installation, which a bundle can't carry yet."
@@ -6190,16 +6113,6 @@ msgstr "这里已不再有 {title}"
 #: src/bundle.rs:542
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"
 msgstr "{title} 原先使用 Proton（umu-run）运行，但这里未安装：它将使用 wine-pogue 的 Wine 运行"
-
-#: src/ui/dialogs.rs:395
-msgid "{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them."
-msgid_plural "{title} show web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them."
-msgstr[0] "{title} 会在游戏内显示网页（广告、新闻、登录或帮助页面）。标准运行器会让它们保持空白；带 Wine Gecko 的运行器可以显示它们。"
-
-#: src/ui/dialogs.rs:400
-msgid "{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them. It is a download of its own, about 210 MB more."
-msgid_plural "{title} show web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them. It is a download of its own, about 210 MB more."
-msgstr[0] "{title} 会在游戏内显示网页（广告、新闻、登录或帮助页面）。标准运行器会让它们保持空白；带 Wine Gecko 的运行器可以显示它们。它需要单独下载，大约多 210 MB。"
 
 #: src/run_mode.rs:68
 #: src/run_mode.rs:129

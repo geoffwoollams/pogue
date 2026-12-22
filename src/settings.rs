@@ -1,5 +1,4 @@
 //! The GUI's settings (~/.config/pogue/settings.json) and state (~/.local/share/pogue/state.json).
-use crate::runtime::RunnerKind;
 use crate::{paths, util};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -49,8 +48,6 @@ pub struct Settings {
     /// Use this wine-pogue folder (a runner folder, or a git checkout with its own build) instead of the downloaded
     /// runners, for every game, and never update it.
     pub custom_runtime: Option<PathBuf>,
-    /// The runner games use unless they choose another (runtime.rs).
-    pub default_runner: RunnerKind,
     /// Download new versions of Pogue and restart into them without asking.
     pub auto_update_self: bool,
     pub skipped_self_version: Option<String>,
@@ -230,7 +227,6 @@ impl Default for Settings {
     fn default() -> Self {
         Settings {
             custom_runtime: None,
-            default_runner: RunnerKind::Normal,
             auto_update_self: true,
             skipped_self_version: None,
             auto_update_runtime: true,
@@ -318,10 +314,6 @@ pub struct State {
     pub file_owners: BTreeMap<String, String>,
     /// Apps (versions) whose file types were already looked at: only a newly added one is asked about.
     pub assoc_seen: std::collections::BTreeSet<String>,
-    /// Games (package names) already offered the runner with Wine Gecko: offered once, a "no" remembered.
-    pub gecko_offered: std::collections::BTreeSet<String>,
-    /// Whether a package uses web views, by "<package>@<version>": read once per version (gecko.rs).
-    pub web_views: BTreeMap<String, bool>,
     /// Every game's ID for pogue:// links ("minecraft"), by app id (links.rs).
     pub game_ids: BTreeMap<String, String>,
     /// The first setup (setup.rs: both prefixes made, every runtime and framework downloaded) went through.

@@ -1,4 +1,4 @@
-//! Updates before a game starts from a launcher or Steam (`--run`): Pogue and the wine-pogue runners are brought up to date
+//! Updates before a game starts from a launcher or Steam (`--run`): Pogue and the wine-pogue runner are brought up to date
 //! the same way the library does it, in a small window, then the game starts (after a restart into a new UWP
 //! Launcher, which keeps the game to start in its arguments). Checked at most once an hour, so starts stay quick.
 use crate::jobs::{JobState, Jobs};
@@ -29,9 +29,8 @@ pub fn before_run(settings: &Settings, rt: &Runtime, title: &str) -> bool {
         }
         if runtime::custom_dir(settings).is_none() && (settings.auto_update_runtime || !rt.installed()) {
             if let Ok(r) = github::newest_release(runtime::REPO) {
-                let kinds = runtime::outdated(settings, &r);
-                if !kinds.is_empty() {
-                    rt_rel = Some((r, kinds));
+                if runtime::outdated(&r) {
+                    rt_rel = Some(r);
                 }
             }
         }
@@ -64,11 +63,9 @@ pub fn before_run(settings: &Settings, rt: &Runtime, title: &str) -> bool {
                 Ok(t!("Done").into())
             });
         }
-        if let Some((rel, kinds)) = rt_rel {
+        if let Some(rel) = rt_rel {
             jobs.queue(t!("Updating wine-pogue to {tag}", tag = rel.tag_name), move |ctx| {
-                for k in kinds {
-                    runtime::install(ctx, k, &rel)?;
-                }
+                runtime::install(ctx, &rel)?;
                 if paths::managed_runtime().exists() {
                     runtime::remove_old_managed(ctx)?;
                 }

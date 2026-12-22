@@ -68,18 +68,6 @@ msgstr "486 (66 MHz)"
 msgid "486 DX2, 66 MHz"
 msgstr "486 DX2, 66 MHz"
 
-#: src/runtime.rs:79
-msgid "64-bit and 32-bit games. Web views (in-game browsers, casual games' ads) stay empty."
-msgstr "64-Bit- und 32-Bit-Spiele. Webansichten (Browser im Spiel, Werbung in Casual-Games) bleiben leer."
-
-#: src/runtime.rs:81
-msgid "64-bit games only, without web views: the smallest."
-msgstr "Nur 64-Bit-Spiele, ohne Webansichten: die kleinste Variante."
-
-#: src/runtime.rs:74
-msgid "64-bit only"
-msgstr "Nur 64-Bit"
-
 #: src/knownapps_schema.rs:127
 msgid "8088 PC (4.77 MHz)"
 msgstr "8088-PC (4,77 MHz)"
@@ -605,9 +593,8 @@ msgstr "Werbung blockieren"
 msgid "Block all network access"
 msgstr "Jeden Netzwerkzugriff blockieren"
 
-#: src/wingames.rs:1196
-msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "Zum Booten von Windows braucht es den 32-Bit-Teil von wine-pogue, der diesem wine-pogue ({version}) fehlt (der Runner nur für 64-Bit?). Wählen Sie in den Einstellungen wine-pogue-runner oder wine-pogue-runner-gecko."
+msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "Zum Booten von Windows braucht es den 32-Bit-Teil von wine-pogue, der diesem wine-pogue ({version}) fehlt (der Runner nur für 64-Bit?). Nötig ist wine-pogue-runner-gecko: Suchen Sie in den Einstellungen nach Updates."
 
 #: src/ui/sidebar.rs:167
 msgid "Bring the game's window to the front"
@@ -988,10 +975,6 @@ msgstr "Die Bibliothek konnte nicht gelesen werden: {e}"
 msgid "Couldn't save the options: {error}"
 msgstr "Die Optionen konnten nicht gespeichert werden: {error}"
 
-#: src/ui/mod.rs:933
-msgid "Couldn't save the options: {e}"
-msgstr "Die Optionen konnten nicht gespeichert werden: {e}"
-
 #: src/ui/dialogs.rs:996
 msgid "Crash reports and analytics"
 msgstr "Absturzberichte und Analysedaten"
@@ -1065,10 +1048,6 @@ msgstr "Standard (laut Manifest)"
 msgid "Default ({program})"
 msgstr "Standard ({program})"
 
-#: src/ui/sidebar.rs:500
-msgid "Default ({runner})"
-msgstr "Standard ({runner})"
-
 #: src/ui/windows.rs:791
 #: src/ui/windows.rs:1347
 msgid "Default icon"
@@ -1077,10 +1056,6 @@ msgstr "Standardsymbol"
 #: src/knownapps_schema.rs:184
 msgid "Delete"
 msgstr "Entf"
-
-#: src/ui/dialogs.rs:1185
-msgid "Delete {runner} ({folder}). Games set to it use the default."
-msgstr "{runner} ({folder}) löschen. Spiele, die ihn verwenden, nutzen dann den Standard."
 
 #: src/ui/mod.rs:2067
 msgid "Deleting the game's prefix {folder}"
@@ -1132,12 +1107,6 @@ msgstr "Pfeil runter"
 msgid "Download"
 msgstr "Herunterladen"
 
-#: src/ui/dialogs.rs:409
-msgid "Download it and use it for this game"
-msgid_plural "Download it and use it for these games"
-msgstr[0] "Herunterladen und für dieses Spiel verwenden"
-msgstr[1] "Herunterladen und für diese Spiele verwenden"
-
 #: src/ui/mod.rs:875
 #: src/updates.rs:81
 msgid "Downloading"
@@ -1160,9 +1129,8 @@ msgstr "Framework-Pakete und .NET-Laufzeit für UWP-Apps werden heruntergeladen"
 msgid "Downloading the framework packages it needs"
 msgstr "Benötigte Framework-Pakete werden heruntergeladen"
 
-#: src/runtime.rs:444
-msgid "Downloading the wine-{tag} runner ({kind})"
-msgstr "Runner wine-{tag} wird heruntergeladen ({kind})"
+msgid "Downloading the wine-{tag} runner"
+msgstr "Runner wine-{tag} wird heruntergeladen"
 
 #: src/ui/mod.rs:123
 msgid "Downloading {name}"
@@ -1418,10 +1386,6 @@ msgstr "Spiele von {name}"
 #: src/ui/network.rs:282
 msgid "Games go into {folder}"
 msgstr "Spiele kommen nach {folder}"
-
-#: src/ui/dialogs.rs:1170
-msgid "Games run on the default runner unless one is chosen for them (a game's Options)."
-msgstr "Spiele laufen mit dem Standard-Runner, sofern ihnen kein anderer zugewiesen ist (in den Optionen eines Spiels)."
 
 #: src/ui/game_menu.rs:15
 #: src/ui/windows.rs:1266
@@ -2169,10 +2133,6 @@ msgstr "Kein Ort mit diesem Namen gefunden."
 #: src/guestsetup.rs:416
 msgid "No screen saver"
 msgstr "Kein Bildschirmschoner"
-
-#: src/ui/dialogs.rs:416
-msgid "No thanks"
-msgstr "Nein, danke"
 
 #: src/ui/dialogs.rs:807
 msgid "Nobody"
@@ -3017,13 +2977,8 @@ msgstr "Installationsprogramm ausführen"
 msgid "Runner"
 msgstr "Runner"
 
-#: src/ui/sidebar.rs:498
-msgid "Runner:"
-msgstr "Runner:"
-
-#: src/ui/dialogs.rs:1167
-msgid "Runners downloaded by Pogue"
-msgstr "Von Pogue heruntergeladene Runner"
+msgid "The runner Pogue downloads and keeps up to date"
+msgstr "Der Runner, den Pogue herunterlädt und aktuell hält"
 
 #: src/ui/library.rs:250
 msgid "Running"
@@ -3488,10 +3443,6 @@ msgstr "Soundkarte:"
 msgid "Space"
 msgstr "Leertaste"
 
-#: src/runtime.rs:72
-msgid "Standard"
-msgstr "Standard"
-
 #: src/guestos.rs:129
 msgid "Standard VGA"
 msgstr "Standard-VGA"
@@ -3836,10 +3787,6 @@ msgstr "Die Spielstände, die Pogue zu jedem Spiel findet (die einer Store-App s
 msgid "The search didn't work: {e}"
 msgstr "Die Suche hat nicht funktioniert: {e}"
 
-#: src/runtime.rs:80
-msgid "The standard runner plus Wine Gecko, for games with web views (WebView, WebView2, ads). About 210 MB more."
-msgstr "Der Standard-Runner plus Wine Gecko, für Spiele mit Webansichten (WebView, WebView2, Werbung). Etwa 210 MB mehr."
-
 #: src/ui/dialogs.rs:944
 #: src/ui/dialogs.rs:947
 msgid "The system's ({language})"
@@ -3901,12 +3848,6 @@ msgstr "Sie müssen geöffnet und im selben Netzwerk sein, mit eingeschaltetem �
 #: src/ui/network.rs:460
 msgid "This Pogue's ID: {id}"
 msgstr "ID dieses Pogue: {id}"
-
-#: src/ui/dialogs.rs:405
-msgid "This can be changed later in the game's Options (Runner)."
-msgid_plural "This can be changed later in each game's Options (Runner)."
-msgstr[0] "Das lässt sich später in den Optionen des Spiels ändern (Runner)."
-msgstr[1] "Das lässt sich später in den Optionen jedes Spiels ändern (Runner)."
 
 #: src/ui/dialogs.rs:1243
 msgid "This computer (its kind, system, graphics drivers, screens and controllers), the settings you changed, and the games set up in Pogue: their names, which version, how often and how long they were played, and how they last ran. Never your name or files: your home folder is sent as ~, and this computer as a code made from its ID, not the ID itself. It shows the developer what to fix and support next."
@@ -4204,12 +4145,6 @@ msgstr "Eye-Tracking verwenden"
 msgid "Use game controllers and other input devices directly (HID)"
 msgstr "Gamecontroller und andere Eingabegeräte direkt verwenden (HID)"
 
-#: src/ui/dialogs.rs:408
-msgid "Use it for this game"
-msgid_plural "Use it for these games"
-msgstr[0] "Für dieses Spiel verwenden"
-msgstr[1] "Für diese Spiele verwenden"
-
 #: src/manifest.rs:199
 msgid "Use low-level hardware"
 msgstr "Hardware auf niedriger Ebene verwenden"
@@ -4366,10 +4301,6 @@ msgstr "Warten, bis {name} annimmt"
 msgid "Waiting for {name} to come back"
 msgstr "Warten, bis {name} wieder erreichbar ist"
 
-#: src/ui/dialogs.rs:393
-msgid "Web views for {title}?"
-msgstr "Webansichten für {title}?"
-
 #: src/ui/welcome.rs:77
 msgid "Welcome to Pogue"
 msgstr "Willkommen bei Pogue"
@@ -4525,10 +4456,6 @@ msgstr "Wine hat keinen Microsoft Store, um einen Kauf zu prüfen, daher bleiben
 #: src/wingames.rs:1026
 msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
 msgstr "Wine führt DOS-Programme in DOSBox aus, das nicht installiert ist: Installieren Sie DOSBox-X, DOSBox Staging oder DOSBox, um es zu spielen"
-
-#: src/runtime.rs:73
-msgid "With web views (Wine Gecko)"
-msgstr "Mit Webansichten (Wine Gecko)"
 
 #: src/export.rs:137
 msgid "Working out what to copy"
@@ -5638,13 +5565,11 @@ msgstr "{file} enthält keine Spiele."
 msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings), or choose Proton (umu-run)."
 msgstr "{file} ist ein 32-Bit-Programm, und dieses wine-pogue ({version}) kann keine 32-Bit-Programme ausführen: wine-uwp 11.22-uwp7 und neuer kann das. Aktualisieren Sie wine-pogue (Einstellungen) oder wählen Sie Proton (umu-run)."
 
-#: src/wingames.rs:671
-msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "{file} ist ein DOS-Programm, das Wine mit seinem 32-Bit-Teil ausführt, und dieses wine-pogue ({version}) hat keinen (der reine 64-Bit-Runner?). Wählen Sie in den Einstellungen wine-pogue-runner oder wine-pogue-runner-gecko."
+msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{file} ist ein DOS-Programm, das Wine mit seinem 32-Bit-Teil ausführt, und dieses wine-pogue ({version}) hat keinen (der reine 64-Bit-Runner?). Nötig ist wine-pogue-runner-gecko: Suchen Sie in den Einstellungen nach Updates."
 
-#: src/wingames.rs:674
-msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "{file} ist ein Windows-3.x-Programm, das Wine mit seinem 32-Bit-Teil ausführt, und dieses wine-pogue ({version}) hat keinen (der reine 64-Bit-Runner?). Wählen Sie in den Einstellungen wine-pogue-runner oder wine-pogue-runner-gecko."
+msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{file} ist ein Windows-3.x-Programm, das Wine mit seinem 32-Bit-Teil ausführt, und dieses wine-pogue ({version}) hat keinen (der reine 64-Bit-Runner?). Nötig ist wine-pogue-runner-gecko: Suchen Sie in den Einstellungen nach Updates."
 
 #: src/install.rs:441
 msgid "{file} is a framework package: imported, for the apps that need it"
@@ -6069,10 +5994,6 @@ msgstr "{program}, in den Optionen von {title} zum Starten statt {exe} gewählt,
 msgid "{repo} has no releases"
 msgstr "{repo} hat keine Releases"
 
-#: src/ui/sidebar.rs:502
-msgid "{runner} (not downloaded)"
-msgstr "{runner} (nicht heruntergeladen)"
-
 #: src/runtime.rs:432
 #: src/runtime.rs:485
 msgid "{runner} {tag} is installed"
@@ -6134,9 +6055,8 @@ msgstr "{title} wurde nicht gestartet: {e}."
 msgid "{title} has no folder in the bundle"
 msgstr "{title} hat keinen Ordner im Bundle"
 
-#: src/play.rs:649
-msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it: download the standard runner in Settings"
-msgstr "{title} ist ein 32-Bit-Spiel, und der reine 64-Bit-Runner kann es nicht ausführen: Laden Sie in den Einstellungen den Standard-Runner herunter"
+msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{title} ist ein 32-Bit-Spiel, und der reine 64-Bit-Runner kann es nicht ausführen. Nötig ist wine-pogue-runner-gecko: Suchen Sie in den Einstellungen nach Updates."
 
 #: src/bundle.rs:208
 msgid "{title} is a whole Windows installation, which a bundle can't carry yet."
@@ -6223,18 +6143,6 @@ msgstr "{title} ist hier nicht mehr eingerichtet"
 #: src/bundle.rs:542
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"
 msgstr "{title} lief mit Proton (umu-run), das hier nicht installiert ist: Es läuft mit dem Wine von wine-pogue"
-
-#: src/ui/dialogs.rs:395
-msgid "{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them."
-msgid_plural "{title} show web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them."
-msgstr[0] "{title} zeigt Webseiten im Spiel (Werbung, Neuigkeiten, Anmelde- oder Hilfeseiten). Der Standard-Runner lässt sie leer; der Runner mit Wine Gecko zeigt sie an."
-msgstr[1] "{title} zeigen Webseiten im Spiel (Werbung, Neuigkeiten, Anmelde- oder Hilfeseiten). Der Standard-Runner lässt sie leer; der Runner mit Wine Gecko zeigt sie an."
-
-#: src/ui/dialogs.rs:400
-msgid "{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them. It is a download of its own, about 210 MB more."
-msgid_plural "{title} show web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them. It is a download of its own, about 210 MB more."
-msgstr[0] "{title} zeigt Webseiten im Spiel (Werbung, Neuigkeiten, Anmelde- oder Hilfeseiten). Der Standard-Runner lässt sie leer; der Runner mit Wine Gecko zeigt sie an. Er ist ein eigener Download, etwa 210 MB mehr."
-msgstr[1] "{title} zeigen Webseiten im Spiel (Werbung, Neuigkeiten, Anmelde- oder Hilfeseiten). Der Standard-Runner lässt sie leer; der Runner mit Wine Gecko zeigt sie an. Er ist ein eigener Download, etwa 210 MB mehr."
 
 #: src/run_mode.rs:68
 #: src/run_mode.rs:129

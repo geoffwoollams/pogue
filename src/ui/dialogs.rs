@@ -35,8 +35,6 @@ pub enum Dialog {
     Tutorial(Box<super::tutorial::TutorialForm>),
     SelfUpdate(crate::github::Release),
     ConfirmRemoveSelf,
-    /// A game that would show web pages, offered the runner with Wine Gecko (once: it's remembered as asked).
-    GeckoOffer { apps: Vec<App> },
     /// File types a newly added app (version) also opens: which to hand over to it.
     FileTypes { conflicts: Vec<(crate::assoc::Conflict, bool)> },
     /// A Windows game to add: from its installer, its program or its folder (windows.rs).
@@ -401,39 +399,6 @@ impl Gui {
                             return Outcome::Close;
                         }
                         Outcome::Keep
-                    }).inner
-                })
-            }
-            Dialog::GeckoOffer { apps } => {
-                let apps = apps.clone();
-                modal(ctx, "gecko", 480.0, |ui| {
-                    let titles: Vec<String> = apps.iter().map(|a| self.title_of(a)).collect();
-                    let (title, count) = (crate::util::and_list(&titles), apps.len());
-                    let have = crate::runtime::RunnerKind::Gecko.installed();
-                    ui.heading(t!("Web views for {title}?", title));
-                    ui.label(if have {
-                        tn!(count, "{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner \
-                                    leaves them empty; the runner with Wine Gecko shows them.",
-                            "{title} show web pages inside the game (ads, news, sign-in or help pages). The standard runner \
-                             leaves them empty; the runner with Wine Gecko shows them.", title)
-                    } else {
-                        tn!(count, "{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner \
-                                    leaves them empty; the runner with Wine Gecko shows them. It is a download of its own, about 210 MB more.",
-                            "{title} show web pages inside the game (ads, news, sign-in or help pages). The standard runner \
-                             leaves them empty; the runner with Wine Gecko shows them. It is a download of its own, about 210 MB more.", title)
-                    });
-                    ui.dim(tn!(count, "This can be changed later in the game's Options (Runner).", "This can be changed later in each game's Options (Runner)."));
-                    ui.add_space(6.0);
-                    ui.horizontal(|ui| {
-                        let yes = if have { tn!(count, "Use it for this game", "Use it for these games") }
-                                  else { tn!(count, "Download it and use it for this game", "Download it and use it for these games") };
-                        if ui.button(RichText::new(yes).strong()).clicked() {
-                            for app in &apps {
-                                self.use_runner(app, crate::runtime::RunnerKind::Gecko);
-                            }
-                            return Outcome::Close;
-                        }
-                        if ui.button(t!("No thanks")).clicked() { Outcome::Close } else { Outcome::Keep }
                     }).inner
                 })
             }
@@ -1208,8 +1173,7 @@ impl Gui {
                 }
                 if let Some(rel) = r.wine {
                     if ui.button(t!("Update to wine-{version}", version = rel.tag_name)).clicked() {
-                        let kinds = crate::runtime::outdated(&self.settings, &rel);
-                        self.update_runners_in_background(rel, kinds);
+                        self.update_runner_in_background(rel);
                         if let Some(c) = self.check_result.as_mut() {
                             c.wine = None;
                         }
@@ -1250,42 +1214,23 @@ impl Gui {
         }
     }
 
-    /// wine-pogue: the runner games use unless they choose another, the other types to download, or a folder of one's own.
+    /// wine-pogue: the runner Pogue downloads, or a folder of one's own.
     fn runner_settings(&mut self, ui: &mut egui::Ui, custom: &mut String, use_custom: &mut bool) {
-        use crate::runtime::{self, RunnerKind};
         ui.label(RichText::new(t!("The Wine games run on")).bold());
-        ui.radio_value(use_custom, false, t!("Runners downloaded by Pogue"));
-        ui.add_enabled_ui(!*use_custom, |ui| {
-            ui.indent("runners", |ui| {
-                ui.dim(t!("Games run on the default runner unless one is chosen for them (a game's Options)."));
-                let busy: Vec<String> = self.jobs.list.iter()
-                    .filter(|j| matches!(j.state, crate::jobs::JobState::Queued | crate::jobs::JobState::Running))
-                    .map(|j| j.title.clone()).collect();
-                for k in RunnerKind::ALL {
-                    let rt = runtime::Runtime::runner(k);
-                    ui.horizontal(|ui| {
-                        let before = self.settings.default_runner;
-                        ui.radio_value(&mut self.settings.default_runner, k, crate::i18n::tr(k.label())).on_hover_text(crate::i18n::tr(k.about()));
-                        if before != self.settings.default_runner && !k.installed() {
-                            self.download_runner(k);
-                        }
-                        let downloading = busy.contains(&super::download_title(k)) || self.runtime_job.is_some() || self.bg_runtime_job.is_some();
-                        if rt.installed() {
-                            ui.dim(rt.installed_tag().unwrap_or_default());
-                            if self.settings.default_runner != k && ui.small_button(t!("Remove")).on_hover_text(t!("Delete {runner} ({folder}). Games set to it use the default.", runner = k.asset_name(), folder = rt.dir.display())).clicked() {
-                                if let Err(e) = runtime::remove(k) {
-                                    self.banner(Level::Error, e);
-                                }
-                            }
-                        } else if downloading {
-                            ui.dim(t!("downloading…"));
-                        } else if ui.small_button(t!("Download")).on_hover_text(crate::i18n::tr(k.about())).clicked() {
-                            self.download_runner(k);
-                        }
-                    });
+        ui.radio_value(use_custom, false, t!("The runner Pogue downloads and keeps up to date"));
+        let runner = crate::runtime::Runtime::runner(crate::runtime::RunnerKind::Gecko);
+        if !*use_custom {
+            ui.indent("runner", |ui| ui.horizontal(|ui| {
+                ui.label(crate::runtime::NAME); // not translated: the download's name
+                if runner.installed() {
+                    ui.dim(runner.installed_tag().unwrap_or_default());
+                } else if self.downloading_runner() {
+                    ui.dim(t!("downloading…"));
+                } else if ui.small_button(t!("Download")).clicked() {
+                    self.download_runner();
                 }
-            });
-        });
+            }));
+        }
         ui.radio_value(use_custom, true, t!("A folder of my own, for every game, never updated: a runner, or a wine-pogue checkout with its own build"));
         ui.add_enabled_ui(*use_custom, |ui| {
             ui.horizontal(|ui| {
@@ -1313,7 +1258,7 @@ impl Gui {
         } else {
             None
         };
-        let changed = new_custom != self.settings.custom_runtime || self.rt.kind != Some(self.settings.default_runner);
+        let changed = new_custom != self.settings.custom_runtime;
         self.settings.custom_runtime = new_custom;
         self.settings.save();
         if changed {

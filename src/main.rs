@@ -11,7 +11,6 @@ mod disc;
 mod dosboot;
 mod dlc;
 mod export;
-mod gecko;
 mod guestos;
 mod guestsetup;
 mod nthive;
@@ -485,17 +484,16 @@ fn main() {
                 std::process::exit(job_in_terminal(jobs));
             }
             "--test-install-runner" => {
-                // for testing: install a runner type from a release whose assets are at BASE-URL/<asset name>
-                let (Some(kind), Some(base), Some(tag)) = (args.next(), args.next(), args.next()) else { std::process::exit(2) };
-                let Some(kind) = runtime::RunnerKind::from_key(&kind) else { std::process::exit(2) };
+                // for testing: install the runner from a release whose assets are at BASE-URL/<asset name>
+                let (Some(base), Some(tag)) = (args.next(), args.next()) else { std::process::exit(2) };
                 let asset = |n: String| github::Asset { browser_download_url: format!("{base}/{n}"), name: n };
                 let rel = github::Release { tag_name: tag, body: None, draft: false,
-                                            assets: vec![asset(kind.asset().into()), asset(format!("{}.sha256", kind.asset()))] };
+                                            assets: vec![asset(runtime::ASSET.into()), asset(format!("{}.sha256", runtime::ASSET))] };
                 let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
                 if std::env::var_os("POGUE_TEST_BACKGROUND").is_some() {
-                    jobs.spawn("install", move |ctx| runtime::install_in_background(ctx, kind, &rel));
+                    jobs.spawn("install", move |ctx| runtime::install_in_background(ctx, &rel));
                 } else {
-                    jobs.queue("install", move |ctx| runtime::install(ctx, kind, &rel)); // not translated: a job run in the terminal (CLI), its title never shown
+                    jobs.queue("install", move |ctx| runtime::install(ctx, &rel)); // not translated: a job run in the terminal (CLI), its title never shown
                 }
                 std::process::exit(job_in_terminal(jobs));
             }
@@ -610,8 +608,7 @@ fn main() {
     }
 }
 
-/// --update-wine-pogue: the runners installed (the default one when none is) brought up to date, with the output on the
-/// terminal.
+/// --update-wine-pogue: the runner installed or brought up to date, with the output on the terminal.
 fn update_runtime_cli() -> i32 {
     let settings = settings::Settings::load();
     if let Some(d) = runtime::custom_dir(&settings) {
@@ -625,21 +622,23 @@ fn update_runtime_cli() -> i32 {
             return 1;
         }
     };
-    let kinds = runtime::outdated(&settings, &rel);
-    if kinds.is_empty() {
-        println!("The wine-pogue runners installed are the latest, {}", rel.tag_name);
+    if !runtime::outdated(&rel) {
+        match runtime::Runtime::current(&settings).wine_version() {
+            Some(v) => println!("wine-pogue {v} is installed, and the latest release, {}, has nothing newer", rel.tag_name),
+            None => {
+                eprintln!("error: wine-{} has no {} to download", rel.tag_name, runtime::ASSET);
+                return 1;
+            }
+        }
         return 0;
     }
     let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
     jobs.queue(format!("wine-{}", rel.tag_name), move |ctx| {
-        let mut done = Vec::new();
-        for k in kinds {
-            done.push(runtime::install(ctx, k, &rel)?);
-        }
+        let done = runtime::install(ctx, &rel)?;
         if paths::managed_runtime().exists() {
             ctx.line(runtime::remove_old_managed(ctx)?);
         }
-        Ok(done.join("; "))
+        Ok(done)
     });
     job_in_terminal(jobs)
 }

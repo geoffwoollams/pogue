@@ -68,18 +68,6 @@ msgstr "486（66 MHz）"
 msgid "486 DX2, 66 MHz"
 msgstr "486 DX2、66 MHz"
 
-#: src/runtime.rs:79
-msgid "64-bit and 32-bit games. Web views (in-game browsers, casual games' ads) stay empty."
-msgstr "64ビットと32ビットのゲームに対応。Web ビュー（ゲーム内ブラウザーやカジュアルゲームの広告）は空白のままです。"
-
-#: src/runtime.rs:81
-msgid "64-bit games only, without web views: the smallest."
-msgstr "64ビットのゲームのみ、Web ビューなし：最小サイズです。"
-
-#: src/runtime.rs:74
-msgid "64-bit only"
-msgstr "64ビットのみ"
-
 #: src/knownapps_schema.rs:127
 msgid "8088 PC (4.77 MHz)"
 msgstr "8088 PC（4.77 MHz）"
@@ -599,9 +587,8 @@ msgstr "広告をブロック"
 msgid "Block all network access"
 msgstr "すべてのネットワークアクセスをブロック"
 
-#: src/wingames.rs:1196
-msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "Windows の起動には wine-pogue の32ビット側が必要ですが、この wine-pogue（{version}）にはそれがありません（64ビット専用のランナー？）。設定で wine-pogue-runner か wine-pogue-runner-gecko を選んでください。"
+msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "Windows の起動には wine-pogue の32ビット側が必要ですが、この wine-pogue（{version}）にはそれがありません（64ビット専用のランナー？）。wine-pogue-runner-gecko が必要です。設定で更新を確認してください。"
 
 #: src/ui/sidebar.rs:167
 msgid "Bring the game's window to the front"
@@ -982,10 +969,6 @@ msgstr "ライブラリを読み込めませんでした：{e}"
 msgid "Couldn't save the options: {error}"
 msgstr "オプションを保存できませんでした：{error}"
 
-#: src/ui/mod.rs:933
-msgid "Couldn't save the options: {e}"
-msgstr "オプションを保存できませんでした：{e}"
-
 #: src/ui/dialogs.rs:996
 msgid "Crash reports and analytics"
 msgstr "クラッシュレポートと分析データ"
@@ -1059,10 +1042,6 @@ msgstr "既定（マニフェストの設定）"
 msgid "Default ({program})"
 msgstr "既定（{program}）"
 
-#: src/ui/sidebar.rs:500
-msgid "Default ({runner})"
-msgstr "既定（{runner}）"
-
 #: src/ui/windows.rs:791
 #: src/ui/windows.rs:1347
 msgid "Default icon"
@@ -1071,10 +1050,6 @@ msgstr "既定のアイコン"
 #: src/knownapps_schema.rs:184
 msgid "Delete"
 msgstr "Delete"
-
-#: src/ui/dialogs.rs:1185
-msgid "Delete {runner} ({folder}). Games set to it use the default."
-msgstr "{runner}（{folder}）を削除します。これを使うゲームは既定のものを使います。"
 
 #: src/ui/mod.rs:2067
 msgid "Deleting the game's prefix {folder}"
@@ -1126,11 +1101,6 @@ msgstr "↓キー"
 msgid "Download"
 msgstr "ダウンロード"
 
-#: src/ui/dialogs.rs:409
-msgid "Download it and use it for this game"
-msgid_plural "Download it and use it for these games"
-msgstr[0] "ダウンロードしてこのゲームで使う"
-
 #: src/ui/mod.rs:875
 #: src/updates.rs:81
 msgid "Downloading"
@@ -1153,9 +1123,8 @@ msgstr "UWP アプリが使うフレームワークパッケージと .NET ラ�
 msgid "Downloading the framework packages it needs"
 msgstr "必要なフレームワークパッケージをダウンロードしています"
 
-#: src/runtime.rs:444
-msgid "Downloading the wine-{tag} runner ({kind})"
-msgstr "wine-{tag} ランナー（{kind}）をダウンロードしています"
+msgid "Downloading the wine-{tag} runner"
+msgstr "wine-{tag} ランナーをダウンロードしています"
 
 #: src/ui/mod.rs:123
 msgid "Downloading {name}"
@@ -1411,10 +1380,6 @@ msgstr "{name} からのゲーム"
 #: src/ui/network.rs:282
 msgid "Games go into {folder}"
 msgstr "ゲームの保存先：{folder}"
-
-#: src/ui/dialogs.rs:1170
-msgid "Games run on the default runner unless one is chosen for them (a game's Options)."
-msgstr "ゲームごとに選ばない限り（ゲームのオプション）、ゲームは既定のランナーで動作します。"
 
 #: src/ui/game_menu.rs:15
 #: src/ui/windows.rs:1266
@@ -2159,10 +2124,6 @@ msgstr "その名前の場所は見つかりませんでした。"
 #: src/guestsetup.rs:416
 msgid "No screen saver"
 msgstr "スクリーンセーバーなし"
-
-#: src/ui/dialogs.rs:416
-msgid "No thanks"
-msgstr "いいえ、結構です"
 
 #: src/ui/dialogs.rs:807
 msgid "Nobody"
@@ -3006,13 +2967,8 @@ msgstr "インストーラーを実行"
 msgid "Runner"
 msgstr "ランナー"
 
-#: src/ui/sidebar.rs:498
-msgid "Runner:"
-msgstr "ランナー："
-
-#: src/ui/dialogs.rs:1167
-msgid "Runners downloaded by Pogue"
-msgstr "Pogue がダウンロードしたランナー"
+msgid "The runner Pogue downloads and keeps up to date"
+msgstr "Pogue がダウンロードして最新に保つランナー"
 
 #: src/ui/library.rs:250
 msgid "Running"
@@ -3474,10 +3430,6 @@ msgstr "サウンドカード："
 msgid "Space"
 msgstr "Space"
 
-#: src/runtime.rs:72
-msgid "Standard"
-msgstr "標準"
-
 #: src/guestos.rs:129
 msgid "Standard VGA"
 msgstr "標準 VGA"
@@ -3819,10 +3771,6 @@ msgstr "Pogue が各ゲームについて見つけたセーブデータ（スト
 msgid "The search didn't work: {e}"
 msgstr "検索できませんでした：{e}"
 
-#: src/runtime.rs:80
-msgid "The standard runner plus Wine Gecko, for games with web views (WebView, WebView2, ads). About 210 MB more."
-msgstr "標準のランナーに Wine Gecko を加えたもので、Web ビュー（WebView、WebView2、広告）を使うゲーム向けです。約 210 MB 大きくなります。"
-
 #: src/ui/dialogs.rs:944
 #: src/ui/dialogs.rs:947
 msgid "The system's ({language})"
@@ -3884,11 +3832,6 @@ msgstr "相手の Pogue が起動していて、同じネットワーク上に�
 #: src/ui/network.rs:460
 msgid "This Pogue's ID: {id}"
 msgstr "この Pogue の ID：{id}"
-
-#: src/ui/dialogs.rs:405
-msgid "This can be changed later in the game's Options (Runner)."
-msgid_plural "This can be changed later in each game's Options (Runner)."
-msgstr[0] "これは後からゲームのオプション（ランナー）で変更できます。"
 
 #: src/ui/dialogs.rs:1243
 msgid "This computer (its kind, system, graphics drivers, screens and controllers), the settings you changed, and the games set up in Pogue: their names, which version, how often and how long they were played, and how they last ran. Never your name or files: your home folder is sent as ~, and this computer as a code made from its ID, not the ID itself. It shows the developer what to fix and support next."
@@ -4186,11 +4129,6 @@ msgstr "視線追跡を使う"
 msgid "Use game controllers and other input devices directly (HID)"
 msgstr "ゲームコントローラーなどの入力デバイスを直接使う（HID）"
 
-#: src/ui/dialogs.rs:408
-msgid "Use it for this game"
-msgid_plural "Use it for these games"
-msgstr[0] "このゲームで使う"
-
 #: src/manifest.rs:199
 msgid "Use low-level hardware"
 msgstr "低レベルのハードウェアを使う"
@@ -4347,10 +4285,6 @@ msgstr "{name} の承認を待っています"
 msgid "Waiting for {name} to come back"
 msgstr "{name} の再接続を待っています"
 
-#: src/ui/dialogs.rs:393
-msgid "Web views for {title}?"
-msgstr "{title} で Web ビューを使いますか？"
-
 #: src/ui/welcome.rs:77
 msgid "Welcome to Pogue"
 msgstr "Pogue へようこそ"
@@ -4506,10 +4440,6 @@ msgstr "Wine には購入を確認する Microsoft Store がないため、有�
 #: src/wingames.rs:1026
 msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
 msgstr "Wine は DOS のプログラムを DOSBox で実行しますが、DOSBox がインストールされていません：プレイするには DOSBox-X、DOSBox Staging、または DOSBox をインストールしてください"
-
-#: src/runtime.rs:73
-msgid "With web views (Wine Gecko)"
-msgstr "Web ビューあり（Wine Gecko）"
 
 #: src/export.rs:137
 msgid "Working out what to copy"
@@ -5618,13 +5548,11 @@ msgstr "{file} にはゲームが入っていません。"
 msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings), or choose Proton (umu-run)."
 msgstr "{file} は32ビットのプログラムですが、この wine-pogue（{version}）は32ビットのプログラムを実行できません（wine-uwp 11.22-uwp7 以降は実行できます）。wine-pogue を更新する（設定）か、Proton（umu-run）を選んでください。"
 
-#: src/wingames.rs:671
-msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "{file} は DOS のプログラムで、Wine は32ビット側で実行しますが、この wine-pogue（{version}）にはそれがありません（64ビット専用のランナー？）。設定で wine-pogue-runner か wine-pogue-runner-gecko を選んでください。"
+msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{file} は DOS のプログラムで、Wine は32ビット側で実行しますが、この wine-pogue（{version}）にはそれがありません（64ビット専用のランナー？）。wine-pogue-runner-gecko が必要です。設定で更新を確認してください。"
 
-#: src/wingames.rs:674
-msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). Choose wine-pogue-runner or wine-pogue-runner-gecko in Settings."
-msgstr "{file} は Windows 3.x のプログラムで、Wine は32ビット側で実行しますが、この wine-pogue（{version}）にはそれがありません（64ビット専用のランナー？）。設定で wine-pogue-runner か wine-pogue-runner-gecko を選んでください。"
+msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{file} は Windows 3.x のプログラムで、Wine は32ビット側で実行しますが、この wine-pogue（{version}）にはそれがありません（64ビット専用のランナー？）。wine-pogue-runner-gecko が必要です。設定で更新を確認してください。"
 
 #: src/install.rs:441
 msgid "{file} is a framework package: imported, for the apps that need it"
@@ -6038,10 +5966,6 @@ msgstr "{title} のオプションで {exe} の代わりに起動するよう選
 msgid "{repo} has no releases"
 msgstr "{repo} にはリリースがありません"
 
-#: src/ui/sidebar.rs:502
-msgid "{runner} (not downloaded)"
-msgstr "{runner}（未ダウンロード）"
-
 #: src/runtime.rs:432
 #: src/runtime.rs:485
 msgid "{runner} {tag} is installed"
@@ -6102,9 +6026,8 @@ msgstr "{title} が起動しませんでした：{e}。"
 msgid "{title} has no folder in the bundle"
 msgstr "{title} のフォルダーがバンドルにありません"
 
-#: src/play.rs:649
-msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it: download the standard runner in Settings"
-msgstr "{title} は32ビットのゲームのため、64ビット専用のランナーでは実行できません：設定で標準のランナーをダウンロードしてください"
+msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner-gecko: check for updates in Settings."
+msgstr "{title} は32ビットのゲームのため、64ビット専用のランナーでは実行できません。wine-pogue-runner-gecko が必要です。設定で更新を確認してください。"
 
 #: src/bundle.rs:208
 msgid "{title} is a whole Windows installation, which a bundle can't carry yet."
@@ -6190,16 +6113,6 @@ msgstr "{title} はもうここにはセットアップされていません"
 #: src/bundle.rs:542
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"
 msgstr "{title} は Proton（umu-run）で動作していましたが、ここにはインストールされていません：wine-pogue の Wine で動作します"
-
-#: src/ui/dialogs.rs:395
-msgid "{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them."
-msgid_plural "{title} show web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them."
-msgstr[0] "{title} はゲーム内に Web ページ（広告、ニュース、サインインやヘルプのページ）を表示します。標準のランナーでは空白になり、Wine Gecko 付きのランナーでは表示されます。"
-
-#: src/ui/dialogs.rs:400
-msgid "{title} shows web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them. It is a download of its own, about 210 MB more."
-msgid_plural "{title} show web pages inside the game (ads, news, sign-in or help pages). The standard runner leaves them empty; the runner with Wine Gecko shows them. It is a download of its own, about 210 MB more."
-msgstr[0] "{title} はゲーム内に Web ページ（広告、ニュース、サインインやヘルプのページ）を表示します。標準のランナーでは空白になり、Wine Gecko 付きのランナーでは表示されます。こちらは別途ダウンロードが必要で、約 210 MB 大きくなります。"
 
 #: src/run_mode.rs:68
 #: src/run_mode.rs:129

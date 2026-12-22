@@ -7,7 +7,7 @@
 # It holds, each checked against its SHA-256:
 # - Pogue: app/pogue-x86_64 (the latest build) unless the latest release is newer, then the release's;
 # - wine-pogue's runner with Wine Gecko (wine-pogue-runner-gecko-x86_64.tar.xz, the latest release's; the normal runner
-#   plus Wine Gecko, so the other two aren't needed: a game set to them starts on it);
+#   plus Wine Gecko, and the only one Pogue uses);
 # - every file of wine-pogue's downloads.txt (as published) and of uwptool.py's built-in tables: frameworks, CoreCLR,
 #   the Windows 3.x runtimes, the Best of Entertainment Pack, DOSBox-X, OpenH264;
 # - the known games list (knownapps.json) and every picture it names;
@@ -21,7 +21,7 @@
 # - Pogue installs itself (pogue --install-self: ~/.local/share/pogue/bin/pogue, its menu entry and file types; an
 #   install from before 0.5 moves to the new folders first);
 # - the runner is unpacked into ~/.local/share/pogue/runners/gecko (INSTALLED_TAG), as Pogue does (runtime.rs); a normal
-#   or 64-bit-only runner older than it is removed, so games start on the new one (it has everything they have);
+#   or 64-bit-only runner from Pogue 0.8 or older is removed (every game runs on this one);
 # - the known games list and pictures go into Pogue's cache (~/.cache/pogue/knownapps.json, known-art/<sha256>.png);
 # - the CJK font into ~/.local/share/pogue/fonts, where Pogue downloads it to (unless one is there);
 # - downloads.txt into ~/.cache/wine-pogue, the Windows 3.x runtimes and DOSBox-X into Wine's download cache
@@ -320,21 +320,22 @@ for d in "$P"/runners/normal "$P"/runners/gecko "$P"/runners/64only; do
     fi
 done
 [ -z "$refuse" ] || { printf '%s' "$refuse" >&2; die "not installing older versions: make a new offline installer (scripts/make-offline.sh)"; }
-# the runners this one replaces: the gecko one unless it is this version, and the others older than it
+# the runners this one replaces: the gecko one unless it is this version, and the types older Pogues installed (none is
+# newer, checked above)
 R="$P/runners/gecko"
 runner_ok() { [ -x "$R/bin/wine" ] && [ "$(cat "$R/INSTALLED_TAG" 2>/dev/null)" = "$WINE_TAG" ]; }
 replace=()
 runner_ok || replace+=("$R")
 for d in "$P"/runners/normal "$P"/runners/64only; do
     have="$(cat "$d/INSTALLED_TAG" 2>/dev/null || true)"
-    if [ -n "$have" ] && newer "$(wine_key "$WINE_TAG")" "$(wine_key "$have")"; then replace+=("$d"); fi
+    if [ -n "$have" ]; then replace+=("$d"); fi
 done
 for d in "${replace[@]}"; do
     if pgrep -f "$d/" >/dev/null 2>&1; then die "a game is running on wine-pogue's $(basename "$d") runner: close it, then run this again"; fi
 done
 if [ "$CHECK" = 1 ]; then
     if runner_ok; then echo "  the gecko runner $WINE_TAG is installed"; else echo "  would install the gecko runner $WINE_TAG"; fi
-    for d in "${replace[@]}"; do [ "$d" = "$R" ] || echo "  would remove the older $(basename "$d") runner, $(cat "$d/INSTALLED_TAG")"; done
+    for d in "${replace[@]}"; do [ "$d" = "$R" ] || echo "  would remove the $(basename "$d") runner, $(cat "$d/INSTALLED_TAG")"; done
     echo "  would install Pogue $POGUE_VERSION and put the frameworks, runtimes and known games where Pogue keeps them"
     exit 0
 fi
@@ -381,7 +382,7 @@ else
 fi
 for d in "${replace[@]}"; do
     [ "$d" = "$R" ] && continue
-    echo "  removing the older $(basename "$d") runner, $(cat "$d/INSTALLED_TAG") (games start on the new one)"
+    echo "  removing the $(basename "$d") runner, $(cat "$d/INSTALLED_TAG") (games start on the gecko runner)"
     rm -rf "${d:?}"
 done
 
