@@ -1,7 +1,7 @@
 #!/bin/bash
 # Starts this game: a standalone copy made by Pogue's "Export as standalone". Everything it needs is in this folder
-# (Wine in wine-pogue/, the game, its saves and settings in prefix/), so the folder can be moved or copied to another
-# computer as it is. Options are in game.conf next to this script.
+# (Wine in wine-pogue/, the game, its saves and settings in prefix/), so the folder can be moved or copied as it is to
+# another computer of the same kind (x86-64 or ARM64, as the Wine in it is). Options are in game.conf next to this script.
 #
 # Usage: ./start.sh [FILE|LINK]      start the game; a file or link given is opened in it (as a file type or link does)
 #        ./start.sh --kill           stop the game and everything Wine runs for it
