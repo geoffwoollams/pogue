@@ -6410,10 +6410,6 @@ msgstr "现在可以添加 Android 游戏了"
 msgid "Android games can't run: {e}"
 msgstr "无法运行 Android 游戏：{e}"
 
-#: src/android.rs:558
-msgid "Android games need a Wayland desktop, and this one is X11. Choose a Wayland session when you log in to play them."
-msgstr "Android 游戏需要 Wayland 桌面，而当前桌面是 X11。要玩这些游戏，请在登录时选择 Wayland 会话。"
-
 #: src/android.rs:567
 msgid "Android games need {list}, which this computer doesn't have."
 msgstr "Android 游戏需要 {list}，但这台电脑上没有。"
@@ -6488,8 +6484,8 @@ msgid "One more step for Android games"
 msgstr "Android 游戏还差一步"
 
 #: src/android.rs:950
-msgid "Pogue couldn't reach the Wayland desktop to show it on"
-msgstr "Pogue 无法连接到用来显示游戏的 Wayland 桌面"
+msgid "Pogue couldn't reach the desktop to show it on"
+msgstr "Pogue 无法连接到用来显示游戏的桌面"
 
 #: src/android.rs:742
 msgid "Pogue is adding, removing or updating Android games: wait until that is done"

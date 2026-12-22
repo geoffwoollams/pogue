@@ -406,6 +406,8 @@ pub struct Check {
     pub setup: Vec<String>,
     translator: String,
     images: bool,
+    /// Where games would show: `wayland` or `x11`. A runtime from before it knew X11 only says where Wayland is.
+    display: Option<String>,
     wayland: Option<String>,
 }
 
@@ -417,14 +419,8 @@ pub fn check() -> Result<Check, String> {
     serde_json::from_slice(&out.stdout).map_err(|e| format!("waydroid-pogue check: {e}")) // not translated: a program's name and the error
 }
 
-/// Why Android games can't run on this desktop, if they can't.
+/// Why Android games can't run on this computer, if they can't.
 pub fn unsupported() -> Option<String> {
-    // the library itself runs under XWayland, its Wayland display put aside (main.rs)
-    let wayland = ["UWP_GUI_SAVED_WAYLAND_DISPLAY", "WAYLAND_DISPLAY"].iter().any(|v| std::env::var_os(v).is_some_and(|d| !d.is_empty()))
-        || std::env::var_os("XDG_RUNTIME_DIR").is_some_and(|d| Path::new(&d).join("wayland-0").exists());
-    if !wayland {
-        return Some(t!("Android games need a Wayland desktop, and this one is X11. Choose a Wayland session when you log in to play them.").to_string());
-    }
     let missing = crate::deps::android();
     if missing.is_empty() {
         return None;
@@ -829,8 +825,8 @@ pub fn run(g: &Game) -> play::Outcome {
         Ok(c) if !c.setup.is_empty() => {
             return session.failed(1, t!("this computer has to be set up for Android games first: open Pogue and start it from there").into(), None);
         }
-        Ok(c) if c.wayland.is_none() => {
-            return session.failed(1, t!("Pogue couldn't reach the Wayland desktop to show it on").into(), None);
+        Ok(c) if c.display.is_none() && c.wayland.is_none() => {
+            return session.failed(1, t!("Pogue couldn't reach the desktop to show it on").into(), None);
         }
         Ok(_) => {}
         Err(e) => return session.failed(1, e, None),
