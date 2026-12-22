@@ -763,6 +763,9 @@ fn job_in_terminal(mut jobs: jobs::Jobs) -> i32 {
             shown = j.lines.len();
         }
         if let Some((_, r)) = finished.into_iter().next() {
+            for w in jobs.list.first().map(|j| j.warnings.as_slice()).unwrap_or_default() {
+                eprintln!("{w}");
+            }
             return match r {
                 Ok(m) => { println!("{m}"); 0 }
                 Err(e) => { eprintln!("error: {e}"); 1 }

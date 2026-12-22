@@ -6741,14 +6741,6 @@ msgstr "Загрузка ({size})"
 msgid "Everything it needs is on this computer already: there's nothing to download."
 msgstr "Всё необходимое уже есть на этом компьютере: скачивать ничего не нужно."
 
-#: src/ui/android.rs:157
-msgid "For games that show web pages, such as news, help or signing in. Most don't need it, and you can add it later in a game's Options."
-msgstr "Для игр, которые показывают веб-страницы: новости, справку или вход в учётную запись. Большинству это не нужно, и добавить это можно позже в параметрах игры."
-
-#: src/ui/android.rs:245
-msgid "For games that show web pages, such as news, help or signing in: a download of about {size}, for every Android game"
-msgstr "Для игр, которые показывают веб-страницы (новости, справку или вход в учётную запись): загрузка около {size}, сразу для всех игр Android"
-
 #: src/ui/android.rs:163
 msgid "Getting ready for Android games"
 msgstr "Подготовка к играм для Android"
@@ -6958,3 +6950,31 @@ msgstr "Запускать в окне, а не на весь экран. В п�
 #: src/android.rs:477
 msgid "Looking for Android games installed before"
 msgstr "Поиск ранее установленных игр для Android"
+
+#: src/ui/android.rs:157
+msgid "Web pages too"
+msgstr "И веб-страницы тоже"
+
+#: src/ui/android.rs:159
+msgid "Many games, above all those with ads, close by themselves without it. You can also add it later in a game's Options."
+msgstr "Многие игры, прежде всего с рекламой, без этого сами закрываются. Добавить это можно и позже в параметрах игры."
+
+#: src/ui/android.rs:251
+msgid "Many games, above all those with ads, close by themselves without it: a download of about {size}, for every Android game"
+msgstr "Многие игры, прежде всего с рекламой, без этого сами закрываются: загрузка около {size}, сразу для всех игр Android"
+
+#: src/android.rs:413
+msgid "Web pages couldn't be added: {e}. You can add them later in a game's Options."
+msgstr "Не удалось добавить веб-страницы: {e}. Их можно добавить позже в параметрах игры."
+
+#: src/android.rs:679
+msgid "it crashed because it needs support for web pages: add that in the game's Options, then play it again"
+msgstr "произошёл сбой, потому что игре нужна поддержка веб-страниц: добавьте её в параметрах игры и запустите игру снова"
+
+#: src/android.rs:681
+msgid "it crashed"
+msgstr "произошёл сбой"
+
+#: src/ui/mod.rs:1446
+msgid "{title} stopped: {e}."
+msgstr "Игра {title} остановилась: {e}."

@@ -171,6 +171,11 @@ fn offline_list(webview: bool) -> Option<Vec<Entry>> {
     whole.then_some(list)
 }
 
+/// The same for the first set-up with WebView, when the files left there are all but WebView's: only that is downloaded.
+fn offline_list_but_webview() -> Option<Vec<Entry>> {
+    offline_list(false).filter(|l| entry(l, WEBVIEW).is_ok())
+}
+
 /// The names in the list that games need here.
 fn needed(translator: &str, webview: bool) -> Vec<&'static str> {
     let mut v = vec!["runtime", "system", "vendor"];
@@ -214,6 +219,9 @@ fn about_size(name: &str) -> u64 {
 pub fn download_size(webview: bool) -> u64 {
     if offline_list(webview).is_some() {
         return 0;
+    }
+    if webview && offline_list_but_webview().is_some() {
+        return webview_size();
     }
     needed(translator_guess(), webview).iter().map(|n| about_size(n)).sum()
 }
@@ -346,14 +354,17 @@ pub fn set_up(ctx: &Ctx, webview: bool) -> Result<String, String> {
     }
     // what the offline installer left comes first, except to look for something newer
     let offline = if first || !has_webview() && webview { offline_list(webview) } else { None };
-    let list = match offline {
+    let but_webview = if first && webview && offline.is_none() { offline_list_but_webview() } else { None };
+    let webview_only = but_webview.is_some();
+    let list = match offline.or(but_webview) {
         Some(l) => l,
         None => online_list().map_err(|e| t!("couldn't get the list of downloads: {e}", e))?,
     };
     // the runtime says which translator this processor needs
     let guess = needed(translator_guess(), webview);
+    let here = |e: &Entry| cache().join(&e.sha256).is_file();
     let total = |names: &[&str], have: &Installed| -> u64 {
-        names.iter().filter_map(|n| entry(&list, n).ok()).filter(|e| !have.has(e)).map(|e| about_size(&e.name)).sum::<u64>().max(1)
+        names.iter().filter_map(|n| entry(&list, n).ok()).filter(|e| !have.has(e) && !here(e)).map(|e| about_size(&e.name)).sum::<u64>().max(1)
     };
     let mut have = Installed::load();
     if !binary().is_file() {
@@ -367,7 +378,7 @@ pub fn set_up(ctx: &Ctx, webview: bool) -> Result<String, String> {
     let mut get = |name: &str, all: u64| -> Result<PathBuf, String> {
         let e = entry(&list, name)?;
         ctx.step(t!("Downloading ({size})", size = util::human_size(all)));
-        let size = about_size(name);
+        let size = if here(e) { 0 } else { about_size(name) };
         let f = fetch(ctx, e, &mut |n| ctx.progress(Some(((done + n.min(size)) as f32 / all as f32).min(1.0))))?;
         done += size;
         Ok(f)
@@ -396,7 +407,14 @@ pub fn set_up(ctx: &Ctx, webview: bool) -> Result<String, String> {
         }
     }
     for n in &todo {
-        files.insert(n, get(n, all)?);
+        match get(n, all) {
+            Ok(f) => { files.insert(n, f); }
+            // (no internet, and all the rest is here: games can be played, and it can be added later)
+            Err(e) if webview_only && *n == WEBVIEW && !ctx.cancelled() => {
+                ctx.warning(t!("Web pages couldn't be added: {e}. You can add them later in a game's Options.", e));
+            }
+            Err(e) => return Err(e),
+        }
     }
     if !todo.is_empty() {
         let _lock = lock_waiting(ctx)?;
@@ -646,10 +664,23 @@ fn last_message(stderr: &str) -> String {
     explain(line.trim_start_matches("waydroid-pogue: "))
 }
 
-/// Android's own reasons for not installing a game, in plain words.
+/// The runtime's last words when a game crashed, and when it did for want of WebView.
+const CRASHED: &str = "the game crashed";
+const CRASHED_WEBVIEW: &str = "the game crashed: it needs WebView";
+
+/// Why the game crashed, if this log of its run says it did.
+fn crash(log: &str) -> Option<String> {
+    log.lines().rev().filter_map(|l| l.trim().strip_prefix("waydroid-pogue: ")).find(|l| [CRASHED, CRASHED_WEBVIEW].contains(l)).map(explain)
+}
+
+/// The runtime's and Android's own reasons, in plain words.
 fn explain(e: &str) -> String {
     let has = |s: &str| e.contains(s);
-    if has("INSTALL_FAILED_UPDATE_INCOMPATIBLE") {
+    if e == CRASHED_WEBVIEW {
+        t!("it crashed because it needs support for web pages: add that in the game's Options, then play it again").into()
+    } else if e == CRASHED {
+        t!("it crashed").into()
+    } else if has("INSTALL_FAILED_UPDATE_INCOMPATIBLE") {
         t!("the version installed is signed by somebody else: uninstall it first (its saves go too)").into()
     } else if has("INSTALL_FAILED_VERSION_DOWNGRADE") {
         t!("a newer version is installed: uninstall it first (its saves go too)").into()
@@ -1036,10 +1067,16 @@ pub fn run(g: &Game) -> play::Outcome {
     } else {
         drop_images();
     }
-    // it never got going: say why, in its own words
-    if exit != 0 && !stopped && started.elapsed() < Duration::from_secs(20) {
-        let why = last_message(&std::fs::read_to_string(&log).unwrap_or_default());
-        return session.failed(exit, why, Some(log));
+    if exit != 0 && !stopped {
+        let said = String::from_utf8_lossy(&std::fs::read(&log).unwrap_or_default()).to_string();
+        // it crashed, however long it was played: that time counts
+        if let Some(why) = crash(&said) {
+            return session.finish(exit, false, Some(log), None, Some(why));
+        }
+        // it never got going: say why, in its own words
+        if started.elapsed() < Duration::from_secs(20) {
+            return session.failed(exit, last_message(&said), Some(log));
+        }
     }
     session.finish(if stopped { 0 } else { exit }, stopped, Some(log), None, None)
 }
@@ -1084,6 +1121,9 @@ mod tests {
     #[test]
     fn reasons() {
         assert_eq!(last_message("Android booted\nwaydroid-pogue: starting networking (pasta): no\n"), "starting networking (pasta): no");
+        assert!(crash("waydroid-pogue: Android booted\nwaydroid-pogue: the game crashed: it needs WebView\n").unwrap().contains("web pages"));
+        assert_eq!(crash("waydroid-pogue: the game crashed\nwaydroid-pogue: Android stopped\n").as_deref(), Some("it crashed"));
+        assert_eq!(crash("the game crashed\nwaydroid-pogue: com.a.b did not start"), None);
         assert!(last_message("waydroid-pogue: installing x: install failed: Failure [INSTALL_FAILED_VERSION_DOWNGRADE: y]").contains("newer version"));
     }
 }

@@ -6667,14 +6667,6 @@ msgstr "正在下载（{size}）"
 msgid "Everything it needs is on this computer already: there's nothing to download."
 msgstr "所需的一切已在这台电脑上：无需下载。"
 
-#: src/ui/android.rs:157
-msgid "For games that show web pages, such as news, help or signing in. Most don't need it, and you can add it later in a game's Options."
-msgstr "适用于会显示网页的游戏，例如新闻、帮助或登录页面。大多数游戏不需要，之后也可以在游戏的“选项”中添加。"
-
-#: src/ui/android.rs:245
-msgid "For games that show web pages, such as news, help or signing in: a download of about {size}, for every Android game"
-msgstr "适用于会显示网页的游戏，例如新闻、帮助或登录页面：需下载约 {size}，对所有 Android 游戏生效"
-
 #: src/ui/android.rs:163
 msgid "Getting ready for Android games"
 msgstr "正在为 Android 游戏做准备"
@@ -6876,3 +6868,31 @@ msgstr "以窗口而非全屏方式启动。全屏时，将鼠标移到屏幕顶
 #: src/android.rs:477
 msgid "Looking for Android games installed before"
 msgstr "正在查找之前安装的 Android 游戏"
+
+#: src/ui/android.rs:157
+msgid "Web pages too"
+msgstr "同时支持网页"
+
+#: src/ui/android.rs:159
+msgid "Many games, above all those with ads, close by themselves without it. You can also add it later in a game's Options."
+msgstr "许多游戏，尤其是带广告的游戏，没有它就会自行关闭。之后也可以在游戏的“选项”中添加。"
+
+#: src/ui/android.rs:251
+msgid "Many games, above all those with ads, close by themselves without it: a download of about {size}, for every Android game"
+msgstr "许多游戏，尤其是带广告的游戏，没有它就会自行关闭：需下载约 {size}，对所有 Android 游戏生效"
+
+#: src/android.rs:413
+msgid "Web pages couldn't be added: {e}. You can add them later in a game's Options."
+msgstr "无法添加网页支持：{e}。之后可以在游戏的“选项”中添加。"
+
+#: src/android.rs:679
+msgid "it crashed because it needs support for web pages: add that in the game's Options, then play it again"
+msgstr "游戏崩溃了，因为它需要网页支持：请在游戏的“选项”中添加，然后重新开始游戏"
+
+#: src/android.rs:681
+msgid "it crashed"
+msgstr "游戏崩溃了"
+
+#: src/ui/mod.rs:1446
+msgid "{title} stopped: {e}."
+msgstr "{title} 已停止：{e}。"

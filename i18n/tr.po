@@ -6704,14 +6704,6 @@ msgstr "İndiriliyor ({size})"
 msgid "Everything it needs is on this computer already: there's nothing to download."
 msgstr "Gereken her şey zaten bu bilgisayarda: indirilecek bir şey yok."
 
-#: src/ui/android.rs:157
-msgid "For games that show web pages, such as news, help or signing in. Most don't need it, and you can add it later in a game's Options."
-msgstr "Haberler, yardım veya oturum açma gibi web sayfaları gösteren oyunlar için. Çoğu oyunun buna ihtiyacı yoktur; daha sonra bir oyunun Seçenekler bölümünden ekleyebilirsiniz."
-
-#: src/ui/android.rs:245
-msgid "For games that show web pages, such as news, help or signing in: a download of about {size}, for every Android game"
-msgstr "Haberler, yardım veya oturum açma gibi web sayfaları gösteren oyunlar için: yaklaşık {size} indirilir, tüm Android oyunlarında kullanılır"
-
 #: src/ui/android.rs:163
 msgid "Getting ready for Android games"
 msgstr "Android oyunları için hazırlanıyor"
@@ -6917,3 +6909,31 @@ msgstr "Tam ekran yerine bir pencerede başlat. Tam ekranda, oyunun başlık çu
 #: src/android.rs:477
 msgid "Looking for Android games installed before"
 msgstr "Daha önce yüklenen Android oyunları aranıyor"
+
+#: src/ui/android.rs:157
+msgid "Web pages too"
+msgstr "Web sayfaları da"
+
+#: src/ui/android.rs:159
+msgid "Many games, above all those with ads, close by themselves without it. You can also add it later in a game's Options."
+msgstr "Birçok oyun, özellikle reklamlı olanlar, bu olmadan kendiliğinden kapanır. Bunu daha sonra bir oyunun Seçenekler bölümünden de ekleyebilirsiniz."
+
+#: src/ui/android.rs:251
+msgid "Many games, above all those with ads, close by themselves without it: a download of about {size}, for every Android game"
+msgstr "Birçok oyun, özellikle reklamlı olanlar, bu olmadan kendiliğinden kapanır: yaklaşık {size} indirilir, tüm Android oyunlarında kullanılır"
+
+#: src/android.rs:413
+msgid "Web pages couldn't be added: {e}. You can add them later in a game's Options."
+msgstr "Web sayfaları eklenemedi: {e}. Bunları daha sonra bir oyunun Seçenekler bölümünden ekleyebilirsiniz."
+
+#: src/android.rs:679
+msgid "it crashed because it needs support for web pages: add that in the game's Options, then play it again"
+msgstr "web sayfası desteği gerektirdiği için çöktü: bu desteği oyunun Seçenekler bölümünden ekleyin, sonra yeniden oynayın"
+
+#: src/android.rs:681
+msgid "it crashed"
+msgstr "çöktü"
+
+#: src/ui/mod.rs:1446
+msgid "{title} stopped: {e}."
+msgstr "{title} durdu: {e}."

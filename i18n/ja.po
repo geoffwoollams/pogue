@@ -6667,14 +6667,6 @@ msgstr "ダウンロードしています（{size}）"
 msgid "Everything it needs is on this computer already: there's nothing to download."
 msgstr "必要なものはすべてこのコンピューターにあります。ダウンロードするものはありません。"
 
-#: src/ui/android.rs:157
-msgid "For games that show web pages, such as news, help or signing in. Most don't need it, and you can add it later in a game's Options."
-msgstr "ニュース、ヘルプ、サインインなどの Web ページを表示するゲーム向けです。ほとんどのゲームには不要で、後からゲームのオプションで追加できます。"
-
-#: src/ui/android.rs:245
-msgid "For games that show web pages, such as news, help or signing in: a download of about {size}, for every Android game"
-msgstr "ニュース、ヘルプ、サインインなどの Web ページを表示するゲーム向け：約 {size} のダウンロードで、すべての Android ゲームに使われます"
-
 #: src/ui/android.rs:163
 msgid "Getting ready for Android games"
 msgstr "Android ゲームの準備をしています"
@@ -6876,3 +6868,31 @@ msgstr "全画面ではなくウィンドウで起動します。全画面では
 #: src/android.rs:477
 msgid "Looking for Android games installed before"
 msgstr "以前にインストールした Android ゲームを探しています"
+
+#: src/ui/android.rs:157
+msgid "Web pages too"
+msgstr "Web ページも"
+
+#: src/ui/android.rs:159
+msgid "Many games, above all those with ads, close by themselves without it. You can also add it later in a game's Options."
+msgstr "多くのゲーム、特に広告のあるゲームは、これがないと勝手に終了します。後からゲームのオプションで追加することもできます。"
+
+#: src/ui/android.rs:251
+msgid "Many games, above all those with ads, close by themselves without it: a download of about {size}, for every Android game"
+msgstr "多くのゲーム、特に広告のあるゲームは、これがないと勝手に終了します：約 {size} のダウンロードで、すべての Android ゲームに使われます"
+
+#: src/android.rs:413
+msgid "Web pages couldn't be added: {e}. You can add them later in a game's Options."
+msgstr "Web ページのサポートを追加できませんでした：{e}。後からゲームのオプションで追加できます。"
+
+#: src/android.rs:679
+msgid "it crashed because it needs support for web pages: add that in the game's Options, then play it again"
+msgstr "Web ページのサポートが必要なため、クラッシュしました。ゲームのオプションで追加してから、もう一度プレイしてください"
+
+#: src/android.rs:681
+msgid "it crashed"
+msgstr "クラッシュしました"
+
+#: src/ui/mod.rs:1446
+msgid "{title} stopped: {e}."
+msgstr "{title} が停止しました：{e}。"

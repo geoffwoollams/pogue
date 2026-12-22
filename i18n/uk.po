@@ -6741,14 +6741,6 @@ msgstr "Завантажуємо ({size})"
 msgid "Everything it needs is on this computer already: there's nothing to download."
 msgstr "Усе потрібне вже є на цьому комп'ютері: завантажувати нічого не треба."
 
-#: src/ui/android.rs:157
-msgid "For games that show web pages, such as news, help or signing in. Most don't need it, and you can add it later in a game's Options."
-msgstr "Для ігор, які показують вебсторінки: новини, довідку чи вхід в обліковий запис. Більшості це не потрібно, і додати це можна пізніше в параметрах гри."
-
-#: src/ui/android.rs:245
-msgid "For games that show web pages, such as news, help or signing in: a download of about {size}, for every Android game"
-msgstr "Для ігор, які показують вебсторінки (новини, довідку чи вхід в обліковий запис): завантаження близько {size}, одразу для всіх ігор Android"
-
 #: src/ui/android.rs:163
 msgid "Getting ready for Android games"
 msgstr "Готуємося до ігор для Android"
@@ -6958,3 +6950,31 @@ msgstr "Запускати у вікні, а не на весь екран. У �
 #: src/android.rs:477
 msgid "Looking for Android games installed before"
 msgstr "Шукаємо раніше встановлені ігри для Android"
+
+#: src/ui/android.rs:157
+msgid "Web pages too"
+msgstr "І вебсторінки теж"
+
+#: src/ui/android.rs:159
+msgid "Many games, above all those with ads, close by themselves without it. You can also add it later in a game's Options."
+msgstr "Багато ігор, насамперед з рекламою, без цього самі закриваються. Додати це можна й пізніше в параметрах гри."
+
+#: src/ui/android.rs:251
+msgid "Many games, above all those with ads, close by themselves without it: a download of about {size}, for every Android game"
+msgstr "Багато ігор, насамперед з рекламою, без цього самі закриваються: завантаження близько {size}, одразу для всіх ігор Android"
+
+#: src/android.rs:413
+msgid "Web pages couldn't be added: {e}. You can add them later in a game's Options."
+msgstr "Не вдалося додати вебсторінки: {e}. Їх можна додати пізніше в параметрах гри."
+
+#: src/android.rs:679
+msgid "it crashed because it needs support for web pages: add that in the game's Options, then play it again"
+msgstr "стався збій, бо грі потрібна підтримка вебсторінок: додайте її в параметрах гри й запустіть гру знову"
+
+#: src/android.rs:681
+msgid "it crashed"
+msgstr "стався збій"
+
+#: src/ui/mod.rs:1446
+msgid "{title} stopped: {e}."
+msgstr "Гра {title} зупинилася: {e}."

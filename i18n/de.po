@@ -6704,14 +6704,6 @@ msgstr "Wird heruntergeladen ({size})"
 msgid "Everything it needs is on this computer already: there's nothing to download."
 msgstr "Alles Nötige ist schon auf diesem Computer: Es muss nichts heruntergeladen werden."
 
-#: src/ui/android.rs:157
-msgid "For games that show web pages, such as news, help or signing in. Most don't need it, and you can add it later in a game's Options."
-msgstr "Für Spiele, die Webseiten anzeigen, etwa Neuigkeiten, Hilfe oder eine Anmeldung. Die meisten brauchen das nicht, und Sie können es später in den Optionen eines Spiels hinzufügen."
-
-#: src/ui/android.rs:245
-msgid "For games that show web pages, such as news, help or signing in: a download of about {size}, for every Android game"
-msgstr "Für Spiele, die Webseiten anzeigen, etwa Neuigkeiten, Hilfe oder eine Anmeldung: ein Download von etwa {size}, für alle Android-Spiele"
-
 #: src/ui/android.rs:163
 msgid "Getting ready for Android games"
 msgstr "Android-Spiele werden vorbereitet"
@@ -6917,3 +6909,31 @@ msgstr "In einem Fenster statt im Vollbild starten. Im Vollbild erscheint die Ti
 #: src/android.rs:477
 msgid "Looking for Android games installed before"
 msgstr "Es wird nach früher installierten Android-Spielen gesucht"
+
+#: src/ui/android.rs:157
+msgid "Web pages too"
+msgstr "Auch Webseiten"
+
+#: src/ui/android.rs:159
+msgid "Many games, above all those with ads, close by themselves without it. You can also add it later in a game's Options."
+msgstr "Viele Spiele, vor allem solche mit Werbung, schließen sich ohne sie von selbst. Sie können sie auch später in den Optionen eines Spiels hinzufügen."
+
+#: src/ui/android.rs:251
+msgid "Many games, above all those with ads, close by themselves without it: a download of about {size}, for every Android game"
+msgstr "Viele Spiele, vor allem solche mit Werbung, schließen sich ohne sie von selbst: ein Download von etwa {size}, für alle Android-Spiele"
+
+#: src/android.rs:413
+msgid "Web pages couldn't be added: {e}. You can add them later in a game's Options."
+msgstr "Webseiten konnten nicht hinzugefügt werden: {e}. Sie können sie später in den Optionen eines Spiels hinzufügen."
+
+#: src/android.rs:679
+msgid "it crashed because it needs support for web pages: add that in the game's Options, then play it again"
+msgstr "es ist abgestürzt, weil es Unterstützung für Webseiten braucht: Fügen Sie diese in den Optionen des Spiels hinzu und spielen Sie es dann erneut"
+
+#: src/android.rs:681
+msgid "it crashed"
+msgstr "es ist abgestürzt"
+
+#: src/ui/mod.rs:1446
+msgid "{title} stopped: {e}."
+msgstr "{title} wurde beendet: {e}."

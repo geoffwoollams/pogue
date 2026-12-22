@@ -20,7 +20,8 @@ case "$1" in
   apps) [ "$2" = --refresh ] && touch "$H/apps.json"; s=; printf '['; for g in "$H"/games/*; do [ -f "$g" ] || continue; printf '%s' "$s"; game "$(basename "$g")"; s=,; done; echo ']' ;;
   uninstall) rm "$H/games/$2" ;;
   launch) case "$2" in *broken*) echo "waydroid-pogue: it went wrong" >&2; exit 1;; esac
-          touch "$H/running"; while [ -f "$H/running" ]; do sleep 0.05; done ;;
+          touch "$H/running"; case "$2" in *crash*) sleep "$(cat "$H/crash-after" 2>/dev/null || echo 1)"
+          echo "waydroid-pogue: the game crashed$(cat "$H/crash-why" 2>/dev/null)" >&2; rm -f "$H/running"; exit 1;; esac; while [ -f "$H/running" ]; do sleep 0.05; done ;;
   stop) rm -f "$H/running" ;;
 esac
 "#;
@@ -251,6 +252,42 @@ fn downloads_carry_on_and_update() {
     assert!(seen.lock().unwrap().contains(&"webview 0".to_string()) && !seen.lock().unwrap().iter().any(|r| r.starts_with("houdini")));
 }
 
+/// A crash is told whenever it comes, with what helps, and the time played counts; other endings aren't one.
+#[test]
+fn crashes_are_explained() {
+    let h = Home::new("crash", "");
+    assert!(h.setup(&[]).status.success());
+    let home = h.data("waydroid-pogue");
+    std::fs::create_dir_all(home.join("games")).unwrap();
+    let games = ["crash", "crash.webview"].map(|g| format!("com.test.{g}"));
+    for g in &games {
+        std::fs::write(home.join("games").join(g), "Crash").unwrap();
+    }
+    let record = |g: &str| -> serde_json::Value {
+        serde_json::from_slice(&std::fs::read(h.data(&format!("pogue/play/android:{g}.json"))).unwrap()).unwrap()
+    };
+    let play = |g: &str| h.pogue(&["--run", &format!("android:{g}"), "--from-gui"]).stderr(Stdio::null()).spawn().unwrap();
+    std::fs::write(home.join("crash-why"), ": it needs WebView").unwrap();
+    assert!(!play(&games[1]).wait().unwrap().success());
+    let r = record(&games[1]);
+    assert!(r["last_error"].as_str().unwrap().contains("add that in the game's Options"), "{r}");
+    // later than the 20 seconds a game has to get going
+    std::fs::remove_file(home.join("crash-why")).unwrap();
+    std::fs::write(home.join("crash-after"), "21").unwrap();
+    assert!(!play(&games[0]).wait().unwrap().success());
+    let r = record(&games[0]);
+    assert!(r["last_error"] == "it crashed" && r["seconds"].as_u64().unwrap() >= 20 && r["last_good"].is_null(), "{r}");
+    // stopped by the player: no crash to tell of, even if the game falls over then
+    std::fs::write(home.join("crash-after"), "3").unwrap();
+    let mut game = play(&games[0]);
+    let running = home.join("running");
+    h.wait("the game to start", || running.exists());
+    run(&mut h.pogue(&["--stop", &format!("android:{}", games[0])]));
+    game.wait().unwrap();
+    let r = record(&games[0]);
+    assert!(r["last_error"].is_null() && r["last_stopped"] == true, "{r}");
+}
+
 /// A new runtime doesn't start with old images: an update that fails, however late, leaves all of the old version.
 #[test]
 fn an_update_is_all_or_nothing() {
@@ -311,6 +348,25 @@ fn the_offline_installers_files_need_no_internet() {
     let o = h.setup(&[]);
     assert!(o.status.success(), "{}", text(&o));
     // WebView is still there to add later
+    let whole = h;
+    let h = Home::new("offline-most", "");
+    let cache = h.0.join(".cache/pogue/android");
+    std::fs::create_dir_all(&cache).unwrap();
+    let list = std::fs::read_to_string(h.srv().join("list")).unwrap();
+    std::fs::write(cache.join("downloads_waydroid.txt"), list.replace(&h.srv().display().to_string(), "/nowhere")).unwrap();
+    for n in ["runtime", "system", "vendor", "ndk", "houdini", "icu70-arm"] {
+        let f = h.srv().join(n);
+        std::fs::rename(&f, cache.join(sha256(&f))).unwrap();
+    }
+    std::fs::rename(h.srv().join("list"), h.srv().join("later")).unwrap();
+    // all but WebView left there, and no internet: set up without it, and said
+    let o = h.setup(&["webview"]);
+    assert!(o.status.success() && text(&o).contains("Web pages couldn't be added"), "{}", text(&o));
+    assert!(!h.data("waydroid-pogue/addons/webview").exists());
+    // with internet again, it is added
+    std::fs::rename(h.srv().join("later"), h.srv().join("list")).unwrap();
+    assert!(h.setup(&["webview"]).status.success() && h.data("waydroid-pogue/addons/webview").is_dir());
+    let h = whole;
     let o = h.setup(&["webview"]);
     assert!(o.status.success(), "{}", text(&o));
 }

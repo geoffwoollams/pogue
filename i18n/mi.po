@@ -6704,14 +6704,6 @@ msgstr "E tikiake ana ({size})"
 msgid "Everything it needs is on this computer already: there's nothing to download."
 msgstr "Kei tēnei rorohiko kē ngā mea katoa e hiahiatia ana: kāore he mea hei tikiake."
 
-#: src/ui/android.rs:157
-msgid "For games that show web pages, such as news, help or signing in. Most don't need it, and you can add it later in a game's Options."
-msgstr "Mō ngā kēmu e whakaatu ana i ngā whārangi tukutuku, pērā i te pitopito kōrero, te āwhina, te takiuru rānei. Kāore te nuinga e hiahia ana ki tēnei, ā, ka taea te tāpiri ā muri ake i ngā Kōwhiringa o tētahi kēmu."
-
-#: src/ui/android.rs:245
-msgid "For games that show web pages, such as news, help or signing in: a download of about {size}, for every Android game"
-msgstr "Mō ngā kēmu e whakaatu ana i ngā whārangi tukutuku, pērā i te pitopito kōrero, te āwhina, te takiuru rānei: he tikiakenga e tata ana ki te {size}, mō ngā kēmu Android katoa"
-
 #: src/ui/android.rs:163
 msgid "Getting ready for Android games"
 msgstr "E whakarite ana mō ngā kēmu Android"
@@ -6917,3 +6909,31 @@ msgstr "Ka tīmata ki tētahi matapihi, kaua ki te mata katoa. I te mata katoa, 
 #: src/android.rs:477
 msgid "Looking for Android games installed before"
 msgstr "E rapu ana i ngā kēmu Android i tāutahia i mua"
+
+#: src/ui/android.rs:157
+msgid "Web pages too"
+msgstr "Me ngā whārangi tukutuku hoki"
+
+#: src/ui/android.rs:159
+msgid "Many games, above all those with ads, close by themselves without it. You can also add it later in a game's Options."
+msgstr "He maha ngā kēmu ka kati noa iho ki te kore tēnei, inarā ngā kēmu he pānui whakatairanga kei roto. Ka taea hoki te tāpiri ā muri ake i ngā Kōwhiringa o tētahi kēmu."
+
+#: src/ui/android.rs:251
+msgid "Many games, above all those with ads, close by themselves without it: a download of about {size}, for every Android game"
+msgstr "He maha ngā kēmu ka kati noa iho ki te kore tēnei, inarā ngā kēmu he pānui whakatairanga kei roto: he tikiakenga e tata ana ki te {size}, mō ngā kēmu Android katoa"
+
+#: src/android.rs:413
+msgid "Web pages couldn't be added: {e}. You can add them later in a game's Options."
+msgstr "Kāore i taea te tāpiri i ngā whārangi tukutuku: {e}. Ka taea te tāpiri ā muri ake i ngā Kōwhiringa o tētahi kēmu."
+
+#: src/android.rs:679
+msgid "it crashed because it needs support for web pages: add that in the game's Options, then play it again"
+msgstr "i hinga te kēmu nā te mea e hiahiatia ana te tautoko whārangi tukutuku: tāpirihia tēnei i ngā Kōwhiringa o te kēmu, ka tākaro anō ai"
+
+#: src/android.rs:681
+msgid "it crashed"
+msgstr "i hinga te kēmu"
+
+#: src/ui/mod.rs:1446
+msgid "{title} stopped: {e}."
+msgstr "Kua mutu a {title}: {e}."

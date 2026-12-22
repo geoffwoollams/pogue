@@ -1442,7 +1442,9 @@ impl Gui {
                 actions.push((t!("View backtrace").to_string(), BannerAction::OpenCrash(c.clone())));
             }
             let mut text = if r.last_crash.is_some() { t!("{title} crashed.", title) }
-                           else if let Some(e) = &r.last_error { t!("{title} didn't start: {e}.", title, e) }
+                           else if let Some(e) = r.last_error.as_ref().filter(|_| r.last_seconds > 0 && crate::others::source_of(key) == Some(crate::others::Source::Android)) {
+                               t!("{title} stopped: {e}.", title, e)
+                           } else if let Some(e) = &r.last_error { t!("{title} didn't start: {e}.", title, e) }
                            else { t!("{title} stopped with exit status {status}.", title, status = r.last_exit.unwrap_or(-1)) };
             // any failed run with a log can be reported, not only one that left a backtrace: sent at once if
             // Settings says so, otherwise offered

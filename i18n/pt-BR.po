@@ -6704,14 +6704,6 @@ msgstr "Baixando ({size})"
 msgid "Everything it needs is on this computer already: there's nothing to download."
 msgstr "Tudo o que é necessário já está neste computador: não há nada para baixar."
 
-#: src/ui/android.rs:157
-msgid "For games that show web pages, such as news, help or signing in. Most don't need it, and you can add it later in a game's Options."
-msgstr "Para jogos que mostram páginas da web, como notícias, ajuda ou login. A maioria não precisa, e você pode adicionar isso depois nas Opções de um jogo."
-
-#: src/ui/android.rs:245
-msgid "For games that show web pages, such as news, help or signing in: a download of about {size}, for every Android game"
-msgstr "Para jogos que mostram páginas da web, como notícias, ajuda ou login: um download de cerca de {size}, para todos os jogos Android"
-
 #: src/ui/android.rs:163
 msgid "Getting ready for Android games"
 msgstr "Preparando os jogos Android"
@@ -6917,3 +6909,31 @@ msgstr "Iniciar em uma janela em vez de tela cheia. Em tela cheia, leve o mouse 
 #: src/android.rs:477
 msgid "Looking for Android games installed before"
 msgstr "Procurando jogos Android instalados antes"
+
+#: src/ui/android.rs:157
+msgid "Web pages too"
+msgstr "Páginas da web também"
+
+#: src/ui/android.rs:159
+msgid "Many games, above all those with ads, close by themselves without it. You can also add it later in a game's Options."
+msgstr "Muitos jogos, principalmente os que têm anúncios, fecham sozinhos sem isso. Você também pode adicionar depois nas Opções de um jogo."
+
+#: src/ui/android.rs:251
+msgid "Many games, above all those with ads, close by themselves without it: a download of about {size}, for every Android game"
+msgstr "Muitos jogos, principalmente os que têm anúncios, fecham sozinhos sem isso: um download de cerca de {size}, para todos os jogos Android"
+
+#: src/android.rs:413
+msgid "Web pages couldn't be added: {e}. You can add them later in a game's Options."
+msgstr "Não foi possível adicionar as páginas da web: {e}. Você pode adicioná-las depois nas Opções de um jogo."
+
+#: src/android.rs:679
+msgid "it crashed because it needs support for web pages: add that in the game's Options, then play it again"
+msgstr "ele travou porque precisa de suporte a páginas da web: adicione-o nas Opções do jogo e jogue de novo"
+
+#: src/android.rs:681
+msgid "it crashed"
+msgstr "ele travou"
+
+#: src/ui/mod.rs:1446
+msgid "{title} stopped: {e}."
+msgstr "{title} parou: {e}."

@@ -6704,14 +6704,6 @@ msgstr "Haulin' in ({size})"
 msgid "Everything it needs is on this computer already: there's nothing to download."
 msgstr "All it needs be on this computer already: there be nothin' to haul in."
 
-#: src/ui/android.rs:157
-msgid "For games that show web pages, such as news, help or signing in. Most don't need it, and you can add it later in a game's Options."
-msgstr "Fer games that show web pages, such as news, help or signin' in. Most don't need it, and ye can add it later in a game's Options."
-
-#: src/ui/android.rs:245
-msgid "For games that show web pages, such as news, help or signing in: a download of about {size}, for every Android game"
-msgstr "Fer games that show web pages, such as news, help or signin' in: a haul of about {size}, fer every Android game"
-
 #: src/ui/android.rs:163
 msgid "Getting ready for Android games"
 msgstr "Makin' ready fer Android games"
@@ -6917,3 +6909,31 @@ msgstr "Set sail in a window instead of full screen. In full screen, steer the m
 #: src/android.rs:477
 msgid "Looking for Android games installed before"
 msgstr "Lookin' fer Android games brought aboard before"
+
+#: src/ui/android.rs:157
+msgid "Web pages too"
+msgstr "Web pages too"
+
+#: src/ui/android.rs:159
+msgid "Many games, above all those with ads, close by themselves without it. You can also add it later in a game's Options."
+msgstr "Many games, above all them with ads, abandon ship without it. Ye can also add it later in a game's Options."
+
+#: src/ui/android.rs:251
+msgid "Many games, above all those with ads, close by themselves without it: a download of about {size}, for every Android game"
+msgstr "Many games, above all them with ads, abandon ship without it: a haul of about {size}, fer every Android game"
+
+#: src/android.rs:413
+msgid "Web pages couldn't be added: {e}. You can add them later in a game's Options."
+msgstr "Web pages couldn't be brought aboard: {e}. Ye can add 'em later in a game's Options."
+
+#: src/android.rs:679
+msgid "it crashed because it needs support for web pages: add that in the game's Options, then play it again"
+msgstr "it be sunk, fer it needs support fer web pages: add that in the game's Options, then play it again"
+
+#: src/android.rs:681
+msgid "it crashed"
+msgstr "it be sunk"
+
+#: src/ui/mod.rs:1446
+msgid "{title} stopped: {e}."
+msgstr "{title} stopped dead in the water: {e}."

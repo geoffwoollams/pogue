@@ -50,7 +50,7 @@ impl Gui {
             f.extend(files);
             return;
         }
-        self.ask(Dialog::AndroidFirst { files, webview: false, sizes: [android::download_size(false), android::download_size(true)] });
+        self.ask(Dialog::AndroidFirst { files, webview: true, sizes: [android::download_size(false), android::download_size(true)] });
     }
 
     /// What was asked for, now that nothing is in its way: the games installed, or the one to play started.
@@ -153,8 +153,10 @@ impl Gui {
                                       disk = util::human_size(if *webview { 1_800_000_000 } else { 1_400_000_000 }))).bold());
         }
         ui.add_space(4.0);
-        super::check(ui, webview, t!("Web pages too (about {size} more)", size = util::human_size(android::webview_size())));
-        ui.dim(t!("For games that show web pages, such as news, help or signing in. Most don't need it, and you can add it later in a game's Options."));
+        let more = sizes[1].saturating_sub(sizes[0]);
+        let label = if more == 0 { t!("Web pages too").to_string() } else { t!("Web pages too (about {size} more)", size = util::human_size(more)) };
+        super::check(ui, webview, label);
+        ui.dim(t!("Many games, above all those with ads, close by themselves without it. You can also add it later in a game's Options."));
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             let yes = if size == 0 { t!("Set it up and install") } else { t!("Download and install") };
@@ -246,7 +248,7 @@ impl Gui {
         if !webview {
             let size = util::human_size(android::webview_size());
             if ui.add_enabled(self.android.job.is_none(), egui::Button::new(t!("Add support for web pages…")))
-                .on_hover_text(t!("For games that show web pages, such as news, help or signing in: a download of about {size}, for every Android game", size)).clicked() {
+                .on_hover_text(t!("Many games, above all those with ads, close by themselves without it: a download of about {size}, for every Android game", size)).clicked() {
                 self.android_set_up(t!("Adding web pages to Android games").into(), true);
             }
         }
