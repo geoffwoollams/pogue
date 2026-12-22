@@ -68,6 +68,8 @@ pub(super) struct Ready {
     small: bool,
     /// The furthest the whole got: it never goes back (a step whose progress isn't known counts as nothing).
     furthest: f32,
+    /// How far the modern games' downloads were last said to be: each file's start says nothing.
+    modern: Option<f32>,
     done_at: Option<f64>,
     setup: Option<usize>,
     xbox360: Option<usize>,
@@ -164,17 +166,25 @@ impl Gui {
             },
             None => Now::Waiting,
         };
+        let mut modern = part(setup::Part::Modern);
+        if let Now::Busy(far, _) = &mut modern {
+            *far = far.or(self.ready.modern);
+        }
         let windows = of(self.job(self.runtime_job.as_ref().map(|(id, _)| *id)), self.rt.installed());
-        vec![
+        let all = vec![
             (Kind::Windows, windows),
             (Kind::Retro, part(setup::Part::Retro)),
-            (Kind::Modern, part(setup::Part::Modern)),
+            (Kind::Modern, modern.clone()),
             (Kind::Xbox360, of(self.job(self.ready.xbox360), xbox360::installed())),
             (Kind::Android, match no_android {
                 Some(why) if !android::installed() => Now::Never(why),
                 _ => of(self.job(self.ready.android), android::installed()),
             }),
-        ]
+        ];
+        if let Now::Busy(far, _) = modern {
+            self.ready.modern = far;
+        }
+        all
     }
 
     pub(super) fn ready_shows(&self) -> bool {
@@ -339,9 +349,15 @@ fn tile(ui: &mut egui::Ui, kind: Kind, now: &Now, width: f32, text: Color32) -> 
         p.line(vec![b + egui::vec2(-4.0, 0.0), b + egui::vec2(-1.0, 3.2), b + egui::vec2(4.2, -3.2)], Stroke::new(2.0, dark));
     }
     let line = |y: f32, s: &str, size: f32, color: Color32, family: egui::FontFamily| {
-        let mut job = egui::text::LayoutJob::simple_singleline(s.to_string(), egui::FontId::new(size, family), color);
-        job.wrap = egui::text::TextWrapping::truncate_at_width(width - 8.0);
-        let g = ui.fonts(|f| f.layout_job(job));
+        let room = width - 8.0;
+        let fit = |size: f32| {
+            let mut job = egui::text::LayoutJob::simple_singleline(s.to_string(), egui::FontId::new(size, family.clone()), color);
+            job.wrap = egui::text::TextWrapping::truncate_at_width(room);
+            ui.fonts(|f| f.layout_job(job))
+        };
+        // a long name in some languages: smaller first, cut only if that isn't enough
+        let whole = ui.fonts(|f| f.layout_no_wrap(s.to_string(), egui::FontId::new(size, family.clone()), color)).size().x;
+        let g = fit((size * (room / whole).min(1.0)).max(10.0).min(size));
         p.galley(egui::pos2(rect.center().x - g.size().x / 2.0, rect.top() + y), g, color);
     };
     let status = match now {
