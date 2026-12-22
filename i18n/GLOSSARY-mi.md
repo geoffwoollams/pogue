@@ -395,3 +395,4 @@ One convention, the one Māori software (MS, G) uses:
 | cheats (patches that make a game easier) | tinihanga | — | own: TA "tinihanga" to deceive, cheat, trick; as a noun deceit, cheating, trickery. TA "purei tāhae" is to cheat at games, but of a person against other players. No computing sense given. **[check]** |
 | fixes (patches that mend a game's faults) | whakatikanga | — | own: regular -nga noun of TA "whakatika" to correct, fix (TA has no whakatikanga entry; it lists whakatika itself as a noun, solution, correction, which as a heading would read as a command). **[check]** |
 | widescreen | mata whānui | — | own: mata (screen, in the table) + TA "whānui" broad, wide; no attested term found. **[check]** |
+| stopped responding (a game) | kāore ... e whakautu ana | — | TA "whakautu" to answer, respond: is not responding. **[check]** |

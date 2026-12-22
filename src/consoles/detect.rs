@@ -2,7 +2,7 @@
 //! Xbox's, another console's or a PC's, and so can a .chd. Only a few small parts are read, and nothing in them is
 //! trusted: they may be cut short, damaged or made to do harm.
 //!
-//! Another console is a line in `file`, and in `BY_PROGRAM` when its games come as folders too.
+//! Another console is a line in `file`, its images' extensions in `IMAGES`, and `BY_PROGRAM` when its games come as folders.
 use super::Console;
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
@@ -311,6 +311,21 @@ mod tests {
         }
         assert_eq!(look(&d.write("no name", &disc(&["default.xbe"]))), games(&[Console::Xbox]));
         assert_eq!(look(&d.write("video.iso", &disc(&["readme.txt"]))), Seen::Empty);
+    }
+
+    #[test]
+    fn a_playstation_disc_is_no_xbox_ones() {
+        let d = Dir::new("playstation");
+        // the mark of its 17th sector, for sectors of 2048 bytes (.iso) and whole ones of 2352 (.bin), with a disc's rest
+        // after it and an Xbox program's name among its files
+        for (name, sector, skip) in [("a.iso", 2048usize, 0usize), ("a.bin", 2352, 24), ("a.img", 2352, 16)] {
+            let mut b = vec![0u8; sector * 400];
+            b[16 * sector + skip..][..19].copy_from_slice(b"\x01CD001\x01\0PLAYSTATION");
+            b[23 * sector + skip..][..11].copy_from_slice(b"default.xbe");
+            assert_eq!(look(&d.write(name, &b)), Seen::Other, "{name}");
+        }
+        assert_eq!(look(&d.write("a.cue", b"FILE \"a.bin\" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00\n")), Seen::Other);
+        assert_eq!(look(&d.0), Seen::Other);
     }
 
     #[test]

@@ -14,6 +14,8 @@ use eframe::egui::{self, Color32, Pos2, Rect, RichText, Stroke, Vec2};
 /// How long the card stays once everything is there.
 const STAY: f64 = 6.0;
 const TILE: f32 = 116.0;
+/// The card at its widest, with room for a tile more when there is another kind of game.
+pub(super) const CARD: f32 = Kind::ALL.len() as f32 * 144.0;
 const RING: f32 = 27.0;
 
 #[derive(Clone, Copy, PartialEq, Debug)]

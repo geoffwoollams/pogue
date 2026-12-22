@@ -504,7 +504,7 @@ msgid "Android game"
 msgstr ""
 
 #: src/ui/mod.rs:1554
-#: src/ui/ready.rs:38
+#: src/ui/ready.rs:40
 msgid "Android games"
 msgstr ""
 
@@ -614,7 +614,7 @@ msgstr ""
 #: src/ui/windows.rs:1450
 #: src/ui/windows.rs:1456
 #: src/ui/windows.rs:1536
-#: src/xbox.rs:85
+#: src/xbox.rs:86
 #: src/xbox360.rs:78
 msgid "Automatic"
 msgstr ""
@@ -1237,7 +1237,7 @@ msgid "Disk image:"
 msgstr ""
 
 #: src/ui/mod.rs:2698
-#: src/ui/ready.rs:277
+#: src/ui/ready.rs:279
 msgid "Dismiss"
 msgstr ""
 
@@ -1302,7 +1302,7 @@ msgstr ""
 msgid "Downloading {name}"
 msgstr ""
 
-#: src/ui/ready.rs:259
+#: src/ui/ready.rs:261
 msgid "Downloading: {percent}%"
 msgstr ""
 
@@ -1363,7 +1363,7 @@ msgstr ""
 msgid "Everything is player 1's unless you change it here. This counts for every {console} game, from its next start."
 msgstr ""
 
-#: src/ui/ready.rs:281
+#: src/ui/ready.rs:283
 msgid "Everything is ready to play"
 msgstr ""
 
@@ -1642,7 +1642,7 @@ msgstr ""
 msgid "Generate code as it runs (a script engine or emulator)"
 msgstr ""
 
-#: src/ui/ready.rs:281
+#: src/ui/ready.rs:283
 msgid "Getting Pogue ready for every kind of game"
 msgstr ""
 
@@ -2298,7 +2298,7 @@ msgstr ""
 msgid "Make purchases in the Store"
 msgstr ""
 
-#: src/ui/ready.rs:274
+#: src/ui/ready.rs:276
 msgid "Make this smaller: it goes on in the background"
 msgstr ""
 
@@ -2372,7 +2372,7 @@ msgstr ""
 msgid "Missing on this PC: {list}."
 msgstr ""
 
-#: src/ui/ready.rs:36
+#: src/ui/ready.rs:38
 msgid "Modern games"
 msgstr ""
 
@@ -2525,7 +2525,7 @@ msgstr ""
 msgid "Not deleting {folder}: it isn't only this game's prefix."
 msgstr ""
 
-#: src/ui/ready.rs:427
+#: src/ui/ready.rs:429
 msgid "Not downloaded"
 msgstr ""
 
@@ -2541,7 +2541,7 @@ msgstr ""
 msgid "Not now"
 msgstr ""
 
-#: src/ui/ready.rs:428
+#: src/ui/ready.rs:430
 msgid "Not on this computer"
 msgstr ""
 
@@ -2950,7 +2950,7 @@ msgstr ""
 msgid "Playing"
 msgstr ""
 
-#: src/ui/ready.rs:287
+#: src/ui/ready.rs:289
 msgid "Pogue also tries again the next time it starts."
 msgstr ""
 
@@ -3201,7 +3201,7 @@ msgstr ""
 msgid "Reads the disc faster than the console could. A few games have trouble with it."
 msgstr ""
 
-#: src/ui/ready.rs:426
+#: src/ui/ready.rs:428
 msgid "Ready"
 msgstr ""
 
@@ -3397,7 +3397,7 @@ msgstr ""
 msgid "Resume"
 msgstr ""
 
-#: src/ui/ready.rs:35
+#: src/ui/ready.rs:37
 msgid "Retro games"
 msgstr ""
 
@@ -3863,7 +3863,7 @@ msgstr ""
 msgid "Show on the lock screen"
 msgstr ""
 
-#: src/ui/ready.rs:261
+#: src/ui/ready.rs:263
 msgid "Show the downloads"
 msgstr ""
 
@@ -3960,7 +3960,7 @@ msgstr ""
 msgid "Some apps give their tiles a web address to update from, every half hour or more. While Pogue is open it fetches them (once when it starts, then at the interval the app asked for), and the pictures tiles show from the web. Off: tiles show only what the apps sent themselves."
 msgstr ""
 
-#: src/ui/ready.rs:281
+#: src/ui/ready.rs:283
 msgid "Some downloads didn't finish"
 msgstr ""
 
@@ -4503,7 +4503,7 @@ msgstr ""
 
 #: src/ui/mod.rs:881
 #: src/ui/mod.rs:896
-#: src/ui/ready.rs:278
+#: src/ui/ready.rs:280
 msgid "Try again"
 msgstr ""
 
@@ -4901,7 +4901,7 @@ msgid "Volume"
 msgstr ""
 
 #: src/ui/activity.rs:25
-#: src/ui/ready.rs:423
+#: src/ui/ready.rs:425
 msgid "Waiting"
 msgstr ""
 
@@ -5099,7 +5099,7 @@ msgstr ""
 msgid "Windows game"
 msgstr ""
 
-#: src/ui/ready.rs:34
+#: src/ui/ready.rs:36
 msgid "Windows games"
 msgstr ""
 
@@ -5159,7 +5159,7 @@ msgstr ""
 msgid "Working out what to pack"
 msgstr ""
 
-#: src/ui/ready.rs:425
+#: src/ui/ready.rs:427
 msgid "Working…"
 msgstr ""
 
@@ -5208,7 +5208,7 @@ msgstr ""
 msgid "Xbox game"
 msgstr ""
 
-#: src/ui/ready.rs:37
+#: src/ui/ready.rs:39
 msgid "Xbox games"
 msgstr ""
 
@@ -5224,7 +5224,7 @@ msgstr ""
 msgid "You can change these later in Settings."
 msgstr ""
 
-#: src/ui/ready.rs:287
+#: src/ui/ready.rs:289
 msgid "You can play and add games meanwhile. This is done once."
 msgstr ""
 
@@ -6092,6 +6092,10 @@ msgstr ""
 #: src/xbox.rs:52
 #: src/xbox360.rs:43
 msgid "the game crashed"
+msgstr ""
+
+#: src/xbox.rs:53
+msgid "the game stopped responding"
 msgstr ""
 
 #: src/dlc.rs:183

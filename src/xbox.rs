@@ -50,6 +50,7 @@ impl Runner for XboxPogue {
             "processor" => t!("this computer's processor can't run {console} games", console),
             "controllers-failed" => t!("the controllers can't be read").into(),
             "crashed" => t!("the game crashed").into(),
+            "not-responding" => t!("the game stopped responding").into(),
             _ => last_line(self.program(), said).to_string(),
         }
     }

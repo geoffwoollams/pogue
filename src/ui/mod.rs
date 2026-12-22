@@ -2601,7 +2601,7 @@ impl Gui {
         if !self.has_banners() {
             return;
         }
-        let width = (area.width() - 32.0).clamp(200.0, 720.0);
+        let width = (area.width() - 32.0).clamp(200.0, ready::CARD);
         // over the panels, under the dialogs (egui's modals and windows are in the foreground)
         egui::Area::new(egui::Id::new("notices")).order(egui::Order::Middle)
             .pivot(egui::Align2::CENTER_BOTTOM).fixed_pos(egui::pos2(area.center().x, area.bottom() - 16.0))
