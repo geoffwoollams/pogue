@@ -6579,14 +6579,6 @@ msgstr "wine-pogue의 오프라인 Steam 대신 실제 Steam 사용"
 msgid "wine-pogue gives games that use Steam their own offline Steam, so they run without the Steam client (it never contacts Steam). Tick this to turn that off, when the game is run through a real Steam client."
 msgstr "wine-pogue는 Steam을 사용하는 게임에 자체 오프라인 Steam을 제공해 Steam 클라이언트 없이 실행되게 합니다(Steam에는 절대 접속하지 않습니다). 게임을 실제 Steam 클라이언트로 실행할 때는 이 항목을 선택해 끄세요."
 
-#: src/ui/android.rs:244
-msgid "Add support for web pages…"
-msgstr "웹 페이지 지원 추가…"
-
-#: src/ui/android.rs:246
-msgid "Adding web pages to Android games"
-msgstr "Android 게임에 웹 페이지 지원 추가 중"
-
 #: src/ui/mod.rs:2563
 msgid "An Android game (.apk, .xapk, .apks, .apkm)…"
 msgstr "Android 게임(.apk, .xapk, .apks, .apkm)…"
@@ -6610,10 +6602,6 @@ msgstr "Android 게임"
 #: src/android.rs:445
 msgid "Android games are ready to be added"
 msgstr "이제 Android 게임을 추가할 수 있습니다"
-
-#: src/android.rs:445
-msgid "Android games can show web pages now"
-msgstr "이제 Android 게임에서 웹 페이지를 표시할 수 있습니다"
 
 #: src/ui/android.rs:69
 msgid "Android games can't run: {e}"
@@ -6749,10 +6737,6 @@ msgstr "암호 입력을 기다리는 중"
 msgid "Waiting for {title} to close"
 msgstr "{title}이(가) 닫히기를 기다리는 중"
 
-#: src/ui/android.rs:156
-msgid "Web pages too (about {size} more)"
-msgstr "웹 페이지도 추가(약 {size} 더)"
-
 #: src/android.rs:446
 msgid "What Android games run on is up to date"
 msgstr "Android 게임 실행 환경이 최신 상태입니다"
@@ -6869,26 +6853,6 @@ msgstr "전체 화면 대신 창으로 시작합니다. 전체 화면에서는 �
 msgid "Looking for Android games installed before"
 msgstr "이전에 설치한 Android 게임 찾는 중"
 
-#: src/ui/android.rs:157
-msgid "Web pages too"
-msgstr "웹 페이지도 추가"
-
-#: src/ui/android.rs:159
-msgid "Many games, above all those with ads, close by themselves without it. You can also add it later in a game's Options."
-msgstr "많은 게임, 특히 광고가 있는 게임은 이것이 없으면 저절로 닫힙니다. 나중에 게임의 옵션에서 추가할 수도 있습니다."
-
-#: src/ui/android.rs:251
-msgid "Many games, above all those with ads, close by themselves without it: a download of about {size}, for every Android game"
-msgstr "많은 게임, 특히 광고가 있는 게임은 이것이 없으면 저절로 닫힙니다: 약 {size}를 다운로드하며 모든 Android 게임에 적용됩니다"
-
-#: src/android.rs:413
-msgid "Web pages couldn't be added: {e}. You can add them later in a game's Options."
-msgstr "웹 페이지 지원을 추가할 수 없습니다: {e}. 나중에 게임의 옵션에서 추가할 수 있습니다."
-
-#: src/android.rs:679
-msgid "it crashed because it needs support for web pages: add that in the game's Options, then play it again"
-msgstr "웹 페이지 지원이 필요해서 충돌했습니다. 게임의 옵션에서 추가한 다음 다시 플레이하세요"
-
 #: src/android.rs:681
 msgid "it crashed"
 msgstr "게임이 충돌했습니다"
@@ -6896,3 +6860,7 @@ msgstr "게임이 충돌했습니다"
 #: src/ui/mod.rs:1446
 msgid "{title} stopped: {e}."
 msgstr "{title}이(가) 중지되었습니다: {e}."
+
+#: src/android.rs:668
+msgid "it crashed because what Android games run on is incomplete: Pogue's next update puts that right, or Check for updates in Settings does it now"
+msgstr "Android 게임 실행 환경이 불완전해서 충돌했습니다. Pogue의 다음 업데이트에서 해결되며, 설정의 '업데이트 확인'으로 지금 바로 해결할 수도 있습니다"

@@ -37,8 +37,8 @@ pub enum Dialog {
     ConfirmRemoveSelf,
     /// A game that would show web pages, offered the runner with Wine Gecko (once: it's remembered as asked).
     GeckoOffer { apps: Vec<App> },
-    /// The first Android games: what is downloaded for them, with web pages or not (android.rs). `sizes`: without, with.
-    AndroidFirst { files: Vec<PathBuf>, webview: bool, sizes: [u64; 2] },
+    /// The first Android games: what is downloaded for them (android.rs), and how much.
+    AndroidFirst { files: Vec<PathBuf>, size: u64 },
     /// The system changes Android games need once, before the password is asked for; then these are installed, or this
     /// game (by its id) starts.
     AndroidAllow { needs: Vec<String>, files: Vec<PathBuf>, play: Option<String> },
@@ -442,7 +442,7 @@ impl Gui {
                     }).inner
                 })
             }
-            Dialog::AndroidFirst { files, webview, sizes } => modal(ctx, "androidfirst", 500.0, |ui| self.android_first_dialog(ui, files, webview, *sizes)),
+            Dialog::AndroidFirst { files, size } => modal(ctx, "androidfirst", 500.0, |ui| self.android_first_dialog(ui, files, *size)),
             Dialog::AndroidAllow { needs, files, play } => modal(ctx, "androidallow", 480.0, |ui| self.android_allow_dialog(ui, needs, files, play)),
             Dialog::ConfirmRemoveSelf => modal(ctx, "rmself", 440.0, |ui| {
                 ui.heading(t!("Remove Pogue from this computer?"));

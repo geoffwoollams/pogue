@@ -7,7 +7,7 @@
 //!   computer's AppArmor profile, made by its `setup`, names it);
 //! - `system`, `vendor`: Android's images, unpacked into its own folder's `images/` and, by itself, on its next start
 //!   into `rootfs/`: the images go then;
-//! - `addon/...`: the ARM translator this computer's processor needs, and WebView if the player wants it.
+//! - `addon/...`: the ARM translator this computer's processor needs, and WebView (many games crash without it).
 //!
 //! Every download is kept by its SHA-256 in `~/.cache/pogue/android/` until it is in place: one interrupted carries on
 //! from there, and the offline installer puts all of them there beforehand (with the list), so no internet is needed.
@@ -108,10 +108,6 @@ pub fn version() -> Option<String> {
     Installed::load().parts.get("runtime").map(|p| p.version.clone())
 }
 
-pub fn has_webview() -> bool {
-    Installed::load().parts.contains_key(WEBVIEW)
-}
-
 // ------------------------------------------------------------------------------------------------------------ the list
 
 #[derive(Clone, Debug, PartialEq)]
@@ -162,27 +158,20 @@ fn online_list() -> Result<Vec<Entry>, String> {
     Ok(list)
 }
 
-/// The list the offline installer left, if every file it needs for these names is there (or in place) too.
-fn offline_list(webview: bool) -> Option<Vec<Entry>> {
+/// The list the offline installer left, if every file it needs is there (or in place) too.
+fn offline_list() -> Option<Vec<Entry>> {
     let list = read_list(&std::fs::read_to_string(cache().join(LIST_FILE)).ok()?);
     let have = Installed::load();
-    let whole = needed(translator_guess(), webview).iter()
+    let whole = needed(translator_guess()).iter()
         .all(|n| entry(&list, n).is_ok_and(|e| have.has(e) || cache().join(&e.sha256).is_file()));
     whole.then_some(list)
 }
 
-/// The same for the first set-up with WebView, when the files left there are all but WebView's: only that is downloaded.
-fn offline_list_but_webview() -> Option<Vec<Entry>> {
-    offline_list(false).filter(|l| entry(l, WEBVIEW).is_ok())
-}
-
 /// The names in the list that games need here.
-fn needed(translator: &str, webview: bool) -> Vec<&'static str> {
+fn needed(translator: &str) -> Vec<&'static str> {
     let mut v = vec!["runtime", "system", "vendor"];
     v.extend(translator_files(translator));
-    if webview {
-        v.push(WEBVIEW);
-    }
+    v.push(WEBVIEW);
     v
 }
 
@@ -216,19 +205,15 @@ fn about_size(name: &str) -> u64 {
 }
 
 /// About how much adding the first Android game downloads (nothing, when the offline installer left it all here).
-pub fn download_size(webview: bool) -> u64 {
-    if offline_list(webview).is_some() {
+pub fn download_size() -> u64 {
+    if offline_list().is_some() {
         return 0;
     }
-    if webview && offline_list_but_webview().is_some() {
-        return webview_size();
-    }
-    needed(translator_guess(), webview).iter().map(|n| about_size(n)).sum()
+    needed(translator_guess()).iter().map(|n| about_size(n)).sum()
 }
 
-pub fn webview_size() -> u64 {
-    about_size(WEBVIEW)
-}
+/// About how much of the disk what is downloaded takes, unpacked.
+pub const DISK_SIZE: u64 = 1_900_000_000;
 
 // ---------------------------------------------------------------------------------------------------------- downloading
 
@@ -343,25 +328,22 @@ fn free_space(p: &Path) -> Option<u64> {
     (unsafe { libc::statvfs(c.as_ptr(), &mut s) } == 0).then(|| s.f_bavail as u64 * s.f_frsize as u64)
 }
 
-/// Download and put in place what Android games need, or what is newer than what's here. `webview`: that too (it
-/// stays once it is there). Games keep starting while it downloads; it is put in place once none is running.
-pub fn set_up(ctx: &Ctx, webview: bool) -> Result<String, String> {
+/// Download and put in place what Android games need, or what is newer than what's here, or missing from it. Games
+/// keep starting while it downloads; it is put in place once none is running.
+pub fn set_up(ctx: &Ctx) -> Result<String, String> {
     let first = !installed();
-    let webview = webview || has_webview();
     ctx.step(t!("Looking for what to download"));
     if first && free_space(&home()).is_some_and(|f| f < ROOM) {
         return Err(t!("there isn't enough room in {folder}: Android games need {size} free to set up", folder = home().display(), size = util::human_size(ROOM)));
     }
     // what the offline installer left comes first, except to look for something newer
-    let offline = if first || !has_webview() && webview { offline_list(webview) } else { None };
-    let but_webview = if first && webview && offline.is_none() { offline_list_but_webview() } else { None };
-    let webview_only = but_webview.is_some();
-    let list = match offline.or(but_webview) {
+    let offline = if first || incomplete() { offline_list() } else { None };
+    let list = match offline {
         Some(l) => l,
         None => online_list().map_err(|e| t!("couldn't get the list of downloads: {e}", e))?,
     };
     // the runtime says which translator this processor needs
-    let guess = needed(translator_guess(), webview);
+    let guess = needed(translator_guess());
     let here = |e: &Entry| cache().join(&e.sha256).is_file();
     let total = |names: &[&str], have: &Installed| -> u64 {
         names.iter().filter_map(|n| entry(&list, n).ok()).filter(|e| !have.has(e) && !here(e)).map(|e| about_size(&e.name)).sum::<u64>().max(1)
@@ -391,7 +373,7 @@ pub fn set_up(ctx: &Ctx, webview: bool) -> Result<String, String> {
         have.set(runtime)?;
         let _ = std::fs::remove_file(f);
     }
-    let names = needed(&check()?.translator, webview);
+    let names = needed(&check()?.translator);
     if names != guess {
         all = total(&names, &have).max(1);
     }
@@ -407,14 +389,7 @@ pub fn set_up(ctx: &Ctx, webview: bool) -> Result<String, String> {
         }
     }
     for n in &todo {
-        match get(n, all) {
-            Ok(f) => { files.insert(n, f); }
-            // (no internet, and all the rest is here: games can be played, and it can be added later)
-            Err(e) if webview_only && *n == WEBVIEW && !ctx.cancelled() => {
-                ctx.warning(t!("Web pages couldn't be added: {e}. You can add them later in a game's Options.", e));
-            }
-            Err(e) => return Err(e),
-        }
+        files.insert(n, get(n, all)?);
     }
     if !todo.is_empty() {
         let _lock = lock_waiting(ctx)?;
@@ -482,8 +457,7 @@ pub fn set_up(ctx: &Ctx, webview: bool) -> Result<String, String> {
     for e in std::fs::read_dir(cache()).into_iter().flatten().flatten().filter(|e| e.path().extension().is_some_and(|x| x == "part")) {
         let _ = std::fs::remove_file(e.path());
     }
-    Ok(if first { t!("Android games are ready to be added").into() } else if webview && todo == [WEBVIEW] { t!("Android games can show web pages now").into() }
-       else { t!("What Android games run on is up to date").into() })
+    Ok(if first { t!("Android games are ready to be added").into() } else { t!("What Android games run on is up to date").into() })
 }
 
 /// Games installed with an earlier waydroid-pogue, before it kept a list of them (apps.json): Android is asked for it, once.
@@ -502,10 +476,24 @@ fn look_again(ctx: &Ctx) {
     }
 }
 
-/// Whether something newer than what is in place is out.
-pub fn outdated() -> Result<bool, String> {
+/// The names in the list that games need here, as the runtime says once it is there.
+fn needed_now() -> Vec<&'static str> {
+    needed(&check().map(|c| c.translator).unwrap_or_else(|_| translator_guess().into()))
+}
+
+/// Something games need isn't in place: set up by a Pogue that didn't need it yet (WebView was an option once).
+fn incomplete() -> bool {
     let have = Installed::load();
-    Ok(online_list()?.iter().any(|e| have.parts.contains_key(&e.name) && !have.has(e)))
+    needed_now().iter().any(|n| !have.parts.contains_key(*n))
+}
+
+/// Whether something games need is newer than what is in place, or missing from it.
+pub fn outdated() -> Result<bool, String> {
+    if incomplete() && offline_list().is_some() {
+        return Ok(true);
+    }
+    let (have, list) = (Installed::load(), online_list()?);
+    Ok(needed_now().iter().any(|n| entry(&list, n).is_ok_and(|e| !have.has(e))))
 }
 
 /// Unpack the runtime's archive over the one there, at the same path.
@@ -664,7 +652,7 @@ fn last_message(stderr: &str) -> String {
     explain(line.trim_start_matches("waydroid-pogue: "))
 }
 
-/// The runtime's last words when a game crashed, and when it did for want of WebView.
+/// The runtime's last words when a game crashed, and when it did for want of WebView (which only an incomplete set-up lacks).
 const CRASHED: &str = "the game crashed";
 const CRASHED_WEBVIEW: &str = "the game crashed: it needs WebView";
 
@@ -677,7 +665,7 @@ fn crash(log: &str) -> Option<String> {
 fn explain(e: &str) -> String {
     let has = |s: &str| e.contains(s);
     if e == CRASHED_WEBVIEW {
-        t!("it crashed because it needs support for web pages: add that in the game's Options, then play it again").into()
+        t!("it crashed because what Android games run on is incomplete: Pogue's next update puts that right, or Check for updates in Settings does it now").into()
     } else if e == CRASHED {
         t!("it crashed").into()
     } else if has("INSTALL_FAILED_UPDATE_INCOMPATIBLE") {
@@ -1114,14 +1102,14 @@ mod tests {
 
     #[test]
     fn what_a_processor_needs() {
-        assert_eq!(needed("ndk", false), ["runtime", "system", "vendor", "addon/ndk"]);
-        assert_eq!(needed("houdini", true), ["runtime", "system", "vendor", "addon/houdini", "addon/icu70-arm", "addon/webview"]);
+        assert_eq!(needed("ndk"), ["runtime", "system", "vendor", "addon/ndk", "addon/webview"]);
+        assert_eq!(needed("houdini"), ["runtime", "system", "vendor", "addon/houdini", "addon/icu70-arm", "addon/webview"]);
     }
 
     #[test]
     fn reasons() {
         assert_eq!(last_message("Android booted\nwaydroid-pogue: starting networking (pasta): no\n"), "starting networking (pasta): no");
-        assert!(crash("waydroid-pogue: Android booted\nwaydroid-pogue: the game crashed: it needs WebView\n").unwrap().contains("web pages"));
+        assert!(crash("waydroid-pogue: Android booted\nwaydroid-pogue: the game crashed: it needs WebView\n").unwrap().contains("incomplete"));
         assert_eq!(crash("waydroid-pogue: the game crashed\nwaydroid-pogue: Android stopped\n").as_deref(), Some("it crashed"));
         assert_eq!(crash("the game crashed\nwaydroid-pogue: com.a.b did not start"), None);
         assert!(last_message("waydroid-pogue: installing x: install failed: Failure [INSTALL_FAILED_VERSION_DOWNGRADE: y]").contains("newer version"));

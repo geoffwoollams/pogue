@@ -292,10 +292,14 @@ fn main() {
             }
             "--test-android-setup" => {
                 // for testing: download and put in place what Android games need, from POGUE_TEST_ANDROID_LIST
-                let webview = args.next().as_deref() == Some("webview");
                 let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
-                jobs.queue("test", move |ctx| android::set_up(ctx, webview)); // not translated: a job run in the terminal (CLI), its title never shown
+                jobs.queue("test", android::set_up); // not translated: a job run in the terminal (CLI), its title never shown
                 std::process::exit(job_in_terminal(jobs));
+            }
+            "--test-android-outdated" => {
+                // for testing: whether the update check finds something to do for Android games
+                println!("{:?}", android::outdated()); // not translated: a testing command's output
+                return;
             }
             "--test-android-install" => {
                 // for testing: install Android games as dropping them on the library does

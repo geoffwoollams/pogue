@@ -6616,14 +6616,6 @@ msgstr "wine-pogue'un çevrimdışı Steam'i yerine gerçek Steam'i kullan"
 msgid "wine-pogue gives games that use Steam their own offline Steam, so they run without the Steam client (it never contacts Steam). Tick this to turn that off, when the game is run through a real Steam client."
 msgstr "wine-pogue, Steam kullanan oyunlara kendi çevrimdışı Steam'ini verir; böylece oyunlar Steam istemcisi olmadan çalışır (Steam ile hiç iletişim kurmaz). Oyun gerçek bir Steam istemcisiyle çalıştırılırken bunu kapatmak için işaretleyin."
 
-#: src/ui/android.rs:244
-msgid "Add support for web pages…"
-msgstr "Web sayfası desteği ekle…"
-
-#: src/ui/android.rs:246
-msgid "Adding web pages to Android games"
-msgstr "Android oyunlarına web sayfaları ekleniyor"
-
 #: src/ui/mod.rs:2563
 msgid "An Android game (.apk, .xapk, .apks, .apkm)…"
 msgstr "Bir Android oyunu (.apk, .xapk, .apks, .apkm)…"
@@ -6647,10 +6639,6 @@ msgstr "Android oyunları"
 #: src/android.rs:445
 msgid "Android games are ready to be added"
 msgstr "Artık Android oyunları eklenebilir"
-
-#: src/android.rs:445
-msgid "Android games can show web pages now"
-msgstr "Android oyunları artık web sayfalarını gösterebilir"
 
 #: src/ui/android.rs:69
 msgid "Android games can't run: {e}"
@@ -6787,10 +6775,6 @@ msgstr "Parolanız bekleniyor"
 msgid "Waiting for {title} to close"
 msgstr "Kapanması bekleniyor: {title}"
 
-#: src/ui/android.rs:156
-msgid "Web pages too (about {size} more)"
-msgstr "Web sayfaları da (yaklaşık {size} daha)"
-
 #: src/android.rs:446
 msgid "What Android games run on is up to date"
 msgstr "Android oyunlarının çalışma ortamı güncel"
@@ -6910,26 +6894,6 @@ msgstr "Tam ekran yerine bir pencerede başlat. Tam ekranda, oyunun başlık çu
 msgid "Looking for Android games installed before"
 msgstr "Daha önce yüklenen Android oyunları aranıyor"
 
-#: src/ui/android.rs:157
-msgid "Web pages too"
-msgstr "Web sayfaları da"
-
-#: src/ui/android.rs:159
-msgid "Many games, above all those with ads, close by themselves without it. You can also add it later in a game's Options."
-msgstr "Birçok oyun, özellikle reklamlı olanlar, bu olmadan kendiliğinden kapanır. Bunu daha sonra bir oyunun Seçenekler bölümünden de ekleyebilirsiniz."
-
-#: src/ui/android.rs:251
-msgid "Many games, above all those with ads, close by themselves without it: a download of about {size}, for every Android game"
-msgstr "Birçok oyun, özellikle reklamlı olanlar, bu olmadan kendiliğinden kapanır: yaklaşık {size} indirilir, tüm Android oyunlarında kullanılır"
-
-#: src/android.rs:413
-msgid "Web pages couldn't be added: {e}. You can add them later in a game's Options."
-msgstr "Web sayfaları eklenemedi: {e}. Bunları daha sonra bir oyunun Seçenekler bölümünden ekleyebilirsiniz."
-
-#: src/android.rs:679
-msgid "it crashed because it needs support for web pages: add that in the game's Options, then play it again"
-msgstr "web sayfası desteği gerektirdiği için çöktü: bu desteği oyunun Seçenekler bölümünden ekleyin, sonra yeniden oynayın"
-
 #: src/android.rs:681
 msgid "it crashed"
 msgstr "çöktü"
@@ -6937,3 +6901,7 @@ msgstr "çöktü"
 #: src/ui/mod.rs:1446
 msgid "{title} stopped: {e}."
 msgstr "{title} durdu: {e}."
+
+#: src/android.rs:668
+msgid "it crashed because what Android games run on is incomplete: Pogue's next update puts that right, or Check for updates in Settings does it now"
+msgstr "Android oyunlarının çalışma ortamı eksik olduğu için çöktü: Pogue'un bir sonraki güncellemesi bunu düzeltir, Ayarlar'daki “Güncellemeleri denetle” ise hemen düzeltir"

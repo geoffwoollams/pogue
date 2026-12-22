@@ -102,8 +102,26 @@ impl Home {
         c
     }
 
-    fn setup(&self, more: &[&str]) -> Output {
-        self.pogue(&[&["--test-android-setup"], more].concat()).output().unwrap()
+    fn setup(&self) -> Output {
+        self.pogue(&["--test-android-setup"]).output().unwrap()
+    }
+
+    /// What Pogue's update check says.
+    fn outdated(&self) -> bool {
+        match text(&run(&mut self.pogue(&["--test-android-outdated"]))).trim() {
+            "Ok(true)" => true,
+            "Ok(false)" => false,
+            other => panic!("{other}"),
+        }
+    }
+
+    /// As a Pogue that offered WebView as an option left it, without.
+    fn without_webview(&self) {
+        let f = self.data("pogue/android/installed.json");
+        let mut v: serde_json::Value = serde_json::from_slice(&std::fs::read(&f).unwrap()).unwrap();
+        assert!(v["parts"].as_object_mut().unwrap().remove("addon/webview").is_some() && v["ready"] == true);
+        std::fs::write(&f, v.to_string()).unwrap();
+        std::fs::remove_dir_all(self.data("waydroid-pogue/addons/webview")).unwrap();
     }
 
     fn data(&self, p: &str) -> PathBuf {
@@ -169,10 +187,10 @@ fn serve(dir: PathBuf) -> (String, Arc<Mutex<Vec<String>>>) {
 #[test]
 fn set_up_play_and_uninstall() {
     let h = Home::new("all", "");
-    let o = h.setup(&[]);
+    let o = h.setup();
     assert!(o.status.success(), "{}", text(&o));
     assert_eq!(std::fs::read(h.data("waydroid-pogue/images/system.img")).unwrap(), "system 1 ".repeat(200_000).as_bytes());
-    assert!(h.data("waydroid-pogue/addons/ndk").is_dir() && !h.data("waydroid-pogue/addons/webview").exists());
+    assert!(h.data("waydroid-pogue/addons/ndk").is_dir() && h.data("waydroid-pogue/addons/webview").is_dir());
     // the downloads aren't kept once in place
     assert_eq!(std::fs::read_dir(h.0.join(".cache/pogue/android")).unwrap().count(), 0);
 
@@ -232,21 +250,24 @@ fn downloads_carry_on_and_update() {
     let h = Home::new("net", "");
     let (base, seen) = serve(h.srv());
     h.publish("1", &base);
-    let o = h.setup(&[]);
+    let o = h.setup();
     assert!(o.status.success(), "{}", text(&o));
     let system: Vec<String> = seen.lock().unwrap().iter().filter(|r| r.starts_with("system ")).cloned().collect();
     assert!(system.len() == 2 && system[0] == "system 0" && system[1] != "system 0", "carried on from the middle: {system:?}");
     // nothing new: nothing downloaded
     seen.lock().unwrap().clear();
-    assert!(h.setup(&[]).status.success());
+    assert!(h.setup().status.success());
     assert!(seen.lock().unwrap().is_empty(), "{:?}", seen.lock().unwrap());
-    // web pages, later
-    assert!(h.setup(&["webview"]).status.success());
+    // set up without WebView, when it was an option: the update check finds it missing, and only that is downloaded
+    assert!(!h.outdated());
+    h.without_webview();
+    assert!(h.outdated() && h.setup().status.success() && !h.outdated());
     assert_eq!(*seen.lock().unwrap(), ["webview 0"]);
     assert!(h.data("waydroid-pogue/addons/webview").is_dir());
-    // a newer version of everything, WebView too as it is there
+    // a newer version of everything
     h.publish("2", &base);
-    assert!(h.setup(&[]).status.success());
+    assert!(h.outdated());
+    assert!(h.setup().status.success());
     assert!(std::fs::read_to_string(h.data("pogue/android/runtime/waydroid-pogue")).unwrap().ends_with("# version 2\n"));
     assert!(std::fs::read(h.data("waydroid-pogue/images/vendor.img")).unwrap().starts_with(b"vendor 2"));
     assert!(seen.lock().unwrap().contains(&"webview 0".to_string()) && !seen.lock().unwrap().iter().any(|r| r.starts_with("houdini")));
@@ -256,7 +277,7 @@ fn downloads_carry_on_and_update() {
 #[test]
 fn crashes_are_explained() {
     let h = Home::new("crash", "");
-    assert!(h.setup(&[]).status.success());
+    assert!(h.setup().status.success());
     let home = h.data("waydroid-pogue");
     std::fs::create_dir_all(home.join("games")).unwrap();
     let games = ["crash", "crash.webview"].map(|g| format!("com.test.{g}"));
@@ -270,7 +291,7 @@ fn crashes_are_explained() {
     std::fs::write(home.join("crash-why"), ": it needs WebView").unwrap();
     assert!(!play(&games[1]).wait().unwrap().success());
     let r = record(&games[1]);
-    assert!(r["last_error"].as_str().unwrap().contains("add that in the game's Options"), "{r}");
+    assert!(r["last_error"].as_str().unwrap().contains("what Android games run on is incomplete"), "{r}");
     // later than the 20 seconds a game has to get going
     std::fs::remove_file(home.join("crash-why")).unwrap();
     std::fs::write(home.join("crash-after"), "21").unwrap();
@@ -292,7 +313,7 @@ fn crashes_are_explained() {
 #[test]
 fn an_update_is_all_or_nothing() {
     let h = Home::new("whole", "");
-    assert!(h.setup(&[]).status.success());
+    assert!(h.setup().status.success());
     h.publish("2", "");
     // the last image downloads whole, but can't be unpacked
     let list = std::fs::read_to_string(h.srv().join("list")).unwrap();
@@ -300,7 +321,7 @@ fn an_update_is_all_or_nothing() {
     let whole = std::fs::read(&vendor).unwrap();
     std::fs::write(&vendor, &whole[..whole.len() / 2]).unwrap();
     std::fs::write(h.srv().join("list"), list.replace(&was, &sha256(&vendor))).unwrap();
-    let o = h.setup(&[]);
+    let o = h.setup();
     assert!(!o.status.success() && text(&o).contains("couldn't unpack"), "{}", text(&o));
     let runtime = || std::fs::read_to_string(h.data("pogue/android/runtime/waydroid-pogue")).unwrap();
     let image = |n: &str| std::fs::read(h.data(&format!("waydroid-pogue/images/{n}.img"))).unwrap();
@@ -308,7 +329,7 @@ fn an_update_is_all_or_nothing() {
     assert_eq!(std::fs::read_dir(h.data("waydroid-pogue/images")).unwrap().count(), 2, "nothing half unpacked stays");
     // and the next one goes through
     h.publish("2", "");
-    assert!(h.setup(&[]).status.success());
+    assert!(h.setup().status.success());
     assert!(runtime().ends_with("# version 2\n") && image("system").starts_with(b"system 2") && image("vendor").starts_with(b"vendor 2"));
 }
 
@@ -316,10 +337,10 @@ fn an_update_is_all_or_nothing() {
 fn games_from_before_the_list_of_them_are_found_once() {
     let h = Home::new("before", "");
     std::fs::create_dir_all(h.data("waydroid-pogue/data")).unwrap();
-    assert!(h.setup(&[]).status.success());
+    assert!(h.setup().status.success());
     assert!(h.calls().contains("apps --refresh") && h.calls().trim_end().ends_with("stop"), "{}", h.calls());
     let n = h.calls().matches("--refresh").count();
-    assert!(h.setup(&[]).status.success());
+    assert!(h.setup().status.success());
     assert_eq!(h.calls().matches("--refresh").count(), n);
 }
 
@@ -327,7 +348,7 @@ fn games_from_before_the_list_of_them_are_found_once() {
 fn a_wrong_file_is_never_used() {
     let h = Home::new("sha", "");
     std::fs::write(h.srv().join("vendor"), "something else").unwrap();
-    let o = h.setup(&[]);
+    let o = h.setup();
     assert!(!o.status.success() && text(&o).contains("couldn't download vendor"), "{}", text(&o));
     assert!(!h.data("waydroid-pogue/images").exists() && h.games().trim().is_empty());
 }
@@ -344,29 +365,14 @@ fn the_offline_installers_files_need_no_internet() {
         std::fs::rename(&f, cache.join(sha256(&f))).unwrap();
     }
     std::fs::remove_file(h.srv().join("list")).unwrap();
+    let webview = std::fs::read_dir(&cache).unwrap().flatten().map(|e| e.path()).find(|p| std::fs::read(p).unwrap().starts_with(b"webview")).unwrap();
+    let kept = std::fs::read(&webview).unwrap();
     // this computer's own translator is asked for by the script, whatever its processor
-    let o = h.setup(&[]);
+    let o = h.setup();
     assert!(o.status.success(), "{}", text(&o));
-    // WebView is still there to add later
-    let whole = h;
-    let h = Home::new("offline-most", "");
-    let cache = h.0.join(".cache/pogue/android");
-    std::fs::create_dir_all(&cache).unwrap();
-    let list = std::fs::read_to_string(h.srv().join("list")).unwrap();
-    std::fs::write(cache.join("downloads_waydroid.txt"), list.replace(&h.srv().display().to_string(), "/nowhere")).unwrap();
-    for n in ["runtime", "system", "vendor", "ndk", "houdini", "icu70-arm"] {
-        let f = h.srv().join(n);
-        std::fs::rename(&f, cache.join(sha256(&f))).unwrap();
-    }
-    std::fs::rename(h.srv().join("list"), h.srv().join("later")).unwrap();
-    // all but WebView left there, and no internet: set up without it, and said
-    let o = h.setup(&["webview"]);
-    assert!(o.status.success() && text(&o).contains("Web pages couldn't be added"), "{}", text(&o));
-    assert!(!h.data("waydroid-pogue/addons/webview").exists());
-    // with internet again, it is added
-    std::fs::rename(h.srv().join("later"), h.srv().join("list")).unwrap();
-    assert!(h.setup(&["webview"]).status.success() && h.data("waydroid-pogue/addons/webview").is_dir());
-    let h = whole;
-    let o = h.setup(&["webview"]);
-    assert!(o.status.success(), "{}", text(&o));
+    // nor does what an older set-up lacks
+    h.without_webview();
+    std::fs::write(&webview, kept).unwrap();
+    assert!(h.outdated() && h.setup().status.success());
+    assert!(h.data("waydroid-pogue/addons/webview").is_dir());
 }

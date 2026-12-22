@@ -373,5 +373,3 @@ One convention, the one Māori software (MS, G) uses:
 | sign (a program, digitally) | haina (nā tētahi atu te haina = signed by somebody else) | waitohu | TA "haina" to sign, signature; waitohu is logo in this file. |
 | user numbers (user IDs, for a container) | tau kaiwhakamahi | ID kaiwhakamahi | own: tau (number) + kaiwhakamahi (user), as the English says numbers for the player. **[check]** |
 | processor | pūtukatuka | — | MS (MT), as in "pūtukatuka whakairoiro" (graphics chip). |
-| especially, above all | inarā | otirā | TA "inarā" especially; otirā reads as "but, however, indeed". |
-| close by itself (a game, unasked) | kati noa iho | kati aunoa | own: noa iho = just, for no reason given; aunoa (automatically) would read as a feature. **[check]** |

@@ -6653,14 +6653,6 @@ msgstr "Użyj prawdziwego Steama, a nie offline'owego Steama wine-pogue"
 msgid "wine-pogue gives games that use Steam their own offline Steam, so they run without the Steam client (it never contacts Steam). Tick this to turn that off, when the game is run through a real Steam client."
 msgstr "wine-pogue daje grom korzystającym ze Steama własnego Steama offline, dzięki czemu działają bez klienta Steam (nigdy nie łączy się ze Steamem). Zaznacz to, aby go wyłączyć, gdy gra jest uruchamiana przez prawdziwego klienta Steam."
 
-#: src/ui/android.rs:244
-msgid "Add support for web pages…"
-msgstr "Dodaj obsługę stron internetowych…"
-
-#: src/ui/android.rs:246
-msgid "Adding web pages to Android games"
-msgstr "Dodawanie stron internetowych do gier na Androida"
-
 #: src/ui/mod.rs:2563
 msgid "An Android game (.apk, .xapk, .apks, .apkm)…"
 msgstr "Gra na Androida (.apk, .xapk, .apks, .apkm)…"
@@ -6684,10 +6676,6 @@ msgstr "Gry na Androida"
 #: src/android.rs:445
 msgid "Android games are ready to be added"
 msgstr "Można już dodawać gry na Androida"
-
-#: src/android.rs:445
-msgid "Android games can show web pages now"
-msgstr "Gry na Androida mogą już pokazywać strony internetowe"
 
 #: src/ui/android.rs:69
 msgid "Android games can't run: {e}"
@@ -6825,10 +6813,6 @@ msgstr "Oczekiwanie na twoje hasło"
 msgid "Waiting for {title} to close"
 msgstr "Oczekiwanie na zamknięcie {title}"
 
-#: src/ui/android.rs:156
-msgid "Web pages too (about {size} more)"
-msgstr "Także strony internetowe (około {size} więcej)"
-
 #: src/android.rs:446
 msgid "What Android games run on is up to date"
 msgstr "Środowisko gier na Androida jest aktualne"
@@ -6951,26 +6935,6 @@ msgstr "Uruchom w oknie zamiast na pełnym ekranie. Na pełnym ekranie przesuń 
 msgid "Looking for Android games installed before"
 msgstr "Szukanie wcześniej zainstalowanych gier na Androida"
 
-#: src/ui/android.rs:157
-msgid "Web pages too"
-msgstr "Także strony internetowe"
-
-#: src/ui/android.rs:159
-msgid "Many games, above all those with ads, close by themselves without it. You can also add it later in a game's Options."
-msgstr "Wiele gier, zwłaszcza tych z reklamami, bez tego samo się zamyka. Możesz to też dodać później w Opcjach gry."
-
-#: src/ui/android.rs:251
-msgid "Many games, above all those with ads, close by themselves without it: a download of about {size}, for every Android game"
-msgstr "Wiele gier, zwłaszcza tych z reklamami, bez tego samo się zamyka: około {size} do pobrania, dla wszystkich gier na Androida"
-
-#: src/android.rs:413
-msgid "Web pages couldn't be added: {e}. You can add them later in a game's Options."
-msgstr "Nie udało się dodać stron internetowych: {e}. Możesz je dodać później w Opcjach gry."
-
-#: src/android.rs:679
-msgid "it crashed because it needs support for web pages: add that in the game's Options, then play it again"
-msgstr "wystąpiła awaria, bo gra wymaga obsługi stron internetowych: dodaj ją w Opcjach gry i zagraj ponownie"
-
 #: src/android.rs:681
 msgid "it crashed"
 msgstr "wystąpiła awaria"
@@ -6978,3 +6942,7 @@ msgstr "wystąpiła awaria"
 #: src/ui/mod.rs:1446
 msgid "{title} stopped: {e}."
 msgstr "Gra {title} zatrzymała się: {e}."
+
+#: src/android.rs:668
+msgid "it crashed because what Android games run on is incomplete: Pogue's next update puts that right, or Check for updates in Settings does it now"
+msgstr "wystąpiła awaria, bo środowisko gier na Androida jest niekompletne: naprawi to następna aktualizacja w Pogue, a od razu zrobi to „Sprawdź aktualizacje” w Ustawieniach"
