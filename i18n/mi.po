@@ -51,7 +51,7 @@ msgstr "Ngā kēmu PlayStation, PlayStation 2 me PlayStation 3 kua whakaritea ki
 
 #: src/ui/consoles.rs:568
 msgid "Player 1 has your saves. The others have saves of their own, kept for the next time."
-msgstr "Kei te kaitākaro 1 āu tiakinga. He tiakinga anō ā ērā atu, ka puritia mō te wā e whai ake nei."
+msgstr "Kei te kaitākaro 1 āu tiakinga. He tiakinga motuhake ā ērā atu, ka puritia mō te wā e tākaro anō ai koutou."
 
 #: src/ps2.rs:24
 msgid "16:9 is for games with a widescreen option of their own: turn it on in the game too."
@@ -456,7 +456,7 @@ msgstr "E tāpiri ana i a {title} ({i} o {n})"
 
 #: src/ui/dialogs.rs:112
 msgid "Advanced"
-msgstr "Ara atu anō"
+msgstr "Arā atu anō"
 
 #: src/ui/dialogs.rs:1155
 msgid "After wine-pogue is updated, update every game's prefix at once"
@@ -1479,19 +1479,19 @@ msgstr "Kua rite ngā putanga katoa ki te tākaro"
 
 #: src/ui/sidebar.rs:201
 msgid "Everyone at this computer, each with a console and a part of the screen of their own"
-msgstr "Te katoa kei tēnei rorohiko: he pūrere kēmu, he wāhanga hoki o te mata mā tēnā, mā tēnā"
+msgstr "Koutou katoa i tēnei rorohiko: he pūrere kēmu, he wāhanga hoki o te mata mā tēnā, mā tēnā"
 
 #: src/ui/consoles.rs:524
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own LAN menu, so the game needs to have one."
-msgstr "Ka whiwhi tēnā me tēnā i tōna ake pūrere kēmu me tōna ake wāhanga o te mata. Kātahi koutou ka tūtaki i te tahua whatunga ā-rohe (LAN) o te kēmu, nā reira me whai tahua pērā te kēmu."
+msgstr "Ka whiwhi tēnā me tēnā i tōna ake pūrere kēmu me tōna ake wāhanga o te mata. Kātahi koutou ka hui ki te tahua whatunga ā-rohe (LAN) ake o te kēmu, nō reira me whai tahua pērā te kēmu."
 
 #: src/ui/consoles.rs:522
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own System Link menu, so the game needs to have one."
-msgstr "Ka whiwhi tēnā me tēnā i tōna ake pūrere kēmu me tōna ake wāhanga o te mata. Kātahi koutou ka tūtaki i te tahua System Link o te kēmu, nā reira me whai tahua pērā te kēmu."
+msgstr "Ka whiwhi tēnā me tēnā i tōna ake pūrere kēmu me tōna ake wāhanga o te mata. Kātahi koutou ka hui ki te tahua System Link ake o te kēmu, nō reira me whai tahua pērā te kēmu."
 
 #: src/ui/consoles.rs:523
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own link cable menu, so the game needs to have one."
-msgstr "Ka whiwhi tēnā me tēnā i tōna ake pūrere kēmu me tōna ake wāhanga o te mata. Kātahi koutou ka tūtaki i te tahua taura hono o te kēmu, nā reira me whai tahua pērā te kēmu."
+msgstr "Ka whiwhi tēnā me tēnā i tōna ake pūrere kēmu me tōna ake wāhanga o te mata. Kātahi koutou ka hui ki te tahua taura hono (link cable) ake o te kēmu, nō reira me whai tahua pērā te kēmu."
 
 #: src/ui/sidebar.rs:543
 msgid "Everything for this game in one menu (Space, or X on a controller)"
@@ -2828,7 +2828,7 @@ msgstr "Kāore e taea te toro ki tua atu i tēnei rorohiko: kāore he ipurangi, 
 
 #: src/ui/consoles.rs:543
 msgid "Nothing left"
-msgstr "Kua kore he toenga"
+msgstr "Kāore he mea e toe ana"
 
 #: src/runtime.rs:654
 msgid "Nothing to remove"
@@ -4150,12 +4150,12 @@ msgstr "Ka whakahaere aunoa a Setup, me te kore pātai, kātahi ka tīmata a Win
 
 #: src/ui/consoles.rs:595
 msgid "Several players at this computer"
-msgstr "Ngā kaitākaro maha i tēnei rorohiko"
+msgstr "Kaitākaro maha i tēnei rorohiko"
 
 #: src/ui/game_menu.rs:122
 #: src/ui/sidebar.rs:200
 msgid "Several players…"
-msgstr "Ngā kaitākaro maha…"
+msgstr "Kaitākaro maha…"
 
 #: src/manifest.rs:274
 msgid "Share a folder with its publisher's other apps"
@@ -4480,7 +4480,7 @@ msgstr "Whakarewahia te kēmu ki tētahi matapihi, kaua ki te mata katoa (mā Al
 
 #: src/instances.rs:419
 msgid "Start this game with Play once first, until its picture is there: it is made ready for this computer, which would take several times as long for several players."
-msgstr "Me mātua whakarewa kia kotahi te wā i tēnei kēmu mā \"Tākaro\", kia puta rā anō tōna whakaahua: ka whakaritea te kēmu mō tēnei rorohiko, ā, ka roa noa atu tērā mahi mō ngā kaitākaro maha."
+msgstr "Me mātua whakarewa tēnei kēmu kia kotahi mā \"Tākaro\", me te tatari kia puta tōna whakaahua ki te mata: ka whakaritea te kēmu mō tēnei rorohiko, ā, ka roa noa atu taua mahi mēnā he maha ngā kaitākaro."
 
 #: src/manifest.rs:248
 msgid "Start when you sign in"
@@ -4924,7 +4924,7 @@ msgstr[1] "E wātea ana ētahi whakarerekētanga (patches) mō ngā putanga {ver
 
 #: src/ui/consoles.rs:566
 msgid "There aren't enough controllers: plug in another one, or choose fewer players."
-msgstr "Kāore i te rawaka ngā pūmana kēmu: honoa mai tētahi atu, kōwhiria rānei kia iti iho ngā kaitākaro."
+msgstr "Kāore i te rawaka ngā pūmana kēmu: honoa mai tētahi atu, kōwhiria rānei kia tokoiti iho ngā kaitākaro."
 
 #: src/ui/consoles.rs:566
 msgid "There aren't enough controllers: plug one in."
@@ -5786,7 +5786,7 @@ msgstr "Xbox"
 
 #: src/ui/consoles.rs:599
 msgid "Xbox 360 and PlayStation 3 games too"
-msgstr "Me ngā kēmu Xbox 360 me PlayStation 3 hoki"
+msgstr "Ngā kēmu Xbox 360 me PlayStation 3 hoki"
 
 #: src/others.rs:45
 msgid "Xbox 360 game"
@@ -6633,7 +6633,7 @@ msgstr "he tiakinga ka puta ki waho i ngā wāhi o te kēmu"
 
 #: src/instances.rs:433
 msgid "several players with {console} games are turned off in the settings, under Advanced"
-msgstr "kua whakawetoa te tākaro a ngā kaitākaro maha i ngā kēmu {console}, i ngā tautuhinga, i raro i \"Ara atu anō\""
+msgstr "kua whakawetoa te tākaro a ngā kaitākaro maha i ngā kēmu {console} i ngā Tautuhinga, i te wāhanga \"Arā atu anō\""
 
 #: src/ui/sidebar.rs:297
 msgid "shared"
@@ -7993,7 +7993,7 @@ msgstr "ehara a “{address}” i te wāhitau, i te ingoa rorohiko rānei"
 
 #: src/instances.rs:39
 msgid "“{address}”: only IPv4 addresses (like 192.168.1.20) and names can be used"
-msgstr "“{address}”: ko ngā wāhitau IPv4 anake (pērā i te 192.168.1.20) me ngā ingoa ka taea te whakamahi"
+msgstr "“{address}”: ko ngā wāhitau IPv4 (pērā i te 192.168.1.20) me ngā ingoa anake ka taea te whakamahi"
 
 #: src/instances.rs:36
 msgid "“{address}”: put a comma between two computers"
