@@ -53,6 +53,7 @@ mod runtime;
 mod saves;
 mod selfinstall;
 mod settings;
+mod share;
 mod skin;
 mod setup;
 mod sizes;
@@ -114,6 +115,11 @@ Usage:
 ";
 
 fn main() {
+    let mut first = std::env::args().skip(1);
+    if first.next().as_deref() == Some("--share-screens") {
+        // several console games at once, started by the library: its windows and nothing else of Pogue's
+        std::process::exit(share::main(first.next().as_deref().unwrap_or("-")));
+    }
     if !std::env::args().skip(1).any(|a| a == "--version" || a == "-V" || a == "--help" || a == "-h") {
         migrate::run();
     }
