@@ -7932,3 +7932,43 @@ msgstr "📋 問題レポートをコピー"
 #: src/ui/sidebar.rs:377
 msgid "📨 Submit last log"
 msgstr "📨 前回のログを送信"
+
+#: src/ui/mod.rs:2488
+msgid "An Xbox or Xbox 360 game: its disc image or package…"
+msgstr "Xbox または Xbox 360 のゲーム：ディスクイメージまたはパッケージ…"
+
+#: src/ui/mod.rs:1556
+msgid "Choose an Xbox or Xbox 360 game"
+msgstr "Xbox または Xbox 360 のゲームを選択"
+
+#: src/ui/mod.rs:1557
+msgid "Choose an Xbox or Xbox 360 game's folder, or a folder of them"
+msgstr "Xbox または Xbox 360 のゲームのフォルダー、または複数のゲームが入ったフォルダーを選択"
+
+#: src/ui/mod.rs:2327
+msgid "Drop a package, a Windows, Windows 3.x, DOS, Android, Xbox or Xbox 360 game or installer, a folder or a disc image to add it"
+msgstr "パッケージ、Windows／Windows 3.x／DOS／Android／Xbox／Xbox 360 のゲームやインストーラー、フォルダー、ディスクイメージをドロップして追加"
+
+#: src/ui/mod.rs:2492
+msgid "Xbox and Xbox 360 games: a folder with one or more…"
+msgstr "Xbox と Xbox 360 のゲーム：1本以上が入ったフォルダー…"
+
+#: src/ui/library.rs:204
+msgid "You can also drop a package file, a Windows installer or program, an Android, Xbox or Xbox 360 game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "パッケージファイル、Windows のインストーラーやプログラム、Android、Xbox、Xbox 360 のゲーム、フォルダー、ディスクイメージ（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）をこのウィンドウにドロップすることもできます。"
+
+#: src/ui/mod.rs:1784
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox or Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "{name} は Pogue でインストールできるものではありません。パッケージファイル（.appx、.msix、.appxbundle、.msixbundle、Windows Phone の .xap）、Windows のインストーラーやプログラム（.exe、.msi）、Windows 3.x や DOS のゲーム（.exe、.com）、Android ゲーム（.apk、.xapk、.apks、.apkm）、Xbox や Xbox 360 のゲーム、ゲームのフォルダー、.pogue バンドル、ディスクイメージ（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）をドロップしてください。"
+
+#: src/consoles.rs
+msgid "{console} games can't be played on this computer yet: what they run on isn't made for {arch} processors."
+msgstr "{console} ゲームはまだこのコンピューターでは遊べません。動作に必要なものに {arch} プロセッサ版がありません。"
+
+#: src/runtime.rs
+msgid "{folder} is a wine-pogue for another kind of processor: this computer needs the one for {arch}"
+msgstr "{folder} は別の種類のプロセッサ用の wine-pogue です：このコンピューターには {arch} 用が必要です"
+
+#: src/wingames.rs
+msgid "A whole Windows needs DOSBox-X, and wine-pogue has none for ARM64 computers yet: install the DOSBox-X package of your Linux distribution, if it has one."
+msgstr "Windows 一式には DOSBox-X が必要ですが、wine-pogue にはまだ ARM64 コンピューター用がありません。お使いの Linux ディストリビューションに DOSBox-X のパッケージがあれば、それをインストールしてください。"

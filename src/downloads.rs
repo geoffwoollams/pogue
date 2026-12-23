@@ -1,6 +1,10 @@
 //! What the runners besides wine-pogue (android.rs, consoles.rs) are downloaded with: a list in each one's repository
 //! (one line each: name, version, SHA-256, the oldest Pogue it is for, where it is), files kept by their SHA-256 until
 //! they are in place, and a record of what is.
+//!
+//! A name ending in `/arm64` is a file for ARM64 computers ("runtime/arm64" beside "runtime"): there it is read under the
+//! name without that, and x86-64 ones never see it. The other lines are for both, but for the ones in X86_ONLY.
+use crate::arch::Arch;
 use crate::jobs::Ctx;
 use crate::{github, util};
 use serde::{Deserialize, Serialize};
@@ -56,9 +60,17 @@ pub struct Entry {
     pub sources: Vec<String>,
 }
 
-/// The list's entries for a Pogue of this version: for each name, the last line it can use.
+/// What is for x86-64 computers only, by its plain name: programs, and Android's system and what is added to it.
+const X86_ONLY: [&str; 4] = ["runtime", "system", "vendor", "addon/webview"];
+
+/// The list's entries for a Pogue of this version on this kind of computer: for each name, the last line it can use.
 pub fn parse(text: &str, pogue: &str, testing: bool) -> Vec<Entry> {
+    parse_for(text, pogue, testing, Arch::HERE)
+}
+
+fn parse_for(text: &str, pogue: &str, testing: bool, arch: Arch) -> Vec<Entry> {
     let mut out: Vec<Entry> = Vec::new();
+    let mut own: Vec<&str> = Vec::new();
     for line in text.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')) {
         let f: Vec<&str> = line.split_whitespace().collect();
         let [name, version, sha256, min, sources @ ..] = f.as_slice() else { continue };
@@ -66,6 +78,15 @@ pub fn parse(text: &str, pogue: &str, testing: bool) -> Vec<Entry> {
         if github::parse_sha256(sha256).is_none() || github::newer(min, pogue) {
             continue;
         }
+        let name = &match (name.strip_suffix("/arm64"), arch) {
+            (Some(_), Arch::X86_64) => continue,
+            (Some(n), Arch::Aarch64) => {
+                own.push(n);
+                n
+            }
+            (None, Arch::Aarch64) if X86_ONLY.contains(name) || own.contains(name) => continue,
+            (None, _) => name,
+        };
         out.retain(|e| e.name != *name);
         out.push(Entry { name: name.to_string(), version: version.to_string(), sha256: sha256.to_lowercase(), sources });
     }
@@ -209,6 +230,21 @@ mod tests {
     #[test]
     fn where_from() {
         assert_eq!((place("https://github.com/Somebody/packs/archive/1b2f.tar.gz").as_str(), place("/srv/a").as_str()), ("github.com: 1b2f.tar.gz", "/srv/a"));
+    }
+
+    #[test]
+    fn each_computer_gets_its_own_files() {
+        let sha = |c: &str| c.repeat(64);
+        let old = format!("runtime v1 {} 0 https://x/x86\npatches p1 {} 0 https://x/p\nsystem s1 {} 0 https://x/s\n", sha("a"), sha("b"), sha("c"));
+        let new = format!("runtime/arm64 v2 {} 0 https://x/arm\n{old}patches/arm64 p2 {} 0 https://x/q\n", sha("d"), sha("e"));
+        let of = |text: &str, a: Arch| parse_for(text, "0.9.0", false, a).into_iter().map(|e| (e.name, e.version)).collect::<BTreeMap<_, _>>();
+        let map = |l: &[(&str, &str)]| l.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect::<BTreeMap<_, _>>();
+        // the ARM64 lines change nothing for x86-64 computers
+        assert_eq!(of(&old, Arch::X86_64), map(&[("runtime", "v1"), ("patches", "p1"), ("system", "s1")]));
+        assert_eq!(of(&new, Arch::X86_64), of(&old, Arch::X86_64));
+        // an ARM64 one never gets an x86-64 program, whatever is there and in whatever order; what is for both, it does
+        assert_eq!(of(&old, Arch::Aarch64), map(&[("patches", "p1")]));
+        assert_eq!(of(&new, Arch::Aarch64), map(&[("runtime", "v2"), ("patches", "p2")]));
     }
 
     #[test]

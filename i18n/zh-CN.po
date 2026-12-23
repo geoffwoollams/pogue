@@ -7932,3 +7932,43 @@ msgstr "📋 复制问题报告"
 #: src/ui/sidebar.rs:377
 msgid "📨 Submit last log"
 msgstr "📨 提交最近一次日志"
+
+#: src/ui/mod.rs:2488
+msgid "An Xbox or Xbox 360 game: its disc image or package…"
+msgstr "Xbox 或 Xbox 360 游戏：选择其光盘镜像或包文件…"
+
+#: src/ui/mod.rs:1556
+msgid "Choose an Xbox or Xbox 360 game"
+msgstr "选择 Xbox 或 Xbox 360 游戏"
+
+#: src/ui/mod.rs:1557
+msgid "Choose an Xbox or Xbox 360 game's folder, or a folder of them"
+msgstr "选择一个 Xbox 或 Xbox 360 游戏的文件夹，或包含多个游戏文件夹的文件夹"
+
+#: src/ui/mod.rs:2327
+msgid "Drop a package, a Windows, Windows 3.x, DOS, Android, Xbox or Xbox 360 game or installer, a folder or a disc image to add it"
+msgstr "拖入应用包、Windows、Windows 3.x、DOS、Android、Xbox 或 Xbox 360 游戏或安装程序、文件夹或光盘镜像即可添加"
+
+#: src/ui/mod.rs:2492
+msgid "Xbox and Xbox 360 games: a folder with one or more…"
+msgstr "Xbox 和 Xbox 360 游戏：选择包含一个或多个游戏的文件夹…"
+
+#: src/ui/library.rs:204
+msgid "You can also drop a package file, a Windows installer or program, an Android, Xbox or Xbox 360 game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "你也可以将应用包文件、Windows 安装程序或程序、Android、Xbox 或 Xbox 360 游戏、文件夹或光盘镜像（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）拖到此窗口上。"
+
+#: src/ui/mod.rs:1784
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox or Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "{name} 不是 Pogue 能安装的内容：请拖入应用包文件（.appx、.msix、.appxbundle、.msixbundle、Windows Phone 的 .xap）、Windows 安装程序或程序（.exe、.msi）、Windows 3.x 或 DOS 游戏（.exe、.com）、Android 游戏（.apk、.xapk、.apks、.apkm）、Xbox 或 Xbox 360 游戏、游戏文件夹、.pogue 包或光盘镜像（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）。"
+
+#: src/consoles.rs
+msgid "{console} games can't be played on this computer yet: what they run on isn't made for {arch} processors."
+msgstr "目前还不能在这台电脑上玩 {console} 游戏：运行它们所需的程序没有 {arch} 处理器版本。"
+
+#: src/runtime.rs
+msgid "{folder} is a wine-pogue for another kind of processor: this computer needs the one for {arch}"
+msgstr "{folder} 是用于另一种处理器的 wine-pogue：这台电脑需要 {arch} 版本"
+
+#: src/wingames.rs
+msgid "A whole Windows needs DOSBox-X, and wine-pogue has none for ARM64 computers yet: install the DOSBox-X package of your Linux distribution, if it has one."
+msgstr "完整的 Windows 需要 DOSBox-X，而 wine-pogue 还没有适用于 ARM64 电脑的版本：如果你的 Linux 发行版提供 DOSBox-X 软件包，请安装它。"

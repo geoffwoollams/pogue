@@ -6,6 +6,7 @@
 //! unpacked into `runtime/` in the console's folder, and for some more.
 //!
 //! Games stay where they are: Pogue keeps a list of them (`games.json`), with the name and picture the game itself has.
+use crate::arch::Arch;
 use crate::downloads::{entry, fetch, free_space, parse, Entry, Installed};
 use crate::jobs::Ctx;
 use crate::others::{Game, Source};
@@ -15,6 +16,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::os::unix::process::{CommandExt, ExitStatusExt};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 pub mod detect;
@@ -248,6 +250,14 @@ pub fn title_key(k: &Known) -> String {
     if id.len() == 8 && id.chars().all(|c| c.is_ascii_hexdigit()) && id != "00000000" { id } else { util::slug(&k.name) }
 }
 
+/// The consoles whose list had no runner for this kind of computer when it was last looked at.
+static NONE_FOR_HERE: [AtomicBool; Console::ALL.len()] = [const { AtomicBool::new(false) }; Console::ALL.len()];
+
+/// What the player is told when what these games run on isn't made for this kind of computer.
+pub fn not_made_for_here(console: &str) -> String {
+    t!("{console} games can't be played on this computer yet: what they run on isn't made for {arch} processors.", console, arch = Arch::HERE.label())
+}
+
 // -------------------------------------------------------------------------------------------------------------- places
 
 impl Console {
@@ -269,8 +279,22 @@ impl Console {
         self.runner().list_url().rsplit('/').next().unwrap_or_default()
     }
 
+    /// Why its games can't be played on this computer, if they can't: its list, when last looked at, had no runner for
+    /// this kind of computer.
+    pub fn unsupported(self) -> Option<String> {
+        (NONE_FOR_HERE[self as usize].load(Ordering::Relaxed) && !self.installed()).then(|| not_made_for_here(self.name()))
+    }
+    /// It may have nothing to download yet, here: looked up first.
+    pub fn may_not_be_out(self) -> bool {
+        self.runner().may_not_be_out() || Arch::HERE != Arch::X86_64
+    }
+
+    /// Its program is there, and for this kind of computer (not one in a home folder copied from another).
+    fn program_here(self) -> bool {
+        self.binary().is_file() && Arch::of_program(&self.binary()).is_none_or(|a| a == Arch::HERE)
+    }
     pub fn installed(self) -> bool {
-        self.binary().is_file() && Installed::load(self.dir()).ready
+        self.program_here() && Installed::load(self.dir()).ready
     }
 
     /// The runner's version, for reports.
@@ -300,7 +324,9 @@ impl Console {
             },
             _ => github::fetch_text_if_there(at.as_deref().unwrap_or(self.runner().list_url()))?,
         };
-        Ok(text.map(|t| self.read_list(&t)).filter(|l| entry(l, RUNTIME).is_ok()))
+        let list = text.map(|t| self.read_list(&t)).filter(|l| entry(l, RUNTIME).is_ok());
+        NONE_FOR_HERE[self as usize].store(Arch::HERE != Arch::X86_64 && list.is_none(), Ordering::Relaxed);
+        Ok(list)
     }
 
     /// The list the offline installer left, if its files are there (or in place) too.
@@ -313,7 +339,7 @@ impl Console {
 
     /// There is something to download (looked up, for a runner that may not be out yet).
     pub fn is_out(self) -> bool {
-        !self.runner().may_not_be_out() || self.offline_list().is_some() || matches!(self.online_list(), Ok(Some(_)))
+        !self.may_not_be_out() || self.offline_list().is_some() || matches!(self.online_list(), Ok(Some(_)))
     }
 
     /// About how much is downloaded for its games (nothing, when the offline installer left it here).
@@ -333,10 +359,10 @@ impl Console {
         let list = match if first { self.offline_list() } else { None } {
             Some(l) => l,
             None => self.online_list().map_err(|e| t!("couldn't get the list of downloads: {e}", e))?
-                .ok_or_else(|| t!("what {console} games run on can't be downloaded at the moment: try again later", console))?,
+                .ok_or_else(|| self.unsupported().unwrap_or_else(|| t!("what {console} games run on can't be downloaded at the moment: try again later", console)))?,
         };
         let mut have = Installed::load(self.dir());
-        if !self.binary().is_file() {
+        if !self.program_here() {
             have.parts.remove(RUNTIME);
         }
         let todo: Vec<(&Part, &Entry)> = self.runner().parts().iter().filter_map(|p| Some((p, entry(&list, p.name).ok()?))).filter(|(_, e)| !have.has(e)).collect();
@@ -987,6 +1013,9 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
         return session.failed(1, t!("it isn't in the library any more").into(), None);
     };
     if !c.installed() {
+        if !c.is_out() && c.unsupported().is_some() {
+            return session.failed(1, not_made_for_here(c.name()), None);
+        }
         return session.failed(1, t!("what {console} games run on isn't here: open Pogue and start it from there", console = c.name()), None);
     }
     if !k.path.exists() {

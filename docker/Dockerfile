@@ -14,3 +14,6 @@ RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-to
  && cargo install --locked cargo-zigbuild@0.19.8 \
  && rm -rf /opt/cargo/registry /opt/cargo/git \
  && chmod -R a+rwX /opt/cargo /opt/rustup
+# Pogue for ARM64 Linux is cross-compiled here too (scripts/build.sh --arm64, which looks for this label)
+RUN rustup target add aarch64-unknown-linux-gnu && chmod -R a+rwX /opt/rustup
+LABEL pogue.targets="x86_64 aarch64"

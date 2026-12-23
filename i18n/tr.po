@@ -7970,3 +7970,43 @@ msgstr "📋 Sorun raporunu kopyala"
 #: src/ui/sidebar.rs:377
 msgid "📨 Submit last log"
 msgstr "📨 Son günlüğü gönder"
+
+#: src/ui/mod.rs:2488
+msgid "An Xbox or Xbox 360 game: its disc image or package…"
+msgstr "Bir Xbox veya Xbox 360 oyunu: disk kalıbı veya paketi…"
+
+#: src/ui/mod.rs:1556
+msgid "Choose an Xbox or Xbox 360 game"
+msgstr "Bir Xbox veya Xbox 360 oyunu seçin"
+
+#: src/ui/mod.rs:1557
+msgid "Choose an Xbox or Xbox 360 game's folder, or a folder of them"
+msgstr "Bir Xbox veya Xbox 360 oyununun klasörünü ya da bu tür klasörleri içeren bir klasörü seçin"
+
+#: src/ui/mod.rs:2327
+msgid "Drop a package, a Windows, Windows 3.x, DOS, Android, Xbox or Xbox 360 game or installer, a folder or a disc image to add it"
+msgstr "Eklemek için bir paket, bir Windows, Windows 3.x, DOS, Android, Xbox veya Xbox 360 oyunu ya da yükleyicisi, bir klasör veya bir disk kalıbı bırakın"
+
+#: src/ui/mod.rs:2492
+msgid "Xbox and Xbox 360 games: a folder with one or more…"
+msgstr "Xbox ve Xbox 360 oyunları: bir veya daha fazla oyun içeren bir klasör…"
+
+#: src/ui/library.rs:204
+msgid "You can also drop a package file, a Windows installer or program, an Android, Xbox or Xbox 360 game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "Bu pencereye bir paket dosyası, bir Windows yükleyicisi veya programı, bir Android, Xbox veya Xbox 360 oyunu, bir klasör ya da bir disk kalıbı (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) da bırakabilirsiniz."
+
+#: src/ui/mod.rs:1784
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox or Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "{name}, Pogue'un yükleyebileceği bir şey değil: bir paket dosyası (.appx, .msix, .appxbundle, .msixbundle, Windows Phone .xap), bir Windows yükleyicisi veya programı (.exe, .msi), bir Windows 3.x veya DOS oyunu (.exe, .com), bir Android oyunu (.apk, .xapk, .apks, .apkm), bir Xbox veya Xbox 360 oyunu, bir oyun klasörü, bir .pogue arşivi ya da bir disk kalıbı (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) bırakın."
+
+#: src/consoles.rs
+msgid "{console} games can't be played on this computer yet: what they run on isn't made for {arch} processors."
+msgstr "{console} oyunları bu bilgisayarda henüz oynanamıyor: üzerinde çalıştıkları programın {arch} işlemciler için sürümü yok."
+
+#: src/runtime.rs
+msgid "{folder} is a wine-pogue for another kind of processor: this computer needs the one for {arch}"
+msgstr "{folder} başka bir işlemci türü için bir wine-pogue: bu bilgisayara {arch} için olanı gerekiyor"
+
+#: src/wingames.rs
+msgid "A whole Windows needs DOSBox-X, and wine-pogue has none for ARM64 computers yet: install the DOSBox-X package of your Linux distribution, if it has one."
+msgstr "Eksiksiz bir Windows için DOSBox-X gerekir ve wine-pogue'un ARM64 bilgisayarlar için henüz bir DOSBox-X'i yok: varsa Linux dağıtımınızın DOSBox-X paketini yükleyin."

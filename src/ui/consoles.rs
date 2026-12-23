@@ -79,6 +79,10 @@ impl Gui {
     }
 
     fn add_console(&mut self, c: Console, places: Vec<PathBuf>) {
+        if let Some(why) = c.unsupported() {
+            self.banner(Level::Warning, why);
+            return;
+        }
         let ui = &mut self.consoles[c as usize];
         if ui.job.is_some() {
             ui.places.extend(places); // they go on by themselves after it

@@ -157,7 +157,7 @@ fn is_ours(entry: &Value, app: &App) -> bool {
     is_pogue_exe(&exe) && opts.trim() == launch_options(app)
 }
 
-/// Is a shortcut's Exe (quoted) Pogue: pogue, pogue-x86_64, or its name before 0.5, wine-uwp-gui[-x86_64]?
+/// Is a shortcut's Exe (quoted) Pogue: pogue, pogue-x86_64, pogue-aarch64, or its name before 0.5, wine-uwp-gui[-x86_64]?
 fn is_pogue_exe(exe: &str) -> bool {
     let name = Path::new(exe.trim().trim_matches('"')).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
     name.starts_with("pogue") || name.starts_with("wine-uwp-gui")

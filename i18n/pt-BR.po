@@ -7970,3 +7970,43 @@ msgstr "📋 Copiar relatório de problema"
 #: src/ui/sidebar.rs:377
 msgid "📨 Submit last log"
 msgstr "📨 Enviar último log"
+
+#: src/ui/mod.rs:2488
+msgid "An Xbox or Xbox 360 game: its disc image or package…"
+msgstr "Um jogo de Xbox ou Xbox 360: a imagem de disco ou o pacote…"
+
+#: src/ui/mod.rs:1556
+msgid "Choose an Xbox or Xbox 360 game"
+msgstr "Escolha um jogo de Xbox ou Xbox 360"
+
+#: src/ui/mod.rs:1557
+msgid "Choose an Xbox or Xbox 360 game's folder, or a folder of them"
+msgstr "Escolha a pasta de um jogo de Xbox ou Xbox 360, ou uma pasta com vários"
+
+#: src/ui/mod.rs:2327
+msgid "Drop a package, a Windows, Windows 3.x, DOS, Android, Xbox or Xbox 360 game or installer, a folder or a disc image to add it"
+msgstr "Solte aqui um pacote, um jogo ou instalador de Windows, Windows 3.x, DOS, Android, Xbox ou Xbox 360, uma pasta ou uma imagem de disco para adicioná-lo"
+
+#: src/ui/mod.rs:2492
+msgid "Xbox and Xbox 360 games: a folder with one or more…"
+msgstr "Jogos de Xbox e Xbox 360: uma pasta com um ou mais…"
+
+#: src/ui/library.rs:204
+msgid "You can also drop a package file, a Windows installer or program, an Android, Xbox or Xbox 360 game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "Você também pode soltar nesta janela um arquivo de pacote, um instalador ou programa do Windows, um jogo de Android, Xbox ou Xbox 360, uma pasta ou uma imagem de disco (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+
+#: src/ui/mod.rs:1784
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox or Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "{name} não é algo que o Pogue instale: solte um arquivo de pacote (.appx, .msix, .appxbundle, .msixbundle, um .xap do Windows Phone), um instalador ou programa do Windows (.exe, .msi), um jogo de Windows 3.x ou DOS (.exe, .com), um jogo Android (.apk, .xapk, .apks, .apkm), um jogo de Xbox ou Xbox 360, a pasta de um jogo, um pacote .pogue ou uma imagem de disco (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+
+#: src/consoles.rs
+msgid "{console} games can't be played on this computer yet: what they run on isn't made for {arch} processors."
+msgstr "Os jogos de {console} ainda não podem ser jogados neste computador: aquilo em que eles rodam não existe para processadores {arch}."
+
+#: src/runtime.rs
+msgid "{folder} is a wine-pogue for another kind of processor: this computer needs the one for {arch}"
+msgstr "{folder} é um wine-pogue para outro tipo de processador: este computador precisa do que é para {arch}"
+
+#: src/wingames.rs
+msgid "A whole Windows needs DOSBox-X, and wine-pogue has none for ARM64 computers yet: install the DOSBox-X package of your Linux distribution, if it has one."
+msgstr "Um Windows completo precisa do DOSBox-X, e o wine-pogue ainda não tem um para computadores ARM64: instale o pacote DOSBox-X da sua distribuição Linux, se ela tiver um."

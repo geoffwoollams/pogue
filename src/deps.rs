@@ -1,4 +1,5 @@
 //! What wine-pogue needs on the host, and how to install what is missing on this distribution.
+use crate::arch::Arch;
 use crate::util;
 use std::path::Path;
 
@@ -11,7 +12,8 @@ pub struct Missing {
 }
 
 fn lib_present(name: &str) -> bool {
-    ["/usr/lib/x86_64-linux-gnu", "/usr/lib64", "/usr/lib", "/lib/x86_64-linux-gnu", "/lib64", "/usr/local/lib"]
+    let debian = format!("lib/{}-linux-gnu", Arch::HERE.name());
+    [&format!("/usr/{debian}"), "/usr/lib64", "/usr/lib", &format!("/{debian}"), "/lib64", "/usr/local/lib"]
         .iter()
         .any(|d| Path::new(d).join(name).exists())
 }

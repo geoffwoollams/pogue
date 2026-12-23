@@ -185,6 +185,8 @@ published = uwptool.parse_downloads(open(sys.argv[2]).read())
 for e in published:
     if e["name"].startswith("electron/"):
         continue   # below: only this processor's, and only when the runner hasn't got it
+    if e["name"] == "dosbox-x/arm64":
+        continue   # the installer is for x86-64 computers
     want.setdefault(e["sha256"], (e["name"], []))[1].extend(e["sources"])
 for name, archs in uwptool.FRAMEWORK_DOWNLOADS.items():
     for arch, (version, url, member, sha256) in archs.items():
@@ -304,7 +306,7 @@ runner_downloads() { # <folder in the payload> <list> <checkout> <repository> [o
         return
     fi
     while read -r name version s _min urls; do
-        case "$name" in ''|\#*) continue ;; esac
+        case "$name" in ''|\#*|*/arm64) continue ;; esac   # (the installer is for x86-64 computers)
         [[ "$s" =~ ^[0-9a-f]{64}$ ]] || die "$2: $name $version has no checksum"
         read -ra urls <<< "$urls"
         # the checkout's own build of it, under the name its address ends in

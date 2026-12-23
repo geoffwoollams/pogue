@@ -7970,3 +7970,43 @@ msgstr "📋 Tāruatia te pūrongo raruraru"
 #: src/ui/sidebar.rs:377
 msgid "📨 Submit last log"
 msgstr "📨 Tukuna te rangitaki whakamutunga"
+
+#: src/ui/mod.rs:2488
+msgid "An Xbox or Xbox 360 game: its disc image or package…"
+msgstr "He kēmu Xbox, Xbox 360 rānei: tōna atahanga kōpae, tōna mōkihi rānei…"
+
+#: src/ui/mod.rs:1556
+msgid "Choose an Xbox or Xbox 360 game"
+msgstr "Kōwhiria he kēmu Xbox, Xbox 360 rānei"
+
+#: src/ui/mod.rs:1557
+msgid "Choose an Xbox or Xbox 360 game's folder, or a folder of them"
+msgstr "Kōwhiria te kōpaki o tētahi kēmu Xbox, Xbox 360 rānei, tētahi kōpaki rānei kei roto ētahi kēmu pērā"
+
+#: src/ui/mod.rs:2327
+msgid "Drop a package, a Windows, Windows 3.x, DOS, Android, Xbox or Xbox 360 game or installer, a folder or a disc image to add it"
+msgstr "Whakatakahia mai he mōkihi, he kēmu, he kaitāuta rānei mō Windows, Windows 3.x, DOS, Android, Xbox, Xbox 360 rānei, he kōpaki, he atahanga kōpae rānei, kia tāpirihia"
+
+#: src/ui/mod.rs:2492
+msgid "Xbox and Xbox 360 games: a folder with one or more…"
+msgstr "He kēmu Xbox, Xbox 360 rānei: he kōpaki kei roto tētahi kēmu, ētahi kēmu rānei…"
+
+#: src/ui/library.rs:204
+msgid "You can also drop a package file, a Windows installer or program, an Android, Xbox or Xbox 360 game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "Ka taea hoki e koe te whakataka mai he kōnae mōkihi, he kaitāuta, he hōtaka Windows rānei, he kēmu Android, he kēmu Xbox, he kēmu Xbox 360, he kōpaki, he atahanga kōpae rānei (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) ki runga i tēnei matapihi."
+
+#: src/ui/mod.rs:1784
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox or Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "ehara a {name} i tētahi mea ka tāutahia e Pogue: whakatakahia mai he kōnae mōkihi (.appx, .msix, .appxbundle, .msixbundle, he .xap Windows Phone), he kaitāuta, he hōtaka Windows rānei (.exe, .msi), he kēmu Windows 3.x, DOS rānei (.exe, .com), he kēmu Android (.apk, .xapk, .apks, .apkm), he kēmu Xbox, he kēmu Xbox 360, te kōpaki o tētahi kēmu, he paihere .pogue, he atahanga kōpae rānei (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+
+#: src/consoles.rs
+msgid "{console} games can't be played on this computer yet: what they run on isn't made for {arch} processors."
+msgstr "Kāore anō e taea ngā kēmu {console} te purei i tēnei rorohiko: kāore he putanga mō ngā pūtukatuka {arch} o te mea e whakahaere ana i a rātou."
+
+#: src/runtime.rs
+msgid "{folder} is a wine-pogue for another kind of processor: this computer needs the one for {arch}"
+msgstr "he wine-pogue a {folder} mō tētahi atu momo pūtukatuka: me whai tēnei rorohiko i te mea mō {arch}"
+
+#: src/wingames.rs
+msgid "A whole Windows needs DOSBox-X, and wine-pogue has none for ARM64 computers yet: install the DOSBox-X package of your Linux distribution, if it has one."
+msgstr "E hiahiatia ana a DOSBox-X e tētahi Windows katoa, engari kāore anō he mea a wine-pogue mō ngā rorohiko ARM64: tāutahia te mōkihi DOSBox-X o tō tohanga Linux, mēnā he mea tāna."

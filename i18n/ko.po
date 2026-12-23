@@ -7932,3 +7932,43 @@ msgstr "📋 문제 보고서 복사"
 #: src/ui/sidebar.rs:377
 msgid "📨 Submit last log"
 msgstr "📨 마지막 로그 제출"
+
+#: src/ui/mod.rs:2488
+msgid "An Xbox or Xbox 360 game: its disc image or package…"
+msgstr "Xbox 또는 Xbox 360 게임: 디스크 이미지 또는 패키지…"
+
+#: src/ui/mod.rs:1556
+msgid "Choose an Xbox or Xbox 360 game"
+msgstr "Xbox 또는 Xbox 360 게임 선택"
+
+#: src/ui/mod.rs:1557
+msgid "Choose an Xbox or Xbox 360 game's folder, or a folder of them"
+msgstr "Xbox 또는 Xbox 360 게임 폴더, 또는 게임 폴더들이 든 폴더 선택"
+
+#: src/ui/mod.rs:2327
+msgid "Drop a package, a Windows, Windows 3.x, DOS, Android, Xbox or Xbox 360 game or installer, a folder or a disc image to add it"
+msgstr "패키지, Windows·Windows 3.x·DOS·Android·Xbox·Xbox 360 게임이나 설치 프로그램, 폴더, 디스크 이미지를 끌어다 놓으면 추가됩니다"
+
+#: src/ui/mod.rs:2492
+msgid "Xbox and Xbox 360 games: a folder with one or more…"
+msgstr "Xbox 및 Xbox 360 게임: 게임이 하나 이상 든 폴더…"
+
+#: src/ui/library.rs:204
+msgid "You can also drop a package file, a Windows installer or program, an Android, Xbox or Xbox 360 game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "이 창에 패키지 파일, Windows 설치 프로그램이나 프로그램, Android, Xbox 또는 Xbox 360 게임, 폴더, 디스크 이미지(.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)를 끌어다 놓아도 됩니다."
+
+#: src/ui/mod.rs:1784
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox or Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "{name}은(는) Pogue가 설치할 수 있는 항목이 아닙니다. 패키지 파일(.appx, .msix, .appxbundle, .msixbundle, Windows Phone .xap), Windows 설치 프로그램이나 프로그램(.exe, .msi), Windows 3.x나 DOS 게임(.exe, .com), Android 게임(.apk, .xapk, .apks, .apkm), Xbox 또는 Xbox 360 게임, 게임 폴더, .pogue 번들, 디스크 이미지(.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)를 끌어다 놓으세요."
+
+#: src/consoles.rs
+msgid "{console} games can't be played on this computer yet: what they run on isn't made for {arch} processors."
+msgstr "{console} 게임은 아직 이 컴퓨터에서 플레이할 수 없습니다. 게임 실행에 필요한 프로그램이 {arch} 프로세서용으로는 없습니다."
+
+#: src/runtime.rs
+msgid "{folder} is a wine-pogue for another kind of processor: this computer needs the one for {arch}"
+msgstr "{folder}은(는) 다른 종류의 프로세서용 wine-pogue입니다: 이 컴퓨터에는 {arch}용이 필요합니다"
+
+#: src/wingames.rs
+msgid "A whole Windows needs DOSBox-X, and wine-pogue has none for ARM64 computers yet: install the DOSBox-X package of your Linux distribution, if it has one."
+msgstr "Windows 전체를 실행하려면 DOSBox-X가 필요한데, wine-pogue에는 아직 ARM64 컴퓨터용이 없습니다. 사용 중인 Linux 배포판에 DOSBox-X 패키지가 있으면 설치하세요."

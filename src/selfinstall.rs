@@ -1,13 +1,21 @@
 //! Installing Pogue into the applications menu (Games), file associations for package files, and self-update.
+use crate::arch::Arch;
 use crate::{github, icon, paths, util};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 pub const REPO: &str = "geoffwoollams/pogue";
-pub const ASSET: &str = "pogue-x86_64";
+/// Pogue's file in its releases, for the kind of computer this one was built for: it updates itself from no other.
+pub const ASSET: &str = asset_for(Arch::HERE);
+const fn asset_for(arch: Arch) -> &'static str {
+    match arch {
+        Arch::X86_64 => "pogue-x86_64",
+        Arch::Aarch64 => "pogue-aarch64",
+    }
+}
 /// The binary's name in releases before 0.5 (Pogue was wine-uwp-gui): 0.5 and later releases carry it too for a while,
-/// for older copies to update from.
-pub const OLD_ASSET: &str = "wine-uwp-gui-x86_64";
+/// for older copies to update from. (x86-64 only, as Pogue was.)
+const OLD_ASSET: &str = "wine-uwp-gui-x86_64";
 pub const APP_ID: &str = "pogue";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -153,7 +161,12 @@ pub fn handoff() -> Installed {
     let inst = paths::installed_exe();
     let Some(cur) = exe_path() else { return Installed::Already };
     let fresh = !inst.exists();
-    let replace = fresh || match installed_version(&inst) {
+    let version = installed_version(&inst);
+    // the installed one is for another kind of computer, and works here (emulated): it stays, and this one runs as it is
+    if version.is_some() && Arch::of_program(&inst).is_some_and(|a| a != Arch::HERE) {
+        return Installed::Already;
+    }
+    let replace = fresh || match version {
         None => true,
         Some(v) => github::newer(VERSION, &v) || (v == VERSION && dev_build() && !same_file(&cur, &inst)),
     };
@@ -356,15 +369,21 @@ pub fn uninstall() -> Result<(), String> {
     Ok(())
 }
 
-/// The binary's name in a release: pogue-x86_64, or wine-uwp-gui-x86_64 in one from before 0.5.
-fn release_asset(r: &github::Release) -> Option<&'static str> {
-    [ASSET, OLD_ASSET].into_iter().find(|a| r.asset(a).is_some())
+/// The name a release has the binary for these computers under: pogue-x86_64 or pogue-aarch64 (wine-uwp-gui-x86_64 in one
+/// from before 0.5). None when it has none: it is no update then.
+fn release_asset(r: &github::Release, arch: Arch) -> Option<&'static str> {
+    [Some(asset_for(arch)), (arch == Arch::X86_64).then_some(OLD_ASSET)].into_iter().flatten().find(|a| r.asset(a).is_some())
+}
+
+/// Whether a release is an update for the Pogue of this version for these computers.
+fn is_update(r: &github::Release, version: &str, arch: Arch) -> bool {
+    github::newer(&r.tag_name, version) && release_asset(r, arch).is_some()
 }
 
 /// A newer Pogue on GitHub, if there is one.
 pub fn check_update() -> Result<Option<github::Release>, String> {
     let r = github::newest_release(REPO)?;
-    if github::newer(&r.tag_name, VERSION) && release_asset(&r).is_some() {
+    if is_update(&r, VERSION, Arch::HERE) {
         Ok(Some(r))
     } else {
         Ok(None)
@@ -393,7 +412,7 @@ pub fn can_self_update() -> bool {
 /// Download the release's binary, check it, and put it in place of this one. The caller restarts.
 pub fn apply_update(r: &github::Release, mut progress: impl FnMut(Option<f32>)) -> Result<PathBuf, String> {
     use std::os::unix::fs::PermissionsExt;
-    let name = release_asset(r).ok_or(t!("the release has no binary"))?;
+    let name = release_asset(r, Arch::HERE).ok_or(t!("the release has no binary"))?;
     let asset = r.asset(name).ok_or(t!("the release has no binary"))?;
     let sum = r.asset(&format!("{name}.sha256")).ok_or(t!("the release has no checksum"))?;
     let expected = github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?).ok_or(t!("unreadable checksum"))?;
@@ -425,6 +444,27 @@ pub fn restart(exe: &Path) -> ! {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn updates_are_this_computers() {
+        let release = |tag: &str, assets: &[&str]| github::Release { tag_name: tag.into(), body: None, draft: false,
+            assets: assets.iter().map(|a| github::Asset { name: a.to_string(), browser_download_url: String::new() }).collect() };
+        use Arch::{Aarch64, X86_64};
+        let both = release("v0.9.0", &["pogue-aarch64", "pogue-aarch64.sha256", "pogue-x86_64", "pogue-x86_64.sha256"]);
+        for (arch, other) in [(X86_64, Aarch64), (Aarch64, X86_64)] {
+            assert_eq!(release_asset(&both, arch), Some(asset_for(arch)));
+            assert_eq!(asset_for(arch), format!("pogue-{}", arch.name()));
+            assert!(is_update(&both, "0.8.0", arch) && !is_update(&both, "0.9.0", arch));
+            let theirs = release("v0.9.0", &[asset_for(other)]);
+            assert!(release_asset(&theirs, arch).is_none() && !is_update(&theirs, "0.8.0", arch));
+        }
+        assert_eq!(ASSET, asset_for(Arch::HERE));
+        // the names from before 0.5, for x86-64 only
+        let old = release("v0.4.0", &["wine-uwp-gui-x86_64"]);
+        assert_eq!((release_asset(&old, X86_64), release_asset(&old, Aarch64)), (Some(OLD_ASSET), None));
+        let two = release("v0.5.0", &["wine-uwp-gui-x86_64", "pogue-x86_64"]);
+        assert_eq!(release_asset(&two, X86_64), Some("pogue-x86_64"));
+    }
 
     #[test]
     fn launchers_repointed() {

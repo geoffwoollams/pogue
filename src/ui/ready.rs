@@ -100,6 +100,8 @@ pub(super) struct Ready {
     /// The consoles whose runner was looked for and is there to be downloaded.
     out: Arc<Mutex<Vec<Console>>>,
     android: Option<usize>,
+    /// Whether there is an Android for this computer, once it was looked up.
+    android_out: Arc<Mutex<Option<bool>>>,
     /// Why Android games can't run here, looked up once.
     no_android: Option<Option<String>>,
     /// Whether a BIOS is here for the PlayStation 2, and when that was looked at.
@@ -122,13 +124,20 @@ impl Gui {
         for c in out {
             self.console_get_ready(c);
         }
+        let android = self.ready.android_out.lock().unwrap().take();
+        if let Some(out) = android {
+            self.ready.no_android = None;
+            if out {
+                self.android_begin();
+            }
+        }
         if self.ready.tried || self.runtime_job.is_some() || (!self.rt.installed() && self.rt.managed()) {
             return;
         }
         self.ready.tried = true;
         self.first_setup();
         for c in Console::ALL.into_iter().filter(|c| !c.installed()) {
-            if !c.runner().may_not_be_out() {
+            if !c.may_not_be_out() {
                 self.console_get_ready(c);
                 continue;
             }
@@ -139,6 +148,18 @@ impl Gui {
                 wake();
             });
         }
+        if crate::arch::Arch::HERE == crate::arch::Arch::X86_64 {
+            self.android_begin();
+        } else if !android::installed() {
+            let (out, wake) = (self.ready.android_out.clone(), self.wake());
+            std::thread::spawn(move || {
+                *out.lock().unwrap() = Some(android::is_out());
+                wake();
+            });
+        }
+    }
+
+    fn android_begin(&mut self) {
         if !android::installed() && self.no_android().is_none() {
             self.ready.showing = true;
             self.android_get_ready();
@@ -220,9 +241,11 @@ impl Gui {
             *far = far.or(self.ready.modern);
         }
         let windows = of(self.job(self.runtime_job.as_ref().map(|(id, _)| *id)), self.rt.installed());
-        let there = |c: &Console| !c.runner().may_not_be_out() || c.installed() || self.ready.consoles[*c as usize].is_some();
-        let consoles = |k: Kind| together(k.consoles().iter().filter(|c| there(c))
-            .map(|c| (c.runner().parts().iter().map(|p| p.size as f32).sum(), of(self.job(self.ready.consoles[*c as usize]), c.installed()))).collect());
+        let there = |c: &Console| !c.may_not_be_out() || c.installed() || c.unsupported().is_some() || self.ready.consoles[*c as usize].is_some();
+        let consoles = |k: Kind| together(k.consoles().iter().filter(|c| there(c)).map(|c| {
+            let now = c.unsupported().map_or_else(|| of(self.job(self.ready.consoles[*c as usize]), c.installed()), Now::Never);
+            (c.runner().parts().iter().map(|p| p.size as f32).sum(), now)
+        }).collect());
         let mut playstation = consoles(Kind::PlayStation);
         if playstation == Now::Done && no_bios {
             playstation = Now::Needs(needs_bios());
@@ -401,7 +424,11 @@ fn needs_bios() -> String {
 }
 
 /// What is going on with several that share a tile, each with how much it is to download.
-fn together(parts: Vec<(f32, Now)>) -> Now {
+fn together(mut parts: Vec<(f32, Now)>) -> Now {
+    // (one that this computer can't run says so only when it is the only one)
+    if parts.iter().any(|(_, n)| !matches!(n, Now::Never(_))) {
+        parts.retain(|(_, n)| !matches!(n, Now::Never(_)));
+    }
     let far = parts.iter().map(|(size, n)| size * match n {
         Now::Done => 1.0,
         Now::Busy(p, _) => p.unwrap_or(0.0),
