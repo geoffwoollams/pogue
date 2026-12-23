@@ -39,10 +39,6 @@ msgstr ""
 msgid "+ adds another key a button presses at the same time, such as Ctrl+Alt, or Enter and Alt for menus and play alike."
 msgstr ""
 
-#: src/settings.rs:365
-msgid "16-bit"
-msgstr ""
-
 #: src/ps2.rs:24
 msgid "16:9 is for games with a widescreen option of their own: turn it on in the game too."
 msgstr ""
@@ -333,7 +329,7 @@ msgstr ""
 msgid "Add an unpacked package folder…"
 msgstr ""
 
-#: src/settings.rs:174
+#: src/settings.rs:172
 msgid "Add friends"
 msgstr ""
 
@@ -452,7 +448,7 @@ msgstr ""
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr ""
 
-#: src/settings.rs:363
+#: src/settings.rs:361
 msgid "All"
 msgstr ""
 
@@ -535,7 +531,7 @@ msgstr ""
 msgid "An update for what {console} games run on is available."
 msgstr ""
 
-#: src/settings.rs:367
+#: src/settings.rs:364
 msgid "Android"
 msgstr ""
 
@@ -568,7 +564,7 @@ msgstr ""
 msgid "Android games run on a small Android of their own, made for Pogue. You only ever see the game: Android starts and stops with it. Pogue has to download it once."
 msgstr ""
 
-#: src/settings.rs:367
+#: src/settings.rs:364
 msgid "Android games set up in Pogue"
 msgstr ""
 
@@ -734,7 +730,7 @@ msgstr ""
 msgid "Bring the game's window to the front"
 msgstr ""
 
-#: src/settings.rs:173
+#: src/settings.rs:171
 msgid "Buy content"
 msgstr ""
 
@@ -858,7 +854,7 @@ msgstr ""
 msgid "Change…"
 msgstr ""
 
-#: src/settings.rs:170
+#: src/settings.rs:168
 msgid "Chat with other players"
 msgstr ""
 
@@ -1447,7 +1443,7 @@ msgstr ""
 msgid "Esc"
 msgstr ""
 
-#: src/settings.rs:363
+#: src/settings.rs:361
 msgid "Every game in the library"
 msgstr ""
 
@@ -1512,7 +1508,7 @@ msgstr ""
 msgid "Exporting {title}"
 msgstr ""
 
-#: src/settings.rs:373
+#: src/settings.rs:367
 msgid "External"
 msgstr ""
 
@@ -1731,10 +1727,6 @@ msgstr ""
 
 #: src/ui/network.rs:282
 msgid "Games go into {folder}"
-msgstr ""
-
-#: src/settings.rs:370
-msgid "Games of the first PlayStation set up in Pogue"
 msgstr ""
 
 #: src/ui/dialogs.rs:1019
@@ -2187,7 +2179,7 @@ msgstr ""
 msgid "Join a game…"
 msgstr ""
 
-#: src/settings.rs:169
+#: src/settings.rs:167
 msgid "Join parties"
 msgstr ""
 
@@ -2572,6 +2564,10 @@ msgstr ""
 msgid "Missing on this PC: {list}."
 msgstr ""
 
+#: src/settings.rs:362
+msgid "Modern Windows"
+msgstr ""
+
 #: src/ui/ready.rs:43
 msgid "Modern games"
 msgstr ""
@@ -2875,7 +2871,7 @@ msgstr ""
 msgid "One more step for Android games"
 msgstr ""
 
-#: src/settings.rs:168
+#: src/settings.rs:166
 msgid "Online and LAN multiplayer sessions"
 msgstr ""
 
@@ -2983,8 +2979,8 @@ msgstr ""
 msgid "Or choose a town or city"
 msgstr ""
 
-#: src/settings.rs:368
-msgid "Original Xbox games set up in Pogue"
+#: src/settings.rs:365
+msgid "Original Xbox and Xbox 360 games set up in Pogue"
 msgstr ""
 
 #: src/ui/windows.rs:1193
@@ -2993,10 +2989,6 @@ msgstr ""
 
 #: src/ui/network.rs:453
 msgid "Other Pogues on this network see this computer by its name and can offer it games and saves. Nothing comes without you accepting it here."
-msgstr ""
-
-#: src/settings.rs:366
-msgid "Other Windows games and programs set up in Pogue"
 msgstr ""
 
 #: src/ui/sidebar.rs:651
@@ -3011,7 +3003,7 @@ msgstr ""
 msgid "Other environment variables (NAME=value, one per line):"
 msgstr ""
 
-#: src/settings.rs:373
+#: src/settings.rs:367
 msgid "Other launchers' games: Steam, Lutris, Heroic and Bottles"
 msgstr ""
 
@@ -3091,7 +3083,7 @@ msgstr ""
 msgid "Parental controls"
 msgstr ""
 
-#: src/settings.rs:169
+#: src/settings.rs:167
 msgid "Party chat and joining friends' parties"
 msgstr ""
 
@@ -3180,7 +3172,7 @@ msgstr ""
 msgid "Play media in another process"
 msgstr ""
 
-#: src/settings.rs:168
+#: src/settings.rs:166
 msgid "Play multiplayer games"
 msgstr ""
 
@@ -3211,16 +3203,8 @@ msgstr ""
 msgid "PlayStation 2 games need the BIOS of a PlayStation 2: open Pogue and drop yours on it"
 msgstr ""
 
-#: src/settings.rs:371
-msgid "PlayStation 2 games set up in Pogue"
-msgstr ""
-
 #: src/others.rs:49
 msgid "PlayStation 3 game"
-msgstr ""
-
-#: src/settings.rs:372
-msgid "PlayStation 3 games set up in Pogue"
 msgstr ""
 
 #: src/others.rs:47
@@ -3233,6 +3217,10 @@ msgstr ""
 
 #: src/ui/consoles.rs:456
 msgid "PlayStation games aren't set up yet: drop one on Pogue."
+msgstr ""
+
+#: src/settings.rs:366
+msgid "PlayStation, PlayStation 2 and PlayStation 3 games set up in Pogue"
 msgstr ""
 
 #: src/ui/dialogs.rs:105
@@ -3401,7 +3389,7 @@ msgstr ""
 msgid "Provide web sign-in to other apps"
 msgstr ""
 
-#: src/settings.rs:173
+#: src/settings.rs:171
 msgid "Purchases in games and add-ons"
 msgstr ""
 
@@ -3720,6 +3708,10 @@ msgstr ""
 msgid "Resume"
 msgstr ""
 
+#: src/settings.rs:363
+msgid "Retro"
+msgstr ""
+
 #: src/ui/ready.rs:42
 msgid "Retro games"
 msgstr ""
@@ -3917,7 +3909,7 @@ msgstr ""
 msgid "See all keyboard and mouse input"
 msgstr ""
 
-#: src/settings.rs:172
+#: src/settings.rs:170
 msgid "See content other players made"
 msgstr ""
 
@@ -3929,7 +3921,7 @@ msgstr ""
 msgid "See other apps' processes and memory"
 msgstr ""
 
-#: src/settings.rs:175
+#: src/settings.rs:173
 msgid "See other players' profiles"
 msgstr ""
 
@@ -4012,7 +4004,7 @@ msgstr ""
 msgid "Sending"
 msgstr ""
 
-#: src/settings.rs:174
+#: src/settings.rs:172
 msgid "Sending and accepting friend requests"
 msgstr ""
 
@@ -4126,7 +4118,7 @@ msgstr ""
 msgid "Share a folder with its publisher's other apps"
 msgstr ""
 
-#: src/settings.rs:176
+#: src/settings.rs:174
 msgid "Share and broadcast"
 msgstr ""
 
@@ -4134,7 +4126,7 @@ msgstr ""
 msgid "Shared"
 msgstr ""
 
-#: src/settings.rs:176
+#: src/settings.rs:174
 msgid "Sharing clips and screenshots, social networks and broadcasting"
 msgstr ""
 
@@ -4484,8 +4476,8 @@ msgstr ""
 msgid "Store app"
 msgstr ""
 
-#: src/settings.rs:364
-msgid "Store apps and games (UWP)"
+#: src/settings.rs:362
+msgid "Store apps, and Windows games and programs set up in Pogue"
 msgstr ""
 
 #: src/ps2.rs:34
@@ -4578,7 +4570,7 @@ msgstr ""
 msgid "Testers found that this game needs them. They count unless you choose something else above."
 msgstr ""
 
-#: src/settings.rs:170
+#: src/settings.rs:168
 msgid "Text and voice chat, in games and outside them"
 msgstr ""
 
@@ -5091,10 +5083,6 @@ msgstr ""
 msgid "Type this code on {name}"
 msgstr ""
 
-#: src/settings.rs:364
-msgid "UWP"
-msgstr ""
-
 #: src/ui/mod.rs:1552
 msgid "UWP packages"
 msgstr ""
@@ -5359,7 +5347,7 @@ msgstr ""
 msgid "Use the real Steam, not wine-pogue's offline Steam"
 msgstr ""
 
-#: src/settings.rs:172
+#: src/settings.rs:170
 msgid "User-created levels, worlds, skins and mods"
 msgstr ""
 
@@ -5391,11 +5379,11 @@ msgstr ""
 msgid "Versions, the end of the last log and the backtrace, for a bug report"
 msgstr ""
 
-#: src/settings.rs:171
+#: src/settings.rs:169
 msgid "Video chat"
 msgstr ""
 
-#: src/settings.rs:171
+#: src/settings.rs:169
 msgid "Video communications"
 msgstr ""
 
@@ -5415,7 +5403,7 @@ msgstr ""
 msgid "View the last log"
 msgstr ""
 
-#: src/settings.rs:175
+#: src/settings.rs:173
 msgid "Viewing other players' profiles and gamercards"
 msgstr ""
 
@@ -5568,10 +5556,6 @@ msgstr ""
 msgid "Widescreen patches"
 msgstr ""
 
-#: src/settings.rs:366
-msgid "Win32"
-msgstr ""
-
 #: src/guestos.rs:36
 msgid "Windows 1.x"
 msgstr ""
@@ -5588,8 +5572,8 @@ msgstr ""
 msgid "Windows 3.1"
 msgstr ""
 
-#: src/settings.rs:365
-msgid "Windows 3.x and DOS games"
+#: src/settings.rs:363
+msgid "Windows 3.x and DOS games, and old Windows installations"
 msgstr ""
 
 #: src/bundle.rs:123
@@ -5733,20 +5717,12 @@ msgstr ""
 msgid "X (square)"
 msgstr ""
 
-#: src/settings.rs:368
+#: src/settings.rs:365
 msgid "Xbox"
-msgstr ""
-
-#: src/settings.rs:369
-msgid "Xbox 360"
 msgstr ""
 
 #: src/others.rs:45
 msgid "Xbox 360 game"
-msgstr ""
-
-#: src/settings.rs:369
-msgid "Xbox 360 games set up in Pogue"
 msgstr ""
 
 #: src/ui/mod.rs:2503
@@ -6180,7 +6156,7 @@ msgstr ""
 msgid "couldn't run {program}: {e}"
 msgstr ""
 
-#: src/settings.rs:237
+#: src/settings.rs:235
 msgid "couldn't save the picture: {e}"
 msgstr ""
 
@@ -7229,7 +7205,7 @@ msgstr ""
 msgid "{file} isn't a hard disk image Pogue can read"
 msgstr ""
 
-#: src/settings.rs:230
+#: src/settings.rs:228
 #: src/wingames.rs:395
 msgid "{file} isn't a picture Pogue can read: {e}"
 msgstr ""

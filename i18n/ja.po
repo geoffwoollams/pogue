@@ -40,9 +40,23 @@ msgstr "+ インストール"
 msgid "+ adds another key a button presses at the same time, such as Ctrl+Alt, or Enter and Alt for menus and play alike."
 msgstr "+ を押すと、ボタンで同時に押すキーを追加できます。例：Ctrl+Alt、メニューとプレイの両方で使う Enter と Alt など。"
 
-#: src/settings.rs:365
-msgid "16-bit"
-msgstr "16ビット"
+msgid "Modern Windows"
+msgstr "最近の Windows"
+
+msgid "Retro"
+msgstr "レトロ"
+
+msgid "Store apps, and Windows games and programs set up in Pogue"
+msgstr "ストアのアプリと、Pogue でセットアップした Windows ゲームとプログラム"
+
+msgid "Windows 3.x and DOS games, and old Windows installations"
+msgstr "Windows 3.x と DOS のゲーム、昔の Windows のインストール"
+
+msgid "Original Xbox and Xbox 360 games set up in Pogue"
+msgstr "Pogue でセットアップした初代 Xbox と Xbox 360 のゲーム"
+
+msgid "PlayStation, PlayStation 2 and PlayStation 3 games set up in Pogue"
+msgstr "Pogue でセットアップした PlayStation、PlayStation 2、PlayStation 3 のゲーム"
 
 #: src/ps2.rs:24
 msgid "16:9 is for games with a widescreen option of their own: turn it on in the game too."
@@ -1724,10 +1738,6 @@ msgstr "{name} からのゲーム"
 msgid "Games go into {folder}"
 msgstr "ゲームの保存先：{folder}"
 
-#: src/settings.rs:370
-msgid "Games of the first PlayStation set up in Pogue"
-msgstr "Pogue でセットアップした初代 PlayStation のゲーム"
-
 #: src/ui/dialogs.rs:1019
 msgid "Games see you signed in to this Microsoft and Xbox account. Nothing reaches Microsoft: wine-pogue answers for it. Used from each game's next start."
 msgstr "ゲームからは、この Microsoft アカウント兼 Xbox アカウントにサインインしているように見えます。Microsoft には何も送られません。wine-pogue が代わりに応答します。各ゲームの次回起動時から使われます。"
@@ -2970,10 +2980,6 @@ msgstr "バージョン {version} のオプション"
 msgid "Or choose a town or city"
 msgstr "または市区町村を選ぶ"
 
-#: src/settings.rs:368
-msgid "Original Xbox games set up in Pogue"
-msgstr "Pogue でセットアップした初代 Xbox のゲーム"
-
 #: src/ui/windows.rs:1193
 msgid "Other"
 msgstr "その他"
@@ -2981,10 +2987,6 @@ msgstr "その他"
 #: src/ui/network.rs:453
 msgid "Other Pogues on this network see this computer by its name and can offer it games and saves. Nothing comes without you accepting it here."
 msgstr "このネットワーク上の他の Pogue にこのコンピューターの名前が表示され、ゲームやセーブデータを送ってもらえるようになります。ここで受け入れない限り、何も届きません。"
-
-#: src/settings.rs:366
-msgid "Other Windows games and programs set up in Pogue"
-msgstr "Pogue でセットアップしたその他の Windows ゲームとプログラム"
 
 #: src/ui/sidebar.rs:651
 msgid "Other add-ons"
@@ -3198,17 +3200,9 @@ msgstr "PlayStation 2 ゲームには PlayStation 2 の BIOS が必要です。�
 msgid "PlayStation 2 games need the BIOS of a PlayStation 2: open Pogue and drop yours on it"
 msgstr "PlayStation 2 ゲームには PlayStation 2 の BIOS が必要です。Pogue を開いて、お手持ちの BIOS をドロップしてください"
 
-#: src/settings.rs:371
-msgid "PlayStation 2 games set up in Pogue"
-msgstr "Pogue でセットアップした PlayStation 2 ゲーム"
-
 #: src/others.rs:49
 msgid "PlayStation 3 game"
 msgstr "PlayStation 3 ゲーム"
-
-#: src/settings.rs:372
-msgid "PlayStation 3 games set up in Pogue"
-msgstr "Pogue でセットアップした PlayStation 3 ゲーム"
 
 #: src/others.rs:47
 msgid "PlayStation game"
@@ -4467,10 +4461,6 @@ msgstr "ゲームを一時停止"
 msgid "Store app"
 msgstr "ストアアプリ"
 
-#: src/settings.rs:364
-msgid "Store apps and games (UWP)"
-msgstr "ストアのアプリとゲーム（UWP）"
-
 #: src/ps2.rs:34
 msgid "Straight to the game, without the console's own start"
 msgstr "本体の起動画面を飛ばして、すぐにゲームを始めます"
@@ -5070,10 +5060,6 @@ msgstr "DOSBox-X の別のシェーダー名を入力（glshaders フォルダ�
 msgid "Type this code on {name}"
 msgstr "{name} でこのコードを入力してください"
 
-#: src/settings.rs:364
-msgid "UWP"
-msgstr "UWP"
-
 #: src/ui/mod.rs:1552
 msgid "UWP packages"
 msgstr "UWP パッケージ"
@@ -5547,10 +5533,6 @@ msgstr "ワイド画面"
 msgid "Widescreen patches"
 msgstr "ワイド画面のパッチ"
 
-#: src/settings.rs:366
-msgid "Win32"
-msgstr "Win32"
-
 #: src/guestos.rs:36
 msgid "Windows 1.x"
 msgstr "Windows 1.x"
@@ -5566,10 +5548,6 @@ msgstr "Windows 3.0"
 #: src/guestos.rs:39
 msgid "Windows 3.1"
 msgstr "Windows 3.1"
-
-#: src/settings.rs:365
-msgid "Windows 3.x and DOS games"
-msgstr "Windows 3.x と DOS のゲーム"
 
 #: src/bundle.rs:123
 #: src/wingames.rs:49
@@ -5716,17 +5694,9 @@ msgstr "X（□）"
 msgid "Xbox"
 msgstr "Xbox"
 
-#: src/settings.rs:369
-msgid "Xbox 360"
-msgstr "Xbox 360"
-
 #: src/others.rs:45
 msgid "Xbox 360 game"
 msgstr "Xbox 360 ゲーム"
-
-#: src/settings.rs:369
-msgid "Xbox 360 games set up in Pogue"
-msgstr "Pogue でセットアップした Xbox 360 ゲーム"
 
 #: src/ui/mod.rs:2503
 msgid "Xbox and PlayStation games: a folder with one or more…"

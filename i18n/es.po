@@ -41,9 +41,23 @@ msgstr "+ Instalar"
 msgid "+ adds another key a button presses at the same time, such as Ctrl+Alt, or Enter and Alt for menus and play alike."
 msgstr "+ agrega otra tecla que el botón presiona a la vez, como Ctrl+Alt, o Enter y Alt para que sirva tanto en los menús como en el juego."
 
-#: src/settings.rs:365
-msgid "16-bit"
-msgstr "16 bits"
+msgid "Modern Windows"
+msgstr "Windows moderno"
+
+msgid "Retro"
+msgstr "Retro"
+
+msgid "Store apps, and Windows games and programs set up in Pogue"
+msgstr "Apps de la Store, y juegos y programas de Windows configurados en Pogue"
+
+msgid "Windows 3.x and DOS games, and old Windows installations"
+msgstr "Juegos de Windows 3.x y DOS, e instalaciones de Windows antiguos"
+
+msgid "Original Xbox and Xbox 360 games set up in Pogue"
+msgstr "Juegos de la Xbox original y de Xbox 360 configurados en Pogue"
+
+msgid "PlayStation, PlayStation 2 and PlayStation 3 games set up in Pogue"
+msgstr "Juegos de PlayStation, PlayStation 2 y PlayStation 3 configurados en Pogue"
 
 #: src/ps2.rs:24
 msgid "16:9 is for games with a widescreen option of their own: turn it on in the game too."
@@ -1731,10 +1745,6 @@ msgstr "Juegos de {name}"
 msgid "Games go into {folder}"
 msgstr "Los juegos van a {folder}"
 
-#: src/settings.rs:370
-msgid "Games of the first PlayStation set up in Pogue"
-msgstr "Juegos de la primera PlayStation configurados en Pogue"
-
 #: src/ui/dialogs.rs:1019
 msgid "Games see you signed in to this Microsoft and Xbox account. Nothing reaches Microsoft: wine-pogue answers for it. Used from each game's next start."
 msgstr "Los juegos te ven con la sesión iniciada en esta cuenta de Microsoft y Xbox. Nada llega a Microsoft: wine-pogue responde por ella. Se usa a partir del siguiente inicio de cada juego."
@@ -2981,10 +2991,6 @@ msgstr "Opciones de la versión {version}"
 msgid "Or choose a town or city"
 msgstr "O elige una ciudad o un pueblo"
 
-#: src/settings.rs:368
-msgid "Original Xbox games set up in Pogue"
-msgstr "Juegos de la Xbox original configurados en Pogue"
-
 #: src/ui/windows.rs:1193
 msgid "Other"
 msgstr "Otro"
@@ -2992,10 +2998,6 @@ msgstr "Otro"
 #: src/ui/network.rs:453
 msgid "Other Pogues on this network see this computer by its name and can offer it games and saves. Nothing comes without you accepting it here."
 msgstr "Otros Pogue de esta red ven este equipo por su nombre y pueden ofrecerle juegos y partidas guardadas. No llega nada sin que lo aceptes aquí."
-
-#: src/settings.rs:366
-msgid "Other Windows games and programs set up in Pogue"
-msgstr "Otros juegos y programas de Windows configurados en Pogue"
 
 #: src/ui/sidebar.rs:651
 msgid "Other add-ons"
@@ -3209,17 +3211,9 @@ msgstr "Los juegos de PlayStation 2 necesitan el BIOS de una PlayStation 2. Haz 
 msgid "PlayStation 2 games need the BIOS of a PlayStation 2: open Pogue and drop yours on it"
 msgstr "Los juegos de PlayStation 2 necesitan el BIOS de una PlayStation 2: abre Pogue y suelta ahí el tuyo"
 
-#: src/settings.rs:371
-msgid "PlayStation 2 games set up in Pogue"
-msgstr "Juegos de PlayStation 2 configurados en Pogue"
-
 #: src/others.rs:49
 msgid "PlayStation 3 game"
 msgstr "Juego de PlayStation 3"
-
-#: src/settings.rs:372
-msgid "PlayStation 3 games set up in Pogue"
-msgstr "Juegos de PlayStation 3 configurados en Pogue"
 
 #: src/others.rs:47
 msgid "PlayStation game"
@@ -4482,10 +4476,6 @@ msgstr "Detienen el juego"
 msgid "Store app"
 msgstr "App de la Store"
 
-#: src/settings.rs:364
-msgid "Store apps and games (UWP)"
-msgstr "Apps y juegos de la Store (UWP)"
-
 #: src/ps2.rs:34
 msgid "Straight to the game, without the console's own start"
 msgstr "Directo al juego, sin el arranque propio de la consola"
@@ -5089,10 +5079,6 @@ msgstr "Escribe el nombre de otro shader de DOSBox-X (de su carpeta glshaders)"
 msgid "Type this code on {name}"
 msgstr "Escribe este código en {name}"
 
-#: src/settings.rs:364
-msgid "UWP"
-msgstr "UWP"
-
 #: src/ui/mod.rs:1552
 msgid "UWP packages"
 msgstr "Paquetes UWP"
@@ -5566,10 +5552,6 @@ msgstr "Pantalla panorámica"
 msgid "Widescreen patches"
 msgstr "Parches de pantalla panorámica"
 
-#: src/settings.rs:366
-msgid "Win32"
-msgstr "Win32"
-
 #: src/guestos.rs:36
 msgid "Windows 1.x"
 msgstr "Windows 1.x"
@@ -5585,10 +5567,6 @@ msgstr "Windows 3.0"
 #: src/guestos.rs:39
 msgid "Windows 3.1"
 msgstr "Windows 3.1"
-
-#: src/settings.rs:365
-msgid "Windows 3.x and DOS games"
-msgstr "Juegos de Windows 3.x y DOS"
 
 #: src/bundle.rs:123
 #: src/wingames.rs:49
@@ -5735,17 +5713,9 @@ msgstr "X (cuadrado)"
 msgid "Xbox"
 msgstr "Xbox"
 
-#: src/settings.rs:369
-msgid "Xbox 360"
-msgstr "Xbox 360"
-
 #: src/others.rs:45
 msgid "Xbox 360 game"
 msgstr "Juego de Xbox 360"
-
-#: src/settings.rs:369
-msgid "Xbox 360 games set up in Pogue"
-msgstr "Juegos de Xbox 360 configurados en Pogue"
 
 #: src/ui/mod.rs:2503
 msgid "Xbox and PlayStation games: a folder with one or more…"

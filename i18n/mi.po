@@ -40,9 +40,23 @@ msgstr "+ Tāuta"
 msgid "+ adds another key a button presses at the same time, such as Ctrl+Alt, or Enter and Alt for menus and play alike."
 msgstr "Mā te + e tāpiri tētahi atu pātuhi ka pēhia e te pātene i te wā kotahi, pērā i a Ctrl+Alt, i a Enter me Alt rānei, mō ngā tahua me te tākaro."
 
-#: src/settings.rs:365
-msgid "16-bit"
-msgstr "16-bit"
+msgid "Modern Windows"
+msgstr "Windows o nāianei"
+
+msgid "Retro"
+msgstr "Kēmu tawhito"
+
+msgid "Store apps, and Windows games and programs set up in Pogue"
+msgstr "Ngā taupānga Store, me ngā kēmu me ngā hōtaka Windows kua whakaritea ki Pogue"
+
+msgid "Windows 3.x and DOS games, and old Windows installations"
+msgstr "Ngā kēmu Windows 3.x me DOS, me ngā tāutanga Windows tawhito"
+
+msgid "Original Xbox and Xbox 360 games set up in Pogue"
+msgstr "Ngā kēmu Xbox taketake me ngā kēmu Xbox 360 kua whakaritea ki Pogue"
+
+msgid "PlayStation, PlayStation 2 and PlayStation 3 games set up in Pogue"
+msgstr "Ngā kēmu PlayStation, PlayStation 2 me PlayStation 3 kua whakaritea ki Pogue"
 
 #: src/ps2.rs:24
 msgid "16:9 is for games with a widescreen option of their own: turn it on in the game too."
@@ -1730,10 +1744,6 @@ msgstr "Ngā kēmu mai i a {name}"
 msgid "Games go into {folder}"
 msgstr "Ka haere ngā kēmu ki te kōpaki {folder}"
 
-#: src/settings.rs:370
-msgid "Games of the first PlayStation set up in Pogue"
-msgstr "Ngā kēmu o te PlayStation tuatahi kua whakaritea ki Pogue"
-
 #: src/ui/dialogs.rs:1019
 msgid "Games see you signed in to this Microsoft and Xbox account. Nothing reaches Microsoft: wine-pogue answers for it. Used from each game's next start."
 msgstr "Ki tā ngā kēmu, kua takiuru koe ki tēnei pūkete Microsoft, Xbox hoki. Kāore he mea e tae ki Microsoft: mā wine-pogue anō e whakautu mōna. Ka whakamahia mai i te tīmatanga e whai ake nei o ia kēmu."
@@ -2980,10 +2990,6 @@ msgstr "Ngā kōwhiringa mō te putanga {version}"
 msgid "Or choose a town or city"
 msgstr "Kōwhiria rānei he tāone"
 
-#: src/settings.rs:368
-msgid "Original Xbox games set up in Pogue"
-msgstr "Ngā kēmu Xbox taketake kua whakaritea ki Pogue"
-
 #: src/ui/windows.rs:1193
 msgid "Other"
 msgstr "Tētahi atu"
@@ -2991,10 +2997,6 @@ msgstr "Tētahi atu"
 #: src/ui/network.rs:453
 msgid "Other Pogues on this network see this computer by its name and can offer it games and saves. Nothing comes without you accepting it here."
 msgstr "Ka kite ētahi atu Pogue i tēnei whatunga i tēnei rorohiko mā tōna ingoa, ā, ka taea e rātou te tāpae kēmu, tiakinga hoki ki a ia. Kāore he mea e tae mai ki konei me te kore koe e whakaae."
-
-#: src/settings.rs:366
-msgid "Other Windows games and programs set up in Pogue"
-msgstr "Ētahi atu kēmu me ngā hōtaka Windows kua whakaritea ki Pogue"
 
 #: src/ui/sidebar.rs:651
 msgid "Other add-ons"
@@ -3208,17 +3210,9 @@ msgstr "Me whai ngā kēmu PlayStation 2 i te BIOS o tētahi PlayStation 2. Pāw
 msgid "PlayStation 2 games need the BIOS of a PlayStation 2: open Pogue and drop yours on it"
 msgstr "Me whai ngā kēmu PlayStation 2 i te BIOS o tētahi PlayStation 2: huakina a Pogue, ka whakataka ai i tāu ki runga"
 
-#: src/settings.rs:371
-msgid "PlayStation 2 games set up in Pogue"
-msgstr "Ngā kēmu PlayStation 2 kua whakaritea ki Pogue"
-
 #: src/others.rs:49
 msgid "PlayStation 3 game"
 msgstr "Kēmu PlayStation 3"
-
-#: src/settings.rs:372
-msgid "PlayStation 3 games set up in Pogue"
-msgstr "Ngā kēmu PlayStation 3 kua whakaritea ki Pogue"
 
 #: src/others.rs:47
 msgid "PlayStation game"
@@ -4481,10 +4475,6 @@ msgstr "Ka tū te kēmu"
 msgid "Store app"
 msgstr "Taupānga Store"
 
-#: src/settings.rs:364
-msgid "Store apps and games (UWP)"
-msgstr "Ngā taupānga me ngā kēmu Store (UWP)"
-
 #: src/ps2.rs:34
 msgid "Straight to the game, without the console's own start"
 msgstr "Ka haere tika ki te kēmu, kāore e kitea te tīmatanga ake o te pūrere kēmu"
@@ -5088,10 +5078,6 @@ msgstr "Patohia te ingoa o tētahi atu shader o DOSBox-X (tōna kōpaki glshader
 msgid "Type this code on {name}"
 msgstr "Patopatohia tēnei waehere ki runga i a {name}"
 
-#: src/settings.rs:364
-msgid "UWP"
-msgstr "UWP"
-
 #: src/ui/mod.rs:1552
 msgid "UWP packages"
 msgstr "Ngā mōkihi UWP"
@@ -5565,10 +5551,6 @@ msgstr "Mata whānui"
 msgid "Widescreen patches"
 msgstr "Whakarerekētanga mata whānui"
 
-#: src/settings.rs:366
-msgid "Win32"
-msgstr "Win32"
-
 #: src/guestos.rs:36
 msgid "Windows 1.x"
 msgstr "Windows 1.x"
@@ -5584,10 +5566,6 @@ msgstr "Windows 3.0"
 #: src/guestos.rs:39
 msgid "Windows 3.1"
 msgstr "Windows 3.1"
-
-#: src/settings.rs:365
-msgid "Windows 3.x and DOS games"
-msgstr "Ngā kēmu Windows 3.x me DOS"
 
 #: src/bundle.rs:123
 #: src/wingames.rs:49
@@ -5734,17 +5712,9 @@ msgstr "X (tapawhā)"
 msgid "Xbox"
 msgstr "Xbox"
 
-#: src/settings.rs:369
-msgid "Xbox 360"
-msgstr "Xbox 360"
-
 #: src/others.rs:45
 msgid "Xbox 360 game"
 msgstr "Kēmu Xbox 360"
-
-#: src/settings.rs:369
-msgid "Xbox 360 games set up in Pogue"
-msgstr "Ngā kēmu Xbox 360 kua whakaritea ki Pogue"
 
 #: src/ui/mod.rs:2503
 msgid "Xbox and PlayStation games: a folder with one or more…"

@@ -40,9 +40,23 @@ msgstr "+ 安装"
 msgid "+ adds another key a button presses at the same time, such as Ctrl+Alt, or Enter and Alt for menus and play alike."
 msgstr "“+”可让一个按钮同时再按下另一个键，例如 Ctrl+Alt，或同时用于菜单和游戏的 Enter 与 Alt。"
 
-#: src/settings.rs:365
-msgid "16-bit"
-msgstr "16 位"
+msgid "Modern Windows"
+msgstr "现代 Windows"
+
+msgid "Retro"
+msgstr "复古"
+
+msgid "Store apps, and Windows games and programs set up in Pogue"
+msgstr "商店应用，以及在 Pogue 中设置的 Windows 游戏和程序"
+
+msgid "Windows 3.x and DOS games, and old Windows installations"
+msgstr "Windows 3.x 和 DOS 游戏，以及旧版 Windows 安装"
+
+msgid "Original Xbox and Xbox 360 games set up in Pogue"
+msgstr "在 Pogue 中设置的初代 Xbox 和 Xbox 360 游戏"
+
+msgid "PlayStation, PlayStation 2 and PlayStation 3 games set up in Pogue"
+msgstr "在 Pogue 中设置的 PlayStation、PlayStation 2 和 PlayStation 3 游戏"
 
 #: src/ps2.rs:24
 msgid "16:9 is for games with a widescreen option of their own: turn it on in the game too."
@@ -1724,10 +1738,6 @@ msgstr "来自 {name} 的游戏"
 msgid "Games go into {folder}"
 msgstr "游戏将存放到 {folder}"
 
-#: src/settings.rs:370
-msgid "Games of the first PlayStation set up in Pogue"
-msgstr "在 Pogue 中设置的初代 PlayStation 游戏"
-
 #: src/ui/dialogs.rs:1019
 msgid "Games see you signed in to this Microsoft and Xbox account. Nothing reaches Microsoft: wine-pogue answers for it. Used from each game's next start."
 msgstr "游戏会认为你已登录此 Microsoft 和 Xbox 账户。不会向 Microsoft 发送任何内容：由 wine-pogue 代为应答。从各游戏下次启动时生效。"
@@ -2970,10 +2980,6 @@ msgstr "版本 {version} 的选项"
 msgid "Or choose a town or city"
 msgstr "或选择一个城镇或城市"
 
-#: src/settings.rs:368
-msgid "Original Xbox games set up in Pogue"
-msgstr "在 Pogue 中设置的初代 Xbox 游戏"
-
 #: src/ui/windows.rs:1193
 msgid "Other"
 msgstr "其他"
@@ -2981,10 +2987,6 @@ msgstr "其他"
 #: src/ui/network.rs:453
 msgid "Other Pogues on this network see this computer by its name and can offer it games and saves. Nothing comes without you accepting it here."
 msgstr "此网络中的其他 Pogue 会看到这台电脑的名称，并可以向它发送游戏和存档。未经你在这里接受，不会收到任何内容。"
-
-#: src/settings.rs:366
-msgid "Other Windows games and programs set up in Pogue"
-msgstr "在 Pogue 中设置的其他 Windows 游戏和程序"
 
 #: src/ui/sidebar.rs:651
 msgid "Other add-ons"
@@ -3198,17 +3200,9 @@ msgstr "PlayStation 2 游戏需要 PlayStation 2 的 BIOS。点击即可添加�
 msgid "PlayStation 2 games need the BIOS of a PlayStation 2: open Pogue and drop yours on it"
 msgstr "PlayStation 2 游戏需要 PlayStation 2 的 BIOS：请打开 Pogue 并将你的 BIOS 拖入其中"
 
-#: src/settings.rs:371
-msgid "PlayStation 2 games set up in Pogue"
-msgstr "在 Pogue 中设置的 PlayStation 2 游戏"
-
 #: src/others.rs:49
 msgid "PlayStation 3 game"
 msgstr "PlayStation 3 游戏"
-
-#: src/settings.rs:372
-msgid "PlayStation 3 games set up in Pogue"
-msgstr "在 Pogue 中设置的 PlayStation 3 游戏"
 
 #: src/others.rs:47
 msgid "PlayStation game"
@@ -4467,10 +4461,6 @@ msgstr "暂停游戏"
 msgid "Store app"
 msgstr "商店应用"
 
-#: src/settings.rs:364
-msgid "Store apps and games (UWP)"
-msgstr "商店应用和游戏（UWP）"
-
 #: src/ps2.rs:34
 msgid "Straight to the game, without the console's own start"
 msgstr "跳过主机自身的启动画面，直接进入游戏"
@@ -5070,10 +5060,6 @@ msgstr "输入 DOSBox-X 的另一个着色器的名称（在其 glshaders 文件
 msgid "Type this code on {name}"
 msgstr "请在 {name} 上输入此配对码"
 
-#: src/settings.rs:364
-msgid "UWP"
-msgstr "UWP"
-
 #: src/ui/mod.rs:1552
 msgid "UWP packages"
 msgstr "UWP 应用包"
@@ -5547,10 +5533,6 @@ msgstr "宽屏"
 msgid "Widescreen patches"
 msgstr "宽屏补丁"
 
-#: src/settings.rs:366
-msgid "Win32"
-msgstr "Win32"
-
 #: src/guestos.rs:36
 msgid "Windows 1.x"
 msgstr "Windows 1.x"
@@ -5566,10 +5548,6 @@ msgstr "Windows 3.0"
 #: src/guestos.rs:39
 msgid "Windows 3.1"
 msgstr "Windows 3.1"
-
-#: src/settings.rs:365
-msgid "Windows 3.x and DOS games"
-msgstr "Windows 3.x 和 DOS 游戏"
 
 #: src/bundle.rs:123
 #: src/wingames.rs:49
@@ -5716,17 +5694,9 @@ msgstr "X（方块）"
 msgid "Xbox"
 msgstr "Xbox"
 
-#: src/settings.rs:369
-msgid "Xbox 360"
-msgstr "Xbox 360"
-
 #: src/others.rs:45
 msgid "Xbox 360 game"
 msgstr "Xbox 360 游戏"
-
-#: src/settings.rs:369
-msgid "Xbox 360 games set up in Pogue"
-msgstr "在 Pogue 中设置的 Xbox 360 游戏"
 
 #: src/ui/mod.rs:2503
 msgid "Xbox and PlayStation games: a folder with one or more…"
