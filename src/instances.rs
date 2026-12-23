@@ -92,17 +92,27 @@ impl Console {
     }
 }
 
-/// Make a console's data folder ready.
-fn prepare(c: Console, n: usize, k: &Known) -> Result<PathBuf, String> {
-    let own = c.data_of(n);
-    if n > 1 {
-        std::fs::create_dir_all(&own).and_then(|_| c.runner().share(&c.data(), &own, k)).map_err(|e| format!("{}: {e}", own.display()))?;
+/// Make another player's console ready for a game: its data folder `own` has what it can from the first one's (`main`).
+/// `busy`: another of the console's games is running, whose caches change.
+fn prepare(c: Console, main: &Path, own: &Path, k: &Known, busy: bool) -> std::io::Result<()> {
+    let r = c.runner();
+    std::fs::create_dir_all(own)?;
+    for same in r.linked() {
+        link(&main.join(same), &own.join(same))?;
     }
-    Ok(own)
+    for cache in r.copied().iter().filter(|_| !busy) {
+        seed(&main.join(cache), &own.join(cache))?;
+    }
+    for there in if r.names_folders(k) { r.installed(main, k) } else { Vec::new() } {
+        if let Ok(inside) = there.strip_prefix(main) {
+            installed(&there, &own.join(inside))?;
+        }
+    }
+    Ok(())
 }
 
 /// `own` is `main`: one folder for both. One that has something of its own in it stays.
-pub fn link(main: &Path, own: &Path) -> std::io::Result<()> {
+fn link(main: &Path, own: &Path) -> std::io::Result<()> {
     std::fs::create_dir_all(main)?;
     match own.symlink_metadata() {
         Ok(m) if m.is_symlink() => {
@@ -119,12 +129,13 @@ pub fn link(main: &Path, own: &Path) -> std::io::Result<()> {
 }
 
 /// `own` begins as a copy of `main`, a cache, unless that is too large.
-pub fn seed(main: &Path, own: &Path) -> std::io::Result<()> {
+fn seed(main: &Path, own: &Path) -> std::io::Result<()> {
     if own.symlink_metadata().is_ok() || !main.is_dir() || own_size(main) > SEED {
         return Ok(());
     }
     let new = own.with_extension(format!("new.{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&new);
+    std::fs::create_dir_all(own.parent().unwrap_or(own))?;
     let done = copy(main, &new).and_then(|_| std::fs::rename(&new, own));
     if done.is_err() {
         let _ = std::fs::remove_dir_all(&new);
@@ -147,7 +158,7 @@ fn copy(from: &Path, to: &Path) -> std::io::Result<()> {
 
 /// `own` is an installed game or update as in `main`, without taking the room again: its folders are real, its large files
 /// links, and its small ones copies, made again when another version was installed. What the game added itself stays.
-pub fn installed(main: &Path, own: &Path) -> std::io::Result<()> {
+fn installed(main: &Path, own: &Path) -> std::io::Result<()> {
     let version = |d: &Path| std::fs::read(d.join("PARAM.SFO")).ok();
     let again = version(main) != version(own);
     let mut room = SMALL_ALL;
@@ -446,13 +457,16 @@ pub fn run(c: Console, key: &str, id: &str, k: &Known, o: &Options, more: &[OsSt
     let parts = parts(who.len(), &order.iter().map(|s| s.size).collect::<Vec<_>>(), settings.spread_instances);
     let strong = strong_graphics() && !(settings.playstation_saves_power && matches!(c, Console::Psx | Console::Ps2 | Console::Ps3));
 
+    let busy = play::all_running().iter().any(|o| o != key && o.starts_with(&format!("{}:", c.source().key())));
     let mut instances = Vec::new();
     let mut logs = Vec::new();
     for (i, device) in who.iter().enumerate() {
-        let data = match prepare(c, i + 1, k) {
-            Ok(d) => d,
-            Err(e) => return session.failed(1, e, None),
-        };
+        let data = c.data_of(i + 1);
+        if i > 0 {
+            if let Err(e) = prepare(c, &c.data(), &data, k, busy) {
+                return session.failed(1, format!("{}: {e}", data.display()), None);
+            }
+        }
         let mut k = k.clone();
         // (a game installed on the console's hard disk is on this one's too)
         if let Ok(inside) = k.path.strip_prefix(c.data()) {
@@ -683,8 +697,7 @@ mod tests {
             for f in ["hdd/eeprom.bin", "content/E/profile", "cards/x/1.mcr", "console-id", "rpcs3/dev_hdd0/home/00000001/savedata/BLES00001A/x", "rpcs3/dev_hdd0/game/BLES00001/PARAM.SFO", "rpcs3/dev_hdd0/game/OTHER/PARAM.SFO", "lock"] {
                 write(main.join(f), 10);
             }
-            std::fs::create_dir_all(&own).unwrap();
-            c.runner().share(&main, &own, &k).unwrap();
+            prepare(c, &main, &own, &k, false).unwrap();
             for f in ["hdd/eeprom.bin", "content", "cards", "console-id", "rpcs3/dev_hdd0/home/00000001/savedata", "rpcs3/dev_hdd0/game/OTHER", "lock"] {
                 assert!(!own.join(f).exists(), "{}: {f}", c.name());
             }

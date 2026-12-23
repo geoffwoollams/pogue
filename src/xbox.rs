@@ -4,7 +4,6 @@
 //! `downloads_xbox.txt` in xbox-pogue's repository lists the program. Its patches come with it, and it takes the ones
 //! a player puts into `data/patches/` too.
 use crate::consoles::{error_code, last_line, title_key, Console, Known, Options, Part, Runner, RUNTIME};
-use crate::instances::{link, seed};
 use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -93,14 +92,12 @@ impl Runner for XboxPogue {
     fn strict_patches(&self) -> bool {
         true
     }
-
-    /// Its hard disk, which also says which console it is, is its own.
-    fn share(&self, main: &Path, own: &Path, _: &Known) -> std::io::Result<()> {
-        // (not `patches` itself: each notes there what it ran with)
-        for same in ["patches/mods", "patches/cheats"] {
-            link(&main.join(same), &own.join(same))?;
-        }
-        seed(&main.join("shaders"), &own.join("shaders"))
+    /// (its hard disk says which console it is, and `patches` itself what each ran with)
+    fn linked(&self) -> &'static [&'static str] {
+        &["patches/mods", "patches/cheats"]
+    }
+    fn copied(&self) -> &'static [&'static str] {
+        &["shaders"]
     }
 
     /// Its folders on the console's hard disk, and its saved states.

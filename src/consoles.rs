@@ -123,10 +123,14 @@ pub trait Runner: Sync {
     fn is_heavy(&self) -> bool {
         false
     }
-    /// Before another console is started for this game: what its data folder `own` has from the first one's (`main`), as
-    /// links or copies. The rest is its own.
-    fn share(&self, _main: &Path, _own: &Path, _: &Known) -> std::io::Result<()> {
-        Ok(())
+    /// What another player's console has from the first one's data folder: folders that are only read, or can be used by
+    /// several at once, are links; caches that can't are copied once. The rest is its own, and what is `installed` is there
+    /// without taking the room again.
+    fn linked(&self) -> &'static [&'static str] {
+        &[]
+    }
+    fn copied(&self) -> &'static [&'static str] {
+        &[]
     }
     /// `info` gives a game's picture.
     fn has_icons(&self) -> bool {
