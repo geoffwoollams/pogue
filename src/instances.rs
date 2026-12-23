@@ -3,15 +3,16 @@
 //!
 //! The first console is the one the player always has (`data`). The others have lasting folders of their own beside it
 //! (`data-2` ...), with their own saves and their own console identity. What is large or was downloaded isn't there twice:
-//! it is a link to the first one's, or, where a console changes it, a copy made once.
+//! it is a link to the first one's, or, where a console changes it, a copy.
 //!
 //! The windows are held by `pogue --share-screens` (share.rs), which gets what to start from here.
 use crate::consoles::{launch_args, overlay_env, read_json, write_json, Console, Controller, Known, Options, Players, KEYBOARD};
-use crate::play;
+use crate::{play, util};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::ffi::{OsStr, OsString};
 use std::io::{BufRead, Write};
+use std::os::unix::fs::MetadataExt;
 use std::os::unix::process::{CommandExt, ExitStatusExt};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -19,6 +20,8 @@ use std::time::{Duration, Instant};
 
 /// The most that can play at one computer.
 pub const MOST: usize = 4;
+/// The time they have to write their saves when they are asked to end.
+pub const STOP_WAIT: Duration = Duration::from_secs(20);
 /// Set for `--run`: start the game for the players chosen for it. Where the library's window is ("x,y"), or nothing.
 pub const SEVERAL_VAR: &str = "POGUE_SEVERAL";
 /// For testing: a program to hold the windows in place of Pogue's own.
@@ -62,10 +65,16 @@ pub fn peers_set(c: Console, s: &crate::settings::Settings) -> Option<String> {
     knows(c, "lan_peers").then(|| format!("lan_peers={all}"))
 }
 
-/// Whether the runner that is here says something about this among its settings (an older one would refuse it).
+/// Whether the runner that is here has this among its settings (an older one would refuse it). Options are listed there
+/// too, some with their dashes.
 fn knows(c: Console, what: &str) -> bool {
-    let out = c.command().arg("settings").stdin(Stdio::null()).output();
-    out.is_ok_and(|o| [o.stdout, o.stderr].iter().any(|t| String::from_utf8_lossy(t).contains(what)))
+    c.command().arg("settings").stdin(Stdio::null()).output().is_ok_and(|o| lists(&o.stdout, what))
+}
+
+fn lists(settings: &[u8], what: &str) -> bool {
+    let plain = |n: &str| n.trim_start_matches('-').replace('-', "_");
+    let all: Vec<serde_json::Value> = serde_json::from_slice(settings).unwrap_or_default();
+    all.iter().filter_map(|s| s["name"].as_str()).any(|n| plain(n) == plain(what))
 }
 
 // ---------------------------------------------------------------------------------------------------- the data folders
@@ -76,6 +85,8 @@ const SEED: u64 = 256 << 20;
 /// together, and larger ones are links.
 const SMALL: u64 = 128 << 10;
 const SMALL_ALL: u64 = 64 << 20;
+/// The room a console's passing files can take, when it isn't known from the first one's.
+const PASSING: u64 = 1 << 30;
 
 impl Console {
     /// The data folder of the console with this number.
@@ -103,12 +114,21 @@ fn prepare(c: Console, main: &Path, own: &Path, k: &Known, busy: bool) -> std::i
     for cache in r.copied().iter().filter(|_| !busy) {
         seed(&main.join(cache), &own.join(cache))?;
     }
-    for there in if r.names_folders(k) { r.installed(main, k) } else { Vec::new() } {
-        if let Ok(inside) = there.strip_prefix(main) {
-            installed(&there, &own.join(inside))?;
-        }
+    if !busy {
+        r.fill(main, own, k)?;
     }
     Ok(())
+}
+
+/// Throw away what another player's console wrote for the time it ran, which the games make again.
+fn clear(c: Console, main: &Path, own: &Path) {
+    // (never the first one's, should a folder be a link to it)
+    if own.canonicalize().ok().is_none_or(|o| main.canonicalize().is_ok_and(|m| m == o)) {
+        return;
+    }
+    for f in c.runner().passing().iter().map(|f| own.join(f)).filter(|f| f.symlink_metadata().is_ok_and(|m| m.is_dir())) {
+        let _ = std::fs::remove_dir_all(f);
+    }
 }
 
 /// `own` is `main`: one folder for both. One that has something of its own in it stays.
@@ -130,7 +150,7 @@ fn link(main: &Path, own: &Path) -> std::io::Result<()> {
 
 /// `own` begins as a copy of `main`, a cache, unless that is too large.
 fn seed(main: &Path, own: &Path) -> std::io::Result<()> {
-    if own.symlink_metadata().is_ok() || !main.is_dir() || own_size(main) > SEED {
+    if own.symlink_metadata().is_ok() || !main.is_dir() || size_of([main.to_path_buf()]) > SEED {
         return Ok(());
     }
     let new = own.with_extension(format!("new.{}", std::process::id()));
@@ -156,55 +176,122 @@ fn copy(from: &Path, to: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
-/// `own` is an installed game or update as in `main`, without taking the room again: its folders are real, its large files
-/// links, and its small ones copies, made again when another version was installed. What the game added itself stays.
-fn installed(main: &Path, own: &Path) -> std::io::Result<()> {
-    let version = |d: &Path| std::fs::read(d.join("PARAM.SFO")).ok();
-    let again = version(main) != version(own);
-    let mut room = SMALL_ALL;
-    same_files(main, own, again, &mut room)
+/// Where something is made before it takes its place.
+fn beside(p: &Path) -> PathBuf {
+    let mut new = p.as_os_str().to_owned();
+    new.push(".new");
+    new.into()
 }
 
-fn same_files(main: &Path, own: &Path, again: bool, room: &mut u64) -> std::io::Result<()> {
-    std::fs::create_dir_all(own)?;
-    // (links to what isn't there any more)
-    for f in std::fs::read_dir(own)?.flatten().filter(|f| f.file_type().is_ok_and(|t| t.is_symlink()) && !f.path().exists()) {
-        std::fs::remove_file(f.path())?;
+/// `to` is `from`, whole or not at all: the same file on the disk with `same`, where that can be, and else a copy.
+fn put(from: &Path, to: &Path, same: bool) -> std::io::Result<()> {
+    std::fs::create_dir_all(to.parent().unwrap_or(to))?;
+    let new = beside(to);
+    let _ = std::fs::remove_file(&new);
+    if !same || std::fs::hard_link(from, &new).is_err() {
+        std::fs::copy(from, &new)?;
     }
-    for f in std::fs::read_dir(main)?.flatten() {
-        let (from, to) = (f.path(), own.join(f.file_name()));
-        if f.file_type()?.is_dir() {
-            same_files(&from, &to, again, room)?;
-            continue;
-        }
-        let there = to.symlink_metadata().ok();
-        let Ok(size) = from.metadata().map(|m| m.len()) else { continue };
-        let small = size <= SMALL && size <= *room;
-        if small {
-            *room -= size;
-        }
-        if there.is_some() && !again {
-            continue;
-        }
-        if there.is_some() {
-            std::fs::remove_file(&to)?;
-        }
-        if small {
-            std::fs::copy(&from, &to)?;
-        } else {
-            std::os::unix::fs::symlink(&from, &to)?;
+    std::fs::rename(&new, to)
+}
+
+fn one_file(a: &std::fs::Metadata, b: &std::fs::Metadata) -> bool {
+    (a.dev(), a.ino()) == (b.dev(), b.ino())
+}
+
+/// `own` gets what `main` has that is missing there or older. `same`: files that are never written again once they are
+/// there, only replaced, and so can be one file for both.
+pub fn renew(main: &Path, own: &Path, same: fn(&str) -> bool) -> std::io::Result<()> {
+    for f in std::fs::read_dir(main).into_iter().flatten().flatten() {
+        let (from, to, m) = (f.path(), own.join(f.file_name()), f.metadata()?);
+        if m.is_dir() {
+            renew(&from, &to, same)?;
+        } else if m.is_file() && !to.metadata().is_ok_and(|t| one_file(&t, &m) || t.modified().ok() >= m.modified().ok()) {
+            put(&from, &to, same(&f.file_name().to_string_lossy()))?;
         }
     }
     Ok(())
 }
 
-/// How much room a folder's own files take, without what it links to.
-pub fn own_size(dir: &Path) -> u64 {
-    std::fs::read_dir(dir).into_iter().flatten().flatten().map(|f| match f.metadata() {
-        Ok(m) if m.is_dir() => own_size(&f.path()),
-        Ok(m) if m.is_file() => m.len(),
-        _ => 0,
-    }).sum()
+/// A file as it was installed: its size, and when it was written.
+type Stamp = (u64, i64, i64);
+/// The files that were installed, for each folder: a game writes files of its own beside them.
+pub type Packages = BTreeMap<String, BTreeMap<PathBuf, Stamp>>;
+
+fn stamp(m: &std::fs::Metadata) -> Stamp {
+    (m.len(), m.mtime(), m.mtime_nsec())
+}
+
+/// The files in a folder that were put there since `since` (seconds).
+pub fn put_since(dir: &Path, since: i64) -> BTreeMap<PathBuf, Stamp> {
+    fn look(dir: &Path, top: &Path, since: i64, all: &mut BTreeMap<PathBuf, Stamp>) {
+        for f in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+            let Ok(m) = f.metadata() else { continue };
+            if m.is_dir() {
+                look(&f.path(), top, since, all);
+            } else if m.is_file() && m.ctime() >= since {
+                all.insert(f.path().strip_prefix(top).unwrap_or(&f.path()).to_path_buf(), stamp(&m));
+            }
+        }
+    }
+    let mut all = BTreeMap::new();
+    look(dir, dir, since, &mut all);
+    all
+}
+
+/// `own` has the files that were installed into `main`: small ones as copies, and large ones, which take the room only
+/// once, as the same file, unless a game changed it: then it isn't shared any more. `again`: another version was installed,
+/// whose files replace those that are there. What a game wrote beside them stays its own console's.
+pub fn installed(main: &Path, own: &Path, files: &BTreeMap<PathBuf, Stamp>, again: bool) -> std::io::Result<()> {
+    let mut room = SMALL_ALL;
+    for (name, was) in files {
+        let (from, to) = (main.join(name), own.join(name));
+        let Ok(m) = from.metadata() else { continue };
+        let small = m.len() <= SMALL && m.len() <= room;
+        if small {
+            room -= m.len();
+        }
+        let changed = stamp(&m) != *was;
+        let right = to.metadata().is_ok_and(|t| if one_file(&t, &m) { !changed } else { !again });
+        if !right {
+            put(&from, &to, !small && !changed)?;
+        }
+    }
+    Ok(())
+}
+
+/// `own` is a copy of the folder `main`, made once.
+pub fn whole(main: &Path, own: &Path) -> std::io::Result<()> {
+    if own.exists() {
+        return Ok(());
+    }
+    room_for(size_of([main.to_path_buf()]), own).map_err(std::io::Error::other)?;
+    let new = beside(own);
+    let _ = std::fs::remove_dir_all(&new);
+    std::fs::create_dir_all(own.parent().unwrap_or(own))?;
+    copy(main, &new).and_then(|_| std::fs::rename(&new, own)).inspect_err(|_| {
+        let _ = std::fs::remove_dir_all(&new);
+    })
+}
+
+/// An error where the disk hasn't this much room.
+fn room_for(size: u64, folder: &Path) -> Result<(), String> {
+    match crate::downloads::free_space(folder) {
+        Some(free) if free < size => Err(t!("up to {size} is needed and {folder} has {free} free", size = util::human_size(size), folder = folder.display(), free = util::human_size(free))),
+        _ => Ok(()),
+    }
+}
+
+/// How much room folders take together. One file in several of them counts once, and what they link to doesn't.
+pub fn size_of(dirs: impl IntoIterator<Item = PathBuf>) -> u64 {
+    fn look(dir: &Path, seen: &mut HashSet<(u64, u64)>) -> u64 {
+        std::fs::read_dir(dir).into_iter().flatten().flatten().map(|f| match f.metadata() {
+            Ok(m) if m.is_dir() => look(&f.path(), seen),
+            Ok(m) if m.is_file() && (m.nlink() < 2 || seen.insert((m.dev(), m.ino()))) => m.len(),
+            _ => 0,
+        }).sum()
+    }
+    let mut seen = HashSet::new();
+    dirs.into_iter().map(|d| look(&d, &mut seen)).sum()
 }
 
 // --------------------------------------------------------------------------------------------------------- who plays
@@ -262,6 +349,17 @@ impl Seats {
             }
         }
         who
+    }
+
+    /// The first player whose own choice isn't plugged in.
+    fn missing(&self, plugged: &[Controller]) -> Option<usize> {
+        self.devices.iter().take(self.count).position(|d| d.as_ref().is_some_and(|d| d != KEYBOARD && plugged.iter().all(|p| p.id != *d)))
+    }
+
+    /// What each player has is their own choice from now on.
+    pub fn settle(&mut self, who: Vec<Option<String>>) {
+        self.devices.resize(self.devices.len().max(who.len()), None);
+        self.devices.splice(..who.len(), who);
     }
 
     /// Give a player something else. Who had it gets what this player had.
@@ -418,16 +516,16 @@ impl End {
     }
 }
 
-/// Why this game can't be started for several players now.
-pub fn not_yet(c: Console, id: &str) -> Option<String> {
+/// Why this game can't be started for several players now, and whether an update of what it runs on helps.
+pub fn not_yet(c: Console, id: &str) -> Option<(String, bool)> {
     if !c.installed() {
         return None; // (said when it is started)
     }
     if !knows(c, ONLY_PLAYERS) {
-        return Some(t!("What {console} games run on has to be updated first: this version can't keep the players' controllers apart.", console = c.name()));
+        return Some((t!("What {console} games run on has to be updated first: this version can't keep the players' controllers apart.", console = c.name()), true));
     }
     (c == Console::Ps3 && crate::ps3::first_start(c, id).is_some())
-        .then(|| t!("Start this game with Play once first, until its picture is there: it is made ready for this computer, which would take several times as long for several players.").into())
+        .then(|| (t!("Start this game with Play once first, until its picture is there: it is made ready for this computer, which would take several times as long for several players.").into(), false))
 }
 
 /// Whether `--run` was asked to start the game for several players, with where the library's window is.
@@ -443,10 +541,15 @@ pub fn run(c: Console, key: &str, id: &str, k: &Known, o: &Options, more: &[OsSt
     if seats.count > c.most_instances(&settings) {
         return session.failed(1, t!("several players with {console} games are turned off in the settings, under Advanced", console = c.name()), None);
     }
-    if let Some(why) = not_yet(c, id) {
+    if let Some((why, _)) = not_yet(c, id) {
         return session.failed(1, why, None);
     }
-    let who: Option<Vec<String>> = seats.who(&c.controllers()).into_iter().collect();
+    // (asked for now: two of a kind are numbered as they are plugged in)
+    let plugged = c.controllers();
+    if let Some(i) = seats.missing(&plugged) {
+        return session.failed(1, t!("player {n}'s controller isn't plugged in", n = i + 1), None);
+    }
+    let who: Option<Vec<String>> = seats.who(&plugged).into_iter().collect();
     let Some(who) = who else {
         return session.failed(1, t!("there aren't enough controllers for {count} players", count = seats.count), None);
     };
@@ -457,13 +560,22 @@ pub fn run(c: Console, key: &str, id: &str, k: &Known, o: &Options, more: &[OsSt
     let parts = parts(who.len(), &order.iter().map(|s| s.size).collect::<Vec<_>>(), settings.spread_instances);
     let strong = strong_graphics() && !(settings.playstation_saves_power && matches!(c, Console::Psx | Console::Ps2 | Console::Ps3));
 
-    let busy = play::all_running().iter().any(|o| o != key && o.starts_with(&format!("{}:", c.source().key())));
+    let busy = || play::all_running().iter().any(|o| o != key && o.starts_with(&format!("{}:", c.source().key())));
+    let others: Vec<PathBuf> = (2..=who.len()).map(|n| c.data_of(n)).collect();
+    let clear_all = || if !busy() { others.iter().for_each(|own| clear(c, &c.data(), own)) };
+    if !c.runner().passing().is_empty() {
+        clear_all();
+        let before = size_of(c.runner().passing().iter().map(|f| c.data().join(f).join(k.title_id.to_uppercase())));
+        if let Err(e) = room_for(before.max(PASSING) * others.len() as u64, &c.data_of(2)) {
+            return session.failed(1, e, None);
+        }
+    }
     let mut instances = Vec::new();
     let mut logs = Vec::new();
     for (i, device) in who.iter().enumerate() {
         let data = c.data_of(i + 1);
         if i > 0 {
-            if let Err(e) = prepare(c, &c.data(), &data, k, busy) {
+            if let Err(e) = prepare(c, &c.data(), &data, k, busy()) {
                 return session.failed(1, format!("{}: {e}", data.display()), None);
             }
         }
@@ -487,7 +599,7 @@ pub fn run(c: Console, key: &str, id: &str, k: &Known, o: &Options, more: &[OsSt
         instances.push(instance(&cmd, &log, device == KEYBOARD));
         logs.push(log);
     }
-    let spec = Spec { title: k.name.clone(), spread: settings.spread_instances, screen: first.map(|s| s.name), wait: c.runner().stop_wait().as_secs(), instances };
+    let spec = Spec { title: k.name.clone(), spread: settings.spread_instances, screen: first.map(|s| s.name), wait: STOP_WAIT.as_secs(), instances };
 
     let program = std::env::var_os(TEST_SHARE_VAR).map(PathBuf::from).or_else(crate::selfinstall::exe_path).unwrap_or_default();
     let mut cmd = Command::new(&program);
@@ -507,7 +619,7 @@ pub fn run(c: Console, key: &str, id: &str, k: &Known, o: &Options, more: &[OsSt
     let ends = std::thread::spawn(move || -> Vec<(End, Instant)> {
         from.into_iter().flat_map(|f| std::io::BufReader::new(f).lines().map_while(Result::ok)).filter_map(|l| Some((serde_json::from_str(&l).ok()?, Instant::now()))).collect()
     });
-    let wait = c.runner().stop_wait();
+    let wait = STOP_WAIT;
     let mut stopping: Option<Instant> = None;
     let status = loop {
         match child.try_wait() {
@@ -535,6 +647,7 @@ pub fn run(c: Console, key: &str, id: &str, k: &Known, o: &Options, more: &[OsSt
         }
         std::thread::sleep(Duration::from_millis(100));
     }
+    clear_all();
     let ends = ends.join().unwrap_or_default();
     let said = |i: usize| logs.get(i).and_then(|l| std::fs::read(l).ok()).map(|l| String::from_utf8_lossy(&l).to_string()).unwrap_or_default();
     c.runner().played(c, id, &said(0));
@@ -595,6 +708,13 @@ mod tests {
 
     #[test]
     fn who_has_what() {
+        let one = [Controller { id: "a".into(), name: String::new() }];
+        let mut s = Seats { count: 2, devices: vec![None, Some("a#2".into())] };
+        assert_eq!(s.missing(&one), Some(1));
+        s.settle(s.who(&one));
+        assert_eq!((s.devices.clone(), s.missing(&one)), (vec![Some("a".into()), Some(KEYBOARD.into())], None));
+        assert_eq!(s.missing(&[]), Some(0));
+
         let pads: Vec<Controller> = ["a", "a#2", "b"].map(|i| Controller { id: i.into(), name: "Pad".into() }).into();
         let who = |s: &Seats, n: usize| s.who(&pads[..n]).into_iter().map(|w| w.unwrap_or("-".into())).collect::<Vec<_>>().join(" ");
         let mut s = Seats { count: 3, devices: Vec::new() };
@@ -660,29 +780,74 @@ mod tests {
     }
 
     #[test]
+    fn options_it_knows() {
+        for name in ["--only-players", "only_players"] {
+            let said = format!(r#"[{{"name":"lan_peers","about":"x"}},{{"name":"{name}"}}]"#);
+            assert!(lists(said.as_bytes(), ONLY_PLAYERS) && lists(said.as_bytes(), "lan_peers"));
+        }
+        // (named elsewhere isn't known; an older one prints its usage)
+        assert!(!lists(br#"[{"name":"x","about":"see --only-players"}]"#, ONLY_PLAYERS) && !lists(b"usage: --only-players", ONLY_PLAYERS));
+    }
+
+    #[test]
     fn an_installed_game() {
         let d = temp("installed");
         let (main, own) = (d.join("data/game/BLES00001"), d.join("data-2/game/BLES00001"));
+        let is_one = |f: &str| one_file(&main.join(f).metadata().unwrap(), &own.join(f).metadata().unwrap());
+        let size = |f: &str| own.join(f).metadata().unwrap().len();
         write(main.join("PARAM.SFO"), 100);
         write(main.join("USRDIR/big"), 1 << 20);
-        write(main.join("USRDIR/small"), 200);
-        installed(&main, &own).unwrap();
-        assert!(own.join("USRDIR/big").is_symlink() && own.join("USRDIR/big").is_file() && !own.join("USRDIR/small").is_symlink());
-        assert_eq!((own_size(&own), own_size(&main)), (300, 300 + (1 << 20)));
-        // what the game changed and added there stays, until another version is installed
-        write(own.join("USRDIR/small"), 5);
-        write(own.join("USRDIR/mine"), 5);
-        installed(&main, &own).unwrap();
-        assert_eq!(own_size(&own), 110);
-        write(main.join("PARAM.SFO"), 101);
-        std::fs::remove_file(main.join("USRDIR/big")).unwrap();
-        installed(&main, &own).unwrap();
-        assert_eq!((own_size(&own), own.join("USRDIR/big").is_symlink()), (306, false));
+        let files = put_since(&main, 0);
+        assert!(files.len() == 2 && put_since(&main, util::now() as i64 + 60).is_empty());
+        // what the game wrote there isn't the other console's
+        write(main.join("USRDIR/store"), 1 << 20);
+        installed(&main, &own, &files, true).unwrap();
+        assert!(is_one("USRDIR/big") && !is_one("PARAM.SFO") && !own.join("USRDIR/store").exists());
+        assert_eq!(size_of([main.clone(), own.clone()]), (2 << 20) + 200);
+        // what it changed itself stays until another version is installed
+        write(own.join("PARAM.SFO"), 5);
+        installed(&main, &own, &files, false).unwrap();
+        assert_eq!(size("PARAM.SFO"), 5);
+        installed(&main, &own, &files, true).unwrap();
+        assert_eq!(size("PARAM.SFO"), 100);
+        // an installed file that a game writes to is shared no longer
+        std::fs::OpenOptions::new().append(true).open(own.join("USRDIR/big")).unwrap().write_all(b"more").unwrap();
+        installed(&main, &own, &files, false).unwrap();
+        assert!(!is_one("USRDIR/big"));
+        write(main.join("USRDIR/big"), 7);
+        installed(&main, &own, &files, false).unwrap();
+        assert_eq!(size("USRDIR/big"), (1 << 20) + 4);
         // removing it leaves the first one's files
-        write(main.join("USRDIR/big"), 1 << 20);
-        installed(&main, &own).unwrap();
         std::fs::remove_dir_all(&own).unwrap();
         assert!(main.join("USRDIR/big").is_file());
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[test]
+    fn caches_and_passing_files() {
+        let d = temp("caches");
+        let (main, own) = (d.join("data"), d.join("data-2"));
+        write(main.join("a/x.obj.gz"), 9);
+        write(main.join("a/shader"), 9);
+        let same = |f: &str| f.ends_with(".gz");
+        renew(&main, &own, same).unwrap();
+        let ino = |p: PathBuf| p.metadata().unwrap().ino();
+        assert_eq!(ino(main.join("a/x.obj.gz")), ino(own.join("a/x.obj.gz")));
+        assert_ne!(ino(main.join("a/shader")), ino(own.join("a/shader")));
+        // newer ones of its own stay
+        write(own.join("a/shader"), 3);
+        renew(&main, &own, same).unwrap();
+        assert_eq!(own.join("a/shader").metadata().unwrap().len(), 3);
+
+        // only the other players' passing files go
+        write(main.join("cache/G/big"), 9);
+        write(own.join("cache/G/big"), 9);
+        write(own.join("content/save"), 9);
+        clear(Console::Xbox360, &main, &own);
+        assert!(!own.join("cache").exists() && own.join("content/save").exists() && main.join("cache/G/big").exists());
+        std::os::unix::fs::symlink(&main, d.join("data-3")).unwrap();
+        clear(Console::Xbox360, &main, &d.join("data-3"));
+        assert!(main.join("cache/G/big").exists());
         std::fs::remove_dir_all(&d).unwrap();
     }
 
@@ -692,11 +857,13 @@ mod tests {
         let k = Known { title_id: "BLES00001".into(), ..Default::default() };
         for c in Console::ALL {
             let (main, own) = (d.join(c.name()).join("data"), d.join(c.name()).join("data-2"));
-            for f in ["hdd/eeprom.bin", "content/E/profile", "cards/x/1.mcr", "console-id", "rpcs3/dev_hdd0/home/00000001/savedata/BLES00001A/x", "rpcs3/dev_hdd0/game/BLES00001/PARAM.SFO", "rpcs3/dev_hdd0/game/OTHER/PARAM.SFO", "lock"] {
+            for f in ["hdd/eeprom.bin", "content/E/profile", "cards/x/1.mcr", "console-id", "rpcs3/dev_hdd0/home/00000001/savedata/BLES00001A/x", "rpcs3/dev_hdd0/game/BLES00001/PARAM.SFO", "rpcs3/dev_hdd0/game/BLES00001_USER/x", "lock"] {
                 write(main.join(f), 10);
             }
+            let game = put_since(&main.join("rpcs3/dev_hdd0/game/BLES00001"), 0);
+            write_json(&d.join(c.name()).join("packages.json"), &Packages::from([("BLES00001".into(), game)])).unwrap();
             prepare(c, &main, &own, &k, false).unwrap();
-            for f in ["hdd/eeprom.bin", "content", "cards", "console-id", "rpcs3/dev_hdd0/home/00000001/savedata", "rpcs3/dev_hdd0/game/OTHER", "lock"] {
+            for f in ["hdd/eeprom.bin", "content", "cards", "console-id", "rpcs3/dev_hdd0/home/00000001/savedata", "rpcs3/dev_hdd0/game/BLES00001_USER", "lock"] {
                 assert!(!own.join(f).exists(), "{}: {f}", c.name());
             }
             assert_eq!(own.join("rpcs3/dev_hdd0/game/BLES00001/PARAM.SFO").is_file(), c == Console::Ps3);

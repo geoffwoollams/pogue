@@ -9,6 +9,7 @@
 //! the list takes the place of an address, without a new Pogue: an archive with `settings.json` (the answer of that address
 //! as it is), or with `patch.yml`. Either way the last good copy stays when a newer one can't be got.
 use crate::consoles::{chosen, detect, progress_line, read_json, write_json, Choice, Console, Known, Options, Part, Runner, When, OFF, ON, RUNTIME};
+use crate::instances::{installed, put_since, renew, whole, Packages};
 use crate::jobs::Ctx;
 use crate::playstation::{self as ps, RUMBLE, SHOW_FPS};
 use crate::{github, util};
@@ -108,9 +109,43 @@ impl Runner for Ps3Pogue {
     fn is_heavy(&self) -> bool {
         true
     }
-    /// The console's software, licences, and what was made ready for this computer.
     fn linked(&self) -> &'static [&'static str] {
-        &["patches", "rpcs3/dev_flash", "cache/rpcs3/cache", "rpcs3/dev_hdd0/home/00000001/exdata"]
+        &["patches", "rpcs3/dev_flash"]
+    }
+    /// Licences, what was made ready for this computer, and what was installed for the game, but nothing that it wrote.
+    fn fill(&self, main: &Path, own: &Path, k: &Known) -> std::io::Result<()> {
+        let exdata = "rpcs3/dev_hdd0/home/00000001/exdata";
+        renew(&main.join(exdata), &own.join(exdata), |_| false)?;
+        // (what was translated is replaced, never written to again; shaders are)
+        let is_other = |n: &str| n.len() == 9 && n.is_ascii() && n[4..].bytes().all(|b| b.is_ascii_digit()) && n != k.title_id;
+        let cache = "cache/rpcs3/cache";
+        for f in std::fs::read_dir(main.join(cache)).into_iter().flatten().flatten() {
+            if !is_other(&f.file_name().to_string_lossy()) && f.path().is_dir() {
+                renew(&f.path(), &own.join(cache).join(f.file_name()), |n| n.ends_with(".obj.gz"))?;
+            }
+        }
+        if !self.names_folders(k) {
+            return Ok(());
+        }
+        let games = "rpcs3/dev_hdd0/game";
+        let all: Packages = read_json(&packages_file(main));
+        let done = own.join("packages.json");
+        let mut had: Packages = read_json(&done);
+        for (folder, files) in all.iter().filter(|(f, _)| f.starts_with(&k.title_id)) {
+            let again = had.get(folder) != Some(files);
+            installed(&main.join(games).join(folder), &own.join(games).join(folder), files, again)?;
+            if again {
+                had.insert(folder.clone(), files.clone());
+                write_json(&done, &had).map_err(std::io::Error::other)?;
+            }
+        }
+        // the game itself, installed when it wasn't noted what was
+        if let Some(folder) = k.path.strip_prefix(main.join(games)).ok().and_then(|p| p.iter().next()) {
+            if !all.contains_key(folder.to_string_lossy().as_ref()) {
+                whole(&main.join(games).join(folder), &own.join(games).join(folder))?;
+            }
+        }
+        Ok(())
     }
     fn names_folders(&self, k: &Known) -> bool {
         k.title_id.len() == 9 && ps::names_folders(k)
@@ -196,6 +231,11 @@ fn starting_with(dir: &Path, id: &str) -> Vec<PathBuf> {
         .filter(|f| f.file_name().to_string_lossy().starts_with(id)).map(|f| f.path()).collect()
 }
 
+/// What packages put on the console's hard disk, whose data folder this is.
+fn packages_file(data: &Path) -> PathBuf {
+    data.with_file_name("packages.json")
+}
+
 /// Install a package. None: it was an update or extra content for a game, not a game.
 fn install(ctx: &Ctx, c: Console, file: &Path) -> Result<Option<Known>, String> {
     #[derive(Deserialize, Default)]
@@ -212,7 +252,16 @@ fn install(ctx: &Ctx, c: Console, file: &Path) -> Result<Option<Known>, String> 
     ctx.step(t!("Installing {name}", name = file.file_name().unwrap_or_default().to_string_lossy()));
     let mut cmd = c.command();
     cmd.arg("install").arg(file).arg("--progress");
+    let since = util::now() as i64 - 1;
     let done: Done = c.ask_with_progress(ctx, &mut cmd)?;
+    let mut all: Packages = read_json(&packages_file(&c.data()));
+    for i in &done.installed {
+        if let Some(folder) = i.path.file_name() {
+            all.entry(folder.to_string_lossy().into()).or_default().extend(put_since(&i.path, since));
+        }
+    }
+    // (without the note another player's console gets a copy of the game)
+    let _ = write_json(&packages_file(&c.data()), &all);
     ctx.progress(None);
     // ("GD" is data for a game that is elsewhere, on its disc)
     let Some(game) = done.installed.into_iter().find(|i| i.category != "GD") else { return Ok(None) };

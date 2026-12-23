@@ -359,7 +359,10 @@ pub fn stop_and_wait(key: &str) -> bool {
         }
         return true;
     }
-    let until = std::time::Instant::now() + stop_grace(key);
+    // (several players' games have longer, and are ended by the --run process itself)
+    let several = read_marker(key).is_some_and(|m| std::fs::read(format!("/proc/{}/cmdline", m.pgid)).is_ok_and(|c| c.split(|b| *b == 0).any(|a| a == b"--share-screens")));
+    let grace = if several { stop_grace(key).max(crate::instances::STOP_WAIT + std::time::Duration::from_secs(4)) } else { stop_grace(key) };
+    let until = std::time::Instant::now() + grace;
     while std::time::Instant::now() < until {
         if running(key) != Some(pid) {
             return true;

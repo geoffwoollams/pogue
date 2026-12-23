@@ -263,6 +263,9 @@ fn the_playstation_3() {
     assert!(!run(&mut h.pogue(&["--list-games"])).contains("npua80001"));
     run(&mut h.pogue(&["--test-ps3-add", &package("Shop")]));
     assert!(run(&mut h.pogue(&["--list-games"])).contains("ps3:npua80001\tShop game"));
+    // what was installed is noted, apart from what a game writes there
+    let noted = read(h.data("ps3/packages.json"));
+    assert!(noted.contains("NPUA80001") && noted.contains("\"game\""), "{noted}");
     assert!(fails(&mut h.pogue(&["--test-ps3-add", &package("Broken")])).contains("this package is damaged"));
     // settings that name a place on this computer aren't used
     assert!(!h.play("ps3:npua80001").contains("--recommended"));

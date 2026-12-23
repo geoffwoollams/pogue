@@ -91,6 +91,9 @@ impl Runner for XeniaPogue {
     fn copied(&self) -> &'static [&'static str] {
         &["cache_host"]
     }
+    fn passing(&self) -> &'static [&'static str] {
+        &["cache"]
+    }
 
     /// A folder for each player, with one for each game in it.
     fn saves(&self, data: &Path, k: &Known) -> Vec<PathBuf> {

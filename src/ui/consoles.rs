@@ -36,8 +36,8 @@ pub struct Several {
     console: Console,
     id: String,
     seats: Seats,
-    /// Why it can't be, if it can't (None: being looked up).
-    not_yet: Arc<Mutex<Option<Option<String>>>>,
+    /// Why it can't be, if it can't, and whether an update helps (None: being looked up).
+    not_yet: Arc<Mutex<Option<Option<(String, bool)>>>>,
     /// Play had the keyboard's focus once it could be pressed.
     focused: bool,
 }
@@ -502,7 +502,7 @@ impl Gui {
     /// Ask how many play, and with what.
     pub(super) fn ask_several(&mut self, a: &App) {
         let Some((c, id)) = console_of(a).zip(a.other.as_ref().map(|g| g.native_id().to_string())) else { return };
-        let not_yet: Arc<Mutex<Option<Option<String>>>> = Default::default();
+        let not_yet: Arc<Mutex<Option<Option<(String, bool)>>>> = Default::default();
         let (to, wake, game) = (not_yet.clone(), self.wake(), id.clone());
         std::thread::spawn(move || {
             let why = instances::not_yet(c, &game);
@@ -567,10 +567,16 @@ impl Gui {
         }
         ui.dim(t!("Player 1 has your saves. The others have saves of their own, kept for the next time."));
         let not_yet = s.not_yet.lock().unwrap().clone();
+        let mut update = false;
         if let Some(Some(why)) = &not_yet {
             super::banner_frame(ui, Level::Warning, |ui| {
-                ui.add(egui::Label::new(why).wrap());
+                ui.add(egui::Label::new(&why.0).wrap());
+                update = why.1 && ui.button(t!("Update")).clicked();
             });
+        }
+        if update {
+            self.console_set_up(c);
+            return Outcome::Close;
         }
         ui.add_space(8.0);
         ui.horizontal(|ui| {
@@ -580,6 +586,8 @@ impl Gui {
                 play.request_focus();
             }
             if play.clicked() {
+                // (what each of them has now is what they chose)
+                s.seats.settle(who);
                 if let Err(e) = s.seats.save(c, &s.id) {
                     self.banner(Level::Error, t!("Couldn't save the options: {e}", e));
                 }

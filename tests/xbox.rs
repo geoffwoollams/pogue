@@ -212,7 +212,7 @@ fn several_players_at_one_computer() {
     // a runner that can't keep the controllers apart isn't started so
     assert!(!start("4d530003").status().unwrap().success());
     assert!(record("4d530003").contains("has to be updated first"), "{}", record("4d530003"));
-    std::fs::write(main.join("settings"), "lan_peers --only-players").unwrap();
+    std::fs::write(main.join("settings"), r#"[{"name":"lan_peers"},{"name":"--only-players"}]"#).unwrap();
 
     // two: the controller's player has the console that was always there, the keyboard's one of their own
     let running = |n: &str| h.data(&format!("xbox/data{n}/running"));
@@ -256,6 +256,10 @@ fn several_players_at_one_computer() {
     std::fs::write(h.data("xbox/instances.json"), r#"{"4d530003":{"count":3}}"#).unwrap();
     assert!(!start("4d530003").status().unwrap().success());
     assert!(record("4d530003").contains("enough controllers for 3 players"), "{}", record("4d530003"));
+    // nobody else's is taken for one that isn't there
+    std::fs::write(h.data("xbox/instances.json"), r#"{"4d530003":{"count":2,"devices":["0300#2","keyboard"]}}"#).unwrap();
+    assert!(!start("4d530003").status().unwrap().success());
+    assert!(record("4d530003").contains("player 1's controller isn't plugged in"), "{}", record("4d530003"));
     let saves = |n: &str| h.data(&format!("xbox/data{n}/hdd/Partition1/UDATA/4d530003"));
     std::fs::create_dir_all(saves("")).unwrap();
     std::fs::create_dir_all(saves("-2")).unwrap();

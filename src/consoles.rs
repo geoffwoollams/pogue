@@ -124,12 +124,19 @@ pub trait Runner: Sync {
         false
     }
     /// What another player's console has from the first one's data folder: folders that are only read, or can be used by
-    /// several at once, are links; caches that can't are copied once. The rest is its own, and what is `installed` is there
-    /// without taking the room again.
+    /// several at once, are links; caches that can't are copied once. The rest is its own.
     fn linked(&self) -> &'static [&'static str] {
         &[]
     }
     fn copied(&self) -> &'static [&'static str] {
+        &[]
+    }
+    /// More that has to be there before it starts. The first one isn't running.
+    fn fill(&self, _main: &Path, _own: &Path, _k: &Known) -> std::io::Result<()> {
+        Ok(())
+    }
+    /// Large folders that games make again by themselves: another player's console keeps them only while it runs.
+    fn passing(&self) -> &'static [&'static str] {
         &[]
     }
     /// `info` gives a game's picture.
@@ -738,9 +745,8 @@ impl Console {
     /// How much room a game takes on the console's hard disk, besides its saves.
     pub fn installed_size(self, id: &str) -> Option<u64> {
         let k = self.known(id).filter(|k| self.runner().names_folders(k))?;
-        // (what the consoles of other players have as links isn't there twice)
         let all = self.all_data().into_iter().flat_map(|d| self.runner().installed(&d, &k));
-        Some(all.map(|f| crate::instances::own_size(&f)).sum()).filter(|s| *s > 0)
+        Some(crate::instances::size_of(all)).filter(|s| *s > 0)
     }
 
     pub fn notes(self, id: &str) -> Vec<String> {

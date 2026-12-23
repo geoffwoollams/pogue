@@ -123,7 +123,7 @@ msgstr ""
 msgid "A PNG of 64×64, 64×32 or 128×128 pixels."
 msgstr ""
 
-#: src/ps3.rs:157
+#: src/ps3.rs:192
 msgid "A PlayStation 3 game's first start takes a few minutes, and later ones seconds."
 msgstr ""
 
@@ -600,7 +600,7 @@ msgstr ""
 msgid "App package"
 msgstr ""
 
-#: src/ps3.rs:33
+#: src/ps3.rs:34
 msgid "Appear late"
 msgstr ""
 
@@ -628,7 +628,7 @@ msgstr ""
 msgid "Arrows or a controller to move, Enter or A to choose, Escape or B to close."
 msgstr ""
 
-#: src/ui/consoles.rs:597
+#: src/ui/consoles.rs:605
 msgid "As evenly as possible. Turned off, they all share one screen: the one Pogue is on, or the main one where the desktop doesn't tell Pogue which that is."
 msgstr ""
 
@@ -645,7 +645,7 @@ msgid "As on Japanese consoles. Games made elsewhere may not follow it."
 msgstr ""
 
 #: src/ps2.rs:27
-#: src/ps3.rs:31
+#: src/ps3.rs:32
 msgid "As the game"
 msgstr ""
 
@@ -668,7 +668,7 @@ msgstr ""
 
 #: src/playstation.rs:104
 #: src/ps2.rs:25
-#: src/ps3.rs:29
+#: src/ps3.rs:30
 #: src/psx.rs:26
 #: src/ui/windows.rs:1164
 #: src/ui/windows.rs:1167
@@ -789,7 +789,7 @@ msgstr ""
 #: src/ui/bundle.rs:128
 #: src/ui/consoles.rs:181
 #: src/ui/consoles.rs:203
-#: src/ui/consoles.rs:589
+#: src/ui/consoles.rs:597
 #: src/ui/dialogs.rs:199
 #: src/ui/dialogs.rs:222
 #: src/ui/dialogs.rs:256
@@ -1087,7 +1087,7 @@ msgstr ""
 msgid "Closing a game"
 msgstr ""
 
-#: src/ui/consoles.rs:602
+#: src/ui/consoles.rs:610
 msgid "Computers that aren't found"
 msgstr ""
 
@@ -1103,7 +1103,7 @@ msgstr ""
 msgid "Connecting to {name} again"
 msgstr ""
 
-#: src/ui/consoles.rs:603
+#: src/ui/consoles.rs:611
 msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
 msgstr ""
 
@@ -1211,8 +1211,8 @@ msgstr ""
 
 #: src/ui/android.rs:249
 #: src/ui/consoles.rs:325
-#: src/ui/consoles.rs:584
-#: src/ui/consoles.rs:659
+#: src/ui/consoles.rs:592
+#: src/ui/consoles.rs:667
 msgid "Couldn't save the options: {e}"
 msgstr ""
 
@@ -1379,7 +1379,7 @@ msgid "Downloading"
 msgstr ""
 
 #: src/android.rs:212
-#: src/consoles.rs:389
+#: src/consoles.rs:396
 msgid "Downloading ({size})"
 msgstr ""
 
@@ -1400,7 +1400,7 @@ msgstr ""
 msgid "Downloading the framework packages it needs"
 msgstr ""
 
-#: src/consoles.rs:389
+#: src/consoles.rs:396
 msgid "Downloading the {console}'s own software from Sony ({size})"
 msgstr ""
 
@@ -1489,7 +1489,7 @@ msgstr ""
 msgid "Everything for this game in one menu (Space, or X on a controller)"
 msgstr ""
 
-#: src/ui/consoles.rs:624
+#: src/ui/consoles.rs:632
 msgid "Everything is player 1's unless you change it here. This counts for every {console} game, from its next start."
 msgstr ""
 
@@ -1551,7 +1551,7 @@ msgid "Failed: {e}"
 msgstr ""
 
 #: src/ps2.rs:29
-#: src/ps3.rs:35
+#: src/ps3.rs:36
 msgid "Fast"
 msgstr ""
 
@@ -1560,7 +1560,7 @@ msgstr ""
 msgid "Faster loading"
 msgstr ""
 
-#: src/ps3.rs:35
+#: src/ps3.rs:36
 msgid "Fastest"
 msgstr ""
 
@@ -1592,7 +1592,7 @@ msgstr ""
 msgid "Files and links"
 msgstr ""
 
-#: src/ps3.rs:44
+#: src/ps3.rs:45
 msgid "Fills the screen, whatever its shape"
 msgstr ""
 
@@ -1668,7 +1668,7 @@ msgstr ""
 msgid "Found when Pogue starts while there is none: by your desktop's location service, or else by beaconDB from the Wi-Fi networks around (or your internet address, which is less precise). Place names and the search come from OpenStreetMap. Used from each game's next start."
 msgstr ""
 
-#: src/ps3.rs:30
+#: src/ps3.rs:31
 msgid "Frame rate limit"
 msgstr ""
 
@@ -1811,7 +1811,7 @@ msgstr ""
 msgid "Getting ready for {console} games"
 msgstr ""
 
-#: src/ps3.rs:168
+#: src/ps3.rs:203
 msgid "Getting the game ready. The first time takes a few minutes."
 msgstr ""
 
@@ -1918,7 +1918,7 @@ msgstr ""
 msgid "How the picture is drawn: like the CRT monitor of its time, or with sharp pixels"
 msgstr ""
 
-#: src/ps3.rs:37
+#: src/ps3.rs:38
 msgid "How the picture is fitted to the screen"
 msgstr ""
 
@@ -2065,8 +2065,8 @@ msgstr ""
 msgid "Installer running: finish it in its own window ({program})"
 msgstr ""
 
-#: src/consoles.rs:393
-#: src/ps3.rs:131
+#: src/consoles.rs:400
+#: src/ps3.rs:166
 msgid "Installing the {console}'s own software"
 msgstr ""
 
@@ -2074,7 +2074,7 @@ msgstr ""
 msgid "Installing wine-{version}"
 msgstr ""
 
-#: src/ps3.rs:212
+#: src/ps3.rs:252
 msgid "Installing {name}"
 msgstr ""
 
@@ -2261,7 +2261,7 @@ msgstr ""
 msgid "Keep them all as they are"
 msgstr ""
 
-#: src/ui/consoles.rs:625
+#: src/ui/consoles.rs:633
 #: src/ui/tutorial.rs:171
 msgid "Keyboard"
 msgstr ""
@@ -2366,7 +2366,7 @@ msgstr ""
 msgid "Leave fullscreen (F11)"
 msgstr ""
 
-#: src/ps3.rs:43
+#: src/ps3.rs:44
 msgid "Leave pictures out"
 msgstr ""
 
@@ -2458,7 +2458,7 @@ msgstr ""
 msgid "Looking at what is on the disc"
 msgstr ""
 
-#: src/consoles.rs:649
+#: src/consoles.rs:656
 msgid "Looking at {name}"
 msgstr ""
 
@@ -2492,7 +2492,7 @@ msgid "Looking for what it installed"
 msgstr ""
 
 #: src/android.rs:185
-#: src/consoles.rs:371
+#: src/consoles.rs:378
 msgid "Looking for what to download"
 msgstr ""
 
@@ -2615,7 +2615,7 @@ msgstr ""
 msgid "More options"
 msgstr ""
 
-#: src/ps3.rs:41
+#: src/ps3.rs:42
 msgid "Motion sensors"
 msgstr ""
 
@@ -2672,7 +2672,7 @@ msgstr ""
 msgid "Network play (IPX):"
 msgstr ""
 
-#: src/ps3.rs:32
+#: src/ps3.rs:33
 msgid "New graphics"
 msgstr ""
 
@@ -2705,7 +2705,7 @@ msgstr ""
 msgid "No add-ons are listed for this game."
 msgstr ""
 
-#: src/ui/consoles.rs:651
+#: src/ui/consoles.rs:659
 msgid "No controller is plugged in."
 msgstr ""
 
@@ -2741,7 +2741,7 @@ msgstr ""
 msgid "No skin chosen: the game's own."
 msgstr ""
 
-#: src/ps3.rs:42
+#: src/ps3.rs:43
 msgid "No torn pictures"
 msgstr ""
 
@@ -2754,7 +2754,7 @@ msgid "Nobody (leave it to the desktop)"
 msgstr ""
 
 #: src/guestos.rs:186
-#: src/ps3.rs:31
+#: src/ps3.rs:32
 #: src/ui/windows.rs:923
 #: src/ui/windows.rs:1526
 msgid "None"
@@ -2836,7 +2836,7 @@ msgstr ""
 msgid "Off"
 msgstr ""
 
-#: src/ps3.rs:36
+#: src/ps3.rs:37
 msgid "Off is faster on a slow graphics card."
 msgstr ""
 
@@ -3158,7 +3158,7 @@ msgid "Pick one file: a CD image, the first setup floppy's image, or a hard disk
 msgstr ""
 
 #: src/ps2.rs:35
-#: src/ps3.rs:37
+#: src/ps3.rs:38
 #: src/psx.rs:17
 msgid "Picture"
 msgstr ""
@@ -3182,7 +3182,7 @@ msgstr ""
 msgid "Pictures"
 msgstr ""
 
-#: src/ps3.rs:30
+#: src/ps3.rs:31
 msgid "Pictures a second at the most. Some games run too fast without the console's own limit."
 msgstr ""
 
@@ -3269,10 +3269,10 @@ msgstr ""
 msgid "Player profile"
 msgstr ""
 
-#: src/instances.rs:481
+#: src/instances.rs:593
 #: src/ui/consoles.rs:542
-#: src/ui/consoles.rs:638
-#: src/ui/consoles.rs:640
+#: src/ui/consoles.rs:646
+#: src/ui/consoles.rs:648
 msgid "Player {n}"
 msgstr ""
 
@@ -3403,7 +3403,7 @@ msgstr ""
 msgid "Press View and B together for the in-game menu: Resume or Quit Game (Create and Circle on PlayStation, − and A on Switch)."
 msgstr ""
 
-#: src/ps3.rs:34
+#: src/ps3.rs:35
 msgid "Processor"
 msgstr ""
 
@@ -3438,7 +3438,7 @@ msgstr ""
 msgid "Purchases in games and add-ons"
 msgstr ""
 
-#: src/ui/consoles.rs:611
+#: src/ui/consoles.rs:619
 msgid "Put commas between several. It counts for the games of every console, from their next start."
 msgstr ""
 
@@ -3731,7 +3731,7 @@ msgstr ""
 msgid "Report no internet connection to the app"
 msgstr ""
 
-#: src/ui/consoles.rs:653
+#: src/ui/consoles.rs:661
 #: src/ui/windows.rs:949
 #: src/ui/windows.rs:1255
 #: src/ui/windows.rs:1381
@@ -3739,7 +3739,7 @@ msgid "Reset to defaults"
 msgstr ""
 
 #: src/ps2.rs:21
-#: src/ps3.rs:28
+#: src/ps3.rs:29
 #: src/psx.rs:12
 #: src/ui/consoles.rs:247
 msgid "Resolution"
@@ -3850,7 +3850,7 @@ msgstr ""
 msgid "S3's display driver: 800 by 600 with 256 colours (downloaded from the Internet Archive)"
 msgstr ""
 
-#: src/ps3.rs:35
+#: src/ps3.rs:36
 msgid "Safe"
 msgstr ""
 
@@ -4155,7 +4155,7 @@ msgstr ""
 msgid "Setup runs by itself, without questions, then Windows starts as it will each time."
 msgstr ""
 
-#: src/ui/consoles.rs:595
+#: src/ui/consoles.rs:603
 msgid "Several players at this computer"
 msgstr ""
 
@@ -4182,7 +4182,7 @@ msgstr ""
 
 #: src/ps2.rs:27
 #: src/ps2.rs:35
-#: src/ps3.rs:37
+#: src/ps3.rs:38
 #: src/psx.rs:18
 msgid "Sharp"
 msgstr ""
@@ -4355,12 +4355,12 @@ msgstr ""
 
 #: src/ps2.rs:27
 #: src/ps2.rs:35
-#: src/ps3.rs:37
+#: src/ps3.rs:38
 #: src/psx.rs:18
 msgid "Smooth"
 msgstr ""
 
-#: src/ps3.rs:36
+#: src/ps3.rs:37
 msgid "Smooth edges"
 msgstr ""
 
@@ -4396,7 +4396,7 @@ msgstr ""
 msgid "Some downloads didn't finish"
 msgstr ""
 
-#: src/consoles.rs:716
+#: src/consoles.rs:723
 msgid "Some games were added, but not all: {why}"
 msgstr ""
 
@@ -4404,7 +4404,7 @@ msgstr ""
 msgid "Some saves here are newer than those coming."
 msgstr ""
 
-#: src/ps3.rs:38
+#: src/ps3.rs:39
 msgid "Sound"
 msgstr ""
 
@@ -4432,7 +4432,7 @@ msgstr ""
 msgid "Space"
 msgstr ""
 
-#: src/ui/consoles.rs:596
+#: src/ui/consoles.rs:604
 msgid "Spread the players over all screens"
 msgstr ""
 
@@ -4485,7 +4485,7 @@ msgstr ""
 msgid "Start the game in a window instead of full screen (Alt+Enter switches while playing)"
 msgstr ""
 
-#: src/instances.rs:430
+#: src/instances.rs:528
 msgid "Start this game with Play once first, until its picture is there: it is made ready for this computer, which would take several times as long for several players."
 msgstr ""
 
@@ -4518,7 +4518,7 @@ msgstr ""
 msgid "Step {n} of {all}"
 msgstr ""
 
-#: src/ps3.rs:38
+#: src/ps3.rs:39
 msgid "Stereo"
 msgstr ""
 
@@ -4526,7 +4526,7 @@ msgstr ""
 msgid "Sticks always on"
 msgstr ""
 
-#: src/ps3.rs:33
+#: src/ps3.rs:34
 msgid "Stop the game"
 msgstr ""
 
@@ -4538,7 +4538,7 @@ msgstr ""
 msgid "Straight to the game, without the console's own start"
 msgstr ""
 
-#: src/ps3.rs:44
+#: src/ps3.rs:45
 msgid "Stretch the picture"
 msgstr ""
 
@@ -4555,7 +4555,7 @@ msgstr ""
 msgid "Submit the last log to the developer…"
 msgstr ""
 
-#: src/ps3.rs:38
+#: src/ps3.rs:39
 msgid "Surround"
 msgstr ""
 
@@ -4695,7 +4695,7 @@ msgid_plural "The code typed there was wrong: {n} tries left."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ps3.rs:41
+#: src/ps3.rs:42
 msgid "The controller's, if it has any"
 msgstr ""
 
@@ -4711,7 +4711,7 @@ msgstr ""
 msgid "The fast one"
 msgstr ""
 
-#: src/ps3.rs:34
+#: src/ps3.rs:35
 msgid "The faster ones help some games on a slow processor, and break others."
 msgstr ""
 
@@ -4719,7 +4719,7 @@ msgstr ""
 msgid "The first IBM PC and XT: for games from before 1986"
 msgstr ""
 
-#: src/ps3.rs:240
+#: src/ps3.rs:289
 msgid "The first start takes a few minutes: the game is made ready for this computer. Later starts take seconds."
 msgstr ""
 
@@ -4747,8 +4747,8 @@ msgstr ""
 msgid "The game makes it again when it's next started, and its updates and extra content have to be installed again. A few games keep their progress there."
 msgstr ""
 
-#: src/consoles.rs:406
-#: src/ps3.rs:263
+#: src/consoles.rs:413
+#: src/ps3.rs:312
 msgid "The game patches can't be downloaded at the moment"
 msgstr ""
 
@@ -4848,7 +4848,7 @@ msgstr ""
 msgid "The link names a game Pogue doesn't have (any more). Open Pogue to see your games."
 msgstr ""
 
-#: src/ui/consoles.rs:608
+#: src/ui/consoles.rs:616
 msgid "The list isn't used until this is right."
 msgstr ""
 
@@ -4856,7 +4856,7 @@ msgstr ""
 msgid "The new version starts as soon as the other updates finish."
 msgstr ""
 
-#: src/ps3.rs:241
+#: src/ps3.rs:290
 msgid "The next start may take a few minutes again: what the game runs with has changed."
 msgstr ""
 
@@ -4906,7 +4906,7 @@ msgstr ""
 msgid "The search didn't work: {e}"
 msgstr ""
 
-#: src/ps3.rs:261
+#: src/ps3.rs:310
 msgid "The settings made for each game can't be downloaded at the moment"
 msgstr ""
 
@@ -4919,7 +4919,7 @@ msgstr ""
 msgid "The wine-pogue folder {folder} can't be used. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
 msgstr ""
 
-#: src/ps3.rs:133
+#: src/ps3.rs:168
 msgid "The {console}'s own software is installed ({version})"
 msgstr ""
 
@@ -4986,7 +4986,7 @@ msgstr ""
 msgid "These changes are made to it while it's off:"
 msgstr ""
 
-#: src/ui/consoles.rs:600
+#: src/ui/consoles.rs:608
 msgid "These consoles ask a lot of the computer, and once more for every player: even with two, large games can be too slow on a fast laptop."
 msgstr ""
 
@@ -5219,6 +5219,7 @@ msgstr ""
 msgid "Up"
 msgstr ""
 
+#: src/ui/consoles.rs:574
 #: src/ui/mod.rs:854
 #: src/ui/mod.rs:861
 #: src/ui/mod.rs:889
@@ -5532,7 +5533,7 @@ msgstr ""
 msgid "Waiting for {title} to close"
 msgstr ""
 
-#: src/ps3.rs:42
+#: src/ps3.rs:43
 msgid "Waits for the display. The game answers a little later."
 msgstr ""
 
@@ -5564,7 +5565,7 @@ msgstr ""
 msgid "What happened? (optional)"
 msgstr ""
 
-#: src/ps3.rs:32
+#: src/ps3.rs:33
 msgid "What happens the first time something is drawn: it appears a moment late, or the game stops for a moment."
 msgstr ""
 
@@ -5572,7 +5573,7 @@ msgstr ""
 msgid "What its manifest says it may do. Under Wine it can reach whatever your account can."
 msgstr ""
 
-#: src/ps3.rs:38
+#: src/ps3.rs:39
 msgid "What the game is told is connected"
 msgstr ""
 
@@ -5584,11 +5585,11 @@ msgstr ""
 msgid "What your computer is and how your games run, to help decide what to fix next."
 msgstr ""
 
-#: src/instances.rs:427
+#: src/instances.rs:525
 msgid "What {console} games run on has to be updated first: this version can't keep the players' controllers apart."
 msgstr ""
 
-#: src/consoles.rs:420
+#: src/consoles.rs:427
 msgid "What {console} games run on is up to date"
 msgstr ""
 
@@ -5596,7 +5597,7 @@ msgstr ""
 msgid "Whatever a game's own \"Run in a window\" says. Menu launchers and Steam still use the game's own setting."
 msgstr ""
 
-#: src/ps3.rs:43
+#: src/ps3.rs:44
 msgid "When the graphics card is too slow for all of them"
 msgstr ""
 
@@ -5795,7 +5796,7 @@ msgstr ""
 msgid "Xbox"
 msgstr ""
 
-#: src/ui/consoles.rs:599
+#: src/ui/consoles.rs:607
 msgid "Xbox 360 and PlayStation 3 games too"
 msgstr ""
 
@@ -6102,7 +6103,7 @@ msgstr ""
 msgid "couldn't download {name}: {why}"
 msgstr ""
 
-#: src/play.rs:412
+#: src/play.rs:415
 msgid "couldn't find Pogue's own program file"
 msgstr ""
 
@@ -6111,7 +6112,7 @@ msgid "couldn't finish the package: {e}"
 msgstr ""
 
 #: src/android.rs:193
-#: src/consoles.rs:378
+#: src/consoles.rs:385
 msgid "couldn't get the list of downloads: {e}"
 msgstr ""
 
@@ -6217,7 +6218,7 @@ msgstr ""
 msgid "couldn't run Wine: {e}"
 msgstr ""
 
-#: src/play.rs:866
+#: src/play.rs:869
 msgid "couldn't run bash: {e}"
 msgstr ""
 
@@ -6250,7 +6251,7 @@ msgstr ""
 msgid "couldn't set the Direct3D DLL overrides in the prefix"
 msgstr ""
 
-#: src/play.rs:712
+#: src/play.rs:715
 #: src/wingames.rs:549
 #: src/wingames.rs:1404
 #: src/wingames.rs:1532
@@ -6261,11 +6262,11 @@ msgstr ""
 #: src/android.rs:438
 #: src/android.rs:552
 #: src/android.rs:883
-#: src/consoles.rs:443
-#: src/consoles.rs:478
-#: src/consoles.rs:489
-#: src/consoles.rs:1082
-#: src/instances.rs:499
+#: src/consoles.rs:450
+#: src/consoles.rs:485
+#: src/consoles.rs:496
+#: src/consoles.rs:1088
+#: src/instances.rs:611
 #: src/jobs.rs:153
 msgid "couldn't start {command}: {error}"
 msgstr ""
@@ -6274,13 +6275,13 @@ msgstr ""
 msgid "couldn't start {launcher}: {e}"
 msgstr ""
 
-#: src/play.rs:431
+#: src/play.rs:434
 msgid "couldn't start {title}: {e}"
 msgstr ""
 
 #: src/android.rs:358
 #: src/android.rs:378
-#: src/consoles.rs:445
+#: src/consoles.rs:452
 msgid "couldn't unpack {file}: {e}"
 msgstr ""
 
@@ -6371,7 +6372,7 @@ msgid "it crashed because what Android games run on is incomplete: Pogue's next 
 msgstr ""
 
 #: src/android.rs:539
-#: src/consoles.rs:468
+#: src/consoles.rs:475
 msgid "it gave no reason"
 msgstr ""
 
@@ -6387,7 +6388,7 @@ msgstr ""
 msgid "it holds neither a UDF nor an ISO 9660 file system"
 msgstr ""
 
-#: src/consoles.rs:1043
+#: src/consoles.rs:1049
 msgid "it isn't in the library any more"
 msgstr ""
 
@@ -6441,7 +6442,7 @@ msgid "its file set descriptor isn't where the volume says"
 msgstr ""
 
 #: src/playstation.rs:14
-#: src/ps3.rs:145
+#: src/ps3.rs:180
 #: src/xbox.rs:45
 msgid "its files are damaged or incomplete"
 msgstr ""
@@ -6452,7 +6453,7 @@ msgstr ""
 msgid "its files aren't where they were"
 msgstr ""
 
-#: src/consoles.rs:1052
+#: src/consoles.rs:1058
 msgid "its files aren't where they were: {path}"
 msgstr ""
 
@@ -6537,7 +6538,7 @@ msgstr ""
 msgid "no Steam user found (only the native Steam is supported, not the Flatpak)"
 msgstr ""
 
-#: src/play.rs:805
+#: src/play.rs:808
 msgid "no Wine in {folder}"
 msgstr ""
 
@@ -6561,7 +6562,7 @@ msgstr ""
 msgid "no one answered"
 msgstr ""
 
-#: src/consoles.rs:671
+#: src/consoles.rs:678
 #: src/playstation.rs:13
 #: src/xbox.rs:44
 #: src/xbox360.rs:46
@@ -6622,7 +6623,11 @@ msgstr ""
 msgid "partition {num} isn't described on the disc"
 msgstr ""
 
-#: src/instances.rs:554
+#: src/instances.rs:550
+msgid "player {n}'s controller isn't plugged in"
+msgstr ""
+
+#: src/instances.rs:667
 msgid "player {n}'s game ended by itself: {why}"
 msgstr ""
 
@@ -6642,7 +6647,7 @@ msgstr ""
 msgid "saves that would go outside the game's places"
 msgstr ""
 
-#: src/instances.rs:444
+#: src/instances.rs:542
 msgid "several players with {console} games are turned off in the settings, under Advanced"
 msgstr ""
 
@@ -6724,7 +6729,7 @@ msgstr ""
 msgid "the game couldn't be started: its files may be damaged or incomplete"
 msgstr ""
 
-#: src/consoles.rs:473
+#: src/consoles.rs:480
 #: src/playstation.rs:24
 #: src/xbox.rs:52
 #: src/xbox360.rs:43
@@ -6842,11 +6847,11 @@ msgstr ""
 msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
 msgstr ""
 
-#: src/instances.rs:547
+#: src/instances.rs:660
 msgid "the windows of the players couldn't be opened"
 msgstr ""
 
-#: src/instances.rs:547
+#: src/instances.rs:660
 msgid "the windows of the players couldn't be opened: {e}"
 msgstr ""
 
@@ -6854,7 +6859,7 @@ msgstr ""
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr ""
 
-#: src/instances.rs:451
+#: src/instances.rs:554
 msgid "there aren't enough controllers for {count} players"
 msgstr ""
 
@@ -6874,7 +6879,7 @@ msgstr ""
 msgid "there isn't enough room in {folder}: Android games need {size} free to set up"
 msgstr ""
 
-#: src/consoles.rs:374
+#: src/consoles.rs:381
 msgid "there isn't enough room in {folder}: {console} games need {size} free to set up"
 msgstr ""
 
@@ -7007,6 +7012,7 @@ msgid "unreadable checksum"
 msgstr ""
 
 #: src/appx.rs:192
+#: src/instances.rs:279
 msgid "up to {size} is needed and {folder} has {free} free"
 msgstr ""
 
@@ -7042,11 +7048,11 @@ msgstr ""
 msgid "warning: not every framework package could be downloaded"
 msgstr ""
 
-#: src/consoles.rs:379
+#: src/consoles.rs:386
 msgid "what {console} games run on can't be downloaded at the moment: try again later"
 msgstr ""
 
-#: src/consoles.rs:1049
+#: src/consoles.rs:1055
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
 msgstr ""
 
@@ -7099,7 +7105,7 @@ msgstr ""
 msgid "wine-pogue isn't installed: open Pogue once to set it up"
 msgstr ""
 
-#: src/play.rs:801
+#: src/play.rs:804
 msgid "wine-pogue isn't installed: open Pogue once, it downloads the runner"
 msgstr ""
 
@@ -7170,11 +7176,11 @@ msgstr ""
 msgid "{capability}: a restricted capability, which Windows only grants apps the Store allows"
 msgstr ""
 
-#: src/consoles.rs:420
+#: src/consoles.rs:427
 msgid "{console} games are ready to be added"
 msgstr ""
 
-#: src/consoles.rs:275
+#: src/consoles.rs:282
 msgid "{console} games can't be played on this computer yet: what they run on isn't made for {arch} processors."
 msgstr ""
 
@@ -7235,7 +7241,7 @@ msgstr ""
 msgid "{file} grew past 4 GB when compressed"
 msgstr ""
 
-#: src/play.rs:868
+#: src/play.rs:871
 msgid "{file} has an error: {e}"
 msgstr ""
 
@@ -7533,7 +7539,7 @@ msgstr ""
 msgid "{name} is not set up"
 msgstr ""
 
-#: src/play.rs:808
+#: src/play.rs:811
 msgid "{name} is not set up in {folder}"
 msgstr ""
 
@@ -7586,10 +7592,10 @@ msgid "{name}'s Pogue is too new for this one: update Pogue"
 msgstr ""
 
 #: src/android.rs:753
-#: src/consoles.rs:658
-#: src/consoles.rs:666
-#: src/consoles.rs:671
-#: src/consoles.rs:682
+#: src/consoles.rs:665
+#: src/consoles.rs:673
+#: src/consoles.rs:678
+#: src/consoles.rs:689
 #: src/ui/consoles.rs:78
 #: src/ui/consoles.rs:79
 #: src/ui/mod.rs:1357
@@ -7663,7 +7669,7 @@ msgid_plural "{n} games are in the library: {titles}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/consoles.rs:719
+#: src/consoles.rs:726
 msgid "{n} game is in your library"
 msgid_plural "{n} games are in your library"
 msgstr[0] ""
@@ -7717,7 +7723,7 @@ msgstr ""
 msgid "{program} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings) and try again."
 msgstr ""
 
-#: src/play.rs:818
+#: src/play.rs:821
 msgid "{program}, chosen in {title}'s Options to start instead of {exe}, isn't in its package any more"
 msgstr ""
 
@@ -7805,7 +7811,7 @@ msgstr ""
 msgid "{title} is 32-bit, and this wine-pogue runs 64-bit programs only"
 msgstr ""
 
-#: src/play.rs:811
+#: src/play.rs:814
 msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner: check for updates in Settings."
 msgstr ""
 
@@ -7813,7 +7819,7 @@ msgstr ""
 msgid "{title} is a whole Windows installation, which a bundle can't carry yet."
 msgstr ""
 
-#: src/play.rs:472
+#: src/play.rs:475
 msgid "{title} is already running (process {pid})"
 msgstr ""
 
@@ -7831,11 +7837,11 @@ msgstr ""
 msgid "{title} is in the library: start it to install Windows"
 msgstr ""
 
-#: src/consoles.rs:718
+#: src/consoles.rs:725
 msgid "{title} is in your library"
 msgstr ""
 
-#: src/consoles.rs:681
+#: src/consoles.rs:688
 msgid "{title} is installed"
 msgstr ""
 
@@ -8003,23 +8009,23 @@ msgstr ""
 msgid "{z}×"
 msgstr ""
 
-#: src/instances.rs:49
+#: src/instances.rs:52
 msgid "“{address}” isn't a whole address: it has four numbers from 0 to 255, like 192.168.1.20"
 msgstr ""
 
-#: src/instances.rs:50
+#: src/instances.rs:53
 msgid "“{address}” isn't an address or a computer's name"
 msgstr ""
 
-#: src/instances.rs:39
+#: src/instances.rs:42
 msgid "“{address}”: only IPv4 addresses (like 192.168.1.20) and names can be used"
 msgstr ""
 
-#: src/instances.rs:36
+#: src/instances.rs:39
 msgid "“{address}”: put a comma between two computers"
 msgstr ""
 
-#: src/instances.rs:43
+#: src/instances.rs:46
 msgid "“{address}”: the port after the colon is a number from 1 to 65535"
 msgstr ""
 
@@ -8033,7 +8039,7 @@ msgstr ""
 msgid "■  Stop"
 msgstr ""
 
-#: src/ui/consoles.rs:578
+#: src/ui/consoles.rs:584
 #: src/ui/game_menu.rs:119
 #: src/ui/sidebar.rs:165
 msgid "▶  Play"
