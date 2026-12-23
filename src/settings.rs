@@ -25,19 +25,16 @@ pub enum Theme {
 pub enum GameFilter {
     #[default]
     All,
-    /// Store (UWP) apps, and the Windows games set up here that aren't retro.
-    #[serde(alias = "Uwp", alias = "Win32")]
-    Modern,
-    /// Windows 3.x and DOS games, and whole old Windows installations.
-    #[serde(alias = "Bit16")]
-    Retro,
-    Android,
+    /// Everything of Windows set up here: Store (UWP) apps, Windows and DOS games, and whole old Windows installations.
+    #[serde(alias = "Uwp", alias = "Win32", alias = "Bit16", alias = "Modern", alias = "Retro")]
+    Windows,
     /// The original Xbox's and the Xbox 360's.
     #[serde(alias = "Xbox360")]
     Xbox,
     /// Every PlayStation's.
     #[serde(alias = "Psx", alias = "Ps2", alias = "Ps3")]
     PlayStation,
+    Android,
     /// Other launchers' (Steam, Lutris, Heroic, Bottles).
     External,
 }
@@ -357,29 +354,26 @@ impl State {
 
 impl GameFilter {
     /// The filter menu's choices: the filter, its name, and what it shows.
-    pub const CHOICES: [(GameFilter, &'static str, &'static str); 7] = [
+    pub const CHOICES: [(GameFilter, &'static str, &'static str); 6] = [
         (GameFilter::All, n!("All"), n!("Every game in the library")),
-        (GameFilter::Modern, n!("Modern Windows"), n!("Store apps, and Windows games and programs set up in Pogue")),
-        (GameFilter::Retro, n!("Retro"), n!("Windows 3.x and DOS games, and old Windows installations")),
-        (GameFilter::Android, n!("Android"), n!("Android games set up in Pogue")),
+        (GameFilter::Windows, "Windows", n!("Windows and DOS games, Store apps, and old Windows installations")),
         (GameFilter::Xbox, n!("Xbox"), n!("Original Xbox and Xbox 360 games set up in Pogue")),
         (GameFilter::PlayStation, "PlayStation", n!("PlayStation, PlayStation 2 and PlayStation 3 games set up in Pogue")),
+        (GameFilter::Android, n!("Android"), n!("Android games set up in Pogue")),
         (GameFilter::External, n!("External"), n!("Other launchers' games: Steam, Lutris, Heroic and Bottles")),
     ];
 
     /// Does the library show this app with this filter?
     pub fn shows(self, a: &crate::apps::App) -> bool {
-        self == GameFilter::All || self == GameFilter::of(a.other.as_deref().map(|g| (g.source, g.kind)))
+        self == GameFilter::All || self == GameFilter::of(a.other.as_deref().map(|g| g.source))
     }
 
     /// The one choice besides All that shows this game (None: a Store app).
-    fn of(game: Option<(crate::others::Source, Option<crate::wingames::GameKind>)>) -> GameFilter {
+    fn of(source: Option<crate::others::Source>) -> GameFilter {
         use crate::others::Source;
-        use crate::wingames::GameKind;
-        let Some((source, kind)) = game else { return GameFilter::Modern };
+        let Some(source) = source else { return GameFilter::Windows };
         match source {
-            Source::Windows if matches!(kind, Some(GameKind::Win3x | GameKind::Dos | GameKind::Os(_))) => GameFilter::Retro,
-            Source::Windows => GameFilter::Modern,
+            Source::Windows => GameFilter::Windows,
             Source::Android => GameFilter::Android,
             Source::Xbox | Source::Xbox360 => GameFilter::Xbox,
             Source::Psx | Source::Ps2 | Source::Ps3 => GameFilter::PlayStation,
@@ -392,12 +386,11 @@ impl GameFilter {
 mod tests {
     use super::*;
     use crate::others::Source;
-    use crate::wingames::GameKind;
 
     #[test]
     fn filters_from_before_are_kept() {
-        for (was, now) in [("All", GameFilter::All), ("Uwp", GameFilter::Modern), ("Win32", GameFilter::Modern), ("Bit16", GameFilter::Retro), ("Retro", GameFilter::Retro),
-                           ("Android", GameFilter::Android), ("Xbox", GameFilter::Xbox), ("Xbox360", GameFilter::Xbox), ("Psx", GameFilter::PlayStation),
+        for (was, now) in [("All", GameFilter::All), ("Uwp", GameFilter::Windows), ("Win32", GameFilter::Windows), ("Bit16", GameFilter::Windows), ("Modern", GameFilter::Windows),
+                           ("Retro", GameFilter::Windows), ("Android", GameFilter::Android), ("Xbox", GameFilter::Xbox), ("Xbox360", GameFilter::Xbox), ("Psx", GameFilter::PlayStation),
                            ("Ps2", GameFilter::PlayStation), ("Ps3", GameFilter::PlayStation), ("External", GameFilter::External)] {
             let s: Settings = serde_json::from_str(&format!(r#"{{"filter": "{was}"}}"#)).unwrap();
             assert_eq!(s.filter, now, "{was}");
@@ -406,17 +399,13 @@ mod tests {
 
     #[test]
     fn each_game_has_its_filter() {
-        let of = |source, kind| GameFilter::of(Some((source, kind)));
-        assert_eq!(GameFilter::of(None), GameFilter::Modern);
-        assert_eq!(of(Source::Windows, Some(GameKind::Windows)), GameFilter::Modern);
-        for old in [GameKind::Win3x, GameKind::Dos, GameKind::Os(crate::guestos::OsVersion::Win98)] {
-            assert_eq!(of(Source::Windows, Some(old)), GameFilter::Retro);
-        }
-        assert_eq!((of(Source::Xbox, None), of(Source::Xbox360, None)), (GameFilter::Xbox, GameFilter::Xbox));
+        let of = |source| GameFilter::of(Some(source));
+        assert_eq!((GameFilter::of(None), of(Source::Windows)), (GameFilter::Windows, GameFilter::Windows));
+        assert_eq!((of(Source::Xbox), of(Source::Xbox360)), (GameFilter::Xbox, GameFilter::Xbox));
         for s in [Source::Psx, Source::Ps2, Source::Ps3] {
-            assert_eq!(of(s, None), GameFilter::PlayStation);
+            assert_eq!(of(s), GameFilter::PlayStation);
         }
-        assert_eq!(of(Source::Android, None), GameFilter::Android);
-        assert_eq!((of(Source::Steam, None), of(Source::Lutris, Some(GameKind::Dos))), (GameFilter::External, GameFilter::External));
+        assert_eq!(of(Source::Android), GameFilter::Android);
+        assert_eq!((of(Source::Steam), of(Source::Lutris)), (GameFilter::External, GameFilter::External));
     }
 }
