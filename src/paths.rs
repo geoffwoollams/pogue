@@ -1,4 +1,4 @@
-//! Where things live. See docs/plan.md, "Where things live".
+//! Where things live.
 use std::path::{Path, PathBuf};
 
 pub fn home() -> PathBuf {

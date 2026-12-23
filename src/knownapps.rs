@@ -11,7 +11,7 @@
 //! newer list) only while it is still the one put in. The name a player gives a game (Rename) is kept apart and always
 //! wins; an icon they chose is never replaced.
 //!
-//! The file (the wine-pogue-downloads README describes every field):
+//! The file:
 //! ```json
 //! { "format": 1,
 //!   "apps": [ { "id": "gauntlet-2", "title": "Gauntlet II", "sha256": ["<the program's SHA-256>", ...],

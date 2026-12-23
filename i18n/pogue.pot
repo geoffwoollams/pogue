@@ -171,7 +171,7 @@ msgstr ""
 msgid "A Windows game: run its installer (.exe, .msi)…"
 msgstr ""
 
-#: src/playstation.rs:113
+#: src/playstation.rs:112
 msgid "A card in the console's second slot too"
 msgstr ""
 
@@ -191,7 +191,7 @@ msgstr ""
 msgid "A few choices before your library opens."
 msgstr ""
 
-#: src/playstation.rs:111
+#: src/playstation.rs:110
 msgid "A game sees the saves on its own card, or on the one all games share: some read another game's saves. Changing this later seems to lose the saves; they come back when it is changed back."
 msgstr ""
 
@@ -658,7 +658,7 @@ msgstr ""
 msgid "Auto"
 msgstr ""
 
-#: src/playstation.rs:105
+#: src/playstation.rs:104
 #: src/ps2.rs:25
 #: src/ps3.rs:29
 #: src/psx.rs:26
@@ -1114,7 +1114,7 @@ msgstr ""
 msgid "Controller type"
 msgstr ""
 
-#: src/playstation.rs:109
+#: src/playstation.rs:108
 #: src/ui/consoles.rs:280
 msgid "Controller vibration"
 msgstr ""
@@ -1521,7 +1521,7 @@ msgstr ""
 msgid "Fast"
 msgstr ""
 
-#: src/playstation.rs:107
+#: src/playstation.rs:106
 #: src/ui/consoles.rs:274
 msgid "Faster loading"
 msgstr ""
@@ -1822,7 +1822,7 @@ msgstr ""
 msgid "High"
 msgstr ""
 
-#: src/playstation.rs:103
+#: src/playstation.rs:102
 msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display and the graphics card."
 msgstr ""
 
@@ -1924,7 +1924,7 @@ msgstr ""
 msgid "Importing framework packages from {folder}"
 msgstr ""
 
-#: src/playstation.rs:108
+#: src/playstation.rs:107
 msgid "In a corner of the game's picture"
 msgstr ""
 
@@ -2536,7 +2536,7 @@ msgstr ""
 msgid "Maximise"
 msgstr ""
 
-#: src/playstation.rs:110
+#: src/playstation.rs:109
 msgid "Memory card"
 msgstr ""
 
@@ -2802,7 +2802,7 @@ msgstr ""
 msgid "Off, Pogue stays behind the game, with no glimpse of the desktop while it starts or closes. Either way it comes to the front again when the game closes."
 msgstr ""
 
-#: src/playstation.rs:109
+#: src/playstation.rs:108
 #: src/ui/consoles.rs:280
 msgid "Off, no controller shakes in this game"
 msgstr ""
@@ -3195,7 +3195,7 @@ msgstr ""
 msgid "PlayStation 2 games need the BIOS of a PlayStation 2. Click to add yours."
 msgstr ""
 
-#: src/playstation.rs:46
+#: src/playstation.rs:45
 msgid "PlayStation 2 games need the BIOS of a PlayStation 2: open Pogue and drop yours on it"
 msgstr ""
 
@@ -3499,7 +3499,7 @@ msgstr ""
 msgid "Reading {file}"
 msgstr ""
 
-#: src/playstation.rs:107
+#: src/playstation.rs:106
 #: src/ui/consoles.rs:274
 msgid "Reads the disc faster than the console could. A few games have trouble with it."
 msgstr ""
@@ -3893,7 +3893,7 @@ msgstr ""
 msgid "Search  (type, or Ctrl+F)"
 msgstr ""
 
-#: src/playstation.rs:113
+#: src/playstation.rs:112
 msgid "Second memory card"
 msgstr ""
 
@@ -4114,7 +4114,7 @@ msgstr ""
 msgid "Share and broadcast"
 msgstr ""
 
-#: src/playstation.rs:112
+#: src/playstation.rs:111
 msgid "Shared"
 msgstr ""
 
@@ -4209,7 +4209,7 @@ msgstr ""
 msgid "Show the downloads"
 msgstr ""
 
-#: src/playstation.rs:108
+#: src/playstation.rs:107
 #: src/ui/consoles.rs:279
 msgid "Show the frame rate"
 msgstr ""
@@ -4940,7 +4940,7 @@ msgstr ""
 msgid "This computer's name"
 msgstr ""
 
-#: src/playstation.rs:95
+#: src/playstation.rs:94
 msgid "This game has {count} discs, and only {here} is in the library: drop the others on Pogue too."
 msgstr ""
 
@@ -4948,7 +4948,7 @@ msgstr ""
 msgid "This game is copy-protected and may stop or go black: it needs a small .sbi file with the same name as its .cue file, beside it."
 msgstr ""
 
-#: src/playstation.rs:112
+#: src/playstation.rs:111
 msgid "This game's own"
 msgstr ""
 
@@ -5880,7 +5880,7 @@ msgid_plural "and {n} more"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/playstation.rs:18
+#: src/playstation.rs:17
 #: src/xbox.rs:46
 msgid "another {console} game is running: close it first"
 msgstr ""
@@ -6262,11 +6262,11 @@ msgstr ""
 msgid "it asks for disc {n}, which isn't in the library: add it to this game by dropping it on Pogue"
 msgstr ""
 
-#: src/playstation.rs:39
+#: src/playstation.rs:38
 msgid "it couldn't be installed: it may be damaged, or the disk full"
 msgstr ""
 
-#: src/playstation.rs:20
+#: src/playstation.rs:19
 #: src/xbox.rs:48
 msgid "it couldn't open a window"
 msgstr ""
@@ -6289,7 +6289,7 @@ msgstr ""
 msgid "it has no UDF anchor"
 msgstr ""
 
-#: src/playstation.rs:36
+#: src/playstation.rs:35
 msgid "it has to be installed first: drop its .pkg file on Pogue"
 msgstr ""
 
@@ -6309,7 +6309,7 @@ msgstr ""
 msgid "it needs a newer Android than Android 13"
 msgstr ""
 
-#: src/playstation.rs:35
+#: src/playstation.rs:34
 msgid "it was bought in the console's shop, and its licence file isn't beside it"
 msgstr ""
 
@@ -6350,13 +6350,13 @@ msgstr ""
 msgid "its file set descriptor isn't where the volume says"
 msgstr ""
 
-#: src/playstation.rs:15
+#: src/playstation.rs:14
 #: src/ps3.rs:138
 #: src/xbox.rs:45
 msgid "its files are damaged or incomplete"
 msgstr ""
 
-#: src/playstation.rs:13
+#: src/playstation.rs:12
 #: src/xbox.rs:42
 #: src/xbox360.rs:45
 msgid "its files aren't where they were"
@@ -6472,7 +6472,7 @@ msgid "no one answered"
 msgstr ""
 
 #: src/consoles.rs:649
-#: src/playstation.rs:14
+#: src/playstation.rs:13
 #: src/xbox.rs:44
 #: src/xbox360.rs:46
 msgid "no {console} game was found in it"
@@ -6584,7 +6584,7 @@ msgstr ""
 msgid "the connection to {name} kept being cut off"
 msgstr ""
 
-#: src/playstation.rs:23
+#: src/playstation.rs:22
 #: src/xbox.rs:51
 msgid "the controllers can't be read"
 msgstr ""
@@ -6605,7 +6605,7 @@ msgstr ""
 msgid "the file to go on with isn't as far as that: {file}"
 msgstr ""
 
-#: src/playstation.rs:19
+#: src/playstation.rs:18
 #: src/xbox.rs:47
 msgid "the folder for its saves can't be written to"
 msgstr ""
@@ -6618,7 +6618,7 @@ msgstr ""
 msgid "the folder you chose"
 msgstr ""
 
-#: src/playstation.rs:24
+#: src/playstation.rs:23
 msgid "the game couldn't be started, or stopped by itself: its log says more"
 msgstr ""
 
@@ -6627,7 +6627,7 @@ msgid "the game couldn't be started: its files may be damaged or incomplete"
 msgstr ""
 
 #: src/consoles.rs:1078
-#: src/playstation.rs:25
+#: src/playstation.rs:24
 #: src/xbox.rs:52
 #: src/xbox360.rs:43
 msgid "the game crashed"
@@ -6646,7 +6646,7 @@ msgstr ""
 msgid "the graphics card can't run it: {console} games need Vulkan"
 msgstr ""
 
-#: src/playstation.rs:21
+#: src/playstation.rs:20
 msgid "the graphics card or its driver is too old for {console} games"
 msgstr ""
 
@@ -6685,7 +6685,7 @@ msgstr ""
 msgid "the list of downloads has no {name} for this Pogue"
 msgstr ""
 
-#: src/playstation.rs:26
+#: src/playstation.rs:25
 msgid "the memory card couldn't be saved: is the disk full?"
 msgstr ""
 
@@ -6744,15 +6744,15 @@ msgstr ""
 msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
 msgstr ""
 
-#: src/playstation.rs:30
+#: src/playstation.rs:29
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr ""
 
-#: src/playstation.rs:17
+#: src/playstation.rs:16
 msgid "there is more than one game in it"
 msgstr ""
 
-#: src/playstation.rs:29
+#: src/playstation.rs:28
 msgid "there is no PlayStation 2 BIOS in it"
 msgstr ""
 
@@ -6769,7 +6769,7 @@ msgid "there isn't enough room in {folder}: {console} games need {size} free to 
 msgstr ""
 
 #: src/android.rs:535
-#: src/playstation.rs:40
+#: src/playstation.rs:39
 msgid "there isn't enough room on the disk"
 msgstr ""
 
@@ -6785,7 +6785,7 @@ msgstr ""
 msgid "there's only {free} free where the bundle goes ({size} of games to pack)"
 msgstr ""
 
-#: src/playstation.rs:28
+#: src/playstation.rs:27
 #: src/ps2.rs:198
 msgid "this BIOS is damaged or incomplete"
 msgstr ""
@@ -6798,7 +6798,7 @@ msgstr ""
 msgid "this computer has to be set up for Android games first: open Pogue and start it from there"
 msgstr ""
 
-#: src/playstation.rs:22
+#: src/playstation.rs:21
 #: src/xbox.rs:50
 msgid "this computer's processor can't run {console} games"
 msgstr ""
@@ -6807,11 +6807,11 @@ msgstr ""
 msgid "this disc image is damaged or incomplete"
 msgstr ""
 
-#: src/playstation.rs:49
+#: src/playstation.rs:48
 msgid "this disc image is encrypted, and its key isn't beside it (a file with the same name that ends in .dkey or .key)"
 msgstr ""
 
-#: src/playstation.rs:52
+#: src/playstation.rs:51
 msgid "this disc image is encrypted, and the key beside it belongs to another disc"
 msgstr ""
 
@@ -6819,19 +6819,19 @@ msgstr ""
 msgid "this file is only a part of the game: use its .xapk, .apks or .apkm"
 msgstr ""
 
-#: src/playstation.rs:31
+#: src/playstation.rs:30
 msgid "this game needs newer software of the {console}'s"
 msgstr ""
 
-#: src/playstation.rs:32
+#: src/playstation.rs:31
 msgid "this isn't the {console}'s own software, or it is damaged"
 msgstr ""
 
-#: src/playstation.rs:16
+#: src/playstation.rs:15
 msgid "this kind of disc image can't be used for {console} games"
 msgstr ""
 
-#: src/playstation.rs:37
+#: src/playstation.rs:36
 msgid "this package is damaged, or isn't for the {console}"
 msgstr ""
 
@@ -6839,7 +6839,7 @@ msgstr ""
 msgid "this runner can't list add-ons yet: update it to the newest wine-pogue"
 msgstr ""
 
-#: src/playstation.rs:38
+#: src/playstation.rs:37
 msgid "this update is for another version of the game"
 msgstr ""
 

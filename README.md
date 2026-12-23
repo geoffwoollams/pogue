@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/icon.png" width="128" alt=""></p>
+<p align="center"><img src=".github/icon.png" width="128" alt=""></p>
 
 <h1 align="center">Pogue Launcher</h1>
 

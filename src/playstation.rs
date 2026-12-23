@@ -6,7 +6,6 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 /// What went wrong, for the player, by the code in what the runner printed; its own message for one Pogue doesn't know.
-/// (docs/pogue.md in each runner's repository lists them.)
 pub fn why(c: Console, said: &str) -> String {
     let console = c.name();
     match error_code(said).as_deref().unwrap_or("") {
