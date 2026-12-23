@@ -16,6 +16,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::os::unix::process::{CommandExt, ExitStatusExt};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 pub mod detect;
@@ -79,10 +80,6 @@ pub trait Runner: Sync {
     fn list_var(&self) -> &'static str;
     /// What is downloaded, the runtime first.
     fn parts(&self) -> &'static [Part];
-    /// The kinds of computers there is one for.
-    fn made_for(&self) -> &'static [Arch] {
-        &[Arch::X86_64]
-    }
     /// It may have nothing to download yet: not started without a look at the list first, and nothing is said then.
     fn may_not_be_out(&self) -> bool {
         false
@@ -124,6 +121,9 @@ pub fn title_key(k: &Known) -> String {
     if id.len() == 8 && id.chars().all(|c| c.is_ascii_hexdigit()) && id != "00000000" { id } else { util::slug(&k.name) }
 }
 
+/// The consoles whose list had no runner for this kind of computer when it was last looked at.
+static NONE_FOR_HERE: [AtomicBool; Console::ALL.len()] = [const { AtomicBool::new(false) }; Console::ALL.len()];
+
 /// What the player is told when what these games run on isn't made for this kind of computer.
 pub fn not_made_for_here(console: &str) -> String {
     t!("{console} games can't be played on this computer yet: what they run on isn't made for {arch} processors.", console, arch = Arch::HERE.label())
@@ -150,13 +150,22 @@ impl Console {
         self.runner().list_url().rsplit('/').next().unwrap_or_default()
     }
 
-    /// Why its games can't be played on this computer, if they can't.
+    /// Why its games can't be played on this computer, if they can't: its list, when last looked at, had no runner for
+    /// this kind of computer.
     pub fn unsupported(self) -> Option<String> {
-        (!self.runner().made_for().contains(&Arch::HERE)).then(|| not_made_for_here(self.name()))
+        (NONE_FOR_HERE[self as usize].load(Ordering::Relaxed) && !self.installed()).then(|| not_made_for_here(self.name()))
+    }
+    /// It may have nothing to download yet, here: looked up first.
+    pub fn may_not_be_out(self) -> bool {
+        self.runner().may_not_be_out() || Arch::HERE != Arch::X86_64
     }
 
+    /// Its program is there, and for this kind of computer (not one in a home folder copied from another).
+    fn program_here(self) -> bool {
+        self.binary().is_file() && Arch::of_program(&self.binary()).is_none_or(|a| a == Arch::HERE)
+    }
     pub fn installed(self) -> bool {
-        self.unsupported().is_none() && self.binary().is_file() && Installed::load(self.dir()).ready
+        self.program_here() && Installed::load(self.dir()).ready
     }
 
     /// The runner's version, for reports.
@@ -186,7 +195,9 @@ impl Console {
             },
             _ => github::fetch_text_if_there(at.as_deref().unwrap_or(self.runner().list_url()))?,
         };
-        Ok(text.map(|t| self.read_list(&t)).filter(|l| entry(l, RUNTIME).is_ok()))
+        let list = text.map(|t| self.read_list(&t)).filter(|l| entry(l, RUNTIME).is_ok());
+        NONE_FOR_HERE[self as usize].store(Arch::HERE != Arch::X86_64 && list.is_none(), Ordering::Relaxed);
+        Ok(list)
     }
 
     /// The list the offline installer left, if its files are there (or in place) too.
@@ -199,7 +210,7 @@ impl Console {
 
     /// There is something to download (looked up, for a runner that may not be out yet).
     pub fn is_out(self) -> bool {
-        !self.runner().may_not_be_out() || self.offline_list().is_some() || matches!(self.online_list(), Ok(Some(_)))
+        !self.may_not_be_out() || self.offline_list().is_some() || matches!(self.online_list(), Ok(Some(_)))
     }
 
     /// About how much is downloaded for its games (nothing, when the offline installer left it here).
@@ -209,9 +220,6 @@ impl Console {
 
     /// Download and put in place what its games need, or what is newer than what's here.
     pub fn set_up(self, ctx: &Ctx) -> Result<String, String> {
-        if let Some(why) = self.unsupported() {
-            return Err(why);
-        }
         let console = self.name();
         let first = !self.installed();
         ctx.step(t!("Looking for what to download"));
@@ -221,10 +229,10 @@ impl Console {
         let list = match if first { self.offline_list() } else { None } {
             Some(l) => l,
             None => self.online_list().map_err(|e| t!("couldn't get the list of downloads: {e}", e))?
-                .ok_or_else(|| t!("what {console} games run on can't be downloaded at the moment: try again later", console))?,
+                .ok_or_else(|| self.unsupported().unwrap_or_else(|| t!("what {console} games run on can't be downloaded at the moment: try again later", console)))?,
         };
         let mut have = Installed::load(self.dir());
-        if !self.binary().is_file() {
+        if !self.program_here() {
             have.parts.remove(RUNTIME);
         }
         let todo: Vec<(&Part, &Entry)> = self.runner().parts().iter().filter_map(|p| Some((p, entry(&list, p.name).ok()?))).filter(|(_, e)| !have.has(e)).collect();
@@ -649,10 +657,10 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
     let Some(k) = c.games().remove(g.native_id()) else {
         return session.failed(1, t!("it isn't in the library any more").into(), None);
     };
-    if let Some(why) = c.unsupported() {
-        return session.failed(1, why, None);
-    }
     if !c.installed() {
+        if !c.is_out() && c.unsupported().is_some() {
+            return session.failed(1, not_made_for_here(c.name()), None);
+        }
         return session.failed(1, t!("what {console} games run on isn't here: open Pogue and start it from there", console = c.name()), None);
     }
     if !k.path.exists() {
@@ -751,7 +759,6 @@ mod tests {
         std::fs::remove_dir_all(&d).unwrap();
         for c in Console::ALL {
             assert_eq!((Console::of(c.source()), c.runner().parts()[0].name), (Some(c), RUNTIME));
-            assert_eq!(c.unsupported().is_none(), c.runner().made_for().contains(&Arch::HERE));
             assert!(c.list_file().ends_with(".txt") && c.runner().resolutions()[0].0 == 0);
         }
     }

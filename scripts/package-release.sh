@@ -68,8 +68,8 @@ It offers to install itself into your applications menu (Games) and downloads th
 first start. It needs glibc ${glibc#GLIBC_} or newer; wine-pogue itself needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36
 or anything newer) and a Vulkan GPU.
 
-On ARM64 computers, Android, Xbox and Xbox 360 games can't be played yet, and DOS games and old Windows need the DOSBox-X of your
-Linux distribution: what they run on is made for x86-64 only.
+On ARM64 computers, Windows games run on wine-pogue's ARM64 runner. What the other games run on (Android, Xbox, DOS) is
+downloaded for ARM64 once there is one for it; until then Pogue says that it isn't made for ARM64 computers yet.
 $([ "$OLD_ASSET_NAME" = 1 ] && printf '\n%s\n' "\`wine-uwp-gui-x86_64\` is the same file as \`pogue-x86_64\` under Pogue's name before 0.5, so older copies find their update.")
 EOT
 echo "dist/ is ready for v$VERSION:"

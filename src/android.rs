@@ -14,6 +14,7 @@
 //!
 //! Only one Android runs at a time. Whoever starts it (a game, an install, an uninstall, an update being put in
 //! place) holds `lock` in Pogue's Android folder, which goes with the process.
+use crate::arch::Arch;
 use crate::downloads::{entry, fetch, free_space, parse, stopped, Entry, Installed};
 use crate::jobs::Ctx;
 use crate::others::{Game, Source};
@@ -28,8 +29,8 @@ use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-/// waydroid-pogue is for x86-64 computers only (its Android too).
-const MADE_FOR_HERE: bool = matches!(crate::arch::Arch::HERE, crate::arch::Arch::X86_64);
+/// The list had no waydroid-pogue, or no Android, for this kind of computer when it was last looked at.
+static NONE_FOR_HERE: AtomicBool = AtomicBool::new(false);
 
 pub const EXTENSIONS: [&str; 4] = ["apk", "xapk", "apks", "apkm"];
 
@@ -67,9 +68,14 @@ fn cache() -> PathBuf {
 
 // ----------------------------------------------------------------------------------------------------- what's in place
 
+/// The runtime is there, and for this kind of computer (not one in a home folder copied from another).
+fn program_here() -> bool {
+    binary().is_file() && Arch::of_program(&binary()).is_none_or(|a| a == Arch::HERE)
+}
+
 /// Android games can be installed and played (what they need was downloaded and put in place).
 pub fn installed() -> bool {
-    MADE_FOR_HERE && binary().is_file() && Installed::load(dir()).ready
+    program_here() && Installed::load(dir()).ready
 }
 
 /// The runtime's version, for reports.
@@ -95,6 +101,13 @@ fn online_list() -> Result<Vec<Entry>, String> {
         _ => github::fetch_text(at.as_deref().unwrap_or(LIST_URL))?,
     };
     let list = read_list(&text);
+    if Arch::HERE != Arch::X86_64 {
+        let none = needed(translator_guess()).iter().any(|n| entry(&list, n).is_err());
+        NONE_FOR_HERE.store(none, Ordering::Relaxed);
+        if none {
+            return Err(crate::consoles::not_made_for_here("Android"));
+        }
+    }
     entry(&list, "runtime")?;
     Ok(list)
 }
@@ -108,6 +121,11 @@ fn offline_list() -> Option<Vec<Entry>> {
     whole.then_some(list)
 }
 
+/// Whether there is an Android to download for this computer: on an ARM64 one, looked up.
+pub fn is_out() -> bool {
+    Arch::HERE == Arch::X86_64 || offline_list().is_some() || online_list().is_ok() || !NONE_FOR_HERE.load(Ordering::Relaxed)
+}
+
 /// The names in the list that games need here.
 fn needed(translator: &str) -> Vec<&'static str> {
     let mut v = vec!["runtime", "system", "vendor"];
@@ -118,6 +136,8 @@ fn needed(translator: &str) -> Vec<&'static str> {
 
 fn translator_files(translator: &str) -> &'static [&'static str] {
     match translator {
+        // (ARM64 computers run ARM games as they are)
+        _ if Arch::HERE == Arch::Aarch64 => &[],
         "ndk" => &["addon/ndk"],
         // the ICU libraries laid over the translator's own: in this order
         _ => &["addon/houdini", "addon/icu70-arm"],
@@ -161,9 +181,6 @@ pub const DISK_SIZE: u64 = 1_900_000_000;
 /// Download and put in place what Android games need, or what is newer than what's here, or missing from it. Games
 /// keep starting while it downloads; it is put in place once none is running.
 pub fn set_up(ctx: &Ctx) -> Result<String, String> {
-    if !MADE_FOR_HERE {
-        return Err(crate::consoles::not_made_for_here("Android"));
-    }
     let first = !installed();
     ctx.step(t!("Looking for what to download"));
     if first && free_space(&home()).is_some_and(|f| f < ROOM) {
@@ -173,7 +190,7 @@ pub fn set_up(ctx: &Ctx) -> Result<String, String> {
     let offline = if first || incomplete() { offline_list() } else { None };
     let list = match offline {
         Some(l) => l,
-        None => online_list().map_err(|e| t!("couldn't get the list of downloads: {e}", e))?,
+        None => online_list().map_err(|e| none_for_here().unwrap_or_else(|| t!("couldn't get the list of downloads: {e}", e)))?,
     };
     // the runtime says which translator this processor needs
     let guess = needed(translator_guess());
@@ -182,7 +199,7 @@ pub fn set_up(ctx: &Ctx) -> Result<String, String> {
         names.iter().filter_map(|n| entry(&list, n).ok()).filter(|e| !have.has(e) && !here(e)).map(|e| about_size(&e.name)).sum::<u64>().max(1)
     };
     let mut have = Installed::load(dir());
-    if !binary().is_file() {
+    if !program_here() {
         have.parts.remove("runtime");
     }
     if !first && !images_there() {
@@ -425,10 +442,14 @@ pub fn check() -> Result<Check, String> {
     serde_json::from_slice(&out.stdout).map_err(|e| format!("waydroid-pogue check: {e}")) // not translated: a program's name and the error
 }
 
+fn none_for_here() -> Option<String> {
+    (NONE_FOR_HERE.load(Ordering::Relaxed) && !installed()).then(|| crate::consoles::not_made_for_here("Android"))
+}
+
 /// Why Android games can't run on this computer, if they can't.
 pub fn unsupported() -> Option<String> {
-    if !MADE_FOR_HERE {
-        return Some(crate::consoles::not_made_for_here("Android"));
+    if let Some(why) = none_for_here() {
+        return Some(why);
     }
     let missing = crate::deps::android();
     if missing.is_empty() {
