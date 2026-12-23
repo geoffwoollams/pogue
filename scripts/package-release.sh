@@ -38,6 +38,8 @@ chmod +x pogue-x86_64 && ./pogue-x86_64
 It offers to install itself into your applications menu (Games) and downloads wine-pogue on its first start. x86-64 Linux with
 glibc ${glibc#GLIBC_} or newer; wine-pogue itself needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36 or anything newer) and a Vulkan GPU.
 $([ "$OLD_ASSET_NAME" = 1 ] && printf '\n%s\n' "\`wine-uwp-gui-x86_64\` is the same file under Pogue's name before 0.5, so older copies find their update.")
+
+Pogue is under the GPL 3 or later, with an attribution that must be kept: [NOTICE](https://github.com/geoffwoollams/pogue/blob/v$VERSION/NOTICE).
 EOT
 echo "dist/ is ready for v$VERSION:"
 ls -l dist
