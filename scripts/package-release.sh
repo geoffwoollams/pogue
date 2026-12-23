@@ -71,6 +71,8 @@ or anything newer) and a Vulkan GPU.
 On ARM64 computers, Windows games run on wine-pogue's ARM64 runner. What the other games run on (Android, Xbox, DOS) is
 downloaded for ARM64 once there is one for it; until then Pogue says that it isn't made for ARM64 computers yet.
 $([ "$OLD_ASSET_NAME" = 1 ] && printf '\n%s\n' "\`wine-uwp-gui-x86_64\` is the same file as \`pogue-x86_64\` under Pogue's name before 0.5, so older copies find their update.")
+
+Pogue is under the GPL 3 or later, with an attribution that must be kept: [NOTICE](https://github.com/geoffwoollams/pogue/blob/v$VERSION/NOTICE).
 EOT
 echo "dist/ is ready for v$VERSION:"
 ls -l dist

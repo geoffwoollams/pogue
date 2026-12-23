@@ -150,6 +150,10 @@ Live tiles are fetched from the addresses the apps themselves gave for their til
 
 GPL 3.0 or later ([LICENSE](LICENSE)). Pogue contains no Microsoft software, doesn't download apps and doesn't bypass licensing: you need to own what you install.
 
+One term is added under section 7(b) of the GPL 3: the attribution **"Based on Pogue by Geoff Woollams,
+https://github.com/geoffwoollams/pogue"** must be kept in every copy, modified version and work based on it. [NOTICE](NOTICE)
+says where.
+
 Its typeface, [Inter](https://github.com/rsms/inter) (in `fonts/`, built into the program), is © The Inter Project Authors, under the SIL Open Font License 1.1 ([fonts/OFL.txt](fonts/OFL.txt)).
 
 OpenH264 Video Codec provided by Cisco Systems, Inc.
