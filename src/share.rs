@@ -33,6 +33,9 @@ pub struct Spec {
     /// The screen (its name, as "DP-1") that is filled first, or shared. Unknown or missing: the primary one.
     #[serde(default)]
     pub screen: Option<String>,
+    /// Without a known name: the screen this point of the X11 desktop is on.
+    #[serde(default)]
+    pub at: Option<(i32, i32)>,
     /// Only these screens; empty: every one.
     #[serde(default)]
     pub screens: Vec<String>,
@@ -57,7 +60,7 @@ pub struct Instance {
     pub env: BTreeMap<String, Option<String>>,
     #[serde(default)]
     pub dir: Option<PathBuf>,
-    /// Files its output goes to, from their start; without them, where this process's goes.
+    /// Files its output is added to, which may be one and the same; without them, where this process's goes.
     #[serde(default)]
     pub stdout: Option<PathBuf>,
     #[serde(default)]
@@ -73,6 +76,18 @@ pub struct Rect {
     pub y: i32,
     pub w: u32,
     pub h: u32,
+}
+
+impl Rect {
+    fn holds(&self, (x, y): (i32, i32)) -> bool {
+        (self.x..self.x + self.w as i32).contains(&x) && (self.y..self.y + self.h as i32).contains(&y)
+    }
+
+    /// The same but for a few pixels: with fractional scaling window managers round places and sizes.
+    fn about(&self, other: &Rect) -> bool {
+        let near = |a: i32, b: i32| (a - b).abs() <= 4;
+        near(self.x, other.x) && near(self.y, other.y) && near(self.w as i32, other.w as i32) && near(self.h as i32, other.h as i32)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -169,7 +184,7 @@ struct Share {
 type Fail = Box<dyn std::error::Error>;
 
 /// Run what `spec` (a file, or - for stdin) says until the last instance has ended. 0: all ended well, 1: one didn't, 2:
-/// nothing could be started. Each end is told on stdout, one line of JSON.
+/// nothing could be started. Each start and end is told on stdout, one line of JSON.
 pub fn main(spec: &str) -> i32 {
     match read(spec).and_then(run) {
         Ok(code) => code,
@@ -320,6 +335,7 @@ impl Share {
     fn start(&mut self) -> Result<(), Fail> {
         let screens = self.screens()?;
         let first = self.spec.screen.clone().filter(|n| screens.iter().any(|s| s.name == *n))
+            .or_else(|| screens.iter().find(|s| self.spec.at.is_some_and(|at| s.rect.holds(at))).map(|s| s.name.clone()))
             .or_else(|| screens.first().map(|s| s.name.clone()));
         let screens = in_order(screens, first.as_deref(), &self.spec.screens);
         if screens.is_empty() {
@@ -339,6 +355,7 @@ impl Share {
             self.conn.sync()?;
             match command(&instance, slot).and_then(|mut c| c.spawn()) {
                 Ok(child) => {
+                    say(serde_json::json!({ "started": i, "pid": child.id() }));
                     self.running.insert(i, Running {
                         child, slot, on: home.clone(), home, keyboard: instance.keyboard, windows: vec![], rect: Rect::default(),
                     });
@@ -543,7 +560,7 @@ impl Share {
             let want = c.screen.rect;
             let at = self.conn.translate_coordinates(c.window, self.root, 0, 0).ok().and_then(|r| r.reply().ok());
             let Some(at) = at else { continue };
-            if (i32::from(at.dst_x), i32::from(at.dst_y), c.size.0, c.size.1) == (want.x, want.y, want.w, want.h) || c.astray >= 3 {
+            if want.about(&Rect { x: at.dst_x.into(), y: at.dst_y.into(), w: c.size.0, h: c.size.1 }) || c.astray >= 3 {
                 continue;
             }
             c.astray += 1;
@@ -646,7 +663,10 @@ fn filling(part: Rect) -> ConfigureWindowAux {
 }
 
 fn tell(instance: usize, status: Option<ExitStatus>) {
-    let line = serde_json::json!({ "instance": instance, "code": status.and_then(|s| s.code()), "signal": status.and_then(|s| s.signal()) });
+    say(serde_json::json!({ "instance": instance, "code": status.and_then(|s| s.code()), "signal": status.and_then(|s| s.signal()) }));
+}
+
+fn say(line: serde_json::Value) {
     let _ = writeln!(std::io::stdout(), "{line}");
 }
 
@@ -667,12 +687,18 @@ fn command(instance: &Instance, slot: Window) -> std::io::Result<Command> {
     if let Some(dir) = &instance.dir {
         c.current_dir(dir);
     }
-    let file = |path: &Path| std::fs::File::create(path).map(Stdio::from);
-    if let Some(path) = &instance.stdout {
-        c.stdout(file(path)?);
+    let file = |path: &Path| std::fs::File::options().append(true).create(true).open(path);
+    let out = instance.stdout.as_deref().map(file).transpose()?;
+    let err = match &instance.stderr {
+        // one file for both, so that neither writes over the other
+        Some(path) if instance.stdout.as_ref() == Some(path) => out.as_ref().map(|f| f.try_clone()).transpose()?,
+        path => path.as_deref().map(file).transpose()?,
+    };
+    if let Some(out) = out {
+        c.stdout(out);
     }
-    if let Some(path) = &instance.stderr {
-        c.stderr(file(path)?);
+    if let Some(err) = err {
+        c.stderr(err);
     }
     let parent = std::process::id() as i32;
     unsafe {
@@ -744,6 +770,13 @@ mod tests {
         assert_eq!(on(&[screen("A", 0), screen("B", 1920)]), "AABB");
         assert_eq!(on(&[screen("B", 0), screen("C", 1920)]), "BCBC");
         assert_eq!(on(&[screen("D", 0)]), "DDDD");
+    }
+
+    #[test]
+    fn near_and_inside() {
+        let r = rect(1920, 0, 2400, 1350);
+        assert!(r.about(&rect(1921, 0, 2399, 1351)) && !r.about(&rect(0, 0, 2400, 1350)) && !r.about(&rect(1920, 0, 2400, 1300)));
+        assert!(r.holds((1920, 0)) && !r.holds((1919, 5)) && !r.holds((2000, 1350)));
     }
 
     #[test]

@@ -68,6 +68,8 @@ struct Desk {
     root: Window,
     dir: PathBuf,
     helper: Option<Child>,
+    /// The point on the screen that is filled first.
+    at: Option<(i32, i32)>,
 }
 
 impl Desk {
@@ -86,7 +88,7 @@ impl Desk {
         let display = format!(":{number}");
         let (conn, n) = x11rb::connect(Some(&display)).unwrap();
         let root = conn.setup().roots[n].root;
-        Some(Desk { server, display, conn, root, dir, helper: None })
+        Some(Desk { server, display, conn, root, dir, helper: None, at: None })
     }
 
     /// A screen; the first one takes the server's only output, so that there is none beside those of the test.
@@ -118,7 +120,7 @@ impl Desk {
                                 "stdout": self.dir.join(format!("game{i}.out")) })
         }).collect();
         let spec = self.dir.join("spec.json");
-        std::fs::write(&spec, serde_json::json!({ "instances": instances, "spread": spread, "wait": wait, "title": "Test" }).to_string()).unwrap();
+        std::fs::write(&spec, serde_json::json!({ "instances": instances, "spread": spread, "wait": wait, "title": "Test", "at": self.at }).to_string()).unwrap();
         self.helper = Some(Command::new(env!("CARGO_BIN_EXE_pogue")).arg("--share-screens").arg(&spec)
             .env("DISPLAY", &self.display).env_remove("WAYLAND_DISPLAY").env_remove("XAUTHORITY").env("XDG_RUNTIME_DIR", &self.dir)
             .stdout(std::fs::File::create(self.dir.join("told")).unwrap()).spawn().unwrap());
@@ -203,7 +205,7 @@ impl Desk {
             std::thread::sleep(Duration::from_millis(10));
         };
         let told = std::fs::read_to_string(self.dir.join("told")).unwrap();
-        (status.code().or(status.signal().map(|s| -s)), told.lines().map(|l| serde_json::from_str(l).unwrap()).collect())
+        (status.code().or(status.signal().map(|s| -s)), told.lines().map(|l| serde_json::from_str(l).unwrap()).filter(|l: &serde_json::Value| l["started"].is_null()).collect())
     }
 }
 
@@ -292,6 +294,9 @@ fn a_crash_takes_no_other_along() {
     desk.start(3, false, None, 5, None);
     let all = parts(A, 3);
     desk.expect(&[(0, all[0]), (1, all[1]), (2, all[2])]);
+    let told = std::fs::read_to_string(desk.dir.join("told")).unwrap();
+    let pid: u32 = std::fs::read_to_string(desk.dir.join("game1.pid")).unwrap().parse().unwrap();
+    assert!(told.contains(&serde_json::json!({ "started": 1, "pid": pid }).to_string()), "{told}");
     desk.signal(1, libc::SIGKILL);
     let two = parts(A, 2);
     desk.expect(&[(0, two[0]), (2, two[1])]);
@@ -398,6 +403,18 @@ fn a_helper_that_is_killed() {
 }
 
 #[test]
+fn the_screen_a_point_is_on() {
+    let Some(mut desk) = Desk::new("point") else { return };
+    desk.plug("A", A, true);
+    desk.plug("B", B, false);
+    desk.at = Some((B.0 + 5, 5));
+    desk.start(1, false, None, 5, None);
+    desk.expect(&[(0, B)]);
+    desk.signal(0, libc::SIGTERM);
+    assert_eq!(desk.over().0, Some(0));
+}
+
+#[test]
 fn a_display_that_goes_away() {
     let Some(mut desk) = Desk::new("display") else { return };
     desk.plug("A", A, true);
@@ -421,6 +438,12 @@ fn what_cannot_be_started() {
             .env_remove("WAYLAND_DISPLAY").env_remove("XAUTHORITY").output().unwrap();
         (out.status.code(), String::from_utf8(out.stdout).unwrap())
     };
+    // both outputs in one file, after what was there
+    let log = desk.dir.join("log");
+    std::fs::write(&log, "before\n").unwrap();
+    let both = serde_json::json!({ "instances": [{ "stdout": log, "stderr": log, "command": ["sh", "-c", "echo one; echo two >&2; echo three"] }] });
+    assert_eq!(run(&both.to_string()).0, Some(0));
+    assert_eq!(std::fs::read_to_string(&log).unwrap(), "before\none\ntwo\nthree\n");
     assert_eq!(run("{}").0, Some(2));
     assert_eq!(run(r#"{"instances":[]}"#).0, Some(2));
     assert_eq!(run(r#"{"instances":[{"command":["/nonexistent"]}]}"#), (Some(1), "{\"code\":null,\"instance\":0,\"signal\":null}\n".into()));
