@@ -23,7 +23,7 @@ esac
 
 /// In place of the windows' holder: starts what it is told to, asks them to end when it is, and tells how each did.
 const SHARE: &str = r#"#!/usr/bin/env python3
-import json, os, signal, subprocess, sys
+import json, os, signal, subprocess, sys, time
 spec = json.load(sys.stdin)
 json.dump(spec, open(os.environ["HOME"] + "/spec", "w"))
 all = []
@@ -32,9 +32,12 @@ for i in spec["instances"]:
     env = {k: v for k, v in {**os.environ, **i["env"]}.items() if v is not None}
     out = open(i["stdout"], "a")
     all.append(subprocess.Popen(i["command"], env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=out))
-for n, p in enumerate(all):
-    code = p.wait()
-    print(json.dumps({"instance": n, "code": code if code >= 0 else None, "signal": -code if code < 0 else None}), flush=True)
+left = dict(enumerate(all))
+while left:
+    time.sleep(0.05)
+    for n in [n for n, p in left.items() if p.poll() is not None]:
+        code = left.pop(n).returncode
+        print(json.dumps({"instance": n, "code": code if code >= 0 else None, "signal": -code if code < 0 else None}), flush=True)
 "#;
 
 struct Home(PathBuf);
@@ -237,6 +240,14 @@ fn several_players_at_one_computer() {
     assert!(game.wait().unwrap().success());
     let r = record("000000e0");
     assert!(r.contains("player 2's game ended by itself: the game crashed") && r.contains("\"last_error\": null"), "{r}");
+    // and it's told when the others are stopped later
+    let mut game = start("000000e0").spawn().unwrap();
+    h.wait("the first to start", || running("").exists());
+    std::thread::sleep(Duration::from_millis(1000));
+    run(&mut h.pogue(&["--stop", "xbox:000000e0"]));
+    assert!(game.wait().unwrap().success());
+    let r = record("000000e0");
+    assert!(r.contains("player 2's game ended by itself: the game crashed") && r.contains("\"last_stopped\": true"), "{r}");
     // all of them: it did
     assert!(!start("000000b0").status().unwrap().success());
     assert!(record("000000b0").contains("Xbox games need Vulkan"), "{}", record("000000b0"));

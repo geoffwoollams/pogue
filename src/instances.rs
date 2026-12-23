@@ -504,8 +504,8 @@ pub fn run(c: Console, key: &str, id: &str, k: &Known, o: &Options, more: &[OsSt
         let _ = to.write_all(&serde_json::to_vec(&spec).unwrap_or_default());
     }
     let from = child.stdout.take();
-    let ends = std::thread::spawn(move || -> Vec<End> {
-        from.into_iter().flat_map(|f| std::io::BufReader::new(f).lines().map_while(Result::ok)).filter_map(|l| serde_json::from_str(&l).ok()).collect()
+    let ends = std::thread::spawn(move || -> Vec<(End, Instant)> {
+        from.into_iter().flat_map(|f| std::io::BufReader::new(f).lines().map_while(Result::ok)).filter_map(|l| Some((serde_json::from_str(&l).ok()?, Instant::now()))).collect()
     });
     let wait = c.runner().stop_wait();
     let mut stopping: Option<Instant> = None;
@@ -538,24 +538,22 @@ pub fn run(c: Console, key: &str, id: &str, k: &Known, o: &Options, more: &[OsSt
     let ends = ends.join().unwrap_or_default();
     let said = |i: usize| logs.get(i).and_then(|l| std::fs::read(l).ok()).map(|l| String::from_utf8_lossy(&l).to_string()).unwrap_or_default();
     c.runner().played(c, id, &said(0));
-    if stopping.is_some() {
-        return session.finish(0, true, Some(logs.swap_remove(0)), None, None);
-    }
-    let bad: Vec<&End> = ends.iter().filter(|e| e.is_bad() && e.instance < logs.len()).collect();
+    // (how they end once they were asked to is no trouble)
+    let bad: Vec<&End> = ends.iter().filter(|(e, at)| e.is_bad() && e.instance < logs.len() && stopping.is_none_or(|t| *at < t)).map(|(e, _)| e).collect();
     let why = |e: &End| c.why_it_ended(&said(e.instance), e.signal.is_some());
     // (its own trouble, before or while they played: the last line it wrote says more)
-    if ends.len() < who.len() {
+    if stopping.is_none() && ends.len() < who.len() {
         let e = std::fs::read_to_string(&share_log).unwrap_or_default().lines().last().unwrap_or_default().to_string();
         return session.failed(status.max(1), if e.is_empty() { t!("the windows of the players couldn't be opened").into() } else { t!("the windows of the players couldn't be opened: {e}", e) }, Some(share_log));
     }
-    if bad.len() == who.len() {
+    if stopping.is_none() && bad.len() == who.len() {
         let first = bad[0];
         return session.failed(first.code.unwrap_or(-1), why(first), Some(logs.swap_remove(first.instance)));
     }
     if !bad.is_empty() {
         session.note(bad.iter().map(|e| t!("player {n}'s game ended by itself: {why}", n = e.instance + 1, why = why(e))).collect::<Vec<_>>().join("\n"));
     }
-    session.finish(0, false, Some(logs.swap_remove(0)), None, None)
+    session.finish(0, stopping.is_some(), Some(logs.swap_remove(0)), None, None)
 }
 
 /// A runner's command as `--share-screens` takes it.
