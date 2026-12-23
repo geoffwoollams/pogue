@@ -768,6 +768,8 @@ pub struct PatchChoice {
 #[derive(Clone, Debug, Default)]
 pub struct Extras {
     pub patches: Vec<Patch>,
+    /// The versions of the game there are patches for, when there are none for the one here.
+    pub patched_versions: Vec<String>,
     pub offered: Vec<String>,
     pub known: Known,
 }
@@ -852,7 +854,10 @@ impl Console {
     /// game has do something in it.
     pub fn extras(self, id: &str) -> Extras {
         let Some(k) = self.known(id) else { return Extras::default() };
-        Extras { patches: self.patches_for(&k).unwrap_or_default(), offered: self.offered(&k), known: k }
+        let patches = self.patches_for(&k);
+        let none = patches.as_ref().is_some_and(|p| p.is_empty());
+        let patched_versions = if self == Console::Ps3 && none { crate::ps3::patched_versions(&k) } else { Vec::new() };
+        Extras { patches: patches.unwrap_or_default(), patched_versions, offered: self.offered(&k), known: k }
     }
 
     fn offered(self, k: &Known) -> Vec<String> {

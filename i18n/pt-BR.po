@@ -278,7 +278,7 @@ msgstr "Conquistas"
 msgid "Ad servers can't be reached, so the app's ads don't load (as when offline)"
 msgstr "Os servidores de anúncios ficam inacessíveis, então os anúncios do app não carregam (como quando offline)"
 
-#: src/ui/consoles.rs:434
+#: src/ui/consoles.rs:437
 msgid "Add a BIOS…"
 msgstr "Adicionar uma BIOS…"
 
@@ -633,7 +633,7 @@ msgstr "Tão rápido quanto este computador"
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "O mais rápido que este computador conseguir emular: para jogos DOS mais recentes (Quake, Duke Nukem 3D)"
 
-#: src/ui/consoles.rs:442
+#: src/ui/consoles.rs:445
 msgid "As on Japanese consoles. Games made elsewhere may not follow it."
 msgstr "Como nos consoles japoneses. Jogos feitos em outros lugares podem não seguir isto."
 
@@ -847,7 +847,7 @@ msgstr "Mudanças feitas por jogadores podem travar o jogo ou danificar os jogos
 msgid "Changes that suit it to Pogue, listed before they're made"
 msgstr "Ajustes que o adaptam ao Pogue, listados antes de serem feitos"
 
-#: src/ui/consoles.rs:291
+#: src/ui/consoles.rs:294
 msgid "Changes to this game made by its players. They count from its next start."
 msgstr "Mudanças neste jogo feitas por quem o joga. Elas valem a partir da próxima vez que ele for iniciado."
 
@@ -961,12 +961,12 @@ msgstr "Escolha outra versão deste app. Ela fica ao lado das outras, com jogos 
 msgid "Choose icon…"
 msgstr "Escolher ícone…"
 
-#: src/ui/consoles.rs:401
+#: src/ui/consoles.rs:404
 #: src/ui/sidebar.rs:143
 msgid "Choose its folder…"
 msgstr "Escolher a pasta…"
 
-#: src/ui/consoles.rs:398
+#: src/ui/consoles.rs:401
 msgid "Choose the file…"
 msgstr "Escolher o arquivo…"
 
@@ -1029,7 +1029,7 @@ msgstr "Escolha sua foto de perfil"
 msgid "Choose…"
 msgstr "Escolher…"
 
-#: src/ui/consoles.rs:441
+#: src/ui/consoles.rs:444
 msgid "Circle confirms, and cross goes back"
 msgstr "Círculo confirma e X volta"
 
@@ -1051,7 +1051,7 @@ msgid "Click in its window to use the mouse; Ctrl+F10 lets it go."
 msgstr "Clique na janela dele para usar o mouse; Ctrl+F10 o libera."
 
 #: src/run_mode.rs:245
-#: src/ui/consoles.rs:385
+#: src/ui/consoles.rs:388
 #: src/ui/dialogs.rs:271
 #: src/ui/dialogs.rs:459
 msgid "Close"
@@ -1194,8 +1194,8 @@ msgid "Couldn't save the options: {error}"
 msgstr "Não foi possível salvar as opções: {error}"
 
 #: src/ui/android.rs:249
-#: src/ui/consoles.rs:305
-#: src/ui/consoles.rs:513
+#: src/ui/consoles.rs:308
+#: src/ui/consoles.rs:516
 msgid "Couldn't save the options: {e}"
 msgstr "Não foi possível salvar as opções: {e}"
 
@@ -1293,7 +1293,7 @@ msgstr "Excluir também os jogos salvos dele (não dá para desfazer)"
 msgid "Delete what the game installed too ({size})"
 msgstr "Excluir também o que o jogo instalou ({size})"
 
-#: src/ui/consoles.rs:426
+#: src/ui/consoles.rs:429
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Exclui a cópia do Pogue. O seu arquivo permanece."
 
@@ -1456,7 +1456,7 @@ msgstr "Todas as versões estão prontas para jogar"
 msgid "Everything for this game in one menu (Space, or X on a controller)"
 msgstr "Tudo deste jogo num só menu (Espaço, ou X no controle)"
 
-#: src/ui/consoles.rs:475
+#: src/ui/consoles.rs:478
 msgid "Everything is player 1's unless you change it here. This counts for every {console} game, from its next start."
 msgstr "Tudo fica com o jogador 1, a menos que você mude aqui. Vale para todos os jogos de {console}, a partir da próxima vez que forem iniciados."
 
@@ -1615,7 +1615,7 @@ msgstr "Para um jogo de Windows comum: o .exe dele"
 msgid "For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game"
 msgstr "Para jogos de arcade, e discos com jogos de arcade, que começam como versão de teste e oferecem desbloquear o jogo completo"
 
-#: src/ui/consoles.rs:417
+#: src/ui/consoles.rs:420
 msgid "For every PlayStation game, from its next start. The one that saves power makes a laptop last longer and is slower."
 msgstr "Para todos os jogos de PlayStation, a partir do próximo início. A que economiza energia faz a bateria de um notebook durar mais e é mais lenta."
 
@@ -1790,7 +1790,7 @@ msgstr "Preparando o jogo. A primeira vez leva alguns minutos."
 msgid "Give your account spare user numbers, which keep Android games apart from your own files."
 msgstr "Dar à sua conta números de usuário de reserva, que mantêm os jogos Android separados dos seus arquivos."
 
-#: src/ui/consoles.rs:412
+#: src/ui/consoles.rs:415
 msgid "Graphics card"
 msgstr "Placa de vídeo"
 
@@ -2232,7 +2232,7 @@ msgstr "Manter os daqui"
 msgid "Keep them all as they are"
 msgstr "Deixar todos como estão"
 
-#: src/ui/consoles.rs:476
+#: src/ui/consoles.rs:479
 #: src/ui/tutorial.rs:171
 msgid "Keyboard"
 msgstr "Teclado"
@@ -2459,7 +2459,7 @@ msgstr "Procurando o que ele instalou"
 msgid "Looking for what to download"
 msgstr "Procurando o que baixar"
 
-#: src/ui/consoles.rs:392
+#: src/ui/consoles.rs:395
 msgid "Looking in your Downloads folder…"
 msgstr "Procurando na sua pasta Downloads…"
 
@@ -2672,7 +2672,7 @@ msgstr "Sem janela de boas-vindas a cada início"
 msgid "No add-ons are listed for this game."
 msgstr "Nenhum complemento listado para este jogo."
 
-#: src/ui/consoles.rs:505
+#: src/ui/consoles.rs:508
 msgid "No controller is plugged in."
 msgstr "Nenhum controle está conectado."
 
@@ -2759,7 +2759,7 @@ msgstr "Não está aqui: os jogos salvos dele não servem sem o jogo."
 msgid "Not installed yet: start it to install Windows from {media}."
 msgstr "Ainda não instalado: inicie-o para instalar o Windows a partir de {media}."
 
-#: src/ui/consoles.rs:404
+#: src/ui/consoles.rs:407
 #: src/ui/dialogs.rs:403
 msgid "Not now"
 msgstr "Agora não"
@@ -2864,7 +2864,7 @@ msgstr "Um arquivo para executar, em vez de uma pasta com start.sh, game.conf e 
 msgid "One file with these games, their pictures and settings, to add them to Pogue on another computer"
 msgstr "Um arquivo com estes jogos, as imagens e as configurações deles, para adicioná-los ao Pogue em outro computador"
 
-#: src/ui/consoles.rs:433
+#: src/ui/consoles.rs:436
 msgid "One is enough. With several, each game gets the one from its own part of the world."
 msgstr "Uma basta. Com várias, cada jogo usa a da própria região."
 
@@ -3169,7 +3169,7 @@ msgstr "Pixel perfeito com linhas de varredura"
 msgid "Pixels"
 msgstr "Pixels"
 
-#: src/ui/consoles.rs:380
+#: src/ui/consoles.rs:383
 msgid "Play"
 msgstr "Jogar"
 
@@ -3196,7 +3196,7 @@ msgstr "Jogo de PlayStation 2"
 msgid "PlayStation 2 games also need a file from you, their BIOS: choose PlayStation games below to add it."
 msgstr "Os jogos de PlayStation 2 também precisam de um arquivo seu, a BIOS: escolha Jogos de PlayStation abaixo para adicioná-lo."
 
-#: src/ui/consoles.rs:388
+#: src/ui/consoles.rs:391
 msgid "PlayStation 2 games need the BIOS of a PlayStation 2, a file only you can bring. Drop yours on this window, its file or the folder it is in, or choose it here."
 msgstr "Os jogos de PlayStation 2 precisam da BIOS de um PlayStation 2, um arquivo que só você pode fornecer. Solte a sua nesta janela, o arquivo ou a pasta em que ele está, ou escolha-a aqui."
 
@@ -3228,7 +3228,7 @@ msgstr "Jogo de PlayStation"
 msgid "PlayStation games"
 msgstr "Jogos de PlayStation"
 
-#: src/ui/consoles.rs:449
+#: src/ui/consoles.rs:452
 msgid "PlayStation games aren't set up yet: drop one on Pogue."
 msgstr "Os jogos de PlayStation ainda não estão configurados: solte um no Pogue."
 
@@ -3236,8 +3236,8 @@ msgstr "Os jogos de PlayStation ainda não estão configurados: solte um no Pogu
 msgid "Player profile"
 msgstr "Perfil do jogador"
 
-#: src/ui/consoles.rs:492
-#: src/ui/consoles.rs:494
+#: src/ui/consoles.rs:495
+#: src/ui/consoles.rs:497
 msgid "Player {n}"
 msgstr "Jogador {n}"
 
@@ -3297,7 +3297,7 @@ msgstr "O Pogue está instalado em {folder}."
 msgid "Pogue is no longer in the menu. This window keeps running until you close it."
 msgstr "O Pogue não está mais no menu. Esta janela continua aberta até você fechá-la."
 
-#: src/ui/consoles.rs:389
+#: src/ui/consoles.rs:392
 msgid "Pogue makes a copy of its own and leaves yours where it is. One is enough for every game."
 msgstr "O Pogue faz sua própria cópia e deixa a sua onde está. Uma basta para todos os jogos."
 
@@ -3550,7 +3550,7 @@ msgid "Registering the game in its prefix"
 msgstr "Registrando o jogo no prefixo dele"
 
 #: src/ui/consoles.rs:181
-#: src/ui/consoles.rs:426
+#: src/ui/consoles.rs:429
 #: src/ui/dialogs.rs:192
 #: src/ui/dialogs.rs:425
 #: src/ui/network.rs:475
@@ -3691,7 +3691,7 @@ msgstr "Substituí-los (antes é feito um backup dos daqui)"
 msgid "Report no internet connection to the app"
 msgstr "Informar ao app que não há conexão com a internet"
 
-#: src/ui/consoles.rs:507
+#: src/ui/consoles.rs:510
 #: src/ui/windows.rs:949
 #: src/ui/windows.rs:1255
 #: src/ui/windows.rs:1381
@@ -4090,7 +4090,7 @@ msgstr "Configurações"
 msgid "Settings can show hidden games again"
 msgstr "As Configurações podem mostrar os jogos ocultos de novo"
 
-#: src/ui/consoles.rs:444
+#: src/ui/consoles.rs:447
 msgid "Settings made for each game are used by themselves. The last ones came: {when}"
 msgstr "As configurações feitas para cada jogo são usadas automaticamente. Última atualização: {when}"
 
@@ -4614,13 +4614,13 @@ msgstr "A placa de vídeo do PC. O Windows precisa de um driver para ela: manten
 msgid "The PC's sound card. Windows 95, 98 and ME find the plug and play Sound Blaster 16 Vibra and have its driver; Windows 3.x needs Creative's driver installed for a Sound Blaster 16."
 msgstr "A placa de som do PC. O Windows 95, 98 e ME detectam a Sound Blaster 16 Vibra Plug and Play e têm o driver dela; o Windows 3.x precisa do driver da Creative instalado para uma Sound Blaster 16."
 
-#: src/ui/consoles.rs:370
-#: src/ui/consoles.rs:421
+#: src/ui/consoles.rs:373
+#: src/ui/consoles.rs:424
 msgid "The PlayStation 2 BIOS"
 msgstr "A BIOS do PlayStation 2"
 
 #: src/ps2.rs:103
-#: src/ui/consoles.rs:374
+#: src/ui/consoles.rs:377
 msgid "The PlayStation 2 BIOS is in place ({names})"
 msgstr "A BIOS do PlayStation 2 está instalada ({names})"
 
@@ -4658,7 +4658,7 @@ msgstr "O disco contém um pacote UWP:"
 msgid "The disc is open"
 msgstr "O disco está aberto"
 
-#: src/ui/consoles.rs:414
+#: src/ui/consoles.rs:417
 msgid "The fast one"
 msgstr "A rápida"
 
@@ -4807,7 +4807,7 @@ msgstr "A nova versão inicia assim que as outras atualizações terminarem."
 msgid "The next start may take a few minutes again: what the game runs with has changed."
 msgstr "O próximo início pode levar alguns minutos de novo: algo que o jogo usa para rodar mudou."
 
-#: src/ui/consoles.rs:415
+#: src/ui/consoles.rs:418
 msgid "The one that saves power"
 msgstr "A que economiza energia"
 
@@ -4870,11 +4870,17 @@ msgstr "A pasta do wine-pogue {folder} não pode ser usada. Para voltar ao wine-
 msgid "The {console}'s own software is installed ({version})"
 msgstr "O software do sistema do {console} está instalado ({version})"
 
-#: src/ui/consoles.rs:394
+#: src/ui/consoles.rs:285
+msgid "There are patches for version {versions} of this game."
+msgid_plural "There are patches for versions {versions} of this game."
+msgstr[0] "Há patches para a versão {versions} deste jogo."
+msgstr[1] "Há patches para as versões {versions} deste jogo."
+
+#: src/ui/consoles.rs:397
 msgid "There is none in your Downloads folder."
 msgstr "Não há nenhuma na sua pasta Downloads."
 
-#: src/ui/consoles.rs:433
+#: src/ui/consoles.rs:436
 msgid "There is none yet, and PlayStation 2 games need one."
 msgstr "Ainda não há nenhuma, e os jogos de PlayStation 2 precisam de uma."
 
@@ -4927,7 +4933,7 @@ msgstr "Estes jogos, com imagens e configurações, para o Pogue de outro comput
 msgid "They also need the BIOS of a PlayStation 2, which you have to bring. Pogue looks for it in your Downloads folder, and else asks for it."
 msgstr "Eles também precisam da BIOS de um PlayStation 2, que você precisa fornecer. O Pogue a procura na sua pasta Downloads e, se não achar, pede por ela."
 
-#: src/ui/consoles.rs:291
+#: src/ui/consoles.rs:294
 msgid "They count from the game's next start."
 msgstr "Valem a partir da próxima vez que o jogo for iniciado."
 
@@ -6201,7 +6207,7 @@ msgstr "não foi possível iniciar o Wine: {e}"
 #: src/consoles.rs:400
 #: src/consoles.rs:430
 #: src/consoles.rs:441
-#: src/consoles.rs:1013
+#: src/consoles.rs:1018
 #: src/jobs.rs:153
 msgid "couldn't start {command}: {error}"
 msgstr "não foi possível iniciar {command}: {error}"
@@ -6308,7 +6314,7 @@ msgstr "ele travou porque o ambiente dos jogos Android está incompleto: a próx
 
 #: src/android.rs:509
 #: src/consoles.rs:425
-#: src/consoles.rs:1044
+#: src/consoles.rs:1049
 msgid "it gave no reason"
 msgstr "nenhum motivo foi informado"
 
@@ -6324,7 +6330,7 @@ msgstr "ele precisa ser instalado primeiro: solte o arquivo .pkg dele no Pogue"
 msgid "it holds neither a UDF nor an ISO 9660 file system"
 msgstr "ela não contém um sistema de arquivos UDF nem ISO 9660"
 
-#: src/consoles.rs:982
+#: src/consoles.rs:987
 msgid "it isn't in the library any more"
 msgstr "ele não está mais na biblioteca"
 
@@ -6389,7 +6395,7 @@ msgstr "os arquivos dele estão danificados ou incompletos"
 msgid "its files aren't where they were"
 msgstr "os arquivos dele não estão mais onde estavam"
 
-#: src/consoles.rs:988
+#: src/consoles.rs:993
 msgid "its files aren't where they were: {path}"
 msgstr "os arquivos dele não estão mais onde estavam: {path}"
 
@@ -6653,7 +6659,7 @@ msgstr "não foi possível iniciar o jogo, ou ele parou sozinho: o log dele diz 
 msgid "the game couldn't be started: its files may be damaged or incomplete"
 msgstr "não foi possível iniciar o jogo: os arquivos dele podem estar danificados ou incompletos"
 
-#: src/consoles.rs:1044
+#: src/consoles.rs:1049
 #: src/playstation.rs:25
 #: src/xbox.rs:52
 #: src/xbox360.rs:43
@@ -6963,7 +6969,7 @@ msgstr "aviso: nem todos os pacotes de framework puderam ser baixados"
 msgid "what {console} games run on can't be downloaded at the moment: try again later"
 msgstr "o que os jogos de {console} precisam para funcionar não pode ser baixado no momento: tente mais tarde"
 
-#: src/consoles.rs:985
+#: src/consoles.rs:990
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
 msgstr "o ambiente dos jogos de {console} não está aqui: abra o Pogue e inicie o jogo por lá"
 

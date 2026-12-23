@@ -353,6 +353,37 @@ pub fn has_advice(k: &Known) -> bool {
     advice_for(Console::Ps3, k).is_some()
 }
 
+/// The versions of a game that there are patches for, besides the one that is here.
+pub fn patched_versions(k: &Known) -> Vec<String> {
+    #[derive(Deserialize, Default)]
+    #[serde(default)]
+    struct Here {
+        version: String,
+        /// The one that is started, when an update is installed.
+        update: String,
+    }
+    let c = Console::Ps3;
+    let Ok(here) = c.ask::<Vec<Here>>(c.command().arg("info").arg(&k.path)) else { return Vec::new() };
+    let here = here.into_iter().next().unwrap_or_default();
+    let all: Vec<OtherPatch> = c.ask(c.command().arg("patches").arg(&k.path).arg("--all")).unwrap_or_default();
+    versions_of(&all, if here.update.is_empty() { &here.version } else { &here.update })
+}
+
+/// A patch as `patches --all` tells of it.
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct OtherPatch {
+    for_version: Option<String>,
+    fits: bool,
+    every_game: bool,
+}
+
+/// (one for the version HERE that doesn't fit is for another edition's program)
+fn versions_of(all: &[OtherPatch], here: &str) -> Vec<String> {
+    let some = all.iter().filter(|p| !p.fits && !p.every_game).filter_map(|p| p.for_version.clone());
+    some.filter(|v| !v.is_empty() && v != here).collect::<std::collections::BTreeSet<_>>().into_iter().collect()
+}
+
 fn get_patches(c: Console, l: &Live) -> Result<(), String> {
     #[derive(Deserialize, Default)]
     #[serde(default)]
@@ -379,6 +410,17 @@ fn get_patches(c: Console, l: &Live) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn patches_for_other_versions() {
+        let all: Vec<OtherPatch> = serde_json::from_str(r#"[
+            {"name": "A", "for_version": "01.22", "fits": false, "every_game": false}, {"name": "B", "for_version": "01.05", "fits": false, "every_game": false},
+            {"name": "C", "for_version": "01.22", "fits": false, "every_game": false}, {"name": "Another program's", "for_version": "01.00", "fits": false, "every_game": false},
+            {"name": "Any", "for_version": null, "fits": false, "every_game": false}, {"name": "Everywhere", "for_version": "01.09", "fits": false, "every_game": true}]"#).unwrap();
+        assert_eq!(versions_of(&all, "01.00"), ["01.05", "01.22"]);
+        assert_eq!(versions_of(&all, "01.22"), ["01.00", "01.05"]);
+        assert!(versions_of(&[], "01.00").is_empty());
+    }
 
     #[test]
     fn settings_from_elsewhere() {

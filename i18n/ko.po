@@ -277,7 +277,7 @@ msgstr "도전 과제"
 msgid "Ad servers can't be reached, so the app's ads don't load (as when offline)"
 msgstr "광고 서버에 연결할 수 없어 앱 광고가 로드되지 않습니다(오프라인일 때처럼)"
 
-#: src/ui/consoles.rs:434
+#: src/ui/consoles.rs:437
 msgid "Add a BIOS…"
 msgstr "BIOS 추가…"
 
@@ -627,7 +627,7 @@ msgstr "이 컴퓨터만큼 빠르게"
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "이 컴퓨터가 에뮬레이션할 수 있는 최대 속도: 후기 DOS 게임용(Quake, Duke Nukem 3D)"
 
-#: src/ui/consoles.rs:442
+#: src/ui/consoles.rs:445
 msgid "As on Japanese consoles. Games made elsewhere may not follow it."
 msgstr "일본 콘솔과 같은 방식입니다. 다른 지역에서 만든 게임에는 적용되지 않을 수 있습니다."
 
@@ -841,7 +841,7 @@ msgstr "플레이어가 만든 변경 사항 때문에 게임이 비정상 종�
 msgid "Changes that suit it to Pogue, listed before they're made"
 msgstr "Pogue에 맞추는 변경 사항으로, 적용하기 전에 목록으로 보여 줍니다"
 
-#: src/ui/consoles.rs:291
+#: src/ui/consoles.rs:294
 msgid "Changes to this game made by its players. They count from its next start."
 msgstr "이 게임의 플레이어들이 만든 변경 사항입니다. 다음 시작부터 적용됩니다."
 
@@ -955,12 +955,12 @@ msgstr "이 앱의 다른 버전을 선택하세요. 다른 버전과 나란히 
 msgid "Choose icon…"
 msgstr "아이콘 선택…"
 
-#: src/ui/consoles.rs:401
+#: src/ui/consoles.rs:404
 #: src/ui/sidebar.rs:143
 msgid "Choose its folder…"
 msgstr "폴더 선택…"
 
-#: src/ui/consoles.rs:398
+#: src/ui/consoles.rs:401
 msgid "Choose the file…"
 msgstr "파일 선택…"
 
@@ -1023,7 +1023,7 @@ msgstr "프로필 사진 선택"
 msgid "Choose…"
 msgstr "선택…"
 
-#: src/ui/consoles.rs:441
+#: src/ui/consoles.rs:444
 msgid "Circle confirms, and cross goes back"
 msgstr "○ 버튼으로 확인, × 버튼으로 뒤로"
 
@@ -1045,7 +1045,7 @@ msgid "Click in its window to use the mouse; Ctrl+F10 lets it go."
 msgstr "마우스를 쓰려면 창 안을 클릭하세요. Ctrl+F10을 누르면 마우스가 풀려납니다."
 
 #: src/run_mode.rs:245
-#: src/ui/consoles.rs:385
+#: src/ui/consoles.rs:388
 #: src/ui/dialogs.rs:271
 #: src/ui/dialogs.rs:459
 msgid "Close"
@@ -1188,8 +1188,8 @@ msgid "Couldn't save the options: {error}"
 msgstr "옵션을 저장하지 못했습니다: {error}"
 
 #: src/ui/android.rs:249
-#: src/ui/consoles.rs:305
-#: src/ui/consoles.rs:513
+#: src/ui/consoles.rs:308
+#: src/ui/consoles.rs:516
 msgid "Couldn't save the options: {e}"
 msgstr "옵션을 저장하지 못했습니다: {e}"
 
@@ -1287,7 +1287,7 @@ msgstr "저장 데이터도 삭제(되돌릴 수 없음)"
 msgid "Delete what the game installed too ({size})"
 msgstr "게임이 설치한 데이터도 삭제({size})"
 
-#: src/ui/consoles.rs:426
+#: src/ui/consoles.rs:429
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Pogue의 사본을 삭제합니다. 원래 파일은 그대로 남습니다."
 
@@ -1450,7 +1450,7 @@ msgstr "모든 버전을 플레이할 수 있습니다"
 msgid "Everything for this game in one menu (Space, or X on a controller)"
 msgstr "이 게임의 모든 기능을 한 메뉴에서(Space, 컨트롤러는 X)"
 
-#: src/ui/consoles.rs:475
+#: src/ui/consoles.rs:478
 msgid "Everything is player 1's unless you change it here. This counts for every {console} game, from its next start."
 msgstr "여기서 바꾸지 않으면 모두 플레이어 1입니다. 모든 {console} 게임에 다음 시작부터 적용됩니다."
 
@@ -1609,7 +1609,7 @@ msgstr "일반 Windows 게임: 실행 파일(.exe)"
 msgid "For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game"
 msgstr "체험판으로 시작해 정식 버전 잠금 해제를 권하는 아케이드 게임과 그런 게임이 담긴 디스크용입니다"
 
-#: src/ui/consoles.rs:417
+#: src/ui/consoles.rs:420
 msgid "For every PlayStation game, from its next start. The one that saves power makes a laptop last longer and is slower."
 msgstr "모든 PlayStation 게임에 다음 시작부터 적용됩니다. 절전형을 쓰면 노트북 배터리가 더 오래가지만 더 느립니다."
 
@@ -1784,7 +1784,7 @@ msgstr "게임을 준비하는 중입니다. 처음에는 몇 분이 걸립니�
 msgid "Give your account spare user numbers, which keep Android games apart from your own files."
 msgstr "계정에 예비 사용자 번호를 부여하여 Android 게임을 내 파일과 분리합니다."
 
-#: src/ui/consoles.rs:412
+#: src/ui/consoles.rs:415
 msgid "Graphics card"
 msgstr "그래픽 카드"
 
@@ -2224,7 +2224,7 @@ msgstr "여기 있는 것 유지"
 msgid "Keep them all as they are"
 msgstr "모두 그대로 두기"
 
-#: src/ui/consoles.rs:476
+#: src/ui/consoles.rs:479
 #: src/ui/tutorial.rs:171
 msgid "Keyboard"
 msgstr "키보드"
@@ -2451,7 +2451,7 @@ msgstr "설치된 항목 찾는 중"
 msgid "Looking for what to download"
 msgstr "다운로드할 항목 확인 중"
 
-#: src/ui/consoles.rs:392
+#: src/ui/consoles.rs:395
 msgid "Looking in your Downloads folder…"
 msgstr "다운로드 폴더에서 찾는 중…"
 
@@ -2662,7 +2662,7 @@ msgstr "시작할 때마다 나오는 시작 창(Welcome) 없음"
 msgid "No add-ons are listed for this game."
 msgstr "이 게임에는 추가 콘텐츠가 없습니다."
 
-#: src/ui/consoles.rs:505
+#: src/ui/consoles.rs:508
 msgid "No controller is plugged in."
 msgstr "연결된 컨트롤러가 없습니다."
 
@@ -2749,7 +2749,7 @@ msgstr "여기에 없음: 게임이 없으면 저장 데이터를 쓸 수 없습
 msgid "Not installed yet: start it to install Windows from {media}."
 msgstr "아직 설치되지 않았습니다. 시작하면 {media}에서 Windows를 설치합니다."
 
-#: src/ui/consoles.rs:404
+#: src/ui/consoles.rs:407
 #: src/ui/dialogs.rs:403
 msgid "Not now"
 msgstr "나중에"
@@ -2854,7 +2854,7 @@ msgstr "start.sh, game.conf, 게임 파일이 그대로 보이는 폴더 대신 
 msgid "One file with these games, their pictures and settings, to add them to Pogue on another computer"
 msgstr "이 게임들과 그림, 설정을 담은 파일 하나: 다른 컴퓨터의 Pogue에 추가할 때 사용"
 
-#: src/ui/consoles.rs:433
+#: src/ui/consoles.rs:436
 msgid "One is enough. With several, each game gets the one from its own part of the world."
 msgstr "하나면 충분합니다. 여러 개 있으면 게임마다 같은 지역의 BIOS를 씁니다."
 
@@ -3159,7 +3159,7 @@ msgstr "픽셀 퍼펙트 + 주사선"
 msgid "Pixels"
 msgstr "픽셀"
 
-#: src/ui/consoles.rs:380
+#: src/ui/consoles.rs:383
 msgid "Play"
 msgstr "플레이"
 
@@ -3186,7 +3186,7 @@ msgstr "PlayStation 2 게임"
 msgid "PlayStation 2 games also need a file from you, their BIOS: choose PlayStation games below to add it."
 msgstr "PlayStation 2 게임에는 직접 준비한 BIOS 파일도 필요합니다. 아래에서 PlayStation 게임을 선택해 추가하세요."
 
-#: src/ui/consoles.rs:388
+#: src/ui/consoles.rs:391
 msgid "PlayStation 2 games need the BIOS of a PlayStation 2, a file only you can bring. Drop yours on this window, its file or the folder it is in, or choose it here."
 msgstr "PlayStation 2 게임에는 PlayStation 2의 BIOS가 필요하며, 이 파일은 직접 준비해야 합니다. 파일이나 파일이 든 폴더를 이 창에 끌어다 놓거나 여기에서 선택하세요."
 
@@ -3218,7 +3218,7 @@ msgstr "PlayStation 게임"
 msgid "PlayStation games"
 msgstr "PlayStation 게임"
 
-#: src/ui/consoles.rs:449
+#: src/ui/consoles.rs:452
 msgid "PlayStation games aren't set up yet: drop one on Pogue."
 msgstr "PlayStation 게임이 아직 설정되지 않았습니다. Pogue에 게임을 끌어다 놓으세요."
 
@@ -3226,8 +3226,8 @@ msgstr "PlayStation 게임이 아직 설정되지 않았습니다. Pogue에 게�
 msgid "Player profile"
 msgstr "플레이어 프로필"
 
-#: src/ui/consoles.rs:492
-#: src/ui/consoles.rs:494
+#: src/ui/consoles.rs:495
+#: src/ui/consoles.rs:497
 msgid "Player {n}"
 msgstr "플레이어 {n}"
 
@@ -3287,7 +3287,7 @@ msgstr "Pogue가 {folder}에 설치되어 있습니다."
 msgid "Pogue is no longer in the menu. This window keeps running until you close it."
 msgstr "Pogue가 메뉴에서 제거되었습니다. 이 창은 닫을 때까지 계속 실행됩니다."
 
-#: src/ui/consoles.rs:389
+#: src/ui/consoles.rs:392
 msgid "Pogue makes a copy of its own and leaves yours where it is. One is enough for every game."
 msgstr "Pogue는 자체 사본을 만들고 원래 파일은 그대로 둡니다. 하나면 모든 게임에 충분합니다."
 
@@ -3539,7 +3539,7 @@ msgid "Registering the game in its prefix"
 msgstr "프리픽스에 게임 등록 중"
 
 #: src/ui/consoles.rs:181
-#: src/ui/consoles.rs:426
+#: src/ui/consoles.rs:429
 #: src/ui/dialogs.rs:192
 #: src/ui/dialogs.rs:425
 #: src/ui/network.rs:475
@@ -3680,7 +3680,7 @@ msgstr "교체(여기 있는 것은 먼저 백업됨)"
 msgid "Report no internet connection to the app"
 msgstr "앱에 인터넷 연결이 없다고 알리기"
 
-#: src/ui/consoles.rs:507
+#: src/ui/consoles.rs:510
 #: src/ui/windows.rs:949
 #: src/ui/windows.rs:1255
 #: src/ui/windows.rs:1381
@@ -4076,7 +4076,7 @@ msgstr "설정"
 msgid "Settings can show hidden games again"
 msgstr "숨긴 게임은 설정에서 다시 표시할 수 있습니다"
 
-#: src/ui/consoles.rs:444
+#: src/ui/consoles.rs:447
 msgid "Settings made for each game are used by themselves. The last ones came: {when}"
 msgstr "게임별로 맞춘 설정이 자동으로 쓰입니다. 마지막으로 받은 때: {when}"
 
@@ -4599,13 +4599,13 @@ msgstr "PC의 그래픽 카드입니다. Windows에는 해당 드라이버가 �
 msgid "The PC's sound card. Windows 95, 98 and ME find the plug and play Sound Blaster 16 Vibra and have its driver; Windows 3.x needs Creative's driver installed for a Sound Blaster 16."
 msgstr "PC의 사운드 카드입니다. Windows 95, 98, ME는 플러그 앤 플레이 Sound Blaster 16 Vibra를 인식하고 드라이버도 갖추고 있습니다. Windows 3.x에서 Sound Blaster 16을 쓰려면 Creative 드라이버를 설치해야 합니다."
 
-#: src/ui/consoles.rs:370
-#: src/ui/consoles.rs:421
+#: src/ui/consoles.rs:373
+#: src/ui/consoles.rs:424
 msgid "The PlayStation 2 BIOS"
 msgstr "PlayStation 2 BIOS"
 
 #: src/ps2.rs:103
-#: src/ui/consoles.rs:374
+#: src/ui/consoles.rs:377
 msgid "The PlayStation 2 BIOS is in place ({names})"
 msgstr "PlayStation 2 BIOS가 준비되어 있습니다({names})"
 
@@ -4642,7 +4642,7 @@ msgstr "디스크에 UWP 패키지가 있습니다:"
 msgid "The disc is open"
 msgstr "디스크가 열려 있습니다"
 
-#: src/ui/consoles.rs:414
+#: src/ui/consoles.rs:417
 msgid "The fast one"
 msgstr "빠른 쪽"
 
@@ -4790,7 +4790,7 @@ msgstr "다른 업데이트가 끝나는 대로 새 버전이 시작됩니다."
 msgid "The next start may take a few minutes again: what the game runs with has changed."
 msgstr "게임 실행 환경이 바뀌어 다음에 시작할 때 다시 몇 분이 걸릴 수 있습니다."
 
-#: src/ui/consoles.rs:415
+#: src/ui/consoles.rs:418
 msgid "The one that saves power"
 msgstr "절전형"
 
@@ -4853,11 +4853,16 @@ msgstr "wine-pogue 폴더 {folder}을(를) 쓸 수 없습니다. Pogue가 다운
 msgid "The {console}'s own software is installed ({version})"
 msgstr "{console} 시스템 소프트웨어가 설치되었습니다({version})"
 
-#: src/ui/consoles.rs:394
+#: src/ui/consoles.rs:285
+msgid "There are patches for version {versions} of this game."
+msgid_plural "There are patches for versions {versions} of this game."
+msgstr[0] "이 게임의 {versions} 버전용 패치가 있습니다."
+
+#: src/ui/consoles.rs:397
 msgid "There is none in your Downloads folder."
 msgstr "다운로드 폴더에 없습니다."
 
-#: src/ui/consoles.rs:433
+#: src/ui/consoles.rs:436
 msgid "There is none yet, and PlayStation 2 games need one."
 msgstr "아직 없습니다. PlayStation 2 게임에는 하나가 필요합니다."
 
@@ -4910,7 +4915,7 @@ msgstr "이 게임들을 그림과 설정까지 이 네트워크의 다른 컴�
 msgid "They also need the BIOS of a PlayStation 2, which you have to bring. Pogue looks for it in your Downloads folder, and else asks for it."
 msgstr "PlayStation 2의 BIOS도 필요하며, 이것은 직접 준비해야 합니다. Pogue가 다운로드 폴더에서 찾아보고, 없으면 파일을 요청합니다."
 
-#: src/ui/consoles.rs:291
+#: src/ui/consoles.rs:294
 msgid "They count from the game's next start."
 msgstr "게임을 다음에 시작할 때부터 적용됩니다."
 
@@ -6181,7 +6186,7 @@ msgstr "Wine을 시작하지 못했습니다: {e}"
 #: src/consoles.rs:400
 #: src/consoles.rs:430
 #: src/consoles.rs:441
-#: src/consoles.rs:1013
+#: src/consoles.rs:1018
 #: src/jobs.rs:153
 msgid "couldn't start {command}: {error}"
 msgstr "{command}을(를) 시작하지 못했습니다: {error}"
@@ -6288,7 +6293,7 @@ msgstr "Android 게임 실행 환경이 불완전해서 충돌했습니다. Pogu
 
 #: src/android.rs:509
 #: src/consoles.rs:425
-#: src/consoles.rs:1044
+#: src/consoles.rs:1049
 msgid "it gave no reason"
 msgstr "이유가 표시되지 않았습니다"
 
@@ -6304,7 +6309,7 @@ msgstr "먼저 설치해야 합니다. .pkg 파일을 Pogue에 끌어다 놓으�
 msgid "it holds neither a UDF nor an ISO 9660 file system"
 msgstr "UDF나 ISO 9660 파일 시스템이 없습니다"
 
-#: src/consoles.rs:982
+#: src/consoles.rs:987
 msgid "it isn't in the library any more"
 msgstr "더 이상 라이브러리에 없습니다"
 
@@ -6369,7 +6374,7 @@ msgstr "파일이 손상되었거나 불완전합니다"
 msgid "its files aren't where they were"
 msgstr "파일이 원래 있던 위치에 없습니다"
 
-#: src/consoles.rs:988
+#: src/consoles.rs:993
 msgid "its files aren't where they were: {path}"
 msgstr "파일이 원래 있던 위치에 없습니다: {path}"
 
@@ -6633,7 +6638,7 @@ msgstr "게임을 시작하지 못했거나 게임이 저절로 종료되었습�
 msgid "the game couldn't be started: its files may be damaged or incomplete"
 msgstr "게임을 시작할 수 없습니다. 파일이 손상되었거나 불완전할 수 있습니다"
 
-#: src/consoles.rs:1044
+#: src/consoles.rs:1049
 #: src/playstation.rs:25
 #: src/xbox.rs:52
 #: src/xbox360.rs:43
@@ -6943,7 +6948,7 @@ msgstr "경고: 일부 프레임워크 패키지를 다운로드하지 못했습
 msgid "what {console} games run on can't be downloaded at the moment: try again later"
 msgstr "지금은 {console} 게임 실행 환경을 다운로드할 수 없습니다. 나중에 다시 시도하세요"
 
-#: src/consoles.rs:985
+#: src/consoles.rs:990
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
 msgstr "{console} 게임 실행 환경이 없습니다. Pogue를 열고 거기에서 시작하세요"
 

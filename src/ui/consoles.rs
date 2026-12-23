@@ -281,6 +281,9 @@ impl Gui {
         if matches!(c, Console::Ps2 | Console::Ps3) && extras.as_ref().is_some_and(|e| !e.patches.is_empty()) {
             ui.dim(t!("Changes made by players can crash the game or harm its saves."));
         }
+        if let Some(v) = extras.as_ref().map(|e| &e.patched_versions).filter(|v| !v.is_empty()) {
+            ui.dim(tn!(v.len(), "There are patches for version {versions} of this game.", "There are patches for versions {versions} of this game.", versions = v.join(", ")));
+        }
         for (kind, title) in KINDS {
             let some: Vec<&Patch> = extras.iter().flat_map(|e| &e.patches).filter(|p| p.kind == kind || (kind == "other" && KINDS.iter().all(|k| k.0 != p.kind))).collect();
             if some.is_empty() {

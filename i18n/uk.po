@@ -279,7 +279,7 @@ msgstr "Досягнення"
 msgid "Ad servers can't be reached, so the app's ads don't load (as when offline)"
 msgstr "Рекламні сервери недоступні, тож реклама в застосунку не завантажується (як без мережі)"
 
-#: src/ui/consoles.rs:434
+#: src/ui/consoles.rs:437
 msgid "Add a BIOS…"
 msgstr "Додати BIOS…"
 
@@ -639,7 +639,7 @@ msgstr "Зі швидкістю цього комп'ютера"
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "Так швидко, як цей комп'ютер може емулювати: для пізніх ігор DOS (Quake, Duke Nukem 3D)"
 
-#: src/ui/consoles.rs:442
+#: src/ui/consoles.rs:445
 msgid "As on Japanese consoles. Games made elsewhere may not follow it."
 msgstr "Як на японських консолях. Ігри, випущені в інших країнах, можуть цього не дотримуватися."
 
@@ -853,7 +853,7 @@ msgstr "Зміни, зроблені гравцями, можуть спричи
 msgid "Changes that suit it to Pogue, listed before they're made"
 msgstr "Зміни для кращої роботи з Pogue; їхній список показано заздалегідь"
 
-#: src/ui/consoles.rs:291
+#: src/ui/consoles.rs:294
 msgid "Changes to this game made by its players. They count from its next start."
 msgstr "Зміни в цій грі, зроблені гравцями. Діють із наступного запуску."
 
@@ -967,12 +967,12 @@ msgstr "Виберіть іншу версію цього застосунку. 
 msgid "Choose icon…"
 msgstr "Вибрати значок…"
 
-#: src/ui/consoles.rs:401
+#: src/ui/consoles.rs:404
 #: src/ui/sidebar.rs:143
 msgid "Choose its folder…"
 msgstr "Вибрати її теку…"
 
-#: src/ui/consoles.rs:398
+#: src/ui/consoles.rs:401
 msgid "Choose the file…"
 msgstr "Вибрати файл…"
 
@@ -1035,7 +1035,7 @@ msgstr "Виберіть зображення профілю"
 msgid "Choose…"
 msgstr "Вибрати…"
 
-#: src/ui/consoles.rs:441
+#: src/ui/consoles.rs:444
 msgid "Circle confirms, and cross goes back"
 msgstr "«Коло» підтверджує, а «хрестик» повертає назад"
 
@@ -1057,7 +1057,7 @@ msgid "Click in its window to use the mouse; Ctrl+F10 lets it go."
 msgstr "Клацніть у його вікні, щоб користуватися мишею; Ctrl+F10 відпускає її."
 
 #: src/run_mode.rs:245
-#: src/ui/consoles.rs:385
+#: src/ui/consoles.rs:388
 #: src/ui/dialogs.rs:271
 #: src/ui/dialogs.rs:459
 msgid "Close"
@@ -1200,8 +1200,8 @@ msgid "Couldn't save the options: {error}"
 msgstr "Не вдалося зберегти параметри: {error}"
 
 #: src/ui/android.rs:249
-#: src/ui/consoles.rs:305
-#: src/ui/consoles.rs:513
+#: src/ui/consoles.rs:308
+#: src/ui/consoles.rs:516
 msgid "Couldn't save the options: {e}"
 msgstr "Не вдалося зберегти параметри: {e}"
 
@@ -1299,7 +1299,7 @@ msgstr "Видалити і збереження (це не можна скас�
 msgid "Delete what the game installed too ({size})"
 msgstr "Видалити й те, що встановила гра ({size})"
 
-#: src/ui/consoles.rs:426
+#: src/ui/consoles.rs:429
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Видаляє копію Pogue. Ваш власний файл залишається."
 
@@ -1462,7 +1462,7 @@ msgstr "Усі версії готові до гри"
 msgid "Everything for this game in one menu (Space, or X on a controller)"
 msgstr "Усе для цієї гри в одному меню (Пробіл або X на контролері)"
 
-#: src/ui/consoles.rs:475
+#: src/ui/consoles.rs:478
 msgid "Everything is player 1's unless you change it here. This counts for every {console} game, from its next start."
 msgstr "Доки ви не зміните це тут, усе належить до гравця 1. Це діє для всіх ігор {console} із наступного запуску."
 
@@ -1621,7 +1621,7 @@ msgstr "Для звичайної гри для Windows: її .exe"
 msgid "For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game"
 msgstr "Для аркадних ігор і дисків з аркадними іграми, які запускаються як пробна версія й пропонують розблокувати повну гру"
 
-#: src/ui/consoles.rs:417
+#: src/ui/consoles.rs:420
 msgid "For every PlayStation game, from its next start. The one that saves power makes a laptop last longer and is slower."
 msgstr "Для всіх ігор PlayStation, з наступного запуску кожної. З енергоощадною відеокартою ноутбук довше працює від батареї, але ігри йдуть повільніше."
 
@@ -1796,7 +1796,7 @@ msgstr "Готуємо гру. Першого разу це триває кіл�
 msgid "Give your account spare user numbers, which keep Android games apart from your own files."
 msgstr "Надати вашому обліковому запису запасні номери користувачів, які відокремлюють ігри для Android від ваших файлів."
 
-#: src/ui/consoles.rs:412
+#: src/ui/consoles.rs:415
 msgid "Graphics card"
 msgstr "Відеокарта"
 
@@ -2240,7 +2240,7 @@ msgstr "Залишити тутешні"
 msgid "Keep them all as they are"
 msgstr "Лишити все як є"
 
-#: src/ui/consoles.rs:476
+#: src/ui/consoles.rs:479
 #: src/ui/tutorial.rs:171
 msgid "Keyboard"
 msgstr "Клавіатура"
@@ -2467,7 +2467,7 @@ msgstr "Шукаємо, що встановлено"
 msgid "Looking for what to download"
 msgstr "Шукаємо, що треба завантажити"
 
-#: src/ui/consoles.rs:392
+#: src/ui/consoles.rs:395
 msgid "Looking in your Downloads folder…"
 msgstr "Шукаємо в теці «Завантаження»…"
 
@@ -2682,7 +2682,7 @@ msgstr "Без вікна вітання під час кожного запус
 msgid "No add-ons are listed for this game."
 msgstr "Для цієї гри доповнень немає."
 
-#: src/ui/consoles.rs:505
+#: src/ui/consoles.rs:508
 msgid "No controller is plugged in."
 msgstr "Жодного контролера не під'єднано."
 
@@ -2769,7 +2769,7 @@ msgstr "Її тут немає: без неї збереження не знад
 msgid "Not installed yet: start it to install Windows from {media}."
 msgstr "Ще не встановлено: запустіть, щоб установити Windows з {media}."
 
-#: src/ui/consoles.rs:404
+#: src/ui/consoles.rs:407
 #: src/ui/dialogs.rs:403
 msgid "Not now"
 msgstr "Не зараз"
@@ -2874,7 +2874,7 @@ msgstr "Один файл для запуску замість теки, де st
 msgid "One file with these games, their pictures and settings, to add them to Pogue on another computer"
 msgstr "Один файл із цими іграми, їхніми зображеннями й налаштуваннями, щоб додати їх у Pogue на іншому комп'ютері"
 
-#: src/ui/consoles.rs:433
+#: src/ui/consoles.rs:436
 msgid "One is enough. With several, each game gets the one from its own part of the world."
 msgstr "Одного достатньо. Якщо їх кілька, кожна гра отримує той, що з її частини світу."
 
@@ -3179,7 +3179,7 @@ msgstr "Ідеальні пікселі з лініями розгортки"
 msgid "Pixels"
 msgstr "Пікселі"
 
-#: src/ui/consoles.rs:380
+#: src/ui/consoles.rs:383
 msgid "Play"
 msgstr "Грати"
 
@@ -3206,7 +3206,7 @@ msgstr "Гра для PlayStation 2"
 msgid "PlayStation 2 games also need a file from you, their BIOS: choose PlayStation games below to add it."
 msgstr "Іграм для PlayStation 2 потрібен ще й ваш файл — їхній BIOS: щоб додати його, виберіть нижче «Ігри для PlayStation»."
 
-#: src/ui/consoles.rs:388
+#: src/ui/consoles.rs:391
 msgid "PlayStation 2 games need the BIOS of a PlayStation 2, a file only you can bring. Drop yours on this window, its file or the folder it is in, or choose it here."
 msgstr "Іграм для PlayStation 2 потрібен BIOS від PlayStation 2 — файл, який можете надати лише ви. Перетягніть свій на це вікно (сам файл або теку, де він лежить) або виберіть його тут."
 
@@ -3238,7 +3238,7 @@ msgstr "Гра для PlayStation"
 msgid "PlayStation games"
 msgstr "Ігри для PlayStation"
 
-#: src/ui/consoles.rs:449
+#: src/ui/consoles.rs:452
 msgid "PlayStation games aren't set up yet: drop one on Pogue."
 msgstr "Ігри для PlayStation ще не налаштовано: перетягніть будь-яку в Pogue."
 
@@ -3246,8 +3246,8 @@ msgstr "Ігри для PlayStation ще не налаштовано: перет
 msgid "Player profile"
 msgstr "Профіль гравця"
 
-#: src/ui/consoles.rs:492
-#: src/ui/consoles.rs:494
+#: src/ui/consoles.rs:495
+#: src/ui/consoles.rs:497
 msgid "Player {n}"
 msgstr "Гравець {n}"
 
@@ -3307,7 +3307,7 @@ msgstr "Pogue встановлено в {folder}."
 msgid "Pogue is no longer in the menu. This window keeps running until you close it."
 msgstr "Pogue більше немає в меню. Це вікно працюватиме, доки ви його не закриєте."
 
-#: src/ui/consoles.rs:389
+#: src/ui/consoles.rs:392
 msgid "Pogue makes a copy of its own and leaves yours where it is. One is enough for every game."
 msgstr "Pogue робить власну копію, а ваш файл лишає на місці. Одного достатньо для всіх ігор."
 
@@ -3561,7 +3561,7 @@ msgid "Registering the game in its prefix"
 msgstr "Реєструємо гру в її префіксі"
 
 #: src/ui/consoles.rs:181
-#: src/ui/consoles.rs:426
+#: src/ui/consoles.rs:429
 #: src/ui/dialogs.rs:192
 #: src/ui/dialogs.rs:425
 #: src/ui/network.rs:475
@@ -3702,7 +3702,7 @@ msgstr "Замінити їх (спершу тутешні буде збереж
 msgid "Report no internet connection to the app"
 msgstr "Повідомляти застосунку, що немає з'єднання з інтернетом"
 
-#: src/ui/consoles.rs:507
+#: src/ui/consoles.rs:510
 #: src/ui/windows.rs:949
 #: src/ui/windows.rs:1255
 #: src/ui/windows.rs:1381
@@ -4104,7 +4104,7 @@ msgstr "Налаштування"
 msgid "Settings can show hidden games again"
 msgstr "Приховані ігри можна знову показати в налаштуваннях"
 
-#: src/ui/consoles.rs:444
+#: src/ui/consoles.rs:447
 msgid "Settings made for each game are used by themselves. The last ones came: {when}"
 msgstr "Налаштування для окремих ігор застосовуються самі. Останні отримано: {when}"
 
@@ -4629,13 +4629,13 @@ msgstr "Відеокарта ПК. Windows потрібен драйвер дл�
 msgid "The PC's sound card. Windows 95, 98 and ME find the plug and play Sound Blaster 16 Vibra and have its driver; Windows 3.x needs Creative's driver installed for a Sound Blaster 16."
 msgstr "Звукова карта ПК. Windows 95, 98 і ME самі знаходять Sound Blaster 16 Vibra з Plug and Play і мають для неї драйвер; Windows 3.x для Sound Blaster 16 потрібен встановлений драйвер від Creative."
 
-#: src/ui/consoles.rs:370
-#: src/ui/consoles.rs:421
+#: src/ui/consoles.rs:373
+#: src/ui/consoles.rs:424
 msgid "The PlayStation 2 BIOS"
 msgstr "BIOS для PlayStation 2"
 
 #: src/ps2.rs:103
-#: src/ui/consoles.rs:374
+#: src/ui/consoles.rs:377
 msgid "The PlayStation 2 BIOS is in place ({names})"
 msgstr "BIOS для PlayStation 2 на місці ({names})"
 
@@ -4674,7 +4674,7 @@ msgstr "На диску є пакет UWP:"
 msgid "The disc is open"
 msgstr "Диск відкрито"
 
-#: src/ui/consoles.rs:414
+#: src/ui/consoles.rs:417
 msgid "The fast one"
 msgstr "Швидка"
 
@@ -4824,7 +4824,7 @@ msgstr "Нова версія запуститься, щойно заверша�
 msgid "The next start may take a few minutes again: what the game runs with has changed."
 msgstr "Наступний запуск знову може тривати кілька хвилин: середовище, у якому працює гра, змінилося."
 
-#: src/ui/consoles.rs:415
+#: src/ui/consoles.rs:418
 msgid "The one that saves power"
 msgstr "Енергоощадна"
 
@@ -4887,11 +4887,18 @@ msgstr "Теку wine-pogue {folder} неможливо використати. 
 msgid "The {console}'s own software is installed ({version})"
 msgstr "Системне ПЗ {console} встановлено ({version})"
 
-#: src/ui/consoles.rs:394
+#: src/ui/consoles.rs:285
+msgid "There are patches for version {versions} of this game."
+msgid_plural "There are patches for versions {versions} of this game."
+msgstr[0] "Є патчі для версії {versions} цієї гри."
+msgstr[1] "Є патчі для версій {versions} цієї гри."
+msgstr[2] "Є патчі для версій {versions} цієї гри."
+
+#: src/ui/consoles.rs:397
 msgid "There is none in your Downloads folder."
 msgstr "У теці «Завантаження» його немає."
 
-#: src/ui/consoles.rs:433
+#: src/ui/consoles.rs:436
 msgid "There is none yet, and PlayStation 2 games need one."
 msgstr "Його ще немає, а іграм для PlayStation 2 він потрібен."
 
@@ -4944,7 +4951,7 @@ msgstr "Ці ігри з їхніми зображеннями й налашту
 msgid "They also need the BIOS of a PlayStation 2, which you have to bring. Pogue looks for it in your Downloads folder, and else asks for it."
 msgstr "Їм також потрібен BIOS від PlayStation 2, який маєте надати ви. Pogue пошукає його в теці «Завантаження», а якщо не знайде, попросить указати."
 
-#: src/ui/consoles.rs:291
+#: src/ui/consoles.rs:294
 msgid "They count from the game's next start."
 msgstr "Почнуть діяти з наступного запуску гри."
 
@@ -6221,7 +6228,7 @@ msgstr "не вдалося запустити Wine: {e}"
 #: src/consoles.rs:400
 #: src/consoles.rs:430
 #: src/consoles.rs:441
-#: src/consoles.rs:1013
+#: src/consoles.rs:1018
 #: src/jobs.rs:153
 msgid "couldn't start {command}: {error}"
 msgstr "не вдалося запустити {command}: {error}"
@@ -6328,7 +6335,7 @@ msgstr "стався збій, бо середовище для ігор Android
 
 #: src/android.rs:509
 #: src/consoles.rs:425
-#: src/consoles.rs:1044
+#: src/consoles.rs:1049
 msgid "it gave no reason"
 msgstr "причину не вказано"
 
@@ -6344,7 +6351,7 @@ msgstr "її спершу треба встановити: перетягніт�
 msgid "it holds neither a UDF nor an ISO 9660 file system"
 msgstr "у ньому немає ні файлової системи UDF, ні ISO 9660"
 
-#: src/consoles.rs:982
+#: src/consoles.rs:987
 msgid "it isn't in the library any more"
 msgstr "її вже немає в бібліотеці"
 
@@ -6409,7 +6416,7 @@ msgstr "її файли пошкоджені або неповні"
 msgid "its files aren't where they were"
 msgstr "її файлів немає там, де вони були"
 
-#: src/consoles.rs:988
+#: src/consoles.rs:993
 msgid "its files aren't where they were: {path}"
 msgstr "її файлів немає там, де вони були: {path}"
 
@@ -6673,7 +6680,7 @@ msgstr "гра не запустилася або зупинилася сама:
 msgid "the game couldn't be started: its files may be damaged or incomplete"
 msgstr "не вдалося запустити гру: можливо, її файли пошкоджені або неповні"
 
-#: src/consoles.rs:1044
+#: src/consoles.rs:1049
 #: src/playstation.rs:25
 #: src/xbox.rs:52
 #: src/xbox360.rs:43
@@ -6983,7 +6990,7 @@ msgstr "попередження: не всі пакети фреймворкі�
 msgid "what {console} games run on can't be downloaded at the moment: try again later"
 msgstr "середовище для ігор {console} зараз не можна завантажити: спробуйте пізніше"
 
-#: src/consoles.rs:985
+#: src/consoles.rs:990
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
 msgstr "середовища для ігор {console} тут немає: відкрийте Pogue і запустіть гру звідти"
 
