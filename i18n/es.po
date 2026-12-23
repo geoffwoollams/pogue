@@ -50,6 +50,10 @@ msgstr "Juegos de la Xbox original y de Xbox 360 configurados en Pogue"
 msgid "PlayStation, PlayStation 2 and PlayStation 3 games set up in Pogue"
 msgstr "Juegos de PlayStation, PlayStation 2 y PlayStation 3 configurados en Pogue"
 
+#: src/ui/consoles.rs:568
+msgid "Player 1 has your saves. The others have saves of their own, kept for the next time."
+msgstr "El jugador 1 tiene tus partidas guardadas. Los demás tienen las suyas, que se conservan para la próxima vez."
+
 #: src/ps2.rs:24
 msgid "16:9 is for games with a widescreen option of their own: turn it on in the game too."
 msgstr "16:9 es para juegos que tienen su propia opción de pantalla panorámica: actívala también en el juego."
@@ -451,6 +455,10 @@ msgstr "Agregando {title}"
 msgid "Adding {title} ({i} of {n})"
 msgstr "Agregando {title} ({i} de {n})"
 
+#: src/ui/dialogs.rs:112
+msgid "Advanced"
+msgstr "Avanzado"
+
 #: src/ui/dialogs.rs:1155
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr "Cuando se actualice wine-pogue, actualizar el prefijo de todos los juegos a la vez"
@@ -630,6 +638,10 @@ msgstr "Teclas de flecha"
 #: src/ui/dialogs.rs:270
 msgid "Arrows or a controller to move, Enter or A to choose, Escape or B to close."
 msgstr "Flechas o un control para moverte, Enter o A para elegir, Esc o B para cerrar."
+
+#: src/ui/consoles.rs:597
+msgid "As evenly as possible. Turned off, they all share one screen: the one Pogue is on, or the main one where the desktop doesn't tell Pogue which that is."
+msgstr "De la forma más equilibrada posible. Si se desactiva, todos comparten una pantalla: la que tiene Pogue, o la principal si el escritorio no le dice a Pogue cuál es."
 
 #: src/guestos.rs:163
 msgid "As fast as this computer"
@@ -1085,6 +1097,10 @@ msgstr "Cerrar la configuración"
 msgid "Closing a game"
 msgstr "Cerrar un juego"
 
+#: src/ui/consoles.rs:602
+msgid "Computers that aren't found"
+msgstr "Equipos que no se encuentran"
+
 #: src/manifest.rs:153
 msgid "Connect to and accept connections from your home or work network"
 msgstr "Conectarse a tu red doméstica o del trabajo y aceptar conexiones de ella"
@@ -1096,6 +1112,10 @@ msgstr "Conectando con {name}"
 #: src/net/send.rs:484
 msgid "Connecting to {name} again"
 msgstr "Volviendo a conectar con {name}"
+
+#: src/ui/consoles.rs:603
+msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
+msgstr "Los juegos de consola encuentran por sí solos otros equipos en tu red y en la mayoría de las VPN. Si alguno no aparece, escribe aquí su dirección o su nombre."
 
 #: src/ui/android.rs:190
 msgid "Continue"
@@ -1457,6 +1477,22 @@ msgstr "Todos los juegos de la biblioteca"
 #: src/ui/mod.rs:1434
 msgid "Every version is ready to play"
 msgstr "Todas las versiones están listas para jugar"
+
+#: src/ui/sidebar.rs:201
+msgid "Everyone at this computer, each with a console and a part of the screen of their own"
+msgstr "Todos en este equipo, cada uno con su consola y su parte de la pantalla"
+
+#: src/ui/consoles.rs:524
+msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own LAN menu, so the game needs to have one."
+msgstr "Cada uno tiene su propia consola y su propia parte de la pantalla. Después se reúnen en el menú de red local (LAN) del juego, así que el juego debe tener uno."
+
+#: src/ui/consoles.rs:522
+msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own System Link menu, so the game needs to have one."
+msgstr "Cada uno tiene su propia consola y su propia parte de la pantalla. Después se reúnen en el menú System Link del juego, así que el juego debe tener uno."
+
+#: src/ui/consoles.rs:523
+msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own link cable menu, so the game needs to have one."
+msgstr "Cada uno tiene su propia consola y su propia parte de la pantalla. Después se reúnen en el menú del cable Link del juego, así que el juego debe tener uno."
 
 #: src/ui/sidebar.rs:543
 msgid "Everything for this game in one menu (Space, or X on a controller)"
@@ -2239,6 +2275,10 @@ msgstr "Dejarlos todos como están"
 msgid "Keyboard"
 msgstr "Teclado"
 
+#: src/ui/consoles.rs:536
+msgid "Keyboard and mouse"
+msgstr "Teclado y ratón"
+
 #: src/knownapps_schema.rs:195
 msgid "Keypad *"
 msgstr "Teclado numérico *"
@@ -2442,6 +2482,10 @@ msgstr "Buscando juegos de Steam, Lutris, Heroic y Bottles…"
 #: src/ps2.rs:112
 msgid "Looking for a PlayStation 2 BIOS"
 msgstr "Buscando un BIOS de PlayStation 2"
+
+#: src/ui/consoles.rs:564
+msgid "Looking for controllers…"
+msgstr "Buscando controles…"
 
 #: src/ui/mod.rs:2143
 msgid "Looking for games on this PC"
@@ -2782,6 +2826,10 @@ msgstr "No se puede llegar a nada fuera del equipo: sin internet ni juegos en re
 #: src/ui/game_menu.rs:21
 msgid "Nothing beyond this computer is reachable: no internet, no LAN games"
 msgstr "No se puede llegar a nada fuera de este equipo: sin internet ni juegos en red local"
+
+#: src/ui/consoles.rs:543
+msgid "Nothing left"
+msgstr "No queda nada"
 
 #: src/runtime.rs:654
 msgid "Nothing to remove"
@@ -3383,6 +3431,10 @@ msgstr "Ofrecer inicio de sesión web a otras apps"
 #: src/settings.rs:173
 msgid "Purchases in games and add-ons"
 msgstr "Compras en juegos y complementos"
+
+#: src/ui/consoles.rs:611
+msgid "Put commas between several. It counts for the games of every console, from their next start."
+msgstr "Si hay varios, sepáralos con comas. Vale para los juegos de todas las consolas, a partir de su próximo inicio."
 
 #: src/ui/dialogs.rs:288
 msgid "Put inside the package, in its redist folder, where wine-pogue takes them from on install: it then sets the game up with no downloads. Windows ignores the folder."
@@ -4097,6 +4149,15 @@ msgstr "El instalador pide sus disquetes uno a uno: ya están todos en la unidad
 msgid "Setup runs by itself, without questions, then Windows starts as it will each time."
 msgstr "El instalador funciona solo, sin preguntas, y luego Windows se inicia como lo hará cada vez."
 
+#: src/ui/consoles.rs:595
+msgid "Several players at this computer"
+msgstr "Varios jugadores en este equipo"
+
+#: src/ui/game_menu.rs:122
+#: src/ui/sidebar.rs:200
+msgid "Several players…"
+msgstr "Varios jugadores…"
+
 #: src/manifest.rs:274
 msgid "Share a folder with its publisher's other apps"
 msgstr "Compartir una carpeta con las demás apps de su editor"
@@ -4365,6 +4426,10 @@ msgstr "Tarjeta de sonido:"
 msgid "Space"
 msgstr "Espacio"
 
+#: src/ui/consoles.rs:596
+msgid "Spread the players over all screens"
+msgstr "Repartir a los jugadores entre todas las pantallas"
+
 #: src/guestos.rs:177
 msgid "Standard VGA"
 msgstr "VGA estándar"
@@ -4413,6 +4478,10 @@ msgstr "Iniciar en una ventana en lugar de a pantalla completa. A pantalla compl
 #: src/ui/windows.rs:1246
 msgid "Start the game in a window instead of full screen (Alt+Enter switches while playing)"
 msgstr "Iniciar el juego en una ventana en lugar de en pantalla completa (Alt+Enter cambia mientras juegas)"
+
+#: src/instances.rs:419
+msgid "Start this game with Play once first, until its picture is there: it is made ready for this computer, which would take several times as long for several players."
+msgstr "Inicia antes este juego una vez con «Jugar», hasta que aparezca su imagen: así se prepara para este equipo, algo que con varios jugadores tardaría mucho más."
 
 #: src/manifest.rs:248
 msgid "Start when you sign in"
@@ -4773,6 +4842,10 @@ msgstr "La clave que viene en la caja del CD o en el certificado. Si la dejas va
 msgid "The link names a game Pogue doesn't have (any more). Open Pogue to see your games."
 msgstr "El enlace indica un juego que Pogue no tiene (o ya no tiene). Abre Pogue para ver tus juegos."
 
+#: src/ui/consoles.rs:608
+msgid "The list isn't used until this is right."
+msgstr "La lista no se usa hasta que esto esté bien."
+
 #: src/ui/activity.rs:67
 msgid "The new version starts as soon as the other updates finish."
 msgstr "La versión nueva se inicia en cuanto terminen las demás actualizaciones."
@@ -4850,6 +4923,14 @@ msgid_plural "There are patches for versions {versions} of this game."
 msgstr[0] "Hay parches para la versión {versions} de este juego."
 msgstr[1] "Hay parches para las versiones {versions} de este juego."
 
+#: src/ui/consoles.rs:566
+msgid "There aren't enough controllers: plug in another one, or choose fewer players."
+msgstr "No hay suficientes controles: conecta otro o elige menos jugadores."
+
+#: src/ui/consoles.rs:566
+msgid "There aren't enough controllers: plug one in."
+msgstr "No hay suficientes controles: conecta uno."
+
 #: src/ui/consoles.rs:397
 msgid "There is none in your Downloads folder."
 msgstr "No hay ninguno en tu carpeta Descargas."
@@ -4898,6 +4979,10 @@ msgstr "Todavía no están configurados. Sus archivos se quedan donde están y s
 #: src/ui/windows.rs:691
 msgid "These changes are made to it while it's off:"
 msgstr "Estos cambios se le hacen mientras está apagado:"
+
+#: src/ui/consoles.rs:600
+msgid "These consoles ask a lot of the computer, and once more for every player: even with two, large games can be too slow on a fast laptop."
+msgstr "Estas consolas exigen mucho al equipo, y otro tanto por cada jugador: incluso con dos, los juegos grandes pueden ir demasiado lentos en un portátil rápido."
 
 #: src/ui/library.rs:419
 msgid "These games, their pictures and settings, to Pogue on another computer on this network"
@@ -5493,6 +5578,10 @@ msgstr "Lo que instaló el instalador sigue en {prefix}; elimínalo si no lo nec
 msgid "What your computer is and how your games run, to help decide what to fix next."
 msgstr "Qué computadora tienes y cómo funcionan tus juegos, para ayudar a decidir qué corregir después."
 
+#: src/instances.rs:416
+msgid "What {console} games run on has to be updated first: this version can't keep the players' controllers apart."
+msgstr "Primero hay que actualizar el entorno de los juegos de {console}: esta versión no distingue los controles de cada jugador."
+
 #: src/consoles.rs:377
 msgid "What {console} games run on is up to date"
 msgstr "El entorno de los juegos de {console} está al día"
@@ -5695,6 +5784,10 @@ msgstr "X (cuadrado)"
 #: src/settings.rs:368
 msgid "Xbox"
 msgstr "Xbox"
+
+#: src/ui/consoles.rs:599
+msgid "Xbox 360 and PlayStation 3 games too"
+msgstr "También juegos de Xbox 360 y PlayStation 3"
 
 #: src/others.rs:45
 msgid "Xbox 360 game"
@@ -6519,6 +6612,10 @@ msgstr "o"
 msgid "partition {num} isn't described on the disc"
 msgstr "la partición {num} no está descrita en el disco"
 
+#: src/instances.rs:542
+msgid "player {n}'s game ended by itself: {why}"
+msgstr "el juego del jugador {n} se cerró solo: {why}"
+
 #: src/export.rs:614
 msgid "reading {file}: {e}"
 msgstr "al leer {file}: {e}"
@@ -6534,6 +6631,10 @@ msgstr "falló el registro de {name} en la copia (regedit: {s})"
 #: src/net/receive.rs:472
 msgid "saves that would go outside the game's places"
 msgstr "partidas guardadas que irían fuera de las carpetas del juego"
+
+#: src/instances.rs:433
+msgid "several players with {console} games are turned off in the settings, under Advanced"
+msgstr "el juego con varios jugadores está desactivado para los juegos de {console} en la configuración, en «Avanzado»"
 
 #: src/ui/sidebar.rs:297
 msgid "shared"
@@ -6731,9 +6832,21 @@ msgstr "la transferencia se canceló"
 msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
 msgstr "la versión instalada está firmada por otra persona: desinstálala primero (sus partidas guardadas también se eliminan)"
 
+#: src/instances.rs:535
+msgid "the windows of the players couldn't be opened"
+msgstr "no se pudieron abrir las ventanas de los jugadores"
+
+#: src/instances.rs:535
+msgid "the windows of the players couldn't be opened: {e}"
+msgstr "no se pudieron abrir las ventanas de los jugadores: {e}"
+
 #: src/playstation.rs:30
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr "el software del sistema de {console} no está instalado: abre Pogue para configurarlo"
+
+#: src/instances.rs:440
+msgid "there aren't enough controllers for {count} players"
+msgstr "no hay suficientes controles para {count} jugadores"
 
 #: src/playstation.rs:17
 msgid "there is more than one game in it"
@@ -7661,6 +7774,10 @@ msgstr "{title} no se ejecutó"
 msgid "{title} didn't start: {e}."
 msgstr "{title} no se inició: {e}."
 
+#: src/ui/consoles.rs:520
+msgid "{title} for several players"
+msgstr "{title} para varios jugadores"
+
 #: src/bundle.rs:929
 msgid "{title} has no folder in the bundle"
 msgstr "{title} no tiene carpeta en el lote"
@@ -7866,6 +7983,26 @@ msgstr "{what} falló: {reason}"
 #: src/ui/windows.rs:1432
 msgid "{z}×"
 msgstr "{z}×"
+
+#: src/instances.rs:49
+msgid "“{address}” isn't a whole address: it has four numbers from 0 to 255, like 192.168.1.20"
+msgstr "«{address}» no es una dirección completa: tiene cuatro números del 0 al 255, como 192.168.1.20"
+
+#: src/instances.rs:50
+msgid "“{address}” isn't an address or a computer's name"
+msgstr "«{address}» no es una dirección ni el nombre de un equipo"
+
+#: src/instances.rs:39
+msgid "“{address}”: only IPv4 addresses (like 192.168.1.20) and names can be used"
+msgstr "«{address}»: solo se pueden usar direcciones IPv4 (como 192.168.1.20) y nombres"
+
+#: src/instances.rs:36
+msgid "“{address}”: put a comma between two computers"
+msgstr "«{address}»: pon una coma entre dos equipos"
+
+#: src/instances.rs:43
+msgid "“{address}”: the port after the colon is a number from 1 to 65535"
+msgstr "«{address}»: el puerto tras los dos puntos es un número del 1 al 65535"
 
 #: src/ui/game_menu.rs:102
 #: src/ui/sidebar.rs:161

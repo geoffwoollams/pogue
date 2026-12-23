@@ -49,6 +49,10 @@ msgstr "Games fer the first Xbox an' the Xbox 360, rigged up in Pogue"
 msgid "PlayStation, PlayStation 2 and PlayStation 3 games set up in Pogue"
 msgstr "PlayStation, PlayStation 2 an' PlayStation 3 games rigged up in Pogue"
 
+#: src/ui/consoles.rs:568
+msgid "Player 1 has your saves. The others have saves of their own, kept for the next time."
+msgstr "Player 1 has yer saves. The others have saves o' their own, kept fer the next voyage."
+
 #: src/ps2.rs:24
 msgid "16:9 is for games with a widescreen option of their own: turn it on in the game too."
 msgstr "16:9 be fer games with a widescreen option o' their own: turn it on in the game too."
@@ -450,6 +454,10 @@ msgstr "Bringin' {title} aboard"
 msgid "Adding {title} ({i} of {n})"
 msgstr "Bringin' {title} aboard ({i} of {n})"
 
+#: src/ui/dialogs.rs:112
+msgid "Advanced"
+msgstr "Fer old salts"
+
 #: src/ui/dialogs.rs:1155
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr "After wine-pogue be updated, refit every game's prefix at once"
@@ -629,6 +637,10 @@ msgstr "Arrow keys"
 #: src/ui/dialogs.rs:270
 msgid "Arrows or a controller to move, Enter or A to choose, Escape or B to close."
 msgstr "Arrows or a controller to steer, Enter or A to choose, Escape or B to close."
+
+#: src/ui/consoles.rs:597
+msgid "As evenly as possible. Turned off, they all share one screen: the one Pogue is on, or the main one where the desktop doesn't tell Pogue which that is."
+msgstr "As even as can be. Turned off, they all share one screen: the one Pogue be on, or the main one where the desktop won't tell Pogue which that be."
 
 #: src/guestos.rs:163
 msgid "As fast as this computer"
@@ -1084,6 +1096,10 @@ msgstr "Close the settin's"
 msgid "Closing a game"
 msgstr "Closin' a game"
 
+#: src/ui/consoles.rs:602
+msgid "Computers that aren't found"
+msgstr "Ships that ain't been sighted"
+
 #: src/manifest.rs:153
 msgid "Connect to and accept connections from your home or work network"
 msgstr "Connect to and accept connections from yer home or work network"
@@ -1095,6 +1111,10 @@ msgstr "Hailin' {name}"
 #: src/net/send.rs:484
 msgid "Connecting to {name} again"
 msgstr "Hailin' {name} again"
+
+#: src/ui/consoles.rs:603
+msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
+msgstr "Console games spy other computers in yer network, and in most VPNs, by themselves. If one ain't sighted, enter its address or name here."
 
 #: src/ui/android.rs:190
 msgid "Continue"
@@ -1456,6 +1476,22 @@ msgstr "Every game in the library"
 #: src/ui/mod.rs:1434
 msgid "Every version is ready to play"
 msgstr "Every version be ready to play"
+
+#: src/ui/sidebar.rs:201
+msgid "Everyone at this computer, each with a console and a part of the screen of their own"
+msgstr "All hands at this computer, each with a console an' a piece o' the screen o' their own"
+
+#: src/ui/consoles.rs:524
+msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own LAN menu, so the game needs to have one."
+msgstr "All hands get a console an' a piece o' the screen o' their own. Ye then meet in the game's own LAN menu, so the game needs to have one."
+
+#: src/ui/consoles.rs:522
+msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own System Link menu, so the game needs to have one."
+msgstr "All hands get a console an' a piece o' the screen o' their own. Ye then meet in the game's own System Link menu, so the game needs to have one."
+
+#: src/ui/consoles.rs:523
+msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own link cable menu, so the game needs to have one."
+msgstr "All hands get a console an' a piece o' the screen o' their own. Ye then meet in the game's own link cable menu, so the game needs to have one."
 
 #: src/ui/sidebar.rs:543
 msgid "Everything for this game in one menu (Space, or X on a controller)"
@@ -2238,6 +2274,10 @@ msgstr "Keep them all as they be"
 msgid "Keyboard"
 msgstr "Keyboard"
 
+#: src/ui/consoles.rs:536
+msgid "Keyboard and mouse"
+msgstr "Keyboard an' mouse"
+
 #: src/knownapps_schema.rs:195
 msgid "Keypad *"
 msgstr "Keypad *"
@@ -2441,6 +2481,10 @@ msgstr "Spyin' fer Steam, Lutris, Heroic and Bottles games…"
 #: src/ps2.rs:112
 msgid "Looking for a PlayStation 2 BIOS"
 msgstr "Spyin' fer a PlayStation 2 BIOS"
+
+#: src/ui/consoles.rs:564
+msgid "Looking for controllers…"
+msgstr "Scannin' the horizon fer controllers…"
 
 #: src/ui/mod.rs:2143
 msgid "Looking for games on this PC"
@@ -2781,6 +2825,10 @@ msgstr "Nothin' beyond the computer be reachable: no internet, no LAN games. BLO
 #: src/ui/game_menu.rs:21
 msgid "Nothing beyond this computer is reachable: no internet, no LAN games"
 msgstr "Nothin' beyond this computer be reachable: no internet, no LAN games"
+
+#: src/ui/consoles.rs:543
+msgid "Nothing left"
+msgstr "Nothin' left in the hold"
 
 #: src/runtime.rs:654
 msgid "Nothing to remove"
@@ -3382,6 +3430,10 @@ msgstr "Provide web sign-in to other apps"
 #: src/settings.rs:173
 msgid "Purchases in games and add-ons"
 msgstr "Purchases in games and add-ons"
+
+#: src/ui/consoles.rs:611
+msgid "Put commas between several. It counts for the games of every console, from their next start."
+msgstr "Put commas between several. It counts fer the games of every console, from their next start."
 
 #: src/ui/dialogs.rs:288
 msgid "Put inside the package, in its redist folder, where wine-pogue takes them from on install: it then sets the game up with no downloads. Windows ignores the folder."
@@ -4096,6 +4148,15 @@ msgstr "Setup asks fer its disks one by one: they be all in drive A: already, so
 msgid "Setup runs by itself, without questions, then Windows starts as it will each time."
 msgstr "Setup sails by itself, no questions asked, then Windows starts as she will every time."
 
+#: src/ui/consoles.rs:595
+msgid "Several players at this computer"
+msgstr "A whole crew at this computer"
+
+#: src/ui/game_menu.rs:122
+#: src/ui/sidebar.rs:200
+msgid "Several players…"
+msgstr "A whole crew…"
+
 #: src/manifest.rs:274
 msgid "Share a folder with its publisher's other apps"
 msgstr "Share a folder with its publisher's other apps"
@@ -4364,6 +4425,10 @@ msgstr "Sound card:"
 msgid "Space"
 msgstr "Space"
 
+#: src/ui/consoles.rs:596
+msgid "Spread the players over all screens"
+msgstr "Spread the crew over all screens"
+
 #: src/guestos.rs:177
 msgid "Standard VGA"
 msgstr "Standard VGA"
@@ -4412,6 +4477,10 @@ msgstr "Set sail in a window instead of full screen. In full screen, steer the m
 #: src/ui/windows.rs:1246
 msgid "Start the game in a window instead of full screen (Alt+Enter switches while playing)"
 msgstr "Start the game in a window instead o' full screen (Alt+Enter switches while playin')"
+
+#: src/instances.rs:419
+msgid "Start this game with Play once first, until its picture is there: it is made ready for this computer, which would take several times as long for several players."
+msgstr "Start this game with Set sail! once first, till its picture be there: it be made ready fer this computer, which would take several times as long fer a whole crew."
 
 #: src/manifest.rs:248
 msgid "Start when you sign in"
@@ -4772,6 +4841,10 @@ msgstr "The key on its CD's case or certificate. Left empty, Setup asks fer it. 
 msgid "The link names a game Pogue doesn't have (any more). Open Pogue to see your games."
 msgstr "The link names a game Pogue doesn't have (any more). Open Pogue to see yer games."
 
+#: src/ui/consoles.rs:608
+msgid "The list isn't used until this is right."
+msgstr "The list ain't used till this be right."
+
 #: src/ui/activity.rs:67
 msgid "The new version starts as soon as the other updates finish."
 msgstr "The new version sets sail as soon as the other updates finish."
@@ -4849,6 +4922,14 @@ msgid_plural "There are patches for versions {versions} of this game."
 msgstr[0] "There be patches fer version {versions} o' this game."
 msgstr[1] "There be patches fer versions {versions} o' this game."
 
+#: src/ui/consoles.rs:566
+msgid "There aren't enough controllers: plug in another one, or choose fewer players."
+msgstr "There ain't enough controllers: plug in another one, or choose fewer players."
+
+#: src/ui/consoles.rs:566
+msgid "There aren't enough controllers: plug one in."
+msgstr "There ain't enough controllers: plug one in."
+
 #: src/ui/consoles.rs:397
 msgid "There is none in your Downloads folder."
 msgstr "There be none in yer Downloads folder."
@@ -4897,6 +4978,10 @@ msgstr "These aren't set up yet. Their files stay where they lie and be only lin
 #: src/ui/windows.rs:691
 msgid "These changes are made to it while it's off:"
 msgstr "These changes are made to it while it's off:"
+
+#: src/ui/consoles.rs:600
+msgid "These consoles ask a lot of the computer, and once more for every player: even with two, large games can be too slow on a fast laptop."
+msgstr "These consoles work the computer like a galley, an' once more fer every player: even with two, large games can be too slow on a fast laptop."
 
 #: src/ui/library.rs:419
 msgid "These games, their pictures and settings, to Pogue on another computer on this network"
@@ -5492,6 +5577,10 @@ msgstr "What the installer installed be still in {prefix}; send it to Davy Jones
 msgid "What your computer is and how your games run, to help decide what to fix next."
 msgstr "What yer computer be and how yer games run, to help decide what to fix next."
 
+#: src/instances.rs:416
+msgid "What {console} games run on has to be updated first: this version can't keep the players' controllers apart."
+msgstr "What {console} games run on has to be updated first: this version can't keep the players' controllers apart."
+
 #: src/consoles.rs:377
 msgid "What {console} games run on is up to date"
 msgstr "What {console} games run on be shipshape and up to date"
@@ -5694,6 +5783,10 @@ msgstr "X (square)"
 #: src/settings.rs:368
 msgid "Xbox"
 msgstr "Xbox"
+
+#: src/ui/consoles.rs:599
+msgid "Xbox 360 and PlayStation 3 games too"
+msgstr "Xbox 360 an' PlayStation 3 games too"
 
 #: src/others.rs:45
 msgid "Xbox 360 game"
@@ -6518,6 +6611,10 @@ msgstr "or"
 msgid "partition {num} isn't described on the disc"
 msgstr "partition {num} isn't described on the disc"
 
+#: src/instances.rs:542
+msgid "player {n}'s game ended by itself: {why}"
+msgstr "player {n}'s game went down by itself: {why}"
+
 #: src/export.rs:614
 msgid "reading {file}: {e}"
 msgstr "readin' {file}: {e}"
@@ -6533,6 +6630,10 @@ msgstr "registerin' {name} in the copy failed (regedit: {s})"
 #: src/net/receive.rs:472
 msgid "saves that would go outside the game's places"
 msgstr "saves that would go outside the game's places"
+
+#: src/instances.rs:433
+msgid "several players with {console} games are turned off in the settings, under Advanced"
+msgstr "a whole crew with {console} games be turned off in the settin's, under Fer old salts"
 
 #: src/ui/sidebar.rs:297
 msgid "shared"
@@ -6730,9 +6831,21 @@ msgstr "the haul were belayed"
 msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
 msgstr "the version aboard be signed by some other captain: uninstall it first (its saves go too)"
 
+#: src/instances.rs:535
+msgid "the windows of the players couldn't be opened"
+msgstr "the windows o' the players couldn't be opened"
+
+#: src/instances.rs:535
+msgid "the windows of the players couldn't be opened: {e}"
+msgstr "the windows o' the players couldn't be opened: {e}"
+
 #: src/playstation.rs:30
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr "the {console}'s own software ain't aboard: open Pogue to rig it up"
+
+#: src/instances.rs:440
+msgid "there aren't enough controllers for {count} players"
+msgstr "there ain't enough controllers fer {count} players"
 
 #: src/playstation.rs:17
 msgid "there is more than one game in it"
@@ -7660,6 +7773,10 @@ msgstr "{title} didn't run"
 msgid "{title} didn't start: {e}."
 msgstr "{title} didn't set sail: {e}."
 
+#: src/ui/consoles.rs:520
+msgid "{title} for several players"
+msgstr "{title} fer a whole crew"
+
 #: src/bundle.rs:929
 msgid "{title} has no folder in the bundle"
 msgstr "{title} has no folder in the bundle"
@@ -7865,6 +7982,26 @@ msgstr "{what} failed: {reason}"
 #: src/ui/windows.rs:1432
 msgid "{z}×"
 msgstr "{z}×"
+
+#: src/instances.rs:49
+msgid "“{address}” isn't a whole address: it has four numbers from 0 to 255, like 192.168.1.20"
+msgstr "“{address}” ain't a whole address: it has four numbers from 0 to 255, like 192.168.1.20"
+
+#: src/instances.rs:50
+msgid "“{address}” isn't an address or a computer's name"
+msgstr "“{address}” ain't an address or a computer's name"
+
+#: src/instances.rs:39
+msgid "“{address}”: only IPv4 addresses (like 192.168.1.20) and names can be used"
+msgstr "“{address}”: only IPv4 addresses (like 192.168.1.20) an' names can be used"
+
+#: src/instances.rs:36
+msgid "“{address}”: put a comma between two computers"
+msgstr "“{address}”: put a comma between two computers"
+
+#: src/instances.rs:43
+msgid "“{address}”: the port after the colon is a number from 1 to 65535"
+msgstr "“{address}”: the port after the colon be a number from 1 to 65535"
 
 #: src/ui/game_menu.rs:102
 #: src/ui/sidebar.rs:161

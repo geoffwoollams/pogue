@@ -2,6 +2,7 @@
 //! is in playstation.rs, what is the same for every console in consoles.rs.
 use crate::consoles::{chosen, Choice, Console, Known, Options, Part, Runner, When, OFF, ON, RUNTIME};
 use crate::playstation::{self as ps, FAST_LOADING, MEMORY_CARDS, RUMBLE, SECOND_CARD, SHOW_FPS};
+use crate::instances::seed;
 use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -70,6 +71,13 @@ impl Runner for PsxPogue {
     }
     fn patches_of(&self, _: &Known) -> Option<Vec<OsString>> {
         None
+    }
+    fn most_instances(&self) -> usize {
+        2
+    }
+    /// Its memory cards are its own.
+    fn share(&self, main: &Path, own: &Path, _: &Known) -> std::io::Result<()> {
+        seed(&main.join("core"), &own.join("core"))
     }
     fn names_folders(&self, k: &Known) -> bool {
         ps::names_folders(k)

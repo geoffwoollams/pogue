@@ -63,6 +63,8 @@ pub enum Dialog {
     /// A .pogue bundle's games, to add: each ticked or not, with the name it gets.
     ImportBundle { path: PathBuf, manifest: crate::bundle::Manifest, rows: Vec<(bool, String)>, launcher: bool },
     /// Removing a game that isn't a UWP app: a Windows game set up here, or a launcher's game.
+    /// A console's game for several players at this computer.
+    Several(super::consoles::Several),
     RemoveOther { app: App, delete_prefix: bool, installed: bool },
     /// Sending games (by id) to another Pogue: with their saves, or only their saves; to which (its fingerprint).
     NetSend { ids: Vec<String>, saves: bool, saves_only: bool, peer: Option<String> },
@@ -100,13 +102,14 @@ pub(super) enum Outcome {
 }
 
 /// The settings window's sections: icon and name.
-pub const SECTIONS: [(&str, &str); 7] = [
+pub const SECTIONS: [(&str, &str); 8] = [
     ("⚙", n!("General")),
     ("👤", n!("Player profile")),
     ("⟳", n!("Updates")),
     ("🔗", n!("Files and links")),
     ("📡", n!("Network")),
     ("🎮", "PlayStation"),
+    ("🔧", n!("Advanced")),
     ("ℹ", n!("About")),
 ];
 
@@ -414,6 +417,7 @@ impl Gui {
             }
             Dialog::AndroidFirst { files, size } => modal(ctx, "androidfirst", 500.0, |ui| self.android_first_dialog(ui, files, *size)),
             Dialog::ConsoleFirst { console, places, size } => modal(ctx, "consolefirst", 480.0, |ui| self.console_first_dialog(ui, *console, places, *size)),
+            Dialog::Several(s) => modal(ctx, "several", 480.0, |ui| self.several_dialog(ui, s)),
             Dialog::Bios { play, looked } => modal(ctx, "bios", 480.0, |ui| self.bios_dialog(ui, play, looked)),
             Dialog::AndroidAllow { needs, files, play } => modal(ctx, "androidallow", 480.0, |ui| self.android_allow_dialog(ui, needs, files, play)),
             Dialog::ConfirmRemoveSelf => modal(ctx, "rmself", 440.0, |ui| {
@@ -911,6 +915,7 @@ impl Gui {
                     3 => self.file_types_settings(ui),
                     4 => self.network_settings(ui),
                     5 => self.playstation_settings(ui),
+                    6 => self.advanced_settings(ui),
                     _ => self.about_settings(ui),
                 }
             }));

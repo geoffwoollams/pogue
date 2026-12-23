@@ -196,6 +196,12 @@ impl Gui {
             if ui.add_enabled(!starting, b).clicked() {
                 self.play(app)
             }
+            if self.offers_several(app) {
+                let b = egui::Button::new(t!("Several players…")).min_size(egui::vec2(w, 28.0));
+                if ui.add_enabled(!starting, b).on_hover_text(t!("Everyone at this computer, each with a console and a part of the screen of their own")).clicked() {
+                    self.ask_several(app);
+                }
+            }
         }
         ui.add_space(8.0);
 

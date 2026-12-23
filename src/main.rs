@@ -8,6 +8,7 @@ mod arch;
 mod appx;
 mod bundle;
 mod consoles;
+mod instances;
 mod deps;
 mod diag;
 mod downloads;

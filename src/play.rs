@@ -31,6 +31,8 @@ pub struct Record {
     pub last_crash: Option<PathBuf>,
     pub last_error: Option<String>,
     pub last_stopped: bool,
+    /// What to tell the player about the last run, which didn't fail: one of several instances ended early.
+    pub last_note: Option<String>,
     /// How long the last run lasted.
     pub last_seconds: u64,
     /// The last run that ended well (closed by itself without an error, or stopped, or played a while), for crash
@@ -404,7 +406,8 @@ pub fn force_stop(key: &str) {
 /// Start a game from the GUI: a detached `--run` process, so it keeps running (and keeps time) if the GUI closes.
 /// Start a game from the library. `fullscreen`: fullscreen whatever its own "Run in a window" says (the library is
 /// fullscreen): its settings file leaves WINE_CORE_WINDOWED unset when UWP_GUI_FULLSCREEN=1 (apps.rs).
-pub fn start(app: &App, fullscreen: bool) -> Result<(), String> {
+/// `several`: for the players chosen for it (instances.rs), with where the library's window is.
+pub fn start(app: &App, fullscreen: bool, several: Option<Option<(i32, i32)>>) -> Result<(), String> {
     // exe_path: Pogue's file may have been replaced (an update, a new build) since it started
     let exe = crate::selfinstall::exe_path().ok_or_else(|| t!("couldn't find Pogue's own program file").to_string())?;
     let mut cmd = Command::new(exe);
@@ -413,6 +416,10 @@ pub fn start(app: &App, fullscreen: bool) -> Result<(), String> {
     } else {
         cmd.env_remove(FULLSCREEN_VAR);
     }
+    match several {
+        Some(at) => cmd.env(crate::instances::SEVERAL_VAR, at.map(|(x, y)| format!("{x},{y}")).unwrap_or_default()),
+        None => cmd.env_remove(crate::instances::SEVERAL_VAR),
+    };
     util::restore_env(&mut cmd)
         .args(["--run", &app.id(), "--from-gui"])
         .stdin(Stdio::null())
@@ -469,6 +476,10 @@ pub fn begin(key: &str, title: &str) -> Result<Session, Outcome> {
     let until = std::time::Instant::now() + SHUTDOWN_WAIT;
     while alive_pid(key).is_some_and(|pid| pid != std::process::id() as i32) && std::time::Instant::now() < until {
         std::thread::sleep(std::time::Duration::from_millis(200));
+    }
+    let mut r = record(key);
+    if r.last_note.take().is_some() {
+        save_record(key, &r);
     }
     let start = util::now();
     let marker = Marker { pid: std::process::id() as i32, start, ..Default::default() };
@@ -566,6 +577,13 @@ impl Session {
         save_record(&self.key, &r);
         self.release();
         Outcome { exit, seconds, stopped, log, crash, error }
+    }
+
+    /// What to tell the player once it has ended, though it didn't fail.
+    pub fn note(&self, what: String) {
+        let mut r = record(&self.key);
+        r.last_note = Some(what);
+        save_record(&self.key, &r);
     }
 
     /// It never started: nothing is counted, only the marker removed.

@@ -22,7 +22,7 @@ tar = "0.4"
 zip = { version = "2", default-features = false, features = ["deflate"] }
 libc = "0.2"
 zbus = { version = "5", default-features = false, features = ["blocking-api", "async-io"] }
-x11rb = "0.13"
+x11rb = { version = "0.13", features = ["randr", "shape"] }
 snow = "0.10"
 spake2 = "0.4.0"
 mdns-sd = "0.23.0"

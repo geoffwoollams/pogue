@@ -49,6 +49,10 @@ msgstr "在 Pogue 中设置的初代 Xbox 和 Xbox 360 游戏"
 msgid "PlayStation, PlayStation 2 and PlayStation 3 games set up in Pogue"
 msgstr "在 Pogue 中设置的 PlayStation、PlayStation 2 和 PlayStation 3 游戏"
 
+#: src/ui/consoles.rs:568
+msgid "Player 1 has your saves. The others have saves of their own, kept for the next time."
+msgstr "玩家 1 使用你的存档。其他玩家有各自的存档，会保留到下次。"
+
 #: src/ps2.rs:24
 msgid "16:9 is for games with a widescreen option of their own: turn it on in the game too."
 msgstr "16:9 适用于自带宽屏选项的游戏：请在游戏中也将其开启。"
@@ -445,6 +449,10 @@ msgstr "正在添加 {title}"
 msgid "Adding {title} ({i} of {n})"
 msgstr "正在添加 {title}（第 {i} 个，共 {n} 个）"
 
+#: src/ui/dialogs.rs:112
+msgid "Advanced"
+msgstr "高级"
+
 #: src/ui/dialogs.rs:1155
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr "wine-pogue 更新后，一次性更新所有游戏的前缀"
@@ -623,6 +631,10 @@ msgstr "方向键"
 #: src/ui/dialogs.rs:270
 msgid "Arrows or a controller to move, Enter or A to choose, Escape or B to close."
 msgstr "用方向键或控制器移动，按 Enter 或 A 选择，按 Esc 或 B 关闭。"
+
+#: src/ui/consoles.rs:597
+msgid "As evenly as possible. Turned off, they all share one screen: the one Pogue is on, or the main one where the desktop doesn't tell Pogue which that is."
+msgstr "尽可能平均分配。关闭后，所有人共用一个屏幕：Pogue 所在的屏幕；如果桌面不告诉 Pogue 是哪一个，则为主屏幕。"
 
 #: src/guestos.rs:163
 msgid "As fast as this computer"
@@ -1078,6 +1090,10 @@ msgstr "关闭设置"
 msgid "Closing a game"
 msgstr "关闭游戏"
 
+#: src/ui/consoles.rs:602
+msgid "Computers that aren't found"
+msgstr "找不到的电脑"
+
 #: src/manifest.rs:153
 msgid "Connect to and accept connections from your home or work network"
 msgstr "连接到家庭或工作网络，并接受来自该网络的连接"
@@ -1089,6 +1105,10 @@ msgstr "正在连接 {name}"
 #: src/net/send.rs:484
 msgid "Connecting to {name} again"
 msgstr "正在重新连接 {name}"
+
+#: src/ui/consoles.rs:603
+msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
+msgstr "主机游戏会自动找到你的网络和大多数 VPN 中的其他电脑。如果有电脑找不到，请在此输入它的地址或名称。"
 
 #: src/ui/android.rs:190
 msgid "Continue"
@@ -1450,6 +1470,22 @@ msgstr "库中的所有游戏"
 #: src/ui/mod.rs:1434
 msgid "Every version is ready to play"
 msgstr "所有版本均可游玩"
+
+#: src/ui/sidebar.rs:201
+msgid "Everyone at this computer, each with a console and a part of the screen of their own"
+msgstr "大家在这台电脑上一起玩，每人有自己的主机和自己的一块屏幕"
+
+#: src/ui/consoles.rs:524
+msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own LAN menu, so the game needs to have one."
+msgstr "每人有自己的主机和自己的一块屏幕。然后你们在游戏自带的局域网菜单中会合，因此游戏必须有这个菜单。"
+
+#: src/ui/consoles.rs:522
+msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own System Link menu, so the game needs to have one."
+msgstr "每人有自己的主机和自己的一块屏幕。然后你们在游戏自带的 System Link 菜单中会合，因此游戏必须有这个菜单。"
+
+#: src/ui/consoles.rs:523
+msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own link cable menu, so the game needs to have one."
+msgstr "每人有自己的主机和自己的一块屏幕。然后你们在游戏自带的联机线菜单中会合，因此游戏必须有这个菜单。"
 
 #: src/ui/sidebar.rs:543
 msgid "Everything for this game in one menu (Space, or X on a controller)"
@@ -2230,6 +2266,10 @@ msgstr "全部保持不变"
 msgid "Keyboard"
 msgstr "键盘"
 
+#: src/ui/consoles.rs:536
+msgid "Keyboard and mouse"
+msgstr "键盘和鼠标"
+
 #: src/knownapps_schema.rs:195
 msgid "Keypad *"
 msgstr "小键盘 *"
@@ -2433,6 +2473,10 @@ msgstr "正在查找 Steam、Lutris、Heroic 和 Bottles 游戏…"
 #: src/ps2.rs:112
 msgid "Looking for a PlayStation 2 BIOS"
 msgstr "正在查找 PlayStation 2 的 BIOS"
+
+#: src/ui/consoles.rs:564
+msgid "Looking for controllers…"
+msgstr "正在查找手柄…"
 
 #: src/ui/mod.rs:2143
 msgid "Looking for games on this PC"
@@ -2771,6 +2815,10 @@ msgstr "无法访问这台电脑以外的任何地方：无互联网，无局域
 #: src/ui/game_menu.rs:21
 msgid "Nothing beyond this computer is reachable: no internet, no LAN games"
 msgstr "无法访问这台电脑以外的任何地方：无互联网，无局域网游戏"
+
+#: src/ui/consoles.rs:543
+msgid "Nothing left"
+msgstr "没有可用的了"
 
 #: src/runtime.rs:654
 msgid "Nothing to remove"
@@ -3372,6 +3420,10 @@ msgstr "为其他应用提供网页登录"
 #: src/settings.rs:173
 msgid "Purchases in games and add-ons"
 msgstr "游戏内购买和附加内容"
+
+#: src/ui/consoles.rs:611
+msgid "Put commas between several. It counts for the games of every console, from their next start."
+msgstr "多台电脑之间用逗号分隔。此设置适用于所有主机的游戏，从下次启动起生效。"
 
 #: src/ui/dialogs.rs:288
 msgid "Put inside the package, in its redist folder, where wine-pogue takes them from on install: it then sets the game up with no downloads. Windows ignores the folder."
@@ -4082,6 +4134,15 @@ msgstr "安装程序会逐张索要安装盘：它们都已在 A: 驱动器中�
 msgid "Setup runs by itself, without questions, then Windows starts as it will each time."
 msgstr "安装程序会自动运行，不提任何问题，之后 Windows 每次都会这样启动。"
 
+#: src/ui/consoles.rs:595
+msgid "Several players at this computer"
+msgstr "在这台电脑上多人游戏"
+
+#: src/ui/game_menu.rs:122
+#: src/ui/sidebar.rs:200
+msgid "Several players…"
+msgstr "多人游戏…"
+
 #: src/manifest.rs:274
 msgid "Share a folder with its publisher's other apps"
 msgstr "与发布者的其他应用共享文件夹"
@@ -4350,6 +4411,10 @@ msgstr "声卡："
 msgid "Space"
 msgstr "空格键"
 
+#: src/ui/consoles.rs:596
+msgid "Spread the players over all screens"
+msgstr "将玩家分配到所有屏幕"
+
 #: src/guestos.rs:177
 msgid "Standard VGA"
 msgstr "标准 VGA"
@@ -4398,6 +4463,10 @@ msgstr "以窗口而非全屏方式启动。全屏时，将鼠标移到屏幕顶
 #: src/ui/windows.rs:1246
 msgid "Start the game in a window instead of full screen (Alt+Enter switches while playing)"
 msgstr "在窗口中而非全屏启动游戏（游戏时按 Alt+Enter 切换）"
+
+#: src/instances.rs:419
+msgid "Start this game with Play once first, until its picture is there: it is made ready for this computer, which would take several times as long for several players."
+msgstr "请先用“开始游戏”启动一次这个游戏，直到画面出现：游戏会针对这台电脑做好准备，如果多人一起启动，这会花上数倍的时间。"
 
 #: src/manifest.rs:248
 msgid "Start when you sign in"
@@ -4755,6 +4824,10 @@ msgstr "印在 CD 包装盒或证书上的密钥。留空则由安装程序询�
 msgid "The link names a game Pogue doesn't have (any more). Open Pogue to see your games."
 msgstr "该链接指向的游戏 Pogue 中没有（或已不再有）。打开 Pogue 查看你的游戏。"
 
+#: src/ui/consoles.rs:608
+msgid "The list isn't used until this is right."
+msgstr "改正之前不会使用此列表。"
+
 #: src/ui/activity.rs:67
 msgid "The new version starts as soon as the other updates finish."
 msgstr "其他更新完成后，新版本就会启动。"
@@ -4831,6 +4904,14 @@ msgid "There are patches for version {versions} of this game."
 msgid_plural "There are patches for versions {versions} of this game."
 msgstr[0] "有适用于此游戏 {versions} 版本的补丁。"
 
+#: src/ui/consoles.rs:566
+msgid "There aren't enough controllers: plug in another one, or choose fewer players."
+msgstr "手柄不够：请再连接一个，或减少玩家人数。"
+
+#: src/ui/consoles.rs:566
+msgid "There aren't enough controllers: plug one in."
+msgstr "手柄不够：请连接一个。"
+
 #: src/ui/consoles.rs:397
 msgid "There is none in your Downloads folder."
 msgstr "“下载”文件夹中没有找到。"
@@ -4879,6 +4960,10 @@ msgstr "这些尚未设置。它们的文件保留在原处，只会被链接。
 #: src/ui/windows.rs:691
 msgid "These changes are made to it while it's off:"
 msgstr "在它关机时会做出以下更改："
+
+#: src/ui/consoles.rs:600
+msgid "These consoles ask a lot of the computer, and once more for every player: even with two, large games can be too slow on a fast laptop."
+msgstr "这些主机对电脑要求很高，而且每多一名玩家就多一份负担：即使只有两人，大型游戏在高性能笔记本电脑上也可能太慢。"
 
 #: src/ui/library.rs:419
 msgid "These games, their pictures and settings, to Pogue on another computer on this network"
@@ -5474,6 +5559,10 @@ msgstr "安装程序安装的内容仍在 {prefix} 中；如果不需要可以�
 msgid "What your computer is and how your games run, to help decide what to fix next."
 msgstr "你的电脑配置和游戏运行情况，帮助决定下一步修复什么。"
 
+#: src/instances.rs:416
+msgid "What {console} games run on has to be updated first: this version can't keep the players' controllers apart."
+msgstr "需要先更新 {console} 游戏的运行环境：这个版本无法区分各玩家的手柄。"
+
 #: src/consoles.rs:377
 msgid "What {console} games run on is up to date"
 msgstr "{console} 游戏的运行环境已是最新"
@@ -5676,6 +5765,10 @@ msgstr "X（方块）"
 #: src/settings.rs:368
 msgid "Xbox"
 msgstr "Xbox"
+
+#: src/ui/consoles.rs:599
+msgid "Xbox 360 and PlayStation 3 games too"
+msgstr "也包括 Xbox 360 和 PlayStation 3 游戏"
 
 #: src/others.rs:45
 msgid "Xbox 360 game"
@@ -6497,6 +6590,10 @@ msgstr "或"
 msgid "partition {num} isn't described on the disc"
 msgstr "光盘上没有描述分区 {num}"
 
+#: src/instances.rs:542
+msgid "player {n}'s game ended by itself: {why}"
+msgstr "玩家 {n} 的游戏自行结束了：{why}"
+
 #: src/export.rs:614
 msgid "reading {file}: {e}"
 msgstr "读取 {file} 时出错：{e}"
@@ -6512,6 +6609,10 @@ msgstr "在副本中注册 {name} 失败（regedit：{s}）"
 #: src/net/receive.rs:472
 msgid "saves that would go outside the game's places"
 msgstr "会放到游戏位置之外的存档"
+
+#: src/instances.rs:433
+msgid "several players with {console} games are turned off in the settings, under Advanced"
+msgstr "{console} 游戏的多人游戏已在设置的“高级”中关闭"
 
 #: src/ui/sidebar.rs:297
 msgid "shared"
@@ -6709,9 +6810,21 @@ msgstr "传输已被取消"
 msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
 msgstr "已安装的版本由其他人签名：请先将其卸载（存档也会一并删除）"
 
+#: src/instances.rs:535
+msgid "the windows of the players couldn't be opened"
+msgstr "无法打开各玩家的窗口"
+
+#: src/instances.rs:535
+msgid "the windows of the players couldn't be opened: {e}"
+msgstr "无法打开各玩家的窗口：{e}"
+
 #: src/playstation.rs:30
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr "未安装 {console} 的系统软件：请打开 Pogue 进行设置"
+
+#: src/instances.rs:440
+msgid "there aren't enough controllers for {count} players"
+msgstr "手柄不够 {count} 名玩家使用"
 
 #: src/playstation.rs:17
 msgid "there is more than one game in it"
@@ -7625,6 +7738,10 @@ msgstr "{title} 未能运行"
 msgid "{title} didn't start: {e}."
 msgstr "{title} 未能启动：{e}。"
 
+#: src/ui/consoles.rs:520
+msgid "{title} for several players"
+msgstr "多人游戏：{title}"
+
 #: src/bundle.rs:929
 msgid "{title} has no folder in the bundle"
 msgstr "包中没有 {title} 的文件夹"
@@ -7828,6 +7945,26 @@ msgstr "{what} 失败：{reason}"
 #: src/ui/windows.rs:1432
 msgid "{z}×"
 msgstr "{z}×"
+
+#: src/instances.rs:49
+msgid "“{address}” isn't a whole address: it has four numbers from 0 to 255, like 192.168.1.20"
+msgstr "“{address}”不是完整的地址：地址由四个 0 到 255 的数字组成，例如 192.168.1.20"
+
+#: src/instances.rs:50
+msgid "“{address}” isn't an address or a computer's name"
+msgstr "“{address}”不是地址，也不是电脑名称"
+
+#: src/instances.rs:39
+msgid "“{address}”: only IPv4 addresses (like 192.168.1.20) and names can be used"
+msgstr "“{address}”：只能使用 IPv4 地址（例如 192.168.1.20）和名称"
+
+#: src/instances.rs:36
+msgid "“{address}”: put a comma between two computers"
+msgstr "“{address}”：请在两台电脑之间加逗号"
+
+#: src/instances.rs:43
+msgid "“{address}”: the port after the colon is a number from 1 to 65535"
+msgstr "“{address}”：冒号后的端口是 1 到 65535 之间的数字"
 
 #: src/ui/game_menu.rs:102
 #: src/ui/sidebar.rs:161

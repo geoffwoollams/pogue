@@ -11,6 +11,7 @@ use crate::jobs::{Ctx, UiEvent};
 use crate::paths;
 use crate::playstation::{self as ps, FAST_LOADING, MEMORY_CARDS, RUMBLE, SECOND_CARD, SHOW_FPS};
 use serde::{Deserialize, Serialize};
+use crate::instances::{link, seed};
 use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -88,6 +89,11 @@ impl Runner for Ps2Pogue {
     }
     fn strict_patches(&self) -> bool {
         true
+    }
+    /// Its memory cards and its settings are its own. The BIOS is given to each (`start_with`).
+    fn share(&self, main: &Path, own: &Path, _: &Known) -> std::io::Result<()> {
+        link(&main.join("patches"), &own.join("patches"))?;
+        seed(&main.join("core"), &own.join("core"))
     }
     fn names_folders(&self, k: &Known) -> bool {
         ps::names_folders(k)

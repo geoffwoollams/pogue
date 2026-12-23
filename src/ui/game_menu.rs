@@ -119,6 +119,9 @@ impl Gui {
             } else if item(ui, !self.starting.contains_key(&a.play_key()), t!("▶  Play")) {
                 self.play(a);
                 return true;
+            } else if self.offers_several(a) && item(ui, !self.starting.contains_key(&a.play_key()), t!("Several players…")) {
+                self.ask_several(a);
+                return true;
             }
         }
 

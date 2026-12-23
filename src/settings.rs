@@ -132,6 +132,13 @@ pub struct Settings {
     pub playstation_saves_power: bool,
     /// The PlayStation 3: circle confirms, as on Japanese consoles.
     pub playstation_circle: bool,
+    /// Several instances of a console's game at one computer are spread evenly over its screens. Off: all of them share
+    /// the screen Pogue is on.
+    pub spread_instances: bool,
+    /// Xbox 360 and PlayStation 3 games can be started for several players too.
+    pub heavy_instances: bool,
+    /// Computers the consoles' games look for besides those they find by themselves, as the player typed them.
+    pub lan_peers: String,
     /// Parental controls: the Xbox Live privileges switched off (Privilege keys), taken away in every game.
     pub denied: Vec<String>,
     /// Update to pre-releases of wine-pogue and Pogue too.
@@ -281,6 +288,9 @@ impl Default for Settings {
             mc_skin_model: Default::default(),
             playstation_saves_power: false,
             playstation_circle: false,
+            spread_instances: true,
+            heavy_instances: false,
+            lan_peers: String::new(),
             denied: Vec::new(),
             prereleases: false,
             location: None,

@@ -49,6 +49,10 @@ msgstr "Ngā kēmu Xbox taketake me ngā kēmu Xbox 360 kua whakaritea ki Pogue"
 msgid "PlayStation, PlayStation 2 and PlayStation 3 games set up in Pogue"
 msgstr "Ngā kēmu PlayStation, PlayStation 2 me PlayStation 3 kua whakaritea ki Pogue"
 
+#: src/ui/consoles.rs:568
+msgid "Player 1 has your saves. The others have saves of their own, kept for the next time."
+msgstr "Kei te kaitākaro 1 āu tiakinga. He tiakinga anō ā ērā atu, ka puritia mō te wā e whai ake nei."
+
 #: src/ps2.rs:24
 msgid "16:9 is for games with a widescreen option of their own: turn it on in the game too."
 msgstr "Mō ngā kēmu he kōwhiringa mata whānui ō rātou te 16:9: whakakāngia hoki i roto i te kēmu."
@@ -450,6 +454,10 @@ msgstr "E tāpiri ana i a {title}"
 msgid "Adding {title} ({i} of {n})"
 msgstr "E tāpiri ana i a {title} ({i} o {n})"
 
+#: src/ui/dialogs.rs:112
+msgid "Advanced"
+msgstr "Ara atu anō"
+
 #: src/ui/dialogs.rs:1155
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr "Ina whakahoungia a wine-pogue, whakahoungia ngā kuhimua o ngā kēmu katoa i te wā kotahi"
@@ -629,6 +637,10 @@ msgstr "Pātuhi pere"
 #: src/ui/dialogs.rs:270
 msgid "Arrows or a controller to move, Enter or A to choose, Escape or B to close."
 msgstr "Ko ngā pātuhi pere, ko te pūmana kēmu rānei hei neke, ko Enter, ko A rānei hei kōwhiri, ko Escape, ko B rānei hei kati."
+
+#: src/ui/consoles.rs:597
+msgid "As evenly as possible. Turned off, they all share one screen: the one Pogue is on, or the main one where the desktop doesn't tell Pogue which that is."
+msgstr "Kia ōrite te tohatoha ki tērā ka taea. Ki te whakawetoa, ka noho tahi rātou katoa ki te mata kotahi: ko te mata kei reira a Pogue, ko te mata matua rānei mēnā kāore te papamahi e whakamōhio ana i a Pogue ko tēhea tērā."
 
 #: src/guestos.rs:163
 msgid "As fast as this computer"
@@ -1084,6 +1096,10 @@ msgstr "Katia ngā tautuhinga"
 msgid "Closing a game"
 msgstr "Te kati i tētahi kēmu"
 
+#: src/ui/consoles.rs:602
+msgid "Computers that aren't found"
+msgstr "Ngā rorohiko kāore e kitea ana"
+
 #: src/manifest.rs:153
 msgid "Connect to and accept connections from your home or work network"
 msgstr "Te tūhono atu ki tō whatunga kāinga, whatunga mahi rānei, me te whakaae ki ngā tūhononga mai i reira"
@@ -1095,6 +1111,10 @@ msgstr "E tūhono ana ki a {name}"
 #: src/net/send.rs:484
 msgid "Connecting to {name} again"
 msgstr "E tūhono anō ana ki a {name}"
+
+#: src/ui/consoles.rs:603
+msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
+msgstr "Ka kitea aunoatia e ngā kēmu pūrere kēmu ētahi atu rorohiko i tō whatunga, i te nuinga hoki o ngā VPN. Ki te kore tētahi e kitea, tāurua tōna wāhitau, tōna ingoa rānei ki konei."
 
 #: src/ui/android.rs:190
 msgid "Continue"
@@ -1456,6 +1476,22 @@ msgstr "Ngā kēmu katoa o te puna"
 #: src/ui/mod.rs:1434
 msgid "Every version is ready to play"
 msgstr "Kua rite ngā putanga katoa ki te tākaro"
+
+#: src/ui/sidebar.rs:201
+msgid "Everyone at this computer, each with a console and a part of the screen of their own"
+msgstr "Te katoa kei tēnei rorohiko: he pūrere kēmu, he wāhanga hoki o te mata mā tēnā, mā tēnā"
+
+#: src/ui/consoles.rs:524
+msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own LAN menu, so the game needs to have one."
+msgstr "Ka whiwhi tēnā me tēnā i tōna ake pūrere kēmu me tōna ake wāhanga o te mata. Kātahi koutou ka tūtaki i te tahua whatunga ā-rohe (LAN) o te kēmu, nā reira me whai tahua pērā te kēmu."
+
+#: src/ui/consoles.rs:522
+msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own System Link menu, so the game needs to have one."
+msgstr "Ka whiwhi tēnā me tēnā i tōna ake pūrere kēmu me tōna ake wāhanga o te mata. Kātahi koutou ka tūtaki i te tahua System Link o te kēmu, nā reira me whai tahua pērā te kēmu."
+
+#: src/ui/consoles.rs:523
+msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own link cable menu, so the game needs to have one."
+msgstr "Ka whiwhi tēnā me tēnā i tōna ake pūrere kēmu me tōna ake wāhanga o te mata. Kātahi koutou ka tūtaki i te tahua taura hono o te kēmu, nā reira me whai tahua pērā te kēmu."
 
 #: src/ui/sidebar.rs:543
 msgid "Everything for this game in one menu (Space, or X on a controller)"
@@ -2238,6 +2274,10 @@ msgstr "Waiho katoa kia pērā tonu"
 msgid "Keyboard"
 msgstr "Papapātuhi"
 
+#: src/ui/consoles.rs:536
+msgid "Keyboard and mouse"
+msgstr "Papapātuhi me te kiore"
+
 #: src/knownapps_schema.rs:195
 msgid "Keypad *"
 msgstr "Papa nama *"
@@ -2441,6 +2481,10 @@ msgstr "E rapu ana i ngā kēmu Steam, Lutris, Heroic, Bottles hoki…"
 #: src/ps2.rs:112
 msgid "Looking for a PlayStation 2 BIOS"
 msgstr "E rapu ana i tētahi BIOS PlayStation 2"
+
+#: src/ui/consoles.rs:564
+msgid "Looking for controllers…"
+msgstr "E rapu ana i ngā pūmana kēmu…"
 
 #: src/ui/mod.rs:2143
 msgid "Looking for games on this PC"
@@ -2781,6 +2825,10 @@ msgstr "Kāore e taea te toro ki tua atu i te rorohiko: kāore he ipurangi, kāo
 #: src/ui/game_menu.rs:21
 msgid "Nothing beyond this computer is reachable: no internet, no LAN games"
 msgstr "Kāore e taea te toro ki tua atu i tēnei rorohiko: kāore he ipurangi, kāore he kēmu ā-whatunga ā-rohe"
+
+#: src/ui/consoles.rs:543
+msgid "Nothing left"
+msgstr "Kua kore he toenga"
 
 #: src/runtime.rs:654
 msgid "Nothing to remove"
@@ -3382,6 +3430,10 @@ msgstr "Te tuku takiuru tukutuku ki ētahi atu taupānga"
 #: src/settings.rs:173
 msgid "Purchases in games and add-ons"
 msgstr "Ngā hokonga i roto i ngā kēmu me ngā tāpiringa"
+
+#: src/ui/consoles.rs:611
+msgid "Put commas between several. It counts for the games of every console, from their next start."
+msgstr "Mēnā he maha, wehea ki te piko. Ka whai mana tēnei ki ngā kēmu o ngā pūrere kēmu katoa, mai i te tīmatanga e whai ake nei o ia kēmu."
 
 #: src/ui/dialogs.rs:288
 msgid "Put inside the package, in its redist folder, where wine-pogue takes them from on install: it then sets the game up with no downloads. Windows ignores the folder."
@@ -4096,6 +4148,15 @@ msgstr "Ka tono a Setup i ōna kōpae tāuta, tētahi i muri i tētahi: kua kuhu
 msgid "Setup runs by itself, without questions, then Windows starts as it will each time."
 msgstr "Ka whakahaere aunoa a Setup, me te kore pātai, kātahi ka tīmata a Windows, ā, pērā tonu tōna tīmata i ia wā ā muri atu."
 
+#: src/ui/consoles.rs:595
+msgid "Several players at this computer"
+msgstr "Ngā kaitākaro maha i tēnei rorohiko"
+
+#: src/ui/game_menu.rs:122
+#: src/ui/sidebar.rs:200
+msgid "Several players…"
+msgstr "Ngā kaitākaro maha…"
+
 #: src/manifest.rs:274
 msgid "Share a folder with its publisher's other apps"
 msgstr "Te tiri i tētahi kōpaki ki ētahi atu taupānga a tōna kaiwhakaputa"
@@ -4364,6 +4425,10 @@ msgstr "Kāri oro:"
 msgid "Space"
 msgstr "Mokowā"
 
+#: src/ui/consoles.rs:596
+msgid "Spread the players over all screens"
+msgstr "Tohaina ngā kaitākaro ki ngā mata katoa"
+
 #: src/guestos.rs:177
 msgid "Standard VGA"
 msgstr "VGA paerewa"
@@ -4412,6 +4477,10 @@ msgstr "Ka tīmata ki tētahi matapihi, kaua ki te mata katoa. I te mata katoa, 
 #: src/ui/windows.rs:1246
 msgid "Start the game in a window instead of full screen (Alt+Enter switches while playing)"
 msgstr "Whakarewahia te kēmu ki tētahi matapihi, kaua ki te mata katoa (mā Alt+Enter e huri i te wā e tākaro ana)"
+
+#: src/instances.rs:419
+msgid "Start this game with Play once first, until its picture is there: it is made ready for this computer, which would take several times as long for several players."
+msgstr "Me mātua whakarewa kia kotahi te wā i tēnei kēmu mā \"Tākaro\", kia puta rā anō tōna whakaahua: ka whakaritea te kēmu mō tēnei rorohiko, ā, ka roa noa atu tērā mahi mō ngā kaitākaro maha."
 
 #: src/manifest.rs:248
 msgid "Start when you sign in"
@@ -4772,6 +4841,10 @@ msgstr "Te kī kei te pouaka o tōna CD, kei tōna tiwhikete rānei. Ki te waiho
 msgid "The link names a game Pogue doesn't have (any more). Open Pogue to see your games."
 msgstr "E whakahua ana te hononga i tētahi kēmu kāore i a Pogue (kua kore rānei). Huakina a Pogue kia kite ai koe i āu kēmu."
 
+#: src/ui/consoles.rs:608
+msgid "The list isn't used until this is right."
+msgstr "Kāore te rārangi e whakamahia kia tika rā anō tēnei."
+
 #: src/ui/activity.rs:67
 msgid "The new version starts as soon as the other updates finish."
 msgstr "Ka tīmata te putanga hou ina oti ērā atu whakahoutanga."
@@ -4849,6 +4922,14 @@ msgid_plural "There are patches for versions {versions} of this game."
 msgstr[0] "E wātea ana ētahi whakarerekētanga (patches) mō te putanga {versions} o tēnei kēmu."
 msgstr[1] "E wātea ana ētahi whakarerekētanga (patches) mō ngā putanga {versions} o tēnei kēmu."
 
+#: src/ui/consoles.rs:566
+msgid "There aren't enough controllers: plug in another one, or choose fewer players."
+msgstr "Kāore i te rawaka ngā pūmana kēmu: honoa mai tētahi atu, kōwhiria rānei kia iti iho ngā kaitākaro."
+
+#: src/ui/consoles.rs:566
+msgid "There aren't enough controllers: plug one in."
+msgstr "Kāore i te rawaka ngā pūmana kēmu: honoa mai tētahi."
+
 #: src/ui/consoles.rs:397
 msgid "There is none in your Downloads folder."
 msgstr "Kāore he BIOS i tō kōpaki Tikiakenga."
@@ -4897,6 +4978,10 @@ msgstr "Kāore anō kia whakaritea ēnei. Ka noho tonu ō rātou kōnae ki tō r
 #: src/ui/windows.rs:691
 msgid "These changes are made to it while it's off:"
 msgstr "Ka mahia ēnei huringa ki a ia i a ia e weto ana:"
+
+#: src/ui/consoles.rs:600
+msgid "These consoles ask a lot of the computer, and once more for every player: even with two, large games can be too slow on a fast laptop."
+msgstr "He nui te mahi a te rorohiko mō ēnei pūrere kēmu, ā, ka tāpirihia anō taua mahi mō ia kaitākaro: ahakoa tokorua noa iho, tērā pea ka pōturi rawa ngā kēmu nui i tētahi rorohiko pōnaho tere."
 
 #: src/ui/library.rs:419
 msgid "These games, their pictures and settings, to Pogue on another computer on this network"
@@ -5492,6 +5577,10 @@ msgstr "Kei te kuhimua {prefix} tonu ngā mea i tāutahia e te kaitāuta; mukua 
 msgid "What your computer is and how your games run, to help decide what to fix next."
 msgstr "Te momo o tō rorohiko me te āhua o te whakahaere o āu kēmu, hei āwhina ki te whakatau he aha hei whakatika ā muri ake."
 
+#: src/instances.rs:416
+msgid "What {console} games run on has to be updated first: this version can't keep the players' controllers apart."
+msgstr "Me mātua whakahou te pūnaha o ngā kēmu {console}: kāore e taea e tēnei putanga te wehewehe i ngā pūmana kēmu a ngā kaitākaro."
+
 #: src/consoles.rs:377
 msgid "What {console} games run on is up to date"
 msgstr "Kei te hou tonu te pūnaha o ngā kēmu {console}"
@@ -5694,6 +5783,10 @@ msgstr "X (tapawhā)"
 #: src/settings.rs:368
 msgid "Xbox"
 msgstr "Xbox"
+
+#: src/ui/consoles.rs:599
+msgid "Xbox 360 and PlayStation 3 games too"
+msgstr "Me ngā kēmu Xbox 360 me PlayStation 3 hoki"
 
 #: src/others.rs:45
 msgid "Xbox 360 game"
@@ -6518,6 +6611,10 @@ msgstr "rānei"
 msgid "partition {num} isn't described on the disc"
 msgstr "kāore te pātaki {num} i whakaahuatia ki te kōpae"
 
+#: src/instances.rs:542
+msgid "player {n}'s game ended by itself: {why}"
+msgstr "i mutu noa te kēmu a te kaitākaro {n}: {why}"
+
 #: src/export.rs:614
 msgid "reading {file}: {e}"
 msgstr "e pānui ana i te kōnae {file}: {e}"
@@ -6533,6 +6630,10 @@ msgstr "kāore i tutuki te rēhita i a {name} i te tārua (regedit: {s})"
 #: src/net/receive.rs:472
 msgid "saves that would go outside the game's places"
 msgstr "he tiakinga ka puta ki waho i ngā wāhi o te kēmu"
+
+#: src/instances.rs:433
+msgid "several players with {console} games are turned off in the settings, under Advanced"
+msgstr "kua whakawetoa te tākaro a ngā kaitākaro maha i ngā kēmu {console}, i ngā tautuhinga, i raro i \"Ara atu anō\""
 
 #: src/ui/sidebar.rs:297
 msgid "shared"
@@ -6730,9 +6831,21 @@ msgstr "kua whakakorea te whakawhitinga"
 msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
 msgstr "nā tētahi atu te haina o te putanga kua tāutahia: wetetāutahia i te tuatahi (ka mukua hoki ōna tiakinga)"
 
+#: src/instances.rs:535
+msgid "the windows of the players couldn't be opened"
+msgstr "kāore i taea ngā matapihi o ngā kaitākaro te huaki"
+
+#: src/instances.rs:535
+msgid "the windows of the players couldn't be opened: {e}"
+msgstr "kāore i taea ngā matapihi o ngā kaitākaro te huaki: {e}"
+
 #: src/playstation.rs:30
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr "kāore anō kia tāutahia te pūmanawa ake o te {console}: huakina a Pogue hei whakarite"
+
+#: src/instances.rs:440
+msgid "there aren't enough controllers for {count} players"
+msgstr "kāore i te rawaka ngā pūmana kēmu mō ngā kaitākaro e {count}"
 
 #: src/playstation.rs:17
 msgid "there is more than one game in it"
@@ -7660,6 +7773,10 @@ msgstr "Kāore a {title} i whakahaerehia"
 msgid "{title} didn't start: {e}."
 msgstr "Kāore a {title} i tīmata: {e}."
 
+#: src/ui/consoles.rs:520
+msgid "{title} for several players"
+msgstr "{title} mā ngā kaitākaro maha"
+
 #: src/bundle.rs:929
 msgid "{title} has no folder in the bundle"
 msgstr "kāore he kōpaki o {title} i te paihere"
@@ -7865,6 +7982,26 @@ msgstr "kāore i tutuki a {what}: {reason}"
 #: src/ui/windows.rs:1432
 msgid "{z}×"
 msgstr "{z}×"
+
+#: src/instances.rs:49
+msgid "“{address}” isn't a whole address: it has four numbers from 0 to 255, like 192.168.1.20"
+msgstr "ehara a “{address}” i te wāhitau katoa: e whā ngā tau, mai i te 0 ki te 255, pērā i te 192.168.1.20"
+
+#: src/instances.rs:50
+msgid "“{address}” isn't an address or a computer's name"
+msgstr "ehara a “{address}” i te wāhitau, i te ingoa rorohiko rānei"
+
+#: src/instances.rs:39
+msgid "“{address}”: only IPv4 addresses (like 192.168.1.20) and names can be used"
+msgstr "“{address}”: ko ngā wāhitau IPv4 anake (pērā i te 192.168.1.20) me ngā ingoa ka taea te whakamahi"
+
+#: src/instances.rs:36
+msgid "“{address}”: put a comma between two computers"
+msgstr "“{address}”: whakanohoia he piko ki waenga i ngā rorohiko e rua"
+
+#: src/instances.rs:43
+msgid "“{address}”: the port after the colon is a number from 1 to 65535"
+msgstr "“{address}”: ko te tauranga i muri i te kopirua he tau mai i te 1 ki te 65535"
 
 #: src/ui/game_menu.rs:102
 #: src/ui/sidebar.rs:161

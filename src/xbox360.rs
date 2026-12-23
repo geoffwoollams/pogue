@@ -4,6 +4,7 @@
 //! `downloads_xenia.txt` in xenia-pogue's repository lists the program and `patches`: the game patches xenia's community
 //! keeps (a higher frame rate, no motion blur ...), from their own repository.
 use crate::consoles::{last_line, title_key, Console, Known, Options, Part, Runner, RUNTIME};
+use crate::instances::{link, seed};
 use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -80,6 +81,15 @@ impl Runner for XeniaPogue {
 
     fn patches_of(&self, k: &Known) -> Option<Vec<OsString>> {
         (!k.hash.is_empty()).then(|| vec![k.title_id.clone().into(), k.hash.clone().into()])
+    }
+
+    fn is_heavy(&self) -> bool {
+        true
+    }
+    /// Its players and their saves are its own.
+    fn share(&self, main: &Path, own: &Path, _: &Known) -> std::io::Result<()> {
+        link(&main.join("patches"), &own.join("patches"))?;
+        seed(&main.join("cache_host"), &own.join("cache_host"))
     }
 
     /// A folder for each player, with one for each game in it.

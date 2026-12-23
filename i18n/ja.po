@@ -49,6 +49,10 @@ msgstr "Pogue でセットアップした初代 Xbox と Xbox 360 のゲーム"
 msgid "PlayStation, PlayStation 2 and PlayStation 3 games set up in Pogue"
 msgstr "Pogue でセットアップした PlayStation、PlayStation 2、PlayStation 3 のゲーム"
 
+#: src/ui/consoles.rs:568
+msgid "Player 1 has your saves. The others have saves of their own, kept for the next time."
+msgstr "プレイヤー1はあなたのセーブデータを使います。他のプレイヤーにはそれぞれのセーブデータがあり、次回も残ります。"
+
 #: src/ps2.rs:24
 msgid "16:9 is for games with a widescreen option of their own: turn it on in the game too."
 msgstr "ゲーム側にワイド画面の設定がある場合は 16:9 を選び、ゲーム内でもオンにしてください。"
@@ -445,6 +449,10 @@ msgstr "{title} を追加しています"
 msgid "Adding {title} ({i} of {n})"
 msgstr "{title} を追加しています（{n} 本中 {i} 本目）"
 
+#: src/ui/dialogs.rs:112
+msgid "Advanced"
+msgstr "詳細設定"
+
 #: src/ui/dialogs.rs:1155
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr "wine-pogue の更新後、すべてのゲームのプレフィックスをまとめて更新する"
@@ -623,6 +631,10 @@ msgstr "矢印キー"
 #: src/ui/dialogs.rs:270
 msgid "Arrows or a controller to move, Enter or A to choose, Escape or B to close."
 msgstr "矢印キーかコントローラーで移動、Enter か A で決定、Esc か B で閉じます。"
+
+#: src/ui/consoles.rs:597
+msgid "As evenly as possible. Turned off, they all share one screen: the one Pogue is on, or the main one where the desktop doesn't tell Pogue which that is."
+msgstr "できるだけ均等に分けます。オフにすると、全員で1つの画面を分け合います。Pogue がある画面か、デスクトップが Pogue にそれを知らせない場合はメインの画面です。"
 
 #: src/guestos.rs:163
 msgid "As fast as this computer"
@@ -1078,6 +1090,10 @@ msgstr "設定を閉じる"
 msgid "Closing a game"
 msgstr "ゲームを閉じる"
 
+#: src/ui/consoles.rs:602
+msgid "Computers that aren't found"
+msgstr "見つからないコンピューター"
+
 #: src/manifest.rs:153
 msgid "Connect to and accept connections from your home or work network"
 msgstr "自宅や職場のネットワークに接続し、接続を受け付ける"
@@ -1089,6 +1105,10 @@ msgstr "{name} に接続中"
 #: src/net/send.rs:484
 msgid "Connecting to {name} again"
 msgstr "{name} に再接続中"
+
+#: src/ui/consoles.rs:603
+msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
+msgstr "家庭用ゲーム機のゲームは、同じネットワークやほとんどの VPN にある他のコンピューターを自動で見つけます。見つからない場合は、そのアドレスか名前をここに入力してください。"
 
 #: src/ui/android.rs:190
 msgid "Continue"
@@ -1450,6 +1470,22 @@ msgstr "ライブラリ内のすべてのゲーム"
 #: src/ui/mod.rs:1434
 msgid "Every version is ready to play"
 msgstr "すべてのバージョンがプレイ可能です"
+
+#: src/ui/sidebar.rs:201
+msgid "Everyone at this computer, each with a console and a part of the screen of their own"
+msgstr "このコンピューターで一緒に遊びます。1人に1台ずつ本体があり、画面もそれぞれに分かれます"
+
+#: src/ui/consoles.rs:524
+msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own LAN menu, so the game needs to have one."
+msgstr "1人に1台ずつ本体があり、画面もそれぞれに分かれます。その後、ゲーム内の LAN メニューで合流するため、そのメニューがあるゲームに限られます。"
+
+#: src/ui/consoles.rs:522
+msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own System Link menu, so the game needs to have one."
+msgstr "1人に1台ずつ本体があり、画面もそれぞれに分かれます。その後、ゲーム内のシステムリンクのメニューで合流するため、そのメニューがあるゲームに限られます。"
+
+#: src/ui/consoles.rs:523
+msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own link cable menu, so the game needs to have one."
+msgstr "1人に1台ずつ本体があり、画面もそれぞれに分かれます。その後、ゲーム内の対戦ケーブルのメニューで合流するため、そのメニューがあるゲームに限られます。"
 
 #: src/ui/sidebar.rs:543
 msgid "Everything for this game in one menu (Space, or X on a controller)"
@@ -2230,6 +2266,10 @@ msgstr "すべてそのままにする"
 msgid "Keyboard"
 msgstr "キーボード"
 
+#: src/ui/consoles.rs:536
+msgid "Keyboard and mouse"
+msgstr "キーボードとマウス"
+
 #: src/knownapps_schema.rs:195
 msgid "Keypad *"
 msgstr "テンキー *"
@@ -2433,6 +2473,10 @@ msgstr "Steam、Lutris、Heroic、Bottles のゲームを探しています…"
 #: src/ps2.rs:112
 msgid "Looking for a PlayStation 2 BIOS"
 msgstr "PlayStation 2 の BIOS を探しています"
+
+#: src/ui/consoles.rs:564
+msgid "Looking for controllers…"
+msgstr "コントローラーを探しています…"
 
 #: src/ui/mod.rs:2143
 msgid "Looking for games on this PC"
@@ -2771,6 +2815,10 @@ msgstr "このコンピューターの外には一切接続できません（イ
 #: src/ui/game_menu.rs:21
 msgid "Nothing beyond this computer is reachable: no internet, no LAN games"
 msgstr "このコンピューターの外には一切接続できません（インターネットも LAN ゲームも不可）"
+
+#: src/ui/consoles.rs:543
+msgid "Nothing left"
+msgstr "残っていません"
 
 #: src/runtime.rs:654
 msgid "Nothing to remove"
@@ -3372,6 +3420,10 @@ msgstr "他のアプリに Web サインインを提供する"
 #: src/settings.rs:173
 msgid "Purchases in games and add-ons"
 msgstr "ゲーム内購入とアドオン"
+
+#: src/ui/consoles.rs:611
+msgid "Put commas between several. It counts for the games of every console, from their next start."
+msgstr "複数ある場合はコンマで区切ってください。すべてのゲーム機のゲームに、次回の起動から適用されます。"
 
 #: src/ui/dialogs.rs:288
 msgid "Put inside the package, in its redist folder, where wine-pogue takes them from on install: it then sets the game up with no downloads. Windows ignores the folder."
@@ -4082,6 +4134,15 @@ msgstr "セットアップがディスクを 1 枚ずつ求めてきますが、
 msgid "Setup runs by itself, without questions, then Windows starts as it will each time."
 msgstr "セットアップは質問なしで自動的に進み、その後 Windows は毎回そのように起動します。"
 
+#: src/ui/consoles.rs:595
+msgid "Several players at this computer"
+msgstr "このコンピューターで複数人プレイ"
+
+#: src/ui/game_menu.rs:122
+#: src/ui/sidebar.rs:200
+msgid "Several players…"
+msgstr "複数人でプレイ…"
+
 #: src/manifest.rs:274
 msgid "Share a folder with its publisher's other apps"
 msgstr "同じ発行元の他のアプリとフォルダーを共有する"
@@ -4350,6 +4411,10 @@ msgstr "サウンドカード："
 msgid "Space"
 msgstr "Space"
 
+#: src/ui/consoles.rs:596
+msgid "Spread the players over all screens"
+msgstr "プレイヤーをすべての画面に振り分ける"
+
 #: src/guestos.rs:177
 msgid "Standard VGA"
 msgstr "標準 VGA"
@@ -4398,6 +4463,10 @@ msgstr "全画面ではなくウィンドウで起動します。全画面では
 #: src/ui/windows.rs:1246
 msgid "Start the game in a window instead of full screen (Alt+Enter switches while playing)"
 msgstr "フルスクリーンではなくウィンドウでゲームを起動します（プレイ中は Alt+Enter で切り替え）"
+
+#: src/instances.rs:419
+msgid "Start this game with Play once first, until its picture is there: it is made ready for this computer, which would take several times as long for several players."
+msgstr "先に一度「プレイ」でこのゲームを起動し、映像が出るまで待ってください。このコンピューターに合わせてゲームを準備します。複数人で始めると、この準備に何倍も時間がかかります。"
 
 #: src/manifest.rs:248
 msgid "Start when you sign in"
@@ -4755,6 +4824,10 @@ msgstr "CD のケースまたは証明書に記載されているキーです。
 msgid "The link names a game Pogue doesn't have (any more). Open Pogue to see your games."
 msgstr "リンク先のゲームは Pogue にありません（もうありません）。Pogue を開いてゲームを確認してください。"
 
+#: src/ui/consoles.rs:608
+msgid "The list isn't used until this is right."
+msgstr "正しく直すまで、このリストは使われません。"
+
 #: src/ui/activity.rs:67
 msgid "The new version starts as soon as the other updates finish."
 msgstr "新しいバージョンは、他の更新が終わり次第起動します。"
@@ -4831,6 +4904,14 @@ msgid "There are patches for version {versions} of this game."
 msgid_plural "There are patches for versions {versions} of this game."
 msgstr[0] "このゲームのバージョン {versions} 用のパッチがあります。"
 
+#: src/ui/consoles.rs:566
+msgid "There aren't enough controllers: plug in another one, or choose fewer players."
+msgstr "コントローラーが足りません。もう1つ接続するか、人数を減らしてください。"
+
+#: src/ui/consoles.rs:566
+msgid "There aren't enough controllers: plug one in."
+msgstr "コントローラーが足りません。1つ接続してください。"
+
 #: src/ui/consoles.rs:397
 msgid "There is none in your Downloads folder."
 msgstr "ダウンロードフォルダーには見つかりませんでした。"
@@ -4879,6 +4960,10 @@ msgstr "これらはまだセットアップされていません。ファイル
 #: src/ui/windows.rs:691
 msgid "These changes are made to it while it's off:"
 msgstr "電源が切れている間に、次の変更を加えます："
+
+#: src/ui/consoles.rs:600
+msgid "These consoles ask a lot of the computer, and once more for every player: even with two, large games can be too slow on a fast laptop."
+msgstr "これらのゲーム機はコンピューターへの負荷が高く、その負荷が人数分かかります。2人でも、大きなゲームは高速なノートパソコンで遅すぎることがあります。"
 
 #: src/ui/library.rs:419
 msgid "These games, their pictures and settings, to Pogue on another computer on this network"
@@ -5474,6 +5559,10 @@ msgstr "インストーラーがインストールしたものは {prefix} に�
 msgid "What your computer is and how your games run, to help decide what to fix next."
 msgstr "お使いのコンピューターとゲームの動作状況です。次に何を修正するかを決めるのに役立ちます。"
 
+#: src/instances.rs:416
+msgid "What {console} games run on has to be updated first: this version can't keep the players' controllers apart."
+msgstr "先に {console} ゲームの実行環境を更新する必要があります。このバージョンでは、プレイヤーごとにコントローラーを分けられません。"
+
 #: src/consoles.rs:377
 msgid "What {console} games run on is up to date"
 msgstr "{console} ゲームの実行環境は最新です"
@@ -5676,6 +5765,10 @@ msgstr "X（□）"
 #: src/settings.rs:368
 msgid "Xbox"
 msgstr "Xbox"
+
+#: src/ui/consoles.rs:599
+msgid "Xbox 360 and PlayStation 3 games too"
+msgstr "Xbox 360 と PlayStation 3 のゲームでも使う"
 
 #: src/others.rs:45
 msgid "Xbox 360 game"
@@ -6497,6 +6590,10 @@ msgstr "または"
 msgid "partition {num} isn't described on the disc"
 msgstr "パーティション {num} はディスク上に記述されていません"
 
+#: src/instances.rs:542
+msgid "player {n}'s game ended by itself: {why}"
+msgstr "プレイヤー{n}のゲームがひとりでに終了しました：{why}"
+
 #: src/export.rs:614
 msgid "reading {file}: {e}"
 msgstr "{file} の読み取り中：{e}"
@@ -6512,6 +6609,10 @@ msgstr "コピー内での {name} の登録に失敗しました（regedit：{s}
 #: src/net/receive.rs:472
 msgid "saves that would go outside the game's places"
 msgstr "ゲームの保存場所の外に置かれてしまうセーブデータ"
+
+#: src/instances.rs:433
+msgid "several players with {console} games are turned off in the settings, under Advanced"
+msgstr "{console} ゲームの複数人プレイは、設定の「詳細設定」でオフになっています"
 
 #: src/ui/sidebar.rs:297
 msgid "shared"
@@ -6709,9 +6810,21 @@ msgstr "転送はキャンセルされました"
 msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
 msgstr "インストール済みのバージョンは別の人が署名したものです。先にアンインストールしてください（セーブデータも消えます）"
 
+#: src/instances.rs:535
+msgid "the windows of the players couldn't be opened"
+msgstr "プレイヤーのウィンドウを開けませんでした"
+
+#: src/instances.rs:535
+msgid "the windows of the players couldn't be opened: {e}"
+msgstr "プレイヤーのウィンドウを開けませんでした：{e}"
+
 #: src/playstation.rs:30
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr "{console} のシステムソフトウェアがインストールされていません。Pogue を開いてセットアップしてください"
+
+#: src/instances.rs:440
+msgid "there aren't enough controllers for {count} players"
+msgstr "{count}人分のコントローラーがありません"
 
 #: src/playstation.rs:17
 msgid "there is more than one game in it"
@@ -7625,6 +7738,10 @@ msgstr "{title} が動作しませんでした"
 msgid "{title} didn't start: {e}."
 msgstr "{title} が起動しませんでした：{e}。"
 
+#: src/ui/consoles.rs:520
+msgid "{title} for several players"
+msgstr "{title} を複数人でプレイ"
+
 #: src/bundle.rs:929
 msgid "{title} has no folder in the bundle"
 msgstr "{title} のフォルダーがバンドルにありません"
@@ -7828,6 +7945,26 @@ msgstr "{what} に失敗しました：{reason}"
 #: src/ui/windows.rs:1432
 msgid "{z}×"
 msgstr "{z}×"
+
+#: src/instances.rs:49
+msgid "“{address}” isn't a whole address: it has four numbers from 0 to 255, like 192.168.1.20"
+msgstr "「{address}」は完全なアドレスではありません。192.168.1.20 のように、0～255 の数字が4つ必要です"
+
+#: src/instances.rs:50
+msgid "“{address}” isn't an address or a computer's name"
+msgstr "「{address}」はアドレスでもコンピューターの名前でもありません"
+
+#: src/instances.rs:39
+msgid "“{address}”: only IPv4 addresses (like 192.168.1.20) and names can be used"
+msgstr "「{address}」：使えるのは IPv4 アドレス（192.168.1.20 など）と名前だけです"
+
+#: src/instances.rs:36
+msgid "“{address}”: put a comma between two computers"
+msgstr "「{address}」：2台のコンピューターの間はコンマで区切ってください"
+
+#: src/instances.rs:43
+msgid "“{address}”: the port after the colon is a number from 1 to 65535"
+msgstr "「{address}」：コロンの後のポートは 1～65535 の数字です"
 
 #: src/ui/game_menu.rs:102
 #: src/ui/sidebar.rs:161

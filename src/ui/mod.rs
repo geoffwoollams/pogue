@@ -642,7 +642,7 @@ impl Gui {
             gui.banner(Level::Warning, t!("There's no X11 display, so games can't open their windows: install Xwayland \
                 (the xwayland or xorg-xwayland package), or turn it on in your desktop's settings, then restart Pogue."));
         }
-        // for testing: open Settings at a section (POGUE_TEST_SETTINGS=0..6)
+        // for testing: open Settings at a section (POGUE_TEST_SETTINGS=0..7)
         if let Some(section) = std::env::var("POGUE_TEST_SETTINGS").ok().and_then(|v| v.parse::<usize>().ok()) {
             gui.dialog = Some(Dialog::Settings { section: section.min(dialogs::SECTIONS.len() - 1) });
         }
@@ -1353,6 +1353,8 @@ impl Gui {
         let short = util::now().saturating_sub(r.last_played) < 25;
         if !r.last_stopped && (r.last_crash.is_some() || r.last_error.is_some() || (r.last_exit.unwrap_or(0) != 0 && short)) {
             self.failure_notice(key, &r, &title);
+        } else if let Some(note) = r.last_note {
+            self.banner(Level::Warning, t!("{name}: {message}", name = title, message = note));
         }
     }
 
@@ -1527,6 +1529,11 @@ impl Gui {
     }
 
     pub fn play(&mut self, a: &App) {
+        self.start(a, false);
+    }
+
+    /// `several`: for the players chosen for it, each with a console of their own.
+    pub(super) fn start(&mut self, a: &App, several: bool) {
         if self.is_running(a) {
             return;
         }
@@ -1537,7 +1544,9 @@ impl Gui {
             return;
         }
         let fullscreen = self.fullscreen && self.settings.fullscreen_games;
-        match play::start(a, fullscreen) {
+        // (the middle of this window, where the desktop tells where that is)
+        let at = self.ctx.input(|i| i.viewport().outer_rect.map(|r| r.center() * i.viewport().native_pixels_per_point.unwrap_or(1.0)));
+        match play::start(a, fullscreen, several.then(|| at.map(|p| (p.x as i32, p.y as i32)))) {
             Ok(()) => {
                 self.starting.insert(a.play_key(), Instant::now());
             }
@@ -2287,7 +2296,7 @@ impl eframe::App for Gui {
                 self.failure_notice(&key, &r, &title);
             }
         }
-        // for testing: a console's dialog (POGUE_TEST_DIALOG=bios, first or remove, the last for the game selected)
+        // for testing: a console's dialog (POGUE_TEST_DIALOG=bios, first, or remove or several for the game selected)
         if self.frames > 10 {
             if let Ok(which) = std::env::var("POGUE_TEST_DIALOG") {
                 std::env::remove_var("POGUE_TEST_DIALOG");

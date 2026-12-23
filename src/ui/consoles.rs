@@ -7,6 +7,7 @@ use super::{Dim, Gui, Level};
 use crate::apps::App;
 use crate::consoles::detect::{cue_files, look, Seen};
 use crate::consoles::{Choice, Console, Controller, Extras, Options, Patch, PatchValue, Players, When, KEYBOARD};
+use crate::instances::{self, Seats};
 use crate::jobs::JobState;
 use crate::util;
 use eframe::egui::{self, RichText};
@@ -27,6 +28,18 @@ pub(super) struct ConsoleUi {
     /// How much room each game's files take, once it was shown.
     sizes: std::collections::HashMap<String, Option<u64>>,
     controllers: Arc<Mutex<Looked>>,
+}
+
+/// A game about to be started for several players.
+pub struct Several {
+    app: App,
+    console: Console,
+    id: String,
+    seats: Seats,
+    /// Why it can't be, if it can't (None: being looked up).
+    not_yet: Arc<Mutex<Option<Option<String>>>>,
+    /// Play had the keyboard's focus once it could be pressed.
+    focused: bool,
 }
 
 /// The controllers plugged in, looked for again every few seconds while they're shown.
@@ -364,6 +377,7 @@ impl Gui {
         let selected = self.selected.as_ref().and_then(|id| self.apps.iter().find(|a| &a.id() == id)).cloned();
         match (which, selected) {
             ("bios", _) => self.ask_bios(None),
+            ("several", Some(app)) => self.ask_several(&app),
             ("remove", Some(app)) => self.ask(Dialog::RemoveOther { app, delete_prefix: false, installed: false }),
             _ => for c in [Console::Ps2, Console::Ps3] {
                 self.ask(Dialog::ConsoleFirst { console: c, places: vec!["/games/A game.iso".into()], size: c.download_size() });
@@ -460,8 +474,8 @@ impl Gui {
         }
     }
 
-    /// Who plays with what: each controller plugged in, and the keyboard, given to a player.
-    pub(super) fn players_ui(&mut self, ui: &mut egui::Ui, c: Console) {
+    /// The controllers plugged in (None: not looked for yet).
+    fn plugged_in(&mut self, ui: &egui::Ui, c: Console) -> Option<Vec<Controller>> {
         {
             let mut l = self.consoles[c as usize].controllers.lock().unwrap();
             if !l.looking && l.at.is_none_or(|t| t.elapsed() > LOOK_AGAIN) {
@@ -477,6 +491,134 @@ impl Gui {
             ui.ctx().request_repaint_after(LOOK_AGAIN);
         }
         let found = self.consoles[c as usize].controllers.lock().unwrap().found.clone();
+        found
+    }
+
+    /// Whether a game can be started for several players at this computer.
+    pub(super) fn offers_several(&self, a: &App) -> bool {
+        console_of(a).is_some_and(|c| c.most_instances(&self.settings) > 1)
+    }
+
+    /// Ask how many play, and with what.
+    pub(super) fn ask_several(&mut self, a: &App) {
+        let Some((c, id)) = console_of(a).zip(a.other.as_ref().map(|g| g.native_id().to_string())) else { return };
+        let not_yet: Arc<Mutex<Option<Option<String>>>> = Default::default();
+        let (to, wake, game) = (not_yet.clone(), self.wake(), id.clone());
+        std::thread::spawn(move || {
+            let why = instances::not_yet(c, &game);
+            *to.lock().unwrap() = Some(why);
+            wake();
+        });
+        self.dialog = Some(Dialog::Several(Several { app: a.clone(), console: c, seats: Seats::load(c, &id), id, not_yet, focused: false }));
+    }
+
+    pub(super) fn several_dialog(&mut self, ui: &mut egui::Ui, s: &mut Several) -> Outcome {
+        let c = s.console;
+        let found = self.plugged_in(ui, c);
+        let plugged = found.clone().unwrap_or_default();
+        let most = c.most_instances(&self.settings).max(2);
+        ui.heading(t!("{title} for several players", title = self.title_of(&s.app)));
+        ui.label(match c {
+            Console::Xbox | Console::Xbox360 => t!("Everyone gets a console and a part of the screen of their own. You then meet in the game's own System Link menu, so the game needs to have one."),
+            Console::Psx => t!("Everyone gets a console and a part of the screen of their own. You then meet in the game's own link cable menu, so the game needs to have one."),
+            Console::Ps2 | Console::Ps3 => t!("Everyone gets a console and a part of the screen of their own. You then meet in the game's own LAN menu, so the game needs to have one."),
+        });
+        if most > 2 {
+            ui.horizontal(|ui| {
+                ui.label(t!("Players"));
+                for n in 2..=most {
+                    if ui.add(egui::Button::new(RichText::new(n.to_string()).size(15.0)).selected(s.seats.count == n).min_size(egui::vec2(44.0, 30.0))).clicked() {
+                        s.seats.count = n;
+                    }
+                }
+            });
+        }
+        let keyboard = Controller { id: KEYBOARD.into(), name: t!("Keyboard and mouse").into() };
+        let all: Vec<&Controller> = plugged.iter().chain([&keyboard]).collect();
+        let who = s.seats.who(&plugged);
+        let mut chosen = None;
+        egui::Grid::new("several").num_columns(2).spacing([14.0, 8.0]).show(ui, |ui| {
+            for (i, has) in who.iter().enumerate() {
+                ui.label(t!("Player {n}", n = i + 1));
+                let shown = has.as_ref().and_then(|h| all.iter().find(|d| d.id == *h)).map_or_else(|| t!("Nothing left").to_string(), |d| device_name(d, &all));
+                let list = egui::ComboBox::from_id_salt(("several", i)).width(300.0).truncate().selected_text(shown).show_ui(ui, |ui| {
+                    for d in &all {
+                        if ui.selectable_label(has.as_ref() == Some(&d.id), device_name(d, &all)).clicked() {
+                            chosen = Some((i, d.id.clone()));
+                        }
+                    }
+                });
+                // (a list chosen from with keys or a controller stays open by itself)
+                if chosen.as_ref().is_some_and(|c| c.0 == i) {
+                    ui.memory_mut(|m| m.close_popup());
+                    list.response.request_focus();
+                }
+                ui.end_row();
+            }
+        });
+        if let Some((i, device)) = chosen {
+            s.seats.choose(i, &device, &plugged);
+        }
+        let enough = who.iter().all(|w| w.is_some());
+        if found.is_none() {
+            ui.dim(t!("Looking for controllers…"));
+        } else if !enough {
+            ui.colored_label(super::theme::red(ui), if s.seats.count > 2 { t!("There aren't enough controllers: plug in another one, or choose fewer players.") } else { t!("There aren't enough controllers: plug one in.") });
+        }
+        ui.dim(t!("Player 1 has your saves. The others have saves of their own, kept for the next time."));
+        let not_yet = s.not_yet.lock().unwrap().clone();
+        if let Some(Some(why)) = &not_yet {
+            super::banner_frame(ui, Level::Warning, |ui| {
+                ui.add(egui::Label::new(why).wrap());
+            });
+        }
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            let ready = enough && found.is_some() && not_yet == Some(None);
+            let play = ui.add_enabled(ready, egui::Button::new(RichText::new(t!("▶  Play")).bold()));
+            if ready && !std::mem::replace(&mut s.focused, ready) {
+                play.request_focus();
+            }
+            if play.clicked() {
+                if let Err(e) = s.seats.save(c, &s.id) {
+                    self.banner(Level::Error, t!("Couldn't save the options: {e}", e));
+                }
+                self.start(&s.app, true);
+                return Outcome::Close;
+            }
+            if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
+        }).inner
+    }
+
+    /// Settings' section for what few need.
+    pub(super) fn advanced_settings(&mut self, ui: &mut egui::Ui) {
+        ui.label(RichText::new(t!("Several players at this computer")).bold());
+        let mut changed = super::check(ui, &mut self.settings.spread_instances, t!("Spread the players over all screens")).changed();
+        ui.dim(t!("As evenly as possible. Turned off, they all share one screen: the one Pogue is on, or the main one where the desktop doesn't tell Pogue which that is."));
+        ui.add_space(4.0);
+        changed |= super::check(ui, &mut self.settings.heavy_instances, t!("Xbox 360 and PlayStation 3 games too")).changed();
+        ui.dim(t!("These consoles ask a lot of the computer, and once more for every player: even with two, large games can be too slow on a fast laptop."));
+        ui.add_space(8.0);
+        ui.label(RichText::new(t!("Computers that aren't found")).bold());
+        ui.label(t!("Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."));
+        changed |= ui.add(egui::TextEdit::singleline(&mut self.settings.lan_peers).hint_text("192.168.1.20, my-other-pc").desired_width(ui.available_width().min(420.0))).changed(); // not translated: examples of an address and a name
+        match instances::peers(&self.settings.lan_peers) {
+            Err(why) => {
+                ui.colored_label(super::theme::red(ui), why);
+                ui.dim(t!("The list isn't used until this is right."));
+            }
+            Ok(_) => {
+                ui.dim(t!("Put commas between several. It counts for the games of every console, from their next start."));
+            }
+        }
+        if changed {
+            self.settings.save();
+        }
+    }
+
+    /// Who plays with what: each controller plugged in, and the keyboard, given to a player.
+    pub(super) fn players_ui(&mut self, ui: &mut egui::Ui, c: Console) {
+        let found = self.plugged_in(ui, c);
         let players = self.consoles[c as usize].players.get_or_insert_with(|| Players::load(c));
         let mut changed = false;
         ui.dim(t!("Everything is player 1's unless you change it here. This counts for every {console} game, from its next start.", console = c.name()));
@@ -486,10 +628,7 @@ impl Gui {
         let width = (ui.available_width() - CHOICE - 10.0).max(80.0);
         egui::Grid::new("players").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
             for d in &all {
-                // two of the same kind are told apart by their number
-                let alike = all.iter().filter(|o| o.name == d.name).count() > 1;
-                let nth = all.iter().take_while(|o| o.id != d.id).filter(|o| o.name == d.name).count() + 1;
-                let name = if alike { format!("{} ({nth})", d.name) } else { d.name.clone() };
+                let name = device_name(d, &all);
                 ui.allocate_ui_with_layout(egui::vec2(width, ui.spacing().interact_size.y), egui::Layout::left_to_right(egui::Align::Center), |ui| {
                     ui.set_min_width(width);
                     ui.add(egui::Label::new(&name).truncate()).on_hover_text(&name);
@@ -549,6 +688,13 @@ fn choice_ui(ui: &mut egui::Ui, game: &str, x: &Choice, o: &mut Options) -> bool
         x.choose(o, now);
     }
     now != before
+}
+
+/// A controller's name. Two of the same kind are told apart by their number.
+fn device_name(d: &Controller, all: &[&Controller]) -> String {
+    let alike = all.iter().filter(|o| o.name == d.name).count() > 1;
+    let nth = all.iter().take_while(|o| o.id != d.id).filter(|o| o.name == d.name).count() + 1;
+    if alike { format!("{} ({nth})", d.name) } else { d.name.clone() }
 }
 
 fn two_graphics_cards() -> bool {

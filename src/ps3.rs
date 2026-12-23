@@ -14,6 +14,7 @@ use crate::playstation::{self as ps, RUMBLE, SHOW_FPS};
 use crate::{github, util};
 use serde::Deserialize;
 use sha2::Digest;
+use crate::instances::{installed, link};
 use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -104,6 +105,22 @@ impl Runner for Ps3Pogue {
     }
     fn patches_of(&self, k: &Known) -> Option<Vec<OsString>> {
         Some(vec![k.path.clone().into()])
+    }
+    fn is_heavy(&self) -> bool {
+        true
+    }
+    /// Its saves, trophies and number are its own. The console's software, licences, and what was made ready for this
+    /// computer are the first one's, and so are the large files of what is installed.
+    fn share(&self, main: &Path, own: &Path, k: &Known) -> std::io::Result<()> {
+        for same in ["patches", "rpcs3/dev_flash", "cache/rpcs3/cache", "rpcs3/dev_hdd0/home/00000001/exdata"] {
+            link(&main.join(same), &own.join(same))?;
+        }
+        for game in if self.names_folders(k) { self.installed(main, k) } else { Vec::new() } {
+            if let Some(name) = game.file_name() {
+                installed(&game, &own.join("rpcs3/dev_hdd0/game").join(name))?;
+            }
+        }
+        Ok(())
     }
     fn names_folders(&self, k: &Known) -> bool {
         k.title_id.len() == 9 && ps::names_folders(k)

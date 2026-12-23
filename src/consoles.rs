@@ -115,6 +115,19 @@ pub trait Runner: Sync {
     fn players(&self) -> u8 {
         4
     }
+    /// How many consoles can play together at one computer (instances.rs), and whether that asks so much of it that the
+    /// player has to want it.
+    fn most_instances(&self) -> usize {
+        crate::instances::MOST
+    }
+    fn is_heavy(&self) -> bool {
+        false
+    }
+    /// Before another console is started for this game: what its data folder `own` has from the first one's (`main`), as
+    /// links or copies. The rest is its own.
+    fn share(&self, _main: &Path, _own: &Path, _: &Known) -> std::io::Result<()> {
+        Ok(())
+    }
     /// `info` gives a game's picture.
     fn has_icons(&self) -> bool {
         true
@@ -451,6 +464,11 @@ impl Console {
         Some(self.runner().why(said)).filter(|w| !w.is_empty()).unwrap_or_else(|| t!("it gave no reason").into())
     }
 
+    /// The same for a game that ended with an error; `crashed`: by a signal.
+    pub fn why_it_ended(self, said: &str, crashed: bool) -> String {
+        if crashed && self.runner().why(said).is_empty() { t!("the game crashed").into() } else { self.why(said) }
+    }
+
     /// What the runner printed (JSON).
     pub fn ask<T: serde::de::DeserializeOwned>(self, cmd: &mut Command) -> Result<T, String> {
         let out = cmd.stdin(Stdio::null()).output().map_err(|e| t!("couldn't start {command}: {error}", command = self.binary().display(), error = e))?;
@@ -716,8 +734,9 @@ impl Console {
     /// How much room a game takes on the console's hard disk, besides its saves.
     pub fn installed_size(self, id: &str) -> Option<u64> {
         let k = self.known(id).filter(|k| self.runner().names_folders(k))?;
-        let all = self.runner().installed(&self.data(), &k);
-        Some(all.iter().map(|f| crate::saves::size_and_newest(f).0).sum()).filter(|s| *s > 0)
+        // (what the consoles of other players have as links isn't there twice)
+        let all = self.all_data().into_iter().flat_map(|d| self.runner().installed(&d, &k));
+        Some(all.map(|f| crate::instances::own_size(&f)).sum()).filter(|s| *s > 0)
     }
 
     pub fn notes(self, id: &str) -> Vec<String> {
@@ -739,14 +758,17 @@ impl Console {
         if options.remove(id).is_some() {
             Options::save_all(self, &options)?;
         }
+        crate::instances::Seats::forget(self, id);
         // (another copy of the game in the library has the same saves)
         if self.runner().names_folders(&k) && all.values().all(|o| o.title_id != k.title_id) {
-            let (r, data) = (self.runner(), self.data());
-            let mut go = r.leftovers(&data, &k);
-            go.extend(if saves { r.saves(&data, &k) } else { Vec::new() });
-            go.extend(if installed { r.installed(&data, &k) } else { Vec::new() });
-            for f in go.iter().filter(|f| f.exists()) {
-                std::fs::remove_dir_all(f).map_err(|e| format!("{}: {e}", f.display()))?;
+            let r = self.runner();
+            for data in self.all_data() {
+                let mut go = r.leftovers(&data, &k);
+                go.extend(if saves { r.saves(&data, &k) } else { Vec::new() });
+                go.extend(if installed { r.installed(&data, &k) } else { Vec::new() });
+                for f in go.iter().filter(|f| f.exists()) {
+                    std::fs::remove_dir_all(f).map_err(|e| format!("{}: {e}", f.display()))?;
+                }
             }
         }
         Ok(())
@@ -958,6 +980,10 @@ impl Players {
     pub fn is_default(&self) -> bool {
         self.0.is_empty()
     }
+    /// Player 1 with this, and nobody else.
+    pub fn only(device: &str) -> Players {
+        Players([(device.to_string(), 1)].into())
+    }
     fn args(&self) -> Vec<String> {
         self.0.keys().flat_map(|d| ["--player".to_string(), format!("{d}={}", self.of(d))]).collect()
     }
@@ -966,7 +992,7 @@ impl Players {
 // ------------------------------------------------------------------------------------------------------------- playing
 
 /// `fullscreen`: started from a full screen library, so full screen whatever its own option says (as Windows games are).
-fn launch_args(c: Console, k: &Known, o: &Options, players: &Players, fullscreen: bool) -> Vec<std::ffi::OsString> {
+pub fn launch_args(c: Console, k: &Known, o: &Options, players: &Players, fullscreen: bool) -> Vec<std::ffi::OsString> {
     let mut a: Vec<std::ffi::OsString> = vec!["launch".into(), k.path.clone().into(), "--title".into(), k.name.clone().into()];
     for d in &k.discs {
         a.extend(["--disc".into(), d.into()]);
@@ -989,7 +1015,7 @@ fn launch_args(c: Console, k: &Known, o: &Options, players: &Players, fullscreen
 
 /// The runner's title bar and menu (pogue-overlay), as Pogue is set up: the game's picture, the player's name and
 /// picture, and the language. A variable that is set already wins.
-fn overlay_env(k: &Known) -> Vec<(&'static str, String)> {
+pub fn overlay_env(k: &Known) -> Vec<(&'static str, String)> {
     let s = crate::settings::Settings::load();
     let name = Some(util::clean_gamertag(&s.gamertag)).filter(|n| !n.is_empty()).unwrap_or_else(util::default_gamertag);
     let mut vars = vec![("POGUE_OVERLAY_LANGUAGE", crate::i18n::current().code.to_string()), ("POGUE_OVERLAY_GAMERTAG", name)];
@@ -1027,13 +1053,18 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
             options.patches = there.iter().filter(|p| options.has(p)).map(|p| p.name.clone()).collect();
         }
     }
-    let mut more: Vec<std::ffi::OsString> = c.runner().for_every_game(&crate::settings::Settings::load()).into_iter().flat_map(|s| ["--set".into(), s.into()]).collect();
+    let settings = crate::settings::Settings::load();
+    let for_all = c.runner().for_every_game(&settings).into_iter().chain(crate::instances::peers_set(c, &settings));
+    let mut more: Vec<std::ffi::OsString> = for_all.flat_map(|s| ["--set".into(), s.into()]).collect();
     match c.runner().start_with(c, &k, &options) {
         Ok(a) => more.extend(a),
         Err(e) => return session.failed(1, e, None),
     }
     // (got while it plays, for its next start)
     std::thread::spawn(move || c.runner().refresh(c, false));
+    if let Some(at) = crate::instances::asked_for() {
+        return crate::instances::run(c, &g.id, g.native_id(), &k, &options, &more, at, session);
+    }
     let (log, file) = play::new_log(&g.id);
     let mut cmd = c.command();
     let fullscreen = std::env::var(play::FULLSCREEN_VAR).as_deref() == Ok("1");
@@ -1074,9 +1105,7 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
     let wrote = std::fs::read(&log).map(|l| String::from_utf8_lossy(&l).to_string()).unwrap_or_default();
     c.runner().played(c, g.native_id(), &wrote);
     if exit != 0 && !stopped {
-        let said = c.runner().why(&wrote);
-        let why = if said.is_empty() && crashed { t!("the game crashed").into() } else if said.is_empty() { t!("it gave no reason").into() } else { said };
-        return session.failed(exit, why, Some(log));
+        return session.failed(exit, c.why_it_ended(&wrote, crashed), Some(log));
     }
     session.finish(if stopped { 0 } else { exit }, stopped, Some(log), None, None)
 }

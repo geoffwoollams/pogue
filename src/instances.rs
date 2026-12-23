@@ -1,0 +1,707 @@
+//! Several players at one computer, each with a console of their own: a game started 2 to 4 times at once, side by side on
+//! one screen or spread over several. The players meet through the game's own LAN, System Link or link cable menu.
+//!
+//! The first console is the one the player always has (`data`). The others have lasting folders of their own beside it
+//! (`data-2` ...), with their own saves and their own console identity. What is large or was downloaded isn't there twice:
+//! it is a link to the first one's, or, where a console changes it, a copy made once.
+//!
+//! The windows are held by `pogue --share-screens` (share.rs), which gets what to start from here.
+use crate::consoles::{launch_args, overlay_env, read_json, write_json, Console, Controller, Known, Options, Players, KEYBOARD};
+use crate::play;
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+use std::ffi::{OsStr, OsString};
+use std::io::{BufRead, Write};
+use std::os::unix::process::{CommandExt, ExitStatusExt};
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
+
+/// The most that can play at one computer.
+pub const MOST: usize = 4;
+/// Set for `--run`: start the game for the players chosen for it. Where the library's window is ("x,y"), or nothing.
+pub const SEVERAL_VAR: &str = "POGUE_SEVERAL";
+/// For testing: a program to hold the windows in place of Pogue's own.
+const TEST_SHARE_VAR: &str = "POGUE_TEST_SHARE";
+/// The option that keeps a runner to the controllers it is given.
+const ONLY_PLAYERS: &str = "--only-players";
+
+// ------------------------------------------------------------------------------------------ computers that aren't found
+
+/// The computers typed into the settings, as the runners take them ("" when there are none), or what is wrong.
+pub fn peers(typed: &str) -> Result<String, String> {
+    let mut all: Vec<String> = Vec::new();
+    for one in typed.split(',').map(str::trim).filter(|p| !p.is_empty()) {
+        if one.contains(char::is_whitespace) {
+            return Err(t!("“{address}”: put a comma between two computers", address = one));
+        }
+        if one.matches(':').count() > 1 {
+            return Err(t!("“{address}”: only IPv4 addresses (like 192.168.1.20) and names can be used", address = one));
+        }
+        let (host, port) = one.split_once(':').map_or((one, None), |(h, p)| (h, Some(p)));
+        if port.is_some_and(|p| !p.chars().all(|c| c.is_ascii_digit()) || p.parse::<u16>().unwrap_or(0) == 0) {
+            return Err(t!("“{address}”: the port after the colon is a number from 1 to 65535", address = one));
+        }
+        let digits = !host.is_empty() && host.chars().all(|c| c.is_ascii_digit() || c == '.');
+        let label = |l: &str| !l.is_empty() && l.len() <= 63 && !l.starts_with('-') && !l.ends_with('-') && l.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+        let good = if digits { host.parse::<std::net::Ipv4Addr>().is_ok() } else { host.len() <= 253 && host.trim_end_matches('.').split('.').all(label) };
+        if !good {
+            return Err(if digits { t!("“{address}” isn't a whole address: it has four numbers from 0 to 255, like 192.168.1.20", address = one) }
+                       else { t!("“{address}” isn't an address or a computer's name", address = one) });
+        }
+        if !all.iter().any(|a| a == one) {
+            all.push(one.to_string());
+        }
+    }
+    Ok(all.join(","))
+}
+
+/// The settings that name them, for a runner that knows what that is.
+pub fn peers_set(c: Console, s: &crate::settings::Settings) -> Option<String> {
+    let all = peers(&s.lan_peers).ok().filter(|p| !p.is_empty())?;
+    knows(c, "lan_peers").then(|| format!("lan_peers={all}"))
+}
+
+/// Whether the runner that is here says something about this among its settings (an older one would refuse it).
+fn knows(c: Console, what: &str) -> bool {
+    let out = c.command().arg("settings").stdin(Stdio::null()).output();
+    out.is_ok_and(|o| [o.stdout, o.stderr].iter().any(|t| String::from_utf8_lossy(t).contains(what)))
+}
+
+// ---------------------------------------------------------------------------------------------------- the data folders
+
+/// Caches this small are copied, so that a console doesn't start with none.
+const SEED: u64 = 256 << 20;
+/// Of an installed game, files up to this size are copied (a game changes its small ones), as long as they aren't too much
+/// together, and larger ones are links.
+const SMALL: u64 = 128 << 10;
+const SMALL_ALL: u64 = 64 << 20;
+
+impl Console {
+    /// The data folder of the console with this number.
+    pub fn data_of(self, n: usize) -> PathBuf {
+        if n < 2 { self.data() } else { self.dir().join(format!("data-{n}")) }
+    }
+    /// Those that are there, the first one's before the others.
+    pub fn all_data(self) -> Vec<PathBuf> {
+        std::iter::once(self.data()).chain((2..=MOST).map(|n| self.data_of(n)).filter(|d| d.is_dir())).collect()
+    }
+    /// How many can play its games at this computer, each with a console of their own (1: it isn't offered).
+    pub fn most_instances(self, s: &crate::settings::Settings) -> usize {
+        if self.runner().is_heavy() && !s.heavy_instances { 1 } else { self.runner().most_instances() }
+    }
+}
+
+/// Make a console's data folder ready.
+fn prepare(c: Console, n: usize, k: &Known) -> Result<PathBuf, String> {
+    let own = c.data_of(n);
+    if n > 1 {
+        std::fs::create_dir_all(&own).and_then(|_| c.runner().share(&c.data(), &own, k)).map_err(|e| format!("{}: {e}", own.display()))?;
+    }
+    Ok(own)
+}
+
+/// `own` is `main`: one folder for both. One that has something of its own in it stays.
+pub fn link(main: &Path, own: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(main)?;
+    match own.symlink_metadata() {
+        Ok(m) if m.is_symlink() => {
+            if std::fs::read_link(own)? == main {
+                return Ok(());
+            }
+            std::fs::remove_file(own)?;
+        }
+        Ok(_) if std::fs::remove_dir(own).is_err() => return Ok(()),
+        _ => {}
+    }
+    std::fs::create_dir_all(own.parent().unwrap_or(own))?;
+    std::os::unix::fs::symlink(main, own)
+}
+
+/// `own` begins as a copy of `main`, a cache, unless that is too large.
+pub fn seed(main: &Path, own: &Path) -> std::io::Result<()> {
+    if own.symlink_metadata().is_ok() || !main.is_dir() || own_size(main) > SEED {
+        return Ok(());
+    }
+    let new = own.with_extension(format!("new.{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&new);
+    let done = copy(main, &new).and_then(|_| std::fs::rename(&new, own));
+    if done.is_err() {
+        let _ = std::fs::remove_dir_all(&new);
+    }
+    done
+}
+
+fn copy(from: &Path, to: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(to)?;
+    for f in std::fs::read_dir(from)?.flatten() {
+        let (kind, to) = (f.file_type()?, to.join(f.file_name()));
+        if kind.is_dir() {
+            copy(&f.path(), &to)?;
+        } else if kind.is_file() {
+            std::fs::copy(f.path(), to)?;
+        }
+    }
+    Ok(())
+}
+
+/// `own` is an installed game or update as in `main`, without taking the room again: its folders are real, its large files
+/// links, and its small ones copies, made again when another version was installed. What the game added itself stays.
+pub fn installed(main: &Path, own: &Path) -> std::io::Result<()> {
+    let version = |d: &Path| std::fs::read(d.join("PARAM.SFO")).ok();
+    let again = version(main) != version(own);
+    let mut room = SMALL_ALL;
+    same_files(main, own, again, &mut room)
+}
+
+fn same_files(main: &Path, own: &Path, again: bool, room: &mut u64) -> std::io::Result<()> {
+    std::fs::create_dir_all(own)?;
+    // (links to what isn't there any more)
+    for f in std::fs::read_dir(own)?.flatten().filter(|f| f.file_type().is_ok_and(|t| t.is_symlink()) && !f.path().exists()) {
+        std::fs::remove_file(f.path())?;
+    }
+    for f in std::fs::read_dir(main)?.flatten() {
+        let (from, to) = (f.path(), own.join(f.file_name()));
+        if f.file_type()?.is_dir() {
+            same_files(&from, &to, again, room)?;
+            continue;
+        }
+        let there = to.symlink_metadata().ok();
+        let Ok(size) = from.metadata().map(|m| m.len()) else { continue };
+        let small = size <= SMALL && size <= *room;
+        if small {
+            *room -= size;
+        }
+        if there.is_some() && !again {
+            continue;
+        }
+        if there.is_some() {
+            std::fs::remove_file(&to)?;
+        }
+        if small {
+            std::fs::copy(&from, &to)?;
+        } else {
+            std::os::unix::fs::symlink(&from, &to)?;
+        }
+    }
+    Ok(())
+}
+
+/// How much room a folder's own files take, without what it links to.
+pub fn own_size(dir: &Path) -> u64 {
+    std::fs::read_dir(dir).into_iter().flatten().flatten().map(|f| match f.metadata() {
+        Ok(m) if m.is_dir() => own_size(&f.path()),
+        Ok(m) if m.is_file() => m.len(),
+        _ => 0,
+    }).sum()
+}
+
+// --------------------------------------------------------------------------------------------------------- who plays
+
+/// What was chosen for a game: how many play, and what each of them has, where it was chosen.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(default)]
+pub struct Seats {
+    pub count: usize,
+    pub devices: Vec<Option<String>>,
+}
+
+impl Default for Seats {
+    fn default() -> Self {
+        Seats { count: 2, devices: Vec::new() }
+    }
+}
+
+impl Seats {
+    fn file(c: Console) -> PathBuf {
+        c.dir().join("instances.json")
+    }
+    fn all(c: Console) -> BTreeMap<String, Seats> {
+        read_json(&Self::file(c))
+    }
+    pub fn load(c: Console, id: &str) -> Seats {
+        let mut s = Self::all(c).remove(id).unwrap_or_default();
+        s.count = s.count.clamp(2, c.runner().most_instances().max(2));
+        s
+    }
+    pub fn save(&self, c: Console, id: &str) -> Result<(), String> {
+        let mut all = Self::all(c);
+        all.insert(id.to_string(), self.clone());
+        write_json(&Self::file(c), &all)
+    }
+    pub fn forget(c: Console, id: &str) {
+        let mut all = Self::all(c);
+        if all.remove(id).is_some() {
+            let _ = write_json(&Self::file(c), &all);
+        }
+    }
+
+    /// What each player has now: what was chosen, if it is plugged in, and else the next controller nobody has, then the
+    /// keyboard. None: there is nothing left for them.
+    pub fn who(&self, plugged: &[Controller]) -> Vec<Option<String>> {
+        let there = |d: &String| d == KEYBOARD || plugged.iter().any(|p| p.id == *d);
+        let mut who: Vec<Option<String>> = Vec::new();
+        for i in 0..self.count {
+            let chosen = self.devices.get(i).cloned().flatten().filter(|d| there(d) && !who.contains(&Some(d.clone())));
+            who.push(chosen);
+        }
+        for i in 0..self.count {
+            if who[i].is_none() {
+                who[i] = plugged.iter().map(|p| p.id.as_str()).chain([KEYBOARD]).find(|d| who.iter().flatten().all(|w| w != d)).map(str::to_string);
+            }
+        }
+        who
+    }
+
+    /// Give a player something else. Who had it gets what this player had.
+    pub fn choose(&mut self, player: usize, device: &str, plugged: &[Controller]) {
+        let mut who = self.who(plugged);
+        if player >= who.len() {
+            return;
+        }
+        let before = who[player].take();
+        self.devices.resize(self.devices.len().max(who.len()), None);
+        if let Some(other) = who.iter().position(|w| w.as_deref() == Some(device)) {
+            self.devices[other] = before;
+        }
+        self.devices[player] = Some(device.to_string());
+    }
+}
+
+// ------------------------------------------------------------------------------------------------- screens and pictures
+
+#[derive(Clone, Debug, PartialEq)]
+struct Screen {
+    name: String,
+    at: (i32, i32),
+    size: (u32, u32),
+}
+
+/// The screens there are, the primary one first (none, where X11 can't be asked).
+fn screens() -> Vec<Screen> {
+    use x11rb::connection::Connection;
+    use x11rb::protocol::randr::ConnectionExt as _;
+    use x11rb::protocol::xproto::ConnectionExt as _;
+    let ask = || -> Result<Vec<Screen>, Box<dyn std::error::Error>> {
+        let (conn, n) = x11rb::connect(None)?;
+        let mut all = conn.randr_get_monitors(conn.setup().roots[n].root, true)?.reply()?.monitors;
+        all.retain(|m| m.width > 0 && m.height > 0);
+        all.sort_by_key(|m| !m.primary);
+        let mut screens: Vec<Screen> = Vec::new();
+        for m in all {
+            let s = Screen { name: String::from_utf8_lossy(&conn.get_atom_name(m.name)?.reply()?.name).into(), at: (m.x.into(), m.y.into()), size: (m.width.into(), m.height.into()) };
+            // (one that shows the same as another counts once)
+            if screens.iter().all(|o| (o.at, o.size) != (s.at, s.size)) {
+                screens.push(s);
+            }
+        }
+        Ok(screens)
+    };
+    ask().unwrap_or_default()
+}
+
+/// The screen this point is on.
+fn screen_at(all: &[Screen], at: (i32, i32)) -> Option<&Screen> {
+    let on = |p: i32, from: i32, size: u32| p >= from && p < from + size as i32;
+    all.iter().find(|s| on(at.0, s.at.0, s.size.0) && on(at.1, s.at.1, s.size.1))
+}
+
+/// The size of the part of a screen each player gets, None for a whole one: as share.rs lays them out, the first screens
+/// having one more.
+fn parts(count: usize, screens: &[(u32, u32)], spread: bool) -> Vec<Option<(u32, u32)>> {
+    let used = if spread { screens.len() } else { screens.len().min(1) };
+    (0..used).flat_map(|i| {
+        let here = count / used + usize::from(i < count % used);
+        let (w, h) = screens[i];
+        vec![match here { 0 | 1 => None, 2 => Some((w / 2, h)), _ => Some((w / 2, h / 2)) }; here]
+    }).collect()
+}
+
+/// How the console's own picture is, and the sizes a runner takes for it, as far as they are worth it by themselves.
+struct Picture {
+    size: (u32, u32),
+    steps: &'static [(f32, &'static str)],
+    /// The largest on a graphics card without much memory of its own.
+    weak: f32,
+}
+
+fn picture(c: Console) -> Picture {
+    const WHOLE: &[(f32, &str)] = &[(1.0, "1"), (2.0, "2"), (3.0, "3"), (4.0, "4"), (5.0, "5"), (6.0, "6")];
+    match c {
+        Console::Xbox360 => Picture { size: (1280, 720), steps: &WHOLE[..2], weak: 1.0 },
+        Console::Xbox => Picture { size: (640, 480), steps: &WHOLE[..4], weak: 1.0 },
+        Console::Psx => Picture { size: (320, 240), steps: WHOLE, weak: 6.0 },
+        Console::Ps2 => Picture { size: (597, 448), steps: WHOLE, weak: 2.0 },
+        Console::Ps3 => Picture { size: (1280, 720), steps: &[(1.0, "1"), (1.5, "1.5"), (2.0, "2"), (3.0, "3")], weak: 1.0 },
+    }
+}
+
+/// The picture's size for a part of a screen: the smallest that fills it.
+fn fitting(c: Console, part: (u32, u32), strong: bool) -> &'static str {
+    let p = picture(c);
+    let need = (part.0 as f32 / p.size.0 as f32).min(part.1 as f32 / p.size.1 as f32);
+    let can = || p.steps.iter().filter(|s| strong || s.0 <= p.weak);
+    can().find(|s| s.0 >= need).or_else(|| can().last()).map_or("1", |s| s.1)
+}
+
+/// The options with a smaller picture for a part of a screen, unless the player chose its size.
+fn for_part(c: Console, o: &Options, part: Option<(u32, u32)>, strong: bool) -> Options {
+    let mut o = o.clone();
+    if let Some(part) = part {
+        let size = fitting(c, part, strong);
+        if !c.runner().resolutions().is_empty() {
+            if o.resolution == 0 {
+                o.resolution = size.parse().unwrap_or(1);
+            }
+        } else if !o.set.contains_key("resolution") {
+            o.set.insert("resolution".into(), size.into());
+        }
+    }
+    o
+}
+
+/// A graphics card with memory enough of its own is in this computer.
+fn strong_graphics() -> bool {
+    std::fs::read_dir("/sys/class/drm").into_iter().flatten().flatten().any(|d| {
+        let device = d.path().join("device");
+        let driver = std::fs::read_link(device.join("driver")).ok().and_then(|l| Some(l.file_name()?.to_string_lossy().to_string())).unwrap_or_default();
+        let memory = std::fs::read_to_string(device.join("mem_info_vram_total")).ok().and_then(|m| m.trim().parse::<u64>().ok());
+        matches!(driver.as_str(), "nvidia" | "nouveau") || memory.is_some_and(|m| m >= 3500 << 20)
+    })
+}
+
+// ------------------------------------------------------------------------------------------------------------- playing
+
+/// What `--share-screens` starts, and where (share.rs).
+#[derive(Serialize)]
+struct Spec {
+    title: String,
+    spread: bool,
+    /// The screen that is filled first, or shared.
+    screen: Option<String>,
+    /// The seconds the instances have to end when they are asked to.
+    wait: u64,
+    instances: Vec<Instance>,
+}
+
+#[derive(Serialize)]
+struct Instance {
+    command: Vec<String>,
+    env: BTreeMap<String, Option<String>>,
+    stdout: Option<PathBuf>,
+    stderr: Option<PathBuf>,
+    keyboard: bool,
+}
+
+/// How one ended, as `--share-screens` tells it.
+#[derive(Deserialize, Clone, Copy, Debug, PartialEq)]
+struct End {
+    instance: usize,
+    code: Option<i32>,
+    signal: Option<i32>,
+}
+
+impl End {
+    fn is_bad(&self) -> bool {
+        self.code != Some(0)
+    }
+}
+
+/// Why this game can't be started for several players now.
+pub fn not_yet(c: Console, id: &str) -> Option<String> {
+    if !c.installed() {
+        return None; // (said when it is started)
+    }
+    if !knows(c, ONLY_PLAYERS) {
+        return Some(t!("What {console} games run on has to be updated first: this version can't keep the players' controllers apart.", console = c.name()));
+    }
+    (c == Console::Ps3 && crate::ps3::first_start(c, id).is_some())
+        .then(|| t!("Start this game with Play once first, until its picture is there: it is made ready for this computer, which would take several times as long for several players.").into())
+}
+
+/// Whether `--run` was asked to start the game for several players, with where the library's window is.
+pub fn asked_for() -> Option<Option<(i32, i32)>> {
+    let at = std::env::var(SEVERAL_VAR).ok()?;
+    Some(at.split_once(',').and_then(|(x, y)| Some((x.parse().ok()?, y.parse().ok()?))))
+}
+
+/// Play a game with the players chosen for it. `more`: what every one of them is started with.
+pub fn run(c: Console, key: &str, id: &str, k: &Known, o: &Options, more: &[OsString], at: Option<(i32, i32)>, session: play::Session) -> play::Outcome {
+    let settings = crate::settings::Settings::load();
+    let seats = Seats::load(c, id);
+    if seats.count > c.most_instances(&settings) {
+        return session.failed(1, t!("several players with {console} games are turned off in the settings, under Advanced", console = c.name()), None);
+    }
+    if let Some(why) = not_yet(c, id) {
+        return session.failed(1, why, None);
+    }
+    let who: Option<Vec<String>> = seats.who(&c.controllers()).into_iter().collect();
+    let Some(who) = who else {
+        return session.failed(1, t!("there aren't enough controllers for {count} players", count = seats.count), None);
+    };
+    let all = screens();
+    let first = at.and_then(|p| screen_at(&all, p)).or(all.first()).cloned();
+    let mut order = all.clone();
+    order.sort_by_key(|s| (Some(&s.name) != first.as_ref().map(|f| &f.name), s.at));
+    let parts = parts(who.len(), &order.iter().map(|s| s.size).collect::<Vec<_>>(), settings.spread_instances);
+    let strong = strong_graphics() && !(settings.playstation_saves_power && matches!(c, Console::Psx | Console::Ps2 | Console::Ps3));
+
+    let mut instances = Vec::new();
+    let mut logs = Vec::new();
+    for (i, device) in who.iter().enumerate() {
+        let data = match prepare(c, i + 1, k) {
+            Ok(d) => d,
+            Err(e) => return session.failed(1, e, None),
+        };
+        let mut k = k.clone();
+        // (a game installed on the console's hard disk is on this one's too)
+        if let Ok(inside) = k.path.strip_prefix(c.data()) {
+            k.path = data.join(inside);
+        }
+        let players = Players::only(device);
+        let mut cmd = c.command();
+        cmd.env(c.runner().data_var(), &data).env_remove(SEVERAL_VAR);
+        cmd.args(launch_args(c, &k, &for_part(c, o, parts.get(i).copied().flatten(), strong), &players, true)).args(more).arg(ONLY_PLAYERS);
+        for (name, value) in overlay_env(&k) {
+            match name {
+                "POGUE_OVERLAY_GAMERTAG" if i > 0 => cmd.env(name, t!("Player {n}", n = i + 1)),
+                "POGUE_OVERLAY_GAMERPIC" if i > 0 => &mut cmd,
+                _ => cmd.env(name, value),
+            };
+        }
+        let (log, _) = play::new_log(&if i == 0 { key.to_string() } else { format!("{key}+{}", i + 1) });
+        instances.push(instance(&cmd, &log, device == KEYBOARD));
+        logs.push(log);
+    }
+    let spec = Spec { title: k.name.clone(), spread: settings.spread_instances, screen: first.map(|s| s.name), wait: c.runner().stop_wait().as_secs(), instances };
+
+    let program = std::env::var_os(TEST_SHARE_VAR).map(PathBuf::from).or_else(crate::selfinstall::exe_path).unwrap_or_default();
+    let mut cmd = Command::new(&program);
+    cmd.args(["--share-screens", "-"]).env_remove(SEVERAL_VAR).stdin(Stdio::piped()).stdout(Stdio::piped()).process_group(0);
+    let (share_log, file) = play::new_log(&format!("{key}+0"));
+    cmd.stderr(file.map_or_else(Stdio::null, Stdio::from));
+    let mut child = match cmd.spawn() {
+        Ok(c) => c,
+        Err(e) => return session.failed(127, t!("couldn't start {command}: {error}", command = program.display(), error = e), None),
+    };
+    let pgid = child.id() as i32;
+    session.started(pgid, None, None);
+    if let Some(mut to) = child.stdin.take() {
+        let _ = to.write_all(&serde_json::to_vec(&spec).unwrap_or_default());
+    }
+    let from = child.stdout.take();
+    let ends = std::thread::spawn(move || -> Vec<End> {
+        from.into_iter().flat_map(|f| std::io::BufReader::new(f).lines().map_while(Result::ok)).filter_map(|l| serde_json::from_str(&l).ok()).collect()
+    });
+    let wait = c.runner().stop_wait();
+    let mut stopping: Option<Instant> = None;
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(s)) => break s.code().or(s.signal().map(|n| 128 + n)).unwrap_or(-1),
+            Err(_) => break -1,
+            Ok(None) => {}
+        }
+        match stopping {
+            None if play::stop_requested() => {
+                stopping = Some(Instant::now());
+                unsafe { libc::kill(pgid, libc::SIGTERM) };
+            }
+            // (it ends those that don't by themselves)
+            Some(t) if t.elapsed() > wait + Duration::from_secs(1) => unsafe { libc::kill(-pgid, libc::SIGKILL); },
+            _ => {}
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    };
+    // should it have ended before them, they were asked to end too: their saves are waited for
+    let until = Instant::now() + wait;
+    while unsafe { libc::kill(-pgid, 0) } == 0 {
+        if Instant::now() > until {
+            unsafe { libc::kill(-pgid, libc::SIGKILL) };
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    let ends = ends.join().unwrap_or_default();
+    let said = |i: usize| logs.get(i).and_then(|l| std::fs::read(l).ok()).map(|l| String::from_utf8_lossy(&l).to_string()).unwrap_or_default();
+    c.runner().played(c, id, &said(0));
+    if stopping.is_some() {
+        return session.finish(0, true, Some(logs.swap_remove(0)), None, None);
+    }
+    let bad: Vec<&End> = ends.iter().filter(|e| e.is_bad() && e.instance < logs.len()).collect();
+    let why = |e: &End| c.why_it_ended(&said(e.instance), e.signal.is_some());
+    // (its own trouble, before or while they played: the last line it wrote says more)
+    if ends.len() < who.len() {
+        let e = std::fs::read_to_string(&share_log).unwrap_or_default().lines().last().unwrap_or_default().to_string();
+        return session.failed(status.max(1), if e.is_empty() { t!("the windows of the players couldn't be opened").into() } else { t!("the windows of the players couldn't be opened: {e}", e) }, Some(share_log));
+    }
+    if bad.len() == who.len() {
+        let first = bad[0];
+        return session.failed(first.code.unwrap_or(-1), why(first), Some(logs.swap_remove(first.instance)));
+    }
+    if !bad.is_empty() {
+        session.note(bad.iter().map(|e| t!("player {n}'s game ended by itself: {why}", n = e.instance + 1, why = why(e))).collect::<Vec<_>>().join("\n"));
+    }
+    session.finish(0, false, Some(logs.swap_remove(0)), None, None)
+}
+
+/// A runner's command as `--share-screens` takes it.
+fn instance(cmd: &Command, log: &Path, keyboard: bool) -> Instance {
+    let text = |s: &OsStr| s.to_string_lossy().to_string();
+    Instance {
+        command: std::iter::once(cmd.get_program()).chain(cmd.get_args()).map(text).collect(),
+        env: cmd.get_envs().map(|(k, v)| (text(k), v.map(text))).collect(),
+        stdout: Some(log.to_path_buf()),
+        stderr: Some(log.to_path_buf()),
+        keyboard,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn temp(name: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("pogue-instances-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        d
+    }
+    fn write(f: PathBuf, size: usize) {
+        std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+        std::fs::write(f, vec![b'x'; size]).unwrap();
+    }
+
+    #[test]
+    fn computers_typed_in() {
+        assert_eq!(peers("  "), Ok("".into()));
+        assert_eq!(peers("192.168.1.20 , my-pc:3074,, my-pc:3074,box.local"), Ok("192.168.1.20,my-pc:3074,box.local".into()));
+        for (typed, says) in [("10.0.0.1 10.0.0.2", "comma"), ("fe80::1", "IPv4"), ("pc:0", "port"), ("pc:70000", "port"), ("pc:", "port"), ("pc:+5", "port"),
+                              ("192.168.1", "whole address"), ("192.168.1.256", "whole address"), (":80", "isn't an address"), ("a/b", "isn't an address"), ("-x", "isn't an address")] {
+            assert!(peers(typed).unwrap_err().contains(says), "{typed}: {:?}", peers(typed));
+        }
+    }
+
+    #[test]
+    fn who_has_what() {
+        let pads: Vec<Controller> = ["a", "a#2", "b"].map(|i| Controller { id: i.into(), name: "Pad".into() }).into();
+        let who = |s: &Seats, n: usize| s.who(&pads[..n]).into_iter().map(|w| w.unwrap_or("-".into())).collect::<Vec<_>>().join(" ");
+        let mut s = Seats { count: 3, devices: Vec::new() };
+        assert_eq!((who(&s, 3).as_str(), who(&s, 2).as_str(), who(&s, 1).as_str(), who(&s, 0).as_str()), ("a a#2 b", "a a#2 keyboard", "a keyboard -", "keyboard - -"));
+        // the first takes the keyboard: the third, who had it, gets the first's
+        s.choose(0, KEYBOARD, &pads[..2]);
+        assert_eq!(who(&s, 2), "keyboard a#2 a");
+        // what was chosen comes back with its controller, and nobody has the same twice
+        s.choose(1, "b", &pads);
+        assert_eq!((who(&s, 3).as_str(), who(&s, 2).as_str()), ("keyboard b a", "keyboard a#2 a"));
+        s.count = 2;
+        assert_eq!(who(&s, 3), "keyboard b");
+        s.choose(1, KEYBOARD, &pads);
+        assert_eq!(who(&s, 3), "b keyboard");
+    }
+
+    #[test]
+    fn parts_of_the_screens() {
+        let (hd, uhd) = ((1920, 1080), (3840, 2160));
+        assert_eq!(parts(2, &[hd], true), [Some((960, 1080)); 2]);
+        assert_eq!(parts(3, &[hd, uhd], true), [Some((960, 1080)), Some((960, 1080)), None]);
+        assert_eq!(parts(4, &[uhd, hd], false), [Some((1920, 1080)); 4]);
+        assert!(parts(2, &[], true).is_empty());
+        // the picture just fills its part
+        assert_eq!((fitting(Console::Xbox360, (960, 1080), true), fitting(Console::Xbox, (960, 1080), true), fitting(Console::Psx, (960, 1080), true)), ("1", "2", "3"));
+        assert_eq!((fitting(Console::Ps3, (1920, 1080), true), fitting(Console::Ps3, (1920, 1080), false), fitting(Console::Ps2, (1920, 2160), false)), ("1.5", "1", "2"));
+        // not what the player chose, nor on a whole screen
+        let part = Some((960, 540));
+        let mut o = Options::default();
+        assert_eq!(for_part(Console::Xbox, &o, None, true), o);
+        assert_eq!((for_part(Console::Xbox, &o, part, true).resolution, for_part(Console::Ps2, &o, part, true).set["resolution"].as_str()), (2, "2"));
+        o.resolution = 4;
+        assert_eq!(for_part(Console::Xbox, &o, part, true).resolution, 4);
+        let screens = [("A", (0, 0)), ("B", (1920, 0))].map(|(n, at)| Screen { name: n.into(), at, size: hd });
+        assert_eq!((screen_at(&screens, (1920, 5)).unwrap().name.as_str(), screen_at(&screens, (0, 1080))), ("B", None));
+    }
+
+    #[test]
+    fn links_and_copies() {
+        let d = temp("links");
+        let (main, own) = (d.join("data"), d.join("data-2"));
+        // one folder for both, made if it isn't there; an empty one or a link to elsewhere is replaced, a full one stays
+        std::fs::create_dir_all(own.join("patches")).unwrap();
+        for _ in 0..2 {
+            link(&main.join("patches"), &own.join("patches")).unwrap();
+            assert_eq!(std::fs::read_link(own.join("patches")).unwrap(), main.join("patches"));
+        }
+        std::fs::remove_file(own.join("patches")).unwrap();
+        std::os::unix::fs::symlink("/nowhere", own.join("patches")).unwrap();
+        link(&main.join("patches"), &own.join("patches")).unwrap();
+        assert!(own.join("patches").is_dir());
+        write(own.join("full/a"), 1);
+        link(&main.join("full"), &own.join("full")).unwrap();
+        assert!(own.join("full/a").is_file() && !own.join("full").is_symlink());
+        // a cache is copied once
+        write(main.join("core/x/y"), 10);
+        seed(&main.join("core"), &own.join("core")).unwrap();
+        write(main.join("core/later"), 10);
+        seed(&main.join("core"), &own.join("core")).unwrap();
+        assert!(own.join("core/x/y").is_file() && !own.join("core/later").exists());
+        assert_eq!(std::fs::read_dir(&own).unwrap().count(), 3);
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[test]
+    fn an_installed_game() {
+        let d = temp("installed");
+        let (main, own) = (d.join("data/game/BLES00001"), d.join("data-2/game/BLES00001"));
+        write(main.join("PARAM.SFO"), 100);
+        write(main.join("USRDIR/big"), 1 << 20);
+        write(main.join("USRDIR/small"), 200);
+        installed(&main, &own).unwrap();
+        assert!(own.join("USRDIR/big").is_symlink() && own.join("USRDIR/big").is_file() && !own.join("USRDIR/small").is_symlink());
+        assert_eq!((own_size(&own), own_size(&main)), (300, 300 + (1 << 20)));
+        // what the game changed and added there stays, until another version is installed
+        write(own.join("USRDIR/small"), 5);
+        write(own.join("USRDIR/mine"), 5);
+        installed(&main, &own).unwrap();
+        assert_eq!(own_size(&own), 110);
+        write(main.join("PARAM.SFO"), 101);
+        std::fs::remove_file(main.join("USRDIR/big")).unwrap();
+        installed(&main, &own).unwrap();
+        assert_eq!((own_size(&own), own.join("USRDIR/big").is_symlink()), (306, false));
+        // removing it leaves the first one's files
+        write(main.join("USRDIR/big"), 1 << 20);
+        installed(&main, &own).unwrap();
+        std::fs::remove_dir_all(&own).unwrap();
+        assert!(main.join("USRDIR/big").is_file());
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[test]
+    fn what_each_console_has_of_its_own() {
+        let d = temp("own");
+        let k = Known { title_id: "BLES00001".into(), ..Default::default() };
+        for c in Console::ALL {
+            let (main, own) = (d.join(c.name()).join("data"), d.join(c.name()).join("data-2"));
+            for f in ["hdd/eeprom.bin", "content/E/profile", "cards/x/1.mcr", "console-id", "rpcs3/dev_hdd0/home/00000001/savedata/BLES00001A/x", "rpcs3/dev_hdd0/game/BLES00001/PARAM.SFO", "rpcs3/dev_hdd0/game/OTHER/PARAM.SFO", "lock"] {
+                write(main.join(f), 10);
+            }
+            std::fs::create_dir_all(&own).unwrap();
+            c.runner().share(&main, &own, &k).unwrap();
+            for f in ["hdd/eeprom.bin", "content", "cards", "console-id", "rpcs3/dev_hdd0/home/00000001/savedata", "rpcs3/dev_hdd0/game/OTHER", "lock"] {
+                assert!(!own.join(f).exists(), "{}: {f}", c.name());
+            }
+            assert_eq!(own.join("rpcs3/dev_hdd0/game/BLES00001/PARAM.SFO").is_file(), c == Console::Ps3);
+        }
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[test]
+    fn how_they_end() {
+        let e: End = serde_json::from_str(r#"{"instance":1,"code":null,"signal":11}"#).unwrap();
+        assert!(e.is_bad() && !End { instance: 0, code: Some(0), signal: None }.is_bad());
+        let mut cmd = Command::new("/x/xbox-pogue");
+        cmd.args(["launch", "/g"]).env("A", "1").env_remove("B");
+        let i = instance(&cmd, Path::new("/l/run.log"), true);
+        assert_eq!((i.command.len(), i.env["A"].as_deref(), i.env["B"].as_deref(), i.keyboard), (3, Some("1"), None, true));
+        let s = crate::settings::Settings::default();
+        assert_eq!(Console::ALL.map(|c| c.most_instances(&s)), [1, 4, 2, 4, 1]);
+    }
+}

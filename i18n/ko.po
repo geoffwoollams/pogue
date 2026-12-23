@@ -49,6 +49,10 @@ msgstr "Pogue에서 설정한 초대 Xbox 및 Xbox 360 게임"
 msgid "PlayStation, PlayStation 2 and PlayStation 3 games set up in Pogue"
 msgstr "Pogue에서 설정한 PlayStation, PlayStation 2, PlayStation 3 게임"
 
+#: src/ui/consoles.rs:568
+msgid "Player 1 has your saves. The others have saves of their own, kept for the next time."
+msgstr "플레이어 1은 내 저장 데이터를 씁니다. 다른 플레이어는 각자의 저장 데이터가 있고, 다음에도 그대로 남아 있습니다."
+
 #: src/ps2.rs:24
 msgid "16:9 is for games with a widescreen option of their own: turn it on in the game too."
 msgstr "16:9는 자체 와이드스크린 옵션이 있는 게임용입니다. 게임 안에서도 켜세요."
@@ -445,6 +449,10 @@ msgstr "{title} 추가 중"
 msgid "Adding {title} ({i} of {n})"
 msgstr "{title} 추가 중({n}개 중 {i}번째)"
 
+#: src/ui/dialogs.rs:112
+msgid "Advanced"
+msgstr "고급"
+
 #: src/ui/dialogs.rs:1155
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr "wine-pogue가 업데이트되면 모든 게임의 프리픽스를 한 번에 업데이트"
@@ -623,6 +631,10 @@ msgstr "방향키"
 #: src/ui/dialogs.rs:270
 msgid "Arrows or a controller to move, Enter or A to choose, Escape or B to close."
 msgstr "방향키나 컨트롤러로 이동, Enter 또는 A로 선택, Esc 또는 B로 닫기."
+
+#: src/ui/consoles.rs:597
+msgid "As evenly as possible. Turned off, they all share one screen: the one Pogue is on, or the main one where the desktop doesn't tell Pogue which that is."
+msgstr "최대한 고르게 나눕니다. 끄면 모두 한 화면을 나눠 씁니다. Pogue가 있는 화면이며, 데스크톱이 Pogue에 그 화면을 알려 주지 않으면 주 화면입니다."
 
 #: src/guestos.rs:163
 msgid "As fast as this computer"
@@ -1078,6 +1090,10 @@ msgstr "설정 닫기"
 msgid "Closing a game"
 msgstr "게임 닫기"
 
+#: src/ui/consoles.rs:602
+msgid "Computers that aren't found"
+msgstr "찾지 못하는 컴퓨터"
+
 #: src/manifest.rs:153
 msgid "Connect to and accept connections from your home or work network"
 msgstr "집이나 회사 네트워크에 연결하고 연결 받기"
@@ -1089,6 +1105,10 @@ msgstr "{name}에 연결하는 중"
 #: src/net/send.rs:484
 msgid "Connecting to {name} again"
 msgstr "{name}에 다시 연결하는 중"
+
+#: src/ui/consoles.rs:603
+msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
+msgstr "콘솔 게임은 같은 네트워크와 대부분의 VPN에 있는 다른 컴퓨터를 스스로 찾습니다. 찾지 못하는 컴퓨터가 있으면 여기에 주소나 이름을 입력하세요."
 
 #: src/ui/android.rs:190
 msgid "Continue"
@@ -1450,6 +1470,22 @@ msgstr "라이브러리의 모든 게임"
 #: src/ui/mod.rs:1434
 msgid "Every version is ready to play"
 msgstr "모든 버전을 플레이할 수 있습니다"
+
+#: src/ui/sidebar.rs:201
+msgid "Everyone at this computer, each with a console and a part of the screen of their own"
+msgstr "이 컴퓨터에서 여럿이 함께 플레이합니다. 각자 자기 콘솔과 자기 화면 영역이 있습니다"
+
+#: src/ui/consoles.rs:524
+msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own LAN menu, so the game needs to have one."
+msgstr "각자 자기 콘솔과 자기 화면 영역이 생깁니다. 그런 다음 게임 안의 LAN 메뉴에서 만나므로, 게임에 그 메뉴가 있어야 합니다."
+
+#: src/ui/consoles.rs:522
+msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own System Link menu, so the game needs to have one."
+msgstr "각자 자기 콘솔과 자기 화면 영역이 생깁니다. 그런 다음 게임 안의 시스템 링크 메뉴에서 만나므로, 게임에 그 메뉴가 있어야 합니다."
+
+#: src/ui/consoles.rs:523
+msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own link cable menu, so the game needs to have one."
+msgstr "각자 자기 콘솔과 자기 화면 영역이 생깁니다. 그런 다음 게임 안의 링크 케이블 메뉴에서 만나므로, 게임에 그 메뉴가 있어야 합니다."
 
 #: src/ui/sidebar.rs:543
 msgid "Everything for this game in one menu (Space, or X on a controller)"
@@ -2230,6 +2266,10 @@ msgstr "모두 그대로 두기"
 msgid "Keyboard"
 msgstr "키보드"
 
+#: src/ui/consoles.rs:536
+msgid "Keyboard and mouse"
+msgstr "키보드와 마우스"
+
 #: src/knownapps_schema.rs:195
 msgid "Keypad *"
 msgstr "숫자 키패드 *"
@@ -2433,6 +2473,10 @@ msgstr "Steam, Lutris, Heroic, Bottles 게임 찾는 중…"
 #: src/ps2.rs:112
 msgid "Looking for a PlayStation 2 BIOS"
 msgstr "PlayStation 2 BIOS 찾는 중"
+
+#: src/ui/consoles.rs:564
+msgid "Looking for controllers…"
+msgstr "컨트롤러 찾는 중…"
 
 #: src/ui/mod.rs:2143
 msgid "Looking for games on this PC"
@@ -2771,6 +2815,10 @@ msgstr "이 컴퓨터 밖으로는 연결되지 않습니다: 인터넷도, LAN 
 #: src/ui/game_menu.rs:21
 msgid "Nothing beyond this computer is reachable: no internet, no LAN games"
 msgstr "이 컴퓨터 밖으로는 연결되지 않음: 인터넷도, LAN 게임도 안 됨"
+
+#: src/ui/consoles.rs:543
+msgid "Nothing left"
+msgstr "남은 것이 없음"
 
 #: src/runtime.rs:654
 msgid "Nothing to remove"
@@ -3372,6 +3420,10 @@ msgstr "다른 앱에 웹 로그인 제공"
 #: src/settings.rs:173
 msgid "Purchases in games and add-ons"
 msgstr "게임 내 구매 및 추가 콘텐츠"
+
+#: src/ui/consoles.rs:611
+msgid "Put commas between several. It counts for the games of every console, from their next start."
+msgstr "여러 대는 쉼표로 구분하세요. 모든 콘솔의 게임에 다음 시작부터 적용됩니다."
 
 #: src/ui/dialogs.rs:288
 msgid "Put inside the package, in its redist folder, where wine-pogue takes them from on install: it then sets the game up with no downloads. Windows ignores the folder."
@@ -4082,6 +4134,15 @@ msgstr "설치 프로그램이 디스크를 한 장씩 요청하지만 모두 �
 msgid "Setup runs by itself, without questions, then Windows starts as it will each time."
 msgstr "설치는 질문 없이 저절로 진행되고, 그다음 Windows는 매번 그렇게 시작합니다."
 
+#: src/ui/consoles.rs:595
+msgid "Several players at this computer"
+msgstr "이 컴퓨터에서 여러 명이 플레이"
+
+#: src/ui/game_menu.rs:122
+#: src/ui/sidebar.rs:200
+msgid "Several players…"
+msgstr "여러 명이 플레이…"
+
 #: src/manifest.rs:274
 msgid "Share a folder with its publisher's other apps"
 msgstr "같은 게시자의 다른 앱과 폴더 공유"
@@ -4350,6 +4411,10 @@ msgstr "사운드 카드:"
 msgid "Space"
 msgstr "Space"
 
+#: src/ui/consoles.rs:596
+msgid "Spread the players over all screens"
+msgstr "플레이어를 모든 화면에 나누기"
+
 #: src/guestos.rs:177
 msgid "Standard VGA"
 msgstr "표준 VGA"
@@ -4398,6 +4463,10 @@ msgstr "전체 화면 대신 창으로 시작합니다. 전체 화면에서는 �
 #: src/ui/windows.rs:1246
 msgid "Start the game in a window instead of full screen (Alt+Enter switches while playing)"
 msgstr "게임을 전체 화면 대신 창 모드로 시작(플레이 중 Alt+Enter로 전환)"
+
+#: src/instances.rs:419
+msgid "Start this game with Play once first, until its picture is there: it is made ready for this computer, which would take several times as long for several players."
+msgstr "먼저 이 게임을 “플레이”로 한 번 시작해 화면이 나올 때까지 기다리세요. 이 컴퓨터에 맞게 게임을 준비하는데, 여러 명으로 시작하면 몇 배나 오래 걸립니다."
 
 #: src/manifest.rs:248
 msgid "Start when you sign in"
@@ -4755,6 +4824,10 @@ msgstr "CD 케이스나 정품 인증서에 적힌 키입니다. 비워 두면 �
 msgid "The link names a game Pogue doesn't have (any more). Open Pogue to see your games."
 msgstr "이 링크가 가리키는 게임이 Pogue에 없습니다(더 이상). Pogue를 열어 게임을 확인하세요."
 
+#: src/ui/consoles.rs:608
+msgid "The list isn't used until this is right."
+msgstr "바르게 고칠 때까지 이 목록은 사용되지 않습니다."
+
 #: src/ui/activity.rs:67
 msgid "The new version starts as soon as the other updates finish."
 msgstr "다른 업데이트가 끝나는 대로 새 버전이 시작됩니다."
@@ -4831,6 +4904,14 @@ msgid "There are patches for version {versions} of this game."
 msgid_plural "There are patches for versions {versions} of this game."
 msgstr[0] "이 게임의 {versions} 버전용 패치가 있습니다."
 
+#: src/ui/consoles.rs:566
+msgid "There aren't enough controllers: plug in another one, or choose fewer players."
+msgstr "컨트롤러가 부족합니다. 하나 더 연결하거나 플레이어 수를 줄이세요."
+
+#: src/ui/consoles.rs:566
+msgid "There aren't enough controllers: plug one in."
+msgstr "컨트롤러가 부족합니다. 하나를 연결하세요."
+
 #: src/ui/consoles.rs:397
 msgid "There is none in your Downloads folder."
 msgstr "다운로드 폴더에 없습니다."
@@ -4879,6 +4960,10 @@ msgstr "아직 설정되지 않았습니다. 파일은 그 자리에 두고 연�
 #: src/ui/windows.rs:691
 msgid "These changes are made to it while it's off:"
 msgstr "꺼져 있는 동안 다음과 같이 변경합니다:"
+
+#: src/ui/consoles.rs:600
+msgid "These consoles ask a lot of the computer, and once more for every player: even with two, large games can be too slow on a fast laptop."
+msgstr "이 콘솔들은 컴퓨터에 부담이 크고, 플레이어마다 그만큼 더 듭니다. 두 명이라도 큰 게임은 빠른 노트북에서 너무 느릴 수 있습니다."
 
 #: src/ui/library.rs:419
 msgid "These games, their pictures and settings, to Pogue on another computer on this network"
@@ -5474,6 +5559,10 @@ msgstr "설치 프로그램이 설치한 항목이 아직 {prefix}에 있습니�
 msgid "What your computer is and how your games run, to help decide what to fix next."
 msgstr "사용 중인 컴퓨터와 게임 실행 상태입니다. 다음에 무엇을 고칠지 정하는 데 도움이 됩니다."
 
+#: src/instances.rs:416
+msgid "What {console} games run on has to be updated first: this version can't keep the players' controllers apart."
+msgstr "먼저 {console} 게임 실행 환경을 업데이트해야 합니다. 이 버전은 플레이어별로 컨트롤러를 나누지 못합니다."
+
 #: src/consoles.rs:377
 msgid "What {console} games run on is up to date"
 msgstr "{console} 게임 실행 환경이 최신 상태입니다"
@@ -5676,6 +5765,10 @@ msgstr "X (□)"
 #: src/settings.rs:368
 msgid "Xbox"
 msgstr "Xbox"
+
+#: src/ui/consoles.rs:599
+msgid "Xbox 360 and PlayStation 3 games too"
+msgstr "Xbox 360 및 PlayStation 3 게임도 포함"
 
 #: src/others.rs:45
 msgid "Xbox 360 game"
@@ -6497,6 +6590,10 @@ msgstr "또는"
 msgid "partition {num} isn't described on the disc"
 msgstr "파티션 {num}이(가) 디스크에 기술되어 있지 않습니다"
 
+#: src/instances.rs:542
+msgid "player {n}'s game ended by itself: {why}"
+msgstr "플레이어 {n}의 게임이 저절로 종료되었습니다: {why}"
+
 #: src/export.rs:614
 msgid "reading {file}: {e}"
 msgstr "{file} 읽는 중: {e}"
@@ -6512,6 +6609,10 @@ msgstr "사본에 {name} 등록 실패(regedit: {s})"
 #: src/net/receive.rs:472
 msgid "saves that would go outside the game's places"
 msgstr "게임 위치 밖으로 들어가게 될 저장 데이터"
+
+#: src/instances.rs:433
+msgid "several players with {console} games are turned off in the settings, under Advanced"
+msgstr "{console} 게임의 여러 명 플레이가 설정의 “고급”에서 꺼져 있습니다"
 
 #: src/ui/sidebar.rs:297
 msgid "shared"
@@ -6709,9 +6810,21 @@ msgstr "전송이 취소됨"
 msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
 msgstr "설치된 버전은 다른 사람이 서명한 것입니다. 먼저 제거하세요(저장 데이터도 삭제됩니다)"
 
+#: src/instances.rs:535
+msgid "the windows of the players couldn't be opened"
+msgstr "플레이어들의 창을 열지 못했습니다"
+
+#: src/instances.rs:535
+msgid "the windows of the players couldn't be opened: {e}"
+msgstr "플레이어들의 창을 열지 못했습니다: {e}"
+
 #: src/playstation.rs:30
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr "{console} 시스템 소프트웨어가 설치되어 있지 않습니다. Pogue를 열어 설정하세요"
+
+#: src/instances.rs:440
+msgid "there aren't enough controllers for {count} players"
+msgstr "플레이어 {count}명이 쓸 컨트롤러가 부족합니다"
 
 #: src/playstation.rs:17
 msgid "there is more than one game in it"
@@ -7625,6 +7738,10 @@ msgstr "{title}이(가) 실행되지 않았습니다"
 msgid "{title} didn't start: {e}."
 msgstr "{title}을(를) 시작하지 못했습니다: {e}."
 
+#: src/ui/consoles.rs:520
+msgid "{title} for several players"
+msgstr "{title} 여러 명이 플레이"
+
 #: src/bundle.rs:929
 msgid "{title} has no folder in the bundle"
 msgstr "번들에 {title}의 폴더가 없습니다"
@@ -7828,6 +7945,26 @@ msgstr "{what} 실패: {reason}"
 #: src/ui/windows.rs:1432
 msgid "{z}×"
 msgstr "{z}×"
+
+#: src/instances.rs:49
+msgid "“{address}” isn't a whole address: it has four numbers from 0 to 255, like 192.168.1.20"
+msgstr "“{address}”은(는) 완전한 주소가 아닙니다. 192.168.1.20처럼 0에서 255 사이의 숫자 네 개로 되어 있습니다"
+
+#: src/instances.rs:50
+msgid "“{address}” isn't an address or a computer's name"
+msgstr "“{address}”은(는) 주소도 컴퓨터 이름도 아닙니다"
+
+#: src/instances.rs:39
+msgid "“{address}”: only IPv4 addresses (like 192.168.1.20) and names can be used"
+msgstr "“{address}”: IPv4 주소(예: 192.168.1.20)와 이름만 쓸 수 있습니다"
+
+#: src/instances.rs:36
+msgid "“{address}”: put a comma between two computers"
+msgstr "“{address}”: 두 컴퓨터 사이에 쉼표를 넣으세요"
+
+#: src/instances.rs:43
+msgid "“{address}”: the port after the colon is a number from 1 to 65535"
+msgstr "“{address}”: 콜론 뒤의 포트는 1에서 65535 사이의 숫자입니다"
 
 #: src/ui/game_menu.rs:102
 #: src/ui/sidebar.rs:161
