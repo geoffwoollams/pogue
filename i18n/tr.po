@@ -7126,3 +7126,15 @@ msgstr "{name}, Pogue'un yükleyebileceği bir şey değil: bir paket dosyası (
 #: src/xbox.rs:53
 msgid "the game stopped responding"
 msgstr "oyun yanıt vermiyor"
+
+#: src/consoles.rs
+msgid "{console} games can't be played on this computer yet: what they run on isn't made for {arch} processors."
+msgstr "{console} oyunları bu bilgisayarda henüz oynanamıyor: üzerinde çalıştıkları programın {arch} işlemciler için sürümü yok."
+
+#: src/runtime.rs
+msgid "{folder} is a wine-pogue for another kind of processor: this computer needs the one for {arch}"
+msgstr "{folder} başka bir işlemci türü için bir wine-pogue: bu bilgisayara {arch} için olanı gerekiyor"
+
+#: src/wingames.rs
+msgid "A whole Windows needs DOSBox-X, and wine-pogue has none for ARM64 computers yet: install the DOSBox-X package of your Linux distribution, if it has one."
+msgstr "Eksiksiz bir Windows için DOSBox-X gerekir ve wine-pogue'un ARM64 bilgisayarlar için henüz bir DOSBox-X'i yok: varsa Linux dağıtımınızın DOSBox-X paketini yükleyin."

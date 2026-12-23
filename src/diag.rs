@@ -283,10 +283,19 @@ fn version_of(cmd: &str, arg: &str) -> Option<String> {
         .map(|l| l.rsplit("] ").next().unwrap_or(l).trim().chars().take(120).collect())
 }
 
+/// An ARM64 processor, whose /proc/cpuinfo has only numbers: lscpu's name for it, or the kind of computer alone.
+fn arm_cpu() -> String {
+    let names = Command::new("lscpu").env("LC_ALL", "C").stdin(Stdio::null()).stderr(Stdio::null()).output().ok()
+        .map(|o| String::from_utf8_lossy(&o.stdout).lines().filter_map(|l| l.trim().strip_prefix("Model name:").map(|n| n.trim().to_string()))
+            .filter(|n| !n.is_empty() && n != "-").collect::<Vec<_>>()).unwrap_or_default();
+    format!("{} {}", crate::arch::Arch::HERE.label(), names.join(" + ")).trim().to_string()
+}
+
 /// A shared library's version from the file its soname points to ("libSDL2-2.0.so.0" -> "2.32.10" ...).
 fn library_version(soname: &str) -> Option<String> {
+    let kind = match crate::arch::Arch::HERE { crate::arch::Arch::X86_64 => "x86-64", crate::arch::Arch::Aarch64 => "AArch64" };
     let text = output("ldconfig", &["-p"]).or_else(|| output("/sbin/ldconfig", &["-p"]))?;
-    let path = text.lines().filter(|l| l.contains(soname) && l.contains("x86-64")).find_map(|l| l.split("=> ").nth(1))?.trim().to_string();
+    let path = text.lines().filter(|l| l.contains(soname) && l.contains(kind)).find_map(|l| l.split("=> ").nth(1))?.trim().to_string();
     let real = std::fs::canonicalize(&path).ok()?;
     let name = real.file_name()?.to_string_lossy().to_string();
     Some(name.split(".so.").nth(1).unwrap_or(&name).to_string())
@@ -347,7 +356,7 @@ pub fn system() -> Value {
     let gpus = gpus();
     let mem = meminfo();
     let cpu = read("/proc/cpuinfo").lines().find_map(|l| l.strip_prefix("model name").and_then(|r| r.split_once(':')).map(|(_, v)| v.trim().to_string()))
-        .unwrap_or_default();
+        .unwrap_or_else(arm_cpu);
     let product = format!("{} {}", read("/sys/class/dmi/id/sys_vendor"), read("/sys/class/dmi/id/product_name")).trim().to_string();
     // the library window runs on XWayland and keeps the Wayland display aside (main.rs): the session is Wayland still
     let wayland = !env("WAYLAND_DISPLAY").is_empty() || !env("UWP_GUI_SAVED_WAYLAND_DISPLAY").is_empty();

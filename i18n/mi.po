@@ -7126,3 +7126,15 @@ msgstr "ehara a {name} i tētahi mea ka tāutahia e Pogue: whakatakahia mai he k
 #: src/xbox.rs:53
 msgid "the game stopped responding"
 msgstr "kāore te kēmu e whakautu ana"
+
+#: src/consoles.rs
+msgid "{console} games can't be played on this computer yet: what they run on isn't made for {arch} processors."
+msgstr "Kāore anō e taea ngā kēmu {console} te purei i tēnei rorohiko: kāore he putanga mō ngā pūtukatuka {arch} o te mea e whakahaere ana i a rātou."
+
+#: src/runtime.rs
+msgid "{folder} is a wine-pogue for another kind of processor: this computer needs the one for {arch}"
+msgstr "he wine-pogue a {folder} mō tētahi atu momo pūtukatuka: me whai tēnei rorohiko i te mea mō {arch}"
+
+#: src/wingames.rs
+msgid "A whole Windows needs DOSBox-X, and wine-pogue has none for ARM64 computers yet: install the DOSBox-X package of your Linux distribution, if it has one."
+msgstr "E hiahiatia ana a DOSBox-X e tētahi Windows katoa, engari kāore anō he mea a wine-pogue mō ngā rorohiko ARM64: tāutahia te mōkihi DOSBox-X o tō tohanga Linux, mēnā he mea tāna."

@@ -7126,3 +7126,15 @@ msgstr "{name} não é algo que o Pogue instale: solte um arquivo de pacote (.ap
 #: src/xbox.rs:53
 msgid "the game stopped responding"
 msgstr "o jogo parou de responder"
+
+#: src/consoles.rs
+msgid "{console} games can't be played on this computer yet: what they run on isn't made for {arch} processors."
+msgstr "Os jogos de {console} ainda não podem ser jogados neste computador: aquilo em que eles rodam não existe para processadores {arch}."
+
+#: src/runtime.rs
+msgid "{folder} is a wine-pogue for another kind of processor: this computer needs the one for {arch}"
+msgstr "{folder} é um wine-pogue para outro tipo de processador: este computador precisa do que é para {arch}"
+
+#: src/wingames.rs
+msgid "A whole Windows needs DOSBox-X, and wine-pogue has none for ARM64 computers yet: install the DOSBox-X package of your Linux distribution, if it has one."
+msgstr "Um Windows completo precisa do DOSBox-X, e o wine-pogue ainda não tem um para computadores ARM64: instale o pacote DOSBox-X da sua distribuição Linux, se ela tiver um."

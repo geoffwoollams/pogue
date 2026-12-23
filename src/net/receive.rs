@@ -5,6 +5,7 @@
 //! sender to come back (the files that arrived are kept, and the one cut off is taken up where it stopped). Once
 //! every file is there, the games are set up from that folder as from a .pogue bundle (bundle::import_from).
 use super::identity::{self, hex, unhex, Identity};
+use crate::arch::Arch;
 use super::proto::{self, Decision, Extra, FileEntry, Hello, Msg, Offer, Want};
 use super::wire::{Channel, Frame};
 use super::{clean_name, clean_title, is_local, Event, PORT};
@@ -203,7 +204,7 @@ pub fn listen(id: Identity, stop: Arc<AtomicBool>, events: Sender<Event>, wake: 
 
 /// This computer's Hello.
 pub fn my_hello(name: &str, trusted: bool) -> Hello {
-    let own_dosbox = paths::uwp_data().join("dosbox-x/bin/dosbox-x").is_file() || crate::runtime::Runtime::dosbox().is_some();
+    let own_dosbox = crate::runtime::Runtime::dosbox().is_some();
     Hello {
         proto: proto::PROTOCOL,
         min_proto: proto::MIN_PROTOCOL,
@@ -213,6 +214,7 @@ pub fn my_hello(name: &str, trusted: bool) -> Hello {
         trusted,
         runners: crate::runtime::installed_kinds().into_iter().map(|k| k.key().to_string()).collect(),
         dosbox: own_dosbox,
+        arch: Arch::HERE.name().into(),
     }
 }
 
@@ -407,13 +409,13 @@ fn check(mut offer: Offer, name: &str, trusted: bool, fp: &str, hello: &Hello) -
     // what the games need that isn't here
     let have = crate::runtime::installed_kinds().into_iter().any(|k| k.complete());
     let need: HashSet<String> = offer.games.iter().filter_map(|g| g.runner.clone()).collect();
-    let runners = if hello.can("runner") {
+    let runners = if hello.can("runner") && hello.same_kind(Arch::HERE) {
         offer.runners.iter().filter(|r| !have && need.contains(&r.kind) && crate::runtime::RunnerKind::from_key(&r.kind).is_some_and(|k| k.complete())).take(1).cloned().collect()
     } else {
         Vec::new()
     };
-    let own_dosbox = paths::uwp_data().join("dosbox-x/bin/dosbox-x").is_file() || crate::runtime::Runtime::dosbox().is_some();
-    let dosbox = offer.dosbox.clone().filter(|_| hello.can("dosbox") && !own_dosbox && offer.games.iter().any(|g| g.dosbox));
+    let own_dosbox = crate::runtime::Runtime::dosbox().is_some();
+    let dosbox = offer.dosbox.clone().filter(|_| hello.can("dosbox") && hello.same_kind(Arch::HERE) && !own_dosbox && offer.games.iter().any(|g| g.dosbox));
     Ok(Incoming { transfer: offer.transfer.clone(), name: if name.is_empty() { identity::short(fp) } else { name.to_string() },
                   id: fp.to_string(), trusted, offer, icons, here, saves_here, runners, dosbox,
                   session: Arc::new(Mutex::new(None)), resume: None })

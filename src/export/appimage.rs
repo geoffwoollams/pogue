@@ -1,5 +1,5 @@
-//! The AppImage of a standalone export: AppImage's own runtime (appimage/runtime-x86_64, from
-//! github.com/AppImage/type2-runtime release 20251108) followed by a squashfs image of the finished export folder, made
+//! The AppImage of a standalone export: AppImage's own runtime (appimage/runtime-x86_64 or -aarch64, from
+//! github.com/AppImage/type2-runtime release 20251108: the one for the Wine in it) followed by a squashfs image of the finished export folder, made
 //! here (backhand), so neither appimagetool nor mksquashfs is needed.
 //!
 //! The image is read-only when it runs, so AppRun (appimage/AppRun.sh) keeps the prefix, game.conf and logs in a folder
@@ -14,7 +14,10 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
+#[cfg(not(target_arch = "aarch64"))]
 const RUNTIME: &[u8] = include_bytes!("appimage/runtime-x86_64");
+#[cfg(target_arch = "aarch64")]
+const RUNTIME: &[u8] = include_bytes!("appimage/runtime-aarch64");
 const RUNTIME_LICENSE: &str = include_str!("appimage/LICENSE.type2-runtime");
 const APPRUN: &str = include_str!("appimage/AppRun.sh");
 
@@ -152,6 +155,7 @@ mod tests {
         let (tx, _rx) = std::sync::mpsc::channel();
         write(&Ctx::for_test(tx), &dir, &dest, sizes.iter().sum::<usize>() as u64).unwrap();
 
+        assert_eq!(crate::arch::Arch::of_program(&dest), Some(crate::arch::Arch::HERE));
         let file = std::io::BufReader::new(std::fs::File::open(&dest).unwrap());
         let fs = backhand::FilesystemReader::from_reader_with_offset(file, RUNTIME.len() as u64).unwrap();
         let mut seen = 0;
