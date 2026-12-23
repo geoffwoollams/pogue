@@ -642,7 +642,7 @@ impl Gui {
             gui.banner(Level::Warning, t!("There's no X11 display, so games can't open their windows: install Xwayland \
                 (the xwayland or xorg-xwayland package), or turn it on in your desktop's settings, then restart Pogue."));
         }
-        // for testing: open Settings at a section (POGUE_TEST_SETTINGS=0..5)
+        // for testing: open Settings at a section (POGUE_TEST_SETTINGS=0..6)
         if let Some(section) = std::env::var("POGUE_TEST_SETTINGS").ok().and_then(|v| v.parse::<usize>().ok()) {
             gui.dialog = Some(Dialog::Settings { section: section.min(dialogs::SECTIONS.len() - 1) });
         }
@@ -1214,6 +1214,7 @@ impl Gui {
                 UiEvent::NetAskCode { transfer, peer, tries, wrong, reply } => self.net_ask_code(transfer, peer, tries, wrong, reply),
                 UiEvent::NetPaired { transfer, ok, tries } => self.net_paired(&transfer, ok, tries),
                 UiEvent::NetReceived(r) => self.net_received(*r),
+                UiEvent::NeedsBios => self.ask_bios(None),
                 UiEvent::RuntimeReady => {
                     self.rt = Runtime::current(&self.settings);
                     self.rt_version = self.rt.wine_version();
@@ -1532,6 +1533,9 @@ impl Gui {
         if a.other_source() == Some(crate::others::Source::Android) && !self.android_can_play(a) {
             return;
         }
+        if !self.console_can_play(a) {
+            return;
+        }
         let fullscreen = self.fullscreen && self.settings.fullscreen_games;
         match play::start(a, fullscreen) {
             Ok(()) => {
@@ -1553,8 +1557,8 @@ impl Gui {
                     .set_title(t!("Choose a framework package or mrt100.dll")).set_directory(&home).pick_file(),
                 Pick::Android => rfd::FileDialog::new().add_filter(t!("Android games"), &["apk", "APK", "xapk", "XAPK", "apks", "APKS", "apkm", "APKM"])
                     .set_title(t!("Choose an Android game")).set_directory(&home).pick_file(),
-                Pick::ConsoleFile => rfd::FileDialog::new().set_title(t!("Choose an Xbox or Xbox 360 game")).set_directory(&home).pick_file(),
-                Pick::ConsoleFolder => rfd::FileDialog::new().set_title(t!("Choose an Xbox or Xbox 360 game's folder, or a folder of them")).set_directory(&home).pick_folder(),
+                Pick::ConsoleFile => rfd::FileDialog::new().set_title(t!("Choose an Xbox or PlayStation game")).set_directory(&home).pick_file(),
+                Pick::ConsoleFolder => rfd::FileDialog::new().set_title(t!("Choose an Xbox or PlayStation game's folder, or a folder of them")).set_directory(&home).pick_folder(),
                 Pick::Iso => rfd::FileDialog::new().add_filter(t!("Disc images"), DISC_EXTENSIONS).set_title(t!("Choose a disc image")).set_directory(&home).pick_file(),
                 Pick::Folder | Pick::AddVersionFolder => rfd::FileDialog::new().set_title(t!("Choose the folder with AppxManifest.xml")).set_directory(&home).pick_folder(),
                 Pick::FrameworkFolder(_) => rfd::FileDialog::new().set_title(t!("Choose a folder of framework packages")).set_directory(&home).pick_folder(),
@@ -1782,7 +1786,7 @@ impl Gui {
         let (path, is_file, info) = if p.is_file() {
             if !install::is_package_file(&p) && !install::is_encrypted_package(&p) {
                 self.banner(Level::Warning, t!("{name} isn't something Pogue installs: drop a package file (.appx, .msix, \
-                                                     .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox or Xbox 360 game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg).", name));
+                                                     .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox or PlayStation game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg).", name));
                 return;
             }
             let info = install::inspect_package_file(&p);
@@ -2283,6 +2287,13 @@ impl eframe::App for Gui {
                 self.failure_notice(&key, &r, &title);
             }
         }
+        // for testing: a console's dialog (POGUE_TEST_DIALOG=bios, first or remove, the last for the game selected)
+        if self.frames > 10 {
+            if let Ok(which) = std::env::var("POGUE_TEST_DIALOG") {
+                std::env::remove_var("POGUE_TEST_DIALOG");
+                self.test_console_dialog(&which);
+            }
+        }
         // for testing: a screenshot of the window to a PNG file once the library has settled (POGUE_TEST_SCREENSHOT=<file>,
         // with POGUE_TEST_SELECT=<game id> to select a game first, after POGUE_TEST_DELAY seconds, 5 unless told), then Pogue closes
         if let Ok(file) = std::env::var("POGUE_TEST_SCREENSHOT") {
@@ -2324,7 +2335,7 @@ impl eframe::App for Gui {
             let screen = ctx.screen_rect();
             let p = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("drop")));
             p.rect_filled(screen, 0.0, egui::Color32::from_black_alpha(170));
-            p.text(screen.center(), egui::Align2::CENTER_CENTER, t!("Drop a package, a Windows, Windows 3.x, DOS, Android, Xbox or Xbox 360 game or installer, a folder or a disc image to add it"),
+            p.text(screen.center(), egui::Align2::CENTER_CENTER, t!("Drop a package, a Windows, Windows 3.x, DOS, Android, Xbox or PlayStation game or installer, a folder or a disc image to add it"),
                    egui::FontId::new(22.0, fonts::title_family()), egui::Color32::WHITE);
         }
         ctx.request_repaint_after(Duration::from_millis(if self.jobs.busy() || !self.starting.is_empty() { 250 } else { 1000 }));
@@ -2485,11 +2496,11 @@ impl Gui {
                                 self.pick(Pick::Android);
                                 ui.close_menu();
                             }
-                            if ui.button(t!("An Xbox or Xbox 360 game: its disc image or package…")).clicked() {
+                            if ui.button(t!("An Xbox or PlayStation game: its disc image or package…")).clicked() {
                                 self.pick(Pick::ConsoleFile);
                                 ui.close_menu();
                             }
-                            if ui.button(t!("Xbox and Xbox 360 games: a folder with one or more…")).clicked() {
+                            if ui.button(t!("Xbox and PlayStation games: a folder with one or more…")).clicked() {
                                 self.pick(Pick::ConsoleFolder);
                                 ui.close_menu();
                             }

@@ -79,6 +79,14 @@ pub fn fetch_text_if_there(url: &str) -> Result<Option<String>, String> {
     }
 }
 
+/// The same, of at most `most` bytes.
+pub fn fetch_text_up_to(url: &str, most: u64) -> Result<String, String> {
+    let r = agent().get(url).call().map_err(|e| format!("{url}: {e}"))?; // not translated: only the URL and the error
+    let mut text = String::new();
+    r.into_reader().take(most).read_to_string(&mut text).map_err(|e| format!("{url}: {e}"))?; // not translated: only the URL and the error
+    Ok(text)
+}
+
 /// Download to `dest` (through a .part file), calling `progress` with the fraction done when the size is known.
 pub fn download(url: &str, dest: &Path, mut progress: impl FnMut(Option<f32>, u64)) -> Result<(), String> {
     let resp = agent().get(url).call().map_err(|e| t!("download failed: {url}: {e}", url, e))?;

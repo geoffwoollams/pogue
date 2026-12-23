@@ -42,7 +42,11 @@ mod padkeys;
 mod paths;
 mod peicon;
 mod play;
+mod playstation;
 mod procs;
+mod ps2;
+mod ps3;
+mod psx;
 mod run_mode;
 mod runtime;
 mod saves;
@@ -71,12 +75,12 @@ const HELP: &str = "Pogue — install and play UWP apps and games with wine-pogu
 
 Usage:
   pogue [FILE...]              open the library; package files, folders, ISOs, Android games
-                               (.apk, .xapk, .apks, .apkm), Xbox and Xbox 360 games given are offered for install
+                               (.apk, .xapk, .apks, .apkm), Xbox and PlayStation games given are offered for install
   pogue --run PACKAGE-NAME     start an app set up with wine-pogue, keeping its play time (what launchers and
                                Steam shortcuts run); or a game from elsewhere by its id (steam:<appid>,
                                lutris:<slug>, heroic:..., bottles:..., win:<id>,
                                android:<package>, xbox:<title id>,
-                               xbox360:<title id>)
+                               xbox360:<title id>, psx:, ps2: or ps3:<serial>)
   pogue pogue://run/ID         play a game by its ID (shown in its details; pogue://show/ID selects it instead)
   pogue --stop PACKAGE-NAME    stop a game started with --run, as the library's Stop does: it is killed if it
                                hasn't closed after 10 seconds
@@ -320,25 +324,25 @@ fn main() {
                 jobs.queue("test", move |ctx| android::uninstall(ctx, &id, &id)); // not translated: a job run in the terminal (CLI), its title never shown
                 std::process::exit(job_in_terminal(jobs));
             }
-            "--test-xbox360-setup" | "--test-xbox-setup" => {
-                // for testing: download and put in place what a console's games need, from POGUE_TEST_XBOX360_LIST or
-                // POGUE_TEST_XBOX_LIST
-                let console = test_console(&a);
+            a if test_console(a, "setup").is_some() => {
+                // for testing: download and put in place what a console's games need, from POGUE_TEST_XBOX360_LIST,
+                // POGUE_TEST_PS2_LIST ...
+                let console = test_console(a, "setup").unwrap();
                 let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
                 jobs.queue("test", move |ctx| console.set_up(ctx)); // not translated: a job run in the terminal (CLI), its title never shown
                 std::process::exit(job_in_terminal(jobs));
             }
-            "--test-xbox360-add" | "--test-xbox-add" => {
+            a if test_console(a, "add").is_some() => {
                 // for testing: add a console's games as dropping them on the library does
-                let console = test_console(&a);
+                let console = test_console(a, "add").unwrap();
                 let places: Vec<PathBuf> = args.by_ref().map(PathBuf::from).collect();
                 let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
                 jobs.queue("test", move |ctx| console.add(ctx, &places, true)); // not translated: a job run in the terminal (CLI), its title never shown
                 std::process::exit(job_in_terminal(jobs));
             }
-            "--test-xbox360-remove" | "--test-xbox-remove" => {
-                // for testing: remove a console's game (its title id) with its saves, as the library's Remove does
-                let r = test_console(&a).remove(&args.next().unwrap_or_default(), true);
+            a if test_console(a, "remove").is_some() => {
+                // for testing: remove a console's game (its title id) with its saves and what it installed, as the library's Remove does
+                let r = test_console(a, "remove").unwrap().remove(&args.next().unwrap_or_default(), true, true);
                 std::process::exit(r.map_or_else(|e| { eprintln!("{e}"); 1 }, |_| 0));
             }
             "--test-consoles" => {
@@ -794,9 +798,9 @@ fn bundle_cli(dest: &std::path::Path, ids: &[String]) -> i32 {
     job_in_terminal(jobs)
 }
 
-/// The console a test's option is for: `--test-xbox-…`.
-fn test_console(option: &str) -> consoles::Console {
-    consoles::Console::ALL.into_iter().find(|c| option.starts_with(&format!("--test-{}-", c.source().key()))).expect("an option for a console")
+/// The console a test's option is for: `--test-xbox-add`, `--test-ps2-setup` ...
+fn test_console(option: &str, what: &str) -> Option<consoles::Console> {
+    consoles::Console::ALL.into_iter().find(|c| option == format!("--test-{}-{what}", c.source().key()))
 }
 
 /// Wait for the one job queued, printing its output.

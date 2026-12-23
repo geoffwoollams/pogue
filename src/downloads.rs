@@ -74,7 +74,7 @@ fn parse_for(text: &str, pogue: &str, testing: bool, arch: Arch) -> Vec<Entry> {
     for line in text.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')) {
         let f: Vec<&str> = line.split_whitespace().collect();
         let [name, version, sha256, min, sources @ ..] = f.as_slice() else { continue };
-        let sources: Vec<String> = sources.iter().filter(|s| testing || s.starts_with("https://")).map(|s| s.to_string()).collect();
+        let sources: Vec<String> = sources.iter().filter(|s| testing || s.starts_with("https://") || is_sonys(s)).map(|s| s.to_string()).collect();
         if github::parse_sha256(sha256).is_none() || github::newer(min, pogue) {
             continue;
         }
@@ -91,6 +91,12 @@ fn parse_for(text: &str, pogue: &str, testing: bool, arch: Arch) -> Vec<Entry> {
         out.push(Entry { name: name.to_string(), version: version.to_string(), sha256: sha256.to_lowercase(), sources });
     }
     out
+}
+
+/// Sony's own server for its console's software, which has no https: the checksum is what makes sure of the file, as of
+/// every other one.
+fn is_sonys(url: &str) -> bool {
+    url.strip_prefix("http://").and_then(|u| u.split('/').next()).is_some_and(|host| host.ends_with(".ps3.update.playstation.net"))
 }
 
 pub fn entry<'a>(list: &'a [Entry], name: &str) -> Result<&'a Entry, String> {
@@ -132,7 +138,7 @@ pub fn fetch(ctx: &Ctx, e: &Entry, cache: &Path, testing: bool, progress: &mut d
                     }
                     // not the right file, or carried on from another one: from the start once, then the next source
                     let _ = std::fs::remove_file(&part);
-                    why = t!("{url}: not the right file (its SHA-256 doesn't match)", url);
+                    why = t!("{url}: not the right file (its SHA-256 doesn't match)", url = place(url));
                     if before == 0 {
                         break;
                     }
@@ -152,9 +158,17 @@ pub fn fetch(ctx: &Ctx, e: &Entry, cache: &Path, testing: bool, progress: &mut d
     Err(t!("couldn't download {name}: {why}", name = e.name, why))
 }
 
+/// Where a download comes from, for the player: the server and the file, not whose folder there it is in.
+fn place(url: &str) -> String {
+    match url.split_once("://").and_then(|(_, rest)| Some((rest.split_once('/')?.0, rest.rsplit_once('/')?.1))) {
+        Some((server, file)) => format!("{server}: {file}"),
+        None => url.to_string(),
+    }
+}
+
 /// Download `url` to `part`, after what `part` has already.
 fn fetch_from(ctx: &Ctx, url: &str, part: &Path, progress: &mut dyn FnMut(u64)) -> Result<(), String> {
-    ctx.line(url);
+    ctx.line(place(url));
     let mut have = part.metadata().map(|m| m.len()).unwrap_or(0);
     let mut reader: Box<dyn Read> = if let Some(p) = Path::new(url).is_absolute().then(|| Path::new(url)) {
         have = 0;
@@ -174,7 +188,8 @@ fn fetch_from(ctx: &Ctx, url: &str, part: &Path, progress: &mut dyn FnMut(u64)) 
             }
             // everything was here already
             Err(ureq::Error::Status(416, _)) if have > 0 => return Ok(()),
-            Err(e) => return Err(t!("download failed: {url}: {e}", url, e)),
+            // (the error itself starts with the whole address)
+            Err(e) => return Err(t!("download failed: {url}: {e}", url = place(url), e = e.to_string().trim_start_matches(url).trim_start_matches(": "))),
         }
     };
     let mut out = std::fs::OpenOptions::new().create(true).write(true).append(have > 0).truncate(have == 0).open(part)
@@ -213,6 +228,11 @@ mod tests {
     use super::*;
 
     #[test]
+    fn where_from() {
+        assert_eq!((place("https://github.com/Somebody/packs/archive/1b2f.tar.gz").as_str(), place("/srv/a").as_str()), ("github.com: 1b2f.tar.gz", "/srv/a"));
+    }
+
+    #[test]
     fn each_computer_gets_its_own_files() {
         let sha = |c: &str| c.repeat(64);
         let old = format!("runtime v1 {} 0 https://x/x86\npatches p1 {} 0 https://x/p\nsystem s1 {} 0 https://x/s\n", sha("a"), sha("b"), sha("c"));
@@ -236,5 +256,9 @@ mod tests {
         assert_eq!(l, vec![Entry { name: "system".into(), version: "v2".into(), sha256: b, sources: vec!["https://x/2".into()] }]);
         assert_eq!(parse(&text, "0.7.0", false)[0].version, "v1");
         assert_eq!(parse(&text, "0.8.0", true)[0].sources.len(), 2);
+        // plain http only from the one server that has nothing else
+        let a = "a".repeat(64);
+        let l = parse(&format!("firmware 4.93 {a} 0 http://dus01.ps3.update.playstation.net/PS3UPDAT.PUP http://x/ps3.update.playstation.net http://ps3.update.playstation.net.x/a\n"), "0.8.0", false);
+        assert_eq!(l[0].sources, ["http://dus01.ps3.update.playstation.net/PS3UPDAT.PUP"]);
     }
 }

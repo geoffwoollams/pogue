@@ -18,7 +18,7 @@ impl Runner for XeniaPogue {
         "XENIA_POGUE_DATA"
     }
     fn list_url(&self) -> &'static str {
-        "https://raw.githubusercontent.com/geoffwoollams/xenia-pogue/master/downloads_xenia.txt"
+        "https://raw.githubusercontent.com/geoffwoollams/xenia-pogue/main/downloads_xenia.txt"
     }
     fn list_var(&self) -> &'static str {
         "POGUE_TEST_XBOX360_LIST"
@@ -26,8 +26,8 @@ impl Runner for XeniaPogue {
     fn parts(&self) -> &'static [Part] {
         // (of the patches' whole repository, only its folder of patches)
         const PARTS: [Part; 2] = [
-            Part { name: RUNTIME, size: 7_000_000, into: "runtime", only: None, optional: false },
-            Part { name: "patches", size: 340_000, into: "data/patches", only: Some(("*/patches/*.patch.toml", 2)), optional: true },
+            Part { name: RUNTIME, size: 7_000_000, into: "runtime", only: None, optional: false, given: None },
+            Part { name: "patches", size: 340_000, into: "data/patches", only: Some(("*/patches/*.patch.toml", 2)), optional: true, given: None },
         ];
         &PARTS
     }
