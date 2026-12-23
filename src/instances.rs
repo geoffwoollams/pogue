@@ -810,7 +810,18 @@ mod tests {
         assert_eq!(size("PARAM.SFO"), 5);
         installed(&main, &own, &files, true).unwrap();
         assert_eq!(size("PARAM.SFO"), 100);
-        // an installed file that a game writes to is shared no longer
+        // ps3-pogue gives a shared file a copy of its own before a game writes to it: the first one's isn't changed, and the
+        // copy stays
+        write(main.join("USRDIR/other"), 1 << 20);
+        let with = put_since(&main, 0);
+        installed(&main, &own, &with, true).unwrap();
+        assert!(is_one("USRDIR/other"));
+        std::fs::copy(own.join("USRDIR/other"), own.join("own")).unwrap();
+        std::fs::rename(own.join("own"), own.join("USRDIR/other")).unwrap();
+        write(own.join("USRDIR/other"), 9);
+        installed(&main, &own, &with, false).unwrap();
+        assert_eq!((size("USRDIR/other"), main.join("USRDIR/other").metadata().unwrap().len()), (9, 1 << 20));
+        // and without that a file that was written to is shared no longer
         std::fs::OpenOptions::new().append(true).open(own.join("USRDIR/big")).unwrap().write_all(b"more").unwrap();
         installed(&main, &own, &files, false).unwrap();
         assert!(!is_one("USRDIR/big"));
