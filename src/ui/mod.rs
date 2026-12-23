@@ -3160,8 +3160,8 @@ fn minimise_button(ui: &mut egui::Ui) -> egui::Response {
 
 impl Gui {
     /// The grid's zoom beside the search: smaller, a slider, larger (only for the grid).
-    /// The library's filter beside the zoom: an icon button whose menu chooses the games shown (All, UWP, 16-bit, Win32,
-    /// External), kept in the settings; lit while it hides some. Reached like the bar's other controls: the mouse, a
+    /// The library's filter beside the zoom: an icon button whose menu chooses the games shown, kept in the
+    /// settings; lit while it hides some. Reached like the bar's other controls: the mouse, a
     /// tap, or the keyboard's and controller's left and right along the bar.
     fn filter_control(&mut self, ui: &mut egui::Ui, items: &mut Vec<(f32, egui::Id)>, was_focused: Option<egui::Id>) {
         use crate::settings::GameFilter;

@@ -40,9 +40,23 @@ msgstr "+ Yükle"
 msgid "+ adds another key a button presses at the same time, such as Ctrl+Alt, or Enter and Alt for menus and play alike."
 msgstr "+, bir düğmenin aynı anda bastığı bir tuş daha ekler; örneğin Ctrl+Alt ya da hem menüler hem oyun için Enter ve Alt."
 
-#: src/settings.rs:365
-msgid "16-bit"
-msgstr "16 bit"
+msgid "Modern Windows"
+msgstr "Modern Windows"
+
+msgid "Retro"
+msgstr "Retro"
+
+msgid "Store apps, and Windows games and programs set up in Pogue"
+msgstr "Store uygulamaları ile Pogue'da kurulmuş Windows oyunları ve programları"
+
+msgid "Windows 3.x and DOS games, and old Windows installations"
+msgstr "Windows 3.x ve DOS oyunları ile eski Windows kurulumları"
+
+msgid "Original Xbox and Xbox 360 games set up in Pogue"
+msgstr "Pogue'da kurulan ilk Xbox ve Xbox 360 oyunları"
+
+msgid "PlayStation, PlayStation 2 and PlayStation 3 games set up in Pogue"
+msgstr "Pogue'da kurulan PlayStation, PlayStation 2 ve PlayStation 3 oyunları"
 
 #: src/ps2.rs:24
 msgid "16:9 is for games with a widescreen option of their own: turn it on in the game too."
@@ -1730,10 +1744,6 @@ msgstr "{name} bilgisayarından oyunlar"
 msgid "Games go into {folder}"
 msgstr "Oyunlar şuraya gider: {folder}"
 
-#: src/settings.rs:370
-msgid "Games of the first PlayStation set up in Pogue"
-msgstr "Pogue'da kurulan ilk PlayStation oyunları"
-
 #: src/ui/dialogs.rs:1019
 msgid "Games see you signed in to this Microsoft and Xbox account. Nothing reaches Microsoft: wine-pogue answers for it. Used from each game's next start."
 msgstr "Oyunlar sizi bu Microsoft ve Xbox hesabıyla giriş yapmış görür. Microsoft'a hiçbir şey ulaşmaz: onun yerine wine-pogue yanıt verir. Her oyunun bir sonraki başlatılışından itibaren kullanılır."
@@ -2980,10 +2990,6 @@ msgstr "{version} sürümünün seçenekleri"
 msgid "Or choose a town or city"
 msgstr "Ya da bir kasaba veya şehir seçin"
 
-#: src/settings.rs:368
-msgid "Original Xbox games set up in Pogue"
-msgstr "Pogue'da kurulan ilk Xbox oyunları"
-
 #: src/ui/windows.rs:1193
 msgid "Other"
 msgstr "Diğer"
@@ -2991,10 +2997,6 @@ msgstr "Diğer"
 #: src/ui/network.rs:453
 msgid "Other Pogues on this network see this computer by its name and can offer it games and saves. Nothing comes without you accepting it here."
 msgstr "Bu ağdaki diğer Pogue'lar bu bilgisayarı adıyla görür ve ona oyun ve kayıt önerebilir. Siz burada kabul etmedikçe hiçbir şey gelmez."
-
-#: src/settings.rs:366
-msgid "Other Windows games and programs set up in Pogue"
-msgstr "Pogue'da kurulmuş diğer Windows oyunları ve programları"
 
 #: src/ui/sidebar.rs:651
 msgid "Other add-ons"
@@ -3208,17 +3210,9 @@ msgstr "PlayStation 2 oyunları bir PlayStation 2'nin BIOS'unu gerektirir. Kendi
 msgid "PlayStation 2 games need the BIOS of a PlayStation 2: open Pogue and drop yours on it"
 msgstr "PlayStation 2 oyunları bir PlayStation 2'nin BIOS'unu gerektirir: Pogue'u açıp kendinizinkini üzerine bırakın"
 
-#: src/settings.rs:371
-msgid "PlayStation 2 games set up in Pogue"
-msgstr "Pogue'da kurulan PlayStation 2 oyunları"
-
 #: src/others.rs:49
 msgid "PlayStation 3 game"
 msgstr "PlayStation 3 oyunu"
-
-#: src/settings.rs:372
-msgid "PlayStation 3 games set up in Pogue"
-msgstr "Pogue'da kurulan PlayStation 3 oyunları"
 
 #: src/others.rs:47
 msgid "PlayStation game"
@@ -4481,10 +4475,6 @@ msgstr "Oyun dursun"
 msgid "Store app"
 msgstr "Store uygulaması"
 
-#: src/settings.rs:364
-msgid "Store apps and games (UWP)"
-msgstr "Store uygulamaları ve oyunları (UWP)"
-
 #: src/ps2.rs:34
 msgid "Straight to the game, without the console's own start"
 msgstr "Konsolun kendi açılışı olmadan doğrudan oyuna"
@@ -5088,10 +5078,6 @@ msgstr "DOSBox-X'in başka bir gölgelendiricisinin adını yazın (glshaders kl
 msgid "Type this code on {name}"
 msgstr "Bu kodu {name} bilgisayarında yazın"
 
-#: src/settings.rs:364
-msgid "UWP"
-msgstr "UWP"
-
 #: src/ui/mod.rs:1552
 msgid "UWP packages"
 msgstr "UWP paketleri"
@@ -5565,10 +5551,6 @@ msgstr "Geniş ekran"
 msgid "Widescreen patches"
 msgstr "Geniş ekran yamaları"
 
-#: src/settings.rs:366
-msgid "Win32"
-msgstr "Win32"
-
 #: src/guestos.rs:36
 msgid "Windows 1.x"
 msgstr "Windows 1.x"
@@ -5584,10 +5566,6 @@ msgstr "Windows 3.0"
 #: src/guestos.rs:39
 msgid "Windows 3.1"
 msgstr "Windows 3.1"
-
-#: src/settings.rs:365
-msgid "Windows 3.x and DOS games"
-msgstr "Windows 3.x ve DOS oyunları"
 
 #: src/bundle.rs:123
 #: src/wingames.rs:49
@@ -5734,17 +5712,9 @@ msgstr "X (kare)"
 msgid "Xbox"
 msgstr "Xbox"
 
-#: src/settings.rs:369
-msgid "Xbox 360"
-msgstr "Xbox 360"
-
 #: src/others.rs:45
 msgid "Xbox 360 game"
 msgstr "Xbox 360 oyunu"
-
-#: src/settings.rs:369
-msgid "Xbox 360 games set up in Pogue"
-msgstr "Pogue'da kurulan Xbox 360 oyunları"
 
 #: src/ui/mod.rs:2503
 msgid "Xbox and PlayStation games: a folder with one or more…"

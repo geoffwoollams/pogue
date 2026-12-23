@@ -378,6 +378,7 @@ One convention, the one Māori software (MS, G) uses:
 | game patches (players' optional changes, such as 60 FPS) | whakarerekētanga kēmu (patches) | tapi | own: as the file's "ngā whakarerekētanga (mods)"; TA "whakarerekē" change, alteration, modification (TA has no -tanga entry). They change a game rather than mend it: TA "tapi" is to patch, mend, darn, with no computing sense given. English kept in brackets. **[check]** |
 | Retro Gaming / retro games | Kēmu tawhito | kēmu o mua | own: TA "tawhito" old, out of date; no entry for retro in TA. As "He Windows tawhito". **[check]** |
 | Modern Gaming / modern games | Kēmu o nāianei | kēmu hou | own: TA "o nāianei" of the present time, contemporary. Not hou alone, which also reads as "new games"; "newer" is hou ake. **[check]** |
+| Modern Windows / Retro (the library filter's choices) | Windows o nāianei / Kēmu tawhito | Tawhito | own: as the two rows above. Not "Tawhito" alone, which has nothing to describe and reads as just "old". **[check]** |
 | Players (sidebar) / Player {n} | Kaitākaro / Kaitākaro {n} | — | TA "kaitākaro" (in the table). A controller for a player to use: mā ("Mā te kaitākaro 1 ngā pūmana kēmu katoa"). |
 | resolution | taumira | — | MS (MT, Taiuru): "screen resolution → taumira mata". Not in TA. |
 | texture (graphics) | kanokano | kakano | MS (MT, Taiuru): "Add Texture → Tāpirihia te Kanokano". TA "kakano" is grain, texture of cloth, colour. |

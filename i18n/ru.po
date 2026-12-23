@@ -40,9 +40,23 @@ msgstr "+ Установить"
 msgid "+ adds another key a button presses at the same time, such as Ctrl+Alt, or Enter and Alt for menus and play alike."
 msgstr "+ добавляет ещё одну клавишу, которую кнопка нажимает одновременно, например Ctrl+Alt, или Enter и Alt — и для меню, и для игры."
 
-#: src/settings.rs:365
-msgid "16-bit"
-msgstr "16-бит"
+msgid "Modern Windows"
+msgstr "Современные Windows"
+
+msgid "Retro"
+msgstr "Ретро"
+
+msgid "Store apps, and Windows games and programs set up in Pogue"
+msgstr "Приложения Store, а также игры и программы для Windows, настроенные в Pogue"
+
+msgid "Windows 3.x and DOS games, and old Windows installations"
+msgstr "Игры для Windows 3.x и DOS, а также установленные старые Windows"
+
+msgid "Original Xbox and Xbox 360 games set up in Pogue"
+msgstr "Игры для первой Xbox и Xbox 360, настроенные в Pogue"
+
+msgid "PlayStation, PlayStation 2 and PlayStation 3 games set up in Pogue"
+msgstr "Игры для PlayStation, PlayStation 2 и PlayStation 3, настроенные в Pogue"
 
 #: src/ps2.rs:24
 msgid "16:9 is for games with a widescreen option of their own: turn it on in the game too."
@@ -1736,10 +1750,6 @@ msgstr "Игры с {name}"
 msgid "Games go into {folder}"
 msgstr "Игры будут помещены в {folder}"
 
-#: src/settings.rs:370
-msgid "Games of the first PlayStation set up in Pogue"
-msgstr "Игры для первой PlayStation, настроенные в Pogue"
-
 #: src/ui/dialogs.rs:1019
 msgid "Games see you signed in to this Microsoft and Xbox account. Nothing reaches Microsoft: wine-pogue answers for it. Used from each game's next start."
 msgstr "Игры видят, что вы вошли в эту учётную запись Microsoft и Xbox. В Microsoft ничего не уходит: за неё отвечает сам wine-pogue. Применяется со следующего запуска каждой игры."
@@ -2990,10 +3000,6 @@ msgstr "Параметры версии {version}"
 msgid "Or choose a town or city"
 msgstr "Или выберите город"
 
-#: src/settings.rs:368
-msgid "Original Xbox games set up in Pogue"
-msgstr "Игры для первой Xbox, настроенные в Pogue"
-
 #: src/ui/windows.rs:1193
 msgid "Other"
 msgstr "Другое"
@@ -3001,10 +3007,6 @@ msgstr "Другое"
 #: src/ui/network.rs:453
 msgid "Other Pogues on this network see this computer by its name and can offer it games and saves. Nothing comes without you accepting it here."
 msgstr "Другие Pogue в этой сети видят этот компьютер по его имени и могут предлагать ему игры и сохранения. Ничего не придёт, пока вы не примете это здесь."
-
-#: src/settings.rs:366
-msgid "Other Windows games and programs set up in Pogue"
-msgstr "Другие игры и программы для Windows, настроенные в Pogue"
 
 #: src/ui/sidebar.rs:651
 msgid "Other add-ons"
@@ -3218,17 +3220,9 @@ msgstr "Играм для PlayStation 2 нужен BIOS от PlayStation 2. Щё
 msgid "PlayStation 2 games need the BIOS of a PlayStation 2: open Pogue and drop yours on it"
 msgstr "играм для PlayStation 2 нужен BIOS от PlayStation 2: откройте Pogue и перетащите туда свой"
 
-#: src/settings.rs:371
-msgid "PlayStation 2 games set up in Pogue"
-msgstr "Игры для PlayStation 2, настроенные в Pogue"
-
 #: src/others.rs:49
 msgid "PlayStation 3 game"
 msgstr "Игра для PlayStation 3"
-
-#: src/settings.rs:372
-msgid "PlayStation 3 games set up in Pogue"
-msgstr "Игры для PlayStation 3, настроенные в Pogue"
 
 #: src/others.rs:47
 msgid "PlayStation game"
@@ -4495,10 +4489,6 @@ msgstr "Игра замирает"
 msgid "Store app"
 msgstr "Приложение Store"
 
-#: src/settings.rs:364
-msgid "Store apps and games (UWP)"
-msgstr "Приложения и игры Store (UWP)"
-
 #: src/ps2.rs:34
 msgid "Straight to the game, without the console's own start"
 msgstr "Сразу в игру, без заставки самой консоли"
@@ -5106,10 +5096,6 @@ msgstr "Введите название другого шейдера DOSBox-X (
 msgid "Type this code on {name}"
 msgstr "Введите этот код на {name}"
 
-#: src/settings.rs:364
-msgid "UWP"
-msgstr "UWP"
-
 #: src/ui/mod.rs:1552
 msgid "UWP packages"
 msgstr "UWP-пакеты"
@@ -5583,10 +5569,6 @@ msgstr "Широкий экран"
 msgid "Widescreen patches"
 msgstr "Патчи для широкого экрана"
 
-#: src/settings.rs:366
-msgid "Win32"
-msgstr "Win32"
-
 #: src/guestos.rs:36
 msgid "Windows 1.x"
 msgstr "Windows 1.x"
@@ -5602,10 +5584,6 @@ msgstr "Windows 3.0"
 #: src/guestos.rs:39
 msgid "Windows 3.1"
 msgstr "Windows 3.1"
-
-#: src/settings.rs:365
-msgid "Windows 3.x and DOS games"
-msgstr "Игры для Windows 3.x и DOS"
 
 #: src/bundle.rs:123
 #: src/wingames.rs:49
@@ -5752,17 +5730,9 @@ msgstr "X (квадрат)"
 msgid "Xbox"
 msgstr "Xbox"
 
-#: src/settings.rs:369
-msgid "Xbox 360"
-msgstr "Xbox 360"
-
 #: src/others.rs:45
 msgid "Xbox 360 game"
 msgstr "Игра для Xbox 360"
-
-#: src/settings.rs:369
-msgid "Xbox 360 games set up in Pogue"
-msgstr "Игры для Xbox 360, настроенные в Pogue"
 
 #: src/ui/mod.rs:2503
 msgid "Xbox and PlayStation games: a folder with one or more…"
