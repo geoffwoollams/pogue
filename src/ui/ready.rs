@@ -15,17 +15,21 @@ use eframe::egui::{self, Color32, Pos2, Rect, RichText, Stroke, Vec2};
 const STAY: f64 = 6.0;
 const TILE: f32 = 116.0;
 /// The card at its widest, with room for a tile more when there is another kind of game.
-pub(super) const CARD: f32 = Kind::ALL.len() as f32 * 144.0;
+pub(super) const CARD: f32 = Kind::ALL.len() as f32 * 160.0;
+/// About how many MB each part of what Windows games need is to download: wine-pogue, and the first setup's two.
+const WINE: f32 = 250.0;
+const OLD: f32 = 40.0;
+const NEW: f32 = 640.0;
 const RING: f32 = 27.0;
 /// The same where only one fits beside another: lower, so that all of them fit below each other.
 const LOW_TILE: f32 = 44.0;
 const LOW_RING: f32 = 17.0;
 
+/// The kinds of game there are, as in the library's filter.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub(super) enum Kind {
+    /// wine-pogue, and what old and newer games and Store apps need.
     Windows,
-    Retro,
-    Modern,
     /// Both the original's and the Xbox 360's.
     Xbox,
     /// All three's.
@@ -34,13 +38,11 @@ pub(super) enum Kind {
 }
 
 impl Kind {
-    const ALL: [Kind; 6] = [Kind::Windows, Kind::Retro, Kind::Modern, Kind::Xbox, Kind::PlayStation, Kind::Android];
+    const ALL: [Kind; 4] = [Kind::Windows, Kind::Xbox, Kind::PlayStation, Kind::Android];
 
     fn name(self) -> &'static str {
         match self {
             Kind::Windows => t!("Windows games"),
-            Kind::Retro => t!("Retro games"),
-            Kind::Modern => t!("Modern games"),
             Kind::Xbox => t!("Xbox games"),
             Kind::PlayStation => t!("PlayStation games"),
             Kind::Android => t!("Android games"),
@@ -50,9 +52,7 @@ impl Kind {
     /// Its share of the whole: about how many MB it is to download.
     fn weight(self) -> f32 {
         match self {
-            Kind::Windows => 250.0,
-            Kind::Retro => 40.0,
-            Kind::Modern => 640.0,
+            Kind::Windows => WINE + OLD + NEW,
             Kind::Xbox => 13.0,
             Kind::PlayStation => 240.0,
             Kind::Android => 570.0,
@@ -91,7 +91,7 @@ pub(super) struct Ready {
     small: bool,
     /// The furthest the whole got: it never goes back (a step whose progress isn't known counts as nothing).
     furthest: f32,
-    /// How far the modern games' downloads were last said to be: each file's start says nothing.
+    /// How far the newer Windows games' downloads were last said to be: each file's start says nothing.
     modern: Option<f32>,
     done_at: Option<f64>,
     setup: Option<usize>,
@@ -209,10 +209,10 @@ impl Gui {
         if let Ok(show) = std::env::var("POGUE_TEST_READY") {
             let busy = |p: f32| Now::Busy(Some(p), String::new());
             return Kind::ALL.into_iter().zip(match show.as_str() {
-                "done" => [Now::Done, Now::Done, Now::Done, Now::Done, Now::Done, Now::Never(String::new())],
-                "bios" => [Now::Done, Now::Done, Now::Done, Now::Done, Now::Needs(needs_bios()), Now::Done],
-                "failed" => [Now::Done, Now::Done, Now::Failed(String::new()), Now::Done, Now::Needs(needs_bios()), Now::Failed(String::new())],
-                _ => [Now::Done, Now::Busy(None, String::new()), Now::Waiting, Now::Done, busy(0.63), busy(0.42)],
+                "done" => [Now::Done, Now::Done, Now::Done, Now::Never(String::new())],
+                "bios" => [Now::Done, Now::Done, Now::Needs(needs_bios()), Now::Done],
+                "failed" => [Now::Failed(String::new()), Now::Done, Now::Needs(needs_bios()), Now::Failed(String::new())],
+                _ => [busy(0.63), Now::Done, Now::Waiting, busy(0.42)],
             }).collect();
         }
         let no_android = self.no_android();
@@ -240,7 +240,8 @@ impl Gui {
         if let Now::Busy(far, _) = &mut modern {
             *far = far.or(self.ready.modern);
         }
-        let windows = of(self.job(self.runtime_job.as_ref().map(|(id, _)| *id)), self.rt.installed());
+        let wine = of(self.job(self.runtime_job.as_ref().map(|(id, _)| *id)), self.rt.installed());
+        let windows = together(vec![(WINE, wine), (OLD, part(setup::Part::Retro)), (NEW, modern.clone())]);
         let there = |c: &Console| !c.may_not_be_out() || c.installed() || c.unsupported().is_some() || self.ready.consoles[*c as usize].is_some();
         let consoles = |k: Kind| together(k.consoles().iter().filter(|c| there(c)).map(|c| {
             let now = c.unsupported().map_or_else(|| of(self.job(self.ready.consoles[*c as usize]), c.installed()), Now::Never);
@@ -254,8 +255,6 @@ impl Gui {
         let some = |k: Kind| k.consoles().is_empty() || k.consoles().iter().any(there);
         let mut all = vec![
             (Kind::Windows, windows),
-            (Kind::Retro, part(setup::Part::Retro)),
-            (Kind::Modern, modern.clone()),
             (Kind::Xbox, consoles(Kind::Xbox)),
             (Kind::PlayStation, playstation),
             (Kind::Android, match no_android {
@@ -373,8 +372,8 @@ impl Gui {
                 for (k, n) in row {
                     if tile(ui, *k, n, width, columns == 1, text).clicked() {
                         output = match k {
-                            Kind::Windows => self.runtime_job.as_ref().map(|(id, _)| *id),
-                            Kind::Retro | Kind::Modern => self.ready.setup,
+                            // (wine-pogue comes first, the rest once it is there)
+                            Kind::Windows => self.runtime_job.as_ref().map(|(id, _)| *id).or(self.ready.setup),
                             // (asked for once nothing is left to download)
                             Kind::PlayStation if matches!(n, Now::Needs(_)) => {
                                 ask = true;
@@ -552,22 +551,6 @@ fn picture(p: &egui::Painter, kind: Kind, c: Pos2, k: f32, colour: Color32) {
         Kind::Windows => for (x, y) in [(-10.0, -10.0), (1.0, -10.0), (-10.0, 1.0), (1.0, 1.0)] {
             block(x, y, x + 9.0, y + 9.0, 1.0);
         },
-        // a floppy disk
-        Kind::Retro => {
-            block(-10.0, -10.0, 10.0, 10.0, 2.0);
-            clear(Rect::from_min_max(at(-5.0, -10.0), at(5.0, -3.0)), 0.0);
-            clear(Rect::from_min_max(at(-6.5, 1.0), at(6.5, 10.0)), 0.0);
-        }
-        // a gamepad
-        Kind::Modern => {
-            block(-12.0, -6.0, 12.0, 4.0, 5.0);
-            p.circle_filled(at(-9.0, 4.0), 4.5 * k, colour);
-            p.circle_filled(at(9.0, 4.0), 4.5 * k, colour);
-            clear(Rect::from_center_size(at(-6.0, -1.0), k * egui::vec2(6.0, 2.0)), 0.0);
-            clear(Rect::from_center_size(at(-6.0, -1.0), k * egui::vec2(2.0, 6.0)), 0.0);
-            p.circle_filled(at(5.0, 0.5), 1.4 * k, Color32::from_black_alpha(120));
-            p.circle_filled(at(8.0, -2.5), 1.4 * k, Color32::from_black_alpha(120));
-        }
         // a disc
         Kind::Xbox => {
             p.circle_filled(c, 11.0 * k, colour);
@@ -598,15 +581,26 @@ mod tests {
 
     #[test]
     fn the_whole_goes_by_size() {
-        let of = |n: [Now; 6]| whole(&Kind::ALL.into_iter().zip(n).collect::<Vec<_>>());
+        let of = |n: [Now; 4]| whole(&Kind::ALL.into_iter().zip(n).collect::<Vec<_>>());
         let wait = || Now::Waiting;
-        assert_eq!(of([wait(), wait(), wait(), wait(), wait(), wait()]), 0.0);
-        assert_eq!(of([Now::Done, Now::Done, Now::Done, Now::Done, Now::Needs(String::new()), Now::Done]), 1.0);
+        assert_eq!(of([wait(), wait(), wait(), wait()]), 0.0);
+        assert_eq!(of([Now::Done, Now::Done, Now::Needs(String::new()), Now::Done]), 1.0);
         // what this computer can't run isn't waited for
-        assert_eq!(of([Now::Done, Now::Done, Now::Done, Now::Done, Now::Done, Now::Never(String::new())]), 1.0);
-        let small = of([wait(), wait(), wait(), Now::Done, wait(), wait()]);
-        let half = of([wait(), wait(), Now::Busy(Some(0.5), String::new()), wait(), wait(), wait()]);
-        assert!(small < 0.01 && half > 0.15 && half < 0.2);
+        assert_eq!(of([Now::Done, Now::Done, Now::Done, Now::Never(String::new())]), 1.0);
+        let small = of([wait(), Now::Done, wait(), wait()]);
+        let half = of([Now::Busy(Some(0.5), String::new()), wait(), wait(), wait()]);
+        assert!(small < 0.01 && half > 0.25 && half < 0.28);
+    }
+
+    #[test]
+    fn windows_games_are_ready_with_all_they_need() {
+        let windows = |wine, old, new| super::together(vec![(WINE, wine), (OLD, old), (NEW, new)]);
+        let busy = |p: Option<f32>| Now::Busy(p, "x".into());
+        assert_eq!(windows(busy(None), Now::Waiting, Now::Waiting), busy(None));
+        let Now::Busy(Some(far), _) = windows(Now::Done, busy(None), Now::Waiting) else { panic!() };
+        assert!(far > 0.26 && far < 0.28);
+        assert_eq!(windows(Now::Done, Now::Done, Now::Failed("why".into())), Now::Failed("why".into()));
+        assert_eq!(windows(Now::Done, Now::Done, Now::Done), Now::Done);
     }
 
     #[test]
@@ -615,7 +609,7 @@ mod tests {
     }
 
     #[test]
-    fn two_consoles_in_one_tile() {
+    fn several_in_one_tile() {
         let busy = |p: Option<f32>| Now::Busy(p, "x".into());
         // (the far larger download counts for more)
         assert_eq!(super::together(vec![(10.0, Now::Done), (90.0, busy(Some(0.5)))]), busy(Some(0.55)));
