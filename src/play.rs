@@ -297,15 +297,15 @@ pub fn force_quit(key: &str) {
 
 /// The Wine a running game uses (beside its wineserver) when it has wine-pogue's in-game menu (pogueoverlay), and its
 /// prefix.
-fn menu_runner(key: &str) -> Option<(PathBuf, PathBuf)> {
+fn menu_runner(key: &str) -> Option<(PathBuf, PathBuf, i32)> {
     let m = running(key).and_then(|_| read_marker(key))?;
-    let (ws, prefix) = (m.wineserver?, m.prefix?);
+    let (ws, prefix, pid) = (m.wineserver?, m.prefix?, m.pid);
     let bin = ws.parent()?;
     let root = bin.parent()?;
     let wine = bin.join("wine");
     let has = ["lib/wine", "lib64/wine"].iter()
         .any(|d| root.join(d).join(crate::arch::Arch::HERE.windows_dir()).join("pogueoverlay.exe").is_file());
-    (has && wine.is_file()).then_some((wine, prefix))
+    (has && wine.is_file()).then_some((wine, prefix, pid))
 }
 
 /// Whether a running game has wine-pogue's in-game menu: its runner is a wine-pogue with it.
@@ -316,9 +316,10 @@ pub fn has_menu(key: &str) -> bool {
 /// Open wine-pogue's in-game menu over a running game (the controller's View and B): `pogueoverlay --open` in its
 /// prefix, which asks the menu already running there (or starts it). False when its runner has no menu.
 pub fn open_menu(key: &str) -> bool {
-    let Some((wine, prefix)) = menu_runner(key) else { return false };
+    let Some((wine, prefix, pid)) = menu_runner(key) else { return false };
     let mut c = Command::new(&wine);
     util::restore_env(&mut c);
+    crate::arcade::layer::join(&mut c, pid);
     c.args(["pogueoverlay.exe", "--open"]).env("WINEPREFIX", &prefix).env("WINEDEBUG", "-all")
         .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
     match c.spawn() {
@@ -385,6 +386,7 @@ pub fn force_stop(key: &str) {
     if let (Some(ws), Some(prefix)) = (&m.wineserver, &m.prefix) {
         let mut c = Command::new(ws);
         util::restore_env(&mut c);
+        crate::arcade::layer::join(&mut c, m.pid);
         let _ = c.arg("-k").env("WINEPREFIX", prefix).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
     }
     crate::android::force_stop(key);
@@ -731,7 +733,8 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
         Err(e) => return session.failed(1, e, None),
     };
     let Prepared { mut cmd, log } = prepared;
-    if let Some((_, base, _)) = store_saves(app) {
+    let visitor = crate::arcade::visitor().is_some();
+    if let Some((_, base, _)) = store_saves(app).filter(|_| !visitor) {
         crate::history::ready(&base);
     }
     let mut child = match cmd.spawn() {
@@ -786,7 +789,7 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
             crash = Some(to);
         }
     }
-    if let Some((h, base, units)) = store_saves(app) {
+    if let Some((h, base, units)) = store_saves(app).filter(|_| !visitor) {
         if let Err(e) = h.take(&base, &units) {
             eprintln!("pogue: the saves weren't copied: {e}");
         }

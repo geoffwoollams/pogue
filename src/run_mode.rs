@@ -10,7 +10,7 @@ use std::path::PathBuf;
 
 /// The app from wine-pogue's record, without the full list (which reads every manifest).
 /// `id` is a package name, or `name@slot` for a version kept ready beside the first (with a data folder of its own).
-fn quick_app(id: &str) -> Option<App> {
+pub(crate) fn quick_app(id: &str) -> Option<App> {
     let (pkg, slot) = match id.split_once('@') {
         Some((p, s)) => (p, Some(s)),
         None => (id, None),

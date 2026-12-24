@@ -140,6 +140,7 @@ fn main() {
     }
     match std::env::args().nth(1).as_deref() {
         Some("--arcade-new") => std::process::exit(arcade::updates::supervise()),
+        Some("--test-layer") => std::process::exit(arcade::layer::try_out()),
         Some(a) if a.starts_with("--") && a != "--test-arcade" => {}
         _ => arcade::updates::at_start(),
     }
@@ -183,6 +184,17 @@ fn main() {
                 std::process::exit(run_mode::open_with_wine(std::path::Path::new(&file), args.collect()));
             }
             "--arcade-session" => std::process::exit(arcade::session::run()),
+            // for scripts: what the owner's settings do about the system's rule, asking for a password unless it is root
+            "--arcade-allow" => match arcade::layer::allow() {
+                Ok(said) => {
+                    println!("{said}");
+                    return;
+                }
+                Err(e) => {
+                    eprintln!("{e}");
+                    std::process::exit(1);
+                }
+            },
             "--arcade-setup" => std::process::exit(arcade::setup::main(args.collect())),
             "--arcade-reset" => {
                 match arcade::reset() {

@@ -89,7 +89,7 @@ For a café, a club or a library, where many people play at one computer. Visito
 ![The locked screen of a computer in arcade mode](.github/arcade.png)
 
 - **Locked until you give time**, and locked again when it is over. A running game is paused then, and goes on where it was if the visitor gets more.
-- **A name for each visitor**, for their session only: other visitors and games see it. What they save in console games goes with the session too, and your own saves of these stay as they are. Windows games, Store apps and some Linux games keep one set of saves for everybody: visitors only see those you allow.
+- **A name for each visitor**, for their session only: other visitors and games see it. What they save goes with it, in every kind of game, and your own saves stay as they are.
 - **[Pogue Manager](https://github.com/geoffwoollams/pogue-manager)** shows all your computers at the desk and gives them time. You can also do it at each computer, with your code.
 - **Updates, games and settings from the desk**, once for all computers. They are installed when nobody is playing.
 - **Playing together**: visitors at different computers can invite each other to a game, if you allow it.

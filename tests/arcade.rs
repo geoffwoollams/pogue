@@ -682,6 +682,201 @@ fn a_new_station_sets_itself_up() {
     assert_eq!(setup(&[&others]).0, 0);
 }
 
+/// All files in a folder, but for some folders of it: what is in each, and when it was written.
+fn all_in(d: &Path, but: &[PathBuf]) -> BTreeMap<PathBuf, (Vec<u8>, std::time::SystemTime)> {
+    let mut all = BTreeMap::new();
+    for f in std::fs::read_dir(d).unwrap().flatten().map(|f| f.path()).filter(|f| !but.contains(f)) {
+        let m = f.symlink_metadata().unwrap();
+        if m.is_dir() {
+            all.extend(all_in(&f, but));
+        } else if m.is_file() {
+            all.insert(f.clone(), (std::fs::read(&f).unwrap(), m.modified().unwrap()));
+        }
+    }
+    all
+}
+
+/// The files of this name that a session holds.
+fn kept(session: &Path, name: &str) -> Vec<PathBuf> {
+    fn look(d: &Path, name: &str, out: &mut Vec<PathBuf>) {
+        for f in std::fs::read_dir(d).into_iter().flatten().flatten() {
+            if f.file_type().is_ok_and(|t| t.is_dir()) {
+                look(&f.path(), name, out);
+            } else if f.file_name() == name {
+                out.push(f.path());
+            }
+        }
+    }
+    let mut out = Vec::new();
+    look(session, name, &mut out);
+    out
+}
+
+/// In place of Wine: the program is a script, and it is told apart from Wine's own.
+const WINE: &str = r#"#!/bin/bash
+case "$(basename "$0")" in wineserver|wineboot) echo "$* $WINEPREFIX $(cat "$WINEPREFIX/user.reg")" >> "$HOME/wine-log"; exit 0 ;; esac
+[ "$1" = cmd ] && shift 2
+exec bash "$@"
+"#;
+/// A game that saves wherever games do: beside itself, in the registry, in the user's folders, on another disk's folder.
+const SAVES: &str = r#"
+me=$(dirname "$0"); mkdir -p "$HOME/Documents/Kites"
+for f in "$me/save" "$WINEPREFIX/user.reg" "$HOME/Documents/Kites/save" "$HOME/.kites" "$HOME/.config/kites"; do echo "played" >> "$f"; done
+rm -f "$me/readme"; mv "$me/level" "$me/level.old"
+cat "$me/save" "$WINEPREFIX/user.reg" "$HOME/Documents/Kites/save" "$HOME/.kites" "$HOME/.config/kites" | grep -c played > "$me/found"
+n=0; while :; do n=$((n+1)); echo $n > "$me/count"; sleep 0.03; done
+"#;
+
+impl Home {
+    /// A Windows game in a prefix of its own, and one beside it that shares another prefix.
+    fn windows(&self) -> [&'static str; 2] {
+        let runner = self.data("runners/wine-pogue");
+        for p in ["wine", "wineserver", "wineboot"] {
+            program(&runner.join("bin").join(p), WINE);
+        }
+        for f in ["share/wine/uwp/uwptool.py", "share/wine/wine.inf"] {
+            std::fs::create_dir_all(runner.join(f).parent().unwrap()).unwrap();
+            std::fs::write(runner.join(f), "").unwrap();
+        }
+        std::fs::write(runner.join("INSTALLED_TAG"), "12.0-pogue1\n").unwrap();
+        let (own, shared) = (self.data("prefixes/apps/kites"), self.data("prefixes/default"));
+        for (id, exe, prefix) in [("kites", own.join("drive_c/Kites/kites.bat"), &own), ("boats", self.0.join("games/boats, big: one/boats.bat"), &shared)] {
+            std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
+            std::fs::create_dir_all(prefix.join("drive_c/windows")).unwrap();
+            std::fs::write(prefix.join("system.reg"), "").unwrap();
+            std::fs::write(prefix.join("user.reg"), "the owner's\n").unwrap();
+            std::fs::write(&exe, SAVES).unwrap();
+            for f in ["readme", "level"] {
+                std::fs::write(exe.with_file_name(f), "the owner's").unwrap();
+            }
+            let game = serde_json::json!({ "id": id, "title": id, "exe": exe, "prefix": prefix, "kind": "Windows", "runner": "WinePogue" });
+            std::fs::create_dir_all(self.data("windows")).unwrap();
+            std::fs::write(self.data(&format!("windows/{id}.json")), game.to_string()).unwrap();
+        }
+        ["win:kites", "win:boats"]
+    }
+
+    fn play_it(&self, id: &str) -> Child {
+        let errors = std::fs::OpenOptions::new().create(true).append(true).open(self.0.join("told")).unwrap();
+        self.pogue(&["--run", id, "--from-gui"]).stderr(errors).spawn().unwrap()
+    }
+}
+
+/// Windows games too: each visitor finds them as the owner left them, and leaves nothing.
+#[test]
+fn every_game_starts_clean() {
+    let h = Home::new("clean");
+    let games = h.windows();
+    let mut s = h.station();
+    let own = |h: &Home| all_in(&h.0, &[h.data("arcade"), h.0.join(".config/pogue/arcade"), h.data("logs"), h.0.join("told"), h.0.join(".cache")]);
+    let before = own(&h);
+    let number = |f: &Path| std::fs::read_to_string(f).ok().and_then(|n| n.trim().parse::<u64>().ok()).unwrap_or(0);
+    for visitor in 0..2 {
+        let last = h.session();
+        assert_eq!(s.order("new 600"), "ok");
+        wait("a session", || h.session().is_some_and(|d| Some(d) != last) && s.order("status").contains(r#""locked":false"#));
+        let session = h.session().unwrap();
+        // both at once, each with a layer of its own
+        let mut playing: Vec<Child> = games.iter().map(|g| h.play_it(g)).collect();
+        wait("both save", || kept(&session, "count").len() == 2);
+        for f in kept(&session, "found") {
+            assert_eq!(number(&f), 5, "visitor {visitor} found what another left");
+        }
+        assert_eq!(own(&h), before);
+        // one stands still while it is locked
+        let counts = kept(&session, "count");
+        s.order("lock");
+        let mut was = vec![0; 2];
+        wait("they stand", || {
+            let now: Vec<u64> = counts.iter().map(|c| number(c)).collect();
+            std::thread::sleep(Duration::from_millis(300));
+            std::mem::replace(&mut was, now.clone()) == now
+        });
+        s.order("unlock");
+        wait("they go on", || counts.iter().zip(&was).all(|(c, w)| number(c) > *w));
+        // the same visitor starts one again, and finds what they saved
+        unsafe { libc::kill(playing[0].id() as i32, libc::SIGTERM) };
+        playing[0].wait().unwrap();
+        // (what Wine was told to do meant the visitor's prefix, not the owner's)
+        playing[0] = h.play_it(games[0]);
+        wait("it finds its own", || kept(&session, "found").iter().any(|f| number(f) == 10));
+        if visitor == 1 {
+            s.order("end");
+            wait("the end", || h.session().is_none());
+        } else {
+            s.order("new 600");
+            wait("the next", || !session.exists());
+        }
+        playing.iter_mut().for_each(|p| { p.wait().unwrap(); });
+        assert_eq!(own(&h), before);
+        if visitor == 0 {
+            s.order("end");
+            wait("the end", || h.session().is_none());
+        }
+    }
+    // where the system doesn't allow it, such a game isn't there; consoles are
+    drop(s);
+    let mut s = h.station_of({ let mut c = h.pogue(&["--test-arcade", "2468"]); c.env("POGUE_TEST_NO_LAYERS", "1"); c });
+    let shown = s.order("games");
+    assert!(shown.contains(r#"["win:kites","kites","windows",0,false]"#) && shown.contains(r#""nds",0,true]"#), "{shown}");
+}
+
+/// The same with a real runner's Wine, POGUE_TEST_RUNNER being its folder: the registry too, and how long a start takes.
+#[test]
+#[ignore]
+fn wine_starts_clean() {
+    let runner = PathBuf::from(std::env::var_os("POGUE_TEST_RUNNER").expect("POGUE_TEST_RUNNER"));
+    let h = Home::new("wine");
+    std::fs::create_dir_all(h.data("runners")).unwrap();
+    std::os::unix::fs::symlink(&runner, h.data("runners/wine-pogue")).unwrap();
+    let (prefix, exe) = (h.data("prefixes/apps/kites"), h.data("prefixes/apps/kites/drive_c/Kites/kites.bat"));
+    std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
+    let wine = |p: &str, args: &[&str]| {
+        let mut c = h.pogue(&[]);
+        c = { let mut n = Command::new(runner.join("bin").join(p)); n.env_clear().envs(c.get_envs().filter_map(|(k, v)| Some((k, v?)))); n };
+        assert!(c.args(args).env("WINEPREFIX", &prefix).env("WINEDEBUG", "-all").env("DISPLAY", std::env::var("DISPLAY").unwrap()).status().unwrap().success(), "{p}");
+    };
+    wine("wineboot", &["-i"]);
+    wine("wineserver", &["-w"]);
+    let text = "@echo off\r\ncd /d C:\\Kites\r\nreg query HKCU\\Software\\Kites /v Player >> found.txt 2>&1\r\nif exist save.dat echo a save >> found.txt\r\n\
+                if exist \"%APPDATA%\\kites.sav\" echo another save >> found.txt\r\necho %1played > save.dat\r\necho played > \"%APPDATA%\\kites.sav\"\r\n\
+                reg add HKCU\\Software\\Kites /v Player /d Kiri /f > nul\r\necho done > done.txt\r\n";
+    std::fs::write(&exe, text).unwrap();
+    std::fs::create_dir_all(h.data("windows")).unwrap();
+    let game = serde_json::json!({ "id": "kites", "title": "Kites", "exe": exe, "prefix": prefix, "kind": "Windows", "runner": "WinePogue" });
+    std::fs::write(h.data("windows/kites.json"), game.to_string()).unwrap();
+    let play = || {
+        let began = Instant::now();
+        let mut c = h.pogue(&["--run", "win:kites", "--from-gui"]);
+        assert!(c.env("DISPLAY", std::env::var("DISPLAY").unwrap()).status().unwrap().success());
+        began.elapsed()
+    };
+    let own = || all_in(&prefix, &[]);
+    let mut s = h.station();
+    let before = own();
+    let mut took = Vec::new();
+    for _ in 0..2 {
+        let last = h.session();
+        s.order("new 600");
+        wait("a session", || h.session().is_some_and(|d| Some(d) != last) && s.order("status").contains(r#""locked":false"#));
+        took.push(play());
+        let found = kept(&h.session().unwrap(), "found.txt");
+        assert_eq!(found.len(), 1, "{}", std::fs::read_to_string(h.0.join("told")).unwrap_or_default());
+        let first = std::fs::read_to_string(&found[0]).unwrap();
+        assert!(!first.contains("Kiri") && !first.contains("save"), "{first}");
+        took.push(play());
+        let again = std::fs::read_to_string(&found[0]).unwrap();
+        assert!(again.contains("Kiri") && again.contains("a save") && again.contains("another save"), "{again}");
+        assert!(own() == before);
+    }
+    s.order("end");
+    wait("the end", || h.session().is_none());
+    drop(s);
+    assert!(h.pogue(&["--arcade-reset"]).status().unwrap().success());
+    let without = [play(), play()];
+    eprintln!("a start and an end with a layer: {took:?}; without: {without:?}");
+}
+
 #[test]
 fn a_locked_game_stands_still_and_goes_on() {
     let h = Home::new("lock");

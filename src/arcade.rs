@@ -5,7 +5,7 @@
 //! What each visitor's games write goes into a folder of the session (`sessions/<id>`), never into the owner's own, and is
 //! destroyed with the session. A console's runner is given a data folder there, as another player's is (instances.rs), but
 //! with copies in place of links, so that nothing a visitor's game does reaches the owner's files. Games that keep their
-//! saves elsewhere (Windows games, in their prefix) are only there when the owner allows it for each.
+//! saves elsewhere (Windows games, in their prefix) get a layer over the owner's files (layer.rs).
 //!
 //! Three processes have a part in it: the library (the lock screen, and `Mode`), the `--run` process of the game, and the
 //! game. The library writes `now.json`: which session it is, and until when it may play. The `--run` process reads it: it
@@ -13,6 +13,7 @@
 //! become of the library.
 pub mod contents;
 pub mod cover;
+pub mod layer;
 pub mod log;
 pub mod session;
 pub mod setup;
@@ -34,8 +35,6 @@ use std::time::{Duration, Instant};
 const GAME_VAR: &str = "POGUE_ARCADE_GAME";
 /// The in-game menu shows the time left from this file (pogue-overlay).
 pub const TIME_LEFT_VAR: &str = "POGUE_OVERLAY_TIME_LEFT";
-/// How long games that keep their saves have to end.
-const END_WAIT: Duration = Duration::from_secs(25);
 
 // ---------------------------------------------------------------------------------------------------------- where it is
 
@@ -97,8 +96,6 @@ pub struct Config {
     pub on: bool,
     /// What the control app calls this computer; empty: its host name.
     pub name: String,
-    /// Games visitors may play though these keep their saves between them.
-    pub keeps: Vec<String>,
     /// Games they don't get to see.
     pub hidden: Vec<String>,
     /// The owner's own words on the locked screen, by `LOCK_TEXTS`; Pogue's where there are none.
@@ -159,7 +156,7 @@ impl Config {
     pub fn offers(&self, id: &str) -> bool {
         let allowed = match place_of(id) {
             Place::Own => true,
-            Place::Kept => self.keeps.iter().any(|k| k == id),
+            Place::Layer => layer::works().is_ok(),
             Place::No => false,
         };
         allowed && !self.hidden.iter().any(|h| h == id)
@@ -169,10 +166,10 @@ impl Config {
 /// Where a visitor's saves of a game go.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Place {
-    /// Into the session's folder.
+    /// Into the session's folder: its console has one there.
     Own,
-    /// Where they always are, so the next visitor finds them.
-    Kept,
+    /// Into the session's folder too, as all that it writes anywhere (layer.rs).
+    Layer,
     /// It can't be paused or ended from here: another launcher's, or Android's.
     No,
 }
@@ -182,7 +179,7 @@ pub fn place_of(id: &str) -> Place {
     match crate::others::source_of(id) {
         Some(Source::Linux) => linux_place(Console::Linux.known(id.split_once(':').map_or("", |i| i.1)).as_ref()),
         Some(s) if Console::of(s).is_some() => Place::Own,
-        None | Some(Source::Windows) => Place::Kept,
+        None | Some(Source::Windows) => Place::Layer,
         Some(_) => Place::No,
     }
 }
@@ -193,7 +190,7 @@ fn linux_place(k: Option<&crate::consoles::Known>) -> Place {
     let beside = |p: &Path, what: &str| p.with_file_name(format!("{}.{what}", p.file_name().unwrap_or_default().to_string_lossy())).exists();
     match k {
         Some(k) if k.kind == "appimage" && !beside(&k.path, "home") && !beside(&k.path, "config") => Place::Own,
-        _ => Place::Kept,
+        _ => Place::Layer,
     }
 }
 
@@ -492,9 +489,27 @@ pub fn enter(id: &str) -> Result<(), String> {
         std::env::set_var("WINE_NO_RUNTIME_DOWNLOADS", "1");
     }
     links_lead_nowhere();
+    // (before the first thread)
+    if place_of(id) == Place::Layer {
+        layer::enter(&folder, id, &places_of(id)).map_err(|e| t!("what you do in this game couldn't be kept apart from the computer's own files: {error}", error = e))?;
+    }
     let _ = VISITOR.set(folder);
     std::thread::spawn(move || mind(&session));
     Ok(())
+}
+
+/// Where the files of a game are.
+fn places_of(id: &str) -> Vec<PathBuf> {
+    use crate::others::Source;
+    let native = id.split_once(':').map_or("", |i| i.1);
+    match crate::others::source_of(id) {
+        Some(Source::Linux) => Console::Linux.known(native).map(|k| k.path).into_iter().collect(),
+        Some(_) => crate::wingames::load(native).map(|g| {
+            let more = g.os.as_ref().map(|o| o.disk.clone());
+            [g.install_dir(), g.workdir(), g.exe, g.prefix].into_iter().chain(more).collect()
+        }).unwrap_or_default(),
+        None => crate::run_mode::quick_app(id).map(|a| [a.prefix, a.app_dir].into_iter().chain(a.source).collect()).unwrap_or_default(),
+    }
 }
 
 /// What opens a page or a folder on a desktop.
@@ -846,27 +861,15 @@ fn is_folder(p: &Path) -> bool {
 fn remove(p: &Path) {
     let ours = p.parent().is_some_and(|d| d == sessions() || d == dir());
     match p.symlink_metadata() {
-        Ok(m) if ours && m.is_dir() => { let _ = std::fs::remove_dir_all(p); }
+        Ok(m) if ours && m.is_dir() => { let _ = layer::delete(p); }
         Ok(_) if ours => { let _ = std::fs::remove_file(p); }
         _ => {}
     }
 }
 
-/// Close the games of a session. One whose saves are kept is asked to; the others' are thrown away in any case.
+/// Close the games of a session. What they write is thrown away in any case.
 fn close_games(session: &str) {
     signal(session, libc::SIGCONT);
-    let until = Instant::now() + END_WAIT;
-    let keys = play::all_alive();
-    for k in keys.iter().filter(|k| place_of(k) == Place::Kept) {
-        let k = k.clone();
-        std::thread::spawn(move || play::stop_and_wait(&k));
-    }
-    for k in keys.iter().filter(|k| place_of(k) != Place::Kept) {
-        play::force_stop(k);
-    }
-    while play::all_alive().iter().any(|k| place_of(k) == Place::Kept) && Instant::now() < until {
-        std::thread::sleep(Duration::from_millis(100));
-    }
     play::all_alive().iter().for_each(|k| play::force_stop(k));
     // whatever they left behind, twice: one may have been starting another
     for _ in 0..2 {
@@ -948,12 +951,11 @@ mod tests {
 
     #[test]
     fn what_visitors_may_play() {
-        let c = Config { keeps: vec!["win:keen".into()], hidden: vec!["psp:x".into()], ..Default::default() };
-        assert!(c.offers("nds:a") && c.offers("win:keen"));
-        // one that keeps its saves only when the owner said so, and nothing of other launchers and Android
-        assert!(!c.offers("win:other") && !c.offers("Some.App") && !c.offers("psp:x"));
-        let all = Config { keeps: vec!["steam:1".into(), "android:a".into()], ..Default::default() };
-        assert!(!all.offers("steam:1") && !all.offers("android:a"));
+        let c = Config { hidden: vec!["psp:x".into()], ..Default::default() };
+        assert!(c.offers("nds:a") && !c.offers("psp:x"));
+        assert!(place_of("win:other") == Place::Layer && place_of("Some.App") == Place::Layer);
+        // nothing of other launchers and Android
+        assert!(!c.offers("steam:1") && !c.offers("android:a"));
     }
 
     #[test]
@@ -962,11 +964,11 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let game = |kind: &str| crate::consoles::Known { kind: kind.into(), path: dir.join("A Game.AppImage"), ..Default::default() };
         assert_eq!(linux_place(Some(&game("appimage"))), Place::Own);
-        assert_eq!(linux_place(Some(&game("program"))), Place::Kept);
-        assert_eq!(linux_place(Some(&game("script"))), Place::Kept);
-        assert_eq!(linux_place(None), Place::Kept);
+        assert_eq!(linux_place(Some(&game("program"))), Place::Layer);
+        assert_eq!(linux_place(Some(&game("script"))), Place::Layer);
+        assert_eq!(linux_place(None), Place::Layer);
         std::fs::create_dir_all(dir.join("A Game.AppImage.home")).unwrap();
-        assert_eq!(linux_place(Some(&game("appimage"))), Place::Kept);
+        assert_eq!(linux_place(Some(&game("appimage"))), Place::Layer);
         std::fs::remove_dir_all(&dir).unwrap();
         assert!(!Config::default().offers("linux:nobody-has-this"));
     }

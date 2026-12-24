@@ -167,6 +167,8 @@ impl Gui {
             self.arcade_ui.session = shown.session.clone();
             (self.arcade_ui.together, self.arcade_ui.out, self.arcade_ui.visitor) = (false, None, Default::default());
             self.arcade_ui.search.clear();
+            // (nor what they copied)
+            ctx.copy_text(" ".into());
         }
         if let Some(n) = arcade::renamed_by_desk().filter(|_| shown.session.is_some()) {
             self.arcade_ui.visitor.done();
@@ -816,23 +818,29 @@ impl Gui {
 
         ui.add_space(8.0);
         ui.label(RichText::new(t!("Games for visitors")).bold());
-        ui.dim(t!("A game marked with * keeps its saves in one place for everybody, so each visitor finds what the one before left. Tick it only if that doesn't matter."));
+        let layers = arcade::layer::works();
+        if let Err(e) = &layers {
+            ui.dim(t!("Windows games, Store apps and some Linux games can't be shown on this computer: its system doesn't let Pogue keep apart what each visitor saves in them ({error}).", error = e));
+            if arcade::layer::can_be_allowed() {
+                let busy = self.arcade_ui.login.is_some_and(|id| self.jobs.list.iter().any(|j| j.id == id && matches!(j.state, crate::jobs::JobState::Queued | crate::jobs::JobState::Running)));
+                if ui.add_enabled(!busy, egui::Button::new(t!("Allow it…"))).on_hover_text(t!("The system asks for an administrator's password. It then lets Pogue do this, and no other program.")).clicked() {
+                    self.arcade_ui.login = Some(self.jobs.queue(t!("Allowing Windows games for visitors"), |_| arcade::layer::allow()));
+                }
+            }
+        }
         let mut c = arcade::Config::load();
-        let mut games: Vec<(String, String, Place)> = self.apps.iter().map(|a| (self.title_of(a), a.id(), arcade::place_of(&a.id()))).filter(|g| g.2 != Place::No).collect();
+        let mut games: Vec<(String, String, Place)> = self.apps.iter().map(|a| (self.title_of(a), a.id(), arcade::place_of(&a.id()))).filter(|g| g.2 != Place::No && (g.2 != Place::Layer || layers.is_ok())).collect();
         games.sort_by_key(|g| g.0.to_lowercase());
         let asks: std::collections::HashSet<String> = self.apps.iter().filter(|a| a.other.as_ref().and_then(|g| Some((crate::consoles::Console::of(g.source)?, g))).is_some_and(|(c, g)| c.asks_first(g.native_id()))).map(|a| a.id()).collect();
         let mut changed = false;
         egui::ScrollArea::vertical().id_salt("arcade-games").max_height(260.0).min_scrolled_height(260.0).auto_shrink([false, true]).show(ui, |ui| {
-            for (title, id, place) in games {
+            for (title, id, _) in games {
                 let mut on = c.offers(&id);
                 let waits = asks.contains(&id);
-                if super::check(ui, &mut on, if place == Place::Kept { format!("{title} *") } else { title }).changed() {
+                if super::check(ui, &mut on, title).changed() {
                     c.hidden.retain(|h| *h != id);
-                    c.keeps.retain(|h| *h != id);
-                    match (on, place) {
-                        (true, Place::Kept) => c.keeps.push(id),
-                        (false, Place::Own) => c.hidden.push(id),
-                        _ => {}
+                    if !on {
+                        c.hidden.push(id);
                     }
                     changed = true;
                 }

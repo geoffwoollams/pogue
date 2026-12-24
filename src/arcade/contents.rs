@@ -123,10 +123,11 @@ pub fn show(id: &str, shown: bool) -> Result<(), String> {
     }
     let mut c = Config::load();
     c.hidden.retain(|h| h != id);
-    match (shown, place) {
-        (true, Place::Kept) if !c.keeps.iter().any(|k| k == id) => c.keeps.push(id.into()),
-        (false, _) => c.hidden.push(id.into()),
-        _ => {}
+    if shown && place == Place::Layer {
+        super::layer::works()?;
+    }
+    if !shown {
+        c.hidden.push(id.into());
     }
     c.save()
 }
@@ -411,7 +412,6 @@ pub fn remove(id: &str) -> Result<(), String> {
         std::fs::remove_dir_all(&real).map_err(|e| format!("{}: {e}", real.display()))?;
     }
     let mut c = Config::load();
-    c.keeps.retain(|k| k != id);
     c.hidden.retain(|k| k != id);
     c.save()
 }

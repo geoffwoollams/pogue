@@ -100,15 +100,26 @@ fn entry(exe: &Path) -> String {
     format!("[Desktop Entry]\nName=Pogue Arcade\nComment=Only Pogue\nExec={} --arcade-session\nType=Application\n", util::desktop_quote(&exe.to_string_lossy()))
 }
 
-/// Add or remove the entry, for which the system asks for the password.
-pub fn set(on: bool) -> Result<String, String> {
-    let dir = Path::new(ENTRY).parent().unwrap().to_string_lossy();
-    let script = if on { r#"mkdir -p "$1" && printf %s "$3" > "$2" && chmod 644 "$2""# } else { r#"rm -f "$2""# };
-    let out = Command::new("pkexec").args(["sh", "-c", script, "sh", &dir, ENTRY, &entry(&exe())]).output().map_err(|e| format!("pkexec: {e}"))?; // not translated: a program's name and the error
+/// A shell script that the system asks for the password for.
+pub fn as_administrator(script: &str, args: &[&str]) -> Result<(), String> {
+    let root = unsafe { libc::geteuid() } == 0;
+    let mut c = Command::new(if root { "sh" } else { "pkexec" });
+    if !root {
+        c.arg("sh");
+    }
+    let out = c.args(["-c", script, "sh"]).args(args).output().map_err(|e| format!("pkexec: {e}"))?; // not translated: a program's name and the error
     if !out.status.success() {
         let said = String::from_utf8_lossy(&out.stderr).trim().to_string();
         return Err(if matches!(out.status.code(), Some(126 | 127)) { t!("the password wasn't given").into() } else { said });
     }
+    Ok(())
+}
+
+/// Add or remove the entry, for which the system asks for the password.
+pub fn set(on: bool) -> Result<String, String> {
+    let dir = Path::new(ENTRY).parent().unwrap().to_string_lossy();
+    let script = if on { r#"mkdir -p "$1" && printf %s "$3" > "$2" && chmod 644 "$2""# } else { r#"rm -f "$2""# };
+    as_administrator(script, &[&dir, ENTRY, &entry(&exe())])?;
     Ok(if on { t!("The login screen has the session Pogue Arcade now") } else { t!("The session Pogue Arcade is gone from the login screen") }.into())
 }
 
