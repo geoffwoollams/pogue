@@ -191,9 +191,10 @@ pub trait Runner: Sync {
     fn strict_patches(&self) -> bool {
         false
     }
-    /// How long a game may take to close before it is killed.
+    /// How long a game may take to close before it is killed. (Runners end one that doesn't within a few seconds, but on a
+    /// busy computer their own process can take longer to go.)
     fn stop_wait(&self) -> Duration {
-        Duration::from_secs(8)
+        Duration::from_secs(15)
     }
     /// Some of its patches count by themselves.
     fn has_fixes(&self) -> bool {
@@ -1477,7 +1478,8 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
                 unsafe { libc::kill(child.id() as i32, libc::SIGTERM) };
             }
             Some(t) if t.elapsed() > c.runner().stop_wait() => {
-                let _ = child.kill();
+                // (with what it started)
+                unsafe { libc::kill(-(child.id() as i32), libc::SIGKILL) };
             }
             _ => {}
         }

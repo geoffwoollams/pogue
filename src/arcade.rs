@@ -33,7 +33,7 @@ const GAME_VAR: &str = "POGUE_ARCADE_GAME";
 /// The in-game menu shows the time left from this file (pogue-overlay).
 pub const TIME_LEFT_VAR: &str = "POGUE_OVERLAY_TIME_LEFT";
 /// How long games that keep their saves have to end.
-const END_WAIT: Duration = Duration::from_secs(20);
+const END_WAIT: Duration = Duration::from_secs(25);
 
 // ---------------------------------------------------------------------------------------------------------- where it is
 

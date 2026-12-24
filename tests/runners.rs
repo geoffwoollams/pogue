@@ -23,7 +23,9 @@ case "$1" in
         printf '[{"path":"%s",%s}]\n' "$2" "$(grep -a -o '"name".*' "$f")" ;;
   saves) printf '{"saves":["saves/%s","../outside","/etc"],"shared":false}\n' "$(grep -a -o '"id":"[^"]*' "$f" | cut -c7-)" ;;
   settings|controllers) echo '[]' ;;
-  launch) trap 'rm -f "$D/running"; exit 0' TERM; id=$(grep -a -o '"id":"[^"]*' "$f" | cut -c7-); mkdir -p "$D/saves/$id"; date +%s%N > "$D/saves/$id/save"
+  launch) if grep -q Stuck "$f"; then trap '' TERM; sleep 300 & echo $! > "$D/child"; touch "$D/running"; while :; do sleep 0.05; done; fi
+          grep -q Slow "$f" && trap 'rm -f "$D/running"; sleep 10; echo late > "$D/saves/ID-1/save"; exit 0' TERM && touch "$D/running" && mkdir -p "$D/saves/ID-1" && while :; do sleep 0.05; done
+          trap 'rm -f "$D/running"; exit 0' TERM; id=$(grep -a -o '"id":"[^"]*' "$f" | cut -c7-); mkdir -p "$D/saves/$id"; date +%s%N > "$D/saves/$id/save"
           touch "$D/running"; while :; do sleep 0.05; done ;;
 esac
 "#;
@@ -142,6 +144,42 @@ fn each_of_them_plays() {
             let left = |d: &str| h.data(key).join("data/saves").join(d).exists();
             assert!(!left("ID-1") && left("ID-2") && place.join("game").exists(), "{key}");
             assert!(!run(&mut h.pogue(&["--list-games"])).contains(&format!("{key}:")));
+        });
+    });
+}
+
+/// One that takes long to end gets that time: its last save is there, and copied, and it is no crash. One that never does is
+/// ended with what it started.
+#[test]
+fn slow_to_end() {
+    let h = Home::new("slow");
+    std::thread::scope(|s| {
+        s.spawn(|| {
+            h.game("linux", "linux", r#","x":"Slow""#);
+            h.play("linux");
+            assert_eq!(read(h.data("linux/data/saves/ID-1/save")), "late\n");
+            let record = read(h.data("play/linux:id-1.json"));
+            assert!(record.contains(r#""last_stopped": true"#) && record.contains(r#""last_error": null"#) && record.contains(r#""last_exit": 0"#), "{record}");
+            assert!(read(h.data("history/linux:id-1/index.json")).contains("save"), "no copy of the last save");
+        });
+        s.spawn(|| {
+            let place = h.game("nds", "nds", r#","x":"Stuck""#);
+            assert!(place.exists());
+            let mut game = h.pogue(&["--run", "nds:id-1", "--from-gui"]).spawn().unwrap();
+            let child = h.data("nds/data/child");
+            let until = Instant::now() + Duration::from_secs(20);
+            while read(&child).is_empty() || !h.data("nds/data/running").exists() {
+                assert!(Instant::now() < until, "it didn't start");
+                std::thread::sleep(Duration::from_millis(30));
+            }
+            run(&mut h.pogue(&["--stop", "nds:id-1"]));
+            assert!(game.wait().unwrap().success());
+            let there = || std::fs::read_to_string(format!("/proc/{}/cmdline", read(&child).trim())).is_ok_and(|c| c.contains("sleep"));
+            let until = Instant::now() + Duration::from_secs(3);
+            while there() {
+                assert!(Instant::now() < until, "what it started is still there");
+                std::thread::sleep(Duration::from_millis(30));
+            }
         });
     });
 }

@@ -371,6 +371,10 @@ impl Runner for Standard {
     fn players(&self) -> u8 {
         self.players
     }
+    fn stop_wait(&self) -> std::time::Duration {
+        // (a Linux game is asked twice, and gets 13 seconds in all)
+        std::time::Duration::from_secs(if self.console == Console::Linux { 20 } else { 15 })
+    }
     fn has_icons(&self) -> bool {
         self.icons
     }

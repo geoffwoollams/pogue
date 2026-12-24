@@ -1023,7 +1023,7 @@ mod tests {
     #[test]
     fn a_playstation_3_game_gets_longer_to_close() {
         let s = |k| stop_grace(k).as_secs();
-        assert_eq!((s("ps3:bcus98362"), s("ps2:slus-20439"), s("xbox:4d530064"), s("some.app")), (32, 10, 10, 10));
+        assert_eq!((s("ps3:bcus98362"), s("ps2:slus-20439"), s("xbox:4d530064"), s("some.app")), (32, 17, 17, 10));
     }
 
     #[test]
