@@ -670,3 +670,38 @@ fn a_window_between_question_and_answer() {
     between.go_on.send(()).unwrap();
     desk.expect(&[(0, A), (1, A)]);
 }
+
+/// A screen comes back, and its cover is shown before the game is in it: black, whether the game draws or not.
+#[test]
+fn a_cover_is_shown_first() {
+    let Some(mut desk) = Desk::new("first") else { return };
+    desk.plug("A", A, true);
+    desk.plug("B", B, false);
+    let (conn, n) = x11rb::connect(Some(&desk.display)).unwrap();
+    let root = conn.setup().roots[n].root;
+    conn.change_window_attributes(root, &ChangeWindowAttributesAux::new().event_mask(EventMask::SUBSTRUCTURE_REDIRECT)).unwrap().check().unwrap();
+    let (tell, covers) = channel();
+    std::thread::spawn(move || {
+        // a window manager that takes its time; it says what is shown in each window before that is
+        while let Ok(event) = conn.wait_for_event() {
+            if let Event::MapRequest(e) = event {
+                std::thread::sleep(Duration::from_millis(300));
+                let Some(tree) = conn.query_tree(e.window).ok().and_then(|t| t.reply().ok()) else { continue };
+                let shown = |w: &Window| conn.get_window_attributes(*w).ok().and_then(|a| a.reply().ok()).is_some_and(|a| a.map_state != MapState::UNMAPPED);
+                let _ = tell.send(tree.children.iter().filter(|w| shown(w)).count());
+                let _ = conn.map_window(e.window);
+            } else if let Event::ConfigureRequest(e) = event {
+                let _ = conn.configure_window(e.window, &ConfigureWindowAux::from_configure_request(&e));
+            }
+            let _ = conn.flush();
+        }
+    });
+    desk.start(2, true, None, 5, None);
+    desk.expect(&[(0, A), (1, B)]);
+    desk.unplug("B");
+    let two = parts(A, 2);
+    desk.expect(&[(0, two[0]), (1, two[1])]);
+    desk.plug("B", B, false);
+    desk.expect(&[(0, A), (1, B)]);
+    assert_eq!(covers.try_iter().collect::<Vec<_>>(), [0, 0, 0]);
+}

@@ -163,6 +163,9 @@ struct Cover {
     size: (u32, u32),
     /// How often it was found in another place than the screen's.
     astray: u32,
+    /// It was there once by itself, and so is black. A desktop that puts the picture together shows what is behind a
+    /// window in which nothing was drawn yet, and a cover quite under a game that stands still is such a window.
+    shown: bool,
 }
 
 struct Share {
@@ -413,7 +416,7 @@ impl Share {
         c.change_property32(PropMode::REPLACE, window, AtomEnum::WM_NORMAL_HINTS, AtomEnum::WM_SIZE_HINTS, &hints)?;
         c.change_property32(PropMode::REPLACE, window, a._NET_WM_STATE, AtomEnum::ATOM, &[a._NET_WM_STATE_FULLSCREEN])?;
         c.map_window(window)?;
-        self.covers.push(Cover { size: (r.w, r.h), screen, window, astray: 0 });
+        self.covers.push(Cover { size: (r.w, r.h), screen, window, astray: 0, shown: false });
         self.look_at_covers = soon(500);
         Ok(())
     }
@@ -446,7 +449,9 @@ impl Share {
                 for &w in &r.windows {
                     let _ = self.conn.configure_window(w, &filling(part));
                 }
-                let _ = self.conn.map_window(r.slot);
+                if cover.shown {
+                    let _ = self.conn.map_window(r.slot);
+                }
             }
         }
     }
@@ -496,6 +501,15 @@ impl Share {
                         r.windows.retain(|&w| w != window);
                     }
                 }
+            }
+            Event::MapNotify(e) if self.covers.iter().any(|c| c.window == e.window && !c.shown) => {
+                for c in self.covers.iter_mut().filter(|c| c.window == e.window) {
+                    c.shown = true;
+                    for r in self.running.values().filter(|r| r.on == c.screen.name) {
+                        let _ = self.conn.map_window(r.slot);
+                    }
+                }
+                self.focus();
             }
             Event::MapNotify(_) | Event::FocusIn(_) | Event::FocusOut(_) => self.focus(),
             Event::RandrNotify(_) | Event::RandrScreenChangeNotify(_) => self.look_at_screens = soon(300),
@@ -554,6 +568,9 @@ impl Share {
         for (r, on) in self.running.values_mut().zip(on) {
             let Some(on) = on.filter(|on| *on != r.on) else { continue };
             let Some(cover) = self.covers.iter().find(|c| c.screen.name == on) else { continue };
+            if !cover.shown {
+                self.conn.unmap_window(r.slot)?;
+            }
             self.conn.reparent_window(r.slot, cover.window, 0, 0)?;
             r.on = on;
             r.rect = Rect::default();
