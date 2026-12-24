@@ -38,6 +38,8 @@ pub struct Several {
     seats: Seats,
     /// Why it can't be, if it can't, and whether an update helps (None: being looked up).
     not_yet: Arc<Mutex<Option<Option<(String, bool)>>>>,
+    /// What they should know first, once it was looked up.
+    know: Arc<Mutex<Option<String>>>,
     /// Play had the keyboard's focus once it could be pressed.
     focused: bool,
 }
@@ -503,13 +505,15 @@ impl Gui {
     pub(super) fn ask_several(&mut self, a: &App) {
         let Some((c, id)) = console_of(a).zip(a.other.as_ref().map(|g| g.native_id().to_string())) else { return };
         let not_yet: Arc<Mutex<Option<Option<(String, bool)>>>> = Default::default();
-        let (to, wake, game) = (not_yet.clone(), self.wake(), id.clone());
+        let know: Arc<Mutex<Option<String>>> = Default::default();
+        let (to, tell, wake, game) = (not_yet.clone(), know.clone(), self.wake(), id.clone());
         std::thread::spawn(move || {
             let why = instances::not_yet(c, &game);
+            *tell.lock().unwrap() = c.known(&game).and_then(|k| c.runner().before_several(&c.data(), &k));
             *to.lock().unwrap() = Some(why);
             wake();
         });
-        self.dialog = Some(Dialog::Several(Several { app: a.clone(), console: c, seats: Seats::load(c, &id), id, not_yet, focused: false }));
+        self.dialog = Some(Dialog::Several(Several { app: a.clone(), console: c, seats: Seats::load(c, &id), id, not_yet, know, focused: false }));
     }
 
     pub(super) fn several_dialog(&mut self, ui: &mut egui::Ui, s: &mut Several) -> Outcome {
@@ -572,6 +576,11 @@ impl Gui {
             super::banner_frame(ui, Level::Warning, |ui| {
                 ui.add(egui::Label::new(&why.0).wrap());
                 update = why.1 && ui.button(t!("Update")).clicked();
+            });
+        }
+        if let Some(what) = s.know.lock().unwrap().as_ref() {
+            super::banner_frame(ui, Level::Warning, |ui| {
+                ui.add(egui::Label::new(what).wrap());
             });
         }
         if update {

@@ -112,6 +112,10 @@ impl Runner for Ps3Pogue {
     fn linked(&self) -> &'static [&'static str] {
         &["patches", "rpcs3/dev_flash"]
     }
+    fn before_several(&self, main: &Path, k: &Known) -> Option<String> {
+        (self.names_folders(k) && !unnoted_updates(main, k).is_empty())
+            .then(|| t!("Install this game's update again: only player 1 has it, and players with different versions may not find each other.").into())
+    }
     /// Licences, what was made ready for this computer, and what was installed for the game, but nothing that it wrote.
     fn fill(&self, main: &Path, own: &Path, k: &Known) -> std::io::Result<()> {
         let exdata = "rpcs3/dev_hdd0/home/00000001/exdata";
@@ -229,6 +233,15 @@ impl Runner for Ps3Pogue {
 fn starting_with(dir: &Path, id: &str) -> Vec<PathBuf> {
     std::fs::read_dir(dir).into_iter().flatten().flatten().filter(|f| f.file_type().is_ok_and(|t| t.is_dir()))
         .filter(|f| f.file_name().to_string_lossy().starts_with(id)).map(|f| f.path()).collect()
+}
+
+/// The folders of a game's updates whose files weren't noted when they were installed: other players' consoles don't have
+/// them. (The program is what tells an update from what a game wrote.)
+fn unnoted_updates(main: &Path, k: &Known) -> Vec<PathBuf> {
+    let noted: Packages = read_json(&packages_file(main));
+    starting_with(&main.join("rpcs3/dev_hdd0/game"), &k.title_id).into_iter()
+        .filter(|f| !k.path.starts_with(f) && f.join("PARAM.SFO").is_file() && f.join("USRDIR/EBOOT.BIN").is_file())
+        .filter(|f| f.file_name().is_some_and(|n| !noted.contains_key(n.to_string_lossy().as_ref()))).collect()
 }
 
 /// What packages put on the console's hard disk, whose data folder this is.
@@ -498,6 +511,33 @@ mod tests {
         assert!(Ps3Pogue.names_folders(&k) && !Ps3Pogue.names_folders(&Known { title_id: "BCUS9836".into(), ..Default::default() }));
         assert_eq!(Ps3Pogue.saves(&d, &k), [d.join("rpcs3/dev_hdd0/home/00000001/savedata/BCUS98362PROFILE")]);
         assert_eq!(Ps3Pogue.installed(&d, &k).len(), 2);
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[test]
+    fn updates_that_were_not_noted() {
+        let d = std::env::temp_dir().join(format!("pogue-ps3-updates-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let (main, k) = (d.join("data"), Known { title_id: "BLES00001".into(), ..Default::default() });
+        let file = |f: &str| {
+            let f = main.join("rpcs3/dev_hdd0/game").join(f);
+            std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+            std::fs::write(f, "x").unwrap();
+        };
+        // what the game wrote is no update, and another game's isn't this one's
+        for f in ["BLES00001_DATA/PARAM.SFO", "BLES00001_DATA/USRDIR/data", "BLES00002/PARAM.SFO", "BLES00002/USRDIR/EBOOT.BIN"] {
+            file(f);
+        }
+        assert!(Ps3Pogue.before_several(&main, &k).is_none());
+        file("BLES00001/PARAM.SFO");
+        file("BLES00001/USRDIR/EBOOT.BIN");
+        assert!(Ps3Pogue.before_several(&main, &k).is_some());
+        // a game that was installed itself is copied whole
+        let own = Known { path: main.join("rpcs3/dev_hdd0/game/BLES00001"), ..k.clone() };
+        assert!(Ps3Pogue.before_several(&main, &own).is_none());
+        // installed again, it is noted
+        write_json(&packages_file(&main), &Packages::from([("BLES00001".into(), Default::default())])).unwrap();
+        assert!(Ps3Pogue.before_several(&main, &k).is_none());
         std::fs::remove_dir_all(&d).unwrap();
     }
 }

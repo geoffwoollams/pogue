@@ -135,6 +135,10 @@ pub trait Runner: Sync {
     fn fill(&self, _main: &Path, _own: &Path, _k: &Known) -> std::io::Result<()> {
         Ok(())
     }
+    /// What the players should know before they start this game together. `main`: the first one's data folder.
+    fn before_several(&self, _main: &Path, _k: &Known) -> Option<String> {
+        None
+    }
     /// Large folders that games make again by themselves: another player's console keeps them only while it runs.
     fn passing(&self) -> &'static [&'static str] {
         &[]
