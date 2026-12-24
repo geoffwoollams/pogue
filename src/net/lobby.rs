@@ -19,6 +19,7 @@ use crate::apps::App;
 use crate::consoles::Console;
 use crate::jobs::{Ctx, Event as Said, UiEvent};
 use crate::others::Source;
+use super::parts::{self, Sifted};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -82,6 +83,8 @@ pub struct InviteSay {
     pub size: u64,
     pub item: String,
     pub icon: String,
+    /// What the game runs on, as it can be sent along.
+    pub parts: Vec<proto::Part>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
@@ -312,6 +315,9 @@ pub struct Invited {
     /// How far they are with the game's files.
     #[serde(skip)]
     pub download: Option<f32>,
+    /// What is being sent, in words.
+    #[serde(skip)]
+    pub doing: String,
     #[serde(skip)]
     stop: Arc<AtomicBool>,
 }
@@ -343,6 +349,9 @@ pub struct Host {
     pub players: u8,
     pub invited: Vec<Invited>,
     pub files: Files,
+    /// What it runs on, as it can go along.
+    #[serde(skip)]
+    needed: Arc<Vec<parts::Have>>,
     started: u32,
     #[serde(skip)]
     guests: Vec<Guest>,
@@ -383,6 +392,8 @@ pub struct Invitation {
     pub size: u64,
     item: String,
     icon: String,
+    /// What it runs on that is missing here and comes along. None: still being looked at.
+    pub parts: Option<Sifted>,
     pub at: u64,
     /// The player was told.
     pub told: bool,
@@ -584,19 +595,20 @@ impl Hub {
         let arcade = crate::arcade::is_on();
         let files = if arcade { Files::No(String::new()) } else { Files::Looking };
         log::tell(What::LobbyOpened { game: game.title.clone() });
-        self.lock().host = Some(Host { room: room.clone(), game, app: a.id(), players: 1, invited: Vec::new(), files, started: 0,
+        self.lock().host = Some(Host { room: room.clone(), game, app: a.id(), players: 1, invited: Vec::new(), files, needed: Arc::default(), started: 0,
                                        guests: Vec::new(), unwanted: Vec::new() });
         if arcade {
             return Ok(());
         }
         let (hub, a) = (self.clone(), a.clone());
         std::thread::spawn(move || {
-            let files = match plan(&a) {
-                Ok(p) => Files::Yes(p.manifest.games[0].size, p.manifest.games[0].id.clone()),
-                Err(e) => Files::No(e),
+            let (files, needed) = match plan(&a) {
+                Ok(p) => (Files::Yes(p.manifest.games[0].size, p.manifest.games[0].id.clone()), parts::needed(std::slice::from_ref(&a))),
+                Err(e) => (Files::No(e), Vec::new()),
             };
             if let Some(h) = hub.lock().host.as_mut().filter(|h| h.room == room) {
                 h.files = files;
+                h.needed = Arc::new(needed);
             }
             hub.wake();
         });
@@ -680,7 +692,7 @@ impl Hub {
             if h.invited.len() >= MOST_INVITED {
                 return;
             }
-            h.invited.push(Invited { id: id.into(), name, key: key.clone(), answer: Answer::Sending, used: now(), download: None, stop: Default::default() });
+            h.invited.push(Invited { id: id.into(), name, key: key.clone(), answer: Answer::Sending, used: now(), download: None, doing: String::new(), stop: Default::default() });
             h.room.clone()
         };
         let hub = self.clone();
@@ -709,13 +721,14 @@ impl Hub {
         let gone = || t!("the lobby is closed").to_string();
         // (its size says whether they have the room for it)
         let since = Instant::now();
-        let (game, files, id) = loop {
+        let (game, files, id, needed) = loop {
             let h = self.hosting().filter(|h| h.room == room).ok_or_else(gone)?;
             if h.files != Files::Looking || since.elapsed() > Duration::from_secs(120) {
-                break (h.game, h.files, h.app);
+                break (h.game, h.files, h.app, h.needed);
             }
             std::thread::sleep(Duration::from_millis(100));
         };
+        let parts = if matches!(files, Files::Yes(..)) { needed.iter().map(|h| h.part.clone()).collect() } else { Vec::new() };
         let (size, item) = match files {
             Files::Yes(size, item) => (size.max(1), item),
             _ => (0, String::new()),
@@ -723,7 +736,7 @@ impl Hub {
         let icon = app(&id).and_then(|a| super::send::icon_of(&a)).map(|p| super::send::small_icon(&p)).unwrap_or_default();
         let name = player_name(&crate::settings::Settings::load());
         let mut ch = self.call(peer)?;
-        ch.send_json(&Msg::Invite(InviteSay { room: room.into(), key: key.into(), name, game, size, item, icon }))?;
+        ch.send_json(&Msg::Invite(InviteSay { room: room.into(), key: key.into(), name, game, size, item, icon, parts }))?;
         match ch.recv_json::<Msg>(proto::SMALL_LIMIT)? {
             Msg::Got => Ok(()),
             _ => Err(t!("{name} can't be invited now", name = self.lock().seen.get(&peer.id).map(|s| s.card.name.clone()).unwrap_or_else(|| peer.name.clone()))),
@@ -828,30 +841,42 @@ impl Hub {
     }
 
     /// An invite came: kept, and the player told, unless this one was told "not now" a moment ago.
-    fn invited(&self, id: &str, i: InviteSay) {
+    fn invited(self: &Arc<Self>, id: &str, i: InviteSay) {
         let name = clean_name(&i.name);
         let Some(game) = i.game.cleaned().filter(|_| is_id(&i.room) && is_id(&i.key)) else { return };
         let icon = if super::receive::icon(&i.icon).is_some() { i.icon } else { String::new() };
         let new = Invitation { id: id.into(), name: if name.is_empty() { identity::short(id) } else { name }, room: i.room, key: i.key, game, size: i.size,
-                               item: short(&i.item), icon, at: now(), told: false };
+                               item: short(&i.item), icon, parts: None, at: now(), told: false };
+        let (look, offered) = ((new.id.clone(), new.room.clone(), new.key.clone()), i.parts);
         self.expire(|o| o.id == id);
         let mut s = self.lock();
         if s.invites.len() >= MOST_WAITING {
             return;
         }
         s.invites.push(new.clone());
+        let game = new.game.clone();
+        let here = s.mine.iter().any(|(_, m)| m.is(&game));
         s.happened.push(Happened::Invited(Box::new(new)));
         drop(s);
         self.wake();
+        // (the lists it is compared with may have to be got first)
+        let hub = self.clone();
+        std::thread::spawn(move || {
+            let sifted = if here || i.size == 0 || crate::arcade::is_on() { Sifted::default() } else { parts::sift(offered, &[(game.kind.clone(), game.console())]) };
+            if let Some(i) = hub.lock().invites.iter_mut().find(|i| (&i.id, &i.room, &i.key) == (&look.0, &look.1, &look.2)) {
+                i.parts = Some(sifted);
+            }
+            hub.wake();
+        });
     }
 
     /// The game's files for somebody invited, on a connection they opened.
-    fn give(self: &Arc<Self>, mut ch: Channel, id: &str, room: &str, key: &str) -> Result<(), String> {
+    fn give(self: &Arc<Self>, mut ch: Channel, id: &str, room: &str, key: &str, wanted: &[String]) -> Result<(), String> {
         let stop = Arc::new(AtomicBool::new(false));
         let found = {
             let mut s = self.lock();
             s.host.as_mut().filter(|h| h.room == room && matches!(h.files, Files::Yes(..))).and_then(|h| {
-                let app = h.app.clone();
+                let app = (h.app.clone(), h.needed.clone());
                 let i = h.invited.iter_mut().find(|i| i.key == key && i.id == id && !matches!(i.answer, Answer::Over | Answer::Declined)
                                                       && now().saturating_sub(i.used) < INVITE_LIFE)?;
                 // (a connection from before that wasn't seen to end)
@@ -863,23 +888,32 @@ impl Hub {
         };
         // (the same to everybody else, whatever it is that isn't right)
         let refuse = |ch: &mut Channel| ch.send_json(&Msg::Cancel { reason: t!("this invite isn't open any more").into() });
-        let Some(plan) = found.and_then(|a| app(&a)).and_then(|a| plan(&a).ok()) else { return refuse(&mut ch) };
-        let files: Vec<proto::FileEntry> = plan.entries.iter().map(|(e, p)| super::send::entry_of(e, p)).collect();
+        let Some((mut plan, needed)) = found.and_then(|(a, n)| Some((plan(&app(&a)?).ok()?, (a, n)))) else { return refuse(&mut ch) };
         let (tx, rx) = std::sync::mpsc::channel::<(usize, Said)>();
         let ctx = Ctx::watched(tx, stop.clone());
         let (hub, r, k, st) = (self.clone(), room.to_string(), key.to_string(), stop.clone());
         std::thread::spawn(move || for (_, e) in rx {
-            if let Said::Progress(Some(p)) = e {
-                hub.change(&r, &k, |i| if Arc::ptr_eq(&i.stop, &st) && i.download != Some(1.0) {
-                    i.used = now();
+            hub.change(&r, &k, |i| if Arc::ptr_eq(&i.stop, &st) && i.download != Some(1.0) {
+                i.used = now();
+                match e {
                     // (whole only once everything was found right)
-                    i.download = Some(p.min(0.999));
-                });
-                hub.wake();
-            }
+                    Said::Progress(p) => i.download = Some(p.unwrap_or(0.0).min(0.999)),
+                    Said::Step(s) => i.doing = s,
+                    _ => {}
+                }
+            });
+            hub.wake();
         });
         ch.set_timeout(Duration::from_secs(60));
-        let done = super::send::send_files(&ctx, &mut ch, &plan, &files, true, true);
+        // (a lobby that was handed over has forgotten them)
+        let (game, mut needed) = needed;
+        if needed.is_empty() && !wanted.is_empty() {
+            needed = Arc::new(app(&game).map(|a| parts::needed(&[a])).unwrap_or_default());
+        }
+        let along = parts::gather_for(&ctx, &mut ch, &needed, wanted);
+        let along = parts::put_first(&mut plan, along);
+        let files: Vec<proto::FileEntry> = plan.entries.iter().map(|(e, p)| super::send::entry_of(e, p)).collect();
+        let done = super::send::send_files(&ctx, &mut ch, &plan, &files, &along, true, true);
         if stop.load(Ordering::SeqCst) {
             let _ = refuse(&mut ch);
             return Ok(());
@@ -1133,6 +1167,13 @@ impl Hub {
     }
 }
 
+impl Invitation {
+    /// What comes with the game isn't known yet.
+    pub fn looking(&self) -> bool {
+        self.parts.is_none() && self.size > 0 && now().saturating_sub(self.at) < 60
+    }
+}
+
 impl Visit {
     pub fn host_name(&self) -> String {
         self.seats.first().map_or(&self.host.name, |s| &s.name).clone()
@@ -1222,7 +1263,7 @@ pub(super) fn answer(hub: &Arc<Hub>, mut ch: Channel, first: Msg) -> Result<(), 
             // (never faster than that, whatever the other side does)
             std::thread::sleep(Duration::from_millis(100).saturating_sub(start.elapsed()));
         },
-        Msg::Fetch { room, key } => hub.give(ch, &id, &room, &key),
+        Msg::Fetch { room, key, parts } => hub.give(ch, &id, &room, &key, &parts),
         _ => Err("nothing to answer".into()),
     }
 }
@@ -1238,7 +1279,7 @@ pub fn fetch(ctx: &Ctx, hub: &Arc<Hub>, inv: &Invitation) -> Result<String, Stri
                                ..Default::default() };
     let info = IncomingInfo { transfer: inv.key.clone(), name: inv.name.clone(), id: inv.id.clone(), trusted: false, offer: offer.clone(), resumed: false };
     let choice = Choice { games: vec![(inv.item.clone(), proto::Want::All)], titles: [(inv.item.clone(), title.clone())].into(), base: crate::paths::games_dir(),
-                          launcher: crate::settings::Settings::load().install_launcher, ..Default::default() };
+                          parts: inv.parts.clone().unwrap_or_default().take, launcher: crate::settings::Settings::load().install_launcher, ..Default::default() };
     let allowed = receive::accepted_size(&offer, &choice);
     std::fs::create_dir_all(dir.join("files")).map_err(|e| format!("{}: {e}", dir.display()))?;
     let _ = std::fs::set_permissions(&dir, std::os::unix::fs::PermissionsExt::from_mode(0o700));
@@ -1265,7 +1306,7 @@ pub fn fetch(ctx: &Ctx, hub: &Arc<Hub>, inv: &Invitation) -> Result<String, Stri
             }
         };
         ch.set_timeout(Duration::from_secs(60));
-        let got = ch.send_json(&Msg::Fetch { room: inv.room.clone(), key: inv.key.clone() }).map_err(receive::Stop::Cut)
+        let got = ch.send_json(&Msg::Fetch { room: inv.room.clone(), key: inv.key.clone(), parts: choice.parts.iter().map(|p| p.sha256.clone()).collect() }).map_err(receive::Stop::Cut)
             .and_then(|_| receive::receive_files(ctx, &mut ch, &info, &choice, allowed, &dir));
         match got {
             Ok(m) => break m,
@@ -1314,7 +1355,7 @@ mod tests {
     fn hosting(guests: usize) -> (Hub, String) {
         let hub = Hub::default();
         let room = "a".repeat(32);
-        hub.lock().host = Some(Host { room: room.clone(), game: game(), app: "psp:kites".into(), players: 1, invited: Vec::new(), files: Files::Yes(5, "kites".into()),
+        hub.lock().host = Some(Host { room: room.clone(), game: game(), app: "psp:kites".into(), players: 1, invited: Vec::new(), files: Files::Yes(5, "kites".into()), needed: Arc::default(),
                                       started: 0, guests: Vec::new(), unwanted: Vec::new() });
         for n in 0..guests {
             assert!(hub.sit(&format!("{n:032x}"), SeatSay { room: room.clone(), ..Default::default() }).open == (n < MOST_GUESTS));
@@ -1351,7 +1392,7 @@ mod tests {
 
     #[test]
     fn invites_are_checked_and_few() {
-        let hub = Hub::default();
+        let hub = Hub::new();
         let good = InviteSay { room: "a".repeat(32), key: "b".repeat(32), name: "Ana".into(), game: game(), size: 5, ..Default::default() };
         for bad in [InviteSay { room: "../../x".into(), ..good.clone() }, InviteSay { key: "B".repeat(32), ..good.clone() },
                     InviteSay { game: Game { title: "\n".into(), ..game() }, ..good.clone() }] {

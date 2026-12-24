@@ -490,7 +490,12 @@ pub fn is_picture(head: &[u8]) -> bool {
 
 /// The checksums of every picture in the list.
 pub fn pictures() -> std::collections::HashSet<String> {
-    load().apps.iter().flat_map(|e| [&e.icon, &e.cover, &e.wide]).flatten().map(|a| a.sha256.trim().to_lowercase()).filter(|s| github::parse_sha256(s).as_ref() == Some(s)).collect()
+    load().apps.iter().flat_map(pictures_of).collect()
+}
+
+/// The checksums of one entry's pictures.
+pub fn pictures_of(e: &Entry) -> Vec<String> {
+    [&e.icon, &e.cover, &e.wide].into_iter().flatten().map(|a| a.sha256.trim().to_lowercase()).filter(|s| github::parse_sha256(s).as_ref() == Some(s)).collect()
 }
 
 /// A known game's picture as published, downloaded once into the cache and checked against its SHA-256.

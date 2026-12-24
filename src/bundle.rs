@@ -47,10 +47,10 @@ pub struct Manifest {
     pub made_by: String,
     pub folders: Vec<Folder>,
     pub games: Vec<Item>,
-    /// A wine-pogue runner sent along (over the network, to a Pogue without it): its folder here, at runners/<kind>.
+    /// A wine-pogue runner for an older Pogue without it (over the network): its folder here, at runners/<kind>.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub runner: Option<Part>,
-    /// wine-pogue's DOSBox-X sent along: its folder here.
+    /// The same with wine-pogue's DOSBox-X.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub dosbox: Option<Part>,
 }
@@ -229,7 +229,7 @@ pub fn changed(a: &App) -> String {
 }
 
 /// A console's game, and what is known of it.
-fn console_game(a: &App) -> Option<(crate::consoles::Console, crate::consoles::Known)> {
+pub(crate) fn console_game(a: &App) -> Option<(crate::consoles::Console, crate::consoles::Known)> {
     let g = a.other.as_ref()?;
     let c = crate::consoles::Console::of(g.source)?;
     Some((c, c.known(g.native_id())?))
@@ -404,13 +404,15 @@ pub(crate) struct Options {
     pub saves_only: bool,
     /// Nothing of the person whose Pogue it comes from goes along (clean.rs): for the stations of an owner.
     pub clean: bool,
+    /// Whole Windows installations too: only for the stations of their owner.
+    pub systems: bool,
 }
 
 impl Options {
     /// A .pogue bundle: the Store apps' saves, the Windows games' folders.
-    pub const BUNDLE: Options = Options { saves: true, prefixes: false, saves_only: false, clean: false };
+    pub const BUNDLE: Options = Options { saves: true, prefixes: false, saves_only: false, clean: false, systems: false };
     /// What the owner's desk gives arcade mode's stations.
-    pub const STATIONS: Options = Options { saves: false, prefixes: true, saves_only: false, clean: true };
+    pub const STATIONS: Options = Options { saves: false, prefixes: true, saves_only: false, clean: true, systems: true };
 }
 
 impl Plan {
@@ -504,7 +506,7 @@ pub(crate) fn plan(rt: &Runtime, apps: &[App], opts: Options) -> Result<Plan, St
             let g = wingames::load(id).ok_or_else(|| t!("{title} isn't set up any more", title = a.title()))?;
             if g.os.is_some() {
                 // (with all that was ever done in it, and the key it was installed with)
-                if !opts.clean {
+                if !opts.systems {
                     return Err(t!("{title} is a whole Windows installation: only Pogue Manager can take it, for your own computers.", title = g.title));
                 }
                 plan_system(&mut plan, &g)?;
@@ -521,7 +523,7 @@ pub(crate) fn plan(rt: &Runtime, apps: &[App], opts: Options) -> Result<Plan, St
                 GameKind::Windows | GameKind::Os(_) => "windows",
             };
             // its saves folders: sent apart, put back into the Windows user's folder of the prefix it goes into
-            let found = if kind == "windows" && (opts.saves || opts.prefixes) { crate::saves::find(&g) } else { Vec::new() };
+            let found = if kind == "windows" && (opts.saves || opts.prefixes || opts.clean) { crate::saves::find(&g) } else { Vec::new() };
             let mut saves = Vec::new();
             let mut saves_size = 0;
             if opts.saves {
@@ -708,26 +710,11 @@ pub(crate) fn export(ctx: &Ctx, rt: &Runtime, apps: &[App], dest: &Path, options
 /// One game and nothing else of the player's, to give to somebody they play with: its own files, without saves, a
 /// console's system software or keys. An error says why it can't be given.
 pub(crate) fn plan_to_give(rt: &Runtime, a: &App) -> Result<Plan, String> {
-    let mut plan = if let Some((c, k)) = console_game(a) {
-        let mut plan = Plan::default();
-        plan_console(&mut plan, a, c, &k)?;
-        plan
-    } else if can_bundle(a) {
-        let mut plan = plan(rt, std::slice::from_ref(a), Options { saves: false, prefixes: false, saves_only: false, clean: false })?;
-        // (saves kept in the game's own folder)
-        if let Some(g) = a.id().strip_prefix("win:").and_then(wingames::load) {
-            let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
-            let saves: Vec<PathBuf> = crate::saves::find(&g).iter().map(|s| canon(&s.path)).collect();
-            plan.entries.retain(|(e, _)| !matches!(e, Entry::File(p) if saves.iter().any(|s| canon(p).starts_with(s))));
-        }
-        plan
-    } else {
+    if !goes_along(a) {
         return Err(t!("Only games set up in Pogue itself can be sent").into());
-    };
-    // (a link in the game's folder can lead anywhere; a Linux game's libraries have links beside them)
-    let linux = console_game(a).and_then(|(c, k)| linux_folder(c, &k));
-    let within = |p: &Path| linux.as_ref().is_some_and(|d| std::fs::canonicalize(p).is_ok_and(|p| p.starts_with(d)));
-    plan.entries.retain(|(e, _)| !matches!(e, Entry::File(p) if std::fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_symlink()) && !within(p)));
+    }
+    let mut plan = plan(rt, std::slice::from_ref(a), Options { saves: false, prefixes: true, saves_only: false, clean: true, systems: false })?;
+    no_links(&mut plan, std::slice::from_ref(a));
     let size = plan.entries.iter().map(|(e, _)| e.size()).sum();
     for n in plan.manifest.folders.iter_mut().map(|f| &mut f.size).chain(plan.manifest.games.iter_mut().map(|g| &mut g.size)) {
         *n = size;
@@ -735,6 +722,18 @@ pub(crate) fn plan_to_give(rt: &Runtime, a: &App) -> Result<Plan, String> {
     plan.manifest.format = FORMAT;
     plan.manifest.made_by = format!("Pogue {}", crate::selfinstall::VERSION);
     Ok(plan)
+}
+
+/// Whether `plan` has something for it.
+pub(crate) fn goes_along(a: &App) -> bool {
+    can_bundle(a) || !a.broken() && console_game(a).is_some()
+}
+
+/// A link in a game's folder can lead anywhere: left out, but for a Linux game's libraries, which have links beside them.
+pub(crate) fn no_links(plan: &mut Plan, apps: &[App]) {
+    let linux: Vec<PathBuf> = apps.iter().filter_map(console_game).filter_map(|(c, k)| linux_folder(c, &k)).collect();
+    let within = |p: &Path| std::fs::canonicalize(p).is_ok_and(|p| linux.iter().any(|d| p.starts_with(d)));
+    plan.entries.retain(|(e, _)| !matches!(e, Entry::File(p) if std::fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_symlink()) && !within(p)));
 }
 
 /// A console's game: its folder, or its files with those they name.
@@ -1352,38 +1351,14 @@ fn adopt_prefix(prefix: &Path, user: Option<&str>, home: Option<&str>) {
     }
 }
 
-/// A runner or DOSBox-X sent along: put in place when this computer has none.
-fn put_part(ctx: &Ctx, src: &mut dyn Source, part: &Part, dest: &Path, done: &mut u64, total: u64) -> Result<(), String> {
-    if dest.exists() {
-        return Ok(());
-    }
-    let tmp = dest.with_extension("incoming");
-    let _ = std::fs::remove_dir_all(&tmp);
-    src.unpack(ctx, &part.dir, &tmp, Put::All, done, total)?;
-    std::fs::rename(&tmp, dest).map_err(|e| format!("{}: {e}", dest.display()))
-}
-
 /// Set the chosen games up here from a bundle's files.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn Source, games: &[(String, String)], launcher: bool,
                           set_up: &[String], target: &Target) -> Result<String, String> {
     let chosen: Vec<(&Item, &String)> = games.iter()
         .filter_map(|(id, title)| m.games.iter().find(|g| &g.id == id).map(|g| (g, title))).collect();
-    let mut total: u64 = chosen.iter().map(|(g, _)| g.size).sum();
+    let total: u64 = chosen.iter().map(|(g, _)| g.size).sum();
     let mut done = 0u64;
-    if let Some(p) = &m.runner {
-        // only a complete one (an older Pogue may send another)
-        if let Some(kind) = crate::runtime::RunnerKind::from_key(&p.kind).filter(|k| k.complete()) {
-            total += p.size;
-            ctx.step(t!("Putting the {runner} runner in place", runner = "wine-pogue"));
-            put_part(ctx, src, p, &kind.dir(), &mut done, total)?;
-        }
-    }
-    if let Some(p) = &m.dosbox {
-        total += p.size;
-        ctx.step(t!("Putting DOSBox-X in place"));
-        put_part(ctx, src, p, &paths::uwp_data().join("dosbox-x"), &mut done, total)?;
-    }
     // a folder several games share is unpacked once
     let own_prefixes = target.own_prefixes || crate::settings::Settings::load().own_prefixes;
     let mut own_of = std::collections::HashMap::new();

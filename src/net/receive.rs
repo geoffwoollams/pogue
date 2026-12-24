@@ -6,11 +6,13 @@
 //! every file is there, the games are set up from that folder as from a .pogue bundle (bundle::import_from).
 use super::identity::{self, hex, unhex, Identity};
 use crate::arch::Arch;
-use super::proto::{self, Decision, Extra, FileEntry, Hello, Msg, Offer, Want};
+use super::parts::{self, Sifted, Stages};
+use super::proto::{self, Decision, FileEntry, Hello, Msg, Offer, Want};
 use super::wire::{Channel, Frame};
 use super::{clean_name, clean_title, Event, PORT};
 use crate::bundle::SavesPolicy;
 use crate::jobs::{Ctx, UiEvent};
+use crate::consoles::Console;
 use crate::paths;
 use serde::{Deserialize, Serialize};
 use sha2::Digest;
@@ -53,9 +55,8 @@ pub struct Incoming {
     pub icons: Vec<Option<(Vec<u8>, u32, u32)>>,
     pub here: Vec<Option<String>>,
     pub saves_here: Vec<Option<u64>>,
-    /// The runner types and DOSBox-X the games need that this computer hasn't, and the sender can send.
-    pub runners: Vec<Extra>,
-    pub dosbox: Option<Extra>,
+    /// What the games run on that this computer hasn't, and the sender can send.
+    pub parts: Sifted,
     /// Taken by the answer: the connection.
     pub session: Arc<Mutex<Option<Session>>>,
     /// A transfer taken up again: what was chosen when it was accepted.
@@ -72,8 +73,8 @@ pub struct Choice {
     pub saves: SavesPolicy,
     /// Where games in a folder of their own go.
     pub base: PathBuf,
-    pub runners: Vec<String>,
-    pub dosbox: bool,
+    /// What comes along (parts.rs).
+    pub parts: Vec<proto::Part>,
     pub launcher: bool,
     /// Trust the sender for good once paired.
     pub trust: bool,
@@ -281,7 +282,7 @@ fn answer(s: std::net::TcpStream, id: &Identity, hub: &Arc<super::lobby::Hub>, e
                 ch.send_json(&Msg::Wait)?;
             }
         }
-        let inc = check(offer, &name, trusted, &fp, &theirs).map(|mut i| {
+        let inc = check(offer, &name, trusted, &fp).map(|mut i| {
             i.resume = Some(st);
             i
         });
@@ -304,10 +305,17 @@ fn answer(s: std::net::TcpStream, id: &Identity, hub: &Arc<super::lobby::Hub>, e
         }
         recent.push(Instant::now());
     }
-    let inc = match check(offer, &name, trusted, &fp, &theirs) {
+    let mut inc = match check(offer, &name, trusted, &fp) {
         Ok(i) => i,
         Err(e) => return decline(&mut ch, &e),
     };
+    // (this may take some seconds)
+    ch.send_json(&Msg::Wait)?;
+    let kinds: Vec<_> = inc.offer.games.iter().zip(&inc.here).filter(|(_, here)| here.is_none()).map(|(g, _)| (g.kind.clone(), console_of(g))).collect();
+    let offered = std::mem::take(&mut inc.offer.parts);
+    if inc.offer.what == "games" && !kinds.is_empty() {
+        inc.parts = parts::sift(offered, &kinds);
+    }
     let transfer = inc.transfer.clone();
     let session = inc.session.clone();
     *session.lock().unwrap() = Some(Session { ch, hello: theirs });
@@ -334,9 +342,17 @@ fn answer(s: std::net::TcpStream, id: &Identity, hub: &Arc<super::lobby::Hub>, e
     }
 }
 
+fn console_of(g: &proto::OfferGame) -> Option<Console> {
+    crate::others::Source::from_key(g.console.as_deref()?).and_then(Console::of)
+}
+
 /// A game here that an offered one is: the same Store package, or a Windows game with the same program (by its
 /// SHA-256, or its name and the game's name).
 fn here_as(g: &proto::OfferGame, apps: &[crate::apps::App], win: &[crate::wingames::WinGame]) -> Option<String> {
+    if g.kind == "console" {
+        let c = console_of(g)?;
+        return c.games().into_iter().find(|(_, k)| !g.key.is_empty() && c.base(k) == g.key && k.version == g.edition).map(|(id, _)| format!("{}:{id}", c.source().key()));
+    }
     if g.kind == "store" {
         let pkg = g.package.as_deref()?;
         return apps.iter().find(|a| a.is_uwp() && a.slot.is_none() && a.error.is_none() && a.name == pkg).map(|a| a.id());
@@ -377,11 +393,11 @@ pub(super) fn icon(hexed: &str) -> Option<(Vec<u8>, u32, u32)> {
     Some((img.into_raw(), w, h))
 }
 
-const KINDS: &[&str] = &["windows", "win3x", "dos", "store"];
+const KINDS: &[&str] = &["windows", "win3x", "dos", "store", "console"];
 
 /// An offer checked: no more games than allowed, names and kinds that can be shown, pictures that decode; what's here
 /// already found.
-fn check(mut offer: Offer, name: &str, trusted: bool, fp: &str, hello: &Hello) -> Result<Incoming, String> {
+fn check(mut offer: Offer, name: &str, trusted: bool, fp: &str) -> Result<Incoming, String> {
     if offer.games.is_empty() || offer.games.len() > proto::MAX_GAMES {
         return Err(tn!(offer.games.len(), "an offer of {n} game", "an offer of {n} games"));
     }
@@ -394,6 +410,9 @@ fn check(mut offer: Offer, name: &str, trusted: bool, fp: &str, hello: &Hello) -
         if g.title.is_empty() || g.id.is_empty() || g.id.len() > 200 || !ids.insert(g.id.clone()) || !KINDS.contains(&g.kind.as_str())
             || g.id.chars().any(|c| c.is_control() || c == '/' || c == '\\') {
             return Err(t!("an offer that can't be read").into());
+        }
+        if g.kind == "console" && console_of(g).is_none() {
+            return Err(t!("{title} is for a console this Pogue doesn't know: update Pogue", title = g.title));
         }
         g.package = g.package.take().map(|p| clean_title(&p)).filter(|p| !p.is_empty() && !p.contains('/'));
         g.exe = g.exe.take().map(|e| clean_title(&e));
@@ -408,25 +427,15 @@ fn check(mut offer: Offer, name: &str, trusted: bool, fp: &str, hello: &Hello) -
     for g in &mut offer.games {
         g.icon.clear();
     }
-    // what the games need that isn't here
-    let have = crate::runtime::installed_kinds().into_iter().any(|k| k.complete());
-    let need: HashSet<String> = offer.games.iter().filter_map(|g| g.runner.clone()).collect();
-    let runners = if hello.can("runner") && hello.same_kind(Arch::HERE) {
-        offer.runners.iter().filter(|r| !have && need.contains(&r.kind) && crate::runtime::RunnerKind::from_key(&r.kind).is_some_and(|k| k.complete())).take(1).cloned().collect()
-    } else {
-        Vec::new()
-    };
-    let own_dosbox = crate::runtime::Runtime::dosbox().is_some();
-    let dosbox = offer.dosbox.clone().filter(|_| hello.can("dosbox") && hello.same_kind(Arch::HERE) && !own_dosbox && offer.games.iter().any(|g| g.dosbox));
     Ok(Incoming { transfer: offer.transfer.clone(), name: if name.is_empty() { identity::short(fp) } else { name.to_string() },
-                  id: fp.to_string(), trusted, offer, icons, here, saves_here, runners, dosbox,
+                  id: fp.to_string(), trusted, offer, icons, here, saves_here, parts: Sifted::default(),
                   session: Arc::new(Mutex::new(None)), resume: None })
 }
 
 // ------------------------------------------------------------------------------------------------------------ the job
 
-/// Paths a sent file may have: the bundle's own folders, a runner, DOSBox-X.
-const TOPS: &[&str] = &["folders", "games", "store", "runner", "dosbox"];
+/// Paths a sent file may have: the bundle's own folders, and what games run on.
+const TOPS: &[&str] = &["folders", "games", "store", parts::DIR];
 
 /// A file list checked: every path safe, under the bundle's folders, once, never inside a file; no more bytes than
 /// what was accepted could hold; the manifest's games those accepted.
@@ -441,7 +450,8 @@ fn check_files(files: &[FileEntry], m: &crate::bundle::Manifest, allowed: u64, c
         let ok = f.p.len() <= 4096 && !f.p.contains('\0') && crate::bundle::safe_relative(&f.p).is_some()
             && f.p.split('/').all(|c| !c.is_empty() && c.len() <= 255)
             && TOPS.contains(&f.p.split('/').next().unwrap_or(""));
-        if !ok || !seen.insert(f.p.as_str()) {
+        let along = f.p.split('/').next() == Some(parts::DIR);
+        if !ok || along && (f.d || !parts::is_agreed(&f.p, f.s, &choice.parts)) || !seen.insert(f.p.as_str()) {
             return Err(t!("a file that can't be put anywhere safe: {file}", file = f.p.chars().take(200).collect::<String>()));
         }
         if !f.d {
@@ -462,6 +472,9 @@ fn check_files(files: &[FileEntry], m: &crate::bundle::Manifest, allowed: u64, c
     if total > allowed.saturating_add(slack) {
         return Err(t!("more was sent ({sent}) than was offered ({offered})", sent = crate::util::human_size(total),
                       offered = crate::util::human_size(allowed)));
+    }
+    if m.runner.is_some() || m.dosbox.is_some() {
+        return Err(t!("The other computer sent something it shouldn't have").into());
     }
     // the games set up are those accepted, put only where games go
     for g in &m.games {
@@ -498,15 +511,7 @@ pub(super) fn accepted_size(offer: &Offer, choice: &Choice) -> u64 {
             _ => {}
         }
     }
-    for r in &offer.runners {
-        if choice.runners.contains(&r.kind) {
-            n = n.saturating_add(r.size);
-        }
-    }
-    if choice.dosbox {
-        n = n.saturating_add(offer.dosbox.as_ref().map(|d| d.size).unwrap_or(0));
-    }
-    n
+    n.saturating_add(parts::size_of(&choice.parts))
 }
 
 fn free_space(p: &Path) -> Option<u64> {
@@ -693,8 +698,8 @@ fn run_inner(ctx: &Ctx, id: &Identity, inc: &IncomingInfo, session: Session, cho
     let Session { mut ch, hello } = session;
     let transfer = &inc.transfer;
     let dir = incoming_dir().join(transfer);
-    let decision = Decision { accept: true, pair: !inc.resumed && !inc.trusted, games: choice.games.clone(), runners: choice.runners.clone(),
-                              dosbox: choice.dosbox, ..Default::default() };
+    let decision = Decision { accept: true, pair: !inc.resumed && !inc.trusted, games: choice.games.clone(),
+                              parts: choice.parts.iter().map(|p| p.sha256.clone()).collect(), ..Default::default() };
     ch.set_timeout(Duration::from_secs(60));
     ch.send_json(&Msg::Decision(decision.clone()))?;
     if decision.pair {
@@ -844,6 +849,7 @@ pub(super) fn receive_files(ctx: &Ctx, ch: &mut Channel, inc: &IncomingInfo, cho
     let mut rounds = 0;
     let mut last = Instant::now();
     let mut zbuf = Vec::with_capacity(CHUNK);
+    let mut stages = Stages::new(&files, &manifest, &choice.parts);
     loop {
         if ctx.cancelled() {
             let _ = ch.send_json(&Msg::Cancel { reason: t!("cancelled on the other computer").into() });
@@ -883,6 +889,9 @@ pub(super) fn receive_files(ctx: &Ctx, ch: &mut Channel, inc: &IncomingInfo, cho
                         let f = files.get(i as usize).filter(|f| !f.d).ok_or_else(|| Stop::Fatal(t!("The other computer sent something it shouldn't have").into()))?;
                         if open.is_some() || from > f.s {
                             return Err(Stop::Fatal("a file started twice".into()));
+                        }
+                        if let Some((what, n, of)) = stages.next(i as usize) {
+                            ctx.step(t!("Receiving from {name} ({n} of {of}): {what}", what, name = inc.name, n, of));
                         }
                         // what was there of it counted already: less, if it starts again nearer the start
                         let there = std::fs::symlink_metadata(st.path(&f.p)).map(|m| m.len()).unwrap_or(0);
@@ -941,11 +950,15 @@ pub(super) fn receive_files(ctx: &Ctx, ch: &mut Channel, inc: &IncomingInfo, cho
 
 /// Set up what arrived (a job in the queue, as it changes the prefixes), then remove the transfer's folder.
 pub fn install(ctx: &Ctx, rt: &crate::runtime::Runtime, r: Received) -> Result<String, String> {
+    // what they run on first: then nothing has to be downloaded for them
+    let new_wine = r.choice.parts.iter().any(|p| p.name == "wine-pogue");
+    parts::put(ctx, &r.dir.join("files").join(parts::DIR), &r.choice.parts);
     let mut src = crate::bundle::DirSource { root: r.dir.join("files") };
     let mut games: Vec<(String, String)> = Vec::new();
     let mut saves_for = BTreeMap::new();
     let settings = crate::settings::Settings::load();
     let rt_now = crate::runtime::Runtime::current(&settings);
+    let rt = if new_wine { &rt_now } else { rt };
     let apps = crate::apps::load(&rt_now).unwrap_or_default();
     let win = crate::wingames::load_all();
     for (id, want) in &r.choice.games {

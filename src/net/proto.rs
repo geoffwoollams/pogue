@@ -30,7 +30,11 @@ pub const MIN_PROTOCOL: u32 = 1;
 
 /// What this Pogue can do: whole prefixes, saves, saves on their own, resuming, compressed data, runners and DOSBox-X
 /// sent along.
-pub const CAPS: &[&str] = &["games", "store", "prefix", "saves", "saves-only", "resume", "zstd", "runner", "dosbox", "lobby"];
+pub const CAPS: &[&str] = &["games", "store", "prefix", "saves", "saves-only", "resume", "zstd", "runner", "dosbox", "lobby", PARTS];
+
+/// Consoles' games, and what games run on as its makers publish it (parts.rs). Two that both can don't send runners and
+/// DOSBox-X as they lie unpacked in their folders ("runner" and "dosbox"), which nobody can check.
+pub const PARTS: &str = "parts";
 
 /// Said by a computer in arcade mode: those play together among themselves.
 pub const ARCADE: &str = "arcade";
@@ -41,6 +45,8 @@ pub const OFFER_LIMIT: usize = 4 << 20;
 pub const SMALL_LIMIT: usize = 64 << 10;
 pub const FILES_LIMIT: usize = 512 << 20;
 pub const MAX_GAMES: usize = 100;
+/// The largest file of what a game runs on, where its size wasn't known.
+pub const LARGEST_PART: u64 = 1 << 30;
 pub const MAX_FILES: usize = 4_000_000;
 /// A game's picture in an offer: a PNG of at most this many bytes and pixels a side.
 pub const ICON_BYTES: usize = 192 << 10;
@@ -82,8 +88,12 @@ impl Hello {
 pub struct OfferGame {
     /// Its id in the sender's library (a Store app's package name).
     pub id: String,
-    /// windows, win3x, dos or store.
+    /// windows, win3x, dos, store or console.
     pub kind: String,
+    /// A console's game: whose, and what it is known by there (as in lobby::Game).
+    pub console: Option<String>,
+    pub key: String,
+    pub edition: Option<u32>,
     pub title: String,
     /// Bytes of the game (its saves not counted).
     pub size: u64,
@@ -112,6 +122,21 @@ pub struct Extra {
     pub size: u64,
 }
 
+/// A file that games run on, as its makers publish it.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(default)]
+pub struct Part {
+    pub name: String,
+    pub version: String,
+    pub sha256: String,
+    /// About how large it is; 0: not known.
+    pub size: u64,
+    /// The kind of computer it is from.
+    pub arch: String,
+    /// Which BIOS it is.
+    pub title: String,
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
 #[serde(default)]
 pub struct Offer {
@@ -123,6 +148,7 @@ pub struct Offer {
     /// Runners and DOSBox-X the sender can send along, should the receiver need them.
     pub runners: Vec<Extra>,
     pub dosbox: Option<Extra>,
+    pub parts: Vec<Part>,
 }
 
 /// What the receiver wants of a game offered.
@@ -150,6 +176,8 @@ pub struct Decision {
     /// Runner types and DOSBox-X to send along.
     pub runners: Vec<String>,
     pub dosbox: bool,
+    /// What else is wanted, by its SHA-256.
+    pub parts: Vec<String>,
 }
 
 /// A file (or empty folder) in a transfer.
@@ -203,7 +231,13 @@ pub enum Msg {
     Seat(super::lobby::SeatSay),
     Room(super::lobby::RoomSay),
     /// Somebody invited wants the game's files: Ready follows, and it goes on as after a Decision.
-    Fetch { room: String, key: String },
+    Fetch {
+        room: String,
+        key: String,
+        /// With what it runs on, by its SHA-256.
+        #[serde(default)]
+        parts: Vec<String>,
+    },
     #[serde(other)]
     Unknown,
 }

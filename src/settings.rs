@@ -212,9 +212,9 @@ impl Settings {
         if crate::arcade::is_on() { crate::arcade::Config::load().together } else { self.player_visible }
     }
 
-    /// Whether other Pogues may offer games to this one (in arcade mode: while its owner is there to answer).
+    /// Whether other Pogues may offer games to this one (never in arcade mode: what is there comes from the owner's desk).
     pub fn takes_offers(&self) -> bool {
-        self.network_visible && (!crate::arcade::is_on() || crate::arcade::OWNER_HERE.load(std::sync::atomic::Ordering::SeqCst))
+        self.network_visible && !crate::arcade::is_on()
     }
 
     /// The player's name for games and others, as chosen; empty: none was.

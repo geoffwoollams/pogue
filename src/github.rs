@@ -10,6 +10,8 @@ const USER_AGENT: &str = concat!("pogue/", env!("CARGO_PKG_VERSION"));
 pub struct Asset {
     pub name: String,
     pub browser_download_url: String,
+    #[serde(default)]
+    pub size: u64,
 }
 
 #[derive(Deserialize, Clone, Debug, Default)]
@@ -66,6 +68,12 @@ pub fn latest_release(repo: &str) -> Result<Release, String> {
         .map_err(|e| t!("couldn't reach GitHub ({repo}): {e}", repo, e))?
         .into_json::<Release>()
         .map_err(|e| t!("unexpected answer from GitHub: {e}", e))
+}
+
+/// The release with this tag; None: there is none.
+pub fn release(repo: &str, tag: &str) -> Result<Option<Release>, String> {
+    let text = fetch_text_if_there(&format!("https://api.github.com/repos/{repo}/releases/tags/{tag}"))?;
+    text.map(|t| serde_json::from_str(&t).map_err(|e| t!("unexpected answer from GitHub: {e}", e))).transpose()
 }
 
 pub fn fetch_text(url: &str) -> Result<String, String> {

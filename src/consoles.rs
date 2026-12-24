@@ -435,7 +435,7 @@ impl Console {
     }
 
     /// The list as it is online now; None when there is none, or it has no program in it for this Pogue.
-    fn online_list(self) -> Result<Option<Vec<Entry>>, String> {
+    pub fn online_list(self) -> Result<Option<Vec<Entry>>, String> {
         let at = self.test_list();
         let text = match &at {
             Some(p) if !p.contains("://") => match std::fs::read_to_string(p) {
@@ -446,7 +446,11 @@ impl Console {
             None if crate::arcade::files::from() => std::fs::read_to_string(self.cache().join(self.list_file())).ok(),
             _ => github::fetch_text_if_there(at.as_deref().unwrap_or(self.runner().list_url()))?,
         };
-        let list = text.map(|t| self.read_list(&t)).filter(|l| entry(l, RUNTIME).is_ok());
+        let list = text.as_ref().map(|t| self.read_list(t)).filter(|l| entry(l, RUNTIME).is_ok());
+        // (for when there is no internet)
+        if let (Some(t), Some(_), false) = (&text, &list, crate::arcade::files::from()) {
+            let _ = std::fs::create_dir_all(self.cache()).and_then(|()| crate::util::write_atomic(&self.cache().join(self.list_file()), t.as_bytes()));
+        }
         NONE_FOR_HERE[self as usize].store(Arch::HERE != Arch::X86_64 && list.is_none(), Ordering::Relaxed);
         Ok(list)
     }
@@ -454,6 +458,11 @@ impl Console {
     /// The list the offline installer or an arcade's desk left.
     pub fn list_here(self) -> Vec<Entry> {
         std::fs::read_to_string(self.cache().join(self.list_file())).map(|t| self.read_list(&t)).unwrap_or_default()
+    }
+
+    /// What a part of it is called among those of all consoles: "psp/runtime".
+    pub fn named(self, part: &str) -> String {
+        format!("{}/{part}", self.source().key())
     }
 
     /// Whether this is its list.
@@ -528,11 +537,11 @@ impl Console {
                         }
                         ctx.step(t!("Installing the {console}'s own software", console));
                         self.ask_with_progress::<serde_json::Value>(ctx, self.command().arg(command).arg(&f).arg("--progress"))?;
-                        let _ = std::fs::remove_file(f);
+                        crate::given::keep(&self.named(p.name), &e.version, &e.sha256, &f);
                         return have.set(e);
                     }
                     put(&f, &self.dir().join(p.into), if p.name == RUNTIME { self.runner().program() } else { "" }, p.only)?;
-                    let _ = std::fs::remove_file(f);
+                    crate::given::keep(&self.named(p.name), &e.version, &e.sha256, &f);
                     have.set(e)
                 });
             match got {

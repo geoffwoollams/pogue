@@ -458,7 +458,7 @@ mod tests {
     #[test]
     fn updates_are_this_computers() {
         let release = |tag: &str, assets: &[&str]| github::Release { tag_name: tag.into(), body: None, draft: false,
-            assets: assets.iter().map(|a| github::Asset { name: a.to_string(), browser_download_url: String::new() }).collect() };
+            assets: assets.iter().map(|a| github::Asset { name: a.to_string(), browser_download_url: String::new(), size: 0 }).collect() };
         use Arch::{Aarch64, X86_64};
         let both = release("v0.9.0", &["pogue-aarch64", "pogue-aarch64.sha256", "pogue-x86_64", "pogue-x86_64.sha256"]);
         for (arch, other) in [(X86_64, Aarch64), (Aarch64, X86_64)] {

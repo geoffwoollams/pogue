@@ -137,7 +137,7 @@ fn set_up_add_play_and_remove() {
     let h = Home::new("all");
     run(&mut h.pogue(&["--test-xbox-setup"]));
     assert!(h.data("xbox/runtime/mods/a").is_file());
-    assert_eq!(std::fs::read_dir(h.0.join(".cache/pogue/xbox")).unwrap().count(), 0);
+    assert_eq!(std::fs::read_dir(h.0.join(".cache/pogue/xbox")).unwrap().count(), 1);
 
     // a folder of games, and what isn't one
     for (name, id) in [("Racing", "4D530003"), ("Broken", "000000B0"), ("Crash", "000000C0"), ("Killed", "000000D0")] {

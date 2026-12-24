@@ -5,9 +5,9 @@ use super::identity::{self, hex, unhex, Identity};
 use super::proto::{self, Decision, Extra, FileEntry, Hello, Msg, Offer, OfferGame, Want};
 use super::receive::{my_hello, compatible, CHUNK};
 use super::wire::{Channel, MAX_PAYLOAD};
+use super::parts::{self, Stages};
 use super::{clean_title, Peer};
 use crate::apps::App;
-use crate::arcade::log::{self, What};
 use crate::bundle::{self, Entry, Options, Plan};
 use crate::jobs::{Ctx, UiEvent};
 use crate::runtime::{Runtime, RunnerKind};
@@ -99,29 +99,32 @@ fn dir_size(d: &Path) -> u64 {
 }
 
 /// The offer, from the plan of everything that could be sent.
-fn make_offer(transfer: &str, req: &Request, plan: &Plan, theirs: &Hello) -> Offer {
+fn make_offer(transfer: &str, req: &Request, plan: &Plan, theirs: &Hello, parts: Vec<proto::Part>) -> Offer {
     let settings = crate::settings::Settings::load();
     let mut games = Vec::new();
     let mut needs = std::collections::BTreeSet::new();
-    for item in &plan.manifest.games {
-        let Some(a) = req.apps.iter().find(|a| a.id() == format!("win:{}", item.id) || (a.is_uwp() && a.name == item.id)) else { continue };
+    for (item, a) in plan.manifest.games.iter().zip(&req.apps) {
         let (saves, newest) = if item.kind == "store" {
             if req.saves || req.saves_only { crate::saves::size_and_newest(&a.data_dir) } else { (0, 0) }
         } else {
             (item.saves.iter().map(|s| s.size).sum(), item.saves.iter().map(|s| s.newest).max().unwrap_or(0))
         };
         let g = a.id().strip_prefix("win:").and_then(crate::wingames::load);
-        let runner = if item.kind == "store" {
-            crate::play::runner_for(&settings, a).kind
-        } else {
-            Runtime::current(&settings).kind
+        let runner = match item.kind.as_str() {
+            "store" => crate::play::runner_for(&settings, a).kind,
+            "console" => None,
+            _ => Runtime::current(&settings).kind,
         };
+        let known = (item.kind == "console").then(|| super::lobby::Game::of(a)).flatten().unwrap_or_default();
         if let Some(k) = runner {
             needs.insert(k.key().to_string());
         }
         games.push(OfferGame {
             id: item.id.clone(),
             kind: item.kind.clone(),
+            console: item.console.clone(),
+            key: known.key,
+            edition: known.edition,
             title: item.title.clone(),
             size: if req.saves_only { 0 } else { item.size.saturating_sub(saves) },
             saves,
@@ -135,11 +138,11 @@ fn make_offer(transfer: &str, req: &Request, plan: &Plan, theirs: &Hello) -> Off
             dosbox: item.kind == "dos",
         });
     }
-    // the runner (only a complete one, and only if none is there) and DOSBox-X the other side hasn't, should it need
-    // them: never one for another kind of computer
+    // for an older Pogue the runner (only a complete one, and only if none is there) and DOSBox-X it hasn't, should it need
+    // them, as they are here: never one for another kind of computer
     let mut runners = Vec::new();
     let mut dosbox = None;
-    if !req.saves_only && theirs.same_kind(crate::arch::Arch::HERE) {
+    if !req.saves_only && !theirs.can(proto::PARTS) && theirs.same_kind(crate::arch::Arch::HERE) {
         for k in &needs {
             if theirs.runners.iter().filter_map(|k| RunnerKind::from_key(k)).any(|k| k.complete()) || theirs.runners.contains(k) {
                 continue;
@@ -154,7 +157,7 @@ fn make_offer(transfer: &str, req: &Request, plan: &Plan, theirs: &Hello) -> Off
             dosbox = Some(Extra { kind: "dosbox-x".into(), version: String::new(), size: dir_size(&own) });
         }
     }
-    Offer { transfer: transfer.to_string(), what: if req.saves_only { "saves" } else { "games" }.into(), games, runners, dosbox }
+    Offer { transfer: transfer.to_string(), what: if req.saves_only { "saves" } else { "games" }.into(), games, runners, dosbox, parts }
 }
 
 /// Wait for the receiver's decision (it says "wait" while its player decides).
@@ -234,21 +237,38 @@ fn pair_sender(ctx: &Ctx, ch: &mut Channel, id: &Identity, transfer: &str, peer:
     }
 }
 
+/// The games without anything of the player's (bundle/clean.rs) but their saves, if they want that.
+fn options(req: &Request, theirs: &Hello) -> Options {
+    Options { saves: (req.saves || req.saves_only) && theirs.can("saves"), prefixes: !req.saves_only && theirs.can("prefix"), saves_only: req.saves_only,
+              clean: true, systems: false }
+}
+
+fn games_of(rt: &Runtime, apps: &[App], o: Options) -> Result<Plan, String> {
+    let mut plan = bundle::plan(rt, apps, o)?;
+    bundle::no_links(&mut plan, apps);
+    // (a console's game may be called what a Windows game is)
+    for i in 1..plan.manifest.games.len() {
+        if plan.manifest.games[..i].iter().any(|g| g.id == plan.manifest.games[i].id) {
+            plan.manifest.games[i].id += &format!("-{i}");
+        }
+    }
+    Ok(plan)
+}
+
 /// The plan of what goes, as the receiver chose: the games it wants whole, the saves of those it has, the runner and
 /// DOSBox-X it asked for.
 fn chosen_plan(rt: &Runtime, req: &Request, d: &Decision, theirs: &Hello, offer: &Offer) -> Result<Plan, String> {
-    let want = |a: &App| {
-        let id = a.id().strip_prefix("win:").map(str::to_string).unwrap_or_else(|| a.name.clone());
-        d.games.iter().find(|(g, _)| *g == id).map(|(_, w)| *w).unwrap_or(Want::None)
-    };
+    let id = |a: &App| req.apps.iter().zip(&offer.games).find(|(o, _)| o.id() == a.id()).map(|(_, g)| g.id.clone()).unwrap_or_default();
+    let want = |a: &App| d.games.iter().find(|(g, _)| *g == id(a)).map(|(_, w)| *w).unwrap_or(Want::None);
     let whole: Vec<App> = req.apps.iter().filter(|a| want(a) == Want::All && !req.saves_only).cloned().collect();
     let saves: Vec<App> = req.apps.iter().filter(|a| want(a) == Want::Saves || (req.saves_only && want(a) == Want::All)).cloned().collect();
     let mut plan = Plan::default();
     if !whole.is_empty() {
-        plan = bundle::plan(rt, &whole, Options { saves: req.saves && theirs.can("saves"), prefixes: theirs.can("prefix"), saves_only: false, clean: false })?;
+        plan = games_of(rt, &whole, options(req, theirs))?;
+        plan.manifest.games.iter_mut().zip(&whole).for_each(|(g, a)| g.id = id(a));
     }
     if !saves.is_empty() && theirs.can("saves-only") {
-        let p = bundle::plan(rt, &saves, Options { saves: true, prefixes: false, saves_only: true, clean: false })?;
+        let p = bundle::plan(rt, &saves, Options { saves: true, prefixes: false, saves_only: true, clean: true, systems: false })?;
         plan.manifest.games.extend(p.manifest.games);
         plan.entries.extend(p.entries);
     }
@@ -375,7 +395,7 @@ fn somebody_plays() -> bool {
 }
 
 /// After Ready: the file list, then the files the receiver hasn't, then any it asks for again.
-pub(super) fn send_files(ctx: &Ctx, ch: &mut Channel, plan: &Plan, files: &[FileEntry], compress: bool, gentle: bool) -> Result<(), Stop> {
+pub(super) fn send_files(ctx: &Ctx, ch: &mut Channel, plan: &Plan, files: &[FileEntry], parts: &[proto::Part], compress: bool, gentle: bool) -> Result<(), Stop> {
     loop {
         match ch.recv_json::<Msg>(proto::SMALL_LIMIT)? {
             Msg::Ready => break,
@@ -413,9 +433,13 @@ pub(super) fn send_files(ctx: &Ctx, ch: &mut Channel, plan: &Plan, files: &[File
         ctx.line(format!("{} files already there, {} partly", done.len(), partial.len()));
     }
     ctx.step(t!("Sending"));
+    let mut stages = Stages::new(files, &plan.manifest, parts);
     for _round in 0..3 {
         for (i, from) in &todo {
             let (e, _) = &plan.entries[*i as usize];
+            if let Some((what, n, of)) = stages.next(*i as usize) {
+                ctx.step(t!("Sending ({n} of {of}): {what}", what, n, of));
+            }
             send_file(ch, *i, e, &files[*i as usize], *from, compress, gentle, &mut sent, total, ctx, &mut last)?;
         }
         ch.send_json(&Msg::Done)?;
@@ -440,43 +464,27 @@ pub(super) fn send_files(ctx: &Ctx, ch: &mut Channel, plan: &Plan, files: &[File
     Err(Stop::Fatal(t!("files kept arriving wrong").into()))
 }
 
-/// Tells the owner of a computer in arcade mode what is sent from it, and at its end whether that worked.
-struct Told {
-    to: String,
-    games: Vec<String>,
-    sent: bool,
-}
-
-impl Told {
-    fn new(to: &str, games: Vec<String>) -> Told {
-        games.iter().for_each(|g| log::tell(What::SendingGame { to: to.into(), game: g.clone() }));
-        Told { to: to.into(), games, sent: false }
+pub fn run(ctx: &Ctx, rt: &Runtime, id: Identity, mut req: Request) -> Result<String, String> {
+    if crate::arcade::is_on() {
+        return Err(t!("In arcade mode games come and go through the owner's desk only.").into());
     }
-}
-
-impl Drop for Told {
-    fn drop(&mut self) {
-        for game in std::mem::take(&mut self.games) {
-            let to = self.to.clone();
-            log::tell(if self.sent { What::GameSent { to, game } } else { What::GameNotSent { to, game } });
-        }
-    }
-}
-
-pub fn run(ctx: &Ctx, rt: &Runtime, id: Identity, req: Request) -> Result<String, String> {
+    req.apps.retain(|a| if req.saves_only { bundle::can_bundle(a) } else { bundle::goes_along(a) });
     let peer = req.peer.name.clone();
     ctx.step(t!("Connecting to {name}", name = peer));
     let (mut ch, theirs) = connect(&id, &req.peer, &req.name)?;
     let transfer = hex(&identity::random::<16>());
     ctx.step(t!("Gathering the games' files"));
-    // everything that could go, for the offer's sizes
-    let opts = Options { saves: (req.saves || req.saves_only) && theirs.can("saves"), prefixes: theirs.can("prefix"), saves_only: req.saves_only, clean: false };
     if req.saves_only && !theirs.can("saves-only") {
         return Err(t!("{name}'s Pogue can't take saves on their own: update it", name = peer));
     }
-    let all = bundle::plan(rt, &req.apps, opts)?;
+    if !theirs.can(proto::PARTS) && !req.apps.iter().all(bundle::can_bundle) {
+        return Err(t!("{name}'s Pogue can't take consoles' games: update it", name = peer));
+    }
+    // everything that could go, for the offer's sizes
+    let all = games_of(rt, &req.apps, options(&req, &theirs))?;
+    let needed = if req.saves_only || !theirs.can(proto::PARTS) || !theirs.same_kind(crate::arch::Arch::HERE) { Vec::new() } else { parts::needed(&req.apps) };
     #[allow(unused_mut)]
-    let mut offer = make_offer(&transfer, &req, &all, &theirs);
+    let mut offer = make_offer(&transfer, &req, &all, &theirs, needed.iter().map(|h| h.part.clone()).collect());
     #[cfg(debug_assertions)]
     match std::env::var("POGUE_TEST_EVIL").as_deref() {
         Ok("offer-big") => offer.games[0].title = "x".repeat(5 << 20),
@@ -497,21 +505,22 @@ pub fn run(ctx: &Ctx, rt: &Runtime, id: Identity, req: Request) -> Result<String
         return Err(if why.is_empty() { t!("{name} declined", name = peer).into() } else { t!("{name} declined: {reason}", name = peer, reason = why).into() });
     }
     ctx.step(t!("Gathering the games' files"));
-    let plan = chosen_plan(rt, &req, &d, &theirs, &offer)?;
+    let mut plan = chosen_plan(rt, &req, &d, &theirs, &offer)?;
     if d.pair {
         match pair_sender(ctx, &mut ch, &id, &transfer, &peer) {
             Ok(()) => {}
             Err(Stop::Fatal(e)) | Err(Stop::Cut(e)) => return Err(e),
         }
     }
-    let mut told = Told::new(&peer, if req.saves_only { Vec::new() } else { plan.manifest.games.iter().map(|g| g.title.clone()).collect() });
+    let along = parts::gather_for(ctx, &mut ch, &needed, &d.parts);
+    let along = parts::put_first(&mut plan, along);
     let files: Vec<FileEntry> = plan.entries.iter().map(|(e, p)| entry_of(e, p)).collect();
     let compress = theirs.can("zstd");
     let started = Instant::now();
     let mut ch = Some(ch);
     loop {
         let r = match ch.as_mut() {
-            Some(c) => send_files(ctx, c, &plan, &files, compress, false),
+            Some(c) => send_files(ctx, c, &plan, &files, &along, compress, false),
             None => Err(Stop::Cut(String::new())),
         };
         match r {
@@ -554,7 +563,6 @@ pub fn run(ctx: &Ctx, rt: &Runtime, id: Identity, req: Request) -> Result<String
             }
         }
     }
-    told.sent = true;
     let size: u64 = files.iter().map(|f| f.s).sum();
     ctx.line(format!("Sent {} in {:.0} s", crate::util::human_size(size), started.elapsed().as_secs_f64()));
     let n = plan.manifest.games.len();

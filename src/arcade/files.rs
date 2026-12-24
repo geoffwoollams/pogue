@@ -24,7 +24,7 @@ use std::time::{Duration, Instant};
 
 /// wine-pogue's own list of downloads.
 const WINES: &str = "downloads.txt";
-const LARGEST_LIST: u64 = 16 << 20;
+pub(crate) const LARGEST_LIST: u64 = 16 << 20;
 
 fn wanted() -> PathBuf {
     super::dir().join("wanted")
@@ -59,6 +59,13 @@ pub fn tool(real: &Path, c: &mut Command) -> Option<PathBuf> {
     Some(mine)
 }
 
+/// The same without a desk: what it downloads is kept as it came, where its own store has it unpacked only.
+pub fn keeping_tool(real: &Path, c: &mut Command) -> Option<PathBuf> {
+    let mine = write_tool()?;
+    c.env("POGUE_UWPTOOL", real).env("POGUE_KEEP", crate::given::dir());
+    Some(mine)
+}
+
 fn write_tool() -> Option<PathBuf> {
     let f = super::dir().join("desk_tool.py");
     let text = include_bytes!("desk_tool.py");
@@ -69,14 +76,14 @@ fn write_tool() -> Option<PathBuf> {
     Some(f)
 }
 
-fn helper(args: &[&std::ffi::OsStr]) -> Option<std::process::Output> {
+pub(crate) fn helper(args: &[&std::ffi::OsStr]) -> Option<std::process::Output> {
     let rt = Runtime::current(&Settings::load());
     let mut c = Command::new("python3");
-    c.arg("-I").arg(write_tool()?).args(args).env("POGUE_UWPTOOL", rt.tool()).stdin(Stdio::null());
+    c.arg("-I").arg(write_tool()?).args(args).env("POGUE_UWPTOOL", rt.tool()).env("POGUE_KEEP", crate::given::dir()).stdin(Stdio::null());
     rt.installed().then(|| c.output().ok()).flatten()
 }
 
-fn store() -> PathBuf {
+pub(crate) fn store() -> PathBuf {
     paths::uwp_data().join("frameworks")
 }
 
@@ -107,18 +114,18 @@ fn known<T>(f: impl FnOnce(&mut Known) -> T) -> T {
     f(&mut k.as_mut().expect("just looked").1)
 }
 
-fn look_again() {
+pub(crate) fn look_again() {
     *held(&KNOWN) = None;
 }
 
 /// The console a file is for, and its name in that one's list.
-fn of_console(name: &str) -> Option<(Console, &str)> {
+pub(crate) fn of_console(name: &str) -> Option<(Console, &str)> {
     let (key, part) = name.split_once('/')?;
     Some((Console::ALL.into_iter().find(|c| c.source().key() == key)?, part))
 }
 
 /// Where a list belongs.
-fn list_at(file: &str) -> Option<PathBuf> {
+pub(crate) fn list_at(file: &str) -> Option<PathBuf> {
     if file == WINES {
         return Some(paths::cache_home().join("wine-pogue").join(WINES));
     }
@@ -250,7 +257,7 @@ fn copy(from: &Path, to: &Path) -> std::io::Result<()> {
     std::fs::rename(&new, to).inspect_err(|_| { let _ = std::fs::remove_file(&new); })
 }
 
-fn reads(name: &str, file: &Path) -> bool {
+pub(crate) fn reads(name: &str, file: &Path) -> bool {
     if file.metadata().map_or(true, |m| m.len() > LARGEST_LIST) {
         return false;
     }

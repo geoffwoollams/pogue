@@ -137,6 +137,56 @@ fn names_in(exe: &Path, names: &[&str]) -> Vec<String> {
     }).map(|n| n.to_string()).collect()
 }
 
+/// What a program and the DLLs beside it import (a game's plugins and engine DLLs: `mfc100u.dll` may be asked for by one of
+/// them).
+fn all_imports(exe: &Path) -> Option<(Vec<String>, bool)> {
+    let (mut names, is32) = imports(exe)?;
+    for e in std::fs::read_dir(exe.parent()?).into_iter().flatten().flatten().take(400) {
+        let p = e.path();
+        let ext = p.extension().map(|x| x.to_string_lossy().to_lowercase()).unwrap_or_default();
+        if p != exe && (ext == "dll" || ext == "exe") {
+            names.extend(imports(&p).filter(|(_, bits)| *bits == is32).into_iter().flat_map(|(more, _)| more));
+        }
+    }
+    Some((names, is32))
+}
+
+fn wants_physx(dir: &Path, names: &[String]) -> bool {
+    let loader = || std::fs::read_dir(dir).into_iter().flatten().flatten().any(|e| e.file_name().to_string_lossy().to_lowercase().starts_with("physxloader"));
+    !dir.join("physxcore.dll").exists() && (names.iter().any(|n| PHYSX.contains(&n.as_str())) || loader())
+}
+
+/// What `install_for` puts in for a game, by the names of wine-pogue's downloads: for a computer that gets the game.
+pub fn needed(exe: &Path, directx: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    let dir = exe.parent().unwrap_or(Path::new("."));
+    if let Some((names, is32)) = all_imports(exe) {
+        let has = |n: &str| names.iter().any(|i| i == n) && !dir.join(n).exists();
+        for m in MFC.iter().filter(|m| has(m)) {
+            let release: String = m.chars().filter(char::is_ascii_digit).collect();
+            let year = match release.as_str() { "80" => "2005", "90" => "2008", "100" => "2010", "110" => "2012", "120" => "2013", _ => "2022" };
+            out.push(format!("vcredist/{year}/{}", if is32 { "x86" } else { "x64" }));
+        }
+        let vb: Vec<&str> = VB_RUNTIMES.iter().copied().filter(|m| has(m)).collect();
+        out.extend(vb.iter().map(|m| if *m == VB_RUNTIMES[0] { "vb/vbrun60" } else { "vb/msvbvm50" }.to_string()));
+        if !vb.is_empty() || names_in(exe, &OCX).iter().any(|o| !dir.join(o).exists()) {
+            out.push("vb/controls6".into());
+        }
+        if wants_physx(dir, &names) {
+            out.push("physx/legacy".into());
+        }
+        if names.iter().any(|n| n == MSCOREE) {
+            out.push("mono/x86".into());
+        }
+    }
+    if directx.split([',', ' ', ';']).any(|d| !d.trim().is_empty()) {
+        out.push("directx/jun2010".into());
+    }
+    out.sort();
+    out.dedup();
+    out
+}
+
 /// What a game needs put in its prefix before it starts: the MFC DLLs of every Visual C++ release it imports, the Visual
 /// Basic runtime and controls, NVIDIA's PhysX legacy software, Wine Mono for a .NET program, and the DirectX June 2010
 /// DLLs its knownapps entry names (`directx`: "d3dx9_43,xactengine3_7"). Each comes from wine-pogue's downloads (Pogue's
@@ -148,21 +198,7 @@ pub fn install_for(rt: &Runtime, exe: &Path, prefix: &Path, directx: &str) -> bo
     let drive_c = prefix.join("drive_c");
     let dir = exe.parent().unwrap_or(Path::new("."));
     let mut managed = false;
-    if let Some((mut names, is32)) = imports(exe) {
-        // what the DLLs beside it import too (a game's plugins and engine DLLs: `mfc100u.dll` may be asked for by one of them)
-        if let Ok(rd) = std::fs::read_dir(dir) {
-            for e in rd.flatten().take(400) {
-                let p = e.path();
-                let ext = p.extension().map(|x| x.to_string_lossy().to_lowercase()).unwrap_or_default();
-                if p != exe && (ext == "dll" || ext == "exe") {
-                    if let Some((more, bits)) = imports(&p) {
-                        if bits == is32 {
-                            names.extend(more);
-                        }
-                    }
-                }
-            }
-        }
+    if let Some((names, is32)) = all_imports(exe) {
         let arch = if is32 { "x86" } else { "x64" };
         let has = |n: &str| names.iter().any(|i| i == n);
         let beside = |n: &str| dir.join(n).exists();
@@ -202,10 +238,7 @@ pub fn install_for(rt: &Runtime, exe: &Path, prefix: &Path, directx: &str) -> bo
             }
         }
         // PhysX
-        let physx = names.iter().any(|n| PHYSX.contains(&n.as_str()))
-            || (std::fs::read_dir(dir).ok().map(|d| d.flatten().any(|e| e.file_name().to_string_lossy().to_lowercase().starts_with("physxloader"))).unwrap_or(false)
-                && !beside("physxcore.dll"));
-        if physx && !beside("physxcore.dll") && !done(prefix, "physx") {
+        if wants_physx(dir, &names) && !done(prefix, "physx") {
             let args: [&std::ffi::OsStr; 3] = ["install-physx".as_ref(), drive_c.as_os_str(), store.as_os_str()];
             if let Some(out) = tool(rt, &args) {
                 let mut ok = !failed(&out);

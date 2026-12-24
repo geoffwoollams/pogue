@@ -238,7 +238,7 @@ fn the_playstation_3() {
     run(&mut h.pogue(&["--test-ps3-setup"]));
     assert!(h.data("ps3/data/firmware").is_file() && h.data("ps3/recommended/settings.json").is_file());
     assert_eq!(read(h.data("ps3/data/patches/patch.yml")), "Version: 1.2\n");
-    assert_eq!(std::fs::read_dir(h.0.join(".cache/pogue/ps3")).unwrap().count(), 0, "the download is thrown away");
+    assert_eq!(std::fs::read_dir(h.0.join(".cache/pogue/ps3")).unwrap().count(), 1, "only the list stays there");
 
     // a disc's folder, with a first start that takes long
     let dir = h.0.join("games/LBP3");

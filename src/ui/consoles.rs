@@ -424,6 +424,7 @@ impl Gui {
             ("bios", _) => self.ask_bios(None),
             ("nearby", _) => self.open_nearby(None),
             ("lobby", Some(app)) => self.open_nearby(Some(app.id())),
+            ("offer", _) => self.test_offer(),
             ("keep", _) => self.ask(Dialog::KeepRunning { tray: true }),
             ("updates", _) => self.ask(Dialog::UpdatesFound { what: vec!["Pogue 9.9.9".into(), "wine-pogue".into()] }),
             ("trust", Some(app)) => self.ask(Dialog::Trust { app }),

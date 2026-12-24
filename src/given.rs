@@ -1,0 +1,99 @@
+//! What was downloaded for games to run on, kept as it came (`~/.cache/pogue/given`): a Pogue on the same network that lacks
+//! it can be given it, and compare it with the checksum that is published. Of each thing only the one in use is kept.
+//! Everything here can be deleted: it is downloaded again if it is needed.
+use crate::github;
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+
+#[derive(Serialize, Deserialize, Default, Clone, Debug, PartialEq)]
+#[serde(default)]
+pub struct Kept {
+    pub version: String,
+    pub sha256: String,
+}
+
+static ONE: Mutex<()> = Mutex::new(());
+
+pub fn dir() -> PathBuf {
+    crate::paths::gui_cache().join("given")
+}
+
+fn list(dir: &Path) -> BTreeMap<String, Kept> {
+    crate::consoles::read_json(&dir.join("kept.json"))
+}
+
+/// Take over a downloaded file that has done its work. The one there was under this name before goes. In arcade mode the
+/// owner's desk has them all.
+pub fn keep(name: &str, version: &str, sha256: &str, file: &Path) {
+    let kept = !crate::arcade::files::from() && put(&dir(), name, version, sha256, file).map_err(|e| eprintln!("pogue: {name}: {e}")).is_ok(); // not translated: for the log
+    if !kept {
+        let _ = std::fs::remove_file(file);
+    }
+}
+
+fn put(dir: &Path, name: &str, version: &str, sha256: &str, file: &Path) -> Result<(), String> {
+    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
+    let to = dir.join(sha256);
+    std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    if file != to {
+        crate::consoles::move_in(file, &to)?;
+        let _ = std::fs::remove_file(file);
+    }
+    let mut all = list(dir);
+    let before = all.insert(name.into(), Kept { version: version.into(), sha256: sha256.into() });
+    crate::consoles::write_json(&dir.join("kept.json"), &all)?;
+    if let Some(b) = before.filter(|b| all.values().all(|k| k.sha256 != b.sha256)) {
+        let _ = std::fs::remove_file(dir.join(b.sha256));
+    }
+    Ok(())
+}
+
+/// The one that is kept under this name.
+pub fn of(name: &str) -> Option<(Kept, PathBuf)> {
+    let k = list(&dir()).remove(name)?;
+    let f = whole(&k.sha256)?;
+    Some((k, f))
+}
+
+/// A kept file by its checksum, compared with it.
+pub fn whole(sha256: &str) -> Option<PathBuf> {
+    whole_in(&dir(), sha256)
+}
+
+fn whole_in(dir: &Path, sha256: &str) -> Option<PathBuf> {
+    let f = dir.join(github::parse_sha256(sha256)?);
+    (f.is_file() && github::sha256_file(&f).is_ok_and(|s| s == sha256)).then_some(f)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_the_newest_is_kept() {
+        let d = std::env::temp_dir().join(format!("pogue-given-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let give = |name: &str, text: &str| {
+            let (f, sum) = (d.join("came"), github::sha256_of(text.as_bytes()));
+            std::fs::write(&f, text).unwrap();
+            put(&d.join("kept"), name, text, &sum, &f).unwrap();
+            assert!(!f.exists());
+            sum
+        };
+        let whole = |sum: &str| whole_in(&d.join("kept"), sum).is_some();
+        // under two names it goes with the last of them
+        let one = give("a", "one");
+        give("b", "one");
+        let two = give("a", "two");
+        assert!(whole(&one) && whole(&two) && list(&d.join("kept"))["a"].version == "two");
+        give("b", "two");
+        assert!(!whole(&one));
+        // one that was changed isn't given
+        std::fs::write(d.join("kept").join(&two), "tampered").unwrap();
+        assert!(!whole(&two) && !whole("../kept.json"));
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+}

@@ -19,8 +19,6 @@ pub struct OfferView {
     rows: Vec<(Want, String)>,
     policy: SavesPolicy,
     base: PathBuf,
-    runner: bool,
-    dosbox: bool,
     trust: bool,
     launcher: bool,
     icons: Vec<Option<egui::TextureHandle>>,
@@ -114,12 +112,27 @@ impl Gui {
             ctx.load_texture(format!("net-icon-{}-{i}", inc.transfer), egui::ColorImage::from_rgba_unmultiplied([*w as usize, *h as usize], rgba),
                              egui::TextureOptions::LINEAR)
         })).collect();
-        let runner = !inc.runners.is_empty();
-        let dosbox = inc.dosbox.is_some();
         self.net_offers.push(OfferView { inc, rows, policy: if newer_here { SavesPolicy::Newer } else { SavesPolicy::Replace },
-                                         base: crate::paths::games_dir(), runner, dosbox, trust: false,
+                                         base: crate::paths::games_dir(), trust: false,
                                          launcher: self.settings.install_launcher, icons, code: None });
         ctx.send_viewport_cmd(egui::ViewportCommand::RequestUserAttention(egui::UserAttentionType::Informational));
+    }
+
+    /// For testing: a game offered with all that can be said about what comes along (POGUE_TEST_DIALOG=offer).
+    pub(super) fn test_offer(&mut self) {
+        use crate::net::proto::{OfferGame, Part};
+        let part = |name: &str, size| Part { name: name.into(), sha256: name.into(), size, ..Default::default() };
+        let mut inc = placeholder_incoming();
+        inc.name = "Ana's computer".into();
+        inc.offer.what = "games".into();
+        inc.offer.games = vec![OfferGame { id: "kites".into(), title: "Kites".into(), kind: "console".into(), console: Some("ps2".into()), size: 4_400_000_000, ..Default::default() }];
+        inc.here = vec![None];
+        inc.saves_here = vec![None];
+        inc.icons = vec![None];
+        inc.parts.take = vec![part("ps2/runtime", 60_000_000), part("own/ps2/bios.bin", 4 << 20)];
+        inc.parts.unchecked = vec!["ps2/runtime".into()];
+        inc.parts.refused = vec![part("ps2/patches", 9_000_000)];
+        self.net_offers.push(OfferView { inc: Box::new(inc), rows: vec![(Want::All, "Kites".into())], base: crate::paths::games_dir(), icons: vec![None], ..placeholder() });
     }
 
     /// Start receiving: a job that can be cancelled.
@@ -230,7 +243,7 @@ impl Gui {
                                 ui.vertical(|ui| {
                                     let (want, name) = &mut o.rows[k];
                                     let here = o.inc.here[k].is_some();
-                                    let kind = crate::i18n::tr(crate::bundle::Item { kind: g.kind.clone(), ..Default::default() }.kind_label()).to_string();
+                                    let kind = crate::i18n::tr(crate::bundle::Item { kind: g.kind.clone(), console: g.console.clone(), ..Default::default() }.kind_label()).to_string();
                                     if here || o.inc.offer.what == "saves" {
                                         ui.label(RichText::new(name.as_str()).strong());
                                         if here {
@@ -285,13 +298,7 @@ impl Gui {
                             self.pick(Pick::NetDest(o.inc.transfer.clone()));
                         }
                     });
-                    if let Some(r) = o.inc.runners.first() {
-                        super::check(ui, &mut o.runner, t!("Also get the {runner} runner they play on from {name} ({size})", runner = "wine-pogue",
-                                                           name = o.inc.name, size = crate::util::human_size(r.size)));
-                    }
-                    if let Some(d) = &o.inc.dosbox {
-                        super::check(ui, &mut o.dosbox, t!("Also get DOSBox-X from {name} ({size})", name = o.inc.name, size = crate::util::human_size(d.size)));
-                    }
+                    parts_ui(ui, &o.inc.name, &o.inc.parts);
                     super::check(ui, &mut o.launcher, t!("Add launchers to the applications menu"));
                 }
                 if !o.inc.trusted {
@@ -302,8 +309,7 @@ impl Gui {
                     Want::All => g.size + g.saves,
                     Want::Saves => g.saves,
                     Want::None => 0,
-                }).sum::<u64>() + if taking && o.runner { o.inc.runners.first().map(|r| r.size).unwrap_or(0) } else { 0 }
-                    + if taking && o.dosbox { o.inc.dosbox.as_ref().map(|d| d.size).unwrap_or(0) } else { 0 };
+                }).sum::<u64>() + if taking { o.inc.parts.size() } else { 0 };
                 let free = free_space(&o.base);
                 let room = free.is_none_or(|f| f > size + (512 << 20));
                 if !room {
@@ -319,8 +325,7 @@ impl Gui {
                             titles: o.inc.offer.games.iter().zip(&o.rows).map(|(g, (_, t))| (g.id.clone(), t.trim().to_string())).collect(),
                             saves: o.policy,
                             base: o.base.clone(),
-                            runners: if taking && o.runner { o.inc.runners.iter().take(1).map(|r| r.kind.clone()).collect() } else { Vec::new() },
-                            dosbox: taking && o.dosbox,
+                            parts: if taking { o.inc.parts.take.clone() } else { Vec::new() },
                             launcher: o.launcher,
                             trust: o.trust,
                         };
@@ -494,6 +499,27 @@ impl Gui {
     }
 }
 
+/// What comes with a game, how much each is, and what is to be said about it.
+pub(super) fn parts_ui(ui: &mut egui::Ui, from: &str, p: &crate::net::parts::Sifted) {
+    if !p.take.is_empty() {
+        ui.dim(t!("Comes along, as it is missing here:"));
+        for (what, size) in crate::net::parts::shown(&p.take) {
+            ui.dim(if size > 0 { format!("•  {what}, {}", crate::util::human_size(size)) } else { format!("•  {what}") });
+        }
+    }
+    if !p.unchecked.is_empty() {
+        let text = t!("Pogue can't check this at the moment, as it needs the internet for that: {what}. Take it only if you trust {name}.", what = p.names_unchecked(), name = from);
+        ui.add(egui::Label::new(RichText::new(text).color(super::theme::warn(ui))).wrap());
+    }
+    if !p.refused.is_empty() {
+        let text = t!("Not taken from {name}, as it isn't what its makers publish: {what}. Pogue downloads it itself.", name = from, what = p.names_refused());
+        ui.add(egui::Label::new(RichText::new(text).color(super::theme::warn(ui))).wrap());
+    }
+    if !p.take.is_empty() || !p.refused.is_empty() {
+        ui.dim(t!("A game is a program that somebody else gives you: it can do on this computer what you can."));
+    }
+}
+
 pub(super) fn free_space(p: &std::path::Path) -> Option<u64> {
     // the nearest folder there is
     let mut p = p.to_path_buf();
@@ -507,11 +533,11 @@ pub(super) fn free_space(p: &std::path::Path) -> Option<u64> {
 
 fn placeholder_incoming() -> Incoming {
     Incoming { transfer: String::new(), name: String::new(), id: String::new(), trusted: false, offer: Default::default(),
-               icons: Vec::new(), here: Vec::new(), saves_here: Vec::new(), runners: Vec::new(), dosbox: None,
+               icons: Vec::new(), here: Vec::new(), saves_here: Vec::new(), parts: Default::default(),
                session: Default::default(), resume: None }
 }
 
 fn placeholder() -> OfferView {
-    OfferView { inc: Box::new(placeholder_incoming()), rows: Vec::new(), policy: SavesPolicy::Replace, base: PathBuf::new(), runner: false,
-                dosbox: false, trust: false, launcher: false, icons: Vec::new(), code: None }
+    OfferView { inc: Box::new(placeholder_incoming()), rows: Vec::new(), policy: SavesPolicy::Replace, base: PathBuf::new(),
+                trust: false, launcher: false, icons: Vec::new(), code: None }
 }

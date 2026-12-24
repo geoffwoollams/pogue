@@ -287,11 +287,11 @@ impl Gui {
             self.open_nearby(Some(a.id()));
             return true;
         }
-        if crate::bundle::can_bundle(a) && item(ui, !self.is_running(a), t!("Send to another Pogue…")) {
+        if self.arcade.is_none() && crate::bundle::can_export(a) && item(ui, !self.is_running(a), t!("Send to another Pogue…")) {
             self.ask_send(vec![a.id()], false);
             return true;
         }
-        if crate::bundle::can_bundle(a) && item(ui, !self.is_running(a), t!("Send saves to another Pogue…")) {
+        if self.arcade.is_none() && crate::bundle::can_bundle(a) && item(ui, !self.is_running(a), t!("Send saves to another Pogue…")) {
             self.ask_send(vec![a.id()], true);
             return true;
         }

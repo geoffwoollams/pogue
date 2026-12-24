@@ -12,6 +12,7 @@ pub mod identity;
 pub mod pair;
 pub mod proto;
 pub mod lobby;
+pub mod parts;
 pub mod reach;
 pub mod receive;
 pub mod send;

@@ -308,7 +308,8 @@ impl Runtime {
     pub fn python(&self) -> Command {
         let mut c = Command::new("python3");
         c.arg("-I");
-        let tool = crate::arcade::files::tool(&self.tool(), &mut c).unwrap_or_else(|| self.tool());
+        let tool = crate::arcade::files::tool(&self.tool(), &mut c)
+            .or_else(|| self.managed().then(|| crate::arcade::files::keeping_tool(&self.tool(), &mut c)).flatten()).unwrap_or_else(|| self.tool());
         c.arg(tool);
         c
     }
@@ -538,12 +539,31 @@ fn install_inner(ctx: &Ctx, rel: &github::Release, background: bool) -> Result<S
         return Err(t!("the download of {file} is damaged (its SHA-256 doesn't match the release's): try again", file = "wine-pogue"));
     }
     let r = put_archive(ctx, tag, &archive, background);
+    if r.is_ok() {
+        crate::given::keep("wine-pogue", tag, &expected, &archive);
+    }
     let _ = std::fs::remove_dir_all(&download_dir);
     if r? && replacing {
         update_prefixes(ctx, &rt);
     }
     ctx.ui(crate::jobs::UiEvent::RuntimeReady);
     Ok(t!("{runner} {tag} is installed", runner = "wine-pogue", tag))
+}
+
+/// A release's archive as it is published.
+pub struct Published {
+    pub url: String,
+    pub sha256: String,
+    pub size: u64,
+}
+
+/// What wine-pogue publishes under this tag; None: nothing.
+pub fn published(tag: &str) -> Result<Option<Published>, String> {
+    let Some(rel) = github::release(REPO, tag)? else { return Ok(None) };
+    let Some((name, asset)) = asset_in(&rel, Arch::HERE).and_then(|n| Some((n, rel.asset(n)?))) else { return Ok(None) };
+    let Some(sum) = rel.asset(&format!("{name}.sha256")) else { return Ok(None) };
+    let sha256 = github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?);
+    Ok(sha256.map(|sha256| Published { url: asset.browser_download_url.clone(), sha256, size: asset.size }))
 }
 
 /// The same with a runner's archive that is here and has been checked (an arcade's desk sent it).
@@ -837,7 +857,7 @@ mod tests {
 
     fn release(tag: &str, assets: &[&str]) -> github::Release {
         github::Release { tag_name: tag.into(), body: None, draft: false,
-                          assets: assets.iter().map(|a| github::Asset { name: a.to_string(), browser_download_url: String::new() }).collect() }
+                          assets: assets.iter().map(|a| github::Asset { name: a.to_string(), browser_download_url: String::new(), size: 0 }).collect() }
     }
     /// A release as wine-pogue publishes them.
     fn full(tag: &str) -> github::Release {

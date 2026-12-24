@@ -471,13 +471,22 @@ impl Gui {
 
     fn invite_choices(&mut self, ui: &mut egui::Ui, i: &Invitation) {
         let here = self.hub.mine(&i.game).is_some();
-        let more = i.game.console().filter(|c| !c.installed()).map_or(0, |c| c.download_size());
+        let none = Default::default();
+        let along = i.parts.as_ref().unwrap_or(&none);
+        // (what doesn't come along is downloaded)
+        let comes = along.take.iter().any(|p| p.name.ends_with("/runtime"));
+        let more = i.game.console().filter(|c| !c.installed() && !comes).map_or(0, |c| c.download_size());
         let unsupported = i.game.console().and_then(|c| c.unsupported());
-        let room = super::network::free_space(&crate::paths::games_dir()).is_none_or(|f| f > i.size.saturating_add(more).saturating_add(512 << 20));
+        let room = super::network::free_space(&crate::paths::games_dir()).is_none_or(|f| f > i.size.saturating_add(more).saturating_add(along.size()).saturating_add(512 << 20));
         let offered = !here && i.size > 0 && unsupported.is_none();
         if offered {
             ui.add(egui::Label::new(t!("The game isn't in your library. {name} can send it: {size}.", name = i.name, size = util::human_size(i.size))).wrap());
-            if more > 0 {
+            if i.looking() {
+                ui.spinner();
+            } else {
+                super::network::parts_ui(ui, &i.name, along);
+            }
+            if more > 0 && !i.looking() {
                 ui.add(egui::Label::new(t!("What it runs on is downloaded too: {size}.", size = util::human_size(more))).wrap());
             }
             if !room {
@@ -494,7 +503,7 @@ impl Gui {
             if here && ui.button(t!("Join")).clicked() {
                 self.hub.accept(&i.room);
             }
-            if offered && ui.add_enabled(room, egui::Button::new(t!("Download and join"))).clicked() {
+            if offered && ui.add_enabled(room && !i.looking(), egui::Button::new(t!("Download and join"))).clicked() {
                 if let Some(inv) = self.hub.accept(&i.room) {
                     self.download(inv);
                 }
@@ -540,7 +549,8 @@ impl Gui {
                 };
                 ui.dim(text);
                 if let Some(d) = i.download.filter(|_| open) {
-                    ui.dim(t!("Downloading the game: {percent}%", percent = (d * 100.0) as u32));
+                    let percent = (d * 100.0) as u32;
+                    ui.dim(if i.doing.is_empty() { t!("Downloading the game: {percent}%", percent) } else { t!("{step}: {percent}%", step = i.doing, percent) });
                 }
                 if open && ui.small_button(t!("Take back")).clicked() {
                     self.hub.uninvite(&i.id);

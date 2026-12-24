@@ -29,6 +29,7 @@ mod focus;
 mod folders;
 mod gamepad;
 mod github;
+mod given;
 mod icon;
 mod install;
 mod ipc;
@@ -666,7 +667,7 @@ fn main() {
             "--test-install-runner" => {
                 // for testing: install the runner from a release whose assets are at BASE-URL/<asset name>
                 let (Some(base), Some(tag)) = (args.next(), args.next()) else { std::process::exit(2) };
-                let asset = |n: String| github::Asset { browser_download_url: format!("{base}/{n}"), name: n };
+                let asset = |n: String| github::Asset { browser_download_url: format!("{base}/{n}"), name: n, size: 0 };
                 let rel = github::Release { tag_name: tag, body: None, draft: false,
                                             assets: vec![asset(runtime::ASSET.into()), asset(format!("{}.sha256", runtime::ASSET))] };
                 let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));

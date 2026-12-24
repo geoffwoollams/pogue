@@ -111,7 +111,7 @@ fn set_up_add_play_and_remove() {
     // of the patches' repository, only the patches
     assert!(h.data("xbox360/data/patches/1 - A.patch.toml").is_file());
     assert_eq!(std::fs::read_dir(h.data("xbox360/data/patches")).unwrap().count(), 1);
-    assert_eq!(std::fs::read_dir(h.0.join(".cache/pogue/xbox360")).unwrap().count(), 0);
+    assert_eq!(std::fs::read_dir(h.0.join(".cache/pogue/xbox360")).unwrap().count(), 1);
 
     // a folder of games, and what isn't one
     h.iso("Wet", "425307DB");

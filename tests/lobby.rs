@@ -243,7 +243,9 @@ fn invited_downloaded_and_started() {
     ana.until("host", |v| v["files"].as_str().unwrap().starts_with("Yes(3000012"));
     ana.say("invite\tBen");
     ana.until("host", |v| v["invited"][0][1] == "Waiting");
-    ben.until("invites", |v| v[0] == serde_json::json!(["Ana", "Kites 000001", 3000012]));
+    let invited = ben.until("invites", |v| !v[0][3].is_null());
+    assert_eq!((&invited[0][1], &invited[0][2]), (&"Kites 000001".into(), &3000012.into()));
+    assert_eq!((&invited[0][3]["along"][0][0], &invited[0][3]["unchecked"]), (&"What PSP games run on".into(), &"".into()), "it is as published");
     // nothing comes by itself
     assert!(files(&ben.received()).is_empty());
     ben.say("accept");
@@ -316,7 +318,7 @@ fn visitors_play_together() {
     ana.say("open\tpsp:kites-000001");
     ana.say("invite\tBen");
     ana.until("host", |v| v["invited"][0][1] == "Waiting" && v["files"] == "No(\"\")");
-    ben.until("invites", |v| v[0] == json!(["Ana", game, 0]));
+    ben.until("invites", |v| v[0].as_array().is_some_and(|v| v[..3] == [json!("Ana"), json!(game), json!(0)]));
     ben.say("accept");
     ben.until("standing", |v| v == "In");
     ben.say("ready");
@@ -514,43 +516,204 @@ fn the_desk_hears_it_all() {
     assert!(!rest.iter().any(|(who, w)| who == "Tama" && !matches!(w, What::SessionEnded | What::Renamed { .. } | What::SessionBegan { .. } | What::Unlocked)), "{rest:?}");
 }
 
-/// The owner sends a game from a computer in arcade mode to one at home: told when it goes, and how that ended.
+/// A PlayStation 2's runner: a file says in its last lines what it is.
+const PS2: &str = r#"#!/bin/bash
+D=$PS2_POGUE_DATA; mkdir -p "$D"; echo "$*" >> "$D/calls"
+case "$1" in
+  info) printf '['; g=$(grep -a '^GAME ' "$2" | tail -n 1); [ -n "$g" ] && printf '{"path":"%s",%s}' "$2" "${g#GAME }"; echo ']' ;;
+  bios) printf '['; s=; for f in "$2" "$2"/*; do g=$(grep -as '^BIOS' "$f") || continue
+          printf '%s{"path":"%s","name":"%s 1.60","id":"%s","usable":true,"files":[]}' "$s" "$f" $(echo "${g#BIOS}"); s=,; done; echo ']'; [ -n "$s" ] ;;
+  version) echo "ps2-pogue 1.0" ;;
+  launch) trap 'exit 0' TERM; for n in {1..100}; do sleep 0.05; done ;;
+  *) echo '[]' ;;
+esac
+"#;
+
+/// Something of the player's own, which nobody else ever gets.
+const MINE: &str = "only for my own eyes";
+
+impl Net {
+    /// What PlayStation 2 games run on, as its makers publish it, and the list that says so.
+    fn ps2(&self, name: &str) -> PathBuf {
+        let (t, tar) = (self.dir.join("srv").join(name), self.dir.join(format!("srv/{name}.tar")));
+        std::fs::create_dir_all(&t).unwrap();
+        std::fs::write(t.join("ps2-pogue"), format!("{PS2}# {name}\n")).unwrap();
+        std::fs::set_permissions(t.join("ps2-pogue"), std::fs::Permissions::from_mode(0o755)).unwrap();
+        std::fs::write(t.join("README"), "").unwrap();
+        run(Command::new("tar").arg("-cJf").arg(&tar).arg("-C").arg(&t).arg("."));
+        let hash = run(Command::new("sha256sum").arg(&tar))[..64].to_string();
+        let list = self.dir.join(format!("srv/{name}.list"));
+        std::fs::write(&list, format!("runtime v1 {hash} 0 {}\npatches v1 {hash} 0 {}\n", tar.display(), tar.display())).unwrap();
+        list
+    }
+}
+
+impl Station {
+    /// Its Pogue with this list for the PlayStation 2 (one that isn't there: no list, and no internet).
+    fn with(&self, args: &[&str], list: &Path) -> Command {
+        let mut c = self.pogue(args);
+        c.env("POGUE_TEST_PS2_LIST", list).env("WINE_POGUE_DOWNLOADS_URL", "http://127.0.0.1:1/").stdin(Stdio::null());
+        c
+    }
+
+    fn data(&self, p: &str) -> PathBuf {
+        self.home.join(".local/share/pogue").join(p)
+    }
+
+    fn bios(&self, list: &Path, region: &str, id: &str) {
+        let f = self.home.join("Downloads/a bios.bin");
+        std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+        let mut b = vec![0u8; 4 << 20];
+        for (i, name) in ["RESET", "ROMDIR", "EXTINFO", "ROMVER"].iter().enumerate() {
+            b[0x2700 + i * 16..][..name.len()].copy_from_slice(name.as_bytes());
+        }
+        b.extend(format!("\nBIOS {region} {id}\n").as_bytes());
+        std::fs::write(&f, b).unwrap();
+        run(&mut self.with(&["--test-ps2-setup"], list));
+        run(&mut self.with(&["--test-ps2-add", &f.display().to_string()], list));
+        assert!(self.data(&format!("ps2/bios/{id}")).is_dir());
+    }
+
+    /// A PlayStation 2 game, and all sorts of things of the player's around it.
+    fn ps2_game(&self, list: &Path) -> Vec<u8> {
+        self.bios(list, "Europe", "0a1b");
+        let cnf = b"BOOT2 = cdrom0:\\SLES_123.45;1\r\nVER = 1.00\r\n";
+        let mut b = vec![0u8; 2048 * 22];
+        b[16 * 2048..][..6].copy_from_slice(b"\x01CD001");
+        for (at, n) in [(158, 20u32), (166, 2048)] {
+            b[16 * 2048 + at..][..4].copy_from_slice(&n.to_le_bytes());
+        }
+        let e = &mut b[20 * 2048..];
+        e[0] = 46;
+        e[2..6].copy_from_slice(&21u32.to_le_bytes());
+        e[10..14].copy_from_slice(&(cnf.len() as u32).to_le_bytes());
+        e[32] = 12;
+        e[33..45].copy_from_slice(b"SYSTEM.CNF;1");
+        b[21 * 2048..][..cnf.len()].copy_from_slice(cnf);
+        b.extend(b"\nGAME \"name\":\"Kites\",\"id\":\"SLES-12345\",\"region\":\"Europe\"\n");
+        let iso = self.home.join("games/Kites.iso");
+        std::fs::write(&iso, &b).unwrap();
+        run(&mut self.with(&["--test-ps2-add", &iso.display().to_string()], list));
+        for f in ["ps2/data/memcards/card1.ps2", "ps2/data/states/SLES-12345.p2s", "ps2/data/config/account.ini", "profile/me.png", "time.json"] {
+            let f = self.data(f);
+            std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+            std::fs::write(f, MINE).unwrap();
+        }
+        std::fs::write(self.home.join("games/private.txt"), MINE).unwrap();
+        b
+    }
+
+    fn has_nothing_private(&self) {
+        for f in files(&self.home) {
+            let all = std::fs::read(&f).unwrap_or_default();
+            assert!(!all.windows(MINE.len()).any(|w| w == MINE.as_bytes()), "{}", f.display());
+        }
+    }
+}
+
+/// A console's game comes with all it runs on to one who has nothing, not even the internet: who is told what comes and that
+/// it can't be checked. Another's BIOS stays, a runner that isn't the published one is refused, and nothing private goes along.
 #[test]
-fn a_game_sent_is_told() {
-    if !inside("a_game_sent_is_told") {
+fn a_game_comes_with_what_it_runs_on() {
+    use serde_json::json;
+    if !inside("a_game_comes_with_what_it_runs_on") {
+        return;
+    }
+    let mut net = Net::new("along");
+    let (good, other, none) = (net.ps2("good"), net.ps2("other"), net.dir.join("srv/none"));
+    let [ana, ben, cleo] = &mut net.all[..] else { unreachable!() };
+    let iso = ana.ps2_game(&good);
+    // Cleo has a BIOS and no program for it any more, and a list that names another file
+    cleo.bios(&other, "Japan", "beef");
+    std::fs::remove_dir_all(cleo.data("ps2/runtime")).unwrap();
+    std::fs::remove_file(cleo.data("ps2/installed.json")).unwrap();
+    for (s, list) in [(&mut *ana, &good), (&mut *ben, &none), (&mut *cleo, &other)] {
+        std::fs::write(s.home.join(".config/pogue/settings.json"), format!(r#"{{"gamertag":"{}","player_visible":true,"network_visible":false}}"#, s.name)).unwrap();
+        s.start(&[("POGUE_TEST_PS2_LIST", list.to_str().unwrap()), ("WINE_POGUE_DOWNLOADS_URL", "http://127.0.0.1:1/")]);
+    }
+    let id = ana.say("library").as_array().unwrap()[0].as_str().unwrap().to_string();
+    for n in ["Ben", "Cleo"] {
+        ana.sees(n);
+    }
+    ana.say(&format!("open\t{id}"));
+    ana.until("host", |v| v["files"].as_str().unwrap().starts_with("Yes("));
+    for s in [&mut *ben, &mut *cleo] {
+        s.sees("Ana");
+        ana.say(&format!("invite\t{}", s.name));
+        let said = s.until("invites", |v| !v[0][3].is_null())[0][3].clone();
+        let runs_on = "What PlayStation 2 games run on";
+        if s.name == "Ben" {
+            let names: Vec<&Value> = said["along"].as_array().unwrap().iter().map(|a| &a[0]).collect();
+            assert_eq!(names, [&json!(runs_on), &json!("The PlayStation 2's BIOS")], "{said}");
+            assert_eq!((&said["unchecked"], &said["refused"]), (&json!(runs_on), &json!("")));
+        } else {
+            assert_eq!(said, json!({"along": [], "unchecked": "", "refused": runs_on}));
+        }
+        // nothing comes before the answer
+        assert!(files(&s.received()).is_empty() && !s.data("ps2/runtime").exists());
+        s.say("accept");
+        s.say("fetch");
+        let said = s.until("fetched", |v| !v.is_null());
+        assert!(!said.as_str().unwrap().starts_with("failed"), "{said}");
+        let got = files(&s.received());
+        assert!(got.len() == 1 && std::fs::read(&got[0]).unwrap() == iso, "{got:?}");
+        s.has_nothing_private();
+        assert_eq!(s.say(&format!("play\t{id}")), json!({"Ok": null}));
+        let calls = || std::fs::read_to_string(s.data("ps2/data/calls")).unwrap_or_default();
+        let end = Instant::now() + Duration::from_secs(20);
+        while !calls().contains("launch") {
+            assert!(Instant::now() < end, "{}: {}", s.name, calls());
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        assert!(calls().contains("--bios"));
+    }
+    let all = |s: &Station| std::fs::read_dir(s.data("ps2/bios")).unwrap().flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect::<Vec<_>>();
+    assert_eq!((all(ben), all(cleo)), (vec!["0a1b".to_string()], vec!["beef".to_string()]));
+    let program = |s: &Station| std::fs::read_to_string(s.data("ps2/runtime/ps2-pogue")).unwrap();
+    assert!(program(ben).ends_with("# good\n") && program(cleo).ends_with("# other\n"));
+    // what came is kept as it is, for the next one
+    assert!(ben.home.join(".cache/pogue/given/kept.json").is_file());
+}
+
+/// The same by "Send to another Pogue", with a code; and a computer in arcade mode neither gives a laptop beside it anything
+/// nor takes anything from it.
+#[test]
+fn sent_to_another_pogue_and_never_from_a_station() {
+    if !inside("sent_to_another_pogue_and_never_from_a_station") {
         return;
     }
     let mut net = Net::new("sent");
-    let [ana, ben, _] = &mut net.all[..] else { unreachable!() };
-    std::fs::create_dir_all(ana.home.join("games/kites")).unwrap();
-    std::fs::write(ana.home.join("games/kites/KITES.COM"), [0xc3u8; 5000]).unwrap();
-    let games = ana.home.join(".local/share/pogue/windows");
-    std::fs::create_dir_all(&games).unwrap();
-    let game = serde_json::json!({"id": "kites", "title": "Kites", "exe": ana.home.join("games/kites/KITES.COM"), "prefix": ana.home.join("prefix"), "kind": "Dos"});
-    std::fs::write(games.join("kites.json"), game.to_string()).unwrap();
-    let id = "win:kites";
+    let (good, none) = (net.ps2("good"), net.dir.join("srv/none"));
+    let [ana, ben, cleo] = &mut net.all[..] else { unreachable!() };
+    let iso = ana.ps2_game(&good);
+    for (s, name) in [(&*ben, "Ben PC"), (&*cleo, "Cleo PC")] {
+        std::fs::write(s.home.join(".config/pogue/settings.json"), format!(r#"{{"network_name":"{name}"}}"#)).unwrap();
+    }
+    let send = |from: &Station, to: &Station, name: &str| {
+        let code = to.home.join("code").display().to_string();
+        let mut there = to.with(&["--net-test-receive", &code], &none).env("POGUE_TEST_ONCE", "1").stdout(Stdio::piped()).stderr(Stdio::null()).spawn().unwrap();
+        let o = from.with(&["--net-test-send", name, &code, "ps2:sles-12345"], &good).output().unwrap();
+        if !o.status.success() {
+            let _ = there.kill();
+        }
+        let said = String::from_utf8_lossy(&there.wait_with_output().unwrap().stdout).to_string();
+        (o.status.success(), format!("{}{}\n{said}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr)))
+    };
+    let (sent, said) = send(ana, ben, "Ben PC");
+    assert!(sent && said.contains("unchecked: What PlayStation 2 games run on; refused: \n") && said.contains("Sending (3 of 3): Kites")
+            && said.contains("(2 of 3): The PlayStation 2's BIOS"), "{said}");
+    let got = files(&ben.received());
+    assert!(got.len() == 1 && std::fs::read(&got[0]).unwrap() == iso, "{got:?}");
+    assert!(ben.data("ps2/bios/0a1b").is_dir() && ben.data("ps2/runtime/ps2-pogue").is_file());
+    ben.has_nothing_private();
+
     ana.arcade(true, &[]);
     ana.quit();
-    ana.told();
-    std::fs::write(ben.home.join(".config/pogue/settings.json"), r#"{"network_name":"Ben PC"}"#).unwrap();
-    let code = ben.home.join("code").display().to_string();
-    let told = |ana: &Station| ana.told().into_iter().map(|v| (v["what"].as_str().unwrap().to_string(), v["to"].clone())).collect::<Vec<_>>();
-    for good in [false, true] {
-        // (it can't be written there the first time, and the owner has enough of the tries)
-        let there = ben.home.join(".local/share/pogue/incoming");
-        std::fs::create_dir_all(there.parent().unwrap()).unwrap();
-        let _ = std::fs::remove_file(&there);
-        if !good {
-            std::fs::write(&there, "").unwrap();
-        }
-        let mut to = ben.pogue(&["--net-test-receive", &code]).env("POGUE_TEST_ONCE", "1").stdout(Stdio::null()).spawn().unwrap();
-        let o = ana.pogue(&["--net-test-send", "Ben PC", &code, id]).env("POGUE_TEST_CANCEL_AFTER", if good { "600" } else { "15" }).output().unwrap();
-        let _ = to.kill();
-        let _ = to.wait();
-        assert_eq!(o.status.success(), good, "{o:?}");
-        let to = Value::from("Ben PC");
-        assert_eq!(told(ana), [("sending_game".into(), to.clone()), (if good { "game_sent" } else { "game_not_sent" }.into(), to)]);
-    }
+    let (sent, said) = send(ana, cleo, "Cleo PC");
+    assert!(!sent && said.contains("through the owner's desk only"), "{said}");
+    let (sent, said) = send(ben, ana, "Ana PC");
+    assert!(!sent && said.contains("not found"), "{said}");
+    assert!(files(&cleo.received()).is_empty() && !cleo.data("ps2").exists());
 }
 
 /// Joined without an invite by one who has the game; declined, taken back, sent away; and a download that is cut off goes on.

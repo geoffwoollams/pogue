@@ -93,6 +93,8 @@ pub fn receive(args: &[String]) -> i32 {
         };
         println!("offer from {} ({}): {}", inc.name, if inc.trusted { "trusted" } else { "not trusted" },
                  inc.offer.games.iter().map(|g| format!("{} [{} {}B saves {}B]", g.title, g.kind, g.size, g.saves)).collect::<Vec<_>>().join(", "));
+        println!("along: {}; unchecked: {}; refused: {}", super::parts::shown(&inc.parts.take).iter().map(|(n, s)| format!("{n} {s}B")).collect::<Vec<_>>().join(", "),
+                 inc.parts.names_unchecked(), inc.parts.names_refused());
         let choice = match &inc.resume {
             Some(st) => st.choice.clone(),
             None => super::receive::Choice {
@@ -105,8 +107,7 @@ pub fn receive(args: &[String]) -> i32 {
                 titles: inc.offer.games.iter().map(|g| (g.id.clone(), g.title.clone())).collect(),
                 saves: policy,
                 base: crate::paths::games_dir(),
-                runners: inc.runners.iter().take(1).map(|r| r.kind.clone()).collect(),
-                dosbox: inc.dosbox.is_some(),
+                parts: inc.parts.take.clone(),
                 launcher: false,
                 trust: std::env::var("POGUE_TEST_TRUST").is_ok(),
             },
@@ -145,6 +146,7 @@ pub fn send(args: &[String]) -> i32 {
     let settings = crate::settings::Settings::load();
     let rt = crate::runtime::Runtime::current(&settings);
     let mut apps = crate::apps::load(&rt).unwrap_or_default();
+    apps.extend(super::lobby::library().into_iter().filter(|a| a.other.is_some() && !a.id().starts_with("win:")));
     apps.extend(crate::wingames::load_all().iter().map(|g| crate::others::to_app(&crate::others::from_wingame(g))));
     let chosen: Vec<crate::apps::App> = ids.iter().filter_map(|id| apps.iter().find(|a| a.id() == **id).cloned()).collect();
     if chosen.len() != ids.len() {
@@ -219,6 +221,7 @@ pub fn play() -> i32 {
             "play" => serde_json::json!(lobby::library().iter().find(|a| a.id() == arg).map(|a| {
                 crate::play::start_with(a, false, None, &words[2..].iter().map(|w| w.to_string()).collect::<Vec<_>>())
             })),
+            "library" => serde_json::json!(lobby::library().iter().map(|a| a.id()).collect::<Vec<_>>()),
             "around" => serde_json::json!(around.iter().map(|(p, s)| serde_json::json!({"name": s.card.name, "playing": s.card.playing, "picture": s.picture.is_some(),
                 "computer": p.name, "offers": p.offers, "room": s.card.room.as_ref().map(|r| &r.1.title)})).collect::<Vec<_>>()),
             "open" => serde_json::json!(lobby::library().iter().find(|a| a.id() == arg).map(|a| hub.open(a))),
@@ -231,7 +234,7 @@ pub fn play() -> i32 {
                 "invited": h.invited.iter().map(|i| serde_json::json!([i.name, format!("{:?}", i.answer), i.download])).collect::<Vec<_>>()}))),
             "seats" => serde_json::json!(hub.visiting().map(|v| v.seats).unwrap_or_else(|| hub.seats())),
             "standing" => serde_json::json!(hub.visiting().map(|v| format!("{:?}", v.standing))),
-            "invites" => serde_json::json!(hub.invites().iter().map(|i| serde_json::json!([i.name, i.game.title, i.size])).collect::<Vec<_>>()),
+            "invites" => serde_json::json!(hub.invites().iter().map(|i| serde_json::json!([i.name, i.game.title, i.size, i.parts.as_ref().map(|p| serde_json::json!({"along": super::parts::shown(&p.take), "unchecked": p.names_unchecked(), "refused": p.names_refused()}))])).collect::<Vec<_>>()),
             "accept" => {
                 let i = hub.invites().first().and_then(|i| hub.accept(&i.room.clone()));
                 let some = i.is_some();

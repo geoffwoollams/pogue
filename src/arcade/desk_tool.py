@@ -5,10 +5,16 @@ from the desk instead, and nothing else about it changes. Its own code says whic
                                                                        POGUE_WANTED (arcade/files.rs answers there)
   ... desk_tool.py --table STORE           every file there is: name, version, SHA-256, whether it is here (tabs between)
   ... desk_tool.py --put NAME FILE STORE   puts a file in place that was compared with its SHA-256
+  ... desk_tool.py --needs PACKAGE         what a Store app of this package folder runs on, by name
+  ... desk_tool.py --files STORE NAME...   name, version, SHA-256 and the file as it was downloaded, or nothing (tabs between)
+  ... desk_tool.py --get NAME              downloads one file as it is into the folder POGUE_KEEP
+
+Without POGUE_WANTED it downloads as uwptool.py does, and leaves framework packages in the folder POGUE_KEEP too, by their
+SHA-256: the store has them unpacked only (net/parts.rs gives them to other Pogues).
 
 scripts/make-offline.sh takes table() from here too: a file that is missing in it is missing in both.
 """
-import ast, hashlib, os, shutil, sys, time, types
+import ast, hashlib, json, os, shutil, sys, time, types
 
 
 def load(tool):
@@ -62,15 +68,20 @@ def here(uwp, name, version, sources, store):
     return os.path.exists(uwp.runtime_path(name, version, store, sources[0][0]))
 
 
-def show(uwp, store):
-    first = {}
+def first(uwp):
+    """name -> (version, sha256, sources): of each file the one that uwptool.py looks for first"""
+    all = {}
     for name, version, sha256, sources in table(uwp):
-        first.setdefault(name, (version, sha256, sources))
+        all.setdefault(name, (version, sha256, sources))
     for e in uwp.load_downloads():
         # (Windows 3.x's have plain names; DOSBox-X and Electron come as updates)
         if "/" not in e["name"] and e["name"] != "dosbox-x":
-            first[e["name"]] = (e["version"], e["sha256"], e["sources"])
-    for name, (version, sha256, sources) in first.items():
+            all[e["name"]] = (e["version"], e["sha256"], e["sources"])
+    return all
+
+
+def show(uwp, store):
+    for name, (version, sha256, sources) in first(uwp).items():
         if not name.startswith("codec/"):
             print("%s\t%s\t%s\t%d" % (name, version, sha256, here(uwp, name, version, sources, store)))
 
@@ -126,6 +137,105 @@ def put(uwp, name, file, store):
         uwp.fetch_clr(key, store)
     else:
         uwp.fetch_runtime(name, store)
+
+
+def needs(uwp, package):
+    all = first(uwp)
+    manifest = uwp.read_manifest(uwp.manifest_path(package))
+    arch = (uwp.manifest_identity(manifest) or ("", "", "x64"))[2]
+    names = [uwp.framework_lookup(name, least)[0] for name, least, _ in uwp.matched_frameworks(package, "/nonexistent") if name]
+    out = ["framework/%s/%s" % (name, arch if arch in ("x86", "arm") else "x64") for name in names]
+    clr = uwp.clr_app_arch(package)
+    if clr:
+        out += ["clr/Microsoft.NETCore.App/" + clr, "clr/WinMetadata/any"]
+    for name in out:
+        if name in all:
+            print(name)
+
+
+def files(uwp, store, names):
+    all = first(uwp)
+    for name in names:
+        if name not in all:
+            continue
+        version, sha256, sources = all[name]
+        kind, _, key = name.partition("/")
+        if not key:
+            at = os.path.join(win16(), name)
+        elif kind == "framework":
+            at = os.path.join(os.environ["POGUE_KEEP"], sha256)
+        elif kind == "clr":
+            at = os.path.join(store, "clr", "%s-%s.nupkg" % (key.replace("/", "-"), version))
+        else:
+            at = uwp.runtime_path(name, version, store, sources[0][0])
+        print("%s\t%s\t%s\t%s" % (name, version, sha256, at if os.path.exists(at) and digest(at) == sha256 else ""))
+
+
+def keep(file, sha256, folder, name="", version=""):
+    """a file for others (given.rs, which has the same list): of each name only the last one"""
+    os.makedirs(folder, exist_ok=True)
+    part = os.path.join(folder, ".%s.%d" % (sha256, os.getpid()))
+    shutil.copyfile(file, part)
+    os.replace(part, os.path.join(folder, sha256))
+    if not name:
+        return
+    at = os.path.join(folder, "kept.json")
+    try:
+        with open(at, encoding="utf-8") as f:
+            all = json.load(f)
+    except (OSError, ValueError):
+        all = {}
+    before = all.get(name, {}).get("sha256")
+    all[name] = {"version": version, "sha256": sha256}
+    with open(part, "w", encoding="utf-8") as f:
+        json.dump(all, f, indent=2)
+    os.replace(part, at)
+    if before and before not in [k["sha256"] for k in all.values()]:
+        try:
+            os.remove(os.path.join(folder, before))
+        except OSError:
+            pass
+
+def get(uwp, name, folder):
+    """one file as it is at its maker's"""
+    _, sha256, sources = first(uwp)[name]
+    why = "there is no address for it"
+    os.makedirs(folder, exist_ok=True)
+    out = os.path.join(folder, ".get.%d" % os.getpid())
+    try:
+        for url, member in sources:
+            try:
+                uwp.fetch_source(url, member, out)
+                if digest(out) == sha256:
+                    keep(out, sha256, folder)
+                    return
+                why = "its checksum is another one"
+            except Exception as e:
+                why = str(e)
+    finally:
+        if os.path.exists(out):
+            os.remove(out)
+    sys.exit(why)
+
+
+def keeper(uwp, sums, folder):
+    fetch, offers_of, names = uwp.fetch_source, uwp.framework_offers, {}
+
+    def offers(name, arch, *a):
+        all = offers_of(name, arch, *a)
+        names.update((sha256, ("framework/%s/%s" % (name, arch), version)) for version, sha256, _ in all)
+        return all
+    uwp.framework_offers = offers
+
+    def fetch_and_keep(url, member, out):
+        fetch(url, member, out)
+        sha256 = sums.get((url, member))
+        try:
+            if out.endswith(".appx") and digest(out) == sha256:
+                keep(out, sha256, folder, *names.get(sha256, ()))
+        except (OSError, KeyError, TypeError) as e:
+            print("it isn't kept: %s" % e, file=sys.stderr)
+    return fetch_and_keep
 
 
 class Desk:
@@ -197,10 +307,21 @@ def main():
     elif len(sys.argv) == 5 and sys.argv[1] == "--put":
         os.environ["WINE_NO_RUNTIME_DOWNLOADS"] = "1"
         put(load(tool)[0], *sys.argv[2:])
+    elif len(sys.argv) == 3 and sys.argv[1] == "--needs":
+        os.environ["WINE_NO_RUNTIME_DOWNLOADS"] = "1"
+        needs(load(tool)[0], sys.argv[2])
+    elif len(sys.argv) > 3 and sys.argv[1] == "--files":
+        os.environ["WINE_NO_RUNTIME_DOWNLOADS"] = "1"
+        files(load(tool)[0], sys.argv[2], sys.argv[3:])
+    elif len(sys.argv) == 3 and sys.argv[1] == "--get":
+        get(load(tool)[0], sys.argv[2], os.environ["POGUE_KEEP"])
     else:
         uwp, start = load(tool)
         sys.argv[0] = tool
-        uwp.fetch_source = Desk(uwp, watch(uwp), os.environ["POGUE_WANTED"]).get
+        if "POGUE_WANTED" in os.environ:
+            uwp.fetch_source = Desk(uwp, watch(uwp), os.environ["POGUE_WANTED"]).get
+        elif hasattr(uwp, "fetch_source"):
+            uwp.fetch_source = keeper(uwp, watch(uwp), os.environ["POGUE_KEEP"])
         uwp.__dict__["__name__"] = "__main__"
         exec(start, uwp.__dict__)
 
