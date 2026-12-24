@@ -2216,6 +2216,7 @@ impl Gui {
 
 impl eframe::App for Gui {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        let_go_of_the_pointer(ctx, raw);
         self.release_lost_buttons(ctx, raw);
         self.pad_input(ctx, raw);
     }
@@ -3094,7 +3095,7 @@ impl Gui {
         if r.double_clicked() {
             ui.ctx().send_viewport_cmd(egui::ViewportCommand::Maximized(!self.maximized));
         } else if r.drag_started_by(egui::PointerButton::Primary) {
-            ui.ctx().send_viewport_cmd(egui::ViewportCommand::StartDrag);
+            give_pointer_away(ui.ctx(), egui::ViewportCommand::StartDrag);
         }
     }
 
@@ -3152,9 +3153,31 @@ impl Gui {
             D::SouthEast => egui::CursorIcon::ResizeSouthEast,
         });
         if ctx.input(|i| i.pointer.primary_pressed()) {
-            ctx.send_viewport_cmd(egui::ViewportCommand::BeginResize(dir));
+            give_pointer_away(ctx, egui::ViewportCommand::BeginResize(dir));
         }
     }
+}
+
+fn pointer_given_away() -> egui::Id {
+    egui::Id::new("pointer-given-away")
+}
+
+/// Have the window manager move or resize the window: it has the mouse from here on, and the button's release with it.
+fn give_pointer_away(ctx: &egui::Context, command: egui::ViewportCommand) {
+    ctx.send_viewport_cmd(command);
+    ctx.data_mut(|d| d.insert_temp(pointer_given_away(), true));
+    ctx.request_repaint();
+}
+
+/// After that the button is up as far as egui is concerned, or it would take the next press for the same one still held
+/// and do nothing. It is let go far outside, where it can't click anything.
+fn let_go_of_the_pointer(ctx: &egui::Context, raw: &mut egui::RawInput) {
+    if ctx.data_mut(|d| d.remove_temp::<bool>(pointer_given_away())).is_none() {
+        return;
+    }
+    let pos = egui::pos2(-9999.0, -9999.0);
+    let up = egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed: false, modifiers: Default::default() };
+    raw.events.splice(0..0, [egui::Event::PointerMoved(pos), up, egui::Event::PointerGone]);
 }
 
 /// A button with the minimise sign drawn in it: a short line low down.
@@ -3321,6 +3344,45 @@ pub fn file_uri(p: &Path) -> String {
 
 #[cfg(test)]
 mod tests {
+    /// The window moved twice, and a button clicked, with no release heard of the first two presses.
+    #[test]
+    fn a_press_after_the_window_was_moved() {
+        use eframe::egui::{self, Event};
+        let ctx = egui::Context::default();
+        let (mut moves, mut clicks, mut time) = (0, 0, 0.0);
+        let mut frame = |events: Vec<Event>| {
+            time += 0.1;
+            let mut raw = egui::RawInput { events, time: Some(time), ..Default::default() };
+            super::let_go_of_the_pointer(&ctx, &mut raw);
+            let _ = ctx.run(raw, |ctx| {
+                egui::CentralPanel::default().show(ctx, |ui| {
+                    let bar = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(300.0, 40.0));
+                    if ui.interact(bar, egui::Id::new("bar"), egui::Sense::click_and_drag()).drag_started() {
+                        moves += 1;
+                        super::give_pointer_away(ctx, egui::ViewportCommand::StartDrag);
+                    }
+                    clicks += ui.put(egui::Rect::from_min_size(egui::pos2(0.0, 60.0), egui::vec2(90.0, 30.0)), egui::Button::new("x")).clicked() as u32;
+                });
+            });
+        };
+        let button = |x: f32, y: f32, pressed: bool| {
+            let pos = egui::pos2(x, y);
+            Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() }
+        };
+        let at = |x: f32, y: f32| Event::PointerMoved(egui::pos2(x, y));
+        frame(vec![]);
+        for _ in 0..2 {
+            frame(vec![at(50.0, 20.0)]);
+            frame(vec![button(50.0, 20.0, true)]);
+            frame(vec![at(90.0, 20.0)]);
+            frame(vec![]);
+        }
+        frame(vec![at(40.0, 75.0)]);
+        frame(vec![button(40.0, 75.0, true)]);
+        frame(vec![button(40.0, 75.0, false)]);
+        assert_eq!((moves, clicks), (2, 1));
+    }
+
     #[test]
     fn monitor_rects() {
         let text = "Monitors: 2\n 0: +*eDP-1 1920/344x1080/194+0+0  eDP-1\n 1: +HDMI-1 2560/600x1440/340-2560+120  HDMI-1\n";
