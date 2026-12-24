@@ -390,6 +390,84 @@ fn screens_come_and_go() {
     assert!((0..3).all(|i| desk.saved(i)));
 }
 
+/// A small window manager: it shows, places and stacks windows as asked, and gives the focus to the one asked for.
+fn window_manager(display: &str) {
+    let (conn, n) = x11rb::connect(Some(display)).unwrap();
+    let root = conn.setup().roots[n].root;
+    let atom = |name: &str| conn.intern_atom(false, name.as_bytes()).unwrap().reply().unwrap().atom;
+    let (check, active) = (atom("_NET_SUPPORTING_WM_CHECK"), atom("_NET_ACTIVE_WINDOW"));
+    conn.change_window_attributes(root, &ChangeWindowAttributesAux::new().event_mask(EventMask::SUBSTRUCTURE_REDIRECT)).unwrap().check().unwrap();
+    conn.change_property32(PropMode::REPLACE, root, check, AtomEnum::WINDOW, &[root]).unwrap().check().unwrap();
+    std::thread::spawn(move || {
+        while let Ok(event) = conn.wait_for_event() {
+            let _ = match event {
+                Event::MapRequest(e) => conn.map_window(e.window).map(drop),
+                Event::ConfigureRequest(e) => conn.configure_window(e.window, &ConfigureWindowAux::from_configure_request(&e)).map(drop),
+                Event::ClientMessage(e) if e.type_ == active => conn.set_input_focus(InputFocus::PARENT, e.window, x11rb::CURRENT_TIME).map(drop),
+                _ => Ok(()),
+            };
+            let _ = conn.flush();
+        }
+    });
+}
+
+#[test]
+fn with_a_window_manager() {
+    let Some(mut desk) = Desk::new("managed") else { return };
+    window_manager(&desk.display);
+    desk.plug("A", A, true);
+    desk.plug("B", B, false);
+    desk.start(2, true, Some(0), 5, None);
+    desk.expect(&[(0, A), (1, B)]);
+    let cover = |i: usize| {
+        let mut w = desk.window(i);
+        loop {
+            let tree = desk.conn.query_tree(w).unwrap().reply().unwrap();
+            if tree.parent == desk.root {
+                return w;
+            }
+            w = tree.parent;
+        }
+    };
+    let focus = |w: Window| desk.conn.set_input_focus(InputFocus::PARENT, w, x11rb::CURRENT_TIME).unwrap().check().unwrap();
+    focus(cover(0));
+    desk.until("the player's focus", || desk.focus() == desk.window(0));
+
+    // a window moved to the wrong screen goes back
+    desk.conn.configure_window(cover(1), &ConfigureWindowAux::new().x(0).y(0)).unwrap().check().unwrap();
+    desk.until("moved", || desk.seen()[1].2.0 == 0);
+    desk.expect(&[(0, A), (1, B)]);
+
+    // another program's window in front of both; with one of ours chosen again, the other comes along
+    let other = desk.conn.generate_id().unwrap();
+    desk.conn.create_window(x11rb::COPY_DEPTH_FROM_PARENT, other, desk.root, 0, 0, 900, 200, 0, WindowClass::INPUT_OUTPUT, 0, &CreateWindowAux::new()).unwrap();
+    desk.conn.map_window(other).unwrap().check().unwrap();
+    let height = |w: Window| desk.conn.query_tree(desk.root).unwrap().reply().unwrap().children.iter().position(|&c| c == w).unwrap();
+    desk.until("another window", || desk.conn.get_window_attributes(other).unwrap().reply().unwrap().map_state == MapState::VIEWABLE);
+    focus(other);
+    std::thread::sleep(Duration::from_millis(300));
+    assert!(desk.focus() == other && height(other) > height(cover(1)));
+    focus(cover(0));
+    desk.until("both in front", || height(cover(1)) > height(other) && desk.focus() == desk.window(0));
+
+    // the focus is taken as the screens change
+    focus(other);
+    desk.unplug("B");
+    let two = parts(A, 2);
+    desk.expect(&[(0, two[0]), (1, two[1])]);
+    desk.until("the player's focus", || desk.focus() == desk.window(0));
+
+    // but not by somebody later
+    std::thread::sleep(Duration::from_millis(3500));
+    focus(other);
+    std::thread::sleep(Duration::from_millis(600));
+    assert_eq!(desk.focus(), other);
+    for i in 0..2 {
+        desk.signal(i, libc::SIGTERM);
+    }
+    assert_eq!(desk.over().0, Some(0));
+}
+
 #[test]
 fn a_helper_that_is_killed() {
     let Some(mut desk) = Desk::new("killed") else { return };

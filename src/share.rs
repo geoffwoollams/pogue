@@ -139,7 +139,7 @@ fn places(homes: &[Option<&str>], screens: &[Screen]) -> Vec<Option<String>> {
 x11rb::atom_manager! {
     Atoms: AtomsCookie {
         WM_PROTOCOLS, WM_DELETE_WINDOW, UTF8_STRING, _NET_WM_NAME, _NET_WM_PID, _NET_WM_STATE, _NET_WM_STATE_FULLSCREEN,
-        _NET_WM_BYPASS_COMPOSITOR, _NET_ACTIVE_WINDOW, _NET_SUPPORTING_WM_CHECK, _MOTIF_WM_HINTS,
+        _NET_WM_BYPASS_COMPOSITOR, _NET_ACTIVE_WINDOW, _NET_SUPPORTING_WM_CHECK, _MOTIF_WM_HINTS, WM_CLIENT_LEADER,
     }
 }
 
@@ -171,9 +171,15 @@ struct Share {
     atoms: Atoms,
     spec: Spec,
     no_cursor: Cursor,
+    /// Never shown: what makes the covers windows of one program.
+    leader: Window,
     covers: Vec<Cover>,
     running: BTreeMap<usize, Running>,
     ended_badly: bool,
+    /// The keyboard's focus is in one of our windows; when it left them; until when it is asked back.
+    ours: bool,
+    lost: Option<Instant>,
+    win_back: Option<Instant>,
     /// When to look at the screens, at the covers' places and at the keyboard's focus again, and to kill what is left.
     look_at_screens: Option<Instant>,
     look_at_covers: Option<Instant>,
@@ -309,8 +315,11 @@ impl Share {
         conn.create_cursor(no_cursor, dot, dot, 0, 0, 0, 0, 0, 0, 0, 0)?;
         conn.free_gc(gc)?;
         conn.free_pixmap(dot)?;
+        let leader = conn.generate_id()?;
+        conn.create_window(0, leader, root, -1, -1, 1, 1, 0, WindowClass::INPUT_ONLY, x11rb::COPY_FROM_PARENT, &CreateWindowAux::new())?;
+        conn.change_property32(PropMode::REPLACE, leader, atoms.WM_CLIENT_LEADER, AtomEnum::WINDOW, &[leader])?;
         Ok(Share {
-            conn, root, atoms, spec, no_cursor, covers: vec![], running: BTreeMap::new(), ended_badly: false,
+            conn, root, atoms, spec, no_cursor, leader, covers: vec![], running: BTreeMap::new(), ended_badly: false, ours: false, lost: None, win_back: None,
             look_at_screens: None, look_at_covers: None, look_at_focus: None, kill_at: None,
         })
     }
@@ -389,6 +398,9 @@ impl Share {
         c.change_property32(PropMode::REPLACE, window, a._NET_WM_BYPASS_COMPOSITOR, AtomEnum::CARDINAL, &[1])?;
         // no border should it ever leave full screen
         c.change_property32(PropMode::REPLACE, window, a._MOTIF_WM_HINTS, a._MOTIF_WM_HINTS, &[2, 0, 0, 0, 0])?;
+        c.change_property32(PropMode::REPLACE, window, a.WM_CLIENT_LEADER, AtomEnum::WINDOW, &[self.leader])?;
+        // it takes the focus, and its group is the leader's
+        c.change_property32(PropMode::REPLACE, window, AtomEnum::WM_HINTS, AtomEnum::WM_HINTS, &[1 | 64, 1, 0, 0, 0, 0, 0, 0, self.leader])?;
         // the place is the user's wish (USPosition, USSize): the window manager makes it full screen where it is
         let mut hints = [0u32; 18];
         hints[..5].copy_from_slice(&[3, r.x as u32, r.y as u32, r.w, r.h]);
@@ -439,10 +451,13 @@ impl Share {
             Event::ConfigureNotify(e) if e.window == self.root => self.look_at_screens = soon(300),
             Event::ConfigureNotify(e) => {
                 let size = (e.width.into(), e.height.into());
-                if let Some(c) = self.covers.iter_mut().find(|c| c.window == e.window && c.size != size) {
-                    c.size = size;
-                    self.lay_out();
+                if let Some(c) = self.covers.iter_mut().find(|c| c.window == e.window) {
+                    // it may only have been moved: to another screen, as its own went
                     self.look_at_covers = soon(500);
+                    if c.size != size {
+                        c.size = size;
+                        self.lay_out();
+                    }
                 }
             }
             // a runner's window in its slot: shown, moved or resized only as the slot has it
@@ -509,6 +524,14 @@ impl Share {
         if screens.is_empty() {
             return Ok(()); // all asleep: they come back
         }
+        // the desktop may take the focus as it makes its own windows anew
+        if self.ours || self.lost.is_some_and(|t| t.elapsed() < Duration::from_secs(3)) {
+            self.win_back = soon(3000);
+        }
+        self.look_at_covers = soon(500);
+        for c in &mut self.covers {
+            c.astray = 0;
+        }
         let homes: Vec<Option<&str>> = self.running.values().map(|r| Some(r.home.as_str())).collect();
         let on = places(&homes, &screens);
         for screen in screens.iter().filter(|s| on.iter().flatten().any(|n| *n == s.name)) {
@@ -516,7 +539,6 @@ impl Share {
                 Some(c) => {
                     if c.screen != *screen {
                         c.screen = screen.clone();
-                        c.astray = 0;
                         self.look_at_covers = soon(0);
                     }
                 }
@@ -553,14 +575,20 @@ impl Share {
             .and_then(|c| c.reply().ok()).is_some_and(|r| r.value_len == 1)
     }
 
-    /// Covers that aren't where their screen is: a window manager may have put them on another one.
+    fn full_screen(&self, window: Window) -> bool {
+        self.conn.get_property(false, window, self.atoms._NET_WM_STATE, AtomEnum::ATOM, 0, 64).ok().and_then(|c| c.reply().ok())
+            .is_some_and(|r| r.value32().is_some_and(|mut v| v.any(|a| a == self.atoms._NET_WM_STATE_FULLSCREEN)))
+    }
+
+    /// Covers that aren't where their screen is, or not full screen: a window manager may have put them on another one.
     fn put_back_covers(&mut self) {
         let managed = self.managed();
-        for c in &mut self.covers {
+        let full: Vec<bool> = self.covers.iter().map(|c| !managed || self.full_screen(c.window)).collect();
+        for (c, full) in self.covers.iter_mut().zip(full) {
             let want = c.screen.rect;
             let at = self.conn.translate_coordinates(c.window, self.root, 0, 0).ok().and_then(|r| r.reply().ok());
             let Some(at) = at else { continue };
-            if want.about(&Rect { x: at.dst_x.into(), y: at.dst_y.into(), w: c.size.0, h: c.size.1 }) || c.astray >= 3 {
+            if want.about(&Rect { x: at.dst_x.into(), y: at.dst_y.into(), w: c.size.0, h: c.size.1 }) && full || c.astray >= 3 {
                 continue;
             }
             c.astray += 1;
@@ -590,32 +618,57 @@ impl Share {
         Some(self.conn.get_input_focus().ok()?.reply().ok()?.focus)
     }
 
-    /// The keyboard is in one of our windows: put it in the right one. Another program's is left alone.
+    fn is_ours(&self, window: Window) -> bool {
+        self.covers.iter().any(|c| c.window == window) || self.running.values().any(|r| r.slot == window || r.windows.contains(&window))
+    }
+
+    /// The keyboard is in one of our windows: put it in the right one. Another program's is left alone, but for a moment
+    /// after a change of ours or of the screens.
     fn focus(&mut self) {
         let (Some((target, cover)), Some(now)) = (self.focus_target(), self.focused()) else { return };
+        let (managed, before) = (self.managed(), self.ours);
+        self.ours = self.is_ours(now);
+        if !self.ours {
+            if before {
+                self.lost = Some(Instant::now());
+            }
+            if !managed && now <= 1 {
+                // without a window manager nobody else gives it
+                let _ = self.conn.set_input_focus(InputFocus::PARENT, target, x11rb::CURRENT_TIME);
+            } else if managed && self.win_back.is_some_and(|t| t > Instant::now()) {
+                self.ask_for_focus(cover);
+            }
+            return;
+        }
+        if !before && managed {
+            // one was chosen, by Alt+Tab for example: the others come to the front with it
+            for c in self.covers.iter().filter(|c| c.window != cover) {
+                let _ = self.conn.configure_window(c.window, &ConfigureWindowAux::new().stack_mode(StackMode::ABOVE));
+            }
+        }
         if now == target {
             return;
         }
-        let other_cover = self.covers.iter().any(|c| c.window == now && now != cover);
-        let ours = other_cover || now == cover || self.running.values().any(|r| r.slot == now || r.windows.contains(&now));
-        // without a window manager nobody else gives it
-        if !ours && (now > 1 || self.managed()) {
-            return;
-        }
-        if other_cover && self.managed() {
+        if managed && now != cover && self.covers.iter().any(|c| c.window == now) {
             // another screen's window was clicked: the window manager is asked, and if that doesn't help it is taken
-            let ask = ClientMessageEvent::new(32, cover, self.atoms._NET_ACTIVE_WINDOW, [2u32, 0, 0, 0, 0]);
-            let _ = self.conn.send_event(false, self.root, EventMask::SUBSTRUCTURE_REDIRECT | EventMask::SUBSTRUCTURE_NOTIFY, ask);
-            self.look_at_focus = self.look_at_focus.or(soon(300));
+            self.ask_for_focus(cover);
         } else {
             let _ = self.conn.set_input_focus(InputFocus::PARENT, target, x11rb::CURRENT_TIME);
         }
+    }
+
+    fn ask_for_focus(&mut self, cover: Window) {
+        let ask = ClientMessageEvent::new(32, cover, self.atoms._NET_ACTIVE_WINDOW, [2u32, 0, 0, 0, 0]);
+        let _ = self.conn.send_event(false, self.root, EventMask::SUBSTRUCTURE_REDIRECT | EventMask::SUBSTRUCTURE_NOTIFY, ask);
+        self.look_at_focus = self.look_at_focus.or(soon(300));
     }
 
     fn insist_on_focus(&mut self) {
         let (Some((target, _)), Some(now)) = (self.focus_target(), self.focused()) else { return };
         if now != target && self.covers.iter().any(|c| c.window == now) {
             let _ = self.conn.set_input_focus(InputFocus::PARENT, target, x11rb::CURRENT_TIME);
+        } else if !self.is_ours(now) {
+            self.focus();
         }
     }
 
@@ -625,6 +678,9 @@ impl Share {
             .filter_map(|(&i, r)| Some((i, r.child.try_wait().ok().flatten()?))).collect();
         if over.is_empty() {
             return;
+        }
+        if self.ours {
+            self.win_back = soon(2000);
         }
         for (i, status) in over {
             let r = self.running.remove(&i).unwrap();
