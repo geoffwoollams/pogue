@@ -1,4 +1,4 @@
-//! Known games: knownapps.json, kept in the wine-pogue-downloads repository on GitHub, lists games with what Pogue
+//! Known games: knownapps.json, kept in the pogue-data repository on GitHub, lists games with what Pogue
 //! should know about them: their name (GAUNTLET.EXE is "Gauntlet II"), their options (a DOS game's PC speed, its
 //! controller layout, a Store app's phone mode ...), notes shown in the sidebar, and their pictures (an icon for DOS
 //! games, which have none). Windows, Windows 3.x and DOS games are found in it by their program's SHA-256, Store
@@ -32,7 +32,7 @@ use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-pub const URL: &str = "https://raw.githubusercontent.com/geoffwoollams/wine-pogue-downloads/main/knownapps.json";
+pub const URL: &str = "https://raw.githubusercontent.com/geoffwoollams/pogue-data/main/knownapps.json";
 
 /// The format this Pogue reads; a file of a newer one is not used.
 const FORMAT: u32 = 1;

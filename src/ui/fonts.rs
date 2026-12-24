@@ -22,8 +22,8 @@ const WEIGHTS: [(&str, &[u8]); 4] = [("medium", MEDIUM), ("semibold", SEMIBOLD),
 
 /// Noto Sans CJK Regular, a collection: Japanese, Korean and Simplified Chinese are its first, second and third faces.
 const CJK_FILE: &str = "NotoSansCJK-Regular.ttc";
-/// Where to download it: wine-pogue-downloads' copy (the Debian/Ubuntu fonts-noto-cjk 20240730 file).
-pub const CJK_URLS: &[&str] = &["https://github.com/geoffwoollams/wine-pogue-downloads/releases/download/fonts-1/NotoSansCJK-Regular.ttc"];
+/// Where to download it: pogue-data's copy (the Debian/Ubuntu fonts-noto-cjk 20240730 file).
+pub const CJK_URLS: &[&str] = &["https://github.com/geoffwoollams/pogue-data/releases/download/fonts-1/NotoSansCJK-Regular.ttc"];
 pub const CJK_SHA256: &str = "b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a";
 
 fn cjk_index(code: &str) -> u32 {

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds the known games' editor (pogue-known-editor) in Pogue's Docker build image, and puts it in Pogue's stuff/
-# folder (not committed). It is for whoever keeps wine-pogue-downloads' knownapps.json, never shipped with Pogue.
+# folder (not committed). It is for whoever keeps pogue-data's knownapps.json, never shipped with Pogue.
 # Usage: tools/known-editor/build.sh          then: stuff/pogue-known-editor [knownapps.json]
 #        tools/known-editor/build.sh test     run its tests
 set -euo pipefail

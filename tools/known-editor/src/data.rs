@@ -681,7 +681,7 @@ mod real_pictures {
     #[test]
     #[ignore]
     fn their_edges() {
-        // copies of wine-pogue-downloads' art/ in Pogue's stuff/ folder (as the build's container sees it)
+        // copies of pogue-data's art/ in Pogue's stuff/ folder (as the build's container sees it)
         let dir = std::path::Path::new("/src/stuff/known-art");
         if !dir.is_dir() {
             return;

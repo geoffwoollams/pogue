@@ -1,9 +1,9 @@
-//! pogue-known-editor: an editor for Pogue's list of known games (wine-pogue-downloads' knownapps.json), for whoever
+//! pogue-known-editor: an editor for Pogue's list of known games (pogue-data's knownapps.json), for whoever
 //! keeps the list. Not shipped with Pogue. It shares the list's options (knownapps_schema.rs), its pictures' shaping
 //! (known_art.rs) and its program reading (peicon.rs) with Pogue, so what it shows is what Pogue does.
 //!
 //! Usage: pogue-known-editor [knownapps.json] [GAME.EXE ...]   (else the list last opened, else
-//! ~/src/wine-pogue-downloads'; programs given are added as games)
+//! ~/src/pogue-data'; programs given are added as games)
 /// Pogue marks the shared tables' labels for translation with n! (src/i18n.rs); here they are only English.
 macro_rules! n {
     ($s:literal) => {
@@ -313,7 +313,7 @@ impl Editor {
         style(&cc.egui_ctx);
         let (tx, rx) = channel();
         let mut cfg = Config::load();
-        let default = home().join("src/wine-pogue-downloads/knownapps.json");
+        let default = home().join("src/pogue-data/knownapps.json");
         let path = arg.or(cfg.list.clone()).or_else(|| default.is_file().then_some(default));
         let mut e = Editor {
             cfg: Config::default(), list: None, error: None, selected: None, search: String::new(), tx, rx, ctx: cc.egui_ctx.clone(),
@@ -685,7 +685,7 @@ impl eframe::App for Editor {
                 if let Some(e) = &self.error {
                     ui.colored_label(Color32::LIGHT_RED, e);
                 }
-                ui.label("Open wine-pogue-downloads' knownapps.json (Open… above), or make a new one.");
+                ui.label("Open pogue-data's knownapps.json (Open… above), or make a new one.");
                 if ui.button("New list…").clicked() {
                     if let Some(p) = rfd::FileDialog::new().set_file_name("knownapps.json").save_file() {
                         let mut l = List::new(&p);
