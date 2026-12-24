@@ -2653,7 +2653,7 @@ impl Gui {
             return t!("wine-pogue is still being set up: this works once it's ready.").into();
         }
         let none = t!("wine-pogue isn't installed yet.");
-        match missing_text(self.missing_deps.iter().filter(|m| m.required)) {
+        match missing_text(self.missing_deps.iter().filter(|m| m.for_runner())) {
             Some(missing) => format!("{none}\n{missing}"),
             None => none.into(),
         }

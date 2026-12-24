@@ -11,8 +11,13 @@ pub struct Missing {
     packages: [&'static str; 4],
 }
 
-#[cfg(test)]
 impl Missing {
+    /// Without it wine-pogue itself can't be installed: the rest is for games.
+    pub fn for_runner(&self) -> bool {
+        ["xz-utils", "tar coreutils"].contains(&self.packages[0])
+    }
+
+    #[cfg(test)]
     pub fn for_test(what: &'static str, why: &'static str) -> Missing {
         Missing { what, why, required: true, packages: [""; 4] }
     }
