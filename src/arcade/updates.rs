@@ -96,6 +96,8 @@ impl Updates for Desk {
         if self.between.busy.load(Ordering::SeqCst) || jobs::QUEUE_BUSY.load(Ordering::SeqCst) || runtime::update_in_progress().is_some() || !play::all_alive().is_empty() {
             return Outcome::Later;
         }
+        let Some(_work) = super::ready::work() else { return Outcome::Later };
+        super::ready::again(false);
         let mut done: Vec<Console> = Vec::new();
         for f in files.iter().filter(|f| f.item.part != "pogue") {
             let r = match f.item.part.split_once('/') {

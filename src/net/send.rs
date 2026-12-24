@@ -245,10 +245,10 @@ fn chosen_plan(rt: &Runtime, req: &Request, d: &Decision, theirs: &Hello, offer:
     let saves: Vec<App> = req.apps.iter().filter(|a| want(a) == Want::Saves || (req.saves_only && want(a) == Want::All)).cloned().collect();
     let mut plan = Plan::default();
     if !whole.is_empty() {
-        plan = bundle::plan(rt, &whole, Options { saves: req.saves && theirs.can("saves"), prefixes: theirs.can("prefix"), saves_only: false })?;
+        plan = bundle::plan(rt, &whole, Options { saves: req.saves && theirs.can("saves"), prefixes: theirs.can("prefix"), saves_only: false, clean: false })?;
     }
     if !saves.is_empty() && theirs.can("saves-only") {
-        let p = bundle::plan(rt, &saves, Options { saves: true, prefixes: false, saves_only: true })?;
+        let p = bundle::plan(rt, &saves, Options { saves: true, prefixes: false, saves_only: true, clean: false })?;
         plan.manifest.games.extend(p.manifest.games);
         plan.entries.extend(p.entries);
     }
@@ -470,7 +470,7 @@ pub fn run(ctx: &Ctx, rt: &Runtime, id: Identity, req: Request) -> Result<String
     let transfer = hex(&identity::random::<16>());
     ctx.step(t!("Gathering the games' files"));
     // everything that could go, for the offer's sizes
-    let opts = Options { saves: (req.saves || req.saves_only) && theirs.can("saves"), prefixes: theirs.can("prefix"), saves_only: req.saves_only };
+    let opts = Options { saves: (req.saves || req.saves_only) && theirs.can("saves"), prefixes: theirs.can("prefix"), saves_only: req.saves_only, clean: false };
     if req.saves_only && !theirs.can("saves-only") {
         return Err(t!("{name}'s Pogue can't take saves on their own: update it", name = peer));
     }

@@ -43,7 +43,7 @@ impl Gui {
             _ => tn!(apps.len(), "Saving {n} game as a .pogue bundle", "Saving {n} games as a .pogue bundle"),
         };
         let rt = self.rt.clone();
-        self.jobs.spawn(title, move |ctx| crate::bundle::export(ctx, &rt, &apps, &dest));
+        self.jobs.spawn(title, move |ctx| crate::bundle::export(ctx, &rt, &apps, &dest, crate::bundle::Options::BUNDLE));
         self.picked.clear();
     }
 

@@ -15,6 +15,7 @@ pub mod contents;
 pub mod cover;
 pub mod layer;
 pub mod log;
+pub mod ready;
 pub mod session;
 pub mod setup;
 pub mod updates;
@@ -488,6 +489,7 @@ pub fn enter(id: &str) -> Result<(), String> {
     if updates::from_desk() {
         std::env::set_var("WINE_NO_RUNTIME_DOWNLOADS", "1");
     }
+    ready::wait();
     links_lead_nowhere();
     // (before the first thread)
     if place_of(id) == Place::Layer {
@@ -708,6 +710,7 @@ impl Mode {
         let shown = Arc::new(Mutex::new(Shown { locked: Some(State::Free), ..Default::default() }));
         Now { until: 0, ..Now::read() }.write();
         let wake = Arc::new(wake);
+        let drawn = wake.clone();
         let (wakes, wakes_too, between) = (wake.clone(), wake.clone(), Arc::new(updates::Between::default()));
         let cover = cover::Cover::new();
         #[cfg(debug_assertions)]
@@ -726,6 +729,11 @@ impl Mode {
         match &arcade {
             Ok(a) => {
                 updates::works();
+                let (free, over, with) = (shown.clone(), ends.clone(), between.clone());
+                std::thread::spawn(move || {
+                    let free = || { let s = held(&free); s.locked.is_some() && s.session.is_none() };
+                    ready::mind(&with, &free, &|| over.load(Ordering::Relaxed), &*drawn);
+                });
                 let (a, shown, ends) = (a.clone(), shown.clone(), ends.clone());
                 std::thread::spawn(move || {
                     let mut alone = Alone::default();
@@ -908,6 +916,8 @@ pub fn order(a: &Arcade, shown: &Mutex<Shown>, taken: &[String], line: &str) -> 
             let value = value.parse().map(pogue_arcade_protocol::message::Value::On).unwrap_or_else(|_| pogue_arcade_protocol::message::Value::Text(value.into()));
             return format!("{:?}", contents::set(&updates::Between::default(), name, &value));
         }
+        "ready" => return serde_json::json!({ "done": ready::now().done, "of": ready::now().of, "failed": ready::now().failed, "working": ready::now().working }).to_string(),
+        "get-ready" => { ready::again(true); return "ok".into() }
         // (what games get, besides the console's own settings)
         "env" => return serde_json::json!(crate::settings::Settings::load().xbox_env().into_iter().collect::<std::collections::BTreeMap<_, _>>()).to_string(),
         "port" => return a.port().to_string(),

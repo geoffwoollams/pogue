@@ -266,6 +266,7 @@ impl Gui {
             State::Restarted => format!("{} {}", own("restarted").unwrap_or_else(|| default_text("restarted")), kept()),
             _ => own("free").unwrap_or_else(|| default_text("free")),
         };
+        let ready = test_ready().unwrap_or_else(arcade::ready::now);
         let heading: String = match &waiting {
             Some(w) => t!("This computer waits for {name}", name = w.desk),
             None => own("title").unwrap_or_else(|| default_text("title")),
@@ -301,6 +302,11 @@ impl Gui {
                 }
                 let part = if c.size > 0 { c.have as f32 / c.size as f32 } else { 0.0 };
                 words.add(egui::ProgressBar::new(part.clamp(0.0, 1.0)).desired_width(300.0 * k).desired_height(6.0));
+            }
+            if ready.working && why == State::Free && !installing && coming.is_none() {
+                words.add_space(24.0 * k);
+                words.dim(t!("Getting the games ready ({i} of {n})", i = (ready.done + 1).min(ready.of), n = ready.of));
+                words.add(egui::ProgressBar::new(ready.done as f32 / ready.of.max(1) as f32).desired_width(300.0 * k).desired_height(6.0));
             }
             if let Some((text, _)) = &shown.message {
                 words.add_space(24.0 * k);
@@ -665,6 +671,14 @@ fn test_coming() -> Option<pogue_arcade_protocol::message::ContentsStatus> {
     #[cfg(debug_assertions)]
     if let Ok(title) = std::env::var("POGUE_TEST_COMING") {
         return Some(pogue_arcade_protocol::message::ContentsStatus { step: Step::Receiving, title: Some(title), have: 4, size: 10, done: 3, of: 12, ..Default::default() });
+    }
+    None
+}
+
+fn test_ready() -> Option<arcade::ready::Progress> {
+    #[cfg(debug_assertions)]
+    if std::env::var_os("POGUE_TEST_READYING").is_some() {
+        return Some(arcade::ready::Progress { done: 2, of: 12, working: true, failed: Vec::new() });
     }
     None
 }

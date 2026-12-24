@@ -237,12 +237,16 @@ pub fn complete_prefix(rt: &Runtime, prefix: &Path) {
     }
     let marker = prefix.join(NO_WEB_MARKER);
     let web = rt.has_web() && marker.exists();
-    if web || (rt.has_32bit() && lacks_32bit(prefix)) {
+    let half = prefix.join(crate::runtime::HALF);
+    if web || half.exists() || (rt.has_32bit() && lacks_32bit(prefix)) {
         // Wine skips the update when this says the same release (another of its runners) made the last one
         let _ = std::fs::remove_file(prefix.join(".update-timestamp"));
-        let _ = rt.wine_cmd("wineboot", prefix).arg("-u").env("WINEDLLOVERRIDES", rt.setup_overrides()).env("WINEBOOT_HIDE_DIALOG", "1")
-            .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
+        let done = rt.wine_cmd("wineboot", prefix).arg("-u").env("WINEDLLOVERRIDES", rt.setup_overrides()).env("WINEBOOT_HIDE_DIALOG", "1")
+            .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|s| s.success());
         wineserver_wait(rt, prefix);
+        if done {
+            let _ = std::fs::remove_file(half);
+        }
         if web {
             let _ = std::fs::remove_file(marker);
         }
@@ -266,6 +270,8 @@ pub struct Setup {
     pub shortcut: bool,
     /// Its own prefix instead of the shared one (remembered for later).
     pub prefix: Option<PathBuf>,
+    /// A new app gets a prefix of its own, whatever Settings says.
+    pub own_prefix: bool,
     /// Download the public frameworks it needs that the store lacks.
     pub download: bool,
     /// Keep this version apart: its saves and settings in versions/<package>/<slot>/data.
@@ -345,7 +351,7 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, St
     let old = d.read_source(&name);
     let own_prefix = req.prefix.clone().or_else(|| old.as_ref().and_then(|s| s.prefix.clone())).or_else(|| {
         // a new app, not a kept version (which has a prefix of its own already)
-        let wanted = old.is_none() && d.prefix == paths::uwp_prefix() && crate::settings::Settings::load().own_prefixes;
+        let wanted = old.is_none() && d.prefix == paths::uwp_prefix() && (req.own_prefix || crate::settings::Settings::load().own_prefixes);
         wanted.then(|| paths::new_app_prefix(&name, &[]))
     });
     let prefix = own_prefix.clone().unwrap_or_else(|| d.prefix.clone());

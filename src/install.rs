@@ -422,19 +422,24 @@ pub fn prepare_home(home: &Path) -> Result<(), String> {
 /// Set up a package file or folder (uwp.rs; wine-pogue's setup-prefix.sh did this before pogue15).
 pub fn setup(ctx: &Ctx, rt: &Runtime, path: &Path, name: &str, slot: Option<String>, home: Option<PathBuf>, launcher: bool,
              frameworks: Option<PathBuf>) -> Result<String, String> {
-    ctx.step(t!("Setting up {file}", file = path.file_name().unwrap_or_default().to_string_lossy()));
-    if let Some(h) = &home {
-        prepare_home(h)?;
-    }
     let req = crate::uwp::Setup {
         path: path.to_path_buf(),
         frameworks: frameworks.into_iter().collect(),
         // a version's launcher would be named like the first one's
         shortcut: launcher && home.is_none(),
         download: true,
-        slot: slot.clone(),
+        slot,
         ..Default::default()
     };
+    set_up(ctx, rt, name, home, req)
+}
+
+pub fn set_up(ctx: &Ctx, rt: &Runtime, name: &str, home: Option<PathBuf>, req: crate::uwp::Setup) -> Result<String, String> {
+    let (path, slot) = (req.path.clone(), req.slot.clone());
+    ctx.step(t!("Setting up {file}", file = path.file_name().unwrap_or_default().to_string_lossy()));
+    if let Some(h) = &home {
+        prepare_home(h)?;
+    }
     let done = crate::uwp::setup(ctx, rt, &crate::uwp::Data::of(home.as_deref()), &req)?;
     let crate::uwp::SetUp::App(set_up) = done else {
         ctx.ui(UiEvent::RefreshApps { select: None });

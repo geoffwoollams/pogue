@@ -965,7 +965,7 @@ pub fn install(ctx: &Ctx, rt: &crate::runtime::Runtime, r: Received) -> Result<S
     }
     let set_up: Vec<String> = apps.iter().filter(|a| a.is_uwp()).map(|a| a.name.clone()).collect();
     let base = if r.choice.base.as_os_str().is_empty() { paths::games_dir() } else { r.choice.base.clone() };
-    let target = crate::bundle::Target { base, saves: r.choice.saves, saves_for };
+    let target = crate::bundle::Target { base, saves: r.choice.saves, saves_for, own_prefixes: false };
     let res = crate::bundle::import_from(ctx, rt, &r.manifest, &mut src, &games, r.choice.launcher, &set_up, &target);
     if res.is_ok() {
         let _ = std::fs::remove_dir_all(&r.dir);

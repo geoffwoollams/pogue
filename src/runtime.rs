@@ -638,15 +638,29 @@ fn prefixes(settings: &Settings, target: &Runtime) -> Vec<PathBuf> {
 /// Whether Wine would bring this prefix up to date at the next start in it: it notes the time of the wine.inf it was made with.
 pub fn is_behind(rt: &Runtime, prefix: &Path) -> bool {
     use std::os::unix::fs::MetadataExt;
+    if prefix.join(HALF).exists() {
+        return true;
+    }
     let Ok(inf) = std::fs::metadata(rt.root.join("share/wine/wine.inf")) else { return true };
     std::fs::read_to_string(prefix.join(".update-timestamp")).ok().and_then(|t| t.trim().parse::<i64>().ok()) != Some(inf.mtime())
 }
 
+/// In a prefix while it is brought up to date. Wine notes that it is done before it begins: when the power goes in the middle,
+/// this says that it isn't.
+pub const HALF: &str = ".pogue-updating";
+
 /// Bring a prefix up to date with this Wine, with the fixes Pogue makes before a start.
 pub fn update_prefix(rt: &Runtime, prefix: &Path) -> bool {
     let quiet = |c: &mut Command| c.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|s| s.success());
+    if prefix.join(HALF).exists() {
+        let _ = std::fs::remove_file(prefix.join(".update-timestamp"));
+    }
+    let _ = std::fs::write(prefix.join(HALF), "");
     let done = quiet(rt.wine_cmd("wineboot", prefix).arg("-u").env("WINEDLLOVERRIDES", rt.setup_overrides()).env("WINEBOOT_HIDE_DIALOG", "1"));
     quiet(rt.wine_cmd("wineserver", prefix).arg("-w"));
+    if done {
+        let _ = std::fs::remove_file(prefix.join(HALF));
+    }
     crate::uwp::complete_prefix(rt, prefix);
     done && !is_behind(rt, prefix)
 }

@@ -100,7 +100,7 @@ pub fn title(a: &App) -> String {
 }
 
 /// Every game that could be played in arcade mode.
-fn all() -> Vec<App> {
+pub(super) fn all() -> Vec<App> {
     crate::net::lobby::library().into_iter().filter(|a| !a.broken() && super::place_of(&a.id()) != Place::No).collect()
 }
 
@@ -260,6 +260,7 @@ pub fn install(file: &Path, busy: &dyn Fn() -> bool, stop: &dyn Fn() -> bool) ->
     if busy() || stop() || jobs::QUEUE_BUSY.load(Ordering::SeqCst) || !play::all_alive().is_empty() {
         return Got::Later;
     }
+    let Some(_work) = super::ready::work() else { return Got::Later };
     let mut m = match bundle::read(file) {
         Ok(m) => m,
         Err(e) => return Got::Failed(crate::i18n::to_english(&e)),
@@ -304,7 +305,7 @@ pub fn install(file: &Path, busy: &dyn Fn() -> bool, stop: &dyn Fn() -> bool) ->
     }
     let roots = Roots::read(&m, &place.0);
     let mut src = bundle::DirSource { root: place.0.clone() };
-    let target = bundle::Target { saves: bundle::SavesPolicy::Skip, ..Default::default() };
+    let target = bundle::Target { saves: bundle::SavesPolicy::Skip, own_prefixes: true, ..Default::default() };
     let r = bundle::import_from(&Ctx::quiet(), &rt, &m, &mut src, &new, false, &[], &target);
     drop(place);
     let came: Vec<App> = all().into_iter().filter(|a| !ids.contains(&a.id())).collect();
@@ -332,6 +333,7 @@ pub fn install(file: &Path, busy: &dyn Fn() -> bool, stop: &dyn Fn() -> bool) ->
             let _ = c.allow(id);
         }
     }
+    super::ready::again(false);
     here.append(&mut got);
     Got::Games(here)
 }

@@ -30,6 +30,8 @@ use std::io::{Read, Write};
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Component, Path, PathBuf};
 
+pub(crate) mod clean;
+
 pub const EXTENSION: &str = "pogue";
 const MANIFEST: &str = "pogue.json";
 const FORMAT: u32 = 1;
@@ -152,6 +154,34 @@ pub fn can_bundle(a: &App) -> bool {
 /// Can it be saved as a .pogue file? Those, and consoles' games that are on a disc or in a file.
 pub fn can_export(a: &App) -> bool {
     can_bundle(a) || !a.broken() && console_game(a).is_some_and(|(c, k)| can_travel(c, &k).is_ok())
+}
+
+/// How a game goes to arcade mode's stations: whether with all that its installer did (None: that isn't a question for it),
+/// and why it can't. None for a game that is another launcher's.
+pub fn for_stations(a: &App) -> Option<(Option<bool>, Option<String>)> {
+    if let Some((c, k)) = console_game(a) {
+        return Some((None, can_travel(c, &k).err()));
+    }
+    if !can_bundle(a) {
+        return None;
+    }
+    match a.id().strip_prefix("win:").and_then(wingames::load) {
+        Some(g) if g.os.is_some() => Some((None, Some(t!("{title} is a whole Windows installation, which a bundle can't carry yet.", title = g.title)))),
+        Some(g) => Some((Some(own_prefix(&g)), None)),
+        None => Some((Some(true), None)),
+    }
+}
+
+/// Bytes a game takes, about.
+pub fn size(a: &App) -> u64 {
+    let of = |p: &Path| if p.is_dir() { crate::sizes::folder_size(p) } else { p.metadata().map_or(0, |m| m.len()) };
+    if let Some((_, k)) = console_game(a) {
+        return if k.path.is_dir() { of(&k.path) } else { game_files(&k).iter().map(|(p, _)| of(p)).sum() };
+    }
+    match a.id().strip_prefix("win:").and_then(wingames::load) {
+        Some(g) => of(&if own_prefix(&g) { g.prefix.clone() } else { game_root(&g) }),
+        None => of(&a.app_dir),
+    }
 }
 
 /// A console's game, and what is known of it.
@@ -277,11 +307,15 @@ pub(crate) struct Options {
     pub prefixes: bool,
     /// Only the saves: the games are on the other side already.
     pub saves_only: bool,
+    /// Nothing of the person whose Pogue it comes from goes along (clean.rs): for the stations of an owner.
+    pub clean: bool,
 }
 
 impl Options {
     /// A .pogue bundle: the Store apps' saves, the Windows games' folders.
-    pub const BUNDLE: Options = Options { saves: true, prefixes: false, saves_only: false };
+    pub const BUNDLE: Options = Options { saves: true, prefixes: false, saves_only: false, clean: false };
+    /// What the owner's desk gives arcade mode's stations.
+    pub const STATIONS: Options = Options { saves: false, prefixes: true, saves_only: false, clean: true };
 }
 
 impl Plan {
@@ -300,6 +334,10 @@ impl Plan {
         let size = std::fs::metadata(p).map(|m| m.len()).unwrap_or(0);
         self.entries.push((Entry::File(p.to_path_buf()), into));
         size
+    }
+
+    fn add_prefix_clean(&mut self, g: &WinGame, into: &str, leave: &[PathBuf], who: &clean::Who) -> u64 {
+        clean::add_prefix(self, &g.prefix, into, &[g.install_dir()], leave, who)
     }
 
     /// A whole prefix: everything but dosdevices (Wine makes it again) and temporary files; links to files followed,
@@ -406,14 +444,28 @@ pub(crate) fn plan(rt: &Runtime, apps: &[App], opts: Options) -> Result<Plan, St
                 None => {
                     let i = roots.len();
                     let fdir = format!("folders/{i}/");
-                    let mut f = if whole {
-                        let leave: Vec<PathBuf> = found.iter().map(|s| s.path.clone()).collect();
+                    let leave: Vec<PathBuf> = found.iter().map(|s| s.path.clone()).collect();
+                    let user = crate::saves::user_dir(&g.prefix).and_then(|u| u.file_name().map(|n| n.to_string_lossy().to_string()));
+                    let mut f = if whole && opts.clean {
+                        let who = clean::Who::of(user.as_deref().unwrap_or_default());
+                        let size = plan.add_prefix_clean(&g, &fdir, &leave, &who);
+                        Folder { dir: fdir, size, prefix: true, user: Some(clean::USER.into()), home: Some(clean::HOME.into()), ..Default::default() }
+                    } else if whole {
                         let size = plan.add_prefix(&root, &fdir, &leave);
-                        let user = crate::saves::user_dir(&root).and_then(|u| u.file_name().map(|n| n.to_string_lossy().to_string()));
                         Folder { dir: fdir, size, prefix: true, user, home: Some(paths::home().to_string_lossy().to_string()), ..Default::default() }
                     } else {
-                        let size = plan.add_dir(&root, &fdir);
-                        let drive_c = root.strip_prefix(g.prefix.join("drive_c")).ok().map(|r| r.to_string_lossy().to_string());
+                        let from = plan.entries.len();
+                        let mut size = plan.add_dir(&root, &fdir);
+                        if opts.clean {
+                            // (saves in the game's own folder too)
+                            let real = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+                            let leave: Vec<PathBuf> = leave.iter().map(|p| real(p)).collect();
+                            plan.entries.retain(|(e, _)| !matches!(e, Entry::File(p) if leave.iter().any(|l| p.starts_with(l))));
+                            clean::files(&mut plan, from, &clean::Who::of(user.as_deref().unwrap_or_default()));
+                            size = plan.entries[from..].iter().map(|(e, _)| e.size()).sum();
+                        }
+                        let theirs = |r: &Path| user.as_ref().filter(|_| opts.clean).and_then(|u| r.strip_prefix(Path::new("users").join(u)).ok().map(|r| Path::new("users").join(clean::USER).join(r)));
+                        let drive_c = root.strip_prefix(g.prefix.join("drive_c")).ok().map(|r| theirs(r).unwrap_or_else(|| r.to_path_buf()).to_string_lossy().to_string());
                         Folder { dir: fdir, size, drive_c, ..Default::default() }
                     };
                     f.name = root.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| util::slug(&g.title));
@@ -422,7 +474,14 @@ pub(crate) fn plan(rt: &Runtime, apps: &[App], opts: Options) -> Result<Plan, St
                     i
                 }
             };
-            let json = serde_json::to_vec_pretty(&portable(&g, &root)).map_err(|e| e.to_string())?;
+            let mut settings = portable(&g, &root);
+            if opts.clean {
+                let user = crate::saves::user_dir(&g.prefix);
+                let theirs = |p: &Path| user.as_ref().and_then(|u| root.join(p).strip_prefix(u).ok().map(|r| Path::new("drive_c/users").join(clean::USER).join(r)));
+                settings.exe = theirs(&settings.exe).filter(|_| whole).unwrap_or(settings.exe);
+                settings.workdir = settings.workdir.map(|w| theirs(&w).filter(|_| whole).unwrap_or(w));
+            }
+            let json = serde_json::to_vec_pretty(&settings).map_err(|e| e.to_string())?;
             plan.entries.push((Entry::Bytes(json), format!("{dir}game.json")));
             let mut size = saves_size;
             for (file, name) in [(g.icon(), "icon.png"), (g.cover(), "cover.png"), (g.wide(), "wide.png")] {
@@ -471,9 +530,9 @@ pub(crate) fn add_part(plan: &mut Plan, dir: &Path, into: &str, kind: &str, vers
 }
 
 /// Pack the games into a .pogue bundle at `dest`. Pictures and the like are stored as they are; the rest compressed.
-pub fn export(ctx: &Ctx, rt: &Runtime, apps: &[App], dest: &Path) -> Result<String, String> {
+pub(crate) fn export(ctx: &Ctx, rt: &Runtime, apps: &[App], dest: &Path, options: Options) -> Result<String, String> {
     ctx.step(t!("Gathering the games' files"));
-    let plan = plan(rt, apps, Options::BUNDLE)?;
+    let plan = plan(rt, apps, options)?;
     let total: u64 = plan.entries.iter().map(|(e, _)| match e {
         Entry::File(p) => std::fs::metadata(p).map(|m| m.len()).unwrap_or(0),
         Entry::Bytes(b) => b.len() as u64,
@@ -549,7 +608,7 @@ pub(crate) fn plan_to_give(rt: &Runtime, a: &App) -> Result<Plan, String> {
         plan_console(&mut plan, a, c, &k)?;
         plan
     } else if can_bundle(a) {
-        let mut plan = plan(rt, std::slice::from_ref(a), Options { saves: false, prefixes: false, saves_only: false })?;
+        let mut plan = plan(rt, std::slice::from_ref(a), Options { saves: false, prefixes: false, saves_only: false, clean: false })?;
         // (saves kept in the game's own folder)
         if let Some(g) = a.id().strip_prefix("win:").and_then(wingames::load) {
             let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
@@ -915,11 +974,13 @@ pub(crate) struct Target {
     pub saves: SavesPolicy,
     /// Games only their saves came for: the bundle's id -> the game here (its library id).
     pub saves_for: BTreeMap<String, String>,
+    /// Each game in a prefix of its own, whatever Settings says.
+    pub own_prefixes: bool,
 }
 
 impl Default for Target {
     fn default() -> Self {
-        Target { base: paths::games_dir(), saves: SavesPolicy::Replace, saves_for: BTreeMap::new() }
+        Target { base: paths::games_dir(), saves: SavesPolicy::Replace, saves_for: BTreeMap::new(), own_prefixes: false }
     }
 }
 
@@ -1026,6 +1087,16 @@ fn this_user_dir(prefix: &Path) -> PathBuf {
     prefix.join("drive_c/users").join(me)
 }
 
+/// A place on drive C: from another computer; in a user's folder there, it is in this computer's user's here.
+fn for_this_user(place: &Path) -> PathBuf {
+    let parts: Vec<_> = place.iter().collect();
+    match parts.as_slice() {
+        [users, user, rest @ ..] if users.eq_ignore_ascii_case("users") && !user.eq_ignore_ascii_case("public") && !rest.is_empty() =>
+            Path::new("users").join(this_user_dir(Path::new("")).file_name().unwrap_or_default()).join(rest.iter().collect::<PathBuf>()),
+        _ => place.to_path_buf(),
+    }
+}
+
 /// A Windows game's saves folders put into its prefix's user folder.
 fn put_win_saves(ctx: &Ctx, src: &mut dyn Source, item: &Item, prefix: &Path, policy: SavesPolicy, done: &mut u64, total: u64)
                  -> Result<(), String> {
@@ -1103,7 +1174,7 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
         put_part(ctx, src, p, &paths::uwp_data().join("dosbox-x"), &mut done, total)?;
     }
     // a folder several games share is unpacked once
-    let own_prefixes = crate::settings::Settings::load().own_prefixes;
+    let own_prefixes = target.own_prefixes || crate::settings::Settings::load().own_prefixes;
     let mut own_of = std::collections::HashMap::new();
     let mut unpacked: BTreeMap<usize, PathBuf> = BTreeMap::new();
     let mut added = Vec::new();
@@ -1139,7 +1210,8 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
             let version = item.version.clone().unwrap_or_else(|| "0".into());
             let pkg = free_folder(target.base.join(util::slug(title)).join(format!("{name}_{version}")));
             src.unpack(ctx, &format!("{}package/", item.dir), &pkg, Put::All, &mut done, total)?;
-            crate::install::setup(ctx, rt, &pkg, &name, None, None, launcher, None)?;
+            let how = crate::uwp::Setup { path: pkg, shortcut: launcher, own_prefix: own_prefixes, download: true, ..Default::default() };
+            crate::install::set_up(ctx, rt, &name, None, how)?;
             // its options, saves and what the list put in, as they were
             let app = apps_here().into_iter().find(|a| a.name == name && a.slot.is_none() && a.error.is_none());
             if let Some(app) = app {
@@ -1191,7 +1263,7 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
                     free_folder(target.base.join(&name))
                 } else {
                     let want = match folder.drive_c.as_deref().and_then(safe_relative) {
-                        Some(rel) => shared.join("drive_c").join(rel),
+                        Some(rel) => shared.join("drive_c").join(for_this_user(&rel)),
                         None => target.base.join(&name),
                     };
                     let root = free_folder(want);
@@ -1212,8 +1284,12 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
         let prefix = if folder.prefix { root.clone() } else { shared };
         g.id = wingames::new_id(title);
         g.title = title.clone();
-        g.exe = root.join(&g.exe);
-        g.workdir = g.workdir.take().map(|w| root.join(w));
+        let here = |p: PathBuf| match p.strip_prefix("drive_c") {
+            Ok(place) if folder.prefix => root.join("drive_c").join(for_this_user(place)),
+            _ => root.join(p),
+        };
+        g.exe = here(g.exe);
+        g.workdir = g.workdir.take().map(here);
         g.cd_image = g.cd_image.split(';').map(str::trim).filter(|s| !s.is_empty())
             .map(|c| root.join(c).to_string_lossy().to_string()).collect::<Vec<_>>().join(";");
         g.prefix = prefix.clone();

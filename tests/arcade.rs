@@ -714,6 +714,9 @@ fn kept(session: &Path, name: &str) -> Vec<PathBuf> {
 
 /// In place of Wine: the program is a script, and it is told apart from Wine's own.
 const WINE: &str = r#"#!/bin/bash
+[ "$(basename "$0") $1" = "wineboot -u" ] && {
+  echo "$WINEPREFIX" >> "$HOME/updates"; while [ -e "$HOME/slow" ]; do sleep 0.05; done
+  [ -e "$WINEPREFIX/broken" ] && exit 1; stat -c %Y "$(dirname "$0")/../share/wine/wine.inf" > "$WINEPREFIX/.update-timestamp"; }
 case "$(basename "$0")" in wineserver|wineboot) echo "$* $WINEPREFIX $(cat "$WINEPREFIX/user.reg")" >> "$HOME/wine-log"; exit 0 ;; esac
 [ "$1" = cmd ] && shift 2
 exec bash "$@"
@@ -768,6 +771,7 @@ fn every_game_starts_clean() {
     let h = Home::new("clean");
     let games = h.windows();
     let mut s = h.station();
+    wait("they are made ready", || s.order("ready").contains(r#""done":2,"failed":[],"of":2,"working":false"#));
     let own = |h: &Home| all_in(&h.0, &[h.data("arcade"), h.0.join(".config/pogue/arcade"), h.data("logs"), h.0.join("told"), h.0.join(".cache")]);
     let before = own(&h);
     let number = |f: &Path| std::fs::read_to_string(f).ok().and_then(|n| n.trim().parse::<u64>().ok()).unwrap_or(0);
@@ -821,6 +825,55 @@ fn every_game_starts_clean() {
     assert!(shown.contains(r#"["win:kites","kites","windows",0,false]"#) && shown.contains(r#""nds",0,true]"#), "{shown}");
 }
 
+/// After a new Wine, prefixes are brought up to date while nobody has a session, and a game never starts from one half done.
+#[test]
+fn games_are_made_ready_before_a_visitor_comes() {
+    let h = Home::new("ready");
+    h.windows();
+    let updates = |h: &Home| std::fs::read_to_string(h.0.join("updates")).unwrap_or_default().lines().map(|l| l.rsplit('/').next().unwrap().to_string()).collect::<Vec<_>>();
+    let all = r#""done":2,"failed":[],"of":2,"working":false"#;
+    let (kites, half) = (h.data("prefixes/apps/kites"), ".pogue-updating");
+    std::fs::write(h.0.join("slow"), "").unwrap();
+    let mut s = h.station();
+    wait("the first begins", || updates(&h) == ["kites"]);
+    assert!(s.order("ready").contains(r#""done":0,"failed":[],"of":2,"working":true"#));
+    // somebody comes: the one at hand is finished, their game waits for it, and the other one waits for the next quiet moment
+    s.order("new 600");
+    let mut game = h.play_it("win:kites");
+    std::thread::sleep(Duration::from_secs(1));
+    assert!(kept(&h.session().unwrap(), "count").is_empty() && kites.join(half).exists());
+    std::fs::remove_file(h.0.join("slow")).unwrap();
+    wait("the game", || !kept(&h.session().unwrap(), "count").is_empty());
+    std::thread::sleep(Duration::from_secs(2));
+    assert_eq!(updates(&h), ["kites"]);
+    assert!(!kites.join(half).exists());
+    s.order("end");
+    game.wait().unwrap();
+    wait("the other one", || s.order("ready").contains(all));
+    assert_eq!(updates(&h), ["kites", "default"]);
+    // a new Wine, and the power goes in the middle
+    let inf = std::fs::File::options().write(true).open(h.data("runners/wine-pogue/share/wine/wine.inf")).unwrap();
+    inf.set_modified(std::time::SystemTime::now() - Duration::from_secs(5000)).unwrap();
+    std::fs::write(h.0.join("slow"), "").unwrap();
+    s.order("get-ready");
+    wait("it begins", || updates(&h).len() == 3);
+    drop(s);
+    // (Wine notes that it is done before it is)
+    std::fs::copy(h.data("prefixes/default/.update-timestamp"), kites.join(".update-timestamp")).unwrap();
+    std::fs::remove_file(h.0.join("slow")).unwrap();
+    let mut s = h.station();
+    wait("both again", || s.order("ready").contains(all));
+    assert_eq!(updates(&h)[3..], ["kites", "default"]);
+    // one that can't be done doesn't stop the other, and is told of by its name after a second try
+    std::fs::write(kites.join("broken"), "").unwrap();
+    inf.set_modified(std::time::SystemTime::now() - Duration::from_secs(9000)).unwrap();
+    s.order("get-ready");
+    wait("one fails", || s.order("ready").contains(r#""failed":["kites"]"#));
+    assert!(s.order("ready").contains(r#""working":false"#));
+    let tried = updates(&h)[5..].iter().filter(|u| *u == "kites").count();
+    assert!(tried >= 2 && updates(&h)[5..].contains(&"default".to_string()), "{:?}", updates(&h));
+}
+
 /// The same with a real runner's Wine, POGUE_TEST_RUNNER being its folder: the registry too, and how long a start takes.
 #[test]
 #[ignore]
@@ -852,7 +905,8 @@ fn wine_starts_clean() {
         began.elapsed()
     };
     let own = || all_in(&prefix, &[]);
-    let mut s = h.station();
+    let mut s = h.station_of({ let mut c = h.pogue(&["--test-arcade", "2468"]); c.env("DISPLAY", std::env::var("DISPLAY").unwrap()); c });
+    wait("it is ready", || s.order("ready").contains(r#""done":1,"failed":[],"of":1,"working":false"#));
     let before = own();
     let mut took = Vec::new();
     for _ in 0..2 {
@@ -875,6 +929,110 @@ fn wine_starts_clean() {
     assert!(h.pogue(&["--arcade-reset"]).status().unwrap().success());
     let without = [play(), play()];
     eprintln!("a start and an end with a layer: {took:?}; without: {without:?}");
+}
+
+/// With a real Wine: a game whose installer wrote elsewhere too goes to a station whole, with nothing of the owner, and starts there.
+#[test]
+#[ignore]
+fn a_whole_game_goes_to_a_station() {
+    let runner = PathBuf::from(std::env::var_os("POGUE_TEST_RUNNER").expect("POGUE_TEST_RUNNER"));
+    let display = std::env::var("DISPLAY").unwrap();
+    let (desk, to) = (Home::new("whole-kirihau"), Home::new("whole-to"));
+    let as_user = |h: &Home, user: &str, args: &[&str]| { let mut c = h.pogue(args); c.env("USER", user).env("DISPLAY", &display); c };
+    for h in [&desk, &to] {
+        std::fs::create_dir_all(h.data("runners")).unwrap();
+        std::os::unix::fs::symlink(&runner, h.data("runners/wine-pogue")).unwrap();
+    }
+    let prefix = desk.data("prefixes/apps/kites");
+    let exe = prefix.join("drive_c/Kites/kites.bat");
+    std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
+    let wine = |p: &str, args: &[&str]| {
+        let c = as_user(&desk, "kirihau", &[]);
+        let mut n = Command::new(runner.join("bin").join(p));
+        n.env_clear().envs(c.get_envs().filter_map(|(k, v)| Some((k, v?)))).env("WINEPREFIX", &prefix).env("WINEDEBUG", "-all");
+        assert!(n.args(args).stdout(Stdio::null()).status().unwrap().success(), "{p} {args:?}");
+    };
+    wine("wineboot", &["-i"]);
+    // what an installer does, and then a person
+    wine("wine", &["reg", "add", r"HKLM\Software\Studio\Kites", "/v", "Key", "/d", "1234", "/f"]);
+    wine("wine", &["reg", "add", r"HKCU\Software\Studio\Kites", "/v", "Path", "/d", r"C:\Kites", "/f"]);
+    wine("wine", &["reg", "add", r"HKCU\Software\Studio\Kites", "/v", "Player", "/d", "kirihau", "/f"]);
+    wine("wine", &["reg", "add", r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\RecentDocs", "/v", "a", "/d", "a private letter", "/f"]);
+    wine("wineserver", &["-w"]);
+    let c = prefix.join("drive_c");
+    std::fs::write(c.join("windows/system32/studio.dll"), "a DLL of the game's").unwrap();
+    std::fs::write(c.join("Kites/kites.ini"), "docs=C:\\users\\kirihau\\Documents\n").unwrap();
+    std::fs::write(c.join("Kites/unins000.dat"), "installed by kirihau").unwrap();
+    for f in ["AppData/Roaming/Kites/save.dat", "Documents/letter.txt", "AppData/Roaming/Launcher/sign-in.json"] {
+        let f = c.join("users/kirihau").join(f);
+        std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+        std::fs::write(f, "from kirihau").unwrap();
+    }
+    std::fs::write(&exe, "@echo off\r\ncd /d C:\\Kites\r\n(reg query HKLM\\Software\\Studio\\Kites /v Key && reg query HKCU\\Software\\Studio\\Kites /v Path && \
+                          if exist C:\\windows\\system32\\studio.dll echo it is all there) > found.txt 2>&1\r\n").unwrap();
+    std::fs::create_dir_all(desk.data("windows")).unwrap();
+    for (id, prefix) in [("kites", prefix.clone()), ("boats", desk.data("prefixes/default"))] {
+        let exe = if id == "kites" { exe.clone() } else { prefix.join("drive_c/Boats/boats.bat") };
+        std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
+        std::fs::OpenOptions::new().create(true).append(true).open(&exe).unwrap();
+        let game = serde_json::json!({ "id": id, "title": id, "exe": exe, "prefix": prefix, "kind": "Windows", "runner": "WinePogue" });
+        std::fs::write(desk.data(&format!("windows/{id}.json")), game.to_string()).unwrap();
+    }
+    let list = as_user(&desk, "kirihau", &["--games-for-stations"]).stdout(Stdio::piped()).output().unwrap();
+    let list: serde_json::Value = serde_json::from_slice(&list.stdout).unwrap();
+    let whole = |id: &str| list.as_array().unwrap().iter().find(|g| g["id"] == id).map(|g| g["whole"].clone()).unwrap();
+    assert_eq!((whole("win:kites"), whole("win:boats"), whole("nds:id-1")), (true.into(), false.into(), serde_json::Value::Null), "{list}");
+    let bundle = desk.0.join("kites.pogue");
+    let o = as_user(&desk, "kirihau", &["--bundle", "--for-stations", bundle.to_str().unwrap(), "win:kites"]).stdout(Stdio::piped()).stderr(Stdio::piped()).output().unwrap();
+    assert!(o.status.success() && String::from_utf8_lossy(&o.stdout).contains("progress 1.00"), "{o:?}");
+    // nothing of the owner's in it, whatever it is written with
+    let mut z = zip::ZipArchive::new(std::fs::File::open(&bundle).unwrap()).unwrap();
+    let mut size = 0;
+    for i in 0..z.len() {
+        let mut f = z.by_index(i).unwrap();
+        let mut b = Vec::new();
+        std::io::Read::read_to_end(&mut f, &mut b).unwrap();
+        size += b.len();
+        let plain = String::from_utf8_lossy(&b.iter().filter(|b| **b != 0).copied().collect::<Vec<_>>()).to_lowercase();
+        assert!(!plain.contains("kirihau") && !plain.contains("a private letter") && !f.name().contains("kirihau"), "{}: {:?}", f.name(), plain.lines().find(|l| l.contains("kirihau")));
+        assert!(!["save.dat", "letter.txt", "sign-in.json", "unins000.dat"].iter().any(|n| f.name().ends_with(n)), "{}", f.name());
+    }
+    eprintln!("the copy: {} MB in {} files", size >> 20, z.len());
+    // at the station
+    let mut s = to.station_of(as_user(&to, "tama", &["--test-arcade", "2468"]));
+    let got = s.order(&format!("install {}", bundle.display()));
+    assert_eq!(got, r#"Games(["win:kites"])"#);
+    let long = |what: &str, done: &mut dyn FnMut() -> bool| {
+        let until = Instant::now() + Duration::from_secs(150);
+        while !done() { assert!(Instant::now() < until, "waited in vain: {what}"); std::thread::sleep(Duration::from_millis(100)); }
+    };
+    let began = Instant::now();
+    long("it is ready", &mut || s.order("ready").contains(r#""done":1,"failed":[],"of":1,"working":false"#));
+    eprintln!("made ready in {:?}", began.elapsed());
+    let g: serde_json::Value = serde_json::from_slice(&std::fs::read(to.data("windows/kites.json")).unwrap()).unwrap();
+    let there = PathBuf::from(g["prefix"].as_str().unwrap());
+    let (was, is) = (names(&prefix.join("drive_c/windows")), names(&there.join("drive_c/windows")));
+    let lost: Vec<_> = was.difference(&is).filter(|f| !f.contains(".tmp") && !f.starts_with("temp") && !f.contains("/spool/")).take(20).collect();
+    assert!(lost.is_empty(), "{lost:?}");
+    assert!(there.join("drive_c/users/tama").is_dir());
+    for _ in 0..2 {
+        s.order("new 600");
+        wait("a session", || s.order("status").contains(r#""locked":false"#));
+        let mut took = Vec::new();
+        for _ in 0..2 {
+            let began = Instant::now();
+            assert!(as_user(&to, "tama", &["--run", "win:kites", "--from-gui"]).status().unwrap().success());
+            took.push(began.elapsed());
+        }
+        let found = std::fs::read_to_string(&kept(&to.session().unwrap(), "found.txt")[0]).unwrap();
+        assert!(found.contains("it is all there"), "{found}");
+        eprintln!("the first start and the second: {took:?}");
+    }
+}
+
+/// The files in a folder, by their paths there in small letters.
+fn names(d: &Path) -> std::collections::BTreeSet<String> {
+    all_in(d, &[]).into_keys().map(|f| f.strip_prefix(d).unwrap().to_string_lossy().to_lowercase()).collect()
 }
 
 #[test]

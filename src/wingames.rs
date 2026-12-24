@@ -620,7 +620,7 @@ pub fn install_d3d(ctx: Option<&Ctx>, rt: &Runtime, prefix: &Path) -> Result<(),
 }
 
 /// Is this one of Wine's own placeholder DLLs (which a native one replaces), rather than a real one?
-fn is_wine_builtin(dll: &Path) -> bool {
+pub(crate) fn is_wine_builtin(dll: &Path) -> bool {
     use std::io::Read;
     let mut head = [0u8; 0x80];
     let n = std::fs::File::open(dll).and_then(|mut f| f.read(&mut head)).unwrap_or(0);

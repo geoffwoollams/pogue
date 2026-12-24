@@ -120,6 +120,11 @@ Usage:
                                a Store app's package name, win:<id> for a Windows, Windows 3.x or DOS game, or
                                psx:<id> and the like for a console's
                                (pogue --known-games lists them)
+  pogue --bundle --for-stations FILE.pogue GAME...
+                               the same for the computers of Pogue Manager: a game with a prefix of its own goes with
+                               the whole of it, and nothing of yours does (saves, names, sign-ins, folders). With
+                               lines like: progress 0.42
+  pogue --games-for-stations   print the games here that can go there, as JSON
   pogue --quit                 close Pogue, also when it waits for invites without its window (games go on)
   pogue --arcade-setup FILE [--name NAME] [--desk CHECK]
                                set this computer up for arcade mode with a setup file of Pogue Manager: Pogue is
@@ -222,6 +227,10 @@ fn main() {
                         std::process::exit(1);
                     }
                 }
+                return;
+            }
+            "--games-for-stations" => {
+                println!("{}", games_for_stations());
                 return;
             }
             "--known-games" => {
@@ -700,12 +709,14 @@ fn main() {
                 std::process::exit(export_appx_cli(id, &PathBuf::from(file), flags.is_empty()));
             }
             "--bundle" => {
-                let rest: Vec<String> = args.by_ref().collect();
+                let mut rest: Vec<String> = args.by_ref().collect();
+                let stations = rest.first().is_some_and(|a| a == "--for-stations");
+                rest.drain(..stations as usize);
                 let Some((file, ids)) = rest.split_first().filter(|(_, ids)| !ids.is_empty()) else {
-                    eprintln!("usage: pogue --bundle FILE.pogue GAME...");
+                    eprintln!("usage: pogue --bundle [--for-stations] FILE.pogue GAME...");
                     std::process::exit(2);
                 };
-                std::process::exit(bundle_cli(&PathBuf::from(file), ids));
+                std::process::exit(bundle_cli(&PathBuf::from(file), ids, stations));
             }
             "--install" => files.extend(args.next().map(PathBuf::from)),
             s if s.starts_with("file://") => files.push(PathBuf::from(assoc::open_target(s))),
@@ -856,7 +867,18 @@ fn export_appx_cli(id: &str, dest: &std::path::Path, frameworks: bool) -> i32 {
     job_in_terminal(jobs)
 }
 
-fn bundle_cli(dest: &std::path::Path, ids: &[String]) -> i32 {
+/// The games here, for the owner of arcade mode's stations to choose from: whether each can go there, and whether all of it does.
+fn games_for_stations() -> String {
+    let all: Vec<serde_json::Value> = net::lobby::library().iter().filter(|a| !a.broken()).filter_map(|a| {
+        let (whole, why) = bundle::for_stations(a)?;
+        let cover = [&a.square_image, &a.wide_image, &a.icon].into_iter().flatten().find(|f| f.is_file());
+        Some(serde_json::json!({ "id": a.id(), "title": arcade::contents::title(a), "kind": arcade::contents::kind(a), "size": bundle::size(a),
+                                 "cover": cover, "whole": whole, "why": why }))
+    }).collect();
+    serde_json::to_string_pretty(&all).unwrap_or_default()
+}
+
+fn bundle_cli(dest: &std::path::Path, ids: &[String], stations: bool) -> i32 {
     let rt = runtime::Runtime::current(&settings::Settings::load());
     let installed = if rt.installed() { apps::load(&rt).unwrap_or_default() } else { Vec::new() };
     let mut picked = Vec::new();
@@ -874,9 +896,10 @@ fn bundle_cli(dest: &std::path::Path, ids: &[String]) -> i32 {
         }
     }
     let dest = if dest.extension().is_some_and(|e| e == bundle::EXTENSION) { dest.to_path_buf() } else { dest.with_extension(bundle::EXTENSION) };
+    let options = if stations { bundle::Options::STATIONS } else { bundle::Options::BUNDLE };
     let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
-    jobs.queue("Saving the bundle", move |ctx| bundle::export(ctx, &rt, &picked, &dest)); // not translated: a job run in the terminal (CLI), its title never shown
-    job_in_terminal(jobs)
+    jobs.queue("Saving the bundle", move |ctx| bundle::export(ctx, &rt, &picked, &dest, options)); // not translated: a job run in the terminal (CLI), its title never shown
+    watch_job(jobs, stations)
 }
 
 /// The console a test's option is for: `--test-xbox-add`, `--test-ps2-setup` ...
@@ -885,8 +908,14 @@ fn test_console(option: &str, what: &str) -> Option<consoles::Console> {
 }
 
 /// Wait for the one job queued, printing its output.
-fn job_in_terminal(mut jobs: jobs::Jobs) -> i32 {
+fn job_in_terminal(jobs: jobs::Jobs) -> i32 {
+    watch_job(jobs, false)
+}
+
+/// `progress`: how far it is, too, for a program that waits for it.
+fn watch_job(mut jobs: jobs::Jobs, progress: bool) -> i32 {
     let mut shown = 0;
+    let mut far = 0;
     loop {
         let (_, finished) = jobs.poll();
         if let Some(j) = jobs.list.first() {
@@ -894,13 +923,24 @@ fn job_in_terminal(mut jobs: jobs::Jobs) -> i32 {
                 println!("{l}");
             }
             shown = j.lines.len();
+            let now = (j.progress.unwrap_or(0.0) * 100.0) as i32;
+            if progress && now > far {
+                far = now;
+                println!("progress {:.2}", now as f32 / 100.0);
+            }
         }
         if let Some((_, r)) = finished.into_iter().next() {
             for w in jobs.list.first().map(|j| j.warnings.as_slice()).unwrap_or_default() {
                 eprintln!("{w}");
             }
             return match r {
-                Ok(m) => { println!("{m}"); 0 }
+                Ok(m) => {
+                    if progress {
+                        println!("progress 1.00");
+                    }
+                    println!("{m}");
+                    0
+                }
                 Err(e) => { eprintln!("error: {e}"); 1 }
             };
         }
