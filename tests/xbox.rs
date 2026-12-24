@@ -230,11 +230,14 @@ fn several_players_at_one_computer() {
     let r = record("4d530003");
     assert!(r.contains("\"last_stopped\": true") && r.contains("\"sessions\": 1"), "{r}");
 
-    // one that crashes leaves the other alone, and the game didn't fail
+    // one that crashes leaves the other alone, and the game didn't fail. The others have a name of their own where the runner can
+    assert!(!calls("-2").contains("player_name"));
+    std::fs::write(main.join("settings"), r#"[{"name":"player_name"},{"name":"--only-players"}]"#).unwrap();
     let mut game = start("000000e0").spawn().unwrap();
     h.wait("the first to start", || running("").exists());
     std::thread::sleep(Duration::from_millis(500));
     assert!(running("").exists() && game.try_wait().unwrap().is_none());
+    assert!(calls("-2").contains("--set player_name=Player 2") && !calls("").contains("player_name"), "{}", calls("-2"));
     let pid = text(&run(Command::new("pgrep").args(["-f", &format!("{} launch.*Second", h.data("xbox/runtime/xbox-pogue").display())])));
     run(Command::new("kill").args(pid.split_whitespace()));
     assert!(game.wait().unwrap().success());

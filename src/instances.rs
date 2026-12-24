@@ -570,6 +570,7 @@ pub fn run(c: Console, key: &str, id: &str, k: &Known, o: &Options, more: &[OsSt
             return session.failed(1, e, None);
         }
     }
+    let named = knows(c, "player_name");
     let mut instances = Vec::new();
     let mut logs = Vec::new();
     for (i, device) in who.iter().enumerate() {
@@ -588,6 +589,10 @@ pub fn run(c: Console, key: &str, id: &str, k: &Known, o: &Options, more: &[OsSt
         let mut cmd = c.command();
         cmd.env(c.runner().data_var(), &data).env_remove(SEVERAL_VAR);
         cmd.args(launch_args(c, &k, &for_part(c, o, parts.get(i).copied().flatten(), strong), &players, true)).args(more).arg(ONLY_PLAYERS);
+        if named && i > 0 {
+            // what the others see them as in the game. Never translated: a console's names have no accents
+            cmd.args(["--set", &format!("player_name=Player {}", i + 1)]);
+        }
         for (name, value) in overlay_env(&k) {
             match name {
                 "POGUE_OVERLAY_GAMERTAG" if i > 0 => cmd.env(name, t!("Player {n}", n = i + 1)),
