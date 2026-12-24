@@ -1027,11 +1027,20 @@ pub fn launch_args(c: Console, k: &Known, o: &Options, players: &Players, fullsc
     a
 }
 
+/// The player's name, as Windows games see it.
+pub fn gamertag() -> String {
+    named(&crate::settings::Settings::load())
+}
+
+fn named(s: &crate::settings::Settings) -> String {
+    Some(util::clean_gamertag(&s.gamertag)).filter(|n| !n.is_empty()).unwrap_or_else(util::default_gamertag)
+}
+
 /// The runner's title bar and menu (pogue-overlay), as Pogue is set up: the game's picture, the player's name and
 /// picture, and the language. A variable that is set already wins.
 pub fn overlay_env(k: &Known) -> Vec<(&'static str, String)> {
     let s = crate::settings::Settings::load();
-    let name = Some(util::clean_gamertag(&s.gamertag)).filter(|n| !n.is_empty()).unwrap_or_else(util::default_gamertag);
+    let name = named(&s);
     let mut vars = vec![("POGUE_OVERLAY_LANGUAGE", crate::i18n::current().code.to_string()), ("POGUE_OVERLAY_GAMERTAG", name)];
     let file = |p: Option<PathBuf>| p.filter(|p| p.is_file()).map(|p| p.to_string_lossy().to_string());
     vars.extend(file(k.icon.clone()).map(|i| ("POGUE_OVERLAY_ICON", i)));
@@ -1082,7 +1091,11 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
     let (log, file) = play::new_log(&g.id);
     let mut cmd = c.command();
     let fullscreen = std::env::var(play::FULLSCREEN_VAR).as_deref() == Ok("1");
-    cmd.args(launch_args(c, &k, &options, &Players::load(c), fullscreen)).args(more).envs(overlay_env(&k)).stdin(Stdio::null()).process_group(0);
+    cmd.args(launch_args(c, &k, &options, &Players::load(c), fullscreen)).args(more);
+    if let Some(name) = crate::instances::name_set(c, 1) {
+        cmd.args(["--set", &name]);
+    }
+    cmd.envs(overlay_env(&k)).stdin(Stdio::null()).process_group(0);
     match file.and_then(|f| Some((f.try_clone().ok()?, f))) {
         Some((a, b)) => { cmd.stdout(a).stderr(b); }
         None => { cmd.stdout(Stdio::null()).stderr(Stdio::null()); }

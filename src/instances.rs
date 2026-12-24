@@ -65,6 +65,68 @@ pub fn peers_set(c: Console, s: &crate::settings::Settings) -> Option<String> {
     knows(c, "lan_peers").then(|| format!("lan_peers={all}"))
 }
 
+/// What the players of a network game see this computer's `player` as (1 to 4): the gamertag, with a number for the others,
+/// for a runner that takes a name. None leaves it to the runner, which has names of its own.
+pub fn name_set(c: Console, player: usize) -> Option<String> {
+    let name = numbered(&plain(&super::consoles::gamertag()), player)?;
+    knows(c, "player_name").then(|| format!("player_name={name}"))
+}
+
+/// A console's names have the letters A to Z only: accents go, and what has no such letter is left out.
+fn plain(name: &str) -> String {
+    let mut out = String::new();
+    for c in name.chars() {
+        // (its small letter is two characters, an i and a dot)
+        let c = if c == 'İ' { 'I' } else { c };
+        let upper = c.is_uppercase();
+        let base = match c.to_lowercase().next().unwrap_or(c) {
+            'à'..='å' | 'ā' | 'ă' | 'ą' => "a",
+            'æ' => "ae",
+            'ç' | 'ć' | 'ĉ' | 'ċ' | 'č' => "c",
+            'ď' | 'đ' | 'ð' => "d",
+            'è'..='ë' | 'ē' | 'ĕ' | 'ė' | 'ę' | 'ě' => "e",
+            'ĝ' | 'ğ' | 'ġ' | 'ģ' => "g",
+            'ĥ' | 'ħ' => "h",
+            'ì'..='ï' | 'ĩ' | 'ī' | 'ĭ' | 'į' | 'ı' => "i",
+            'ĵ' => "j",
+            'ķ' => "k",
+            'ĺ' | 'ļ' | 'ľ' | 'ł' => "l",
+            'ñ' | 'ń' | 'ņ' | 'ň' => "n",
+            'ò'..='ö' | 'ø' | 'ō' | 'ŏ' | 'ő' => "o",
+            'œ' => "oe",
+            'ŕ' | 'ŗ' | 'ř' => "r",
+            'ß' => "ss",
+            'ś' | 'ŝ' | 'ş' | 'š' | 'ș' => "s",
+            'ţ' | 'ť' | 'ŧ' | 'ț' => "t",
+            'þ' => "th",
+            'ù'..='ü' | 'ũ' | 'ū' | 'ŭ' | 'ů' | 'ű' | 'ų' => "u",
+            'ŵ' => "w",
+            'ý' | 'ÿ' | 'ŷ' => "y",
+            'ź' | 'ż' | 'ž' => "z",
+            _ => {
+                out.extend(Some(c).filter(|c| c.is_ascii_alphanumeric() || *c == ' '));
+                continue;
+            }
+        };
+        if upper {
+            out.push_str(&(base[..1].to_uppercase() + &base[1..]));
+        } else {
+            out.push_str(base);
+        }
+    }
+    crate::util::clean_gamertag(&out)
+}
+
+/// "Kiri", "Kiri 2", "Kiri 3": never longer than a gamertag may be.
+fn numbered(name: &str, player: usize) -> Option<String> {
+    if name.is_empty() || player < 2 {
+        return Some(name.to_string()).filter(|n| !n.is_empty());
+    }
+    let end = format!(" {player}");
+    let kept: String = name.chars().take(crate::util::GAMERTAG_MAX - end.len()).collect();
+    Some(kept.trim_end().to_string() + &end)
+}
+
 /// Whether the runner that is here has this among its settings (an older one would refuse it). Options are listed there
 /// too, some with their dashes.
 fn knows(c: Console, what: &str) -> bool {
@@ -570,7 +632,6 @@ pub fn run(c: Console, key: &str, id: &str, k: &Known, o: &Options, more: &[OsSt
             return session.failed(1, e, None);
         }
     }
-    let named = knows(c, "player_name");
     let mut instances = Vec::new();
     let mut logs = Vec::new();
     for (i, device) in who.iter().enumerate() {
@@ -589,9 +650,8 @@ pub fn run(c: Console, key: &str, id: &str, k: &Known, o: &Options, more: &[OsSt
         let mut cmd = c.command();
         cmd.env(c.runner().data_var(), &data).env_remove(SEVERAL_VAR);
         cmd.args(launch_args(c, &k, &for_part(c, o, parts.get(i).copied().flatten(), strong), &players, true)).args(more).arg(ONLY_PLAYERS);
-        if named && i > 0 {
-            // what the others see them as in the game. Never translated: a console's names have no accents
-            cmd.args(["--set", &format!("player_name=Player {}", i + 1)]);
+        if let Some(name) = name_set(c, i + 1) {
+            cmd.args(["--set", &name]);
         }
         for (name, value) in overlay_env(&k) {
             match name {
@@ -792,6 +852,19 @@ mod tests {
         }
         // (named elsewhere isn't known; an older one prints its usage)
         assert!(!lists(br#"[{"name":"x","about":"see --only-players"}]"#, ONLY_PLAYERS) && !lists(b"usage: --only-players", ONLY_PLAYERS));
+    }
+
+    #[test]
+    fn names_of_players() {
+        for (typed, got) in [("Kiri", "Kiri"), ("Tāne Māhuta", "Tane Mahuta"), ("Ærø Straße", "Aero Strasse"), ("Łukasz", "Lukasz"), ("İpek", "Ipek"),
+                             ("Даниил", ""), ("さくら 7", ""), ("Zoë 9", "Zoe 9")] {
+            assert_eq!(plain(typed), got, "{typed}");
+        }
+        assert_eq!(numbered("Kiri", 1).as_deref(), Some("Kiri"));
+        assert_eq!(numbered("Kiri", 3).as_deref(), Some("Kiri 3"));
+        assert_eq!(numbered("Abcdefghijkl nop", 2).as_deref(), Some("Abcdefghijkl 2"));
+        assert_eq!(numbered("Abcdefghijklmno", 4).as_deref(), Some("Abcdefghijklm 4"));
+        assert_eq!(numbered("", 2), None);
     }
 
     #[test]
