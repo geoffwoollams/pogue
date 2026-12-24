@@ -203,11 +203,21 @@ pub fn fetch() -> Result<bool, String> {
     } else {
         std::fs::read(&src).map_err(|e| format!("{src}: {e}"))? // not translated: a path and the error
     };
-    let db: Db = serde_json::from_slice(&data).map_err(|e| t!("knownapps.json doesn't read: {e}", e))?;
+    take(&data)
+}
+
+/// The SHA-256 of the list that is here.
+pub fn sha256() -> Option<String> {
+    github::sha256_file(&cache_file()).ok()
+}
+
+/// Keep a new list, when it reads as one. Whether it is another one than was here.
+pub fn take(data: &[u8]) -> Result<bool, String> {
+    let db: Db = serde_json::from_slice(data).map_err(|e| t!("knownapps.json doesn't read: {e}", e))?;
     if db.format > FORMAT {
         return Err(t!("knownapps.json is format {format}, newer than this Pogue reads", format = db.format));
     }
-    util::write_if_changed(&cache_file(), &data).map_err(|e| e.to_string())
+    util::write_if_changed(&cache_file(), data).map_err(|e| e.to_string())
 }
 
 /// The list as last fetched (empty without one).
@@ -716,7 +726,8 @@ pub const UWP_CHANGED: &str = "\u{0}uwp";
 /// apps), so the library shows it at once. Whether anything changed, the list itself included.
 pub fn refresh(rt: &Runtime, report: impl Fn(Vec<String>) + Sync) -> bool {
     // a changed list may change what the library shows (a Store app's name) without changing a game
-    let fetched = fetch();
+    // (in arcade mode the owner's desk sends it, but for the first one before there is a desk)
+    let fetched = if crate::arcade::is_on() && (cache_file().is_file() || crate::arcade::updates::from_desk()) { Ok(false) } else { fetch() };
     // a new list: what the library shows from it (Store apps' names) is read again
     if let Ok(true) = fetched {
         report(Vec::new());

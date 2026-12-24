@@ -126,6 +126,13 @@ pub(super) struct Ready {
     bios: Option<(bool, f64)>,
 }
 
+impl Ready {
+    /// What is missing may be another thing than at the start.
+    pub(super) fn look_again(&mut self) {
+        self.tried = false;
+    }
+}
+
 impl Gui {
     /// Start what isn't here yet. Called with every frame: it does something once, when wine-pogue is there.
     pub(super) fn get_ready(&mut self) {
@@ -154,6 +161,13 @@ impl Gui {
         }
         self.ready.tried = true;
         self.first_setup();
+        // the owner's desk sends what is missing, but for what only a console's maker gives
+        if crate::arcade::updates::from_desk() {
+            for c in Console::ALL.into_iter().filter(|c| c.lacks_makers()) {
+                self.console_makers(c);
+            }
+            return;
+        }
         for c in Console::ALL.into_iter().filter(|c| !c.installed()) {
             if !c.may_not_be_out() {
                 self.console_get_ready(c);

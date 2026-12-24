@@ -797,7 +797,7 @@ impl Gui {
         ui.horizontal(|ui| {
             if ui.button(RichText::new(t!("Update now")).bold()).clicked() {
                 self.nearby.update_all = true;
-                self.start_checks();
+                self.start_checks(true);
                 out = Outcome::Close;
             }
             if ui.button(t!("Later")).on_hover_text(t!("You're asked again tomorrow.")).clicked() {

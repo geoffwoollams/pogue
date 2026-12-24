@@ -17,6 +17,10 @@ fn stamp() -> std::path::PathBuf {
 
 /// Bring things up to date for `--run`. Returns true if Pogue itself was replaced (the caller restarts).
 pub fn before_run(settings: &Settings, rt: &Runtime, title: &str) -> bool {
+    // (a visitor's game: updates come from the owner's desk, and never when somebody plays)
+    if crate::arcade::is_on() {
+        return false;
+    }
     let waiting = runtime::update_in_progress().is_some();
     let last: u64 = std::fs::read_to_string(stamp()).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
     let due = util::now().saturating_sub(last) >= EVERY || !rt.installed();

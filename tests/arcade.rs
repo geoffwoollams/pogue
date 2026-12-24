@@ -46,6 +46,10 @@ impl Drop for Station {
 impl Station {
     fn order(&mut self, what: &str) -> String {
         writeln!(self.to, "{what}").unwrap();
+        self.line()
+    }
+
+    fn line(&mut self) -> String {
         let mut line = String::new();
         self.from.read_line(&mut line).unwrap();
         line.trim().to_string()
@@ -112,12 +116,14 @@ impl Home {
     }
 
     fn station(&self) -> Station {
-        let mut child = self.pogue(&["--test-arcade", "2468"]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+        self.station_of(self.pogue(&["--test-arcade", "2468"]))
+    }
+
+    fn station_of(&self, mut pogue: Command) -> Station {
+        let mut child = pogue.stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
         let (to, from) = (child.stdin.take().unwrap(), BufReader::new(child.stdout.take().unwrap()));
         let mut s = Station { child, to, from };
-        let mut line = String::new();
-        s.from.read_line(&mut line).unwrap();
-        assert_eq!(line.trim(), "ready");
+        assert_eq!(s.line(), "ready");
         s
     }
 
@@ -273,4 +279,219 @@ fn the_owner_forgot_the_code() {
     unsafe { libc::kill(game.id() as i32, libc::SIGTERM) };
     game.wait().unwrap();
     assert!(!h.0.join(".config/autostart/pogue-arcade.desktop").exists());
+}
+
+// ------------------------------------------------------------------------------------------------ updates from the desk
+
+use pogue_arcade_protocol::message::{Item, Step, Why};
+use pogue_arcade_protocol::owner::{Console, Package, View};
+
+fn program(file: &Path, text: &str) {
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    std::fs::write(file, text).unwrap();
+    std::fs::set_permissions(file, std::fs::Permissions::from_mode(0o755)).unwrap();
+}
+
+/// A station that is Pogue's installed copy, paired with a desk, and made-up releases for it.
+struct Bench {
+    s: Station,
+    desk: Console,
+    h: Home,
+}
+
+impl Bench {
+    fn new(name: &str) -> Bench {
+        let h = Home::new(name);
+        let exe = h.data("bin/pogue");
+        std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
+        // (without what is only for debugging, as it is copied about)
+        let small = Command::new("strip").arg("-o").arg(&exe).arg(env!("CARGO_BIN_EXE_pogue")).status().is_ok_and(|s| s.success());
+        if !small {
+            std::fs::copy(env!("CARGO_BIN_EXE_pogue"), &exe).unwrap();
+        }
+        // what "new" ones run
+        std::fs::create_dir_all(h.0.join("real")).unwrap();
+        std::fs::copy(&exe, h.0.join("real/pogue")).unwrap();
+        let mut s = h.station_of(h.installed());
+        let desk = Console::open(&h.0.join("desk"), "Desk", std::sync::Arc::new(|| {})).unwrap();
+        let said = s.order("pair");
+        let (code, port) = said.split_once(' ').unwrap();
+        desk.pair(&format!("127.0.0.1:{port}"), code).unwrap();
+        let b = Bench { s, desk, h };
+        wait("its parts", || b.view().parts.is_some());
+        b
+    }
+
+    fn view(&self) -> View {
+        self.desk.stations().remove(0)
+    }
+
+    fn version(&self, part: &str) -> Option<String> {
+        self.view().parts?.into_iter().find(|p| p.name == part).map(|p| p.version)
+    }
+
+    fn package(&self, part: &str, version: &str, file: &Path) -> Package {
+        let (sha256, size) = pogue_arcade_protocol::update::sha256(file).unwrap();
+        // (the desk's name for the list of known games)
+        let version = if version.is_empty() { sha256[..12].to_string() } else { version.into() };
+        Package { item: Item { part: part.into(), version, size, sha256 }, file: file.into() }
+    }
+
+    fn send(&self, id: &str, files: Vec<Package>) {
+        assert!(self.desk.update(&self.view().key, id, files, true));
+    }
+
+    /// How the update of this name ended.
+    fn end(&self, id: &str) -> (Step, Option<Why>) {
+        let mut how = (Step::Idle, None);
+        wait(id, || {
+            let u = self.view().status.and_then(|s| s.update);
+            let u = u.filter(|u| u.plan == id && matches!(u.step, Step::Done | Step::Failed));
+            how = u.map_or((Step::Idle, None), |u| (u.step, u.why));
+            how.0 != Step::Idle
+        });
+        how
+    }
+
+    /// A Pogue that says it is this version, and then does `then`.
+    fn new_pogue(&self, version: &str, then: &str) -> PathBuf {
+        let f = self.h.0.join(format!("srv/pogue-{version}"));
+        program(&f, &format!("#!/bin/sh\n[ \"$1\" = --version ] && {{ echo pogue {version}; exit; }}\n{then}\n"));
+        f
+    }
+}
+
+impl Home {
+    fn installed(&self) -> Command {
+        // (the same one after a restart)
+        let port = std::net::TcpListener::bind("0.0.0.0:0").unwrap().local_addr().unwrap().port();
+        let c = self.pogue(&["--test-arcade", "2468"]);
+        let mut real = Command::new(self.data("bin/pogue"));
+        real.args(c.get_args()).env_clear().envs(c.get_envs().filter_map(|(k, v)| Some((k.to_owned(), v?.to_owned())))).env("POGUE_TEST_ARCADE_PORT", port.to_string()).env("POGUE_TEST_TRIAL_SECS", "5").env("HOLE", self.0.join("tries"));
+        real
+    }
+
+    /// An archive of a folder with these programs in it.
+    fn archive(&self, name: &str, files: &[(&str, &str)]) -> PathBuf {
+        let (dir, tar) = (self.0.join("srv").join(name), self.0.join(format!("srv/{name}.tar.xz")));
+        files.iter().for_each(|(f, text)| program(&dir.join(f), text));
+        assert!(Command::new("tar").arg("-cJf").arg(&tar).arg("-C").arg(&dir).arg(".").status().unwrap().success());
+        tar
+    }
+}
+
+/// The runner's helper, as far as Electron needs it.
+const TOOL: &str = "import sys, os\nif sys.argv[1] == 'unpack-electron':\n    os.makedirs(sys.argv[3])\n    for n, t in ('version', open(sys.argv[2]).read()), ('electron', ''):\n        open(os.path.join(sys.argv[3], n), 'w').write(t)\n    os.chmod(os.path.join(sys.argv[3], 'electron'), 0o755)\n";
+
+#[test]
+fn a_desk_updates_what_games_run_on() {
+    let mut b = Bench::new("parts");
+    let at = |p: &str| b.h.0.join(".local/share/wine-pogue").join(p);
+    assert_eq!((b.version("nds/runtime").as_deref(), b.version("wine-pogue").as_deref(), b.version("dosbox-x").as_deref()), (Some("v1"), Some(""), Some("")));
+    // what comes from the console's maker only, and what visitors can't play, isn't the desk's
+    assert!(b.view().parts.unwrap().iter().all(|p| p.name != "ps3/firmware" && !p.name.starts_with("android")));
+    let nds = b.h.archive("nds2", &[("melonds-pogue", &format!("{FAKE}# the second\n"))]);
+    let wine = Path::new("wine-12.0-pogue21");
+    let wine = b.h.archive("wine", &[(&wine.join("bin/wine").to_string_lossy(), "#!/bin/sh\n"), (&wine.join("share/wine/uwp/uwptool.py").to_string_lossy(), TOOL)]);
+    let dosbox = b.h.archive("dosbox", &[("dosbox-x/bin/dosbox-x", "#!/bin/sh\n")]);
+    let (electron, known) = (b.h.0.join("srv/electron.zip"), b.h.0.join("srv/knownapps.json"));
+    std::fs::write(&electron, "v45.9.0\n").unwrap();
+    std::fs::write(&known, r#"{"format":1,"apps":[]}"#).unwrap();
+    // an older one that is there already
+    program(&at("electron/45.8.2-x64/electron"), "");
+    std::fs::write(at("electron/45.8.2-x64/version"), "45.8.2").unwrap();
+    std::fs::write(at("electron/45.8.2-x64/.pogue-lock"), "").unwrap();
+    // somebody plays: it has to wait
+    b.s.order("new 600");
+    wait("a session", || b.s.order("status").contains(r#""locked":false"#));
+    let mut game = b.h.play();
+    wait("a save", || b.h.session().is_some_and(|d| b.h.count(&d.join("nds/data")) > 5));
+    let first = vec![b.package("wine-pogue", "12.0-pogue21", &wine), b.package("electron", "45.9.0", &electron), b.package("dosbox-x", "dosbox-x-2026.12.01-pogue7", &dosbox),
+        b.package("nds/runtime", "v2", &nds), b.package("knownapps", "", &known)];
+    b.send("all", first);
+    wait("it has come", || b.view().status.and_then(|s| s.update).is_some_and(|u| u.step == Step::Waiting));
+    std::thread::sleep(Duration::from_millis(700));
+    assert_eq!(b.version("nds/runtime").as_deref(), Some("v1"));
+    b.s.order("end");
+    game.wait().unwrap();
+    assert_eq!(b.end("all"), (Step::Done, None));
+    let here = |p: &str| std::fs::read_to_string(p).unwrap_or_default();
+    assert!(here(&b.h.data("nds/runtime/melonds-pogue").to_string_lossy()).ends_with("# the second\n"));
+    assert_eq!(here(&at("dosbox-x/.release").to_string_lossy()), "dosbox-x-2026.12.01-pogue7");
+    assert!(at("electron/45.9.0-x64/.pogue-lock").exists() && !at("electron/45.8.2-x64").exists());
+    assert!(b.h.data("runners/wine-pogue/bin/wine").exists() || std::fs::read_dir(b.h.data("runners")).unwrap().flatten().any(|d| d.path().join("bin/wine").exists()));
+    wait("the desk knows", || b.version("nds/runtime").as_deref() == Some("v2"));
+    assert_eq!((b.version("wine-pogue").as_deref(), b.version("electron").as_deref()), (Some("12.0-pogue21"), Some("45.9.0")));
+    // the owner's saves are where they were
+    assert!(b.h.count(&b.h.data("nds/data")) > 5);
+    // an archive that has something else in it leaves what is there
+    let wrong = b.h.archive("wrong", &[("other", "")]);
+    b.send("wrong", vec![b.package("nds/runtime", "v3", &wrong)]);
+    assert_eq!(b.end("wrong"), (Step::Failed, Some(Why::NotInstalled)));
+    assert!(here(&b.h.data("nds/runtime/melonds-pogue").to_string_lossy()).ends_with("# the second\n"));
+    // and it plays on
+    b.s.order("new 600");
+    wait("a session", || b.s.order("status").contains(r#""locked":false"#));
+    let mut game = b.h.play();
+    wait("a save", || b.h.session().is_some_and(|d| b.h.count(&d.join("nds/data")) > 5));
+    b.s.order("end");
+    game.wait().unwrap();
+}
+
+#[test]
+fn a_new_pogue_that_does_not_start_goes_back() {
+    let mut b = Bench::new("pogue");
+    let (exe, before, trial) = (b.h.data("bin/pogue"), b.h.data("bin/.pogue.before"), b.h.data("arcade/trial.json"));
+    let old = b.version("pogue").unwrap();
+    let size = exe.metadata().unwrap().len();
+    // one that says it is another version is never put in place
+    let lies = b.new_pogue("99.0.1", "exit 1");
+    b.send("lies", vec![b.package("pogue", "99.0.2", &lies)]);
+    assert_eq!(b.end("lies"), (Step::Failed, Some(Why::NotInstalled)));
+    assert_eq!(b.s.order("status").contains("state"), true);
+    // one that ends at once, and one that never gets anywhere
+    for (version, then) in [("99.1.0", "echo x >> $HOLE; exit 1"), ("99.2.0", "echo x >> $HOLE; exec sleep 60")] {
+        let _ = std::fs::remove_file(b.h.0.join("tries"));
+        let bad = b.new_pogue(version, then);
+        b.send(&version.replace('.', "-"), vec![b.package("pogue", version, &bad)]);
+        assert_eq!(b.s.line(), "ready", "{version}");
+        assert_eq!(b.end(&version.replace('.', "-")), (Step::Failed, Some(Why::DidNotStart)));
+        assert_eq!(std::fs::read_to_string(b.h.0.join("tries")).unwrap(), "x\nx\n");
+        assert_eq!((b.version("pogue"), exe.metadata().unwrap().len()), (Some(old.clone()), size));
+        assert!(!before.exists() && !trial.exists());
+    }
+    // a good one
+    let run = format!("POGUE_TEST_VERSION=99.3.0 exec {} \"$@\"", b.h.0.join("real/pogue").display());
+    let good = b.new_pogue("99.3.0", &run);
+    b.send("good", vec![b.package("pogue", "99.3.0", &good)]);
+    assert_eq!(b.s.line(), "ready");
+    assert_eq!(b.end("good"), (Step::Done, None));
+    wait("the desk knows", || b.version("pogue").as_deref() == Some("99.3.0"));
+    assert!(!before.exists() && !trial.exists());
+    // still in arcade mode, locked, and nobody got time by it
+    let now = b.s.order("status");
+    assert!(now.contains(r#""locked":true"#) && now.contains(r#""left":0"#), "{now}");
+}
+
+#[test]
+fn a_game_whose_pogue_died_stands_still_too() {
+    let h = Home::new("alone");
+    let mut s = h.station();
+    s.order("new 600");
+    wait("a session", || s.order("status").contains(r#""locked":false"#));
+    let mut game = h.play();
+    wait("a save", || h.session().is_some_and(|d| h.count(&d.join("nds/data")) > 5));
+    let data = h.session().unwrap().join("nds/data");
+    game.kill().unwrap();
+    game.wait().unwrap();
+    s.order("lock");
+    wait("it stands", || stands(&h, &data));
+    let n = h.count(&data);
+    s.order("unlock");
+    wait("it goes on", || h.count(&data) > n);
+    s.order("lock");
+    wait("it stands", || stands(&h, &data));
+    s.order("end");
+    wait("the end", || h.session().is_none());
 }

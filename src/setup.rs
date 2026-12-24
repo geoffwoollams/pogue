@@ -26,6 +26,7 @@ use crate::paths;
 use crate::runtime::Runtime;
 use crate::settings::State;
 use crate::wingames;
+use std::path::{Path, PathBuf};
 
 /// English, as jobs are told apart by their title: translated where it is shown (i18n::tr).
 pub const JOB_TITLE: &str = n!("Setting up Pogue's prefixes and downloading frameworks");
@@ -59,12 +60,102 @@ pub fn update_electron(rt: &Runtime) {
     }
 }
 
+/// The newest Electron that is here: the runner's own, or one that came later.
+pub fn electron_version(rt: &Runtime) -> Option<String> {
+    let of = |dir: PathBuf| std::fs::read_to_string(dir.join("version")).ok().filter(|_| crate::util::is_executable(&dir.join("electron"))).map(|v| v.trim().trim_start_matches('v').to_string());
+    let own = of(rt.root.join("share/wine/electron"));
+    let later = std::fs::read_dir(electrons()).into_iter().flatten().flatten().filter_map(|f| of(f.path()).filter(|v| f.file_name().to_string_lossy() == format!("{v}-x64")));
+    own.into_iter().chain(later).reduce(|a, b| if crate::github::newer(&b, &a) { b } else { a })
+}
+
+fn electrons() -> PathBuf {
+    paths::uwp_data().join("electron")
+}
+
+/// Put Electron in place from its archive, where wine-pogue looks for it, and remove the older ones that nothing uses.
+pub fn install_electron(rt: &Runtime, version: &str, archive: &Path) -> Result<(), String> {
+    use std::os::fd::AsRawFd;
+    let name = format!("{version}-x64");
+    let (new, to) = (electrons().join(format!(".new-{name}")), electrons().join(&name));
+    let _ = std::fs::remove_dir_all(&new);
+    std::fs::create_dir_all(electrons()).map_err(|e| e.to_string())?;
+    let r = (|| {
+        let out = rt.python().arg("unpack-electron").arg(archive).arg(&new).stdin(std::process::Stdio::null()).output().map_err(|e| format!("python3: {e}"))?; // not translated: a program's name and the error
+        if !out.status.success() {
+            return Err(String::from_utf8_lossy(&out.stderr).trim().to_string());
+        }
+        let is = std::fs::read_to_string(new.join("version")).unwrap_or_default();
+        if is.trim().trim_start_matches('v') != version {
+            return Err(format!("it is Electron {}", is.trim())); // not translated: for the log
+        }
+        std::fs::write(new.join(LOCK), b"").map_err(|e| e.to_string())?;
+        swap(&new, &to)
+    })();
+    let _ = std::fs::remove_dir_all(&new);
+    r?;
+    for f in std::fs::read_dir(electrons()).into_iter().flatten().flatten() {
+        let old = f.file_name().to_string_lossy().strip_suffix("-x64").filter(|v| !v.starts_with('.')).is_some_and(|v| crate::github::newer(version, v));
+        // (a program that uses one holds its lock)
+        let free = || std::fs::File::open(f.path().join(LOCK)).is_ok_and(|l| unsafe { libc::flock(l.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } == 0);
+        if old && free() {
+            let _ = std::fs::remove_dir_all(f.path());
+        }
+    }
+    Ok(())
+}
+const LOCK: &str = ".pogue-lock";
+
+fn dosbox() -> PathBuf {
+    paths::uwp_data().join("dosbox-x")
+}
+
+/// The release of the DOSBox-X that is here (win16rt writes it down too).
+pub fn dosbox_version() -> Option<String> {
+    std::fs::read_to_string(dosbox().join(".release")).ok().filter(|_| dosbox().join("bin/dosbox-x").is_file()).map(|v| v.trim().to_string())
+}
+
+/// Put DOSBox-X in place from its archive, as win16rt does.
+pub fn install_dosbox(version: &str, archive: &Path) -> Result<(), String> {
+    let new = paths::uwp_data().join("dosbox-x.new");
+    let _ = std::fs::remove_dir_all(&new);
+    std::fs::create_dir_all(&new).map_err(|e| e.to_string())?;
+    let r = (|| {
+        let out = std::process::Command::new("tar").arg("-C").arg(&new).args(["--no-same-owner", "-xJf"]).arg(archive).output().map_err(|e| format!("tar: {e}"))?; // not translated: a program's name and the error
+        let top = new.join("dosbox-x");
+        if !out.status.success() || !crate::util::is_executable(&top.join("bin/dosbox-x")) {
+            return Err(format!("it can't be unpacked: {}", String::from_utf8_lossy(&out.stderr).trim())); // not translated: for the log
+        }
+        std::fs::write(top.join(".release"), version).map_err(|e| e.to_string())?;
+        swap(&top, &dosbox())
+    })();
+    let _ = std::fs::remove_dir_all(&new);
+    r
+}
+
+/// Put a folder in place of another, which comes back if that fails.
+fn swap(new: &Path, to: &Path) -> Result<(), String> {
+    let old = to.with_file_name(format!(".old-{}", to.file_name().unwrap_or_default().to_string_lossy()));
+    let _ = std::fs::remove_dir_all(&old);
+    if to.exists() {
+        std::fs::rename(to, &old).map_err(|e| e.to_string())?;
+    }
+    let r = std::fs::rename(new, to).map_err(|e| {
+        let _ = std::fs::rename(&old, to);
+        e.to_string()
+    });
+    let _ = std::fs::remove_dir_all(&old);
+    r
+}
+
 /// Make both prefixes and download everything; Err when a prefix couldn't be made, a warning for each download that
 /// failed (the run is done again on the next start then).
 pub fn fetch_frameworks(ctx: &Ctx, rt: &Runtime) -> Result<String, String> {
     if !rt.installed() {
         return Err(t!("wine-pogue isn't installed yet: open Pogue once to set it up").into());
     }
+    // in arcade mode only what is here already: anything newer comes from the owner's desk
+    let desk = crate::arcade::updates::from_desk() && State::load().first_setup_done;
+    let as_it_is = |c: &mut std::process::Command| if desk { c.env("WINE_NO_RUNTIME_DOWNLOADS", "1"); };
     let mut failed = Vec::new();
     ctx.step(t!("Making the Wine prefixes games start in"));
     for prefix in [paths::default_prefix(), paths::retro_prefix()] {
@@ -78,7 +169,8 @@ pub fn fetch_frameworks(ctx: &Ctx, rt: &Runtime) -> Result<String, String> {
         let retro = paths::retro_prefix();
         let mut c = wingames::wine_command(rt, &retro);
         c.args([r"C:\windows\syswow64\win16rt.exe", "--all"]);
-        if ctx.run(&mut c).map(|code| code != 0).unwrap_or(true) {
+        as_it_is(&mut c);
+        if ctx.run(&mut c).map(|code| code != 0).unwrap_or(true) && !desk {
             ctx.warning(Part::Retro.failed());
             failed.push(t!("Windows 3.x runtimes"));
         }
@@ -89,7 +181,8 @@ pub fn fetch_frameworks(ctx: &Ctx, rt: &Runtime) -> Result<String, String> {
     let store = paths::uwp_data().join("frameworks");
     let mut c = rt.python();
     c.arg("fetch-frameworks").arg(&store);
-    if ctx.run(&mut c).map(|code| code != 0).unwrap_or(true) {
+    as_it_is(&mut c);
+    if ctx.run(&mut c).map(|code| code != 0).unwrap_or(true) && !desk {
         ctx.warning(Part::Modern.failed());
         failed.push(t!("framework packages"));
     }

@@ -7,8 +7,9 @@ use crate::arcade::{self, Mode, Place};
 use crate::{play, util};
 use eframe::egui::{self, Color32, FontId, RichText, Sense, Vec2};
 use pogue_arcade_protocol::code::Wrong;
-use pogue_arcade_protocol::message::{Command, Refusal, State};
+use pogue_arcade_protocol::message::{Command, Refusal, State, Step};
 use pogue_arcade_protocol::station::Pairing;
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -71,10 +72,18 @@ impl Gui {
     /// The visitors' screen in place of the window's own; false when there is none.
     pub(super) fn arcade_frame(&mut self, ctx: &egui::Context) -> bool {
         let Some(mode) = &self.arcade else { return false };
+        let between = mode.between.clone();
+        between.busy.store(self.arcade_ui.owner.is_some() || self.jobs.busy(), Ordering::SeqCst);
+        if between.news.swap(false, Ordering::SeqCst) {
+            self.updated_from_desk();
+        }
+        let installing = self.arcade_installs();
+        let Some(mode) = &self.arcade else { return false };
         let running = play::all_running();
         let title = |k: &String| self.apps.iter().find(|a| a.play_key() == *k).map_or_else(|| k.clone(), |a| self.title_of(a));
         mode.set_game(running.first().map(title));
-        if *self.arcade_ui.checking.lock().unwrap() == Checking::Right {
+        // (the owner's view waits for an update that is being installed)
+        if !installing && *self.arcade_ui.checking.lock().unwrap() == Checking::Right {
             *self.arcade_ui.checking.lock().unwrap() = Checking::No;
             self.arcade_ui.asking = None;
             self.arcade_ui.owner = Some(Instant::now());
@@ -127,6 +136,16 @@ impl Gui {
         true
     }
 
+    /// An update from the desk is being installed.
+    fn arcade_installs(&self) -> bool {
+        // (for pictures of it)
+        #[cfg(debug_assertions)]
+        if std::env::var_os("POGUE_TEST_INSTALLING").is_some() {
+            return true;
+        }
+        self.arcade.as_ref().and_then(|m| m.arcade.as_ref().ok()).and_then(|a| a.update()).is_some_and(|u| u.step == Step::Installing)
+    }
+
     fn owner_leaves(&mut self) {
         self.arcade_ui.owner = None;
         self.dialog = None;
@@ -153,7 +172,9 @@ impl Gui {
     fn lock_screen(&mut self, ctx: &egui::Context, why: State, shown: &arcade::Shown) {
         let left = self.arcade.as_ref().and_then(|m| m.arcade.as_ref().ok()).map_or(0, |a| a.status().left_secs);
         let kept = || tn!(left.div_ceil(60), "{n} minute is left and kept for you.", "{n} minutes are left and kept for you.");
+        let installing = self.arcade_installs();
         let about: String = match why {
+            _ if installing => t!("An update is being installed. That takes a few minutes, and nobody can play until it is done.").into(),
             State::TimeUp if shown.game.is_some() => t!("Your time is over. Your game is paused, and goes on where it was if you get more time at the desk.").into(),
             State::TimeUp => t!("Your time is over. You can get more at the desk.").into(),
             State::Locked => format!("{} {}", t!("It was locked from the desk."), kept()),
@@ -183,7 +204,9 @@ impl Gui {
                 words.add_space(16.0);
                 words.dim(t!("Arcade mode couldn't start. Its owner can open Pogue here and see why in Settings."));
             }
-            self.owner_button(ui);
+            if !installing {
+                self.owner_button(ui);
+            }
         });
     }
 
@@ -204,10 +227,11 @@ impl Gui {
             ui.set_width(320.0);
             ui.heading(t!("The owner's code"));
             let field = ui.add_enabled(state != Checking::Busy, egui::TextEdit::singleline(typed).password(true).desired_width(f32::INFINITY));
+            // (before it gets the focus again, or it never lost it)
+            go = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
             if state != Checking::Busy && !ui.memory(|m| m.focused().is_some()) {
                 field.request_focus();
             }
-            go = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
             if let Checking::Wrong(why) = &state {
                 ui.colored_label(super::theme::red(ui), why);
             }
@@ -371,6 +395,7 @@ impl Gui {
 fn refused(r: Refusal) -> String {
     match r {
         Refusal::NoTime => t!("There is no time left: give some first.").into(),
+        Refusal::Updating => t!("An update is being installed: try it again in a few minutes.").into(),
         Refusal::NotSaved => t!("The time couldn't be saved: is the disk full?").into(),
         _ => t!("That didn't work. Try it again.").into(),
     }
@@ -544,6 +569,10 @@ impl Gui {
         if changed {
             self.arcade_ui.said = c.save().err().map(Err);
         }
+
+        ui.add_space(8.0);
+        ui.label(RichText::new(t!("Updates")).bold());
+        ui.label(t!("In arcade mode this computer never looks for updates by itself. The control app downloads them once for every computer and installs them when nobody plays. You can still look for them here yourself, under Updates in Settings."));
 
         ui.add_space(8.0);
         ui.label(RichText::new(t!("The owner's code")).bold());

@@ -83,6 +83,10 @@ pub fn handed_over() -> Option<(Daily, Vec<String>)> {
 
 /// The new versions there are of Pogue and of anything games run on here.
 pub fn look() -> Result<Vec<String>, String> {
+    // (updates come from the owner's desk then)
+    if crate::arcade::is_on() {
+        return Ok(Vec::new());
+    }
     // (for tests: what is found)
     #[cfg(debug_assertions)]
     if let Ok(f) = std::env::var("POGUE_TEST_UPDATES") {

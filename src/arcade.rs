@@ -13,6 +13,7 @@
 //! become of the library.
 pub mod cover;
 pub mod session;
+pub mod updates;
 
 use crate::consoles::{read_json, write_json, Console};
 use crate::{paths, play, procs};
@@ -256,6 +257,10 @@ pub fn enter(id: &str) -> Result<(), String> {
     let folder = session_dir(&session).filter(|d| is_folder(d)).ok_or_else(|| t!("this computer is locked").to_string())?;
     std::env::set_var(GAME_VAR, &session);
     std::env::set_var(TIME_LEFT_VAR, time_left_file());
+    // (wine-pogue brings DOSBox-X and Electron up to date by itself at a start: here the owner's desk does)
+    if updates::from_desk() {
+        std::env::set_var("WINE_NO_RUNTIME_DOWNLOADS", "1");
+    }
     let _ = VISITOR.set(folder);
     std::thread::spawn(move || mind(&session));
     Ok(())
@@ -378,6 +383,8 @@ pub struct Mode {
     pub shown: Arc<Mutex<Shown>>,
     /// The time and the owners' apps, or why there are none: then it stays locked.
     pub arcade: Result<Arc<Arcade>, String>,
+    /// Between the library and what the desk's updates are installed with.
+    pub between: Arc<updates::Between>,
     ends: Arc<AtomicBool>,
 }
 
@@ -393,20 +400,26 @@ impl Mode {
         // (locked until the crate says otherwise)
         let shown = Arc::new(Mutex::new(Shown { locked: Some(State::Free), ..Default::default() }));
         Now { until: 0, ..Now::read() }.write();
-        let side = Side { shown: shown.clone(), wake: Box::new(wake), cover: cover::Cover::new() };
+        let wake = Arc::new(wake);
+        let (wakes, between) = (wake.clone(), Arc::new(updates::Between::default()));
+        let side = Side { shown: shown.clone(), wake: Box::new(move || wakes()), cover: cover::Cover::new() };
         let mut o = Options::new(config_dir().join("station"), &Config::load().called(), env!("CARGO_PKG_VERSION"));
         // (tests, which may not find or be found by a real one)
         if let Some(p) = std::env::var("POGUE_TEST_ARCADE_PORT").ok().and_then(|p| p.parse().ok()) {
             (o.port, o.announce) = (p, false);
         }
+        o.updates = Some(updates::options(between.clone(), move || wake()));
         let arcade = Arcade::start(o, Arc::new(side)).map(Arc::new);
         let ends = Arc::new(AtomicBool::new(false));
         match &arcade {
             Ok(a) => {
+                updates::works();
                 let (a, shown, ends) = (a.clone(), shown.clone(), ends.clone());
                 std::thread::spawn(move || {
+                    let mut alone = Alone::default();
                     while !ends.load(Ordering::Relaxed) {
                         tick(&a, &shown);
+                        alone.mind(&shown);
                         std::thread::sleep(Duration::from_millis(300));
                     }
                 });
@@ -421,7 +434,7 @@ impl Mode {
                 lines.lines().for_each(|l| eprintln!("order {l}: {}", order(&a, &shown, l)));
             });
         }
-        Mode { shown, arcade, ends }
+        Mode { shown, arcade, between, ends }
     }
 
     pub fn now(&self) -> Shown {
@@ -446,6 +459,36 @@ fn tick(a: &Arcade, shown: &Mutex<Shown>) {
     if was.session != session.id || was.until.abs_diff(until) > 1500 || was.boot != boot() {
         Now { session: session.id, boot: boot(), until }.write();
         let _ = crate::util::write_atomic(&time_left_file(), until.to_string().as_bytes());
+    }
+}
+
+/// A game whose `--run` process died: the library holds it while it is locked, as that would have.
+#[derive(Default)]
+struct Alone {
+    looked: Option<Instant>,
+    /// The session whose game it stopped.
+    held: Option<String>,
+}
+
+impl Alone {
+    fn mind(&mut self, shown: &Mutex<Shown>) {
+        let s = held(shown).clone();
+        let Some(session) = s.session.filter(|_| s.locked.is_some()) else {
+            // (it goes on, or `end` has closed it)
+            if let Some(session) = self.held.take() {
+                signal(&session, libc::SIGCONT);
+            }
+            return;
+        };
+        if self.looked.is_some_and(|t| t.elapsed() < Duration::from_secs(1)) {
+            return;
+        }
+        self.looked = Some(Instant::now());
+        let all: Vec<i32> = procs::scan().into_iter().filter(|p| p.var(GAME_VAR) == Some(&session) && p.comm != "wineserver").map(|p| p.pid).collect();
+        if !all.is_empty() && !all.iter().any(|p| is_run(*p)) {
+            procs::signal(&all, libc::SIGSTOP);
+            self.held = Some(session);
+        }
     }
 }
 
@@ -521,7 +564,8 @@ fn close_games(session: &str) {
     }
 }
 
-/// For testing, an order in words: new, time, set or message with what they need, lock, unlock, end; anything else tells how it is.
+/// For testing, an order in words: new, time, set or message with what they need, lock, unlock, end, pair (its code and port);
+/// anything else tells how it is.
 fn order(a: &Arcade, shown: &Mutex<Shown>, line: &str) -> String {
     use pogue_arcade_protocol::message::Command;
     let (word, rest) = line.split_once(' ').unwrap_or((line, ""));
@@ -534,6 +578,10 @@ fn order(a: &Arcade, shown: &Mutex<Shown>, line: &str) -> String {
         "unlock" => Command::Unlock,
         "end" => Command::EndSession,
         "message" => Command::Message { text: rest.into() },
+        "pair" => return match a.start_pairing() {
+            pogue_arcade_protocol::station::Pairing::Code { code, .. } => format!("{code} {}", a.port()),
+            other => format!("{other:?}"),
+        },
         _ => {
             let (s, now) = (a.status(), held(shown).clone());
             return serde_json::json!({ "state": s.state, "left": s.left_secs, "session": now.session, "locked": now.locked.is_some(), "game": now.game }).to_string();

@@ -1171,9 +1171,15 @@ impl Gui {
     }
 
     fn update_settings(&mut self, ui: &mut egui::Ui) {
+        if crate::arcade::is_on() {
+            ui.label(t!("In arcade mode this computer only looks for updates when you press Check for updates. The control app installs them on every computer at once."));
+            ui.add_space(6.0);
+        }
         ui.label(RichText::new("Pogue").bold()); // not translated: product name
         super::check(ui, &mut self.settings.auto_update_self, t!("Install new versions of Pogue and restart into them"));
-        ui.dim(t!("Off: you're asked first. Updates are looked for when Pogue (or a game from its launchers) starts, and once a day while Pogue stays open: those are always offered first."));
+        if !crate::arcade::is_on() {
+            ui.dim(t!("Off: you're asked first. Updates are looked for when Pogue (or a game from its launchers) starts, and once a day while Pogue stays open: those are always offered first."));
+        }
         ui.label(RichText::new("wine-pogue").bold()); // not translated: product name
         if let Some(folder) = crate::runtime::custom_dir(&self.settings) {
             ui.dim(t!("Your own wine-pogue folder is in use ({folder}): Pogue never updates it.", folder = folder.display()));
@@ -1272,7 +1278,7 @@ impl Gui {
         self.rt_version = self.rt.wine_version();
         self.apps.clear();
         self.reload_apps(None);
-        self.start_checks();
+        self.start_checks(true);
     }
 
     /// Done (or the close button): everything is saved.

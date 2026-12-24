@@ -295,6 +295,7 @@ pub struct Gui {
     others_rx: Receiver<Vec<App>>,
     /// knownapps.json was fetched and matched against the Windows games: whether any changed.
     /// Games the known games' list changed (ids; empty: the list itself changed).
+    known_tx: std::sync::mpsc::Sender<Vec<String>>,
     known_rx: Receiver<Vec<String>>,
     /// Pogue's list of known games as last fetched: the sidebar shows their notes.
     pub known: crate::knownapps::Db,
@@ -502,6 +503,7 @@ impl Gui {
             last_others_scan: Instant::now(),
             others_tx,
             others_rx,
+            known_tx,
             known_rx,
             known: crate::knownapps::load(),
             apps_loading: false,
@@ -652,24 +654,14 @@ impl Gui {
         }
         // (not when the window comes back from the process that stayed: that went on looking)
         if !gui.updates_from_background() {
-            gui.start_checks();
+            gui.start_checks(false);
         }
         crate::analytics::send_if_on();
         gui.get_ready();
         gui.reload_apps(None);
         // the known games' list, fetched quietly each time the library opens, and the games matched against it
         if std::env::var_os("POGUE_TEST_SCREENSHOT").is_none() {
-            let w = gui.wake();
-            let rt = gui.rt.clone();
-            std::thread::spawn(move || {
-                // each game as it changes, then the list itself (a changed list may change what the library shows)
-                let w = std::sync::Mutex::new(w);
-                let tx = std::sync::Mutex::new(known_tx);
-                crate::knownapps::refresh(&rt, |ids| {
-                    let _ = tx.lock().unwrap().send(ids);
-                    (w.lock().unwrap())();
-                });
-            });
+            gui.match_known();
         }
         gui.open_paths(files);
         if std::env::var_os(crate::background::INVITES).is_some() {
@@ -690,6 +682,30 @@ impl Gui {
             gui.dialog = Some(Dialog::Settings { section: section.min(dialogs::SECTIONS.len() - 1) });
         }
         gui
+    }
+
+    /// The games matched against the list of known games, in the background.
+    fn match_known(&self) {
+        let (w, tx, rt) = (self.wake(), self.known_tx.clone(), self.rt.clone());
+        std::thread::spawn(move || {
+            // each game as it changes, then the list itself (a changed list may change what the library shows)
+            let w = std::sync::Mutex::new(w);
+            let tx = std::sync::Mutex::new(tx);
+            crate::knownapps::refresh(&rt, |ids| {
+                let _ = tx.lock().unwrap().send(ids);
+                (w.lock().unwrap())();
+            });
+        });
+    }
+
+    /// What an arcade's desk sent is in place: read again what the library knows of it.
+    pub(super) fn updated_from_desk(&mut self) {
+        self.rt = Runtime::current(&self.settings);
+        self.rt_version = self.rt.wine_version();
+        self.known = crate::knownapps::load();
+        self.match_known();
+        self.reload_apps(None);
+        self.ready.look_again();
     }
 
     fn wake(&self) -> impl Fn() + Send + 'static {
@@ -787,7 +803,7 @@ impl Gui {
         if self.asked_check.is_some() {
             return;
         }
-        self.start_checks();
+        self.start_checks(true);
         self.check_result = None;
         self.asked_check = Some(AskedCheck {
             runtime: runtime::custom_dir(&self.settings).is_none(),
@@ -840,7 +856,13 @@ impl Gui {
     }
 
     /// The latest wine-pogue and Pogue releases, in the background.
-    fn start_checks(&mut self) {
+    /// `asked`: by somebody. In arcade mode nothing else looks for updates: they come from the owner's desk.
+    fn start_checks(&mut self, asked: bool) {
+        // (a station that has nothing yet gets ready by itself until there is a desk)
+        let first = !self.rt.installed() && !crate::arcade::updates::from_desk();
+        if crate::arcade::is_on() && !asked && !first {
+            return;
+        }
         // a wine-pogue checkout built again since its runner was made: made again in the background, games starting on
         // the one there meanwhile, and put in place once nothing is running (games' prefixes with it if Settings asks)
         if self.runtime_job.is_none() && self.bg_runtime_job.is_none() && self.rt.dev_stale() {
@@ -1330,7 +1352,9 @@ impl Gui {
         let swapping = crate::jobs::SWAPPING.load(std::sync::atomic::Ordering::SeqCst);
         // not while the first start's choices are being made: the restart would lose them
         let welcome = matches!(self.dialog, Some(Dialog::Welcome(_) | Dialog::Tutorial(_)));
-        if self.restart_pending && self.arcade.is_none() && !others_busy && !swapping && !welcome && !self.hub.busy() {
+        // (in arcade mode when nobody plays: the owner asked for the update)
+        let nobody = self.arcade.as_ref().is_none_or(|m| m.now().session.is_none());
+        if self.restart_pending && nobody && !others_busy && !swapping && !welcome && !self.hub.busy() {
             if let Some(sel) = &self.selected {
                 self.settings.last_selected = Some(sel.clone());
                 self.settings.save();
@@ -2930,7 +2954,7 @@ impl Gui {
                 BannerAction::UpdateRuntime(rel) => self.update_runner_in_background(rel),
                 BannerAction::UpdateAndroid => self.android_update(),
                 BannerAction::UpdateConsole(c) => self.console_set_up(c),
-                BannerAction::RetryChecks => self.start_checks(),
+                BannerAction::RetryChecks => self.start_checks(true),
                 BannerAction::ShowOutput(id) => self.output_job = Some(id),
                 BannerAction::CancelJob(id) => self.jobs.cancel(id),
                 BannerAction::Nearby => self.open_nearby(None),

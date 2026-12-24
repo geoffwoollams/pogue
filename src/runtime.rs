@@ -527,6 +527,29 @@ fn install_inner(ctx: &Ctx, rel: &github::Release, background: bool) -> Result<S
         let _ = std::fs::remove_dir_all(&download_dir);
         return Err(t!("the download of {file} is damaged (its SHA-256 doesn't match the release's): try again", file = "wine-pogue"));
     }
+    let r = put_archive(ctx, tag, &archive, background);
+    let _ = std::fs::remove_dir_all(&download_dir);
+    if r? && replacing {
+        update_prefixes(ctx, &rt);
+    }
+    ctx.ui(crate::jobs::UiEvent::RuntimeReady);
+    Ok(t!("{runner} {tag} is installed", runner = "wine-pogue", tag))
+}
+
+/// The same with a runner's archive that is here and has been checked (an arcade's desk sent it).
+pub fn install_archive(ctx: &Ctx, tag: &str, archive: &Path) -> Result<(), String> {
+    remove_leftovers("wine-pogue");
+    let replacing = !installed_kinds().is_empty();
+    if put_archive(ctx, tag, archive, false)? && replacing {
+        update_prefixes(ctx, &Runtime::runner(RunnerKind::Main));
+    }
+    Ok(())
+}
+
+/// Unpack a runner and put it in place of the one there. False: another Pogue did meanwhile.
+fn put_archive(ctx: &Ctx, tag: &str, archive: &Path, background: bool) -> Result<bool, String> {
+    let kind = RunnerKind::Main;
+    let rt = Runtime::runner(kind);
     let parent = paths::runners();
     std::fs::create_dir_all(&parent).map_err(|e| e.to_string())?;
     let staging = parent.join(format!(".wine-pogue.new.{}", std::process::id()));
@@ -535,7 +558,7 @@ fn install_inner(ctx: &Ctx, rel: &github::Release, background: bool) -> Result<S
     ctx.step(t!("Unpacking"));
     let result = (|| {
         let mut tar = Command::new("tar");
-        tar.arg("-C").arg(&staging).arg("--no-same-owner").arg("-xJf").arg(&archive);
+        tar.arg("-C").arg(&staging).arg("--no-same-owner").arg("-xJf").arg(archive);
         ctx.run_ok(&mut tar, "tar")?;
         // one folder: wine-12.0-rc3-pogue20
         let tops: Vec<PathBuf> = std::fs::read_dir(&staging).map_err(|e| e.to_string())?.flatten().map(|e| e.path()).collect();
@@ -545,7 +568,7 @@ fn install_inner(ctx: &Ctx, rel: &github::Release, background: bool) -> Result<S
         }
         std::fs::write(top.join("INSTALLED_TAG"), format!("{tag}\n")).map_err(|e| e.to_string())?;
         let lock = swap_lock(ctx, &rt, background);
-        if rt.installed() && rt.installed_tag().as_deref() == Some(tag.as_str()) {
+        if rt.installed() && rt.installed_tag().as_deref() == Some(tag) {
             // another copy of Pogue (a game's launcher, say) installed it while this one downloaded
             return Ok((lock, false));
         }
@@ -555,13 +578,8 @@ fn install_inner(ctx: &Ctx, rel: &github::Release, background: bool) -> Result<S
         Ok((lock, true))
     })();
     let _ = std::fs::remove_dir_all(&staging);
-    let _ = std::fs::remove_dir_all(&download_dir);
     let (_lock, swapped) = result?;
-    if replacing && swapped {
-        update_prefixes(ctx, &rt);
-    }
-    ctx.ui(crate::jobs::UiEvent::RuntimeReady);
-    Ok(t!("{runner} {tag} is installed", runner = "wine-pogue", tag))
+    Ok(swapped)
 }
 
 /// Put the runner made in `new` in place of the one in `root` (moved aside to `old` first, then removed).

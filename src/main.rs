@@ -129,6 +129,11 @@ fn main() {
         // several console games at once, started by the library: its windows and nothing else of Pogue's
         std::process::exit(share::main(first.next().as_deref().unwrap_or("-")));
     }
+    match std::env::args().nth(1).as_deref() {
+        Some("--arcade-new") => std::process::exit(arcade::updates::supervise()),
+        Some(a) if a.starts_with("--") && a != "--test-arcade" => {}
+        _ => arcade::updates::at_start(),
+    }
     if !std::env::args().skip(1).any(|a| a == "--version" || a == "-V" || a == "--help" || a == "-h") {
         migrate::run();
     }

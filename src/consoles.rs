@@ -385,6 +385,9 @@ impl Console {
     }
 
     /// Its program is there, and for this kind of computer (not one in a home folder copied from another).
+    pub fn has_program(self) -> bool {
+        self.program_here()
+    }
     fn program_here(self) -> bool {
         self.binary().is_file() && Arch::of_program(&self.binary()).is_none_or(|a| a == Arch::HERE)
     }
@@ -442,6 +445,26 @@ impl Console {
         if self.offline_list().is_some() { 0 } else { self.runner().parts().iter().map(|p| p.size).sum() }
     }
 
+    /// The names of what an arcade's desk may send for it: all but what comes from the console's own maker.
+    pub fn from_desk_parts(self) -> impl Iterator<Item = &'static str> {
+        self.runner().parts().iter().filter(|p| p.given.is_none()).map(|p| p.name)
+    }
+
+    /// What came from an arcade's desk is in place, but not yet what only the console's maker gives.
+    pub fn lacks_makers(self) -> bool {
+        let have = Installed::load(self.dir());
+        self.program_here() && !have.ready && self.runner().parts().iter().any(|p| p.given.is_some() && !have.parts.contains_key(p.name))
+    }
+
+    /// Get that, and nothing else.
+    pub fn set_up_makers(self, ctx: &Ctx) -> Result<String, String> {
+        ctx.step(t!("Looking for what to download"));
+        let mut list = self.online_list().map_err(|e| t!("couldn't get the list of downloads: {e}", e))?.unwrap_or_default();
+        list.retain(|e| self.runner().parts().iter().any(|p| p.given.is_some() && p.name == e.name));
+        self.put_in_place(ctx, &list, false)?;
+        Ok(t!("{console} games are ready to be added", console = self.name()))
+    }
+
     /// Download and put in place what its games need, or what is newer than what's here.
     pub fn set_up(self, ctx: &Ctx) -> Result<String, String> {
         let console = self.name();
@@ -456,11 +479,22 @@ impl Console {
             None => self.online_list().map_err(|e| t!("couldn't get the list of downloads: {e}", e))?
                 .ok_or_else(|| self.unsupported().unwrap_or_else(|| t!("what {console} games run on can't be downloaded at the moment: try again later", console)))?,
         };
+        self.put_in_place(ctx, &list, first)?;
+        // (what couldn't be got is tried again later)
+        if let Err(e) = self.runner().refresh(self, first) {
+            ctx.warning(e);
+        }
+        Ok(if first { t!("{console} games are ready to be added", console) } else { t!("What {console} games run on is up to date", console) })
+    }
+
+    /// Put in place what is in the list and not here yet, each part whole or not at all. `whole`: the list has all there is.
+    pub fn put_in_place(self, ctx: &Ctx, list: &[Entry], whole: bool) -> Result<(), String> {
+        let console = self.name();
         let mut have = Installed::load(self.dir());
         if !self.program_here() {
             have.parts.remove(RUNTIME);
         }
-        let todo: Vec<(&Part, &Entry)> = self.runner().parts().iter().filter_map(|p| Some((p, entry(&list, p.name).ok()?))).filter(|(_, e)| !have.has(e)).collect();
+        let todo: Vec<(&Part, &Entry)> = self.runner().parts().iter().filter_map(|p| Some((p, entry(list, p.name).ok()?))).filter(|(_, e)| !have.has(e)).collect();
         let all = todo.iter().map(|(p, _)| p.size).sum::<u64>().max(1);
         let mut done = 0;
         for (p, e) in todo {
@@ -487,15 +521,11 @@ impl Console {
             }
             done += p.size;
         }
-        // (what couldn't be got is tried again later)
-        if let Err(e) = self.runner().refresh(self, first) {
-            ctx.warning(e);
-        }
-        if !have.ready {
+        if !have.ready && (whole || self.runner().parts().iter().all(|p| p.optional || have.parts.contains_key(p.name))) {
             have.ready = true;
             have.save()?;
         }
-        Ok(if first { t!("{console} games are ready to be added", console) } else { t!("What {console} games run on is up to date", console) })
+        Ok(())
     }
 
     /// Whether something newer than what is in place is out.
@@ -1407,7 +1437,9 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
         c.all_data().iter().for_each(|d| crate::history::ready(d));
     }
     // (got while it plays, for its next start)
-    std::thread::spawn(move || c.runner().refresh(c, false));
+    if !crate::arcade::is_on() {
+        std::thread::spawn(move || c.runner().refresh(c, false));
+    }
     if let Some(at) = crate::instances::asked_for() {
         return crate::instances::run(c, &g.id, g.native_id(), &k, &options, &more, at, session);
     }
