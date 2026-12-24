@@ -139,24 +139,29 @@ fn title_storage_action(rel: &Path, is_dir: bool, ids: &HashSet<String>) -> Act 
 }
 
 /// The ids of the folders in the title storage that the game's own files name (xboxservices.config, or its programs).
-fn own_ids(store: &Path, app_dir: &Path) -> HashSet<String> {
-    let mut ids = HashSet::new();
+pub(crate) fn own_ids(store: &Path, app_dir: &Path) -> HashSet<String> {
+    named_in(app_dir, stored(store).into_iter().map(|d| d.file_name().unwrap_or_default().to_string_lossy().to_lowercase()).collect())
+}
+
+/// The folders of the title storage that are named by an id.
+pub(crate) fn stored(store: &Path) -> Vec<PathBuf> {
+    let mut found = Vec::new();
     let mut stack = vec![(store.to_path_buf(), 0)];
     while let Some((d, depth)) = stack.pop() {
         let holds_ids = d.file_name().is_some_and(|n| n.eq_ignore_ascii_case("scids") || n.eq_ignore_ascii_case("titlegroups"));
         for e in std::fs::read_dir(&d).into_iter().flatten().flatten().filter(|e| e.path().is_dir()) {
             if holds_ids {
-                ids.insert(e.file_name().to_string_lossy().to_lowercase());
+                found.push(e.path());
             } else if depth < 6 {
                 stack.push((e.path(), depth + 1));
             }
         }
     }
-    named_in(app_dir, ids)
+    found
 }
 
 /// Which of `ids` appear in a file under `dir`, as text or as Windows' UTF-16.
-fn named_in(dir: &Path, mut wanted: HashSet<String>) -> HashSet<String> {
+pub(crate) fn named_in(dir: &Path, mut wanted: HashSet<String>) -> HashSet<String> {
     let mut found = HashSet::new();
     let mut stack = vec![dir.to_path_buf()];
     let mut buf = vec![0u8; 1 << 20];

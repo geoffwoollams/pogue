@@ -150,6 +150,12 @@ impl Gui {
             return;
         }
 
+        if let Some(why) = self.missing_text(&app.id()) {
+            super::banner_frame(ui, super::Level::Warning, |ui| {
+                ui.label(why);
+            });
+            ui.add_space(4.0);
+        }
         // play / stop
         let running = self.is_running(app);
         let starting = self.starting.contains_key(&app.play_key());
@@ -365,6 +371,9 @@ impl Gui {
             if app.is_uwp() && ui.button(t!("💾 Saves")).clicked() {
                 let _ = std::fs::create_dir_all(&app.data_dir);
                 util::open_path(&app.data_dir);
+            }
+            if self.keeps_saves(app) && ui.button(t!("🕘 Earlier saves…")).on_hover_text(t!("Go back to the saves of another day")).clicked() {
+                self.earlier_saves(app);
             }
             match self.latest_log(app) {
                 Some((log, crash)) => {

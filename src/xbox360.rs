@@ -95,6 +95,11 @@ impl Runner for XeniaPogue {
         &["cache"]
     }
 
+    /// The saves only: what was downloaded for the game is beside them.
+    fn kept(&self, _: Console, data: &Path, k: &Known) -> Vec<String> {
+        crate::consoles::within(data, self.saves(data, k).into_iter().map(|d| d.join("00000001")).filter(|d| d.is_dir()).collect())
+    }
+
     /// A folder for each player, with one for each game in it.
     fn saves(&self, data: &Path, k: &Known) -> Vec<PathBuf> {
         std::fs::read_dir(data.join("content")).into_iter().flatten().flatten()

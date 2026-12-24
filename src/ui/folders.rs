@@ -1,0 +1,360 @@
+//! Library folders in the window: choosing them in Settings, giving what they have to the library as it is found, and the
+//! list of what can be installed from them. The looking is folders.rs's.
+use super::dialogs::{Dialog, Outcome};
+use super::fonts::Weight;
+use super::{Dim, Gui, Level, Pick};
+use crate::consoles::Console;
+use crate::folders::{Kept, Status, Took, Watched};
+use crate::util;
+use eframe::egui::{self, RichText};
+use std::collections::HashSet;
+use std::path::{Path, PathBuf};
+use std::sync::mpsc::{channel, Receiver, Sender};
+use std::time::{Duration, Instant};
+
+/// The library is read again this often while many games are added.
+const REFRESH: Duration = Duration::from_secs(3);
+/// Coming back to the window looks at network folders again, if that was longer ago than this.
+const LOOK_AGAIN: Duration = Duration::from_secs(60);
+
+enum Told {
+    Status(PathBuf, Status),
+    /// What became of one place, and the names of its new games.
+    Took(Took, Vec<String>),
+    Added,
+}
+
+pub(super) struct Folders {
+    list: Vec<Watched>,
+    tx: Sender<Told>,
+    rx: Receiver<Told>,
+    kept: Kept,
+    /// Games are being added.
+    adding: bool,
+    /// Given to the library, until the folder's thread says so too.
+    given: HashSet<PathBuf>,
+    new: Vec<String>,
+    refreshed: Option<Instant>,
+    looked: Option<Instant>,
+}
+
+impl Default for Folders {
+    fn default() -> Self {
+        let (tx, rx) = channel();
+        Folders { list: Vec::new(), tx, rx, kept: Kept::load(), adding: false, given: HashSet::new(), new: Vec::new(), refreshed: None, looked: None }
+    }
+}
+
+impl Folders {
+    /// A game whose files aren't there: Some(true) when its whole folder is away.
+    pub(super) fn missing(&self, id: &str) -> Option<bool> {
+        self.list.iter().find(|w| w.status.missing.contains(id)).map(|w| w.status.here == Some(false))
+    }
+
+    /// What can be installed: those shown, and those put away.
+    fn installable(&self) -> (Vec<PathBuf>, Vec<PathBuf>) {
+        self.list.iter().flat_map(|w| w.status.install.iter().cloned()).partition(|p| !self.kept.hidden.contains(p))
+    }
+}
+
+/// Why a folder can't be chosen beside those there are, and those it takes the place of.
+fn fits(new: &Path, list: &[PathBuf]) -> Result<Vec<PathBuf>, PathBuf> {
+    let real = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
+    let n = real(new);
+    if let Some(outer) = list.iter().find(|l| n.starts_with(real(l))) {
+        return Err(outer.clone());
+    }
+    Ok(list.iter().filter(|l| real(l).starts_with(&n)).cloned().collect())
+}
+
+impl Gui {
+    /// Follow the folders the settings name.
+    pub(super) fn folders_follow(&mut self) {
+        let wanted = self.settings.library_folders.clone();
+        self.folders.list.retain(|w| wanted.contains(&w.root));
+        for root in wanted {
+            if self.folders.list.iter().any(|w| w.root == root) {
+                continue;
+            }
+            let (tx, wake) = (self.folders.tx.clone(), self.wake());
+            let told = move |root, status| {
+                let _ = tx.send(Told::Status(root, status));
+                wake();
+            };
+            match Watched::new(root.clone(), told) {
+                Ok(w) => self.folders.list.push(w),
+                Err(e) => self.banner(Level::Error, t!("{name}: {message}", name = root.display(), message = e)),
+            }
+        }
+    }
+
+    pub(super) fn folder_chosen(&mut self, p: PathBuf) {
+        match fits(&p, &self.settings.library_folders) {
+            Err(outer) if outer == p => self.banner(Level::Info, t!("{folder} is looked through already.", folder = p.display())),
+            Err(outer) => self.banner(Level::Info, t!("{folder} is looked through already, with {outer}.", folder = p.display(), outer = outer.display())),
+            Ok(inner) => {
+                self.settings.library_folders.retain(|l| !inner.contains(l));
+                self.settings.library_folders.push(p);
+                self.settings.save();
+                self.folders_follow();
+            }
+        }
+    }
+
+    pub(super) fn folders_poll(&mut self) {
+        let told: Vec<Told> = self.folders.rx.try_iter().collect();
+        let mut finished = false;
+        for t in told {
+            match t {
+                Told::Status(root, status) => {
+                    if let Some(w) = self.folders.list.iter_mut().find(|w| w.root == root) {
+                        w.status = status;
+                    }
+                    let list = &self.folders.list;
+                    self.folders.given.retain(|p| list.iter().any(|w| w.has(p)));
+                }
+                Told::Took(t, new) => {
+                    self.folders.list.iter().for_each(|w| w.took(t.clone()));
+                    // (a game that only moved is read again too)
+                    let changed = !t.ids.is_empty();
+                    self.folders.new.extend(new);
+                    if changed && self.folders.refreshed.is_none_or(|r| r.elapsed() > REFRESH) {
+                        self.folders.refreshed = Some(Instant::now());
+                        self.scan_others();
+                    }
+                }
+                Told::Added => {
+                    self.folders.adding = false;
+                    finished = true;
+                }
+            }
+        }
+        if !self.folders.adding {
+            self.folders_add();
+        }
+        if finished && !self.folders.adding {
+            self.folders.refreshed = None;
+            self.scan_others();
+            match std::mem::take(&mut self.folders.new).as_slice() {
+                [] => {}
+                [title] => self.banner(Level::Success, t!("{title} was added from your folders", title)),
+                all => self.banner(Level::Success, tn!(all.len(), "{n} game was added from your folders", "{n} games were added from your folders")),
+            }
+        }
+        // back at the window: another computer may have changed what is in a network folder
+        if self.had_focus && self.folders.looked.is_none_or(|l| l.elapsed() > LOOK_AGAIN) {
+            if self.folders.looked.is_some() {
+                self.folders.list.iter().filter(|w| w.status.network).for_each(|w| w.look());
+            }
+            self.folders.looked = Some(Instant::now());
+        }
+    }
+
+    /// The next console's games that wait, once what they run on is here.
+    fn folders_add(&mut self) {
+        let waiting = |g: &Gui, c: Console| -> Vec<PathBuf> {
+            let key = c.source().key();
+            g.folders.list.iter().flat_map(|w| &w.status.games).filter(|(p, k)| k == key && !g.folders.given.contains(p)).map(|(p, _)| p.clone()).collect()
+        };
+        for c in Console::ALL {
+            if self.console_job(c).is_some() || !self.folders.list.iter().any(|w| !w.status.games.is_empty()) {
+                continue;
+            }
+            let places = waiting(self, c);
+            if places.is_empty() || !c.installed() {
+                continue;
+            }
+            let bios = if c == Console::Ps2 { self.folders.list.iter().flat_map(|w| w.status.bios.clone()).collect() } else { Vec::new() };
+            self.folders.given.extend(places.iter().cloned());
+            self.folders.adding = true;
+            let (tx, wake) = (self.folders.tx.clone(), self.wake());
+            std::thread::spawn(move || {
+                if crate::ps2::all_bios().is_empty() {
+                    let _ = bios.iter().find(|b: &&PathBuf| crate::ps2::take_bios(b).is_ok());
+                }
+                let said = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c.add_found(&places, &mut |t, new| {
+                    let _ = tx.send(Told::Took(t, new));
+                    wake();
+                })));
+                if said.is_err() {
+                    for p in places {
+                        let _ = tx.send(Told::Took(Took { place: p, ids: Vec::new(), failed: Some(t!("this file couldn't be read").into()) }, Vec::new()));
+                    }
+                }
+                let _ = tx.send(Told::Added);
+                wake();
+            });
+            return;
+        }
+    }
+
+    /// Over the library: that the folders have more, which has to be installed.
+    pub(super) fn folders_line(&mut self, ui: &mut egui::Ui) {
+        let n = self.folders.installable().0.len();
+        if n == 0 {
+            return;
+        }
+        ui.horizontal(|ui| {
+            ui.dim(tn!(n, "{n} more game in your folders can be installed", "{n} more games in your folders can be installed"));
+            if ui.button(t!("Show")).clicked() {
+                self.ask(Dialog::FromFolders { hidden: false });
+            }
+        });
+        ui.add_space(2.0);
+    }
+
+    pub(super) fn from_folders_dialog(&mut self, ui: &mut egui::Ui, hidden: &mut bool) -> Outcome {
+        ui.heading(t!("Games to install from your folders"));
+        ui.label(t!("These have to be installed before they can be played. The files stay where they are."));
+        let (shown, away) = self.folders.installable();
+        let all = if *hidden { &away } else { &shown };
+        let (mut install, mut turn) = (None, None);
+        let height = (ui.ctx().screen_rect().height() - 320.0).clamp(120.0, 420.0);
+        egui::ScrollArea::vertical().drag_to_scroll(false).max_height(height).auto_shrink([false, true]).show(ui, |ui| super::in_view(ui, |ui| {
+            if all.is_empty() {
+                ui.dim(t!("Nothing"));
+            }
+            for p in all {
+                ui.horizontal(|ui| {
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if ui.button(if *hidden { t!("Show again") } else { t!("Hide") }).clicked() {
+                            turn = Some(p.clone());
+                        }
+                        if ui.button(RichText::new(t!("Install")).bold()).clicked() {
+                            install = Some(p.clone());
+                        }
+                        ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
+                            ui.spacing_mut().item_spacing.y = 1.0;
+                            ui.add(egui::Label::new(RichText::new(name_of(p)).bold()).truncate());
+                            let folder = p.parent().unwrap_or(p).display().to_string();
+                            ui.add(egui::Label::new(RichText::new(folder).color(super::theme::dim(ui)).size(11.5)).truncate());
+                        });
+                    });
+                });
+                ui.add_space(4.0);
+            }
+        }));
+        if let Some(p) = turn {
+            let put_away = !*hidden;
+            Kept::change(|k| {
+                if put_away { k.hidden.insert(p); } else { k.hidden.remove(&p); }
+            });
+            self.folders.kept = Kept::load();
+        }
+        if let Some(p) = install {
+            Kept::change(|k| {
+                k.hidden.insert(p.clone());
+            });
+            self.folders.kept = Kept::load();
+            // (asked once this is closed)
+            self.folder_install = Some(p);
+            return Outcome::Close;
+        }
+        if !away.is_empty() || *hidden {
+            super::check(ui, hidden, t!("The ones you hid or installed ({n})", n = away.len()));
+        }
+        ui.add_space(8.0);
+        if ui.button(t!("Close")).clicked() { Outcome::Close } else { Outcome::Keep }
+    }
+
+    pub(super) fn library_settings(&mut self, ui: &mut egui::Ui) {
+        ui.label(RichText::new(t!("Folders with games")).bold());
+        ui.dim(t!("Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, and the others are offered for installing. The files stay where they are."));
+        let mut remove = None;
+        for w in &self.folders.list {
+            let s = &w.status;
+            ui.push_id(&w.root, |ui| {
+                ui.horizontal(|ui| {
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if ui.button(t!("Remove")).on_hover_text(t!("Pogue will no longer look through this folder. Its games stay in the library.")).clicked() {
+                            remove = Some(w.root.clone());
+                        }
+                        if ui.button("⟳").on_hover_text(t!("Look through it again now")).clicked() {
+                            w.look();
+                        }
+                        if ui.add_enabled(s.here == Some(true), egui::Button::new(t!("Open"))).clicked() {
+                            util::open_path(&w.root);
+                        }
+                        ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
+                            ui.spacing_mut().item_spacing.y = 1.0;
+                            ui.add(egui::Label::new(RichText::new(w.root.display().to_string()).strong()).truncate());
+                            ui.dim(match s.here {
+                                None => t!("Being looked through").to_string(),
+                                Some(false) => t!("Not there at the moment. Its games stay in the library.").to_string(),
+                                Some(true) => tn!(s.count, "{n} game", "{n} games").to_string(),
+                            });
+                        });
+                    });
+                });
+                if s.more {
+                    ui.dim(t!("This folder has more in it than Pogue looks through. Choose the folders in it that have games instead."));
+                }
+                if !s.failed.is_empty() {
+                    egui::CollapsingHeader::new(tn!(s.failed.len(), "{n} file couldn't be added", "{n} files couldn't be added")).id_salt("failed").show(ui, |ui| {
+                        for (p, why) in s.failed.iter().take(100) {
+                            ui.add(egui::Label::new(t!("{name}: {message}", name = name_of(p), message = why)).wrap()).on_hover_text(p.display().to_string());
+                        }
+                    });
+                }
+            });
+        }
+        if let Some(r) = remove {
+            self.settings.library_folders.retain(|l| *l != r);
+            self.settings.save();
+            self.folders_follow();
+            crate::folders::forget(&r);
+        }
+        if ui.button(t!("Add a folder…")).clicked() {
+            self.pick(Pick::LibraryFolder);
+        }
+        let out = self.folders.kept.removed.len();
+        if out > 0 && !self.folders.list.is_empty() {
+            ui.horizontal(|ui| {
+                ui.dim(tn!(out, "{n} game you removed isn't added again.", "{n} games you removed aren't added again."));
+                if ui.button(t!("Let them be added again")).on_hover_text(t!("Those that are still in your folders come back to the library.")).clicked() {
+                    Kept::change(|k| k.removed.clear());
+                    self.folders.kept = Kept::load();
+                    self.folders.list.iter().for_each(|w| w.forgot());
+                }
+            });
+        }
+        ui.add_space(10.0);
+        self.sources_settings(ui);
+    }
+
+    pub(super) fn folders_look(&self) {
+        self.folders.list.iter().for_each(|w| w.look());
+    }
+
+    /// The library has changed by the player's hand.
+    pub(super) fn folders_reread(&mut self) {
+        self.folders.kept = Kept::load();
+    }
+
+    /// What to say of a game whose files aren't there.
+    pub(super) fn missing_text(&self, id: &str) -> Option<&'static str> {
+        self.folders.missing(id).map(|away| if away {
+            t!("The folder it's in isn't there at the moment. Connect its disk or network share to play it.")
+        } else {
+            t!("Its files aren't in their folder any more. Put them back to play it, or remove it from the library.")
+        })
+    }
+}
+
+fn name_of(p: &Path) -> String {
+    p.file_name().unwrap_or(p.as_os_str()).to_string_lossy().to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn folders_inside_each_other() {
+        let list = [PathBuf::from("/nowhere/games/ps2"), PathBuf::from("/nowhere/games2")];
+        assert_eq!(fits(Path::new("/nowhere/games/ps2/a"), &list), Err(list[0].clone()));
+        assert_eq!(fits(Path::new("/nowhere/games2"), &list), Err(list[1].clone()));
+        assert_eq!(fits(Path::new("/nowhere/games"), &list), Ok(vec![list[0].clone()]));
+        assert_eq!(fits(Path::new("/nowhere/other"), &list), Ok(vec![]));
+    }
+}

@@ -100,6 +100,12 @@ impl Runner for XboxPogue {
         &["shaders"]
     }
 
+    fn kept(&self, _: Console, data: &Path, k: &Known) -> Vec<String> {
+        let own = self.saves(data, k).into_iter().filter(|p| !p.starts_with(data.join("states")));
+        let small = own.filter(|p| !p.starts_with(data.join("hdd/Partition1/TDATA")) || crate::saves::size_and_newest(p).0 <= MOST_TEMPORARY);
+        crate::consoles::within(data, small.collect())
+    }
+
     /// Its folders on the console's hard disk, and its saved states.
     fn saves(&self, data: &Path, k: &Known) -> Vec<PathBuf> {
         let id = k.title_id.to_lowercase();
@@ -111,6 +117,9 @@ impl Runner for XboxPogue {
             }).map(|f| f.path()).collect()
     }
 }
+
+/// What a game may have among its temporary files that is progress is small: more than this is a cache.
+const MOST_TEMPORARY: u64 = 64 << 20;
 
 #[cfg(test)]
 mod tests {

@@ -131,6 +131,7 @@ impl Gui {
             if let Some(e) = &self.apps_error {
                 ui.colored_label(super::theme::red(ui), t!("Couldn't read the library: {e}", e));
             }
+            self.folders_line(ui);
             let apps: Vec<App> = self.visible_apps().into_iter().cloned().collect();
             if apps.is_empty() {
                 if self.apps_loading {
@@ -181,6 +182,9 @@ impl Gui {
             ui.label(t!("Install a UWP app or game, add a Windows game, or add the UWP games already on this PC. \
                       Games from Steam, Lutris, Heroic and Bottles can show here too: tick them in Settings."));
             ui.add_space(16.0);
+            if ui.add(egui::Button::new(t!("Choose a folder with games…")).min_size(egui::vec2(320.0, 32.0))).clicked() {
+                self.pick(super::Pick::LibraryFolder);
+            }
             if ui.add(egui::Button::new(t!("Install from a package file (.appx, .msix)…")).min_size(egui::vec2(320.0, 32.0))).clicked() {
                 self.pick(super::Pick::Package);
             }
@@ -249,6 +253,9 @@ impl Gui {
         if self.is_running(a) {
             return (t!("Running").into(), super::theme::ok(ui));
         }
+        if let Some(away) = self.folders.missing(&a.id()) {
+            return (if away { t!("Its folder is away") } else { t!("Its files are gone") }.into(), super::theme::warn(ui));
+        }
         if self.starting.contains_key(&a.play_key()) {
             return (t!("Starting…").into(), super::theme::accent(ui));
         }
@@ -294,6 +301,10 @@ impl Gui {
         let tile = Rect::from_min_size(rect.min + egui::vec2(PAD * z, PAD * z), Vec2::splat(rect.width() - 2.0 * PAD * z));
         if !self.paint_live_tile(ui, a, tile) {
             self.paint_icon(ui, ui.painter(), a, tile, 0.0);
+        }
+        // its files aren't there: under a veil
+        if self.folders.missing(&a.id()).is_some() {
+            ui.painter().rect_filled(tile, 0.0, ui.visuals().panel_fill.gamma_multiply(0.65));
         }
         // pointed at: the same outline, thinner, without growing
         let pointed = hover * (1.0 - sel);
@@ -355,6 +366,9 @@ impl Gui {
         }
         let icon = Rect::from_min_size(rect.min + egui::vec2(10.0, 6.0), Vec2::splat(40.0));
         self.paint_icon(ui, ui.painter(), a, icon, 5.0);
+        if self.folders.missing(&a.id()).is_some() {
+            ui.painter().rect_filled(icon, 5.0, ui.visuals().panel_fill.gamma_multiply(0.65));
+        }
         let x = icon.right() + 12.0;
         // the name and the line under it stop short of the status and play time on the right
         let room = (rect.right() - 170.0 - x).max(60.0);
@@ -371,6 +385,7 @@ impl Gui {
         ui.painter().text(egui::pos2(x, rect.top() + 29.0), egui::Align2::LEFT_TOP, sub, font, super::theme::dim(ui));
         let (status, color) = self.status_line(ui, a);
         let rec = self.records.get(&a.play_key()).cloned().unwrap_or_default();
+        let color = if sel > 0.5 { ui.visuals().strong_text_color() } else { color };
         ui.painter().text(egui::pos2(rect.right() - 12.0, rect.top() + 9.0), egui::Align2::RIGHT_TOP, status, egui::FontId::proportional(12.5), color);
         ui.painter().text(egui::pos2(rect.right() - 12.0, rect.top() + 29.0), egui::Align2::RIGHT_TOP, util::human_duration(rec.seconds),
                           egui::FontId::proportional(12.0), super::theme::dim(ui));

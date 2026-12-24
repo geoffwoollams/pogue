@@ -120,6 +120,71 @@ fn any_disc(d: &mut dyn Disc) -> Seen {
     }
 }
 
+/// A single game: a file, or a PlayStation 3 game's folder. Unlike `look`, nothing is searched for in other folders.
+pub fn one(p: &Path) -> Seen {
+    if p.is_dir() {
+        return if is_ps3_folder(p) { Seen::Games(vec![Console::Ps3]) } else { Seen::Other };
+    }
+    match file(p) {
+        Seen::Other if is_bios(p) => Seen::Bios,
+        seen => seen,
+    }
+}
+
+/// Whether a file with this name can be a game of a console's, as far as its name says.
+pub fn worth_opening(name: &str) -> bool {
+    Path::new(name).extension().is_none_or(|e| IMAGES.iter().any(|i| e.eq_ignore_ascii_case(i)))
+}
+
+/// The names of the programs that make a folder a game's.
+pub fn is_program_name(name: &str) -> bool {
+    BY_PROGRAM.iter().any(|b| name.eq_ignore_ascii_case(b.0))
+}
+
+/// The files that belong to this one (a CD's tracks to its .cue, a set's discs to its .m3u), and whether it names some
+/// that aren't here.
+pub fn parts(p: &Path) -> (Vec<PathBuf>, bool) {
+    let ext = p.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+    let text = || {
+        let small = p.metadata().is_ok_and(|m| m.is_file() && m.len() <= MOST_TEXT);
+        String::from_utf8_lossy(&small.then(|| std::fs::read(p).ok()).flatten().unwrap_or_default()).to_string()
+    };
+    match ext.as_str() {
+        "cue" => {
+            let mut named: Vec<String> = text().lines().filter_map(crate::disc::cue_file).collect();
+            named.dedup();
+            let found = cue_files(p);
+            let missing = found.len() < named.len();
+            (found, missing)
+        }
+        "m3u" => {
+            let (mut found, mut missing) = (Vec::new(), false);
+            for l in text().lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')) {
+                // (only beside it or below it, and never another list)
+                let f = p.with_file_name("").join(l);
+                let inside = Path::new(l).components().all(|c| matches!(c, std::path::Component::Normal(_) | std::path::Component::CurDir));
+                if !inside || f.extension().is_some_and(|e| e.eq_ignore_ascii_case("m3u")) {
+                    continue;
+                }
+                if !f.is_file() {
+                    missing = true;
+                    continue;
+                }
+                let (more, without) = parts(&f);
+                missing |= without;
+                found.push(f);
+                found.extend(more);
+            }
+            (found, missing)
+        }
+        "mds" | "ccd" => match crate::disc::track(p) {
+            Ok(t) => (vec![t.file], false),
+            Err(_) => (Vec::new(), true),
+        },
+        _ => (Vec::new(), false),
+    }
+}
+
 /// The files a .cue names that are there: a CD's data and its music.
 pub fn cue_files(cue: &Path) -> Vec<PathBuf> {
     if !cue.metadata().is_ok_and(|m| m.is_file() && m.len() <= MOST_TEXT) {

@@ -99,6 +99,14 @@ pub fn cards_and_states(data: &Path, k: &Known) -> Vec<PathBuf> {
     ["cards", "states"].iter().map(|d| data.join(d).join(&k.title_id)).filter(|d| d.is_dir()).collect()
 }
 
+/// The files of a game's own memory cards (not the copy the second one's runner makes of a card before it changes it).
+pub fn card_files(data: &Path, k: &Known) -> Vec<String> {
+    let cards = std::fs::read_dir(data.join("cards").join(&k.title_id)).into_iter().flatten().flatten();
+    let mut all: Vec<PathBuf> = cards.map(|f| f.path()).filter(|p| p.extension().is_none_or(|e| e != "before")).collect();
+    all.sort();
+    crate::consoles::within(data, all)
+}
+
 pub const RESOLUTION: &str = n!("Higher is sharper, and more work for the graphics card. Automatic goes by the display and the graphics card.");
 /// Times the console's own resolution (the first one's and the second's).
 pub const SIZES: &[(&str, &str)] = &[("auto", n!("Automatic")), ("1", "1x"), ("2", "2x"), ("3", "3x"), ("4", "4x"), ("5", "5x"), ("6", "6x"), ("7", "7x"), ("8", "8x")];

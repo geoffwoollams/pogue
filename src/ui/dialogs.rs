@@ -35,6 +35,10 @@ pub enum Dialog {
     Tutorial(Box<super::tutorial::TutorialForm>),
     SelfUpdate(crate::github::Release),
     ConfirmRemoveSelf,
+    /// What the library folders have to install, or (`hidden`) what was put away of it.
+    FromFolders { hidden: bool },
+    /// A game's earlier saves, to go back to one (history.rs).
+    EarlierSaves(Box<super::history::Earlier>),
     /// The first Android games: what is downloaded for them (android.rs), and how much.
     AndroidFirst { files: Vec<PathBuf>, size: u64 },
     /// The first games of a console: what is downloaded for them (`size` bytes).
@@ -102,8 +106,9 @@ pub(super) enum Outcome {
 }
 
 /// The settings window's sections: icon and name.
-pub const SECTIONS: [(&str, &str); 8] = [
+pub const SECTIONS: [(&str, &str); 9] = [
     ("⚙", n!("General")),
+    ("📚", n!("Library")),
     ("👤", n!("Player profile")),
     ("⟳", n!("Updates")),
     ("🔗", n!("Files and links")),
@@ -156,6 +161,8 @@ impl Gui {
                 modal(ctx, "install", 480.0, |ui| self.install_dialog(ui, &path, is_file, info, existing, same, launcher))
             }
             Dialog::Found { items, launcher } => modal(ctx, "found", 560.0, |ui| self.found_dialog(ui, items, launcher)),
+            Dialog::EarlierSaves(e) => modal(ctx, "earliersaves", 560.0, |ui| self.earlier_saves_dialog(ui, e)),
+            Dialog::FromFolders { hidden } => modal(ctx, "fromfolders", 620.0, |ui| self.from_folders_dialog(ui, hidden)),
             Dialog::AddMany { rows, launcher } => modal(ctx, "addmany", 620.0, |ui| self.add_many_dialog(ui, rows, launcher)),
             Dialog::NetSend { ids, saves, saves_only, peer } => {
                 let (ids, saves_only) = (ids.clone(), *saves_only);
@@ -830,7 +837,7 @@ impl Gui {
         ui.add_space(6.0);
     }
 
-    fn sources_settings(&mut self, ui: &mut egui::Ui) {
+    pub(super) fn sources_settings(&mut self, ui: &mut egui::Ui) {
         ui.label(RichText::new(t!("Games from other launchers")).bold());
         ui.dim(t!("Tick a launcher to show the games it has installed in the library, kept up to date by themselves. They start through the launcher, without its window."));
         let mut changed = false;
@@ -910,12 +917,13 @@ impl Gui {
                 ui.spacing_mut().item_spacing.y = 8.0;
                 match chosen {
                     0 => self.general_settings(ui),
-                    1 => self.profile_settings(ui),
-                    2 => self.update_settings(ui),
-                    3 => self.file_types_settings(ui),
-                    4 => self.network_settings(ui),
-                    5 => self.playstation_settings(ui),
-                    6 => self.advanced_settings(ui),
+                    1 => self.library_settings(ui),
+                    2 => self.profile_settings(ui),
+                    3 => self.update_settings(ui),
+                    4 => self.file_types_settings(ui),
+                    5 => self.network_settings(ui),
+                    6 => self.playstation_settings(ui),
+                    7 => self.advanced_settings(ui),
                     _ => self.about_settings(ui),
                 }
             }));
@@ -1014,8 +1022,6 @@ impl Gui {
                 show_analytics();
             }
         });
-        ui.add_space(6.0);
-        self.sources_settings(ui);
     }
 
     /// The offline Microsoft and Xbox player every game sees: name, picture, Minecraft skin, and what games may do

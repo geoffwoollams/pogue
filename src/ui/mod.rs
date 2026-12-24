@@ -3,6 +3,8 @@ mod activity;
 mod android;
 mod ready;
 mod consoles;
+mod folders;
+mod history;
 mod bundle;
 pub(crate) mod fonts;
 mod backdrop;
@@ -178,6 +180,8 @@ pub enum Pick {
     Package,
     Folder,
     Iso,
+    /// A folder whose games are in the library by themselves.
+    LibraryFolder,
     /// An Android game (or several).
     Android,
     /// A console's game: a disc image, or its folder.
@@ -416,6 +420,9 @@ pub struct Gui {
     tile_wake: f64,
     /// The Location settings' lookups (location.rs).
     location: location::LocationUi,
+    folders: folders::Folders,
+    /// Chosen in the list of what the folders have to install: opened once that is closed.
+    folder_install: Option<PathBuf>,
     ctx: egui::Context,
 }
 
@@ -570,9 +577,12 @@ impl Gui {
             tile_anim: HashMap::new(),
             tile_wake: f64::MAX,
             location: Default::default(),
+            folders: Default::default(),
+            folder_install: None,
             ctx,
         };
         gui.location_at_start();
+        gui.folders_follow();
         // the installed copy keeps its menu entry current (a self-update may change it)
         if selfinstall::running_installed_copy() {
             let _ = selfinstall::write_menu_entry(&paths::installed_exe());
@@ -642,7 +652,7 @@ impl Gui {
             gui.banner(Level::Warning, t!("There's no X11 display, so games can't open their windows: install Xwayland \
                 (the xwayland or xorg-xwayland package), or turn it on in your desktop's settings, then restart Pogue."));
         }
-        // for testing: open Settings at a section (POGUE_TEST_SETTINGS=0..7)
+        // for testing: open Settings at a section (POGUE_TEST_SETTINGS=0..8)
         if let Some(section) = std::env::var("POGUE_TEST_SETTINGS").ok().and_then(|v| v.parse::<usize>().ok()) {
             gui.dialog = Some(Dialog::Settings { section: section.min(dialogs::SECTIONS.len() - 1) });
         }
@@ -1169,6 +1179,10 @@ impl Gui {
         if !self.others_loading && self.last_others_scan.elapsed() >= Duration::from_secs(30) {
             self.scan_others();
         }
+        self.folders_poll();
+        if let Some(p) = self.folder_install.take_if(|_| self.dialog.is_none()) {
+            self.open_path(p);
+        }
         let (ui_events, finished) = self.jobs.poll();
         self.job_notices();
         for e in ui_events {
@@ -1540,6 +1554,11 @@ impl Gui {
         if a.other_source() == Some(crate::others::Source::Android) && !self.android_can_play(a) {
             return;
         }
+        if let Some(why) = self.missing_text(&a.id()) {
+            self.folders_look();
+            self.banner(Level::Warning, why);
+            return;
+        }
         if !self.console_can_play(a) {
             return;
         }
@@ -1564,6 +1583,7 @@ impl Gui {
                 Pick::Package | Pick::AddVersionFile => packages(rfd::FileDialog::new().set_directory(&home)).set_title(t!("Choose a package file")).pick_file(),
                 Pick::FrameworkFile(_) => rfd::FileDialog::new().add_filter(t!("Framework packages and DLLs"), &["appx", "msix", "dll"])
                     .set_title(t!("Choose a framework package or mrt100.dll")).set_directory(&home).pick_file(),
+                Pick::LibraryFolder => rfd::FileDialog::new().set_title(t!("Choose a folder with games")).set_directory(&home).pick_folder(),
                 Pick::Android => rfd::FileDialog::new().add_filter(t!("Android games"), &["apk", "APK", "xapk", "XAPK", "apks", "APKS", "apkm", "APKM"])
                     .set_title(t!("Choose an Android game")).set_directory(&home).pick_file(),
                 Pick::ConsoleFile => rfd::FileDialog::new().set_title(t!("Choose an Xbox or PlayStation game")).set_directory(&home).pick_file(),
@@ -1626,6 +1646,7 @@ impl Gui {
     fn picked(&mut self, pick: Pick, path: PathBuf) {
         match pick {
             Pick::Package | Pick::Folder | Pick::Iso | Pick::Android | Pick::ConsoleFile | Pick::ConsoleFolder => self.open_path(path),
+            Pick::LibraryFolder => self.folder_chosen(path),
             Pick::OsFolder | Pick::OsFile => {
                 let found = (path.is_dir() && crate::guestos::detect_folder(&path).is_some())
                     || (crate::guestos::maybe_disk_image(&path) && crate::guestos::detect_image(&path).is_some())
@@ -2090,6 +2111,7 @@ impl Gui {
                 if saves {
                     rm(home.clone())?;
                     let _ = std::fs::remove_file(paths::play_dir().join(format!("{}.json", app.play_key())));
+                    crate::history::History::of(&app.play_key(), 1).forget();
                 } else {
                     // everything but its saves, which stay in versions/<package>/<slot>/data for a later install
                     for d in ["prefix", "apps", "packages"] {
@@ -2121,6 +2143,7 @@ impl Gui {
             if saves {
                 for k in keys {
                     let _ = std::fs::remove_file(paths::play_dir().join(format!("{k}.json")));
+                    crate::history::History::of(&k, 1).forget();
                 }
             }
             ctx.ui(UiEvent::RefreshApps { select: None });
@@ -2135,6 +2158,7 @@ impl Gui {
             let _ = &rt;
             if saves {
                 let _ = std::fs::remove_file(paths::play_dir().join(format!("{name}@{slot}.json")));
+                crate::history::History::of(&format!("{name}@{slot}"), 1).forget();
             }
             ctx.line(crate::uwp::remove_slot(ctx, &crate::uwp::Data::main(), &name, &slot, saves)?);
             ctx.ui(UiEvent::RefreshApps { select: Some(name.clone()) });
@@ -2297,7 +2321,7 @@ impl eframe::App for Gui {
                 self.failure_notice(&key, &r, &title);
             }
         }
-        // for testing: a console's dialog (POGUE_TEST_DIALOG=bios, first, or remove or several for the game selected)
+        // for testing: a console's dialog (POGUE_TEST_DIALOG=bios, first, folders, or remove, several or earlier for the game selected)
         if self.frames > 10 {
             if let Ok(which) = std::env::var("POGUE_TEST_DIALOG") {
                 std::env::remove_var("POGUE_TEST_DIALOG");

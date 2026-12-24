@@ -32,7 +32,7 @@ pub use games::{run as run_game, Request as GameRequest};
 
 mod appimage;
 mod games;
-mod userfiles;
+pub(crate) mod userfiles;
 
 const START_SH: &str = include_str!("export/start.sh");
 pub const DEFAULT_USER: &str = "player";

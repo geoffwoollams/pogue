@@ -99,6 +99,12 @@ impl Runner for Ps2Pogue {
     fn names_folders(&self, k: &Known) -> bool {
         ps::names_folders(k)
     }
+    fn kept(&self, _: Console, data: &Path, k: &Known) -> Vec<String> {
+        ps::card_files(data, k)
+    }
+    fn shared(&self) -> &'static [&'static str] {
+        &["cards/shared"]
+    }
     fn saves(&self, data: &Path, k: &Known) -> Vec<PathBuf> {
         ps::cards_and_states(data, k)
     }

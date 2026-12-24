@@ -163,6 +163,15 @@ pub trait Runner: Sync {
     }
     /// The folders a game's saves are in, among the runner's own files.
     fn saves(&self, data: &Path, k: &Known) -> Vec<PathBuf>;
+    /// The files and folders with a game's progress, for its earlier saves: from the data folder. Never saved states, nor
+    /// what other games have in the same file.
+    fn kept(&self, _: Console, data: &Path, k: &Known) -> Vec<String> {
+        within(data, self.saves(data, k))
+    }
+    /// The same of what all its games share.
+    fn shared(&self) -> &'static [&'static str] {
+        &[]
+    }
     /// Whether what a game is called by there can name folders to delete.
     fn names_folders(&self, k: &Known) -> bool {
         k.title_id.len() == 8 && k.title_id.chars().all(|c| c.is_ascii_hexdigit())
@@ -276,6 +285,16 @@ pub struct Part {
 pub fn title_key(k: &Known) -> String {
     let id = k.title_id.to_lowercase();
     if id.len() == 8 && id.chars().all(|c| c.is_ascii_hexdigit()) && id != "00000000" { id } else { util::slug(&k.name) }
+}
+
+/// A game's earlier saves (or those of what the console's games share), and where they are put back.
+#[derive(Clone)]
+pub struct Kept {
+    pub history: crate::history::History,
+    pub base: PathBuf,
+    pub units: Vec<String>,
+    pub shared: bool,
+    pub player: usize,
 }
 
 /// The consoles whose list had no runner for this kind of computer when it was last looked at.
@@ -592,6 +611,35 @@ impl Known {
     }
 }
 
+/// Paths as they are from this folder.
+pub fn within(data: &Path, all: Vec<PathBuf>) -> Vec<String> {
+    all.iter().filter_map(|p| Some(p.strip_prefix(data).ok()?.to_str()?.to_string())).collect()
+}
+
+/// Held while a list of games is read, changed and written: games are added by several threads.
+fn lock_games() -> std::sync::MutexGuard<'static, ()> {
+    static ONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    ONE.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// Whether two files are copies of the same disc: as large, and the same in a few places.
+fn same_disc(a: &Path, b: &Path) -> bool {
+    use std::io::{Read, Seek, SeekFrom};
+    let data = |p: &Path| if p.extension().is_some_and(|e| e.eq_ignore_ascii_case("cue")) { detect::cue_files(p).into_iter().next() } else { Some(p.to_path_buf()) };
+    let (Some(a), Some(b)) = (data(a), data(b)) else { return false };
+    let size = |p: &Path| p.metadata().ok().filter(|m| m.is_file()).map(|m| m.len());
+    let Some(len) = size(&a).filter(|l| size(&b) == Some(*l)) else { return false };
+    let (Ok(mut a), Ok(mut b)) = (std::fs::File::open(a), std::fs::File::open(b)) else { return false };
+    let mut part = |at: u64| {
+        let mut read = |f: &mut std::fs::File| {
+            let mut out = Vec::new();
+            f.seek(SeekFrom::Start(at)).and_then(|_| f.take(64 << 10).read_to_end(&mut out)).ok().map(|_| out)
+        };
+        read(&mut a).is_some_and(|x| read(&mut b) == Some(x))
+    };
+    (0..16).all(|n| part(len / 16 * n))
+}
+
 pub fn write_json(file: &Path, what: &impl Serialize) -> Result<(), String> {
     let json = serde_json::to_vec_pretty(what).map_err(|e| e.to_string())?;
     std::fs::create_dir_all(file.parent().unwrap_or(file)).and_then(|_| util::write_atomic(file, &json)).map_err(|e| format!("{}: {e}", file.display()))
@@ -693,14 +741,18 @@ impl Console {
                     Err(e) => failed.push(t!("{name}: {message}", name = title, message = e)),
                 }
             }
+            let one = lock_games();
             let mut all = self.games();
             for k in some {
+                let base = self.base(&k);
+                crate::folders::Kept::change(|kept| kept.removed.retain(|r| r.0 != self.source().key() || r.1 != base));
                 let id = self.runner().keep(&mut all, k);
                 let game = self.to_game(&id, &all[&id]);
                 added.retain(|g| g.id != game.id);
                 added.push(game);
             }
             write_json(&self.games_file(), &all)?;
+            drop(one);
             if ctx.cancelled() {
                 break;
             }
@@ -742,8 +794,129 @@ impl Console {
         self.ask(&mut cmd)
     }
 
+    /// Its games' ids and files.
+    pub fn places(self) -> Vec<(String, PathBuf)> {
+        self.games().into_iter().map(|(id, k)| (format!("{}:{id}", self.source().key()), k.path)).collect()
+    }
+
+    /// What a game is called by when no other is in the library.
+    fn base(self, k: &Known) -> String {
+        self.runner().keep(&mut BTreeMap::new(), k.clone())
+    }
+
+    /// Add what was found in a library folder, quietly: a game that is there already stays as it is, unless its file is
+    /// gone or this is another of its discs, and one the player took out stays out. `each` gets what became of every
+    /// place, and the names of the new games.
+    pub fn add_found(self, places: &[PathBuf], each: &mut dyn FnMut(crate::folders::Took, Vec<String>)) {
+        let key = self.source().key();
+        for p in places {
+            let place = p.canonicalize().unwrap_or_else(|_| p.clone());
+            let (mut ids, mut new, mut failed) = (Vec::new(), Vec::new(), None);
+            let found = self.info(&place);
+            if found.as_ref().is_ok_and(|f| f.is_empty()) {
+                failed = Some(t!("no {console} game was found in it", console = self.name()).to_string());
+            }
+            let found = found.unwrap_or_else(|e| {
+                failed = Some(e);
+                Vec::new()
+            });
+            for mut k in found {
+                if k.name.trim().is_empty() {
+                    k.name = p.file_stem().unwrap_or_default().to_string_lossy().to_string();
+                }
+                let k = match self.runner().prepare(&Ctx::quiet(), self, k) {
+                    Ok(Some(k)) => k,
+                    Ok(None) => continue,
+                    Err(e) => {
+                        failed = Some(e);
+                        continue;
+                    }
+                };
+                if crate::folders::Kept::load().has(key, &self.base(&k)) {
+                    continue;
+                }
+                let name = k.name.clone();
+                let _one = lock_games();
+                let mut all = self.games();
+                let before = all.clone();
+                let (id, is_new) = self.join(&mut all, k, &|id, p| crate::folders::is_there(&format!("{key}:{id}"), p));
+                if all != before {
+                    if let Err(e) = write_json(&self.games_file(), &all) {
+                        failed = Some(e);
+                        continue;
+                    }
+                }
+                ids.push(format!("{key}:{id}"));
+                new.extend(is_new.then_some(name));
+            }
+            each(crate::folders::Took { place: p.clone(), ids, failed }, new);
+        }
+    }
+
+    /// Put a game that was found among those there are. Its id, and whether it is new. `there`: whether a game's file is.
+    fn join(self, all: &mut BTreeMap<String, Known>, mut k: Known, there: &dyn Fn(&str, &Path) -> bool) -> (String, bool) {
+        let base = self.base(&k);
+        let files = |k: &Known| if k.discs.is_empty() { vec![k.path.clone()] } else { k.discs.clone() };
+        // (the original Xbox's games come in editions, which are games of their own)
+        let same: Vec<String> = all.iter().filter(|(_, o)| self.base(o) == base && (self != Console::Xbox || o.version == k.version)).map(|(id, _)| id.clone()).collect();
+        let Some(id) = same.iter().find(|id| files(&all[*id]).contains(&k.path)).or(same.first()).cloned() else {
+            return (self.runner().keep(all, k), true);
+        };
+        let old = all[&id].clone();
+        // (`there` knows of a game's first file only)
+        let is_here = |f: &PathBuf| if *f == old.path { there(&id, f) } else { f.exists() };
+        let (here, gone): (Vec<PathBuf>, Vec<PathBuf>) = files(&old).into_iter().partition(is_here);
+        if here.is_empty() {
+            k.icon = k.icon.or(old.icon);
+            all.insert(id.clone(), k);
+            return (id, false);
+        }
+        let new: Vec<PathBuf> = files(&k).into_iter().filter(|f| !here.contains(f) && !here.iter().any(|h| same_disc(h, f))).collect();
+        let another = k.disc_count > 1 || self == Console::Xbox360 && k.hash != old.hash;
+        if !new.is_empty() && another {
+            // (one that was moved takes the place of the one that is gone)
+            let moved = |g: &&PathBuf| new.iter().any(|n| n.file_name() == g.file_name());
+            let mut discs: Vec<PathBuf> = here.iter().chain(gone.iter().filter(|g| !moved(g))).chain(&new).cloned().collect();
+            discs.sort_by_key(|d| d.file_name().map(|n| n.to_string_lossy().to_lowercase()));
+            let mut o = old.clone();
+            o.disc_count = o.disc_count.max(k.disc_count);
+            o.path = if self == Console::Xbox360 && here.contains(&old.path) { old.path.clone() } else { discs.iter().find(|d| !gone.contains(d)).unwrap_or(&discs[0]).clone() };
+            o.discs = discs;
+            all.insert(id.clone(), o);
+        } else if !here.contains(&old.path) {
+            all.insert(id.clone(), Known { path: here[0].clone(), ..old });
+        }
+        (id, false)
+    }
+
     pub fn known(self, id: &str) -> Option<Known> {
         self.games().remove(id)
+    }
+
+    /// Whose earlier saves there are of a game: a history, where it is, what is in it, and whether all games share it.
+    pub fn histories(self, id: &str, k: &Known, player: usize) -> Vec<Kept> {
+        let r = self.runner();
+        let base = self.data_of(player);
+        let mut all = Vec::new();
+        if r.names_folders(k) {
+            all.push(Kept { history: crate::history::History::of(id, player), units: r.kept(self, &base, k), base: base.clone(), shared: false, player });
+        }
+        if !r.shared().is_empty() {
+            let units = r.shared().iter().map(|s| s.to_string()).collect();
+            all.push(Kept { history: crate::history::History::of(&format!("{}+shared", self.source().key()), player), units, base, shared: true, player });
+        }
+        all
+    }
+
+    /// After a game has ended: its saves are copied, if they changed.
+    pub fn keep_saves(self, id: &str, k: &Known, players: usize) {
+        for n in 1..=players {
+            for h in self.histories(id, k, n) {
+                if let Err(e) = h.history.take(&h.base, &h.units) {
+                    eprintln!("pogue: the saves weren't copied: {e}");
+                }
+            }
+        }
     }
 
     /// How much room a game takes on the console's hard disk, besides its saves.
@@ -759,9 +932,17 @@ impl Console {
 
     /// Take a game out of the library. Its files stay; its saves, and what it installed, go if the player wants them to.
     pub fn remove(self, id: &str, saves: bool, installed: bool) -> Result<(), String> {
+        let one = lock_games();
         let mut all = self.games();
         let Some(k) = all.remove(id) else { return Ok(()) };
         write_json(&self.games_file(), &all)?;
+        drop(one);
+        // (a library folder that has it doesn't bring it back)
+        if !crate::settings::Settings::load().library_folders.is_empty() {
+            crate::folders::Kept::change(|kept| {
+                kept.removed.insert((self.source().key().into(), self.base(&k), k.name.clone()));
+            });
+        }
         if let Some(i) = k.icon.as_ref().filter(|i| all.values().all(|o| o.icon.as_ref() != Some(i))) {
             let _ = std::fs::remove_file(i);
         }
@@ -773,6 +954,9 @@ impl Console {
             Options::save_all(self, &options)?;
         }
         crate::instances::Seats::forget(self, id);
+        if saves {
+            (1..=self.all_data().len()).for_each(|n| crate::history::History::of(&game, n).forget());
+        }
         // (another copy of the game in the library has the same saves)
         if self.runner().names_folders(&k) && all.values().all(|o| o.title_id != k.title_id) {
             let r = self.runner();
@@ -1083,6 +1267,7 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
         Ok(a) => more.extend(a),
         Err(e) => return session.failed(1, e, None),
     }
+    c.all_data().iter().for_each(|d| crate::history::ready(d));
     // (got while it plays, for its next start)
     std::thread::spawn(move || c.runner().refresh(c, false));
     if let Some(at) = crate::instances::asked_for() {
@@ -1131,6 +1316,8 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
     let stopped = stopping.is_some();
     let wrote = std::fs::read(&log).map(|l| String::from_utf8_lossy(&l).to_string()).unwrap_or_default();
     c.runner().played(c, g.native_id(), &wrote);
+    session.game_exited();
+    c.keep_saves(&g.id, &k, 1);
     if exit != 0 && !stopped {
         return session.failed(exit, c.why_it_ended(&wrote, crashed), Some(log));
     }
@@ -1204,5 +1391,79 @@ mod tests {
             assert_eq!((Console::of(c.source()), c.runner().parts()[0].name), (Some(c), RUNTIME));
             assert!(c.list_file().ends_with(".txt") && c.runner().resolutions().first().is_none_or(|r| r.0 == 0));
         }
+    }
+
+    #[test]
+    fn found_games_join_those_there_are() {
+        let d = std::env::temp_dir().join(format!("pogue-join-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(d.join("b")).unwrap();
+        let file = |n: &str, what: &[u8]| {
+            std::fs::write(d.join(n), what).unwrap();
+            d.join(n)
+        };
+        let game = |path: &Path, count: u32| Known { path: path.into(), name: "A Game".into(), title_id: "SLUS-00001".into(), disc_count: count, ..Default::default() };
+        let there = |_: &str, p: &Path| p.exists();
+        let c = Console::Psx;
+        let mut all = BTreeMap::new();
+        let (one, copy, two) = (file("G (Disc 1).chd", b"first"), file("b/other name.chd", b"first"), file("G (Disc 2).chd", b"secnd"));
+        let (id, new) = c.join(&mut all, game(&one, 2), &there);
+        assert!(new && id == "slus-00001");
+        // the same again, and a copy of it elsewhere
+        let before = all.clone();
+        assert_eq!(c.join(&mut all, game(&one, 2), &there), (id.clone(), false));
+        assert_eq!(c.join(&mut all, game(&copy, 2), &there), (id.clone(), false));
+        assert_eq!(all, before);
+        // its second disc
+        c.join(&mut all, game(&two, 2), &there);
+        assert_eq!((all[&id].discs.clone(), &all[&id].path), (vec![one.clone(), two.clone()], &one));
+        // the first was moved to another folder
+        let moved = d.join("b/G (Disc 1).chd");
+        std::fs::rename(&one, &moved).unwrap();
+        c.join(&mut all, game(&moved, 2), &there);
+        assert_eq!((all[&id].discs.clone(), &all[&id].path), (vec![moved.clone(), two.clone()], &moved));
+        // all of it is gone, and the copy is found
+        std::fs::remove_file(&moved).unwrap();
+        std::fs::remove_file(&two).unwrap();
+        c.join(&mut all, game(&copy, 2), &there);
+        assert_eq!((all.len(), &all[&id].path), (1, &copy));
+        // a game on one disc never changes places with its copy
+        let mut all = BTreeMap::new();
+        let again = file("again.chd", b"another dump");
+        c.join(&mut all, game(&copy, 1), &there);
+        c.join(&mut all, game(&again, 1), &there);
+        assert_eq!((all.len(), &all[&id].path), (1, &copy));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn what_is_kept_of_each_consoles_saves() {
+        let d = std::env::temp_dir().join(format!("pogue-kept-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let xuid = "B13EBABEBABEBABE";
+        for f in ["cards/SLUS-00001/card1.mcd", "cards/SLUS-00001/card1.ps2.before", "cards/shared/card1.mcd", "cards/SLUS-00002/card1.mcd", "states/SLUS-00001/slot1.state",
+                  "rpcs3/dev_hdd0/home/00000001/savedata/BLUS00001-SAVE/PARAM.SFO", "rpcs3/dev_hdd0/home/00000001/savedata/BLUS00002/x", "rpcs3/dev_hdd0/game/BLUS00001/EBOOT.BIN",
+                  "hdd/Partition1/UDATA/4d530003/a", "hdd/Partition1/TDATA/4d530003/b", "hdd/eeprom.bin", "states/4d530003.1/s",
+                  &format!("content/{xuid}/4D530003/00000001/save"), &format!("content/{xuid}/4D530003/00000002/addon"), &format!("content/{xuid}/4D530004/00000001/save")] {
+            std::fs::create_dir_all(d.join(f).parent().unwrap()).unwrap();
+            std::fs::write(d.join(f), b"x").unwrap();
+        }
+        let kept = |c: Console, id: &str| {
+            let mut all = c.runner().kept(c, &d, &Known { title_id: id.into(), ..Default::default() });
+            all.sort();
+            all
+        };
+        assert_eq!(kept(Console::Psx, "SLUS-00001"), ["cards/SLUS-00001/card1.mcd"]);
+        assert_eq!(kept(Console::Ps2, "SLUS-00001"), ["cards/SLUS-00001/card1.mcd"]);
+        assert_eq!(kept(Console::Ps3, "BLUS00001"), ["rpcs3/dev_hdd0/home/00000001/savedata/BLUS00001-SAVE"]);
+        assert_eq!(kept(Console::Xbox, "4D530003"), ["hdd/Partition1/TDATA/4d530003", "hdd/Partition1/UDATA/4d530003"]);
+        assert_eq!(kept(Console::Xbox360, "4D530003"), [format!("content/{xuid}/4D530003/00000001")]);
+        // a cache isn't progress, however it is called
+        std::fs::File::create(d.join("hdd/Partition1/TDATA/4d530003/cache")).unwrap().set_len(65 << 20).unwrap();
+        assert_eq!(kept(Console::Xbox, "4D530003"), ["hdd/Partition1/UDATA/4d530003"]);
+        // a game without a number of its own has no folder that is only its
+        let k = Known { name: "A Game".into(), title_id: "../x".into(), ..Default::default() };
+        assert!(Console::Psx.histories("psx:a-game", &k, 1).iter().all(|h| h.shared) && Console::Xbox.histories("xbox:a-game", &k, 1).is_empty());
+        let _ = std::fs::remove_dir_all(&d);
     }
 }

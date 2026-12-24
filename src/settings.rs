@@ -120,6 +120,8 @@ pub struct Settings {
     pub sidebar_hidden: bool,
     /// Launchers whose games are shown in the library ("steam", "lutris", "heroic", "bottles"): none until chosen.
     pub sources_on: Vec<String>,
+    /// Folders whose games are in the library by themselves (folders.rs).
+    pub library_folders: Vec<PathBuf>,
     /// The player name games see (WINE_UWP_GAMERTAG): empty for wine-pogue's own (the first name of the account).
     pub gamertag: String,
     /// The gamer picture games see (WINE_UWP_GAMERPIC): Pogue's copy of the picture chosen, or None for Pogue's logo.
@@ -282,6 +284,7 @@ impl Default for Settings {
             players_open: false,
             sidebar_hidden: false,
             sources_on: Vec::new(),
+            library_folders: Vec::new(),
             gamertag: String::new(),
             gamerpic: None,
             mc_skin: None,

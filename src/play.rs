@@ -710,6 +710,9 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
         Err(e) => return session.failed(1, e, None),
     };
     let Prepared { mut cmd, log } = prepared;
+    if let Some((_, base, _)) = store_saves(app) {
+        crate::history::ready(&base);
+    }
     let mut child = match cmd.spawn() {
         Ok(c) => c,
         Err(e) => return session.failed(127, t!("couldn't start Wine: {e}", e), Some(log)),
@@ -762,9 +765,34 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
             crash = Some(to);
         }
     }
+    if let Some((h, base, units)) = store_saves(app) {
+        if let Err(e) = h.take(&base, &units) {
+            eprintln!("pogue: the saves weren't copied: {e}");
+        }
+    }
     prune_logs(&format!("run-{key}-"));
     let error = (status != 0 && !stopped).then(|| last_wine_message(&log)).flatten();
     session.finish(status, stopped, Some(log), crash, error)
+}
+
+/// A Store app's earlier saves, the folder they are from, and what is copied of it: all the app's own folders but those for
+/// temporary files, and what Xbox Live would keep for it.
+pub fn store_saves(app: &App) -> Option<(crate::history::History, PathBuf, Vec<String>)> {
+    const NOT_KEPT: [&str; 5] = ["tempstate", "localcache", "ac", "temp", "inetcache"];
+    let data = app.data_dir.canonicalize().ok().filter(|d| d.is_dir())?;
+    let history = crate::history::History::of(&app.play_key(), 1);
+    let user = crate::saves::user_dir(&app.prefix).and_then(|u| u.canonicalize().ok()).filter(|u| data.starts_with(u));
+    let base = user.clone().unwrap_or_else(|| data.clone());
+    let own = std::fs::read_dir(&data).ok()?.flatten().map(|e| e.path());
+    let mut units: Vec<PathBuf> = own.filter(|p| !NOT_KEPT.contains(&p.file_name().unwrap_or_default().to_string_lossy().to_lowercase().as_str())).collect();
+    if let Some(store) = user.map(|u| u.join("AppData/Local/wine-pogue/titlestorage")).filter(|s| s.is_dir()) {
+        let id = |p: &PathBuf| p.file_name().unwrap_or_default().to_string_lossy().to_lowercase();
+        let stored = crate::export::userfiles::stored(&store);
+        let mine = history.own_ids(stored.iter().map(id).collect(), |new| crate::export::userfiles::named_in(&app.app_dir, new));
+        units.extend(stored.into_iter().filter(|p| mine.contains(&id(p))));
+    }
+    units.sort();
+    Some((history, base.clone(), crate::consoles::within(&base, units)))
 }
 
 struct Prepared {
@@ -918,8 +946,13 @@ fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, Stri
 
 /// The time now, formatted with strftime.
 fn local_time(fmt: &str) -> String {
+    local_time_of(util::now(), fmt)
+}
+
+/// A time (seconds since 1970) here, written as strftime has it.
+pub fn local_time_of(at: u64, fmt: &str) -> String {
     unsafe {
-        let t = libc::time(std::ptr::null_mut());
+        let t = at as libc::time_t;
         let mut tm: libc::tm = std::mem::zeroed();
         libc::localtime_r(&t, &mut tm);
         let mut buf = [0u8; 64];
@@ -1039,5 +1072,26 @@ mod tests {
         assert!(!is_run_process(std::process::id() as i32));
         assert!(!is_run_process(i32::MAX));
         assert!(!is_run_process(0));
+    }
+
+    #[test]
+    fn what_is_kept_of_a_store_apps_saves() {
+        let d = std::env::temp_dir().join(format!("pogue-store-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let user = d.join("prefix/drive_c/users/player");
+        let store = "AppData/Local/wine-pogue/titlestorage/json/users/xuid_1/scids";
+        for f in ["AppData/Local/Packages/A.Game_x/LocalState/save.dat", "AppData/Local/Packages/A.Game_x/Settings/settings.dat", "AppData/Local/Packages/A.Game_x/TempState/log",
+                  "AppData/Local/Packages/A.Game_x/LocalCache/big", "AppData/Local/Packages/Other_x/LocalState/save.dat", &format!("{store}/aaaa-1/f"), &format!("{store}/bbbb-2/f")] {
+            std::fs::create_dir_all(user.join(f).parent().unwrap()).unwrap();
+            std::fs::write(user.join(f), b"x").unwrap();
+        }
+        std::fs::create_dir_all(d.join("app")).unwrap();
+        std::fs::write(d.join("app/xboxservices.config"), b"{\"scid\": \"AAAA-1\"}").unwrap();
+        let app = App { name: format!("Test.Kept{}", std::process::id()), prefix: d.join("prefix"), app_dir: d.join("app"), data_dir: user.join("AppData/Local/Packages/A.Game_x"), ..Default::default() };
+        let (h, base, units) = store_saves(&app).unwrap();
+        h.forget();
+        assert_eq!(base, user.canonicalize().unwrap());
+        assert_eq!(units, ["AppData/Local/Packages/A.Game_x/LocalState", "AppData/Local/Packages/A.Game_x/Settings", &format!("{store}/aaaa-1")]);
+        let _ = std::fs::remove_dir_all(&d);
     }
 }

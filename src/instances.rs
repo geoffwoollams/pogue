@@ -713,6 +713,8 @@ pub fn run(c: Console, key: &str, id: &str, k: &Known, o: &Options, more: &[OsSt
         std::thread::sleep(Duration::from_millis(100));
     }
     clear_all();
+    session.game_exited();
+    c.keep_saves(key, k, who.len());
     let ends = ends.join().unwrap_or_default();
     let said = |i: usize| logs.get(i).and_then(|l| std::fs::read(l).ok()).map(|l| String::from_utf8_lossy(&l).to_string()).unwrap_or_default();
     c.runner().played(c, id, &said(0));

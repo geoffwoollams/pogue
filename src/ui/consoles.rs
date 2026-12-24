@@ -189,7 +189,7 @@ impl Gui {
         let title = self.title_of(app);
         ui.heading(t!("Remove {title} from the library?", title));
         ui.label(t!("The game's own files stay where they are, so you can add it again."));
-        super::check(ui, saves, t!("Delete its saves too (this can't be undone)"));
+        super::check(ui, saves, t!("Delete its saves too, and the copies of earlier ones (this can't be undone)"));
         if let Some(size) = app.other.as_ref().and_then(|g| self.console_facts(c, g.native_id()).1) {
             super::check(ui, installed, t!("Delete what the game installed too ({size})", size = util::human_size(size)))
                 .on_hover_text(t!("The game makes it again when it's next started, and its updates and extra content have to be installed again. A few games keep their progress there."));
@@ -218,6 +218,7 @@ impl Gui {
             Ok(()) => self.banner(Level::Success, t!("{title} is removed", title)),
             Err(e) => self.banner(Level::Error, t!("Removing {title}: {e}", title, e)),
         }
+        self.folders_reread();
         self.state.renamed.remove(&app.name);
         self.state.save();
         self.settings.hidden.retain(|h| h != &id);
@@ -380,6 +381,8 @@ impl Gui {
         match (which, selected) {
             ("bios", _) => self.ask_bios(None),
             ("several", Some(app)) => self.ask_several(&app),
+            ("earlier", Some(app)) => self.earlier_saves(&app),
+            ("folders", _) => self.ask(Dialog::FromFolders { hidden: false }),
             ("remove", Some(app)) => self.ask(Dialog::RemoveOther { app, delete_prefix: false, installed: false }),
             _ => for c in [Console::Ps2, Console::Ps3] {
                 self.ask(Dialog::ConsoleFirst { console: c, places: vec!["/games/A game.iso".into()], size: c.download_size() });
