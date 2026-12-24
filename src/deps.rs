@@ -11,6 +11,13 @@ pub struct Missing {
     packages: [&'static str; 4],
 }
 
+#[cfg(test)]
+impl Missing {
+    pub fn for_test(what: &'static str, why: &'static str) -> Missing {
+        Missing { what, why, required: true, packages: [""; 4] }
+    }
+}
+
 fn lib_present(name: &str) -> bool {
     let debian = format!("lib/{}-linux-gnu", Arch::HERE.name());
     [&format!("/usr/{debian}"), "/usr/lib64", "/usr/lib", &format!("/{debian}"), "/lib64", "/usr/local/lib"]

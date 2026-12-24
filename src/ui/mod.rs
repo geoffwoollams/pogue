@@ -2532,6 +2532,7 @@ impl Gui {
                             }
                         }).response
                     }).inner;
+                    let r = r.on_disabled_hover_ui(|ui| { ui.label(self.why_no_install()); });
                     self.install_id = Some(r.id);
                     let mut item = |r: &egui::Response| items.push((r.rect.left(), r.id));
                     item(&r);
@@ -2636,22 +2637,41 @@ impl Gui {
             });
     }
 
+    fn folder_unusable(&self) -> String {
+        match runtime::usable_folder(&self.rt.dir) {
+            Err(e) => t!("{e}. To go back to the wine-pogue Pogue downloads, open Settings, Updates.", e),
+            Ok(()) => t!("The wine-pogue folder {folder} can't be used. To go back to the wine-pogue Pogue downloads, open Settings, Updates.", folder = self.rt.dir.display()),
+        }.into()
+    }
+
+    /// Why nothing can be installed while there is no wine-pogue.
+    fn why_no_install(&self) -> String {
+        if !self.rt.managed() {
+            return self.folder_unusable();
+        }
+        if self.runtime_job.is_some() {
+            return t!("wine-pogue is still being set up: this works once it's ready.").into();
+        }
+        let none = t!("wine-pogue isn't installed yet.");
+        match missing_text(self.missing_deps.iter().filter(|m| m.required)) {
+            Some(missing) => format!("{none}\n{missing}"),
+            None => none.into(),
+        }
+    }
+
     fn banners_ui(&mut self, ui: &mut egui::Ui) {
         ui.spacing_mut().item_spacing.y = 2.0;
         if !self.rt.installed() && !self.rt.managed() {
-            let text = match runtime::usable_folder(&self.rt.dir) {
-                Err(e) => t!("{e}. To go back to the wine-pogue Pogue downloads, open Settings, Updates.", e),
-                Ok(()) => t!("The wine-pogue folder {folder} can't be used. To go back to the wine-pogue Pogue downloads, open Settings, Updates.", folder = self.rt.dir.display()),
-            };
+            let text = self.folder_unusable();
             banner_frame(ui, Level::Warning, |ui| { ui.label(text); });
         }
         if !self.missing_deps.is_empty() {
             let required = self.missing_deps.iter().any(|m| m.required);
-            let names: Vec<String> = self.missing_deps.iter().map(|m| t!("{what} ({why})", what = m.what, why = m.why)).collect();
+            let missing = missing_text(self.missing_deps.iter()).unwrap_or_default();
             let cmd = deps::install_command(&self.missing_deps);
             let mut dismiss = false;
             banner_frame(ui, if required { Level::Error } else { Level::Warning }, |ui| {
-                ui.label(t!("Missing on this PC: {list}.", list = names.join("; ")));
+                ui.label(missing);
                 if let Some(c) = &cmd {
                     ui.horizontal(|ui| {
                         ui.label(t!("Install with:"));
@@ -2823,6 +2843,12 @@ impl Gui {
             }
         }
     }
+}
+
+/// What of the host's tools is missing and what each is for; None: nothing.
+fn missing_text<'a>(missing: impl Iterator<Item = &'a deps::Missing>) -> Option<String> {
+    let names: Vec<String> = missing.map(|m| t!("{what} ({why})", what = m.what, why = m.why).into()).collect();
+    (!names.is_empty()).then(|| t!("Missing on this PC: {list}.", list = names.join("; ")).into())
 }
 
 pub fn banner_frame(ui: &mut egui::Ui, level: Level, add: impl FnOnce(&mut egui::Ui)) {
@@ -3390,6 +3416,15 @@ mod tests {
         frame(vec![button(40.0, 75.0, true)]);
         frame(vec![button(40.0, 75.0, false)]);
         assert_eq!((moves, clicks), (2, 1));
+    }
+
+    #[test]
+    fn what_is_missing() {
+        let curl = crate::deps::Missing::for_test("curl", "downloads framework packages");
+        let xz = crate::deps::Missing::for_test("xz", "unpacks the wine-pogue runners");
+        assert_eq!(super::missing_text([].iter()), None);
+        assert_eq!(super::missing_text([curl, xz].iter()).unwrap(),
+                   "Missing on this PC: curl (downloads framework packages); xz (unpacks the wine-pogue runners).");
     }
 
     /// The window's edge resizes it, also where a list that can be dragged goes up to it; a drag begun elsewhere doesn't.
