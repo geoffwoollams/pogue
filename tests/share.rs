@@ -1,9 +1,14 @@
 //! `pogue --share-screens` with small stand-ins for the runners, on a hidden X server with one to three screens.
 //! Without Xvfb nothing is tested.
-use std::io::Read;
+use std::io::{Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::os::unix::net::UnixStream;
 use std::os::unix::process::ExitStatusExt;
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicU8, Ordering};
+use std::sync::mpsc::{channel, Receiver, Sender};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 use x11rb::connection::Connection;
 use x11rb::protocol::randr::{self, ConnectionExt as _};
@@ -70,6 +75,8 @@ struct Desk {
     helper: Option<Child>,
     /// The point on the screen that is filled first.
     at: Option<(i32, i32)>,
+    /// The display the helper is given instead of the server's own.
+    through: Option<String>,
 }
 
 impl Desk {
@@ -88,7 +95,7 @@ impl Desk {
         let display = format!(":{number}");
         let (conn, n) = x11rb::connect(Some(&display)).unwrap();
         let root = conn.setup().roots[n].root;
-        Some(Desk { server, display, conn, root, dir, helper: None, at: None })
+        Some(Desk { server, display, conn, root, dir, helper: None, at: None, through: None })
     }
 
     /// A screen; the first one takes the server's only output, so that there is none beside those of the test.
@@ -112,7 +119,7 @@ impl Desk {
     fn start(&mut self, count: usize, spread: bool, keyboard: Option<usize>, wait: u64, stuck: Option<usize>) {
         let me = std::env::current_exe().unwrap();
         let instances: Vec<_> = (0..count).map(|i| {
-            let mut env = serde_json::json!({ "NAME": format!("game{i}"), "DIR": self.dir });
+            let mut env = serde_json::json!({ "NAME": format!("game{i}"), "DIR": self.dir, "DISPLAY": self.display });
             if stuck == Some(i) {
                 env["STUCK"] = "1".into();
             }
@@ -122,7 +129,7 @@ impl Desk {
         let spec = self.dir.join("spec.json");
         std::fs::write(&spec, serde_json::json!({ "instances": instances, "spread": spread, "wait": wait, "title": "Test", "at": self.at }).to_string()).unwrap();
         self.helper = Some(Command::new(env!("CARGO_BIN_EXE_pogue")).arg("--share-screens").arg(&spec)
-            .env("DISPLAY", &self.display).env_remove("WAYLAND_DISPLAY").env_remove("XAUTHORITY").env("XDG_RUNTIME_DIR", &self.dir)
+            .env("DISPLAY", self.through.as_ref().unwrap_or(&self.display)).env_remove("WAYLAND_DISPLAY").env_remove("XAUTHORITY").env("XDG_RUNTIME_DIR", &self.dir)
             .stdout(std::fs::File::create(self.dir.join("told")).unwrap()).spawn().unwrap());
     }
 
@@ -562,4 +569,104 @@ fn what_cannot_be_started() {
     assert_eq!(run("{}").0, Some(2));
     assert_eq!(run(r#"{"instances":[]}"#).0, Some(2));
     assert_eq!(run(r#"{"instances":[{"command":["/nonexistent"]}]}"#), (Some(1), "{\"code\":null,\"instance\":0,\"signal\":null}\n".into()));
+}
+
+/// A way to the X server that can keep a question back: between its asking and its answer anything can happen then.
+struct Between {
+    display: String,
+    /// Keep the next question of this kind back.
+    kind: Arc<AtomicU8>,
+    /// One is kept back.
+    kept: Receiver<()>,
+    go_on: Sender<()>,
+}
+
+impl Between {
+    fn new(server: &str) -> Between {
+        // a display's number is its port's without 6000, so not every free port is one
+        let ways = TcpListener::bind("127.0.0.1:0").unwrap();
+        let display = format!("127.0.0.1:{}", ways.local_addr().unwrap().port() - 6000);
+        let socket = format!("/tmp/.X11-unix/X{}", server.trim_start_matches(':'));
+        let kind = Arc::new(AtomicU8::new(0));
+        let (tell, kept) = channel();
+        let (go_on, wait) = channel();
+        let wanted = kind.clone();
+        std::thread::spawn(move || {
+            let (client, _) = ways.accept().unwrap();
+            client.set_nodelay(true).unwrap();
+            let server = UnixStream::connect(socket).unwrap();
+            let (mut from, mut to) = (server.try_clone().unwrap(), client.try_clone().unwrap());
+            std::thread::spawn(move || {
+                let _ = std::io::copy(&mut from, &mut to);
+                let _ = to.shutdown(std::net::Shutdown::Both);
+            });
+            let _ = Between::pass_on(client, &server, &wanted, &tell, &wait);
+            let _ = server.shutdown(std::net::Shutdown::Both);
+        });
+        Between { display, kind, kept, go_on }
+    }
+
+    fn pass_on(mut client: TcpStream, mut server: &UnixStream, wanted: &AtomicU8, tell: &Sender<()>, wait: &Receiver<()>) -> std::io::Result<()> {
+        // the greeting: the lengths of a name and of a key, each filled up to four bytes
+        let mut head = [0; 12];
+        client.read_exact(&mut head)?;
+        let long = |i: usize| usize::from(u16::from_ne_bytes([head[i], head[i + 1]])).next_multiple_of(4);
+        let mut rest = vec![0; long(6) + long(8)];
+        client.read_exact(&mut rest)?;
+        server.write_all(&[&head[..], &rest].concat())?;
+        loop {
+            // a question: its kind, and its length in fours, or 0 and the length after it
+            let mut question = vec![0; 4];
+            client.read_exact(&mut question)?;
+            let mut long = u32::from(u16::from_ne_bytes([question[2], question[3]]));
+            if long == 0 {
+                question.resize(8, 0);
+                client.read_exact(&mut question[4..])?;
+                long = u32::from_ne_bytes(question[4..].try_into().unwrap());
+            }
+            let read = question.len();
+            question.resize(long as usize * 4, 0);
+            client.read_exact(&mut question[read..])?;
+            if wanted.compare_exchange(question[0], 0, Ordering::SeqCst, Ordering::SeqCst).is_ok() {
+                let _ = tell.send(());
+                let _ = wait.recv();
+            }
+            server.write_all(&question)?;
+        }
+    }
+}
+
+/// A game's window that comes while the helper waits for the answer to a question of its own: nothing else tells it of
+/// the window afterwards, and the game would wait for ever.
+#[test]
+fn a_window_between_question_and_answer() {
+    let Some(mut desk) = Desk::new("between") else { return };
+    let between = Between::new(&desk.display);
+    desk.through = Some(between.display.clone());
+    desk.plug("A", A, true);
+    desk.start(1, true, None, 5, None);
+    desk.expect(&[(0, A)]);
+    let tree = |w| desk.conn.query_tree(w).unwrap().reply().unwrap();
+    let slot = tree(desk.window(0)).parent;
+    let mut cover = slot;
+    while tree(cover).parent != desk.root {
+        cover = tree(cover).parent;
+    }
+    // everything the helper has put off is done
+    std::thread::sleep(Duration::from_millis(2500));
+    // word that the cover may have moved: a while later the helper asks where it is, and has nothing else to do then
+    between.kind.store(TRANSLATE_COORDINATES_REQUEST, Ordering::SeqCst);
+    let moved = ConfigureNotifyEvent {
+        response_type: CONFIGURE_NOTIFY_EVENT, sequence: 0, event: cover, window: cover, above_sibling: x11rb::NONE,
+        x: 0, y: 0, width: A.2 as u16, height: A.3 as u16, border_width: 0, override_redirect: false,
+    };
+    desk.conn.send_event(false, cover, EventMask::STRUCTURE_NOTIFY, moved).unwrap().check().unwrap();
+    between.kept.recv_timeout(Duration::from_secs(10)).expect("the helper asks where the cover is");
+    let w = desk.conn.generate_id().unwrap();
+    desk.conn.create_window(x11rb::COPY_DEPTH_FROM_PARENT, w, slot, 0, 0, 320, 240, 0, WindowClass::INPUT_OUTPUT, 0, &CreateWindowAux::new()).unwrap();
+    desk.conn.change_property8(PropMode::REPLACE, w, AtomEnum::WM_NAME, AtomEnum::STRING, b"game1").unwrap();
+    desk.conn.map_window(w).unwrap().check().unwrap();
+    // the server has sent word of it by now, so that comes before the answer
+    between.go_on.send(()).unwrap();
+    desk.expect(&[(0, A), (1, A)]);
 }
