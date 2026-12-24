@@ -614,23 +614,53 @@ fn remove_leftovers(name: &str) {
     }
 }
 
+/// The prefixes there are for games that run on this runner's Wine: the shared ones, and those of single games.
+fn prefixes(settings: &Settings, target: &Runtime) -> Vec<PathBuf> {
+    use crate::wingames::Runner;
+    let own = crate::apps::load(target).unwrap_or_default().into_iter()
+        .filter(|a| !a.broken() && crate::play::runner_for(settings, a).root == target.root).map(|a| a.prefix);
+    let windows = crate::wingames::load_all().into_iter().filter(|g| g.runner == Runner::WinePogue).map(|g| g.prefix);
+    // (Windows programs run on the runner that is picked for all)
+    let windows: Vec<PathBuf> = if Runtime::current(settings).root == target.root {
+        windows.chain([paths::default_prefix(), paths::retro_prefix(), paths::uwp_prefix()]).collect()
+    } else {
+        Vec::new()
+    };
+    let mut all: Vec<PathBuf> = Vec::new();
+    for p in own.chain(windows).filter(|p| p.join("system.reg").is_file()) {
+        if !all.contains(&p) {
+            all.push(p);
+        }
+    }
+    all
+}
+
+/// Whether Wine would bring this prefix up to date at the next start in it: it notes the time of the wine.inf it was made with.
+pub fn is_behind(rt: &Runtime, prefix: &Path) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    let Ok(inf) = std::fs::metadata(rt.root.join("share/wine/wine.inf")) else { return true };
+    std::fs::read_to_string(prefix.join(".update-timestamp")).ok().and_then(|t| t.trim().parse::<i64>().ok()) != Some(inf.mtime())
+}
+
+/// Bring a prefix up to date with this Wine, with the fixes Pogue makes before a start.
+pub fn update_prefix(rt: &Runtime, prefix: &Path) -> bool {
+    let quiet = |c: &mut Command| c.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|s| s.success());
+    let done = quiet(rt.wine_cmd("wineboot", prefix).arg("-u").env("WINEDLLOVERRIDES", rt.setup_overrides()).env("WINEBOOT_HIDE_DIALOG", "1"));
+    quiet(rt.wine_cmd("wineserver", prefix).arg("-w"));
+    crate::uwp::complete_prefix(rt, prefix);
+    done && !is_behind(rt, prefix)
+}
+
 /// After a runner is replaced, if Settings asks for it: bring the prefixes of the games that run on it up to date with
-/// the new Wine now (else Wine does it as each game next starts), with the fixes Pogue makes before a start.
+/// the new Wine now (else Wine does it as each game next starts).
 pub fn update_prefixes(ctx: &Ctx, target: &Runtime) {
     let settings = crate::settings::Settings::load();
     if !settings.update_prefixes_now {
         return;
     }
-    let Ok(apps) = crate::apps::load(target) else { return };
-    let mut todo: Vec<(PathBuf, Runtime)> = Vec::new();
-    for app in apps.iter().filter(|a| a.is_uwp() && !a.broken()) {
-        let rt = crate::play::runner_for(&settings, app);
-        if rt.root == target.root && app.prefix.join("system.reg").is_file() && !todo.iter().any(|(p, _)| *p == app.prefix) {
-            todo.push((app.prefix.clone(), rt));
-        }
-    }
+    let todo: Vec<PathBuf> = prefixes(&settings, target).into_iter().filter(|p| is_behind(target, p)).collect();
     let n = todo.len();
-    for (i, (prefix, rt)) in todo.into_iter().enumerate() {
+    for (i, prefix) in todo.iter().enumerate() {
         ctx.step(if n > 1 {
             t!("Updating the games' Wine prefixes for the new Wine ({i} of {n})", i = i + 1, n)
         } else {
@@ -638,10 +668,10 @@ pub fn update_prefixes(ctx: &Ctx, target: &Runtime) {
         });
         ctx.progress(Some(i as f32 / n as f32));
         ctx.line(format!("Updating {}", prefix.display()));
-        let _ = rt.wine_cmd("wineboot", &prefix).arg("-u").env("WINEDLLOVERRIDES", rt.setup_overrides())
-            .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
-        let _ = rt.wine_cmd("wineserver", &prefix).arg("-w").stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
-        crate::uwp::complete_prefix(&rt, &prefix);
+        if !update_prefix(target, prefix) {
+            // (Wine tries again as a game there starts)
+            ctx.line(format!("{}: it couldn't be updated", prefix.display()));
+        }
     }
     ctx.progress(None);
 }
@@ -949,6 +979,32 @@ mod tests {
                 std::fs::remove_dir_all(&dir).unwrap();
             }
         }
+    }
+
+    /// With a real runner (HOME: a folder for this alone, with the runner in it), and run with --ignored.
+    #[test]
+    #[ignore]
+    fn every_kind_of_prefix_is_updated() {
+        let settings = Settings { update_prefixes_now: true, ..Default::default() };
+        settings.save();
+        let rt = Runtime::current(&settings);
+        let own = paths::app_prefixes().join("kites");
+        let ctx = Ctx::quiet();
+        for p in [&own, &paths::default_prefix()] {
+            crate::wingames::ensure_prefix_quietly(&ctx, &rt, p).unwrap();
+            assert!(!is_behind(&rt, p));
+            std::fs::write(p.join(".update-timestamp"), "1\n").unwrap();
+        }
+        let exe = own.join("drive_c/kites/kites.bat");
+        std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
+        std::fs::write(&exe, "").unwrap();
+        crate::wingames::WinGame { id: "kites".into(), title: "Kites".into(), exe, prefix: own.clone(), ..Default::default() }.save().unwrap();
+        update_prefixes(&ctx, &rt);
+        assert!(!is_behind(&rt, &own) && !is_behind(&rt, &paths::default_prefix()));
+        // (nothing to do: at once)
+        let t = std::time::Instant::now();
+        update_prefixes(&ctx, &rt);
+        assert!(t.elapsed().as_secs() < 2);
     }
 
     #[test]
