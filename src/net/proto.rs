@@ -192,7 +192,7 @@ pub enum Msg {
     /// Playing together (lobby.rs). Who plays there, with their picture or without: answered with a Card.
     Who { picture: bool },
     Card(super::lobby::Card),
-    /// An invite: answered with Got, whatever becomes of it. No: it is declined.
+    /// An invite: answered with Got, whatever becomes of it. No: it is declined, or taken back by who sent it.
     Invite(super::lobby::InviteSay),
     Got,
     No { room: String, key: String },

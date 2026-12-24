@@ -11,7 +11,7 @@ impl Gui {
     /// The games a bundle is made of: those picked with Ctrl+click when this one is among them, else this one.
     pub(super) fn bundle_ids(&self, id: &str) -> Vec<String> {
         let picked: Vec<String> = self.picked.iter()
-            .filter(|p| self.apps.iter().any(|a| &a.id() == *p && crate::bundle::can_bundle(a))).cloned().collect();
+            .filter(|p| self.apps.iter().any(|a| &a.id() == *p && crate::bundle::can_export(a))).cloned().collect();
         if picked.len() > 1 && picked.iter().any(|p| p == id) { picked } else { vec![id.to_string()] }
     }
 

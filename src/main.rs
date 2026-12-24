@@ -1,6 +1,7 @@
 //! Pogue: a game library for UWP (Microsoft Store) apps run with wine-pogue.
 #[macro_use]
 mod i18n;
+mod autostart;
 mod background;
 mod tray;
 mod daily;
@@ -116,10 +117,18 @@ Usage:
   pogue --bundle FILE.pogue GAME...
                                save games set up here as a .pogue bundle (their files, names, pictures, options and
                                controller layouts), to add to Pogue on another computer by opening it there. GAME:
-                               a Store app's package name, or win:<id> for a Windows, Windows 3.x or DOS game
+                               a Store app's package name, win:<id> for a Windows, Windows 3.x or DOS game, or
+                               psx:<id> and the like for a console's
                                (pogue --known-games lists them)
   pogue --quit                 close Pogue, also when it waits for invites without its window (games go on)
-  pogue --arcade-reset         turn arcade mode off and forget its code (for an owner who forgot it)
+  pogue --arcade-setup FILE [--name NAME] [--desk CHECK]
+                               set this computer up for arcade mode with a setup file of Pogue Manager: Pogue is
+                               installed, starts at the next login, and gets everything from there by itself.
+                               NAME: what the computer is called there. CHECK: take the file only if it is from
+                               the desk with these letters and digits. Ends with 0 when it is done, or was before;
+                               2: the file or CHECK is wrong; 3: the computer has another owner; 4: it couldn't be saved
+  pogue --arcade-reset         turn arcade mode off and forget its code and the desks it is paired with (for an owner who
+                               forgot the code)
   pogue --version
 ";
 
@@ -174,9 +183,10 @@ fn main() {
                 std::process::exit(run_mode::open_with_wine(std::path::Path::new(&file), args.collect()));
             }
             "--arcade-session" => std::process::exit(arcade::session::run()),
+            "--arcade-setup" => std::process::exit(arcade::setup::main(args.collect())),
             "--arcade-reset" => {
                 match arcade::reset() {
-                    Ok(()) => println!("Arcade mode is off and its code is forgotten. Start Pogue again; a code can be chosen in Settings, under Advanced."),
+                    Ok(()) => println!("Arcade mode is off, and its code and desks are forgotten. Start Pogue again; a code can be chosen in Settings, under Advanced."),
                     Err(e) => {
                         eprintln!("{e}");
                         std::process::exit(1);
@@ -582,6 +592,13 @@ fn main() {
                 return;
             }
             "--background" => std::process::exit(background::run()),
+            // (the desktop starts it: autostart.rs)
+            "--at-login" => {
+                let s = settings::Settings::load();
+                if s.login_quiet && background::stays(&s) {
+                    background::become_(&["--background".into()]);
+                }
+            }
             "--test-remove" => {
                 // for testing: remove an app as the library's Uninstall does (--data: its saves too)
                 let Some(name) = args.next() else { std::process::exit(2) };
@@ -832,11 +849,11 @@ fn bundle_cli(dest: &std::path::Path, ids: &[String]) -> i32 {
     let installed = if rt.installed() { apps::load(&rt).unwrap_or_default() } else { Vec::new() };
     let mut picked = Vec::new();
     for id in ids {
-        let app = match id.strip_prefix("win:") {
+        let app = match others::source_of(id) {
             Some(_) => others::find(id).map(|g| others::to_app(&g)),
             None => installed.iter().find(|a| a.id() == *id).or_else(|| installed.iter().find(|a| a.name == *id && a.home.is_none())).cloned(),
         };
-        match app.filter(bundle::can_bundle) {
+        match app.filter(bundle::can_export) {
             Some(a) => picked.push(a),
             None => {
                 eprintln!("error: no game {id} is set up here that can go in a bundle (pogue --known-games lists them)");

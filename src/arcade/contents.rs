@@ -1,0 +1,392 @@
+//! Games and settings from the owner's desk (Pogue Manager): what is here, by the names the desk knows, and what it sends put in
+//! place. A game comes as a .pogue bundle (bundle.rs), which the protocol crate has received and checked; `install` is called when
+//! nobody plays, and gives up when somebody comes. No saves are taken from a bundle: visitors have their own.
+use super::updates::Between;
+use super::{Config, Place};
+use crate::apps::App;
+use crate::bundle::{self, Manifest};
+use crate::consoles::{read_json, write_json, Console};
+use crate::jobs::{self, Ctx};
+use crate::runtime::Runtime;
+use crate::settings::{Settings, State, Theme, PRIVILEGES};
+use pogue_arcade_protocol::contents::{Contents, Got, Holding};
+use pogue_arcade_protocol::message::{Game, Setting, Takes, Value};
+use crate::{others, paths, play, util, wingames};
+use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::Ordering;
+use std::sync::Arc;
+
+struct Desk {
+    between: Arc<Between>,
+    wake: Box<dyn Fn() + Send + Sync>,
+}
+
+pub fn options(between: Arc<Between>, wake: impl Fn() + Send + Sync + 'static) -> Holding {
+    Holding { dir: super::dir().join("bundles"), with: Arc::new(Desk { between, wake: Box::new(wake) }) }
+}
+
+impl Desk {
+    /// The library reads what changed.
+    fn news<T>(&self, done: T) -> T {
+        self.between.news.store(true, Ordering::SeqCst);
+        (self.wake)();
+        done
+    }
+}
+
+impl Contents for Desk {
+    fn games(&self) -> Vec<Game> {
+        games()
+    }
+    fn settings(&self) -> Vec<Setting> {
+        settings()
+    }
+    fn install(&self, bundle: &Path, stop: &dyn Fn() -> bool) -> Got {
+        let busy = || self.between.busy.load(Ordering::SeqCst);
+        self.news(install(bundle, &busy, &|| stop() || busy()))
+    }
+    fn show(&self, id: &str, shown: bool) -> Result<(), String> {
+        let done = show(id, shown);
+        (self.wake)();
+        done
+    }
+    fn remove(&self, id: &str) -> Result<(), String> {
+        self.news(remove(id))
+    }
+    fn set(&self, name: &str, value: &Value) -> Result<(), String> {
+        let done = set(&self.between, name, value);
+        (self.wake)();
+        done
+    }
+}
+
+/// A game that came from a desk.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(default)]
+struct Sent {
+    /// What it was in its bundle: the same one again isn't set up twice.
+    item: (String, String, u64),
+    title: String,
+    size: u64,
+    /// The folder made for it.
+    folder: PathBuf,
+}
+
+/// By their ids in the library.
+type AllSent = BTreeMap<String, Sent>;
+
+fn sent_file() -> PathBuf {
+    super::dir().join("sent.json")
+}
+
+/// The library's name for a game's kind, as the desk knows it.
+fn kind(a: &App) -> String {
+    match a.other.as_ref() {
+        None => "store".into(),
+        Some(g) => match (Console::of(g.source), g.kind) {
+            (Some(_), _) => g.source.key().into(),
+            (_, Some(wingames::GameKind::Dos)) => "dos".into(),
+            (_, Some(wingames::GameKind::Win3x)) => "win3x".into(),
+            _ => "windows".into(),
+        },
+    }
+}
+
+/// Every game that could be played in arcade mode.
+fn all() -> Vec<App> {
+    crate::net::lobby::library().into_iter().filter(|a| !a.broken() && super::place_of(&a.id()) != Place::No).collect()
+}
+
+pub fn games() -> Vec<Game> {
+    let (config, sent, renamed) = (Config::load(), read_json::<AllSent>(&sent_file()), State::load().renamed);
+    all().iter().map(|a| Game {
+        id: a.id(),
+        title: renamed.get(&a.name).cloned().unwrap_or_else(|| a.title().to_string()),
+        kind: kind(a),
+        size: sent.get(&a.id()).map_or(0, |s| s.size),
+        shown: config.offers(&a.id()),
+        sent: false,
+    }).collect()
+}
+
+pub fn show(id: &str, shown: bool) -> Result<(), String> {
+    let place = super::place_of(id);
+    if place == Place::No {
+        return Err("it can't be played in arcade mode".into()); // not translated: for the log
+    }
+    let mut c = Config::load();
+    c.hidden.retain(|h| h != id);
+    match (shown, place) {
+        (true, Place::Kept) if !c.keeps.iter().any(|k| k == id) => c.keeps.push(id.into()),
+        (false, _) => c.hidden.push(id.into()),
+        _ => {}
+    }
+    c.save()
+}
+
+// -------------------------------------------------------------------------------------------------------------- settings
+
+const THEMES: [(&str, Theme); 3] = [("system", Theme::System), ("light", Theme::Light), ("dark", Theme::Dark)];
+
+/// What the desk may set, how it is, and what it takes. Nothing here leads to a file or an address, or opens the lock.
+pub fn settings() -> Vec<Setting> {
+    let s = Settings::load();
+    let on = |name: &str, on: bool| Setting { name: name.into(), value: Value::On(on), takes: Takes::OnOff };
+    let one_of = |name: &str, is: &str, all: Vec<&str>| Setting { name: name.into(), value: Value::Text(is.into()), takes: Takes::OneOf(all.into_iter().map(String::from).collect()) };
+    let languages = std::iter::once("").chain(crate::i18n::LANGUAGES.iter().map(|l| l.code)).collect();
+    let theme = THEMES.iter().find(|t| t.1 == s.theme).map_or("system", |t| t.0);
+    let mut all = vec![
+        one_of("language", s.language.as_deref().unwrap_or(""), languages),
+        one_of("theme", theme, THEMES.map(|t| t.0).to_vec()),
+        on("reduce_motion", s.reduce_motion),
+        on("live_tiles", s.live_tiles),
+        on("fullscreen_games", s.fullscreen_games),
+        Setting { name: "gamertag".into(), value: Value::Text(s.gamertag.clone()), takes: Takes::Text { longest: util::GAMERTAG_MAX as u32 } },
+    ];
+    all.extend(PRIVILEGES.iter().map(|p| on(&format!("allow.{}", p.key), !s.denied.iter().any(|d| d == p.key))));
+    let c = Config::load();
+    all.extend(super::LOCK_TEXTS.iter().map(|t| Setting {
+        name: format!("lock.{t}"),
+        value: Value::Text(c.text(t).unwrap_or_default().into()),
+        takes: Takes::Text { longest: super::LOCK_TEXT_MAX as u32 },
+    }));
+    all
+}
+
+/// Set one in `s`. False: there is none of this name, or it doesn't take this.
+fn set_in(s: &mut Settings, name: &str, value: &Value) -> bool {
+    match (name, value) {
+        ("language", Value::Text(l)) if l.is_empty() => s.language = None,
+        ("language", Value::Text(l)) if crate::i18n::LANGUAGES.iter().any(|k| k.code == l) => s.language = Some(l.clone()),
+        ("theme", Value::Text(t)) => match THEMES.iter().find(|k| k.0 == t) {
+            Some(k) => s.theme = k.1,
+            None => return false,
+        },
+        ("reduce_motion", Value::On(on)) => s.reduce_motion = *on,
+        ("live_tiles", Value::On(on)) => s.live_tiles = *on,
+        ("fullscreen_games", Value::On(on)) => s.fullscreen_games = *on,
+        ("gamertag", Value::Text(t)) => s.gamertag = util::clean_gamertag(t),
+        (n, Value::On(on)) => match n.strip_prefix("allow.").and_then(|k| PRIVILEGES.iter().find(|p| p.key == k)) {
+            Some(p) => {
+                s.denied.retain(|d| d != p.key);
+                if !on {
+                    s.denied.push(p.key.into());
+                }
+            }
+            None => return false,
+        },
+        _ => return false,
+    }
+    true
+}
+
+pub fn set(between: &Between, name: &str, value: &Value) -> Result<(), String> {
+    if let (Some(t), Value::Text(text)) = (name.strip_prefix("lock.").filter(|t| super::LOCK_TEXTS.contains(t)), value) {
+        let mut c = Config::load();
+        c.set_text(t, text);
+        return c.save();
+    }
+    let mut s = Settings::load();
+    if !set_in(&mut s, name, value) {
+        return Err("there is no such setting, or it doesn't take this".into()); // not translated: for the log
+    }
+    s.save();
+    // (the window has its own copy of them)
+    between.settings.store(true, Ordering::SeqCst);
+    Ok(())
+}
+
+/// What the desk may set, taken over into the window's copy.
+pub fn take_over(s: &mut Settings) {
+    for k in settings() {
+        set_in(s, &k.name, &k.value);
+    }
+}
+
+// ----------------------------------------------------------------------------------------------------------------- games
+
+/// Where a bundle is unpacked: beside the games, so that they only have to be moved.
+fn unpacked() -> PathBuf {
+    paths::games_dir().join(".from-desk")
+}
+
+/// Nothing half done stays.
+struct Unpacked(PathBuf);
+
+impl Drop for Unpacked {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn folders(dir: &Path) -> BTreeSet<PathBuf> {
+    std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path()).collect()
+}
+
+fn key(i: &bundle::Item) -> (String, String, u64) {
+    (i.console.clone().unwrap_or_else(|| i.kind.clone()), i.id.clone(), i.size)
+}
+
+/// `busy`: Pogue is used or does something itself.
+pub fn install(file: &Path, busy: &dyn Fn() -> bool, stop: &dyn Fn() -> bool) -> Got {
+    if busy() || stop() || jobs::QUEUE_BUSY.load(Ordering::SeqCst) || !play::all_alive().is_empty() {
+        return Got::Later;
+    }
+    let mut m = match bundle::read(file) {
+        Ok(m) => m,
+        Err(e) => return Got::Failed(crate::i18n::to_english(&e)),
+    };
+    m.games.iter_mut().for_each(|g| g.saves.clear());
+    // (never the desk's: a station has its own, brought up to date by itself)
+    (m.runner, m.dosbox) = (None, None);
+    let before = all();
+    let ids: BTreeSet<String> = before.iter().map(|a| a.id()).collect();
+    let sent: AllSent = read_json(&sent_file());
+    let mut here = Vec::new();
+    let mut new: Vec<(String, String)> = Vec::new();
+    for g in &m.games {
+        let k = key(g);
+        let known = sent.iter().find(|(id, s)| s.item == k && ids.contains(*id)).map(|(id, _)| id.clone())
+            .or_else(|| before.iter().find(|a| g.kind == "store" && a.is_uwp() && g.package.as_ref().is_some_and(|p| p.eq_ignore_ascii_case(&a.name))).map(|a| a.id()));
+        match known {
+            Some(id) => here.push(id),
+            None => new.push((g.id.clone(), g.title.clone())),
+        }
+    }
+    if new.is_empty() {
+        return if here.is_empty() { Got::Failed("no games are in it".into()) } else { Got::Games(here) }; // not translated: for the log
+    }
+    let rt = Runtime::current(&Settings::load());
+    // (on a new computer the desk sends what games run on as well, and it may come after them)
+    if m.games.iter().filter(|g| new.iter().any(|(id, _)| *id == g.id)).any(|g| g.console().map_or(!rt.installed(), |c| !c.has_program())) {
+        return Got::Later;
+    }
+    let _ = std::fs::remove_dir_all(unpacked());
+    let room = bundle::unpacked_size(file).and_then(|n| std::fs::create_dir_all(paths::games_dir()).map(|_| n).map_err(|e| e.to_string()));
+    match room {
+        // (and some to live on)
+        Ok(n) if bundle::free_space(&paths::games_dir()).is_some_and(|f| f < n.saturating_add(1 << 30)) => return Got::NoRoom,
+        Ok(_) => {}
+        Err(e) => return Got::Failed(e),
+    }
+    let there = folders(&paths::games_dir());
+    let place = Unpacked(unpacked());
+    if let Err(e) = bundle::unpack_without_saves(file, &m, &place.0, stop) {
+        return if stop() { Got::Later } else { Got::Failed(e) };
+    }
+    let roots = Roots::read(&m, &place.0);
+    let mut src = bundle::DirSource { root: place.0.clone() };
+    let target = bundle::Target { saves: bundle::SavesPolicy::Skip, ..Default::default() };
+    let r = bundle::import_from(&Ctx::quiet(), &rt, &m, &mut src, &new, false, &[], &target);
+    drop(place);
+    let came: Vec<App> = all().into_iter().filter(|a| !ids.contains(&a.id())).collect();
+    let mut sent: AllSent = read_json(&sent_file());
+    let mut got = Vec::new();
+    for a in &came {
+        let is = |g: &&bundle::Item| new.iter().any(|(id, _)| *id == g.id) && matches(a, g);
+        let Some(g) = m.games.iter().find(is) else { continue };
+        sent.insert(a.id(), Sent { item: key(g), title: a.title().into(), size: g.size, folder: roots.folder(a, g).unwrap_or_default() });
+        got.push(a.id());
+    }
+    if let Err(e) = write_json(&sent_file(), &sent) {
+        eprintln!("pogue: {e}");
+    }
+    if let Err(e) = r {
+        got.iter().for_each(|id| { let _ = remove(id); });
+        for f in folders(&paths::games_dir()).difference(&there) {
+            let _ = std::fs::remove_dir_all(f);
+        }
+        return Got::Failed(crate::i18n::to_english(&e));
+    }
+    // (the owner has chosen it: visitors aren't asked whether they trust it)
+    for (c, id) in came.iter().filter_map(|a| a.other.as_ref()).filter_map(|g| Some((Console::of(g.source)?, g.native_id()))) {
+        if c.asks_first(id) {
+            let _ = c.allow(id);
+        }
+    }
+    here.append(&mut got);
+    Got::Games(here)
+}
+
+/// Whether a game that is new in the library is this one of the bundle.
+fn matches(a: &App, g: &bundle::Item) -> bool {
+    match (&a.other, g.kind.as_str()) {
+        (None, "store") => g.package.as_ref().is_some_and(|p| p.eq_ignore_ascii_case(&a.name)),
+        (Some(o), "console") => g.console.as_deref() == Some(o.source.key()),
+        (Some(o), k) => o.is_windows() && k != "store" && a.title() == g.title,
+        _ => false,
+    }
+}
+
+/// Where each Windows game's program is in its folder.
+struct Roots(BTreeMap<String, usize>);
+
+impl Roots {
+    fn read(m: &Manifest, at: &Path) -> Roots {
+        let depth = |g: &bundle::Item| {
+            let f = at.join(bundle::safe_relative(&g.dir)?).join("game.json");
+            let g: wingames::WinGame = serde_json::from_slice(&std::fs::read(f).ok()?).ok()?;
+            Some(g.exe.components().count())
+        };
+        Roots(m.games.iter().filter_map(|g| Some((g.id.clone(), depth(g)?))).collect())
+    }
+
+    /// The folder that was made for a game: what goes with it when it is removed.
+    fn folder(&self, a: &App, g: &bundle::Item) -> Option<PathBuf> {
+        let top = |p: &Path| {
+            let games = paths::games_dir();
+            let canon = games.canonicalize().unwrap_or_else(|_| games.clone());
+            let first = p.strip_prefix(&games).or_else(|_| p.strip_prefix(&canon)).ok()?.components().next()?;
+            Some(games.join(first))
+        };
+        let Some(o) = &a.other else { return a.source.as_deref().and_then(top) };
+        if let Some(c) = Console::of(o.source) {
+            return top(&c.known(o.native_id())?.path);
+        }
+        let exe = wingames::load(o.native_id())?.exe;
+        exe.ancestors().nth(*self.0.get(&g.id)?).map(Path::to_path_buf)
+    }
+}
+
+/// Remove a game that came from a desk, with its files.
+pub fn remove(id: &str) -> Result<(), String> {
+    let mut sent: AllSent = read_json(&sent_file());
+    let Some(s) = sent.get(id).cloned() else { return Err("it didn't come from a desk".into()) }; // not translated: for the log
+    let app = all().into_iter().find(|a| a.id() == id);
+    if let Some(a) = &app {
+        if play::running(&a.play_key()).is_some() {
+            return Err("it is running".into()); // not translated: for the log
+        }
+        match &a.other {
+            None => {
+                let rt = Runtime::current(&Settings::load());
+                crate::uwp::remove(&Ctx::quiet(), &rt, &crate::uwp::Data::main(), &a.name, true, false)?;
+            }
+            Some(o) => match Console::of(o.source) {
+                Some(c) => c.remove(o.native_id(), true, true)?,
+                None => {
+                    if let Some(g) = wingames::load(o.native_id()) {
+                        g.remove();
+                    }
+                    others::remove_launcher(id);
+                }
+            },
+        }
+        let _ = std::fs::remove_file(paths::play_dir().join(format!("{}.json", a.play_key())));
+    }
+    sent.remove(id);
+    write_json(&sent_file(), &sent)?;
+    // (games of one folder share it: the last one takes it along)
+    let mine = !s.folder.as_os_str().is_empty() && !sent.values().any(|o| o.folder.starts_with(&s.folder) || s.folder.starts_with(&o.folder) && !o.folder.as_os_str().is_empty());
+    let real = s.folder.canonicalize().unwrap_or_default();
+    let deep = |top: PathBuf, n: usize| top.canonicalize().ok().and_then(|t| real.strip_prefix(t).ok().map(|r| r.components().count() >= n)).unwrap_or(false);
+    if mine && (deep(paths::games_dir(), 1) || deep(paths::default_prefix().parent().map(Path::to_path_buf).unwrap_or_default(), 3)) {
+        std::fs::remove_dir_all(&real).map_err(|e| format!("{}: {e}", real.display()))?;
+    }
+    let mut c = Config::load();
+    c.keeps.retain(|k| k != id);
+    c.hidden.retain(|k| k != id);
+    c.save()
+}

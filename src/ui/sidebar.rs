@@ -393,7 +393,7 @@ impl Gui {
                         ui.ctx().copy_text(self.problem_report(app, &log));
                         self.banner(super::Level::Info, t!("The problem report is on the clipboard."));
                     }
-                    if ui.button(t!("📨 Submit last log")).on_hover_text(t!("Send the last log to Pogue's developer, for a game that went wrong without an error")).clicked() {
+                    if !crate::arcade::is_on() && ui.button(t!("📨 Submit last log")).on_hover_text(t!("Send the last log to Pogue's developer, for a game that went wrong without an error")).clicked() {
                         self.dialog = Some(super::dialogs::Dialog::SubmitLog { app: app.clone(), log: log.clone(), note: String::new() });
                     }
                 }

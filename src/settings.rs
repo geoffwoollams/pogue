@@ -175,6 +175,8 @@ pub struct Settings {
     /// Closing the window leaves Pogue there for invites (background.rs), while others see the player; whether that was said.
     pub keep_running: bool,
     pub keep_running_told: bool,
+    /// Started at the login without its window, while it stays without one at all.
+    pub login_quiet: bool,
 }
 
 /// Parental controls: what a game may do, as groups of Xbox Live privileges (wine-pogue's WINE_UWP_XBL_DENY).
@@ -330,6 +332,7 @@ impl Default for Settings {
             do_not_disturb: false,
             keep_running: true,
             keep_running_told: false,
+            login_quiet: true,
         }
     }
 }

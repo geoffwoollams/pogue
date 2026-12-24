@@ -155,16 +155,25 @@ pub fn preview(app: &App, wine: &str, log: &Path) -> serde_json::Value {
     b
 }
 
+/// The report on a crash, as it is sent: arcade mode keeps it for the owner's desk instead (arcade.rs).
+pub fn to_send(app: &App, wine: &str, log: &Path) -> serde_json::Value {
+    body(app, wine, &text(app, wine, log), log, Kind::Crash, "")
+}
+
 /// Send the report on `app`'s run (its log `log`) in the background. Its outcome is ignored; the handle lets a caller
 /// that is about to exit wait for it to finish (it gives up after 20 seconds).
 pub fn submit(app: &App, wine: &str, log: &Path) -> std::thread::JoinHandle<()> {
     submit_with(app, wine, log, Kind::Crash, "")
 }
 
-/// `submit`, saying why it is sent, with what the player wrote about it (`note`, may be empty).
+/// `submit`, saying why it is sent, with what the player wrote about it (`note`, may be empty). Never in arcade mode: only
+/// the owner's desk sends reports then.
 pub fn submit_with(app: &App, wine: &str, log: &Path, kind: Kind, note: &str) -> std::thread::JoinHandle<()> {
     let (app, wine, log, note) = (app.clone(), wine.to_string(), log.to_path_buf(), note.to_string());
     std::thread::spawn(move || {
+        if crate::arcade::is_on() {
+            return;
+        }
         let report = text(&app, &wine, &log);
         let body = body(&app, &wine, &report, &log, kind, &note);
         let agent = ureq::AgentBuilder::new()

@@ -1025,11 +1025,14 @@ impl Gui {
                             Either way it comes to the front again when the game closes."));
         super::check(ui, &mut self.settings.fullscreen_games, t!("Start games fullscreen while Pogue is fullscreen"))
             .on_hover_text(t!("Whatever a game's own \"Run in a window\" says. Menu launchers and Steam still use the game's own setting."));
+        self.login_settings(ui);
         ui.add_space(6.0);
         self.location_settings(ui);
         ui.add_space(6.0);
         ui.label(RichText::new(t!("Crash reports and analytics")).bold());
-        if super::check(ui, &mut self.settings.auto_submit_reports, t!("Send crash reports to the developer automatically")).changed() {
+        if crate::arcade::is_on() {
+            ui.dim(t!("In arcade mode, crash reports go to Pogue Manager. From there you can send them to Pogue's developer."));
+        } else if super::check(ui, &mut self.settings.auto_submit_reports, t!("Send crash reports to the developer automatically")).changed() {
             self.settings.save();
         }
         ui.horizontal(|ui| {
@@ -1042,6 +1045,28 @@ impl Gui {
                 show_analytics();
             }
         });
+    }
+
+    fn login_settings(&mut self, ui: &mut egui::Ui) {
+        use crate::autostart::{self, PLAYER};
+        // (arcade mode always does)
+        if crate::arcade::is_on() || crate::util::game_mode() {
+            return;
+        }
+        let mut on = autostart::is_on(PLAYER);
+        if super::check(ui, &mut on, t!("Start Pogue when you log in")).changed() {
+            if let Err(e) = autostart::set(PLAYER, on) {
+                self.banner(Level::Error, e);
+            }
+        }
+        if on && crate::background::stays(&self.settings) {
+            ui.indent("login-quiet", |ui| {
+                if super::check(ui, &mut self.settings.login_quiet, t!("Without its window"))
+                    .on_hover_text(t!("Others see you and can invite you. Pogue opens from its icon beside the clock, or when you start it.")).changed() {
+                    self.settings.save();
+                }
+            });
+        }
     }
 
     /// The offline Microsoft and Xbox player every game sees: name, picture, Minecraft skin, and what games may do

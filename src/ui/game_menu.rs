@@ -219,7 +219,7 @@ impl Gui {
                 self.banner(Level::Info, t!("The problem report is on the clipboard."));
                 return true;
             }
-            if item(ui, true, t!("Submit the last log to the developer…")) {
+            if !crate::arcade::is_on() && item(ui, true, t!("Submit the last log to the developer…")) {
                 self.dialog = Some(Dialog::SubmitLog { app: a.clone(), log, note: String::new() });
                 return true;
             }
@@ -279,7 +279,7 @@ impl Gui {
             self.dialog = Some(Dialog::Export { app: a.clone(), saves: true, block_net, appimage: false });
             return true;
         }
-        if crate::bundle::can_bundle(a) && item(ui, !self.is_running(a), t!("Export as a .pogue bundle…")) {
+        if crate::bundle::can_export(a) && item(ui, !self.is_running(a), t!("Export as a .pogue bundle…")) {
             self.ask_bundle_file(vec![a.id()]);
             return true;
         }

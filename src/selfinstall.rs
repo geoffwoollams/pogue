@@ -241,6 +241,15 @@ fn repoint_text(text: &str, exe: &Path) -> Option<String> {
     changed.then_some(out)
 }
 
+/// The same, but one that is there already and is newer stays.
+pub fn install_newest() -> Result<(), String> {
+    let exe = paths::installed_exe();
+    if installed_version(&exe).is_some_and(|v| github::newer(&v, VERSION)) {
+        return write_menu_entry(&exe);
+    }
+    install()
+}
+
 /// Copy this binary to ~/.local/share/pogue/bin and add the menu entry, icon and file associations.
 pub fn install() -> Result<(), String> {
     let exe = paths::installed_exe();
@@ -359,6 +368,7 @@ pub fn refresh_caches() {
 /// Remove Pogue from the menu (and its binary). Games, wine-pogue and its data stay.
 pub fn uninstall() -> Result<(), String> {
     set_wine_default(false);
+    crate::autostart::set(crate::autostart::PLAYER, false)?;
     for f in [desktop_file(), icon_file(), mime_file(), paths::installed_exe()] {
         match std::fs::remove_file(&f) {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(format!("{}: {e}", f.display())),

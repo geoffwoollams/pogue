@@ -289,6 +289,15 @@ fn joined_declined_and_cut_off() {
     ana.until("host", |v| v["invited"][0][1] == "Declined");
     assert_eq!(ben.say("invites"), serde_json::json!([]));
 
+    // taken back, or the lobby closed, before there was an answer: it is gone there too
+    for over in ["uninvite\tBen", "close"] {
+        ana.say("invite\tBen");
+        ben.until("invites", |v| v.as_array().unwrap().len() == 1);
+        ana.until("host", |v| v["invited"][0][1] == "Waiting");
+        ana.say(over);
+        ben.until("invites", |v| v.as_array().unwrap().is_empty());
+    }
+    ana.say("open\tpsp:kites-000001");
     ana.say("invite\tBen");
     ben.until("invites", |v| v.as_array().unwrap().len() == 1);
     ben.say("accept");

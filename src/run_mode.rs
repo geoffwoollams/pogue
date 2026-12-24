@@ -93,6 +93,9 @@ fn run_other(id: &str, from_gui: bool) -> i32 {
         crate::others::run(&game)
     };
     let failed = !o.stopped && (o.error.is_some() || (o.exit != 0 && o.seconds < 20));
+    if failed && crate::arcade::is_on() {
+        crate::arcade::keep_report(&crate::others::to_app(&game), &Runtime::current(&settings).wine_version().unwrap_or_else(|| "?".into()), &o);
+    }
     if failed && !from_gui {
         let what = o.error.clone().unwrap_or_else(|| tn!(o.seconds, "{title} stopped after {n} second with exit status {status}.",
             "{title} stopped after {n} seconds with exit status {status}.", title = game.title, status = o.exit));
@@ -157,6 +160,9 @@ pub fn main(pkg: &str, from_gui: bool, open: Option<String>) -> i32 {
     };
     let o = play::run_game(&rt, &app, open.as_deref());
     let failed = !o.stopped && (o.crash.is_some() || o.error.is_some() || (o.exit != 0 && o.seconds < 20));
+    if failed && crate::arcade::is_on() {
+        crate::arcade::keep_report(&app, &rt.wine_version().unwrap_or_else(|| "?".into()), &o);
+    }
     if failed && !from_gui {
         let what = if o.crash.is_some() {
             t!("{title} crashed. The backtrace and log below help when reporting it.", title = app.title())

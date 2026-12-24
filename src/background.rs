@@ -83,7 +83,10 @@ pub fn run() -> i32 {
     };
     loop {
         match rx.recv_timeout(next_look.wait()) {
-            Ok(Told::Ipc(ipc::Message::Quit)) | Ok(Told::Did(Did::Quit)) => return 0,
+            Ok(Told::Ipc(ipc::Message::Quit)) | Ok(Told::Did(Did::Quit)) => {
+                hub.end();
+                return 0;
+            }
             Ok(Told::Ipc(ipc::Message::Show)) => {
                 // (what is to be opened comes right behind it)
                 let mut args = Vec::new();

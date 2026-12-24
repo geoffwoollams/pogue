@@ -21,9 +21,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-/// Whether updates come from a desk only: arcade mode is on, and an app is paired.
+/// Whether updates come from a desk only: arcade mode is on, and an app is paired or waited for.
 pub fn from_desk() -> bool {
-    super::is_on() && !read_json::<Vec<serde_json::Value>>(&super::config_dir().join("station/owners.json")).is_empty()
+    super::is_on() && super::has_desk()
 }
 
 /// What the library and the installing have to know of each other.
@@ -33,6 +33,8 @@ pub struct Between {
     pub busy: AtomicBool,
     /// Something was put in place: the library reads it again.
     pub news: AtomicBool,
+    /// The desk changed settings: the window takes them over.
+    pub settings: AtomicBool,
 }
 
 pub struct Desk {

@@ -431,12 +431,13 @@ impl Gui {
                     self.ask_bundle_file(ids.clone());
                     ui.close_menu();
                 }
-                if ui.button(t!("Send to another Pogue…")).on_hover_text(t!("These games, their pictures and settings, to Pogue on another \
+                let sendable = ids.iter().all(|id| self.apps.iter().any(|a| a.id() == *id && crate::bundle::can_bundle(a)));
+                if sendable && ui.button(t!("Send to another Pogue…")).on_hover_text(t!("These games, their pictures and settings, to Pogue on another \
                                           computer on this network")).clicked() {
                     self.ask_send(ids.clone(), false);
                     ui.close_menu();
                 }
-                if ui.button(t!("Send saves to another Pogue…")).clicked() {
+                if sendable && ui.button(t!("Send saves to another Pogue…")).clicked() {
                     self.ask_send(ids, true);
                     ui.close_menu();
                 }

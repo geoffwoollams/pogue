@@ -14,9 +14,11 @@ case "$1" in
   info) [ -f "$f" ] && printf '[{"path":"%s","name":"A game","id":"ID-1","system":"nds"}]\n' "$2" || echo '[]' ;;
   saves) echo '{"saves":["saves/id"],"shared":false}' ;;
   settings|controllers|patches) echo '[]' ;;
-  launch) trap 'echo last >> "$D/saves/id/end"; exit 0' TERM
+  launch) [ -e "$HOME/dies" ] && { echo "it is broken"; exit 3; }
+          trap 'echo last >> "$D/saves/id/end"; exit 0' TERM
           mkdir -p "$D/saves/id"; find "$D" -type f -exec sh -c 'echo changed >> "$1"' _ {} \; 2>/dev/null
           [ -n "$ESCAPE" ] && ln -s "$ESCAPE" "$D/way-out"
+          command -v xdg-open > "$D/opener"
           echo "$POGUE_OVERLAY_TIME_LEFT" > "$D/overlay"; n=$(cat "$D/saves/id/count" 2>/dev/null || echo 0); n=${n%%[!0-9]*}
           while :; do n=$((n+1)); echo $n > "$D/saves/id/count.new"; mv "$D/saves/id/count.new" "$D/saves/id/count"; sleep 0.03; done ;;
 esac
@@ -185,6 +187,9 @@ fn a_visitor_leaves_nothing_and_the_owner_loses_nothing() {
     assert!(h.count(&first.join("nds/data")) < h.count(&h.data("nds/data")) + 100_000);
     let shown = std::fs::read_to_string(first.join("nds/data/overlay")).unwrap();
     assert!(std::fs::read_to_string(shown.trim()).unwrap().parse::<u64>().unwrap() > 0);
+    // a link in it leads nowhere
+    let opener = std::fs::read_to_string(first.join("nds/data/opener")).unwrap();
+    assert_eq!(std::fs::read_to_string(opener.trim()).unwrap(), "#!/bin/sh\nexit 0\n");
     assert_eq!(h.owners(), before);
     // the next visitor: the game is closed, and what it saved is gone, but not what a link in there leads to
     assert_eq!(s.order("new 600"), "ok");
@@ -203,6 +208,180 @@ fn a_visitor_leaves_nothing_and_the_owner_loses_nothing() {
     assert_eq!(h.session(), None);
     assert!(h.refused().contains("locked"));
     assert_eq!(h.owners(), before);
+}
+
+#[test]
+fn a_report_waits_for_the_desk() {
+    let h = Home::new("reports");
+    let kept = || -> Vec<PathBuf> {
+        let mut l: Vec<PathBuf> = std::fs::read_dir(h.0.join(".config/pogue/arcade/station/reports")).into_iter().flatten().flatten().map(|e| e.path()).collect();
+        l.sort();
+        l
+    };
+    let broken = || -> usize { kept().iter().filter(|f| String::from_utf8_lossy(&std::fs::read(f).unwrap()).contains("it is broken")).count() };
+    // (without arcade mode there is none)
+    std::fs::write(h.0.join("dies"), "").unwrap();
+    assert!(!h.play().wait().unwrap().success());
+    assert!(kept().is_empty());
+    let mut s = h.station();
+    s.order("new 600");
+    assert!(!h.play().wait().unwrap().success());
+    assert_eq!(broken(), 1, "{:?}", kept());
+    // the visitor's end takes nothing of it away
+    s.order("end");
+    assert_eq!(broken(), 1);
+}
+
+#[test]
+fn a_desk_sends_games() {
+    let h = Home::new("games");
+    // a bundle of the owner's game, made with Pogue itself; and one with a way out of its folder
+    let bundle = h.0.join("a.pogue");
+    let o = h.pogue(&["--bundle", bundle.to_str().unwrap(), "nds:id-1"]).stderr(Stdio::piped()).output().unwrap();
+    assert!(o.status.success() && bundle.is_file(), "{o:?}");
+    let other = Home::new("games-to");
+    std::fs::remove_file(other.data("nds/games.json")).unwrap();
+    let mut s = other.station();
+    let games = |s: &mut Station| -> serde_json::Value { serde_json::from_str(&s.order("games")).unwrap() };
+    assert_eq!(games(&mut s), serde_json::json!([]));
+    let install = format!("install {}", bundle.display());
+    // nobody is disturbed
+    s.order("new 600");
+    assert_eq!(s.order(&install), "Later");
+    s.order("end");
+    // nor is it lost when what it runs on isn't there yet
+    let (runner, away) = (other.data("nds/runtime"), other.data("nds/runtime-away"));
+    std::fs::rename(&runner, &away).unwrap();
+    assert_eq!(s.order(&install), "Later");
+    std::fs::rename(&away, &runner).unwrap();
+    let got = s.order(&install);
+    assert_eq!(got, r#"Games(["nds:id-1"])"#);
+    let g = games(&mut s);
+    assert_eq!((g[0][0].as_str(), g[0][1].as_str(), g[0][2].as_str(), g[0][4].as_bool()), (Some("nds:id-1"), Some("A game"), Some("nds"), Some(true)), "{g}");
+    let folder = other.0.join("Games/Pogue");
+    let there = || std::fs::read_dir(&folder).unwrap().flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect::<Vec<_>>();
+    assert_eq!(there().len(), 1, "{:?}", there());
+    // the same one again changes nothing
+    assert_eq!(s.order(&install), got);
+    assert_eq!(there().len(), 1);
+    // it can be played, and hidden
+    s.order("new 600");
+    let mut game = other.play();
+    wait("the game runs", || s.order("status").contains("\"locked\":false") && other.session().is_some());
+    s.order("end");
+    game.wait().unwrap();
+    assert_eq!(s.order("hide nds:id-1"), "Ok(())");
+    assert_eq!(games(&mut s)[0][4], false);
+    // and goes with its files; only what came from a desk does
+    assert_eq!(s.order("remove nds:id-1"), "Ok(())");
+    assert!(there().is_empty() && games(&mut s) == serde_json::json!([]), "{:?}", there());
+    assert!(s.order("remove nds:id-1").starts_with("Err"));
+    // one that would write beside its folder is refused whole
+    let bad = h.0.join("bad.pogue");
+    std::fs::copy(&bundle, &bad).unwrap();
+    let mut z = zip::ZipWriter::new_append(std::fs::File::options().read(true).write(true).open(&bad).unwrap()).unwrap();
+    z.start_file("folders/0/../../../../out", zip::write::SimpleFileOptions::default()).unwrap();
+    z.write_all(b"x").unwrap();
+    z.finish().unwrap();
+    assert!(s.order(&format!("install {}", bad.display())).starts_with("Failed"));
+    assert!(there().is_empty() && games(&mut s) == serde_json::json!([]) && !other.0.join("out").exists(), "{:?}", there());
+    // settings by name, and no others
+    assert_eq!(s.order("setting theme=dark"), "Ok(())");
+    assert_eq!(s.order("setting allow.chat=false"), "Ok(())");
+    let is = s.order("settings");
+    assert!(is.contains(r#"name: "theme", value: Text("dark")"#) && is.contains(r#"name: "allow.chat", value: On(false)"#), "{is}");
+    for bad in ["theme=pink", "theme=true", "custom_runtime=/tmp", "allow.nothing=true", "language=xx"] {
+        assert!(s.order(&format!("setting {bad}")).starts_with("Err"), "{bad}");
+    }
+}
+
+/// A new computer: `pogue --arcade-setup` and the next login are all that is done there.
+#[test]
+fn a_new_station_sets_itself_up() {
+    let from = Home::new("setup-from");
+    let bundle = from.0.join("a.pogue");
+    assert!(from.pogue(&["--bundle", bundle.to_str().unwrap(), "nds:id-1"]).status().unwrap().success());
+    let h = Home::new("setup");
+    std::fs::remove_file(h.data("nds/games.json")).unwrap();
+    let setup = |args: &[&str]| {
+        let o = h.pogue(&[&["--arcade-setup"], args].concat()).stdout(Stdio::piped()).stderr(Stdio::piped()).output().unwrap();
+        (o.status.code().unwrap(), String::from_utf8_lossy(&[o.stdout, o.stderr].concat()).trim().to_string())
+    };
+    let desk_of = |name: &str| Console::open(&h.0.join(name), name, std::sync::Arc::new(|| {})).unwrap();
+    let file_of = |d: &Console, name: &str| {
+        let f = h.0.join(name);
+        std::fs::write(&f, d.new_setup(u64::MAX, None, false).unwrap().1).unwrap();
+        f.to_str().unwrap().to_string()
+    };
+    let (desk, other) = (desk_of("Desk"), desk_of("Other"));
+    let (file, others) = (file_of(&desk, "setup.json"), file_of(&other, "other.json"));
+    // nothing is changed by what is wrong
+    std::fs::write(h.0.join("no.json"), "{}").unwrap();
+    for bad in [&[] as &[&str], &["no.json"], &["/nonexistent"], &[&file, "--desk", &other.check()], &[&file, "--name"]] {
+        assert_eq!(setup(bad).0, 2, "{bad:?}");
+    }
+    let config = h.0.join(".config/pogue/arcade");
+    assert!(!config.join("pogue.json").exists() && !h.data("bin/pogue").exists());
+    let (status, said) = setup(&[&file, "--name", "Table 4", "--desk", &desk.check()]);
+    assert_eq!((status, said.lines().count(), said.contains(&desk.check())), (0, 1, true), "{said}");
+    let login = std::fs::read_to_string(h.0.join(".config/autostart/pogue-arcade.desktop")).unwrap();
+    assert!(login.contains(h.data("bin/pogue").to_str().unwrap()) && h.data("bin/pogue").is_file(), "{login}");
+    // it is locked at once, and the script can run again
+    assert!(h.refused().contains("locked"));
+    assert_eq!(setup(&[&file]).0, 0);
+    // the login; the desk finds it
+    let mut s = h.station_of(h.pogue(&["--test-arcade"]));
+    assert!(desk.join_at(&format!("127.0.0.1:{}", s.order("port"))));
+    let view = || desk.stations().remove(0);
+    wait("what it has", || desk.stations().first().is_some_and(|v| v.games.is_some() && v.settings.is_some() && v.takes_games()));
+    let key = view().key;
+    assert!(view().name == "Table 4" && view().games.unwrap().is_empty());
+    assert_eq!(view().status.unwrap().contents.unwrap().code, Some(false));
+    // settings, a name and a code
+    for c in [Change::Set { values: vec![("theme".into(), Value::Text("dark".into())), ("allow.chat".into(), Value::On(false)), ("lock.free".into(), Value::Text("Ask Mia".into()))] }, Change::Name { name: "Table 5".into() },
+              Change::Code { code: Secret("8642".into()) }] {
+        assert!(desk.change(&key, c));
+    }
+    wait("the code", || view().status.unwrap().contents.unwrap().code == Some(true));
+    assert_eq!((s.order("check 8642"), s.order("check 1111")), ("Ok(())".into(), "Err(Code)".into()));
+    wait("the settings", || view().settings.is_some_and(|l| l.iter().any(|s| s.name == "theme" && s.value == Value::Text("dark".into())) && l.iter().any(|s| s.name == "allow.chat" && s.value == Value::On(false))));
+    assert!(std::fs::read_to_string(config.join("pogue.json")).unwrap().contains("Table 5"));
+    assert!(view().settings.unwrap().iter().any(|s| s.name == "lock.free" && s.value == Value::Text("Ask Mia".into())));
+    // the game comes while somebody is there, and is put in place once nobody is
+    s.order("new 600");
+    let (sha256, size) = pogue_arcade_protocol::update::sha256(&bundle).unwrap();
+    assert!(desk.send_games(&key, "first", vec![Load { bundle: Bundle { sha256, size, title: "A game".into() }, file: bundle.clone() }]));
+    wait("it has come", || view().status.unwrap().contents.unwrap().step == Step::Waiting);
+    std::thread::sleep(Duration::from_millis(700));
+    assert!(view().games.unwrap().is_empty());
+    s.order("end");
+    wait("the game is there", || view().status.unwrap().contents.unwrap().step == Step::Done && view().games.is_some_and(|g| g.len() == 1));
+    let g = view().games.unwrap()[0].clone();
+    assert_eq!((g.id.as_str(), g.title.as_str(), g.kind.as_str(), g.shown, g.sent), ("nds:id-1", "A game", "nds", true, true));
+    s.order("new 600");
+    let mut game = h.play();
+    wait("a save", || h.session().is_some_and(|d| h.count(&d.join("nds/data")) > 5));
+    s.order("end");
+    game.wait().unwrap();
+    // it breaks: the desk hears of it
+    std::fs::write(h.0.join("dies"), "").unwrap();
+    s.order("new 600");
+    assert!(!h.play().wait().unwrap().success());
+    wait("the report", || desk.reports().len() == 1);
+    let id = desk.reports()[0].report.id.clone();
+    assert!(String::from_utf8(desk.report(&id).unwrap()).unwrap().contains("it is broken"));
+    s.order("end");
+    // hidden, and removed
+    assert!(desk.change(&key, Change::Show { games: vec!["nds:id-1".into()], shown: false }));
+    wait("it is hidden", || view().games.is_some_and(|g| !g[0].shown));
+    assert!(desk.change(&key, Change::Remove { games: vec!["nds:id-1".into()] }));
+    wait("it is gone", || view().games.is_some_and(|g| g.is_empty()));
+    assert!(std::fs::read_dir(h.0.join("Games/Pogue")).unwrap().next().is_none());
+    // another desk doesn't get it, until its owner says so there
+    drop(s);
+    assert_eq!((setup(&[&file]).0, setup(&[&others]).0), (0, 3));
+    assert!(h.pogue(&["--arcade-reset"]).status().unwrap().success());
+    assert_eq!(setup(&[&others]).0, 0);
 }
 
 #[test]
@@ -283,8 +462,8 @@ fn the_owner_forgot_the_code() {
 
 // ------------------------------------------------------------------------------------------------ updates from the desk
 
-use pogue_arcade_protocol::message::{Item, Step, Why};
-use pogue_arcade_protocol::owner::{Console, Package, View};
+use pogue_arcade_protocol::message::{Bundle, Change, Item, Secret, Step, Value, Why};
+use pogue_arcade_protocol::owner::{Console, Load, Package, View};
 
 fn program(file: &Path, text: &str) {
     use std::os::unix::fs::PermissionsExt;

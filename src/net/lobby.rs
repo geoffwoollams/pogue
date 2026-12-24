@@ -522,13 +522,7 @@ impl Hub {
 
     fn call(&self, peer: &Peer) -> Result<Channel, String> {
         let (id, _, _) = self.net().ok_or("no network")?;
-        let me = super::shown_name(&crate::settings::Settings::load());
-        let (ch, theirs) = super::send::connect(&id, peer, &me)?;
-        if !theirs.can("lobby") {
-            return Err(t!("{name}'s Pogue is too old to play together with this one: it needs an update.", name = peer.name));
-        }
-        ch.set_timeout(Duration::from_secs(20));
-        Ok(ch)
+        call_as(&id, peer, &super::shown_name(&crate::settings::Settings::load()))
     }
 
     fn ask_who(&self, peer: Peer, pic: bool) {
@@ -597,11 +591,40 @@ impl Hub {
     }
 
     pub fn close(&self) {
-        if let Some(h) = self.lock().host.take() {
-            for i in &h.invited {
+        let host = self.lock().host.take();
+        if let Some(h) = host {
+            for i in h.invited {
                 i.stop.store(true, Ordering::SeqCst);
+                if i.answer == Answer::Waiting {
+                    self.take_back(&i.id, &h.room, &i.key);
+                }
             }
         }
+    }
+
+    /// Pogue ends: the lobby is closed, and those invited are told.
+    pub fn end(&self) {
+        let waited = self.lock().host.as_ref().is_some_and(|h| h.invited.iter().any(|i| i.answer == Answer::Waiting));
+        self.close();
+        if waited {
+            std::thread::sleep(Duration::from_millis(700));
+        }
+    }
+
+    /// Tell somebody that their invite isn't open any more. When they can't be reached it runs out by itself.
+    fn take_back(&self, id: &str, room: &str, key: &str) {
+        let (Some(peer), Some((me, _, _))) = (self.peer(id), self.net()) else { return };
+        let no = Msg::No { room: room.into(), key: key.into() };
+        let name = super::shown_name(&crate::settings::Settings::load());
+        std::thread::spawn(move || {
+            let said = call_as(&me, &peer, &name).and_then(|mut ch| {
+                ch.send_json(&no)?;
+                ch.recv_json::<Msg>(proto::SMALL_LIMIT)
+            });
+            if let Err(e) = said {
+                eprintln!("pogue: network: {}: {e}", peer.name);
+            }
+        });
     }
 
     pub fn set_players(&self, n: u8) {
@@ -644,6 +667,11 @@ impl Hub {
         let hub = self.clone();
         std::thread::spawn(move || {
             let r = hub.send_invite(&peer, &room, &key);
+            // (taken back while it was on its way)
+            let open = hub.lock().host.as_ref().is_some_and(|h| h.room == room && h.invited.iter().any(|i| i.key == key && i.answer != Answer::Over));
+            if r.is_ok() && !open {
+                hub.take_back(&peer.id, &room, &key);
+            }
             hub.change(&room, &key, |i| if i.answer == Answer::Sending {
                 i.answer = r.map_or_else(Answer::Failed, |_| Answer::Waiting);
             });
@@ -684,10 +712,17 @@ impl Hub {
 
     /// Take an invite back: a download under way ends.
     pub fn uninvite(&self, id: &str) {
-        if let Some(i) = self.lock().host.as_mut().and_then(|h| h.invited.iter_mut().find(|i| i.id == id)) {
+        let waited = {
+            let mut s = self.lock();
+            let Some(h) = s.host.as_mut() else { return };
+            let Some(i) = h.invited.iter_mut().find(|i| i.id == id) else { return };
             i.stop.store(true, Ordering::SeqCst);
-            i.answer = Answer::Over;
             i.download = None;
+            let before = std::mem::replace(&mut i.answer, Answer::Over);
+            (before == Answer::Waiting).then(|| (h.room.clone(), i.key.clone()))
+        };
+        if let Some((room, key)) = waited {
+            self.take_back(id, &room, &key);
         }
     }
 
@@ -1047,6 +1082,15 @@ fn plan(a: &App) -> Result<crate::bundle::Plan, String> {
     if p.manifest.games.len() == 1 { Ok(p) } else { Err("not one game".into()) }
 }
 
+fn call_as(me: &Identity, peer: &Peer, name: &str) -> Result<Channel, String> {
+    let (ch, theirs) = super::send::connect(me, peer, name)?;
+    if !theirs.can("lobby") {
+        return Err(t!("{name}'s Pogue is too old to play together with this one: it needs an update.", name = peer.name));
+    }
+    ch.set_timeout(Duration::from_secs(20));
+    Ok(ch)
+}
+
 /// A connection that began with one of these messages, answered.
 pub(super) fn answer(hub: &Arc<Hub>, mut ch: Channel, first: Msg) -> Result<(), String> {
     let id = identity::fingerprint(&ch.remote);
@@ -1064,6 +1108,8 @@ pub(super) fn answer(hub: &Arc<Hub>, mut ch: Channel, first: Msg) -> Result<(), 
                 i.answer = Answer::Declined;
                 i.stop.store(true, Ordering::SeqCst);
             });
+            // or it was their invite, taken back
+            hub.lock().invites.retain(|i| i.id != id || i.room != room || i.key != key);
             hub.wake();
             ch.send_json(&Msg::Got)
         }

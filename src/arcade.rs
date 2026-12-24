@@ -1,5 +1,5 @@
 //! Arcade mode: for places where many people play at one computer and one owner minds it. The computer is locked until the
-//! owner gives time, from the control app (pogue-arcade, whose protocol crate keeps the time and the session and tells
+//! owner gives time, from the control app (Pogue Manager, whose protocol crate keeps the time and the session and tells
 //! `Mode` below what to do) or here with the owner's code.
 //!
 //! What each visitor's games write goes into a folder of the session (`sessions/<id>`), never into the owner's own, and is
@@ -11,8 +11,10 @@
 //! game. The library writes `now.json`: which session it is, and until when it may play. The `--run` process reads it: it
 //! starts nothing without a session, and pauses the game while it is locked and when the time is over, whatever has
 //! become of the library.
+pub mod contents;
 pub mod cover;
 pub mod session;
+pub mod setup;
 pub mod updates;
 
 use crate::consoles::{read_json, write_json, Console};
@@ -60,6 +62,20 @@ fn session_dir(session: &str) -> Option<PathBuf> {
     (!session.is_empty() && session.len() <= 64 && session.bytes().all(|b| b.is_ascii_alphanumeric())).then(|| sessions().join(session))
 }
 
+/// The protocol's own files.
+fn station_dir() -> PathBuf {
+    config_dir().join("station")
+}
+
+/// A game went wrong: the report on it waits for the owner's desk (Pogue Manager), which alone can send it to Pogue's
+/// developer. From the game's own `--run` process, so that it is kept whatever becomes of the library.
+pub fn keep_report(app: &crate::apps::App, wine: &str, o: &play::Outcome) {
+    let json = crate::crash_report::to_send(app, wine, o.log.as_deref().unwrap_or(Path::new("")));
+    if let Err(e) = pogue_arcade_protocol::reports::keep(&station_dir(), app.title(), o.crash.is_some(), json.to_string().as_bytes()) {
+        eprintln!("pogue: {e}");
+    }
+}
+
 pub fn code() -> Code {
     Code::new(config_dir().join("code"), Arc::new(pogue_arcade_protocol::clock::SystemClock::default()))
 }
@@ -74,7 +90,14 @@ pub struct Config {
     pub keeps: Vec<String>,
     /// Games they don't get to see.
     pub hidden: Vec<String>,
+    /// The owner's own words on the locked screen, by `LOCK_TEXTS`; Pogue's where there are none.
+    pub texts: std::collections::BTreeMap<String, String>,
 }
+
+/// The heading, and what is below it when nobody is here, when the time is over, when it was locked, and after a restart.
+pub const LOCK_TEXTS: [&str; 5] = ["title", "free", "time_up", "locked", "restarted"];
+/// The longest of them, in characters.
+pub const LOCK_TEXT_MAX: usize = 200;
 
 impl Config {
     fn file() -> PathBuf {
@@ -90,6 +113,19 @@ impl Config {
     pub fn called(&self) -> String {
         let host = || std::fs::read_to_string("/proc/sys/kernel/hostname").map(|h| h.trim().to_string()).unwrap_or_default();
         Some(self.name.trim().to_string()).filter(|n| !n.is_empty()).unwrap_or_else(host)
+    }
+    /// The owner's text for the locked screen, if there is one.
+    pub fn text(&self, name: &str) -> Option<&str> {
+        self.texts.get(name).map(String::as_str).filter(|t| !t.is_empty())
+    }
+    /// Empty: Pogue's own again.
+    pub fn set_text(&mut self, name: &str, text: &str) {
+        let text: String = text.split(char::is_control).collect::<Vec<_>>().join(" ").trim().chars().take(LOCK_TEXT_MAX).collect();
+        if text.is_empty() {
+            self.texts.remove(name);
+        } else {
+            self.texts.insert(name.into(), text);
+        }
     }
     /// Whether visitors may play a game (Pogue's name for it).
     pub fn offers(&self, id: &str) -> bool {
@@ -126,11 +162,16 @@ pub fn place_of(id: &str) -> Place {
 
 static ON: AtomicU8 = AtomicU8::new(2);
 
-/// Whether arcade mode is on. It needs a code: without one it is off.
+/// Whether a desk has this computer, or it waits for one (setup.rs). That can give it the owner's code, too.
+pub fn has_desk() -> bool {
+    station_dir().join("setup.json").is_file() || !read_json::<Vec<serde_json::Value>>(&station_dir().join("owners.json")).is_empty()
+}
+
+/// Whether arcade mode is on. It needs a code or a desk: with neither nobody could open it, and it is off.
 pub fn is_on() -> bool {
     match ON.load(Ordering::Relaxed) {
         2 => {
-            let on = Config::load().on && code().is_set();
+            let on = Config::load().on && (code().is_set() || has_desk());
             ON.store(on as u8, Ordering::Relaxed);
             on
         }
@@ -144,7 +185,7 @@ pub fn turn_on(new_code: Option<&str>) -> Result<(), String> {
         std::fs::create_dir_all(config_dir()).map_err(|e| e.to_string())?;
         code().set(c)?;
     }
-    if !code().is_set() {
+    if !code().is_set() && !has_desk() {
         return Err(t!("choose a code first").into());
     }
     let mut c = Config::load();
@@ -168,24 +209,21 @@ pub fn turn_off() -> Result<(), String> {
 
 /// The desktop starts Pogue when the visitors' account logs in, so that a computer that was started again is locked.
 fn start_at_login(on: bool) {
-    let file = paths::config_home().join("autostart/pogue-arcade.desktop");
-    let done = if on {
-        let exe = crate::selfinstall::exe_path().unwrap_or_else(paths::installed_exe);
-        let entry = format!("[Desktop Entry]\nType=Application\nName=Pogue\nExec={}\nX-GNOME-Autostart-enabled=true\n", crate::util::desktop_quote(&exe.to_string_lossy()));
-        std::fs::create_dir_all(paths::config_home().join("autostart")).and_then(|_| std::fs::write(&file, entry))
-    } else if file.exists() {
-        std::fs::remove_file(&file)
-    } else {
-        Ok(())
-    };
-    if let Err(e) = done {
-        eprintln!("pogue: {}: {e}", file.display());
+    if let Err(e) = crate::autostart::set(crate::autostart::ARCADE, on) {
+        eprintln!("pogue: {e}");
     }
 }
 
-/// `pogue --arcade-reset`: for an owner who forgot the code.
+/// `pogue --arcade-reset`: for an owner who forgot the code. The desks go too, as one of them would have it locked again.
 pub fn reset() -> Result<(), String> {
     code().remove()?;
+    for f in ["owners.json", "setup.json"] {
+        let f = station_dir().join(f);
+        match std::fs::remove_file(&f) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(format!("{}: {e}", f.display())),
+            _ => {}
+        }
+    }
     turn_off()
 }
 
@@ -261,9 +299,36 @@ pub fn enter(id: &str) -> Result<(), String> {
     if updates::from_desk() {
         std::env::set_var("WINE_NO_RUNTIME_DOWNLOADS", "1");
     }
+    links_lead_nowhere();
     let _ = VISITOR.set(folder);
     std::thread::spawn(move || mind(&session));
     Ok(())
+}
+
+/// What opens a page or a folder on a desktop.
+const OPENERS: &[&str] = &["xdg-open", "xdg-email", "open", "gio", "gvfs-open", "gnome-open", "kde-open", "kde-open5", "kde-open6", "kfmclient", "exo-open", "x-www-browser",
+                           "www-browser", "sensible-browser", "firefox", "chromium", "chromium-browser", "google-chrome", "nautilus", "dolphin", "xdg-terminal-exec",
+                           "x-terminal-emulator"];
+
+/// A link in a visitor's game opens no browser, as that is a way out of Pogue: these programs do nothing for it.
+fn links_lead_nowhere() {
+    let dir = dir().join("nowhere");
+    let made = std::fs::create_dir_all(&dir).is_ok() && OPENERS.iter().all(|o| {
+        let f = dir.join(o);
+        f.is_file() || (std::fs::write(&f, "#!/bin/sh\nexit 0\n").is_ok() && std::fs::set_permissions(&f, std::os::unix::fs::PermissionsExt::from_mode(0o755)).is_ok())
+    });
+    if !made {
+        eprintln!("pogue: arcade mode: {}: couldn't be written", dir.display());
+    }
+    let path = std::env::var_os("PATH").unwrap_or_default();
+    if let Ok(p) = std::env::join_paths(std::iter::once(dir.clone()).chain(std::env::split_paths(&path))) {
+        std::env::set_var("PATH", p);
+    }
+    std::env::set_var("BROWSER", dir.join("xdg-open"));
+    // (nor by asking the desktop's services. On a normal desktop games need them, to keep the screen on)
+    if std::env::var_os(session::INSIDE).is_some() {
+        std::env::set_var("DBUS_SESSION_BUS_ADDRESS", "unix:path=/nonexistent");
+    }
 }
 
 /// Once the game's marker is written: whether it may still play. The library takes a session away first and looks for
@@ -376,6 +441,19 @@ impl Station for Side {
     fn game(&self) -> Option<String> {
         held(&self.shown).game.clone()
     }
+    fn named(&self, name: &str) {
+        let mut c = Config::load();
+        c.name = name.to_string();
+        if let Err(e) = c.save() {
+            eprintln!("pogue: arcade mode: {e}");
+        }
+    }
+    fn code(&self, new: &str) -> Result<(), String> {
+        std::fs::create_dir_all(config_dir()).map_err(|e| e.to_string())?;
+        code().set(new)?;
+        (self.wake)();
+        Ok(())
+    }
 }
 
 /// Arcade mode as long as it is on.
@@ -401,14 +479,16 @@ impl Mode {
         let shown = Arc::new(Mutex::new(Shown { locked: Some(State::Free), ..Default::default() }));
         Now { until: 0, ..Now::read() }.write();
         let wake = Arc::new(wake);
-        let (wakes, between) = (wake.clone(), Arc::new(updates::Between::default()));
+        let (wakes, wakes_too, between) = (wake.clone(), wake.clone(), Arc::new(updates::Between::default()));
         let side = Side { shown: shown.clone(), wake: Box::new(move || wakes()), cover: cover::Cover::new() };
-        let mut o = Options::new(config_dir().join("station"), &Config::load().called(), env!("CARGO_PKG_VERSION"));
+        let mut o = Options::new(station_dir(), &Config::load().called(), env!("CARGO_PKG_VERSION"));
         // (tests, which may not find or be found by a real one)
         if let Some(p) = std::env::var("POGUE_TEST_ARCADE_PORT").ok().and_then(|p| p.parse().ok()) {
             (o.port, o.announce) = (p, false);
         }
         o.updates = Some(updates::options(between.clone(), move || wake()));
+        o.contents = Some(contents::options(between.clone(), move || wakes_too()));
+        o.has_code = Some(Arc::new(|| code().is_set()));
         let arcade = Arcade::start(o, Arc::new(side)).map(Arc::new);
         let ends = Arc::new(AtomicBool::new(false));
         match &arcade {
@@ -578,6 +658,19 @@ fn order(a: &Arcade, shown: &Mutex<Shown>, line: &str) -> String {
         "unlock" => Command::Unlock,
         "end" => Command::EndSession,
         "message" => Command::Message { text: rest.into() },
+        // (as the desk asks for them)
+        "games" => return serde_json::json!(contents::games().iter().map(|g| (&g.id, &g.title, &g.kind, g.size, g.shown)).collect::<Vec<_>>()).to_string(),
+        "install" => return format!("{:?}", contents::install(Path::new(rest), &|| false, &|| a.status().session.is_some())),
+        "remove" => return format!("{:?}", contents::remove(rest)),
+        "show" | "hide" => return format!("{:?}", contents::show(rest, word == "show")),
+        "settings" => return format!("{:?}", contents::settings()),
+        "setting" => {
+            let (name, value) = rest.split_once('=').unwrap_or((rest, ""));
+            let value = value.parse().map(pogue_arcade_protocol::message::Value::On).unwrap_or_else(|_| pogue_arcade_protocol::message::Value::Text(value.into()));
+            return format!("{:?}", contents::set(&updates::Between::default(), name, &value));
+        }
+        "port" => return a.port().to_string(),
+        "check" => return format!("{:?}", code().check(rest)),
         "pair" => return match a.start_pairing() {
             pogue_arcade_protocol::station::Pairing::Code { code, .. } => format!("{code} {}", a.port()),
             other => format!("{other:?}"),

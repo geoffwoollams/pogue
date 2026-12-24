@@ -1457,7 +1457,11 @@ impl Gui {
             // any failed run with a log can be reported, not only one that left a backtrace: sent at once if
             // Settings says so, otherwise offered
             if let (Some(l), Some(a)) = (&r.last_log, self.apps.iter().find(|a| a.play_key() == key)) {
-                if self.settings.auto_submit_reports {
+                if crate::arcade::is_on() {
+                    // (its `--run` process has kept it)
+                    text += " ";
+                    text += t!("Its crash report goes to Pogue Manager.");
+                } else if self.settings.auto_submit_reports {
                     let wine = self.rt.wine_version().unwrap_or_else(|| "?".into());
                     crate::crash_report::submit(a, &wine, l);
                     text += " ";
@@ -2340,6 +2344,8 @@ impl eframe::App for Gui {
         if STAY.load(std::sync::atomic::Ordering::SeqCst) {
             self.hub.hand_over();
             self.hand_over_updates();
+        } else {
+            self.hub.end();
         }
         if self.hub.visiting().is_some() {
             // (they are told)

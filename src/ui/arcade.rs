@@ -36,6 +36,8 @@ pub struct ArcadeUi {
     said: Option<Result<String, String>>,
     /// Changing the login screen.
     login: Option<usize>,
+    /// The locked screen's texts, while they are typed.
+    texts: Option<arcade::Config>,
 }
 
 #[derive(Default, Clone, PartialEq)]
@@ -76,6 +78,17 @@ impl Gui {
         between.busy.store(self.arcade_ui.owner.is_some() || self.jobs.busy(), Ordering::SeqCst);
         if between.news.swap(false, Ordering::SeqCst) {
             self.updated_from_desk();
+        }
+        if between.settings.swap(false, Ordering::SeqCst) {
+            let was = (self.settings.language.clone(), self.settings.theme);
+            arcade::contents::take_over(&mut self.settings);
+            if was.0 != self.settings.language {
+                crate::i18n::set(self.settings.language.as_deref());
+                super::fonts::language_changed(ctx);
+            }
+            if was.1 != self.settings.theme {
+                super::apply_theme(ctx, self.settings.theme);
+            }
         }
         let installing = self.arcade_installs();
         let Some(mode) = &self.arcade else { return false };
@@ -147,6 +160,10 @@ impl Gui {
     }
 
     fn owner_leaves(&mut self) {
+        // (the desk asks again what is here and how it is set)
+        if let Some(Ok(a)) = self.arcade.as_ref().map(|m| &m.arcade) {
+            a.changed();
+        }
         self.arcade_ui.owner = None;
         self.dialog = None;
         self.asks.clear();
@@ -173,13 +190,24 @@ impl Gui {
         let left = self.arcade.as_ref().and_then(|m| m.arcade.as_ref().ok()).map_or(0, |a| a.status().left_secs);
         let kept = || tn!(left.div_ceil(60), "{n} minute is left and kept for you.", "{n} minutes are left and kept for you.");
         let installing = self.arcade_installs();
+        let station = self.arcade.as_ref().and_then(|m| m.arcade.as_ref().ok());
+        let waiting = test_waiting().or_else(|| station?.waiting()).filter(|_| why == State::Free);
+        let coming = test_coming().or_else(|| station?.contents()).filter(|c| c.done < c.of && matches!(c.step, Step::Receiving | Step::Checking | Step::Waiting | Step::Installing));
+        let texts = arcade::Config::load();
+        let own = |name: &str| texts.text(name).map(String::from);
         let about: String = match why {
+            _ if waiting.is_some() => t!("Pogue Manager adds it by itself once it is open there, and sends the games.").into(),
             _ if installing => t!("An update is being installed. That takes a few minutes, and nobody can play until it is done.").into(),
+            State::TimeUp if own("time_up").is_some() => own("time_up").unwrap_or_default(),
             State::TimeUp if shown.game.is_some() => t!("Your time is over. Your game is paused, and goes on where it was if you get more time at the desk.").into(),
-            State::TimeUp => t!("Your time is over. You can get more at the desk.").into(),
-            State::Locked => format!("{} {}", t!("It was locked from the desk."), kept()),
-            State::Restarted => format!("{} {}", t!("This computer was started again. Ask at the desk to go on."), kept()),
-            _ => t!("Ask at the desk to play.").into(),
+            State::TimeUp => default_text("time_up"),
+            State::Locked => format!("{} {}", own("locked").unwrap_or_else(|| default_text("locked")), kept()),
+            State::Restarted => format!("{} {}", own("restarted").unwrap_or_else(|| default_text("restarted")), kept()),
+            _ => own("free").unwrap_or_else(|| default_text("free")),
+        };
+        let heading: String = match &waiting {
+            Some(w) => t!("This computer waits for {name}", name = w.desk),
+            None => own("title").unwrap_or_else(|| default_text("title")),
         };
         egui::CentralPanel::default().show(ctx, |ui| {
             let r = ui.max_rect();
@@ -189,9 +217,23 @@ impl Gui {
                 egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), Color32::WHITE);
             let mut words = ui.new_child(egui::UiBuilder::new().max_rect(egui::Rect::from_min_max(egui::pos2(r.left() + 40.0, mid.y - 70.0 * k), r.right_bottom() - egui::vec2(40.0, 70.0)))
                 .layout(egui::Layout::top_down(egui::Align::Center)));
-            words.label(RichText::new(t!("This computer is locked")).font(FontId::new(34.0 * k, super::fonts::title_family())).color(ui.visuals().strong_text_color()));
+            words.label(RichText::new(heading).font(FontId::new(34.0 * k, super::fonts::title_family())).color(ui.visuals().strong_text_color()));
             words.add_space(10.0 * k);
             words.label(RichText::new(about).size(18.0 * k));
+            if let Some(w) = &waiting {
+                words.add_space(24.0 * k);
+                words.label(RichText::new(&w.check).font(FontId::monospace(26.0 * k)).color(words.visuals().strong_text_color()));
+                words.dim(t!("Pogue Manager shows the same letters and digits if it is the right one."));
+            }
+            if let Some(c) = &coming {
+                words.add_space(24.0 * k);
+                words.dim(t!("New games are coming: {n} of {all} are here", n = c.done, all = c.of));
+                if let Some(title) = &c.title {
+                    words.dim(title);
+                }
+                let part = if c.size > 0 { c.have as f32 / c.size as f32 } else { 0.0 };
+                words.add(egui::ProgressBar::new(part.clamp(0.0, 1.0)).desired_width(300.0 * k).desired_height(6.0));
+            }
             if let Some((text, _)) = &shown.message {
                 words.add_space(24.0 * k);
                 let most = (words.available_width() - 40.0).min(620.0 * k);
@@ -222,6 +264,20 @@ impl Gui {
     fn ask_code(&mut self, ctx: &egui::Context) {
         let Some(typed) = &mut self.arcade_ui.asking else { return };
         let state = self.arcade_ui.checking.lock().unwrap().clone();
+        if !arcade::code().is_set() {
+            let mut close = false;
+            let m = egui::Modal::new(egui::Id::new("arcade-no-code")).show(ctx, |ui| {
+                ui.set_width(320.0);
+                ui.heading(t!("The owner's code"));
+                ui.label(t!("This computer has no code yet. Its owner gives it one in Pogue Manager, and can then open Pogue here with it."));
+                ui.add_space(8.0);
+                close = ui.button(t!("Close")).clicked();
+            });
+            if close || m.should_close() {
+                self.arcade_ui.asking = None;
+            }
+            return;
+        }
         let (mut go, mut close) = (false, false);
         let m = egui::Modal::new(egui::Id::new("arcade-code")).show(ctx, |ui| {
             ui.set_width(320.0);
@@ -392,6 +448,33 @@ impl Gui {
 
 // ---------------------------------------------------------------------------------------------------------- in Settings
 
+/// Pogue's own words on the locked screen, by `arcade::LOCK_TEXTS`.
+fn default_text(name: &str) -> String {
+    match name {
+        "title" => t!("This computer is locked"),
+        "time_up" => t!("Your time is over. You can get more at the desk."),
+        "locked" => t!("It was locked from the desk."),
+        "restarted" => t!("This computer was started again. Ask at the desk to go on."),
+        _ => t!("Ask at the desk to play."),
+    }.into()
+}
+
+/// (for pictures)
+fn test_waiting() -> Option<pogue_arcade_protocol::setup::Setup> {
+    #[cfg(debug_assertions)]
+    if let Ok(desk) = std::env::var("POGUE_TEST_WAITING") {
+        return Some(pogue_arcade_protocol::setup::Setup { desk, check: "7K2M-9QXB-04TC-HW3E".into() });
+    }
+    None
+}
+fn test_coming() -> Option<pogue_arcade_protocol::message::ContentsStatus> {
+    #[cfg(debug_assertions)]
+    if let Ok(title) = std::env::var("POGUE_TEST_COMING") {
+        return Some(pogue_arcade_protocol::message::ContentsStatus { step: Step::Receiving, title: Some(title), have: 4, size: 10, done: 3, of: 12, ..Default::default() });
+    }
+    None
+}
+
 fn refused(r: Refusal) -> String {
     match r {
         Refusal::NoTime => t!("There is no time left: give some first.").into(),
@@ -496,7 +579,7 @@ impl Gui {
 
         ui.add_space(8.0);
         ui.label(RichText::new(t!("The control app")).bold());
-        ui.label(t!("Pogue Arcade, on your own computer, shows every computer in arcade mode in your network and gives time to them. Pair it once with each."));
+        ui.label(t!("Pogue Manager, on your own computer, shows every computer in arcade mode in your network and gives time to them. Pair it once with each."));
         ui.horizontal_wrapped(|ui| {
             ui.label(t!("This computer's name in the app"));
             let name = self.arcade_ui.name.get_or_insert_with(|| station.name());
@@ -571,6 +654,9 @@ impl Gui {
         }
 
         ui.add_space(8.0);
+        self.lock_texts(ui);
+
+        ui.add_space(8.0);
         ui.label(RichText::new(t!("Updates")).bold());
         ui.label(t!("In arcade mode this computer never looks for updates by itself. The control app downloads them once for every computer and installs them when nobody plays. You can still look for them here yourself, under Updates in Settings."));
 
@@ -586,6 +672,32 @@ impl Gui {
         let free = s.session.is_none();
         if ui.add_enabled(free, egui::Button::new(t!("Turn off arcade mode"))).on_disabled_hover_text(t!("End the session first.")).clicked() {
             self.arcade_off();
+        }
+    }
+
+    fn lock_texts(&mut self, ui: &mut egui::Ui) {
+        ui.label(RichText::new(t!("Texts on the locked screen")).bold());
+        ui.dim(t!("Leave one empty for Pogue's own text. You can also change them in Pogue Manager."));
+        let names = [t!("Heading"), t!("When nobody plays"), t!("When the time is over"), t!("When it was locked from the desk"), t!("After a restart")];
+        let typed = self.arcade_ui.texts.get_or_insert_with(arcade::Config::load);
+        let (mut done, mut typing) = (None, false);
+        for (key, name) in arcade::LOCK_TEXTS.iter().zip(names) {
+            ui.label(name);
+            let text = typed.texts.entry(key.to_string()).or_default();
+            let field = ui.add(egui::TextEdit::singleline(text).hint_text(default_text(key)).desired_width(f32::INFINITY).char_limit(arcade::LOCK_TEXT_MAX));
+            typing |= field.has_focus();
+            if field.lost_focus() {
+                done = Some((*key, text.clone()));
+            }
+        }
+        if let Some((key, text)) = done {
+            // (only this one: the desk may have changed the rest meanwhile)
+            let mut c = arcade::Config::load();
+            c.set_text(key, &text);
+            self.arcade_ui.said = c.save().err().map(Err);
+        }
+        if !typing {
+            self.arcade_ui.texts = None;
         }
     }
 

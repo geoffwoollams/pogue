@@ -12,6 +12,8 @@
 //! store/<package>/known.json what Pogue's list of games put in for it
 //! ```
 //!
+//! A console's game has only its folder, or its files in one, in folders/<n>/.
+//!
 //! A game installed into a prefix (C:\Program Files\<Game>) goes back to the same place in Pogue's prefix on the other
 //! computer (Windows 3.x and DOS games: the one they share); a game in a folder of its own goes into ~/Games/Pogue. Nothing
 //! is replaced there: a folder already taken gets a number. Only the game's own folder travels, not the rest of its
@@ -97,7 +99,7 @@ pub struct Saves {
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
 #[serde(default)]
 pub struct Item {
-    /// windows, win3x, dos or store.
+    /// windows, win3x, dos, store or console.
     pub kind: String,
     pub title: String,
     /// The game's id in the library it came from (a Store app's: its package name).
@@ -122,8 +124,14 @@ pub struct Item {
 }
 
 impl Item {
+    /// The console whose game it is, if Pogue knows it.
+    pub fn console(&self) -> Option<crate::consoles::Console> {
+        self.console.as_deref().and_then(crate::others::Source::from_key).and_then(crate::consoles::Console::of)
+    }
+
     pub fn kind_label(&self) -> &'static str {
         match self.kind.as_str() {
+            "console" => self.console().map_or(n!("Game"), |c| c.source().label()),
             "store" => n!("Store app"),
             "win3x" => n!("Windows 3.x game"),
             "dos" => n!("DOS game"),
@@ -139,6 +147,30 @@ pub fn is_bundle(p: &Path) -> bool {
 /// Can this game go in a bundle? Windows games Pogue set up and Store apps (not another launcher's games).
 pub fn can_bundle(a: &App) -> bool {
     !a.broken() && (a.is_uwp() || a.other_source() == Some(crate::others::Source::Windows))
+}
+
+/// Can it be saved as a .pogue file? Those, and consoles' games that are on a disc or in a file.
+pub fn can_export(a: &App) -> bool {
+    can_bundle(a) || !a.broken() && console_game(a).is_some_and(|(c, k)| can_travel(c, &k).is_ok())
+}
+
+/// A console's game, and what is known of it.
+fn console_game(a: &App) -> Option<(crate::consoles::Console, crate::consoles::Known)> {
+    let g = a.other.as_ref()?;
+    let c = crate::consoles::Console::of(g.source)?;
+    Some((c, c.known(g.native_id())?))
+}
+
+/// What was installed on a console stays there.
+fn can_travel(c: crate::consoles::Console, k: &crate::consoles::Known) -> Result<(), String> {
+    let inside = std::fs::canonicalize(c.data()).ok().is_some_and(|d| std::fs::canonicalize(&k.path).is_ok_and(|p| p.starts_with(d)));
+    if inside || ["installed", "package"].contains(&k.kind.as_str()) {
+        return Err(t!("It is installed on the console, and only games on a disc or in a file can be sent").into());
+    }
+    if c == crate::consoles::Console::Linux && !k.path.is_dir() && k.kind != "appimage" {
+        return Err(t!("Of Linux games, only those in one file (AppImages) can be sent").into());
+    }
+    Ok(())
 }
 
 // ---------------------------------------------------------------------------------------------------------------- export
@@ -422,6 +454,9 @@ pub(crate) fn plan(rt: &Runtime, apps: &[App], opts: Options) -> Result<Plan, St
             let _ = rt;
             plan.manifest.games.push(Item { kind: "store".into(), title, id: a.name.clone(), dir,
                                             package: Some(a.name.clone()), version: a.version.clone(), size, ..Default::default() });
+        } else if let Some((c, k)) = console_game(a) {
+            plan_console(&mut plan, a, c, &k)?;
+            roots.push(k.path);
         }
     }
     plan.manifest.format = FORMAT;
@@ -509,9 +544,10 @@ pub fn export(ctx: &Ctx, rt: &Runtime, apps: &[App], dest: &Path) -> Result<Stri
 /// One game and nothing else of the player's, to give to somebody they play with: its own files, without saves, a
 /// console's system software or keys. An error says why it can't be given.
 pub(crate) fn plan_to_give(rt: &Runtime, a: &App) -> Result<Plan, String> {
-    let mut plan = if let Some((c, k)) = crate::consoles::Console::ALL.into_iter()
-        .find_map(|c| a.other.as_ref().filter(|g| g.source == c.source()).and_then(|g| c.known(g.native_id())).map(|k| (c, k))) {
-        plan_console(a, c, &k)?
+    let mut plan = if let Some((c, k)) = console_game(a) {
+        let mut plan = Plan::default();
+        plan_console(&mut plan, a, c, &k)?;
+        plan
     } else if can_bundle(a) {
         let mut plan = plan(rt, std::slice::from_ref(a), Options { saves: false, prefixes: false, saves_only: false })?;
         // (saves kept in the game's own folder)
@@ -535,32 +571,29 @@ pub(crate) fn plan_to_give(rt: &Runtime, a: &App) -> Result<Plan, String> {
     Ok(plan)
 }
 
-/// A console's game: its folder, or its files with those they name. What was installed on the console stays there.
-fn plan_console(a: &App, c: crate::consoles::Console, k: &crate::consoles::Known) -> Result<Plan, String> {
-    let inside = std::fs::canonicalize(c.data()).ok().is_some_and(|d| std::fs::canonicalize(&k.path).is_ok_and(|p| p.starts_with(d)));
-    if inside || ["installed", "package"].contains(&k.kind.as_str()) {
-        return Err(t!("It is installed on the console, and only games on a disc or in a file can be sent").into());
-    }
+/// A console's game: its folder, or its files with those they name.
+fn plan_console(plan: &mut Plan, a: &App, c: crate::consoles::Console, k: &crate::consoles::Known) -> Result<(), String> {
+    can_travel(c, k)?;
     let is_folder = k.path.is_dir();
-    if c == crate::consoles::Console::Linux && !is_folder && k.kind != "appimage" {
-        return Err(t!("Of Linux games, only those in one file (AppImages) can be sent").into());
-    }
-    let mut plan = Plan::default();
+    let i = plan.manifest.folders.len();
+    let dir = format!("folders/{i}/");
     let size = if is_folder {
-        plan.add_dir(&k.path, "folders/0/")
+        plan.add_dir(&k.path, &dir)
     } else {
         let files = game_files(k);
         if files.is_empty() {
             return Err(t!("{title}'s files aren't there", title = a.title()));
         }
-        files.iter().map(|(p, name)| plan.add_file(p, format!("folders/0/{name}"))).sum()
+        files.iter().map(|(p, name)| plan.add_file(p, format!("{dir}{name}"))).sum()
     };
     let name = if is_folder { k.path.file_name() } else { k.path.file_stem() };
-    plan.manifest.folders.push(Folder { dir: "folders/0/".into(), name: name.unwrap_or_default().to_string_lossy().to_string(), size, ..Default::default() });
+    plan.manifest.folders.push(Folder { dir, name: name.unwrap_or_default().to_string_lossy().to_string(), size, ..Default::default() });
     let file = if is_folder { String::new() } else { k.path.file_name().unwrap_or_default().to_string_lossy().to_string() };
-    plan.manifest.games.push(Item { kind: "console".into(), title: a.title().to_string(), id: util::slug(a.title()), dir: "games/0/".into(), folder: Some(0),
+    let slug = util::slug(a.title());
+    let id = if plan.manifest.games.iter().any(|g| g.id == slug) { format!("{slug}-{i}") } else { slug };
+    plan.manifest.games.push(Item { kind: "console".into(), title: a.title().to_string(), id, dir: format!("games/{i}/"), folder: Some(i),
                                     console: Some(c.source().key().into()), file, size, ..Default::default() });
-    Ok(plan)
+    Ok(())
 }
 
 /// The files of a game that isn't a folder, with their names: all of its discs, and what a disc's file names or has beside
@@ -619,8 +652,7 @@ fn game_files(k: &crate::consoles::Known) -> Vec<(PathBuf, String)> {
 /// A console's game that somebody sent, put in a folder of its own and into the library.
 #[allow(clippy::too_many_arguments)]
 fn put_console(ctx: &Ctx, src: &mut dyn Source, m: &Manifest, item: &Item, title: &str, base: &Path, launcher: bool, done: &mut u64, total: u64) -> Result<(), String> {
-    let console = item.console.as_deref().and_then(crate::others::Source::from_key).and_then(crate::consoles::Console::of);
-    let (Some(c), Some(folder)) = (console, item.folder.and_then(|f| m.folders.get(f))) else {
+    let (Some(c), Some(folder)) = (item.console(), item.folder.and_then(|f| m.folders.get(f))) else {
         return Err(t!("{title} is for a console this Pogue doesn't know: update Pogue", title));
     };
     ctx.step(t!("Unpacking {title}", title));
@@ -681,7 +713,7 @@ fn compressible(p: &Path) -> bool {
                             | "gz" | "xz" | "cab" | "pak" | "appx" | "msix" | "xnb" | "wma" | "m4a" | "opus" | "flac")
 }
 
-fn free_space(p: &Path) -> Option<u64> {
+pub(crate) fn free_space(p: &Path) -> Option<u64> {
     let c = std::ffi::CString::new(p.to_string_lossy().as_bytes()).ok()?;
     let mut s: libc::statvfs = unsafe { std::mem::zeroed() };
     (unsafe { libc::statvfs(c.as_ptr(), &mut s) } == 0).then(|| s.f_bavail as u64 * s.f_frsize as u64)
@@ -897,6 +929,57 @@ pub fn import(ctx: &Ctx, rt: &Runtime, req: Import) -> Result<String, String> {
     let f = File::open(&req.path).map_err(|e| format!("{}: {e}", req.path.display()))?;
     let mut src = ZipSource(zip::ZipArchive::new(f).map_err(|e| e.to_string())?);
     import_from(ctx, rt, &m, &mut src, &req.games, req.launcher, &req.set_up, &Target::default())
+}
+
+/// Unpack a whole bundle into a new folder, without any saves in it, for `import_from` to move its games from there. While
+/// `stop` says no.
+pub(crate) fn unpack_without_saves(path: &Path, m: &Manifest, to: &Path, stop: &dyn Fn() -> bool) -> Result<(), String> {
+    let f = File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let mut z = zip::ZipArchive::new(f).map_err(|e| e.to_string())?;
+    let saves: Vec<String> = m.games.iter().flat_map(|g| g.saves.iter().map(|s| s.dir.clone()).chain([format!("{}saves/", g.dir), format!("{}data/", g.dir)])).collect();
+    std::fs::create_dir_all(to).map_err(|e| format!("{}: {e}", to.display()))?;
+    let mut buf = vec![0u8; 1 << 20];
+    for i in 0..z.len() {
+        let mut f = z.by_index(i).map_err(|e| e.to_string())?;
+        if saves.iter().any(|s| f.name().starts_with(s.as_str())) {
+            continue;
+        }
+        let Some(rel) = safe_relative(f.name()) else { return Err(format!("{} leads out of the folder", f.name())) }; // not translated: for the log
+        let out = to.join(rel);
+        let bad = |e: std::io::Error| format!("{}: {e}", out.display());
+        if f.is_dir() {
+            std::fs::create_dir_all(&out).map_err(bad)?;
+            continue;
+        }
+        std::fs::create_dir_all(out.parent().unwrap_or(to)).map_err(bad)?;
+        let (mode, time) = (f.unix_mode().map_or(0o644, |m| m & 0o777) | 0o600, f.last_modified().and_then(file_time));
+        let mut w = File::options().write(true).create_new(true).open(&out).map_err(bad)?;
+        // (never more than it says it is: the room was counted by that)
+        let mut left = f.size();
+        loop {
+            if stop() {
+                return Err("stopped".into()); // not translated: for the log
+            }
+            let n = f.read(&mut buf).map_err(|e| format!("{}: {e}", f.name()))?;
+            if n == 0 {
+                break;
+            }
+            left = left.checked_sub(n as u64).ok_or("a file is larger than it says")?;
+            w.write_all(&buf[..n]).map_err(bad)?;
+        }
+        if let Some(t) = time {
+            let _ = w.set_modified(t);
+        }
+        let _ = std::fs::set_permissions(&out, std::fs::Permissions::from_mode(mode));
+    }
+    Ok(())
+}
+
+/// Bytes a bundle's files take unpacked.
+pub(crate) fn unpacked_size(path: &Path) -> Result<u64, String> {
+    let f = File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let mut z = zip::ZipArchive::new(f).map_err(|e| e.to_string())?;
+    (0..z.len()).try_fold(0u64, |n, i| Ok(n.saturating_add(z.by_index_raw(i).map_err(|e| e.to_string())?.size())))
 }
 
 /// Whether a folder has any file in it.
