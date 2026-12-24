@@ -173,6 +173,8 @@ struct Share {
     no_cursor: Cursor,
     /// Never shown: what makes the covers windows of one program.
     leader: Window,
+    /// The window that was in use before, which gets the keyboard's focus back at the end.
+    before: Option<Window>,
     covers: Vec<Cover>,
     running: BTreeMap<usize, Running>,
     ended_badly: bool,
@@ -318,8 +320,10 @@ impl Share {
         let leader = conn.generate_id()?;
         conn.create_window(0, leader, root, -1, -1, 1, 1, 0, WindowClass::INPUT_ONLY, x11rb::COPY_FROM_PARENT, &CreateWindowAux::new())?;
         conn.change_property32(PropMode::REPLACE, leader, atoms.WM_CLIENT_LEADER, AtomEnum::WINDOW, &[leader])?;
+        let before = conn.get_property(false, root, atoms._NET_ACTIVE_WINDOW, AtomEnum::WINDOW, 0, 1)?.reply()?;
+        let before = before.value32().and_then(|mut v| v.next()).filter(|&w| w > 1);
         Ok(Share {
-            conn, root, atoms, spec, no_cursor, leader, covers: vec![], running: BTreeMap::new(), ended_badly: false, ours: false, lost: None, win_back: None,
+            conn, root, atoms, spec, no_cursor, leader, before, covers: vec![], running: BTreeMap::new(), ended_badly: false, ours: false, lost: None, win_back: None,
             look_at_screens: None, look_at_covers: None, look_at_focus: None, kill_at: None,
         })
     }
@@ -657,8 +661,8 @@ impl Share {
         }
     }
 
-    fn ask_for_focus(&mut self, cover: Window) {
-        let ask = ClientMessageEvent::new(32, cover, self.atoms._NET_ACTIVE_WINDOW, [2u32, 0, 0, 0, 0]);
+    fn ask_for_focus(&mut self, window: Window) {
+        let ask = ClientMessageEvent::new(32, window, self.atoms._NET_ACTIVE_WINDOW, [2u32, 0, 0, 0, 0]);
         let _ = self.conn.send_event(false, self.root, EventMask::SUBSTRUCTURE_REDIRECT | EventMask::SUBSTRUCTURE_NOTIFY, ask);
         self.look_at_focus = self.look_at_focus.or(soon(300));
     }
@@ -688,9 +692,16 @@ impl Share {
             let _ = self.conn.destroy_window(r.slot);
             tell(i, Some(status));
         }
+        if self.running.is_empty() && (self.ours || self.win_back.is_some_and(|t| t > Instant::now())) {
+            // left to itself, a window manager may choose none: KWin looks only on the screen the last one was on
+            if let Some(before) = self.before {
+                self.ask_for_focus(before);
+            }
+        }
         self.lay_out();
         self.drop_empty_covers();
         self.focus();
+        let _ = self.conn.flush();
     }
 
     fn kill(&mut self) {

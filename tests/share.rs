@@ -468,6 +468,43 @@ fn with_a_window_manager() {
     assert_eq!(desk.over().0, Some(0));
 }
 
+/// The window that was in use before has the focus again at the end, unless another one was chosen meanwhile.
+#[test]
+fn the_window_from_before() {
+    for chosen in [false, true] {
+        let Some(mut desk) = Desk::new(if chosen { "chosen" } else { "before" }) else { return };
+        window_manager(&desk.display);
+        desk.plug("A", A, true);
+        let window = || {
+            let w = desk.conn.generate_id().unwrap();
+            desk.conn.create_window(x11rb::COPY_DEPTH_FROM_PARENT, w, desk.root, 0, 0, 900, 200, 0, WindowClass::INPUT_OUTPUT, 0, &CreateWindowAux::new()).unwrap();
+            desk.conn.map_window(w).unwrap().check().unwrap();
+            desk.until("a window", || desk.conn.get_window_attributes(w).unwrap().reply().unwrap().map_state == MapState::VIEWABLE);
+            w
+        };
+        let (before, other) = (window(), window());
+        let active = desk.conn.intern_atom(false, b"_NET_ACTIVE_WINDOW").unwrap().reply().unwrap().atom;
+        desk.conn.change_property32(PropMode::REPLACE, desk.root, active, AtomEnum::WINDOW, &[before]).unwrap().check().unwrap();
+        desk.start(2, true, Some(0), 5, None);
+        let two = parts(A, 2);
+        desk.expect(&[(0, two[0]), (1, two[1])]);
+        let focus = |w: Window| desk.conn.set_input_focus(InputFocus::PARENT, w, x11rb::CURRENT_TIME).unwrap().check().unwrap();
+        focus(desk.window(0));
+        std::thread::sleep(Duration::from_millis(300));
+        if chosen {
+            focus(other);
+            std::thread::sleep(Duration::from_millis(300));
+        }
+        desk.signal(0, libc::SIGTERM);
+        desk.signal(1, libc::SIGTERM);
+        assert_eq!(desk.over().0, Some(0));
+        let last = if chosen { other } else { before };
+        desk.until("the focus", || desk.focus() == last);
+        std::thread::sleep(Duration::from_millis(200));
+        assert_eq!(desk.focus(), last);
+    }
+}
+
 #[test]
 fn a_helper_that_is_killed() {
     let Some(mut desk) = Desk::new("killed") else { return };
