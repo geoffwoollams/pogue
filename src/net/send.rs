@@ -7,6 +7,7 @@ use super::receive::{my_hello, compatible, CHUNK};
 use super::wire::{Channel, MAX_PAYLOAD};
 use super::{clean_title, Peer};
 use crate::apps::App;
+use crate::arcade::log::{self, What};
 use crate::bundle::{self, Entry, Options, Plan};
 use crate::jobs::{Ctx, UiEvent};
 use crate::runtime::{Runtime, RunnerKind};
@@ -439,6 +440,29 @@ pub(super) fn send_files(ctx: &Ctx, ch: &mut Channel, plan: &Plan, files: &[File
     Err(Stop::Fatal(t!("files kept arriving wrong").into()))
 }
 
+/// Tells the owner of a computer in arcade mode what is sent from it, and at its end whether that worked.
+struct Told {
+    to: String,
+    games: Vec<String>,
+    sent: bool,
+}
+
+impl Told {
+    fn new(to: &str, games: Vec<String>) -> Told {
+        games.iter().for_each(|g| log::tell(What::SendingGame { to: to.into(), game: g.clone() }));
+        Told { to: to.into(), games, sent: false }
+    }
+}
+
+impl Drop for Told {
+    fn drop(&mut self) {
+        for game in std::mem::take(&mut self.games) {
+            let to = self.to.clone();
+            log::tell(if self.sent { What::GameSent { to, game } } else { What::GameNotSent { to, game } });
+        }
+    }
+}
+
 pub fn run(ctx: &Ctx, rt: &Runtime, id: Identity, req: Request) -> Result<String, String> {
     let peer = req.peer.name.clone();
     ctx.step(t!("Connecting to {name}", name = peer));
@@ -480,6 +504,7 @@ pub fn run(ctx: &Ctx, rt: &Runtime, id: Identity, req: Request) -> Result<String
             Err(Stop::Fatal(e)) | Err(Stop::Cut(e)) => return Err(e),
         }
     }
+    let mut told = Told::new(&peer, if req.saves_only { Vec::new() } else { plan.manifest.games.iter().map(|g| g.title.clone()).collect() });
     let files: Vec<FileEntry> = plan.entries.iter().map(|(e, p)| entry_of(e, p)).collect();
     let compress = theirs.can("zstd");
     let started = Instant::now();
@@ -529,6 +554,7 @@ pub fn run(ctx: &Ctx, rt: &Runtime, id: Identity, req: Request) -> Result<String
             }
         }
     }
+    told.sent = true;
     let size: u64 = files.iter().map(|f| f.s).sum();
     ctx.line(format!("Sent {} in {:.0} s", crate::util::human_size(size), started.elapsed().as_secs_f64()));
     let n = plan.manifest.games.len();

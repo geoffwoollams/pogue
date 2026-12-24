@@ -26,6 +26,8 @@ struct Announce {
     player: bool,
     #[serde(default = "yes")]
     offers: bool,
+    /// In arcade mode: only computers that are too see its player.
+    arcade: bool,
     /// Sent to this computer alone, by one its broadcasts may not reach: answered with the same.
     ask: bool,
 }
@@ -62,7 +64,7 @@ impl Discovery {
                     let host = format!("pogue-{}.local.", &me[..12]);
                     let props = [("id", me.as_str()), ("name", name), ("v", &super::proto::PROTOCOL.to_string()),
                                  ("pogue", crate::selfinstall::VERSION), ("player", if shown.player { "1" } else { "0" }),
-                                 ("offers", if shown.offers { "1" } else { "0" })];
+                                 ("offers", if shown.offers { "1" } else { "0" }), ("arcade", if crate::arcade::is_on() { "1" } else { "0" })];
                     // an instance name unique on the network: the computer's name and the start of the fingerprint
                     let instance = format!("{} ({})", name, &me[..8]);
                     match mdns_sd::ServiceInfo::new(SERVICE, &instance, &host, "", port, &props[..]) {
@@ -90,7 +92,8 @@ impl Discovery {
                                         if valid_id(&id) && id != me && !addrs.is_empty() {
                                             let says = |k| s.txt_properties.get_property_val_str(k).map(|v| v == "1");
                                             found(&peers, Peer { id, name, addrs, pogue: v, seen: Instant::now(), mdns: true,
-                                                                 player: says("player").unwrap_or(false), offers: says("offers").unwrap_or(true) });
+                                                                 player: says("player").unwrap_or(false), offers: says("offers").unwrap_or(true),
+                                                                 arcade: says("arcade").unwrap_or(false) });
                                             changed();
                                         }
                                     }
@@ -151,6 +154,7 @@ fn found(peers: &Mutex<Vec<Peer>>, p: Peer) {
             x.seen = p.seen;
             x.player = p.player;
             x.offers = p.offers;
+            x.arcade = p.arcade;
             x.mdns |= p.mdns;
         }
         None => {
@@ -202,7 +206,7 @@ fn broadcast(me: String, name: String, port: Option<u16>, shown: Shown, peers: A
     let me2 = me.clone();
     let send = sock.try_clone().ok();
     let announce = move |ask: bool| Announce { pogue: super::proto::PROTOCOL, id: me2.clone(), name: name.clone(), port: port.unwrap_or(0),
-                                               v: crate::selfinstall::VERSION.into(), player: shown.player, offers: shown.offers, ask };
+                                               v: crate::selfinstall::VERSION.into(), player: shown.player, offers: shown.offers, arcade: crate::arcade::is_on(), ask };
     let msg = serde_json::to_vec(&announce(false)).unwrap_or_default();
     // (those a broadcast doesn't reach, one by one)
     if let Some(s) = send.as_ref().and_then(|s| s.try_clone().ok()) {
@@ -234,7 +238,7 @@ fn broadcast(me: String, name: String, port: Option<u16>, shown: Shown, peers: A
                     if let Ok(a) = serde_json::from_slice::<Announce>(&buf[..n]) {
                         if a.pogue >= 1 && valid_id(&a.id) && a.id != me && a.port != 0 {
                             found(&peers, Peer { id: a.id, name: clean_name(&a.name), addrs: vec![SocketAddr::new(from.ip(), a.port)],
-                                                 pogue: clean_name(&a.v), seen: Instant::now(), mdns: false, player: a.player, offers: a.offers });
+                                                 pogue: clean_name(&a.v), seen: Instant::now(), mdns: false, player: a.player, offers: a.offers, arcade: a.arcade });
                             answered.retain(|_, t| t.elapsed() < Duration::from_secs(5));
                             if a.ask && port.is_some() && answered.len() < 256 && !answered.contains_key(&from.ip()) {
                                 answered.insert(from.ip(), Instant::now());

@@ -14,6 +14,7 @@ use super::identity::{self, hex, Identity};
 use super::proto::{self, Msg};
 use super::wire::Channel;
 use super::{clean_name, clean_title, now, Peer};
+use crate::arcade::log::{self, What};
 use crate::apps::App;
 use crate::consoles::Console;
 use crate::jobs::{Ctx, Event as Said, UiEvent};
@@ -66,6 +67,8 @@ pub struct Card {
     pub playing: Option<String>,
     /// Their open lobby, and its game.
     pub room: Option<(String, Game)>,
+    /// Nobody is there: a computer in arcade mode that is locked.
+    pub away: bool,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
@@ -223,7 +226,7 @@ impl Game {
 
 /// The name others see of the player here.
 pub fn player_name(s: &crate::settings::Settings) -> String {
-    let name = crate::util::clean_gamertag(s.gamertag.trim());
+    let name = s.player_name();
     let name = clean_name(&if name.is_empty() { crate::util::default_gamertag() } else { name });
     if name.is_empty() { "Player".into() } else { name }
 }
@@ -499,7 +502,7 @@ impl Hub {
     /// Everybody who shows they are there, by name; those not asked for a while are asked again (`ask`).
     pub fn around(self: &Arc<Self>, ask: bool) -> Vec<(Peer, Seen)> {
         let Some((_, peers, _)) = self.net() else { return Vec::new() };
-        let there: Vec<Peer> = peers.lock().unwrap().iter().filter(|p| p.player).cloned().collect();
+        let there: Vec<Peer> = peers.lock().unwrap().iter().filter(|p| p.player && p.arcade == crate::arcade::is_on()).cloned().collect();
         let mut out = Vec::new();
         let mut s = self.lock();
         s.seen.retain(|id, _| there.iter().any(|p| p.id == *id));
@@ -512,7 +515,7 @@ impl Hub {
                 let (hub, peer) = (self.clone(), p.clone());
                 std::thread::spawn(move || hub.ask_who(peer, picture));
             }
-            if let Some(o) = old.filter(|o| o.answered.is_some_and(|t| t.elapsed() < Duration::from_secs(60))) {
+            if let Some(o) = old.filter(|o| !o.card.away && o.answered.is_some_and(|t| t.elapsed() < Duration::from_secs(60))) {
                 out.push((p, o));
             }
         }
@@ -550,16 +553,19 @@ impl Hub {
             let name = clean_name(&card.name);
             e.card = Card { name: if name.is_empty() { identity::short(&peer.id) } else { name }, picture: None,
                             playing: card.playing.map(|p| clean_title(&p)).filter(|p| !p.is_empty()),
-                            room: card.room.and_then(|(id, g)| Some((is_id(&id).then_some(id)?, g.cleaned()?))) };
+                            room: card.room.and_then(|(id, g)| Some((is_id(&id).then_some(id)?, g.cleaned()?))), away: card.away };
         }
         drop(s);
         self.wake();
     }
 
     fn my_card(&self, picture: bool) -> Card {
+        if !somebody_here() {
+            return Card { away: true, ..Default::default() };
+        }
         let settings = crate::settings::Settings::load();
         let room = self.lock().host.as_ref().map(|h| (h.room.clone(), h.game.clone()));
-        Card { name: player_name(&settings), picture: picture.then(|| my_picture(&settings)).flatten(), playing: playing(), room }
+        Card { name: player_name(&settings), picture: picture.then(|| my_picture(&settings)).flatten(), playing: playing(), room, away: false }
     }
 
     // -------------------------------------------------------------------------------------------------------- hosting
@@ -574,8 +580,15 @@ impl Hub {
         self.leave();
         self.close();
         let room = new_id();
-        self.lock().host = Some(Host { room: room.clone(), game, app: a.id(), players: 1, invited: Vec::new(), files: Files::Looking, started: 0,
+        // (visitors copy no games: their owner does)
+        let arcade = crate::arcade::is_on();
+        let files = if arcade { Files::No(String::new()) } else { Files::Looking };
+        log::tell(What::LobbyOpened { game: game.title.clone() });
+        self.lock().host = Some(Host { room: room.clone(), game, app: a.id(), players: 1, invited: Vec::new(), files, started: 0,
                                        guests: Vec::new(), unwanted: Vec::new() });
+        if arcade {
+            return Ok(());
+        }
         let (hub, a) = (self.clone(), a.clone());
         std::thread::spawn(move || {
             let files = match plan(&a) {
@@ -593,12 +606,18 @@ impl Hub {
     pub fn close(&self) {
         let host = self.lock().host.take();
         if let Some(h) = host {
+            let mut to = Vec::new();
             for i in h.invited {
                 i.stop.store(true, Ordering::SeqCst);
                 if i.answer == Answer::Waiting {
                     self.take_back(&i.id, &h.room, &i.key);
+                    to.push(i.name);
                 }
             }
+            if !to.is_empty() {
+                log::tell(What::Withdrawn { to, game: h.game.title.clone() });
+            }
+            log::tell(What::LobbyClosed { game: h.game.title });
         }
     }
 
@@ -672,9 +691,16 @@ impl Hub {
             if r.is_ok() && !open {
                 hub.take_back(&peer.id, &room, &key);
             }
-            hub.change(&room, &key, |i| if i.answer == Answer::Sending {
-                i.answer = r.map_or_else(Answer::Failed, |_| Answer::Waiting);
+            let mut told = None;
+            hub.change(&room, &key, |i| {
+                told = (r.is_ok() && i.answer != Answer::Over).then(|| i.name.clone());
+                if i.answer == Answer::Sending {
+                    i.answer = r.map_or_else(Answer::Failed, |_| Answer::Waiting);
+                }
             });
+            if let (Some(name), Some(h)) = (told, hub.hosting().filter(|h| h.room == room)) {
+                log::tell(What::Invited { to: vec![name], game: h.game.title });
+            }
             hub.wake();
         });
     }
@@ -700,7 +726,7 @@ impl Hub {
         ch.send_json(&Msg::Invite(InviteSay { room: room.into(), key: key.into(), name, game, size, item, icon }))?;
         match ch.recv_json::<Msg>(proto::SMALL_LIMIT)? {
             Msg::Got => Ok(()),
-            _ => Err(t!("{name} can't be invited now", name = peer.name)),
+            _ => Err(t!("{name} can't be invited now", name = self.lock().seen.get(&peer.id).map(|s| s.card.name.clone()).unwrap_or_else(|| peer.name.clone()))),
         }
     }
 
@@ -719,9 +745,10 @@ impl Hub {
             i.stop.store(true, Ordering::SeqCst);
             i.download = None;
             let before = std::mem::replace(&mut i.answer, Answer::Over);
-            (before == Answer::Waiting).then(|| (h.room.clone(), i.key.clone()))
+            (before == Answer::Waiting).then(|| (h.room.clone(), i.key.clone(), i.name.clone(), h.game.title.clone()))
         };
-        if let Some((room, key)) = waited {
+        if let Some((room, key, name, game)) = waited {
+            log::tell(What::Withdrawn { to: vec![name], game });
             self.take_back(id, &room, &key);
         }
     }
@@ -729,9 +756,13 @@ impl Hub {
     /// Send a guest away.
     pub fn send_away(&self, id: &str) {
         self.uninvite(id);
-        if let Some(h) = self.lock().host.as_mut() {
-            h.guests.retain(|g| g.id != id);
+        let who = self.lock().host.as_mut().and_then(|h| {
             h.unwanted.push(id.to_string());
+            let at = h.guests.iter().position(|g| g.id == id)?;
+            Some((h.guests.remove(at).say.name, h.game.title.clone()))
+        });
+        if let Some((who, game)) = who {
+            log::tell(What::Removed { who, game });
         }
     }
 
@@ -803,8 +834,8 @@ impl Hub {
         let icon = if super::receive::icon(&i.icon).is_some() { i.icon } else { String::new() };
         let new = Invitation { id: id.into(), name: if name.is_empty() { identity::short(id) } else { name }, room: i.room, key: i.key, game, size: i.size,
                                item: short(&i.item), icon, at: now(), told: false };
+        self.expire(|o| o.id == id);
         let mut s = self.lock();
-        s.invites.retain(|o| o.id != id && now().saturating_sub(o.at) < INVITE_LIFE);
         if s.invites.len() >= MOST_WAITING {
             return;
         }
@@ -870,9 +901,30 @@ impl Hub {
 
     /// The invites waiting here, the newest first.
     pub fn invites(&self) -> Vec<Invitation> {
+        self.expire(|_| false);
+        self.lock().invites.iter().rev().cloned().collect()
+    }
+
+    /// The invites that are too old go, and these.
+    fn expire(&self, and: impl Fn(&Invitation) -> bool) -> Vec<Invitation> {
         let mut s = self.lock();
-        s.invites.retain(|o| now().saturating_sub(o.at) < INVITE_LIFE);
-        s.invites.iter().rev().cloned().collect()
+        let (gone, stay): (Vec<_>, Vec<_>) = std::mem::take(&mut s.invites).into_iter().partition(|o| and(o) || now().saturating_sub(o.at) >= invite_life());
+        s.invites = stay;
+        drop(s);
+        for i in &gone {
+            log::tell(What::Expired { from: i.name.clone(), game: i.game.title.clone() });
+        }
+        gone
+    }
+
+    /// A computer in arcade mode: its visitor's session is over, and with it all they did with others.
+    pub fn visitor_gone(&self) {
+        for i in self.expire(|_| true) {
+            self.take_back(&i.id, &i.room, &i.key);
+        }
+        self.close();
+        self.leave();
+        self.lock().happened.clear();
     }
 
     pub fn told(&self, room: &str) {
@@ -890,6 +942,7 @@ impl Hub {
     /// "Not now".
     pub fn decline(self: &Arc<Self>, room: &str) {
         let Some(i) = self.take_invite(room) else { return };
+        log::tell(What::Declined { from: i.name.clone(), game: i.game.title.clone() });
         let Some(peer) = self.peer(&i.id) else { return };
         let hub = self.clone();
         std::thread::spawn(move || {
@@ -900,6 +953,7 @@ impl Hub {
     /// Accept an invite: into the lobby. What it needs to get the game's files comes back.
     pub fn accept(self: &Arc<Self>, room: &str) -> Option<Invitation> {
         let i = self.take_invite(room)?;
+        log::tell(What::Accepted { from: i.name.clone(), game: i.game.title.clone() });
         self.join(&i.id, &i.room, &i.game);
         Some(i)
     }
@@ -917,8 +971,12 @@ impl Hub {
     }
 
     pub fn leave(&self) {
-        if let Some(v) = self.lock().visit.take() {
+        let visit = self.lock().visit.take();
+        if let Some(v) = visit {
             v.stop.store(true, Ordering::SeqCst);
+            if v.standing == Standing::In {
+                log::tell(What::Left { host: v.host_name(), game: v.game.title });
+            }
         }
     }
 
@@ -1015,8 +1073,8 @@ impl Hub {
 
     /// What the host said about the lobby.
     fn seated(&self, stop: &Arc<AtomicBool>, r: RoomSay, known: &mut Vec<String>) -> bool {
-        let mut s = self.lock();
-        let s = &mut *s;
+        let mut state = self.lock();
+        let s = &mut *state;
         let Some(v) = s.visit.as_mut().filter(|v| Arc::ptr_eq(&v.stop, stop)) else { return false };
         let mut seats = Vec::new();
         for (n, mut p) in r.seats.into_iter().take(MOST_GUESTS + 1).enumerate() {
@@ -1042,6 +1100,7 @@ impl Hub {
         let was = (v.seats.len(), v.standing.clone(), v.seats.iter().map(|s| (s.ready, s.here, s.players, s.away)).collect::<Vec<_>>());
         v.seats = seats;
         v.standing = Standing::In;
+        let joined = (was.1 == Standing::Joining).then(|| What::Joined { host: v.host_name(), game: v.game.title.clone() });
         let changed = was != (v.seats.len(), v.standing.clone(), v.seats.iter().map(|s| (s.ready, s.here, s.players, s.away)).collect());
         // (a guest who comes after the start waits for the next one)
         let start = v.started.is_some_and(|n| r.started > n);
@@ -1052,6 +1111,10 @@ impl Hub {
                 s.happened.push(Happened::Start(id.clone()));
             }
         }
+        drop(state);
+        if let Some(j) = joined {
+            log::tell(j);
+        }
         changed || start
     }
 
@@ -1061,6 +1124,26 @@ impl Hub {
         let guest = s.host.as_ref().and_then(|h| h.guests.iter().find(|g| g.id == id)).and_then(|g| g.picture.clone());
         guest.or_else(|| s.pictures.get(id).cloned()).or_else(|| s.seen.get(id).and_then(|s| s.picture.clone()))
     }
+}
+
+impl Visit {
+    pub fn host_name(&self) -> String {
+        self.seats.first().map_or(&self.host.name, |s| &s.name).clone()
+    }
+}
+
+/// Whether a player is here: always but at a locked computer in arcade mode.
+fn somebody_here() -> bool {
+    !crate::arcade::is_on() || crate::arcade::is_playing()
+}
+
+/// How long an invite is open, in seconds.
+fn invite_life() -> u64 {
+    #[cfg(debug_assertions)]
+    if let Some(n) = std::env::var("POGUE_TEST_INVITE_LIFE").ok().and_then(|n| n.parse().ok()) {
+        return n;
+    }
+    INVITE_LIFE
 }
 
 impl Host {
@@ -1084,6 +1167,9 @@ fn plan(a: &App) -> Result<crate::bundle::Plan, String> {
 
 fn call_as(me: &Identity, peer: &Peer, name: &str) -> Result<Channel, String> {
     let (ch, theirs) = super::send::connect(me, peer, name)?;
+    if theirs.can(proto::ARCADE) != crate::arcade::is_on() {
+        return Err("only one of the two is in arcade mode".into()); // not translated: for the log
+    }
     if !theirs.can("lobby") {
         return Err(t!("{name}'s Pogue is too old to play together with this one: it needs an update.", name = peer.name));
     }
@@ -1097,6 +1183,7 @@ pub(super) fn answer(hub: &Arc<Hub>, mut ch: Channel, first: Msg) -> Result<(), 
     ch.set_timeout(Duration::from_secs(20));
     match first {
         Msg::Who { picture } => ch.send_json(&Msg::Card(hub.my_card(picture))),
+        Msg::Invite(i) if !somebody_here() => ch.send_json(&Msg::No { room: i.room, key: i.key }),
         Msg::Invite(i) => {
             if !super::receive::muted(&id, "") {
                 hub.invited(&id, i);

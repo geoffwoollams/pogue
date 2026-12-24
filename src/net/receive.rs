@@ -211,7 +211,7 @@ pub fn my_hello(name: &str, trusted: bool) -> Hello {
         min_proto: proto::MIN_PROTOCOL,
         pogue: crate::selfinstall::VERSION.into(),
         name: name.to_string(),
-        caps: proto::CAPS.iter().map(|c| c.to_string()).collect(),
+        caps: proto::CAPS.iter().copied().chain(crate::arcade::is_on().then_some(proto::ARCADE)).map(String::from).collect(),
         trusted,
         runners: crate::runtime::installed_kinds().into_iter().map(|k| k.key().to_string()).collect(),
         dosbox: own_dosbox,
@@ -237,7 +237,8 @@ fn answer(s: std::net::TcpStream, id: &Identity, hub: &Arc<super::lobby::Hub>, e
         _ => return Err("no hello".into()),
     };
     let settings = crate::settings::Settings::load();
-    if !settings.network_visible && !settings.visible_to_players() {
+    let offers = settings.takes_offers();
+    if !offers && !settings.visible_to_players() {
         return Err("not accepting".into());
     }
     let trusted = identity::is_trusted(&ch.remote);
@@ -247,8 +248,8 @@ fn answer(s: std::net::TcpStream, id: &Identity, hub: &Arc<super::lobby::Hub>, e
         return Err(t!("{name}'s Pogue is too new for this one: update Pogue", name = clean_name(&theirs.name)));
     }
     let offer = match ch.recv_json::<Msg>(proto::OFFER_LIMIT)? {
-        Msg::Offer(o) if settings.network_visible => o,
-        m => return if settings.visible_to_players() { super::lobby::answer(hub, ch, m) } else { Err("no offer".into()) },
+        Msg::Offer(o) if offers => o,
+        m => return if settings.visible_to_players() && theirs.can(proto::ARCADE) == crate::arcade::is_on() { super::lobby::answer(hub, ch, m) } else { Err("no offer".into()) },
     };
     let fp = identity::fingerprint(&ch.remote);
     let name = clean_name(&theirs.name);

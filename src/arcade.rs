@@ -13,13 +13,16 @@
 //! become of the library.
 pub mod contents;
 pub mod cover;
+mod events;
+pub mod log;
 pub mod session;
 pub mod setup;
 pub mod updates;
 
 use crate::consoles::{read_json, write_json, Console};
+use crate::net::lobby::Hub;
 use crate::{paths, play, procs};
-use pogue_arcade_protocol::code::Code;
+use pogue_arcade_protocol::code::{Code, Wrong};
 use pogue_arcade_protocol::message::State;
 use pogue_arcade_protocol::station::{Arcade, Options, Station};
 use serde::{Deserialize, Serialize};
@@ -76,6 +79,15 @@ pub fn keep_report(app: &crate::apps::App, wine: &str, o: &play::Outcome) {
     }
 }
 
+/// The owner's code was typed here.
+pub fn check_code(typed: &str) -> Result<(), Wrong> {
+    let r = code().check(typed);
+    if matches!(r, Err(Wrong::Code)) {
+        log::tell(log::What::WrongCode);
+    }
+    r
+}
+
 pub fn code() -> Code {
     Code::new(config_dir().join("code"), Arc::new(pogue_arcade_protocol::clock::SystemClock::default()))
 }
@@ -94,6 +106,8 @@ pub struct Config {
     pub texts: std::collections::BTreeMap<String, String>,
     /// This computer's page in Pogue Manager, for the QR code on the locked screen. Pogue never opens it.
     pub page: String,
+    /// Visitors see those at the other computers in arcade mode, and play together with them.
+    pub together: bool,
 }
 
 /// The heading, and what is below it when nobody is here, when the time is over, when it was locked, and after a restart.
@@ -186,6 +200,9 @@ fn linux_place(k: Option<&crate::consoles::Known>) -> Place {
 
 static ON: AtomicU8 = AtomicU8::new(2);
 
+/// The owner uses the whole of Pogue here.
+pub static OWNER_HERE: AtomicBool = AtomicBool::new(false);
+
 /// Whether a desk has this computer, or it waits for one (setup.rs). That can give it the owner's code, too.
 pub fn has_desk() -> bool {
     station_dir().join("setup.json").is_file() || !read_json::<Vec<serde_json::Value>>(&station_dir().join("owners.json")).is_empty()
@@ -225,6 +242,7 @@ pub fn turn_off() -> Result<(), String> {
     c.on = false;
     c.save()?;
     start_at_login(false);
+    log::tell(log::What::Stopped);
     ON.store(0, Ordering::Relaxed);
     let _ = std::fs::remove_file(now_file());
     let _ = std::fs::remove_file(time_left_file());
@@ -286,6 +304,56 @@ impl Now {
     /// The session that may play now.
     fn playing(&self) -> Option<&str> {
         (session_dir(&self.session).is_some() && self.until > clock() && self.boot == boot()).then_some(self.session.as_str())
+    }
+}
+
+/// Whether a visitor may play now.
+pub fn is_playing() -> bool {
+    Now::read().playing().is_some()
+}
+
+// ------------------------------------------------------------------------------------------------------- who the visitor is
+
+/// The name a visitor chose. It goes with their session.
+#[derive(Serialize, Deserialize, Default)]
+#[serde(default)]
+struct Visitor {
+    session: String,
+    name: String,
+}
+
+fn visitor_file() -> PathBuf {
+    dir().join("visitor.json")
+}
+
+/// What the player here is called in arcade mode when it isn't as the settings have it (`set`): as the visitor chose, or
+/// like the computer, as several of them play together.
+pub fn player_name(set: &str) -> Option<String> {
+    if !is_on() {
+        return None;
+    }
+    let v: Visitor = read_json(&visitor_file());
+    if !v.name.is_empty() && v.session == Now::read().session {
+        return Some(v.name);
+    }
+    set.is_empty().then(|| crate::util::clean_gamertag(&Config::load().called())).filter(|n| !n.is_empty())
+}
+
+/// The visitor's name for this session, for others and for games; empty: none of their own.
+pub fn name_visitor(typed: &str) {
+    let session = Now::read().session;
+    let of = || crate::net::lobby::player_name(&crate::settings::Settings::load());
+    let from = of();
+    if session.is_empty() || crate::util::clean_gamertag(typed) == from {
+        return;
+    }
+    if let Err(e) = write_json(&visitor_file(), &Visitor { session, name: crate::util::clean_gamertag(typed) }) {
+        eprintln!("pogue: arcade mode: {e}");
+    }
+    let to = of();
+    if from != to {
+        log::tell(log::What::Renamed { from, to });
+        log::player();
     }
 }
 
@@ -375,9 +443,12 @@ fn mind(session: &str) {
         } else if now.playing().is_none() {
             // (again and again: something may have been starting)
             signal(session, libc::SIGSTOP);
-            paused = true;
+            if !std::mem::replace(&mut paused, true) {
+                log::tell(log::What::Paused);
+            }
         } else if std::mem::take(&mut paused) {
             signal(session, libc::SIGCONT);
+            log::tell(log::What::Resumed);
         }
         std::thread::sleep(Duration::from_millis(300));
     }
@@ -420,6 +491,7 @@ struct Side {
     shown: Arc<Mutex<Shown>>,
     wake: Box<dyn Fn() + Send + Sync>,
     cover: cover::Cover,
+    hub: Option<Arc<Hub>>,
 }
 
 fn held<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -429,10 +501,15 @@ fn held<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 impl Station for Side {
     fn begin(&self, session: &str, fresh: bool) {
         begin(session, fresh);
+        log::player();
         held(&self.shown).session = Some(session.to_string());
     }
     fn end(&self, session: &str) {
+        if let Some(h) = &self.hub {
+            h.visitor_gone();
+        }
         end(session);
+        log::player();
         let mut s = held(&self.shown);
         (s.session, s.message, s.game) = (None, None, None);
         drop(s);
@@ -487,24 +564,29 @@ pub struct Mode {
     pub arcade: Result<Arc<Arcade>, String>,
     /// Between the library and what the desk's updates are installed with.
     pub between: Arc<updates::Between>,
+    cover: cover::Cover,
     ends: Arc<AtomicBool>,
 }
 
 impl Drop for Mode {
     fn drop(&mut self) {
         self.ends.store(true, Ordering::Relaxed);
+        log::tell(log::What::Stopped);
     }
 }
 
 impl Mode {
-    /// `wake` draws the library again.
-    pub fn start(wake: impl Fn() + Send + Sync + 'static) -> Mode {
+    /// `wake` draws the library again. `hub`: where the visitor plays together with others.
+    pub fn start(hub: Option<Arc<Hub>>, wake: impl Fn() + Send + Sync + 'static) -> Mode {
+        log::tell(log::What::Started);
+        log::player();
         // (locked until the crate says otherwise)
         let shown = Arc::new(Mutex::new(Shown { locked: Some(State::Free), ..Default::default() }));
         Now { until: 0, ..Now::read() }.write();
         let wake = Arc::new(wake);
         let (wakes, wakes_too, between) = (wake.clone(), wake.clone(), Arc::new(updates::Between::default()));
-        let side = Side { shown: shown.clone(), wake: Box::new(move || wakes()), cover: cover::Cover::new() };
+        let cover = cover::Cover::new();
+        let side = Side { shown: shown.clone(), wake: Box::new(move || wakes()), cover: cover.clone(), hub };
         let mut o = Options::new(station_dir(), &Config::load().called(), env!("CARGO_PKG_VERSION"));
         // (tests, which may not find or be found by a real one)
         if let Some(p) = std::env::var("POGUE_TEST_ARCADE_PORT").ok().and_then(|p| p.parse().ok()) {
@@ -538,7 +620,7 @@ impl Mode {
                 lines.lines().for_each(|l| eprintln!("order {l}: {}", order(&a, &shown, l)));
             });
         }
-        Mode { shown, arcade, between, ends }
+        Mode { shown, arcade, between, cover, ends }
     }
 
     pub fn now(&self) -> Shown {
@@ -546,6 +628,10 @@ impl Mode {
     }
     pub fn set_game(&self, name: Option<String>) {
         held(&self.shown).game = name;
+    }
+    /// Something for the visitor, over their game.
+    pub fn tell(&self, text: String) {
+        self.cover.tell(text, Duration::from_secs(12));
     }
     pub fn take_back(&self) -> bool {
         std::mem::take(&mut held(&self.shown).back)
@@ -606,6 +692,7 @@ fn begin(session: &str, fresh: bool) {
     }
     if fresh {
         remove(&play_dir());
+        log::all_over();
     }
     if let Err(e) = std::fs::create_dir_all(&folder) {
         eprintln!("pogue: arcade mode: {}: {e}", folder.display());
@@ -666,11 +753,12 @@ fn close_games(session: &str) {
         procs::signal(&left, libc::SIGKILL);
         std::thread::sleep(Duration::from_millis(150));
     }
+    log::all_over();
 }
 
 /// For testing, an order in words: new, time, set or message with what they need, lock, unlock, end, pair (its code and port);
 /// anything else tells how it is.
-fn order(a: &Arcade, shown: &Mutex<Shown>, line: &str) -> String {
+pub fn order(a: &Arcade, shown: &Mutex<Shown>, line: &str) -> String {
     use pogue_arcade_protocol::message::Command;
     let (word, rest) = line.split_once(' ').unwrap_or((line, ""));
     let secs = rest.parse().unwrap_or(0);
@@ -694,7 +782,11 @@ fn order(a: &Arcade, shown: &Mutex<Shown>, line: &str) -> String {
             return format!("{:?}", contents::set(&updates::Between::default(), name, &value));
         }
         "port" => return a.port().to_string(),
-        "check" => return format!("{:?}", code().check(rest)),
+        "check" => return format!("{:?}", check_code(rest)),
+        "name" => {
+            name_visitor(rest);
+            return "ok".into();
+        }
         "pair" => return match a.start_pairing() {
             pogue_arcade_protocol::station::Pairing::Code { code, .. } => format!("{code} {}", a.port()),
             other => format!("{other:?}"),
@@ -713,7 +805,7 @@ pub fn in_terminal(new_code: Option<&str>) -> i32 {
         eprintln!("{e}");
         return 1;
     }
-    let mode = Mode::start(|| {});
+    let mode = Mode::start(None, || {});
     let Ok(a) = &mode.arcade else { return 1 };
     println!("ready");
     for line in std::io::stdin().lines().map_while(Result::ok) {

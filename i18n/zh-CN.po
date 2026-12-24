@@ -32,7 +32,7 @@ msgstr "（该程序没有自己的图标）"
 msgid "(the program has no icon of its own: it has Wine's)"
 msgstr "（该程序没有自己的图标：使用 Wine 的图标）"
 
-#: src/ui/mod.rs:2613
+#: src/ui/mod.rs:2616
 msgid "+ Install"
 msgstr "+ 安装"
 
@@ -40,7 +40,7 @@ msgstr "+ 安装"
 msgid "+ adds another key a button presses at the same time, such as Ctrl+Alt, or Enter and Alt for menus and play alike."
 msgstr "“+”可让一个按钮同时再按下另一个键，例如 Ctrl+Alt，或同时用于菜单和游戏的 Enter 与 Alt。"
 
-#: src/ui/arcade.rs:611
+#: src/ui/arcade.rs:736
 msgid "+{n} minute"
 msgid_plural "+{n} minutes"
 msgstr[0] "+{n} 分钟"
@@ -178,15 +178,15 @@ msgstr "Windows 游戏，位于 Wine 前缀 {prefix} 中：它在那里运行。
 msgid "A Windows game."
 msgstr "Windows 游戏。"
 
-#: src/ui/mod.rs:2636
+#: src/ui/mod.rs:2639
 msgid "A Windows game: its installed folder…"
 msgstr "Windows 游戏：选择其安装文件夹…"
 
-#: src/ui/mod.rs:2640
+#: src/ui/mod.rs:2643
 msgid "A Windows game: its program (.exe)…"
 msgstr "Windows 游戏：选择其程序（.exe）…"
 
-#: src/ui/mod.rs:2632
+#: src/ui/mod.rs:2635
 msgid "A Windows game: run its installer (.exe, .msi)…"
 msgstr "Windows 游戏：运行其安装程序（.exe、.msi）…"
 
@@ -194,7 +194,7 @@ msgstr "Windows 游戏：运行其安装程序（.exe、.msi）…"
 msgid "A card in the console's second slot too"
 msgstr "在主机的第二个插槽中也插入一张记忆卡"
 
-#: src/ui/arcade.rs:564
+#: src/ui/arcade.rs:689
 msgid "A code has at least {n} character."
 msgid_plural "A code has at least {n} characters."
 msgstr[0] "密码至少需要 {n} 个字符。"
@@ -203,7 +203,7 @@ msgstr[0] "密码至少需要 {n} 个字符。"
 msgid "A computer you trust ({id})."
 msgstr "你信任的电脑（{id}）。"
 
-#: src/ui/mod.rs:2649
+#: src/ui/mod.rs:2652
 msgid "A console game: its file, disc image or package…"
 msgstr "主机游戏：选择其文件、光盘镜像或包文件…"
 
@@ -211,7 +211,7 @@ msgstr "主机游戏：选择其文件、光盘镜像或包文件…"
 msgid "A controller that feels how it is moved points and swings the Wii Remote"
 msgstr "用带动作感应的手柄来完成 Wii 遥控器的指向和挥动操作"
 
-#: src/ui/mod.rs:1468
+#: src/ui/mod.rs:1469
 msgid "A crash report was sent to Pogue's developer."
 msgstr "已向 Pogue 的开发者发送崩溃报告。"
 
@@ -227,7 +227,7 @@ msgstr "在打开游戏库之前，先做几个选择。"
 msgid "A file"
 msgstr "文件"
 
-#: src/ui/arcade.rs:676
+#: src/ui/arcade.rs:801
 msgid "A game marked with * keeps its saves in one place for everybody, so each visitor finds what the one before left. Tick it only if that doesn't matter."
 msgstr "标有 * 的游戏会把所有人的存档放在同一处，因此后来的顾客会看到前一位留下的存档。不介意的话再勾选。"
 
@@ -251,7 +251,7 @@ msgstr "轻度边缘平滑"
 msgid "A lighter CRT look, with soft scanlines"
 msgstr "更轻量的 CRT 效果，带柔和扫描线"
 
-#: src/ui/arcade.rs:756
+#: src/ui/arcade.rs:888
 msgid "A login that shows only Pogue"
 msgstr "只显示 Pogue 的登录方式"
 
@@ -283,7 +283,7 @@ msgstr "竖屏的手机大小窗口，标题栏即手机的状态栏，并告诉
 msgid "A simple, quick CRT look for slower graphics chips"
 msgstr "简单快速的 CRT 效果，适合较慢的显卡"
 
-#: src/ui/arcade.rs:604
+#: src/ui/arcade.rs:729
 msgid "A visitor is playing: {n} minute left"
 msgid_plural "A visitor is playing: {n} minutes left"
 msgstr[0] "顾客正在使用：剩余 {n} 分钟"
@@ -409,7 +409,7 @@ msgstr "添加"
 msgid "Add it as a new version, {slot}, ready beside the others: its own prefix, saves, settings and logs"
 msgstr "作为新版本 {slot} 添加，与其他版本并存：拥有独立的前缀、存档、设置和日志"
 
-#: src/ui/arcade.rs:765
+#: src/ui/arcade.rs:897
 msgid "Add it to the login screen…"
 msgstr "添加到登录界面…"
 
@@ -475,12 +475,12 @@ msgstr "附加内容（DLC）"
 msgid "Add-ons (DLC) for version {version}"
 msgstr "版本 {version} 的附加内容（DLC）"
 
-#: src/ui/mod.rs:2087
+#: src/ui/mod.rs:2088
 msgid "Added {title} to Steam for {n} Steam user: it shows in the library when Steam starts."
 msgid_plural "Added {title} to Steam for {n} Steam users: it shows in the library when Steam starts."
 msgstr[0] "已为 {n} 个 Steam 用户将 {title} 添加到 Steam：Steam 启动后它会显示在库中。"
 
-#: src/ui/mod.rs:2090
+#: src/ui/mod.rs:2091
 msgid "Added {title} to Steam: it shows in the library when Steam starts."
 msgstr "已将 {title} 添加到 Steam：Steam 启动后它会显示在库中。"
 
@@ -488,7 +488,7 @@ msgstr "已将 {title} 添加到 Steam：Steam 启动后它会显示在库中。
 msgid "Adding the games in {name}"
 msgstr "正在添加 {name} 中的游戏"
 
-#: src/ui/arcade.rs:766
+#: src/ui/arcade.rs:898
 msgid "Adding the login session"
 msgstr "正在添加登录会话"
 
@@ -516,12 +516,12 @@ msgstr "正在添加 {title}（第 {i} 个，共 {n} 个）"
 msgid "Advanced"
 msgstr "高级"
 
-#: src/settings.rs:410
+#: src/settings.rs:421
 #: src/ui/ready.rs:56
 msgid "Adventures and Flash"
 msgstr "冒险与 Flash"
 
-#: src/ui/arcade.rs:730
+#: src/ui/arcade.rs:862
 msgid "After a restart"
 msgstr "重新启动后"
 
@@ -529,7 +529,7 @@ msgstr "重新启动后"
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr "wine-pogue 更新后，一次性更新所有游戏的前缀"
 
-#: src/settings.rs:404
+#: src/settings.rs:415
 msgid "All"
 msgstr "全部"
 
@@ -591,7 +591,7 @@ msgstr "始终隐藏"
 msgid "Always trust this computer (no code next time)"
 msgstr "始终信任这台电脑（下次无需配对码）"
 
-#: src/ui/mod.rs:2645
+#: src/ui/mod.rs:2648
 msgid "An Android game (.apk, .xapk, .apks, .apkm)…"
 msgstr "Android 游戏（.apk、.xapk、.apks、.apkm）…"
 
@@ -607,11 +607,11 @@ msgstr "Android 游戏的运行环境有可用更新。"
 msgid "An update for what {console} games run on is available."
 msgstr "{console} 游戏的运行环境有可用更新。"
 
-#: src/ui/arcade.rs:206
+#: src/ui/arcade.rs:241
 msgid "An update is being installed. That takes a few minutes, and nobody can play until it is done."
 msgstr "正在安装更新，需要几分钟，完成之前无法玩游戏。"
 
-#: src/ui/arcade.rs:530
+#: src/ui/arcade.rs:655
 msgid "An update is being installed: try it again in a few minutes."
 msgstr "正在安装更新，请过几分钟再试。"
 
@@ -619,7 +619,7 @@ msgstr "正在安装更新，请过几分钟再试。"
 msgid "An update is ready"
 msgstr "有可用更新"
 
-#: src/settings.rs:412
+#: src/settings.rs:423
 msgid "Android"
 msgstr "Android"
 
@@ -627,7 +627,7 @@ msgstr "Android"
 msgid "Android game"
 msgstr "Android 游戏"
 
-#: src/ui/mod.rs:1658
+#: src/ui/mod.rs:1659
 #: src/ui/ready.rs:58
 msgid "Android games"
 msgstr "Android 游戏"
@@ -652,7 +652,7 @@ msgstr "Android 游戏需要 {list}，但这台电脑上没有。请用以下命
 msgid "Android games run on a small Android of their own, made for Pogue. You only ever see the game: Android starts and stops with it. Pogue has to download it once."
 msgstr "Android 游戏在专为 Pogue 制作的小型 Android 系统上运行。你只会看到游戏本身：Android 随游戏启动，也随游戏关闭。Pogue 只需下载它一次。"
 
-#: src/settings.rs:412
+#: src/settings.rs:423
 msgid "Android games set up in Pogue"
 msgstr "在 Pogue 中设置的 Android 游戏"
 
@@ -680,7 +680,7 @@ msgstr "响应 Windows 搜索"
 msgid "Any program, anywhere: the game takes that program's icon"
 msgstr "任意位置的任意程序：游戏使用该程序的图标"
 
-#: src/ui/mod.rs:1670
+#: src/ui/mod.rs:1671
 msgid "App package"
 msgstr "应用包"
 
@@ -696,23 +696,23 @@ msgstr "外观"
 msgid "Apply"
 msgstr "应用"
 
-#: src/ui/arcade.rs:538
+#: src/ui/arcade.rs:663
 msgid "Arcade mode"
 msgstr "街机模式"
 
-#: src/ui/arcade.rs:584
+#: src/ui/arcade.rs:709
 msgid "Arcade mode couldn't be turned on: {error}"
 msgstr "无法开启街机模式：{error}"
 
-#: src/ui/arcade.rs:593
+#: src/ui/arcade.rs:718
 msgid "Arcade mode couldn't start, so this computer stays locked: {error}"
 msgstr "街机模式无法启动，因此这台电脑会保持锁定：{error}"
 
-#: src/ui/arcade.rs:260
+#: src/ui/arcade.rs:295
 msgid "Arcade mode couldn't start. Its owner can open Pogue here and see why in Settings."
 msgstr "街机模式无法启动。店主可以在这里打开 Pogue，在“设置”中查看原因。"
 
-#: src/ui/arcade.rs:181
+#: src/ui/arcade.rs:216
 msgid "Arcade mode is on, and you opened Pogue as its owner."
 msgstr "街机模式已开启，你正以店主身份使用 Pogue。"
 
@@ -779,7 +779,7 @@ msgstr "按游戏设定"
 msgid "As the game has it, or always one of the two"
 msgstr "按游戏设定，或始终使用其中一种"
 
-#: src/ui/arcade.rs:507
+#: src/ui/arcade.rs:632
 msgid "Ask at the desk to play."
 msgstr "想玩游戏，请到前台办理。"
 
@@ -845,11 +845,11 @@ msgstr "返回"
 msgid "Back (share)"
 msgstr "返回（分享）"
 
-#: src/ui/arcade.rs:182
+#: src/ui/arcade.rs:217
 msgid "Back to arcade mode"
 msgstr "返回街机模式"
 
-#: src/ui/arcade.rs:413
+#: src/ui/arcade.rs:454
 msgid "Back to the game"
 msgstr "返回游戏"
 
@@ -908,7 +908,7 @@ msgstr "C: 盘："
 msgid "CD image:"
 msgstr "CD 镜像："
 
-#: src/ui/mod.rs:1705
+#: src/ui/mod.rs:1706
 msgid "CD images"
 msgstr "CD 镜像"
 
@@ -940,15 +940,15 @@ msgstr "CRT 显示器（弧面，Lottes）"
 msgid "CRT monitor (flat)"
 msgstr "CRT 显示器（平面）"
 
-#: src/ui/nearby.rs:79
+#: src/ui/nearby.rs:82
 msgid "Can't see {names} on the network. Enter that computer's address in Settings, Network."
 msgstr "在网络上看不到 {names}。请在“设置”的“网络”中输入那台电脑的地址。"
 
 #: src/ui/android.rs:172
 #: src/ui/android.rs:197
 #: src/ui/android.rs:214
-#: src/ui/arcade.rs:344
-#: src/ui/arcade.rs:656
+#: src/ui/arcade.rs:379
+#: src/ui/arcade.rs:781
 #: src/ui/bundle.rs:128
 #: src/ui/consoles.rs:209
 #: src/ui/consoles.rs:231
@@ -965,10 +965,10 @@ msgstr "在网络上看不到 {names}。请在“设置”的“网络”中输�
 #: src/ui/dialogs.rs:629
 #: src/ui/dialogs.rs:718
 #: src/ui/dialogs.rs:760
-#: src/ui/mod.rs:2890
-#: src/ui/nearby.rs:505
-#: src/ui/nearby.rs:575
-#: src/ui/nearby.rs:715
+#: src/ui/mod.rs:2893
+#: src/ui/nearby.rs:616
+#: src/ui/nearby.rs:688
+#: src/ui/nearby.rs:835
 #: src/ui/network.rs:205
 #: src/ui/network.rs:384
 #: src/ui/network.rs:446
@@ -983,14 +983,14 @@ msgstr "在网络上看不到 {names}。请在“设置”的“网络”中输�
 msgid "Cancel"
 msgstr "取消"
 
-#: src/net/lobby.rs:1159
-#: src/net/receive.rs:720
-#: src/net/receive.rs:784
-#: src/net/receive.rs:849
-#: src/net/send.rs:164
-#: src/net/send.rs:199
-#: src/net/send.rs:298
-#: src/net/send.rs:511
+#: src/net/lobby.rs:1246
+#: src/net/receive.rs:721
+#: src/net/receive.rs:785
+#: src/net/receive.rs:850
+#: src/net/send.rs:165
+#: src/net/send.rs:200
+#: src/net/send.rs:299
+#: src/net/send.rs:536
 msgid "Cancelled"
 msgstr "已取消"
 
@@ -1002,11 +1002,11 @@ msgstr "Caps Lock"
 msgid "Capture what is on the screen"
 msgstr "捕获屏幕上的内容"
 
-#: src/ui/mod.rs:3464
+#: src/ui/mod.rs:3467
 msgid "Card size (Ctrl+0: the usual size)"
 msgstr "卡片大小（Ctrl+0：默认大小）"
 
-#: src/ui/mod.rs:3476
+#: src/ui/mod.rs:3479
 msgid "Card size, for the grid view"
 msgstr "卡片大小（网格视图）"
 
@@ -1014,7 +1014,7 @@ msgstr "卡片大小（网格视图）"
 msgid "Cards show what UWP apps put on their tiles, as the Start menu would: their news, weather, messages and badges, turning over every few seconds. Off: the app's logo."
 msgstr "卡片会像“开始”菜单一样显示 UWP 应用在磁贴上的内容：新闻、天气、消息和徽章，每隔几秒翻转一次。关闭时：显示应用的徽标。"
 
-#: src/ui/arcade.rs:714
+#: src/ui/arcade.rs:846
 msgid "Change the code"
 msgstr "更改密码"
 
@@ -1042,7 +1042,7 @@ msgstr "与其他玩家聊天"
 msgid "Cheats"
 msgstr "作弊"
 
-#: src/ui/mod.rs:2822
+#: src/ui/mod.rs:2825
 msgid "Check again"
 msgstr "再次检查"
 
@@ -1062,27 +1062,27 @@ msgstr "正在校验下载"
 msgid "Checking…"
 msgstr "正在检查…"
 
-#: src/ui/mod.rs:1688
+#: src/ui/mod.rs:1689
 msgid "Choose Windows' CD image, its first setup floppy, or a hard disk image with Windows on it"
 msgstr "选择 Windows 的 CD 镜像、第一张安装软盘，或装有 Windows 的硬盘镜像"
 
-#: src/ui/mod.rs:1685
+#: src/ui/mod.rs:1686
 msgid "Choose Windows' setup disks, its CD's folder, or an installed Windows' C: folder"
 msgstr "选择 Windows 的安装盘、CD 的文件夹，或已安装 Windows 的 C: 盘文件夹"
 
-#: src/ui/arcade.rs:572
+#: src/ui/arcade.rs:697
 msgid "Choose a code. With it you open the whole of Pogue while arcade mode is on. Pogue then also starts by itself when you log in to this computer."
 msgstr "请设置一个密码。街机模式开启期间，用它可以打开完整的 Pogue。开启后，登录这台电脑时 Pogue 也会自动启动。"
 
-#: src/ui/mod.rs:1660
+#: src/ui/mod.rs:1661
 msgid "Choose a console game"
 msgstr "选择主机游戏"
 
-#: src/ui/mod.rs:1661
+#: src/ui/mod.rs:1662
 msgid "Choose a console game's folder, or a folder of them"
 msgstr "选择一个主机游戏的文件夹，或包含多个游戏的文件夹"
 
-#: src/ui/mod.rs:1662
+#: src/ui/mod.rs:1663
 msgid "Choose a disc image"
 msgstr "选择光盘镜像"
 
@@ -1090,11 +1090,11 @@ msgstr "选择光盘镜像"
 msgid "Choose a folder and export…"
 msgstr "选择文件夹并导出…"
 
-#: src/ui/mod.rs:1664
+#: src/ui/mod.rs:1665
 msgid "Choose a folder of framework packages"
 msgstr "选择框架包所在的文件夹"
 
-#: src/ui/mod.rs:1657
+#: src/ui/mod.rs:1658
 msgid "Choose a folder with games"
 msgstr "选择存放游戏的文件夹"
 
@@ -1102,11 +1102,11 @@ msgstr "选择存放游戏的文件夹"
 msgid "Choose a folder with games…"
 msgstr "选择存放游戏的文件夹…"
 
-#: src/ui/mod.rs:1656
+#: src/ui/mod.rs:1657
 msgid "Choose a framework package or mrt100.dll"
 msgstr "选择框架包或 mrt100.dll"
 
-#: src/ui/mod.rs:1654
+#: src/ui/mod.rs:1655
 msgid "Choose a package file"
 msgstr "选择应用包文件"
 
@@ -1127,11 +1127,11 @@ msgstr "选择程序…"
 msgid "Choose a skin…"
 msgstr "选择皮肤…"
 
-#: src/ui/mod.rs:1659
+#: src/ui/mod.rs:1660
 msgid "Choose an Android game"
 msgstr "选择 Android 游戏"
 
-#: src/ui/mod.rs:1701
+#: src/ui/mod.rs:1702
 msgid "Choose an MS-DOS 3.1 to 4.01 boot floppy image"
 msgstr "选择 MS-DOS 3.1 至 4.01 的启动软盘镜像"
 
@@ -1161,45 +1161,45 @@ msgstr "选择其文件夹…"
 msgid "Choose the file…"
 msgstr "选择文件…"
 
-#: src/ui/mod.rs:1684
+#: src/ui/mod.rs:1685
 msgid "Choose the folder the game is installed in"
 msgstr "选择游戏的安装文件夹"
 
-#: src/ui/mod.rs:1663
+#: src/ui/mod.rs:1664
 msgid "Choose the folder with AppxManifest.xml"
 msgstr "选择包含 AppxManifest.xml 的文件夹"
 
-#: src/ui/mod.rs:1705
+#: src/ui/mod.rs:1706
 msgid "Choose the game's CD image (one per disc)"
 msgstr "选择游戏的 CD 镜像（每张光盘一个）"
 
-#: src/ui/mod.rs:1698
+#: src/ui/mod.rs:1699
 msgid "Choose the game's icon"
 msgstr "选择游戏的图标"
 
-#: src/ui/mod.rs:1681
+#: src/ui/mod.rs:1682
 msgid "Choose the game's installer"
 msgstr "选择游戏的安装程序"
 
-#: src/ui/mod.rs:1683
-#: src/ui/mod.rs:1690
-#: src/ui/mod.rs:1693
+#: src/ui/mod.rs:1684
+#: src/ui/mod.rs:1691
+#: src/ui/mod.rs:1694
 msgid "Choose the game's program"
 msgstr "选择游戏的程序"
 
-#: src/ui/mod.rs:1669
+#: src/ui/mod.rs:1670
 msgid "Choose the installed game's folder (with AppxManifest.xml)"
 msgstr "选择已安装游戏的文件夹（包含 AppxManifest.xml）"
 
-#: src/ui/mod.rs:1672
+#: src/ui/mod.rs:1673
 msgid "Choose where the games go"
 msgstr "选择游戏存放位置"
 
-#: src/ui/mod.rs:1676
+#: src/ui/mod.rs:1677
 msgid "Choose where to put the AppImage"
 msgstr "选择 AppImage 的保存位置"
 
-#: src/ui/mod.rs:1678
+#: src/ui/mod.rs:1679
 msgid "Choose where to put the standalone copy (a folder named after the game is made in it)"
 msgstr "选择独立副本的存放位置（会在其中创建一个以游戏命名的文件夹）"
 
@@ -1207,11 +1207,11 @@ msgstr "选择独立副本的存放位置（会在其中创建一个以游戏命
 msgid "Choose where to save it…"
 msgstr "选择保存位置…"
 
-#: src/ui/mod.rs:1668
+#: src/ui/mod.rs:1669
 msgid "Choose your Minecraft skin"
 msgstr "选择你的 Minecraft 皮肤"
 
-#: src/ui/mod.rs:1666
+#: src/ui/mod.rs:1667
 msgid "Choose your profile picture"
 msgstr "选择你的个人资料图片"
 
@@ -1241,7 +1241,7 @@ msgstr "经典冒险游戏"
 msgid "Classic adventures"
 msgstr "经典冒险游戏"
 
-#: src/settings.rs:410
+#: src/settings.rs:421
 msgid "Classic adventures and Flash games set up in Pogue"
 msgstr "在 Pogue 中设置的经典冒险游戏和 Flash 游戏"
 
@@ -1258,8 +1258,8 @@ msgstr "清除所选"
 msgid "Click in its window to use the mouse; Ctrl+F10 lets it go."
 msgstr "在它的窗口中点击即可使用鼠标；按 Ctrl+F10 释放鼠标。"
 
-#: src/run_mode.rs:259
-#: src/ui/arcade.rs:321
+#: src/run_mode.rs:264
+#: src/ui/arcade.rs:356
 #: src/ui/consoles.rs:465
 #: src/ui/dialogs.rs:289
 #: src/ui/dialogs.rs:485
@@ -1267,21 +1267,22 @@ msgstr "在它的窗口中点击即可使用鼠标；按 Ctrl+F10 释放鼠标�
 #: src/ui/history.rs:103
 #: src/ui/history.rs:116
 #: src/ui/history.rs:186
-#: src/ui/nearby.rs:336
-#: src/ui/nearby.rs:524
+#: src/ui/nearby.rs:366
+#: src/ui/nearby.rs:430
+#: src/ui/nearby.rs:637
 msgid "Close"
 msgstr "关闭"
 
-#: src/run_mode.rs:258
+#: src/run_mode.rs:263
 msgid "Close ({seconds})"
 msgstr "关闭（{seconds}）"
 
-#: src/ui/arcade.rs:184
-#: src/ui/mod.rs:2561
+#: src/ui/arcade.rs:219
+#: src/ui/mod.rs:2564
 msgid "Close Pogue"
 msgstr "关闭 Pogue"
 
-#: src/ui/arcade.rs:417
+#: src/ui/arcade.rs:458
 msgid "Close the game"
 msgstr "关闭游戏"
 
@@ -1292,7 +1293,7 @@ msgstr "关闭游戏"
 msgid "Close the game first"
 msgstr "请先关闭游戏"
 
-#: src/ui/nearby.rs:475
+#: src/ui/nearby.rs:586
 msgid "Close the lobby"
 msgstr "关闭房间"
 
@@ -1300,11 +1301,11 @@ msgstr "关闭房间"
 msgid "Close the settings"
 msgstr "关闭设置"
 
-#: src/ui/arcade.rs:575
+#: src/ui/arcade.rs:700
 msgid "Close your games first."
 msgstr "请先关闭游戏。"
 
-#: src/ui/arcade.rs:621
+#: src/ui/arcade.rs:746
 msgid "Closes the visitor's game and deletes what they saved."
 msgstr "关闭顾客的游戏，并删除其存档。"
 
@@ -1312,7 +1313,7 @@ msgstr "关闭顾客的游戏，并删除其存档。"
 msgid "Closing a game"
 msgstr "关闭游戏"
 
-#: src/ui/nearby.rs:733
+#: src/ui/nearby.rs:853
 msgid "Closing the window leaves Pogue there for invites, with an icon beside the clock where the desktop has a place for one."
 msgstr "关闭窗口后，Pogue 会继续运行以接收邀请。如果桌面支持，时钟旁会显示它的图标。"
 
@@ -1332,13 +1333,13 @@ msgstr "找不到的电脑"
 msgid "Connect to and accept connections from your home or work network"
 msgstr "连接到家庭或工作网络，并接受来自该网络的连接"
 
-#: src/net/lobby.rs:1155
-#: src/net/send.rs:444
+#: src/net/lobby.rs:1242
+#: src/net/send.rs:468
 msgid "Connecting to {name}"
 msgstr "正在连接 {name}"
 
-#: src/net/lobby.rs:1180
-#: src/net/send.rs:505
+#: src/net/lobby.rs:1267
+#: src/net/send.rs:530
 msgid "Connecting to {name} again"
 msgstr "正在重新连接 {name}"
 
@@ -1346,7 +1347,7 @@ msgstr "正在重新连接 {name}"
 msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
 msgstr "主机游戏会自动找到你的网络和大多数 VPN 中的其他电脑。如果有电脑找不到，请在此输入它的地址或名称。"
 
-#: src/ui/mod.rs:2653
+#: src/ui/mod.rs:2656
 msgid "Console games: a folder with one or more…"
 msgstr "主机游戏：选择包含一个或多个游戏的文件夹…"
 
@@ -1407,7 +1408,7 @@ msgstr "将游戏、Wine 及其所需的一切复制到单独的文件夹中，�
 msgid "Copies the game, Wine and everything they need into one AppImage file, to play without Pogue or move to another computer. Its saves and options are kept in a folder beside it, made when it first runs."
 msgstr "将游戏、Wine 及其所需的一切打包成一个 AppImage 文件，无需 Pogue 即可游玩，或移到另一台电脑上。存档和选项保存在它旁边的文件夹中，该文件夹在首次运行时创建。"
 
-#: src/ui/mod.rs:2819
+#: src/ui/mod.rs:2822
 msgid "Copy"
 msgstr "复制"
 
@@ -1443,8 +1444,8 @@ msgstr "正在复制光盘"
 msgid "Copying the package to {folder}"
 msgstr "正在将应用包复制到 {folder}"
 
-#: src/ui/mod.rs:2019
-#: src/ui/mod.rs:2028
+#: src/ui/mod.rs:2020
+#: src/ui/mod.rs:2029
 msgid "Couldn't add the launcher: {e}"
 msgstr "无法添加启动器：{e}"
 
@@ -1569,7 +1570,7 @@ msgstr "同时删除游戏安装的数据（{size}）"
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "删除 Pogue 的副本。你自己的文件会保留。"
 
-#: src/ui/mod.rs:2219
+#: src/ui/mod.rs:2220
 msgid "Deleting the game's prefix {folder}"
 msgstr "正在删除游戏的前缀 {folder}"
 
@@ -1581,11 +1582,11 @@ msgstr "正在删除 {title} 的前缀"
 msgid "Deleting {folder}"
 msgstr "正在删除 {folder}"
 
-#: src/ui/mod.rs:1687
+#: src/ui/mod.rs:1688
 msgid "Disc and disk images"
 msgstr "光盘和磁盘镜像"
 
-#: src/ui/mod.rs:1662
+#: src/ui/mod.rs:1663
 msgid "Disc images"
 msgstr "光盘镜像"
 
@@ -1593,14 +1594,14 @@ msgstr "光盘镜像"
 msgid "Disk image:"
 msgstr "磁盘镜像："
 
-#: src/ui/mod.rs:2879
+#: src/ui/mod.rs:2882
 #: src/ui/ready.rs:364
 msgid "Dismiss"
 msgstr "知道了"
 
 #: src/tray.rs:135
-#: src/ui/nearby.rs:332
-#: src/ui/nearby.rs:731
+#: src/ui/nearby.rs:362
+#: src/ui/nearby.rs:851
 msgid "Do not disturb"
 msgstr "勿扰模式"
 
@@ -1608,7 +1609,7 @@ msgstr "勿扰模式"
 msgid "Do you trust this game?"
 msgstr "你信任这个游戏吗？"
 
-#: src/ui/nearby.rs:72
+#: src/ui/nearby.rs:75
 msgid "Doesn't have the game yet"
 msgstr "还没有这个游戏"
 
@@ -1634,7 +1635,7 @@ msgstr "下"
 msgid "Download and install"
 msgstr "下载并安装"
 
-#: src/ui/nearby.rs:404
+#: src/ui/nearby.rs:514
 msgid "Download and join"
 msgstr "下载并加入"
 
@@ -1652,7 +1653,7 @@ msgid "Downloading"
 msgstr "正在下载"
 
 #: src/android.rs:212
-#: src/consoles.rs:501
+#: src/consoles.rs:502
 msgid "Downloading ({size})"
 msgstr "正在下载（{size}）"
 
@@ -1673,13 +1674,13 @@ msgstr "正在下载 UWP 应用所用的框架包和 .NET 运行库"
 msgid "Downloading the framework packages it needs"
 msgstr "正在下载它所需的框架包"
 
-#: src/ui/nearby.rs:450
-#: src/ui/nearby.rs:504
-#: src/ui/nearby.rs:574
+#: src/ui/nearby.rs:560
+#: src/ui/nearby.rs:615
+#: src/ui/nearby.rs:687
 msgid "Downloading the game: {percent}%"
 msgstr "正在下载游戏：{percent}%"
 
-#: src/consoles.rs:501
+#: src/consoles.rs:502
 msgid "Downloading the {console}'s own software from Sony ({size})"
 msgstr "正在从 Sony 下载 {console} 的系统软件（{size}）"
 
@@ -1704,7 +1705,7 @@ msgstr "主机原本隔行绘制画面，此选项改为绘制完整画面，消
 msgid "Dreamcast game"
 msgstr "Dreamcast 游戏"
 
-#: src/ui/mod.rs:2453
+#: src/ui/mod.rs:2456
 msgid "Drop a package, a Windows, DOS, Linux, Android or console game or installer, a folder or a disc image to add it"
 msgstr "拖入应用包、Windows、DOS、Linux、Android 或主机游戏或安装程序、文件夹或光盘镜像即可添加"
 
@@ -1736,11 +1737,11 @@ msgstr "留空：使用你的名字"
 msgid "End"
 msgstr "End"
 
-#: src/ui/arcade.rs:621
+#: src/ui/arcade.rs:746
 msgid "End the session"
 msgstr "结束上机"
 
-#: src/ui/arcade.rs:722
+#: src/ui/arcade.rs:854
 msgid "End the session first."
 msgstr "请先结束上机。"
 
@@ -1773,15 +1774,15 @@ msgstr "“均匀像素”：主机画面的每个像素都一样大。“填满
 msgid "Every five minutes and when it is closed, if the game can be saved then, apart from your own saves"
 msgstr "每五分钟以及关闭游戏时，只要当时可以存档就会自动保存，与你自己的存档分开存放"
 
-#: src/settings.rs:404
+#: src/settings.rs:415
 msgid "Every game in the library"
 msgstr "库中的所有游戏"
 
-#: src/ui/mod.rs:1521
+#: src/ui/mod.rs:1522
 msgid "Every version is ready to play"
 msgstr "所有版本均可游玩"
 
-#: src/ui/nearby.rs:591
+#: src/ui/nearby.rs:704
 msgid "Everybody has the game, and you all see each other."
 msgstr "所有人都有这个游戏，也都能看到彼此。"
 
@@ -1852,8 +1853,8 @@ msgstr "将 {title} 导出为 .appx"
 msgid "Exported to {file}: run it to play. Its saves and options (game.conf) are kept in {data}, made when it first runs."
 msgstr "已导出到 {file}：运行它即可游玩。存档和选项（game.conf）保存在 {data} 中，该文件夹在首次运行时创建。"
 
-#: src/ui/mod.rs:2055
-#: src/ui/mod.rs:2066
+#: src/ui/mod.rs:2056
+#: src/ui/mod.rs:2067
 msgid "Exported to {folder}"
 msgstr "已导出到 {folder}"
 
@@ -1861,12 +1862,12 @@ msgstr "已导出到 {folder}"
 msgid "Exported to {folder}: start it with start.sh, options are in game.conf."
 msgstr "已导出到 {folder}：用 start.sh 启动，选项在 game.conf 中。"
 
-#: src/ui/mod.rs:2052
-#: src/ui/mod.rs:2063
+#: src/ui/mod.rs:2053
+#: src/ui/mod.rs:2064
 msgid "Exporting {title}"
 msgstr "正在导出 {title}"
 
-#: src/settings.rs:413
+#: src/settings.rs:424
 msgid "External"
 msgstr "外部"
 
@@ -1960,7 +1961,7 @@ msgstr "修复"
 msgid "Flash game"
 msgstr "Flash 游戏"
 
-#: src/ui/mod.rs:1700
+#: src/ui/mod.rs:1701
 msgid "Floppy images"
 msgstr "软盘镜像"
 
@@ -1988,7 +1989,7 @@ msgstr "适用于没有报错却出了问题的游戏：停止、卡死、无画
 msgid "For a regular Windows game: its .exe"
 msgstr "普通 Windows 游戏：选择其 .exe"
 
-#: src/ui/arcade.rs:539
+#: src/ui/arcade.rs:664
 msgid "For an internet café or a club, where many people play at this computer. It is locked until you give a visitor time, and locks again when the time is over. A visitor sees the games and nothing else of Pogue, and what they save goes when their session ends. Your own saves are never touched."
 msgstr "适合网吧或俱乐部等多人共用这台电脑玩游戏的场所。在你为顾客添加时间之前，电脑保持锁定；时间用完后会再次锁定。顾客只能看到游戏，看不到 Pogue 的其他部分，其存档会在上机结束时删除。你自己的存档不受任何影响。"
 
@@ -2008,7 +2009,7 @@ msgstr "适合 1992 年以后的游戏，以及大多数 DOS/4GW 游戏"
 msgid "For games with voices"
 msgstr "适用于有语音的游戏"
 
-#: src/ui/nearby.rs:346
+#: src/ui/nearby.rs:454
 msgid "For that, others see you too: your gamertag, your picture and the game you're playing. Nothing else, and only Pogues on your own network and VPNs."
 msgstr "相应地，其他人也能看到你：你的玩家代号、头像和正在玩的游戏。除此之外什么都看不到，而且只有你自己的网络和 VPN 中的 Pogue 能看到。"
 
@@ -2016,11 +2017,11 @@ msgstr "相应地，其他人也能看到你：你的玩家代号、头像和正
 msgid "For the games of the PlayStation and most other consoles, from their next start. The one that saves power makes a laptop last longer and is slower."
 msgstr "适用于 PlayStation 和大多数其他主机的游戏，从下次启动起生效。省电的显卡能让笔记本电脑续航更久，但速度较慢。"
 
-#: src/ui/arcade.rs:306
+#: src/ui/arcade.rs:341
 msgid "For the owner…"
 msgstr "店主入口…"
 
-#: src/ui/arcade.rs:668
+#: src/ui/arcade.rs:793
 msgid "Forget"
 msgstr "取消配对"
 
@@ -2032,7 +2033,7 @@ msgstr "在安装程序的前缀中找到："
 msgid "Found when Pogue starts while there is none: by your desktop's location service, or else by beaconDB from the Wi-Fi networks around (or your internet address, which is less precise). Place names and the search come from OpenStreetMap. Used from each game's next start."
 msgstr "Pogue 启动时如果还没有位置就会查找：通过桌面的位置服务，否则通过周围的 Wi-Fi 网络由 beaconDB 查找（或通过你的网络地址，精度较低）。地名和搜索来自 OpenStreetMap。从各游戏下次启动时生效。"
 
-#: src/ui/nearby.rs:791
+#: src/ui/nearby.rs:911
 msgid "Found while Pogue was open:"
 msgstr "Pogue 打开期间发现的更新："
 
@@ -2044,11 +2045,11 @@ msgstr "帧率上限"
 msgid "Frame rate patches"
 msgstr "帧率补丁"
 
-#: src/ui/mod.rs:1655
+#: src/ui/mod.rs:1656
 msgid "Framework packages and DLLs"
 msgstr "框架包和 DLL"
 
-#: src/ui/arcade.rs:603
+#: src/ui/arcade.rs:728
 msgid "Free, and locked"
 msgstr "空闲，已锁定"
 
@@ -2060,15 +2061,15 @@ msgstr "来源"
 msgid "From Pogue's list of games (the Microsoft Store didn't list them)."
 msgstr "来自 Pogue 的游戏列表（Microsoft Store 未列出）。"
 
-#: src/ui/mod.rs:2627
+#: src/ui/mod.rs:2630
 msgid "From a disc image (.iso, .cue/.bin, .mdf, .nrg…)…"
 msgstr "从光盘镜像（.iso、.cue/.bin、.mdf、.nrg…）…"
 
-#: src/ui/mod.rs:2614
+#: src/ui/mod.rs:2617
 msgid "From a package file (.appx, .msix, bundles)…"
 msgstr "从应用包文件（.appx、.msix、捆绑包）…"
 
-#: src/ui/mod.rs:2623
+#: src/ui/mod.rs:2626
 msgid "From a package folder…"
 msgstr "从应用包文件夹…"
 
@@ -2088,7 +2089,7 @@ msgstr "完全"
 msgid "Full screen"
 msgstr "全屏"
 
-#: src/ui/mod.rs:3511
+#: src/ui/mod.rs:3514
 msgid "Fullscreen (F11)"
 msgstr "全屏（F11）"
 
@@ -2160,19 +2161,19 @@ msgstr "完成之前无法启动游戏。"
 msgid "Games fill the whole screen, without a title bar. Move the pointer to the very top of the screen and the title bar slides down: close the game there, or make it a window or minimise it."
 msgstr "游戏会占满整个屏幕，没有标题栏。将指针移到屏幕最顶端，标题栏就会滑下来：可以在那里关闭游戏，或将其切换为窗口、最小化。"
 
-#: src/settings.rs:408
+#: src/settings.rs:419
 msgid "Games for Nintendo's consoles, set up in Pogue"
 msgstr "在 Pogue 中设置的任天堂主机游戏"
 
-#: src/settings.rs:409
+#: src/settings.rs:420
 msgid "Games for Sega's consoles, set up in Pogue"
 msgstr "在 Pogue 中设置的世嘉主机游戏"
 
-#: src/settings.rs:407
+#: src/settings.rs:418
 msgid "Games for every PlayStation, set up in Pogue"
 msgstr "在 Pogue 中设置的各代 PlayStation 游戏"
 
-#: src/ui/arcade.rs:675
+#: src/ui/arcade.rs:800
 msgid "Games for visitors"
 msgstr "供顾客玩的游戏"
 
@@ -2222,8 +2223,8 @@ msgid "Games will see {name}."
 msgstr "游戏中将显示 {name}。"
 
 #: src/bundle.rs:475
-#: src/net/send.rs:447
-#: src/net/send.rs:475
+#: src/net/send.rs:471
+#: src/net/send.rs:499
 msgid "Gathering the games' files"
 msgstr "正在收集游戏文件"
 
@@ -2285,7 +2286,7 @@ msgstr "灰色"
 msgid "Green"
 msgstr "绿色"
 
-#: src/ui/mod.rs:2685
+#: src/ui/mod.rs:2688
 msgid "Grid"
 msgstr "网格"
 
@@ -2293,7 +2294,7 @@ msgstr "网格"
 msgid "Handheld"
 msgstr "掌机"
 
-#: src/ui/nearby.rs:623
+#: src/ui/nearby.rs:739
 msgid "Has a lobby for {title}"
 msgstr "开了 {title} 的房间"
 
@@ -2301,7 +2302,7 @@ msgstr "开了 {title} 的房间"
 msgid "Have more memory and processor time when in front (game mode)"
 msgstr "在前台时获得更多内存和处理器时间（游戏模式）"
 
-#: src/ui/arcade.rs:730
+#: src/ui/arcade.rs:862
 msgid "Heading"
 msgstr "标题"
 
@@ -2322,7 +2323,7 @@ msgstr "从库中隐藏"
 msgid "Hide it here instead"
 msgstr "改为在此处隐藏"
 
-#: src/ui/mod.rs:3538
+#: src/ui/mod.rs:3541
 msgid "Hide the sidebar (Ctrl+B)"
 msgstr "隐藏侧边栏（Ctrl+B）"
 
@@ -2351,7 +2352,7 @@ msgstr "阻止其他应用接收键盘和鼠标输入"
 msgid "Home"
 msgstr "Home"
 
-#: src/ui/nearby.rs:556
+#: src/ui/nearby.rs:669
 msgid "Host"
 msgstr "房主"
 
@@ -2385,7 +2386,7 @@ msgstr "模拟的 PC 运行多快。太快游戏会无法游玩，太慢则会�
 msgid "How large the game is in its window"
 msgstr "游戏在窗口中的显示大小"
 
-#: src/ui/nearby.rs:566
+#: src/ui/nearby.rs:679
 msgid "How long a message to the host and back takes. Under 30 is good."
 msgstr "消息往返房主电脑所需的时间。低于 30 就很好。"
 
@@ -2443,7 +2444,7 @@ msgstr "画面放大的方式。“扫描线”看起来像老式电视机，“
 msgid "How the picture is made larger. Scanlines look like an old television."
 msgstr "画面放大的方式。扫描线看起来像老式电视机。"
 
-#: src/ui/nearby.rs:517
+#: src/ui/nearby.rs:630
 msgid "I'm ready"
 msgstr "我准备好了"
 
@@ -2491,7 +2492,7 @@ msgstr "专用文件夹"
 msgid "In a window"
 msgstr "窗口模式"
 
-#: src/ui/arcade.rs:710
+#: src/ui/arcade.rs:842
 msgid "In arcade mode this computer never looks for updates by itself. The control app downloads them once for every computer and installs them when nobody plays. You can still look for them here yourself, under Updates in Settings."
 msgstr "在街机模式下，这台电脑不会自行检查更新。管理应用会为所有电脑统一下载一次，并在没有人玩游戏时安装。你仍然可以在“设置”的“更新”中自己检查。"
 
@@ -2595,7 +2596,7 @@ msgstr "请重新安装此游戏的更新：只有玩家 1 有该更新，版本
 msgid "Install wine-pogue updates automatically"
 msgstr "自动安装 wine-pogue 更新"
 
-#: src/ui/mod.rs:2817
+#: src/ui/mod.rs:2820
 msgid "Install with:"
 msgstr "安装方式："
 
@@ -2619,7 +2620,7 @@ msgstr "安装程序正在运行：请在其窗口中完成安装（{file}）"
 msgid "Installer running: finish it in its own window ({program})"
 msgstr "安装程序正在运行：请在其窗口中完成安装（{program}）"
 
-#: src/consoles.rs:505
+#: src/consoles.rs:506
 #: src/ps3.rs:170
 msgid "Installing the {console}'s own software"
 msgstr "正在安装 {console} 的系统软件"
@@ -2653,25 +2654,25 @@ msgstr "正在从光盘安装 {title}"
 msgid "Installing {title} {version}"
 msgstr "正在安装 {title} {version}"
 
-#: src/ui/nearby.rs:631
+#: src/ui/nearby.rs:747
 msgid "Invite"
 msgstr "邀请"
 
-#: src/ui/nearby.rs:443
-#: src/ui/nearby.rs:631
+#: src/ui/nearby.rs:553
+#: src/ui/nearby.rs:747
 msgid "Invited"
 msgstr "已邀请"
 
-#: src/ui/nearby.rs:332
-#: src/ui/nearby.rs:731
+#: src/ui/nearby.rs:362
+#: src/ui/nearby.rs:851
 msgid "Invites wait here without a notice."
 msgstr "收到的邀请会留在这里，不会弹出通知。"
 
-#: src/ui/nearby.rs:442
+#: src/ui/nearby.rs:552
 msgid "Inviting…"
 msgstr "正在邀请…"
 
-#: src/ui/nearby.rs:624
+#: src/ui/nearby.rs:740
 msgid "Isn't playing at the moment"
 msgstr "现在没在玩游戏"
 
@@ -2687,7 +2688,7 @@ msgstr "它安装在主机上，只有光盘或文件形式的游戏才能发送
 msgid "It logs on as Administrator by itself at each start, without Ctrl+Alt+Del (when Administrator has no password)"
 msgstr "每次启动时自动以 Administrator 身份登录，无需按 Ctrl+Alt+Del（前提是 Administrator 没有密码）"
 
-#: src/run_mode.rs:157
+#: src/run_mode.rs:160
 msgid "It may have been removed. Open Pogue to install it again."
 msgstr "它可能已被移除。打开 Pogue 重新安装。"
 
@@ -2695,7 +2696,7 @@ msgstr "它可能已被移除。打开 Pogue 重新安装。"
 msgid "It may have been uninstalled. Open Pogue to see what is."
 msgstr "它可能已被卸载。打开 Pogue 查看现有内容。"
 
-#: src/ui/arcade.rs:760
+#: src/ui/arcade.rs:892
 msgid "It needs KWin or Mutter, and neither is on this computer. KDE Plasma brings KWin; on GNOME, install the package called mutter."
 msgstr "需要 KWin 或 Mutter，而这台电脑上两者都没有。KDE Plasma 自带 KWin；如果使用 GNOME，请安装名为 mutter 的软件包。"
 
@@ -2707,7 +2708,7 @@ msgstr "它以实模式启动。它的 386 模式需要 MS-DOS 3.1 至 4.01：�
 msgid "It starts on MS-DOS {version} ({file}). What Windows changes on its hard disk is copied back into the C: folder when it ends."
 msgstr "它在 MS-DOS {version}（{file}）上启动。Windows 对其硬盘所做的更改会在结束时复制回 C: 文件夹。"
 
-#: src/ui/nearby.rs:473
+#: src/ui/nearby.rs:584
 msgid "It starts only for those who are ready."
 msgstr "只会为已准备好的玩家启动。"
 
@@ -2715,11 +2716,11 @@ msgstr "只会为已准备好的玩家启动。"
 msgid "It uses no framework packages (VCLibs, .NET Native, WinUI) that wine-pogue has."
 msgstr "它没有使用 wine-pogue 所带的框架包（VCLibs、.NET Native、WinUI）。"
 
-#: src/ui/arcade.rs:763
+#: src/ui/arcade.rs:895
 msgid "It uses {program}."
 msgstr "使用 {program}。"
 
-#: src/ui/arcade.rs:505
+#: src/ui/arcade.rs:630
 msgid "It was locked from the desk."
 msgstr "前台已将这台电脑锁定。"
 
@@ -2769,7 +2770,7 @@ msgstr "它的 Steam 快捷方式也会被移除（Steam 必须处于关闭状�
 msgid "Its boot menu doesn't wait 30 seconds at each start (BOOT.INI)"
 msgstr "启动菜单每次启动时不再等待 30 秒（BOOT.INI）"
 
-#: src/ui/mod.rs:1463
+#: src/ui/mod.rs:1464
 msgid "Its crash report goes to Pogue Manager."
 msgstr "崩溃报告会发送到 Pogue Manager。"
 
@@ -2798,7 +2799,7 @@ msgstr "它的文件保留在原处。"
 msgid "Its folder is away"
 msgstr "找不到所在文件夹"
 
-#: src/ui/nearby.rs:699
+#: src/ui/nearby.rs:819
 msgid "Its icon beside the clock opens it again and has Quit in its menu."
 msgstr "点击时钟旁的图标可以重新打开它，图标的菜单里有“退出”。"
 
@@ -2819,8 +2820,8 @@ msgid "Its setup disk: its files are copied into one folder on a new C: drive, a
 msgid_plural "Its {n} setup disks: their files are copied into one folder on a new C: drive, and its Setup runs from there in DOSBox-X when you start it, without swapping disks."
 msgstr[0] "它的安装盘：文件会被复制到新 C: 盘上的同一个文件夹中，启动时在 DOSBox-X 里从那里运行安装程序，无需换盘。"
 
-#: src/ui/nearby.rs:401
-#: src/ui/nearby.rs:636
+#: src/ui/nearby.rs:511
+#: src/ui/nearby.rs:752
 msgid "Join"
 msgstr "加入"
 
@@ -2840,7 +2841,7 @@ msgstr "加入派对"
 msgid "Join the computer hosting the game, by its address"
 msgstr "通过地址加入创建游戏的电脑"
 
-#: src/ui/nearby.rs:489
+#: src/ui/nearby.rs:600
 msgid "Joining…"
 msgstr "正在加入…"
 
@@ -2860,7 +2861,7 @@ msgstr "保留一个可修改（mod）的文件夹"
 msgid "Keep another version of this game ready beside this one"
 msgstr "在此版本旁保留此游戏的另一个可用版本"
 
-#: src/ui/nearby.rs:705
+#: src/ui/nearby.rs:825
 msgid "Keep it running"
 msgstr "继续运行"
 
@@ -2880,7 +2881,7 @@ msgstr "在后台继续播放声音"
 msgid "Keep running in the background without limits"
 msgstr "在后台不受限制地持续运行"
 
-#: src/ui/nearby.rs:732
+#: src/ui/nearby.rs:852
 msgid "Keep running when closed"
 msgstr "关闭窗口后继续运行"
 
@@ -2986,18 +2987,18 @@ msgstr "L 和 R"
 msgid "Language"
 msgstr "语言"
 
-#: src/ui/mod.rs:3469
+#: src/ui/mod.rs:3472
 msgid "Larger cards (Ctrl and +, Ctrl and the mouse wheel, or a controller's right shoulder button)"
 msgstr "增大卡片（Ctrl 和 +、Ctrl 加鼠标滚轮，或控制器的右肩键）"
 
-#: src/ui/mod.rs:2693
 #: src/ui/mod.rs:2696
+#: src/ui/mod.rs:2699
 #: src/ui/sidebar.rs:294
 #: src/ui/sidebar.rs:310
 msgid "Last opened"
 msgstr "上次打开"
 
-#: src/ui/nearby.rs:803
+#: src/ui/nearby.rs:923
 msgid "Later"
 msgstr "稍后"
 
@@ -3006,11 +3007,11 @@ msgstr "稍后"
 msgid "Launchers"
 msgstr "启动器"
 
-#: src/ui/mod.rs:3511
+#: src/ui/mod.rs:3514
 msgid "Leave fullscreen (F11)"
 msgstr "退出全屏（F11）"
 
-#: src/ui/arcade.rs:729
+#: src/ui/arcade.rs:861
 msgid "Leave one empty for Pogue's own text. You can also change them in Pogue Manager."
 msgstr "留空则使用 Pogue 自带的文字。你也可以在 Pogue Manager 中更改。"
 
@@ -3018,7 +3019,7 @@ msgstr "留空则使用 Pogue 自带的文字。你也可以在 Pogue Manager �
 msgid "Leave pictures out"
 msgstr "跳帧"
 
-#: src/ui/nearby.rs:524
+#: src/ui/nearby.rs:637
 msgid "Leave the lobby"
 msgstr "离开房间"
 
@@ -3100,11 +3101,11 @@ msgstr "Linux 游戏"
 msgid "Linux games"
 msgstr "Linux 游戏"
 
-#: src/settings.rs:411
+#: src/settings.rs:422
 msgid "Linux games set up in Pogue"
 msgstr "在 Pogue 中设置的 Linux 游戏"
 
-#: src/ui/mod.rs:2684
+#: src/ui/mod.rs:2687
 msgid "List"
 msgstr "列表"
 
@@ -3120,16 +3121,16 @@ msgstr "优先从自己的文件夹加载 DLL"
 msgid "Location"
 msgstr "位置"
 
-#: src/ui/arcade.rs:615
+#: src/ui/arcade.rs:740
 msgid "Lock"
 msgstr "锁定"
 
-#: src/ui/arcade.rs:606
+#: src/ui/arcade.rs:731
 msgid "Locked, with {n} minute left"
 msgid_plural "Locked, with {n} minutes left"
 msgstr[0] "已锁定：剩余 {n} 分钟"
 
-#: src/ui/arcade.rs:605
+#: src/ui/arcade.rs:730
 msgid "Locked: the visitor's time is over"
 msgstr "已锁定：顾客的时间已用完"
 
@@ -3137,7 +3138,7 @@ msgstr "已锁定：顾客的时间已用完"
 msgid "Look for UWP games already on this PC"
 msgstr "查找这台电脑上已有的 UWP 游戏"
 
-#: src/ui/mod.rs:2669
+#: src/ui/mod.rs:2672
 msgid "Look for games already on this PC"
 msgstr "查找这台电脑上已有的游戏"
 
@@ -3153,7 +3154,7 @@ msgstr "立即重新查找游戏"
 msgid "Looking at what is on the disc"
 msgstr "正在查看光盘内容"
 
-#: src/consoles.rs:840
+#: src/consoles.rs:841
 msgid "Looking at {name}"
 msgstr "正在查看 {name}"
 
@@ -3173,7 +3174,7 @@ msgstr "正在查找 PlayStation 2 的 BIOS"
 msgid "Looking for controllers…"
 msgstr "正在查找手柄…"
 
-#: src/ui/mod.rs:2256
+#: src/ui/mod.rs:2257
 msgid "Looking for games on this PC"
 msgstr "正在这台电脑上查找游戏"
 
@@ -3181,7 +3182,7 @@ msgstr "正在这台电脑上查找游戏"
 msgid "Looking for other Pogues on this network…"
 msgstr "正在查找此网络中的其他 Pogue…"
 
-#: src/ui/nearby.rs:605
+#: src/ui/nearby.rs:718
 msgid "Looking for other players…"
 msgstr "正在寻找其他玩家…"
 
@@ -3191,8 +3192,8 @@ msgid "Looking for what it installed"
 msgstr "正在查找它安装的内容"
 
 #: src/android.rs:185
-#: src/consoles.rs:461
-#: src/consoles.rs:472
+#: src/consoles.rs:462
+#: src/consoles.rs:473
 msgid "Looking for what to download"
 msgstr "正在查找需要下载的内容"
 
@@ -3200,7 +3201,7 @@ msgstr "正在查找需要下载的内容"
 msgid "Looking in your Downloads folder…"
 msgstr "正在“下载”文件夹中查找…"
 
-#: src/ui/mod.rs:2257
+#: src/ui/mod.rs:2258
 msgid "Looking in ~/Games and Lutris's prefixes"
 msgstr "正在 ~/Games 和 Lutris 的前缀中查找"
 
@@ -3290,7 +3291,7 @@ msgstr "MangoHud 叠加层"
 msgid "Master System game"
 msgstr "Master System 游戏"
 
-#: src/ui/mod.rs:3489
+#: src/ui/mod.rs:3492
 msgid "Maximise"
 msgstr "最大化"
 
@@ -3322,7 +3323,7 @@ msgstr "鼠标中键"
 msgid "Minecraft skin"
 msgstr "Minecraft 皮肤"
 
-#: src/ui/mod.rs:3363
+#: src/ui/mod.rs:3366
 msgid "Minimise"
 msgstr "最小化"
 
@@ -3330,7 +3331,7 @@ msgstr "最小化"
 msgid "Minimise while a game runs"
 msgstr "游戏运行时最小化"
 
-#: src/ui/mod.rs:2993
+#: src/ui/mod.rs:2996
 msgid "Missing on this PC: {list}."
 msgstr "这台电脑上缺少：{list}。"
 
@@ -3368,11 +3369,11 @@ msgstr "鼠标"
 msgid "Mouse pointer"
 msgstr "鼠标指针"
 
-#: src/ui/mod.rs:3054
+#: src/ui/mod.rs:3057
 msgid "Mouse pointer:"
 msgstr "鼠标指针："
 
-#: src/ui/mod.rs:1514
+#: src/ui/mod.rs:1515
 msgid "Moving {name} {slot} to a version of its own"
 msgstr "正在将 {name} {slot} 移为单独的版本"
 
@@ -3384,8 +3385,8 @@ msgstr "音乐"
 msgid "NES game"
 msgstr "NES 游戏"
 
-#: src/ui/mod.rs:2692
-#: src/ui/mod.rs:2696
+#: src/ui/mod.rs:2695
+#: src/ui/mod.rs:2699
 #: src/ui/windows.rs:214
 #: src/ui/windows.rs:650
 #: src/ui/windows.rs:751
@@ -3423,11 +3424,11 @@ msgstr "联机对战"
 msgid "Network play (IPX):"
 msgstr "联机对战（IPX）："
 
-#: src/ui/arcade.rs:559
+#: src/ui/arcade.rs:684
 msgid "New code"
 msgstr "新密码"
 
-#: src/ui/arcade.rs:243
+#: src/ui/arcade.rs:278
 msgid "New games are coming: {n} of {all} are here"
 msgstr "新游戏正在传来：{all} 个中已有 {n} 个"
 
@@ -3493,7 +3494,7 @@ msgstr "未连接任何手柄。"
 msgid "No copy was made the last time: {why}"
 msgstr "上次未能创建备份：{why}"
 
-#: src/ui/arcade.rs:436
+#: src/ui/arcade.rs:479
 msgid "No game has this in its name."
 msgstr "没有名称包含这些文字的游戏。"
 
@@ -3566,7 +3567,7 @@ msgstr "无：告诉游戏位置服务已关闭。"
 msgid "Normal"
 msgstr "标准"
 
-#: src/ui/mod.rs:2169
+#: src/ui/mod.rs:2170
 msgid "Not deleting {folder}: it isn't only this game's prefix."
 msgstr "不删除 {folder}：它不只是此游戏的前缀。"
 
@@ -3574,7 +3575,7 @@ msgstr "不删除 {folder}：它不只是此游戏的前缀。"
 msgid "Not downloaded"
 msgstr "未下载"
 
-#: src/ui/nearby.rs:69
+#: src/ui/nearby.rs:72
 msgid "Not heard from at the moment"
 msgstr "目前没有响应"
 
@@ -3587,17 +3588,18 @@ msgid "Not installed yet: start it to install Windows from {media}."
 msgstr "尚未安装：启动它即可从 {media} 安装 Windows。"
 
 #: src/background.rs:148
+#: src/ui/arcade.rs:566
 #: src/ui/consoles.rs:424
 #: src/ui/consoles.rs:484
 #: src/ui/dialogs.rs:427
-#: src/ui/nearby.rs:167
-#: src/ui/nearby.rs:176
-#: src/ui/nearby.rs:358
-#: src/ui/nearby.rs:414
+#: src/ui/nearby.rs:194
+#: src/ui/nearby.rs:203
+#: src/ui/nearby.rs:466
+#: src/ui/nearby.rs:524
 msgid "Not now"
 msgstr "以后再说"
 
-#: src/ui/nearby.rs:444
+#: src/ui/nearby.rs:554
 msgid "Not now, they say"
 msgstr "对方说以后再说"
 
@@ -3609,7 +3611,7 @@ msgstr "此电脑不支持"
 msgid "Not opened yet"
 msgstr "尚未打开"
 
-#: src/ui/nearby.rs:560
+#: src/ui/nearby.rs:673
 msgid "Not ready yet"
 msgstr "还没准备好"
 
@@ -3645,7 +3647,8 @@ msgstr "没有可移除的内容"
 msgid "Num Lock"
 msgstr "Num Lock"
 
-#: src/ui/arcade.rs:423
+#: src/ui/arcade.rs:464
+#: src/ui/arcade.rs:571
 msgid "OK"
 msgstr "确定"
 
@@ -3705,11 +3708,11 @@ msgstr "插入驱动器或设备时提供自身作为选项"
 msgid "Offer services to other apps"
 msgstr "向其他应用提供服务"
 
-#: src/ui/mod.rs:2658
+#: src/ui/mod.rs:2661
 msgid "Old Windows from a folder: setup disk files, a CD's files or an installed Windows…"
 msgstr "旧版 Windows，来自文件夹：安装盘的文件、CD 的文件或已安装系统…"
 
-#: src/ui/mod.rs:2663
+#: src/ui/mod.rs:2666
 msgid "Old Windows from an image file: a CD (.iso), floppy (.img) or hard disk image…"
 msgstr "旧版 Windows，来自镜像文件：CD (.iso)、软盘 (.img) 或硬盘镜像…"
 
@@ -3722,7 +3725,7 @@ msgstr "较旧的备份过一段时间会被删除，勾选“保留”的备份
 msgid "On"
 msgstr "开启"
 
-#: src/ui/arcade.rs:757
+#: src/ui/arcade.rs:889
 msgid "On a normal desktop a visitor can still get to other programs with the keyboard. With this, the login screen has a session called Pogue Arcade, where there is only Pogue. Give visitors a user account of their own, which doesn't need your password, and choose the session there."
 msgstr "在普通桌面上，顾客仍可以用键盘打开其他程序。添加后，登录界面会多出一个名为 Pogue Arcade 的会话，其中只有 Pogue。请为顾客准备一个不使用你的密码的用户账户，并在登录界面选择此会话。"
 
@@ -3734,44 +3737,44 @@ msgstr "安装完成后，Pogue 会对它进行以下调整："
 msgid "Once it's typed there, the games come. This code is for this transfer only."
 msgstr "在那边输入后，游戏就会开始传输。此配对码仅用于本次传输。"
 
-#: src/ui/nearby.rs:59
+#: src/ui/nearby.rs:62
 msgid "Once the game has started, everybody can share one console: turn playing together on in the game's menu, or in its options, on every computer."
 msgstr "游戏启动后，大家可以共用一台主机：请在每台电脑上，通过游戏菜单或游戏选项开启一起玩的功能。"
 
-#: src/ui/nearby.rs:56
+#: src/ui/nearby.rs:59
 msgid "Once the game has started, meet in its LAN menu. Only a few GameCube games have one: with the others everybody plays at one computer."
 msgstr "游戏启动后，在游戏的局域网菜单中会合。只有少数 GameCube 游戏有这个菜单：其他游戏需要大家在同一台电脑上玩。"
 
-#: src/ui/nearby.rs:52
+#: src/ui/nearby.rs:55
 msgid "Once the game has started, meet in its LAN menu: one creates a match, the others join it there."
 msgstr "游戏启动后，在游戏的局域网菜单中会合：一人创建对局，其他人在那里加入。"
 
-#: src/ui/nearby.rs:61
+#: src/ui/nearby.rs:64
 msgid "Once the game has started, meet in its LAN or multiplayer menu: one creates a match, the others join it there."
 msgstr "游戏启动后，在游戏的局域网或多人游戏菜单中会合：一人创建对局，其他人在那里加入。"
 
-#: src/ui/nearby.rs:50
+#: src/ui/nearby.rs:53
 msgid "Once the game has started, meet in its System Link menu: one creates a match, the others join it there."
 msgstr "游戏启动后，在游戏的 System Link 菜单中会合：一人创建对局，其他人在那里加入。"
 
-#: src/ui/nearby.rs:53
+#: src/ui/nearby.rs:56
 msgid "Once the game has started, meet in its ad hoc menu: one creates a match, the others join it there."
 msgstr "游戏启动后，在游戏的 Ad Hoc 联机菜单中会合：一人创建对局，其他人在那里加入。"
 
-#: src/ui/nearby.rs:51
-#: src/ui/nearby.rs:58
+#: src/ui/nearby.rs:54
+#: src/ui/nearby.rs:61
 msgid "Once the game has started, meet in its link cable menu."
 msgstr "游戏启动后，在游戏的联机线菜单中会合。"
 
-#: src/ui/nearby.rs:57
+#: src/ui/nearby.rs:60
 msgid "Once the game has started, meet in its network menu. Only some games have one."
 msgstr "游戏启动后，在游戏的网络菜单中会合。只有部分游戏有这个菜单。"
 
-#: src/ui/nearby.rs:60
+#: src/ui/nearby.rs:63
 msgid "Once the game has started, meet in its own menu for playing with others, if it has one."
 msgstr "游戏启动后，如果游戏有自己的联机菜单，就在那里会合。"
 
-#: src/ui/nearby.rs:54
+#: src/ui/nearby.rs:57
 msgid "Once the game has started, meet in its wireless menu: one creates a match, the others join it there."
 msgstr "游戏启动后，在游戏的无线联机菜单中会合：一人创建对局，其他人在那里加入。"
 
@@ -3803,7 +3806,7 @@ msgstr "Android 游戏还差一步"
 msgid "Online and LAN multiplayer sessions"
 msgstr "在线和局域网多人游戏"
 
-#: src/ui/nearby.rs:460
+#: src/ui/nearby.rs:571
 msgid "Only for those who have the game: it can't be sent ({reason})."
 msgstr "仅限已有这个游戏的玩家：无法发送它（{reason}）。"
 
@@ -3828,13 +3831,13 @@ msgstr "打开"
 msgid "Open .exe and .msi files with wine-pogue"
 msgstr "用 wine-pogue 打开 .exe 和 .msi 文件"
 
-#: src/run_mode.rs:251
+#: src/run_mode.rs:256
 #: src/tray.rs:126
-#: src/ui/arcade.rs:343
+#: src/ui/arcade.rs:378
 msgid "Open Pogue"
 msgstr "打开 Pogue"
 
-#: src/run_mode.rs:151
+#: src/run_mode.rs:154
 msgid "Open Pogue once: it downloads the wine-pogue runner, then games start from here."
 msgstr "请先打开一次 Pogue：它会下载 wine-pogue 运行器，之后游戏即可从这里启动。"
 
@@ -3852,7 +3855,7 @@ msgstr "打开文件夹"
 msgid "Open in {launcher}"
 msgstr "在 {launcher} 中打开"
 
-#: src/ui/nearby.rs:410
+#: src/ui/nearby.rs:520
 msgid "Open its page in Steam's store"
 msgstr "打开它的 Steam 商店页面"
 
@@ -3860,7 +3863,7 @@ msgstr "打开它的 Steam 商店页面"
 msgid "Open ports in the firewall"
 msgstr "在防火墙中打开端口"
 
-#: src/run_mode.rs:237
+#: src/run_mode.rs:242
 msgid "Open the backtrace"
 msgstr "打开回溯信息"
 
@@ -3868,7 +3871,7 @@ msgstr "打开回溯信息"
 msgid "Open the game's files"
 msgstr "打开游戏文件"
 
-#: src/run_mode.rs:232
+#: src/run_mode.rs:237
 msgid "Open the log"
 msgstr "打开日志"
 
@@ -3900,7 +3903,7 @@ msgstr "打开 {types} 文件"
 msgid "Opened {when}"
 msgstr "打开于 {when}"
 
-#: src/ui/arcade.rs:286
+#: src/ui/arcade.rs:321
 msgid "Opens this computer in Pogue Manager"
 msgstr "在 Pogue Manager 中打开这台电脑"
 
@@ -3930,7 +3933,7 @@ msgstr "版本 {version} 的选项"
 msgid "Or choose a town or city"
 msgstr "或选择一个城镇或城市"
 
-#: src/settings.rs:406
+#: src/settings.rs:417
 msgid "Original Xbox and Xbox 360 games set up in Pogue"
 msgstr "在 Pogue 中设置的初代 Xbox 和 Xbox 360 游戏"
 
@@ -3946,7 +3949,7 @@ msgstr "其他"
 msgid "Other Pogues on this network see this computer by its name and can offer it games and saves. Nothing comes without you accepting it here."
 msgstr "此网络中的其他 Pogue 会看到这台电脑的名称，并可以向它发送游戏和存档。未经你在这里接受，不会收到任何内容。"
 
-#: src/ui/nearby.rs:729
+#: src/ui/nearby.rs:849
 msgid "Other Pogues on your network and VPNs see your gamertag, your picture and the game you're playing, and can invite you."
 msgstr "你的网络和 VPN 中的其他 Pogue 能看到你的玩家代号、头像和正在玩的游戏，并可以邀请你。"
 
@@ -3962,7 +3965,7 @@ msgstr "其他附加内容（StoreId:OfferToken:Durable，每行一个）："
 msgid "Other environment variables (NAME=value, one per line):"
 msgstr "其他环境变量（名称=值，每行一个）："
 
-#: src/settings.rs:413
+#: src/settings.rs:424
 msgid "Other launchers' games: Steam, Lutris, Heroic and Bottles"
 msgstr "其他启动器的游戏：Steam、Lutris、Heroic 和 Bottles"
 
@@ -3979,11 +3982,11 @@ msgid "Other…"
 msgstr "其他…"
 
 #: src/ui/activity.rs:86
-#: src/ui/mod.rs:2883
+#: src/ui/mod.rs:2886
 msgid "Output"
 msgstr "输出"
 
-#: src/ui/mod.rs:3054
+#: src/ui/mod.rs:3057
 msgid "Over the game's windows. Hidden until the mouse moves: it shows when you move or click the mouse, and hides again after a few seconds, so it isn't left over the picture while you play with a controller."
 msgstr "显示在游戏窗口上方。隐藏，移动鼠标时显示：移动或点击鼠标时显示，几秒后再次隐藏，这样用控制器游戏时它不会一直挡在画面上。"
 
@@ -4019,7 +4022,7 @@ msgstr "正在打包"
 msgid "Packing {name}"
 msgstr "正在打包 {name}"
 
-#: src/ui/mod.rs:2076
+#: src/ui/mod.rs:2077
 msgid "Packing {title} into an .appx"
 msgstr "正在将 {title} 打包为 .appx"
 
@@ -4039,7 +4042,7 @@ msgstr "Page Up"
 msgid "Pair"
 msgstr "配对"
 
-#: src/ui/arcade.rs:646
+#: src/ui/arcade.rs:771
 msgid "Pair with the control app…"
 msgstr "与管理应用配对…"
 
@@ -4047,7 +4050,7 @@ msgstr "与管理应用配对…"
 msgid "Pair with {name}"
 msgstr "与 {name} 配对"
 
-#: src/ui/arcade.rs:667
+#: src/ui/arcade.rs:792
 msgid "Paired with {name}"
 msgstr "已与 {name} 配对"
 
@@ -4087,11 +4090,11 @@ msgstr "权限"
 msgid "Phone window (Windows 10 Mobile)"
 msgstr "手机窗口（Windows 10 移动版）"
 
-#: src/ui/mod.rs:2659
+#: src/ui/mod.rs:2662
 msgid "Pick a folder with Windows 3.x, 95, 98 or ME in it: its setup disks' files copied together, its CD's files, or the C: folder of an installed one."
 msgstr "选择一个装有 Windows 3.x、95、98 或 ME 的文件夹：复制到一起的安装盘文件、CD 里的文件，或已安装系统的 C: 文件夹。"
 
-#: src/ui/mod.rs:2664
+#: src/ui/mod.rs:2667
 msgid "Pick one file: a CD image, the first setup floppy's image, or a hard disk image with Windows on it."
 msgstr "选择一个文件：CD 镜像、第一张安装软盘的镜像，或装有 Windows 的硬盘镜像。"
 
@@ -4120,9 +4123,9 @@ msgstr "画面比例"
 msgid "Picture:"
 msgstr "画面："
 
-#: src/ui/mod.rs:1665
-#: src/ui/mod.rs:1667
-#: src/ui/mod.rs:1697
+#: src/ui/mod.rs:1666
+#: src/ui/mod.rs:1668
+#: src/ui/mod.rs:1698
 msgid "Pictures"
 msgstr "图片"
 
@@ -4166,18 +4169,20 @@ msgstr "玩多人游戏"
 msgid "Play one console together"
 msgstr "共玩一台主机"
 
-#: src/ui/mod.rs:2694
 #: src/ui/mod.rs:2697
+#: src/ui/mod.rs:2700
 #: src/ui/sidebar.rs:295
 #: src/ui/sidebar.rs:311
 msgid "Play time"
 msgstr "游戏时间"
 
+#: src/ui/arcade.rs:490
 #: src/ui/game_menu.rs:286
+#: src/ui/nearby.rs:106
 msgid "Play with others nearby…"
 msgstr "和附近的人一起玩…"
 
-#: src/ui/nearby.rs:344
+#: src/ui/nearby.rs:452
 msgid "Play with others on your network"
 msgstr "和网络中的其他人一起玩"
 
@@ -4246,11 +4251,11 @@ msgstr "玩家"
 msgid "Players at other computers have a controller of this one console. Choose it in the game's menu, or let it start with the game."
 msgstr "其他电脑上的玩家各自使用这台主机的一个手柄。可以在游戏菜单中选择，也可以随游戏一起开启。"
 
-#: src/ui/nearby.rs:535
+#: src/ui/nearby.rs:648
 msgid "Players at this computer"
 msgstr "这台电脑上的玩家数"
 
-#: src/ui/nearby.rs:614
+#: src/ui/nearby.rs:730
 msgid "Players on your network"
 msgstr "你网络中的玩家"
 
@@ -4258,25 +4263,27 @@ msgstr "你网络中的玩家"
 msgid "Playing"
 msgstr "游玩"
 
-#: src/ui/nearby.rs:267
-#: src/ui/nearby.rs:315
-#: src/ui/nearby.rs:724
+#: src/ui/arcade.rs:831
+#: src/ui/nearby.rs:297
+#: src/ui/nearby.rs:345
+#: src/ui/nearby.rs:413
+#: src/ui/nearby.rs:844
 msgid "Playing nearby"
 msgstr "附近的玩家"
 
-#: src/ui/nearby.rs:622
+#: src/ui/nearby.rs:738
 msgid "Plays {title}"
 msgstr "正在玩 {title}"
 
-#: src/ui/arcade.rs:205
+#: src/ui/arcade.rs:240
 msgid "Pogue Manager adds it by itself once it is open there, and sends the games."
 msgstr "那边的 Pogue Manager 打开后会自动添加这台电脑，并发送游戏。"
 
-#: src/ui/arcade.rs:239
+#: src/ui/arcade.rs:274
 msgid "Pogue Manager shows the same letters and digits if it is the right one."
 msgstr "如果是正确的那台，Pogue Manager 会显示相同的字母和数字。"
 
-#: src/ui/arcade.rs:631
+#: src/ui/arcade.rs:756
 msgid "Pogue Manager, on your own computer, shows every computer in arcade mode in your network and gives time to them. Pair it once with each."
 msgstr "在你自己的电脑上使用 Pogue Manager，可以查看网络中所有处于街机模式的电脑，并为它们添加时间。每台电脑只需配对一次。"
 
@@ -4292,11 +4299,11 @@ msgstr "Pogue 及其游戏以全屏启动，适合 Steam Deck 或电视。按 F1
 msgid "Pogue asks this once for each game."
 msgstr "每个游戏只会询问一次。"
 
-#: src/ui/mod.rs:1673
+#: src/ui/mod.rs:1674
 msgid "Pogue bundle"
 msgstr "Pogue 包"
 
-#: src/ui/nearby.rs:345
+#: src/ui/nearby.rs:453
 msgid "Pogue can show you who else is there and what they play, invite them to a game, and send it to those who don't have it."
 msgstr "Pogue 可以显示网络中还有谁、在玩什么，你可以邀请他们一起玩，还能把游戏发送给没有的人。"
 
@@ -4356,7 +4363,7 @@ msgstr "Pogue 需要一个小型附加组件才能运行 {console} 游戏，只�
 msgid "Pogue needs an extra part to play {console} games, and the console's own software, which comes from Sony. Both are downloaded once."
 msgstr "Pogue 需要一个附加组件以及来自 Sony 的主机系统软件才能运行 {console} 游戏。两者都只需下载一次。"
 
-#: src/ui/nearby.rs:697
+#: src/ui/nearby.rs:817
 msgid "Pogue stays there for your friends"
 msgstr "Pogue 会继续运行，方便好友找到你"
 
@@ -4500,7 +4507,7 @@ msgstr "退出"
 msgid "Quit Game"
 msgstr "退出游戏"
 
-#: src/ui/nearby.rs:706
+#: src/ui/nearby.rs:826
 msgid "Quit instead"
 msgstr "直接退出"
 
@@ -4568,7 +4575,7 @@ msgstr "读取通话录音"
 msgid "Read the PC's hardware details (SMBIOS)"
 msgstr "读取电脑的硬件信息（SMBIOS）"
 
-#: src/ui/mod.rs:2603
+#: src/ui/mod.rs:2606
 msgid "Read the library again"
 msgstr "重新读取游戏库"
 
@@ -4584,7 +4591,7 @@ msgstr "读取你的通话记录"
 msgid "Read your notifications"
 msgstr "读取你的通知"
 
-#: src/ui/mod.rs:1884
+#: src/ui/mod.rs:1885
 msgid "Reading {file}"
 msgstr "正在读取 {file}"
 
@@ -4597,7 +4604,7 @@ msgstr "以比主机更快的速度读取光盘。少数游戏可能会因此出
 msgid "Ready"
 msgstr "就绪"
 
-#: src/ui/nearby.rs:558
+#: src/ui/nearby.rs:671
 msgid "Ready to play"
 msgstr "已准备"
 
@@ -4613,22 +4620,22 @@ msgstr "接收其他应用分享的内容"
 msgid "Received from"
 msgstr "发送者"
 
-#: src/net/receive.rs:731
+#: src/net/receive.rs:732
 msgid "Received {n} game from {name}"
 msgid_plural "Received {n} games from {name}"
 msgstr[0] "已从 {name} 接收 {n} 个游戏"
 
-#: src/net/lobby.rs:1201
+#: src/net/lobby.rs:1288
 msgid "Received {title} from {name}"
 msgstr "已从 {name} 接收 {title}"
 
-#: src/net/receive.rs:802
+#: src/net/receive.rs:803
 #: src/ui/network.rs:87
 #: src/ui/network.rs:328
 msgid "Receiving from {name}"
 msgstr "正在从 {name} 接收"
 
-#: src/ui/nearby.rs:422
+#: src/ui/nearby.rs:532
 msgid "Receiving {title} from {name}"
 msgstr "正在从 {name} 接收 {title}"
 
@@ -4671,7 +4678,7 @@ msgstr "从这台电脑移除 Pogue…"
 msgid "Remove from Steam"
 msgstr "从 Steam 中移除"
 
-#: src/ui/arcade.rs:765
+#: src/ui/arcade.rs:897
 msgid "Remove it from the login screen…"
 msgstr "从登录界面移除…"
 
@@ -4711,7 +4718,7 @@ msgstr "要移除 {title} 吗？"
 msgid "Remove:"
 msgstr "移除："
 
-#: src/ui/mod.rs:2085
+#: src/ui/mod.rs:2086
 msgid "Removed from Steam."
 msgstr "已从 Steam 中移除。"
 
@@ -4729,11 +4736,11 @@ msgstr "移除 wine-pogue 为它设置的内容：它在前缀中的链接、注
 msgid "Remove…"
 msgstr "移除…"
 
-#: src/ui/mod.rs:2185
+#: src/ui/mod.rs:2186
 msgid "Removing its prefix"
 msgstr "正在移除它的前缀"
 
-#: src/ui/arcade.rs:766
+#: src/ui/arcade.rs:898
 msgid "Removing the login session"
 msgstr "正在移除登录会话"
 
@@ -4756,7 +4763,7 @@ msgstr "正在移除 {folder} 中旧的 wine-uwp 副本"
 msgid "Removing the unfinished copy"
 msgstr "正在移除未完成的副本"
 
-#: src/ui/mod.rs:2237
+#: src/ui/mod.rs:2238
 msgid "Removing version {slot} of {title}"
 msgstr "正在移除 {title} 的版本 {slot}"
 
@@ -4766,11 +4773,11 @@ msgstr "正在移除 {name}"
 
 #: src/android.rs:786
 #: src/ui/android.rs:229
-#: src/ui/mod.rs:2213
+#: src/ui/mod.rs:2214
 msgid "Removing {title}"
 msgstr "正在移除 {title}"
 
-#: src/ui/mod.rs:2181
+#: src/ui/mod.rs:2182
 msgid "Removing {title} {version}"
 msgstr "正在移除 {title} {version}"
 
@@ -4821,7 +4828,7 @@ msgstr "分辨率"
 msgid "Restarting Pogue"
 msgstr "正在重启 Pogue"
 
-#: src/ui/mod.rs:3489
+#: src/ui/mod.rs:3492
 msgid "Restore the window"
 msgstr "还原窗口"
 
@@ -4908,7 +4915,7 @@ msgstr "运行安装程序"
 msgid "Running"
 msgstr "运行中"
 
-#: src/ui/nearby.rs:74
+#: src/ui/nearby.rs:77
 msgid "Runs it with version {theirs}, the host with {version}. If you don't find each other, look for updates in Settings on both computers."
 msgstr "运行版本为 {theirs}，房主使用的是 {version}。如果找不到彼此，请在两台电脑的“设置”中检查更新。"
 
@@ -4940,11 +4947,11 @@ msgstr "保存"
 msgid "Save by itself"
 msgstr "自动存档"
 
-#: src/ui/mod.rs:1674
+#: src/ui/mod.rs:1675
 msgid "Save the games as a .pogue bundle"
 msgstr "将游戏保存为 .pogue 包"
 
-#: src/ui/mod.rs:1670
+#: src/ui/mod.rs:1671
 msgid "Save the package as"
 msgstr "将应用包另存为"
 
@@ -4952,7 +4959,7 @@ msgstr "将应用包另存为"
 msgid "Saved as you change them; used from the next start, by launchers too."
 msgstr "更改后即保存；从下次启动起生效，启动器启动时也一样。"
 
-#: src/ui/mod.rs:2079
+#: src/ui/mod.rs:2080
 msgid "Saved {file}"
 msgstr "已保存 {file}"
 
@@ -5025,12 +5032,12 @@ msgstr "截图"
 msgid "Scroll Lock"
 msgstr "Scroll Lock"
 
-#: src/ui/arcade.rs:392
+#: src/ui/arcade.rs:427
 #: src/ui/location.rs:147
 msgid "Search"
 msgstr "搜索"
 
-#: src/ui/mod.rs:2537
+#: src/ui/mod.rs:2540
 msgid "Search  (type, or Ctrl+F)"
 msgstr "搜索（直接输入，或按 Ctrl+F）"
 
@@ -5091,7 +5098,7 @@ msgstr "发送统计数据"
 msgid "Send analytics each time Pogue opens"
 msgstr "每次打开 Pogue 时发送统计数据"
 
-#: src/ui/nearby.rs:568
+#: src/ui/nearby.rs:681
 msgid "Send away"
 msgstr "移出房间"
 
@@ -5141,7 +5148,7 @@ msgstr "发送到："
 msgid "Send {what} to another Pogue"
 msgstr "将 {what} 发送到另一个 Pogue"
 
-#: src/net/send.rs:414
+#: src/net/send.rs:415
 msgid "Sending"
 msgstr "正在发送"
 
@@ -5157,7 +5164,7 @@ msgstr "正在向 {name} 发送存档"
 msgid "Sending to {name}"
 msgstr "正在发送到 {name}"
 
-#: src/net/send.rs:535
+#: src/net/send.rs:561
 msgid "Sent {n} game to {name}"
 msgid_plural "Sent {n} games to {name}"
 msgstr[0] "已向 {name} 发送 {n} 个游戏"
@@ -5186,7 +5193,7 @@ msgstr "用此重新设置版本 {slot}"
 msgid "Set up {title}"
 msgstr "设置 {title}"
 
-#: src/ui/nearby.rs:511
+#: src/ui/nearby.rs:622
 msgid "Setting the game up…"
 msgstr "正在设置游戏…"
 
@@ -5198,7 +5205,7 @@ msgstr "正在设置"
 msgid "Setting up Pogue's prefixes and downloading frameworks"
 msgstr "正在设置 Pogue 的前缀并下载框架"
 
-#: src/ui/mod.rs:1511
+#: src/ui/mod.rs:1512
 msgid "Setting up the other versions of your games"
 msgstr "正在设置你的游戏的其他版本"
 
@@ -5206,8 +5213,8 @@ msgstr "正在设置你的游戏的其他版本"
 msgid "Setting up this computer for Android games"
 msgstr "正在为 Android 游戏设置这台电脑"
 
-#: src/net/lobby.rs:1199
-#: src/net/receive.rs:728
+#: src/net/lobby.rs:1286
+#: src/net/receive.rs:729
 #: src/ui/network.rs:136
 msgid "Setting up what {name} sent"
 msgstr "正在设置 {name} 发来的内容"
@@ -5216,13 +5223,13 @@ msgstr "正在设置 {name} 发来的内容"
 msgid "Setting up {file}"
 msgstr "正在设置 {file}"
 
-#: src/ui/mod.rs:1992
+#: src/ui/mod.rs:1993
 #: src/uwp.rs:342
 msgid "Setting up {name}"
 msgstr "正在设置 {name}"
 
 #: src/ui/dialogs.rs:883
-#: src/ui/mod.rs:3528
+#: src/ui/mod.rs:3531
 msgid "Settings"
 msgstr "设置"
 
@@ -5238,7 +5245,7 @@ msgstr "专为各游戏准备的设置会自动使用。最近获取时间：{wh
 msgid "Settings made for this game"
 msgstr "专为此游戏准备的设置"
 
-#: src/ui/nearby.rs:701
+#: src/ui/nearby.rs:821
 msgid "Settings, Player profile, changes this."
 msgstr "可在“设置”的“玩家资料”中更改。"
 
@@ -5342,9 +5349,10 @@ msgid "Shoulder buttons or Ctrl+Tab: another section"
 msgstr "肩键或 Ctrl+Tab：切换分区"
 
 #: src/background.rs:148
+#: src/ui/arcade.rs:563
 #: src/ui/folders.rs:199
-#: src/ui/nearby.rs:167
-#: src/ui/nearby.rs:176
+#: src/ui/nearby.rs:194
+#: src/ui/nearby.rs:203
 msgid "Show"
 msgstr "查看"
 
@@ -5384,7 +5392,7 @@ msgstr "显示自己的相机设置"
 msgid "Show its own printer settings"
 msgstr "显示自己的打印机设置"
 
-#: src/ui/nearby.rs:351
+#: src/ui/nearby.rs:459
 msgid "Show me to other players"
 msgstr "让其他玩家看到我"
 
@@ -5414,7 +5422,7 @@ msgstr "显示帧率（DXVK）"
 msgid "Show the selected game's artwork behind the library"
 msgstr "在库后方显示所选游戏的图片"
 
-#: src/ui/mod.rs:3538
+#: src/ui/mod.rs:3541
 msgid "Show the sidebar (Ctrl+B)"
 msgstr "显示侧边栏（Ctrl+B）"
 
@@ -5427,7 +5435,7 @@ msgstr "再次显示教程"
 msgid "Show what's sent"
 msgstr "查看发送内容"
 
-#: src/ui/mod.rs:3428
+#: src/ui/mod.rs:3431
 msgid "Show: {name}"
 msgstr "显示：{name}"
 
@@ -5496,7 +5504,7 @@ msgstr "纤细"
 msgid "Slow"
 msgstr "慢速"
 
-#: src/ui/mod.rs:3458
+#: src/ui/mod.rs:3461
 msgid "Smaller cards (Ctrl and −, Ctrl and the mouse wheel, or a controller's left shoulder button)"
 msgstr "缩小卡片（Ctrl 和 −、Ctrl 加鼠标滚轮，或控制器的左肩键）"
 
@@ -5560,7 +5568,7 @@ msgstr "有些下载未完成"
 msgid "Some games only play at the right web address, and others only without one. Change it if this one says that it can't be played here, or waits forever."
 msgstr "有些游戏只能在正确的网址上运行，另一些则只能在没有网址时运行。如果这个游戏提示不能在此处游玩，或一直停在等待状态，请更改此项。"
 
-#: src/consoles.rs:911
+#: src/consoles.rs:912
 msgid "Some games were added, but not all: {why}"
 msgstr "部分游戏已添加，但并非全部：{why}"
 
@@ -5568,7 +5576,7 @@ msgstr "部分游戏已添加，但并非全部：{why}"
 msgid "Some saves here are newer than those coming."
 msgstr "这里的部分存档比传来的更新。"
 
-#: src/ui/nearby.rs:466
+#: src/ui/nearby.rs:577
 msgid "Somebody has to be ready first."
 msgstr "至少要有一人准备好。"
 
@@ -5632,7 +5640,7 @@ msgstr "在旁边启动一个普通桌面程序"
 msgid "Start another program in the game's package instead of the one its manifest names: a launcher, a tool or a second game beside it"
 msgstr "启动游戏应用包中的另一个程序，而不是清单中指定的程序：例如启动器、工具或附带的第二个游戏"
 
-#: src/ui/nearby.rs:465
+#: src/ui/nearby.rs:576
 msgid "Start for everyone"
 msgstr "为所有人启动"
 
@@ -5665,7 +5673,7 @@ msgstr "以窗口而非全屏方式启动。全屏时，将鼠标移到屏幕顶
 msgid "Start it"
 msgstr "启动"
 
-#: src/ui/arcade.rs:697
+#: src/ui/arcade.rs:822
 msgid "Start it once yourself first: Pogue asks whether you trust it."
 msgstr "请先自己启动一次：Pogue 会询问您是否信任它。"
 
@@ -5739,8 +5747,8 @@ msgstr "拉伸画面"
 msgid "Stretched"
 msgstr "拉伸"
 
-#: src/run_mode.rs:245
-#: src/ui/mod.rs:1470
+#: src/run_mode.rs:250
+#: src/ui/mod.rs:1471
 msgid "Submit Crash Report"
 msgstr "提交崩溃报告"
 
@@ -5764,7 +5772,7 @@ msgstr "环绕声"
 msgid "Switch to version {version}"
 msgstr "切换到版本 {version}"
 
-#: src/ui/mod.rs:2002
+#: src/ui/mod.rs:2003
 msgid "Switching {title} to {slot}"
 msgstr "正在将 {title} 切换到 {slot}"
 
@@ -5777,7 +5785,7 @@ msgstr "与显示器同步"
 msgid "Tab"
 msgstr "Tab"
 
-#: src/ui/nearby.rs:452
+#: src/ui/nearby.rs:562
 msgid "Take back"
 msgstr "撤回"
 
@@ -5837,7 +5845,7 @@ msgstr "字幕"
 msgid "Text and voice chat, in games and outside them"
 msgstr "游戏内外的文字和语音聊天"
 
-#: src/ui/arcade.rs:728
+#: src/ui/arcade.rs:860
 msgid "Texts on the locked screen"
 msgstr "锁定屏幕上的文字"
 
@@ -5847,8 +5855,8 @@ msgstr "锁定屏幕上的文字"
 msgid "Textures"
 msgstr "纹理"
 
-#: src/run_mode.rs:244
-#: src/ui/mod.rs:2978
+#: src/run_mode.rs:249
+#: src/ui/mod.rs:2981
 msgid "Thanks: the crash report has been sent."
 msgstr "谢谢：崩溃报告已发送。"
 
@@ -5861,11 +5869,11 @@ msgid "That code was wrong: {n} try left."
 msgid_plural "That code was wrong: {n} tries left."
 msgstr[0] "配对码错误：还剩 {n} 次机会。"
 
-#: src/ui/arcade.rs:532
+#: src/ui/arcade.rs:657
 msgid "That didn't work. Try it again."
 msgstr "操作未成功，请重试。"
 
-#: src/ui/arcade.rs:360
+#: src/ui/arcade.rs:395
 msgid "That isn't the code."
 msgstr "密码不对。"
 
@@ -5915,7 +5923,7 @@ msgstr "应用的数据文件夹（LocalState 等）。不包括它的话，副�
 msgid "The choice the install dialog starts with"
 msgstr "安装对话框的默认选择"
 
-#: src/ui/arcade.rs:715
+#: src/ui/arcade.rs:847
 msgid "The code is changed."
 msgstr "密码已更改。"
 
@@ -5936,7 +5944,7 @@ msgstr "这款主机只有一个摇杆。右摇杆可以用来代替按键，例
 msgid "The console says that the television is wide, and games that know it fill the picture."
 msgstr "主机会告诉游戏电视是宽屏，支持宽屏的游戏会填满画面。"
 
-#: src/ui/arcade.rs:630
+#: src/ui/arcade.rs:755
 msgid "The control app"
 msgstr "管理应用"
 
@@ -5948,7 +5956,7 @@ msgstr "手柄上的动作感应器（如果有）"
 msgid "The disc holds a UWP package:"
 msgstr "光盘中有一个 UWP 应用包："
 
-#: src/ui/mod.rs:1887
+#: src/ui/mod.rs:1888
 msgid "The disc is open"
 msgstr "光盘已打开"
 
@@ -5996,23 +6004,23 @@ msgstr "四个按键"
 msgid "The game and its saves are deleted from this computer. This can't be undone."
 msgstr "游戏及其存档将从这台电脑上删除。此操作无法撤销。"
 
-#: src/ui/nearby.rs:72
+#: src/ui/nearby.rs:75
 msgid "The game isn't in your library"
 msgstr "你的游戏库中没有这个游戏"
 
-#: src/ui/nearby.rs:398
+#: src/ui/nearby.rs:508
 msgid "The game isn't in your library, and can't be sent. Once you have added it, you can join."
 msgstr "你的游戏库中没有这个游戏，对方也无法发送。添加游戏后即可加入。"
 
-#: src/ui/nearby.rs:514
+#: src/ui/nearby.rs:627
 msgid "The game isn't in your library. An invite from {name} may bring it."
 msgstr "你的游戏库中没有这个游戏。{name} 发来邀请时，也许可以一并获得它。"
 
-#: src/ui/nearby.rs:636
+#: src/ui/nearby.rs:752
 msgid "The game isn't in your library. Ask {name} to invite you: the invite may bring it."
 msgstr "你的游戏库中没有这个游戏。请让 {name} 邀请你：也许可以随邀请一并获得它。"
 
-#: src/ui/nearby.rs:388
+#: src/ui/nearby.rs:496
 msgid "The game isn't in your library. {name} can send it: {size}."
 msgstr "你的游戏库中没有这个游戏。{name} 可以发送给你：{size}。"
 
@@ -6020,7 +6028,7 @@ msgstr "你的游戏库中没有这个游戏。{name} 可以发送给你：{size
 msgid "The game makes it again when it's next started, and its updates and extra content have to be installed again. A few games keep their progress there."
 msgstr "游戏下次启动时会重新生成这些数据，但其更新和附加内容需要重新安装。少数游戏会将进度保存在其中。"
 
-#: src/consoles.rs:518
+#: src/consoles.rs:519
 #: src/ps3.rs:325
 msgid "The game patches can't be downloaded at the moment"
 msgstr "目前无法下载游戏补丁"
@@ -6033,7 +6041,7 @@ msgstr "游戏检测不到摇杆，每个按钮和摇杆始终作为对应的按
 msgid "The game sees no joystick: the controller acts only as these keys."
 msgstr "游戏检测不到摇杆：控制器只作为这些按键。"
 
-#: src/ui/nearby.rs:520
+#: src/ui/nearby.rs:633
 msgid "The game starts by itself once {name} starts it for everyone."
 msgstr "{name} 为所有人启动后，游戏会自动开始。"
 
@@ -6119,7 +6127,7 @@ msgstr "安装程序会在自己的窗口中打开：请安装到它建议的文
 msgid "The installer's prefix is still in {folder}; delete it if you don't need it."
 msgstr "安装程序的前缀仍在 {folder} 中；如果不需要可以删除。"
 
-#: src/ui/nearby.rs:445
+#: src/ui/nearby.rs:555
 msgid "The invite was taken back"
 msgstr "邀请已撤回"
 
@@ -6136,11 +6144,12 @@ msgstr "该链接指向的游戏 Pogue 中没有（或已不再有）。打开 P
 msgid "The list isn't used until this is right."
 msgstr "改正之前不会使用此列表。"
 
-#: src/net/lobby.rs:1006
+#: src/net/lobby.rs:1064
 msgid "The lobby is closed."
 msgstr "房间已关闭。"
 
-#: src/ui/nearby.rs:338
+#: src/ui/nearby.rs:368
+#: src/ui/nearby.rs:432
 msgid "The lobby stays open."
 msgstr "房间会保持打开。"
 
@@ -6156,7 +6165,7 @@ msgstr "所有游戏共用的记忆卡"
 msgid "The memory unit's screen"
 msgstr "VMU 记忆卡的屏幕"
 
-#: src/ui/arcade.rs:560
+#: src/ui/arcade.rs:685
 msgid "The new code again"
 msgstr "再次输入"
 
@@ -6180,9 +6189,9 @@ msgstr "省电的"
 msgid "The ones you hid or installed ({n})"
 msgstr "已隐藏或已安装的游戏（{n}）"
 
-#: src/net/receive.rs:882
-#: src/net/receive.rs:893
-#: src/net/send.rs:204
+#: src/net/receive.rs:883
+#: src/net/receive.rs:894
+#: src/net/send.rs:205
 #: src/net/wire.rs:203
 #: src/net/wire.rs:213
 #: src/net/wire.rs:221
@@ -6197,9 +6206,13 @@ msgstr "对方电脑上的 Pogue 版本比这里的新：请更新 Pogue"
 msgid "The others join this computer (UDP port 213 must be open to them)"
 msgstr "其他玩家加入这台电脑（必须对他们开放 UDP 端口 213）"
 
-#: src/ui/arcade.rs:318
-#: src/ui/arcade.rs:331
-#: src/ui/arcade.rs:713
+#: src/ui/nearby.rs:448
+msgid "The others see it, and so do your games. It goes when your session ends."
+msgstr "其他人和你的游戏都会看到这个名字。会话结束后它就会消失。"
+
+#: src/ui/arcade.rs:353
+#: src/ui/arcade.rs:366
+#: src/ui/arcade.rs:845
 msgid "The owner's code"
 msgstr "店主密码"
 
@@ -6249,15 +6262,15 @@ msgstr "目前无法下载专为各游戏准备的设置"
 msgid "The system's ({language})"
 msgstr "跟随系统（{language}）"
 
-#: src/ui/arcade.rs:531
+#: src/ui/arcade.rs:656
 msgid "The time couldn't be saved: is the disk full?"
 msgstr "无法保存时间：磁盘是否已满？"
 
-#: src/ui/arcade.rs:566
+#: src/ui/arcade.rs:691
 msgid "The two aren't the same."
 msgstr "两次输入的密码不一致。"
 
-#: src/ui/mod.rs:2783
+#: src/ui/mod.rs:2786
 msgid "The wine-pogue folder {folder} can't be used. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
 msgstr "无法使用 wine-pogue 文件夹 {folder}。要换回 Pogue 下载的 wine-pogue，请打开“设置”中的“更新”。"
 
@@ -6265,7 +6278,7 @@ msgstr "无法使用 wine-pogue 文件夹 {folder}。要换回 Pogue 下载的 w
 msgid "The {console}'s own software is installed ({version})"
 msgstr "{console} 的系统软件已安装（{version}）"
 
-#: src/ui/arcade.rs:436
+#: src/ui/arcade.rs:479
 msgid "There are no games here yet."
 msgstr "这里还没有游戏。"
 
@@ -6287,7 +6300,7 @@ msgstr "手柄不够：请再连接一个，或减少玩家人数。"
 msgid "There aren't enough controllers: plug one in."
 msgstr "手柄不够：请连接一个。"
 
-#: src/ui/arcade.rs:529
+#: src/ui/arcade.rs:654
 msgid "There is no time left: give some first."
 msgstr "没有剩余时间：请先添加时间。"
 
@@ -6299,7 +6312,7 @@ msgstr "“下载”文件夹中没有找到。"
 msgid "There is none yet, and PlayStation 2 games need one."
 msgstr "目前还没有，而 PlayStation 2 游戏需要一个。"
 
-#: src/ui/nearby.rs:393
+#: src/ui/nearby.rs:501
 msgid "There isn't enough room for it."
 msgstr "空间不足，放不下它。"
 
@@ -6307,15 +6320,15 @@ msgstr "空间不足，放不下它。"
 msgid "There isn't room: {size} to receive, {free} free."
 msgstr "空间不足：需接收 {size}，可用 {free}。"
 
-#: src/ui/mod.rs:1760
+#: src/ui/mod.rs:1761
 msgid "There's no AppxManifest.xml in {folder}."
 msgstr "{folder} 中没有 AppxManifest.xml。"
 
-#: src/ui/mod.rs:1945
+#: src/ui/mod.rs:1946
 msgid "There's no UWP package or Windows program in {name} that isn't set up already."
 msgstr "{name} 中没有尚未设置的 UWP 应用包或 Windows 程序。"
 
-#: src/ui/mod.rs:1728
+#: src/ui/mod.rs:1729
 msgid "There's no Windows 3.x, 95, 98 or ME in {path}, nor its setup disks or CD."
 msgstr "{path} 中没有 Windows 3.x、95、98 或 ME，也没有它们的安装盘或 CD。"
 
@@ -6324,7 +6337,7 @@ msgstr "{path} 中没有 Windows 3.x、95、98 或 ME，也没有它们的安装
 msgid "There's no Windows on {file}"
 msgstr "{file} 上没有 Windows"
 
-#: src/ui/mod.rs:1770
+#: src/ui/mod.rs:1771
 msgid "There's no Windows program (.exe) in {folder}."
 msgstr "{folder} 中没有 Windows 程序（.exe）。"
 
@@ -6364,7 +6377,7 @@ msgstr "它们还需要 PlayStation 2 的 BIOS，必须由你自己提供。Pogu
 msgid "They are looked for over Bluetooth: press 1 and 2 on them once the game has started."
 msgstr "通过蓝牙查找：游戏启动后，请按下遥控器上的 1 和 2 键。"
 
-#: src/net/lobby.rs:928
+#: src/net/lobby.rs:986
 msgid "They can't be found on the network any more."
 msgstr "在网络上已找不到对方。"
 
@@ -6372,13 +6385,17 @@ msgstr "在网络上已找不到对方。"
 msgid "They count from the game's next start."
 msgstr "从游戏下次启动起生效。"
 
-#: src/ui/nearby.rs:607
+#: src/ui/nearby.rs:723
 msgid "They need Pogue open, or kept running, with \"Visible to other players\" on. One that isn't found, over some VPNs for example, can be named in Settings, Network."
 msgstr "对方需要打开 Pogue 或让它保持运行，并开启“对其他玩家可见”。如果有电脑找不到（例如通过某些 VPN 时），可以在“设置”的“网络”中指定它。"
 
 #: src/ui/network.rs:411
 msgid "They need to be open, on the same network, with \"Let other Pogues on this network find me\" on in Settings, Network."
 msgstr "对方需要打开 Pogue、处于同一网络，并在“设置”的“网络”中开启“允许此网络中的其他 Pogue 发现我”。"
+
+#: src/ui/arcade.rs:835
+msgid "They see each other's names and what the others play, and can invite each other. Only computers in arcade mode that allow this see one another. No games are copied: the other computer needs the game too."
+msgstr "他们能看到彼此的名字和正在玩的游戏，也可以互相邀请。只有允许此功能的街机模式电脑才能看到彼此。游戏不会被复制：对方的电脑也需要有这个游戏。"
 
 #: src/ui/network.rs:460
 msgid "This Pogue's ID: {id}"
@@ -6388,12 +6405,18 @@ msgstr "此 Pogue 的 ID：{id}"
 msgid "This computer (its kind, system, graphics drivers, screens and controllers), the settings you changed, and the games set up in Pogue: their names, which version, how often and how long they were played, and how they last ran. Never your name or files: your home folder is sent as ~, and this computer as a code made from its ID, not the ID itself. It shows the developer what to fix and support next."
 msgstr "这台电脑（类型、系统、显卡驱动、屏幕和控制器）、你更改过的设置，以及在 Pogue 中设置的游戏：名称、版本、游玩频率和时长，以及最近一次的运行情况。绝不包括你的名字或文件：你的主文件夹以 ~ 发送，这台电脑以根据其 ID 生成的代码表示，而不是 ID 本身。这能让开发者知道接下来该修复和支持什么。"
 
-#: src/ui/arcade.rs:319
+#: src/ui/nearby.rs:504
+#: src/ui/nearby.rs:625
+#: src/ui/nearby.rs:752
+msgid "This computer doesn't have this game."
+msgstr "这台电脑上没有这个游戏。"
+
+#: src/ui/arcade.rs:354
 msgid "This computer has no code yet. Its owner gives it one in Pogue Manager, and can then open Pogue here with it."
 msgstr "这台电脑还没有密码。店主在 Pogue Manager 中为它设置后，就可以用该密码在这里打开 Pogue。"
 
-#: src/arcade/cover.rs:181
-#: src/ui/arcade.rs:503
+#: src/arcade/cover.rs:182
+#: src/ui/arcade.rs:628
 msgid "This computer is locked"
 msgstr "这台电脑已锁定"
 
@@ -6401,11 +6424,11 @@ msgstr "这台电脑已锁定"
 msgid "This computer is set up for Android games"
 msgstr "这台电脑已为 Android 游戏设置好"
 
-#: src/ui/arcade.rs:215
+#: src/ui/arcade.rs:250
 msgid "This computer waits for {name}"
 msgstr "这台电脑正在等待 {name}"
 
-#: src/ui/arcade.rs:506
+#: src/ui/arcade.rs:631
 msgid "This computer was started again. Ask at the desk to go on."
 msgstr "这台电脑重新启动过。如需继续，请联系前台。"
 
@@ -6413,7 +6436,7 @@ msgstr "这台电脑重新启动过。如需继续，请联系前台。"
 msgid "This computer's name"
 msgstr "这台电脑的名称"
 
-#: src/ui/arcade.rs:633
+#: src/ui/arcade.rs:758
 msgid "This computer's name in the app"
 msgstr "这台电脑在管理应用中的名称"
 
@@ -6474,7 +6497,7 @@ msgstr "此 wine-pogue（{version}）还不能安装 Windows：请更新 wine-po
 msgid "Those that are still in your folders come back to the library."
 msgstr "仍在文件夹中的游戏会重新出现在库中。"
 
-#: src/ui/nearby.rs:459
+#: src/ui/nearby.rs:570
 msgid "Those you invite who don't have the game can download it from you ({size}). Your saves stay here."
 msgstr "你邀请的人如果没有这个游戏，可以从你这里下载（{size}）。你的存档不会发送。"
 
@@ -6486,16 +6509,20 @@ msgstr "勾选启动器即可在库中显示它已安装的游戏，并自动保
 msgid "Tiles change without sliding."
 msgstr "磁贴切换时不滑动。"
 
-#: src/ui/arcade.rs:655
+#: src/ui/arcade.rs:780
 msgid "Time left for this code: {time}"
 msgstr "配对码剩余有效时间：{time}"
 
-#: src/ui/nearby.rs:644
+#: src/ui/nearby.rs:761
+msgid "To invite somebody, close this and press the two people on a game's picture."
+msgstr "要邀请别人，请关闭此窗口，然后按游戏图片上的两个小人。"
+
+#: src/ui/nearby.rs:764
 msgid "To invite somebody, open a game's menu and choose \"Play with others nearby…\"."
 msgstr "要邀请别人，请打开游戏的菜单，选择“和附近的人一起玩…”。"
 
-#: src/ui/arcade.rs:361
-#: src/ui/arcade.rs:662
+#: src/ui/arcade.rs:396
+#: src/ui/arcade.rs:787
 msgid "Too many wrong codes. Try again in {n} second."
 msgid_plural "Too many wrong codes. Try again in {n} seconds."
 msgstr[0] "输错次数过多。请在 {n} 秒后重试。"
@@ -6543,12 +6570,12 @@ msgstr "为 Pogue 优化 {title}"
 msgid "Tuning {title}"
 msgstr "正在优化 {title}"
 
-#: src/ui/arcade.rs:594
-#: src/ui/arcade.rs:722
+#: src/ui/arcade.rs:719
+#: src/ui/arcade.rs:854
 msgid "Turn off arcade mode"
 msgstr "关闭街机模式"
 
-#: src/ui/arcade.rs:573
+#: src/ui/arcade.rs:698
 msgid "Turn on arcade mode"
 msgstr "开启街机模式"
 
@@ -6576,7 +6603,7 @@ msgstr "类型"
 msgid "Type DOSBox's own cycles setting (\"fixed 3000\", \"auto 8000 limit 50000\", \"max\")"
 msgstr "输入 DOSBox 自己的 cycles 设置（“fixed 3000”、“auto 8000 limit 50000”、“max”）"
 
-#: src/net/send.rs:196
+#: src/net/send.rs:197
 msgid "Type the code {name} shows"
 msgstr "输入 {name} 上显示的配对码"
 
@@ -6584,7 +6611,7 @@ msgstr "输入 {name} 上显示的配对码"
 msgid "Type the name of another of DOSBox-X's shaders (its glshaders folder)"
 msgstr "输入 DOSBox-X 的另一个着色器的名称（在其 glshaders 文件夹中）"
 
-#: src/ui/arcade.rs:651
+#: src/ui/arcade.rs:776
 msgid "Type this code in the control app:"
 msgstr "请在管理应用中输入此配对码："
 
@@ -6592,7 +6619,7 @@ msgstr "请在管理应用中输入此配对码："
 msgid "Type this code on {name}"
 msgstr "请在 {name} 上输入此配对码"
 
-#: src/ui/mod.rs:1651
+#: src/ui/mod.rs:1652
 msgid "UWP packages"
 msgstr "UWP 应用包"
 
@@ -6616,7 +6643,7 @@ msgstr "要卸载 {title} 吗？"
 msgid "Uninstall…"
 msgstr "卸载…"
 
-#: src/ui/arcade.rs:618
+#: src/ui/arcade.rs:743
 msgid "Unlock"
 msgstr "解锁"
 
@@ -6678,7 +6705,7 @@ msgstr "将 Pogue 更新到 {version}"
 msgid "Update and restart"
 msgstr "更新并重启"
 
-#: src/ui/nearby.rs:798
+#: src/ui/nearby.rs:918
 msgid "Update now"
 msgstr "立即更新"
 
@@ -6703,7 +6730,7 @@ msgstr "已更新"
 msgid "Updated: restarting"
 msgstr "已更新：正在重启"
 
-#: src/ui/arcade.rs:709
+#: src/ui/arcade.rs:841
 #: src/ui/dialogs.rs:121
 msgid "Updates"
 msgstr "更新"
@@ -6712,7 +6739,7 @@ msgstr "更新"
 msgid "Updates and reports"
 msgstr "更新和报告"
 
-#: src/ui/nearby.rs:790
+#: src/ui/nearby.rs:910
 msgid "Updates are ready"
 msgstr "有可用更新"
 
@@ -6915,11 +6942,11 @@ msgstr "视频聊天"
 msgid "Video communications"
 msgstr "视频通信"
 
-#: src/ui/mod.rs:1450
+#: src/ui/mod.rs:1451
 msgid "View backtrace"
 msgstr "查看回溯信息"
 
-#: src/ui/mod.rs:1447
+#: src/ui/mod.rs:1448
 msgid "View log"
 msgstr "查看日志"
 
@@ -6936,10 +6963,14 @@ msgid "Viewing other players' profiles and gamercards"
 msgstr "查看其他玩家的个人资料和玩家卡"
 
 #: src/tray.rs:134
-#: src/ui/nearby.rs:329
-#: src/ui/nearby.rs:726
+#: src/ui/nearby.rs:359
+#: src/ui/nearby.rs:846
 msgid "Visible to other players"
 msgstr "对其他玩家可见"
+
+#: src/ui/arcade.rs:832
+msgid "Visitors can play together with those at the other computers"
+msgstr "顾客可以和其他电脑上的顾客一起玩"
 
 #: src/standard.rs:189
 msgid "Voices"
@@ -6970,7 +7001,7 @@ msgstr "正在等待 Pogue 的其他任务完成"
 msgid "Waiting for another copy of Pogue to finish updating wine-pogue"
 msgstr "正在等待另一个 Pogue 完成 wine-pogue 的更新"
 
-#: src/net/receive.rs:700
+#: src/net/receive.rs:701
 msgid "Waiting for the code to be typed on {name}"
 msgstr "正在等待在 {name} 上输入配对码"
 
@@ -6980,7 +7011,7 @@ msgid "Waiting for the installer's programs to finish"
 msgstr "正在等待安装程序的进程结束"
 
 #: src/android.rs:677
-#: src/ui/mod.rs:2916
+#: src/ui/mod.rs:2919
 msgid "Waiting for the job before it"
 msgstr "正在等待前一个任务"
 
@@ -6992,11 +7023,11 @@ msgstr "正在等待之前的任务"
 msgid "Waiting for your password"
 msgstr "正在等待输入密码"
 
-#: src/net/send.rs:464
+#: src/net/send.rs:488
 msgid "Waiting for {name} to accept"
 msgstr "正在等待 {name} 接受"
 
-#: src/net/receive.rs:778
+#: src/net/receive.rs:779
 msgid "Waiting for {name} to come back"
 msgstr "正在等待 {name} 恢复连接"
 
@@ -7052,7 +7083,7 @@ msgstr "发生了什么？（可选）"
 msgid "What happens the first time something is drawn: it appears a moment late, or the game stops for a moment."
 msgstr "首次绘制某个图形时的处理方式：图形稍晚一点出现，或者游戏短暂停顿。"
 
-#: src/ui/nearby.rs:390
+#: src/ui/nearby.rs:498
 msgid "What it runs on is downloaded too: {size}."
 msgstr "还会下载它的运行环境：{size}。"
 
@@ -7072,7 +7103,7 @@ msgstr "告诉游戏所连接的音响类型"
 msgid "What the installer installed is still in {prefix}; delete it if you don't need it."
 msgstr "安装程序安装的内容仍在 {prefix} 中；如果不需要可以删除。"
 
-#: src/net/lobby.rs:1209
+#: src/net/lobby.rs:1296
 msgid "What was sent isn't the game of the invite."
 msgstr "收到的不是邀请中的游戏。"
 
@@ -7092,7 +7123,7 @@ msgstr "{console} 游戏的运行环境"
 msgid "What {console} games run on has to be updated first: this version can't keep the players' controllers apart."
 msgstr "需要先更新 {console} 游戏的运行环境：这个版本无法区分各玩家的手柄。"
 
-#: src/consoles.rs:487
+#: src/consoles.rs:488
 msgid "What {console} games run on is up to date"
 msgstr "{console} 游戏的运行环境已是最新"
 
@@ -7100,11 +7131,11 @@ msgstr "{console} 游戏的运行环境已是最新"
 msgid "Whatever a game's own \"Run in a window\" says. Menu launchers and Steam still use the game's own setting."
 msgstr "无论游戏自己的“在窗口中启动”如何设置。菜单启动器和 Steam 仍使用游戏自己的设置。"
 
-#: src/ui/arcade.rs:730
+#: src/ui/arcade.rs:862
 msgid "When it was locked from the desk"
 msgstr "前台将其锁定时"
 
-#: src/ui/arcade.rs:730
+#: src/ui/arcade.rs:862
 msgid "When nobody plays"
 msgstr "没有人玩时"
 
@@ -7112,7 +7143,7 @@ msgstr "没有人玩时"
 msgid "When the graphics card is too slow for all of them"
 msgstr "当显卡太慢、无法绘制所有帧时使用"
 
-#: src/ui/arcade.rs:730
+#: src/ui/arcade.rs:862
 msgid "When the time is over"
 msgstr "时间用完时"
 
@@ -7173,7 +7204,7 @@ msgstr "Wii 游戏"
 msgid "Wii games can't be played yet"
 msgstr "目前还不能玩 Wii 游戏"
 
-#: src/ui/nearby.rs:55
+#: src/ui/nearby.rs:58
 msgid "Wii games can't find other computers: everybody plays at one of them."
 msgstr "Wii 游戏无法找到其他电脑：大家需要在同一台电脑上玩。"
 
@@ -7243,7 +7274,7 @@ msgstr "Windows NT 4.0"
 msgid "Windows NT asks for Ctrl+Alt+Del to log on: choose Press Ctrl+Alt+Del in the game's menu in Pogue (right-click the game) or in the in-game menu. Log on as Administrator, with no password."
 msgstr "Windows NT 要求按 Ctrl+Alt+Del 登录：在 Pogue 中游戏的菜单（右键单击游戏）或游戏内菜单中选择“按 Ctrl+Alt+Del”。以 Administrator 身份登录，无需密码。"
 
-#: src/settings.rs:405
+#: src/settings.rs:416
 msgid "Windows and DOS games, Store apps, and old Windows installations"
 msgstr "Windows 和 DOS 游戏、商店应用，以及旧版 Windows 安装"
 
@@ -7261,7 +7292,7 @@ msgstr "Windows 游戏"
 msgid "Windows hasn't shut down: end it now. What it hasn't saved is lost, and its disk may need checking the next time it starts."
 msgstr "Windows 尚未关机：立即结束它。未保存的内容将会丢失，下次启动时可能需要检查磁盘。"
 
-#: src/ui/mod.rs:1680
+#: src/ui/mod.rs:1681
 msgid "Windows installers"
 msgstr "Windows 安装程序"
 
@@ -7270,9 +7301,9 @@ msgid "Windows is shutting down. Click to ask again (Windows 3.x closes the prog
 msgstr "Windows 正在关机。点击可再次请求（Windows 3.x 会先关闭最前面的程序）。"
 
 #: src/ui/dialogs.rs:797
-#: src/ui/mod.rs:1682
-#: src/ui/mod.rs:1689
-#: src/ui/mod.rs:1693
+#: src/ui/mod.rs:1683
+#: src/ui/mod.rs:1690
+#: src/ui/mod.rs:1694
 msgid "Windows programs"
 msgstr "Windows 程序"
 
@@ -7346,7 +7377,7 @@ msgstr "正在写入块映射"
 msgid "X (square)"
 msgstr "X（方块）"
 
-#: src/settings.rs:406
+#: src/settings.rs:417
 msgid "Xbox"
 msgstr "Xbox"
 
@@ -7382,7 +7413,7 @@ msgstr "以后可在“设置”中更改这些选项。"
 msgid "You can play and add games meanwhile. This is done once."
 msgstr "在此期间你可以玩游戏和添加游戏。只需进行一次。"
 
-#: src/ui/nearby.rs:347
+#: src/ui/nearby.rs:455
 msgid "You can turn it off here or in Settings, Player profile, at any time."
 msgstr "你可以随时在这里或“设置”的“玩家资料”中关闭它。"
 
@@ -7390,15 +7421,16 @@ msgstr "你可以随时在这里或“设置”的“玩家资料”中关闭它
 msgid "You have {version}."
 msgstr "你当前的版本是 {version}。"
 
-#: src/ui/nearby.rs:803
+#: src/ui/nearby.rs:923
 msgid "You're asked again tomorrow."
 msgstr "明天会再次询问你。"
 
-#: src/ui/nearby.rs:111
+#: src/ui/arcade.rs:570
+#: src/ui/nearby.rs:138
 msgid "You're not in the lobby any more: {reason}"
 msgstr "你已不在房间中：{reason}"
 
-#: src/ui/nearby.rs:698
+#: src/ui/nearby.rs:818
 msgid "You're visible to other players, so Pogue goes on without its window when you close it: they still see you and can invite you."
 msgstr "你对其他玩家可见，所以关闭窗口后 Pogue 会在没有窗口的情况下继续运行：他们仍能看到你，也可以邀请你。"
 
@@ -7411,7 +7443,7 @@ msgid "Your computer needs one change that only an administrator can make:"
 msgid_plural "Your computer needs {n} changes that only an administrator can make:"
 msgstr[0] "你的电脑需要 {n} 项只有管理员才能进行的更改："
 
-#: src/ui/nearby.rs:700
+#: src/ui/nearby.rs:820
 msgid "Your desktop shows no icon for it: invites come as notifications. Start Pogue to have its window back, and \"pogue --quit\" ends it."
 msgstr "你的桌面不会显示它的图标：邀请会以通知形式出现。再次启动 Pogue 即可重新打开窗口，运行“pogue --quit”可将其退出。"
 
@@ -7439,7 +7471,7 @@ msgstr "你的游戏库"
 msgid "Your library opens once Windows games are ready. The rest goes on in the background."
 msgstr "Windows 游戏就绪后，游戏库就会打开。其余内容在后台继续。"
 
-#: src/ui/nearby.rs:430
+#: src/ui/nearby.rs:540
 msgid "Your lobby for {title}"
 msgstr "你的 {title} 房间"
 
@@ -7457,11 +7489,15 @@ msgstr "正在使用你自己的 wine-pogue 文件夹（{folder}）：Pogue 从�
 msgid "Your picture, made square."
 msgstr "你的图片，裁剪为正方形。"
 
-#: src/ui/arcade.rs:504
+#: src/ui/nearby.rs:439
+msgid "Your player name"
+msgstr "你的玩家名"
+
+#: src/ui/arcade.rs:629
 msgid "Your time is over. You can get more at the desk."
 msgstr "你的时间已用完。可以到前台加时。"
 
-#: src/ui/arcade.rs:208
+#: src/ui/arcade.rs:243
 msgid "Your time is over. Your game is paused, and goes on where it was if you get more time at the desk."
 msgstr "你的时间已用完。游戏已暂停，到前台加时后即可从刚才的地方继续。"
 
@@ -7478,8 +7514,8 @@ msgid "a file is missing that this game needs: its log says which"
 msgstr "缺少此游戏需要的文件：具体是哪个，请查看其日志"
 
 #: src/bundle.rs:669
-#: src/net/receive.rs:444
-#: src/net/receive.rs:455
+#: src/net/receive.rs:445
+#: src/net/receive.rs:456
 msgid "a file that can't be put anywhere safe: {file}"
 msgstr "一个无法安全存放的文件：{file}"
 
@@ -7487,11 +7523,11 @@ msgstr "一个无法安全存放的文件：{file}"
 msgid "a folder's records are too big ({size} bytes)"
 msgstr "文件夹的记录过大（{size} 字节）"
 
-#: src/net/receive.rs:469
+#: src/net/receive.rs:470
 msgid "a game that wasn't accepted"
 msgstr "一个未被接受的游戏"
 
-#: src/net/receive.rs:483
+#: src/net/receive.rs:484
 msgid "a game that would go among Windows' own files"
 msgstr "一个会放进 Windows 系统文件中的游戏"
 
@@ -7537,16 +7573,16 @@ msgstr "分配扩展描述符形成了循环"
 msgid "an allocation extent descriptor runs past its extent"
 msgstr "分配扩展描述符超出了其范围"
 
-#: src/net/receive.rs:385
+#: src/net/receive.rs:386
 msgid "an offer of {n} game"
 msgid_plural "an offer of {n} games"
 msgstr[0] "发送 {n} 个游戏的请求"
 
-#: src/net/receive.rs:395
+#: src/net/receive.rs:396
 msgid "an offer that can't be read"
 msgstr "无法读取的发送请求"
 
-#: src/net/receive.rs:388
+#: src/net/receive.rs:389
 msgid "an offer this Pogue doesn't understand: update Pogue"
 msgstr "此 Pogue 无法识别的发送请求：请更新 Pogue"
 
@@ -7605,13 +7641,13 @@ msgstr "无法确定 Pogue 所在的位置"
 
 #: src/android.rs:581
 #: src/android.rs:670
-#: src/net/send.rs:163
-#: src/net/send.rs:198
+#: src/net/send.rs:164
+#: src/net/send.rs:199
 msgid "cancelled"
 msgstr "已取消"
 
-#: src/net/receive.rs:718
-#: src/net/receive.rs:848
+#: src/net/receive.rs:719
+#: src/net/receive.rs:849
 msgid "cancelled on the other computer"
 msgstr "已在对方电脑上取消"
 
@@ -7619,7 +7655,7 @@ msgstr "已在对方电脑上取消"
 msgid "cancelled: what was downloaded is kept, and carries on from there next time"
 msgstr "已取消：已下载的内容会保留，下次从中断处继续"
 
-#: src/arcade.rs:213
+#: src/arcade.rs:230
 msgid "choose a code first"
 msgstr "请先设置密码"
 
@@ -7689,8 +7725,8 @@ msgid "couldn't create {folder}: {e}"
 msgstr "无法创建 {folder}：{e}"
 
 #: src/runtime.rs:694
-#: src/ui/mod.rs:2188
-#: src/ui/mod.rs:2221
+#: src/ui/mod.rs:2189
+#: src/ui/mod.rs:2222
 #: src/ui/windows.rs:1129
 msgid "couldn't delete {folder}: {e}"
 msgstr "无法删除 {folder}：{e}"
@@ -7703,7 +7739,7 @@ msgstr "无法下载框架包 {n}：{detail}"
 msgid "couldn't download {name}: {why}"
 msgstr "无法下载 {name}：{why}"
 
-#: src/play.rs:415
+#: src/play.rs:426
 msgid "couldn't find Pogue's own program file"
 msgstr "找不到 Pogue 自己的程序文件"
 
@@ -7712,8 +7748,8 @@ msgid "couldn't finish the package: {e}"
 msgstr "无法完成应用包：{e}"
 
 #: src/android.rs:193
-#: src/consoles.rs:462
-#: src/consoles.rs:479
+#: src/consoles.rs:463
+#: src/consoles.rs:480
 msgid "couldn't get the list of downloads: {e}"
 msgstr "无法获取下载列表：{e}"
 
@@ -7751,7 +7787,7 @@ msgstr "无法移动 {file}：{e}"
 msgid "couldn't move {from} to {to}: {e}"
 msgstr "无法将 {from} 移动到 {to}：{e}"
 
-#: src/ui/mod.rs:1521
+#: src/ui/mod.rs:1522
 msgid "couldn't move {versions}"
 msgstr "无法移动 {versions}"
 
@@ -7819,7 +7855,7 @@ msgstr "无法重命名 {folder}：{e}"
 msgid "couldn't run Wine: {e}"
 msgstr "无法运行 Wine：{e}"
 
-#: src/play.rs:901
+#: src/play.rs:918
 msgid "couldn't run bash: {e}"
 msgstr "无法运行 bash：{e}"
 
@@ -7836,7 +7872,7 @@ msgstr "无法运行副本中的 Wine：{e}"
 msgid "couldn't run {program}: {e}"
 msgstr "无法运行 {program}：{e}"
 
-#: src/settings.rs:265
+#: src/settings.rs:276
 msgid "couldn't save the picture: {e}"
 msgstr "无法保存图片：{e}"
 
@@ -7852,7 +7888,7 @@ msgstr "无法保存 {file}：{e}"
 msgid "couldn't set the Direct3D DLL overrides in the prefix"
 msgstr "无法在前缀中设置 Direct3D DLL 覆盖"
 
-#: src/play.rs:722
+#: src/play.rs:739
 #: src/wingames.rs:549
 #: src/wingames.rs:1404
 #: src/wingames.rs:1532
@@ -7863,10 +7899,10 @@ msgstr "无法启动 Wine：{e}"
 #: src/android.rs:438
 #: src/android.rs:552
 #: src/android.rs:884
-#: src/consoles.rs:551
-#: src/consoles.rs:586
-#: src/consoles.rs:597
-#: src/consoles.rs:1460
+#: src/consoles.rs:552
+#: src/consoles.rs:587
+#: src/consoles.rs:598
+#: src/consoles.rs:1461
 #: src/instances.rs:697
 #: src/jobs.rs:158
 msgid "couldn't start {command}: {error}"
@@ -7876,13 +7912,13 @@ msgstr "无法启动 {command}：{error}"
 msgid "couldn't start {launcher}: {e}"
 msgstr "无法启动 {launcher}：{e}"
 
-#: src/play.rs:434
+#: src/play.rs:450
 msgid "couldn't start {title}: {e}"
 msgstr "无法启动 {title}：{e}"
 
 #: src/android.rs:358
 #: src/android.rs:378
-#: src/consoles.rs:553
+#: src/consoles.rs:554
 msgid "couldn't unpack {file}: {e}"
 msgstr "无法解包 {file}：{e}"
 
@@ -7919,7 +7955,7 @@ msgstr "用于下载框架包"
 msgid "e.g. a black screen after the intro; it closes when I press Continue"
 msgstr "例如：片头动画后黑屏；按“继续”后游戏关闭"
 
-#: src/net/send.rs:439
+#: src/net/send.rs:440
 msgid "files kept arriving wrong"
 msgstr "文件反复传输出错"
 
@@ -7977,7 +8013,7 @@ msgid "it crashed because what Android games run on is incomplete: Pogue's next 
 msgstr "游戏崩溃了，因为 Android 游戏的运行环境不完整：Pogue 下次更新时会修复，也可以在“设置”中点击“检查更新”立即修复"
 
 #: src/android.rs:539
-#: src/consoles.rs:576
+#: src/consoles.rs:577
 msgid "it gave no reason"
 msgstr "没有给出原因"
 
@@ -8001,7 +8037,7 @@ msgstr "这是 32 位游戏，而此 Linux 系统缺少运行它所需的组件�
 msgid "it is a Windows program: drop it on Pogue to add it as one"
 msgstr "这是 Windows 程序：请将它拖入 Pogue，作为 Windows 程序添加"
 
-#: src/consoles.rs:1408
+#: src/consoles.rs:1409
 msgid "it isn't in the library any more"
 msgstr "它已不在库中"
 
@@ -8029,15 +8065,15 @@ msgstr "它是为与这台电脑不同类型的处理器制作的"
 msgid "it was made for the Nintendo DSi alone, whose games can't be played"
 msgstr "它是 Nintendo DSi 专用游戏，这类游戏无法游玩"
 
-#: src/ui/mod.rs:1915
+#: src/ui/mod.rs:1916
 msgid "its AppxBundleManifest.xml has no package identity"
 msgstr "它的 AppxBundleManifest.xml 没有应用包标识"
 
-#: src/ui/mod.rs:1919
+#: src/ui/mod.rs:1920
 msgid "its AppxManifest.xml has no package identity"
 msgstr "它的 AppxManifest.xml 没有应用包标识"
 
-#: src/ui/mod.rs:1913
+#: src/ui/mod.rs:1914
 msgid "its MicrosoftGame.config names no game"
 msgstr "它的 MicrosoftGame.config 没有指定游戏"
 
@@ -8084,7 +8120,7 @@ msgstr "其文件已损坏或不完整"
 msgid "its files aren't where they were"
 msgstr "它的文件已不在原来的位置"
 
-#: src/consoles.rs:1417
+#: src/consoles.rs:1418
 msgid "its files aren't where they were: {path}"
 msgstr "它的文件已不在原来的位置：{path}"
 
@@ -8096,7 +8132,7 @@ msgstr "无法读取其文件"
 msgid "its files can't be read: check their permissions"
 msgstr "无法读取其文件：请检查文件权限"
 
-#: src/consoles.rs:1434
+#: src/consoles.rs:1435
 msgid "its files couldn't be made ready: {error}"
 msgstr "无法准备其文件：{error}"
 
@@ -8156,11 +8192,11 @@ msgstr "链接"
 msgid "metadata block {block} is past the metadata file's end"
 msgstr "元数据块 {block} 超出了元数据文件的末尾"
 
-#: src/net/receive.rs:867
+#: src/net/receive.rs:868
 msgid "more of {file} than its size"
 msgstr "{file} 收到的数据超过了它的大小"
 
-#: src/net/receive.rs:462
+#: src/net/receive.rs:463
 msgid "more was sent ({sent}) than was offered ({offered})"
 msgstr "发送的数据（{sent}）多于请求中的（{offered}）"
 
@@ -8189,7 +8225,7 @@ msgstr "从未玩过"
 msgid "no Steam user found (only the native Steam is supported, not the Flatpak)"
 msgstr "未找到 Steam 用户（仅支持原生 Steam，不支持 Flatpak 版）"
 
-#: src/play.rs:840
+#: src/play.rs:857
 msgid "no Wine in {folder}"
 msgstr "{folder} 中没有 Wine"
 
@@ -8209,12 +8245,12 @@ msgstr "没有菜单启动器：{e}"
 msgid "no message"
 msgstr "无消息"
 
-#: src/net/receive.rs:325
+#: src/net/receive.rs:326
 msgid "no one answered"
 msgstr "无人应答"
 
-#: src/consoles.rs:862
-#: src/consoles.rs:955
+#: src/consoles.rs:863
+#: src/consoles.rs:956
 #: src/playstation.rs:13
 #: src/standard.rs:332
 #: src/xbox.rs:44
@@ -8296,7 +8332,7 @@ msgstr "在游戏启动前读取其设置文件"
 msgid "registering {name} in the copy failed (regedit: {s})"
 msgstr "在副本中注册 {name} 失败（regedit：{s}）"
 
-#: src/net/receive.rs:475
+#: src/net/receive.rs:476
 msgid "saves that would go outside the game's places"
 msgstr "会放到游戏位置之外的存档"
 
@@ -8336,7 +8372,7 @@ msgstr "无法为 Android 游戏设置这台电脑（{left}）：请查看“输
 msgid "the computer wasn't allowed to be set up for Android games"
 msgstr "未获准为 Android 游戏设置这台电脑"
 
-#: src/net/receive.rs:746
+#: src/net/receive.rs:747
 msgid "the connection to {name} kept being cut off"
 msgstr "与 {name} 的连接反复中断"
 
@@ -8357,7 +8393,7 @@ msgstr "{file} 的下载已损坏（其 SHA-256 与发布版本的不符）：�
 msgid "the file is damaged, or isn't an Android game"
 msgstr "文件已损坏，或者不是 Android 游戏"
 
-#: src/net/receive.rs:589
+#: src/net/receive.rs:590
 msgid "the file to go on with isn't as far as that: {file}"
 msgstr "要续传的文件没有那么多进度：{file}"
 
@@ -8370,7 +8406,7 @@ msgstr "无法写入其存档文件夹"
 msgid "the folder it was set up from isn't known"
 msgstr "设置它所用的文件夹未知"
 
-#: src/ui/mod.rs:1757
+#: src/ui/mod.rs:1758
 msgid "the folder you chose"
 msgstr "你选择的文件夹"
 
@@ -8387,7 +8423,7 @@ msgstr "游戏无法启动，或自行停止了：详情请查看其日志"
 msgid "the game couldn't be started: its files may be damaged or incomplete"
 msgstr "游戏无法启动：其文件可能已损坏或不完整"
 
-#: src/consoles.rs:581
+#: src/consoles.rs:582
 #: src/playstation.rs:24
 #: src/xbox.rs:52
 #: src/xbox360.rs:43
@@ -8451,7 +8487,7 @@ msgstr "任务意外停止（Pogue 的错误）"
 msgid "the list of downloads has no {name} for this Pogue"
 msgstr "下载列表中没有适用于此版本 Pogue 的 {name}"
 
-#: src/net/lobby.rs:683
+#: src/net/lobby.rs:709
 msgid "the lobby is closed"
 msgstr "房间已关闭"
 
@@ -8479,8 +8515,8 @@ msgstr "应用包的清单没有标识"
 msgid "the package's manifest names no app"
 msgstr "应用包的清单没有指定应用"
 
-#: src/net/receive.rs:648
-#: src/net/send.rs:227
+#: src/net/receive.rs:649
+#: src/net/send.rs:228
 msgid "the pairing code was typed wrong three times"
 msgstr "配对码已输错三次"
 
@@ -8514,11 +8550,11 @@ msgstr "上次检查时的存档"
 msgid "the shortcut \"{name}\""
 msgstr "快捷方式“{name}”"
 
-#: src/net/receive.rs:276
+#: src/net/receive.rs:277
 msgid "the transfer is still going"
 msgstr "传输仍在进行"
 
-#: src/net/receive.rs:260
+#: src/net/receive.rs:261
 msgid "the transfer was cancelled"
 msgstr "传输已被取消"
 
@@ -8558,7 +8594,7 @@ msgstr "这张光盘上既没有应用包，也没有安装程序"
 msgid "there isn't enough room in {folder}: Android games need {size} free to set up"
 msgstr "{folder} 中的空间不足：设置 Android 游戏需要 {size} 可用空间"
 
-#: src/consoles.rs:475
+#: src/consoles.rs:476
 msgid "there isn't enough room in {folder}: {console} games need {size} free to set up"
 msgstr "{folder} 中的空间不足：设置 {console} 游戏需要 {size} 可用空间"
 
@@ -8571,7 +8607,7 @@ msgstr "磁盘空间不足"
 msgid "there's no AppxManifest.xml in {folder}"
 msgstr "{folder} 中没有 AppxManifest.xml"
 
-#: src/net/receive.rs:817
+#: src/net/receive.rs:818
 msgid "there's only {free} free here, and {size} to receive"
 msgstr "这里只有 {free} 可用，而需要接收 {size}"
 
@@ -8592,9 +8628,9 @@ msgstr "此 Pogue 无法自行更新（你自己构建的版本，或它无法�
 msgid "this computer has to be set up for Android games first: open Pogue and start it from there"
 msgstr "需要先为 Android 游戏设置这台电脑：请打开 Pogue 并从中启动游戏"
 
-#: src/arcade.rs:318
-#: src/arcade.rs:319
-#: src/play.rs:492
+#: src/arcade.rs:386
+#: src/arcade.rs:387
+#: src/play.rs:508
 msgid "this computer is locked"
 msgstr "这台电脑已锁定"
 
@@ -8643,11 +8679,11 @@ msgid "this file is only a part of the game: use its .xapk, .apks or .apkm"
 msgstr "此文件只是游戏的一部分：请使用它的 .xapk、.apks 或 .apkm 文件"
 
 #: src/standard.rs:334
-#: src/standard.rs:399
+#: src/standard.rs:403
 msgid "this game can't be played yet"
 msgstr "目前还不能玩此游戏"
 
-#: src/arcade.rs:307
+#: src/arcade.rs:375
 msgid "this game isn't there in arcade mode"
 msgstr "此游戏在街机模式下不可用"
 
@@ -8663,7 +8699,7 @@ msgstr "此游戏需要主机自身的 BIOS"
 msgid "this game needs the program of a chip that was in its cartridge"
 msgstr "此游戏需要其卡带中芯片的程序"
 
-#: src/net/lobby.rs:834
+#: src/net/lobby.rs:865
 msgid "this invite isn't open any more"
 msgstr "此邀请已失效"
 
@@ -8691,7 +8727,7 @@ msgstr "此更新适用于该游戏的其他版本"
 msgid "today"
 msgstr "今天"
 
-#: src/net/receive.rs:434
+#: src/net/receive.rs:435
 msgid "too many files"
 msgstr "文件过多"
 
@@ -8753,7 +8789,7 @@ msgstr "uwptool.py apps-json 输出了意外内容：{e}"
 msgid "uwptool.py {what} failed: {message}"
 msgstr "uwptool.py {what} 失败：{message}"
 
-#: src/ui/mod.rs:2245
+#: src/ui/mod.rs:2246
 msgid "version {slot} is removed"
 msgstr "已移除版本 {slot}"
 
@@ -8781,11 +8817,11 @@ msgstr "警告：部分框架包无法下载"
 msgid "what is there now couldn't be copied first: {e}"
 msgstr "未能先备份当前的存档：{e}"
 
-#: src/consoles.rs:480
+#: src/consoles.rs:481
 msgid "what {console} games run on can't be downloaded at the moment: try again later"
 msgstr "目前无法下载 {console} 游戏的运行环境：请稍后再试"
 
-#: src/consoles.rs:1414
+#: src/consoles.rs:1415
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
 msgstr "缺少 {console} 游戏的运行环境：请打开 Pogue 并从那里启动"
 
@@ -8794,7 +8830,7 @@ msgid "wine-pogue gives games that use Steam their own offline Steam, so they ru
 msgstr "wine-pogue 会为使用 Steam 的游戏提供自带的离线 Steam,让它们无需 Steam 客户端即可运行(绝不会联系 Steam)。当游戏通过真正的 Steam 客户端运行时,勾选此项即可关闭它。"
 
 #: src/ui/bundle.rs:105
-#: src/ui/mod.rs:2793
+#: src/ui/mod.rs:2796
 #: src/ui/windows.rs:258
 #: src/ui/windows.rs:440
 msgid "wine-pogue is still being set up: this works once it's ready."
@@ -8806,7 +8842,7 @@ msgstr "wine-pogue 已与你的构建保持一致：从现在起游戏将使用�
 
 #: src/export/games.rs:28
 #: src/export.rs:130
-#: src/run_mode.rs:150
+#: src/run_mode.rs:153
 msgid "wine-pogue isn't installed"
 msgstr "未安装 wine-pogue"
 
@@ -8819,7 +8855,7 @@ msgid "wine-pogue isn't installed yet, and {e}."
 msgstr "尚未安装 wine-pogue，并且{e}。"
 
 #: src/ui/library.rs:127
-#: src/ui/mod.rs:2795
+#: src/ui/mod.rs:2798
 msgid "wine-pogue isn't installed yet."
 msgstr "尚未安装 wine-pogue。"
 
@@ -8840,7 +8876,7 @@ msgstr "尚未安装 wine-pogue：请打开一次 Pogue 进行设置。"
 msgid "wine-pogue isn't installed: open Pogue once to set it up"
 msgstr "未安装 wine-pogue：请打开一次 Pogue 进行设置"
 
-#: src/play.rs:836
+#: src/play.rs:853
 msgid "wine-pogue isn't installed: open Pogue once, it downloads the runner"
 msgstr "未安装 wine-pogue：请打开一次 Pogue，它会下载运行器"
 
@@ -8911,12 +8947,12 @@ msgstr "{archive} 中没有 {file}：{error}"
 msgid "{capability}: a restricted capability, which Windows only grants apps the Store allows"
 msgstr "{capability}：受限功能，Windows 只授予商店允许的应用"
 
-#: src/consoles.rs:465
-#: src/consoles.rs:487
+#: src/consoles.rs:466
+#: src/consoles.rs:488
 msgid "{console} games are ready to be added"
 msgstr "现在可以添加 {console} 游戏了"
 
-#: src/consoles.rs:349
+#: src/consoles.rs:350
 msgid "{console} games can't be played on this computer yet: what they run on isn't made for {arch} processors."
 msgstr "目前还不能在这台电脑上玩 {console} 游戏：运行它们所需的程序没有 {arch} 处理器版本。"
 
@@ -8940,7 +8976,7 @@ msgstr "在 {folder} 中未找到 {exe}（来自 AppxManifest.xml）"
 msgid "{extension} files"
 msgstr "{extension} 文件"
 
-#: src/ui/mod.rs:2782
+#: src/ui/mod.rs:2785
 msgid "{e}. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
 msgstr "{e}。要换回 Pogue 下载的 wine-pogue，请打开“设置”中的“更新”。"
 
@@ -8956,7 +8992,7 @@ msgstr "无法打开 {file}"
 msgid "{file} changed while being packed"
 msgstr "{file} 在打包过程中发生了变化"
 
-#: src/net/send.rs:305
+#: src/net/send.rs:306
 msgid "{file} changed while it was being sent"
 msgstr "{file} 在发送过程中发生了变化"
 
@@ -8977,7 +9013,7 @@ msgstr "{file} 中不是只有一个文件夹"
 msgid "{file} grew past 4 GB when compressed"
 msgstr "{file} 压缩后超过了 4 GB"
 
-#: src/play.rs:903
+#: src/play.rs:920
 msgid "{file} has an error: {e}"
 msgstr "{file} 有错误：{e}"
 
@@ -9045,7 +9081,7 @@ msgstr "{file} 不是 Pogue 能读取的软盘镜像"
 msgid "{file} isn't a hard disk image Pogue can read"
 msgstr "{file} 不是 Pogue 能读取的硬盘镜像"
 
-#: src/settings.rs:258
+#: src/settings.rs:269
 #: src/wingames.rs:395
 msgid "{file} isn't a picture Pogue can read: {e}"
 msgstr "{file} 不是 Pogue 能读取的图片：{e}"
@@ -9098,7 +9134,7 @@ msgstr "{folder} 已存在：请选择其他文件夹，或先将其移走"
 msgid "{folder} has no build yet (build/wine-root): run scripts/build-wine.sh and scripts/build-dxvk.sh"
 msgstr "{folder} 中还没有构建（build/wine-root）：请运行 scripts/build-wine.sh 和 scripts/build-dxvk.sh"
 
-#: src/ui/mod.rs:1869
+#: src/ui/mod.rs:1870
 msgid "{folder} holds the files of {version}, which boots from its whole hard disk as an image (a .img file, as DOSBox-X's IMGMAKE makes), not from a folder: add the disk image instead."
 msgstr "{folder} 中是 {version} 的文件，它要从整个硬盘的镜像启动（.img 文件，即 DOSBox-X 的 IMGMAKE 所制作的那种），而不是从文件夹启动：请改为添加磁盘镜像。"
 
@@ -9142,7 +9178,7 @@ msgstr "{folder} 由其他 Wine 创建：wine-pogue 的 Wine 首次使用时会�
 msgid "{game} isn't installed"
 msgstr "未安装 {game}"
 
-#: src/run_mode.rs:157
+#: src/run_mode.rs:160
 msgid "{game} isn't set up"
 msgstr "尚未设置 {game}"
 
@@ -9193,7 +9229,7 @@ msgstr "{launcher} 没有启动它，或它立即关闭了"
 msgid "{link}: plays it from a link, a shortcut or a terminal. Click to copy the link."
 msgstr "{link}：通过链接、快捷方式或终端启动它。点击复制链接。"
 
-#: src/ui/nearby.rs:566
+#: src/ui/nearby.rs:679
 msgid "{ms} ms"
 msgstr "{ms} 毫秒"
 
@@ -9217,52 +9253,52 @@ msgstr "{name}（来自{how}）"
 msgid "{name} accepted. Type the code it shows, so it knows this is your computer."
 msgstr "{name} 已接受。请输入它显示的配对码，让它确认这是你的电脑。"
 
-#: src/net/send.rs:56
+#: src/net/send.rs:57
 msgid "{name} answered with another key than it announced: not sending"
 msgstr "{name} 应答时使用的密钥与它公布的不同：不予发送"
 
-#: src/net/lobby.rs:703
+#: src/net/lobby.rs:729
 msgid "{name} can't be invited now"
 msgstr "现在无法邀请 {name}"
 
-#: src/net/lobby.rs:1161
-#: src/net/send.rs:48
+#: src/net/lobby.rs:1248
+#: src/net/send.rs:49
 msgid "{name} can't be reached"
 msgstr "无法连接到 {name}"
 
-#: src/net/send.rs:514
+#: src/net/send.rs:539
 msgid "{name} can't be reached any more"
 msgstr "已无法连接到 {name}"
 
-#: src/net/receive.rs:621
-#: src/net/receive.rs:629
-#: src/net/receive.rs:807
-#: src/net/receive.rs:931
+#: src/net/receive.rs:622
+#: src/net/receive.rs:630
+#: src/net/receive.rs:808
+#: src/net/receive.rs:932
 msgid "{name} cancelled: {reason}"
 msgstr "{name} 已取消：{reason}"
 
-#: src/net/send.rs:214
+#: src/net/send.rs:215
 msgid "{name} couldn't prove it's the computer the code came from"
 msgstr "{name} 无法证明它就是显示配对码的那台电脑"
 
-#: src/net/send.rs:473
+#: src/net/send.rs:497
 msgid "{name} declined"
 msgstr "{name} 已拒绝"
 
-#: src/net/send.rs:473
-#: src/net/send.rs:523
+#: src/net/send.rs:497
+#: src/net/send.rs:548
 msgid "{name} declined: {reason}"
 msgstr "{name} 已拒绝：{reason}"
 
-#: src/net/receive.rs:788
+#: src/net/receive.rs:789
 msgid "{name} didn't come back"
 msgstr "{name} 未恢复连接"
 
-#: src/run_mode.rs:121
+#: src/run_mode.rs:124
 msgid "{name} didn't start"
 msgstr "{name} 未能启动"
 
-#: src/net/send.rs:66
+#: src/net/send.rs:67
 msgid "{name} has a Pogue too old or too new to receive from this one: update both"
 msgstr "{name} 上的 Pogue 太旧或太新，无法接收此 Pogue 发送的内容：请将两边都更新"
 
@@ -9272,12 +9308,14 @@ msgid "{name} has no version slot {slot}"
 msgstr "{name} 没有版本槽 {slot}"
 
 #: src/background.rs:147
-#: src/ui/nearby.rs:175
+#: src/ui/nearby.rs:202
 msgid "{name} invites you to play"
 msgstr "{name} 邀请你一起玩"
 
-#: src/ui/nearby.rs:165
-#: src/ui/nearby.rs:373
+#: src/ui/arcade.rs:562
+#: src/ui/nearby.rs:192
+#: src/ui/nearby.rs:395
+#: src/ui/nearby.rs:481
 msgid "{name} invites you to play {title}"
 msgstr "{name} 邀请你一起玩 {title}"
 
@@ -9285,15 +9323,15 @@ msgstr "{name} 邀请你一起玩 {title}"
 msgid "{name} is a folder"
 msgstr "{name} 是一个文件夹"
 
-#: src/ui/mod.rs:1975
+#: src/ui/mod.rs:1976
 msgid "{name} is a framework package (a runtime apps depend on), not an app: importing it, so the apps that need it find it."
 msgstr "{name} 是框架包（应用所依赖的运行库），不是应用：正在导入，以便需要它的应用能找到它。"
 
-#: src/ui/mod.rs:2005
+#: src/ui/mod.rs:2006
 msgid "{name} is at version {slot}"
 msgstr "{name} 现为版本 {slot}"
 
-#: src/net/receive.rs:302
+#: src/net/receive.rs:303
 msgid "{name} is busy: try again in a minute"
 msgstr "{name} 正忙：请稍后再试"
 
@@ -9301,7 +9339,7 @@ msgstr "{name} 正忙：请稍后再试"
 msgid "{name} is not set up"
 msgstr "{name} 尚未设置"
 
-#: src/play.rs:843
+#: src/play.rs:860
 msgid "{name} is not set up in {folder}"
 msgstr "{name} 未在 {folder} 中设置"
 
@@ -9313,7 +9351,7 @@ msgstr "{name} 已设置"
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr "{name} 不是 DOS 文件名（8.3 格式）"
 
-#: src/ui/mod.rs:1898
+#: src/ui/mod.rs:1899
 msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a Linux game, a console game, a classic adventure, a Flash game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
 msgstr "{name} 不是 Pogue 能安装的内容：请拖入应用包文件（.appx、.msix、.appxbundle、.msixbundle、Windows Phone 的 .xap）、Windows 安装程序或程序（.exe、.msi）、Windows 3.x 或 DOS 游戏（.exe、.com）、Android 游戏（.apk、.xapk、.apks、.apkm）、Linux 游戏、主机游戏、经典冒险游戏、Flash 游戏、游戏文件夹、.pogue 包或光盘镜像（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）。"
 
@@ -9333,7 +9371,7 @@ msgstr "{name} 想向你发送游戏。"
 msgid "{name} wants to send you saves for games you have."
 msgstr "{name} 想向你发送你已有游戏的存档。"
 
-#: src/ui/mod.rs:1516
+#: src/ui/mod.rs:1517
 msgid "{name} {slot} stays as it was: {e}"
 msgstr "{name} {slot} 保持不变：{e}"
 
@@ -9345,33 +9383,33 @@ msgstr "{name} {version}（来自{how}）"
 msgid "{name} {version} — another version of {title}"
 msgstr "{name} {version} — {title} 的另一个版本"
 
-#: src/net/send.rs:451
+#: src/net/send.rs:475
 msgid "{name}'s Pogue can't take saves on their own: update it"
 msgstr "{name} 上的 Pogue 无法单独接收存档：请更新它"
 
-#: src/net/receive.rs:247
+#: src/net/receive.rs:248
 msgid "{name}'s Pogue is too new for this one: update Pogue"
 msgstr "{name} 上的 Pogue 版本比这里的新：请更新 Pogue"
 
-#: src/net/lobby.rs:1088
+#: src/net/lobby.rs:1174
 msgid "{name}'s Pogue is too old to play together with this one: it needs an update."
 msgstr "{name} 的 Pogue 版本太旧，无法与这里的 Pogue 一起玩：需要更新。"
 
-#: src/ui/nearby.rs:484
+#: src/ui/nearby.rs:595
 msgid "{name}'s lobby for {title}"
 msgstr "{name} 的 {title} 房间"
 
 #: src/android.rs:754
-#: src/consoles.rs:849
-#: src/consoles.rs:857
-#: src/consoles.rs:862
-#: src/consoles.rs:873
+#: src/consoles.rs:850
+#: src/consoles.rs:858
+#: src/consoles.rs:863
+#: src/consoles.rs:874
 #: src/ui/consoles.rs:80
 #: src/ui/consoles.rs:81
 #: src/ui/folders.rs:86
 #: src/ui/folders.rs:295
-#: src/ui/mod.rs:1434
-#: src/ui/mod.rs:1908
+#: src/ui/mod.rs:1435
+#: src/ui/mod.rs:1909
 msgid "{name}: {message}"
 msgstr "{name}：{message}"
 
@@ -9414,12 +9452,12 @@ msgid "{n} file couldn't be added"
 msgid_plural "{n} files couldn't be added"
 msgstr[0] "{n} 个文件无法添加"
 
-#: src/net/receive.rs:920
+#: src/net/receive.rs:921
 msgid "{n} file didn't arrive right"
 msgid_plural "{n} files didn't arrive right"
 msgstr[0] "{n} 个文件传输出错"
 
-#: src/ui/mod.rs:2261
+#: src/ui/mod.rs:2262
 msgid "{n} found"
 msgid_plural "{n} found"
 msgstr[0] "找到 {n} 个"
@@ -9440,7 +9478,7 @@ msgid "{n} game is in the library: {titles}"
 msgid_plural "{n} games are in the library: {titles}"
 msgstr[0] "{n} 个游戏已在库中：{titles}"
 
-#: src/consoles.rs:914
+#: src/consoles.rs:915
 msgid "{n} game is in your library"
 msgid_plural "{n} games are in your library"
 msgstr[0] "库中已有 {n} 个游戏"
@@ -9466,7 +9504,7 @@ msgid_plural "{n} games, {size}"
 msgstr[0] "{n} 个游戏，{size}"
 
 #: src/tray.rs:128
-#: src/ui/nearby.rs:267
+#: src/ui/nearby.rs:297
 msgid "{n} invite is waiting"
 msgid_plural "{n} invites are waiting"
 msgstr[0] "有 {n} 个邀请待处理"
@@ -9479,13 +9517,13 @@ msgstr "{n} 公里"
 msgid "{n} m"
 msgstr "{n} 米"
 
-#: src/ui/arcade.rs:197
+#: src/ui/arcade.rs:232
 msgid "{n} minute is left and kept for you."
 msgid_plural "{n} minutes are left and kept for you."
 msgstr[0] "剩余的 {n} 分钟会为你保留。"
 
-#: src/arcade.rs:458
-#: src/ui/arcade.rs:396
+#: src/arcade.rs:535
+#: src/ui/arcade.rs:431
 msgid "{n} minute left"
 msgid_plural "{n} minutes left"
 msgstr[0] "剩余 {n} 分钟"
@@ -9495,7 +9533,7 @@ msgid "{n} more game in your folders can be installed"
 msgid_plural "{n} more games in your folders can be installed"
 msgstr[0] "你的文件夹中还有 {n} 个游戏可以安装"
 
-#: src/ui/nearby.rs:563
+#: src/ui/nearby.rs:676
 msgid "{n} player"
 msgid_plural "{n} players"
 msgstr[0] "{n} 名玩家"
@@ -9509,12 +9547,12 @@ msgstr[0] "已开启 {on} 个免费附加内容（共 {n} 个）"
 msgid "{other} is using the CD drive: close it first"
 msgstr "{other} 正在使用 CD 驱动器：请先关闭它"
 
-#: src/ui/mod.rs:1961
+#: src/ui/mod.rs:1962
 msgid "{path} doesn't exist."
 msgstr "{path} 不存在。"
 
 #: src/bundle.rs:881
-#: src/net/receive.rs:573
+#: src/net/receive.rs:574
 msgid "{path}: a folder is in the way"
 msgstr "{path}：被一个文件夹占用"
 
@@ -9527,7 +9565,7 @@ msgstr "GitHub 上的 {product}"
 msgid "{program} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings) and try again."
 msgstr "{program} 是 32 位程序，而此 wine-pogue（{version}）无法运行 32 位程序：wine-uwp 11.22-uwp7 及更高版本才可以。请更新 wine-pogue（设置）后重试。"
 
-#: src/play.rs:853
+#: src/play.rs:870
 msgid "{program}, chosen in {title}'s Options to start instead of {exe}, isn't in its package any more"
 msgstr "在 {title} 的选项中选择用来代替 {exe} 启动的 {program} 已不在其应用包中"
 
@@ -9575,7 +9613,7 @@ msgstr "{title} 属于 {launcher}：请在那里卸载，卸载后它会自动�
 msgid "{title} boots from a hard disk image only"
 msgstr "{title} 只能从硬盘镜像启动"
 
-#: src/net/lobby.rs:573
+#: src/net/lobby.rs:579
 msgid "{title} can't be played together with others"
 msgstr "{title} 无法和其他人一起玩"
 
@@ -9588,24 +9626,24 @@ msgstr "无法读取 {title}：{e}"
 msgid "{title} can't start: {why}."
 msgstr "{title} 无法启动：{why}。"
 
-#: src/ui/mod.rs:1452
+#: src/ui/mod.rs:1453
 msgid "{title} crashed."
 msgstr "{title} 崩溃了。"
 
-#: src/run_mode.rs:168
+#: src/run_mode.rs:173
 msgid "{title} crashed. The backtrace and log below help when reporting it."
 msgstr "{title} 崩溃了。报告问题时，下面的回溯信息和日志会有帮助。"
 
-#: src/run_mode.rs:102
-#: src/run_mode.rs:177
+#: src/run_mode.rs:105
+#: src/run_mode.rs:182
 msgid "{title} didn't run"
 msgstr "{title} 未能运行"
 
-#: src/ui/arcade.rs:422
+#: src/ui/arcade.rs:463
 msgid "{title} didn't start. Ask at the desk if you need help."
 msgstr "{title} 未能启动。如需帮助，请联系前台。"
 
-#: src/ui/mod.rs:1455
+#: src/ui/mod.rs:1456
 msgid "{title} didn't start: {e}."
 msgstr "{title} 未能启动：{e}。"
 
@@ -9621,7 +9659,7 @@ msgstr "包中没有 {title} 的文件夹"
 msgid "{title} is 32-bit, and this wine-pogue runs 64-bit programs only"
 msgstr "{title} 是 32 位程序，而此 wine-pogue 只能运行 64 位程序"
 
-#: src/play.rs:846
+#: src/play.rs:863
 msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner: check for updates in Settings."
 msgstr "{title} 是 32 位游戏，仅限 64 位的运行器无法运行它。需要 wine-pogue-runner：请在“设置”中检查更新。"
 
@@ -9633,7 +9671,7 @@ msgstr "{title} 是 Linux 程序。运行时，它可以在这台电脑上执行
 msgid "{title} is a whole Windows installation, which a bundle can't carry yet."
 msgstr "{title} 是完整的 Windows 安装，Pogue 包暂时还无法携带。"
 
-#: src/play.rs:475
+#: src/play.rs:491
 msgid "{title} is already running (process {pid})"
 msgstr "{title} 已在运行（进程 {pid}）"
 
@@ -9655,11 +9693,11 @@ msgstr "{title} 已在游戏库中。"
 msgid "{title} is in the library: start it to install Windows"
 msgstr "{title} 已在游戏库中：启动它即可安装 Windows"
 
-#: src/consoles.rs:913
+#: src/consoles.rs:914
 msgid "{title} is in your library"
 msgstr "{title} 已在库中"
 
-#: src/consoles.rs:872
+#: src/consoles.rs:873
 msgid "{title} is installed"
 msgstr "{title} 已安装"
 
@@ -9669,20 +9707,20 @@ msgstr "{title} 已安装。"
 
 #: src/android.rs:798
 #: src/ui/consoles.rs:244
-#: src/ui/mod.rs:2208
-#: src/ui/mod.rs:2230
+#: src/ui/mod.rs:2209
+#: src/ui/mod.rs:2231
 #: src/ui/windows.rs:1131
 msgid "{title} is removed"
 msgstr "已移除 {title}"
 
-#: src/ui/arcade.rs:412
+#: src/ui/arcade.rs:453
 msgid "{title} is running"
 msgstr "{title} 正在运行"
 
 #: src/export/games.rs:25
 #: src/export.rs:127
-#: src/ui/mod.rs:2183
-#: src/ui/mod.rs:2215
+#: src/ui/mod.rs:2184
+#: src/ui/mod.rs:2216
 msgid "{title} is running: close it first"
 msgstr "{title} 正在运行：请先关闭它"
 
@@ -9709,7 +9747,7 @@ msgstr "{title} 仍在安装中：请先完成安装"
 
 #: src/ui/android.rs:222
 #: src/ui/consoles.rs:239
-#: src/ui/mod.rs:2164
+#: src/ui/mod.rs:2165
 #: src/ui/windows.rs:1111
 msgid "{title} is still in Steam: {e}"
 msgstr "{title} 仍在 Steam 中：{e}"
@@ -9743,21 +9781,21 @@ msgstr "{title} 原先使用 Proton（umu-run）运行，但这里未安装：�
 msgid "{title} runs with Proton here: the copy runs it with wine-pogue's Wine"
 msgstr "{title} 在这里通过 Proton 运行：副本将用 wine-pogue 的 Wine 运行它"
 
-#: src/ui/mod.rs:1792
+#: src/ui/mod.rs:1793
 msgid "{title} starts in 386 mode now, on MS-DOS {version}."
 msgstr "{title} 现在以 386 模式在 MS-DOS {version} 上启动。"
 
-#: src/run_mode.rs:100
-#: src/run_mode.rs:172
+#: src/run_mode.rs:103
+#: src/run_mode.rs:177
 msgid "{title} stopped after {n} second with exit status {status}."
 msgid_plural "{title} stopped after {n} seconds with exit status {status}."
 msgstr[0] "{title} 在 {n} 秒后停止，退出状态为 {status}。"
 
-#: src/ui/mod.rs:1456
+#: src/ui/mod.rs:1457
 msgid "{title} stopped with exit status {status}."
 msgstr "{title} 已停止，退出状态为 {status}。"
 
-#: src/ui/mod.rs:1454
+#: src/ui/mod.rs:1455
 msgid "{title} stopped: {e}."
 msgstr "{title} 已停止：{e}。"
 
@@ -9825,7 +9863,7 @@ msgstr "{version}（文件夹缺失）"
 msgid "{version} is the newest"
 msgstr "{version} 已是最新版本"
 
-#: src/ui/mod.rs:2992
+#: src/ui/mod.rs:2995
 msgid "{what} ({why})"
 msgstr "{what}（{why}）"
 
@@ -9885,7 +9923,7 @@ msgstr "☰ 所有操作"
 msgid "⚠ Crash backtrace"
 msgstr "⚠ 崩溃回溯信息"
 
-#: src/ui/mod.rs:2931
+#: src/ui/mod.rs:2934
 msgid "⚠ {n} warning: see Output"
 msgid_plural "⚠ {n} warnings: see Output"
 msgstr[0] "⚠ {n} 个警告：请查看“输出”"

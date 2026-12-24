@@ -207,9 +207,20 @@ impl Settings {
         (!ids.is_empty()).then(|| ids.join(" "))
     }
 
-    /// Whether others on the network see this player (never at a computer in arcade mode).
+    /// Whether others on the network see this player (in arcade mode: visitors, if its owner allows that).
     pub fn visible_to_players(&self) -> bool {
-        self.player_visible && !crate::arcade::is_on()
+        if crate::arcade::is_on() { crate::arcade::Config::load().together } else { self.player_visible }
+    }
+
+    /// Whether other Pogues may offer games to this one (in arcade mode: while its owner is there to answer).
+    pub fn takes_offers(&self) -> bool {
+        self.network_visible && (!crate::arcade::is_on() || crate::arcade::OWNER_HERE.load(std::sync::atomic::Ordering::SeqCst))
+    }
+
+    /// The player's name for games and others, as chosen; empty: none was.
+    pub fn player_name(&self) -> String {
+        let set = util::clean_gamertag(&self.gamertag);
+        crate::arcade::player_name(&set).unwrap_or(set)
     }
 
     /// The gamer picture file games get: the one chosen, else Pogue's logo (in Pogue's data folder, written again when
@@ -235,7 +246,7 @@ impl Settings {
         if let Some(l) = &self.location {
             v.push(("WINE_UWP_LOCATION", l.env()));
         }
-        let gamertag = util::clean_gamertag(&self.gamertag);
+        let gamertag = self.player_name();
         if !gamertag.is_empty() {
             v.push(("WINE_UWP_GAMERTAG", gamertag));
         }

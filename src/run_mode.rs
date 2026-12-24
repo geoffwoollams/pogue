@@ -75,6 +75,8 @@ fn run_other(id: &str, from_gui: bool) -> i32 {
         }
         return 1;
     };
+    let as_app = crate::others::to_app(&game);
+    crate::arcade::log::starts(&as_app);
     let o = if game.is_windows() {
         let Some(g) = crate::wingames::load(game.native_id()) else { return 1 };
         let rt = Runtime::current(&settings);
@@ -93,8 +95,9 @@ fn run_other(id: &str, from_gui: bool) -> i32 {
         crate::others::run(&game)
     };
     let failed = !o.stopped && (o.error.is_some() || (o.exit != 0 && o.seconds < 20));
+    crate::arcade::log::over(&o, failed);
     if failed && crate::arcade::is_on() {
-        crate::arcade::keep_report(&crate::others::to_app(&game), &Runtime::current(&settings).wine_version().unwrap_or_else(|| "?".into()), &o);
+        crate::arcade::keep_report(&as_app, &Runtime::current(&settings).wine_version().unwrap_or_else(|| "?".into()), &o);
     }
     if failed && !from_gui {
         let what = o.error.clone().unwrap_or_else(|| tn!(o.seconds, "{title} stopped after {n} second with exit status {status}.",
@@ -158,8 +161,10 @@ pub fn main(pkg: &str, from_gui: bool, open: Option<String>) -> i32 {
         }
         return 1;
     };
+    crate::arcade::log::starts(&app);
     let o = play::run_game(&rt, &app, open.as_deref());
     let failed = !o.stopped && (o.crash.is_some() || o.error.is_some() || (o.exit != 0 && o.seconds < 20));
+    crate::arcade::log::over(&o, failed);
     if failed && crate::arcade::is_on() {
         crate::arcade::keep_report(&app, &rt.wine_version().unwrap_or_else(|| "?".into()), &o);
     }

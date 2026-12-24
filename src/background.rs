@@ -23,7 +23,7 @@ pub const INVITES: &str = "POGUE_SHOW_INVITES";
 pub fn stays(s: &Settings) -> bool {
     // (Steam's Game Mode has no place for an icon, nor for notifications)
     let bus = std::env::var_os("DBUS_SESSION_BUS_ADDRESS").is_some() || std::env::var_os("XDG_RUNTIME_DIR").is_some_and(|d| std::path::Path::new(&d).join("bus").exists());
-    s.visible_to_players() && s.keep_running && !util::game_mode() && bus
+    !crate::arcade::is_on() && s.visible_to_players() && s.keep_running && !util::game_mode() && bus
 }
 
 /// Become this program with other arguments: as Pogue's file is now, should it have been replaced.

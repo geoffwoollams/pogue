@@ -3,6 +3,7 @@
 use super::fonts::Weight;
 use super::{Dim, Gui};
 use crate::apps::App;
+use crate::arcade::log::What;
 use crate::arcade::{self, Mode, Place};
 use crate::{play, util};
 use eframe::egui::{self, Color32, FontId, RichText, Sense, Vec2};
@@ -15,6 +16,13 @@ use std::time::{Duration, Instant};
 
 /// The owner's view closes by itself after this long without a key, a click or a movement.
 const OWNER_IDLE: Duration = Duration::from_secs(10 * 60);
+fn owner_idle() -> Duration {
+    #[cfg(debug_assertions)]
+    if let Some(n) = std::env::var("POGUE_TEST_OWNER_IDLE").ok().and_then(|n| n.parse().ok()) {
+        return Duration::from_secs(n);
+    }
+    OWNER_IDLE
+}
 /// The shortest code.
 const CODE_MIN: usize = 4;
 
@@ -38,6 +46,13 @@ pub struct ArcadeUi {
     login: Option<usize>,
     /// The locked screen's texts, while they are typed.
     texts: Option<arcade::Config>,
+    /// The visitor looks at who else is here, and the name they are typing.
+    pub(super) together: bool,
+    pub(super) visitor_name: Option<String>,
+    /// Whose session it is.
+    session: Option<String>,
+    /// Why the visitor is no longer in a lobby.
+    pub(super) out: Option<String>,
     /// The QR code of the address it was made for.
     page: Option<(String, qrcodegen::QrCode)>,
 }
@@ -54,7 +69,7 @@ enum Checking {
 impl Gui {
     pub(super) fn arcade_at_start(&mut self) {
         if arcade::is_on() {
-            self.arcade = Some(Mode::start(self.arcade_wake()));
+            self.arcade = Some(Mode::start(Some(self.hub.clone()), self.arcade_wake()));
         }
         // (for pictures of what the owner sees)
         #[cfg(debug_assertions)]
@@ -101,13 +116,13 @@ impl Gui {
         if !installing && *self.arcade_ui.checking.lock().unwrap() == Checking::Right {
             *self.arcade_ui.checking.lock().unwrap() = Checking::No;
             self.arcade_ui.asking = None;
-            self.arcade_ui.owner = Some(Instant::now());
+            self.owner_comes();
         }
         if let Some(last) = &mut self.arcade_ui.owner {
             if ctx.input(|i| !i.events.is_empty()) {
                 *last = Instant::now();
             }
-            if last.elapsed() < OWNER_IDLE {
+            if last.elapsed() < owner_idle() {
                 self.owner_bar(ctx);
                 return false;
             }
@@ -119,7 +134,9 @@ impl Gui {
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
         }
         let shown = mode.now();
-        if mode.take_back() {
+        let back = mode.take_back();
+        self.net_poll(ctx);
+        if back {
             if let Some(k) = running.first().cloned() {
                 std::thread::spawn(move || play::focus(&k));
             }
@@ -139,8 +156,15 @@ impl Gui {
                 ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
             }
         }
+        // (the next visitor finds nothing of the one before)
+        if self.arcade_ui.session != shown.session {
+            self.arcade_ui.session = shown.session.clone();
+            (self.arcade_ui.together, self.arcade_ui.out, self.arcade_ui.visitor_name) = (false, None, None);
+            self.arcade_ui.search.clear();
+        }
         if let Some(why) = shown.locked {
-            self.arcade_ui.failed = None;
+            (self.arcade_ui.failed, self.arcade_ui.together, self.arcade_ui.out, self.arcade_ui.visitor_name) = (None, false, None, None);
+            self.hub.set_ready(false);
             self.lock_screen(ctx, why, &shown);
         } else {
             self.visitors_library(ctx, &running);
@@ -161,7 +185,18 @@ impl Gui {
         self.arcade.as_ref().and_then(|m| m.arcade.as_ref().ok()).and_then(|a| a.update()).is_some_and(|u| u.step == Step::Installing)
     }
 
+    fn owner_comes(&mut self) {
+        self.arcade_ui.owner = Some(Instant::now());
+        self.arcade_ui.together = false;
+        arcade::OWNER_HERE.store(true, Ordering::SeqCst);
+        arcade::log::tell(What::OwnerIn);
+    }
+
     fn owner_leaves(&mut self) {
+        arcade::OWNER_HERE.store(false, Ordering::SeqCst);
+        arcade::log::tell(What::OwnerOut);
+        arcade::log::player();
+        self.nearby.stale = true;
         // (the desk asks again what is here and how it is set)
         if let Some(Ok(a)) = self.arcade.as_ref().map(|m| &m.arcade) {
             a.changed();
@@ -355,7 +390,7 @@ impl Gui {
             *to.lock().unwrap() = Checking::Busy;
             // (slow on purpose)
             std::thread::spawn(move || {
-                let r = match arcade::code().check(&typed) {
+                let r = match arcade::check_code(&typed) {
                     Ok(()) => Checking::Right,
                     Err(Wrong::Code) => Checking::Wrong(t!("That isn't the code.").into()),
                     Err(Wrong::Wait(secs)) => Checking::Wrong(tn!(secs, "Too many wrong codes. Try again in {n} second.", "Too many wrong codes. Try again in {n} seconds.")),
@@ -396,6 +431,12 @@ impl Gui {
                     let text = RichText::new(tn!(n, "{n} minute left", "{n} minutes left")).size(18.0).strong();
                     ui.label(if n <= 5 { text.color(super::theme::warn(ui)) } else { text });
                     ui.add_space(12.0);
+                    if self.visitors_together() {
+                        if self.nearby_button(ui).clicked() {
+                            self.arcade_ui.together = true;
+                        }
+                        ui.add_space(12.0);
+                    }
                     ui.add(egui::Label::new(RichText::new(arcade::Config::load().called()).size(15.0)).truncate());
                 });
             });
@@ -429,8 +470,10 @@ impl Gui {
                 ui.add_space(6.0);
             });
         }
+        self.together_notices(ctx, busy.is_some());
         let games = self.offered();
-        let mut play = None;
+        let together = self.visitors_together();
+        let (mut play, mut lobby) = (None, None);
         egui::CentralPanel::default().show(ctx, |ui| {
             if games.is_empty() {
                 ui.centered_and_justified(|ui| ui.label(if self.arcade_ui.search.is_empty() { t!("There are no games here yet.") } else { t!("No game has this in its name.") }));
@@ -443,7 +486,10 @@ impl Gui {
                     ui.horizontal(|ui| {
                         ui.add_space(((ui.available_width() - n as f32 * (size.x + 12.0)) / 2.0).max(0.0));
                         for a in row {
-                            if self.visitors_card(ui, a, size, busy.is_none() && !starting).clicked() {
+                            let card = self.visitors_card(ui, a, size, busy.is_none() && !starting);
+                            if together && self.can_invite(a) && super::nearby::people(ui, card.rect, &a.id()).on_hover_text(t!("Play with others nearby…")).clicked() {
+                                lobby = Some(a.clone());
+                            } else if card.clicked() {
                                 play = Some(a.clone());
                             }
                         }
@@ -454,13 +500,92 @@ impl Gui {
             self.owner_button(ui);
         });
         if let Some(a) = play {
-            self.arcade_ui.failed = None;
-            let started = self.console_can_play(&a) && play::start(&a, true, None).is_ok();
-            if started {
-                self.starting.insert(a.play_key(), Instant::now());
-            } else {
-                self.arcade_ui.failed = Some(self.title_of(&a));
+            // (it isn't the lobby's game that starts)
+            self.hub.set_ready(false);
+            self.visitor_plays(&a, &[]);
+        }
+        if let Some(a) = lobby {
+            if !self.hub.hosting().is_some_and(|h| h.app == a.id()) {
+                self.arcade_ui.out = self.hub.open(&a).err();
             }
+            self.arcade_ui.together = self.arcade_ui.out.is_none();
+        }
+        // (for pictures: the window with the others, and a lobby for this game)
+        #[cfg(debug_assertions)]
+        if let Some(id) = std::env::var("POGUE_TEST_TOGETHER").ok().filter(|_| self.frames > 10) {
+            std::env::remove_var("POGUE_TEST_TOGETHER");
+            if let Some(a) = self.apps.iter().find(|a| a.id() == id).cloned() {
+                self.arcade_ui.out = self.hub.open(&a).err();
+            }
+            self.arcade_ui.together = true;
+        }
+        if self.arcade_ui.together {
+            self.together_window(ctx);
+        }
+    }
+
+    /// `with`: who else it is started for.
+    pub(super) fn visitor_plays(&mut self, a: &App, with: &[String]) {
+        self.arcade_ui.failed = None;
+        // (they may have started another one meanwhile)
+        if !play::all_alive().is_empty() || !self.starting.is_empty() || !arcade::is_playing() {
+            return;
+        }
+        self.arcade_ui.together = false;
+        let started = self.console_can_play(a) && play::start_with(a, true, None, with).is_ok();
+        if started {
+            self.starting.insert(a.play_key(), Instant::now());
+        } else {
+            self.arcade_ui.failed = Some(self.title_of(a));
+            arcade::log::tell(What::NotStarted { game: self.title_of(a), kind: arcade::contents::kind(a) });
+        }
+    }
+
+    /// Whether visitors here play together with those at the other computers in arcade mode.
+    pub(super) fn visitors_together(&self) -> bool {
+        self.for_visitors() && arcade::Config::load().together
+    }
+
+    /// The invites that wait, and why a lobby is over.
+    fn together_notices(&mut self, ctx: &egui::Context, playing: bool) {
+        if self.arcade_ui.together || playing {
+            return;
+        }
+        let invite = self.hub.invites().into_iter().next();
+        let out = self.arcade_ui.out.clone();
+        if invite.is_none() && out.is_none() {
+            return;
+        }
+        egui::TopBottomPanel::top("arcade-together").show(ctx, |ui| {
+            ui.add_space(6.0);
+            ui.horizontal_wrapped(|ui| if let Some(i) = invite {
+                ui.label(RichText::new(t!("{name} invites you to play {title}", name = i.name, title = i.game.title)).size(16.0));
+                if ui.button(t!("Show")).clicked() {
+                    self.arcade_ui.together = true;
+                }
+                if ui.button(t!("Not now")).clicked() {
+                    self.decline(&i.room);
+                }
+            } else if let Some(why) = out {
+                ui.label(RichText::new(t!("You're not in the lobby any more: {reason}", reason = why)).size(16.0));
+                if ui.button(t!("OK")).clicked() {
+                    self.arcade_ui.out = None;
+                }
+            });
+            ui.add_space(6.0);
+        });
+    }
+
+    fn together_window(&mut self, ctx: &egui::Context) {
+        self.arcade_ui.out = None;
+        let mut close = false;
+        let m = egui::Modal::new(egui::Id::new("arcade-together-window")).show(ctx, |ui| {
+            ui.set_width((ctx.screen_rect().width() - 60.0).min(560.0));
+            close = self.together_dialog(ui);
+        });
+        if close || m.should_close() {
+            self.arcade_ui.together = false;
+            self.arcade_ui.visitor_name = None;
         }
     }
 
@@ -578,8 +703,8 @@ impl Gui {
         match arcade::turn_on(Some(&code)) {
             Ok(()) => {
                 self.arcade_ui.said = None;
-                self.arcade = Some(Mode::start(self.arcade_wake()));
-                self.arcade_ui.owner = Some(Instant::now());
+                self.arcade = Some(Mode::start(Some(self.hub.clone()), self.arcade_wake()));
+                self.owner_comes();
             }
             Err(e) => self.arcade_ui.said = Some(Err(t!("Arcade mode couldn't be turned on: {error}", error = e))),
         }
@@ -701,6 +826,13 @@ impl Gui {
         if changed {
             self.arcade_ui.said = c.save().err().map(Err);
         }
+
+        ui.add_space(8.0);
+        ui.label(RichText::new(t!("Playing nearby")).bold());
+        if super::check(ui, &mut c.together, t!("Visitors can play together with those at the other computers")).changed() {
+            self.arcade_ui.said = c.save().err().map(Err);
+        }
+        ui.dim(t!("They see each other's names and what the others play, and can invite each other. Only computers in arcade mode that allow this see one another. No games are copied: the other computer needs the game too."));
 
         ui.add_space(8.0);
         self.lock_texts(ui);

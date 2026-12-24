@@ -404,6 +404,12 @@ pub fn force_stop(key: &str) {
     r.last_stopped = true;
     save_record(key, &r);
     let _ = std::fs::remove_file(marker_path(key));
+    // (once its process is gone, which may have been telling the owner's desk itself)
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(1);
+    while is_run_process(m.pid) && std::time::Instant::now() < until {
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    crate::arcade::log::killed(key);
 }
 
 /// Start a game from the GUI: a detached `--run` process, so it keeps running (and keeps time) if the GUI closes.
@@ -411,9 +417,19 @@ pub fn force_stop(key: &str) {
 /// fullscreen): its settings file leaves WINE_CORE_WINDOWED unset when UWP_GUI_FULLSCREEN=1 (apps.rs).
 /// `several`: for the players chosen for it (instances.rs), with where the library's window is.
 pub fn start(app: &App, fullscreen: bool, several: Option<Option<(i32, i32)>>) -> Result<(), String> {
+    start_with(app, fullscreen, several, &[])
+}
+
+/// `with`: who else it starts for, from a lobby in arcade mode.
+pub fn start_with(app: &App, fullscreen: bool, several: Option<Option<(i32, i32)>>, with: &[String]) -> Result<(), String> {
     // exe_path: Pogue's file may have been replaced (an update, a new build) since it started
     let exe = crate::selfinstall::exe_path().ok_or_else(|| t!("couldn't find Pogue's own program file").to_string())?;
     let mut cmd = Command::new(exe);
+    if with.is_empty() {
+        cmd.env_remove(crate::arcade::log::WITH_VAR);
+    } else {
+        cmd.env(crate::arcade::log::WITH_VAR, with.join("\n"));
+    }
     if fullscreen {
         cmd.env(FULLSCREEN_VAR, "1");
     } else {
@@ -515,6 +531,7 @@ impl Session {
         let m = Marker { pid: std::process::id() as i32, start: self.start, pgid,
                          prefix: prefix.map(|p| p.to_path_buf()), wineserver, ..Default::default() };
         let _ = util::write_atomic(&marker_path(&self.key), m.text().as_bytes());
+        crate::arcade::log::started(&self.key);
         // the game's window to the front as soon as it is there: a full-screen game that starts while the library has
         // the focus can stay behind the desktop's panel (KDE keeps a full-screen window above it only while it is
         // active). Looked for every 50 ms for 30 seconds, and once it is active, done: a window the player chooses

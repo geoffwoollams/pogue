@@ -42,6 +42,8 @@ pub struct Peer {
     /// Its player is shown to others (lobby.rs), and games can be sent to it.
     pub player: bool,
     pub offers: bool,
+    /// It is in arcade mode.
+    pub arcade: bool,
 }
 
 /// A name from the network, made safe to show: no control characters, at most 64 characters.

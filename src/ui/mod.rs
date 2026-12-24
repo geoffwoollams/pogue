@@ -1361,6 +1361,7 @@ impl Gui {
             }
             if let Some(exe) = selfinstall::exe_path() {
                 self.hub.hand_over();
+                crate::arcade::log::tell(crate::arcade::log::What::Stopped);
                 selfinstall::restart(&exe);
             }
         }
@@ -2352,6 +2353,8 @@ impl eframe::App for Gui {
             self.hub.leave();
             std::thread::sleep(Duration::from_millis(700));
         }
+        // (its owner's desk is told)
+        self.arcade = None;
     }
 
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {

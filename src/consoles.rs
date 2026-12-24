@@ -1380,7 +1380,7 @@ pub fn gamertag() -> String {
 }
 
 fn named(s: &crate::settings::Settings) -> String {
-    Some(util::clean_gamertag(&s.gamertag)).filter(|n| !n.is_empty()).unwrap_or_else(util::default_gamertag)
+    Some(s.player_name()).filter(|n| !n.is_empty()).unwrap_or_else(util::default_gamertag)
 }
 
 /// The runner's title bar and menu (pogue-overlay), as Pogue is set up: the game's picture, the player's name and

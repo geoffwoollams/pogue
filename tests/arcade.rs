@@ -14,7 +14,7 @@ case "$1" in
   info) [ -f "$f" ] && printf '[{"path":"%s","name":"A game","id":"ID-1","system":"nds"}]\n' "$2" || echo '[]' ;;
   saves) echo '{"saves":["saves/id"],"shared":false}' ;;
   settings|controllers|patches) echo '[]' ;;
-  launch) [ -e "$HOME/dies" ] && { echo "it is broken"; exit 3; }
+  launch) [ -e "$HOME/dies" ] && { sleep "0$(cat "$HOME/dies")"; echo "it is broken"; exit 3; }
           trap 'echo last >> "$D/saves/id/end"; exit 0' TERM
           mkdir -p "$D/saves/id"; find "$D" -type f -exec sh -c 'echo changed >> "$1"' _ {} \; 2>/dev/null
           [ -n "$ESCAPE" ] && ln -s "$ESCAPE" "$D/way-out"
@@ -102,7 +102,7 @@ impl Home {
         let mut c = Command::new(env!("CARGO_BIN_EXE_pogue"));
         c.args(args).env_clear().env("PATH", std::env::var("PATH").unwrap()).env("HOME", &self.0).env("XDG_RUNTIME_DIR", self.0.join("run"))
             .env("LANG", "C").env("POGUE_NO_FOCUS", "1").env("POGUE_TEST_ARCADE_PORT", "0").env("POGUE_TEST_NDS_LIST", self.0.join("srv/nds.list"))
-            .env("ESCAPE", self.data("nds/data")).stdin(Stdio::null()).stdout(Stdio::null());
+            .env("ESCAPE", self.data("nds/data")).env("POGUE_TEST_TOLD", self.0.join("told")).stdin(Stdio::null()).stdout(Stdio::null());
         c
     }
 
@@ -230,6 +230,149 @@ fn a_report_waits_for_the_desk() {
     // the visitor's end takes nothing of it away
     s.order("end");
     assert_eq!(broken(), 1);
+}
+
+impl Home {
+    /// What the owner's desk was told since the last time.
+    fn told(&self) -> Vec<serde_json::Value> {
+        let all = std::fs::read_to_string(self.0.join("told")).unwrap_or_default();
+        let _ = std::fs::remove_file(self.0.join("told"));
+        all.lines().map(|l| serde_json::from_str(l).unwrap()).collect()
+    }
+
+    fn told_so_far(&self, what: &str) -> bool {
+        std::fs::read_to_string(self.0.join("told")).unwrap_or_default().contains(&format!(r#""what":"{what}""#))
+    }
+}
+
+#[test]
+fn what_happens_is_told_once() {
+    use serde_json::json;
+    let h = Home::new("told");
+    // (without arcade mode nothing is)
+    assert_eq!(h.told(), Vec::<serde_json::Value>::new());
+    let mut s = h.station();
+    s.order("new 600");
+    wait("a session", || s.order("status").contains(r#""locked":false"#));
+    assert_eq!(h.told(), [json!({"what": "started"})]);
+    s.order("name Kiri");
+    s.order("name Kiri");
+    s.order("name  Moana!");
+    let told = h.told();
+    assert_eq!(told.len(), 2, "{told:?}");
+    assert_eq!(told[1], json!({"what": "renamed", "from": "Kiri", "to": "Moana"}));
+    s.order("check 1111");
+    s.order("check 2468");
+    assert_eq!(h.told(), [json!({"what": "wrong_code"})]);
+
+    let one = |what: &str| json!({"what": what, "game": "A game", "kind": "nds"});
+    let launched = json!({"what": "launched", "game": "A game", "kind": "nds", "with": ["Ben", "Cleo"]});
+    let play = || h.pogue(&["--run", "nds:id-1", "--from-gui"]).env("POGUE_ARCADE_WITH", "Ben\nCleo").spawn().unwrap();
+    let ended = |v: &serde_json::Value| v["what"] == "ended" && v["game"] == "A game" && v["kind"] == "nds" && v["secs"].as_u64().is_some_and(|n| (3..60).contains(&n));
+    // played, paused, and closed by the visitor
+    let mut game = play();
+    wait("the start", || h.told_so_far("launched"));
+    s.order("lock");
+    wait("the pause", || h.told_so_far("paused"));
+    s.order("unlock");
+    wait("the end of it", || h.told_so_far("resumed"));
+    unsafe { libc::kill(game.id() as i32, libc::SIGTERM) };
+    game.wait().unwrap();
+    let told = h.told();
+    assert_eq!(told[..3], [launched.clone(), json!({"what": "paused"}), json!({"what": "resumed"})]);
+    assert!(told.len() == 4 && ended(&told[3]), "{told:?}");
+    // it doesn't start; it ends by itself a while later
+    std::fs::write(h.0.join("dies"), "").unwrap();
+    assert!(!play().wait().unwrap().success());
+    assert_eq!(h.told(), [one("not_started")]);
+    std::fs::write(h.0.join("dies"), "5").unwrap();
+    assert!(!play().wait().unwrap().success());
+    assert_eq!(h.told(), [launched.clone(), one("crashed")]);
+    std::fs::remove_file(h.0.join("dies")).unwrap();
+    // the session ends while it runs: the game is killed, and its end told all the same
+    let mut game = play();
+    wait("the start", || h.told_so_far("launched"));
+    s.order("end");
+    wait("the end", || h.session().is_none());
+    game.wait().unwrap();
+    wait("its end", || h.told_so_far("ended"));
+    let told = h.told();
+    assert!(told.len() == 2 && told[0] == launched && ended(&told[1]), "{told:?}");
+    // its process died before, and so nobody could tell
+    s.order("new 600");
+    wait("a session", || s.order("status").contains(r#""locked":false"#));
+    let mut game = play();
+    wait("the start", || h.told_so_far("launched"));
+    game.kill().unwrap();
+    game.wait().unwrap();
+    s.order("end");
+    wait("its end", || h.told_so_far("ended"));
+    assert_eq!(h.told().len(), 2);
+    let Station { child, to, .. } = &mut s;
+    drop(std::mem::replace(to, Command::new("true").stdin(Stdio::piped()).spawn().unwrap().stdin.take().unwrap()));
+    child.wait().unwrap();
+    assert_eq!(h.told(), [json!({"what": "stopped"})]);
+    // the name went with the session
+    let mut s = h.station();
+    s.order("new 600");
+    wait("a session", || s.order("status").contains(r#""locked":false"#));
+    h.told();
+    s.order("name Kiri");
+    assert_ne!(h.told()[0]["from"], "Moana");
+}
+
+/// The owner opens Pogue with the code, on a screen of its own that nobody sees, and it closes again by itself.
+#[test]
+fn the_owner_comes_and_goes() {
+    use serde_json::json;
+    use x11rb::connection::Connection;
+    use x11rb::protocol::xproto::{ConnectionExt as _, MapState};
+    use x11rb::protocol::xtest::ConnectionExt as _;
+    let Ok(mut xvfb) = Command::new("Xvfb").args(["-displayfd", "1", "-nolisten", "tcp", "-screen", "0", "1280x800x24"])
+        .stdout(Stdio::piped()).stderr(Stdio::null()).spawn() else { return eprintln!("there is no Xvfb: nothing was tested") };
+    let mut n = String::new();
+    BufReader::new(xvfb.stdout.take().unwrap()).read_line(&mut n).unwrap();
+    let display = format!(":{}", n.trim());
+    let h = Home::new("owner");
+    drop(h.station());
+    h.told();
+    let mut pogue = h.pogue(&[]).env("DISPLAY", &display).env("WAYLAND_DISPLAY", "/nonexistent").env("DBUS_SESSION_BUS_ADDRESS", "unix:path=/nonexistent")
+        .env("PULSE_SERVER", "/nonexistent").env("LIBGL_ALWAYS_SOFTWARE", "1").env("POGUE_TEST_OWNER_IDLE", "4").spawn().unwrap();
+    let (x, screen) = x11rb::connect(Some(&display)).unwrap();
+    let root = x.setup().roots[screen].root;
+    let window = || x.query_tree(root).unwrap().reply().unwrap().children.into_iter().filter_map(|w| {
+        let there = x.get_window_attributes(w).ok()?.reply().ok()?.map_state == MapState::VIEWABLE;
+        Some((w, x.get_geometry(w).ok()?.reply().ok()?)).filter(|(_, g)| there && g.width > 600)
+    }).next_back();
+    wait("the window", || window().is_some());
+    std::thread::sleep(Duration::from_secs(4));
+    let (w, g) = window().unwrap();
+    x.set_input_focus(x11rb::protocol::xproto::InputFocus::PARENT, w, 0u32).unwrap();
+    let send = |kind, detail, at: (i16, i16)| {
+        x.xtest_fake_input(kind, detail, 0, root, at.0, at.1, 0).unwrap().check().unwrap();
+        std::thread::sleep(Duration::from_millis(120));
+    };
+    // "For the owner…", then the code
+    let at = (g.x + g.width as i16 - 60, g.y + g.height as i16 - 20);
+    send(6, 0, at);
+    send(4, 1, at);
+    send(5, 1, at);
+    std::thread::sleep(Duration::from_secs(1));
+    let types = |keys: &[u8]| for k in keys {
+        send(2, *k, (0, 0));
+        send(3, *k, (0, 0));
+    };
+    types(&[10, 10, 10, 10, 36]);
+    wait("a wrong code", || h.told_so_far("wrong_code"));
+    std::thread::sleep(Duration::from_secs(1));
+    types(&[11, 13, 15, 17, 36]);
+    wait("the owner", || h.told_so_far("owner_in"));
+    wait("the owner has gone", || h.told_so_far("owner_out"));
+    let _ = pogue.kill();
+    let _ = pogue.wait();
+    let _ = xvfb.kill();
+    let _ = xvfb.wait();
+    assert_eq!(h.told(), ["started", "wrong_code", "owner_in", "owner_out"].map(|w| json!({"what": w})));
 }
 
 #[test]

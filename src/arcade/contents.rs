@@ -82,7 +82,7 @@ fn sent_file() -> PathBuf {
 }
 
 /// The library's name for a game's kind, as the desk knows it.
-fn kind(a: &App) -> String {
+pub fn kind(a: &App) -> String {
     match a.other.as_ref() {
         None => "store".into(),
         Some(g) => match (Console::of(g.source), g.kind) {
@@ -92,6 +92,11 @@ fn kind(a: &App) -> String {
             _ => "windows".into(),
         },
     }
+}
+
+/// What Pogue calls a game here.
+pub fn title(a: &App) -> String {
+    State::load().renamed.get(&a.name).cloned().unwrap_or_else(|| a.title().to_string())
 }
 
 /// Every game that could be played in arcade mode.
@@ -152,6 +157,7 @@ pub fn settings() -> Vec<Setting> {
         value: Value::Text(c.text(t).unwrap_or_default().into()),
         takes: Takes::Text { longest: super::LOCK_TEXT_MAX as u32 },
     }));
+    all.push(on("play_together", c.together));
     all.push(Setting { name: "lock.page".into(), value: Value::Text(c.page), takes: Takes::Text { longest: super::PAGE_MAX as u32 } });
     all
 }
@@ -193,11 +199,17 @@ pub fn set(between: &Between, name: &str, value: &Value) -> Result<(), String> {
         let mut c = Config::load();
         return if c.set_page(page) { c.save() } else { Err("that is no address of a page".into()) }; // not translated: for the log
     }
+    if let ("play_together", Value::On(on)) = (name, value) {
+        let mut c = Config::load();
+        c.together = *on;
+        return c.save();
+    }
     let mut s = Settings::load();
     if !set_in(&mut s, name, value) {
         return Err("there is no such setting, or it doesn't take this".into()); // not translated: for the log
     }
     s.save();
+    super::log::player();
     // (the window has its own copy of them)
     between.settings.store(true, Ordering::SeqCst);
     Ok(())

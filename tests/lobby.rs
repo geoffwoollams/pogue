@@ -116,7 +116,7 @@ impl Station {
         let mut c = Command::new("nsenter");
         c.args(["-t", &self.pid.to_string(), "-n", env!("CARGO_BIN_EXE_pogue")]).args(args).env_clear().env("PATH", std::env::var("PATH").unwrap())
             .env("HOME", &self.home).env("XDG_RUNTIME_DIR", self.home.join("run")).env("LANG", "C").env("POGUE_NO_FOCUS", "1")
-            .env("POGUE_TEST_PSP_LIST", self.home.parent().unwrap().join("srv/psp.list"));
+            .env("POGUE_TEST_ARCADE_PORT", "0").env("POGUE_TEST_TOLD", self.home.join("told")).env("POGUE_TEST_PSP_LIST", self.home.parent().unwrap().join("srv/psp.list"));
         c
     }
 
@@ -126,6 +126,33 @@ impl Station {
         let settings = format!(r#"{{"gamertag":"{}","player_visible":{shown},"network_visible":false}}"#, self.name);
         std::fs::write(self.home.join(".config/pogue/settings.json"), settings).unwrap();
         self.start(&[]);
+    }
+
+    /// A computer in arcade mode, whose visitor has time.
+    fn arcade(&mut self, together: bool, env: &[(&str, &str)]) {
+        std::fs::create_dir_all(self.home.join(".config/pogue/arcade")).unwrap();
+        std::fs::write(self.home.join(".config/pogue/arcade/pogue.json"), format!(r#"{{"name":"{} PC","together":{together}}}"#, self.name)).unwrap();
+        run(self.pogue(&["--test-arcade", "2468"]).stdin(Stdio::null()));
+        self.start(env);
+        self.visitor();
+        self.told();
+    }
+
+    /// Another visitor sits down, and says who they are.
+    fn visitor(&mut self) {
+        self.say("arcade\tnew 600");
+        self.until("arcade\tstatus", |v| v.as_str().unwrap().contains(r#""locked":false"#));
+        // (the games hear of it a moment later)
+        std::thread::sleep(Duration::from_millis(700));
+        let name = self.name;
+        self.say(&format!("arcade\tname {name}"));
+    }
+
+    /// What the owner's desk was told since the last time.
+    fn told(&self) -> Vec<Value> {
+        let all = std::fs::read_to_string(self.home.join("told")).unwrap_or_default();
+        let _ = std::fs::remove_file(self.home.join("told"));
+        all.lines().map(|l| serde_json::from_str(l).unwrap()).collect()
     }
 
     fn start(&mut self, env: &[(&str, &str)]) {
@@ -256,6 +283,156 @@ fn invited_downloaded_and_started() {
     ana.until("seats", |v| v.as_array().unwrap().len() == 2);
     ana.say("close");
     ben.until("happened", |v| v.as_array().unwrap().iter().any(|h| h.as_str().unwrap().starts_with("out: ")));
+}
+
+/// Visitors at computers in arcade mode invite each other, and each thing is told to the owner's desk once, by the computer
+/// where it was done.
+#[test]
+fn visitors_play_together() {
+    use serde_json::json;
+    if !inside("visitors_play_together") {
+        return;
+    }
+    let mut net = Net::new("arcade");
+    let [ana, ben, cleo] = &mut net.all[..] else { unreachable!() };
+    let game = "Kites 000001";
+    for s in [&*ana, &*ben] {
+        s.game(game, 1000);
+    }
+    let one = |what: &str, who: &str, name: &str| json!({"what": what, who: name, "game": game});
+    ana.arcade(true, &[]);
+    ben.arcade(true, &[("POGUE_TEST_INVITE_LIFE", "6")]);
+    // (a player at home sees none of them, and they don't see this one)
+    cleo.open(true);
+    ana.sees("Ben");
+    ben.sees("Ana");
+    std::thread::sleep(Duration::from_secs(6));
+    assert_eq!(cleo.say("around"), json!([]));
+    assert_eq!(ana.say("around").as_array().unwrap().len(), 1);
+    ana.told();
+    ben.told();
+
+    // invited, accepted, started for both, and left. No files go along
+    ana.say("open\tpsp:kites-000001");
+    ana.say("invite\tBen");
+    ana.until("host", |v| v["invited"][0][1] == "Waiting" && v["files"] == "No(\"\")");
+    ben.until("invites", |v| v[0] == json!(["Ana", game, 0]));
+    ben.say("accept");
+    ben.until("standing", |v| v == "In");
+    ben.say("ready");
+    ana.until("seats", |v| v[1]["ready"] == true);
+    assert_eq!(ana.say("start"), "psp:kites-000001");
+    ben.until("happened", |v| v.as_array().unwrap().iter().any(|h| h == "start psp:kites-000001"));
+    ana.say("play\tpsp:kites-000001\tBen");
+    let end = Instant::now() + Duration::from_secs(20);
+    while !std::fs::read_to_string(ana.home.join("told")).unwrap_or_default().contains("ended") {
+        assert!(Instant::now() < end, "the game's end isn't told: {:?}", ana.told());
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    ben.say("leave");
+    ana.until("seats", |v| v.as_array().unwrap().len() == 1);
+    ana.say("close");
+    let told = ana.told();
+    assert_eq!(told[..3], [one("lobby_opened", "game", game), json!({"what": "invited", "to": ["Ben"], "game": game}),
+                           json!({"what": "launched", "game": game, "kind": "psp", "with": ["Ben"]})]);
+    assert_eq!((told.len(), told[3]["what"].as_str(), &told[4]), (5, Some("ended"), &one("lobby_closed", "game", game)), "{told:?}");
+    assert_eq!(ben.told(), [one("accepted", "from", "Ana"), one("joined", "host", "Ana"), one("left", "host", "Ana")]);
+
+    // declined; taken back; sent away; and run out by itself
+    ana.say("open\tpsp:kites-000001");
+    ana.told();
+    let invited = json!({"what": "invited", "to": ["Ben"], "game": game});
+    let mut ask = |ana: &mut Station, ben: &mut Station| {
+        ana.say("invite\tBen");
+        ana.until("host", |v| v["invited"][0][1] == "Waiting");
+        ben.until("invites", |v| v.as_array().unwrap().len() == 1);
+        assert_eq!(ana.told(), std::slice::from_ref(&invited));
+    };
+    ask(ana, ben);
+    ben.say("decline");
+    ana.until("host", |v| v["invited"][0][1] == "Declined");
+    assert_eq!(ben.told(), [one("declined", "from", "Ana")]);
+    ask(ana, ben);
+    ana.say("uninvite\tBen");
+    ben.until("invites", |v| *v == json!([]));
+    assert_eq!(ana.told(), [json!({"what": "withdrawn", "to": ["Ben"], "game": game})]);
+    ask(ana, ben);
+    ben.say("accept");
+    ben.until("standing", |v| v == "In");
+    ana.say("away\tBen");
+    ben.until("standing", |v| v.as_str().unwrap().starts_with("Out"));
+    ben.say("leave");
+    assert_eq!(ana.told(), [one("removed", "who", "Ben")]);
+    assert_eq!(ben.told(), [one("accepted", "from", "Ana"), one("joined", "host", "Ana")]);
+    ask(ana, ben);
+    std::thread::sleep(Duration::from_secs(8));
+    assert_eq!(ben.say("invites"), json!([]));
+    assert_eq!(ben.told(), [one("expired", "from", "Ana")]);
+
+    // a session ends: with it the lobby, its invites and those that waited; and a locked computer has nobody at it
+    ask(ana, ben);
+    ben.say("arcade\tend");
+    ana.until("host", |v| v["invited"][0][1] == "Declined");
+    assert_eq!(ben.told(), [one("expired", "from", "Ana")]);
+    ana.say("invite\tBen");
+    ana.until("host", |v| v["invited"][0][1].as_str().unwrap().starts_with("Failed"));
+    ana.until("around", |v| *v == json!([]));
+    assert_eq!(ana.told(), Vec::<Value>::new());
+    ben.visitor();
+    ana.sees("Ben");
+    ben.told();
+    ask(ana, ben);
+    ana.say("arcade\tend");
+    ben.until("invites", |v| *v == json!([]));
+    assert_eq!(ana.told(), [json!({"what": "withdrawn", "to": ["Ben"], "game": game}), one("lobby_closed", "game", game)]);
+    assert_eq!(ben.told(), Vec::<Value>::new());
+    ana.quit();
+    ben.quit();
+
+    // where the owner doesn't allow it nobody is seen
+    ana.arcade(true, &[]);
+    ben.arcade(false, &[]);
+    std::thread::sleep(Duration::from_secs(8));
+    assert_eq!(ana.say("around"), json!([]));
+}
+
+/// The owner sends a game from a computer in arcade mode to one at home: told when it goes, and how that ended.
+#[test]
+fn a_game_sent_is_told() {
+    if !inside("a_game_sent_is_told") {
+        return;
+    }
+    let mut net = Net::new("sent");
+    let [ana, ben, _] = &mut net.all[..] else { unreachable!() };
+    std::fs::create_dir_all(ana.home.join("games/kites")).unwrap();
+    std::fs::write(ana.home.join("games/kites/KITES.COM"), [0xc3u8; 5000]).unwrap();
+    let games = ana.home.join(".local/share/pogue/windows");
+    std::fs::create_dir_all(&games).unwrap();
+    let game = serde_json::json!({"id": "kites", "title": "Kites", "exe": ana.home.join("games/kites/KITES.COM"), "prefix": ana.home.join("prefix"), "kind": "Dos"});
+    std::fs::write(games.join("kites.json"), game.to_string()).unwrap();
+    let id = "win:kites";
+    ana.arcade(true, &[]);
+    ana.quit();
+    ana.told();
+    std::fs::write(ben.home.join(".config/pogue/settings.json"), r#"{"network_name":"Ben PC"}"#).unwrap();
+    let code = ben.home.join("code").display().to_string();
+    let told = |ana: &Station| ana.told().into_iter().map(|v| (v["what"].as_str().unwrap().to_string(), v["to"].clone())).collect::<Vec<_>>();
+    for good in [false, true] {
+        // (it can't be written there the first time, and the owner has enough of the tries)
+        let there = ben.home.join(".local/share/pogue/incoming");
+        std::fs::create_dir_all(there.parent().unwrap()).unwrap();
+        let _ = std::fs::remove_file(&there);
+        if !good {
+            std::fs::write(&there, "").unwrap();
+        }
+        let mut to = ben.pogue(&["--net-test-receive", &code]).env("POGUE_TEST_ONCE", "1").stdout(Stdio::null()).spawn().unwrap();
+        let o = ana.pogue(&["--net-test-send", "Ben PC", &code, id]).env("POGUE_TEST_CANCEL_AFTER", if good { "600" } else { "15" }).output().unwrap();
+        let _ = to.kill();
+        let _ = to.wait();
+        assert_eq!(o.status.success(), good, "{o:?}");
+        let to = Value::from("Ben PC");
+        assert_eq!(told(ana), [("sending_game".into(), to.clone()), (if good { "game_sent" } else { "game_not_sent" }.into(), to)]);
+    }
 }
 
 /// Joined without an invite by one who has the game; declined, taken back, sent away; and a download that is cut off goes on.

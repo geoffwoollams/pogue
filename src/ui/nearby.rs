@@ -26,6 +26,9 @@ pub(super) struct Nearby {
     expected: Vec<(Game, String)>,
     /// The library changed since the network side was told.
     pub(super) stale: bool,
+    /// What the network side was started with in arcade mode, and when it last heard which games visitors see.
+    shown: Option<(bool, bool)>,
+    offered: Option<Instant>,
     notifier: Option<Option<(Notifier, Receiver<Did>)>>,
     /// The window was asked for just now: it doesn't close at the same time.
     wanted: bool,
@@ -87,10 +90,34 @@ fn store_page(g: &Game) -> Option<String> {
         .then(|| format!("https://store.steampowered.com/app/{}", g.key))
 }
 
+fn two_people(p: &egui::Painter, c: egui::Pos2, color: egui::Color32) {
+    for (x, s, a) in [(4.5, 0.85, 0.6), (-2.5, 1.0, 1.0)] {
+        let color = color.gamma_multiply(a);
+        p.circle_filled(c + egui::vec2(x, -3.2), 3.2 * s, color);
+        let body = egui::Rect::from_min_size(c + egui::vec2(x - 5.0 * s, 1.0), egui::vec2(10.0 * s, 5.5));
+        p.rect_filled(body, egui::CornerRadius { nw: 5, ne: 5, sw: 1, se: 1 }, color);
+    }
+}
+
+/// The button on a visitor's game that opens a lobby for it.
+pub(super) fn people(ui: &mut egui::Ui, card: egui::Rect, id: &str) -> egui::Response {
+    let at = egui::Rect::from_min_size(egui::pos2(card.right() - 48.0, card.top() + 10.0), egui::vec2(38.0, 30.0));
+    let r = ui.interact(at, ui.id().with(("people", id)), egui::Sense::click());
+    r.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, t!("Play with others nearby…")));
+    let v = ui.style().interact(&r);
+    ui.painter().rect(at, 6.0, v.weak_bg_fill, v.bg_stroke, egui::StrokeKind::Inside);
+    if r.has_focus() {
+        ui.painter().rect_stroke(at, 6.0, egui::Stroke::new(2.0, ui.visuals().strong_text_color()), egui::StrokeKind::Outside);
+    }
+    two_people(ui.painter(), at.center(), v.fg_stroke.color);
+    r
+}
+
 impl Gui {
     /// What happened around the lobby since the last frame. Also while the window is closed.
     pub(super) fn nearby_poll(&mut self, ctx: &egui::Context) {
         if self.arcade.is_some() {
+            self.nearby_in_arcade();
             return;
         }
         if std::mem::take(&mut self.nearby.stale) && self.settings.player_visible {
@@ -208,17 +235,26 @@ impl Gui {
 
     /// Whether a game can be played with others at other computers, as far as Pogue can tell.
     pub(super) fn can_invite(&self, a: &crate::apps::App) -> bool {
-        !a.broken() && super::consoles::console_of(a) != Some(Console::Flash) && self.arcade.is_none() && !a.other.as_ref().is_some_and(|g| matches!(g.kind, Some(crate::wingames::GameKind::Os(_))))
+        !a.broken() && super::consoles::console_of(a) != Some(Console::Flash) && (self.arcade.is_none() || self.visitors_together()) && !a.other.as_ref().is_some_and(|g| matches!(g.kind, Some(crate::wingames::GameKind::Os(_))))
     }
 
     /// How many can play at this computer, each with a console of their own.
     fn most_here(&self, app: Option<&str>) -> u8 {
+        if self.arcade.is_some() {
+            return 1;
+        }
         let a = app.and_then(|id| self.apps.iter().find(|a| a.id() == id));
         a.and_then(super::consoles::console_of).map_or(1, |c| c.most_instances(&self.settings)).clamp(1, 8) as u8
     }
 
     /// The game, started for the lobby, for as many as play here.
     fn play_together(&mut self, a: &crate::apps::App, players: u8) {
+        if self.arcade.is_some() {
+            let me = self.net.as_ref().map(|n| n.id.fingerprint()).unwrap_or_default();
+            let seats = self.hub.visiting().map_or_else(|| self.hub.seats(), |v| v.seats);
+            let with: Vec<String> = seats.into_iter().enumerate().filter(|(n, s)| s.id != me && (*n == 0 || s.ready && !s.away)).map(|(_, s)| s.name).collect();
+            return self.visitor_plays(a, &with);
+        }
         let mut several = false;
         if players > 1 {
             if let (Some(c), Some(id)) = (super::consoles::console_of(a), a.other.as_ref().map(|g| g.native_id().to_string())) {
@@ -249,14 +285,8 @@ impl Gui {
         let busy = self.hub.hosting().is_some() || self.hub.visiting().is_some();
         let r = ui.add(egui::Button::new("").min_size(egui::vec2(h + 10.0, h)));
         let color = ui.style().interact(&r).fg_stroke.color;
-        let c = r.rect.center();
         let p = ui.painter();
-        for (x, s, a) in [(4.5, 0.85, 0.6), (-2.5, 1.0, 1.0)] {
-            let color = color.gamma_multiply(a);
-            p.circle_filled(c + egui::vec2(x, -3.2), 3.2 * s, color);
-            let body = egui::Rect::from_min_size(c + egui::vec2(x - 5.0 * s, 1.0), egui::vec2(10.0 * s, 5.5));
-            p.rect_filled(body, egui::CornerRadius { nw: 5, ne: 5, sw: 1, se: 1 }, color);
-        }
+        two_people(p, r.rect.center(), color);
         if invites > 0 {
             let at = r.rect.right_top() + egui::vec2(-6.0, 6.0);
             p.circle_filled(at, 7.5, egui::Color32::from_rgb(200, 40, 70));
@@ -340,6 +370,84 @@ impl Gui {
         if close.clicked() { Outcome::Close } else { Outcome::Keep }
     }
 
+    /// What happened around a visitor's lobby.
+    fn nearby_in_arcade(&mut self) {
+        let shown = (self.settings.takes_offers(), self.settings.visible_to_players());
+        if self.net.is_some() && self.nearby.shown.replace(shown).is_some_and(|was| was != shown) {
+            if !shown.1 {
+                self.hub.visitor_gone();
+            }
+            self.nearby.stale = true;
+            self.net_start();
+        }
+        // (the desk may have changed which games visitors see)
+        if shown.1 && (std::mem::take(&mut self.nearby.stale) || self.nearby.offered.is_none_or(|t| t.elapsed() > Duration::from_secs(15))) {
+            self.nearby.offered = Some(Instant::now());
+            let config = crate::arcade::Config::load();
+            let (hub, apps) = (self.hub.clone(), self.apps.iter().filter(|a| config.offers(&a.id())).cloned().collect::<Vec<_>>());
+            std::thread::spawn(move || hub.set_library(&apps));
+        }
+        for h in self.hub.happened() {
+            match h {
+                _ if !self.for_visitors() => {}
+                Happened::Invited(i) => {
+                    if let Some(m) = self.arcade.as_ref().filter(|_| !self.running.is_empty()) {
+                        m.tell(t!("{name} invites you to play {title}", name = i.name, title = i.game.title).into());
+                    }
+                }
+                Happened::Start(id) => {
+                    if let Some(a) = self.apps.iter().find(|a| a.id() == id).cloned() {
+                        self.play_together(&a, 1);
+                    }
+                }
+                Happened::Out(why) => self.arcade_ui.out = Some(why),
+            }
+        }
+    }
+
+    /// A visitor's window on the others in arcade mode. True: close it.
+    pub(super) fn together_dialog(&mut self, ui: &mut egui::Ui) -> bool {
+        ui.ctx().request_repaint_after(Duration::from_millis(500));
+        let max = (ui.ctx().screen_rect().height() - 190.0).max(200.0);
+        let (host, visit) = (self.hub.hosting(), self.hub.visiting());
+        ui.heading(t!("Playing nearby"));
+        egui::ScrollArea::vertical().drag_to_scroll(false).max_height(max).auto_shrink([false, true]).show(ui, |ui| super::in_view(ui, |ui| {
+            ui.spacing_mut().item_spacing.y = 8.0;
+            // (those in a lobby know them by it)
+            if host.is_none() && visit.is_none() {
+                self.visitors_name(ui);
+            }
+            self.invites_ui(ui);
+            if let Some(h) = host {
+                self.host_ui(ui, h);
+            } else if let Some(v) = visit {
+                self.visit_ui(ui, v);
+            }
+            self.others_ui(ui);
+        }));
+        ui.separator();
+        let lobby = self.hub.hosting().is_some() || self.hub.visiting().is_some();
+        let close = ui.button(t!("Close"));
+        if lobby {
+            close.clone().on_hover_text(t!("The lobby stays open."));
+        }
+        close.clicked()
+    }
+
+    fn visitors_name(&mut self, ui: &mut egui::Ui) {
+        ui.horizontal_wrapped(|ui| {
+            ui.label(t!("Your player name"));
+            let now = crate::net::lobby::player_name(&self.settings);
+            let typed = self.arcade_ui.visitor_name.get_or_insert(now);
+            let field = ui.add(egui::TextEdit::singleline(typed).desired_width(200.0).char_limit(util::GAMERTAG_MAX));
+            if field.lost_focus() {
+                crate::arcade::name_visitor(typed);
+                self.arcade_ui.visitor_name = None;
+            }
+        });
+        ui.dim(t!("The others see it, and so do your games. It goes when your session ends."));
+    }
+
     fn ask_visible(&mut self, ui: &mut egui::Ui) -> Outcome {
         ui.heading(t!("Play with others on your network"));
         ui.label(t!("Pogue can show you who else is there and what they play, invite them to a game, and send it to those who don't have it."));
@@ -392,6 +500,8 @@ impl Gui {
             if !room {
                 ui.label(t!("There isn't enough room for it."));
             }
+        } else if !here && self.arcade.is_some() {
+            ui.add(egui::Label::new(t!("This computer doesn't have this game.")).wrap());
         } else if let (false, Some(why)) = (here, unsupported) {
             ui.add(egui::Label::new(why).wrap());
         } else if !here {
@@ -406,7 +516,7 @@ impl Gui {
                     self.download(inv);
                 }
             }
-            if let Some(url) = store_page(&i.game).filter(|_| !here) {
+            if let Some(url) = store_page(&i.game).filter(|_| !here && self.arcade.is_none()) {
                 if ui.button(t!("Open its page in Steam's store")).clicked() {
                     util::open_path(std::path::Path::new(&url));
                 }
@@ -456,6 +566,7 @@ impl Gui {
         }
         match &h.files {
             Files::Looking => {}
+            _ if self.arcade.is_some() => {}
             Files::Yes(size, _) => { ui.dim(t!("Those you invite who don't have the game can download it from you ({size}). Your saves stay here.", size = util::human_size(*size))); }
             Files::No(why) => { ui.dim(t!("Only for those who have the game: it can't be sent ({reason}).", reason = why)); }
         }
@@ -510,6 +621,8 @@ impl Gui {
                         ui.spinner();
                         ui.label(t!("Setting the game up…"));
                     });
+                } else if mine.is_none() && self.arcade.is_some() {
+                    ui.label(t!("This computer doesn't have this game."));
                 } else if mine.is_none() {
                     ui.label(t!("The game isn't in your library. An invite from {name} may bring it.", name = host));
                 }
@@ -604,6 +717,9 @@ impl Gui {
                     ui.spinner();
                     ui.label(t!("Looking for other players…"));
                 });
+                if self.arcade.is_some() {
+                    return;
+                }
                 ui.dim(t!("They need Pogue open, or kept running, with \"Visible to other players\" on. One that isn't found, over some VPNs for example, can be named in Settings, Network."));
             }
             return;
@@ -633,7 +749,7 @@ impl Gui {
                         }
                     } else if let Some((room, g)) = &s.card.room {
                         let here = self.hub.mine(g).is_some();
-                        if ui.add_enabled(here, egui::Button::new(t!("Join"))).on_disabled_hover_text(t!("The game isn't in your library. Ask {name} to invite you: the invite may bring it.", name = s.card.name)).clicked() {
+                        if ui.add_enabled(here, egui::Button::new(t!("Join"))).on_disabled_hover_text(if self.arcade.is_some() { t!("This computer doesn't have this game.").to_string() } else { t!("The game isn't in your library. Ask {name} to invite you: the invite may bring it.", name = s.card.name).to_string() }).clicked() {
                             self.hub.join(&p.id, room, g);
                         }
                     }
@@ -641,6 +757,10 @@ impl Gui {
             }));
         }
         if host.is_none() && visiting.is_none() {
+            if self.arcade.is_some() {
+                ui.dim(t!("To invite somebody, close this and press the two people on a game's picture."));
+                return;
+            }
             ui.dim(t!("To invite somebody, open a game's menu and choose \"Play with others nearby…\"."));
         }
     }

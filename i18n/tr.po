@@ -32,7 +32,7 @@ msgstr "(programın kendi simgesi yok)"
 msgid "(the program has no icon of its own: it has Wine's)"
 msgstr "(programın kendi simgesi yok: Wine'ınki kullanılır)"
 
-#: src/ui/mod.rs:2613
+#: src/ui/mod.rs:2616
 msgid "+ Install"
 msgstr "+ Yükle"
 
@@ -40,7 +40,7 @@ msgstr "+ Yükle"
 msgid "+ adds another key a button presses at the same time, such as Ctrl+Alt, or Enter and Alt for menus and play alike."
 msgstr "+, bir düğmenin aynı anda bastığı bir tuş daha ekler; örneğin Ctrl+Alt ya da hem menüler hem oyun için Enter ve Alt."
 
-#: src/ui/arcade.rs:611
+#: src/ui/arcade.rs:736
 msgid "+{n} minute"
 msgid_plural "+{n} minutes"
 msgstr[0] "+{n} dakika"
@@ -179,15 +179,15 @@ msgstr "Bir Windows oyunu, {prefix} Wine prefix'inde: orada çalışır."
 msgid "A Windows game."
 msgstr "Bir Windows oyunu."
 
-#: src/ui/mod.rs:2636
+#: src/ui/mod.rs:2639
 msgid "A Windows game: its installed folder…"
 msgstr "Bir Windows oyunu: yüklü olduğu klasör…"
 
-#: src/ui/mod.rs:2640
+#: src/ui/mod.rs:2643
 msgid "A Windows game: its program (.exe)…"
 msgstr "Bir Windows oyunu: programı (.exe)…"
 
-#: src/ui/mod.rs:2632
+#: src/ui/mod.rs:2635
 msgid "A Windows game: run its installer (.exe, .msi)…"
 msgstr "Bir Windows oyunu: yükleyicisini çalıştır (.exe, .msi)…"
 
@@ -195,7 +195,7 @@ msgstr "Bir Windows oyunu: yükleyicisini çalıştır (.exe, .msi)…"
 msgid "A card in the console's second slot too"
 msgstr "Konsolun ikinci yuvasında da bir kart"
 
-#: src/ui/arcade.rs:564
+#: src/ui/arcade.rs:689
 msgid "A code has at least {n} character."
 msgid_plural "A code has at least {n} characters."
 msgstr[0] "Kod en az {n} karakter olmalıdır."
@@ -205,7 +205,7 @@ msgstr[1] "Kod en az {n} karakter olmalıdır."
 msgid "A computer you trust ({id})."
 msgstr "Güvendiğiniz bir bilgisayar ({id})."
 
-#: src/ui/mod.rs:2649
+#: src/ui/mod.rs:2652
 msgid "A console game: its file, disc image or package…"
 msgstr "Bir konsol oyunu: dosyası, disk kalıbı veya paketi…"
 
@@ -213,7 +213,7 @@ msgstr "Bir konsol oyunu: dosyası, disk kalıbı veya paketi…"
 msgid "A controller that feels how it is moved points and swings the Wii Remote"
 msgstr "Hareketi algılayan bir kontrolcü, nişan almak ve sallamak için Wii Remote'un yerine geçer"
 
-#: src/ui/mod.rs:1468
+#: src/ui/mod.rs:1469
 msgid "A crash report was sent to Pogue's developer."
 msgstr "Pogue'un geliştiricisine bir çökme raporu gönderildi."
 
@@ -229,7 +229,7 @@ msgstr "Kütüphaneniz açılmadan önce birkaç seçim."
 msgid "A file"
 msgstr "Dosya"
 
-#: src/ui/arcade.rs:676
+#: src/ui/arcade.rs:801
 msgid "A game marked with * keeps its saves in one place for everybody, so each visitor finds what the one before left. Tick it only if that doesn't matter."
 msgstr "* işaretli oyunlar kayıtlarını herkes için tek bir yerde tutar; her ziyaretçi bir öncekinin bıraktıklarını bulur. Yalnızca bu sorun değilse işaretleyin."
 
@@ -253,7 +253,7 @@ msgstr "Kenarlarda hafif bir yumuşatma"
 msgid "A lighter CRT look, with soft scanlines"
 msgstr "Yumuşak tarama çizgileriyle daha hafif bir CRT görünümü"
 
-#: src/ui/arcade.rs:756
+#: src/ui/arcade.rs:888
 msgid "A login that shows only Pogue"
 msgstr "Yalnızca Pogue'u gösteren bir oturum"
 
@@ -285,7 +285,7 @@ msgstr "Başlık çubuğu telefonun durum çubuğu olan, telefon boyutunda dikey
 msgid "A simple, quick CRT look for slower graphics chips"
 msgstr "Daha yavaş grafik yongaları için basit, hızlı bir CRT görünümü"
 
-#: src/ui/arcade.rs:604
+#: src/ui/arcade.rs:729
 msgid "A visitor is playing: {n} minute left"
 msgid_plural "A visitor is playing: {n} minutes left"
 msgstr[0] "Bir ziyaretçi oynuyor: {n} dakika kaldı"
@@ -413,7 +413,7 @@ msgstr "Ekle"
 msgid "Add it as a new version, {slot}, ready beside the others: its own prefix, saves, settings and logs"
 msgstr "Yeni bir sürüm olarak ekle ({slot}), diğerlerinin yanında hazır: kendi prefix'i, kayıtları, ayarları ve günlükleriyle"
 
-#: src/ui/arcade.rs:765
+#: src/ui/arcade.rs:897
 msgid "Add it to the login screen…"
 msgstr "Giriş ekranına ekle…"
 
@@ -481,13 +481,13 @@ msgstr "Eklentiler (DLC)"
 msgid "Add-ons (DLC) for version {version}"
 msgstr "{version} sürümü için eklentiler (DLC)"
 
-#: src/ui/mod.rs:2087
+#: src/ui/mod.rs:2088
 msgid "Added {title} to Steam for {n} Steam user: it shows in the library when Steam starts."
 msgid_plural "Added {title} to Steam for {n} Steam users: it shows in the library when Steam starts."
 msgstr[0] "{title}, {n} Steam kullanıcısı için Steam'e eklendi: Steam başladığında kütüphanede görünür."
 msgstr[1] "{title}, {n} Steam kullanıcısı için Steam'e eklendi: Steam başladığında kütüphanede görünür."
 
-#: src/ui/mod.rs:2090
+#: src/ui/mod.rs:2091
 msgid "Added {title} to Steam: it shows in the library when Steam starts."
 msgstr "{title} Steam'e eklendi: Steam başladığında kütüphanede görünür."
 
@@ -495,7 +495,7 @@ msgstr "{title} Steam'e eklendi: Steam başladığında kütüphanede görünür
 msgid "Adding the games in {name}"
 msgstr "Şunun içindeki oyunlar ekleniyor: {name}"
 
-#: src/ui/arcade.rs:766
+#: src/ui/arcade.rs:898
 msgid "Adding the login session"
 msgstr "Giriş ekranına oturum ekleniyor"
 
@@ -524,12 +524,12 @@ msgstr "Ekleniyor: {title} ({i}/{n})"
 msgid "Advanced"
 msgstr "Gelişmiş"
 
-#: src/settings.rs:410
+#: src/settings.rs:421
 #: src/ui/ready.rs:56
 msgid "Adventures and Flash"
 msgstr "Macera ve Flash"
 
-#: src/ui/arcade.rs:730
+#: src/ui/arcade.rs:862
 msgid "After a restart"
 msgstr "Yeniden başlatmadan sonra"
 
@@ -537,7 +537,7 @@ msgstr "Yeniden başlatmadan sonra"
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr "wine-pogue güncellendikten sonra her oyunun prefix'ini bir kerede güncelle"
 
-#: src/settings.rs:404
+#: src/settings.rs:415
 msgid "All"
 msgstr "Tümü"
 
@@ -600,7 +600,7 @@ msgstr "Her zaman gizli"
 msgid "Always trust this computer (no code next time)"
 msgstr "Bu bilgisayara her zaman güven (bir dahaki sefere kod sorulmaz)"
 
-#: src/ui/mod.rs:2645
+#: src/ui/mod.rs:2648
 msgid "An Android game (.apk, .xapk, .apks, .apkm)…"
 msgstr "Bir Android oyunu (.apk, .xapk, .apks, .apkm)…"
 
@@ -616,11 +616,11 @@ msgstr "Android oyunlarının çalışma ortamı için bir güncelleme var."
 msgid "An update for what {console} games run on is available."
 msgstr "{console} oyunlarının çalışma ortamı için bir güncelleme var."
 
-#: src/ui/arcade.rs:206
+#: src/ui/arcade.rs:241
 msgid "An update is being installed. That takes a few minutes, and nobody can play until it is done."
 msgstr "Bir güncelleme yükleniyor. Bu birkaç dakika sürer ve bitene kadar kimse oynayamaz."
 
-#: src/ui/arcade.rs:530
+#: src/ui/arcade.rs:655
 msgid "An update is being installed: try it again in a few minutes."
 msgstr "Bir güncelleme yükleniyor: birkaç dakika sonra yeniden deneyin."
 
@@ -628,7 +628,7 @@ msgstr "Bir güncelleme yükleniyor: birkaç dakika sonra yeniden deneyin."
 msgid "An update is ready"
 msgstr "Bir güncelleme hazır"
 
-#: src/settings.rs:412
+#: src/settings.rs:423
 msgid "Android"
 msgstr "Android"
 
@@ -636,7 +636,7 @@ msgstr "Android"
 msgid "Android game"
 msgstr "Android oyunu"
 
-#: src/ui/mod.rs:1658
+#: src/ui/mod.rs:1659
 #: src/ui/ready.rs:58
 msgid "Android games"
 msgstr "Android oyunları"
@@ -661,7 +661,7 @@ msgstr "Android oyunları için gereken şu öğe bu bilgisayarda yok: {list}. �
 msgid "Android games run on a small Android of their own, made for Pogue. You only ever see the game: Android starts and stops with it. Pogue has to download it once."
 msgstr "Android oyunları, Pogue için yapılmış kendilerine ait küçük bir Android üzerinde çalışır. Siz yalnızca oyunu görürsünüz: Android onunla birlikte başlar ve kapanır. Pogue'un bunu bir kez indirmesi gerekir."
 
-#: src/settings.rs:412
+#: src/settings.rs:423
 msgid "Android games set up in Pogue"
 msgstr "Pogue'da kurulan Android oyunları"
 
@@ -689,7 +689,7 @@ msgstr "Windows aramalarını yanıtlamak"
 msgid "Any program, anywhere: the game takes that program's icon"
 msgstr "Herhangi bir yerdeki herhangi bir program: oyun o programın simgesini alır"
 
-#: src/ui/mod.rs:1670
+#: src/ui/mod.rs:1671
 msgid "App package"
 msgstr "Uygulama paketi"
 
@@ -705,23 +705,23 @@ msgstr "Görünüm"
 msgid "Apply"
 msgstr "Uygula"
 
-#: src/ui/arcade.rs:538
+#: src/ui/arcade.rs:663
 msgid "Arcade mode"
 msgstr "Arcade modu"
 
-#: src/ui/arcade.rs:584
+#: src/ui/arcade.rs:709
 msgid "Arcade mode couldn't be turned on: {error}"
 msgstr "Arcade modu açılamadı: {error}"
 
-#: src/ui/arcade.rs:593
+#: src/ui/arcade.rs:718
 msgid "Arcade mode couldn't start, so this computer stays locked: {error}"
 msgstr "Arcade modu başlatılamadı, bu yüzden bu bilgisayar kilitli kalıyor: {error}"
 
-#: src/ui/arcade.rs:260
+#: src/ui/arcade.rs:295
 msgid "Arcade mode couldn't start. Its owner can open Pogue here and see why in Settings."
 msgstr "Arcade modu başlatılamadı. İşletmeci burada Pogue'u açıp nedenini Ayarlar'da görebilir."
 
-#: src/ui/arcade.rs:181
+#: src/ui/arcade.rs:216
 msgid "Arcade mode is on, and you opened Pogue as its owner."
 msgstr "Arcade modu açık ve Pogue'u işletmeci olarak açtınız."
 
@@ -788,7 +788,7 @@ msgstr "Oyundaki gibi"
 msgid "As the game has it, or always one of the two"
 msgstr "Oyunun kendi seçtiği gibi ya da her zaman ikisinden biri"
 
-#: src/ui/arcade.rs:507
+#: src/ui/arcade.rs:632
 msgid "Ask at the desk to play."
 msgstr "Oynamak için görevliye başvurun."
 
@@ -854,11 +854,11 @@ msgstr "Geri"
 msgid "Back (share)"
 msgstr "Back (Share)"
 
-#: src/ui/arcade.rs:182
+#: src/ui/arcade.rs:217
 msgid "Back to arcade mode"
 msgstr "Arcade moduna dön"
 
-#: src/ui/arcade.rs:413
+#: src/ui/arcade.rs:454
 msgid "Back to the game"
 msgstr "Oyuna dön"
 
@@ -917,7 +917,7 @@ msgstr "C: sürücüsü:"
 msgid "CD image:"
 msgstr "CD kalıbı:"
 
-#: src/ui/mod.rs:1705
+#: src/ui/mod.rs:1706
 msgid "CD images"
 msgstr "CD kalıpları"
 
@@ -949,15 +949,15 @@ msgstr "CRT monitör (kavisli, Lottes)"
 msgid "CRT monitor (flat)"
 msgstr "CRT monitör (düz)"
 
-#: src/ui/nearby.rs:79
+#: src/ui/nearby.rs:82
 msgid "Can't see {names} on the network. Enter that computer's address in Settings, Network."
 msgstr "Ağda görünmeyenler: {names}. O bilgisayarın adresini Ayarlar, Ağ bölümüne yazın."
 
 #: src/ui/android.rs:172
 #: src/ui/android.rs:197
 #: src/ui/android.rs:214
-#: src/ui/arcade.rs:344
-#: src/ui/arcade.rs:656
+#: src/ui/arcade.rs:379
+#: src/ui/arcade.rs:781
 #: src/ui/bundle.rs:128
 #: src/ui/consoles.rs:209
 #: src/ui/consoles.rs:231
@@ -974,10 +974,10 @@ msgstr "Ağda görünmeyenler: {names}. O bilgisayarın adresini Ayarlar, Ağ b�
 #: src/ui/dialogs.rs:629
 #: src/ui/dialogs.rs:718
 #: src/ui/dialogs.rs:760
-#: src/ui/mod.rs:2890
-#: src/ui/nearby.rs:505
-#: src/ui/nearby.rs:575
-#: src/ui/nearby.rs:715
+#: src/ui/mod.rs:2893
+#: src/ui/nearby.rs:616
+#: src/ui/nearby.rs:688
+#: src/ui/nearby.rs:835
 #: src/ui/network.rs:205
 #: src/ui/network.rs:384
 #: src/ui/network.rs:446
@@ -992,14 +992,14 @@ msgstr "Ağda görünmeyenler: {names}. O bilgisayarın adresini Ayarlar, Ağ b�
 msgid "Cancel"
 msgstr "İptal"
 
-#: src/net/lobby.rs:1159
-#: src/net/receive.rs:720
-#: src/net/receive.rs:784
-#: src/net/receive.rs:849
-#: src/net/send.rs:164
-#: src/net/send.rs:199
-#: src/net/send.rs:298
-#: src/net/send.rs:511
+#: src/net/lobby.rs:1246
+#: src/net/receive.rs:721
+#: src/net/receive.rs:785
+#: src/net/receive.rs:850
+#: src/net/send.rs:165
+#: src/net/send.rs:200
+#: src/net/send.rs:299
+#: src/net/send.rs:536
 msgid "Cancelled"
 msgstr "İptal edildi"
 
@@ -1011,11 +1011,11 @@ msgstr "Caps Lock"
 msgid "Capture what is on the screen"
 msgstr "Ekrandakileri yakalamak"
 
-#: src/ui/mod.rs:3464
+#: src/ui/mod.rs:3467
 msgid "Card size (Ctrl+0: the usual size)"
 msgstr "Kart boyutu (Ctrl+0: normal boyut)"
 
-#: src/ui/mod.rs:3476
+#: src/ui/mod.rs:3479
 msgid "Card size, for the grid view"
 msgstr "Kart boyutu, ızgara görünümü için"
 
@@ -1023,7 +1023,7 @@ msgstr "Kart boyutu, ızgara görünümü için"
 msgid "Cards show what UWP apps put on their tiles, as the Start menu would: their news, weather, messages and badges, turning over every few seconds. Off: the app's logo."
 msgstr "Kartlar, UWP uygulamalarının kutucuklarına koyduklarını Başlat menüsündeki gibi gösterir: haberleri, hava durumu, mesajları ve rozetleri, birkaç saniyede bir dönerek. Kapalı: uygulamanın logosu."
 
-#: src/ui/arcade.rs:714
+#: src/ui/arcade.rs:846
 msgid "Change the code"
 msgstr "Kodu değiştir"
 
@@ -1051,7 +1051,7 @@ msgstr "Diğer oyuncularla sohbet etmek"
 msgid "Cheats"
 msgstr "Hileler"
 
-#: src/ui/mod.rs:2822
+#: src/ui/mod.rs:2825
 msgid "Check again"
 msgstr "Yeniden denetle"
 
@@ -1071,27 +1071,27 @@ msgstr "İndirilen dosya denetleniyor"
 msgid "Checking…"
 msgstr "Denetleniyor…"
 
-#: src/ui/mod.rs:1688
+#: src/ui/mod.rs:1689
 msgid "Choose Windows' CD image, its first setup floppy, or a hard disk image with Windows on it"
 msgstr "Windows'un CD kalıbını, ilk kurulum disketini veya üzerinde Windows olan bir sabit disk kalıbını seçin"
 
-#: src/ui/mod.rs:1685
+#: src/ui/mod.rs:1686
 msgid "Choose Windows' setup disks, its CD's folder, or an installed Windows' C: folder"
 msgstr "Windows'un kurulum disketlerini, CD'sinin klasörünü veya yüklü bir Windows'un C: klasörünü seçin"
 
-#: src/ui/arcade.rs:572
+#: src/ui/arcade.rs:697
 msgid "Choose a code. With it you open the whole of Pogue while arcade mode is on. Pogue then also starts by itself when you log in to this computer."
 msgstr "Bir kod seçin. Arcade modu açıkken Pogue'un tamamını bu kodla açarsınız. Pogue ayrıca bu bilgisayarda oturum açtığınızda kendiliğinden başlar."
 
-#: src/ui/mod.rs:1660
+#: src/ui/mod.rs:1661
 msgid "Choose a console game"
 msgstr "Bir konsol oyunu seçin"
 
-#: src/ui/mod.rs:1661
+#: src/ui/mod.rs:1662
 msgid "Choose a console game's folder, or a folder of them"
 msgstr "Bir konsol oyununun klasörünü ya da bu tür klasörleri içeren bir klasörü seçin"
 
-#: src/ui/mod.rs:1662
+#: src/ui/mod.rs:1663
 msgid "Choose a disc image"
 msgstr "Bir disk kalıbı seçin"
 
@@ -1099,11 +1099,11 @@ msgstr "Bir disk kalıbı seçin"
 msgid "Choose a folder and export…"
 msgstr "Bir klasör seç ve dışa aktar…"
 
-#: src/ui/mod.rs:1664
+#: src/ui/mod.rs:1665
 msgid "Choose a folder of framework packages"
 msgstr "Framework paketlerinin bulunduğu bir klasör seçin"
 
-#: src/ui/mod.rs:1657
+#: src/ui/mod.rs:1658
 msgid "Choose a folder with games"
 msgstr "Oyunların bulunduğu bir klasör seçin"
 
@@ -1111,11 +1111,11 @@ msgstr "Oyunların bulunduğu bir klasör seçin"
 msgid "Choose a folder with games…"
 msgstr "Oyunların bulunduğu bir klasör seç…"
 
-#: src/ui/mod.rs:1656
+#: src/ui/mod.rs:1657
 msgid "Choose a framework package or mrt100.dll"
 msgstr "Bir framework paketi veya mrt100.dll seçin"
 
-#: src/ui/mod.rs:1654
+#: src/ui/mod.rs:1655
 msgid "Choose a package file"
 msgstr "Bir paket dosyası seçin"
 
@@ -1136,11 +1136,11 @@ msgstr "Bir program seç…"
 msgid "Choose a skin…"
 msgstr "Bir görünüm seç…"
 
-#: src/ui/mod.rs:1659
+#: src/ui/mod.rs:1660
 msgid "Choose an Android game"
 msgstr "Bir Android oyunu seçin"
 
-#: src/ui/mod.rs:1701
+#: src/ui/mod.rs:1702
 msgid "Choose an MS-DOS 3.1 to 4.01 boot floppy image"
 msgstr "MS-DOS 3.1 ile 4.01 arası bir önyükleme disketi kalıbı seçin"
 
@@ -1170,45 +1170,45 @@ msgstr "Klasörünü seç…"
 msgid "Choose the file…"
 msgstr "Dosyayı seç…"
 
-#: src/ui/mod.rs:1684
+#: src/ui/mod.rs:1685
 msgid "Choose the folder the game is installed in"
 msgstr "Oyunun yüklü olduğu klasörü seçin"
 
-#: src/ui/mod.rs:1663
+#: src/ui/mod.rs:1664
 msgid "Choose the folder with AppxManifest.xml"
 msgstr "AppxManifest.xml dosyasının bulunduğu klasörü seçin"
 
-#: src/ui/mod.rs:1705
+#: src/ui/mod.rs:1706
 msgid "Choose the game's CD image (one per disc)"
 msgstr "Oyunun CD kalıbını seçin (her disk için bir tane)"
 
-#: src/ui/mod.rs:1698
+#: src/ui/mod.rs:1699
 msgid "Choose the game's icon"
 msgstr "Oyunun simgesini seçin"
 
-#: src/ui/mod.rs:1681
+#: src/ui/mod.rs:1682
 msgid "Choose the game's installer"
 msgstr "Oyunun yükleyicisini seçin"
 
-#: src/ui/mod.rs:1683
-#: src/ui/mod.rs:1690
-#: src/ui/mod.rs:1693
+#: src/ui/mod.rs:1684
+#: src/ui/mod.rs:1691
+#: src/ui/mod.rs:1694
 msgid "Choose the game's program"
 msgstr "Oyunun programını seçin"
 
-#: src/ui/mod.rs:1669
+#: src/ui/mod.rs:1670
 msgid "Choose the installed game's folder (with AppxManifest.xml)"
 msgstr "Yüklü oyunun klasörünü seçin (AppxManifest.xml ile)"
 
-#: src/ui/mod.rs:1672
+#: src/ui/mod.rs:1673
 msgid "Choose where the games go"
 msgstr "Oyunların nereye gideceğini seçin"
 
-#: src/ui/mod.rs:1676
+#: src/ui/mod.rs:1677
 msgid "Choose where to put the AppImage"
 msgstr "AppImage'ın nereye konacağını seçin"
 
-#: src/ui/mod.rs:1678
+#: src/ui/mod.rs:1679
 msgid "Choose where to put the standalone copy (a folder named after the game is made in it)"
 msgstr "Bağımsız kopyanın nereye konacağını seçin (içinde oyunun adını taşıyan bir klasör oluşturulur)"
 
@@ -1216,11 +1216,11 @@ msgstr "Bağımsız kopyanın nereye konacağını seçin (içinde oyunun adın�
 msgid "Choose where to save it…"
 msgstr "Nereye kaydedileceğini seç…"
 
-#: src/ui/mod.rs:1668
+#: src/ui/mod.rs:1669
 msgid "Choose your Minecraft skin"
 msgstr "Minecraft görünümünüzü seçin"
 
-#: src/ui/mod.rs:1666
+#: src/ui/mod.rs:1667
 msgid "Choose your profile picture"
 msgstr "Profil resminizi seçin"
 
@@ -1250,7 +1250,7 @@ msgstr "Klasik macera oyunu"
 msgid "Classic adventures"
 msgstr "Klasik macera oyunları"
 
-#: src/settings.rs:410
+#: src/settings.rs:421
 msgid "Classic adventures and Flash games set up in Pogue"
 msgstr "Pogue'da kurulan klasik macera ve Flash oyunları"
 
@@ -1267,8 +1267,8 @@ msgstr "Seçimleri temizle"
 msgid "Click in its window to use the mouse; Ctrl+F10 lets it go."
 msgstr "Fareyi kullanmak için penceresine tıklayın; Ctrl+F10 fareyi bırakır."
 
-#: src/run_mode.rs:259
-#: src/ui/arcade.rs:321
+#: src/run_mode.rs:264
+#: src/ui/arcade.rs:356
 #: src/ui/consoles.rs:465
 #: src/ui/dialogs.rs:289
 #: src/ui/dialogs.rs:485
@@ -1276,21 +1276,22 @@ msgstr "Fareyi kullanmak için penceresine tıklayın; Ctrl+F10 fareyi bırakır
 #: src/ui/history.rs:103
 #: src/ui/history.rs:116
 #: src/ui/history.rs:186
-#: src/ui/nearby.rs:336
-#: src/ui/nearby.rs:524
+#: src/ui/nearby.rs:366
+#: src/ui/nearby.rs:430
+#: src/ui/nearby.rs:637
 msgid "Close"
 msgstr "Kapat"
 
-#: src/run_mode.rs:258
+#: src/run_mode.rs:263
 msgid "Close ({seconds})"
 msgstr "Kapat ({seconds})"
 
-#: src/ui/arcade.rs:184
-#: src/ui/mod.rs:2561
+#: src/ui/arcade.rs:219
+#: src/ui/mod.rs:2564
 msgid "Close Pogue"
 msgstr "Pogue'u kapat"
 
-#: src/ui/arcade.rs:417
+#: src/ui/arcade.rs:458
 msgid "Close the game"
 msgstr "Oyunu kapat"
 
@@ -1301,7 +1302,7 @@ msgstr "Oyunu kapat"
 msgid "Close the game first"
 msgstr "Önce oyunu kapatın"
 
-#: src/ui/nearby.rs:475
+#: src/ui/nearby.rs:586
 msgid "Close the lobby"
 msgstr "Lobiyi kapat"
 
@@ -1309,11 +1310,11 @@ msgstr "Lobiyi kapat"
 msgid "Close the settings"
 msgstr "Ayarları kapat"
 
-#: src/ui/arcade.rs:575
+#: src/ui/arcade.rs:700
 msgid "Close your games first."
 msgstr "Önce oyunlarınızı kapatın."
 
-#: src/ui/arcade.rs:621
+#: src/ui/arcade.rs:746
 msgid "Closes the visitor's game and deletes what they saved."
 msgstr "Ziyaretçinin oyununu kapatır ve kaydettiklerini siler."
 
@@ -1321,7 +1322,7 @@ msgstr "Ziyaretçinin oyununu kapatır ve kaydettiklerini siler."
 msgid "Closing a game"
 msgstr "Bir oyunu kapatmak"
 
-#: src/ui/nearby.rs:733
+#: src/ui/nearby.rs:853
 msgid "Closing the window leaves Pogue there for invites, with an icon beside the clock where the desktop has a place for one."
 msgstr "Pencereyi kapattığınızda Pogue davetler için çalışmaya devam eder; masaüstünüzde yeri varsa saatin yanında bir simgesi görünür."
 
@@ -1341,13 +1342,13 @@ msgstr "Bulunamayan bilgisayarlar"
 msgid "Connect to and accept connections from your home or work network"
 msgstr "Ev veya iş ağınıza bağlanmak ve oradan bağlantı kabul etmek"
 
-#: src/net/lobby.rs:1155
-#: src/net/send.rs:444
+#: src/net/lobby.rs:1242
+#: src/net/send.rs:468
 msgid "Connecting to {name}"
 msgstr "{name} bilgisayarına bağlanılıyor"
 
-#: src/net/lobby.rs:1180
-#: src/net/send.rs:505
+#: src/net/lobby.rs:1267
+#: src/net/send.rs:530
 msgid "Connecting to {name} again"
 msgstr "{name} bilgisayarına yeniden bağlanılıyor"
 
@@ -1355,7 +1356,7 @@ msgstr "{name} bilgisayarına yeniden bağlanılıyor"
 msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
 msgstr "Konsol oyunları, ağınızdaki ve çoğu VPN'deki diğer bilgisayarları kendiliğinden bulur. Biri bulunamazsa adresini veya adını buraya yazın."
 
-#: src/ui/mod.rs:2653
+#: src/ui/mod.rs:2656
 msgid "Console games: a folder with one or more…"
 msgstr "Konsol oyunları: içinde bir veya daha fazlası bulunan bir klasör…"
 
@@ -1416,7 +1417,7 @@ msgstr "Oyunu, Wine'ı ve gereken her şeyi kendilerine ait bir klasöre kopyala
 msgid "Copies the game, Wine and everything they need into one AppImage file, to play without Pogue or move to another computer. Its saves and options are kept in a folder beside it, made when it first runs."
 msgstr "Oyunu, Wine'ı ve gereken her şeyi tek bir AppImage dosyasına kopyalar; Pogue olmadan oynamak ya da başka bir bilgisayara taşımak için. Kayıtları ve seçenekleri, yanındaki ilk çalıştırmada oluşturulan bir klasörde tutulur."
 
-#: src/ui/mod.rs:2819
+#: src/ui/mod.rs:2822
 msgid "Copy"
 msgstr "Kopyala"
 
@@ -1452,8 +1453,8 @@ msgstr "Diski kopyalanıyor"
 msgid "Copying the package to {folder}"
 msgstr "Paket kopyalanıyor: {folder}"
 
-#: src/ui/mod.rs:2019
-#: src/ui/mod.rs:2028
+#: src/ui/mod.rs:2020
+#: src/ui/mod.rs:2029
 msgid "Couldn't add the launcher: {e}"
 msgstr "Kısayol eklenemedi: {e}"
 
@@ -1578,7 +1579,7 @@ msgstr "Oyunun yüklediklerini de sil ({size})"
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Pogue'un kopyasını siler. Sizin dosyanız kalır."
 
-#: src/ui/mod.rs:2219
+#: src/ui/mod.rs:2220
 msgid "Deleting the game's prefix {folder}"
 msgstr "Oyunun prefix'i siliniyor: {folder}"
 
@@ -1590,11 +1591,11 @@ msgstr "Prefix siliniyor: {title}"
 msgid "Deleting {folder}"
 msgstr "Siliniyor: {folder}"
 
-#: src/ui/mod.rs:1687
+#: src/ui/mod.rs:1688
 msgid "Disc and disk images"
 msgstr "Disk ve disket kalıpları"
 
-#: src/ui/mod.rs:1662
+#: src/ui/mod.rs:1663
 msgid "Disc images"
 msgstr "Disk kalıpları"
 
@@ -1602,14 +1603,14 @@ msgstr "Disk kalıpları"
 msgid "Disk image:"
 msgstr "Disk kalıbı:"
 
-#: src/ui/mod.rs:2879
+#: src/ui/mod.rs:2882
 #: src/ui/ready.rs:364
 msgid "Dismiss"
 msgstr "Kapat"
 
 #: src/tray.rs:135
-#: src/ui/nearby.rs:332
-#: src/ui/nearby.rs:731
+#: src/ui/nearby.rs:362
+#: src/ui/nearby.rs:851
 msgid "Do not disturb"
 msgstr "Rahatsız etmeyin"
 
@@ -1617,7 +1618,7 @@ msgstr "Rahatsız etmeyin"
 msgid "Do you trust this game?"
 msgstr "Bu oyuna güveniyor musunuz?"
 
-#: src/ui/nearby.rs:72
+#: src/ui/nearby.rs:75
 msgid "Doesn't have the game yet"
 msgstr "Oyun henüz yok"
 
@@ -1643,7 +1644,7 @@ msgstr "Aşağı"
 msgid "Download and install"
 msgstr "İndir ve yükle"
 
-#: src/ui/nearby.rs:404
+#: src/ui/nearby.rs:514
 msgid "Download and join"
 msgstr "İndir ve katıl"
 
@@ -1661,7 +1662,7 @@ msgid "Downloading"
 msgstr "İndiriliyor"
 
 #: src/android.rs:212
-#: src/consoles.rs:501
+#: src/consoles.rs:502
 msgid "Downloading ({size})"
 msgstr "İndiriliyor ({size})"
 
@@ -1682,13 +1683,13 @@ msgstr "Framework paketleri ve UWP uygulamalarının kullandığı .NET çalış
 msgid "Downloading the framework packages it needs"
 msgstr "Gereken framework paketleri indiriliyor"
 
-#: src/ui/nearby.rs:450
-#: src/ui/nearby.rs:504
-#: src/ui/nearby.rs:574
+#: src/ui/nearby.rs:560
+#: src/ui/nearby.rs:615
+#: src/ui/nearby.rs:687
 msgid "Downloading the game: {percent}%"
 msgstr "Oyun indiriliyor: %{percent}"
 
-#: src/consoles.rs:501
+#: src/consoles.rs:502
 msgid "Downloading the {console}'s own software from Sony ({size})"
 msgstr "{console} sistem yazılımı Sony'den indiriliyor ({size})"
 
@@ -1713,7 +1714,7 @@ msgstr "Konsolun satırları birer atlayarak çizdiği yerde görüntünün tama
 msgid "Dreamcast game"
 msgstr "Dreamcast oyunu"
 
-#: src/ui/mod.rs:2453
+#: src/ui/mod.rs:2456
 msgid "Drop a package, a Windows, DOS, Linux, Android or console game or installer, a folder or a disc image to add it"
 msgstr "Eklemek için bir paket, bir Windows, DOS, Linux, Android veya konsol oyunu ya da yükleyicisi, bir klasör veya bir disk kalıbı bırakın"
 
@@ -1745,11 +1746,11 @@ msgstr "Boş: adınız"
 msgid "End"
 msgstr "End"
 
-#: src/ui/arcade.rs:621
+#: src/ui/arcade.rs:746
 msgid "End the session"
 msgstr "Oturumu bitir"
 
-#: src/ui/arcade.rs:722
+#: src/ui/arcade.rs:854
 msgid "End the session first."
 msgstr "Önce oturumu bitirin."
 
@@ -1782,15 +1783,15 @@ msgstr "Eşit noktalar: konsolun her noktası aynı büyüklükte olur. Doldur: 
 msgid "Every five minutes and when it is closed, if the game can be saved then, apart from your own saves"
 msgstr "Beş dakikada bir ve kapatılırken, oyun o anda kaydedilebiliyorsa; sizin kayıtlarınızdan ayrı tutulur"
 
-#: src/settings.rs:404
+#: src/settings.rs:415
 msgid "Every game in the library"
 msgstr "Kütüphanedeki tüm oyunlar"
 
-#: src/ui/mod.rs:1521
+#: src/ui/mod.rs:1522
 msgid "Every version is ready to play"
 msgstr "Tüm sürümler oynamaya hazır"
 
-#: src/ui/nearby.rs:591
+#: src/ui/nearby.rs:704
 msgid "Everybody has the game, and you all see each other."
 msgstr "Oyun herkeste var ve hepiniz birbirinizi görüyorsunuz."
 
@@ -1861,8 +1862,8 @@ msgstr ".appx olarak dışa aktar: {title}"
 msgid "Exported to {file}: run it to play. Its saves and options (game.conf) are kept in {data}, made when it first runs."
 msgstr "{file} konumuna dışa aktarıldı: oynamak için çalıştırın. Kayıtlar ve seçenekler (game.conf) ilk çalıştırmada oluşturulan {data} klasöründe tutulur."
 
-#: src/ui/mod.rs:2055
-#: src/ui/mod.rs:2066
+#: src/ui/mod.rs:2056
+#: src/ui/mod.rs:2067
 msgid "Exported to {folder}"
 msgstr "Dışa aktarıldı: {folder}"
 
@@ -1870,12 +1871,12 @@ msgstr "Dışa aktarıldı: {folder}"
 msgid "Exported to {folder}: start it with start.sh, options are in game.conf."
 msgstr "Dışa aktarıldı: {folder}. start.sh ile başlatın; seçenekler game.conf dosyasında."
 
-#: src/ui/mod.rs:2052
-#: src/ui/mod.rs:2063
+#: src/ui/mod.rs:2053
+#: src/ui/mod.rs:2064
 msgid "Exporting {title}"
 msgstr "Dışa aktarılıyor: {title}"
 
-#: src/settings.rs:413
+#: src/settings.rs:424
 msgid "External"
 msgstr "Harici"
 
@@ -1969,7 +1970,7 @@ msgstr "Düzeltmeler"
 msgid "Flash game"
 msgstr "Flash oyunu"
 
-#: src/ui/mod.rs:1700
+#: src/ui/mod.rs:1701
 msgid "Floppy images"
 msgstr "Disket kalıpları"
 
@@ -1997,7 +1998,7 @@ msgstr "Hata vermeden ters giden bir oyun için: durdu, dondu, hiçbir şey gös
 msgid "For a regular Windows game: its .exe"
 msgstr "Normal bir Windows oyunu için: .exe dosyası"
 
-#: src/ui/arcade.rs:539
+#: src/ui/arcade.rs:664
 msgid "For an internet café or a club, where many people play at this computer. It is locked until you give a visitor time, and locks again when the time is over. A visitor sees the games and nothing else of Pogue, and what they save goes when their session ends. Your own saves are never touched."
 msgstr "Bu bilgisayarda birçok kişinin oynadığı internet kafeler ve kulüpler için. Siz bir ziyaretçiye süre verene kadar bilgisayar kilitlidir, süre dolunca yeniden kilitlenir. Ziyaretçi yalnızca oyunları görür, Pogue'un geri kalanını görmez; kaydettikleri de oturumu bitince silinir. Sizin kayıtlarınıza hiçbir zaman dokunulmaz."
 
@@ -2017,7 +2018,7 @@ msgstr "1992 ve sonrası oyunlar ile çoğu DOS/4GW oyunu için"
 msgid "For games with voices"
 msgstr "Seslendirmesi olan oyunlar için"
 
-#: src/ui/nearby.rs:346
+#: src/ui/nearby.rs:454
 msgid "For that, others see you too: your gamertag, your picture and the game you're playing. Nothing else, and only Pogues on your own network and VPNs."
 msgstr "Bunun için başkaları da sizi görür: oyuncu etiketinizi, resminizi ve oynadığınız oyunu. Başka hiçbir şey görünmez; bunları da yalnızca kendi ağınızdaki ve VPN'lerinizdeki Pogue'lar görür."
 
@@ -2025,11 +2026,11 @@ msgstr "Bunun için başkaları da sizi görür: oyuncu etiketinizi, resminizi v
 msgid "For the games of the PlayStation and most other consoles, from their next start. The one that saves power makes a laptop last longer and is slower."
 msgstr "PlayStation ve diğer konsolların çoğunun oyunları için, bir sonraki başlatılışlarından itibaren. Güç tasarruflu olan, dizüstü bilgisayarın pilini daha uzun süre dayandırır ama daha yavaştır."
 
-#: src/ui/arcade.rs:306
+#: src/ui/arcade.rs:341
 msgid "For the owner…"
 msgstr "İşletmeci için…"
 
-#: src/ui/arcade.rs:668
+#: src/ui/arcade.rs:793
 msgid "Forget"
 msgstr "Unut"
 
@@ -2041,7 +2042,7 @@ msgstr "Yükleyicinin prefix'inde bulunanlar:"
 msgid "Found when Pogue starts while there is none: by your desktop's location service, or else by beaconDB from the Wi-Fi networks around (or your internet address, which is less precise). Place names and the search come from OpenStreetMap. Used from each game's next start."
 msgstr "Pogue, konum yokken başladığında bulunur: masaüstünüzün konum hizmetiyle, o olmazsa çevredeki Wi-Fi ağlarından (veya daha az kesin olan internet adresinizden) beaconDB ile. Yer adları ve arama OpenStreetMap'ten gelir. Her oyunun bir sonraki başlatılışından itibaren kullanılır."
 
-#: src/ui/nearby.rs:791
+#: src/ui/nearby.rs:911
 msgid "Found while Pogue was open:"
 msgstr "Pogue açıkken bulunanlar:"
 
@@ -2053,11 +2054,11 @@ msgstr "Kare hızı sınırı"
 msgid "Frame rate patches"
 msgstr "Kare hızı yamaları"
 
-#: src/ui/mod.rs:1655
+#: src/ui/mod.rs:1656
 msgid "Framework packages and DLLs"
 msgstr "Framework paketleri ve DLL'ler"
 
-#: src/ui/arcade.rs:603
+#: src/ui/arcade.rs:728
 msgid "Free, and locked"
 msgstr "Boş ve kilitli"
 
@@ -2069,15 +2070,15 @@ msgstr "Kaynak"
 msgid "From Pogue's list of games (the Microsoft Store didn't list them)."
 msgstr "Pogue'un oyun listesinden (Microsoft Store bunları listelemedi)."
 
-#: src/ui/mod.rs:2627
+#: src/ui/mod.rs:2630
 msgid "From a disc image (.iso, .cue/.bin, .mdf, .nrg…)…"
 msgstr "Bir disk kalıbından (.iso, .cue/.bin, .mdf, .nrg…)…"
 
-#: src/ui/mod.rs:2614
+#: src/ui/mod.rs:2617
 msgid "From a package file (.appx, .msix, bundles)…"
 msgstr "Bir paket dosyasından (.appx, .msix, paket demetleri)…"
 
-#: src/ui/mod.rs:2623
+#: src/ui/mod.rs:2626
 msgid "From a package folder…"
 msgstr "Bir paket klasöründen…"
 
@@ -2097,7 +2098,7 @@ msgstr "Tam"
 msgid "Full screen"
 msgstr "Tam ekran"
 
-#: src/ui/mod.rs:3511
+#: src/ui/mod.rs:3514
 msgid "Fullscreen (F11)"
 msgstr "Tam ekran (F11)"
 
@@ -2169,19 +2170,19 @@ msgstr "Bu bitene kadar oyunlar başlatılamaz."
 msgid "Games fill the whole screen, without a title bar. Move the pointer to the very top of the screen and the title bar slides down: close the game there, or make it a window or minimise it."
 msgstr "Oyunlar başlık çubuğu olmadan tüm ekranı kaplar. İşaretçiyi ekranın en üstüne götürün, başlık çubuğu aşağı kayar: oyunu oradan kapatın, pencereye alın veya simge durumuna küçültün."
 
-#: src/settings.rs:408
+#: src/settings.rs:419
 msgid "Games for Nintendo's consoles, set up in Pogue"
 msgstr "Pogue'da kurulan, Nintendo konsollarına ait oyunlar"
 
-#: src/settings.rs:409
+#: src/settings.rs:420
 msgid "Games for Sega's consoles, set up in Pogue"
 msgstr "Pogue'da kurulan, Sega konsollarına ait oyunlar"
 
-#: src/settings.rs:407
+#: src/settings.rs:418
 msgid "Games for every PlayStation, set up in Pogue"
 msgstr "Pogue'da kurulan, tüm PlayStation konsollarına ait oyunlar"
 
-#: src/ui/arcade.rs:675
+#: src/ui/arcade.rs:800
 msgid "Games for visitors"
 msgstr "Ziyaretçilere açık oyunlar"
 
@@ -2231,8 +2232,8 @@ msgid "Games will see {name}."
 msgstr "Oyunlar {name} adını görecek."
 
 #: src/bundle.rs:475
-#: src/net/send.rs:447
-#: src/net/send.rs:475
+#: src/net/send.rs:471
+#: src/net/send.rs:499
 msgid "Gathering the games' files"
 msgstr "Oyunların dosyaları toplanıyor"
 
@@ -2294,7 +2295,7 @@ msgstr "Gri"
 msgid "Green"
 msgstr "Yeşil"
 
-#: src/ui/mod.rs:2685
+#: src/ui/mod.rs:2688
 msgid "Grid"
 msgstr "Izgara"
 
@@ -2302,7 +2303,7 @@ msgstr "Izgara"
 msgid "Handheld"
 msgstr "El konsolu"
 
-#: src/ui/nearby.rs:623
+#: src/ui/nearby.rs:739
 msgid "Has a lobby for {title}"
 msgstr "Lobi açtı: {title}"
 
@@ -2310,7 +2311,7 @@ msgstr "Lobi açtı: {title}"
 msgid "Have more memory and processor time when in front (game mode)"
 msgstr "Öndeyken daha fazla bellek ve işlemci zamanı almak (oyun modu)"
 
-#: src/ui/arcade.rs:730
+#: src/ui/arcade.rs:862
 msgid "Heading"
 msgstr "Başlık"
 
@@ -2331,7 +2332,7 @@ msgstr "Kütüphaneden gizle"
 msgid "Hide it here instead"
 msgstr "Onun yerine burada gizle"
 
-#: src/ui/mod.rs:3538
+#: src/ui/mod.rs:3541
 msgid "Hide the sidebar (Ctrl+B)"
 msgstr "Kenar çubuğunu gizle (Ctrl+B)"
 
@@ -2360,7 +2361,7 @@ msgstr "Klavye ve fare girdisini diğer uygulamalardan alıkoymak"
 msgid "Home"
 msgstr "Home"
 
-#: src/ui/nearby.rs:556
+#: src/ui/nearby.rs:669
 msgid "Host"
 msgstr "Kurucu"
 
@@ -2394,7 +2395,7 @@ msgstr "Öykünülen PC'nin ne kadar hızlı çalıştığı. Fazla hızlı olur
 msgid "How large the game is in its window"
 msgstr "Oyunun penceresinde ne kadar büyük olduğu"
 
-#: src/ui/nearby.rs:566
+#: src/ui/nearby.rs:679
 msgid "How long a message to the host and back takes. Under 30 is good."
 msgstr "Bir iletinin kurucuya gidip dönmesi için geçen süre. 30'un altı iyidir."
 
@@ -2452,7 +2453,7 @@ msgstr "Görüntünün nasıl büyütüldüğü. Tarama çizgileri eski bir tele
 msgid "How the picture is made larger. Scanlines look like an old television."
 msgstr "Görüntünün nasıl büyütüldüğü. Tarama çizgileri eski bir televizyon gibi görünür."
 
-#: src/ui/nearby.rs:517
+#: src/ui/nearby.rs:630
 msgid "I'm ready"
 msgstr "Hazırım"
 
@@ -2500,7 +2501,7 @@ msgstr "Kendi klasöründe"
 msgid "In a window"
 msgstr "Pencerede"
 
-#: src/ui/arcade.rs:710
+#: src/ui/arcade.rs:842
 msgid "In arcade mode this computer never looks for updates by itself. The control app downloads them once for every computer and installs them when nobody plays. You can still look for them here yourself, under Updates in Settings."
 msgstr "Arcade modunda bu bilgisayar kendiliğinden hiç güncelleme aramaz. Kontrol uygulaması güncellemeleri bütün bilgisayarlar için bir kez indirir ve kimse oynamıyorken yükler. İsterseniz burada kendiniz de arayabilirsiniz: Ayarlar'da, Güncellemeler bölümünde."
 
@@ -2604,7 +2605,7 @@ msgstr "Bu oyunun güncellemesini yeniden yükleyin: yalnızca 1. oyuncuda var v
 msgid "Install wine-pogue updates automatically"
 msgstr "wine-pogue güncellemelerini otomatik olarak yükle"
 
-#: src/ui/mod.rs:2817
+#: src/ui/mod.rs:2820
 msgid "Install with:"
 msgstr "Şununla yükle:"
 
@@ -2628,7 +2629,7 @@ msgstr "Yükleyici çalışıyor: kendi penceresinde tamamlayın ({file})"
 msgid "Installer running: finish it in its own window ({program})"
 msgstr "Yükleyici çalışıyor: kendi penceresinde tamamlayın ({program})"
 
-#: src/consoles.rs:505
+#: src/consoles.rs:506
 #: src/ps3.rs:170
 msgid "Installing the {console}'s own software"
 msgstr "{console} sistem yazılımı yükleniyor"
@@ -2663,25 +2664,25 @@ msgstr "Diskinden yükleniyor: {title}"
 msgid "Installing {title} {version}"
 msgstr "Yükleniyor: {title} {version}"
 
-#: src/ui/nearby.rs:631
+#: src/ui/nearby.rs:747
 msgid "Invite"
 msgstr "Davet et"
 
-#: src/ui/nearby.rs:443
-#: src/ui/nearby.rs:631
+#: src/ui/nearby.rs:553
+#: src/ui/nearby.rs:747
 msgid "Invited"
 msgstr "Davet edildi"
 
-#: src/ui/nearby.rs:332
-#: src/ui/nearby.rs:731
+#: src/ui/nearby.rs:362
+#: src/ui/nearby.rs:851
 msgid "Invites wait here without a notice."
 msgstr "Davetler bildirim gösterilmeden burada bekler."
 
-#: src/ui/nearby.rs:442
+#: src/ui/nearby.rs:552
 msgid "Inviting…"
 msgstr "Davet ediliyor…"
 
-#: src/ui/nearby.rs:624
+#: src/ui/nearby.rs:740
 msgid "Isn't playing at the moment"
 msgstr "Şu anda oynamıyor"
 
@@ -2697,7 +2698,7 @@ msgstr "Konsolda yüklü; yalnızca disk veya dosya hâlindeki oyunlar gönderil
 msgid "It logs on as Administrator by itself at each start, without Ctrl+Alt+Del (when Administrator has no password)"
 msgstr "Her başlangıçta Ctrl+Alt+Del olmadan kendiliğinden Administrator olarak oturum açar (Administrator'ın parolası yoksa)"
 
-#: src/run_mode.rs:157
+#: src/run_mode.rs:160
 msgid "It may have been removed. Open Pogue to install it again."
 msgstr "Kaldırılmış olabilir. Yeniden yüklemek için Pogue'u açın."
 
@@ -2705,7 +2706,7 @@ msgstr "Kaldırılmış olabilir. Yeniden yüklemek için Pogue'u açın."
 msgid "It may have been uninstalled. Open Pogue to see what is."
 msgstr "Kaldırılmış olabilir. Neler olduğunu görmek için Pogue'u açın."
 
-#: src/ui/arcade.rs:760
+#: src/ui/arcade.rs:892
 msgid "It needs KWin or Mutter, and neither is on this computer. KDE Plasma brings KWin; on GNOME, install the package called mutter."
 msgstr "Bunun için KWin veya Mutter gerekir ve bu bilgisayarda ikisi de yok. KWin, KDE Plasma ile gelir; GNOME'da mutter adlı paketi yükleyin."
 
@@ -2717,7 +2718,7 @@ msgstr "Gerçek modda başlar. 386 modu için MS-DOS 3.1 ile 4.01 arası gerekir
 msgid "It starts on MS-DOS {version} ({file}). What Windows changes on its hard disk is copied back into the C: folder when it ends."
 msgstr "MS-DOS {version} üzerinde başlar ({file}). Windows'un sabit diskinde değiştirdikleri, kapandığında C: klasörüne geri kopyalanır."
 
-#: src/ui/nearby.rs:473
+#: src/ui/nearby.rs:584
 msgid "It starts only for those who are ready."
 msgstr "Yalnızca hazır olanlar için başlar."
 
@@ -2725,11 +2726,11 @@ msgstr "Yalnızca hazır olanlar için başlar."
 msgid "It uses no framework packages (VCLibs, .NET Native, WinUI) that wine-pogue has."
 msgstr "wine-pogue'da bulunan hiçbir framework paketini (VCLibs, .NET Native, WinUI) kullanmıyor."
 
-#: src/ui/arcade.rs:763
+#: src/ui/arcade.rs:895
 msgid "It uses {program}."
 msgstr "Bunun için {program} kullanılır."
 
-#: src/ui/arcade.rs:505
+#: src/ui/arcade.rs:630
 msgid "It was locked from the desk."
 msgstr "Görevli tarafından kilitlendi."
 
@@ -2779,7 +2780,7 @@ msgstr "Steam kısayolu da kaldırılır (Steam kapalı olmalıdır)."
 msgid "Its boot menu doesn't wait 30 seconds at each start (BOOT.INI)"
 msgstr "Önyükleme menüsü her başlangıçta 30 saniye beklemez (BOOT.INI)"
 
-#: src/ui/mod.rs:1463
+#: src/ui/mod.rs:1464
 msgid "Its crash report goes to Pogue Manager."
 msgstr "Çökme raporu Pogue Manager'a gider."
 
@@ -2808,7 +2809,7 @@ msgstr "Dosyaları olduğu yerde kalır."
 msgid "Its folder is away"
 msgstr "Klasörüne ulaşılamıyor"
 
-#: src/ui/nearby.rs:699
+#: src/ui/nearby.rs:819
 msgid "Its icon beside the clock opens it again and has Quit in its menu."
 msgstr "Saatin yanındaki simgesi onu yeniden açar; simgenin menüsünde \"Çık\" da vardır."
 
@@ -2830,8 +2831,8 @@ msgid_plural "Its {n} setup disks: their files are copied into one folder on a n
 msgstr[0] "Kurulum disketi: dosyaları yeni bir C: sürücüsünde tek bir klasöre kopyalanır ve başlattığınızda Kurulum programı disket değiştirmeden oradan DOSBox-X'te çalışır."
 msgstr[1] "{n} kurulum disketi: dosyaları yeni bir C: sürücüsünde tek bir klasöre kopyalanır ve başlattığınızda Kurulum programı disket değiştirmeden oradan DOSBox-X'te çalışır."
 
-#: src/ui/nearby.rs:401
-#: src/ui/nearby.rs:636
+#: src/ui/nearby.rs:511
+#: src/ui/nearby.rs:752
 msgid "Join"
 msgstr "Katıl"
 
@@ -2851,7 +2852,7 @@ msgstr "Partilere katılmak"
 msgid "Join the computer hosting the game, by its address"
 msgstr "Oyunu kuran bilgisayara adresiyle katılın"
 
-#: src/ui/nearby.rs:489
+#: src/ui/nearby.rs:600
 msgid "Joining…"
 msgstr "Katılınıyor…"
 
@@ -2871,7 +2872,7 @@ msgstr "Mod yapılabilen bir klasör tutmak"
 msgid "Keep another version of this game ready beside this one"
 msgstr "Bu oyunun başka bir sürümünü bunun yanında hazır tut"
 
-#: src/ui/nearby.rs:705
+#: src/ui/nearby.rs:825
 msgid "Keep it running"
 msgstr "Çalışmaya devam etsin"
 
@@ -2891,7 +2892,7 @@ msgstr "Arka planda ses çalmaya devam etmek"
 msgid "Keep running in the background without limits"
 msgstr "Arka planda sınırsız çalışmaya devam etmek"
 
-#: src/ui/nearby.rs:732
+#: src/ui/nearby.rs:852
 msgid "Keep running when closed"
 msgstr "Kapatılınca çalışmaya devam et"
 
@@ -2997,18 +2998,18 @@ msgstr "L ve R"
 msgid "Language"
 msgstr "Dil"
 
-#: src/ui/mod.rs:3469
+#: src/ui/mod.rs:3472
 msgid "Larger cards (Ctrl and +, Ctrl and the mouse wheel, or a controller's right shoulder button)"
 msgstr "Daha büyük kartlar (Ctrl ve +, Ctrl ve fare tekerleği ya da kontrolcünün sağ omuz düğmesi)"
 
-#: src/ui/mod.rs:2693
 #: src/ui/mod.rs:2696
+#: src/ui/mod.rs:2699
 #: src/ui/sidebar.rs:294
 #: src/ui/sidebar.rs:310
 msgid "Last opened"
 msgstr "Son açılan"
 
-#: src/ui/nearby.rs:803
+#: src/ui/nearby.rs:923
 msgid "Later"
 msgstr "Daha sonra"
 
@@ -3017,11 +3018,11 @@ msgstr "Daha sonra"
 msgid "Launchers"
 msgstr "Kısayollar"
 
-#: src/ui/mod.rs:3511
+#: src/ui/mod.rs:3514
 msgid "Leave fullscreen (F11)"
 msgstr "Tam ekrandan çık (F11)"
 
-#: src/ui/arcade.rs:729
+#: src/ui/arcade.rs:861
 msgid "Leave one empty for Pogue's own text. You can also change them in Pogue Manager."
 msgstr "Pogue'un kendi metni için boş bırakın. Metinleri Pogue Manager'da da değiştirebilirsiniz."
 
@@ -3029,7 +3030,7 @@ msgstr "Pogue'un kendi metni için boş bırakın. Metinleri Pogue Manager'da da
 msgid "Leave pictures out"
 msgstr "Kare atlama"
 
-#: src/ui/nearby.rs:524
+#: src/ui/nearby.rs:637
 msgid "Leave the lobby"
 msgstr "Lobiden ayrıl"
 
@@ -3111,11 +3112,11 @@ msgstr "Linux oyunu"
 msgid "Linux games"
 msgstr "Linux oyunları"
 
-#: src/settings.rs:411
+#: src/settings.rs:422
 msgid "Linux games set up in Pogue"
 msgstr "Pogue'da kurulan Linux oyunları"
 
-#: src/ui/mod.rs:2684
+#: src/ui/mod.rs:2687
 msgid "List"
 msgstr "Liste"
 
@@ -3131,17 +3132,17 @@ msgstr "DLL'leri önce kendi klasörlerinden yüklemek"
 msgid "Location"
 msgstr "Konum"
 
-#: src/ui/arcade.rs:615
+#: src/ui/arcade.rs:740
 msgid "Lock"
 msgstr "Kilitle"
 
-#: src/ui/arcade.rs:606
+#: src/ui/arcade.rs:731
 msgid "Locked, with {n} minute left"
 msgid_plural "Locked, with {n} minutes left"
 msgstr[0] "Kilitli, {n} dakika kaldı"
 msgstr[1] "Kilitli, {n} dakika kaldı"
 
-#: src/ui/arcade.rs:605
+#: src/ui/arcade.rs:730
 msgid "Locked: the visitor's time is over"
 msgstr "Kilitli: ziyaretçinin süresi doldu"
 
@@ -3149,7 +3150,7 @@ msgstr "Kilitli: ziyaretçinin süresi doldu"
 msgid "Look for UWP games already on this PC"
 msgstr "Bu bilgisayarda zaten bulunan UWP oyunlarını ara"
 
-#: src/ui/mod.rs:2669
+#: src/ui/mod.rs:2672
 msgid "Look for games already on this PC"
 msgstr "Bu bilgisayarda zaten bulunan oyunları ara"
 
@@ -3165,7 +3166,7 @@ msgstr "Şimdi yeniden oyun ara"
 msgid "Looking at what is on the disc"
 msgstr "Diskte ne olduğuna bakılıyor"
 
-#: src/consoles.rs:840
+#: src/consoles.rs:841
 msgid "Looking at {name}"
 msgstr "Bakılıyor: {name}"
 
@@ -3185,7 +3186,7 @@ msgstr "PlayStation 2 BIOS'u aranıyor"
 msgid "Looking for controllers…"
 msgstr "Kontrolcüler aranıyor…"
 
-#: src/ui/mod.rs:2256
+#: src/ui/mod.rs:2257
 msgid "Looking for games on this PC"
 msgstr "Bu bilgisayardaki oyunlar aranıyor"
 
@@ -3193,7 +3194,7 @@ msgstr "Bu bilgisayardaki oyunlar aranıyor"
 msgid "Looking for other Pogues on this network…"
 msgstr "Bu ağdaki diğer Pogue'lar aranıyor…"
 
-#: src/ui/nearby.rs:605
+#: src/ui/nearby.rs:718
 msgid "Looking for other players…"
 msgstr "Diğer oyuncular aranıyor…"
 
@@ -3203,8 +3204,8 @@ msgid "Looking for what it installed"
 msgstr "Neyi yüklediğine bakılıyor"
 
 #: src/android.rs:185
-#: src/consoles.rs:461
-#: src/consoles.rs:472
+#: src/consoles.rs:462
+#: src/consoles.rs:473
 msgid "Looking for what to download"
 msgstr "Nelerin indirileceğine bakılıyor"
 
@@ -3212,7 +3213,7 @@ msgstr "Nelerin indirileceğine bakılıyor"
 msgid "Looking in your Downloads folder…"
 msgstr "İndirilenler klasörünüze bakılıyor…"
 
-#: src/ui/mod.rs:2257
+#: src/ui/mod.rs:2258
 msgid "Looking in ~/Games and Lutris's prefixes"
 msgstr "~/Games ve Lutris'in prefix'lerine bakılıyor"
 
@@ -3302,7 +3303,7 @@ msgstr "MangoHud katmanı"
 msgid "Master System game"
 msgstr "Master System oyunu"
 
-#: src/ui/mod.rs:3489
+#: src/ui/mod.rs:3492
 msgid "Maximise"
 msgstr "Ekranı kapla"
 
@@ -3334,7 +3335,7 @@ msgstr "Orta fare düğmesi"
 msgid "Minecraft skin"
 msgstr "Minecraft görünümü"
 
-#: src/ui/mod.rs:3363
+#: src/ui/mod.rs:3366
 msgid "Minimise"
 msgstr "Simge durumuna küçült"
 
@@ -3342,7 +3343,7 @@ msgstr "Simge durumuna küçült"
 msgid "Minimise while a game runs"
 msgstr "Oyun çalışırken küçült"
 
-#: src/ui/mod.rs:2993
+#: src/ui/mod.rs:2996
 msgid "Missing on this PC: {list}."
 msgstr "Bu bilgisayarda eksik: {list}."
 
@@ -3380,11 +3381,11 @@ msgstr "Fare"
 msgid "Mouse pointer"
 msgstr "Fare imleci"
 
-#: src/ui/mod.rs:3054
+#: src/ui/mod.rs:3057
 msgid "Mouse pointer:"
 msgstr "Fare imleci:"
 
-#: src/ui/mod.rs:1514
+#: src/ui/mod.rs:1515
 msgid "Moving {name} {slot} to a version of its own"
 msgstr "{name} {slot} kendi sürümüne taşınıyor"
 
@@ -3396,8 +3397,8 @@ msgstr "Müzik"
 msgid "NES game"
 msgstr "NES oyunu"
 
-#: src/ui/mod.rs:2692
-#: src/ui/mod.rs:2696
+#: src/ui/mod.rs:2695
+#: src/ui/mod.rs:2699
 #: src/ui/windows.rs:214
 #: src/ui/windows.rs:650
 #: src/ui/windows.rs:751
@@ -3437,11 +3438,11 @@ msgstr "Ağ üzerinden oyun"
 msgid "Network play (IPX):"
 msgstr "Ağ üzerinden oyun (IPX):"
 
-#: src/ui/arcade.rs:559
+#: src/ui/arcade.rs:684
 msgid "New code"
 msgstr "Yeni kod"
 
-#: src/ui/arcade.rs:243
+#: src/ui/arcade.rs:278
 msgid "New games are coming: {n} of {all} are here"
 msgstr "Yeni oyunlar geliyor: {n} / {all} geldi"
 
@@ -3507,7 +3508,7 @@ msgstr "Takılı bir kontrolcü yok."
 msgid "No copy was made the last time: {why}"
 msgstr "Son seferde yedek alınamadı: {why}"
 
-#: src/ui/arcade.rs:436
+#: src/ui/arcade.rs:479
 msgid "No game has this in its name."
 msgstr "Adında bu geçen bir oyun yok."
 
@@ -3580,7 +3581,7 @@ msgstr "Yok: oyunlara konumun kapalı olduğu söylenir."
 msgid "Normal"
 msgstr "Normal"
 
-#: src/ui/mod.rs:2169
+#: src/ui/mod.rs:2170
 msgid "Not deleting {folder}: it isn't only this game's prefix."
 msgstr "{folder} silinmiyor: yalnızca bu oyunun prefix'i değil."
 
@@ -3588,7 +3589,7 @@ msgstr "{folder} silinmiyor: yalnızca bu oyunun prefix'i değil."
 msgid "Not downloaded"
 msgstr "İndirilmedi"
 
-#: src/ui/nearby.rs:69
+#: src/ui/nearby.rs:72
 msgid "Not heard from at the moment"
 msgstr "Şu anda yanıt vermiyor"
 
@@ -3601,17 +3602,18 @@ msgid "Not installed yet: start it to install Windows from {media}."
 msgstr "Henüz yüklenmedi: başlatın, Windows şuradan yüklenecek: {media}."
 
 #: src/background.rs:148
+#: src/ui/arcade.rs:566
 #: src/ui/consoles.rs:424
 #: src/ui/consoles.rs:484
 #: src/ui/dialogs.rs:427
-#: src/ui/nearby.rs:167
-#: src/ui/nearby.rs:176
-#: src/ui/nearby.rs:358
-#: src/ui/nearby.rs:414
+#: src/ui/nearby.rs:194
+#: src/ui/nearby.rs:203
+#: src/ui/nearby.rs:466
+#: src/ui/nearby.rs:524
 msgid "Not now"
 msgstr "Şimdi değil"
 
-#: src/ui/nearby.rs:444
+#: src/ui/nearby.rs:554
 msgid "Not now, they say"
 msgstr "Şimdi olmaz dedi"
 
@@ -3623,7 +3625,7 @@ msgstr "Bu bilgisayarda yok"
 msgid "Not opened yet"
 msgstr "Henüz açılmadı"
 
-#: src/ui/nearby.rs:560
+#: src/ui/nearby.rs:673
 msgid "Not ready yet"
 msgstr "Henüz hazır değil"
 
@@ -3659,7 +3661,8 @@ msgstr "Kaldırılacak bir şey yok"
 msgid "Num Lock"
 msgstr "Num Lock"
 
-#: src/ui/arcade.rs:423
+#: src/ui/arcade.rs:464
+#: src/ui/arcade.rs:571
 msgid "OK"
 msgstr "Tamam"
 
@@ -3719,11 +3722,11 @@ msgstr "Bir sürücü veya cihaz takıldığında kendini önermek"
 msgid "Offer services to other apps"
 msgstr "Diğer uygulamalara hizmet sunmak"
 
-#: src/ui/mod.rs:2658
+#: src/ui/mod.rs:2661
 msgid "Old Windows from a folder: setup disk files, a CD's files or an installed Windows…"
 msgstr "Eski Windows sürümleri bir klasörden: kurulum disketlerinin, bir CD'nin veya yüklü bir Windows'un dosyaları…"
 
-#: src/ui/mod.rs:2663
+#: src/ui/mod.rs:2666
 msgid "Old Windows from an image file: a CD (.iso), floppy (.img) or hard disk image…"
 msgstr "Eski Windows sürümleri bir kalıp dosyasından: CD (.iso), disket (.img) veya sabit disk kalıbı…"
 
@@ -3736,7 +3739,7 @@ msgstr "Eski yedekler zamanla silinir. Saklanan bir yedek asla silinmez."
 msgid "On"
 msgstr "Açık"
 
-#: src/ui/arcade.rs:757
+#: src/ui/arcade.rs:889
 msgid "On a normal desktop a visitor can still get to other programs with the keyboard. With this, the login screen has a session called Pogue Arcade, where there is only Pogue. Give visitors a user account of their own, which doesn't need your password, and choose the session there."
 msgstr "Normal bir masaüstünde ziyaretçi, klavyeyi kullanarak başka programlara yine de ulaşabilir. Bununla giriş ekranına, içinde yalnızca Pogue'un bulunduğu Pogue Arcade adlı bir oturum eklenir. Ziyaretçilere sizin parolanızı gerektirmeyen ayrı bir kullanıcı hesabı verin ve oturumu giriş ekranında seçin."
 
@@ -3748,44 +3751,44 @@ msgstr "Yüklendikten sonra Pogue onu şöyle uyarlar:"
 msgid "Once it's typed there, the games come. This code is for this transfer only."
 msgstr "Kod orada yazılınca oyunlar gelir. Bu kod yalnızca bu aktarım için geçerlidir."
 
-#: src/ui/nearby.rs:59
+#: src/ui/nearby.rs:62
 msgid "Once the game has started, everybody can share one console: turn playing together on in the game's menu, or in its options, on every computer."
 msgstr "Oyun başladıktan sonra herkes tek bir konsolu paylaşabilir: her bilgisayarda, oyunun menüsünden veya seçeneklerinden birlikte oynamayı açın."
 
-#: src/ui/nearby.rs:56
+#: src/ui/nearby.rs:59
 msgid "Once the game has started, meet in its LAN menu. Only a few GameCube games have one: with the others everybody plays at one computer."
 msgstr "Oyun başladıktan sonra LAN menüsünde buluşun. Yalnızca birkaç GameCube oyununda bu menü vardır: diğerlerinde herkes tek bir bilgisayarda oynar."
 
-#: src/ui/nearby.rs:52
+#: src/ui/nearby.rs:55
 msgid "Once the game has started, meet in its LAN menu: one creates a match, the others join it there."
 msgstr "Oyun başladıktan sonra LAN menüsünde buluşun: biri maç oluşturur, diğerleri oradan katılır."
 
-#: src/ui/nearby.rs:61
+#: src/ui/nearby.rs:64
 msgid "Once the game has started, meet in its LAN or multiplayer menu: one creates a match, the others join it there."
 msgstr "Oyun başladıktan sonra LAN veya çok oyunculu menüsünde buluşun: biri maç oluşturur, diğerleri oradan katılır."
 
-#: src/ui/nearby.rs:50
+#: src/ui/nearby.rs:53
 msgid "Once the game has started, meet in its System Link menu: one creates a match, the others join it there."
 msgstr "Oyun başladıktan sonra System Link menüsünde buluşun: biri maç oluşturur, diğerleri oradan katılır."
 
-#: src/ui/nearby.rs:53
+#: src/ui/nearby.rs:56
 msgid "Once the game has started, meet in its ad hoc menu: one creates a match, the others join it there."
 msgstr "Oyun başladıktan sonra ad hoc menüsünde buluşun: biri maç oluşturur, diğerleri oradan katılır."
 
-#: src/ui/nearby.rs:51
-#: src/ui/nearby.rs:58
+#: src/ui/nearby.rs:54
+#: src/ui/nearby.rs:61
 msgid "Once the game has started, meet in its link cable menu."
 msgstr "Oyun başladıktan sonra bağlantı kablosu menüsünde buluşun."
 
-#: src/ui/nearby.rs:57
+#: src/ui/nearby.rs:60
 msgid "Once the game has started, meet in its network menu. Only some games have one."
 msgstr "Oyun başladıktan sonra ağ menüsünde buluşun. Bu menü yalnızca bazı oyunlarda vardır."
 
-#: src/ui/nearby.rs:60
+#: src/ui/nearby.rs:63
 msgid "Once the game has started, meet in its own menu for playing with others, if it has one."
 msgstr "Oyun başladıktan sonra, varsa oyunun başkalarıyla oynama menüsünde buluşun."
 
-#: src/ui/nearby.rs:54
+#: src/ui/nearby.rs:57
 msgid "Once the game has started, meet in its wireless menu: one creates a match, the others join it there."
 msgstr "Oyun başladıktan sonra kablosuz oyun menüsünde buluşun: biri maç oluşturur, diğerleri oradan katılır."
 
@@ -3817,7 +3820,7 @@ msgstr "Android oyunları için bir adım daha"
 msgid "Online and LAN multiplayer sessions"
 msgstr "Çevrimiçi ve yerel ağda çok oyunculu oturumlar"
 
-#: src/ui/nearby.rs:460
+#: src/ui/nearby.rs:571
 msgid "Only for those who have the game: it can't be sent ({reason})."
 msgstr "Yalnızca oyuna sahip olanlar için: oyun gönderilemiyor ({reason})."
 
@@ -3842,13 +3845,13 @@ msgstr "Aç"
 msgid "Open .exe and .msi files with wine-pogue"
 msgstr ".exe ve .msi dosyalarını wine-pogue ile aç"
 
-#: src/run_mode.rs:251
+#: src/run_mode.rs:256
 #: src/tray.rs:126
-#: src/ui/arcade.rs:343
+#: src/ui/arcade.rs:378
 msgid "Open Pogue"
 msgstr "Pogue'u aç"
 
-#: src/run_mode.rs:151
+#: src/run_mode.rs:154
 msgid "Open Pogue once: it downloads the wine-pogue runner, then games start from here."
 msgstr "Pogue'u bir kez açın: wine-pogue çalıştırıcısını indirir, ardından oyunlar buradan başlar."
 
@@ -3866,7 +3869,7 @@ msgstr "Klasörü aç"
 msgid "Open in {launcher}"
 msgstr "Şurada aç: {launcher}"
 
-#: src/ui/nearby.rs:410
+#: src/ui/nearby.rs:520
 msgid "Open its page in Steam's store"
 msgstr "Steam mağazasındaki sayfasını aç"
 
@@ -3874,7 +3877,7 @@ msgstr "Steam mağazasındaki sayfasını aç"
 msgid "Open ports in the firewall"
 msgstr "Güvenlik duvarında bağlantı noktası açmak"
 
-#: src/run_mode.rs:237
+#: src/run_mode.rs:242
 msgid "Open the backtrace"
 msgstr "Geri izlemeyi aç"
 
@@ -3882,7 +3885,7 @@ msgstr "Geri izlemeyi aç"
 msgid "Open the game's files"
 msgstr "Oyunun dosyalarını aç"
 
-#: src/run_mode.rs:232
+#: src/run_mode.rs:237
 msgid "Open the log"
 msgstr "Günlüğü aç"
 
@@ -3914,7 +3917,7 @@ msgstr "Şu dosyaları açmak: {types}"
 msgid "Opened {when}"
 msgstr "Açıldı: {when}"
 
-#: src/ui/arcade.rs:286
+#: src/ui/arcade.rs:321
 msgid "Opens this computer in Pogue Manager"
 msgstr "Bu bilgisayarı Pogue Manager'da açar"
 
@@ -3944,7 +3947,7 @@ msgstr "{version} sürümünün seçenekleri"
 msgid "Or choose a town or city"
 msgstr "Ya da bir kasaba veya şehir seçin"
 
-#: src/settings.rs:406
+#: src/settings.rs:417
 msgid "Original Xbox and Xbox 360 games set up in Pogue"
 msgstr "Pogue'da kurulan ilk Xbox ve Xbox 360 oyunları"
 
@@ -3960,7 +3963,7 @@ msgstr "Diğer"
 msgid "Other Pogues on this network see this computer by its name and can offer it games and saves. Nothing comes without you accepting it here."
 msgstr "Bu ağdaki diğer Pogue'lar bu bilgisayarı adıyla görür ve ona oyun ve kayıt önerebilir. Siz burada kabul etmedikçe hiçbir şey gelmez."
 
-#: src/ui/nearby.rs:729
+#: src/ui/nearby.rs:849
 msgid "Other Pogues on your network and VPNs see your gamertag, your picture and the game you're playing, and can invite you."
 msgstr "Ağınızdaki ve VPN'lerinizdeki diğer Pogue'lar oyuncu etiketinizi, resminizi ve oynadığınız oyunu görür, sizi davet edebilir."
 
@@ -3976,7 +3979,7 @@ msgstr "Diğer eklentiler (StoreId:OfferToken:Durable, her satıra bir tane):"
 msgid "Other environment variables (NAME=value, one per line):"
 msgstr "Diğer ortam değişkenleri (AD=değer, her satıra bir tane):"
 
-#: src/settings.rs:413
+#: src/settings.rs:424
 msgid "Other launchers' games: Steam, Lutris, Heroic and Bottles"
 msgstr "Diğer başlatıcıların oyunları: Steam, Lutris, Heroic ve Bottles"
 
@@ -3993,11 +3996,11 @@ msgid "Other…"
 msgstr "Diğer…"
 
 #: src/ui/activity.rs:86
-#: src/ui/mod.rs:2883
+#: src/ui/mod.rs:2886
 msgid "Output"
 msgstr "Çıktı"
 
-#: src/ui/mod.rs:3054
+#: src/ui/mod.rs:3057
 msgid "Over the game's windows. Hidden until the mouse moves: it shows when you move or click the mouse, and hides again after a few seconds, so it isn't left over the picture while you play with a controller."
 msgstr "Oyunun pencerelerinin üzerinde. Fare hareket edene kadar gizli: fareyi hareket ettirdiğinizde veya tıkladığınızda görünür ve birkaç saniye sonra yeniden gizlenir; böylece kontrolcüyle oynarken görüntünün üzerinde kalmaz."
 
@@ -4033,7 +4036,7 @@ msgstr "Paketleniyor"
 msgid "Packing {name}"
 msgstr "Paketleniyor: {name}"
 
-#: src/ui/mod.rs:2076
+#: src/ui/mod.rs:2077
 msgid "Packing {title} into an .appx"
 msgstr ".appx olarak paketleniyor: {title}"
 
@@ -4053,7 +4056,7 @@ msgstr "Page Up"
 msgid "Pair"
 msgstr "Eşleştir"
 
-#: src/ui/arcade.rs:646
+#: src/ui/arcade.rs:771
 msgid "Pair with the control app…"
 msgstr "Kontrol uygulamasıyla eşleştir…"
 
@@ -4061,7 +4064,7 @@ msgstr "Kontrol uygulamasıyla eşleştir…"
 msgid "Pair with {name}"
 msgstr "{name} ile eşleştir"
 
-#: src/ui/arcade.rs:667
+#: src/ui/arcade.rs:792
 msgid "Paired with {name}"
 msgstr "{name} ile eşleştirildi"
 
@@ -4101,11 +4104,11 @@ msgstr "İzinler"
 msgid "Phone window (Windows 10 Mobile)"
 msgstr "Telefon penceresi (Windows 10 Mobile)"
 
-#: src/ui/mod.rs:2659
+#: src/ui/mod.rs:2662
 msgid "Pick a folder with Windows 3.x, 95, 98 or ME in it: its setup disks' files copied together, its CD's files, or the C: folder of an installed one."
 msgstr "İçinde Windows 3.x, 95, 98 veya ME bulunan bir klasör seçin: kurulum disketlerinin bir araya kopyalanmış dosyaları, CD'sinin dosyaları veya yüklü bir Windows'un C: klasörü."
 
-#: src/ui/mod.rs:2664
+#: src/ui/mod.rs:2667
 msgid "Pick one file: a CD image, the first setup floppy's image, or a hard disk image with Windows on it."
 msgstr "Tek bir dosya seçin: bir CD kalıbı, ilk kurulum disketinin kalıbı veya üzerinde Windows bulunan bir sabit disk kalıbı."
 
@@ -4134,9 +4137,9 @@ msgstr "Görüntü oranı"
 msgid "Picture:"
 msgstr "Görüntü:"
 
-#: src/ui/mod.rs:1665
-#: src/ui/mod.rs:1667
-#: src/ui/mod.rs:1697
+#: src/ui/mod.rs:1666
+#: src/ui/mod.rs:1668
+#: src/ui/mod.rs:1698
 msgid "Pictures"
 msgstr "Resimler"
 
@@ -4180,18 +4183,20 @@ msgstr "Çok oyunculu oyunlar oynamak"
 msgid "Play one console together"
 msgstr "Tek konsolda birlikte oyna"
 
-#: src/ui/mod.rs:2694
 #: src/ui/mod.rs:2697
+#: src/ui/mod.rs:2700
 #: src/ui/sidebar.rs:295
 #: src/ui/sidebar.rs:311
 msgid "Play time"
 msgstr "Oynama süresi"
 
+#: src/ui/arcade.rs:490
 #: src/ui/game_menu.rs:286
+#: src/ui/nearby.rs:106
 msgid "Play with others nearby…"
 msgstr "Yakındakilerle oyna…"
 
-#: src/ui/nearby.rs:344
+#: src/ui/nearby.rs:452
 msgid "Play with others on your network"
 msgstr "Ağınızdaki kişilerle oynayın"
 
@@ -4260,11 +4265,11 @@ msgstr "Oyuncular"
 msgid "Players at other computers have a controller of this one console. Choose it in the game's menu, or let it start with the game."
 msgstr "Diğer bilgisayarlardaki oyuncuların her biri bu tek konsolun bir kontrolcüsünü kullanır. Oyun menüsünden seçin ya da oyunla birlikte başlamasını sağlayın."
 
-#: src/ui/nearby.rs:535
+#: src/ui/nearby.rs:648
 msgid "Players at this computer"
 msgstr "Bu bilgisayardaki oyuncu sayısı"
 
-#: src/ui/nearby.rs:614
+#: src/ui/nearby.rs:730
 msgid "Players on your network"
 msgstr "Ağınızdaki oyuncular"
 
@@ -4272,25 +4277,27 @@ msgstr "Ağınızdaki oyuncular"
 msgid "Playing"
 msgstr "Oynama"
 
-#: src/ui/nearby.rs:267
-#: src/ui/nearby.rs:315
-#: src/ui/nearby.rs:724
+#: src/ui/arcade.rs:831
+#: src/ui/nearby.rs:297
+#: src/ui/nearby.rs:345
+#: src/ui/nearby.rs:413
+#: src/ui/nearby.rs:844
 msgid "Playing nearby"
 msgstr "Yakındaki oyuncular"
 
-#: src/ui/nearby.rs:622
+#: src/ui/nearby.rs:738
 msgid "Plays {title}"
 msgstr "Oynuyor: {title}"
 
-#: src/ui/arcade.rs:205
+#: src/ui/arcade.rs:240
 msgid "Pogue Manager adds it by itself once it is open there, and sends the games."
 msgstr "Pogue Manager orada açıldığında bu bilgisayarı kendiliğinden ekler ve oyunları gönderir."
 
-#: src/ui/arcade.rs:239
+#: src/ui/arcade.rs:274
 msgid "Pogue Manager shows the same letters and digits if it is the right one."
 msgstr "Doğru bilgisayarsa Pogue Manager aynı harf ve rakamları gösterir."
 
-#: src/ui/arcade.rs:631
+#: src/ui/arcade.rs:756
 msgid "Pogue Manager, on your own computer, shows every computer in arcade mode in your network and gives time to them. Pair it once with each."
 msgstr "Kendi bilgisayarınızdaki Pogue Manager, ağınızda arcade modunda olan tüm bilgisayarları gösterir ve onlara süre verir. Her biriyle bir kez eşleştirin."
 
@@ -4306,11 +4313,11 @@ msgstr "Pogue ve oyunları Steam Deck veya televizyon için tam ekran başlar. F
 msgid "Pogue asks this once for each game."
 msgstr "Pogue bunu her oyun için bir kez sorar."
 
-#: src/ui/mod.rs:1673
+#: src/ui/mod.rs:1674
 msgid "Pogue bundle"
 msgstr "Pogue arşivi"
 
-#: src/ui/nearby.rs:345
+#: src/ui/nearby.rs:453
 msgid "Pogue can show you who else is there and what they play, invite them to a game, and send it to those who don't have it."
 msgstr "Pogue ağda başka kimlerin olduğunu ve ne oynadıklarını gösterebilir, onları bir oyuna davet edebilir ve oyunu olmayanlara gönderebilir."
 
@@ -4370,7 +4377,7 @@ msgstr "Pogue'un {console} oyunlarını oynatmak için bir kez indirilen küçü
 msgid "Pogue needs an extra part to play {console} games, and the console's own software, which comes from Sony. Both are downloaded once."
 msgstr "Pogue'un {console} oyunlarını oynatmak için bir ek parçaya ve konsolun Sony'den gelen sistem yazılımına ihtiyacı var. İkisi de bir kez indirilir."
 
-#: src/ui/nearby.rs:697
+#: src/ui/nearby.rs:817
 msgid "Pogue stays there for your friends"
 msgstr "Pogue arkadaşlarınız için açık kalır"
 
@@ -4514,7 +4521,7 @@ msgstr "Çık"
 msgid "Quit Game"
 msgstr "Oyundan çık"
 
-#: src/ui/nearby.rs:706
+#: src/ui/nearby.rs:826
 msgid "Quit instead"
 msgstr "Bunun yerine çık"
 
@@ -4582,7 +4589,7 @@ msgstr "Kaydedilmiş aramaları okumak"
 msgid "Read the PC's hardware details (SMBIOS)"
 msgstr "Bilgisayarın donanım ayrıntılarını okumak (SMBIOS)"
 
-#: src/ui/mod.rs:2603
+#: src/ui/mod.rs:2606
 msgid "Read the library again"
 msgstr "Kütüphaneyi yeniden oku"
 
@@ -4598,7 +4605,7 @@ msgstr "Arama geçmişinizi okumak"
 msgid "Read your notifications"
 msgstr "Bildirimlerinizi okumak"
 
-#: src/ui/mod.rs:1884
+#: src/ui/mod.rs:1885
 msgid "Reading {file}"
 msgstr "Okunuyor: {file}"
 
@@ -4611,7 +4618,7 @@ msgstr "Diski konsolun yapabildiğinden daha hızlı okur. Birkaç oyun bununla 
 msgid "Ready"
 msgstr "Hazır"
 
-#: src/ui/nearby.rs:558
+#: src/ui/nearby.rs:671
 msgid "Ready to play"
 msgstr "Oynamaya hazır"
 
@@ -4627,23 +4634,23 @@ msgstr "Diğer uygulamalardan paylaşılanları almak"
 msgid "Received from"
 msgstr "Gönderen"
 
-#: src/net/receive.rs:731
+#: src/net/receive.rs:732
 msgid "Received {n} game from {name}"
 msgid_plural "Received {n} games from {name}"
 msgstr[0] "{name} bilgisayarından {n} oyun alındı"
 msgstr[1] "{name} bilgisayarından {n} oyun alındı"
 
-#: src/net/lobby.rs:1201
+#: src/net/lobby.rs:1288
 msgid "Received {title} from {name}"
 msgstr "{title} alındı, gönderen: {name}"
 
-#: src/net/receive.rs:802
+#: src/net/receive.rs:803
 #: src/ui/network.rs:87
 #: src/ui/network.rs:328
 msgid "Receiving from {name}"
 msgstr "{name} bilgisayarından alınıyor"
 
-#: src/ui/nearby.rs:422
+#: src/ui/nearby.rs:532
 msgid "Receiving {title} from {name}"
 msgstr "{title} alınıyor, gönderen: {name}"
 
@@ -4686,7 +4693,7 @@ msgstr "Pogue'u bu bilgisayardan kaldır…"
 msgid "Remove from Steam"
 msgstr "Steam'den kaldır"
 
-#: src/ui/arcade.rs:765
+#: src/ui/arcade.rs:897
 msgid "Remove it from the login screen…"
 msgstr "Giriş ekranından kaldır…"
 
@@ -4726,7 +4733,7 @@ msgstr "{title} kaldırılsın mı?"
 msgid "Remove:"
 msgstr "Kaldır:"
 
-#: src/ui/mod.rs:2085
+#: src/ui/mod.rs:2086
 msgid "Removed from Steam."
 msgstr "Steam'den kaldırıldı."
 
@@ -4744,11 +4751,11 @@ msgstr "wine-pogue'un onun için kurduklarını kaldırır: prefix'teki bağlant
 msgid "Remove…"
 msgstr "Kaldır…"
 
-#: src/ui/mod.rs:2185
+#: src/ui/mod.rs:2186
 msgid "Removing its prefix"
 msgstr "Prefix'i kaldırılıyor"
 
-#: src/ui/arcade.rs:766
+#: src/ui/arcade.rs:898
 msgid "Removing the login session"
 msgstr "Giriş ekranındaki oturum kaldırılıyor"
 
@@ -4771,7 +4778,7 @@ msgstr "{folder} içindeki eski wine-uwp kopyası kaldırılıyor"
 msgid "Removing the unfinished copy"
 msgstr "Tamamlanmamış kopya kaldırılıyor"
 
-#: src/ui/mod.rs:2237
+#: src/ui/mod.rs:2238
 msgid "Removing version {slot} of {title}"
 msgstr "Kaldırılıyor: {title}, {slot} sürümü"
 
@@ -4781,11 +4788,11 @@ msgstr "Kaldırılıyor: {name}"
 
 #: src/android.rs:786
 #: src/ui/android.rs:229
-#: src/ui/mod.rs:2213
+#: src/ui/mod.rs:2214
 msgid "Removing {title}"
 msgstr "Kaldırılıyor: {title}"
 
-#: src/ui/mod.rs:2181
+#: src/ui/mod.rs:2182
 msgid "Removing {title} {version}"
 msgstr "Kaldırılıyor: {title} {version}"
 
@@ -4836,7 +4843,7 @@ msgstr "Çözünürlük"
 msgid "Restarting Pogue"
 msgstr "Pogue yeniden başlatılıyor"
 
-#: src/ui/mod.rs:3489
+#: src/ui/mod.rs:3492
 msgid "Restore the window"
 msgstr "Pencereyi geri yükle"
 
@@ -4923,7 +4930,7 @@ msgstr "Yükleyiciyi çalıştır"
 msgid "Running"
 msgstr "Çalışıyor"
 
-#: src/ui/nearby.rs:74
+#: src/ui/nearby.rs:77
 msgid "Runs it with version {theirs}, the host with {version}. If you don't find each other, look for updates in Settings on both computers."
 msgstr "Oyunu {theirs} sürümüyle çalıştırıyor, kurucu ise {version} sürümüyle. Birbirinizi bulamazsanız iki bilgisayarda da Ayarlar'dan güncellemeleri denetleyin."
 
@@ -4955,11 +4962,11 @@ msgstr "Kaydet"
 msgid "Save by itself"
 msgstr "Otomatik kayıt"
 
-#: src/ui/mod.rs:1674
+#: src/ui/mod.rs:1675
 msgid "Save the games as a .pogue bundle"
 msgstr "Oyunları .pogue arşivi olarak kaydet"
 
-#: src/ui/mod.rs:1670
+#: src/ui/mod.rs:1671
 msgid "Save the package as"
 msgstr "Paketi farklı kaydet"
 
@@ -4967,7 +4974,7 @@ msgstr "Paketi farklı kaydet"
 msgid "Saved as you change them; used from the next start, by launchers too."
 msgstr "Değiştirdikçe kaydedilir; bir sonraki başlatmadan itibaren, kısayollarla da kullanılır."
 
-#: src/ui/mod.rs:2079
+#: src/ui/mod.rs:2080
 msgid "Saved {file}"
 msgstr "Kaydedildi: {file}"
 
@@ -5042,12 +5049,12 @@ msgstr "Ekran görüntüsü"
 msgid "Scroll Lock"
 msgstr "Scroll Lock"
 
-#: src/ui/arcade.rs:392
+#: src/ui/arcade.rs:427
 #: src/ui/location.rs:147
 msgid "Search"
 msgstr "Ara"
 
-#: src/ui/mod.rs:2537
+#: src/ui/mod.rs:2540
 msgid "Search  (type, or Ctrl+F)"
 msgstr "Ara  (yazın veya Ctrl+F)"
 
@@ -5108,7 +5115,7 @@ msgstr "Analiz verisi gönder"
 msgid "Send analytics each time Pogue opens"
 msgstr "Pogue her açıldığında analiz verisi gönder"
 
-#: src/ui/nearby.rs:568
+#: src/ui/nearby.rs:681
 msgid "Send away"
 msgstr "Lobiden çıkar"
 
@@ -5158,7 +5165,7 @@ msgstr "Gönderilecek yer:"
 msgid "Send {what} to another Pogue"
 msgstr "Başka bir Pogue'a gönder: {what}"
 
-#: src/net/send.rs:414
+#: src/net/send.rs:415
 msgid "Sending"
 msgstr "Gönderiliyor"
 
@@ -5174,7 +5181,7 @@ msgstr "Kayıtlar {name} bilgisayarına gönderiliyor"
 msgid "Sending to {name}"
 msgstr "{name} bilgisayarına gönderiliyor"
 
-#: src/net/send.rs:535
+#: src/net/send.rs:561
 msgid "Sent {n} game to {name}"
 msgid_plural "Sent {n} games to {name}"
 msgstr[0] "{name} bilgisayarına {n} oyun gönderildi"
@@ -5204,7 +5211,7 @@ msgstr "{slot} sürümünü bundan yeniden kur"
 msgid "Set up {title}"
 msgstr "Kur: {title}"
 
-#: src/ui/nearby.rs:511
+#: src/ui/nearby.rs:622
 msgid "Setting the game up…"
 msgstr "Oyun kuruluyor…"
 
@@ -5216,7 +5223,7 @@ msgstr "Kuruluyor"
 msgid "Setting up Pogue's prefixes and downloading frameworks"
 msgstr "Pogue'un prefix'leri kuruluyor ve framework'ler indiriliyor"
 
-#: src/ui/mod.rs:1511
+#: src/ui/mod.rs:1512
 msgid "Setting up the other versions of your games"
 msgstr "Oyunlarınızın diğer sürümleri kuruluyor"
 
@@ -5224,8 +5231,8 @@ msgstr "Oyunlarınızın diğer sürümleri kuruluyor"
 msgid "Setting up this computer for Android games"
 msgstr "Bu bilgisayar Android oyunları için ayarlanıyor"
 
-#: src/net/lobby.rs:1199
-#: src/net/receive.rs:728
+#: src/net/lobby.rs:1286
+#: src/net/receive.rs:729
 #: src/ui/network.rs:136
 msgid "Setting up what {name} sent"
 msgstr "{name} bilgisayarının gönderdikleri kuruluyor"
@@ -5234,13 +5241,13 @@ msgstr "{name} bilgisayarının gönderdikleri kuruluyor"
 msgid "Setting up {file}"
 msgstr "Kuruluyor: {file}"
 
-#: src/ui/mod.rs:1992
+#: src/ui/mod.rs:1993
 #: src/uwp.rs:342
 msgid "Setting up {name}"
 msgstr "Kuruluyor: {name}"
 
 #: src/ui/dialogs.rs:883
-#: src/ui/mod.rs:3528
+#: src/ui/mod.rs:3531
 msgid "Settings"
 msgstr "Ayarlar"
 
@@ -5256,7 +5263,7 @@ msgstr "Her oyun için hazırlanmış ayarlar kendiliğinden kullanılır. Son g
 msgid "Settings made for this game"
 msgstr "Bu oyun için hazırlanmış ayarlar"
 
-#: src/ui/nearby.rs:701
+#: src/ui/nearby.rs:821
 msgid "Settings, Player profile, changes this."
 msgstr "Bunu Ayarlar, Oyuncu profili bölümünden değiştirebilirsiniz."
 
@@ -5360,9 +5367,10 @@ msgid "Shoulder buttons or Ctrl+Tab: another section"
 msgstr "Omuz düğmeleri veya Ctrl+Tab: başka bir bölüm"
 
 #: src/background.rs:148
+#: src/ui/arcade.rs:563
 #: src/ui/folders.rs:199
-#: src/ui/nearby.rs:167
-#: src/ui/nearby.rs:176
+#: src/ui/nearby.rs:194
+#: src/ui/nearby.rs:203
 msgid "Show"
 msgstr "Göster"
 
@@ -5402,7 +5410,7 @@ msgstr "Kendi kamera ayarlarını göstermek"
 msgid "Show its own printer settings"
 msgstr "Kendi yazıcı ayarlarını göstermek"
 
-#: src/ui/nearby.rs:351
+#: src/ui/nearby.rs:459
 msgid "Show me to other players"
 msgstr "Beni diğer oyunculara göster"
 
@@ -5432,7 +5440,7 @@ msgstr "Kare hızını göster (DXVK)"
 msgid "Show the selected game's artwork behind the library"
 msgstr "Seçili oyunun görselini kütüphanenin arkasında göster"
 
-#: src/ui/mod.rs:3538
+#: src/ui/mod.rs:3541
 msgid "Show the sidebar (Ctrl+B)"
 msgstr "Kenar çubuğunu göster (Ctrl+B)"
 
@@ -5445,7 +5453,7 @@ msgstr "Öğreticiyi yeniden göster"
 msgid "Show what's sent"
 msgstr "Gönderilenleri göster"
 
-#: src/ui/mod.rs:3428
+#: src/ui/mod.rs:3431
 msgid "Show: {name}"
 msgstr "Göster: {name}"
 
@@ -5514,7 +5522,7 @@ msgstr "İnce"
 msgid "Slow"
 msgstr "Yavaş"
 
-#: src/ui/mod.rs:3458
+#: src/ui/mod.rs:3461
 msgid "Smaller cards (Ctrl and −, Ctrl and the mouse wheel, or a controller's left shoulder button)"
 msgstr "Daha küçük kartlar (Ctrl ve −, Ctrl ve fare tekerleği ya da kontrolcünün sol omuz düğmesi)"
 
@@ -5578,7 +5586,7 @@ msgstr "Bazı indirmeler tamamlanmadı"
 msgid "Some games only play at the right web address, and others only without one. Change it if this one says that it can't be played here, or waits forever."
 msgstr "Bazı oyunlar yalnızca doğru web adresinde, bazıları ise yalnızca adres olmadan çalışır. Bu oyun burada oynanamayacağını söylüyorsa veya sonsuza kadar bekliyorsa bunu değiştirin."
 
-#: src/consoles.rs:911
+#: src/consoles.rs:912
 msgid "Some games were added, but not all: {why}"
 msgstr "Bazı oyunlar eklendi, ama hepsi değil: {why}"
 
@@ -5586,7 +5594,7 @@ msgstr "Bazı oyunlar eklendi, ama hepsi değil: {why}"
 msgid "Some saves here are newer than those coming."
 msgstr "Buradaki bazı kayıtlar gelenlerden daha yeni."
 
-#: src/ui/nearby.rs:466
+#: src/ui/nearby.rs:577
 msgid "Somebody has to be ready first."
 msgstr "Önce birinin hazır olması gerekir."
 
@@ -5650,7 +5658,7 @@ msgstr "Yanında sıradan bir masaüstü programı başlatmak"
 msgid "Start another program in the game's package instead of the one its manifest names: a launcher, a tool or a second game beside it"
 msgstr "Oyunun paketinde, manifest'inin belirttiği yerine başka bir program başlat: bir başlatıcı, bir araç ya da yanındaki ikinci bir oyun"
 
-#: src/ui/nearby.rs:465
+#: src/ui/nearby.rs:576
 msgid "Start for everyone"
 msgstr "Herkes için başlat"
 
@@ -5683,7 +5691,7 @@ msgstr "Tam ekran yerine bir pencerede başlat. Tam ekranda, oyunun başlık çu
 msgid "Start it"
 msgstr "Başlat"
 
-#: src/ui/arcade.rs:697
+#: src/ui/arcade.rs:822
 msgid "Start it once yourself first: Pogue asks whether you trust it."
 msgstr "Önce bir kez kendiniz başlatın: Pogue ona güvenip güvenmediğinizi sorar."
 
@@ -5757,8 +5765,8 @@ msgstr "Görüntüyü esnet"
 msgid "Stretched"
 msgstr "Esnetilmiş"
 
-#: src/run_mode.rs:245
-#: src/ui/mod.rs:1470
+#: src/run_mode.rs:250
+#: src/ui/mod.rs:1471
 msgid "Submit Crash Report"
 msgstr "Çökme Raporu Gönder"
 
@@ -5782,7 +5790,7 @@ msgstr "Çevresel ses"
 msgid "Switch to version {version}"
 msgstr "{version} sürümüne geç"
 
-#: src/ui/mod.rs:2002
+#: src/ui/mod.rs:2003
 msgid "Switching {title} to {slot}"
 msgstr "{title}, {slot} sürümüne geçiriliyor"
 
@@ -5795,7 +5803,7 @@ msgstr "Ekranla eşitle"
 msgid "Tab"
 msgstr "Tab"
 
-#: src/ui/nearby.rs:452
+#: src/ui/nearby.rs:562
 msgid "Take back"
 msgstr "Geri çek"
 
@@ -5855,7 +5863,7 @@ msgstr "Metin"
 msgid "Text and voice chat, in games and outside them"
 msgstr "Oyunlarda ve oyun dışında yazılı ve sesli sohbet"
 
-#: src/ui/arcade.rs:728
+#: src/ui/arcade.rs:860
 msgid "Texts on the locked screen"
 msgstr "Kilit ekranındaki metinler"
 
@@ -5865,8 +5873,8 @@ msgstr "Kilit ekranındaki metinler"
 msgid "Textures"
 msgstr "Dokular"
 
-#: src/run_mode.rs:244
-#: src/ui/mod.rs:2978
+#: src/run_mode.rs:249
+#: src/ui/mod.rs:2981
 msgid "Thanks: the crash report has been sent."
 msgstr "Teşekkürler: çökme raporu gönderildi."
 
@@ -5880,11 +5888,11 @@ msgid_plural "That code was wrong: {n} tries left."
 msgstr[0] "Kod yanlıştı: {n} deneme hakkı kaldı."
 msgstr[1] "Kod yanlıştı: {n} deneme hakkı kaldı."
 
-#: src/ui/arcade.rs:532
+#: src/ui/arcade.rs:657
 msgid "That didn't work. Try it again."
 msgstr "Olmadı. Yeniden deneyin."
 
-#: src/ui/arcade.rs:360
+#: src/ui/arcade.rs:395
 msgid "That isn't the code."
 msgstr "Kod bu değil."
 
@@ -5934,7 +5942,7 @@ msgstr "Uygulamanın veri klasörü (LocalState ve diğerleri). Bu olmadan kopya
 msgid "The choice the install dialog starts with"
 msgstr "Yükleme penceresinin başlangıçtaki seçimi"
 
-#: src/ui/arcade.rs:715
+#: src/ui/arcade.rs:847
 msgid "The code is changed."
 msgstr "Kod değiştirildi."
 
@@ -5956,7 +5964,7 @@ msgstr "Konsolun tek bir çubuğu vardır. Sağ çubuk, örneğin kamerayı dön
 msgid "The console says that the television is wide, and games that know it fill the picture."
 msgstr "Konsol, televizyonun geniş ekran olduğunu bildirir; bunu destekleyen oyunlar görüntüyü doldurur."
 
-#: src/ui/arcade.rs:630
+#: src/ui/arcade.rs:755
 msgid "The control app"
 msgstr "Kontrol uygulaması"
 
@@ -5968,7 +5976,7 @@ msgstr "Varsa kontrolcününkiler"
 msgid "The disc holds a UWP package:"
 msgstr "Diskte bir UWP paketi var:"
 
-#: src/ui/mod.rs:1887
+#: src/ui/mod.rs:1888
 msgid "The disc is open"
 msgstr "Disk açık"
 
@@ -6016,23 +6024,23 @@ msgstr "Dört düğme"
 msgid "The game and its saves are deleted from this computer. This can't be undone."
 msgstr "Oyun ve kayıtları bu bilgisayardan silinir. Bu geri alınamaz."
 
-#: src/ui/nearby.rs:72
+#: src/ui/nearby.rs:75
 msgid "The game isn't in your library"
 msgstr "Oyun kütüphanenizde yok"
 
-#: src/ui/nearby.rs:398
+#: src/ui/nearby.rs:508
 msgid "The game isn't in your library, and can't be sent. Once you have added it, you can join."
 msgstr "Oyun kütüphanenizde yok ve gönderilemiyor. Oyunu ekledikten sonra katılabilirsiniz."
 
-#: src/ui/nearby.rs:514
+#: src/ui/nearby.rs:627
 msgid "The game isn't in your library. An invite from {name} may bring it."
 msgstr "Oyun kütüphanenizde yok. {name} sizi davet ederse oyun davetle birlikte gelebilir."
 
-#: src/ui/nearby.rs:636
+#: src/ui/nearby.rs:752
 msgid "The game isn't in your library. Ask {name} to invite you: the invite may bring it."
 msgstr "Oyun kütüphanenizde yok. {name} adlı oyuncudan sizi davet etmesini isteyin: oyun davetle birlikte gelebilir."
 
-#: src/ui/nearby.rs:388
+#: src/ui/nearby.rs:496
 msgid "The game isn't in your library. {name} can send it: {size}."
 msgstr "Oyun kütüphanenizde yok. {name} onu gönderebilir: {size}."
 
@@ -6040,7 +6048,7 @@ msgstr "Oyun kütüphanenizde yok. {name} onu gönderebilir: {size}."
 msgid "The game makes it again when it's next started, and its updates and extra content have to be installed again. A few games keep their progress there."
 msgstr "Oyun bir sonraki başlatılışında bunları yeniden oluşturur; güncellemelerinin ve ek içeriğinin yeniden yüklenmesi gerekir. Birkaç oyun ilerlemesini orada tutar."
 
-#: src/consoles.rs:518
+#: src/consoles.rs:519
 #: src/ps3.rs:325
 msgid "The game patches can't be downloaded at the moment"
 msgstr "Oyun yamaları şu anda indirilemiyor"
@@ -6053,7 +6061,7 @@ msgstr "Oyun hiç joystick görmez ve her düğme ve çubuk her zaman tuşları 
 msgid "The game sees no joystick: the controller acts only as these keys."
 msgstr "Oyun hiç joystick görmez: kontrolcü yalnızca bu tuşlar gibi davranır."
 
-#: src/ui/nearby.rs:520
+#: src/ui/nearby.rs:633
 msgid "The game starts by itself once {name} starts it for everyone."
 msgstr "{name} oyunu herkes için başlattığında oyun kendiliğinden başlar."
 
@@ -6140,7 +6148,7 @@ msgstr "Yükleyici kendi penceresinde açılır: önerdiği klasöre yükleyin. 
 msgid "The installer's prefix is still in {folder}; delete it if you don't need it."
 msgstr "Yükleyicinin prefix'i hâlâ şurada: {folder}. Gerekmiyorsa silin."
 
-#: src/ui/nearby.rs:445
+#: src/ui/nearby.rs:555
 msgid "The invite was taken back"
 msgstr "Davet geri çekildi"
 
@@ -6157,11 +6165,12 @@ msgstr "Bağlantı, Pogue'da olmayan (artık olmayan) bir oyunu gösteriyor. Oyu
 msgid "The list isn't used until this is right."
 msgstr "Bu düzeltilene kadar liste kullanılmaz."
 
-#: src/net/lobby.rs:1006
+#: src/net/lobby.rs:1064
 msgid "The lobby is closed."
 msgstr "Lobi kapandı."
 
-#: src/ui/nearby.rs:338
+#: src/ui/nearby.rs:368
+#: src/ui/nearby.rs:432
 msgid "The lobby stays open."
 msgstr "Lobi açık kalır."
 
@@ -6177,7 +6186,7 @@ msgstr "Tüm oyunların paylaştığı hafıza kartı"
 msgid "The memory unit's screen"
 msgstr "Hafıza biriminin ekranı"
 
-#: src/ui/arcade.rs:560
+#: src/ui/arcade.rs:685
 msgid "The new code again"
 msgstr "Yeni kod (tekrar)"
 
@@ -6201,9 +6210,9 @@ msgstr "Güç tasarruflu olan"
 msgid "The ones you hid or installed ({n})"
 msgstr "Gizledikleriniz veya yükledikleriniz ({n})"
 
-#: src/net/receive.rs:882
-#: src/net/receive.rs:893
-#: src/net/send.rs:204
+#: src/net/receive.rs:883
+#: src/net/receive.rs:894
+#: src/net/send.rs:205
 #: src/net/wire.rs:203
 #: src/net/wire.rs:213
 #: src/net/wire.rs:221
@@ -6218,9 +6227,13 @@ msgstr "Diğer bilgisayardaki Pogue bunun için fazla yeni: Pogue'u güncelleyin
 msgid "The others join this computer (UDP port 213 must be open to them)"
 msgstr "Diğerleri bu bilgisayara katılır (UDP 213 numaralı bağlantı noktası onlara açık olmalıdır)"
 
-#: src/ui/arcade.rs:318
-#: src/ui/arcade.rs:331
-#: src/ui/arcade.rs:713
+#: src/ui/nearby.rs:448
+msgid "The others see it, and so do your games. It goes when your session ends."
+msgstr "Bunu diğerleri de oyunlarınız da görür. Oturumunuz bitince silinir."
+
+#: src/ui/arcade.rs:353
+#: src/ui/arcade.rs:366
+#: src/ui/arcade.rs:845
 msgid "The owner's code"
 msgstr "İşletmeci kodu"
 
@@ -6270,15 +6283,15 @@ msgstr "Her oyun için hazırlanmış ayarlar şu anda indirilemiyor"
 msgid "The system's ({language})"
 msgstr "Sistemin dili ({language})"
 
-#: src/ui/arcade.rs:531
+#: src/ui/arcade.rs:656
 msgid "The time couldn't be saved: is the disk full?"
 msgstr "Süre kaydedilemedi: disk dolu mu?"
 
-#: src/ui/arcade.rs:566
+#: src/ui/arcade.rs:691
 msgid "The two aren't the same."
 msgstr "İkisi aynı değil."
 
-#: src/ui/mod.rs:2783
+#: src/ui/mod.rs:2786
 msgid "The wine-pogue folder {folder} can't be used. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
 msgstr "{folder} wine-pogue klasörü kullanılamıyor. Pogue'un indirdiği wine-pogue'a dönmek için Ayarlar, Güncellemeler bölümünü açın."
 
@@ -6286,7 +6299,7 @@ msgstr "{folder} wine-pogue klasörü kullanılamıyor. Pogue'un indirdiği wine
 msgid "The {console}'s own software is installed ({version})"
 msgstr "{console} sistem yazılımı yüklendi ({version})"
 
-#: src/ui/arcade.rs:436
+#: src/ui/arcade.rs:479
 msgid "There are no games here yet."
 msgstr "Burada henüz oyun yok."
 
@@ -6309,7 +6322,7 @@ msgstr "Yeterli kontrolcü yok: bir tane daha takın veya daha az oyuncu seçin.
 msgid "There aren't enough controllers: plug one in."
 msgstr "Yeterli kontrolcü yok: bir tane takın."
 
-#: src/ui/arcade.rs:529
+#: src/ui/arcade.rs:654
 msgid "There is no time left: give some first."
 msgstr "Hiç süre kalmadı: önce süre verin."
 
@@ -6321,7 +6334,7 @@ msgstr "İndirilenler klasörünüzde yok."
 msgid "There is none yet, and PlayStation 2 games need one."
 msgstr "Henüz yok ve PlayStation 2 oyunları için bir tane gerekli."
 
-#: src/ui/nearby.rs:393
+#: src/ui/nearby.rs:501
 msgid "There isn't enough room for it."
 msgstr "Onun için yeterli yer yok."
 
@@ -6329,15 +6342,15 @@ msgstr "Onun için yeterli yer yok."
 msgid "There isn't room: {size} to receive, {free} free."
 msgstr "Yer yok: alınacak {size}, boş {free}."
 
-#: src/ui/mod.rs:1760
+#: src/ui/mod.rs:1761
 msgid "There's no AppxManifest.xml in {folder}."
 msgstr "{folder} içinde AppxManifest.xml yok."
 
-#: src/ui/mod.rs:1945
+#: src/ui/mod.rs:1946
 msgid "There's no UWP package or Windows program in {name} that isn't set up already."
 msgstr "{name} içinde henüz kurulmamış bir UWP paketi veya Windows programı yok."
 
-#: src/ui/mod.rs:1728
+#: src/ui/mod.rs:1729
 msgid "There's no Windows 3.x, 95, 98 or ME in {path}, nor its setup disks or CD."
 msgstr "{path} içinde Windows 3.x, 95, 98 veya ME yok; kurulum disketleri veya CD'si de yok."
 
@@ -6346,7 +6359,7 @@ msgstr "{path} içinde Windows 3.x, 95, 98 veya ME yok; kurulum disketleri veya 
 msgid "There's no Windows on {file}"
 msgstr "{file} üzerinde Windows yok"
 
-#: src/ui/mod.rs:1770
+#: src/ui/mod.rs:1771
 msgid "There's no Windows program (.exe) in {folder}."
 msgstr "{folder} içinde Windows programı (.exe) yok."
 
@@ -6386,7 +6399,7 @@ msgstr "Ayrıca bir PlayStation 2'nin BIOS'unu gerektirirler; bunu sizin sağlam
 msgid "They are looked for over Bluetooth: press 1 and 2 on them once the game has started."
 msgstr "Bluetooth üzerinden aranırlar: oyun başladıktan sonra üzerlerindeki 1 ve 2'ye basın."
 
-#: src/net/lobby.rs:928
+#: src/net/lobby.rs:986
 msgid "They can't be found on the network any more."
 msgstr "Bu oyuncu artık ağda bulunamıyor."
 
@@ -6394,13 +6407,17 @@ msgstr "Bu oyuncu artık ağda bulunamıyor."
 msgid "They count from the game's next start."
 msgstr "Oyunun bir sonraki başlatılışından itibaren geçerli olurlar."
 
-#: src/ui/nearby.rs:607
+#: src/ui/nearby.rs:723
 msgid "They need Pogue open, or kept running, with \"Visible to other players\" on. One that isn't found, over some VPNs for example, can be named in Settings, Network."
 msgstr "Pogue'larının açık olması veya çalışmaya devam etmesi ve \"Diğer oyunculara görünür\" seçeneğinin açık olması gerekir. Örneğin bazı VPN'lerde bulunamayan bir bilgisayarı Ayarlar, Ağ bölümünde belirtebilirsiniz."
 
 #: src/ui/network.rs:411
 msgid "They need to be open, on the same network, with \"Let other Pogues on this network find me\" on in Settings, Network."
 msgstr "Açık, aynı ağda ve Ayarlar, Ağ bölümünde \"Bu ağdaki diğer Pogue'lar beni bulabilsin\" açık olmalılar."
+
+#: src/ui/arcade.rs:835
+msgid "They see each other's names and what the others play, and can invite each other. Only computers in arcade mode that allow this see one another. No games are copied: the other computer needs the game too."
+msgstr "Birbirlerinin adlarını ve diğerlerinin ne oynadığını görür, birbirlerini davet edebilirler. Yalnızca buna izin verilen, arcade modundaki bilgisayarlar birbirini görür. Oyunlar kopyalanmaz: oyunun diğer bilgisayarda da olması gerekir."
 
 #: src/ui/network.rs:460
 msgid "This Pogue's ID: {id}"
@@ -6410,12 +6427,18 @@ msgstr "Bu Pogue'un kimliği: {id}"
 msgid "This computer (its kind, system, graphics drivers, screens and controllers), the settings you changed, and the games set up in Pogue: their names, which version, how often and how long they were played, and how they last ran. Never your name or files: your home folder is sent as ~, and this computer as a code made from its ID, not the ID itself. It shows the developer what to fix and support next."
 msgstr "Bu bilgisayar (türü, sistemi, ekran sürücüleri, ekranları ve kontrolcüleri), değiştirdiğiniz ayarlar ve Pogue'da kurulu oyunlar: adları, hangi sürüm oldukları, ne sıklıkla ve ne kadar oynandıkları ve en son nasıl çalıştıkları. Asla adınız veya dosyalarınız değil: ev klasörünüz ~ olarak, bu bilgisayar ise kimliğinin kendisi değil, ondan üretilen bir kod olarak gönderilir. Geliştiriciye sırada neyi düzeltip destekleyeceğini gösterir."
 
-#: src/ui/arcade.rs:319
+#: src/ui/nearby.rs:504
+#: src/ui/nearby.rs:625
+#: src/ui/nearby.rs:752
+msgid "This computer doesn't have this game."
+msgstr "Bu bilgisayarda bu oyun yok."
+
+#: src/ui/arcade.rs:354
 msgid "This computer has no code yet. Its owner gives it one in Pogue Manager, and can then open Pogue here with it."
 msgstr "Bu bilgisayarın henüz bir kodu yok. İşletmeci Pogue Manager'da bir kod verir ve o kodla Pogue'u burada açabilir."
 
-#: src/arcade/cover.rs:181
-#: src/ui/arcade.rs:503
+#: src/arcade/cover.rs:182
+#: src/ui/arcade.rs:628
 msgid "This computer is locked"
 msgstr "Bu bilgisayar kilitli"
 
@@ -6423,11 +6446,11 @@ msgstr "Bu bilgisayar kilitli"
 msgid "This computer is set up for Android games"
 msgstr "Bu bilgisayar Android oyunları için ayarlandı"
 
-#: src/ui/arcade.rs:215
+#: src/ui/arcade.rs:250
 msgid "This computer waits for {name}"
 msgstr "Bu bilgisayar şunu bekliyor: {name}"
 
-#: src/ui/arcade.rs:506
+#: src/ui/arcade.rs:631
 msgid "This computer was started again. Ask at the desk to go on."
 msgstr "Bu bilgisayar yeniden başlatıldı. Devam etmek için görevliye başvurun."
 
@@ -6435,7 +6458,7 @@ msgstr "Bu bilgisayar yeniden başlatıldı. Devam etmek için görevliye başvu
 msgid "This computer's name"
 msgstr "Bu bilgisayarın adı"
 
-#: src/ui/arcade.rs:633
+#: src/ui/arcade.rs:758
 msgid "This computer's name in the app"
 msgstr "Bu bilgisayarın oradaki adı"
 
@@ -6496,7 +6519,7 @@ msgstr "Bu wine-pogue ({version}) henüz Windows yükleyemiyor: wine-pogue'u gü
 msgid "Those that are still in your folders come back to the library."
 msgstr "Hâlâ klasörlerinizde olanlar kütüphaneye geri gelir."
 
-#: src/ui/nearby.rs:459
+#: src/ui/nearby.rs:570
 msgid "Those you invite who don't have the game can download it from you ({size}). Your saves stay here."
 msgstr "Davet ettiklerinizden oyunu olmayanlar onu sizden indirebilir ({size}). Kayıtlarınız burada kalır."
 
@@ -6508,16 +6531,20 @@ msgstr "Bir başlatıcının yüklediği oyunları kütüphanede göstermek içi
 msgid "Tiles change without sliding."
 msgstr "Kutucuklar kaymadan değişir."
 
-#: src/ui/arcade.rs:655
+#: src/ui/arcade.rs:780
 msgid "Time left for this code: {time}"
 msgstr "Kalan geçerlilik süresi: {time}."
 
-#: src/ui/nearby.rs:644
+#: src/ui/nearby.rs:761
+msgid "To invite somebody, close this and press the two people on a game's picture."
+msgstr "Birini davet etmek için bunu kapatın ve bir oyunun resmindeki iki kişiye basın."
+
+#: src/ui/nearby.rs:764
 msgid "To invite somebody, open a game's menu and choose \"Play with others nearby…\"."
 msgstr "Birini davet etmek için bir oyunun menüsünü açıp \"Yakındakilerle oyna…\" seçeneğini seçin."
 
-#: src/ui/arcade.rs:361
-#: src/ui/arcade.rs:662
+#: src/ui/arcade.rs:396
+#: src/ui/arcade.rs:787
 msgid "Too many wrong codes. Try again in {n} second."
 msgid_plural "Too many wrong codes. Try again in {n} seconds."
 msgstr[0] "Çok fazla yanlış kod girildi. {n} saniye sonra yeniden deneyin."
@@ -6566,12 +6593,12 @@ msgstr "Pogue'a uyarla: {title}"
 msgid "Tuning {title}"
 msgstr "Uyarlanıyor: {title}"
 
-#: src/ui/arcade.rs:594
-#: src/ui/arcade.rs:722
+#: src/ui/arcade.rs:719
+#: src/ui/arcade.rs:854
 msgid "Turn off arcade mode"
 msgstr "Arcade modunu kapat"
 
-#: src/ui/arcade.rs:573
+#: src/ui/arcade.rs:698
 msgid "Turn on arcade mode"
 msgstr "Arcade modunu aç"
 
@@ -6599,7 +6626,7 @@ msgstr "Tür"
 msgid "Type DOSBox's own cycles setting (\"fixed 3000\", \"auto 8000 limit 50000\", \"max\")"
 msgstr "DOSBox'ın kendi cycles ayarını yazın (\"fixed 3000\", \"auto 8000 limit 50000\", \"max\")"
 
-#: src/net/send.rs:196
+#: src/net/send.rs:197
 msgid "Type the code {name} shows"
 msgstr "{name} bilgisayarının gösterdiği kodu yazın"
 
@@ -6607,7 +6634,7 @@ msgstr "{name} bilgisayarının gösterdiği kodu yazın"
 msgid "Type the name of another of DOSBox-X's shaders (its glshaders folder)"
 msgstr "DOSBox-X'in başka bir gölgelendiricisinin adını yazın (glshaders klasörü)"
 
-#: src/ui/arcade.rs:651
+#: src/ui/arcade.rs:776
 msgid "Type this code in the control app:"
 msgstr "Bu kodu kontrol uygulamasına yazın:"
 
@@ -6615,7 +6642,7 @@ msgstr "Bu kodu kontrol uygulamasına yazın:"
 msgid "Type this code on {name}"
 msgstr "Bu kodu {name} bilgisayarında yazın"
 
-#: src/ui/mod.rs:1651
+#: src/ui/mod.rs:1652
 msgid "UWP packages"
 msgstr "UWP paketleri"
 
@@ -6639,7 +6666,7 @@ msgstr "{title} kaldırılsın mı?"
 msgid "Uninstall…"
 msgstr "Kaldır…"
 
-#: src/ui/arcade.rs:618
+#: src/ui/arcade.rs:743
 msgid "Unlock"
 msgstr "Kilidi aç"
 
@@ -6701,7 +6728,7 @@ msgstr "Pogue'u {version} sürümüne güncelle"
 msgid "Update and restart"
 msgstr "Güncelle ve yeniden başlat"
 
-#: src/ui/nearby.rs:798
+#: src/ui/nearby.rs:918
 msgid "Update now"
 msgstr "Şimdi güncelle"
 
@@ -6726,7 +6753,7 @@ msgstr "Güncellendi"
 msgid "Updated: restarting"
 msgstr "Güncellendi: yeniden başlatılıyor"
 
-#: src/ui/arcade.rs:709
+#: src/ui/arcade.rs:841
 #: src/ui/dialogs.rs:121
 msgid "Updates"
 msgstr "Güncellemeler"
@@ -6735,7 +6762,7 @@ msgstr "Güncellemeler"
 msgid "Updates and reports"
 msgstr "Güncellemeler ve raporlar"
 
-#: src/ui/nearby.rs:790
+#: src/ui/nearby.rs:910
 msgid "Updates are ready"
 msgstr "Güncellemeler hazır"
 
@@ -6938,11 +6965,11 @@ msgstr "Görüntülü sohbet etmek"
 msgid "Video communications"
 msgstr "Görüntülü iletişim"
 
-#: src/ui/mod.rs:1450
+#: src/ui/mod.rs:1451
 msgid "View backtrace"
 msgstr "Geri izlemeyi görüntüle"
 
-#: src/ui/mod.rs:1447
+#: src/ui/mod.rs:1448
 msgid "View log"
 msgstr "Günlüğü görüntüle"
 
@@ -6959,10 +6986,14 @@ msgid "Viewing other players' profiles and gamercards"
 msgstr "Diğer oyuncuların profillerini ve oyuncu kartlarını görüntüleme"
 
 #: src/tray.rs:134
-#: src/ui/nearby.rs:329
-#: src/ui/nearby.rs:726
+#: src/ui/nearby.rs:359
+#: src/ui/nearby.rs:846
 msgid "Visible to other players"
 msgstr "Diğer oyunculara görünür"
+
+#: src/ui/arcade.rs:832
+msgid "Visitors can play together with those at the other computers"
+msgstr "Ziyaretçiler diğer bilgisayarlardakilerle birlikte oynayabilir"
 
 #: src/standard.rs:189
 msgid "Voices"
@@ -6993,7 +7024,7 @@ msgstr "Pogue'un diğer işlerini bitirmesi bekleniyor"
 msgid "Waiting for another copy of Pogue to finish updating wine-pogue"
 msgstr "Pogue'un başka bir kopyasının wine-pogue güncellemesini bitirmesi bekleniyor"
 
-#: src/net/receive.rs:700
+#: src/net/receive.rs:701
 msgid "Waiting for the code to be typed on {name}"
 msgstr "Kodun {name} bilgisayarında yazılması bekleniyor"
 
@@ -7003,7 +7034,7 @@ msgid "Waiting for the installer's programs to finish"
 msgstr "Yükleyicinin programlarının bitmesi bekleniyor"
 
 #: src/android.rs:677
-#: src/ui/mod.rs:2916
+#: src/ui/mod.rs:2919
 msgid "Waiting for the job before it"
 msgstr "Önceki işin bitmesi bekleniyor"
 
@@ -7015,11 +7046,11 @@ msgstr "Önceki işlerin bitmesi bekleniyor"
 msgid "Waiting for your password"
 msgstr "Parolanız bekleniyor"
 
-#: src/net/send.rs:464
+#: src/net/send.rs:488
 msgid "Waiting for {name} to accept"
 msgstr "{name} bilgisayarının kabul etmesi bekleniyor"
 
-#: src/net/receive.rs:778
+#: src/net/receive.rs:779
 msgid "Waiting for {name} to come back"
 msgstr "{name} bilgisayarının geri gelmesi bekleniyor"
 
@@ -7075,7 +7106,7 @@ msgstr "Ne oldu? (isteğe bağlı)"
 msgid "What happens the first time something is drawn: it appears a moment late, or the game stops for a moment."
 msgstr "Bir şey ilk kez çizildiğinde ne olacağı: biraz geç görünür ya da oyun bir an durur."
 
-#: src/ui/nearby.rs:390
+#: src/ui/nearby.rs:498
 msgid "What it runs on is downloaded too: {size}."
 msgstr "Çalışma ortamı da indirilir: {size}."
 
@@ -7095,7 +7126,7 @@ msgstr "Oyuna bağlı olduğu bildirilen ses sistemi"
 msgid "What the installer installed is still in {prefix}; delete it if you don't need it."
 msgstr "Yükleyicinin yükledikleri hâlâ şurada: {prefix}. Gerekmiyorsa silin."
 
-#: src/net/lobby.rs:1209
+#: src/net/lobby.rs:1296
 msgid "What was sent isn't the game of the invite."
 msgstr "Gönderilen, davetteki oyun değil."
 
@@ -7115,7 +7146,7 @@ msgstr "{console} oyunlarının çalışma ortamı"
 msgid "What {console} games run on has to be updated first: this version can't keep the players' controllers apart."
 msgstr "Önce {console} oyunlarının çalışma ortamı güncellenmeli: bu sürüm oyuncuların kontrolcülerini birbirinden ayıramıyor."
 
-#: src/consoles.rs:487
+#: src/consoles.rs:488
 msgid "What {console} games run on is up to date"
 msgstr "{console} oyunlarının çalışma ortamı güncel"
 
@@ -7123,11 +7154,11 @@ msgstr "{console} oyunlarının çalışma ortamı güncel"
 msgid "Whatever a game's own \"Run in a window\" says. Menu launchers and Steam still use the game's own setting."
 msgstr "Her oyunun kendi \"Pencerede çalıştır\" ayarı neyse o. Menü kısayolları ve Steam yine oyunun kendi ayarını kullanır."
 
-#: src/ui/arcade.rs:730
+#: src/ui/arcade.rs:862
 msgid "When it was locked from the desk"
 msgstr "Görevli tarafından kilitlendiğinde"
 
-#: src/ui/arcade.rs:730
+#: src/ui/arcade.rs:862
 msgid "When nobody plays"
 msgstr "Kimse oynamadığında"
 
@@ -7135,7 +7166,7 @@ msgstr "Kimse oynamadığında"
 msgid "When the graphics card is too slow for all of them"
 msgstr "Ekran kartı hepsini çizemeyecek kadar yavaş olduğunda"
 
-#: src/ui/arcade.rs:730
+#: src/ui/arcade.rs:862
 msgid "When the time is over"
 msgstr "Süre dolduğunda"
 
@@ -7196,7 +7227,7 @@ msgstr "Wii oyunu"
 msgid "Wii games can't be played yet"
 msgstr "Wii oyunları henüz oynanamıyor"
 
-#: src/ui/nearby.rs:55
+#: src/ui/nearby.rs:58
 msgid "Wii games can't find other computers: everybody plays at one of them."
 msgstr "Wii oyunları diğer bilgisayarları bulamaz: herkes tek bir bilgisayarda oynar."
 
@@ -7266,7 +7297,7 @@ msgstr "Windows NT 4.0"
 msgid "Windows NT asks for Ctrl+Alt+Del to log on: choose Press Ctrl+Alt+Del in the game's menu in Pogue (right-click the game) or in the in-game menu. Log on as Administrator, with no password."
 msgstr "Windows NT oturum açmak için Ctrl+Alt+Del ister: Pogue'da oyunun menüsünde (oyuna sağ tıklayın) ya da oyun içi menüde Ctrl+Alt+Del'e bas'ı seçin. Administrator olarak, parolasız oturum açın."
 
-#: src/settings.rs:405
+#: src/settings.rs:416
 msgid "Windows and DOS games, Store apps, and old Windows installations"
 msgstr "Windows ve DOS oyunları, Store uygulamaları ve eski Windows kurulumları"
 
@@ -7284,7 +7315,7 @@ msgstr "Windows oyunları"
 msgid "Windows hasn't shut down: end it now. What it hasn't saved is lost, and its disk may need checking the next time it starts."
 msgstr "Windows kapanmadı: şimdi sonlandırın. Kaydedilmemiş her şey kaybolur ve bir sonraki başlatmada diskinin denetlenmesi gerekebilir."
 
-#: src/ui/mod.rs:1680
+#: src/ui/mod.rs:1681
 msgid "Windows installers"
 msgstr "Windows yükleyicileri"
 
@@ -7293,9 +7324,9 @@ msgid "Windows is shutting down. Click to ask again (Windows 3.x closes the prog
 msgstr "Windows kapanıyor. Yeniden istemek için tıklayın (Windows 3.x önce öndeki programı kapatır)."
 
 #: src/ui/dialogs.rs:797
-#: src/ui/mod.rs:1682
-#: src/ui/mod.rs:1689
-#: src/ui/mod.rs:1693
+#: src/ui/mod.rs:1683
+#: src/ui/mod.rs:1690
+#: src/ui/mod.rs:1694
 msgid "Windows programs"
 msgstr "Windows programları"
 
@@ -7369,7 +7400,7 @@ msgstr "Blok haritası yazılıyor"
 msgid "X (square)"
 msgstr "X (kare)"
 
-#: src/settings.rs:406
+#: src/settings.rs:417
 msgid "Xbox"
 msgstr "Xbox"
 
@@ -7405,7 +7436,7 @@ msgstr "Bunları daha sonra Ayarlar'dan değiştirebilirsiniz."
 msgid "You can play and add games meanwhile. This is done once."
 msgstr "Bu sırada oynayabilir ve oyun ekleyebilirsiniz. Bu yalnızca bir kez yapılır."
 
-#: src/ui/nearby.rs:347
+#: src/ui/nearby.rs:455
 msgid "You can turn it off here or in Settings, Player profile, at any time."
 msgstr "Bunu istediğiniz zaman buradan veya Ayarlar, Oyuncu profili bölümünden kapatabilirsiniz."
 
@@ -7413,15 +7444,16 @@ msgstr "Bunu istediğiniz zaman buradan veya Ayarlar, Oyuncu profili bölümünd
 msgid "You have {version}."
 msgstr "Sizdeki sürüm: {version}."
 
-#: src/ui/nearby.rs:803
+#: src/ui/nearby.rs:923
 msgid "You're asked again tomorrow."
 msgstr "Yarın yeniden sorulur."
 
-#: src/ui/nearby.rs:111
+#: src/ui/arcade.rs:570
+#: src/ui/nearby.rs:138
 msgid "You're not in the lobby any more: {reason}"
 msgstr "Artık lobide değilsiniz: {reason}"
 
-#: src/ui/nearby.rs:698
+#: src/ui/nearby.rs:818
 msgid "You're visible to other players, so Pogue goes on without its window when you close it: they still see you and can invite you."
 msgstr "Diğer oyunculara görünürsünüz; bu yüzden pencereyi kapattığınızda Pogue penceresiz çalışmaya devam eder: sizi görmeye devam ederler ve davet edebilirler."
 
@@ -7435,7 +7467,7 @@ msgid_plural "Your computer needs {n} changes that only an administrator can mak
 msgstr[0] "Bilgisayarınızda yalnızca bir yöneticinin yapabileceği bir değişiklik gerekiyor:"
 msgstr[1] "Bilgisayarınızda yalnızca bir yöneticinin yapabileceği {n} değişiklik gerekiyor:"
 
-#: src/ui/nearby.rs:700
+#: src/ui/nearby.rs:820
 msgid "Your desktop shows no icon for it: invites come as notifications. Start Pogue to have its window back, and \"pogue --quit\" ends it."
 msgstr "Masaüstünüz onun için simge göstermiyor: davetler bildirim olarak gelir. Penceresini geri getirmek için Pogue'u başlatın; \"pogue --quit\" ise onu kapatır."
 
@@ -7463,7 +7495,7 @@ msgstr "Kütüphaneniz"
 msgid "Your library opens once Windows games are ready. The rest goes on in the background."
 msgstr "Windows oyunları hazır olunca kütüphaneniz açılır. Gerisi arka planda sürer."
 
-#: src/ui/nearby.rs:430
+#: src/ui/nearby.rs:540
 msgid "Your lobby for {title}"
 msgstr "Lobiniz: {title}"
 
@@ -7481,11 +7513,15 @@ msgstr "Kendi wine-pogue klasörünüz kullanılıyor ({folder}): Pogue onu hiç
 msgid "Your picture, made square."
 msgstr "Kare yapılmış resminiz."
 
-#: src/ui/arcade.rs:504
+#: src/ui/nearby.rs:439
+msgid "Your player name"
+msgstr "Oyuncu adınız"
+
+#: src/ui/arcade.rs:629
 msgid "Your time is over. You can get more at the desk."
 msgstr "Süreniz doldu. Görevliden ek süre alabilirsiniz."
 
-#: src/ui/arcade.rs:208
+#: src/ui/arcade.rs:243
 msgid "Your time is over. Your game is paused, and goes on where it was if you get more time at the desk."
 msgstr "Süreniz doldu. Oyununuz duraklatıldı; görevliden ek süre alırsanız kaldığı yerden devam eder."
 
@@ -7502,8 +7538,8 @@ msgid "a file is missing that this game needs: its log says which"
 msgstr "bu oyunun ihtiyaç duyduğu bir dosya eksik: hangisi olduğu günlüğünde yazıyor"
 
 #: src/bundle.rs:669
-#: src/net/receive.rs:444
-#: src/net/receive.rs:455
+#: src/net/receive.rs:445
+#: src/net/receive.rs:456
 msgid "a file that can't be put anywhere safe: {file}"
 msgstr "güvenli bir yere konamayan bir dosya: {file}"
 
@@ -7511,11 +7547,11 @@ msgstr "güvenli bir yere konamayan bir dosya: {file}"
 msgid "a folder's records are too big ({size} bytes)"
 msgstr "bir klasörün kayıtları çok büyük ({size} bayt)"
 
-#: src/net/receive.rs:469
+#: src/net/receive.rs:470
 msgid "a game that wasn't accepted"
 msgstr "kabul edilmemiş bir oyun"
 
-#: src/net/receive.rs:483
+#: src/net/receive.rs:484
 msgid "a game that would go among Windows' own files"
 msgstr "Windows'un kendi dosyalarının arasına gidecek bir oyun"
 
@@ -7561,17 +7597,17 @@ msgstr "ayırma kapsamı tanımlayıcıları döngüye giriyor"
 msgid "an allocation extent descriptor runs past its extent"
 msgstr "bir ayırma kapsamı tanımlayıcısı kapsamının sonunu aşıyor"
 
-#: src/net/receive.rs:385
+#: src/net/receive.rs:386
 msgid "an offer of {n} game"
 msgid_plural "an offer of {n} games"
 msgstr[0] "{n} oyunluk bir teklif"
 msgstr[1] "{n} oyunluk bir teklif"
 
-#: src/net/receive.rs:395
+#: src/net/receive.rs:396
 msgid "an offer that can't be read"
 msgstr "okunamayan bir teklif"
 
-#: src/net/receive.rs:388
+#: src/net/receive.rs:389
 msgid "an offer this Pogue doesn't understand: update Pogue"
 msgstr "bu Pogue'un anlamadığı bir teklif: Pogue'u güncelleyin"
 
@@ -7631,13 +7667,13 @@ msgstr "Pogue'un nerede olduğu anlaşılamıyor"
 
 #: src/android.rs:581
 #: src/android.rs:670
-#: src/net/send.rs:163
-#: src/net/send.rs:198
+#: src/net/send.rs:164
+#: src/net/send.rs:199
 msgid "cancelled"
 msgstr "iptal edildi"
 
-#: src/net/receive.rs:718
-#: src/net/receive.rs:848
+#: src/net/receive.rs:719
+#: src/net/receive.rs:849
 msgid "cancelled on the other computer"
 msgstr "diğer bilgisayarda iptal edildi"
 
@@ -7645,7 +7681,7 @@ msgstr "diğer bilgisayarda iptal edildi"
 msgid "cancelled: what was downloaded is kept, and carries on from there next time"
 msgstr "iptal edildi: indirilenler saklanır ve bir dahaki sefere kaldığı yerden devam eder"
 
-#: src/arcade.rs:213
+#: src/arcade.rs:230
 msgid "choose a code first"
 msgstr "önce bir kod seçin"
 
@@ -7715,8 +7751,8 @@ msgid "couldn't create {folder}: {e}"
 msgstr "oluşturulamadı: {folder}: {e}"
 
 #: src/runtime.rs:694
-#: src/ui/mod.rs:2188
-#: src/ui/mod.rs:2221
+#: src/ui/mod.rs:2189
+#: src/ui/mod.rs:2222
 #: src/ui/windows.rs:1129
 msgid "couldn't delete {folder}: {e}"
 msgstr "silinemedi: {folder}: {e}"
@@ -7729,7 +7765,7 @@ msgstr "framework paketi indirilemedi: {n}: {detail}"
 msgid "couldn't download {name}: {why}"
 msgstr "{name} indirilemedi: {why}"
 
-#: src/play.rs:415
+#: src/play.rs:426
 msgid "couldn't find Pogue's own program file"
 msgstr "Pogue'un kendi program dosyası bulunamadı"
 
@@ -7738,8 +7774,8 @@ msgid "couldn't finish the package: {e}"
 msgstr "paket tamamlanamadı: {e}"
 
 #: src/android.rs:193
-#: src/consoles.rs:462
-#: src/consoles.rs:479
+#: src/consoles.rs:463
+#: src/consoles.rs:480
 msgid "couldn't get the list of downloads: {e}"
 msgstr "indirme listesi alınamadı: {e}"
 
@@ -7777,7 +7813,7 @@ msgstr "taşınamadı: {file}: {e}"
 msgid "couldn't move {from} to {to}: {e}"
 msgstr "taşınamadı: {from} → {to}: {e}"
 
-#: src/ui/mod.rs:1521
+#: src/ui/mod.rs:1522
 msgid "couldn't move {versions}"
 msgstr "taşınamadı: {versions}"
 
@@ -7845,7 +7881,7 @@ msgstr "yeniden adlandırılamadı: {folder}: {e}"
 msgid "couldn't run Wine: {e}"
 msgstr "Wine çalıştırılamadı: {e}"
 
-#: src/play.rs:901
+#: src/play.rs:918
 msgid "couldn't run bash: {e}"
 msgstr "bash çalıştırılamadı: {e}"
 
@@ -7862,7 +7898,7 @@ msgstr "kopyanın Wine'ı çalıştırılamadı: {e}"
 msgid "couldn't run {program}: {e}"
 msgstr "çalıştırılamadı: {program}: {e}"
 
-#: src/settings.rs:265
+#: src/settings.rs:276
 msgid "couldn't save the picture: {e}"
 msgstr "resim kaydedilemedi: {e}"
 
@@ -7878,7 +7914,7 @@ msgstr "kaydedilemedi: {file}: {e}"
 msgid "couldn't set the Direct3D DLL overrides in the prefix"
 msgstr "prefix'te Direct3D DLL geçersiz kılmaları ayarlanamadı"
 
-#: src/play.rs:722
+#: src/play.rs:739
 #: src/wingames.rs:549
 #: src/wingames.rs:1404
 #: src/wingames.rs:1532
@@ -7889,10 +7925,10 @@ msgstr "Wine başlatılamadı: {e}"
 #: src/android.rs:438
 #: src/android.rs:552
 #: src/android.rs:884
-#: src/consoles.rs:551
-#: src/consoles.rs:586
-#: src/consoles.rs:597
-#: src/consoles.rs:1460
+#: src/consoles.rs:552
+#: src/consoles.rs:587
+#: src/consoles.rs:598
+#: src/consoles.rs:1461
 #: src/instances.rs:697
 #: src/jobs.rs:158
 msgid "couldn't start {command}: {error}"
@@ -7902,13 +7938,13 @@ msgstr "başlatılamadı: {command}: {error}"
 msgid "couldn't start {launcher}: {e}"
 msgstr "başlatılamadı: {launcher}: {e}"
 
-#: src/play.rs:434
+#: src/play.rs:450
 msgid "couldn't start {title}: {e}"
 msgstr "başlatılamadı: {title}: {e}"
 
 #: src/android.rs:358
 #: src/android.rs:378
-#: src/consoles.rs:553
+#: src/consoles.rs:554
 msgid "couldn't unpack {file}: {e}"
 msgstr "{file} açılamadı: {e}"
 
@@ -7945,7 +7981,7 @@ msgstr "framework paketlerini indirir"
 msgid "e.g. a black screen after the intro; it closes when I press Continue"
 msgstr "ör. girişten sonra siyah ekran; Devam'a bastığımda kapanıyor"
 
-#: src/net/send.rs:439
+#: src/net/send.rs:440
 msgid "files kept arriving wrong"
 msgstr "dosyalar sürekli hatalı geldi"
 
@@ -8003,7 +8039,7 @@ msgid "it crashed because what Android games run on is incomplete: Pogue's next 
 msgstr "Android oyunlarının çalışma ortamı eksik olduğu için çöktü: Pogue'un bir sonraki güncellemesi bunu düzeltir, Ayarlar'daki “Güncellemeleri denetle” ise hemen düzeltir"
 
 #: src/android.rs:539
-#: src/consoles.rs:576
+#: src/consoles.rs:577
 msgid "it gave no reason"
 msgstr "bir neden belirtilmedi"
 
@@ -8027,7 +8063,7 @@ msgstr "32 bit bir oyun ve bu Linux'ta bunun için gerekenler yok: 32 bit kitapl
 msgid "it is a Windows program: drop it on Pogue to add it as one"
 msgstr "bu bir Windows programı: Windows programı olarak eklemek için Pogue'un üzerine bırakın"
 
-#: src/consoles.rs:1408
+#: src/consoles.rs:1409
 msgid "it isn't in the library any more"
 msgstr "artık kütüphanede değil"
 
@@ -8055,15 +8091,15 @@ msgstr "bu bilgisayardakinden farklı bir işlemci türü için yapılmış"
 msgid "it was made for the Nintendo DSi alone, whose games can't be played"
 msgstr "yalnızca Nintendo DSi için yapılmış; bu konsolun oyunları oynanamıyor"
 
-#: src/ui/mod.rs:1915
+#: src/ui/mod.rs:1916
 msgid "its AppxBundleManifest.xml has no package identity"
 msgstr "AppxBundleManifest.xml dosyasında paket kimliği yok"
 
-#: src/ui/mod.rs:1919
+#: src/ui/mod.rs:1920
 msgid "its AppxManifest.xml has no package identity"
 msgstr "AppxManifest.xml dosyasında paket kimliği yok"
 
-#: src/ui/mod.rs:1913
+#: src/ui/mod.rs:1914
 msgid "its MicrosoftGame.config names no game"
 msgstr "MicrosoftGame.config dosyası hiçbir oyun belirtmiyor"
 
@@ -8110,7 +8146,7 @@ msgstr "dosyaları hasarlı veya eksik"
 msgid "its files aren't where they were"
 msgstr "dosyaları eski yerinde değil"
 
-#: src/consoles.rs:1417
+#: src/consoles.rs:1418
 msgid "its files aren't where they were: {path}"
 msgstr "dosyaları eski yerinde değil: {path}"
 
@@ -8122,7 +8158,7 @@ msgstr "dosyaları okunamıyor"
 msgid "its files can't be read: check their permissions"
 msgstr "dosyaları okunamıyor: izinlerini kontrol edin"
 
-#: src/consoles.rs:1434
+#: src/consoles.rs:1435
 msgid "its files couldn't be made ready: {error}"
 msgstr "dosyaları hazırlanamadı: {error}"
 
@@ -8182,11 +8218,11 @@ msgstr "bağlantı"
 msgid "metadata block {block} is past the metadata file's end"
 msgstr "{block} meta veri bloğu, meta veri dosyasının sonunu aşıyor"
 
-#: src/net/receive.rs:867
+#: src/net/receive.rs:868
 msgid "more of {file} than its size"
 msgstr "{file} boyutundan fazla veri"
 
-#: src/net/receive.rs:462
+#: src/net/receive.rs:463
 msgid "more was sent ({sent}) than was offered ({offered})"
 msgstr "teklif edilenden ({offered}) fazlası gönderildi ({sent})"
 
@@ -8215,7 +8251,7 @@ msgstr "hiç oynanmadı"
 msgid "no Steam user found (only the native Steam is supported, not the Flatpak)"
 msgstr "Steam kullanıcısı bulunamadı (yalnızca yerel Steam desteklenir, Flatpak desteklenmez)"
 
-#: src/play.rs:840
+#: src/play.rs:857
 msgid "no Wine in {folder}"
 msgstr "{folder} içinde Wine yok"
 
@@ -8235,12 +8271,12 @@ msgstr "menü kısayolu yok: {e}"
 msgid "no message"
 msgstr "mesaj yok"
 
-#: src/net/receive.rs:325
+#: src/net/receive.rs:326
 msgid "no one answered"
 msgstr "kimse yanıt vermedi"
 
-#: src/consoles.rs:862
-#: src/consoles.rs:955
+#: src/consoles.rs:863
+#: src/consoles.rs:956
 #: src/playstation.rs:13
 #: src/standard.rs:332
 #: src/xbox.rs:44
@@ -8322,7 +8358,7 @@ msgstr "oyunların ayar dosyalarını başlamadan önce okur"
 msgid "registering {name} in the copy failed (regedit: {s})"
 msgstr "kopyada {name} kaydedilemedi (regedit: {s})"
 
-#: src/net/receive.rs:475
+#: src/net/receive.rs:476
 msgid "saves that would go outside the game's places"
 msgstr "oyunun yerlerinin dışına gidecek kayıtlar"
 
@@ -8362,7 +8398,7 @@ msgstr "bilgisayar Android oyunları için ayarlanamadı ({left}): Çıktı'ya b
 msgid "the computer wasn't allowed to be set up for Android games"
 msgstr "bilgisayarın Android oyunları için ayarlanmasına izin verilmedi"
 
-#: src/net/receive.rs:746
+#: src/net/receive.rs:747
 msgid "the connection to {name} kept being cut off"
 msgstr "{name} ile bağlantı sürekli koptu"
 
@@ -8383,7 +8419,7 @@ msgstr "{file} indirmesi bozuk (SHA-256 değeri sürümdekiyle eşleşmiyor): ye
 msgid "the file is damaged, or isn't an Android game"
 msgstr "dosya bozuk ya da bir Android oyunu değil"
 
-#: src/net/receive.rs:589
+#: src/net/receive.rs:590
 msgid "the file to go on with isn't as far as that: {file}"
 msgstr "devam edilecek dosya o noktaya kadar gelmemiş: {file}"
 
@@ -8396,7 +8432,7 @@ msgstr "kayıtlarının klasörüne yazılamıyor"
 msgid "the folder it was set up from isn't known"
 msgstr "kurulduğu klasör bilinmiyor"
 
-#: src/ui/mod.rs:1757
+#: src/ui/mod.rs:1758
 msgid "the folder you chose"
 msgstr "seçtiğiniz klasör"
 
@@ -8413,7 +8449,7 @@ msgstr "oyun başlatılamadı ya da kendiliğinden durdu: ayrıntılar günlüğ
 msgid "the game couldn't be started: its files may be damaged or incomplete"
 msgstr "oyun başlatılamadı: dosyaları hasarlı veya eksik olabilir"
 
-#: src/consoles.rs:581
+#: src/consoles.rs:582
 #: src/playstation.rs:24
 #: src/xbox.rs:52
 #: src/xbox360.rs:43
@@ -8477,7 +8513,7 @@ msgstr "iş beklenmedik şekilde durdu (Pogue'da bir hata)"
 msgid "the list of downloads has no {name} for this Pogue"
 msgstr "indirme listesinde bu Pogue için {name} yok"
 
-#: src/net/lobby.rs:683
+#: src/net/lobby.rs:709
 msgid "the lobby is closed"
 msgstr "lobi kapandı"
 
@@ -8505,8 +8541,8 @@ msgstr "paketin manifest'inde kimlik yok"
 msgid "the package's manifest names no app"
 msgstr "paketin manifest'i hiçbir uygulama belirtmiyor"
 
-#: src/net/receive.rs:648
-#: src/net/send.rs:227
+#: src/net/receive.rs:649
+#: src/net/send.rs:228
 msgid "the pairing code was typed wrong three times"
 msgstr "eşleştirme kodu üç kez yanlış yazıldı"
 
@@ -8540,11 +8576,11 @@ msgstr "kayıtların son görülen hâli"
 msgid "the shortcut \"{name}\""
 msgstr "\"{name}\" kısayolu"
 
-#: src/net/receive.rs:276
+#: src/net/receive.rs:277
 msgid "the transfer is still going"
 msgstr "aktarım hâlâ sürüyor"
 
-#: src/net/receive.rs:260
+#: src/net/receive.rs:261
 msgid "the transfer was cancelled"
 msgstr "aktarım iptal edildi"
 
@@ -8584,7 +8620,7 @@ msgstr "bu diskte ne paket ne de yükleyici program var"
 msgid "there isn't enough room in {folder}: Android games need {size} free to set up"
 msgstr "{folder} klasöründe yeterli yer yok: Android oyunlarını kurmak için {size} boş alan gerekiyor"
 
-#: src/consoles.rs:475
+#: src/consoles.rs:476
 msgid "there isn't enough room in {folder}: {console} games need {size} free to set up"
 msgstr "{folder} klasöründe yeterli yer yok: {console} oyunlarını kurmak için {size} boş alan gerekiyor"
 
@@ -8597,7 +8633,7 @@ msgstr "diskte yeterli yer yok"
 msgid "there's no AppxManifest.xml in {folder}"
 msgstr "{folder} içinde AppxManifest.xml yok"
 
-#: src/net/receive.rs:817
+#: src/net/receive.rs:818
 msgid "there's only {free} free here, and {size} to receive"
 msgstr "burada yalnızca {free} boş yer var, alınacak olan ise {size}"
 
@@ -8618,9 +8654,9 @@ msgstr "bu Pogue kendini güncelleyemez (kendi derlemeniz ya da yazamadığı bi
 msgid "this computer has to be set up for Android games first: open Pogue and start it from there"
 msgstr "önce bu bilgisayarın Android oyunları için ayarlanması gerekiyor: Pogue'u açın ve oyunu oradan başlatın"
 
-#: src/arcade.rs:318
-#: src/arcade.rs:319
-#: src/play.rs:492
+#: src/arcade.rs:386
+#: src/arcade.rs:387
+#: src/play.rs:508
 msgid "this computer is locked"
 msgstr "bu bilgisayar kilitli"
 
@@ -8669,11 +8705,11 @@ msgid "this file is only a part of the game: use its .xapk, .apks or .apkm"
 msgstr "bu dosya oyunun yalnızca bir parçası: .xapk, .apks veya .apkm dosyasını kullanın"
 
 #: src/standard.rs:334
-#: src/standard.rs:399
+#: src/standard.rs:403
 msgid "this game can't be played yet"
 msgstr "bu oyun henüz oynanamıyor"
 
-#: src/arcade.rs:307
+#: src/arcade.rs:375
 msgid "this game isn't there in arcade mode"
 msgstr "bu oyun arcade modunda yok"
 
@@ -8689,7 +8725,7 @@ msgstr "bu oyun konsolun kendi BIOS'unu gerektiriyor"
 msgid "this game needs the program of a chip that was in its cartridge"
 msgstr "bu oyun, kartuşundaki bir çipin programını gerektiriyor"
 
-#: src/net/lobby.rs:834
+#: src/net/lobby.rs:865
 msgid "this invite isn't open any more"
 msgstr "bu davet artık geçerli değil"
 
@@ -8717,7 +8753,7 @@ msgstr "bu güncelleme oyunun başka bir sürümü için"
 msgid "today"
 msgstr "bugün"
 
-#: src/net/receive.rs:434
+#: src/net/receive.rs:435
 msgid "too many files"
 msgstr "çok fazla dosya"
 
@@ -8779,7 +8815,7 @@ msgstr "uwptool.py apps-json beklenmedik bir şey yazdı: {e}"
 msgid "uwptool.py {what} failed: {message}"
 msgstr "uwptool.py {what} başarısız oldu: {message}"
 
-#: src/ui/mod.rs:2245
+#: src/ui/mod.rs:2246
 msgid "version {slot} is removed"
 msgstr "{slot} sürümü kaldırıldı"
 
@@ -8807,11 +8843,11 @@ msgstr "uyarı: framework paketlerinin hepsi indirilemedi"
 msgid "what is there now couldn't be copied first: {e}"
 msgstr "önce şu anki kayıtların yedeği alınamadı: {e}"
 
-#: src/consoles.rs:480
+#: src/consoles.rs:481
 msgid "what {console} games run on can't be downloaded at the moment: try again later"
 msgstr "{console} oyunlarının çalışma ortamı şu anda indirilemiyor: daha sonra yeniden deneyin"
 
-#: src/consoles.rs:1414
+#: src/consoles.rs:1415
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
 msgstr "{console} oyunlarının çalışma ortamı burada yok: Pogue'u açıp oyunu oradan başlatın"
 
@@ -8820,7 +8856,7 @@ msgid "wine-pogue gives games that use Steam their own offline Steam, so they ru
 msgstr "wine-pogue, Steam kullanan oyunlara kendi çevrimdışı Steam'ini verir; böylece oyunlar Steam istemcisi olmadan çalışır (Steam ile hiç iletişim kurmaz). Oyun gerçek bir Steam istemcisiyle çalıştırılırken bunu kapatmak için işaretleyin."
 
 #: src/ui/bundle.rs:105
-#: src/ui/mod.rs:2793
+#: src/ui/mod.rs:2796
 #: src/ui/windows.rs:258
 #: src/ui/windows.rs:440
 msgid "wine-pogue is still being set up: this works once it's ready."
@@ -8832,7 +8868,7 @@ msgstr "wine-pogue derlemenizle güncel: oyunlar bundan sonra onunla başlar"
 
 #: src/export/games.rs:28
 #: src/export.rs:130
-#: src/run_mode.rs:150
+#: src/run_mode.rs:153
 msgid "wine-pogue isn't installed"
 msgstr "wine-pogue yüklü değil"
 
@@ -8845,7 +8881,7 @@ msgid "wine-pogue isn't installed yet, and {e}."
 msgstr "wine-pogue henüz yüklü değil ve şu hata oluştu: {e}."
 
 #: src/ui/library.rs:127
-#: src/ui/mod.rs:2795
+#: src/ui/mod.rs:2798
 msgid "wine-pogue isn't installed yet."
 msgstr "wine-pogue henüz yüklü değil."
 
@@ -8866,7 +8902,7 @@ msgstr "wine-pogue henüz yüklü değil: kurmak için Pogue'u bir kez açın."
 msgid "wine-pogue isn't installed: open Pogue once to set it up"
 msgstr "wine-pogue yüklü değil: kurmak için Pogue'u bir kez açın"
 
-#: src/play.rs:836
+#: src/play.rs:853
 msgid "wine-pogue isn't installed: open Pogue once, it downloads the runner"
 msgstr "wine-pogue yüklü değil: Pogue'u bir kez açın, çalıştırıcıyı indirir"
 
@@ -8937,12 +8973,12 @@ msgstr "{archive} içinde {file} yok: {error}"
 msgid "{capability}: a restricted capability, which Windows only grants apps the Store allows"
 msgstr "{capability}: kısıtlı bir yetenek; Windows bunu yalnızca Store'un izin verdiği uygulamalara tanır"
 
-#: src/consoles.rs:465
-#: src/consoles.rs:487
+#: src/consoles.rs:466
+#: src/consoles.rs:488
 msgid "{console} games are ready to be added"
 msgstr "Artık {console} oyunları eklenebilir"
 
-#: src/consoles.rs:349
+#: src/consoles.rs:350
 msgid "{console} games can't be played on this computer yet: what they run on isn't made for {arch} processors."
 msgstr "{console} oyunları bu bilgisayarda henüz oynanamıyor: üzerinde çalıştıkları programın {arch} işlemciler için sürümü yok."
 
@@ -8966,7 +9002,7 @@ msgstr "{exe} (AppxManifest.xml'deki) şurada bulunamadı: {folder}"
 msgid "{extension} files"
 msgstr "{extension} dosyaları"
 
-#: src/ui/mod.rs:2782
+#: src/ui/mod.rs:2785
 msgid "{e}. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
 msgstr "{e}. Pogue'un indirdiği wine-pogue'a dönmek için Ayarlar, Güncellemeler bölümünü açın."
 
@@ -8982,7 +9018,7 @@ msgstr "{file} açılamıyor"
 msgid "{file} changed while being packed"
 msgstr "{file} paketlenirken değişti"
 
-#: src/net/send.rs:305
+#: src/net/send.rs:306
 msgid "{file} changed while it was being sent"
 msgstr "{file} gönderilirken değişti"
 
@@ -9003,7 +9039,7 @@ msgstr "{file} tek bir klasör içermiyor"
 msgid "{file} grew past 4 GB when compressed"
 msgstr "{file} sıkıştırıldığında 4 GB'ı aştı"
 
-#: src/play.rs:903
+#: src/play.rs:920
 msgid "{file} has an error: {e}"
 msgstr "{file} içinde bir hata var: {e}"
 
@@ -9071,7 +9107,7 @@ msgstr "{file}, Pogue'un okuyabildiği bir disket kalıbı değil"
 msgid "{file} isn't a hard disk image Pogue can read"
 msgstr "{file}, Pogue'un okuyabildiği bir sabit disk kalıbı değil"
 
-#: src/settings.rs:258
+#: src/settings.rs:269
 #: src/wingames.rs:395
 msgid "{file} isn't a picture Pogue can read: {e}"
 msgstr "{file}, Pogue'un okuyabildiği bir resim değil: {e}"
@@ -9124,7 +9160,7 @@ msgstr "{folder} zaten var: başka bir klasör seçin ya da önce onu taşıyın
 msgid "{folder} has no build yet (build/wine-root): run scripts/build-wine.sh and scripts/build-dxvk.sh"
 msgstr "{folder} içinde henüz derleme yok (build/wine-root): scripts/build-wine.sh ve scripts/build-dxvk.sh betiklerini çalıştırın"
 
-#: src/ui/mod.rs:1869
+#: src/ui/mod.rs:1870
 msgid "{folder} holds the files of {version}, which boots from its whole hard disk as an image (a .img file, as DOSBox-X's IMGMAKE makes), not from a folder: add the disk image instead."
 msgstr "{folder}, bir klasörden değil, tüm sabit diskinden kalıp olarak (DOSBox-X'in IMGMAKE ile yaptığı gibi bir .img dosyası) önyüklenen {version} dosyalarını içeriyor: bunun yerine disk kalıbını ekleyin."
 
@@ -9168,7 +9204,7 @@ msgstr "{folder} başka bir Wine ile oluşturulmuş: wine-pogue'un Wine'ı onu i
 msgid "{game} isn't installed"
 msgstr "{game} yüklü değil"
 
-#: src/run_mode.rs:157
+#: src/run_mode.rs:160
 msgid "{game} isn't set up"
 msgstr "{game} kurulu değil"
 
@@ -9220,7 +9256,7 @@ msgstr "{launcher} onu başlatmadı ya da hemen kapandı"
 msgid "{link}: plays it from a link, a shortcut or a terminal. Click to copy the link."
 msgstr "{link}: bir bağlantıdan, kısayoldan veya terminalden oynatır. Bağlantıyı kopyalamak için tıklayın."
 
-#: src/ui/nearby.rs:566
+#: src/ui/nearby.rs:679
 msgid "{ms} ms"
 msgstr "{ms} ms"
 
@@ -9244,52 +9280,52 @@ msgstr "{name} (kaynak: {how})"
 msgid "{name} accepted. Type the code it shows, so it knows this is your computer."
 msgstr "{name} kabul etti. Bunun sizin bilgisayarınız olduğunu bilmesi için orada gösterilen kodu yazın."
 
-#: src/net/send.rs:56
+#: src/net/send.rs:57
 msgid "{name} answered with another key than it announced: not sending"
 msgstr "{name} duyurduğundan farklı bir anahtarla yanıt verdi: gönderilmiyor"
 
-#: src/net/lobby.rs:703
+#: src/net/lobby.rs:729
 msgid "{name} can't be invited now"
 msgstr "{name} şu anda davet edilemiyor"
 
-#: src/net/lobby.rs:1161
-#: src/net/send.rs:48
+#: src/net/lobby.rs:1248
+#: src/net/send.rs:49
 msgid "{name} can't be reached"
 msgstr "{name} bilgisayarına ulaşılamıyor"
 
-#: src/net/send.rs:514
+#: src/net/send.rs:539
 msgid "{name} can't be reached any more"
 msgstr "{name} bilgisayarına artık ulaşılamıyor"
 
-#: src/net/receive.rs:621
-#: src/net/receive.rs:629
-#: src/net/receive.rs:807
-#: src/net/receive.rs:931
+#: src/net/receive.rs:622
+#: src/net/receive.rs:630
+#: src/net/receive.rs:808
+#: src/net/receive.rs:932
 msgid "{name} cancelled: {reason}"
 msgstr "{name} iptal etti: {reason}"
 
-#: src/net/send.rs:214
+#: src/net/send.rs:215
 msgid "{name} couldn't prove it's the computer the code came from"
 msgstr "{name}, kodun geldiği bilgisayar olduğunu kanıtlayamadı"
 
-#: src/net/send.rs:473
+#: src/net/send.rs:497
 msgid "{name} declined"
 msgstr "{name} reddetti"
 
-#: src/net/send.rs:473
-#: src/net/send.rs:523
+#: src/net/send.rs:497
+#: src/net/send.rs:548
 msgid "{name} declined: {reason}"
 msgstr "{name} reddetti: {reason}"
 
-#: src/net/receive.rs:788
+#: src/net/receive.rs:789
 msgid "{name} didn't come back"
 msgstr "{name} geri gelmedi"
 
-#: src/run_mode.rs:121
+#: src/run_mode.rs:124
 msgid "{name} didn't start"
 msgstr "{name} başlamadı"
 
-#: src/net/send.rs:66
+#: src/net/send.rs:67
 msgid "{name} has a Pogue too old or too new to receive from this one: update both"
 msgstr "{name} bilgisayarındaki Pogue, bundan almak için fazla eski ya da fazla yeni: ikisini de güncelleyin"
 
@@ -9299,12 +9335,14 @@ msgid "{name} has no version slot {slot}"
 msgstr "{name} için {slot} sürüm yuvası yok"
 
 #: src/background.rs:147
-#: src/ui/nearby.rs:175
+#: src/ui/nearby.rs:202
 msgid "{name} invites you to play"
 msgstr "{name} sizi oynamaya davet ediyor"
 
-#: src/ui/nearby.rs:165
-#: src/ui/nearby.rs:373
+#: src/ui/arcade.rs:562
+#: src/ui/nearby.rs:192
+#: src/ui/nearby.rs:395
+#: src/ui/nearby.rs:481
 msgid "{name} invites you to play {title}"
 msgstr "{name} sizi oynamaya davet ediyor: {title}"
 
@@ -9312,15 +9350,15 @@ msgstr "{name} sizi oynamaya davet ediyor: {title}"
 msgid "{name} is a folder"
 msgstr "{name} bir klasör"
 
-#: src/ui/mod.rs:1975
+#: src/ui/mod.rs:1976
 msgid "{name} is a framework package (a runtime apps depend on), not an app: importing it, so the apps that need it find it."
 msgstr "{name} bir uygulama değil, bir framework paketi (uygulamaların dayandığı bir çalışma zamanı): ihtiyaç duyan uygulamalar bulabilsin diye içe aktarılıyor."
 
-#: src/ui/mod.rs:2005
+#: src/ui/mod.rs:2006
 msgid "{name} is at version {slot}"
 msgstr "{name} artık {slot} sürümünde"
 
-#: src/net/receive.rs:302
+#: src/net/receive.rs:303
 msgid "{name} is busy: try again in a minute"
 msgstr "{name} meşgul: bir dakika sonra yeniden deneyin"
 
@@ -9328,7 +9366,7 @@ msgstr "{name} meşgul: bir dakika sonra yeniden deneyin"
 msgid "{name} is not set up"
 msgstr "{name} kurulu değil"
 
-#: src/play.rs:843
+#: src/play.rs:860
 msgid "{name} is not set up in {folder}"
 msgstr "{name}, {folder} içinde kurulu değil"
 
@@ -9340,7 +9378,7 @@ msgstr "{name} kuruldu"
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr "{name} bir DOS dosya adı (8.3) değil"
 
-#: src/ui/mod.rs:1898
+#: src/ui/mod.rs:1899
 msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a Linux game, a console game, a classic adventure, a Flash game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
 msgstr "{name}, Pogue'un yükleyebileceği bir şey değil: bir paket dosyası (.appx, .msix, .appxbundle, .msixbundle, Windows Phone .xap), bir Windows yükleyicisi veya programı (.exe, .msi), bir Windows 3.x veya DOS oyunu (.exe, .com), bir Android oyunu (.apk, .xapk, .apks, .apkm), bir Linux oyunu, bir konsol oyunu, bir klasik macera oyunu, bir Flash oyunu, bir oyun klasörü, bir .pogue arşivi ya da bir disk kalıbı (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) bırakın."
 
@@ -9360,7 +9398,7 @@ msgstr "{name} size oyun göndermek istiyor."
 msgid "{name} wants to send you saves for games you have."
 msgstr "{name} size sahip olduğunuz oyunlar için kayıt göndermek istiyor."
 
-#: src/ui/mod.rs:1516
+#: src/ui/mod.rs:1517
 msgid "{name} {slot} stays as it was: {e}"
 msgstr "{name} {slot} olduğu gibi kalıyor: {e}"
 
@@ -9372,33 +9410,33 @@ msgstr "{name} {version} (kaynak: {how})"
 msgid "{name} {version} — another version of {title}"
 msgstr "{name} {version} — {title} için başka bir sürüm"
 
-#: src/net/send.rs:451
+#: src/net/send.rs:475
 msgid "{name}'s Pogue can't take saves on their own: update it"
 msgstr "{name} bilgisayarındaki Pogue tek başına kayıt alamıyor: onu güncelleyin"
 
-#: src/net/receive.rs:247
+#: src/net/receive.rs:248
 msgid "{name}'s Pogue is too new for this one: update Pogue"
 msgstr "{name} bilgisayarındaki Pogue bunun için fazla yeni: Pogue'u güncelleyin"
 
-#: src/net/lobby.rs:1088
+#: src/net/lobby.rs:1174
 msgid "{name}'s Pogue is too old to play together with this one: it needs an update."
 msgstr "{name} adlı oyuncunun Pogue'u bununla birlikte oynamak için fazla eski: güncellenmesi gerekiyor."
 
-#: src/ui/nearby.rs:484
+#: src/ui/nearby.rs:595
 msgid "{name}'s lobby for {title}"
 msgstr "{name} adlı oyuncunun lobisi: {title}"
 
 #: src/android.rs:754
-#: src/consoles.rs:849
-#: src/consoles.rs:857
-#: src/consoles.rs:862
-#: src/consoles.rs:873
+#: src/consoles.rs:850
+#: src/consoles.rs:858
+#: src/consoles.rs:863
+#: src/consoles.rs:874
 #: src/ui/consoles.rs:80
 #: src/ui/consoles.rs:81
 #: src/ui/folders.rs:86
 #: src/ui/folders.rs:295
-#: src/ui/mod.rs:1434
-#: src/ui/mod.rs:1908
+#: src/ui/mod.rs:1435
+#: src/ui/mod.rs:1909
 msgid "{name}: {message}"
 msgstr "{name}: {message}"
 
@@ -9444,13 +9482,13 @@ msgid_plural "{n} files couldn't be added"
 msgstr[0] "{n} dosya eklenemedi"
 msgstr[1] "{n} dosya eklenemedi"
 
-#: src/net/receive.rs:920
+#: src/net/receive.rs:921
 msgid "{n} file didn't arrive right"
 msgid_plural "{n} files didn't arrive right"
 msgstr[0] "{n} dosya hatalı geldi"
 msgstr[1] "{n} dosya hatalı geldi"
 
-#: src/ui/mod.rs:2261
+#: src/ui/mod.rs:2262
 msgid "{n} found"
 msgid_plural "{n} found"
 msgstr[0] "{n} tane bulundu"
@@ -9475,7 +9513,7 @@ msgid_plural "{n} games are in the library: {titles}"
 msgstr[0] "Kütüphanede {n} oyun var: {titles}"
 msgstr[1] "Kütüphanede {n} oyun var: {titles}"
 
-#: src/consoles.rs:914
+#: src/consoles.rs:915
 msgid "{n} game is in your library"
 msgid_plural "{n} games are in your library"
 msgstr[0] "Kütüphanenizde {n} oyun var"
@@ -9506,7 +9544,7 @@ msgstr[0] "{n} oyun, {size}"
 msgstr[1] "{n} oyun, {size}"
 
 #: src/tray.rs:128
-#: src/ui/nearby.rs:267
+#: src/ui/nearby.rs:297
 msgid "{n} invite is waiting"
 msgid_plural "{n} invites are waiting"
 msgstr[0] "{n} davet bekliyor"
@@ -9520,14 +9558,14 @@ msgstr "{n} km"
 msgid "{n} m"
 msgstr "{n} m"
 
-#: src/ui/arcade.rs:197
+#: src/ui/arcade.rs:232
 msgid "{n} minute is left and kept for you."
 msgid_plural "{n} minutes are left and kept for you."
 msgstr[0] "{n} dakikanız kaldı, sizin için saklanıyor."
 msgstr[1] "{n} dakikanız kaldı, sizin için saklanıyor."
 
-#: src/arcade.rs:458
-#: src/ui/arcade.rs:396
+#: src/arcade.rs:535
+#: src/ui/arcade.rs:431
 msgid "{n} minute left"
 msgid_plural "{n} minutes left"
 msgstr[0] "{n} dakika kaldı"
@@ -9539,7 +9577,7 @@ msgid_plural "{n} more games in your folders can be installed"
 msgstr[0] "Klasörlerinizde yüklenebilecek {n} oyun daha var"
 msgstr[1] "Klasörlerinizde yüklenebilecek {n} oyun daha var"
 
-#: src/ui/nearby.rs:563
+#: src/ui/nearby.rs:676
 msgid "{n} player"
 msgid_plural "{n} players"
 msgstr[0] "{n} oyuncu"
@@ -9555,12 +9593,12 @@ msgstr[1] "{n} ücretsiz eklentiden {on} tanesi açık"
 msgid "{other} is using the CD drive: close it first"
 msgstr "CD sürücüsünü {other} kullanıyor: önce onu kapatın"
 
-#: src/ui/mod.rs:1961
+#: src/ui/mod.rs:1962
 msgid "{path} doesn't exist."
 msgstr "{path} mevcut değil."
 
 #: src/bundle.rs:881
-#: src/net/receive.rs:573
+#: src/net/receive.rs:574
 msgid "{path}: a folder is in the way"
 msgstr "{path}: orada bir klasör engel oluyor"
 
@@ -9573,7 +9611,7 @@ msgstr "GitHub'da {product}"
 msgid "{program} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings) and try again."
 msgstr "{program} 32 bit bir program ve bu wine-pogue ({version}) 32 bit programları çalıştıramıyor: wine-uwp 11.22-uwp7 ve sonrası çalıştırabilir. wine-pogue'u güncelleyin (Ayarlar) ve yeniden deneyin."
 
-#: src/play.rs:853
+#: src/play.rs:870
 msgid "{program}, chosen in {title}'s Options to start instead of {exe}, isn't in its package any more"
 msgstr "{exe} yerine başlatılmak üzere Seçenekler'de seçilen {program} ({title}) artık paketinde yok"
 
@@ -9623,7 +9661,7 @@ msgstr "{title}, {launcher} başlatıcısına ait: orada kaldırılır ve kaldı
 msgid "{title} boots from a hard disk image only"
 msgstr "{title} yalnızca bir sabit disk kalıbından önyüklenir"
 
-#: src/net/lobby.rs:573
+#: src/net/lobby.rs:579
 msgid "{title} can't be played together with others"
 msgstr "{title} başkalarıyla birlikte oynanamıyor"
 
@@ -9636,24 +9674,24 @@ msgstr "{title} okunamıyor: {e}"
 msgid "{title} can't start: {why}."
 msgstr "{title} başlatılamıyor: {why}."
 
-#: src/ui/mod.rs:1452
+#: src/ui/mod.rs:1453
 msgid "{title} crashed."
 msgstr "{title} çöktü."
 
-#: src/run_mode.rs:168
+#: src/run_mode.rs:173
 msgid "{title} crashed. The backtrace and log below help when reporting it."
 msgstr "{title} çöktü. Aşağıdaki geri izleme ve günlük, sorunu bildirirken işe yarar."
 
-#: src/run_mode.rs:102
-#: src/run_mode.rs:177
+#: src/run_mode.rs:105
+#: src/run_mode.rs:182
 msgid "{title} didn't run"
 msgstr "{title} çalışmadı"
 
-#: src/ui/arcade.rs:422
+#: src/ui/arcade.rs:463
 msgid "{title} didn't start. Ask at the desk if you need help."
 msgstr "{title} başlamadı. Yardım gerekirse görevliye başvurun."
 
-#: src/ui/mod.rs:1455
+#: src/ui/mod.rs:1456
 msgid "{title} didn't start: {e}."
 msgstr "{title} başlamadı: {e}."
 
@@ -9669,7 +9707,7 @@ msgstr "Arşivde {title} için klasör yok"
 msgid "{title} is 32-bit, and this wine-pogue runs 64-bit programs only"
 msgstr "{title} 32 bit, bu wine-pogue ise yalnızca 64 bit programları çalıştırıyor"
 
-#: src/play.rs:846
+#: src/play.rs:863
 msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner: check for updates in Settings."
 msgstr "{title} 32 bit bir oyun ve yalnızca 64 bit çalıştırıcı onu çalıştıramaz. Bunun için wine-pogue-runner gerekir: Ayarlar'dan güncellemeleri denetleyin."
 
@@ -9681,7 +9719,7 @@ msgstr "{title} bir Linux programı. Çalışırken bu bilgisayarda sizin yapabi
 msgid "{title} is a whole Windows installation, which a bundle can't carry yet."
 msgstr "{title} eksiksiz bir Windows kurulumu; .pogue arşivleri bunu henüz taşıyamıyor."
 
-#: src/play.rs:475
+#: src/play.rs:491
 msgid "{title} is already running (process {pid})"
 msgstr "{title} zaten çalışıyor (işlem {pid})"
 
@@ -9703,11 +9741,11 @@ msgstr "{title} zaten kütüphanede."
 msgid "{title} is in the library: start it to install Windows"
 msgstr "{title} kütüphanede: Windows'u yüklemek için başlatın"
 
-#: src/consoles.rs:913
+#: src/consoles.rs:914
 msgid "{title} is in your library"
 msgstr "{title} kütüphanenizde"
 
-#: src/consoles.rs:872
+#: src/consoles.rs:873
 msgid "{title} is installed"
 msgstr "{title} yüklendi"
 
@@ -9717,20 +9755,20 @@ msgstr "{title} yüklendi."
 
 #: src/android.rs:798
 #: src/ui/consoles.rs:244
-#: src/ui/mod.rs:2208
-#: src/ui/mod.rs:2230
+#: src/ui/mod.rs:2209
+#: src/ui/mod.rs:2231
 #: src/ui/windows.rs:1131
 msgid "{title} is removed"
 msgstr "{title} kaldırıldı"
 
-#: src/ui/arcade.rs:412
+#: src/ui/arcade.rs:453
 msgid "{title} is running"
 msgstr "{title} çalışıyor"
 
 #: src/export/games.rs:25
 #: src/export.rs:127
-#: src/ui/mod.rs:2183
-#: src/ui/mod.rs:2215
+#: src/ui/mod.rs:2184
+#: src/ui/mod.rs:2216
 msgid "{title} is running: close it first"
 msgstr "{title} çalışıyor: önce onu kapatın"
 
@@ -9758,7 +9796,7 @@ msgstr "{title} hâlâ kuruluyor: önce onu bitirin"
 
 #: src/ui/android.rs:222
 #: src/ui/consoles.rs:239
-#: src/ui/mod.rs:2164
+#: src/ui/mod.rs:2165
 #: src/ui/windows.rs:1111
 msgid "{title} is still in Steam: {e}"
 msgstr "{title} hâlâ Steam'de: {e}"
@@ -9792,22 +9830,22 @@ msgstr "{title} Proton (umu-run) ile çalışıyordu, ama o burada yüklü deği
 msgid "{title} runs with Proton here: the copy runs it with wine-pogue's Wine"
 msgstr "{title} burada Proton ile çalışıyor: kopya onu wine-pogue'un Wine'ı ile çalıştırır"
 
-#: src/ui/mod.rs:1792
+#: src/ui/mod.rs:1793
 msgid "{title} starts in 386 mode now, on MS-DOS {version}."
 msgstr "{title} artık 386 modunda, MS-DOS {version} üzerinde başlıyor."
 
-#: src/run_mode.rs:100
-#: src/run_mode.rs:172
+#: src/run_mode.rs:103
+#: src/run_mode.rs:177
 msgid "{title} stopped after {n} second with exit status {status}."
 msgid_plural "{title} stopped after {n} seconds with exit status {status}."
 msgstr[0] "{title}, {n} saniye sonra {status} çıkış durumuyla durdu."
 msgstr[1] "{title}, {n} saniye sonra {status} çıkış durumuyla durdu."
 
-#: src/ui/mod.rs:1456
+#: src/ui/mod.rs:1457
 msgid "{title} stopped with exit status {status}."
 msgstr "{title}, {status} çıkış durumuyla durdu."
 
-#: src/ui/mod.rs:1454
+#: src/ui/mod.rs:1455
 msgid "{title} stopped: {e}."
 msgstr "{title} durdu: {e}."
 
@@ -9875,7 +9913,7 @@ msgstr "{version} (klasör eksik)"
 msgid "{version} is the newest"
 msgstr "{version} en yeni sürüm"
 
-#: src/ui/mod.rs:2992
+#: src/ui/mod.rs:2995
 msgid "{what} ({why})"
 msgstr "{what} ({why})"
 
@@ -9935,7 +9973,7 @@ msgstr "☰ Tüm eylemler"
 msgid "⚠ Crash backtrace"
 msgstr "⚠ Çökme geri izlemesi"
 
-#: src/ui/mod.rs:2931
+#: src/ui/mod.rs:2934
 msgid "⚠ {n} warning: see Output"
 msgid_plural "⚠ {n} warnings: see Output"
 msgstr[0] "⚠ {n} uyarı: Çıktı'ya bakın"

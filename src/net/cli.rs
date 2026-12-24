@@ -188,7 +188,9 @@ pub fn play() -> i32 {
     let settings = crate::settings::Settings::load();
     let hub = Hub::new();
     hub.set_library(&lobby::library());
-    let shown = super::discover::Shown { offers: settings.network_visible, player: settings.visible_to_players() };
+    let shown = super::discover::Shown { offers: settings.takes_offers(), player: settings.visible_to_players() };
+    // (a computer in arcade mode takes that mode's orders too: "arcade", then one)
+    let mode = crate::arcade::is_on().then(|| crate::arcade::Mode::start(Some(hub.clone()), || {}));
     let _service = match super::Service::start(&super::shown_name(&settings), shown, &hub, Arc::new(|| {})) {
         Ok(s) => s,
         Err(e) => {
@@ -213,6 +215,10 @@ pub fn play() -> i32 {
             });
         }
         let said = match words[0] {
+            "arcade" => serde_json::json!(mode.as_ref().and_then(|m| Some(crate::arcade::order(m.arcade.as_ref().ok()?, &m.shown, arg)))),
+            "play" => serde_json::json!(lobby::library().iter().find(|a| a.id() == arg).map(|a| {
+                crate::play::start_with(a, false, None, &words[2..].iter().map(|w| w.to_string()).collect::<Vec<_>>())
+            })),
             "around" => serde_json::json!(around.iter().map(|(p, s)| serde_json::json!({"name": s.card.name, "playing": s.card.playing, "picture": s.picture.is_some(),
                 "computer": p.name, "offers": p.offers, "room": s.card.room.as_ref().map(|r| &r.1.title)})).collect::<Vec<_>>()),
             "open" => serde_json::json!(lobby::library().iter().find(|a| a.id() == arg).map(|a| hub.open(a))),

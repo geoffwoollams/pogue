@@ -32,6 +32,9 @@ pub const MIN_PROTOCOL: u32 = 1;
 /// sent along.
 pub const CAPS: &[&str] = &["games", "store", "prefix", "saves", "saves-only", "resume", "zstd", "runner", "dosbox", "lobby"];
 
+/// Said by a computer in arcade mode: those play together among themselves.
+pub const ARCADE: &str = "arcade";
+
 /// Limits for what the other side sends: a stranger's offer is small; a file list only comes once a transfer was accepted.
 pub const HELLO_LIMIT: usize = 16 << 10;
 pub const OFFER_LIMIT: usize = 4 << 20;

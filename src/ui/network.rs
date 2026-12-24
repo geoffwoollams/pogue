@@ -48,7 +48,7 @@ impl Gui {
         }
         let wake = self.wake();
         let name = crate::net::shown_name(&self.settings);
-        let shown = crate::net::discover::Shown { offers: self.settings.network_visible, player: self.settings.visible_to_players() };
+        let shown = crate::net::discover::Shown { offers: self.settings.takes_offers(), player: self.settings.visible_to_players() };
         match crate::net::Service::start(&name, shown, &self.hub, std::sync::Arc::new(wake)) {
             Ok(s) => {
                 if let Some(e) = &s.error {

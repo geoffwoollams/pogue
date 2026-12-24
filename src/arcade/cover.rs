@@ -17,6 +17,7 @@ enum Order {
 }
 
 /// Every call returns at once: a thread does it.
+#[derive(Clone)]
 pub struct Cover(Option<Sender<Order>>);
 
 impl Cover {
