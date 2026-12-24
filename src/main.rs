@@ -4,6 +4,7 @@ mod i18n;
 mod analytics;
 mod android;
 mod apps;
+mod arcade;
 mod arch;
 mod appx;
 mod bundle;
@@ -114,6 +115,7 @@ Usage:
                                controller layouts), to add to Pogue on another computer by opening it there. GAME:
                                a Store app's package name, or win:<id> for a Windows, Windows 3.x or DOS game
                                (pogue --known-games lists them)
+  pogue --arcade-reset         turn arcade mode off and forget its code (for an owner who forgot it)
   pogue --version
 ";
 
@@ -161,6 +163,17 @@ fn main() {
                     std::process::exit(2);
                 };
                 std::process::exit(run_mode::open_with_wine(std::path::Path::new(&file), args.collect()));
+            }
+            "--arcade-session" => std::process::exit(arcade::session::run()),
+            "--arcade-reset" => {
+                match arcade::reset() {
+                    Ok(()) => println!("Arcade mode is off and its code is forgotten. Start Pogue again; a code can be chosen in Settings, under Advanced."),
+                    Err(e) => {
+                        eprintln!("{e}");
+                        std::process::exit(1);
+                    }
+                }
+                return;
             }
             "--version" | "-V" => {
                 println!("pogue {}", selfinstall::VERSION);
@@ -341,6 +354,10 @@ fn main() {
                 let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
                 jobs.queue("test", move |ctx| console.set_up(ctx)); // not translated: a job run in the terminal (CLI), its title never shown
                 std::process::exit(job_in_terminal(jobs));
+            }
+            "--test-arcade" => {
+                // for testing: arcade mode without a window (its code), taking orders from standard input
+                std::process::exit(arcade::in_terminal(args.next().as_deref()));
             }
             a if test_console(a, "add").is_some() => {
                 // for testing: add a console's games as dropping them on the library does

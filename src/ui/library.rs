@@ -286,14 +286,14 @@ impl Gui {
         }
         // square corners; the card takes on its app's colour: faintly, more when pointed at, most when selected; each
         // change eases in
+        let base = if v.dark_mode { v.faint_bg_color } else { Color32::from_gray(250) };
         match self.tint_of(ui, a) {
             Some(t) => {
-                let base = if v.dark_mode { v.faint_bg_color } else { Color32::from_gray(250) };
                 let k = 0.14 + 0.10 * hover.max(sel) + 0.10 * sel;
                 ui.painter().rect_filled(rect, 0.0, tint::mix(base, t, k));
             }
             None => {
-                let plain = tint::mix(tint::mix(v.faint_bg_color, v.widgets.hovered.bg_fill, hover), v.selection.bg_fill.gamma_multiply(0.6), sel);
+                let plain = tint::mix(tint::mix(base, v.widgets.hovered.bg_fill, hover), v.selection.bg_fill.gamma_multiply(0.6), sel);
                 ui.painter().rect_filled(rect, 0.0, plain);
             }
         }

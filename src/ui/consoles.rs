@@ -678,6 +678,8 @@ impl Gui {
         if changed {
             self.settings.save();
         }
+        ui.add_space(8.0);
+        self.arcade_settings(ui);
     }
 
     /// Who plays with what: each controller plugged in, and the keyboard, given to a player.

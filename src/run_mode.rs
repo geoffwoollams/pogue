@@ -105,6 +105,10 @@ fn run_other(id: &str, from_gui: bool) -> i32 {
 /// Wine in the prefix kept for these (made the first time), started as Windows would (`wine start /unix`), in its own
 /// folder. Pogue doesn't wait for it.
 pub fn open_with_wine(file: &std::path::Path, args: Vec<String>) -> i32 {
+    if crate::arcade::is_on() {
+        eprintln!("pogue: arcade mode is on");
+        return 1;
+    }
     let settings = Settings::load();
     let rt = Runtime::current(&settings);
     let name = file.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| file.display().to_string());
@@ -118,6 +122,10 @@ pub fn open_with_wine(file: &std::path::Path, args: Vec<String>) -> i32 {
 }
 
 pub fn main(pkg: &str, from_gui: bool, open: Option<String>) -> i32 {
+    if let Err(e) = crate::arcade::enter(pkg) {
+        eprintln!("pogue: {e}");
+        return 1;
+    }
     if crate::others::source_of(pkg).is_some() {
         return run_other(pkg, from_gui);
     }

@@ -1,0 +1,590 @@
+//! Arcade mode's screens: the lock, the visitors' library, the owner's way in, and the section in Settings. While it is on,
+//! visitors see nothing of the rest of the window: `arcade_frame` draws in place of it.
+use super::fonts::Weight;
+use super::{Dim, Gui};
+use crate::apps::App;
+use crate::arcade::{self, Mode, Place};
+use crate::{play, util};
+use eframe::egui::{self, Color32, FontId, RichText, Sense, Vec2};
+use pogue_arcade_protocol::code::Wrong;
+use pogue_arcade_protocol::message::{Command, Refusal, State};
+use pogue_arcade_protocol::station::Pairing;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+/// The owner's view closes by itself after this long without a key, a click or a movement.
+const OWNER_IDLE: Duration = Duration::from_secs(10 * 60);
+/// The shortest code.
+const CODE_MIN: usize = 4;
+
+#[derive(Default)]
+pub struct ArcadeUi {
+    /// The owner is asked for the code, and what is typed.
+    asking: Option<String>,
+    /// How the code did: being looked at, or wrong.
+    checking: Arc<Mutex<Checking>>,
+    /// The owner uses the whole of Pogue, and did something last then.
+    owner: Option<Instant>,
+    /// A game that didn't start.
+    pub failed: Option<String>,
+    search: String,
+    last_front: Option<Instant>,
+    /// In Settings.
+    new_code: (String, String),
+    name: Option<String>,
+    said: Option<Result<String, String>>,
+    /// Changing the login screen.
+    login: Option<usize>,
+}
+
+#[derive(Default, Clone, PartialEq)]
+enum Checking {
+    #[default]
+    No,
+    Busy,
+    Right,
+    Wrong(String),
+}
+
+impl Gui {
+    pub(super) fn arcade_at_start(&mut self) {
+        if arcade::is_on() {
+            self.arcade = Some(Mode::start(self.arcade_wake()));
+        }
+        // (for pictures of what the owner sees)
+        #[cfg(debug_assertions)]
+        if std::env::var_os("POGUE_TEST_OWNER").is_some() {
+            self.arcade_ui.owner = Some(Instant::now());
+        }
+    }
+
+    fn arcade_wake(&self) -> impl Fn() + Send + Sync + 'static {
+        let c = self.ctx.clone();
+        move || c.request_repaint()
+    }
+
+    /// Whether what is seen now is the visitors'.
+    pub(super) fn for_visitors(&self) -> bool {
+        self.arcade.is_some() && self.arcade_ui.owner.is_none()
+    }
+
+    /// The visitors' screen in place of the window's own; false when there is none.
+    pub(super) fn arcade_frame(&mut self, ctx: &egui::Context) -> bool {
+        let Some(mode) = &self.arcade else { return false };
+        let running = play::all_running();
+        let title = |k: &String| self.apps.iter().find(|a| a.play_key() == *k).map_or_else(|| k.clone(), |a| self.title_of(a));
+        mode.set_game(running.first().map(title));
+        if *self.arcade_ui.checking.lock().unwrap() == Checking::Right {
+            *self.arcade_ui.checking.lock().unwrap() = Checking::No;
+            self.arcade_ui.asking = None;
+            self.arcade_ui.owner = Some(Instant::now());
+        }
+        if let Some(last) = &mut self.arcade_ui.owner {
+            if ctx.input(|i| !i.events.is_empty()) {
+                *last = Instant::now();
+            }
+            if last.elapsed() < OWNER_IDLE {
+                self.owner_bar(ctx);
+                return false;
+            }
+            self.owner_leaves();
+        }
+        let Some(mode) = &self.arcade else { return false };
+        // visitors can't close it (Alt+F4)
+        if ctx.input(|i| i.viewport().close_requested()) && std::env::var_os("POGUE_TEST_SCREENSHOT").is_none() {
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+        }
+        let shown = mode.now();
+        if mode.take_back() {
+            if let Some(k) = running.first().cloned() {
+                std::thread::spawn(move || play::focus(&k));
+            }
+        }
+        // over everything while it is locked, and whenever no game is
+        let front = shown.locked.is_some() || running.is_empty();
+        if front && self.arcade_ui.last_front.is_none_or(|t| t.elapsed() > Duration::from_millis(700)) {
+            self.arcade_ui.last_front = Some(Instant::now());
+            let (full, small, focused) = ctx.input(|i| (i.viewport().fullscreen, i.viewport().minimized, i.focused));
+            if small == Some(true) {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+            }
+            if full != Some(true) {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(true));
+            }
+            if !focused {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+            }
+        }
+        if let Some(why) = shown.locked {
+            self.arcade_ui.failed = None;
+            self.lock_screen(ctx, why, &shown);
+        } else {
+            self.visitors_library(ctx, &running);
+        }
+        self.ask_code(ctx);
+        super::shade::buttons(ctx, &self.button_shade);
+        ctx.request_repaint_after(Duration::from_millis(500));
+        true
+    }
+
+    fn owner_leaves(&mut self) {
+        self.arcade_ui.owner = None;
+        self.dialog = None;
+        self.asks.clear();
+        self.arcade_ui.search.clear();
+    }
+
+    /// What tells the owner that the rest is as visitors see it.
+    fn owner_bar(&mut self, ctx: &egui::Context) {
+        let mut leave = false;
+        egui::TopBottomPanel::bottom("arcade-owner").show(ctx, |ui| {
+            ui.add_space(4.0);
+            ui.horizontal_wrapped(|ui| {
+                ui.label(t!("Arcade mode is on, and you opened Pogue as its owner."));
+                leave = ui.button(t!("Back to arcade mode")).clicked();
+            });
+            ui.add_space(4.0);
+        });
+        if leave {
+            self.owner_leaves();
+        }
+    }
+
+    fn lock_screen(&mut self, ctx: &egui::Context, why: State, shown: &arcade::Shown) {
+        let left = self.arcade.as_ref().and_then(|m| m.arcade.as_ref().ok()).map_or(0, |a| a.status().left_secs);
+        let kept = || tn!(left.div_ceil(60), "{n} minute is left and kept for you.", "{n} minutes are left and kept for you.");
+        let about: String = match why {
+            State::TimeUp if shown.game.is_some() => t!("Your time is over. Your game is paused, and goes on where it was if you get more time at the desk.").into(),
+            State::TimeUp => t!("Your time is over. You can get more at the desk.").into(),
+            State::Locked => format!("{} {}", t!("It was locked from the desk."), kept()),
+            State::Restarted => format!("{} {}", t!("This computer was started again. Ask at the desk to go on."), kept()),
+            _ => t!("Ask at the desk to play.").into(),
+        };
+        egui::CentralPanel::default().show(ctx, |ui| {
+            let r = ui.max_rect();
+            let mid = r.center();
+            let k = (r.height() / 800.0).clamp(0.7, 1.6);
+            ui.painter().image(self.logo.id(), egui::Rect::from_center_size(mid - egui::vec2(0.0, 150.0 * k), Vec2::splat(110.0 * k)),
+                egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), Color32::WHITE);
+            let mut words = ui.new_child(egui::UiBuilder::new().max_rect(egui::Rect::from_min_max(egui::pos2(r.left() + 40.0, mid.y - 70.0 * k), r.right_bottom() - egui::vec2(40.0, 70.0)))
+                .layout(egui::Layout::top_down(egui::Align::Center)));
+            words.label(RichText::new(t!("This computer is locked")).font(FontId::new(34.0 * k, super::fonts::title_family())).color(ui.visuals().strong_text_color()));
+            words.add_space(10.0 * k);
+            words.label(RichText::new(about).size(18.0 * k));
+            if let Some((text, _)) = &shown.message {
+                words.add_space(24.0 * k);
+                let most = (words.available_width() - 40.0).min(620.0 * k);
+                let text = egui::WidgetText::from(RichText::new(text).size(18.0 * k)).into_galley(&words, Some(egui::TextWrapMode::Wrap), most, egui::TextStyle::Body);
+                let (rect, _) = words.allocate_exact_size(text.size() + Vec2::splat(32.0), Sense::hover());
+                words.painter().rect(rect, 8.0, words.visuals().faint_bg_color, words.visuals().window_stroke, egui::StrokeKind::Inside);
+                words.painter().galley(rect.min + Vec2::splat(16.0), text, words.visuals().strong_text_color());
+            }
+            if self.arcade.as_ref().is_some_and(|m| m.arcade.is_err()) {
+                words.add_space(16.0);
+                words.dim(t!("Arcade mode couldn't start. Its owner can open Pogue here and see why in Settings."));
+            }
+            self.owner_button(ui);
+        });
+    }
+
+    fn owner_button(&mut self, ui: &mut egui::Ui) {
+        let r = ui.max_rect();
+        let mut foot = ui.new_child(egui::UiBuilder::new().max_rect(egui::Rect::from_min_max(r.left_bottom() - egui::vec2(0.0, 40.0), r.right_bottom()))
+            .layout(egui::Layout::right_to_left(egui::Align::Center)));
+        if foot.button(t!("For the owner…")).clicked() {
+            self.arcade_ui.asking = Some(String::new());
+        }
+    }
+
+    fn ask_code(&mut self, ctx: &egui::Context) {
+        let Some(typed) = &mut self.arcade_ui.asking else { return };
+        let state = self.arcade_ui.checking.lock().unwrap().clone();
+        let (mut go, mut close) = (false, false);
+        let m = egui::Modal::new(egui::Id::new("arcade-code")).show(ctx, |ui| {
+            ui.set_width(320.0);
+            ui.heading(t!("The owner's code"));
+            let field = ui.add_enabled(state != Checking::Busy, egui::TextEdit::singleline(typed).password(true).desired_width(f32::INFINITY));
+            if state != Checking::Busy && !ui.memory(|m| m.focused().is_some()) {
+                field.request_focus();
+            }
+            go = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+            if let Checking::Wrong(why) = &state {
+                ui.colored_label(super::theme::red(ui), why);
+            }
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                go |= ui.add_enabled(state != Checking::Busy && !typed.is_empty(), egui::Button::new(t!("Open Pogue"))).clicked();
+                close = ui.button(t!("Cancel")).clicked();
+            });
+        });
+        if close || m.should_close() {
+            self.arcade_ui.asking = None;
+            let mut c = self.arcade_ui.checking.lock().unwrap();
+            if *c != Checking::Busy {
+                *c = Checking::No;
+            }
+        } else if go && state != Checking::Busy && !typed.is_empty() {
+            let (typed, to, ctx) = (std::mem::take(typed), self.arcade_ui.checking.clone(), ctx.clone());
+            *to.lock().unwrap() = Checking::Busy;
+            // (slow on purpose)
+            std::thread::spawn(move || {
+                let r = match arcade::code().check(&typed) {
+                    Ok(()) => Checking::Right,
+                    Err(Wrong::Code) => Checking::Wrong(t!("That isn't the code.").into()),
+                    Err(Wrong::Wait(secs)) => Checking::Wrong(tn!(secs, "Too many wrong codes. Try again in {n} second.", "Too many wrong codes. Try again in {n} seconds.")),
+                    Err(Wrong::File(e)) => Checking::Wrong(e),
+                };
+                *to.lock().unwrap() = r;
+                ctx.request_repaint();
+            });
+        }
+    }
+
+    /// The games visitors may play, by name.
+    fn offered(&self) -> Vec<App> {
+        let config = arcade::Config::load();
+        let q = self.arcade_ui.search.to_lowercase();
+        let here = crate::consoles::Console::ALL.map(|c| c.installed());
+        let mut all: Vec<App> = self.apps.iter()
+            .filter(|a| !a.broken() && !self.settings.hidden.contains(&a.id()) && config.offers(&a.id()))
+            .filter(|a| a.other.as_ref().and_then(|g| crate::consoles::Console::of(g.source)).is_none_or(|c| here[c as usize]))
+            .filter(|a| a.other.as_ref().and_then(|g| Some((crate::consoles::Console::of(g.source)?, g))).is_none_or(|(c, g)| !c.asks_first(g.native_id())))
+            .filter(|a| self.missing_text(&a.id()).is_none())
+            .filter(|a| q.is_empty() || self.title_of(a).to_lowercase().contains(&q))
+            .cloned().collect();
+        all.sort_by_key(|a| self.title_of(a).to_lowercase());
+        all
+    }
+
+    fn visitors_library(&mut self, ctx: &egui::Context, running: &[String]) {
+        let left = self.arcade.as_ref().and_then(|m| m.arcade.as_ref().ok()).map_or(0, |a| a.status().left_secs);
+        egui::TopBottomPanel::top("arcade-top").show(ctx, |ui| {
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                ui.image(egui::load::SizedTexture::new(self.logo.id(), Vec2::splat(32.0)));
+                ui.add(egui::TextEdit::singleline(&mut self.arcade_ui.search).hint_text(t!("Search")).margin(egui::vec2(8.0, 7.0)).desired_width((ui.available_width() - 260.0).clamp(80.0, 320.0)));
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    ui.add_space(12.0);
+                    let n = left.div_ceil(60);
+                    let text = RichText::new(tn!(n, "{n} minute left", "{n} minutes left")).size(18.0).strong();
+                    ui.label(if n <= 5 { text.color(super::theme::warn(ui)) } else { text });
+                });
+            });
+            ui.add_space(8.0);
+        });
+        let busy = running.first().cloned();
+        let starting = self.starting.keys().next().is_some();
+        if busy.is_some() || self.arcade_ui.failed.is_some() {
+            egui::TopBottomPanel::top("arcade-game").show(ctx, |ui| {
+                ui.add_space(6.0);
+                ui.horizontal_wrapped(|ui| match (&busy, self.arcade_ui.failed.clone()) {
+                    (Some(k), _) => {
+                        let title = self.apps.iter().find(|a| a.play_key() == *k).map_or_else(|| k.clone(), |a| self.title_of(a));
+                        ui.label(RichText::new(t!("{title} is running", title)).size(16.0));
+                        if ui.button(t!("Back to the game")).clicked() {
+                            let k = k.clone();
+                            std::thread::spawn(move || play::focus(&k));
+                        }
+                        if ui.button(t!("Close the game")).clicked() {
+                            play::stop(k);
+                        }
+                    }
+                    (None, Some(title)) => {
+                        ui.label(RichText::new(t!("{title} didn't start. Ask at the desk if you need help.", title)).size(16.0));
+                        if ui.button(t!("OK")).clicked() {
+                            self.arcade_ui.failed = None;
+                        }
+                    }
+                    _ => {}
+                });
+                ui.add_space(6.0);
+            });
+        }
+        let games = self.offered();
+        let mut play = None;
+        egui::CentralPanel::default().show(ctx, |ui| {
+            if games.is_empty() {
+                ui.centered_and_justified(|ui| ui.label(if self.arcade_ui.search.is_empty() { t!("There are no games here yet.") } else { t!("No game has this in its name.") }));
+            }
+            egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
+                let size = egui::vec2(170.0, 218.0);
+                let n = ((ui.available_width() + 12.0) / (size.x + 12.0)).floor().max(1.0) as usize;
+                ui.spacing_mut().item_spacing = Vec2::splat(12.0);
+                for row in games.chunks(n) {
+                    ui.horizontal(|ui| {
+                        ui.add_space(((ui.available_width() - n as f32 * (size.x + 12.0)) / 2.0).max(0.0));
+                        for a in row {
+                            if self.visitors_card(ui, a, size, busy.is_none() && !starting).clicked() {
+                                play = Some(a.clone());
+                            }
+                        }
+                    });
+                }
+                ui.add_space(48.0);
+            });
+            self.owner_button(ui);
+        });
+        if let Some(a) = play {
+            self.arcade_ui.failed = None;
+            let started = self.console_can_play(&a) && play::start(&a, true, None).is_ok();
+            if started {
+                self.starting.insert(a.play_key(), Instant::now());
+            } else {
+                self.arcade_ui.failed = Some(self.title_of(&a));
+            }
+        }
+    }
+
+    fn visitors_card(&self, ui: &mut egui::Ui, a: &App, size: Vec2, free: bool) -> egui::Response {
+        let (rect, r) = ui.allocate_exact_size(size, if free { Sense::click() } else { Sense::hover() });
+        let title = self.title_of(a);
+        r.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, free, &title));
+        if r.has_focus() {
+            r.scroll_to_me(None);
+        }
+        if !ui.is_rect_visible(rect) {
+            return r;
+        }
+        let v = ui.visuals();
+        let on = r.hovered() && free || r.has_focus();
+        ui.painter().rect_filled(rect, 6.0, if on { v.widgets.hovered.bg_fill } else { v.faint_bg_color });
+        let tile = egui::Rect::from_min_size(rect.min + Vec2::splat(6.0), Vec2::splat(size.x - 12.0));
+        self.paint_icon(ui, ui.painter(), a, tile, 4.0);
+        let mut job = egui::text::LayoutJob::single_section(title, egui::TextFormat::simple(FontId::new(14.0, super::fonts::medium_family()), v.strong_text_color()));
+        job.wrap = egui::text::TextWrapping { max_width: size.x - 14.0, max_rows: 2, break_anywhere: false, overflow_character: Some('…') };
+        job.halign = egui::Align::Center;
+        let g = ui.fonts(|f| f.layout_job(job));
+        let y = tile.bottom() + (rect.bottom() - tile.bottom() - g.size().y) / 2.0;
+        ui.painter().galley(egui::pos2(rect.center().x, y), g, v.strong_text_color());
+        if on {
+            ui.painter().rect_stroke(rect, 6.0, egui::Stroke::new(3.0, v.strong_text_color()), egui::StrokeKind::Outside);
+        }
+        if !free {
+            ui.painter().rect_filled(rect, 6.0, v.panel_fill.gamma_multiply(0.6));
+        }
+        r
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------- in Settings
+
+fn refused(r: Refusal) -> String {
+    match r {
+        Refusal::NoTime => t!("There is no time left: give some first.").into(),
+        Refusal::NotSaved => t!("The time couldn't be saved: is the disk full?").into(),
+        _ => t!("That didn't work. Try it again.").into(),
+    }
+}
+
+impl Gui {
+    pub(super) fn arcade_settings(&mut self, ui: &mut egui::Ui) {
+        ui.label(RichText::new(t!("Arcade mode")).bold());
+        ui.label(t!("For an internet café or a club, where many people play at this computer. It is locked until you give a visitor time, and locks again when the time is over. A visitor sees the games and nothing else of Pogue, and what they save goes when their session ends. Your own saves are never touched."));
+        ui.add_space(4.0);
+        if let Some(said) = &self.arcade_ui.said {
+            match said {
+                Ok(s) => ui.label(s),
+                Err(e) => ui.colored_label(super::theme::red(ui), e),
+            };
+        }
+        if self.arcade.is_none() {
+            self.arcade_turn_on(ui);
+        } else {
+            self.arcade_station(ui);
+        }
+    }
+
+    /// Two fields for a new code, which must be alike. The code once `text` was pressed.
+    fn code_fields(&mut self, ui: &mut egui::Ui, text: &str) -> Option<String> {
+        let (a, b) = &mut self.arcade_ui.new_code;
+        let mut pressed = false;
+        ui.horizontal_wrapped(|ui| {
+            ui.add(egui::TextEdit::singleline(a).password(true).hint_text(t!("New code")).desired_width(140.0));
+            ui.add(egui::TextEdit::singleline(b).password(true).hint_text(t!("The new code again")).desired_width(140.0));
+            pressed = ui.add_enabled(a.chars().count() >= CODE_MIN && a == b, egui::Button::new(text)).clicked();
+        });
+        if !a.is_empty() && a.chars().count() < CODE_MIN {
+            ui.dim(tn!(CODE_MIN, "A code has at least {n} character.", "A code has at least {n} characters."));
+        } else if !b.is_empty() && a != b {
+            ui.dim(t!("The two aren't the same."));
+        }
+        pressed.then(|| std::mem::take(&mut self.arcade_ui.new_code).0)
+    }
+
+    fn arcade_turn_on(&mut self, ui: &mut egui::Ui) {
+        ui.dim(t!("Choose a code. With it you open the whole of Pogue while arcade mode is on. Pogue then also starts by itself when you log in to this computer."));
+        let Some(code) = self.code_fields(ui, t!("Turn on arcade mode")) else { return };
+        if !play::all_alive().is_empty() {
+            self.arcade_ui.said = Some(Err(t!("Close your games first.").into()));
+            return;
+        }
+        match arcade::turn_on(Some(&code)) {
+            Ok(()) => {
+                self.arcade_ui.said = None;
+                self.arcade = Some(Mode::start(self.arcade_wake()));
+                self.arcade_ui.owner = Some(Instant::now());
+            }
+            Err(e) => self.arcade_ui.said = Some(Err(t!("Arcade mode couldn't be turned on: {error}", error = e))),
+        }
+    }
+
+    fn arcade_station(&mut self, ui: &mut egui::Ui) {
+        let station = match self.arcade.as_ref().map(|m| m.arcade.clone()) {
+            Some(Ok(a)) => a,
+            other => {
+                let why = other.and_then(|r| r.err()).unwrap_or_default();
+                ui.colored_label(super::theme::red(ui), t!("Arcade mode couldn't start, so this computer stays locked: {error}", error = why));
+                if ui.button(t!("Turn off arcade mode")).clicked() {
+                    self.arcade_off();
+                }
+                return;
+            }
+        };
+        let s = station.status();
+        let minutes = s.left_secs.div_ceil(60);
+        ui.label(match s.state {
+            State::Free => t!("Free, and locked").to_string(),
+            State::Playing => tn!(minutes, "A visitor is playing: {n} minute left", "A visitor is playing: {n} minutes left"),
+            State::TimeUp => t!("Locked: the visitor's time is over").into(),
+            State::Locked | State::Restarted => tn!(minutes, "Locked, with {n} minute left", "Locked, with {n} minutes left"),
+        });
+        let mut order = None;
+        ui.horizontal_wrapped(|ui| {
+            for n in [15u64, 30, 60] {
+                if ui.button(tn!(n, "+{n} minute", "+{n} minutes")).clicked() {
+                    order = Some(Command::AddTime { secs: n * 60 });
+                }
+            }
+            if s.state == State::Playing && ui.button(t!("Lock")).clicked() {
+                order = Some(Command::Lock);
+            }
+            if matches!(s.state, State::Locked | State::Restarted) && ui.button(t!("Unlock")).clicked() {
+                order = Some(Command::Unlock);
+            }
+            if s.session.is_some() && ui.button(t!("End the session")).on_hover_text(t!("Closes the visitor's game and deletes what they saved.")).clicked() {
+                order = Some(Command::EndSession);
+            }
+        });
+        if let Some(o) = order {
+            self.arcade_ui.said = station.command(&o).err().map(|r| Err(refused(r)));
+        }
+
+        ui.add_space(8.0);
+        ui.label(RichText::new(t!("The control app")).bold());
+        ui.label(t!("Pogue Arcade, on your own computer, shows every computer in arcade mode in your network and gives time to them. Pair it once with each."));
+        ui.horizontal_wrapped(|ui| {
+            ui.label(t!("This computer's name in the app"));
+            let name = self.arcade_ui.name.get_or_insert_with(|| station.name());
+            if ui.add(egui::TextEdit::singleline(name).desired_width(160.0).char_limit(40)).lost_focus() && !name.trim().is_empty() {
+                let mut c = arcade::Config::load();
+                if c.name != name.trim() {
+                    c.name = name.trim().to_string();
+                    let _ = c.save();
+                    station.set_name(&c.name);
+                }
+            }
+        });
+        match station.pairing() {
+            Pairing::Off => {
+                if ui.button(t!("Pair with the control app…")).clicked() {
+                    station.start_pairing();
+                }
+            }
+            Pairing::Code { code, secs_left } => {
+                ui.label(t!("Type this code in the control app:"));
+                let half = code.len() / 2;
+                ui.label(RichText::new(format!("{} {}", &code[..half], &code[half..])).size(30.0).strong());
+                ui.horizontal(|ui| {
+                    ui.dim(t!("Time left for this code: {time}", time = util::human_duration(secs_left.max(1))));
+                    if ui.button(t!("Cancel")).clicked() {
+                        station.stop_pairing();
+                    }
+                });
+            }
+            Pairing::Wait { secs } => {
+                ui.label(tn!(secs, "Too many wrong codes. Try again in {n} second.", "Too many wrong codes. Try again in {n} seconds."));
+            }
+        }
+        for o in station.owners() {
+            ui.horizontal(|ui| {
+                ui.label(t!("Paired with {name}", name = o.name));
+                if ui.button(t!("Forget")).clicked() {
+                    let _ = station.forget(&o.key);
+                }
+            });
+        }
+
+        ui.add_space(8.0);
+        ui.label(RichText::new(t!("Games for visitors")).bold());
+        ui.dim(t!("A game marked with * keeps its saves in one place for everybody, so each visitor finds what the one before left. Tick it only if that doesn't matter."));
+        let mut c = arcade::Config::load();
+        let mut games: Vec<(String, String, Place)> = self.apps.iter().map(|a| (self.title_of(a), a.id(), arcade::place_of(&a.id()))).filter(|g| g.2 != Place::No).collect();
+        games.sort_by_key(|g| g.0.to_lowercase());
+        let asks: std::collections::HashSet<String> = self.apps.iter().filter(|a| a.other.as_ref().and_then(|g| Some((crate::consoles::Console::of(g.source)?, g))).is_some_and(|(c, g)| c.asks_first(g.native_id()))).map(|a| a.id()).collect();
+        let mut changed = false;
+        egui::ScrollArea::vertical().id_salt("arcade-games").max_height(260.0).min_scrolled_height(260.0).auto_shrink([false, true]).show(ui, |ui| {
+            for (title, id, place) in games {
+                let mut on = c.offers(&id);
+                let waits = asks.contains(&id);
+                if super::check(ui, &mut on, if place == Place::Kept { format!("{title} *") } else { title }).changed() {
+                    c.hidden.retain(|h| *h != id);
+                    c.keeps.retain(|h| *h != id);
+                    match (on, place) {
+                        (true, Place::Kept) => c.keeps.push(id),
+                        (false, Place::Own) => c.hidden.push(id),
+                        _ => {}
+                    }
+                    changed = true;
+                }
+                if waits && on {
+                    ui.dim(t!("Start it once yourself first: Pogue asks whether you trust it."));
+                }
+            }
+        });
+        if changed {
+            self.arcade_ui.said = c.save().err().map(Err);
+        }
+
+        ui.add_space(8.0);
+        ui.label(RichText::new(t!("The owner's code")).bold());
+        if let Some(code) = self.code_fields(ui, t!("Change the code")) {
+            self.arcade_ui.said = Some(arcade::code().set(&code).map(|()| t!("The code is changed.").into()));
+        }
+        ui.add_space(8.0);
+        self.arcade_login(ui);
+
+        ui.add_space(8.0);
+        let free = s.session.is_none();
+        if ui.add_enabled(free, egui::Button::new(t!("Turn off arcade mode"))).on_disabled_hover_text(t!("End the session first.")).clicked() {
+            self.arcade_off();
+        }
+    }
+
+    /// The login that shows nothing but Pogue.
+    fn arcade_login(&mut self, ui: &mut egui::Ui) {
+        use crate::arcade::session;
+        ui.label(RichText::new(t!("A login that shows only Pogue")).bold());
+        ui.label(t!("On a normal desktop a visitor can still get to other programs with the keyboard. With this, the login screen has a session called Pogue Arcade, where there is only Pogue. Give visitors a user account of their own, which doesn't need your password, and choose the session there."));
+        let there = session::is_there();
+        let Some(with) = session::compositor() else {
+            ui.dim(t!("It needs KWin or Mutter, and neither is on this computer. KDE Plasma brings KWin; on GNOME, install the package called mutter."));
+            return;
+        };
+        ui.dim(t!("It uses {program}.", program = with));
+        let busy = self.arcade_ui.login.is_some_and(|id| self.jobs.list.iter().any(|j| j.id == id && matches!(j.state, crate::jobs::JobState::Queued | crate::jobs::JobState::Running)));
+        if ui.add_enabled(!busy, egui::Button::new(if there { t!("Remove it from the login screen…") } else { t!("Add it to the login screen…") })).clicked() {
+            let title = if there { t!("Removing the login session") } else { t!("Adding the login session") };
+            self.arcade_ui.login = Some(self.jobs.queue(title, move |_| session::set(!there)));
+        }
+    }
+
+    fn arcade_off(&mut self) {
+        match arcade::turn_off() {
+            Ok(()) => {
+                self.arcade = None;
+                self.arcade_ui = Default::default();
+            }
+            Err(e) => self.arcade_ui.said = Some(Err(e)),
+        }
+    }
+}

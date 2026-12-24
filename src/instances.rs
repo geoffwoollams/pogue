@@ -153,7 +153,7 @@ const PASSING: u64 = 1 << 30;
 impl Console {
     /// The data folder of the console with this number.
     pub fn data_of(self, n: usize) -> PathBuf {
-        if n < 2 { self.data() } else { self.dir().join(format!("data-{n}")) }
+        if n < 2 { self.data() } else { self.place().join(format!("data-{n}")) }
     }
     /// Those that are there, the first one's before the others.
     pub fn all_data(self) -> Vec<PathBuf> {
@@ -182,6 +182,19 @@ fn prepare(c: Console, main: &Path, own: &Path, k: &Known, busy: bool) -> std::i
     Ok(())
 }
 
+/// The same for a visitor in arcade mode, whose game gets nothing that is also the owner's: copies in place of links.
+pub fn for_a_visitor(c: Console, k: &Known) -> std::io::Result<()> {
+    APART.store(true, std::sync::atomic::Ordering::Relaxed);
+    prepare(c, &c.dir().join("data"), &c.data(), k, false)
+}
+
+/// Set in a process whose data folders share no file with the first one's.
+static APART: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+fn apart() -> bool {
+    APART.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// Throw away what another player's console wrote for the time it ran, which the games make again.
 fn clear(c: Console, main: &Path, own: &Path) {
     // (never the first one's, should a folder be a link to it)
@@ -195,6 +208,9 @@ fn clear(c: Console, main: &Path, own: &Path) {
 
 /// `own` is `main`: one folder for both. One that has something of its own in it stays.
 fn link(main: &Path, own: &Path) -> std::io::Result<()> {
+    if apart() {
+        return if main.is_dir() { whole(main, own) } else { Ok(()) };
+    }
     std::fs::create_dir_all(main)?;
     match own.symlink_metadata() {
         Ok(m) if m.is_symlink() => {
@@ -250,7 +266,7 @@ fn put(from: &Path, to: &Path, same: bool) -> std::io::Result<()> {
     std::fs::create_dir_all(to.parent().unwrap_or(to))?;
     let new = beside(to);
     let _ = std::fs::remove_file(&new);
-    if !same || std::fs::hard_link(from, &new).is_err() {
+    if !same || apart() || std::fs::hard_link(from, &new).is_err() {
         std::fs::copy(from, &new)?;
     }
     std::fs::rename(&new, to)

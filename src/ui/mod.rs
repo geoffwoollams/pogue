@@ -1,6 +1,7 @@
 //! The library window.
 mod activity;
 mod android;
+mod arcade;
 mod ready;
 mod consoles;
 mod folders;
@@ -26,6 +27,8 @@ mod network;
 use crate::apps::{self, App, AppOptions};
 use crate::consoles::Console;
 use crate::settings::GameFilter;
+
+pub use fonts::plain as plain_fonts;
 
 type Asked = Arc<Mutex<Vec<(PathBuf, Option<Console>)>>>;
 use crate::github::Release;
@@ -328,6 +331,9 @@ pub struct Gui {
     consoles: [consoles::ConsoleUi; Console::ALL.len()],
     /// What was opened, and which console knows it (consoles.rs).
     asked: Asked,
+    /// Arcade mode while it is on, and what its screens hold (arcade.rs).
+    arcade: Option<crate::arcade::Mode>,
+    arcade_ui: arcade::ArcadeUi,
     banners: Vec<Banner>,
     /// The job whose output is shown in a window.
     output_job: Option<usize>,
@@ -521,6 +527,8 @@ impl Gui {
             android: Default::default(),
             consoles: Default::default(),
             asked: Default::default(),
+            arcade: None,
+            arcade_ui: Default::default(),
             banners: Vec::new(),
             output_job: None,
             noticed_jobs: HashSet::new(),
@@ -587,6 +595,7 @@ impl Gui {
             folder_install: None,
             ctx,
         };
+        gui.arcade_at_start();
         gui.location_at_start();
         gui.folders_follow();
         // the installed copy keeps its menu entry current (a self-update may change it)
@@ -1303,7 +1312,7 @@ impl Gui {
         let swapping = crate::jobs::SWAPPING.load(std::sync::atomic::Ordering::SeqCst);
         // not while the first start's choices are being made: the restart would lose them
         let welcome = matches!(self.dialog, Some(Dialog::Welcome(_) | Dialog::Tutorial(_)));
-        if self.restart_pending && !others_busy && !swapping && !welcome {
+        if self.restart_pending && self.arcade.is_none() && !others_busy && !swapping && !welcome {
             if let Some(sel) = &self.selected {
                 self.settings.last_selected = Some(sel.clone());
                 self.settings.save();
@@ -1318,6 +1327,7 @@ impl Gui {
         while let Ok(m) = self.ipc_rx.try_recv() {
             match m {
                 ipc::Message::Show => self.ctx.send_viewport_cmd(egui::ViewportCommand::Focus),
+                ipc::Message::Open(_) | ipc::Message::Select(_) if self.for_visitors() => {}
                 ipc::Message::Open(p) => self.open_paths(p),
                 ipc::Message::Select(id) => {
                     self.pending_select = Some(id);
@@ -1337,7 +1347,7 @@ impl Gui {
             self.alive = alive;
             // a game started here is running: out of its way until every game has closed
             let started_here = now.difference(&self.running).any(|k| self.starting.contains_key(k));
-            if started_here && self.settings.minimize_while_playing && !self.minimized_for_game {
+            if started_here && self.arcade.is_none() && self.settings.minimize_while_playing && !self.minimized_for_game {
                 self.minimized_for_game = true;
                 self.ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
             }
@@ -1381,6 +1391,10 @@ impl Gui {
 
     /// The red notice for a game's failed run (record `r`): its log and backtrace, and its report sent or offered.
     fn failure_notice(&mut self, key: &str, r: &play::Record, title: &str) {
+        if self.for_visitors() {
+            self.arcade_ui.failed = Some(title.to_string());
+            return;
+        }
         {
             let mut actions = Vec::new();
             if let Some(l) = &r.last_log {
@@ -2294,6 +2308,11 @@ impl eframe::App for Gui {
         self.maximized = maximized;
         self.window_state(ctx, maximized, fullscreen);
         self.poll();
+        if self.arcade_frame(ctx) {
+            self.frames += 1;
+            self.test_shot(ctx);
+            return;
+        }
         // the focus moved since the last frame (Tab, the arrows, a click): scroll areas bring it into view (in_view)
         let focus = ctx.memory(|m| m.focused());
         let moved = focus.is_some() && focus != self.last_focus;

@@ -71,7 +71,8 @@ impl Gui {
     fn collapse_sidebar_lists(&mut self) {
         let s = &mut self.settings;
         let open = [s.options_open, s.launchers_open, s.permissions_open, s.addons_open, s.dos_open, s.controls_open, s.players_open];
-        if open.iter().any(|o| *o) {
+        // (POGUE_TEST_OPEN: for pictures of what is in them)
+        if open.iter().any(|o| *o) && std::env::var_os("POGUE_TEST_OPEN").is_none() {
             s.options_open = false;
             s.launchers_open = false;
             s.permissions_open = false;

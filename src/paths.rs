@@ -53,6 +53,10 @@ pub fn runners() -> PathBuf {
     gui_data().join("runners")
 }
 pub fn play_dir() -> PathBuf {
+    // (visitors' games have markers and records of their own)
+    if crate::arcade::is_on() {
+        return crate::arcade::play_dir();
+    }
     gui_data().join("play")
 }
 /// wine-pogue's data folder (prefix, logs, packages): shared with the command-line scripts.

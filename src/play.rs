@@ -487,6 +487,10 @@ pub fn begin(key: &str, title: &str) -> Result<Session, Outcome> {
     let start = util::now();
     let marker = Marker { pid: std::process::id() as i32, start, ..Default::default() };
     let _ = util::write_atomic(&marker_path(key), marker.text().as_bytes());
+    if !crate::arcade::still_playing() {
+        let _ = std::fs::remove_file(marker_path(key));
+        return Err(Outcome { exit: 1, seconds: 0, stopped: false, log: None, crash: None, error: Some(t!("this computer is locked").into()) });
+    }
     // a runner being replaced now (an update Pogue downloaded while the library stayed usable): this start waits for it,
     // its marker written, so the update either finished first or waits for this game
     while crate::runtime::update_in_progress().is_some() {

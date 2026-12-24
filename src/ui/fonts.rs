@@ -60,6 +60,13 @@ fn cjk_font(code: &str) -> Option<(std::path::PathBuf, u32)> {
     d.exists().then(|| (d, cjk_index(code)))
 }
 
+/// The fonts for words drawn without egui: the interface's own, and one for the language shown that it hasn't the letters of.
+pub fn plain() -> Vec<(Vec<u8>, u32)> {
+    let l = crate::i18n::current();
+    let more = l.cjk.then(|| cjk_font(l.code)).flatten().and_then(|(f, n)| Some((std::fs::read(f).ok()?, n)));
+    [(MEDIUM.to_vec(), 0)].into_iter().chain(more).collect()
+}
+
 /// Whether the language shown can be drawn: not a CJK one without its font.
 pub fn readable() -> bool {
     let l = crate::i18n::current();

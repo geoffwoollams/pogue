@@ -357,7 +357,11 @@ impl Console {
     }
     /// The runner's own files: saves, patches, shaders and its log.
     pub fn data(self) -> PathBuf {
-        self.dir().join("data")
+        self.place().join("data")
+    }
+    /// Where the data folders are: the player's, or in arcade mode the visitor's.
+    pub fn place(self) -> PathBuf {
+        crate::arcade::visitor().map_or_else(|| self.dir(), |v| v.join(self.source().key()))
     }
     pub fn cache(self) -> PathBuf {
         paths::gui_cache().join(self.source().key())
@@ -1392,7 +1396,13 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
         Ok(a) => more.extend(a),
         Err(e) => return session.failed(1, e, None),
     }
-    c.all_data().iter().for_each(|d| crate::history::ready(d));
+    if crate::arcade::visitor().is_some() {
+        if let Err(e) = crate::instances::for_a_visitor(c, &k) {
+            return session.failed(1, t!("its files couldn't be made ready: {error}", error = e), None);
+        }
+    } else {
+        c.all_data().iter().for_each(|d| crate::history::ready(d));
+    }
     // (got while it plays, for its next start)
     std::thread::spawn(move || c.runner().refresh(c, false));
     if let Some(at) = crate::instances::asked_for() {
@@ -1442,7 +1452,9 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
     let wrote = std::fs::read(&log).map(|l| String::from_utf8_lossy(&l).to_string()).unwrap_or_default();
     c.runner().played(c, g.native_id(), &wrote);
     session.game_exited();
-    c.keep_saves(&g.id, &k, 1);
+    if crate::arcade::visitor().is_none() {
+        c.keep_saves(&g.id, &k, 1);
+    }
     if exit != 0 && !stopped {
         return session.failed(exit, c.why_it_ended(&wrote, crashed), Some(log));
     }

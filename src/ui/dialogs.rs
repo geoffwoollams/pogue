@@ -915,7 +915,12 @@ impl Gui {
             tab(&mut list, i);
         }
         let mut body = ui.new_child(egui::UiBuilder::new().max_rect(body_rect).layout(egui::Layout::top_down(egui::Align::Min)));
-        egui::ScrollArea::vertical().drag_to_scroll(false).max_height(height).auto_shrink([false, false]).id_salt(("settings_scroll", chosen))
+        // (for pictures of what is further down)
+        let down = std::env::var("POGUE_TEST_SCROLL").ok().and_then(|v| v.parse::<f32>().ok());
+        match down {
+            Some(d) => egui::ScrollArea::vertical().vertical_scroll_offset(d),
+            None => egui::ScrollArea::vertical(),
+        }.drag_to_scroll(false).max_height(height).auto_shrink([false, false]).id_salt(("settings_scroll", chosen))
             .show(&mut body, |ui| super::in_view(ui, |ui| {
                 ui.spacing_mut().item_spacing.y = 8.0;
                 match chosen {

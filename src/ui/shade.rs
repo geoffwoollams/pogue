@@ -60,6 +60,12 @@ pub fn buttons(ctx: &egui::Context, tex: &TextureHandle) {
                     // a touch lighter, so the gradient darkens toward the foot rather than the whole button
                     r.fill = tint::mix(r.fill, Color32::WHITE, if dark { 0.07 } else { 0.35 });
                     r.brush = Some(brush.clone());
+                    // (an outline can't be drawn together with a picture: it comes after it)
+                    let line = std::mem::replace(&mut r.stroke, egui::Stroke::NONE);
+                    if !line.is_empty() {
+                        let outline = epaint::Shape::Rect(epaint::RectShape::stroke(r.rect, r.corner_radius, line, r.stroke_kind));
+                        cs.shape = epaint::Shape::Vec(vec![epaint::Shape::Rect(r.clone()), outline]);
+                    }
                 });
             }
         }
