@@ -4,7 +4,7 @@
 //! A look goes over names, sizes and dates. A file is opened only when it is new or has changed, and what it turned out to
 //! be is remembered. What just runs is added; what has to be installed first is listed for the player to choose. Nothing
 //! is ever taken out of the library here: a folder that is away, or a file that is gone, is only said to be.
-use crate::consoles::{detect, read_json, write_json, Console};
+use crate::consoles::{self, detect, read_json, write_json, Console};
 use crate::{install, paths, wingames};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
@@ -34,7 +34,12 @@ const NETWORK: Duration = Duration::from_secs(600);
 const QUIET: Duration = Duration::from_secs(2);
 /// What is remembered is from another way of telling games apart: looked at again. Raise it with every kind of game that
 /// is recognised newly.
-const EDITION: u32 = 1;
+const EDITION: u32 = 2;
+
+/// ... and by what is here to be asked.
+fn edition() -> u32 {
+    EDITION << 8 | crate::consoles::askable()
+}
 
 /// What a file or folder is.
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
@@ -137,6 +142,12 @@ fn judge(p: &Path) -> What {
         detect::Seen::Damaged | detect::Seen::Empty => What::Damaged,
         detect::Seen::Firmware => What::Nothing,
         detect::Seen::Other if is_pc_disc(p) => What::Install,
+        detect::Seen::Other if p.is_dir() || has_ext(p, "7z") => match consoles::who_knows(p, true) {
+            // (any program is one of Linux's: what isn't surely a game is only offered)
+            Some((Console::Linux, k)) if k.engine.is_empty() => What::Install,
+            Some((c, _)) => What::Game(c.source().key().into()),
+            None => What::Nothing,
+        },
         detect::Seen::Other => What::Nothing,
     }
 }
@@ -184,6 +195,8 @@ struct Walk<'a> {
     more: bool,
     /// Something may still be being written.
     fresh: bool,
+    /// There is something to ask about folders.
+    asks: bool,
     /// Folders of Pogue's own, which are nobody's games.
     own: Vec<PathBuf>,
 }
@@ -264,6 +277,25 @@ impl Walk<'_> {
                 return below;
             }
         }
+        // an adventure's or a Linux game's folder, which only what plays them knows
+        let mut asks = !top && self.asks && !files.is_empty();
+        if let Some(m) = asks.then(|| dir.metadata().ok()).flatten() {
+            // (one that has consoles' games is a collection)
+            asks = !files.iter().any(|p| !has_ext(p, "bin") && !has_ext(p, "img") && p.extension().is_some() && detect::worth_opening(&name(p)) && matches!(p.metadata().map(|m| self.place(p, stamp(&m)).what.clone()), Ok(What::Game(_))));
+            if asks {
+                match self.place(dir, stamp(&m)).what {
+                    What::Game(_) | What::Fresh => {
+                        below.games = true;
+                        return below;
+                    }
+                    What::Install => {
+                        below.install.push(dir.to_path_buf());
+                        return below;
+                    }
+                    _ => {}
+                }
+            }
+        }
         let mut owned: HashSet<PathBuf> = HashSet::new();
         for p in &files {
             let n = name(p);
@@ -271,7 +303,7 @@ impl Walk<'_> {
                 continue;
             }
             let installs = crate::android::is_game_file(p) || install::is_package_file(p) || crate::bundle::is_bundle(p);
-            if !installs && !has_ext(p, "ccd") && !detect::worth_opening(&n) {
+            if !installs && !has_ext(p, "ccd") && !has_ext(p, "7z") && !detect::worth_opening(&n) {
                 continue;
             }
             let Some(m) = p.metadata().ok().filter(|m| m.is_file()) else { continue };
@@ -337,20 +369,20 @@ fn look(mem: &mut Memory, root: &Path, now: i64, judge: &mut dyn FnMut(&Path) ->
     if empty && !mem.places.is_empty() && mem.device != device {
         return Err(Away);
     }
-    if mem.edition != EDITION {
+    if mem.edition != edition() {
         // (what the library did with them stays known)
         mem.places.values_mut().filter(|p| !p.done).for_each(|p| p.what = What::Fresh);
-        mem.edition = EDITION;
+        mem.edition = edition();
     }
     let own = [paths::gui_data(), paths::uwp_data()].iter().filter_map(|p| p.canonicalize().ok()).collect();
-    let mut w = Walk { old: &mem.places, judge, now, places: BTreeMap::new(), dirs: Vec::new(), left: MOST, more: false, fresh: false, own };
+    let mut w = Walk { old: &mem.places, judge, now, places: BTreeMap::new(), dirs: Vec::new(), left: MOST, more: false, fresh: false, asks: edition() & 3 != 0, own };
     let below = w.folder(&real, DEEPEST, true);
     let (places, dirs, fresh, more) = (w.places, w.dirs, w.fresh, w.more);
     // (a disk that went away in the middle of it)
     if real.metadata().map_or(true, |m| m.dev() != device) {
         return Err(Away);
     }
-    *mem = Memory { edition: EDITION, root: real, device, places, install: below.install, more };
+    *mem = Memory { edition: edition(), root: real, device, places, install: below.install, more };
     Ok(Looked { dirs, fresh })
 }
 

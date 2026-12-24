@@ -16,6 +16,8 @@ pub struct PogueGame {
     pub exe: Option<PathBuf>,
     pub sha: Option<String>,
     pub package: Option<String>,
+    /// A console's game: what Pogue calls it.
+    pub game: Option<String>,
     pub family: Option<String>,
     /// Its options as the list writes them (Pogue leaves out what is its default).
     pub options: Map<String, Value>,
@@ -49,7 +51,7 @@ impl PogueGame {
     pub fn importable(&self) -> bool {
         match &self.listed {
             Some(_) => !self.changes.is_empty(),
-            None => self.sha.is_some() || self.package.is_some(),
+            None => self.sha.is_some() || self.package.is_some() || self.game.is_some(),
         }
     }
 }
@@ -68,12 +70,13 @@ fn from_json(g: &Value) -> PogueGame {
     let s = |k: &str| g.get(k).and_then(Value::as_str).filter(|v| !v.is_empty()).map(String::from);
     let kind = match s("kind").as_deref() {
         Some("store") => For::Store,
+        Some("console") => For::Console,
         Some("dos") => For::Dos,
         Some("win3x") => For::Win3x,
         _ => For::Windows,
     };
     PogueGame {
-        title: s("title").unwrap_or_default(), title_auto: g.get("title_auto").and_then(Value::as_bool).unwrap_or(false), kind, exe: s("exe").map(PathBuf::from), sha: s("sha256"), package: s("package"),
+        title: s("title").unwrap_or_default(), title_auto: g.get("title_auto").and_then(Value::as_bool).unwrap_or(false), kind, exe: s("exe").map(PathBuf::from), sha: s("sha256"), package: s("package"), game: s("game"),
         family: s("family"), options: g.get("options").and_then(Value::as_object).cloned().unwrap_or_default(),
         icon: s("icon").map(PathBuf::from), store_id: s("store_id"),
         addons: g.get("addons").and_then(Value::as_array).cloned().unwrap_or_default(), known: s("known"), listed: None, changes: Vec::new(), pick: false,
@@ -84,6 +87,7 @@ fn from_json(g: &Value) -> PogueGame {
 fn entry_of(list: &List, g: &PogueGame) -> Option<usize> {
     let by_key = list.apps().iter().position(|e| match g.kind {
         For::Store => list_of(e, "package").iter().any(|p| [&g.package, &g.family].iter().any(|n| n.as_ref().is_some_and(|n| n.eq_ignore_ascii_case(p)))),
+        For::Console => list_of(e, "game").iter().any(|p| g.game.as_ref().is_some_and(|n| n.eq_ignore_ascii_case(p))),
         _ => g.sha.as_ref().is_some_and(|s| list_of(e, "sha256").iter().any(|h| h.eq_ignore_ascii_case(s))),
     });
     by_key.or_else(|| g.known.as_ref().and_then(|id| list.find(id)))
@@ -184,6 +188,7 @@ pub fn import(list: &mut List, g: &PogueGame) -> Option<usize> {
             let mut e = serde_json::json!({ "id": id, "title": g.title, "kind": data::kind_key(g.kind) });
             match g.kind {
                 For::Store => e["package"] = serde_json::json!([g.package.clone()?]),
+                For::Console => e["game"] = serde_json::json!([g.game.clone()?]),
                 _ => {
                     let exe = g.exe.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
                     data::set_str(&mut e, "exe", &exe);

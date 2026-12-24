@@ -63,7 +63,11 @@ pub fn names_folders(k: &Known) -> bool {
 }
 
 /// Keep a game. The discs of one game, dropped one by one, are one game: they all have its first disc's number.
-pub fn keep(all: &mut BTreeMap<String, Known>, mut k: Known) -> String {
+pub fn keep(all: &mut BTreeMap<String, Known>, k: Known) -> String {
+    keep_as(all, k, key)
+}
+
+pub fn keep_as(all: &mut BTreeMap<String, Known>, mut k: Known, key: impl Fn(&Known) -> String) -> String {
     let id = key(&k);
     if let Some(before) = all.get(&id).filter(|_| k.disc_count > 1) {
         if k.discs.is_empty() {

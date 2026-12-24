@@ -15,7 +15,7 @@ use eframe::egui::{self, Color32, Pos2, Rect, RichText, Stroke, Vec2};
 const STAY: f64 = 6.0;
 const TILE: f32 = 116.0;
 /// The card at its widest, with room for a tile more when there is another kind of game.
-pub(super) const CARD: f32 = Kind::ALL.len() as f32 * 160.0;
+pub(super) const CARD: f32 = 5.0 * 160.0;
 /// About how many MB each part of what Windows games need is to download: wine-pogue, and the first setup's two.
 const WINE: f32 = 250.0;
 const OLD: f32 = 40.0;
@@ -32,19 +32,28 @@ pub(super) enum Kind {
     Windows,
     /// Both the original's and the Xbox 360's.
     Xbox,
-    /// All three's.
+    /// All of theirs.
     PlayStation,
+    /// Nintendo's own, and what plays the cartridges of both.
+    Nintendo,
+    Sega,
+    Adventures,
+    Linux,
     Android,
 }
 
 impl Kind {
-    const ALL: [Kind; 4] = [Kind::Windows, Kind::Xbox, Kind::PlayStation, Kind::Android];
+    const ALL: [Kind; 8] = [Kind::Windows, Kind::Xbox, Kind::PlayStation, Kind::Nintendo, Kind::Sega, Kind::Adventures, Kind::Linux, Kind::Android];
 
     fn name(self) -> &'static str {
         match self {
             Kind::Windows => t!("Windows games"),
             Kind::Xbox => t!("Xbox games"),
             Kind::PlayStation => t!("PlayStation games"),
+            Kind::Nintendo => t!("Nintendo games"),
+            Kind::Sega => t!("Sega games"),
+            Kind::Adventures => t!("Adventures and Flash"),
+            Kind::Linux => t!("Linux games"),
             Kind::Android => t!("Android games"),
         }
     }
@@ -54,7 +63,11 @@ impl Kind {
         match self {
             Kind::Windows => WINE + OLD + NEW,
             Kind::Xbox => 13.0,
-            Kind::PlayStation => 240.0,
+            Kind::PlayStation => 252.0,
+            Kind::Nintendo => 22.0,
+            Kind::Sega => 13.0,
+            Kind::Adventures => 75.0,
+            Kind::Linux => 3.0,
             Kind::Android => 570.0,
         }
     }
@@ -63,7 +76,11 @@ impl Kind {
     fn consoles(self) -> &'static [Console] {
         match self {
             Kind::Xbox => &[Console::Xbox360, Console::Xbox],
-            Kind::PlayStation => &[Console::Psx, Console::Ps2, Console::Ps3],
+            Kind::PlayStation => &[Console::Psx, Console::Ps2, Console::Ps3, Console::Psp],
+            Kind::Nintendo => &[Console::Cartridge, Console::Nds, Console::Nintendo],
+            Kind::Sega => &[Console::Cartridge, Console::Dreamcast],
+            Kind::Adventures => &[Console::Adventure, Console::Flash],
+            Kind::Linux => &[Console::Linux],
             _ => &[],
         }
     }
@@ -208,12 +225,14 @@ impl Gui {
         // for a test's screenshot: busy, failed or done
         if let Ok(show) = std::env::var("POGUE_TEST_READY") {
             let busy = |p: f32| Now::Busy(Some(p), String::new());
-            return Kind::ALL.into_iter().zip(match show.as_str() {
-                "done" => [Now::Done, Now::Done, Now::Done, Now::Never(String::new())],
-                "bios" => [Now::Done, Now::Done, Now::Needs(needs_bios()), Now::Done],
-                "failed" => [Now::Failed(String::new()), Now::Done, Now::Needs(needs_bios()), Now::Failed(String::new())],
-                _ => [busy(0.63), Now::Done, Now::Waiting, busy(0.42)],
-            }).collect();
+            let more = |n: Now| std::iter::repeat_n(n, 4);
+            let [windows, xbox, playstation, android, rest] = match show.as_str() {
+                "done" => [Now::Done, Now::Done, Now::Done, Now::Never(String::new()), Now::Done],
+                "bios" => [Now::Done, Now::Done, Now::Needs(needs_bios()), Now::Done, Now::Done],
+                "failed" => [Now::Failed(String::new()), Now::Done, Now::Needs(needs_bios()), Now::Failed(String::new()), Now::Done],
+                _ => [busy(0.63), Now::Done, Now::Waiting, busy(0.42), busy(0.2)],
+            };
+            return Kind::ALL.into_iter().zip([windows, xbox, playstation].into_iter().chain(more(rest)).chain([android])).collect();
         }
         let no_android = self.no_android();
         let of = |j: Option<&Job>, here: bool| match j.map(|j| (&j.state, j)) {
@@ -257,6 +276,10 @@ impl Gui {
             (Kind::Windows, windows),
             (Kind::Xbox, consoles(Kind::Xbox)),
             (Kind::PlayStation, playstation),
+            (Kind::Nintendo, consoles(Kind::Nintendo)),
+            (Kind::Sega, consoles(Kind::Sega)),
+            (Kind::Adventures, consoles(Kind::Adventures)),
+            (Kind::Linux, consoles(Kind::Linux)),
             (Kind::Android, match no_android {
                 Some(why) if !android::installed() => Now::Never(why),
                 _ => of(self.job(self.ready.android), android::installed()),
@@ -379,7 +402,7 @@ impl Gui {
                                 ask = true;
                                 None
                             }
-                            Kind::Xbox | Kind::PlayStation => {
+                            Kind::Xbox | Kind::PlayStation | Kind::Nintendo | Kind::Sega | Kind::Adventures | Kind::Linux => {
                                 let jobs = || k.consoles().iter().filter_map(|c| self.ready.consoles[*c as usize]);
                                 // (the one that has something to say)
                                 jobs().find(|id| self.job(Some(*id)).is_some_and(|j| !matches!(j.state, JobState::Done(_)))).or(jobs().last())
@@ -566,6 +589,32 @@ fn picture(p: &egui::Painter, kind: Kind, c: Pos2, k: f32, colour: Color32) {
             line(at(3.3, 6.0), at(-3.3, 12.6), 1.7);
             p.rect_stroke(Rect::from_center_size(at(-9.5, 0.0), Vec2::splat(6.8 * k)), 0.0, w, egui::StrokeKind::Middle);
         }
+        // the cross on its controllers, and two buttons
+        Kind::Nintendo => {
+            block(-13.0, -3.0, 1.0, 3.0, 1.0);
+            block(-9.0, -7.0, -3.0, 7.0, 1.0);
+            p.circle_filled(at(5.0, 3.5), 2.9 * k, colour);
+            p.circle_filled(at(10.8, -1.5), 2.9 * k, colour);
+        }
+        // a cartridge
+        Kind::Sega => {
+            block(-10.0, -11.0, 10.0, 7.0, 2.0);
+            clear(Rect::from_min_max(at(-6.5, -7.5), at(6.5, 2.5)), 1.0);
+            block(-6.5, 7.5, 6.5, 11.0, 0.5);
+        }
+        // a magnifying glass
+        Kind::Adventures => {
+            p.circle_stroke(at(-2.5, -2.5), 7.5 * k, Stroke::new(2.4 * k, colour));
+            line(at(3.2, 3.2), at(10.5, 10.5), 3.4);
+        }
+        // a window with a prompt in it
+        Kind::Linux => {
+            block(-12.0, -10.0, 12.0, 10.0, 2.5);
+            clear(Rect::from_min_max(at(-10.0, -6.0), at(10.0, 8.0)), 1.0);
+            line(at(-7.0, -3.0), at(-3.5, 0.5), 1.8);
+            line(at(-3.5, 0.5), at(-7.0, 4.0), 1.8);
+            line(at(-1.0, 4.5), at(5.0, 4.5), 1.8);
+        }
         // a phone
         Kind::Android => {
             block(-7.0, -12.0, 7.0, 12.0, 3.0);
@@ -581,7 +630,7 @@ mod tests {
 
     #[test]
     fn the_whole_goes_by_size() {
-        let of = |n: [Now; 4]| whole(&Kind::ALL.into_iter().zip(n).collect::<Vec<_>>());
+        let of = |n: [Now; 4]| whole(&[Kind::Windows, Kind::Xbox, Kind::PlayStation, Kind::Android].into_iter().zip(n).collect::<Vec<_>>());
         let wait = || Now::Waiting;
         assert_eq!(of([wait(), wait(), wait(), wait()]), 0.0);
         assert_eq!(of([Now::Done, Now::Done, Now::Needs(String::new()), Now::Done]), 1.0);

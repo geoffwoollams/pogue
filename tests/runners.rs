@@ -1,0 +1,169 @@
+//! The games of the runners that all speak alike (src/standard.rs) through Pogue's own commands, each test in a home of its
+//! own, with a small script in place of every runner.
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output, Stdio};
+use std::time::{Duration, Instant};
+
+/// (the source's key, the runner, its list's name in the tests, a console)
+const ALL: [(&str, &str, &str, &str); 8] = [
+    ("gamecube", "dolphin-pogue", "GAMECUBE", "wii"), ("psp", "ppsspp-pogue", "PSP", "psp"), ("dreamcast", "flycast-pogue", "DREAMCAST", "dreamcast"),
+    ("nds", "melonds-pogue", "NDS", "nds"), ("cartridge", "retro-pogue", "CARTRIDGE", "snes"), ("adventure", "scummvm-pogue", "ADVENTURE", "adventure"),
+    ("flash", "ruffle-pogue", "FLASH", "flash"), ("linux", "linux-pogue", "LINUX", "linux"),
+];
+
+const FAKE: &str = r#"#!/bin/bash
+# what the runners do, without a console: a file says what it is, `saves` where its saves are, and `launch` runs until it is stopped
+ME=$(basename "$0"); V=${ME^^}; V=${V//-/_}_DATA; D=${!V}; mkdir -p "$D"; echo "$*" >> "$D/calls"
+fail() { echo "$ME: $2" >&2; printf '{"error":{"code":"%s","message":"%s"}}\n' "$1" "$2"; exit 1; }
+f=$2; [ -d "$f" ] && f=$2/game
+case "$1" in
+  info) [ -f "$f" ] || { echo '[]'; exit; }
+        grep -q Broken "$f" && fail damaged "cut short"
+        printf '[{"path":"%s",%s}]\n' "$2" "$(grep -a -o '"name".*' "$f")" ;;
+  saves) printf '{"saves":["saves/%s","../outside","/etc"],"shared":false}\n' "$(grep -a -o '"id":"[^"]*' "$f" | cut -c7-)" ;;
+  settings|controllers) echo '[]' ;;
+  launch) trap 'rm -f "$D/running"; exit 0' TERM; id=$(grep -a -o '"id":"[^"]*' "$f" | cut -c7-); mkdir -p "$D/saves/$id"; date +%s%N > "$D/saves/$id/save"
+          touch "$D/running"; while :; do sleep 0.05; done ;;
+esac
+"#;
+
+struct Home(PathBuf);
+
+impl Drop for Home {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn text(o: &Output) -> String {
+    format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr))
+}
+
+fn run(cmd: &mut Command) -> String {
+    let o = cmd.output().unwrap();
+    assert!(o.status.success(), "{cmd:?}: {}", text(&o));
+    text(&o)
+}
+
+fn fails(cmd: &mut Command) -> String {
+    let o = cmd.output().unwrap();
+    assert!(!o.status.success(), "{cmd:?}: {}", text(&o));
+    text(&o)
+}
+
+fn read(p: impl AsRef<Path>) -> String {
+    std::fs::read_to_string(p).unwrap_or_default()
+}
+
+impl Home {
+    fn new(name: &str) -> Home {
+        use std::os::unix::fs::PermissionsExt;
+        let h = Home(std::env::temp_dir().join(format!("pogue-runners-{name}-{}", std::process::id())));
+        let _ = std::fs::remove_dir_all(&h.0);
+        for d in ["srv", "run", "games"] {
+            std::fs::create_dir_all(h.0.join(d)).unwrap();
+        }
+        std::fs::set_permissions(h.0.join("run"), std::fs::Permissions::from_mode(0o700)).unwrap();
+        for (key, program, ..) in ALL {
+            let t = h.0.join("srv").join(key);
+            std::fs::create_dir_all(&t).unwrap();
+            std::fs::write(t.join(program), FAKE).unwrap();
+            std::fs::set_permissions(t.join(program), std::fs::Permissions::from_mode(0o755)).unwrap();
+            let tar = h.0.join(format!("srv/{key}.tar"));
+            run(Command::new("tar").arg("-cJf").arg(&tar).arg("-C").arg(t).arg("."));
+            let hash = run(Command::new("sha256sum").arg(&tar))[..64].to_string();
+            std::fs::write(h.0.join(format!("srv/{key}.list")), format!("runtime v1 {hash} 0 {}\n", tar.display())).unwrap();
+        }
+        h
+    }
+
+    fn pogue(&self, args: &[&str]) -> Command {
+        let mut c = Command::new(env!("CARGO_BIN_EXE_pogue"));
+        c.args(args).env_clear().env("PATH", std::env::var("PATH").unwrap()).env("HOME", &self.0).env("XDG_RUNTIME_DIR", self.0.join("run"))
+            .env("LANG", "C").env("POGUE_NO_FOCUS", "1").stdin(Stdio::null());
+        for (key, _, var, _) in ALL {
+            c.env(format!("POGUE_TEST_{var}_LIST"), self.0.join(format!("srv/{key}.list")));
+        }
+        c
+    }
+
+    fn data(&self, p: &str) -> PathBuf {
+        self.0.join(".local/share/pogue").join(p)
+    }
+
+    /// What there is for a player of this console's: set up, with a game.
+    fn game(&self, key: &str, system: &str, what: &str) -> PathBuf {
+        run(&mut self.pogue(&[&format!("--test-{key}-setup")]));
+        let place = self.0.join(format!("games/{key} game"));
+        std::fs::create_dir_all(&place).unwrap();
+        std::fs::write(place.join("game"), format!(r#""name":"A game for {key}","id":"ID-1","system":"{system}"{what}"#)).unwrap();
+        run(&mut self.pogue(&[&format!("--test-{key}-add"), &place.display().to_string()]));
+        place
+    }
+
+    /// Start a game, stop it as the library does, and what the runner was called with.
+    fn play(&self, key: &str) -> String {
+        let (id, data) = (format!("{key}:id-1"), self.data(key).join("data"));
+        let mut game = self.pogue(&["--run", &id, "--from-gui"]).spawn().unwrap();
+        let until = Instant::now() + Duration::from_secs(20);
+        while !data.join("running").exists() {
+            assert!(Instant::now() < until, "{id} didn't start: {}", read(self.data(&format!("play/{id}.json"))));
+            std::thread::sleep(Duration::from_millis(30));
+        }
+        run(&mut self.pogue(&["--stop", &id]));
+        assert!(game.wait().unwrap().success() && !data.join("running").exists());
+        read(data.join("calls")).lines().rfind(|l| l.starts_with("launch")).unwrap().to_string()
+    }
+}
+
+/// Each is set up, has its game in the library, plays it, keeps copies of its saves, and lets go of it.
+#[test]
+fn each_of_them_plays() {
+    let h = Home::new("each");
+    std::thread::scope(|s| for (key, .., system) in ALL {
+        let h = &h;
+        s.spawn(move || {
+            let place = h.game(key, system, "");
+            let games = run(&mut h.pogue(&["--list-games"]));
+            assert_eq!(games.matches(&format!("{key}:id-1\tA game for {key}")).count(), 1, "{games}");
+            assert!(read(h.data(key).join("games.json")).contains(&format!(r#""system": "{system}""#)));
+            std::fs::write(h.data(key).join("options.json"), r#"{"id-1":{"set":{"show_fps":"on","gone":"x","window":"sideways"}}}"#).unwrap();
+            let said = h.play(key);
+            assert!(said.starts_with(&format!("launch {} --title A game for {key}", place.display())), "{said}");
+            assert_eq!(said.contains("show_fps=on"), !["adventure", "linux"].contains(&key), "{said}");
+            assert!(!said.contains("gone") && !said.contains("sideways"), "{said}");
+            // what it keeps, and nothing outside its data folder
+            let kept = read(h.data(key).join("saves.json"));
+            assert!(kept.contains("saves/ID-1") && !kept.contains("outside") && !kept.contains("etc"), "{key}: {kept}");
+            // removed: its files are the player's
+            std::fs::create_dir_all(h.data(key).join("data/saves/ID-2")).unwrap();
+            run(&mut h.pogue(&[&format!("--test-{key}-remove"), "id-1"]));
+            let left = |d: &str| h.data(key).join("data/saves").join(d).exists();
+            assert!(!left("ID-1") && left("ID-2") && place.join("game").exists(), "{key}");
+            assert!(!run(&mut h.pogue(&["--list-games"])).contains(&format!("{key}:")));
+        });
+    });
+}
+
+/// Where a list has nothing yet, that is said, and nothing is left behind.
+#[test]
+fn nothing_to_download_yet() {
+    let h = Home::new("empty");
+    for (i, (key, ..)) in ALL.into_iter().enumerate() {
+        let list = h.0.join(format!("srv/{key}.list"));
+        if i % 2 == 0 { std::fs::write(list, "# nothing yet\n").unwrap() } else { std::fs::remove_file(list).unwrap() }
+        let said = fails(&mut h.pogue(&[&format!("--test-{key}-setup")]));
+        assert!(said.contains("can't be downloaded at the moment"), "{key}: {said}");
+    }
+    assert_eq!(run(&mut h.pogue(&["--list-games"])).lines().filter(|l| l.contains(':')).count(), 0);
+}
+
+/// What the runner says of a file it can't play is said in the player's words.
+#[test]
+fn a_game_that_is_damaged() {
+    let h = Home::new("damaged");
+    run(&mut h.pogue(&["--test-nds-setup"]));
+    let f = h.0.join("games/x.nds");
+    std::fs::write(&f, "Broken").unwrap();
+    assert!(fails(&mut h.pogue(&["--test-nds-add", &f.display().to_string()])).contains("its files are damaged or incomplete"));
+}

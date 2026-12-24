@@ -32,7 +32,7 @@ msgstr "(프로그램에 자체 아이콘이 없습니다)"
 msgid "(the program has no icon of its own: it has Wine's)"
 msgstr "(프로그램에 자체 아이콘이 없어 Wine의 아이콘을 씁니다)"
 
-#: src/ui/mod.rs:2497
+#: src/ui/mod.rs:2517
 msgid "+ Install"
 msgstr "+ 설치"
 
@@ -52,13 +52,21 @@ msgstr "192.168.1.20 또는 호스트:포트"
 msgid "256-colour screen"
 msgstr "256색 화면"
 
-#: src/knownapps_schema.rs:127
+#: src/knownapps_schema.rs:143
 msgid "286 (8 to 12 MHz)"
 msgstr "286 (8~12MHz)"
 
-#: src/knownapps_schema.rs:128
+#: src/knownapps_schema.rs:144
 msgid "386 (16 to 33 MHz)"
 msgstr "386 (16~33MHz)"
+
+#: src/standard.rs:103
+msgid "3D fills a wide picture; menus and flat pictures are stretched."
+msgstr "3D 화면이 와이드스크린을 가득 채웁니다. 메뉴와 평면 그림은 늘어나 보입니다."
+
+#: src/standard.rs:53
+msgid "3D is drawn wide though the game doesn't know it. Some things at the edges may be missing."
+msgstr "게임이 지원하지 않아도 3D를 와이드스크린으로 그립니다. 화면 가장자리에서 일부가 보이지 않을 수 있습니다."
 
 #: src/ps2.rs:22
 msgid "3D scenes fill a wide screen. Films may be stretched."
@@ -68,7 +76,7 @@ msgstr "3D 장면이 와이드스크린을 가득 채웁니다. 동영상은 늘
 msgid "3D scenes fill a wide screen. Menus and flat pictures are stretched."
 msgstr "3D 장면이 와이드스크린을 가득 채웁니다. 메뉴와 2D 그림은 늘어나 보입니다."
 
-#: src/knownapps_schema.rs:129
+#: src/knownapps_schema.rs:145
 msgid "486 (66 MHz)"
 msgstr "486 (66MHz)"
 
@@ -76,15 +84,20 @@ msgstr "486 (66MHz)"
 msgid "486 DX2, 66 MHz"
 msgstr "486 DX2, 66MHz"
 
+#: src/standard.rs:57
+msgid "5.1 sound, in games that have it"
+msgstr "지원하는 게임에서 5.1채널 사운드를 사용합니다"
+
 #: src/psx.rs:20
+#: src/standard.rs:56
 msgid "60 Hz"
 msgstr "60 Hz"
 
-#: src/knownapps_schema.rs:126
+#: src/knownapps_schema.rs:142
 msgid "8088 PC (4.77 MHz)"
 msgstr "8088 PC (4.77MHz)"
 
-#: src/knownapps_schema.rs:154
+#: src/knownapps_schema.rs:170
 msgid "A (cross)"
 msgstr "A (×)"
 
@@ -120,7 +133,7 @@ msgstr "DOS 프로그램: Wine은 이런 프로그램을 DOSBox로 실행하는�
 msgid "A DOSBox-X shader's name, without .glsl. Empty: the CRT monitor."
 msgstr "DOSBox-X 셰이더 이름(.glsl 제외). 비워 두면 CRT 모니터."
 
-#: src/ui/dialogs.rs:1132
+#: src/ui/dialogs.rs:1135
 msgid "A PNG of 64×64, 64×32 or 128×128 pixels."
 msgstr "64×64, 64×32 또는 128×128 픽셀 PNG."
 
@@ -132,11 +145,11 @@ msgstr "PlayStation 3 게임은 처음 시작할 때 몇 분이 걸리고, 그�
 msgid "A Select   B Resume"
 msgstr "A 선택   B 계속"
 
-#: src/knownapps_schema.rs:143
+#: src/knownapps_schema.rs:159
 msgid "A TV's softer picture"
 msgstr "TV처럼 부드러운 화면"
 
-#: src/knownapps_schema.rs:140
+#: src/knownapps_schema.rs:156
 msgid "A Trinitron-like monitor's vertical stripes"
 msgstr "트리니트론 모니터 같은 세로 줄무늬"
 
@@ -160,19 +173,19 @@ msgstr "Windows 게임이며 Wine 프리픽스 {prefix}에서 실행됩니다."
 msgid "A Windows game."
 msgstr "Windows 게임입니다."
 
-#: src/ui/mod.rs:2520
+#: src/ui/mod.rs:2540
 msgid "A Windows game: its installed folder…"
 msgstr "Windows 게임: 설치된 폴더…"
 
-#: src/ui/mod.rs:2524
+#: src/ui/mod.rs:2544
 msgid "A Windows game: its program (.exe)…"
 msgstr "Windows 게임: 실행 파일(.exe)…"
 
-#: src/ui/mod.rs:2516
+#: src/ui/mod.rs:2536
 msgid "A Windows game: run its installer (.exe, .msi)…"
 msgstr "Windows 게임: 설치 프로그램 실행(.exe, .msi)…"
 
-#: src/playstation.rs:120
+#: src/playstation.rs:124
 msgid "A card in the console's second slot too"
 msgstr "콘솔의 두 번째 슬롯에도 메모리 카드를 넣습니다"
 
@@ -180,11 +193,19 @@ msgstr "콘솔의 두 번째 슬롯에도 메모리 카드를 넣습니다"
 msgid "A computer you trust ({id})."
 msgstr "신뢰하는 컴퓨터입니다({id})."
 
-#: src/ui/mod.rs:1397
+#: src/ui/mod.rs:2553
+msgid "A console game: its file, disc image or package…"
+msgstr "콘솔 게임: 파일, 디스크 이미지 또는 패키지…"
+
+#: src/standard.rs:50
+msgid "A controller that feels how it is moved points and swings the Wii Remote"
+msgstr "모션 센서가 있는 컨트롤러를 움직여 Wii 리모컨처럼 가리키고 휘두릅니다"
+
+#: src/ui/mod.rs:1404
 msgid "A crash report was sent to Pogue's developer."
 msgstr "개발자에게 충돌 보고서를 보냈습니다."
 
-#: src/knownapps_schema.rs:137
+#: src/knownapps_schema.rs:153
 msgid "A curved CRT screen, as it bulged on the desk"
 msgstr "책상 위의 볼록한 CRT 화면처럼 휘어진 화면"
 
@@ -192,31 +213,35 @@ msgstr "책상 위의 볼록한 CRT 화면처럼 휘어진 화면"
 msgid "A few choices before your library opens."
 msgstr "라이브러리를 열기 전에 몇 가지만 정해 주세요."
 
-#: src/playstation.rs:118
+#: src/playstation.rs:122
 msgid "A game sees the saves on its own card, or on the one all games share: some read another game's saves. Changing this later seems to lose the saves; they come back when it is changed back."
 msgstr "게임은 자기 전용 카드나 모든 게임이 공유하는 카드에 있는 저장 데이터를 봅니다. 다른 게임의 저장 데이터를 읽는 게임도 있습니다. 나중에 바꾸면 저장 데이터가 사라진 것처럼 보이지만, 되돌리면 다시 나타납니다."
 
-#: src/ui/dialogs.rs:751
+#: src/ui/dialogs.rs:754
 msgid "A game you added opens file types that another one opens already. Tick the ones the new one should open instead; the rest stay as they are. You can change any of them later in Settings."
 msgstr "새로 추가한 게임이 이미 다른 게임이 여는 파일 형식을 엽니다. 새 게임으로 열 형식을 체크하세요. 나머지는 그대로 둡니다. 언제든 설정에서 바꿀 수 있습니다."
 
-#: src/knownapps_schema.rs:148
+#: src/standard.rs:242
+msgid "A home folder of its own keeps the game's saves and settings apart from your files, and Pogue can keep copies of them. Saves it made before stay where they were."
+msgstr "전용 홈 폴더를 쓰면 게임의 저장 데이터와 설정이 내 파일과 분리되고, Pogue가 백업을 만들 수 있습니다. 이전에 만든 저장 데이터는 원래 위치에 그대로 남습니다."
+
+#: src/knownapps_schema.rs:164
 msgid "A light smoothing of edges"
 msgstr "가장자리를 살짝 부드럽게"
 
-#: src/knownapps_schema.rs:139
+#: src/knownapps_schema.rs:155
 msgid "A lighter CRT look, with soft scanlines"
 msgstr "부드러운 주사선의 가벼운 CRT 느낌"
 
-#: src/ui/dialogs.rs:494
+#: src/ui/dialogs.rs:497
 msgid "A new version is set up once, now, in a prefix of its own (a few hundred MB), so it starts without any setup."
 msgstr "새 버전은 지금 한 번 전용 프리픽스(수백 MB)에 설정해 두므로, 따로 설정하지 않고 바로 시작됩니다."
 
-#: src/ui/dialogs.rs:341
+#: src/ui/dialogs.rs:343
 msgid "A package file…"
 msgstr "패키지 파일…"
 
-#: src/ui/dialogs.rs:345
+#: src/ui/dialogs.rs:347
 msgid "A package folder…"
 msgstr "패키지 폴더…"
 
@@ -232,7 +257,7 @@ msgstr "게임 아이콘으로 쓸 내 그림(PNG, JPEG, ICO, BMP)"
 msgid "A portrait phone-sized window whose title bar is the phone's status bar, and the app is told it runs on a phone. On by itself for Windows Phone 8.1 and Windows 10 Mobile apps."
 msgstr "제목 표시줄이 휴대폰 상태 표시줄이 되는 세로형 휴대폰 크기 창이며, 앱에는 휴대폰에서 실행 중이라고 알립니다. Windows Phone 8.1과 Windows 10 Mobile 앱은 자동으로 켜집니다."
 
-#: src/knownapps_schema.rs:142
+#: src/knownapps_schema.rs:158
 msgid "A simple, quick CRT look for slower graphics chips"
 msgstr "느린 그래픽 칩을 위한 간단하고 빠른 CRT 느낌"
 
@@ -252,11 +277,15 @@ msgstr "이 폴더에 있는 {version} 전체 설치본입니다. DOSBox-X에서
 msgid "A whole {version} installation, on this hard disk image: it boots in DOSBox-X as a PC of its own, with an S3 graphics card, a Sound Blaster 16 and {memory} MB of memory. Windows writes to the image as it runs."
 msgstr "이 하드 디스크 이미지에 있는 {version} 전체 설치본입니다. DOSBox-X에서 S3 그래픽 카드와 Sound Blaster 16, {memory}MB 메모리를 갖춘 별도의 PC로 부팅합니다. Windows는 실행 중에 이미지에 기록합니다."
 
+#: src/standard.rs:135
+msgid "A window on each monitor"
+msgstr "모니터마다 창 하나씩"
+
 #: src/guestos.rs:167
 msgid "AMD K6-2, 300 MHz"
 msgstr "AMD K6-2, 300MHz"
 
-#: src/ui/dialogs.rs:118
+#: src/ui/dialogs.rs:120
 msgid "About"
 msgstr "정보"
 
@@ -277,7 +306,7 @@ msgstr "도전 과제"
 msgid "Ad servers can't be reached, so the app's ads don't load (as when offline)"
 msgstr "광고 서버에 연결할 수 없어 앱 광고가 로드되지 않습니다(오프라인일 때처럼)"
 
-#: src/ui/consoles.rs:460
+#: src/ui/consoles.rs:503
 msgid "Add a BIOS…"
 msgstr "BIOS 추가…"
 
@@ -303,8 +332,8 @@ msgstr "폴더 추가…"
 msgid "Add a launcher to the applications menu"
 msgstr "응용 프로그램 메뉴에 바로 가기 추가"
 
-#: src/ui/dialogs.rs:498
-#: src/ui/dialogs.rs:594
+#: src/ui/dialogs.rs:501
+#: src/ui/dialogs.rs:597
 msgid "Add a launcher to the applications menu and the desktop"
 msgstr "응용 프로그램 메뉴와 바탕 화면에 바로 가기 추가"
 
@@ -316,7 +345,7 @@ msgstr "메뉴와 바탕 화면 바로 가기 추가"
 msgid "Add a menu launcher"
 msgstr "메뉴 바로 가기 추가"
 
-#: src/ui/dialogs.rs:337
+#: src/ui/dialogs.rs:339
 msgid "Add a version"
 msgstr "버전 추가"
 
@@ -333,11 +362,11 @@ msgstr "버전 추가…"
 msgid "Add an unpacked package folder…"
 msgstr "압축을 푼 패키지 폴더 추가…"
 
-#: src/settings.rs:178
+#: src/settings.rs:186
 msgid "Add friends"
 msgstr "친구 추가"
 
-#: src/ui/dialogs.rs:662
+#: src/ui/dialogs.rs:665
 #: src/ui/windows.rs:261
 #: src/ui/windows.rs:667
 #: src/ui/windows.rs:776
@@ -345,7 +374,7 @@ msgstr "친구 추가"
 msgid "Add it"
 msgstr "추가"
 
-#: src/ui/dialogs.rs:492
+#: src/ui/dialogs.rs:495
 msgid "Add it as a new version, {slot}, ready beside the others: its own prefix, saves, settings and logs"
 msgstr "다른 버전과 나란히 새 버전 {slot}(으)로 추가: 전용 프리픽스, 저장 데이터, 설정, 로그를 따로 둡니다"
 
@@ -355,11 +384,11 @@ msgstr "다른 버전과 나란히 새 버전 {slot}(으)로 추가: 전용 프�
 msgid "Add launchers to the applications menu"
 msgstr "응용 프로그램 메뉴에 바로 가기 추가"
 
-#: src/ui/dialogs.rs:529
+#: src/ui/dialogs.rs:532
 msgid "Add launchers to the applications menu and the desktop"
 msgstr "응용 프로그램 메뉴와 바탕 화면에 바로 가기 추가"
 
-#: src/ui/dialogs.rs:999
+#: src/ui/dialogs.rs:1002
 msgid "Add new games to the applications menu"
 msgstr "새 게임을 응용 프로그램 메뉴에 추가"
 
@@ -380,7 +409,7 @@ msgstr "다른 앱에 기능 추가 또는 다른 앱의 기능 추가 허용"
 msgid "Add to the Game Bar"
 msgstr "게임 바에 추가"
 
-#: src/ui/dialogs.rs:533
+#: src/ui/dialogs.rs:536
 #: src/ui/windows.rs:444
 msgid "Add {n}"
 msgstr "{n}개 추가"
@@ -411,12 +440,12 @@ msgstr "추가 콘텐츠(DLC)"
 msgid "Add-ons (DLC) for version {version}"
 msgstr "버전 {version}의 추가 콘텐츠(DLC)"
 
-#: src/ui/mod.rs:2007
+#: src/ui/mod.rs:2023
 msgid "Added {title} to Steam for {n} Steam user: it shows in the library when Steam starts."
 msgid_plural "Added {title} to Steam for {n} Steam users: it shows in the library when Steam starts."
 msgstr[0] "Steam 사용자 {n}명의 Steam에 {title}을(를) 추가했습니다. Steam을 시작하면 라이브러리에 표시됩니다."
 
-#: src/ui/mod.rs:2010
+#: src/ui/mod.rs:2026
 msgid "Added {title} to Steam: it shows in the library when Steam starts."
 msgstr "{title}을(를) Steam에 추가했습니다. Steam을 시작하면 라이브러리에 표시됩니다."
 
@@ -424,7 +453,7 @@ msgstr "{title}을(를) Steam에 추가했습니다. Steam을 시작하면 라�
 msgid "Adding the games in {name}"
 msgstr "{name}의 게임 추가 중"
 
-#: src/ui/consoles.rs:122
+#: src/ui/consoles.rs:132
 msgid "Adding {console} games"
 msgstr "{console} 게임 추가 중"
 
@@ -433,7 +462,7 @@ msgid "Adding {n} game"
 msgid_plural "Adding {n} games"
 msgstr[0] "게임 {n}개 추가 중"
 
-#: src/ui/consoles.rs:121
+#: src/ui/consoles.rs:131
 #: src/ui/windows.rs:679
 #: src/ui/windows.rs:782
 #: src/ui/windows.rs:987
@@ -444,23 +473,28 @@ msgstr "{title} 추가 중"
 msgid "Adding {title} ({i} of {n})"
 msgstr "{title} 추가 중({n}개 중 {i}번째)"
 
-#: src/ui/dialogs.rs:117
+#: src/ui/dialogs.rs:119
 msgid "Advanced"
 msgstr "고급"
 
-#: src/ui/dialogs.rs:1166
+#: src/settings.rs:386
+#: src/ui/ready.rs:55
+msgid "Adventures and Flash"
+msgstr "어드벤처와 Flash"
+
+#: src/ui/dialogs.rs:1169
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr "wine-pogue가 업데이트되면 모든 게임의 프리픽스를 한 번에 업데이트"
 
-#: src/settings.rs:371
+#: src/settings.rs:380
 msgid "All"
 msgstr "전체"
 
-#: src/ui/dialogs.rs:1084
+#: src/ui/dialogs.rs:1087
 msgid "Allow everything"
 msgstr "모두 허용"
 
-#: src/ui/dialogs.rs:1088
+#: src/ui/dialogs.rs:1091
 msgid "Allow nothing"
 msgstr "모두 차단"
 
@@ -472,20 +506,20 @@ msgstr "이미 있습니다."
 msgid "Also delete its Wine prefix, with what's installed in it and its saves ({size})"
 msgstr "Wine 프리픽스도 삭제(설치된 항목과 저장 데이터 포함, {size})"
 
-#: src/ui/dialogs.rs:725
+#: src/ui/dialogs.rs:728
 msgid "Also delete its saves and settings"
 msgstr "저장 데이터와 설정도 삭제"
 
-#: src/ui/dialogs.rs:728
+#: src/ui/dialogs.rs:731
 msgid "Also delete the game's own prefix, with its files ({size})"
 msgstr "게임 전용 프리픽스와 그 파일도 삭제({size})"
 
-#: src/ui/dialogs.rs:724
+#: src/ui/dialogs.rs:727
 msgid "Also delete the saves and settings of all {n} version"
 msgid_plural "Also delete the saves and settings of all {n} versions"
 msgstr[0] "버전 {n}개 모두의 저장 데이터와 설정도 삭제"
 
-#: src/ui/dialogs.rs:199
+#: src/ui/dialogs.rs:201
 msgid "Also delete the saves and settings of version {slot}"
 msgstr "버전 {slot}의 저장 데이터와 설정도 삭제"
 
@@ -501,12 +535,12 @@ msgstr "플레이에 쓰는 {runner} 러너도 {name}에서 받기({size})"
 msgid "Also on, from wine-pogue's settings for this game: {addons}"
 msgstr "이 게임의 wine-pogue 설정에서 함께 켜짐: {addons}"
 
-#: src/knownapps_schema.rs:179
+#: src/knownapps_schema.rs:195
 msgid "Alt"
 msgstr "Alt"
 
 #: src/apps.rs:248
-#: src/knownapps_schema.rs:110
+#: src/knownapps_schema.rs:126
 msgid "Always hidden"
 msgstr "항상 숨김"
 
@@ -514,36 +548,32 @@ msgstr "항상 숨김"
 msgid "Always trust this computer (no code next time)"
 msgstr "이 컴퓨터를 항상 신뢰(다음부터 코드 없음)"
 
-#: src/ui/mod.rs:2529
+#: src/ui/mod.rs:2549
 msgid "An Android game (.apk, .xapk, .apks, .apkm)…"
 msgstr "Android 게임(.apk, .xapk, .apks, .apkm)…"
 
-#: src/knownapps_schema.rs:127
+#: src/knownapps_schema.rs:143
 msgid "An IBM AT: for games from 1986 to 1988"
 msgstr "IBM AT: 1986~1988년 게임용"
 
-#: src/ui/mod.rs:2533
-msgid "An Xbox or PlayStation game: its disc image or package…"
-msgstr "Xbox 또는 PlayStation 게임: 디스크 이미지 또는 패키지…"
-
-#: src/ui/mod.rs:864
+#: src/ui/mod.rs:870
 msgid "An update for what Android games run on is available."
 msgstr "Android 게임 실행 환경의 업데이트가 있습니다."
 
-#: src/ui/mod.rs:871
+#: src/ui/mod.rs:877
 msgid "An update for what {console} games run on is available."
 msgstr "{console} 게임 실행 환경의 업데이트가 있습니다."
 
-#: src/settings.rs:375
+#: src/settings.rs:388
 msgid "Android"
 msgstr "Android"
 
-#: src/others.rs:44
+#: src/others.rs:52
 msgid "Android game"
 msgstr "Android 게임"
 
-#: src/ui/mod.rs:1587
-#: src/ui/ready.rs:48
+#: src/ui/mod.rs:1594
+#: src/ui/ready.rs:57
 msgid "Android games"
 msgstr "Android 게임"
 
@@ -567,7 +597,7 @@ msgstr "Android 게임에 필요한 {list}이(가) 이 컴퓨터에 없습니다
 msgid "Android games run on a small Android of their own, made for Pogue. You only ever see the game: Android starts and stops with it. Pogue has to download it once."
 msgstr "Android 게임은 Pogue용으로 만든 작은 전용 Android에서 실행됩니다. 화면에는 게임만 보이며, Android는 게임과 함께 시작되고 함께 종료됩니다. Pogue가 한 번만 다운로드하면 됩니다."
 
-#: src/settings.rs:375
+#: src/settings.rs:388
 msgid "Android games set up in Pogue"
 msgstr "Pogue에 설정된 Android 게임"
 
@@ -583,7 +613,7 @@ msgstr "다른 게임"
 msgid "Another key this button presses at the same time"
 msgstr "이 버튼으로 함께 누를 다른 키"
 
-#: src/ui/dialogs.rs:528
+#: src/ui/dialogs.rs:531
 msgid "Another version of an app set up is added beside it, ready to play, with its own saves."
 msgstr "설치된 앱의 다른 버전을 나란히 추가하며, 바로 플레이할 수 있고 저장 데이터도 따로 둡니다."
 
@@ -595,7 +625,7 @@ msgstr "Windows 검색에 응답"
 msgid "Any program, anywhere: the game takes that program's icon"
 msgstr "어디에 있는 프로그램이든: 게임이 그 프로그램의 아이콘을 씁니다"
 
-#: src/ui/mod.rs:1599
+#: src/ui/mod.rs:1606
 msgid "App package"
 msgstr "앱 패키지"
 
@@ -603,11 +633,11 @@ msgstr "앱 패키지"
 msgid "Appear late"
 msgstr "늦게 표시"
 
-#: src/ui/dialogs.rs:971
+#: src/ui/dialogs.rs:974
 msgid "Appearance"
 msgstr "모양"
 
-#: src/ui/dialogs.rs:767
+#: src/ui/dialogs.rs:770
 msgid "Apply"
 msgstr "적용"
 
@@ -615,19 +645,21 @@ msgstr "적용"
 msgid "Arguments:"
 msgstr "인수:"
 
-#: src/ui/dialogs.rs:1121
+#: src/ui/dialogs.rs:1124
 msgid "Arms:"
 msgstr "팔:"
 
-#: src/knownapps_schema.rs:201
+#: src/knownapps_schema.rs:217
+#: src/standard.rs:205
+#: src/standard.rs:206
 msgid "Arrow keys"
 msgstr "방향키"
 
-#: src/ui/dialogs.rs:280
+#: src/ui/dialogs.rs:282
 msgid "Arrows or a controller to move, Enter or A to choose, Escape or B to close."
 msgstr "방향키나 컨트롤러로 이동, Enter 또는 A로 선택, Esc 또는 B로 닫기."
 
-#: src/ui/consoles.rs:617
+#: src/ui/consoles.rs:661
 msgid "As evenly as possible. Turned off, they all share one screen: the one Pogue is on, or the main one where the desktop doesn't tell Pogue which that is."
 msgstr "최대한 고르게 나눕니다. 끄면 모두 한 화면을 나눠 씁니다. Pogue가 있는 화면이며, 데스크톱이 Pogue에 그 화면을 알려 주지 않으면 주 화면입니다."
 
@@ -635,11 +667,24 @@ msgstr "최대한 고르게 나눕니다. 끄면 모두 한 화면을 나눠 씁
 msgid "As fast as this computer"
 msgstr "이 컴퓨터만큼 빠르게"
 
-#: src/knownapps_schema.rs:130
+#: src/knownapps_schema.rs:146
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "이 컴퓨터가 에뮬레이션할 수 있는 최대 속도: 후기 DOS 게임용(Quake, Duke Nukem 3D)"
 
-#: src/ui/consoles.rs:468
+#: src/standard.rs:135
+#: src/standard.rs:137
+msgid "As in the game's menu"
+msgstr "게임 메뉴의 설정대로"
+
+#: src/standard.rs:217
+msgid "As it was made"
+msgstr "원래 크기"
+
+#: src/standard.rs:217
+msgid "As large as fits"
+msgstr "최대한 크게"
+
+#: src/ui/consoles.rs:511
 msgid "As on Japanese consoles. Games made elsewhere may not follow it."
 msgstr "일본 콘솔과 같은 방식입니다. 다른 지역에서 만든 게임에는 적용되지 않을 수 있습니다."
 
@@ -647,6 +692,17 @@ msgstr "일본 콘솔과 같은 방식입니다. 다른 지역에서 만든 게�
 #: src/ps3.rs:32
 msgid "As the game"
 msgstr "게임에 맞춤"
+
+#: src/standard.rs:105
+#: src/standard.rs:189
+#: src/standard.rs:219
+#: src/standard.rs:241
+msgid "As the game has it"
+msgstr "게임 설정대로"
+
+#: src/standard.rs:240
+msgid "As the game has it, or always one of the two"
+msgstr "게임 설정대로 하거나 항상 둘 중 하나로 고정합니다"
 
 #: src/manifest.rs:211
 msgid "Ask before it is closed"
@@ -665,10 +721,16 @@ msgstr "주변 Wi-Fi 네트워크(또는 인터넷 주소)로 데스크톱의 �
 msgid "Auto"
 msgstr "자동"
 
-#: src/playstation.rs:112
+#: src/playstation.rs:116
 #: src/ps2.rs:25
 #: src/ps3.rs:30
 #: src/psx.rs:26
+#: src/standard.rs:48
+#: src/standard.rs:78
+#: src/standard.rs:82
+#: src/standard.rs:112
+#: src/standard.rs:114
+#: src/standard.rs:162
 #: src/ui/windows.rs:1164
 #: src/ui/windows.rs:1167
 #: src/ui/windows.rs:1450
@@ -692,7 +754,7 @@ msgstr "자동 속도, CRT 모니터, 전체 화면, 네트워크 플레이 없�
 msgid "Automatic suits nearly every game. A few of the first ones only know a controller without sticks."
 msgstr "거의 모든 게임에 자동이 알맞습니다. 초기 게임 몇 개는 스틱 없는 컨트롤러만 인식합니다."
 
-#: src/knownapps_schema.rs:155
+#: src/knownapps_schema.rs:171
 msgid "B (circle)"
 msgstr "B (○)"
 
@@ -700,11 +762,11 @@ msgstr "B (○)"
 msgid "Back"
 msgstr "뒤로"
 
-#: src/knownapps_schema.rs:159
+#: src/knownapps_schema.rs:175
 msgid "Back (share)"
 msgstr "Back (공유)"
 
-#: src/knownapps_schema.rs:178
+#: src/knownapps_schema.rs:194
 msgid "Backspace"
 msgstr "Backspace"
 
@@ -720,11 +782,16 @@ msgstr "다른 기기에서 시작(DIAL)"
 msgid "Being looked through"
 msgstr "게임을 찾는 중"
 
+#: src/standard.rs:82
+#: src/standard.rs:219
+msgid "Best"
+msgstr "최고"
+
 #: src/ui/game_menu.rs:22
 msgid "Block ads"
 msgstr "광고 차단"
 
-#: src/ui/dialogs.rs:252
+#: src/ui/dialogs.rs:254
 #: src/ui/game_menu.rs:20
 msgid "Block all network access"
 msgstr "모든 네트워크 접근 차단"
@@ -741,7 +808,7 @@ msgstr "Windows를 부팅하려면 wine-pogue의 32비트 부분이 필요한데
 msgid "Bring the game's window to the front"
 msgstr "게임 창을 앞으로 가져오기"
 
-#: src/settings.rs:177
+#: src/settings.rs:185
 msgid "Buy content"
 msgstr "콘텐츠 구매"
 
@@ -754,35 +821,35 @@ msgstr "C: 드라이브:"
 msgid "CD image:"
 msgstr "CD 이미지:"
 
-#: src/ui/mod.rs:1634
+#: src/ui/mod.rs:1641
 msgid "CD images"
 msgstr "CD 이미지"
 
-#: src/knownapps_schema.rs:141
+#: src/knownapps_schema.rs:157
 msgid "CRT (Hyllian)"
 msgstr "CRT (Hyllian)"
 
-#: src/knownapps_schema.rs:140
+#: src/knownapps_schema.rs:156
 msgid "CRT (aperture grille)"
 msgstr "CRT (어퍼처 그릴)"
 
-#: src/knownapps_schema.rs:139
+#: src/knownapps_schema.rs:155
 msgid "CRT (easy mode)"
 msgstr "CRT (간편 모드)"
 
-#: src/knownapps_schema.rs:142
+#: src/knownapps_schema.rs:158
 msgid "CRT (fast)"
 msgstr "CRT (빠름)"
 
-#: src/knownapps_schema.rs:137
+#: src/knownapps_schema.rs:153
 msgid "CRT monitor (curved)"
 msgstr "CRT 모니터(곡면)"
 
-#: src/knownapps_schema.rs:138
+#: src/knownapps_schema.rs:154
 msgid "CRT monitor (curved, Lottes)"
 msgstr "CRT 모니터(곡면, Lottes)"
 
-#: src/knownapps_schema.rs:135
+#: src/knownapps_schema.rs:151
 msgid "CRT monitor (flat)"
 msgstr "CRT 모니터(평면)"
 
@@ -790,22 +857,22 @@ msgstr "CRT 모니터(평면)"
 #: src/ui/android.rs:197
 #: src/ui/android.rs:214
 #: src/ui/bundle.rs:128
-#: src/ui/consoles.rs:183
-#: src/ui/consoles.rs:205
-#: src/ui/consoles.rs:609
-#: src/ui/dialogs.rs:206
-#: src/ui/dialogs.rs:229
-#: src/ui/dialogs.rs:263
-#: src/ui/dialogs.rs:312
-#: src/ui/dialogs.rs:349
-#: src/ui/dialogs.rs:377
-#: src/ui/dialogs.rs:443
-#: src/ui/dialogs.rs:510
-#: src/ui/dialogs.rs:549
-#: src/ui/dialogs.rs:614
-#: src/ui/dialogs.rs:703
-#: src/ui/dialogs.rs:745
-#: src/ui/mod.rs:2774
+#: src/ui/consoles.rs:202
+#: src/ui/consoles.rs:224
+#: src/ui/consoles.rs:653
+#: src/ui/dialogs.rs:208
+#: src/ui/dialogs.rs:231
+#: src/ui/dialogs.rs:265
+#: src/ui/dialogs.rs:314
+#: src/ui/dialogs.rs:351
+#: src/ui/dialogs.rs:379
+#: src/ui/dialogs.rs:446
+#: src/ui/dialogs.rs:513
+#: src/ui/dialogs.rs:552
+#: src/ui/dialogs.rs:617
+#: src/ui/dialogs.rs:706
+#: src/ui/dialogs.rs:748
+#: src/ui/mod.rs:2794
 #: src/ui/network.rs:204
 #: src/ui/network.rs:383
 #: src/ui/network.rs:445
@@ -830,7 +897,7 @@ msgstr "취소"
 msgid "Cancelled"
 msgstr "취소됨"
 
-#: src/knownapps_schema.rs:191
+#: src/knownapps_schema.rs:207
 msgid "Caps Lock"
 msgstr "Caps Lock"
 
@@ -838,19 +905,19 @@ msgstr "Caps Lock"
 msgid "Capture what is on the screen"
 msgstr "화면 내용 캡처"
 
-#: src/ui/mod.rs:3313
+#: src/ui/mod.rs:3366
 msgid "Card size (Ctrl+0: the usual size)"
 msgstr "카드 크기 (Ctrl+0: 기본 크기)"
 
-#: src/ui/mod.rs:3325
+#: src/ui/mod.rs:3378
 msgid "Card size, for the grid view"
 msgstr "카드 크기(그리드 보기)"
 
-#: src/ui/dialogs.rs:984
+#: src/ui/dialogs.rs:987
 msgid "Cards show what UWP apps put on their tiles, as the Start menu would: their news, weather, messages and badges, turning over every few seconds. Off: the app's logo."
 msgstr "카드에 UWP 앱이 타일에 띄우는 내용을 시작 메뉴처럼 보여 줍니다. 뉴스, 날씨, 메시지, 배지가 몇 초마다 넘어갑니다. 끄면 앱 로고가 표시됩니다."
 
-#: src/ui/consoles.rs:302
+#: src/ui/consoles.rs:321
 msgid "Changes made by players can crash the game or harm its saves."
 msgstr "플레이어가 만든 변경 사항 때문에 게임이 비정상 종료되거나 저장 데이터가 손상될 수 있습니다."
 
@@ -858,7 +925,7 @@ msgstr "플레이어가 만든 변경 사항 때문에 게임이 비정상 종�
 msgid "Changes that suit it to Pogue, listed before they're made"
 msgstr "Pogue에 맞추는 변경 사항으로, 적용하기 전에 목록으로 보여 줍니다"
 
-#: src/ui/consoles.rs:314
+#: src/ui/consoles.rs:333
 msgid "Changes to this game made by its players. They count from its next start."
 msgstr "이 게임의 플레이어들이 만든 변경 사항입니다. 다음 시작부터 적용됩니다."
 
@@ -866,7 +933,7 @@ msgstr "이 게임의 플레이어들이 만든 변경 사항입니다. 다음 �
 msgid "Change…"
 msgstr "변경…"
 
-#: src/settings.rs:174
+#: src/settings.rs:182
 msgid "Chat with other players"
 msgstr "다른 플레이어와 채팅"
 
@@ -874,11 +941,11 @@ msgstr "다른 플레이어와 채팅"
 msgid "Cheats"
 msgstr "치트"
 
-#: src/ui/mod.rs:2706
+#: src/ui/mod.rs:2726
 msgid "Check again"
 msgstr "다시 확인"
 
-#: src/ui/dialogs.rs:1181
+#: src/ui/dialogs.rs:1184
 msgid "Check for updates"
 msgstr "업데이트 확인"
 
@@ -890,31 +957,39 @@ msgstr "스토어 라이선스 확인"
 msgid "Checking the download"
 msgstr "다운로드 확인 중"
 
-#: src/ui/dialogs.rs:1187
+#: src/ui/dialogs.rs:1190
 msgid "Checking…"
 msgstr "확인 중…"
 
-#: src/ui/mod.rs:1617
+#: src/ui/mod.rs:1624
 msgid "Choose Windows' CD image, its first setup floppy, or a hard disk image with Windows on it"
 msgstr "Windows CD 이미지, 첫 번째 설치 플로피, 또는 Windows가 들어 있는 하드 디스크 이미지 선택"
 
-#: src/ui/mod.rs:1614
+#: src/ui/mod.rs:1621
 msgid "Choose Windows' setup disks, its CD's folder, or an installed Windows' C: folder"
 msgstr "Windows 설치 디스크, CD 폴더, 또는 설치된 Windows의 C: 폴더 선택"
 
-#: src/ui/mod.rs:1591
+#: src/ui/mod.rs:1596
+msgid "Choose a console game"
+msgstr "콘솔 게임 선택"
+
+#: src/ui/mod.rs:1597
+msgid "Choose a console game's folder, or a folder of them"
+msgstr "콘솔 게임 폴더, 또는 게임이 여러 개 든 폴더 선택"
+
+#: src/ui/mod.rs:1598
 msgid "Choose a disc image"
 msgstr "디스크 이미지 선택"
 
-#: src/ui/dialogs.rs:259
+#: src/ui/dialogs.rs:261
 msgid "Choose a folder and export…"
 msgstr "폴더를 선택해 내보내기…"
 
-#: src/ui/mod.rs:1593
+#: src/ui/mod.rs:1600
 msgid "Choose a folder of framework packages"
 msgstr "프레임워크 패키지 폴더 선택"
 
-#: src/ui/mod.rs:1586
+#: src/ui/mod.rs:1593
 msgid "Choose a folder with games"
 msgstr "게임이 있는 폴더를 선택하세요"
 
@@ -922,46 +997,38 @@ msgstr "게임이 있는 폴더를 선택하세요"
 msgid "Choose a folder with games…"
 msgstr "게임이 있는 폴더 선택…"
 
-#: src/ui/mod.rs:1585
+#: src/ui/mod.rs:1592
 msgid "Choose a framework package or mrt100.dll"
 msgstr "프레임워크 패키지 또는 mrt100.dll 선택"
 
-#: src/ui/mod.rs:1583
+#: src/ui/mod.rs:1590
 msgid "Choose a package file"
 msgstr "패키지 파일 선택"
 
-#: src/ui/dialogs.rs:691
+#: src/ui/dialogs.rs:694
 msgid "Choose a package folder…"
 msgstr "패키지 폴더 선택…"
 
-#: src/ui/dialogs.rs:1055
+#: src/ui/dialogs.rs:1058
 msgid "Choose a picture…"
 msgstr "그림 선택…"
 
-#: src/ui/dialogs.rs:695
+#: src/ui/dialogs.rs:698
 #: src/ui/windows.rs:1019
 msgid "Choose a program…"
 msgstr "프로그램 선택…"
 
-#: src/ui/dialogs.rs:1109
+#: src/ui/dialogs.rs:1112
 msgid "Choose a skin…"
 msgstr "스킨 선택…"
 
-#: src/ui/mod.rs:1588
+#: src/ui/mod.rs:1595
 msgid "Choose an Android game"
 msgstr "Android 게임 선택"
 
-#: src/ui/mod.rs:1630
+#: src/ui/mod.rs:1637
 msgid "Choose an MS-DOS 3.1 to 4.01 boot floppy image"
 msgstr "MS-DOS 3.1~4.01 부팅 플로피 디스크 이미지 선택"
-
-#: src/ui/mod.rs:1589
-msgid "Choose an Xbox or PlayStation game"
-msgstr "Xbox 또는 PlayStation 게임 선택"
-
-#: src/ui/mod.rs:1590
-msgid "Choose an Xbox or PlayStation game's folder, or a folder of them"
-msgstr "Xbox 또는 PlayStation 게임 폴더, 또는 게임 폴더들이 든 폴더 선택"
 
 #: src/ui/windows.rs:861
 msgid "Choose another MS-DOS disk…"
@@ -971,7 +1038,7 @@ msgstr "다른 MS-DOS 디스크 선택…"
 msgid "Choose another program…"
 msgstr "다른 프로그램 선택…"
 
-#: src/ui/dialogs.rs:338
+#: src/ui/dialogs.rs:340
 msgid "Choose another version of this app. It is kept beside the others, with saves, settings and logs of its own."
 msgstr "이 앱의 다른 버전을 선택하세요. 다른 버전과 나란히 보관되며 저장 데이터, 설정, 로그를 따로 둡니다."
 
@@ -980,66 +1047,66 @@ msgstr "이 앱의 다른 버전을 선택하세요. 다른 버전과 나란히 
 msgid "Choose icon…"
 msgstr "아이콘 선택…"
 
-#: src/ui/consoles.rs:427
+#: src/ui/consoles.rs:470
 #: src/ui/sidebar.rs:143
 msgid "Choose its folder…"
 msgstr "폴더 선택…"
 
-#: src/ui/consoles.rs:424
+#: src/ui/consoles.rs:467
 msgid "Choose the file…"
 msgstr "파일 선택…"
 
-#: src/ui/mod.rs:1613
+#: src/ui/mod.rs:1620
 msgid "Choose the folder the game is installed in"
 msgstr "게임이 설치된 폴더를 선택하세요"
 
-#: src/ui/mod.rs:1592
+#: src/ui/mod.rs:1599
 msgid "Choose the folder with AppxManifest.xml"
 msgstr "AppxManifest.xml이 있는 폴더를 선택하세요"
 
-#: src/ui/mod.rs:1634
+#: src/ui/mod.rs:1641
 msgid "Choose the game's CD image (one per disc)"
 msgstr "게임의 CD 이미지를 선택하세요(디스크당 하나)"
 
-#: src/ui/mod.rs:1627
+#: src/ui/mod.rs:1634
 msgid "Choose the game's icon"
 msgstr "게임 아이콘 선택"
 
-#: src/ui/mod.rs:1610
+#: src/ui/mod.rs:1617
 msgid "Choose the game's installer"
 msgstr "게임 설치 프로그램 선택"
 
-#: src/ui/mod.rs:1612
 #: src/ui/mod.rs:1619
-#: src/ui/mod.rs:1622
+#: src/ui/mod.rs:1626
+#: src/ui/mod.rs:1629
 msgid "Choose the game's program"
 msgstr "게임 실행 파일 선택"
 
-#: src/ui/mod.rs:1598
+#: src/ui/mod.rs:1605
 msgid "Choose the installed game's folder (with AppxManifest.xml)"
 msgstr "설치된 게임 폴더 선택(AppxManifest.xml이 있는 폴더)"
 
-#: src/ui/mod.rs:1601
+#: src/ui/mod.rs:1608
 msgid "Choose where the games go"
 msgstr "게임을 둘 위치 선택"
 
-#: src/ui/mod.rs:1605
+#: src/ui/mod.rs:1612
 msgid "Choose where to put the AppImage"
 msgstr "AppImage를 둘 위치를 선택하세요"
 
-#: src/ui/mod.rs:1607
+#: src/ui/mod.rs:1614
 msgid "Choose where to put the standalone copy (a folder named after the game is made in it)"
 msgstr "독립 실행형 사본을 둘 위치를 선택하세요(그 안에 게임 이름의 폴더가 만들어집니다)"
 
-#: src/ui/dialogs.rs:308
+#: src/ui/dialogs.rs:310
 msgid "Choose where to save it…"
 msgstr "저장할 위치 선택…"
 
-#: src/ui/mod.rs:1597
+#: src/ui/mod.rs:1604
 msgid "Choose your Minecraft skin"
 msgstr "Minecraft 스킨을 선택하세요"
 
-#: src/ui/mod.rs:1595
+#: src/ui/mod.rs:1602
 msgid "Choose your profile picture"
 msgstr "프로필 사진 선택"
 
@@ -1048,13 +1115,30 @@ msgstr "프로필 사진 선택"
 msgid "Choose…"
 msgstr "선택…"
 
-#: src/ui/consoles.rs:467
+#: src/ui/consoles.rs:510
 msgid "Circle confirms, and cross goes back"
 msgstr "○ 버튼으로 확인, × 버튼으로 뒤로"
 
-#: src/ui/dialogs.rs:1123
+#: src/ui/dialogs.rs:1126
 msgid "Classic"
 msgstr "클래식"
+
+#: src/standard.rs:49
+msgid "Classic Controller"
+msgstr "클래식 컨트롤러"
+
+#: src/consoles/system.rs:71
+#: src/others.rs:63
+msgid "Classic adventure"
+msgstr "고전 어드벤처 게임"
+
+#: src/consoles/system.rs:93
+msgid "Classic adventures"
+msgstr "고전 어드벤처 게임"
+
+#: src/settings.rs:386
+msgid "Classic adventures and Flash games set up in Pogue"
+msgstr "Pogue에서 설정한 고전 어드벤처 게임과 Flash 게임"
 
 #: src/ui/location.rs:134
 msgid "Clear"
@@ -1070,9 +1154,9 @@ msgid "Click in its window to use the mouse; Ctrl+F10 lets it go."
 msgstr "마우스를 쓰려면 창 안을 클릭하세요. Ctrl+F10을 누르면 마우스가 풀려납니다."
 
 #: src/run_mode.rs:245
-#: src/ui/consoles.rs:411
-#: src/ui/dialogs.rs:281
-#: src/ui/dialogs.rs:470
+#: src/ui/consoles.rs:454
+#: src/ui/dialogs.rs:283
+#: src/ui/dialogs.rs:473
 #: src/ui/folders.rs:257
 #: src/ui/history.rs:103
 #: src/ui/history.rs:116
@@ -1084,18 +1168,18 @@ msgstr "닫기"
 msgid "Close ({seconds})"
 msgstr "닫기 ({seconds})"
 
-#: src/ui/mod.rs:2456
+#: src/ui/mod.rs:2476
 msgid "Close Pogue"
 msgstr "Pogue 닫기"
 
 #: src/ui/android.rs:210
-#: src/ui/consoles.rs:201
+#: src/ui/consoles.rs:220
 #: src/ui/history.rs:138
 #: src/ui/sidebar.rs:544
 msgid "Close the game first"
 msgstr "먼저 게임을 닫으세요"
 
-#: src/ui/dialogs.rs:869
+#: src/ui/dialogs.rs:872
 msgid "Close the settings"
 msgstr "설정 닫기"
 
@@ -1103,7 +1187,15 @@ msgstr "설정 닫기"
 msgid "Closing a game"
 msgstr "게임 닫기"
 
-#: src/ui/consoles.rs:622
+#: src/standard.rs:164
+msgid "Colour"
+msgstr "컬러"
+
+#: src/standard.rs:163
+msgid "Colours"
+msgstr "색상"
+
+#: src/ui/consoles.rs:666
 msgid "Computers that aren't found"
 msgstr "찾지 못하는 컴퓨터"
 
@@ -1119,13 +1211,21 @@ msgstr "{name}에 연결하는 중"
 msgid "Connecting to {name} again"
 msgstr "{name}에 다시 연결하는 중"
 
-#: src/ui/consoles.rs:623
+#: src/ui/consoles.rs:667
 msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
 msgstr "콘솔 게임은 같은 네트워크와 대부분의 VPN에 있는 다른 컴퓨터를 스스로 찾습니다. 찾지 못하는 컴퓨터가 있으면 여기에 주소나 이름을 입력하세요."
+
+#: src/ui/mod.rs:2557
+msgid "Console games: a folder with one or more…"
+msgstr "콘솔 게임: 게임이 하나 이상 든 폴더…"
 
 #: src/ui/android.rs:190
 msgid "Continue"
 msgstr "계속"
+
+#: src/standard.rs:193
+msgid "Continue where you left off"
+msgstr "이어서 하기"
 
 #: src/manifest.rs:196
 msgid "Control Wi-Fi"
@@ -1147,8 +1247,8 @@ msgstr "컨트롤러와 TV 모드"
 msgid "Controller type"
 msgstr "컨트롤러 종류"
 
-#: src/playstation.rs:116
-#: src/ui/consoles.rs:296
+#: src/playstation.rs:120
+#: src/ui/consoles.rs:315
 msgid "Controller vibration"
 msgstr "컨트롤러 진동"
 
@@ -1160,15 +1260,19 @@ msgstr "{link} 복사됨"
 msgid "Copied {title}'s add-on code: {entry}"
 msgstr "{title}의 추가 콘텐츠 코드를 복사했습니다: {entry}"
 
-#: src/ui/dialogs.rs:245
+#: src/standard.rs:36
+msgid "Copies of the game on other computers in your network are found by themselves, for games that can be played together that way"
+msgstr "같은 네트워크의 다른 컴퓨터에서 실행 중인 같은 게임을 자동으로 찾습니다. 이 방식으로 함께 플레이할 수 있는 게임에 적용됩니다"
+
+#: src/ui/dialogs.rs:247
 msgid "Copies the game, Wine and everything they need into a folder of their own, to play without Pogue or move to another computer. A folder named after the game is made where you choose."
 msgstr "게임과 Wine, 필요한 모든 것을 전용 폴더에 복사해 Pogue 없이 플레이하거나 다른 컴퓨터로 옮길 수 있게 합니다. 선택한 위치에 게임 이름의 폴더가 만들어집니다."
 
-#: src/ui/dialogs.rs:242
+#: src/ui/dialogs.rs:244
 msgid "Copies the game, Wine and everything they need into one AppImage file, to play without Pogue or move to another computer. Its saves and options are kept in a folder beside it, made when it first runs."
 msgstr "게임과 Wine, 필요한 모든 것을 AppImage 파일 하나에 담아 Pogue 없이 플레이하거나 다른 컴퓨터로 옮길 수 있게 합니다. 저장 데이터와 설정은 처음 실행할 때 옆에 만들어지는 폴더에 보관됩니다."
 
-#: src/ui/mod.rs:2703
+#: src/ui/mod.rs:2723
 msgid "Copy"
 msgstr "복사"
 
@@ -1188,7 +1292,7 @@ msgstr "화면을 다른 기기로 전송"
 msgid "Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer"
 msgstr "이 게임과 저장 데이터, 설정, Wine을 Pogue 없이 실행되는 전용 폴더에 복사: 다른 컴퓨터로 옮길 때 사용"
 
-#: src/ui/dialogs.rs:566
+#: src/ui/dialogs.rs:569
 msgid "Copy {name} {version} to ~/Games/Pogue and install it"
 msgstr "{name} {version}을(를) ~/Games/Pogue에 복사해 설치"
 
@@ -1200,12 +1304,12 @@ msgstr "Windows 설치 디스크를 한 폴더로 복사하는 중"
 msgid "Copying its disc"
 msgstr "디스크 복사 중"
 
-#: src/ui/dialogs.rs:628
+#: src/ui/dialogs.rs:631
 msgid "Copying the package to {folder}"
 msgstr "패키지를 {folder}에 복사하는 중"
 
-#: src/ui/mod.rs:1939
-#: src/ui/mod.rs:1948
+#: src/ui/mod.rs:1955
+#: src/ui/mod.rs:1964
 msgid "Couldn't add the launcher: {e}"
 msgstr "바로 가기를 추가하지 못했습니다: {e}"
 
@@ -1226,13 +1330,13 @@ msgid "Couldn't save the options: {error}"
 msgstr "옵션을 저장하지 못했습니다: {error}"
 
 #: src/ui/android.rs:249
-#: src/ui/consoles.rs:328
-#: src/ui/consoles.rs:604
-#: src/ui/consoles.rs:679
+#: src/ui/consoles.rs:347
+#: src/ui/consoles.rs:648
+#: src/ui/consoles.rs:723
 msgid "Couldn't save the options: {e}"
 msgstr "옵션을 저장하지 못했습니다: {e}"
 
-#: src/ui/dialogs.rs:1011
+#: src/ui/dialogs.rs:1014
 msgid "Crash reports and analytics"
 msgstr "충돌 보고서와 분석 데이터"
 
@@ -1252,7 +1356,7 @@ msgstr "Wine 프리픽스 {prefix}을(를) 만드는 중"
 msgid "Creative's Sound Blaster 16 driver, with FM music (downloaded from the Internet Archive)"
 msgstr "Creative의 Sound Blaster 16 드라이버와 FM 음악(Internet Archive에서 다운로드)"
 
-#: src/knownapps_schema.rs:179
+#: src/knownapps_schema.rs:195
 msgid "Ctrl"
 msgstr "Ctrl"
 
@@ -1268,7 +1372,7 @@ msgstr "사용자 지정"
 msgid "Custom…"
 msgstr "사용자 지정…"
 
-#: src/knownapps_schema.rs:166
+#: src/knownapps_schema.rs:182
 msgid "D-pad"
 msgstr "방향 패드"
 
@@ -1293,7 +1397,7 @@ msgstr "DOSBox의 cycles 설정: \"fixed <n>\", \"auto <n> limit <n>\" 또는 \"
 msgid "DOSBox-X's own window, with its menus, instead of Pogue's title bar"
 msgstr "Pogue 제목 표시줄 대신 메뉴가 있는 DOSBox-X 자체 창"
 
-#: src/ui/dialogs.rs:976
+#: src/ui/dialogs.rs:979
 msgid "Dark"
 msgstr "어둡게"
 
@@ -1314,23 +1418,23 @@ msgstr "기본값({program})"
 msgid "Default icon"
 msgstr "기본 아이콘"
 
-#: src/knownapps_schema.rs:183
+#: src/knownapps_schema.rs:199
 msgid "Delete"
 msgstr "삭제"
 
-#: src/ui/consoles.rs:192
+#: src/ui/consoles.rs:211
 msgid "Delete its saves too, and the copies of earlier ones (this can't be undone)"
 msgstr "저장 데이터와 이전 저장 데이터의 백업도 삭제(되돌릴 수 없음)"
 
-#: src/ui/consoles.rs:194
+#: src/ui/consoles.rs:213
 msgid "Delete what the game installed too ({size})"
 msgstr "게임이 설치한 데이터도 삭제({size})"
 
-#: src/ui/consoles.rs:452
+#: src/ui/consoles.rs:495
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Pogue의 사본을 삭제합니다. 원래 파일은 그대로 남습니다."
 
-#: src/ui/mod.rs:2139
+#: src/ui/mod.rs:2155
 msgid "Deleting the game's prefix {folder}"
 msgstr "게임 프리픽스 {folder}을(를) 삭제하는 중"
 
@@ -1342,11 +1446,11 @@ msgstr "{title}의 프리픽스를 삭제하는 중"
 msgid "Deleting {folder}"
 msgstr "{folder} 삭제 중"
 
-#: src/ui/mod.rs:1616
+#: src/ui/mod.rs:1623
 msgid "Disc and disk images"
 msgstr "CD 및 디스크 이미지"
 
-#: src/ui/mod.rs:1591
+#: src/ui/mod.rs:1598
 msgid "Disc images"
 msgstr "디스크 이미지"
 
@@ -1354,26 +1458,30 @@ msgstr "디스크 이미지"
 msgid "Disk image:"
 msgstr "디스크 이미지:"
 
-#: src/ui/mod.rs:2763
-#: src/ui/ready.rs:326
+#: src/ui/mod.rs:2783
+#: src/ui/ready.rs:349
 msgid "Dismiss"
 msgstr "닫기"
+
+#: src/ui/consoles.rs:403
+msgid "Do you trust this game?"
+msgstr "이 게임을 신뢰하나요?"
 
 #: src/ui/tutorial.rs:222
 msgid "Don't show this again"
 msgstr "다시 보지 않기"
 
-#: src/ui/dialogs.rs:938
+#: src/ui/dialogs.rs:941
 #: src/ui/tutorial.rs:225
 #: src/updates.rs:63
 msgid "Done"
 msgstr "완료"
 
-#: src/ui/dialogs.rs:785
+#: src/ui/dialogs.rs:788
 msgid "Double-clicking one on the desktop runs it with wine-pogue's Wine, in a Wine prefix kept for these (~/.local/share/pogue/prefixes/default)."
 msgstr "바탕 화면에서 더블 클릭하면 wine-pogue의 Wine으로, 이런 파일 전용 Wine 프리픽스(~/.local/share/pogue/prefixes/default)에서 실행됩니다."
 
-#: src/knownapps_schema.rs:182
+#: src/knownapps_schema.rs:198
 msgid "Down"
 msgstr "아래"
 
@@ -1381,7 +1489,7 @@ msgstr "아래"
 msgid "Download and install"
 msgstr "다운로드하고 설치"
 
-#: src/ui/consoles.rs:173
+#: src/ui/consoles.rs:192
 msgid "Download: about {size}."
 msgstr "다운로드: 약 {size}."
 
@@ -1389,13 +1497,13 @@ msgstr "다운로드: 약 {size}."
 msgid "Download: about {size}. On the disk: about {disk}."
 msgstr "다운로드: 약 {size}. 디스크 사용량: 약 {disk}."
 
-#: src/ui/mod.rs:943
+#: src/ui/mod.rs:949
 #: src/updates.rs:78
 msgid "Downloading"
 msgstr "다운로드 중"
 
 #: src/android.rs:212
-#: src/consoles.rs:419
+#: src/consoles.rs:460
 msgid "Downloading ({size})"
 msgstr "다운로드 중({size})"
 
@@ -1416,7 +1524,7 @@ msgstr "UWP 앱이 쓰는 프레임워크 패키지와 .NET 런타임 다운로�
 msgid "Downloading the framework packages it needs"
 msgstr "필요한 프레임워크 패키지 다운로드 중"
 
-#: src/consoles.rs:419
+#: src/consoles.rs:460
 msgid "Downloading the {console}'s own software from Sony ({size})"
 msgstr "Sony에서 {console} 시스템 소프트웨어 다운로드 중({size})"
 
@@ -1424,7 +1532,7 @@ msgstr "Sony에서 {console} 시스템 소프트웨어 다운로드 중({size})"
 msgid "Downloading {name}"
 msgstr "{name} 다운로드 중"
 
-#: src/ui/ready.rs:308
+#: src/ui/ready.rs:331
 msgid "Downloading: {percent}%"
 msgstr "다운로드 중: {percent}%"
 
@@ -1436,11 +1544,16 @@ msgstr "그림처럼"
 msgid "Draws whole pictures where the console drew every other line, which takes away flicker and blur"
 msgstr "콘솔이 한 줄씩 건너뛰며 그리던 화면을 온전히 그려 깜박임과 흐릿함을 없앱니다"
 
-#: src/ui/mod.rs:2372
-msgid "Drop a package, a Windows, Windows 3.x, DOS, Android, Xbox or PlayStation game or installer, a folder or a disc image to add it"
-msgstr "패키지, Windows·Windows 3.x·DOS·Android·Xbox·PlayStation 게임이나 설치 프로그램, 폴더, 디스크 이미지를 끌어다 놓으면 추가됩니다"
+#: src/consoles/system.rs:69
+#: src/others.rs:60
+msgid "Dreamcast game"
+msgstr "Dreamcast 게임"
 
-#: src/ui/dialogs.rs:1001
+#: src/ui/mod.rs:2370
+msgid "Drop a package, a Windows, DOS, Linux, Android or console game or installer, a folder or a disc image to add it"
+msgstr "패키지, Windows·DOS·Linux·Android·콘솔 게임이나 설치 프로그램, 폴더, 디스크 이미지를 끌어다 놓으면 추가됩니다"
+
+#: src/ui/dialogs.rs:1004
 msgid "Each app gets its own prefix"
 msgstr "앱마다 전용 프리픽스 사용"
 
@@ -1460,15 +1573,15 @@ msgstr "버전마다 저장 데이터, 설정, 로그를 따로 둡니다."
 msgid "Earlier saves of {title}"
 msgstr "{title}의 이전 저장 데이터"
 
-#: src/ui/dialogs.rs:1039
+#: src/ui/dialogs.rs:1042
 msgid "Empty: your first name"
 msgstr "비워 두면 내 이름 사용"
 
-#: src/knownapps_schema.rs:183
+#: src/knownapps_schema.rs:199
 msgid "End"
 msgstr "End"
 
-#: src/knownapps_schema.rs:178
+#: src/knownapps_schema.rs:194
 msgid "Enter"
 msgstr "Enter"
 
@@ -1477,15 +1590,31 @@ msgstr "Enter"
 msgid "Environment variables (NAME=value, one per line):"
 msgstr "환경 변수(이름=값, 한 줄에 하나씩):"
 
-#: src/knownapps_schema.rs:178
+#: src/knownapps_schema.rs:194
 msgid "Esc"
 msgstr "Esc"
 
-#: src/settings.rs:371
+#: src/standard.rs:56
+msgid "European games that can run at 60 Hz do."
+msgstr "60 Hz를 지원하는 유럽판 게임을 60 Hz로 실행합니다."
+
+#: src/standard.rs:162
+msgid "Even dots"
+msgstr "균일한 도트"
+
+#: src/standard.rs:161
+msgid "Even dots: each of the console's dots is equally large. Fill: as large as fits. Automatic takes even dots where that isn't much smaller."
+msgstr "'균일한 도트'는 콘솔의 모든 도트를 같은 크기로 표시합니다. '채우기'는 최대한 크게 표시합니다. '자동'은 화면이 많이 작아지지 않으면 '균일한 도트'를 사용합니다."
+
+#: src/standard.rs:192
+msgid "Every five minutes and when it is closed, if the game can be saved then, apart from your own saves"
+msgstr "5분마다, 그리고 게임을 닫을 때 저장할 수 있는 상태이면 저장합니다. 직접 저장한 데이터와는 따로 보관됩니다"
+
+#: src/settings.rs:380
 msgid "Every game in the library"
 msgstr "라이브러리의 모든 게임"
 
-#: src/ui/mod.rs:1450
+#: src/ui/mod.rs:1457
 msgid "Every version is ready to play"
 msgstr "모든 버전을 플레이할 수 있습니다"
 
@@ -1493,33 +1622,41 @@ msgstr "모든 버전을 플레이할 수 있습니다"
 msgid "Everyone at this computer, each with a console and a part of the screen of their own"
 msgstr "이 컴퓨터에서 여럿이 함께 플레이합니다. 각자 자기 콘솔과 자기 화면 영역이 있습니다"
 
-#: src/ui/consoles.rs:531
+#: src/ui/consoles.rs:574
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own LAN menu, so the game needs to have one."
 msgstr "각자 자기 콘솔과 자기 화면 영역이 생깁니다. 그런 다음 게임 안의 LAN 메뉴에서 만나므로, 게임에 그 메뉴가 있어야 합니다."
 
-#: src/ui/consoles.rs:529
+#: src/ui/consoles.rs:572
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own System Link menu, so the game needs to have one."
 msgstr "각자 자기 콘솔과 자기 화면 영역이 생깁니다. 그런 다음 게임 안의 시스템 링크 메뉴에서 만나므로, 게임에 그 메뉴가 있어야 합니다."
 
-#: src/ui/consoles.rs:530
+#: src/ui/consoles.rs:573
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own link cable menu, so the game needs to have one."
 msgstr "각자 자기 콘솔과 자기 화면 영역이 생깁니다. 그런 다음 게임 안의 링크 케이블 메뉴에서 만나므로, 게임에 그 메뉴가 있어야 합니다."
+
+#: src/ui/consoles.rs:575
+msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own menu for playing with others, so the game needs to have one."
+msgstr "각자 자기 콘솔과 자기 화면 영역이 생깁니다. 그런 다음 게임 안의 멀티플레이 메뉴에서 만나므로, 게임에 그 메뉴가 있어야 합니다."
 
 #: src/ui/sidebar.rs:558
 msgid "Everything for this game in one menu (Space, or X on a controller)"
 msgstr "이 게임의 모든 기능을 한 메뉴에서(Space, 컨트롤러는 X)"
 
-#: src/ui/consoles.rs:644
+#: src/ui/consoles.rs:688
 msgid "Everything is player 1's unless you change it here. This counts for every {console} game, from its next start."
 msgstr "여기서 바꾸지 않으면 모두 플레이어 1입니다. 모든 {console} 게임에 다음 시작부터 적용됩니다."
 
-#: src/ui/ready.rs:330
+#: src/ui/ready.rs:353
 msgid "Everything is ready to play"
 msgstr "모든 게임을 플레이할 준비가 되었습니다"
 
 #: src/ui/android.rs:159
 msgid "Everything it needs is on this computer already: there's nothing to download."
 msgstr "필요한 것이 모두 이 컴퓨터에 있어 다운로드할 것이 없습니다."
+
+#: src/standard.rs:114
+msgid "Exact"
+msgstr "정확"
 
 #: src/ui/game_menu.rs:282
 #: src/ui/library.rs:429
@@ -1536,33 +1673,33 @@ msgstr "독립 실행형으로 내보내기…"
 msgid "Export to .appx…"
 msgstr ".appx로 내보내기…"
 
-#: src/ui/dialogs.rs:237
+#: src/ui/dialogs.rs:239
 msgid "Export {title}"
 msgstr "{title} 내보내기"
 
-#: src/ui/dialogs.rs:289
+#: src/ui/dialogs.rs:291
 msgid "Export {title} to .appx"
 msgstr "{title}을(를) .appx로 내보내기"
 
-#: src/ui/mod.rs:1211
+#: src/ui/mod.rs:1218
 msgid "Exported to {file}: run it to play. Its saves and options (game.conf) are kept in {data}, made when it first runs."
 msgstr "{file}(으)로 내보냈습니다. 실행하면 플레이할 수 있습니다. 저장 데이터와 설정(game.conf)은 처음 실행할 때 만들어지는 {data}에 보관됩니다."
 
-#: src/ui/mod.rs:1975
-#: src/ui/mod.rs:1986
+#: src/ui/mod.rs:1991
+#: src/ui/mod.rs:2002
 msgid "Exported to {folder}"
 msgstr "{folder}(으)로 내보냈습니다"
 
-#: src/ui/mod.rs:1214
+#: src/ui/mod.rs:1221
 msgid "Exported to {folder}: start it with start.sh, options are in game.conf."
 msgstr "{folder}(으)로 내보냈습니다. start.sh로 시작하며, 옵션은 game.conf에 있습니다."
 
-#: src/ui/mod.rs:1972
-#: src/ui/mod.rs:1983
+#: src/ui/mod.rs:1988
+#: src/ui/mod.rs:1999
 msgid "Exporting {title}"
 msgstr "{title} 내보내는 중"
 
-#: src/settings.rs:376
+#: src/settings.rs:389
 msgid "External"
 msgstr "외부"
 
@@ -1572,11 +1709,14 @@ msgstr "실패: {e}"
 
 #: src/ps2.rs:29
 #: src/ps3.rs:36
+#: src/standard.rs:114
+#: src/standard.rs:196
+#: src/standard.rs:223
 msgid "Fast"
 msgstr "빠름"
 
-#: src/playstation.rs:114
-#: src/ui/consoles.rs:290
+#: src/playstation.rs:118
+#: src/ui/consoles.rs:309
 msgid "Faster loading"
 msgstr "더 빠른 로딩"
 
@@ -1592,7 +1732,7 @@ msgstr "Microsoft Store에서 이 게임의 추가 콘텐츠 다시 가져오기
 msgid "Fetch this game's add-ons from the Microsoft Store again (it didn't list them: {error})"
 msgstr "Microsoft Store에서 이 게임의 추가 콘텐츠 다시 가져오기(목록을 받지 못했습니다: {error})"
 
-#: src/ui/dialogs.rs:988
+#: src/ui/dialogs.rs:991
 msgid "Fetch tile updates from the web"
 msgstr "웹에서 타일 업데이트 가져오기"
 
@@ -1600,7 +1740,7 @@ msgstr "웹에서 타일 업데이트 가져오기"
 msgid "Fetching the add-ons from the Microsoft Store…"
 msgstr "Microsoft Store에서 추가 콘텐츠를 가져오는 중…"
 
-#: src/ui/dialogs.rs:792
+#: src/ui/dialogs.rs:795
 msgid "File types and links"
 msgstr "파일 형식과 링크"
 
@@ -1608,9 +1748,17 @@ msgstr "파일 형식과 링크"
 msgid "Files"
 msgstr "파일"
 
-#: src/ui/dialogs.rs:114
+#: src/ui/dialogs.rs:116
 msgid "Files and links"
 msgstr "파일과 링크"
+
+#: src/standard.rs:162
+msgid "Fill"
+msgstr "채우기"
+
+#: src/standard.rs:84
+msgid "Fill the screen"
+msgstr "화면 채우기"
 
 #: src/ps3.rs:45
 msgid "Fills the screen, whatever its shape"
@@ -1640,7 +1788,12 @@ msgstr "완료됨"
 msgid "Fixes"
 msgstr "수정"
 
-#: src/ui/mod.rs:1629
+#: src/consoles/system.rs:72
+#: src/others.rs:64
+msgid "Flash game"
+msgstr "Flash 게임"
+
+#: src/ui/mod.rs:1636
 msgid "Floppy images"
 msgstr "플로피 디스크 이미지"
 
@@ -1652,7 +1805,7 @@ msgstr "폴더"
 msgid "Folders with games"
 msgstr "게임 폴더"
 
-#: src/ui/dialogs.rs:974
+#: src/ui/dialogs.rs:977
 msgid "Follow the desktop"
 msgstr "데스크톱 설정 따르기"
 
@@ -1660,31 +1813,35 @@ msgstr "데스크톱 설정 따르기"
 msgid "For DOS games' network multiplayer (Doom, Warcraft II, Duke Nukem 3D ...): one player hosts, the others join them over the LAN or the internet"
 msgstr "DOS 게임의 네트워크 멀티플레이(Doom, Warcraft II, Duke Nukem 3D 등): 한 명이 호스트가 되고, 다른 플레이어는 LAN이나 인터넷으로 참가합니다"
 
-#: src/ui/dialogs.rs:214
+#: src/ui/dialogs.rs:216
 msgid "For a game that went wrong without an error: it stopped, froze, showed nothing or misbehaved. Pogue's developer gets the log of its last run with the versions of Pogue, wine-pogue and the game, and what the computer has (system, graphics, desktop). Your user name is taken out."
 msgstr "오류 없이 문제가 생긴 게임용: 멈췄거나, 응답이 없거나, 아무것도 표시되지 않거나, 이상하게 동작한 경우. 개발자는 마지막 실행 로그와 Pogue·wine-pogue·게임 버전, 컴퓨터 정보(시스템, 그래픽, 데스크톱)를 받습니다. 사용자 이름은 제거됩니다."
 
-#: src/ui/dialogs.rs:695
+#: src/ui/dialogs.rs:698
 msgid "For a regular Windows game: its .exe"
 msgstr "일반 Windows 게임: 실행 파일(.exe)"
 
-#: src/ui/consoles.rs:299
+#: src/ui/consoles.rs:318
 msgid "For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game"
 msgstr "체험판으로 시작해 정식 버전 잠금 해제를 권하는 아케이드 게임과 그런 게임이 담긴 디스크용입니다"
 
-#: src/ui/consoles.rs:443
+#: src/ui/consoles.rs:486
 msgid "For every PlayStation game, from its next start. The one that saves power makes a laptop last longer and is slower."
 msgstr "모든 PlayStation 게임에 다음 시작부터 적용됩니다. 절전형을 쓰면 노트북 배터리가 더 오래가지만 더 느립니다."
 
-#: src/knownapps_schema.rs:128
+#: src/knownapps_schema.rs:144
 msgid "For games from 1989 to 1991"
 msgstr "1989~1991년 게임용"
 
-#: src/knownapps_schema.rs:129
+#: src/knownapps_schema.rs:145
 msgid "For games from 1992 on, and most DOS/4GW games"
 msgstr "1992년 이후 게임과 대부분의 DOS/4GW 게임용"
 
-#: src/ui/dialogs.rs:648
+#: src/standard.rs:188
+msgid "For games with voices"
+msgstr "음성이 있는 게임용입니다"
+
+#: src/ui/dialogs.rs:651
 msgid "Found in the installer's prefix:"
 msgstr "설치 프로그램의 프리픽스에서 찾음:"
 
@@ -1700,7 +1857,7 @@ msgstr "프레임 속도 제한"
 msgid "Frame rate patches"
 msgstr "프레임 속도 패치"
 
-#: src/ui/mod.rs:1584
+#: src/ui/mod.rs:1591
 msgid "Framework packages and DLLs"
 msgstr "프레임워크 패키지와 DLL"
 
@@ -1712,34 +1869,74 @@ msgstr "출처"
 msgid "From Pogue's list of games (the Microsoft Store didn't list them)."
 msgstr "Pogue의 게임 목록에서 가져옴(Microsoft Store에 목록이 없었습니다)."
 
-#: src/ui/mod.rs:2511
+#: src/ui/mod.rs:2531
 msgid "From a disc image (.iso, .cue/.bin, .mdf, .nrg…)…"
 msgstr "디스크 이미지에서(.iso, .cue/.bin, .mdf, .nrg…)…"
 
-#: src/ui/mod.rs:2498
+#: src/ui/mod.rs:2518
 msgid "From a package file (.appx, .msix, bundles)…"
 msgstr "패키지 파일에서(.appx, .msix, 번들)…"
 
-#: src/ui/mod.rs:2507
+#: src/ui/mod.rs:2527
 msgid "From a package folder…"
 msgstr "패키지 폴더에서…"
+
+#: src/standard.rs:166
+msgid "From the game's menu"
+msgstr "게임 메뉴에서"
+
+#: src/standard.rs:166
+msgid "From the start"
+msgstr "처음부터"
 
 #: src/ps2.rs:29
 msgid "Full"
 msgstr "최대"
 
-#: src/ui/mod.rs:3360
+#: src/standard.rs:241
+msgid "Full screen"
+msgstr "전체 화면"
+
+#: src/ui/mod.rs:3413
 msgid "Fullscreen (F11)"
 msgstr "전체 화면 (F11)"
 
-#: src/ui/dialogs.rs:590
+#: src/ui/dialogs.rs:593
 #: src/ui/windows.rs:73
 msgid "Game"
 msgstr "게임"
 
+#: src/consoles/system.rs:65
+msgid "Game Boy Advance game"
+msgstr "게임보이 어드밴스 게임"
+
+#: src/consoles/system.rs:64
+msgid "Game Boy Color game"
+msgstr "게임보이 컬러 게임"
+
+#: src/consoles/system.rs:63
+msgid "Game Boy game"
+msgstr "게임보이 게임"
+
 #: src/ui/consoles.rs:58
 msgid "Game patches"
 msgstr "게임 패치"
+
+#: src/standard.rs:49
+msgid "GameCube controller"
+msgstr "게임큐브 컨트롤러"
+
+#: src/consoles/system.rs:61
+msgid "GameCube game"
+msgstr "게임큐브 게임"
+
+#: src/consoles.rs:69
+msgid "GameCube or Wii"
+msgstr "게임큐브 또는 Wii"
+
+#: src/others.rs:58
+msgid "GameCube or Wii game"
+msgstr "게임큐브 또는 Wii 게임"
 
 #: src/ui/game_menu.rs:33
 #: src/ui/windows.rs:1417
@@ -1751,11 +1948,11 @@ msgstr "GameMode"
 msgid "GameMode (gamemoderun) isn't installed"
 msgstr "GameMode(gamemoderun)가 설치되어 있지 않습니다"
 
-#: src/ui/dialogs.rs:1031
+#: src/ui/dialogs.rs:1034
 msgid "Gamertag"
 msgstr "게이머태그"
 
-#: src/ui/dialogs.rs:1002
+#: src/ui/dialogs.rs:1005
 msgid "Games and apps added from now on each get a Wine prefix of their own, rather than sharing one. Each takes a few hundred MB more, and exports of them are cleaner."
 msgstr "앞으로 추가하는 게임과 앱은 프리픽스를 공유하지 않고 각자 전용 Wine 프리픽스를 갖습니다. 각각 수백 MB를 더 차지하지만 내보내기가 더 깔끔해집니다."
 
@@ -1771,11 +1968,23 @@ msgstr "이 작업이 끝날 때까지 게임을 시작할 수 없습니다."
 msgid "Games fill the whole screen, without a title bar. Move the pointer to the very top of the screen and the title bar slides down: close the game there, or make it a window or minimise it."
 msgstr "게임은 제목 표시줄 없이 화면 전체를 채웁니다. 포인터를 화면 맨 위로 옮기면 제목 표시줄이 내려옵니다. 거기서 게임을 닫거나, 창 모드로 바꾸거나, 최소화할 수 있습니다."
 
-#: src/ui/dialogs.rs:515
+#: src/settings.rs:384
+msgid "Games for Nintendo's consoles, set up in Pogue"
+msgstr "Pogue에서 설정한 닌텐도 콘솔 게임"
+
+#: src/settings.rs:385
+msgid "Games for Sega's consoles, set up in Pogue"
+msgstr "Pogue에서 설정한 세가 콘솔 게임"
+
+#: src/settings.rs:383
+msgid "Games for every PlayStation, set up in Pogue"
+msgstr "Pogue에서 설정한 모든 PlayStation 기종의 게임"
+
+#: src/ui/dialogs.rs:518
 msgid "Games found on this PC"
 msgstr "이 PC에서 찾은 게임"
 
-#: src/ui/dialogs.rs:841
+#: src/ui/dialogs.rs:844
 msgid "Games from other launchers"
 msgstr "다른 런처의 게임"
 
@@ -1787,7 +1996,11 @@ msgstr "{name}에서 온 게임"
 msgid "Games go into {folder}"
 msgstr "게임 저장 위치: {folder}"
 
-#: src/ui/dialogs.rs:1030
+#: src/standard.rs:140
+msgid "Games hear the computer's microphone. A button blows into it either way."
+msgstr "게임에서 컴퓨터의 마이크를 사용합니다. 꺼 두어도 버튼으로 마이크에 입김을 불 수 있습니다."
+
+#: src/ui/dialogs.rs:1033
 msgid "Games see you signed in to this Microsoft and Xbox account. Nothing reaches Microsoft: wine-pogue answers for it. Used from each game's next start."
 msgstr "게임에는 이 Microsoft 및 Xbox 계정으로 로그인한 것으로 보입니다. Microsoft로는 아무것도 전송되지 않으며, wine-pogue가 대신 응답합니다. 각 게임을 다음에 시작할 때부터 적용됩니다."
 
@@ -1800,7 +2013,7 @@ msgstr "게임은 전체 화면으로 시작합니다. 이 옵션을 켜면 창 
 msgid "Games that ask where you are get {place}"
 msgstr "위치를 묻는 게임에 {place}을(를) 알려 줍니다"
 
-#: src/ui/dialogs.rs:793
+#: src/ui/dialogs.rs:796
 msgid "Games that open files or links (a save file, a game's own link scheme) can be the desktop's app for them."
 msgstr "파일이나 링크(세이브 파일, 게임 고유 링크 형식)를 여는 게임을 데스크톱에서 그 파일을 여는 앱으로 지정할 수 있습니다."
 
@@ -1808,7 +2021,7 @@ msgstr "파일이나 링크(세이브 파일, 게임 고유 링크 형식)를 �
 msgid "Games to install from your folders"
 msgstr "폴더에서 찾은 설치할 수 있는 게임"
 
-#: src/ui/dialogs.rs:1046
+#: src/ui/dialogs.rs:1049
 msgid "Games will see {name}."
 msgstr "게임에는 {name}(으)로 보입니다."
 
@@ -1818,7 +2031,7 @@ msgstr "게임에는 {name}(으)로 보입니다."
 msgid "Gathering the games' files"
 msgstr "게임 파일을 모으는 중"
 
-#: src/ui/dialogs.rs:110
+#: src/ui/dialogs.rs:112
 msgid "General"
 msgstr "일반"
 
@@ -1826,7 +2039,7 @@ msgstr "일반"
 msgid "Generate code as it runs (a script engine or emulator)"
 msgstr "실행 중 코드 생성(스크립트 엔진 또는 에뮬레이터)"
 
-#: src/ui/ready.rs:330
+#: src/ui/ready.rs:353
 msgid "Getting Pogue ready for every kind of game"
 msgstr "모든 종류의 게임을 위해 Pogue를 준비하는 중"
 
@@ -1835,7 +2048,7 @@ msgstr "모든 종류의 게임을 위해 Pogue를 준비하는 중"
 msgid "Getting ready for Android games"
 msgstr "Android 게임 준비 중"
 
-#: src/ui/consoles.rs:135
+#: src/ui/consoles.rs:145
 msgid "Getting ready for {console} games"
 msgstr "{console} 게임 준비 중"
 
@@ -1859,7 +2072,7 @@ msgstr "이때로 되돌리기"
 msgid "Going back changes the saves of every game on this card."
 msgstr "되돌리면 이 카드에 있는 모든 게임의 저장 데이터가 바뀝니다."
 
-#: src/ui/consoles.rs:438
+#: src/ui/consoles.rs:481
 msgid "Graphics card"
 msgstr "그래픽 카드"
 
@@ -1867,16 +2080,28 @@ msgstr "그래픽 카드"
 msgid "Graphics card:"
 msgstr "그래픽 카드:"
 
-#: src/ui/mod.rs:2569
+#: src/standard.rs:164
+msgid "Gray"
+msgstr "회색"
+
+#: src/standard.rs:164
+msgid "Green"
+msgstr "녹색"
+
+#: src/ui/mod.rs:2589
 msgid "Grid"
 msgstr "그리드"
+
+#: src/standard.rs:160
+msgid "Handheld"
+msgstr "휴대용 게임기"
 
 #: src/manifest.rs:214
 msgid "Have more memory and processor time when in front (game mode)"
 msgstr "앞에 있을 때 메모리와 프로세서 시간 더 받기(게임 모드)"
 
 #: src/apps.rs:247
-#: src/knownapps_schema.rs:110
+#: src/knownapps_schema.rs:126
 msgid "Hidden until the mouse moves"
 msgstr "마우스를 움직일 때까지 숨김"
 
@@ -1892,23 +2117,24 @@ msgstr "라이브러리에서 숨기기"
 msgid "Hide it here instead"
 msgstr "대신 여기서 숨기기"
 
-#: src/ui/mod.rs:3387
+#: src/ui/mod.rs:3440
 msgid "Hide the sidebar (Ctrl+B)"
 msgstr "사이드바 숨기기 (Ctrl+B)"
 
 #: src/ps2.rs:29
+#: src/standard.rs:219
 msgid "High"
 msgstr "높음"
 
-#: src/playstation.rs:110
+#: src/playstation.rs:114
 msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display and the graphics card."
 msgstr "높을수록 선명하지만 그래픽 카드의 부담이 커집니다. 자동은 디스플레이와 그래픽 카드에 맞춥니다."
 
-#: src/ui/consoles.rs:259
+#: src/ui/consoles.rs:278
 msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display on a graphics card with enough memory, and is 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
 msgstr "높을수록 선명하지만 그래픽 카드의 부담이 커집니다. 자동은 메모리가 충분한 그래픽 카드에서는 디스플레이에 맞추고, 프로세서 내장 그래픽에서는 1x입니다. 게임 화면이 이상하면 1x로 해 보세요."
 
-#: src/ui/consoles.rs:258
+#: src/ui/consoles.rs:277
 msgid "Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
 msgstr "높을수록 선명하지만 그래픽 카드의 부담이 커집니다. 자동은 메모리가 충분한 그래픽 카드에서는 2x, 프로세서 내장 그래픽에서는 1x입니다. 게임 화면이 이상하면 1x로 해 보세요."
 
@@ -1916,7 +2142,7 @@ msgstr "높을수록 선명하지만 그래픽 카드의 부담이 커집니다.
 msgid "Hold back keyboard and mouse input from other apps"
 msgstr "다른 앱으로 가는 키보드·마우스 입력 가로채기"
 
-#: src/knownapps_schema.rs:183
+#: src/knownapps_schema.rs:199
 msgid "Home"
 msgstr "Home"
 
@@ -1933,6 +2159,11 @@ msgstr "DOSBox가 이 게임을 실행하는 방식: 속도, 화면, 창, 네트
 msgid "How exactly light and see-through things are drawn. Higher needs a faster graphics card."
 msgstr "빛과 반투명한 것을 얼마나 정확하게 그릴지 정합니다. 높을수록 더 빠른 그래픽 카드가 필요합니다."
 
+#: src/standard.rs:195
+#: src/standard.rs:222
+msgid "How fast a stick moves the pointer"
+msgstr "스틱으로 포인터를 움직이는 속도"
+
 #: src/ui/windows.rs:832
 msgid "How fast the PC runs: as fast as this computer can, or as a PC of its time for games that run too fast"
 msgstr "PC의 실행 속도: 이 컴퓨터가 낼 수 있는 최고 속도, 또는 너무 빨리 돌아가는 게임을 위해 그 시절 PC 속도"
@@ -1940,6 +2171,10 @@ msgstr "PC의 실행 속도: 이 컴퓨터가 낼 수 있는 최고 속도, 또�
 #: src/ui/windows.rs:1165
 msgid "How fast the emulated PC runs. Too fast and a game is unplayable; too slow and it stutters."
 msgstr "에뮬레이션된 PC의 속도입니다. 너무 빠르면 게임을 할 수 없고, 너무 느리면 끊깁니다."
+
+#: src/standard.rs:216
+msgid "How large the game is in its window"
+msgstr "창 안에 표시되는 게임의 크기"
 
 #: src/ui/windows.rs:1434
 msgid "How much bigger a game whose window can be resized is drawn in full screen: 2× fills the screen with a game drawn at half its size, twice as big. Auto is 1×."
@@ -1949,10 +2184,24 @@ msgstr "창 크기를 바꿀 수 있는 게임을 전체 화면에서 얼마나 
 msgid "How much memory the PC has. The automatic amount is what this Windows takes without changes to its own settings; more can make it fail to start."
 msgstr "PC의 메모리 양입니다. 자동 값은 이 Windows가 자체 설정을 바꾸지 않고 쓸 수 있는 양이며, 이보다 많으면 시작하지 못할 수 있습니다."
 
+#: src/standard.rs:113
+msgid "How see-through things are drawn. Exact is right everywhere, and needs a fast graphics card."
+msgstr "비쳐 보이는 것을 그리는 방식입니다. '정확'은 어디서나 올바르게 표시되지만 빠른 그래픽 카드가 필요합니다."
+
+#: src/standard.rs:218
+msgid "How smooth edges are"
+msgstr "가장자리의 부드러운 정도"
+
 #: src/ps2.rs:26
 #: src/psx.rs:15
+#: src/standard.rs:81
+#: src/standard.rs:104
 msgid "How textures look close up"
 msgstr "가까이에서 본 텍스처의 모습"
+
+#: src/standard.rs:134
+msgid "How the console's two screens are shown. The game's menu changes it too."
+msgstr "콘솔의 두 화면을 표시하는 방식입니다. 게임 메뉴에서도 바꿀 수 있습니다."
 
 #: src/ui/windows.rs:1194
 msgid "How the game's picture is drawn: like the CRT monitor it was made for, or with sharp pixels"
@@ -1967,10 +2216,17 @@ msgid "How the picture is fitted to the screen"
 msgstr "화면을 디스플레이 크기에 맞추는 방식"
 
 #: src/ps2.rs:35
+#: src/standard.rs:32
 msgid "How the picture is made larger"
 msgstr "화면을 확대하는 방식"
 
+#: src/standard.rs:159
+msgid "How the picture is made larger. Scanlines look like an old television, and Handheld like a handheld console's screen."
+msgstr "화면을 확대하는 방식입니다. '주사선'은 옛날 TV처럼, '휴대용 게임기'는 휴대용 게임기의 화면처럼 보입니다."
+
 #: src/psx.rs:17
+#: src/standard.rs:106
+#: src/standard.rs:185
 msgid "How the picture is made larger. Scanlines look like an old television."
 msgstr "화면을 확대하는 방식입니다. 주사선은 옛날 TV처럼 보입니다."
 
@@ -2002,9 +2258,21 @@ msgstr "폴더에서 없는 프레임워크 가져오기…"
 msgid "Importing framework packages from {folder}"
 msgstr "{folder}에서 프레임워크 패키지를 가져오는 중"
 
-#: src/playstation.rs:115
+#: src/playstation.rs:119
 msgid "In a corner of the game's picture"
 msgstr "게임 화면 한쪽 구석에 표시합니다"
+
+#: src/standard.rs:110
+msgid "In a corner of the picture, in games that draw on it"
+msgstr "이 화면을 사용하는 게임에서 화면 한쪽 구석에 표시합니다"
+
+#: src/standard.rs:243
+msgid "In a folder of its own"
+msgstr "전용 폴더"
+
+#: src/standard.rs:241
+msgid "In a window"
+msgstr "창 모드"
 
 #: src/ui/sidebar.rs:477
 msgid "In the applications menu"
@@ -2014,11 +2282,19 @@ msgstr "응용 프로그램 메뉴에"
 msgid "In the applications menu and on the desktop"
 msgstr "응용 프로그램 메뉴와 바탕 화면에"
 
-#: src/ui/consoles.rs:295
+#: src/standard.rs:163
+msgid "In the colours a Game Boy Color gives this game, in gray, or in green"
+msgstr "게임보이 컬러에서 보이는 색상, 회색, 녹색 중 하나로 표시합니다"
+
+#: src/ui/consoles.rs:314
 msgid "In the top left corner of the game"
 msgstr "게임의 왼쪽 위 모서리에 표시합니다"
 
-#: src/ui/dialogs.rs:249
+#: src/standard.rs:243
+msgid "In your home folder"
+msgstr "내 홈 폴더"
+
+#: src/ui/dialogs.rs:251
 msgid "Include its saves and settings"
 msgstr "저장 데이터와 설정 포함"
 
@@ -2026,16 +2302,16 @@ msgstr "저장 데이터와 설정 포함"
 msgid "Include pre-releases"
 msgstr "시험판 포함"
 
-#: src/ui/dialogs.rs:297
+#: src/ui/dialogs.rs:299
 msgid "Include the frameworks it uses ({size})"
 msgstr "사용하는 프레임워크 포함({size})"
 
-#: src/knownapps_schema.rs:183
+#: src/knownapps_schema.rs:199
 msgid "Insert"
 msgstr "Insert"
 
-#: src/ui/dialogs.rs:465
-#: src/ui/dialogs.rs:502
+#: src/ui/dialogs.rs:468
+#: src/ui/dialogs.rs:505
 #: src/ui/folders.rs:223
 msgid "Install"
 msgstr "설치"
@@ -2064,11 +2340,11 @@ msgstr "디스크 이미지에서 설치…"
 msgid "Install from a package file (.appx, .msix)…"
 msgstr "패키지 파일에서 설치(.appx, .msix)…"
 
-#: src/ui/dialogs.rs:556
+#: src/ui/dialogs.rs:559
 msgid "Install from {file}"
 msgstr "{file}에서 설치"
 
-#: src/ui/dialogs.rs:1154
+#: src/ui/dialogs.rs:1157
 msgid "Install new versions of Pogue and restart into them"
 msgstr "Pogue의 새 버전을 설치하고 다시 시작"
 
@@ -2086,15 +2362,15 @@ msgstr "설치 크기"
 msgid "Install this game's update again: only player 1 has it, and players with different versions may not find each other."
 msgstr "이 게임의 업데이트를 다시 설치하세요. 플레이어 1에게만 있으며, 버전이 다른 플레이어끼리는 서로를 찾지 못할 수 있습니다."
 
-#: src/ui/dialogs.rs:1164
+#: src/ui/dialogs.rs:1167
 msgid "Install wine-pogue updates automatically"
 msgstr "wine-pogue 업데이트 자동 설치"
 
-#: src/ui/mod.rs:2701
+#: src/ui/mod.rs:2721
 msgid "Install with:"
 msgstr "설치 도구:"
 
-#: src/ui/dialogs.rs:560
+#: src/ui/dialogs.rs:563
 msgid "Install {name} {version} (package file)"
 msgstr "{name} {version} 설치(패키지 파일)"
 
@@ -2114,12 +2390,12 @@ msgstr "설치 프로그램 실행 중: 해당 창에서 마무리하세요({fil
 msgid "Installer running: finish it in its own window ({program})"
 msgstr "설치 프로그램 실행 중: 해당 창에서 마무리하세요({program})"
 
-#: src/consoles.rs:423
+#: src/consoles.rs:464
 #: src/ps3.rs:170
 msgid "Installing the {console}'s own software"
 msgstr "{console} 시스템 소프트웨어 설치 중"
 
-#: src/ui/mod.rs:964
+#: src/ui/mod.rs:970
 msgid "Installing wine-{version}"
 msgstr "wine-{version} 설치 중"
 
@@ -2132,19 +2408,19 @@ msgid "Installing {n} Android game"
 msgid_plural "Installing {n} Android games"
 msgstr[0] "Android 게임 {n}개 설치 중"
 
-#: src/android.rs:749
+#: src/android.rs:750
 #: src/ui/android.rs:76
-#: src/ui/mod.rs:678
+#: src/ui/mod.rs:684
 #: src/ui/windows.rs:286
 msgid "Installing {title}"
 msgstr "{title} 설치 중"
 
-#: src/ui/dialogs.rs:607
-#: src/ui/dialogs.rs:624
+#: src/ui/dialogs.rs:610
+#: src/ui/dialogs.rs:627
 msgid "Installing {title} from its disc"
 msgstr "디스크에서 {title} 설치 중"
 
-#: src/ui/mod.rs:680
+#: src/ui/mod.rs:686
 msgid "Installing {title} {version}"
 msgstr "{title} {version} 설치 중"
 
@@ -2172,7 +2448,7 @@ msgstr "리얼 모드로 시작합니다. 386 모드에는 MS-DOS 3.1~4.01이 �
 msgid "It starts on MS-DOS {version} ({file}). What Windows changes on its hard disk is copied back into the C: folder when it ends."
 msgstr "MS-DOS {version}에서 시작합니다({file}). Windows가 하드 디스크에서 바꾼 내용은 끝날 때 C: 폴더로 다시 복사됩니다."
 
-#: src/ui/dialogs.rs:294
+#: src/ui/dialogs.rs:296
 msgid "It uses no framework packages (VCLibs, .NET Native, WinUI) that wine-pogue has."
 msgstr "wine-pogue에 있는 프레임워크 패키지(VCLibs, .NET Native, WinUI)를 사용하지 않습니다."
 
@@ -2214,7 +2490,7 @@ msgstr "CD로 설치: 시작하면 새 하드 디스크 이미지를 만들고 C
 msgid "Its ID is {id}. Once you accept, you'll get a code to type on it, so you know it's the computer you think."
 msgstr "ID는 {id}입니다. 수락하면 그 컴퓨터에 입력할 코드가 표시되어, 생각한 그 컴퓨터가 맞는지 확인할 수 있습니다."
 
-#: src/ui/dialogs.rs:736
+#: src/ui/dialogs.rs:739
 msgid "Its Steam shortcut is removed too (Steam must be closed)."
 msgstr "Steam 바로 가기도 제거됩니다(Steam이 꺼져 있어야 합니다)."
 
@@ -2234,7 +2510,7 @@ msgstr "파일이 없습니다"
 msgid "Its files aren't in their folder any more. Put them back to play it, or remove it from the library."
 msgstr "파일이 더 이상 폴더에 없습니다. 플레이하려면 파일을 제자리에 다시 넣고, 아니면 라이브러리에서 제거하세요."
 
-#: src/ui/dialogs.rs:720
+#: src/ui/dialogs.rs:723
 #: src/ui/windows.rs:1095
 msgid "Its files in {folder} are left alone."
 msgstr "{folder}의 파일은 그대로 둡니다."
@@ -2272,7 +2548,7 @@ msgstr "게임 참가"
 msgid "Join a game…"
 msgstr "게임 참가…"
 
-#: src/settings.rs:173
+#: src/settings.rs:181
 msgid "Join parties"
 msgstr "파티 참가"
 
@@ -2320,76 +2596,77 @@ msgstr "파일마다 더 새로운 쪽 유지"
 msgid "Keep the ones here"
 msgstr "여기 있는 것 유지"
 
-#: src/ui/dialogs.rs:777
+#: src/ui/dialogs.rs:780
 msgid "Keep them all as they are"
 msgstr "모두 그대로 두기"
 
-#: src/ui/consoles.rs:645
+#: src/ui/consoles.rs:689
 #: src/ui/tutorial.rs:171
 msgid "Keyboard"
 msgstr "키보드"
 
-#: src/ui/consoles.rs:543
+#: src/standard.rs:111
+#: src/ui/consoles.rs:587
 msgid "Keyboard and mouse"
 msgstr "키보드와 마우스"
 
-#: src/knownapps_schema.rs:195
+#: src/knownapps_schema.rs:211
 msgid "Keypad *"
 msgstr "숫자 키패드 *"
 
-#: src/knownapps_schema.rs:195
+#: src/knownapps_schema.rs:211
 msgid "Keypad +"
 msgstr "숫자 키패드 +"
 
-#: src/knownapps_schema.rs:195
+#: src/knownapps_schema.rs:211
 msgid "Keypad -"
 msgstr "숫자 키패드 -"
 
-#: src/knownapps_schema.rs:196
+#: src/knownapps_schema.rs:212
 msgid "Keypad ."
 msgstr "숫자 키패드 ."
 
-#: src/knownapps_schema.rs:195
+#: src/knownapps_schema.rs:211
 msgid "Keypad /"
 msgstr "숫자 키패드 /"
 
-#: src/knownapps_schema.rs:193
+#: src/knownapps_schema.rs:209
 msgid "Keypad 0"
 msgstr "숫자 키패드 0"
 
-#: src/knownapps_schema.rs:193
+#: src/knownapps_schema.rs:209
 msgid "Keypad 1"
 msgstr "숫자 키패드 1"
 
-#: src/knownapps_schema.rs:193
+#: src/knownapps_schema.rs:209
 msgid "Keypad 2"
 msgstr "숫자 키패드 2"
 
-#: src/knownapps_schema.rs:193
+#: src/knownapps_schema.rs:209
 msgid "Keypad 3"
 msgstr "숫자 키패드 3"
 
-#: src/knownapps_schema.rs:193
+#: src/knownapps_schema.rs:209
 msgid "Keypad 4"
 msgstr "숫자 키패드 4"
 
-#: src/knownapps_schema.rs:194
+#: src/knownapps_schema.rs:210
 msgid "Keypad 5"
 msgstr "숫자 키패드 5"
 
-#: src/knownapps_schema.rs:194
+#: src/knownapps_schema.rs:210
 msgid "Keypad 6"
 msgstr "숫자 키패드 6"
 
-#: src/knownapps_schema.rs:194
+#: src/knownapps_schema.rs:210
 msgid "Keypad 7"
 msgstr "숫자 키패드 7"
 
-#: src/knownapps_schema.rs:194
+#: src/knownapps_schema.rs:210
 msgid "Keypad 8"
 msgstr "숫자 키패드 8"
 
-#: src/knownapps_schema.rs:194
+#: src/knownapps_schema.rs:210
 msgid "Keypad 9"
 msgstr "숫자 키패드 9"
 
@@ -2405,16 +2682,20 @@ msgstr "내 이동 방식 파악(걷기, 운전)"
 msgid "Know where you are"
 msgstr "내 위치 파악"
 
-#: src/ui/dialogs.rs:947
+#: src/standard.rs:80
+msgid "L and R"
+msgstr "L과 R"
+
+#: src/ui/dialogs.rs:950
 msgid "Language"
 msgstr "언어"
 
-#: src/ui/mod.rs:3318
+#: src/ui/mod.rs:3371
 msgid "Larger cards (Ctrl and +, Ctrl and the mouse wheel, or a controller's right shoulder button)"
 msgstr "카드 크게 (Ctrl과 +, Ctrl과 마우스 휠, 또는 컨트롤러 오른쪽 범퍼)"
 
-#: src/ui/mod.rs:2577
-#: src/ui/mod.rs:2580
+#: src/ui/mod.rs:2597
+#: src/ui/mod.rs:2600
 #: src/ui/sidebar.rs:290
 #: src/ui/sidebar.rs:306
 msgid "Last opened"
@@ -2425,7 +2706,7 @@ msgstr "마지막 실행"
 msgid "Launchers"
 msgstr "바로 가기"
 
-#: src/ui/mod.rs:3360
+#: src/ui/mod.rs:3413
 msgid "Leave fullscreen (F11)"
 msgstr "전체 화면 끝내기 (F11)"
 
@@ -2433,31 +2714,32 @@ msgstr "전체 화면 끝내기 (F11)"
 msgid "Leave pictures out"
 msgstr "프레임 건너뛰기"
 
-#: src/knownapps_schema.rs:182
+#: src/knownapps_schema.rs:198
 msgid "Left"
 msgstr "왼쪽"
 
-#: src/knownapps_schema.rs:180
+#: src/knownapps_schema.rs:196
 msgid "Left Alt"
 msgstr "왼쪽 Alt"
 
-#: src/knownapps_schema.rs:180
+#: src/knownapps_schema.rs:196
 msgid "Left Ctrl"
 msgstr "왼쪽 Ctrl"
 
-#: src/knownapps_schema.rs:181
+#: src/knownapps_schema.rs:197
 msgid "Left Shift"
 msgstr "왼쪽 Shift"
 
-#: src/knownapps_schema.rs:197
+#: src/knownapps_schema.rs:213
 msgid "Left mouse button"
 msgstr "마우스 왼쪽 버튼"
 
-#: src/knownapps_schema.rs:167
+#: src/knownapps_schema.rs:183
+#: src/standard.rs:220
 msgid "Left stick"
 msgstr "왼쪽 스틱"
 
-#: src/knownapps_schema.rs:164
+#: src/knownapps_schema.rs:180
 msgid "Left stick click (L3)"
 msgstr "왼쪽 스틱 누르기 (L3)"
 
@@ -2481,27 +2763,44 @@ msgstr "Android 게임을 실행하는 프로그램이 게임을 별도 공간�
 msgid "Let them be added again"
 msgstr "다시 추가 허용"
 
-#: src/ui/dialogs.rs:111
+#: src/ui/dialogs.rs:113
 msgid "Library"
 msgstr "라이브러리"
 
-#: src/ui/dialogs.rs:997
+#: src/ui/dialogs.rs:1000
 msgid "Library and playing"
 msgstr "라이브러리와 플레이"
 
-#: src/ui/dialogs.rs:975
+#: src/ui/dialogs.rs:978
 msgid "Light"
 msgstr "밝게"
+
+#: src/standard.rs:167
+msgid "Link cable"
+msgstr "링크 케이블"
 
 #: src/uwp.rs:405
 msgid "Linking the package into C:\\{dir}\\{name}"
 msgstr "패키지를 C:\\{dir}\\{name}에 연결하는 중"
 
-#: src/ui/mod.rs:2568
+#: src/consoles/system.rs:74
+#: src/others.rs:65
+msgid "Linux game"
+msgstr "Linux 게임"
+
+#: src/ui/ready.rs:56
+msgid "Linux games"
+msgstr "Linux 게임"
+
+#: src/settings.rs:387
+msgid "Linux games set up in Pogue"
+msgstr "Pogue에서 설정한 Linux 게임"
+
+#: src/ui/mod.rs:2588
 msgid "List"
 msgstr "목록"
 
-#: src/ui/dialogs.rs:983
+#: src/ui/dialogs.rs:986
 msgid "Live tiles"
 msgstr "라이브 타일"
 
@@ -2517,11 +2816,11 @@ msgstr "위치"
 msgid "Look for UWP games already on this PC"
 msgstr "이 PC에 이미 있는 UWP 게임 찾기"
 
-#: src/ui/mod.rs:2553
+#: src/ui/mod.rs:2573
 msgid "Look for games already on this PC"
 msgstr "이 PC에 이미 있는 게임 찾기"
 
-#: src/ui/dialogs.rs:1181
+#: src/ui/dialogs.rs:1184
 msgid "Look for new versions of Pogue and wine-pogue now"
 msgstr "지금 Pogue와 wine-pogue의 새 버전 확인"
 
@@ -2533,7 +2832,7 @@ msgstr "지금 다시 게임 찾기"
 msgid "Looking at what is on the disc"
 msgstr "디스크 내용 확인 중"
 
-#: src/consoles.rs:708
+#: src/consoles.rs:803
 msgid "Looking at {name}"
 msgstr "{name} 확인 중"
 
@@ -2549,11 +2848,11 @@ msgstr "Steam, Lutris, Heroic, Bottles 게임 찾는 중…"
 msgid "Looking for a PlayStation 2 BIOS"
 msgstr "PlayStation 2 BIOS 찾는 중"
 
-#: src/ui/consoles.rs:571
+#: src/ui/consoles.rs:615
 msgid "Looking for controllers…"
 msgstr "컨트롤러 찾는 중…"
 
-#: src/ui/mod.rs:2176
+#: src/ui/mod.rs:2192
 msgid "Looking for games on this PC"
 msgstr "이 PC에서 게임 찾는 중"
 
@@ -2567,17 +2866,25 @@ msgid "Looking for what it installed"
 msgstr "설치된 항목 찾는 중"
 
 #: src/android.rs:185
-#: src/consoles.rs:401
+#: src/consoles.rs:442
 msgid "Looking for what to download"
 msgstr "다운로드할 항목 확인 중"
 
-#: src/ui/consoles.rs:418
+#: src/ui/consoles.rs:461
 msgid "Looking in your Downloads folder…"
 msgstr "다운로드 폴더에서 찾는 중…"
 
-#: src/ui/mod.rs:2177
+#: src/ui/mod.rs:2193
 msgid "Looking in ~/Games and Lutris's prefixes"
 msgstr "~/Games와 Lutris 프리픽스에서 찾는 중"
+
+#: src/standard.rs:219
+msgid "Low"
+msgstr "낮음"
+
+#: src/standard.rs:137
+msgid "Lower"
+msgstr "아래쪽 화면"
 
 #: src/dosboot.rs:127
 msgid "MS-DOS {version} can't start Windows/386 in 386 mode: it needs MS-DOS 3.1 to 4.01"
@@ -2587,11 +2894,15 @@ msgstr "MS-DOS {version}에서는 Windows/386을 386 모드로 시작할 수 없
 msgid "Made by {who}."
 msgstr "제작: {who}"
 
+#: src/standard.rs:136
+msgid "Main screen"
+msgstr "주 화면"
+
 #: src/manifest.rs:171
 msgid "Make internet voice and video calls"
 msgstr "인터넷 음성·영상 통화"
 
-#: src/ui/dialogs.rs:254
+#: src/ui/dialogs.rs:256
 msgid "Make one AppImage file"
 msgstr "AppImage 파일 하나로 만들기"
 
@@ -2603,7 +2914,7 @@ msgstr "전화 걸기"
 msgid "Make purchases in the Store"
 msgstr "스토어에서 구매"
 
-#: src/ui/ready.rs:323
+#: src/ui/ready.rs:346
 msgid "Make this smaller: it goes on in the background"
 msgstr "작게 보기: 백그라운드에서 계속됩니다"
 
@@ -2649,11 +2960,23 @@ msgstr "MangoHud가 설치되어 있지 않습니다"
 msgid "MangoHud overlay"
 msgstr "MangoHud 오버레이"
 
-#: src/ui/mod.rs:3338
+#: src/consoles/system.rs:67
+msgid "Master System game"
+msgstr "마스터 시스템 게임"
+
+#: src/ui/mod.rs:3391
 msgid "Maximise"
 msgstr "최대화"
 
-#: src/playstation.rs:117
+#: src/standard.rs:219
+msgid "Medium"
+msgstr "중간"
+
+#: src/consoles/system.rs:68
+msgid "Mega Drive game"
+msgstr "메가 드라이브 게임"
+
+#: src/playstation.rs:121
 msgid "Memory card"
 msgstr "메모리 카드"
 
@@ -2661,23 +2984,27 @@ msgstr "메모리 카드"
 msgid "Memory:"
 msgstr "메모리:"
 
-#: src/knownapps_schema.rs:197
+#: src/standard.rs:140
+msgid "Microphone"
+msgstr "마이크"
+
+#: src/knownapps_schema.rs:213
 msgid "Middle mouse button"
 msgstr "마우스 가운데 버튼"
 
-#: src/ui/dialogs.rs:1097
+#: src/ui/dialogs.rs:1100
 msgid "Minecraft skin"
 msgstr "Minecraft 스킨"
 
-#: src/ui/mod.rs:3245
+#: src/ui/mod.rs:3265
 msgid "Minimise"
 msgstr "최소화"
 
-#: src/ui/dialogs.rs:1003
+#: src/ui/dialogs.rs:1006
 msgid "Minimise while a game runs"
 msgstr "게임 실행 중 최소화"
 
-#: src/ui/mod.rs:2875
+#: src/ui/mod.rs:2895
 msgid "Missing on this PC: {list}."
 msgstr "이 PC에 없음: {list}."
 
@@ -2686,9 +3013,13 @@ msgstr "이 PC에 없음: {list}."
 msgid "More in the sidebar."
 msgstr "더 많은 항목은 사이드바에 있습니다."
 
-#: src/ui/consoles.rs:272
+#: src/ui/consoles.rs:291
 msgid "More options"
 msgstr "추가 옵션"
+
+#: src/standard.rs:50
+msgid "Motion controls"
+msgstr "모션 조작"
 
 #: src/ps3.rs:42
 msgid "Motion sensors"
@@ -2702,20 +3033,33 @@ msgstr "fuseiso로 ISO 마운트 중"
 msgid "Mounting the ISO with udisks"
 msgstr "udisks로 ISO 마운트 중"
 
-#: src/knownapps_schema.rs:201
+#: src/knownapps_schema.rs:217
 msgid "Mouse"
 msgstr "마우스"
 
-#: src/ui/mod.rs:2936
+#: src/standard.rs:205
+#: src/standard.rs:206
+msgid "Mouse pointer"
+msgstr "마우스 포인터"
+
+#: src/ui/mod.rs:2956
 msgid "Mouse pointer:"
 msgstr "마우스 포인터:"
 
-#: src/ui/mod.rs:1443
+#: src/ui/mod.rs:1450
 msgid "Moving {name} {slot} to a version of its own"
 msgstr "{name} {slot}을(를) 별도 버전으로 옮기는 중"
 
-#: src/ui/mod.rs:2576
-#: src/ui/mod.rs:2580
+#: src/standard.rs:190
+msgid "Music"
+msgstr "음악"
+
+#: src/consoles/system.rs:58
+msgid "NES game"
+msgstr "패미컴 게임"
+
+#: src/ui/mod.rs:2596
+#: src/ui/mod.rs:2600
 #: src/ui/windows.rs:214
 #: src/ui/windows.rs:650
 #: src/ui/windows.rs:751
@@ -2723,7 +3067,7 @@ msgstr "{name} {slot}을(를) 별도 버전으로 옮기는 중"
 msgid "Name"
 msgstr "이름"
 
-#: src/ui/ready.rs:506
+#: src/ui/ready.rs:529
 msgid "Needs a file from you"
 msgstr "파일이 필요함"
 
@@ -2737,9 +3081,17 @@ msgid "Needs {names} from a Windows PC: there's no public download. Copy the x64
 msgid_plural "Needs {names} from a Windows PC: there's no public download. Copy the x64 folders from {windowsapps} and import them."
 msgstr[0] "Windows PC에서 가져와야 하는 {names}이(가) 필요합니다. 공개된 다운로드가 없습니다. {windowsapps}에서 x64 폴더를 복사해 가져오세요."
 
-#: src/ui/dialogs.rs:115
+#: src/ui/dialogs.rs:117
 msgid "Network"
 msgstr "네트워크"
+
+#: src/standard.rs:59
+#: src/standard.rs:85
+#: src/standard.rs:115
+#: src/standard.rs:141
+#: src/standard.rs:197
+msgid "Network play"
+msgstr "네트워크 플레이"
 
 #: src/ui/windows.rs:1219
 msgid "Network play (IPX):"
@@ -2749,7 +3101,7 @@ msgstr "네트워크 플레이(IPX):"
 msgid "New graphics"
 msgstr "처음 그릴 때"
 
-#: src/ui/dialogs.rs:1165
+#: src/ui/dialogs.rs:1168
 msgid "New releases download in the background and are put in place once no game is running."
 msgstr "새 릴리스는 백그라운드에서 다운로드되고, 실행 중인 게임이 없을 때 적용됩니다."
 
@@ -2757,7 +3109,28 @@ msgstr "새 릴리스는 백그라운드에서 다운로드되고, 실행 중인
 msgid "Next"
 msgstr "다음"
 
-#: src/knownapps_schema.rs:136
+#: src/consoles/system.rs:60
+msgid "Nintendo 64 game"
+msgstr "닌텐도 64 게임"
+
+#: src/consoles/system.rs:66
+#: src/others.rs:61
+msgid "Nintendo DS game"
+msgstr "Nintendo DS 게임"
+
+#: src/ui/ready.rs:53
+msgid "Nintendo games"
+msgstr "닌텐도 게임"
+
+#: src/consoles.rs:73
+msgid "Nintendo or Sega"
+msgstr "닌텐도 또는 세가"
+
+#: src/others.rs:62
+msgid "Nintendo or Sega game"
+msgstr "닌텐도 또는 세가 게임"
+
+#: src/knownapps_schema.rs:152
 msgid "No CRT effects: every pixel square and sharp"
 msgstr "CRT 효과 없음: 모든 픽셀이 네모나고 선명함"
 
@@ -2778,7 +3151,7 @@ msgstr "시작할 때마다 나오는 시작 창(Welcome) 없음"
 msgid "No add-ons are listed for this game."
 msgstr "이 게임에는 추가 콘텐츠가 없습니다."
 
-#: src/ui/consoles.rs:671
+#: src/ui/consoles.rs:715
 msgid "No controller is plugged in."
 msgstr "연결된 컨트롤러가 없습니다."
 
@@ -2786,7 +3159,7 @@ msgstr "연결된 컨트롤러가 없습니다."
 msgid "No copy was made the last time: {why}"
 msgstr "지난번에는 백업을 만들지 못했습니다: {why}"
 
-#: src/main.rs:654
+#: src/main.rs:655
 msgid "No game is called {id}"
 msgstr "{id}(이)라는 게임이 없습니다"
 
@@ -2802,7 +3175,7 @@ msgstr "네트워크 플레이 없음"
 msgid "No network: Windows 3.0's setup finds one in DOSBox-X that isn't there, and warns about it at each start"
 msgstr "네트워크 없음: Windows 3.0 설치 프로그램이 DOSBox-X에서 실제로 없는 네트워크를 찾아내 시작할 때마다 경고합니다"
 
-#: src/ui/mod.rs:1203
+#: src/ui/mod.rs:1210
 msgid "No other UWP games found in ~/Games or Lutris's prefixes."
 msgstr "~/Games나 Lutris 프리픽스에서 다른 UWP 게임을 찾지 못했습니다."
 
@@ -2814,7 +3187,7 @@ msgstr "그런 이름의 장소를 찾지 못했습니다."
 msgid "No screen saver"
 msgstr "화면 보호기 없음"
 
-#: src/ui/dialogs.rs:1130
+#: src/ui/dialogs.rs:1133
 msgid "No skin chosen: the game's own."
 msgstr "선택한 스킨 없음: 게임의 기본 스킨을 사용합니다."
 
@@ -2822,11 +3195,11 @@ msgstr "선택한 스킨 없음: 게임의 기본 스킨을 사용합니다."
 msgid "No torn pictures"
 msgstr "화면 찢어짐 방지"
 
-#: src/ui/dialogs.rs:817
+#: src/ui/dialogs.rs:820
 msgid "Nobody"
 msgstr "없음"
 
-#: src/ui/dialogs.rs:820
+#: src/ui/dialogs.rs:823
 msgid "Nobody (leave it to the desktop)"
 msgstr "없음(데스크톱에 맡기기)"
 
@@ -2837,7 +3210,7 @@ msgstr "없음(데스크톱에 맡기기)"
 msgid "None"
 msgstr "없음"
 
-#: src/ui/dialogs.rs:801
+#: src/ui/dialogs.rs:804
 msgid "None of your apps declares file types or links."
 msgstr "파일 형식이나 링크를 지정한 앱이 없습니다."
 
@@ -2850,14 +3223,16 @@ msgid "None: games are told location is turned off."
 msgstr "없음: 게임에는 위치가 꺼져 있다고 알립니다."
 
 #: src/ps2.rs:29
+#: src/standard.rs:196
+#: src/standard.rs:223
 msgid "Normal"
 msgstr "보통"
 
-#: src/ui/mod.rs:2089
+#: src/ui/mod.rs:2105
 msgid "Not deleting {folder}: it isn't only this game's prefix."
 msgstr "{folder}은(는) 이 게임만의 프리픽스가 아니므로 삭제하지 않습니다."
 
-#: src/ui/ready.rs:507
+#: src/ui/ready.rs:530
 msgid "Not downloaded"
 msgstr "다운로드되지 않음"
 
@@ -2869,12 +3244,13 @@ msgstr "여기에 없음: 게임이 없으면 저장 데이터를 쓸 수 없습
 msgid "Not installed yet: start it to install Windows from {media}."
 msgstr "아직 설치되지 않았습니다. 시작하면 {media}에서 Windows를 설치합니다."
 
-#: src/ui/consoles.rs:430
-#: src/ui/dialogs.rs:413
+#: src/ui/consoles.rs:417
+#: src/ui/consoles.rs:473
+#: src/ui/dialogs.rs:415
 msgid "Not now"
 msgstr "나중에"
 
-#: src/ui/ready.rs:508
+#: src/ui/ready.rs:531
 msgid "Not on this computer"
 msgstr "이 컴퓨터에서는 불가"
 
@@ -2886,13 +3262,15 @@ msgstr "아직 실행하지 않음"
 msgid "Not there at the moment. Its games stay in the library."
 msgstr "지금은 폴더를 찾을 수 없습니다. 게임은 라이브러리에 그대로 남습니다."
 
-#: src/knownapps_schema.rs:177
-#: src/knownapps_schema.rs:201
+#: src/knownapps_schema.rs:193
+#: src/knownapps_schema.rs:217
+#: src/standard.rs:205
+#: src/standard.rs:206
 #: src/ui/folders.rs:215
 msgid "Nothing"
 msgstr "없음"
 
-#: src/ui/dialogs.rs:253
+#: src/ui/dialogs.rs:255
 msgid "Nothing beyond the computer is reachable: no internet, no LAN games. BLOCK_NET in game.conf changes it later."
 msgstr "이 컴퓨터 밖으로는 연결되지 않습니다: 인터넷도, LAN 게임도 안 됩니다. 나중에 game.conf의 BLOCK_NET으로 바꿀 수 있습니다."
 
@@ -2900,7 +3278,7 @@ msgstr "이 컴퓨터 밖으로는 연결되지 않습니다: 인터넷도, LAN 
 msgid "Nothing beyond this computer is reachable: no internet, no LAN games"
 msgstr "이 컴퓨터 밖으로는 연결되지 않음: 인터넷도, LAN 게임도 안 됨"
 
-#: src/ui/consoles.rs:550
+#: src/ui/consoles.rs:594
 msgid "Nothing left"
 msgstr "남은 것이 없음"
 
@@ -2908,11 +3286,16 @@ msgstr "남은 것이 없음"
 msgid "Nothing to remove"
 msgstr "제거할 항목이 없습니다"
 
-#: src/knownapps_schema.rs:191
+#: src/knownapps_schema.rs:207
 msgid "Num Lock"
 msgstr "Num Lock"
 
 #: src/psx.rs:16
+#: src/standard.rs:80
+#: src/standard.rs:112
+#: src/standard.rs:115
+#: src/standard.rs:166
+#: src/standard.rs:194
 #: src/ui/windows.rs:1218
 #: src/ui/windows.rs:1222
 msgid "Off"
@@ -2922,20 +3305,20 @@ msgstr "끄기"
 msgid "Off is faster on a slow graphics card."
 msgstr "느린 그래픽 카드에서는 끄면 더 빠릅니다."
 
-#: src/ui/dialogs.rs:1004
+#: src/ui/dialogs.rs:1007
 msgid "Off, Pogue stays behind the game, with no glimpse of the desktop while it starts or closes. Either way it comes to the front again when the game closes."
 msgstr "끄면 Pogue가 게임 뒤에 머물러, 게임이 시작하거나 닫힐 때 바탕 화면이 잠깐도 보이지 않습니다. 어느 쪽이든 게임이 닫히면 Pogue가 다시 앞으로 나옵니다."
 
-#: src/playstation.rs:116
-#: src/ui/consoles.rs:296
+#: src/playstation.rs:120
+#: src/ui/consoles.rs:315
 msgid "Off, no controller shakes in this game"
 msgstr "끄면 이 게임에서 컨트롤러가 진동하지 않습니다"
 
-#: src/ui/dialogs.rs:1167
+#: src/ui/dialogs.rs:1170
 msgid "Off: each game's prefix is updated as it next starts, which makes that start slower once. On: all of them are updated right after the update."
 msgstr "끄면 각 게임의 프리픽스는 다음에 시작할 때 업데이트되어 그때 한 번 느리게 시작합니다. 켜면 업데이트 직후 모두 업데이트됩니다."
 
-#: src/ui/dialogs.rs:1155
+#: src/ui/dialogs.rs:1158
 msgid "Off: you're asked first. Updates are looked for when Pogue (or a game from its launchers) starts."
 msgstr "끄면 먼저 물어봅니다. 업데이트는 Pogue(또는 Pogue 바로 가기로 여는 게임)가 시작할 때 확인합니다."
 
@@ -2959,17 +3342,22 @@ msgstr "드라이브나 기기를 연결하면 실행 제안"
 msgid "Offer services to other apps"
 msgstr "다른 앱에 서비스 제공"
 
-#: src/ui/mod.rs:2542
+#: src/ui/mod.rs:2562
 msgid "Old Windows from a folder: setup disk files, a CD's files or an installed Windows…"
 msgstr "옛 Windows를 폴더에서: 설치 디스크 파일, CD 파일 또는 설치된 Windows…"
 
-#: src/ui/mod.rs:2547
+#: src/ui/mod.rs:2567
 msgid "Old Windows from an image file: a CD (.iso), floppy (.img) or hard disk image…"
 msgstr "옛 Windows를 이미지 파일에서: CD(.iso), 플로피(.img) 또는 하드 디스크 이미지…"
 
 #: src/ui/history.rs:143
 msgid "Older copies are deleted in time. One that is kept never is."
 msgstr "오래된 백업은 시간이 지나면 삭제됩니다. 보관하도록 표시한 백업은 삭제되지 않습니다."
+
+#: src/standard.rs:112
+#: src/standard.rs:115
+msgid "On"
+msgstr "켜기"
 
 #: src/ui/windows.rs:656
 msgid "Once it's installed, Pogue tunes it:"
@@ -2979,7 +3367,11 @@ msgstr "설치가 끝나면 Pogue가 다음과 같이 조정합니다:"
 msgid "Once it's typed there, the games come. This code is for this transfer only."
 msgstr "그쪽에서 입력하면 게임이 전송됩니다. 이 코드는 이번 전송에만 쓸 수 있습니다."
 
-#: src/ui/dialogs.rs:255
+#: src/standard.rs:135
+msgid "One above the other"
+msgstr "위아래로"
+
+#: src/ui/dialogs.rs:257
 msgid "One file to run, rather than a folder with start.sh, game.conf and the game's files in the open."
 msgstr "start.sh, game.conf, 게임 파일이 그대로 보이는 폴더 대신 실행할 파일 하나로 만듭니다."
 
@@ -2987,15 +3379,19 @@ msgstr "start.sh, game.conf, 게임 파일이 그대로 보이는 폴더 대신 
 msgid "One file with these games, their pictures and settings, to add them to Pogue on another computer"
 msgstr "이 게임들과 그림, 설정을 담은 파일 하나: 다른 컴퓨터의 Pogue에 추가할 때 사용"
 
-#: src/ui/consoles.rs:459
+#: src/ui/consoles.rs:502
 msgid "One is enough. With several, each game gets the one from its own part of the world."
 msgstr "하나면 충분합니다. 여러 개 있으면 게임마다 같은 지역의 BIOS를 씁니다."
+
+#: src/standard.rs:135
+msgid "One large"
+msgstr "하나를 크게"
 
 #: src/ui/android.rs:178
 msgid "One more step for Android games"
 msgstr "Android 게임까지 한 단계 남았습니다"
 
-#: src/settings.rs:172
+#: src/settings.rs:180
 msgid "Online and LAN multiplayer sessions"
 msgstr "온라인 및 LAN 멀티플레이 세션"
 
@@ -3003,7 +3399,7 @@ msgstr "온라인 및 LAN 멀티플레이 세션"
 msgid "Only the first version of a game has a launcher: add the others to Steam, or start them here"
 msgstr "게임의 첫 번째 버전에만 바로 가기가 있습니다. 다른 버전은 Steam에 추가하거나 여기서 시작하세요"
 
-#: src/ui/dialogs.rs:363
+#: src/ui/dialogs.rs:365
 msgid "Only the name shown here changes."
 msgstr "여기 표시되는 이름만 바뀝니다."
 
@@ -3023,12 +3419,12 @@ msgstr "Pogue 열기"
 msgid "Open Pogue once: it downloads the wine-pogue runner, then games start from here."
 msgstr "Pogue를 한 번 열어 주세요. wine-pogue 러너를 다운로드한 뒤부터 여기서 게임을 시작할 수 있습니다."
 
-#: src/ui/dialogs.rs:784
+#: src/ui/dialogs.rs:787
 msgid "Open Windows programs (.exe, .msi) with wine-pogue"
 msgstr "Windows 프로그램(.exe, .msi)을 wine-pogue로 열기"
 
-#: src/ui/mod.rs:1216
-#: src/ui/mod.rs:1225
+#: src/ui/mod.rs:1223
+#: src/ui/mod.rs:1232
 msgid "Open folder"
 msgstr "폴더 열기"
 
@@ -3057,7 +3453,7 @@ msgstr "로그 열기"
 msgid "Open the saves folder"
 msgstr "저장 폴더 열기"
 
-#: src/ui/dialogs.rs:795
+#: src/ui/dialogs.rs:798
 msgid "Open them with their apps from the desktop"
 msgstr "데스크톱에서 해당 앱으로 열기"
 
@@ -3081,7 +3477,7 @@ msgstr "{types} 파일 열기"
 msgid "Opened {when}"
 msgstr "{when} 실행"
 
-#: src/ui/dialogs.rs:1021
+#: src/ui/dialogs.rs:1024
 msgid "Opens what analytics would send now, in your text editor"
 msgstr "지금 보낼 분석 데이터를 텍스트 편집기로 엽니다"
 
@@ -3107,9 +3503,13 @@ msgstr "버전 {version}의 옵션"
 msgid "Or choose a town or city"
 msgstr "또는 도시를 선택하세요"
 
-#: src/settings.rs:373
+#: src/settings.rs:382
 msgid "Original Xbox and Xbox 360 games set up in Pogue"
 msgstr "Pogue에서 설정한 초대 Xbox 및 Xbox 360 게임"
+
+#: src/standard.rs:187
+msgid "Original shape"
+msgstr "원래 화면 비율"
 
 #: src/ui/windows.rs:1193
 msgid "Other"
@@ -3131,7 +3531,7 @@ msgstr "기타 추가 콘텐츠(StoreId:OfferToken:Durable, 한 줄에 하나씩
 msgid "Other environment variables (NAME=value, one per line):"
 msgstr "기타 환경 변수(이름=값, 한 줄에 하나씩):"
 
-#: src/settings.rs:376
+#: src/settings.rs:389
 msgid "Other launchers' games: Steam, Lutris, Heroic and Bottles"
 msgstr "다른 런처의 게임: Steam, Lutris, Heroic, Bottles"
 
@@ -3144,11 +3544,11 @@ msgid "Other…"
 msgstr "기타…"
 
 #: src/ui/activity.rs:86
-#: src/ui/mod.rs:2767
+#: src/ui/mod.rs:2787
 msgid "Output"
 msgstr "출력"
 
-#: src/ui/mod.rs:2936
+#: src/ui/mod.rs:2956
 msgid "Over the game's windows. Hidden until the mouse moves: it shows when you move or click the mouse, and hides again after a few seconds, so it isn't left over the picture while you play with a controller."
 msgstr "게임 창 위에 표시됩니다. 마우스를 움직일 때까지 숨김: 마우스를 움직이거나 클릭하면 나타나고 몇 초 뒤 다시 숨겨지므로, 컨트롤러로 플레이할 때 화면을 가리지 않습니다."
 
@@ -3156,6 +3556,11 @@ msgstr "게임 창 위에 표시됩니다. 마우스를 움직일 때까지 숨�
 #: src/ui/windows.rs:1165
 msgid "PC speed:"
 msgstr "PC 속도:"
+
+#: src/consoles/system.rs:70
+#: src/others.rs:59
+msgid "PSP game"
+msgstr "PSP 게임"
 
 #: src/ui/sidebar.rs:550
 msgid "Pack the game into one package file again, with the frameworks it uses, to keep or install elsewhere"
@@ -3179,19 +3584,19 @@ msgstr "묶는 중"
 msgid "Packing {name}"
 msgstr "{name} 묶는 중"
 
-#: src/ui/mod.rs:1996
+#: src/ui/mod.rs:2012
 msgid "Packing {title} into an .appx"
 msgstr "{title}을(를) .appx로 묶는 중"
 
-#: src/ui/dialogs.rs:290
+#: src/ui/dialogs.rs:292
 msgid "Packs the game's package folder into one package file again, to keep or install on another computer. Pogue and wine-pogue install it as it is. It isn't signed: Windows only installs it once you sign it yourself."
 msgstr "게임의 패키지 폴더를 다시 패키지 파일 하나로 묶어, 보관하거나 다른 컴퓨터에 설치할 수 있게 합니다. Pogue와 wine-pogue는 그대로 설치합니다. 서명되지 않았으므로 Windows에서는 직접 서명해야 설치됩니다."
 
-#: src/knownapps_schema.rs:183
+#: src/knownapps_schema.rs:199
 msgid "Page Down"
 msgstr "Page Down"
 
-#: src/knownapps_schema.rs:183
+#: src/knownapps_schema.rs:199
 msgid "Page Up"
 msgstr "Page Up"
 
@@ -3207,19 +3612,19 @@ msgstr "{name}와(과) 페어링"
 msgid "Paradise PVGA1A"
 msgstr "Paradise PVGA1A"
 
-#: src/ui/dialogs.rs:1071
+#: src/ui/dialogs.rs:1074
 msgid "Parental controls"
 msgstr "자녀 보호 기능"
 
-#: src/settings.rs:173
+#: src/settings.rs:181
 msgid "Party chat and joining friends' parties"
 msgstr "파티 채팅 및 친구 파티 참가"
 
-#: src/knownapps_schema.rs:192
+#: src/knownapps_schema.rs:208
 msgid "Pause"
 msgstr "Pause"
 
-#: src/knownapps_schema.rs:130
+#: src/knownapps_schema.rs:146
 msgid "Pentium (as fast as it goes)"
 msgstr "펜티엄(최대 속도)"
 
@@ -3239,17 +3644,23 @@ msgstr "권한"
 msgid "Phone window (Windows 10 Mobile)"
 msgstr "휴대폰 창(Windows 10 Mobile)"
 
-#: src/ui/mod.rs:2543
+#: src/ui/mod.rs:2563
 msgid "Pick a folder with Windows 3.x, 95, 98 or ME in it: its setup disks' files copied together, its CD's files, or the C: folder of an installed one."
 msgstr "Windows 3.x, 95, 98 또는 ME가 들어 있는 폴더를 고르세요. 설치 디스크 파일을 한곳에 복사해 둔 폴더, CD의 파일, 또는 설치된 Windows의 C: 폴더입니다."
 
-#: src/ui/mod.rs:2548
+#: src/ui/mod.rs:2568
 msgid "Pick one file: a CD image, the first setup floppy's image, or a hard disk image with Windows on it."
 msgstr "파일 하나를 고르세요. CD 이미지, 첫 번째 설치 플로피의 이미지 또는 Windows가 들어 있는 하드 디스크 이미지입니다."
 
 #: src/ps2.rs:35
 #: src/ps3.rs:38
 #: src/psx.rs:17
+#: src/standard.rs:55
+#: src/standard.rs:83
+#: src/standard.rs:106
+#: src/standard.rs:139
+#: src/standard.rs:159
+#: src/standard.rs:185
 msgid "Picture"
 msgstr "화면"
 
@@ -3266,9 +3677,9 @@ msgstr "화면 비율"
 msgid "Picture:"
 msgstr "화면:"
 
-#: src/ui/mod.rs:1594
-#: src/ui/mod.rs:1596
-#: src/ui/mod.rs:1626
+#: src/ui/mod.rs:1601
+#: src/ui/mod.rs:1603
+#: src/ui/mod.rs:1633
 msgid "Pictures"
 msgstr "그림"
 
@@ -3276,15 +3687,19 @@ msgstr "그림"
 msgid "Pictures a second at the most. Some games run too fast without the console's own limit."
 msgstr "초당 최대 프레임 수입니다. 콘솔 자체의 제한이 없으면 너무 빨리 돌아가는 게임도 있습니다."
 
-#: src/knownapps_schema.rs:147
+#: src/standard.rs:187
+msgid "Pictures made for old monitors are as tall as they were there."
+msgstr "옛날 모니터에 맞춰 만든 화면을 그 당시와 같은 비율로 표시합니다."
+
+#: src/knownapps_schema.rs:163
 msgid "Pixel art smoothed into curves"
 msgstr "픽셀 아트를 곡선으로 부드럽게"
 
-#: src/knownapps_schema.rs:144
+#: src/knownapps_schema.rs:160
 msgid "Pixel perfect"
 msgstr "픽셀 퍼펙트"
 
-#: src/knownapps_schema.rs:145
+#: src/knownapps_schema.rs:161
 msgid "Pixel perfect with scanlines"
 msgstr "픽셀 퍼펙트 + 주사선"
 
@@ -3292,7 +3707,7 @@ msgstr "픽셀 퍼펙트 + 주사선"
 msgid "Pixels"
 msgstr "픽셀"
 
-#: src/ui/consoles.rs:406
+#: src/ui/consoles.rs:449
 msgid "Play"
 msgstr "플레이"
 
@@ -3300,30 +3715,34 @@ msgstr "플레이"
 msgid "Play media in another process"
 msgstr "다른 프로세스에서 미디어 재생"
 
-#: src/settings.rs:172
+#: src/settings.rs:180
 msgid "Play multiplayer games"
 msgstr "멀티플레이 게임 플레이"
 
-#: src/ui/mod.rs:2578
-#: src/ui/mod.rs:2581
+#: src/standard.rs:165
+msgid "Play one console together"
+msgstr "콘솔 한 대로 함께 플레이"
+
+#: src/ui/mod.rs:2598
+#: src/ui/mod.rs:2601
 #: src/ui/sidebar.rs:291
 #: src/ui/sidebar.rs:307
 msgid "Play time"
 msgstr "플레이 시간"
 
-#: src/others.rs:48
+#: src/others.rs:56
 msgid "PlayStation 2 game"
 msgstr "PlayStation 2 게임"
 
-#: src/ui/ready.rs:336
+#: src/ui/ready.rs:359
 msgid "PlayStation 2 games also need a file from you, their BIOS: choose PlayStation games below to add it."
 msgstr "PlayStation 2 게임에는 직접 준비한 BIOS 파일도 필요합니다. 아래에서 PlayStation 게임을 선택해 추가하세요."
 
-#: src/ui/consoles.rs:414
+#: src/ui/consoles.rs:457
 msgid "PlayStation 2 games need the BIOS of a PlayStation 2, a file only you can bring. Drop yours on this window, its file or the folder it is in, or choose it here."
 msgstr "PlayStation 2 게임에는 PlayStation 2의 BIOS가 필요하며, 이 파일은 직접 준비해야 합니다. 파일이나 파일이 든 폴더를 이 창에 끌어다 놓거나 여기에서 선택하세요."
 
-#: src/ui/ready.rs:422
+#: src/ui/ready.rs:445
 msgid "PlayStation 2 games need the BIOS of a PlayStation 2. Click to add yours."
 msgstr "PlayStation 2 게임에는 PlayStation 2의 BIOS가 필요합니다. 클릭해서 추가하세요."
 
@@ -3331,38 +3750,34 @@ msgstr "PlayStation 2 게임에는 PlayStation 2의 BIOS가 필요합니다. 클
 msgid "PlayStation 2 games need the BIOS of a PlayStation 2: open Pogue and drop yours on it"
 msgstr "PlayStation 2 게임에는 PlayStation 2의 BIOS가 필요합니다. Pogue를 열고 가지고 있는 BIOS를 끌어다 놓으세요"
 
-#: src/others.rs:49
+#: src/others.rs:57
 msgid "PlayStation 3 game"
 msgstr "PlayStation 3 게임"
 
-#: src/others.rs:47
+#: src/others.rs:55
 msgid "PlayStation game"
 msgstr "PlayStation 게임"
 
-#: src/ui/ready.rs:47
+#: src/ui/ready.rs:52
 msgid "PlayStation games"
 msgstr "PlayStation 게임"
 
-#: src/ui/consoles.rs:475
+#: src/ui/consoles.rs:518
 msgid "PlayStation games aren't set up yet: drop one on Pogue."
 msgstr "PlayStation 게임이 아직 설정되지 않았습니다. Pogue에 게임을 끌어다 놓으세요."
 
-#: src/settings.rs:374
-msgid "PlayStation, PlayStation 2 and PlayStation 3 games set up in Pogue"
-msgstr "Pogue에서 설정한 PlayStation, PlayStation 2, PlayStation 3 게임"
-
-#: src/ui/consoles.rs:575
+#: src/ui/consoles.rs:619
 msgid "Player 1 has your saves. The others have saves of their own, kept for the next time."
 msgstr "플레이어 1은 내 저장 데이터를 씁니다. 다른 플레이어는 각자의 저장 데이터가 있고, 다음에도 그대로 남아 있습니다."
 
-#: src/ui/dialogs.rs:112
+#: src/ui/dialogs.rs:114
 msgid "Player profile"
 msgstr "플레이어 프로필"
 
-#: src/instances.rs:658
-#: src/ui/consoles.rs:549
-#: src/ui/consoles.rs:658
-#: src/ui/consoles.rs:660
+#: src/instances.rs:663
+#: src/ui/consoles.rs:593
+#: src/ui/consoles.rs:702
+#: src/ui/consoles.rs:704
 #: src/ui/history.rs:48
 msgid "Player {n}"
 msgstr "플레이어 {n}"
@@ -3371,16 +3786,20 @@ msgstr "플레이어 {n}"
 msgid "Player {n}: the memory card all games share"
 msgstr "플레이어 {n}: 모든 게임이 공유하는 메모리 카드"
 
-#: src/ui/consoles.rs:535
+#: src/ui/consoles.rs:579
 #: src/ui/sidebar.rs:429
 msgid "Players"
 msgstr "플레이어"
+
+#: src/standard.rs:165
+msgid "Players at other computers have a controller of this one console. Choose it in the game's menu, or let it start with the game."
+msgstr "다른 컴퓨터의 플레이어가 이 콘솔 한 대에 연결된 컨트롤러를 하나씩 맡습니다. 게임 메뉴에서 선택하거나 게임과 함께 시작되게 할 수 있습니다."
 
 #: src/ui/welcome.rs:109
 msgid "Playing"
 msgstr "플레이"
 
-#: src/ui/ready.rs:336
+#: src/ui/ready.rs:359
 msgid "Pogue also tries again the next time it starts."
 msgstr "Pogue는 다음에 시작할 때도 다시 시도합니다."
 
@@ -3388,7 +3807,11 @@ msgstr "Pogue는 다음에 시작할 때도 다시 시도합니다."
 msgid "Pogue and its games start fullscreen, for a Steam Deck or a TV. F11 switches back."
 msgstr "Pogue와 게임이 전체 화면으로 시작합니다(Steam Deck이나 TV용). F11로 되돌릴 수 있습니다."
 
-#: src/ui/mod.rs:1602
+#: src/ui/consoles.rs:405
+msgid "Pogue asks this once for each game."
+msgstr "이 질문은 게임마다 한 번만 표시됩니다."
+
+#: src/ui/mod.rs:1609
 msgid "Pogue bundle"
 msgstr "Pogue 번들"
 
@@ -3404,11 +3827,11 @@ msgstr "Pogue가 Windows 레지스트리({file})를 변경하지 못했습니다
 msgid "Pogue couldn't find your location: {e}"
 msgstr "Pogue가 위치를 찾지 못했습니다: {e}"
 
-#: src/android.rs:859
+#: src/android.rs:860
 msgid "Pogue couldn't reach the desktop to show it on"
 msgstr "게임을 표시할 데스크톱에 연결할 수 없습니다"
 
-#: src/ui/dialogs.rs:731
+#: src/ui/dialogs.rs:734
 msgid "Pogue didn't make this prefix (Lutris may have): anything else installed in it goes too."
 msgstr "이 프리픽스는 Pogue가 만든 것이 아닙니다(Lutris가 만들었을 수 있음). 이 안에 설치된 다른 것도 함께 삭제됩니다."
 
@@ -3420,11 +3843,11 @@ msgstr "{folder}에서 PlayStation 2 BIOS를 찾아 Pogue용 사본을 만들었
 msgid "Pogue is adding, removing or updating Android games: wait until that is done"
 msgstr "Pogue가 Android 게임을 추가, 제거 또는 업데이트하고 있습니다. 끝날 때까지 기다리세요"
 
-#: src/ui/dialogs.rs:1240
+#: src/ui/dialogs.rs:1243
 msgid "Pogue is installed in {folder}."
 msgstr "Pogue가 {folder}에 설치되어 있습니다."
 
-#: src/ui/dialogs.rs:438
+#: src/ui/dialogs.rs:441
 msgid "Pogue is no longer in the menu. This window keeps running until you close it."
 msgstr "Pogue가 메뉴에서 제거되었습니다. 이 창은 닫을 때까지 계속 실행됩니다."
 
@@ -3432,7 +3855,7 @@ msgstr "Pogue가 메뉴에서 제거되었습니다. 이 창은 닫을 때까지
 msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, and the others are offered for installing. The files stay where they are."
 msgstr "Pogue는 시작할 때와 열려 있는 동안 이 폴더들에서 게임을 찾습니다. 바로 플레이할 수 있는 게임은 라이브러리에 추가하고, 나머지는 설치할 수 있다고 알려 줍니다. 파일은 그 자리에 그대로 둡니다."
 
-#: src/ui/consoles.rs:415
+#: src/ui/consoles.rs:458
 msgid "Pogue makes a copy of its own and leaves yours where it is. One is enough for every game."
 msgstr "Pogue는 자체 사본을 만들고 원래 파일은 그대로 둡니다. 하나면 모든 게임에 충분합니다."
 
@@ -3440,11 +3863,11 @@ msgstr "Pogue는 자체 사본을 만들고 원래 파일은 그대로 둡니다
 msgid "Pogue makes a copy when a game has closed and its saves have changed. What is there now is copied before you go back, so nothing is lost."
 msgstr "게임을 닫은 뒤 저장 데이터가 바뀌었으면 Pogue가 백업을 만듭니다. 되돌리기 전에 지금의 저장 데이터도 백업하므로 아무것도 잃지 않습니다."
 
-#: src/ui/consoles.rs:167
+#: src/ui/consoles.rs:186
 msgid "Pogue needs a small extra part to play {console} games, downloaded once."
 msgstr "{console} 게임을 플레이하려면 작은 추가 구성 요소가 필요합니다. 한 번만 다운로드합니다."
 
-#: src/ui/consoles.rs:166
+#: src/ui/consoles.rs:185
 msgid "Pogue needs an extra part to play {console} games, and the console's own software, which comes from Sony. Both are downloaded once."
 msgstr "{console} 게임을 플레이하려면 추가 구성 요소와 Sony에서 제공하는 콘솔의 시스템 소프트웨어가 필요합니다. 둘 다 한 번만 다운로드합니다."
 
@@ -3452,20 +3875,20 @@ msgstr "{console} 게임을 플레이하려면 추가 구성 요소와 Sony에�
 msgid "Pogue will no longer look through this folder. Its games stay in the library."
 msgstr "Pogue가 더 이상 이 폴더에서 게임을 찾지 않습니다. 이미 추가된 게임은 라이브러리에 그대로 남습니다."
 
-#: src/ui/dialogs.rs:400
-#: src/ui/mod.rs:781
+#: src/ui/dialogs.rs:402
+#: src/ui/mod.rs:787
 msgid "Pogue {version} is available"
 msgstr "Pogue {version}을(를) 사용할 수 있습니다"
 
-#: src/ui/mod.rs:780
+#: src/ui/mod.rs:786
 msgid "Pogue {version} is being installed"
 msgstr "Pogue {version} 설치 중"
 
-#: src/ui/mod.rs:783
+#: src/ui/mod.rs:789
 msgid "Pogue {version} is the newest"
 msgstr "Pogue {version}이(가) 최신 버전입니다"
 
-#: src/ui/dialogs.rs:1177
+#: src/ui/dialogs.rs:1180
 msgid "Pogue {version} · {wine}"
 msgstr "Pogue {version} · {wine}"
 
@@ -3473,7 +3896,7 @@ msgstr "Pogue {version} · {wine}"
 msgid "Pogue {version}, ID {id}"
 msgstr "Pogue {version}, ID {id}"
 
-#: src/ui/dialogs.rs:1065
+#: src/ui/dialogs.rs:1068
 msgid "Pogue's logo, until you choose one."
 msgstr "직접 고르기 전까지는 Pogue 로고입니다."
 
@@ -3485,11 +3908,16 @@ msgstr "Pogue 프리픽스가 준비되었고 모든 런타임과 프레임워�
 msgid "Pogue's prefixes are ready; some downloads failed ({what}), tried again on the next start"
 msgstr "Pogue 프리픽스가 준비되었습니다. 일부 다운로드({what})에 실패했으며, 다음 시작 때 다시 시도합니다"
 
+#: src/standard.rs:195
+#: src/standard.rs:222
+msgid "Pointer speed"
+msgstr "포인터 속도"
+
 #: src/guestsetup.rs:859
 msgid "Power management never puts the PC on standby (its Always On scheme, set as Windows next starts)"
 msgstr "전원 관리에서 PC를 대기 모드로 전환하지 않습니다(\"항상 켜기\" 구성표, Windows를 다음에 시작할 때 설정됨)"
 
-#: src/ui/dialogs.rs:1169
+#: src/ui/dialogs.rs:1172
 msgid "Pre-releases"
 msgstr "시험판"
 
@@ -3519,7 +3947,7 @@ msgstr "프로세서"
 msgid "Product key"
 msgstr "제품 키"
 
-#: src/ui/dialogs.rs:1048
+#: src/ui/dialogs.rs:1051
 msgid "Profile picture"
 msgstr "프로필 사진"
 
@@ -3541,15 +3969,15 @@ msgstr "콘텐츠 캡처 방지"
 msgid "Provide web sign-in to other apps"
 msgstr "다른 앱에 웹 로그인 제공"
 
-#: src/settings.rs:177
+#: src/settings.rs:185
 msgid "Purchases in games and add-ons"
 msgstr "게임 내 구매 및 추가 콘텐츠"
 
-#: src/ui/consoles.rs:631
+#: src/ui/consoles.rs:675
 msgid "Put commas between several. It counts for the games of every console, from their next start."
 msgstr "여러 대는 쉼표로 구분하세요. 모든 콘솔의 게임에 다음 시작부터 적용됩니다."
 
-#: src/ui/dialogs.rs:298
+#: src/ui/dialogs.rs:300
 msgid "Put inside the package, in its redist folder, where wine-pogue takes them from on install: it then sets the game up with no downloads. Windows ignores the folder."
 msgstr "패키지 안의 redist 폴더에 넣어 두면 wine-pogue가 설치할 때 거기서 가져가므로, 다운로드 없이 게임이 설정됩니다. Windows는 이 폴더를 무시합니다."
 
@@ -3570,6 +3998,10 @@ msgstr "{title}의 저장 데이터 되돌리는 중"
 #: src/bundle.rs:855
 msgid "Putting the {runner} runner in place"
 msgstr "{runner} 러너 설치하는 중"
+
+#: src/standard.rs:218
+msgid "Quality"
+msgstr "화질"
 
 #: src/ui/tutorial.rs:171
 msgid "Quit Game"
@@ -3639,7 +4071,7 @@ msgstr "녹음된 통화 읽기"
 msgid "Read the PC's hardware details (SMBIOS)"
 msgstr "PC 하드웨어 정보 읽기(SMBIOS)"
 
-#: src/ui/mod.rs:2489
+#: src/ui/mod.rs:2509
 msgid "Read the library again"
 msgstr "라이브러리 다시 읽기"
 
@@ -3655,18 +4087,22 @@ msgstr "통화 기록 읽기"
 msgid "Read your notifications"
 msgstr "알림 읽기"
 
-#: src/ui/mod.rs:1804
+#: src/ui/mod.rs:1820
 msgid "Reading {file}"
 msgstr "{file} 읽는 중"
 
-#: src/playstation.rs:114
-#: src/ui/consoles.rs:290
+#: src/playstation.rs:118
+#: src/ui/consoles.rs:309
 msgid "Reads the disc faster than the console could. A few games have trouble with it."
 msgstr "콘솔보다 빠르게 디스크를 읽습니다. 일부 게임에서는 문제가 생길 수 있습니다."
 
-#: src/ui/ready.rs:505
+#: src/ui/ready.rs:528
 msgid "Ready"
 msgstr "준비됨"
+
+#: src/standard.rs:51
+msgid "Real Wii Remotes"
+msgstr "실제 Wii 리모컨"
 
 #: src/manifest.rs:252
 msgid "Receive things shared from other apps"
@@ -3683,7 +4119,11 @@ msgstr[0] "{name}에서 게임 {n}개를 받았습니다"
 msgid "Receiving from {name}"
 msgstr "{name}에서 받는 중"
 
-#: src/ui/dialogs.rs:994
+#: src/standard.rs:105
+msgid "Redrawn"
+msgstr "다시 그리기"
+
+#: src/ui/dialogs.rs:997
 msgid "Reduce motion"
 msgstr "동작 줄이기"
 
@@ -3695,21 +4135,21 @@ msgstr "게임 폴더에 등록"
 msgid "Registering the game in its prefix"
 msgstr "프리픽스에 게임 등록 중"
 
-#: src/ui/consoles.rs:200
-#: src/ui/consoles.rs:452
-#: src/ui/dialogs.rs:202
-#: src/ui/dialogs.rs:436
+#: src/ui/consoles.rs:219
+#: src/ui/consoles.rs:495
+#: src/ui/dialogs.rs:204
+#: src/ui/dialogs.rs:439
 #: src/ui/folders.rs:269
 #: src/ui/network.rs:475
 #: src/ui/windows.rs:1099
 msgid "Remove"
 msgstr "제거"
 
-#: src/ui/dialogs.rs:431
+#: src/ui/dialogs.rs:434
 msgid "Remove Pogue from this computer?"
 msgstr "이 컴퓨터에서 Pogue를 제거할까요?"
 
-#: src/ui/dialogs.rs:1241
+#: src/ui/dialogs.rs:1244
 msgid "Remove Pogue from this computer…"
 msgstr "이 컴퓨터에서 Pogue 제거…"
 
@@ -3726,11 +4166,11 @@ msgstr "메뉴와 바탕 화면 바로 가기 제거"
 msgid "Remove the menu launcher"
 msgstr "메뉴 바로 가기 제거"
 
-#: src/ui/dialogs.rs:1112
+#: src/ui/dialogs.rs:1115
 msgid "Remove the skin"
 msgstr "스킨 제거"
 
-#: src/ui/dialogs.rs:196
+#: src/ui/dialogs.rs:198
 msgid "Remove version {slot}?"
 msgstr "버전 {slot}을(를) 제거할까요?"
 
@@ -3742,7 +4182,7 @@ msgstr "버전 {version} 제거"
 msgid "Remove version {version}…"
 msgstr "버전 {version} 제거…"
 
-#: src/ui/consoles.rs:190
+#: src/ui/consoles.rs:209
 msgid "Remove {title} from the library?"
 msgstr "라이브러리에서 {title}을(를) 제거할까요?"
 
@@ -3754,7 +4194,7 @@ msgstr "{title}을(를) 제거할까요?"
 msgid "Remove:"
 msgstr "제거:"
 
-#: src/ui/mod.rs:2005
+#: src/ui/mod.rs:2021
 msgid "Removed from Steam."
 msgstr "Steam에서 제거했습니다."
 
@@ -3762,7 +4202,7 @@ msgstr "Steam에서 제거했습니다."
 msgid "Removed the old wine-uwp copy: games run on the runner now"
 msgstr "이전 wine-uwp 사본을 제거했습니다. 이제 게임은 러너로 실행됩니다"
 
-#: src/ui/dialogs.rs:717
+#: src/ui/dialogs.rs:720
 msgid "Removes what wine-pogue set up for it: its links in the prefix, its registrations, launchers, settings, and the copies it unpacked from package files."
 msgstr "wine-pogue가 이 게임을 위해 설정한 것을 제거합니다: 프리픽스 안의 링크, 등록 정보, 바로 가기, 설정, 패키지 파일에서 풀어 놓은 사본."
 
@@ -3772,17 +4212,17 @@ msgstr "wine-pogue가 이 게임을 위해 설정한 것을 제거합니다: 프
 msgid "Remove…"
 msgstr "제거…"
 
-#: src/ui/mod.rs:2105
+#: src/ui/mod.rs:2121
 msgid "Removing its prefix"
 msgstr "프리픽스 제거 중"
 
 #: src/runtime.rs:577
 #: src/runtime.rs:659
-#: src/ui/mod.rs:615
+#: src/ui/mod.rs:621
 msgid "Removing the old wine-pogue"
 msgstr "이전 wine-pogue 제거 중"
 
-#: src/ui/mod.rs:611
+#: src/ui/mod.rs:617
 msgid "Removing the old wine-uwp copy"
 msgstr "이전 wine-uwp 사본 제거 중"
 
@@ -3795,7 +4235,7 @@ msgstr "{folder}의 이전 wine-uwp 사본 제거 중"
 msgid "Removing the unfinished copy"
 msgstr "완료되지 않은 사본 제거 중"
 
-#: src/ui/mod.rs:2157
+#: src/ui/mod.rs:2173
 msgid "Removing version {slot} of {title}"
 msgstr "{title}의 버전 {slot} 제거 중"
 
@@ -3803,21 +4243,21 @@ msgstr "{title}의 버전 {slot} 제거 중"
 msgid "Removing {name}"
 msgstr "{name} 제거 중"
 
-#: src/android.rs:785
+#: src/android.rs:786
 #: src/ui/android.rs:229
-#: src/ui/mod.rs:2133
+#: src/ui/mod.rs:2149
 msgid "Removing {title}"
 msgstr "{title} 제거 중"
 
-#: src/ui/mod.rs:2101
+#: src/ui/mod.rs:2117
 msgid "Removing {title} {version}"
 msgstr "{title} {version} 제거 중"
 
-#: src/ui/consoles.rs:219
+#: src/ui/consoles.rs:238
 msgid "Removing {title}: {e}"
 msgstr "{title} 제거 실패: {e}"
 
-#: src/ui/dialogs.rs:356
+#: src/ui/dialogs.rs:358
 msgid "Rename"
 msgstr "이름 바꾸기"
 
@@ -3838,7 +4278,7 @@ msgstr "교체(여기 있는 것은 먼저 백업됨)"
 msgid "Report no internet connection to the app"
 msgstr "앱에 인터넷 연결이 없다고 알리기"
 
-#: src/ui/consoles.rs:673
+#: src/ui/consoles.rs:717
 #: src/ui/windows.rs:949
 #: src/ui/windows.rs:1255
 #: src/ui/windows.rs:1381
@@ -3848,7 +4288,11 @@ msgstr "기본값으로 재설정"
 #: src/ps2.rs:21
 #: src/ps3.rs:29
 #: src/psx.rs:12
-#: src/ui/consoles.rs:250
+#: src/standard.rs:46
+#: src/standard.rs:77
+#: src/standard.rs:102
+#: src/standard.rs:138
+#: src/ui/consoles.rs:269
 msgid "Resolution"
 msgstr "해상도"
 
@@ -3856,7 +4300,7 @@ msgstr "해상도"
 msgid "Restarting Pogue"
 msgstr "Pogue 다시 시작 중"
 
-#: src/ui/mod.rs:3338
+#: src/ui/mod.rs:3391
 msgid "Restore the window"
 msgstr "창 복원"
 
@@ -3864,35 +4308,37 @@ msgstr "창 복원"
 msgid "Resume"
 msgstr "계속"
 
-#: src/knownapps_schema.rs:182
+#: src/knownapps_schema.rs:198
 msgid "Right"
 msgstr "오른쪽"
 
-#: src/knownapps_schema.rs:180
+#: src/knownapps_schema.rs:196
 msgid "Right Alt"
 msgstr "오른쪽 Alt"
 
-#: src/knownapps_schema.rs:180
+#: src/knownapps_schema.rs:196
 msgid "Right Ctrl"
 msgstr "오른쪽 Ctrl"
 
-#: src/knownapps_schema.rs:181
+#: src/knownapps_schema.rs:197
 msgid "Right Shift"
 msgstr "오른쪽 Shift"
 
-#: src/knownapps_schema.rs:197
+#: src/knownapps_schema.rs:213
 msgid "Right mouse button"
 msgstr "마우스 오른쪽 버튼"
 
-#: src/knownapps_schema.rs:168
+#: src/knownapps_schema.rs:184
+#: src/standard.rs:79
+#: src/standard.rs:221
 msgid "Right stick"
 msgstr "오른쪽 스틱"
 
-#: src/knownapps_schema.rs:165
+#: src/knownapps_schema.rs:181
 msgid "Right stick click (R3)"
 msgstr "오른쪽 스틱 누르기 (R3)"
 
-#: src/ui/consoles.rs:287
+#: src/ui/consoles.rs:306
 msgid "Roads, floors and walls stay sharp into the distance. In rare cases something looks wrong with it."
 msgstr "도로, 바닥, 벽이 먼 곳까지 선명하게 보입니다. 드물게 화면이 이상해 보일 수 있습니다."
 
@@ -3916,7 +4362,7 @@ msgstr "386 모드로 실행"
 msgid "Run it with"
 msgstr "실행 도구"
 
-#: src/ui/dialogs.rs:574
+#: src/ui/dialogs.rs:577
 msgid "Run its installer, then set up what it installs:"
 msgstr "설치 프로그램을 실행한 뒤 설치된 항목 설정:"
 
@@ -3932,7 +4378,7 @@ msgstr "오래 걸리는 백그라운드 작업 실행"
 msgid "Run tasks in the background"
 msgstr "백그라운드에서 작업 실행"
 
-#: src/ui/dialogs.rs:599
+#: src/ui/dialogs.rs:602
 #: src/ui/windows.rs:261
 msgid "Run the installer"
 msgstr "설치 프로그램 실행"
@@ -3961,15 +4407,19 @@ msgstr "S3 디스플레이 드라이버: 800×600, 256색(Internet Archive에서
 msgid "Safe"
 msgstr "안전"
 
-#: src/ui/dialogs.rs:366
+#: src/ui/dialogs.rs:368
 msgid "Save"
 msgstr "저장"
 
-#: src/ui/mod.rs:1603
+#: src/standard.rs:192
+msgid "Save by itself"
+msgstr "자동 저장"
+
+#: src/ui/mod.rs:1610
 msgid "Save the games as a .pogue bundle"
 msgstr "게임을 .pogue 번들로 저장"
 
-#: src/ui/mod.rs:1599
+#: src/ui/mod.rs:1606
 msgid "Save the package as"
 msgstr "패키지를 다른 이름으로 저장"
 
@@ -3977,7 +4427,7 @@ msgstr "패키지를 다른 이름으로 저장"
 msgid "Saved as you change them; used from the next start, by launchers too."
 msgstr "바꾸는 즉시 저장되며, 다음 시작부터(바로 가기로 시작해도) 적용됩니다."
 
-#: src/ui/mod.rs:1999
+#: src/ui/mod.rs:2015
 msgid "Saved {file}"
 msgstr "{file} 저장됨"
 
@@ -3986,9 +4436,13 @@ msgid "Saved {file} ({size}, {n} game)"
 msgid_plural "Saved {file} ({size}, {n} games)"
 msgstr[0] "{file} 저장됨({size}, 게임 {n}개)"
 
-#: src/ui/mod.rs:1224
+#: src/ui/mod.rs:1231
 msgid "Saved {file}."
 msgstr "{file}을(를) 저장했습니다."
+
+#: src/standard.rs:242
+msgid "Saves"
+msgstr "저장 데이터"
 
 #: src/ui/network.rs:271
 msgid "Saves already here"
@@ -4024,18 +4478,25 @@ msgid "ScanDisk doesn't run at start after a force quit, and Windows starts with
 msgstr "강제 종료 후에도 시작할 때 ScanDisk를 실행하지 않고, Windows가 로고 없이 키 입력을 기다리지 않고 시작합니다(MSDOS.SYS)"
 
 #: src/psx.rs:18
+#: src/standard.rs:107
+#: src/standard.rs:160
+#: src/standard.rs:186
 msgid "Scanlines"
 msgstr "주사선"
 
-#: src/knownapps_schema.rs:135
+#: src/knownapps_schema.rs:151
 msgid "Scanlines, shadow mask and glow, on a flat screen: wine-pogue's default"
 msgstr "평면 화면에 주사선, 섀도 마스크, 빛 번짐: wine-pogue 기본값"
+
+#: src/standard.rs:134
+msgid "Screens"
+msgstr "화면 배치"
 
 #: src/ui/tutorial.rs:171
 msgid "Screenshot"
 msgstr "스크린샷"
 
-#: src/knownapps_schema.rs:192
+#: src/knownapps_schema.rs:208
 msgid "Scroll Lock"
 msgstr "Scroll Lock"
 
@@ -4043,11 +4504,11 @@ msgstr "Scroll Lock"
 msgid "Search"
 msgstr "검색"
 
-#: src/ui/mod.rs:2434
+#: src/ui/mod.rs:2454
 msgid "Search  (type, or Ctrl+F)"
 msgstr "검색  (입력하거나 Ctrl+F)"
 
-#: src/playstation.rs:120
+#: src/playstation.rs:124
 msgid "Second memory card"
 msgstr "두 번째 메모리 카드"
 
@@ -4055,7 +4516,7 @@ msgstr "두 번째 메모리 카드"
 msgid "See all keyboard and mouse input"
 msgstr "모든 키보드·마우스 입력 보기"
 
-#: src/settings.rs:176
+#: src/settings.rs:184
 msgid "See content other players made"
 msgstr "다른 플레이어가 만든 콘텐츠 보기"
 
@@ -4067,7 +4528,7 @@ msgstr "앞에 있을 때 키보드 입력 보기"
 msgid "See other apps' processes and memory"
 msgstr "다른 앱의 프로세스와 메모리 보기"
 
-#: src/settings.rs:179
+#: src/settings.rs:187
 msgid "See other players' profiles"
 msgstr "다른 플레이어의 프로필 보기"
 
@@ -4087,7 +4548,11 @@ msgstr "설치된 게임 보기"
 msgid "See your name and account picture"
 msgstr "이름과 계정 사진 보기"
 
-#: src/ui/dialogs.rs:223
+#: src/ui/ready.rs:54
+msgid "Sega games"
+msgstr "세가 게임"
+
+#: src/ui/dialogs.rs:225
 #: src/ui/network.rs:433
 msgid "Send"
 msgstr "보내기"
@@ -4096,11 +4561,11 @@ msgstr "보내기"
 msgid "Send analytics"
 msgstr "분석 데이터 보내기"
 
-#: src/ui/dialogs.rs:1016
+#: src/ui/dialogs.rs:1019
 msgid "Send analytics each time Pogue opens"
 msgstr "Pogue를 열 때마다 분석 데이터 보내기"
 
-#: src/ui/dialogs.rs:1012
+#: src/ui/dialogs.rs:1015
 msgid "Send crash reports to the developer automatically"
 msgstr "충돌 보고서를 개발자에게 자동으로 보내기"
 
@@ -4117,7 +4582,7 @@ msgstr "문제 보고서 자동으로 보내기"
 msgid "Send saves to another Pogue…"
 msgstr "다른 Pogue로 저장 데이터 보내기…"
 
-#: src/ui/dialogs.rs:213
+#: src/ui/dialogs.rs:215
 msgid "Send the last log of {title}?"
 msgstr "{title}의 마지막 로그를 보낼까요?"
 
@@ -4150,7 +4615,7 @@ msgstr "{what}을(를) 다른 Pogue로 보내기"
 msgid "Sending"
 msgstr "보내는 중"
 
-#: src/settings.rs:178
+#: src/settings.rs:186
 msgid "Sending and accepting friend requests"
 msgstr "친구 요청 보내기 및 수락"
 
@@ -4167,11 +4632,11 @@ msgid "Sent {n} game to {name}"
 msgid_plural "Sent {n} games to {name}"
 msgstr[0] "{name}에 게임 {n}개를 보냈습니다"
 
-#: src/ui/dialogs.rs:677
+#: src/ui/dialogs.rs:680
 msgid "Set it up"
 msgstr "설정하기"
 
-#: src/ui/consoles.rs:178
+#: src/ui/consoles.rs:197
 msgid "Set it up and add"
 msgstr "설정하고 추가"
 
@@ -4183,11 +4648,11 @@ msgstr "설정하고 설치"
 msgid "Set up here ({kind})"
 msgstr "여기서 설정({kind})"
 
-#: src/ui/dialogs.rs:491
+#: src/ui/dialogs.rs:494
 msgid "Set up version {slot} again from this"
 msgstr "이것으로 버전 {slot}을(를) 다시 설정"
 
-#: src/ui/dialogs.rs:642
+#: src/ui/dialogs.rs:645
 msgid "Set up {title}"
 msgstr "{title} 설정"
 
@@ -4199,7 +4664,7 @@ msgstr "설정 중"
 msgid "Setting up Pogue's prefixes and downloading frameworks"
 msgstr "Pogue 프리픽스 설정 및 프레임워크 다운로드 중"
 
-#: src/ui/mod.rs:1440
+#: src/ui/mod.rs:1447
 msgid "Setting up the other versions of your games"
 msgstr "게임의 다른 버전 설정 중"
 
@@ -4216,13 +4681,13 @@ msgstr "{name}에서 보낸 것을 설정하는 중"
 msgid "Setting up {file}"
 msgstr "{file} 설정 중"
 
-#: src/ui/mod.rs:1912
+#: src/ui/mod.rs:1928
 #: src/uwp.rs:342
 msgid "Setting up {name}"
 msgstr "{name} 설정 중"
 
-#: src/ui/dialogs.rs:868
-#: src/ui/mod.rs:3377
+#: src/ui/dialogs.rs:871
+#: src/ui/mod.rs:3430
 msgid "Settings"
 msgstr "설정"
 
@@ -4230,11 +4695,11 @@ msgstr "설정"
 msgid "Settings can show hidden games again"
 msgstr "숨긴 게임은 설정에서 다시 표시할 수 있습니다"
 
-#: src/ui/consoles.rs:470
+#: src/ui/consoles.rs:513
 msgid "Settings made for each game are used by themselves. The last ones came: {when}"
 msgstr "게임별로 맞춘 설정이 자동으로 쓰입니다. 마지막으로 받은 때: {when}"
 
-#: src/ui/consoles.rs:278
+#: src/ui/consoles.rs:297
 msgid "Settings made for this game"
 msgstr "이 게임에 맞춘 설정"
 
@@ -4259,7 +4724,7 @@ msgstr "설치 프로그램이 디스크를 한 장씩 요청하지만 모두 �
 msgid "Setup runs by itself, without questions, then Windows starts as it will each time."
 msgstr "설치는 질문 없이 저절로 진행되고, 그다음 Windows는 매번 그렇게 시작합니다."
 
-#: src/ui/consoles.rs:615
+#: src/ui/consoles.rs:659
 msgid "Several players at this computer"
 msgstr "이 컴퓨터에서 여러 명이 플레이"
 
@@ -4272,15 +4737,15 @@ msgstr "여러 명이 플레이…"
 msgid "Share a folder with its publisher's other apps"
 msgstr "같은 게시자의 다른 앱과 폴더 공유"
 
-#: src/settings.rs:180
+#: src/settings.rs:188
 msgid "Share and broadcast"
 msgstr "공유 및 방송"
 
-#: src/playstation.rs:119
+#: src/playstation.rs:123
 msgid "Shared"
 msgstr "공유"
 
-#: src/settings.rs:180
+#: src/settings.rs:188
 msgid "Sharing clips and screenshots, social networks and broadcasting"
 msgstr "클립과 스크린샷 공유, 소셜 네트워크, 방송"
 
@@ -4288,42 +4753,52 @@ msgstr "클립과 스크린샷 공유, 소셜 네트워크, 방송"
 #: src/ps2.rs:35
 #: src/ps3.rs:38
 #: src/psx.rs:18
+#: src/standard.rs:33
+#: src/standard.rs:82
+#: src/standard.rs:105
+#: src/standard.rs:107
+#: src/standard.rs:160
+#: src/standard.rs:186
 msgid "Sharp"
 msgstr "선명하게"
 
-#: src/knownapps_schema.rs:141
+#: src/knownapps_schema.rs:157
 msgid "Sharp CRT scanlines"
 msgstr "선명한 CRT 주사선"
 
-#: src/knownapps_schema.rs:136
+#: src/knownapps_schema.rs:152
 msgid "Sharp pixels"
 msgstr "선명한 픽셀"
 
-#: src/knownapps_schema.rs:144
+#: src/knownapps_schema.rs:160
 msgid "Sharp pixels in whole-number sizes only, with borders"
 msgstr "정수 배율만 쓰는 선명한 픽셀(테두리 있음)"
 
-#: src/knownapps_schema.rs:146
+#: src/knownapps_schema.rs:162
 msgid "Sharp pixels, their edges smoothed when the size isn't a whole number"
 msgstr "선명한 픽셀, 정수 배율이 아니면 가장자리를 부드럽게"
 
-#: src/knownapps_schema.rs:145
+#: src/knownapps_schema.rs:161
 msgid "Sharp whole-number pixels with dark lines between rows"
 msgstr "줄 사이에 어두운 선이 있는 정수 배율 선명한 픽셀"
 
-#: src/knownapps_schema.rs:146
+#: src/knownapps_schema.rs:162
 msgid "Sharp, smoothed edges"
 msgstr "선명하고 가장자리는 부드럽게"
 
-#: src/ui/consoles.rs:287
+#: src/ui/consoles.rs:306
 msgid "Sharper textures"
 msgstr "더 선명한 텍스처"
 
-#: src/knownapps_schema.rs:179
+#: src/knownapps_schema.rs:195
 msgid "Shift"
 msgstr "Shift"
 
-#: src/ui/dialogs.rs:941
+#: src/consoles/system.rs:73
+msgid "Shockwave game"
+msgstr "Shockwave 게임"
+
+#: src/ui/dialogs.rs:944
 msgid "Shoulder buttons or Ctrl+Tab: another section"
 msgstr "범퍼 또는 Ctrl+Tab: 다른 섹션"
 
@@ -4351,7 +4826,7 @@ msgstr "디스플레이 주사율에 맞춰 프레임을 표시해 화면 찢어
 msgid "Show games from"
 msgstr "게임 표시 출처"
 
-#: src/ui/dialogs.rs:998
+#: src/ui/dialogs.rs:1001
 msgid "Show hidden apps in the library"
 msgstr "라이브러리에 숨긴 앱 표시"
 
@@ -4375,12 +4850,12 @@ msgstr "조작할 수 있는 알림 표시"
 msgid "Show on the lock screen"
 msgstr "잠금 화면에 표시"
 
-#: src/ui/ready.rs:310
+#: src/ui/ready.rs:333
 msgid "Show the downloads"
 msgstr "다운로드 보기"
 
-#: src/playstation.rs:115
-#: src/ui/consoles.rs:295
+#: src/playstation.rs:119
+#: src/ui/consoles.rs:314
 msgid "Show the frame rate"
 msgstr "프레임 속도 표시"
 
@@ -4389,29 +4864,29 @@ msgstr "프레임 속도 표시"
 msgid "Show the frame rate (DXVK)"
 msgstr "프레임 속도 표시(DXVK)"
 
-#: src/ui/dialogs.rs:982
+#: src/ui/dialogs.rs:985
 msgid "Show the selected game's artwork behind the library"
 msgstr "라이브러리 뒤에 선택한 게임의 아트워크 표시"
 
-#: src/ui/mod.rs:3387
+#: src/ui/mod.rs:3440
 msgid "Show the sidebar (Ctrl+B)"
 msgstr "사이드바 표시 (Ctrl+B)"
 
-#: src/ui/dialogs.rs:1231
+#: src/ui/dialogs.rs:1234
 msgid "Show the tutorial again"
 msgstr "튜토리얼 다시 보기"
 
-#: src/ui/dialogs.rs:1021
+#: src/ui/dialogs.rs:1024
 #: src/ui/welcome.rs:123
 msgid "Show what's sent"
 msgstr "보내는 내용 보기"
 
-#: src/ui/mod.rs:3277
+#: src/ui/mod.rs:3330
 msgid "Show: {name}"
 msgstr "표시: {name}"
 
 #: src/apps.rs:246
-#: src/knownapps_schema.rs:110
+#: src/knownapps_schema.rs:126
 msgid "Shown"
 msgstr "표시"
 
@@ -4432,6 +4907,10 @@ msgstr "먼저 시스템을 종료하세요."
 msgid "Shutting down…"
 msgstr "시스템 종료 중…"
 
+#: src/standard.rs:135
+msgid "Side by side"
+msgstr "좌우로"
+
 #: src/manifest.rs:232
 msgid "Sign in to Microsoft accounts"
 msgstr "Microsoft 계정에 로그인"
@@ -4444,6 +4923,11 @@ msgstr "Xbox Live 계정에 로그인"
 msgid "Sign in to work networks with your Windows account"
 msgstr "Windows 계정으로 회사 네트워크에 로그인"
 
+#: src/standard.rs:161
+#: src/standard.rs:216
+msgid "Size"
+msgstr "크기"
+
 #: src/ui/network.rs:241
 #: src/ui/tutorial.rs:241
 msgid "Skip"
@@ -4453,15 +4937,20 @@ msgstr "건너뛰기"
 msgid "Skip the console's start"
 msgstr "콘솔 시작 화면 건너뛰기"
 
-#: src/ui/dialogs.rs:416
+#: src/ui/dialogs.rs:418
 msgid "Skip this version"
 msgstr "이 버전 건너뛰기"
 
-#: src/ui/dialogs.rs:1124
+#: src/ui/dialogs.rs:1127
 msgid "Slim"
 msgstr "슬림"
 
-#: src/ui/mod.rs:3307
+#: src/standard.rs:196
+#: src/standard.rs:223
+msgid "Slow"
+msgstr "느림"
+
+#: src/ui/mod.rs:3360
 msgid "Smaller cards (Ctrl and −, Ctrl and the mouse wheel, or a controller's left shoulder button)"
 msgstr "카드 작게 (Ctrl과 −, Ctrl과 마우스 휠, 또는 컨트롤러 왼쪽 범퍼)"
 
@@ -4469,10 +4958,18 @@ msgstr "카드 작게 (Ctrl과 −, Ctrl과 마우스 휠, 또는 컨트롤러 �
 #: src/ps2.rs:35
 #: src/ps3.rs:38
 #: src/psx.rs:18
+#: src/standard.rs:33
+#: src/standard.rs:82
+#: src/standard.rs:105
+#: src/standard.rs:107
+#: src/standard.rs:160
+#: src/standard.rs:186
 msgid "Smooth"
 msgstr "부드럽게"
 
 #: src/ps3.rs:37
+#: src/standard.rs:54
+#: src/standard.rs:194
 msgid "Smooth edges"
 msgstr "가장자리 부드럽게"
 
@@ -4484,11 +4981,11 @@ msgstr "콘솔의 점으로 표현된 색 대신 부드러운 색 변화를 표�
 msgid "Smooth textures"
 msgstr "부드러운 텍스처"
 
-#: src/knownapps_schema.rs:148
+#: src/knownapps_schema.rs:164
 msgid "Smoothed (AdvMAME2x)"
 msgstr "부드럽게(AdvMAME2x)"
 
-#: src/knownapps_schema.rs:147
+#: src/knownapps_schema.rs:163
 msgid "Smoothed (xBR)"
 msgstr "부드럽게(xBR)"
 
@@ -4496,19 +4993,24 @@ msgstr "부드럽게(xBR)"
 msgid "Soft"
 msgstr "약간 부드럽게"
 
+#: src/standard.rs:54
+#: src/standard.rs:194
+msgid "Softens the edges of 3D"
+msgstr "3D의 가장자리를 부드럽게 합니다"
+
 #: src/psx.rs:16
 msgid "Softer"
 msgstr "더 부드럽게"
 
-#: src/ui/dialogs.rs:989
+#: src/ui/dialogs.rs:992
 msgid "Some apps give their tiles a web address to update from, every half hour or more. While Pogue is open it fetches them (once when it starts, then at the interval the app asked for), and the pictures tiles show from the web. Off: tiles show only what the apps sent themselves."
 msgstr "일부 앱은 타일을 30분 이상 간격으로 업데이트할 웹 주소를 지정합니다. Pogue가 열려 있는 동안 이를 가져오며(시작할 때 한 번, 이후 앱이 요청한 간격으로), 타일에 웹의 그림이 표시됩니다. 끄면 타일에는 앱이 직접 보낸 내용만 표시됩니다."
 
-#: src/ui/ready.rs:330
+#: src/ui/ready.rs:353
 msgid "Some downloads didn't finish"
 msgstr "일부 다운로드가 끝나지 않았습니다"
 
-#: src/consoles.rs:779
+#: src/consoles.rs:874
 msgid "Some games were added, but not all: {why}"
 msgstr "일부 게임은 추가했지만 모두 추가하지는 못했습니다: {why}"
 
@@ -4540,11 +5042,15 @@ msgstr "Sound Blaster Pro 2"
 msgid "Sound card:"
 msgstr "사운드 카드:"
 
-#: src/knownapps_schema.rs:178
+#: src/knownapps_schema.rs:194
 msgid "Space"
 msgstr "Space"
 
-#: src/ui/consoles.rs:616
+#: src/standard.rs:188
+msgid "Speech"
+msgstr "대사"
+
+#: src/ui/consoles.rs:660
 msgid "Spread the players over all screens"
 msgstr "플레이어를 모든 화면에 나누기"
 
@@ -4556,7 +5062,7 @@ msgstr "표준 VGA"
 msgid "Start"
 msgstr "시작하기"
 
-#: src/knownapps_schema.rs:158
+#: src/knownapps_schema.rs:174
 msgid "Start (options)"
 msgstr "Start (옵션)"
 
@@ -4568,12 +5074,12 @@ msgstr "옆에서 일반 데스크톱 프로그램 시작"
 msgid "Start another program in the game's package instead of the one its manifest names: a launcher, a tool or a second game beside it"
 msgstr "매니페스트에 지정된 프로그램 대신 게임 패키지의 다른 프로그램 시작: 런처, 도구, 함께 든 두 번째 게임"
 
-#: src/ui/dialogs.rs:1006
+#: src/ui/dialogs.rs:1009
 msgid "Start games fullscreen while Pogue is fullscreen"
 msgstr "Pogue가 전체 화면일 때 게임을 전체 화면으로 시작"
 
 #: src/ui/android.rs:240
-#: src/ui/consoles.rs:245
+#: src/ui/consoles.rs:264
 #: src/ui/game_menu.rs:14
 #: src/ui/windows.rs:906
 #: src/ui/windows.rs:1245
@@ -4585,7 +5091,7 @@ msgstr "창 모드로 시작"
 msgid "Start in a window instead of full screen (Alt+Enter switches while it runs)"
 msgstr "전체 화면 대신 창 모드로 시작(실행 중 Alt+Enter로 전환)"
 
-#: src/ui/consoles.rs:246
+#: src/ui/consoles.rs:265
 msgid "Start in a window instead of full screen. F11 switches while playing."
 msgstr "전체 화면 대신 창 모드로 시작합니다. 플레이 중 F11로 전환합니다."
 
@@ -4593,11 +5099,15 @@ msgstr "전체 화면 대신 창 모드로 시작합니다. 플레이 중 F11로
 msgid "Start in a window instead of full screen. In full screen, move the mouse to the top of the screen for the game's title bar."
 msgstr "전체 화면 대신 창으로 시작합니다. 전체 화면에서는 마우스를 화면 맨 위로 옮기면 게임의 제목 표시줄이 나타납니다."
 
+#: src/ui/consoles.rs:408
+msgid "Start it"
+msgstr "시작"
+
 #: src/ui/windows.rs:1246
 msgid "Start the game in a window instead of full screen (Alt+Enter switches while playing)"
 msgstr "게임을 전체 화면 대신 창 모드로 시작(플레이 중 Alt+Enter로 전환)"
 
-#: src/instances.rs:590
+#: src/instances.rs:595
 msgid "Start this game with Play once first, until its picture is there: it is made ready for this computer, which would take several times as long for several players."
 msgstr "먼저 이 게임을 “플레이”로 한 번 시작해 화면이 나올 때까지 기다리세요. 이 컴퓨터에 맞게 게임을 준비하는데, 여러 명으로 시작하면 몇 배나 오래 걸립니다."
 
@@ -4613,6 +5123,10 @@ msgstr "시작 중"
 #: src/ui/sidebar.rs:170
 msgid "Starting…"
 msgstr "시작 중…"
+
+#: src/standard.rs:193
+msgid "Starts from what was saved by itself last"
+msgstr "마지막 자동 저장 지점에서 시작합니다"
 
 #: src/psx.rs:14
 msgid "Steady 3D"
@@ -4655,11 +5169,12 @@ msgid "Stretch the picture"
 msgstr "화면 늘이기"
 
 #: src/ps2.rs:25
+#: src/standard.rs:217
 msgid "Stretched"
 msgstr "늘이기"
 
 #: src/run_mode.rs:231
-#: src/ui/mod.rs:1399
+#: src/ui/mod.rs:1406
 msgid "Submit Crash Report"
 msgstr "충돌 보고서 제출"
 
@@ -4667,15 +5182,23 @@ msgstr "충돌 보고서 제출"
 msgid "Submit the last log to the developer…"
 msgstr "마지막 로그를 개발자에게 제출…"
 
+#: src/consoles/system.rs:59
+msgid "Super NES game"
+msgstr "슈퍼 패미컴 게임"
+
 #: src/ps3.rs:39
 msgid "Surround"
 msgstr "서라운드"
+
+#: src/standard.rs:57
+msgid "Surround sound"
+msgstr "서라운드 사운드"
 
 #: src/ui/game_menu.rs:133
 msgid "Switch to version {version}"
 msgstr "버전 {version}(으)로 전환"
 
-#: src/ui/mod.rs:1922
+#: src/ui/mod.rs:1938
 msgid "Switching {title} to {slot}"
 msgstr "{title}을(를) {slot}(으)로 전환하는 중"
 
@@ -4684,7 +5207,7 @@ msgstr "{title}을(를) {slot}(으)로 전환하는 중"
 msgid "Sync to the display"
 msgstr "디스플레이와 동기화"
 
-#: src/knownapps_schema.rs:178
+#: src/knownapps_schema.rs:194
 msgid "Tab"
 msgstr "Tab"
 
@@ -4720,36 +5243,42 @@ msgstr "주변 기기와 통신(NFC, Wi-Fi Direct)"
 msgid "Talk to other apps over this PC's own network (loopback)"
 msgstr "이 PC 내부 네트워크(루프백)로 다른 앱과 통신"
 
-#: src/knownapps_schema.rs:143
+#: src/knownapps_schema.rs:159
 msgid "Television"
 msgstr "텔레비전"
 
-#: src/ui/consoles.rs:289
+#: src/ui/consoles.rs:308
 msgid "Tells the game that the television is wide. Games that know what to do with that fill the screen, and others stay as they are or look stretched."
 msgstr "TV가 와이드스크린이라고 게임에 알립니다. 이를 지원하는 게임은 화면을 가득 채우고, 나머지는 그대로이거나 늘어나 보입니다."
 
-#: src/ui/dialogs.rs:1172
+#: src/ui/dialogs.rs:1175
 msgid "Test versions, published before a release: newer, but they may have problems. Off again, you stay on the version you have until a release is newer."
 msgstr "정식 릴리스 전에 공개되는 테스트 버전입니다. 더 새롭지만 문제가 있을 수 있습니다. 다시 끄면 더 새로운 정식 릴리스가 나올 때까지 지금 버전을 유지합니다."
 
-#: src/ui/consoles.rs:278
+#: src/ui/consoles.rs:297
 msgid "Testers found that this game needs them. They count unless you choose something else above."
 msgstr "테스터들이 이 게임에 필요하다고 확인한 설정입니다. 위에서 다른 값을 선택하지 않으면 적용됩니다."
 
-#: src/settings.rs:174
+#: src/standard.rs:189
+msgid "Text"
+msgstr "자막"
+
+#: src/settings.rs:182
 msgid "Text and voice chat, in games and outside them"
 msgstr "게임 안팎의 텍스트 및 음성 채팅"
 
 #: src/ps2.rs:26
+#: src/standard.rs:81
+#: src/standard.rs:104
 msgid "Textures"
 msgstr "텍스처"
 
 #: src/run_mode.rs:230
-#: src/ui/mod.rs:2860
+#: src/ui/mod.rs:2880
 msgid "Thanks: the crash report has been sent."
 msgstr "감사합니다. 충돌 보고서를 보냈습니다."
 
-#: src/ui/dialogs.rs:226
+#: src/ui/dialogs.rs:228
 msgid "Thanks: the log has been sent."
 msgstr "감사합니다. 로그를 보냈습니다."
 
@@ -4757,6 +5286,10 @@ msgstr "감사합니다. 로그를 보냈습니다."
 msgid "That code was wrong: {n} try left."
 msgid_plural "That code was wrong: {n} tries left."
 msgstr[0] "코드가 틀렸습니다: {n}번 남았습니다."
+
+#: src/standard.rs:80
+msgid "The D-pad"
+msgstr "방향 패드"
 
 #: src/ui/sidebar.rs:646
 msgid "The Microsoft Store lists no add-ons for this game."
@@ -4774,13 +5307,13 @@ msgstr "PC의 그래픽 카드입니다. Windows에는 해당 드라이버가 �
 msgid "The PC's sound card. Windows 95, 98 and ME find the plug and play Sound Blaster 16 Vibra and have its driver; Windows 3.x needs Creative's driver installed for a Sound Blaster 16."
 msgstr "PC의 사운드 카드입니다. Windows 95, 98, ME는 플러그 앤 플레이 Sound Blaster 16 Vibra를 인식하고 드라이버도 갖추고 있습니다. Windows 3.x에서 Sound Blaster 16을 쓰려면 Creative 드라이버를 설치해야 합니다."
 
-#: src/ui/consoles.rs:396
-#: src/ui/consoles.rs:447
+#: src/ui/consoles.rs:439
+#: src/ui/consoles.rs:490
 msgid "The PlayStation 2 BIOS"
 msgstr "PlayStation 2 BIOS"
 
 #: src/ps2.rs:116
-#: src/ui/consoles.rs:400
+#: src/ui/consoles.rs:443
 msgid "The PlayStation 2 BIOS is in place ({names})"
 msgstr "PlayStation 2 BIOS가 준비되어 있습니다({names})"
 
@@ -4792,11 +5325,11 @@ msgstr "게임에 알려 주는 Windows 버전입니다. 자동은 Windows 10입
 msgid "The app is told it's offline, but can still connect"
 msgstr "앱에 오프라인이라고 알리지만 연결은 가능합니다"
 
-#: src/ui/dialogs.rs:250
+#: src/ui/dialogs.rs:252
 msgid "The app's data folder (LocalState and the rest). Without it the copy starts as if new."
 msgstr "앱의 데이터 폴더(LocalState 등). 포함하지 않으면 사본은 처음 설치한 것처럼 시작합니다."
 
-#: src/ui/dialogs.rs:1000
+#: src/ui/dialogs.rs:1003
 msgid "The choice the install dialog starts with"
 msgstr "설치 대화 상자의 기본 선택"
 
@@ -4805,19 +5338,31 @@ msgid "The code typed there was wrong: {n} try left."
 msgid_plural "The code typed there was wrong: {n} tries left."
 msgstr[0] "그쪽에서 입력한 코드가 틀렸습니다: {n}번 남았습니다."
 
+#: src/standard.rs:111
+msgid "The console has a keyboard and a mouse too, and yours are those. Automatic: in games that are played with them."
+msgstr "사용 중인 키보드와 마우스를 콘솔용 키보드와 마우스로 씁니다. '자동'은 키보드나 마우스로 하는 게임에서만 사용합니다."
+
+#: src/standard.rs:79
+msgid "The console has only one stick. The right one can press buttons, to turn the camera for example."
+msgstr "콘솔에는 스틱이 하나뿐입니다. 오른쪽 스틱에 버튼을 지정해 카메라를 돌리는 등의 용도로 쓸 수 있습니다."
+
+#: src/standard.rs:52
+msgid "The console says that the television is wide, and games that know it fill the picture."
+msgstr "콘솔이 TV가 와이드스크린이라고 게임에 알립니다. 이를 지원하는 게임은 화면을 가득 채웁니다."
+
 #: src/ps3.rs:42
 msgid "The controller's, if it has any"
 msgstr "컨트롤러에 있으면 사용합니다"
 
-#: src/ui/dialogs.rs:558
+#: src/ui/dialogs.rs:561
 msgid "The disc holds a UWP package:"
 msgstr "디스크에 UWP 패키지가 있습니다:"
 
-#: src/ui/mod.rs:1807
+#: src/ui/mod.rs:1823
 msgid "The disc is open"
 msgstr "디스크가 열려 있습니다"
 
-#: src/ui/consoles.rs:440
+#: src/ui/consoles.rs:483
 msgid "The fast one"
 msgstr "빠른 쪽"
 
@@ -4825,7 +5370,7 @@ msgstr "빠른 쪽"
 msgid "The faster ones help some games on a slow processor, and break others."
 msgstr "빠른 설정은 느린 프로세서에서 일부 게임에 도움이 되지만, 다른 게임은 제대로 실행되지 않게 합니다."
 
-#: src/knownapps_schema.rs:126
+#: src/knownapps_schema.rs:142
 msgid "The first IBM PC and XT: for games from before 1986"
 msgstr "최초의 IBM PC와 XT: 1986년 이전 게임용"
 
@@ -4841,11 +5386,11 @@ msgstr "처음에는 사용자 이름으로 Administrator를 입력하세요."
 msgid "The first time, type Administrator as the user name; Windows then says it found your display: choose OK, then Cancel."
 msgstr "처음에는 사용자 이름으로 Administrator를 입력하세요. 그러면 Windows가 디스플레이를 찾았다고 알립니다. OK를 선택한 뒤 Cancel을 선택하세요."
 
-#: src/knownapps_schema.rs:138
+#: src/knownapps_schema.rs:154
 msgid "The flat look's original, with a curved screen"
 msgstr "평면 스타일의 원조, 곡면 화면"
 
-#: src/ui/dialogs.rs:479
+#: src/ui/dialogs.rs:482
 msgid "The folder is used where it is, only linked into the prefix, never changed: keep it there."
 msgstr "폴더는 그 자리에서 쓰이며 프리픽스에 연결만 되고 바뀌지 않습니다. 그 자리에 두세요."
 
@@ -4853,15 +5398,19 @@ msgstr "폴더는 그 자리에서 쓰이며 프리픽스에 연결만 되고 �
 msgid "The folder it's in isn't there at the moment. Connect its disk or network share to play it."
 msgstr "게임이 있는 폴더를 지금 찾을 수 없습니다. 플레이하려면 해당 디스크나 네트워크 공유를 연결하세요."
 
+#: src/standard.rs:80
+msgid "The four buttons"
+msgstr "버튼 네 개"
+
 #: src/ui/android.rs:205
 msgid "The game and its saves are deleted from this computer. This can't be undone."
 msgstr "게임과 저장 데이터가 이 컴퓨터에서 삭제됩니다. 되돌릴 수 없습니다."
 
-#: src/ui/consoles.rs:195
+#: src/ui/consoles.rs:214
 msgid "The game makes it again when it's next started, and its updates and extra content have to be installed again. A few games keep their progress there."
 msgstr "게임을 다음에 시작할 때 다시 만들어지지만, 업데이트와 추가 콘텐츠는 다시 설치해야 합니다. 일부 게임은 진행 상황을 여기에 보관합니다."
 
-#: src/consoles.rs:436
+#: src/consoles.rs:477
 #: src/ps3.rs:325
 msgid "The game patches can't be downloaded at the moment"
 msgstr "지금은 게임 패치를 다운로드할 수 없습니다"
@@ -4886,11 +5435,11 @@ msgstr "게임 CD의 .cue(.bin이나 .wav 트랙 포함) 또는 .iso 이미지. 
 msgid "The game's files are still encrypted: Windows keeps GDK games encrypted on the drive and decrypts them only for the game itself, so a copy made with Explorer or from outside Windows (a live Linux system, or the drive opened in Linux) can't run. Copy it on Windows with Bedrock Downloader's gdk-export.ps1, which copies it from inside the game's package: https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1"
 msgstr "게임 파일이 아직 암호화되어 있습니다. Windows는 GDK 게임을 드라이브에 암호화해 두고 게임에만 복호화해 주므로, 탐색기로 복사하거나 Windows 밖(라이브 Linux, Linux에서 연 드라이브)에서 복사한 사본은 실행되지 않습니다. Windows에서 게임 패키지 안에서 복사해 주는 Bedrock Downloader의 gdk-export.ps1로 복사하세요: https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1"
 
-#: src/ui/consoles.rs:175
+#: src/ui/consoles.rs:194
 msgid "The game's files stay where they are: keep them there to play it."
 msgstr "게임 파일은 지금 위치에 그대로 있습니다. 플레이하려면 그 자리에 두세요."
 
-#: src/ui/consoles.rs:191
+#: src/ui/consoles.rs:210
 msgid "The game's own files stay where they are, so you can add it again."
 msgstr "게임 자체의 파일은 그대로 남으므로 다시 추가할 수 있습니다."
 
@@ -4923,7 +5472,7 @@ msgstr "설치 프로그램이 끝났지만 새 바로 가기나 프로그램 �
 msgid "The installer finished, but no program was found: choose it"
 msgstr "설치 프로그램이 끝났지만 프로그램을 찾지 못했습니다: 직접 선택하세요"
 
-#: src/ui/dialogs.rs:645
+#: src/ui/dialogs.rs:648
 msgid "The installer finished, but nothing it installed was found in its prefix: no UWP package (a folder with AppxManifest.xml), no new shortcut. Choose its folder."
 msgstr "설치 프로그램이 끝났지만 설치된 항목을 프리픽스에서 찾지 못했습니다: UWP 패키지(AppxManifest.xml이 있는 폴더)도, 새 바로 가기도 없습니다. 폴더를 선택하세요."
 
@@ -4940,7 +5489,7 @@ msgid "The installer finished: {n} package found"
 msgid_plural "The installer finished: {n} packages found"
 msgstr[0] "설치 프로그램이 끝났습니다: 패키지 {n}개를 찾았습니다"
 
-#: src/ui/dialogs.rs:595
+#: src/ui/dialogs.rs:598
 msgid "The installer opens in its own window. Install to its suggested folder; the game is found afterwards."
 msgstr "설치 프로그램이 별도 창에서 열립니다. 제안하는 폴더에 설치하세요. 설치 후 게임을 찾아냅니다."
 
@@ -4948,7 +5497,7 @@ msgstr "설치 프로그램이 별도 창에서 열립니다. 제안하는 폴�
 msgid "The installer opens in its own window: install to the folder it suggests. What it installed is found afterwards."
 msgstr "설치 프로그램이 별도 창에서 열립니다: 제안하는 폴더에 설치하세요. 설치된 항목은 나중에 찾아냅니다."
 
-#: src/ui/dialogs.rs:706
+#: src/ui/dialogs.rs:709
 msgid "The installer's prefix is still in {folder}; delete it if you don't need it."
 msgstr "설치 프로그램의 프리픽스가 아직 {folder}에 있습니다. 필요 없으면 삭제하세요."
 
@@ -4957,17 +5506,21 @@ msgstr "설치 프로그램의 프리픽스가 아직 {folder}에 있습니다. 
 msgid "The key on its CD's case or certificate. Left empty, Setup asks for it. It's kept only until Windows is installed."
 msgstr "CD 케이스나 정품 인증서에 적힌 키입니다. 비워 두면 설치 프로그램이 물어봅니다. Windows 설치가 끝날 때까지만 보관합니다."
 
-#: src/main.rs:654
+#: src/main.rs:655
 msgid "The link names a game Pogue doesn't have (any more). Open Pogue to see your games."
 msgstr "이 링크가 가리키는 게임이 Pogue에 없습니다(더 이상). Pogue를 열어 게임을 확인하세요."
 
-#: src/ui/consoles.rs:628
+#: src/ui/consoles.rs:672
 msgid "The list isn't used until this is right."
 msgstr "바르게 고칠 때까지 이 목록은 사용되지 않습니다."
 
 #: src/ui/history.rs:47
 msgid "The memory card all games share"
 msgstr "모든 게임이 공유하는 메모리 카드"
+
+#: src/standard.rs:110
+msgid "The memory unit's screen"
+msgstr "비주얼 메모리 화면"
 
 #: src/ui/activity.rs:67
 msgid "The new version starts as soon as the other updates finish."
@@ -4977,7 +5530,11 @@ msgstr "다른 업데이트가 끝나는 대로 새 버전이 시작됩니다."
 msgid "The next start may take a few minutes again: what the game runs with has changed."
 msgstr "게임 실행 환경이 바뀌어 다음에 시작할 때 다시 몇 분이 걸릴 수 있습니다."
 
-#: src/ui/consoles.rs:441
+#: src/standard.rs:136
+msgid "The one that is large, on the left, or on the main monitor"
+msgstr "크게 표시되거나, 왼쪽에 오거나, 주 모니터에 표시되는 화면입니다"
+
+#: src/ui/consoles.rs:484
 msgid "The one that saves power"
 msgstr "절전형"
 
@@ -5010,9 +5567,13 @@ msgstr "설정에 쓴 패키지 폴더({folder})가 없어졌습니다. 지금 �
 msgid "The package folder it was set up from is gone. Set it up again from where it is now, or remove it."
 msgstr "설정에 쓴 패키지 폴더가 없어졌습니다. 지금 있는 위치에서 다시 설정하거나 제거하세요."
 
-#: src/ui/dialogs.rs:477
+#: src/ui/dialogs.rs:480
 msgid "The package is unpacked once into wine-pogue's packages folder; the file itself isn't changed."
 msgstr "패키지는 wine-pogue의 패키지 폴더에 한 번 풀리며, 파일 자체는 바뀌지 않습니다."
+
+#: src/standard.rs:84
+msgid "The picture fills the screen, whatever its shape."
+msgstr "화면 비율과 관계없이 화면 전체를 채웁니다."
 
 #: src/ui/game_menu.rs:219
 #: src/ui/sidebar.rs:390
@@ -5035,12 +5596,12 @@ msgstr "검색하지 못했습니다: {e}"
 msgid "The settings made for each game can't be downloaded at the moment"
 msgstr "지금은 게임별 설정을 다운로드할 수 없습니다"
 
-#: src/ui/dialogs.rs:957
 #: src/ui/dialogs.rs:960
+#: src/ui/dialogs.rs:963
 msgid "The system's ({language})"
 msgstr "시스템 설정({language})"
 
-#: src/ui/mod.rs:2667
+#: src/ui/mod.rs:2687
 msgid "The wine-pogue folder {folder} can't be used. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
 msgstr "wine-pogue 폴더 {folder}을(를) 쓸 수 없습니다. Pogue가 다운로드하는 wine-pogue로 돌아가려면 설정의 업데이트를 여세요."
 
@@ -5053,24 +5614,24 @@ msgstr "{console} 시스템 소프트웨어가 설치되었습니다({version})"
 msgid "There are none yet. When a game has changed its saves, a copy of them is made after it has closed."
 msgstr "아직 없습니다. 게임에서 저장 데이터가 바뀌면 게임을 닫은 뒤 백업이 만들어집니다."
 
-#: src/ui/consoles.rs:305
+#: src/ui/consoles.rs:324
 msgid "There are patches for version {versions} of this game."
 msgid_plural "There are patches for versions {versions} of this game."
 msgstr[0] "이 게임의 {versions} 버전용 패치가 있습니다."
 
-#: src/ui/consoles.rs:573
+#: src/ui/consoles.rs:617
 msgid "There aren't enough controllers: plug in another one, or choose fewer players."
 msgstr "컨트롤러가 부족합니다. 하나 더 연결하거나 플레이어 수를 줄이세요."
 
-#: src/ui/consoles.rs:573
+#: src/ui/consoles.rs:617
 msgid "There aren't enough controllers: plug one in."
 msgstr "컨트롤러가 부족합니다. 하나를 연결하세요."
 
-#: src/ui/consoles.rs:420
+#: src/ui/consoles.rs:463
 msgid "There is none in your Downloads folder."
 msgstr "다운로드 폴더에 없습니다."
 
-#: src/ui/consoles.rs:459
+#: src/ui/consoles.rs:502
 msgid "There is none yet, and PlayStation 2 games need one."
 msgstr "아직 없습니다. PlayStation 2 게임에는 하나가 필요합니다."
 
@@ -5078,15 +5639,15 @@ msgstr "아직 없습니다. PlayStation 2 게임에는 하나가 필요합니�
 msgid "There isn't room: {size} to receive, {free} free."
 msgstr "공간이 부족합니다: 받을 크기 {size}, 남은 공간 {free}."
 
-#: src/ui/mod.rs:1689
+#: src/ui/mod.rs:1696
 msgid "There's no AppxManifest.xml in {folder}."
 msgstr "{folder}에 AppxManifest.xml이 없습니다."
 
-#: src/ui/mod.rs:1865
+#: src/ui/mod.rs:1881
 msgid "There's no UWP package or Windows program in {name} that isn't set up already."
 msgstr "{name}에 아직 설정되지 않은 UWP 패키지나 Windows 프로그램이 없습니다."
 
-#: src/ui/mod.rs:1657
+#: src/ui/mod.rs:1664
 msgid "There's no Windows 3.x, 95, 98 or ME in {path}, nor its setup disks or CD."
 msgstr "{path}에는 Windows 3.x, 95, 98, ME도, 그 설치 디스크나 CD도 없습니다."
 
@@ -5095,11 +5656,11 @@ msgstr "{path}에는 Windows 3.x, 95, 98, ME도, 그 설치 디스크나 CD도 �
 msgid "There's no Windows on {file}"
 msgstr "{file}에 Windows가 없습니다"
 
-#: src/ui/mod.rs:1699
+#: src/ui/mod.rs:1706
 msgid "There's no Windows program (.exe) in {folder}."
 msgstr "{folder}에 Windows 프로그램(.exe)이 없습니다."
 
-#: src/ui/mod.rs:652
+#: src/ui/mod.rs:658
 msgid "There's no X11 display, so games can't open their windows: install Xwayland (the xwayland or xorg-xwayland package), or turn it on in your desktop's settings, then restart Pogue."
 msgstr "X11 디스플레이가 없어 게임 창을 열 수 없습니다. Xwayland(xwayland 또는 xorg-xwayland 패키지)를 설치하거나 데스크톱 설정에서 켠 뒤 Pogue를 다시 시작하세요."
 
@@ -5107,7 +5668,7 @@ msgstr "X11 디스플레이가 없어 게임 창을 열 수 없습니다. Xwayla
 msgid "There's no folder {folder} on the disk"
 msgstr "디스크에 {folder} 폴더가 없습니다"
 
-#: src/ui/dialogs.rs:516
+#: src/ui/dialogs.rs:519
 msgid "These aren't set up yet. Their files stay where they are and are only linked."
 msgstr "아직 설정되지 않았습니다. 파일은 그 자리에 두고 연결만 합니다."
 
@@ -5115,7 +5676,7 @@ msgstr "아직 설정되지 않았습니다. 파일은 그 자리에 두고 연�
 msgid "These changes are made to it while it's off:"
 msgstr "꺼져 있는 동안 다음과 같이 변경합니다:"
 
-#: src/ui/consoles.rs:620
+#: src/ui/consoles.rs:664
 msgid "These consoles ask a lot of the computer, and once more for every player: even with two, large games can be too slow on a fast laptop."
 msgstr "이 콘솔들은 컴퓨터에 부담이 크고, 플레이어마다 그만큼 더 듭니다. 두 명이라도 큰 게임은 빠른 노트북에서 너무 느릴 수 있습니다."
 
@@ -5127,11 +5688,15 @@ msgstr "이 게임들을 그림과 설정까지 이 네트워크의 다른 컴�
 msgid "These have to be installed before they can be played. The files stay where they are."
 msgstr "플레이하려면 먼저 설치해야 하는 게임입니다. 파일은 그 자리에 그대로 둡니다."
 
-#: src/ui/consoles.rs:170
+#: src/ui/consoles.rs:189
 msgid "They also need the BIOS of a PlayStation 2, which you have to bring. Pogue looks for it in your Downloads folder, and else asks for it."
 msgstr "PlayStation 2의 BIOS도 필요하며, 이것은 직접 준비해야 합니다. Pogue가 다운로드 폴더에서 찾아보고, 없으면 파일을 요청합니다."
 
-#: src/ui/consoles.rs:314
+#: src/standard.rs:51
+msgid "They are looked for over Bluetooth: press 1 and 2 on them once the game has started."
+msgstr "Bluetooth로 찾습니다. 게임이 시작되면 리모컨의 1번과 2번 버튼을 누르세요."
+
+#: src/ui/consoles.rs:333
 msgid "They count from the game's next start."
 msgstr "게임을 다음에 시작할 때부터 적용됩니다."
 
@@ -5143,7 +5708,7 @@ msgstr "상대 Pogue가 실행 중이고, 같은 네트워크에 있으며, 설�
 msgid "This Pogue's ID: {id}"
 msgstr "이 Pogue의 ID: {id}"
 
-#: src/ui/dialogs.rs:1267
+#: src/ui/dialogs.rs:1270
 msgid "This computer (its kind, system, graphics drivers, screens and controllers), the settings you changed, and the games set up in Pogue: their names, which version, how often and how long they were played, and how they last ran. Never your name or files: your home folder is sent as ~, and this computer as a code made from its ID, not the ID itself. It shows the developer what to fix and support next."
 msgstr "이 컴퓨터(종류, 시스템, 그래픽 드라이버, 화면, 컨트롤러), 바꾼 설정, Pogue에 추가한 게임(이름, 버전, 플레이 빈도와 시간, 마지막 실행 결과). 이름이나 파일은 절대 보내지 않습니다. 홈 폴더는 ~로, 이 컴퓨터는 ID 자체가 아니라 ID로 만든 코드로 보냅니다. 개발자가 다음에 무엇을 고치고 지원할지 아는 데 도움이 됩니다."
 
@@ -5159,7 +5724,7 @@ msgstr "이 컴퓨터의 이름"
 msgid "This folder has more in it than Pogue looks through. Choose the folders in it that have games instead."
 msgstr "이 폴더에는 Pogue가 살펴볼 수 있는 것보다 많은 항목이 있습니다. 대신 이 안에서 게임이 있는 폴더를 선택하세요."
 
-#: src/playstation.rs:94
+#: src/playstation.rs:98
 msgid "This game has {count} discs, and only {here} is in the library: drop the others on Pogue too."
 msgstr "이 게임은 디스크가 {count}장인데 라이브러리에는 {here}장만 있습니다. 나머지도 Pogue에 끌어다 놓으세요."
 
@@ -5167,7 +5732,7 @@ msgstr "이 게임은 디스크가 {count}장인데 라이브러리에는 {here}
 msgid "This game is copy-protected and may stop or go black: it needs a small .sbi file with the same name as its .cue file, beside it."
 msgstr "이 게임은 복사 방지가 되어 있어 멈추거나 화면이 검게 변할 수 있습니다. .cue 파일 옆에 이름이 같은 작은 .sbi 파일이 필요합니다."
 
-#: src/playstation.rs:119
+#: src/playstation.rs:123
 #: src/ui/history.rs:106
 msgid "This game's own"
 msgstr "이 게임 전용"
@@ -5188,11 +5753,11 @@ msgstr "암호화된 스토어 다운로드(.eappx/.emsix)입니다. 일반 .app
 msgid "This is done once. Your desktop asks for your password next; Pogue never sees it."
 msgstr "이 작업은 한 번만 합니다. 이어서 데스크톱이 암호를 묻습니다. Pogue는 암호를 볼 수 없습니다."
 
-#: src/ui/dialogs.rs:432
+#: src/ui/dialogs.rs:435
 msgid "This removes its menu entry, file associations and its copy in ~/.local/share/pogue/bin. Your games, their saves and wine-pogue stay; launchers made for games keep needing it, so remove those first if you won't reinstall. Starting Pogue again installs it again."
 msgstr "메뉴 항목, 파일 연결, ~/.local/share/pogue/bin의 사본을 제거합니다. 게임과 저장 데이터, wine-pogue는 남습니다. 게임용으로 만든 바로 가기는 계속 Pogue가 필요하므로, 다시 설치하지 않을 거라면 먼저 제거하세요. Pogue를 다시 시작하면 다시 설치됩니다."
 
-#: src/ui/dialogs.rs:197
+#: src/ui/dialogs.rs:199
 msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one. A folder you set it up from is left alone."
 msgstr "wine-pogue가 풀어 놓은 {title} {slot}의 사본이 있으면 제거합니다. 설정에 쓴 폴더는 그대로 둡니다."
 
@@ -5212,13 +5777,17 @@ msgstr "이 wine-pogue({version})는 아직 Windows를 설치할 수 없습니�
 msgid "Those that are still in your folders come back to the library."
 msgstr "아직 폴더에 있는 게임은 라이브러리에 다시 추가됩니다."
 
-#: src/ui/dialogs.rs:842
+#: src/ui/dialogs.rs:845
 msgid "Tick a launcher to show the games it has installed in the library, kept up to date by themselves. They start through the launcher, without its window."
 msgstr "런처를 체크하면 그 런처로 설치한 게임이 라이브러리에 표시되고 자동으로 최신 상태가 유지됩니다. 런처 창 없이 런처를 통해 시작합니다."
 
-#: src/ui/dialogs.rs:995
+#: src/ui/dialogs.rs:998
 msgid "Tiles change without sliding."
 msgstr "타일이 밀리지 않고 바뀝니다."
+
+#: src/standard.rs:113
+msgid "Transparency"
+msgstr "반투명 효과"
 
 #: src/psx.rs:19
 msgid "True colours"
@@ -5228,9 +5797,9 @@ msgstr "트루 컬러"
 msgid "Trusted computers"
 msgstr "신뢰하는 컴퓨터"
 
-#: src/ui/mod.rs:891
-#: src/ui/mod.rs:906
-#: src/ui/ready.rs:327
+#: src/ui/mod.rs:897
+#: src/ui/mod.rs:912
+#: src/ui/ready.rs:350
 msgid "Try again"
 msgstr "다시 시도"
 
@@ -5295,12 +5864,12 @@ msgstr "다른 DOSBox-X 셰이더 이름 입력(glshaders 폴더)"
 msgid "Type this code on {name}"
 msgstr "{name}에서 이 코드를 입력하세요"
 
-#: src/ui/mod.rs:1580
+#: src/ui/mod.rs:1587
 msgid "UWP packages"
 msgstr "UWP 패키지"
 
 #: src/ui/android.rs:209
-#: src/ui/dialogs.rs:740
+#: src/ui/dialogs.rs:743
 msgid "Uninstall"
 msgstr "제거"
 
@@ -5309,7 +5878,7 @@ msgid "Uninstall in {launcher}"
 msgstr "{launcher}에서 제거"
 
 #: src/ui/android.rs:204
-#: src/ui/dialogs.rs:716
+#: src/ui/dialogs.rs:719
 #: src/ui/windows.rs:1054
 msgid "Uninstall {title}?"
 msgstr "{title}을(를) 제거할까요?"
@@ -5319,7 +5888,7 @@ msgstr "{title}을(를) 제거할까요?"
 msgid "Uninstall…"
 msgstr "제거…"
 
-#: src/ui/consoles.rs:299
+#: src/ui/consoles.rs:318
 msgid "Unlock full arcade games"
 msgstr "아케이드 게임 정식 버전 잠금 해제"
 
@@ -5357,34 +5926,34 @@ msgstr "{title} 압축 푸는 중"
 msgid "Unpacking {title} into {folder}"
 msgstr "{title}을(를) {folder}에 푸는 중"
 
-#: src/knownapps_schema.rs:182
+#: src/knownapps_schema.rs:198
 msgid "Up"
 msgstr "위"
 
-#: src/ui/consoles.rs:581
-#: src/ui/mod.rs:864
-#: src/ui/mod.rs:871
-#: src/ui/mod.rs:899
+#: src/ui/consoles.rs:625
+#: src/ui/mod.rs:870
+#: src/ui/mod.rs:877
+#: src/ui/mod.rs:905
 msgid "Update"
 msgstr "업데이트"
 
-#: src/ui/dialogs.rs:1198
+#: src/ui/dialogs.rs:1201
 msgid "Update Pogue to {version}"
 msgstr "Pogue를 {version}(으)로 업데이트"
 
-#: src/ui/dialogs.rs:409
+#: src/ui/dialogs.rs:411
 msgid "Update and restart"
 msgstr "업데이트 후 다시 시작"
 
-#: src/ui/dialogs.rs:1171
+#: src/ui/dialogs.rs:1174
 msgid "Update to pre-releases of Pogue and wine-pogue too"
 msgstr "Pogue와 wine-pogue의 시험판으로도 업데이트"
 
-#: src/ui/dialogs.rs:1204
+#: src/ui/dialogs.rs:1207
 msgid "Update to wine-{version}"
 msgstr "wine-{version}(으)로 업데이트"
 
-#: src/ui/dialogs.rs:489
+#: src/ui/dialogs.rs:492
 msgid "Update {version} to this one, keeping its saves"
 msgstr "{version}을(를) 이것으로 업데이트(저장 데이터 유지)"
 
@@ -5393,11 +5962,11 @@ msgstr "{version}을(를) 이것으로 업데이트(저장 데이터 유지)"
 msgid "Updated"
 msgstr "업데이트됨"
 
-#: src/ui/mod.rs:945
+#: src/ui/mod.rs:951
 msgid "Updated: restarting"
 msgstr "업데이트됨: 다시 시작 중"
 
-#: src/ui/dialogs.rs:113
+#: src/ui/dialogs.rs:115
 msgid "Updates"
 msgstr "업데이트"
 
@@ -5409,7 +5978,7 @@ msgstr "업데이트와 보고서"
 msgid "Updating"
 msgstr "업데이트 중"
 
-#: src/ui/mod.rs:942
+#: src/ui/mod.rs:948
 #: src/updates.rs:77
 msgid "Updating Pogue to {tag}"
 msgstr "Pogue를 {tag}(으)로 업데이트하는 중"
@@ -5431,18 +6000,22 @@ msgstr "새 Wine에 맞게 게임의 Wine 프리픽스 업데이트 중({n}개 �
 msgid "Updating what Android games run on"
 msgstr "Android 게임 실행 환경 업데이트 중"
 
-#: src/ui/consoles.rs:135
+#: src/ui/consoles.rs:145
 msgid "Updating what {console} games run on"
 msgstr "{console} 게임 실행 환경 업데이트 중"
 
-#: src/ui/mod.rs:815
+#: src/ui/mod.rs:821
 msgid "Updating wine-pogue from your build"
 msgstr "내 빌드로 wine-pogue 업데이트 중"
 
-#: src/ui/mod.rs:984
+#: src/ui/mod.rs:990
 #: src/updates.rs:67
 msgid "Updating wine-pogue to {tag}"
 msgstr "wine-pogue를 {tag}(으)로 업데이트하는 중"
+
+#: src/standard.rs:137
+msgid "Upper"
+msgstr "위쪽 화면"
 
 #: src/manifest.rs:189
 msgid "Use Bluetooth LE devices"
@@ -5468,7 +6041,7 @@ msgstr "Cortana 음성 사용"
 msgid "Use DOSBox's own window"
 msgstr "DOSBox 자체 창 사용"
 
-#: src/ui/dialogs.rs:1058
+#: src/ui/dialogs.rs:1061
 msgid "Use Pogue's logo"
 msgstr "Pogue 로고 사용"
 
@@ -5528,7 +6101,7 @@ msgstr "게임 폴더에 .cue나 .iso 이미지가 있으면 사용"
 msgid "Use the Game Bar"
 msgstr "게임 바 사용"
 
-#: src/ui/dialogs.rs:372
+#: src/ui/dialogs.rs:374
 msgid "Use the app's own name"
 msgstr "앱 자체 이름 사용"
 
@@ -5540,7 +6113,7 @@ msgstr "카메라 사용"
 msgid "Use the certificates and smart cards on this PC"
 msgstr "이 PC의 인증서와 스마트 카드 사용"
 
-#: src/ui/dialogs.rs:1160
+#: src/ui/dialogs.rs:1163
 msgid "Use the downloaded wine-pogue instead"
 msgstr "대신 다운로드한 wine-pogue 사용"
 
@@ -5560,7 +6133,7 @@ msgstr "마이크 사용"
 msgid "Use the real Steam, not wine-pogue's offline Steam"
 msgstr "wine-pogue의 오프라인 Steam 대신 실제 Steam 사용"
 
-#: src/settings.rs:176
+#: src/settings.rs:184
 msgid "User-created levels, worlds, skins and mods"
 msgstr "사용자가 만든 레벨, 월드, 스킨, 모드"
 
@@ -5574,8 +6147,8 @@ msgstr "VESA(VBEMP 드라이버)"
 msgid "Version"
 msgstr "버전"
 
-#: src/ui/dialogs.rs:274
-#: src/ui/dialogs.rs:1223
+#: src/ui/dialogs.rs:276
+#: src/ui/dialogs.rs:1226
 #: src/ui/sidebar.rs:127
 msgid "Version {v}"
 msgstr "버전 {v}"
@@ -5592,19 +6165,19 @@ msgstr "버전"
 msgid "Versions, the end of the last log and the backtrace, for a bug report"
 msgstr "버그 보고용 버전 정보, 마지막 로그의 끝부분, 백트레이스"
 
-#: src/settings.rs:175
+#: src/settings.rs:183
 msgid "Video chat"
 msgstr "영상 채팅"
 
-#: src/settings.rs:175
+#: src/settings.rs:183
 msgid "Video communications"
 msgstr "영상 통신"
 
-#: src/ui/mod.rs:1383
+#: src/ui/mod.rs:1390
 msgid "View backtrace"
 msgstr "백트레이스 보기"
 
-#: src/ui/mod.rs:1380
+#: src/ui/mod.rs:1387
 msgid "View log"
 msgstr "로그 보기"
 
@@ -5616,16 +6189,24 @@ msgstr "충돌 백트레이스 보기"
 msgid "View the last log"
 msgstr "마지막 로그 보기"
 
-#: src/settings.rs:179
+#: src/settings.rs:187
 msgid "Viewing other players' profiles and gamercards"
 msgstr "다른 플레이어의 프로필과 게이머 카드 보기"
+
+#: src/standard.rs:189
+msgid "Voices"
+msgstr "음성"
+
+#: src/standard.rs:189
+msgid "Voices and text"
+msgstr "음성과 자막"
 
 #: src/ui/tutorial.rs:171
 msgid "Volume"
 msgstr "볼륨"
 
 #: src/ui/activity.rs:25
-#: src/ui/ready.rs:502
+#: src/ui/ready.rs:525
 msgid "Waiting"
 msgstr "대기 중"
 
@@ -5651,7 +6232,7 @@ msgid "Waiting for the installer's programs to finish"
 msgstr "설치 프로그램의 프로그램이 끝나기를 기다리는 중"
 
 #: src/android.rs:677
-#: src/ui/mod.rs:2800
+#: src/ui/mod.rs:2820
 msgid "Waiting for the job before it"
 msgstr "앞 작업을 기다리는 중"
 
@@ -5691,7 +6272,15 @@ msgstr "Android 게임 실행 환경이 최신 상태입니다"
 msgid "What Windows changed in its last run couldn't be copied back into its C: folder: {e}"
 msgstr "지난 실행에서 Windows가 바꾼 내용을 C: 폴더로 다시 복사하지 못했습니다: {e}"
 
-#: src/ui/dialogs.rs:804
+#: src/standard.rs:220
+msgid "What a controller's left stick is to the game"
+msgstr "컨트롤러의 왼쪽 스틱에 지정할 조작"
+
+#: src/standard.rs:221
+msgid "What a controller's right stick is to the game"
+msgstr "컨트롤러의 오른쪽 스틱에 지정할 조작"
+
+#: src/ui/dialogs.rs:807
 msgid "What each app's manifest says it opens. The app starts with the file or link, as it does on Windows."
 msgstr "각 앱의 매니페스트에 적힌, 그 앱이 여는 항목입니다. Windows에서처럼 파일이나 링크를 받아 앱이 시작됩니다."
 
@@ -5699,11 +6288,11 @@ msgstr "각 앱의 매니페스트에 적힌, 그 앱이 여는 항목입니다.
 msgid "What each of the controller's buttons and sticks does in this game"
 msgstr "이 게임에서 컨트롤러의 각 버튼과 스틱이 하는 일"
 
-#: src/ui/dialogs.rs:1072
+#: src/ui/dialogs.rs:1075
 msgid "What games may do online. Games that check Xbox Live's privileges (most do) follow these: switched off, they act as for a child's account."
 msgstr "게임이 온라인에서 할 수 있는 일입니다. Xbox Live 권한을 확인하는 게임(대부분)은 이를 따르며, 끄면 자녀 계정처럼 동작합니다."
 
-#: src/ui/dialogs.rs:218
+#: src/ui/dialogs.rs:220
 msgid "What happened? (optional)"
 msgstr "어떤 일이 있었나요? (선택 사항)"
 
@@ -5714,6 +6303,10 @@ msgstr "무언가를 처음 그릴 때의 동작입니다. 조금 늦게 나타�
 #: src/ui/sidebar.rs:519
 msgid "What its manifest says it may do. Under Wine it can reach whatever your account can."
 msgstr "매니페스트에 적힌, 앱이 할 수 있는 일입니다. Wine에서는 내 계정이 접근할 수 있는 모든 것에 접근할 수 있습니다."
+
+#: src/standard.rs:190
+msgid "What plays the music of games that can use several sound cards"
+msgstr "여러 사운드 카드를 지원하는 게임에서 음악을 재생할 장치"
 
 #: src/ps3.rs:39
 msgid "What the game is told is connected"
@@ -5727,15 +6320,19 @@ msgstr "설치 프로그램이 설치한 항목이 아직 {prefix}에 있습니�
 msgid "What your computer is and how your games run, to help decide what to fix next."
 msgstr "사용 중인 컴퓨터와 게임 실행 상태입니다. 다음에 무엇을 고칠지 정하는 데 도움이 됩니다."
 
-#: src/instances.rs:587
+#: src/standard.rs:47
+msgid "What your controller is to the game. Automatic goes by the game; the menu changes it while you play."
+msgstr "사용 중인 컨트롤러를 게임에서 어떤 컨트롤러로 쓸지 정합니다. '자동'은 게임에 맞춥니다. 플레이 중에도 메뉴에서 바꿀 수 있습니다."
+
+#: src/instances.rs:592
 msgid "What {console} games run on has to be updated first: this version can't keep the players' controllers apart."
 msgstr "먼저 {console} 게임 실행 환경을 업데이트해야 합니다. 이 버전은 플레이어별로 컨트롤러를 나누지 못합니다."
 
-#: src/consoles.rs:450
+#: src/consoles.rs:491
 msgid "What {console} games run on is up to date"
 msgstr "{console} 게임 실행 환경이 최신 상태입니다"
 
-#: src/ui/dialogs.rs:1007
+#: src/ui/dialogs.rs:1010
 msgid "Whatever a game's own \"Run in a window\" says. Menu launchers and Steam still use the game's own setting."
 msgstr "각 게임의 \"창 모드로 실행\" 설정을 따릅니다. 메뉴 바로 가기와 Steam은 여전히 게임 자체 설정을 씁니다."
 
@@ -5751,7 +6348,7 @@ msgstr "이 중 어느 것이 게임인가요?"
 msgid "Which player each controller and the keyboard are"
 msgstr "각 컨트롤러와 키보드를 어느 플레이어로 할지"
 
-#: src/ui/dialogs.rs:750
+#: src/ui/dialogs.rs:753
 msgid "Which version opens these files?"
 msgstr "이 파일을 어느 버전으로 열까요?"
 
@@ -5765,13 +6362,44 @@ msgstr "인터레이스 제거"
 
 #: src/ps2.rs:22
 #: src/psx.rs:13
-#: src/ui/consoles.rs:289
+#: src/standard.rs:52
+#: src/standard.rs:53
+#: src/standard.rs:103
+#: src/ui/consoles.rs:308
 msgid "Widescreen"
 msgstr "와이드스크린"
 
 #: src/ui/consoles.rs:58
 msgid "Widescreen patches"
 msgstr "와이드스크린 패치"
+
+#: src/standard.rs:48
+msgid "Wii Remote"
+msgstr "Wii 리모컨"
+
+#: src/standard.rs:48
+msgid "Wii Remote and Nunchuk"
+msgstr "Wii 리모컨과 눈차크"
+
+#: src/standard.rs:48
+msgid "Wii Remote, on its side"
+msgstr "Wii 리모컨(가로로 잡기)"
+
+#: src/standard.rs:47
+msgid "Wii controller"
+msgstr "Wii 컨트롤러"
+
+#: src/consoles/system.rs:62
+msgid "Wii game"
+msgstr "Wii 게임"
+
+#: src/standard.rs:343
+msgid "Wii games can't be played yet"
+msgstr "Wii 게임은 아직 플레이할 수 없습니다"
+
+#: src/standard.rs:240
+msgid "Window"
+msgstr "창"
 
 #: src/guestos.rs:36
 msgid "Windows 1.x"
@@ -5835,17 +6463,17 @@ msgstr "Windows NT 4.0"
 msgid "Windows NT asks for Ctrl+Alt+Del to log on: choose Press Ctrl+Alt+Del in the game's menu in Pogue (right-click the game) or in the in-game menu. Log on as Administrator, with no password."
 msgstr "Windows NT는 로그온하려면 Ctrl+Alt+Del을 누르라고 합니다. Pogue에서 게임의 메뉴(게임을 마우스 오른쪽 버튼으로 클릭)나 게임 내 메뉴에서 'Ctrl+Alt+Del 누르기'를 선택하세요. 암호 없이 Administrator로 로그온합니다."
 
-#: src/settings.rs:372
+#: src/settings.rs:381
 msgid "Windows and DOS games, Store apps, and old Windows installations"
 msgstr "Windows 및 DOS 게임, 스토어 앱, 설치된 옛 Windows"
 
 #: src/bundle.rs:125
-#: src/others.rs:43
+#: src/others.rs:51
 #: src/wingames.rs:48
 msgid "Windows game"
 msgstr "Windows 게임"
 
-#: src/ui/ready.rs:45
+#: src/ui/ready.rs:50
 msgid "Windows games"
 msgstr "Windows 게임"
 
@@ -5853,7 +6481,7 @@ msgstr "Windows 게임"
 msgid "Windows hasn't shut down: end it now. What it hasn't saved is lost, and its disk may need checking the next time it starts."
 msgstr "Windows가 종료되지 않았습니다. 지금 강제로 끝냅니다. 저장하지 않은 내용은 사라지며, 다음에 시작할 때 디스크 검사가 필요할 수 있습니다."
 
-#: src/ui/mod.rs:1609
+#: src/ui/mod.rs:1616
 msgid "Windows installers"
 msgstr "Windows 설치 프로그램"
 
@@ -5861,10 +6489,10 @@ msgstr "Windows 설치 프로그램"
 msgid "Windows is shutting down. Click to ask again (Windows 3.x closes the program in front first)."
 msgstr "Windows를 종료하는 중입니다. 클릭하면 다시 요청합니다(Windows 3.x는 맨 앞의 프로그램을 먼저 닫습니다)."
 
-#: src/ui/dialogs.rs:782
-#: src/ui/mod.rs:1611
+#: src/ui/dialogs.rs:785
 #: src/ui/mod.rs:1618
-#: src/ui/mod.rs:1622
+#: src/ui/mod.rs:1625
+#: src/ui/mod.rs:1629
 msgid "Windows programs"
 msgstr "Windows 프로그램"
 
@@ -5909,7 +6537,7 @@ msgstr "복사할 항목 확인 중"
 msgid "Working out what to pack"
 msgstr "묶을 항목 확인 중"
 
-#: src/ui/ready.rs:504
+#: src/ui/ready.rs:527
 msgid "Working…"
 msgstr "작업 중…"
 
@@ -5930,55 +6558,51 @@ msgstr "start.sh와 game.conf 작성 중"
 msgid "Writing the block map"
 msgstr "블록 맵 작성 중"
 
-#: src/knownapps_schema.rs:156
+#: src/knownapps_schema.rs:172
 msgid "X (square)"
 msgstr "X (□)"
 
-#: src/settings.rs:373
+#: src/settings.rs:382
 msgid "Xbox"
 msgstr "Xbox"
 
-#: src/ui/consoles.rs:619
+#: src/ui/consoles.rs:663
 msgid "Xbox 360 and PlayStation 3 games too"
 msgstr "Xbox 360 및 PlayStation 3 게임도 포함"
 
-#: src/others.rs:45
+#: src/others.rs:53
 msgid "Xbox 360 game"
 msgstr "Xbox 360 게임"
 
-#: src/ui/mod.rs:2537
-msgid "Xbox and PlayStation games: a folder with one or more…"
-msgstr "Xbox 및 PlayStation 게임: 게임이 하나 이상 든 폴더…"
-
-#: src/others.rs:46
+#: src/others.rs:54
 msgid "Xbox game"
 msgstr "Xbox 게임"
 
-#: src/ui/ready.rs:46
+#: src/ui/ready.rs:51
 msgid "Xbox games"
 msgstr "Xbox 게임"
 
-#: src/knownapps_schema.rs:157
+#: src/knownapps_schema.rs:173
 msgid "Y (triangle)"
 msgstr "Y (△)"
 
 #: src/ui/library.rs:208
-msgid "You can also drop a package file, a Windows installer or program, an Android, Xbox or PlayStation game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
-msgstr "이 창에 패키지 파일, Windows 설치 프로그램이나 프로그램, Android, Xbox 또는 PlayStation 게임, 폴더, 디스크 이미지(.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)를 끌어다 놓아도 됩니다."
+msgid "You can also drop a package file, a Windows installer or program, a Linux, Android or console game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."
+msgstr "이 창에 패키지 파일, Windows 설치 프로그램이나 프로그램, Linux, Android 또는 콘솔 게임, 폴더, 디스크 이미지(.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)를 끌어다 놓아도 됩니다."
 
 #: src/ui/welcome.rs:131
 msgid "You can change these later in Settings."
 msgstr "나중에 설정에서 바꿀 수 있습니다."
 
-#: src/ui/ready.rs:336
+#: src/ui/ready.rs:359
 msgid "You can play and add games meanwhile. This is done once."
 msgstr "그동안 게임을 플레이하고 추가할 수 있습니다. 이 작업은 한 번만 합니다."
 
-#: src/ui/dialogs.rs:401
+#: src/ui/dialogs.rs:403
 msgid "You have {version}."
 msgstr "현재 버전: {version}"
 
-#: src/ui/dialogs.rs:1041
+#: src/ui/dialogs.rs:1044
 msgid "Your Microsoft account's display name and your Minecraft LAN name too: up to 15 letters, numbers and spaces, not starting with a number."
 msgstr "Microsoft 계정의 표시 이름이자 Minecraft LAN 이름이기도 합니다. 글자, 숫자, 공백 15자까지이며 숫자로 시작할 수 없습니다."
 
@@ -5991,7 +6615,7 @@ msgstr[0] "관리자만 할 수 있는 변경 {n}개가 이 컴퓨터에 필요�
 msgid "Your first Android game"
 msgstr "첫 Android 게임"
 
-#: src/ui/consoles.rs:161
+#: src/ui/consoles.rs:180
 msgid "Your first {console} game"
 msgstr "첫 번째 {console} 게임"
 
@@ -6017,11 +6641,11 @@ msgstr "Windows 게임이 준비되면 라이브러리가 열립니다. 나머�
 msgid "Your name"
 msgstr "사용자 이름"
 
-#: src/ui/dialogs.rs:1158
+#: src/ui/dialogs.rs:1161
 msgid "Your own wine-pogue folder is in use ({folder}): Pogue never updates it."
 msgstr "내 wine-pogue 폴더를 사용 중입니다({folder}). Pogue는 이 폴더를 업데이트하지 않습니다."
 
-#: src/ui/dialogs.rs:1065
+#: src/ui/dialogs.rs:1068
 msgid "Your picture, made square."
 msgstr "정사각형으로 맞춘 내 사진입니다."
 
@@ -6032,6 +6656,10 @@ msgstr "데이터 슬롯 이름에는 문자, 숫자, 점, 대시, 밑줄만 쓸
 #: src/disc/udf.rs:203
 msgid "a file entry's allocation descriptors run past it"
 msgstr "파일 항목의 할당 디스크립터가 범위를 넘어갑니다"
+
+#: src/standard.rs:330
+msgid "a file is missing that this game needs: its log says which"
+msgstr "이 게임에 필요한 파일이 없습니다. 어떤 파일인지는 로그에서 확인하세요"
 
 #: src/net/receive.rs:443
 #: src/net/receive.rs:454
@@ -6150,7 +6778,7 @@ msgstr "{a}와(과) {b}이(가) 둘 다 있습니다: 하나를 다른 곳으로
 msgid "both {old_family} and {family} exist in {folder}: the app uses {family}; move saves over by hand"
 msgstr "{folder}에 {old_family}와(과) {family}이(가) 둘 다 있습니다. 앱은 {family}을(를) 쓰니 저장 데이터를 직접 옮기세요"
 
-#: src/ui/dialogs.rs:1224
+#: src/ui/dialogs.rs:1227
 msgid "by {author}"
 msgstr "제작: {author}"
 
@@ -6177,6 +6805,10 @@ msgstr "취소됨: 다운로드한 내용은 보관되며 다음에 이어서 �
 #: src/location.rs:37
 msgid "chosen by you"
 msgstr "직접 선택함"
+
+#: src/consoles.rs:74
+msgid "classic adventure"
+msgstr "고전 어드벤처"
 
 #: src/history.rs:359
 msgid "close the game first"
@@ -6210,7 +6842,7 @@ msgstr "바로 가기를 추가하지 못했습니다: {e}"
 msgid "couldn't back up the saves in {folder}"
 msgstr "{folder}의 저장 데이터를 백업할 수 없음"
 
-#: src/ui/mod.rs:795
+#: src/ui/mod.rs:801
 msgid "couldn't check {what}"
 msgstr "{what}을(를) 확인하지 못했습니다"
 
@@ -6236,8 +6868,8 @@ msgid "couldn't create {folder}: {e}"
 msgstr "{folder}을(를) 만들지 못했습니다: {e}"
 
 #: src/runtime.rs:676
-#: src/ui/mod.rs:2108
-#: src/ui/mod.rs:2141
+#: src/ui/mod.rs:2124
+#: src/ui/mod.rs:2157
 #: src/ui/windows.rs:1129
 msgid "couldn't delete {folder}: {e}"
 msgstr "{folder}을(를) 삭제하지 못했습니다: {e}"
@@ -6259,7 +6891,7 @@ msgid "couldn't finish the package: {e}"
 msgstr "패키지를 마무리하지 못했습니다: {e}"
 
 #: src/android.rs:193
-#: src/consoles.rs:408
+#: src/consoles.rs:449
 msgid "couldn't get the list of downloads: {e}"
 msgstr "다운로드 목록을 가져올 수 없습니다: {e}"
 
@@ -6297,7 +6929,7 @@ msgstr "{file}을(를) 옮기지 못했습니다: {e}"
 msgid "couldn't move {from} to {to}: {e}"
 msgstr "{from}을(를) {to}(으)로 옮기지 못했습니다: {e}"
 
-#: src/ui/mod.rs:1450
+#: src/ui/mod.rs:1457
 msgid "couldn't move {versions}"
 msgstr "{versions}을(를) 옮기지 못했습니다"
 
@@ -6378,11 +7010,11 @@ msgstr "python3을 실행하지 못했습니다: {e}"
 msgid "couldn't run the copy's Wine: {e}"
 msgstr "사본의 Wine을 실행하지 못했습니다: {e}"
 
-#: src/others.rs:780
+#: src/others.rs:813
 msgid "couldn't run {program}: {e}"
 msgstr "{program}을(를) 실행하지 못했습니다: {e}"
 
-#: src/settings.rs:241
+#: src/settings.rs:249
 msgid "couldn't save the picture: {e}"
 msgstr "그림을 저장하지 못했습니다: {e}"
 
@@ -6408,17 +7040,17 @@ msgstr "Wine을 시작하지 못했습니다: {e}"
 #: src/android.rs:356
 #: src/android.rs:438
 #: src/android.rs:552
-#: src/android.rs:883
-#: src/consoles.rs:473
-#: src/consoles.rs:508
-#: src/consoles.rs:519
-#: src/consoles.rs:1290
-#: src/instances.rs:676
+#: src/android.rs:884
+#: src/consoles.rs:514
+#: src/consoles.rs:549
+#: src/consoles.rs:560
+#: src/consoles.rs:1415
+#: src/instances.rs:681
 #: src/jobs.rs:153
 msgid "couldn't start {command}: {error}"
 msgstr "{command}을(를) 시작하지 못했습니다: {error}"
 
-#: src/others.rs:809
+#: src/others.rs:842
 msgid "couldn't start {launcher}: {e}"
 msgstr "{launcher}을(를) 시작하지 못했습니다: {e}"
 
@@ -6428,7 +7060,7 @@ msgstr "{title}을(를) 시작하지 못했습니다: {e}"
 
 #: src/android.rs:358
 #: src/android.rs:378
-#: src/consoles.rs:475
+#: src/consoles.rs:516
 msgid "couldn't unpack {file}: {e}"
 msgstr "{file}의 압축을 풀 수 없습니다: {e}"
 
@@ -6439,7 +7071,7 @@ msgstr "{file}의 압축을 풀 수 없습니다: {e}"
 msgid "couldn't write {file}: {e}"
 msgstr "{file}을(를) 쓰지 못했습니다: {e}"
 
-#: src/ui/dialogs.rs:727
+#: src/ui/dialogs.rs:730
 #: src/ui/sidebar.rs:288
 #: src/ui/sidebar.rs:304
 #: src/ui/sidebar.rs:305
@@ -6461,7 +7093,7 @@ msgstr "다운로드 중단됨: {e}"
 msgid "downloads framework packages"
 msgstr "프레임워크 패키지 다운로드"
 
-#: src/ui/dialogs.rs:220
+#: src/ui/dialogs.rs:222
 msgid "e.g. a black screen after the intro; it closes when I press Continue"
 msgstr "예: 인트로 뒤에 화면이 검게 나오고, 계속을 누르면 닫힙니다"
 
@@ -6505,6 +7137,10 @@ msgstr "라이브러리에 없는 디스크 {n}을(를) 요구합니다. Pogue�
 msgid "it couldn't be installed: it may be damaged, or the disk full"
 msgstr "설치하지 못했습니다. 손상되었거나 디스크가 가득 찼을 수 있습니다"
 
+#: src/standard.rs:337
+msgid "it couldn't be unpacked: is the disk full?"
+msgstr "압축을 풀지 못했습니다. 디스크가 가득 찼나요?"
+
 #: src/playstation.rs:19
 #: src/xbox.rs:48
 msgid "it couldn't open a window"
@@ -6519,7 +7155,7 @@ msgid "it crashed because what Android games run on is incomplete: Pogue's next 
 msgstr "Android 게임 실행 환경이 불완전해서 충돌했습니다. Pogue의 다음 업데이트에서 해결되며, 설정의 '업데이트 확인'으로 지금 바로 해결할 수도 있습니다"
 
 #: src/android.rs:539
-#: src/consoles.rs:498
+#: src/consoles.rs:539
 msgid "it gave no reason"
 msgstr "이유가 표시되지 않았습니다"
 
@@ -6535,13 +7171,25 @@ msgstr "먼저 설치해야 합니다. .pkg 파일을 Pogue에 끌어다 놓으�
 msgid "it holds neither a UDF nor an ISO 9660 file system"
 msgstr "UDF나 ISO 9660 파일 시스템이 없습니다"
 
-#: src/consoles.rs:1246
+#: src/standard.rs:332
+msgid "it is a 32-bit game, and this Linux doesn't have what those need: install its 32-bit libraries"
+msgstr "32비트 게임인데 이 Linux에는 실행에 필요한 구성 요소가 없습니다. 32비트 라이브러리를 설치하세요"
+
+#: src/standard.rs:334
+msgid "it is a Windows program: drop it on Pogue to add it as one"
+msgstr "Windows 프로그램입니다. Pogue에 끌어다 놓아 Windows 프로그램으로 추가하세요"
+
+#: src/consoles.rs:1371
 msgid "it isn't in the library any more"
 msgstr "더 이상 라이브러리에 없습니다"
 
 #: src/android.rs:529
 msgid "it isn't made for this kind of processor"
 msgstr "이 종류의 프로세서용으로 만들어지지 않았습니다"
+
+#: src/standard.rs:333
+msgid "it needs a library that isn't on this computer: its log says which"
+msgstr "필요한 라이브러리가 이 컴퓨터에 없습니다. 어떤 라이브러리인지는 로그를 확인하세요"
 
 #: src/android.rs:531
 msgid "it needs a newer Android than Android 13"
@@ -6551,15 +7199,23 @@ msgstr "Android 13보다 새로운 Android가 필요합니다"
 msgid "it was bought in the console's shop, and its licence file isn't beside it"
 msgstr "콘솔의 스토어에서 구입한 게임인데 라이선스 파일이 옆에 없습니다"
 
-#: src/ui/mod.rs:1835
+#: src/standard.rs:331
+msgid "it was made for another kind of processor than this computer's"
+msgstr "이 컴퓨터와 다른 종류의 프로세서용으로 만들어졌습니다"
+
+#: src/standard.rs:326
+msgid "it was made for the Nintendo DSi alone, whose games can't be played"
+msgstr "Nintendo DSi 전용 게임이라 플레이할 수 없습니다"
+
+#: src/ui/mod.rs:1851
 msgid "its AppxBundleManifest.xml has no package identity"
 msgstr "AppxBundleManifest.xml에 패키지 ID가 없습니다"
 
-#: src/ui/mod.rs:1839
+#: src/ui/mod.rs:1855
 msgid "its AppxManifest.xml has no package identity"
 msgstr "AppxManifest.xml에 패키지 ID가 없습니다"
 
-#: src/ui/mod.rs:1833
+#: src/ui/mod.rs:1849
 msgid "its MicrosoftGame.config names no game"
 msgstr "MicrosoftGame.config에 게임이 지정되어 있지 않습니다"
 
@@ -6584,25 +7240,35 @@ msgstr "디스크 이미지 {file}이(가) 더 이상 없습니다"
 msgid "its disc {file} can't be taken along: the copy has no CD drive"
 msgstr "디스크 {file}은(는) 가져갈 수 없습니다. 사본에는 CD 드라이브가 없습니다"
 
+#: src/standard.rs:336
+msgid "its file can't be marked as a program where it is: move the game to another disk or folder"
+msgstr "지금 위치에서는 파일을 실행 가능하게 만들 수 없습니다. 게임을 다른 디스크나 폴더로 옮기세요"
+
 #: src/disc/udf.rs:419
 msgid "its file set descriptor isn't where the volume says"
 msgstr "파일 세트 디스크립터가 볼륨에 적힌 위치에 없습니다"
 
 #: src/playstation.rs:14
 #: src/ps3.rs:184
+#: src/standard.rs:341
 #: src/xbox.rs:45
 msgid "its files are damaged or incomplete"
 msgstr "파일이 손상되었거나 불완전합니다"
 
 #: src/playstation.rs:12
+#: src/standard.rs:340
 #: src/xbox.rs:42
 #: src/xbox360.rs:45
 msgid "its files aren't where they were"
 msgstr "파일이 원래 있던 위치에 없습니다"
 
-#: src/consoles.rs:1255
+#: src/consoles.rs:1380
 msgid "its files aren't where they were: {path}"
 msgstr "파일이 원래 있던 위치에 없습니다: {path}"
+
+#: src/standard.rs:338
+msgid "its files can't be read"
+msgstr "파일을 읽을 수 없습니다"
 
 #: src/xbox.rs:43
 msgid "its files can't be read: check their permissions"
@@ -6620,6 +7286,18 @@ msgstr "메타데이터 파일이 인라인으로 저장되어 있습니다"
 msgid "its partition maps run past their descriptor"
 msgstr "파티션 맵이 디스크립터 범위를 넘어갑니다"
 
+#: src/standard.rs:335
+msgid "its program isn't allowed to run yet: start it from Pogue's library, which asks you"
+msgstr "아직 프로그램 실행이 허용되지 않았습니다. Pogue의 라이브러리에서 시작하면 허용할지 묻습니다"
+
+#: src/standard.rs:345
+msgid "its save couldn't be written: is the disk full?"
+msgstr "저장 데이터를 쓰지 못했습니다. 디스크가 가득 찼나요?"
+
+#: src/standard.rs:344
+msgid "its save is there but can't be read, so it isn't started"
+msgstr "저장 데이터가 있지만 읽을 수 없어서 게임을 시작하지 않습니다"
+
 #: src/ui/windows.rs:802
 msgid "its setup disks"
 msgstr "설치 디스크"
@@ -6636,11 +7314,11 @@ msgstr "가상 할당 테이블을 찾을 수 없습니다"
 msgid "its volume descriptors have no logical volume or partition"
 msgstr "볼륨 디스크립터에 논리 볼륨이나 파티션이 없습니다"
 
-#: src/knownapps.rs:204
+#: src/knownapps.rs:206
 msgid "knownapps.json doesn't read: {e}"
 msgstr "knownapps.json을 읽을 수 없습니다: {e}"
 
-#: src/knownapps.rs:206
+#: src/knownapps.rs:208
 msgid "knownapps.json is format {format}, newer than this Pogue reads"
 msgstr "knownapps.json의 형식 {format}은(는) 이 Pogue가 읽을 수 있는 것보다 새롭습니다"
 
@@ -6709,9 +7387,10 @@ msgstr "메시지 없음"
 msgid "no one answered"
 msgstr "응답이 없음"
 
-#: src/consoles.rs:730
-#: src/consoles.rs:817
+#: src/consoles.rs:825
+#: src/consoles.rs:918
 #: src/playstation.rs:13
+#: src/standard.rs:325
 #: src/xbox.rs:44
 #: src/xbox360.rs:46
 msgid "no {console} game was found in it"
@@ -6739,15 +7418,15 @@ msgstr "패키지 또는 슬롯 이름이 아닙니다: {name} {slot}"
 msgid "not enough free space in {folder} to unpack it"
 msgstr "{folder}에 압축을 풀 여유 공간이 부족합니다"
 
-#: src/ui/dialogs.rs:1238
+#: src/ui/dialogs.rs:1241
 msgid "not installed"
 msgstr "설치되지 않음"
 
-#: src/others.rs:798
+#: src/others.rs:831
 msgid "nothing starts it"
 msgstr "시작할 방법이 없습니다"
 
-#: src/others.rs:778
+#: src/others.rs:811
 msgid "nothing to run"
 msgstr "실행할 것이 없습니다"
 
@@ -6771,11 +7450,11 @@ msgstr "또는"
 msgid "partition {num} isn't described on the disc"
 msgstr "파티션 {num}이(가) 디스크에 기술되어 있지 않습니다"
 
-#: src/instances.rs:612
+#: src/instances.rs:617
 msgid "player {n}'s controller isn't plugged in"
 msgstr "플레이어 {n}의 컨트롤러가 연결되어 있지 않습니다"
 
-#: src/instances.rs:734
+#: src/instances.rs:739
 msgid "player {n}'s game ended by itself: {why}"
 msgstr "플레이어 {n}의 게임이 저절로 종료되었습니다: {why}"
 
@@ -6795,7 +7474,7 @@ msgstr "사본에 {name} 등록 실패(regedit: {s})"
 msgid "saves that would go outside the game's places"
 msgstr "게임 위치 밖으로 들어가게 될 저장 데이터"
 
-#: src/instances.rs:604
+#: src/instances.rs:609
 msgid "several players with {console} games are turned off in the settings, under Advanced"
 msgstr "{console} 게임의 여러 명 플레이가 설정의 “고급”에서 꺼져 있습니다"
 
@@ -6865,11 +7544,16 @@ msgstr "세이브 폴더에 쓸 수 없습니다"
 msgid "the folder it was set up from isn't known"
 msgstr "설정에 쓴 폴더를 알 수 없습니다"
 
-#: src/ui/mod.rs:1686
+#: src/ui/mod.rs:1693
 msgid "the folder you chose"
 msgstr "선택한 폴더"
 
+#: src/standard.rs:346
+msgid "the game can't go on: its log says why"
+msgstr "게임을 계속할 수 없습니다. 이유는 로그에서 확인하세요"
+
 #: src/playstation.rs:23
+#: src/standard.rs:342
 msgid "the game couldn't be started, or stopped by itself: its log says more"
 msgstr "게임을 시작하지 못했거나 게임이 저절로 종료되었습니다. 자세한 내용은 로그를 확인하세요"
 
@@ -6877,7 +7561,7 @@ msgstr "게임을 시작하지 못했거나 게임이 저절로 종료되었습�
 msgid "the game couldn't be started: its files may be damaged or incomplete"
 msgstr "게임을 시작할 수 없습니다. 파일이 손상되었거나 불완전할 수 있습니다"
 
-#: src/consoles.rs:503
+#: src/consoles.rs:544
 #: src/playstation.rs:24
 #: src/xbox.rs:52
 #: src/xbox360.rs:43
@@ -7003,11 +7687,11 @@ msgstr "전송이 취소됨"
 msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
 msgstr "설치된 버전은 다른 사람이 서명한 것입니다. 먼저 제거하세요(저장 데이터도 삭제됩니다)"
 
-#: src/instances.rs:727
+#: src/instances.rs:732
 msgid "the windows of the players couldn't be opened"
 msgstr "플레이어들의 창을 열지 못했습니다"
 
-#: src/instances.rs:727
+#: src/instances.rs:732
 msgid "the windows of the players couldn't be opened: {e}"
 msgstr "플레이어들의 창을 열지 못했습니다: {e}"
 
@@ -7015,7 +7699,7 @@ msgstr "플레이어들의 창을 열지 못했습니다: {e}"
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr "{console} 시스템 소프트웨어가 설치되어 있지 않습니다. Pogue를 열어 설정하세요"
 
-#: src/instances.rs:616
+#: src/instances.rs:621
 msgid "there aren't enough controllers for {count} players"
 msgstr "플레이어 {count}명이 쓸 컨트롤러가 부족합니다"
 
@@ -7035,7 +7719,7 @@ msgstr "이 디스크에 패키지도 설치 프로그램도 없습니다"
 msgid "there isn't enough room in {folder}: Android games need {size} free to set up"
 msgstr "{folder}에 공간이 부족합니다. Android 게임을 설정하려면 여유 공간 {size}가 필요합니다"
 
-#: src/consoles.rs:404
+#: src/consoles.rs:445
 msgid "there isn't enough room in {folder}: {console} games need {size} free to set up"
 msgstr "{folder}에 공간이 부족합니다. {console} 게임을 설정하려면 여유 공간 {size}가 필요합니다"
 
@@ -7061,13 +7745,17 @@ msgstr "번들을 둘 곳에 여유 공간이 {free}뿐입니다(묶을 게임 {
 msgid "this BIOS is damaged or incomplete"
 msgstr "이 BIOS는 손상되었거나 불완전합니다"
 
-#: src/ui/mod.rs:784
+#: src/ui/mod.rs:790
 msgid "this Pogue can't update itself (a build of your own, or a folder it can't write to)"
 msgstr "이 Pogue는 스스로 업데이트할 수 없습니다(직접 빌드했거나 쓰기 권한이 없는 폴더에 있음)"
 
-#: src/android.rs:856
+#: src/android.rs:857
 msgid "this computer has to be set up for Android games first: open Pogue and start it from there"
 msgstr "먼저 이 컴퓨터를 Android 게임용으로 설정해야 합니다. Pogue를 열고 거기서 게임을 시작하세요"
+
+#: src/standard.rs:339
+msgid "this computer's Linux is too old to keep such games away from your files, so it isn't started"
+msgstr "이 컴퓨터의 Linux가 너무 오래되어 이런 게임을 내 파일과 분리할 수 없으므로 게임을 시작하지 않습니다"
 
 #: src/playstation.rs:21
 #: src/xbox.rs:50
@@ -7089,7 +7777,7 @@ msgstr "이 백업은 더 이상 없습니다"
 msgid "this disc image is damaged or incomplete"
 msgstr "이 디스크 이미지는 손상되었거나 불완전합니다"
 
-#: src/folders.rs:624
+#: src/folders.rs:656
 msgid "this disc image is damaged or incomplete, or has no game"
 msgstr "이 디스크 이미지는 손상되었거나 불완전하거나, 게임이 들어 있지 않습니다"
 
@@ -7109,9 +7797,22 @@ msgstr "이 파일을 읽지 못했습니다"
 msgid "this file is only a part of the game: use its .xapk, .apks or .apkm"
 msgstr "이 파일은 게임의 일부일 뿐입니다. .xapk, .apks 또는 .apkm 파일을 사용하세요"
 
+#: src/standard.rs:327
+#: src/standard.rs:390
+msgid "this game can't be played yet"
+msgstr "이 게임은 아직 플레이할 수 없습니다"
+
 #: src/playstation.rs:30
 msgid "this game needs newer software of the {console}'s"
 msgstr "이 게임에는 더 새로운 {console} 시스템 소프트웨어가 필요합니다"
+
+#: src/standard.rs:328
+msgid "this game needs the console's own BIOS"
+msgstr "이 게임에는 콘솔의 BIOS가 필요합니다"
+
+#: src/standard.rs:329
+msgid "this game needs the program of a chip that was in its cartridge"
+msgstr "이 게임에는 카트리지에 들어 있던 칩의 프로그램이 필요합니다"
 
 #: src/playstation.rs:31
 msgid "this isn't the {console}'s own software, or it is damaged"
@@ -7199,7 +7900,7 @@ msgstr "uwptool.py apps-json이 예상치 못한 내용을 출력했습니다: {
 msgid "uwptool.py {what} failed: {message}"
 msgstr "uwptool.py {what} 실패: {message}"
 
-#: src/ui/mod.rs:2165
+#: src/ui/mod.rs:2181
 msgid "version {slot} is removed"
 msgstr "버전 {slot}이(가) 제거되었습니다"
 
@@ -7227,11 +7928,11 @@ msgstr "경고: 일부 프레임워크 패키지를 다운로드하지 못했습
 msgid "what is there now couldn't be copied first: {e}"
 msgstr "지금의 저장 데이터를 먼저 백업하지 못했습니다: {e}"
 
-#: src/consoles.rs:409
+#: src/consoles.rs:450
 msgid "what {console} games run on can't be downloaded at the moment: try again later"
 msgstr "지금은 {console} 게임 실행 환경을 다운로드할 수 없습니다. 나중에 다시 시도하세요"
 
-#: src/consoles.rs:1252
+#: src/consoles.rs:1377
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
 msgstr "{console} 게임 실행 환경이 없습니다. Pogue를 열고 거기에서 시작하세요"
 
@@ -7240,13 +7941,13 @@ msgid "wine-pogue gives games that use Steam their own offline Steam, so they ru
 msgstr "wine-pogue는 Steam을 사용하는 게임에 자체 오프라인 Steam을 제공해 Steam 클라이언트 없이 실행되게 합니다(Steam에는 절대 접속하지 않습니다). 게임을 실제 Steam 클라이언트로 실행할 때는 이 항목을 선택해 끄세요."
 
 #: src/ui/bundle.rs:105
-#: src/ui/mod.rs:2677
+#: src/ui/mod.rs:2697
 #: src/ui/windows.rs:258
 #: src/ui/windows.rs:440
 msgid "wine-pogue is still being set up: this works once it's ready."
 msgstr "wine-pogue를 아직 설정하는 중입니다: 준비되면 사용할 수 있습니다."
 
-#: src/ui/mod.rs:817
+#: src/ui/mod.rs:823
 msgid "wine-pogue is up to date with your build: games start on it from now on"
 msgstr "wine-pogue가 내 빌드로 최신 상태가 되었습니다: 이제부터 게임이 이것으로 시작됩니다"
 
@@ -7260,12 +7961,12 @@ msgstr "wine-pogue가 설치되어 있지 않습니다"
 msgid "wine-pogue isn't installed yet"
 msgstr "wine-pogue가 아직 설치되지 않았습니다"
 
-#: src/ui/mod.rs:905
+#: src/ui/mod.rs:911
 msgid "wine-pogue isn't installed yet, and {e}."
 msgstr "wine-pogue가 아직 설치되지 않았고, {e}."
 
 #: src/ui/library.rs:127
-#: src/ui/mod.rs:2679
+#: src/ui/mod.rs:2699
 msgid "wine-pogue isn't installed yet."
 msgstr "wine-pogue가 아직 설치되지 않았습니다."
 
@@ -7290,7 +7991,7 @@ msgstr "wine-pogue가 설치되어 있지 않습니다: Pogue를 한 번 열어 
 msgid "wine-pogue isn't installed: open Pogue once, it downloads the runner"
 msgstr "wine-pogue가 설치되어 있지 않습니다: Pogue를 한 번 열면 러너를 다운로드합니다"
 
-#: src/ui/dialogs.rs:1178
+#: src/ui/dialogs.rs:1181
 msgid "wine-pogue not installed"
 msgstr "wine-pogue 설치 안 됨"
 
@@ -7306,7 +8007,7 @@ msgstr "wine-pogue의 Wine은 Pogue와 함께 제공되며, Direct3D 10~12용 DX
 msgid "wine-pogue's helper reads packages with it"
 msgstr "wine-pogue 도우미가 패키지를 읽는 데 사용"
 
-#: src/ui/dialogs.rs:1238
+#: src/ui/dialogs.rs:1241
 msgid "wine-pogue: {version} ({folder})"
 msgstr "wine-pogue: {version} ({folder})"
 
@@ -7316,24 +8017,24 @@ msgstr "wine-{tag}에 {file}의 체크섬이 없습니다"
 
 #: src/runtime.rs:513
 #: src/runtime.rs:514
-#: src/ui/mod.rs:890
+#: src/ui/mod.rs:896
 msgid "wine-{tag} has nothing Pogue can download"
 msgstr "wine-{tag}에 Pogue가 다운로드할 수 있는 것이 없습니다"
 
 #: src/runtime.rs:664
-#: src/ui/mod.rs:986
+#: src/ui/mod.rs:992
 msgid "wine-{tag} is installed: games start on it from now on"
 msgstr "wine-{tag}이(가) 설치되었습니다: 이제부터 게임이 이것으로 시작됩니다"
 
-#: src/ui/mod.rs:789
+#: src/ui/mod.rs:795
 msgid "wine-{version} is available"
 msgstr "wine-{version}을(를) 사용할 수 있습니다"
 
-#: src/ui/mod.rs:898
+#: src/ui/mod.rs:904
 msgid "wine-{version} is available."
 msgstr "wine-{version}을(를) 사용할 수 있습니다."
 
-#: src/ui/mod.rs:788
+#: src/ui/mod.rs:794
 msgid "wine-{version} is being installed"
 msgstr "wine-{version} 설치 중"
 
@@ -7345,7 +8046,7 @@ msgstr "어제"
 msgid "your choice"
 msgstr "직접 선택"
 
-#: src/ui/mod.rs:790
+#: src/ui/mod.rs:796
 msgid "your own wine-pogue folder is in use"
 msgstr "내 wine-pogue 폴더를 사용 중입니다"
 
@@ -7357,15 +8058,15 @@ msgstr "{archive}에 {file}이(가) 없습니다: {error}"
 msgid "{capability}: a restricted capability, which Windows only grants apps the Store allows"
 msgstr "{capability}: 제한된 기능으로, Windows는 스토어가 허락한 앱에만 이 기능을 줍니다"
 
-#: src/consoles.rs:450
+#: src/consoles.rs:491
 msgid "{console} games are ready to be added"
 msgstr "이제 {console} 게임을 추가할 수 있습니다"
 
-#: src/consoles.rs:305
+#: src/consoles.rs:346
 msgid "{console} games can't be played on this computer yet: what they run on isn't made for {arch} processors."
 msgstr "{console} 게임은 아직 이 컴퓨터에서 플레이할 수 없습니다. 게임 실행에 필요한 프로그램이 {arch} 프로세서용으로는 없습니다."
 
-#: src/ui/dialogs.rs:814
+#: src/ui/dialogs.rs:817
 msgid "{description} (your desktop opens this already)"
 msgstr "{description}(데스크톱에서 이미 이 앱으로 엽니다)"
 
@@ -7381,11 +8082,11 @@ msgstr "{error}(그래도 게임은 시작됩니다)"
 msgid "{exe} (from AppxManifest.xml) not found in {folder}"
 msgstr "{folder}에서 {exe}(AppxManifest.xml에 지정됨)을(를) 찾을 수 없습니다"
 
-#: src/ui/dialogs.rs:761
+#: src/ui/dialogs.rs:764
 msgid "{extension} files"
 msgstr "{extension} 파일"
 
-#: src/ui/mod.rs:2666
+#: src/ui/mod.rs:2686
 msgid "{e}. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
 msgstr "{e}. Pogue가 다운로드하는 wine-pogue로 돌아가려면 설정의 업데이트를 여세요."
 
@@ -7490,7 +8191,7 @@ msgstr "{file}은(는) Pogue가 읽을 수 있는 플로피 디스크 이미지�
 msgid "{file} isn't a hard disk image Pogue can read"
 msgstr "{file}은(는) Pogue가 읽을 수 있는 하드 디스크 이미지가 아닙니다"
 
-#: src/settings.rs:234
+#: src/settings.rs:242
 #: src/wingames.rs:395
 msgid "{file} isn't a picture Pogue can read: {e}"
 msgstr "{file}은(는) Pogue가 읽을 수 있는 그림이 아닙니다: {e}"
@@ -7543,7 +8244,7 @@ msgstr "{folder}이(가) 이미 있습니다: 다른 폴더를 선택하거나 �
 msgid "{folder} has no build yet (build/wine-root): run scripts/build-wine.sh and scripts/build-dxvk.sh"
 msgstr "{folder}에 아직 빌드가 없습니다(build/wine-root): scripts/build-wine.sh와 scripts/build-dxvk.sh를 실행하세요"
 
-#: src/ui/mod.rs:1789
+#: src/ui/mod.rs:1805
 msgid "{folder} holds the files of {version}, which boots from its whole hard disk as an image (a .img file, as DOSBox-X's IMGMAKE makes), not from a folder: add the disk image instead."
 msgstr "{folder}에는 {version}의 파일이 있는데, 이 버전은 폴더가 아니라 하드 디스크 전체의 이미지(DOSBox-X의 IMGMAKE로 만드는 .img 파일)에서 부팅합니다. 대신 디스크 이미지를 추가하세요."
 
@@ -7626,11 +8327,11 @@ msgid "{k} of {n} game is in the library: {games} (the output says why not the r
 msgid_plural "{k} of {n} games are in the library: {games} (the output says why not the rest)"
 msgstr[0] "게임 {n}개 중 {k}개가 라이브러리에 있습니다: {games}(나머지가 없는 이유는 출력에 있습니다)"
 
-#: src/others.rs:865
+#: src/others.rs:898
 msgid "{launcher} couldn't start it (exit status {rc}): its output is in the log"
 msgstr "{launcher}이(가) 시작하지 못했습니다(종료 코드 {rc}): 출력은 로그에 있습니다"
 
-#: src/others.rs:867
+#: src/others.rs:900
 msgid "{launcher} didn't start it, or it closed at once"
 msgstr "{launcher}이(가) 시작하지 않았거나 바로 닫혔습니다"
 
@@ -7646,7 +8347,7 @@ msgstr "{m}MB"
 msgid "{m} min"
 msgstr "{m}분"
 
-#: src/ui/dialogs.rs:655
+#: src/ui/dialogs.rs:658
 msgid "{name} (a Windows game, from {how})"
 msgstr "{name}({how}에서 찾은 Windows 게임)"
 
@@ -7711,11 +8412,11 @@ msgstr "{name}에는 버전 슬롯 {slot}이(가) 없습니다"
 msgid "{name} is a folder"
 msgstr "{name}은(는) 폴더입니다"
 
-#: src/ui/mod.rs:1895
+#: src/ui/mod.rs:1911
 msgid "{name} is a framework package (a runtime apps depend on), not an app: importing it, so the apps that need it find it."
 msgstr "{name}은(는) 앱이 아니라 프레임워크 패키지(앱이 의존하는 런타임)입니다: 필요한 앱이 찾을 수 있도록 가져오는 중입니다."
 
-#: src/ui/mod.rs:1925
+#: src/ui/mod.rs:1941
 msgid "{name} is at version {slot}"
 msgstr "{name}은(는) 버전 {slot}입니다"
 
@@ -7739,9 +8440,9 @@ msgstr "{name}이(가) 설정되었습니다"
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr "{name}은(는) DOS 파일 이름(8.3)이 아닙니다"
 
-#: src/ui/mod.rs:1818
-msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox or PlayStation game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
-msgstr "{name}은(는) Pogue가 설치할 수 있는 항목이 아닙니다. 패키지 파일(.appx, .msix, .appxbundle, .msixbundle, Windows Phone .xap), Windows 설치 프로그램이나 프로그램(.exe, .msi), Windows 3.x나 DOS 게임(.exe, .com), Android 게임(.apk, .xapk, .apks, .apkm), Xbox 또는 PlayStation 게임, 게임 폴더, .pogue 번들, 디스크 이미지(.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)를 끌어다 놓으세요."
+#: src/ui/mod.rs:1834
+msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a Linux game, a console game, a classic adventure, a Flash game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr "{name}은(는) Pogue가 설치할 수 있는 항목이 아닙니다. 패키지 파일(.appx, .msix, .appxbundle, .msixbundle, Windows Phone .xap), Windows 설치 프로그램이나 프로그램(.exe, .msi), Windows 3.x나 DOS 게임(.exe, .com), Android 게임(.apk, .xapk, .apks, .apkm), Linux 게임, 콘솔 게임, 고전 어드벤처 게임, Flash 게임, 게임 폴더, .pogue 번들, 디스크 이미지(.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)를 끌어다 놓으세요."
 
 #: src/uwp.rs:435
 msgid "{name} needs the framework package {n} (version {v} or later), which isn't imported: copy it from C:\\Program Files\\WindowsApps on a Windows PC and import it"
@@ -7759,15 +8460,15 @@ msgstr "{name}에서 게임을 보내려고 합니다."
 msgid "{name} wants to send you saves for games you have."
 msgstr "{name}에서 가지고 있는 게임의 저장 데이터를 보내려고 합니다."
 
-#: src/ui/mod.rs:1445
+#: src/ui/mod.rs:1452
 msgid "{name} {slot} stays as it was: {e}"
 msgstr "{name} {slot}은(는) 그대로 둡니다: {e}"
 
-#: src/ui/dialogs.rs:651
+#: src/ui/dialogs.rs:654
 msgid "{name} {version} (from {how})"
 msgstr "{name} {version}({how}에서 찾음)"
 
-#: src/ui/dialogs.rs:521
+#: src/ui/dialogs.rs:524
 msgid "{name} {version} — another version of {title}"
 msgstr "{name} {version} — {title}의 다른 버전"
 
@@ -7779,21 +8480,21 @@ msgstr "{name}의 Pogue는 저장 데이터만 따로 받을 수 없습니다: �
 msgid "{name}'s Pogue is too new for this one: update Pogue"
 msgstr "{name}의 Pogue가 이 Pogue보다 너무 새롭습니다: Pogue를 업데이트하세요"
 
-#: src/android.rs:753
-#: src/consoles.rs:717
-#: src/consoles.rs:725
-#: src/consoles.rs:730
-#: src/consoles.rs:741
+#: src/android.rs:754
+#: src/consoles.rs:812
+#: src/consoles.rs:820
+#: src/consoles.rs:825
+#: src/consoles.rs:836
 #: src/ui/consoles.rs:80
 #: src/ui/consoles.rs:81
 #: src/ui/folders.rs:86
 #: src/ui/folders.rs:295
-#: src/ui/mod.rs:1371
-#: src/ui/mod.rs:1828
+#: src/ui/mod.rs:1378
+#: src/ui/mod.rs:1844
 msgid "{name}: {message}"
 msgstr "{name}: {message}"
 
-#: src/ui/dialogs.rs:755
+#: src/ui/dialogs.rs:758
 msgid "{new} instead of {owner}"
 msgstr "{owner} 대신 {new}"
 
@@ -7837,7 +8538,7 @@ msgid "{n} file didn't arrive right"
 msgid_plural "{n} files didn't arrive right"
 msgstr[0] "파일 {n}개가 제대로 도착하지 않았습니다"
 
-#: src/ui/mod.rs:2181
+#: src/ui/mod.rs:2197
 msgid "{n} found"
 msgid_plural "{n} found"
 msgstr[0] "{n}개 찾음"
@@ -7858,7 +8559,7 @@ msgid "{n} game is in the library: {titles}"
 msgid_plural "{n} games are in the library: {titles}"
 msgstr[0] "게임 {n}개가 라이브러리에 있습니다: {titles}"
 
-#: src/consoles.rs:782
+#: src/consoles.rs:877
 msgid "{n} game is in your library"
 msgid_plural "{n} games are in your library"
 msgstr[0] "게임 {n}개가 라이브러리에 있습니다"
@@ -7905,7 +8606,7 @@ msgstr[0] "무료 추가 콘텐츠 {n}개 중 {on}개 켜짐"
 msgid "{other} is using the CD drive: close it first"
 msgstr "{other}이(가) CD 드라이브를 사용 중입니다: 먼저 닫으세요"
 
-#: src/ui/mod.rs:1881
+#: src/ui/mod.rs:1897
 msgid "{path} doesn't exist."
 msgstr "{path}이(가) 없습니다."
 
@@ -7914,8 +8615,8 @@ msgstr "{path}이(가) 없습니다."
 msgid "{path}: a folder is in the way"
 msgstr "{path}: 같은 이름의 폴더가 있어 둘 수 없음"
 
-#: src/ui/dialogs.rs:1229
-#: src/ui/dialogs.rs:1235
+#: src/ui/dialogs.rs:1232
+#: src/ui/dialogs.rs:1238
 msgid "{product} on GitHub"
 msgstr "GitHub의 {product}"
 
@@ -7936,7 +8637,7 @@ msgstr "{repo}에 릴리스가 없습니다"
 msgid "{runner} {tag} is installed"
 msgstr "{runner} {tag} 설치됨"
 
-#: src/ui/dialogs.rs:761
+#: src/ui/dialogs.rs:764
 msgid "{scheme}// links"
 msgstr "{scheme}// 링크"
 
@@ -7953,7 +8654,7 @@ msgstr "{slot}은(는) 현재 설정된 {name}의 버전입니다: 먼저 다른
 msgid "{text} (found beside the game)"
 msgstr "{text}(게임 옆에서 찾음)"
 
-#: src/android.rs:777
+#: src/android.rs:778
 msgid "{titles} is installed."
 msgid_plural "{titles} are installed."
 msgstr[0] "{titles}이(가) 설치되었습니다."
@@ -7980,7 +8681,7 @@ msgstr "{title}을(를) 읽을 수 없습니다: {e}"
 msgid "{title} can't start: {why}."
 msgstr "{title}을(를) 시작할 수 없습니다: {why}."
 
-#: src/ui/mod.rs:1385
+#: src/ui/mod.rs:1392
 msgid "{title} crashed."
 msgstr "{title}이(가) 충돌했습니다."
 
@@ -7993,11 +8694,11 @@ msgstr "{title}이(가) 충돌했습니다. 아래 백트레이스와 로그가 
 msgid "{title} didn't run"
 msgstr "{title}이(가) 실행되지 않았습니다"
 
-#: src/ui/mod.rs:1388
+#: src/ui/mod.rs:1395
 msgid "{title} didn't start: {e}."
 msgstr "{title}을(를) 시작하지 못했습니다: {e}."
 
-#: src/ui/consoles.rs:527
+#: src/ui/consoles.rs:570
 msgid "{title} for several players"
 msgstr "{title} 여러 명이 플레이"
 
@@ -8012,6 +8713,10 @@ msgstr "{title}은(는) 32비트인데 이 wine-pogue는 64비트 프로그램�
 #: src/play.rs:842
 msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner: check for updates in Settings."
 msgstr "{title}은(는) 32비트 게임이라 64비트 전용 러너로는 실행할 수 없습니다. wine-pogue-runner가 필요합니다. 설정에서 업데이트를 확인하세요."
+
+#: src/ui/consoles.rs:404
+msgid "{title} is a program for Linux. When it runs, it can do whatever you can do on this computer. Start it only if you know where it comes from."
+msgstr "{title}은(는) Linux용 프로그램입니다. 실행하면 이 컴퓨터에서 내가 할 수 있는 모든 작업을 할 수 있습니다. 출처를 아는 경우에만 시작하세요."
 
 #: src/bundle.rs:326
 msgid "{title} is a whole Windows installation, which a bundle can't carry yet."
@@ -8035,30 +8740,30 @@ msgstr "{title}은(는) 이미 라이브러리에 있습니다."
 msgid "{title} is in the library: start it to install Windows"
 msgstr "{title}이(가) 라이브러리에 추가되었습니다. 시작하면 Windows를 설치합니다"
 
-#: src/consoles.rs:781
+#: src/consoles.rs:876
 msgid "{title} is in your library"
 msgstr "{title}이(가) 라이브러리에 있습니다"
 
-#: src/consoles.rs:740
+#: src/consoles.rs:835
 msgid "{title} is installed"
 msgstr "{title}이(가) 설치되었습니다"
 
-#: src/ui/mod.rs:678
+#: src/ui/mod.rs:684
 msgid "{title} is installed."
 msgstr "{title}이(가) 설치되었습니다."
 
-#: src/android.rs:797
-#: src/ui/consoles.rs:218
-#: src/ui/mod.rs:2128
-#: src/ui/mod.rs:2150
+#: src/android.rs:798
+#: src/ui/consoles.rs:237
+#: src/ui/mod.rs:2144
+#: src/ui/mod.rs:2166
 #: src/ui/windows.rs:1131
 msgid "{title} is removed"
 msgstr "{title}이(가) 제거되었습니다"
 
 #: src/export/games.rs:25
 #: src/export.rs:127
-#: src/ui/mod.rs:2103
-#: src/ui/mod.rs:2135
+#: src/ui/mod.rs:2119
+#: src/ui/mod.rs:2151
 msgid "{title} is running: close it first"
 msgstr "{title}이(가) 실행 중입니다: 먼저 닫으세요"
 
@@ -8066,11 +8771,11 @@ msgstr "{title}이(가) 실행 중입니다: 먼저 닫으세요"
 msgid "{title} is running: shut it down first"
 msgstr "{title}이(가) 실행 중입니다. 먼저 시스템을 종료하세요"
 
-#: src/ui/dialogs.rs:486
+#: src/ui/dialogs.rs:489
 msgid "{title} is set up already (version {version})."
 msgstr "{title}은(는) 이미 설정되어 있습니다(버전 {version})."
 
-#: src/ui/dialogs.rs:487
+#: src/ui/dialogs.rs:490
 msgid "{title} is set up already, in {n} version."
 msgid_plural "{title} is set up already, in {n} versions."
 msgstr[0] "{title}은(는) 이미 {n}개 버전으로 설정되어 있습니다."
@@ -8084,8 +8789,8 @@ msgid "{title} is still being installed: finish that first"
 msgstr "{title}이(가) 아직 설치 중입니다. 먼저 마치세요"
 
 #: src/ui/android.rs:222
-#: src/ui/consoles.rs:213
-#: src/ui/mod.rs:2084
+#: src/ui/consoles.rs:232
+#: src/ui/mod.rs:2100
 #: src/ui/windows.rs:1111
 msgid "{title} is still in Steam: {e}"
 msgstr "{title}이(가) 아직 Steam에 있습니다: {e}"
@@ -8119,7 +8824,7 @@ msgstr "{title}은(는) 여기 설치되지 않은 Proton(umu-run)으로 실행�
 msgid "{title} runs with Proton here: the copy runs it with wine-pogue's Wine"
 msgstr "{title}은(는) 여기서 Proton으로 실행됩니다. 사본은 wine-pogue의 Wine으로 실행합니다"
 
-#: src/ui/mod.rs:1721
+#: src/ui/mod.rs:1728
 msgid "{title} starts in 386 mode now, on MS-DOS {version}."
 msgstr "이제 {title}은(는) MS-DOS {version}에서 386 모드로 시작합니다."
 
@@ -8129,11 +8834,11 @@ msgid "{title} stopped after {n} second with exit status {status}."
 msgid_plural "{title} stopped after {n} seconds with exit status {status}."
 msgstr[0] "{title}이(가) {n}초 후 종료 코드 {status}(으)로 멈췄습니다."
 
-#: src/ui/mod.rs:1389
+#: src/ui/mod.rs:1396
 msgid "{title} stopped with exit status {status}."
 msgstr "{title}이(가) 종료 코드 {status}(으)로 멈췄습니다."
 
-#: src/ui/mod.rs:1387
+#: src/ui/mod.rs:1394
 msgid "{title} stopped: {e}."
 msgstr "{title}이(가) 중지되었습니다: {e}."
 
@@ -8141,7 +8846,7 @@ msgstr "{title}이(가) 중지되었습니다: {e}."
 msgid "{title} was added from your folders"
 msgstr "폴더에서 {title}을(를) 추가했습니다"
 
-#: src/ui/mod.rs:680
+#: src/ui/mod.rs:686
 msgid "{title} {version} is installed."
 msgstr "{title} {version}이(가) 설치되었습니다."
 
@@ -8169,7 +8874,7 @@ msgstr "번들에 {title}의 설정이 없습니다"
 msgid "{title}'s settings can't be read: {e}"
 msgstr "{title}의 설정을 읽을 수 없습니다: {e}"
 
-#: src/ui/mod.rs:723
+#: src/ui/mod.rs:729
 msgid "{title}: done"
 msgstr "{title}: 완료"
 
@@ -8177,7 +8882,7 @@ msgstr "{title}: 완료"
 msgid "{title}: the saves are as they were on {date}"
 msgstr "{title}: 저장 데이터를 {date} 상태로 되돌렸습니다"
 
-#: src/ui/mod.rs:1247
+#: src/ui/mod.rs:1254
 msgid "{title}: {e}"
 msgstr "{title}: {e}"
 
@@ -8193,11 +8898,11 @@ msgstr "{url}: 올바른 파일이 아닙니다(SHA-256이 일치하지 않음)"
 msgid "{version} (folder missing)"
 msgstr "{version}(폴더 없음)"
 
-#: src/ui/mod.rs:792
+#: src/ui/mod.rs:798
 msgid "{version} is the newest"
 msgstr "{version}이(가) 최신 버전입니다"
 
-#: src/ui/mod.rs:2874
+#: src/ui/mod.rs:2894
 msgid "{what} ({why})"
 msgstr "{what}({why})"
 
@@ -8243,7 +8948,7 @@ msgstr "■  강제 종료"
 msgid "■  Stop"
 msgstr "■  중지"
 
-#: src/ui/consoles.rs:596
+#: src/ui/consoles.rs:640
 #: src/ui/game_menu.rs:119
 #: src/ui/sidebar.rs:171
 msgid "▶  Play"
@@ -8257,7 +8962,7 @@ msgstr "☰ 모든 동작"
 msgid "⚠ Crash backtrace"
 msgstr "⚠ 충돌 백트레이스"
 
-#: src/ui/mod.rs:2815
+#: src/ui/mod.rs:2835
 msgid "⚠ {n} warning: see Output"
 msgid_plural "⚠ {n} warnings: see Output"
 msgstr[0] "⚠ 경고 {n}개: 출력을 확인하세요"

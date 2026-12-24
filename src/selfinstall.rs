@@ -255,7 +255,7 @@ pub fn write_menu_entry(exe: &Path) -> Result<(), String> {
     let mimes: Vec<&str> = MIME_TYPES.iter().map(|m| m.0).collect();
     let entry = format!(
         "[Desktop Entry]\nType=Application\nName=Pogue\nGenericName=Game Launcher\n\
-         Comment=Install and play Windows games and apps with wine-pogue: Microsoft Store and UWP, Windows 8, Windows Phone, Silverlight, Windows 3.x and DOS, and Android, Xbox and PlayStation games\n\
+         Comment=Install and play Windows games and apps with wine-pogue: Microsoft Store and UWP, Windows 8, Windows Phone, Silverlight, Windows 3.x and DOS, and Linux, Android and console games\n\
          Exec={} %U\nIcon={}\nTerminal=false\nCategories=Game;\nKeywords=pogue;uwp;appx;msix;xap;wine;xbox;store;windows;phone;silverlight;dos;retro;android;apk;xbox360;playstation;ps1;ps2;ps3;\n\
          MimeType={};x-scheme-handler/pogue;\nStartupWMClass={APP_ID}\nStartupNotify=true\n",
         util::desktop_quote(&exe.to_string_lossy()),

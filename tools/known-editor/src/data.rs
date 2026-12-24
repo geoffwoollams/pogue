@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 /// The order an entry's fields are written in; any others follow.
-const ORDER: &[&str] = &["id", "title", "kind", "exe", "sha256", "releases", "package", "min_pogue", "icon", "cover", "wide", "notes", "options"];
+const ORDER: &[&str] = &["id", "title", "kind", "exe", "sha256", "releases", "package", "game", "min_pogue", "icon", "cover", "wide", "notes", "options"];
 
 pub struct List {
     pub path: PathBuf,
@@ -164,10 +164,12 @@ pub fn set_list(e: &mut Value, key: &str, v: &[String]) {
 pub fn kind_of(e: &Value) -> For {
     match str_of(e, "kind").as_str() {
         "store" => For::Store,
+        "console" => For::Console,
         "dos" => For::Dos,
         "win3x" => For::Win3x,
         "windows" => For::Windows,
         _ if !list_of(e, "package").is_empty() => For::Store,
+        _ if !list_of(e, "game").is_empty() => For::Console,
         // entries without a kind (written by hand): from the options only one kind has
         _ if option(e, "dos").is_some() => For::Dos,
         _ if option(e, "zoom").is_some() || option(e, "keep_size").is_some() => For::Win3x,
@@ -182,6 +184,7 @@ pub fn kind_key(k: For) -> &'static str {
         For::Win3x => "win3x",
         For::Dos => "dos",
         For::Store => "store",
+        For::Console => "console",
     }
 }
 
@@ -191,6 +194,7 @@ pub fn kind_label(k: For) -> &'static str {
         For::Win3x => "Windows 3.x game",
         For::Dos => "DOS game",
         For::Store => "Store app",
+        For::Console => "Console, adventure, Flash or Linux game",
     }
 }
 
@@ -385,6 +389,7 @@ pub fn set_art(list: &mut List, i: usize, slot: &str, data: &[u8]) -> Result<Opt
 pub fn merge(into: &mut Value, from: &Value) -> Vec<String> {
     let before_hashes = list_of(into, "sha256").len();
     let before_packages = list_of(into, "package").len();
+    let before_games = list_of(into, "game").len();
     let before_options = flat_options(into).len();
     let had: Vec<&str> = SLOTS.iter().map(|s| s.0).filter(|s| into.get(*s).is_some()).collect();
     if let (Value::Object(a), Value::Object(b)) = (&mut *into, from) {
@@ -399,6 +404,10 @@ pub fn merge(into: &mut Value, from: &Value) -> Vec<String> {
     let n = list_of(into, "package").len() - before_packages;
     if n > 0 {
         out.push(format!("{n} package name{}", if n == 1 { "" } else { "s" }));
+    }
+    let n = list_of(into, "game").len() - before_games;
+    if n > 0 {
+        out.push(format!("{n} game{}", if n == 1 { "" } else { "s" }));
     }
     for (slot, label, _) in SLOTS {
         if !had.contains(slot) && into.get(*slot).is_some() {
@@ -472,8 +481,8 @@ pub fn check(list: &List, published: &BTreeMap<String, Vec<String>>) -> Vec<Prob
         }
         let shas = list_of(e, "sha256");
         let pkgs = list_of(e, "package");
-        if shas.is_empty() && pkgs.is_empty() {
-            p(Some(i), true, format!("{name}: nothing to find it by (no program hash or package name)"));
+        if shas.is_empty() && pkgs.is_empty() && list_of(e, "game").is_empty() {
+            p(Some(i), true, format!("{name}: nothing to find it by (no program hash, package name or game)"));
         }
         for h in &shas {
             if h.len() != 64 || !h.chars().all(|c| c.is_ascii_hexdigit()) {

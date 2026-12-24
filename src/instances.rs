@@ -504,6 +504,11 @@ fn picture(c: Console) -> Picture {
         Console::Psx => Picture { size: (320, 240), steps: WHOLE, weak: 6.0 },
         Console::Ps2 => Picture { size: (597, 448), steps: WHOLE, weak: 2.0 },
         Console::Ps3 => Picture { size: (1280, 720), steps: &[(1.0, "1"), (1.5, "1.5"), (2.0, "2"), (3.0, "3")], weak: 1.0 },
+        Console::Nintendo | Console::Dreamcast => Picture { size: (640, 480), steps: WHOLE, weak: 2.0 },
+        Console::Psp => Picture { size: (480, 272), steps: WHOLE, weak: 3.0 },
+        Console::Nds => Picture { size: (256, 384), steps: WHOLE, weak: 3.0 },
+        // (these are drawn as they were)
+        Console::Cartridge | Console::Adventure | Console::Flash | Console::Linux => Picture { size: (640, 480), steps: &WHOLE[..1], weak: 1.0 },
     }
 }
 
@@ -524,7 +529,7 @@ fn for_part(c: Console, o: &Options, part: Option<(u32, u32)>, strong: bool) -> 
             if o.resolution == 0 {
                 o.resolution = size.parse().unwrap_or(1);
             }
-        } else if !o.set.contains_key("resolution") {
+        } else if c.runner().choices().iter().any(|c| c.set == "resolution") && !o.set.contains_key("resolution") {
             o.set.insert("resolution".into(), size.into());
         }
     }
@@ -971,6 +976,6 @@ mod tests {
         let i = instance(&cmd, Path::new("/l/run.log"), true);
         assert_eq!((i.command.len(), i.env["A"].as_deref(), i.env["B"].as_deref(), i.keyboard), (3, Some("1"), None, true));
         let s = crate::settings::Settings::default();
-        assert_eq!(Console::ALL.map(|c| c.most_instances(&s)), [1, 4, 2, 4, 1]);
+        assert_eq!(Console::ALL.map(|c| c.most_instances(&s)), [1, 4, 2, 4, 1, 4, 4, 4, 4, 4, 1, 1, 1]);
     }
 }

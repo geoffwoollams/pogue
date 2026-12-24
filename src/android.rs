@@ -710,6 +710,7 @@ fn to_game(l: Listed) -> Game {
         open_launcher: None,
         matcher: Default::default(),
         kind: None,
+        system: None,
         known: None,
         version: Some(l.version).filter(|v| !v.is_empty()),
     }

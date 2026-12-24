@@ -2,7 +2,7 @@
 //! should know about them: their name (GAUNTLET.EXE is "Gauntlet II"), their options (a DOS game's PC speed, its
 //! controller layout, a Store app's phone mode ...), notes shown in the sidebar, and their pictures (an icon for DOS
 //! games, which have none). Windows, Windows 3.x and DOS games are found in it by their program's SHA-256, Store
-//! (UWP) apps by their package name. It's fetched each time the library opens (kept in ~/.cache/pogue/knownapps.json
+//! (UWP) apps by their package name, and consoles' games by what Pogue calls them ("psp:ulus10160"). It's fetched each time the library opens (kept in ~/.cache/pogue/knownapps.json
 //! for when it can't be), and every game is matched against it, as is each one added: names, defaults and art reach
 //! players without a Pogue release.
 //!
@@ -70,6 +70,8 @@ pub struct Entry {
     pub sha256: Vec<String>,
     /// A Store app: its package name (Microsoft.MinecraftUWP) or family name (with the publisher's hash).
     pub package: Vec<String>,
+    /// A console's game, classic adventure, Flash or Linux game: Pogue's name for each release of it ("psp:ulus10160").
+    pub game: Vec<String>,
     /// The oldest Pogue that can use the entry ("0.7.0").
     pub min_pogue: Option<String>,
     pub icon: Option<Art>,
@@ -237,6 +239,10 @@ impl Db {
     pub fn find_package(&self, name: &str, family: Option<&str>) -> Option<&Entry> {
         self.apps.iter().find(|e| e.package.iter().any(|p| p.trim().eq_ignore_ascii_case(name)
             || family.is_some_and(|f| p.trim().eq_ignore_ascii_case(f))))
+    }
+    /// A console's game, by Pogue's name for it.
+    pub fn find_game(&self, key: &str) -> Option<&Entry> {
+        self.apps.iter().find(|e| e.game.iter().any(|g| g.trim().eq_ignore_ascii_case(key)))
     }
     pub fn by_id(&self, id: &str) -> Option<&Entry> {
         self.apps.iter().find(|e| e.id == id)
@@ -679,7 +685,9 @@ fn uwp_art_path(what: &str, art: &Art) -> PathBuf {
 /// fetched: pictures only once they're downloaded (refresh does that).
 pub fn decorate(db: &Db, apps: &mut [App]) {
     for a in apps.iter_mut() {
-        let Some(e) = db.find_package(&a.name, a.family.as_deref()) else { continue };
+        let console = a.other.as_ref().is_some_and(|g| crate::consoles::Console::of(g.source).is_some());
+        let found = if console { db.find_game(&a.name) } else { db.find_package(&a.name, a.family.as_deref()) };
+        let Some(e) = found else { continue };
         a.known = Some(e.id.clone());
         if let Some(t) = e.title.as_ref().filter(|t| !t.trim().is_empty()) {
             a.display_name = Some(t.trim().to_string());
@@ -739,6 +747,16 @@ pub fn refresh(rt: &Runtime, report: impl Fn(Vec<String>) + Sync) -> bool {
         }
     });
     let mut any = changed.into_inner() || *fetched.as_ref().unwrap_or(&false);
+    let mut new = false;
+    for c in crate::consoles::Console::ALL {
+        for id in c.games().keys() {
+            new |= fetch_art(db.find_game(&format!("{}:{id}", c.source().key())));
+        }
+    }
+    if new {
+        report(Vec::new());
+        any = true;
+    }
     if rt.installed() {
         if let Ok(apps) = crate::apps::load(rt) {
             let mut uwp = false;
@@ -763,10 +781,41 @@ pub fn refresh(rt: &Runtime, report: impl Fn(Vec<String>) + Sync) -> bool {
     any
 }
 
-/// Match a Store app against the list: its options, and its pictures downloaded. Whether anything changed.
-fn match_uwp(rt: &Runtime, db: &Db, a: &App) -> bool {
-    let entry = db.find_package(&a.name, a.family.as_deref());
-    let mut any = apply_uwp(rt, a, entry);
+/// What the list sets for a console's game: how its options are until the player changes one. Only what the player could
+/// choose too.
+pub fn console_options(db: &Db, c: crate::consoles::Console, id: &str) -> crate::consoles::Options {
+    let mut o = crate::consoles::Options::default();
+    let Some(e) = db.find_game(&format!("{}:{id}", c.source().key())) else { return o };
+    o.windowed = e.options.get("windowed").and_then(Value::as_bool).unwrap_or(o.windowed);
+    if let Some(r) = e.options.get("resolution").and_then(Value::as_f64).filter(|r| c.runner().resolutions().iter().any(|x| x.0 as f64 == *r)) {
+        o.resolution = r as u8;
+    }
+    for (name, value) in e.options.get("set").and_then(Value::as_str).unwrap_or_default().lines().filter_map(|l| l.trim().split_once('=')) {
+        if let Some(x) = c.runner().choices().iter().find(|x| x.set == name && x.values.iter().any(|v| v.0 == value)) {
+            x.choose(&mut o, value);
+        }
+    }
+    o
+}
+
+/// A game's options as the list writes them.
+fn console_values(o: &crate::consoles::Options) -> Map<String, Value> {
+    let mut m = Map::new();
+    if o.windowed {
+        m.insert("windowed".into(), true.into());
+    }
+    if o.resolution != 0 {
+        m.insert("resolution".into(), o.resolution.into());
+    }
+    if !o.set.is_empty() {
+        m.insert("set".into(), o.set.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join("\n").into());
+    }
+    m
+}
+
+/// The pictures of an entry of a Store app or a console's game, downloaded. Whether there are new ones.
+fn fetch_art(entry: Option<&Entry>) -> bool {
+    let mut any = false;
     for (what, art) in entry.iter().flat_map(|e| [("icon", &e.icon), ("cover", &e.cover), ("wide", &e.wide)]) {
         if let Some(art) = art {
             let p = uwp_art_path(what, art);
@@ -776,6 +825,13 @@ fn match_uwp(rt: &Runtime, db: &Db, a: &App) -> bool {
         }
     }
     any
+}
+
+/// Match a Store app against the list: its options, and its pictures downloaded. Whether anything changed.
+fn match_uwp(rt: &Runtime, db: &Db, a: &App) -> bool {
+    let entry = db.find_package(&a.name, a.family.as_deref());
+    let any = apply_uwp(rt, a, entry);
+    fetch_art(entry) || any
 }
 
 /// A Store app just set up (every version of it), matched against the list as last fetched, as a Windows game is
@@ -811,8 +867,8 @@ fn stale_art(db: &Db, names: &[String]) -> Vec<String> {
 
 /// Whether a flattened key ("dos.cycles", "controls.a") is an option the list may set for these games.
 fn listed_key(key: &str, store: bool) -> bool {
-    use crate::knownapps_schema::{For, Kind, FIELDS};
-    FIELDS.iter().any(|f| f.games.contains(&For::Store) == store
+    use crate::knownapps_schema::{Kind, FIELDS};
+    FIELDS.iter().any(|f| f.is_for(store)
         && (f.key == key || (matches!(f.kind, Kind::Controls) && key.starts_with("controls."))))
 }
 
@@ -904,6 +960,18 @@ pub fn games_for_list(rt: &Runtime) -> String {
         }
         out.push(e);
     }
+    let db = load();
+    for c in crate::consoles::Console::ALL {
+        for (id, k) in c.games() {
+            let key = format!("{}:{id}", c.source().key());
+            let mut e = serde_json::json!({ "kind": "console", "id": key, "game": key, "title": k.name, "title_auto": true,
+                                            "options": console_values(&crate::consoles::Options::load(c, &id)) });
+            if let Some(known) = db.find_game(&key) {
+                e["known"] = Value::String(known.id.clone());
+            }
+            out.push(e);
+        }
+    }
     if rt.installed() {
         for a in crate::apps::load(rt).unwrap_or_default().iter().filter(|a| a.error.is_none() && a.other.is_none()) {
             let mut e = serde_json::json!({ "kind": "store", "id": a.name, "title": a.title(), "package": a.name,
@@ -940,6 +1008,25 @@ mod tests {
 
     fn entry(json: &str) -> Entry {
         serde_json::from_str(json).unwrap()
+    }
+
+    #[test]
+    fn what_the_list_sets_for_a_console_game() {
+        use crate::consoles::{Console, Options};
+        let e = entry(r#"{"id":"x","game":["PSP:ULUS10160"],"options":{"windowed":true,"resolution":200,"set":"transparency=exact\nnobody=1\nvsync=what"}}"#);
+        let db = Db { format: 1, apps: vec![e] };
+        let o = console_options(&db, Console::Psp, "ulus10160");
+        assert!(o.windowed && o.resolution == 0);
+        // only what the player could choose
+        let could = |k: &str, v: &str| Console::Psp.runner().choices().iter().any(|x| x.set == k && x.values.iter().any(|y| y.0 == v));
+        assert!(o.set.iter().all(|(k, v)| could(k, v)));
+        assert_eq!(console_options(&db, Console::Psp, "other"), Options::default());
+        assert_eq!(console_options(&db, Console::Nds, "ulus10160"), Options::default());
+        assert!(option_keys_are_apart());
+    }
+
+    fn option_keys_are_apart() -> bool {
+        !win_options().contains(&"set") && !uwp_options().contains(&"set") && !win_options().contains(&"resolution")
     }
 
     #[test]
@@ -1092,9 +1179,13 @@ mod tests {
         use crate::knownapps_schema::{For, FIELDS};
         let g = serde_json::to_value(WinGame { zoom: Some(1.0), winver: Some("win95".into()), ..Default::default() }).unwrap();
         let store = uwp_flat(&AppOptions::default());
+        let options = serde_json::to_value(crate::consoles::Options { windowed: true, set: [("a".to_string(), "b".to_string())].into(), ..Default::default() }).unwrap();
         for f in FIELDS {
             if f.games.contains(&For::Store) {
                 assert!(store.contains_key(f.key), "{} isn't a Store app option", f.key);
+            } else if f.games.contains(&For::Console) {
+                // (`set` is written as lines, and read into the options' own map)
+                assert!(options.get(f.key).is_some(), "{} isn't a console option", f.key);
             } else {
                 let v = f.key.split('.').try_fold(&g, |v, k| v.get(k));
                 assert!(v.is_some(), "{} isn't a WinGame field", f.key);

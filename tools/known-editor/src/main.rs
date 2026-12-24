@@ -788,20 +788,20 @@ impl Editor {
                 order.sort_by_key(|&i| str_of(&l.apps()[i], "title").to_lowercase());
                 for i in order {
                     let e = &l.apps()[i];
-                    let hay = format!("{} {} {} {} {}", str_of(e, "title"), str_of(e, "id"), str_of(e, "exe"), list_of(e, "sha256").join(" "), list_of(e, "package").join(" ")).to_lowercase();
+                    let hay = format!("{} {} {} {} {}", str_of(e, "title"), str_of(e, "id"), str_of(e, "exe"), list_of(e, "sha256").join(" "), list_of(e, "package").join(" ") + " " + &list_of(e, "game").join(" ")).to_lowercase();
                     if !q.is_empty() && !hay.contains(&q) {
                         continue;
                     }
                     let title = if str_of(e, "title").is_empty() { str_of(e, "id") } else { str_of(e, "title") };
                     let k = kind_of(e);
-                    let n = list_of(e, "sha256").len() + list_of(e, "package").len();
+                    let n = list_of(e, "sha256").len() + list_of(e, "package").len() + list_of(e, "game").len();
                     let text = match marks.get(&i) {
                         Some(true) => RichText::new(format!("✖ {title}")).color(Color32::LIGHT_RED),
                         Some(false) => RichText::new(format!("⚠ {title}")).color(Color32::from_rgb(220, 170, 60)),
                         None => RichText::new(title),
                     };
                     let r = list_row(ui, self.selected == Some(i), text);
-                    let r = r.on_hover_text(format!("{} · {n} {}", kind_label(k), if k == For::Store { "package(s)" } else { "release(s)" }));
+                    let r = r.on_hover_text(format!("{} · {n} {}", kind_label(k), if k == For::Store { "package(s)" } else if k == For::Console { "game(s)" } else { "release(s)" }));
                     if r.clicked() {
                         self.selected = Some(i);
                         self.picking = None;
@@ -903,7 +903,7 @@ impl Editor {
                 ui.label("Kind");
                 let mut kk = k;
                 egui::ComboBox::from_id_salt("kind").selected_text(kind_label(kk)).show_ui(ui, |ui| {
-                    for x in [For::Windows, For::Win3x, For::Dos, For::Store] {
+                    for x in [For::Windows, For::Win3x, For::Dos, For::Store, For::Console] {
                         ui.selectable_value(&mut kk, x, kind_label(x));
                     }
                 });
@@ -911,7 +911,7 @@ impl Editor {
                     data::set_str(e, "kind", data::kind_key(kk));
                 }
                 ui.end_row();
-                if k != For::Store {
+                if !matches!(k, For::Store | For::Console) {
                     ui.label("Program");
                     let mut exe = str_of(e, "exe");
                     if ui.add(egui::TextEdit::singleline(&mut exe).roomy().hint_text("GAUNTLET.EXE (a note for readers)").desired_width(260.0)).changed() {
@@ -941,9 +941,10 @@ impl Editor {
             ui.add_space(6.0);
 
             // ------------------------------------------------------------------ what finds it
-            if k == For::Store {
-                ui.heading("Package names");
-                let mut pk = list_of(e, "package");
+            if matches!(k, For::Store | For::Console) {
+                let key = if k == For::Store { "package" } else { "game" };
+                ui.heading(if k == For::Store { "Package names" } else { "Games (Pogue's name for each release)" });
+                let mut pk = list_of(e, key);
                 let mut remove = None;
                 for (j, p) in pk.iter().enumerate() {
                     ui.horizontal(|ui| {
@@ -955,20 +956,23 @@ impl Editor {
                 }
                 if let Some(j) = remove {
                     pk.remove(j);
-                    data::set_list(e, "package", &pk);
+                    data::set_list(e, key, &pk);
                 }
                 ui.horizontal(|ui| {
-                    ui.add(egui::TextEdit::singleline(&mut self.new_package).roomy().hint_text("Publisher.AppName").desired_width(300.0));
+                    ui.add(egui::TextEdit::singleline(&mut self.new_package).roomy().hint_text(if k == For::Store { "Publisher.AppName" } else { "psp:ulus10160" }).desired_width(300.0));
                     if ui.button("Add").clicked() && !self.new_package.trim().is_empty() {
                         pk.push(self.new_package.trim().to_string());
-                        data::set_list(e, "package", &pk);
+                        data::set_list(e, key, &pk);
                         self.new_package.clear();
+                    }
+                    if k == For::Console {
+                        return;
                     }
                     egui::ComboBox::from_id_salt("installed").selected_text("From installed apps…").width(240.0).show_ui(ui, |ui| {
                         for n in installed_packages() {
                             if ui.selectable_label(false, &n).clicked() && !pk.contains(&n) {
                                 pk.push(n);
-                                data::set_list(e, "package", &pk);
+                                data::set_list(e, key, &pk);
                             }
                         }
                     });
@@ -1303,6 +1307,7 @@ impl Editor {
                     m.remove("sha256");
                     m.remove("releases");
                     m.remove("package");
+                    m.remove("game");
                 }
                 l.apps_mut().push(e);
                 self.selected = Some(l.apps().len() - 1);

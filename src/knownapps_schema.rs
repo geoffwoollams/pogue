@@ -14,6 +14,8 @@ pub enum For {
     Dos,
     /// Store (UWP) apps.
     Store,
+    /// Consoles' games, classic adventures, Flash and Linux games.
+    Console,
 }
 
 /// How a field's value is written in the list, and edited.
@@ -48,12 +50,20 @@ pub struct Field {
     pub since: &'static str,
 }
 
+impl Field {
+    /// Whether it is for Store apps, or else for Windows, Windows 3.x or DOS games.
+    pub fn is_for(&self, store: bool) -> bool {
+        self.games.iter().any(|g| if store { *g == For::Store } else { !matches!(g, For::Store | For::Console) })
+    }
+}
+
 /// The first Pogue with the list.
 pub const FIRST_VERSION: &str = "0.7.0";
 
 const WIN: &[For] = &[For::Windows, For::Win3x, For::Dos];
 const RETRO: &[For] = &[For::Win3x, For::Dos];
 const STORE: &[For] = &[For::Store];
+const CONSOLE: &[For] = &[For::Console];
 
 pub const FIELDS: &[Field] = &[
     // Windows, Windows 3.x and DOS games (wingames::WinGame's fields)
@@ -99,6 +109,12 @@ pub const FIELDS: &[Field] = &[
             kind: Kind::Choice(POINTER), games: STORE, since: FIRST_VERSION },
     Field { key: "exe", label: "Program to start", help: "A program inside the package, as Windows writes it (Bin\\Game.exe)", kind: Kind::Text, games: STORE, since: FIRST_VERSION },
     Field { key: "env", label: "Environment variables", help: "NAME=value, one per line", kind: Kind::Env, games: STORE, since: FIRST_VERSION },
+    // consoles' games (consoles::Options)
+    Field { key: "windowed", label: "Start in a window", help: "Rather than full screen", kind: Kind::Bool, games: CONSOLE, since: "0.8.0" },
+    Field { key: "resolution", label: "Resolution", help: "Times the console's own (null: Automatic)",
+            kind: Kind::Number { min: 1.0, max: 8.0, step: 1.0 }, games: CONSOLE, since: "0.8.0" },
+    Field { key: "set", label: "Options", help: "NAME=value, one per line, as the program that plays it calls them (the names after --set)",
+            kind: Kind::Env, games: CONSOLE, since: "0.8.0" },
 ];
 
 /// The Windows versions a Windows game can be told it runs on (WinGame::winver, wine-pogue's WINE_WINVER).
@@ -109,10 +125,10 @@ pub const WINVER: &[(&str, &str)] = &[("win95", "Windows 95"), ("win98", "Window
 /// The mouse pointer's choices (apps::Pointer, WINE_POINTER).
 pub const POINTER: &[(&str, &str)] = &[("idle", n!("Hidden until the mouse moves")), ("shown", n!("Shown")), ("hidden", n!("Always hidden"))];
 
-/// The top-level option keys an entry may set for these games ("dos" for "dos.cycles").
+/// The top-level option keys an entry may set for these games ("dos" for "dos.cycles"): Store apps, or Windows ones.
 pub fn option_keys(store: bool) -> Vec<&'static str> {
     let mut out: Vec<&'static str> = Vec::new();
-    for f in FIELDS.iter().filter(|f| f.games.contains(&For::Store) == store) {
+    for f in FIELDS.iter().filter(|f| f.is_for(store)) {
         let top = f.key.split('.').next().unwrap_or(f.key);
         if !out.contains(&top) {
             out.push(top);

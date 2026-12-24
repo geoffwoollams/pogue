@@ -205,7 +205,7 @@ impl Gui {
                 self.pick(super::Pick::WinFolder);
             }
             ui.add_space(10.0);
-            ui.dim(t!("You can also drop a package file, a Windows installer or program, an Android, Xbox or PlayStation game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."));
+            ui.dim(t!("You can also drop a package file, a Windows installer or program, a Linux, Android or console game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."));
         });
     }
 

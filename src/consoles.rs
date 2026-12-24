@@ -20,6 +20,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 pub mod detect;
+pub mod system;
+pub use system::System;
 
 /// The part of a runner's list that is the program itself.
 pub const RUNTIME: &str = "runtime";
@@ -39,12 +41,24 @@ pub enum Console {
     Psx,
     Ps2,
     Ps3,
+    /// The GameCube and the Wii.
+    Nintendo,
+    Psp,
+    Dreamcast,
+    Nds,
+    /// What came on cartridges: the NES to the Nintendo 64, the Game Boys, the Master System and the Mega Drive.
+    Cartridge,
+    /// Classic adventures.
+    Adventure,
+    Flash,
+    Linux,
 }
 
 impl Console {
-    pub const ALL: [Console; 5] = [Console::Xbox360, Console::Xbox, Console::Psx, Console::Ps2, Console::Ps3];
+    pub const ALL: [Console; 13] = [Console::Xbox360, Console::Xbox, Console::Psx, Console::Ps2, Console::Ps3, Console::Nintendo, Console::Psp, Console::Dreamcast,
+                                    Console::Nds, Console::Cartridge, Console::Adventure, Console::Flash, Console::Linux];
 
-    /// Its name, the same in every language.
+    /// Its name, as in "{console} games".
     pub fn name(self) -> &'static str {
         match self {
             Console::Xbox360 => "Xbox 360",
@@ -52,6 +66,14 @@ impl Console {
             Console::Psx => "PlayStation",
             Console::Ps2 => "PlayStation 2",
             Console::Ps3 => "PlayStation 3",
+            Console::Nintendo => t!("GameCube or Wii"),
+            Console::Psp => "PSP",
+            Console::Dreamcast => "Dreamcast",
+            Console::Nds => "Nintendo DS",
+            Console::Cartridge => t!("Nintendo or Sega"),
+            Console::Adventure => t!("classic adventure"),
+            Console::Flash => "Flash",
+            Console::Linux => "Linux",
         }
     }
     pub fn source(self) -> Source {
@@ -61,6 +83,14 @@ impl Console {
             Console::Psx => Source::Psx,
             Console::Ps2 => Source::Ps2,
             Console::Ps3 => Source::Ps3,
+            Console::Nintendo => Source::Nintendo,
+            Console::Psp => Source::Psp,
+            Console::Dreamcast => Source::Dreamcast,
+            Console::Nds => Source::Nds,
+            Console::Cartridge => Source::Cartridge,
+            Console::Adventure => Source::Adventure,
+            Console::Flash => Source::Flash,
+            Console::Linux => Source::Linux,
         }
     }
     pub fn of(s: Source) -> Option<Console> {
@@ -73,6 +103,14 @@ impl Console {
             Console::Psx => &crate::psx::PsxPogue,
             Console::Ps2 => &crate::ps2::Ps2Pogue,
             Console::Ps3 => &crate::ps3::Ps3Pogue,
+            Console::Nintendo => &crate::standard::NINTENDO,
+            Console::Psp => &crate::standard::PSP,
+            Console::Dreamcast => &crate::standard::DREAMCAST,
+            Console::Nds => &crate::standard::NDS,
+            Console::Cartridge => &crate::standard::CARTRIDGE,
+            Console::Adventure => &crate::standard::ADVENTURE,
+            Console::Flash => &crate::standard::FLASH,
+            Console::Linux => &crate::standard::LINUX,
         }
     }
 }
@@ -233,6 +271,8 @@ pub enum When {
     More,
     /// Only European games.
     Europe,
+    /// Only the games of one of the consoles it plays, by its key.
+    System(&'static str),
     /// Those the runner says it does something in.
     Offered,
 }
@@ -245,6 +285,7 @@ impl Choice {
         match self.when {
             When::Always | When::More => true,
             When::Europe => k.region == "Europe",
+            When::System(s) => k.system == s,
             When::Offered => offered.iter().any(|o| o == self.set),
         }
     }
@@ -577,6 +618,15 @@ pub struct Known {
     pub disc_count: u32,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub region: String,
+    /// Of an adventure: how far it can be played.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub support: String,
+    /// What a game was made with, as far as it is known.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub engine: String,
+    /// What it was made for, from a runner that plays the games of several consoles.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub system: String,
     /// The first one: a copy-protected game without the small file it needs beside it.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub needs_sbi: bool,
@@ -584,6 +634,11 @@ pub struct Known {
     /// encrypted image's key is ("missing", "invalid").
     #[serde(skip_serializing_if = "String::is_empty")]
     pub kind: String,
+    /// Linux games: whether its file may be run as a program, and whether the player has said that it may.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub executable: Option<bool>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub allowed: bool,
     #[serde(skip_serializing)]
     pub names: BTreeMap<String, String>,
     #[serde(skip_serializing)]
@@ -614,6 +669,45 @@ impl Known {
 /// Paths as they are from this folder.
 pub fn within(data: &Path, all: Vec<PathBuf>) -> Vec<String> {
     all.iter().filter_map(|p| Some(p.strip_prefix(data).ok()?.to_str()?.to_string())).collect()
+}
+
+/// What plays such games, if it is here: nothing in these files or folders says by itself what they are.
+fn to_ask(p: &Path) -> Vec<Console> {
+    let ext = p.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+    let mut all = if p.is_dir() {
+        // (a program for Windows among them is a Windows game, unless it is an adventure)
+        let windows = std::fs::read_dir(p).into_iter().flatten().flatten().any(|e| crate::wingames::is_windows_program(&e.path()));
+        if windows { vec![Console::Adventure] } else { vec![Console::Adventure, Console::Linux] }
+    } else if ext == "7z" {
+        vec![Console::Cartridge, Console::Nds]
+    } else {
+        let mut start = [0u8; 4];
+        let read = p.is_file() && std::fs::File::open(p).and_then(|mut f| std::io::Read::read_exact(&mut f, &mut start)).is_ok();
+        // (a program, or GOG's and other shops' installers and start scripts)
+        if read && (&start == b"\x7fELF" || start.starts_with(b"#!") && ["", "sh"].contains(&ext.as_str())) { vec![Console::Linux] } else { Vec::new() }
+    };
+    all.retain(|c| c.installed());
+    all
+}
+
+/// Whether there is something to ask about this, which takes a moment.
+pub fn may_know(p: &Path) -> bool {
+    !to_ask(p).is_empty()
+}
+
+/// The console that knows this file or folder, and what it says of it. `itself`: not the games in the folders below it.
+pub fn who_knows(p: &Path, itself: bool) -> Option<(Console, Known)> {
+    let real = p.canonicalize().ok()?;
+    to_ask(p).into_iter().find_map(|c| {
+        let all = c.info(&real).ok()?;
+        let fits = |k: &Known| (k.path.starts_with(&real) && !itself || k.path == real) && !["unsupported", "unknown"].contains(&k.support.as_str());
+        Some((c, all.into_iter().find(fits)?))
+    })
+}
+
+/// Which of those that are asked are here, for whoever remembers their answers.
+pub fn askable() -> u32 {
+    [Console::Adventure, Console::Linux, Console::Cartridge, Console::Nds].iter().enumerate().map(|(i, c)| u32::from(c.installed()) << i).sum()
 }
 
 /// Held while a list of games is read, changed and written: games are added by several threads.
@@ -653,7 +747,7 @@ impl Console {
     fn games_file(self) -> PathBuf {
         self.dir().join("games.json")
     }
-    fn games(self) -> BTreeMap<String, Known> {
+    pub fn games(self) -> BTreeMap<String, Known> {
         read_json(&self.games_file())
     }
 
@@ -672,6 +766,7 @@ impl Console {
             open_launcher: None,
             matcher: Default::default(),
             kind: None,
+            system: System::from_key(&k.system),
             known: None,
             version: None,
         }
@@ -791,7 +886,13 @@ impl Console {
         if self.runner().has_icons() {
             cmd.arg("--icons").arg(self.dir().join("icons"));
         }
-        self.ask(&mut cmd)
+        let mut all: Vec<Known> = self.ask(&mut cmd)?;
+        if self == Console::Adventure {
+            // (the versions a folder may be, the likeliest first)
+            let mut seen = std::collections::HashSet::new();
+            all.retain(|k| seen.insert(k.path.clone()));
+        }
+        Ok(all)
     }
 
     /// Its games' ids and files.
@@ -889,6 +990,20 @@ impl Console {
         (id, false)
     }
 
+    /// Whether the player has to say first that this program from a file may run.
+    pub fn asks_first(self, id: &str) -> bool {
+        self == Console::Linux && self.known(id).is_some_and(|k| k.executable == Some(false) && !k.allowed)
+    }
+
+    pub fn allow(self, id: &str) -> Result<(), String> {
+        let _one = lock_games();
+        let mut all = self.games();
+        if let Some(k) = all.get_mut(id) {
+            k.allowed = true;
+        }
+        write_json(&self.games_file(), &all)
+    }
+
     pub fn known(self, id: &str) -> Option<Known> {
         self.games().remove(id)
     }
@@ -965,7 +1080,7 @@ impl Console {
                 go.extend(if saves { r.saves(&data, &k) } else { Vec::new() });
                 go.extend(if installed { r.installed(&data, &k) } else { Vec::new() });
                 for f in go.iter().filter(|f| f.exists()) {
-                    std::fs::remove_dir_all(f).map_err(|e| format!("{}: {e}", f.display()))?;
+                    if f.is_dir() { std::fs::remove_dir_all(f) } else { std::fs::remove_file(f) }.map_err(|e| format!("{}: {e}", f.display()))?;
                 }
             }
         }
@@ -1071,7 +1186,11 @@ impl Options {
         write_json(&Self::file(c), all)
     }
     pub fn load(c: Console, id: &str) -> Options {
-        Self::all(c).remove(id).unwrap_or_default()
+        Self::all(c).remove(id).unwrap_or_else(|| Self::to_start_with(c, id))
+    }
+    /// How they are until the player changes one: the list of known games may have something for it.
+    fn to_start_with(c: Console, id: &str) -> Options {
+        crate::knownapps::console_options(&crate::knownapps::load(), c, id)
     }
     pub fn has(&self, p: &Patch) -> bool {
         self.patches.contains(&p.name) || p.default && !self.no_patches.contains(&p.name)
@@ -1086,7 +1205,7 @@ impl Options {
     }
     pub fn save(&self, c: Console, id: &str) -> Result<(), String> {
         let mut all = Self::all(c);
-        if *self == Options::default() {
+        if *self == Self::to_start_with(c, id) {
             all.remove(id);
         } else {
             all.insert(id.to_string(), self.clone());
@@ -1192,6 +1311,12 @@ impl Players {
 /// `fullscreen`: started from a full screen library, so full screen whatever its own option says (as Windows games are).
 pub fn launch_args(c: Console, k: &Known, o: &Options, players: &Players, fullscreen: bool) -> Vec<std::ffi::OsString> {
     let mut a: Vec<std::ffi::OsString> = vec!["launch".into(), k.path.clone().into(), "--title".into(), k.name.clone().into()];
+    match c {
+        // (a folder can have several)
+        Console::Adventure => a.extend(["--game".into(), k.title_id.clone().into()]),
+        Console::Linux if k.allowed => a.push("--allow-run".into()),
+        _ => {}
+    }
     for d in &k.discs {
         a.extend(["--disc".into(), d.into()]);
     }

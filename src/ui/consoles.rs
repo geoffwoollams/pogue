@@ -93,7 +93,17 @@ impl Gui {
         }
     }
 
-    fn add_console(&mut self, c: Console, places: Vec<PathBuf>) {
+    /// What nothing in it says: those that play such games are asked, and it is opened with the answer.
+    pub(super) fn ask_consoles(&mut self, p: PathBuf) {
+        let (to, wake) = (self.asked.clone(), self.wake());
+        std::thread::spawn(move || {
+            let known = crate::consoles::who_knows(&p, false);
+            to.lock().unwrap().push((p, known.map(|k| k.0)));
+            wake();
+        });
+    }
+
+    pub(super) fn add_console(&mut self, c: Console, places: Vec<PathBuf>) {
         if let Some(why) = c.unsupported() {
             self.banner(Level::Warning, why);
             return;
@@ -138,6 +148,13 @@ impl Gui {
     }
 
     pub(super) fn consoles_poll(&mut self) {
+        let asked = std::mem::take(&mut *self.asked.lock().unwrap());
+        for (p, console) in asked {
+            match console {
+                Some(c) => self.add_console(c, vec![p]),
+                None => self.open_one(p, true),
+            }
+        }
         for c in Console::ALL {
             let Some(id) = self.console_job(c) else { continue };
             if matches!(self.jobs.list.iter().find(|j| j.id == id).map(|j| &j.state), Some(JobState::Queued | JobState::Running)) {
@@ -151,6 +168,8 @@ impl Gui {
             // (an update that failed leaves the games on what was there)
             if c.installed() {
                 self.console_go_on(c);
+                // (it may know what nothing else did)
+                self.folders_look();
             } else {
                 ui.places.clear();
             }
@@ -351,6 +370,10 @@ impl Gui {
             self.ask_bios(Some(a.id()));
             return false;
         }
+        if c.asks_first(g.native_id()) {
+            self.ask(Dialog::Trust { app: a.clone() });
+            return false;
+        }
         if c == Console::Ps3 && c.installed() {
             if let Some(about) = crate::ps3::first_start(c, g.native_id()) {
                 self.banner(Level::Info, about);
@@ -376,10 +399,30 @@ impl Gui {
         self.ask(Dialog::Bios { play, looked });
     }
 
+    pub(super) fn trust_dialog(&mut self, ui: &mut egui::Ui, a: &App) -> Outcome {
+        ui.heading(t!("Do you trust this game?"));
+        ui.label(t!("{title} is a program for Linux. When it runs, it can do whatever you can do on this computer. Start it only if you know where it comes from.", title = self.title_of(a)));
+        ui.dim(t!("Pogue asks this once for each game."));
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            if ui.button(RichText::new(t!("Start it")).bold()).clicked() {
+                if let Some((c, g)) = console_of(a).zip(a.other.as_ref()) {
+                    match c.allow(g.native_id()) {
+                        Ok(()) => self.play(a),
+                        Err(e) => self.banner(Level::Error, e),
+                    }
+                }
+                return Outcome::Close;
+            }
+            if ui.button(t!("Not now")).clicked() { Outcome::Close } else { Outcome::Keep }
+        }).inner
+    }
+
     pub(super) fn test_console_dialog(&mut self, which: &str) {
         let selected = self.selected.as_ref().and_then(|id| self.apps.iter().find(|a| &a.id() == id)).cloned();
         match (which, selected) {
             ("bios", _) => self.ask_bios(None),
+            ("trust", Some(app)) => self.ask(Dialog::Trust { app }),
             ("several", Some(app)) => self.ask_several(&app),
             ("earlier", Some(app)) => self.earlier_saves(&app),
             ("folders", _) => self.ask(Dialog::FromFolders { hidden: false }),
@@ -529,6 +572,7 @@ impl Gui {
             Console::Xbox | Console::Xbox360 => t!("Everyone gets a console and a part of the screen of their own. You then meet in the game's own System Link menu, so the game needs to have one."),
             Console::Psx => t!("Everyone gets a console and a part of the screen of their own. You then meet in the game's own link cable menu, so the game needs to have one."),
             Console::Ps2 | Console::Ps3 => t!("Everyone gets a console and a part of the screen of their own. You then meet in the game's own LAN menu, so the game needs to have one."),
+            _ => t!("Everyone gets a console and a part of the screen of their own. You then meet in the game's own menu for playing with others, so the game needs to have one."),
         });
         if most > 2 {
             ui.horizontal(|ui| {

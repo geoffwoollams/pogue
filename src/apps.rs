@@ -442,7 +442,7 @@ mod tests {
     fn cached_library_keeps_every_field() {
         let game = crate::others::Game {
             id: "steam:13210".into(), source: crate::others::Source::Steam, title: "Unreal".into(), icon: Some("/i.png".into()),
-            cover: None, wide: None, dir: Some("/g".into()), prefix: None, launch: vec!["steam".into()], uninstall: None,
+            cover: None, wide: None, dir: Some("/g".into()), prefix: None, launch: vec!["steam".into()], uninstall: None, system: Some(crate::consoles::System::Wii),
             open_launcher: None,
             matcher: crate::procs::Matcher { env: vec![("SteamAppId".into(), "13210".into())], ..Default::default() },
             kind: None, known: None, version: None,

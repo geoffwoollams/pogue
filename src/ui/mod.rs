@@ -25,6 +25,9 @@ mod network;
 
 use crate::apps::{self, App, AppOptions};
 use crate::consoles::Console;
+use crate::settings::GameFilter;
+
+type Asked = Arc<Mutex<Vec<(PathBuf, Option<Console>)>>>;
 use crate::github::Release;
 use crate::install::{self, SameName};
 use crate::jobs::{JobState, Jobs, UiEvent};
@@ -323,6 +326,8 @@ pub struct Gui {
     ready: ready::Ready,
     android: android::AndroidUi,
     consoles: [consoles::ConsoleUi; Console::ALL.len()],
+    /// What was opened, and which console knows it (consoles.rs).
+    asked: Asked,
     banners: Vec<Banner>,
     /// The job whose output is shown in a window.
     output_job: Option<usize>,
@@ -515,6 +520,7 @@ impl Gui {
             ready: Default::default(),
             android: Default::default(),
             consoles: Default::default(),
+            asked: Default::default(),
             banners: Vec::new(),
             output_job: None,
             noticed_jobs: HashSet::new(),
@@ -1074,7 +1080,8 @@ impl Gui {
         let tx = self.others_tx.clone();
         let wake = self.wake();
         std::thread::spawn(move || {
-            let list = crate::others::scan(&on).iter().map(crate::others::to_app).collect();
+            let mut list: Vec<App> = crate::others::scan(&on).iter().map(crate::others::to_app).collect();
+            crate::knownapps::decorate(&crate::knownapps::load(), &mut list);
             let _ = tx.send(list);
             wake();
         });
@@ -1512,7 +1519,7 @@ impl Gui {
         let q = self.search.to_lowercase();
         let mut v: Vec<&App> = self.apps.iter()
             .filter(|a| self.settings.show_hidden || !self.settings.hidden.contains(&a.id()))
-            .filter(|a| self.settings.filter.shows(a))
+            .filter(|a| self.settings.filter.shows(a) && self.settings.filter_only.as_ref().is_none_or(|o| GameFilter::made_for(a).is_some_and(|m| m.0 == o)))
             .filter(|a| q.is_empty() || self.title_of(a).to_lowercase().contains(&q) || a.name.to_lowercase().contains(&q)
                         || a.publisher.as_deref().unwrap_or("").to_lowercase().contains(&q))
             .collect();
@@ -1586,8 +1593,8 @@ impl Gui {
                 Pick::LibraryFolder => rfd::FileDialog::new().set_title(t!("Choose a folder with games")).set_directory(&home).pick_folder(),
                 Pick::Android => rfd::FileDialog::new().add_filter(t!("Android games"), &["apk", "APK", "xapk", "XAPK", "apks", "APKS", "apkm", "APKM"])
                     .set_title(t!("Choose an Android game")).set_directory(&home).pick_file(),
-                Pick::ConsoleFile => rfd::FileDialog::new().set_title(t!("Choose an Xbox or PlayStation game")).set_directory(&home).pick_file(),
-                Pick::ConsoleFolder => rfd::FileDialog::new().set_title(t!("Choose an Xbox or PlayStation game's folder, or a folder of them")).set_directory(&home).pick_folder(),
+                Pick::ConsoleFile => rfd::FileDialog::new().set_title(t!("Choose a console game")).set_directory(&home).pick_file(),
+                Pick::ConsoleFolder => rfd::FileDialog::new().set_title(t!("Choose a console game's folder, or a folder of them")).set_directory(&home).pick_folder(),
                 Pick::Iso => rfd::FileDialog::new().add_filter(t!("Disc images"), DISC_EXTENSIONS).set_title(t!("Choose a disc image")).set_directory(&home).pick_file(),
                 Pick::Folder | Pick::AddVersionFolder => rfd::FileDialog::new().set_title(t!("Choose the folder with AppxManifest.xml")).set_directory(&home).pick_folder(),
                 Pick::FrameworkFolder(_) => rfd::FileDialog::new().set_title(t!("Choose a folder of framework packages")).set_directory(&home).pick_folder(),
@@ -1761,6 +1768,11 @@ impl Gui {
 
     /// Offer whatever was opened (a file, a folder, an ISO) for install.
     pub fn open_path(&mut self, p: PathBuf) {
+        self.open_one(p, false);
+    }
+
+    /// `asked`: what plays them was asked already, and doesn't know it.
+    fn open_one(&mut self, p: PathBuf, asked: bool) {
         if crate::bundle::is_bundle(&p) {
             self.open_bundle(p);
             return;
@@ -1772,6 +1784,10 @@ impl Gui {
         let mut one = vec![p];
         self.take_console_games(&mut one);
         let Some(p) = one.pop() else { return };
+        if !asked && crate::consoles::may_know(&p) {
+            self.ask_consoles(p);
+            return;
+        }
         // a whole Windows installation: a hard disk image of Windows 3.x, 95, 98 or ME, or Windows 3.x's C: folder
         if crate::guestos::maybe_disk_image(&p) {
             if let Some(found) = crate::guestos::detect_image(&p) {
@@ -1816,7 +1832,7 @@ impl Gui {
         let (path, is_file, info) = if p.is_file() {
             if !install::is_package_file(&p) && !install::is_encrypted_package(&p) {
                 self.banner(Level::Warning, t!("{name} isn't something Pogue installs: drop a package file (.appx, .msix, \
-                                                     .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), an Xbox or PlayStation game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg).", name));
+                                                     .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a Linux game, a console game, a classic adventure, a Flash game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg).", name));
                 return;
             }
             let info = install::inspect_package_file(&p);
@@ -2328,25 +2344,7 @@ impl eframe::App for Gui {
                 self.test_console_dialog(&which);
             }
         }
-        // for testing: a screenshot of the window to a PNG file once the library has settled (POGUE_TEST_SCREENSHOT=<file>,
-        // with POGUE_TEST_SELECT=<game id> to select a game first, after POGUE_TEST_DELAY seconds, 5 unless told), then Pogue closes
-        if let Ok(file) = std::env::var("POGUE_TEST_SCREENSHOT") {
-            if let Ok(id) = std::env::var("POGUE_TEST_SELECT") {
-                if self.apps.iter().any(|a| a.id() == id) {
-                    self.selected = Some(id);
-                    std::env::remove_var("POGUE_TEST_SELECT");
-                }
-            }
-            let shot = ctx.input(|i| i.raw.events.iter().find_map(|e| match e { egui::Event::Screenshot { image, .. } => Some(image.clone()), _ => None }));
-            if let Some(img) = shot {
-                let _ = image::save_buffer(&file, img.as_raw(), img.width() as u32, img.height() as u32, image::ExtendedColorType::Rgba8);
-                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-            } else if self.opened.elapsed() > Duration::from_secs(std::env::var("POGUE_TEST_DELAY").ok().and_then(|v| v.parse().ok()).unwrap_or(5))
-                && self.frames % 30 == 1 {
-                ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(Default::default()));
-            }
-            ctx.request_repaint();
-        }
+        self.test_shot(ctx);
         // the first start's choices stay on screen while wine-pogue downloads: they show its progress themselves
         let welcome = matches!(self.dialog, Some(Dialog::Welcome(_) | Dialog::Tutorial(_)));
         if self.frames > 5 && self.updating() && !welcome {
@@ -2369,7 +2367,7 @@ impl eframe::App for Gui {
             let screen = ctx.screen_rect();
             let p = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("drop")));
             p.rect_filled(screen, 0.0, egui::Color32::from_black_alpha(170));
-            p.text(screen.center(), egui::Align2::CENTER_CENTER, t!("Drop a package, a Windows, Windows 3.x, DOS, Android, Xbox or PlayStation game or installer, a folder or a disc image to add it"),
+            p.text(screen.center(), egui::Align2::CENTER_CENTER, t!("Drop a package, a Windows, DOS, Linux, Android or console game or installer, a folder or a disc image to add it"),
                    egui::FontId::new(22.0, fonts::title_family()), egui::Color32::WHITE);
         }
         ctx.request_repaint_after(Duration::from_millis(if self.jobs.busy() || !self.starting.is_empty() { 250 } else { 1000 }));
@@ -2377,6 +2375,28 @@ impl eframe::App for Gui {
 }
 
 impl Gui {
+    /// For testing: a screenshot of the window to a PNG file once the library has settled (POGUE_TEST_SCREENSHOT=<file>,
+    /// with POGUE_TEST_SELECT=<game id> to select a game first, after POGUE_TEST_DELAY seconds, 5 unless told), then Pogue closes
+    fn test_shot(&mut self, ctx: &egui::Context) {
+        if let Ok(file) = std::env::var("POGUE_TEST_SCREENSHOT") {
+            if let Ok(id) = std::env::var("POGUE_TEST_SELECT") {
+                if self.apps.iter().any(|a| a.id() == id) {
+                    self.selected = Some(id);
+                    std::env::remove_var("POGUE_TEST_SELECT");
+                }
+            }
+            let shot = ctx.input(|i| i.raw.events.iter().find_map(|e| match e { egui::Event::Screenshot { image, .. } => Some(image.clone()), _ => None }));
+            if let Some(img) = shot {
+                let _ = image::save_buffer(&file, img.as_raw(), img.width() as u32, img.height() as u32, image::ExtendedColorType::Rgba8);
+                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            } else if self.opened.elapsed() > Duration::from_secs(std::env::var("POGUE_TEST_DELAY").ok().and_then(|v| v.parse().ok()).unwrap_or(5))
+                && self.frames % 30 == 1 {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(Default::default()));
+            }
+            ctx.request_repaint();
+        }
+    }
+
     /// The top bar's colour: the theme's, with some of the selected game's.
     fn bar_fill(&self, ctx: &egui::Context, k: f32) -> egui::Color32 {
         tint::mix(ctx.style().visuals.panel_fill, self.shade(), k)
@@ -2530,11 +2550,11 @@ impl Gui {
                                 self.pick(Pick::Android);
                                 ui.close_menu();
                             }
-                            if ui.button(t!("An Xbox or PlayStation game: its disc image or package…")).clicked() {
+                            if ui.button(t!("A console game: its file, disc image or package…")).clicked() {
                                 self.pick(Pick::ConsoleFile);
                                 ui.close_menu();
                             }
-                            if ui.button(t!("Xbox and PlayStation games: a folder with one or more…")).clicked() {
+                            if ui.button(t!("Console games: a folder with one or more…")).clicked() {
                                 self.pick(Pick::ConsoleFolder);
                                 ui.close_menu();
                             }
@@ -3255,23 +3275,56 @@ impl Gui {
     /// settings; lit while it hides some. Reached like the bar's other controls: the mouse, a
     /// tap, or the keyboard's and controller's left and right along the bar.
     fn filter_control(&mut self, ui: &mut egui::Ui, items: &mut Vec<(f32, egui::Id)>, was_focused: Option<egui::Id>) {
-        use crate::settings::GameFilter;
         let h = ui.spacing().interact_size.y;
         let current = self.settings.filter;
         let on = current != GameFilter::All;
         let filter_id = self.filter_id;
-        let name = crate::i18n::tr(GameFilter::CHOICES.iter().find(|c| c.0 == current).map(|c| c.1).unwrap_or("All"));
+        let only = self.settings.filter_only.clone();
+        // what the library has: the kinds of games, and of each the consoles
+        let mut there: Vec<(GameFilter, Vec<(&str, &str)>)> = Vec::new();
+        for a in &self.apps {
+            let f = GameFilter::of_app(a);
+            let i = there.iter().position(|t| t.0 == f).unwrap_or_else(|| {
+                there.push((f, Vec::new()));
+                there.len() - 1
+            });
+            if let Some(m) = GameFilter::made_for(a).filter(|m| !there[i].1.contains(m)) {
+                there[i].1.push(m);
+            }
+        }
+        // (in the order the consoles are in, not the games')
+        let place = |k: &str| crate::consoles::System::ALL.iter().position(|s| s.key() == k).unwrap_or(0);
+        there.iter_mut().for_each(|t| t.1.sort_by_key(|m| (place(m.0), m.0)));
+        let named = |k: &str| there.iter().flat_map(|t| &t.1).find(|m| m.0 == k).map(|m| m.1);
+        let name = only.as_deref().and_then(named).unwrap_or_else(|| crate::i18n::tr(GameFilter::CHOICES.iter().find(|c| c.0 == current).map(|c| c.1).unwrap_or("All")));
         let mut chosen = None;
         let r = egui::menu::menu_custom_button(ui, egui::Button::new("").selected(on).min_size(egui::vec2(h + 6.0, h)), |ui| {
             for (filter, label, about) in GameFilter::CHOICES {
-                let r = ui.add(egui::Button::new(crate::i18n::tr(label)).selected(filter == current)).on_hover_text(crate::i18n::tr(about));
+                let consoles = there.iter().find(|t| t.0 == filter).map(|t| t.1.as_slice());
+                if filter != GameFilter::All && filter != current && consoles.is_none() {
+                    continue;
+                }
+                let r = ui.add(egui::Button::new(crate::i18n::tr(label)).selected(filter == current && only.is_none())).on_hover_text(crate::i18n::tr(about));
                 // opened from the keyboard or a controller: onto the current choice
                 if filter == current && was_focused.is_some() && was_focused == filter_id {
                     r.request_focus();
                 }
                 if r.clicked() {
-                    chosen = Some(filter);
+                    chosen = Some((filter, None));
                     ui.close_menu();
+                }
+                // one console of several, once their kind is chosen
+                if filter == current {
+                    for (key, name) in consoles.filter(|c| c.len() > 1).unwrap_or_default() {
+                        let r = ui.horizontal(|ui| {
+                            ui.add_space(14.0);
+                            ui.add(egui::Button::new(*name).selected(only.as_deref() == Some(key)))
+                        }).inner;
+                        if r.clicked() {
+                            chosen = Some((filter, Some(key.to_string())));
+                            ui.close_menu();
+                        }
+                    }
                 }
             }
         }).response.on_hover_text(t!("Show: {name}", name));
@@ -3289,8 +3342,8 @@ impl Gui {
         }
         ui.painter().add(egui::Shape::closed_line(at(&[(-7.0, -5.5), (7.0, -5.5), (1.6, 0.5), (1.6, 6.0), (-1.6, 4.5), (-1.6, 0.5)]),
                                                   egui::Stroke::new(1.5, color)));
-        if let Some(f) = chosen.filter(|f| *f != current) {
-            self.settings.filter = f;
+        if let Some((f, o)) = chosen.filter(|(f, o)| *f != current || *o != only) {
+            (self.settings.filter, self.settings.filter_only) = (f, o);
             self.settings.save();
         }
     }

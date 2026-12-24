@@ -29,6 +29,14 @@ pub enum Source {
     Psx,
     Ps2,
     Ps3,
+    Nintendo,
+    Psp,
+    Dreamcast,
+    Nds,
+    Cartridge,
+    Adventure,
+    Flash,
+    Linux,
 }
 
 impl Source {
@@ -47,6 +55,14 @@ impl Source {
             Source::Psx => n!("PlayStation game"),
             Source::Ps2 => n!("PlayStation 2 game"),
             Source::Ps3 => n!("PlayStation 3 game"),
+            Source::Nintendo => n!("GameCube or Wii game"),
+            Source::Psp => n!("PSP game"),
+            Source::Dreamcast => n!("Dreamcast game"),
+            Source::Nds => n!("Nintendo DS game"),
+            Source::Cartridge => n!("Nintendo or Sega game"),
+            Source::Adventure => n!("Classic adventure"),
+            Source::Flash => n!("Flash game"),
+            Source::Linux => n!("Linux game"),
         }
     }
     /// The id prefix, and the name in settings.
@@ -63,10 +79,18 @@ impl Source {
             Source::Psx => "psx",
             Source::Ps2 => "ps2",
             Source::Ps3 => "ps3",
+            Source::Nintendo => "gamecube",
+            Source::Psp => "psp",
+            Source::Dreamcast => "dreamcast",
+            Source::Nds => "nds",
+            Source::Cartridge => "cartridge",
+            Source::Adventure => "adventure",
+            Source::Flash => "flash",
+            Source::Linux => "linux",
         }
     }
     fn from_key(k: &str) -> Option<Source> {
-        [Source::Steam, Source::Lutris, Source::Heroic, Source::Bottles, Source::Windows, Source::Android, Source::Xbox360, Source::Xbox, Source::Psx, Source::Ps2, Source::Ps3].into_iter().find(|s| s.key() == k)
+        Source::LAUNCHERS.into_iter().chain([Source::Windows, Source::Android]).chain(crate::consoles::Console::ALL.map(|c| c.source())).find(|s| s.key() == k)
     }
 }
 
@@ -92,6 +116,9 @@ pub struct Game {
     /// A Windows game set up here: Windows, Windows 3.x or DOS.
     #[serde(default)]
     pub kind: Option<wingames::GameKind>,
+    /// What it was made for, where its source plays the games of several consoles.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub system: Option<crate::consoles::System>,
     /// Its entry in Pogue's list of known games.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub known: Option<String>,
@@ -112,7 +139,7 @@ impl Game {
     pub fn label(&self) -> &'static str {
         match (self.source, self.kind) {
             (Source::Windows, Some(k)) => k.label(),
-            (s, _) => s.label(),
+            (s, _) => self.system.map_or(s.label(), |y| y.label()),
         }
     }
     /// The id within its source: the Steam app id, the Lutris slug, …
@@ -326,6 +353,7 @@ fn scan_steam() -> Vec<Game> {
                         ..Default::default()
                     },
                     kind: None,
+                    system: None,
                     known: None, version: None,
                 });
             }
@@ -451,6 +479,7 @@ fn scan_lutris() -> Vec<Game> {
                     ..Default::default()
                 },
                 kind: None,
+                system: None,
                 known: None, version: None,
             });
         }
@@ -610,6 +639,7 @@ fn scan_heroic(todo: &mut Vec<(String, PathBuf)>) -> Vec<Game> {
                     ..Default::default()
                 },
                 kind: None,
+                system: None,
                 known: None, version: None,
             });
         }
@@ -660,6 +690,7 @@ fn scan_bottles() -> Vec<Game> {
                     open_launcher: gui.clone(),
                     matcher: Matcher { prefix: Some(b.clone()), hint, ..Default::default() },
                     kind: None,
+                    system: None,
                     known: None, version: None,
                 });
             }
@@ -687,6 +718,7 @@ pub fn from_wingame(g: &wingames::WinGame) -> Game {
         open_launcher: None,
         matcher: Matcher { prefix: Some(g.prefix.clone()), hint: g.exe.parent().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string()), ..Default::default() },
         kind: Some(g.kind()),
+        system: None,
         known: g.known.as_ref().map(|k| k.id.clone()),
         version: None,
     }
@@ -722,11 +754,12 @@ pub fn find(id: &str) -> Option<Game> {
     let list = match source_of(id)? {
         Source::Windows => return wingames::load(id.strip_prefix("win:")?).map(|g| from_wingame(&g)),
         Source::Android => crate::android::scan(),
-        s @ (Source::Xbox360 | Source::Xbox | Source::Psx | Source::Ps2 | Source::Ps3) => crate::consoles::Console::of(s)?.scan(),
+        s if crate::consoles::Console::of(s).is_some() => crate::consoles::Console::of(s)?.scan(),
         Source::Steam => scan_steam(),
         Source::Lutris => scan_lutris(),
         Source::Heroic => scan_heroic(&mut todo),
         Source::Bottles => scan_bottles(),
+        _ => return None,
     };
     list.into_iter().find(|g| g.id == id)
 }

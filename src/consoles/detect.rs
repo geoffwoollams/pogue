@@ -3,8 +3,10 @@
 //! in them is trusted: they may be cut short, damaged or made to do harm.
 //!
 //! Another console is a line in `file`, its images' extensions in `IMAGES`, and `BY_PROGRAM` when its games come as folders.
+//! Cartridges and the like, one file each, are told by system.rs.
 //!
 //! What a console needs of the player's is told here too: a PlayStation 2's BIOS, and a PlayStation 3's software.
+use super::system::{self, System};
 use super::Console;
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
@@ -70,6 +72,10 @@ fn file(p: &Path) -> Seen {
     }
     // files that only name others
     let ext = p.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+    if ext == "gdi" {
+        return gdi_tracks(p).iter().any(|t| File::open(t).is_ok_and(|mut f| is_dreamcast(&mut f, &[(0, 2352, 16), (0, 2048, 0)])))
+            .then(|| Seen::Games(vec![Console::Dreamcast])).unwrap_or(Seen::Other);
+    }
     if ["cue", "mds", "m3u"].contains(&ext.as_str()) {
         if p.metadata().map_or(true, |m| m.len() > MOST_TEXT) {
             return Seen::Other;
@@ -80,6 +86,10 @@ fn file(p: &Path) -> Seen {
             let first = String::from_utf8_lossy(&text).lines().map(str::trim).find(|l| !l.is_empty() && !l.starts_with('#')).map(|l| p.with_file_name(l));
             return first.filter(|f| f.extension().is_none_or(|e| !e.eq_ignore_ascii_case("m3u"))).map_or(Seen::Other, |f| file(&f));
         }
+        // (its game is in the last of its tracks, on the part ordinary drives can't read)
+        if ext == "cue" && cue_files(p).iter().any(|t| File::open(t).is_ok_and(|mut f| is_dreamcast(&mut f, &LAYOUTS))) {
+            return Seen::Games(vec![Console::Dreamcast]);
+        }
         let Ok(t) = crate::disc::track(p) else { return Seen::Other };
         return File::open(&t.file).map_or(Seen::Other, |mut f| playstation_disc(&mut f, &[(t.start, t.stride, t.offset)]));
     }
@@ -87,6 +97,7 @@ fn file(p: &Path) -> Seen {
         return Seen::Games(vec![c]);
     }
     let Ok(mut f) = File::open(p) else { return Seen::Other };
+    let size = f.metadata().map_or(0, |m| m.len());
     let mut start = [0u8; 124];
     let got = f.by_ref().take(start.len() as u64).read(&mut start).unwrap_or(0);
     match &start {
@@ -96,21 +107,82 @@ fn file(p: &Path) -> Seen {
         s if s.starts_with(b"CCIM") && u32_at(s, 4) == Some(32) && u32_at(s, 24) == Some(2048) && s[28] == 1 => Seen::Games(vec![Console::Xbox]),
         // (the library that unpacks these gives up on some damaged ones with a panic)
         s if got == s.len() && s.starts_with(b"MComprHD") => {
-            std::panic::catch_unwind(|| Chd::open(f, s).map(|mut c| any_disc(&mut c))).ok().flatten().unwrap_or(Seen::Other)
+            std::panic::catch_unwind(|| Chd::open(f, s).map(|mut c| if c.is_gd_rom() { Seen::Games(vec![Console::Dreamcast]) } else { any_disc(&mut c) }))
+                .ok().flatten().unwrap_or(Seen::Other)
         }
+        // (Nintendo's discs have another kind of file with this start)
+        s if s.starts_with(b"CISO") && u32_at(s, 4).is_some_and(|n| n >= 0x8000) => by_system(system::tell(&mut f, size)),
         // compressed images of the PlayStation 2's, and of a handheld's
         s if s.starts_with(b"CISO") || s.starts_with(b"ZISO") => Packed::open(f, s).map_or(Seen::Other, |mut c| any_disc(&mut c)),
-        // a PlayStation game as Sony's shop sold it for its handheld (whose own games are such files too)
+        // a PlayStation game as Sony's shop sold it for its handheld, or one of the handheld's own
         s if s.starts_with(b"\0PBP") => {
             let mut disc = [0u8; 12];
             let there = u32_at(s, 36).is_some_and(|at| Disc::read(&mut f, at.into(), &mut disc).is_some());
-            if there && [b"PSISOIMG0000", b"PSTITLEIMG00"].contains(&&disc) { Seen::Games(vec![Console::Psx]) } else { Seen::Other }
+            if there && [b"PSISOIMG0000", b"PSTITLEIMG00"].contains(&&disc) { Seen::Games(vec![Console::Psx]) } else { Seen::Games(vec![Console::Psp]) }
         }
         // a package for the PlayStation 3 (its other kind is for handhelds)
         s if s.starts_with(b"\x7fPKG") && s[6..8] == [0, 1] => Seen::Games(vec![Console::Ps3]),
         s if s.starts_with(b"SCEUF\0\0\0") => Seen::Firmware,
-        _ => any_disc(&mut f),
+        // a program for the PlayStation's handheld, as the shop packed it
+        s if s.starts_with(b"~PSP") => Seen::Games(vec![Console::Psp]),
+        s if s.starts_with(b"PK\x03\x04") => by_system(zipped(&f)),
+        _ if system::is_cdi(&mut f, size) => Seen::Games(vec![Console::Dreamcast]),
+        _ => match system::tell(&mut f, size) {
+            None => any_disc(&mut f),
+            it => by_system(it),
+        },
     }
+}
+
+fn by_system(s: Option<System>) -> Seen {
+    s.map_or(Seen::Other, |s| Seen::Games(vec![s.console()]))
+}
+
+/// The largest cartridge there was has 64 MB, and the marks are within its first 5.
+const MOST_ZIPPED: u64 = 5 << 20;
+
+impl Disc for (Vec<u8>, u64) {
+    fn read(&mut self, at: u64, buf: &mut [u8]) -> Option<()> {
+        let at = usize::try_from(at).ok()?;
+        buf.copy_from_slice(self.0.get(at..at.checked_add(buf.len())?)?);
+        Some(())
+    }
+}
+
+/// A cartridge's file in a .zip of its own: there may be a text beside it, and nothing else.
+fn zipped(f: &File) -> Option<System> {
+    let mut z = zip::ZipArchive::new(f).ok().filter(|z| z.len() <= 8)?;
+    let mut found = None;
+    for i in 0..z.len() {
+        let e = z.by_index(i).ok()?;
+        let ext = Path::new(e.name()).extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+        if ["txt", "nfo", "diz", "htm", "html"].contains(&ext.as_str()) || e.is_dir() {
+            continue;
+        }
+        if found.is_some() || !(system::FILES.contains(&ext.as_str()) || ext == "bin") || ext == "zip" {
+            return None;
+        }
+        let size = e.size();
+        let mut start = Vec::new();
+        e.take(MOST_ZIPPED).read_to_end(&mut start).ok()?;
+        // (discs and films aren't played out of a .zip)
+        found = Some(system::tell(&mut (start, size), size).filter(|s| matches!(s.console(), Console::Cartridge | Console::Nds))?);
+    }
+    found
+}
+
+fn is_dreamcast(d: &mut dyn Disc, layouts: &[(u64, u64, u64)]) -> bool {
+    layouts.iter().any(|(start, _, skip)| {
+        let mut b = [0u8; 15];
+        d.read(start + skip, &mut b).is_some() && &b == system::DREAMCAST
+    })
+}
+
+/// The files a .gdi names that are there.
+fn gdi_tracks(p: &Path) -> Vec<PathBuf> {
+    let small = p.metadata().is_ok_and(|m| m.is_file() && m.len() <= MOST_TEXT);
+    let text = small.then(|| std::fs::read(p).ok()).flatten().unwrap_or_default();
+    system::gdi_files(&String::from_utf8_lossy(&text)).iter().filter_map(|n| crate::disc::find_in(p.parent()?, n)).collect()
 }
 
 fn any_disc(d: &mut dyn Disc) -> Seen {
@@ -133,7 +205,7 @@ pub fn one(p: &Path) -> Seen {
 
 /// Whether a file with this name can be a game of a console's, as far as its name says.
 pub fn worth_opening(name: &str) -> bool {
-    Path::new(name).extension().is_none_or(|e| IMAGES.iter().any(|i| e.eq_ignore_ascii_case(i)))
+    Path::new(name).extension().is_none_or(|e| IMAGES.iter().chain(&system::FILES).any(|i| e.eq_ignore_ascii_case(i)))
 }
 
 /// The names of the programs that make a folder a game's.
@@ -175,6 +247,12 @@ pub fn parts(p: &Path) -> (Vec<PathBuf>, bool) {
                 found.push(f);
                 found.extend(more);
             }
+            (found, missing)
+        }
+        "gdi" => {
+            let named = system::gdi_files(&text()).len();
+            let found = gdi_tracks(p);
+            let missing = found.len() < named;
             (found, missing)
         }
         "mds" | "ccd" => match crate::disc::track(p) {
@@ -273,10 +351,10 @@ fn folder(dir: &Path, depth: u32, left: &mut u32, found: &mut Vec<Console>) {
         add(found, *c);
         return;
     }
-    let worth_opening = |p: &&PathBuf| p.extension().is_none_or(|e| IMAGES.iter().any(|i| e.eq_ignore_ascii_case(i)));
     // (a CD's music, and its data, are looked at with the .cue that names them)
-    let parts: Vec<PathBuf> = files.iter().filter(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("cue")) && matches!(file(p), Seen::Games(_))).flat_map(|p| cue_files(p)).collect();
-    for p in files.iter().filter(worth_opening).filter(|p| !parts.contains(p)) {
+    let list = |p: &PathBuf| p.extension().is_some_and(|e| ["cue", "gdi"].iter().any(|l| e.eq_ignore_ascii_case(l)));
+    let parts: Vec<PathBuf> = files.iter().filter(|p| list(p) && matches!(file(p), Seen::Games(_))).flat_map(|p| parts(p).0).collect();
+    for p in files.iter().filter(|p| worth_opening(&p.to_string_lossy())).filter(|p| !parts.contains(p)) {
         if found.len() == Console::ALL.len() {
             return;
         }
@@ -305,7 +383,7 @@ fn u32_at(b: &[u8], at: usize) -> Option<u32> {
 }
 
 /// A disc image's bytes, however they are stored.
-trait Disc {
+pub(super) trait Disc {
     fn read(&mut self, at: u64, buf: &mut [u8]) -> Option<()>;
 }
 
@@ -402,6 +480,9 @@ fn playstation_disc(d: &mut dyn Disc, layouts: &[(u64, u64, u64)]) -> Seen {
         if find("PS3_GAME").is_some() || find("PS3_DISC.SFB").is_some() {
             return Seen::Games(vec![Console::Ps3]);
         }
+        if find("PSP_GAME").is_some() {
+            return Seen::Games(vec![Console::Psp]);
+        }
         if let Some((_, at, size)) = find("SYSTEM.CNF") {
             let Some(text) = read(*at, (*size).min(SECTOR as u32)) else { return or_other(Seen::Damaged) };
             let text = String::from_utf8_lossy(&text).to_uppercase();
@@ -463,6 +544,12 @@ impl Chd {
             return None;
         }
         Some(Chd { chd: chd::Chd::open(f, None).ok()?, hunk, last: None })
+    }
+
+    /// The discs only the Dreamcast had, by the kind of list of its tracks.
+    fn is_gd_rom(&mut self) -> bool {
+        use chd::metadata::MetadataTag;
+        self.chd.metadata_refs().take(4).any(|m| [*b"CHGD", *b"CHGT"].contains(&m.metatag().to_be_bytes()))
     }
 }
 
@@ -871,7 +958,7 @@ mod tests {
         assert_eq!(unpack_lz4(&[0x10, b'a', 5, 0], 10), None);
         assert_eq!(unpack_lz4(&[0x12, b'a', 1, 0], 10).unwrap(), b"aaaaaaa");
         // what Sony's shop sold for its handheld: a game of the first PlayStation, and one of its own
-        for (inside, seen) in [(b"PSISOIMG0000", games(&[Console::Psx])), (b"NPUMDIMG    ", Seen::Other)] {
+        for (inside, seen) in [(b"PSISOIMG0000", games(&[Console::Psx])), (b"NPUMDIMG    ", games(&[Console::Psp]))] {
             let mut p = b"\0PBP".to_vec();
             p.resize(200, 0);
             p[36..40].copy_from_slice(&150u32.to_le_bytes());
@@ -960,5 +1047,65 @@ mod tests {
         cci.extend([32u32, 0, 0, 0, 0, 2048, 1].map(u32::to_le_bytes).concat());
         assert_eq!(look(&d.write("a.cci", &cci)), games(&[Console::Xbox]));
         assert_eq!(look(&d.write("a.cci", b"CCIM")), Seen::Other);
+    }
+
+    #[test]
+    fn handhelds_discs_and_programs() {
+        let d = Dir::new("handheld");
+        let mut pbp = vec![0u8; 64];
+        pbp[..4].copy_from_slice(b"\0PBP");
+        pbp[36..40].copy_from_slice(&40u32.to_le_bytes());
+        pbp[40..52].copy_from_slice(b"NPUMDIMG\0\0\0\0");
+        pbp.resize(200, 0);
+        for (name, what) in [("a.iso", iso(false, &[("PSP_GAME", b"")])), ("b.pbp", pbp.clone()), ("c.prx", [&b"~PSP"[..], &[0; 200]].concat())] {
+            assert_eq!(look(&d.write(name, &what)), games(&[Console::Psp]), "{name}");
+        }
+        pbp[40..52].copy_from_slice(b"PSISOIMG0000");
+        assert_eq!(look(&d.write("d.pbp", &pbp)), games(&[Console::Psx]));
+        assert_eq!(look(&d.write("e.iso", &iso(false, &[("SOMETHING", b"")]))), Seen::Other);
+    }
+
+    #[test]
+    fn dreamcast_discs() {
+        let d = Dir::new("dreamcast");
+        let mut raw = vec![0u8; 4704];
+        raw[16..31].copy_from_slice(system::DREAMCAST);
+        d.write("track01.bin", &[0; 4704]);
+        d.write("track02.raw", &[0; 4704]);
+        d.write("track03.bin", &raw);
+        let gdi = d.write("disc.gdi", b"3\n1 0 4 2352 track01.bin 0\n2 756 0 2352 track02.raw 0\n3 45000 4 2352 track03.bin 0\n");
+        assert_eq!(look(&gdi), games(&[Console::Dreamcast]));
+        assert_eq!((parts(&gdi).0.len(), parts(&gdi).1), (3, false));
+        // (its tracks aren't games of their own)
+        assert_eq!(look(&d.0), games(&[Console::Dreamcast]));
+        std::fs::remove_file(d.0.join("track02.raw")).unwrap();
+        assert_eq!((parts(&gdi).0.len(), parts(&gdi).1), (2, true));
+        let cue = d.write("cd/disc.cue", b"FILE \"a.bin\" BINARY\n  TRACK 01 MODE1/2352\n    INDEX 01 00:00:00\nFILE \"b.bin\" BINARY\n  TRACK 02 MODE1/2352\n    INDEX 01 00:00:00\n");
+        d.write("cd/a.bin", &[0; 4704]);
+        d.write("cd/b.bin", &raw);
+        assert_eq!(look(&cue), games(&[Console::Dreamcast]));
+        assert_eq!(look(&d.write("e/empty.gdi", b"3\n1 0 4 2352 no.bin 0\n")), Seen::Other);
+    }
+
+    #[test]
+    fn cartridges_in_a_zip() {
+        let d = Dir::new("zip");
+        let zip = |files: &[(&str, &[u8])]| {
+            let mut z = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+            for (n, what) in files {
+                z.start_file(*n, zip::write::SimpleFileOptions::default()).unwrap();
+                z.write_all(what).unwrap();
+            }
+            z.finish().unwrap().into_inner()
+        };
+        let mut nes = b"NES\x1a\x02".to_vec();
+        nes.resize(40976, 0);
+        assert_eq!(look(&d.write("a.zip", &zip(&[("a game.nes", &nes), ("read me.txt", b"x")]))), games(&[Console::Cartridge]));
+        assert_eq!(look(&d.write("a.nes", &nes)), games(&[Console::Cartridge]));
+        // what else is in one is a PC's, and so is a film
+        for (name, what) in [("b.zip", zip(&[("a.nes", &nes), ("setup.exe", b"MZ")])), ("c.zip", zip(&[("a.nes", &nes), ("b.nes", &nes)])), ("d.zip", zip(&[("film.swf", b"FWS\x08aaaaaaaaaaaaaaaaaaa")])),
+                             ("e.zip", zip(&[])), ("f.zip", b"PK\x03\x04 cut".to_vec())] {
+            assert_eq!(look(&d.write(name, &what)), Seen::Other, "{name}");
+        }
     }
 }

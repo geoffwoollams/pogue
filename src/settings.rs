@@ -34,6 +34,12 @@ pub enum GameFilter {
     /// Every PlayStation's.
     #[serde(alias = "Psx", alias = "Ps2", alias = "Ps3")]
     PlayStation,
+    /// Nintendo's consoles, those at the television and those in the hand.
+    Nintendo,
+    Sega,
+    /// Classic adventures, and games made for web pages.
+    Adventures,
+    Linux,
     Android,
     /// Other launchers' (Steam, Lutris, Heroic, Bottles).
     External,
@@ -66,6 +72,8 @@ pub struct Settings {
     pub sort: SortBy,
     /// The top bar's filter.
     pub filter: GameFilter,
+    /// Of those, only the ones made for this (`made_for`'s key).
+    pub filter_only: Option<String>,
     /// Package names hidden from the library.
     pub hidden: Vec<String>,
     pub show_hidden: bool,
@@ -255,6 +263,7 @@ impl Default for Settings {
             view: ViewMode::Grid,
             sort: SortBy::Name,
             filter: GameFilter::All,
+            filter_only: None,
             hidden: Vec::new(),
             show_hidden: false,
             install_launcher: true,
@@ -367,30 +376,50 @@ impl State {
 
 impl GameFilter {
     /// The filter menu's choices: the filter, its name, and what it shows.
-    pub const CHOICES: [(GameFilter, &'static str, &'static str); 6] = [
+    pub const CHOICES: [(GameFilter, &'static str, &'static str); 10] = [
         (GameFilter::All, n!("All"), n!("Every game in the library")),
         (GameFilter::Windows, "Windows", n!("Windows and DOS games, Store apps, and old Windows installations")),
         (GameFilter::Xbox, n!("Xbox"), n!("Original Xbox and Xbox 360 games set up in Pogue")),
-        (GameFilter::PlayStation, "PlayStation", n!("PlayStation, PlayStation 2 and PlayStation 3 games set up in Pogue")),
+        (GameFilter::PlayStation, "PlayStation", n!("Games for every PlayStation, set up in Pogue")),
+        (GameFilter::Nintendo, "Nintendo", n!("Games for Nintendo's consoles, set up in Pogue")),
+        (GameFilter::Sega, "Sega", n!("Games for Sega's consoles, set up in Pogue")),
+        (GameFilter::Adventures, n!("Adventures and Flash"), n!("Classic adventures and Flash games set up in Pogue")),
+        (GameFilter::Linux, "Linux", n!("Linux games set up in Pogue")),
         (GameFilter::Android, n!("Android"), n!("Android games set up in Pogue")),
         (GameFilter::External, n!("External"), n!("Other launchers' games: Steam, Lutris, Heroic and Bottles")),
     ];
 
     /// Does the library show this app with this filter?
     pub fn shows(self, a: &crate::apps::App) -> bool {
-        self == GameFilter::All || self == GameFilter::of(a.other.as_deref().map(|g| g.source))
+        self == GameFilter::All || self == GameFilter::of_app(a)
+    }
+
+    pub fn of_app(a: &crate::apps::App) -> GameFilter {
+        a.other.as_deref().map_or(GameFilter::Windows, |g| GameFilter::of(Some(g.source), g.system))
+    }
+
+    /// The console a game was made for, for a filter that has several: its key, and its name.
+    pub fn made_for(a: &crate::apps::App) -> Option<(&'static str, &'static str)> {
+        let g = a.other.as_deref()?;
+        let c = crate::consoles::Console::of(g.source)?;
+        Some(g.system.map_or((g.source.key(), c.name()), |s| (s.key(), s.name())))
     }
 
     /// The one choice besides All that shows this game (None: a Store app).
-    fn of(source: Option<crate::others::Source>) -> GameFilter {
-        use crate::others::Source;
+    fn of(source: Option<crate::others::Source>, system: Option<crate::consoles::System>) -> GameFilter {
+        use crate::{consoles::System, others::Source};
         let Some(source) = source else { return GameFilter::Windows };
         match source {
             Source::Windows => GameFilter::Windows,
             Source::Android => GameFilter::Android,
             Source::Xbox | Source::Xbox360 => GameFilter::Xbox,
-            Source::Psx | Source::Ps2 | Source::Ps3 => GameFilter::PlayStation,
-            _ => GameFilter::External,
+            Source::Psx | Source::Ps2 | Source::Ps3 | Source::Psp => GameFilter::PlayStation,
+            Source::Cartridge if matches!(system, Some(System::MasterSystem | System::MegaDrive)) => GameFilter::Sega,
+            Source::Nintendo | Source::Nds | Source::Cartridge => GameFilter::Nintendo,
+            Source::Dreamcast => GameFilter::Sega,
+            Source::Adventure | Source::Flash => GameFilter::Adventures,
+            Source::Linux => GameFilter::Linux,
+            Source::Steam | Source::Lutris | Source::Heroic | Source::Bottles => GameFilter::External,
         }
     }
 }
@@ -412,13 +441,19 @@ mod tests {
 
     #[test]
     fn each_game_has_its_filter() {
-        let of = |source| GameFilter::of(Some(source));
-        assert_eq!((GameFilter::of(None), of(Source::Windows)), (GameFilter::Windows, GameFilter::Windows));
+        let of = |source| GameFilter::of(Some(source), None);
+        assert_eq!((GameFilter::of(None, None), of(Source::Windows)), (GameFilter::Windows, GameFilter::Windows));
         assert_eq!((of(Source::Xbox), of(Source::Xbox360)), (GameFilter::Xbox, GameFilter::Xbox));
-        for s in [Source::Psx, Source::Ps2, Source::Ps3] {
+        for s in [Source::Psx, Source::Ps2, Source::Ps3, Source::Psp] {
             assert_eq!(of(s), GameFilter::PlayStation);
         }
         assert_eq!(of(Source::Android), GameFilter::Android);
+        for s in crate::consoles::System::ALL {
+            let f = GameFilter::of(Some(s.console().source()), Some(s));
+            assert!(f != GameFilter::All && f != GameFilter::External && GameFilter::CHOICES.iter().any(|c| c.0 == f), "{s:?}");
+        }
+        let cartridge = |s| GameFilter::of(Some(Source::Cartridge), Some(s));
+        assert_eq!((cartridge(crate::consoles::System::Nes), cartridge(crate::consoles::System::MegaDrive)), (GameFilter::Nintendo, GameFilter::Sega));
         assert_eq!((of(Source::Steam), of(Source::Lutris)), (GameFilter::External, GameFilter::External));
     }
 }

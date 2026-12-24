@@ -46,6 +46,8 @@ pub enum Dialog {
     /// PlayStation 2 games need a BIOS from the player: asked for, and then this game (by its id) starts. `looked`: what
     /// the look in the Downloads folder said ("" for nothing).
     Bios { play: Option<String>, looked: std::sync::Arc<std::sync::Mutex<Option<String>>> },
+    /// A Linux game whose file isn't a program yet: whether the player trusts it.
+    Trust { app: App },
     /// The system changes Android games need once, before the password is asked for; then these are installed, or this
     /// game (by its id) starts.
     AndroidAllow { needs: Vec<String>, files: Vec<PathBuf>, play: Option<String> },
@@ -426,6 +428,7 @@ impl Gui {
             Dialog::ConsoleFirst { console, places, size } => modal(ctx, "consolefirst", 480.0, |ui| self.console_first_dialog(ui, *console, places, *size)),
             Dialog::Several(s) => modal(ctx, "several", 480.0, |ui| self.several_dialog(ui, s)),
             Dialog::Bios { play, looked } => modal(ctx, "bios", 480.0, |ui| self.bios_dialog(ui, play, looked)),
+            Dialog::Trust { app } => modal(ctx, "trust", 480.0, |ui| self.trust_dialog(ui, app)),
             Dialog::AndroidAllow { needs, files, play } => modal(ctx, "androidallow", 480.0, |ui| self.android_allow_dialog(ui, needs, files, play)),
             Dialog::ConfirmRemoveSelf => modal(ctx, "rmself", 440.0, |ui| {
                 ui.heading(t!("Remove Pogue from this computer?"));

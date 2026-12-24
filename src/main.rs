@@ -62,6 +62,7 @@ mod sizes;
 mod location;
 mod tiles;
 mod vcredist;
+mod standard;
 mod steam;
 mod ui;
 mod updates;
