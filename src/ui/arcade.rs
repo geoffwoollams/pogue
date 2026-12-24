@@ -38,6 +38,8 @@ pub struct ArcadeUi {
     login: Option<usize>,
     /// The locked screen's texts, while they are typed.
     texts: Option<arcade::Config>,
+    /// The QR code of the address it was made for.
+    page: Option<(String, qrcodegen::QrCode)>,
 }
 
 #[derive(Default, Clone, PartialEq)]
@@ -178,6 +180,10 @@ impl Gui {
             ui.horizontal_wrapped(|ui| {
                 ui.label(t!("Arcade mode is on, and you opened Pogue as its owner."));
                 leave = ui.button(t!("Back to arcade mode")).clicked();
+                // (the window's own buttons aren't there; the login that shows only Pogue would start it again)
+                if std::env::var_os(arcade::session::INSIDE).is_none() && ui.button(t!("Close Pogue")).clicked() {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                }
             });
             ui.add_space(4.0);
         });
@@ -209,13 +215,20 @@ impl Gui {
             Some(w) => t!("This computer waits for {name}", name = w.desk),
             None => own("title").unwrap_or_else(|| default_text("title")),
         };
+        let paired = station.is_some_and(|s| !s.owners().is_empty()) || cfg!(debug_assertions) && std::env::var_os("POGUE_TEST_PAIRED").is_some();
+        let page = Some(texts.page.clone()).filter(|p| paired && !p.is_empty());
+        if self.arcade_ui.page.as_ref().map(|p| &p.0) != page.as_ref() {
+            self.arcade_ui.page = page.and_then(|p| Some((p.clone(), qrcodegen::QrCode::encode_text(&p, qrcodegen::QrCodeEcc::Medium).ok()?)));
+        }
         egui::CentralPanel::default().show(ctx, |ui| {
             let r = ui.max_rect();
             let mid = r.center();
             let k = (r.height() / 800.0).clamp(0.7, 1.6);
+            let code = self.which_computer(ui, &texts.called(), k);
+            let side = if code > 0.0 { code + 24.0 } else { 40.0 };
             ui.painter().image(self.logo.id(), egui::Rect::from_center_size(mid - egui::vec2(0.0, 150.0 * k), Vec2::splat(110.0 * k)),
                 egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), Color32::WHITE);
-            let mut words = ui.new_child(egui::UiBuilder::new().max_rect(egui::Rect::from_min_max(egui::pos2(r.left() + 40.0, mid.y - 70.0 * k), r.right_bottom() - egui::vec2(40.0, 70.0)))
+            let mut words = ui.new_child(egui::UiBuilder::new().max_rect(egui::Rect::from_min_max(egui::pos2(r.left() + side, mid.y - 70.0 * k), r.right_bottom() - egui::vec2(side, 70.0)))
                 .layout(egui::Layout::top_down(egui::Align::Center)));
             words.label(RichText::new(heading).font(FontId::new(34.0 * k, super::fonts::title_family())).color(ui.visuals().strong_text_color()));
             words.add_space(10.0 * k);
@@ -250,6 +263,40 @@ impl Gui {
                 self.owner_button(ui);
             }
         });
+    }
+
+    /// This computer's name in the corner, and the code that opens it in Pogue Manager on a phone. How wide the code is.
+    fn which_computer(&self, ui: &egui::Ui, name: &str, k: f32) -> f32 {
+        let r = ui.max_rect();
+        let mut x = r.left() + 12.0;
+        let mut wide = 0.0;
+        let mut lines = vec![];
+        if let Some((_, code)) = &self.arcade_ui.page {
+            // whole points of the screen for each module, black on white in both themes: phones want it so
+            let ppp = ui.ctx().pixels_per_point();
+            let one = (3.6 * k * ppp).round().max(3.0) / ppp;
+            wide = one * (code.size() + 8) as f32;
+            let corner = |v: f32| (v * ppp).round() / ppp;
+            let card = egui::Rect::from_min_size(egui::pos2(corner(x), corner(r.bottom() - 12.0 - wide)), Vec2::splat(wide));
+            ui.painter().rect_filled(card, 0.0, Color32::WHITE);
+            for (i, j) in (0..code.size()).flat_map(|j| (0..code.size()).map(move |i| (i, j))).filter(|(i, j)| code.get_module(*i, *j)) {
+                ui.painter().rect_filled(egui::Rect::from_min_size(card.min + egui::vec2((i + 4) as f32, (j + 4) as f32) * one, Vec2::splat(one)), 0.0, Color32::BLACK);
+            }
+            x += wide + 14.0;
+            lines.push((t!("Opens this computer in Pogue Manager").to_string(), FontId::proportional(13.0), ui.visuals().text_color()));
+        }
+        lines.push((name.to_string(), FontId::new(22.0 * k, super::fonts::title_family()), ui.visuals().strong_text_color()));
+        let mut y = r.bottom() - 12.0;
+        // (beside "For the owner…")
+        let most = (r.right() - 200.0 - x).max(80.0);
+        for (text, font, color) in lines {
+            let mut job = egui::text::LayoutJob::single_section(text, egui::TextFormat::simple(font, color));
+            job.wrap = egui::text::TextWrapping { max_width: most, max_rows: 2, break_anywhere: true, overflow_character: Some('…') };
+            let g = ui.fonts(|f| f.layout_job(job));
+            y -= g.size().y + 2.0;
+            ui.painter().galley(egui::pos2(x, y), g, color);
+        }
+        wide
     }
 
     fn owner_button(&mut self, ui: &mut egui::Ui) {
@@ -348,6 +395,8 @@ impl Gui {
                     let n = left.div_ceil(60);
                     let text = RichText::new(tn!(n, "{n} minute left", "{n} minutes left")).size(18.0).strong();
                     ui.label(if n <= 5 { text.color(super::theme::warn(ui)) } else { text });
+                    ui.add_space(12.0);
+                    ui.add(egui::Label::new(RichText::new(arcade::Config::load().called()).size(15.0)).truncate());
                 });
             });
             ui.add_space(8.0);

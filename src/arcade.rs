@@ -92,10 +92,14 @@ pub struct Config {
     pub hidden: Vec<String>,
     /// The owner's own words on the locked screen, by `LOCK_TEXTS`; Pogue's where there are none.
     pub texts: std::collections::BTreeMap<String, String>,
+    /// This computer's page in Pogue Manager, for the QR code on the locked screen. Pogue never opens it.
+    pub page: String,
 }
 
 /// The heading, and what is below it when nobody is here, when the time is over, when it was locked, and after a restart.
 pub const LOCK_TEXTS: [&str; 5] = ["title", "free", "time_up", "locked", "restarted"];
+/// The longest address of a page: a longer one makes a code too fine for a phone.
+pub const PAGE_MAX: usize = 200;
 /// The longest of them, in characters.
 pub const LOCK_TEXT_MAX: usize = 200;
 
@@ -113,6 +117,15 @@ impl Config {
     pub fn called(&self) -> String {
         let host = || std::fs::read_to_string("/proc/sys/kernel/hostname").map(|h| h.trim().to_string()).unwrap_or_default();
         Some(self.name.trim().to_string()).filter(|n| !n.is_empty()).unwrap_or_else(host)
+    }
+    /// False: that is no address of a page. Empty: none.
+    pub fn set_page(&mut self, page: &str) -> bool {
+        let host = page.strip_prefix("https://").or_else(|| page.strip_prefix("http://"));
+        let good = page.is_empty() || page.len() <= PAGE_MAX && page.bytes().all(|b| b.is_ascii_graphic()) && host.is_some_and(|h| h.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '['));
+        if good {
+            self.page = page.into();
+        }
+        good
     }
     /// The owner's text for the locked screen, if there is one.
     pub fn text(&self, name: &str) -> Option<&str> {
@@ -152,9 +165,20 @@ pub enum Place {
 pub fn place_of(id: &str) -> Place {
     use crate::others::Source;
     match crate::others::source_of(id) {
+        Some(Source::Linux) => linux_place(Console::Linux.known(id.split_once(':').map_or("", |i| i.1)).as_ref()),
         Some(s) if Console::of(s).is_some() => Place::Own,
         None | Some(Source::Windows) => Place::Kept,
         Some(_) => Place::No,
+    }
+}
+
+/// A Linux game in a folder may write beside itself, whatever home it is given (Ren'Py's do). An AppImage can't, as long as
+/// it has no folder for that beside it.
+fn linux_place(k: Option<&crate::consoles::Known>) -> Place {
+    let beside = |p: &Path, what: &str| p.with_file_name(format!("{}.{what}", p.file_name().unwrap_or_default().to_string_lossy())).exists();
+    match k {
+        Some(k) if k.kind == "appimage" && !beside(&k.path, "home") && !beside(&k.path, "config") => Place::Own,
+        _ => Place::Kept,
     }
 }
 
@@ -710,6 +734,31 @@ mod tests {
         assert!(!c.offers("win:other") && !c.offers("Some.App") && !c.offers("psp:x"));
         let all = Config { keeps: vec!["steam:1".into(), "android:a".into()], ..Default::default() };
         assert!(!all.offers("steam:1") && !all.offers("android:a"));
+    }
+
+    #[test]
+    fn a_linux_game_that_may_write_beside_itself() {
+        let dir = std::env::temp_dir().join(format!("pogue-beside-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let game = |kind: &str| crate::consoles::Known { kind: kind.into(), path: dir.join("A Game.AppImage"), ..Default::default() };
+        assert_eq!(linux_place(Some(&game("appimage"))), Place::Own);
+        assert_eq!(linux_place(Some(&game("program"))), Place::Kept);
+        assert_eq!(linux_place(Some(&game("script"))), Place::Kept);
+        assert_eq!(linux_place(None), Place::Kept);
+        std::fs::create_dir_all(dir.join("A Game.AppImage.home")).unwrap();
+        assert_eq!(linux_place(Some(&game("appimage"))), Place::Kept);
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert!(!Config::default().offers("linux:nobody-has-this"));
+    }
+
+    #[test]
+    fn only_a_page_is_drawn_as_a_code() {
+        let mut c = Config::default();
+        assert!(c.set_page("https://desk.example:5555/s/3f9a") && c.page.ends_with("3f9a"));
+        for bad in ["desk.example", "javascript:alert(1)", "https://", "https:///x", "https://a b", "https://désk/", "file:///etc", &format!("https://a/{}", "x".repeat(PAGE_MAX))] {
+            assert!(!c.set_page(bad), "{bad}");
+        }
+        assert!(c.page.ends_with("3f9a") && c.set_page("http://[fe80::1]:5555/") && c.set_page("") && c.page.is_empty());
     }
 
     #[test]

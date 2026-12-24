@@ -2556,28 +2556,31 @@ impl Gui {
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let mut item = |r: &egui::Response| items.push((r.rect.left(), r.id));
-                    let r = close_button(ui, t!("Close Pogue"));
-                    item(&r);
-                    if r.clicked() {
-                        ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
-                    }
-                    // the window's own buttons, as a frame has them (maximising means nothing while fullscreen), and
-                    // fullscreen apart to their left
-                    let r = ui.add_enabled_ui(!self.fullscreen, |ui| maximise_button(ui, self.maximized)).inner;
-                    item(&r);
-                    if r.clicked() {
-                        ui.ctx().send_viewport_cmd(egui::ViewportCommand::Maximized(!self.maximized));
-                    }
-                    let r = minimise_button(ui);
-                    item(&r);
-                    if r.clicked() {
-                        ui.ctx().send_viewport_cmd(egui::ViewportCommand::Minimized(true));
-                    }
-                    ui.add_space(6.0);
-                    let r = fullscreen_button(ui, self.fullscreen);
-                    item(&r);
-                    if r.clicked() {
-                        ui.ctx().send_viewport_cmd(egui::ViewportCommand::Fullscreen(!self.fullscreen));
+                    // (none of them for the owner of a computer in arcade mode: it fills the screen, and `owner_bar` closes it)
+                    if self.arcade.is_none() {
+                        let r = close_button(ui, t!("Close Pogue"));
+                        item(&r);
+                        if r.clicked() {
+                            ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
+                        }
+                        // the window's own buttons, as a frame has them (maximising means nothing while fullscreen), and
+                        // fullscreen apart to their left
+                        let r = ui.add_enabled_ui(!self.fullscreen, |ui| maximise_button(ui, self.maximized)).inner;
+                        item(&r);
+                        if r.clicked() {
+                            ui.ctx().send_viewport_cmd(egui::ViewportCommand::Maximized(!self.maximized));
+                        }
+                        let r = minimise_button(ui);
+                        item(&r);
+                        if r.clicked() {
+                            ui.ctx().send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+                        }
+                        ui.add_space(6.0);
+                        let r = fullscreen_button(ui, self.fullscreen);
+                        item(&r);
+                        if r.clicked() {
+                            ui.ctx().send_viewport_cmd(egui::ViewportCommand::Fullscreen(!self.fullscreen));
+                        }
                     }
                     let r = sidebar_button(ui, !self.settings.sidebar_hidden);
                     item(&r);

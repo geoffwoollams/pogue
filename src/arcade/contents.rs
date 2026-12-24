@@ -152,6 +152,7 @@ pub fn settings() -> Vec<Setting> {
         value: Value::Text(c.text(t).unwrap_or_default().into()),
         takes: Takes::Text { longest: super::LOCK_TEXT_MAX as u32 },
     }));
+    all.push(Setting { name: "lock.page".into(), value: Value::Text(c.page), takes: Takes::Text { longest: super::PAGE_MAX as u32 } });
     all
 }
 
@@ -187,6 +188,10 @@ pub fn set(between: &Between, name: &str, value: &Value) -> Result<(), String> {
         let mut c = Config::load();
         c.set_text(t, text);
         return c.save();
+    }
+    if let ("lock.page", Value::Text(page)) = (name, value) {
+        let mut c = Config::load();
+        return if c.set_page(page) { c.save() } else { Err("that is no address of a page".into()) }; // not translated: for the log
     }
     let mut s = Settings::load();
     if !set_in(&mut s, name, value) {

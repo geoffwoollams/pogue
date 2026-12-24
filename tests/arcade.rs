@@ -288,7 +288,10 @@ fn a_desk_sends_games() {
     // settings by name, and no others
     assert_eq!(s.order("setting theme=dark"), "Ok(())");
     assert_eq!(s.order("setting allow.chat=false"), "Ok(())");
+    assert_eq!(s.order("setting lock.page=https://desk.example:5555/s/3f9a"), "Ok(())");
+    assert!(s.order("setting lock.page=javascript:alert(1)").starts_with("Err"));
     let is = s.order("settings");
+    assert!(is.contains("https://desk.example:5555/s/3f9a"), "{is}");
     assert!(is.contains(r#"name: "theme", value: Text("dark")"#) && is.contains(r#"name: "allow.chat", value: On(false)"#), "{is}");
     for bad in ["theme=pink", "theme=true", "custom_runtime=/tmp", "allow.nothing=true", "language=xx"] {
         assert!(s.order(&format!("setting {bad}")).starts_with("Err"), "{bad}");
