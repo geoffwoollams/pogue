@@ -1,5 +1,5 @@
 //! Pogue's icon, drawn in code so the binary needs no files beside it: a tilted lollipop on a transparent background,
-//! its candy a swirl of red, green, blue and yellow (wine-pogue's glass holds the same four colours), outlined in grey
+//! its candy a swirl of pink, green, purple and yellow (the runners' logos have the same four colours), outlined in grey
 //! so it shows on light and dark backgrounds alike. Also the icon DOS games show, as their programs have none.
 
 pub const SIZE: u32 = 256;
@@ -45,7 +45,7 @@ fn over(px: &mut (Rgb, f32), c: Rgb, a: f32) {
 }
 
 pub fn rgba() -> Vec<u8> {
-    let colors = [hex(0xF25022), hex(0x7FBA00), hex(0x00A4EF), hex(0xFFB900)];
+    let colors = [hex(0xFF5C8A), hex(0x36C9A5), hex(0x7C6CF2), hex(0xFFC857)];
     let light = hex(0xEEF3FA);
     let dark = hex(0x161C2B);
     let outline = hex(0x8A96AC);
@@ -116,8 +116,8 @@ const PROMPT: [[u8; 7]; 4] = [
     [0b10000, 0b01000, 0b00100, 0b00010, 0b00100, 0b01000, 0b10000],
 ];
 
-/// The DOS games' icon: a dark text-mode window, its title bar the four colours, showing a C:\> prompt and cursor
-/// in blocky pixels, outlined in grey like Pogue's own icon.
+/// The DOS games' icon: a dark text-mode window, its title bar red, green, blue and yellow, showing a C:\> prompt
+/// and cursor in blocky pixels, outlined in grey like Pogue's own icon.
 pub fn dos_rgba() -> Vec<u8> {
     let colors = [hex(0xF25022), hex(0x7FBA00), hex(0x00A4EF), hex(0xFFB900)];
     let light = hex(0xEEF3FA);
