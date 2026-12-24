@@ -1494,3 +1494,76 @@ fn what_games_run_on_comes_from_the_desk() {
     assert!(!b.h.0.join("online").exists());
     wait("nothing is left", || std::fs::read_dir(b.h.data("arcade/wanted")).unwrap().flatten().all(|f| f.path().extension().is_some()));
 }
+
+/// Made-up files of the consoles themselves, with a stand-in for the runners' checks.
+#[test]
+fn the_owners_console_files_come_from_the_desk() {
+    let mut b = Bench::new("own");
+    let two = "#!/bin/sh\n[ \"$1\" = bios ] || { echo '[]'; exit; }\necho \"$2\" >> \"$HOME/asked\"\nu=false; grep -aq 'whole$' \"$2\" && u=true
+i=$(tail -c 11 \"$2\" | cut -c1-4); printf '[{\"path\":\"%s\",\"name\":\"Europe %s\",\"id\":\"%s\",\"usable\":%s,\"files\":[]}]' \"$2\" \"$i\" \"$i\" $u\n";
+    let three = "#!/bin/sh\n[ \"$1\" = firmware ] || { echo '[]'; exit; }\n[ -n \"$2\" ] && tail -c 4 \"$2\" > \"$HOME/software\"
+[ -s \"$HOME/software\" ] && echo \"{\\\"version\\\":\\\"$(cat \"$HOME/software\")\\\"}\" || echo '{\"version\":null}'\n";
+    let bios = |end: &str| {
+        let mut b = vec![0u8; 4 << 20];
+        for (i, name) in ["RESET", "ROMDIR", "EXTINFO", "ROMVER"].iter().enumerate() {
+            b[0x2700 + i * 16..][..name.len()].copy_from_slice(name.as_bytes());
+        }
+        b.extend(end.as_bytes());
+        b
+    };
+    let software = |v: &str| [&b"SCEUF\0\0\0"[..], &[0; 200], v.as_bytes()].concat();
+    let own = |b: &Bench, name: &str, what: &[u8]| {
+        let mut s = b.stock(name, what);
+        s.file.kind = FileKind::Own;
+        s
+    };
+    let good = own(&b, "ps2/scph 1.bin", &bios("1111-whole\n"));
+    let cut = own(&b, "ps2/scph 2.bin", &bios("2222-cut..\n"));
+    let other = own(&b, "ps2/letter.bin", b"something else");
+    let newer = own(&b, "ps3/new.pup", &software("4.95"));
+    let useless = own(&b, "nds/x.bin", b"not needed");
+    let makers = b.stock("ps3/firmware", &software("4.93"));
+    let line = format!("runtime v1 {} 0 https://localhost/a\nfirmware 4.93 {} 0 https://localhost/b\n", "a".repeat(64), makers.file.sha256);
+    let list = b.stock("list/downloads_ps3.txt", line.as_bytes());
+    let all = [&good, &cut, &other, &newer, &useless, &list, &makers];
+
+    // it can't be checked before the console's runner is there
+    program(&b.h.data("ps3/runtime/ps3-pogue"), three);
+    b.give("one", &[&good]);
+    std::thread::sleep(Duration::from_secs(3));
+    assert!(b.given().unwrap().own.is_empty() && !b.h.data("ps2/bios.json").exists());
+
+    program(&b.h.data("ps2/runtime/ps2-pogue"), two);
+    b.give("two", &all);
+    wait("the good ones", || b.given().is_some_and(|f| f.plan == "two" && f.own.len() == 2 && f.step == Step::Done));
+    let f = b.given().unwrap();
+    let named: Vec<(&str, &str, &str)> = f.own.iter().map(|o| (o.console.as_str(), o.title.as_str(), o.sha256.as_str())).collect();
+    assert_eq!(named, [("ps2", "Europe 1111", good.file.sha256.as_str()), ("ps3", "4.95", newer.file.sha256.as_str())]);
+    let failed = format!("{:?}", f);
+    for s in [&cut, &other, &useless] {
+        assert!(failed.contains(&format!("{:?}, why: WrongFile", s.file.name)), "{failed}");
+    }
+    // the runner saw it by its name; the copy can't be written to
+    assert!(std::fs::read_to_string(b.h.0.join("asked")).unwrap().contains("/scph 1.bin"));
+    let copy = b.h.data("ps2/bios/1111/scph 1.bin");
+    assert!(copy.metadata().unwrap().permissions().readonly());
+    // the older one of the maker's didn't take its place, and nothing is left lying about
+    assert_eq!(std::fs::read(b.h.0.join("software")).unwrap(), b"4.95");
+    assert_eq!(std::fs::read_dir(b.h.data("arcade/files")).unwrap().count(), 0);
+    assert!(!std::fs::read_dir(b.h.data("ps2")).unwrap().flatten().any(|f| f.file_name().to_string_lossy().starts_with('.')));
+
+    // the same again: it isn't asked anew; one that was removed here comes back
+    let asked = || std::fs::read_to_string(b.h.0.join("asked")).unwrap().lines().count();
+    let n = asked();
+    b.give("three", &[&good, &newer]);
+    wait("nothing to do", || b.given().is_some_and(|f| f.plan == "three" && f.step == Step::Done));
+    assert_eq!(asked(), n);
+    std::fs::remove_dir_all(b.h.data("ps2/bios")).unwrap();
+    b.give("four", &[&good]);
+    wait("it is back", || copy.is_file());
+
+    // and what this computer's Pogue could give to a desk
+    let said = b.h.pogue(&["--console-files"]).stdout(Stdio::piped()).output().unwrap().stdout;
+    let said: serde_json::Value = serde_json::from_slice(&said).unwrap();
+    assert_eq!(said, serde_json::json!([{ "console": "ps2", "title": "Europe 1111", "file": copy }]));
+}

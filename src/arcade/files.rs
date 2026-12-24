@@ -13,7 +13,7 @@ use crate::runtime::Runtime;
 use crate::settings::Settings;
 use crate::{github, knownapps, paths, play, ps3, util};
 use pogue_arcade_protocol::files::{Asked, Files, Keeping, Look, Put};
-use pogue_arcade_protocol::message::{FileKind, SharedFile, Step};
+use pogue_arcade_protocol::message::{FileKind, OwnFile, SharedFile, Step};
 use pogue_arcade_protocol::station::Arcade;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
@@ -143,6 +143,9 @@ fn is_listed(sum: &str) -> bool {
 }
 
 fn look(f: &SharedFile) -> Look {
+    if f.kind == FileKind::Own {
+        return super::own::look(f);
+    }
     if f.kind != FileKind::Published {
         return Look::NoUse;
     }
@@ -186,6 +189,9 @@ fn look(f: &SharedFile) -> Look {
 // -------------------------------------------------------------------------------------------------- putting them in place
 
 fn take(f: &SharedFile, file: &Path) -> Put {
+    if f.kind == FileKind::Own {
+        return super::own::take(f, file);
+    }
     // (what somebody waits for is laid there first: where it belongs is out of the reach of a game's own view)
     let ask = wanted().join(&f.sha256);
     if is_fresh(&ask) && is_listed(&f.sha256) {
@@ -332,6 +338,9 @@ impl Files for Desk {
             self.between.news.store(true, Ordering::SeqCst);
         }
         done
+    }
+    fn own(&self) -> Vec<OwnFile> {
+        super::own::all()
     }
 }
 

@@ -45,7 +45,7 @@ msgid_plural "+{n} minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ps2.rs:24
+#: src/ps2.rs:25
 msgid "16:9 is for games with a widescreen option of their own: turn it on in the game too."
 msgstr ""
 
@@ -73,7 +73,7 @@ msgstr ""
 msgid "3D is drawn wide though the game doesn't know it. Some things at the edges may be missing."
 msgstr ""
 
-#: src/ps2.rs:22
+#: src/ps2.rs:23
 msgid "3D scenes fill a wide screen. Films may be stretched."
 msgstr ""
 
@@ -324,7 +324,7 @@ msgid_plural "Accept {n} games ({size})"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ps2.rs:28
+#: src/ps2.rs:29
 msgid "Accuracy"
 msgstr ""
 
@@ -775,7 +775,7 @@ msgstr ""
 msgid "As on Japanese consoles. Games made elsewhere may not follow it."
 msgstr ""
 
-#: src/ps2.rs:27
+#: src/ps2.rs:28
 #: src/ps3.rs:32
 msgid "As the game"
 msgstr ""
@@ -817,7 +817,7 @@ msgid "Auto"
 msgstr ""
 
 #: src/playstation.rs:116
-#: src/ps2.rs:25
+#: src/ps2.rs:26
 #: src/ps3.rs:30
 #: src/psx.rs:26
 #: src/standard.rs:48
@@ -1684,7 +1684,7 @@ msgid "Downloading"
 msgstr ""
 
 #: src/android.rs:212
-#: src/consoles.rs:513
+#: src/consoles.rs:520
 msgid "Downloading ({size})"
 msgstr ""
 
@@ -1711,7 +1711,7 @@ msgstr ""
 msgid "Downloading the game: {percent}%"
 msgstr ""
 
-#: src/consoles.rs:513
+#: src/consoles.rs:520
 msgid "Downloading the {console}'s own software from Sony ({size})"
 msgstr ""
 
@@ -1727,7 +1727,7 @@ msgstr ""
 msgid "Drawn"
 msgstr ""
 
-#: src/ps2.rs:23
+#: src/ps2.rs:24
 msgid "Draws whole pictures where the console drew every other line, which takes away flicker and blur"
 msgstr ""
 
@@ -1906,7 +1906,7 @@ msgstr ""
 msgid "Failed: {e}"
 msgstr ""
 
-#: src/ps2.rs:29
+#: src/ps2.rs:30
 #: src/ps3.rs:36
 #: src/standard.rs:114
 #: src/standard.rs:196
@@ -2112,7 +2112,7 @@ msgstr ""
 msgid "From the start"
 msgstr ""
 
-#: src/ps2.rs:29
+#: src/ps2.rs:30
 msgid "Full"
 msgstr ""
 
@@ -2261,7 +2261,7 @@ msgstr ""
 msgid "Games you have open get the new name at their next start."
 msgstr ""
 
-#: src/bundle.rs:613
+#: src/bundle.rs:639
 #: src/net/send.rs:471
 #: src/net/send.rs:499
 msgid "Gathering the games' files"
@@ -2279,7 +2279,7 @@ msgstr ""
 msgid "Getting Pogue ready for every kind of game"
 msgstr ""
 
-#: src/arcade/files.rs:402
+#: src/arcade/files.rs:411
 msgid "Getting a file from the desk…"
 msgstr ""
 
@@ -2373,7 +2373,7 @@ msgstr ""
 msgid "Hide the sidebar (Ctrl+B)"
 msgstr ""
 
-#: src/ps2.rs:29
+#: src/ps2.rs:30
 #: src/standard.rs:219
 msgid "High"
 msgstr ""
@@ -2411,7 +2411,7 @@ msgstr ""
 msgid "How DOSBox runs this game: its speed, picture, window and network play"
 msgstr ""
 
-#: src/ps2.rs:28
+#: src/ps2.rs:29
 msgid "How exactly light and see-through things are drawn. Higher needs a faster graphics card."
 msgstr ""
 
@@ -2452,7 +2452,7 @@ msgstr ""
 msgid "How smooth edges are"
 msgstr ""
 
-#: src/ps2.rs:26
+#: src/ps2.rs:27
 #: src/psx.rs:15
 #: src/standard.rs:81
 #: src/standard.rs:104
@@ -2475,7 +2475,7 @@ msgstr ""
 msgid "How the picture is fitted to the screen"
 msgstr ""
 
-#: src/ps2.rs:35
+#: src/ps2.rs:36
 #: src/standard.rs:32
 msgid "How the picture is made larger"
 msgstr ""
@@ -2666,7 +2666,7 @@ msgstr ""
 msgid "Installer running: finish it in its own window ({program})"
 msgstr ""
 
-#: src/consoles.rs:517
+#: src/consoles.rs:529
 #: src/ps3.rs:204
 msgid "Installing the {console}'s own software"
 msgstr ""
@@ -2727,7 +2727,7 @@ msgstr ""
 msgid "It goes in {folder}."
 msgstr ""
 
-#: src/bundle.rs:241
+#: src/bundle.rs:267
 msgid "It is installed on the console, and only games on a disc or in a file can be sent"
 msgstr ""
 
@@ -2747,7 +2747,7 @@ msgstr ""
 msgid "It needs KWin or Mutter, and neither is on this computer. KDE Plasma brings KWin; on GNOME, install the package called mutter."
 msgstr ""
 
-#: src/bundle.rs:236
+#: src/bundle.rs:262
 msgid "It needs the licence or key it has on this computer, which isn't sent"
 msgstr ""
 
@@ -3207,7 +3207,7 @@ msgstr ""
 msgid "Looking at what is on the disc"
 msgstr ""
 
-#: src/consoles.rs:862
+#: src/consoles.rs:874
 msgid "Looking at {name}"
 msgstr ""
 
@@ -3219,7 +3219,7 @@ msgstr ""
 msgid "Looking for Steam, Lutris, Heroic and Bottles games…"
 msgstr ""
 
-#: src/ps2.rs:125
+#: src/ps2.rs:126
 msgid "Looking for a PlayStation 2 BIOS"
 msgstr ""
 
@@ -3245,7 +3245,7 @@ msgid "Looking for what it installed"
 msgstr ""
 
 #: src/android.rs:185
-#: src/consoles.rs:484
+#: src/consoles.rs:491
 msgid "Looking for what to download"
 msgstr ""
 
@@ -3552,7 +3552,7 @@ msgstr ""
 msgid "No game has this in its name."
 msgstr ""
 
-#: src/main.rs:752
+#: src/main.rs:757
 msgid "No game is called {id}"
 msgstr ""
 
@@ -3615,7 +3615,7 @@ msgstr ""
 msgid "None: games are told location is turned off."
 msgstr ""
 
-#: src/ps2.rs:29
+#: src/ps2.rs:30
 #: src/standard.rs:196
 #: src/standard.rs:223
 msgid "Normal"
@@ -3860,7 +3860,7 @@ msgstr ""
 msgid "Only for those who have the game: it can't be sent ({reason})."
 msgstr ""
 
-#: src/bundle.rs:699
+#: src/bundle.rs:725
 msgid "Only games set up in Pogue itself can be sent"
 msgstr ""
 
@@ -4064,7 +4064,7 @@ msgid "Package folder missing"
 msgstr ""
 
 #: src/appx.rs:200
-#: src/bundle.rs:638
+#: src/bundle.rs:664
 msgid "Packing"
 msgstr ""
 
@@ -4148,7 +4148,7 @@ msgstr ""
 msgid "Pick one file: a CD image, the first setup floppy's image, or a hard disk image with Windows on it."
 msgstr ""
 
-#: src/ps2.rs:35
+#: src/ps2.rs:36
 #: src/ps3.rs:38
 #: src/psx.rs:17
 #: src/standard.rs:55
@@ -4164,7 +4164,7 @@ msgstr ""
 msgid "Picture patches"
 msgstr ""
 
-#: src/ps2.rs:24
+#: src/ps2.rs:25
 msgid "Picture shape"
 msgstr ""
 
@@ -4199,7 +4199,7 @@ msgstr ""
 msgid "Pixel perfect with scanlines"
 msgstr ""
 
-#: src/ps2.rs:35
+#: src/ps2.rs:36
 msgid "Pixels"
 msgstr ""
 
@@ -4381,7 +4381,7 @@ msgstr ""
 msgid "Pogue didn't make this prefix (Lutris may have): anything else installed in it goes too."
 msgstr ""
 
-#: src/ps2.rs:232
+#: src/ps2.rs:251
 msgid "Pogue found a PlayStation 2 BIOS in {folder} and made a copy of its own ({names})"
 msgstr ""
 
@@ -4417,7 +4417,7 @@ msgstr ""
 msgid "Pogue needs an extra part to play {console} games, and the console's own software, which comes from Sony. Both are downloaded once."
 msgstr ""
 
-#: src/bundle.rs:245
+#: src/bundle.rs:271
 msgid "Pogue only knows its program: add the game's whole folder, and it can be sent"
 msgstr ""
 
@@ -4535,7 +4535,7 @@ msgstr ""
 msgid "Put inside the package, in its redist folder, where wine-pogue takes them from on install: it then sets the game up with no downloads. Windows ignores the folder."
 msgstr ""
 
-#: src/bundle.rs:1358
+#: src/bundle.rs:1384
 msgid "Putting DOSBox-X in place"
 msgstr ""
 
@@ -4543,13 +4543,13 @@ msgstr ""
 msgid "Putting DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) in the prefix"
 msgstr ""
 
-#: src/bundle.rs:1291
-#: src/bundle.rs:1375
-#: src/bundle.rs:1419
+#: src/bundle.rs:1317
+#: src/bundle.rs:1401
+#: src/bundle.rs:1445
 msgid "Putting back {title}'s saves"
 msgstr ""
 
-#: src/bundle.rs:1352
+#: src/bundle.rs:1378
 msgid "Putting the {runner} runner in place"
 msgstr ""
 
@@ -4872,7 +4872,7 @@ msgstr ""
 msgid "Reset to defaults"
 msgstr ""
 
-#: src/ps2.rs:21
+#: src/ps2.rs:22
 #: src/ps3.rs:29
 #: src/psx.rs:12
 #: src/standard.rs:46
@@ -5022,7 +5022,7 @@ msgstr ""
 msgid "Saved {file}"
 msgstr ""
 
-#: src/bundle.rs:679
+#: src/bundle.rs:705
 msgid "Saved {file} ({size}, {n} game)"
 msgid_plural "Saved {file} ({size}, {n} games)"
 msgstr[0] ""
@@ -5357,8 +5357,8 @@ msgstr ""
 msgid "Sharing clips and screenshots, social networks and broadcasting"
 msgstr ""
 
-#: src/ps2.rs:27
-#: src/ps2.rs:35
+#: src/ps2.rs:28
+#: src/ps2.rs:36
 #: src/ps3.rs:38
 #: src/psx.rs:18
 #: src/standard.rs:33
@@ -5549,7 +5549,7 @@ msgstr ""
 msgid "Skip"
 msgstr ""
 
-#: src/ps2.rs:34
+#: src/ps2.rs:35
 msgid "Skip the console's start"
 msgstr ""
 
@@ -5570,8 +5570,8 @@ msgstr ""
 msgid "Smaller cards (Ctrl and −, Ctrl and the mouse wheel, or a controller's left shoulder button)"
 msgstr ""
 
-#: src/ps2.rs:27
-#: src/ps2.rs:35
+#: src/ps2.rs:28
+#: src/ps2.rs:36
 #: src/ps3.rs:38
 #: src/psx.rs:18
 #: src/standard.rs:33
@@ -5630,7 +5630,7 @@ msgstr ""
 msgid "Some games only play at the right web address, and others only without one. Change it if this one says that it can't be played here, or waits forever."
 msgstr ""
 
-#: src/consoles.rs:935
+#: src/consoles.rs:947
 msgid "Some games were added, but not all: {why}"
 msgstr ""
 
@@ -5797,7 +5797,7 @@ msgstr ""
 msgid "Store app"
 msgstr ""
 
-#: src/ps2.rs:34
+#: src/ps2.rs:35
 msgid "Straight to the game, without the console's own start"
 msgstr ""
 
@@ -5805,7 +5805,7 @@ msgstr ""
 msgid "Stretch the picture"
 msgstr ""
 
-#: src/ps2.rs:25
+#: src/ps2.rs:26
 #: src/standard.rs:217
 msgid "Stretched"
 msgstr ""
@@ -5912,7 +5912,7 @@ msgstr ""
 msgid "Texts on the locked screen"
 msgstr ""
 
-#: src/ps2.rs:26
+#: src/ps2.rs:27
 #: src/standard.rs:81
 #: src/standard.rs:104
 msgid "Textures"
@@ -5966,7 +5966,7 @@ msgstr ""
 msgid "The PlayStation 2 BIOS"
 msgstr ""
 
-#: src/ps2.rs:116
+#: src/ps2.rs:117
 #: src/ui/consoles.rs:447
 msgid "The PlayStation 2 BIOS is in place ({names})"
 msgstr ""
@@ -6097,7 +6097,7 @@ msgstr ""
 msgid "The game makes it again when it's next started, and its updates and extra content have to be installed again. A few games keep their progress there."
 msgstr ""
 
-#: src/consoles.rs:530
+#: src/consoles.rs:542
 #: src/ps3.rs:386
 msgid "The game patches can't be downloaded at the moment"
 msgstr ""
@@ -6206,7 +6206,7 @@ msgstr ""
 msgid "The key on its CD's case or certificate. Left empty, Setup asks for it. It's kept only until Windows is installed."
 msgstr ""
 
-#: src/main.rs:752
+#: src/main.rs:757
 msgid "The link names a game Pogue doesn't have (any more). Open Pogue to see your games."
 msgstr ""
 
@@ -6758,12 +6758,12 @@ msgstr ""
 msgid "Unpacking {file}"
 msgstr ""
 
-#: src/bundle.rs:857
-#: src/bundle.rs:1394
+#: src/bundle.rs:883
+#: src/bundle.rs:1420
 msgid "Unpacking {title}"
 msgstr ""
 
-#: src/bundle.rs:1463
+#: src/bundle.rs:1489
 msgid "Unpacking {title} into {folder}"
 msgstr ""
 
@@ -7212,7 +7212,7 @@ msgstr ""
 msgid "What {console} games run on has to be updated first: this version can't keep the players' controllers apart."
 msgstr ""
 
-#: src/consoles.rs:499
+#: src/consoles.rs:506
 msgid "What {console} games run on is up to date"
 msgstr ""
 
@@ -7260,11 +7260,11 @@ msgstr ""
 msgid "Whole Windows installation"
 msgstr ""
 
-#: src/ps2.rs:23
+#: src/ps2.rs:24
 msgid "Whole pictures"
 msgstr ""
 
-#: src/ps2.rs:22
+#: src/ps2.rs:23
 #: src/psx.rs:13
 #: src/standard.rs:52
 #: src/standard.rs:53
@@ -7632,8 +7632,8 @@ msgstr ""
 msgid "a file is missing that this game needs: its log says which"
 msgstr ""
 
-#: src/bundle.rs:859
-#: src/consoles.rs:1131
+#: src/bundle.rs:885
+#: src/consoles.rs:1143
 #: src/net/receive.rs:445
 #: src/net/receive.rs:456
 msgid "a file that can't be put anywhere safe: {file}"
@@ -7777,7 +7777,7 @@ msgstr ""
 msgid "cancelled: what was downloaded is kept, and carries on from there next time"
 msgstr ""
 
-#: src/arcade.rs:232
+#: src/arcade.rs:233
 msgid "choose a code first"
 msgstr ""
 
@@ -7817,7 +7817,7 @@ msgstr ""
 msgid "couldn't add a launcher: {e}"
 msgstr ""
 
-#: src/bundle.rs:1259
+#: src/bundle.rs:1285
 msgid "couldn't back up the saves in {folder}"
 msgstr ""
 
@@ -7870,7 +7870,7 @@ msgid "couldn't finish the package: {e}"
 msgstr ""
 
 #: src/android.rs:193
-#: src/consoles.rs:491
+#: src/consoles.rs:498
 msgid "couldn't get the list of downloads: {e}"
 msgstr ""
 
@@ -8020,10 +8020,10 @@ msgstr ""
 #: src/android.rs:438
 #: src/android.rs:552
 #: src/android.rs:884
-#: src/consoles.rs:563
-#: src/consoles.rs:598
-#: src/consoles.rs:609
-#: src/consoles.rs:1540
+#: src/consoles.rs:575
+#: src/consoles.rs:610
+#: src/consoles.rs:621
+#: src/consoles.rs:1552
 #: src/instances.rs:702
 #: src/jobs.rs:158
 msgid "couldn't start {command}: {error}"
@@ -8039,7 +8039,7 @@ msgstr ""
 
 #: src/android.rs:358
 #: src/android.rs:378
-#: src/consoles.rs:565
+#: src/consoles.rs:577
 msgid "couldn't unpack {file}: {e}"
 msgstr ""
 
@@ -8134,7 +8134,7 @@ msgid "it crashed because what Android games run on is incomplete: Pogue's next 
 msgstr ""
 
 #: src/android.rs:539
-#: src/consoles.rs:588
+#: src/consoles.rs:600
 msgid "it gave no reason"
 msgstr ""
 
@@ -8158,7 +8158,7 @@ msgstr ""
 msgid "it is a Windows program: drop it on Pogue to add it as one"
 msgstr ""
 
-#: src/consoles.rs:1488
+#: src/consoles.rs:1500
 msgid "it isn't in the library any more"
 msgstr ""
 
@@ -8245,7 +8245,7 @@ msgstr ""
 msgid "its files aren't where they were"
 msgstr ""
 
-#: src/consoles.rs:1497
+#: src/consoles.rs:1509
 msgid "its files aren't where they were: {path}"
 msgstr ""
 
@@ -8257,7 +8257,7 @@ msgstr ""
 msgid "its files can't be read: check their permissions"
 msgstr ""
 
-#: src/consoles.rs:1514
+#: src/consoles.rs:1526
 msgid "its files couldn't be made ready: {error}"
 msgstr ""
 
@@ -8358,7 +8358,7 @@ msgstr ""
 msgid "no game was found on this disc"
 msgstr ""
 
-#: src/bundle.rs:1522
+#: src/bundle.rs:1548
 #: src/wingames.rs:1130
 #: src/wingames.rs:1156
 #: src/wingames.rs:1203
@@ -8374,8 +8374,8 @@ msgstr ""
 msgid "no one answered"
 msgstr ""
 
-#: src/consoles.rs:884
-#: src/consoles.rs:979
+#: src/consoles.rs:896
+#: src/consoles.rs:991
 #: src/playstation.rs:13
 #: src/standard.rs:342
 #: src/xbox.rs:44
@@ -8417,7 +8417,7 @@ msgstr ""
 msgid "nothing to run"
 msgstr ""
 
-#: src/bundle.rs:1530
+#: src/bundle.rs:1556
 msgid "nothing was added"
 msgstr ""
 
@@ -8548,7 +8548,7 @@ msgstr ""
 msgid "the game couldn't be started: its files may be damaged or incomplete"
 msgstr ""
 
-#: src/consoles.rs:593
+#: src/consoles.rs:605
 #: src/playstation.rs:24
 #: src/xbox.rs:52
 #: src/xbox360.rs:48
@@ -8719,7 +8719,7 @@ msgstr ""
 msgid "there isn't enough room in {folder}: Android games need {size} free to set up"
 msgstr ""
 
-#: src/consoles.rs:487
+#: src/consoles.rs:494
 msgid "there isn't enough room in {folder}: {console} games need {size} free to set up"
 msgstr ""
 
@@ -8736,12 +8736,12 @@ msgstr ""
 msgid "there's only {free} free here, and {size} to receive"
 msgstr ""
 
-#: src/bundle.rs:624
+#: src/bundle.rs:650
 msgid "there's only {free} free where the bundle goes ({size} of games to pack)"
 msgstr ""
 
 #: src/playstation.rs:27
-#: src/ps2.rs:211
+#: src/ps2.rs:230
 msgid "this BIOS is damaged or incomplete"
 msgstr ""
 
@@ -8757,8 +8757,8 @@ msgstr ""
 msgid "this computer has to be set up for Android games first: open Pogue and start it from there"
 msgstr ""
 
-#: src/arcade.rs:487
 #: src/arcade.rs:488
+#: src/arcade.rs:489
 #: src/play.rs:510
 msgid "this computer is locked"
 msgstr ""
@@ -8812,7 +8812,7 @@ msgstr ""
 msgid "this game can't be played yet"
 msgstr ""
 
-#: src/arcade.rs:476
+#: src/arcade.rs:477
 msgid "this game isn't there in arcade mode"
 msgstr ""
 
@@ -8946,15 +8946,15 @@ msgstr ""
 msgid "what is there now couldn't be copied first: {e}"
 msgstr ""
 
-#: src/arcade.rs:499
+#: src/arcade.rs:500
 msgid "what you do in this game couldn't be kept apart from the computer's own files: {error}"
 msgstr ""
 
-#: src/consoles.rs:492
+#: src/consoles.rs:499
 msgid "what {console} games run on can't be downloaded at the moment: try again later"
 msgstr ""
 
-#: src/consoles.rs:1494
+#: src/consoles.rs:1506
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
 msgstr ""
 
@@ -9080,7 +9080,7 @@ msgstr ""
 msgid "{capability}: a restricted capability, which Windows only grants apps the Store allows"
 msgstr ""
 
-#: src/consoles.rs:499
+#: src/consoles.rs:506
 msgid "{console} games are ready to be added"
 msgstr ""
 
@@ -9194,11 +9194,11 @@ msgstr ""
 msgid "{file} isn't a Minecraft skin: it has to be a PNG of 64×64, 64×32 or 128×128 pixels."
 msgstr ""
 
-#: src/bundle.rs:971
+#: src/bundle.rs:997
 msgid "{file} isn't a Pogue bundle"
 msgstr ""
 
-#: src/bundle.rs:973
+#: src/bundle.rs:999
 msgid "{file} isn't a Pogue bundle (it has no {manifest})"
 msgstr ""
 
@@ -9249,11 +9249,11 @@ msgstr ""
 msgid "{file} names no package"
 msgstr ""
 
-#: src/bundle.rs:978
+#: src/bundle.rs:1004
 msgid "{file} was made by a newer Pogue ({version}): update Pogue to open it"
 msgstr ""
 
-#: src/bundle.rs:976
+#: src/bundle.rs:1002
 msgid "{file}'s {manifest} can't be read: {e}"
 msgstr ""
 
@@ -9537,10 +9537,10 @@ msgid "{name}'s lobby for {title}"
 msgstr ""
 
 #: src/android.rs:754
-#: src/consoles.rs:871
-#: src/consoles.rs:879
-#: src/consoles.rs:884
-#: src/consoles.rs:897
+#: src/consoles.rs:883
+#: src/consoles.rs:891
+#: src/consoles.rs:896
+#: src/consoles.rs:909
 #: src/ui/consoles.rs:80
 #: src/ui/consoles.rs:81
 #: src/ui/folders.rs:86
@@ -9617,13 +9617,13 @@ msgid_plural "{n} games are in the library: {games}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/bundle.rs:1532
+#: src/bundle.rs:1558
 msgid "{n} game is in the library: {titles}"
 msgid_plural "{n} games are in the library: {titles}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/consoles.rs:938
+#: src/consoles.rs:950
 msgid "{n} game is in your library"
 msgid_plural "{n} games are in your library"
 msgstr[0] ""
@@ -9647,7 +9647,7 @@ msgid_plural "{n} games you removed aren't added again."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/bundle.rs:621
+#: src/bundle.rs:647
 msgid "{n} game, {size}"
 msgid_plural "{n} games, {size}"
 msgstr[0] ""
@@ -9674,7 +9674,7 @@ msgid_plural "{n} minutes are left and kept for you."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/arcade.rs:655
+#: src/arcade.rs:656
 #: src/ui/arcade.rs:457
 msgid "{n} minute left"
 msgid_plural "{n} minutes left"
@@ -9707,7 +9707,7 @@ msgstr ""
 msgid "{path} doesn't exist."
 msgstr ""
 
-#: src/bundle.rs:1125
+#: src/bundle.rs:1151
 #: src/net/receive.rs:574
 msgid "{path}: a folder is in the way"
 msgstr ""
@@ -9809,7 +9809,7 @@ msgstr ""
 msgid "{title} for several players"
 msgstr ""
 
-#: src/bundle.rs:1435
+#: src/bundle.rs:1461
 msgid "{title} has no folder in the bundle"
 msgstr ""
 
@@ -9825,7 +9825,7 @@ msgstr ""
 msgid "{title} is a program for Linux. When it runs, it can do whatever you can do on this computer. Start it only if you know where it comes from."
 msgstr ""
 
-#: src/bundle.rs:482
+#: src/bundle.rs:508
 msgid "{title} is a whole Windows installation: only Pogue Manager can take it, for your own computers."
 msgstr ""
 
@@ -9833,11 +9833,11 @@ msgstr ""
 msgid "{title} is already running (process {pid})"
 msgstr ""
 
-#: src/bundle.rs:855
+#: src/bundle.rs:881
 msgid "{title} is for a console this Pogue doesn't know: update Pogue"
 msgstr ""
 
-#: src/bundle.rs:1531
+#: src/bundle.rs:1557
 #: src/wingames.rs:1134
 #: src/wingames.rs:1160
 msgid "{title} is in the library"
@@ -9851,11 +9851,11 @@ msgstr ""
 msgid "{title} is in the library: start it to install Windows"
 msgstr ""
 
-#: src/consoles.rs:937
+#: src/consoles.rs:949
 msgid "{title} is in your library"
 msgstr ""
 
-#: src/consoles.rs:896
+#: src/consoles.rs:908
 msgid "{title} is installed"
 msgstr ""
 
@@ -9896,7 +9896,7 @@ msgid_plural "{title} is set up already, in {n} versions."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/bundle.rs:1391
+#: src/bundle.rs:1417
 msgid "{title} is set up here already: left as it is"
 msgstr ""
 
@@ -9924,19 +9924,19 @@ msgstr ""
 msgid "{title} isn't a Windows installation"
 msgstr ""
 
-#: src/bundle.rs:254
+#: src/bundle.rs:280
 msgid "{title} isn't installed yet"
 msgstr ""
 
-#: src/bundle.rs:478
+#: src/bundle.rs:504
 msgid "{title} isn't set up any more"
 msgstr ""
 
-#: src/bundle.rs:1372
+#: src/bundle.rs:1398
 msgid "{title} isn't set up here any more"
 msgstr ""
 
-#: src/bundle.rs:1498
+#: src/bundle.rs:1524
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"
 msgstr ""
 
@@ -9971,32 +9971,32 @@ msgstr ""
 msgid "{title} {version} is installed."
 msgstr ""
 
-#: src/bundle.rs:257
-#: src/bundle.rs:752
+#: src/bundle.rs:283
+#: src/bundle.rs:778
 msgid "{title}'s files aren't there"
 msgstr ""
 
-#: src/bundle.rs:1436
+#: src/bundle.rs:1462
 msgid "{title}'s folder isn't in the bundle"
 msgstr ""
 
-#: src/bundle.rs:581
+#: src/bundle.rs:607
 msgid "{title}'s package folder ({folder}) has no AppxManifest.xml"
 msgstr ""
 
-#: src/bundle.rs:1503
+#: src/bundle.rs:1529
 msgid "{title}'s program isn't in the bundle ({file})"
 msgstr ""
 
-#: src/bundle.rs:489
+#: src/bundle.rs:515
 msgid "{title}'s program, {file}, isn't there"
 msgstr ""
 
-#: src/bundle.rs:1432
+#: src/bundle.rs:1458
 msgid "{title}'s settings aren't in the bundle"
 msgstr ""
 
-#: src/bundle.rs:1433
+#: src/bundle.rs:1459
 msgid "{title}'s settings can't be read: {e}"
 msgstr ""
 

@@ -124,6 +124,7 @@ Usage:
                                the same for the computers of Pogue Manager: a game with a prefix of its own goes with
                                the whole of it, and nothing of yours does (saves, names, sign-ins, folders). With
                                lines like: progress 0.42
+  pogue --console-files        print the BIOS files here that can go there, as JSON
   pogue --games-for-stations   print the games here that can go there, as JSON
   pogue --quit                 close Pogue, also when it waits for invites without its window (games go on)
   pogue --arcade-setup FILE [--name NAME] [--desk CHECK]
@@ -231,6 +232,10 @@ fn main() {
             }
             "--games-for-stations" => {
                 println!("{}", games_for_stations());
+                return;
+            }
+            "--console-files" => {
+                println!("{}", arcade::own::to_give());
                 return;
             }
             "--known-games" => {
@@ -897,6 +902,7 @@ fn games_for_stations() -> String {
         let (whole, why) = bundle::for_stations(a)?;
         let cover = [&a.square_image, &a.wide_image, &a.icon].into_iter().flatten().find(|f| f.is_file());
         Some(serde_json::json!({ "id": a.id(), "title": arcade::contents::title(a), "kind": arcade::contents::kind(a), "size": bundle::size(a),
+                                 "changed": bundle::changed(a),
                                  "cover": cover, "whole": whole, "why": why }))
     }).collect();
     serde_json::to_string_pretty(&all).unwrap_or_default()

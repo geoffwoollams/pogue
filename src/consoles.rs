@@ -410,6 +410,13 @@ impl Console {
         self.program_here() && Installed::load(self.dir()).ready
     }
 
+    /// The version of the console's own software that is in place.
+    pub fn system_software(self) -> Option<String> {
+        let command = self.runner().parts().iter().find_map(|p| p.given)?;
+        let v = self.ask::<serde_json::Value>(self.command().arg(command)).ok()?;
+        v["version"].as_str().filter(|v| !v.is_empty()).map(str::to_string)
+    }
+
     /// The runner's version, for reports.
     pub fn version(self) -> Option<String> {
         Installed::load(self.dir()).parts.get(RUNTIME).map(|p| p.version.clone())
@@ -514,6 +521,11 @@ impl Console {
             let got = fetch(ctx, e, &self.cache(), self.test_list().is_some(), &mut |n| ctx.progress(Some(((done + n.min(p.size)) as f32 / all as f32).min(1.0))))
                 .and_then(|f| {
                     if let Some(command) = p.given {
+                        // (a newer one that the player brought stays)
+                        if self.system_software().is_some_and(|v| crate::github::newer(&v, &e.version)) {
+                            let _ = std::fs::remove_file(f);
+                            return have.set(e);
+                        }
                         ctx.step(t!("Installing the {console}'s own software", console));
                         self.ask_with_progress::<serde_json::Value>(ctx, self.command().arg(command).arg(&f).arg("--progress"))?;
                         let _ = std::fs::remove_file(f);

@@ -46,6 +46,14 @@ impl Sizes {
     }
 }
 
+/// When something in a folder was last written, or the file itself, in seconds since 1970. No link is followed.
+pub fn newest_in(p: &Path) -> i64 {
+    use std::os::unix::fs::MetadataExt;
+    let Ok(m) = p.symlink_metadata() else { return 0 };
+    let inside = if m.is_dir() { std::fs::read_dir(p).ok() } else { None };
+    inside.into_iter().flatten().flatten().map(|e| newest_in(&e.path())).max().unwrap_or(0).max(m.mtime())
+}
+
 pub fn folder_size(p: &Path) -> u64 {
     use std::os::unix::fs::MetadataExt;
     let root = std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());

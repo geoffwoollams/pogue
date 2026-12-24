@@ -13,6 +13,7 @@ use crate::playstation::{self as ps, FAST_LOADING, MEMORY_CARDS, RUMBLE, SECOND_
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::ffi::OsString;
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 pub struct Ps2Pogue;
@@ -113,7 +114,7 @@ impl Runner for Ps2Pogue {
     }
 
     fn take(&self, _: &Ctx, _: Console, place: &Path) -> Option<Result<String, String>> {
-        (detect::look(place) == detect::Seen::Bios).then(|| take_bios(place).map(|names| t!("The PlayStation 2 BIOS is in place ({names})", names)))
+        (detect::look(place) == detect::Seen::Bios).then(|| take_bios(place).map(|all| names_of(&all)).map(|names| t!("The PlayStation 2 BIOS is in place ({names})", names)))
     }
 
     /// The first game was added, and there is no BIOS: one beside it or in the Downloads folder is taken, and the player
@@ -176,16 +177,31 @@ pub fn all_bios() -> Vec<Bios> {
 /// The largest file that is copied: the DVD player's software beside a BIOS is a few MB.
 const LARGEST: u64 = 16 << 20;
 
-/// Copy every usable BIOS at a place, with the files that belong to it. The player's own stay as they are. Their names.
-pub fn take_bios(place: &Path) -> Result<String, String> {
+/// "America 1.60, Europe 1.60"
+fn names_of(all: &[Bios]) -> String {
+    let mut names: Vec<&str> = Vec::new();
+    for b in all {
+        if !names.contains(&b.name.as_str()) {
+            names.push(&b.name);
+        }
+    }
+    names.join(", ")
+}
+
+/// Where Pogue's copy of one is.
+pub fn bios_file(b: &Bios) -> PathBuf {
+    bios_dir().join(&b.id).join(&b.file)
+}
+
+/// Copy every usable BIOS at a place, with the files that belong to it, and say which they are. The player's own stay as
+/// they are, and so do those that are here already.
+pub fn take_bios(place: &Path) -> Result<Vec<Bios>, String> {
     let found: Vec<FoundBios> = Console::Ps2.ask(Console::Ps2.command().arg("bios").arg(place))?;
     let mut all = all_bios();
-    let mut names = Vec::new();
+    let mut taken = Vec::new();
     for b in found.iter().filter(|b| b.usable && !b.id.is_empty() && b.id.len() <= 64 && b.id.chars().all(|c| c.is_ascii_alphanumeric())) {
-        if !names.contains(&b.name) {
-            names.push(b.name.clone());
-        }
-        if all.iter().any(|a| a.id == b.id) {
+        if let Some(a) = all.iter().find(|a| a.id == b.id) {
+            taken.push(a.clone());
             continue;
         }
         let Some(file) = b.path.file_name().map(|n| n.to_string_lossy().to_string()) else { continue };
@@ -196,6 +212,8 @@ pub fn take_bios(place: &Path) -> Result<String, String> {
             for f in std::iter::once(&b.path).chain(b.files.iter().take(8)) {
                 if let Some(name) = f.file_name().filter(|_| f.metadata().is_ok_and(|m| m.is_file() && m.len() <= LARGEST)) {
                     std::fs::write(new.join(name), std::fs::read(f)?)?;
+                    // (no game has any business writing there)
+                    std::fs::set_permissions(new.join(name), std::fs::Permissions::from_mode(0o444))?;
                 }
             }
             let _ = std::fs::remove_dir_all(&to);
@@ -205,10 +223,11 @@ pub fn take_bios(place: &Path) -> Result<String, String> {
             let _ = std::fs::remove_dir_all(&new);
             return Err(format!("{}: {e}", to.display())); // not translated: a path and the system's error
         }
-        all.push(Bios { id: b.id.clone(), name: b.name.clone(), file });
+        taken.push(Bios { id: b.id.clone(), name: b.name.clone(), file });
+        all.extend(taken.last().cloned());
         write_json(&bios_list(), &all)?;
     }
-    if names.is_empty() { Err(t!("this BIOS is damaged or incomplete").into()) } else { Ok(names.join(", ")) }
+    if taken.is_empty() { Err(t!("this BIOS is damaged or incomplete").into()) } else { Ok(taken) }
 }
 
 /// Forget one of Pogue's copies.
@@ -228,7 +247,7 @@ pub fn find_bios(places: &[PathBuf]) -> Option<String> {
     // (a game's own folder, unless that is all of the player's files)
     let beside = places.iter().filter_map(|p| if p.is_dir() { Some(p.as_path()) } else { p.parent() }).filter(|p| !paths::home().starts_with(p));
     let found = beside.chain([downloads.as_path()]).find_map(|p| {
-        let names = take_bios(p).ok()?;
+        let names = names_of(&take_bios(p).ok()?);
         Some(t!("Pogue found a PlayStation 2 BIOS in {folder} and made a copy of its own ({names})", folder = p.display(), names))
     });
     found

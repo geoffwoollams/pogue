@@ -202,6 +202,32 @@ pub fn size(a: &App) -> u64 {
     }
 }
 
+/// Another text once the game's files, or how it is set up, are no longer as they were.
+pub fn changed(a: &App) -> String {
+    let (mut files, mut set) = (Vec::new(), vec![crate::arcade::contents::title(a)]);
+    if let Some((c, k)) = console_game(a) {
+        files.extend(c.goes_along(&k).into_iter().map(|(p, _)| p));
+        if !is_inside(c, &k) {
+            match k.path.is_dir().then(|| k.path.clone()).or_else(|| linux_folder(c, &k)) {
+                Some(d) => files.push(d),
+                None => files.extend(game_files(&k).into_iter().map(|(p, _)| p)),
+            }
+        }
+        let options = a.id().split_once(':').and_then(|(_, id)| crate::consoles::Options::changed(c, id));
+        set.extend(options.and_then(|o| serde_json::to_string(&o).ok()));
+    } else if let Some(g) = a.id().strip_prefix("win:").and_then(wingames::load) {
+        // (what Wine itself writes in the prefix at each start isn't looked at)
+        files.push(g.os.as_ref().map_or_else(|| game_root(&g), |os| os.disk.clone()));
+        files.extend([g.icon(), g.cover(), g.wide()]);
+        set.extend(serde_json::to_string(&g).ok());
+    } else {
+        files.push(a.app_dir.clone());
+        set.extend(std::fs::read_to_string(&a.settings_file).ok());
+    }
+    let newest = files.iter().map(|f| crate::sizes::newest_in(f)).max().unwrap_or(0);
+    format!("{newest}-{}", &crate::github::sha256_of(set.join("\n").as_bytes())[..8])
+}
+
 /// A console's game, and what is known of it.
 fn console_game(a: &App) -> Option<(crate::consoles::Console, crate::consoles::Known)> {
     let g = a.other.as_ref()?;

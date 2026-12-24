@@ -138,6 +138,10 @@ pub fn sha256_file(path: &Path) -> Result<String, String> {
     Ok(h.finalize().iter().map(|b| format!("{b:02x}")).collect())
 }
 
+pub fn sha256_of(data: &[u8]) -> String {
+    Sha256::digest(data).iter().map(|b| format!("{b:02x}")).collect()
+}
+
 /// The hash in a `sha256sum` line ("<hash>  <file name>").
 pub fn parse_sha256(text: &str) -> Option<String> {
     let h = text.split_whitespace().next()?.to_lowercase();
