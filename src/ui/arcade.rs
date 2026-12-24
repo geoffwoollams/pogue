@@ -851,6 +851,7 @@ impl Gui {
         if super::check(ui, &mut asked, t!("Ask each visitor for a name")).changed() {
             c.names_not_asked = !asked;
             self.arcade_ui.said = c.save().err().map(Err);
+            arcade::log::player();
         }
         ui.dim(t!("They can take the one suggested. Games and other visitors see it, and it goes when the session ends. Your own gamertag stays as it is."));
 

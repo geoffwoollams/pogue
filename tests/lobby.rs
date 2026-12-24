@@ -411,6 +411,109 @@ fn visitors_play_together() {
     assert_eq!(ana.say("around"), json!([]));
 }
 
+/// Everything that visitors do is in the desk's log, once, with who did it: also what happened while the desk was closed.
+#[test]
+fn the_desk_hears_it_all() {
+    use pogue_arcade_protocol::events::What;
+    use pogue_arcade_protocol::message::{Command as Order, Player};
+    use pogue_arcade_protocol::owner::{Console, Link};
+    if !inside("the_desk_hears_it_all") {
+        return;
+    }
+    let mut net = Net::new("desk");
+    run(Command::new("ip").args(["addr", "add", "10.77.0.100/24", "brd", "+", "dev", "b0"]));
+    run(Command::new("ip").args(["link", "set", "lo", "up"]));
+    let dir = net.dir.join("desk");
+    let open = || Console::open(&dir, "Desk", std::sync::Arc::new(|| {})).unwrap();
+    let [ana, ben, _] = &mut net.all[..] else { unreachable!() };
+    let game = "Kites 000001".to_string();
+    ana.game(&game, 1000);
+    ben.game(&game, 1000);
+    ana.arcade(true, &[]);
+    ben.arcade(true, &[]);
+    let wait = |what: &str, done: &dyn Fn() -> bool| {
+        let end = Instant::now() + Duration::from_secs(40);
+        while !done() {
+            assert!(Instant::now() < end, "it never came: {what}");
+            std::thread::sleep(Duration::from_millis(50));
+        }
+    };
+    let desk = open();
+    for (s, at) in [(&mut *ana, "10.77.0.1"), (&mut *ben, "10.77.0.2")] {
+        let said = s.say("arcade\tpair");
+        let (code, port) = said.as_str().unwrap().split_once(' ').unwrap();
+        desk.pair(&format!("{at}:{port}"), code).unwrap();
+    }
+    wait("both", &|| desk.stations().len() == 2 && desk.stations().iter().all(|s| s.link == Link::Connected && s.status.is_some()));
+    ana.sees("Ben");
+    ben.sees("Ana");
+    let key = |desk: &Console, name: &str| desk.stations().iter().find(|s| s.status.as_ref().is_some_and(|s| s.name.starts_with(name))).unwrap().key;
+    // (who, what) as the log has it, since the last time
+    let mut read = 0;
+    let mut news = |desk: &Console, of: &[(&str, What)]| {
+        let all = || desk.log().read(|l| l.iter().filter(|e| !matches!(e.what, What::WentAway | What::CameBack | What::Lost { .. })).map(|e| (e.player.clone(), e.what.clone())).collect::<Vec<_>>());
+        wait(&format!("{of:?} in {:?}", &all()[read.min(all().len())..]), &|| of.iter().all(|(who, w)| all()[read.min(all().len())..].iter().any(|e| e.0 == *who && e.1 == *w)));
+        std::thread::sleep(Duration::from_secs(3));
+        let new = all().split_off(read);
+        for (who, w) in of {
+            assert_eq!(new.iter().filter(|e| e.0 == *who && e.1 == *w).count(), of.iter().filter(|o| o.0 == *who && o.1 == *w).count(), "{who} {w:?} in {new:?}");
+        }
+        let rest: Vec<_> = new.iter().filter(|e| !of.iter().any(|(who, w)| e.0 == *who && e.1 == *w)).cloned().collect();
+        read += new.len();
+        rest
+    };
+    // (the sessions of before)
+    news(&desk, &[]);
+
+    // both invite each other: whatever is told is told by the one who did it
+    let invite = |from: &mut Station, to: &mut Station| {
+        let (a, b) = (from.name, to.name);
+        from.say("open\tpsp:kites-000001");
+        from.say(&format!("invite\t{b}"));
+        to.until("invites", |v| v.as_array().unwrap().len() == 1);
+        to.say("accept");
+        to.until("standing", |v| v == "In");
+        to.say("leave");
+        from.until("seats", |v| v.as_array().unwrap().len() == 1);
+        from.say("close");
+        [(a, What::LobbyOpened { game: game.clone() }), (a, What::Invited { to: vec![b.into()], game: game.clone() }), (a, What::LobbyClosed { game: game.clone() }),
+         (b, What::Accepted { from: a.into(), game: game.clone() }), (b, What::Joined { host: a.into(), game: game.clone() }), (b, What::Left { host: a.into(), game: game.clone() })]
+    };
+    let mut told = invite(ana, ben).to_vec();
+    told.extend(invite(ben, ana));
+    assert_eq!(news(&desk, &told), []);
+
+    // the same with the desk closed meanwhile
+    drop(desk);
+    let mut told = invite(ana, ben).to_vec();
+    ben.say("play\tpsp:kites-000001\tAna");
+    std::thread::sleep(Duration::from_secs(8));
+    ben.say("arcade\tname Moana");
+    told.push(("Ben", What::Renamed { from: "Ben".into(), to: "Moana".into(), by_desk: false }));
+    told.push(("Ben", What::Launched { game: game.clone(), kind: "psp".into(), with: vec!["Ana".into()] }));
+    let desk = open();
+    wait("the desk again", &|| desk.stations().iter().all(|s| s.link == Link::Connected));
+    let rest = news(&desk, &told);
+    assert!(rest.iter().all(|(who, w)| who == "Ben" && matches!(w, What::Ended { .. })) && rest.len() == 1, "{rest:?}");
+
+    // the desk names a visitor, and a new one from the start
+    let (a, b) = (key(&desk, "Ana"), key(&desk, "Ben"));
+    let is = |k, name: &str, fixed| desk.stations().iter().any(|s| s.key == k && s.status.as_ref().and_then(|s| s.player.clone()) == Some(Player { name: name.into(), asks: false, fixed }));
+    wait("the desk", &|| desk.stations().iter().all(|s| s.link == Link::Connected));
+    assert!(desk.give(&b, None, Order::Rename { name: "ana".into(), fixed: true }));
+    wait("the name", &|| is(b, "ana 2", true));
+    assert_eq!(ben.say("arcade\tname Ben"), "no");
+    assert!(desk.give(&a, None, Order::NewSessionFor { secs: 600, name: "Tama".into(), fixed: false }));
+    wait("the next one", &|| is(a, "Tama", false));
+    assert!(ana.say("arcade\twho").as_str().unwrap().contains(r#""asks":false"#));
+    // and one who is asked
+    assert!(desk.give(&a, None, Order::NewSession { secs: 600 }));
+    wait("the question", &|| desk.stations().iter().any(|s| s.key == a && s.status.as_ref().and_then(|s| s.player.clone()).is_some_and(|p| p.asks)));
+    let renamed = What::Renamed { from: "Moana".into(), to: "ana 2".into(), by_desk: true };
+    let rest = news(&desk, &[("Moana", renamed)]);
+    assert!(!rest.iter().any(|(who, w)| who == "Tama" && !matches!(w, What::SessionEnded | What::Renamed { .. } | What::SessionBegan { .. } | What::Unlocked)), "{rest:?}");
+}
+
 /// The owner sends a game from a computer in arcade mode to one at home: told when it goes, and how that ended.
 #[test]
 fn a_game_sent_is_told() {

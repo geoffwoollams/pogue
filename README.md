@@ -93,6 +93,7 @@ For a café, a club or a library, where many people play at one computer. Visito
 - **[Pogue Manager](https://github.com/geoffwoollams/pogue-manager)** shows all your computers at the desk and gives them time. You can also do it at each computer, with your code.
 - **Updates, games and settings from the desk**, once for all computers. They are installed when nobody is playing.
 - **Playing together**: visitors at different computers can invite each other to a game, if you allow it.
+- **A log at the desk** of what happens: which games are played, who invites whom, crashes, wrong codes. What visitors type or save is not in it.
 - **New computers** are set up by one command.
 - **A login called Pogue Arcade** shows nothing but Pogue, whether your desktop uses X11 or Wayland. Use it for visitors: on a normal desktop they can get out of Pogue with the keyboard.
 - **Crash reports** go to the desk, and to Pogue's developer only if you send them from there.

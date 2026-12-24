@@ -208,7 +208,9 @@ pub fn set(between: &Between, name: &str, value: &Value) -> Result<(), String> {
     if let ("ask_name", Value::On(on)) = (name, value) {
         let mut c = Config::load();
         c.names_not_asked = !on;
-        return c.save();
+        let r = c.save();
+        super::log::player();
+        return r;
     }
     let mut s = Settings::load();
     if !set_in(&mut s, name, value) {

@@ -6,8 +6,8 @@
 use super::{boot, dir, is_on, station_dir};
 use crate::consoles::{read_json, write_json};
 use crate::{play, util};
-use super::events;
-pub use super::events::What;
+use pogue_arcade_protocol::events;
+pub use pogue_arcade_protocol::events::What;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard};
@@ -29,14 +29,19 @@ pub fn tell(what: What) {
         let line = serde_json::to_string(&what).unwrap_or_default() + "\n";
         let _ = std::fs::OpenOptions::new().create(true).append(true).open(f).and_then(|mut f| f.write_all(line.as_bytes()));
     }
+    // (names are only kept for a desk to fetch)
+    if !super::has_desk() {
+        return;
+    }
     if let Err(e) = events::keep(&station_dir(), what) {
         eprintln!("pogue: arcade mode: {e}");
     }
 }
 
-/// Whose doings the next ones are, as others see them.
+/// Whose doings the next ones are, as others see them; and for the desk, which asks often, who that is.
 pub fn player() {
-    if is_on() {
+    super::know_player();
+    if is_on() && super::has_desk() {
         let name = crate::net::lobby::player_name(&crate::settings::Settings::load());
         if let Err(e) = events::player(&station_dir(), &name) {
             eprintln!("pogue: arcade mode: {e}");

@@ -13,7 +13,6 @@
 //! become of the library.
 pub mod contents;
 pub mod cover;
-mod events;
 pub mod log;
 pub mod session;
 pub mod setup;
@@ -23,7 +22,7 @@ use crate::consoles::{read_json, write_json, Console};
 use crate::net::lobby::Hub;
 use crate::{paths, play, procs};
 use pogue_arcade_protocol::code::{Code, Wrong};
-use pogue_arcade_protocol::message::State;
+use pogue_arcade_protocol::message::{Player, State};
 use pogue_arcade_protocol::station::{Arcade, Options, Station};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -417,6 +416,13 @@ fn visible(typed: &str) -> String {
     if all.chars().all(|c| c.is_whitespace() || matches!(c, '\u{200d}' | '\u{fe00}'..='\u{fe0f}' | '\u{300}'..='\u{36f}')) { String::new() } else { all.trim().to_string() }
 }
 
+/// Who plays, as the desk is told: kept here, as it asks all the time.
+static PLAYER: Mutex<Option<Player>> = Mutex::new(None);
+fn know_player() {
+    let is = who().map(|v| Player { name: crate::net::lobby::player_name(&crate::settings::Settings::load()), asks: v.asks && !Config::load().names_not_asked, fixed: v.fixed });
+    *held(&PLAYER) = is;
+}
+
 /// The name the desk gave a visitor who had one, until the window has told them.
 static BY_DESK: Mutex<Option<String>> = Mutex::new(None);
 pub fn renamed_by_desk() -> Option<String> {
@@ -636,6 +642,15 @@ impl Station for Side {
     fn game(&self) -> Option<String> {
         held(&self.shown).game.clone()
     }
+    fn player(&self) -> Option<Player> {
+        held(&PLAYER).clone()
+    }
+    fn rename(&self, name: &str, fixed: bool) -> Result<String, String> {
+        let taken = self.hub.as_ref().map(|h| h.names()).unwrap_or_default();
+        let named = name_visitor(name, &taken, Some(fixed)).ok_or("there is no session")?; // not translated: for the log
+        (self.wake)();
+        Ok(named.name)
+    }
     fn named(&self, name: &str) {
         let mut c = Config::load();
         c.name = name.to_string();
@@ -699,7 +714,12 @@ impl Mode {
                 let (a, shown, ends) = (a.clone(), shown.clone(), ends.clone());
                 std::thread::spawn(move || {
                     let mut alone = Alone::default();
+                    let mut desks = has_desk();
                     while !ends.load(Ordering::Relaxed) {
+                        // (the first desk hears whose doings the next ones are)
+                        if !std::mem::replace(&mut desks, has_desk()) && desks {
+                            log::player();
+                        }
                         tick(&a, &shown);
                         alone.mind(&shown);
                         std::thread::sleep(Duration::from_millis(300));
