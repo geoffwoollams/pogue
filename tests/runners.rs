@@ -17,7 +17,8 @@ ME=$(basename "$0"); V=${ME^^}; V=${V//-/_}_DATA; D=${!V}; mkdir -p "$D"; echo "
 fail() { echo "$ME: $2" >&2; printf '{"error":{"code":"%s","message":"%s"}}\n' "$1" "$2"; exit 1; }
 f=$2; [ -d "$f" ] && f=$2/game
 case "$1" in
-  info) [ -f "$f" ] || { echo '[]'; exit; }
+  info) case "$ME $*" in (retro*--icons*|scummvm*--icons*|ruffle*--icons*) echo "usage: $ME info PATH" >&2; exit 2;; esac
+        [ -f "$f" ] || { echo '[]'; exit; }
         grep -q Broken "$f" && fail damaged "cut short"
         printf '[{"path":"%s",%s}]\n' "$2" "$(grep -a -o '"name".*' "$f")" ;;
   saves) printf '{"saves":["saves/%s","../outside","/etc"],"shared":false}\n' "$(grep -a -o '"id":"[^"]*' "$f" | cut -c7-)" ;;

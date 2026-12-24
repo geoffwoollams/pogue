@@ -228,7 +228,7 @@ pub static FLASH: Standard = Standard {
     players: 2,
     together: 1,
     shared: &[],
-    icons: true,
+    icons: false,
 };
 
 pub static LINUX: Standard = Standard {
@@ -459,6 +459,14 @@ mod tests {
                 assert!(c.values[0].0.is_empty() || t["default"] == c.values[0].0, "{} {}: {}", s.program, c.set, t["default"]);
                 assert!(c.values.iter().all(|v| v.0.is_empty() || values.contains(&v.0)), "{} {}: {values:?}", s.program, c.set);
             }
+            // (one that doesn't know the option says how it is called, not that there is no such file)
+            let mut look = std::process::Command::new(&p);
+            look.args(["info", "/nonexistent"]).env(s.data_var, std::env::temp_dir().join("pogue-test-settings"));
+            if s.icons {
+                look.arg("--icons").arg(std::env::temp_dir().join("pogue-test-settings/icons"));
+            }
+            let said = look.output().unwrap();
+            assert!(serde_json::from_slice::<serde_json::Value>(&said.stdout).is_ok_and(|v| v["error"]["code"].is_string()), "{}: {}", s.program, String::from_utf8_lossy(&said.stderr));
             println!("{}: {} settings", s.program, takes.len());
             asked += 1;
         }
