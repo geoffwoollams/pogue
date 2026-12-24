@@ -15,6 +15,7 @@ pub(crate) mod theme;
 mod sidebar;
 mod tint;
 mod game_menu;
+mod nearby;
 mod nav;
 mod tutorial;
 mod welcome;
@@ -55,6 +56,9 @@ const DISC_EXTENSIONS: &[&str] = &["iso", "ISO", "cue", "CUE", "bin", "BIN", "im
 pub fn icon_data() -> egui::IconData {
     egui::IconData { rgba: crate::icon::rgba(), width: crate::icon::SIZE, height: crate::icon::SIZE }
 }
+
+/// The window was closed, and Pogue goes on without it (background.rs).
+pub static STAY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// The library window: `files` offered for install, `select` (an app id) selected, `fresh` when Pogue was just installed.
 pub fn run(files: Vec<PathBuf>, select: Option<String>, fresh: bool) -> eframe::Result<()> {
@@ -150,6 +154,10 @@ pub enum BannerAction {
     ShowOutput(usize),
     /// Ask a job to stop.
     CancelJob(usize),
+    /// Open "Playing nearby".
+    Nearby,
+    /// "Not now" to the invite to this lobby.
+    Decline(String),
 }
 
 #[derive(Clone)]
@@ -345,7 +353,9 @@ pub struct Gui {
     /// Settings' Check for updates button started the checks: what they found is reported, "up to date" too.
     asked_check: Option<AskedCheck>,
     pub(super) check_result: Option<CheckResult>,
-    last_check: Instant,
+    nearby: nearby::Nearby,
+    /// Playing together (net/lobby.rs, nearby.rs).
+    hub: Arc<crate::net::lobby::Hub>,
     picks_tx: Sender<(Pick, PathBuf)>,
     /// The Minecraft skin's preview, and the arms it was drawn with (dialogs.rs).
     skin_texture: Option<(crate::skin::Model, Option<egui::TextureHandle>)>,
@@ -407,10 +417,10 @@ pub struct Gui {
     sort_id: Option<egui::Id>,
     filter_id: Option<egui::Id>,
     /// The top bar's room, measured as it was last laid out: the width of what always shows, and of the controls hidden
-    /// in turn as the window narrows (List/Grid, the sort, the zoom). The window can't be narrower than the first, less
+    /// in turn as the window narrows (List/Grid, the sort, the zoom, reading the library again). The window can't be narrower than the first, less
     /// the 40 points the search can give up.
     bar_base: f32,
-    bar_widths: [f32; 3],
+    bar_widths: [f32; 4],
     /// The minimum window width last asked for.
     bar_min_sent: f32,
     scroll_to_selected: bool,
@@ -537,7 +547,8 @@ impl Gui {
             checks_handled: (false, false),
             asked_check: None,
             check_result: None,
-            last_check: Instant::now(),
+            nearby: Default::default(),
+            hub: crate::net::lobby::Hub::new(),
             picks_tx,
             skin_texture: None,
             picks_rx,
@@ -578,7 +589,7 @@ impl Gui {
             sort_id: None,
             filter_id: None,
             bar_base: 0.0,
-            bar_widths: [100.0, 130.0, 160.0],
+            bar_widths: [100.0, 130.0, 160.0, 44.0],
             bar_min_sent: 0.0,
             scroll_to_selected: true,
             had_focus: true,
@@ -639,7 +650,10 @@ impl Gui {
         if !gui.uwp_apps.is_empty() || !gui.other_apps.is_empty() {
             gui.rebuild_apps();
         }
-        gui.start_checks();
+        // (not when the window comes back from the process that stayed: that went on looking)
+        if !gui.updates_from_background() {
+            gui.start_checks();
+        }
         crate::analytics::send_if_on();
         gui.get_ready();
         gui.reload_apps(None);
@@ -658,6 +672,10 @@ impl Gui {
             });
         }
         gui.open_paths(files);
+        if std::env::var_os(crate::background::INVITES).is_some() {
+            std::env::remove_var(crate::background::INVITES);
+            gui.open_nearby(None);
+        }
         // for testing: the first start's install offer (POGUE_TEST_SELFINSTALL=1)
         if std::env::var_os("POGUE_TEST_SELFINSTALL").is_some() {
             gui.dialog = Some(Dialog::Welcome(Box::new(welcome::WelcomeForm::new(&gui.settings, gui.wake()))));
@@ -833,7 +851,6 @@ impl Gui {
             }));
         }
         self.checks_handled = (false, false);
-        self.last_check = Instant::now();
         let checks = self.checks.clone();
         let managed = runtime::custom_dir(&self.settings).is_none();
         let gui = selfinstall::can_self_update();
@@ -873,14 +890,14 @@ impl Gui {
             (if self.checks_handled.0 { None } else { c.runtime.clone() }, if self.checks_handled.1 { None } else { c.gui.clone() })
         };
         let android = std::mem::take(&mut self.checks.lock().unwrap().android);
-        if android && self.settings.auto_update_runtime {
+        if android && (self.settings.auto_update_runtime || self.nearby.update_all) {
             self.android_update();
         } else if android {
             self.banner_with(Level::Info, t!("An update for what Android games run on is available."), vec![(t!("Update").into(), BannerAction::UpdateAndroid)]);
         }
         let consoles = std::mem::take(&mut self.checks.lock().unwrap().consoles);
         for c in consoles {
-            if self.settings.auto_update_runtime {
+            if self.settings.auto_update_runtime || self.nearby.update_all {
                 self.console_set_up(c);
             } else {
                 self.banner_with(Level::Info, t!("An update for what {console} games run on is available.", console = c.name()), vec![(t!("Update").into(), BannerAction::UpdateConsole(c))]);
@@ -907,7 +924,7 @@ impl Gui {
                     } else if none {
                         self.install_runner(rel);
                     } else if todo {
-                        if self.settings.auto_update_runtime {
+                        if self.settings.auto_update_runtime || self.nearby.update_all {
                             self.update_runner_in_background(rel);
                         } else {
                             self.banner_with(Level::Info, t!("wine-{version} is available.", version = rel.tag_name),
@@ -933,7 +950,7 @@ impl Gui {
         }
         if let Some(Ok(Some(rel))) = gui_result {
             self.checks_handled.1 = true;
-            if self.settings.auto_update_self {
+            if self.settings.auto_update_self || self.nearby.update_all {
                 self.update_self(rel);
             } else if asked {
                 // Settings, open, offers it under its Check for updates button
@@ -1110,6 +1127,7 @@ impl Gui {
         all.extend(self.other_apps.iter().filter(|a| !dup(a)).cloned());
         all.sort_by_key(|a| (self.title_of(a).to_lowercase(), a.version.clone().unwrap_or_default()));
         self.apps = all;
+        self.nearby.stale = true;
         // every game gets an ID for its pogue:// link, the first time it's seen
         let games: Vec<(String, String, Option<String>)> = self.apps.iter().map(|a| (a.id(), self.title_of(a), a.version.clone())).collect();
         if crate::links::assign(&mut self.state.game_ids, &games) {
@@ -1312,12 +1330,13 @@ impl Gui {
         let swapping = crate::jobs::SWAPPING.load(std::sync::atomic::Ordering::SeqCst);
         // not while the first start's choices are being made: the restart would lose them
         let welcome = matches!(self.dialog, Some(Dialog::Welcome(_) | Dialog::Tutorial(_)));
-        if self.restart_pending && self.arcade.is_none() && !others_busy && !swapping && !welcome {
+        if self.restart_pending && self.arcade.is_none() && !others_busy && !swapping && !welcome && !self.hub.busy() {
             if let Some(sel) = &self.selected {
                 self.settings.last_selected = Some(sel.clone());
                 self.settings.save();
             }
             if let Some(exe) = selfinstall::exe_path() {
+                self.hub.hand_over();
                 selfinstall::restart(&exe);
             }
         }
@@ -1326,7 +1345,13 @@ impl Gui {
         }
         while let Ok(m) = self.ipc_rx.try_recv() {
             match m {
-                ipc::Message::Show => self.ctx.send_viewport_cmd(egui::ViewportCommand::Focus),
+                ipc::Message::Quit if self.for_visitors() => {}
+                ipc::Message::Quit => {
+                    self.nearby.quit = true;
+                    STAY.store(false, std::sync::atomic::Ordering::SeqCst);
+                    self.ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                }
+                ipc::Message::Show => self.show_window(&self.ctx.clone()),
                 ipc::Message::Open(_) | ipc::Message::Select(_) if self.for_visitors() => {}
                 ipc::Message::Open(p) => self.open_paths(p),
                 ipc::Message::Select(id) => {
@@ -1372,9 +1397,6 @@ impl Gui {
                 let k = a.play_key();
                 self.records.insert(k.clone(), play::record(&k));
             }
-        }
-        if self.last_check.elapsed() > Duration::from_secs(24 * 3600) {
-            self.start_checks();
         }
     }
 
@@ -2276,6 +2298,7 @@ impl eframe::App for Gui {
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        ipc::window_gone(&self.ipc_rx);
         // Android isn't left running for an install Pogue is closed in the middle of
         crate::android::stop_unfinished();
         // a test's screenshot leaves the player's window size alone
@@ -2290,6 +2313,15 @@ impl eframe::App for Gui {
             self.settings.window_ppp = Some(ppp);
         }
         self.settings.save();
+        if STAY.load(std::sync::atomic::Ordering::SeqCst) {
+            self.hub.hand_over();
+            self.hand_over_updates();
+        }
+        if self.hub.visiting().is_some() {
+            // (they are told)
+            self.hub.leave();
+            std::thread::sleep(Duration::from_millis(700));
+        }
     }
 
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
@@ -2308,6 +2340,7 @@ impl eframe::App for Gui {
         self.maximized = maximized;
         self.window_state(ctx, maximized, fullscreen);
         self.poll();
+        self.nearby_poll(ctx);
         if self.arcade_frame(ctx) {
             self.frames += 1;
             self.test_shot(ctx);
@@ -2376,6 +2409,7 @@ impl eframe::App for Gui {
         if self.frames > 5 {
             self.net_poll(ctx);
             self.net_windows(ctx);
+            self.nearby_test(ctx);
         }
         self.focus_ring(ctx);
         shade::buttons(ctx, &self.button_shade);
@@ -2445,20 +2479,20 @@ impl Gui {
             self.title_bar_drag(ui, self.top_rect);
             // the controls centred in the bar: 2 (the panel's margin) + 8 above, 6 (item spacing) + 2 + 2 below
             ui.add_space(8.0);
-            // as the window narrows, List/Grid go first, then the sort, then the zoom (measured last time: below)
+            // as the window narrows, List/Grid go first, then the sort, the zoom and the reload button (measured last time: below)
             let row = ui.available_width();
-            let mut show = [true; 3];
+            let mut show = [true; 4];
             let mut need = self.bar_base + self.bar_widths.iter().sum::<f32>();
-            for i in 0..3 {
+            for i in 0..4 {
                 if need <= row {
                     break;
                 }
                 show[i] = false;
                 need -= self.bar_widths[i];
             }
-            // with all three hidden, the search gives up to 40 points (the window can be 800 wide)
-            let search_w = if show[2] { 240.0 } else { (240.0 + row - self.bar_base).clamp(200.0, 240.0) };
-            let mut measured = [None::<f32>; 3];
+            // with all of them hidden, the search gives up to 40 points (the window can be 800 wide)
+            let search_w = if show[3] { 240.0 } else { (240.0 + row - self.bar_base).clamp(200.0, 240.0) };
+            let mut measured = [None::<f32>; 4];
             let (mut left_end, mut right_start, mut row_rect) = (0.0, 0.0, egui::Rect::NOTHING);
             ui.horizontal(|ui| {
                 row_rect = ui.max_rect();
@@ -2520,15 +2554,25 @@ impl Gui {
                     if r.clicked() {
                         self.toggle_sidebar();
                     }
+                    if self.arcade.is_none() {
+                        let r = self.nearby_button(ui);
+                        item(&r);
+                        if r.clicked() {
+                            self.open_nearby(None);
+                        }
+                    }
                     let r = settings_button(ui);
                     item(&r);
                     if r.clicked() {
                         self.dialog = Some(Dialog::Settings { section: 0 });
                     }
-                    let r = ui.button("⟳").on_hover_text(t!("Read the library again"));
-                    item(&r);
-                    if r.clicked() {
-                        self.reload_apps(None);
+                    if show[3] {
+                        let r = ui.button("⟳").on_hover_text(t!("Read the library again"));
+                        item(&r);
+                        measured[3] = Some(r.rect.width() + ui.spacing().item_spacing.x);
+                        if r.clicked() {
+                            self.reload_apps(None);
+                        }
                     }
                     let can_install = self.rt.installed();
                     let install_id = self.install_id;
@@ -2640,7 +2684,7 @@ impl Gui {
                 });
             });
             // what always shows: the row's controls less those that can hide, and a gap between the two sides
-            for i in 0..3 {
+            for i in 0..4 {
                 if let Some(w) = measured[i] {
                     self.bar_widths[i] = w;
                 }
@@ -2889,6 +2933,8 @@ impl Gui {
                 BannerAction::RetryChecks => self.start_checks(),
                 BannerAction::ShowOutput(id) => self.output_job = Some(id),
                 BannerAction::CancelJob(id) => self.jobs.cancel(id),
+                BannerAction::Nearby => self.open_nearby(None),
+                BannerAction::Decline(room) => self.decline(&room),
                 BannerAction::SubmitReport(app, log) => {
                     let wine = self.rt.wine_version().unwrap_or_else(|| "?".into());
                     crate::crash_report::submit(&app, &wine, &log);

@@ -72,6 +72,12 @@ pub enum Dialog {
     /// A console's game for several players at this computer.
     Several(super::consoles::Several),
     RemoveOther { app: App, delete_prefix: bool, installed: bool },
+    /// The players on the network, and the lobby; `game` (its id): one is opened for it (nearby.rs).
+    Nearby { game: Option<String> },
+    /// The window is closed for the first time while others see the player.
+    KeepRunning { tray: bool },
+    /// Updates found while Pogue stayed open.
+    UpdatesFound { what: Vec<String> },
     /// Sending games (by id) to another Pogue: with their saves, or only their saves; to which (its fingerprint).
     NetSend { ids: Vec<String>, saves: bool, saves_only: bool, peer: Option<String> },
 }
@@ -115,7 +121,7 @@ pub const SECTIONS: [(&str, &str); 9] = [
     ("⟳", n!("Updates")),
     ("🔗", n!("Files and links")),
     ("📡", n!("Network")),
-    ("🎮", "PlayStation"),
+    ("🎮", n!("Consoles")),
     ("🔧", n!("Advanced")),
     ("ℹ", n!("About")),
 ];
@@ -380,6 +386,12 @@ impl Gui {
                     }).inner
                 })
             }
+            Dialog::Nearby { game } => modal(ctx, "nearby", 560.0, |ui| self.nearby_dialog(ui, game)),
+            Dialog::KeepRunning { tray } => {
+                let tray = *tray;
+                modal(ctx, "keeprunning", 480.0, |ui| self.keep_running_dialog(ui, tray))
+            }
+            Dialog::UpdatesFound { what } => modal(ctx, "updatesfound", 440.0, |ui| self.updates_dialog(ui, what)),
             Dialog::Settings { section } => {
                 let close = modal(ctx, "settings", 760.0, |ui| self.settings_dialog(ui, section));
                 // Escape: what was ticked is kept
@@ -1074,6 +1086,7 @@ impl Gui {
             });
         });
         ui.add_space(6.0);
+        self.visible_settings(ui);
         self.skin_settings(ui);
         ui.add_space(6.0);
         ui.label(RichText::new(t!("Parental controls")).bold());
@@ -1160,7 +1173,7 @@ impl Gui {
     fn update_settings(&mut self, ui: &mut egui::Ui) {
         ui.label(RichText::new("Pogue").bold()); // not translated: product name
         super::check(ui, &mut self.settings.auto_update_self, t!("Install new versions of Pogue and restart into them"));
-        ui.dim(t!("Off: you're asked first. Updates are looked for when Pogue (or a game from its launchers) starts."));
+        ui.dim(t!("Off: you're asked first. Updates are looked for when Pogue (or a game from its launchers) starts, and once a day while Pogue stays open: those are always offered first."));
         ui.label(RichText::new("wine-pogue").bold()); // not translated: product name
         if let Some(folder) = crate::runtime::custom_dir(&self.settings) {
             ui.dim(t!("Your own wine-pogue folder is in use ({folder}): Pogue never updates it.", folder = folder.display()));

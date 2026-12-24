@@ -47,8 +47,9 @@ impl Gui {
             s.stop();
         }
         let wake = self.wake();
-        let name = crate::net::computer_name(&self.settings);
-        match crate::net::Service::start(&name, self.settings.network_visible, std::sync::Arc::new(wake)) {
+        let name = crate::net::shown_name(&self.settings);
+        let shown = crate::net::discover::Shown { offers: self.settings.network_visible, player: self.settings.visible_to_players() };
+        match crate::net::Service::start(&name, shown, &self.hub, std::sync::Arc::new(wake)) {
             Ok(s) => {
                 if let Some(e) = &s.error {
                     eprintln!("pogue: network: {e}");
@@ -401,7 +402,7 @@ impl Gui {
             _ => tn!(apps.len(), "{n} game", "{n} games"),
         };
         ui.heading(if saves_only { t!("Send the saves of {what} to another Pogue", what) } else { t!("Send {what} to another Pogue", what) });
-        let peers = self.net.as_ref().map(|s| s.peers()).unwrap_or_default();
+        let peers: Vec<_> = self.net.as_ref().map(|s| s.peers()).unwrap_or_default().into_iter().filter(|p| p.offers).collect();
         if peers.is_empty() {
             ui.horizontal(|ui| {
                 ui.spinner();
@@ -481,6 +482,8 @@ impl Gui {
             self.settings.save();
             self.net_dirty = Some(std::time::Instant::now());
         }
+        ui.add_space(6.0);
+        self.peers_settings(ui);
     }
 
     /// The folder chosen for an offer's games.
@@ -491,7 +494,7 @@ impl Gui {
     }
 }
 
-fn free_space(p: &std::path::Path) -> Option<u64> {
+pub(super) fn free_space(p: &std::path::Path) -> Option<u64> {
     // the nearest folder there is
     let mut p = p.to_path_buf();
     while !p.exists() {

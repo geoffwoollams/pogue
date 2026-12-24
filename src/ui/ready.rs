@@ -14,6 +14,7 @@ use eframe::egui::{self, Color32, Pos2, Rect, RichText, Stroke, Vec2};
 /// How long the card stays once everything is there.
 const STAY: f64 = 6.0;
 const TILE: f32 = 116.0;
+const LOW_WIDTH: f32 = 140.0;
 /// The card at its widest, with room for a tile more when there is another kind of game.
 pub(super) const CARD: f32 = 5.0 * 160.0;
 /// About how many MB each part of what Windows games need is to download: wine-pogue, and the first setup's two.
@@ -386,14 +387,17 @@ impl Gui {
 
     fn ready_tiles(&mut self, ui: &mut egui::Ui, all: &[(Kind, Now)], text: Color32) {
         let gap = 6.0;
-        let columns = columns(((ui.available_width() + gap) / (TILE * 0.86 + gap)) as usize, all.len());
+        // (in a low window lines instead, or they reach over the top of it)
+        let short = ui.ctx().screen_rect().height() < 700.0;
+        let least = if short { LOW_WIDTH } else { TILE * 0.86 };
+        let columns = columns(((ui.available_width() + gap) / (least + gap)) as usize, all.len());
         let width = (ui.available_width() - gap * (columns - 1) as f32) / columns as f32;
         ui.spacing_mut().item_spacing = Vec2::new(gap, gap);
         let (mut output, mut ask) = (None, false);
         for row in all.chunks(columns) {
             ui.horizontal(|ui| {
                 for (k, n) in row {
-                    if tile(ui, *k, n, width, columns == 1, text).clicked() {
+                    if tile(ui, *k, n, width, short || columns == 1, text).clicked() {
                         output = match k {
                             // (wine-pogue comes first, the rest once it is there)
                             Kind::Windows => self.runtime_job.as_ref().map(|(id, _)| *id).or(self.ready.setup),

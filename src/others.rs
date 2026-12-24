@@ -89,7 +89,7 @@ impl Source {
             Source::Linux => "linux",
         }
     }
-    fn from_key(k: &str) -> Option<Source> {
+    pub(crate) fn from_key(k: &str) -> Option<Source> {
         Source::LAUNCHERS.into_iter().chain([Source::Windows, Source::Android]).chain(crate::consoles::Console::ALL.map(|c| c.source())).find(|s| s.key() == k)
     }
 }

@@ -641,7 +641,7 @@ pub fn run(c: Console, key: &str, id: &str, k: &Known, o: &Options, more: &[OsSt
     let mut order = all.clone();
     order.sort_by_key(|s| (Some(&s.name) != first.as_ref().map(|f| &f.name), s.at));
     let parts = parts(who.len(), &order.iter().map(|s| s.size).collect::<Vec<_>>(), settings.spread_instances);
-    let strong = strong_graphics() && !(settings.playstation_saves_power && matches!(c, Console::Psx | Console::Ps2 | Console::Ps3));
+    let strong = strong_graphics() && !(settings.playstation_saves_power && (matches!(c, Console::Psx | Console::Ps2 | Console::Ps3) || crate::standard::of(c).is_some_and(|s| s.takes_a_card())));
 
     let busy = || play::all_running().iter().any(|o| o != key && o.starts_with(&format!("{}:", c.source().key())));
     let others: Vec<PathBuf> = (2..=who.len()).map(|n| c.data_of(n)).collect();

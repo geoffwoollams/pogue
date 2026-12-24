@@ -166,6 +166,15 @@ pub struct Settings {
     pub network_visible: bool,
     /// The name other Pogues list this computer by: empty for its host name.
     pub network_name: String,
+    /// Others on the network see that this player is there and what they play, and can invite them (net/lobby.rs): off until
+    /// the player turns it on. Asked once, when "Playing nearby" is opened first.
+    pub player_visible: bool,
+    pub player_visible_asked: bool,
+    /// Invites wait without a word.
+    pub do_not_disturb: bool,
+    /// Closing the window leaves Pogue there for invites (background.rs), while others see the player; whether that was said.
+    pub keep_running: bool,
+    pub keep_running_told: bool,
 }
 
 /// Parental controls: what a game may do, as groups of Xbox Live privileges (wine-pogue's WINE_UWP_XBL_DENY).
@@ -194,6 +203,11 @@ impl Settings {
         let ids: Vec<String> = PRIVILEGES.iter().filter(|p| self.denied.iter().any(|d| d == p.key))
             .flat_map(|p| p.ids.iter().map(|i| i.to_string())).collect();
         (!ids.is_empty()).then(|| ids.join(" "))
+    }
+
+    /// Whether others on the network see this player (never at a computer in arcade mode).
+    pub fn visible_to_players(&self) -> bool {
+        self.player_visible && !crate::arcade::is_on()
     }
 
     /// The gamer picture file games get: the one chosen, else Pogue's logo (in Pogue's data folder, written again when
@@ -311,6 +325,11 @@ impl Default for Settings {
             analytics: false,
             network_visible: true,
             network_name: String::new(),
+            player_visible: false,
+            player_visible_asked: false,
+            do_not_disturb: false,
+            keep_running: true,
+            keep_running_told: false,
         }
     }
 }
@@ -358,6 +377,8 @@ pub struct State {
     pub first_setup_for: Option<String>,
     /// The first start's tutorial was seen with "Don't show this again" ticked.
     pub tutorial_done: bool,
+    /// Who sent a game that came with an invite, by app id.
+    pub received_from: BTreeMap<String, String>,
 }
 
 impl State {

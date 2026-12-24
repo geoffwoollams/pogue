@@ -1,6 +1,9 @@
 //! Pogue: a game library for UWP (Microsoft Store) apps run with wine-pogue.
 #[macro_use]
 mod i18n;
+mod background;
+mod tray;
+mod daily;
 mod analytics;
 mod android;
 mod apps;
@@ -115,6 +118,7 @@ Usage:
                                controller layouts), to add to Pogue on another computer by opening it there. GAME:
                                a Store app's package name, or win:<id> for a Windows, Windows 3.x or DOS game
                                (pogue --known-games lists them)
+  pogue --quit                 close Pogue, also when it waits for invites without its window (games go on)
   pogue --arcade-reset         turn arcade mode off and forget its code (for an owner who forgot it)
   pogue --version
 ";
@@ -568,6 +572,11 @@ fn main() {
                 jobs.queue("setup", move |ctx| install::setup(ctx, &rt, &path, "", slot, home, launcher, None)); // not translated: a job run in the terminal (CLI), its title never shown
                 std::process::exit(job_in_terminal(jobs));
             }
+            "--quit" => {
+                ipc::quit();
+                return;
+            }
+            "--background" => std::process::exit(background::run()),
             "--test-remove" => {
                 // for testing: remove an app as the library's Uninstall does (--data: its saves too)
                 let Some(name) = args.next() else { std::process::exit(2) };
@@ -619,6 +628,8 @@ fn main() {
             "--net-test-receive" => std::process::exit(net::cli::receive(&args.by_ref().collect::<Vec<_>>())),
             #[cfg(debug_assertions)]
             "--net-test-send" => std::process::exit(net::cli::send(&args.by_ref().collect::<Vec<_>>())),
+            #[cfg(debug_assertions)]
+            "--net-test-play" => std::process::exit(net::cli::play()),
             "--export" => {
                 let rest: Vec<String> = args.by_ref().collect();
                 let (flags, pos): (Vec<&String>, Vec<&String>) = rest.iter().partition(|a| a.starts_with("--"));
@@ -704,6 +715,15 @@ fn main() {
     if let Err(e) = ui::run(files, select, fresh) {
         eprintln!("Pogue couldn't open its window: {e}");
         std::process::exit(1);
+    }
+    match ipc::late() {
+        // (started again while the window was closing)
+        Some(Ok(args)) => background::become_(&args),
+        Some(Err(())) => return,
+        None => {}
+    }
+    if ui::STAY.load(std::sync::atomic::Ordering::SeqCst) {
+        background::become_(&["--background".into()]);
     }
 }
 

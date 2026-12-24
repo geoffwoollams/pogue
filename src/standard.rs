@@ -163,12 +163,12 @@ pub static CARTRIDGE: Standard = Standard {
         Choice { set: "game_boy_colors", name: n!("Colours"), about: n!("In the colours a Game Boy Color gives this game, in gray, or in green"),
                  values: &[("color", n!("Colour")), ("gray", n!("Gray")), ("green", n!("Green"))], when: When::System("gb") },
         Choice { set: "play_together", name: n!("Play one console together"), about: n!("Players at other computers have a controller of this one console. Choose it in the game's menu, or let it start with the game."),
-                 values: &[("menu", n!("From the game's menu")), ("on", n!("From the start")), ("off", n!("Off"))], when: EXPERTS_ONLY },
-        Choice { set: "link_cable", name: n!("Link cable"), about: LAN, values: ON, when: EXPERTS_ONLY },
+                 values: &[("menu", n!("From the game's menu")), ("on", n!("From the start")), ("off", n!("Off"))], when: When::MoreOf(&["nes", "snes", "n64", "megadrive", "mastersystem"]) },
+        Choice { set: "link_cable", name: n!("Link cable"), about: LAN, values: ON, when: When::MoreOf(&["gb", "gbc", "gba"]) },
         SHOW_FPS,
         RUMBLE,
     ],
-    players: 4,
+    players: 5,
     together: 4,
     shared: &[],
     icons: false,
@@ -209,7 +209,7 @@ pub static FLASH: Standard = Standard {
     console: Console::Flash,
     program: "ruffle-pogue",
     data_var: "RUFFLE_POGUE_DATA",
-    list_url: "https://raw.githubusercontent.com/geoffwoollams/ruffle-pogue/main/downloads_flash.txt",
+    list_url: "https://raw.githubusercontent.com/geoffwoollams/ruffle-pogue/main/downloads_ruffle.txt",
     list_var: "POGUE_TEST_FLASH_LIST",
     parts: runtime(15_000_000),
     choices: &[
@@ -221,6 +221,8 @@ pub static FLASH: Standard = Standard {
         Choice { set: "right_stick", name: n!("Right stick"), about: n!("What a controller's right stick is to the game"), values: STICK_2, when: When::Always },
         Choice { set: "pointer_speed", name: n!("Pointer speed"), about: n!("How fast a stick moves the pointer"),
                  values: &[("normal", n!("Normal")), ("slow", n!("Slow")), ("fast", n!("Fast"))], when: EXPERTS_ONLY },
+        Choice { set: "address", name: n!("The game's address"), about: n!("Some games only play at the right web address, and others only without one. Change it if this one says that it can't be played here, or waits forever."),
+                 values: &[("web", n!("A web page")), ("file", n!("A file"))], when: EXPERTS_ONLY },
         SHOW_FPS,
     ],
     players: 2,
@@ -260,6 +262,11 @@ struct Saves {
 }
 
 impl Standard {
+    /// It can be told which of two graphics cards to use.
+    pub fn takes_a_card(&self) -> bool {
+        !matches!(self.console, Console::Nintendo | Console::Linux)
+    }
+
     /// Where a game's own saves are in this data folder, as the runner knows.
     fn ask_saves(&self, data: &Path, k: &Known) -> Vec<String> {
         if !self.console.installed() || !k.path.exists() {
@@ -322,7 +329,7 @@ impl Runner for Standard {
     fn why(&self, said: &str) -> String {
         let console = self.console.name();
         match error_code(said).as_deref().unwrap_or("") {
-            "not-a-game" | "no-game" | "not-psp" | "not-ds" | "not-dreamcast" | "not-a-movie" | "not-a-program" => t!("no {console} game was found in it", console),
+            "not-a-game" | "no-game" | "not-psp" | "psx-game" | "not-ds" | "not-dreamcast" | "not-a-movie" | "not-a-program" => t!("no {console} game was found in it", console),
             "dsi-only" => t!("it was made for the Nintendo DSi alone, whose games can't be played").into(),
             "unsupported-game" => t!("this game can't be played yet").into(),
             "needs-bios" => t!("this game needs the console's own BIOS").into(),
@@ -339,7 +346,9 @@ impl Runner for Standard {
             "not-confined" => t!("this computer's Linux is too old to keep such games away from your files, so it isn't started").into(),
             "no-file" => t!("its files aren't where they were").into(),
             "incomplete" => t!("its files are damaged or incomplete").into(),
-            "cant-start" => t!("the game couldn't be started, or stopped by itself: its log says more").into(),
+            "cant-start" | "failed" => t!("the game couldn't be started, or stopped by itself: its log says more").into(),
+            "no-vulkan" => t!("the graphics card or its driver is too old for {console} games", console),
+            "out-of-memory" => t!("the game wanted more memory than it may have").into(),
             "no-wii" => t!("Wii games can't be played yet").into(),
             "save-unreadable" => t!("its save is there but can't be read, so it isn't started").into(),
             "save-not-written" | "save-failed" => t!("its save couldn't be written: is the disk full?").into(),
@@ -357,7 +366,7 @@ impl Runner for Standard {
         self.choices
     }
     fn for_every_game(&self, s: &crate::settings::Settings) -> Vec<String> {
-        if self.console == Console::Psp { ps::graphics_card(s) } else { Vec::new() }
+        if self.takes_a_card() { ps::graphics_card(s) } else { Vec::new() }
     }
     fn players(&self) -> u8 {
         self.players
@@ -440,6 +449,7 @@ mod tests {
             let out = std::process::Command::new(&p).arg("settings").env(s.data_var, std::env::temp_dir().join("pogue-test-settings")).output().unwrap();
             let takes: Vec<serde_json::Value> = serde_json::from_slice(&out.stdout).unwrap();
             for c in s.choices {
+                assert!(!s.takes_a_card() || takes.iter().any(|t| t["name"] == "graphics_card" && t["values"].as_array().unwrap().iter().any(|v| v == "saving")), "{}", s.program);
                 let t = takes.iter().find(|t| t["name"] == c.set).unwrap_or_else(|| panic!("{} has no {}", s.program, c.set));
                 if let (Some(least), Some(most)) = (t["least"].as_i64(), t["most"].as_i64()) {
                     assert!(t["default"].to_string().trim_matches('"') == c.values[0].0 && c.values.iter().all(|v| (least..=most).contains(&v.0.parse().unwrap())), "{} {}", s.program, c.set);

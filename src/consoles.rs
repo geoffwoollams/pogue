@@ -273,6 +273,8 @@ pub enum When {
     Europe,
     /// Only the games of one of the consoles it plays, by its key.
     System(&'static str),
+    /// Rarely wanted, and only for the games of these.
+    MoreOf(&'static [&'static str]),
     /// Those the runner says it does something in.
     Offered,
 }
@@ -286,6 +288,7 @@ impl Choice {
             When::Always | When::More => true,
             When::Europe => k.region == "Europe",
             When::System(s) => k.system == s,
+            When::MoreOf(all) => all.contains(&k.system.as_str()),
             When::Offered => offered.iter().any(|o| o == self.set),
         }
     }
@@ -905,7 +908,7 @@ impl Console {
     }
 
     /// What a game is called by when no other is in the library.
-    fn base(self, k: &Known) -> String {
+    pub fn base(self, k: &Known) -> String {
         self.runner().keep(&mut BTreeMap::new(), k.clone())
     }
 

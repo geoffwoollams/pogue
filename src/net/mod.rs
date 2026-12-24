@@ -11,6 +11,8 @@ pub mod discover;
 pub mod identity;
 pub mod pair;
 pub mod proto;
+pub mod lobby;
+pub mod reach;
 pub mod receive;
 pub mod send;
 pub mod wire;
@@ -37,6 +39,9 @@ pub struct Peer {
     pub seen: Instant,
     /// Found by mDNS (kept until it says it's gone), else by its broadcasts (kept while they come).
     pub mdns: bool,
+    /// Its player is shown to others (lobby.rs), and games can be sent to it.
+    pub player: bool,
+    pub offers: bool,
 }
 
 /// A name from the network, made safe to show: no control characters, at most 64 characters.
@@ -70,7 +75,12 @@ pub fn computer_name(settings: &crate::settings::Settings) -> String {
     if host.is_empty() { "Pogue".into() } else { host }
 }
 
-/// Whether an address is on a local network: a private, link-local or loopback one. Pogue answers no one else.
+/// The name others see: the computer's where games can be sent to it, else its player's alone.
+pub fn shown_name(settings: &crate::settings::Settings) -> String {
+    if settings.network_visible { computer_name(settings) } else { lobby::player_name(settings) }
+}
+
+/// Whether an address is on a local network: a private, link-local or loopback one (see reach.rs for those besides).
 pub fn is_local(ip: IpAddr) -> bool {
     match ip {
         IpAddr::V4(v) => v.is_private() || v.is_link_local() || v.is_loopback(),
@@ -108,21 +118,22 @@ pub struct Service {
 }
 
 impl Service {
-    /// Start listening and announcing (`visible`), or only looking for others.
-    pub fn start(name: &str, visible: bool, wake: Arc<dyn Fn() + Send + Sync>) -> Result<Service, String> {
+    /// Start listening and announcing what is `shown`, or only looking for others.
+    pub fn start(name: &str, shown: discover::Shown, hub: &Arc<lobby::Hub>, wake: Arc<dyn Fn() + Send + Sync>) -> Result<Service, String> {
         let id = identity::Identity::load()?;
         let (tx, rx) = std::sync::mpsc::channel();
         let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
         let peers = Arc::new(Mutex::new(Vec::new()));
         let mut port = 0;
+        hub.connected(id.clone(), peers.clone(), wake.clone());
         let mut error = None;
-        if visible {
-            match receive::listen(id.clone(), stop.clone(), tx.clone(), wake.clone()) {
+        if shown.offers || shown.player {
+            match receive::listen(id.clone(), hub.clone(), stop.clone(), tx.clone(), wake.clone()) {
                 Ok(p) => port = p,
                 Err(e) => error = Some(e),
             }
         }
-        let discovery = discover::Discovery::start(&id.fingerprint(), name, (port != 0).then_some(port), peers.clone(), stop.clone(),
+        let discovery = discover::Discovery::start(&id.fingerprint(), name, (port != 0).then_some(port), shown, peers.clone(), stop.clone(),
                                                    tx, wake).map_err(|e| error.get_or_insert(e).clone()).ok();
         Ok(Service { id, peers, events: rx, stop, discovery, port, error })
     }

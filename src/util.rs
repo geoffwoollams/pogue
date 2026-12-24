@@ -347,8 +347,13 @@ pub fn couch() -> bool {
     let env = |k: &str| std::env::var(k).unwrap_or_default();
     env("SteamDeck") == "1"
         || ["Jupiter", "Galileo"].contains(&std::fs::read_to_string("/sys/class/dmi/id/product_name").unwrap_or_default().trim())
-        || !env("GAMESCOPE_WAYLAND_DISPLAY").is_empty()
-        || env("XDG_CURRENT_DESKTOP").eq_ignore_ascii_case("gamescope")
+        || game_mode()
+}
+
+/// In a gamescope session, which has no desktop around the games.
+pub fn game_mode() -> bool {
+    let env = |k: &str| std::env::var(k).unwrap_or_default();
+    !env("GAMESCOPE_WAYLAND_DISPLAY").is_empty() || env("XDG_CURRENT_DESKTOP").eq_ignore_ascii_case("gamescope")
 }
 
 /// "A", "A and B", "A, B and C".

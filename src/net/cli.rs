@@ -76,7 +76,7 @@ pub fn receive(args: &[String]) -> i32 {
     };
     let settings = crate::settings::Settings::load();
     let name = super::computer_name(&settings);
-    let svc = match super::Service::start(&name, true, std::sync::Arc::new(|| {})) {
+    let svc = match super::Service::start(&name, super::discover::Shown { offers: true, player: false }, &super::lobby::Hub::new(), std::sync::Arc::new(|| {})) {
         Ok(s) => s,
         Err(e) => {
             eprintln!("{e}");
@@ -152,7 +152,7 @@ pub fn send(args: &[String]) -> i32 {
         return 1;
     }
     let name = super::computer_name(&settings);
-    let svc = match super::Service::start(&name, false, std::sync::Arc::new(|| {})) {
+    let svc = match super::Service::start(&name, super::discover::Shown { offers: false, player: false }, &super::lobby::Hub::new(), std::sync::Arc::new(|| {})) {
         Ok(s) => s,
         Err(e) => {
             eprintln!("{e}");
@@ -177,4 +177,99 @@ pub fn send(args: &[String]) -> i32 {
     println!("sent: {r:?}");
     std::thread::sleep(Duration::from_millis(300));
     if r.is_ok() { 0 } else { 1 }
+}
+
+/// `pogue --net-test-play`: a Pogue without its window that plays together with others as standard input says, one order a
+/// line, each answered with one line of JSON. Games it gets are set up at once.
+pub fn play() -> i32 {
+    use super::lobby::{self, Happened, Hub, Invitation};
+    use std::io::BufRead;
+    use std::sync::{atomic::AtomicBool, Arc, Mutex};
+    let settings = crate::settings::Settings::load();
+    let hub = Hub::new();
+    hub.set_library(&lobby::library());
+    let shown = super::discover::Shown { offers: settings.network_visible, player: settings.visible_to_players() };
+    let _service = match super::Service::start(&super::shown_name(&settings), shown, &hub, Arc::new(|| {})) {
+        Ok(s) => s,
+        Err(e) => {
+            eprintln!("{e}");
+            return 1;
+        }
+    };
+    let accepted: Arc<Mutex<Option<Invitation>>> = Default::default();
+    let fetched: Arc<Mutex<Option<Result<String, String>>>> = Default::default();
+    let mut stop = Arc::new(AtomicBool::new(false));
+    let mut happened: Vec<String> = Vec::new();
+    for line in std::io::stdin().lock().lines().map_while(Result::ok) {
+        let words: Vec<&str> = line.split('\t').collect();
+        let arg = words.get(1).copied().unwrap_or_default();
+        let around = hub.around(true);
+        let id = |name: &str| around.iter().find(|(_, s)| s.card.name == name).map(|(p, _)| p.id.clone()).unwrap_or_default();
+        for h in hub.happened() {
+            happened.push(match h {
+                Happened::Invited(i) => format!("invited by {} to {}", i.name, i.game.title),
+                Happened::Start(id) => format!("start {id}"),
+                Happened::Out(why) => format!("out: {why}"),
+            });
+        }
+        let said = match words[0] {
+            "around" => serde_json::json!(around.iter().map(|(p, s)| serde_json::json!({"name": s.card.name, "playing": s.card.playing, "picture": s.picture.is_some(),
+                "computer": p.name, "offers": p.offers, "room": s.card.room.as_ref().map(|r| &r.1.title)})).collect::<Vec<_>>()),
+            "open" => serde_json::json!(lobby::library().iter().find(|a| a.id() == arg).map(|a| hub.open(a))),
+            "close" => { hub.close(); true.into() }
+            "invite" => { hub.invite(&id(arg)); true.into() }
+            "uninvite" => { hub.uninvite(&id(arg)); true.into() }
+            "away" => { hub.send_away(&id(arg)); true.into() }
+            "start" => serde_json::json!(hub.start()),
+            "host" => serde_json::json!(hub.hosting().map(|h| serde_json::json!({"files": format!("{:?}", h.files), "room": h.room,
+                "invited": h.invited.iter().map(|i| serde_json::json!([i.name, format!("{:?}", i.answer), i.download])).collect::<Vec<_>>()}))),
+            "seats" => serde_json::json!(hub.visiting().map(|v| v.seats).unwrap_or_else(|| hub.seats())),
+            "standing" => serde_json::json!(hub.visiting().map(|v| format!("{:?}", v.standing))),
+            "invites" => serde_json::json!(hub.invites().iter().map(|i| serde_json::json!([i.name, i.game.title, i.size])).collect::<Vec<_>>()),
+            "accept" => {
+                let i = hub.invites().first().and_then(|i| hub.accept(&i.room.clone()));
+                let some = i.is_some();
+                *accepted.lock().unwrap() = i;
+                some.into()
+            }
+            "decline" => { if let Some(i) = hub.invites().first() { hub.decline(&i.room) }; true.into() }
+            "join" => match around.iter().find(|(_, s)| s.card.name == arg).and_then(|(p, s)| Some((p.id.clone(), s.card.room.clone()?))) {
+                Some((id, (room, game))) => { hub.join(&id, &room, &game); true.into() }
+                None => false.into(),
+            },
+            "ready" => { hub.set_ready(true); true.into() }
+            "leave" => { hub.leave(); true.into() }
+            // the last invite accepted, or another's as it was written down ("steal"), to see that it is refused
+            "fetch" | "steal" => {
+                let inv = if words[0] == "steal" { serde_json::from_str(arg).ok() } else { accepted.lock().unwrap().clone() };
+                let (hub, to) = (hub.clone(), fetched.clone());
+                stop = Arc::new(AtomicBool::new(false));
+                let stop = stop.clone();
+                *to.lock().unwrap() = None;
+                std::thread::spawn(move || {
+                    let (tx, rx) = std::sync::mpsc::channel();
+                    let ctx = Ctx::watched(tx, stop);
+                    let mut r = inv.ok_or("nothing was accepted".to_string()).and_then(|i| lobby::fetch(&ctx, &hub, &i));
+                    drop(ctx);
+                    for (_, e) in rx {
+                        if let Event::Ui(UiEvent::NetReceived(rec)) = e {
+                            let rt = crate::runtime::Runtime::current(&crate::settings::Settings::load());
+                            r = super::receive::install(&Ctx::quiet(), &rt, *rec);
+                        }
+                    }
+                    hub.set_library(&lobby::library());
+                    *to.lock().unwrap() = Some(r);
+                });
+                true.into()
+            }
+            "invitation" => serde_json::json!(accepted.lock().unwrap().as_ref().map(|i| serde_json::to_string(i).unwrap())),
+            "stop" => { stop.store(true, std::sync::atomic::Ordering::SeqCst); true.into() }
+            "fetched" => serde_json::json!(fetched.lock().unwrap().clone().map(|r| r.unwrap_or_else(|e| format!("failed: {e}")))),
+            "happened" => serde_json::json!(happened),
+            "hand-over" => { hub.hand_over(); true.into() }
+            other => format!("no such order: {other}").into(),
+        };
+        println!("{said}");
+    }
+    0
 }

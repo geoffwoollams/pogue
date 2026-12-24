@@ -277,6 +277,9 @@ impl Gui {
             }
             if let Some(g) = &app.other {
                 row(ui, t!("From"), if g.is_own() { t!("Set up here ({kind})", kind = crate::i18n::tr(g.label())) } else { g.source.label().to_string() });
+                if let Some(name) = self.state.received_from.get(&app.id()) {
+                    row(ui, t!("Received from"), name.clone());
+                }
                 if g.source == crate::others::Source::Android {
                     row(ui, t!("Version"), app.version.clone().unwrap_or_else(|| "?".into()));
                     row(ui, t!("Package"), g.native_id().to_string());

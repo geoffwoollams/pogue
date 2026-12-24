@@ -282,14 +282,14 @@ impl Gui {
         let choices = c.runner().choices();
         if !choices.is_empty() {
             let there = extras.clone().unwrap_or_default();
-            let mine = |when: bool| choices.iter().filter(move |x| (x.when == When::More) == when);
+            let mine = |when: bool| choices.iter().filter(move |x| matches!(x.when, When::More | When::MoreOf(_)) == when);
             for x in mine(false).filter(|x| x.is_for(&there.known, &there.offered)) {
                 changed |= choice_ui(ui, &id, x, o);
             }
             // (one that isn't as it was made isn't hidden)
             let open = mine(true).any(|x| o.set.contains_key(x.set)) || o.no_advice;
             egui::CollapsingHeader::new(t!("More options")).id_salt(("more", &id)).default_open(open).show(ui, |ui| {
-                for x in mine(true) {
+                for x in mine(true).filter(|x| x.is_for(&there.known, &there.offered)) {
                     changed |= choice_ui(ui, &id, x, o);
                 }
                 if c == Console::Ps3 && extras.is_some() && crate::ps3::has_advice(&there.known) {
@@ -422,6 +422,10 @@ impl Gui {
         let selected = self.selected.as_ref().and_then(|id| self.apps.iter().find(|a| &a.id() == id)).cloned();
         match (which, selected) {
             ("bios", _) => self.ask_bios(None),
+            ("nearby", _) => self.open_nearby(None),
+            ("lobby", Some(app)) => self.open_nearby(Some(app.id())),
+            ("keep", _) => self.ask(Dialog::KeepRunning { tray: true }),
+            ("updates", _) => self.ask(Dialog::UpdatesFound { what: vec!["Pogue 9.9.9".into(), "wine-pogue".into()] }),
             ("trust", Some(app)) => self.ask(Dialog::Trust { app }),
             ("several", Some(app)) => self.ask_several(&app),
             ("earlier", Some(app)) => self.earlier_saves(&app),
@@ -474,7 +478,7 @@ impl Gui {
         }).inner
     }
 
-    /// Settings' section for the PlayStations.
+    /// Settings' section for the consoles: what the PlayStations need, and the graphics card.
     pub(super) fn playstation_settings(&mut self, ui: &mut egui::Ui) {
         let mut changed = false;
         if two_graphics_cards() {
@@ -483,7 +487,7 @@ impl Gui {
                 changed |= ui.radio_value(&mut self.settings.playstation_saves_power, false, t!("The fast one")).changed();
                 changed |= ui.radio_value(&mut self.settings.playstation_saves_power, true, t!("The one that saves power")).changed();
             });
-            ui.dim(t!("For every PlayStation game, from its next start. The one that saves power makes a laptop last longer and is slower."));
+            ui.dim(t!("For the games of the PlayStation and most other consoles, from their next start. The one that saves power makes a laptop last longer and is slower."));
             ui.add_space(6.0);
         }
         if Console::Ps2.installed() {
@@ -662,10 +666,18 @@ impl Gui {
         ui.add_space(4.0);
         changed |= super::check(ui, &mut self.settings.heavy_instances, t!("Xbox 360 and PlayStation 3 games too")).changed();
         ui.dim(t!("These consoles ask a lot of the computer, and once more for every player: even with two, large games can be too slow on a fast laptop."));
+        if changed {
+            self.settings.save();
+        }
         ui.add_space(8.0);
+        self.arcade_settings(ui);
+    }
+
+    /// In the Network section: the computers the player names, for console games and for Pogue itself.
+    pub(super) fn peers_settings(&mut self, ui: &mut egui::Ui) {
         ui.label(RichText::new(t!("Computers that aren't found")).bold());
         ui.label(t!("Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."));
-        changed |= ui.add(egui::TextEdit::singleline(&mut self.settings.lan_peers).hint_text("192.168.1.20, my-other-pc").desired_width(ui.available_width().min(420.0))).changed(); // not translated: examples of an address and a name
+        let changed = ui.add(egui::TextEdit::singleline(&mut self.settings.lan_peers).hint_text("192.168.1.20, my-other-pc").desired_width(ui.available_width().min(420.0))).changed(); // not translated: examples of an address and a name
         match instances::peers(&self.settings.lan_peers) {
             Err(why) => {
                 ui.colored_label(super::theme::red(ui), why);
@@ -678,8 +690,6 @@ impl Gui {
         if changed {
             self.settings.save();
         }
-        ui.add_space(8.0);
-        self.arcade_settings(ui);
     }
 
     /// Who plays with what: each controller plugged in, and the keyboard, given to a player.

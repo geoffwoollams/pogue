@@ -283,6 +283,10 @@ impl Gui {
             self.ask_bundle_file(vec![a.id()]);
             return true;
         }
+        if self.can_invite(a) && item(ui, true, t!("Play with others nearby…")) {
+            self.open_nearby(Some(a.id()));
+            return true;
+        }
         if crate::bundle::can_bundle(a) && item(ui, !self.is_running(a), t!("Send to another Pogue…")) {
             self.ask_send(vec![a.id()], false);
             return true;

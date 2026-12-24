@@ -109,6 +109,11 @@ pub struct Item {
     /// A Store app's package name and version.
     pub package: Option<String>,
     pub version: Option<String>,
+    /// A console's game (kind "console"): which console, and its file in its folder ("" when the folder is the game).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub console: Option<String>,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub file: String,
     /// Bytes it takes (its folder's included).
     pub size: u64,
     /// A Windows game's saves folders (sent over the network when asked for). A Store app's are its data/ folder.
@@ -212,6 +217,16 @@ pub(crate) enum Entry {
     Bytes(Vec<u8>),
     /// An empty folder (one Wine links to the home folder's, a temporary files' folder).
     Dir,
+}
+
+impl Entry {
+    fn size(&self) -> u64 {
+        match self {
+            Entry::File(p) => std::fs::metadata(p).map(|m| m.len()).unwrap_or(0),
+            Entry::Bytes(b) => b.len() as u64,
+            Entry::Dir => 0,
+        }
+    }
 }
 
 /// The games' files and the manifest, before they are written (or sent).
@@ -489,6 +504,149 @@ pub fn export(ctx: &Ctx, rt: &Runtime, apps: &[App], dest: &Path) -> Result<Stri
     r?;
     let size = std::fs::metadata(dest).map(|m| m.len()).unwrap_or(0);
     Ok(tn!(n, "Saved {file} ({size}, {n} game)", "Saved {file} ({size}, {n} games)", file = dest.display(), size = util::human_size(size)))
+}
+
+/// One game and nothing else of the player's, to give to somebody they play with: its own files, without saves, a
+/// console's system software or keys. An error says why it can't be given.
+pub(crate) fn plan_to_give(rt: &Runtime, a: &App) -> Result<Plan, String> {
+    let mut plan = if let Some((c, k)) = crate::consoles::Console::ALL.into_iter()
+        .find_map(|c| a.other.as_ref().filter(|g| g.source == c.source()).and_then(|g| c.known(g.native_id())).map(|k| (c, k))) {
+        plan_console(a, c, &k)?
+    } else if can_bundle(a) {
+        let mut plan = plan(rt, std::slice::from_ref(a), Options { saves: false, prefixes: false, saves_only: false })?;
+        // (saves kept in the game's own folder)
+        if let Some(g) = a.id().strip_prefix("win:").and_then(wingames::load) {
+            let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+            let saves: Vec<PathBuf> = crate::saves::find(&g).iter().map(|s| canon(&s.path)).collect();
+            plan.entries.retain(|(e, _)| !matches!(e, Entry::File(p) if saves.iter().any(|s| canon(p).starts_with(s))));
+        }
+        plan
+    } else {
+        return Err(t!("Only games set up in Pogue itself can be sent").into());
+    };
+    // (a link in the game's folder can lead anywhere)
+    plan.entries.retain(|(e, _)| !matches!(e, Entry::File(p) if std::fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_symlink())));
+    let size = plan.entries.iter().map(|(e, _)| e.size()).sum();
+    for n in plan.manifest.folders.iter_mut().map(|f| &mut f.size).chain(plan.manifest.games.iter_mut().map(|g| &mut g.size)) {
+        *n = size;
+    }
+    plan.manifest.format = FORMAT;
+    plan.manifest.made_by = format!("Pogue {}", crate::selfinstall::VERSION);
+    Ok(plan)
+}
+
+/// A console's game: its folder, or its files with those they name. What was installed on the console stays there.
+fn plan_console(a: &App, c: crate::consoles::Console, k: &crate::consoles::Known) -> Result<Plan, String> {
+    let inside = std::fs::canonicalize(c.data()).ok().is_some_and(|d| std::fs::canonicalize(&k.path).is_ok_and(|p| p.starts_with(d)));
+    if inside || ["installed", "package"].contains(&k.kind.as_str()) {
+        return Err(t!("It is installed on the console, and only games on a disc or in a file can be sent").into());
+    }
+    let is_folder = k.path.is_dir();
+    if c == crate::consoles::Console::Linux && !is_folder && k.kind != "appimage" {
+        return Err(t!("Of Linux games, only those in one file (AppImages) can be sent").into());
+    }
+    let mut plan = Plan::default();
+    let size = if is_folder {
+        plan.add_dir(&k.path, "folders/0/")
+    } else {
+        let files = game_files(k);
+        if files.is_empty() {
+            return Err(t!("{title}'s files aren't there", title = a.title()));
+        }
+        files.iter().map(|(p, name)| plan.add_file(p, format!("folders/0/{name}"))).sum()
+    };
+    let name = if is_folder { k.path.file_name() } else { k.path.file_stem() };
+    plan.manifest.folders.push(Folder { dir: "folders/0/".into(), name: name.unwrap_or_default().to_string_lossy().to_string(), size, ..Default::default() });
+    let file = if is_folder { String::new() } else { k.path.file_name().unwrap_or_default().to_string_lossy().to_string() };
+    plan.manifest.games.push(Item { kind: "console".into(), title: a.title().to_string(), id: util::slug(a.title()), dir: "games/0/".into(), folder: Some(0),
+                                    console: Some(c.source().key().into()), file, size, ..Default::default() });
+    Ok(plan)
+}
+
+/// The files of a game that isn't a folder, with their names: all of its discs, and what a disc's file names or has beside
+/// it under the same name. Never one from another folder, nor one with a key.
+fn game_files(k: &crate::consoles::Known) -> Vec<(PathBuf, String)> {
+    use crate::consoles::detect::cue_files;
+    let mut todo: Vec<PathBuf> = if k.discs.is_empty() { vec![k.path.clone()] } else { k.discs.clone() };
+    let home = k.path.parent().map(Path::to_path_buf).unwrap_or_default();
+    let mut out: Vec<(PathBuf, String)> = Vec::new();
+    while let Some(p) = todo.pop() {
+        let Some(name) = p.strip_prefix(&home).ok().and_then(|r| r.to_str()).filter(|r| safe_relative(r).is_some()).map(str::to_string) else { continue };
+        if out.len() > 500 || !p.is_file() || out.iter().any(|(o, _)| *o == p) {
+            continue;
+        }
+        out.push((p.clone(), name));
+        let ext = p.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+        let lines = || -> Vec<String> {
+            let small = p.metadata().is_ok_and(|m| m.len() < 1 << 20);
+            if small { String::from_utf8_lossy(&std::fs::read(&p).unwrap_or_default()).lines().map(|l| l.trim().to_string()).collect() } else { Vec::new() }
+        };
+        let at = p.parent().unwrap_or(&home).to_path_buf();
+        match ext.as_str() {
+            "cue" => todo.extend(cue_files(&p)),
+            "m3u" => todo.extend(lines().iter().filter(|l| !l.is_empty() && !l.starts_with('#')).filter_map(|l| crate::disc::find_in(&at, l))),
+            // (a track's line: its number, place, kind, sector size, file and offset)
+            "gdi" => todo.extend(lines().iter().skip(1).filter_map(|l| {
+                let name = match l.split_once('"') {
+                    Some((_, rest)) => rest.split('"').next()?.to_string(),
+                    None => l.split_whitespace().nth(4)?.to_string(),
+                };
+                crate::disc::find_in(&at, &name)
+            })),
+            _ => {}
+        }
+        for beside in match ext.as_str() {
+            "cue" => &["sbi"][..],
+            "mds" => &["mdf"],
+            "ccd" => &["img", "sub"],
+            _ => &[],
+        } {
+            let there = std::fs::read_dir(&at).into_iter().flatten().flatten().map(|e| e.path());
+            todo.extend(there.filter(|f| f.file_stem() == p.file_stem() && f.extension().is_some_and(|e| e.eq_ignore_ascii_case(beside))));
+        }
+        // (an Xbox 360 package's data is in a folder beside it)
+        let mut data = p.clone().into_os_string();
+        data.push(".data");
+        let data = PathBuf::from(data);
+        if data.is_dir() {
+            let dir = data.strip_prefix(&home).map(|r| r.to_string_lossy().to_string()).unwrap_or_default();
+            out.extend(files_in(&data).into_iter().map(|(f, r)| (f, format!("{dir}/{r}"))));
+        }
+    }
+    out
+}
+
+/// A console's game that somebody sent, put in a folder of its own and into the library.
+#[allow(clippy::too_many_arguments)]
+fn put_console(ctx: &Ctx, src: &mut dyn Source, m: &Manifest, item: &Item, title: &str, base: &Path, launcher: bool, done: &mut u64, total: u64) -> Result<(), String> {
+    let console = item.console.as_deref().and_then(crate::others::Source::from_key).and_then(crate::consoles::Console::of);
+    let (Some(c), Some(folder)) = (console, item.folder.and_then(|f| m.folders.get(f))) else {
+        return Err(t!("{title} is for a console this Pogue doesn't know: update Pogue", title));
+    };
+    ctx.step(t!("Unpacking {title}", title));
+    let to = free_folder(base.join(util::slug(title)));
+    src.unpack(ctx, &folder.dir, &to, Put::All, done, total)?;
+    if c == crate::consoles::Console::Linux {
+        // (the player is asked whether they trust it, as with one they downloaded)
+        for (f, _) in files_in(&to) {
+            let _ = std::fs::set_permissions(&f, std::fs::Permissions::from_mode(0o644));
+        }
+    }
+    let place = match item.file.as_str() {
+        "" => to.clone(),
+        f => to.join(safe_relative(f).ok_or_else(|| t!("a file that can't be put anywhere safe: {file}", file = f))?),
+    };
+    let added = (|| {
+        if !c.installed() {
+            c.set_up(ctx)?;
+        }
+        c.add(ctx, &[place], launcher)
+    })();
+    if added.is_err() {
+        // (its files stay: the player has waited for them)
+        ctx.line(format!("{} is in {}", title, to.display()));
+    }
+    added.map(|_| ())
 }
 
 /// A file's time as a zip keeps it (local time, to two seconds; none before 1980).
@@ -880,6 +1038,11 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
                 put_saves(ctx, src, &format!("{}data/", item.dir), &data, target.saves, title, &mut done, total)?;
             }
             select = Some(here.clone());
+            added.push(title.clone());
+            continue;
+        }
+        if item.kind == "console" {
+            put_console(ctx, src, m, item, title, &target.base, launcher, &mut done, total)?;
             added.push(title.clone());
             continue;
         }

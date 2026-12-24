@@ -30,7 +30,7 @@ pub const MIN_PROTOCOL: u32 = 1;
 
 /// What this Pogue can do: whole prefixes, saves, saves on their own, resuming, compressed data, runners and DOSBox-X
 /// sent along.
-pub const CAPS: &[&str] = &["games", "store", "prefix", "saves", "saves-only", "resume", "zstd", "runner", "dosbox"];
+pub const CAPS: &[&str] = &["games", "store", "prefix", "saves", "saves-only", "resume", "zstd", "runner", "dosbox", "lobby"];
 
 /// Limits for what the other side sends: a stranger's offer is small; a file list only comes once a transfer was accepted.
 pub const HELLO_LIMIT: usize = 16 << 10;
@@ -189,6 +189,18 @@ pub enum Msg {
     /// Files that didn't arrive right.
     Verify { bad: Vec<u32> },
     Cancel { reason: String },
+    /// Playing together (lobby.rs). Who plays there, with their picture or without: answered with a Card.
+    Who { picture: bool },
+    Card(super::lobby::Card),
+    /// An invite: answered with Got, whatever becomes of it. No: it is declined.
+    Invite(super::lobby::InviteSay),
+    Got,
+    No { room: String, key: String },
+    /// A guest at a lobby, again and again on the same connection: answered with how things are there.
+    Seat(super::lobby::SeatSay),
+    Room(super::lobby::RoomSay),
+    /// Somebody invited wants the game's files: Ready follows, and it goes on as after a Decision.
+    Fetch { room: String, key: String },
     #[serde(other)]
     Unknown,
 }

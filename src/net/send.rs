@@ -32,7 +32,7 @@ pub struct Request {
 /// How long to keep trying when the connection is cut off.
 const RECONNECT_FOR: Duration = Duration::from_secs(300);
 
-enum Stop {
+pub(super) enum Stop {
     Cut(String),
     Fatal(String),
 }
@@ -44,10 +44,10 @@ impl From<String> for Stop {
 }
 
 /// Connect to the peer (each address it was found at), as the Pogue discovery found: its key must be the one announced.
-fn connect(id: &Identity, peer: &Peer, me: &str) -> Result<(Channel, Hello), String> {
+pub(super) fn connect(id: &Identity, peer: &Peer, me: &str) -> Result<(Channel, Hello), String> {
     let mut last = t!("{name} can't be reached", name = peer.name).to_string();
     for a in &peer.addrs {
-        if !super::is_local(a.ip()) {
+        if !super::reach::near(a.ip()) {
             continue;
         }
         match Channel::connect(*a, id, Duration::from_secs(8)) {
@@ -74,7 +74,7 @@ fn connect(id: &Identity, peer: &Peer, me: &str) -> Result<(Channel, Hello), Str
 }
 
 /// A small picture for the offer: the game's icon, at most 128 pixels a side.
-fn small_icon(p: &Path) -> String {
+pub(super) fn small_icon(p: &Path) -> String {
     let Ok(img) = image::open(p) else { return String::new() };
     let img = img.thumbnail(128, 128);
     let mut png = Vec::new();
@@ -85,7 +85,7 @@ fn small_icon(p: &Path) -> String {
 }
 
 /// The game's picture: its icon, else its square logo.
-fn icon_of(a: &App) -> Option<std::path::PathBuf> {
+pub(super) fn icon_of(a: &App) -> Option<std::path::PathBuf> {
     if let Some(id) = a.id().strip_prefix("win:") {
         let g = crate::wingames::load(id)?;
         return Some(g.icon()).filter(|p| p.is_file());
@@ -265,7 +265,7 @@ fn chosen_plan(rt: &Runtime, req: &Request, d: &Decision, theirs: &Hello, offer:
 }
 
 /// A file's list entry.
-fn entry_of(e: &Entry, p: &str) -> FileEntry {
+pub(super) fn entry_of(e: &Entry, p: &str) -> FileEntry {
     match e {
         Entry::File(f) => {
             let m = std::fs::metadata(f).ok();
@@ -278,7 +278,7 @@ fn entry_of(e: &Entry, p: &str) -> FileEntry {
 }
 
 /// Send one file from `from`: its contents (compressed where that helps and the receiver can take it), then its SHA-256.
-fn send_file(ch: &mut Channel, i: u32, e: &Entry, f: &FileEntry, from: u64, compress: bool, sent: &mut u64, total: u64, ctx: &Ctx,
+fn send_file(ch: &mut Channel, i: u32, e: &Entry, f: &FileEntry, from: u64, compress: bool, gentle: bool, sent: &mut u64, total: u64, ctx: &Ctx,
              last: &mut Instant) -> Result<(), Stop> {
     ch.send_json(&Msg::File { i, from })?;
     let mut hash = sha2::Sha256::new();
@@ -335,6 +335,10 @@ fn send_file(ch: &mut Channel, i: u32, e: &Entry, f: &FileEntry, from: u64, comp
             }
         }
         *sent += chunk.len() as u64;
+        // (the match goes first)
+        if gentle && somebody_plays() {
+            std::thread::sleep(Duration::from_secs_f64(chunk.len() as f64 / WHILE_PLAYING));
+        }
         // for testing (debug builds): the connection cut once, this far in
         #[cfg(debug_assertions)]
         if let Some(n) = std::env::var("POGUE_TEST_CUT_AFTER").ok().and_then(|v| v.parse::<u64>().ok()) {
@@ -352,8 +356,25 @@ fn send_file(ch: &mut Channel, i: u32, e: &Entry, f: &FileEntry, from: u64, comp
     Ok(())
 }
 
+/// How fast a game goes to somebody invited while one is played here (bytes a second).
+const WHILE_PLAYING: f64 = 2e6;
+
+/// Whether a game is running here, looked at every other second.
+fn somebody_plays() -> bool {
+    static SEEN: std::sync::Mutex<Option<(Instant, bool)>> = std::sync::Mutex::new(None);
+    let mut seen = SEEN.lock().unwrap();
+    match *seen {
+        Some((t, plays)) if t.elapsed() < Duration::from_secs(2) => plays,
+        _ => {
+            let plays = !crate::play::all_running().is_empty();
+            *seen = Some((Instant::now(), plays));
+            plays
+        }
+    }
+}
+
 /// After Ready: the file list, then the files the receiver hasn't, then any it asks for again.
-fn send_files(ctx: &Ctx, ch: &mut Channel, plan: &Plan, files: &[FileEntry], compress: bool) -> Result<(), Stop> {
+pub(super) fn send_files(ctx: &Ctx, ch: &mut Channel, plan: &Plan, files: &[FileEntry], compress: bool, gentle: bool) -> Result<(), Stop> {
     loop {
         match ch.recv_json::<Msg>(proto::SMALL_LIMIT)? {
             Msg::Ready => break,
@@ -394,7 +415,7 @@ fn send_files(ctx: &Ctx, ch: &mut Channel, plan: &Plan, files: &[FileEntry], com
     for _round in 0..3 {
         for (i, from) in &todo {
             let (e, _) = &plan.entries[*i as usize];
-            send_file(ch, *i, e, &files[*i as usize], *from, compress, &mut sent, total, ctx, &mut last)?;
+            send_file(ch, *i, e, &files[*i as usize], *from, compress, gentle, &mut sent, total, ctx, &mut last)?;
         }
         ch.send_json(&Msg::Done)?;
         let bad = loop {
@@ -465,7 +486,7 @@ pub fn run(ctx: &Ctx, rt: &Runtime, id: Identity, req: Request) -> Result<String
     let mut ch = Some(ch);
     loop {
         let r = match ch.as_mut() {
-            Some(c) => send_files(ctx, c, &plan, &files, compress),
+            Some(c) => send_files(ctx, c, &plan, &files, compress, false),
             None => Err(Stop::Cut(String::new())),
         };
         match r {

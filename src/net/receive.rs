@@ -8,7 +8,7 @@ use super::identity::{self, hex, unhex, Identity};
 use crate::arch::Arch;
 use super::proto::{self, Decision, Extra, FileEntry, Hello, Msg, Offer, Want};
 use super::wire::{Channel, Frame};
-use super::{clean_name, clean_title, is_local, Event, PORT};
+use super::{clean_name, clean_title, Event, PORT};
 use crate::bundle::SavesPolicy;
 use crate::jobs::{Ctx, UiEvent};
 use crate::paths;
@@ -31,8 +31,8 @@ const RESUME_WAIT: Duration = Duration::from_secs(300);
 /// How long the player has to answer an offer.
 const ANSWER_WAIT: Duration = Duration::from_secs(600);
 /// Connections being greeted at once, and from one address.
-const MAX_CONNECTIONS: usize = 8;
-const MAX_FROM_ONE: usize = 2;
+const MAX_CONNECTIONS: usize = 48;
+const MAX_FROM_ONE: usize = 6;
 
 /// An accepted connection, waiting for the player's answer (or for its job).
 pub struct Session {
@@ -143,7 +143,7 @@ pub fn mute(id: &str, ip: Option<std::net::IpAddr>) {
     }
 }
 
-fn muted(id: &str, ip: &str) -> bool {
+pub(super) fn muted(id: &str, ip: &str) -> bool {
     let mut m = MUTED.lock().unwrap();
     m.retain(|(_, t)| t.elapsed() < Duration::from_secs(60));
     m.iter().any(|(k, _)| k == id || k == ip)
@@ -154,7 +154,7 @@ pub fn done_asking(id: &str) {
 }
 
 /// Listen for other Pogues: on PORT if it's free, else any port. Returns the port.
-pub fn listen(id: Identity, stop: Arc<AtomicBool>, events: Sender<Event>, wake: Arc<dyn Fn() + Send + Sync>) -> Result<u16, String> {
+pub fn listen(id: Identity, hub: Arc<super::lobby::Hub>, stop: Arc<AtomicBool>, events: Sender<Event>, wake: Arc<dyn Fn() + Send + Sync>) -> Result<u16, String> {
     let l = TcpListener::bind(SocketAddr::from(([0u16; 8], PORT)))
         .or_else(|_| TcpListener::bind(SocketAddr::from(([0, 0, 0, 0], PORT))))
         .or_else(|_| TcpListener::bind(SocketAddr::from(([0u16; 8], 0))))
@@ -171,7 +171,7 @@ pub fn listen(id: Identity, stop: Arc<AtomicBool>, events: Sender<Event>, wake: 
             let Ok(s) = s else { continue };
             let Ok(peer) = s.peer_addr() else { continue };
             // only computers on a local network, and only a few at a time
-            if !is_local(peer.ip()) || open.load(Ordering::SeqCst) >= MAX_CONNECTIONS {
+            if !super::reach::near(peer.ip()) || open.load(Ordering::SeqCst) >= MAX_CONNECTIONS {
                 continue;
             }
             {
@@ -183,9 +183,10 @@ pub fn listen(id: Identity, stop: Arc<AtomicBool>, events: Sender<Event>, wake: 
                 *n += 1;
             }
             open.fetch_add(1, Ordering::SeqCst);
+            let hub = hub.clone();
             let (id, events, wake, open, per_ip) = (id.clone(), events.clone(), wake.clone(), open.clone(), per_ip.clone());
             std::thread::spawn(move || {
-                if let Err(e) = answer(s, &id, &events, &*wake) {
+                if let Err(e) = answer(s, &id, &hub, &events, &*wake) {
                     eprintln!("pogue: network: {peer}: {e}");
                 }
                 open.fetch_sub(1, Ordering::SeqCst);
@@ -228,7 +229,7 @@ fn decline(ch: &mut Channel, reason: &str) -> Result<(), String> {
 }
 
 /// A connection: greeted, its offer read and checked, and the player asked (or a transfer cut off taken up again).
-fn answer(s: std::net::TcpStream, id: &Identity, events: &Sender<Event>, wake: &(dyn Fn() + Send + Sync)) -> Result<(), String> {
+fn answer(s: std::net::TcpStream, id: &Identity, hub: &Arc<super::lobby::Hub>, events: &Sender<Event>, wake: &(dyn Fn() + Send + Sync)) -> Result<(), String> {
     let ip = s.peer_addr().map(|a| a.ip()).ok();
     let mut ch = Channel::accept(s, id, Duration::from_secs(15))?;
     let theirs = match ch.recv_json::<Msg>(proto::HELLO_LIMIT)? {
@@ -236,18 +237,18 @@ fn answer(s: std::net::TcpStream, id: &Identity, events: &Sender<Event>, wake: &
         _ => return Err("no hello".into()),
     };
     let settings = crate::settings::Settings::load();
-    if !settings.network_visible {
+    if !settings.network_visible && !settings.visible_to_players() {
         return Err("not accepting".into());
     }
     let trusted = identity::is_trusted(&ch.remote);
-    let mine = my_hello(&super::computer_name(&settings), trusted);
+    let mine = my_hello(&super::shown_name(&settings), trusted);
     ch.send_json(&Msg::Hello(mine.clone()))?;
     if !compatible(&mine, &theirs) {
         return Err(t!("{name}'s Pogue is too new for this one: update Pogue", name = clean_name(&theirs.name)));
     }
     let offer = match ch.recv_json::<Msg>(proto::OFFER_LIMIT)? {
-        Msg::Offer(o) => o,
-        _ => return Err("no offer".into()),
+        Msg::Offer(o) if settings.network_visible => o,
+        m => return if settings.visible_to_players() { super::lobby::answer(hub, ch, m) } else { Err("no offer".into()) },
     };
     let fp = identity::fingerprint(&ch.remote);
     let name = clean_name(&theirs.name);
@@ -359,7 +360,7 @@ fn saves_newest(id: &str, apps: &[crate::apps::App]) -> Option<u64> {
 }
 
 /// A picture from an offer: a PNG no bigger than allowed, decoded with limits.
-fn icon(hexed: &str) -> Option<(Vec<u8>, u32, u32)> {
+pub(super) fn icon(hexed: &str) -> Option<(Vec<u8>, u32, u32)> {
     if hexed.is_empty() || hexed.len() > 2 * proto::ICON_BYTES {
         return None;
     }
@@ -487,7 +488,7 @@ fn check_files(files: &[FileEntry], m: &crate::bundle::Manifest, allowed: u64, c
 }
 
 /// The bytes what was accepted can take.
-fn accepted_size(offer: &Offer, choice: &Choice) -> u64 {
+pub(super) fn accepted_size(offer: &Offer, choice: &Choice) -> u64 {
     let mut n = 0u64;
     for g in &offer.games {
         match choice.games.iter().find(|(id, _)| *id == g.id).map(|(_, w)| *w) {
@@ -764,7 +765,7 @@ pub struct Received {
     pub from: String,
 }
 
-enum Stop {
+pub(super) enum Stop {
     /// The connection dropped: the sender may come back.
     Cut(String),
     /// Something wrong with what was sent: the transfer ends.
@@ -794,7 +795,7 @@ fn wait_for_sender(ctx: &Ctx, transfer: &str, name: &str, _hello: &mut Hello) ->
     r
 }
 
-fn receive_files(ctx: &Ctx, ch: &mut Channel, inc: &IncomingInfo, choice: &Choice, allowed: u64, dir: &Path)
+pub(super) fn receive_files(ctx: &Ctx, ch: &mut Channel, inc: &IncomingInfo, choice: &Choice, allowed: u64, dir: &Path)
                  -> Result<crate::bundle::Manifest, Stop> {
     let cut = |e: String| Stop::Cut(e);
     ch.send_json(&Msg::Ready).map_err(cut)?;

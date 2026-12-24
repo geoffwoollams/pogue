@@ -101,6 +101,11 @@ impl Ctx {
         Ctx { id: 0, tx, wake: Arc::new(|| {}), cancel: None }
     }
 
+    /// For work done outside a job that somebody watches, and may stop.
+    pub fn watched(tx: Sender<(usize, Event)>, stop: Arc<AtomicBool>) -> Ctx {
+        Ctx { id: 0, tx, wake: Arc::new(|| {}), cancel: Some(stop) }
+    }
+
     #[cfg(any(test, debug_assertions))]
     pub fn for_test(tx: Sender<(usize, Event)>) -> Ctx {
         Ctx { id: 0, tx, wake: Arc::new(|| {}), cancel: None }
