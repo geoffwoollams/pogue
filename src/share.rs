@@ -284,13 +284,15 @@ impl Share {
     /// Until the last instance has ended.
     fn serve(&mut self, signals: &Signals) -> Result<(), Fail> {
         while !self.running.is_empty() {
+            let mut next = self.timers();
             self.conn.flush()?;
-            // what has already been read from the socket comes first: poll doesn't know of it
+            // poll doesn't know of events that were read already, along with an answer the timers waited for: they come
+            // before it, and nothing is asked between the last look for one and the wait
             while let Some(event) = self.conn.poll_for_event()? {
                 self.event(event);
+                // what that sent goes out, and what it put off is counted, on another round
+                next = Some(Instant::now());
             }
-            self.conn.flush()?;
-            let next = self.timers();
             for signal in signals.wait(self.conn.stream().as_raw_fd(), next)? {
                 match signal {
                     libc::SIGCHLD => self.reap(),
@@ -683,6 +685,8 @@ impl Share {
         if over.is_empty() {
             return;
         }
+        // asked, as word of it may still be on its way; an instance's window leaves the focus to the slot it was in
+        self.ours |= self.focused().is_some_and(|w| self.is_ours(w));
         if self.ours {
             self.win_back = soon(2000);
         }
