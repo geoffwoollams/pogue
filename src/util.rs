@@ -261,18 +261,26 @@ mod tests {
     }
 }
 
+/// This account's name and full name.
+fn account() -> (String, String) {
+    unsafe {
+        let pw = libc::getpwuid(libc::getuid());
+        if pw.is_null() {
+            return (std::env::var("USER").unwrap_or_default(), String::new());
+        }
+        let s = |p: *const libc::c_char| if p.is_null() { String::new() } else { std::ffi::CStr::from_ptr(p).to_string_lossy().into_owned() };
+        (s((*pw).pw_name), s((*pw).pw_gecos))
+    }
+}
+
+pub fn account_name() -> Option<String> {
+    Some(account().0).filter(|n| !n.is_empty())
+}
+
 /// The player name wine-pogue gives games when none is set (WINE_UWP_GAMERTAG): the first name of the account's full
 /// name, else the user name with a capital first letter.
 pub fn default_gamertag() -> String {
-    let (user, full) = unsafe {
-        let pw = libc::getpwuid(libc::getuid());
-        if pw.is_null() {
-            (std::env::var("USER").unwrap_or_default(), String::new())
-        } else {
-            let s = |p: *const libc::c_char| if p.is_null() { String::new() } else { std::ffi::CStr::from_ptr(p).to_string_lossy().into_owned() };
-            (s((*pw).pw_name), s((*pw).pw_gecos))
-        }
-    };
+    let (user, full) = account();
     if let Some(first) = full.split(',').next().and_then(|n| n.split_whitespace().next()).filter(|f| !f.is_empty()) {
         return first.to_string();
     }
@@ -287,12 +295,21 @@ pub const GAMERTAG_MAX: usize = 15;
 /// What games get for a gamertag typed: letters, digits and single spaces, no leading digit, at most GAMERTAG_MAX
 /// bytes, as Xbox and Minecraft take them. Empty when nothing of it is left.
 pub fn clean_gamertag(typed: &str) -> String {
+    gamertag_of(typed, |out, c| out.len() + c.len_utf8() <= GAMERTAG_MAX)
+}
+
+/// The same for people to read: as many characters, however long these are.
+pub fn clean_gamertag_shown(typed: &str) -> String {
+    gamertag_of(typed, |out, _| out.chars().count() < GAMERTAG_MAX)
+}
+
+fn gamertag_of(typed: &str, room: impl Fn(&str, char) -> bool) -> String {
     let mut out = String::new();
     for c in typed.chars() {
         let c = if c.is_whitespace() { ' ' } else { c };
         let ok = if c == ' ' { !out.is_empty() && !out.ends_with(' ') } else if c.is_numeric() { !out.is_empty() } else { c.is_alphabetic() };
         if ok {
-            if out.len() + c.len_utf8() > GAMERTAG_MAX {
+            if !room(&out, c) {
                 break;
             }
             out.push(c);

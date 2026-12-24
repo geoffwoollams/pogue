@@ -79,6 +79,10 @@ pub fn computer_name(settings: &crate::settings::Settings) -> String {
 
 /// The name others see: the computer's where games can be sent to it, else its player's alone.
 pub fn shown_name(settings: &crate::settings::Settings) -> String {
+    // (visitors come and go)
+    if crate::arcade::is_on() {
+        return clean_name(&crate::arcade::Config::load().called());
+    }
     if settings.network_visible { computer_name(settings) } else { lobby::player_name(settings) }
 }
 

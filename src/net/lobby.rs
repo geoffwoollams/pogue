@@ -226,7 +226,7 @@ impl Game {
 
 /// The name others see of the player here.
 pub fn player_name(s: &crate::settings::Settings) -> String {
-    let name = s.player_name();
+    let name = crate::arcade::shown_name().unwrap_or_else(|| s.player_name());
     let name = clean_name(&if name.is_empty() { crate::util::default_gamertag() } else { name });
     if name.is_empty() { "Player".into() } else { name }
 }
@@ -801,7 +801,7 @@ impl Hub {
         let full = h.guests.len() >= MOST_GUESTS;
         let changed = match h.guests.iter_mut().find(|g| g.id == id) {
             Some(g) => {
-                let same = (g.say.ready, g.say.here, g.say.players) == (clean.ready, clean.here, clean.players);
+                let same = (&g.say.name, g.say.ready, g.say.here, g.say.players) == (&clean.name, clean.ready, clean.here, clean.players);
                 g.heard = Instant::now();
                 g.say = clean;
                 if let Some(p) = say.picture.as_deref() {
@@ -964,6 +964,11 @@ impl Hub {
         self.lock().visit.clone()
     }
 
+    /// What the others nearby are called.
+    pub fn names(self: &Arc<Self>) -> Vec<String> {
+        self.around(false).into_iter().filter(|(_, s)| !s.card.away).map(|(_, s)| s.card.name).filter(|n| !n.is_empty()).collect()
+    }
+
     pub fn set_ready(&self, ready: bool) {
         if let Some(v) = self.lock().visit.as_mut() {
             v.ready = ready;
@@ -1002,7 +1007,7 @@ impl Hub {
 
     fn stay(&self, stop: Arc<AtomicBool>) {
         let settings = crate::settings::Settings::load();
-        let (name, picture) = (player_name(&settings), my_picture(&settings));
+        let picture = my_picture(&settings);
         let mut line: Option<Channel> = None;
         let mut heard = Instant::now();
         let mut delay = 0;
@@ -1038,11 +1043,13 @@ impl Hub {
                 let me = self.net().map(|n| n.0.fingerprint()).unwrap_or_default();
                 let game = self.at(&stop, |v| v.game.clone());
                 let here = game.and_then(|g| self.mine(&g));
+                // (a visitor in arcade mode may change it here)
+                let name = player_name(&settings);
                 self.at(&stop, |v| {
                     let unseen = v.seats.iter().skip(1).map(|s| s.id.clone()).filter(|i| *i != me && !there.contains(i)).collect();
                     let new = v.seats.iter().any(|s| !known.contains(&s.id)) || v.seats.is_empty();
                     v.ready &= here.is_some();
-                    SeatSay { room: room.clone(), name: name.clone(), picture: known.is_empty().then(|| picture.clone()).flatten(), players: v.players, ready: v.ready,
+                    SeatSay { room: room.clone(), name, picture: known.is_empty().then(|| picture.clone()).flatten(), players: v.players, ready: v.ready,
                               here: here.is_some(), runner: here.map(|h| h.1.runner).unwrap_or_default(), delay, unseen, leave: false, pictures: new }
                 })
             };
@@ -1097,11 +1104,11 @@ impl Hub {
         }
         known.clear();
         known.extend(seats.iter().map(|s| s.id.clone()));
-        let was = (v.seats.len(), v.standing.clone(), v.seats.iter().map(|s| (s.ready, s.here, s.players, s.away)).collect::<Vec<_>>());
+        let was = (v.seats.len(), v.standing.clone(), v.seats.iter().map(|s| (s.name.clone(), s.ready, s.here, s.players, s.away)).collect::<Vec<_>>());
         v.seats = seats;
         v.standing = Standing::In;
         let joined = (was.1 == Standing::Joining).then(|| What::Joined { host: v.host_name(), game: v.game.title.clone() });
-        let changed = was != (v.seats.len(), v.standing.clone(), v.seats.iter().map(|s| (s.ready, s.here, s.players, s.away)).collect());
+        let changed = was != (v.seats.len(), v.standing.clone(), v.seats.iter().map(|s| (s.name.clone(), s.ready, s.here, s.players, s.away)).collect());
         // (a guest who comes after the start waits for the next one)
         let start = v.started.is_some_and(|n| r.started > n);
         v.started = Some(r.started);

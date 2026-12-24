@@ -48,13 +48,19 @@ pub struct ArcadeUi {
     texts: Option<arcade::Config>,
     /// The visitor looks at who else is here, and the name they are typing.
     pub(super) together: bool,
-    pub(super) visitor_name: Option<String>,
+    pub(super) visitor: super::visitor::VisitorUi,
     /// Whose session it is.
     session: Option<String>,
     /// Why the visitor is no longer in a lobby.
     pub(super) out: Option<String>,
     /// The QR code of the address it was made for.
     page: Option<(String, qrcodegen::QrCode)>,
+}
+
+impl ArcadeUi {
+    pub(super) fn asks_owner(&self) -> bool {
+        self.asking.is_some()
+    }
 }
 
 #[derive(Default, Clone, PartialEq)]
@@ -159,15 +165,27 @@ impl Gui {
         // (the next visitor finds nothing of the one before)
         if self.arcade_ui.session != shown.session {
             self.arcade_ui.session = shown.session.clone();
-            (self.arcade_ui.together, self.arcade_ui.out, self.arcade_ui.visitor_name) = (false, None, None);
+            (self.arcade_ui.together, self.arcade_ui.out, self.arcade_ui.visitor) = (false, None, Default::default());
             self.arcade_ui.search.clear();
         }
+        if let Some(n) = arcade::renamed_by_desk().filter(|_| shown.session.is_some()) {
+            self.arcade_ui.visitor.done();
+            if let Some(m) = &self.arcade {
+                m.tell(t!("The desk changed your name to {name}.", name = n).into());
+            }
+        }
+        let names: Vec<String> = self.hub.names().into_iter().chain([crate::net::lobby::player_name(&self.settings)]).chain(self.arcade_ui.visitor.typed()).collect();
+        super::fonts::for_names(ctx, names.iter().map(String::as_str));
         if let Some(why) = shown.locked {
-            (self.arcade_ui.failed, self.arcade_ui.together, self.arcade_ui.out, self.arcade_ui.visitor_name) = (None, false, None, None);
+            (self.arcade_ui.failed, self.arcade_ui.together, self.arcade_ui.out) = (None, false, None);
+            self.arcade_ui.visitor.locked();
             self.hub.set_ready(false);
             self.lock_screen(ctx, why, &shown);
+        } else if arcade::asks_name() {
+            self.ask_name(ctx, &running);
         } else {
             self.visitors_library(ctx, &running);
+            self.name_window(ctx);
         }
         self.ask_code(ctx);
         super::shade::buttons(ctx, &self.button_shade);
@@ -334,7 +352,7 @@ impl Gui {
         wide
     }
 
-    fn owner_button(&mut self, ui: &mut egui::Ui) {
+    pub(super) fn owner_button(&mut self, ui: &mut egui::Ui) {
         let r = ui.max_rect();
         let mut foot = ui.new_child(egui::UiBuilder::new().max_rect(egui::Rect::from_min_max(r.left_bottom() - egui::vec2(0.0, 40.0), r.right_bottom()))
             .layout(egui::Layout::right_to_left(egui::Align::Center)));
@@ -437,7 +455,7 @@ impl Gui {
                         }
                         ui.add_space(12.0);
                     }
-                    ui.add(egui::Label::new(RichText::new(arcade::Config::load().called()).size(15.0)).truncate());
+                    self.name_button(ui);
                 });
             });
             ui.add_space(8.0);
@@ -585,7 +603,7 @@ impl Gui {
         });
         if close || m.should_close() {
             self.arcade_ui.together = false;
-            self.arcade_ui.visitor_name = None;
+            self.arcade_ui.visitor.done();
         }
     }
 
@@ -826,6 +844,15 @@ impl Gui {
         if changed {
             self.arcade_ui.said = c.save().err().map(Err);
         }
+
+        ui.add_space(8.0);
+        ui.label(RichText::new(t!("Player names")).bold());
+        let mut asked = !c.names_not_asked;
+        if super::check(ui, &mut asked, t!("Ask each visitor for a name")).changed() {
+            c.names_not_asked = !asked;
+            self.arcade_ui.said = c.save().err().map(Err);
+        }
+        ui.dim(t!("They can take the one suggested. Games and other visitors see it, and it goes when the session ends. Your own gamertag stays as it is."));
 
         ui.add_space(8.0);
         ui.label(RichText::new(t!("Playing nearby")).bold());

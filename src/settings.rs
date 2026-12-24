@@ -250,6 +250,13 @@ impl Settings {
         if !gamertag.is_empty() {
             v.push(("WINE_UWP_GAMERTAG", gamertag));
         }
+        // (the player's ID comes from the name, and saves that stay here from the ID: it is the owner's, whoever plays)
+        if crate::arcade::is_on() {
+            let own = util::clean_gamertag(&self.gamertag);
+            if let Some(id) = Some(own).filter(|o| !o.is_empty()).or_else(util::account_name) {
+                v.push(("WINE_UWP_ID_NAME", id));
+            }
+        }
         if let Some(p) = self.gamerpic_file() {
             v.push(("WINE_UWP_GAMERPIC", p.to_string_lossy().into_owned()));
         }

@@ -22,7 +22,7 @@ pub enum What {
     SendingGame { to: String, game: String },
     GameSent { to: String, game: String },
     GameNotSent { to: String, game: String },
-    Renamed { from: String, to: String },
+    Renamed { from: String, to: String, by_desk: bool },
     Paused,
     Resumed,
     Started,

@@ -413,10 +413,7 @@ impl Gui {
         ui.heading(t!("Playing nearby"));
         egui::ScrollArea::vertical().drag_to_scroll(false).max_height(max).auto_shrink([false, true]).show(ui, |ui| super::in_view(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 8.0;
-            // (those in a lobby know them by it)
-            if host.is_none() && visit.is_none() {
-                self.visitors_name(ui);
-            }
+            self.visitors_name(ui);
             self.invites_ui(ui);
             if let Some(h) = host {
                 self.host_ui(ui, h);
@@ -432,20 +429,6 @@ impl Gui {
             close.clone().on_hover_text(t!("The lobby stays open."));
         }
         close.clicked()
-    }
-
-    fn visitors_name(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal_wrapped(|ui| {
-            ui.label(t!("Your player name"));
-            let now = crate::net::lobby::player_name(&self.settings);
-            let typed = self.arcade_ui.visitor_name.get_or_insert(now);
-            let field = ui.add(egui::TextEdit::singleline(typed).desired_width(200.0).char_limit(util::GAMERTAG_MAX));
-            if field.lost_focus() {
-                crate::arcade::name_visitor(typed);
-                self.arcade_ui.visitor_name = None;
-            }
-        });
-        ui.dim(t!("The others see it, and so do your games. It goes when your session ends."));
     }
 
     fn ask_visible(&mut self, ui: &mut egui::Ui) -> Outcome {
@@ -707,6 +690,7 @@ impl Gui {
 
     fn others_ui(&mut self, ui: &mut egui::Ui) {
         let around = self.hub.around(true);
+        super::fonts::for_names(ui.ctx(), around.iter().map(|(_, s)| s.card.name.as_str()));
         let host = self.hub.hosting();
         let visiting = self.hub.visiting().filter(|v| !matches!(v.standing, Standing::Out(_)));
         let seats: Vec<String> = self.hub.seats().into_iter().map(|s| s.id).collect();
@@ -733,7 +717,13 @@ impl Gui {
                 self.face(ui, &p.id, &s.card.name, 40.0);
                 ui.vertical(|ui| {
                     ui.spacing_mut().item_spacing.y = 3.0;
-                    ui.label(RichText::new(&s.card.name).bold());
+                    ui.horizontal(|ui| {
+                        ui.label(RichText::new(&s.card.name).bold());
+                        // (two may have the same name: which computer it is)
+                        if self.arcade.is_some() && p.name != s.card.name {
+                            ui.dim(&p.name);
+                        }
+                    });
                     let doing = match (&s.card.playing, &s.card.room) {
                         (Some(g), _) => t!("Plays {title}", title = g).to_string(),
                         (None, Some((_, g))) => t!("Has a lobby for {title}", title = g.title).to_string(),

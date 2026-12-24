@@ -158,6 +158,7 @@ pub fn settings() -> Vec<Setting> {
         takes: Takes::Text { longest: super::LOCK_TEXT_MAX as u32 },
     }));
     all.push(on("play_together", c.together));
+    all.push(on("ask_name", !c.names_not_asked));
     all.push(Setting { name: "lock.page".into(), value: Value::Text(c.page), takes: Takes::Text { longest: super::PAGE_MAX as u32 } });
     all
 }
@@ -202,6 +203,11 @@ pub fn set(between: &Between, name: &str, value: &Value) -> Result<(), String> {
     if let ("play_together", Value::On(on)) = (name, value) {
         let mut c = Config::load();
         c.together = *on;
+        return c.save();
+    }
+    if let ("ask_name", Value::On(on)) = (name, value) {
+        let mut c = Config::load();
+        c.names_not_asked = !on;
         return c.save();
     }
     let mut s = Settings::load();

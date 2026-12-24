@@ -108,6 +108,8 @@ pub struct Config {
     pub page: String,
     /// Visitors see those at the other computers in arcade mode, and play together with them.
     pub together: bool,
+    /// A new visitor isn't asked for a name.
+    pub names_not_asked: bool,
 }
 
 /// The heading, and what is below it when nobody is here, when the time is over, when it was locked, and after a restart.
@@ -244,8 +246,9 @@ pub fn turn_off() -> Result<(), String> {
     start_at_login(false);
     log::tell(log::What::Stopped);
     ON.store(0, Ordering::Relaxed);
-    let _ = std::fs::remove_file(now_file());
-    let _ = std::fs::remove_file(time_left_file());
+    for f in [now_file(), visitor_file(), time_left_file()] {
+        let _ = std::fs::remove_file(f);
+    }
     Ok(())
 }
 
@@ -314,47 +317,138 @@ pub fn is_playing() -> bool {
 
 // ------------------------------------------------------------------------------------------------------- who the visitor is
 
-/// The name a visitor chose. It goes with their session.
-#[derive(Serialize, Deserialize, Default)]
+/// Who plays in this session. It goes with it, and never into the owner's settings.
+#[derive(Serialize, Deserialize, Default, Clone, Debug)]
 #[serde(default)]
 struct Visitor {
     session: String,
+    /// What others see; empty: nobody chose one.
     name: String,
+    /// What games get: letters and digits, as they take them.
+    in_games: String,
+    /// They haven't been asked yet.
+    asks: bool,
+    /// The desk chose it, and it stays.
+    fixed: bool,
+}
+
+/// What the name is for others, and for games when that is another.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Named {
+    pub name: String,
+    pub in_games: String,
 }
 
 fn visitor_file() -> PathBuf {
     dir().join("visitor.json")
 }
 
-/// What the player here is called in arcade mode when it isn't as the settings have it (`set`): as the visitor chose, or
-/// like the computer, as several of them play together.
+/// The one whose session it is, if there is one.
+fn who() -> Option<Visitor> {
+    let session = is_on().then(|| Now::read().session).filter(|s| !s.is_empty())?;
+    let v: Visitor = read_json(&visitor_file());
+    Some(if v.session == session { v } else { Visitor { session, ..Default::default() } })
+}
+
+/// A name for whoever sits at this computer, that games take: "Table 5".
+pub fn suggested_name() -> String {
+    let called = Config::load().called();
+    Some(crate::util::clean_gamertag(&called)).filter(|n| !n.is_empty()).unwrap_or_else(|| crate::util::clean_gamertag(&format!("Station {called}")))
+}
+
+/// What the player here is called in games in arcade mode, when it isn't as the settings have it (`set`).
 pub fn player_name(set: &str) -> Option<String> {
     if !is_on() {
         return None;
     }
-    let v: Visitor = read_json(&visitor_file());
-    if !v.name.is_empty() && v.session == Now::read().session {
-        return Some(v.name);
+    let v = who();
+    match v.filter(|v| !v.in_games.is_empty() || v.asks) {
+        Some(v) if !v.in_games.is_empty() => Some(v.in_games),
+        // (the owner's gamertag isn't theirs)
+        Some(_) => Some(suggested_name()),
+        None => set.is_empty().then(suggested_name),
     }
-    set.is_empty().then(|| crate::util::clean_gamertag(&Config::load().called())).filter(|n| !n.is_empty())
 }
 
-/// The visitor's name for this session, for others and for games; empty: none of their own.
-pub fn name_visitor(typed: &str) {
-    let session = Now::read().session;
-    let of = || crate::net::lobby::player_name(&crate::settings::Settings::load());
-    let from = of();
-    if session.is_empty() || crate::util::clean_gamertag(typed) == from {
-        return;
-    }
-    if let Err(e) = write_json(&visitor_file(), &Visitor { session, name: crate::util::clean_gamertag(typed) }) {
+/// What others see, when the visitor has a name of their own.
+pub fn shown_name() -> Option<String> {
+    who().map(|v| v.name).filter(|n| !n.is_empty())
+}
+
+/// Whether the visitor is still to be asked for a name.
+pub fn asks_name() -> bool {
+    who().is_some_and(|v| v.asks) && !Config::load().names_not_asked
+}
+
+/// Whether the desk chose the name for good.
+pub fn name_is_fixed() -> bool {
+    who().is_some_and(|v| v.fixed)
+}
+
+/// What becomes of a name typed when these are taken nearby.
+pub fn name_from(typed: &str, taken: &[String]) -> Named {
+    use crate::util::{clean_gamertag, clean_gamertag_shown, GAMERTAG_MAX};
+    let (own, typed) = (suggested_name(), &visible(typed));
+    // (signs and emoji alone are a name too)
+    let readable = Some(clean_gamertag_shown(typed)).filter(|n| !n.is_empty()).unwrap_or_else(|| typed.chars().take(GAMERTAG_MAX).collect::<String>().trim_end().to_string());
+    let (name, in_games) = if readable.is_empty() { (own.clone(), own) } else {
+        (readable, Some(clean_gamertag(typed)).filter(|n| !n.is_empty()).unwrap_or(own))
+    };
+    let taken: Vec<(String, String)> = taken.iter().map(|t| (t.to_lowercase(), clean_gamertag(t).to_lowercase())).collect();
+    (1..100).map(|n| {
+        if n == 1 {
+            return Named { name: name.clone(), in_games: in_games.clone() };
+        }
+        let end = format!(" {n}");
+        let short: String = name.chars().take(GAMERTAG_MAX - end.len()).collect();
+        let mut bytes = String::new();
+        in_games.chars().take_while(|c| bytes.len() + c.len_utf8() + end.len() <= GAMERTAG_MAX && { bytes.push(*c); true }).for_each(drop);
+        Named { name: short.trim_end().to_string() + &end, in_games: bytes.trim_end().to_string() + &end }
+    }).find(|n| !taken.iter().any(|t| t.0 == n.name.to_lowercase() || t.1 == n.in_games.to_lowercase()))
+        .unwrap_or(Named { name, in_games })
+}
+
+/// Without what can't be seen, or turns the text around it. Nothing when nothing is left to see.
+fn visible(typed: &str) -> String {
+    let unseen = |c: char| matches!(c, '\u{ad}' | '\u{34f}' | '\u{61c}' | '\u{115f}' | '\u{1160}' | '\u{17b4}' | '\u{17b5}' | '\u{180b}'..='\u{180f}' | '\u{200b}' | '\u{200c}' | '\u{200e}' | '\u{200f}'
+        | '\u{2028}' | '\u{2029}' | '\u{2060}'..='\u{206f}' | '\u{2800}' | '\u{3164}' | '\u{feff}' | '\u{ffa0}' | '\u{fff0}'..='\u{fffb}' | '\u{e0000}'..='\u{e0fff}');
+    let all: String = crate::net::clean_name(typed).chars().filter(|c| !unseen(*c)).collect();
+    // (these only join others, or change how they look)
+    if all.chars().all(|c| c.is_whitespace() || matches!(c, '\u{200d}' | '\u{fe00}'..='\u{fe0f}' | '\u{300}'..='\u{36f}')) { String::new() } else { all.trim().to_string() }
+}
+
+/// The name the desk gave a visitor who had one, until the window has told them.
+static BY_DESK: Mutex<Option<String>> = Mutex::new(None);
+pub fn renamed_by_desk() -> Option<String> {
+    held(&BY_DESK).take()
+}
+
+/// Give the visitor a name for their session. `fixed`: from the desk, and whether it stays. What it became; None: there is no
+/// session, or the name isn't the visitor's to change.
+pub fn name_visitor(typed: &str, taken: &[String], fixed: Option<bool>) -> Option<Named> {
+    // (the window and the desk, at once)
+    static ONE: Mutex<()> = Mutex::new(());
+    let _one = held(&ONE);
+    let v = who().filter(|v| !v.fixed || fixed.is_some())?;
+    let shown = || crate::net::lobby::player_name(&crate::settings::Settings::load());
+    let from = shown();
+    // (as it is: nobody else has it)
+    let same = !v.name.is_empty() && typed.trim() == v.name;
+    let named = if same { Named { name: v.name, in_games: v.in_games } } else { name_from(typed, taken) };
+    let new = Visitor { session: v.session, name: named.name.clone(), in_games: named.in_games.clone(), asks: false, fixed: fixed.unwrap_or(v.fixed) };
+    if let Err(e) = write_json(&visitor_file(), &new) {
         eprintln!("pogue: arcade mode: {e}");
+        return None;
     }
-    let to = of();
+    let to = shown();
     if from != to {
-        log::tell(log::What::Renamed { from, to });
-        log::player();
+        if fixed.is_some() && !v.asks {
+            *held(&BY_DESK) = Some(to.clone());
+        }
+        log::tell(log::What::Renamed { from, to, by_desk: fixed.is_some() });
     }
+    log::player();
+    Some(named)
 }
 
 // ----------------------------------------------------------------------------------------------- in the --run process
@@ -586,6 +680,8 @@ impl Mode {
         let wake = Arc::new(wake);
         let (wakes, wakes_too, between) = (wake.clone(), wake.clone(), Arc::new(updates::Between::default()));
         let cover = cover::Cover::new();
+        #[cfg(debug_assertions)]
+        let seen = hub.clone();
         let side = Side { shown: shown.clone(), wake: Box::new(move || wakes()), cover: cover.clone(), hub };
         let mut o = Options::new(station_dir(), &Config::load().called(), env!("CARGO_PKG_VERSION"));
         // (tests, which may not find or be found by a real one)
@@ -616,8 +712,9 @@ impl Mode {
         #[cfg(debug_assertions)]
         if let (Ok(a), Some(pipe)) = (&arcade, std::env::var_os("POGUE_TEST_ORDERS")) {
             let (a, shown) = (a.clone(), shown.clone());
+            let names = move || seen.as_ref().map(|h| h.names()).unwrap_or_default();
             std::thread::spawn(move || while let Ok(lines) = std::fs::read_to_string(&pipe) {
-                lines.lines().for_each(|l| eprintln!("order {l}: {}", order(&a, &shown, l)));
+                lines.lines().for_each(|l| eprintln!("order {l}: {}", order(&a, &shown, &names(), l)));
             });
         }
         Mode { shown, arcade, between, cover, ends }
@@ -697,12 +794,19 @@ fn begin(session: &str, fresh: bool) {
     if let Err(e) = std::fs::create_dir_all(&folder) {
         eprintln!("pogue: arcade mode: {}: {e}", folder.display());
     }
+    if read_json::<Visitor>(&visitor_file()).session != session {
+        let v = Visitor { session: session.into(), asks: !Config::load().names_not_asked, ..Default::default() };
+        if let Err(e) = write_json(&visitor_file(), &v) {
+            eprintln!("pogue: arcade mode: {e}");
+        }
+    }
     Now { session: session.into(), ..Default::default() }.write();
 }
 
 /// End a session: its games are closed first, or they would write their saves again.
 fn end(session: &str) {
     let _ = std::fs::remove_file(now_file());
+    let _ = std::fs::remove_file(visitor_file());
     close_games(session);
     let Some(folder) = session_dir(session) else { return };
     let until = Instant::now() + Duration::from_secs(5);
@@ -758,7 +862,7 @@ fn close_games(session: &str) {
 
 /// For testing, an order in words: new, time, set or message with what they need, lock, unlock, end, pair (its code and port);
 /// anything else tells how it is.
-pub fn order(a: &Arcade, shown: &Mutex<Shown>, line: &str) -> String {
+pub fn order(a: &Arcade, shown: &Mutex<Shown>, taken: &[String], line: &str) -> String {
     use pogue_arcade_protocol::message::Command;
     let (word, rest) = line.split_once(' ').unwrap_or((line, ""));
     let secs = rest.parse().unwrap_or(0);
@@ -781,12 +885,16 @@ pub fn order(a: &Arcade, shown: &Mutex<Shown>, line: &str) -> String {
             let value = value.parse().map(pogue_arcade_protocol::message::Value::On).unwrap_or_else(|_| pogue_arcade_protocol::message::Value::Text(value.into()));
             return format!("{:?}", contents::set(&updates::Between::default(), name, &value));
         }
+        // (what games get, besides the console's own settings)
+        "env" => return serde_json::json!(crate::settings::Settings::load().xbox_env().into_iter().collect::<std::collections::BTreeMap<_, _>>()).to_string(),
         "port" => return a.port().to_string(),
         "check" => return format!("{:?}", check_code(rest)),
         "name" => {
-            name_visitor(rest);
-            return "ok".into();
+            return name_visitor(rest, taken, None).map_or("no".into(), |n| format!("{} / {}", n.name, n.in_games));
         }
+        // (as the desk does)
+        "rename" | "rename-fixed" => return name_visitor(rest, taken, Some(word == "rename-fixed")).map_or("no".into(), |n| format!("{} / {}", n.name, n.in_games)),
+        "who" => return serde_json::json!({ "name": crate::net::lobby::player_name(&crate::settings::Settings::load()), "in_games": crate::consoles::gamertag(), "asks": asks_name(), "fixed": name_is_fixed() }).to_string(),
         "pair" => return match a.start_pairing() {
             pogue_arcade_protocol::station::Pairing::Code { code, .. } => format!("{code} {}", a.port()),
             other => format!("{other:?}"),
@@ -809,7 +917,7 @@ pub fn in_terminal(new_code: Option<&str>) -> i32 {
     let Ok(a) = &mode.arcade else { return 1 };
     println!("ready");
     for line in std::io::stdin().lines().map_while(Result::ok) {
-        println!("{}", order(a, &mode.shown, &line));
+        println!("{}", order(a, &mode.shown, &[], &line));
     }
     0
 }
@@ -851,6 +959,35 @@ mod tests {
             assert!(!c.set_page(bad), "{bad}");
         }
         assert!(c.page.ends_with("3f9a") && c.set_page("http://[fe80::1]:5555/") && c.set_page("") && c.page.is_empty());
+    }
+
+    #[test]
+    fn what_becomes_of_a_name() {
+        let of = |typed: &str, taken: &[&str]| {
+            let n = name_from(typed, &taken.iter().map(|t| t.to_string()).collect::<Vec<_>>());
+            assert!(n.in_games.len() <= crate::util::GAMERTAG_MAX && !n.in_games.is_empty() && n.name.chars().count() <= crate::util::GAMERTAG_MAX && !n.name.is_empty(), "{typed}: {n:?}");
+            (n.name, n.in_games)
+        };
+        let own = suggested_name();
+        let both = |a: &str| (a.to_string(), a.to_string());
+        assert_eq!(of("A", &[]), both("A"));
+        assert_eq!(of(&"Moana".repeat(8), &[]), both("MoanaMoanaMoana"));
+        // others see it as it is, games only what they take
+        assert_eq!(of("\u{1f600}\u{1f3ae}", &[]), ("\u{1f600}\u{1f3ae}".into(), own.clone()));
+        assert_eq!(of("さくらちゃんです", &[]), ("さくらちゃんです".into(), "さくらちゃ".into()));
+        assert_eq!(of("محمد عبد الله", &[]), ("محمد عبد الله".into(), "محمد عبد".into()));
+        assert_eq!(of("1337", &[]), ("1337".into(), own.clone()));
+        // nothing to see is no name
+        for none in ["", "    ", "\n\t\0", "\u{202e}\u{200b}", "\u{3164}", "\u{200d}\u{fe0f}"] {
+            assert_eq!(of(none, &[]), (own.clone(), own.clone()), "{none:?}");
+        }
+        assert_eq!(of("Ev\u{202e}il\n", &[]), both("Evil"));
+        assert_eq!(of("Alex", &["ALEX"]), both("Alex 2"));
+        assert_eq!(of("alex", &["Alex", "Alex 2", "Kiri"]), both("alex 3"));
+        assert_eq!(of("MoanaMoanaMoana", &["moanamoanamoana"]), both("MoanaMoanaMoa 2"));
+        assert_eq!(of("\u{1f600}", &["\u{1f600}"]).0, "\u{1f600} 2");
+        // two that differ only where games cut them off
+        assert_eq!(of("Александра", &["Александр"]), ("Александра 2".into(), "Алекса 2".into()));
     }
 
     #[test]

@@ -18,6 +18,7 @@ mod game_menu;
 mod nearby;
 mod nav;
 mod tutorial;
+mod visitor;
 mod welcome;
 mod windows;
 mod shade;

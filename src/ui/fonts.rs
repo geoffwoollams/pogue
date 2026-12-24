@@ -64,7 +64,54 @@ fn cjk_font(code: &str) -> Option<(std::path::PathBuf, u32)> {
 pub fn plain() -> Vec<(Vec<u8>, u32)> {
     let l = crate::i18n::current();
     let more = l.cjk.then(|| cjk_font(l.code)).flatten().and_then(|(f, n)| Some((std::fs::read(f).ok()?, n)));
-    [(MEDIUM.to_vec(), 0)].into_iter().chain(more).collect()
+    let others = OTHERS.lock().unwrap().clone().into_iter().filter_map(|(f, n)| Some((std::fs::read(f).ok()?, n)));
+    [(MEDIUM.to_vec(), 0)].into_iter().chain(more).chain(others).collect()
+}
+
+/// Fonts of the system for the letters of people's names, which may be in any script.
+static OTHERS: std::sync::Mutex<Vec<(std::path::PathBuf, u32)>> = std::sync::Mutex::new(Vec::new());
+const MOST_OTHERS: usize = 4;
+
+/// People's names are about to be shown: letters no font here has are looked for in the system's, in the background.
+pub fn for_names<'a>(ctx: &egui::Context, names: impl IntoIterator<Item = &'a str>) {
+    static LOOKED_FOR: std::sync::Mutex<std::collections::BTreeSet<char>> = std::sync::Mutex::new(std::collections::BTreeSet::new());
+    let mut looked = LOOKED_FOR.lock().unwrap();
+    let id = egui::FontId::proportional(14.0);
+    let new: Vec<char> = names.into_iter().flat_map(str::chars).filter(|c| !c.is_ascii() && !c.is_whitespace() && looked.len() < 500 && looked.insert(*c)).collect();
+    drop(looked);
+    let new: Vec<char> = new.into_iter().filter(|c| !ctx.fonts(|f| f.has_glyph(&id, *c))).collect();
+    if new.is_empty() {
+        return;
+    }
+    let ctx = ctx.clone();
+    std::thread::spawn(move || {
+        let mut more = false;
+        for c in new {
+            let Some(f) = system_font(c) else { continue };
+            let mut all = OTHERS.lock().unwrap();
+            if all.len() < MOST_OTHERS && !all.contains(&f) {
+                all.push(f);
+                more = true;
+            }
+        }
+        if more {
+            setup(&ctx);
+            ctx.request_repaint();
+        }
+    });
+}
+
+/// The system's font that has this letter.
+fn system_font(c: char) -> Option<(std::path::PathBuf, u32)> {
+    let of = format!(":charset={:x}:color=false:scalable=true", c as u32);
+    let run = |program: &str, args: &[&str]| std::process::Command::new(program).args(args).output().ok().filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned());
+    // (fc-match answers also when none has it)
+    let have = run("fc-list", &[&of, "file"])?;
+    let best = run("fc-match", &["-f", "%{file}\t%{index}", &format!("sans-serif{of}")])?;
+    let (file, index) = best.split_once('\t')?;
+    // (the higher bits name a style of a variable font)
+    have.lines().any(|l| l.trim_end().trim_end_matches(':') == file).then(|| (file.into(), index.trim().parse::<u32>().unwrap_or(0) & 0xffff))
 }
 
 /// Whether the language shown can be drawn: not a CJK one without its font.
@@ -123,6 +170,14 @@ pub fn setup(ctx: &egui::Context) {
                 fonts.font_data.insert("cjk".into(), Arc::new(fd));
                 fallback_extra.push("cjk".to_string());
             }
+        }
+    }
+    for (n, (path, index)) in OTHERS.lock().unwrap().iter().enumerate() {
+        if let Ok(data) = std::fs::read(path) {
+            let mut fd = egui::FontData::from_owned(data);
+            fd.index = *index;
+            fonts.font_data.insert(format!("names-{n}"), Arc::new(fd));
+            fallback_extra.push(format!("names-{n}"));
         }
     }
     let fallback = fonts.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();

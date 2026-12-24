@@ -68,7 +68,12 @@ pub fn peers_set(c: Console, s: &crate::settings::Settings) -> Option<String> {
 /// What the players of a network game see this computer's `player` as (1 to 4): the gamertag, with a number for the others,
 /// for a runner that takes a name. None leaves it to the runner, which has names of its own.
 pub fn name_set(c: Console, player: usize) -> Option<String> {
-    let name = numbered(&plain(&super::consoles::gamertag()), player)?;
+    let mut own = plain(&super::consoles::gamertag());
+    // (a visitor's in other letters: each computer still has a name of its own)
+    if own.is_empty() && crate::arcade::is_on() {
+        own = plain(&crate::arcade::suggested_name());
+    }
+    let name = numbered(&own, player)?;
     knows(c, "player_name").then(|| format!("player_name={name}"))
 }
 

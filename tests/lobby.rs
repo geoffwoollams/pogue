@@ -329,6 +329,21 @@ fn visitors_play_together() {
         assert!(Instant::now() < end, "the game's end isn't told: {:?}", ana.told());
         std::thread::sleep(Duration::from_millis(100));
     }
+    // a new name shows in the lobby at once; one that is taken gets a number
+    assert_eq!(ben.say("arcade\tname ANA"), "ANA 2 / ANA 2");
+    ana.until("seats", |v| v[1]["name"] == "ANA 2");
+    assert_eq!(ana.say("arcade\tname Anahera"), "Anahera / Anahera");
+    ben.until("seats", |v| v.to_string().contains("Anahera"));
+    ben.say("arcade\tname Ben");
+    ana.say("arcade\tname Ana");
+    ana.until("seats", |v| v[1]["name"] == "Ben");
+    ben.until("seats", |v| !v.to_string().contains("Anahera"));
+    for s in [&*ana, &*ben] {
+        let all: Vec<Value> = s.told();
+        let rest: String = all.iter().filter(|t| t["what"] != "renamed").map(|t| t.to_string() + "\n").collect();
+        assert_eq!(all.iter().filter(|t| t["what"] == "renamed").count(), 2);
+        std::fs::write(s.home.join("told"), rest).unwrap();
+    }
     ben.say("leave");
     ana.until("seats", |v| v.as_array().unwrap().len() == 1);
     ana.say("close");

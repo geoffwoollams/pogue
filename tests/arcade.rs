@@ -13,8 +13,10 @@ ME=$(basename "$0"); V=${ME^^}; V=${V//-/_}_DATA; D=${!V}; mkdir -p "$D"; f=$2; 
 case "$1" in
   info) [ -f "$f" ] && printf '[{"path":"%s","name":"A game","id":"ID-1","system":"nds"}]\n' "$2" || echo '[]' ;;
   saves) echo '{"saves":["saves/id"],"shared":false}' ;;
-  settings|controllers|patches) echo '[]' ;;
+  settings) echo '[{"name":"player_name"}]' ;;
+  controllers|patches) echo '[]' ;;
   launch) [ -e "$HOME/dies" ] && { sleep "0$(cat "$HOME/dies")"; echo "it is broken"; exit 3; }
+          echo "$*" > "$HOME/args"
           trap 'echo last >> "$D/saves/id/end"; exit 0' TERM
           mkdir -p "$D/saves/id"; find "$D" -type f -exec sh -c 'echo changed >> "$1"' _ {} \; 2>/dev/null
           [ -n "$ESCAPE" ] && ln -s "$ESCAPE" "$D/way-out"
@@ -260,7 +262,7 @@ fn what_happens_is_told_once() {
     s.order("name  Moana!");
     let told = h.told();
     assert_eq!(told.len(), 2, "{told:?}");
-    assert_eq!(told[1], json!({"what": "renamed", "from": "Kiri", "to": "Moana"}));
+    assert_eq!(told[1], json!({"what": "renamed", "from": "Kiri", "to": "Moana", "by_desk": false}));
     s.order("check 1111");
     s.order("check 2468");
     assert_eq!(h.told(), [json!({"what": "wrong_code"})]);
@@ -319,6 +321,156 @@ fn what_happens_is_told_once() {
     h.told();
     s.order("name Kiri");
     assert_ne!(h.told()[0]["from"], "Moana");
+}
+
+/// Everything about who the visitor is: a line of the station's.
+fn who(s: &mut Station) -> serde_json::Value {
+    serde_json::from_str(&s.order("who")).unwrap()
+}
+
+/// A visitor's name is theirs for the session: games and others get it, it outlives a restart, the owner's gamertag stays as it
+/// is, and the next visitor finds nothing of it.
+#[test]
+fn a_name_for_one_session() {
+    use serde_json::json;
+    let h = Home::new("name");
+    let settings = h.0.join(".config/pogue/settings.json");
+    let mut own: serde_json::Value = std::fs::read(&settings).ok().and_then(|s| serde_json::from_slice(&s).ok()).unwrap_or(json!({}));
+    own["gamertag"] = "Hinemoa".into();
+    std::fs::create_dir_all(settings.parent().unwrap()).unwrap();
+    std::fs::write(&settings, own.to_string()).unwrap();
+    std::fs::create_dir_all(h.0.join(".config/pogue/arcade")).unwrap();
+    std::fs::write(h.0.join(".config/pogue/arcade/pogue.json"), r#"{"name":"4"}"#).unwrap();
+    let begin = |s: &mut Station| {
+        s.order("new 600");
+        wait("a session", || s.order("status").contains(r#""locked":false"#));
+    };
+    let mut s = h.station();
+    assert_eq!(s.order("name Kiri"), "no", "there is nobody to name");
+    begin(&mut s);
+    // asked, and until then called like the computer, never like the owner
+    assert_eq!(who(&mut s), json!({"name": "Station 4", "in_games": "Station 4", "asks": true, "fixed": false}));
+    assert_eq!(s.order("name Kiri"), "Kiri / Kiri");
+    let kiri = json!({"name": "Kiri", "in_games": "Kiri", "asks": false, "fixed": false});
+    assert_eq!(who(&mut s), kiri);
+    let env: serde_json::Value = serde_json::from_str(&s.order("env")).unwrap();
+    // (saves kept for everybody hang on the ID, which stays the owner's)
+    assert_eq!((&env["WINE_UWP_GAMERTAG"], &env["WINE_UWP_ID_NAME"]), (&json!("Kiri"), &json!("Hinemoa")));
+    let play = |name: &str| {
+        let _ = std::fs::remove_file(h.0.join("args"));
+        let mut game = h.play();
+        wait("the game", || std::fs::read_to_string(h.0.join("args")).is_ok_and(|a| a.ends_with('\n')));
+        assert!(std::fs::read_to_string(h.0.join("args")).unwrap().contains(&format!("player_name={name}")));
+        game
+            .try_wait().unwrap();
+        game
+    };
+    let mut game = play("Kiri");
+    // a new name while it runs: its save goes on, and it hears of the name at its next start
+    let save = h.session().unwrap();
+    s.order("name Moana");
+    std::thread::sleep(Duration::from_millis(300));
+    assert!(game.try_wait().unwrap().is_none());
+    unsafe { libc::kill(game.id() as i32, libc::SIGTERM) };
+    game.wait().unwrap();
+    let mut game = play("Moana");
+    assert_eq!(h.session().unwrap(), save);
+    unsafe { libc::kill(game.id() as i32, libc::SIGTERM) };
+    game.wait().unwrap();
+    s.order("name Kiri");
+    // Pogue starts again within the session: nobody is asked twice
+    drop(s);
+    let mut s = h.station();
+    wait("the session", || who(&mut s) == kiri);
+    // the desk names them, and may keep it so
+    assert_eq!(s.order("rename Tama"), "Tama / Tama");
+    assert_eq!(s.order("name Kiri"), "Kiri / Kiri");
+    assert_eq!(s.order("rename-fixed Tama"), "Tama / Tama");
+    assert_eq!(s.order("name Kiri"), "no");
+    assert_eq!(who(&mut s), json!({"name": "Tama", "in_games": "Tama", "asks": false, "fixed": true}));
+    let renamed: Vec<bool> = h.told().iter().filter(|t| t["what"] == "renamed").map(|t| t["by_desk"].as_bool().unwrap()).collect();
+    assert_eq!(renamed, [false, false, false, true, false, true]);
+    // the next one: nothing in Pogue's folders knows any of them
+    s.order("end");
+    wait("the end", || h.session().is_none());
+    assert!(!h.data("arcade/visitor.json").exists());
+    begin(&mut s);
+    assert_eq!(who(&mut s), json!({"name": "Station 4", "in_games": "Station 4", "asks": true, "fixed": false}));
+    let _ = std::fs::remove_file(h.0.join("args"));
+    let _ = std::fs::remove_file(h.0.join("told"));
+    let found = Command::new("grep").args(["-rlE", "Kiri|Moana|Tama"]).args([h.0.join(".local"), h.0.join(".config")]).output().unwrap();
+    assert_eq!(String::from_utf8_lossy(&found.stdout), "");
+    let set: serde_json::Value = serde_json::from_slice(&std::fs::read(&settings).unwrap()).unwrap();
+    assert_eq!(set["gamertag"], "Hinemoa");
+    // the owner doesn't want them asked
+    assert_eq!(s.order("setting ask_name=false"), "Ok(())");
+    assert_eq!(who(&mut s)["asks"], false);
+    s.order("end");
+    wait("the end", || h.session().is_none());
+    begin(&mut s);
+    assert_eq!(who(&mut s), json!({"name": "Hinemoa", "in_games": "Hinemoa", "asks": false, "fixed": false}));
+}
+
+/// The question itself, in the window: taken with one press, typed over, and gone by itself.
+#[test]
+fn a_visitor_is_asked_for_a_name() {
+    use x11rb::connection::Connection;
+    use x11rb::protocol::xproto::{ConnectionExt as _, MapState};
+    use x11rb::protocol::xtest::ConnectionExt as _;
+    let Ok(mut xvfb) = Command::new("Xvfb").args(["-displayfd", "1", "-nolisten", "tcp", "-screen", "0", "1280x800x24"])
+        .stdout(Stdio::piped()).stderr(Stdio::null()).spawn() else { return eprintln!("there is no Xvfb: nothing was tested") };
+    let mut n = String::new();
+    BufReader::new(xvfb.stdout.take().unwrap()).read_line(&mut n).unwrap();
+    let display = format!(":{}", n.trim());
+    let h = Home::new("asked");
+    std::fs::create_dir_all(h.0.join(".config/pogue/arcade")).unwrap();
+    std::fs::write(h.0.join(".config/pogue/arcade/pogue.json"), r#"{"name":"Table 5"}"#).unwrap();
+    let (x, screen) = x11rb::connect(Some(&display)).unwrap();
+    let root = x.setup().roots[screen].root;
+    let named = || std::fs::read(h.data("arcade/visitor.json")).ok().and_then(|v| serde_json::from_slice::<serde_json::Value>(&v).ok()).filter(|v| v["asks"] == false)
+        .map(|v| v["name"].as_str().unwrap().to_string());
+    // keys: Return; k i r i Return; with a controller's letters: down from the button to them, one, and back up; none
+    for (keys, secs, letters, name) in [(&[36u8][..], "60", false, "Table 5"), (&[45, 31, 27, 31, 36], "60", false, "kiri"), (&[116, 36, 111, 36], "60", true, ""), (&[], "3", false, "Table 5")] {
+        let mut s = h.station();
+        s.order("new 600");
+        wait("a session", || s.order("status").contains(r#""locked":false"#));
+        drop(s);
+        let mut c = h.pogue(&[]);
+        c.env("DISPLAY", &display).env("WAYLAND_DISPLAY", "/nonexistent").env("DBUS_SESSION_BUS_ADDRESS", "unix:path=/nonexistent")
+            .env("PULSE_SERVER", "/nonexistent").env("LIBGL_ALWAYS_SOFTWARE", "1").env("POGUE_TEST_ASKED_FOR", secs);
+        if letters {
+            c.env("POGUE_TEST_LETTERS", "1");
+        }
+        let mut pogue = c.spawn().unwrap();
+        let window = || x.query_tree(root).unwrap().reply().unwrap().children.into_iter().filter_map(|w| {
+            let there = x.get_window_attributes(w).ok()?.reply().ok()?.map_state == MapState::VIEWABLE;
+            Some((w, x.get_geometry(w).ok()?.reply().ok()?)).filter(|(_, g)| there && g.width > 600)
+        }).next_back();
+        wait("the window", || window().is_some());
+        std::thread::sleep(Duration::from_secs(3));
+        let w = window().unwrap().0;
+        x.set_input_focus(x11rb::protocol::xproto::InputFocus::PARENT, w, 0u32).unwrap().check().unwrap();
+        if !keys.is_empty() {
+            assert_eq!(named(), None);
+        }
+        for k in keys {
+            for kind in [2, 3] {
+                x.xtest_fake_input(kind, *k, 0, root, 0, 0, 0).unwrap().check().unwrap();
+                std::thread::sleep(Duration::from_millis(120));
+            }
+        }
+        wait("the name", || named().is_some());
+        let got = named().unwrap();
+        assert!(if name.is_empty() { got.len() == 1 && got != "Table 5" } else { got == name }, "{got}");
+        let _ = pogue.kill();
+        let _ = pogue.wait();
+        // (the next visitor)
+        let mut s = h.station();
+        s.order("end");
+        wait("the end", || named().is_none() && h.session().is_none());
+    }
+    let _ = xvfb.kill();
+    let _ = xvfb.wait();
 }
 
 /// The owner opens Pogue with the code, on a screen of its own that nobody sees, and it closes again by itself.
