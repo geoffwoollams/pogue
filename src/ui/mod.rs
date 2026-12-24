@@ -3108,53 +3108,62 @@ impl Gui {
         let screen = ctx.screen_rect();
         ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("window-edge")))
             .rect_stroke(screen, 0.0, egui::Stroke::new(1.0, self.edge_color(ctx)), egui::StrokeKind::Inside);
-        let Some(pos) = ctx.input(|i| i.pointer.latest_pos()) else { return };
-        if !screen.contains(pos) || ctx.dragged_id().is_some() {
-            return;
-        }
-        let (edge, corner) = (5.0, 14.0);
-        let left = pos.x - screen.left() < edge;
-        let right = screen.right() - pos.x < edge;
-        let top = pos.y - screen.top() < edge;
-        let bottom = screen.bottom() - pos.y < edge;
-        // near a corner along either edge counts as the corner, an easier target than 5 pixels square
-        let near_left = pos.x - screen.left() < corner;
-        let near_right = screen.right() - pos.x < corner;
-        let near_top = pos.y - screen.top() < corner;
-        let near_bottom = screen.bottom() - pos.y < corner;
-        use egui::viewport::ResizeDirection as D;
-        let dir = if (top && near_left) || (left && near_top) {
-            D::NorthWest
-        } else if (top && near_right) || (right && near_top) {
-            D::NorthEast
-        } else if (bottom && near_left) || (left && near_bottom) {
-            D::SouthWest
-        } else if (bottom && near_right) || (right && near_bottom) {
-            D::SouthEast
-        } else if top {
-            D::North
-        } else if bottom {
-            D::South
-        } else if left {
-            D::West
-        } else if right {
-            D::East
-        } else {
-            return;
-        };
-        ctx.set_cursor_icon(match dir {
-            D::North => egui::CursorIcon::ResizeNorth,
-            D::South => egui::CursorIcon::ResizeSouth,
-            D::West => egui::CursorIcon::ResizeWest,
-            D::East => egui::CursorIcon::ResizeEast,
-            D::NorthWest => egui::CursorIcon::ResizeNorthWest,
-            D::NorthEast => egui::CursorIcon::ResizeNorthEast,
-            D::SouthWest => egui::CursorIcon::ResizeSouthWest,
-            D::SouthEast => egui::CursorIcon::ResizeSouthEast,
-        });
-        if ctx.input(|i| i.pointer.primary_pressed()) {
-            give_pointer_away(ctx, egui::ViewportCommand::BeginResize(dir));
-        }
+        resize_at_edges(ctx);
+    }
+}
+
+/// The part of window_edges that follows the pointer.
+fn resize_at_edges(ctx: &egui::Context) {
+    let screen = ctx.screen_rect();
+    let (pos, pressed) = ctx.input(|i| (i.pointer.latest_pos(), i.pointer.primary_pressed()));
+    let Some(pos) = pos else { return };
+    // something else being dragged keeps the pointer, but not what only took this very press: a list scrolled by
+    // dragging it goes right up to the edge
+    if !screen.contains(pos) || (ctx.dragged_id().is_some() && !pressed) {
+        return;
+    }
+    let (edge, corner) = (5.0, 14.0);
+    let left = pos.x - screen.left() < edge;
+    let right = screen.right() - pos.x < edge;
+    let top = pos.y - screen.top() < edge;
+    let bottom = screen.bottom() - pos.y < edge;
+    // near a corner along either edge counts as the corner, an easier target than 5 pixels square
+    let near_left = pos.x - screen.left() < corner;
+    let near_right = screen.right() - pos.x < corner;
+    let near_top = pos.y - screen.top() < corner;
+    let near_bottom = screen.bottom() - pos.y < corner;
+    use egui::viewport::ResizeDirection as D;
+    let dir = if (top && near_left) || (left && near_top) {
+        D::NorthWest
+    } else if (top && near_right) || (right && near_top) {
+        D::NorthEast
+    } else if (bottom && near_left) || (left && near_bottom) {
+        D::SouthWest
+    } else if (bottom && near_right) || (right && near_bottom) {
+        D::SouthEast
+    } else if top {
+        D::North
+    } else if bottom {
+        D::South
+    } else if left {
+        D::West
+    } else if right {
+        D::East
+    } else {
+        return;
+    };
+    ctx.set_cursor_icon(match dir {
+        D::North => egui::CursorIcon::ResizeNorth,
+        D::South => egui::CursorIcon::ResizeSouth,
+        D::West => egui::CursorIcon::ResizeWest,
+        D::East => egui::CursorIcon::ResizeEast,
+        D::NorthWest => egui::CursorIcon::ResizeNorthWest,
+        D::NorthEast => egui::CursorIcon::ResizeNorthEast,
+        D::SouthWest => egui::CursorIcon::ResizeSouthWest,
+        D::SouthEast => egui::CursorIcon::ResizeSouthEast,
+    });
+    if pressed {
+        give_pointer_away(ctx, egui::ViewportCommand::BeginResize(dir));
     }
 }
 
@@ -3381,6 +3390,31 @@ mod tests {
         frame(vec![button(40.0, 75.0, true)]);
         frame(vec![button(40.0, 75.0, false)]);
         assert_eq!((moves, clicks), (2, 1));
+    }
+
+    /// The window's edge resizes it, also where a list that can be dragged goes up to it; a drag begun elsewhere doesn't.
+    #[test]
+    fn an_edge_beside_a_list() {
+        use eframe::egui::{self, Event};
+        let resized = |from: egui::Pos2, to: egui::Pos2| {
+            let ctx = egui::Context::default();
+            let mut resizes = 0;
+            let press = Event::PointerButton { pos: from, button: egui::PointerButton::Primary, pressed: true, modifiers: Default::default() };
+            for events in [vec![], vec![Event::PointerMoved(from)], vec![press], vec![Event::PointerMoved(to)], vec![]] {
+                let screen_rect = Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400.0, 300.0)));
+                let mut raw = egui::RawInput { events, screen_rect, ..Default::default() };
+                super::let_go_of_the_pointer(&ctx, &mut raw);
+                let out = ctx.run(raw, |ctx| {
+                    egui::CentralPanel::default().show(ctx, |ui| ui.interact(ctx.screen_rect(), egui::Id::new("list"), egui::Sense::drag()));
+                    super::resize_at_edges(ctx);
+                });
+                let sent = out.viewport_output.values().flat_map(|v| &v.commands);
+                resizes += sent.filter(|c| matches!(c, egui::ViewportCommand::BeginResize(_))).count();
+            }
+            resizes
+        };
+        assert_eq!(resized(egui::pos2(398.0, 150.0), egui::pos2(420.0, 150.0)), 1);
+        assert_eq!(resized(egui::pos2(200.0, 150.0), egui::pos2(398.0, 150.0)), 0);
     }
 
     #[test]
