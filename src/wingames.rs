@@ -519,6 +519,7 @@ fn wine_env(c: &mut Command, rt: &Runtime, prefix: &Path) {
         // no Linux menu entries for what installers add; no Mono download prompt
         .env("WINEDLLOVERRIDES", rt.setup_overrides())
         .env("PATH", format!("{}:{}", bin.display(), std::env::var("PATH").unwrap_or_default()));
+    rt.tool_env(c);
 }
 
 /// A Windows program the desktop opened (`pogue --wine`): started with wine-pogue's Wine in the desktop's prefix

@@ -12,7 +12,10 @@
 //! store/<package>/known.json what Pogue's list of games put in for it
 //! ```
 //!
-//! A console's game has only its folder, or its files in one, in folders/<n>/.
+//! A console's game has its folder, or its files in one, in folders/<n>/, and what is on the console's own hard disk
+//! (updates, extra content, or the game itself) in games/<n>/disk/, as in the runner's data folder; how it is set up is in
+//! games/<n>/options.json. A whole Windows installation has its disk image, or its drive C, in folders/<n>/.
+//! store/<package>/addons.json is what the Store said about a Store app's add-ons.
 //!
 //! A game installed into a prefix (C:\Program Files\<Game>) goes back to the same place in Pogue's prefix on the other
 //! computer (Windows 3.x and DOS games: the one they share); a game in a folder of its own goes into ~/Games/Pogue. Nothing
@@ -101,7 +104,7 @@ pub struct Saves {
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
 #[serde(default)]
 pub struct Item {
-    /// windows, win3x, dos, store or console.
+    /// windows, win3x, dos, system (a whole Windows installation), store or console.
     pub kind: String,
     pub title: String,
     /// The game's id in the library it came from (a Store app's: its package name).
@@ -118,6 +121,12 @@ pub struct Item {
     pub console: Option<String>,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub file: String,
+    /// `file` is on the console's own hard disk (games/<n>/disk/).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub on_disk: bool,
+    /// The player gave it this name.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub renamed: bool,
     /// Bytes it takes (its folder's included).
     pub size: u64,
     /// A Windows game's saves folders (sent over the network when asked for). A Store app's are its data/ folder.
@@ -137,6 +146,7 @@ impl Item {
             "store" => n!("Store app"),
             "win3x" => n!("Windows 3.x game"),
             "dos" => n!("DOS game"),
+            "system" => n!("Whole Windows installation"),
             _ => n!("Windows game"),
         }
     }
@@ -166,7 +176,7 @@ pub fn for_stations(a: &App) -> Option<(Option<bool>, Option<String>)> {
         return None;
     }
     match a.id().strip_prefix("win:").and_then(wingames::load) {
-        Some(g) if g.os.is_some() => Some((None, Some(t!("{title} is a whole Windows installation, which a bundle can't carry yet.", title = g.title)))),
+        Some(g) if g.os.is_some() => Some((None, system_disk(&g).err())),
         Some(g) => Some((Some(own_prefix(&g)), None)),
         None => Some((Some(true), None)),
     }
@@ -175,10 +185,18 @@ pub fn for_stations(a: &App) -> Option<(Option<bool>, Option<String>)> {
 /// Bytes a game takes, about.
 pub fn size(a: &App) -> u64 {
     let of = |p: &Path| if p.is_dir() { crate::sizes::folder_size(p) } else { p.metadata().map_or(0, |m| m.len()) };
-    if let Some((_, k)) = console_game(a) {
-        return if k.path.is_dir() { of(&k.path) } else { game_files(&k).iter().map(|(p, _)| of(p)).sum() };
+    if let Some((c, k)) = console_game(a) {
+        let disk = size_of(&c.goes_along(&k));
+        return disk + if is_inside(c, &k) {
+            0
+        } else if let Some(d) = k.path.is_dir().then_some(&k.path).or(linux_folder(c, &k).as_ref()) {
+            of(d)
+        } else {
+            game_files(&k).iter().map(|(p, _)| of(p)).sum()
+        };
     }
     match a.id().strip_prefix("win:").and_then(wingames::load) {
+        Some(g) if g.os.is_some() => of(&g.os.unwrap_or_default().disk),
         Some(g) => of(&if own_prefix(&g) { g.prefix.clone() } else { game_root(&g) }),
         None => of(&a.app_dir),
     }
@@ -191,16 +209,67 @@ fn console_game(a: &App) -> Option<(crate::consoles::Console, crate::consoles::K
     Some((c, c.known(g.native_id())?))
 }
 
-/// What was installed on a console stays there.
-fn can_travel(c: crate::consoles::Console, k: &crate::consoles::Known) -> Result<(), String> {
-    let inside = std::fs::canonicalize(c.data()).ok().is_some_and(|d| std::fs::canonicalize(&k.path).is_ok_and(|p| p.starts_with(d)));
-    if inside || ["installed", "package"].contains(&k.kind.as_str()) {
-        return Err(t!("It is installed on the console, and only games on a disc or in a file can be sent").into());
+/// Whether a game is on the console's own hard disk.
+fn is_inside(c: crate::consoles::Console, k: &crate::consoles::Known) -> bool {
+    std::fs::canonicalize(c.own_data()).ok().is_some_and(|d| std::fs::canonicalize(&k.path).is_ok_and(|p| p.starts_with(d)))
+}
+
+/// The folder of a Linux game that isn't one file: the one that was added, if that can only be the game's.
+fn linux_folder(c: crate::consoles::Console, k: &crate::consoles::Known) -> Option<PathBuf> {
+    if c != crate::consoles::Console::Linux || k.kind == "appimage" {
+        return None;
     }
-    if c == crate::consoles::Console::Linux && !k.path.is_dir() && k.kind != "appimage" {
-        return Err(t!("Of Linux games, only those in one file (AppImages) can be sent").into());
+    let d = k.within.clone().filter(|d| k.path.starts_with(d) && d.components().count() > 2)?;
+    let home = paths::home();
+    let shared = [home.clone(), home.join("Desktop"), paths::downloads(), paths::games_root(), paths::games_dir()].into_iter()
+        .chain(crate::settings::Settings::load().library_folders);
+    let real = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    let (d, home) = (real(&d), real(&home));
+    let too_wide = home.starts_with(&d) || shared.into_iter().any(|s| real(&s) == d);
+    (!too_wide).then_some(d)
+}
+
+/// Whether a console's game can go to another computer, or why it can't.
+fn can_travel(c: crate::consoles::Console, k: &crate::consoles::Known) -> Result<(), String> {
+    use crate::consoles::Console;
+    if c == Console::Ps3 && crate::ps3::has_key(&c.own_data(), k) {
+        return Err(t!("It needs the licence or key it has on this computer, which isn't sent").into());
+    }
+    if is_inside(c, k) || ["installed", "package"].contains(&k.kind.as_str()) {
+        let along = c.goes_along(k);
+        if !along.iter().any(|(p, _)| p.starts_with(&k.path)) {
+            return Err(t!("It is installed on the console, and only games on a disc or in a file can be sent").into());
+        }
+    }
+    if c == Console::Linux && k.kind != "appimage" && !k.path.is_dir() && linux_folder(c, k).is_none() {
+        return Err(t!("Pogue only knows its program: add the game's whole folder, and it can be sent").into());
     }
     Ok(())
+}
+
+/// The disk of a whole Windows installation, if it can go to the owner's other computers.
+fn system_disk(g: &WinGame) -> Result<PathBuf, String> {
+    let os = g.os.clone().unwrap_or_default();
+    if os.install.is_some() {
+        return Err(t!("{title} isn't installed yet", title = g.title));
+    }
+    if !os.disk.exists() || os.disk.components().count() < 3 || paths::home().starts_with(&os.disk) {
+        return Err(t!("{title}'s files aren't there", title = g.title));
+    }
+    Ok(os.disk)
+}
+
+/// Programs in the folder of a Linux game may be run: the player trusts it.
+pub(crate) fn let_programs_run(dir: &Path) {
+    for (f, _) in files_in(dir) {
+        let mut start = [0u8; 4];
+        let program = File::open(&f).and_then(|mut f| f.read_exact(&mut start)).is_ok() && (&start == b"\x7fELF" || start.starts_with(b"#!"));
+        // (never through a link: it can lead anywhere)
+        let Ok(m) = std::fs::symlink_metadata(&f) else { continue };
+        if program && m.is_file() && m.permissions().mode() & 0o100 == 0 {
+            let _ = std::fs::set_permissions(&f, std::fs::Permissions::from_mode(m.permissions().mode() | 0o111));
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------------------------------------------- export
@@ -408,7 +477,13 @@ pub(crate) fn plan(rt: &Runtime, apps: &[App], opts: Options) -> Result<Plan, St
         if let Some(id) = a.id().strip_prefix("win:") {
             let g = wingames::load(id).ok_or_else(|| t!("{title} isn't set up any more", title = a.title()))?;
             if g.os.is_some() {
-                return Err(t!("{title} is a whole Windows installation, which a bundle can't carry yet.", title = g.title));
+                // (with all that was ever done in it, and the key it was installed with)
+                if !opts.clean {
+                    return Err(t!("{title} is a whole Windows installation: only Pogue Manager can take it, for your own computers.", title = g.title));
+                }
+                plan_system(&mut plan, &g)?;
+                roots.push(g.os.unwrap_or_default().disk);
+                continue;
             }
             if !g.exe.is_file() {
                 return Err(t!("{title}'s program, {file}, isn't there", title = g.title, file = g.exe.display()));
@@ -510,12 +585,16 @@ pub(crate) fn plan(rt: &Runtime, apps: &[App], opts: Options) -> Result<Plan, St
             if let Some(rec) = crate::knownapps::record_file(&a.name).filter(|p| p.is_file()) {
                 size += plan.add_file(&rec, format!("{dir}known.json"));
             }
+            // (a computer without internet can't ask the Store)
+            size += plan.add_file(&crate::dlc::cache_file(&a.name), format!("{dir}addons.json"));
             let _ = rt;
             plan.manifest.games.push(Item { kind: "store".into(), title, id: a.name.clone(), dir,
                                             package: Some(a.name.clone()), version: a.version.clone(), size, ..Default::default() });
         } else if let Some((c, k)) = console_game(a) {
             plan_console(&mut plan, a, c, &k)?;
-            roots.push(k.path);
+            while roots.len() < plan.manifest.folders.len() {
+                roots.push(k.path.clone());
+            }
         }
     }
     plan.manifest.format = FORMAT;
@@ -619,8 +698,10 @@ pub(crate) fn plan_to_give(rt: &Runtime, a: &App) -> Result<Plan, String> {
     } else {
         return Err(t!("Only games set up in Pogue itself can be sent").into());
     };
-    // (a link in the game's folder can lead anywhere)
-    plan.entries.retain(|(e, _)| !matches!(e, Entry::File(p) if std::fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_symlink())));
+    // (a link in the game's folder can lead anywhere; a Linux game's libraries have links beside them)
+    let linux = console_game(a).and_then(|(c, k)| linux_folder(c, &k));
+    let within = |p: &Path| linux.as_ref().is_some_and(|d| std::fs::canonicalize(p).is_ok_and(|p| p.starts_with(d)));
+    plan.entries.retain(|(e, _)| !matches!(e, Entry::File(p) if std::fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_symlink()) && !within(p)));
     let size = plan.entries.iter().map(|(e, _)| e.size()).sum();
     for n in plan.manifest.folders.iter_mut().map(|f| &mut f.size).chain(plan.manifest.games.iter_mut().map(|g| &mut g.size)) {
         *n = size;
@@ -633,11 +714,38 @@ pub(crate) fn plan_to_give(rt: &Runtime, a: &App) -> Result<Plan, String> {
 /// A console's game: its folder, or its files with those they name.
 fn plan_console(plan: &mut Plan, a: &App, c: crate::consoles::Console, k: &crate::consoles::Known) -> Result<(), String> {
     can_travel(c, k)?;
-    let is_folder = k.path.is_dir();
+    let slug = util::slug(a.title());
+    let title = crate::settings::State::load().renamed.remove(&a.name);
+    let mut item = Item { kind: "console".into(), title: title.clone().unwrap_or_else(|| a.title().to_string()), renamed: title.is_some(),
+                          console: Some(c.source().key().into()), ..Default::default() };
+    let n = plan.manifest.games.len();
+    item.dir = format!("games/{n}/");
+    item.id = if plan.manifest.games.iter().any(|g| g.id == slug) { format!("{slug}-{n}") } else { slug };
+    for (p, place) in c.goes_along(k) {
+        item.size += plan.add_file(&p, format!("{}disk/{place}", item.dir));
+    }
+    if let Some(o) = a.id().split_once(':').and_then(|(_, id)| crate::consoles::Options::changed(c, id)) {
+        plan.entries.push((Entry::Bytes(serde_json::to_vec_pretty(&o).map_err(|e| e.to_string())?), format!("{}options.json", item.dir)));
+    }
+    if is_inside(c, k) {
+        let data = std::fs::canonicalize(c.own_data()).unwrap_or_default();
+        item.file = std::fs::canonicalize(&k.path).ok().and_then(|p| relative(&p, &data)).unwrap_or_default();
+        item.on_disk = true;
+        plan.manifest.games.push(item);
+        return Ok(());
+    }
+    let linux = linux_folder(c, k);
+    let is_folder = k.path.is_dir() || linux.is_some();
+    let top = linux.clone().unwrap_or_else(|| k.path.clone());
     let i = plan.manifest.folders.len();
     let dir = format!("folders/{i}/");
     let size = if is_folder {
-        plan.add_dir(&k.path, &dir)
+        let from = plan.entries.len();
+        plan.add_dir(&top, &dir);
+        // (some keep their saves beside themselves)
+        let saves = if linux.is_some() { crate::standard::LINUX.beside(k, &top) } else { Vec::new() };
+        plan.entries.retain(|(e, name)| !(name.starts_with(&dir) && matches!(e, Entry::File(p) if saves.iter().any(|s| p.starts_with(s)))));
+        plan.entries[from.min(plan.entries.len())..].iter().map(|(e, _)| e.size()).sum()
     } else {
         let files = game_files(k);
         if files.is_empty() {
@@ -645,13 +753,44 @@ fn plan_console(plan: &mut Plan, a: &App, c: crate::consoles::Console, k: &crate
         }
         files.iter().map(|(p, name)| plan.add_file(p, format!("{dir}{name}"))).sum()
     };
-    let name = if is_folder { k.path.file_name() } else { k.path.file_stem() };
+    let name = if is_folder { top.file_name() } else { top.file_stem() };
     plan.manifest.folders.push(Folder { dir, name: name.unwrap_or_default().to_string_lossy().to_string(), size, ..Default::default() });
-    let file = if is_folder { String::new() } else { k.path.file_name().unwrap_or_default().to_string_lossy().to_string() };
-    let slug = util::slug(a.title());
-    let id = if plan.manifest.games.iter().any(|g| g.id == slug) { format!("{slug}-{i}") } else { slug };
-    plan.manifest.games.push(Item { kind: "console".into(), title: a.title().to_string(), id, dir: format!("games/{i}/"), folder: Some(i),
-                                    console: Some(c.source().key().into()), file, size, ..Default::default() });
+    item.file = match &linux {
+        Some(d) => std::fs::canonicalize(k.path.parent().unwrap_or(d)).ok().map(|p| p.join(k.path.file_name().unwrap_or_default()))
+            .and_then(|p| relative(&p, d)).unwrap_or_default(),
+        None if is_folder => String::new(),
+        None => k.path.file_name().unwrap_or_default().to_string_lossy().to_string(),
+    };
+    item.folder = Some(i);
+    item.size += size;
+    plan.manifest.games.push(item);
+    Ok(())
+}
+
+/// A whole Windows installation: its disk image, or the folder that is its drive C.
+fn plan_system(plan: &mut Plan, g: &WinGame) -> Result<(), String> {
+    let disk = system_disk(g)?;
+    let i = plan.manifest.folders.len();
+    let (fdir, dir) = (format!("folders/{i}/"), format!("games/{}/", g.id));
+    let file = if disk.is_dir() { String::new() } else { disk.file_name().unwrap_or_default().to_string_lossy().to_string() };
+    let size = if disk.is_dir() { plan.add_dir(&disk, &fdir) } else { plan.add_file(&disk, format!("{fdir}{file}")) };
+    let mut p = portable(g, &disk);
+    p.exe = PathBuf::from(&file);
+    p.workdir = None;
+    p.cd_image.clear();
+    if let Some(os) = &mut p.os {
+        os.disk = PathBuf::from(&file);
+        if let Some(dos) = &mut os.dos {
+            plan.add_file(&dos.disk, format!("{dir}msdos.img"));
+            dos.disk = PathBuf::new();
+        }
+    }
+    plan.entries.push((Entry::Bytes(serde_json::to_vec_pretty(&p).map_err(|e| e.to_string())?), format!("{dir}game.json")));
+    for (file, name) in [(g.icon(), "icon.png"), (g.cover(), "cover.png"), (g.wide(), "wide.png")] {
+        plan.add_file(&file, format!("{dir}{name}"));
+    }
+    plan.manifest.folders.push(Folder { dir: fdir, name: util::slug(&g.title), size, ..Default::default() });
+    plan.manifest.games.push(Item { kind: "system".into(), title: g.title.clone(), id: g.id.clone(), dir, folder: Some(i), size, ..Default::default() });
     Ok(())
 }
 
@@ -711,10 +850,22 @@ fn game_files(k: &crate::consoles::Known) -> Vec<(PathBuf, String)> {
 /// A console's game that somebody sent, put in a folder of its own and into the library.
 #[allow(clippy::too_many_arguments)]
 fn put_console(ctx: &Ctx, src: &mut dyn Source, m: &Manifest, item: &Item, title: &str, base: &Path, launcher: bool, done: &mut u64, total: u64) -> Result<(), String> {
-    let (Some(c), Some(folder)) = (item.console(), item.folder.and_then(|f| m.folders.get(f))) else {
+    let folder = item.folder.and_then(|f| m.folders.get(f));
+    let Some(c) = item.console().filter(|_| folder.is_some() || item.on_disk) else {
         return Err(t!("{title} is for a console this Pogue doesn't know: update Pogue", title));
     };
     ctx.step(t!("Unpacking {title}", title));
+    put_on_disk(ctx, src, c, item, done, total)?;
+    let bad = || t!("a file that can't be put anywhere safe: {file}", file = item.file);
+    let Some(folder) = folder else {
+        let place = safe_relative(&item.file).filter(|p| c.takes_in(&p.join("x"))).ok_or_else(bad)?;
+        if !c.installed() {
+            c.set_up(ctx)?;
+        }
+        let place = c.own_data().join(place);
+        c.add(ctx, std::slice::from_ref(&place), launcher)?;
+        return settle(src, c, item, title, &place, None);
+    };
     let to = free_folder(base.join(util::slug(title)));
     src.unpack(ctx, &folder.dir, &to, Put::All, done, total)?;
     if c == crate::consoles::Console::Linux {
@@ -725,19 +876,53 @@ fn put_console(ctx: &Ctx, src: &mut dyn Source, m: &Manifest, item: &Item, title
     }
     let place = match item.file.as_str() {
         "" => to.clone(),
-        f => to.join(safe_relative(f).ok_or_else(|| t!("a file that can't be put anywhere safe: {file}", file = f))?),
+        f => to.join(safe_relative(f).ok_or_else(bad)?),
     };
     let added = (|| {
         if !c.installed() {
             c.set_up(ctx)?;
         }
-        c.add(ctx, &[place], launcher)
+        c.add(ctx, std::slice::from_ref(&place), launcher)?;
+        settle(src, c, item, title, &place, Some(&to))
     })();
     if added.is_err() {
         // (its files stay: the player has waited for them)
         ctx.line(format!("{} is in {}", title, to.display()));
     }
-    added.map(|_| ())
+    added
+}
+
+/// What came for the console's own hard disk: looked through in a folder of its own first.
+fn put_on_disk(ctx: &Ctx, src: &mut dyn Source, c: crate::consoles::Console, item: &Item, done: &mut u64, total: u64) -> Result<(), String> {
+    let data = c.own_data();
+    std::fs::create_dir_all(&data).map_err(|e| format!("{}: {e}", data.display()))?;
+    let part = data.join(".coming");
+    let _ = std::fs::remove_dir_all(&part);
+    let r = src.unpack(ctx, &format!("{}disk/", item.dir), &part, Put::All, done, total).and_then(|_| {
+        let files: Vec<PathBuf> = files_in(&part).into_iter().map(|(_, r)| PathBuf::from(r)).collect();
+        c.take_in(&part, &files)
+    });
+    let _ = std::fs::remove_dir_all(&part);
+    r
+}
+
+/// A console's game that came is as it was over there: its name, if somebody gave it one, and how it is set up. `whole`: the
+/// folder that is all its own.
+fn settle(src: &mut dyn Source, c: crate::consoles::Console, item: &Item, title: &str, place: &Path, whole: Option<&Path>) -> Result<(), String> {
+    let real = std::fs::canonicalize(place).unwrap_or_else(|_| place.to_path_buf());
+    let Some(id) = c.game_at(&real) else { return Ok(()) };
+    c.change(&id, |k| {
+        if (item.renamed || title != item.title) && !title.trim().is_empty() {
+            k.name = title.to_string();
+        }
+        if c == crate::consoles::Console::Linux && k.kind != "appimage" {
+            k.within = whole.map(|d| std::fs::canonicalize(d).unwrap_or_else(|_| d.to_path_buf()));
+        }
+    })?;
+    if let Some(o) = src.entry(&format!("{}options.json", item.dir)).and_then(|o| serde_json::from_slice::<crate::consoles::Options>(&o).ok()) {
+        o.save(c, &id)?;
+    }
+    Ok(())
 }
 
 /// A file's time as a zip keeps it (local time, to two seconds; none before 1980).
@@ -1221,6 +1406,9 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
                     }
                     util::write_atomic(&app.settings_file, &env).map_err(|e| format!("{}: {e}", app.settings_file.display()))?;
                 }
+                if let Some(list) = src.entry(&format!("{}addons.json", item.dir)).and_then(|l| serde_json::from_slice::<crate::dlc::Catalogue>(&l).ok()) {
+                    crate::dlc::came_along(&name, &list);
+                }
                 if let Some(rec) = src.entry(&format!("{}known.json", item.dir)) {
                     if let Some(p) = crate::knownapps::record_file(&name) {
                         let _ = std::fs::create_dir_all(p.parent().unwrap_or(Path::new("/")));
@@ -1243,7 +1431,7 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
         // a Windows, Windows 3.x or DOS game
         let json = src.entry(&format!("{}game.json", item.dir)).ok_or_else(|| t!("{title}'s settings aren't in the bundle", title))?;
         let mut g: WinGame = serde_json::from_slice(&json).map_err(|e| t!("{title}'s settings can't be read: {e}", title, e))?;
-        let retro = matches!(g.kind, Some(GameKind::Dos | GameKind::Win3x));
+        let retro = matches!(g.kind, Some(GameKind::Dos | GameKind::Win3x | GameKind::Os(_)));
         let fi = item.folder.ok_or_else(|| t!("{title} has no folder in the bundle", title))?;
         let folder = m.folders.get(fi).ok_or_else(|| t!("{title}'s folder isn't in the bundle", title))?;
         // Settings' "Each app gets its own prefix": one for the games of a folder, which stay together
@@ -1288,7 +1476,18 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
             Ok(place) if folder.prefix => root.join("drive_c").join(for_this_user(place)),
             _ => root.join(p),
         };
-        g.exe = here(g.exe);
+        // (a whole Windows of version 3 or older is its folder)
+        g.exe = if g.os.is_some() && g.exe.as_os_str().is_empty() { root.clone() } else { here(g.exe) };
+        if let Some(os) = &mut g.os {
+            os.disk = g.exe.clone();
+            os.install = None;
+            if let Some(dos) = &mut os.dos {
+                dos.disk = crate::dosboot::dos_copy(&g.id);
+                let floppy = src.entry(&format!("{}msdos.img", item.dir)).unwrap_or_default();
+                std::fs::create_dir_all(dos.disk.parent().unwrap_or(&root)).and_then(|_| util::write_atomic(&dos.disk, &floppy))
+                    .map_err(|e| format!("{}: {e}", dos.disk.display()))?;
+            }
+        }
         g.workdir = g.workdir.take().map(here);
         g.cd_image = g.cd_image.split(';').map(str::trim).filter(|s| !s.is_empty())
             .map(|c| root.join(c).to_string_lossy().to_string()).collect::<Vec<_>>().join(";");
@@ -1300,7 +1499,7 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
             g.runner = Runner::WinePogue;
         }
         g.exe_hash = None;
-        if !g.exe.is_file() || !g.exe.starts_with(&root) {
+        if !(g.exe.is_file() || g.os.is_some() && g.exe.is_dir()) || !g.exe.starts_with(&root) {
             return Err(t!("{title}'s program isn't in the bundle ({file})", title, file = g.exe.display()));
         }
         put_win_saves(ctx, src, item, &prefix, target.saves, &mut done, total)?;
@@ -1313,7 +1512,7 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
                 pictures |= name == "icon.png";
             }
         }
-        if !pictures {
+        if !pictures && g.os.is_none() {
             let _ = wingames::save_icon(rt, &g.exe, &g.icon());
         }
         g.save()?;

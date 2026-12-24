@@ -890,6 +890,10 @@ impl Gui {
         ui.add_space(8.0);
         ui.label(RichText::new(t!("Updates")).bold());
         ui.label(t!("In arcade mode this computer never looks for updates by itself. The control app downloads them once for every computer and installs them when nobody plays. You can still look for them here yourself, under Updates in Settings."));
+        ui.label(t!("What games run on comes from there too, so that it is downloaded only once: Microsoft's runtimes, fonts, pictures and a console's own software."));
+        if super::check(ui, &mut c.own_downloads, t!("Download a missing file here when the control app doesn't answer")).changed() {
+            self.arcade_ui.said = c.save().err().map(Err);
+        }
 
         ui.add_space(8.0);
         ui.label(RichText::new(t!("The owner's code")).bold());

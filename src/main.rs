@@ -395,6 +395,30 @@ fn main() {
                 jobs.queue("test", move |ctx| console.set_up(ctx)); // not translated: a job run in the terminal (CLI), its title never shown
                 std::process::exit(job_in_terminal(jobs));
             }
+            "--test-uwptool" => {
+                // for testing: wine-pogue's helper as Pogue starts it
+                let rt = runtime::Runtime::current(&settings::Settings::load());
+                std::process::exit(rt.python().args(args).status().ok().and_then(|s| s.code()).unwrap_or(1));
+            }
+            "--test-get" => {
+                // for testing: a file from the owner's desk, by its checksum
+                let to = std::env::temp_dir().join(format!("pogue-got-{}", std::process::id()));
+                let got = arcade::files::get(&args.next().unwrap_or_default(), &to, &|| false, &mut |_| {});
+                let _ = std::fs::remove_file(to);
+                eprintln!("{got:?}");
+                std::process::exit(got.is_err() as i32);
+            }
+            "--test-unbundle" => {
+                // for testing: set up every game of a bundle here
+                let path = PathBuf::from(args.next().unwrap_or_default());
+                let rt = runtime::Runtime::current(&settings::Settings::load());
+                let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+                jobs.queue("Adding the games", move |ctx| { // not translated: a test's
+                    let games = bundle::read(&path)?.games.iter().map(|g| (g.id.clone(), g.title.clone())).collect();
+                    bundle::import(ctx, &rt, bundle::Import { path, games, launcher: false, set_up: Vec::new() })
+                });
+                std::process::exit(job_in_terminal(jobs));
+            }
             "--test-arcade" => {
                 // for testing: arcade mode without a window (its code), taking orders from standard input
                 std::process::exit(arcade::in_terminal(args.next().as_deref()));

@@ -982,6 +982,41 @@ fn a_whole_game_goes_to_a_station() {
     let list: serde_json::Value = serde_json::from_slice(&list.stdout).unwrap();
     let whole = |id: &str| list.as_array().unwrap().iter().find(|g| g["id"] == id).map(|g| g["whole"].clone()).unwrap();
     assert_eq!((whole("win:kites"), whole("win:boats"), whole("nds:id-1")), (true.into(), false.into(), serde_json::Value::Null), "{list}");
+    // a whole Windows of version 3, whose drive C is a folder, and one on a disk image
+    let systems = desk.0.join("systems");
+    std::fs::create_dir_all(systems.join("three/WINDOWS")).unwrap();
+    std::fs::write(systems.join("three/WINDOWS/WIN.COM"), "Windows 3.1").unwrap();
+    std::fs::write(systems.join("C.img"), "a disk").unwrap();
+    std::fs::write(systems.join("dos.img"), "a floppy").unwrap();
+    for (id, disk, version, more) in [("three", "three", "Win31", serde_json::json!({ "disk": systems.join("dos.img"), "version": "3.30" })), ("nine", "C.img", "Win98", serde_json::Value::Null)] {
+        let mut os = serde_json::json!({ "version": version, "disk": systems.join(disk), "memory": 64 });
+        if !more.is_null() { os["dos"] = more; }
+        let game = serde_json::json!({ "id": id, "title": id, "exe": systems.join(disk), "prefix": desk.data("prefixes/retro"), "kind": { "Os": version }, "os": os });
+        std::fs::write(desk.data(&format!("windows/{id}.json")), game.to_string()).unwrap();
+    }
+    let file = desk.0.join("systems.pogue");
+    let o = as_user(&desk, "kirihau", &["--bundle", file.to_str().unwrap(), "win:nine"]).stdout(Stdio::piped()).stderr(Stdio::piped()).output().unwrap();
+    assert!(!o.status.success() && format!("{o:?}").contains("only Pogue Manager can take it"), "{o:?}");
+    let o = as_user(&desk, "kirihau", &["--bundle", "--for-stations", file.to_str().unwrap(), "win:three", "win:nine"]).stdout(Stdio::piped()).stderr(Stdio::piped()).output().unwrap();
+    assert!(o.status.success(), "{o:?}");
+    {
+        let other = Home::new("whole-systems");
+        std::fs::create_dir_all(other.data("runners")).unwrap();
+        std::os::unix::fs::symlink(&runner, other.data("runners/wine-pogue")).unwrap();
+        let mut s = other.station_of(as_user(&other, "tama", &["--test-arcade", "2468"]));
+        assert_eq!(s.order(&format!("install {}", file.display())), r#"Games(["win:nine", "win:three"])"#);
+        let read = |id: &str| -> serde_json::Value { serde_json::from_slice(&std::fs::read(other.data(&format!("windows/{id}.json"))).unwrap()).unwrap() };
+        let (three, nine) = (read("three"), read("nine"));
+        let disk = |g: &serde_json::Value| PathBuf::from(g["os"]["disk"].as_str().unwrap());
+        assert_eq!(std::fs::read_to_string(disk(&three).join("WINDOWS/WIN.COM")).unwrap(), "Windows 3.1");
+        assert_eq!(std::fs::read_to_string(disk(&nine)).unwrap(), "a disk");
+        assert_eq!(std::fs::read_to_string(three["os"]["dos"]["disk"].as_str().unwrap()).unwrap(), "a floppy");
+        assert_eq!((&nine["os"]["memory"], &nine["exe"], disk(&three).starts_with(&other.0)), (&64.into(), &nine["os"]["disk"], true));
+        for id in ["win:three", "win:nine"] {
+            assert_eq!(s.order(&format!("remove {id}")), "Ok(())");
+        }
+        assert!(!disk(&three).exists() && !disk(&nine).exists());
+    }
     let bundle = desk.0.join("kites.pogue");
     let o = as_user(&desk, "kirihau", &["--bundle", "--for-stations", bundle.to_str().unwrap(), "win:kites"]).stdout(Stdio::piped()).stderr(Stdio::piped()).output().unwrap();
     assert!(o.status.success() && String::from_utf8_lossy(&o.stdout).contains("progress 1.00"), "{o:?}");
@@ -1113,8 +1148,8 @@ fn the_owner_forgot_the_code() {
 
 // ------------------------------------------------------------------------------------------------ updates from the desk
 
-use pogue_arcade_protocol::message::{Bundle, Change, Item, Secret, Step, Value, Why};
-use pogue_arcade_protocol::owner::{Console, Load, Package, View};
+use pogue_arcade_protocol::message::{Bundle, Change, FileKind, Item, Secret, SharedFile, Step, Value, Why};
+use pogue_arcade_protocol::owner::{Console, Load, Package, Stock, View};
 
 fn program(file: &Path, text: &str) {
     use std::os::unix::fs::PermissionsExt;
@@ -1324,4 +1359,138 @@ fn a_game_whose_pogue_died_stands_still_too() {
     wait("it stands", || stands(&h, &data));
     s.order("end");
     wait("the end", || h.session().is_none());
+}
+
+/// wine-pogue's helper, as far as its downloads go: one framework, one runtime, and what the list names.
+const DOWNLOADER: &str = r#"
+import hashlib, os, shutil, sys, urllib.request
+FRAMEWORK_DOWNLOADS = {}
+CLR_DOWNLOADS = {}
+def parse_downloads(text):
+    return [dict(zip(("name", "version", "sha256", "min_pogue"), l.split()[:4]), sources=[(u, None) for u in l.split()[4:]]) for l in text.splitlines()]
+def load_downloads():
+    try:
+        with open(os.path.expanduser("~/.cache/wine-pogue/downloads.txt")) as f:
+            return parse_downloads(f.read())
+    except OSError:
+        return []
+def framework_names():
+    return {e["name"].split("/")[1] for e in load_downloads() if e["name"].startswith("framework/")}
+def offers(name):
+    return [(e["version"], e["sha256"], e["sources"]) for e in load_downloads() if e["name"] == name][-1:]
+def framework_offers(name, arch): return offers("framework/%s/%s" % (name, arch))
+def clr_offers(key): return offers("clr/" + key)
+def runtime_offers(name): return offers(name)
+def runtime_table(): return {"vcredist/2010/x86": 1}
+def version_key(v): return [int(n) for n in v.split(".")]
+def stored_version(store, name, arch):
+    f = os.path.join(store, name + "_" + arch)
+    return open(f).read().split()[0] if os.path.exists(f) else None
+def runtime_path(name, version, store, url=""): return os.path.join(store, name.split("/")[0], name.replace("/", "-") + "-" + version + ".exe")
+def fetch_source(url, member, out):
+    open(os.path.expanduser("~/online"), "a").write(url + "\n")
+    raise OSError("there is no internet")
+def fetch(name, to, all):
+    for version, sha256, sources in all:
+        for url, member in sources:
+            fetch_source(url, member, to + ".part")
+            assert hashlib.sha256(open(to + ".part", "rb").read()).hexdigest() == sha256
+            os.replace(to + ".part", to)
+            return version
+    raise OSError("nothing")
+def download_framework(name, store, arch="x64"):
+    os.makedirs(store, exist_ok=True)
+    to = os.path.join(store, name + "_" + arch)
+    v = fetch(name, to, framework_offers(name, arch))
+    open(to, "w").write(v)
+def fetch_runtime(name, store):
+    v = runtime_offers(name)[0][0]
+    to = runtime_path(name, v, store)
+    os.makedirs(os.path.dirname(to), exist_ok=True)
+    if not os.path.exists(to): fetch(name, to, runtime_offers(name))
+if __name__ == "__main__":
+    fetch_runtime(sys.argv[1], os.path.expanduser("~/.local/share/wine-pogue/frameworks"))
+"#;
+
+impl Bench {
+    /// A made-up file at the desk.
+    fn stock(&self, name: &str, text: &[u8]) -> Stock {
+        let path = self.h.0.join("srv").join(format!("stock-{}", name.replace('/', "-")));
+        std::fs::write(&path, text).unwrap();
+        let (sha256, size) = pogue_arcade_protocol::update::sha256(&path).unwrap();
+        Stock { file: SharedFile { sha256, size, name: name.into(), version: String::new(), kind: FileKind::Published }, path }
+    }
+
+    fn give(&self, id: &str, files: &[&Stock]) {
+        assert!(self.desk.send_files(&self.view().key, id, std::sync::Arc::new(files.iter().map(|s| (*s).clone()).collect())));
+    }
+
+    fn given(&self) -> Option<pogue_arcade_protocol::message::FilesStatus> {
+        self.view().status?.files
+    }
+}
+
+#[test]
+fn what_games_run_on_comes_from_the_desk() {
+    let mut b = Bench::new("files");
+    let store = b.h.0.join(".local/share/wine-pogue/frameworks");
+    let runner = b.h.data("runners/wine-pogue");
+    program(&runner.join("bin/wine"), "#!/bin/sh\n");
+    program(&runner.join("share/wine/uwp/uwptool.py"), DOWNLOADER);
+    std::fs::write(runner.join("INSTALLED_TAG"), "12.0-pogue21").unwrap();
+    program(&b.h.data("ps3/runtime/ps3-pogue"), "#!/bin/sh\n[ \"$1\" = firmware ] && { cp \"$2\" \"$HOME/firmware\"; echo '{}'; exit; }\necho '[]'\n");
+    let runtime = b.stock("vcredist/2010/x86", b"a runtime");
+    let framework = b.stock("framework/Some.Thing/x64", b"a framework");
+    let win16 = b.stock("vb9run.exe", b"for old games");
+    let late = b.stock("late.dll", b"only when it is asked for");
+    let firmware = b.stock("ps3/firmware", b"made up for this test");
+    let stranger = b.stock("other.dll", b"nobody listed it");
+    let line = |s: &Stock, v: &str| format!("{} {v} {} 0 https://localhost/{}\n", s.file.name, s.file.sha256, s.file.name);
+    let list = b.stock("list/downloads.txt", (line(&runtime, "10.0") + &line(&framework, "1.2") + &line(&win16, "1") + &line(&late, "1")).as_bytes());
+    let ps3 = b.stock("list/downloads_ps3.txt", format!("runtime v1 {} 0 https://localhost/a\nfirmware 4.93 {} 0 https://localhost/b\n", "a".repeat(64), firmware.file.sha256).as_bytes());
+    // one by the right name with something else in it
+    let mut wrong = b.stock("vb9run.exe", b"for old games");
+    wrong.file.sha256 = stranger.file.sha256.clone();
+    wrong.path = stranger.path.clone();
+
+    b.give("one", &[&list, &ps3, &runtime, &framework, &win16, &firmware, &stranger]);
+    wait("all of it", || b.given().is_some_and(|f| f.plan == "one" && f.step == Step::Done));
+    let read = |p: PathBuf| std::fs::read(p).unwrap_or_default();
+    assert_eq!(read(store.join("vcredist/vcredist-2010-x86-10.0.exe")), b"a runtime");
+    assert_eq!(read(store.join("Some.Thing_x64")), b"1.2");
+    assert_eq!(read(b.h.0.join(".cache/wine/win16/vb9run.exe")), b"for old games");
+    assert_eq!(read(b.h.0.join("firmware")), b"made up for this test");
+    assert!(std::fs::read_to_string(b.h.data("ps3/installed.json")).unwrap().contains("4.93"));
+    // (the console's file isn't kept twice)
+    assert!(!b.h.0.join(".cache/pogue/ps3").join(&firmware.file.sha256).exists());
+    assert_eq!(std::fs::read_dir(b.h.data("arcade/files")).unwrap().count(), 0);
+    let everywhere = |what: &[u8]| all_in(&b.h.0, &[b.h.0.join("srv"), b.h.0.join("desk")]).values().any(|f| f.0 == what);
+    assert!(!everywhere(b"nobody listed it"));
+
+    // the same again: nothing comes
+    b.give("two", &[&list, &ps3, &runtime, &framework, &win16, &firmware]);
+    wait("nothing to do", || b.given().is_some_and(|f| f.plan == "two" && f.step == Step::Done));
+    b.give("three", &[&list, &wrong]);
+    wait("it is no use", || b.given().is_some_and(|f| f.plan == "three" && f.step == Step::Done));
+    assert!(!everywhere(b"nobody listed it"));
+
+    // a game needs one that wasn't sent: the desk is asked, but only for what is in the lists here
+    assert!(b.s.order(&format!("get {}", stranger.file.sha256)).contains("no such file"));
+    assert!(b.given().unwrap().wanted.is_empty());
+    let mut game = b.h.pogue(&["--test-uwptool", "vcredist/2010/x86"]).stderr(Stdio::piped()).spawn().unwrap();
+    assert!(game.wait().unwrap().success());
+    std::fs::remove_file(store.join("vcredist/vcredist-2010-x86-10.0.exe")).unwrap();
+    let mut game = b.h.pogue(&["--test-uwptool", "vcredist/2010/x86"]).stderr(Stdio::piped()).spawn().unwrap();
+    wait("the desk hears of it", || b.given().is_some_and(|f| f.needs.iter().any(|n| n.sha256 == runtime.file.sha256) || f.wanted.contains(&runtime.file.sha256)));
+    b.give("four", &[&list, &runtime]);
+    assert!(game.wait().unwrap().success());
+    assert_eq!(read(store.join("vcredist/vcredist-2010-x86-10.0.exe")), b"a runtime");
+    // and one that the desk hasn't got
+    let mut other = b.h.pogue(&["--test-get", &late.file.sha256]).stderr(Stdio::piped()).spawn().unwrap();
+    wait("the desk hears of it", || b.given().is_some_and(|f| f.wanted.contains(&late.file.sha256)));
+    assert!(b.desk.no_files(&b.view().key, &[(late.file.sha256.clone(), Why::Gone)]));
+    assert!(!other.wait().unwrap().success());
+    // nobody went online for any of it
+    assert!(!b.h.0.join("online").exists());
+    wait("nothing is left", || std::fs::read_dir(b.h.data("arcade/wanted")).unwrap().flatten().all(|f| f.path().extension().is_some()));
 }

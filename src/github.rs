@@ -40,6 +40,7 @@ pub fn agent() -> ureq::Agent {
 
 /// The newest release, a pre-release too when Settings asks for them.
 pub fn newest_release(repo: &str) -> Result<Release, String> {
+    crate::arcade::files::online()?;
     if !crate::settings::Settings::load().prereleases {
         return latest_release(repo);
     }
@@ -56,6 +57,7 @@ pub fn newest_release(repo: &str) -> Result<Release, String> {
 }
 
 pub fn latest_release(repo: &str) -> Result<Release, String> {
+    crate::arcade::files::online()?;
     let url = format!("https://api.github.com/repos/{repo}/releases/latest");
     agent()
         .get(&url)
@@ -67,11 +69,13 @@ pub fn latest_release(repo: &str) -> Result<Release, String> {
 }
 
 pub fn fetch_text(url: &str) -> Result<String, String> {
+    crate::arcade::files::online()?;
     agent().get(url).call().map_err(|e| format!("{url}: {e}"))?.into_string().map_err(|e| e.to_string()) // not translated: only the URL and the error
 }
 
 /// The same; None when there is no such file.
 pub fn fetch_text_if_there(url: &str) -> Result<Option<String>, String> {
+    crate::arcade::files::online()?;
     match agent().get(url).call() {
         Ok(r) => r.into_string().map(Some).map_err(|e| e.to_string()),
         Err(ureq::Error::Status(404, _)) => Ok(None),
@@ -81,6 +85,7 @@ pub fn fetch_text_if_there(url: &str) -> Result<Option<String>, String> {
 
 /// The same, of at most `most` bytes.
 pub fn fetch_text_up_to(url: &str, most: u64) -> Result<String, String> {
+    crate::arcade::files::online()?;
     let r = agent().get(url).call().map_err(|e| format!("{url}: {e}"))?; // not translated: only the URL and the error
     let mut text = String::new();
     r.into_reader().take(most).read_to_string(&mut text).map_err(|e| format!("{url}: {e}"))?; // not translated: only the URL and the error
@@ -89,6 +94,7 @@ pub fn fetch_text_up_to(url: &str, most: u64) -> Result<String, String> {
 
 /// Download to `dest` (through a .part file), calling `progress` with the fraction done when the size is known.
 pub fn download(url: &str, dest: &Path, mut progress: impl FnMut(Option<f32>, u64)) -> Result<(), String> {
+    crate::arcade::files::online()?;
     let resp = agent().get(url).call().map_err(|e| t!("download failed: {url}: {e}", url, e))?;
     let total: Option<u64> = resp.header("Content-Length").and_then(|v| v.parse().ok());
     if let Some(parent) = dest.parent() {

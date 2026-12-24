@@ -10,6 +10,11 @@ use std::path::{Path, PathBuf};
 
 pub struct XeniaPogue;
 
+/// Where what no player owns is, and in a game's folder there its extra content and its updates.
+const EVERYBODYS: &str = "content/0000000000000000";
+const EXTRA: &str = "00000002";
+const UPDATE: &str = "000B0000";
+
 impl Runner for XeniaPogue {
     fn program(&self) -> &'static str {
         "xenia-pogue"
@@ -98,6 +103,34 @@ impl Runner for XeniaPogue {
     /// The saves only: what was downloaded for the game is beside them.
     fn kept(&self, _: Console, data: &Path, k: &Known) -> Vec<String> {
         crate::consoles::within(data, self.saves(data, k).into_iter().map(|d| d.join("00000001")).filter(|d| d.is_dir()).collect())
+    }
+
+    /// Its updates and extra content. They are everybody's, in the folder of no player.
+    fn goes_along(&self, data: &Path, k: &Known) -> Vec<PathBuf> {
+        fn look(dir: &Path, data: &Path, all: &mut Vec<PathBuf>) {
+            for f in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+                match f.file_type() {
+                    Ok(t) if t.is_dir() => look(&f.path(), data, all),
+                    Ok(t) if t.is_file() => all.extend(f.path().strip_prefix(data).map(Path::to_path_buf)),
+                    _ => {}
+                }
+            }
+        }
+        let mut all = Vec::new();
+        for f in std::fs::read_dir(data.join(EVERYBODYS)).into_iter().flatten().flatten().filter(|f| f.file_name().eq_ignore_ascii_case(&k.title_id)) {
+            look(&f.path(), data, &mut all);
+        }
+        all.retain(|f| self.takes_in(f));
+        all
+    }
+    fn takes_in(&self, place: &Path) -> bool {
+        let Ok(rest) = place.strip_prefix(EVERYBODYS) else { return false };
+        let parts: Vec<_> = rest.iter().filter_map(|p| p.to_str()).collect();
+        let (title, kind) = match parts.as_slice() {
+            [title, "Headers", kind, _] | [title, kind, _, ..] => (title, kind),
+            _ => return false,
+        };
+        title.len() == 8 && title.chars().all(|c| c.is_ascii_hexdigit()) && [EXTRA, UPDATE].iter().any(|k| k.eq_ignore_ascii_case(kind))
     }
 
     /// A folder for each player, with one for each game in it.

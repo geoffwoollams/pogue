@@ -176,10 +176,11 @@ for f in "$WINE_POGUE_SRC"/dist/*.tar.xz; do
     s="$(sha "$f")"
     grep -q " $s " "$WORK/downloads.txt" && take "$s" "$f"
 done
-python3 -I - "$WINE_POGUE_SRC/scripts" "$WORK/downloads.txt" "$CACHE/sha256" "$RUNNER_ELECTRON" <<'EOF' || die "some of wine-pogue's downloads couldn't be had"
+python3 -I - "$WINE_POGUE_SRC/scripts" "$WORK/downloads.txt" "$CACHE/sha256" "$RUNNER_ELECTRON" "$REPO/src/arcade" <<'EOF' || die "some of wine-pogue's downloads couldn't be had"
 import hashlib, os, sys
-sys.path.insert(0, sys.argv[1])
-import uwptool
+sys.path[:0] = [sys.argv[1], sys.argv[5]]
+os.environ["WINE_NO_RUNTIME_DOWNLOADS"] = "1"   # no list but the one given
+import desk_tool, uwptool
 want = {}   # sha256 -> (name, [(url, member)])
 published = uwptool.parse_downloads(open(sys.argv[2]).read())
 for e in published:
@@ -188,12 +189,12 @@ for e in published:
     if e["name"] == "dosbox-x/arm64":
         continue   # the installer is for x86-64 computers
     want.setdefault(e["sha256"], (e["name"], []))[1].extend(e["sources"])
-for name, archs in uwptool.FRAMEWORK_DOWNLOADS.items():
-    for arch, (version, url, member, sha256) in archs.items():
-        want.setdefault(sha256, ("framework/%s/%s" % (name, arch), []))[1].append((url, member))
-for table, kind in ((uwptool.CLR_DOWNLOADS, "clr"), (uwptool.CODEC_DOWNLOADS, "codec")):
-    for key, (version, url, sha256) in table.items():
-        want.setdefault(sha256, ("%s/%s" % (kind, key), []))[1].append((url, None))
+# the same table that a computer in arcade mode goes by (src/arcade/desk_tool.py)
+uwptool._downloads = published
+for name, version, sha256, sources in desk_tool.table(uwptool):
+    if name.endswith("/arm64"):
+        continue
+    want.setdefault(sha256, (name, []))[1].extend(sources)
 electron = [(e["version"], e["sha256"], e["sources"]) for e in published if e["name"] == "electron/x64"]
 if not electron:
     version, url, sha256 = uwptool.ELECTRON_DOWNLOADS["x64"]
@@ -329,6 +330,13 @@ say "What PlayStation 2 games run on (ps2-pogue, the game patches)"
 runner_downloads ps2 downloads_ps2.txt "$PS2_POGUE_SRC" geoffwoollams/ps2-pogue optional
 say "What PlayStation 3 games run on (ps3-pogue, the console's own software, RPCS3's settings and patches)"
 runner_downloads ps3 downloads_ps3.txt "$PS3_POGUE_SRC" geoffwoollams/ps3-pogue optional
+say "What the other consoles' games, adventures, Flash and Linux games run on"
+for r in "gamecube downloads_gamecube.txt dolphin" "psp downloads_psp.txt ppsspp" "dreamcast downloads_dreamcast.txt flycast" "nds downloads_nds.txt melonds" \
+        "cartridge downloads_retro.txt retro" "adventure downloads_scummvm.txt scummvm" "flash downloads_ruffle.txt ruffle" "linux downloads_linux.txt linux"; do
+    read -r key list name <<< "$r"
+    echo "  $name-pogue"
+    runner_downloads "$key" "$list" "$HOME/src/$name-pogue" "geoffwoollams/$name-pogue" optional
+done
 # (src/ps3.rs reads them under these names when it can't fetch newer ones; they change too often for a checksum, and games
 # run without them)
 # (not what the list has an entry for: src/ps3.rs)
@@ -460,7 +468,9 @@ done
 # once its files are there. What an earlier installer left there goes, and files Pogue has set up already are not put
 # there again.
 for list in android/downloads_waydroid.txt xbox360/downloads_xenia.txt xbox/downloads_xbox.txt \
-        psx/downloads_psx.txt ps2/downloads_ps2.txt ps3/downloads_ps3.txt; do
+        psx/downloads_psx.txt ps2/downloads_ps2.txt ps3/downloads_ps3.txt gamecube/downloads_gamecube.txt psp/downloads_psp.txt \
+        dreamcast/downloads_dreamcast.txt nds/downloads_nds.txt cartridge/downloads_retro.txt adventure/downloads_scummvm.txt \
+        flash/downloads_ruffle.txt linux/downloads_linux.txt; do
     [ -f "$T/$list" ] || continue
     k="${list%%/*}" A="$CACHE/pogue/${list%%/*}"
     mkdir -p "$A"
@@ -556,7 +566,7 @@ def local(offers_of):
         return [(v, s, [("file://" + urllib.request.pathname2url(os.path.join(files, s)), None)])
                 for v, s, _ in offers_of(*a) if os.path.isfile(os.path.join(files, s))]
     return offers
-for name in ("framework_offers", "clr_offers", "codec_offers", "electron_offers"):
+for name in ("framework_offers", "clr_offers", "runtime_offers", "codec_offers", "electron_offers"):
     if hasattr(uwptool, name):   # (no Electron in 12.0-rc3-pogue19 and older)
         setattr(uwptool, name, local(getattr(uwptool, name)))
 os.makedirs(store, exist_ok=True)

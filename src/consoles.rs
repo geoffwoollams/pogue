@@ -222,6 +222,20 @@ pub trait Runner: Sync {
     fn leftovers(&self, _data: &Path, _k: &Known) -> Vec<PathBuf> {
         Vec::new()
     }
+    /// Of what is on the console's hard disk, the files that go along when the game goes to another computer, as paths in
+    /// the data folder: its updates and extra content, and the game itself if it is there. Only what is known to have been
+    /// installed, never what a game or a player wrote there.
+    fn goes_along(&self, _data: &Path, _k: &Known) -> Vec<PathBuf> {
+        Vec::new()
+    }
+    /// Whether a file from another computer may be put at this place in the data folder.
+    fn takes_in(&self, _place: &Path) -> bool {
+        false
+    }
+    /// Put what came with a game (`files`, in the folder `from`) into the data folder. What is there already stays.
+    fn take_in(&self, _: Console, from: &Path, files: &[PathBuf], data: &Path) -> Result<(), String> {
+        files.iter().filter(|f| data.join(f).symlink_metadata().is_err()).try_for_each(|f| move_in(&from.join(f), &data.join(f)))
+    }
     /// A place given to `add` that isn't a game but something the console needs: what to say once it was taken.
     fn take(&self, _: &Ctx, _: Console, _place: &Path) -> Option<Result<String, String>> {
         None
@@ -371,7 +385,7 @@ impl Console {
         paths::gui_cache().join(self.source().key())
     }
     /// What the list is called where the offline installer leaves it.
-    fn list_file(self) -> &'static str {
+    pub fn list_file(self) -> &'static str {
         self.runner().list_url().rsplit('/').next().unwrap_or_default()
     }
 
@@ -421,6 +435,8 @@ impl Console {
                 Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
                 r => Some(r.map_err(|e| format!("{p}: {e}"))?),
             },
+            // (the owner's desk leaves it, in arcade mode)
+            None if crate::arcade::files::from() => std::fs::read_to_string(self.cache().join(self.list_file())).ok(),
             _ => github::fetch_text_if_there(at.as_deref().unwrap_or(self.runner().list_url()))?,
         };
         let list = text.map(|t| self.read_list(&t)).filter(|l| entry(l, RUNTIME).is_ok());
@@ -428,9 +444,19 @@ impl Console {
         Ok(list)
     }
 
+    /// The list the offline installer or an arcade's desk left.
+    pub fn list_here(self) -> Vec<Entry> {
+        std::fs::read_to_string(self.cache().join(self.list_file())).map(|t| self.read_list(&t)).unwrap_or_default()
+    }
+
+    /// Whether this is its list.
+    pub fn reads(self, text: &str) -> bool {
+        entry(&self.read_list(text), RUNTIME).is_ok()
+    }
+
     /// The list the offline installer left, if its files are there (or in place) too.
     fn offline_list(self) -> Option<Vec<Entry>> {
-        let list = self.read_list(&std::fs::read_to_string(self.cache().join(self.list_file())).ok()?);
+        let list = self.list_here();
         let have = Installed::load(self.dir());
         entry(&list, RUNTIME).ok()?;
         list.iter().all(|e| have.has(e) || self.cache().join(&e.sha256).is_file()).then_some(list)
@@ -449,21 +475,6 @@ impl Console {
     /// The names of what an arcade's desk may send for it: all but what comes from the console's own maker.
     pub fn from_desk_parts(self) -> impl Iterator<Item = &'static str> {
         self.runner().parts().iter().filter(|p| p.given.is_none()).map(|p| p.name)
-    }
-
-    /// What came from an arcade's desk is in place, but not yet what only the console's maker gives.
-    pub fn lacks_makers(self) -> bool {
-        let have = Installed::load(self.dir());
-        self.program_here() && !have.ready && self.runner().parts().iter().any(|p| p.given.is_some() && !have.parts.contains_key(p.name))
-    }
-
-    /// Get that, and nothing else.
-    pub fn set_up_makers(self, ctx: &Ctx) -> Result<String, String> {
-        ctx.step(t!("Looking for what to download"));
-        let mut list = self.online_list().map_err(|e| t!("couldn't get the list of downloads: {e}", e))?.unwrap_or_default();
-        list.retain(|e| self.runner().parts().iter().any(|p| p.given.is_some() && p.name == e.name));
-        self.put_in_place(ctx, &list, false)?;
-        Ok(t!("{console} games are ready to be added", console = self.name()))
     }
 
     /// Download and put in place what its games need, or what is newer than what's here.
@@ -677,6 +688,9 @@ pub struct Known {
     pub executable: Option<bool>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub allowed: bool,
+    /// Linux games: the folder that was added, when this was the only game in it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub within: Option<PathBuf>,
     #[serde(skip_serializing)]
     pub names: BTreeMap<String, String>,
     #[serde(skip_serializing)]
@@ -702,6 +716,13 @@ impl Known {
         }
         self.path.file_name().is_some_and(|n| n.eq_ignore_ascii_case("default.xex")).then(|| self.path.parent()).flatten()
     }
+}
+
+/// Move a file to its place, over one that is there.
+pub fn move_in(from: &Path, to: &Path) -> Result<(), String> {
+    let bad = |e: std::io::Error| format!("{}: {e}", to.display());
+    std::fs::create_dir_all(to.parent().unwrap_or(Path::new("/"))).map_err(bad)?;
+    std::fs::rename(from, to).or_else(|_| std::fs::copy(from, to).map(|_| ())).map_err(bad)
 }
 
 /// Paths as they are from this folder.
@@ -863,7 +884,9 @@ impl Console {
                 failed.push(t!("{name}: {message}", name, message = t!("no {console} game was found in it", console = self.name())));
             }
             let mut some = Vec::new();
+            let alone = found.len() == 1 && self == Console::Linux && place.is_dir();
             for mut k in found {
+                k.within = alone.then(|| place.clone());
                 if k.name.trim().is_empty() {
                     k.name = name.clone();
                 }
@@ -1038,6 +1061,10 @@ impl Console {
         let mut all = self.games();
         if let Some(k) = all.get_mut(id) {
             k.allowed = true;
+            // (one that was sent has no program in its folder that may be run, and it may start others)
+            if let Some(d) = &k.within {
+                crate::bundle::let_programs_run(d);
+            }
         }
         write_json(&self.games_file(), &all)
     }
@@ -1070,6 +1097,54 @@ impl Console {
                 }
             }
         }
+    }
+
+    /// The data folder that is the owner's, also while a visitor plays.
+    pub fn own_data(self) -> PathBuf {
+        self.dir().join("data")
+    }
+
+    /// What goes along from the console's hard disk when a game goes to another computer: files, and their places in the
+    /// data folder.
+    pub fn goes_along(self, k: &Known) -> Vec<(PathBuf, String)> {
+        let data = self.own_data();
+        if !self.runner().names_folders(k) {
+            return Vec::new();
+        }
+        let real = data.canonicalize().unwrap_or_default();
+        self.runner().goes_along(&data, k).into_iter().filter(|p| self.takes_in(p)).filter_map(|p| {
+            let f = data.join(&p);
+            // (no link, and in no folder that is one)
+            let its_own = f.canonicalize().is_ok_and(|f| f == real.join(&p) && f.is_file());
+            its_own.then(|| Some((f, p.to_str()?.to_string())))?
+        }).collect()
+    }
+
+    /// Whether a game's file may go to, or come from, another computer at this place in the data folder.
+    pub fn takes_in(self, place: &Path) -> bool {
+        place.components().all(|c| matches!(c, std::path::Component::Normal(_))) && self.runner().takes_in(place)
+    }
+
+    /// Put what came with a game from another computer on the console's hard disk: `files`, in the folder `from`.
+    pub fn take_in(self, from: &Path, files: &[PathBuf]) -> Result<(), String> {
+        if let Some(f) = files.iter().find(|f| !self.takes_in(f)) {
+            return Err(t!("a file that can't be put anywhere safe: {file}", file = f.display()));
+        }
+        self.runner().take_in(self, from, files, &self.own_data())
+    }
+
+    /// The game whose file this is.
+    pub fn game_at(self, path: &Path) -> Option<String> {
+        self.games().into_iter().find(|(_, k)| k.path == path).map(|(id, _)| id)
+    }
+
+    /// Change what is kept about a game.
+    pub fn change(self, id: &str, how: impl FnOnce(&mut Known)) -> Result<(), String> {
+        let _one = lock_games();
+        let mut all = self.games();
+        let Some(k) = all.get_mut(id) else { return Ok(()) };
+        how(k);
+        write_json(&self.games_file(), &all)
     }
 
     /// How much room a game takes on the console's hard disk, besides its saves.
@@ -1225,6 +1300,10 @@ impl Options {
     }
     pub fn load(c: Console, id: &str) -> Options {
         Self::all(c).remove(id).unwrap_or_else(|| Self::to_start_with(c, id))
+    }
+    /// How a game is set up, if somebody changed something.
+    pub fn changed(c: Console, id: &str) -> Option<Options> {
+        Self::all(c).remove(id)
     }
     /// How they are until the player changes one: the list of known games may have something for it.
     fn to_start_with(c: Console, id: &str) -> Options {

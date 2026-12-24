@@ -15,12 +15,12 @@ const FAKE: &str = r#"#!/bin/bash
 # what the runners do, without a console: a file says what it is, `saves` where its saves are, and `launch` runs until it is stopped
 ME=$(basename "$0"); V=${ME^^}; V=${V//-/_}_DATA; D=${!V}; mkdir -p "$D"; echo "$*" >> "$D/calls"
 fail() { echo "$ME: $2" >&2; printf '{"error":{"code":"%s","message":"%s"}}\n' "$1" "$2"; exit 1; }
-f=$2; [ -d "$f" ] && f=$2/game
+f=$2; p=$2; [ -f "$f/run" ] && p=$2/run; [ -d "$f" ] && f=$2/game; [ "$(basename "$f")" = run ] && f=$(dirname "$f")/game
 case "$1" in
   info) case "$ME $*" in (retro*--icons*|scummvm*--icons*|ruffle*--icons*) echo "usage: $ME info PATH" >&2; exit 2;; esac
         [ -f "$f" ] || { echo '[]'; exit; }
         grep -q Broken "$f" && fail damaged "cut short"
-        printf '[{"path":"%s",%s}]\n' "$2" "$(grep -a -o '"name".*' "$f")" ;;
+        printf '[{"path":"%s",%s}]\n' "$p" "$(grep -a -o '"name".*' "$f")" ;;
   saves) printf '{"saves":["saves/%s","../outside","/etc"],"shared":false}\n' "$(grep -a -o '"id":"[^"]*' "$f" | cut -c7-)" ;;
   settings|controllers) echo '[]' ;;
   launch) if grep -q Stuck "$f"; then trap '' TERM; sleep 300 & echo $! > "$D/child"; touch "$D/running"; while :; do sleep 0.05; done; fi
@@ -205,4 +205,39 @@ fn a_game_that_is_damaged() {
     let f = h.0.join("games/x.nds");
     std::fs::write(&f, "Broken").unwrap();
     assert!(fails(&mut h.pogue(&["--test-nds-add", &f.display().to_string()])).contains("its files are damaged or incomplete"));
+}
+
+/// A Linux game goes to another computer with its folder, without what it saved there, and is asked about again there.
+#[test]
+fn a_linux_game_in_a_folder_goes_along() {
+    use std::os::unix::fs::{symlink, PermissionsExt};
+    let (h, to) = (Home::new("folder-from"), Home::new("folder-to"));
+    let place = h.0.join("games/linux game");
+    std::fs::create_dir_all(place.join("game-data")).unwrap();
+    std::fs::create_dir_all(place.join("lib")).unwrap();
+    for (f, what) in [("run", "#!/bin/sh"), ("lib/libx.so.1", "\x7fELF"), ("lib/helper", "\x7fELF"), ("lib/readme", "words")] {
+        std::fs::write(place.join(f), what).unwrap();
+    }
+    std::fs::set_permissions(place.join("lib/helper"), std::fs::Permissions::from_mode(0o755)).unwrap();
+    symlink("libx.so.1", place.join("lib/libx.so")).unwrap();
+    h.game("linux", "linux", r#","kind":"script","executable":false"#);
+    // (Ren'Py's games save there)
+    std::fs::remove_dir(place.join("game-data")).unwrap();
+    let text = read(place.join("game"));
+    let bundle = h.0.join("a.pogue").display().to_string();
+    run(&mut h.pogue(&["--bundle", &bundle, "linux:id-1"]));
+    run(&mut to.pogue(&["--test-linux-setup"]));
+    run(&mut to.pogue(&["--test-unbundle", &bundle]));
+    let there = std::fs::read_dir(to.0.join("Games/Pogue")).unwrap().next().unwrap().unwrap().path();
+    assert_eq!((read(there.join("game")), read(there.join("lib/libx.so"))), (text, "\x7fELF".to_string()));
+    let mode = |f: &str| std::fs::metadata(there.join(f)).unwrap().permissions().mode() & 0o111;
+    assert_eq!((mode("run"), mode("lib/helper")), (0, 0));
+    // it can go on from there, too
+    let again = h.0.join("b.pogue").display().to_string();
+    run(&mut to.pogue(&["--bundle", &again, "linux:id-1"]));
+    // a program whose folder isn't known, or is everybody's, doesn't take along what is beside it
+    std::fs::write(h.0.join("games/letter"), "private").unwrap();
+    run(&mut h.pogue(&["--test-linux-add", &place.join("run").display().to_string()]));
+    let said: serde_json::Value = serde_json::from_str(&run(&mut h.pogue(&["--games-for-stations"]))).unwrap();
+    assert!(said[0]["why"].as_str().unwrap().contains("whole folder"), "{said}");
 }

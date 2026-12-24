@@ -120,6 +120,18 @@ pub fn fetch(ctx: &Ctx, e: &Entry, cache: &Path, testing: bool, progress: &mut d
     std::fs::create_dir_all(cache).map_err(|err| format!("{}: {err}", cache.display()))?;
     let part = cache.join(format!("{}.part", e.sha256));
     let mut why = t!("nowhere to download it from").to_string();
+    if crate::arcade::files::from() && e.sources.iter().all(|s| s.contains("://")) {
+        use crate::arcade::files::{get, may_itself, Not};
+        match get(&e.sha256, &part, &|| ctx.cancelled(), progress) {
+            Ok(()) if github::sha256_file(&part)? == e.sha256 => {
+                std::fs::rename(&part, &dest).map_err(|err| format!("{}: {err}", dest.display()))?;
+                return Ok(dest);
+            }
+            Err(Not::Stopped) => return Err(stopped()),
+            Err(Not::Away) if may_itself() => {}
+            _ => return Err(t!("{name} isn't at the owner's desk", name = e.name)),
+        }
+    }
     for url in &e.sources {
         // a line dropped a few times over a big file: carried on each time
         for attempt in 0..4 {

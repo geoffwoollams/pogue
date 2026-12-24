@@ -285,6 +285,72 @@ fn the_playstation_3() {
     assert!(dir.join("PS3_GAME/PARAM.SFO").is_file());
 }
 
+/// A PARAM.SFO with a version in it.
+fn sfo(version: &str) -> Vec<u8> {
+    let numbers = |n: &[u32]| n.iter().flat_map(|n| n.to_le_bytes()).collect::<Vec<u8>>();
+    [&b"\0PSF"[..], &numbers(&[0x101, 36, 44, 1, 0x0204_0000, 6, 8, 0]), b"APP_VER\0", version.as_bytes(), b"\0"].concat()
+}
+
+/// A game goes to another computer with what was installed for it on the console's hard disk, and with nothing a player or
+/// the game itself wrote there.
+#[test]
+fn what_is_on_the_consoles_disk_goes_along() {
+    let (h, to) = (Home::new("disk-from"), Home::new("disk-to"));
+    for h in [&h, &to] {
+        run(&mut h.pogue(&["--test-ps3-setup"]));
+    }
+    h.file("games/Kites/PS3_GAME/PARAM.SFO", b"\0PSF");
+    h.file("games/Kites/game", b"GAME \"name\":\"Kites\",\"id\":\"BCUS98362\",\"kind\":\"disc\"\n");
+    run(&mut h.pogue(&["--test-ps3-add", &h.0.join("games/Kites").display().to_string()]));
+    let shop = h.file("games/Shop.pkg", &[&b"\x7fPKG\x80\0\0\x01"[..], &[b'\n'; 200], b"GAME \"name\":\"Shop\",\"id\":\"NPUA80001\",\"kind\":\"package\"\n"].concat());
+    run(&mut h.pogue(&["--test-ps3-add", &shop]));
+    const HDD: &str = ".local/share/pogue/ps3/data/rpcs3/dev_hdd0";
+    h.file(&format!("{HDD}/game/BCUS98362/PARAM.SFO"), &sfo("01.05"));
+    h.file(&format!("{HDD}/game/BCUS98362/USRDIR/EBOOT.BIN"), b"the update");
+    h.file(&format!("{HDD}/game/BCUS98362/USRDIR/diary"), b"written by the game");
+    h.file(&format!("{HDD}/game/BCUS98362_DATA/x"), b"written by the game");
+    h.file(&format!("{HDD}/home/00000001/savedata/BCUS98362A/PARAM.SFO"), b"a save");
+    h.file(&format!("{HDD}/home/00000001/localusername"), b"kirihau");
+    let mut noted: serde_json::Value = serde_json::from_str(&read(h.data("ps3/packages.json"))).unwrap();
+    noted["BCUS98362"] = serde_json::json!({ "PARAM.SFO": [1, 1, 1], "USRDIR/EBOOT.BIN": [1, 1, 1], "../../home/00000001/localusername": [1, 1, 1] });
+    std::fs::write(h.data("ps3/packages.json"), noted.to_string()).unwrap();
+    std::fs::write(h.data("ps3/options.json"), r#"{"bcus98362":{"no_advice":true}}"#).unwrap();
+    let bundle = h.0.join("a.pogue").display().to_string();
+    run(&mut h.pogue(&["--bundle", &bundle, "ps3:bcus98362", "ps3:npua80001"]));
+    let mut z = zip::ZipArchive::new(std::fs::File::open(&bundle).unwrap()).unwrap();
+    let names: Vec<String> = (0..z.len()).map(|i| z.by_index(i).unwrap().name().to_string()).collect();
+    assert!(!names.iter().any(|n| ["diary", "home", "_DATA", ".."].iter().any(|w| n.contains(w))), "{names:?}");
+    // there: an older update makes way, and what was written beside it stays
+    to.file(&format!("{HDD}/game/BCUS98362/PARAM.SFO"), &sfo("01.02"));
+    to.file(&format!("{HDD}/game/BCUS98362/USRDIR/mine"), b"mine");
+    std::fs::write(to.data("ps3/packages.json"), r#"{"BCUS98362":{"PARAM.SFO":[1,1,1]}}"#).unwrap();
+    run(&mut to.pogue(&["--test-unbundle", &bundle]));
+    let games = run(&mut to.pogue(&["--list-games"]));
+    assert!(games.contains("ps3:bcus98362") && games.contains("ps3:npua80001\tShop game"), "{games}");
+    let hdd = to.0.join(HDD);
+    assert_eq!((read(hdd.join("game/BCUS98362/USRDIR/EBOOT.BIN")).as_str(), read(hdd.join("game/BCUS98362/USRDIR/mine")).as_str()), ("the update", "mine"));
+    assert!(read(to.data("ps3/packages.json")).contains("USRDIR/EBOOT.BIN") && !read(to.data("ps3/packages.json")).contains("mine"));
+    assert!(!hdd.join("home").exists() && !to.data("ps3/data/.coming").exists());
+    assert!(!to.play("ps3:bcus98362").contains("--recommended"), "it is set up as it was");
+    to.play("ps3:npua80001");
+    // a newer one stays
+    to.file(&format!("{HDD}/game/BCUS98362/PARAM.SFO"), &sfo("01.09"));
+    to.file(&format!("{HDD}/game/BCUS98362/USRDIR/EBOOT.BIN"), b"a newer one");
+    run(&mut to.pogue(&["--test-unbundle", &bundle]));
+    assert_eq!(read(hdd.join("game/BCUS98362/USRDIR/EBOOT.BIN")), "a newer one");
+    // a bundle made by somebody else with a save in it is refused
+    let mut z = zip::ZipWriter::new_append(std::fs::File::options().read(true).write(true).open(&bundle).unwrap()).unwrap();
+    z.start_file("games/0/disk/rpcs3/dev_hdd0/home/00000001/savedata/X/x", zip::write::SimpleFileOptions::default()).unwrap();
+    z.finish().unwrap();
+    assert!(fails(&mut to.pogue(&["--test-unbundle", &bundle])).contains("can't be put anywhere safe"));
+    assert!(!hdd.join("home").exists() && !to.data("ps3/data/.coming").exists());
+    // a bought game's licence stays where it is, and the game says so
+    h.file(&format!("{HDD}/home/00000001/exdata/UP0001-NPUA80001_00-0000000000000000.rap"), b"0123456789abcdef");
+    let all: serde_json::Value = serde_json::from_str(&run(&mut h.pogue(&["--games-for-stations"]))).unwrap();
+    let why = |id: &str| all.as_array().unwrap().iter().find(|g| g["id"] == id).unwrap()["why"].clone();
+    assert!(why("ps3:npua80001").as_str().unwrap().contains("licence") && why("ps3:bcus98362").is_null(), "{all}");
+}
+
 #[test]
 fn without_the_makers_servers() {
     let h = Home::new("servers");

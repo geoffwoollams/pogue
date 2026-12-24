@@ -35,7 +35,7 @@ fn cjk_index(code: &str) -> u32 {
 }
 
 /// The downloaded copy.
-fn cjk_download() -> std::path::PathBuf {
+pub fn cjk_download() -> std::path::PathBuf {
     crate::paths::gui_data().join("fonts").join(CJK_FILE)
 }
 
@@ -133,8 +133,15 @@ pub fn language_changed(ctx: &egui::Context) {
             let ctx = ctx.clone();
             std::thread::spawn(move || {
                 let dest = cjk_download();
-                for url in CJK_URLS {
-                    let part = dest.with_extension("download");
+                let part = dest.with_extension("download");
+                if crate::arcade::files::from() {
+                    let _ = std::fs::create_dir_all(dest.parent().unwrap_or(&dest));
+                    let got = crate::arcade::files::get(CJK_SHA256, &part, &|| false, &mut |_| {});
+                    if got.is_ok() && crate::github::sha256_file(&part).ok().as_deref() == Some(CJK_SHA256) {
+                        let _ = std::fs::rename(&part, &dest);
+                    }
+                }
+                for url in CJK_URLS.iter().filter(|_| !dest.exists()) {
                     if crate::github::download(url, &part, |_, _| {}).is_ok()
                         && crate::github::sha256_file(&part).ok().as_deref() == Some(CJK_SHA256)
                         && std::fs::rename(&part, &dest).is_ok() {

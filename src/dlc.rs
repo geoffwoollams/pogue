@@ -165,6 +165,13 @@ pub fn fetch(rt: &Runtime, name: &str, target: &Target) -> Result<Catalogue, Str
     })
 }
 
+/// What another computer knew about an app that came from there, if nothing is known here.
+pub fn came_along(name: &str, cat: &Catalogue) {
+    if !store_cached(name) {
+        let _ = save(name, cat);
+    }
+}
+
 fn save(name: &str, cat: &Catalogue) -> Result<(), String> {
     let file = cache_file(name);
     if let Some(dir) = file.parent() {
@@ -175,6 +182,7 @@ fn save(name: &str, cat: &Catalogue) -> Result<(), String> {
 }
 
 fn fetch_store(rt: &Runtime, name: &str, target: &Target) -> Result<Catalogue, String> {
+    crate::arcade::files::online()?;
     if !runner_lists_dlc(rt) {
         return Err(t!("this runner can't list add-ons yet: update it to the newest wine-pogue").into());
     }

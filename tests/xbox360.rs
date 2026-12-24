@@ -203,3 +203,35 @@ fn the_offline_installers_files_need_no_internet() {
     run(&mut h.pogue(&["--test-xbox360-setup"]));
     assert!(h.data("xbox360/runtime/xenia-pogue").is_file() && h.data("xbox360/data/patches").is_dir());
 }
+
+/// A game's updates and extra content go to another computer with it; saves and profiles don't.
+#[test]
+fn updates_and_extra_content_go_along() {
+    let (h, to) = (Home::new("along-from"), Home::new("along-to"));
+    for h in [&h, &to] {
+        run(&mut h.pogue(&["--test-xbox360-setup"]));
+    }
+    run(&mut h.pogue(&["--test-xbox360-add", &h.iso("Kites", "4D530001")]));
+    let write = |h: &Home, f: &str, what: &str| {
+        let f = h.data("xbox360/data/content").join(f);
+        std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+        std::fs::write(f, what).unwrap();
+    };
+    const ALL: &str = "0000000000000000/4D530001";
+    let go = ["000B0000/tu00000001_00000000", "00000002/DEADBEEF/a", "Headers/00000002/DEADBEEF.header"];
+    go.iter().for_each(|f| write(&h, &format!("{ALL}/{f}"), "sent"));
+    for f in ["E000000000000001/4D530001/00000001/save/x", "E000000000000001/FFFE07D1/00010000/E000000000000001/Account", "0000000000000000/4D530001/00000001/save",
+              "0000000000000000/4D530002/00000002/other"] {
+        write(&h, f, "stays");
+    }
+    let bundle = h.0.join("a.pogue").display().to_string();
+    run(&mut h.pogue(&["--bundle", &bundle, "xbox360:4d530001"]));
+    write(&to, &format!("{ALL}/{}", go[0]), "was there");
+    run(&mut to.pogue(&["--test-unbundle", &bundle]));
+    assert!(to.games().contains("xbox360:4d530001"));
+    let content = to.data("xbox360/data/content");
+    let there = |f: &str| std::fs::read_to_string(content.join(ALL).join(f)).unwrap();
+    assert_eq!(go.map(there), ["was there", "sent", "sent"]);
+    let all = String::from_utf8(run(Command::new("find").arg(&content).args(["-type", "f"])).stdout).unwrap();
+    assert_eq!(all.lines().count(), 3, "{all}");
+}

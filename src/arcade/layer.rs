@@ -290,10 +290,14 @@ pub fn try_out() -> i32 {
     r.is_err() as i32
 }
 
-/// Throw away what `try_out` left.
+/// Throw away what `try_out` left. Not what one that still runs has there: two games may start at the same time.
 fn tidy() {
-    for f in std::fs::read_dir(super::dir()).into_iter().flatten().flatten().filter(|f| f.file_name().to_string_lossy().starts_with("try-")) {
-        let _ = delete(&f.path());
+    for f in std::fs::read_dir(super::dir()).into_iter().flatten().flatten() {
+        let name = f.file_name();
+        let ended = |pid: &str| !Path::new("/proc").join(pid).exists();
+        if name.to_str().and_then(|n| n.strip_prefix("try-")).is_some_and(ended) {
+            let _ = delete(&f.path());
+        }
     }
 }
 

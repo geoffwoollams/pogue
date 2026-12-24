@@ -147,13 +147,6 @@ impl Gui {
         }
     }
 
-    /// Get what only the console's maker gives.
-    pub(super) fn console_makers(&mut self, c: Console) {
-        if self.console_job(c).is_none() {
-            self.consoles[c as usize].job = Some(self.jobs.spawn_cancellable(t!("Getting ready for {console} games", console = c.name()), move |ctx| c.set_up_makers(ctx)));
-        }
-    }
-
     pub(super) fn consoles_poll(&mut self) {
         let asked = std::mem::take(&mut *self.asked.lock().unwrap());
         for (p, console) in asked {

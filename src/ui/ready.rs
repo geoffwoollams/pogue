@@ -161,11 +161,8 @@ impl Gui {
         }
         self.ready.tried = true;
         self.first_setup();
-        // the owner's desk sends what is missing, but for what only a console's maker gives
+        // the owner's desk sends what is missing
         if crate::arcade::updates::from_desk() {
-            for c in Console::ALL.into_iter().filter(|c| c.lacks_makers()) {
-                self.console_makers(c);
-            }
             return;
         }
         for c in Console::ALL.into_iter().filter(|c| !c.installed()) {

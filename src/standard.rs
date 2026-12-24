@@ -267,6 +267,16 @@ impl Standard {
         !matches!(self.console, Console::Nintendo | Console::Linux)
     }
 
+    /// What a Linux game saves in its own folder, `top`, whatever home it has.
+    pub fn beside(&self, k: &Known, top: &Path) -> Vec<PathBuf> {
+        let mut cmd = self.console.command();
+        cmd.arg("saves").arg(&k.path);
+        let said: Saves = if self.console.installed() { self.console.ask(&mut cmd).unwrap_or_default() } else { Saves::default() };
+        let from = said.folder.unwrap_or_default();
+        // (Ren'Py's are there always, and a runner names only the newest)
+        said.saves.iter().map(|s| from.join(s)).filter(|p| p.starts_with(top) && p != top).chain([top.join("game/saves")]).collect()
+    }
+
     /// Where a game's own saves are in this data folder, as the runner knows.
     fn ask_saves(&self, data: &Path, k: &Known) -> Vec<String> {
         if !self.console.installed() || !k.path.exists() {

@@ -510,7 +510,7 @@ fn cached_art(url: Option<&str>, name: &str, todo: &mut Vec<(String, PathBuf)>) 
 }
 
 fn fetch_art(todo: Vec<(String, PathBuf)>) {
-    if todo.is_empty() {
+    if todo.is_empty() || crate::arcade::files::online().is_err() {
         return;
     }
     std::thread::spawn(move || {

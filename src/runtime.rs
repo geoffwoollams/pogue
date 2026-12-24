@@ -307,8 +307,17 @@ impl Runtime {
     /// `python3 -I uwptool.py`, ready for its arguments.
     pub fn python(&self) -> Command {
         let mut c = Command::new("python3");
-        c.arg("-I").arg(self.tool());
+        c.arg("-I");
+        let tool = crate::arcade::files::tool(&self.tool(), &mut c).unwrap_or_else(|| self.tool());
+        c.arg(tool);
         c
+    }
+
+    /// Wine starts its helper by itself too, for what a program lacks.
+    pub fn tool_env(&self, c: &mut Command) {
+        if let Some(t) = crate::arcade::files::tool(&self.tool(), c) {
+            c.env("WINE_UWP_TOOL", t);
+        }
     }
 
     /// Wine's environment for a prefix: the runner first on PATH, and in a checkout its helper and the apps' defaults.
@@ -320,6 +329,7 @@ impl Runtime {
         if let Some(d) = &self.dev {
             c.env("WINE_UWP_TOOL", d.join("scripts/uwptool.py")).env("WINE_UWP_APPS_DIR", d.join("apps"));
         }
+        self.tool_env(c);
     }
 
     /// A Wine program (wine, wineserver, wineboot) for a prefix, quiet.

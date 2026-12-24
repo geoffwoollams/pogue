@@ -164,6 +164,40 @@ impl Runner for Ps3Pogue {
         vec![data.join("cache/rpcs3/cache").join(&k.title_id)]
     }
 
+    /// What its packages put there, as it was noted when they were installed.
+    fn goes_along(&self, data: &Path, k: &Known) -> Vec<PathBuf> {
+        let noted: Packages = read_json(&packages_file(data));
+        noted.iter().filter(|(folder, _)| folder.starts_with(&k.title_id))
+            .flat_map(|(folder, files)| files.keys().map(move |f| Path::new(GAMES).join(folder).join(f))).collect()
+    }
+    fn takes_in(&self, place: &Path) -> bool {
+        let Some(folder) = place.strip_prefix(GAMES).ok().filter(|r| r.iter().count() > 1).and_then(|r| r.iter().next()?.to_str()) else { return false };
+        folder.len() >= 9 && folder.bytes().take(9).all(|c| c.is_ascii_uppercase() || c.is_ascii_digit())
+            && folder.chars().all(|c| c.is_ascii_alphanumeric() || "-_".contains(c))
+    }
+    /// A game's folder there stays, unless a newer version came.
+    fn take_in(&self, _: Console, from: &Path, files: &[PathBuf], data: &Path) -> Result<(), String> {
+        let since = util::now() as i64 - 1;
+        let folders: std::collections::BTreeSet<PathBuf> = files.iter().map(|f| f.iter().take(4).collect()).collect();
+        for folder in folders {
+            let to = data.join(&folder);
+            let name = folder.file_name().unwrap_or_default().to_string_lossy().to_string();
+            let mut all: Packages = read_json(&packages_file(data));
+            // (one that isn't noted is a game's own, or was cut short)
+            if to.exists() && all.contains_key(&name) && version_of(&from.join(&folder)) <= version_of(&to) {
+                continue;
+            }
+            for f in files.iter().filter(|f| f.starts_with(&folder)) {
+                crate::consoles::move_in(&from.join(f), &data.join(f))?;
+            }
+            // (what a game writes there meanwhile isn't among them)
+            let came = put_since(&to, since).into_iter().filter(|(f, _)| files.contains(&folder.join(f)));
+            all.entry(name).or_default().extend(came);
+            write_json(&packages_file(data), &all)?;
+        }
+        Ok(())
+    }
+
     /// The console's own software, given by the player: a newer one than Sony's server had.
     fn take(&self, ctx: &Ctx, c: Console, place: &Path) -> Option<Result<String, String>> {
         (detect::look(place) == detect::Seen::Firmware).then(|| {
@@ -227,6 +261,33 @@ impl Runner for Ps3Pogue {
     fn notes(&self, c: Console, id: &str, _: &Known) -> Vec<String> {
         first_start(c, id).into_iter().collect()
     }
+}
+
+/// Where games and what belongs to them are installed.
+const GAMES: &str = "rpcs3/dev_hdd0/game";
+
+/// The licence a bought game was installed with, or the key beside a disc's image.
+pub fn has_key(data: &Path, k: &Known) -> bool {
+    let licences = std::fs::read_dir(data.join("rpcs3/dev_hdd0/home/00000001/exdata"));
+    (!k.title_id.is_empty() && licences.into_iter().flatten().flatten().any(|f| f.file_name().to_string_lossy().contains(&format!("-{}_", k.title_id))))
+        || ["dkey", "key"].iter().any(|e| k.path.is_file() && k.path.with_extension(e).is_file())
+}
+
+/// The version of what is in an installed folder ("01.05"), as its PARAM.SFO says; empty when it doesn't.
+fn version_of(folder: &Path) -> String {
+    let sfo = std::fs::read(folder.join("PARAM.SFO")).unwrap_or_default();
+    let number = |at: usize| sfo.get(at..at + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]) as usize);
+    let text = |at: usize| sfo.get(at..).and_then(|b| b.split(|c| *c == 0).next()).map(|b| String::from_utf8_lossy(b).trim().to_string());
+    let find = |name: &str| -> Option<String> {
+        let (names, values) = (number(8)?, number(12)?);
+        // (an entry: where its name is, what it is, its length and room, where its value is)
+        (0..number(16)?.min(64)).map(|i| 20 + i * 16)
+            .find(|e| number(*e).and_then(|n| text(names + (n & 0xffff))).as_deref() == Some(name)).and_then(|e| text(values + number(e + 12)?))
+    };
+    if !sfo.starts_with(b"\0PSF") {
+        return String::new();
+    }
+    find("APP_VER").or_else(|| find("VERSION")).unwrap_or_default()
 }
 
 /// The folders in `dir` whose name starts with a game's number: it has one for each of its saves.
@@ -328,7 +389,7 @@ const WEEK: u64 = 7 * 24 * 3600;
 /// Not tried again sooner after it failed.
 const REST: u64 = 3 * 24 * 3600;
 /// The most that is taken of either.
-const MOST: u64 = 64 << 20;
+pub const MOST: u64 = 64 << 20;
 
 /// When each was got, and last tried.
 #[derive(serde::Serialize, Deserialize, Default, Clone, Copy)]
@@ -362,6 +423,20 @@ fn get_and_note(c: Console, l: &Live) -> Result<(), String> {
         eprintln!("{}: {e}", l.what);
         crate::i18n::tr(l.failed).to_string()
     })
+}
+
+/// Where the owner's desk leaves one of them, by its name there ("ps3-settings").
+pub fn left_of_desk(name: &str) -> Option<PathBuf> {
+    live_of(name).map(|l| Console::Ps3.cache().join(l.left))
+}
+fn live_of(name: &str) -> Option<&'static Live> {
+    let name = name.strip_prefix("ps3-")?;
+    LIVE.iter().find(|l| l.left.strip_prefix("live-").and_then(|n| n.strip_suffix(".json")) == Some(name))
+}
+
+/// Read what the desk left.
+pub fn use_left(name: &str) -> Result<(), String> {
+    live_of(name).map_or(Ok(()), |l| get_and_note(Console::Ps3, l))
 }
 
 /// When the settings made for each game were last got.

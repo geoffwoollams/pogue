@@ -4,7 +4,7 @@ msgstr ""
 "Language: ru\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: src/wingames.rs:1106
+#: src/wingames.rs:1107
 msgid "(DOS programs have no icon: it has Pogue's DOS game icon)"
 msgstr "(у DOS-программ нет значка: у неё значок DOS-игры от Pogue)"
 
@@ -12,11 +12,11 @@ msgstr "(у DOS-программ нет значка: у неё значок DOS
 msgid "(a known game: {name} has its options and pictures from Pogue's list of games)"
 msgstr "(известная игра: параметры и картинки {name} взяты из списка игр Pogue)"
 
-#: src/wingames.rs:1122
+#: src/wingames.rs:1123
 msgid "(a known game: {title} has its name, options and pictures from Pogue's list of games)"
 msgstr "(известная игра: название, параметры и картинки {title} взяты из списка игр Pogue)"
 
-#: src/wingames.rs:1149
+#: src/wingames.rs:1150
 msgid "(no icon found in it)"
 msgstr "(значок в ней не найден)"
 
@@ -24,15 +24,15 @@ msgstr "(значок в ней не найден)"
 msgid "(restricted)"
 msgstr "(ограничено)"
 
-#: src/wingames.rs:1107
+#: src/wingames.rs:1108
 msgid "(the program has no icon of its own)"
 msgstr "(у программы нет собственного значка)"
 
-#: src/wingames.rs:1105
+#: src/wingames.rs:1106
 msgid "(the program has no icon of its own: it has Wine's)"
 msgstr "(у программы нет собственного значка: у неё значок Wine)"
 
-#: src/ui/mod.rs:2617
+#: src/ui/mod.rs:2618
 msgid "+ Install"
 msgstr "+ Установить"
 
@@ -144,7 +144,7 @@ msgstr "Название шейдера DOSBox-X, без .glsl. Пусто: ЭЛ
 msgid "A PNG of 64×64, 64×32 or 128×128 pixels."
 msgstr "PNG размером 64×64, 64×32 или 128×128 пикселей."
 
-#: src/ps3.rs:196
+#: src/ps3.rs:230
 msgid "A PlayStation 3 game's first start takes a few minutes, and later ones seconds."
 msgstr "Первый запуск игры для PlayStation 3 занимает несколько минут, а следующие — секунды."
 
@@ -180,15 +180,15 @@ msgstr "Игра для Windows в префиксе Wine {prefix}: запуск�
 msgid "A Windows game."
 msgstr "Игра для Windows."
 
-#: src/ui/mod.rs:2640
+#: src/ui/mod.rs:2641
 msgid "A Windows game: its installed folder…"
 msgstr "Игра для Windows: её папка установки…"
 
-#: src/ui/mod.rs:2644
+#: src/ui/mod.rs:2645
 msgid "A Windows game: its program (.exe)…"
 msgstr "Игра для Windows: её программа (.exe)…"
 
-#: src/ui/mod.rs:2636
+#: src/ui/mod.rs:2637
 msgid "A Windows game: run its installer (.exe, .msi)…"
 msgstr "Игра для Windows: запустить её установщик (.exe, .msi)…"
 
@@ -207,7 +207,7 @@ msgstr[2] "В коде должно быть минимум {n} символов
 msgid "A computer you trust ({id})."
 msgstr "Доверенный компьютер ({id})."
 
-#: src/ui/mod.rs:2653
+#: src/ui/mod.rs:2654
 msgid "A console game: its file, disc image or package…"
 msgstr "Консольная игра: файл, образ диска или пакет…"
 
@@ -215,7 +215,7 @@ msgstr "Консольная игра: файл, образ диска или п
 msgid "A controller that feels how it is moved points and swings the Wii Remote"
 msgstr "Контроллером с датчиком движения можно указывать и взмахивать, как Wii Remote"
 
-#: src/ui/mod.rs:1470
+#: src/ui/mod.rs:1471
 msgid "A crash report was sent to Pogue's developer."
 msgstr "Отчёт о сбое отправлен разработчику Pogue."
 
@@ -251,7 +251,7 @@ msgstr "Лёгкое сглаживание краёв"
 msgid "A lighter CRT look, with soft scanlines"
 msgstr "Облегчённый ЭЛТ-вид с мягкими строками развёртки"
 
-#: src/ui/arcade.rs:938
+#: src/ui/arcade.rs:942
 msgid "A login that shows only Pogue"
 msgstr "Вход в систему, где есть только Pogue"
 
@@ -294,7 +294,7 @@ msgstr[2] "Посетитель играет: осталось {n} минут"
 msgid "A web page"
 msgstr "Веб-страница"
 
-#: src/wingames.rs:1329
+#: src/wingames.rs:1330
 msgid "A whole Windows needs DOSBox-X, and wine-pogue has none for ARM64 computers yet: install the DOSBox-X package of your Linux distribution, if it has one."
 msgstr "Целой Windows нужен DOSBox-X, а у wine-pogue его пока нет для компьютеров ARM64: установите пакет DOSBox-X из вашего дистрибутива Linux, если он там есть."
 
@@ -341,7 +341,7 @@ msgstr "Достижения"
 msgid "Ad servers can't be reached, so the app's ads don't load (as when offline)"
 msgstr "Рекламные серверы недоступны, поэтому реклама в приложении не загружается (как без сети)"
 
-#: src/ui/consoles.rs:514
+#: src/ui/consoles.rs:507
 msgid "Add a BIOS…"
 msgstr "Добавить BIOS…"
 
@@ -413,7 +413,7 @@ msgstr "Добавить"
 msgid "Add it as a new version, {slot}, ready beside the others: its own prefix, saves, settings and logs"
 msgstr "Добавить как новую версию, {slot}, рядом с остальными: со своим префиксом, сохранениями, настройками и журналами"
 
-#: src/ui/arcade.rs:947
+#: src/ui/arcade.rs:951
 msgid "Add it to the login screen…"
 msgstr "Добавить на экран входа…"
 
@@ -483,14 +483,14 @@ msgstr "Дополнения (DLC)"
 msgid "Add-ons (DLC) for version {version}"
 msgstr "Дополнения (DLC) для версии {version}"
 
-#: src/ui/mod.rs:2089
+#: src/ui/mod.rs:2090
 msgid "Added {title} to Steam for {n} Steam user: it shows in the library when Steam starts."
 msgid_plural "Added {title} to Steam for {n} Steam users: it shows in the library when Steam starts."
 msgstr[0] "{title} добавлена в Steam для {n} пользователя Steam: она появится в библиотеке при запуске Steam."
 msgstr[1] "{title} добавлена в Steam для {n} пользователей Steam: она появится в библиотеке при запуске Steam."
 msgstr[2] "{title} добавлена в Steam для {n} пользователей Steam: она появится в библиотеке при запуске Steam."
 
-#: src/ui/mod.rs:2092
+#: src/ui/mod.rs:2093
 msgid "Added {title} to Steam: it shows in the library when Steam starts."
 msgstr "{title} добавлена в Steam: она появится в библиотеке при запуске Steam."
 
@@ -498,7 +498,7 @@ msgstr "{title} добавлена в Steam: она появится в библ
 msgid "Adding the games in {name}"
 msgstr "Добавление игр из {name}"
 
-#: src/ui/arcade.rs:948
+#: src/ui/arcade.rs:952
 msgid "Adding the login session"
 msgstr "Добавление сеанса на экран входа"
 
@@ -533,7 +533,7 @@ msgstr "Дополнительно"
 msgid "Adventures and Flash"
 msgstr "Квесты и Flash"
 
-#: src/ui/arcade.rs:912
+#: src/ui/arcade.rs:916
 msgid "After a restart"
 msgstr "После перезапуска"
 
@@ -613,7 +613,7 @@ msgstr "Всегда скрыто"
 msgid "Always trust this computer (no code next time)"
 msgstr "Всегда доверять этому компьютеру (в следующий раз без кода)"
 
-#: src/ui/mod.rs:2649
+#: src/ui/mod.rs:2650
 msgid "An Android game (.apk, .xapk, .apks, .apkm)…"
 msgstr "Игра для Android (.apk, .xapk, .apks, .apkm)…"
 
@@ -621,11 +621,11 @@ msgstr "Игра для Android (.apk, .xapk, .apks, .apkm)…"
 msgid "An IBM AT: for games from 1986 to 1988"
 msgstr "IBM AT: для игр 1986–1988 годов"
 
-#: src/ui/mod.rs:919
+#: src/ui/mod.rs:920
 msgid "An update for what Android games run on is available."
 msgstr "Доступно обновление среды для игр Android."
 
-#: src/ui/mod.rs:926
+#: src/ui/mod.rs:927
 msgid "An update for what {console} games run on is available."
 msgstr "Доступно обновление среды для игр {console}."
 
@@ -649,7 +649,7 @@ msgstr "Android"
 msgid "Android game"
 msgstr "Игра для Android"
 
-#: src/ui/mod.rs:1660
+#: src/ui/mod.rs:1661
 #: src/ui/ready.rs:58
 msgid "Android games"
 msgstr "Игры для Android"
@@ -702,7 +702,7 @@ msgstr "Отвечать на поиск Windows"
 msgid "Any program, anywhere: the game takes that program's icon"
 msgstr "Любая программа где угодно: игра берёт значок этой программы"
 
-#: src/ui/mod.rs:1672
+#: src/ui/mod.rs:1673
 msgid "App package"
 msgstr "Пакет приложения"
 
@@ -756,7 +756,7 @@ msgstr "Стрелки"
 msgid "Arrows or a controller to move, Enter or A to choose, Escape or B to close."
 msgstr "Стрелки или контроллер — перемещение, Enter или A — выбор, Escape или B — закрыть."
 
-#: src/ui/consoles.rs:672
+#: src/ui/consoles.rs:665
 msgid "As evenly as possible. Turned off, they all share one screen: the one Pogue is on, or the main one where the desktop doesn't tell Pogue which that is."
 msgstr "Как можно равномернее. Если выключить, у всех будет один общий экран: тот, на котором открыт Pogue, или основной, если рабочий стол не сообщает Pogue, какой это экран."
 
@@ -781,7 +781,7 @@ msgstr "Исходный"
 msgid "As large as fits"
 msgstr "По размеру окна"
 
-#: src/ui/consoles.rs:522
+#: src/ui/consoles.rs:515
 msgid "As on Japanese consoles. Games made elsewhere may not follow it."
 msgstr "Как на японских консолях. Игры, выпущенные в других странах, могут этому не следовать."
 
@@ -842,7 +842,7 @@ msgstr "Авто"
 #: src/ui/windows.rs:1456
 #: src/ui/windows.rs:1536
 #: src/xbox.rs:86
-#: src/xbox360.rs:78
+#: src/xbox360.rs:83
 msgid "Automatic"
 msgstr "Автоматически"
 
@@ -914,7 +914,7 @@ msgstr "Запретить любой доступ к сети"
 msgid "Block internet"
 msgstr "Запретить доступ в интернет"
 
-#: src/wingames.rs:1320
+#: src/wingames.rs:1321
 msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
 msgstr "Для загрузки Windows нужна 32-битная часть wine-pogue, которой нет в этом wine-pogue ({version}) (раннер только для 64 бит?). Нужен wine-pogue-runner: проверьте обновления в настройках."
 
@@ -935,7 +935,7 @@ msgstr "Диск C:"
 msgid "CD image:"
 msgstr "Образ CD:"
 
-#: src/ui/mod.rs:1707
+#: src/ui/mod.rs:1708
 msgid "CD images"
 msgstr "Образы CD"
 
@@ -977,9 +977,9 @@ msgstr "Не видит в сети: {names}. Введите адрес того
 #: src/ui/arcade.rs:405
 #: src/ui/arcade.rs:815
 #: src/ui/bundle.rs:128
-#: src/ui/consoles.rs:209
-#: src/ui/consoles.rs:231
-#: src/ui/consoles.rs:664
+#: src/ui/consoles.rs:202
+#: src/ui/consoles.rs:224
+#: src/ui/consoles.rs:657
 #: src/ui/dialogs.rs:214
 #: src/ui/dialogs.rs:237
 #: src/ui/dialogs.rs:271
@@ -992,7 +992,7 @@ msgstr "Не видит в сети: {names}. Введите адрес того
 #: src/ui/dialogs.rs:629
 #: src/ui/dialogs.rs:718
 #: src/ui/dialogs.rs:760
-#: src/ui/mod.rs:2894
+#: src/ui/mod.rs:2895
 #: src/ui/nearby.rs:599
 #: src/ui/nearby.rs:671
 #: src/ui/nearby.rs:825
@@ -1029,11 +1029,11 @@ msgstr "Caps Lock"
 msgid "Capture what is on the screen"
 msgstr "Снимать то, что на экране"
 
-#: src/ui/mod.rs:3468
+#: src/ui/mod.rs:3469
 msgid "Card size (Ctrl+0: the usual size)"
 msgstr "Размер карточек (Ctrl+0: обычный размер)"
 
-#: src/ui/mod.rs:3480
+#: src/ui/mod.rs:3481
 msgid "Card size, for the grid view"
 msgstr "Размер карточек в режиме сетки"
 
@@ -1045,7 +1045,7 @@ msgstr "Карточки показывают то, что UWP-приложен�
 msgid "Change"
 msgstr "Изменить"
 
-#: src/ui/arcade.rs:896
+#: src/ui/arcade.rs:900
 msgid "Change the code"
 msgstr "Изменить код"
 
@@ -1053,7 +1053,7 @@ msgstr "Изменить код"
 msgid "Change your name…"
 msgstr "Изменить имя…"
 
-#: src/ui/consoles.rs:328
+#: src/ui/consoles.rs:321
 msgid "Changes made by players can crash the game or harm its saves."
 msgstr "Изменения, сделанные игроками, могут привести к сбою игры или повредить её сохранения."
 
@@ -1061,7 +1061,7 @@ msgstr "Изменения, сделанные игроками, могут пр
 msgid "Changes that suit it to Pogue, listed before they're made"
 msgstr "Изменения для лучшей работы с Pogue; список показывается заранее"
 
-#: src/ui/consoles.rs:340
+#: src/ui/consoles.rs:333
 msgid "Changes to this game made by its players. They count from its next start."
 msgstr "Изменения в этой игре, сделанные игроками. Действуют со следующего запуска."
 
@@ -1077,7 +1077,7 @@ msgstr "Общаться с другими игроками"
 msgid "Cheats"
 msgstr "Читы"
 
-#: src/ui/mod.rs:2826
+#: src/ui/mod.rs:2827
 msgid "Check again"
 msgstr "Проверить снова"
 
@@ -1089,7 +1089,7 @@ msgstr "Проверить обновления"
 msgid "Check its Store licence"
 msgstr "Проверить его лицензию Store"
 
-#: src/runtime.rs:524
+#: src/runtime.rs:534
 msgid "Checking the download"
 msgstr "Проверка загрузки"
 
@@ -1097,11 +1097,11 @@ msgstr "Проверка загрузки"
 msgid "Checking…"
 msgstr "Проверка…"
 
-#: src/ui/mod.rs:1690
+#: src/ui/mod.rs:1691
 msgid "Choose Windows' CD image, its first setup floppy, or a hard disk image with Windows on it"
 msgstr "Выберите образ CD с Windows, её первую установочную дискету или образ жёсткого диска с Windows"
 
-#: src/ui/mod.rs:1687
+#: src/ui/mod.rs:1688
 msgid "Choose Windows' setup disks, its CD's folder, or an installed Windows' C: folder"
 msgstr "Выберите установочные дискеты Windows, папку с её CD или папку C: установленной Windows"
 
@@ -1109,15 +1109,15 @@ msgstr "Выберите установочные дискеты Windows, пап
 msgid "Choose a code. With it you open the whole of Pogue while arcade mode is on. Pogue then also starts by itself when you log in to this computer."
 msgstr "Придумайте код. С ним вы сможете открыть Pogue целиком, пока включён режим клуба. Кроме того, Pogue будет сам запускаться при входе в систему на этом компьютере."
 
-#: src/ui/mod.rs:1662
+#: src/ui/mod.rs:1663
 msgid "Choose a console game"
 msgstr "Выберите консольную игру"
 
-#: src/ui/mod.rs:1663
+#: src/ui/mod.rs:1664
 msgid "Choose a console game's folder, or a folder of them"
 msgstr "Выберите папку консольной игры или папку с такими играми"
 
-#: src/ui/mod.rs:1664
+#: src/ui/mod.rs:1665
 msgid "Choose a disc image"
 msgstr "Выберите образ диска"
 
@@ -1125,11 +1125,11 @@ msgstr "Выберите образ диска"
 msgid "Choose a folder and export…"
 msgstr "Выбрать папку и экспортировать…"
 
-#: src/ui/mod.rs:1666
+#: src/ui/mod.rs:1667
 msgid "Choose a folder of framework packages"
 msgstr "Выберите папку с пакетами платформ"
 
-#: src/ui/mod.rs:1659
+#: src/ui/mod.rs:1660
 msgid "Choose a folder with games"
 msgstr "Выберите папку с играми"
 
@@ -1137,11 +1137,11 @@ msgstr "Выберите папку с играми"
 msgid "Choose a folder with games…"
 msgstr "Выбрать папку с играми…"
 
-#: src/ui/mod.rs:1658
+#: src/ui/mod.rs:1659
 msgid "Choose a framework package or mrt100.dll"
 msgstr "Выберите пакет платформы или mrt100.dll"
 
-#: src/ui/mod.rs:1656
+#: src/ui/mod.rs:1657
 msgid "Choose a package file"
 msgstr "Выберите файл пакета"
 
@@ -1162,11 +1162,11 @@ msgstr "Выбрать программу…"
 msgid "Choose a skin…"
 msgstr "Выбрать скин…"
 
-#: src/ui/mod.rs:1661
+#: src/ui/mod.rs:1662
 msgid "Choose an Android game"
 msgstr "Выберите игру для Android"
 
-#: src/ui/mod.rs:1703
+#: src/ui/mod.rs:1704
 msgid "Choose an MS-DOS 3.1 to 4.01 boot floppy image"
 msgstr "Выберите образ загрузочной дискеты MS-DOS версии от 3.1 до 4.01"
 
@@ -1187,54 +1187,54 @@ msgstr "Выберите другую версию этого приложени
 msgid "Choose icon…"
 msgstr "Выбрать значок…"
 
-#: src/ui/consoles.rs:481
+#: src/ui/consoles.rs:474
 #: src/ui/sidebar.rs:144
 msgid "Choose its folder…"
 msgstr "Выбрать её папку…"
 
-#: src/ui/consoles.rs:478
+#: src/ui/consoles.rs:471
 msgid "Choose the file…"
 msgstr "Выбрать файл…"
 
-#: src/ui/mod.rs:1686
+#: src/ui/mod.rs:1687
 msgid "Choose the folder the game is installed in"
 msgstr "Выберите папку, в которую установлена игра"
 
-#: src/ui/mod.rs:1665
+#: src/ui/mod.rs:1666
 msgid "Choose the folder with AppxManifest.xml"
 msgstr "Выберите папку с AppxManifest.xml"
 
-#: src/ui/mod.rs:1707
+#: src/ui/mod.rs:1708
 msgid "Choose the game's CD image (one per disc)"
 msgstr "Выберите образ CD игры (по одному на диск)"
 
-#: src/ui/mod.rs:1700
+#: src/ui/mod.rs:1701
 msgid "Choose the game's icon"
 msgstr "Выберите значок игры"
 
-#: src/ui/mod.rs:1683
+#: src/ui/mod.rs:1684
 msgid "Choose the game's installer"
 msgstr "Выберите установщик игры"
 
-#: src/ui/mod.rs:1685
-#: src/ui/mod.rs:1692
-#: src/ui/mod.rs:1695
+#: src/ui/mod.rs:1686
+#: src/ui/mod.rs:1693
+#: src/ui/mod.rs:1696
 msgid "Choose the game's program"
 msgstr "Выберите программу игры"
 
-#: src/ui/mod.rs:1671
+#: src/ui/mod.rs:1672
 msgid "Choose the installed game's folder (with AppxManifest.xml)"
 msgstr "Выберите папку установленной игры (с AppxManifest.xml)"
 
-#: src/ui/mod.rs:1674
+#: src/ui/mod.rs:1675
 msgid "Choose where the games go"
 msgstr "Выберите, куда поместить игры"
 
-#: src/ui/mod.rs:1678
+#: src/ui/mod.rs:1679
 msgid "Choose where to put the AppImage"
 msgstr "Выберите, куда поместить AppImage"
 
-#: src/ui/mod.rs:1680
+#: src/ui/mod.rs:1681
 msgid "Choose where to put the standalone copy (a folder named after the game is made in it)"
 msgstr "Выберите, куда поместить автономную копию (в ней будет создана папка с названием игры)"
 
@@ -1242,11 +1242,11 @@ msgstr "Выберите, куда поместить автономную ко�
 msgid "Choose where to save it…"
 msgstr "Выбрать, куда сохранить…"
 
-#: src/ui/mod.rs:1670
+#: src/ui/mod.rs:1671
 msgid "Choose your Minecraft skin"
 msgstr "Выберите скин Minecraft"
 
-#: src/ui/mod.rs:1668
+#: src/ui/mod.rs:1669
 msgid "Choose your profile picture"
 msgstr "Выберите картинку профиля"
 
@@ -1255,7 +1255,7 @@ msgstr "Выберите картинку профиля"
 msgid "Choose…"
 msgstr "Выбрать…"
 
-#: src/ui/consoles.rs:521
+#: src/ui/consoles.rs:514
 msgid "Circle confirms, and cross goes back"
 msgstr "«Круг» подтверждает, а «крестик» возвращает назад"
 
@@ -1295,7 +1295,7 @@ msgstr "Щёлкните в его окне, чтобы пользоваться
 
 #: src/run_mode.rs:264
 #: src/ui/arcade.rs:382
-#: src/ui/consoles.rs:465
+#: src/ui/consoles.rs:458
 #: src/ui/dialogs.rs:289
 #: src/ui/dialogs.rs:485
 #: src/ui/folders.rs:257
@@ -1314,7 +1314,7 @@ msgid "Close ({seconds})"
 msgstr "Закрыть ({seconds})"
 
 #: src/ui/arcade.rs:239
-#: src/ui/mod.rs:2565
+#: src/ui/mod.rs:2566
 msgid "Close Pogue"
 msgstr "Закрыть Pogue"
 
@@ -1323,7 +1323,7 @@ msgid "Close the game"
 msgstr "Закрыть игру"
 
 #: src/ui/android.rs:210
-#: src/ui/consoles.rs:227
+#: src/ui/consoles.rs:220
 #: src/ui/history.rs:138
 #: src/ui/sidebar.rs:548
 msgid "Close the game first"
@@ -1361,7 +1361,7 @@ msgstr "Цветные"
 msgid "Colours"
 msgstr "Цвета"
 
-#: src/ui/consoles.rs:685
+#: src/ui/consoles.rs:678
 msgid "Computers that aren't found"
 msgstr "Компьютеры, которые не находятся"
 
@@ -1379,11 +1379,11 @@ msgstr "Подключение к {name}"
 msgid "Connecting to {name} again"
 msgstr "Повторное подключение к {name}"
 
-#: src/ui/consoles.rs:686
+#: src/ui/consoles.rs:679
 msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
 msgstr "Консольные игры сами находят другие компьютеры в вашей сети и в большинстве VPN. Если какой-то не находится, введите здесь его адрес или имя."
 
-#: src/ui/mod.rs:2657
+#: src/ui/mod.rs:2658
 msgid "Console games: a folder with one or more…"
 msgstr "Консольные игры: папка с одной или несколькими…"
 
@@ -1421,7 +1421,7 @@ msgid "Controller type"
 msgstr "Тип контроллера"
 
 #: src/playstation.rs:120
-#: src/ui/consoles.rs:322
+#: src/ui/consoles.rs:315
 msgid "Controller vibration"
 msgstr "Вибрация геймпада"
 
@@ -1445,7 +1445,7 @@ msgstr "Копирует игру, Wine и всё необходимое в от
 msgid "Copies the game, Wine and everything they need into one AppImage file, to play without Pogue or move to another computer. Its saves and options are kept in a folder beside it, made when it first runs."
 msgstr "Копирует игру, Wine и всё необходимое в один файл AppImage, чтобы играть без Pogue или перенести на другой компьютер. Сохранения и параметры лежат в папке рядом, которая создаётся при первом запуске."
 
-#: src/ui/mod.rs:2823
+#: src/ui/mod.rs:2824
 msgid "Copy"
 msgstr "Копировать"
 
@@ -1469,7 +1469,7 @@ msgstr "Скопировать эту игру, её сохранения и н�
 msgid "Copy {name} {version} to ~/Games/Pogue and install it"
 msgstr "Скопировать {name} {version} в ~/Games/Pogue и установить"
 
-#: src/wingames.rs:1172
+#: src/wingames.rs:1173
 msgid "Copying Windows' setup disks into one folder"
 msgstr "Копирование установочных дискет Windows в одну папку"
 
@@ -1481,8 +1481,8 @@ msgstr "Копирование диска"
 msgid "Copying the package to {folder}"
 msgstr "Копирование пакета в {folder}"
 
-#: src/ui/mod.rs:2021
-#: src/ui/mod.rs:2030
+#: src/ui/mod.rs:2022
+#: src/ui/mod.rs:2031
 msgid "Couldn't add the launcher: {e}"
 msgstr "Не удалось добавить ярлык: {e}"
 
@@ -1503,9 +1503,9 @@ msgid "Couldn't save the options: {error}"
 msgstr "Не удалось сохранить параметры: {error}"
 
 #: src/ui/android.rs:249
-#: src/ui/consoles.rs:354
-#: src/ui/consoles.rs:659
-#: src/ui/consoles.rs:742
+#: src/ui/consoles.rs:347
+#: src/ui/consoles.rs:652
+#: src/ui/consoles.rs:735
 msgid "Couldn't save the options: {e}"
 msgstr "Не удалось сохранить параметры: {e}"
 
@@ -1521,7 +1521,7 @@ msgstr "Создание префикса Wine в {folder}"
 msgid "Creating the Wine prefix {folder}"
 msgstr "Создание префикса Wine {folder}"
 
-#: src/wingames.rs:656
+#: src/wingames.rs:657
 msgid "Creating the Wine prefix {prefix}"
 msgstr "Создание префикса Wine {prefix}"
 
@@ -1549,7 +1549,7 @@ msgstr "Своё…"
 msgid "D-pad"
 msgstr "Крестовина"
 
-#: src/bundle.rs:139
+#: src/bundle.rs:148
 #: src/wingames.rs:50
 msgid "DOS game"
 msgstr "DOS-игра"
@@ -1595,19 +1595,19 @@ msgstr "Значок по умолчанию"
 msgid "Delete"
 msgstr "Удалить"
 
-#: src/ui/consoles.rs:218
+#: src/ui/consoles.rs:211
 msgid "Delete its saves too, and the copies of earlier ones (this can't be undone)"
 msgstr "Удалить и сохранения, и копии более ранних (это нельзя отменить)"
 
-#: src/ui/consoles.rs:220
+#: src/ui/consoles.rs:213
 msgid "Delete what the game installed too ({size})"
 msgstr "Удалить и то, что установила игра ({size})"
 
-#: src/ui/consoles.rs:506
+#: src/ui/consoles.rs:499
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Удаляет копию Pogue. Ваш собственный файл остаётся."
 
-#: src/ui/mod.rs:2221
+#: src/ui/mod.rs:2222
 msgid "Deleting the game's prefix {folder}"
 msgstr "Удаление префикса игры {folder}"
 
@@ -1619,11 +1619,11 @@ msgstr "Удаление префикса {title}"
 msgid "Deleting {folder}"
 msgstr "Удаление {folder}"
 
-#: src/ui/mod.rs:1689
+#: src/ui/mod.rs:1690
 msgid "Disc and disk images"
 msgstr "Образы дисков и дискет"
 
-#: src/ui/mod.rs:1664
+#: src/ui/mod.rs:1665
 msgid "Disc images"
 msgstr "Образы дисков"
 
@@ -1631,8 +1631,8 @@ msgstr "Образы дисков"
 msgid "Disk image:"
 msgstr "Образ диска:"
 
-#: src/ui/mod.rs:2883
-#: src/ui/ready.rs:364
+#: src/ui/mod.rs:2884
+#: src/ui/ready.rs:361
 msgid "Dismiss"
 msgstr "Скрыть"
 
@@ -1642,7 +1642,7 @@ msgstr "Скрыть"
 msgid "Do not disturb"
 msgstr "Не беспокоить"
 
-#: src/ui/consoles.rs:410
+#: src/ui/consoles.rs:403
 msgid "Do you trust this game?"
 msgstr "Вы доверяете этой игре?"
 
@@ -1668,6 +1668,10 @@ msgstr "Двойной щелчок по такому файлу на рабоч
 msgid "Down"
 msgstr "Вниз"
 
+#: src/ui/arcade.rs:894
+msgid "Download a missing file here when the control app doesn't answer"
+msgstr "Скачивать недостающий файл здесь, если приложение управления не отвечает"
+
 #: src/ui/android.rs:166
 msgid "Download and install"
 msgstr "Скачать и установить"
@@ -1676,7 +1680,7 @@ msgstr "Скачать и установить"
 msgid "Download and join"
 msgstr "Скачать и присоединиться"
 
-#: src/ui/consoles.rs:199
+#: src/ui/consoles.rs:192
 msgid "Download: about {size}."
 msgstr "Загрузка: около {size}."
 
@@ -1684,26 +1688,26 @@ msgstr "Загрузка: около {size}."
 msgid "Download: about {size}. On the disk: about {disk}."
 msgstr "Загрузка: около {size}. На диске: около {disk}."
 
-#: src/ui/mod.rs:998
+#: src/ui/mod.rs:999
 #: src/updates.rs:82
 msgid "Downloading"
 msgstr "Загрузка"
 
 #: src/android.rs:212
-#: src/consoles.rs:502
+#: src/consoles.rs:513
 msgid "Downloading ({size})"
 msgstr "Загрузка ({size})"
 
-#: src/setup.rs:168
+#: src/setup.rs:167
 msgid "Downloading the Windows 3.x runtimes (Visual Basic, Entertainment Pack libraries)"
 msgstr "Загрузка сред выполнения Windows 3.x (Visual Basic, библиотеки Entertainment Pack)"
 
-#: src/wingames.rs:1180
-#: src/wingames.rs:1249
+#: src/wingames.rs:1181
+#: src/wingames.rs:1250
 msgid "Downloading the drivers Pogue puts into it"
 msgstr "Загрузка драйверов, которые добавляет Pogue"
 
-#: src/setup.rs:180
+#: src/setup.rs:182
 msgid "Downloading the framework packages and the .NET runtime UWP apps use"
 msgstr "Загрузка пакетов платформ и среды .NET, которые используют UWP-приложения"
 
@@ -1717,15 +1721,15 @@ msgstr "Загрузка нужных ему пакетов платформ"
 msgid "Downloading the game: {percent}%"
 msgstr "Загрузка игры: {percent}%"
 
-#: src/consoles.rs:502
+#: src/consoles.rs:513
 msgid "Downloading the {console}'s own software from Sony ({size})"
 msgstr "Загрузка системного ПО {console} с серверов Sony ({size})"
 
-#: src/runtime.rs:521
+#: src/runtime.rs:531
 msgid "Downloading {name}"
 msgstr "Загрузка {name}"
 
-#: src/ui/ready.rs:346
+#: src/ui/ready.rs:343
 msgid "Downloading: {percent}%"
 msgstr "Загрузка: {percent}%"
 
@@ -1742,7 +1746,7 @@ msgstr "Рисует кадры целиком там, где консоль р�
 msgid "Dreamcast game"
 msgstr "Игра для Dreamcast"
 
-#: src/ui/mod.rs:2457
+#: src/ui/mod.rs:2458
 msgid "Drop a package, a Windows, DOS, Linux, Android or console game or installer, a folder or a disc image to add it"
 msgstr "Перетащите сюда пакет, игру или установщик для Windows, DOS, Linux или Android, консольную игру, папку или образ диска, чтобы добавить"
 
@@ -1778,7 +1782,7 @@ msgstr "End"
 msgid "End the session"
 msgstr "Завершить сеанс"
 
-#: src/ui/arcade.rs:904
+#: src/ui/arcade.rs:908
 msgid "End the session first."
 msgstr "Сначала завершите сеанс."
 
@@ -1815,7 +1819,7 @@ msgstr "Каждые пять минут и при закрытии, если и
 msgid "Every game in the library"
 msgstr "Все игры в библиотеке"
 
-#: src/ui/mod.rs:1523
+#: src/ui/mod.rs:1524
 msgid "Every version is ready to play"
 msgstr "Все версии готовы к игре"
 
@@ -1827,19 +1831,19 @@ msgstr "Игра есть у всех, и все видят друг друга.
 msgid "Everyone at this computer, each with a console and a part of the screen of their own"
 msgstr "Все за этим компьютером, у каждого своя консоль и своя часть экрана"
 
-#: src/ui/consoles.rs:585
+#: src/ui/consoles.rs:578
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own LAN menu, so the game needs to have one."
 msgstr "У каждого своя консоль и своя часть экрана. Затем вы встречаетесь в меню LAN самой игры, поэтому оно должно в ней быть."
 
-#: src/ui/consoles.rs:583
+#: src/ui/consoles.rs:576
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own System Link menu, so the game needs to have one."
 msgstr "У каждого своя консоль и своя часть экрана. Затем вы встречаетесь в меню System Link самой игры, поэтому оно должно в ней быть."
 
-#: src/ui/consoles.rs:584
+#: src/ui/consoles.rs:577
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own link cable menu, so the game needs to have one."
 msgstr "У каждого своя консоль и своя часть экрана. Затем вы встречаетесь в меню самой игры для кабеля Link, поэтому оно должно в ней быть."
 
-#: src/ui/consoles.rs:586
+#: src/ui/consoles.rs:579
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own menu for playing with others, so the game needs to have one."
 msgstr "У каждого своя консоль и своя часть экрана. Затем вы встречаетесь в сетевом меню самой игры, поэтому оно должно в ней быть."
 
@@ -1847,11 +1851,11 @@ msgstr "У каждого своя консоль и своя часть экр�
 msgid "Everything for this game in one menu (Space, or X on a controller)"
 msgstr "Всё для этой игры в одном меню (пробел или X на контроллере)"
 
-#: src/ui/consoles.rs:707
+#: src/ui/consoles.rs:700
 msgid "Everything is player 1's unless you change it here. This counts for every {console} game, from its next start."
 msgstr "Пока вы не измените это здесь, всё относится к игроку 1. Это действует для всех игр {console} со следующего запуска."
 
-#: src/ui/ready.rs:368
+#: src/ui/ready.rs:365
 msgid "Everything is ready to play"
 msgstr "Всё готово к игре"
 
@@ -1886,21 +1890,21 @@ msgstr "Экспорт {title}"
 msgid "Export {title} to .appx"
 msgstr "Экспорт {title} в .appx"
 
-#: src/ui/mod.rs:1268
+#: src/ui/mod.rs:1269
 msgid "Exported to {file}: run it to play. Its saves and options (game.conf) are kept in {data}, made when it first runs."
 msgstr "Экспортировано в {file}: запустите, чтобы играть. Сохранения и параметры (game.conf) лежат в {data}, которая создаётся при первом запуске."
 
-#: src/ui/mod.rs:2057
-#: src/ui/mod.rs:2068
+#: src/ui/mod.rs:2058
+#: src/ui/mod.rs:2069
 msgid "Exported to {folder}"
 msgstr "Экспортировано в {folder}"
 
-#: src/ui/mod.rs:1271
+#: src/ui/mod.rs:1272
 msgid "Exported to {folder}: start it with start.sh, options are in game.conf."
 msgstr "Экспортировано в {folder}: запускайте через start.sh, параметры в game.conf."
 
-#: src/ui/mod.rs:2054
-#: src/ui/mod.rs:2065
+#: src/ui/mod.rs:2055
+#: src/ui/mod.rs:2066
 msgid "Exporting {title}"
 msgstr "Экспорт {title}"
 
@@ -1921,7 +1925,7 @@ msgid "Fast"
 msgstr "Быстро"
 
 #: src/playstation.rs:118
-#: src/ui/consoles.rs:316
+#: src/ui/consoles.rs:309
 msgid "Faster loading"
 msgstr "Ускоренная загрузка"
 
@@ -1998,7 +2002,7 @@ msgstr "Исправления"
 msgid "Flash game"
 msgstr "Flash-игра"
 
-#: src/ui/mod.rs:1702
+#: src/ui/mod.rs:1703
 msgid "Floppy images"
 msgstr "Образы дискет"
 
@@ -2030,7 +2034,7 @@ msgstr "Для обычной игры для Windows: её .exe"
 msgid "For an internet café or a club, where many people play at this computer. It is locked until you give a visitor time, and locks again when the time is over. A visitor sees the games and nothing else of Pogue, and what they save goes when their session ends. Your own saves are never touched."
 msgstr "Для интернет-кафе или клуба, где за этим компьютером играют разные люди. Он заблокирован, пока вы не дадите посетителю время, и снова блокируется, когда время выйдет. Посетитель видит в Pogue только игры, а его сохранения удаляются в конце сеанса. Ваши собственные сохранения не затрагиваются."
 
-#: src/ui/consoles.rs:325
+#: src/ui/consoles.rs:318
 msgid "For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game"
 msgstr "Для аркадных игр и дисков с аркадными играми, которые запускаются как пробная версия и предлагают разблокировать полную игру"
 
@@ -2050,7 +2054,7 @@ msgstr "Для игр с озвучкой"
 msgid "For that, others see you too: your gamertag, your picture and the game you're playing. Nothing else, and only Pogues on your own network and VPNs."
 msgstr "Для этого и другие будут видеть вас: тег игрока, картинку профиля и игру, в которую вы играете. Больше ничего, и только в Pogue в вашей сети и ваших VPN."
 
-#: src/ui/consoles.rs:497
+#: src/ui/consoles.rs:490
 msgid "For the games of the PlayStation and most other consoles, from their next start. The one that saves power makes a laptop last longer and is slower."
 msgstr "Для игр PlayStation и большинства других консолей, со следующего запуска каждой. С энергосберегающей видеокартой ноутбук дольше работает от батареи, но игры идут медленнее."
 
@@ -2082,7 +2086,7 @@ msgstr "Предел частоты кадров"
 msgid "Frame rate patches"
 msgstr "Патчи частоты кадров"
 
-#: src/ui/mod.rs:1657
+#: src/ui/mod.rs:1658
 msgid "Framework packages and DLLs"
 msgstr "Пакеты платформ и DLL"
 
@@ -2098,15 +2102,15 @@ msgstr "Источник"
 msgid "From Pogue's list of games (the Microsoft Store didn't list them)."
 msgstr "Из списка игр Pogue (Microsoft Store их не выдал)."
 
-#: src/ui/mod.rs:2631
+#: src/ui/mod.rs:2632
 msgid "From a disc image (.iso, .cue/.bin, .mdf, .nrg…)…"
 msgstr "Из образа диска (.iso, .cue/.bin, .mdf, .nrg…)…"
 
-#: src/ui/mod.rs:2618
+#: src/ui/mod.rs:2619
 msgid "From a package file (.appx, .msix, bundles)…"
 msgstr "Из файла пакета (.appx, .msix, наборы)…"
 
-#: src/ui/mod.rs:2627
+#: src/ui/mod.rs:2628
 msgid "From a package folder…"
 msgstr "Из папки пакета…"
 
@@ -2126,11 +2130,11 @@ msgstr "Полная"
 msgid "Full screen"
 msgstr "На весь экран"
 
-#: src/ui/mod.rs:3515
+#: src/ui/mod.rs:3516
 msgid "Fullscreen (F11)"
 msgstr "Полноэкранный режим (F11)"
 
-#: src/bundle.rs:136
+#: src/bundle.rs:145
 #: src/ui/dialogs.rs:605
 #: src/ui/windows.rs:73
 msgid "Game"
@@ -2267,7 +2271,7 @@ msgstr "Игры увидят имя {name}."
 msgid "Games you have open get the new name at their next start."
 msgstr "Открытые игры получат новое имя при следующем запуске."
 
-#: src/bundle.rs:534
+#: src/bundle.rs:613
 #: src/net/send.rs:471
 #: src/net/send.rs:499
 msgid "Gathering the games' files"
@@ -2281,9 +2285,13 @@ msgstr "Общие"
 msgid "Generate code as it runs (a script engine or emulator)"
 msgstr "Создавать код во время работы (скриптовый движок или эмулятор)"
 
-#: src/ui/ready.rs:368
+#: src/ui/ready.rs:365
 msgid "Getting Pogue ready for every kind of game"
 msgstr "Pogue готовится к играм любого вида"
+
+#: src/arcade/files.rs:402
+msgid "Getting a file from the desk…"
+msgstr "Получаем файл от администратора…"
 
 #: src/ui/android.rs:100
 #: src/ui/android.rs:169
@@ -2291,11 +2299,10 @@ msgid "Getting ready for Android games"
 msgstr "Подготовка к играм для Android"
 
 #: src/ui/consoles.rs:145
-#: src/ui/consoles.rs:153
 msgid "Getting ready for {console} games"
 msgstr "Подготовка к играм для {console}"
 
-#: src/ps3.rs:207
+#: src/ps3.rs:241
 msgid "Getting the game ready. The first time takes a few minutes."
 msgstr "Подготовка игры. В первый раз это занимает несколько минут."
 
@@ -2319,7 +2326,7 @@ msgstr "Вернуться к этим"
 msgid "Going back changes the saves of every game on this card."
 msgstr "При возврате изменятся сохранения всех игр на этой карте."
 
-#: src/ui/consoles.rs:492
+#: src/ui/consoles.rs:485
 msgid "Graphics card"
 msgstr "Видеокарта"
 
@@ -2335,7 +2342,7 @@ msgstr "Серые"
 msgid "Green"
 msgstr "Зелёные"
 
-#: src/ui/mod.rs:2689
+#: src/ui/mod.rs:2690
 msgid "Grid"
 msgstr "Сетка"
 
@@ -2351,7 +2358,7 @@ msgstr "Открыто лобби для {title}"
 msgid "Have more memory and processor time when in front (game mode)"
 msgstr "Получать больше памяти и процессорного времени на переднем плане (игровой режим)"
 
-#: src/ui/arcade.rs:912
+#: src/ui/arcade.rs:916
 msgid "Heading"
 msgstr "Заголовок"
 
@@ -2372,7 +2379,7 @@ msgstr "Скрыть из библиотеки"
 msgid "Hide it here instead"
 msgstr "Лучше скрыть здесь"
 
-#: src/ui/mod.rs:3542
+#: src/ui/mod.rs:3543
 msgid "Hide the sidebar (Ctrl+B)"
 msgstr "Скрыть боковую панель (Ctrl+B)"
 
@@ -2385,11 +2392,11 @@ msgstr "Высокая"
 msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display and the graphics card."
 msgstr "Чем выше, тем чётче изображение и тем больше нагрузка на видеокарту. Автоматически — это с учётом экрана и видеокарты."
 
-#: src/ui/consoles.rs:285
+#: src/ui/consoles.rs:278
 msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display on a graphics card with enough memory, and is 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
 msgstr "Чем выше, тем чётче изображение и тем больше нагрузка на видеокарту. Автоматически — это по размеру экрана на видеокарте с достаточным объёмом памяти и 1x на встроенной графике процессора. Если в игре что-то выглядит неправильно, попробуйте 1x."
 
-#: src/ui/consoles.rs:284
+#: src/ui/consoles.rs:277
 msgid "Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
 msgstr "Чем выше, тем чётче изображение и тем больше нагрузка на видеокарту. Автоматически — это 2x на видеокарте с достаточным объёмом памяти и 1x на встроенной графике процессора. Если в игре что-то выглядит неправильно, попробуйте 1x."
 
@@ -2565,7 +2572,7 @@ msgstr "В меню приложений и на рабочем столе"
 msgid "In the colours a Game Boy Color gives this game, in gray, or in green"
 msgstr "В цветах, которые этой игре даёт Game Boy Color, в серых или в зелёных тонах"
 
-#: src/ui/consoles.rs:321
+#: src/ui/consoles.rs:314
 msgid "In the top left corner of the game"
 msgstr "В левом верхнем углу игры"
 
@@ -2645,7 +2652,7 @@ msgstr "Установите обновление этой игры ещё ра�
 msgid "Install wine-pogue updates automatically"
 msgstr "Устанавливать обновления wine-pogue автоматически"
 
-#: src/ui/mod.rs:2821
+#: src/ui/mod.rs:2822
 msgid "Install with:"
 msgstr "Установить с помощью:"
 
@@ -2661,7 +2668,7 @@ msgstr "Установить {version}"
 msgid "Installed data"
 msgstr "Установленные данные"
 
-#: src/wingames.rs:927
+#: src/wingames.rs:928
 msgid "Installer running: finish it in its own window ({file})"
 msgstr "Идёт установка: завершите её в отдельном окне ({file})"
 
@@ -2669,16 +2676,16 @@ msgstr "Идёт установка: завершите её в отдельно
 msgid "Installer running: finish it in its own window ({program})"
 msgstr "Идёт установка: завершите её в отдельном окне ({program})"
 
-#: src/consoles.rs:506
-#: src/ps3.rs:170
+#: src/consoles.rs:517
+#: src/ps3.rs:204
 msgid "Installing the {console}'s own software"
 msgstr "Установка системного ПО {console}"
 
-#: src/ui/mod.rs:1019
+#: src/ui/mod.rs:1020
 msgid "Installing wine-{version}"
 msgstr "Установка wine-{version}"
 
-#: src/ps3.rs:265
+#: src/ps3.rs:326
 msgid "Installing {name}"
 msgstr "Установка {name}"
 
@@ -2691,7 +2698,7 @@ msgstr[2] "Установка {n} игр для Android"
 
 #: src/android.rs:750
 #: src/ui/android.rs:76
-#: src/ui/mod.rs:728
+#: src/ui/mod.rs:729
 #: src/ui/windows.rs:286
 msgid "Installing {title}"
 msgstr "Установка {title}"
@@ -2701,7 +2708,7 @@ msgstr "Установка {title}"
 msgid "Installing {title} from its disc"
 msgstr "Установка {title} с диска"
 
-#: src/ui/mod.rs:730
+#: src/ui/mod.rs:731
 msgid "Installing {title} {version}"
 msgstr "Установка {title} {version}"
 
@@ -2731,7 +2738,7 @@ msgstr "Сейчас не играет"
 msgid "It goes in {folder}."
 msgstr "Место установки: {folder}."
 
-#: src/bundle.rs:198
+#: src/bundle.rs:241
 msgid "It is installed on the console, and only games on a disc or in a file can be sent"
 msgstr "Она установлена на консоль, а отправлять можно только игры на диске или в файле"
 
@@ -2747,9 +2754,13 @@ msgstr "Возможно, она была удалена. Откройте Pogue
 msgid "It may have been uninstalled. Open Pogue to see what is."
 msgstr "Возможно, она была удалена. Откройте Pogue, чтобы посмотреть, что установлено."
 
-#: src/ui/arcade.rs:942
+#: src/ui/arcade.rs:946
 msgid "It needs KWin or Mutter, and neither is on this computer. KDE Plasma brings KWin; on GNOME, install the package called mutter."
 msgstr "Для этого нужен KWin или Mutter, а на этом компьютере нет ни того, ни другого. KWin входит в состав KDE Plasma; в GNOME установите пакет mutter."
+
+#: src/bundle.rs:236
+msgid "It needs the licence or key it has on this computer, which isn't sent"
+msgstr "Ей нужна лицензия или ключ, которые есть на этом компьютере, а они не отправляются"
 
 #: src/ui/windows.rs:866
 msgid "It starts in real mode. Its 386 mode needs MS-DOS 3.1 to 4.01: tick Run in 386 mode and choose an MS-DOS boot floppy image (its first disk)."
@@ -2767,7 +2778,7 @@ msgstr "Игра запустится только у тех, кто готов.
 msgid "It uses no framework packages (VCLibs, .NET Native, WinUI) that wine-pogue has."
 msgstr "Оно не использует пакетов платформ (VCLibs, .NET Native, WinUI), которые есть в wine-pogue."
 
-#: src/ui/arcade.rs:945
+#: src/ui/arcade.rs:949
 msgid "It uses {program}."
 msgstr "Используется {program}."
 
@@ -2821,7 +2832,7 @@ msgstr "Её ярлык в Steam тоже удаляется (Steam должен
 msgid "Its boot menu doesn't wait 30 seconds at each start (BOOT.INI)"
 msgstr "Её меню загрузки больше не ждёт 30 секунд при каждом запуске (BOOT.INI)"
 
-#: src/ui/mod.rs:1465
+#: src/ui/mod.rs:1466
 msgid "Its crash report goes to Pogue Manager."
 msgstr "Отчёт о сбое поступит в Pogue Manager."
 
@@ -2950,13 +2961,13 @@ msgstr "Оставить здешние"
 msgid "Keep them all as they are"
 msgstr "Оставить все как есть"
 
-#: src/ui/consoles.rs:708
+#: src/ui/consoles.rs:701
 #: src/ui/tutorial.rs:171
 msgid "Keyboard"
 msgstr "Клавиатура"
 
 #: src/standard.rs:111
-#: src/ui/consoles.rs:598
+#: src/ui/consoles.rs:591
 msgid "Keyboard and mouse"
 msgstr "Клавиатура и мышь"
 
@@ -3040,12 +3051,12 @@ msgstr "L и R"
 msgid "Language"
 msgstr "Язык"
 
-#: src/ui/mod.rs:3473
+#: src/ui/mod.rs:3474
 msgid "Larger cards (Ctrl and +, Ctrl and the mouse wheel, or a controller's right shoulder button)"
 msgstr "Карточки крупнее (Ctrl и +, Ctrl и колесо мыши или правый бампер контроллера)"
 
-#: src/ui/mod.rs:2697
-#: src/ui/mod.rs:2700
+#: src/ui/mod.rs:2698
+#: src/ui/mod.rs:2701
 #: src/ui/sidebar.rs:294
 #: src/ui/sidebar.rs:310
 msgid "Last opened"
@@ -3060,11 +3071,11 @@ msgstr "Позже"
 msgid "Launchers"
 msgstr "Ярлыки"
 
-#: src/ui/mod.rs:3515
+#: src/ui/mod.rs:3516
 msgid "Leave fullscreen (F11)"
 msgstr "Выйти из полноэкранного режима (F11)"
 
-#: src/ui/arcade.rs:911
+#: src/ui/arcade.rs:915
 msgid "Leave one empty for Pogue's own text. You can also change them in Pogue Manager."
 msgstr "Если оставить поле пустым, будет текст Pogue. Тексты можно изменить и в Pogue Manager."
 
@@ -3158,7 +3169,7 @@ msgstr "Игры для Linux"
 msgid "Linux games set up in Pogue"
 msgstr "Игры для Linux, настроенные в Pogue"
 
-#: src/ui/mod.rs:2688
+#: src/ui/mod.rs:2689
 msgid "List"
 msgstr "Список"
 
@@ -3193,7 +3204,7 @@ msgstr "Заблокирован: время посетителя вышло"
 msgid "Look for UWP games already on this PC"
 msgstr "Найти UWP-игры, уже установленные на этом ПК"
 
-#: src/ui/mod.rs:2673
+#: src/ui/mod.rs:2674
 msgid "Look for games already on this PC"
 msgstr "Найти игры, уже установленные на этом ПК"
 
@@ -3209,7 +3220,7 @@ msgstr "Поискать игры ещё раз"
 msgid "Looking at what is on the disc"
 msgstr "Просмотр содержимого диска"
 
-#: src/consoles.rs:841
+#: src/consoles.rs:862
 msgid "Looking at {name}"
 msgstr "Проверяем {name}"
 
@@ -3225,11 +3236,11 @@ msgstr "Поиск игр Steam, Lutris, Heroic и Bottles…"
 msgid "Looking for a PlayStation 2 BIOS"
 msgstr "Поиск BIOS для PlayStation 2"
 
-#: src/ui/consoles.rs:626
+#: src/ui/consoles.rs:619
 msgid "Looking for controllers…"
 msgstr "Поиск контроллеров…"
 
-#: src/ui/mod.rs:2258
+#: src/ui/mod.rs:2259
 msgid "Looking for games on this PC"
 msgstr "Поиск игр на этом ПК"
 
@@ -3242,21 +3253,20 @@ msgid "Looking for other players…"
 msgstr "Поиск других игроков…"
 
 #: src/iso.rs:690
-#: src/wingames.rs:965
+#: src/wingames.rs:966
 msgid "Looking for what it installed"
 msgstr "Поиск установленного"
 
 #: src/android.rs:185
-#: src/consoles.rs:462
-#: src/consoles.rs:473
+#: src/consoles.rs:484
 msgid "Looking for what to download"
 msgstr "Поиск того, что нужно скачать"
 
-#: src/ui/consoles.rs:472
+#: src/ui/consoles.rs:465
 msgid "Looking in your Downloads folder…"
 msgstr "Поиск в папке «Загрузки»…"
 
-#: src/ui/mod.rs:2259
+#: src/ui/mod.rs:2260
 msgid "Looking in ~/Games and Lutris's prefixes"
 msgstr "Поиск в ~/Games и префиксах Lutris"
 
@@ -3296,15 +3306,15 @@ msgstr "Совершать телефонные звонки"
 msgid "Make purchases in the Store"
 msgstr "Совершать покупки в Store"
 
-#: src/ui/ready.rs:361
+#: src/ui/ready.rs:358
 msgid "Make this smaller: it goes on in the background"
 msgstr "Свернуть: загрузка продолжится в фоне"
 
-#: src/runtime.rs:372
+#: src/runtime.rs:382
 msgid "Making a runner from the build in {folder}"
 msgstr "Создание раннера из сборки в {folder}"
 
-#: src/runtime.rs:402
+#: src/runtime.rs:412
 msgid "Making a runner from your wine-pogue build"
 msgstr "Создание раннера из вашей сборки wine-pogue"
 
@@ -3312,7 +3322,7 @@ msgstr "Создание раннера из вашей сборки wine-pogue"
 msgid "Making the AppImage"
 msgstr "Создание AppImage"
 
-#: src/setup.rs:160
+#: src/setup.rs:159
 msgid "Making the Wine prefixes games start in"
 msgstr "Создание префиксов Wine, в которых запускаются игры"
 
@@ -3346,7 +3356,7 @@ msgstr "Оверлей MangoHud"
 msgid "Master System game"
 msgstr "Игра для Master System"
 
-#: src/ui/mod.rs:3493
+#: src/ui/mod.rs:3494
 msgid "Maximise"
 msgstr "Развернуть"
 
@@ -3378,7 +3388,7 @@ msgstr "Средняя кнопка мыши"
 msgid "Minecraft skin"
 msgstr "Скин Minecraft"
 
-#: src/ui/mod.rs:3367
+#: src/ui/mod.rs:3368
 msgid "Minimise"
 msgstr "Свернуть"
 
@@ -3386,7 +3396,7 @@ msgstr "Свернуть"
 msgid "Minimise while a game runs"
 msgstr "Сворачивать, пока идёт игра"
 
-#: src/ui/mod.rs:2997
+#: src/ui/mod.rs:2998
 msgid "Missing on this PC: {list}."
 msgstr "Отсутствует на этом ПК: {list}."
 
@@ -3395,7 +3405,7 @@ msgstr "Отсутствует на этом ПК: {list}."
 msgid "More in the sidebar."
 msgstr "Больше — на боковой панели."
 
-#: src/ui/consoles.rs:298
+#: src/ui/consoles.rs:291
 msgid "More options"
 msgstr "Другие параметры"
 
@@ -3424,11 +3434,11 @@ msgstr "Мышь"
 msgid "Mouse pointer"
 msgstr "Указатель мыши"
 
-#: src/ui/mod.rs:3058
+#: src/ui/mod.rs:3059
 msgid "Mouse pointer:"
 msgstr "Указатель мыши:"
 
-#: src/ui/mod.rs:1516
+#: src/ui/mod.rs:1517
 msgid "Moving {name} {slot} to a version of its own"
 msgstr "Перенос {name} {slot} в отдельную версию"
 
@@ -3440,8 +3450,8 @@ msgstr "Музыка"
 msgid "NES game"
 msgstr "Игра для NES"
 
-#: src/ui/mod.rs:2696
-#: src/ui/mod.rs:2700
+#: src/ui/mod.rs:2697
+#: src/ui/mod.rs:2701
 #: src/ui/windows.rs:214
 #: src/ui/windows.rs:650
 #: src/ui/windows.rs:751
@@ -3449,7 +3459,7 @@ msgstr "Игра для NES"
 msgid "Name"
 msgstr "Название"
 
-#: src/ui/ready.rs:547
+#: src/ui/ready.rs:544
 msgid "Needs a file from you"
 msgstr "Нужен ваш файл"
 
@@ -3545,7 +3555,7 @@ msgstr "Без окна приветствия при каждом запуск�
 msgid "No add-ons are listed for this game."
 msgstr "Для этой игры нет дополнений."
 
-#: src/ui/consoles.rs:734
+#: src/ui/consoles.rs:727
 msgid "No controller is plugged in."
 msgstr "Ни один контроллер не подключён."
 
@@ -3557,7 +3567,7 @@ msgstr "В прошлый раз копия не была создана: {why}"
 msgid "No game has this in its name."
 msgstr "Игр с таким названием нет."
 
-#: src/main.rs:728
+#: src/main.rs:752
 msgid "No game is called {id}"
 msgstr "Нет игры с названием {id}"
 
@@ -3573,7 +3583,7 @@ msgstr "Без сетевой игры"
 msgid "No network: Windows 3.0's setup finds one in DOSBox-X that isn't there, and warns about it at each start"
 msgstr "Без сети: установщик Windows 3.0 находит в DOSBox-X сеть, которой нет, и предупреждает о ней при каждом запуске"
 
-#: src/ui/mod.rs:1260
+#: src/ui/mod.rs:1261
 msgid "No other UWP games found in ~/Games or Lutris's prefixes."
 msgstr "Других UWP-игр в ~/Games и префиксах Lutris не найдено."
 
@@ -3626,11 +3636,11 @@ msgstr "Нет: играм сообщается, что геолокация в�
 msgid "Normal"
 msgstr "Обычная"
 
-#: src/ui/mod.rs:2171
+#: src/ui/mod.rs:2172
 msgid "Not deleting {folder}: it isn't only this game's prefix."
 msgstr "{folder} не удаляется: это не только префикс этой игры."
 
-#: src/ui/ready.rs:548
+#: src/ui/ready.rs:545
 msgid "Not downloaded"
 msgstr "Не загружено"
 
@@ -3648,8 +3658,8 @@ msgstr "Ещё не установлена: запустите, чтобы ус�
 
 #: src/background.rs:148
 #: src/ui/arcade.rs:592
-#: src/ui/consoles.rs:424
-#: src/ui/consoles.rs:484
+#: src/ui/consoles.rs:417
+#: src/ui/consoles.rs:477
 #: src/ui/dialogs.rs:427
 #: src/ui/nearby.rs:194
 #: src/ui/nearby.rs:203
@@ -3662,7 +3672,7 @@ msgstr "Не сейчас"
 msgid "Not now, they say"
 msgstr "Отвечает: не сейчас"
 
-#: src/ui/ready.rs:549
+#: src/ui/ready.rs:546
 msgid "Not on this computer"
 msgstr "Не на этом компьютере"
 
@@ -3694,11 +3704,11 @@ msgstr "За пределами компьютера ничего не дост�
 msgid "Nothing beyond this computer is reachable: no internet, no LAN games"
 msgstr "За пределами этого компьютера ничего не доступно: ни интернета, ни игр по локальной сети"
 
-#: src/ui/consoles.rs:605
+#: src/ui/consoles.rs:598
 msgid "Nothing left"
 msgstr "Ничего не осталось"
 
-#: src/runtime.rs:734
+#: src/runtime.rs:744
 msgid "Nothing to remove"
 msgstr "Нечего удалять"
 
@@ -3710,10 +3720,6 @@ msgstr "Num Lock"
 #: src/ui/arcade.rs:597
 msgid "OK"
 msgstr "OK"
-
-#: src/bundle.rs:201
-msgid "Of Linux games, only those in one file (AppImages) can be sent"
-msgstr "Из игр для Linux можно отправлять только те, что состоят из одного файла (AppImage)"
 
 #: src/psx.rs:16
 #: src/standard.rs:80
@@ -3735,7 +3741,7 @@ msgid "Off, Pogue stays behind the game, with no glimpse of the desktop while it
 msgstr "Если выключено, Pogue остаётся за игрой, и рабочий стол не мелькает при её запуске и закрытии. В любом случае Pogue снова выходит на передний план, когда игра закрывается."
 
 #: src/playstation.rs:120
-#: src/ui/consoles.rs:322
+#: src/ui/consoles.rs:315
 msgid "Off, no controller shakes in this game"
 msgstr "Если выключено, геймпады в этой игре не вибрируют"
 
@@ -3767,11 +3773,11 @@ msgstr "Предлагать себя при подключении диска �
 msgid "Offer services to other apps"
 msgstr "Предоставлять службы другим приложениям"
 
-#: src/ui/mod.rs:2662
+#: src/ui/mod.rs:2663
 msgid "Old Windows from a folder: setup disk files, a CD's files or an installed Windows…"
 msgstr "Старые Windows из папки: файлы установочных дискет, CD или установленной системы…"
 
-#: src/ui/mod.rs:2667
+#: src/ui/mod.rs:2668
 msgid "Old Windows from an image file: a CD (.iso), floppy (.img) or hard disk image…"
 msgstr "Старые Windows из файла образа: CD (.iso), дискеты (.img) или жёсткого диска…"
 
@@ -3784,7 +3790,7 @@ msgstr "Старые копии со временем удаляются. Отм
 msgid "On"
 msgstr "Вкл."
 
-#: src/ui/arcade.rs:939
+#: src/ui/arcade.rs:943
 msgid "On a normal desktop a visitor can still get to other programs with the keyboard. With this, the login screen has a session called Pogue Arcade, where there is only Pogue. Give visitors a user account of their own, which doesn't need your password, and choose the session there."
 msgstr "На обычном рабочем столе посетитель всё же может добраться с клавиатуры до других программ. Здесь можно добавить на экран входа сеанс Pogue Arcade, в котором есть только Pogue. Заведите для посетителей учётную запись, для которой не нужен ваш пароль, и выберите для неё этот сеанс."
 
@@ -3849,7 +3855,7 @@ msgstr "Один файл для запуска вместо папки, где 
 msgid "One file with these games, their pictures and settings, to add them to Pogue on another computer"
 msgstr "Один файл с этими играми, их картинками и настройками, чтобы добавить их в Pogue на другом компьютере"
 
-#: src/ui/consoles.rs:513
+#: src/ui/consoles.rs:506
 msgid "One is enough. With several, each game gets the one from its own part of the world."
 msgstr "Одного достаточно. Если их несколько, каждая игра получает тот, что из её части света."
 
@@ -3869,7 +3875,7 @@ msgstr "Сетевые игры по интернету и локальной с
 msgid "Only for those who have the game: it can't be sent ({reason})."
 msgstr "Только для тех, у кого есть эта игра: отправить её нельзя ({reason})."
 
-#: src/bundle.rs:620
+#: src/bundle.rs:699
 msgid "Only games set up in Pogue itself can be sent"
 msgstr "Отправлять можно только игры, настроенные в самом Pogue"
 
@@ -3904,8 +3910,8 @@ msgstr "Откройте Pogue один раз: он загрузит ранне
 msgid "Open Windows programs (.exe, .msi) with wine-pogue"
 msgstr "Открывать программы Windows (.exe, .msi) через wine-pogue"
 
-#: src/ui/mod.rs:1273
-#: src/ui/mod.rs:1282
+#: src/ui/mod.rs:1274
+#: src/ui/mod.rs:1283
 msgid "Open folder"
 msgstr "Открыть папку"
 
@@ -4041,11 +4047,11 @@ msgid "Other…"
 msgstr "Другое…"
 
 #: src/ui/activity.rs:86
-#: src/ui/mod.rs:2887
+#: src/ui/mod.rs:2888
 msgid "Output"
 msgstr "Вывод"
 
-#: src/ui/mod.rs:3058
+#: src/ui/mod.rs:3059
 msgid "Over the game's windows. Hidden until the mouse moves: it shows when you move or click the mouse, and hides again after a few seconds, so it isn't left over the picture while you play with a controller."
 msgstr "Поверх окон игры. «Скрыт, пока не двинется мышь»: появляется, когда вы двигаете мышь или щёлкаете, и снова исчезает через несколько секунд, чтобы не оставаться поверх картинки, пока вы играете на контроллере."
 
@@ -4073,7 +4079,7 @@ msgid "Package folder missing"
 msgstr "Папка пакета отсутствует"
 
 #: src/appx.rs:200
-#: src/bundle.rs:559
+#: src/bundle.rs:638
 msgid "Packing"
 msgstr "Упаковка"
 
@@ -4081,7 +4087,7 @@ msgstr "Упаковка"
 msgid "Packing {name}"
 msgstr "Упаковка {name}"
 
-#: src/ui/mod.rs:2078
+#: src/ui/mod.rs:2079
 msgid "Packing {title} into an .appx"
 msgstr "Упаковка {title} в .appx"
 
@@ -4149,11 +4155,11 @@ msgstr "Разрешения"
 msgid "Phone window (Windows 10 Mobile)"
 msgstr "Окно телефона (Windows 10 Mobile)"
 
-#: src/ui/mod.rs:2663
+#: src/ui/mod.rs:2664
 msgid "Pick a folder with Windows 3.x, 95, 98 or ME in it: its setup disks' files copied together, its CD's files, or the C: folder of an installed one."
 msgstr "Выберите папку с Windows 3.x, 95, 98 или ME: файлы её установочных дискет, скопированные вместе, файлы её CD или папку C: установленной системы."
 
-#: src/ui/mod.rs:2668
+#: src/ui/mod.rs:2669
 msgid "Pick one file: a CD image, the first setup floppy's image, or a hard disk image with Windows on it."
 msgstr "Выберите один файл: образ CD, образ первой установочной дискеты или образ жёсткого диска с Windows."
 
@@ -4182,9 +4188,9 @@ msgstr "Форма изображения"
 msgid "Picture:"
 msgstr "Картинка:"
 
-#: src/ui/mod.rs:1667
-#: src/ui/mod.rs:1669
-#: src/ui/mod.rs:1699
+#: src/ui/mod.rs:1668
+#: src/ui/mod.rs:1670
+#: src/ui/mod.rs:1700
 msgid "Pictures"
 msgstr "Картинки"
 
@@ -4212,7 +4218,7 @@ msgstr "Идеальные пиксели со строками развёртк
 msgid "Pixels"
 msgstr "Пиксели"
 
-#: src/ui/consoles.rs:460
+#: src/ui/consoles.rs:453
 msgid "Play"
 msgstr "Играть"
 
@@ -4228,8 +4234,8 @@ msgstr "Играть в сетевые игры"
 msgid "Play one console together"
 msgstr "Играть вместе на одной консоли"
 
-#: src/ui/mod.rs:2698
-#: src/ui/mod.rs:2701
+#: src/ui/mod.rs:2699
+#: src/ui/mod.rs:2702
 #: src/ui/sidebar.rs:295
 #: src/ui/sidebar.rs:311
 msgid "Play time"
@@ -4249,15 +4255,15 @@ msgstr "Играйте с другими в вашей сети"
 msgid "PlayStation 2 game"
 msgstr "Игра для PlayStation 2"
 
-#: src/ui/ready.rs:374
+#: src/ui/ready.rs:371
 msgid "PlayStation 2 games also need a file from you, their BIOS: choose PlayStation games below to add it."
 msgstr "Играм для PlayStation 2 нужен ещё и ваш файл — их BIOS: чтобы добавить его, выберите ниже «Игры для PlayStation»."
 
-#: src/ui/consoles.rs:468
+#: src/ui/consoles.rs:461
 msgid "PlayStation 2 games need the BIOS of a PlayStation 2, a file only you can bring. Drop yours on this window, its file or the folder it is in, or choose it here."
 msgstr "Играм для PlayStation 2 нужен BIOS от PlayStation 2 — файл, который можете предоставить только вы. Перетащите свой в это окно (сам файл или папку, где он лежит) или выберите его здесь."
 
-#: src/ui/ready.rs:463
+#: src/ui/ready.rs:460
 msgid "PlayStation 2 games need the BIOS of a PlayStation 2. Click to add yours."
 msgstr "Играм для PlayStation 2 нужен BIOS от PlayStation 2. Щёлкните, чтобы добавить свой."
 
@@ -4277,11 +4283,11 @@ msgstr "Игра для PlayStation"
 msgid "PlayStation games"
 msgstr "Игры для PlayStation"
 
-#: src/ui/consoles.rs:529
+#: src/ui/consoles.rs:522
 msgid "PlayStation games aren't set up yet: drop one on Pogue."
 msgstr "Игры для PlayStation ещё не настроены: перетащите любую в Pogue."
 
-#: src/ui/consoles.rs:630
+#: src/ui/consoles.rs:623
 msgid "Player 1 has your saves. The others have saves of their own, kept for the next time."
 msgstr "У игрока 1 ваши сохранения. У остальных свои, они сохранятся до следующего раза."
 
@@ -4294,9 +4300,9 @@ msgid "Player profile"
 msgstr "Профиль игрока"
 
 #: src/instances.rs:684
-#: src/ui/consoles.rs:604
-#: src/ui/consoles.rs:721
-#: src/ui/consoles.rs:723
+#: src/ui/consoles.rs:597
+#: src/ui/consoles.rs:714
+#: src/ui/consoles.rs:716
 #: src/ui/history.rs:48
 msgid "Player {n}"
 msgstr "Игрок {n}"
@@ -4305,7 +4311,7 @@ msgstr "Игрок {n}"
 msgid "Player {n}: the memory card all games share"
 msgstr "Игрок {n}: общая карта памяти всех игр"
 
-#: src/ui/consoles.rs:590
+#: src/ui/consoles.rs:583
 #: src/ui/sidebar.rs:433
 msgid "Players"
 msgstr "Игроки"
@@ -4350,7 +4356,7 @@ msgstr "Если всё верно, Pogue Manager показывает те же
 msgid "Pogue Manager, on your own computer, shows every computer in arcade mode in your network and gives time to them. Pair it once with each."
 msgstr "Pogue Manager на вашем собственном компьютере показывает все компьютеры вашей сети в режиме клуба и выдаёт им время. С каждым его нужно связать один раз."
 
-#: src/ui/ready.rs:374
+#: src/ui/ready.rs:371
 msgid "Pogue also tries again the next time it starts."
 msgstr "Pogue также попробует снова при следующем запуске."
 
@@ -4358,11 +4364,11 @@ msgstr "Pogue также попробует снова при следующем
 msgid "Pogue and its games start fullscreen, for a Steam Deck or a TV. F11 switches back."
 msgstr "Pogue и его игры запускаются в полноэкранном режиме — для Steam Deck или телевизора. F11 возвращает обратно."
 
-#: src/ui/consoles.rs:412
+#: src/ui/consoles.rs:405
 msgid "Pogue asks this once for each game."
 msgstr "Pogue спрашивает об этом один раз для каждой игры."
 
-#: src/ui/mod.rs:1675
+#: src/ui/mod.rs:1676
 msgid "Pogue bundle"
 msgstr "Архив Pogue"
 
@@ -4410,7 +4416,7 @@ msgstr "Pogue больше нет в меню. Это окно работает,
 msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, and the others are offered for installing. The files stay where they are."
 msgstr "Pogue ищет игры в этих папках при запуске и пока открыт. Те, в которые можно играть сразу, добавляются в библиотеку, а остальные предлагается установить. Файлы остаются на месте."
 
-#: src/ui/consoles.rs:469
+#: src/ui/consoles.rs:462
 msgid "Pogue makes a copy of its own and leaves yours where it is. One is enough for every game."
 msgstr "Pogue делает собственную копию, а ваш файл оставляет на месте. Одного достаточно для всех игр."
 
@@ -4418,13 +4424,17 @@ msgstr "Pogue делает собственную копию, а ваш файл
 msgid "Pogue makes a copy when a game has closed and its saves have changed. What is there now is copied before you go back, so nothing is lost."
 msgstr "Pogue создаёт копию, когда игра закрыта и её сохранения изменились. Перед возвратом копируется то, что есть сейчас, так что ничего не пропадёт."
 
-#: src/ui/consoles.rs:193
+#: src/ui/consoles.rs:186
 msgid "Pogue needs a small extra part to play {console} games, downloaded once."
 msgstr "Для игр {console} Pogue нужен небольшой дополнительный компонент, он скачивается один раз."
 
-#: src/ui/consoles.rs:192
+#: src/ui/consoles.rs:185
 msgid "Pogue needs an extra part to play {console} games, and the console's own software, which comes from Sony. Both are downloaded once."
 msgstr "Для игр {console} Pogue нужны дополнительный компонент и системное ПО консоли от Sony. И то и другое скачивается один раз."
+
+#: src/bundle.rs:245
+msgid "Pogue only knows its program: add the game's whole folder, and it can be sent"
+msgstr "Pogue знает только её программу: добавьте всю папку игры, и её можно будет отправить"
 
 #: src/ui/nearby.rs:807
 msgid "Pogue stays there for your friends"
@@ -4435,15 +4445,15 @@ msgid "Pogue will no longer look through this folder. Its games stay in the libr
 msgstr "Pogue больше не будет искать игры в этой папке. Уже найденные останутся в библиотеке."
 
 #: src/ui/dialogs.rs:414
-#: src/ui/mod.rs:831
+#: src/ui/mod.rs:832
 msgid "Pogue {version} is available"
 msgstr "Доступен Pogue {version}"
 
-#: src/ui/mod.rs:830
+#: src/ui/mod.rs:831
 msgid "Pogue {version} is being installed"
 msgstr "Устанавливается Pogue {version}"
 
-#: src/ui/mod.rs:833
+#: src/ui/mod.rs:834
 msgid "Pogue {version} is the newest"
 msgstr "Pogue {version} — последняя версия"
 
@@ -4459,11 +4469,11 @@ msgstr "Pogue {version}, ID {id}"
 msgid "Pogue's logo, until you choose one."
 msgstr "Логотип Pogue, пока вы не выберете свой."
 
-#: src/setup.rs:195
+#: src/setup.rs:197
 msgid "Pogue's prefixes are ready and every runtime and framework is downloaded"
 msgstr "Префиксы Pogue готовы, все среды выполнения и платформы загружены"
 
-#: src/setup.rs:197
+#: src/setup.rs:199
 msgid "Pogue's prefixes are ready; some downloads failed ({what}), tried again on the next start"
 msgstr "Префиксы Pogue готовы; некоторые загрузки не удались ({what}), они повторятся при следующем запуске"
 
@@ -4532,7 +4542,7 @@ msgstr "Предоставлять веб-вход другим приложен
 msgid "Purchases in games and add-ons"
 msgstr "Покупки в играх и покупка дополнений"
 
-#: src/ui/consoles.rs:694
+#: src/ui/consoles.rs:687
 msgid "Put commas between several. It counts for the games of every console, from their next start."
 msgstr "Несколько разделяйте запятыми. Это действует для игр всех консолей со следующего запуска."
 
@@ -4540,21 +4550,21 @@ msgstr "Несколько разделяйте запятыми. Это дей�
 msgid "Put inside the package, in its redist folder, where wine-pogue takes them from on install: it then sets the game up with no downloads. Windows ignores the folder."
 msgstr "Помещаются внутрь пакета, в его папку redist, откуда wine-pogue берёт их при установке: тогда игра настраивается без загрузок. Windows эту папку игнорирует."
 
-#: src/bundle.rs:1173
+#: src/bundle.rs:1358
 msgid "Putting DOSBox-X in place"
 msgstr "Размещение DOSBox-X"
 
-#: src/wingames.rs:595
+#: src/wingames.rs:596
 msgid "Putting DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) in the prefix"
 msgstr "Добавление DXVK и vkd3d-proton (Direct3D 10–12 через Vulkan) в префикс"
 
-#: src/bundle.rs:1106
-#: src/bundle.rs:1190
-#: src/bundle.rs:1231
+#: src/bundle.rs:1291
+#: src/bundle.rs:1375
+#: src/bundle.rs:1419
 msgid "Putting back {title}'s saves"
 msgstr "Восстановление сохранений {title}"
 
-#: src/bundle.rs:1167
+#: src/bundle.rs:1352
 msgid "Putting the {runner} runner in place"
 msgstr "Размещение раннера {runner}"
 
@@ -4638,7 +4648,7 @@ msgstr "Читать записи звонков"
 msgid "Read the PC's hardware details (SMBIOS)"
 msgstr "Читать сведения об оборудовании ПК (SMBIOS)"
 
-#: src/ui/mod.rs:2607
+#: src/ui/mod.rs:2608
 msgid "Read the library again"
 msgstr "Перечитать библиотеку"
 
@@ -4654,16 +4664,16 @@ msgstr "Читать журнал звонков"
 msgid "Read your notifications"
 msgstr "Читать ваши уведомления"
 
-#: src/ui/mod.rs:1886
+#: src/ui/mod.rs:1887
 msgid "Reading {file}"
 msgstr "Чтение {file}"
 
 #: src/playstation.rs:118
-#: src/ui/consoles.rs:316
+#: src/ui/consoles.rs:309
 msgid "Reads the disc faster than the console could. A few games have trouble with it."
 msgstr "Диск читается быстрее, чем это могла консоль. С некоторыми играми возникают проблемы."
 
-#: src/ui/ready.rs:546
+#: src/ui/ready.rs:543
 msgid "Ready"
 msgstr "Готово"
 
@@ -4720,8 +4730,8 @@ msgstr "Регистрироваться в папке «Игры»"
 msgid "Registering the game in its prefix"
 msgstr "Регистрация игры в её префиксе"
 
-#: src/ui/consoles.rs:226
-#: src/ui/consoles.rs:506
+#: src/ui/consoles.rs:219
+#: src/ui/consoles.rs:499
 #: src/ui/dialogs.rs:210
 #: src/ui/dialogs.rs:451
 #: src/ui/folders.rs:269
@@ -4743,7 +4753,7 @@ msgstr "Удалить Pogue с этого компьютера…"
 msgid "Remove from Steam"
 msgstr "Удалить из Steam"
 
-#: src/ui/arcade.rs:947
+#: src/ui/arcade.rs:951
 msgid "Remove it from the login screen…"
 msgstr "Убрать с экрана входа…"
 
@@ -4771,7 +4781,7 @@ msgstr "Удалить версию {version}"
 msgid "Remove version {version}…"
 msgstr "Удалить версию {version}…"
 
-#: src/ui/consoles.rs:216
+#: src/ui/consoles.rs:209
 msgid "Remove {title} from the library?"
 msgstr "Удалить {title} из библиотеки?"
 
@@ -4783,11 +4793,11 @@ msgstr "Удалить {title}?"
 msgid "Remove:"
 msgstr "Удалить:"
 
-#: src/ui/mod.rs:2087
+#: src/ui/mod.rs:2088
 msgid "Removed from Steam."
 msgstr "Удалено из Steam."
 
-#: src/runtime.rs:739
+#: src/runtime.rs:749
 msgid "Removed the old wine-uwp copy: games run on the runner now"
 msgstr "Старая копия wine-uwp удалена: теперь игры запускаются в раннере"
 
@@ -4801,25 +4811,25 @@ msgstr "Удаляет то, что wine-pogue для неё настроил: �
 msgid "Remove…"
 msgstr "Удалить…"
 
-#: src/ui/mod.rs:2187
+#: src/ui/mod.rs:2188
 msgid "Removing its prefix"
 msgstr "Удаление её префикса"
 
-#: src/ui/arcade.rs:948
+#: src/ui/arcade.rs:952
 msgid "Removing the login session"
 msgstr "Удаление сеанса с экрана входа"
 
-#: src/runtime.rs:595
-#: src/runtime.rs:721
-#: src/ui/mod.rs:644
+#: src/runtime.rs:605
+#: src/runtime.rs:731
+#: src/ui/mod.rs:645
 msgid "Removing the old wine-pogue"
 msgstr "Удаление старого wine-pogue"
 
-#: src/ui/mod.rs:640
+#: src/ui/mod.rs:641
 msgid "Removing the old wine-uwp copy"
 msgstr "Удаление старой копии wine-uwp"
 
-#: src/runtime.rs:736
+#: src/runtime.rs:746
 msgid "Removing the old wine-uwp copy in {folder}"
 msgstr "Удаление старой копии wine-uwp в {folder}"
 
@@ -4828,7 +4838,7 @@ msgstr "Удаление старой копии wine-uwp в {folder}"
 msgid "Removing the unfinished copy"
 msgstr "Удаление незавершённой копии"
 
-#: src/ui/mod.rs:2239
+#: src/ui/mod.rs:2240
 msgid "Removing version {slot} of {title}"
 msgstr "Удаление версии {slot} игры {title}"
 
@@ -4838,15 +4848,15 @@ msgstr "Удаление {name}"
 
 #: src/android.rs:786
 #: src/ui/android.rs:229
-#: src/ui/mod.rs:2215
+#: src/ui/mod.rs:2216
 msgid "Removing {title}"
 msgstr "Удаление {title}"
 
-#: src/ui/mod.rs:2183
+#: src/ui/mod.rs:2184
 msgid "Removing {title} {version}"
 msgstr "Удаление {title} {version}"
 
-#: src/ui/consoles.rs:245
+#: src/ui/consoles.rs:238
 msgid "Removing {title}: {e}"
 msgstr "Удаление {title}: {e}"
 
@@ -4871,7 +4881,7 @@ msgstr "Заменить их (сначала здешние будут сохр
 msgid "Report no internet connection to the app"
 msgstr "Сообщать приложению об отсутствии подключения к интернету"
 
-#: src/ui/consoles.rs:736
+#: src/ui/consoles.rs:729
 #: src/ui/windows.rs:949
 #: src/ui/windows.rs:1255
 #: src/ui/windows.rs:1381
@@ -4885,7 +4895,7 @@ msgstr "Сбросить по умолчанию"
 #: src/standard.rs:77
 #: src/standard.rs:102
 #: src/standard.rs:138
-#: src/ui/consoles.rs:276
+#: src/ui/consoles.rs:269
 msgid "Resolution"
 msgstr "Разрешение"
 
@@ -4893,7 +4903,7 @@ msgstr "Разрешение"
 msgid "Restarting Pogue"
 msgstr "Перезапуск Pogue"
 
-#: src/ui/mod.rs:3493
+#: src/ui/mod.rs:3494
 msgid "Restore the window"
 msgstr "Восстановить окно"
 
@@ -4931,7 +4941,7 @@ msgstr "Правый стик"
 msgid "Right stick click (R3)"
 msgstr "Нажатие правого стика (R3)"
 
-#: src/ui/consoles.rs:313
+#: src/ui/consoles.rs:306
 msgid "Roads, floors and walls stay sharp into the distance. In rare cases something looks wrong with it."
 msgstr "Дороги, полы и стены остаются чёткими вдали. В редких случаях что-то выглядит неправильно."
 
@@ -5012,11 +5022,11 @@ msgstr "Сохранить"
 msgid "Save by itself"
 msgstr "Автосохранение"
 
-#: src/ui/mod.rs:1676
+#: src/ui/mod.rs:1677
 msgid "Save the games as a .pogue bundle"
 msgstr "Сохранить игры как архив .pogue"
 
-#: src/ui/mod.rs:1672
+#: src/ui/mod.rs:1673
 msgid "Save the package as"
 msgstr "Сохранить пакет как"
 
@@ -5024,18 +5034,18 @@ msgstr "Сохранить пакет как"
 msgid "Saved as you change them; used from the next start, by launchers too."
 msgstr "Сохраняются сразу при изменении; применяются со следующего запуска, в том числе через ярлыки."
 
-#: src/ui/mod.rs:2081
+#: src/ui/mod.rs:2082
 msgid "Saved {file}"
 msgstr "Сохранено: {file}"
 
-#: src/bundle.rs:600
+#: src/bundle.rs:679
 msgid "Saved {file} ({size}, {n} game)"
 msgid_plural "Saved {file} ({size}, {n} games)"
 msgstr[0] "Сохранено: {file} ({size}, {n} игра)"
 msgstr[1] "Сохранено: {file} ({size}, {n} игры)"
 msgstr[2] "Сохранено: {file} ({size}, {n} игр)"
 
-#: src/ui/mod.rs:1281
+#: src/ui/mod.rs:1282
 msgid "Saved {file}."
 msgstr "Сохранено: {file}."
 
@@ -5106,7 +5116,7 @@ msgstr "Scroll Lock"
 msgid "Search"
 msgstr "Поиск"
 
-#: src/ui/mod.rs:2541
+#: src/ui/mod.rs:2542
 msgid "Search  (type, or Ctrl+F)"
 msgstr "Поиск  (введите текст или Ctrl+F)"
 
@@ -5244,7 +5254,7 @@ msgstr[2] "Отправлено {n} игр на {name}"
 msgid "Set it up"
 msgstr "Настроить"
 
-#: src/ui/consoles.rs:204
+#: src/ui/consoles.rs:197
 msgid "Set it up and add"
 msgstr "Настроить и добавить"
 
@@ -5276,7 +5286,7 @@ msgstr "Настройка"
 msgid "Setting up Pogue's prefixes and downloading frameworks"
 msgstr "Настройка префиксов Pogue и загрузка платформ"
 
-#: src/ui/mod.rs:1513
+#: src/ui/mod.rs:1514
 msgid "Setting up the other versions of your games"
 msgstr "Настройка других версий ваших игр"
 
@@ -5294,13 +5304,13 @@ msgstr "Настройка присланного с {name}"
 msgid "Setting up {file}"
 msgstr "Настройка {file}"
 
-#: src/ui/mod.rs:1994
+#: src/ui/mod.rs:1995
 #: src/uwp.rs:348
 msgid "Setting up {name}"
 msgstr "Настройка {name}"
 
 #: src/ui/dialogs.rs:883
-#: src/ui/mod.rs:3532
+#: src/ui/mod.rs:3533
 msgid "Settings"
 msgstr "Настройки"
 
@@ -5308,11 +5318,11 @@ msgstr "Настройки"
 msgid "Settings can show hidden games again"
 msgstr "В настройках скрытые игры можно снова показать"
 
-#: src/ui/consoles.rs:524
+#: src/ui/consoles.rs:517
 msgid "Settings made for each game are used by themselves. The last ones came: {when}"
 msgstr "Настройки для отдельных игр применяются сами. Последние получены: {when}"
 
-#: src/ui/consoles.rs:304
+#: src/ui/consoles.rs:297
 msgid "Settings made for this game"
 msgstr "Настройки для этой игры"
 
@@ -5341,7 +5351,7 @@ msgstr "Программа установки по очереди просит �
 msgid "Setup runs by itself, without questions, then Windows starts as it will each time."
 msgstr "Установка идёт сама, без вопросов, а потом Windows запускается уже как обычно."
 
-#: src/ui/consoles.rs:670
+#: src/ui/consoles.rs:663
 msgid "Several players at this computer"
 msgstr "Несколько игроков за этим компьютером"
 
@@ -5403,7 +5413,7 @@ msgstr "Чёткие пиксели в целых размерах с тёмны
 msgid "Sharp, smoothed edges"
 msgstr "Чёткие, со сглаженными краями"
 
-#: src/ui/consoles.rs:313
+#: src/ui/consoles.rs:306
 msgid "Sharper textures"
 msgstr "Более чёткие текстуры"
 
@@ -5475,12 +5485,12 @@ msgstr "Показывать уведомления с действиями"
 msgid "Show on the lock screen"
 msgstr "Показываться на экране блокировки"
 
-#: src/ui/ready.rs:348
+#: src/ui/ready.rs:345
 msgid "Show the downloads"
 msgstr "Показать загрузки"
 
 #: src/playstation.rs:119
-#: src/ui/consoles.rs:321
+#: src/ui/consoles.rs:314
 msgid "Show the frame rate"
 msgstr "Показывать частоту кадров"
 
@@ -5493,7 +5503,7 @@ msgstr "Показывать частоту кадров (DXVK)"
 msgid "Show the selected game's artwork behind the library"
 msgstr "Показывать обложку выбранной игры за библиотекой"
 
-#: src/ui/mod.rs:3542
+#: src/ui/mod.rs:3543
 msgid "Show the sidebar (Ctrl+B)"
 msgstr "Показать боковую панель (Ctrl+B)"
 
@@ -5506,7 +5516,7 @@ msgstr "Показать обучение ещё раз"
 msgid "Show what's sent"
 msgstr "Что отправляется"
 
-#: src/ui/mod.rs:3432
+#: src/ui/mod.rs:3433
 msgid "Show: {name}"
 msgstr "Показать: {name}"
 
@@ -5575,7 +5585,7 @@ msgstr "Тонкие"
 msgid "Slow"
 msgstr "Медленно"
 
-#: src/ui/mod.rs:3462
+#: src/ui/mod.rs:3463
 msgid "Smaller cards (Ctrl and −, Ctrl and the mouse wheel, or a controller's left shoulder button)"
 msgstr "Карточки мельче (Ctrl и −, Ctrl и колесо мыши или левый бампер контроллера)"
 
@@ -5631,7 +5641,7 @@ msgstr "Мягче"
 msgid "Some apps give their tiles a web address to update from, every half hour or more. While Pogue is open it fetches them (once when it starts, then at the interval the app asked for), and the pictures tiles show from the web. Off: tiles show only what the apps sent themselves."
 msgstr "Некоторые приложения дают своим плиткам веб-адрес для обновления раз в полчаса или реже. Пока Pogue открыт, он получает эти обновления (один раз при запуске, затем с интервалом, который запросило приложение), и плитки показывают картинки из интернета. Выкл.: плитки показывают только то, что приложения прислали сами."
 
-#: src/ui/ready.rs:368
+#: src/ui/ready.rs:365
 msgid "Some downloads didn't finish"
 msgstr "Некоторые загрузки не завершились"
 
@@ -5639,7 +5649,7 @@ msgstr "Некоторые загрузки не завершились"
 msgid "Some games only play at the right web address, and others only without one. Change it if this one says that it can't be played here, or waits forever."
 msgstr "Одни игры работают только по правильному веб-адресу, другие — только без него. Измените это, если игра сообщает, что здесь в неё играть нельзя, или загружается бесконечно."
 
-#: src/consoles.rs:912
+#: src/consoles.rs:935
 msgid "Some games were added, but not all: {why}"
 msgstr "Добавлены не все игры: {why}"
 
@@ -5684,7 +5694,7 @@ msgstr "Пробел"
 msgid "Speech"
 msgstr "Диалоги"
 
-#: src/ui/consoles.rs:671
+#: src/ui/consoles.rs:664
 msgid "Spread the players over all screens"
 msgstr "Распределять игроков по всем экранам"
 
@@ -5721,7 +5731,7 @@ msgid "Start games fullscreen while Pogue is fullscreen"
 msgstr "Запускать игры в полноэкранном режиме, когда Pogue в полноэкранном режиме"
 
 #: src/ui/android.rs:240
-#: src/ui/consoles.rs:271
+#: src/ui/consoles.rs:264
 #: src/ui/game_menu.rs:14
 #: src/ui/windows.rs:906
 #: src/ui/windows.rs:1245
@@ -5733,7 +5743,7 @@ msgstr "Запускать в окне"
 msgid "Start in a window instead of full screen (Alt+Enter switches while it runs)"
 msgstr "Запускать в окне, а не в полноэкранном режиме (Alt+Enter переключает во время работы)"
 
-#: src/ui/consoles.rs:272
+#: src/ui/consoles.rs:265
 msgid "Start in a window instead of full screen. F11 switches while playing."
 msgstr "Запускать в окне, а не на весь экран. F11 переключает режим во время игры."
 
@@ -5741,7 +5751,7 @@ msgstr "Запускать в окне, а не на весь экран. F11 п
 msgid "Start in a window instead of full screen. In full screen, move the mouse to the top of the screen for the game's title bar."
 msgstr "Запускать в окне, а не на весь экран. В полноэкранном режиме подведите мышь к верхнему краю экрана, чтобы появился заголовок окна игры."
 
-#: src/ui/consoles.rs:415
+#: src/ui/consoles.rs:408
 msgid "Start it"
 msgstr "Запустить"
 
@@ -5802,7 +5812,7 @@ msgstr "Стики всегда включены"
 msgid "Stop the game"
 msgstr "Игра замирает"
 
-#: src/bundle.rs:137
+#: src/bundle.rs:146
 msgid "Store app"
 msgstr "Приложение Store"
 
@@ -5820,7 +5830,7 @@ msgid "Stretched"
 msgstr "Растянутая"
 
 #: src/run_mode.rs:250
-#: src/ui/mod.rs:1472
+#: src/ui/mod.rs:1473
 msgid "Submit Crash Report"
 msgstr "Отправить отчёт о сбое"
 
@@ -5844,7 +5854,7 @@ msgstr "Объёмный звук"
 msgid "Switch to version {version}"
 msgstr "Переключиться на версию {version}"
 
-#: src/ui/mod.rs:2004
+#: src/ui/mod.rs:2005
 msgid "Switching {title} to {slot}"
 msgstr "Переключение {title} на {slot}"
 
@@ -5877,11 +5887,11 @@ msgstr "Убирает дрожание 3D-графики, свойственн�
 msgid "Takes it out of the library, with its menu launcher and Steam shortcut."
 msgstr "Убирает её из библиотеки вместе с ярлыком в меню и ярлыком Steam."
 
-#: src/wingames.rs:1146
+#: src/wingames.rs:1147
 msgid "Taking its icon from its Windows"
 msgstr "Получение значка из её Windows"
 
-#: src/wingames.rs:1103
+#: src/wingames.rs:1104
 msgid "Taking its icon from its program"
 msgstr "Берётся значок из её программы"
 
@@ -5897,7 +5907,7 @@ msgstr "Связываться с другими приложениями по �
 msgid "Television"
 msgstr "Телевизор"
 
-#: src/ui/consoles.rs:315
+#: src/ui/consoles.rs:308
 msgid "Tells the game that the television is wide. Games that know what to do with that fill the screen, and others stay as they are or look stretched."
 msgstr "Сообщает игре, что телевизор широкоформатный. Игры, которые это поддерживают, заполняют экран, а остальные не меняются или выглядят растянутыми."
 
@@ -5905,7 +5915,7 @@ msgstr "Сообщает игре, что телевизор широкофор�
 msgid "Test versions, published before a release: newer, but they may have problems. Off again, you stay on the version you have until a release is newer."
 msgstr "Тестовые версии, публикуемые до выпуска: новее, но в них могут быть проблемы. Если снова выключить, вы останетесь на текущей версии, пока не выйдет более новый выпуск."
 
-#: src/ui/consoles.rs:304
+#: src/ui/consoles.rs:297
 msgid "Testers found that this game needs them. They count unless you choose something else above."
 msgstr "Тестировщики выяснили, что этой игре они нужны. Они действуют, если выше вы не выбрали что-то другое."
 
@@ -5917,7 +5927,7 @@ msgstr "Текст"
 msgid "Text and voice chat, in games and outside them"
 msgstr "Текстовый и голосовой чат, в играх и вне их"
 
-#: src/ui/arcade.rs:910
+#: src/ui/arcade.rs:914
 msgid "Texts on the locked screen"
 msgstr "Тексты на экране блокировки"
 
@@ -5928,7 +5938,7 @@ msgid "Textures"
 msgstr "Текстуры"
 
 #: src/run_mode.rs:249
-#: src/ui/mod.rs:2982
+#: src/ui/mod.rs:2983
 msgid "Thanks: the crash report has been sent."
 msgstr "Спасибо: отчёт о сбое отправлен."
 
@@ -5971,13 +5981,13 @@ msgstr "Видеокарта ПК. Windows нужен драйвер для не
 msgid "The PC's sound card. Windows 95, 98 and ME find the plug and play Sound Blaster 16 Vibra and have its driver; Windows 3.x needs Creative's driver installed for a Sound Blaster 16."
 msgstr "Звуковая карта ПК. Windows 95, 98 и ME сами находят Sound Blaster 16 Vibra с Plug and Play и имеют для неё драйвер; Windows 3.x для Sound Blaster 16 нужен установленный драйвер от Creative."
 
-#: src/ui/consoles.rs:450
-#: src/ui/consoles.rs:501
+#: src/ui/consoles.rs:443
+#: src/ui/consoles.rs:494
 msgid "The PlayStation 2 BIOS"
 msgstr "BIOS для PlayStation 2"
 
 #: src/ps2.rs:116
-#: src/ui/consoles.rs:454
+#: src/ui/consoles.rs:447
 msgid "The PlayStation 2 BIOS is in place ({names})"
 msgstr "BIOS для PlayStation 2 на месте ({names})"
 
@@ -5997,7 +6007,7 @@ msgstr "Папка данных приложения (LocalState и прочее
 msgid "The choice the install dialog starts with"
 msgstr "Вариант, выбранный в окне установки изначально"
 
-#: src/ui/arcade.rs:897
+#: src/ui/arcade.rs:901
 msgid "The code is changed."
 msgstr "Код изменён."
 
@@ -6036,11 +6046,11 @@ msgstr "На стойке ваше имя изменили на {name}."
 msgid "The disc holds a UWP package:"
 msgstr "На диске есть UWP-пакет:"
 
-#: src/ui/mod.rs:1889
+#: src/ui/mod.rs:1890
 msgid "The disc is open"
 msgstr "Диск открыт"
 
-#: src/ui/consoles.rs:494
+#: src/ui/consoles.rs:487
 msgid "The fast one"
 msgstr "Быстрая"
 
@@ -6052,7 +6062,7 @@ msgstr "Более быстрые варианты помогают некото
 msgid "The first IBM PC and XT: for games from before 1986"
 msgstr "Первые IBM PC и XT: для игр до 1986 года"
 
-#: src/ps3.rs:302
+#: src/ps3.rs:363
 msgid "The first start takes a few minutes: the game is made ready for this computer. Later starts take seconds."
 msgstr "Первый запуск занимает несколько минут: игра подготавливается для этого компьютера. Следующие запуски занимают секунды."
 
@@ -6104,12 +6114,12 @@ msgstr "Этой игры нет в вашей библиотеке. Попро�
 msgid "The game isn't in your library. {name} can send it: {size}."
 msgstr "Этой игры нет в вашей библиотеке. {name} может её отправить: {size}."
 
-#: src/ui/consoles.rs:221
+#: src/ui/consoles.rs:214
 msgid "The game makes it again when it's next started, and its updates and extra content have to be installed again. A few games keep their progress there."
 msgstr "Игра создаст это снова при следующем запуске, а её обновления и дополнения придётся установить заново. Некоторые игры хранят там прогресс."
 
-#: src/consoles.rs:519
-#: src/ps3.rs:325
+#: src/consoles.rs:530
+#: src/ps3.rs:386
 msgid "The game patches can't be downloaded at the moment"
 msgstr "Патчи игр сейчас нельзя скачать"
 
@@ -6141,11 +6151,11 @@ msgstr "Адрес игры"
 msgid "The game's files are still encrypted: Windows keeps GDK games encrypted on the drive and decrypts them only for the game itself, so a copy made with Explorer or from outside Windows (a live Linux system, or the drive opened in Linux) can't run. Copy it on Windows with Bedrock Downloader's gdk-export.ps1, which copies it from inside the game's package: https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1"
 msgstr "Файлы игры всё ещё зашифрованы: Windows хранит игры GDK на диске в зашифрованном виде и расшифровывает их только для самой игры, поэтому копия, сделанная через Проводник или не из Windows (live-система Linux или диск, открытый в Linux), не запустится. Скопируйте её в Windows с помощью gdk-export.ps1 из Bedrock Downloader, который копирует её изнутри пакета игры: https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1"
 
-#: src/ui/consoles.rs:201
+#: src/ui/consoles.rs:194
 msgid "The game's files stay where they are: keep them there to play it."
 msgstr "Файлы игры остаются на месте: не перемещайте их, чтобы в неё играть."
 
-#: src/ui/consoles.rs:217
+#: src/ui/consoles.rs:210
 msgid "The game's own files stay where they are, so you can add it again."
 msgstr "Собственные файлы игры остаются на месте, так что её можно добавить снова."
 
@@ -6218,11 +6228,11 @@ msgstr "Приглашение отозвано"
 msgid "The key on its CD's case or certificate. Left empty, Setup asks for it. It's kept only until Windows is installed."
 msgstr "Ключ на коробке CD или на сертификате подлинности. Если оставить поле пустым, программа установки сама его спросит. Ключ хранится, только пока Windows не установлена."
 
-#: src/main.rs:728
+#: src/main.rs:752
 msgid "The link names a game Pogue doesn't have (any more). Open Pogue to see your games."
 msgstr "Ссылка указывает на игру, которой в Pogue нет (больше нет). Откройте Pogue, чтобы увидеть свои игры."
 
-#: src/ui/consoles.rs:691
+#: src/ui/consoles.rs:684
 msgid "The list isn't used until this is right."
 msgstr "Список не используется, пока это не исправлено."
 
@@ -6255,7 +6265,7 @@ msgstr "Ещё раз"
 msgid "The new version starts as soon as the other updates finish."
 msgstr "Новая версия запустится, как только завершатся остальные обновления."
 
-#: src/ps3.rs:303
+#: src/ps3.rs:364
 msgid "The next start may take a few minutes again: what the game runs with has changed."
 msgstr "Следующий запуск снова может занять несколько минут: среда, в которой работает игра, изменилась."
 
@@ -6263,7 +6273,7 @@ msgstr "Следующий запуск снова может занять не�
 msgid "The one that is large, on the left, or on the main monitor"
 msgstr "Тот, что крупнее, слева или на главном мониторе"
 
-#: src/ui/consoles.rs:495
+#: src/ui/consoles.rs:488
 msgid "The one that saves power"
 msgstr "Энергосберегающая"
 
@@ -6295,7 +6305,7 @@ msgstr "Его видят другие, а также ваши игры. Оно 
 
 #: src/ui/arcade.rs:379
 #: src/ui/arcade.rs:392
-#: src/ui/arcade.rs:895
+#: src/ui/arcade.rs:899
 msgid "The owner's code"
 msgstr "Код владельца"
 
@@ -6336,7 +6346,7 @@ msgstr "Поиск не удался: {e}"
 msgid "The session Pogue Arcade is gone from the login screen"
 msgstr "Сеанса Pogue Arcade больше нет на экране входа"
 
-#: src/ps3.rs:323
+#: src/ps3.rs:384
 msgid "The settings made for each game can't be downloaded at the moment"
 msgstr "Настройки для отдельных игр сейчас нельзя скачать"
 
@@ -6357,11 +6367,11 @@ msgstr "Не удалось сохранить время: возможно, д�
 msgid "The two aren't the same."
 msgstr "Коды не совпадают."
 
-#: src/ui/mod.rs:2787
+#: src/ui/mod.rs:2788
 msgid "The wine-pogue folder {folder} can't be used. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
 msgstr "Папку wine-pogue {folder} использовать нельзя. Чтобы вернуться к wine-pogue, который загружает Pogue, откройте «Настройки», «Обновления»."
 
-#: src/ps3.rs:172
+#: src/ps3.rs:206
 msgid "The {console}'s own software is installed ({version})"
 msgstr "Системное ПО {console} установлено ({version})"
 
@@ -6374,18 +6384,18 @@ msgstr "Здесь пока нет игр."
 msgid "There are none yet. When a game has changed its saves, a copy of them is made after it has closed."
 msgstr "Пока ни одного. Когда игра изменит свои сохранения, после её закрытия будет создана их копия."
 
-#: src/ui/consoles.rs:331
+#: src/ui/consoles.rs:324
 msgid "There are patches for version {versions} of this game."
 msgid_plural "There are patches for versions {versions} of this game."
 msgstr[0] "Есть патчи для версии {versions} этой игры."
 msgstr[1] "Есть патчи для версий {versions} этой игры."
 msgstr[2] "Есть патчи для версий {versions} этой игры."
 
-#: src/ui/consoles.rs:628
+#: src/ui/consoles.rs:621
 msgid "There aren't enough controllers: plug in another one, or choose fewer players."
 msgstr "Контроллеров не хватает: подключите ещё один или выберите меньше игроков."
 
-#: src/ui/consoles.rs:628
+#: src/ui/consoles.rs:621
 msgid "There aren't enough controllers: plug one in."
 msgstr "Контроллеров не хватает: подключите хотя бы один."
 
@@ -6393,11 +6403,11 @@ msgstr "Контроллеров не хватает: подключите хо�
 msgid "There is no time left: give some first."
 msgstr "Времени не осталось: сначала добавьте его."
 
-#: src/ui/consoles.rs:474
+#: src/ui/consoles.rs:467
 msgid "There is none in your Downloads folder."
 msgstr "В папке «Загрузки» его нет."
 
-#: src/ui/consoles.rs:513
+#: src/ui/consoles.rs:506
 msgid "There is none yet, and PlayStation 2 games need one."
 msgstr "Его пока нет, а играм для PlayStation 2 он нужен."
 
@@ -6409,15 +6419,15 @@ msgstr "Для неё недостаточно места."
 msgid "There isn't room: {size} to receive, {free} free."
 msgstr "Не хватает места: нужно принять {size}, свободно {free}."
 
-#: src/ui/mod.rs:1762
+#: src/ui/mod.rs:1763
 msgid "There's no AppxManifest.xml in {folder}."
 msgstr "В {folder} нет AppxManifest.xml."
 
-#: src/ui/mod.rs:1947
+#: src/ui/mod.rs:1948
 msgid "There's no UWP package or Windows program in {name} that isn't set up already."
 msgstr "В {name} нет UWP-пакета или программы для Windows, которые ещё не настроены."
 
-#: src/ui/mod.rs:1730
+#: src/ui/mod.rs:1731
 msgid "There's no Windows 3.x, 95, 98 or ME in {path}, nor its setup disks or CD."
 msgstr "В {path} нет Windows 3.x, 95, 98 или ME, а также их установочных дискет или CD."
 
@@ -6426,11 +6436,11 @@ msgstr "В {path} нет Windows 3.x, 95, 98 или ME, а также их ус�
 msgid "There's no Windows on {file}"
 msgstr "На {file} нет Windows"
 
-#: src/ui/mod.rs:1772
+#: src/ui/mod.rs:1773
 msgid "There's no Windows program (.exe) in {folder}."
 msgstr "В {folder} нет программы для Windows (.exe)."
 
-#: src/ui/mod.rs:678
+#: src/ui/mod.rs:679
 msgid "There's no X11 display, so games can't open their windows: install Xwayland (the xwayland or xorg-xwayland package), or turn it on in your desktop's settings, then restart Pogue."
 msgstr "Нет дисплея X11, поэтому игры не могут открыть свои окна: установите Xwayland (пакет xwayland или xorg-xwayland) или включите его в настройках рабочего стола, затем перезапустите Pogue."
 
@@ -6446,7 +6456,7 @@ msgstr "Они ещё не настроены. Их файлы остаются 
 msgid "These changes are made to it while it's off:"
 msgstr "Эти изменения вносятся, пока она выключена:"
 
-#: src/ui/consoles.rs:675
+#: src/ui/consoles.rs:668
 msgid "These consoles ask a lot of the computer, and once more for every player: even with two, large games can be too slow on a fast laptop."
 msgstr "Эти консоли сильно нагружают компьютер, причём заново для каждого игрока: даже вдвоём большие игры могут идти слишком медленно на быстром ноутбуке."
 
@@ -6458,7 +6468,7 @@ msgstr "Эти игры с их картинками и настройками �
 msgid "These have to be installed before they can be played. The files stay where they are."
 msgstr "Эти игры нужно установить, прежде чем в них играть. Файлы остаются на месте."
 
-#: src/ui/consoles.rs:196
+#: src/ui/consoles.rs:189
 msgid "They also need the BIOS of a PlayStation 2, which you have to bring. Pogue looks for it in your Downloads folder, and else asks for it."
 msgstr "Им также нужен BIOS от PlayStation 2, который должны предоставить вы. Pogue поищет его в папке «Загрузки», а если не найдёт, попросит указать."
 
@@ -6474,7 +6484,7 @@ msgstr "Можно оставить предложенное. Имя видят 
 msgid "They can't be found on the network any more."
 msgstr "Этого игрока больше не видно в сети."
 
-#: src/ui/consoles.rs:340
+#: src/ui/consoles.rs:333
 msgid "They count from the game's next start."
 msgstr "Начнут действовать со следующего запуска игры."
 
@@ -6574,15 +6584,15 @@ msgstr "Это удалит его пункт меню, ассоциации ф�
 msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one. A folder you set it up from is left alone."
 msgstr "Это удалит копию {title} {slot}, распакованную wine-pogue, если она есть. Папка, из которой она настроена, не затрагивается."
 
-#: src/wingames.rs:1325
+#: src/wingames.rs:1326
 msgid "This wine-pogue ({version}) can't boot a whole Windows yet: update wine-pogue (Settings)."
 msgstr "Этот wine-pogue ({version}) пока не умеет загружать целую Windows: обновите wine-pogue (в настройках)."
 
-#: src/wingames.rs:1233
+#: src/wingames.rs:1234
 msgid "This wine-pogue ({version}) can't boot {windows} yet: update wine-pogue (Settings)."
 msgstr "Этот wine-pogue ({version}) пока не умеет загружать {windows}: обновите wine-pogue (в настройках)."
 
-#: src/wingames.rs:1215
+#: src/wingames.rs:1216
 msgid "This wine-pogue ({version}) can't install Windows yet: update wine-pogue (Settings)."
 msgstr "Этот wine-pogue ({version}) пока не умеет устанавливать Windows: обновите wine-pogue (в настройках)."
 
@@ -6634,9 +6644,9 @@ msgstr "Полноцветность"
 msgid "Trusted computers"
 msgstr "Доверенные компьютеры"
 
-#: src/ui/mod.rs:946
-#: src/ui/mod.rs:961
-#: src/ui/ready.rs:365
+#: src/ui/mod.rs:947
+#: src/ui/mod.rs:962
+#: src/ui/ready.rs:362
 msgid "Try again"
 msgstr "Попробовать снова"
 
@@ -6661,12 +6671,12 @@ msgid "Tune {title} for Pogue"
 msgstr "Оптимизация {title} для Pogue"
 
 #: src/ui/windows.rs:701
-#: src/wingames.rs:1258
+#: src/wingames.rs:1259
 msgid "Tuning {title}"
 msgstr "Оптимизация {title}"
 
 #: src/ui/arcade.rs:753
-#: src/ui/arcade.rs:904
+#: src/ui/arcade.rs:908
 msgid "Turn off arcade mode"
 msgstr "Выключить режим клуба"
 
@@ -6714,7 +6724,7 @@ msgstr "Введите этот код в приложении управлен�
 msgid "Type this code on {name}"
 msgstr "Введите этот код на {name}"
 
-#: src/ui/mod.rs:1653
+#: src/ui/mod.rs:1654
 msgid "UWP packages"
 msgstr "UWP-пакеты"
 
@@ -6742,7 +6752,7 @@ msgstr "Удалить…"
 msgid "Unlock"
 msgstr "Разблокировать"
 
-#: src/ui/consoles.rs:325
+#: src/ui/consoles.rs:318
 msgid "Unlock full arcade games"
 msgstr "Разблокировать полные аркадные игры"
 
@@ -6756,7 +6766,7 @@ msgstr "Отключение диска"
 
 #: src/android.rs:252
 #: src/android.rs:284
-#: src/runtime.rs:558
+#: src/runtime.rs:568
 msgid "Unpacking"
 msgstr "Распаковка"
 
@@ -6772,12 +6782,12 @@ msgstr "Распаковка образа диска"
 msgid "Unpacking {file}"
 msgstr "Распаковка {file}"
 
-#: src/bundle.rs:717
-#: src/bundle.rs:1209
+#: src/bundle.rs:857
+#: src/bundle.rs:1394
 msgid "Unpacking {title}"
 msgstr "Распаковка {title}"
 
-#: src/bundle.rs:1275
+#: src/bundle.rs:1463
 msgid "Unpacking {title} into {folder}"
 msgstr "Распаковка {title} в {folder}"
 
@@ -6785,10 +6795,10 @@ msgstr "Распаковка {title} в {folder}"
 msgid "Up"
 msgstr "Вверх"
 
-#: src/ui/consoles.rs:636
-#: src/ui/mod.rs:919
-#: src/ui/mod.rs:926
-#: src/ui/mod.rs:954
+#: src/ui/consoles.rs:629
+#: src/ui/mod.rs:920
+#: src/ui/mod.rs:927
+#: src/ui/mod.rs:955
 msgid "Update"
 msgstr "Обновить"
 
@@ -6821,7 +6831,7 @@ msgstr "Обновить {version} до этой, не теряя сохране
 msgid "Updated"
 msgstr "Обновлено"
 
-#: src/ui/mod.rs:1000
+#: src/ui/mod.rs:1001
 msgid "Updated: restarting"
 msgstr "Обновлено: перезапуск"
 
@@ -6842,7 +6852,7 @@ msgstr "Доступны обновления"
 msgid "Updating"
 msgstr "Обновление"
 
-#: src/ui/mod.rs:997
+#: src/ui/mod.rs:998
 #: src/updates.rs:81
 msgid "Updating Pogue to {tag}"
 msgstr "Обновление Pogue до {tag}"
@@ -6852,11 +6862,11 @@ msgstr "Обновление Pogue до {tag}"
 msgid "Updating before {title} starts"
 msgstr "Обновление перед запуском {title}"
 
-#: src/runtime.rs:681
+#: src/runtime.rs:691
 msgid "Updating the games' Wine prefix for the new Wine"
 msgstr "Обновление префикса Wine игр для нового Wine"
 
-#: src/runtime.rs:679
+#: src/runtime.rs:689
 msgid "Updating the games' Wine prefixes for the new Wine ({i} of {n})"
 msgstr "Обновление префиксов Wine игр для нового Wine ({i} из {n})"
 
@@ -6868,11 +6878,11 @@ msgstr "Обновление среды для игр Android"
 msgid "Updating what {console} games run on"
 msgstr "Обновление среды для игр {console}"
 
-#: src/ui/mod.rs:871
+#: src/ui/mod.rs:872
 msgid "Updating wine-pogue from your build"
 msgstr "Обновление wine-pogue из вашей сборки"
 
-#: src/ui/mod.rs:1039
+#: src/ui/mod.rs:1040
 #: src/updates.rs:71
 msgid "Updating wine-pogue to {tag}"
 msgstr "Обновление wine-pogue до {tag}"
@@ -7037,11 +7047,11 @@ msgstr "Видеочат"
 msgid "Video communications"
 msgstr "Видеосвязь"
 
-#: src/ui/mod.rs:1452
+#: src/ui/mod.rs:1453
 msgid "View backtrace"
 msgstr "Посмотреть трассировку"
 
-#: src/ui/mod.rs:1449
+#: src/ui/mod.rs:1450
 msgid "View log"
 msgstr "Посмотреть журнал"
 
@@ -7084,7 +7094,7 @@ msgid "Volume"
 msgstr "Громкость"
 
 #: src/ui/activity.rs:25
-#: src/ui/ready.rs:543
+#: src/ui/ready.rs:540
 msgid "Waiting"
 msgstr "В очереди"
 
@@ -7092,11 +7102,11 @@ msgstr "В очереди"
 msgid "Waiting for Pogue to finish updating wine-pogue"
 msgstr "Ожидание, пока Pogue обновит wine-pogue"
 
-#: src/runtime.rs:775
+#: src/runtime.rs:785
 msgid "Waiting for Pogue's other jobs to finish"
 msgstr "Ожидание завершения других задач Pogue"
 
-#: src/runtime.rs:791
+#: src/runtime.rs:801
 msgid "Waiting for another copy of Pogue to finish updating wine-pogue"
 msgstr "Ожидание, пока другая копия Pogue обновит wine-pogue"
 
@@ -7105,12 +7115,12 @@ msgid "Waiting for the code to be typed on {name}"
 msgstr "Ожидание ввода кода на {name}"
 
 #: src/iso.rs:685
-#: src/wingames.rs:960
+#: src/wingames.rs:961
 msgid "Waiting for the installer's programs to finish"
 msgstr "Ожидание завершения программ установщика"
 
 #: src/android.rs:677
-#: src/ui/mod.rs:2920
+#: src/ui/mod.rs:2921
 msgid "Waiting for the job before it"
 msgstr "Ожидание предыдущей задачи"
 
@@ -7174,6 +7184,10 @@ msgstr "Что делает каждая кнопка и стик контрол
 msgid "What games may do online. Games that check Xbox Live's privileges (most do) follow these: switched off, they act as for a child's account."
 msgstr "Что игры могут делать в сети. Игры, проверяющие привилегии Xbox Live (а это большинство), следуют этим настройкам: если они выключены, игры ведут себя как с детской учётной записью."
 
+#: src/ui/arcade.rs:893
+msgid "What games run on comes from there too, so that it is downloaded only once: Microsoft's runtimes, fonts, pictures and a console's own software."
+msgstr "Оттуда же приходит и то, на чём работают игры, поэтому оно скачивается только один раз: библиотеки Microsoft, шрифты, изображения и собственное ПО консоли."
+
 #: src/ui/dialogs.rs:226
 msgid "What happened? (optional)"
 msgstr "Что произошло? (необязательно)"
@@ -7222,7 +7236,7 @@ msgstr "Среда для игр {console}"
 msgid "What {console} games run on has to be updated first: this version can't keep the players' controllers apart."
 msgstr "Сначала нужно обновить среду для игр {console}: эта версия не умеет различать контроллеры игроков."
 
-#: src/consoles.rs:488
+#: src/consoles.rs:499
 msgid "What {console} games run on is up to date"
 msgstr "Среда для игр {console} обновлена до последней версии"
 
@@ -7234,11 +7248,11 @@ msgstr "Как вас зовут?"
 msgid "Whatever a game's own \"Run in a window\" says. Menu launchers and Steam still use the game's own setting."
 msgstr "Как указано в параметре «Запускать в окне» самой игры. Ярлыки в меню и Steam по-прежнему используют собственную настройку игры."
 
-#: src/ui/arcade.rs:912
+#: src/ui/arcade.rs:916
 msgid "When it was locked from the desk"
 msgstr "Когда его заблокировал администратор"
 
-#: src/ui/arcade.rs:912
+#: src/ui/arcade.rs:916
 msgid "When nobody plays"
 msgstr "Когда никто не играет"
 
@@ -7246,7 +7260,7 @@ msgstr "Когда никто не играет"
 msgid "When the graphics card is too slow for all of them"
 msgstr "Если видеокарта не успевает рисовать все"
 
-#: src/ui/arcade.rs:912
+#: src/ui/arcade.rs:916
 msgid "When the time is over"
 msgstr "Когда время вышло"
 
@@ -7266,6 +7280,10 @@ msgstr "Какая версия открывает эти файлы?"
 msgid "While the game reads the joystick itself, the controller is its joystick instead."
 msgstr "Пока игра сама читает джойстик, контроллер служит ей джойстиком."
 
+#: src/bundle.rs:149
+msgid "Whole Windows installation"
+msgstr "Полная установка Windows"
+
 #: src/ps2.rs:23
 msgid "Whole pictures"
 msgstr "Целые кадры"
@@ -7275,7 +7293,7 @@ msgstr "Целые кадры"
 #: src/standard.rs:52
 #: src/standard.rs:53
 #: src/standard.rs:103
-#: src/ui/consoles.rs:315
+#: src/ui/consoles.rs:308
 msgid "Widescreen"
 msgstr "Широкий экран"
 
@@ -7303,7 +7321,7 @@ msgstr "Контроллер Wii"
 msgid "Wii game"
 msgstr "Игра для Wii"
 
-#: src/standard.rs:352
+#: src/standard.rs:362
 msgid "Wii games can't be played yet"
 msgstr "в игры для Wii пока нельзя играть"
 
@@ -7331,7 +7349,7 @@ msgstr "Windows 3.0"
 msgid "Windows 3.1"
 msgstr "Windows 3.1"
 
-#: src/bundle.rs:138
+#: src/bundle.rs:147
 #: src/wingames.rs:49
 msgid "Windows 3.x game"
 msgstr "Игра для Windows 3.x"
@@ -7340,7 +7358,7 @@ msgstr "Игра для Windows 3.x"
 msgid "Windows 3.x games play its CD music."
 msgstr "Игры для Windows 3.x воспроизводят музыку с его CD."
 
-#: src/setup.rs:175
+#: src/setup.rs:176
 msgid "Windows 3.x runtimes"
 msgstr "Среды выполнения Windows 3.x"
 
@@ -7381,7 +7399,7 @@ msgstr "Для входа Windows NT просит нажать Ctrl+Alt+Del: в�
 msgid "Windows and DOS games, Store apps, and old Windows installations"
 msgstr "Игры для Windows и DOS, приложения Store, а также установленные старые Windows"
 
-#: src/bundle.rs:140
+#: src/bundle.rs:150
 #: src/others.rs:51
 #: src/wingames.rs:48
 msgid "Windows game"
@@ -7399,7 +7417,7 @@ msgstr "Игры Windows, приложения Store и некоторые иг�
 msgid "Windows hasn't shut down: end it now. What it hasn't saved is lost, and its disk may need checking the next time it starts."
 msgstr "Windows не завершила работу: завершите её сейчас. Всё несохранённое пропадёт, а при следующем запуске может понадобиться проверка диска."
 
-#: src/ui/mod.rs:1682
+#: src/ui/mod.rs:1683
 msgid "Windows installers"
 msgstr "Установщики Windows"
 
@@ -7408,9 +7426,9 @@ msgid "Windows is shutting down. Click to ask again (Windows 3.x closes the prog
 msgstr "Windows завершает работу. Нажмите, чтобы запросить ещё раз (Windows 3.x сначала закрывает программу на переднем плане)."
 
 #: src/ui/dialogs.rs:797
-#: src/ui/mod.rs:1684
-#: src/ui/mod.rs:1691
-#: src/ui/mod.rs:1695
+#: src/ui/mod.rs:1685
+#: src/ui/mod.rs:1692
+#: src/ui/mod.rs:1696
 msgid "Windows programs"
 msgstr "Программы для Windows"
 
@@ -7438,7 +7456,7 @@ msgstr "Собственный режим 386 Windows/386: больше памя
 msgid "Wine could not create the prefix in {folder} (run WINEPREFIX=\"{folder}\" {wineboot} -i to see why)"
 msgstr "Wine не удалось создать префикс в {folder} (выполните WINEPREFIX=\"{folder}\" {wineboot} -i, чтобы узнать причину)"
 
-#: src/wingames.rs:1111
+#: src/wingames.rs:1112
 msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
 msgstr "Wine запускает DOS-программы в DOSBox, а он не установлен: установите DOSBox-X, DOSBox Staging или DOSBox, чтобы играть"
 
@@ -7459,7 +7477,7 @@ msgstr "Определение, что копировать"
 msgid "Working out what to pack"
 msgstr "Определение, что упаковывать"
 
-#: src/ui/ready.rs:545
+#: src/ui/ready.rs:542
 msgid "Working…"
 msgstr "Выполняется…"
 
@@ -7488,7 +7506,7 @@ msgstr "X (квадрат)"
 msgid "Xbox"
 msgstr "Xbox"
 
-#: src/ui/consoles.rs:674
+#: src/ui/consoles.rs:667
 msgid "Xbox 360 and PlayStation 3 games too"
 msgstr "Также игры для Xbox 360 и PlayStation 3"
 
@@ -7520,7 +7538,7 @@ msgstr "Можно также перетащить в это окно файл �
 msgid "You can change these later in Settings."
 msgstr "Это можно изменить позже в настройках."
 
-#: src/ui/ready.rs:374
+#: src/ui/ready.rs:371
 msgid "You can play and add games meanwhile. This is done once."
 msgstr "Тем временем можно играть и добавлять игры. Это делается один раз."
 
@@ -7568,7 +7586,7 @@ msgstr "Ваш рабочий стол не показывает его знач
 msgid "Your first Android game"
 msgstr "Ваша первая игра для Android"
 
-#: src/ui/consoles.rs:187
+#: src/ui/consoles.rs:180
 msgid "Your first {console} game"
 msgstr "Ваша первая игра для {console}"
 
@@ -7635,11 +7653,12 @@ msgstr "имя слота данных состоит из букв, цифр, �
 msgid "a file entry's allocation descriptors run past it"
 msgstr "дескрипторы размещения записи файла выходят за её пределы"
 
-#: src/standard.rs:337
+#: src/standard.rs:347
 msgid "a file is missing that this game needs: its log says which"
 msgstr "не хватает файла, нужного этой игре: какого именно, указано в её журнале"
 
-#: src/bundle.rs:728
+#: src/bundle.rs:859
+#: src/consoles.rs:1131
 #: src/net/receive.rs:445
 #: src/net/receive.rs:456
 msgid "a file that can't be put anywhere safe: {file}"
@@ -7731,8 +7750,8 @@ msgstr "запущена другая игра для {console}: сначала 
 msgid "bad path"
 msgstr "неверный путь"
 
-#: src/runtime.rs:367
-#: src/runtime.rs:368
+#: src/runtime.rs:377
+#: src/runtime.rs:378
 msgid "bad runner folder"
 msgstr "неверная папка раннера"
 
@@ -7785,7 +7804,7 @@ msgstr "отменено на другом компьютере"
 msgid "cancelled: what was downloaded is kept, and carries on from there next time"
 msgstr "отменено: скачанное сохранено, и в следующий раз загрузка продолжится с этого места"
 
-#: src/arcade.rs:229
+#: src/arcade.rs:232
 msgid "choose a code first"
 msgstr "сначала придумайте код"
 
@@ -7825,11 +7844,11 @@ msgstr "не удалось распаковать пакет: {e}"
 msgid "couldn't add a launcher: {e}"
 msgstr "не удалось добавить ярлык: {e}"
 
-#: src/bundle.rs:1074
+#: src/bundle.rs:1259
 msgid "couldn't back up the saves in {folder}"
 msgstr "не удалось сделать резервную копию сохранений в {folder}"
 
-#: src/ui/mod.rs:845
+#: src/ui/mod.rs:846
 msgid "couldn't check {what}"
 msgstr "не удалось проверить {what}"
 
@@ -7837,11 +7856,11 @@ msgstr "не удалось проверить {what}"
 msgid "couldn't copy Pogue to {folder}: {e}"
 msgstr "не удалось скопировать Pogue в {folder}: {e}"
 
-#: src/wingames.rs:587
+#: src/wingames.rs:588
 msgid "couldn't copy {file} into the prefix: {e}"
 msgstr "не удалось скопировать {file} в префикс: {e}"
 
-#: src/wingames.rs:539
+#: src/wingames.rs:540
 msgid "couldn't create the Wine prefix {prefix}"
 msgstr "не удалось создать префикс Wine {prefix}"
 
@@ -7854,9 +7873,9 @@ msgstr "не удалось создать {file}: {e}"
 msgid "couldn't create {folder}: {e}"
 msgstr "не удалось создать {folder}: {e}"
 
-#: src/runtime.rs:738
-#: src/ui/mod.rs:2190
-#: src/ui/mod.rs:2223
+#: src/runtime.rs:748
+#: src/ui/mod.rs:2191
+#: src/ui/mod.rs:2224
 #: src/ui/windows.rs:1129
 msgid "couldn't delete {folder}: {e}"
 msgstr "не удалось удалить {folder}: {e}"
@@ -7865,7 +7884,7 @@ msgstr "не удалось удалить {folder}: {e}"
 msgid "couldn't download the framework package {n}: {detail}"
 msgstr "не удалось загрузить пакет платформы {n}: {detail}"
 
-#: src/downloads.rs:158
+#: src/downloads.rs:170
 msgid "couldn't download {name}: {why}"
 msgstr "не удалось скачать {name}: {why}"
 
@@ -7878,8 +7897,7 @@ msgid "couldn't finish the package: {e}"
 msgstr "не удалось завершить пакет: {e}"
 
 #: src/android.rs:193
-#: src/consoles.rs:463
-#: src/consoles.rs:480
+#: src/consoles.rs:491
 msgid "couldn't get the list of downloads: {e}"
 msgstr "не удалось получить список загрузок: {e}"
 
@@ -7901,7 +7919,7 @@ msgstr "не удалось создать CD-привод D: {e}"
 msgid "couldn't make {folder}: {e}"
 msgstr "не удалось создать {folder}: {e}"
 
-#: src/runtime.rs:589
+#: src/runtime.rs:599
 msgid "couldn't move the old runner aside: {e}"
 msgstr "не удалось отодвинуть старый раннер: {e}"
 
@@ -7917,7 +7935,7 @@ msgstr "не удалось переместить {file}: {e}"
 msgid "couldn't move {from} to {to}: {e}"
 msgstr "не удалось переместить {from} в {to}: {e}"
 
-#: src/ui/mod.rs:1523
+#: src/ui/mod.rs:1524
 msgid "couldn't move {versions}"
 msgstr "не удалось перенести {versions}"
 
@@ -7942,12 +7960,12 @@ msgstr "не удалось открыть {file}: {e}"
 msgid "couldn't pack {file}: {e}"
 msgstr "не удалось упаковать {file}: {e}"
 
-#: src/runtime.rs:593
+#: src/runtime.rs:603
 msgid "couldn't put the new runner in place: {e}"
 msgstr "не удалось установить новый раннер на место: {e}"
 
-#: src/github.rs:51
-#: src/github.rs:64
+#: src/github.rs:52
+#: src/github.rs:66
 msgid "couldn't reach GitHub ({repo}): {e}"
 msgstr "не удалось связаться с GitHub ({repo}): {e}"
 
@@ -7981,7 +7999,7 @@ msgstr "не удалось переименовать {file}: {e}"
 msgid "couldn't rename {folder}: {e}"
 msgstr "не удалось переименовать {folder}: {e}"
 
-#: src/dlc.rs:193
+#: src/dlc.rs:201
 msgid "couldn't run Wine: {e}"
 msgstr "не удалось запустить Wine: {e}"
 
@@ -8014,14 +8032,14 @@ msgstr "не удалось сохранить скин: {e}"
 msgid "couldn't save {file}: {e}"
 msgstr "не удалось сохранить {file}: {e}"
 
-#: src/wingames.rs:616
+#: src/wingames.rs:617
 msgid "couldn't set the Direct3D DLL overrides in the prefix"
 msgstr "не удалось задать замены DLL Direct3D в префиксе"
 
 #: src/play.rs:742
-#: src/wingames.rs:549
-#: src/wingames.rs:1404
-#: src/wingames.rs:1532
+#: src/wingames.rs:550
+#: src/wingames.rs:1405
+#: src/wingames.rs:1533
 msgid "couldn't start Wine: {e}"
 msgstr "не удалось запустить Wine: {e}"
 
@@ -8029,10 +8047,10 @@ msgstr "не удалось запустить Wine: {e}"
 #: src/android.rs:438
 #: src/android.rs:552
 #: src/android.rs:884
-#: src/consoles.rs:552
-#: src/consoles.rs:587
+#: src/consoles.rs:563
 #: src/consoles.rs:598
-#: src/consoles.rs:1461
+#: src/consoles.rs:609
+#: src/consoles.rs:1540
 #: src/instances.rs:702
 #: src/jobs.rs:158
 msgid "couldn't start {command}: {error}"
@@ -8048,7 +8066,7 @@ msgstr "не удалось запустить {title}: {e}"
 
 #: src/android.rs:358
 #: src/android.rs:378
-#: src/consoles.rs:554
+#: src/consoles.rs:565
 msgid "couldn't unpack {file}: {e}"
 msgstr "не удалось распаковать {file}: {e}"
 
@@ -8067,13 +8085,13 @@ msgstr "не удалось записать {file}: {e}"
 msgid "counting…"
 msgstr "подсчёт…"
 
-#: src/downloads.rs:192
-#: src/github.rs:92
+#: src/downloads.rs:204
+#: src/github.rs:98
 msgid "download failed: {url}: {e}"
 msgstr "ошибка загрузки: {url}: {e}"
 
-#: src/downloads.rs:204
-#: src/github.rs:104
+#: src/downloads.rs:216
+#: src/github.rs:110
 msgid "download interrupted: {e}"
 msgstr "загрузка прервана: {e}"
 
@@ -8089,7 +8107,7 @@ msgstr "например, чёрный экран после заставки; �
 msgid "files kept arriving wrong"
 msgstr "файлы раз за разом приходили с ошибками"
 
-#: src/setup.rs:187
+#: src/setup.rs:188
 msgid "framework packages"
 msgstr "пакеты платформ"
 
@@ -8117,7 +8135,7 @@ msgstr "игры рисуют через Vulkan (с помощью DXVK и vkd3d
 msgid "in your Steam library"
 msgstr "в вашей библиотеке Steam"
 
-#: src/xbox360.rs:40
+#: src/xbox360.rs:45
 msgid "it asks for disc {n}, which isn't in the library: add it to this game by dropping it on Pogue"
 msgstr "игра просит диск {n}, которого нет в библиотеке: добавьте его к этой игре, перетащив на Pogue"
 
@@ -8125,7 +8143,7 @@ msgstr "игра просит диск {n}, которого нет в библ�
 msgid "it couldn't be installed: it may be damaged, or the disk full"
 msgstr "не удалось установить: возможно, файл повреждён или диск заполнен"
 
-#: src/standard.rs:344
+#: src/standard.rs:354
 msgid "it couldn't be unpacked: is the disk full?"
 msgstr "не удалось её распаковать: возможно, диск заполнен?"
 
@@ -8143,7 +8161,7 @@ msgid "it crashed because what Android games run on is incomplete: Pogue's next 
 msgstr "произошёл сбой, потому что среда для игр Android неполна: следующее обновление в Pogue это исправит, а кнопка «Проверить обновления» в настройках сделает это сразу"
 
 #: src/android.rs:539
-#: src/consoles.rs:577
+#: src/consoles.rs:588
 msgid "it gave no reason"
 msgstr "причина не указана"
 
@@ -8159,15 +8177,15 @@ msgstr "её сначала нужно установить: перетащит�
 msgid "it holds neither a UDF nor an ISO 9660 file system"
 msgstr "на нём нет ни файловой системы UDF, ни ISO 9660"
 
-#: src/standard.rs:339
+#: src/standard.rs:349
 msgid "it is a 32-bit game, and this Linux doesn't have what those need: install its 32-bit libraries"
 msgstr "это 32-битная игра, а в этом Linux нет того, что нужно таким играм: установите 32-битные библиотеки системы"
 
-#: src/standard.rs:341
+#: src/standard.rs:351
 msgid "it is a Windows program: drop it on Pogue to add it as one"
 msgstr "это программа для Windows: перетащите её в Pogue, чтобы добавить как программу для Windows"
 
-#: src/consoles.rs:1409
+#: src/consoles.rs:1488
 msgid "it isn't in the library any more"
 msgstr "её больше нет в библиотеке"
 
@@ -8175,7 +8193,7 @@ msgstr "её больше нет в библиотеке"
 msgid "it isn't made for this kind of processor"
 msgstr "она не рассчитана на такой процессор"
 
-#: src/standard.rs:340
+#: src/standard.rs:350
 msgid "it needs a library that isn't on this computer: its log says which"
 msgstr "ей нужна библиотека, которой нет на этом компьютере: какая именно, указано в её журнале"
 
@@ -8191,23 +8209,23 @@ msgstr "это всё ещё не разрешено: {error}"
 msgid "it was bought in the console's shop, and its licence file isn't beside it"
 msgstr "она куплена в магазине консоли, а файла её лицензии рядом нет"
 
-#: src/standard.rs:338
+#: src/standard.rs:348
 msgid "it was made for another kind of processor than this computer's"
 msgstr "она создана для другого процессора, чем на этом компьютере"
 
-#: src/standard.rs:333
+#: src/standard.rs:343
 msgid "it was made for the Nintendo DSi alone, whose games can't be played"
 msgstr "она создана только для Nintendo DSi, а игры для этой консоли не поддерживаются"
 
-#: src/ui/mod.rs:1917
+#: src/ui/mod.rs:1918
 msgid "its AppxBundleManifest.xml has no package identity"
 msgstr "в его AppxBundleManifest.xml нет идентификатора пакета"
 
-#: src/ui/mod.rs:1921
+#: src/ui/mod.rs:1922
 msgid "its AppxManifest.xml has no package identity"
 msgstr "в его AppxManifest.xml нет идентификатора пакета"
 
-#: src/ui/mod.rs:1915
+#: src/ui/mod.rs:1916
 msgid "its MicrosoftGame.config names no game"
 msgstr "в его MicrosoftGame.config не указана игра"
 
@@ -8232,7 +8250,7 @@ msgstr "её образа диска {file} больше нет"
 msgid "its disc {file} can't be taken along: the copy has no CD drive"
 msgstr "диск {file} нельзя взять с собой: в копии нет CD-привода"
 
-#: src/standard.rs:343
+#: src/standard.rs:353
 msgid "its file can't be marked as a program where it is: move the game to another disk or folder"
 msgstr "там, где лежит её файл, его нельзя сделать исполняемым: переместите игру на другой диск или в другую папку"
 
@@ -8241,24 +8259,24 @@ msgid "its file set descriptor isn't where the volume says"
 msgstr "его дескриптор набора файлов не там, где указывает том"
 
 #: src/playstation.rs:14
-#: src/ps3.rs:184
-#: src/standard.rs:348
+#: src/ps3.rs:218
+#: src/standard.rs:358
 #: src/xbox.rs:45
 msgid "its files are damaged or incomplete"
 msgstr "её файлы повреждены или неполны"
 
 #: src/playstation.rs:12
-#: src/standard.rs:347
+#: src/standard.rs:357
 #: src/xbox.rs:42
-#: src/xbox360.rs:45
+#: src/xbox360.rs:50
 msgid "its files aren't where they were"
 msgstr "её файлов нет там, где они были"
 
-#: src/consoles.rs:1418
+#: src/consoles.rs:1497
 msgid "its files aren't where they were: {path}"
 msgstr "её файлов нет там, где они были: {path}"
 
-#: src/standard.rs:345
+#: src/standard.rs:355
 msgid "its files can't be read"
 msgstr "не удаётся прочитать её файлы"
 
@@ -8266,7 +8284,7 @@ msgstr "не удаётся прочитать её файлы"
 msgid "its files can't be read: check their permissions"
 msgstr "не удаётся прочитать её файлы: проверьте права доступа"
 
-#: src/consoles.rs:1435
+#: src/consoles.rs:1514
 msgid "its files couldn't be made ready: {error}"
 msgstr "не удалось подготовить её файлы: {error}"
 
@@ -8282,15 +8300,15 @@ msgstr "его файл метаданных хранится встроенны
 msgid "its partition maps run past their descriptor"
 msgstr "его карты разделов выходят за пределы своего дескриптора"
 
-#: src/standard.rs:342
+#: src/standard.rs:352
 msgid "its program isn't allowed to run yet: start it from Pogue's library, which asks you"
 msgstr "её программе ещё не разрешено запускаться: запустите игру из библиотеки Pogue, и он спросит вас об этом"
 
-#: src/standard.rs:354
+#: src/standard.rs:364
 msgid "its save couldn't be written: is the disk full?"
 msgstr "не удалось записать её сохранение: возможно, диск заполнен?"
 
-#: src/standard.rs:353
+#: src/standard.rs:363
 msgid "its save is there but can't be read, so it isn't started"
 msgstr "её сохранение есть, но прочитать его не удаётся, поэтому она не запущена"
 
@@ -8310,11 +8328,11 @@ msgstr "его виртуальная таблица размещения не �
 msgid "its volume descriptors have no logical volume or partition"
 msgstr "в его дескрипторах тома нет логического тома или раздела"
 
-#: src/knownapps.rs:216
+#: src/knownapps.rs:217
 msgid "knownapps.json doesn't read: {e}"
 msgstr "knownapps.json не читается: {e}"
 
-#: src/knownapps.rs:218
+#: src/knownapps.rs:219
 msgid "knownapps.json is format {format}, newer than this Pogue reads"
 msgstr "knownapps.json имеет формат {format}, новее, чем понимает этот Pogue"
 
@@ -8367,14 +8385,14 @@ msgstr "в {folder} нет Wine"
 msgid "no game was found on this disc"
 msgstr "на этом диске не найдено ни одной игры"
 
-#: src/bundle.rs:1323
-#: src/wingames.rs:1129
-#: src/wingames.rs:1155
-#: src/wingames.rs:1202
+#: src/bundle.rs:1522
+#: src/wingames.rs:1130
+#: src/wingames.rs:1156
+#: src/wingames.rs:1203
 msgid "no menu launcher: {e}"
 msgstr "нет ярлыка в меню: {e}"
 
-#: src/dlc.rs:200
+#: src/dlc.rs:208
 #: src/uwp.rs:160
 msgid "no message"
 msgstr "нет сообщения"
@@ -8383,12 +8401,12 @@ msgstr "нет сообщения"
 msgid "no one answered"
 msgstr "никто не ответил"
 
-#: src/consoles.rs:863
-#: src/consoles.rs:956
+#: src/consoles.rs:884
+#: src/consoles.rs:979
 #: src/playstation.rs:13
-#: src/standard.rs:332
+#: src/standard.rs:342
 #: src/xbox.rs:44
-#: src/xbox360.rs:46
+#: src/xbox360.rs:51
 msgid "no {console} game was found in it"
 msgstr "в нём не найдено ни одной игры для {console}"
 
@@ -8426,7 +8444,7 @@ msgstr "её нечем запустить"
 msgid "nothing to run"
 msgstr "нечего запускать"
 
-#: src/bundle.rs:1331
+#: src/bundle.rs:1530
 msgid "nothing was added"
 msgstr "ничего не добавлено"
 
@@ -8482,7 +8500,7 @@ msgstr "общий"
 msgid "tar and coreutils"
 msgstr "tar и coreutils"
 
-#: src/dlc.rs:205
+#: src/dlc.rs:213
 msgid "the Store's add-on list couldn't be read: {e}"
 msgstr "не удалось прочитать список дополнений Store: {e}"
 
@@ -8519,7 +8537,7 @@ msgstr "не удаётся прочитать состояние геймпад
 msgid "the download doesn't match its checksum"
 msgstr "загрузка не совпадает со своей контрольной суммой"
 
-#: src/runtime.rs:528
+#: src/runtime.rs:538
 msgid "the download of {file} is damaged (its SHA-256 doesn't match the release's): try again"
 msgstr "загрузка {file} повреждена (её SHA-256 не совпадает с указанной в выпуске): попробуйте снова"
 
@@ -8540,27 +8558,27 @@ msgstr "нет доступа на запись в папку её сохран�
 msgid "the folder it was set up from isn't known"
 msgstr "папка, из которой она настроена, неизвестна"
 
-#: src/ui/mod.rs:1759
+#: src/ui/mod.rs:1760
 msgid "the folder you chose"
 msgstr "выбранная вами папка"
 
-#: src/standard.rs:355
+#: src/standard.rs:365
 msgid "the game can't go on: its log says why"
 msgstr "игра не может продолжаться: причина указана в её журнале"
 
 #: src/playstation.rs:23
-#: src/standard.rs:349
+#: src/standard.rs:359
 msgid "the game couldn't be started, or stopped by itself: its log says more"
 msgstr "игра не запустилась или остановилась сама: подробности в её журнале"
 
-#: src/xbox360.rs:44
+#: src/xbox360.rs:49
 msgid "the game couldn't be started: its files may be damaged or incomplete"
 msgstr "не удалось запустить игру: возможно, её файлы повреждены или неполны"
 
-#: src/consoles.rs:582
+#: src/consoles.rs:593
 #: src/playstation.rs:24
 #: src/xbox.rs:52
-#: src/xbox360.rs:43
+#: src/xbox360.rs:48
 msgid "the game crashed"
 msgstr "игра аварийно завершилась"
 
@@ -8568,21 +8586,21 @@ msgstr "игра аварийно завершилась"
 msgid "the game stopped responding"
 msgstr "игра перестала отвечать"
 
-#: src/standard.rs:351
+#: src/standard.rs:361
 msgid "the game wanted more memory than it may have"
 msgstr "игре понадобилось больше памяти, чем ей разрешено"
 
-#: src/dlc.rs:183
+#: src/dlc.rs:191
 msgid "the game's program isn't in its package"
 msgstr "программы игры нет в её пакете"
 
 #: src/xbox.rs:49
-#: src/xbox360.rs:47
+#: src/xbox360.rs:52
 msgid "the graphics card can't run it: {console} games need Vulkan"
 msgstr "видеокарта не может её запустить: играм {console} нужен Vulkan"
 
 #: src/playstation.rs:20
-#: src/standard.rs:350
+#: src/standard.rs:360
 msgid "the graphics card or its driver is too old for {console} games"
 msgstr "видеокарта или её драйвер слишком старые для игр {console}"
 
@@ -8603,12 +8621,12 @@ msgid "the image {file} describes isn't beside it"
 msgstr "образа, который описывает {file}, рядом нет"
 
 #: src/iso.rs:697
-#: src/wingames.rs:968
+#: src/wingames.rs:969
 msgid "the installer didn't run to the end (exit status {rc}); its notice's Output button shows what it said"
 msgstr "установщик не дошёл до конца (код выхода {rc}); кнопка «Вывод» в его уведомлении показывает, что он сообщил"
 
 #: src/iso.rs:699
-#: src/wingames.rs:971
+#: src/wingames.rs:972
 msgid "the installer exited with status {rc}"
 msgstr "установщик завершился с кодом {rc}"
 
@@ -8629,7 +8647,7 @@ msgstr "лобби закрыто"
 msgid "the memory card couldn't be saved: is the disk full?"
 msgstr "не удалось сохранить карту памяти: возможно, диск заполнен?"
 
-#: src/wingames.rs:861
+#: src/wingames.rs:862
 msgid "the new folder {folder}"
 msgstr "новая папка {folder}"
 
@@ -8667,7 +8685,7 @@ msgstr "в выпуске нет исполняемого файла"
 msgid "the release has no checksum"
 msgstr "в выпуске нет контрольной суммы"
 
-#: src/runtime.rs:516
+#: src/runtime.rs:526
 msgid "the runner's checksum file is unreadable"
 msgstr "файл контрольной суммы раннера не читается"
 
@@ -8680,7 +8698,7 @@ msgid "the saves as they were last seen"
 msgstr "последнее известное состояние сохранений"
 
 #: src/iso.rs:539
-#: src/wingames.rs:852
+#: src/wingames.rs:853
 msgid "the shortcut \"{name}\""
 msgstr "ярлык «{name}»"
 
@@ -8728,7 +8746,7 @@ msgstr "на этом диске нет ни пакета, ни программ
 msgid "there isn't enough room in {folder}: Android games need {size} free to set up"
 msgstr "недостаточно места в {folder}: для подготовки к играм Android нужно {size} свободного места"
 
-#: src/consoles.rs:476
+#: src/consoles.rs:487
 msgid "there isn't enough room in {folder}: {console} games need {size} free to set up"
 msgstr "недостаточно места в {folder}: для подготовки к играм {console} нужно {size} свободного места"
 
@@ -8745,7 +8763,7 @@ msgstr "в {folder} нет AppxManifest.xml"
 msgid "there's only {free} free here, and {size} to receive"
 msgstr "здесь свободно только {free}, а принять нужно {size}"
 
-#: src/bundle.rs:545
+#: src/bundle.rs:624
 msgid "there's only {free} free where the bundle goes ({size} of games to pack)"
 msgstr "там, куда сохраняется архив, свободно только {free} (игр для упаковки: {size})"
 
@@ -8754,21 +8772,25 @@ msgstr "там, куда сохраняется архив, свободно т�
 msgid "this BIOS is damaged or incomplete"
 msgstr "этот BIOS повреждён или неполон"
 
-#: src/ui/mod.rs:834
+#: src/ui/mod.rs:835
 msgid "this Pogue can't update itself (a build of your own, or a folder it can't write to)"
 msgstr "этот Pogue не может обновлять себя сам (это ваша собственная сборка или папка, недоступная для записи)"
+
+#: src/arcade/files.rs:40
+msgid "this comes from the owner's desk here"
+msgstr "здесь это приходит с компьютера администратора"
 
 #: src/android.rs:857
 msgid "this computer has to be set up for Android games first: open Pogue and start it from there"
 msgstr "сначала нужно подготовить этот компьютер к играм для Android: откройте Pogue и запустите игру оттуда"
 
-#: src/arcade.rs:484
-#: src/arcade.rs:485
+#: src/arcade.rs:487
+#: src/arcade.rs:488
 #: src/play.rs:510
 msgid "this computer is locked"
 msgstr "этот компьютер заблокирован"
 
-#: src/standard.rs:346
+#: src/standard.rs:356
 msgid "this computer's Linux is too old to keep such games away from your files, so it isn't started"
 msgstr "Linux на этом компьютере слишком старый, чтобы оградить ваши файлы от таких игр, поэтому она не запущена"
 
@@ -8812,12 +8834,12 @@ msgstr "не удалось прочитать этот файл"
 msgid "this file is only a part of the game: use its .xapk, .apks or .apkm"
 msgstr "этот файл — только часть игры: используйте её .xapk, .apks или .apkm"
 
-#: src/standard.rs:334
-#: src/standard.rs:403
+#: src/standard.rs:344
+#: src/standard.rs:413
 msgid "this game can't be played yet"
 msgstr "в эту игру пока нельзя играть"
 
-#: src/arcade.rs:473
+#: src/arcade.rs:476
 msgid "this game isn't there in arcade mode"
 msgstr "эта игра недоступна в режиме клуба"
 
@@ -8825,11 +8847,11 @@ msgstr "эта игра недоступна в режиме клуба"
 msgid "this game needs newer software of the {console}'s"
 msgstr "этой игре нужна более новая версия системного ПО {console}"
 
-#: src/standard.rs:335
+#: src/standard.rs:345
 msgid "this game needs the console's own BIOS"
 msgstr "этой игре нужен BIOS самой консоли"
 
-#: src/standard.rs:336
+#: src/standard.rs:346
 msgid "this game needs the program of a chip that was in its cartridge"
 msgstr "этой игре нужна программа чипа, который был в её картридже"
 
@@ -8849,7 +8871,7 @@ msgstr "образы дисков такого типа не подходят д
 msgid "this package is damaged, or isn't for the {console}"
 msgstr "этот пакет повреждён или предназначен не для {console}"
 
-#: src/dlc.rs:179
+#: src/dlc.rs:187
 msgid "this runner can't list add-ons yet: update it to the newest wine-pogue"
 msgstr "этот раннер пока не умеет показывать дополнения: обновите его до последней версии wine-pogue"
 
@@ -8881,11 +8903,11 @@ msgstr "udisksctl не установлен"
 msgid "udisksctl said: {text}"
 msgstr "udisksctl сообщил: {text}"
 
-#: src/wingames.rs:935
+#: src/wingames.rs:936
 msgid "umu-run isn't installed"
 msgstr "umu-run не установлен"
 
-#: src/wingames.rs:1492
+#: src/wingames.rs:1493
 msgid "umu-run isn't installed (it comes with Lutris, or as the umu-launcher package)"
 msgstr "umu-run не установлен (он идёт с Lutris или в пакете umu-launcher)"
 
@@ -8893,8 +8915,8 @@ msgstr "umu-run не установлен (он идёт с Lutris или в п�
 msgid "under a minute"
 msgstr "меньше минуты"
 
-#: src/github.rs:53
-#: src/github.rs:66
+#: src/github.rs:54
+#: src/github.rs:68
 msgid "unexpected answer from GitHub: {e}"
 msgstr "неожиданный ответ от GitHub: {e}"
 
@@ -8923,7 +8945,7 @@ msgstr "uwptool.py apps-json вывел что-то неожиданное: {e}"
 msgid "uwptool.py {what} failed: {message}"
 msgstr "uwptool.py {what} не удалось: {message}"
 
-#: src/ui/mod.rs:2247
+#: src/ui/mod.rs:2248
 msgid "version {slot} is removed"
 msgstr "версия {slot} удалена"
 
@@ -8931,11 +8953,11 @@ msgstr "версия {slot} удалена"
 msgid "virtual block {v} isn't in the allocation table"
 msgstr "виртуального блока {v} нет в таблице размещения"
 
-#: src/wingames.rs:1255
+#: src/wingames.rs:1256
 msgid "warning: its display driver couldn't be downloaded"
 msgstr "предупреждение: не удалось загрузить её видеодрайвер"
 
-#: src/wingames.rs:1186
+#: src/wingames.rs:1187
 msgid "warning: its display driver couldn't be downloaded: it starts with Windows' VGA driver"
 msgstr "предупреждение: не удалось загрузить её видеодрайвер, она запустится с VGA-драйвером Windows"
 
@@ -8951,15 +8973,15 @@ msgstr "предупреждение: не все пакеты платформ 
 msgid "what is there now couldn't be copied first: {e}"
 msgstr "не удалось сначала скопировать то, что есть сейчас: {e}"
 
-#: src/arcade.rs:496
+#: src/arcade.rs:499
 msgid "what you do in this game couldn't be kept apart from the computer's own files: {error}"
 msgstr "не удалось отделить то, что вы делаете в этой игре, от файлов самого компьютера: {error}"
 
-#: src/consoles.rs:481
+#: src/consoles.rs:492
 msgid "what {console} games run on can't be downloaded at the moment: try again later"
 msgstr "среду для игр {console} сейчас нельзя скачать: попробуйте позже"
 
-#: src/consoles.rs:1415
+#: src/consoles.rs:1494
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
 msgstr "среды для игр {console} здесь нет: откройте Pogue и запустите игру оттуда"
 
@@ -8968,13 +8990,13 @@ msgid "wine-pogue gives games that use Steam their own offline Steam, so they ru
 msgstr "wine-pogue даёт играм, которые используют Steam, собственный офлайн-Steam, чтобы они запускались без клиента Steam (он никогда не обращается к Steam). Отметьте это, чтобы отключить его, когда игра запускается через настоящий клиент Steam."
 
 #: src/ui/bundle.rs:105
-#: src/ui/mod.rs:2797
+#: src/ui/mod.rs:2798
 #: src/ui/windows.rs:258
 #: src/ui/windows.rs:440
 msgid "wine-pogue is still being set up: this works once it's ready."
 msgstr "wine-pogue ещё настраивается: это заработает, когда он будет готов."
 
-#: src/ui/mod.rs:873
+#: src/ui/mod.rs:874
 msgid "wine-pogue is up to date with your build: games start on it from now on"
 msgstr "wine-pogue обновлён из вашей сборки: теперь игры запускаются в нём"
 
@@ -8988,16 +9010,16 @@ msgstr "wine-pogue не установлен"
 msgid "wine-pogue isn't installed yet"
 msgstr "wine-pogue ещё не установлен"
 
-#: src/ui/mod.rs:960
+#: src/ui/mod.rs:961
 msgid "wine-pogue isn't installed yet, and {e}."
 msgstr "wine-pogue ещё не установлен, и {e}."
 
 #: src/ui/library.rs:127
-#: src/ui/mod.rs:2799
+#: src/ui/mod.rs:2800
 msgid "wine-pogue isn't installed yet."
 msgstr "wine-pogue ещё не установлен."
 
-#: src/wingames.rs:653
+#: src/wingames.rs:654
 msgid "wine-pogue isn't installed yet: it is, once Pogue has set it up"
 msgstr "wine-pogue ещё не установлен: он появится, когда Pogue его настроит"
 
@@ -9005,12 +9027,12 @@ msgstr "wine-pogue ещё не установлен: он появится, ко
 msgid "wine-pogue isn't installed yet: open Pogue once to set it up"
 msgstr "wine-pogue ещё не установлен: откройте Pogue один раз, чтобы настроить его"
 
-#: src/wingames.rs:528
+#: src/wingames.rs:529
 msgid "wine-pogue isn't installed yet: open Pogue once to set it up."
 msgstr "wine-pogue ещё не установлен: откройте Pogue один раз, чтобы настроить его."
 
-#: src/wingames.rs:1347
-#: src/wingames.rs:1477
+#: src/wingames.rs:1348
+#: src/wingames.rs:1478
 msgid "wine-pogue isn't installed: open Pogue once to set it up"
 msgstr "wine-pogue не установлен: откройте Pogue один раз, чтобы настроить его"
 
@@ -9038,30 +9060,30 @@ msgstr "вспомогательная программа wine-pogue читае�
 msgid "wine-pogue: {version} ({folder})"
 msgstr "wine-pogue: {version} ({folder})"
 
-#: src/runtime.rs:515
+#: src/runtime.rs:525
 msgid "wine-{tag} has no checksum for {file}"
 msgstr "в wine-{tag} нет контрольной суммы для {file}"
 
-#: src/runtime.rs:513
-#: src/runtime.rs:514
-#: src/ui/mod.rs:945
+#: src/runtime.rs:523
+#: src/runtime.rs:524
+#: src/ui/mod.rs:946
 msgid "wine-{tag} has nothing Pogue can download"
 msgstr "в wine-{tag} нет ничего, что Pogue может загрузить"
 
-#: src/runtime.rs:726
-#: src/ui/mod.rs:1041
+#: src/runtime.rs:736
+#: src/ui/mod.rs:1042
 msgid "wine-{tag} is installed: games start on it from now on"
 msgstr "wine-{tag} установлен: теперь игры запускаются в нём"
 
-#: src/ui/mod.rs:839
+#: src/ui/mod.rs:840
 msgid "wine-{version} is available"
 msgstr "Доступен wine-{version}"
 
-#: src/ui/mod.rs:953
+#: src/ui/mod.rs:954
 msgid "wine-{version} is available."
 msgstr "Доступен wine-{version}."
 
-#: src/ui/mod.rs:838
+#: src/ui/mod.rs:839
 msgid "wine-{version} is being installed"
 msgstr "Устанавливается wine-{version}"
 
@@ -9073,7 +9095,7 @@ msgstr "вчера"
 msgid "your choice"
 msgstr "ваш выбор"
 
-#: src/ui/mod.rs:840
+#: src/ui/mod.rs:841
 msgid "your own wine-pogue folder is in use"
 msgstr "используется ваша собственная папка wine-pogue"
 
@@ -9085,12 +9107,11 @@ msgstr "В {archive} нет {file}: {error}"
 msgid "{capability}: a restricted capability, which Windows only grants apps the Store allows"
 msgstr "{capability}: ограниченная возможность, которую Windows даёт только приложениям, одобренным Store"
 
-#: src/consoles.rs:466
-#: src/consoles.rs:488
+#: src/consoles.rs:499
 msgid "{console} games are ready to be added"
 msgstr "Теперь можно добавлять игры для {console}"
 
-#: src/consoles.rs:350
+#: src/consoles.rs:364
 msgid "{console} games can't be played on this computer yet: what they run on isn't made for {arch} processors."
 msgstr "В игры для {console} на этом компьютере пока не поиграть: того, на чём они работают, нет для процессоров {arch}."
 
@@ -9114,7 +9135,7 @@ msgstr "{exe} (из AppxManifest.xml) не найден в {folder}"
 msgid "{extension} files"
 msgstr "Файлы {extension}"
 
-#: src/ui/mod.rs:2786
+#: src/ui/mod.rs:2787
 msgid "{e}. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
 msgstr "{e}. Чтобы вернуться к wine-pogue, который загружает Pogue, откройте «Настройки», «Обновления»."
 
@@ -9138,12 +9159,12 @@ msgstr "{file} изменился во время отправки"
 msgid "{file} couldn't be read from {image}"
 msgstr "Не удалось прочитать {file} из {image}"
 
-#: src/wingames.rs:1099
-#: src/wingames.rs:1141
+#: src/wingames.rs:1100
+#: src/wingames.rs:1142
 msgid "{file} doesn't exist"
 msgstr "{file} не существует"
 
-#: src/runtime.rs:565
+#: src/runtime.rs:575
 msgid "{file} doesn't hold one folder"
 msgstr "{file} не содержит единственную папку"
 
@@ -9168,15 +9189,15 @@ msgstr "В {file} нет SYSTEM.INI"
 msgid "{file} has no games in it."
 msgstr "в {file} нет игр."
 
-#: src/wingames.rs:688
+#: src/wingames.rs:689
 msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings), or choose Proton (umu-run)."
 msgstr "{file} — 32-битная программа, а этот wine-pogue ({version}) не может запускать 32-битные программы: это умеют wine-uwp 11.22-uwp7 и новее. Обновите wine-pogue (в настройках) или выберите Proton (umu-run)."
 
-#: src/wingames.rs:680
+#: src/wingames.rs:681
 msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
 msgstr "{file} — DOS-программа, которую Wine запускает своей 32-битной частью, а в этом wine-pogue ({version}) её нет (раннер только для 64-бит?). Нужен wine-pogue-runner: проверьте обновления в настройках."
 
-#: src/wingames.rs:683
+#: src/wingames.rs:684
 msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
 msgstr "{file} — программа для Windows 3.x, которую Wine запускает своей 32-битной частью, а в этом wine-pogue ({version}) её нет (раннер только для 64-бит?). Нужен wine-pogue-runner: проверьте обновления в настройках."
 
@@ -9200,11 +9221,11 @@ msgstr "{file} — не образ CD, DVD или Blu-ray, который мож
 msgid "{file} isn't a Minecraft skin: it has to be a PNG of 64×64, 64×32 or 128×128 pixels."
 msgstr "{file} — не скин Minecraft: нужен PNG размером 64×64, 64×32 или 128×128 пикселей."
 
-#: src/bundle.rs:786
+#: src/bundle.rs:971
 msgid "{file} isn't a Pogue bundle"
 msgstr "{file} — не архив Pogue"
 
-#: src/bundle.rs:788
+#: src/bundle.rs:973
 msgid "{file} isn't a Pogue bundle (it has no {manifest})"
 msgstr "{file} — не архив Pogue (в нём нет {manifest})"
 
@@ -9228,7 +9249,7 @@ msgstr "{file} — не картинка, которую может прочит
 msgid "{file} isn't a readable package file"
 msgstr "{file} — не читаемый файл пакета"
 
-#: src/runtime.rs:567
+#: src/runtime.rs:577
 msgid "{file} isn't a wine-pogue runner (no bin/wine or share/wine/uwp/uwptool.py)"
 msgstr "{file} — не раннер wine-pogue (нет bin/wine или share/wine/uwp/uwptool.py)"
 
@@ -9237,13 +9258,13 @@ msgid "{file} isn't an MS-DOS boot disk: it has no IO.SYS, MSDOS.SYS and COMMAND
 msgstr "{file} — не загрузочный диск MS-DOS: на нём нет IO.SYS, MSDOS.SYS и COMMAND.COM"
 
 #: src/export/games.rs:162
-#: src/wingames.rs:1360
+#: src/wingames.rs:1361
 msgid "{file} isn't there any more: was it moved?"
 msgstr "{file} больше нет: его переместили?"
 
 #: src/export/games.rs:130
 #: src/export/games.rs:176
-#: src/wingames.rs:1470
+#: src/wingames.rs:1471
 msgid "{file} isn't there any more: was the game moved or uninstalled?"
 msgstr "{file} больше нет: игру переместили или удалили?"
 
@@ -9255,11 +9276,11 @@ msgstr "в {file} не указана имеющаяся здесь дорожк
 msgid "{file} names no package"
 msgstr "в {file} не указан пакет"
 
-#: src/bundle.rs:793
+#: src/bundle.rs:978
 msgid "{file} was made by a newer Pogue ({version}): update Pogue to open it"
 msgstr "{file} создан более новым Pogue ({version}): обновите Pogue, чтобы открыть его"
 
-#: src/bundle.rs:791
+#: src/bundle.rs:976
 msgid "{file}'s {manifest} can't be read: {e}"
 msgstr "не удаётся прочитать {manifest} в {file}: {e}"
 
@@ -9268,11 +9289,11 @@ msgstr "не удаётся прочитать {manifest} в {file}: {e}"
 msgid "{folder} already exists: choose another folder, or move it away first"
 msgstr "{folder} уже существует: выберите другую папку или сначала переместите эту"
 
-#: src/runtime.rs:433
+#: src/runtime.rs:443
 msgid "{folder} has no build yet (build/wine-root): run scripts/build-wine.sh and scripts/build-dxvk.sh"
 msgstr "в {folder} ещё нет сборки (build/wine-root): выполните scripts/build-wine.sh и scripts/build-dxvk.sh"
 
-#: src/ui/mod.rs:1871
+#: src/ui/mod.rs:1872
 msgid "{folder} holds the files of {version}, which boots from its whole hard disk as an image (a .img file, as DOSBox-X's IMGMAKE makes), not from a folder: add the disk image instead."
 msgstr "В {folder} лежат файлы {version}, которая загружается с целого жёсткого диска в виде образа (файла .img, какой создаёт IMGMAKE в DOSBox-X), а не из папки: добавьте вместо этого образ диска."
 
@@ -9284,7 +9305,7 @@ msgstr "{folder} — папка, а не ссылка на {to}: перемес�
 msgid "{folder} is a link, not wine-pogue's folder of links: not touching it"
 msgstr "{folder} — ссылка, а не папка ссылок wine-pogue: не трогаю её"
 
-#: src/runtime.rs:426
+#: src/runtime.rs:436
 msgid "{folder} is a wine-pogue for another kind of processor: this computer needs the one for {arch}"
 msgstr "{folder} — это wine-pogue для другого типа процессора: этому компьютеру нужен вариант для {arch}"
 
@@ -9296,7 +9317,7 @@ msgstr "Pogue уже ищет игры в {folder} вместе с {outer}."
 msgid "{folder} is looked through already."
 msgstr "Pogue уже ищет игры в {folder}."
 
-#: src/runtime.rs:437
+#: src/runtime.rs:447
 msgid "{folder} is neither a wine-pogue runner (bin/wine, share/wine/uwp) nor a wine-pogue checkout (scripts/make-runner.sh)"
 msgstr "{folder} — ни раннер wine-pogue (bin/wine, share/wine/uwp), ни исходники wine-pogue (scripts/make-runner.sh)"
 
@@ -9324,7 +9345,7 @@ msgstr "{game} не настроена"
 msgid "{h} h {m} min"
 msgstr "{h} ч {m} мин"
 
-#: src/wingames.rs:1242
+#: src/wingames.rs:1243
 msgid "{id} isn't in the library"
 msgstr "{id} нет в библиотеке"
 
@@ -9463,11 +9484,11 @@ msgstr "{name} приглашает вас сыграть в {title}"
 msgid "{name} is a folder"
 msgstr "{name} — это папка"
 
-#: src/ui/mod.rs:1977
+#: src/ui/mod.rs:1978
 msgid "{name} is a framework package (a runtime apps depend on), not an app: importing it, so the apps that need it find it."
 msgstr "{name} — пакет платформы (среда выполнения, от которой зависят приложения), а не приложение: он импортируется, чтобы нужные приложения его нашли."
 
-#: src/ui/mod.rs:2007
+#: src/ui/mod.rs:2008
 msgid "{name} is at version {slot}"
 msgstr "{name} в версии {slot}"
 
@@ -9491,7 +9512,11 @@ msgstr "{name} настроено"
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr "{name} — не имя файла DOS (8.3)"
 
-#: src/ui/mod.rs:1900
+#: src/downloads.rs:132
+msgid "{name} isn't at the owner's desk"
+msgstr "{name}: этого нет на компьютере администратора"
+
+#: src/ui/mod.rs:1901
 msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a Linux game, a console game, a classic adventure, a Flash game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
 msgstr "Pogue не умеет устанавливать {name}: перетащите файл пакета (.appx, .msix, .appxbundle, .msixbundle, .xap для Windows Phone), установщик или программу для Windows (.exe, .msi), игру для Windows 3.x или DOS (.exe, .com), игру для Android (.apk, .xapk, .apks, .apkm), игру для Linux, консольную игру, классический квест, Flash-игру, папку игры, архив .pogue или образ диска (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
 
@@ -9511,7 +9536,7 @@ msgstr "{name} хочет отправить вам игры."
 msgid "{name} wants to send you saves for games you have."
 msgstr "{name} хочет отправить вам сохранения для ваших игр."
 
-#: src/ui/mod.rs:1518
+#: src/ui/mod.rs:1519
 msgid "{name} {slot} stays as it was: {e}"
 msgstr "{name} {slot} остаётся как было: {e}"
 
@@ -9540,16 +9565,16 @@ msgid "{name}'s lobby for {title}"
 msgstr "Лобби игрока {name} для {title}"
 
 #: src/android.rs:754
-#: src/consoles.rs:850
-#: src/consoles.rs:858
-#: src/consoles.rs:863
-#: src/consoles.rs:874
+#: src/consoles.rs:871
+#: src/consoles.rs:879
+#: src/consoles.rs:884
+#: src/consoles.rs:897
 #: src/ui/consoles.rs:80
 #: src/ui/consoles.rs:81
 #: src/ui/folders.rs:86
 #: src/ui/folders.rs:295
-#: src/ui/mod.rs:1436
-#: src/ui/mod.rs:1910
+#: src/ui/mod.rs:1437
+#: src/ui/mod.rs:1911
 msgid "{name}: {message}"
 msgstr "{name}: {message}"
 
@@ -9584,7 +9609,7 @@ msgstr[0] "{n} день назад"
 msgstr[1] "{n} дня назад"
 msgstr[2] "{n} дней назад"
 
-#: src/wingames.rs:1174
+#: src/wingames.rs:1175
 msgid "{n} file copied"
 msgid_plural "{n} files copied"
 msgstr[0] "Скопирован {n} файл"
@@ -9605,7 +9630,7 @@ msgstr[0] "{n} файл пришёл с ошибками"
 msgstr[1] "{n} файла пришли с ошибками"
 msgstr[2] "{n} файлов пришли с ошибками"
 
-#: src/ui/mod.rs:2263
+#: src/ui/mod.rs:2264
 msgid "{n} found"
 msgid_plural "{n} found"
 msgstr[0] "Найдено: {n}"
@@ -9627,14 +9652,14 @@ msgstr[0] "{n} игра в библиотеке: {games}"
 msgstr[1] "{n} игры в библиотеке: {games}"
 msgstr[2] "{n} игр в библиотеке: {games}"
 
-#: src/bundle.rs:1333
+#: src/bundle.rs:1532
 msgid "{n} game is in the library: {titles}"
 msgid_plural "{n} games are in the library: {titles}"
 msgstr[0] "{n} игра в библиотеке: {titles}"
 msgstr[1] "{n} игры в библиотеке: {titles}"
 msgstr[2] "{n} игр в библиотеке: {titles}"
 
-#: src/consoles.rs:915
+#: src/consoles.rs:938
 msgid "{n} game is in your library"
 msgid_plural "{n} games are in your library"
 msgstr[0] "{n} игра в вашей библиотеке"
@@ -9662,7 +9687,7 @@ msgstr[0] "{n} удалённая вами игра не добавляется 
 msgstr[1] "{n} удалённые вами игры не добавляются снова."
 msgstr[2] "{n} удалённых вами игр не добавляются снова."
 
-#: src/bundle.rs:542
+#: src/bundle.rs:621
 msgid "{n} game, {size}"
 msgid_plural "{n} games, {size}"
 msgstr[0] "{n} игра, {size}"
@@ -9692,7 +9717,7 @@ msgstr[0] "У вас осталась {n} минута, она не пропад
 msgstr[1] "У вас осталось {n} минуты, они не пропадут."
 msgstr[2] "У вас осталось {n} минут, они не пропадут."
 
-#: src/arcade.rs:652
+#: src/arcade.rs:655
 #: src/ui/arcade.rs:457
 msgid "{n} minute left"
 msgid_plural "{n} minutes left"
@@ -9725,11 +9750,11 @@ msgstr[2] "Включено {on} из {n} бесплатных дополнен�
 msgid "{other} is using the CD drive: close it first"
 msgstr "CD-привод занят программой {other}: сначала закройте её"
 
-#: src/ui/mod.rs:1963
+#: src/ui/mod.rs:1964
 msgid "{path} doesn't exist."
 msgstr "{path} не существует."
 
-#: src/bundle.rs:940
+#: src/bundle.rs:1125
 #: src/net/receive.rs:574
 msgid "{path}: a folder is in the way"
 msgstr "{path}: мешает папка"
@@ -9747,12 +9772,12 @@ msgstr "{program} — 32-битная программа, а этот wine-pogue
 msgid "{program}, chosen in {title}'s Options to start instead of {exe}, isn't in its package any more"
 msgstr "{program}, выбранной в параметрах {title} для запуска вместо {exe}, больше нет в её пакете"
 
-#: src/github.rs:55
+#: src/github.rs:56
 msgid "{repo} has no releases"
 msgstr "у {repo} нет выпусков"
 
-#: src/runtime.rs:508
-#: src/runtime.rs:536
+#: src/runtime.rs:518
+#: src/runtime.rs:546
 msgid "{runner} {tag} is installed"
 msgstr "{runner} {tag} установлен"
 
@@ -9791,7 +9816,7 @@ msgstr[2] "{title} (набор из {n})"
 msgid "{title} belongs to {launcher}: it's uninstalled there, and leaves this library by itself once it is."
 msgstr "{title} принадлежит {launcher}: удалите её там, и она сама исчезнет из этой библиотеки."
 
-#: src/wingames.rs:1363
+#: src/wingames.rs:1364
 msgid "{title} boots from a hard disk image only"
 msgstr "{title} загружается только с образа жёсткого диска"
 
@@ -9808,7 +9833,7 @@ msgstr "Не удаётся прочитать {title}: {e}"
 msgid "{title} can't start: {why}."
 msgstr "Не удаётся запустить {title}: {why}."
 
-#: src/ui/mod.rs:1454
+#: src/ui/mod.rs:1455
 msgid "{title} crashed."
 msgstr "{title}: сбой."
 
@@ -9825,15 +9850,15 @@ msgstr "{title} не запустилась"
 msgid "{title} didn't start. Ask at the desk if you need help."
 msgstr "{title} не запустилась. Если нужна помощь, обратитесь к администратору."
 
-#: src/ui/mod.rs:1457
+#: src/ui/mod.rs:1458
 msgid "{title} didn't start: {e}."
 msgstr "{title} не запустилась: {e}."
 
-#: src/ui/consoles.rs:581
+#: src/ui/consoles.rs:574
 msgid "{title} for several players"
 msgstr "{title} для нескольких игроков"
 
-#: src/bundle.rs:1247
+#: src/bundle.rs:1435
 msgid "{title} has no folder in the bundle"
 msgstr "для {title} нет папки в архиве"
 
@@ -9845,26 +9870,25 @@ msgstr "{title} — 32-битная программа, а эта wine-pogue з�
 msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner: check for updates in Settings."
 msgstr "{title} — 32-битная игра, и раннер только для 64-бит не может её запустить. Нужен wine-pogue-runner: проверьте обновления в настройках."
 
-#: src/ui/consoles.rs:411
+#: src/ui/consoles.rs:404
 msgid "{title} is a program for Linux. When it runs, it can do whatever you can do on this computer. Start it only if you know where it comes from."
 msgstr "{title} — программа для Linux. Запущенная, она может делать на этом компьютере всё то же, что и вы. Запускайте её, только если знаете, откуда она."
 
-#: src/bundle.rs:169
-#: src/bundle.rs:411
-msgid "{title} is a whole Windows installation, which a bundle can't carry yet."
-msgstr "{title} — полная установка Windows, а архив пока не может её перенести."
+#: src/bundle.rs:482
+msgid "{title} is a whole Windows installation: only Pogue Manager can take it, for your own computers."
+msgstr "{title} — полная установка Windows: перенести её может только Pogue Manager, на ваши собственные компьютеры."
 
 #: src/play.rs:493
 msgid "{title} is already running (process {pid})"
 msgstr "{title} уже запущена (процесс {pid})"
 
-#: src/bundle.rs:715
+#: src/bundle.rs:855
 msgid "{title} is for a console this Pogue doesn't know: update Pogue"
 msgstr "{title} — игра для консоли, которую эта версия Pogue не знает: обновите Pogue"
 
-#: src/bundle.rs:1332
-#: src/wingames.rs:1133
-#: src/wingames.rs:1159
+#: src/bundle.rs:1531
+#: src/wingames.rs:1134
+#: src/wingames.rs:1160
 msgid "{title} is in the library"
 msgstr "{title} в библиотеке"
 
@@ -9872,26 +9896,26 @@ msgstr "{title} в библиотеке"
 msgid "{title} is in the library already."
 msgstr "{title} уже в библиотеке."
 
-#: src/wingames.rs:1206
+#: src/wingames.rs:1207
 msgid "{title} is in the library: start it to install Windows"
 msgstr "{title} в библиотеке: запустите, чтобы установить Windows"
 
-#: src/consoles.rs:914
+#: src/consoles.rs:937
 msgid "{title} is in your library"
 msgstr "{title} теперь в вашей библиотеке"
 
-#: src/consoles.rs:873
+#: src/consoles.rs:896
 msgid "{title} is installed"
 msgstr "{title}: установлено"
 
-#: src/ui/mod.rs:728
+#: src/ui/mod.rs:729
 msgid "{title} is installed."
 msgstr "{title} установлена."
 
 #: src/android.rs:798
-#: src/ui/consoles.rs:244
-#: src/ui/mod.rs:2210
-#: src/ui/mod.rs:2232
+#: src/ui/consoles.rs:237
+#: src/ui/mod.rs:2211
+#: src/ui/mod.rs:2233
 #: src/ui/windows.rs:1131
 msgid "{title} is removed"
 msgstr "{title} удалена"
@@ -9902,12 +9926,12 @@ msgstr "{title} запущена"
 
 #: src/export/games.rs:25
 #: src/export.rs:127
-#: src/ui/mod.rs:2185
-#: src/ui/mod.rs:2217
+#: src/ui/mod.rs:2186
+#: src/ui/mod.rs:2218
 msgid "{title} is running: close it first"
 msgstr "{title} запущена: сначала закройте её"
 
-#: src/wingames.rs:1245
+#: src/wingames.rs:1246
 msgid "{title} is running: shut it down first"
 msgstr "{title} работает: сначала завершите работу"
 
@@ -9922,7 +9946,7 @@ msgstr[0] "{title} уже настроена, в {n} версии."
 msgstr[1] "{title} уже настроена, в {n} версиях."
 msgstr[2] "{title} уже настроена, в {n} версиях."
 
-#: src/bundle.rs:1206
+#: src/bundle.rs:1391
 msgid "{title} is set up here already: left as it is"
 msgstr "{title} уже настроена здесь: оставлена как есть"
 
@@ -9931,34 +9955,38 @@ msgid "{title} is still being installed: finish that first"
 msgstr "{title} ещё устанавливается: сначала завершите это"
 
 #: src/ui/android.rs:222
-#: src/ui/consoles.rs:239
-#: src/ui/mod.rs:2166
+#: src/ui/consoles.rs:232
+#: src/ui/mod.rs:2167
 #: src/ui/windows.rs:1111
 msgid "{title} is still in Steam: {e}"
 msgstr "{title} всё ещё в Steam: {e}"
 
-#: src/wingames.rs:1269
+#: src/wingames.rs:1270
 msgid "{title} is tuned for Pogue"
 msgstr "{title}: оптимизация для Pogue выполнена"
 
-#: src/wingames.rs:1139
-#: src/wingames.rs:1166
+#: src/wingames.rs:1140
 #: src/wingames.rs:1167
-#: src/wingames.rs:1243
-#: src/wingames.rs:1259
-#: src/wingames.rs:1345
+#: src/wingames.rs:1168
+#: src/wingames.rs:1244
+#: src/wingames.rs:1260
+#: src/wingames.rs:1346
 msgid "{title} isn't a Windows installation"
 msgstr "{title} — не установка Windows"
 
-#: src/bundle.rs:409
+#: src/bundle.rs:254
+msgid "{title} isn't installed yet"
+msgstr "{title} ещё не установлена"
+
+#: src/bundle.rs:478
 msgid "{title} isn't set up any more"
 msgstr "{title} больше не настроена"
 
-#: src/bundle.rs:1187
+#: src/bundle.rs:1372
 msgid "{title} isn't set up here any more"
 msgstr "{title}: здесь больше не установлено"
 
-#: src/bundle.rs:1299
+#: src/bundle.rs:1498
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"
 msgstr "{title} запускалась через Proton (umu-run), который здесь не установлен: она запускается в Wine из wine-pogue"
 
@@ -9966,7 +9994,7 @@ msgstr "{title} запускалась через Proton (umu-run), которы
 msgid "{title} runs with Proton here: the copy runs it with wine-pogue's Wine"
 msgstr "{title} здесь работает через Proton: копия запускает её через Wine из wine-pogue"
 
-#: src/ui/mod.rs:1794
+#: src/ui/mod.rs:1795
 msgid "{title} starts in 386 mode now, on MS-DOS {version}."
 msgstr "{title} теперь запускается в режиме 386, в MS-DOS {version}."
 
@@ -9978,11 +10006,11 @@ msgstr[0] "{title} остановилась через {n} секунду с к�
 msgstr[1] "{title} остановилась через {n} секунды с кодом выхода {status}."
 msgstr[2] "{title} остановилась через {n} секунд с кодом выхода {status}."
 
-#: src/ui/mod.rs:1458
+#: src/ui/mod.rs:1459
 msgid "{title} stopped with exit status {status}."
 msgstr "{title} остановилась с кодом выхода {status}."
 
-#: src/ui/mod.rs:1456
+#: src/ui/mod.rs:1457
 msgid "{title} stopped: {e}."
 msgstr "Игра {title} остановилась: {e}."
 
@@ -9990,39 +10018,40 @@ msgstr "Игра {title} остановилась: {e}."
 msgid "{title} was added from your folders"
 msgstr "{title} добавлена из ваших папок"
 
-#: src/ui/mod.rs:730
+#: src/ui/mod.rs:731
 msgid "{title} {version} is installed."
 msgstr "{title} {version} установлена."
 
-#: src/bundle.rs:644
+#: src/bundle.rs:257
+#: src/bundle.rs:752
 msgid "{title}'s files aren't there"
 msgstr "Файлов игры {title} нет на месте"
 
-#: src/bundle.rs:1248
+#: src/bundle.rs:1436
 msgid "{title}'s folder isn't in the bundle"
 msgstr "папки {title} нет в архиве"
 
-#: src/bundle.rs:506
+#: src/bundle.rs:581
 msgid "{title}'s package folder ({folder}) has no AppxManifest.xml"
 msgstr "в папке пакета {title} ({folder}) нет AppxManifest.xml"
 
-#: src/bundle.rs:1304
+#: src/bundle.rs:1503
 msgid "{title}'s program isn't in the bundle ({file})"
 msgstr "программы {title} нет в архиве ({file})"
 
-#: src/bundle.rs:414
+#: src/bundle.rs:489
 msgid "{title}'s program, {file}, isn't there"
 msgstr "программы {title}, {file}, нет на месте"
 
-#: src/bundle.rs:1244
+#: src/bundle.rs:1432
 msgid "{title}'s settings aren't in the bundle"
 msgstr "настроек {title} нет в архиве"
 
-#: src/bundle.rs:1245
+#: src/bundle.rs:1433
 msgid "{title}'s settings can't be read: {e}"
 msgstr "не удаётся прочитать настройки {title}: {e}"
 
-#: src/ui/mod.rs:773
+#: src/ui/mod.rs:774
 msgid "{title}: done"
 msgstr "{title}: готово"
 
@@ -10030,7 +10059,7 @@ msgstr "{title}: готово"
 msgid "{title}: the saves are as they were on {date}"
 msgstr "{title}: возвращены сохранения от {date}"
 
-#: src/ui/mod.rs:1304
+#: src/ui/mod.rs:1305
 msgid "{title}: {e}"
 msgstr "{title}: {e}"
 
@@ -10038,7 +10067,7 @@ msgstr "{title}: {e}"
 msgid "{tool} failed (exit status {rc})"
 msgstr "{tool} не удалось (код выхода {rc})"
 
-#: src/downloads.rs:141
+#: src/downloads.rs:153
 msgid "{url}: not the right file (its SHA-256 doesn't match)"
 msgstr "{url}: не тот файл (его SHA-256 не совпадает)"
 
@@ -10046,11 +10075,11 @@ msgstr "{url}: не тот файл (его SHA-256 не совпадает)"
 msgid "{version} (folder missing)"
 msgstr "{version} (папка отсутствует)"
 
-#: src/ui/mod.rs:842
+#: src/ui/mod.rs:843
 msgid "{version} is the newest"
 msgstr "{version} — последняя версия"
 
-#: src/ui/mod.rs:2996
+#: src/ui/mod.rs:2997
 msgid "{what} ({why})"
 msgstr "{what} ({why})"
 
@@ -10096,7 +10125,7 @@ msgstr "■  Завершить принудительно"
 msgid "■  Stop"
 msgstr "■  Остановить"
 
-#: src/ui/consoles.rs:651
+#: src/ui/consoles.rs:644
 #: src/ui/game_menu.rs:119
 #: src/ui/sidebar.rs:172
 msgid "▶  Play"
@@ -10110,7 +10139,7 @@ msgstr "☰ Все действия"
 msgid "⚠ Crash backtrace"
 msgstr "⚠ Трассировка сбоя"
 
-#: src/ui/mod.rs:2935
+#: src/ui/mod.rs:2936
 msgid "⚠ {n} warning: see Output"
 msgid_plural "⚠ {n} warnings: see Output"
 msgstr[0] "⚠ {n} предупреждение: см. «Вывод»"

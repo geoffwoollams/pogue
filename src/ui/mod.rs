@@ -31,6 +31,7 @@ use crate::consoles::Console;
 use crate::settings::GameFilter;
 
 pub use fonts::plain as plain_fonts;
+pub use fonts::{cjk_download, CJK_SHA256};
 
 type Asked = Arc<Mutex<Vec<(PathBuf, Option<Console>)>>>;
 use crate::github::Release;

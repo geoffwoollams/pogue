@@ -104,7 +104,7 @@ fn todo(settings: &Settings, apps: &[App]) -> Vec<Todo> {
             None => return None,
         };
         let (prefix, rt, what) = match &windows {
-            Some(g) => (g.prefix.clone(), Runtime::current(settings), format!("{} {} {}", when(&g.exe), g.exe.display(), g.directx)),
+            Some(g) => (g.prefix.clone(), Runtime::current(settings), format!("{} {} {} {}", when(&g.exe), g.exe.display(), g.directx, super::files::stamp())),
             None => (a.prefix.clone(), play::runner_for(settings, a), String::new()),
         };
         if !rt.installed() || !prefix.join("system.reg").is_file() {
@@ -188,7 +188,9 @@ pub fn mind(between: &Between, free: &dyn Fn() -> bool, ends: &dyn Fn() -> bool,
 
 /// Whether nothing is left to do.
 fn round(quiet: &dyn Fn() -> bool, changed: &dyn Fn()) -> bool {
-    let all = todo(&Settings::load(), &super::contents::all());
+    let settings = Settings::load();
+    super::files::settle(&Runtime::current(&settings));
+    let all = todo(&settings, &super::contents::all());
     let mut done: Done = read_json(&file());
     done.games.retain(|id, _| all.iter().any(|t| t.id == *id));
     let mut left: Vec<&Todo> = all.iter().filter(|t| !t.is_ready(&done)).collect();

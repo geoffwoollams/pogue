@@ -4,7 +4,7 @@ msgstr ""
 "Language: ja\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/wingames.rs:1106
+#: src/wingames.rs:1107
 msgid "(DOS programs have no icon: it has Pogue's DOS game icon)"
 msgstr "（DOS のプログラムにはアイコンがないため、Pogue の DOS ゲーム用アイコンを使います）"
 
@@ -12,11 +12,11 @@ msgstr "（DOS のプログラムにはアイコンがないため、Pogue の D
 msgid "(a known game: {name} has its options and pictures from Pogue's list of games)"
 msgstr "（既知のゲーム：{name} のオプションと画像は Pogue のゲームリストから取得しています）"
 
-#: src/wingames.rs:1122
+#: src/wingames.rs:1123
 msgid "(a known game: {title} has its name, options and pictures from Pogue's list of games)"
 msgstr "（既知のゲーム：{title} の名前、オプション、画像は Pogue のゲームリストから取得しています）"
 
-#: src/wingames.rs:1149
+#: src/wingames.rs:1150
 msgid "(no icon found in it)"
 msgstr "（アイコンが見つかりませんでした）"
 
@@ -24,15 +24,15 @@ msgstr "（アイコンが見つかりませんでした）"
 msgid "(restricted)"
 msgstr "（制限あり）"
 
-#: src/wingames.rs:1107
+#: src/wingames.rs:1108
 msgid "(the program has no icon of its own)"
 msgstr "（このプログラムには独自のアイコンがありません）"
 
-#: src/wingames.rs:1105
+#: src/wingames.rs:1106
 msgid "(the program has no icon of its own: it has Wine's)"
 msgstr "（このプログラムには独自のアイコンがないため、Wine のアイコンを使います）"
 
-#: src/ui/mod.rs:2617
+#: src/ui/mod.rs:2618
 msgid "+ Install"
 msgstr "+ インストール"
 
@@ -142,7 +142,7 @@ msgstr "DOSBox-X のシェーダー名（.glsl は不要）。空欄の場合は
 msgid "A PNG of 64×64, 64×32 or 128×128 pixels."
 msgstr "64×64、64×32、または 128×128 ピクセルの PNG。"
 
-#: src/ps3.rs:196
+#: src/ps3.rs:230
 msgid "A PlayStation 3 game's first start takes a few minutes, and later ones seconds."
 msgstr "PlayStation 3 ゲームの初回起動には数分かかりますが、2回目以降は数秒です。"
 
@@ -178,15 +178,15 @@ msgstr "Windows のゲームです。Wine プレフィックス {prefix} 内で�
 msgid "A Windows game."
 msgstr "Windows のゲームです。"
 
-#: src/ui/mod.rs:2640
+#: src/ui/mod.rs:2641
 msgid "A Windows game: its installed folder…"
 msgstr "Windows のゲーム：インストール済みのフォルダー…"
 
-#: src/ui/mod.rs:2644
+#: src/ui/mod.rs:2645
 msgid "A Windows game: its program (.exe)…"
 msgstr "Windows のゲーム：プログラム（.exe）…"
 
-#: src/ui/mod.rs:2636
+#: src/ui/mod.rs:2637
 msgid "A Windows game: run its installer (.exe, .msi)…"
 msgstr "Windows のゲーム：インストーラー（.exe、.msi）を実行…"
 
@@ -203,7 +203,7 @@ msgstr[0] "コードは {n} 文字以上にしてください。"
 msgid "A computer you trust ({id})."
 msgstr "信頼済みのコンピューターです（{id}）。"
 
-#: src/ui/mod.rs:2653
+#: src/ui/mod.rs:2654
 msgid "A console game: its file, disc image or package…"
 msgstr "家庭用ゲーム機のゲーム：ファイル、ディスクイメージ、パッケージ…"
 
@@ -211,7 +211,7 @@ msgstr "家庭用ゲーム機のゲーム：ファイル、ディスクイメー
 msgid "A controller that feels how it is moved points and swings the Wii Remote"
 msgstr "モーションセンサー付きのコントローラーを動かして、Wii リモコンのポインターや振る操作を行います"
 
-#: src/ui/mod.rs:1470
+#: src/ui/mod.rs:1471
 msgid "A crash report was sent to Pogue's developer."
 msgstr "クラッシュレポートを Pogue の開発者に送信しました。"
 
@@ -247,7 +247,7 @@ msgstr "エッジを軽くなめらかに"
 msgid "A lighter CRT look, with soft scanlines"
 msgstr "柔らかい走査線の、軽めの CRT 風表示"
 
-#: src/ui/arcade.rs:938
+#: src/ui/arcade.rs:942
 msgid "A login that shows only Pogue"
 msgstr "Pogue だけを表示するログイン"
 
@@ -288,7 +288,7 @@ msgstr[0] "利用中：残り {n} 分"
 msgid "A web page"
 msgstr "Web ページ"
 
-#: src/wingames.rs:1329
+#: src/wingames.rs:1330
 msgid "A whole Windows needs DOSBox-X, and wine-pogue has none for ARM64 computers yet: install the DOSBox-X package of your Linux distribution, if it has one."
 msgstr "Windows 一式には DOSBox-X が必要ですが、wine-pogue にはまだ ARM64 コンピューター用がありません。お使いの Linux ディストリビューションに DOSBox-X のパッケージがあれば、それをインストールしてください。"
 
@@ -333,7 +333,7 @@ msgstr "実績"
 msgid "Ad servers can't be reached, so the app's ads don't load (as when offline)"
 msgstr "広告サーバーに接続できなくなるため、アプリの広告は読み込まれません（オフライン時と同じ）"
 
-#: src/ui/consoles.rs:514
+#: src/ui/consoles.rs:507
 msgid "Add a BIOS…"
 msgstr "BIOS を追加…"
 
@@ -405,7 +405,7 @@ msgstr "追加する"
 msgid "Add it as a new version, {slot}, ready beside the others: its own prefix, saves, settings and logs"
 msgstr "新しいバージョン {slot} として、他のバージョンと並べて追加します。プレフィックス、セーブデータ、設定、ログは専用のものになります"
 
-#: src/ui/arcade.rs:947
+#: src/ui/arcade.rs:951
 msgid "Add it to the login screen…"
 msgstr "ログイン画面に追加…"
 
@@ -471,12 +471,12 @@ msgstr "アドオン（DLC）"
 msgid "Add-ons (DLC) for version {version}"
 msgstr "バージョン {version} のアドオン（DLC）"
 
-#: src/ui/mod.rs:2089
+#: src/ui/mod.rs:2090
 msgid "Added {title} to Steam for {n} Steam user: it shows in the library when Steam starts."
 msgid_plural "Added {title} to Steam for {n} Steam users: it shows in the library when Steam starts."
 msgstr[0] "{title} を {n} 人の Steam ユーザーの Steam に追加しました。Steam の起動時にライブラリに表示されます。"
 
-#: src/ui/mod.rs:2092
+#: src/ui/mod.rs:2093
 msgid "Added {title} to Steam: it shows in the library when Steam starts."
 msgstr "{title} を Steam に追加しました。Steam の起動時にライブラリに表示されます。"
 
@@ -484,7 +484,7 @@ msgstr "{title} を Steam に追加しました。Steam の起動時にライブ
 msgid "Adding the games in {name}"
 msgstr "{name} 内のゲームを追加しています"
 
-#: src/ui/arcade.rs:948
+#: src/ui/arcade.rs:952
 msgid "Adding the login session"
 msgstr "ログインセッションを追加しています"
 
@@ -517,7 +517,7 @@ msgstr "詳細設定"
 msgid "Adventures and Flash"
 msgstr "アドベンチャーと Flash"
 
-#: src/ui/arcade.rs:912
+#: src/ui/arcade.rs:916
 msgid "After a restart"
 msgstr "再起動のあと"
 
@@ -595,7 +595,7 @@ msgstr "常に非表示"
 msgid "Always trust this computer (no code next time)"
 msgstr "このコンピューターを常に信頼する（次回からコード不要）"
 
-#: src/ui/mod.rs:2649
+#: src/ui/mod.rs:2650
 msgid "An Android game (.apk, .xapk, .apks, .apkm)…"
 msgstr "Android ゲーム（.apk、.xapk、.apks、.apkm）…"
 
@@ -603,11 +603,11 @@ msgstr "Android ゲーム（.apk、.xapk、.apks、.apkm）…"
 msgid "An IBM AT: for games from 1986 to 1988"
 msgstr "IBM AT：1986〜1988年のゲーム向け"
 
-#: src/ui/mod.rs:919
+#: src/ui/mod.rs:920
 msgid "An update for what Android games run on is available."
 msgstr "Android ゲームの実行環境の更新があります。"
 
-#: src/ui/mod.rs:926
+#: src/ui/mod.rs:927
 msgid "An update for what {console} games run on is available."
 msgstr "{console} ゲームの実行環境の更新があります。"
 
@@ -631,7 +631,7 @@ msgstr "Android"
 msgid "Android game"
 msgstr "Android ゲーム"
 
-#: src/ui/mod.rs:1660
+#: src/ui/mod.rs:1661
 #: src/ui/ready.rs:58
 msgid "Android games"
 msgstr "Android ゲーム"
@@ -684,7 +684,7 @@ msgstr "Windows の検索に応答する"
 msgid "Any program, anywhere: the game takes that program's icon"
 msgstr "任意の場所の任意のプログラム：ゲームはそのプログラムのアイコンを使います"
 
-#: src/ui/mod.rs:1672
+#: src/ui/mod.rs:1673
 msgid "App package"
 msgstr "アプリパッケージ"
 
@@ -738,7 +738,7 @@ msgstr "矢印キー"
 msgid "Arrows or a controller to move, Enter or A to choose, Escape or B to close."
 msgstr "矢印キーかコントローラーで移動、Enter か A で決定、Esc か B で閉じます。"
 
-#: src/ui/consoles.rs:672
+#: src/ui/consoles.rs:665
 msgid "As evenly as possible. Turned off, they all share one screen: the one Pogue is on, or the main one where the desktop doesn't tell Pogue which that is."
 msgstr "できるだけ均等に分けます。オフにすると、全員で1つの画面を分け合います。Pogue がある画面か、デスクトップが Pogue にそれを知らせない場合はメインの画面です。"
 
@@ -763,7 +763,7 @@ msgstr "元のサイズ"
 msgid "As large as fits"
 msgstr "できるだけ大きく"
 
-#: src/ui/consoles.rs:522
+#: src/ui/consoles.rs:515
 msgid "As on Japanese consoles. Games made elsewhere may not follow it."
 msgstr "日本の本体と同じ操作です。海外で作られたゲームでは反映されないことがあります。"
 
@@ -824,7 +824,7 @@ msgstr "自動"
 #: src/ui/windows.rs:1456
 #: src/ui/windows.rs:1536
 #: src/xbox.rs:86
-#: src/xbox360.rs:78
+#: src/xbox360.rs:83
 msgid "Automatic"
 msgstr "自動"
 
@@ -896,7 +896,7 @@ msgstr "すべてのネットワークアクセスをブロック"
 msgid "Block internet"
 msgstr "インターネットをブロック"
 
-#: src/wingames.rs:1320
+#: src/wingames.rs:1321
 msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
 msgstr "Windows の起動には wine-pogue の32ビット側が必要ですが、この wine-pogue（{version}）にはそれがありません（64ビット専用のランナー？）。wine-pogue-runner が必要です。設定で更新を確認してください。"
 
@@ -917,7 +917,7 @@ msgstr "C: ドライブ："
 msgid "CD image:"
 msgstr "CD イメージ："
 
-#: src/ui/mod.rs:1707
+#: src/ui/mod.rs:1708
 msgid "CD images"
 msgstr "CD イメージ"
 
@@ -959,9 +959,9 @@ msgstr "ネットワーク上で {names} が見つかりません。「設定」
 #: src/ui/arcade.rs:405
 #: src/ui/arcade.rs:815
 #: src/ui/bundle.rs:128
-#: src/ui/consoles.rs:209
-#: src/ui/consoles.rs:231
-#: src/ui/consoles.rs:664
+#: src/ui/consoles.rs:202
+#: src/ui/consoles.rs:224
+#: src/ui/consoles.rs:657
 #: src/ui/dialogs.rs:214
 #: src/ui/dialogs.rs:237
 #: src/ui/dialogs.rs:271
@@ -974,7 +974,7 @@ msgstr "ネットワーク上で {names} が見つかりません。「設定」
 #: src/ui/dialogs.rs:629
 #: src/ui/dialogs.rs:718
 #: src/ui/dialogs.rs:760
-#: src/ui/mod.rs:2894
+#: src/ui/mod.rs:2895
 #: src/ui/nearby.rs:599
 #: src/ui/nearby.rs:671
 #: src/ui/nearby.rs:825
@@ -1011,11 +1011,11 @@ msgstr "Caps Lock"
 msgid "Capture what is on the screen"
 msgstr "画面の内容をキャプチャする"
 
-#: src/ui/mod.rs:3468
+#: src/ui/mod.rs:3469
 msgid "Card size (Ctrl+0: the usual size)"
 msgstr "カードのサイズ（Ctrl+0：標準サイズ）"
 
-#: src/ui/mod.rs:3480
+#: src/ui/mod.rs:3481
 msgid "Card size, for the grid view"
 msgstr "グリッド表示のカードのサイズ"
 
@@ -1027,7 +1027,7 @@ msgstr "カードには、スタートメニューと同じように UWP アプ�
 msgid "Change"
 msgstr "変更"
 
-#: src/ui/arcade.rs:896
+#: src/ui/arcade.rs:900
 msgid "Change the code"
 msgstr "コードを変更"
 
@@ -1035,7 +1035,7 @@ msgstr "コードを変更"
 msgid "Change your name…"
 msgstr "名前を変更…"
 
-#: src/ui/consoles.rs:328
+#: src/ui/consoles.rs:321
 msgid "Changes made by players can crash the game or harm its saves."
 msgstr "プレイヤーが作った変更は、ゲームのクラッシュやセーブデータの破損につながることがあります。"
 
@@ -1043,7 +1043,7 @@ msgstr "プレイヤーが作った変更は、ゲームのクラッシュやセ
 msgid "Changes that suit it to Pogue, listed before they're made"
 msgstr "Pogue に合わせるための変更です。実行する前に一覧で確認できます"
 
-#: src/ui/consoles.rs:340
+#: src/ui/consoles.rs:333
 msgid "Changes to this game made by its players. They count from its next start."
 msgstr "このゲームのプレイヤーたちが作った変更です。次回の起動から反映されます。"
 
@@ -1059,7 +1059,7 @@ msgstr "他のプレイヤーとチャット"
 msgid "Cheats"
 msgstr "チート"
 
-#: src/ui/mod.rs:2826
+#: src/ui/mod.rs:2827
 msgid "Check again"
 msgstr "再確認"
 
@@ -1071,7 +1071,7 @@ msgstr "更新を確認"
 msgid "Check its Store licence"
 msgstr "ストアのライセンスを確認する"
 
-#: src/runtime.rs:524
+#: src/runtime.rs:534
 msgid "Checking the download"
 msgstr "ダウンロードを確認しています"
 
@@ -1079,11 +1079,11 @@ msgstr "ダウンロードを確認しています"
 msgid "Checking…"
 msgstr "確認しています…"
 
-#: src/ui/mod.rs:1690
+#: src/ui/mod.rs:1691
 msgid "Choose Windows' CD image, its first setup floppy, or a hard disk image with Windows on it"
 msgstr "Windows の CD イメージ、1枚目のセットアップ用フロッピー、または Windows の入ったハードディスクイメージを選択"
 
-#: src/ui/mod.rs:1687
+#: src/ui/mod.rs:1688
 msgid "Choose Windows' setup disks, its CD's folder, or an installed Windows' C: folder"
 msgstr "Windows のセットアップディスク、CD のフォルダー、またはインストール済み Windows の C: フォルダーを選択"
 
@@ -1091,15 +1091,15 @@ msgstr "Windows のセットアップディスク、CD のフォルダー、ま�
 msgid "Choose a code. With it you open the whole of Pogue while arcade mode is on. Pogue then also starts by itself when you log in to this computer."
 msgstr "コードを決めてください。アーケードモード中に Pogue のすべての機能を開くときに使います。オンにすると、このコンピューターへのログイン時に Pogue が自動的に起動するようになります。"
 
-#: src/ui/mod.rs:1662
+#: src/ui/mod.rs:1663
 msgid "Choose a console game"
 msgstr "家庭用ゲーム機のゲームを選択"
 
-#: src/ui/mod.rs:1663
+#: src/ui/mod.rs:1664
 msgid "Choose a console game's folder, or a folder of them"
 msgstr "家庭用ゲーム機のゲームのフォルダー、または複数のゲームが入ったフォルダーを選択"
 
-#: src/ui/mod.rs:1664
+#: src/ui/mod.rs:1665
 msgid "Choose a disc image"
 msgstr "ディスクイメージを選択"
 
@@ -1107,11 +1107,11 @@ msgstr "ディスクイメージを選択"
 msgid "Choose a folder and export…"
 msgstr "フォルダーを選んで書き出す…"
 
-#: src/ui/mod.rs:1666
+#: src/ui/mod.rs:1667
 msgid "Choose a folder of framework packages"
 msgstr "フレームワークパッケージのフォルダーを選択"
 
-#: src/ui/mod.rs:1659
+#: src/ui/mod.rs:1660
 msgid "Choose a folder with games"
 msgstr "ゲームの入ったフォルダーを選択"
 
@@ -1119,11 +1119,11 @@ msgstr "ゲームの入ったフォルダーを選択"
 msgid "Choose a folder with games…"
 msgstr "ゲームの入ったフォルダーを選択…"
 
-#: src/ui/mod.rs:1658
+#: src/ui/mod.rs:1659
 msgid "Choose a framework package or mrt100.dll"
 msgstr "フレームワークパッケージまたは mrt100.dll を選択"
 
-#: src/ui/mod.rs:1656
+#: src/ui/mod.rs:1657
 msgid "Choose a package file"
 msgstr "パッケージファイルを選択"
 
@@ -1144,11 +1144,11 @@ msgstr "プログラムを選択…"
 msgid "Choose a skin…"
 msgstr "スキンを選択…"
 
-#: src/ui/mod.rs:1661
+#: src/ui/mod.rs:1662
 msgid "Choose an Android game"
 msgstr "Android ゲームを選択"
 
-#: src/ui/mod.rs:1703
+#: src/ui/mod.rs:1704
 msgid "Choose an MS-DOS 3.1 to 4.01 boot floppy image"
 msgstr "MS-DOS 3.1～4.01 の起動フロッピーディスクイメージを選択"
 
@@ -1169,54 +1169,54 @@ msgstr "このアプリの別のバージョンを選んでください。他の
 msgid "Choose icon…"
 msgstr "アイコンを選択…"
 
-#: src/ui/consoles.rs:481
+#: src/ui/consoles.rs:474
 #: src/ui/sidebar.rs:144
 msgid "Choose its folder…"
 msgstr "フォルダーを選択…"
 
-#: src/ui/consoles.rs:478
+#: src/ui/consoles.rs:471
 msgid "Choose the file…"
 msgstr "ファイルを選択…"
 
-#: src/ui/mod.rs:1686
+#: src/ui/mod.rs:1687
 msgid "Choose the folder the game is installed in"
 msgstr "ゲームがインストールされているフォルダーを選択"
 
-#: src/ui/mod.rs:1665
+#: src/ui/mod.rs:1666
 msgid "Choose the folder with AppxManifest.xml"
 msgstr "AppxManifest.xml のあるフォルダーを選択"
 
-#: src/ui/mod.rs:1707
+#: src/ui/mod.rs:1708
 msgid "Choose the game's CD image (one per disc)"
 msgstr "ゲームの CD イメージを選択（ディスクごとに1つ）"
 
-#: src/ui/mod.rs:1700
+#: src/ui/mod.rs:1701
 msgid "Choose the game's icon"
 msgstr "ゲームのアイコンを選択"
 
-#: src/ui/mod.rs:1683
+#: src/ui/mod.rs:1684
 msgid "Choose the game's installer"
 msgstr "ゲームのインストーラーを選択"
 
-#: src/ui/mod.rs:1685
-#: src/ui/mod.rs:1692
-#: src/ui/mod.rs:1695
+#: src/ui/mod.rs:1686
+#: src/ui/mod.rs:1693
+#: src/ui/mod.rs:1696
 msgid "Choose the game's program"
 msgstr "ゲームのプログラムを選択"
 
-#: src/ui/mod.rs:1671
+#: src/ui/mod.rs:1672
 msgid "Choose the installed game's folder (with AppxManifest.xml)"
 msgstr "インストール済みのゲームのフォルダーを選択（AppxManifest.xml のあるもの）"
 
-#: src/ui/mod.rs:1674
+#: src/ui/mod.rs:1675
 msgid "Choose where the games go"
 msgstr "ゲームの保存先を選ぶ"
 
-#: src/ui/mod.rs:1678
+#: src/ui/mod.rs:1679
 msgid "Choose where to put the AppImage"
 msgstr "AppImage の保存先を選んでください"
 
-#: src/ui/mod.rs:1680
+#: src/ui/mod.rs:1681
 msgid "Choose where to put the standalone copy (a folder named after the game is made in it)"
 msgstr "スタンドアロン版の保存先を選択（中にゲーム名のフォルダーが作られます）"
 
@@ -1224,11 +1224,11 @@ msgstr "スタンドアロン版の保存先を選択（中にゲーム名のフ
 msgid "Choose where to save it…"
 msgstr "保存先を選択…"
 
-#: src/ui/mod.rs:1670
+#: src/ui/mod.rs:1671
 msgid "Choose your Minecraft skin"
 msgstr "Minecraft のスキンを選んでください"
 
-#: src/ui/mod.rs:1668
+#: src/ui/mod.rs:1669
 msgid "Choose your profile picture"
 msgstr "プロフィール画像を選択"
 
@@ -1237,7 +1237,7 @@ msgstr "プロフィール画像を選択"
 msgid "Choose…"
 msgstr "選択…"
 
-#: src/ui/consoles.rs:521
+#: src/ui/consoles.rs:514
 msgid "Circle confirms, and cross goes back"
 msgstr "○ボタンで決定、×ボタンで戻る"
 
@@ -1277,7 +1277,7 @@ msgstr "マウスを使うにはウィンドウ内をクリックします。Ctr
 
 #: src/run_mode.rs:264
 #: src/ui/arcade.rs:382
-#: src/ui/consoles.rs:465
+#: src/ui/consoles.rs:458
 #: src/ui/dialogs.rs:289
 #: src/ui/dialogs.rs:485
 #: src/ui/folders.rs:257
@@ -1296,7 +1296,7 @@ msgid "Close ({seconds})"
 msgstr "閉じる（{seconds}）"
 
 #: src/ui/arcade.rs:239
-#: src/ui/mod.rs:2565
+#: src/ui/mod.rs:2566
 msgid "Close Pogue"
 msgstr "Pogue を閉じる"
 
@@ -1305,7 +1305,7 @@ msgid "Close the game"
 msgstr "ゲームを終了"
 
 #: src/ui/android.rs:210
-#: src/ui/consoles.rs:227
+#: src/ui/consoles.rs:220
 #: src/ui/history.rs:138
 #: src/ui/sidebar.rs:548
 msgid "Close the game first"
@@ -1343,7 +1343,7 @@ msgstr "カラー"
 msgid "Colours"
 msgstr "色"
 
-#: src/ui/consoles.rs:685
+#: src/ui/consoles.rs:678
 msgid "Computers that aren't found"
 msgstr "見つからないコンピューター"
 
@@ -1361,11 +1361,11 @@ msgstr "{name} に接続中"
 msgid "Connecting to {name} again"
 msgstr "{name} に再接続中"
 
-#: src/ui/consoles.rs:686
+#: src/ui/consoles.rs:679
 msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
 msgstr "家庭用ゲーム機のゲームは、同じネットワークやほとんどの VPN にある他のコンピューターを自動で見つけます。見つからない場合は、そのアドレスか名前をここに入力してください。"
 
-#: src/ui/mod.rs:2657
+#: src/ui/mod.rs:2658
 msgid "Console games: a folder with one or more…"
 msgstr "家庭用ゲーム機のゲーム：1本以上が入ったフォルダー…"
 
@@ -1403,7 +1403,7 @@ msgid "Controller type"
 msgstr "コントローラーの種類"
 
 #: src/playstation.rs:120
-#: src/ui/consoles.rs:322
+#: src/ui/consoles.rs:315
 msgid "Controller vibration"
 msgstr "コントローラーの振動"
 
@@ -1427,7 +1427,7 @@ msgstr "ゲームと Wine、必要なものすべてを専用のフォルダー�
 msgid "Copies the game, Wine and everything they need into one AppImage file, to play without Pogue or move to another computer. Its saves and options are kept in a folder beside it, made when it first runs."
 msgstr "ゲームと Wine、必要なものすべてを 1 つの AppImage ファイルにまとめ、Pogue なしでプレイしたり、別のコンピューターに移したりできるようにします。セーブと設定は隣のフォルダーに保存され、そのフォルダーは初回の実行時に作られます。"
 
-#: src/ui/mod.rs:2823
+#: src/ui/mod.rs:2824
 msgid "Copy"
 msgstr "コピー"
 
@@ -1451,7 +1451,7 @@ msgstr "このゲーム、セーブデータと設定、Wine を、Pogue なし�
 msgid "Copy {name} {version} to ~/Games/Pogue and install it"
 msgstr "{name} {version} を ~/Games/Pogue にコピーしてインストール"
 
-#: src/wingames.rs:1172
+#: src/wingames.rs:1173
 msgid "Copying Windows' setup disks into one folder"
 msgstr "Windows のセットアップディスクを1つのフォルダーにコピーしています"
 
@@ -1463,8 +1463,8 @@ msgstr "ディスクをコピーしています"
 msgid "Copying the package to {folder}"
 msgstr "パッケージを {folder} にコピーしています"
 
-#: src/ui/mod.rs:2021
-#: src/ui/mod.rs:2030
+#: src/ui/mod.rs:2022
+#: src/ui/mod.rs:2031
 msgid "Couldn't add the launcher: {e}"
 msgstr "ランチャーを追加できませんでした：{e}"
 
@@ -1485,9 +1485,9 @@ msgid "Couldn't save the options: {error}"
 msgstr "オプションを保存できませんでした：{error}"
 
 #: src/ui/android.rs:249
-#: src/ui/consoles.rs:354
-#: src/ui/consoles.rs:659
-#: src/ui/consoles.rs:742
+#: src/ui/consoles.rs:347
+#: src/ui/consoles.rs:652
+#: src/ui/consoles.rs:735
 msgid "Couldn't save the options: {e}"
 msgstr "オプションを保存できませんでした：{e}"
 
@@ -1503,7 +1503,7 @@ msgstr "{folder} に Wine プレフィックスを作成しています"
 msgid "Creating the Wine prefix {folder}"
 msgstr "Wine プレフィックス {folder} を作成しています"
 
-#: src/wingames.rs:656
+#: src/wingames.rs:657
 msgid "Creating the Wine prefix {prefix}"
 msgstr "Wine プレフィックス {prefix} を作成しています"
 
@@ -1531,7 +1531,7 @@ msgstr "カスタム…"
 msgid "D-pad"
 msgstr "十字キー"
 
-#: src/bundle.rs:139
+#: src/bundle.rs:148
 #: src/wingames.rs:50
 msgid "DOS game"
 msgstr "DOS ゲーム"
@@ -1577,19 +1577,19 @@ msgstr "既定のアイコン"
 msgid "Delete"
 msgstr "Delete"
 
-#: src/ui/consoles.rs:218
+#: src/ui/consoles.rs:211
 msgid "Delete its saves too, and the copies of earlier ones (this can't be undone)"
 msgstr "セーブデータと、以前のセーブデータのバックアップも削除する（元に戻せません）"
 
-#: src/ui/consoles.rs:220
+#: src/ui/consoles.rs:213
 msgid "Delete what the game installed too ({size})"
 msgstr "ゲームがインストールしたデータも削除する（{size}）"
 
-#: src/ui/consoles.rs:506
+#: src/ui/consoles.rs:499
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Pogue が作ったコピーを削除します。元のファイルは残ります。"
 
-#: src/ui/mod.rs:2221
+#: src/ui/mod.rs:2222
 msgid "Deleting the game's prefix {folder}"
 msgstr "ゲームのプレフィックス {folder} を削除しています"
 
@@ -1601,11 +1601,11 @@ msgstr "{title} のプレフィックスを削除しています"
 msgid "Deleting {folder}"
 msgstr "{folder} を削除しています"
 
-#: src/ui/mod.rs:1689
+#: src/ui/mod.rs:1690
 msgid "Disc and disk images"
 msgstr "CD とディスクのイメージ"
 
-#: src/ui/mod.rs:1664
+#: src/ui/mod.rs:1665
 msgid "Disc images"
 msgstr "ディスクイメージ"
 
@@ -1613,8 +1613,8 @@ msgstr "ディスクイメージ"
 msgid "Disk image:"
 msgstr "ディスクイメージ："
 
-#: src/ui/mod.rs:2883
-#: src/ui/ready.rs:364
+#: src/ui/mod.rs:2884
+#: src/ui/ready.rs:361
 msgid "Dismiss"
 msgstr "閉じる"
 
@@ -1624,7 +1624,7 @@ msgstr "閉じる"
 msgid "Do not disturb"
 msgstr "おやすみモード"
 
-#: src/ui/consoles.rs:410
+#: src/ui/consoles.rs:403
 msgid "Do you trust this game?"
 msgstr "このゲームを信頼しますか？"
 
@@ -1650,6 +1650,10 @@ msgstr "デスクトップでダブルクリックすると、wine-pogue の Win
 msgid "Down"
 msgstr "↓キー"
 
+#: src/ui/arcade.rs:894
+msgid "Download a missing file here when the control app doesn't answer"
+msgstr "管理アプリが応答しないときは、足りないファイルをこのコンピューターでダウンロードする"
+
 #: src/ui/android.rs:166
 msgid "Download and install"
 msgstr "ダウンロードしてインストール"
@@ -1658,7 +1662,7 @@ msgstr "ダウンロードしてインストール"
 msgid "Download and join"
 msgstr "ダウンロードして参加"
 
-#: src/ui/consoles.rs:199
+#: src/ui/consoles.rs:192
 msgid "Download: about {size}."
 msgstr "ダウンロード：約 {size}。"
 
@@ -1666,26 +1670,26 @@ msgstr "ダウンロード：約 {size}。"
 msgid "Download: about {size}. On the disk: about {disk}."
 msgstr "ダウンロード：約 {size}。ディスク使用量：約 {disk}。"
 
-#: src/ui/mod.rs:998
+#: src/ui/mod.rs:999
 #: src/updates.rs:82
 msgid "Downloading"
 msgstr "ダウンロード中"
 
 #: src/android.rs:212
-#: src/consoles.rs:502
+#: src/consoles.rs:513
 msgid "Downloading ({size})"
 msgstr "ダウンロードしています（{size}）"
 
-#: src/setup.rs:168
+#: src/setup.rs:167
 msgid "Downloading the Windows 3.x runtimes (Visual Basic, Entertainment Pack libraries)"
 msgstr "Windows 3.x のランタイム（Visual Basic、Entertainment Pack のライブラリ）をダウンロードしています"
 
-#: src/wingames.rs:1180
-#: src/wingames.rs:1249
+#: src/wingames.rs:1181
+#: src/wingames.rs:1250
 msgid "Downloading the drivers Pogue puts into it"
 msgstr "Pogue が組み込むドライバーをダウンロードしています"
 
-#: src/setup.rs:180
+#: src/setup.rs:182
 msgid "Downloading the framework packages and the .NET runtime UWP apps use"
 msgstr "UWP アプリが使うフレームワークパッケージと .NET ランタイムをダウンロードしています"
 
@@ -1699,15 +1703,15 @@ msgstr "必要なフレームワークパッケージをダウンロードして
 msgid "Downloading the game: {percent}%"
 msgstr "ゲームをダウンロード中：{percent}%"
 
-#: src/consoles.rs:502
+#: src/consoles.rs:513
 msgid "Downloading the {console}'s own software from Sony ({size})"
 msgstr "{console} のシステムソフトウェアを Sony からダウンロードしています（{size}）"
 
-#: src/runtime.rs:521
+#: src/runtime.rs:531
 msgid "Downloading {name}"
 msgstr "{name} をダウンロードしています"
 
-#: src/ui/ready.rs:346
+#: src/ui/ready.rs:343
 msgid "Downloading: {percent}%"
 msgstr "ダウンロード中: {percent}%"
 
@@ -1724,7 +1728,7 @@ msgstr "本体が1行おきに描いていた映像を、すべての行を描�
 msgid "Dreamcast game"
 msgstr "Dreamcast ゲーム"
 
-#: src/ui/mod.rs:2457
+#: src/ui/mod.rs:2458
 msgid "Drop a package, a Windows, DOS, Linux, Android or console game or installer, a folder or a disc image to add it"
 msgstr "パッケージ、Windows／DOS／Linux／Android／家庭用ゲーム機のゲームやインストーラー、フォルダー、ディスクイメージをドロップして追加"
 
@@ -1760,7 +1764,7 @@ msgstr "End"
 msgid "End the session"
 msgstr "利用を終了"
 
-#: src/ui/arcade.rs:904
+#: src/ui/arcade.rs:908
 msgid "End the session first."
 msgstr "先に利用を終了してください。"
 
@@ -1797,7 +1801,7 @@ msgstr "5分ごとと終了時に、セーブできる状態であれば保存�
 msgid "Every game in the library"
 msgstr "ライブラリ内のすべてのゲーム"
 
-#: src/ui/mod.rs:1523
+#: src/ui/mod.rs:1524
 msgid "Every version is ready to play"
 msgstr "すべてのバージョンがプレイ可能です"
 
@@ -1809,19 +1813,19 @@ msgstr "全員がゲームを持っていて、お互いに見えています。
 msgid "Everyone at this computer, each with a console and a part of the screen of their own"
 msgstr "このコンピューターで一緒に遊びます。1人に1台ずつ本体があり、画面もそれぞれに分かれます"
 
-#: src/ui/consoles.rs:585
+#: src/ui/consoles.rs:578
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own LAN menu, so the game needs to have one."
 msgstr "1人に1台ずつ本体があり、画面もそれぞれに分かれます。その後、ゲーム内の LAN メニューで合流するため、そのメニューがあるゲームに限られます。"
 
-#: src/ui/consoles.rs:583
+#: src/ui/consoles.rs:576
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own System Link menu, so the game needs to have one."
 msgstr "1人に1台ずつ本体があり、画面もそれぞれに分かれます。その後、ゲーム内のシステムリンクのメニューで合流するため、そのメニューがあるゲームに限られます。"
 
-#: src/ui/consoles.rs:584
+#: src/ui/consoles.rs:577
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own link cable menu, so the game needs to have one."
 msgstr "1人に1台ずつ本体があり、画面もそれぞれに分かれます。その後、ゲーム内の対戦ケーブルのメニューで合流するため、そのメニューがあるゲームに限られます。"
 
-#: src/ui/consoles.rs:586
+#: src/ui/consoles.rs:579
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own menu for playing with others, so the game needs to have one."
 msgstr "1人に1台ずつ本体があり、画面もそれぞれに分かれます。その後、ゲーム内のマルチプレイ用メニューで合流するため、そのメニューがあるゲームに限られます。"
 
@@ -1829,11 +1833,11 @@ msgstr "1人に1台ずつ本体があり、画面もそれぞれに分かれま�
 msgid "Everything for this game in one menu (Space, or X on a controller)"
 msgstr "このゲームに関するすべてを1つのメニューに（Space、またはコントローラーの X）"
 
-#: src/ui/consoles.rs:707
+#: src/ui/consoles.rs:700
 msgid "Everything is player 1's unless you change it here. This counts for every {console} game, from its next start."
 msgstr "ここで変更しない限り、すべてプレイヤー1になります。すべての {console} ゲームに、次回の起動から適用されます。"
 
-#: src/ui/ready.rs:368
+#: src/ui/ready.rs:365
 msgid "Everything is ready to play"
 msgstr "すべてプレイできます"
 
@@ -1868,21 +1872,21 @@ msgstr "{title} を書き出す"
 msgid "Export {title} to .appx"
 msgstr "{title} を .appx に書き出す"
 
-#: src/ui/mod.rs:1268
+#: src/ui/mod.rs:1269
 msgid "Exported to {file}: run it to play. Its saves and options (game.conf) are kept in {data}, made when it first runs."
 msgstr "{file} に書き出しました。実行するとプレイできます。セーブと設定 (game.conf) は、初回の実行時に作られる {data} に保存されます。"
 
-#: src/ui/mod.rs:2057
-#: src/ui/mod.rs:2068
+#: src/ui/mod.rs:2058
+#: src/ui/mod.rs:2069
 msgid "Exported to {folder}"
 msgstr "{folder} に書き出しました"
 
-#: src/ui/mod.rs:1271
+#: src/ui/mod.rs:1272
 msgid "Exported to {folder}: start it with start.sh, options are in game.conf."
 msgstr "{folder} に書き出しました。start.sh で起動します。オプションは game.conf にあります。"
 
-#: src/ui/mod.rs:2054
-#: src/ui/mod.rs:2065
+#: src/ui/mod.rs:2055
+#: src/ui/mod.rs:2066
 msgid "Exporting {title}"
 msgstr "{title} を書き出しています"
 
@@ -1903,7 +1907,7 @@ msgid "Fast"
 msgstr "高速"
 
 #: src/playstation.rs:118
-#: src/ui/consoles.rs:316
+#: src/ui/consoles.rs:309
 msgid "Faster loading"
 msgstr "読み込みの高速化"
 
@@ -1980,7 +1984,7 @@ msgstr "修正"
 msgid "Flash game"
 msgstr "Flash ゲーム"
 
-#: src/ui/mod.rs:1702
+#: src/ui/mod.rs:1703
 msgid "Floppy images"
 msgstr "フロッピーディスクイメージ"
 
@@ -2012,7 +2016,7 @@ msgstr "通常の Windows ゲームの場合：その .exe"
 msgid "For an internet café or a club, where many people play at this computer. It is locked until you give a visitor time, and locks again when the time is over. A visitor sees the games and nothing else of Pogue, and what they save goes when their session ends. Your own saves are never touched."
 msgstr "ネットカフェやクラブなど、1台のコンピューターで大勢がプレイする場所向けです。利用時間を追加するまでコンピューターはロックされ、時間が終わるとまたロックされます。利用者に見えるのはゲームだけで、Pogue のほかの部分は表示されません。利用者のセーブデータは利用の終了時に消えます。あなた自身のセーブデータに影響はありません。"
 
-#: src/ui/consoles.rs:325
+#: src/ui/consoles.rs:318
 msgid "For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game"
 msgstr "体験版として起動し、製品版のロック解除を勧めるアーケードゲームや、それらを収録したディスク向けです"
 
@@ -2032,7 +2036,7 @@ msgstr "音声のあるゲーム用です"
 msgid "For that, others see you too: your gamertag, your picture and the game you're playing. Nothing else, and only Pogues on your own network and VPNs."
 msgstr "そのために、あなたのゲーマータグ、画像、プレイ中のゲームが相手にも表示されます。それ以外は表示されません。見えるのは、自分のネットワークと VPN にある Pogue だけです。"
 
-#: src/ui/consoles.rs:497
+#: src/ui/consoles.rs:490
 msgid "For the games of the PlayStation and most other consoles, from their next start. The one that saves power makes a laptop last longer and is slower."
 msgstr "PlayStation とほとんどのゲーム機のゲームに、次回の起動から適用されます。省電力のほうを選ぶとノートパソコンのバッテリーが長持ちしますが、動作は遅くなります。"
 
@@ -2064,7 +2068,7 @@ msgstr "フレームレートの上限"
 msgid "Frame rate patches"
 msgstr "フレームレートのパッチ"
 
-#: src/ui/mod.rs:1657
+#: src/ui/mod.rs:1658
 msgid "Framework packages and DLLs"
 msgstr "フレームワークパッケージと DLL"
 
@@ -2080,15 +2084,15 @@ msgstr "入手元"
 msgid "From Pogue's list of games (the Microsoft Store didn't list them)."
 msgstr "Pogue のゲームリストから取得（Microsoft Store に一覧がありませんでした）。"
 
-#: src/ui/mod.rs:2631
+#: src/ui/mod.rs:2632
 msgid "From a disc image (.iso, .cue/.bin, .mdf, .nrg…)…"
 msgstr "ディスクイメージから（.iso、.cue/.bin、.mdf、.nrg…）…"
 
-#: src/ui/mod.rs:2618
+#: src/ui/mod.rs:2619
 msgid "From a package file (.appx, .msix, bundles)…"
 msgstr "パッケージファイルから（.appx、.msix、バンドル）…"
 
-#: src/ui/mod.rs:2627
+#: src/ui/mod.rs:2628
 msgid "From a package folder…"
 msgstr "パッケージフォルダーから…"
 
@@ -2108,11 +2112,11 @@ msgstr "最高"
 msgid "Full screen"
 msgstr "フルスクリーン"
 
-#: src/ui/mod.rs:3515
+#: src/ui/mod.rs:3516
 msgid "Fullscreen (F11)"
 msgstr "フルスクリーン（F11）"
 
-#: src/bundle.rs:136
+#: src/bundle.rs:145
 #: src/ui/dialogs.rs:605
 #: src/ui/windows.rs:73
 msgid "Game"
@@ -2249,7 +2253,7 @@ msgstr "ゲームには {name} と表示されます。"
 msgid "Games you have open get the new name at their next start."
 msgstr "開いているゲームには、次に起動したときから新しい名前が使われます。"
 
-#: src/bundle.rs:534
+#: src/bundle.rs:613
 #: src/net/send.rs:471
 #: src/net/send.rs:499
 msgid "Gathering the games' files"
@@ -2263,9 +2267,13 @@ msgstr "全般"
 msgid "Generate code as it runs (a script engine or emulator)"
 msgstr "実行中にコードを生成する（スクリプトエンジンやエミュレーター）"
 
-#: src/ui/ready.rs:368
+#: src/ui/ready.rs:365
 msgid "Getting Pogue ready for every kind of game"
 msgstr "あらゆる種類のゲームに向けて Pogue を準備しています"
+
+#: src/arcade/files.rs:402
+msgid "Getting a file from the desk…"
+msgstr "受付のコンピューターからファイルを取得しています…"
 
 #: src/ui/android.rs:100
 #: src/ui/android.rs:169
@@ -2273,11 +2281,10 @@ msgid "Getting ready for Android games"
 msgstr "Android ゲームの準備をしています"
 
 #: src/ui/consoles.rs:145
-#: src/ui/consoles.rs:153
 msgid "Getting ready for {console} games"
 msgstr "{console} ゲームの準備をしています"
 
-#: src/ps3.rs:207
+#: src/ps3.rs:241
 msgid "Getting the game ready. The first time takes a few minutes."
 msgstr "ゲームの準備をしています。初回は数分かかります。"
 
@@ -2301,7 +2308,7 @@ msgstr "この状態に戻す"
 msgid "Going back changes the saves of every game on this card."
 msgstr "戻すと、このカードを使うすべてのゲームのセーブデータが変わります。"
 
-#: src/ui/consoles.rs:492
+#: src/ui/consoles.rs:485
 msgid "Graphics card"
 msgstr "グラフィックカード"
 
@@ -2317,7 +2324,7 @@ msgstr "グレー"
 msgid "Green"
 msgstr "緑"
 
-#: src/ui/mod.rs:2689
+#: src/ui/mod.rs:2690
 msgid "Grid"
 msgstr "グリッド"
 
@@ -2333,7 +2340,7 @@ msgstr "{title} のロビーを開いています"
 msgid "Have more memory and processor time when in front (game mode)"
 msgstr "前面にあるときにより多くのメモリと CPU 時間を使う（ゲームモード）"
 
-#: src/ui/arcade.rs:912
+#: src/ui/arcade.rs:916
 msgid "Heading"
 msgstr "見出し"
 
@@ -2354,7 +2361,7 @@ msgstr "ライブラリから非表示にする"
 msgid "Hide it here instead"
 msgstr "代わりにここで非表示にする"
 
-#: src/ui/mod.rs:3542
+#: src/ui/mod.rs:3543
 msgid "Hide the sidebar (Ctrl+B)"
 msgstr "サイドバーを隠す（Ctrl+B）"
 
@@ -2367,11 +2374,11 @@ msgstr "高"
 msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display and the graphics card."
 msgstr "高いほど鮮明になり、グラフィックカードの負荷も増えます。自動では、画面とグラフィックカードに合わせます。"
 
-#: src/ui/consoles.rs:285
+#: src/ui/consoles.rs:278
 msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display on a graphics card with enough memory, and is 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
 msgstr "高いほど鮮明になり、グラフィックカードの負荷も増えます。自動では、十分なメモリのあるグラフィックカードなら画面に合わせ、プロセッサ内蔵グラフィックスなら 1x になります。ゲームの表示がおかしい場合は 1x を試してください。"
 
-#: src/ui/consoles.rs:284
+#: src/ui/consoles.rs:277
 msgid "Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
 msgstr "高いほど鮮明になり、グラフィックカードの負荷も増えます。自動では、十分なメモリのあるグラフィックカードなら 2x、プロセッサ内蔵グラフィックスなら 1x になります。ゲームの表示がおかしい場合は 1x を試してください。"
 
@@ -2547,7 +2554,7 @@ msgstr "アプリケーションメニューとデスクトップ"
 msgid "In the colours a Game Boy Color gives this game, in gray, or in green"
 msgstr "ゲームボーイカラーで遊んだときの色、グレー、緑のいずれかで表示します"
 
-#: src/ui/consoles.rs:321
+#: src/ui/consoles.rs:314
 msgid "In the top left corner of the game"
 msgstr "ゲームの左上に表示します"
 
@@ -2627,7 +2634,7 @@ msgstr "このゲームのアップデートをもう一度インストールし
 msgid "Install wine-pogue updates automatically"
 msgstr "wine-pogue の更新を自動でインストールする"
 
-#: src/ui/mod.rs:2821
+#: src/ui/mod.rs:2822
 msgid "Install with:"
 msgstr "インストールに使うもの："
 
@@ -2643,7 +2650,7 @@ msgstr "{version} をインストール"
 msgid "Installed data"
 msgstr "インストール済みデータ"
 
-#: src/wingames.rs:927
+#: src/wingames.rs:928
 msgid "Installer running: finish it in its own window ({file})"
 msgstr "インストーラーを実行中：そのウィンドウで完了させてください（{file}）"
 
@@ -2651,16 +2658,16 @@ msgstr "インストーラーを実行中：そのウィンドウで完了させ
 msgid "Installer running: finish it in its own window ({program})"
 msgstr "インストーラーを実行中：そのウィンドウで完了させてください（{program}）"
 
-#: src/consoles.rs:506
-#: src/ps3.rs:170
+#: src/consoles.rs:517
+#: src/ps3.rs:204
 msgid "Installing the {console}'s own software"
 msgstr "{console} のシステムソフトウェアをインストールしています"
 
-#: src/ui/mod.rs:1019
+#: src/ui/mod.rs:1020
 msgid "Installing wine-{version}"
 msgstr "wine-{version} をインストールしています"
 
-#: src/ps3.rs:265
+#: src/ps3.rs:326
 msgid "Installing {name}"
 msgstr "{name} をインストールしています"
 
@@ -2671,7 +2678,7 @@ msgstr[0] "Android ゲーム {n} 本をインストールしています"
 
 #: src/android.rs:750
 #: src/ui/android.rs:76
-#: src/ui/mod.rs:728
+#: src/ui/mod.rs:729
 #: src/ui/windows.rs:286
 msgid "Installing {title}"
 msgstr "{title} をインストールしています"
@@ -2681,7 +2688,7 @@ msgstr "{title} をインストールしています"
 msgid "Installing {title} from its disc"
 msgstr "{title} をディスクからインストールしています"
 
-#: src/ui/mod.rs:730
+#: src/ui/mod.rs:731
 msgid "Installing {title} {version}"
 msgstr "{title} {version} をインストールしています"
 
@@ -2711,7 +2718,7 @@ msgstr "今はプレイしていません"
 msgid "It goes in {folder}."
 msgstr "インストール先は {folder} です。"
 
-#: src/bundle.rs:198
+#: src/bundle.rs:241
 msgid "It is installed on the console, and only games on a disc or in a file can be sent"
 msgstr "本体にインストールされているためです。送れるのは、ディスクまたはファイルのゲームだけです"
 
@@ -2727,9 +2734,13 @@ msgstr "削除された可能性があります。Pogue を開いて再インス
 msgid "It may have been uninstalled. Open Pogue to see what is."
 msgstr "アンインストールされた可能性があります。Pogue を開いて確認してください。"
 
-#: src/ui/arcade.rs:942
+#: src/ui/arcade.rs:946
 msgid "It needs KWin or Mutter, and neither is on this computer. KDE Plasma brings KWin; on GNOME, install the package called mutter."
 msgstr "KWin か Mutter が必要ですが、このコンピューターにはどちらもありません。KWin は KDE Plasma に付属しています。GNOME の場合は「mutter」というパッケージをインストールしてください。"
+
+#: src/bundle.rs:236
+msgid "It needs the licence or key it has on this computer, which isn't sent"
+msgstr "このコンピューターにあるライセンスまたはキーが必要ですが、それらは送信されません"
 
 #: src/ui/windows.rs:866
 msgid "It starts in real mode. Its 386 mode needs MS-DOS 3.1 to 4.01: tick Run in 386 mode and choose an MS-DOS boot floppy image (its first disk)."
@@ -2747,7 +2758,7 @@ msgstr "準備ができている人だけで始まります。"
 msgid "It uses no framework packages (VCLibs, .NET Native, WinUI) that wine-pogue has."
 msgstr "wine-pogue が持つフレームワークパッケージ（VCLibs、.NET Native、WinUI）は使用していません。"
 
-#: src/ui/arcade.rs:945
+#: src/ui/arcade.rs:949
 msgid "It uses {program}."
 msgstr "{program} を使用します。"
 
@@ -2801,7 +2812,7 @@ msgstr "Steam のショートカットも削除されます（Steam を終了し
 msgid "Its boot menu doesn't wait 30 seconds at each start (BOOT.INI)"
 msgstr "起動のたびにブートメニューで 30 秒待たないようにします（BOOT.INI）"
 
-#: src/ui/mod.rs:1465
+#: src/ui/mod.rs:1466
 msgid "Its crash report goes to Pogue Manager."
 msgstr "クラッシュレポートは Pogue Manager に届きます。"
 
@@ -2928,13 +2939,13 @@ msgstr "こちらのものを残す"
 msgid "Keep them all as they are"
 msgstr "すべてそのままにする"
 
-#: src/ui/consoles.rs:708
+#: src/ui/consoles.rs:701
 #: src/ui/tutorial.rs:171
 msgid "Keyboard"
 msgstr "キーボード"
 
 #: src/standard.rs:111
-#: src/ui/consoles.rs:598
+#: src/ui/consoles.rs:591
 msgid "Keyboard and mouse"
 msgstr "キーボードとマウス"
 
@@ -3018,12 +3029,12 @@ msgstr "L と R"
 msgid "Language"
 msgstr "言語"
 
-#: src/ui/mod.rs:3473
+#: src/ui/mod.rs:3474
 msgid "Larger cards (Ctrl and +, Ctrl and the mouse wheel, or a controller's right shoulder button)"
 msgstr "カードを大きく（Ctrl と +、Ctrl とマウスホイール、またはコントローラーの右ショルダーボタン）"
 
-#: src/ui/mod.rs:2697
-#: src/ui/mod.rs:2700
+#: src/ui/mod.rs:2698
+#: src/ui/mod.rs:2701
 #: src/ui/sidebar.rs:294
 #: src/ui/sidebar.rs:310
 msgid "Last opened"
@@ -3038,11 +3049,11 @@ msgstr "後で"
 msgid "Launchers"
 msgstr "ランチャー"
 
-#: src/ui/mod.rs:3515
+#: src/ui/mod.rs:3516
 msgid "Leave fullscreen (F11)"
 msgstr "フルスクリーンを解除（F11）"
 
-#: src/ui/arcade.rs:911
+#: src/ui/arcade.rs:915
 msgid "Leave one empty for Pogue's own text. You can also change them in Pogue Manager."
 msgstr "空欄にすると Pogue の文章が使われます。Pogue Manager でも変更できます。"
 
@@ -3136,7 +3147,7 @@ msgstr "Linux ゲーム"
 msgid "Linux games set up in Pogue"
 msgstr "Pogue でセットアップした Linux ゲーム"
 
-#: src/ui/mod.rs:2688
+#: src/ui/mod.rs:2689
 msgid "List"
 msgstr "リスト"
 
@@ -3169,7 +3180,7 @@ msgstr "ロック中：利用時間が終了しました"
 msgid "Look for UWP games already on this PC"
 msgstr "この PC に既にある UWP ゲームを探す"
 
-#: src/ui/mod.rs:2673
+#: src/ui/mod.rs:2674
 msgid "Look for games already on this PC"
 msgstr "この PC に既にあるゲームを探す"
 
@@ -3185,7 +3196,7 @@ msgstr "今すぐもう一度ゲームを探す"
 msgid "Looking at what is on the disc"
 msgstr "ディスクの内容を確認しています"
 
-#: src/consoles.rs:841
+#: src/consoles.rs:862
 msgid "Looking at {name}"
 msgstr "{name} を確認しています"
 
@@ -3201,11 +3212,11 @@ msgstr "Steam、Lutris、Heroic、Bottles のゲームを探しています…"
 msgid "Looking for a PlayStation 2 BIOS"
 msgstr "PlayStation 2 の BIOS を探しています"
 
-#: src/ui/consoles.rs:626
+#: src/ui/consoles.rs:619
 msgid "Looking for controllers…"
 msgstr "コントローラーを探しています…"
 
-#: src/ui/mod.rs:2258
+#: src/ui/mod.rs:2259
 msgid "Looking for games on this PC"
 msgstr "この PC のゲームを探しています"
 
@@ -3218,21 +3229,20 @@ msgid "Looking for other players…"
 msgstr "他のプレイヤーを探しています…"
 
 #: src/iso.rs:690
-#: src/wingames.rs:965
+#: src/wingames.rs:966
 msgid "Looking for what it installed"
 msgstr "インストールされたものを探しています"
 
 #: src/android.rs:185
-#: src/consoles.rs:462
-#: src/consoles.rs:473
+#: src/consoles.rs:484
 msgid "Looking for what to download"
 msgstr "ダウンロードするものを確認しています"
 
-#: src/ui/consoles.rs:472
+#: src/ui/consoles.rs:465
 msgid "Looking in your Downloads folder…"
 msgstr "ダウンロードフォルダーを探しています…"
 
-#: src/ui/mod.rs:2259
+#: src/ui/mod.rs:2260
 msgid "Looking in ~/Games and Lutris's prefixes"
 msgstr "~/Games と Lutris のプレフィックスを探しています"
 
@@ -3272,15 +3282,15 @@ msgstr "電話をかける"
 msgid "Make purchases in the Store"
 msgstr "ストアで購入する"
 
-#: src/ui/ready.rs:361
+#: src/ui/ready.rs:358
 msgid "Make this smaller: it goes on in the background"
 msgstr "小さくする（バックグラウンドで続きます）"
 
-#: src/runtime.rs:372
+#: src/runtime.rs:382
 msgid "Making a runner from the build in {folder}"
 msgstr "{folder} のビルドからランナーを作成しています"
 
-#: src/runtime.rs:402
+#: src/runtime.rs:412
 msgid "Making a runner from your wine-pogue build"
 msgstr "あなたの wine-pogue ビルドからランナーを作成しています"
 
@@ -3288,7 +3298,7 @@ msgstr "あなたの wine-pogue ビルドからランナーを作成していま
 msgid "Making the AppImage"
 msgstr "AppImage を作成しています"
 
-#: src/setup.rs:160
+#: src/setup.rs:159
 msgid "Making the Wine prefixes games start in"
 msgstr "ゲームを起動する Wine プレフィックスを作成しています"
 
@@ -3322,7 +3332,7 @@ msgstr "MangoHud オーバーレイ"
 msgid "Master System game"
 msgstr "マスターシステムのゲーム"
 
-#: src/ui/mod.rs:3493
+#: src/ui/mod.rs:3494
 msgid "Maximise"
 msgstr "最大化"
 
@@ -3354,7 +3364,7 @@ msgstr "マウスの中ボタン"
 msgid "Minecraft skin"
 msgstr "Minecraft のスキン"
 
-#: src/ui/mod.rs:3367
+#: src/ui/mod.rs:3368
 msgid "Minimise"
 msgstr "最小化"
 
@@ -3362,7 +3372,7 @@ msgstr "最小化"
 msgid "Minimise while a game runs"
 msgstr "ゲームの実行中は最小化する"
 
-#: src/ui/mod.rs:2997
+#: src/ui/mod.rs:2998
 msgid "Missing on this PC: {list}."
 msgstr "この PC にないもの：{list}。"
 
@@ -3371,7 +3381,7 @@ msgstr "この PC にないもの：{list}。"
 msgid "More in the sidebar."
 msgstr "その他はサイドバーにあります。"
 
-#: src/ui/consoles.rs:298
+#: src/ui/consoles.rs:291
 msgid "More options"
 msgstr "その他のオプション"
 
@@ -3400,11 +3410,11 @@ msgstr "マウス"
 msgid "Mouse pointer"
 msgstr "マウスポインター"
 
-#: src/ui/mod.rs:3058
+#: src/ui/mod.rs:3059
 msgid "Mouse pointer:"
 msgstr "マウスポインター："
 
-#: src/ui/mod.rs:1516
+#: src/ui/mod.rs:1517
 msgid "Moving {name} {slot} to a version of its own"
 msgstr "{name} {slot} を専用のバージョンに移動しています"
 
@@ -3416,8 +3426,8 @@ msgstr "音楽"
 msgid "NES game"
 msgstr "ファミコンのゲーム"
 
-#: src/ui/mod.rs:2696
-#: src/ui/mod.rs:2700
+#: src/ui/mod.rs:2697
+#: src/ui/mod.rs:2701
 #: src/ui/windows.rs:214
 #: src/ui/windows.rs:650
 #: src/ui/windows.rs:751
@@ -3425,7 +3435,7 @@ msgstr "ファミコンのゲーム"
 msgid "Name"
 msgstr "名前"
 
-#: src/ui/ready.rs:547
+#: src/ui/ready.rs:544
 msgid "Needs a file from you"
 msgstr "ファイルの用意が必要"
 
@@ -3517,7 +3527,7 @@ msgstr "起動のたびに表示される「ようこそ」画面なし"
 msgid "No add-ons are listed for this game."
 msgstr "このゲームのアドオンはありません。"
 
-#: src/ui/consoles.rs:734
+#: src/ui/consoles.rs:727
 msgid "No controller is plugged in."
 msgstr "コントローラーが接続されていません。"
 
@@ -3529,7 +3539,7 @@ msgstr "前回はバックアップを作成できませんでした：{why}"
 msgid "No game has this in its name."
 msgstr "この文字を名前に含むゲームはありません。"
 
-#: src/main.rs:728
+#: src/main.rs:752
 msgid "No game is called {id}"
 msgstr "{id} という名前のゲームはありません"
 
@@ -3545,7 +3555,7 @@ msgstr "ネットワークプレイなし"
 msgid "No network: Windows 3.0's setup finds one in DOSBox-X that isn't there, and warns about it at each start"
 msgstr "ネットワークなし（Windows 3.0 のセットアップは DOSBox-X に存在しないネットワークを見つけ、起動のたびに警告するため）"
 
-#: src/ui/mod.rs:1260
+#: src/ui/mod.rs:1261
 msgid "No other UWP games found in ~/Games or Lutris's prefixes."
 msgstr "~/Games と Lutris のプレフィックスに他の UWP ゲームは見つかりませんでした。"
 
@@ -3598,11 +3608,11 @@ msgstr "なし：ゲームには位置情報がオフと伝えます。"
 msgid "Normal"
 msgstr "標準"
 
-#: src/ui/mod.rs:2171
+#: src/ui/mod.rs:2172
 msgid "Not deleting {folder}: it isn't only this game's prefix."
 msgstr "{folder} は削除しません：このゲーム専用のプレフィックスではないためです。"
 
-#: src/ui/ready.rs:548
+#: src/ui/ready.rs:545
 msgid "Not downloaded"
 msgstr "未ダウンロード"
 
@@ -3620,8 +3630,8 @@ msgstr "まだインストールされていません。起動すると {media} 
 
 #: src/background.rs:148
 #: src/ui/arcade.rs:592
-#: src/ui/consoles.rs:424
-#: src/ui/consoles.rs:484
+#: src/ui/consoles.rs:417
+#: src/ui/consoles.rs:477
 #: src/ui/dialogs.rs:427
 #: src/ui/nearby.rs:194
 #: src/ui/nearby.rs:203
@@ -3634,7 +3644,7 @@ msgstr "今はしない"
 msgid "Not now, they say"
 msgstr "「今はしない」との返事です"
 
-#: src/ui/ready.rs:549
+#: src/ui/ready.rs:546
 msgid "Not on this computer"
 msgstr "このコンピューターでは不可"
 
@@ -3666,11 +3676,11 @@ msgstr "このコンピューターの外には一切接続できません（イ
 msgid "Nothing beyond this computer is reachable: no internet, no LAN games"
 msgstr "このコンピューターの外には一切接続できません（インターネットも LAN ゲームも不可）"
 
-#: src/ui/consoles.rs:605
+#: src/ui/consoles.rs:598
 msgid "Nothing left"
 msgstr "残っていません"
 
-#: src/runtime.rs:734
+#: src/runtime.rs:744
 msgid "Nothing to remove"
 msgstr "削除するものはありません"
 
@@ -3682,10 +3692,6 @@ msgstr "Num Lock"
 #: src/ui/arcade.rs:597
 msgid "OK"
 msgstr "OK"
-
-#: src/bundle.rs:201
-msgid "Of Linux games, only those in one file (AppImages) can be sent"
-msgstr "Linux ゲームで送れるのは、1つのファイルになっているもの（AppImage）だけです"
 
 #: src/psx.rs:16
 #: src/standard.rs:80
@@ -3707,7 +3713,7 @@ msgid "Off, Pogue stays behind the game, with no glimpse of the desktop while it
 msgstr "オフの場合、Pogue はゲームの後ろに残り、ゲームの起動時や終了時にデスクトップが見えることはありません。どちらの場合も、ゲームが終了すると Pogue は再び前面に戻ります。"
 
 #: src/playstation.rs:120
-#: src/ui/consoles.rs:322
+#: src/ui/consoles.rs:315
 msgid "Off, no controller shakes in this game"
 msgstr "オフにすると、このゲームではどのコントローラーも振動しません"
 
@@ -3739,11 +3745,11 @@ msgstr "ドライブやデバイスの接続時に候補として表示される
 msgid "Offer services to other apps"
 msgstr "他のアプリにサービスを提供する"
 
-#: src/ui/mod.rs:2662
+#: src/ui/mod.rs:2663
 msgid "Old Windows from a folder: setup disk files, a CD's files or an installed Windows…"
 msgstr "昔の Windows をフォルダーから：セットアップディスクのファイル、CD のファイル、またはインストール済みの Windows…"
 
-#: src/ui/mod.rs:2667
+#: src/ui/mod.rs:2668
 msgid "Old Windows from an image file: a CD (.iso), floppy (.img) or hard disk image…"
 msgstr "昔の Windows をイメージファイルから：CD (.iso)、フロッピー (.img)、またはハードディスクのイメージ…"
 
@@ -3756,7 +3762,7 @@ msgstr "古いバックアップはいずれ削除されますが、「残す」
 msgid "On"
 msgstr "オン"
 
-#: src/ui/arcade.rs:939
+#: src/ui/arcade.rs:943
 msgid "On a normal desktop a visitor can still get to other programs with the keyboard. With this, the login screen has a session called Pogue Arcade, where there is only Pogue. Give visitors a user account of their own, which doesn't need your password, and choose the session there."
 msgstr "通常のデスクトップでは、利用者がキーボード操作でほかのプログラムを開けてしまいます。これを追加すると、Pogue だけが動く「Pogue Arcade」というセッションをログイン画面で選べるようになります。利用者用に、あなたのパスワードを使わないユーザーアカウントを用意し、ログイン画面でこのセッションを選んでください。"
 
@@ -3821,7 +3827,7 @@ msgstr "start.sh、game.conf、ゲームのファイルがそのまま入った�
 msgid "One file with these games, their pictures and settings, to add them to Pogue on another computer"
 msgstr "これらのゲームと画像、設定をまとめた1つのファイル。別のコンピューターの Pogue に追加するためのものです"
 
-#: src/ui/consoles.rs:513
+#: src/ui/consoles.rs:506
 msgid "One is enough. With several, each game gets the one from its own part of the world."
 msgstr "1つあれば十分です。複数ある場合、各ゲームには同じ地域のものが使われます。"
 
@@ -3841,7 +3847,7 @@ msgstr "オンラインと LAN のマルチプレイセッション"
 msgid "Only for those who have the game: it can't be sent ({reason})."
 msgstr "このゲームを持っている人だけが参加できます。ゲームは送れません（{reason}）。"
 
-#: src/bundle.rs:620
+#: src/bundle.rs:699
 msgid "Only games set up in Pogue itself can be sent"
 msgstr "送れるのは、Pogue でセットアップしたゲームだけです"
 
@@ -3876,8 +3882,8 @@ msgstr "一度 Pogue を開いてください。wine-pogue ランナーがダウ
 msgid "Open Windows programs (.exe, .msi) with wine-pogue"
 msgstr "Windows のプログラム（.exe、.msi）を wine-pogue で開く"
 
-#: src/ui/mod.rs:1273
-#: src/ui/mod.rs:1282
+#: src/ui/mod.rs:1274
+#: src/ui/mod.rs:1283
 msgid "Open folder"
 msgstr "フォルダーを開く"
 
@@ -4013,11 +4019,11 @@ msgid "Other…"
 msgstr "その他…"
 
 #: src/ui/activity.rs:86
-#: src/ui/mod.rs:2887
+#: src/ui/mod.rs:2888
 msgid "Output"
 msgstr "出力"
 
-#: src/ui/mod.rs:3058
+#: src/ui/mod.rs:3059
 msgid "Over the game's windows. Hidden until the mouse moves: it shows when you move or click the mouse, and hides again after a few seconds, so it isn't left over the picture while you play with a controller."
 msgstr "ゲームのウィンドウの上に表示されます。「マウスを動かすまで非表示」の場合、マウスを動かすかクリックすると表示され、数秒後に再び隠れるので、コントローラーでプレイ中に画面に残りません。"
 
@@ -4045,7 +4051,7 @@ msgid "Package folder missing"
 msgstr "パッケージフォルダーがありません"
 
 #: src/appx.rs:200
-#: src/bundle.rs:559
+#: src/bundle.rs:638
 msgid "Packing"
 msgstr "パッケージ化しています"
 
@@ -4053,7 +4059,7 @@ msgstr "パッケージ化しています"
 msgid "Packing {name}"
 msgstr "{name} をパッケージ化しています"
 
-#: src/ui/mod.rs:2078
+#: src/ui/mod.rs:2079
 msgid "Packing {title} into an .appx"
 msgstr "{title} を .appx にパッケージ化しています"
 
@@ -4121,11 +4127,11 @@ msgstr "権限"
 msgid "Phone window (Windows 10 Mobile)"
 msgstr "スマートフォンのウィンドウ（Windows 10 Mobile）"
 
-#: src/ui/mod.rs:2663
+#: src/ui/mod.rs:2664
 msgid "Pick a folder with Windows 3.x, 95, 98 or ME in it: its setup disks' files copied together, its CD's files, or the C: folder of an installed one."
 msgstr "Windows 3.x、95、98、ME が入っているフォルダーを選びます。セットアップディスクのファイルを 1 つにまとめてコピーしたもの、CD のファイル、またはインストール済みの Windows の C: フォルダーです。"
 
-#: src/ui/mod.rs:2668
+#: src/ui/mod.rs:2669
 msgid "Pick one file: a CD image, the first setup floppy's image, or a hard disk image with Windows on it."
 msgstr "ファイルを 1 つ選びます。CD イメージ、最初のセットアップフロッピーのイメージ、または Windows の入ったハードディスクイメージです。"
 
@@ -4154,9 +4160,9 @@ msgstr "画面の縦横比"
 msgid "Picture:"
 msgstr "映像："
 
-#: src/ui/mod.rs:1667
-#: src/ui/mod.rs:1669
-#: src/ui/mod.rs:1699
+#: src/ui/mod.rs:1668
+#: src/ui/mod.rs:1670
+#: src/ui/mod.rs:1700
 msgid "Pictures"
 msgstr "画像"
 
@@ -4184,7 +4190,7 @@ msgstr "ピクセルパーフェクト（走査線あり）"
 msgid "Pixels"
 msgstr "ピクセル"
 
-#: src/ui/consoles.rs:460
+#: src/ui/consoles.rs:453
 msgid "Play"
 msgstr "プレイ"
 
@@ -4200,8 +4206,8 @@ msgstr "マルチプレイゲームをプレイ"
 msgid "Play one console together"
 msgstr "1台の本体で一緒にプレイ"
 
-#: src/ui/mod.rs:2698
-#: src/ui/mod.rs:2701
+#: src/ui/mod.rs:2699
+#: src/ui/mod.rs:2702
 #: src/ui/sidebar.rs:295
 #: src/ui/sidebar.rs:311
 msgid "Play time"
@@ -4221,15 +4227,15 @@ msgstr "ネットワーク上の人と一緒にプレイ"
 msgid "PlayStation 2 game"
 msgstr "PlayStation 2 ゲーム"
 
-#: src/ui/ready.rs:374
+#: src/ui/ready.rs:371
 msgid "PlayStation 2 games also need a file from you, their BIOS: choose PlayStation games below to add it."
 msgstr "PlayStation 2 ゲームには、お手持ちの BIOS のファイルも必要です。下の「PlayStation ゲーム」を選んで追加してください。"
 
-#: src/ui/consoles.rs:468
+#: src/ui/consoles.rs:461
 msgid "PlayStation 2 games need the BIOS of a PlayStation 2, a file only you can bring. Drop yours on this window, its file or the folder it is in, or choose it here."
 msgstr "PlayStation 2 ゲームには PlayStation 2 の BIOS が必要です。このファイルはご自身で用意していただく必要があります。ファイルまたはそれが入ったフォルダーをこのウィンドウにドロップするか、ここで選択してください。"
 
-#: src/ui/ready.rs:463
+#: src/ui/ready.rs:460
 msgid "PlayStation 2 games need the BIOS of a PlayStation 2. Click to add yours."
 msgstr "PlayStation 2 ゲームには PlayStation 2 の BIOS が必要です。クリックして追加してください。"
 
@@ -4249,11 +4255,11 @@ msgstr "PlayStation ゲーム"
 msgid "PlayStation games"
 msgstr "PlayStation ゲーム"
 
-#: src/ui/consoles.rs:529
+#: src/ui/consoles.rs:522
 msgid "PlayStation games aren't set up yet: drop one on Pogue."
 msgstr "PlayStation ゲームはまだセットアップされていません。Pogue にゲームをドロップしてください。"
 
-#: src/ui/consoles.rs:630
+#: src/ui/consoles.rs:623
 msgid "Player 1 has your saves. The others have saves of their own, kept for the next time."
 msgstr "プレイヤー1はあなたのセーブデータを使います。他のプレイヤーにはそれぞれのセーブデータがあり、次回も残ります。"
 
@@ -4266,9 +4272,9 @@ msgid "Player profile"
 msgstr "プレイヤープロフィール"
 
 #: src/instances.rs:684
-#: src/ui/consoles.rs:604
-#: src/ui/consoles.rs:721
-#: src/ui/consoles.rs:723
+#: src/ui/consoles.rs:597
+#: src/ui/consoles.rs:714
+#: src/ui/consoles.rs:716
 #: src/ui/history.rs:48
 msgid "Player {n}"
 msgstr "プレイヤー{n}"
@@ -4277,7 +4283,7 @@ msgstr "プレイヤー{n}"
 msgid "Player {n}: the memory card all games share"
 msgstr "プレイヤー{n}：全ゲーム共有のメモリーカード"
 
-#: src/ui/consoles.rs:590
+#: src/ui/consoles.rs:583
 #: src/ui/sidebar.rs:433
 msgid "Players"
 msgstr "プレイヤー"
@@ -4322,7 +4328,7 @@ msgstr "正しい相手なら、Pogue Manager に同じ英数字が表示され�
 msgid "Pogue Manager, on your own computer, shows every computer in arcade mode in your network and gives time to them. Pair it once with each."
 msgstr "お手元のコンピューターで Pogue Manager を使うと、ネットワーク内のアーケードモードのコンピューターをすべて表示し、利用時間を追加できます。それぞれのコンピューターと一度だけペアリングしてください。"
 
-#: src/ui/ready.rs:374
+#: src/ui/ready.rs:371
 msgid "Pogue also tries again the next time it starts."
 msgstr "Pogue は次回の起動時にも再試行します。"
 
@@ -4330,11 +4336,11 @@ msgstr "Pogue は次回の起動時にも再試行します。"
 msgid "Pogue and its games start fullscreen, for a Steam Deck or a TV. F11 switches back."
 msgstr "Pogue とそのゲームが Steam Deck やテレビ向けにフルスクリーンで起動します。F11 で元に戻せます。"
 
-#: src/ui/consoles.rs:412
+#: src/ui/consoles.rs:405
 msgid "Pogue asks this once for each game."
 msgstr "この確認はゲームごとに一度だけ行われます。"
 
-#: src/ui/mod.rs:1675
+#: src/ui/mod.rs:1676
 msgid "Pogue bundle"
 msgstr "Pogue バンドル"
 
@@ -4382,7 +4388,7 @@ msgstr "Pogue はメニューから削除されました。このウィンドウ
 msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, and the others are offered for installing. The files stay where they are."
 msgstr "Pogue は起動時と起動中に、これらのフォルダーでゲームを探します。すぐにプレイできるゲームはライブラリに追加され、それ以外はインストールできるゲームとして表示されます。ファイルは今の場所に残ります。"
 
-#: src/ui/consoles.rs:469
+#: src/ui/consoles.rs:462
 msgid "Pogue makes a copy of its own and leaves yours where it is. One is enough for every game."
 msgstr "Pogue は専用のコピーを作り、元のファイルはそのまま残します。1つあればすべてのゲームに使えます。"
 
@@ -4390,13 +4396,17 @@ msgstr "Pogue は専用のコピーを作り、元のファイルはそのまま
 msgid "Pogue makes a copy when a game has closed and its saves have changed. What is there now is copied before you go back, so nothing is lost."
 msgstr "ゲームの終了後、セーブデータが変わっていれば、Pogue がバックアップを作成します。以前の状態に戻す前に今のセーブデータもバックアップするので、何も失われません。"
 
-#: src/ui/consoles.rs:193
+#: src/ui/consoles.rs:186
 msgid "Pogue needs a small extra part to play {console} games, downloaded once."
 msgstr "{console} ゲームをプレイするには、小さな追加コンポーネントが必要です。ダウンロードは一度だけです。"
 
-#: src/ui/consoles.rs:192
+#: src/ui/consoles.rs:185
 msgid "Pogue needs an extra part to play {console} games, and the console's own software, which comes from Sony. Both are downloaded once."
 msgstr "{console} ゲームをプレイするには、追加コンポーネントと、Sony が提供する本体のシステムソフトウェアが必要です。どちらもダウンロードは一度だけです。"
+
+#: src/bundle.rs:245
+msgid "Pogue only knows its program: add the game's whole folder, and it can be sent"
+msgstr "Pogue が把握しているのはプログラムだけです。ゲームのフォルダーごと追加すれば送信できます"
 
 #: src/ui/nearby.rs:807
 msgid "Pogue stays there for your friends"
@@ -4407,15 +4417,15 @@ msgid "Pogue will no longer look through this folder. Its games stay in the libr
 msgstr "Pogue はこのフォルダーのゲームを探さなくなります。追加済みのゲームはライブラリに残ります。"
 
 #: src/ui/dialogs.rs:414
-#: src/ui/mod.rs:831
+#: src/ui/mod.rs:832
 msgid "Pogue {version} is available"
 msgstr "Pogue {version} が利用可能です"
 
-#: src/ui/mod.rs:830
+#: src/ui/mod.rs:831
 msgid "Pogue {version} is being installed"
 msgstr "Pogue {version} をインストールしています"
 
-#: src/ui/mod.rs:833
+#: src/ui/mod.rs:834
 msgid "Pogue {version} is the newest"
 msgstr "Pogue {version} が最新です"
 
@@ -4431,11 +4441,11 @@ msgstr "Pogue {version}、ID {id}"
 msgid "Pogue's logo, until you choose one."
 msgstr "画像を選ぶまでは Pogue のロゴを使います。"
 
-#: src/setup.rs:195
+#: src/setup.rs:197
 msgid "Pogue's prefixes are ready and every runtime and framework is downloaded"
 msgstr "Pogue のプレフィックスの準備ができ、すべてのランタイムとフレームワークをダウンロードしました"
 
-#: src/setup.rs:197
+#: src/setup.rs:199
 msgid "Pogue's prefixes are ready; some downloads failed ({what}), tried again on the next start"
 msgstr "Pogue のプレフィックスの準備はできましたが、一部のダウンロードに失敗しました（{what}）。次回起動時に再試行します"
 
@@ -4504,7 +4514,7 @@ msgstr "他のアプリに Web サインインを提供する"
 msgid "Purchases in games and add-ons"
 msgstr "ゲーム内購入とアドオン"
 
-#: src/ui/consoles.rs:694
+#: src/ui/consoles.rs:687
 msgid "Put commas between several. It counts for the games of every console, from their next start."
 msgstr "複数ある場合はコンマで区切ってください。すべてのゲーム機のゲームに、次回の起動から適用されます。"
 
@@ -4512,21 +4522,21 @@ msgstr "複数ある場合はコンマで区切ってください。すべての
 msgid "Put inside the package, in its redist folder, where wine-pogue takes them from on install: it then sets the game up with no downloads. Windows ignores the folder."
 msgstr "パッケージ内の redist フォルダーに入れます。wine-pogue はインストール時にそこから取り出すので、ダウンロードなしでゲームをセットアップできます。Windows はこのフォルダーを無視します。"
 
-#: src/bundle.rs:1173
+#: src/bundle.rs:1358
 msgid "Putting DOSBox-X in place"
 msgstr "DOSBox-X を配置中"
 
-#: src/wingames.rs:595
+#: src/wingames.rs:596
 msgid "Putting DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) in the prefix"
 msgstr "DXVK と vkd3d-proton（Vulkan 上の Direct3D 10〜12）をプレフィックスに配置しています"
 
-#: src/bundle.rs:1106
-#: src/bundle.rs:1190
-#: src/bundle.rs:1231
+#: src/bundle.rs:1291
+#: src/bundle.rs:1375
+#: src/bundle.rs:1419
 msgid "Putting back {title}'s saves"
 msgstr "{title} のセーブデータを戻しています"
 
-#: src/bundle.rs:1167
+#: src/bundle.rs:1352
 msgid "Putting the {runner} runner in place"
 msgstr "{runner} ランナーを配置中"
 
@@ -4610,7 +4620,7 @@ msgstr "録音された通話の読み取り"
 msgid "Read the PC's hardware details (SMBIOS)"
 msgstr "PC のハードウェア情報（SMBIOS）の読み取り"
 
-#: src/ui/mod.rs:2607
+#: src/ui/mod.rs:2608
 msgid "Read the library again"
 msgstr "ライブラリを再読み込み"
 
@@ -4626,16 +4636,16 @@ msgstr "通話履歴の読み取り"
 msgid "Read your notifications"
 msgstr "通知の読み取り"
 
-#: src/ui/mod.rs:1886
+#: src/ui/mod.rs:1887
 msgid "Reading {file}"
 msgstr "{file} を読み込んでいます"
 
 #: src/playstation.rs:118
-#: src/ui/consoles.rs:316
+#: src/ui/consoles.rs:309
 msgid "Reads the disc faster than the console could. A few games have trouble with it."
 msgstr "本体よりも速くディスクを読み込みます。一部のゲームでは問題が起きます。"
 
-#: src/ui/ready.rs:546
+#: src/ui/ready.rs:543
 msgid "Ready"
 msgstr "準備完了"
 
@@ -4690,8 +4700,8 @@ msgstr "ゲームフォルダーに登録する"
 msgid "Registering the game in its prefix"
 msgstr "ゲームをプレフィックスに登録しています"
 
-#: src/ui/consoles.rs:226
-#: src/ui/consoles.rs:506
+#: src/ui/consoles.rs:219
+#: src/ui/consoles.rs:499
 #: src/ui/dialogs.rs:210
 #: src/ui/dialogs.rs:451
 #: src/ui/folders.rs:269
@@ -4713,7 +4723,7 @@ msgstr "このコンピューターから Pogue を削除…"
 msgid "Remove from Steam"
 msgstr "Steam から削除"
 
-#: src/ui/arcade.rs:947
+#: src/ui/arcade.rs:951
 msgid "Remove it from the login screen…"
 msgstr "ログイン画面から削除…"
 
@@ -4741,7 +4751,7 @@ msgstr "バージョン {version} を削除"
 msgid "Remove version {version}…"
 msgstr "バージョン {version} を削除…"
 
-#: src/ui/consoles.rs:216
+#: src/ui/consoles.rs:209
 msgid "Remove {title} from the library?"
 msgstr "{title} をライブラリから削除しますか？"
 
@@ -4753,11 +4763,11 @@ msgstr "{title} を削除しますか？"
 msgid "Remove:"
 msgstr "削除："
 
-#: src/ui/mod.rs:2087
+#: src/ui/mod.rs:2088
 msgid "Removed from Steam."
 msgstr "Steam から削除しました。"
 
-#: src/runtime.rs:739
+#: src/runtime.rs:749
 msgid "Removed the old wine-uwp copy: games run on the runner now"
 msgstr "古い wine-uwp のコピーを削除しました：ゲームは今後ランナーで動作します"
 
@@ -4771,25 +4781,25 @@ msgstr "wine-pogue がこのゲーム用にセットアップしたもの（プ�
 msgid "Remove…"
 msgstr "削除…"
 
-#: src/ui/mod.rs:2187
+#: src/ui/mod.rs:2188
 msgid "Removing its prefix"
 msgstr "プレフィックスを削除しています"
 
-#: src/ui/arcade.rs:948
+#: src/ui/arcade.rs:952
 msgid "Removing the login session"
 msgstr "ログインセッションを削除しています"
 
-#: src/runtime.rs:595
-#: src/runtime.rs:721
-#: src/ui/mod.rs:644
+#: src/runtime.rs:605
+#: src/runtime.rs:731
+#: src/ui/mod.rs:645
 msgid "Removing the old wine-pogue"
 msgstr "古い wine-pogue を削除しています"
 
-#: src/ui/mod.rs:640
+#: src/ui/mod.rs:641
 msgid "Removing the old wine-uwp copy"
 msgstr "古い wine-uwp のコピーを削除しています"
 
-#: src/runtime.rs:736
+#: src/runtime.rs:746
 msgid "Removing the old wine-uwp copy in {folder}"
 msgstr "{folder} にある古い wine-uwp のコピーを削除しています"
 
@@ -4798,7 +4808,7 @@ msgstr "{folder} にある古い wine-uwp のコピーを削除しています"
 msgid "Removing the unfinished copy"
 msgstr "未完成のコピーを削除しています"
 
-#: src/ui/mod.rs:2239
+#: src/ui/mod.rs:2240
 msgid "Removing version {slot} of {title}"
 msgstr "{title} のバージョン {slot} を削除しています"
 
@@ -4808,15 +4818,15 @@ msgstr "{name} を削除しています"
 
 #: src/android.rs:786
 #: src/ui/android.rs:229
-#: src/ui/mod.rs:2215
+#: src/ui/mod.rs:2216
 msgid "Removing {title}"
 msgstr "{title} を削除しています"
 
-#: src/ui/mod.rs:2183
+#: src/ui/mod.rs:2184
 msgid "Removing {title} {version}"
 msgstr "{title} {version} を削除しています"
 
-#: src/ui/consoles.rs:245
+#: src/ui/consoles.rs:238
 msgid "Removing {title}: {e}"
 msgstr "{title} を削除できませんでした：{e}"
 
@@ -4841,7 +4851,7 @@ msgstr "置き換える（こちらのものは先にバックアップされま
 msgid "Report no internet connection to the app"
 msgstr "アプリにはインターネット接続がないと伝える"
 
-#: src/ui/consoles.rs:736
+#: src/ui/consoles.rs:729
 #: src/ui/windows.rs:949
 #: src/ui/windows.rs:1255
 #: src/ui/windows.rs:1381
@@ -4855,7 +4865,7 @@ msgstr "既定に戻す"
 #: src/standard.rs:77
 #: src/standard.rs:102
 #: src/standard.rs:138
-#: src/ui/consoles.rs:276
+#: src/ui/consoles.rs:269
 msgid "Resolution"
 msgstr "解像度"
 
@@ -4863,7 +4873,7 @@ msgstr "解像度"
 msgid "Restarting Pogue"
 msgstr "Pogue を再起動しています"
 
-#: src/ui/mod.rs:3493
+#: src/ui/mod.rs:3494
 msgid "Restore the window"
 msgstr "ウィンドウを元に戻す"
 
@@ -4901,7 +4911,7 @@ msgstr "右スティック"
 msgid "Right stick click (R3)"
 msgstr "右スティック押し込み（R3）"
 
-#: src/ui/consoles.rs:313
+#: src/ui/consoles.rs:306
 msgid "Roads, floors and walls stay sharp into the distance. In rare cases something looks wrong with it."
 msgstr "道路、床、壁が遠くまで鮮明に見えます。まれに表示がおかしくなることがあります。"
 
@@ -4982,11 +4992,11 @@ msgstr "保存"
 msgid "Save by itself"
 msgstr "自動セーブ"
 
-#: src/ui/mod.rs:1676
+#: src/ui/mod.rs:1677
 msgid "Save the games as a .pogue bundle"
 msgstr "ゲームを .pogue バンドルとして保存"
 
-#: src/ui/mod.rs:1672
+#: src/ui/mod.rs:1673
 msgid "Save the package as"
 msgstr "パッケージの保存先"
 
@@ -4994,16 +5004,16 @@ msgstr "パッケージの保存先"
 msgid "Saved as you change them; used from the next start, by launchers too."
 msgstr "変更するたびに保存され、次回の起動時から（ランチャーからの起動でも）使われます。"
 
-#: src/ui/mod.rs:2081
+#: src/ui/mod.rs:2082
 msgid "Saved {file}"
 msgstr "{file} を保存しました"
 
-#: src/bundle.rs:600
+#: src/bundle.rs:679
 msgid "Saved {file} ({size}, {n} game)"
 msgid_plural "Saved {file} ({size}, {n} games)"
 msgstr[0] "{file} を保存しました（{size}、{n} 本のゲーム）"
 
-#: src/ui/mod.rs:1281
+#: src/ui/mod.rs:1282
 msgid "Saved {file}."
 msgstr "{file} を保存しました。"
 
@@ -5072,7 +5082,7 @@ msgstr "Scroll Lock"
 msgid "Search"
 msgstr "検索"
 
-#: src/ui/mod.rs:2541
+#: src/ui/mod.rs:2542
 msgid "Search  (type, or Ctrl+F)"
 msgstr "検索（入力するか Ctrl+F）"
 
@@ -5208,7 +5218,7 @@ msgstr[0] "{name} に {n} 本のゲームを送りました"
 msgid "Set it up"
 msgstr "セットアップする"
 
-#: src/ui/consoles.rs:204
+#: src/ui/consoles.rs:197
 msgid "Set it up and add"
 msgstr "セットアップして追加"
 
@@ -5240,7 +5250,7 @@ msgstr "セットアップ中"
 msgid "Setting up Pogue's prefixes and downloading frameworks"
 msgstr "Pogue のプレフィックスをセットアップし、フレームワークをダウンロードしています"
 
-#: src/ui/mod.rs:1513
+#: src/ui/mod.rs:1514
 msgid "Setting up the other versions of your games"
 msgstr "ゲームの他のバージョンをセットアップしています"
 
@@ -5258,13 +5268,13 @@ msgstr "{name} から届いたものをセットアップ中"
 msgid "Setting up {file}"
 msgstr "{file} をセットアップしています"
 
-#: src/ui/mod.rs:1994
+#: src/ui/mod.rs:1995
 #: src/uwp.rs:348
 msgid "Setting up {name}"
 msgstr "{name} をセットアップしています"
 
 #: src/ui/dialogs.rs:883
-#: src/ui/mod.rs:3532
+#: src/ui/mod.rs:3533
 msgid "Settings"
 msgstr "設定"
 
@@ -5272,11 +5282,11 @@ msgstr "設定"
 msgid "Settings can show hidden games again"
 msgstr "非表示にしたゲームは設定で再表示できます"
 
-#: src/ui/consoles.rs:524
+#: src/ui/consoles.rs:517
 msgid "Settings made for each game are used by themselves. The last ones came: {when}"
 msgstr "ゲームごとに用意された設定が自動で使われます。最終取得：{when}"
 
-#: src/ui/consoles.rs:304
+#: src/ui/consoles.rs:297
 msgid "Settings made for this game"
 msgstr "このゲーム用の設定"
 
@@ -5305,7 +5315,7 @@ msgstr "セットアップがディスクを 1 枚ずつ求めてきますが、
 msgid "Setup runs by itself, without questions, then Windows starts as it will each time."
 msgstr "セットアップは質問なしで自動的に進み、その後 Windows は毎回そのように起動します。"
 
-#: src/ui/consoles.rs:670
+#: src/ui/consoles.rs:663
 msgid "Several players at this computer"
 msgstr "このコンピューターで複数人プレイ"
 
@@ -5367,7 +5377,7 @@ msgstr "行間に暗い線が入る、整数倍のくっきりしたピクセル
 msgid "Sharp, smoothed edges"
 msgstr "くっきり、エッジはなめらか"
 
-#: src/ui/consoles.rs:313
+#: src/ui/consoles.rs:306
 msgid "Sharper textures"
 msgstr "テクスチャをより鮮明に"
 
@@ -5439,12 +5449,12 @@ msgstr "操作できる通知を表示する"
 msgid "Show on the lock screen"
 msgstr "ロック画面に表示する"
 
-#: src/ui/ready.rs:348
+#: src/ui/ready.rs:345
 msgid "Show the downloads"
 msgstr "ダウンロードを表示"
 
 #: src/playstation.rs:119
-#: src/ui/consoles.rs:321
+#: src/ui/consoles.rs:314
 msgid "Show the frame rate"
 msgstr "フレームレートを表示"
 
@@ -5457,7 +5467,7 @@ msgstr "フレームレートを表示（DXVK）"
 msgid "Show the selected game's artwork behind the library"
 msgstr "選択中のゲームのアートワークをライブラリの背景に表示する"
 
-#: src/ui/mod.rs:3542
+#: src/ui/mod.rs:3543
 msgid "Show the sidebar (Ctrl+B)"
 msgstr "サイドバーを表示（Ctrl+B）"
 
@@ -5470,7 +5480,7 @@ msgstr "チュートリアルをもう一度表示"
 msgid "Show what's sent"
 msgstr "送信内容を見る"
 
-#: src/ui/mod.rs:3432
+#: src/ui/mod.rs:3433
 msgid "Show: {name}"
 msgstr "表示：{name}"
 
@@ -5539,7 +5549,7 @@ msgstr "スリム"
 msgid "Slow"
 msgstr "低速"
 
-#: src/ui/mod.rs:3462
+#: src/ui/mod.rs:3463
 msgid "Smaller cards (Ctrl and −, Ctrl and the mouse wheel, or a controller's left shoulder button)"
 msgstr "カードを小さく（Ctrl と −、Ctrl とマウスホイール、またはコントローラーの左ショルダーボタン）"
 
@@ -5595,7 +5605,7 @@ msgstr "よりソフト"
 msgid "Some apps give their tiles a web address to update from, every half hour or more. While Pogue is open it fetches them (once when it starts, then at the interval the app asked for), and the pictures tiles show from the web. Off: tiles show only what the apps sent themselves."
 msgstr "一部のアプリは、タイルを更新するための Web アドレスを指定しています（30分以上の間隔）。Pogue を開いている間はそこから取得し（起動時に1回、その後はアプリが指定した間隔で）、タイルには Web からの画像も表示されます。オフ：タイルにはアプリ自身が送った内容だけが表示されます。"
 
-#: src/ui/ready.rs:368
+#: src/ui/ready.rs:365
 msgid "Some downloads didn't finish"
 msgstr "一部のダウンロードが完了しませんでした"
 
@@ -5603,7 +5613,7 @@ msgstr "一部のダウンロードが完了しませんでした"
 msgid "Some games only play at the right web address, and others only without one. Change it if this one says that it can't be played here, or waits forever."
 msgstr "正しい Web アドレスでないと動かないゲームもあれば、アドレスがないときだけ動くゲームもあります。「ここではプレイできません」と表示されたり、いつまでも待機中のままになったりする場合に変更してください。"
 
-#: src/consoles.rs:912
+#: src/consoles.rs:935
 msgid "Some games were added, but not all: {why}"
 msgstr "一部のゲームは追加できましたが、追加できなかったものがあります：{why}"
 
@@ -5648,7 +5658,7 @@ msgstr "Space"
 msgid "Speech"
 msgstr "セリフ"
 
-#: src/ui/consoles.rs:671
+#: src/ui/consoles.rs:664
 msgid "Spread the players over all screens"
 msgstr "プレイヤーをすべての画面に振り分ける"
 
@@ -5685,7 +5695,7 @@ msgid "Start games fullscreen while Pogue is fullscreen"
 msgstr "Pogue がフルスクリーンのときはゲームもフルスクリーンで起動する"
 
 #: src/ui/android.rs:240
-#: src/ui/consoles.rs:271
+#: src/ui/consoles.rs:264
 #: src/ui/game_menu.rs:14
 #: src/ui/windows.rs:906
 #: src/ui/windows.rs:1245
@@ -5697,7 +5707,7 @@ msgstr "ウィンドウで起動"
 msgid "Start in a window instead of full screen (Alt+Enter switches while it runs)"
 msgstr "フルスクリーンではなくウィンドウで起動します（実行中は Alt+Enter で切り替え）"
 
-#: src/ui/consoles.rs:272
+#: src/ui/consoles.rs:265
 msgid "Start in a window instead of full screen. F11 switches while playing."
 msgstr "フルスクリーンではなくウィンドウで起動します。プレイ中は F11 で切り替えられます。"
 
@@ -5705,7 +5715,7 @@ msgstr "フルスクリーンではなくウィンドウで起動します。プ
 msgid "Start in a window instead of full screen. In full screen, move the mouse to the top of the screen for the game's title bar."
 msgstr "全画面ではなくウィンドウで起動します。全画面では、マウスを画面の上端に動かすとゲームのタイトルバーが表示されます。"
 
-#: src/ui/consoles.rs:415
+#: src/ui/consoles.rs:408
 msgid "Start it"
 msgstr "起動する"
 
@@ -5766,7 +5776,7 @@ msgstr "スティックを常にオン"
 msgid "Stop the game"
 msgstr "ゲームを一時停止"
 
-#: src/bundle.rs:137
+#: src/bundle.rs:146
 msgid "Store app"
 msgstr "ストアアプリ"
 
@@ -5784,7 +5794,7 @@ msgid "Stretched"
 msgstr "引き伸ばし"
 
 #: src/run_mode.rs:250
-#: src/ui/mod.rs:1472
+#: src/ui/mod.rs:1473
 msgid "Submit Crash Report"
 msgstr "クラッシュレポートを送信"
 
@@ -5808,7 +5818,7 @@ msgstr "サラウンド"
 msgid "Switch to version {version}"
 msgstr "バージョン {version} に切り替え"
 
-#: src/ui/mod.rs:2004
+#: src/ui/mod.rs:2005
 msgid "Switching {title} to {slot}"
 msgstr "{title} を {slot} に切り替えています"
 
@@ -5841,11 +5851,11 @@ msgstr "本体の 3D にあった揺れをなくします。ゲームの表示�
 msgid "Takes it out of the library, with its menu launcher and Steam shortcut."
 msgstr "ライブラリから削除します。メニューのランチャーと Steam のショートカットも削除されます。"
 
-#: src/wingames.rs:1146
+#: src/wingames.rs:1147
 msgid "Taking its icon from its Windows"
 msgstr "Windows からアイコンを取得しています"
 
-#: src/wingames.rs:1103
+#: src/wingames.rs:1104
 msgid "Taking its icon from its program"
 msgstr "プログラムからアイコンを取得しています"
 
@@ -5861,7 +5871,7 @@ msgstr "この PC 内のネットワーク（ループバック）で他のア�
 msgid "Television"
 msgstr "テレビ"
 
-#: src/ui/consoles.rs:315
+#: src/ui/consoles.rs:308
 msgid "Tells the game that the television is wide. Games that know what to do with that fill the screen, and others stay as they are or look stretched."
 msgstr "テレビがワイド画面であることをゲームに伝えます。対応しているゲームは画面いっぱいに表示され、それ以外は変わらないか、横に伸びて表示されます。"
 
@@ -5869,7 +5879,7 @@ msgstr "テレビがワイド画面であることをゲームに伝えます。
 msgid "Test versions, published before a release: newer, but they may have problems. Off again, you stay on the version you have until a release is newer."
 msgstr "リリース前に公開されるテスト版です。新しいものの、問題がある場合があります。再びオフにすると、それより新しいリリースが出るまで今のバージョンのままになります。"
 
-#: src/ui/consoles.rs:304
+#: src/ui/consoles.rs:297
 msgid "Testers found that this game needs them. They count unless you choose something else above."
 msgstr "テスターが、このゲームに必要だと確認した設定です。上でほかの設定を選ばない限り適用されます。"
 
@@ -5881,7 +5891,7 @@ msgstr "字幕"
 msgid "Text and voice chat, in games and outside them"
 msgstr "ゲーム内外でのテキストチャットとボイスチャット"
 
-#: src/ui/arcade.rs:910
+#: src/ui/arcade.rs:914
 msgid "Texts on the locked screen"
 msgstr "ロック画面の文章"
 
@@ -5892,7 +5902,7 @@ msgid "Textures"
 msgstr "テクスチャ"
 
 #: src/run_mode.rs:249
-#: src/ui/mod.rs:2982
+#: src/ui/mod.rs:2983
 msgid "Thanks: the crash report has been sent."
 msgstr "ありがとうございます。クラッシュレポートを送信しました。"
 
@@ -5933,13 +5943,13 @@ msgstr "PC のグラフィックカードです。Windows にはそのドライ�
 msgid "The PC's sound card. Windows 95, 98 and ME find the plug and play Sound Blaster 16 Vibra and have its driver; Windows 3.x needs Creative's driver installed for a Sound Blaster 16."
 msgstr "PC のサウンドカードです。Windows 95、98、ME はプラグアンドプレイの Sound Blaster 16 Vibra を認識し、そのドライバーも持っています。Windows 3.x で Sound Blaster 16 を使うには Creative のドライバーのインストールが必要です。"
 
-#: src/ui/consoles.rs:450
-#: src/ui/consoles.rs:501
+#: src/ui/consoles.rs:443
+#: src/ui/consoles.rs:494
 msgid "The PlayStation 2 BIOS"
 msgstr "PlayStation 2 の BIOS"
 
 #: src/ps2.rs:116
-#: src/ui/consoles.rs:454
+#: src/ui/consoles.rs:447
 msgid "The PlayStation 2 BIOS is in place ({names})"
 msgstr "PlayStation 2 の BIOS は用意できています（{names}）"
 
@@ -5959,7 +5969,7 @@ msgstr "アプリのデータフォルダー（LocalState など）。これが�
 msgid "The choice the install dialog starts with"
 msgstr "インストールダイアログの初期選択"
 
-#: src/ui/arcade.rs:897
+#: src/ui/arcade.rs:901
 msgid "The code is changed."
 msgstr "コードを変更しました。"
 
@@ -5996,11 +6006,11 @@ msgstr "受付で名前が {name} に変更されました。"
 msgid "The disc holds a UWP package:"
 msgstr "ディスクに UWP パッケージが含まれています："
 
-#: src/ui/mod.rs:1889
+#: src/ui/mod.rs:1890
 msgid "The disc is open"
 msgstr "ディスクを開きました"
 
-#: src/ui/consoles.rs:494
+#: src/ui/consoles.rs:487
 msgid "The fast one"
 msgstr "高速なほう"
 
@@ -6012,7 +6022,7 @@ msgstr "高速な設定は、遅いプロセッサで一部のゲームに効果
 msgid "The first IBM PC and XT: for games from before 1986"
 msgstr "初代 IBM PC と XT：1986年より前のゲーム向け"
 
-#: src/ps3.rs:302
+#: src/ps3.rs:363
 msgid "The first start takes a few minutes: the game is made ready for this computer. Later starts take seconds."
 msgstr "初回の起動には数分かかります。このコンピューターに合わせてゲームを準備するためです。以降の起動は数秒です。"
 
@@ -6064,12 +6074,12 @@ msgstr "ゲームがライブラリにありません。{name} さんに招待�
 msgid "The game isn't in your library. {name} can send it: {size}."
 msgstr "ゲームがライブラリにありません。{name} さんから送ってもらえます：{size}。"
 
-#: src/ui/consoles.rs:221
+#: src/ui/consoles.rs:214
 msgid "The game makes it again when it's next started, and its updates and extra content have to be installed again. A few games keep their progress there."
 msgstr "次回の起動時にゲームが作り直しますが、アップデートと追加コンテンツは再インストールが必要です。一部のゲームは進行状況をここに保存します。"
 
-#: src/consoles.rs:519
-#: src/ps3.rs:325
+#: src/consoles.rs:530
+#: src/ps3.rs:386
 msgid "The game patches can't be downloaded at the moment"
 msgstr "ゲームのパッチを現在ダウンロードできません"
 
@@ -6101,11 +6111,11 @@ msgstr "ゲームのアドレス"
 msgid "The game's files are still encrypted: Windows keeps GDK games encrypted on the drive and decrypts them only for the game itself, so a copy made with Explorer or from outside Windows (a live Linux system, or the drive opened in Linux) can't run. Copy it on Windows with Bedrock Downloader's gdk-export.ps1, which copies it from inside the game's package: https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1"
 msgstr "ゲームのファイルがまだ暗号化されています。Windows は GDK ゲームをドライブ上で暗号化したまま保存し、ゲーム自身のためにだけ復号するため、エクスプローラーや Windows の外（Linux のライブシステムや、Linux で開いたドライブ）からコピーしたものは動きません。Windows 上で、ゲームのパッケージ内からコピーする Bedrock Downloader の gdk-export.ps1 を使ってコピーしてください：https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1"
 
-#: src/ui/consoles.rs:201
+#: src/ui/consoles.rs:194
 msgid "The game's files stay where they are: keep them there to play it."
 msgstr "ゲームのファイルは今の場所に残ります。プレイするには、そのまま置いておいてください。"
 
-#: src/ui/consoles.rs:217
+#: src/ui/consoles.rs:210
 msgid "The game's own files stay where they are, so you can add it again."
 msgstr "ゲーム自体のファイルは今の場所に残るので、後でもう一度追加できます。"
 
@@ -6176,11 +6186,11 @@ msgstr "招待を取り消しました"
 msgid "The key on its CD's case or certificate. Left empty, Setup asks for it. It's kept only until Windows is installed."
 msgstr "CD のケースまたは証明書に記載されているキーです。空欄にするとセットアップ中に入力を求められます。キーは Windows のインストールが終わるまでしか保存されません。"
 
-#: src/main.rs:728
+#: src/main.rs:752
 msgid "The link names a game Pogue doesn't have (any more). Open Pogue to see your games."
 msgstr "リンク先のゲームは Pogue にありません（もうありません）。Pogue を開いてゲームを確認してください。"
 
-#: src/ui/consoles.rs:691
+#: src/ui/consoles.rs:684
 msgid "The list isn't used until this is right."
 msgstr "正しく直すまで、このリストは使われません。"
 
@@ -6213,7 +6223,7 @@ msgstr "もう一度入力"
 msgid "The new version starts as soon as the other updates finish."
 msgstr "新しいバージョンは、他の更新が終わり次第起動します。"
 
-#: src/ps3.rs:303
+#: src/ps3.rs:364
 msgid "The next start may take a few minutes again: what the game runs with has changed."
 msgstr "ゲームの実行環境が変わったため、次回の起動には再び数分かかることがあります。"
 
@@ -6221,7 +6231,7 @@ msgstr "ゲームの実行環境が変わったため、次回の起動には再
 msgid "The one that is large, on the left, or on the main monitor"
 msgstr "大きく表示する画面、左側の画面、またはメインモニターに表示する画面です"
 
-#: src/ui/consoles.rs:495
+#: src/ui/consoles.rs:488
 msgid "The one that saves power"
 msgstr "省電力のほう"
 
@@ -6253,7 +6263,7 @@ msgstr "ほかの人とゲームに表示される名前です。セッション
 
 #: src/ui/arcade.rs:379
 #: src/ui/arcade.rs:392
-#: src/ui/arcade.rs:895
+#: src/ui/arcade.rs:899
 msgid "The owner's code"
 msgstr "オーナーコード"
 
@@ -6294,7 +6304,7 @@ msgstr "検索できませんでした：{e}"
 msgid "The session Pogue Arcade is gone from the login screen"
 msgstr "ログイン画面からセッション「Pogue Arcade」を削除しました"
 
-#: src/ps3.rs:323
+#: src/ps3.rs:384
 msgid "The settings made for each game can't be downloaded at the moment"
 msgstr "ゲームごとの設定を現在ダウンロードできません"
 
@@ -6315,11 +6325,11 @@ msgstr "時間を保存できませんでした。ディスクの空き容量は
 msgid "The two aren't the same."
 msgstr "2つのコードが一致しません。"
 
-#: src/ui/mod.rs:2787
+#: src/ui/mod.rs:2788
 msgid "The wine-pogue folder {folder} can't be used. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
 msgstr "wine-pogue のフォルダー {folder} は使用できません。Pogue がダウンロードする wine-pogue に戻すには、「設定」の「更新」を開いてください。"
 
-#: src/ps3.rs:172
+#: src/ps3.rs:206
 msgid "The {console}'s own software is installed ({version})"
 msgstr "{console} のシステムソフトウェアをインストールしました（{version}）"
 
@@ -6332,16 +6342,16 @@ msgstr "まだゲームがありません。"
 msgid "There are none yet. When a game has changed its saves, a copy of them is made after it has closed."
 msgstr "まだありません。ゲームでセーブデータが変わると、終了後にバックアップが作成されます。"
 
-#: src/ui/consoles.rs:331
+#: src/ui/consoles.rs:324
 msgid "There are patches for version {versions} of this game."
 msgid_plural "There are patches for versions {versions} of this game."
 msgstr[0] "このゲームのバージョン {versions} 用のパッチがあります。"
 
-#: src/ui/consoles.rs:628
+#: src/ui/consoles.rs:621
 msgid "There aren't enough controllers: plug in another one, or choose fewer players."
 msgstr "コントローラーが足りません。もう1つ接続するか、人数を減らしてください。"
 
-#: src/ui/consoles.rs:628
+#: src/ui/consoles.rs:621
 msgid "There aren't enough controllers: plug one in."
 msgstr "コントローラーが足りません。1つ接続してください。"
 
@@ -6349,11 +6359,11 @@ msgstr "コントローラーが足りません。1つ接続してください�
 msgid "There is no time left: give some first."
 msgstr "残り時間がありません。先に時間を追加してください。"
 
-#: src/ui/consoles.rs:474
+#: src/ui/consoles.rs:467
 msgid "There is none in your Downloads folder."
 msgstr "ダウンロードフォルダーには見つかりませんでした。"
 
-#: src/ui/consoles.rs:513
+#: src/ui/consoles.rs:506
 msgid "There is none yet, and PlayStation 2 games need one."
 msgstr "まだありません。PlayStation 2 ゲームには1つ必要です。"
 
@@ -6365,15 +6375,15 @@ msgstr "空き容量が足りません。"
 msgid "There isn't room: {size} to receive, {free} free."
 msgstr "空き容量が足りません：受信 {size}、空き {free}。"
 
-#: src/ui/mod.rs:1762
+#: src/ui/mod.rs:1763
 msgid "There's no AppxManifest.xml in {folder}."
 msgstr "{folder} に AppxManifest.xml がありません。"
 
-#: src/ui/mod.rs:1947
+#: src/ui/mod.rs:1948
 msgid "There's no UWP package or Windows program in {name} that isn't set up already."
 msgstr "{name} には、まだセットアップされていない UWP パッケージや Windows のプログラムはありません。"
 
-#: src/ui/mod.rs:1730
+#: src/ui/mod.rs:1731
 msgid "There's no Windows 3.x, 95, 98 or ME in {path}, nor its setup disks or CD."
 msgstr "{path} には Windows 3.x、95、98、ME も、そのセットアップディスクや CD もありません。"
 
@@ -6382,11 +6392,11 @@ msgstr "{path} には Windows 3.x、95、98、ME も、そのセットアップ�
 msgid "There's no Windows on {file}"
 msgstr "{file} に Windows がありません"
 
-#: src/ui/mod.rs:1772
+#: src/ui/mod.rs:1773
 msgid "There's no Windows program (.exe) in {folder}."
 msgstr "{folder} に Windows のプログラム（.exe）がありません。"
 
-#: src/ui/mod.rs:678
+#: src/ui/mod.rs:679
 msgid "There's no X11 display, so games can't open their windows: install Xwayland (the xwayland or xorg-xwayland package), or turn it on in your desktop's settings, then restart Pogue."
 msgstr "X11 ディスプレイがないため、ゲームがウィンドウを開けません。Xwayland（xwayland または xorg-xwayland パッケージ）をインストールするか、デスクトップの設定でオンにしてから、Pogue を再起動してください。"
 
@@ -6402,7 +6412,7 @@ msgstr "これらはまだセットアップされていません。ファイル
 msgid "These changes are made to it while it's off:"
 msgstr "電源が切れている間に、次の変更を加えます："
 
-#: src/ui/consoles.rs:675
+#: src/ui/consoles.rs:668
 msgid "These consoles ask a lot of the computer, and once more for every player: even with two, large games can be too slow on a fast laptop."
 msgstr "これらのゲーム機はコンピューターへの負荷が高く、その負荷が人数分かかります。2人でも、大きなゲームは高速なノートパソコンで遅すぎることがあります。"
 
@@ -6414,7 +6424,7 @@ msgstr "これらのゲームを画像や設定ごと、このネットワーク
 msgid "These have to be installed before they can be played. The files stay where they are."
 msgstr "プレイするには、先にインストールが必要です。ファイルは今の場所に残ります。"
 
-#: src/ui/consoles.rs:196
+#: src/ui/consoles.rs:189
 msgid "They also need the BIOS of a PlayStation 2, which you have to bring. Pogue looks for it in your Downloads folder, and else asks for it."
 msgstr "PlayStation 2 の BIOS も必要です。これはご自身で用意してください。Pogue はダウンロードフォルダーを探し、見つからなければファイルの指定をお願いします。"
 
@@ -6430,7 +6440,7 @@ msgstr "表示された名前をそのまま使うこともできます。名前
 msgid "They can't be found on the network any more."
 msgstr "相手がネットワーク上に見つからなくなりました。"
 
-#: src/ui/consoles.rs:340
+#: src/ui/consoles.rs:333
 msgid "They count from the game's next start."
 msgstr "ゲームの次回の起動から適用されます。"
 
@@ -6530,15 +6540,15 @@ msgstr "メニュー項目、ファイルの関連付け、~/.local/share/pogue/
 msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one. A folder you set it up from is left alone."
 msgstr "wine-pogue が展開した {title} {slot} のコピーがあれば削除します。セットアップ元のフォルダーはそのまま残ります。"
 
-#: src/wingames.rs:1325
+#: src/wingames.rs:1326
 msgid "This wine-pogue ({version}) can't boot a whole Windows yet: update wine-pogue (Settings)."
 msgstr "この wine-pogue（{version}）はまだ Windows 一式を起動できません。wine-pogue を更新してください（設定）。"
 
-#: src/wingames.rs:1233
+#: src/wingames.rs:1234
 msgid "This wine-pogue ({version}) can't boot {windows} yet: update wine-pogue (Settings)."
 msgstr "この wine-pogue（{version}）はまだ {windows} を起動できません。wine-pogue を更新してください（設定）。"
 
-#: src/wingames.rs:1215
+#: src/wingames.rs:1216
 msgid "This wine-pogue ({version}) can't install Windows yet: update wine-pogue (Settings)."
 msgstr "この wine-pogue（{version}）はまだ Windows をインストールできません。wine-pogue を更新してください（設定）。"
 
@@ -6588,9 +6598,9 @@ msgstr "トゥルーカラー"
 msgid "Trusted computers"
 msgstr "信頼済みのコンピューター"
 
-#: src/ui/mod.rs:946
-#: src/ui/mod.rs:961
-#: src/ui/ready.rs:365
+#: src/ui/mod.rs:947
+#: src/ui/mod.rs:962
+#: src/ui/ready.rs:362
 msgid "Try again"
 msgstr "再試行"
 
@@ -6615,12 +6625,12 @@ msgid "Tune {title} for Pogue"
 msgstr "{title} を Pogue 向けに調整"
 
 #: src/ui/windows.rs:701
-#: src/wingames.rs:1258
+#: src/wingames.rs:1259
 msgid "Tuning {title}"
 msgstr "{title} を調整しています"
 
 #: src/ui/arcade.rs:753
-#: src/ui/arcade.rs:904
+#: src/ui/arcade.rs:908
 msgid "Turn off arcade mode"
 msgstr "アーケードモードをオフにする"
 
@@ -6668,7 +6678,7 @@ msgstr "管理アプリでこのコードを入力してください："
 msgid "Type this code on {name}"
 msgstr "{name} でこのコードを入力してください"
 
-#: src/ui/mod.rs:1653
+#: src/ui/mod.rs:1654
 msgid "UWP packages"
 msgstr "UWP パッケージ"
 
@@ -6696,7 +6706,7 @@ msgstr "アンインストール…"
 msgid "Unlock"
 msgstr "ロックを解除"
 
-#: src/ui/consoles.rs:325
+#: src/ui/consoles.rs:318
 msgid "Unlock full arcade games"
 msgstr "アーケードゲームの製品版をロック解除"
 
@@ -6710,7 +6720,7 @@ msgstr "ディスクをアンマウントしています"
 
 #: src/android.rs:252
 #: src/android.rs:284
-#: src/runtime.rs:558
+#: src/runtime.rs:568
 msgid "Unpacking"
 msgstr "展開しています"
 
@@ -6726,12 +6736,12 @@ msgstr "ディスクイメージを展開しています"
 msgid "Unpacking {file}"
 msgstr "{file} を展開しています"
 
-#: src/bundle.rs:717
-#: src/bundle.rs:1209
+#: src/bundle.rs:857
+#: src/bundle.rs:1394
 msgid "Unpacking {title}"
 msgstr "{title} を展開しています"
 
-#: src/bundle.rs:1275
+#: src/bundle.rs:1463
 msgid "Unpacking {title} into {folder}"
 msgstr "{title} を {folder} に展開しています"
 
@@ -6739,10 +6749,10 @@ msgstr "{title} を {folder} に展開しています"
 msgid "Up"
 msgstr "↑キー"
 
-#: src/ui/consoles.rs:636
-#: src/ui/mod.rs:919
-#: src/ui/mod.rs:926
-#: src/ui/mod.rs:954
+#: src/ui/consoles.rs:629
+#: src/ui/mod.rs:920
+#: src/ui/mod.rs:927
+#: src/ui/mod.rs:955
 msgid "Update"
 msgstr "更新"
 
@@ -6775,7 +6785,7 @@ msgstr "{version} をこれに更新し、セーブデータは残す"
 msgid "Updated"
 msgstr "更新しました"
 
-#: src/ui/mod.rs:1000
+#: src/ui/mod.rs:1001
 msgid "Updated: restarting"
 msgstr "更新しました：再起動しています"
 
@@ -6796,7 +6806,7 @@ msgstr "更新があります"
 msgid "Updating"
 msgstr "更新中"
 
-#: src/ui/mod.rs:997
+#: src/ui/mod.rs:998
 #: src/updates.rs:81
 msgid "Updating Pogue to {tag}"
 msgstr "Pogue を {tag} に更新しています"
@@ -6806,11 +6816,11 @@ msgstr "Pogue を {tag} に更新しています"
 msgid "Updating before {title} starts"
 msgstr "{title} の起動前に更新しています"
 
-#: src/runtime.rs:681
+#: src/runtime.rs:691
 msgid "Updating the games' Wine prefix for the new Wine"
 msgstr "新しい Wine に合わせてゲームの Wine プレフィックスを更新しています"
 
-#: src/runtime.rs:679
+#: src/runtime.rs:689
 msgid "Updating the games' Wine prefixes for the new Wine ({i} of {n})"
 msgstr "新しい Wine に合わせてゲームの Wine プレフィックスを更新しています（{n} 個中 {i} 個目）"
 
@@ -6822,11 +6832,11 @@ msgstr "Android ゲームの実行環境を更新しています"
 msgid "Updating what {console} games run on"
 msgstr "{console} ゲームの実行環境を更新しています"
 
-#: src/ui/mod.rs:871
+#: src/ui/mod.rs:872
 msgid "Updating wine-pogue from your build"
 msgstr "あなたのビルドから wine-pogue を更新しています"
 
-#: src/ui/mod.rs:1039
+#: src/ui/mod.rs:1040
 #: src/updates.rs:71
 msgid "Updating wine-pogue to {tag}"
 msgstr "wine-pogue を {tag} に更新しています"
@@ -6991,11 +7001,11 @@ msgstr "ビデオチャット"
 msgid "Video communications"
 msgstr "ビデオ通信"
 
-#: src/ui/mod.rs:1452
+#: src/ui/mod.rs:1453
 msgid "View backtrace"
 msgstr "バックトレースを表示"
 
-#: src/ui/mod.rs:1449
+#: src/ui/mod.rs:1450
 msgid "View log"
 msgstr "ログを表示"
 
@@ -7038,7 +7048,7 @@ msgid "Volume"
 msgstr "音量"
 
 #: src/ui/activity.rs:25
-#: src/ui/ready.rs:543
+#: src/ui/ready.rs:540
 msgid "Waiting"
 msgstr "待機中"
 
@@ -7046,11 +7056,11 @@ msgstr "待機中"
 msgid "Waiting for Pogue to finish updating wine-pogue"
 msgstr "Pogue が wine-pogue の更新を終えるのを待っています"
 
-#: src/runtime.rs:775
+#: src/runtime.rs:785
 msgid "Waiting for Pogue's other jobs to finish"
 msgstr "Pogue の他の処理が終わるのを待っています"
 
-#: src/runtime.rs:791
+#: src/runtime.rs:801
 msgid "Waiting for another copy of Pogue to finish updating wine-pogue"
 msgstr "別の Pogue が wine-pogue の更新を終えるのを待っています"
 
@@ -7059,12 +7069,12 @@ msgid "Waiting for the code to be typed on {name}"
 msgstr "{name} でのコード入力を待っています"
 
 #: src/iso.rs:685
-#: src/wingames.rs:960
+#: src/wingames.rs:961
 msgid "Waiting for the installer's programs to finish"
 msgstr "インストーラーのプログラムが終わるのを待っています"
 
 #: src/android.rs:677
-#: src/ui/mod.rs:2920
+#: src/ui/mod.rs:2921
 msgid "Waiting for the job before it"
 msgstr "前の処理を待っています"
 
@@ -7128,6 +7138,10 @@ msgstr "このゲームでのコントローラーの各ボタンとスティッ
 msgid "What games may do online. Games that check Xbox Live's privileges (most do) follow these: switched off, they act as for a child's account."
 msgstr "ゲームがオンラインでできること。Xbox Live の権限を確認するゲーム（ほとんどがそうです）はこれに従います。オフにすると、子どものアカウントと同じように動作します。"
 
+#: src/ui/arcade.rs:893
+msgid "What games run on comes from there too, so that it is downloaded only once: Microsoft's runtimes, fonts, pictures and a console's own software."
+msgstr "ゲームの動作に必要なものも管理アプリから届くため、ダウンロードは一度だけで済みます：Microsoft のランタイム、フォント、画像、ゲーム機本体のソフトウェア。"
+
 #: src/ui/dialogs.rs:226
 msgid "What happened? (optional)"
 msgstr "何が起きましたか？（任意）"
@@ -7176,7 +7190,7 @@ msgstr "{console} ゲームの実行環境"
 msgid "What {console} games run on has to be updated first: this version can't keep the players' controllers apart."
 msgstr "先に {console} ゲームの実行環境を更新する必要があります。このバージョンでは、プレイヤーごとにコントローラーを分けられません。"
 
-#: src/consoles.rs:488
+#: src/consoles.rs:499
 msgid "What {console} games run on is up to date"
 msgstr "{console} ゲームの実行環境は最新です"
 
@@ -7188,11 +7202,11 @@ msgstr "お名前は？"
 msgid "Whatever a game's own \"Run in a window\" says. Menu launchers and Steam still use the game's own setting."
 msgstr "各ゲームの「ウィンドウで起動」の設定に従います。メニューのランチャーと Steam は引き続きゲーム自身の設定を使います。"
 
-#: src/ui/arcade.rs:912
+#: src/ui/arcade.rs:916
 msgid "When it was locked from the desk"
 msgstr "受付でロックされたとき"
 
-#: src/ui/arcade.rs:912
+#: src/ui/arcade.rs:916
 msgid "When nobody plays"
 msgstr "だれも遊んでいないとき"
 
@@ -7200,7 +7214,7 @@ msgstr "だれも遊んでいないとき"
 msgid "When the graphics card is too slow for all of them"
 msgstr "グラフィックカードの性能が足りず、すべてのフレームを描ききれないときに使います"
 
-#: src/ui/arcade.rs:912
+#: src/ui/arcade.rs:916
 msgid "When the time is over"
 msgstr "時間が終わったとき"
 
@@ -7220,6 +7234,10 @@ msgstr "これらのファイルをどのバージョンで開きますか？"
 msgid "While the game reads the joystick itself, the controller is its joystick instead."
 msgstr "ゲームがジョイスティックを直接読み取る間は、コントローラーがそのジョイスティックになります。"
 
+#: src/bundle.rs:149
+msgid "Whole Windows installation"
+msgstr "Windows 一式"
+
 #: src/ps2.rs:23
 msgid "Whole pictures"
 msgstr "インターレース解除"
@@ -7229,7 +7247,7 @@ msgstr "インターレース解除"
 #: src/standard.rs:52
 #: src/standard.rs:53
 #: src/standard.rs:103
-#: src/ui/consoles.rs:315
+#: src/ui/consoles.rs:308
 msgid "Widescreen"
 msgstr "ワイド画面"
 
@@ -7257,7 +7275,7 @@ msgstr "Wii のコントローラー"
 msgid "Wii game"
 msgstr "Wii ゲーム"
 
-#: src/standard.rs:352
+#: src/standard.rs:362
 msgid "Wii games can't be played yet"
 msgstr "Wii ゲームはまだプレイできません"
 
@@ -7285,7 +7303,7 @@ msgstr "Windows 3.0"
 msgid "Windows 3.1"
 msgstr "Windows 3.1"
 
-#: src/bundle.rs:138
+#: src/bundle.rs:147
 #: src/wingames.rs:49
 msgid "Windows 3.x game"
 msgstr "Windows 3.x ゲーム"
@@ -7294,7 +7312,7 @@ msgstr "Windows 3.x ゲーム"
 msgid "Windows 3.x games play its CD music."
 msgstr "Windows 3.x のゲームでは CD 音源が再生されます。"
 
-#: src/setup.rs:175
+#: src/setup.rs:176
 msgid "Windows 3.x runtimes"
 msgstr "Windows 3.x ランタイム"
 
@@ -7335,7 +7353,7 @@ msgstr "Windows NT はログオンに Ctrl+Alt+Del を求めます。Pogue の�
 msgid "Windows and DOS games, Store apps, and old Windows installations"
 msgstr "Windows と DOS のゲーム、ストアのアプリ、昔の Windows のインストール"
 
-#: src/bundle.rs:140
+#: src/bundle.rs:150
 #: src/others.rs:51
 #: src/wingames.rs:48
 msgid "Windows game"
@@ -7353,7 +7371,7 @@ msgstr "Windows ゲーム、Store アプリ、一部の Linux ゲームは、こ
 msgid "Windows hasn't shut down: end it now. What it hasn't saved is lost, and its disk may need checking the next time it starts."
 msgstr "Windows がシャットダウンしていません。今すぐ終了させます。保存していない内容は失われ、次回の起動時にディスクのチェックが必要になることがあります。"
 
-#: src/ui/mod.rs:1682
+#: src/ui/mod.rs:1683
 msgid "Windows installers"
 msgstr "Windows インストーラー"
 
@@ -7362,9 +7380,9 @@ msgid "Windows is shutting down. Click to ask again (Windows 3.x closes the prog
 msgstr "Windows をシャットダウンしています。クリックするともう一度要求します（Windows 3.x では先に最前面のプログラムが閉じます）。"
 
 #: src/ui/dialogs.rs:797
-#: src/ui/mod.rs:1684
-#: src/ui/mod.rs:1691
-#: src/ui/mod.rs:1695
+#: src/ui/mod.rs:1685
+#: src/ui/mod.rs:1692
+#: src/ui/mod.rs:1696
 msgid "Windows programs"
 msgstr "Windows プログラム"
 
@@ -7392,7 +7410,7 @@ msgstr "Windows/386 独自の 386 モードです。使えるメモリが増え�
 msgid "Wine could not create the prefix in {folder} (run WINEPREFIX=\"{folder}\" {wineboot} -i to see why)"
 msgstr "Wine が {folder} にプレフィックスを作成できませんでした（原因は WINEPREFIX=\"{folder}\" {wineboot} -i を実行すると確認できます）"
 
-#: src/wingames.rs:1111
+#: src/wingames.rs:1112
 msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
 msgstr "Wine は DOS のプログラムを DOSBox で実行しますが、DOSBox がインストールされていません：プレイするには DOSBox-X、DOSBox Staging、または DOSBox をインストールしてください"
 
@@ -7413,7 +7431,7 @@ msgstr "コピーするものを調べています"
 msgid "Working out what to pack"
 msgstr "パッケージに含めるものを調べています"
 
-#: src/ui/ready.rs:545
+#: src/ui/ready.rs:542
 msgid "Working…"
 msgstr "処理中…"
 
@@ -7442,7 +7460,7 @@ msgstr "X（□）"
 msgid "Xbox"
 msgstr "Xbox"
 
-#: src/ui/consoles.rs:674
+#: src/ui/consoles.rs:667
 msgid "Xbox 360 and PlayStation 3 games too"
 msgstr "Xbox 360 と PlayStation 3 のゲームでも使う"
 
@@ -7474,7 +7492,7 @@ msgstr "パッケージファイル、Windows のインストーラーやプロ�
 msgid "You can change these later in Settings."
 msgstr "これらは後から設定で変更できます。"
 
-#: src/ui/ready.rs:374
+#: src/ui/ready.rs:371
 msgid "You can play and add games meanwhile. This is done once."
 msgstr "その間もゲームのプレイや追加ができます。この作業は一度だけです。"
 
@@ -7520,7 +7538,7 @@ msgstr "お使いのデスクトップではアイコンが表示されません
 msgid "Your first Android game"
 msgstr "はじめての Android ゲーム"
 
-#: src/ui/consoles.rs:187
+#: src/ui/consoles.rs:180
 msgid "Your first {console} game"
 msgstr "初めての {console} ゲーム"
 
@@ -7587,11 +7605,12 @@ msgstr "データスロット名に使えるのは英字、数字、ドット、
 msgid "a file entry's allocation descriptors run past it"
 msgstr "ファイルエントリの割り当て記述子が範囲外に及んでいます"
 
-#: src/standard.rs:337
+#: src/standard.rs:347
 msgid "a file is missing that this game needs: its log says which"
 msgstr "このゲームに必要なファイルが見つかりません。どのファイルかはログで確認できます"
 
-#: src/bundle.rs:728
+#: src/bundle.rs:859
+#: src/consoles.rs:1131
 #: src/net/receive.rs:445
 #: src/net/receive.rs:456
 msgid "a file that can't be put anywhere safe: {file}"
@@ -7679,8 +7698,8 @@ msgstr "ほかの {console} ゲームが実行中です。先に終了してく�
 msgid "bad path"
 msgstr "不正なパス"
 
-#: src/runtime.rs:367
-#: src/runtime.rs:368
+#: src/runtime.rs:377
+#: src/runtime.rs:378
 msgid "bad runner folder"
 msgstr "不正なランナーフォルダー"
 
@@ -7733,7 +7752,7 @@ msgstr "相手のコンピューターでキャンセルされました"
 msgid "cancelled: what was downloaded is kept, and carries on from there next time"
 msgstr "キャンセルしました。ダウンロード済みの分は残り、次回はそこから続きます"
 
-#: src/arcade.rs:229
+#: src/arcade.rs:232
 msgid "choose a code first"
 msgstr "先にコードを決めてください"
 
@@ -7773,11 +7792,11 @@ msgstr "パッケージを展開できませんでした：{e}"
 msgid "couldn't add a launcher: {e}"
 msgstr "ランチャーを追加できませんでした：{e}"
 
-#: src/bundle.rs:1074
+#: src/bundle.rs:1259
 msgid "couldn't back up the saves in {folder}"
 msgstr "{folder} のセーブデータをバックアップできませんでした"
 
-#: src/ui/mod.rs:845
+#: src/ui/mod.rs:846
 msgid "couldn't check {what}"
 msgstr "{what} を確認できませんでした"
 
@@ -7785,11 +7804,11 @@ msgstr "{what} を確認できませんでした"
 msgid "couldn't copy Pogue to {folder}: {e}"
 msgstr "Pogue を {folder} にコピーできませんでした：{e}"
 
-#: src/wingames.rs:587
+#: src/wingames.rs:588
 msgid "couldn't copy {file} into the prefix: {e}"
 msgstr "{file} をプレフィックスにコピーできませんでした：{e}"
 
-#: src/wingames.rs:539
+#: src/wingames.rs:540
 msgid "couldn't create the Wine prefix {prefix}"
 msgstr "Wine プレフィックス {prefix} を作成できませんでした"
 
@@ -7802,9 +7821,9 @@ msgstr "{file} を作成できませんでした：{e}"
 msgid "couldn't create {folder}: {e}"
 msgstr "{folder} を作成できませんでした：{e}"
 
-#: src/runtime.rs:738
-#: src/ui/mod.rs:2190
-#: src/ui/mod.rs:2223
+#: src/runtime.rs:748
+#: src/ui/mod.rs:2191
+#: src/ui/mod.rs:2224
 #: src/ui/windows.rs:1129
 msgid "couldn't delete {folder}: {e}"
 msgstr "{folder} を削除できませんでした：{e}"
@@ -7813,7 +7832,7 @@ msgstr "{folder} を削除できませんでした：{e}"
 msgid "couldn't download the framework package {n}: {detail}"
 msgstr "フレームワークパッケージ {n} をダウンロードできませんでした：{detail}"
 
-#: src/downloads.rs:158
+#: src/downloads.rs:170
 msgid "couldn't download {name}: {why}"
 msgstr "{name} をダウンロードできませんでした：{why}"
 
@@ -7826,8 +7845,7 @@ msgid "couldn't finish the package: {e}"
 msgstr "パッケージを完成できませんでした：{e}"
 
 #: src/android.rs:193
-#: src/consoles.rs:463
-#: src/consoles.rs:480
+#: src/consoles.rs:491
 msgid "couldn't get the list of downloads: {e}"
 msgstr "ダウンロードの一覧を取得できませんでした：{e}"
 
@@ -7849,7 +7867,7 @@ msgstr "CD ドライブ D: を作成できませんでした：{e}"
 msgid "couldn't make {folder}: {e}"
 msgstr "{folder} を作成できませんでした：{e}"
 
-#: src/runtime.rs:589
+#: src/runtime.rs:599
 msgid "couldn't move the old runner aside: {e}"
 msgstr "古いランナーを退避できませんでした：{e}"
 
@@ -7865,7 +7883,7 @@ msgstr "{file} を移動できませんでした：{e}"
 msgid "couldn't move {from} to {to}: {e}"
 msgstr "{from} を {to} に移動できませんでした：{e}"
 
-#: src/ui/mod.rs:1523
+#: src/ui/mod.rs:1524
 msgid "couldn't move {versions}"
 msgstr "{versions} を移動できませんでした"
 
@@ -7890,12 +7908,12 @@ msgstr "{file} を開けませんでした：{e}"
 msgid "couldn't pack {file}: {e}"
 msgstr "{file} をパッケージに含められませんでした：{e}"
 
-#: src/runtime.rs:593
+#: src/runtime.rs:603
 msgid "couldn't put the new runner in place: {e}"
 msgstr "新しいランナーを配置できませんでした：{e}"
 
-#: src/github.rs:51
-#: src/github.rs:64
+#: src/github.rs:52
+#: src/github.rs:66
 msgid "couldn't reach GitHub ({repo}): {e}"
 msgstr "GitHub（{repo}）に接続できませんでした：{e}"
 
@@ -7929,7 +7947,7 @@ msgstr "{file} の名前を変更できませんでした：{e}"
 msgid "couldn't rename {folder}: {e}"
 msgstr "{folder} の名前を変更できませんでした：{e}"
 
-#: src/dlc.rs:193
+#: src/dlc.rs:201
 msgid "couldn't run Wine: {e}"
 msgstr "Wine を実行できませんでした：{e}"
 
@@ -7962,14 +7980,14 @@ msgstr "スキンを保存できませんでした: {e}"
 msgid "couldn't save {file}: {e}"
 msgstr "{file} を保存できませんでした：{e}"
 
-#: src/wingames.rs:616
+#: src/wingames.rs:617
 msgid "couldn't set the Direct3D DLL overrides in the prefix"
 msgstr "プレフィックスに Direct3D の DLL オーバーライドを設定できませんでした"
 
 #: src/play.rs:742
-#: src/wingames.rs:549
-#: src/wingames.rs:1404
-#: src/wingames.rs:1532
+#: src/wingames.rs:550
+#: src/wingames.rs:1405
+#: src/wingames.rs:1533
 msgid "couldn't start Wine: {e}"
 msgstr "Wine を起動できませんでした：{e}"
 
@@ -7977,10 +7995,10 @@ msgstr "Wine を起動できませんでした：{e}"
 #: src/android.rs:438
 #: src/android.rs:552
 #: src/android.rs:884
-#: src/consoles.rs:552
-#: src/consoles.rs:587
+#: src/consoles.rs:563
 #: src/consoles.rs:598
-#: src/consoles.rs:1461
+#: src/consoles.rs:609
+#: src/consoles.rs:1540
 #: src/instances.rs:702
 #: src/jobs.rs:158
 msgid "couldn't start {command}: {error}"
@@ -7996,7 +8014,7 @@ msgstr "{title} を起動できませんでした：{e}"
 
 #: src/android.rs:358
 #: src/android.rs:378
-#: src/consoles.rs:554
+#: src/consoles.rs:565
 msgid "couldn't unpack {file}: {e}"
 msgstr "{file} を展開できませんでした：{e}"
 
@@ -8015,13 +8033,13 @@ msgstr "{file} を書き込めませんでした：{e}"
 msgid "counting…"
 msgstr "計算中…"
 
-#: src/downloads.rs:192
-#: src/github.rs:92
+#: src/downloads.rs:204
+#: src/github.rs:98
 msgid "download failed: {url}: {e}"
 msgstr "ダウンロードに失敗しました：{url}：{e}"
 
-#: src/downloads.rs:204
-#: src/github.rs:104
+#: src/downloads.rs:216
+#: src/github.rs:110
 msgid "download interrupted: {e}"
 msgstr "ダウンロードが中断されました：{e}"
 
@@ -8037,7 +8055,7 @@ msgstr "例：オープニングの後に画面が真っ黒になり、「続け
 msgid "files kept arriving wrong"
 msgstr "ファイルが何度も正しく届きませんでした"
 
-#: src/setup.rs:187
+#: src/setup.rs:188
 msgid "framework packages"
 msgstr "フレームワークパッケージ"
 
@@ -8065,7 +8083,7 @@ msgstr "ゲームの描画に Vulkan を使います（DXVK と vkd3d-proton 経
 msgid "in your Steam library"
 msgstr "Steam ライブラリにあります"
 
-#: src/xbox360.rs:40
+#: src/xbox360.rs:45
 msgid "it asks for disc {n}, which isn't in the library: add it to this game by dropping it on Pogue"
 msgstr "ライブラリにないディスク{n}が要求されています。Pogue にドロップして、このゲームに追加してください"
 
@@ -8073,7 +8091,7 @@ msgstr "ライブラリにないディスク{n}が要求されています。Pog
 msgid "it couldn't be installed: it may be damaged, or the disk full"
 msgstr "インストールできませんでした。破損しているか、ディスクの空き容量がない可能性があります"
 
-#: src/standard.rs:344
+#: src/standard.rs:354
 msgid "it couldn't be unpacked: is the disk full?"
 msgstr "展開できませんでした。ディスクの空き容量はありますか？"
 
@@ -8091,7 +8109,7 @@ msgid "it crashed because what Android games run on is incomplete: Pogue's next 
 msgstr "Android ゲームの実行環境が不完全なため、クラッシュしました。Pogue の次回の更新で修復されます。設定の「更新を確認」ですぐに修復することもできます"
 
 #: src/android.rs:539
-#: src/consoles.rs:577
+#: src/consoles.rs:588
 msgid "it gave no reason"
 msgstr "理由は示されませんでした"
 
@@ -8107,15 +8125,15 @@ msgstr "先にインストールする必要があります。.pkg ファイル�
 msgid "it holds neither a UDF nor an ISO 9660 file system"
 msgstr "UDF と ISO 9660 のどちらのファイルシステムもありません"
 
-#: src/standard.rs:339
+#: src/standard.rs:349
 msgid "it is a 32-bit game, and this Linux doesn't have what those need: install its 32-bit libraries"
 msgstr "32ビットのゲームですが、この Linux には実行に必要なものがありません。32ビット版のライブラリをインストールしてください"
 
-#: src/standard.rs:341
+#: src/standard.rs:351
 msgid "it is a Windows program: drop it on Pogue to add it as one"
 msgstr "Windows のプログラムです。Pogue にドロップして、Windows のプログラムとして追加してください"
 
-#: src/consoles.rs:1409
+#: src/consoles.rs:1488
 msgid "it isn't in the library any more"
 msgstr "ライブラリからなくなっています"
 
@@ -8123,7 +8141,7 @@ msgstr "ライブラリからなくなっています"
 msgid "it isn't made for this kind of processor"
 msgstr "この種類のプロセッサ向けに作られていません"
 
-#: src/standard.rs:340
+#: src/standard.rs:350
 msgid "it needs a library that isn't on this computer: its log says which"
 msgstr "必要なライブラリがこのコンピューターにありません。どのライブラリかはログをご覧ください"
 
@@ -8139,23 +8157,23 @@ msgstr "まだ許可されていません：{error}"
 msgid "it was bought in the console's shop, and its licence file isn't beside it"
 msgstr "本体のストアで購入されたもので、ライセンスファイルが同じ場所にありません"
 
-#: src/standard.rs:338
+#: src/standard.rs:348
 msgid "it was made for another kind of processor than this computer's"
 msgstr "このコンピューターとは異なる種類のプロセッサ向けに作られています"
 
-#: src/standard.rs:333
+#: src/standard.rs:343
 msgid "it was made for the Nintendo DSi alone, whose games can't be played"
 msgstr "Nintendo DSi 専用のゲームのため、プレイできません"
 
-#: src/ui/mod.rs:1917
+#: src/ui/mod.rs:1918
 msgid "its AppxBundleManifest.xml has no package identity"
 msgstr "AppxBundleManifest.xml にパッケージ ID がありません"
 
-#: src/ui/mod.rs:1921
+#: src/ui/mod.rs:1922
 msgid "its AppxManifest.xml has no package identity"
 msgstr "AppxManifest.xml にパッケージ ID がありません"
 
-#: src/ui/mod.rs:1915
+#: src/ui/mod.rs:1916
 msgid "its MicrosoftGame.config names no game"
 msgstr "MicrosoftGame.config にゲームが指定されていません"
 
@@ -8180,7 +8198,7 @@ msgstr "ディスクイメージ {file} がなくなっています"
 msgid "its disc {file} can't be taken along: the copy has no CD drive"
 msgstr "ディスク {file} は持ち出せません。コピーには CD ドライブがありません"
 
-#: src/standard.rs:343
+#: src/standard.rs:353
 msgid "its file can't be marked as a program where it is: move the game to another disk or folder"
 msgstr "今の場所ではファイルを実行可能にできません。ゲームを別のディスクかフォルダーに移動してください"
 
@@ -8189,24 +8207,24 @@ msgid "its file set descriptor isn't where the volume says"
 msgstr "ファイルセット記述子がボリュームの示す位置にありません"
 
 #: src/playstation.rs:14
-#: src/ps3.rs:184
-#: src/standard.rs:348
+#: src/ps3.rs:218
+#: src/standard.rs:358
 #: src/xbox.rs:45
 msgid "its files are damaged or incomplete"
 msgstr "ファイルが破損しているか、不足しています"
 
 #: src/playstation.rs:12
-#: src/standard.rs:347
+#: src/standard.rs:357
 #: src/xbox.rs:42
-#: src/xbox360.rs:45
+#: src/xbox360.rs:50
 msgid "its files aren't where they were"
 msgstr "ファイルが元の場所にありません"
 
-#: src/consoles.rs:1418
+#: src/consoles.rs:1497
 msgid "its files aren't where they were: {path}"
 msgstr "ファイルが元の場所にありません：{path}"
 
-#: src/standard.rs:345
+#: src/standard.rs:355
 msgid "its files can't be read"
 msgstr "ファイルを読み取れません"
 
@@ -8214,7 +8232,7 @@ msgstr "ファイルを読み取れません"
 msgid "its files can't be read: check their permissions"
 msgstr "ファイルを読み取れません。アクセス権を確認してください"
 
-#: src/consoles.rs:1435
+#: src/consoles.rs:1514
 msgid "its files couldn't be made ready: {error}"
 msgstr "ファイルを準備できませんでした：{error}"
 
@@ -8230,15 +8248,15 @@ msgstr "メタデータファイルがインラインで格納されています
 msgid "its partition maps run past their descriptor"
 msgstr "パーティションマップが記述子の範囲外に及んでいます"
 
-#: src/standard.rs:342
+#: src/standard.rs:352
 msgid "its program isn't allowed to run yet: start it from Pogue's library, which asks you"
 msgstr "プログラムの実行がまだ許可されていません。Pogue のライブラリから起動すると、確認が表示されます"
 
-#: src/standard.rs:354
+#: src/standard.rs:364
 msgid "its save couldn't be written: is the disk full?"
 msgstr "セーブデータを書き込めませんでした。ディスクの空き容量はありますか？"
 
-#: src/standard.rs:353
+#: src/standard.rs:363
 msgid "its save is there but can't be read, so it isn't started"
 msgstr "セーブデータはありますが読み取れないため、ゲームを起動しません"
 
@@ -8258,11 +8276,11 @@ msgstr "仮想割り当てテーブルが見つかりません"
 msgid "its volume descriptors have no logical volume or partition"
 msgstr "ボリューム記述子に論理ボリュームもパーティションもありません"
 
-#: src/knownapps.rs:216
+#: src/knownapps.rs:217
 msgid "knownapps.json doesn't read: {e}"
 msgstr "knownapps.json を読み取れません：{e}"
 
-#: src/knownapps.rs:218
+#: src/knownapps.rs:219
 msgid "knownapps.json is format {format}, newer than this Pogue reads"
 msgstr "knownapps.json の形式 {format} は、この Pogue が読める形式より新しいものです"
 
@@ -8315,14 +8333,14 @@ msgstr "{folder} に Wine がありません"
 msgid "no game was found on this disc"
 msgstr "このディスクにゲームが見つかりませんでした"
 
-#: src/bundle.rs:1323
-#: src/wingames.rs:1129
-#: src/wingames.rs:1155
-#: src/wingames.rs:1202
+#: src/bundle.rs:1522
+#: src/wingames.rs:1130
+#: src/wingames.rs:1156
+#: src/wingames.rs:1203
 msgid "no menu launcher: {e}"
 msgstr "メニューのランチャーなし：{e}"
 
-#: src/dlc.rs:200
+#: src/dlc.rs:208
 #: src/uwp.rs:160
 msgid "no message"
 msgstr "メッセージなし"
@@ -8331,12 +8349,12 @@ msgstr "メッセージなし"
 msgid "no one answered"
 msgstr "応答がありませんでした"
 
-#: src/consoles.rs:863
-#: src/consoles.rs:956
+#: src/consoles.rs:884
+#: src/consoles.rs:979
 #: src/playstation.rs:13
-#: src/standard.rs:332
+#: src/standard.rs:342
 #: src/xbox.rs:44
-#: src/xbox360.rs:46
+#: src/xbox360.rs:51
 msgid "no {console} game was found in it"
 msgstr "{console} ゲームが見つかりませんでした"
 
@@ -8374,7 +8392,7 @@ msgstr "起動するものがありません"
 msgid "nothing to run"
 msgstr "実行するものがありません"
 
-#: src/bundle.rs:1331
+#: src/bundle.rs:1530
 msgid "nothing was added"
 msgstr "何も追加されませんでした"
 
@@ -8430,7 +8448,7 @@ msgstr "共有"
 msgid "tar and coreutils"
 msgstr "tar と coreutils"
 
-#: src/dlc.rs:205
+#: src/dlc.rs:213
 msgid "the Store's add-on list couldn't be read: {e}"
 msgstr "ストアのアドオン一覧を読み取れませんでした：{e}"
 
@@ -8467,7 +8485,7 @@ msgstr "コントローラーを読み取れません"
 msgid "the download doesn't match its checksum"
 msgstr "ダウンロードしたファイルがチェックサムと一致しません"
 
-#: src/runtime.rs:528
+#: src/runtime.rs:538
 msgid "the download of {file} is damaged (its SHA-256 doesn't match the release's): try again"
 msgstr "{file} のダウンロードが破損しています（SHA-256 がリリースのものと一致しません）：もう一度お試しください"
 
@@ -8488,27 +8506,27 @@ msgstr "セーブデータのフォルダーに書き込めません"
 msgid "the folder it was set up from isn't known"
 msgstr "セットアップ元のフォルダーが不明です"
 
-#: src/ui/mod.rs:1759
+#: src/ui/mod.rs:1760
 msgid "the folder you chose"
 msgstr "選んだフォルダー"
 
-#: src/standard.rs:355
+#: src/standard.rs:365
 msgid "the game can't go on: its log says why"
 msgstr "ゲームを続行できません。理由はログで確認できます"
 
 #: src/playstation.rs:23
-#: src/standard.rs:349
+#: src/standard.rs:359
 msgid "the game couldn't be started, or stopped by itself: its log says more"
 msgstr "ゲームを起動できなかったか、ゲームが勝手に終了しました。詳しくはログをご覧ください"
 
-#: src/xbox360.rs:44
+#: src/xbox360.rs:49
 msgid "the game couldn't be started: its files may be damaged or incomplete"
 msgstr "ゲームを起動できませんでした。ファイルが破損しているか、不足している可能性があります"
 
-#: src/consoles.rs:582
+#: src/consoles.rs:593
 #: src/playstation.rs:24
 #: src/xbox.rs:52
-#: src/xbox360.rs:43
+#: src/xbox360.rs:48
 msgid "the game crashed"
 msgstr "ゲームがクラッシュしました"
 
@@ -8516,21 +8534,21 @@ msgstr "ゲームがクラッシュしました"
 msgid "the game stopped responding"
 msgstr "ゲームが応答しなくなりました"
 
-#: src/standard.rs:351
+#: src/standard.rs:361
 msgid "the game wanted more memory than it may have"
 msgstr "ゲームが、使用できる量を超えるメモリを要求しました"
 
-#: src/dlc.rs:183
+#: src/dlc.rs:191
 msgid "the game's program isn't in its package"
 msgstr "ゲームのプログラムがパッケージ内にありません"
 
 #: src/xbox.rs:49
-#: src/xbox360.rs:47
+#: src/xbox360.rs:52
 msgid "the graphics card can't run it: {console} games need Vulkan"
 msgstr "グラフィックカードで実行できません。{console} ゲームには Vulkan が必要です"
 
 #: src/playstation.rs:20
-#: src/standard.rs:350
+#: src/standard.rs:360
 msgid "the graphics card or its driver is too old for {console} games"
 msgstr "グラフィックカードまたはそのドライバーが古すぎて、{console} ゲームを実行できません"
 
@@ -8551,12 +8569,12 @@ msgid "the image {file} describes isn't beside it"
 msgstr "{file} が参照するイメージが同じ場所にありません"
 
 #: src/iso.rs:697
-#: src/wingames.rs:968
+#: src/wingames.rs:969
 msgid "the installer didn't run to the end (exit status {rc}); its notice's Output button shows what it said"
 msgstr "インストーラーが最後まで実行されませんでした（終了ステータス {rc}）。通知の「出力」ボタンで内容を確認できます"
 
 #: src/iso.rs:699
-#: src/wingames.rs:971
+#: src/wingames.rs:972
 msgid "the installer exited with status {rc}"
 msgstr "インストーラーがステータス {rc} で終了しました"
 
@@ -8577,7 +8595,7 @@ msgstr "ロビーは閉じられています"
 msgid "the memory card couldn't be saved: is the disk full?"
 msgstr "メモリーカードを保存できませんでした。ディスクの空き容量はありますか？"
 
-#: src/wingames.rs:861
+#: src/wingames.rs:862
 msgid "the new folder {folder}"
 msgstr "新しいフォルダー {folder}"
 
@@ -8615,7 +8633,7 @@ msgstr "リリースにバイナリがありません"
 msgid "the release has no checksum"
 msgstr "リリースにチェックサムがありません"
 
-#: src/runtime.rs:516
+#: src/runtime.rs:526
 msgid "the runner's checksum file is unreadable"
 msgstr "ランナーのチェックサムファイルを読み取れません"
 
@@ -8628,7 +8646,7 @@ msgid "the saves as they were last seen"
 msgstr "最後に確認したときのセーブデータ"
 
 #: src/iso.rs:539
-#: src/wingames.rs:852
+#: src/wingames.rs:853
 msgid "the shortcut \"{name}\""
 msgstr "ショートカット「{name}」"
 
@@ -8676,7 +8694,7 @@ msgstr "このディスクにはパッケージもインストーラーもあり
 msgid "there isn't enough room in {folder}: Android games need {size} free to set up"
 msgstr "{folder} の空き容量が足りません。Android ゲームの設定には {size} の空きが必要です"
 
-#: src/consoles.rs:476
+#: src/consoles.rs:487
 msgid "there isn't enough room in {folder}: {console} games need {size} free to set up"
 msgstr "{folder} の空き容量が足りません。{console} ゲームの設定には {size} の空きが必要です"
 
@@ -8693,7 +8711,7 @@ msgstr "{folder} に AppxManifest.xml がありません"
 msgid "there's only {free} free here, and {size} to receive"
 msgstr "空きが {free} しかなく、受信するのは {size} です"
 
-#: src/bundle.rs:545
+#: src/bundle.rs:624
 msgid "there's only {free} free where the bundle goes ({size} of games to pack)"
 msgstr "バンドルの保存先の空き容量が {free} しかありません（まとめるゲームは {size}）"
 
@@ -8702,21 +8720,25 @@ msgstr "バンドルの保存先の空き容量が {free} しかありません�
 msgid "this BIOS is damaged or incomplete"
 msgstr "この BIOS は破損しているか、不完全です"
 
-#: src/ui/mod.rs:834
+#: src/ui/mod.rs:835
 msgid "this Pogue can't update itself (a build of your own, or a folder it can't write to)"
 msgstr "この Pogue は自動更新できません（独自のビルド、または書き込めないフォルダーにあります）"
+
+#: src/arcade/files.rs:40
+msgid "this comes from the owner's desk here"
+msgstr "ここでは管理者のコンピューターから届きます"
 
 #: src/android.rs:857
 msgid "this computer has to be set up for Android games first: open Pogue and start it from there"
 msgstr "先にこのコンピューターを Android ゲーム用に設定する必要があります。Pogue を開き、そこからゲームを起動してください"
 
-#: src/arcade.rs:484
-#: src/arcade.rs:485
+#: src/arcade.rs:487
+#: src/arcade.rs:488
 #: src/play.rs:510
 msgid "this computer is locked"
 msgstr "このコンピューターはロックされています"
 
-#: src/standard.rs:346
+#: src/standard.rs:356
 msgid "this computer's Linux is too old to keep such games away from your files, so it isn't started"
 msgstr "このコンピューターの Linux は古く、この種のゲームを自分のファイルから切り離せないため、ゲームを起動しません"
 
@@ -8760,12 +8782,12 @@ msgstr "このファイルを読み取れませんでした"
 msgid "this file is only a part of the game: use its .xapk, .apks or .apkm"
 msgstr "このファイルはゲームの一部だけです。.xapk、.apks、.apkm のいずれかを使ってください"
 
-#: src/standard.rs:334
-#: src/standard.rs:403
+#: src/standard.rs:344
+#: src/standard.rs:413
 msgid "this game can't be played yet"
 msgstr "このゲームはまだプレイできません"
 
-#: src/arcade.rs:473
+#: src/arcade.rs:476
 msgid "this game isn't there in arcade mode"
 msgstr "このゲームはアーケードモードでは利用できません"
 
@@ -8773,11 +8795,11 @@ msgstr "このゲームはアーケードモードでは利用できません"
 msgid "this game needs newer software of the {console}'s"
 msgstr "このゲームには、より新しい {console} のシステムソフトウェアが必要です"
 
-#: src/standard.rs:335
+#: src/standard.rs:345
 msgid "this game needs the console's own BIOS"
 msgstr "このゲームには本体の BIOS が必要です"
 
-#: src/standard.rs:336
+#: src/standard.rs:346
 msgid "this game needs the program of a chip that was in its cartridge"
 msgstr "このゲームには、カートリッジに内蔵されていたチップのプログラムが必要です"
 
@@ -8797,7 +8819,7 @@ msgstr "この種類のディスクイメージは {console} ゲームには使�
 msgid "this package is damaged, or isn't for the {console}"
 msgstr "このパッケージは破損しているか、{console} 用ではありません"
 
-#: src/dlc.rs:179
+#: src/dlc.rs:187
 msgid "this runner can't list add-ons yet: update it to the newest wine-pogue"
 msgstr "このランナーはまだアドオンを一覧表示できません：最新の wine-pogue に更新してください"
 
@@ -8829,11 +8851,11 @@ msgstr "udisksctl がインストールされていません"
 msgid "udisksctl said: {text}"
 msgstr "udisksctl の出力：{text}"
 
-#: src/wingames.rs:935
+#: src/wingames.rs:936
 msgid "umu-run isn't installed"
 msgstr "umu-run がインストールされていません"
 
-#: src/wingames.rs:1492
+#: src/wingames.rs:1493
 msgid "umu-run isn't installed (it comes with Lutris, or as the umu-launcher package)"
 msgstr "umu-run がインストールされていません（Lutris に付属しているほか、umu-launcher パッケージでも入手できます）"
 
@@ -8841,8 +8863,8 @@ msgstr "umu-run がインストールされていません（Lutris に付属し
 msgid "under a minute"
 msgstr "1分未満"
 
-#: src/github.rs:53
-#: src/github.rs:66
+#: src/github.rs:54
+#: src/github.rs:68
 msgid "unexpected answer from GitHub: {e}"
 msgstr "GitHub から予期しない応答がありました：{e}"
 
@@ -8871,7 +8893,7 @@ msgstr "uwptool.py apps-json が予期しない内容を出力しました：{e}
 msgid "uwptool.py {what} failed: {message}"
 msgstr "uwptool.py {what} に失敗しました：{message}"
 
-#: src/ui/mod.rs:2247
+#: src/ui/mod.rs:2248
 msgid "version {slot} is removed"
 msgstr "バージョン {slot} を削除しました"
 
@@ -8879,11 +8901,11 @@ msgstr "バージョン {slot} を削除しました"
 msgid "virtual block {v} isn't in the allocation table"
 msgstr "仮想ブロック {v} が割り当てテーブルにありません"
 
-#: src/wingames.rs:1255
+#: src/wingames.rs:1256
 msgid "warning: its display driver couldn't be downloaded"
 msgstr "警告：ディスプレイドライバーをダウンロードできませんでした"
 
-#: src/wingames.rs:1186
+#: src/wingames.rs:1187
 msgid "warning: its display driver couldn't be downloaded: it starts with Windows' VGA driver"
 msgstr "警告：ディスプレイドライバーをダウンロードできませんでした。Windows の VGA ドライバーで起動します"
 
@@ -8899,15 +8921,15 @@ msgstr "警告：一部のフレームワークパッケージをダウンロー
 msgid "what is there now couldn't be copied first: {e}"
 msgstr "先に今のセーブデータをバックアップしようとしましたが、できませんでした：{e}"
 
-#: src/arcade.rs:496
+#: src/arcade.rs:499
 msgid "what you do in this game couldn't be kept apart from the computer's own files: {error}"
 msgstr "このゲームでの操作内容を、コンピューター自体のファイルと分けて保存できませんでした：{error}"
 
-#: src/consoles.rs:481
+#: src/consoles.rs:492
 msgid "what {console} games run on can't be downloaded at the moment: try again later"
 msgstr "{console} ゲームの実行環境を現在ダウンロードできません。後でもう一度お試しください"
 
-#: src/consoles.rs:1415
+#: src/consoles.rs:1494
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
 msgstr "{console} ゲームの実行環境がありません。Pogue を開いて、そこから起動してください"
 
@@ -8916,13 +8938,13 @@ msgid "wine-pogue gives games that use Steam their own offline Steam, so they ru
 msgstr "wine-pogue は Steam を使うゲームに専用のオフライン Steam を用意し、Steam クライアントなしで動作させます(Steam には一切接続しません)。ゲームを本物の Steam クライアント経由で実行するときは、これをオンにして無効にします。"
 
 #: src/ui/bundle.rs:105
-#: src/ui/mod.rs:2797
+#: src/ui/mod.rs:2798
 #: src/ui/windows.rs:258
 #: src/ui/windows.rs:440
 msgid "wine-pogue is still being set up: this works once it's ready."
 msgstr "wine-pogue はまだセットアップ中です：準備ができると使えるようになります。"
 
-#: src/ui/mod.rs:873
+#: src/ui/mod.rs:874
 msgid "wine-pogue is up to date with your build: games start on it from now on"
 msgstr "wine-pogue があなたのビルドで最新になりました：今後ゲームはこれで起動します"
 
@@ -8936,16 +8958,16 @@ msgstr "wine-pogue がインストールされていません"
 msgid "wine-pogue isn't installed yet"
 msgstr "wine-pogue はまだインストールされていません"
 
-#: src/ui/mod.rs:960
+#: src/ui/mod.rs:961
 msgid "wine-pogue isn't installed yet, and {e}."
 msgstr "wine-pogue はまだインストールされていません。また、{e}。"
 
 #: src/ui/library.rs:127
-#: src/ui/mod.rs:2799
+#: src/ui/mod.rs:2800
 msgid "wine-pogue isn't installed yet."
 msgstr "wine-pogue はまだインストールされていません。"
 
-#: src/wingames.rs:653
+#: src/wingames.rs:654
 msgid "wine-pogue isn't installed yet: it is, once Pogue has set it up"
 msgstr "wine-pogue はまだインストールされていません：Pogue がセットアップすればインストールされます"
 
@@ -8953,12 +8975,12 @@ msgstr "wine-pogue はまだインストールされていません：Pogue が�
 msgid "wine-pogue isn't installed yet: open Pogue once to set it up"
 msgstr "wine-pogue はまだインストールされていません：一度 Pogue を開いてセットアップしてください"
 
-#: src/wingames.rs:528
+#: src/wingames.rs:529
 msgid "wine-pogue isn't installed yet: open Pogue once to set it up."
 msgstr "wine-pogue はまだインストールされていません：一度 Pogue を開いてセットアップしてください。"
 
-#: src/wingames.rs:1347
-#: src/wingames.rs:1477
+#: src/wingames.rs:1348
+#: src/wingames.rs:1478
 msgid "wine-pogue isn't installed: open Pogue once to set it up"
 msgstr "wine-pogue がインストールされていません：一度 Pogue を開いてセットアップしてください"
 
@@ -8986,30 +9008,30 @@ msgstr "wine-pogue の補助ツールがパッケージの読み取りに使い�
 msgid "wine-pogue: {version} ({folder})"
 msgstr "wine-pogue：{version}（{folder}）"
 
-#: src/runtime.rs:515
+#: src/runtime.rs:525
 msgid "wine-{tag} has no checksum for {file}"
 msgstr "wine-{tag} には {file} のチェックサムがありません"
 
-#: src/runtime.rs:513
-#: src/runtime.rs:514
-#: src/ui/mod.rs:945
+#: src/runtime.rs:523
+#: src/runtime.rs:524
+#: src/ui/mod.rs:946
 msgid "wine-{tag} has nothing Pogue can download"
 msgstr "wine-{tag} には Pogue がダウンロードできるものがありません"
 
-#: src/runtime.rs:726
-#: src/ui/mod.rs:1041
+#: src/runtime.rs:736
+#: src/ui/mod.rs:1042
 msgid "wine-{tag} is installed: games start on it from now on"
 msgstr "wine-{tag} をインストールしました：今後ゲームはこれで起動します"
 
-#: src/ui/mod.rs:839
+#: src/ui/mod.rs:840
 msgid "wine-{version} is available"
 msgstr "wine-{version} が利用可能です"
 
-#: src/ui/mod.rs:953
+#: src/ui/mod.rs:954
 msgid "wine-{version} is available."
 msgstr "wine-{version} が利用可能です。"
 
-#: src/ui/mod.rs:838
+#: src/ui/mod.rs:839
 msgid "wine-{version} is being installed"
 msgstr "wine-{version} をインストールしています"
 
@@ -9021,7 +9043,7 @@ msgstr "昨日"
 msgid "your choice"
 msgstr "手動で選択"
 
-#: src/ui/mod.rs:840
+#: src/ui/mod.rs:841
 msgid "your own wine-pogue folder is in use"
 msgstr "独自の wine-pogue フォルダーを使用中です"
 
@@ -9033,12 +9055,11 @@ msgstr "{archive} に {file} がありません：{error}"
 msgid "{capability}: a restricted capability, which Windows only grants apps the Store allows"
 msgstr "{capability}：制限付きの機能で、Windows ではストアが許可したアプリにのみ与えられます"
 
-#: src/consoles.rs:466
-#: src/consoles.rs:488
+#: src/consoles.rs:499
 msgid "{console} games are ready to be added"
 msgstr "{console} ゲームを追加できるようになりました"
 
-#: src/consoles.rs:350
+#: src/consoles.rs:364
 msgid "{console} games can't be played on this computer yet: what they run on isn't made for {arch} processors."
 msgstr "{console} ゲームはまだこのコンピューターでは遊べません。動作に必要なものに {arch} プロセッサ版がありません。"
 
@@ -9062,7 +9083,7 @@ msgstr "AppxManifest.xml にある {exe} が {folder} に見つかりません"
 msgid "{extension} files"
 msgstr "{extension} ファイル"
 
-#: src/ui/mod.rs:2786
+#: src/ui/mod.rs:2787
 msgid "{e}. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
 msgstr "{e}。Pogue がダウンロードする wine-pogue に戻すには、「設定」の「更新」を開いてください。"
 
@@ -9086,12 +9107,12 @@ msgstr "{file} が送信中に変更されました"
 msgid "{file} couldn't be read from {image}"
 msgstr "{image} から {file} を読み取れませんでした"
 
-#: src/wingames.rs:1099
-#: src/wingames.rs:1141
+#: src/wingames.rs:1100
+#: src/wingames.rs:1142
 msgid "{file} doesn't exist"
 msgstr "{file} が存在しません"
 
-#: src/runtime.rs:565
+#: src/runtime.rs:575
 msgid "{file} doesn't hold one folder"
 msgstr "{file} には1つのフォルダーが入っていません"
 
@@ -9116,15 +9137,15 @@ msgstr "{file} に SYSTEM.INI がありません"
 msgid "{file} has no games in it."
 msgstr "{file} にはゲームが入っていません。"
 
-#: src/wingames.rs:688
+#: src/wingames.rs:689
 msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings), or choose Proton (umu-run)."
 msgstr "{file} は32ビットのプログラムですが、この wine-pogue（{version}）は32ビットのプログラムを実行できません（wine-uwp 11.22-uwp7 以降は実行できます）。wine-pogue を更新する（設定）か、Proton（umu-run）を選んでください。"
 
-#: src/wingames.rs:680
+#: src/wingames.rs:681
 msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
 msgstr "{file} は DOS のプログラムで、Wine は32ビット側で実行しますが、この wine-pogue（{version}）にはそれがありません（64ビット専用のランナー？）。wine-pogue-runner が必要です。設定で更新を確認してください。"
 
-#: src/wingames.rs:683
+#: src/wingames.rs:684
 msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
 msgstr "{file} は Windows 3.x のプログラムで、Wine は32ビット側で実行しますが、この wine-pogue（{version}）にはそれがありません（64ビット専用のランナー？）。wine-pogue-runner が必要です。設定で更新を確認してください。"
 
@@ -9148,11 +9169,11 @@ msgstr "{file} は Pogue が読み取れる CD、DVD、Blu-ray のイメージ�
 msgid "{file} isn't a Minecraft skin: it has to be a PNG of 64×64, 64×32 or 128×128 pixels."
 msgstr "{file} は Minecraft のスキンではありません。64×64、64×32、または 128×128 ピクセルの PNG が必要です。"
 
-#: src/bundle.rs:786
+#: src/bundle.rs:971
 msgid "{file} isn't a Pogue bundle"
 msgstr "{file} は Pogue バンドルではありません"
 
-#: src/bundle.rs:788
+#: src/bundle.rs:973
 msgid "{file} isn't a Pogue bundle (it has no {manifest})"
 msgstr "{file} は Pogue バンドルではありません（{manifest} がありません）"
 
@@ -9176,7 +9197,7 @@ msgstr "{file} は Pogue が読み取れる画像ではありません：{e}"
 msgid "{file} isn't a readable package file"
 msgstr "{file} は読み取れるパッケージファイルではありません"
 
-#: src/runtime.rs:567
+#: src/runtime.rs:577
 msgid "{file} isn't a wine-pogue runner (no bin/wine or share/wine/uwp/uwptool.py)"
 msgstr "{file} は wine-pogue のランナーではありません（bin/wine や share/wine/uwp/uwptool.py がありません）"
 
@@ -9185,13 +9206,13 @@ msgid "{file} isn't an MS-DOS boot disk: it has no IO.SYS, MSDOS.SYS and COMMAND
 msgstr "{file} は MS-DOS の起動ディスクではありません。IO.SYS、MSDOS.SYS、COMMAND.COM がありません"
 
 #: src/export/games.rs:162
-#: src/wingames.rs:1360
+#: src/wingames.rs:1361
 msgid "{file} isn't there any more: was it moved?"
 msgstr "{file} がなくなっています。移動しましたか？"
 
 #: src/export/games.rs:130
 #: src/export/games.rs:176
-#: src/wingames.rs:1470
+#: src/wingames.rs:1471
 msgid "{file} isn't there any more: was the game moved or uninstalled?"
 msgstr "{file} がなくなっています。ゲームを移動またはアンインストールしましたか？"
 
@@ -9203,11 +9224,11 @@ msgstr "{file} が指定するデータトラックがここにありません"
 msgid "{file} names no package"
 msgstr "{file} にパッケージが指定されていません"
 
-#: src/bundle.rs:793
+#: src/bundle.rs:978
 msgid "{file} was made by a newer Pogue ({version}): update Pogue to open it"
 msgstr "{file} は新しい Pogue（{version}）で作成されています：開くには Pogue を更新してください"
 
-#: src/bundle.rs:791
+#: src/bundle.rs:976
 msgid "{file}'s {manifest} can't be read: {e}"
 msgstr "{file} の {manifest} を読み取れません：{e}"
 
@@ -9216,11 +9237,11 @@ msgstr "{file} の {manifest} を読み取れません：{e}"
 msgid "{folder} already exists: choose another folder, or move it away first"
 msgstr "{folder} は既に存在します：別のフォルダーを選ぶか、先に移動してください"
 
-#: src/runtime.rs:433
+#: src/runtime.rs:443
 msgid "{folder} has no build yet (build/wine-root): run scripts/build-wine.sh and scripts/build-dxvk.sh"
 msgstr "{folder} にはまだビルドがありません（build/wine-root）：scripts/build-wine.sh と scripts/build-dxvk.sh を実行してください"
 
-#: src/ui/mod.rs:1871
+#: src/ui/mod.rs:1872
 msgid "{folder} holds the files of {version}, which boots from its whole hard disk as an image (a .img file, as DOSBox-X's IMGMAKE makes), not from a folder: add the disk image instead."
 msgstr "{folder} には {version} のファイルがありますが、これはフォルダーからではなく、ハードディスク全体のイメージ（DOSBox-X の IMGMAKE で作るような .img ファイル）から起動します。代わりにディスクイメージを追加してください。"
 
@@ -9232,7 +9253,7 @@ msgstr "{folder} は {to} へのリンクではなくフォルダーです：ど
 msgid "{folder} is a link, not wine-pogue's folder of links: not touching it"
 msgstr "{folder} は wine-pogue のリンク用フォルダーではなくリンクです：手を加えません"
 
-#: src/runtime.rs:426
+#: src/runtime.rs:436
 msgid "{folder} is a wine-pogue for another kind of processor: this computer needs the one for {arch}"
 msgstr "{folder} は別の種類のプロセッサ用の wine-pogue です：このコンピューターには {arch} 用が必要です"
 
@@ -9244,7 +9265,7 @@ msgstr "{folder} では、すでにゲームを探しています（登録済み
 msgid "{folder} is looked through already."
 msgstr "{folder} では、すでにゲームを探しています。"
 
-#: src/runtime.rs:437
+#: src/runtime.rs:447
 msgid "{folder} is neither a wine-pogue runner (bin/wine, share/wine/uwp) nor a wine-pogue checkout (scripts/make-runner.sh)"
 msgstr "{folder} は wine-pogue のランナー（bin/wine、share/wine/uwp）でも wine-pogue のチェックアウト（scripts/make-runner.sh）でもありません"
 
@@ -9272,7 +9293,7 @@ msgstr "{game} はセットアップされていません"
 msgid "{h} h {m} min"
 msgstr "{h}時間{m}分"
 
-#: src/wingames.rs:1242
+#: src/wingames.rs:1243
 msgid "{id} isn't in the library"
 msgstr "{id} はライブラリにありません"
 
@@ -9409,11 +9430,11 @@ msgstr "{name} さんから {title} への招待です"
 msgid "{name} is a folder"
 msgstr "{name} はフォルダーです"
 
-#: src/ui/mod.rs:1977
+#: src/ui/mod.rs:1978
 msgid "{name} is a framework package (a runtime apps depend on), not an app: importing it, so the apps that need it find it."
 msgstr "{name} はアプリではなくフレームワークパッケージ（アプリが依存するランタイム）です：必要とするアプリが見つけられるようにインポートしています。"
 
-#: src/ui/mod.rs:2007
+#: src/ui/mod.rs:2008
 msgid "{name} is at version {slot}"
 msgstr "{name} はバージョン {slot} になりました"
 
@@ -9437,7 +9458,11 @@ msgstr "{name} をセットアップしました"
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr "{name} は DOS のファイル名（8.3 形式）ではありません"
 
-#: src/ui/mod.rs:1900
+#: src/downloads.rs:132
+msgid "{name} isn't at the owner's desk"
+msgstr "{name} は管理者のコンピューターにありません"
+
+#: src/ui/mod.rs:1901
 msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a Linux game, a console game, a classic adventure, a Flash game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
 msgstr "{name} は Pogue でインストールできるものではありません。パッケージファイル（.appx、.msix、.appxbundle、.msixbundle、Windows Phone の .xap）、Windows のインストーラーやプログラム（.exe、.msi）、Windows 3.x や DOS のゲーム（.exe、.com）、Android ゲーム（.apk、.xapk、.apks、.apkm）、Linux ゲーム、家庭用ゲーム機のゲーム、クラシックアドベンチャー、Flash ゲーム、ゲームのフォルダー、.pogue バンドル、ディスクイメージ（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）をドロップしてください。"
 
@@ -9457,7 +9482,7 @@ msgstr "{name} がゲームを送ろうとしています。"
 msgid "{name} wants to send you saves for games you have."
 msgstr "{name} が、お持ちのゲームのセーブデータを送ろうとしています。"
 
-#: src/ui/mod.rs:1518
+#: src/ui/mod.rs:1519
 msgid "{name} {slot} stays as it was: {e}"
 msgstr "{name} {slot} は元のままです：{e}"
 
@@ -9486,16 +9511,16 @@ msgid "{name}'s lobby for {title}"
 msgstr "{name} さんのロビー：{title}"
 
 #: src/android.rs:754
-#: src/consoles.rs:850
-#: src/consoles.rs:858
-#: src/consoles.rs:863
-#: src/consoles.rs:874
+#: src/consoles.rs:871
+#: src/consoles.rs:879
+#: src/consoles.rs:884
+#: src/consoles.rs:897
 #: src/ui/consoles.rs:80
 #: src/ui/consoles.rs:81
 #: src/ui/folders.rs:86
 #: src/ui/folders.rs:295
-#: src/ui/mod.rs:1436
-#: src/ui/mod.rs:1910
+#: src/ui/mod.rs:1437
+#: src/ui/mod.rs:1911
 msgid "{name}: {message}"
 msgstr "{name}：{message}"
 
@@ -9528,7 +9553,7 @@ msgid "{n} day ago"
 msgid_plural "{n} days ago"
 msgstr[0] "{n} 日前"
 
-#: src/wingames.rs:1174
+#: src/wingames.rs:1175
 msgid "{n} file copied"
 msgid_plural "{n} files copied"
 msgstr[0] "{n} 個のファイルをコピーしました"
@@ -9543,7 +9568,7 @@ msgid "{n} file didn't arrive right"
 msgid_plural "{n} files didn't arrive right"
 msgstr[0] "{n} 個のファイルが正しく届きませんでした"
 
-#: src/ui/mod.rs:2263
+#: src/ui/mod.rs:2264
 msgid "{n} found"
 msgid_plural "{n} found"
 msgstr[0] "{n} 件見つかりました"
@@ -9559,12 +9584,12 @@ msgid "{n} game is in the library: {games}"
 msgid_plural "{n} games are in the library: {games}"
 msgstr[0] "{n} 本のゲームがライブラリにあります：{games}"
 
-#: src/bundle.rs:1333
+#: src/bundle.rs:1532
 msgid "{n} game is in the library: {titles}"
 msgid_plural "{n} games are in the library: {titles}"
 msgstr[0] "{n} 本のゲームがライブラリにあります：{titles}"
 
-#: src/consoles.rs:915
+#: src/consoles.rs:938
 msgid "{n} game is in your library"
 msgid_plural "{n} games are in your library"
 msgstr[0] "{n} 本のゲームがライブラリにあります"
@@ -9584,7 +9609,7 @@ msgid "{n} game you removed isn't added again."
 msgid_plural "{n} games you removed aren't added again."
 msgstr[0] "削除した {n} 本のゲームは、再び追加されることはありません。"
 
-#: src/bundle.rs:542
+#: src/bundle.rs:621
 msgid "{n} game, {size}"
 msgid_plural "{n} games, {size}"
 msgstr[0] "{n} 本のゲーム、{size}"
@@ -9608,7 +9633,7 @@ msgid "{n} minute is left and kept for you."
 msgid_plural "{n} minutes are left and kept for you."
 msgstr[0] "残り時間の {n} 分はそのまま残っています。"
 
-#: src/arcade.rs:652
+#: src/arcade.rs:655
 #: src/ui/arcade.rs:457
 msgid "{n} minute left"
 msgid_plural "{n} minutes left"
@@ -9633,11 +9658,11 @@ msgstr[0] "{n} 個中 {on} 個の無料アドオンがオン"
 msgid "{other} is using the CD drive: close it first"
 msgstr "{other} が CD ドライブを使用中です：先に終了してください"
 
-#: src/ui/mod.rs:1963
+#: src/ui/mod.rs:1964
 msgid "{path} doesn't exist."
 msgstr "{path} が存在しません。"
 
-#: src/bundle.rs:940
+#: src/bundle.rs:1125
 #: src/net/receive.rs:574
 msgid "{path}: a folder is in the way"
 msgstr "{path}：同名のフォルダーがあるため置けません"
@@ -9655,12 +9680,12 @@ msgstr "{program} は32ビットのプログラムですが、この wine-pogue�
 msgid "{program}, chosen in {title}'s Options to start instead of {exe}, isn't in its package any more"
 msgstr "{title} のオプションで {exe} の代わりに起動するよう選んだ {program} が、パッケージ内になくなっています"
 
-#: src/github.rs:55
+#: src/github.rs:56
 msgid "{repo} has no releases"
 msgstr "{repo} にはリリースがありません"
 
-#: src/runtime.rs:508
-#: src/runtime.rs:536
+#: src/runtime.rs:518
+#: src/runtime.rs:546
 msgid "{runner} {tag} is installed"
 msgstr "{runner} {tag} をインストールしました"
 
@@ -9695,7 +9720,7 @@ msgstr[0] "{title}（{n} 個入りのバンドル）"
 msgid "{title} belongs to {launcher}: it's uninstalled there, and leaves this library by itself once it is."
 msgstr "{title} は {launcher} のゲームです：そちらでアンインストールすると、このライブラリからも自動で消えます。"
 
-#: src/wingames.rs:1363
+#: src/wingames.rs:1364
 msgid "{title} boots from a hard disk image only"
 msgstr "{title} はハードディスクイメージからしか起動できません"
 
@@ -9712,7 +9737,7 @@ msgstr "{title} を読み取れません：{e}"
 msgid "{title} can't start: {why}."
 msgstr "{title} を起動できません：{why}。"
 
-#: src/ui/mod.rs:1454
+#: src/ui/mod.rs:1455
 msgid "{title} crashed."
 msgstr "{title} がクラッシュしました。"
 
@@ -9729,15 +9754,15 @@ msgstr "{title} が動作しませんでした"
 msgid "{title} didn't start. Ask at the desk if you need help."
 msgstr "{title} が起動しませんでした。お困りの場合は受付にお声がけください。"
 
-#: src/ui/mod.rs:1457
+#: src/ui/mod.rs:1458
 msgid "{title} didn't start: {e}."
 msgstr "{title} が起動しませんでした：{e}。"
 
-#: src/ui/consoles.rs:581
+#: src/ui/consoles.rs:574
 msgid "{title} for several players"
 msgstr "{title} を複数人でプレイ"
 
-#: src/bundle.rs:1247
+#: src/bundle.rs:1435
 msgid "{title} has no folder in the bundle"
 msgstr "{title} のフォルダーがバンドルにありません"
 
@@ -9749,26 +9774,25 @@ msgstr "{title} は 32 ビットですが、この wine-pogue は 64 ビット�
 msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner: check for updates in Settings."
 msgstr "{title} は32ビットのゲームのため、64ビット専用のランナーでは実行できません。wine-pogue-runner が必要です。設定で更新を確認してください。"
 
-#: src/ui/consoles.rs:411
+#: src/ui/consoles.rs:404
 msgid "{title} is a program for Linux. When it runs, it can do whatever you can do on this computer. Start it only if you know where it comes from."
 msgstr "{title} は Linux 用のプログラムです。実行すると、このコンピューターであなたができることは何でもできます。入手元がはっきりしている場合だけ起動してください。"
 
-#: src/bundle.rs:169
-#: src/bundle.rs:411
-msgid "{title} is a whole Windows installation, which a bundle can't carry yet."
-msgstr "{title} は Windows 一式のため、まだバンドルに含めることができません。"
+#: src/bundle.rs:482
+msgid "{title} is a whole Windows installation: only Pogue Manager can take it, for your own computers."
+msgstr "{title} は Windows 一式です。Pogue Manager だけが、ご自分のコンピューター用に取り込めます。"
 
 #: src/play.rs:493
 msgid "{title} is already running (process {pid})"
 msgstr "{title} は既に実行中です（プロセス {pid}）"
 
-#: src/bundle.rs:715
+#: src/bundle.rs:855
 msgid "{title} is for a console this Pogue doesn't know: update Pogue"
 msgstr "{title} は、この Pogue が対応していないゲーム機のゲームです。Pogue を更新してください"
 
-#: src/bundle.rs:1332
-#: src/wingames.rs:1133
-#: src/wingames.rs:1159
+#: src/bundle.rs:1531
+#: src/wingames.rs:1134
+#: src/wingames.rs:1160
 msgid "{title} is in the library"
 msgstr "{title} はライブラリにあります"
 
@@ -9776,26 +9800,26 @@ msgstr "{title} はライブラリにあります"
 msgid "{title} is in the library already."
 msgstr "{title} はすでにライブラリにあります。"
 
-#: src/wingames.rs:1206
+#: src/wingames.rs:1207
 msgid "{title} is in the library: start it to install Windows"
 msgstr "{title} がライブラリに追加されました。起動すると Windows をインストールします"
 
-#: src/consoles.rs:914
+#: src/consoles.rs:937
 msgid "{title} is in your library"
 msgstr "{title} はライブラリにあります"
 
-#: src/consoles.rs:873
+#: src/consoles.rs:896
 msgid "{title} is installed"
 msgstr "{title} をインストールしました"
 
-#: src/ui/mod.rs:728
+#: src/ui/mod.rs:729
 msgid "{title} is installed."
 msgstr "{title} をインストールしました。"
 
 #: src/android.rs:798
-#: src/ui/consoles.rs:244
-#: src/ui/mod.rs:2210
-#: src/ui/mod.rs:2232
+#: src/ui/consoles.rs:237
+#: src/ui/mod.rs:2211
+#: src/ui/mod.rs:2233
 #: src/ui/windows.rs:1131
 msgid "{title} is removed"
 msgstr "{title} を削除しました"
@@ -9806,12 +9830,12 @@ msgstr "{title} を実行中です"
 
 #: src/export/games.rs:25
 #: src/export.rs:127
-#: src/ui/mod.rs:2185
-#: src/ui/mod.rs:2217
+#: src/ui/mod.rs:2186
+#: src/ui/mod.rs:2218
 msgid "{title} is running: close it first"
 msgstr "{title} が実行中です：先に終了してください"
 
-#: src/wingames.rs:1245
+#: src/wingames.rs:1246
 msgid "{title} is running: shut it down first"
 msgstr "{title} は実行中です。先にシャットダウンしてください"
 
@@ -9824,7 +9848,7 @@ msgid "{title} is set up already, in {n} version."
 msgid_plural "{title} is set up already, in {n} versions."
 msgstr[0] "{title} は既に {n} 個のバージョンでセットアップ済みです。"
 
-#: src/bundle.rs:1206
+#: src/bundle.rs:1391
 msgid "{title} is set up here already: left as it is"
 msgstr "{title} は既にここでセットアップ済みです：そのままにします"
 
@@ -9833,34 +9857,38 @@ msgid "{title} is still being installed: finish that first"
 msgstr "{title} はまだインストール中です。先に完了してください"
 
 #: src/ui/android.rs:222
-#: src/ui/consoles.rs:239
-#: src/ui/mod.rs:2166
+#: src/ui/consoles.rs:232
+#: src/ui/mod.rs:2167
 #: src/ui/windows.rs:1111
 msgid "{title} is still in Steam: {e}"
 msgstr "{title} はまだ Steam にあります：{e}"
 
-#: src/wingames.rs:1269
+#: src/wingames.rs:1270
 msgid "{title} is tuned for Pogue"
 msgstr "{title} を Pogue 向けに調整しました"
 
-#: src/wingames.rs:1139
-#: src/wingames.rs:1166
+#: src/wingames.rs:1140
 #: src/wingames.rs:1167
-#: src/wingames.rs:1243
-#: src/wingames.rs:1259
-#: src/wingames.rs:1345
+#: src/wingames.rs:1168
+#: src/wingames.rs:1244
+#: src/wingames.rs:1260
+#: src/wingames.rs:1346
 msgid "{title} isn't a Windows installation"
 msgstr "{title} は Windows のインストールではありません"
 
-#: src/bundle.rs:409
+#: src/bundle.rs:254
+msgid "{title} isn't installed yet"
+msgstr "{title} はまだインストールされていません"
+
+#: src/bundle.rs:478
 msgid "{title} isn't set up any more"
 msgstr "{title} はもうセットアップされていません"
 
-#: src/bundle.rs:1187
+#: src/bundle.rs:1372
 msgid "{title} isn't set up here any more"
 msgstr "{title} はもうここにはセットアップされていません"
 
-#: src/bundle.rs:1299
+#: src/bundle.rs:1498
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"
 msgstr "{title} は Proton（umu-run）で動作していましたが、ここにはインストールされていません：wine-pogue の Wine で動作します"
 
@@ -9868,7 +9896,7 @@ msgstr "{title} は Proton（umu-run）で動作していましたが、ここ�
 msgid "{title} runs with Proton here: the copy runs it with wine-pogue's Wine"
 msgstr "{title} はここでは Proton で動いています。コピーは wine-pogue の Wine で実行します"
 
-#: src/ui/mod.rs:1794
+#: src/ui/mod.rs:1795
 msgid "{title} starts in 386 mode now, on MS-DOS {version}."
 msgstr "{title} は MS-DOS {version} 上の 386 モードで起動するようになりました。"
 
@@ -9878,11 +9906,11 @@ msgid "{title} stopped after {n} second with exit status {status}."
 msgid_plural "{title} stopped after {n} seconds with exit status {status}."
 msgstr[0] "{title} は {n} 秒後に終了ステータス {status} で停止しました。"
 
-#: src/ui/mod.rs:1458
+#: src/ui/mod.rs:1459
 msgid "{title} stopped with exit status {status}."
 msgstr "{title} は終了ステータス {status} で停止しました。"
 
-#: src/ui/mod.rs:1456
+#: src/ui/mod.rs:1457
 msgid "{title} stopped: {e}."
 msgstr "{title} が停止しました：{e}。"
 
@@ -9890,39 +9918,40 @@ msgstr "{title} が停止しました：{e}。"
 msgid "{title} was added from your folders"
 msgstr "フォルダーから {title} を追加しました"
 
-#: src/ui/mod.rs:730
+#: src/ui/mod.rs:731
 msgid "{title} {version} is installed."
 msgstr "{title} {version} をインストールしました。"
 
-#: src/bundle.rs:644
+#: src/bundle.rs:257
+#: src/bundle.rs:752
 msgid "{title}'s files aren't there"
 msgstr "{title} のファイルが見つかりません"
 
-#: src/bundle.rs:1248
+#: src/bundle.rs:1436
 msgid "{title}'s folder isn't in the bundle"
 msgstr "{title} のフォルダーがバンドルにありません"
 
-#: src/bundle.rs:506
+#: src/bundle.rs:581
 msgid "{title}'s package folder ({folder}) has no AppxManifest.xml"
 msgstr "{title} のパッケージフォルダー（{folder}）に AppxManifest.xml がありません"
 
-#: src/bundle.rs:1304
+#: src/bundle.rs:1503
 msgid "{title}'s program isn't in the bundle ({file})"
 msgstr "{title} のプログラムがバンドルにありません（{file}）"
 
-#: src/bundle.rs:414
+#: src/bundle.rs:489
 msgid "{title}'s program, {file}, isn't there"
 msgstr "{title} のプログラム {file} がありません"
 
-#: src/bundle.rs:1244
+#: src/bundle.rs:1432
 msgid "{title}'s settings aren't in the bundle"
 msgstr "{title} の設定がバンドルにありません"
 
-#: src/bundle.rs:1245
+#: src/bundle.rs:1433
 msgid "{title}'s settings can't be read: {e}"
 msgstr "{title} の設定を読み取れません：{e}"
 
-#: src/ui/mod.rs:773
+#: src/ui/mod.rs:774
 msgid "{title}: done"
 msgstr "{title}：完了"
 
@@ -9930,7 +9959,7 @@ msgstr "{title}：完了"
 msgid "{title}: the saves are as they were on {date}"
 msgstr "{title}：セーブデータを {date} の状態に戻しました"
 
-#: src/ui/mod.rs:1304
+#: src/ui/mod.rs:1305
 msgid "{title}: {e}"
 msgstr "{title}：{e}"
 
@@ -9938,7 +9967,7 @@ msgstr "{title}：{e}"
 msgid "{tool} failed (exit status {rc})"
 msgstr "{tool} に失敗しました（終了ステータス {rc}）"
 
-#: src/downloads.rs:141
+#: src/downloads.rs:153
 msgid "{url}: not the right file (its SHA-256 doesn't match)"
 msgstr "{url}：正しいファイルではありません（SHA-256 が一致しません）"
 
@@ -9946,11 +9975,11 @@ msgstr "{url}：正しいファイルではありません（SHA-256 が一致�
 msgid "{version} (folder missing)"
 msgstr "{version}（フォルダーがありません）"
 
-#: src/ui/mod.rs:842
+#: src/ui/mod.rs:843
 msgid "{version} is the newest"
 msgstr "{version} が最新です"
 
-#: src/ui/mod.rs:2996
+#: src/ui/mod.rs:2997
 msgid "{what} ({why})"
 msgstr "{what}（{why}）"
 
@@ -9996,7 +10025,7 @@ msgstr "■  強制終了"
 msgid "■  Stop"
 msgstr "■  停止"
 
-#: src/ui/consoles.rs:651
+#: src/ui/consoles.rs:644
 #: src/ui/game_menu.rs:119
 #: src/ui/sidebar.rs:172
 msgid "▶  Play"
@@ -10010,7 +10039,7 @@ msgstr "☰ すべての操作"
 msgid "⚠ Crash backtrace"
 msgstr "⚠ クラッシュのバックトレース"
 
-#: src/ui/mod.rs:2935
+#: src/ui/mod.rs:2936
 msgid "⚠ {n} warning: see Output"
 msgid_plural "⚠ {n} warnings: see Output"
 msgstr[0] "⚠ 警告 {n} 件：出力を参照"

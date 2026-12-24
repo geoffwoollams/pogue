@@ -13,6 +13,7 @@
 //! become of the library.
 pub mod contents;
 pub mod cover;
+pub mod files;
 pub mod layer;
 pub mod log;
 pub mod ready;
@@ -107,6 +108,8 @@ pub struct Config {
     pub together: bool,
     /// A new visitor isn't asked for a name.
     pub names_not_asked: bool,
+    /// It may download what games run on itself while no desk answers.
+    pub own_downloads: bool,
 }
 
 /// The heading, and what is below it when nobody is here, when the time is over, when it was locked, and after a restart.
@@ -486,7 +489,7 @@ pub fn enter(id: &str) -> Result<(), String> {
     std::env::set_var(GAME_VAR, &session);
     std::env::set_var(TIME_LEFT_VAR, time_left_file());
     // (wine-pogue brings DOSBox-X and Electron up to date by itself at a start: here the owner's desk does)
-    if updates::from_desk() {
+    if files::from() {
         std::env::set_var("WINE_NO_RUNTIME_DOWNLOADS", "1");
     }
     ready::wait();
@@ -505,7 +508,7 @@ fn places_of(id: &str) -> Vec<PathBuf> {
     use crate::others::Source;
     let native = id.split_once(':').map_or("", |i| i.1);
     match crate::others::source_of(id) {
-        Some(Source::Linux) => Console::Linux.known(native).map(|k| k.path).into_iter().collect(),
+        Some(Source::Linux) => Console::Linux.known(native).into_iter().flat_map(|k| [Some(k.path), k.within]).flatten().collect(),
         Some(_) => crate::wingames::load(native).map(|g| {
             let more = g.os.as_ref().map(|o| o.disk.clone());
             [g.install_dir(), g.workdir(), g.exe, g.prefix].into_iter().chain(more).collect()
@@ -722,6 +725,7 @@ impl Mode {
             (o.port, o.announce) = (p, false);
         }
         o.updates = Some(updates::options(between.clone(), move || wake()));
+        o.files = Some(files::options(between.clone()));
         o.contents = Some(contents::options(between.clone(), move || wakes_too()));
         o.has_code = Some(Arc::new(|| code().is_set()));
         let arcade = Arcade::start(o, Arc::new(side)).map(Arc::new);
@@ -734,6 +738,8 @@ impl Mode {
                     let free = || { let s = held(&free); s.locked.is_some() && s.session.is_none() };
                     ready::mind(&with, &free, &|| over.load(Ordering::Relaxed), &*drawn);
                 });
+                let (asked, plays, over, says) = (a.clone(), shown.clone(), ends.clone(), cover.clone());
+                std::thread::spawn(move || files::mind(&asked, &|| held(&plays).locked.is_none(), &|t| says.tell(t, Duration::from_secs(12)), &over));
                 let (a, shown, ends) = (a.clone(), shown.clone(), ends.clone());
                 std::thread::spawn(move || {
                     let mut alone = Alone::default();
@@ -917,6 +923,9 @@ pub fn order(a: &Arcade, shown: &Mutex<Shown>, taken: &[String], line: &str) -> 
             return format!("{:?}", contents::set(&updates::Between::default(), name, &value));
         }
         "ready" => return serde_json::json!({ "done": ready::now().done, "of": ready::now().of, "failed": ready::now().failed, "working": ready::now().working }).to_string(),
+        // (the state of shared files, and a file asked for as a game does)
+        "files" => return a.files().map_or("none".into(), |f| format!("{:?} {} {} {}", f.step, f.done, f.not, f.of)),
+        "get" => return format!("{:?}", files::get(rest, &dir().join("got"), &|| false, &mut |_| {})),
         "get-ready" => { ready::again(true); return "ok".into() }
         // (what games get, besides the console's own settings)
         "env" => return serde_json::json!(crate::settings::Settings::load().xbox_env().into_iter().collect::<std::collections::BTreeMap<_, _>>()).to_string(),

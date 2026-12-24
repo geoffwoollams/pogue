@@ -186,6 +186,7 @@ fn is_url(s: &str) -> bool {
 pub fn fetch() -> Result<bool, String> {
     let src = source();
     let data = if is_url(&src) {
+        crate::arcade::files::online()?;
         // a fresh copy (raw.githubusercontent.com caches for minutes; the query changes every hour)
         let url = format!("{src}?h={}", util::now() / 3600);
         let mut req = github::agent().get(&url).timeout(std::time::Duration::from_secs(15));
@@ -477,13 +478,28 @@ fn art_source(file: &str) -> String {
     }
 }
 
+/// Where a picture is kept once it is here.
+pub fn picture_at(sha: &str) -> PathBuf {
+    art_dir().join(format!("{sha}.png"))
+}
+
+/// Whether a file that begins like this is one.
+pub fn is_picture(head: &[u8]) -> bool {
+    head.starts_with(b"\x89PNG") || head.starts_with(b"\xFF\xD8\xFF")
+}
+
+/// The checksums of every picture in the list.
+pub fn pictures() -> std::collections::HashSet<String> {
+    load().apps.iter().flat_map(|e| [&e.icon, &e.cover, &e.wide]).flatten().map(|a| a.sha256.trim().to_lowercase()).filter(|s| github::parse_sha256(s).as_ref() == Some(s)).collect()
+}
+
 /// A known game's picture as published, downloaded once into the cache and checked against its SHA-256.
 fn art_file(art: &Art) -> Option<PathBuf> {
     let sha = art.sha256.trim().to_lowercase();
     if sha.len() != 64 || !sha.chars().all(|c| c.is_ascii_hexdigit()) || art.file.contains("..") {
         return None;
     }
-    let dest = art_dir().join(format!("{sha}.png"));
+    let dest = picture_at(&sha);
     if dest.is_file() {
         return Some(dest);
     }
@@ -502,7 +518,7 @@ fn art_file(art: &Art) -> Option<PathBuf> {
     }
     // PNG, or JPEG (covers and banners, which are smaller as JPEG)
     let head = std::fs::read(&tmp).ok()?;
-    if github::sha256_file(&tmp).ok()? != sha || !(head.starts_with(b"\x89PNG") || head.starts_with(b"\xFF\xD8\xFF")) {
+    if github::sha256_file(&tmp).ok()? != sha || !is_picture(&head) {
         let _ = std::fs::remove_file(&tmp);
         return None;
     }

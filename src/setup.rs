@@ -153,9 +153,8 @@ pub fn fetch_frameworks(ctx: &Ctx, rt: &Runtime) -> Result<String, String> {
     if !rt.installed() {
         return Err(t!("wine-pogue isn't installed yet: open Pogue once to set it up").into());
     }
-    // in arcade mode only what is here already: anything newer comes from the owner's desk
-    let desk = crate::arcade::updates::from_desk() && State::load().first_setup_done;
-    let as_it_is = |c: &mut std::process::Command| if desk { c.env("WINE_NO_RUNTIME_DOWNLOADS", "1"); };
+    // in arcade mode only what is here already: the rest comes from the owner's desk, and is put in place then
+    let desk = crate::arcade::files::from();
     let mut failed = Vec::new();
     ctx.step(t!("Making the Wine prefixes games start in"));
     for prefix in [paths::default_prefix(), paths::retro_prefix()] {
@@ -169,22 +168,25 @@ pub fn fetch_frameworks(ctx: &Ctx, rt: &Runtime) -> Result<String, String> {
         let retro = paths::retro_prefix();
         let mut c = wingames::wine_command(rt, &retro);
         c.args([r"C:\windows\syswow64\win16rt.exe", "--all"]);
-        as_it_is(&mut c);
+        if desk {
+            c.env("WINE_NO_RUNTIME_DOWNLOADS", "1");
+        }
         if ctx.run(&mut c).map(|code| code != 0).unwrap_or(true) && !desk {
             ctx.warning(Part::Retro.failed());
             failed.push(t!("Windows 3.x runtimes"));
         }
     }
 
-    ctx.stage(Part::Modern as usize);
-    ctx.step(t!("Downloading the framework packages and the .NET runtime UWP apps use"));
-    let store = paths::uwp_data().join("frameworks");
-    let mut c = rt.python();
-    c.arg("fetch-frameworks").arg(&store);
-    as_it_is(&mut c);
-    if ctx.run(&mut c).map(|code| code != 0).unwrap_or(true) && !desk {
-        ctx.warning(Part::Modern.failed());
-        failed.push(t!("framework packages"));
+    if !desk {
+        ctx.stage(Part::Modern as usize);
+        ctx.step(t!("Downloading the framework packages and the .NET runtime UWP apps use"));
+        let store = paths::uwp_data().join("frameworks");
+        let mut c = rt.python();
+        c.arg("fetch-frameworks").arg(&store);
+        if ctx.run(&mut c).map(|code| code != 0).unwrap_or(true) {
+            ctx.warning(Part::Modern.failed());
+            failed.push(t!("framework packages"));
+        }
     }
 
     if failed.is_empty() {
