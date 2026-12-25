@@ -1468,7 +1468,7 @@ msgstr "Copiar {name} {version} a ~/Games/Pogue e instalarlo"
 msgid "Copying Windows' setup disks into one folder"
 msgstr "Copiando los disquetes de instalación de Windows en una sola carpeta"
 
-#: src/export/games.rs:362
+#: src/export/games.rs:372
 msgid "Copying its disc"
 msgstr "Copiando su disco"
 
@@ -4897,7 +4897,7 @@ msgstr "Quitando la copia antigua de wine-uwp"
 msgid "Removing the old wine-uwp copy in {folder}"
 msgstr "Quitando la copia antigua de wine-uwp en {folder}"
 
-#: src/export/games.rs:60
+#: src/export/games.rs:70
 #: src/export.rs:193
 msgid "Removing the unfinished copy"
 msgstr "Quitando la copia sin terminar"
@@ -7578,7 +7578,7 @@ msgstr "El propio controlador Sound Blaster de Windows, y la música Ad Lib, de 
 msgid "Windows' registry ({file}) wasn't written completely the last time Windows ran: start it, shut it down, then tune it again"
 msgstr "El registro de Windows ({file}) no se escribió por completo la última vez que se ejecutó Windows: inícialo, apágalo y vuelve a optimizarlo"
 
-#: src/export/games.rs:139
+#: src/export/games.rs:149
 msgid "Windows/386 in 386 mode can't be exported"
 msgstr "Windows/386 en modo 386 no se puede exportar"
 
@@ -7602,7 +7602,7 @@ msgstr "Sin su ventana"
 msgid "Without sticks"
 msgstr "Sin sticks"
 
-#: src/export/games.rs:39
+#: src/export/games.rs:49
 #: src/export.rs:152
 msgid "Working out what to copy"
 msgstr "Calculando qué copiar"
@@ -7623,7 +7623,7 @@ msgstr "Escribir fuera de sus propias carpetas y claves del registro"
 msgid "Write over its own installed files (as copies)"
 msgstr "Sobrescribir sus propios archivos instalados (como copias)"
 
-#: src/export/games.rs:55
+#: src/export/games.rs:65
 #: src/export.rs:172
 msgid "Writing start.sh and game.conf"
 msgstr "Escribiendo start.sh y game.conf"
@@ -7834,7 +7834,7 @@ msgstr "un mapa de particiones va más allá de su descriptor"
 msgid "a partition reference that isn't in the volume"
 msgstr "una referencia de partición que no está en el volumen"
 
-#: src/export/games.rs:386
+#: src/export/games.rs:396
 #: src/export.rs:178
 msgid "a symlink was left in the export: {file} (a bug in Pogue)"
 msgstr "quedó un enlace simbólico en la exportación: {file} (un error de Pogue)"
@@ -7999,7 +7999,7 @@ msgstr "no se pudo crear el prefijo de Wine {prefix}"
 msgid "couldn't create {file}: {e}"
 msgstr "no se pudo crear {file}: {e}"
 
-#: src/export/games.rs:49
+#: src/export/games.rs:59
 #: src/export.rs:166
 msgid "couldn't create {folder}: {e}"
 msgstr "no se pudo crear {folder}: {e}"
@@ -8100,7 +8100,7 @@ msgstr "no se pudo colocar el nuevo runner: {e}"
 msgid "couldn't reach GitHub ({repo}): {e}"
 msgstr "no se pudo conectar con GitHub ({repo}): {e}"
 
-#: src/export/games.rs:363
+#: src/export/games.rs:373
 #: src/iso.rs:227
 msgid "couldn't read its disc: {e}"
 msgstr "no se pudo leer su disco: {e}"
@@ -8125,7 +8125,7 @@ msgstr "no se pudo quitar {file}: {e}"
 msgid "couldn't rename {file}: {e}"
 msgstr "no se pudo cambiar el nombre de {file}: {e}"
 
-#: src/export/games.rs:57
+#: src/export/games.rs:67
 #: src/export.rs:181
 msgid "couldn't rename {folder}: {e}"
 msgstr "no se pudo cambiar el nombre de {folder}: {e}"
@@ -8203,7 +8203,7 @@ msgstr "no se pudo descomprimir {file}: {e}"
 
 #: src/disc/mod.rs:363
 #: src/disc/mod.rs:364
-#: src/export/games.rs:373
+#: src/export/games.rs:383
 #: src/export.rs:414
 msgid "couldn't write {file}: {e}"
 msgstr "no se pudo escribir {file}: {e}"
@@ -8380,12 +8380,12 @@ msgstr "su sistema de archivos UDF está vacío"
 msgid "its WMAppManifest.xml names no app"
 msgstr "su WMAppManifest.xml no indica ninguna app"
 
-#: src/export/games.rs:212
+#: src/export/games.rs:222
 #: src/iso.rs:204
 msgid "its disc image {file} isn't there any more"
 msgstr "su imagen de disco {file} ya no está"
 
-#: src/export/games.rs:219
+#: src/export/games.rs:229
 msgid "its disc {file} can't be taken along: the copy has no CD drive"
 msgstr "su disco {file} no se puede llevar: la copia no tiene unidad de CD"
 
@@ -9358,7 +9358,7 @@ msgstr "{file} es un paquete de framework: importado, para las apps que lo neces
 msgid "{file} is a framework package: importing it"
 msgstr "{file} es un paquete de framework: importándolo"
 
-#: src/export/games.rs:204
+#: src/export/games.rs:214
 msgid "{file} is outside the game's folder"
 msgstr "{file} está fuera de la carpeta del juego"
 
@@ -9406,13 +9406,13 @@ msgstr "{file} no es un runner de wine-pogue (no tiene bin/wine ni share/wine/uw
 msgid "{file} isn't an MS-DOS boot disk: it has no IO.SYS, MSDOS.SYS and COMMAND.COM"
 msgstr "{file} no es un disco de arranque de MS-DOS: no tiene IO.SYS, MSDOS.SYS ni COMMAND.COM"
 
-#: src/export/games.rs:162
+#: src/export/games.rs:172
 #: src/wingames.rs:1363
 msgid "{file} isn't there any more: was it moved?"
 msgstr "{file} ya no está: ¿se movió?"
 
-#: src/export/games.rs:130
-#: src/export/games.rs:176
+#: src/export/games.rs:140
+#: src/export/games.rs:186
 #: src/wingames.rs:1474
 msgid "{file} isn't there any more: was the game moved or uninstalled?"
 msgstr "{file} ya no está: ¿se movió o se desinstaló el juego?"
@@ -9928,7 +9928,7 @@ msgstr "{runner} {tag} está instalado"
 msgid "{scheme}// links"
 msgstr "Enlaces {scheme}//"
 
-#: src/export/games.rs:45
+#: src/export/games.rs:55
 #: src/export.rs:161
 msgid "{size} is needed and {folder} has {free} free"
 msgstr "Se necesitan {size} y {folder} tiene {free} libres"
@@ -10007,7 +10007,7 @@ msgstr "{title} para varios jugadores"
 msgid "{title} has no folder in the bundle"
 msgstr "{title} no tiene carpeta en el lote"
 
-#: src/export/games.rs:256
+#: src/export/games.rs:266
 msgid "{title} is 32-bit, and this wine-pogue runs 64-bit programs only"
 msgstr "{title} es de 32 bits, y este wine-pogue solo ejecuta programas de 64 bits"
 
@@ -10095,7 +10095,7 @@ msgstr[1] "{title} ya está configurado, en {n} versiones."
 msgid "{title} is set up here already: left as it is"
 msgstr "{title} ya está configurado aquí: se deja como está"
 
-#: src/export/games.rs:136
+#: src/export/games.rs:146
 msgid "{title} is still being installed: finish that first"
 msgstr "{title} aún se está instalando: termina eso primero"
 
@@ -10131,11 +10131,15 @@ msgstr "{title} ya no está configurado"
 msgid "{title} isn't set up here any more"
 msgstr "{title} ya no está instalado aquí"
 
+#: src/export/games.rs:44
+msgid "{title} needs Wine Mono (.NET), which isn't in its prefix: the copy may not start"
+msgstr "{title} necesita Wine Mono (.NET), que no está en su prefijo: puede que la copia no se inicie"
+
 #: src/bundle.rs:1499
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"
 msgstr "{title} se ejecutaba con Proton (umu-run), que no está instalado aquí: se ejecuta con el Wine de wine-pogue"
 
-#: src/export/games.rs:143
+#: src/export/games.rs:153
 msgid "{title} runs with Proton here: the copy runs it with wine-pogue's Wine"
 msgstr "{title} se ejecuta con Proton aquí: la copia lo ejecuta con el Wine de wine-pogue"
 

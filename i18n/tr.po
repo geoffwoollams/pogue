@@ -1467,7 +1467,7 @@ msgstr "{name} {version} paketini ~/Games/Pogue klasörüne kopyala ve yükle"
 msgid "Copying Windows' setup disks into one folder"
 msgstr "Windows'un kurulum disketleri tek bir klasöre kopyalanıyor"
 
-#: src/export/games.rs:362
+#: src/export/games.rs:372
 msgid "Copying its disc"
 msgstr "Diski kopyalanıyor"
 
@@ -4896,7 +4896,7 @@ msgstr "Eski wine-uwp kopyası kaldırılıyor"
 msgid "Removing the old wine-uwp copy in {folder}"
 msgstr "{folder} içindeki eski wine-uwp kopyası kaldırılıyor"
 
-#: src/export/games.rs:60
+#: src/export/games.rs:70
 #: src/export.rs:193
 msgid "Removing the unfinished copy"
 msgstr "Tamamlanmamış kopya kaldırılıyor"
@@ -7577,7 +7577,7 @@ msgstr "Windows'un kendi Sound Blaster sürücüsü ve AdLib müziği, kurulum d
 msgid "Windows' registry ({file}) wasn't written completely the last time Windows ran: start it, shut it down, then tune it again"
 msgstr "Windows kayıt defteri ({file}), Windows son çalıştığında tam olarak yazılmadı: Windows'u başlatın, kapatın, ardından yeniden uyarlayın"
 
-#: src/export/games.rs:139
+#: src/export/games.rs:149
 msgid "Windows/386 in 386 mode can't be exported"
 msgstr "386 modundaki Windows/386 dışa aktarılamaz"
 
@@ -7601,7 +7601,7 @@ msgstr "Penceresiz"
 msgid "Without sticks"
 msgstr "Çubuksuz"
 
-#: src/export/games.rs:39
+#: src/export/games.rs:49
 #: src/export.rs:152
 msgid "Working out what to copy"
 msgstr "Neyin kopyalanacağı belirleniyor"
@@ -7622,7 +7622,7 @@ msgstr "Kendi klasörlerinin ve kayıt defteri anahtarlarının dışına yazmak
 msgid "Write over its own installed files (as copies)"
 msgstr "Kendi yüklü dosyalarının üzerine yazmak (kopya olarak)"
 
-#: src/export/games.rs:55
+#: src/export/games.rs:65
 #: src/export.rs:172
 msgid "Writing start.sh and game.conf"
 msgstr "start.sh ve game.conf yazılıyor"
@@ -7833,7 +7833,7 @@ msgstr "bir bölüm haritası tanımlayıcısının sonunu aşıyor"
 msgid "a partition reference that isn't in the volume"
 msgstr "birimde olmayan bir bölüme başvuru"
 
-#: src/export/games.rs:386
+#: src/export/games.rs:396
 #: src/export.rs:178
 msgid "a symlink was left in the export: {file} (a bug in Pogue)"
 msgstr "dışa aktarılan kopyada bir sembolik bağlantı kaldı: {file} (Pogue'da bir hata)"
@@ -7998,7 +7998,7 @@ msgstr "Wine prefix'i oluşturulamadı: {prefix}"
 msgid "couldn't create {file}: {e}"
 msgstr "oluşturulamadı: {file}: {e}"
 
-#: src/export/games.rs:49
+#: src/export/games.rs:59
 #: src/export.rs:166
 msgid "couldn't create {folder}: {e}"
 msgstr "oluşturulamadı: {folder}: {e}"
@@ -8099,7 +8099,7 @@ msgstr "yeni çalıştırıcı yerine konamadı: {e}"
 msgid "couldn't reach GitHub ({repo}): {e}"
 msgstr "GitHub'a ulaşılamadı ({repo}): {e}"
 
-#: src/export/games.rs:363
+#: src/export/games.rs:373
 #: src/iso.rs:227
 msgid "couldn't read its disc: {e}"
 msgstr "diski okunamadı: {e}"
@@ -8124,7 +8124,7 @@ msgstr "kaldırılamadı: {file}: {e}"
 msgid "couldn't rename {file}: {e}"
 msgstr "yeniden adlandırılamadı: {file}: {e}"
 
-#: src/export/games.rs:57
+#: src/export/games.rs:67
 #: src/export.rs:181
 msgid "couldn't rename {folder}: {e}"
 msgstr "yeniden adlandırılamadı: {folder}: {e}"
@@ -8202,7 +8202,7 @@ msgstr "{file} açılamadı: {e}"
 
 #: src/disc/mod.rs:363
 #: src/disc/mod.rs:364
-#: src/export/games.rs:373
+#: src/export/games.rs:383
 #: src/export.rs:414
 msgid "couldn't write {file}: {e}"
 msgstr "yazılamadı: {file}: {e}"
@@ -8379,12 +8379,12 @@ msgstr "UDF dosya sistemi boş"
 msgid "its WMAppManifest.xml names no app"
 msgstr "WMAppManifest.xml dosyası hiçbir uygulama belirtmiyor"
 
-#: src/export/games.rs:212
+#: src/export/games.rs:222
 #: src/iso.rs:204
 msgid "its disc image {file} isn't there any more"
 msgstr "disk kalıbı artık orada değil: {file}"
 
-#: src/export/games.rs:219
+#: src/export/games.rs:229
 msgid "its disc {file} can't be taken along: the copy has no CD drive"
 msgstr "{file} diski götürülemiyor: kopyada CD sürücüsü yok"
 
@@ -9357,7 +9357,7 @@ msgstr "{file} bir framework paketi: ona ihtiyaç duyan uygulamalar için içe a
 msgid "{file} is a framework package: importing it"
 msgstr "{file} bir framework paketi: içe aktarılıyor"
 
-#: src/export/games.rs:204
+#: src/export/games.rs:214
 msgid "{file} is outside the game's folder"
 msgstr "{file} oyunun klasörünün dışında"
 
@@ -9405,13 +9405,13 @@ msgstr "{file} bir wine-pogue çalıştırıcısı değil (bin/wine veya share/w
 msgid "{file} isn't an MS-DOS boot disk: it has no IO.SYS, MSDOS.SYS and COMMAND.COM"
 msgstr "{file} bir MS-DOS önyükleme diski değil: IO.SYS, MSDOS.SYS ve COMMAND.COM yok"
 
-#: src/export/games.rs:162
+#: src/export/games.rs:172
 #: src/wingames.rs:1363
 msgid "{file} isn't there any more: was it moved?"
 msgstr "{file} artık orada değil: taşındı mı?"
 
-#: src/export/games.rs:130
-#: src/export/games.rs:176
+#: src/export/games.rs:140
+#: src/export/games.rs:186
 #: src/wingames.rs:1474
 msgid "{file} isn't there any more: was the game moved or uninstalled?"
 msgstr "{file} artık orada değil: oyun taşındı mı ya da kaldırıldı mı?"
@@ -9927,7 +9927,7 @@ msgstr "{runner} {tag} yüklendi"
 msgid "{scheme}// links"
 msgstr "{scheme}// bağlantıları"
 
-#: src/export/games.rs:45
+#: src/export/games.rs:55
 #: src/export.rs:161
 msgid "{size} is needed and {folder} has {free} free"
 msgstr "{size} gerekiyor, {folder} içinde ise {free} boş alan var"
@@ -10006,7 +10006,7 @@ msgstr "Birden çok oyuncuyla {title}"
 msgid "{title} has no folder in the bundle"
 msgstr "Arşivde {title} için klasör yok"
 
-#: src/export/games.rs:256
+#: src/export/games.rs:266
 msgid "{title} is 32-bit, and this wine-pogue runs 64-bit programs only"
 msgstr "{title} 32 bit, bu wine-pogue ise yalnızca 64 bit programları çalıştırıyor"
 
@@ -10094,7 +10094,7 @@ msgstr[1] "{title} zaten kurulu, {n} sürüm halinde."
 msgid "{title} is set up here already: left as it is"
 msgstr "{title} burada zaten kurulu: olduğu gibi bırakıldı"
 
-#: src/export/games.rs:136
+#: src/export/games.rs:146
 msgid "{title} is still being installed: finish that first"
 msgstr "{title} hâlâ kuruluyor: önce onu bitirin"
 
@@ -10130,11 +10130,15 @@ msgstr "{title} artık kurulu değil"
 msgid "{title} isn't set up here any more"
 msgstr "{title} artık burada kurulu değil"
 
+#: src/export/games.rs:44
+msgid "{title} needs Wine Mono (.NET), which isn't in its prefix: the copy may not start"
+msgstr "{title} için Wine Mono (.NET) gerekiyor, ancak prefix'inde yok: kopya başlamayabilir"
+
 #: src/bundle.rs:1499
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"
 msgstr "{title} Proton (umu-run) ile çalışıyordu, ama o burada yüklü değil: wine-pogue'un Wine'ı ile çalışacak"
 
-#: src/export/games.rs:143
+#: src/export/games.rs:153
 msgid "{title} runs with Proton here: the copy runs it with wine-pogue's Wine"
 msgstr "{title} burada Proton ile çalışıyor: kopya onu wine-pogue'un Wine'ı ile çalıştırır"
 

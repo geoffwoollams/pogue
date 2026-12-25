@@ -34,6 +34,16 @@ pub fn run(ctx: &Ctx, rt: &Runtime, req: Request) -> Result<PathBuf, String> {
     }
     let staging = req.parent.join(format!(".{}.exporting", super::folder_name(&req.title)));
     let _ = std::fs::remove_dir_all(&staging);
+    // what a start puts into the prefix (Wine Mono, Visual Basic ...), for a game that hasn't been started yet
+    if g.kind() == GameKind::Windows && g.exe.is_file() {
+        if g.runner == Runner::WinePogue {
+            crate::runtime::wait_for_prefix(&g.prefix);
+            crate::vcredist::install_for(rt, &g.exe, &g.prefix, &g.directx);
+        }
+        if crate::vcredist::wants_mono(&g.exe) && !crate::vcredist::has_mono(&g.prefix) {
+            ctx.warning(t!("{title} needs Wine Mono (.NET), which isn't in its prefix: the copy may not start", title = req.title));
+        }
+    }
     let plan = Plan::new(ctx, rt, &req)?;
 
     ctx.step(t!("Working out what to copy"));
@@ -272,8 +282,8 @@ impl Plan {
         conf += &format!("EXE={}\n", util::shell_quote(&exe));
         conf += &format!("WORKDIR={}\n", util::shell_quote(&workdir));
         conf += &format!("ARGS=({})\n", args.iter().map(|a| util::shell_quote(a)).collect::<Vec<_>>().join(" "));
-        if kind == GameKind::Windows && crate::vcredist::own_dotnet(&g.exe) {
-            conf += "OWN_DOTNET=1\n";
+        if kind == GameKind::Windows && (crate::vcredist::own_dotnet(&g.exe) || crate::vcredist::wants_mono(&g.exe) && crate::vcredist::has_mono(&prefix)) {
+            conf += "DOTNET=1\n";
         }
         if disc.is_some() {
             conf += "DISC=disc\n";

@@ -100,6 +100,16 @@ pub fn own_dotnet(exe: &Path) -> bool {
         .any(|e| e.file_name().to_string_lossy().to_lowercase().starts_with("data_") && runs(&e.path()))
 }
 
+/// A .NET Framework program, which Wine Mono runs.
+pub fn wants_mono(exe: &Path) -> bool {
+    !own_dotnet(exe) && all_imports(exe).is_some_and(|(names, _)| names.iter().any(|n| n == MSCOREE))
+}
+
+/// Wine Mono is in this prefix.
+pub fn has_mono(prefix: &Path) -> bool {
+    prefix.join("drive_c/windows/mono/mono-2.0").is_dir()
+}
+
 fn done(prefix: &Path, key: &str) -> bool {
     std::fs::read_to_string(prefix.join(DONE)).map(|s| s.lines().any(|l| l == key)).unwrap_or(false)
 }
@@ -295,7 +305,7 @@ pub fn install_for(rt: &Runtime, exe: &Path, prefix: &Path, directx: &str) -> bo
 /// Wine Mono in the prefix: installed from the copy Pogue's first setup downloaded (put in Wine's own download cache
 /// by uwptool.py, where its add-on installer looks first), so nothing is fetched while a game starts.
 fn mono_ready(rt: &Runtime, prefix: &Path, store: &Path) -> bool {
-    if prefix.join("drive_c/windows/mono/mono-2.0").is_dir() {
+    if has_mono(prefix) {
         return true;
     }
     let args: [&std::ffi::OsStr; 2] = ["install-mono".as_ref(), store.as_os_str()];
@@ -305,7 +315,7 @@ fn mono_ready(rt: &Runtime, prefix: &Path, store: &Path) -> bool {
     }
     // Wine's add-on installer (appwiz.cpl), with .NET not turned off for it
     wine_quiet(rt, prefix, &["rundll32.exe", "shell32.dll,Control_RunDLL", "appwiz.cpl,,install_mono"], Some("winemenubuilder.exe=d;mshtml=d"))
-        && prefix.join("drive_c/windows/mono/mono-2.0").is_dir()
+        && has_mono(prefix)
 }
 
 #[cfg(test)]

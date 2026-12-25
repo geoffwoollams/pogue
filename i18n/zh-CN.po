@@ -1458,7 +1458,7 @@ msgstr "将 {name} {version} 复制到 ~/Games/Pogue 并安装"
 msgid "Copying Windows' setup disks into one folder"
 msgstr "正在将 Windows 的安装盘复制到同一个文件夹"
 
-#: src/export/games.rs:362
+#: src/export/games.rs:372
 msgid "Copying its disc"
 msgstr "正在复制光盘"
 
@@ -4881,7 +4881,7 @@ msgstr "正在移除旧的 wine-uwp 副本"
 msgid "Removing the old wine-uwp copy in {folder}"
 msgstr "正在移除 {folder} 中旧的 wine-uwp 副本"
 
-#: src/export/games.rs:60
+#: src/export/games.rs:70
 #: src/export.rs:193
 msgid "Removing the unfinished copy"
 msgstr "正在移除未完成的副本"
@@ -7554,7 +7554,7 @@ msgstr "Windows 自带的 Sound Blaster 驱动程序和 AdLib 音乐，来自其
 msgid "Windows' registry ({file}) wasn't written completely the last time Windows ran: start it, shut it down, then tune it again"
 msgstr "上次运行 Windows 时，其注册表（{file}）未能完整写入：请启动 Windows，将其关机，然后再调整一次"
 
-#: src/export/games.rs:139
+#: src/export/games.rs:149
 msgid "Windows/386 in 386 mode can't be exported"
 msgstr "386 模式下的 Windows/386 无法导出"
 
@@ -7578,7 +7578,7 @@ msgstr "不打开窗口"
 msgid "Without sticks"
 msgstr "无摇杆"
 
-#: src/export/games.rs:39
+#: src/export/games.rs:49
 #: src/export.rs:152
 msgid "Working out what to copy"
 msgstr "正在确定要复制的内容"
@@ -7599,7 +7599,7 @@ msgstr "在自己的文件夹和注册表项之外写入"
 msgid "Write over its own installed files (as copies)"
 msgstr "覆盖自己已安装的文件（作为副本）"
 
-#: src/export/games.rs:55
+#: src/export/games.rs:65
 #: src/export.rs:172
 msgid "Writing start.sh and game.conf"
 msgstr "正在写入 start.sh 和 game.conf"
@@ -7809,7 +7809,7 @@ msgstr "分区映射超出了其描述符"
 msgid "a partition reference that isn't in the volume"
 msgstr "分区引用不在卷中"
 
-#: src/export/games.rs:386
+#: src/export/games.rs:396
 #: src/export.rs:178
 msgid "a symlink was left in the export: {file} (a bug in Pogue)"
 msgstr "导出中残留了一个符号链接：{file}（Pogue 的错误）"
@@ -7972,7 +7972,7 @@ msgstr "无法创建 Wine 前缀 {prefix}"
 msgid "couldn't create {file}: {e}"
 msgstr "无法创建 {file}：{e}"
 
-#: src/export/games.rs:49
+#: src/export/games.rs:59
 #: src/export.rs:166
 msgid "couldn't create {folder}: {e}"
 msgstr "无法创建 {folder}：{e}"
@@ -8073,7 +8073,7 @@ msgstr "无法放置新的运行器：{e}"
 msgid "couldn't reach GitHub ({repo}): {e}"
 msgstr "无法连接 GitHub（{repo}）：{e}"
 
-#: src/export/games.rs:363
+#: src/export/games.rs:373
 #: src/iso.rs:227
 msgid "couldn't read its disc: {e}"
 msgstr "无法读取它的光盘：{e}"
@@ -8098,7 +8098,7 @@ msgstr "无法移除 {file}：{e}"
 msgid "couldn't rename {file}: {e}"
 msgstr "无法重命名 {file}：{e}"
 
-#: src/export/games.rs:57
+#: src/export/games.rs:67
 #: src/export.rs:181
 msgid "couldn't rename {folder}: {e}"
 msgstr "无法重命名 {folder}：{e}"
@@ -8176,7 +8176,7 @@ msgstr "无法解包 {file}：{e}"
 
 #: src/disc/mod.rs:363
 #: src/disc/mod.rs:364
-#: src/export/games.rs:373
+#: src/export/games.rs:383
 #: src/export.rs:414
 msgid "couldn't write {file}: {e}"
 msgstr "无法写入 {file}：{e}"
@@ -8353,12 +8353,12 @@ msgstr "它的 UDF 文件系统是空的"
 msgid "its WMAppManifest.xml names no app"
 msgstr "它的 WMAppManifest.xml 没有指定应用"
 
-#: src/export/games.rs:212
+#: src/export/games.rs:222
 #: src/iso.rs:204
 msgid "its disc image {file} isn't there any more"
 msgstr "它的光盘镜像 {file} 已不存在"
 
-#: src/export/games.rs:219
+#: src/export/games.rs:229
 msgid "its disc {file} can't be taken along: the copy has no CD drive"
 msgstr "无法带上光盘 {file}：副本没有光驱"
 
@@ -9331,7 +9331,7 @@ msgstr "{file} 是框架包：已导入，供需要它的应用使用"
 msgid "{file} is a framework package: importing it"
 msgstr "{file} 是框架包：正在导入"
 
-#: src/export/games.rs:204
+#: src/export/games.rs:214
 msgid "{file} is outside the game's folder"
 msgstr "{file} 在游戏文件夹之外"
 
@@ -9379,13 +9379,13 @@ msgstr "{file} 不是 wine-pogue 运行器（没有 bin/wine 或 share/wine/uwp/
 msgid "{file} isn't an MS-DOS boot disk: it has no IO.SYS, MSDOS.SYS and COMMAND.COM"
 msgstr "{file} 不是 MS-DOS 启动盘：其中没有 IO.SYS、MSDOS.SYS 和 COMMAND.COM"
 
-#: src/export/games.rs:162
+#: src/export/games.rs:172
 #: src/wingames.rs:1363
 msgid "{file} isn't there any more: was it moved?"
 msgstr "{file} 已不存在：是否被移动了？"
 
-#: src/export/games.rs:130
-#: src/export/games.rs:176
+#: src/export/games.rs:140
+#: src/export/games.rs:186
 #: src/wingames.rs:1474
 msgid "{file} isn't there any more: was the game moved or uninstalled?"
 msgstr "{file} 已不存在：游戏是否被移动或卸载了？"
@@ -9879,7 +9879,7 @@ msgstr "已安装 {runner} {tag}"
 msgid "{scheme}// links"
 msgstr "{scheme}// 链接"
 
-#: src/export/games.rs:45
+#: src/export/games.rs:55
 #: src/export.rs:161
 msgid "{size} is needed and {folder} has {free} free"
 msgstr "需要 {size}，而 {folder} 只有 {free} 可用空间"
@@ -9956,7 +9956,7 @@ msgstr "多人游戏：{title}"
 msgid "{title} has no folder in the bundle"
 msgstr "包中没有 {title} 的文件夹"
 
-#: src/export/games.rs:256
+#: src/export/games.rs:266
 msgid "{title} is 32-bit, and this wine-pogue runs 64-bit programs only"
 msgstr "{title} 是 32 位程序，而此 wine-pogue 只能运行 64 位程序"
 
@@ -10043,7 +10043,7 @@ msgstr[0] "{title} 已经设置过了，共 {n} 个版本。"
 msgid "{title} is set up here already: left as it is"
 msgstr "{title} 已在此处设置：保持不变"
 
-#: src/export/games.rs:136
+#: src/export/games.rs:146
 msgid "{title} is still being installed: finish that first"
 msgstr "{title} 仍在安装中：请先完成安装"
 
@@ -10079,11 +10079,15 @@ msgstr "{title} 已不再设置"
 msgid "{title} isn't set up here any more"
 msgstr "这里已不再有 {title}"
 
+#: src/export/games.rs:44
+msgid "{title} needs Wine Mono (.NET), which isn't in its prefix: the copy may not start"
+msgstr "{title} 需要 Wine Mono（.NET），但其前缀中没有：副本可能无法启动"
+
 #: src/bundle.rs:1499
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"
 msgstr "{title} 原先使用 Proton（umu-run）运行，但这里未安装：它将使用 wine-pogue 的 Wine 运行"
 
-#: src/export/games.rs:143
+#: src/export/games.rs:153
 msgid "{title} runs with Proton here: the copy runs it with wine-pogue's Wine"
 msgstr "{title} 在这里通过 Proton 运行：副本将用 wine-pogue 的 Wine 运行它"
 

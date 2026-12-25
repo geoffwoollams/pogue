@@ -1458,7 +1458,7 @@ msgstr "{name} {version}을(를) ~/Games/Pogue에 복사해 설치"
 msgid "Copying Windows' setup disks into one folder"
 msgstr "Windows 설치 디스크를 한 폴더로 복사하는 중"
 
-#: src/export/games.rs:362
+#: src/export/games.rs:372
 msgid "Copying its disc"
 msgstr "디스크 복사 중"
 
@@ -4881,7 +4881,7 @@ msgstr "이전 wine-uwp 사본 제거 중"
 msgid "Removing the old wine-uwp copy in {folder}"
 msgstr "{folder}의 이전 wine-uwp 사본 제거 중"
 
-#: src/export/games.rs:60
+#: src/export/games.rs:70
 #: src/export.rs:193
 msgid "Removing the unfinished copy"
 msgstr "완료되지 않은 사본 제거 중"
@@ -7554,7 +7554,7 @@ msgstr "Windows에 포함된 Sound Blaster 드라이버와 AdLib 음악(설치 �
 msgid "Windows' registry ({file}) wasn't written completely the last time Windows ran: start it, shut it down, then tune it again"
 msgstr "지난번 Windows를 실행했을 때 레지스트리({file})가 완전히 기록되지 않았습니다: Windows를 시작했다가 시스템을 종료한 다음 다시 조정하세요"
 
-#: src/export/games.rs:139
+#: src/export/games.rs:149
 msgid "Windows/386 in 386 mode can't be exported"
 msgstr "386 모드의 Windows/386은 내보낼 수 없습니다"
 
@@ -7578,7 +7578,7 @@ msgstr "창 없이 시작"
 msgid "Without sticks"
 msgstr "스틱 없음"
 
-#: src/export/games.rs:39
+#: src/export/games.rs:49
 #: src/export.rs:152
 msgid "Working out what to copy"
 msgstr "복사할 항목 확인 중"
@@ -7599,7 +7599,7 @@ msgstr "자체 폴더와 레지스트리 키 밖에 쓰기"
 msgid "Write over its own installed files (as copies)"
 msgstr "설치된 자체 파일 덮어쓰기(사본으로)"
 
-#: src/export/games.rs:55
+#: src/export/games.rs:65
 #: src/export.rs:172
 msgid "Writing start.sh and game.conf"
 msgstr "start.sh와 game.conf 작성 중"
@@ -7809,7 +7809,7 @@ msgstr "파티션 맵이 디스크립터 범위를 넘어갑니다"
 msgid "a partition reference that isn't in the volume"
 msgstr "볼륨에 없는 파티션 참조"
 
-#: src/export/games.rs:386
+#: src/export/games.rs:396
 #: src/export.rs:178
 msgid "a symlink was left in the export: {file} (a bug in Pogue)"
 msgstr "내보낸 곳에 심볼릭 링크가 남았습니다: {file}(Pogue의 버그)"
@@ -7972,7 +7972,7 @@ msgstr "Wine 프리픽스 {prefix}을(를) 만들지 못했습니다"
 msgid "couldn't create {file}: {e}"
 msgstr "{file}을(를) 만들지 못했습니다: {e}"
 
-#: src/export/games.rs:49
+#: src/export/games.rs:59
 #: src/export.rs:166
 msgid "couldn't create {folder}: {e}"
 msgstr "{folder}을(를) 만들지 못했습니다: {e}"
@@ -8073,7 +8073,7 @@ msgstr "새 러너를 제자리에 두지 못했습니다: {e}"
 msgid "couldn't reach GitHub ({repo}): {e}"
 msgstr "GitHub({repo})에 연결하지 못했습니다: {e}"
 
-#: src/export/games.rs:363
+#: src/export/games.rs:373
 #: src/iso.rs:227
 msgid "couldn't read its disc: {e}"
 msgstr "디스크를 읽지 못했습니다: {e}"
@@ -8098,7 +8098,7 @@ msgstr "{file}을(를) 제거하지 못했습니다: {e}"
 msgid "couldn't rename {file}: {e}"
 msgstr "{file}의 이름을 바꾸지 못했습니다: {e}"
 
-#: src/export/games.rs:57
+#: src/export/games.rs:67
 #: src/export.rs:181
 msgid "couldn't rename {folder}: {e}"
 msgstr "{folder}의 이름을 바꾸지 못했습니다: {e}"
@@ -8176,7 +8176,7 @@ msgstr "{file}의 압축을 풀 수 없습니다: {e}"
 
 #: src/disc/mod.rs:363
 #: src/disc/mod.rs:364
-#: src/export/games.rs:373
+#: src/export/games.rs:383
 #: src/export.rs:414
 msgid "couldn't write {file}: {e}"
 msgstr "{file}을(를) 쓰지 못했습니다: {e}"
@@ -8353,12 +8353,12 @@ msgstr "UDF 파일 시스템이 비어 있습니다"
 msgid "its WMAppManifest.xml names no app"
 msgstr "WMAppManifest.xml에 앱이 지정되어 있지 않습니다"
 
-#: src/export/games.rs:212
+#: src/export/games.rs:222
 #: src/iso.rs:204
 msgid "its disc image {file} isn't there any more"
 msgstr "디스크 이미지 {file}이(가) 더 이상 없습니다"
 
-#: src/export/games.rs:219
+#: src/export/games.rs:229
 msgid "its disc {file} can't be taken along: the copy has no CD drive"
 msgstr "디스크 {file}은(는) 가져갈 수 없습니다. 사본에는 CD 드라이브가 없습니다"
 
@@ -9331,7 +9331,7 @@ msgstr "{file}은(는) 프레임워크 패키지입니다: 필요한 앱을 위�
 msgid "{file} is a framework package: importing it"
 msgstr "{file}은(는) 프레임워크 패키지입니다: 가져오는 중"
 
-#: src/export/games.rs:204
+#: src/export/games.rs:214
 msgid "{file} is outside the game's folder"
 msgstr "{file}이(가) 게임 폴더 밖에 있습니다"
 
@@ -9379,13 +9379,13 @@ msgstr "{file}은(는) wine-pogue 러너가 아닙니다(bin/wine 또는 share/w
 msgid "{file} isn't an MS-DOS boot disk: it has no IO.SYS, MSDOS.SYS and COMMAND.COM"
 msgstr "{file}은(는) MS-DOS 부팅 디스크가 아닙니다. IO.SYS, MSDOS.SYS, COMMAND.COM이 없습니다"
 
-#: src/export/games.rs:162
+#: src/export/games.rs:172
 #: src/wingames.rs:1363
 msgid "{file} isn't there any more: was it moved?"
 msgstr "{file}이(가) 더 이상 없습니다: 옮겼나요?"
 
-#: src/export/games.rs:130
-#: src/export/games.rs:176
+#: src/export/games.rs:140
+#: src/export/games.rs:186
 #: src/wingames.rs:1474
 msgid "{file} isn't there any more: was the game moved or uninstalled?"
 msgstr "{file}이(가) 더 이상 없습니다: 게임을 옮겼거나 제거했나요?"
@@ -9879,7 +9879,7 @@ msgstr "{runner} {tag} 설치됨"
 msgid "{scheme}// links"
 msgstr "{scheme}// 링크"
 
-#: src/export/games.rs:45
+#: src/export/games.rs:55
 #: src/export.rs:161
 msgid "{size} is needed and {folder} has {free} free"
 msgstr "{size}이(가) 필요한데 {folder}의 여유 공간은 {free}입니다"
@@ -9956,7 +9956,7 @@ msgstr "{title} 여러 명이 플레이"
 msgid "{title} has no folder in the bundle"
 msgstr "번들에 {title}의 폴더가 없습니다"
 
-#: src/export/games.rs:256
+#: src/export/games.rs:266
 msgid "{title} is 32-bit, and this wine-pogue runs 64-bit programs only"
 msgstr "{title}은(는) 32비트인데 이 wine-pogue는 64비트 프로그램만 실행합니다"
 
@@ -10043,7 +10043,7 @@ msgstr[0] "{title}은(는) 이미 {n}개 버전으로 설정되어 있습니다.
 msgid "{title} is set up here already: left as it is"
 msgstr "{title}은(는) 이미 여기에 설정되어 있습니다: 그대로 둡니다"
 
-#: src/export/games.rs:136
+#: src/export/games.rs:146
 msgid "{title} is still being installed: finish that first"
 msgstr "{title}이(가) 아직 설치 중입니다. 먼저 마치세요"
 
@@ -10079,11 +10079,15 @@ msgstr "{title}은(는) 더 이상 설정되어 있지 않습니다"
 msgid "{title} isn't set up here any more"
 msgstr "{title}이(가) 더 이상 여기에 설정되어 있지 않습니다"
 
+#: src/export/games.rs:44
+msgid "{title} needs Wine Mono (.NET), which isn't in its prefix: the copy may not start"
+msgstr "{title}에는 Wine Mono(.NET)가 필요하지만 프리픽스에 없습니다: 사본이 시작되지 않을 수 있습니다"
+
 #: src/bundle.rs:1499
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"
 msgstr "{title}은(는) 여기 설치되지 않은 Proton(umu-run)으로 실행되던 게임입니다: wine-pogue의 Wine으로 실행합니다"
 
-#: src/export/games.rs:143
+#: src/export/games.rs:153
 msgid "{title} runs with Proton here: the copy runs it with wine-pogue's Wine"
 msgstr "{title}은(는) 여기서 Proton으로 실행됩니다. 사본은 wine-pogue의 Wine으로 실행합니다"
 

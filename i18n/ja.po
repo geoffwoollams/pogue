@@ -1458,7 +1458,7 @@ msgstr "{name} {version} を ~/Games/Pogue にコピーしてインストール"
 msgid "Copying Windows' setup disks into one folder"
 msgstr "Windows のセットアップディスクを1つのフォルダーにコピーしています"
 
-#: src/export/games.rs:362
+#: src/export/games.rs:372
 msgid "Copying its disc"
 msgstr "ディスクをコピーしています"
 
@@ -4881,7 +4881,7 @@ msgstr "古い wine-uwp のコピーを削除しています"
 msgid "Removing the old wine-uwp copy in {folder}"
 msgstr "{folder} にある古い wine-uwp のコピーを削除しています"
 
-#: src/export/games.rs:60
+#: src/export/games.rs:70
 #: src/export.rs:193
 msgid "Removing the unfinished copy"
 msgstr "未完成のコピーを削除しています"
@@ -7554,7 +7554,7 @@ msgstr "Windows 付属の Sound Blaster ドライバーと AdLib の音楽（セ
 msgid "Windows' registry ({file}) wasn't written completely the last time Windows ran: start it, shut it down, then tune it again"
 msgstr "前回 Windows を実行したとき、レジストリ（{file}）が最後まで書き込まれませんでした。Windows を起動してシャットダウンしてから、もう一度調整してください"
 
-#: src/export/games.rs:139
+#: src/export/games.rs:149
 msgid "Windows/386 in 386 mode can't be exported"
 msgstr "386 モードの Windows/386 は書き出せません"
 
@@ -7578,7 +7578,7 @@ msgstr "ウィンドウを開かない"
 msgid "Without sticks"
 msgstr "スティックなし"
 
-#: src/export/games.rs:39
+#: src/export/games.rs:49
 #: src/export.rs:152
 msgid "Working out what to copy"
 msgstr "コピーするものを調べています"
@@ -7599,7 +7599,7 @@ msgstr "自身のフォルダーとレジストリキーの外に書き込む"
 msgid "Write over its own installed files (as copies)"
 msgstr "インストール済みの自身のファイルを上書きする（コピーとして）"
 
-#: src/export/games.rs:55
+#: src/export/games.rs:65
 #: src/export.rs:172
 msgid "Writing start.sh and game.conf"
 msgstr "start.sh と game.conf を書き込んでいます"
@@ -7809,7 +7809,7 @@ msgstr "パーティションマップが記述子の範囲外に及んでいま
 msgid "a partition reference that isn't in the volume"
 msgstr "ボリュームにないパーティションへの参照"
 
-#: src/export/games.rs:386
+#: src/export/games.rs:396
 #: src/export.rs:178
 msgid "a symlink was left in the export: {file} (a bug in Pogue)"
 msgstr "書き出し先にシンボリックリンクが残っています：{file}（Pogue のバグです）"
@@ -7972,7 +7972,7 @@ msgstr "Wine プレフィックス {prefix} を作成できませんでした"
 msgid "couldn't create {file}: {e}"
 msgstr "{file} を作成できませんでした：{e}"
 
-#: src/export/games.rs:49
+#: src/export/games.rs:59
 #: src/export.rs:166
 msgid "couldn't create {folder}: {e}"
 msgstr "{folder} を作成できませんでした：{e}"
@@ -8073,7 +8073,7 @@ msgstr "新しいランナーを配置できませんでした：{e}"
 msgid "couldn't reach GitHub ({repo}): {e}"
 msgstr "GitHub（{repo}）に接続できませんでした：{e}"
 
-#: src/export/games.rs:363
+#: src/export/games.rs:373
 #: src/iso.rs:227
 msgid "couldn't read its disc: {e}"
 msgstr "ディスクを読み取れませんでした：{e}"
@@ -8098,7 +8098,7 @@ msgstr "{file} を削除できませんでした：{e}"
 msgid "couldn't rename {file}: {e}"
 msgstr "{file} の名前を変更できませんでした：{e}"
 
-#: src/export/games.rs:57
+#: src/export/games.rs:67
 #: src/export.rs:181
 msgid "couldn't rename {folder}: {e}"
 msgstr "{folder} の名前を変更できませんでした：{e}"
@@ -8176,7 +8176,7 @@ msgstr "{file} を展開できませんでした：{e}"
 
 #: src/disc/mod.rs:363
 #: src/disc/mod.rs:364
-#: src/export/games.rs:373
+#: src/export/games.rs:383
 #: src/export.rs:414
 msgid "couldn't write {file}: {e}"
 msgstr "{file} を書き込めませんでした：{e}"
@@ -8353,12 +8353,12 @@ msgstr "UDF ファイルシステムが空です"
 msgid "its WMAppManifest.xml names no app"
 msgstr "WMAppManifest.xml にアプリが指定されていません"
 
-#: src/export/games.rs:212
+#: src/export/games.rs:222
 #: src/iso.rs:204
 msgid "its disc image {file} isn't there any more"
 msgstr "ディスクイメージ {file} がなくなっています"
 
-#: src/export/games.rs:219
+#: src/export/games.rs:229
 msgid "its disc {file} can't be taken along: the copy has no CD drive"
 msgstr "ディスク {file} は持ち出せません。コピーには CD ドライブがありません"
 
@@ -9331,7 +9331,7 @@ msgstr "{file} はフレームワークパッケージです：必要とする�
 msgid "{file} is a framework package: importing it"
 msgstr "{file} はフレームワークパッケージです：インポートしています"
 
-#: src/export/games.rs:204
+#: src/export/games.rs:214
 msgid "{file} is outside the game's folder"
 msgstr "{file} はゲームのフォルダーの外にあります"
 
@@ -9379,13 +9379,13 @@ msgstr "{file} は wine-pogue のランナーではありません（bin/wine �
 msgid "{file} isn't an MS-DOS boot disk: it has no IO.SYS, MSDOS.SYS and COMMAND.COM"
 msgstr "{file} は MS-DOS の起動ディスクではありません。IO.SYS、MSDOS.SYS、COMMAND.COM がありません"
 
-#: src/export/games.rs:162
+#: src/export/games.rs:172
 #: src/wingames.rs:1363
 msgid "{file} isn't there any more: was it moved?"
 msgstr "{file} がなくなっています。移動しましたか？"
 
-#: src/export/games.rs:130
-#: src/export/games.rs:176
+#: src/export/games.rs:140
+#: src/export/games.rs:186
 #: src/wingames.rs:1474
 msgid "{file} isn't there any more: was the game moved or uninstalled?"
 msgstr "{file} がなくなっています。ゲームを移動またはアンインストールしましたか？"
@@ -9879,7 +9879,7 @@ msgstr "{runner} {tag} をインストールしました"
 msgid "{scheme}// links"
 msgstr "{scheme}// のリンク"
 
-#: src/export/games.rs:45
+#: src/export/games.rs:55
 #: src/export.rs:161
 msgid "{size} is needed and {folder} has {free} free"
 msgstr "{size} が必要ですが、{folder} の空き容量は {free} です"
@@ -9956,7 +9956,7 @@ msgstr "{title} を複数人でプレイ"
 msgid "{title} has no folder in the bundle"
 msgstr "{title} のフォルダーがバンドルにありません"
 
-#: src/export/games.rs:256
+#: src/export/games.rs:266
 msgid "{title} is 32-bit, and this wine-pogue runs 64-bit programs only"
 msgstr "{title} は 32 ビットですが、この wine-pogue は 64 ビットのプログラムしか実行できません"
 
@@ -10043,7 +10043,7 @@ msgstr[0] "{title} は既に {n} 個のバージョンでセットアップ済�
 msgid "{title} is set up here already: left as it is"
 msgstr "{title} は既にここでセットアップ済みです：そのままにします"
 
-#: src/export/games.rs:136
+#: src/export/games.rs:146
 msgid "{title} is still being installed: finish that first"
 msgstr "{title} はまだインストール中です。先に完了してください"
 
@@ -10079,11 +10079,15 @@ msgstr "{title} はもうセットアップされていません"
 msgid "{title} isn't set up here any more"
 msgstr "{title} はもうここにはセットアップされていません"
 
+#: src/export/games.rs:44
+msgid "{title} needs Wine Mono (.NET), which isn't in its prefix: the copy may not start"
+msgstr "{title} には Wine Mono（.NET）が必要ですが、プレフィックス内にありません：コピーは起動しない可能性があります"
+
 #: src/bundle.rs:1499
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"
 msgstr "{title} は Proton（umu-run）で動作していましたが、ここにはインストールされていません：wine-pogue の Wine で動作します"
 
-#: src/export/games.rs:143
+#: src/export/games.rs:153
 msgid "{title} runs with Proton here: the copy runs it with wine-pogue's Wine"
 msgstr "{title} はここでは Proton で動いています。コピーは wine-pogue の Wine で実行します"
 

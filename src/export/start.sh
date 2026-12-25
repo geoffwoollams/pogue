@@ -37,7 +37,7 @@ export WINEDEBUG="${WINEDEBUG:-err+all,fixme-all}"   # errors only: set WINEDEBU
 export DXVK_LOG_LEVEL="${DXVK_LOG_LEVEL:-warn}" DXVK_LOG_PATH="$DATA/logs"
 
 WINE_USER=player GAMERTAG="" GAMERPIC="" MC_SKIN="" MC_SKIN_MODEL="" XBL_DENY="" WINDOWED=0 FPS_HUD=0 OFFLINE=0 BLOCK_NET=0 BLOCK_ADS=0 PHONE="" POINTER=idle MANGOHUD=0 GAMEMODE=0 DLC=() PACKAGE="" EXE="" TITLE=""
-KIND="" WORKDIR="" DISC="" SHUTDOWN_FILE=0 OWN_DOTNET=0 ARGS=()
+KIND="" WORKDIR="" DISC="" SHUTDOWN_FILE=0 DOTNET=0 ARGS=()
 source "$DATA/game.conf" || die "game.conf has an error"
 [ -n "$PACKAGE" ] && [ -n "$EXE" ] || die "game.conf lacks PACKAGE or EXE (its last section)"
 [[ "$WINE_USER" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || die "WINE_USER in game.conf is letters, digits, dots, dashes and underscores (got '$WINE_USER')"
@@ -45,8 +45,8 @@ source "$DATA/game.conf" || die "game.conf has an error"
 if [ "$KIND" = game ]; then
     APP="$HERE/$WORKDIR"
     export WINEDLLOVERRIDES="winemenubuilder.exe=d;mscoree=d$WEB_OFF"
-    # a game that brings its own .NET needs Wine's mscoree.dll to be there
-    [ "$OWN_DOTNET" != 1 ] || WINEDLLOVERRIDES="winemenubuilder.exe=d$WEB_OFF"
+    # a .NET game, with Wine Mono in the prefix or a .NET of its own, needs Wine's mscoree.dll to be there
+    [ "$DOTNET" != 1 ] || WINEDLLOVERRIDES="winemenubuilder.exe=d$WEB_OFF"
     export UWP_DATA_DIR="$HERE/wine-data"   # where wine-pogue finds the DOSBox-X in this folder
     [ -e "$HERE/$EXE" ] || die "the game's program is missing: $HERE/$EXE"
 else

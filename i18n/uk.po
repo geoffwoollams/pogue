@@ -1476,7 +1476,7 @@ msgstr "Скопіювати {name} {version} у ~/Games/Pogue і встанов
 msgid "Copying Windows' setup disks into one folder"
 msgstr "Копіюємо інсталяційні дискети Windows в одну теку"
 
-#: src/export/games.rs:362
+#: src/export/games.rs:372
 msgid "Copying its disc"
 msgstr "Копіюємо диск"
 
@@ -4911,7 +4911,7 @@ msgstr "Вилучаємо стару копію wine-uwp"
 msgid "Removing the old wine-uwp copy in {folder}"
 msgstr "Вилучаємо стару копію wine-uwp у {folder}"
 
-#: src/export/games.rs:60
+#: src/export/games.rs:70
 #: src/export.rs:193
 msgid "Removing the unfinished copy"
 msgstr "Вилучаємо незавершену копію"
@@ -7600,7 +7600,7 @@ msgstr "Власний драйвер Sound Blaster з Windows і музика A
 msgid "Windows' registry ({file}) wasn't written completely the last time Windows ran: start it, shut it down, then tune it again"
 msgstr "Реєстр Windows ({file}) не було повністю записано під час останнього запуску Windows: запустіть її, завершіть роботу, а потім оптимізуйте знову"
 
-#: src/export/games.rs:139
+#: src/export/games.rs:149
 msgid "Windows/386 in 386 mode can't be exported"
 msgstr "Windows/386 у режимі 386 не можна експортувати"
 
@@ -7624,7 +7624,7 @@ msgstr "Без вікна"
 msgid "Without sticks"
 msgstr "Без стіків"
 
-#: src/export/games.rs:39
+#: src/export/games.rs:49
 #: src/export.rs:152
 msgid "Working out what to copy"
 msgstr "З'ясовуємо, що копіювати"
@@ -7645,7 +7645,7 @@ msgstr "Записувати поза власними теками й ключ�
 msgid "Write over its own installed files (as copies)"
 msgstr "Перезаписувати власні встановлені файли (як копії)"
 
-#: src/export/games.rs:55
+#: src/export/games.rs:65
 #: src/export.rs:172
 msgid "Writing start.sh and game.conf"
 msgstr "Записуємо start.sh і game.conf"
@@ -7857,7 +7857,7 @@ msgstr "карта розділів виходить за межі свого д
 msgid "a partition reference that isn't in the volume"
 msgstr "посилання на розділ, якого немає в томі"
 
-#: src/export/games.rs:386
+#: src/export/games.rs:396
 #: src/export.rs:178
 msgid "a symlink was left in the export: {file} (a bug in Pogue)"
 msgstr "в експорті лишилося символьне посилання: {file} (помилка в Pogue)"
@@ -8024,7 +8024,7 @@ msgstr "не вдалося створити префікс Wine {prefix}"
 msgid "couldn't create {file}: {e}"
 msgstr "не вдалося створити {file}: {e}"
 
-#: src/export/games.rs:49
+#: src/export/games.rs:59
 #: src/export.rs:166
 msgid "couldn't create {folder}: {e}"
 msgstr "не вдалося створити {folder}: {e}"
@@ -8125,7 +8125,7 @@ msgstr "не вдалося встановити новий раннер на м
 msgid "couldn't reach GitHub ({repo}): {e}"
 msgstr "не вдалося зв'язатися з GitHub ({repo}): {e}"
 
-#: src/export/games.rs:363
+#: src/export/games.rs:373
 #: src/iso.rs:227
 msgid "couldn't read its disc: {e}"
 msgstr "не вдалося прочитати її диск: {e}"
@@ -8150,7 +8150,7 @@ msgstr "не вдалося вилучити {file}: {e}"
 msgid "couldn't rename {file}: {e}"
 msgstr "не вдалося перейменувати {file}: {e}"
 
-#: src/export/games.rs:57
+#: src/export/games.rs:67
 #: src/export.rs:181
 msgid "couldn't rename {folder}: {e}"
 msgstr "не вдалося перейменувати {folder}: {e}"
@@ -8228,7 +8228,7 @@ msgstr "не вдалося розпакувати {file}: {e}"
 
 #: src/disc/mod.rs:363
 #: src/disc/mod.rs:364
-#: src/export/games.rs:373
+#: src/export/games.rs:383
 #: src/export.rs:414
 msgid "couldn't write {file}: {e}"
 msgstr "не вдалося записати {file}: {e}"
@@ -8405,12 +8405,12 @@ msgstr "його файлова система UDF порожня"
 msgid "its WMAppManifest.xml names no app"
 msgstr "його WMAppManifest.xml не називає жодного застосунку"
 
-#: src/export/games.rs:212
+#: src/export/games.rs:222
 #: src/iso.rs:204
 msgid "its disc image {file} isn't there any more"
 msgstr "її образу диска {file} більше немає"
 
-#: src/export/games.rs:219
+#: src/export/games.rs:229
 msgid "its disc {file} can't be taken along: the copy has no CD drive"
 msgstr "диск {file} не можна взяти з собою: у копії немає CD-дисковода"
 
@@ -9383,7 +9383,7 @@ msgstr "{file} — пакет фреймворку: імпортовано дл�
 msgid "{file} is a framework package: importing it"
 msgstr "{file} — пакет фреймворку: імпортуємо його"
 
-#: src/export/games.rs:204
+#: src/export/games.rs:214
 msgid "{file} is outside the game's folder"
 msgstr "{file} лежить поза текою гри"
 
@@ -9431,13 +9431,13 @@ msgstr "{file} — не раннер wine-pogue (немає bin/wine чи share/
 msgid "{file} isn't an MS-DOS boot disk: it has no IO.SYS, MSDOS.SYS and COMMAND.COM"
 msgstr "{file} — не завантажувальний диск MS-DOS: на ньому немає IO.SYS, MSDOS.SYS і COMMAND.COM"
 
-#: src/export/games.rs:162
+#: src/export/games.rs:172
 #: src/wingames.rs:1363
 msgid "{file} isn't there any more: was it moved?"
 msgstr "{file} більше немає: його перемістили?"
 
-#: src/export/games.rs:130
-#: src/export/games.rs:176
+#: src/export/games.rs:140
+#: src/export/games.rs:186
 #: src/wingames.rs:1474
 msgid "{file} isn't there any more: was the game moved or uninstalled?"
 msgstr "{file} більше немає: гру перемістили чи видалили?"
@@ -9975,7 +9975,7 @@ msgstr "{runner} {tag} встановлено"
 msgid "{scheme}// links"
 msgstr "Посилання {scheme}//"
 
-#: src/export/games.rs:45
+#: src/export/games.rs:55
 #: src/export.rs:161
 msgid "{size} is needed and {folder} has {free} free"
 msgstr "потрібно {size}, а в {folder} вільно {free}"
@@ -10056,7 +10056,7 @@ msgstr "{title} для кількох гравців"
 msgid "{title} has no folder in the bundle"
 msgstr "для {title} немає теки в наборі"
 
-#: src/export/games.rs:256
+#: src/export/games.rs:266
 msgid "{title} is 32-bit, and this wine-pogue runs 64-bit programs only"
 msgstr "{title} — 32-бітна програма, а ця wine-pogue запускає лише 64-бітні"
 
@@ -10145,7 +10145,7 @@ msgstr[2] "{title} вже налаштовано: {n} версій."
 msgid "{title} is set up here already: left as it is"
 msgstr "{title} вже налаштовано тут: лишаємо як є"
 
-#: src/export/games.rs:136
+#: src/export/games.rs:146
 msgid "{title} is still being installed: finish that first"
 msgstr "{title} ще встановлюється: спершу завершіть це"
 
@@ -10181,11 +10181,15 @@ msgstr "{title} більше не налаштовано"
 msgid "{title} isn't set up here any more"
 msgstr "{title}: тут більше не налаштовано"
 
+#: src/export/games.rs:44
+msgid "{title} needs Wine Mono (.NET), which isn't in its prefix: the copy may not start"
+msgstr "{title} потребує Wine Mono (.NET), якого немає в префіксі гри: копія може не запуститися"
+
 #: src/bundle.rs:1499
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"
 msgstr "Гра {title} запускалася з Proton (umu-run), якого тут не встановлено: вона працюватиме з Wine від wine-pogue"
 
-#: src/export/games.rs:143
+#: src/export/games.rs:153
 msgid "{title} runs with Proton here: the copy runs it with wine-pogue's Wine"
 msgstr "{title} тут працює через Proton: копія запускає її через Wine з wine-pogue"
 
