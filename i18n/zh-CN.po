@@ -285,12 +285,12 @@ msgstr "简单快速的 CRT 效果，适合较慢的显卡"
 
 #: src/ui/arcade.rs:830
 msgid "A visitor is playing, without a time limit"
-msgstr "顾客正在使用：不限时"
+msgstr "访客正在使用：不限时"
 
 #: src/ui/arcade.rs:832
 msgid "A visitor is playing: {n} minute left"
 msgid_plural "A visitor is playing: {n} minutes left"
-msgstr[0] "顾客正在使用：剩余 {n} 分钟"
+msgstr[0] "访客正在使用：剩余 {n} 分钟"
 
 #: src/standard.rs:225
 msgid "A web page"
@@ -555,7 +555,7 @@ msgstr "全部禁止"
 
 #: src/ui/arcade.rs:919
 msgid "Allowing Windows games for visitors"
-msgstr "正在允许顾客玩 Windows 游戏"
+msgstr "正在允许访客玩 Windows 游戏"
 
 #: src/ui/network.rs:251
 msgid "Already here."
@@ -797,7 +797,7 @@ msgstr "关闭前询问"
 
 #: src/ui/arcade.rs:951
 msgid "Ask each visitor for a name"
-msgstr "询问每位顾客的名字"
+msgstr "询问每位访客的名字"
 
 #: src/manifest.rs:206
 msgid "Ask to run as administrator"
@@ -1329,7 +1329,7 @@ msgstr "请先关闭游戏。"
 
 #: src/ui/arcade.rs:858
 msgid "Closes the visitor's game and deletes what they saved."
-msgstr "关闭顾客的游戏，并删除其存档。"
+msgstr "关闭访客的游戏，并删除其存档。"
 
 #: src/ui/tutorial.rs:206
 msgid "Closing a game"
@@ -2027,7 +2027,7 @@ msgstr "普通 Windows 游戏：选择其 .exe"
 
 #: src/ui/arcade.rs:765
 msgid "For an internet café or a club, where many people play at this computer. It is locked until you give a visitor time, and locks again when the time is over. A visitor sees the games and nothing else of Pogue, and what they save goes when their session ends. Your own saves are never touched."
-msgstr "适合网吧或俱乐部等多人共用这台电脑玩游戏的场所。在你为顾客添加时间之前，电脑保持锁定；时间用完后会再次锁定。顾客只能看到游戏，看不到 Pogue 的其他部分，其存档会在上机结束时删除。你自己的存档不受任何影响。"
+msgstr "适合网吧或俱乐部等多人共用这台电脑玩游戏的场所。在你为访客添加时间之前，电脑保持锁定；时间用完后会再次锁定。访客只能看到游戏，看不到 Pogue 的其他部分，其存档会在上机结束时删除。你自己的存档不受任何影响。"
 
 #: src/ui/consoles.rs:318
 msgid "For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game"
@@ -2215,7 +2215,7 @@ msgstr "在 Pogue 中设置的各代 PlayStation 游戏"
 
 #: src/ui/arcade.rs:912
 msgid "Games for visitors"
-msgstr "供顾客玩的游戏"
+msgstr "供访客玩的游戏"
 
 #: src/ui/dialogs.rs:530
 msgid "Games found on this PC"
@@ -2295,7 +2295,7 @@ msgstr "正在为 Android 游戏做准备"
 
 #: src/ui/arcade.rs:833
 msgid "Getting ready for a visitor"
-msgstr "正在为顾客做准备"
+msgstr "正在为访客做准备"
 
 #: src/ui/consoles.rs:145
 msgid "Getting ready for {console} games"
@@ -2549,7 +2549,7 @@ msgstr "正在从 {folder} 导入框架包"
 
 #: src/ui/arcade.rs:979
 msgid "In Pogue Manager you can keep a visitor as a customer. Their saves are stored there, and are at every computer they come back to."
-msgstr "在 Pogue Manager 中可以将顾客登记为会员。其存档会保存在那里，下次无论用哪台电脑都能接着玩。"
+msgstr "在 Pogue Manager 中可以将访客登记为会员。其存档会保存在那里，下次无论用哪台电脑都能接着玩。"
 
 #: src/playstation.rs:119
 msgid "In a corner of the game's picture"
@@ -3223,15 +3223,15 @@ msgstr[0] "已锁定：剩余 {n} 分钟"
 
 #: src/ui/arcade.rs:831
 msgid "Locked. The visitor's session has no time limit."
-msgstr "已锁定：这位顾客不限时。"
+msgstr "已锁定：这位访客不限时。"
 
 #: src/ui/arcade.rs:836
 msgid "Locked: the visitor's time is over"
-msgstr "已锁定：顾客的时间已用完"
+msgstr "已锁定：访客的时间已用完"
 
 #: src/ui/arcade.rs:835
 msgid "Locked: the visitor's time is over. The session closes by itself in {time}."
-msgstr "已锁定：顾客的时间已用完。{time}后将自动结束上机。"
+msgstr "已锁定：访客的时间已用完。{time}后将自动结束上机。"
 
 #: src/ui/library.rs:197
 msgid "Look for UWP games already on this PC"
@@ -3835,7 +3835,7 @@ msgstr "开启"
 
 #: src/ui/arcade.rs:1044
 msgid "On a normal desktop a visitor can still get to other programs with the keyboard. With this, the login screen has a session called Pogue Arcade, where there is only Pogue. Give visitors a user account of their own, which doesn't need your password, and choose the session there."
-msgstr "在普通桌面上，顾客仍可以用键盘打开其他程序。添加后，登录界面会多出一个名为 Pogue Arcade 的会话，其中只有 Pogue。请为顾客准备一个不使用你的密码的用户账户，并在登录界面选择此会话。"
+msgstr "在普通桌面上，访客仍可以用键盘打开其他程序。添加后，登录界面会多出一个名为 Pogue Arcade 的会话，其中只有 Pogue。请为访客准备一个不使用你的密码的用户账户，并在登录界面选择此会话。"
 
 #: src/ui/windows.rs:656
 msgid "Once it's installed, Pogue tunes it:"
@@ -5968,7 +5968,7 @@ msgstr "电视"
 
 #: src/ui/arcade.rs:975
 msgid "Tell visitors that the desk can keep their saves"
-msgstr "告诉顾客可以在前台保留存档"
+msgstr "告诉访客可以在前台保留存档"
 
 #: src/ui/consoles.rs:308
 msgid "Tells the game that the television is wide. Games that know what to do with that fill the screen, and others stay as they are or look stretched."
@@ -6292,7 +6292,7 @@ msgstr "印在 CD 包装盒或证书上的密钥。留空则由安装程序询�
 
 #: src/ui/arcade.rs:325
 msgid "The last visitor's saves are being kept…"
-msgstr "正在保留上一位顾客的存档…"
+msgstr "正在保留上一位访客的存档…"
 
 #: src/main.rs:773
 msgid "The link names a game Pogue doesn't have (any more). Open Pogue to see your games."
@@ -6436,7 +6436,7 @@ msgstr "两次输入的密码不一致。"
 
 #: src/ui/arcade.rs:970
 msgid "The visitor's game stays paused until you give more time or end the session."
-msgstr "在你加时或结束上机之前，顾客的游戏会一直暂停。"
+msgstr "在你加时或结束上机之前，访客的游戏会一直暂停。"
 
 #: src/ui/mod.rs:2788
 msgid "The wine-pogue folder {folder} can't be used. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
@@ -6551,7 +6551,7 @@ msgstr "通过蓝牙查找：游戏启动后，请按下遥控器上的 1 和 2 
 
 #: src/ui/arcade.rs:956
 msgid "They can take the one suggested. Games and other visitors see it, and it goes when the session ends. Your own gamertag stays as it is."
-msgstr "他们可以直接使用建议的名字。游戏和其他顾客都能看到这个名字，会话结束后它就会消失。你自己的玩家代号保持不变。"
+msgstr "他们可以直接使用建议的名字。游戏和其他访客都能看到这个名字，会话结束后它就会消失。你自己的玩家代号保持不变。"
 
 #: src/net/lobby.rs:1025
 msgid "They can't be found on the network any more."
@@ -6883,7 +6883,7 @@ msgstr "正在将 {title} 解包到 {folder}"
 
 #: src/ui/arcade.rs:972
 msgid "Until then their game is paused, and goes on if they get more time. After that it is closed, and what they saved is deleted. 0: never."
-msgstr "在此之前游戏会暂停，加时后即可继续。之后游戏会被关闭，顾客的存档会被删除。0：从不自动结束。"
+msgstr "在此之前游戏会暂停，加时后即可继续。之后游戏会被关闭，访客的存档会被删除。0：从不自动结束。"
 
 #: src/knownapps_schema.rs:203
 msgid "Up"
@@ -7169,11 +7169,11 @@ msgstr "对其他玩家可见"
 
 #: src/arcade/layer.rs:281
 msgid "Visitors can play Windows games now"
-msgstr "顾客现在可以玩 Windows 游戏了"
+msgstr "访客现在可以玩 Windows 游戏了"
 
 #: src/ui/arcade.rs:983
 msgid "Visitors can play together with those at the other computers"
-msgstr "顾客可以和其他电脑上的顾客一起玩"
+msgstr "访客可以和其他电脑上的访客一起玩"
 
 #: src/standard.rs:189
 msgid "Voices"
@@ -7533,7 +7533,7 @@ msgstr "Windows 游戏"
 
 #: src/ui/arcade.rs:915
 msgid "Windows games, Store apps and some Linux games can't be shown on this computer: its system doesn't let Pogue keep apart what each visitor saves in them ({error})."
-msgstr "这台电脑上无法显示 Windows 游戏、Store 应用和部分 Linux 游戏：系统不允许 Pogue 把每位顾客在其中保存的内容分开存放（{error}）。"
+msgstr "这台电脑上无法显示 Windows 游戏、Store 应用和部分 Linux 游戏：系统不允许 Pogue 把每位访客在其中保存的内容分开存放（{error}）。"
 
 #: src/ui/sidebar.rs:183
 msgid "Windows hasn't shut down: end it now. What it hasn't saved is lost, and its disk may need checking the next time it starts."
