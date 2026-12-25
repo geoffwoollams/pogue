@@ -615,8 +615,7 @@ impl Session {
         // the focus can stay behind the desktop's panel (KDE keeps a full-screen window above it only while it is
         // active). Looked for every 50 ms for 30 seconds, and once it is active, done: a window the player chooses
         // later isn't taken away.
-        // (an Android game's window isn't an X11 one: there is none to find)
-        if pgid > 0 && !self.key.starts_with("android:") && std::env::var_os("POGUE_NO_FOCUS").is_none() {
+        if pgid > 0 && std::env::var_os("POGUE_NO_FOCUS").is_none() {
             let (key, prefix) = (self.key.clone(), prefix.map(|p| p.to_path_buf()));
             std::thread::spawn(move || {
                 let others: Vec<i32> = all_running().iter().filter(|k| **k != key).filter_map(|k| read_marker(k)).map(|o| o.pgid).collect();
