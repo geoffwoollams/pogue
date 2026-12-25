@@ -157,9 +157,65 @@ pub fn write_atomic(path: &Path, data: &[u8]) -> std::io::Result<()> {
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)?;
     }
-    let tmp = path.with_extension(format!("tmp{}", std::process::id()));
-    std::fs::write(&tmp, data)?;
-    std::fs::rename(&tmp, path)
+    replace(path, data, false)
+}
+
+/// The same for what must not be lost when the power goes: the file is on the disk before it takes the old one's place.
+pub fn write_safely(path: &Path, data: &[u8]) -> std::io::Result<()> {
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    replace(path, data, true)?;
+    path.parent().map_or(Ok(()), |d| std::fs::File::open(d)?.sync_all())
+}
+
+fn replace(path: &Path, data: &[u8], sync: bool) -> std::io::Result<()> {
+    use std::io::Write;
+    // (a name of its own for each write: threads write at once, and files that differ only in their ending)
+    static N: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    let n = N.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let tmp = path.with_extension(format!("tmp{}-{n}", std::process::id()));
+    let done = std::fs::File::create(&tmp).and_then(|mut f| {
+        f.write_all(data)?;
+        if sync { f.sync_all() } else { Ok(()) }
+    }).and_then(|_| std::fs::rename(&tmp, path));
+    if done.is_err() {
+        let _ = std::fs::remove_file(&tmp);
+    }
+    done
+}
+
+/// A file that doesn't read as what it should be, out of the way of the one written next: it may still be put right by hand.
+pub fn set_aside(path: &Path) -> std::io::Result<()> {
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
+    std::fs::rename(path, path.with_file_name(format!("{name}.damaged-{}", now())))
+}
+
+/// A JSON file that is about to be changed and written again. None yet is an empty one; one that is damaged is set aside
+/// first; one that can't be read now is an error, so that nothing is written over it.
+pub fn json_to_change<T: serde::de::DeserializeOwned + Default>(path: &Path) -> Result<T, String> {
+    let fail = |e: std::io::Error| format!("{}: {e}", path.display());
+    match std::fs::read(path) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(T::default()),
+        Err(e) => Err(fail(e)),
+        Ok(d) => match serde_json::from_slice(&d) {
+            Ok(t) => Ok(t),
+            Err(_) => set_aside(path).map(|_| T::default()).map_err(fail),
+        },
+    }
+}
+
+/// Settings: what can be read of them. In a damaged file, or one of a newer Pogue with a choice unknown here, every field
+/// that can be read by itself is kept, and the file as it was is kept beside it.
+pub fn json_settings<T: serde::de::DeserializeOwned + Default>(path: &Path, data: &[u8]) -> T {
+    if let Ok(t) = serde_json::from_slice(data) {
+        return t;
+    }
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
+    let _ = write_if_changed(&path.with_file_name(format!("{name}.damaged")), data);
+    let Ok(serde_json::Value::Object(all)) = serde_json::from_slice(data) else { return T::default() };
+    let good = all.into_iter().filter(|(k, v)| serde_json::from_value::<T>(serde_json::json!({ k.as_str(): v })).is_ok()).collect();
+    serde_json::from_value(serde_json::Value::Object(good)).unwrap_or_default()
 }
 
 /// Like `write_atomic`, but leaves the file alone when it already holds `data`. Returns whether it was written.
@@ -214,6 +270,43 @@ pub fn xml_unescape(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn damaged_files_are_kept() {
+        use std::collections::BTreeMap;
+        let d = std::env::temp_dir().join(format!("pogue-damaged-{}", std::process::id()));
+        let f = d.join("x.json");
+        type All = BTreeMap<String, u32>;
+        assert_eq!(json_to_change::<All>(&f), Ok(All::new()));
+        write_safely(&f, br#"{"a": 1}"#).unwrap();
+        assert_eq!(json_to_change::<All>(&f).unwrap()["a"], 1);
+        write_atomic(&f, br#"{"a": 1"#).unwrap();
+        assert_eq!(json_to_change::<All>(&f), Ok(All::new()));
+        let names = || std::fs::read_dir(&d).unwrap().flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect::<Vec<_>>();
+        assert!(names().len() == 1 && names()[0].starts_with("x.json.damaged-"), "{:?}", names());
+        // one that can't be read isn't taken for none, and what can't be written leaves nothing behind
+        std::fs::create_dir(&f).unwrap();
+        assert!(json_to_change::<All>(&f).is_err());
+        assert!(write_atomic(&f, b"x").is_err());
+        assert_eq!(names().len(), 2);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn settings_that_can_be_read_are_kept() {
+        let d = std::env::temp_dir().join(format!("pogue-settings-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        let f = d.join("settings.json");
+        let read = |s: &str| json_settings::<crate::settings::Settings>(&f, s.as_bytes());
+        assert_eq!(read(r#"{"gamertag": "Ana", "unknown": 1}"#).gamertag, "Ana");
+        assert!(!d.join("settings.json.damaged").exists());
+        let bad = r#"{"gamertag": "Ana", "sort": "SomethingNewer", "sidebar_hidden": true}"#;
+        let s = read(bad);
+        assert!(s.gamertag == "Ana" && s.sidebar_hidden);
+        assert_eq!(std::fs::read_to_string(d.join("settings.json.damaged")).unwrap(), bad);
+        assert_eq!(read("{\"gamertag\": \"A").gamertag, "");
+        let _ = std::fs::remove_dir_all(&d);
+    }
 
     #[test]
     fn manifest_paths_ignore_case() {

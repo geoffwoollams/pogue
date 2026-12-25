@@ -210,8 +210,12 @@ impl History {
     pub fn load(&self) -> Index {
         read_json(&self.index_file())
     }
+    /// The index, to change and write it again.
+    fn load_to_change(&self) -> Result<Index, String> {
+        util::json_to_change(&self.index_file())
+    }
     fn save(&self, i: &Index) -> Result<(), String> {
-        write_json(&self.index_file(), i)
+        write_safely(&self.index_file(), i)
     }
     fn contents(&self) -> PathBuf {
         self.dir.join("files")
@@ -227,7 +231,7 @@ impl History {
     }
     pub fn pin(&self, id: u64, on: bool) -> Result<(), String> {
         let _one = self.lock()?;
-        let mut i = self.load();
+        let mut i = self.load_to_change()?;
         i.copies.iter_mut().filter(|c| c.id == id).for_each(|c| c.pinned = on);
         self.save(&i)
     }
@@ -251,9 +255,10 @@ impl History {
         let _one = self.lock()?;
         let taken = self.copy(base, units, Why::Played, None);
         if let Err(e) = &taken {
-            let mut i = self.load();
-            i.failed = Some(e.clone());
-            let _ = self.save(&i);
+            if let Ok(mut i) = self.load_to_change() {
+                i.failed = Some(e.clone());
+                let _ = self.save(&i);
+            }
         }
         taken
     }
@@ -268,7 +273,7 @@ impl History {
         if size > ROOM {
             return Err(t!("the saves are too large to keep copies of ({size})", size = util::human_size(size)));
         }
-        let mut index = self.load();
+        let mut index = self.load_to_change()?;
         let last = index.copies.iter().find(|c| c.id == index.current).cloned().unwrap_or_default();
         let known: BTreeMap<&str, &Entry> = last.files.iter().map(|f| (f.path.as_str(), f)).collect();
         let same = |f: &(String, u64, i64)| known.get(f.0.as_str()).is_some_and(|k| (k.size, k.time) == (f.1, f.2));
@@ -342,6 +347,11 @@ impl History {
 
     /// Contents no copy has any more.
     fn clean(&self, index: &Index) {
+        // (those of an index that was damaged can still be saved by hand)
+        let damaged = |e: std::fs::DirEntry| e.file_name().to_string_lossy().starts_with("index.json.damaged");
+        if std::fs::read_dir(&self.dir).into_iter().flatten().flatten().any(damaged) {
+            return;
+        }
         let used: HashSet<&str> = index.copies.iter().flat_map(|c| &c.files).map(|f| f.sha256.as_str()).collect();
         for e in std::fs::read_dir(self.contents()).into_iter().flatten().flatten() {
             if !used.contains(e.file_name().to_string_lossy().as_ref()) {
@@ -378,7 +388,7 @@ impl History {
             return done;
         }
         let _ = std::fs::remove_dir_all(&work);
-        let mut index = self.load();
+        let mut index = self.load_to_change()?;
         index.current = id;
         self.save(&index)
     }
@@ -419,6 +429,11 @@ impl History {
 
 const PLAN: &str = "plan.json";
 
+fn write_safely(file: &Path, what: &impl Serialize) -> Result<(), String> {
+    let json = serde_json::to_vec_pretty(what).map_err(|e| e.to_string())?;
+    util::write_safely(file, &json).map_err(|e| format!("{}: {e}", file.display()))
+}
+
 fn work_folder(base: &Path) -> PathBuf {
     base.join(".pogue-earlier-saves")
 }
@@ -432,7 +447,7 @@ fn exists(p: &Path) -> bool {
 fn swap(base: &Path, work: &Path, units: &[String]) -> Result<(), String> {
     let old = |i: usize| work.join("old").join(i.to_string());
     std::fs::create_dir_all(work.join("old")).map_err(|e| e.to_string())?;
-    write_json(&work.join(PLAN), &units.to_vec())?;
+    write_safely(&work.join(PLAN), &units.to_vec())?;
     let done = (|| -> std::io::Result<()> {
         for (i, u) in units.iter().enumerate() {
             let (place, new) = (base.join(u), work.join("new").join(u));
@@ -475,7 +490,15 @@ fn recover(base: &Path) -> Result<(), String> {
         return Ok(());
     }
     if work.join(PLAN).is_file() {
-        let units: Vec<String> = read_json(&work.join(PLAN));
+        let units: Vec<String> = std::fs::read(work.join(PLAN)).ok().and_then(|d| serde_json::from_slice(&d).ok()).unwrap_or_default();
+        if units.is_empty() && std::fs::read_dir(work.join("old")).is_ok_and(|mut d| d.next().is_some()) {
+            // (what is in there are the only saves: they are never thrown away)
+            let kept = base.join(format!(".pogue-earlier-saves-kept-{}", util::now()));
+            return Err(match std::fs::rename(&work, &kept) {
+                Ok(()) => format!("the plan can't be read: what was moved away is in {}", kept.display()),
+                Err(e) => e.to_string(),
+            });
+        }
         for (i, u) in units.iter().enumerate().filter(|(_, u)| is_inside(u)) {
             let (old, place) = (work.join("old").join(i.to_string()), base.join(u));
             if exists(&old) {
@@ -679,6 +702,38 @@ mod tests {
             let done = steps == 4;
             assert_eq!((d.read("a/f").as_deref(), d.read("b/f").is_some(), w.exists()), (Some(if done { "then" } else { "now" }), done, false), "{steps}");
         }
+    }
+
+    #[test]
+    fn a_plan_that_cant_be_read_throws_nothing_away() {
+        let d = Dir::new("noplan");
+        let (b, w) = (d.base(), work_folder(&d.base()));
+        d.write(".pogue-earlier-saves/old/0/f", "now");
+        std::fs::write(w.join(PLAN), "").unwrap();
+        ready(&b);
+        assert!(!w.exists());
+        let kept = std::fs::read_dir(&b).unwrap().flatten().find(|e| e.file_name().to_string_lossy().starts_with(".pogue-earlier-saves-kept-")).unwrap();
+        assert_eq!(std::fs::read_to_string(kept.path().join("old/0/f")).unwrap(), "now");
+    }
+
+    #[test]
+    fn a_damaged_index_loses_no_copies() {
+        let d = Dir::new("damaged");
+        let (h, b, u) = (d.history(), d.base(), units(&["a"]));
+        d.write("a/f", "one");
+        h.take(&b, &u).unwrap();
+        let files = || std::fs::read_dir(h.contents()).unwrap().count();
+        assert_eq!(files(), 1);
+        std::fs::write(h.index_file(), "{\"copies\": [{\"why\": \"SomethingNew").unwrap();
+        d.write("a/f", "two, longer");
+        assert!(h.take(&b, &u).unwrap());
+        assert_eq!((h.load().copies.len(), files()), (1, 2));
+        assert!(std::fs::read_dir(&h.dir).unwrap().flatten().any(|e| e.file_name().to_string_lossy().starts_with("index.json.damaged-")));
+        // one that can't be read just now stays as it is
+        std::fs::remove_file(h.index_file()).unwrap();
+        std::fs::create_dir(h.index_file()).unwrap();
+        d.write("a/f", "three, longer still");
+        assert!(h.take(&b, &u).is_err() && h.index_file().is_dir());
     }
 
     #[test]

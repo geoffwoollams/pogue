@@ -362,7 +362,7 @@ impl Settings {
     }
     pub fn load() -> Self {
         match std::fs::read(Self::path()) {
-            Ok(d) => serde_json::from_slice(&d).unwrap_or_default(),
+            Ok(d) => util::json_settings(&Self::path(), &d),
             // the first start: maximised, or fullscreen on a Steam Deck (or in gamescope); after that the window opens
             // as it was last closed (ui::window_state keeps both)
             Err(_) => {
@@ -408,7 +408,7 @@ impl State {
         paths::gui_data().join("state.json")
     }
     pub fn load() -> Self {
-        std::fs::read(Self::path()).ok().and_then(|d| serde_json::from_slice(&d).ok()).unwrap_or_default()
+        std::fs::read(Self::path()).map(|d| util::json_settings(&Self::path(), &d)).unwrap_or_default()
     }
     pub fn save(&self) {
         if let Ok(data) = serde_json::to_vec_pretty(self) {

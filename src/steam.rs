@@ -140,10 +140,15 @@ fn launch_options(app: &App) -> String {
     format!("--run {}", app.id())
 }
 
-fn entries(file: &Path) -> Vec<(String, Value)> {
-    std::fs::read(file).ok().and_then(|d| parse(&d).ok()).and_then(|top| {
-        top.into_iter().find(|(k, _)| k.eq_ignore_ascii_case("shortcuts")).and_then(|(_, v)| match v { Value::Map(m) => Some(m), _ => None })
-    }).unwrap_or_default()
+/// The shortcuts there are. An error: there may be some that can't be read, so the file has to stay as it is.
+fn entries(file: &Path) -> Result<Vec<(String, Value)>, String> {
+    let fail = |e: String| format!("{}: {e}", file.display());
+    let data = match std::fs::read(file) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        r => r.map_err(|e| fail(e.to_string()))?,
+    };
+    let top = parse(&data).map_err(fail)?;
+    Ok(top.into_iter().find(|(k, _)| k.eq_ignore_ascii_case("shortcuts")).and_then(|(_, v)| match v { Value::Map(m) => Some(m), _ => None }).unwrap_or_default())
 }
 
 fn get<'a>(m: &'a [(String, Value)], key: &str) -> Option<&'a Value> {
@@ -173,7 +178,7 @@ pub fn migrate_shortcuts() -> bool {
     let (old_data, new_data) = (format!("{}/", paths::data_home().join("wine-uwp-gui").display()), format!("{}/", paths::gui_data().display()));
     for c in user_configs() {
         let file = c.join("shortcuts.vdf");
-        let mut list = entries(&file);
+        let mut list = entries(&file).unwrap_or_default();
         if migrate_entries(&mut list, &exe, &old_data, &new_data) {
             let _ = std::fs::copy(&file, file.with_extension("vdf.pogue.bak"));
             if util::write_atomic(&file, &serialize(&[("shortcuts".into(), Value::Map(list))])).is_err() {
@@ -195,7 +200,7 @@ pub fn repoint_shortcuts(exe: &Path) -> bool {
     let data = format!("{}/", paths::gui_data().display());
     for c in user_configs() {
         let file = c.join("shortcuts.vdf");
-        let mut list = entries(&file);
+        let mut list = entries(&file).unwrap_or_default();
         if migrate_entries(&mut list, &exe, &data, &data) {
             let _ = std::fs::copy(&file, file.with_extension("vdf.pogue.bak"));
             if util::write_atomic(&file, &serialize(&[("shortcuts".into(), Value::Map(list))])).is_err() {
@@ -232,7 +237,7 @@ fn migrate_entries(list: &mut [(String, Value)], exe: &str, old_data: &str, new_
 
 /// Is the app in Steam (for any user)?
 pub fn has_shortcut(app: &App) -> bool {
-    user_configs().iter().any(|c| entries(&c.join("shortcuts.vdf")).iter().any(|(_, e)| is_ours(e, app)))
+    user_configs().iter().any(|c| entries(&c.join("shortcuts.vdf")).unwrap_or_default().iter().any(|(_, e)| is_ours(e, app)))
 }
 
 /// Add (or update) the app's shortcut for every Steam user. Steam must be closed.
@@ -276,7 +281,7 @@ pub fn add(app: &App) -> Result<usize, String> {
     let mut n = 0;
     for c in &configs {
         let file = c.join("shortcuts.vdf");
-        let mut list = entries(&file);
+        let mut list = entries(&file)?;
         list.retain(|(_, e)| !is_ours(e, app));
         list.push((String::new(), entry.clone()));
         for (i, (k, _)) in list.iter_mut().enumerate() {
@@ -308,7 +313,7 @@ pub fn remove(app: &App) -> Result<(), String> {
     }
     for c in user_configs() {
         let file = c.join("shortcuts.vdf");
-        let mut list = entries(&file);
+        let mut list = entries(&file).unwrap_or_default();
         let before = list.len();
         list.retain(|(_, e)| !is_ours(e, app));
         if list.len() == before {

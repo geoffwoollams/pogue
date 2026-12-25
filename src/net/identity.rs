@@ -27,7 +27,12 @@ impl Identity {
 
     pub fn load_from(dir: &std::path::Path) -> Result<Identity, String> {
         let file = dir.join("identity.key");
-        if let Ok(b) = std::fs::read(&file) {
+        // (only when there is none: the computers that trust this one know it by its key)
+        let there = std::fs::read(&file);
+        if let Some(e) = there.as_ref().err().filter(|e| e.kind() != std::io::ErrorKind::NotFound) {
+            return Err(format!("{}: {e}", file.display()));
+        }
+        if let Ok(b) = there {
             if b.len() == 2 * KEY_LEN {
                 let mut id = Identity { private: [0; KEY_LEN], public: [0; KEY_LEN] };
                 id.private.copy_from_slice(&b[..KEY_LEN]);

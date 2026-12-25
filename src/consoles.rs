@@ -17,6 +17,7 @@ use std::os::unix::process::{CommandExt, ExitStatusExt};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 pub mod detect;
@@ -828,7 +829,32 @@ impl Console {
         self.dir().join("games.json")
     }
     pub fn games(self) -> BTreeMap<String, Known> {
-        read_json(&self.games_file())
+        self.games_kept().as_ref().clone()
+    }
+
+    /// The same, read again only when the file is another one: it is asked for once for each game of a library.
+    fn games_kept(self) -> Arc<BTreeMap<String, Known>> {
+        use std::os::unix::fs::MetadataExt;
+        type Kept = ((u64, u64, i64, i64), Arc<BTreeMap<String, Known>>);
+        static KEPT: Mutex<BTreeMap<PathBuf, Kept>> = Mutex::new(BTreeMap::new());
+        let file = self.games_file();
+        let Ok(m) = std::fs::metadata(&file) else { return Default::default() };
+        let stamp = (m.ino(), m.len(), m.ctime(), m.ctime_nsec());
+        if let Some((_, games)) = KEPT.lock().unwrap_or_else(|e| e.into_inner()).get(&file).filter(|k| k.0 == stamp) {
+            return games.clone();
+        }
+        let games: Arc<BTreeMap<String, Known>> = Arc::new(read_json(&file));
+        // (one written just now may be written again without its time telling)
+        let old = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).is_ok_and(|n| n.as_secs() as i64 - m.ctime() > 2);
+        if old {
+            KEPT.lock().unwrap_or_else(|e| e.into_inner()).insert(file, (stamp, games.clone()));
+        }
+        games
+    }
+
+    /// The games, to change and write them again.
+    fn games_to_change(self) -> Result<BTreeMap<String, Known>, String> {
+        util::json_to_change(&self.games_file())
     }
 
     fn to_game(self, id: &str, k: &Known) -> Game {
@@ -919,7 +945,7 @@ impl Console {
                 }
             }
             let one = lock_games();
-            let mut all = self.games();
+            let mut all = self.games_to_change()?;
             for k in some {
                 let base = self.base(&k);
                 crate::folders::Kept::change(|kept| kept.removed.retain(|r| r.0 != self.source().key() || r.1 != base));
@@ -1020,7 +1046,13 @@ impl Console {
                 }
                 let name = k.name.clone();
                 let _one = lock_games();
-                let mut all = self.games();
+                let mut all = match self.games_to_change() {
+                    Ok(all) => all,
+                    Err(e) => {
+                        failed = Some(e);
+                        continue;
+                    }
+                };
                 let before = all.clone();
                 let (id, is_new) = self.join(&mut all, k, &|id, p| crate::folders::is_there(&format!("{key}:{id}"), p));
                 if all != before {
@@ -1079,7 +1111,7 @@ impl Console {
 
     pub fn allow(self, id: &str) -> Result<(), String> {
         let _one = lock_games();
-        let mut all = self.games();
+        let mut all = self.games_to_change()?;
         if let Some(k) = all.get_mut(id) {
             k.allowed = true;
             // (one that was sent has no program in its folder that may be run, and it may start others)
@@ -1091,7 +1123,7 @@ impl Console {
     }
 
     pub fn known(self, id: &str) -> Option<Known> {
-        self.games().remove(id)
+        self.games_kept().get(id).cloned()
     }
 
     /// Whose earlier saves there are of a game: a history, where it is, what is in it, and whether all games share it.
@@ -1162,7 +1194,7 @@ impl Console {
     /// Change what is kept about a game.
     pub fn change(self, id: &str, how: impl FnOnce(&mut Known)) -> Result<(), String> {
         let _one = lock_games();
-        let mut all = self.games();
+        let mut all = self.games_to_change()?;
         let Some(k) = all.get_mut(id) else { return Ok(()) };
         how(k);
         write_json(&self.games_file(), &all)
@@ -1182,7 +1214,7 @@ impl Console {
     /// Take a game out of the library. Its files stay; its saves, and what it installed, go if the player wants them to.
     pub fn remove(self, id: &str, saves: bool, installed: bool) -> Result<(), String> {
         let one = lock_games();
-        let mut all = self.games();
+        let mut all = self.games_to_change()?;
         let Some(k) = all.remove(id) else { return Ok(()) };
         write_json(&self.games_file(), &all)?;
         drop(one);
