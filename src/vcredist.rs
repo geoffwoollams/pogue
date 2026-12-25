@@ -153,12 +153,26 @@ fn names_in(exe: &Path, names: &[&str]) -> Vec<String> {
     if f.take(64 << 20).read_to_end(&mut bytes).is_err() {
         return Vec::new();
     }
-    bytes.make_ascii_lowercase();
-    names.iter().filter(|n| {
-        let wide: Vec<u8> = n.bytes().flat_map(|b| [b, 0]).collect();
-        let contains = |needle: &[u8]| bytes.windows(needle.len()).any(|w| w == needle);
-        contains(n.as_bytes()) || contains(&wide)
-    }).map(|n| n.to_string()).collect()
+    named(&bytes, names)
+}
+
+/// Those of the names, lower case and all ending in .ocx, that are in there. One look through the bytes: only what
+/// comes before each .ocx is compared.
+fn named(bytes: &[u8], names: &[&str]) -> Vec<String> {
+    let is = |at: Option<usize>, s: &[u8], step: usize| at.and_then(|a| bytes.get(a..a + s.len() * step))
+        .is_some_and(|b| b.chunks(step).zip(s).all(|(b, c)| b[0].eq_ignore_ascii_case(c) && b[1..].iter().all(|z| *z == 0)));
+    let mut found = vec![false; names.len()];
+    for i in bytes.iter().enumerate().filter(|(_, b)| **b == b'.').map(|(i, _)| i) {
+        for step in [1, 2] {
+            if is(Some(i), b".ocx", step) {
+                for (n, found) in names.iter().zip(&mut found) {
+                    let stem = n.trim_end_matches(".ocx").as_bytes();
+                    *found |= is(i.checked_sub(stem.len() * step), stem, step);
+                }
+            }
+        }
+    }
+    names.iter().zip(found).filter(|(_, f)| *f).map(|(n, _)| n.to_string()).collect()
 }
 
 /// What a program and the DLLs beside it import (a game's plugins and engine DLLs: `mfc100u.dll` may be asked for by one of
@@ -321,6 +335,30 @@ fn mono_ready(rt: &Runtime, prefix: &Path, store: &Path) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn controls_named_in_a_program() {
+        // (each name looked for by itself)
+        let slowly = |bytes: &[u8]| -> Vec<String> {
+            let b = bytes.to_ascii_lowercase();
+            OCX.iter().filter(|n| {
+                let wide: Vec<u8> = n.bytes().flat_map(|b| [b, 0]).collect();
+                b.windows(n.len()).any(|w| w == n.as_bytes()) || b.windows(wide.len()).any(|w| w == wide)
+            }).map(|n| n.to_string()).collect()
+        };
+        assert!(OCX.iter().all(|n| n.ends_with(".ocx") && !n.trim_end_matches(".ocx").contains('.') && *n == n.to_lowercase()));
+        let wide = |s: &str| s.bytes().flat_map(|b| [b, 0]).collect::<Vec<u8>>();
+        let (a, b, c) = (OCX[0].to_uppercase(), OCX[OCX.len() - 1], OCX[1]);
+        let inputs = [a.as_bytes().to_vec(), wide(&a), wide(b), [b"xx".to_vec(), wide(b), c.as_bytes().to_vec()].concat(), [vec![1], wide(c), vec![b'.', b'o']].concat(),
+                      wide(b)[..b.len() * 2 - 1].to_vec(), b.as_bytes()[1..].to_vec(), b".ocx".to_vec(), Vec::new(), [&a.as_bytes()[..3], b"\0", &a.as_bytes()[3..]].concat()];
+        for i in &inputs {
+            assert_eq!(named(i, &OCX), slowly(i));
+        }
+        assert_eq!(named(&inputs[1], &OCX), [OCX[0]]);
+        for n in OCX {
+            assert_eq!(named(n.as_bytes(), &OCX), slowly(n.as_bytes()));
+        }
+    }
 
     #[test]
     fn games_with_their_own_dotnet() {

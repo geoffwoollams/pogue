@@ -1057,11 +1057,14 @@ fn wait_prefix(rt: &Runtime, prefix: &Path, runner: Runner, stop: Option<&dyn Fn
         Runner::Umu => {
             let m = procs::Matcher { prefix: Some(prefix.to_path_buf()), ..Default::default() };
             let mut quiet = 0;
-            while quiet < 3 {
+            loop {
                 if stop.map(|s| s()).unwrap_or(false) {
                     return;
                 }
                 quiet = if m.find(&procs::scan()).is_empty() { quiet + 1 } else { 0 };
+                if quiet >= 3 {
+                    return;
+                }
                 std::thread::sleep(std::time::Duration::from_secs(1));
             }
         }

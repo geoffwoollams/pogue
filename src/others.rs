@@ -12,6 +12,7 @@ use crate::{paths, play, util, wingames};
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum Source {
@@ -513,10 +514,24 @@ fn fetch_art(todo: Vec<(String, PathBuf)>) {
     if todo.is_empty() || crate::arcade::files::online().is_err() {
         return;
     }
+    // (one at a time: the next look at the launchers asks for what is still missing)
+    static BUSY: AtomicBool = AtomicBool::new(false);
+    if BUSY.swap(true, Ordering::SeqCst) {
+        return;
+    }
     std::thread::spawn(move || {
+        struct Done;
+        impl Drop for Done {
+            fn drop(&mut self) {
+                BUSY.store(false, Ordering::SeqCst);
+            }
+        }
+        let _done = Done;
         for (url, dest) in todo {
+            // (tried again another day)
             let failed = dest.with_extension("failed");
-            if failed.exists() {
+            let day = std::time::Duration::from_secs(24 * 3600);
+            if failed.metadata().and_then(|m| m.modified()).is_ok_and(|t| t.elapsed().is_ok_and(|e| e < day)) {
                 continue;
             }
             let tmp = dest.with_extension("part");
@@ -861,7 +876,12 @@ pub fn run(g: &Game) -> play::Outcome {
             if launcher_exit.is_none() && g.source != Source::Steam {
                 unsafe { libc::kill(-(child.id() as i32), libc::SIGTERM) };
             }
-            std::thread::sleep(std::time::Duration::from_secs(3));
+            // (three seconds to end by themselves; over when nothing was there for half a second)
+            let (asked, mut gone) = (std::time::Instant::now(), 0);
+            while gone < 5 && asked.elapsed() < std::time::Duration::from_secs(3) {
+                std::thread::sleep(std::time::Duration::from_millis(100));
+                gone = if g.matcher.find(&procs::scan()).is_empty() { gone + 1 } else { 0 };
+            }
             let procs = procs::scan();
             procs::signal(&g.matcher.find(&procs), libc::SIGKILL);
             for p in g.matcher.prefixes(&procs) {

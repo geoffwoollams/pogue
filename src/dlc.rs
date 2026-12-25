@@ -144,7 +144,14 @@ pub fn fetch_if_missing(rt: &Runtime, app: &crate::apps::App) -> Option<Catalogu
     let (tx, rx) = std::sync::mpsc::channel();
     let (rt, name, target) = (rt.clone(), app.name.clone(), Target::for_app(rt, app));
     std::thread::spawn(move || { let _ = tx.send(fetch(&rt, &name, &target).ok()); });
-    rx.recv_timeout(FIRST_FETCH_WAIT).ok().flatten()
+    let until = std::time::Instant::now() + FIRST_FETCH_WAIT;
+    while !crate::play::stop_requested() && std::time::Instant::now() < until {
+        match rx.recv_timeout(std::time::Duration::from_millis(100)) {
+            Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
+            r => return r.ok().flatten(),
+        }
+    }
+    None
 }
 
 /// Whether the runner's Wine knows `--list-dlc` (wine-pogue's ntdll patch): an older one would start the game instead.

@@ -16,9 +16,12 @@ use crate::runtime::Runtime;
 use crate::{paths, util};
 use serde::{Deserialize, Serialize};
 use std::io::Write;
-use std::path::PathBuf;
+use std::collections::HashMap;
+use std::os::unix::fs::MetadataExt;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, SystemTime};
 
 #[derive(Serialize, Deserialize, Default, Clone, Debug)]
 #[serde(default)]
@@ -66,7 +69,81 @@ fn marker_path(key: &str) -> PathBuf {
 }
 
 pub fn record(key: &str) -> Record {
-    std::fs::read(record_path(key)).ok().and_then(|d| serde_json::from_slice(&d).ok()).unwrap_or_default()
+    record_in(&record_path(key))
+}
+
+fn record_in(file: &Path) -> Record {
+    std::fs::read(file).ok().and_then(|d| serde_json::from_slice(&d).ok()).unwrap_or_default()
+}
+
+/// The games' play records and running markers, read again only when something in their folder changed: every record and
+/// marker is made, replaced (by a rename) and removed there, which changes the folder's own date.
+#[derive(Default)]
+pub struct Records {
+    dir: PathBuf,
+    /// The folder's date when it was last read.
+    date: Option<SystemTime>,
+    /// Per game, the file its record was read from: its date, size and inode.
+    files: HashMap<String, (SystemTime, u64, u64)>,
+    all: HashMap<String, Record>,
+    markers: Vec<String>,
+    changes: u64,
+}
+
+impl Records {
+    pub fn get(&self, key: &str) -> Option<&Record> {
+        self.all.get(key)
+    }
+
+    /// Goes up whenever a record changed.
+    pub fn changes(&self) -> u64 {
+        self.changes
+    }
+
+    pub fn look(&mut self) {
+        self.look_in(&paths::play_dir());
+    }
+
+    fn look_in(&mut self, dir: &Path) {
+        let date = std::fs::metadata(dir).and_then(|m| m.modified()).ok();
+        // (another change just after the last look can have left the same date: dates are only so fine)
+        let old = date.is_some_and(|d| SystemTime::now().duration_since(d).is_ok_and(|e| e > Duration::from_secs(3)));
+        if self.dir == dir && date.is_some() && self.date == date {
+            return;
+        }
+        if self.dir != dir {
+            *self = Records { dir: dir.to_path_buf(), changes: self.changes + 1, ..Default::default() };
+        }
+        self.date = date.filter(|_| old);
+        self.markers.clear();
+        let mut there = HashMap::new();
+        for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+            let n = e.file_name().to_string_lossy().to_string();
+            if let Some(key) = n.strip_suffix(".running") {
+                self.markers.push(key.to_string());
+            } else if let Some((key, m)) = n.strip_suffix(".json").and_then(|k| Some((k, std::fs::metadata(e.path()).ok()?))) {
+                let stamp = (m.modified().unwrap_or(SystemTime::UNIX_EPOCH), m.len(), m.ino());
+                if self.files.get(key) != Some(&stamp) {
+                    self.all.insert(key.to_string(), record_in(&e.path()));
+                    self.changes += 1;
+                }
+                there.insert(key.to_string(), stamp);
+            }
+        }
+        if self.all.len() != there.len() {
+            self.all.retain(|k, _| there.contains_key(k));
+            self.changes += 1;
+        }
+        self.files = there;
+    }
+
+    /// Like `all_running` and `all_alive`, of the markers there were at the last look.
+    pub fn running(&self) -> Vec<String> {
+        self.markers.iter().filter(|k| running(k).is_some()).cloned().collect()
+    }
+    pub fn alive(&self) -> Vec<String> {
+        self.markers.iter().filter(|k| alive_pid(k).is_some()).cloned().collect()
+    }
 }
 
 fn save_record(key: &str, r: &Record) {
@@ -702,34 +779,43 @@ pub fn ended_but_there(pid: i32) -> Option<std::process::ExitStatus> {
 /// moment: a launcher may start the game just as it exits). `on_stop` is called while it waits whenever Stop was asked.
 pub fn wait_game_gone(pgid: i32, mut on_stop: impl FnMut()) {
     let mut quiet = 0;
-    while quiet < 3 {
+    // (one that is known to be the game's is enough: the others needn't be looked for while it is there)
+    let mut known: Option<i32> = None;
+    loop {
         if stop_requested() {
             on_stop();
         }
-        quiet = if game_processes(pgid) == 0 { quiet + 1 } else { 0 };
+        known = known.filter(|p| is_the_games(*p, pgid));
+        if known.is_none() {
+            match game_process(pgid) {
+                Ok(found) => known = found,
+                // where /proc can't be read the game is taken as running until the prefix is gone
+                Err(_) => known = Some(0),
+            }
+        }
+        quiet = if known.is_none() { quiet + 1 } else { 0 };
+        if quiet >= 3 {
+            break;
+        }
         std::thread::sleep(std::time::Duration::from_millis(250));
     }
 }
 
-/// How many processes in the game's process group aren't Wine's own background ones: the game (or what it started).
-/// Where /proc can't be read, one: the game is taken as running until the prefix is gone.
-fn game_processes(pgid: i32) -> usize {
-    let Ok(rd) = std::fs::read_dir("/proc") else { return 1 };
-    let mut n = 0;
-    for e in rd.flatten() {
-        let name = e.file_name();
-        let Some(pid) = name.to_str().and_then(|s| s.parse::<i32>().ok()) else { continue };
-        let Some((pgrp, zombie)) = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok().and_then(|s| parse_stat(&s)) else { continue };
-        if pgrp != pgid || zombie || ended_but_there(pid).is_some() {
-            continue;
-        }
-        let cmdline = std::fs::read(format!("/proc/{pid}/cmdline")).unwrap_or_default();
-        let arg0 = String::from_utf8_lossy(cmdline.split(|b| *b == 0).next().unwrap_or(&[])).to_string();
-        if arg0.is_empty() || !is_wine_background(program_name(&arg0)) {
-            n += 1;
-        }
+/// Whether this process is in the game's process group, still running, and none of Wine's own background ones: the game, or what
+/// it started.
+fn is_the_games(pid: i32, pgid: i32) -> bool {
+    let Some((pgrp, zombie)) = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok().and_then(|s| parse_stat(&s)) else { return false };
+    if pgrp != pgid || zombie || ended_but_there(pid).is_some() {
+        return false;
     }
-    n
+    let cmdline = std::fs::read(format!("/proc/{pid}/cmdline")).unwrap_or_default();
+    let arg0 = String::from_utf8_lossy(cmdline.split(|b| *b == 0).next().unwrap_or(&[])).to_string();
+    arg0.is_empty() || !is_wine_background(program_name(&arg0))
+}
+
+/// A process of the game's, if there is one.
+fn game_process(pgid: i32) -> std::io::Result<Option<i32>> {
+    Ok(std::fs::read_dir("/proc")?.flatten().filter_map(|e| e.file_name().to_str()?.parse().ok()).find(|pid| is_the_games(*pid, pgid)))
 }
 
 /// The --run mode's work: run the game to the end and record it (with the runner's Wine; what wine-pogue's run-app.sh did before pogue15).
@@ -1081,6 +1167,45 @@ mod tests {
     }
 
     #[test]
+    fn records_are_read_when_they_change() {
+        let dir = std::env::temp_dir().join(format!("pogue-records-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let save = |k: &str, seconds: u64| util::write_atomic(&dir.join(format!("{k}.json")), &serde_json::to_vec(&Record { seconds, ..Default::default() }).unwrap()).unwrap();
+        let seconds = |r: &Records, k: &str| r.get(k).map(|r| r.seconds);
+        let mut r = Records::default();
+        r.look_in(&dir);
+        assert_eq!((seconds(&r, "a"), r.markers.len()), (None, 0));
+        // changes one right after another, within one tick of the file system's clock
+        for n in 1..20 {
+            save("a", n);
+            r.look_in(&dir);
+            assert_eq!(seconds(&r, "a"), Some(n));
+        }
+        save("b", 5);
+        std::fs::write(dir.join("a.running"), "").unwrap();
+        r.look_in(&dir);
+        assert_eq!((seconds(&r, "a"), seconds(&r, "b"), r.markers.clone()), (Some(19), Some(5), vec!["a".to_string()]));
+        // nothing new: the same count, whether the folder is read again or not
+        let n = r.changes();
+        r.look_in(&dir);
+        std::fs::File::open(&dir).unwrap().set_modified(SystemTime::now() - Duration::from_secs(60)).unwrap();
+        r.look_in(&dir);
+        r.look_in(&dir);
+        assert!(r.date.is_some());
+        assert_eq!(r.changes(), n);
+        std::fs::remove_file(dir.join("b.json")).unwrap();
+        std::fs::remove_file(dir.join("a.running")).unwrap();
+        r.look_in(&dir);
+        assert_eq!((seconds(&r, "a"), seconds(&r, "b"), r.markers.len()), (Some(19), None, 0));
+        assert!(r.changes() > n);
+        // another player's folder
+        let other = dir.join("other");
+        r.look_in(&other);
+        assert_eq!(seconds(&r, "a"), None);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn a_playstation_3_game_gets_longer_to_close() {
         let s = |k| stop_grace(k).as_secs();
         assert_eq!((s("ps3:bcus98362"), s("ps2:slus-20439"), s("xbox:4d530064"), s("some.app")), (32, 17, 17, 10));
@@ -1126,8 +1251,13 @@ mod tests {
     fn game_processes_of_a_group() {
         // this test's own process group holds the test binary, which isn't a Wine background process
         let pgid = unsafe { libc::getpgid(0) };
-        assert!(game_processes(pgid) >= 1);
-        assert_eq!(game_processes(i32::MAX), 0);
+        let found = game_process(pgid).unwrap().unwrap();
+        assert!(is_the_games(found, pgid) && !is_the_games(found, i32::MAX));
+        assert_eq!(game_process(i32::MAX).unwrap(), None);
+        // over as soon as it has been quiet three times
+        let began = std::time::Instant::now();
+        wait_game_gone(i32::MAX, || ());
+        assert!(began.elapsed() < std::time::Duration::from_millis(740));
     }
 
     #[test]
