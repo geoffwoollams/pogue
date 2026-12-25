@@ -184,12 +184,6 @@ pub fn main(pkg: &str, from_gui: bool, open: Option<String>) -> i32 {
     o.exit
 }
 
-fn tail(p: &PathBuf, n: usize) -> String {
-    let text = std::fs::read_to_string(p).unwrap_or_default();
-    let lines: Vec<&str> = text.lines().collect();
-    lines[lines.len().saturating_sub(n)..].join("\n")
-}
-
 /// The app, wine-pogue's version and the run's log, for "Submit Report" (crash_report.rs).
 type Report = (crate::apps::App, String, PathBuf);
 
@@ -272,7 +266,7 @@ impl eframe::App for ErrorWindow {
 }
 
 pub fn show_error(title: String, text: String, log: Option<PathBuf>, crash: Option<PathBuf>, report: Option<Report>) {
-    let tail = crash.as_ref().map(|c| tail(c, 25)).or_else(|| log.as_ref().map(|l| tail(l, 25))).unwrap_or_default();
+    let tail = crash.as_ref().map(|c| crate::crash_report::tail(c, 25)).or_else(|| log.as_ref().map(|l| crate::crash_report::tail(l, 25))).unwrap_or_default();
     let opts = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title(title.clone())

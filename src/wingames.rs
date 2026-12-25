@@ -1718,7 +1718,7 @@ pub(crate) fn cd_drive(rt: &Runtime, prefix: &Path) {
 
 /// The likeliest reason in a Wine log for a game that didn't start.
 fn last_error(log: &Path) -> Option<String> {
-    let text = std::fs::read_to_string(log).ok()?;
+    let text = String::from_utf8_lossy(&std::fs::read(log).ok()?).into_owned();
     text.lines().rev().map(str::trim).find(|l| {
         let l = l.to_lowercase();
         l.contains("could not load") || l.contains("not found") || l.contains("cannot find") || l.starts_with("err:")

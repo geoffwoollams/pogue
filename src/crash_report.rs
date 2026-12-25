@@ -8,7 +8,7 @@ use std::path::Path;
 /// Where "Submit Report" sends crash reports: a POST of JSON (see `submit`).
 pub const URL: &str = "https://geoffwoollams.com/pogue_crash_report.php";
 
-fn tail(p: &Path, n: usize) -> String {
+pub fn tail(p: &Path, n: usize) -> String {
     // (a line has 5000 letters at most in what is read of it: a log may be any size, and any bytes)
     let Ok((all, end, _)) = diag::read_ends(p, 0, n * 5000) else { return String::new() };
     let t = String::from_utf8_lossy(end.as_deref().unwrap_or(&all));

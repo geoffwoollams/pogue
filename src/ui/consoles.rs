@@ -14,6 +14,12 @@ use eframe::egui::{self, RichText};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
+#[derive(Default)]
+struct Facts {
+    found: Option<(String, Vec<String>, Option<u64>, std::time::Instant)>,
+    looking: bool,
+}
+
 /// One console's.
 #[derive(Default)]
 pub(super) struct ConsoleUi {
@@ -23,10 +29,10 @@ pub(super) struct ConsoleUi {
     /// The game whose options the sidebar shows, its options, and what there is for it alone (None: being read).
     edit: Option<(String, Options, Arc<Mutex<Option<Extras>>>)>,
     /// What to know about a game, how much room it takes on the console's hard disk, and when that was looked up.
-    facts: Option<(String, Vec<String>, Option<u64>, std::time::Instant)>,
+    facts: Arc<Mutex<Facts>>,
     players: Option<Players>,
-    /// How much room each game's files take, once it was shown.
-    sizes: std::collections::HashMap<String, Option<u64>>,
+    /// How much room each game's files take, once it was shown. None while it is counted.
+    sizes: Arc<Mutex<std::collections::HashMap<String, Option<Option<u64>>>>>,
     controllers: Arc<Mutex<Looked>>,
 }
 
@@ -163,8 +169,8 @@ impl Gui {
             let ui = &mut self.consoles[c as usize];
             ui.job = None;
             ui.edit = None;
-            ui.facts = None;
-            ui.sizes.clear();
+            ui.facts = Default::default();
+            ui.sizes = Default::default();
             // (an update that failed leaves the games on what was there)
             if c.installed() {
                 self.console_go_on(c);
@@ -243,7 +249,7 @@ impl Gui {
         self.settings.hidden.retain(|h| h != &id);
         self.settings.save();
         self.consoles[c as usize].edit = None;
-        self.consoles[c as usize].facts = None;
+        self.consoles[c as usize].facts = Default::default();
         self.reload_apps(None);
     }
 
@@ -348,18 +354,39 @@ impl Gui {
         }
     }
 
-    pub(super) fn console_size(&mut self, c: Console, id: &str) -> Option<u64> {
-        *self.consoles[c as usize].sizes.entry(id.to_string()).or_insert_with(|| c.size(id))
+    /// None while it is counted (away from the window's thread: a game may be a folder of many thousand files).
+    pub(super) fn console_size(&mut self, c: Console, id: &str) -> Option<Option<u64>> {
+        let sizes = &self.consoles[c as usize].sizes;
+        if let Some(s) = sizes.lock().unwrap().get(id) {
+            return *s;
+        }
+        sizes.lock().unwrap().insert(id.to_string(), None);
+        let (to, id, wake) = (sizes.clone(), id.to_string(), self.wake());
+        std::thread::spawn(move || {
+            let size = c.size(&id);
+            to.lock().unwrap().insert(id, Some(size));
+            wake();
+        });
+        None
     }
 
     /// What the player should know about a game, and how much room it takes on the console's hard disk. Looked up again
     /// every few seconds: a game that was played changes both.
     pub(super) fn console_facts(&mut self, c: Console, id: &str) -> (Vec<String>, Option<u64>) {
-        let f = &mut self.consoles[c as usize].facts;
-        if f.as_ref().is_none_or(|(i, .., at)| i != id || at.elapsed() > std::time::Duration::from_secs(10)) {
-            *f = Some((id.to_string(), c.notes(id), c.installed_size(id), std::time::Instant::now()));
+        let facts = self.consoles[c as usize].facts.clone();
+        let mut f = facts.lock().unwrap();
+        let known = f.found.as_ref().filter(|k| k.0 == id);
+        let old = known.is_none_or(|k| k.3.elapsed() > std::time::Duration::from_secs(10));
+        let known = known.map(|k| (k.1.clone(), k.2)).unwrap_or_default();
+        if old && !std::mem::replace(&mut f.looking, true) {
+            let (to, id, wake) = (facts.clone(), id.to_string(), self.wake());
+            std::thread::spawn(move || {
+                let (notes, size) = (c.notes(&id), c.installed_size(&id));
+                *to.lock().unwrap() = Facts { found: Some((id, notes, size, std::time::Instant::now())), looking: false };
+                wake();
+            });
         }
-        f.as_ref().map(|f| (f.1.clone(), f.2)).unwrap_or_default()
+        known
     }
 
     /// Whether a game can be started: a PlayStation 2 game needs a BIOS, which is asked for. A game that takes minutes
