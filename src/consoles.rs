@@ -805,7 +805,7 @@ fn same_disc(a: &Path, b: &Path) -> bool {
     let Some(len) = size(&a).filter(|l| size(&b) == Some(*l)) else { return false };
     let (Ok(mut a), Ok(mut b)) = (std::fs::File::open(a), std::fs::File::open(b)) else { return false };
     let mut part = |at: u64| {
-        let mut read = |f: &mut std::fs::File| {
+        let read = |f: &mut std::fs::File| {
             let mut out = Vec::new();
             f.seek(SeekFrom::Start(at)).and_then(|_| f.take(64 << 10).read_to_end(&mut out)).ok().map(|_| out)
         };

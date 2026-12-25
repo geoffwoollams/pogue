@@ -228,7 +228,8 @@ impl Walk<'_> {
                 Place { what, own, whole, parts, missing, done: false, ids: Vec::new(), failed: None }
             }
         };
-        self.places.entry(p.to_path_buf()).insert_entry(new).into_mut()
+        self.places.insert(p.to_path_buf(), new);
+        &self.places[p]
     }
 
     fn folder(&mut self, dir: &Path, depth: u32, top: bool) -> Below {
