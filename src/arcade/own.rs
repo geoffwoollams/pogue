@@ -83,8 +83,7 @@ pub fn all() -> Vec<OwnFile> {
     all
 }
 
-/// Those of this computer's Pogue that a desk could send (`pogue --console-files`). (System software isn't kept once it is
-/// installed.)
+/// The BIOS files of this computer's Pogue that a desk could send (`pogue --console-files`).
 pub fn to_give() -> String {
     let all: Vec<serde_json::Value> = ps2::all_bios().iter()
         .map(|b| serde_json::json!({ "console": "ps2", "title": b.name, "file": ps2::bios_file(b) })).collect();
