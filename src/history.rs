@@ -347,8 +347,9 @@ impl History {
 
     /// Contents no copy has any more.
     fn clean(&self, index: &Index) {
-        // (those of an index that was damaged can still be saved by hand)
-        let damaged = |e: std::fs::DirEntry| e.file_name().to_string_lossy().starts_with("index.json.damaged");
+        // (those of an index that was damaged can still be saved by hand, for a month)
+        let damaged = |e: std::fs::DirEntry| e.file_name().to_string_lossy().strip_prefix("index.json.damaged-")
+            .is_some_and(|t| t.parse::<u64>().is_ok_and(|t| util::now().saturating_sub(t) < 30 * 24 * 3600));
         if std::fs::read_dir(&self.dir).into_iter().flatten().flatten().any(damaged) {
             return;
         }
@@ -728,11 +729,16 @@ mod tests {
         d.write("a/f", "two, longer");
         assert!(h.take(&b, &u).unwrap());
         assert_eq!((h.load().copies.len(), files()), (1, 2));
-        assert!(std::fs::read_dir(&h.dir).unwrap().flatten().any(|e| e.file_name().to_string_lossy().starts_with("index.json.damaged-")));
+        let kept = std::fs::read_dir(&h.dir).unwrap().flatten().find(|e| e.file_name().to_string_lossy().starts_with("index.json.damaged-")).unwrap();
+        // a month later only what the index names is left
+        std::fs::rename(kept.path(), h.dir.join("index.json.damaged-1000")).unwrap();
+        d.write("a/f", "three, longer");
+        assert!(h.take(&b, &u).unwrap());
+        assert_eq!((h.load().copies.len(), files()), (2, 2));
         // one that can't be read just now stays as it is
         std::fs::remove_file(h.index_file()).unwrap();
         std::fs::create_dir(h.index_file()).unwrap();
-        d.write("a/f", "three, longer still");
+        d.write("a/f", "four, longer still");
         assert!(h.take(&b, &u).is_err() && h.index_file().is_dir());
     }
 

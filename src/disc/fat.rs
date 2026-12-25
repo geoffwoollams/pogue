@@ -218,8 +218,8 @@ impl Fat {
                 continue;
             }
             let name = if ext.is_empty() { base } else { format!("{base}.{ext}") };
-            // (no name of DOS's: it would lead out of its folder)
-            if name.is_empty() || name.contains(|c: char| c == '/' || c == '\\' || c.is_control()) {
+            // (DOS has no such names)
+            if name.is_empty() || name.contains(['/', '\\', '\0']) {
                 continue;
             }
             let first = ((le16(e, 20) << 16) | le16(e, 26)) as u32;
@@ -564,15 +564,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn names_that_lead_elsewhere_are_left_out() {
+    fn names_as_dos_has_them() {
         let entry = |name: &[u8; 11]| {
             let mut e = [0u8; 32];
             e[..11].copy_from_slice(name);
             e
         };
-        let raw = [entry(b"GOOD    TXT"), entry(b"../../AB   "), entry(b"/TMP/AB XYZ"), entry(b"A\\B     TXT"), entry(b"..      /X "), entry(b"NOEXT      ")].concat();
+        let raw = [entry(b"GOOD    TXT"), entry(b"../../AB   "), entry(b"/TMP/AB XYZ"), entry(b"A\\B     TXT"), entry(b"..      /X "), entry(b"NOEXT      "), entry(b"B\x9aRO    WRI"), entry(b"\x05A      TXT")].concat();
         let names: Vec<String> = Fat::parse_dir(&raw, &[]).into_iter().map(|e| e.name).collect();
-        assert_eq!(names, ["GOOD.TXT", "NOEXT"]);
+        assert_eq!(names, ["GOOD.TXT", "NOEXT", "B\u{9a}RO.WRI", "\u{5}A.TXT"]);
     }
 
     #[test]

@@ -876,9 +876,10 @@ pub fn run(g: &Game) -> play::Outcome {
             if launcher_exit.is_none() && g.source != Source::Steam {
                 unsafe { libc::kill(-(child.id() as i32), libc::SIGTERM) };
             }
-            // (three seconds to end by themselves; over when nothing was there for half a second)
+            // (three seconds to end by themselves; over when they have been gone for half a second. One still being started
+            // may come in that time)
             let (asked, mut gone) = (std::time::Instant::now(), 0);
-            while gone < 5 && asked.elapsed() < std::time::Duration::from_secs(3) {
+            while (pids.is_empty() || gone < 5) && asked.elapsed() < std::time::Duration::from_secs(3) {
                 std::thread::sleep(std::time::Duration::from_millis(100));
                 gone = if g.matcher.find(&procs::scan()).is_empty() { gone + 1 } else { 0 };
             }

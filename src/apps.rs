@@ -33,7 +33,6 @@ pub struct App {
     pub icon: Option<PathBuf>,
     pub square_image: Option<PathBuf>,
     /// A 2:3 cover (the known games list's): Steam's library grid picture, for a game added to Steam.
-    #[serde(skip)]
     pub cover: Option<PathBuf>,
     pub wide_image: Option<PathBuf>,
     pub splash_image: Option<PathBuf>,

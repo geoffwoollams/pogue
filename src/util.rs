@@ -166,7 +166,9 @@ pub fn write_safely(path: &Path, data: &[u8]) -> std::io::Result<()> {
         std::fs::create_dir_all(parent)?;
     }
     replace(path, data, true)?;
-    path.parent().map_or(Ok(()), |d| std::fs::File::open(d)?.sync_all())
+    // (some file systems have no way to do this for a folder: the file is there all the same)
+    let _ = path.parent().and_then(|d| std::fs::File::open(d).ok()).map(|d| d.sync_all());
+    Ok(())
 }
 
 fn replace(path: &Path, data: &[u8], sync: bool) -> std::io::Result<()> {

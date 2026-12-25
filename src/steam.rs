@@ -43,7 +43,7 @@ fn parse_map(d: &[u8], pos: &mut usize) -> Result<Vec<(String, Value)>, String> 
                 *pos += 8;
                 Value::U64(u64::from_le_bytes(b.try_into().unwrap()))
             }
-            t => return Err(format!("unknown VDF type {t:#x}")), // not translated: never shown (an unreadable file is skipped)
+            t => return Err(format!("unknown VDF type {t:#x}")), // not translated: about the file's bytes
         };
         out.push((key, v));
     }
@@ -147,6 +147,9 @@ fn entries(file: &Path) -> Result<Vec<(String, Value)>, String> {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
         r => r.map_err(|e| fail(e.to_string()))?,
     };
+    if data.is_empty() {
+        return Ok(Vec::new());
+    }
     let top = parse(&data).map_err(fail)?;
     Ok(top.into_iter().find(|(k, _)| k.eq_ignore_ascii_case("shortcuts")).and_then(|(_, v)| match v { Value::Map(m) => Some(m), _ => None }).unwrap_or_default())
 }
@@ -278,10 +281,17 @@ pub fn add(app: &App) -> Result<usize, String> {
         ("FlatpakAppID".into(), Value::Str(String::new())),
         ("tags".into(), Value::Map(vec![("0".into(), Value::Str("UWP".into()))])),
     ]);
-    let mut n = 0;
+    let (mut n, mut failed) = (0, None);
     for c in &configs {
         let file = c.join("shortcuts.vdf");
-        let mut list = entries(&file)?;
+        let mut list = match entries(&file) {
+            Ok(list) => list,
+            // (the other users of Steam here still get it)
+            Err(e) => {
+                failed = Some(e);
+                continue;
+            }
+        };
         list.retain(|(_, e)| !is_ours(e, app));
         list.push((String::new(), entry.clone()));
         for (i, (k, _)) in list.iter_mut().enumerate() {
@@ -304,7 +314,7 @@ pub fn add(app: &App) -> Result<usize, String> {
         }
         n += 1;
     }
-    Ok(n)
+    failed.map_or(Ok(n), Err)
 }
 
 pub fn remove(app: &App) -> Result<(), String> {
@@ -330,6 +340,20 @@ pub fn remove(app: &App) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_file_that_cant_be_read_is_not_an_empty_one() {
+        let f = std::env::temp_dir().join(format!("pogue-vdf-{}", std::process::id()));
+        assert_eq!(entries(&f).map(|l| l.len()), Ok(0));
+        std::fs::write(&f, b"").unwrap();
+        assert_eq!(entries(&f).map(|l| l.len()), Ok(0));
+        let one = serialize(&[("shortcuts".into(), Value::Map(vec![("0".into(), Value::Map(vec![("AppName".into(), Value::Str("x".into()))]))]))]);
+        std::fs::write(&f, &one).unwrap();
+        assert_eq!(entries(&f).map(|l| l.len()), Ok(1));
+        std::fs::write(&f, &one[..one.len() - 4]).unwrap();
+        assert!(entries(&f).is_err());
+        let _ = std::fs::remove_file(f);
+    }
 
     #[test]
     fn migrated_shortcuts() {

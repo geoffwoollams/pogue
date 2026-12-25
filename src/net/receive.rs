@@ -283,7 +283,7 @@ fn answer(s: std::net::TcpStream, id: &Identity, hub: &Arc<super::lobby::Hub>, e
             }
         }
         let inc = check(offer, &name, trusted, &fp).map(|mut i| {
-            // (what was accepted, not what is offered now)
+            // (as it was accepted)
             i.offer = st.offer.clone();
             i.resume = Some(st);
             i

@@ -109,7 +109,10 @@ fn personal(dir: &Path, home: &Path) -> bool {
 fn cue_files(cue: &Path) -> Vec<PathBuf> {
     let text = std::fs::read(cue).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
     let dir = cue.parent().unwrap_or(Path::new("."));
-    text.lines().filter_map(crate::disc::cue_file).filter_map(|name| crate::disc::find_in(dir, &name)).collect()
+    text.lines().filter_map(crate::disc::cue_file).filter_map(|name| {
+        let below = util::find_case_insensitive(dir, &name).filter(|f| f.is_file() && !name.split(['/', '\\']).any(|p| p == ".."));
+        below.or_else(|| crate::disc::find_in(dir, &name))
+    }).collect()
 }
 
 /// A value for game.conf. Paths into the export (below `HERE_MARK`) follow the folder wherever it is.
@@ -400,11 +403,12 @@ mod tests {
     fn a_cue_brings_only_what_is_beside_it() {
         let d = std::env::temp_dir().join(format!("pogue-cue-{}", std::process::id()));
         std::fs::create_dir_all(d.join("cd")).unwrap();
-        for f in ["other.bin", "cd/Track 1.bin", "cd/two.bin"] {
+        std::fs::create_dir_all(d.join("cd/Audio")).unwrap();
+        for f in ["other.bin", "cd/Track 1.bin", "cd/two.bin", "cd/Audio/3.wav"] {
             std::fs::write(d.join(f), b"x").unwrap();
         }
-        std::fs::write(d.join("cd/a.cue"), "FILE \"track 1.BIN\" BINARY\nFILE \"../other.bin\" BINARY\nfile two.bin BINARY\n").unwrap();
-        assert_eq!(cue_files(&d.join("cd/a.cue")), [d.join("cd/Track 1.bin"), d.join("cd/two.bin")]);
+        std::fs::write(d.join("cd/a.cue"), "FILE \"track 1.BIN\" BINARY\nFILE \"../other.bin\" BINARY\nfile two.bin BINARY\nFILE \"audio\\3.WAV\" WAVE\n").unwrap();
+        assert_eq!(cue_files(&d.join("cd/a.cue")), [d.join("cd/Track 1.bin"), d.join("cd/two.bin"), d.join("cd/Audio/3.wav")]);
         let _ = std::fs::remove_dir_all(d);
     }
 }

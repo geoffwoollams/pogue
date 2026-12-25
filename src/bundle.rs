@@ -1005,15 +1005,15 @@ pub fn read(path: &Path) -> Result<Manifest, String> {
     Ok(m)
 }
 
-/// A folder that isn't there yet: `want`, else "<want> (2)" and so on.
+/// Where a Store app of a bundle goes.
 fn package_folder(base: &Path, title: &str, name: &str, version: &str) -> Result<PathBuf, String> {
-    // (both are only text in the bundle: they name one folder in `base`, and nothing else)
     if !crate::uwp::safe_name(name) {
         return Err(t!("not a package name: '{name}'", name));
     }
     Ok(free_folder(base.join(util::slug(title)).join(format!("{name}_{}", crate::install::slot_for(version)))))
 }
 
+/// A folder that isn't there yet: `want`, else "<want> (2)" and so on.
 fn free_folder(want: PathBuf) -> PathBuf {
     let taken = |p: &Path| p.symlink_metadata().is_ok() && std::fs::read_dir(p).map(|mut d| d.next().is_some()).unwrap_or(true);
     if !taken(&want) {

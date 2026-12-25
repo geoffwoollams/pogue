@@ -370,7 +370,7 @@ pub fn sift(offered: Vec<Part>, games: &[(String, Option<Console>)]) -> Sifted {
     for mut p in offered.into_iter().take(MOST) {
         p.title = super::clean_name(&p.title);
         // (each once: looking one up may ask the internet)
-        if !seen.insert((p.name.clone(), p.arch.clone())) || !is_sound(&p) || !p.arch.is_empty() && p.arch != Arch::HERE.name() || out.take.iter().any(|o| o.name == p.name || o.sha256 == p.sha256) {
+        if !seen.insert((p.name.clone(), p.arch.clone(), p.sha256.clone())) || !is_sound(&p) || !p.arch.is_empty() && p.arch != Arch::HERE.name() || out.take.iter().any(|o| o.name == p.name || o.sha256 == p.sha256) {
             continue;
         }
         let verdict = match what(&p.name) {

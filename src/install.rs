@@ -502,10 +502,10 @@ pub fn migrate_version(ctx: &Ctx, rt: &Runtime, name: &str, slot: &str, source: 
     Ok(())
 }
 
-/// The slot name for a version: the version itself.
 /// More of a package's manifest than this isn't read.
 const MOST_OF_A_MANIFEST: u64 = 16 << 20;
 
+/// The slot name for a version: the version itself.
 pub fn slot_for(version: &str) -> String {
     let s: String = version.chars().map(|c| if c.is_ascii_alphanumeric() || c == '.' || c == '-' || c == '_' { c } else { '_' }).collect();
     if s.is_empty() || !s.starts_with(|c: char| c.is_ascii_alphanumeric()) { format!("v{s}") } else { s }

@@ -852,7 +852,7 @@ fn conf_value(v: &str) -> String {
     }
 }
 
-/// The first line of a game.conf. (One line, whatever the title has in it: the file is run.)
+/// The first line of a game.conf.
 fn conf_title(title: &str) -> String {
     let title: String = title.chars().map(|c| if c.is_control() { ' ' } else { c }).collect();
     format!("# {title} — a standalone copy made by Pogue {}.\n", crate::selfinstall::VERSION)

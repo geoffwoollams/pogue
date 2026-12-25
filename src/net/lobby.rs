@@ -1088,6 +1088,7 @@ impl Hub {
                 })
             };
             let Some(say) = say else { return };
+            let asked = say.pictures;
             let start = Instant::now();
             let said = ch.send_json(&Msg::Seat(say)).and_then(|_| ch.recv_json::<Msg>(proto::OFFER_LIMIT));
             if leave {
@@ -1097,7 +1098,7 @@ impl Hub {
                 Ok(Msg::Room(r)) if r.open => {
                     heard = Instant::now();
                     delay = start.elapsed().as_millis().min(60_000) as u32;
-                    let changed = self.seated(&stop, r, &mut known);
+                    let changed = self.seated(&stop, r, asked, &mut known);
                     if changed {
                         self.wake();
                     }
@@ -1117,8 +1118,9 @@ impl Hub {
         }
     }
 
-    /// What the host said about the lobby.
-    fn seated(&self, stop: &Arc<AtomicBool>, r: RoomSay, known: &mut Vec<String>) -> bool {
+    /// What the host said about the lobby, with everybody's pictures if they were `asked` for. `known` are those whose picture
+    /// was: somebody new is asked for next time.
+    fn seated(&self, stop: &Arc<AtomicBool>, r: RoomSay, asked: bool, known: &mut Vec<String>) -> bool {
         let mut state = self.lock();
         let s = &mut *state;
         let Some(v) = s.visit.as_mut().filter(|v| Arc::ptr_eq(&v.stop, stop)) else { return false };
@@ -1141,10 +1143,13 @@ impl Hub {
             p.unseen.truncate(MOST_GUESTS);
             seats.push(p);
         }
-        known.clear();
-        known.extend(seats.iter().map(|s| s.id.clone()));
-        // (one who comes back sends theirs again)
-        s.pictures.retain(|id, _| known.contains(id));
+        let here = |id: &String| seats.iter().any(|s| s.id == *id);
+        if asked {
+            *known = seats.iter().map(|s| s.id.clone()).collect();
+        } else {
+            known.retain(here);
+        }
+        s.pictures.retain(|id, _| here(id));
         let was = (v.seats.len(), v.standing.clone(), v.seats.iter().map(|s| (s.name.clone(), s.ready, s.here, s.players, s.away)).collect::<Vec<_>>());
         v.seats = seats;
         v.standing = Standing::In;
