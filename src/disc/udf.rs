@@ -368,6 +368,9 @@ pub fn list(r: &mut Reader) -> Result<Listing, String> {
                 let ident = String::from_utf8_lossy(&m[5..28]).trim_end_matches('\0').to_string();
                 let num = u16le(m, 38);
                 udf.parts.push(Part { num, map: Map::Physical, under: i, own: false });
+                if len < 48 && ident != "*UDF Virtual Partition" {
+                    return Err(t!("a partition map runs past its descriptor").into());
+                }
                 match ident.as_str() {
                     "*UDF Sparable Partition" => {
                         let (packet, tables, table_len) = (u16le(m, 40) as u32, m[42] as usize, u32le(m, 44) as usize);

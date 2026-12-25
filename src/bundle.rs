@@ -996,7 +996,7 @@ pub fn read(path: &Path) -> Result<Manifest, String> {
     let mut z = zip::ZipArchive::new(f).map_err(|_| t!("{file} isn't a Pogue bundle", file = path.display()))?;
     let mut text = String::new();
     z.by_name(MANIFEST).map_err(|_| t!("{file} isn't a Pogue bundle (it has no {manifest})", file = path.display(), manifest = MANIFEST))?
-        .read_to_string(&mut text).map_err(|e| e.to_string())?;
+        .take(MOST_OF_AN_ENTRY).read_to_string(&mut text).map_err(|e| e.to_string())?;
     let m: Manifest = serde_json::from_str(&text)
         .map_err(|e| t!("{file}'s {manifest} can't be read: {e}", file = path.display(), manifest = MANIFEST, e))?;
     if m.format > FORMAT {
@@ -1006,6 +1006,14 @@ pub fn read(path: &Path) -> Result<Manifest, String> {
 }
 
 /// A folder that isn't there yet: `want`, else "<want> (2)" and so on.
+fn package_folder(base: &Path, title: &str, name: &str, version: &str) -> Result<PathBuf, String> {
+    // (both are only text in the bundle: they name one folder in `base`, and nothing else)
+    if !crate::uwp::safe_name(name) {
+        return Err(t!("not a package name: '{name}'", name));
+    }
+    Ok(free_folder(base.join(util::slug(title)).join(format!("{name}_{}", crate::install::slot_for(version)))))
+}
+
 fn free_folder(want: PathBuf) -> PathBuf {
     let taken = |p: &Path| p.symlink_metadata().is_ok() && std::fs::read_dir(p).map(|mut d| d.next().is_some()).unwrap_or(true);
     if !taken(&want) {
@@ -1058,14 +1066,17 @@ fn wanted(out: &Path, put: Put, time: Option<std::time::SystemTime>) -> bool {
     }
 }
 
+/// The largest file of a bundle that is read into memory (its lists and settings; the games' own are unpacked).
+const MOST_OF_AN_ENTRY: u64 = 64 << 20;
+
 struct ZipSource(zip::ZipArchive<File>);
 
 impl Source for ZipSource {
     fn entry(&mut self, name: &str) -> Option<Vec<u8>> {
         let mut f = self.0.by_name(name).ok()?;
         let mut v = Vec::new();
-        f.read_to_end(&mut v).ok()?;
-        Some(v)
+        (&mut f).take(MOST_OF_AN_ENTRY + 1).read_to_end(&mut v).ok()?;
+        (v.len() as u64 <= MOST_OF_AN_ENTRY).then_some(v)
     }
 
     fn unpack(&mut self, ctx: &Ctx, prefix: &str, dest: &Path, put: Put, done: &mut u64, total: u64) -> Result<(), String> {
@@ -1073,11 +1084,12 @@ impl Source for ZipSource {
         std::fs::create_dir_all(dest).map_err(|e| format!("{}: {e}", dest.display()))?;
         let mut buf = vec![0u8; 1 << 20];
         for i in 0..z.len() {
-            let mut f = z.by_index(i).map_err(|e| e.to_string())?;
-            let Some(rel) = f.name().strip_prefix(prefix).and_then(safe_relative) else { continue };
+            // (by its name first: opening one reads the archive, and a bundle may have many for other games)
+            let Some(rel) = z.name_for_index(i).and_then(|n| n.strip_prefix(prefix)).and_then(safe_relative) else { continue };
             if rel.as_os_str().is_empty() {
                 continue;
             }
+            let mut f = z.by_index(i).map_err(|e| e.to_string())?;
             let out = dest.join(&rel);
             if f.is_dir() {
                 std::fs::create_dir_all(&out).map_err(|e| format!("{}: {e}", out.display()))?;
@@ -1121,7 +1133,7 @@ impl Source for DirSource {
         let rel = safe_relative(name)?;
         let p = self.root.join(rel);
         let m = std::fs::symlink_metadata(&p).ok()?;
-        (m.is_file() && m.len() < 64 << 20).then(|| std::fs::read(&p).ok()).flatten()
+        (m.is_file() && m.len() <= MOST_OF_AN_ENTRY).then(|| std::fs::read(&p).ok()).flatten()
     }
 
     fn unpack(&mut self, ctx: &Ctx, prefix: &str, dest: &Path, put: Put, done: &mut u64, total: u64) -> Result<(), String> {
@@ -1392,9 +1404,8 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
                 ctx.warning(t!("{title} is set up here already: left as it is", title));
                 continue;
             }
+            let pkg = package_folder(&target.base, title, &name, item.version.as_deref().unwrap_or("0"))?;
             ctx.step(t!("Unpacking {title}", title));
-            let version = item.version.clone().unwrap_or_else(|| "0".into());
-            let pkg = free_folder(target.base.join(util::slug(title)).join(format!("{name}_{version}")));
             src.unpack(ctx, &format!("{}package/", item.dir), &pkg, Put::All, &mut done, total)?;
             let how = crate::uwp::Setup { path: pkg, shortcut: launcher, own_prefix: own_prefixes, download: true, ..Default::default() };
             crate::install::set_up(ctx, rt, &name, None, how)?;
@@ -1561,6 +1572,19 @@ mod tests {
         assert!(safe_relative("../x").is_none());
         assert!(safe_relative("/etc/passwd").is_none());
         assert!(safe_relative("a/../../x").is_none());
+    }
+
+    #[test]
+    fn a_store_apps_folder_is_in_the_games_folder() {
+        let base = std::env::temp_dir().join(format!("pogue-bundle-names-{}", std::process::id()));
+        assert_eq!(package_folder(&base, "My Game", "Some.Game", "1.2.3.4").unwrap(), base.join(util::slug("My Game")).join("Some.Game_1.2.3.4"));
+        for name in ["../../x", "/x", "", ".", "..", "a/b"] {
+            assert!(package_folder(&base, "My Game", name, "1").is_err(), "{name}");
+        }
+        for version in ["/../../x", "../x", "..", ""] {
+            let p = package_folder(&base, "My Game", "Some.Game", version).unwrap();
+            assert_eq!(p.parent(), Some(base.join(util::slug("My Game")).as_path()), "{version}");
+        }
     }
 
     #[test]

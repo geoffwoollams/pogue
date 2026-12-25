@@ -232,9 +232,12 @@ impl Reader {
     /// `len` data bytes from `pos` (in the track's data, as if its sectors were 2048 bytes and back to back).
     pub fn bytes(&mut self, pos: u64, len: usize) -> Result<Vec<u8>, String> {
         if self.t.stride == SECTOR {
-            let mut out = vec![0u8; len];
+            // (room is made as it is read: a damaged image may ask for far more than it has)
+            let mut out = Vec::with_capacity(len.min(1 << 20));
             self.f.seek(SeekFrom::Start(self.t.start + pos)).map_err(|e| e.to_string())?;
-            self.f.read_exact(&mut out).map_err(|e| t!("the image ends early (at byte {pos}): {e}", pos, e))?;
+            let read = Read::by_ref(&mut self.f).take(len as u64).read_to_end(&mut out);
+            read.and_then(|n| if n == len { Ok(()) } else { Err(std::io::ErrorKind::UnexpectedEof.into()) })
+                .map_err(|e| t!("the image ends early (at byte {pos}): {e}", pos, e))?;
             return Ok(out);
         }
         let first = pos / SECTOR;
@@ -348,7 +351,12 @@ pub fn unpack(ctx: &Ctx, image: &Path, dest: &Path) -> Result<(String, String), 
     let mut r = Reader::open(track(image)?)?;
     let l = list(&mut r)?;
     ctx.line(format!("{}: {}, {} files and folders", if l.label.is_empty() { "the disc" } else { &l.label }, l.fs, l.entries.len()));
-    let total = l.entries.iter().map(|e| e.data.len()).sum::<u64>().max(1);
+    // (a damaged or made-up disc may say its files are far larger than the image)
+    let total = l.entries.iter().fold(1u64, |t, e| t.saturating_add(e.data.len()));
+    let parent = dest.ancestors().find(|d| d.is_dir()).unwrap_or(Path::new("/"));
+    if crate::downloads::free_space(parent).is_some_and(|f| f < total) {
+        return Err(t!("not enough free space in {folder} to unpack it", folder = parent.display()));
+    }
     let mut done = 0u64;
     std::fs::create_dir_all(dest).map_err(|e| t!("couldn't make {folder}: {e}", folder = dest.display(), e))?;
     for e in &l.entries {

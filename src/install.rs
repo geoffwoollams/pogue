@@ -67,14 +67,14 @@ pub fn inspect_package_file(path: &Path) -> Result<PackageInfo, String> {
     if let Ok(mut m) = z.by_name("WMAppManifest.xml") {
         // a Windows Phone 7/8.0 package (.xap): wine-pogue writes it an AppxManifest.xml when it unpacks it
         let mut xml = String::new();
-        m.read_to_string(&mut xml).map_err(|e| e.to_string())?;
+        m.by_ref().take(MOST_OF_A_MANIFEST).read_to_string(&mut xml).map_err(|e| e.to_string())?;
         let stem = path.file_stem().unwrap_or_default().to_string_lossy().to_string();
         return info_from_wmapp_manifest(&xml, &stem).ok_or_else(|| t!("its WMAppManifest.xml names no app").into());
     }
     for (member, bundle) in [("AppxMetadata/AppxBundleManifest.xml", true), ("AppxManifest.xml", false)] {
         if let Ok(mut m) = z.by_name(member) {
             let mut xml = String::new();
-            m.read_to_string(&mut xml).map_err(|e| e.to_string())?;
+            m.by_ref().take(MOST_OF_A_MANIFEST).read_to_string(&mut xml).map_err(|e| e.to_string())?;
             let mut info = info_from_manifest(&xml).ok_or(t!("the package's manifest has no identity"))?;
             info.bundle = bundle;
             if bundle {
@@ -503,6 +503,9 @@ pub fn migrate_version(ctx: &Ctx, rt: &Runtime, name: &str, slot: &str, source: 
 }
 
 /// The slot name for a version: the version itself.
+/// More of a package's manifest than this isn't read.
+const MOST_OF_A_MANIFEST: u64 = 16 << 20;
+
 pub fn slot_for(version: &str) -> String {
     let s: String = version.chars().map(|c| if c.is_ascii_alphanumeric() || c == '.' || c == '-' || c == '_' { c } else { '_' }).collect();
     if s.is_empty() || !s.starts_with(|c: char| c.is_ascii_alphanumeric()) { format!("v{s}") } else { s }

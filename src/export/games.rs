@@ -109,14 +109,7 @@ fn personal(dir: &Path, home: &Path) -> bool {
 fn cue_files(cue: &Path) -> Vec<PathBuf> {
     let text = std::fs::read(cue).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
     let dir = cue.parent().unwrap_or(Path::new("."));
-    text.lines().filter_map(|l| {
-        let rest = l.trim().strip_prefix("FILE ")?;
-        let name = match rest.strip_prefix('"') {
-            Some(q) => q.split('"').next()?,
-            None => rest.split_whitespace().next()?,
-        };
-        util::find_case_insensitive(dir, &name.replace('\\', "/"))
-    }).collect()
+    text.lines().filter_map(crate::disc::cue_file).filter_map(|name| crate::disc::find_in(dir, &name)).collect()
 }
 
 /// A value for game.conf. Paths into the export (below `HERE_MARK`) follow the folder wherever it is.
@@ -266,7 +259,7 @@ impl Plan {
             return Err(t!("{title} is 32-bit, and this wine-pogue runs 64-bit programs only", title = req.title));
         }
 
-        let mut conf = format!("# {} — a standalone copy made by Pogue {}.\n", req.title, crate::selfinstall::VERSION);
+        let mut conf = super::conf_title(&req.title);
         conf += "# start.sh reads this file each time it starts the game. It is a bash file: NAME=value lines, # starts a comment.\n\n";
         conf += "# The Windows user the game runs as. Letters, digits, dots, dashes and underscores.\n";
         conf += &format!("WINE_USER={DEFAULT_USER}\n");
@@ -396,5 +389,22 @@ impl Plan {
             Some(l) => Err(t!("a symlink was left in the export: {file} (a bug in Pogue)", file = l.display())),
             None => Ok(()),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_cue_brings_only_what_is_beside_it() {
+        let d = std::env::temp_dir().join(format!("pogue-cue-{}", std::process::id()));
+        std::fs::create_dir_all(d.join("cd")).unwrap();
+        for f in ["other.bin", "cd/Track 1.bin", "cd/two.bin"] {
+            std::fs::write(d.join(f), b"x").unwrap();
+        }
+        std::fs::write(d.join("cd/a.cue"), "FILE \"track 1.BIN\" BINARY\nFILE \"../other.bin\" BINARY\nfile two.bin BINARY\n").unwrap();
+        assert_eq!(cue_files(&d.join("cd/a.cue")), [d.join("cd/Track 1.bin"), d.join("cd/two.bin")]);
+        let _ = std::fs::remove_dir_all(d);
     }
 }

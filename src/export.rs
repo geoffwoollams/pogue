@@ -26,7 +26,7 @@ use crate::util;
 use std::collections::{BTreeMap, HashSet};
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 pub use games::{run as run_game, Request as GameRequest};
 
@@ -77,7 +77,7 @@ pub fn conf_text(rt: &Runtime, name: &str) -> Option<String> {
 
 /// The variables an app's conf sets (none when it has none).
 pub fn conf_vars(rt: &Runtime, name: &str) -> BTreeMap<String, String> {
-    conf_text(rt, name).and_then(|t| eval_conf_text(&t).ok()).unwrap_or_default()
+    conf_text(rt, name).and_then(|t| eval_conf(&t).ok()).unwrap_or_default()
 }
 
 /// The variables in wine-pogue's apps/<package>.defaults (none when it has no file). Wine applies them itself, each only
@@ -245,7 +245,7 @@ impl Plan {
         let settings = crate::settings::Settings::load();
         let conf = conf_text(rt, &app.name);
         let conf_vars = match &conf {
-            Some(t) => eval_conf_text(t)?,
+            Some(t) => eval_conf(t)?,
             None => BTreeMap::new(),
         };
         let (offline, block) = conf_defaults(&conf_vars, &defaults_vars(rt, &app.name));
@@ -773,23 +773,12 @@ pub(crate) fn rename_user_in_reg(reg: &str, from: &str, to: &str) -> String {
         .replace(&format!("\\\\users\\\\{from}\""), &format!("\\\\users\\\\{to}\""))
 }
 
-/// The same for a conf's text.
-fn eval_conf_text(text: &str) -> Result<BTreeMap<String, String>, String> {
-    let f = std::env::temp_dir().join(format!("pogue-{}-{:?}.conf", std::process::id(), std::thread::current().id()));
-    std::fs::write(&f, text).map_err(|e| e.to_string())?;
-    let r = eval_conf(&f);
-    let _ = std::fs::remove_file(&f);
-    r
-}
-
 /// The variables wine-pogue's apps/<package>.conf sets, found by running it the way a start does, in an empty
 /// environment: WINEDLLOVERRIDES it adds to comes out with "@WINEDLLOVERRIDES@" where the value it added to was.
-fn eval_conf(conf: &Path) -> Result<BTreeMap<String, String>, String> {
-    let script = r#"env -0 > "$2"; source "$1" >/dev/null 2>&1 </dev/null; env -0 > "$3""#;
-    let tmp = std::env::temp_dir().join(format!("pogue-conf-{}", std::process::id()));
-    std::fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
-    let (before, after) = (tmp.join("before"), tmp.join("after"));
-    let st = Command::new("bash")
+fn eval_conf(conf: &str) -> Result<BTreeMap<String, String>, String> {
+    // (what is there before and after, with a line of its own between them that no variable can be)
+    let script = r#"env -0; printf '\n\0'; eval "$1" >/dev/null 2>&1 </dev/null; env -0"#;
+    let out = Command::new("bash")
         .env_clear()
         .env("PATH", "/usr/bin:/bin")
         .env("HOME", "/nonexistent")
@@ -797,17 +786,16 @@ fn eval_conf(conf: &Path) -> Result<BTreeMap<String, String>, String> {
         .env("PREFIX", "/nonexistent")
         .env("WINEDLLOVERRIDES", "@WINEDLLOVERRIDES@")
         .args(["-c", script, "bash"])
-        .arg(conf).arg(&before).arg(&after)
-        .status();
-    let read = |p: &Path| -> BTreeMap<String, String> {
-        std::fs::read(p).unwrap_or_default().split(|b| *b == 0).filter_map(|kv| {
-            let s = String::from_utf8_lossy(kv);
-            s.split_once('=').map(|(k, v)| (k.to_string(), v.to_string()))
-        }).collect()
-    };
-    let (b, a) = (read(&before), read(&after));
-    let _ = std::fs::remove_dir_all(&tmp);
-    st.map_err(|e| t!("couldn't read {file}: {e}", file = conf.display(), e))?;
+        .arg(conf)
+        .stdin(Stdio::null()).stderr(Stdio::null())
+        .output().map_err(|e| t!("couldn't read {file}: {e}", file = "game.conf", e))?;
+    let (mut b, mut a, mut over) = (BTreeMap::new(), BTreeMap::new(), false);
+    for kv in out.stdout.split(|b| *b == 0) {
+        over |= kv == b"\n";
+        if let Some((k, v)) = String::from_utf8_lossy(kv).split_once('=') {
+            if over { &mut a } else { &mut b }.insert(k.to_string(), v.to_string());
+        }
+    }
     Ok(a.into_iter().filter(|(k, v)| b.get(k) != Some(v) && !matches!(k.as_str(), "_" | "SHLVL" | "PWD" | "OLDPWD")).collect())
 }
 
@@ -864,6 +852,12 @@ fn conf_value(v: &str) -> String {
     }
 }
 
+/// The first line of a game.conf. (One line, whatever the title has in it: the file is run.)
+fn conf_title(title: &str) -> String {
+    let title: String = title.chars().map(|c| if c.is_control() { ' ' } else { c }).collect();
+    format!("# {title} — a standalone copy made by Pogue {}.\n", crate::selfinstall::VERSION)
+}
+
 fn game_conf(info: &GameInfo, conf: &str, conf_vars: &BTreeMap<String, String>, opts: &AppOptions) -> String {
     let bit = |b: bool| if b { "1" } else { "0" };
     let mut dlc: Vec<String> = Vec::new();
@@ -906,7 +900,7 @@ fn game_conf(info: &GameInfo, conf: &str, conf_vars: &BTreeMap<String, String>, 
     let code = conf_code(conf);
 
     let mut o = String::new();
-    o += &format!("# {} — a standalone copy made by Pogue {}.\n", info.title, crate::selfinstall::VERSION);
+    o += &conf_title(&info.title);
     o += "# start.sh reads this file each time it starts the game. It is a bash file: NAME=value lines, # starts a comment.\n\n";
     o += "# ---- Player ----\n";
     o += "# The Windows user the game runs as (its saves are in prefix/drive_c/users/<this>). It is the same on every computer,\n";
@@ -1045,13 +1039,15 @@ mod tests {
     }
 
     #[test]
+    fn a_title_is_one_line_of_the_conf() {
+        assert_eq!(conf_title("a\nb\r\0c").lines().count(), 1);
+        assert!(conf_title("Göteborg 2").starts_with("# Göteborg 2 — "));
+    }
+
+    #[test]
     fn conf_evaluated() {
-        let dir = std::env::temp_dir().join(format!("export-conf-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let f = dir.join("x.conf");
-        std::fs::write(&f, "export WINEDLLOVERRIDES=\"${WINEDLLOVERRIDES};msvcr110=n,b\"\nexport WINE_APP_STORE_PACKAGES=\"${WINE_APP_STORE_PACKAGES:-\\\n9A:One:Durable;\\\n9B:Two:Durable}\"\nexport WINE_UWP_OFFLINE=\"${WINE_UWP_OFFLINE-1}\"\nlocal_only=1\n").unwrap();
-        let v = eval_conf(&f).unwrap();
-        std::fs::remove_dir_all(&dir).unwrap();
+        let v = eval_conf("export WINEDLLOVERRIDES=\"${WINEDLLOVERRIDES};msvcr110=n,b\"\nexport WINE_APP_STORE_PACKAGES=\"${WINE_APP_STORE_PACKAGES:-\\\n9A:One:Durable;\\\n9B:Two:Durable}\"\nexport WINE_UWP_OFFLINE=\"${WINE_UWP_OFFLINE-1}\"\nlocal_only=1\n").unwrap();
+        assert_eq!(eval_conf("export LINES=\"a\nb=c\"").unwrap(), BTreeMap::from([("LINES".to_string(), "a\nb=c".to_string())]));
         assert_eq!(v.get("WINEDLLOVERRIDES").unwrap(), "@WINEDLLOVERRIDES@;msvcr110=n,b");
         assert_eq!(v.get("WINE_APP_STORE_PACKAGES").unwrap(), "9A:One:Durable;9B:Two:Durable");
         assert!(!v.contains_key("local_only"));

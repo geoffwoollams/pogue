@@ -353,8 +353,8 @@ fn rank_installers(root: &Path, exes: Vec<PathBuf>) -> Vec<PathBuf> {
             let text = String::from_utf8_lossy(&text);
             for line in text.lines() {
                 let l = line.trim();
-                if l.len() > 5 && l[..5].eq_ignore_ascii_case("open=") {
-                    let target = l[5..].trim().trim_matches('"').split(" /").next().unwrap_or("").replace('\\', "/");
+                if let Some(rest) = l.get(..5).filter(|w| w.eq_ignore_ascii_case("open=")).and_then(|_| l.get(5..)) {
+                    let target = rest.trim().trim_matches('"').split(" /").next().unwrap_or("").replace('\\', "/");
                     if let Some(p) = exes.iter().find(|e| e.strip_prefix(root).map(|r| r.to_string_lossy().eq_ignore_ascii_case(&target)).unwrap_or(false)) {
                         out.push(p.clone());
                     }
@@ -748,6 +748,17 @@ mod tests {
         assert_eq!(unix_path(&t, "C:\\PROGRA~1\\MYST32\\MYST32.EXE"), Some(c.join("Program Files/Myst32/myst32.exe")));
         assert_eq!(unix_path(&t, "C:\\PROG~FBU\\Nothing\\x.exe"), None);
         let _ = std::fs::remove_dir_all(&t);
+    }
+
+    #[test]
+    fn an_autorun_in_another_alphabet() {
+        let root = std::env::temp_dir().join(format!("pogue-autorun-{}", std::process::id()));
+        std::fs::create_dir_all(&root).unwrap();
+        // (Shift-JIS, which isn't UTF-8)
+        std::fs::write(root.join("AUTORUN.INF"), b"[autorun]\r\n;\x93\xfa\x96\x7b\x8c\xea\r\nOPEN=start.exe /x\r\n").unwrap();
+        let r = rank_installers(&root, vec![root.join("setup.exe"), root.join("Start.exe")]);
+        assert_eq!(r[0], root.join("Start.exe"));
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]

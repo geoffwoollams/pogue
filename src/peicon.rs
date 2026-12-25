@@ -255,7 +255,7 @@ fn name_in_strings(data: &[u8], stem: &str) -> Option<String> {
             continue;
         }
         let s = String::from_utf8_lossy(run).trim().to_string();
-        let next = s[stem.len()..].chars().next().unwrap_or(' ');
+        let Some(next) = s.get(stem.len()..).map(|r| r.chars().next().unwrap_or(' ')) else { continue };
         let words: Vec<&str> = s.split_whitespace().collect();
         let lower = s.to_lowercase();
         if next.is_alphanumeric() || words.len() > 4 || words.iter().skip(1).any(|w| !w.starts_with(|c: char| c.is_uppercase()))
@@ -363,7 +363,8 @@ fn helper_name(t: &str) -> bool {
 /// (a file name, "?", "APP Windows Application", "Microsoft® Windows(TM) Operating System").
 pub fn name_from(s: &str) -> Option<String> {
     let mut s = s.split('\0').next().unwrap_or_default().trim().to_string();
-    let lower = s.to_lowercase();
+    // (only the plain letters, so that a place in it is the same place in `s`)
+    let lower = s.to_ascii_lowercase();
     for cut in ["(c)", "©", "copyright", " for windows", " for win3", " for win 3"] {
         if let Some(i) = lower.find(cut) {
             s.truncate(i.min(s.len()));
@@ -518,6 +519,15 @@ fn sharp(png: Vec<u8>) -> Vec<u8> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn names_with_letters_of_other_lengths() {
+        // (the Kelvin sign is three bytes, and one in lower case)
+        assert_eq!(name_from("\u{212a}\u{212a}é (c) 1996"), Some("\u{212a}\u{212a}é".into()));
+        assert_eq!(name_from("Game Copyright 1996"), Some("Game".into()));
+        assert_eq!(name_in_strings(b"GAME  \0GAME  \0Game One\0Game One\0", "GAME "), None);
+        assert_eq!(name_in_strings(b"Game One\0Game One\0", "GAME"), Some("Game One".into()));
+    }
 
     /// A minimal PE32+ with one resource section holding an icon group and one PNG icon.
     fn exe_with_icon(png: &[u8]) -> Vec<u8> {

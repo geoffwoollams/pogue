@@ -218,6 +218,10 @@ impl Fat {
                 continue;
             }
             let name = if ext.is_empty() { base } else { format!("{base}.{ext}") };
+            // (no name of DOS's: it would lead out of its folder)
+            if name.is_empty() || name.contains(|c: char| c == '/' || c == '\\' || c.is_control()) {
+                continue;
+            }
             let first = ((le16(e, 20) << 16) | le16(e, 26)) as u32;
             out.push(Entry { name, dir: attr & 0x10 != 0, size: le32(e, 28), first, at: at.get(i).copied().unwrap_or(0) });
         }
@@ -558,6 +562,18 @@ pub mod testimg {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn names_that_lead_elsewhere_are_left_out() {
+        let entry = |name: &[u8; 11]| {
+            let mut e = [0u8; 32];
+            e[..11].copy_from_slice(name);
+            e
+        };
+        let raw = [entry(b"GOOD    TXT"), entry(b"../../AB   "), entry(b"/TMP/AB XYZ"), entry(b"A\\B     TXT"), entry(b"..      /X "), entry(b"NOEXT      ")].concat();
+        let names: Vec<String> = Fat::parse_dir(&raw, &[]).into_iter().map(|e| e.name).collect();
+        assert_eq!(names, ["GOOD.TXT", "NOEXT"]);
+    }
 
     #[test]
     fn reads_fat12_and_fat16() {

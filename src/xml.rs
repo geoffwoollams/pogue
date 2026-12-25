@@ -162,8 +162,8 @@ impl Parser<'_> {
                 self.skip_past("-->");
             } else if self.starts("<![CDATA[") {
                 let start = self.i + 9;
-                self.skip_past("]]>");
-                let end = self.i.saturating_sub(3).max(start);
+                let end = start + self.src[start..].find("]]>").ok_or("a CDATA section without an end")?;
+                self.i = end + 3;
                 push_text(&mut e, self.src[start..end].to_string());
             } else if self.starts("<?") || self.starts("<!") {
                 self.skip_past(">");
@@ -198,7 +198,7 @@ pub fn unescape(s: &str) -> String {
     while let Some(p) = rest.find('&') {
         out.push_str(&rest[..p]);
         rest = &rest[p..];
-        let Some(end) = rest.find(';').filter(|&e| e <= 12) else {
+        let Some(end) = rest.bytes().take(13).position(|b| b == b';') else {
             out.push('&');
             rest = &rest[1..];
             continue;
@@ -232,6 +232,16 @@ pub fn unescape(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn odd_text_is_no_trouble() {
+        assert!(parse("<a><![CDATA[éab").is_err());
+        assert!(parse("<a><![CDATA[é]]").is_err());
+        assert_eq!(parse("<a><![CDATA[]]></a>").unwrap().text(), "");
+        let many = "&".repeat(300_000);
+        assert_eq!(unescape(&many), many);
+        assert_eq!(unescape("&é;&eacute;&#233;&amp;"), "&é;&eacute;é&");
+    }
 
     #[test]
     fn reads_tile_xml() {
