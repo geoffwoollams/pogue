@@ -45,6 +45,7 @@ mod crash_report;
 mod links;
 mod lnk;
 mod migrate;
+mod minimised;
 mod net;
 mod others;
 mod padkeys;
@@ -53,6 +54,7 @@ mod peicon;
 mod play;
 mod playstation;
 mod procs;
+mod quiet;
 mod ps2;
 mod ps3;
 mod psx;
@@ -658,6 +660,8 @@ fn main() {
                 return;
             }
             "--background" => std::process::exit(background::run()),
+            // (background.rs starts it)
+            quiet::ARG => std::process::exit(quiet::main(&args.next().unwrap_or_default())),
             // (the desktop starts it: autostart.rs)
             "--at-login" => {
                 let s = settings::Settings::load();

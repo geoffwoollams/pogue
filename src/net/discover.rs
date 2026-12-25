@@ -81,7 +81,12 @@ impl Discovery {
                         let (peers, me, changed, stop) = (peers.clone(), me.clone(), changed.clone(), stop.clone());
                         std::thread::Builder::new().name("mdns".into()).spawn(move || {
                             while !stop.load(Ordering::SeqCst) {
-                                let Ok(ev) = rx.recv_timeout(Duration::from_secs(1)) else { continue };
+                                // (it ends with the daemon, at once)
+                                let ev = match rx.recv_timeout(Duration::from_secs(60)) {
+                                    Ok(ev) => ev,
+                                    Err(_) if rx.is_disconnected() => break,
+                                    Err(_) => continue,
+                                };
                                 match ev {
                                     mdns_sd::ServiceEvent::ServiceResolved(s) => {
                                         let id = s.txt_properties.get_property_val_str("id").unwrap_or("").to_string();
@@ -126,6 +131,10 @@ impl Discovery {
     pub fn stop(self) {
         if let Some(d) = self.mdns {
             let _ = d.shutdown();
+        }
+        // the one who listens for broadcasts hears that it is over, and lets go of the port
+        if let Ok(s) = UdpSocket::bind("127.0.0.1:0") {
+            let _ = s.send_to(b"", SocketAddr::from(([127, 0, 0, 1], BROADCAST_PORT)));
         }
     }
 }
@@ -201,7 +210,7 @@ fn broadcast(me: String, name: String, port: Option<u16>, shown: Shown, peers: A
         }
     };
     let _ = sock.set_broadcast(true);
-    let _ = sock.set_read_timeout(Some(Duration::from_secs(1)));
+    let _ = sock.set_read_timeout(Some(BROADCAST_EVERY));
     let listening = sock.local_addr().map(|a| a.port() == BROADCAST_PORT).unwrap_or(false);
     let me2 = me.clone();
     let send = sock.try_clone().ok();

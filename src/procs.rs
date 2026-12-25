@@ -50,6 +50,14 @@ const NOT_THE_GAME: &[&str] = &["steam", "steamwebhelper", "steam-runtime-l", "l
                                 "services.exe", "winedevice.exe", "plugplay.exe", "explorer.exe", "rpcss.exe", "svchost.exe",
                                 "tabtip.exe", "conhost.exe", "start.exe", "winedbg.exe", "wineboot.exe", "rundll32.exe"];
 
+/// The programs this user runs, but this one: their files.
+pub fn programs() -> Vec<PathBuf> {
+    let me = std::process::id().to_string();
+    std::fs::read_dir("/proc").into_iter().flatten().flatten()
+        .filter(|e| e.file_name().to_string_lossy().bytes().all(|b| b.is_ascii_digit()) && e.file_name() != me.as_str())
+        .filter_map(|e| std::fs::read_link(e.path().join("exe")).ok()).collect()
+}
+
 /// What tells a game's processes from the rest.
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(default)]

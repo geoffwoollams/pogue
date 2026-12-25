@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize};
 use std::ffi::OsString;
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -184,33 +184,6 @@ fn args() -> Vec<OsString> {
     if all.first().is_some_and(|a| a == "--test-arcade") { all } else { Vec::new() }
 }
 
-/// Whether the program says it is this version.
-fn says(program: &Path, version: &str) -> Result<(), String> {
-    let mut tries = 0;
-    let mut child = loop {
-        match Command::new(program).arg("--version").stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn() {
-            // (just written: another thread that starts something may have it open for a moment)
-            Err(e) if e.raw_os_error() == Some(libc::ETXTBSY) && tries < 50 => {
-                tries += 1;
-                std::thread::sleep(Duration::from_millis(100));
-            }
-            r => break r.map_err(|e| e.to_string())?,
-        }
-    };
-    let end = Instant::now() + Duration::from_secs(20);
-    while child.try_wait().map_err(|e| e.to_string())?.is_none() {
-        if Instant::now() > end {
-            let _ = child.kill();
-            let _ = child.wait();
-            return Err("it doesn't say its version".into()); // not translated: for the log
-        }
-        std::thread::sleep(Duration::from_millis(50));
-    }
-    let out = child.wait_with_output().map_err(|e| e.to_string())?;
-    let said = String::from_utf8_lossy(&out.stdout).trim().to_string();
-    if said == format!("pogue {version}") { Ok(()) } else { Err(format!("it says it is {said:?}")) } // not translated: for the log
-}
-
 /// Put a new Pogue in place, and end in favour of it. It returns only when that can't be done: why.
 fn pogue(item: &Item, file: &Path) -> String {
     use std::os::unix::fs::PermissionsExt;
@@ -224,7 +197,7 @@ fn pogue(item: &Item, file: &Path) -> String {
             if crate::arch::Arch::of_program(&new).is_some_and(|a| a != crate::arch::Arch::HERE) {
                 return Err("it is for other computers".into()); // not translated: for the log
             }
-            says(&new, &item.version)?;
+            selfinstall::says(&new, &item.version)?;
             std::fs::File::open(&new).and_then(|f| f.sync_all()).map_err(|e| e.to_string())?;
             let _ = std::fs::remove_file(&before);
             std::fs::hard_link(&exe, &before).or_else(|_| std::fs::copy(&exe, &before).map(|_| ())).map_err(|e| e.to_string())

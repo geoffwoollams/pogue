@@ -1465,6 +1465,7 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     if g.os.is_some() {
         return run_os(rt, g, key, session);
     }
+    crate::runtime::wait_for_prefix(&g.prefix);
     let fail = |session: play::Session, e: String| session.failed(127, e, None);
     if let Err(e) = check_32bit(rt, &g.exe, g.runner) {
         return fail(session, e);

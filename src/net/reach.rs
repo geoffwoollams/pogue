@@ -176,11 +176,11 @@ pub fn start(stop: Arc<AtomicBool>, greet: impl Fn(IpAddr) + Send + 'static) {
                     }
                 }
             }
-            for _ in 0..OFTEN.as_secs() {
+            for _ in 0..OFTEN.as_secs() / 5 {
                 if stop.load(Ordering::SeqCst) {
                     return;
                 }
-                std::thread::sleep(Duration::from_secs(1));
+                std::thread::sleep(Duration::from_secs(5));
             }
         }
     });

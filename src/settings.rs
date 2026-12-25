@@ -172,7 +172,8 @@ pub struct Settings {
     pub player_visible_asked: bool,
     /// Invites wait without a word.
     pub do_not_disturb: bool,
-    /// Closing the window leaves Pogue there for invites (background.rs), while others see the player; whether that was said.
+    /// Closing or minimising the window leaves Pogue there without it (background.rs); whether it was said that the desktop has
+    /// no place for its icon.
     pub keep_running: bool,
     pub keep_running_told: bool,
     /// Started at the login without its window, while it stays without one at all.

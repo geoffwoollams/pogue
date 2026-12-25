@@ -38,6 +38,9 @@ pub(super) struct Nearby {
     pub(super) quit: bool,
     /// Its window is closed, and jobs are still running; since when none is.
     hidden: bool,
+    /// (on Wayland it is only minimised then, and shown again by whoever opens it: it had lost the focus)
+    away: bool,
+    frames: crate::minimised::Frames,
     idle: Option<Instant>,
     daily: Option<crate::daily::Daily>,
     looked: Arc<Mutex<Option<Result<Vec<String>, String>>>>,
@@ -773,12 +776,45 @@ impl Gui {
             self.nearby.tray = None;
             super::STAY.store(false, Ordering::SeqCst);
             ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
+            ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
         }
         ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
     }
 
     fn on_the_icon(&self) -> Shown {
         Shown { visible: self.settings.player_visible, do_not_disturb: self.settings.do_not_disturb, invites: self.hub.invites().len(), update: self.nearby.found.is_some() }
+    }
+
+    /// The button that minimises the window.
+    pub(super) fn minimise(&mut self, ctx: &egui::Context) {
+        ctx.send_viewport_cmd(if self.closes_when_minimised() { egui::ViewportCommand::Close } else { egui::ViewportCommand::Minimized(true) });
+    }
+
+    /// Minimised by the player with the desktop's own ways: closed, like that.
+    fn minimised(&mut self, ctx: &egui::Context) {
+        if crate::minimised::wayland() && !util::game_mode() {
+            let focused = ctx.input(|i| i.focused);
+            self.nearby.frames.focused(focused);
+            if self.nearby.hidden && focused && self.nearby.away {
+                self.show_window(ctx);
+            }
+            self.nearby.away = self.nearby.hidden && !focused;
+        }
+        if ctx.input(|i| i.viewport().minimized == Some(true)) && self.closes_when_minimised() {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        }
+    }
+
+    /// Unless a game runs (the window comes back after one), or a page has something in it that was typed.
+    fn closes_when_minimised(&self) -> bool {
+        if self.minimized_for_game || !self.running.is_empty() || !self.starting.is_empty() || !self.alive.is_empty() {
+            return false;
+        }
+        let typed = !matches!(self.dialog, None | Some(Dialog::Settings { .. } | Dialog::GameMenu { .. } | Dialog::Nearby { .. } | Dialog::UpdatesFound { .. }
+                                                       | Dialog::SelfUpdate(_) | Dialog::FromFolders { .. } | Dialog::EarlierSaves(_) | Dialog::Tutorial(_)));
+        // (somebody waits for this player)
+        let met = self.hub.busy() || self.hub.hosting().is_some() || !self.net_offers.is_empty() || !self.net_codes.is_empty();
+        !typed && !met && !self.nearby.hidden && self.opened.elapsed() >= Duration::from_secs(2) && crate::background::stays(&self.settings)
     }
 
     fn closing(&mut self, ctx: &egui::Context) {
@@ -795,48 +831,23 @@ impl Gui {
             }
             ctx.request_repaint_after(Duration::from_millis(500));
         }
+        self.minimised(ctx);
         if !ctx.input(|i| i.viewport().close_requested()) || self.nearby.quit || std::env::var_os("POGUE_TEST_SCREENSHOT").is_some() || !crate::background::stays(&self.settings) {
-            return;
-        }
-        if !self.settings.keep_running_told {
-            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
-            self.dialog = Some(Dialog::KeepRunning { tray: crate::tray::has_place() });
             return;
         }
         super::STAY.store(true, Ordering::SeqCst);
         if self.jobs.busy() {
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             ctx.send_viewport_cmd(egui::ViewportCommand::Visible(false));
+            if crate::minimised::wayland() {
+                // (nothing there is hidden; and it goes on)
+                self.nearby.frames.focused(false);
+                ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+            }
             self.nearby.hidden = true;
             let (tx, rx) = self.hears();
             self.nearby.tray = Tray::new(self.on_the_icon(), tx).ok().map(|t| (t, rx));
         }
-    }
-
-    pub(super) fn keep_running_dialog(&mut self, ui: &mut egui::Ui, tray: bool) -> Outcome {
-        ui.heading(t!("Pogue stays there for your friends"));
-        ui.label(t!("You're visible to other players, so Pogue goes on without its window when you close it: they still see you and can invite you."));
-        ui.label(if tray { t!("Its icon beside the clock opens it again and has Quit in its menu.") }
-                 else { t!("Your desktop shows no icon for it: invites come as notifications. Start Pogue to have its window back, and \"pogue --quit\" ends it.") });
-        ui.dim(t!("Settings, Player profile, changes this."));
-        ui.add_space(6.0);
-        let mut out = Outcome::Keep;
-        ui.horizontal(|ui| {
-            let keep = ui.button(RichText::new(t!("Keep it running")).bold()).clicked();
-            let quit = ui.button(t!("Quit instead")).clicked();
-            if keep || quit {
-                self.settings.keep_running_told = true;
-                self.settings.keep_running = keep;
-                self.settings.save();
-                self.nearby.quit = quit;
-                ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
-                out = Outcome::Close;
-            }
-            if ui.button(t!("Cancel")).clicked() {
-                out = Outcome::Close;
-            }
-        });
-        out
     }
 
     /// Settings, Player profile: being there for others.
@@ -848,13 +859,7 @@ impl Gui {
         }
         ui.dim(t!("Other Pogues on your network and VPNs see your gamertag, your picture and the game you're playing, and can invite you."));
         ui.add_enabled_ui(seen, |ui| {
-            let mut changed = super::check(ui, &mut self.settings.do_not_disturb, t!("Do not disturb")).on_hover_text(t!("Invites wait here without a notice.")).changed();
-            if super::check(ui, &mut self.settings.keep_running, t!("Keep running when closed"))
-                .on_hover_text(t!("Closing the window leaves Pogue there for invites, with an icon beside the clock where the desktop has a place for one.")).changed() {
-                self.settings.keep_running_told = true;
-                changed = true;
-            }
-            if changed {
+            if super::check(ui, &mut self.settings.do_not_disturb, t!("Do not disturb")).on_hover_text(t!("Invites wait here without a notice.")).changed() {
                 self.settings.save();
             }
         });
@@ -869,6 +874,20 @@ impl Gui {
         self.nearby.daily = Some(daily);
         self.nearby.found = (!found.is_empty()).then_some(found);
         true
+    }
+
+    /// What was updated while there was no window, once.
+    pub(super) fn quiet_news(&mut self) {
+        if crate::arcade::is_on() {
+            return;
+        }
+        let Some(n) = crate::quiet::news() else { return };
+        if !n.done.is_empty() {
+            self.banner(Level::Success, t!("Updated while Pogue's window was closed: {what}", what = n.done.join(", ")));
+        }
+        for (what, why) in n.failed {
+            self.banner(Level::Warning, t!("{what} couldn't be updated: {why}", what, why));
+        }
     }
 
     fn look_daily(&mut self, ctx: &egui::Context) {

@@ -1,5 +1,7 @@
 //! Looking for updates again while Pogue stays open: after every 24 hours, with the time the computer slept counted, but
 //! not in the first minutes after it woke up.
+use crate::consoles::Console;
+use crate::github::Release;
 use std::time::Duration;
 
 const EVERY: u64 = 24 * 3600;
@@ -7,14 +9,22 @@ const EVERY: u64 = 24 * 3600;
 const AGAIN: u64 = 3600;
 const SETTLE: u64 = 600;
 
+/// (for tests: a day in a moment)
+fn faster() -> f64 {
+    if cfg!(debug_assertions) { std::env::var("POGUE_TEST_FASTER").ok().and_then(|v| v.parse::<f64>().ok()).unwrap_or(1.0) } else { 1.0 }
+}
+
+/// This many seconds, as long as they are here.
+pub fn secs(n: u64) -> Duration {
+    Duration::from_secs_f64(n as f64 / faster())
+}
+
 /// Seconds since the computer started: with the time it slept, and without.
 fn clocks() -> (u64, u64) {
     let read = |c| {
         let mut t: libc::timespec = unsafe { std::mem::zeroed() };
         unsafe { libc::clock_gettime(c, &mut t) };
-        // (for tests: a day in a moment)
-        let faster = if cfg!(debug_assertions) { std::env::var("POGUE_TEST_FASTER").ok().and_then(|v| v.parse::<f64>().ok()).unwrap_or(1.0) } else { 1.0 };
-        ((t.tv_sec as f64 + t.tv_nsec as f64 / 1e9) * faster) as u64
+        ((t.tv_sec as f64 + t.tv_nsec as f64 / 1e9) * faster()) as u64
     };
     (read(libc::CLOCK_BOOTTIME), read(libc::CLOCK_MONOTONIC))
 }
@@ -60,7 +70,7 @@ impl Daily {
 
     /// How long nothing needs to be asked.
     pub fn wait(&self) -> Duration {
-        Duration::from_secs(self.due.saturating_sub(clocks().0).clamp(30, SETTLE))
+        secs(self.due.saturating_sub(clocks().0).clamp(30, SETTLE))
     }
 }
 
@@ -82,6 +92,49 @@ pub fn handed_over() -> Option<(Daily, Vec<String>)> {
 }
 
 /// The new versions there are of Pogue and of anything games run on here.
+#[derive(Default)]
+pub struct Found {
+    pub pogue: Option<Release>,
+    pub wine: Option<Release>,
+    pub android: bool,
+    pub consoles: Vec<Console>,
+}
+
+pub fn pogue_name(r: &Release) -> String {
+    format!("Pogue {}", r.tag_name.trim_start_matches('v'))
+}
+pub fn wine_name(r: &Release) -> String {
+    format!("wine-{}", r.tag_name)
+}
+pub fn console_name(c: Console) -> String {
+    t!("What {console} games run on", console = c.name())
+}
+
+impl Found {
+    pub fn names(&self) -> Vec<String> {
+        let mut all: Vec<String> = self.pogue.iter().map(pogue_name).chain(self.wine.iter().map(wine_name)).collect();
+        if self.android {
+            all.push(t!("What Android games run on").into());
+        }
+        all.extend(self.consoles.iter().map(|c| console_name(*c)));
+        all
+    }
+}
+
+pub fn find(settings: &crate::settings::Settings) -> Result<Found, String> {
+    let mut found = Found::default();
+    if crate::selfinstall::can_self_update() {
+        found.pogue = crate::selfinstall::check_update()?.filter(|r| settings.skipped_self_version.as_deref() != Some(r.tag_name.as_str()));
+    }
+    if crate::runtime::custom_dir(settings).is_none() {
+        found.wine = Some(crate::github::newest_release(crate::runtime::REPO)?).filter(crate::runtime::outdated);
+    }
+    found.android = crate::android::installed() && crate::android::outdated().unwrap_or(false);
+    found.consoles = Console::ALL.into_iter().filter(|c| c.installed() && c.outdated().unwrap_or(false)).collect();
+    Ok(found)
+}
+
+/// Their names, for the window.
 pub fn look() -> Result<Vec<String>, String> {
     // (updates come from the owner's desk then)
     if crate::arcade::is_on() {
@@ -92,25 +145,7 @@ pub fn look() -> Result<Vec<String>, String> {
     if let Ok(f) = std::env::var("POGUE_TEST_UPDATES") {
         return if f == "fail" { Err("no network".into()) } else { Ok(f.split(',').filter(|s| !s.is_empty()).map(str::to_string).collect()) };
     }
-    let settings = crate::settings::Settings::load();
-    let mut found = Vec::new();
-    if crate::selfinstall::can_self_update() {
-        if let Some(r) = crate::selfinstall::check_update()?.filter(|r| settings.skipped_self_version.as_deref() != Some(r.tag_name.as_str())) {
-            found.push(format!("Pogue {}", r.tag_name.trim_start_matches('v')));
-        }
-    }
-    if crate::runtime::custom_dir(&settings).is_none() {
-        let r = crate::github::newest_release(crate::runtime::REPO)?;
-        if crate::runtime::outdated(&r) {
-            found.push(format!("wine-{}", r.tag_name));
-        }
-    }
-    if crate::android::installed() && crate::android::outdated().unwrap_or(false) {
-        found.push(t!("What Android games run on").into());
-    }
-    found.extend(crate::consoles::Console::ALL.into_iter().filter(|c| c.installed() && c.outdated().unwrap_or(false))
-        .map(|c| t!("What {console} games run on", console = c.name()).to_string()));
-    Ok(found)
+    find(&crate::settings::Settings::load()).map(|f| f.names())
 }
 
 #[cfg(test)]

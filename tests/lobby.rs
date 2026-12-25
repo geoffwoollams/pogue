@@ -6,6 +6,8 @@ use std::io::{BufRead, BufReader, Write};
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 const FAKE: &str = r#"#!/bin/bash
@@ -832,12 +834,34 @@ fn there_without_a_window() {
     while !bus.exists() && Instant::now() < end {
         std::thread::sleep(Duration::from_millis(20));
     }
-    let mut there = ben.pogue(&["--background"]).spawn().unwrap();
+    // where releases would be: it counts who asks
+    let asked = Arc::new(AtomicUsize::new(0));
+    let mut releases = Command::new("nsenter").args(["-t", &ben.pid.to_string(), "-n", "python3", "-I", "-u", "-c",
+        "import http.server as h\nh.HTTPServer(('127.0.0.1',5999),h.BaseHTTPRequestHandler).serve_forever()"]).stderr(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
+    let (said, n) = (releases.stderr.take().unwrap(), asked.clone());
+    std::thread::spawn(move || std::io::BufReader::new(said).lines().map_while(Result::ok).filter(|l| l.contains("GET")).for_each(|_| { n.fetch_add(1, Ordering::SeqCst); }));
+    // (it looks every second)
+    let mut there = ben.pogue(&["--background"]).env("POGUE_TEST_GITHUB", "http://127.0.0.1:5999").env("POGUE_TEST_FASTER", "86400").spawn().unwrap();
+    let looks = |what: &str| {
+        let (before, end) = (asked.load(Ordering::SeqCst), Instant::now() + Duration::from_secs(15));
+        while asked.load(Ordering::SeqCst) == before {
+            assert!(Instant::now() < end, "no look for updates {what}");
+            std::thread::sleep(Duration::from_millis(50));
+        }
+    };
+    looks("at first");
     ana.sees("Ben");
     ana.say("open\tpsp:kites-000001");
     ana.say("invite\tBen");
     ana.until("host", |v| v["invited"][0][1] == "Waiting");
     assert!(there.try_wait().unwrap().is_none());
+    // none while the invite is open, and again after it was taken back
+    std::thread::sleep(Duration::from_secs(1));
+    let before = asked.load(Ordering::SeqCst);
+    std::thread::sleep(Duration::from_secs(4));
+    assert_eq!(asked.load(Ordering::SeqCst), before, "it looks for updates with an invite open");
+    ana.say("close");
+    looks("after the invite");
     run(&mut ben.pogue(&["--quit"]));
     let end = Instant::now() + Duration::from_secs(10);
     let ended = loop {
@@ -849,6 +873,8 @@ fn there_without_a_window() {
     };
     let _ = there.kill();
     let _ = there.wait();
+    let _ = releases.kill();
+    let _ = releases.wait();
     let _ = daemon.kill();
     let _ = daemon.wait();
     assert!(ended, "--quit doesn't end it");

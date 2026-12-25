@@ -111,7 +111,6 @@ impl Ctx {
         Ctx { id: 0, tx, wake: Arc::new(|| {}), cancel: None }
     }
 
-    #[cfg(debug_assertions)]
     pub fn with_cancel(mut self, cancel: Arc<AtomicBool>) -> Ctx {
         self.cancel = Some(cancel);
         self

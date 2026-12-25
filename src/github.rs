@@ -31,6 +31,15 @@ impl Release {
     }
 }
 
+/// Where GitHub answers questions (for tests: a computer of their own).
+fn api() -> String {
+    #[cfg(debug_assertions)]
+    if let Ok(a) = std::env::var("POGUE_TEST_GITHUB") {
+        return a;
+    }
+    "https://api.github.com".into()
+}
+
 pub fn agent() -> ureq::Agent {
     ureq::AgentBuilder::new()
         .timeout_connect(std::time::Duration::from_secs(15))
@@ -46,7 +55,7 @@ pub fn newest_release(repo: &str) -> Result<Release, String> {
     if !crate::settings::Settings::load().prereleases {
         return latest_release(repo);
     }
-    let url = format!("https://api.github.com/repos/{repo}/releases?per_page=10");
+    let url = format!("{}/repos/{repo}/releases?per_page=10", api());
     let list: Vec<Release> = agent()
         .get(&url)
         .set("Accept", "application/vnd.github+json")
@@ -60,7 +69,7 @@ pub fn newest_release(repo: &str) -> Result<Release, String> {
 
 pub fn latest_release(repo: &str) -> Result<Release, String> {
     crate::arcade::files::online()?;
-    let url = format!("https://api.github.com/repos/{repo}/releases/latest");
+    let url = format!("{}/repos/{repo}/releases/latest", api());
     agent()
         .get(&url)
         .set("Accept", "application/vnd.github+json")
@@ -72,7 +81,7 @@ pub fn latest_release(repo: &str) -> Result<Release, String> {
 
 /// The release with this tag; None: there is none.
 pub fn release(repo: &str, tag: &str) -> Result<Option<Release>, String> {
-    let text = fetch_text_if_there(&format!("https://api.github.com/repos/{repo}/releases/tags/{tag}"))?;
+    let text = fetch_text_if_there(&format!("{}/repos/{repo}/releases/tags/{tag}", api()))?;
     text.map(|t| serde_json::from_str(&t).map_err(|e| t!("unexpected answer from GitHub: {e}", e))).transpose()
 }
 
@@ -101,7 +110,20 @@ pub fn fetch_text_up_to(url: &str, most: u64) -> Result<String, String> {
 }
 
 /// Download to `dest` (through a .part file), calling `progress` with the fraction done when the size is known.
-pub fn download(url: &str, dest: &Path, mut progress: impl FnMut(Option<f32>, u64)) -> Result<(), String> {
+pub fn download(url: &str, dest: &Path, progress: impl FnMut(Option<f32>, u64)) -> Result<(), String> {
+    download_until(url, dest, &|| false, progress)
+}
+
+/// The same, given up once `stop` says so. What fails leaves nothing.
+pub fn download_until(url: &str, dest: &Path, stop: &dyn Fn() -> bool, progress: impl FnMut(Option<f32>, u64)) -> Result<(), String> {
+    let r = get(url, dest, stop, progress);
+    if r.is_err() {
+        let _ = std::fs::remove_file(dest.with_extension("part"));
+    }
+    r
+}
+
+fn get(url: &str, dest: &Path, stop: &dyn Fn() -> bool, mut progress: impl FnMut(Option<f32>, u64)) -> Result<(), String> {
     crate::arcade::files::online()?;
     let resp = agent().get(url).call().map_err(|e| t!("download failed: {url}: {e}", url, e))?;
     let total: Option<u64> = resp.header("Content-Length").and_then(|v| v.parse().ok());
@@ -118,6 +140,9 @@ pub fn download(url: &str, dest: &Path, mut progress: impl FnMut(Option<f32>, u6
         let n = reader.read(&mut buf).map_err(|e| t!("download interrupted: {e}", e))?;
         if n == 0 {
             break;
+        }
+        if stop() {
+            return Err(crate::downloads::stopped());
         }
         out.write_all(&buf[..n]).map_err(|e| e.to_string())?;
         done += n as u64;

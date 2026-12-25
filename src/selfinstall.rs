@@ -420,25 +420,58 @@ pub fn can_self_update() -> bool {
 }
 
 /// Download the release's binary, check it, and put it in place of this one. The caller restarts.
-pub fn apply_update(r: &github::Release, mut progress: impl FnMut(Option<f32>)) -> Result<PathBuf, String> {
+pub fn apply_update(r: &github::Release, progress: impl FnMut(Option<f32>)) -> Result<PathBuf, String> {
+    let cur = exe_path().ok_or(t!("can't tell where Pogue is"))?;
+    let tmp = cur.parent().ok_or(t!("bad path"))?.join(".pogue.download");
+    fetch_update(r, &tmp, &|| false, progress)?;
+    std::fs::rename(&tmp, &cur).map_err(|e| e.to_string())?;
+    Ok(cur)
+}
+
+/// Download the release's binary to this file, and check it.
+pub fn fetch_update(r: &github::Release, tmp: &Path, stop: &dyn Fn() -> bool, mut progress: impl FnMut(Option<f32>)) -> Result<(), String> {
     use std::os::unix::fs::PermissionsExt;
     let name = release_asset(r, Arch::HERE).ok_or(t!("the release has no binary"))?;
     let asset = r.asset(name).ok_or(t!("the release has no binary"))?;
     let sum = r.asset(&format!("{name}.sha256")).ok_or(t!("the release has no checksum"))?;
     let expected = github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?).ok_or(t!("unreadable checksum"))?;
-    let cur = exe_path().ok_or(t!("can't tell where Pogue is"))?;
-    let dir = cur.parent().ok_or(t!("bad path"))?;
-    let tmp = dir.join(".pogue.download");
-    github::download(&asset.browser_download_url, &tmp, |p, _| progress(p))?;
-    let got = github::sha256_file(&tmp)?;
+    github::download_until(&asset.browser_download_url, tmp, stop, |p, _| progress(p))?;
+    let got = github::sha256_file(tmp)?;
     if got != expected {
-        let _ = std::fs::remove_file(&tmp);
+        let _ = std::fs::remove_file(tmp);
         return Err(t!("the download doesn't match its checksum").into());
     }
-    std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o755)).map_err(|e| e.to_string())?;
-    std::fs::rename(&tmp, &cur).map_err(|e| e.to_string())?;
-    Ok(cur)
+    std::fs::set_permissions(tmp, std::fs::Permissions::from_mode(0o755)).map_err(|e| e.to_string())?;
+    std::fs::File::open(tmp).and_then(|f| f.sync_all()).map_err(|e| e.to_string())
 }
+
+/// Whether the program says it is this version.
+pub fn says(program: &Path, version: &str) -> Result<(), String> {
+    let mut tries = 0;
+    let mut child = loop {
+        match Command::new(program).arg("--version").stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn() {
+            // (just written: another thread that starts something may have it open for a moment)
+            Err(e) if e.raw_os_error() == Some(libc::ETXTBSY) && tries < 50 => {
+                tries += 1;
+                std::thread::sleep(std::time::Duration::from_millis(100));
+            }
+            r => break r.map_err(|e| e.to_string())?,
+        }
+    };
+    let end = std::time::Instant::now() + std::time::Duration::from_secs(20);
+    while child.try_wait().map_err(|e| e.to_string())?.is_none() {
+        if std::time::Instant::now() > end {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err("it doesn't say its version".into()); // not translated: for the log
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    let out = child.wait_with_output().map_err(|e| e.to_string())?;
+    let said = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    if said == format!("pogue {version}") { Ok(()) } else { Err(format!("it says it is {said:?}")) } // not translated: for the log
+}
+
 
 /// Replace this process with the binary at `exe` (after an update). The library restarts without its arguments
 /// (files it was opened with were offered already); `--run` restarts with them, to start its game.

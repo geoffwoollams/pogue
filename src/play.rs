@@ -739,6 +739,7 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
         Ok(s) => s,
         Err(o) => return o,
     };
+    crate::runtime::wait_for_prefix(&app.prefix);
     // a settings file from before UWP_GUI_FULLSCREEN: written again, so it can make way for it
     if std::env::var_os(FULLSCREEN_VAR).is_some() {
         if let Ok(text) = std::fs::read_to_string(&app.settings_file) {
@@ -1044,7 +1045,7 @@ pub fn wait_until_idle(ctx: &crate::jobs::Ctx) {
     let mut said = false;
     loop {
         let running = others_running();
-        if running.is_empty() {
+        if running.is_empty() || ctx.cancelled() {
             return;
         }
         if !said {

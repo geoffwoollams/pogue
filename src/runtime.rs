@@ -387,7 +387,7 @@ impl Runtime {
             cmd.arg(d.join("scripts/make-runner.sh")).arg(parent).arg(staging.file_name().unwrap());
             ctx.run_ok(&mut cmd, "make-runner.sh")?;
             std::fs::write(staging.join(".staged"), format!("{stamp}\n")).map_err(|e| e.to_string())?;
-            let lock = swap_lock(ctx, self, background);
+            let lock = swap_lock(ctx, self, background)?;
             if !self.dev_stale() {
                 // another copy of Pogue (a game's launcher, say) made it while this one did
                 return Ok((lock, false));
@@ -510,17 +510,32 @@ pub fn install_in_background(ctx: &Ctx, rel: &github::Release) -> Result<String,
     install_inner(ctx, rel, true)
 }
 
+/// The same without the window (quiet.rs): the games' prefixes aren't touched.
+pub fn install_quietly(ctx: &Ctx, rel: &github::Release) -> Result<String, String> {
+    let r = put_release(ctx, rel, true);
+    remove_leftovers_of("wine-pogue", std::process::id() as i32);
+    r.map(|_| String::new())
+}
+
 fn install_inner(ctx: &Ctx, rel: &github::Release, background: bool) -> Result<String, String> {
+    let replacing = !installed_kinds().is_empty();
+    if put_release(ctx, rel, background)? && replacing {
+        update_prefixes(ctx, &Runtime::runner(RunnerKind::Main));
+    }
+    ctx.ui(crate::jobs::UiEvent::RuntimeReady);
+    Ok(t!("{runner} {tag} is installed", runner = "wine-pogue", tag = rel.tag_name))
+}
+
+/// Download and put in place. False: it was there already.
+fn put_release(ctx: &Ctx, rel: &github::Release, background: bool) -> Result<bool, String> {
     let kind = RunnerKind::Main;
     let tag = &rel.tag_name;
     let rt = Runtime::runner(kind);
     if rt.installed() && rt.installed_tag().as_deref() == Some(tag.as_str()) {
-        ctx.ui(crate::jobs::UiEvent::RuntimeReady);
-        return Ok(t!("{runner} {tag} is installed", runner = "wine-pogue", tag));
+        return Ok(false);
     }
     remove_leftovers("gecko"); // (an older Pogue's)
     remove_leftovers("wine-pogue");
-    let replacing = !installed_kinds().is_empty();
     let name = asset_in(rel, Arch::HERE).ok_or_else(|| t!("wine-{tag} has nothing Pogue can download", tag))?;
     let asset = rel.asset(name).ok_or_else(|| t!("wine-{tag} has nothing Pogue can download", tag))?;
     let sum = rel.asset(&format!("{name}.sha256")).ok_or_else(|| t!("wine-{tag} has no checksum for {file}", tag, file = "wine-pogue"))?;
@@ -530,7 +545,7 @@ fn install_inner(ctx: &Ctx, rel: &github::Release, background: bool) -> Result<S
     let download_dir = cache.join(format!("runner-download.{}", std::process::id()));
     let archive = download_dir.join("wine-pogue.tar.xz"); // the Updating popup's output shows it
     ctx.step(t!("Downloading {name}", name = format!("wine-{tag}")));
-    github::download(&asset.browser_download_url, &archive, |p, _| ctx.progress(p))?;
+    github::download_until(&asset.browser_download_url, &archive, &|| ctx.cancelled(), |p, _| ctx.progress(p))?;
     ctx.progress(None);
     ctx.step(t!("Checking the download"));
     let got = github::sha256_file(&archive)?;
@@ -543,11 +558,7 @@ fn install_inner(ctx: &Ctx, rel: &github::Release, background: bool) -> Result<S
         crate::given::keep("wine-pogue", tag, &expected, &archive);
     }
     let _ = std::fs::remove_dir_all(&download_dir);
-    if r? && replacing {
-        update_prefixes(ctx, &rt);
-    }
-    ctx.ui(crate::jobs::UiEvent::RuntimeReady);
-    Ok(t!("{runner} {tag} is installed", runner = "wine-pogue", tag))
+    r
 }
 
 /// A release's archive as it is published.
@@ -597,7 +608,7 @@ fn put_archive(ctx: &Ctx, tag: &str, archive: &Path, background: bool) -> Result
             return Err(t!("{file} isn't a wine-pogue runner (no bin/wine or share/wine/uwp/uwptool.py)", file = format!("wine-{tag}")));
         }
         std::fs::write(top.join("INSTALLED_TAG"), format!("{tag}\n")).map_err(|e| e.to_string())?;
-        let lock = swap_lock(ctx, &rt, background);
+        let lock = swap_lock(ctx, &rt, background)?;
         if rt.installed() && rt.installed_tag().as_deref() == Some(tag) {
             // another copy of Pogue (a game's launcher, say) installed it while this one downloaded
             return Ok((lock, false));
@@ -630,9 +641,13 @@ fn replace_dir(ctx: &Ctx, new: &Path, root: &Path, old: &Path) -> Result<(), Str
 /// Downloads and runners made or unpacked by a copy of Pogue that stopped (or restarted into a new version) part way.
 /// `name`: what they were named after (wine-pogue, dev; a runner's folder in an older Pogue).
 fn remove_leftovers(name: &str) {
+    remove_leftovers_of(name, 0);
+}
+
+/// The same, and this process's.
+fn remove_leftovers_of(name: &str, own: i32) {
     let dead = |name: &str, prefix: &str| {
-        name.strip_prefix(prefix).and_then(|pid| pid.parse::<i32>().ok())
-            .is_some_and(|pid| pid > 0 && unsafe { libc::kill(pid, 0) } != 0)
+        name.strip_prefix(prefix).and_then(|pid| pid.parse::<i32>().ok()).is_some_and(|pid| pid > 0 && (pid == own || !util::is_alive(pid)))
     };
     for (dir, prefix) in [(paths::gui_cache(), "runner-download.".to_string()), (paths::runners(), format!(".{name}.new."))] {
         for e in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
@@ -667,12 +682,63 @@ fn prefixes(settings: &Settings, target: &Runtime) -> Vec<PathBuf> {
 
 /// Whether Wine would bring this prefix up to date at the next start in it: it notes the time of the wine.inf it was made with.
 pub fn is_behind(rt: &Runtime, prefix: &Path) -> bool {
-    use std::os::unix::fs::MetadataExt;
     if prefix.join(HALF).exists() {
         return true;
     }
-    let Ok(inf) = std::fs::metadata(rt.root.join("share/wine/wine.inf")) else { return true };
-    std::fs::read_to_string(prefix.join(".update-timestamp")).ok().and_then(|t| t.trim().parse::<i64>().ok()) != Some(inf.mtime())
+    let Some(inf) = made_with(rt) else { return true };
+    // (Wine is told to leave some as they are)
+    !std::fs::read_to_string(prefix.join(".update-timestamp")).is_ok_and(|t| t.trim() == "disable" || t.trim().parse() == Ok(inf))
+}
+
+/// What a prefix notes of the Wine it was made or updated with.
+pub fn made_with(rt: &Runtime) -> Option<i64> {
+    use std::os::unix::fs::MetadataExt;
+    Some(std::fs::metadata(rt.root.join("share/wine/wine.inf")).ok()?.mtime())
+}
+
+/// The games' prefixes that are.
+pub fn behind(settings: &Settings, rt: &Runtime) -> Vec<PathBuf> {
+    prefixes(settings, rt).into_iter().filter(|p| is_behind(rt, p)).collect()
+}
+
+/// Whether this Wine can bring a prefix up to date without its window that says so (update_prefix asks for that).
+pub fn updates_unseen(rt: &Runtime) -> bool {
+    let word: Vec<u8> = "WINEBOOT_HIDE_DIALOG".encode_utf16().flat_map(u16::to_le_bytes).collect();
+    ["x86_64-windows", "aarch64-windows"].iter().filter_map(|d| std::fs::read(rt.lib_wine(&format!("{d}/wineboot.exe"))).ok())
+        .any(|f| f.windows(word.len()).any(|w| w == word))
+}
+
+/// Held while a prefix is brought up to date with nobody watching (quiet.rs): a game that starts in it waits for that.
+pub struct PrefixLock;
+
+fn prefix_lock() -> PathBuf {
+    paths::gui_data().join("updating-prefix.lock")
+}
+
+impl PrefixLock {
+    pub fn take(prefix: &Path) -> PrefixLock {
+        let _ = util::write_atomic(&prefix_lock(), format!("{}\n{}", std::process::id(), prefix.display()).as_bytes());
+        PrefixLock
+    }
+}
+
+impl Drop for PrefixLock {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(prefix_lock());
+    }
+}
+
+/// Before a game starts in a prefix, its running marker written (so the updates leave off after this one).
+pub fn wait_for_prefix(prefix: &Path) {
+    let held = || {
+        let text = std::fs::read_to_string(prefix_lock()).ok()?;
+        let (pid, p) = text.split_once('\n')?;
+        let same = Path::new(p) == prefix || std::fs::canonicalize(p).ok().is_some_and(|a| std::fs::canonicalize(prefix).is_ok_and(|b| a == b));
+        (same && util::is_alive(pid.parse().ok()?)).then_some(())
+    };
+    while held().is_some() && !crate::play::stop_requested() {
+        std::thread::sleep(std::time::Duration::from_millis(200));
+    }
 }
 
 /// In a prefix while it is brought up to date. Wine notes that it is done before it begins: when the power goes in the middle,
@@ -702,7 +768,7 @@ pub fn update_prefixes(ctx: &Ctx, target: &Runtime) {
     if !settings.update_prefixes_now {
         return;
     }
-    let todo: Vec<PathBuf> = prefixes(&settings, target).into_iter().filter(|p| is_behind(target, p)).collect();
+    let todo = behind(&settings, target);
     let n = todo.len();
     for (i, prefix) in todo.iter().enumerate() {
         ctx.step(if n > 1 {
@@ -750,7 +816,7 @@ pub fn has_superseded(settings: &Settings) -> bool {
 pub fn remove_superseded(ctx: &Ctx) -> Result<String, String> {
     ctx.step(t!("Removing the old wine-pogue"));
     let rt = Runtime::runner(Installed::now().pick(None));
-    let _lock = swap_lock(ctx, &rt, true);
+    let _lock = swap_lock(ctx, &rt, true)?;
     remove_superseded_in(&paths::runners());
     let tag = rt.installed_tag().unwrap_or_default();
     Ok(t!("wine-{tag} is installed: games start on it from now on", tag))
@@ -776,13 +842,13 @@ fn lock_path() -> PathBuf {
 /// The pid of a copy of Pogue updating wine-pogue now, if one is.
 pub fn update_in_progress() -> Option<i32> {
     let pid: i32 = std::fs::read_to_string(lock_path()).ok()?.trim().parse().ok()?;
-    (pid > 0 && pid != std::process::id() as i32 && unsafe { libc::kill(pid, 0) } == 0).then_some(pid)
+    (pid != std::process::id() as i32 && util::is_alive(pid)).then_some(pid)
 }
 
 /// Wait until `rt` can be replaced, and hold the update lock for it: no game is running (a game being started waits in
 /// play::begin while the lock is held, its running marker written, so one or the other goes first) and, in the
 /// background, no queued job is running either (which waits while SWAPPING is set).
-fn swap_lock(ctx: &Ctx, rt: &Runtime, background: bool) -> UpdateLock {
+fn swap_lock(ctx: &Ctx, rt: &Runtime, background: bool) -> Result<UpdateLock, String> {
     use std::sync::atomic::Ordering;
     let mut said = false;
     // games may run on another type than the runner `rt` that is first installed now (one of an older release)
@@ -791,6 +857,9 @@ fn swap_lock(ctx: &Ctx, rt: &Runtime, background: bool) -> UpdateLock {
         if used() {
             crate::play::wait_until_idle(ctx);
         }
+        if ctx.cancelled() {
+            return Err(crate::downloads::stopped());
+        }
         let lock = UpdateLock::take(ctx);
         if background {
             crate::jobs::SWAPPING.store(true, Ordering::SeqCst);
@@ -798,7 +867,7 @@ fn swap_lock(ctx: &Ctx, rt: &Runtime, background: bool) -> UpdateLock {
         let games = used() && !crate::play::others_running().is_empty();
         let queue = background && crate::jobs::QUEUE_BUSY.load(Ordering::SeqCst);
         if !games && !queue {
-            return lock;
+            return Ok(lock);
         }
         drop(lock);
         if queue && !said {

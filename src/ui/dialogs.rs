@@ -74,8 +74,6 @@ pub enum Dialog {
     RemoveOther { app: App, delete_prefix: bool, installed: bool },
     /// The players on the network, and the lobby; `game` (its id): one is opened for it (nearby.rs).
     Nearby { game: Option<String> },
-    /// The window is closed for the first time while others see the player.
-    KeepRunning { tray: bool },
     /// Updates found while Pogue stayed open.
     UpdatesFound { what: Vec<String> },
     /// Sending games (by id) to another Pogue: with their saves, or only their saves; to which (its fingerprint).
@@ -387,10 +385,6 @@ impl Gui {
                 })
             }
             Dialog::Nearby { game } => modal(ctx, "nearby", 560.0, |ui| self.nearby_dialog(ui, game)),
-            Dialog::KeepRunning { tray } => {
-                let tray = *tray;
-                modal(ctx, "keeprunning", 480.0, |ui| self.keep_running_dialog(ui, tray))
-            }
             Dialog::UpdatesFound { what } => modal(ctx, "updatesfound", 440.0, |ui| self.updates_dialog(ui, what)),
             Dialog::Settings { section } => {
                 let close = modal(ctx, "settings", 760.0, |ui| self.settings_dialog(ui, section));
@@ -1053,6 +1047,10 @@ impl Gui {
         if crate::arcade::is_on() || crate::util::game_mode() {
             return;
         }
+        if super::check(ui, &mut self.settings.keep_running, t!("Keep running when closed or minimised"))
+            .on_hover_text(t!("Pogue stays without its window, with an icon beside the clock where the desktop has a place for one: for updates, and for invites if other players see you. It uses very little then.")).changed() {
+            self.settings.save();
+        }
         let mut on = autostart::is_on(PLAYER);
         if super::check(ui, &mut on, t!("Start Pogue when you log in")).changed() {
             if let Err(e) = autostart::set(PLAYER, on) {
@@ -1062,7 +1060,7 @@ impl Gui {
         if on && crate::background::stays(&self.settings) {
             ui.indent("login-quiet", |ui| {
                 if super::check(ui, &mut self.settings.login_quiet, t!("Without its window"))
-                    .on_hover_text(t!("Others see you and can invite you. Pogue opens from its icon beside the clock, or when you start it.")).changed() {
+                    .on_hover_text(t!("Pogue opens from its icon beside the clock, or when you start it.")).changed() {
                     self.settings.save();
                 }
             });
@@ -1203,7 +1201,7 @@ impl Gui {
         ui.label(RichText::new("Pogue").bold()); // not translated: product name
         super::check(ui, &mut self.settings.auto_update_self, t!("Install new versions of Pogue and restart into them"));
         if !crate::arcade::is_on() {
-            ui.dim(t!("Off: you're asked first. Updates are looked for when Pogue (or a game from its launchers) starts, and once a day while Pogue stays open: those are always offered first."));
+            ui.dim(t!("Off: you're asked first. Updates are looked for when Pogue (or a game from its launchers) starts, and once a day after that. While Pogue's window is open those are always offered first; while only its icon is there they are installed without a word."));
         }
         ui.label(RichText::new("wine-pogue").bold()); // not translated: product name
         if let Some(folder) = crate::runtime::custom_dir(&self.settings) {
@@ -1216,7 +1214,7 @@ impl Gui {
         super::check(ui, &mut self.settings.auto_update_runtime, t!("Install wine-pogue updates automatically"))
             .on_hover_text(t!("New releases download in the background and are put in place once no game is running."));
         super::check(ui, &mut self.settings.update_prefixes_now, t!("After wine-pogue is updated, update every game's prefix at once"))
-            .on_hover_text(t!("Off: each game's prefix is updated as it next starts, which makes that start slower once. On: all of them are updated right after the update."));
+            .on_hover_text(t!("Off: each game's prefix is updated as it next starts, which makes that start slower once. On: all of them are updated right after the update. While only Pogue's icon is there they always are, one after the other, with everything else going first."));
         ui.add_space(6.0);
         ui.label(RichText::new(t!("Pre-releases")).bold());
         let before = self.settings.prereleases;

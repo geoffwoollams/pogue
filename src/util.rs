@@ -14,6 +14,13 @@ pub fn time_of_day(at: u64) -> String {
     format!("{}:{:02}", tm.tm_hour, tm.tm_min)
 }
 
+/// Whether this process runs: one that has ended and that nobody has waited for yet doesn't.
+pub fn is_alive(pid: i32) -> bool {
+    let ended = || std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()
+        .and_then(|s| Some(s.rsplit_once(')')?.1.trim_start().starts_with(['Z', 'X']))).unwrap_or(false);
+    pid > 0 && unsafe { libc::kill(pid, 0) } == 0 && !ended()
+}
+
 pub fn human_size(bytes: u64) -> String {
     let mut v = bytes as f64;
     let mut i = 0;

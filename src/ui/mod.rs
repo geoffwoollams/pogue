@@ -658,6 +658,7 @@ impl Gui {
         if !gui.updates_from_background() {
             gui.start_checks(false);
         }
+        gui.quiet_news();
         crate::analytics::send_if_on();
         gui.get_ready();
         gui.reload_apps(None);
@@ -2578,7 +2579,7 @@ impl Gui {
                         let r = minimise_button(ui);
                         item(&r);
                         if r.clicked() {
-                            ui.ctx().send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+                            self.minimise(ui.ctx());
                         }
                         ui.add_space(6.0);
                         let r = fullscreen_button(ui, self.fullscreen);
