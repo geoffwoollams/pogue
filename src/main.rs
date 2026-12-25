@@ -459,6 +459,21 @@ fn main() {
                 jobs.queue("test", move |ctx| wingames::add(ctx, &rt, &g, false)); // not translated: a job run in the terminal (CLI), its title never shown
                 std::process::exit(job_in_terminal(jobs));
             }
+            #[cfg(debug_assertions)]
+            "--test-app-add" => {
+                // for testing: set a package folder or file up, without downloading what it needs
+                let Some(path) = args.next() else { std::process::exit(2) };
+                let rt = runtime::Runtime::current(&settings::Settings::load());
+                let how = uwp::Setup { path: path.into(), own_prefix: true, ..Default::default() };
+                match uwp::setup(&jobs::Ctx::quiet(), &rt, &uwp::Data::main(), &how) {
+                    Ok(s) => println!("{s:?}"),
+                    Err(e) => {
+                        eprintln!("{e}");
+                        std::process::exit(1);
+                    }
+                }
+                return;
+            }
             "--test-win-install" => {
                 // for testing: run a Windows installer in PREFIX (made if needed) as the add dialog's Installer does,
                 // and print the programs it installed

@@ -30,6 +30,10 @@ struct Home(PathBuf);
 
 impl Drop for Home {
     fn drop(&mut self) {
+        // (to look at what went wrong)
+        if std::thread::panicking() && std::env::var_os("POGUE_TEST_KEEP").is_some() {
+            return;
+        }
         let _ = std::fs::remove_dir_all(&self.0);
     }
 }
@@ -825,6 +829,317 @@ fn every_game_starts_clean() {
     assert!(shown.contains(r#"["win:kites","kites","windows",0,false]"#) && shown.contains(r#""nds",0,true]"#), "{shown}");
 }
 
+/// A game that counts how often it was played, wherever games keep such things, and leaves what isn't a save beside that.
+const COUNTS: &str = r#"
+me=$(dirname "$0"); u="$WINEPREFIX/drive_c/users/player"; mkdir -p "$u/Documents/Kites" "$u/AppData/LocalLow/Studio/Kites" "$u/AppData/Local/Temp" "$u/AppData/Local/Steam" "$me/logs"
+n=$(cat "$me/save" 2>/dev/null || echo 0)
+r=$(grep -c "\"best\"=\"$n\"" "$WINEPREFIX/user.reg"); d=$(cat "$u/Documents/Kites/save" 2>/dev/null || echo 0); l=$(cat "$u/AppData/LocalLow/Studio/Kites/save" 2>/dev/null || echo 0)
+echo "$n $r $d $l" > "$me/logs/found"
+trap 'n=$((n+1)); echo $n > "$me/save"; echo $n > "$u/Documents/Kites/save"; echo $n > "$u/AppData/LocalLow/Studio/Kites/save"
+  printf "WINE REGISTRY Version 2\n\n[Software\\\\\\\\Wine] 1\n\"mine\"=\"changed\"\n\n[Software\\\\\\\\Studio\\\\\\\\Kites] 1\n\"best\"=\"$n\"\n" > "$WINEPREFIX/user.reg"
+  for f in "$me/new.exe" "$u/AppData/Local/Temp/x" "$u/AppData/Local/Steam/login" "$HOME/.bashrc" "$me/logs/x"; do echo secret > "$f"; done
+  cp "$me/level" "$me/level.new"; mv "$me/level.new" "$me/level"; exit 0' TERM
+echo "began $n" > "$me/progress"; echo up > "$me/logs/up"; while :; do sleep 0.03; done
+"#;
+
+/// Two computers in arcade mode with the same games, and their desk.
+struct Shop {
+    homes: [Home; 2],
+    stations: Vec<Station>,
+    desk: Option<Console>,
+    keys: Vec<pogue_arcade_protocol::keys::Public>,
+    ports: Vec<u16>,
+}
+
+impl Drop for Shop {
+    fn drop(&mut self) {
+        if std::thread::panicking() {
+            for (i, h) in self.homes.iter().enumerate() {
+                eprintln!("computer {i}: {}", std::fs::read_to_string(h.0.join("told")).unwrap_or_default());
+            }
+            if let Some(d) = &self.desk {
+                eprintln!("{:#?}", d.stations().iter().map(|v| v.status.as_ref().map(|s| (s.state, s.preparing.clone(), s.saves.clone()))).collect::<Vec<_>>());
+                d.customers().read(|c, _, s| eprintln!("{} {s:?}", c.name));
+                let ids: Vec<String> = { let mut v = vec![]; d.customers().read(|c, _, _| v.push(c.id.clone())); v };
+                ids.iter().flat_map(|i| self.saves(i)).for_each(|(g, f)| f.iter().for_each(|(p, b)| eprintln!("{g}: {p}: {:?}", String::from_utf8_lossy(b))));
+                d.log().read(|l| l.iter().for_each(|e| eprintln!("{:?}", e.what)));
+            }
+        }
+    }
+}
+
+impl Shop {
+    fn new(name: &str) -> Shop {
+        let homes = [Home::new(&format!("{name}-1")), Home::new(&format!("{name}-2"))];
+        let mut shop = Shop { homes, stations: vec![], desk: None, keys: vec![], ports: vec![] };
+        shop.open();
+        for i in 0..2 {
+            let h = &shop.homes[i];
+            h.windows();
+            let prefix = h.data("prefixes/apps/kites");
+            std::fs::write(prefix.join("drive_c/Kites/kites.bat"), COUNTS).unwrap();
+            std::fs::write(prefix.join("user.reg"), "WINE REGISTRY Version 2\n\n[Software\\\\Wine] 1\n\"mine\"=\"the owner's\"\n").unwrap();
+            // (Wine has the user's documents in the home folder)
+            std::fs::create_dir_all(h.0.join("Documents")).unwrap();
+            std::fs::create_dir_all(prefix.join("drive_c/users/player")).unwrap();
+            std::os::unix::fs::symlink(h.0.join("Documents"), prefix.join("drive_c/users/player/Documents")).unwrap();
+            shop.ports.push(std::net::TcpListener::bind("0.0.0.0:0").unwrap().local_addr().unwrap().port());
+            let mut s = shop.start(i);
+            wait("they are made ready", || s.order("ready").contains(r#""working":false"#) && s.order("ready").contains(r#""done":2"#));
+            let said = s.order("pair");
+            let (code, port) = said.split_once(' ').unwrap();
+            let known = shop.keys.clone();
+            shop.desk().pair(&format!("127.0.0.1:{port}"), code).unwrap();
+            let key = shop.desk().stations().into_iter().map(|v| v.key).find(|k| !known.contains(k)).unwrap();
+            shop.keys.push(key);
+            shop.stations.push(s);
+            wait("it is connected", || shop.view(i).status.is_some_and(|s| s.saves.is_some()));
+        }
+        shop
+    }
+    fn open(&mut self) {
+        self.desk = Some(Console::open(&self.homes[0].0.join("desk"), "Desk", std::sync::Arc::new(|| {})).unwrap());
+    }
+    fn desk(&self) -> &Console {
+        self.desk.as_ref().unwrap()
+    }
+    /// The same one after a restart.
+    fn start(&self, i: usize) -> Station {
+        let mut c = self.homes[i].pogue(&["--test-arcade", "2468"]);
+        c.stderr(std::fs::OpenOptions::new().create(true).append(true).open(self.homes[i].0.join("told")).unwrap());
+        c.env("POGUE_TEST_ARCADE_PORT", self.ports[i].to_string());
+        self.homes[i].station_of(c)
+    }
+    fn view(&self, i: usize) -> View {
+        self.desk().stations().into_iter().find(|v| v.key == self.keys[i]).unwrap()
+    }
+    /// The session there is, once the desk knows of it.
+    fn known(&self, i: usize) -> String {
+        let is = self.homes[i].session().unwrap().file_name().unwrap().to_str().unwrap().to_string();
+        wait("the desk knows of the session", || self.session_id(i) == is);
+        is
+    }
+    fn session_id(&self, i: usize) -> String {
+        self.view(i).status.and_then(|s| s.session).map(|s| s.id).unwrap_or_default()
+    }
+    fn give(&mut self, i: usize, customer: &str, secs: u64) {
+        wait("it is given", || self.desk().give_to(&self.keys[i], &self.session_id(i), secs, customer, false, false).is_ok());
+    }
+    fn plays(&mut self, i: usize) -> PathBuf {
+        wait("a session", || self.homes[i].session().is_some() && self.stations[i].order("status").contains(r#""locked":false"#));
+        self.homes[i].session().unwrap()
+    }
+    fn end(&mut self, i: usize) {
+        self.stations[i].order("end");
+        wait("the end", || self.homes[i].session().is_none());
+    }
+    /// The desk's saves of a customer: each game's files.
+    fn saves(&self, id: &str) -> BTreeMap<String, BTreeMap<String, Vec<u8>>> {
+        let mut all = BTreeMap::new();
+        self.desk().customers().each_save(id, |s, at| {
+            all.insert(s.game.clone(), s.files.iter().map(|f| (f.path.clone(), std::fs::read(at(f)).unwrap())).collect());
+            Ok(())
+        }).unwrap();
+        all
+    }
+    /// What the game found when it began.
+    fn found(&self, i: usize) -> String {
+        std::fs::read_to_string(&kept(&self.homes[i].session().unwrap(), "found")[0]).unwrap().trim().to_string()
+    }
+    fn plays_kites(&mut self, i: usize) -> Child {
+        let session = self.plays(i);
+        let game = self.homes[i].play_it("win:kites");
+        wait("it runs", || !kept(&session, "up").is_empty());
+        game
+    }
+}
+
+/// A customer's saves of a Windows game and a console's go to the desk after a session, and on at another computer: those of
+/// every game, wherever it keeps them, and nothing else. The next visitor there finds none of it.
+#[test]
+fn a_customer_goes_on_at_another_computer() {
+    let mut shop = Shop::new("customer");
+    let mia = shop.desk().customers().add("Mia").unwrap();
+    let mut last = BTreeMap::new();
+    for turn in 0..3 {
+        // (there, here, and there once more)
+        let i = turn % 2;
+        let own = |shop: &Shop| {
+            let h = &shop.homes[i];
+            all_in(&h.0, &[h.data("arcade"), h.0.join(".config/pogue/arcade"), h.data("logs"), h.0.join("told"), h.0.join("args"), h.0.join(".cache"), h.0.join("desk"), h.0.join("updates"), h.0.join("wine-log")])
+        };
+        let before = own(&shop);
+        shop.give(i, &mia, 600);
+        let session = shop.plays(i);
+        // what they called themself there goes with them
+        let who = shop.stations[i].order("who");
+        assert!(who.contains(if turn == 0 { r#""name":"Mia""# } else { r#""name":"Kite""# }), "{who}");
+        shop.stations[i].order("name Kite");
+        let had = shop.homes[i].count(&session.join("nds/data"));
+        assert_eq!(had > 0, turn > 0);
+        let (mut a, mut b) = (shop.homes[i].play_it("win:kites"), shop.homes[i].play());
+        wait("they run", || !kept(&session, "up").is_empty() && shop.homes[i].count(&session.join("nds/data")) > had + 3);
+        assert_eq!(shop.found(i), format!("{turn} {} {turn} {turn}", (turn > 0) as u8));
+        let console = std::fs::read_to_string(session.join("nds/data/saves/id/end")).unwrap_or_default();
+        assert_eq!(console.lines().filter(|l| *l == "last").count(), turn);
+        shop.end(i);
+        a.wait().unwrap();
+        b.wait().unwrap();
+        wait("the desk has them", || shop.desk().customers().saves(&mia).iter().filter(|g| g.versions.len() == turn + 1).count() == 2);
+        let saves = shop.saves(&mia);
+        assert_eq!(saves.keys().collect::<Vec<_>>(), ["nds:id-1", "win:kites"]);
+        assert_eq!(saves["win:kites"].len(), 5, "{:?}", saves["win:kites"].keys());
+        assert!(!saves.values().flat_map(|s| s.values()).any(|f| f.windows(6).any(|w| w == b"secret")));
+        assert_ne!(saves, last);
+        last = saves;
+        assert_eq!(own(&shop).iter().filter(|f| before.get(f.0) != Some(f.1)).map(|f| f.0).collect::<Vec<_>>(), Vec::<&PathBuf>::new());
+        // the next one starts from nothing
+        shop.stations[i].order("new 600");
+        let mut next = shop.plays_kites(i);
+        assert_eq!(shop.found(i), "0 0 0 0");
+        assert!(!shop.stations[i].order("who").contains("Kite"));
+        shop.end(i);
+        next.wait().unwrap();
+    }
+    assert!(shop.desk().customers().saves(&mia).iter().all(|g| g.asks.is_empty()));
+}
+
+/// A visitor whose time is over becomes a customer; the desk is away when a customer goes, and the station is switched off; a
+/// game that doesn't end is ended; and what can't be a save is refused.
+#[test]
+fn no_customers_saves_are_lost() {
+    let mut shop = Shop::new("keeps");
+    // time over: the game stands still, and what it had saved until then is kept at once
+    let files = |shop: &Shop, id: &str| shop.saves(id).get("win:kites").map_or(0, |f| f.len());
+    shop.stations[0].order("new 600");
+    let mut game = shop.plays_kites(0);
+    assert!(shop.desk().give(&shop.keys[0], Some(&shop.known(0)), pogue_arcade_protocol::message::Command::SetTime { secs: 1 }));
+    wait("the time is over", || shop.stations[0].order("status").contains("time_up"));
+    let bo = shop.desk().customers().add("Bo").unwrap();
+    let id = shop.known(0);
+    wait("kept", || shop.desk().keep_as(&shop.keys[0], &id, &bo, false).is_ok());
+    wait("the desk has it", || files(&shop, &bo) == 1);
+    assert_eq!(shop.saves(&bo)["win:kites"]["game/progress"], b"began 0\n");
+    // and at the end what it saves when it is ended the proper way
+    shop.end(0);
+    game.wait().unwrap();
+    wait("the rest", || files(&shop, &bo) == 5);
+
+    // the desk is away when they go, and the station is switched off and on
+    shop.give(0, &bo, 600);
+    let mut game = shop.plays_kites(0);
+    shop.desk = None;
+    shop.end(0);
+    game.wait().unwrap();
+    // somebody else comes meanwhile, and finds nothing
+    shop.stations[0].order("new 600");
+    let mut other = shop.plays_kites(0);
+    assert_eq!(shop.found(0), "0 0 0 0");
+    shop.end(0);
+    other.wait().unwrap();
+    let off = shop.stations.remove(0);
+    drop(off);
+    let on = shop.start(0);
+    shop.stations.insert(0, on);
+    shop.open();
+    wait("the desk has them", || shop.saves(&bo)["win:kites"].iter().any(|f| f.0.ends_with("/save") && f.1 == b"2\n"));
+
+    // one that doesn't end by itself: it is ended all the same, with what it had saved
+    std::fs::write(shop.homes[1].data("prefixes/apps/kites/drive_c/Kites/kites.bat"), COUNTS.replace("' TERM", "' USR1; trap '' TERM")).unwrap();
+    shop.give(1, &bo, 600);
+    let mut game = shop.plays_kites(1);
+    assert!(shop.found(1).starts_with("2 1 2 2"), "{}", shop.found(1));
+    let began = Instant::now();
+    shop.stations[1].order("end");
+    let until = Instant::now() + Duration::from_secs(60);
+    while shop.homes[1].session().is_some() {
+        assert!(Instant::now() < until);
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    eprintln!("ended after {:.1} s", began.elapsed().as_secs_f32());
+    game.wait().unwrap();
+    wait("the desk has it", || shop.saves(&bo)["win:kites"]["game/progress"] == b"began 2\n");
+
+    // something at the desk that belongs nowhere: the time doesn't begin, until the owner says that it should without it
+    let root = shop.homes[0].0.join("wrong");
+    std::fs::create_dir_all(root.join("nowhere")).unwrap();
+    std::fs::write(root.join("nowhere/x"), "x").unwrap();
+    shop.desk().customers().take_in(&bo, &Saved { game: "nds:id-1".into(), title: "A".into(), made_with: String::new() }, &root).unwrap();
+    shop.give(0, &bo, 600);
+    wait("it says so", || shop.view(0).status.and_then(|s| s.preparing).is_some_and(|p| p.failed == Some(NotReady::Damaged)));
+    assert!(shop.stations[0].order("status").contains("preparing"));
+    assert!(shop.desk().give(&shop.keys[0], Some(&shop.known(0)), pogue_arcade_protocol::message::Command::StartAnyway));
+    let mut game = shop.plays_kites(0);
+    assert!(shop.found(0).starts_with("2 1 "), "{}", shop.found(0));
+    assert!(shop.view(0).status.unwrap().left_secs > 590);
+    shop.end(0);
+    game.wait().unwrap();
+}
+
+/// Time without a limit: the games' menu says so, a locked one goes on as it was, and a time that is set counts again.
+#[test]
+fn a_session_without_a_limit() {
+    let h = Home::new("unlimited");
+    let mut s = h.station();
+    s.order("new unlimited");
+    wait("a session", || h.session().is_some() && s.order("status").contains(r#""locked":false"#));
+    let session = h.session().unwrap();
+    let mut game = h.play();
+    wait("it plays", || h.count(&session.join("nds/data")) > 3);
+    let left = || std::fs::read_to_string(h.data("arcade/time-left")).unwrap_or_default();
+    wait("the menu is told", || left() == "unlimited");
+    let now = std::fs::read_to_string(h.data("arcade/now.json")).unwrap();
+    s.order("lock");
+    std::thread::sleep(Duration::from_millis(500));
+    let stands = h.count(&session.join("nds/data"));
+    std::thread::sleep(Duration::from_millis(500));
+    assert_eq!(h.count(&session.join("nds/data")), stands);
+    s.order("unlock");
+    wait("it goes on", || h.count(&session.join("nds/data")) > stands);
+    // (it isn't written again and again)
+    std::thread::sleep(Duration::from_secs(4));
+    let later = || serde_json::from_str::<serde_json::Value>(&std::fs::read_to_string(h.data("arcade/now.json")).unwrap()).unwrap()["until"].clone();
+    let first = later();
+    std::thread::sleep(Duration::from_secs(3));
+    assert_eq!(later(), first, "{now}");
+    s.order("set 2");
+    wait("the time counts", || left().parse::<u64>().is_ok());
+    wait("it is over", || s.order("status").contains("time_up"));
+    s.order("time unlimited");
+    wait("it goes on", || s.order("status").contains(r#""locked":false"#) && left() == "unlimited");
+    s.order("end");
+    game.wait().unwrap();
+}
+
+/// A session whose time is over closes by itself after the minutes the owner set, with its game and all that was saved.
+/// (It takes more than a minute.)
+#[test]
+#[ignore]
+fn a_session_closes_by_itself() {
+    let h = Home::new("closes");
+    let mut s = h.station();
+    assert!(s.order("settings").contains(r#"name: "session.close_after", value: Number(10)"#));
+    std::fs::write(h.0.join(".config/pogue/arcade/pogue.json"), r#"{"on":true,"close_after":1}"#).unwrap();
+    s.order("new 4");
+    wait("a session", || h.session().is_some() && s.order("status").contains(r#""locked":false"#));
+    let session = h.session().unwrap();
+    let mut game = h.play();
+    wait("it plays", || h.count(&session.join("nds/data")) > 3);
+    wait("the time is over", || s.order("status").contains("time_up"));
+    let over = Instant::now();
+    std::thread::sleep(Duration::from_secs(40));
+    assert!(session.exists() && s.order("status").contains("time_up"));
+    // more time, and all is as it was; then it counts anew
+    s.order("time 4");
+    wait("it goes on", || s.order("status").contains(r#""locked":false"#));
+    wait("the time is over again", || s.order("status").contains("time_up"));
+    std::thread::sleep(Duration::from_secs(30));
+    assert!(session.exists() && over.elapsed() > Duration::from_secs(60));
+    std::thread::sleep(Duration::from_secs(20));
+    wait("it closed", || !session.exists() && s.order("status").contains("free"));
+    game.wait().unwrap();
+}
+
 /// After a new Wine, prefixes are brought up to date while nobody has a session, and a game never starts from one half done.
 #[test]
 fn games_are_made_ready_before_a_visitor_comes() {
@@ -837,12 +1152,13 @@ fn games_are_made_ready_before_a_visitor_comes() {
     let mut s = h.station();
     wait("the first begins", || updates(&h) == ["kites"]);
     assert!(s.order("ready").contains(r#""done":0,"failed":[],"of":2,"working":true"#));
-    // somebody comes: the one at hand is finished, their game waits for it, and the other one waits for the next quiet moment
+    // somebody comes: the one at hand is finished, their time waits for that, and the other one waits for the next quiet moment
     s.order("new 600");
-    let mut game = h.play_it("win:kites");
-    std::thread::sleep(Duration::from_secs(1));
-    assert!(kept(&h.session().unwrap(), "count").is_empty() && kites.join(half).exists());
+    std::thread::sleep(Duration::from_secs(2));
+    assert!(s.order("status").contains(r#""left":600,"locked":true"#) && s.order("status").contains("preparing") && kites.join(half).exists());
     std::fs::remove_file(h.0.join("slow")).unwrap();
+    wait("their time begins", || s.order("status").contains(r#""locked":false"#));
+    let mut game = h.play_it("win:kites");
     wait("the game", || !kept(&h.session().unwrap(), "count").is_empty());
     std::thread::sleep(Duration::from_secs(2));
     assert_eq!(updates(&h), ["kites"]);
@@ -1148,7 +1464,8 @@ fn the_owner_forgot_the_code() {
 
 // ------------------------------------------------------------------------------------------------ updates from the desk
 
-use pogue_arcade_protocol::message::{Bundle, Change, FileKind, Item, Secret, SharedFile, Step, Value, Why};
+use pogue_arcade_protocol::message::{Bundle, Change, FileKind, Item, NotReady, Secret, SharedFile, Step, Value, Why};
+use pogue_arcade_protocol::station::Saved;
 use pogue_arcade_protocol::owner::{Console, Load, Package, Stock, View};
 
 fn program(file: &Path, text: &str) {
@@ -1566,4 +1883,161 @@ i=$(tail -c 11 \"$2\" | cut -c1-4); printf '[{\"path\":\"%s\",\"name\":\"Europe 
     let said = b.h.pogue(&["--console-files"]).stdout(Stdio::piped()).output().unwrap().stdout;
     let said: serde_json::Value = serde_json::from_slice(&said).unwrap();
     assert_eq!(said, serde_json::json!([{ "console": "ps2", "title": "Europe 1111", "file": copy }]));
+}
+
+/// A computer with nothing on it but Pogue, and no way to the internet: the desk alone brings all that a Windows game with a
+/// runtime, a Store app, a DOS game and a console's need, and they are played. POGUE_TEST_ONLY is a folder with the real
+/// things: runner.tar.xz and its `tag`, dosbox-x.tar.xz, downloads.txt with the files of it by their checksums in `shared`, and
+/// two programs, kites.exe (which needs mfc100.dll) and app.exe, that count in save.dat and say in found.txt what they found.
+#[test]
+#[ignore]
+fn a_station_with_only_the_desk() {
+    let with = PathBuf::from(std::env::var_os("POGUE_TEST_ONLY").expect("POGUE_TEST_ONLY"));
+    let display = std::env::var("DISPLAY").unwrap();
+    let long = |what: &str, done: &mut dyn FnMut() -> bool| {
+        let began = Instant::now();
+        while !done() {
+            assert!(began.elapsed() < Duration::from_secs(400), "waited in vain: {what}");
+            std::thread::sleep(Duration::from_millis(200));
+        }
+        eprintln!("{what}: {:.1} s", began.elapsed().as_secs_f32());
+    };
+    // the owner's computer, with the games
+    let own = Home::new("only-desk");
+    let shown = |h: &Home, args: &[&str]| { let mut c = h.pogue(args); c.env("DISPLAY", &display).env("XAUTHORITY", std::env::var_os("XAUTHORITY").unwrap_or_default()).env("WINEDEBUG", "-all"); c };
+    let run = |h: &Home, args: &[&str]| {
+        let o = shown(h, args).stdout(Stdio::piped()).stderr(Stdio::piped()).output().unwrap();
+        assert!(o.status.success(), "{args:?}: {o:?}");
+        String::from_utf8_lossy(&o.stdout).to_string()
+    };
+    let runner = own.data("runners/wine-pogue");
+    std::fs::create_dir_all(&runner).unwrap();
+    assert!(Command::new("tar").arg("-xf").arg(with.join("runner.tar.xz")).args(["--strip-components=1", "-C"]).arg(&runner).status().unwrap().success());
+    let kites = own.data("prefixes/apps/kites/drive_c/Kites");
+    std::fs::create_dir_all(&kites).unwrap();
+    std::fs::copy(with.join("kites.exe"), kites.join("kites.exe")).unwrap();
+    run(&own, &["--test-win-add", kites.join("kites.exe").to_str().unwrap(), own.data("prefixes/apps/kites").to_str().unwrap(), "Kites"]);
+    let boats = own.0.join("games/boats");
+    std::fs::create_dir_all(&boats).unwrap();
+    // creates a file, writes five letters into it, and ends
+    let mut com = vec![0xb4, 0x3c, 0x31, 0xc9, 0xba, 0x23, 0x01, 0xcd, 0x21, 0x89, 0xc3, 0xb4, 0x40, 0xb9, 5, 0, 0xba, 0x2c, 0x01, 0xcd, 0x21, 0xb4, 0x3e, 0xcd, 0x21, 0xb8, 0, 0x4c, 0xcd, 0x21];
+    com.resize(0x23, 0x90);
+    com.extend(b"SAVE.DAT\0saved");
+    std::fs::write(boats.join("BOATS.COM"), com).unwrap();
+    run(&own, &["--test-win-add", boats.join("BOATS.COM").to_str().unwrap(), own.data("prefixes/retro").to_str().unwrap(), "Boats"]);
+    let package = own.0.join("package");
+    std::fs::create_dir_all(package.join("Assets")).unwrap();
+    std::fs::copy(with.join("app.exe"), package.join("app.exe")).unwrap();
+    std::fs::write(package.join("AppxManifest.xml"), r#"<?xml version="1.0" encoding="utf-8"?>
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10" xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10">
+<Identity Name="Made.Up.App" Publisher="CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US" Version="1.0.0.0" ProcessorArchitecture="x64"/>
+<Properties><DisplayName>Made up</DisplayName><PublisherDisplayName>Nobody</PublisherDisplayName><Logo>Assets/logo.png</Logo></Properties>
+<Dependencies><TargetDeviceFamily Name="Windows.Universal" MinVersion="10.0.0.0" MaxVersionTested="10.0.0.0"/>
+<PackageDependency Name="Microsoft.VCLibs.140.00" MinVersion="14.0.0.0" Publisher="CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US"/></Dependencies>
+<Applications><Application Id="App" Executable="app.exe" EntryPoint="Made.Up"><uap:VisualElements DisplayName="Made up" Square150x150Logo="Assets/logo.png" Square44x44Logo="Assets/logo.png" Description="Made up" BackgroundColor="transparent"/></Application></Applications></Package>"#).unwrap();
+    eprintln!("{}", run(&own, &["--test-app-add", package.to_str().unwrap()]));
+    let list: serde_json::Value = serde_json::from_str(&run(&own, &["--games-for-stations"])).unwrap();
+    let ids: Vec<String> = list.as_array().unwrap().iter().map(|g| g["id"].as_str().unwrap().to_string()).collect();
+    assert_eq!(ids.len(), 4, "{list}");
+
+    // the station, and the desk
+    let h = Home(std::env::temp_dir().join(format!("pogue-arcade-only-{}", std::process::id())));
+    let _ = std::fs::remove_dir_all(&h.0);
+    std::fs::create_dir_all(h.data("bin")).unwrap();
+    std::fs::create_dir_all(h.0.join("run")).unwrap();
+    std::fs::set_permissions(h.0.join("run"), std::os::unix::fs::PermissionsExt::from_mode(0o700)).unwrap();
+    std::fs::copy(env!("CARGO_BIN_EXE_pogue"), h.data("bin/pogue")).unwrap();
+    let mut c = h.installed();
+    c.env("DISPLAY", &display).env("WINEDEBUG", "-all").stderr(std::fs::File::create(with.join("station.log")).unwrap());
+    let mut s = h.station_of(c);
+    let desk = Console::open(&own.0.join("desk"), "Desk", std::sync::Arc::new(|| {})).unwrap();
+    let said = s.order("pair");
+    let (code, port) = said.split_once(' ').unwrap();
+    desk.pair(&format!("127.0.0.1:{port}"), code).unwrap();
+    let b = Bench { s, desk, h };
+    long("its parts", &mut || b.view().parts.is_some());
+    let tag = std::fs::read_to_string(with.join("tag")).unwrap();
+    b.send("parts", vec![b.package("wine-pogue", tag.trim(), &with.join("runner.tar.xz")), b.package("dosbox-x", "dosbox-x-2026.12.01-pogue7", &with.join("dosbox-x.tar.xz")), b.package("nds/runtime", "v1", &own.0.join("srv/nds.tar"))]);
+    long("what games run on", &mut || b.view().status.and_then(|s| s.update).is_some_and(|u| { assert!(u.step != Step::Failed, "{u:?}"); u.plan == "parts" && u.step == Step::Done }));
+    let text = std::fs::read_to_string(with.join("downloads.txt")).unwrap();
+    let stock = |name: &str, version: &str, path: PathBuf| {
+        let (sha256, size) = pogue_arcade_protocol::update::sha256(&path).unwrap();
+        Stock { file: SharedFile { sha256, size, name: name.into(), version: version.into(), kind: FileKind::Published }, path }
+    };
+    let mut files = vec![stock("list/downloads.txt", "", with.join("downloads.txt"))];
+    files.extend(text.lines().map(|l| l.split_whitespace().collect::<Vec<_>>()).filter(|l| l.len() > 3 && with.join("shared").join(l[2]).is_file()).map(|l| stock(l[0], l[1], with.join("shared").join(l[2]))));
+    b.give("files", &files.iter().collect::<Vec<_>>());
+    long("their files", &mut || b.given().is_some_and(|f| { assert!(f.step != Step::Failed, "{f:?}"); f.plan == "files" && f.step == Step::Done }));
+    let loads = ids.iter().enumerate().map(|(i, id)| {
+        let file = own.0.join(format!("{i}.pogue"));
+        run(&own, &["--bundle", "--for-stations", file.to_str().unwrap(), id]);
+        let (sha256, size) = pogue_arcade_protocol::update::sha256(&file).unwrap();
+        Load { bundle: Bundle { sha256, size, title: id.clone() }, file }
+    }).collect();
+    assert!(b.desk.send_games(&b.view().key, "games", loads));
+    long("the games", &mut || b.view().status.and_then(|s| s.contents).is_some_and(|c| { assert!(c.failed.is_empty(), "{c:?}"); c.plan == "games" && c.step == Step::Done }));
+    let ready = || b.view().status.and_then(|s| s.games_ready).unwrap_or_default();
+    long("they are ready", &mut || ready().of >= 2 && ready().done == ready().of && !ready().waits);
+    assert!(ready().failed.is_empty(), "{:?}", ready());
+
+    // two visitors, who each play everything twice
+    let id = |start: &str| ids.iter().find(|i| i.starts_with(start) && !i.contains("oats")).unwrap().clone();
+    let app = ids.iter().find(|i| !i.contains(':')).unwrap().clone();
+    let boats = b.desk.stations()[0].games.clone().unwrap().iter().find(|g| g.title == "Boats").unwrap().id.clone();
+    for visitor in 0..2 {
+        assert!(b.desk.give(&b.view().key, None, pogue_arcade_protocol::message::Command::NewSession { secs: 900 }));
+        long("a session", &mut || b.view().status.is_some_and(|s| s.state == pogue_arcade_protocol::message::State::Playing));
+        let session = b.h.session().unwrap();
+        for time in 0..2 {
+            for (what, game) in [("Windows", id("win:")), ("Store", app.clone()), ("DOS", boats.clone())] {
+                let began = Instant::now();
+                let o = shown(&b.h, &["--run", &game, "--from-gui"]).stderr(Stdio::piped()).output().unwrap();
+                eprintln!("{what}, visitor {visitor}, time {time}: {:.1} s {}", began.elapsed().as_secs_f32(), o.status);
+                if !o.status.success() {
+                    let records = all_in(&b.h.data("arcade/play"), &[]);
+                    eprintln!("{}", records.values().map(|r| String::from_utf8_lossy(&r.0).to_string()).collect::<String>());
+                    all_in(&b.h.data("logs"), &[]).into_iter().for_each(|(f, l)| eprintln!("{}: {}", f.display(), String::from_utf8_lossy(&l.0).chars().take(1500).collect::<String>()));
+                }
+                let found: Vec<String> = kept(&session, "found.txt").iter().filter(|f| f.to_string_lossy().contains("LocalState") == (what == "Store")).map(|f| std::fs::read_to_string(f).unwrap()).collect();
+                match what {
+                    "DOS" => assert!(kept(&session, "SAVE.DAT").iter().any(|f| std::fs::read(f).unwrap() == b"saved"), "{o:?}"),
+                    _ => {
+                        eprintln!("  {found:?}");
+                        assert!(found.len() == 1 && found[0].starts_with(&time.to_string()), "{o:?}");
+                    }
+                }
+            }
+        }
+        let mut game = b.h.play();
+        long("the console's game", &mut || b.h.count(&session.join("nds/data")) > 5);
+        assert!(b.desk.give(&b.view().key, None, pogue_arcade_protocol::message::Command::EndSession));
+        game.wait().unwrap();
+        long("the end", &mut || b.h.session().is_none());
+    }
+
+    // and a customer, who goes on where they were
+    let mia = b.desk.customers().add("Mia").unwrap();
+    for visit in 0..2 {
+        long("given", &mut || b.desk.give_to(&b.view().key, "", 900, &mia, false, false).is_ok());
+        long("a session", &mut || b.view().status.is_some_and(|s| s.state == pogue_arcade_protocol::message::State::Playing));
+        let session = b.h.session().unwrap();
+        for (what, game) in [("Windows", id("win:")), ("Store", app.clone()), ("DOS", boats.clone())] {
+            let there = kept(&session, "SAVE.DAT").len();
+            let o = shown(&b.h, &["--run", &game, "--from-gui"]).stderr(Stdio::piped()).output().unwrap();
+            assert!(o.status.success(), "{what}: {o:?}");
+            let found: Vec<String> = kept(&session, "found.txt").iter().filter(|f| f.to_string_lossy().contains("LocalState") == (what == "Store")).map(|f| std::fs::read_to_string(f).unwrap()).collect();
+            eprintln!("{what}, visit {visit}: {found:?}");
+            match what {
+                "DOS" => assert_eq!(there, visit),
+                _ => assert!(found.len() == 1 && found[0].starts_with(&visit.to_string())),
+            }
+        }
+        assert!(b.desk.give(&b.view().key, None, pogue_arcade_protocol::message::Command::EndSession));
+        long("the end", &mut || b.h.session().is_none());
+        long("the desk has them", &mut || b.desk.customers().saves(&mia).len() == 3 && b.view().status.and_then(|s| s.saves).is_some_and(|s| s.waiting.is_empty()));
+        b.desk.customers().each_save(&mia, |s, at| {
+            eprintln!("{}: {}", s.game, s.files.iter().map(|f| format!("{} ({})", f.path, std::fs::metadata(at(f)).unwrap().len())).collect::<Vec<_>>().join(", "));
+            Ok(())
+        }).unwrap();
+    }
 }

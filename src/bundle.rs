@@ -302,7 +302,7 @@ pub(crate) fn let_programs_run(dir: &Path) {
 
 /// The folder a Windows game's files are in: its install folder inside a prefix, or the folder its program is in
 /// (widened to hold its starting folder and CD images when they are beside it).
-fn game_root(g: &WinGame) -> PathBuf {
+pub(crate) fn game_root(g: &WinGame) -> PathBuf {
     let root = g.install_dir();
     if g.exe.starts_with(g.prefix.join("drive_c")) {
         return root;

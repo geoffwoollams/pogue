@@ -48,7 +48,8 @@ pub fn user_dir(prefix: &Path) -> Option<PathBuf> {
         return Some(users.join(me));
     }
     let others: Vec<PathBuf> = std::fs::read_dir(&users).ok()?.flatten()
-        .filter(|e| !e.file_name().to_string_lossy().eq_ignore_ascii_case("public"))
+        // (Windows has these in each prefix)
+        .filter(|e| !["public", "default", "default user", "all users"].contains(&e.file_name().to_string_lossy().to_lowercase().as_str()))
         .map(|e| e.path()).filter(|p| p.is_dir()).collect();
     (others.len() == 1).then(|| others[0].clone())
 }

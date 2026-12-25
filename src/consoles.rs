@@ -1562,6 +1562,7 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
     };
     session.started(child.id() as i32, None, None);
     let mut stopping: Option<Instant> = None;
+    let mut ended: Option<Instant> = None;
     let mut crashed = false;
     let exit = loop {
         match child.try_wait() {
@@ -1571,6 +1572,15 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
             }
             Err(_) => break -1,
             Ok(None) => {}
+        }
+        // (it is as good as gone a moment later)
+        match play::ended_but_there(child.id() as i32) {
+            Some(s) if ended.get_or_insert_with(Instant::now).elapsed() > Duration::from_secs(2) => {
+                crashed = s.signal().is_some();
+                break s.code().unwrap_or(-1);
+            }
+            Some(_) => {}
+            None => ended = None,
         }
         match stopping {
             None if play::stop_requested() => {

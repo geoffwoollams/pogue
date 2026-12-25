@@ -160,7 +160,9 @@ pub fn settings() -> Vec<Setting> {
     }));
     all.push(on("play_together", c.together));
     all.push(on("ask_name", !c.names_not_asked));
+    all.push(on("say_keep", !c.keep_not_asked));
     all.push(on("own_downloads", c.own_downloads));
+    all.push(Setting { name: "session.close_after".into(), value: Value::Number(c.closes_after().into()), takes: Takes::Number { from: 0, to: super::CLOSE_AFTER_MAX.into() } });
     all.push(Setting { name: "lock.page".into(), value: Value::Text(c.page), takes: Takes::Text { longest: super::PAGE_MAX as u32 } });
     all
 }
@@ -207,9 +209,19 @@ pub fn set(between: &Between, name: &str, value: &Value) -> Result<(), String> {
         c.together = *on;
         return c.save();
     }
+    if let ("say_keep", Value::On(on)) = (name, value) {
+        let mut c = Config::load();
+        c.keep_not_asked = !on;
+        return c.save();
+    }
     if let ("own_downloads", Value::On(on)) = (name, value) {
         let mut c = Config::load();
         c.own_downloads = *on;
+        return c.save();
+    }
+    if let ("session.close_after", Value::Number(n)) = (name, value) {
+        let mut c = Config::load();
+        c.close_after = Some(u32::try_from(*n).map_err(|_| "that is no number of minutes")?); // not translated: for the log
         return c.save();
     }
     if let ("ask_name", Value::On(on)) = (name, value) {

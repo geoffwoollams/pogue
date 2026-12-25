@@ -679,6 +679,25 @@ fn parse_stat(stat: &str) -> Option<(i32, bool)> {
     Some((pgrp, state == "Z"))
 }
 
+/// How a program ended that isn't gone yet, as `wait` will tell it: a graphics driver can hold on to it for a minute or two after
+/// its last instruction, its saves long on the disk. None: it runs.
+pub fn ended_but_there(pid: i32) -> Option<std::process::ExitStatus> {
+    const EXITING: u32 = 0x4;
+    let fields = |p: &std::path::Path| -> Option<Vec<String>> {
+        let s = std::fs::read_to_string(p).ok()?;
+        Some(s.get(s.rfind(')')? + 1..)?.split_whitespace().map(String::from).collect())
+    };
+    let base = PathBuf::from(format!("/proc/{pid}"));
+    // (a program may go on when its first thread has ended)
+    for t in std::fs::read_dir(base.join("task")).ok()?.flatten() {
+        if fields(&t.path().join("stat")).is_some_and(|f| f.get(6).and_then(|n| n.parse::<u32>().ok()).is_none_or(|n| n & EXITING == 0)) {
+            return None;
+        }
+    }
+    let status = fields(&base.join("stat"))?.get(49)?.parse().ok()?;
+    Some(std::os::unix::process::ExitStatusExt::from_raw(status))
+}
+
 /// Wait until the game's own processes are gone from its process group `pgid` (only Wine's background ones left, for a
 /// moment: a launcher may start the game just as it exits). `on_stop` is called while it waits whenever Stop was asked.
 pub fn wait_game_gone(pgid: i32, mut on_stop: impl FnMut()) {
@@ -701,7 +720,7 @@ fn game_processes(pgid: i32) -> usize {
         let name = e.file_name();
         let Some(pid) = name.to_str().and_then(|s| s.parse::<i32>().ok()) else { continue };
         let Some((pgrp, zombie)) = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok().and_then(|s| parse_stat(&s)) else { continue };
-        if pgrp != pgid || zombie {
+        if pgrp != pgid || zombie || ended_but_there(pid).is_some() {
             continue;
         }
         let cmdline = std::fs::read(format!("/proc/{pid}/cmdline")).unwrap_or_default();
@@ -1039,6 +1058,26 @@ pub fn wait_until_idle(ctx: &crate::jobs::Ctx) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_program_that_ended_is_not_taken_for_one_that_runs() {
+        use std::os::unix::process::ExitStatusExt;
+        let mut c = Command::new("sh").args(["-c", "read x; exit 3"]).stdin(Stdio::piped()).spawn().unwrap();
+        let pid = c.id() as i32;
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        assert_eq!(ended_but_there(pid), None);
+        // (nobody has waited for it: it is still there)
+        drop(c.stdin.take());
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        assert_eq!(ended_but_there(pid).and_then(|s| s.code()), Some(3));
+        c.wait().unwrap();
+        let mut c = Command::new("sleep").arg("60").spawn().unwrap();
+        c.kill().unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        assert_eq!(ended_but_there(c.id() as i32).and_then(|s| s.signal()), Some(libc::SIGKILL));
+        c.wait().unwrap();
+        assert_eq!(ended_but_there(pid), None);
+    }
 
     #[test]
     fn a_playstation_3_game_gets_longer_to_close() {

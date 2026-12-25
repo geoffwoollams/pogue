@@ -53,6 +53,8 @@ pub struct ArcadeUi {
     session: Option<String>,
     /// Why the visitor is no longer in a lobby.
     pub(super) out: Option<String>,
+    /// When the session closes by itself.
+    closes: Option<u64>,
     /// The QR code of the address it was made for.
     page: Option<(String, qrcodegen::QrCode)>,
 }
@@ -75,7 +77,7 @@ enum Checking {
 impl Gui {
     pub(super) fn arcade_at_start(&mut self) {
         if arcade::is_on() {
-            self.arcade = Some(Mode::start(Some(self.hub.clone()), self.arcade_wake()));
+            self.arcade = Some(Mode::start(Some(self.hub.clone()), true, self.arcade_wake()));
         }
         // (for pictures of what the owner sees)
         #[cfg(debug_assertions)]
@@ -178,12 +180,14 @@ impl Gui {
         }
         let names: Vec<String> = self.hub.names().into_iter().chain([crate::net::lobby::player_name(&self.settings)]).chain(self.arcade_ui.visitor.typed()).collect();
         super::fonts::for_names(ctx, names.iter().map(String::as_str));
-        if let Some(why) = shown.locked {
+        // (before the time begins)
+        let asks = arcade::asks_name() && (shown.locked.is_none() || shown.locked == Some(State::Preparing) && shown.asks);
+        if let Some(why) = shown.locked.filter(|_| !asks) {
             (self.arcade_ui.failed, self.arcade_ui.together, self.arcade_ui.out) = (None, false, None);
             self.arcade_ui.visitor.locked();
             self.hub.set_ready(false);
             self.lock_screen(ctx, why, &shown);
-        } else if arcade::asks_name() {
+        } else if asks {
             self.ask_name(ctx, &running);
         } else {
             self.visitors_library(ctx, &running);
@@ -248,8 +252,21 @@ impl Gui {
     }
 
     fn lock_screen(&mut self, ctx: &egui::Context, why: State, shown: &arcade::Shown) {
-        let left = self.arcade.as_ref().and_then(|m| m.arcade.as_ref().ok()).map_or(0, |a| a.status().left_secs);
-        let kept = || tn!(left.div_ceil(60), "{n} minute is left and kept for you.", "{n} minutes are left and kept for you.");
+        let why = if test_percent().is_some() { State::Preparing } else { why };
+        let status = self.arcade.as_ref().and_then(|m| m.arcade.as_ref().ok()).map(|a| a.status());
+        let left = status.as_ref().map_or(0, |s| s.left_secs);
+        let closes = test_closes().or_else(|| status.as_ref()?.closes_in).filter(|_| why == State::TimeUp).map(|n| util::now() + n);
+        // (by whole seconds: the same moment all the time)
+        if self.arcade_ui.closes.unwrap_or(0).abs_diff(closes.unwrap_or(0)) > 2 {
+            self.arcade_ui.closes = closes;
+        }
+        let closes = closes.and(self.arcade_ui.closes);
+        // (whose it is: their saves are kept by themselves, or can be)
+        let customer = status.as_ref().and_then(|s| s.session.as_ref()).is_some_and(|s| s.customer.is_some());
+        let percent = status.as_ref().and_then(|s| s.preparing.as_ref()).and_then(|p| p.percent).filter(|_| customer).or_else(test_percent).filter(|_| why == State::Preparing);
+        let unlimited = status.as_ref().is_some_and(|s| s.unlimited);
+        // (whoever has no limit has nothing that could be lost)
+        let kept = || if unlimited { String::new() } else { tn!(left.div_ceil(60), "{n} minute is left and kept for you.", "{n} minutes are left and kept for you.") };
         let installing = self.arcade_installs();
         let station = self.arcade.as_ref().and_then(|m| m.arcade.as_ref().ok());
         let waiting = test_waiting().or_else(|| station?.waiting()).filter(|_| why == State::Free);
@@ -259,16 +276,21 @@ impl Gui {
         let about: String = match why {
             _ if waiting.is_some() => t!("Pogue Manager adds it by itself once it is open there, and sends the games.").into(),
             _ if installing => t!("An update is being installed. That takes a few minutes, and nobody can play until it is done.").into(),
+            State::Preparing => t!("It takes a moment. Your time begins when everything is ready.").into(),
             State::TimeUp if own("time_up").is_some() => own("time_up").unwrap_or_default(),
             State::TimeUp if shown.game.is_some() => t!("Your time is over. Your game is paused, and goes on where it was if you get more time at the desk.").into(),
             State::TimeUp => default_text("time_up"),
-            State::Locked => format!("{} {}", own("locked").unwrap_or_else(|| default_text("locked")), kept()),
-            State::Restarted => format!("{} {}", own("restarted").unwrap_or_else(|| default_text("restarted")), kept()),
+            State::Locked => format!("{} {}", own("locked").unwrap_or_else(|| default_text("locked")), kept()).trim_end().into(),
+            State::Restarted => format!("{} {}", own("restarted").unwrap_or_else(|| default_text("restarted")), kept()).trim_end().into(),
             _ => own("free").unwrap_or_else(|| default_text("free")),
         };
         let ready = test_ready().unwrap_or_else(arcade::ready::now);
         let heading: String = match &waiting {
             Some(w) => t!("This computer waits for {name}", name = w.desk),
+            None if why == State::Preparing => match arcade::shown_name() {
+                Some(n) => t!("Getting ready for {name}…", name = n).into(),
+                None => t!("Getting ready…").into(),
+            },
             None => own("title").unwrap_or_else(|| default_text("title")),
         };
         let paired = station.is_some_and(|s| !s.owners().is_empty()) || cfg!(debug_assertions) && std::env::var_os("POGUE_TEST_PAIRED").is_some();
@@ -289,6 +311,29 @@ impl Gui {
             words.label(RichText::new(heading).font(FontId::new(34.0 * k, super::fonts::title_family())).color(ui.visuals().strong_text_color()));
             words.add_space(10.0 * k);
             words.label(RichText::new(about).size(18.0 * k));
+            let says_keep = paired && why == State::TimeUp && !customer && !texts.keep_not_asked;
+            if let Some(until) = closes.filter(|_| shown.game.is_some() && !(says_keep && own("keep").is_none())) {
+                words.add_space(6.0 * k);
+                words.label(RichText::new(t!("It is kept until {time}.", time = util::time_of_day(until))).size(18.0 * k));
+            }
+            let about_saves: Option<String> = match why {
+                State::TimeUp if customer => Some(t!("What you saved is kept for your next visit.").into()),
+                State::TimeUp if says_keep => Some(own("keep").unwrap_or_else(|| match closes {
+                    Some(until) => t!("Want to keep your saves? Ask at the desk by {time}.", time = util::time_of_day(until)).into(),
+                    None => default_text("keep"),
+                })),
+                State::Free if shown.keeping => Some(t!("The last visitor's saves are being kept…").into()),
+                _ => None,
+            };
+            if let Some(text) = about_saves {
+                words.add_space(6.0 * k);
+                words.label(RichText::new(text).size(18.0 * k));
+            }
+            if let Some(n) = percent {
+                words.add_space(24.0 * k);
+                words.dim(t!("Getting your saves: {n}%", n = n));
+                words.add(egui::ProgressBar::new(n as f32 / 100.0).desired_width(300.0 * k).desired_height(6.0));
+            }
             if let Some(w) = &waiting {
                 words.add_space(24.0 * k);
                 words.label(RichText::new(&w.check).font(FontId::monospace(26.0 * k)).color(words.visuals().strong_text_color()));
@@ -445,7 +490,7 @@ impl Gui {
     }
 
     fn visitors_library(&mut self, ctx: &egui::Context, running: &[String]) {
-        let left = self.arcade.as_ref().and_then(|m| m.arcade.as_ref().ok()).map_or(0, |a| a.status().left_secs);
+        let left = self.arcade.as_ref().and_then(|m| m.arcade.as_ref().ok()).map_or(Some(0), |a| Some(a.status()).filter(|s| !s.unlimited).map(|s| s.left_secs));
         egui::TopBottomPanel::top("arcade-top").show(ctx, |ui| {
             ui.add_space(8.0);
             ui.horizontal(|ui| {
@@ -453,9 +498,12 @@ impl Gui {
                 ui.add(egui::TextEdit::singleline(&mut self.arcade_ui.search).hint_text(t!("Search")).margin(egui::vec2(8.0, 7.0)).desired_width((ui.available_width() - 260.0).clamp(80.0, 320.0)));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.add_space(12.0);
-                    let n = left.div_ceil(60);
-                    let text = RichText::new(tn!(n, "{n} minute left", "{n} minutes left")).size(18.0).strong();
-                    ui.label(if n <= 5 { text.color(super::theme::warn(ui)) } else { text });
+                    let n = left.map(|l| l.div_ceil(60));
+                    let text = RichText::new(match n {
+                        Some(n) => tn!(n, "{n} minute left", "{n} minutes left"),
+                        None => t!("Unlimited").into(),
+                    }).size(18.0).strong();
+                    ui.label(if n.is_some_and(|n| n <= 5) { text.color(super::theme::warn(ui)) } else { text });
                     ui.add_space(12.0);
                     if self.visitors_together() {
                         if self.nearby_button(ui).clicked() {
@@ -655,8 +703,27 @@ fn default_text(name: &str) -> String {
         "time_up" => t!("Your time is over. You can get more at the desk."),
         "locked" => t!("It was locked from the desk."),
         "restarted" => t!("This computer was started again. Ask at the desk to go on."),
+        "keep" => t!("Want to keep your saves? Ask at the desk."),
         _ => t!("Ask at the desk to play."),
     }.into()
+}
+
+/// (for pictures)
+fn test_percent() -> Option<u8> {
+    #[cfg(debug_assertions)]
+    if let Ok(n) = std::env::var("POGUE_TEST_PERCENT") {
+        return n.parse().ok();
+    }
+    None
+}
+
+/// (for pictures)
+fn test_closes() -> Option<u64> {
+    #[cfg(debug_assertions)]
+    if let Ok(n) = std::env::var("POGUE_TEST_CLOSES") {
+        return n.parse().ok();
+    }
+    None
 }
 
 /// (for pictures)
@@ -678,7 +745,7 @@ fn test_coming() -> Option<pogue_arcade_protocol::message::ContentsStatus> {
 fn test_ready() -> Option<arcade::ready::Progress> {
     #[cfg(debug_assertions)]
     if std::env::var_os("POGUE_TEST_READYING").is_some() {
-        return Some(arcade::ready::Progress { done: 2, of: 12, working: true, failed: Vec::new() });
+        return Some(arcade::ready::Progress { done: 2, of: 12, working: true, title: None, failed: Vec::new() });
     }
     None
 }
@@ -737,7 +804,7 @@ impl Gui {
         match arcade::turn_on(Some(&code)) {
             Ok(()) => {
                 self.arcade_ui.said = None;
-                self.arcade = Some(Mode::start(Some(self.hub.clone()), self.arcade_wake()));
+                self.arcade = Some(Mode::start(Some(self.hub.clone()), true, self.arcade_wake()));
                 self.owner_comes();
             }
             Err(e) => self.arcade_ui.said = Some(Err(t!("Arcade mode couldn't be turned on: {error}", error = e))),
@@ -760,16 +827,27 @@ impl Gui {
         let minutes = s.left_secs.div_ceil(60);
         ui.label(match s.state {
             State::Free => t!("Free, and locked").to_string(),
+            State::Playing if s.unlimited => t!("A visitor is playing, without a time limit").into(),
+            State::Locked | State::Restarted if s.unlimited => t!("Locked. The visitor's session has no time limit.").into(),
             State::Playing => tn!(minutes, "A visitor is playing: {n} minute left", "A visitor is playing: {n} minutes left"),
-            State::TimeUp => t!("Locked: the visitor's time is over").into(),
+            State::Preparing => t!("Getting ready for a visitor").into(),
+            State::TimeUp => match s.closes_in {
+                Some(n) => t!("Locked: the visitor's time is over. The session closes by itself in {time}.", time = util::human_duration(n.max(1))).into(),
+                None => t!("Locked: the visitor's time is over").into(),
+            },
             State::Locked | State::Restarted => tn!(minutes, "Locked, with {n} minute left", "Locked, with {n} minutes left"),
         });
         let mut order = None;
         ui.horizontal_wrapped(|ui| {
             for n in [15u64, 30, 60] {
-                if ui.button(tn!(n, "+{n} minute", "+{n} minutes")).clicked() {
-                    order = Some(Command::AddTime { secs: n * 60 });
+                // (nothing can be added to a time without a limit: it is set)
+                let c = if s.unlimited { Command::SetTime { secs: n * 60 } } else { Command::AddTime { secs: n * 60 } };
+                if ui.button(if s.unlimited { tn!(n, "{n} minute", "{n} minutes") } else { tn!(n, "+{n} minute", "+{n} minutes") }).clicked() {
+                    order = Some(c);
                 }
+            }
+            if !s.unlimited && ui.button(t!("Unlimited")).on_hover_text(t!("No time runs out, until you lock the computer, end the session or give a time.")).clicked() {
+                order = Some(Command::AddTime { secs: pogue_arcade_protocol::message::UNLIMITED });
             }
             if s.state == State::Playing && ui.button(t!("Lock")).clicked() {
                 order = Some(Command::Lock);
@@ -878,6 +956,29 @@ impl Gui {
         ui.dim(t!("They can take the one suggested. Games and other visitors see it, and it goes when the session ends. Your own gamertag stays as it is."));
 
         ui.add_space(8.0);
+        ui.label(RichText::new(t!("When the time is over")).bold());
+        let mut minutes = c.closes_after();
+        let field = ui.horizontal_wrapped(|ui| {
+            let l = ui.label(t!("Minutes until the session closes by itself"));
+            ui.add(egui::DragValue::new(&mut minutes).range(0..=arcade::CLOSE_AFTER_MAX).update_while_editing(false)).labelled_by(l.id)
+        }).inner;
+        if field.changed() {
+            c.close_after = Some(minutes);
+            self.arcade_ui.said = c.save().err().map(Err);
+        }
+        ui.dim(if minutes == 0 {
+            t!("The visitor's game stays paused until you give more time or end the session.")
+        } else {
+            t!("Until then their game is paused, and goes on if they get more time. After that it is closed, and what they saved is deleted. 0: never.")
+        });
+        let mut says = !c.keep_not_asked;
+        if super::check(ui, &mut says, t!("Tell visitors that the desk can keep their saves")).changed() {
+            c.keep_not_asked = !says;
+            self.arcade_ui.said = c.save().err().map(Err);
+        }
+        ui.dim(t!("In Pogue Manager you can keep a visitor as a customer. Their saves are stored there, and are at every computer they come back to."));
+
+        ui.add_space(8.0);
         ui.label(RichText::new(t!("Playing nearby")).bold());
         if super::check(ui, &mut c.together, t!("Visitors can play together with those at the other computers")).changed() {
             self.arcade_ui.said = c.save().err().map(Err);
@@ -913,7 +1014,7 @@ impl Gui {
     fn lock_texts(&mut self, ui: &mut egui::Ui) {
         ui.label(RichText::new(t!("Texts on the locked screen")).bold());
         ui.dim(t!("Leave one empty for Pogue's own text. You can also change them in Pogue Manager."));
-        let names = [t!("Heading"), t!("When nobody plays"), t!("When the time is over"), t!("When it was locked from the desk"), t!("After a restart")];
+        let names = [t!("Heading"), t!("When nobody plays"), t!("When the time is over"), t!("When it was locked from the desk"), t!("After a restart"), t!("About keeping saves")];
         let typed = self.arcade_ui.texts.get_or_insert_with(arcade::Config::load);
         let (mut done, mut typing) = (None, false);
         for (key, name) in arcade::LOCK_TEXTS.iter().zip(names) {

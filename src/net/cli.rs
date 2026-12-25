@@ -192,7 +192,7 @@ pub fn play() -> i32 {
     hub.set_library(&lobby::library());
     let shown = super::discover::Shown { offers: settings.takes_offers(), player: settings.visible_to_players() };
     // (a computer in arcade mode takes that mode's orders too: "arcade", then one)
-    let mode = crate::arcade::is_on().then(|| crate::arcade::Mode::start(Some(hub.clone()), || {}));
+    let mode = crate::arcade::is_on().then(|| crate::arcade::Mode::start(Some(hub.clone()), false, || {}));
     let _service = match super::Service::start(&super::shown_name(&settings), shown, &hub, Arc::new(|| {})) {
         Ok(s) => s,
         Err(e) => {

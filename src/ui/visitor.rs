@@ -7,7 +7,7 @@ use crate::{arcade, util};
 use eframe::egui::{self, FontId, Key, RichText, Vec2};
 use std::time::{Duration, Instant};
 
-/// The question goes by itself when nobody has touched anything for so long.
+/// The question goes by itself after so long, with what is typed then.
 const ASKED_FOR: Duration = Duration::from_secs(60);
 fn asked_for() -> Duration {
     #[cfg(debug_assertions)]
@@ -21,8 +21,8 @@ fn asked_for() -> Duration {
 pub struct VisitorUi {
     /// The name as it is typed; None: nothing was changed.
     typed: Option<String>,
-    /// When something was touched while they are asked.
-    touched: Option<Instant>,
+    /// Since when they are asked. Their time doesn't run meanwhile.
+    asked: Option<Instant>,
     /// They change their name in a window of its own.
     window: bool,
     /// The letters on the screen.
@@ -38,7 +38,7 @@ impl VisitorUi {
         self.typed.clone()
     }
     pub fn locked(&mut self) {
-        (self.touched, self.window) = (None, false);
+        (self.asked, self.window) = (None, false);
     }
     pub fn done(&mut self) {
         (self.typed, self.window, self.became) = (None, false, None);
@@ -171,11 +171,8 @@ impl Gui {
         let now = arcade::suggested_name();
         let letters = self.letters_wanted(ctx);
         let v = &mut self.arcade_ui.visitor;
-        let first = v.touched.is_none();
-        if first || ctx.input(|i| !i.events.is_empty()) {
-            v.touched = Some(Instant::now());
-        }
-        if v.touched.is_some_and(|t| t.elapsed() > asked_for()) || !running.is_empty() {
+        let first = v.asked.is_none();
+        if v.asked.get_or_insert_with(Instant::now).elapsed() > asked_for() || !running.is_empty() {
             return self.take_name(&now);
         }
         let mut go = false;

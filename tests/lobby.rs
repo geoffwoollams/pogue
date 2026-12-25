@@ -513,7 +513,7 @@ fn the_desk_hears_it_all() {
     wait("the question", &|| desk.stations().iter().any(|s| s.key == a && s.status.as_ref().and_then(|s| s.player.clone()).is_some_and(|p| p.asks)));
     let renamed = What::Renamed { from: "Moana".into(), to: "ana 2".into(), by_desk: true };
     let rest = news(&desk, &[("Moana", renamed)]);
-    assert!(!rest.iter().any(|(who, w)| who == "Tama" && !matches!(w, What::SessionEnded | What::Renamed { .. } | What::SessionBegan { .. } | What::Unlocked)), "{rest:?}");
+    assert!(!rest.iter().any(|(who, w)| who == "Tama" && !matches!(w, What::SessionEnded | What::Renamed { .. } | What::SessionBegan { .. } | What::SessionReady | What::Unlocked)), "{rest:?}");
 }
 
 /// A PlayStation 2's runner: a file says in its last lines what it is.

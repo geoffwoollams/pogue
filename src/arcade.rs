@@ -18,6 +18,7 @@ pub mod layer;
 pub mod log;
 pub mod own;
 pub mod ready;
+pub mod saves;
 pub mod session;
 pub mod setup;
 pub mod updates;
@@ -26,12 +27,12 @@ use crate::consoles::{read_json, write_json, Console};
 use crate::net::lobby::Hub;
 use crate::{paths, play, procs};
 use pogue_arcade_protocol::code::{Code, Wrong};
-use pogue_arcade_protocol::message::{Player, State};
-use pogue_arcade_protocol::station::{Arcade, Options, Station};
+use pogue_arcade_protocol::message::{NotReady, Player, Preparing, State, Value};
+use pogue_arcade_protocol::station::{Arcade, Came, Here, How, NotKept, Options, Saved, Station};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicU8, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, Weak};
 use std::time::{Duration, Instant};
 
 /// Set for a visitor's game and all that it starts: how its processes are found.
@@ -111,10 +112,16 @@ pub struct Config {
     pub names_not_asked: bool,
     /// It may download what games run on itself while no desk answers.
     pub own_downloads: bool,
+    /// The locked screen doesn't say that saves can be kept.
+    pub keep_not_asked: bool,
+    /// So many minutes after its time ran out a session is closed; 0: never. None: as nobody has set it.
+    pub close_after: Option<u32>,
 }
 
-/// The heading, and what is below it when nobody is here, when the time is over, when it was locked, and after a restart.
-pub const LOCK_TEXTS: [&str; 5] = ["title", "free", "time_up", "locked", "restarted"];
+/// The heading, and what is below it when nobody is here, when the time is over, when it was locked, and after a restart; and
+/// what tells a visitor whose time is over that their saves can be kept.
+pub const LOCK_TEXTS: [&str; 6] = ["title", "free", "time_up", "locked", "restarted", "keep"];
+pub use pogue_arcade_protocol::station::MOST_CLOSE_AFTER as CLOSE_AFTER_MAX;
 /// The longest address of a page: a longer one makes a code too fine for a phone.
 pub const PAGE_MAX: usize = 200;
 /// The longest of them, in characters.
@@ -126,6 +133,9 @@ impl Config {
     }
     pub fn load() -> Config {
         read_json(&Self::file())
+    }
+    pub fn closes_after(&self) -> u32 {
+        self.close_after.unwrap_or(10).min(CLOSE_AFTER_MAX)
     }
     pub fn save(&self) -> Result<(), String> {
         std::fs::create_dir_all(config_dir()).map_err(|e| e.to_string())?;
@@ -295,6 +305,8 @@ pub struct Now {
     boot: String,
     /// Until when it may play (`clock`); 0: it is locked.
     until: u64,
+    /// It is over, and its games are being ended: they are awake for that, though it is locked.
+    ending: bool,
 }
 
 impl Now {
@@ -494,6 +506,7 @@ pub fn enter(id: &str) -> Result<(), String> {
         std::env::set_var("WINE_NO_RUNTIME_DOWNLOADS", "1");
     }
     ready::wait();
+    saves::plays(&folder, id);
     links_lead_nowhere();
     // (before the first thread)
     if place_of(id) == Place::Layer {
@@ -561,7 +574,7 @@ fn mind(session: &str) {
             if std::mem::take(&mut paused) {
                 signal(session, libc::SIGCONT);
             }
-        } else if now.playing().is_none() {
+        } else if now.playing().is_none() && !now.ending {
             // (again and again: something may have been starting)
             signal(session, libc::SIGSTOP);
             if !std::mem::replace(&mut paused, true) {
@@ -569,7 +582,9 @@ fn mind(session: &str) {
             }
         } else if std::mem::take(&mut paused) {
             signal(session, libc::SIGCONT);
-            log::tell(log::What::Resumed);
+            if !now.ending {
+                log::tell(log::What::Resumed);
+            }
         }
         std::thread::sleep(Duration::from_millis(300));
     }
@@ -603,9 +618,16 @@ pub struct Shown {
     pub message: Option<(String, Instant)>,
     /// The game that runs, by name.
     pub game: Option<String>,
+    /// A customer's session is over, and what they saved is being kept.
+    pub keeping: bool,
+    /// All is there for the visitor, who can be asked for a name now.
+    pub asks: bool,
     /// It was unlocked: the game is to be brought back to the front.
     pub back: bool,
 }
+
+/// The question for a visitor's name is gone after a minute (visitor.rs); if it isn't, the session begins all the same.
+const NAME_TAKES: Duration = Duration::from_secs(65);
 
 /// The library's side: what the protocol crate calls.
 struct Side {
@@ -613,6 +635,12 @@ struct Side {
     wake: Box<dyn Fn() + Send + Sync>,
     cover: cover::Cover,
     hub: Option<Arc<Hub>>,
+    /// Whether visitors are asked for a name.
+    asks: bool,
+    /// The number of the session's last `prepare`.
+    preparing: Arc<AtomicU64>,
+    /// The time, once it is there.
+    time: Arc<OnceLock<Weak<Arcade>>>,
 }
 
 fn held<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -629,10 +657,19 @@ impl Station for Side {
         if let Some(h) = &self.hub {
             h.visitor_gone();
         }
+        let a = self.time.get().and_then(Weak::upgrade);
+        if let Some(a) = a.filter(|a| a.customer(session).is_some()) {
+            held(&self.shown).keeping = true;
+            (self.wake)();
+            finish(session, ENDS_IN);
+            // (nothing more is written while the saves are read)
+            close_games(session);
+            keep(&a, session);
+        }
         end(session);
         log::player();
         let mut s = held(&self.shown);
-        (s.session, s.message, s.game) = (None, None, None);
+        (s.session, s.message, s.game, s.keeping, s.asks) = (None, None, None, false, false);
         drop(s);
         (self.wake)();
     }
@@ -653,7 +690,7 @@ impl Station for Side {
         (self.wake)();
     }
     fn warn(&self, minutes: u64) {
-        self.cover.tell(tn!(minutes, "{n} minute left", "{n} minutes left"), Duration::from_secs(12));
+        self.cover.tell(tn!(minutes, "{n} minute left: save now", "{n} minutes left: save now"), Duration::from_secs(12));
     }
     fn message(&self, text: &str) {
         held(&self.shown).message = Some((text.to_string(), Instant::now()));
@@ -671,6 +708,73 @@ impl Station for Side {
         let named = name_visitor(name, &taken, Some(fixed)).ok_or("there is no session")?; // not translated: for the log
         (self.wake)();
         Ok(named.name)
+    }
+    fn prepares(&self) -> bool {
+        true
+    }
+    fn prepare(&self, session: &str, how: How) {
+        let (session, time, asks, shown) = (session.to_string(), self.time.clone(), self.asks, self.shown.clone());
+        // (a second one, when the first didn't work or something changed)
+        let mine = self.preparing.fetch_add(1, Ordering::SeqCst) + 1;
+        let preparing = self.preparing.clone();
+        std::thread::spawn(move || {
+            let is_here = || preparing.load(Ordering::SeqCst) == mine && Now::read().session == session;
+            // (after a restart this comes while the time is still being started)
+            let until = Instant::now() + Duration::from_secs(20);
+            while time.get().is_none() && Instant::now() < until {
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            let Some(a) = time.get().and_then(Weak::upgrade) else { return };
+            static ONE: Mutex<()> = Mutex::new(());
+            {
+                let _one = held(&ONE);
+                if !is_here() {
+                    return;
+                }
+                if let Some(c) = a.customer(&session) {
+                    called_before(&c);
+                    // (its games haven't been played yet)
+                    saves::afresh(&session);
+                    if let Err(e) = saves_in(&session, &c.saves, how == How::Without, &mut |percent| {
+                        a.preparing(&session, Preparing { percent: Some(percent), ..Default::default() });
+                    }) {
+                        eprintln!("pogue: arcade mode: the customer's saves: {e}");
+                        let why = match e.kind() {
+                            std::io::ErrorKind::InvalidData => NotReady::Damaged,
+                            std::io::ErrorKind::StorageFull | std::io::ErrorKind::QuotaExceeded => NotReady::NoRoom,
+                            _ => NotReady::Failed,
+                        };
+                        saves::afresh(&session);
+                        return a.preparing(&session, Preparing { failed: Some(why), ..Default::default() });
+                    }
+                }
+            }
+            // (a prefix that is half done: a game would wait for it)
+            ready::wait();
+            // the question for their name comes before the time runs
+            held(&shown).asks = true;
+            let asked = Instant::now();
+            while asks && is_here() && asks_name() && asked.elapsed() < NAME_TAKES {
+                std::thread::sleep(Duration::from_millis(100));
+            }
+            if is_here() {
+                a.session_ready(&session);
+            }
+        });
+    }
+    fn customers(&self) -> bool {
+        true
+    }
+    fn collect(&self, session: &str) {
+        let (session, time) = (session.to_string(), self.time.clone());
+        std::thread::spawn(move || time.get().and_then(Weak::upgrade).iter().for_each(|a| keep(a, &session)));
+    }
+    fn get_games_ready(&self) {
+        ready::again(true);
+    }
+    fn games_ready(&self) -> Option<pogue_arcade_protocol::message::GamesReady> {
+        let p = ready::now();
+        Some(pogue_arcade_protocol::message::GamesReady { done: p.done as u32, of: p.of as u32, waits: !p.working && p.done < p.of, title: p.title, failed: p.failed })
     }
     fn named(&self, name: &str) {
         let mut c = Config::load();
@@ -706,8 +810,9 @@ impl Drop for Mode {
 }
 
 impl Mode {
-    /// `wake` draws the library again. `hub`: where the visitor plays together with others.
-    pub fn start(hub: Option<Arc<Hub>>, wake: impl Fn() + Send + Sync + 'static) -> Mode {
+    /// `wake` draws the library again. `hub`: where the visitor plays together with others. `asks`: there is a
+    /// window that asks visitors for a name.
+    pub fn start(hub: Option<Arc<Hub>>, asks: bool, wake: impl Fn() + Send + Sync + 'static) -> Mode {
         log::tell(log::What::Started);
         log::player();
         // (locked until the crate says otherwise)
@@ -717,9 +822,10 @@ impl Mode {
         let drawn = wake.clone();
         let (wakes, wakes_too, between) = (wake.clone(), wake.clone(), Arc::new(updates::Between::default()));
         let cover = cover::Cover::new();
+        let time = Arc::new(OnceLock::new());
         #[cfg(debug_assertions)]
         let seen = hub.clone();
-        let side = Side { shown: shown.clone(), wake: Box::new(move || wakes()), cover: cover.clone(), hub };
+        let side = Side { shown: shown.clone(), wake: Box::new(move || wakes()), cover: cover.clone(), hub, asks, preparing: Default::default(), time: time.clone() };
         let mut o = Options::new(station_dir(), &Config::load().called(), env!("CARGO_PKG_VERSION"));
         // (tests, which may not find or be found by a real one)
         if let Some(p) = std::env::var("POGUE_TEST_ARCADE_PORT").ok().and_then(|p| p.parse().ok()) {
@@ -729,7 +835,11 @@ impl Mode {
         o.files = Some(files::options(between.clone()));
         o.contents = Some(contents::options(between.clone(), move || wakes_too()));
         o.has_code = Some(Arc::new(|| code().is_set()));
+        o.close_after = Some(Arc::new(|| Config::load().closes_after()));
         let arcade = Arcade::start(o, Arc::new(side)).map(Arc::new);
+        if let Ok(a) = &arcade {
+            let _ = time.set(Arc::downgrade(a));
+        }
         let ends = Arc::new(AtomicBool::new(false));
         match &arcade {
             Ok(a) => {
@@ -741,6 +851,14 @@ impl Mode {
                 });
                 let (asked, plays, over, says) = (a.clone(), shown.clone(), ends.clone(), cover.clone());
                 std::thread::spawn(move || files::mind(&asked, &|| held(&plays).locked.is_none(), &|t| says.tell(t, Duration::from_secs(12)), &over));
+                let (keeps, plays, over) = (a.clone(), shown.clone(), ends.clone());
+                std::thread::spawn(move || {
+                    let mut k = Keeps::default();
+                    while !over.load(Ordering::Relaxed) {
+                        std::thread::sleep(Duration::from_millis(1000));
+                        k.mind(&keeps, &plays);
+                    }
+                });
                 let (a, shown, ends) = (a.clone(), shown.clone(), ends.clone());
                 std::thread::spawn(move || {
                     let mut alone = Alone::default();
@@ -790,12 +908,18 @@ fn tick(a: &Arcade, shown: &Mutex<Shown>) {
     let status = a.status();
     let s = held(shown);
     let (None, State::Playing, Some(session)) = (s.locked, status.state, status.session) else { return };
-    let until = clock() + status.left_secs * 1000;
     let was = Now::read();
+    // (without a limit that is always far away)
+    let far = was.until > clock() + 24 * 3600 * 1000;
+    let until = if status.unlimited && far { was.until } else { clock() + status.left_secs * 1000 };
+    let left = if status.unlimited { "unlimited".to_string() } else { until.to_string() };
     // (the seconds left are whole ones)
     if was.session != session.id || was.until.abs_diff(until) > 1500 || was.boot != boot() {
-        Now { session: session.id, boot: boot(), until }.write();
-        let _ = crate::util::write_atomic(&time_left_file(), until.to_string().as_bytes());
+        Now { session: session.id, boot: boot(), until, ending: false }.write();
+        let _ = crate::util::write_atomic(&time_left_file(), left.as_bytes());
+    } else if status.unlimited != std::fs::read_to_string(time_left_file()).is_ok_and(|t| t == "unlimited") {
+        // (a time that is as far away)
+        let _ = crate::util::write_atomic(&time_left_file(), left.as_bytes());
     }
 }
 
@@ -810,7 +934,7 @@ struct Alone {
 impl Alone {
     fn mind(&mut self, shown: &Mutex<Shown>) {
         let s = held(shown).clone();
-        let Some(session) = s.session.filter(|_| s.locked.is_some()) else {
+        let Some(session) = s.session.filter(|_| s.locked.is_some() && !Now::read().ending) else {
             // (it goes on, or `end` has closed it)
             if let Some(session) = self.held.take() {
                 signal(&session, libc::SIGCONT);
@@ -851,6 +975,122 @@ fn begin(session: &str, fresh: bool) {
         }
     }
     Now { session: session.into(), ..Default::default() }.write();
+}
+
+/// How long the games of a customer have to save and end when their session is over.
+const ENDS_IN: Duration = Duration::from_secs(20);
+
+/// What a customer called themself last time, as long as the desk calls them the same as then.
+const CALLED: &str = "called";
+const CALLED_BY_DESK: &str = "called_by_desk";
+fn called_before(c: &Here) {
+    let text = |n: &str| match c.settings.get(n) {
+        Some(Value::Text(t)) => t.clone(),
+        _ => String::new(),
+    };
+    let own = text(CALLED);
+    if !own.is_empty() && text(CALLED_BY_DESK) == c.name && !name_is_fixed() {
+        name_visitor(&own, &[], None);
+    }
+}
+
+/// What the customer of this session is called now, if it isn't what the desk calls them.
+fn chosen(c: &Here) -> std::collections::BTreeMap<String, Value> {
+    match shown_name().filter(|n| *n != c.name && !name_is_fixed()) {
+        Some(n) => [(CALLED.to_string(), Value::Text(n)), (CALLED_BY_DESK.to_string(), Value::Text(c.name.clone()))].into(),
+        None => Default::default(),
+    }
+}
+
+/// Put what the desk had of a customer in place, and say how far it is. `without`: what can't be used is left out.
+fn saves_in(session: &str, all: &[Came], without: bool, tell: &mut dyn FnMut(u8)) -> std::io::Result<()> {
+    let size = |c: &Came| c.files.iter().map(|f| f.file.metadata().map_or(0, |m| m.len())).sum::<u64>();
+    let of = all.iter().map(size).sum::<u64>().max(1);
+    let (mut done, mut said) = (0u64, 0);
+    for c in all {
+        // (as much as the owner allowed: the crate has looked)
+        let r = saves::put(session, c, pogue_arcade_protocol::saves::MOST_EVER, &mut |n| {
+            done += n;
+            let percent = (done.saturating_mul(100) / of).min(100) as u8;
+            if percent > said {
+                said = percent;
+                tell(percent);
+            }
+        });
+        match r {
+            Err(e) if without => eprintln!("pogue: arcade mode: the saves of {}: {e}", c.game),
+            r => drop(r?),
+        }
+    }
+    Ok(())
+}
+
+/// Keep what the customer of this session has saved by now, for the desk.
+fn keep(a: &Arcade, session: &str) {
+    if let Some(c) = a.customer(session).filter(|_| Now::read().session == session) {
+        if let Err(NotKept::Failed(e)) = a.keep_settings(session, &chosen(&c)) {
+            eprintln!("pogue: arcade mode: what the customer chose: {e}");
+        }
+    }
+    saves::collect(session, &mut |id, title, made_with, root| {
+        match a.keep_saves(session, &Saved { game: id.into(), title: title.into(), made_with: made_with.into() }, root) {
+            Ok(now) => {
+                if !now.left_out.is_empty() {
+                    eprintln!("pogue: arcade mode: of the saves of {id} {} files were left out", now.left_out.len());
+                }
+                true
+            }
+            Err(NotKept::Visitor) => true,
+            Err(NotKept::Failed(e)) => {
+                eprintln!("pogue: arcade mode: the saves of {id}: {e}");
+                false
+            }
+            Err(e) => {
+                let why = if e == NotKept::NoRoom { "no room on the disk" } else { "too large" }; // not translated: for the desk's log
+                log::tell(log::What::SavesNotKept { game: title.into(), why: why.into() });
+                true
+            }
+        }
+    });
+}
+
+/// Of a customer who plays: kept when a game ends, and now and then.
+#[derive(Default)]
+struct Keeps {
+    running: Vec<String>,
+    looked: Option<Instant>,
+}
+
+impl Keeps {
+    fn mind(&mut self, a: &Arcade, shown: &Mutex<Shown>) {
+        let (session, locked) = { let s = held(shown); (s.session.clone(), s.locked) };
+        // (while it is made ready there is nothing, and at its end it is kept anyway)
+        let Some(session) = session.filter(|_| !matches!(locked, Some(State::Preparing | State::Free))) else { return *self = Self::default() };
+        let now = play::all_alive();
+        let ended = std::mem::replace(&mut self.running, now.clone()).iter().any(|k| !now.contains(k));
+        let due = !self.running.is_empty() && locked.is_none() && self.looked.get_or_insert_with(Instant::now).elapsed() > KEEPS_EVERY;
+        if (ended || due) && a.customer(&session).is_some() {
+            self.looked = Some(Instant::now());
+            keep(a, &session);
+        }
+    }
+}
+const KEEPS_EVERY: Duration = Duration::from_secs(180);
+
+/// End the games of a locked session the way the player would, so that they save what they save then. What still runs after
+/// `within` is closed by `end`.
+pub fn finish(session: &str, within: Duration) {
+    let now = Now::read();
+    if now.session != session || now.playing().is_some() {
+        return;
+    }
+    Now { ending: true, ..now }.write();
+    signal(session, libc::SIGCONT);
+    let ends: Vec<_> = play::all_alive().into_iter().map(|k| std::thread::spawn(move || play::stop_and_wait(&k))).collect();
+    let until = Instant::now() + within;
+    while Instant::now() < until && !(ends.iter().all(|e| e.is_finished()) && games(session).is_empty()) {
+        std::thread::sleep(Duration::from_millis(50));
+    }
 }
 
 /// End a session: its games are closed first, or they would write their saves again.
@@ -903,7 +1143,7 @@ fn close_games(session: &str) {
 pub fn order(a: &Arcade, shown: &Mutex<Shown>, taken: &[String], line: &str) -> String {
     use pogue_arcade_protocol::message::Command;
     let (word, rest) = line.split_once(' ').unwrap_or((line, ""));
-    let secs = rest.parse().unwrap_or(0);
+    let secs = if rest == "unlimited" { pogue_arcade_protocol::message::UNLIMITED } else { rest.parse().unwrap_or(0) };
     let c = match word {
         "new" => Command::NewSession { secs },
         "time" => Command::AddTime { secs },
@@ -956,7 +1196,7 @@ pub fn in_terminal(new_code: Option<&str>) -> i32 {
         eprintln!("{e}");
         return 1;
     }
-    let mode = Mode::start(None, || {});
+    let mode = Mode::start(None, false, || {});
     let Ok(a) = &mode.arcade else { return 1 };
     println!("ready");
     for line in std::io::stdin().lines().map_while(Result::ok) {
@@ -1042,7 +1282,7 @@ mod tests {
 
     #[test]
     fn who_may_play_now() {
-        let now = Now { session: "ab".into(), boot: boot(), until: clock() + 60_000 };
+        let now = Now { session: "ab".into(), boot: boot(), until: clock() + 60_000, ending: false };
         assert_eq!(now.playing(), Some("ab"));
         assert_eq!(Now { until: 0, ..now.clone() }.playing(), None);
         // the time of before the computer was started again is no time

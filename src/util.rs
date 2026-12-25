@@ -6,6 +6,14 @@ pub fn now() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
 
+/// The local time of day, as hours and minutes.
+pub fn time_of_day(at: u64) -> String {
+    let t = at as libc::time_t;
+    let mut tm: libc::tm = unsafe { std::mem::zeroed() };
+    unsafe { libc::localtime_r(&t, &mut tm) };
+    format!("{}:{:02}", tm.tm_hour, tm.tm_min)
+}
+
 pub fn human_size(bytes: u64) -> String {
     let mut v = bytes as f64;
     let mut i = 0;

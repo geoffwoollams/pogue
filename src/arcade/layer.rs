@@ -148,14 +148,26 @@ pub fn dir_of(session: &Path, id: &str) -> PathBuf {
     session.join("layers").join(name_of(id))
 }
 
+/// What gets a layer over it for these files, and what is only to be read.
+fn plan_here(needed: &[PathBuf]) -> io::Result<(PathBuf, Vec<PathBuf>, Vec<PathBuf>)> {
+    let home = std::fs::canonicalize(paths::home())?;
+    let mut all: Vec<PathBuf> = needed.iter().chain(&[paths::gui_data(), paths::gui_config(), paths::gui_cache(), paths::uwp_data()]).filter_map(|p| there(p)).collect();
+    all.sort();
+    all.dedup();
+    let (over, shut) = plan(&home, &all, &mounted(&std::fs::read_to_string("/proc/self/mountinfo")?));
+    Ok((home, over, shut))
+}
+
+/// A game's layers in a session as the library sees them: what each is over, and the folder with what was changed there.
+pub fn uppers(session: &Path, id: &str, needed: &[PathBuf]) -> io::Result<Vec<(PathBuf, PathBuf)>> {
+    let layers = dir_of(session, id);
+    Ok(plan_here(needed)?.1.into_iter().map(|o| { let up = layers.join(name_of(&o.to_string_lossy())).join("up"); (o, up) }).collect())
+}
+
 /// Move this process into the game's view. `needed`: where its files are. Everything before this has to be on one thread.
 pub fn enter(session: &Path, id: &str, needed: &[PathBuf]) -> Result<(), String> {
     let go = || -> io::Result<()> {
-        let home = std::fs::canonicalize(paths::home())?;
-        let mut all: Vec<PathBuf> = needed.iter().chain(&[paths::gui_data(), paths::gui_config(), paths::gui_cache(), paths::uwp_data()]).filter_map(|p| there(p)).collect();
-        all.sort();
-        all.dedup();
-        let (over, shut) = plan(&home, &all, &mounted(&std::fs::read_to_string("/proc/self/mountinfo")?));
+        let (home, over, shut) = plan_here(needed)?;
         let layers = dir_of(session, id);
         std::fs::create_dir_all(&layers)?;
         let layers = std::fs::canonicalize(layers)?;
@@ -207,10 +219,11 @@ fn own_tmp(tmp: &OwnedFd) -> io::Result<()> {
     use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
     let dir = PathBuf::from(held(tmp));
     std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o1777))?;
-    let key = std::env::var_os("XAUTHORITY").map(PathBuf::from).filter(|x| x.parent() == Some(Path::new("/tmp")));
+    let key = std::env::var_os("XAUTHORITY").map(PathBuf::from).filter(|x| x.starts_with("/tmp") && x.components().all(|c| c != Component::ParentDir));
     let mut keep = Vec::new();
     for p in [PathBuf::from("/tmp/.X11-unix"), PathBuf::from("/tmp/.ICE-unix")].into_iter().chain(key).filter(|p| p.exists()) {
-        let own = dir.join(p.file_name().unwrap_or_default());
+        let own = dir.join(p.strip_prefix("/tmp").unwrap_or(&p));
+        std::fs::create_dir_all(own.parent().unwrap_or(&dir))?;
         if p.is_dir() {
             std::fs::create_dir_all(own)?;
         } else {

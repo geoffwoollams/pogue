@@ -37,11 +37,13 @@ pub struct Progress {
     pub of: usize,
     /// It is at it now.
     pub working: bool,
+    /// The one it is at, by its name.
+    pub title: Option<String>,
     /// By their names: those it didn't work for, twice.
     pub failed: Vec<String>,
 }
 
-static PROGRESS: Mutex<Progress> = Mutex::new(Progress { done: 0, of: 0, working: false, failed: Vec::new() });
+static PROGRESS: Mutex<Progress> = Mutex::new(Progress { done: 0, of: 0, working: false, title: None, failed: Vec::new() });
 /// Something changed: look again soon.
 static AGAIN: AtomicBool = AtomicBool::new(true);
 
@@ -194,20 +196,23 @@ fn round(quiet: &dyn Fn() -> bool, changed: &dyn Fn()) -> bool {
     let mut done: Done = read_json(&file());
     done.games.retain(|id, _| all.iter().any(|t| t.id == *id));
     let mut left: Vec<&Todo> = all.iter().filter(|t| !t.is_ready(&done)).collect();
+    let anew: Vec<String> = left.iter().map(|t| t.id.clone()).collect();
     // the games of one prefix after each other
     left.sort_by(|a, b| a.prefix.cmp(&b.prefix));
     let failed = |done: &Done| all.iter().filter(|t| done.games.get(&t.id).is_some_and(|m| m.of == t.of && m.failed >= 2)).map(|t| t.title.clone()).collect::<Vec<_>>();
-    let tell = |left: usize, done: &Done| {
-        *progress() = Progress { done: all.len() - left, of: all.len(), working: left > 0, failed: failed(done) };
+    let tell = |left: usize, done: &Done, title: Option<&String>| {
+        *progress() = Progress { done: all.len() - left, of: all.len(), working: left > 0, title: title.cloned(), failed: failed(done) };
         changed();
     };
-    tell(left.len(), &done);
+    tell(left.len(), &done, None);
+    let mut made = 0;
     // twice, those that fail
     for _ in 0..2 {
         for t in std::mem::take(&mut left) {
             if !quiet() {
                 return false;
             }
+            progress().title = Some(t.title.clone());
             let ok = match std::fs::create_dir_all(super::dir()).ok().and_then(|()| hold()) {
                 Some(_held) => t.make(),
                 None => false,
@@ -223,8 +228,12 @@ fn round(quiet: &dyn Fn() -> bool, changed: &dyn Fn()) -> bool {
                 eprintln!("pogue: arcade mode: {e}");
             }
             let still = all.iter().filter(|t| !t.is_ready(&done)).count();
-            tell(still, &done);
+            made += ok as u64;
+            tell(still, &done, None);
         }
+    }
+    if made > 0 || all.iter().any(|t| anew.contains(&t.id) && done.games.get(&t.id).is_some_and(|m| m.failed > 0)) {
+        super::log::tell(super::log::What::GamesReady { count: made, failed: failed(&done).into_iter().take(20).collect() });
     }
     true
 }
