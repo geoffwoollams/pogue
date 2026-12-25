@@ -185,19 +185,29 @@ fn xml_escape(s: &str) -> String {
 }
 
 
+/// The file types only an app of the library knows. (Pogue's own are in selfinstall::mime_file.)
+pub fn mime_file() -> PathBuf {
+    paths::data_home().join("mime/packages/pogue-apps.xml")
+}
+
+/// A type or scheme that can stand in the desktop's files as it is.
+fn is_plain(key: &str) -> bool {
+    !key.contains(|c: char| c.is_whitespace() || c.is_control() || ";=[]/\\*?".contains(c))
+}
+
 /// Write the desktop's side: launcher entries, the file types nothing knew, and the default applications. With
 /// `enabled` false everything this made is taken away.
 pub fn apply(owners: &BTreeMap<String, String>, apps: &[App], handled: &BTreeMap<String, Handled>, enabled: bool) {
     let apps_dir = paths::applications();
     let mime_dir = paths::data_home().join("mime");
-    let xml_file = mime_dir.join("packages").join("pogue.xml");
+    let xml_file = mime_file();
     // what is written now: only what differs from the last time touches the desktop (its caches are slow to rebuild)
     let mut desired: BTreeMap<String, String> = BTreeMap::new();
     let mut changed = false;
     let globs = system_globs();
     let mut by_app: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
     if enabled {
-        for (key, id) in owners.iter().filter(|(k, id)| !id.is_empty() && handled.contains_key(*k)) {
+        for (key, id) in owners.iter().filter(|(k, id)| !id.is_empty() && is_plain(k) && handled.contains_key(*k)) {
             by_app.entry(id.as_str()).or_default().push(key.as_str());
         }
     }
@@ -217,7 +227,7 @@ pub fn apply(owners: &BTreeMap<String, String>, apps: &[App], handled: &BTreeMap
         let name = match app.version.as_deref() {
             Some(v) => format!("{} {v}", app.title()),
             None => app.title().to_string(),
-        };
+        }.replace(['\r', '\n'], " ");
         let icon = app.icon.as_ref().map(|i| format!("Icon={}\n", i.display())).unwrap_or_default();
         let entry = format!("[Desktop Entry]\nType=Application\nName={name}\nExec={exe} --run {id} --open %U\nNoDisplay=true\nTerminal=false\n{icon}MimeType={};\n",
                             mimes.join(";"));
@@ -289,6 +299,13 @@ pub fn open_target(arg: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn types_that_can_be_written() {
+        assert!([".mcpack", "ms-xbl-3d8b930f:", ".7z", ".c++", "a.b-c_d:"].iter().all(|k| is_plain(k)));
+        assert!(![".a b", "a:\ntext/html=b.desktop", ".a;b", "a=b:", "[x]", ".*"].iter().any(|k| is_plain(k)));
+        assert_ne!(mime_file(), crate::selfinstall::mime_file());
+    }
 
     #[test]
     fn targets() {

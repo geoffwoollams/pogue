@@ -296,6 +296,9 @@ pub fn write_menu_entry(exe: &Path) -> Result<(), String> {
 /// edited directly). Other entries are kept, except lines naming a desktop entry that starts with `drop_prefix`.
 /// The file is only written when it changes.
 pub fn set_default_entries(entries: &[(String, String)], drop_prefix: Option<&str>) {
+    // (one at a time: read, changed and written)
+    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _lock = LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let file = paths::config_home().join("mimeapps.list");
     let text = std::fs::read_to_string(&file).unwrap_or_default();
     let mut out: Vec<String> = Vec::new();
@@ -369,7 +372,7 @@ pub fn refresh_caches() {
 pub fn uninstall() -> Result<(), String> {
     set_wine_default(false);
     crate::autostart::set(crate::autostart::PLAYER, false)?;
-    for f in [desktop_file(), icon_file(), mime_file(), paths::installed_exe()] {
+    for f in [desktop_file(), icon_file(), mime_file(), crate::assoc::mime_file(), paths::installed_exe()] {
         match std::fs::remove_file(&f) {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(format!("{}: {e}", f.display())),
             _ => {}
