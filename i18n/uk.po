@@ -4,7 +4,7 @@ msgstr ""
 "Language: uk\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: src/wingames.rs:1107
+#: src/wingames.rs:1109
 msgid "(DOS programs have no icon: it has Pogue's DOS game icon)"
 msgstr "(програми DOS не мають значка: їй дано значок ігор DOS від Pogue)"
 
@@ -12,11 +12,11 @@ msgstr "(програми DOS не мають значка: їй дано зна
 msgid "(a known game: {name} has its options and pictures from Pogue's list of games)"
 msgstr "(відома гра: параметри й зображення {name} взято зі списку ігор Pogue)"
 
-#: src/wingames.rs:1123
+#: src/wingames.rs:1125
 msgid "(a known game: {title} has its name, options and pictures from Pogue's list of games)"
 msgstr "(відома гра: назву, параметри й зображення {title} взято зі списку ігор Pogue)"
 
-#: src/wingames.rs:1150
+#: src/wingames.rs:1152
 msgid "(no icon found in it)"
 msgstr "(значка в ній не знайдено)"
 
@@ -24,11 +24,11 @@ msgstr "(значка в ній не знайдено)"
 msgid "(restricted)"
 msgstr "(обмежено)"
 
-#: src/wingames.rs:1108
+#: src/wingames.rs:1110
 msgid "(the program has no icon of its own)"
 msgstr "(програма не має власного значка)"
 
-#: src/wingames.rs:1106
+#: src/wingames.rs:1108
 msgid "(the program has no icon of its own: it has Wine's)"
 msgstr "(програма не має власного значка: їй дано значок Wine)"
 
@@ -40,7 +40,7 @@ msgstr "+ Встановити"
 msgid "+ adds another key a button presses at the same time, such as Ctrl+Alt, or Enter and Alt for menus and play alike."
 msgstr "+ додає ще одну клавішу, яку кнопка натискає одночасно, наприклад Ctrl+Alt, або Enter і Alt — і для меню, і для гри."
 
-#: src/ui/arcade.rs:835
+#: src/ui/arcade.rs:845
 msgid "+{n} minute"
 msgid_plural "+{n} minutes"
 msgstr[0] "+{n} хвилина"
@@ -55,15 +55,15 @@ msgstr "16:9 — для ігор із власною підтримкою шир
 msgid "192.168.1.20 or host:port"
 msgstr "192.168.1.20 або host:port"
 
-#: src/ui/windows.rs:1462
+#: src/ui/windows.rs:1472
 msgid "256-colour screen"
 msgstr "256-кольоровий екран"
 
-#: src/knownapps_schema.rs:143
+#: src/knownapps_schema.rs:148
 msgid "286 (8 to 12 MHz)"
 msgstr "286 (від 8 до 12 МГц)"
 
-#: src/knownapps_schema.rs:144
+#: src/knownapps_schema.rs:149
 msgid "386 (16 to 33 MHz)"
 msgstr "386 (від 16 до 33 МГц)"
 
@@ -83,7 +83,7 @@ msgstr "3D-сцени заповнюють широкий екран. Відео
 msgid "3D scenes fill a wide screen. Menus and flat pictures are stretched."
 msgstr "3D-сцени заповнюють широкий екран. Меню й пласкі зображення розтягуються."
 
-#: src/knownapps_schema.rs:145
+#: src/knownapps_schema.rs:150
 msgid "486 (66 MHz)"
 msgstr "486 (66 МГц)"
 
@@ -100,11 +100,11 @@ msgstr "Звук 5.1 в іграх, де він є"
 msgid "60 Hz"
 msgstr "60 Hz"
 
-#: src/knownapps_schema.rs:142
+#: src/knownapps_schema.rs:147
 msgid "8088 PC (4.77 MHz)"
 msgstr "ПК 8088 (4,77 МГц)"
 
-#: src/knownapps_schema.rs:170
+#: src/knownapps_schema.rs:175
 msgid "A (cross)"
 msgstr "A (хрестик)"
 
@@ -152,11 +152,11 @@ msgstr "Перший запуск гри для PlayStation 3 триває кі�
 msgid "A Select   B Resume"
 msgstr "A Вибрати   B Продовжити"
 
-#: src/knownapps_schema.rs:159
+#: src/knownapps_schema.rs:164
 msgid "A TV's softer picture"
 msgstr "М'якше зображення телевізора"
 
-#: src/knownapps_schema.rs:156
+#: src/knownapps_schema.rs:161
 msgid "A Trinitron-like monitor's vertical stripes"
 msgstr "Вертикальні смуги, як на моніторі Trinitron"
 
@@ -196,7 +196,7 @@ msgstr "Гра для Windows: запустити її інсталятор (.ex
 msgid "A card in the console's second slot too"
 msgstr "Картка й у другому слоті консолі"
 
-#: src/ui/arcade.rs:780
+#: src/ui/arcade.rs:790
 msgid "A code has at least {n} character."
 msgid_plural "A code has at least {n} characters."
 msgstr[0] "Код має містити щонайменше {n} символ."
@@ -219,7 +219,7 @@ msgstr "Контролером із датчиком руху можна вка�
 msgid "A crash report was sent to Pogue's developer."
 msgstr "Розробникові Pogue надіслано звіт про збій."
 
-#: src/knownapps_schema.rs:153
+#: src/knownapps_schema.rs:158
 msgid "A curved CRT screen, as it bulged on the desk"
 msgstr "Опуклий CRT-екран, як колись на столі"
 
@@ -247,15 +247,15 @@ msgstr "Додана гра відкриває типи файлів, які в�
 msgid "A home folder of its own keeps the game's saves and settings apart from your files, and Pogue can keep copies of them. Saves it made before stay where they were."
 msgstr "З окремою домашньою текою збереження й налаштування гри не змішуються з вашими файлами, а Pogue може зберігати їхні копії. Попередні збереження залишаються там, де були."
 
-#: src/knownapps_schema.rs:164
+#: src/knownapps_schema.rs:169
 msgid "A light smoothing of edges"
 msgstr "Легке згладжування країв"
 
-#: src/knownapps_schema.rs:155
+#: src/knownapps_schema.rs:160
 msgid "A lighter CRT look, with soft scanlines"
 msgstr "Легший вигляд CRT, з м'якими лініями розгортки"
 
-#: src/ui/arcade.rs:1033
+#: src/ui/arcade.rs:1043
 msgid "A login that shows only Pogue"
 msgstr "Вхід у систему, де є лише Pogue"
 
@@ -275,7 +275,7 @@ msgstr "Теку пакета…"
 msgid "A picture of your own (PNG, JPEG, ICO or BMP) as its icon"
 msgstr "Власне зображення (PNG, JPEG, ICO або BMP) як значок"
 
-#: src/ui/windows.rs:1502
+#: src/ui/windows.rs:1512
 msgid "A picture of your own (PNG, JPEG, ICO or BMP) as the game's icon"
 msgstr "Власне зображення (PNG, JPEG, ICO чи BMP) як значок гри"
 
@@ -283,15 +283,15 @@ msgstr "Власне зображення (PNG, JPEG, ICO чи BMP) як зна�
 msgid "A portrait phone-sized window whose title bar is the phone's status bar, and the app is told it runs on a phone. On by itself for Windows Phone 8.1 and Windows 10 Mobile apps."
 msgstr "Вузьке вікно розміру телефона, рядок заголовка якого — рядок стану телефона, а застосунку повідомляють, що він працює на телефоні. Вмикається саме для застосунків Windows Phone 8.1 і Windows 10 Mobile."
 
-#: src/knownapps_schema.rs:158
+#: src/knownapps_schema.rs:163
 msgid "A simple, quick CRT look for slower graphics chips"
 msgstr "Простий, швидкий вигляд CRT для повільніших відеочипів"
 
-#: src/ui/arcade.rs:820
+#: src/ui/arcade.rs:830
 msgid "A visitor is playing, without a time limit"
 msgstr "Відвідувач грає, без обмеження часу"
 
-#: src/ui/arcade.rs:822
+#: src/ui/arcade.rs:832
 msgid "A visitor is playing: {n} minute left"
 msgid_plural "A visitor is playing: {n} minutes left"
 msgstr[0] "Відвідувач грає: залишилася {n} хвилина"
@@ -302,7 +302,7 @@ msgstr[2] "Відвідувач грає: залишилося {n} хвилин"
 msgid "A web page"
 msgstr "Вебсторінка"
 
-#: src/wingames.rs:1330
+#: src/wingames.rs:1332
 msgid "A whole Windows needs DOSBox-X, and wine-pogue has none for ARM64 computers yet: install the DOSBox-X package of your Linux distribution, if it has one."
 msgstr "Цілій Windows потрібен DOSBox-X, а у wine-pogue його поки немає для комп'ютерів ARM64: встановіть пакет DOSBox-X із вашого дистрибутива Linux, якщо він там є."
 
@@ -330,7 +330,7 @@ msgstr "AMD K6-2, 300 МГц"
 msgid "About"
 msgstr "Про програму"
 
-#: src/ui/arcade.rs:1007
+#: src/ui/arcade.rs:1017
 msgid "About keeping saves"
 msgstr "Про зберігання збережень"
 
@@ -425,7 +425,7 @@ msgstr "Додати"
 msgid "Add it as a new version, {slot}, ready beside the others: its own prefix, saves, settings and logs"
 msgstr "Додати як нову версію, {slot}, поряд з іншими: з власним префіксом, збереженнями, налаштуваннями й журналами"
 
-#: src/ui/arcade.rs:1042
+#: src/ui/arcade.rs:1052
 msgid "Add it to the login screen…"
 msgstr "Додати на екран входу…"
 
@@ -510,7 +510,7 @@ msgstr "{title} додано в Steam: гра з'явиться в бібліо�
 msgid "Adding the games in {name}"
 msgstr "Додаємо ігри з {name}"
 
-#: src/ui/arcade.rs:1043
+#: src/ui/arcade.rs:1053
 msgid "Adding the login session"
 msgstr "Додаємо сеанс на екран входу"
 
@@ -545,7 +545,7 @@ msgstr "Додатково"
 msgid "Adventures and Flash"
 msgstr "Квести та Flash"
 
-#: src/ui/arcade.rs:1007
+#: src/ui/arcade.rs:1017
 msgid "After a restart"
 msgstr "Після перезапуску"
 
@@ -561,7 +561,7 @@ msgstr "Усі"
 msgid "Allow everything"
 msgstr "Дозволити все"
 
-#: src/ui/arcade.rs:908
+#: src/ui/arcade.rs:918
 msgid "Allow it…"
 msgstr "Дозволити…"
 
@@ -569,7 +569,7 @@ msgstr "Дозволити…"
 msgid "Allow nothing"
 msgstr "Нічого не дозволяти"
 
-#: src/ui/arcade.rs:909
+#: src/ui/arcade.rs:919
 msgid "Allowing Windows games for visitors"
 msgstr "Дозвіл на ігри Windows для відвідувачів"
 
@@ -604,12 +604,12 @@ msgstr "Також видалити збереження й налаштуван
 msgid "Also on, from wine-pogue's settings for this game: {addons}"
 msgstr "Також увімкнено в налаштуваннях wine-pogue для цієї гри: {addons}"
 
-#: src/knownapps_schema.rs:195
+#: src/knownapps_schema.rs:200
 msgid "Alt"
 msgstr "Alt"
 
 #: src/apps.rs:248
-#: src/knownapps_schema.rs:126
+#: src/knownapps_schema.rs:128
 msgid "Always hidden"
 msgstr "Завжди приховано"
 
@@ -621,7 +621,7 @@ msgstr "Завжди довіряти цьому комп'ютеру (насту
 msgid "An Android game (.apk, .xapk, .apks, .apkm)…"
 msgstr "Гра для Android (.apk, .xapk, .apks, .apkm)…"
 
-#: src/knownapps_schema.rs:143
+#: src/knownapps_schema.rs:148
 msgid "An IBM AT: for games from 1986 to 1988"
 msgstr "IBM AT: для ігор 1986–1988 років"
 
@@ -633,11 +633,11 @@ msgstr "Доступне оновлення середовища для ігор
 msgid "An update for what {console} games run on is available."
 msgstr "Доступне оновлення середовища для ігор {console}."
 
-#: src/ui/arcade.rs:277
+#: src/ui/arcade.rs:278
 msgid "An update is being installed. That takes a few minutes, and nobody can play until it is done."
 msgstr "Встановлюється оновлення. Це триватиме кілька хвилин, і доти ніхто не зможе грати."
 
-#: src/ui/arcade.rs:746
+#: src/ui/arcade.rs:756
 msgid "An update is being installed: try it again in a few minutes."
 msgstr "Встановлюється оновлення: спробуйте знову за кілька хвилин."
 
@@ -702,7 +702,7 @@ msgstr "Іншу версію налаштованого застосунку д
 msgid "Answer Windows searches"
 msgstr "Відповідати на пошук Windows"
 
-#: src/ui/windows.rs:1498
+#: src/ui/windows.rs:1508
 msgid "Any program, anywhere: the game takes that program's icon"
 msgstr "Будь-яка програма, будь-де: гра отримає значок цієї програми"
 
@@ -722,19 +722,19 @@ msgstr "Вигляд"
 msgid "Apply"
 msgstr "Застосувати"
 
-#: src/ui/arcade.rs:754
+#: src/ui/arcade.rs:764
 msgid "Arcade mode"
 msgstr "Режим клубу"
 
-#: src/ui/arcade.rs:800
+#: src/ui/arcade.rs:810
 msgid "Arcade mode couldn't be turned on: {error}"
 msgstr "Не вдалося ввімкнути режим клубу: {error}"
 
-#: src/ui/arcade.rs:809
+#: src/ui/arcade.rs:819
 msgid "Arcade mode couldn't start, so this computer stays locked: {error}"
 msgstr "Режим клубу не запустився, тому комп'ютер залишається заблокованим: {error}"
 
-#: src/ui/arcade.rs:365
+#: src/ui/arcade.rs:366
 msgid "Arcade mode couldn't start. Its owner can open Pogue here and see why in Settings."
 msgstr "Режим клубу не запустився. Власник може відкрити тут Pogue і переглянути причину в налаштуваннях."
 
@@ -742,7 +742,7 @@ msgstr "Режим клубу не запустився. Власник може
 msgid "Arcade mode is on, and you opened Pogue as its owner."
 msgstr "Режим клубу ввімкнено, ви відкрили Pogue як власник."
 
-#: src/ui/windows.rs:1511
+#: src/ui/windows.rs:1521
 msgid "Arguments:"
 msgstr "Аргументи:"
 
@@ -750,7 +750,7 @@ msgstr "Аргументи:"
 msgid "Arms:"
 msgstr "Руки:"
 
-#: src/knownapps_schema.rs:217
+#: src/knownapps_schema.rs:222
 #: src/standard.rs:205
 #: src/standard.rs:206
 msgid "Arrow keys"
@@ -768,7 +768,7 @@ msgstr "Якомога рівномірніше. Якщо вимкнути, ус
 msgid "As fast as this computer"
 msgstr "Зі швидкістю цього комп'ютера"
 
-#: src/knownapps_schema.rs:146
+#: src/knownapps_schema.rs:151
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "Так швидко, як цей комп'ютер може емулювати: для пізніх ігор DOS (Quake, Duke Nukem 3D)"
 
@@ -805,7 +805,7 @@ msgstr "Як у грі"
 msgid "As the game has it, or always one of the two"
 msgstr "Як у грі або завжди одне з двох"
 
-#: src/ui/arcade.rs:706
+#: src/ui/arcade.rs:707
 msgid "Ask at the desk to play."
 msgstr "Щоб пограти, зверніться до адміністратора."
 
@@ -813,7 +813,7 @@ msgstr "Щоб пограти, зверніться до адміністрат�
 msgid "Ask before it is closed"
 msgstr "Питати перед закриттям"
 
-#: src/ui/arcade.rs:941
+#: src/ui/arcade.rs:951
 msgid "Ask each visitor for a name"
 msgstr "Питати ім'я в кожного відвідувача"
 
@@ -842,9 +842,9 @@ msgstr "Авто"
 #: src/standard.rs:162
 #: src/ui/windows.rs:1164
 #: src/ui/windows.rs:1167
-#: src/ui/windows.rs:1450
-#: src/ui/windows.rs:1456
-#: src/ui/windows.rs:1536
+#: src/ui/windows.rs:1460
+#: src/ui/windows.rs:1466
+#: src/ui/windows.rs:1546
 #: src/xbox.rs:86
 #: src/xbox360.rs:83
 msgid "Automatic"
@@ -863,7 +863,7 @@ msgstr "Автоматична швидкість, CRT-монітор, повн�
 msgid "Automatic suits nearly every game. A few of the first ones only know a controller without sticks."
 msgstr "Автоматичний варіант підходить майже всім іграм. Деякі з найперших знають лише контролер без стіків."
 
-#: src/knownapps_schema.rs:171
+#: src/knownapps_schema.rs:176
 msgid "B (circle)"
 msgstr "B (коло)"
 
@@ -871,7 +871,7 @@ msgstr "B (коло)"
 msgid "Back"
 msgstr "Назад"
 
-#: src/knownapps_schema.rs:175
+#: src/knownapps_schema.rs:180
 msgid "Back (share)"
 msgstr "Back (Share)"
 
@@ -879,11 +879,11 @@ msgstr "Back (Share)"
 msgid "Back to arcade mode"
 msgstr "Повернутися в режим клубу"
 
-#: src/ui/arcade.rs:527
+#: src/ui/arcade.rs:528
 msgid "Back to the game"
 msgstr "Повернутися до гри"
 
-#: src/knownapps_schema.rs:194
+#: src/knownapps_schema.rs:199
 #: src/ui/visitor.rs:142
 msgid "Backspace"
 msgstr "Backspace"
@@ -918,7 +918,7 @@ msgstr "Блокувати весь доступ до мережі"
 msgid "Block internet"
 msgstr "Блокувати інтернет"
 
-#: src/wingames.rs:1321
+#: src/wingames.rs:1323
 msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
 msgstr "Щоб завантажити Windows, потрібна 32-бітна частина wine-pogue, якої немає в цьому wine-pogue ({version}) (раннер лише для 64 біт?). Потрібен wine-pogue-runner: перевірте оновлення в налаштуваннях."
 
@@ -935,7 +935,7 @@ msgid "C: drive:"
 msgstr "Диск C:"
 
 #: src/ui/windows.rs:922
-#: src/ui/windows.rs:1525
+#: src/ui/windows.rs:1535
 msgid "CD image:"
 msgstr "Образ CD:"
 
@@ -943,31 +943,31 @@ msgstr "Образ CD:"
 msgid "CD images"
 msgstr "Образи CD"
 
-#: src/knownapps_schema.rs:157
+#: src/knownapps_schema.rs:162
 msgid "CRT (Hyllian)"
 msgstr "CRT (Hyllian)"
 
-#: src/knownapps_schema.rs:156
+#: src/knownapps_schema.rs:161
 msgid "CRT (aperture grille)"
 msgstr "CRT (апертурна решітка)"
 
-#: src/knownapps_schema.rs:155
+#: src/knownapps_schema.rs:160
 msgid "CRT (easy mode)"
 msgstr "CRT (простий режим)"
 
-#: src/knownapps_schema.rs:158
+#: src/knownapps_schema.rs:163
 msgid "CRT (fast)"
 msgstr "CRT (швидкий)"
 
-#: src/knownapps_schema.rs:153
+#: src/knownapps_schema.rs:158
 msgid "CRT monitor (curved)"
 msgstr "CRT-монітор (опуклий)"
 
-#: src/knownapps_schema.rs:154
+#: src/knownapps_schema.rs:159
 msgid "CRT monitor (curved, Lottes)"
 msgstr "CRT-монітор (опуклий, Lottes)"
 
-#: src/knownapps_schema.rs:151
+#: src/knownapps_schema.rs:156
 msgid "CRT monitor (flat)"
 msgstr "CRT-монітор (плаский)"
 
@@ -978,8 +978,8 @@ msgstr "Не бачить у мережі: {names}. Введіть адресу 
 #: src/ui/android.rs:172
 #: src/ui/android.rs:197
 #: src/ui/android.rs:214
-#: src/ui/arcade.rs:449
-#: src/ui/arcade.rs:883
+#: src/ui/arcade.rs:450
+#: src/ui/arcade.rs:893
 #: src/ui/bundle.rs:128
 #: src/ui/consoles.rs:202
 #: src/ui/consoles.rs:224
@@ -1025,7 +1025,7 @@ msgstr "Скасувати"
 msgid "Cancelled"
 msgstr "Скасовано"
 
-#: src/knownapps_schema.rs:207
+#: src/knownapps_schema.rs:212
 msgid "Caps Lock"
 msgstr "Caps Lock"
 
@@ -1049,7 +1049,7 @@ msgstr "Картки показують те, що застосунки UWP ви
 msgid "Change"
 msgstr "Змінити"
 
-#: src/ui/arcade.rs:991
+#: src/ui/arcade.rs:1001
 msgid "Change the code"
 msgstr "Змінити код"
 
@@ -1109,7 +1109,7 @@ msgstr "Виберіть образ CD з Windows, її першу інстал�
 msgid "Choose Windows' setup disks, its CD's folder, or an installed Windows' C: folder"
 msgstr "Виберіть інсталяційні дискети Windows, теку з її CD або теку C: встановленої Windows"
 
-#: src/ui/arcade.rs:788
+#: src/ui/arcade.rs:798
 msgid "Choose a code. With it you open the whole of Pogue while arcade mode is on. Pogue then also starts by itself when you log in to this computer."
 msgstr "Придумайте код. З ним ви зможете відкрити Pogue повністю, поки ввімкнено режим клубу. Крім того, Pogue сам запускатиметься під час входу в систему на цьому комп'ютері."
 
@@ -1178,7 +1178,7 @@ msgstr "Виберіть образ завантажувальної диске�
 msgid "Choose another MS-DOS disk…"
 msgstr "Вибрати інший диск MS-DOS…"
 
-#: src/ui/windows.rs:1498
+#: src/ui/windows.rs:1508
 msgid "Choose another program…"
 msgstr "Вибрати іншу програму…"
 
@@ -1187,7 +1187,7 @@ msgid "Choose another version of this app. It is kept beside the others, with sa
 msgstr "Виберіть іншу версію цього застосунку. Її зберігають поряд з іншими, з власними збереженнями, налаштуваннями й журналами."
 
 #: src/ui/windows.rs:934
-#: src/ui/windows.rs:1502
+#: src/ui/windows.rs:1512
 msgid "Choose icon…"
 msgstr "Вибрати значок…"
 
@@ -1255,7 +1255,7 @@ msgid "Choose your profile picture"
 msgstr "Виберіть зображення профілю"
 
 #: src/ui/windows.rs:926
-#: src/ui/windows.rs:1532
+#: src/ui/windows.rs:1542
 msgid "Choose…"
 msgstr "Вибрати…"
 
@@ -1298,7 +1298,7 @@ msgid "Click in its window to use the mouse; Ctrl+F10 lets it go."
 msgstr "Клацніть у його вікні, щоб користуватися мишею; Ctrl+F10 відпускає її."
 
 #: src/run_mode.rs:264
-#: src/ui/arcade.rs:426
+#: src/ui/arcade.rs:427
 #: src/ui/consoles.rs:459
 #: src/ui/dialogs.rs:289
 #: src/ui/dialogs.rs:485
@@ -1322,7 +1322,7 @@ msgstr "Закрити ({seconds})"
 msgid "Close Pogue"
 msgstr "Закрити Pogue"
 
-#: src/ui/arcade.rs:531
+#: src/ui/arcade.rs:532
 msgid "Close the game"
 msgstr "Закрити гру"
 
@@ -1341,11 +1341,11 @@ msgstr "Закрити лобі"
 msgid "Close the settings"
 msgstr "Закрити налаштування"
 
-#: src/ui/arcade.rs:791
+#: src/ui/arcade.rs:801
 msgid "Close your games first."
 msgstr "Спершу закрийте ігри."
 
-#: src/ui/arcade.rs:848
+#: src/ui/arcade.rs:858
 msgid "Closes the visitor's game and deletes what they saved."
 msgstr "Закриває гру відвідувача й видаляє його збереження."
 
@@ -1477,7 +1477,7 @@ msgstr "Скопіювати цю гру, її збереження й нала�
 msgid "Copy {name} {version} to ~/Games/Pogue and install it"
 msgstr "Скопіювати {name} {version} у ~/Games/Pogue і встановити"
 
-#: src/wingames.rs:1173
+#: src/wingames.rs:1175
 msgid "Copying Windows' setup disks into one folder"
 msgstr "Копіюємо інсталяційні дискети Windows в одну теку"
 
@@ -1529,7 +1529,7 @@ msgstr "Створюємо префікс Wine у {folder}"
 msgid "Creating the Wine prefix {folder}"
 msgstr "Створюємо префікс Wine {folder}"
 
-#: src/wingames.rs:657
+#: src/wingames.rs:659
 msgid "Creating the Wine prefix {prefix}"
 msgstr "Створюємо префікс Wine {prefix}"
 
@@ -1537,7 +1537,7 @@ msgstr "Створюємо префікс Wine {prefix}"
 msgid "Creative's Sound Blaster 16 driver, with FM music (downloaded from the Internet Archive)"
 msgstr "Драйвер Sound Blaster 16 від Creative, з FM-музикою (завантажується з Internet Archive)"
 
-#: src/knownapps_schema.rs:195
+#: src/knownapps_schema.rs:200
 msgid "Ctrl"
 msgstr "Ctrl"
 
@@ -1553,7 +1553,7 @@ msgstr "Власний"
 msgid "Custom…"
 msgstr "Власний…"
 
-#: src/knownapps_schema.rs:182
+#: src/knownapps_schema.rs:187
 msgid "D-pad"
 msgstr "Хрестовина"
 
@@ -1562,7 +1562,7 @@ msgstr "Хрестовина"
 msgid "DOS game"
 msgstr "Гра для DOS"
 
-#: src/ui/windows.rs:1542
+#: src/ui/windows.rs:1552
 msgid "DOS games find it as drive D:, with its CD music."
 msgstr "Ігри DOS бачать його як диск D:, з музикою з CD."
 
@@ -1595,11 +1595,11 @@ msgid "Default ({program})"
 msgstr "Типово ({program})"
 
 #: src/ui/windows.rs:937
-#: src/ui/windows.rs:1505
+#: src/ui/windows.rs:1515
 msgid "Default icon"
 msgstr "Типовий значок"
 
-#: src/knownapps_schema.rs:199
+#: src/knownapps_schema.rs:204
 msgid "Delete"
 msgstr "Delete"
 
@@ -1672,11 +1672,11 @@ msgstr "Готово"
 msgid "Double-clicking one on the desktop runs it with wine-pogue's Wine, in a Wine prefix kept for these (~/.local/share/pogue/prefixes/default)."
 msgstr "Подвійне клацання на такому файлі на стільниці запускає його з Wine від wine-pogue, у префіксі Wine для таких файлів (~/.local/share/pogue/prefixes/default)."
 
-#: src/knownapps_schema.rs:198
+#: src/knownapps_schema.rs:203
 msgid "Down"
 msgstr "Вниз"
 
-#: src/ui/arcade.rs:985
+#: src/ui/arcade.rs:995
 msgid "Download a missing file here when the control app doesn't answer"
 msgstr "Завантажувати відсутній файл тут, якщо застосунок керування не відповідає"
 
@@ -1710,8 +1710,8 @@ msgstr "Завантажуємо ({size})"
 msgid "Downloading the Windows 3.x runtimes (Visual Basic, Entertainment Pack libraries)"
 msgstr "Завантажуємо середовища виконання Windows 3.x (Visual Basic, бібліотеки Entertainment Pack)"
 
-#: src/wingames.rs:1181
-#: src/wingames.rs:1250
+#: src/wingames.rs:1183
+#: src/wingames.rs:1252
 msgid "Downloading the drivers Pogue puts into it"
 msgstr "Завантажуємо драйвери, які додає Pogue"
 
@@ -1782,28 +1782,28 @@ msgstr "Попередні збереження гри {title}"
 msgid "Empty: your first name"
 msgstr "Порожньо: ваше ім'я"
 
-#: src/knownapps_schema.rs:199
+#: src/knownapps_schema.rs:204
 msgid "End"
 msgstr "End"
 
-#: src/ui/arcade.rs:848
+#: src/ui/arcade.rs:858
 msgid "End the session"
 msgstr "Завершити сеанс"
 
-#: src/ui/arcade.rs:999
+#: src/ui/arcade.rs:1009
 msgid "End the session first."
 msgstr "Спершу завершіть сеанс."
 
-#: src/knownapps_schema.rs:194
+#: src/knownapps_schema.rs:199
 msgid "Enter"
 msgstr "Enter"
 
 #: src/ui/windows.rs:941
-#: src/ui/windows.rs:1514
+#: src/ui/windows.rs:1524
 msgid "Environment variables (NAME=value, one per line):"
 msgstr "Змінні середовища (НАЗВА=значення, по одній на рядок):"
 
-#: src/knownapps_schema.rs:194
+#: src/knownapps_schema.rs:199
 msgid "Esc"
 msgstr "Esc"
 
@@ -1870,6 +1870,11 @@ msgstr "Усе готово до гри"
 #: src/ui/android.rs:159
 msgid "Everything it needs is on this computer already: there's nothing to download."
 msgstr "Усе потрібне вже є на цьому комп'ютері: завантажувати нічого не треба."
+
+#: src/apps.rs:280
+#: src/knownapps_schema.rs:131
+msgid "Everywhere"
+msgstr "Скрізь"
 
 #: src/standard.rs:114
 msgid "Exact"
@@ -2038,7 +2043,7 @@ msgstr "Для гри, що зламалася без повідомлення �
 msgid "For a regular Windows game: its .exe"
 msgstr "Для звичайної гри для Windows: її .exe"
 
-#: src/ui/arcade.rs:755
+#: src/ui/arcade.rs:765
 msgid "For an internet café or a club, where many people play at this computer. It is locked until you give a visitor time, and locks again when the time is over. A visitor sees the games and nothing else of Pogue, and what they save goes when their session ends. Your own saves are never touched."
 msgstr "Для інтернет-кафе або клубу, де за цим комп'ютером грають різні люди. Він заблокований, доки ви не дасте відвідувачеві час, і знову блокується, коли час вийде. Відвідувач бачить у Pogue лише ігри, а його збереження видаляються наприкінці сеансу. Ваших власних збережень це не зачіпає."
 
@@ -2046,11 +2051,11 @@ msgstr "Для інтернет-кафе або клубу, де за цим к�
 msgid "For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game"
 msgstr "Для аркадних ігор і дисків з аркадними іграми, які запускаються як пробна версія й пропонують розблокувати повну гру"
 
-#: src/knownapps_schema.rs:144
+#: src/knownapps_schema.rs:149
 msgid "For games from 1989 to 1991"
 msgstr "Для ігор 1989–1991 років"
 
-#: src/knownapps_schema.rs:145
+#: src/knownapps_schema.rs:150
 msgid "For games from 1992 on, and most DOS/4GW games"
 msgstr "Для ігор від 1992 року та більшості ігор DOS/4GW"
 
@@ -2066,11 +2071,11 @@ msgstr "Для цього й інші бачитимуть вас: тег гра
 msgid "For the games of the PlayStation and most other consoles, from their next start. The one that saves power makes a laptop last longer and is slower."
 msgstr "Для ігор PlayStation і більшості інших консолей, з наступного запуску кожної. З енергоощадною відеокартою ноутбук довше працює від батареї, але ігри йдуть повільніше."
 
-#: src/ui/arcade.rs:411
+#: src/ui/arcade.rs:412
 msgid "For the owner…"
 msgstr "Для власника…"
 
-#: src/ui/arcade.rs:895
+#: src/ui/arcade.rs:905
 msgid "Forget"
 msgstr "Забути"
 
@@ -2098,7 +2103,7 @@ msgstr "Патчі частоти кадрів"
 msgid "Framework packages and DLLs"
 msgstr "Пакети фреймворків і DLL"
 
-#: src/ui/arcade.rs:819
+#: src/ui/arcade.rs:829
 msgid "Free, and locked"
 msgstr "Вільний і заблокований"
 
@@ -2226,7 +2231,7 @@ msgstr "Ігри для консолей Sega, налаштовані в Pogue"
 msgid "Games for every PlayStation, set up in Pogue"
 msgstr "Ігри для всіх PlayStation, налаштовані в Pogue"
 
-#: src/ui/arcade.rs:902
+#: src/ui/arcade.rs:912
 msgid "Games for visitors"
 msgstr "Ігри для відвідувачів"
 
@@ -2306,7 +2311,7 @@ msgstr "Отримуємо файл від адміністратора…"
 msgid "Getting ready for Android games"
 msgstr "Готуємося до ігор для Android"
 
-#: src/ui/arcade.rs:823
+#: src/ui/arcade.rs:833
 msgid "Getting ready for a visitor"
 msgstr "Підготовка для відвідувача"
 
@@ -2314,11 +2319,11 @@ msgstr "Підготовка для відвідувача"
 msgid "Getting ready for {console} games"
 msgstr "Готуємося до ігор для {console}"
 
-#: src/ui/arcade.rs:290
+#: src/ui/arcade.rs:291
 msgid "Getting ready for {name}…"
 msgstr "Підготовка для гравця {name}…"
 
-#: src/ui/arcade.rs:291
+#: src/ui/arcade.rs:292
 msgid "Getting ready…"
 msgstr "Підготовка…"
 
@@ -2326,11 +2331,11 @@ msgstr "Підготовка…"
 msgid "Getting the game ready. The first time takes a few minutes."
 msgstr "Готуємо гру. Першого разу це триває кілька хвилин."
 
-#: src/ui/arcade.rs:352
+#: src/ui/arcade.rs:353
 msgid "Getting the games ready ({i} of {n})"
 msgstr "Підготовка ігор ({i} з {n})"
 
-#: src/ui/arcade.rs:333
+#: src/ui/arcade.rs:334
 msgid "Getting your saves: {n}%"
 msgstr "Отримуємо ваші збереження: {n} %"
 
@@ -2386,12 +2391,12 @@ msgstr "Відкрито лобі для {title}"
 msgid "Have more memory and processor time when in front (game mode)"
 msgstr "Отримувати більше пам'яті й часу процесора на передньому плані (ігровий режим)"
 
-#: src/ui/arcade.rs:1007
+#: src/ui/arcade.rs:1017
 msgid "Heading"
 msgstr "Заголовок"
 
 #: src/apps.rs:247
-#: src/knownapps_schema.rs:126
+#: src/knownapps_schema.rs:128
 msgid "Hidden until the mouse moves"
 msgstr "Приховано, доки не рухається миша"
 
@@ -2432,7 +2437,7 @@ msgstr "Що вища, то чіткіше зображення й більше 
 msgid "Hold back keyboard and mouse input from other apps"
 msgstr "Перехоплювати введення з клавіатури й миші від інших застосунків"
 
-#: src/knownapps_schema.rs:199
+#: src/knownapps_schema.rs:204
 msgid "Home"
 msgstr "Home"
 
@@ -2560,7 +2565,7 @@ msgstr "Імпортувати відсутні фреймворки з теки
 msgid "Importing framework packages from {folder}"
 msgstr "Імпортуємо пакети фреймворків з {folder}"
 
-#: src/ui/arcade.rs:969
+#: src/ui/arcade.rs:979
 msgid "In Pogue Manager you can keep a visitor as a customer. Their saves are stored there, and are at every computer they come back to."
 msgstr "У Pogue Manager відвідувача можна записати як клієнта. Його збереження зберігаються там і будуть на будь-якому комп'ютері, за який він повернеться."
 
@@ -2584,7 +2589,7 @@ msgstr "У вікні"
 msgid "In arcade mode games come and go through the owner's desk only."
 msgstr "У режимі клубу ігри передаються лише через комп'ютер адміністратора."
 
-#: src/ui/arcade.rs:983
+#: src/ui/arcade.rs:993
 msgid "In arcade mode this computer never looks for updates by itself. The control app downloads them once for every computer and installs them when nobody plays. You can still look for them here yourself, under Updates in Settings."
 msgstr "У режимі клубу цей комп'ютер ніколи не шукає оновлень сам. Застосунок керування завантажує їх один раз для всіх комп'ютерів і встановлює, коли ніхто не грає. Ви й далі можете перевірити їх тут самостійно: у налаштуваннях, у розділі «Оновлення»."
 
@@ -2628,7 +2633,7 @@ msgstr "Включно з попередніми випусками"
 msgid "Include the frameworks it uses ({size})"
 msgstr "Включити фреймворки, які вона використовує ({size})"
 
-#: src/knownapps_schema.rs:199
+#: src/knownapps_schema.rs:204
 msgid "Insert"
 msgstr "Insert"
 
@@ -2704,7 +2709,7 @@ msgstr "Встановити {version}"
 msgid "Installed data"
 msgstr "Встановлені дані"
 
-#: src/wingames.rs:928
+#: src/wingames.rs:930
 msgid "Installer running: finish it in its own window ({file})"
 msgstr "Працює інсталятор: завершіть встановлення в його вікні ({file})"
 
@@ -2778,7 +2783,7 @@ msgstr "Місце встановлення: {folder}."
 msgid "It is installed on the console, and only games on a disc or in a file can be sent"
 msgstr "Її встановлено на консоль, а надсилати можна лише ігри на диску або у файлі"
 
-#: src/ui/arcade.rs:316
+#: src/ui/arcade.rs:317
 msgid "It is kept until {time}."
 msgstr "Вона збережеться до {time}."
 
@@ -2794,7 +2799,7 @@ msgstr "Можливо, її вилучили. Відкрийте Pogue, щоб 
 msgid "It may have been uninstalled. Open Pogue to see what is."
 msgstr "Можливо, її видалили. Відкрийте Pogue, щоб побачити, що встановлено."
 
-#: src/ui/arcade.rs:1037
+#: src/ui/arcade.rs:1047
 msgid "It needs KWin or Mutter, and neither is on this computer. KDE Plasma brings KWin; on GNOME, install the package called mutter."
 msgstr "Для цього потрібен KWin або Mutter, а на цьому комп'ютері немає жодного з них. KWin входить до складу KDE Plasma; у GNOME встановіть пакет mutter."
 
@@ -2814,7 +2819,7 @@ msgstr "Вона запускається в MS-DOS {version} ({file}). Те, щ
 msgid "It starts only for those who are ready."
 msgstr "Гра запуститься лише в тих, хто готовий."
 
-#: src/ui/arcade.rs:278
+#: src/ui/arcade.rs:279
 msgid "It takes a moment. Your time begins when everything is ready."
 msgstr "Це займе трохи часу. Відлік почнеться, коли все буде готово."
 
@@ -2822,11 +2827,11 @@ msgstr "Це займе трохи часу. Відлік почнеться, к
 msgid "It uses no framework packages (VCLibs, .NET Native, WinUI) that wine-pogue has."
 msgstr "Вона не використовує жодних пакетів фреймворків (VCLibs, .NET Native, WinUI), що є у wine-pogue."
 
-#: src/ui/arcade.rs:1040
+#: src/ui/arcade.rs:1050
 msgid "It uses {program}."
 msgstr "Використовується {program}."
 
-#: src/ui/arcade.rs:703
+#: src/ui/arcade.rs:704
 msgid "It was locked from the desk."
 msgstr "Його заблокував адміністратор."
 
@@ -3015,63 +3020,63 @@ msgstr "Клавіатура"
 msgid "Keyboard and mouse"
 msgstr "Клавіатура й миша"
 
-#: src/knownapps_schema.rs:211
+#: src/knownapps_schema.rs:216
 msgid "Keypad *"
 msgstr "Num *"
 
-#: src/knownapps_schema.rs:211
+#: src/knownapps_schema.rs:216
 msgid "Keypad +"
 msgstr "Num +"
 
-#: src/knownapps_schema.rs:211
+#: src/knownapps_schema.rs:216
 msgid "Keypad -"
 msgstr "Num -"
 
-#: src/knownapps_schema.rs:212
+#: src/knownapps_schema.rs:217
 msgid "Keypad ."
 msgstr "Num ."
 
-#: src/knownapps_schema.rs:211
+#: src/knownapps_schema.rs:216
 msgid "Keypad /"
 msgstr "Num /"
 
-#: src/knownapps_schema.rs:209
+#: src/knownapps_schema.rs:214
 msgid "Keypad 0"
 msgstr "Num 0"
 
-#: src/knownapps_schema.rs:209
+#: src/knownapps_schema.rs:214
 msgid "Keypad 1"
 msgstr "Num 1"
 
-#: src/knownapps_schema.rs:209
+#: src/knownapps_schema.rs:214
 msgid "Keypad 2"
 msgstr "Num 2"
 
-#: src/knownapps_schema.rs:209
+#: src/knownapps_schema.rs:214
 msgid "Keypad 3"
 msgstr "Num 3"
 
-#: src/knownapps_schema.rs:209
+#: src/knownapps_schema.rs:214
 msgid "Keypad 4"
 msgstr "Num 4"
 
-#: src/knownapps_schema.rs:210
+#: src/knownapps_schema.rs:215
 msgid "Keypad 5"
 msgstr "Num 5"
 
-#: src/knownapps_schema.rs:210
+#: src/knownapps_schema.rs:215
 msgid "Keypad 6"
 msgstr "Num 6"
 
-#: src/knownapps_schema.rs:210
+#: src/knownapps_schema.rs:215
 msgid "Keypad 7"
 msgstr "Num 7"
 
-#: src/knownapps_schema.rs:210
+#: src/knownapps_schema.rs:215
 msgid "Keypad 8"
 msgstr "Num 8"
 
-#: src/knownapps_schema.rs:210
+#: src/knownapps_schema.rs:215
 msgid "Keypad 9"
 msgstr "Num 9"
 
@@ -3119,7 +3124,7 @@ msgstr "Ярлики"
 msgid "Leave fullscreen (F11)"
 msgstr "Вийти з повноекранного режиму (F11)"
 
-#: src/ui/arcade.rs:1006
+#: src/ui/arcade.rs:1016
 msgid "Leave one empty for Pogue's own text. You can also change them in Pogue Manager."
 msgstr "Якщо залишити поле порожнім, буде текст Pogue. Тексти можна змінити й у Pogue Manager."
 
@@ -3131,32 +3136,32 @@ msgstr "Пропускати кадри"
 msgid "Leave the lobby"
 msgstr "Вийти з лобі"
 
-#: src/knownapps_schema.rs:198
+#: src/knownapps_schema.rs:203
 msgid "Left"
 msgstr "Ліворуч"
 
-#: src/knownapps_schema.rs:196
+#: src/knownapps_schema.rs:201
 msgid "Left Alt"
 msgstr "Лівий Alt"
 
-#: src/knownapps_schema.rs:196
+#: src/knownapps_schema.rs:201
 msgid "Left Ctrl"
 msgstr "Лівий Ctrl"
 
-#: src/knownapps_schema.rs:197
+#: src/knownapps_schema.rs:202
 msgid "Left Shift"
 msgstr "Лівий Shift"
 
-#: src/knownapps_schema.rs:213
+#: src/knownapps_schema.rs:218
 msgid "Left mouse button"
 msgstr "Ліва кнопка миші"
 
-#: src/knownapps_schema.rs:183
+#: src/knownapps_schema.rs:188
 #: src/standard.rs:220
 msgid "Left stick"
 msgstr "Лівий стік"
 
-#: src/knownapps_schema.rs:180
+#: src/knownapps_schema.rs:185
 msgid "Left stick click (L3)"
 msgstr "Натискання лівого стіка (L3)"
 
@@ -3229,26 +3234,26 @@ msgstr "Спершу завантажувати DLL з власних тек"
 msgid "Location"
 msgstr "Розташування"
 
-#: src/ui/arcade.rs:842
+#: src/ui/arcade.rs:852
 msgid "Lock"
 msgstr "Заблокувати"
 
-#: src/ui/arcade.rs:828
+#: src/ui/arcade.rs:838
 msgid "Locked, with {n} minute left"
 msgid_plural "Locked, with {n} minutes left"
 msgstr[0] "Заблокований, залишилася {n} хвилина"
 msgstr[1] "Заблокований, залишилося {n} хвилини"
 msgstr[2] "Заблокований, залишилося {n} хвилин"
 
-#: src/ui/arcade.rs:821
+#: src/ui/arcade.rs:831
 msgid "Locked. The visitor's session has no time limit."
 msgstr "Заблокований. Сеанс відвідувача не має обмеження часу."
 
-#: src/ui/arcade.rs:826
+#: src/ui/arcade.rs:836
 msgid "Locked: the visitor's time is over"
 msgstr "Заблокований: час відвідувача вийшов"
 
-#: src/ui/arcade.rs:825
+#: src/ui/arcade.rs:835
 msgid "Locked: the visitor's time is over. The session closes by itself in {time}."
 msgstr "Заблокований: час відвідувача вийшов. Сеанс завершиться сам через {time}."
 
@@ -3305,7 +3310,7 @@ msgid "Looking for other players…"
 msgstr "Пошук інших гравців…"
 
 #: src/iso.rs:690
-#: src/wingames.rs:966
+#: src/wingames.rs:968
 msgid "Looking for what it installed"
 msgstr "Шукаємо, що встановлено"
 
@@ -3432,7 +3437,7 @@ msgstr "Пам'ять:"
 msgid "Microphone"
 msgstr "Мікрофон"
 
-#: src/knownapps_schema.rs:213
+#: src/knownapps_schema.rs:218
 msgid "Middle mouse button"
 msgstr "Середня кнопка миші"
 
@@ -3448,7 +3453,7 @@ msgstr "Згорнути"
 msgid "Minimise while a game runs"
 msgstr "Згортати, поки працює гра"
 
-#: src/ui/arcade.rs:952
+#: src/ui/arcade.rs:962
 msgid "Minutes until the session closes by itself"
 msgstr "Через скільки хвилин сеанс завершиться сам"
 
@@ -3481,7 +3486,7 @@ msgstr "Монтуємо ISO через fuseiso"
 msgid "Mounting the ISO with udisks"
 msgstr "Монтуємо ISO через udisks"
 
-#: src/knownapps_schema.rs:217
+#: src/knownapps_schema.rs:222
 msgid "Mouse"
 msgstr "Миша"
 
@@ -3549,11 +3554,11 @@ msgstr "Мережева гра"
 msgid "Network play (IPX):"
 msgstr "Мережева гра (IPX):"
 
-#: src/ui/arcade.rs:775
+#: src/ui/arcade.rs:785
 msgid "New code"
 msgstr "Новий код"
 
-#: src/ui/arcade.rs:343
+#: src/ui/arcade.rs:344
 msgid "New games are coming: {n} of {all} are here"
 msgstr "Надходять нові ігри: {n} з {all} вже тут"
 
@@ -3590,7 +3595,7 @@ msgstr "консолей Nintendo або Sega"
 msgid "Nintendo or Sega game"
 msgstr "Гра для консолі Nintendo або Sega"
 
-#: src/knownapps_schema.rs:152
+#: src/knownapps_schema.rs:157
 msgid "No CRT effects: every pixel square and sharp"
 msgstr "Без ефектів CRT: кожен піксель квадратний і чіткий"
 
@@ -3619,7 +3624,7 @@ msgstr "Жодного контролера не під'єднано."
 msgid "No copy was made the last time: {why}"
 msgstr "Минулого разу копію не створено: {why}"
 
-#: src/ui/arcade.rs:552
+#: src/ui/arcade.rs:553
 msgid "No game has this in its name."
 msgstr "Ігор із такою назвою немає."
 
@@ -3655,7 +3660,7 @@ msgstr "Без заставки"
 msgid "No skin chosen: the game's own."
 msgstr "Скін не вибрано: використовується ігровий."
 
-#: src/ui/arcade.rs:839
+#: src/ui/arcade.rs:849
 msgid "No time runs out, until you lock the computer, end the session or give a time."
 msgstr "Час не вийде, доки ви не заблокуєте комп'ютер, не завершите сеанс або не задасте час."
 
@@ -3674,7 +3679,7 @@ msgstr "Ніхто (вирішує система)"
 #: src/guestos.rs:186
 #: src/ps3.rs:32
 #: src/ui/windows.rs:923
-#: src/ui/windows.rs:1526
+#: src/ui/windows.rs:1536
 msgid "None"
 msgstr "Немає"
 
@@ -3717,7 +3722,7 @@ msgid "Not installed yet: start it to install Windows from {media}."
 msgstr "Ще не встановлено: запустіть, щоб установити Windows з {media}."
 
 #: src/background.rs:148
-#: src/ui/arcade.rs:639
+#: src/ui/arcade.rs:640
 #: src/ui/consoles.rs:417
 #: src/ui/consoles.rs:478
 #: src/ui/dialogs.rs:427
@@ -3752,8 +3757,8 @@ msgstr "Не прийнято від {name}, бо це не те, що публ�
 msgid "Not there at the moment. Its games stay in the library."
 msgstr "Зараз недоступна. Ігри з неї лишаються в бібліотеці."
 
-#: src/knownapps_schema.rs:193
-#: src/knownapps_schema.rs:217
+#: src/knownapps_schema.rs:198
+#: src/knownapps_schema.rs:222
 #: src/standard.rs:205
 #: src/standard.rs:206
 #: src/ui/folders.rs:215
@@ -3776,15 +3781,17 @@ msgstr "Нічого не лишилося"
 msgid "Nothing to remove"
 msgstr "Нічого вилучати"
 
-#: src/knownapps_schema.rs:207
+#: src/knownapps_schema.rs:212
 msgid "Num Lock"
 msgstr "Num Lock"
 
-#: src/ui/arcade.rs:537
-#: src/ui/arcade.rs:644
+#: src/ui/arcade.rs:538
+#: src/ui/arcade.rs:645
 msgid "OK"
 msgstr "OK"
 
+#: src/apps.rs:283
+#: src/knownapps_schema.rs:131
 #: src/psx.rs:16
 #: src/standard.rs:80
 #: src/standard.rs:112
@@ -3854,7 +3861,7 @@ msgstr "Старіші копії з часом видаляються. Позн
 msgid "On"
 msgstr "Увімкнено"
 
-#: src/ui/arcade.rs:1034
+#: src/ui/arcade.rs:1044
 msgid "On a normal desktop a visitor can still get to other programs with the keyboard. With this, the login screen has a session called Pogue Arcade, where there is only Pogue. Give visitors a user account of their own, which doesn't need your password, and choose the session there."
 msgstr "На звичайній стільниці відвідувач усе ж може дістатися з клавіатури до інших програм. Тут можна додати на екран входу сеанс Pogue Arcade, у якому є лише Pogue. Створіть для відвідувачів обліковий запис, для якого не потрібен ваш пароль, і виберіть для нього цей сеанс."
 
@@ -3943,6 +3950,16 @@ msgstr "Лише для тих, хто має цю гру: надіслати ї
 msgid "Only games set up in Pogue itself can be sent"
 msgstr "Надсилати можна лише ігри, налаштовані в самому Pogue"
 
+#: src/apps.rs:281
+#: src/knownapps_schema.rs:131
+msgid "Only in windows"
+msgstr "Лише у вікнах"
+
+#: src/apps.rs:282
+#: src/knownapps_schema.rs:131
+msgid "Only over full screen games"
+msgstr "Лише поверх повноекранних ігор"
+
 #: src/ui/sidebar.rs:483
 msgid "Only the first version of a game has a launcher: add the others to Steam, or start them here"
 msgstr "Ярлик має лише перша версія гри: додайте інші в Steam або запускайте їх звідси"
@@ -3962,7 +3979,7 @@ msgstr "Відкривати файли .exe і .msi за допомогою win
 
 #: src/run_mode.rs:256
 #: src/tray.rs:126
-#: src/ui/arcade.rs:448
+#: src/ui/arcade.rs:449
 msgid "Open Pogue"
 msgstr "Відкрити Pogue"
 
@@ -4032,7 +4049,7 @@ msgstr "Відкривати файли {types}"
 msgid "Opened {when}"
 msgstr "Відкрито {when}"
 
-#: src/ui/arcade.rs:391
+#: src/ui/arcade.rs:392
 msgid "Opens this computer in Pogue Manager"
 msgstr "Відкриває цей комп’ютер у Pogue Manager"
 
@@ -4159,11 +4176,11 @@ msgstr "Пакуємо {title} в .appx"
 msgid "Packs the game's package folder into one package file again, to keep or install on another computer. Pogue and wine-pogue install it as it is. It isn't signed: Windows only installs it once you sign it yourself."
 msgstr "Знову пакує теку пакета гри в один файл пакета, щоб зберегти чи встановити на іншому комп'ютері. Pogue і wine-pogue встановлюють його як є. Він не підписаний: Windows встановить його, лише коли ви підпишете його самі."
 
-#: src/knownapps_schema.rs:199
+#: src/knownapps_schema.rs:204
 msgid "Page Down"
 msgstr "Page Down"
 
-#: src/knownapps_schema.rs:199
+#: src/knownapps_schema.rs:204
 msgid "Page Up"
 msgstr "Page Up"
 
@@ -4171,7 +4188,7 @@ msgstr "Page Up"
 msgid "Pair"
 msgstr "Зв'язати"
 
-#: src/ui/arcade.rs:873
+#: src/ui/arcade.rs:883
 msgid "Pair with the control app…"
 msgstr "Зв'язати із застосунком керування…"
 
@@ -4179,7 +4196,7 @@ msgstr "Зв'язати із застосунком керування…"
 msgid "Pair with {name}"
 msgstr "Зв'язати з {name}"
 
-#: src/ui/arcade.rs:894
+#: src/ui/arcade.rs:904
 msgid "Paired with {name}"
 msgstr "Зв'язаний із {name}"
 
@@ -4195,11 +4212,11 @@ msgstr "Батьківський контроль"
 msgid "Party chat and joining friends' parties"
 msgstr "Чат групи й приєднання до груп друзів"
 
-#: src/knownapps_schema.rs:208
+#: src/knownapps_schema.rs:213
 msgid "Pause"
 msgstr "Pause"
 
-#: src/knownapps_schema.rs:146
+#: src/knownapps_schema.rs:151
 msgid "Pentium (as fast as it goes)"
 msgstr "Pentium (максимальна швидкість)"
 
@@ -4267,15 +4284,15 @@ msgstr "Найбільша кількість кадрів за секунду. 
 msgid "Pictures made for old monitors are as tall as they were there."
 msgstr "Зображення, створені для старих моніторів, мають ту саму висоту, що й на них."
 
-#: src/knownapps_schema.rs:163
+#: src/knownapps_schema.rs:168
 msgid "Pixel art smoothed into curves"
 msgstr "Піксельна графіка, згладжена в криві"
 
-#: src/knownapps_schema.rs:160
+#: src/knownapps_schema.rs:165
 msgid "Pixel perfect"
 msgstr "Ідеальні пікселі"
 
-#: src/knownapps_schema.rs:161
+#: src/knownapps_schema.rs:166
 msgid "Pixel perfect with scanlines"
 msgstr "Ідеальні пікселі з лініями розгортки"
 
@@ -4306,7 +4323,7 @@ msgstr "Грати разом на одній консолі"
 msgid "Play time"
 msgstr "Час у грі"
 
-#: src/ui/arcade.rs:563
+#: src/ui/arcade.rs:564
 #: src/ui/game_menu.rs:286
 #: src/ui/nearby.rs:106
 msgid "Play with others nearby…"
@@ -4356,7 +4373,7 @@ msgstr "Ігри для PlayStation ще не налаштовано: перет
 msgid "Player 1 has your saves. The others have saves of their own, kept for the next time."
 msgstr "Гравець 1 має ваші збереження. Решта мають власні, і вони лишаться до наступного разу."
 
-#: src/ui/arcade.rs:939
+#: src/ui/arcade.rs:949
 msgid "Player names"
 msgstr "Імена гравців"
 
@@ -4397,7 +4414,7 @@ msgstr "Гравці у вашій мережі"
 msgid "Playing"
 msgstr "Гра"
 
-#: src/ui/arcade.rs:972
+#: src/ui/arcade.rs:982
 #: src/ui/nearby.rs:297
 #: src/ui/nearby.rs:345
 #: src/ui/nearby.rs:413
@@ -4409,15 +4426,15 @@ msgstr "Гравці поруч"
 msgid "Plays {title}"
 msgstr "Грає в {title}"
 
-#: src/ui/arcade.rs:276
+#: src/ui/arcade.rs:277
 msgid "Pogue Manager adds it by itself once it is open there, and sends the games."
 msgstr "Pogue Manager сам додасть його, щойно буде там відкритий, і надішле ігри."
 
-#: src/ui/arcade.rs:339
+#: src/ui/arcade.rs:340
 msgid "Pogue Manager shows the same letters and digits if it is the right one."
 msgstr "Якщо все правильно, Pogue Manager показує ті самі літери й цифри."
 
-#: src/ui/arcade.rs:858
+#: src/ui/arcade.rs:868
 msgid "Pogue Manager, on your own computer, shows every computer in arcade mode in your network and gives time to them. Pair it once with each."
 msgstr "Pogue Manager на вашому власному комп'ютері показує всі комп'ютери вашої мережі в режимі клубу й надає їм час. Із кожним його треба зв'язати один раз."
 
@@ -4546,6 +4563,10 @@ msgstr "Префікси Pogue готові, усі середовища вик�
 msgid "Pogue's prefixes are ready; some downloads failed ({what}), tried again on the next start"
 msgstr "Префікси Pogue готові; деякі завантаження не вдалися ({what}), спробуємо знову під час наступного запуску"
 
+#: src/ui/windows.rs:1449
+msgid "Pogue's title bar on the game's windows. Over a full screen game it comes when you rest the pointer at the top edge and then move it onto the small tab that appears there."
+msgstr "Рядок заголовка Pogue на вікнах гри. Поверх повноекранної гри він з'являється, якщо затримати вказівник біля верхнього краю, а потім навести його на невеликий язичок, що там покажеться."
+
 #: src/standard.rs:195
 #: src/standard.rs:222
 msgid "Pointer speed"
@@ -4595,7 +4616,7 @@ msgid "Program"
 msgstr "Програма"
 
 #: src/ui/sidebar.rs:582
-#: src/ui/windows.rs:1477
+#: src/ui/windows.rs:1487
 msgid "Program to start:"
 msgstr "Програма для запуску:"
 
@@ -4619,7 +4640,7 @@ msgstr "Кілька розділяйте комами. Це діє для іг�
 msgid "Put inside the package, in its redist folder, where wine-pogue takes them from on install: it then sets the game up with no downloads. Windows ignores the folder."
 msgstr "Кладуться в пакет, у його теку redist, звідки wine-pogue бере їх під час встановлення: тоді гра налаштовується без завантажень. Windows цю теку ігнорує."
 
-#: src/wingames.rs:596
+#: src/wingames.rs:598
 msgid "Putting DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) in the prefix"
 msgstr "Додаємо в префікс DXVK і vkd3d-proton (Direct3D 10–12 через Vulkan)"
 
@@ -4823,7 +4844,7 @@ msgstr "Вилучити Pogue з цього комп'ютера…"
 msgid "Remove from Steam"
 msgstr "Вилучити зі Steam"
 
-#: src/ui/arcade.rs:1042
+#: src/ui/arcade.rs:1052
 msgid "Remove it from the login screen…"
 msgstr "Прибрати з екрана входу…"
 
@@ -4885,7 +4906,7 @@ msgstr "Вилучити…"
 msgid "Removing its prefix"
 msgstr "Вилучаємо її префікс"
 
-#: src/ui/arcade.rs:1043
+#: src/ui/arcade.rs:1053
 msgid "Removing the login session"
 msgstr "Прибираємо сеанс з екрана входу"
 
@@ -4981,33 +5002,33 @@ msgstr "Відновити вікно"
 msgid "Resume"
 msgstr "Продовжити"
 
-#: src/knownapps_schema.rs:198
+#: src/knownapps_schema.rs:203
 msgid "Right"
 msgstr "Праворуч"
 
-#: src/knownapps_schema.rs:196
+#: src/knownapps_schema.rs:201
 msgid "Right Alt"
 msgstr "Правий Alt"
 
-#: src/knownapps_schema.rs:196
+#: src/knownapps_schema.rs:201
 msgid "Right Ctrl"
 msgstr "Правий Ctrl"
 
-#: src/knownapps_schema.rs:197
+#: src/knownapps_schema.rs:202
 msgid "Right Shift"
 msgstr "Правий Shift"
 
-#: src/knownapps_schema.rs:213
+#: src/knownapps_schema.rs:218
 msgid "Right mouse button"
 msgstr "Права кнопка миші"
 
-#: src/knownapps_schema.rs:184
+#: src/knownapps_schema.rs:189
 #: src/standard.rs:79
 #: src/standard.rs:221
 msgid "Right stick"
 msgstr "Правий стік"
 
-#: src/knownapps_schema.rs:181
+#: src/knownapps_schema.rs:186
 msgid "Right stick click (R3)"
 msgstr "Натискання правого стіка (R3)"
 
@@ -5165,7 +5186,7 @@ msgstr "ScanDisk не запускається на старті після пр
 msgid "Scanlines"
 msgstr "Лінії розгортки"
 
-#: src/knownapps_schema.rs:151
+#: src/knownapps_schema.rs:156
 msgid "Scanlines, shadow mask and glow, on a flat screen: wine-pogue's default"
 msgstr "Лінії розгортки, тіньова маска й світіння на пласкому екрані: типово для wine-pogue"
 
@@ -5177,11 +5198,11 @@ msgstr "Екрани"
 msgid "Screenshot"
 msgstr "Знімок екрана"
 
-#: src/knownapps_schema.rs:208
+#: src/knownapps_schema.rs:213
 msgid "Scroll Lock"
 msgstr "Scroll Lock"
 
-#: src/ui/arcade.rs:497
+#: src/ui/arcade.rs:498
 #: src/ui/location.rs:147
 msgid "Search"
 msgstr "Шукати"
@@ -5463,27 +5484,27 @@ msgstr "Обмін кліпами й знімками екрана, соцмер
 msgid "Sharp"
 msgstr "Чітко"
 
-#: src/knownapps_schema.rs:157
+#: src/knownapps_schema.rs:162
 msgid "Sharp CRT scanlines"
 msgstr "Чіткі лінії розгортки CRT"
 
-#: src/knownapps_schema.rs:152
+#: src/knownapps_schema.rs:157
 msgid "Sharp pixels"
 msgstr "Чіткі пікселі"
 
-#: src/knownapps_schema.rs:160
+#: src/knownapps_schema.rs:165
 msgid "Sharp pixels in whole-number sizes only, with borders"
 msgstr "Чіткі пікселі лише в цілих масштабах, з рамками"
 
-#: src/knownapps_schema.rs:162
+#: src/knownapps_schema.rs:167
 msgid "Sharp pixels, their edges smoothed when the size isn't a whole number"
 msgstr "Чіткі пікселі, краї яких згладжуються, коли масштаб не цілий"
 
-#: src/knownapps_schema.rs:161
+#: src/knownapps_schema.rs:166
 msgid "Sharp whole-number pixels with dark lines between rows"
 msgstr "Чіткі пікселі в цілих масштабах з темними лініями між рядками"
 
-#: src/knownapps_schema.rs:162
+#: src/knownapps_schema.rs:167
 msgid "Sharp, smoothed edges"
 msgstr "Чіткі, зі згладженими краями"
 
@@ -5491,7 +5512,7 @@ msgstr "Чіткі, зі згладженими краями"
 msgid "Sharper textures"
 msgstr "Чіткіші текстури"
 
-#: src/knownapps_schema.rs:195
+#: src/knownapps_schema.rs:200
 msgid "Shift"
 msgstr "Shift"
 
@@ -5504,7 +5525,7 @@ msgid "Shoulder buttons or Ctrl+Tab: another section"
 msgstr "Бампери або Ctrl+Tab: інший розділ"
 
 #: src/background.rs:148
-#: src/ui/arcade.rs:636
+#: src/ui/arcade.rs:637
 #: src/ui/folders.rs:199
 #: src/ui/nearby.rs:194
 #: src/ui/nearby.rs:203
@@ -5595,11 +5616,11 @@ msgid "Show: {name}"
 msgstr "Показ: {name}"
 
 #: src/apps.rs:246
-#: src/knownapps_schema.rs:126
+#: src/knownapps_schema.rs:128
 msgid "Shown"
 msgstr "Показано"
 
-#: src/ui/windows.rs:1462
+#: src/ui/windows.rs:1472
 msgid "Shows the game on a 256-colour palette display, as Windows 95 era games that draw through their own palette need: without it their colours can be wrong and their pointer leaves marks. The game is shown full screen, scaled up as a whole as Windows 3.x games are."
 msgstr "Показує гру на дисплеї з 256-кольоровою палітрою, як потрібно іграм епохи Windows 95, що малюють через власну палітру: без цього їхні кольори можуть бути неправильними, а вказівник лишає сліди. Гра показується на весь екран, збільшена цілком, як ігри для Windows 3.x."
 
@@ -5690,11 +5711,11 @@ msgstr "Плавні переходи кольорів замість крапч
 msgid "Smooth textures"
 msgstr "Згладжування текстур"
 
-#: src/knownapps_schema.rs:164
+#: src/knownapps_schema.rs:169
 msgid "Smoothed (AdvMAME2x)"
 msgstr "Згладжені (AdvMAME2x)"
 
-#: src/knownapps_schema.rs:163
+#: src/knownapps_schema.rs:168
 msgid "Smoothed (xBR)"
 msgstr "Згладжені (xBR)"
 
@@ -5759,7 +5780,7 @@ msgstr "Sound Blaster Pro 2"
 msgid "Sound card:"
 msgstr "Звукова карта:"
 
-#: src/knownapps_schema.rs:194
+#: src/knownapps_schema.rs:199
 #: src/ui/visitor.rs:139
 msgid "Space"
 msgstr "Пробіл"
@@ -5780,7 +5801,7 @@ msgstr "Стандартний VGA"
 msgid "Start"
 msgstr "Почати"
 
-#: src/knownapps_schema.rs:174
+#: src/knownapps_schema.rs:179
 msgid "Start (options)"
 msgstr "Start (Options)"
 
@@ -5829,7 +5850,7 @@ msgstr "Запускати у вікні, а не на весь екран. У �
 msgid "Start it"
 msgstr "Запустити"
 
-#: src/ui/arcade.rs:930
+#: src/ui/arcade.rs:940
 msgid "Start it once yourself first: Pogue asks whether you trust it."
 msgstr "Спершу запустіть її один раз самі: Pogue запитає, чи довіряєте ви їй."
 
@@ -5937,7 +5958,7 @@ msgstr "Перемикаємо {title} на {slot}"
 msgid "Sync to the display"
 msgstr "Синхронізація з дисплеєм"
 
-#: src/knownapps_schema.rs:194
+#: src/knownapps_schema.rs:199
 msgid "Tab"
 msgstr "Tab"
 
@@ -5961,11 +5982,11 @@ msgstr "Усуває тремтіння 3D-графіки, властиве ко
 msgid "Takes it out of the library, with its menu launcher and Steam shortcut."
 msgstr "Вилучає її з бібліотеки разом з ярликом у меню й ярликом у Steam."
 
-#: src/wingames.rs:1147
+#: src/wingames.rs:1149
 msgid "Taking its icon from its Windows"
 msgstr "Беремо значок з її Windows"
 
-#: src/wingames.rs:1104
+#: src/wingames.rs:1106
 msgid "Taking its icon from its program"
 msgstr "Беремо значок з її програми"
 
@@ -5977,11 +5998,11 @@ msgstr "Зв'язуватися з пристроями поблизу (NFC, Wi-
 msgid "Talk to other apps over this PC's own network (loopback)"
 msgstr "Зв'язуватися з іншими застосунками через власну мережу цього ПК (loopback)"
 
-#: src/knownapps_schema.rs:159
+#: src/knownapps_schema.rs:164
 msgid "Television"
 msgstr "Телевізор"
 
-#: src/ui/arcade.rs:965
+#: src/ui/arcade.rs:975
 msgid "Tell visitors that the desk can keep their saves"
 msgstr "Повідомляти відвідувачам, що адміністратор може зберегти їхні збереження"
 
@@ -6005,7 +6026,7 @@ msgstr "Текст"
 msgid "Text and voice chat, in games and outside them"
 msgstr "Текстовий і голосовий чат — в іграх і поза ними"
 
-#: src/ui/arcade.rs:1005
+#: src/ui/arcade.rs:1015
 msgid "Texts on the locked screen"
 msgstr "Тексти на екрані блокування"
 
@@ -6031,11 +6052,11 @@ msgstr[0] "Неправильний код: залишилася {n} спроб�
 msgstr[1] "Неправильний код: залишилося {n} спроби."
 msgstr[2] "Неправильний код: залишилося {n} спроб."
 
-#: src/ui/arcade.rs:748
+#: src/ui/arcade.rs:758
 msgid "That didn't work. Try it again."
 msgstr "Не вийшло. Спробуйте знову."
 
-#: src/ui/arcade.rs:465
+#: src/ui/arcade.rs:466
 msgid "That isn't the code."
 msgstr "Неправильний код."
 
@@ -6074,7 +6095,7 @@ msgstr "BIOS для PlayStation 2 на місці ({names})"
 msgid "The PlayStation 2's BIOS"
 msgstr "BIOS PlayStation 2"
 
-#: src/ui/windows.rs:1452
+#: src/ui/windows.rs:1462
 msgid "The Windows the game is told it runs on. Automatic is Windows 10; a game from the Windows 95 era that says it needs Windows 95 starts with Windows 95, which also gives it the 256-colour screen modes it asks for, its picture scaled to the screen."
 msgstr "Windows, про яку повідомляють грі. Автоматично — Windows 10; гра епохи Windows 95, що каже, ніби їй потрібна Windows 95, запускається з Windows 95, що також дає їй потрібні 256-кольорові режими екрана, а її зображення масштабується до екрана."
 
@@ -6090,7 +6111,7 @@ msgstr "Тека даних застосунку (LocalState та інше). Б�
 msgid "The choice the install dialog starts with"
 msgstr "Вибір, з яким відкривається діалог встановлення"
 
-#: src/ui/arcade.rs:992
+#: src/ui/arcade.rs:1002
 msgid "The code is changed."
 msgstr "Код змінено."
 
@@ -6113,7 +6134,7 @@ msgstr "У цієї консолі лише один стік. Правий мо
 msgid "The console says that the television is wide, and games that know it fill the picture."
 msgstr "Консоль повідомляє, що телевізор широкоформатний, і ігри, які це підтримують, заповнюють екран."
 
-#: src/ui/arcade.rs:857
+#: src/ui/arcade.rs:867
 msgid "The control app"
 msgstr "Застосунок керування"
 
@@ -6141,7 +6162,7 @@ msgstr "Швидка"
 msgid "The faster ones help some games on a slow processor, and break others."
 msgstr "Швидші варіанти допомагають деяким іграм на повільному процесорі, а інші ігри ламають."
 
-#: src/knownapps_schema.rs:142
+#: src/knownapps_schema.rs:147
 msgid "The first IBM PC and XT: for games from before 1986"
 msgstr "Перші IBM PC і XT: для ігор до 1986 року"
 
@@ -6157,7 +6178,7 @@ msgstr "Першого разу введіть Administrator як ім'я кор
 msgid "The first time, type Administrator as the user name; Windows then says it found your display: choose OK, then Cancel."
 msgstr "Першого разу введіть Administrator як ім'я користувача; потім Windows повідомить, що знайшла ваш дисплей: виберіть OK, потім Cancel."
 
-#: src/knownapps_schema.rs:154
+#: src/knownapps_schema.rs:159
 msgid "The flat look's original, with a curved screen"
 msgstr "Оригінал плаского вигляду, з опуклим екраном"
 
@@ -6222,7 +6243,7 @@ msgstr "Гра запуститься сама, коли {name} запустит
 msgid "The game starts without any network: no ads, no online play and nothing sent. For a running game, it counts from its next start."
 msgstr "Гра запускається зовсім без мережі: ні реклами, ні гри онлайн, ні надсилання даних. Якщо гра вже запущена, це подіє з наступного запуску."
 
-#: src/ui/windows.rs:1532
+#: src/ui/windows.rs:1542
 msgid "The game's CD as a .cue (with its .bin or .wav tracks) or .iso image; choose one per disc for a game on several (Ctrl+F4 changes disc in DOS games)"
 msgstr "CD гри як образ .cue (з доріжками .bin чи .wav) або .iso; виберіть по одному на диск для гри на кількох дисках (Ctrl+F4 змінює диск в іграх DOS)"
 
@@ -6242,7 +6263,7 @@ msgstr "Файли гри лишаються на місці: не перемі�
 msgid "The game's own files stay where they are, so you can add it again."
 msgstr "Власні файли гри лишаються на місці, тож її можна додати знову."
 
-#: src/ui/windows.rs:1506
+#: src/ui/windows.rs:1516
 msgid "The game's own icon again"
 msgstr "Знову власний значок гри"
 
@@ -6311,7 +6332,7 @@ msgstr "Запрошення відкликано"
 msgid "The key on its CD's case or certificate. Left empty, Setup asks for it. It's kept only until Windows is installed."
 msgstr "Ключ на коробці CD або на сертифікаті автентичності. Якщо залишити поле порожнім, програма встановлення сама його запитає. Ключ зберігається лише доти, доки Windows не встановлено."
 
-#: src/ui/arcade.rs:324
+#: src/ui/arcade.rs:325
 msgid "The last visitor's saves are being kept…"
 msgstr "Збереження останнього відвідувача передаються на зберігання…"
 
@@ -6344,7 +6365,7 @@ msgstr "Спільна картка пам'яті всіх ігор"
 msgid "The memory unit's screen"
 msgstr "Екран картки пам'яті (VMU)"
 
-#: src/ui/arcade.rs:776
+#: src/ui/arcade.rs:786
 msgid "The new code again"
 msgstr "Ще раз"
 
@@ -6391,9 +6412,9 @@ msgstr "Інші приєднуються до цього комп'ютера (U
 msgid "The others see it, and so do your games. It goes when your session ends."
 msgstr "Його бачать інші, а також ваші ігри. Воно зникне, коли ваш сеанс закінчиться."
 
-#: src/ui/arcade.rs:423
-#: src/ui/arcade.rs:436
-#: src/ui/arcade.rs:990
+#: src/ui/arcade.rs:424
+#: src/ui/arcade.rs:437
+#: src/ui/arcade.rs:1000
 msgid "The owner's code"
 msgstr "Код власника"
 
@@ -6438,7 +6459,7 @@ msgstr "Сеансу Pogue Arcade більше немає на екрані вх
 msgid "The settings made for each game can't be downloaded at the moment"
 msgstr "Налаштування для окремих ігор зараз не можна завантажити"
 
-#: src/ui/arcade.rs:908
+#: src/ui/arcade.rs:918
 msgid "The system asks for an administrator's password. It then lets Pogue do this, and no other program."
 msgstr "Система запитає пароль адміністратора. Після цього вона дозволить це лише Pogue і жодній іншій програмі."
 
@@ -6447,15 +6468,15 @@ msgstr "Система запитає пароль адміністратора.
 msgid "The system's ({language})"
 msgstr "Системна ({language})"
 
-#: src/ui/arcade.rs:747
+#: src/ui/arcade.rs:757
 msgid "The time couldn't be saved: is the disk full?"
 msgstr "Не вдалося зберегти час: можливо, диск заповнено?"
 
-#: src/ui/arcade.rs:782
+#: src/ui/arcade.rs:792
 msgid "The two aren't the same."
 msgstr "Коди не збігаються."
 
-#: src/ui/arcade.rs:960
+#: src/ui/arcade.rs:970
 msgid "The visitor's game stays paused until you give more time or end the session."
 msgstr "Гра відвідувача залишається на паузі, доки ви не додасте час або не завершите сеанс."
 
@@ -6471,7 +6492,7 @@ msgstr "Власне програмне забезпечення {console}"
 msgid "The {console}'s own software is installed ({version})"
 msgstr "Системне ПЗ {console} встановлено ({version})"
 
-#: src/ui/arcade.rs:552
+#: src/ui/arcade.rs:553
 msgid "There are no games here yet."
 msgstr "Тут поки немає ігор."
 
@@ -6495,7 +6516,7 @@ msgstr "Контролерів не вистачає: під'єднайте ще
 msgid "There aren't enough controllers: plug one in."
 msgstr "Контролерів не вистачає: під'єднайте хоча б один."
 
-#: src/ui/arcade.rs:745
+#: src/ui/arcade.rs:755
 msgid "There is no time left: give some first."
 msgstr "Часу не залишилося: спершу додайте його."
 
@@ -6572,7 +6593,7 @@ msgstr "Їм також потрібен BIOS від PlayStation 2, який м�
 msgid "They are looked for over Bluetooth: press 1 and 2 on them once the game has started."
 msgstr "Їх пошук іде через Bluetooth: коли гра запуститься, натисніть на них 1 і 2."
 
-#: src/ui/arcade.rs:946
+#: src/ui/arcade.rs:956
 msgid "They can take the one suggested. Games and other visitors see it, and it goes when the session ends. Your own gamertag stays as it is."
 msgstr "Можна залишити запропоноване. Ім'я бачать ігри та інші відвідувачі, і воно зникає, коли сеанс закінчується. Ваш власний тег гравця не змінюється."
 
@@ -6592,7 +6613,7 @@ msgstr "У них має бути відкритий або працювати �
 msgid "They need to be open, on the same network, with \"Let other Pogues on this network find me\" on in Settings, Network."
 msgstr "Вони мають бути відкриті, в тій самій мережі, з увімкненим «Дозволити іншим Pogue в цій мережі знаходити мене» в Налаштування, Мережа."
 
-#: src/ui/arcade.rs:976
+#: src/ui/arcade.rs:986
 msgid "They see each other's names and what the others play, and can invite each other. Only computers in arcade mode that allow this see one another. No games are copied: the other computer needs the game too."
 msgstr "Вони бачать імена одне одного й хто в що грає та можуть запрошувати одне одного. Одне одного бачать лише ті комп'ютери в режимі клубу, де це дозволено. Ігри не копіюються: гра потрібна й на іншому комп'ютері."
 
@@ -6610,12 +6631,12 @@ msgstr "Цей комп'ютер (його тип, система, відеод�
 msgid "This computer doesn't have this game."
 msgstr "На цьому комп'ютері немає цієї гри."
 
-#: src/ui/arcade.rs:424
+#: src/ui/arcade.rs:425
 msgid "This computer has no code yet. Its owner gives it one in Pogue Manager, and can then open Pogue here with it."
 msgstr "Цей комп'ютер ще не має коду. Власник задає його в Pogue Manager і після цього може відкрити тут Pogue."
 
 #: src/arcade/cover.rs:182
-#: src/ui/arcade.rs:701
+#: src/ui/arcade.rs:702
 msgid "This computer is locked"
 msgstr "Цей комп'ютер заблоковано"
 
@@ -6623,11 +6644,11 @@ msgstr "Цей комп'ютер заблоковано"
 msgid "This computer is set up for Android games"
 msgstr "Цей комп'ютер налаштовано для ігор Android"
 
-#: src/ui/arcade.rs:288
+#: src/ui/arcade.rs:289
 msgid "This computer waits for {name}"
 msgstr "Цей комп'ютер чекає на: {name}"
 
-#: src/ui/arcade.rs:704
+#: src/ui/arcade.rs:705
 msgid "This computer was started again. Ask at the desk to go on."
 msgstr "Цей комп'ютер було перезапущено. Щоб продовжити, зверніться до адміністратора."
 
@@ -6635,7 +6656,7 @@ msgstr "Цей комп'ютер було перезапущено. Щоб пр�
 msgid "This computer's name"
 msgstr "Назва цього комп'ютера"
 
-#: src/ui/arcade.rs:860
+#: src/ui/arcade.rs:870
 msgid "This computer's name in the app"
 msgstr "Назва цього комп'ютера в ньому"
 
@@ -6690,15 +6711,15 @@ msgstr "Це вилучає його пункт меню, асоціації ф�
 msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one. A folder you set it up from is left alone."
 msgstr "Це вилучає копію {title} {slot}, яку розпакував wine-pogue, якщо така є. Теку, з якої ви її налаштували, не буде змінено."
 
-#: src/wingames.rs:1326
+#: src/wingames.rs:1328
 msgid "This wine-pogue ({version}) can't boot a whole Windows yet: update wine-pogue (Settings)."
 msgstr "Цей wine-pogue ({version}) поки не вміє завантажувати цілу Windows: оновіть wine-pogue (Налаштування)."
 
-#: src/wingames.rs:1234
+#: src/wingames.rs:1236
 msgid "This wine-pogue ({version}) can't boot {windows} yet: update wine-pogue (Settings)."
 msgstr "Цей wine-pogue ({version}) поки не вміє завантажувати {windows}: оновіть wine-pogue (Налаштування)."
 
-#: src/wingames.rs:1216
+#: src/wingames.rs:1218
 msgid "This wine-pogue ({version}) can't install Windows yet: update wine-pogue (Settings)."
 msgstr "Цей wine-pogue ({version}) поки не вміє встановлювати Windows: оновіть wine-pogue (Налаштування)."
 
@@ -6718,9 +6739,13 @@ msgstr "Позначте лаунчер, щоб показувати в бібл
 msgid "Tiles change without sliding."
 msgstr "Плитки змінюються без прокручування."
 
-#: src/ui/arcade.rs:882
+#: src/ui/arcade.rs:892
 msgid "Time left for this code: {time}"
 msgstr "Залишок часу дії: {time}."
+
+#: src/ui/windows.rs:1449
+msgid "Title bar:"
+msgstr "Рядок заголовка:"
 
 #: src/ui/nearby.rs:761
 msgid "To invite somebody, close this and press the two people on a game's picture."
@@ -6730,8 +6755,8 @@ msgstr "Щоб когось запросити, закрийте це вікно
 msgid "To invite somebody, open a game's menu and choose \"Play with others nearby…\"."
 msgstr "Щоб когось запросити, відкрийте меню гри й виберіть «Грати з тими, хто поруч…»."
 
-#: src/ui/arcade.rs:466
-#: src/ui/arcade.rs:889
+#: src/ui/arcade.rs:467
+#: src/ui/arcade.rs:899
 msgid "Too many wrong codes. Try again in {n} second."
 msgid_plural "Too many wrong codes. Try again in {n} seconds."
 msgstr[0] "Забагато неправильних кодів. Спробуйте знову за {n} секунду."
@@ -6777,16 +6802,16 @@ msgid "Tune {title} for Pogue"
 msgstr "Оптимізація {title} для Pogue"
 
 #: src/ui/windows.rs:701
-#: src/wingames.rs:1259
+#: src/wingames.rs:1261
 msgid "Tuning {title}"
 msgstr "Оптимізуємо {title}"
 
-#: src/ui/arcade.rs:810
-#: src/ui/arcade.rs:999
+#: src/ui/arcade.rs:820
+#: src/ui/arcade.rs:1009
 msgid "Turn off arcade mode"
 msgstr "Вимкнути режим клубу"
 
-#: src/ui/arcade.rs:789
+#: src/ui/arcade.rs:799
 msgid "Turn on arcade mode"
 msgstr "Увімкнути режим клубу"
 
@@ -6822,7 +6847,7 @@ msgstr "Введіть код, показаний на {name}"
 msgid "Type the name of another of DOSBox-X's shaders (its glshaders folder)"
 msgstr "Введіть назву іншого шейдера DOSBox-X (з його теки glshaders)"
 
-#: src/ui/arcade.rs:878
+#: src/ui/arcade.rs:888
 msgid "Type this code in the control app:"
 msgstr "Введіть цей код у застосунку керування:"
 
@@ -6854,12 +6879,12 @@ msgstr "Видалити {title}?"
 msgid "Uninstall…"
 msgstr "Видалити…"
 
-#: src/ui/arcade.rs:503
-#: src/ui/arcade.rs:839
+#: src/ui/arcade.rs:504
+#: src/ui/arcade.rs:849
 msgid "Unlimited"
 msgstr "Без обмеження"
 
-#: src/ui/arcade.rs:845
+#: src/ui/arcade.rs:855
 msgid "Unlock"
 msgstr "Розблокувати"
 
@@ -6902,11 +6927,11 @@ msgstr "Розпаковуємо {title}"
 msgid "Unpacking {title} into {folder}"
 msgstr "Розпаковуємо {title} у {folder}"
 
-#: src/ui/arcade.rs:962
+#: src/ui/arcade.rs:972
 msgid "Until then their game is paused, and goes on if they get more time. After that it is closed, and what they saved is deleted. 0: never."
 msgstr "До того його гра стоїть на паузі й продовжиться, якщо він отримає ще час. Потім вона закриється, а його збереження буде видалено. 0: ніколи."
 
-#: src/knownapps_schema.rs:198
+#: src/knownapps_schema.rs:203
 msgid "Up"
 msgstr "Вгору"
 
@@ -6950,7 +6975,7 @@ msgstr "Оновлено"
 msgid "Updated: restarting"
 msgstr "Оновлено: перезапускаємо"
 
-#: src/ui/arcade.rs:982
+#: src/ui/arcade.rs:992
 #: src/ui/dialogs.rs:121
 msgid "Updates"
 msgstr "Оновлення"
@@ -7082,7 +7107,7 @@ msgstr "Використовувати експериментальні ефек
 msgid "Use serial ports"
 msgstr "Використовувати послідовні порти"
 
-#: src/ui/windows.rs:1537
+#: src/ui/windows.rs:1547
 msgid "Use the .cue or .iso images in the game's folder, if there are any"
 msgstr "Використовувати образи .cue чи .iso з теки гри, якщо вони є"
 
@@ -7118,7 +7143,7 @@ msgstr "Використовувати інтернет і приймати з'�
 msgid "Use the microphone"
 msgstr "Використовувати мікрофон"
 
-#: src/ui/windows.rs:1466
+#: src/ui/windows.rs:1476
 msgid "Use the real Steam, not wine-pogue's offline Steam"
 msgstr "Використовувати справжній Steam, а не офлайн-Steam wine-pogue"
 
@@ -7192,7 +7217,7 @@ msgstr "Видимість для інших гравців"
 msgid "Visitors can play Windows games now"
 msgstr "Тепер відвідувачі можуть грати в ігри Windows"
 
-#: src/ui/arcade.rs:973
+#: src/ui/arcade.rs:983
 msgid "Visitors can play together with those at the other computers"
 msgstr "Відвідувачі можуть грати разом із тими, хто за іншими комп'ютерами"
 
@@ -7230,7 +7255,7 @@ msgid "Waiting for the code to be typed on {name}"
 msgstr "Очікування введення коду на {name}"
 
 #: src/iso.rs:685
-#: src/wingames.rs:961
+#: src/wingames.rs:963
 msgid "Waiting for the installer's programs to finish"
 msgstr "Чекаємо, доки завершаться програми інсталятора"
 
@@ -7263,11 +7288,11 @@ msgstr "Чекаємо, доки закриється {title}"
 msgid "Waits for the display. The game answers a little later."
 msgstr "Чекає на екран. Гра реагує трохи пізніше."
 
-#: src/ui/arcade.rs:321
+#: src/ui/arcade.rs:322
 msgid "Want to keep your saves? Ask at the desk by {time}."
 msgstr "Хочете залишити свої збереження? Зверніться до адміністратора до {time}."
 
-#: src/ui/arcade.rs:705
+#: src/ui/arcade.rs:706
 msgid "Want to keep your saves? Ask at the desk."
 msgstr "Хочете залишити свої збереження? Зверніться до адміністратора."
 
@@ -7315,7 +7340,7 @@ msgstr "Що робить у цій грі кожна кнопка й стік �
 msgid "What games may do online. Games that check Xbox Live's privileges (most do) follow these: switched off, they act as for a child's account."
 msgstr "Що іграм дозволено робити онлайн. Ігри, що перевіряють дозволи Xbox Live (а таких більшість), дотримуються цього: якщо вимкнено, вони поводяться як з дитячим обліковим записом."
 
-#: src/ui/arcade.rs:984
+#: src/ui/arcade.rs:994
 msgid "What games run on comes from there too, so that it is downloaded only once: Microsoft's runtimes, fonts, pictures and a console's own software."
 msgstr "Звідти ж надходить і те, на чому працюють ігри, тож воно завантажується лише раз: бібліотеки Microsoft, шрифти, зображення та власне програмне забезпечення консолі."
 
@@ -7355,7 +7380,7 @@ msgstr "Встановлене інсталятором досі в {prefix}; в
 msgid "What was sent isn't the game of the invite."
 msgstr "Надіслано не ту гру, що була в запрошенні."
 
-#: src/ui/arcade.rs:319
+#: src/ui/arcade.rs:320
 msgid "What you saved is kept for your next visit."
 msgstr "Ваші збереження чекатимуть на ваш наступний візит."
 
@@ -7390,11 +7415,11 @@ msgstr "Як вас звати?"
 msgid "Whatever a game's own \"Run in a window\" says. Menu launchers and Steam still use the game's own setting."
 msgstr "Як вказано в параметрі гри «Запускати у вікні». Ярлики в меню й Steam усе одно використовують власне налаштування гри."
 
-#: src/ui/arcade.rs:1007
+#: src/ui/arcade.rs:1017
 msgid "When it was locked from the desk"
 msgstr "Коли його заблокував адміністратор"
 
-#: src/ui/arcade.rs:1007
+#: src/ui/arcade.rs:1017
 msgid "When nobody plays"
 msgstr "Коли ніхто не грає"
 
@@ -7402,8 +7427,8 @@ msgstr "Коли ніхто не грає"
 msgid "When the graphics card is too slow for all of them"
 msgstr "Якщо відеокарта не встигає малювати всі"
 
-#: src/ui/arcade.rs:949
-#: src/ui/arcade.rs:1007
+#: src/ui/arcade.rs:959
+#: src/ui/arcade.rs:1017
 msgid "When the time is over"
 msgstr "Коли час вийшов"
 
@@ -7497,7 +7522,7 @@ msgstr "Windows 3.1"
 msgid "Windows 3.x game"
 msgstr "Гра для Windows 3.x"
 
-#: src/ui/windows.rs:1544
+#: src/ui/windows.rs:1554
 msgid "Windows 3.x games play its CD music."
 msgstr "Ігри для Windows 3.x відтворюють його музику з CD."
 
@@ -7552,7 +7577,7 @@ msgstr "Гра для Windows"
 msgid "Windows games"
 msgstr "Ігри для Windows"
 
-#: src/ui/arcade.rs:905
+#: src/ui/arcade.rs:915
 msgid "Windows games, Store apps and some Linux games can't be shown on this computer: its system doesn't let Pogue keep apart what each visitor saves in them ({error})."
 msgstr "Ігри Windows, застосунки Store та деякі ігри Linux не можна показати на цьому комп'ютері: його система не дозволяє Pogue тримати окремо те, що зберігає в них кожен відвідувач ({error})."
 
@@ -7575,7 +7600,7 @@ msgstr "Windows завершує роботу. Натисніть, щоб поп
 msgid "Windows programs"
 msgstr "Програми Windows"
 
-#: src/ui/windows.rs:1452
+#: src/ui/windows.rs:1462
 msgid "Windows version:"
 msgstr "Версія Windows:"
 
@@ -7599,7 +7624,7 @@ msgstr "Власний режим 386 Windows/386: більше пам'яті й
 msgid "Wine could not create the prefix in {folder} (run WINEPREFIX=\"{folder}\" {wineboot} -i to see why)"
 msgstr "Wine не зміг створити префікс у {folder} (виконайте WINEPREFIX=\"{folder}\" {wineboot} -i, щоб дізнатися чому)"
 
-#: src/wingames.rs:1112
+#: src/wingames.rs:1114
 msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
 msgstr "Wine запускає програми DOS у DOSBox, а його не встановлено: встановіть DOSBox-X, DOSBox Staging або DOSBox, щоб грати"
 
@@ -7641,7 +7666,7 @@ msgstr "Записуємо start.sh і game.conf"
 msgid "Writing the block map"
 msgstr "Записуємо карту блоків"
 
-#: src/knownapps_schema.rs:172
+#: src/knownapps_schema.rs:177
 msgid "X (square)"
 msgstr "X (квадрат)"
 
@@ -7665,7 +7690,7 @@ msgstr "Гра для Xbox"
 msgid "Xbox games"
 msgstr "Ігри для Xbox"
 
-#: src/knownapps_schema.rs:173
+#: src/knownapps_schema.rs:178
 msgid "Y (triangle)"
 msgstr "Y (трикутник)"
 
@@ -7701,7 +7726,7 @@ msgstr "Ваше ім'я буде {name}."
 msgid "You're asked again tomorrow."
 msgstr "Pogue запитає знову завтра."
 
-#: src/ui/arcade.rs:643
+#: src/ui/arcade.rs:644
 #: src/ui/nearby.rs:138
 msgid "You're not in the lobby any more: {reason}"
 msgstr "Ви більше не в лобі: {reason}"
@@ -7780,11 +7805,11 @@ msgstr "Ваше ім'я в іграх"
 msgid "Your player name: {name}"
 msgstr "Ваше ім'я в іграх: {name}"
 
-#: src/ui/arcade.rs:702
+#: src/ui/arcade.rs:703
 msgid "Your time is over. You can get more at the desk."
 msgstr "Ваш час вийшов. Продовжити його можна в адміністратора."
 
-#: src/ui/arcade.rs:280
+#: src/ui/arcade.rs:281
 msgid "Your time is over. Your game is paused, and goes on where it was if you get more time at the desk."
 msgstr "Ваш час вийшов. Гра на паузі й продовжиться з того самого місця, якщо ви продовжите час в адміністратора."
 
@@ -7999,11 +8024,11 @@ msgstr "не вдалося перевірити {what}"
 msgid "couldn't copy Pogue to {folder}: {e}"
 msgstr "не вдалося скопіювати Pogue в {folder}: {e}"
 
-#: src/wingames.rs:588
+#: src/wingames.rs:590
 msgid "couldn't copy {file} into the prefix: {e}"
 msgstr "не вдалося скопіювати {file} у префікс: {e}"
 
-#: src/wingames.rs:540
+#: src/wingames.rs:542
 msgid "couldn't create the Wine prefix {prefix}"
 msgstr "не вдалося створити префікс Wine {prefix}"
 
@@ -8171,18 +8196,18 @@ msgstr "не вдалося зберегти зображення: {e}"
 msgid "couldn't save the skin: {e}"
 msgstr "не вдалося зберегти скін: {e}"
 
-#: src/wingames.rs:283
+#: src/wingames.rs:285
 msgid "couldn't save {file}: {e}"
 msgstr "не вдалося зберегти {file}: {e}"
 
-#: src/wingames.rs:617
+#: src/wingames.rs:619
 msgid "couldn't set the Direct3D DLL overrides in the prefix"
 msgstr "не вдалося задати в префіксі перевизначення DLL Direct3D"
 
 #: src/play.rs:761
-#: src/wingames.rs:550
-#: src/wingames.rs:1405
-#: src/wingames.rs:1533
+#: src/wingames.rs:552
+#: src/wingames.rs:1407
+#: src/wingames.rs:1535
 msgid "couldn't start Wine: {e}"
 msgstr "не вдалося запустити Wine: {e}"
 
@@ -8529,9 +8554,9 @@ msgid "no game was found on this disc"
 msgstr "на цьому диску не знайдено жодної гри"
 
 #: src/bundle.rs:1523
-#: src/wingames.rs:1130
-#: src/wingames.rs:1156
-#: src/wingames.rs:1203
+#: src/wingames.rs:1132
+#: src/wingames.rs:1158
+#: src/wingames.rs:1205
 msgid "no menu launcher: {e}"
 msgstr "немає ярлика в меню: {e}"
 
@@ -8764,12 +8789,12 @@ msgid "the image {file} describes isn't beside it"
 msgstr "образу {file}, який він описує, поряд немає"
 
 #: src/iso.rs:697
-#: src/wingames.rs:969
+#: src/wingames.rs:971
 msgid "the installer didn't run to the end (exit status {rc}); its notice's Output button shows what it said"
 msgstr "інсталятор не завершив роботу (код виходу {rc}); кнопка «Вивід» у його повідомленні показує, що він вивів"
 
 #: src/iso.rs:699
-#: src/wingames.rs:972
+#: src/wingames.rs:974
 msgid "the installer exited with status {rc}"
 msgstr "інсталятор завершився з кодом {rc}"
 
@@ -8790,7 +8815,7 @@ msgstr "лобі закрито"
 msgid "the memory card couldn't be saved: is the disk full?"
 msgstr "не вдалося зберегти картку пам'яті: можливо, диск заповнено?"
 
-#: src/wingames.rs:862
+#: src/wingames.rs:864
 msgid "the new folder {folder}"
 msgstr "нова тека {folder}"
 
@@ -8841,7 +8866,7 @@ msgid "the saves as they were last seen"
 msgstr "останній відомий стан збережень"
 
 #: src/iso.rs:539
-#: src/wingames.rs:853
+#: src/wingames.rs:855
 msgid "the shortcut \"{name}\""
 msgstr "ярлик \"{name}\""
 
@@ -9046,11 +9071,11 @@ msgstr "udisksctl не встановлено"
 msgid "udisksctl said: {text}"
 msgstr "udisksctl повідомив: {text}"
 
-#: src/wingames.rs:936
+#: src/wingames.rs:938
 msgid "umu-run isn't installed"
 msgstr "umu-run не встановлено"
 
-#: src/wingames.rs:1493
+#: src/wingames.rs:1495
 msgid "umu-run isn't installed (it comes with Lutris, or as the umu-launcher package)"
 msgstr "umu-run не встановлено (він постачається з Lutris або як пакет umu-launcher)"
 
@@ -9097,11 +9122,11 @@ msgstr "версію {slot} вилучено"
 msgid "virtual block {v} isn't in the allocation table"
 msgstr "віртуального блока {v} немає в таблиці розміщення"
 
-#: src/wingames.rs:1256
+#: src/wingames.rs:1258
 msgid "warning: its display driver couldn't be downloaded"
 msgstr "попередження: не вдалося завантажити її відеодрайвер"
 
-#: src/wingames.rs:1187
+#: src/wingames.rs:1189
 msgid "warning: its display driver couldn't be downloaded: it starts with Windows' VGA driver"
 msgstr "попередження: не вдалося завантажити її відеодрайвер, вона запуститься з VGA-драйвером Windows"
 
@@ -9129,7 +9154,7 @@ msgstr "середовище для ігор {console} зараз не можн�
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
 msgstr "середовища для ігор {console} тут немає: відкрийте Pogue і запустіть гру звідти"
 
-#: src/ui/windows.rs:1467
+#: src/ui/windows.rs:1477
 msgid "wine-pogue gives games that use Steam their own offline Steam, so they run without the Steam client (it never contacts Steam). Tick this to turn that off, when the game is run through a real Steam client."
 msgstr "wine-pogue дає іграм, що використовують Steam, власний офлайн-Steam, щоб вони запускалися без клієнта Steam (він ніколи не звертається до Steam). Позначте це, щоб вимкнути його, коли гра запускається через справжній клієнт Steam."
 
@@ -9164,7 +9189,7 @@ msgstr "wine-pogue ще не встановлено, і {e}."
 msgid "wine-pogue isn't installed yet."
 msgstr "wine-pogue ще не встановлено."
 
-#: src/wingames.rs:654
+#: src/wingames.rs:656
 msgid "wine-pogue isn't installed yet: it is, once Pogue has set it up"
 msgstr "wine-pogue ще не встановлено: він з'явиться, щойно Pogue його налаштує"
 
@@ -9172,12 +9197,12 @@ msgstr "wine-pogue ще не встановлено: він з'явиться, �
 msgid "wine-pogue isn't installed yet: open Pogue once to set it up"
 msgstr "wine-pogue ще не встановлено: відкрийте Pogue один раз, щоб налаштувати його"
 
-#: src/wingames.rs:529
+#: src/wingames.rs:531
 msgid "wine-pogue isn't installed yet: open Pogue once to set it up."
 msgstr "wine-pogue ще не встановлено: відкрийте Pogue один раз, щоб налаштувати його."
 
-#: src/wingames.rs:1348
-#: src/wingames.rs:1478
+#: src/wingames.rs:1350
+#: src/wingames.rs:1480
 msgid "wine-pogue isn't installed: open Pogue once to set it up"
 msgstr "wine-pogue не встановлено: відкрийте Pogue один раз, щоб налаштувати його"
 
@@ -9308,8 +9333,8 @@ msgstr "{file} змінився під час надсилання"
 msgid "{file} couldn't be read from {image}"
 msgstr "Не вдалося прочитати {file} з {image}"
 
-#: src/wingames.rs:1100
-#: src/wingames.rs:1142
+#: src/wingames.rs:1102
+#: src/wingames.rs:1144
 msgid "{file} doesn't exist"
 msgstr "{file} не існує"
 
@@ -9338,15 +9363,15 @@ msgstr "У {file} немає SYSTEM.INI"
 msgid "{file} has no games in it."
 msgstr "у {file} немає ігор."
 
-#: src/wingames.rs:689
+#: src/wingames.rs:691
 msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings), or choose Proton (umu-run)."
 msgstr "{file} — 32-бітна програма, а цей wine-pogue ({version}) не вміє запускати 32-бітні програми: це вміють wine-uwp 11.22-uwp7 і новіші. Оновіть wine-pogue (Налаштування) або виберіть Proton (umu-run)."
 
-#: src/wingames.rs:681
+#: src/wingames.rs:683
 msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
 msgstr "{file} — програма DOS, яку Wine запускає своєю 32-бітною частиною, а в цьому wine-pogue ({version}) її немає (раннер лише для 64-біт?). Потрібен wine-pogue-runner: перевірте оновлення в налаштуваннях."
 
-#: src/wingames.rs:684
+#: src/wingames.rs:686
 msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
 msgstr "{file} — програма Windows 3.x, яку Wine запускає своєю 32-бітною частиною, а в цьому wine-pogue ({version}) її немає (раннер лише для 64-біт?). Потрібен wine-pogue-runner: перевірте оновлення в налаштуваннях."
 
@@ -9390,7 +9415,7 @@ msgid "{file} isn't a hard disk image Pogue can read"
 msgstr "{file} — не образ жорсткого диска, який може прочитати Pogue"
 
 #: src/settings.rs:276
-#: src/wingames.rs:395
+#: src/wingames.rs:397
 msgid "{file} isn't a picture Pogue can read: {e}"
 msgstr "{file} — не зображення, яке Pogue може прочитати: {e}"
 
@@ -9407,13 +9432,13 @@ msgid "{file} isn't an MS-DOS boot disk: it has no IO.SYS, MSDOS.SYS and COMMAND
 msgstr "{file} — не завантажувальний диск MS-DOS: на ньому немає IO.SYS, MSDOS.SYS і COMMAND.COM"
 
 #: src/export/games.rs:162
-#: src/wingames.rs:1361
+#: src/wingames.rs:1363
 msgid "{file} isn't there any more: was it moved?"
 msgstr "{file} більше немає: його перемістили?"
 
 #: src/export/games.rs:130
 #: src/export/games.rs:176
-#: src/wingames.rs:1471
+#: src/wingames.rs:1473
 msgid "{file} isn't there any more: was the game moved or uninstalled?"
 msgstr "{file} більше немає: гру перемістили чи видалили?"
 
@@ -9494,7 +9519,7 @@ msgstr "{game} не налаштовано"
 msgid "{h} h {m} min"
 msgstr "{h} год {m} хв"
 
-#: src/wingames.rs:1243
+#: src/wingames.rs:1245
 msgid "{id} isn't in the library"
 msgstr "{id} немає в бібліотеці"
 
@@ -9622,7 +9647,7 @@ msgstr "у {name} немає слота версії {slot}"
 msgid "{name} invites you to play"
 msgstr "{name} запрошує вас пограти"
 
-#: src/ui/arcade.rs:635
+#: src/ui/arcade.rs:636
 #: src/ui/nearby.rs:192
 #: src/ui/nearby.rs:395
 #: src/ui/nearby.rs:464
@@ -9762,7 +9787,7 @@ msgstr[0] "{n} день тому"
 msgstr[1] "{n} дні тому"
 msgstr[2] "{n} днів тому"
 
-#: src/wingames.rs:1175
+#: src/wingames.rs:1177
 msgid "{n} file copied"
 msgid_plural "{n} files copied"
 msgstr[0] "Скопійовано {n} файл"
@@ -9863,21 +9888,21 @@ msgstr "{n} км"
 msgid "{n} m"
 msgstr "{n} м"
 
-#: src/ui/arcade.rs:835
+#: src/ui/arcade.rs:845
 msgid "{n} minute"
 msgid_plural "{n} minutes"
 msgstr[0] "{n} хвилина"
 msgstr[1] "{n} хвилини"
 msgstr[2] "{n} хвилин"
 
-#: src/ui/arcade.rs:268
+#: src/ui/arcade.rs:269
 msgid "{n} minute is left and kept for you."
 msgid_plural "{n} minutes are left and kept for you."
 msgstr[0] "У вас залишилася {n} хвилина, вона не пропаде."
 msgstr[1] "У вас залишилося {n} хвилини, вони не пропадуть."
 msgstr[2] "У вас залишилося {n} хвилин, вони не пропадуть."
 
-#: src/ui/arcade.rs:502
+#: src/ui/arcade.rs:503
 msgid "{n} minute left"
 msgid_plural "{n} minutes left"
 msgstr[0] "Залишилася {n} хвилина"
@@ -9964,7 +9989,7 @@ msgstr "{slot} — версія {name}, налаштована зараз: сп�
 msgid "{step}: {percent}%"
 msgstr "{step}: {percent} %"
 
-#: src/ui/windows.rs:1528
+#: src/ui/windows.rs:1538
 msgid "{text} (found beside the game)"
 msgstr "{text} (знайдено поряд із грою)"
 
@@ -9986,7 +10011,7 @@ msgstr[2] "{title} (набір з {n})"
 msgid "{title} belongs to {launcher}: it's uninstalled there, and leaves this library by itself once it is."
 msgstr "{title} належить до {launcher}: її видаляють там, і вона сама зникне з цієї бібліотеки, щойно це станеться."
 
-#: src/wingames.rs:1364
+#: src/wingames.rs:1366
 msgid "{title} boots from a hard disk image only"
 msgstr "{title} завантажується лише з образу жорсткого диска"
 
@@ -10016,7 +10041,7 @@ msgstr "Збій у {title}. Трасування стека й журнал н�
 msgid "{title} didn't run"
 msgstr "Запуск {title} не вдався"
 
-#: src/ui/arcade.rs:536
+#: src/ui/arcade.rs:537
 msgid "{title} didn't start. Ask at the desk if you need help."
 msgstr "Не вдалося запустити {title}. Якщо потрібна допомога, зверніться до адміністратора."
 
@@ -10058,8 +10083,8 @@ msgid "{title} is for a console this Pogue doesn't know: update Pogue"
 msgstr "{title} — гра для консолі, якої ця версія Pogue не знає: оновіть Pogue"
 
 #: src/bundle.rs:1532
-#: src/wingames.rs:1134
-#: src/wingames.rs:1160
+#: src/wingames.rs:1136
+#: src/wingames.rs:1162
 msgid "{title} is in the library"
 msgstr "{title} у бібліотеці"
 
@@ -10067,7 +10092,7 @@ msgstr "{title} у бібліотеці"
 msgid "{title} is in the library already."
 msgstr "{title} уже в бібліотеці."
 
-#: src/wingames.rs:1207
+#: src/wingames.rs:1209
 msgid "{title} is in the library: start it to install Windows"
 msgstr "{title} у бібліотеці: запустіть, щоб установити Windows"
 
@@ -10091,7 +10116,7 @@ msgstr "{title} встановлено."
 msgid "{title} is removed"
 msgstr "{title} вилучено"
 
-#: src/ui/arcade.rs:526
+#: src/ui/arcade.rs:527
 msgid "{title} is running"
 msgstr "{title} працює"
 
@@ -10102,7 +10127,7 @@ msgstr "{title} працює"
 msgid "{title} is running: close it first"
 msgstr "{title} працює: спершу закрийте її"
 
-#: src/wingames.rs:1246
+#: src/wingames.rs:1248
 msgid "{title} is running: shut it down first"
 msgstr "{title} працює: спершу завершіть роботу"
 
@@ -10132,16 +10157,16 @@ msgstr "{title} ще встановлюється: спершу завершіт
 msgid "{title} is still in Steam: {e}"
 msgstr "{title} досі в Steam: {e}"
 
-#: src/wingames.rs:1270
+#: src/wingames.rs:1272
 msgid "{title} is tuned for Pogue"
 msgstr "{title}: оптимізацію для Pogue виконано"
 
-#: src/wingames.rs:1140
-#: src/wingames.rs:1167
-#: src/wingames.rs:1168
-#: src/wingames.rs:1244
-#: src/wingames.rs:1260
-#: src/wingames.rs:1346
+#: src/wingames.rs:1142
+#: src/wingames.rs:1169
+#: src/wingames.rs:1170
+#: src/wingames.rs:1246
+#: src/wingames.rs:1262
+#: src/wingames.rs:1348
 msgid "{title} isn't a Windows installation"
 msgstr "{title} — не встановлена Windows"
 

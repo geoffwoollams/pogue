@@ -87,6 +87,8 @@ pub const FIELDS: &[Field] = &[
     Field { key: "dos.no_vsync", label: "Don't sync to the display", help: "", kind: Kind::Bool, games: &[For::Dos], since: FIRST_VERSION },
     Field { key: "pointer", label: "Mouse pointer", help: "Over the game: hidden until the mouse moves (the default), always shown, or never",
             kind: Kind::Choice(POINTER), games: &[For::Windows, For::Win3x], since: FIRST_VERSION },
+    Field { key: "title_bar", label: "Title bar", help: "Where the game has wine-pogue's title bar: in a window, over the full screen game at the top edge, both or neither",
+            kind: Kind::Choice(TITLE_BAR), games: &[For::Windows], since: "0.8.0" },
     Field { key: "winver", label: "Windows version", help: "The Windows the game is told it runs on (null: Windows 10): Windows 95 for games that refuse an NT version",
             kind: Kind::Choice(WINVER), games: &[For::Windows], since: FIRST_VERSION },
     Field { key: "colors256", label: "256-colour screen", help: "A palette display, for games that draw through their own 256-colour palette; full screen, scaled as Windows 3.x games",
@@ -124,6 +126,9 @@ pub const WINVER: &[(&str, &str)] = &[("win95", "Windows 95"), ("win98", "Window
 
 /// The mouse pointer's choices (apps::Pointer, WINE_POINTER).
 pub const POINTER: &[(&str, &str)] = &[("idle", n!("Hidden until the mouse moves")), ("shown", n!("Shown")), ("hidden", n!("Always hidden"))];
+
+/// The title bar's choices (apps::TitleBar, WINE_OVERLAY_BAR).
+pub const TITLE_BAR: &[(&str, &str)] = &[("everywhere", n!("Everywhere")), ("window", n!("Only in windows")), ("fullscreen", n!("Only over full screen games")), ("off", n!("Off"))];
 
 /// The top-level option keys an entry may set for these games ("dos" for "dos.cycles"): Store apps, or Windows ones.
 pub fn option_keys(store: bool) -> Vec<&'static str> {

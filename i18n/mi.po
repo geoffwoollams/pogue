@@ -4,7 +4,7 @@ msgstr ""
 "Language: mi\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: src/wingames.rs:1107
+#: src/wingames.rs:1109
 msgid "(DOS programs have no icon: it has Pogue's DOS game icon)"
 msgstr "(Kāore he ata o ngā hōtaka DOS: ko te ata kēmu DOS o Pogue tōna)"
 
@@ -12,11 +12,11 @@ msgstr "(Kāore he ata o ngā hōtaka DOS: ko te ata kēmu DOS o Pogue tōna)"
 msgid "(a known game: {name} has its options and pictures from Pogue's list of games)"
 msgstr "(he kēmu e mōhiotia ana: nō te rārangi kēmu o Pogue ngā kōwhiringa me ngā whakaahua o {name})"
 
-#: src/wingames.rs:1123
+#: src/wingames.rs:1125
 msgid "(a known game: {title} has its name, options and pictures from Pogue's list of games)"
 msgstr "(he kēmu e mōhiotia ana: nō te rārangi kēmu o Pogue te ingoa, ngā kōwhiringa me ngā whakaahua o {title})"
 
-#: src/wingames.rs:1150
+#: src/wingames.rs:1152
 msgid "(no icon found in it)"
 msgstr "(kāore he ata i kitea i roto)"
 
@@ -24,11 +24,11 @@ msgstr "(kāore he ata i kitea i roto)"
 msgid "(restricted)"
 msgstr "(kua herea)"
 
-#: src/wingames.rs:1108
+#: src/wingames.rs:1110
 msgid "(the program has no icon of its own)"
 msgstr "(kāore he ata ake o te hōtaka)"
 
-#: src/wingames.rs:1106
+#: src/wingames.rs:1108
 msgid "(the program has no icon of its own: it has Wine's)"
 msgstr "(kāore he ata ake o te hōtaka: ko tō Wine tōna)"
 
@@ -40,7 +40,7 @@ msgstr "+ Tāuta"
 msgid "+ adds another key a button presses at the same time, such as Ctrl+Alt, or Enter and Alt for menus and play alike."
 msgstr "Mā te + e tāpiri tētahi atu pātuhi ka pēhia e te pātene i te wā kotahi, pērā i a Ctrl+Alt, i a Enter me Alt rānei, mō ngā tahua me te tākaro."
 
-#: src/ui/arcade.rs:835
+#: src/ui/arcade.rs:845
 msgid "+{n} minute"
 msgid_plural "+{n} minutes"
 msgstr[0] "+{n} meneti"
@@ -54,15 +54,15 @@ msgstr "Mō ngā kēmu he kōwhiringa mata whānui ō rātou te 16:9: whakakāng
 msgid "192.168.1.20 or host:port"
 msgstr "192.168.1.20, host:port rānei"
 
-#: src/ui/windows.rs:1462
+#: src/ui/windows.rs:1472
 msgid "256-colour screen"
 msgstr "Mata 256 tae"
 
-#: src/knownapps_schema.rs:143
+#: src/knownapps_schema.rs:148
 msgid "286 (8 to 12 MHz)"
 msgstr "286 (8 ki te 12 MHz)"
 
-#: src/knownapps_schema.rs:144
+#: src/knownapps_schema.rs:149
 msgid "386 (16 to 33 MHz)"
 msgstr "386 (16 ki te 33 MHz)"
 
@@ -82,7 +82,7 @@ msgstr "Ka kapi te mata whānui i ngā wāhanga 3D. Tērā pea ka kūmea ngā ki
 msgid "3D scenes fill a wide screen. Menus and flat pictures are stretched."
 msgstr "Ka kapi te mata whānui i ngā wāhanga 3D. Ka kūmea ngā tahua me ngā whakaahua papatahi."
 
-#: src/knownapps_schema.rs:145
+#: src/knownapps_schema.rs:150
 msgid "486 (66 MHz)"
 msgstr "486 (66 MHz)"
 
@@ -99,11 +99,11 @@ msgstr "Te oro 5.1, i ngā kēmu e whai oro pērā ana"
 msgid "60 Hz"
 msgstr "60 Hz"
 
-#: src/knownapps_schema.rs:142
+#: src/knownapps_schema.rs:147
 msgid "8088 PC (4.77 MHz)"
 msgstr "Rorohiko 8088 (4.77 MHz)"
 
-#: src/knownapps_schema.rs:170
+#: src/knownapps_schema.rs:175
 msgid "A (cross)"
 msgstr "A (rīpeka)"
 
@@ -151,11 +151,11 @@ msgstr "He meneti torutoru te roa o te tīmatanga tuatahi o tētahi kēmu PlaySt
 msgid "A Select   B Resume"
 msgstr "A Kōwhiri   B Haere Tonu"
 
-#: src/knownapps_schema.rs:159
+#: src/knownapps_schema.rs:164
 msgid "A TV's softer picture"
 msgstr "Te whakaahua ngāwari ake o te pouaka whakaata"
 
-#: src/knownapps_schema.rs:156
+#: src/knownapps_schema.rs:161
 msgid "A Trinitron-like monitor's vertical stripes"
 msgstr "Ngā rārangi poutū o tētahi mata pērā i te Trinitron"
 
@@ -195,7 +195,7 @@ msgstr "He kēmu Windows: whakahaerehia tōna kaitāuta (.exe, .msi)…"
 msgid "A card in the console's second slot too"
 msgstr "He kāri hoki kei te kapiti tuarua o te pūrere kēmu"
 
-#: src/ui/arcade.rs:780
+#: src/ui/arcade.rs:790
 msgid "A code has at least {n} character."
 msgid_plural "A code has at least {n} characters."
 msgstr[0] "Kia {n}, neke atu rānei, ngā pūāhua o te waehere."
@@ -217,7 +217,7 @@ msgstr "Mā te pūmana kēmu e rongo ana i ōna nekehanga e tohu, e piu te Wii R
 msgid "A crash report was sent to Pogue's developer."
 msgstr "Kua tukua he pūrongo hinganga ki te kaiwhakawhanake o Pogue."
 
-#: src/knownapps_schema.rs:153
+#: src/knownapps_schema.rs:158
 msgid "A curved CRT screen, as it bulged on the desk"
 msgstr "He mata CRT piko, pērā i tōna puku i runga i te tēpu"
 
@@ -245,15 +245,15 @@ msgstr "Ka huakina e tētahi kēmu i tāpirihia e koe ētahi momo kōnae e huaki
 msgid "A home folder of its own keeps the game's saves and settings apart from your files, and Pogue can keep copies of them. Saves it made before stay where they were."
 msgstr "Mā tētahi kōpaki kāinga mōna ake e noho wehe ai ngā tiakinga me ngā tautuhinga o te kēmu i āu kōnae, ā, ka taea e Pogue te pupuri tārua o aua mea. Ka noho tonu ngā tiakinga i hangaia i mua atu ki te wāhi i noho ai."
 
-#: src/knownapps_schema.rs:164
+#: src/knownapps_schema.rs:169
 msgid "A light smoothing of edges"
 msgstr "He whakamaenetanga māmā o ngā tapa"
 
-#: src/knownapps_schema.rs:155
+#: src/knownapps_schema.rs:160
 msgid "A lighter CRT look, with soft scanlines"
 msgstr "He āhua CRT māmā ake, me ngā rārangi matawai ngāwari"
 
-#: src/ui/arcade.rs:1033
+#: src/ui/arcade.rs:1043
 msgid "A login that shows only Pogue"
 msgstr "He takiuru ko Pogue anake e kitea ana"
 
@@ -273,7 +273,7 @@ msgstr "He kōpaki mōkihi…"
 msgid "A picture of your own (PNG, JPEG, ICO or BMP) as its icon"
 msgstr "He whakaahua nāu (PNG, JPEG, ICO, BMP rānei) hei ata mōna"
 
-#: src/ui/windows.rs:1502
+#: src/ui/windows.rs:1512
 msgid "A picture of your own (PNG, JPEG, ICO or BMP) as the game's icon"
 msgstr "He whakaahua nāu (PNG, JPEG, ICO, BMP rānei) hei ata mō te kēmu"
 
@@ -281,15 +281,15 @@ msgstr "He whakaahua nāu (PNG, JPEG, ICO, BMP rānei) hei ata mō te kēmu"
 msgid "A portrait phone-sized window whose title bar is the phone's status bar, and the app is told it runs on a phone. On by itself for Windows Phone 8.1 and Windows 10 Mobile apps."
 msgstr "He matapihi tū, he rite te rahi ki tō te waea, ko tōna pae taitara te pae tūnga o te waea, ā, ka kīia ki te taupānga kei runga waea ia e whakahaere ana. Ka kā noa mō ngā taupānga Windows Phone 8.1 me Windows 10 Mobile."
 
-#: src/knownapps_schema.rs:158
+#: src/knownapps_schema.rs:163
 msgid "A simple, quick CRT look for slower graphics chips"
 msgstr "He āhua CRT māmā, tere hoki, mō ngā pūtukatuka whakairoiro pōturi ake"
 
-#: src/ui/arcade.rs:820
+#: src/ui/arcade.rs:830
 msgid "A visitor is playing, without a time limit"
 msgstr "E tākaro ana tētahi manuhiri, kāore he tepe wā"
 
-#: src/ui/arcade.rs:822
+#: src/ui/arcade.rs:832
 msgid "A visitor is playing: {n} minute left"
 msgid_plural "A visitor is playing: {n} minutes left"
 msgstr[0] "E tākaro ana tētahi manuhiri: e toe ana te meneti ({n})"
@@ -299,7 +299,7 @@ msgstr[1] "E tākaro ana tētahi manuhiri: e toe ana ngā meneti e {n}"
 msgid "A web page"
 msgstr "He whārangi tukutuku"
 
-#: src/wingames.rs:1330
+#: src/wingames.rs:1332
 msgid "A whole Windows needs DOSBox-X, and wine-pogue has none for ARM64 computers yet: install the DOSBox-X package of your Linux distribution, if it has one."
 msgstr "E hiahiatia ana a DOSBox-X e tētahi Windows katoa, engari kāore anō he mea a wine-pogue mō ngā rorohiko ARM64: tāutahia te mōkihi DOSBox-X o tō tohanga Linux, mēnā he mea tāna."
 
@@ -327,7 +327,7 @@ msgstr "AMD K6-2, 300 MHz"
 msgid "About"
 msgstr "Mō Pogue"
 
-#: src/ui/arcade.rs:1007
+#: src/ui/arcade.rs:1017
 msgid "About keeping saves"
 msgstr "Mō te pupuri i ngā tiakinga"
 
@@ -421,7 +421,7 @@ msgstr "Tāpirihia"
 msgid "Add it as a new version, {slot}, ready beside the others: its own prefix, saves, settings and logs"
 msgstr "Tāpirihia hei putanga hou, {slot}, kua rite i te taha o ērā atu: tōna ake kuhimua, ōna tiakinga, tautuhinga, rangitaki hoki"
 
-#: src/ui/arcade.rs:1042
+#: src/ui/arcade.rs:1052
 msgid "Add it to the login screen…"
 msgstr "Tāpirihia ki te mata takiuru…"
 
@@ -503,7 +503,7 @@ msgstr "Kua tāpirihia a {title} ki Steam: ka kitea ki te puna o Steam ina tīma
 msgid "Adding the games in {name}"
 msgstr "E tāpiri ana i ngā kēmu kei roto i a {name}"
 
-#: src/ui/arcade.rs:1043
+#: src/ui/arcade.rs:1053
 msgid "Adding the login session"
 msgstr "E tāpiri ana i te wāhanga takiuru"
 
@@ -537,7 +537,7 @@ msgstr "Arā atu anō"
 msgid "Adventures and Flash"
 msgstr "Kēmu mātātoa me Flash"
 
-#: src/ui/arcade.rs:1007
+#: src/ui/arcade.rs:1017
 msgid "After a restart"
 msgstr "I muri i te tīmatanga anō"
 
@@ -553,7 +553,7 @@ msgstr "Katoa"
 msgid "Allow everything"
 msgstr "Whakaaetia ngā mea katoa"
 
-#: src/ui/arcade.rs:908
+#: src/ui/arcade.rs:918
 msgid "Allow it…"
 msgstr "Whakaaetia…"
 
@@ -561,7 +561,7 @@ msgstr "Whakaaetia…"
 msgid "Allow nothing"
 msgstr "Kaua e whakaae ki tētahi mea"
 
-#: src/ui/arcade.rs:909
+#: src/ui/arcade.rs:919
 msgid "Allowing Windows games for visitors"
 msgstr "E whakaae ana ki ngā kēmu Windows mā ngā manuhiri"
 
@@ -595,12 +595,12 @@ msgstr "Mukua hoki ngā tiakinga me ngā tautuhinga o te putanga {slot}"
 msgid "Also on, from wine-pogue's settings for this game: {addons}"
 msgstr "Kei te kā hoki, nā ngā tautuhinga o wine-pogue mō tēnei kēmu: {addons}"
 
-#: src/knownapps_schema.rs:195
+#: src/knownapps_schema.rs:200
 msgid "Alt"
 msgstr "Alt"
 
 #: src/apps.rs:248
-#: src/knownapps_schema.rs:126
+#: src/knownapps_schema.rs:128
 msgid "Always hidden"
 msgstr "Huna tonu"
 
@@ -612,7 +612,7 @@ msgstr "Whakawhirinakitia tēnei rorohiko i ngā wā katoa (kāore he waehere ā
 msgid "An Android game (.apk, .xapk, .apks, .apkm)…"
 msgstr "He kēmu Android (.apk, .xapk, .apks, .apkm)…"
 
-#: src/knownapps_schema.rs:143
+#: src/knownapps_schema.rs:148
 msgid "An IBM AT: for games from 1986 to 1988"
 msgstr "He IBM AT: mō ngā kēmu o 1986 ki 1988"
 
@@ -624,11 +624,11 @@ msgstr "Kua puta he whakahoutanga mō te pūnaha o ngā kēmu Android."
 msgid "An update for what {console} games run on is available."
 msgstr "Kua puta he whakahoutanga mō te pūnaha o ngā kēmu {console}."
 
-#: src/ui/arcade.rs:277
+#: src/ui/arcade.rs:278
 msgid "An update is being installed. That takes a few minutes, and nobody can play until it is done."
 msgstr "Kei te tāutahia he whakahoutanga. He meneti torutoru te roa, ā, kāore e taea e tētahi te tākaro kia oti rā anō."
 
-#: src/ui/arcade.rs:746
+#: src/ui/arcade.rs:756
 msgid "An update is being installed: try it again in a few minutes."
 msgstr "Kei te tāutahia he whakahoutanga: ngana anō ā muri i ētahi meneti torutoru."
 
@@ -693,7 +693,7 @@ msgstr "Ka tāpirihia tētahi atu putanga o tētahi taupānga kua whakaritea ki 
 msgid "Answer Windows searches"
 msgstr "Te whakautu i ngā rapunga Windows"
 
-#: src/ui/windows.rs:1498
+#: src/ui/windows.rs:1508
 msgid "Any program, anywhere: the game takes that program's icon"
 msgstr "Tētahi hōtaka, i hea rānei: ka riro i te kēmu te ata o taua hōtaka"
 
@@ -713,19 +713,19 @@ msgstr "Āhua"
 msgid "Apply"
 msgstr "Whakahāngai"
 
-#: src/ui/arcade.rs:754
+#: src/ui/arcade.rs:764
 msgid "Arcade mode"
 msgstr "Aratau ārakeiti"
 
-#: src/ui/arcade.rs:800
+#: src/ui/arcade.rs:810
 msgid "Arcade mode couldn't be turned on: {error}"
 msgstr "Kāore i taea te whakakā i te aratau ārakeiti: {error}"
 
-#: src/ui/arcade.rs:809
+#: src/ui/arcade.rs:819
 msgid "Arcade mode couldn't start, so this computer stays locked: {error}"
 msgstr "Kāore i taea te tīmata i te aratau ārakeiti, nā reira ka noho raka tonu tēnei rorohiko: {error}"
 
-#: src/ui/arcade.rs:365
+#: src/ui/arcade.rs:366
 msgid "Arcade mode couldn't start. Its owner can open Pogue here and see why in Settings."
 msgstr "Kāore i taea te tīmata i te aratau ārakeiti. Ka taea e te rangatira te huaki i a Pogue i konei kia kitea te take i ngā Tautuhinga."
 
@@ -733,7 +733,7 @@ msgstr "Kāore i taea te tīmata i te aratau ārakeiti. Ka taea e te rangatira t
 msgid "Arcade mode is on, and you opened Pogue as its owner."
 msgstr "Kei te kā te aratau ārakeiti, ā, kua huakina e koe a Pogue hei rangatira."
 
-#: src/ui/windows.rs:1511
+#: src/ui/windows.rs:1521
 msgid "Arguments:"
 msgstr "Tohenga:"
 
@@ -741,7 +741,7 @@ msgstr "Tohenga:"
 msgid "Arms:"
 msgstr "Ngā ringa:"
 
-#: src/knownapps_schema.rs:217
+#: src/knownapps_schema.rs:222
 #: src/standard.rs:205
 #: src/standard.rs:206
 msgid "Arrow keys"
@@ -759,7 +759,7 @@ msgstr "Kia ōrite te tohatoha ki tērā ka taea. Ki te whakawetoa, ka noho tahi
 msgid "As fast as this computer"
 msgstr "Kia rite te tere ki tēnei rorohiko"
 
-#: src/knownapps_schema.rs:146
+#: src/knownapps_schema.rs:151
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "Kia tere rawa, kia pērā i te tere e taea ana e tēnei rorohiko te whairite: mō ngā kēmu DOS o muri mai (Quake, Duke Nukem 3D)"
 
@@ -796,7 +796,7 @@ msgstr "Tā te kēmu"
 msgid "As the game has it, or always one of the two"
 msgstr "Tā te kēmu, ko tētahi rānei o ngā mea e rua i ngā wā katoa"
 
-#: src/ui/arcade.rs:706
+#: src/ui/arcade.rs:707
 msgid "Ask at the desk to play."
 msgstr "Kōrero ki ngā kaimahi kia tākaro ai koe."
 
@@ -804,7 +804,7 @@ msgstr "Kōrero ki ngā kaimahi kia tākaro ai koe."
 msgid "Ask before it is closed"
 msgstr "Te pātai i mua i tōna katinga"
 
-#: src/ui/arcade.rs:941
+#: src/ui/arcade.rs:951
 msgid "Ask each visitor for a name"
 msgstr "Tonoa he ingoa i ia manuhiri"
 
@@ -833,9 +833,9 @@ msgstr "Aunoa"
 #: src/standard.rs:162
 #: src/ui/windows.rs:1164
 #: src/ui/windows.rs:1167
-#: src/ui/windows.rs:1450
-#: src/ui/windows.rs:1456
-#: src/ui/windows.rs:1536
+#: src/ui/windows.rs:1460
+#: src/ui/windows.rs:1466
+#: src/ui/windows.rs:1546
 #: src/xbox.rs:86
 #: src/xbox360.rs:83
 msgid "Automatic"
@@ -854,7 +854,7 @@ msgstr "Tere aunoa, te mata CRT, mata katoa, kāore he tākaro ā-whatunga"
 msgid "Automatic suits nearly every game. A few of the first ones only know a controller without sticks."
 msgstr "He pai te Aunoa mō te tata ki te katoa o ngā kēmu. Ko ētahi ruarua o ngā kēmu tuatahi, ko te pūmana kēmu kore kakautohu anake e mōhiotia ana e rātou."
 
-#: src/knownapps_schema.rs:171
+#: src/knownapps_schema.rs:176
 msgid "B (circle)"
 msgstr "B (porohita)"
 
@@ -862,7 +862,7 @@ msgstr "B (porohita)"
 msgid "Back"
 msgstr "Hoki"
 
-#: src/knownapps_schema.rs:175
+#: src/knownapps_schema.rs:180
 msgid "Back (share)"
 msgstr "Back (tiri)"
 
@@ -870,11 +870,11 @@ msgstr "Back (tiri)"
 msgid "Back to arcade mode"
 msgstr "Hoki ki te aratau ārakeiti"
 
-#: src/ui/arcade.rs:527
+#: src/ui/arcade.rs:528
 msgid "Back to the game"
 msgstr "Hoki ki te kēmu"
 
-#: src/knownapps_schema.rs:194
+#: src/knownapps_schema.rs:199
 #: src/ui/visitor.rs:142
 msgid "Backspace"
 msgstr "Backspace"
@@ -909,7 +909,7 @@ msgstr "Āraia te urunga katoa ki te whatunga"
 msgid "Block internet"
 msgstr "Āraia te ipurangi"
 
-#: src/wingames.rs:1321
+#: src/wingames.rs:1323
 msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
 msgstr "E hiahiatia ana te taha 32-bit o wine-pogue hei whakarewa i a Windows, ā, kāore he taha pērā i tēnei wine-pogue ({version}) (ko te pūwhakahaere 64-bit anake?). E hiahiatia ana a wine-pogue-runner: rapua he whakahoutanga i ngā Tautuhinga."
 
@@ -926,7 +926,7 @@ msgid "C: drive:"
 msgstr "Puku C:"
 
 #: src/ui/windows.rs:922
-#: src/ui/windows.rs:1525
+#: src/ui/windows.rs:1535
 msgid "CD image:"
 msgstr "Atahanga CD:"
 
@@ -934,31 +934,31 @@ msgstr "Atahanga CD:"
 msgid "CD images"
 msgstr "Ngā atahanga CD"
 
-#: src/knownapps_schema.rs:157
+#: src/knownapps_schema.rs:162
 msgid "CRT (Hyllian)"
 msgstr "CRT (Hyllian)"
 
-#: src/knownapps_schema.rs:156
+#: src/knownapps_schema.rs:161
 msgid "CRT (aperture grille)"
 msgstr "CRT (aperture grille)"
 
-#: src/knownapps_schema.rs:155
+#: src/knownapps_schema.rs:160
 msgid "CRT (easy mode)"
 msgstr "CRT (aratau māmā)"
 
-#: src/knownapps_schema.rs:158
+#: src/knownapps_schema.rs:163
 msgid "CRT (fast)"
 msgstr "CRT (tere)"
 
-#: src/knownapps_schema.rs:153
+#: src/knownapps_schema.rs:158
 msgid "CRT monitor (curved)"
 msgstr "Mata CRT (piko)"
 
-#: src/knownapps_schema.rs:154
+#: src/knownapps_schema.rs:159
 msgid "CRT monitor (curved, Lottes)"
 msgstr "Mata CRT (piko, Lottes)"
 
-#: src/knownapps_schema.rs:151
+#: src/knownapps_schema.rs:156
 msgid "CRT monitor (flat)"
 msgstr "Mata CRT (papatahi)"
 
@@ -969,8 +969,8 @@ msgstr "Kāore e kitea ana a {names} i te whatunga. Tāurua te wāhitau o taua r
 #: src/ui/android.rs:172
 #: src/ui/android.rs:197
 #: src/ui/android.rs:214
-#: src/ui/arcade.rs:449
-#: src/ui/arcade.rs:883
+#: src/ui/arcade.rs:450
+#: src/ui/arcade.rs:893
 #: src/ui/bundle.rs:128
 #: src/ui/consoles.rs:202
 #: src/ui/consoles.rs:224
@@ -1016,7 +1016,7 @@ msgstr "Whakakore"
 msgid "Cancelled"
 msgstr "Kua whakakorea"
 
-#: src/knownapps_schema.rs:207
+#: src/knownapps_schema.rs:212
 msgid "Caps Lock"
 msgstr "Caps Lock"
 
@@ -1040,7 +1040,7 @@ msgstr "Ka whakaatu ngā kāri i ngā mea ka tukuna e ngā taupānga UWP ki ō r
 msgid "Change"
 msgstr "Whakarerekē"
 
-#: src/ui/arcade.rs:991
+#: src/ui/arcade.rs:1001
 msgid "Change the code"
 msgstr "Whakarerekētia te waehere"
 
@@ -1100,7 +1100,7 @@ msgstr "Kōwhiria te atahanga CD o Windows, tōna kōpae ngohengohe tāuta tuata
 msgid "Choose Windows' setup disks, its CD's folder, or an installed Windows' C: folder"
 msgstr "Kōwhiria ngā kōpae tāuta o Windows, te kōpaki o tōna CD, te kōpaki C: rānei o tētahi Windows kua tāutahia"
 
-#: src/ui/arcade.rs:788
+#: src/ui/arcade.rs:798
 msgid "Choose a code. With it you open the whole of Pogue while arcade mode is on. Pogue then also starts by itself when you log in to this computer."
 msgstr "Kōwhiria he waehere. Mā tēnei e huaki ai koe i te katoa o Pogue i te wā e kā ana te aratau ārakeiti. Ka tīmata aunoa hoki a Pogue ina takiuru koe ki tēnei rorohiko."
 
@@ -1169,7 +1169,7 @@ msgstr "Kōwhiria he atahanga kōpae ngohengohe hei whakarewa i a MS-DOS 3.1 ki 
 msgid "Choose another MS-DOS disk…"
 msgstr "Kōwhiria tētahi atu kōpae MS-DOS…"
 
-#: src/ui/windows.rs:1498
+#: src/ui/windows.rs:1508
 msgid "Choose another program…"
 msgstr "Kōwhiria tētahi atu hōtaka…"
 
@@ -1178,7 +1178,7 @@ msgid "Choose another version of this app. It is kept beside the others, with sa
 msgstr "Kōwhiria tētahi atu putanga o tēnei taupānga. Ka puritia ki te taha o ērā atu, me ōna ake tiakinga, tautuhinga, rangitaki hoki."
 
 #: src/ui/windows.rs:934
-#: src/ui/windows.rs:1502
+#: src/ui/windows.rs:1512
 msgid "Choose icon…"
 msgstr "Kōwhiria he ata…"
 
@@ -1246,7 +1246,7 @@ msgid "Choose your profile picture"
 msgstr "Kōwhiria tō whakaahua kōtaha"
 
 #: src/ui/windows.rs:926
-#: src/ui/windows.rs:1532
+#: src/ui/windows.rs:1542
 msgid "Choose…"
 msgstr "Kōwhiri…"
 
@@ -1289,7 +1289,7 @@ msgid "Click in its window to use the mouse; Ctrl+F10 lets it go."
 msgstr "Pāwhiria tōna matapihi hei whakamahi i te kiore; mā Ctrl+F10 e tuku te kiore."
 
 #: src/run_mode.rs:264
-#: src/ui/arcade.rs:426
+#: src/ui/arcade.rs:427
 #: src/ui/consoles.rs:459
 #: src/ui/dialogs.rs:289
 #: src/ui/dialogs.rs:485
@@ -1313,7 +1313,7 @@ msgstr "Kati ({seconds})"
 msgid "Close Pogue"
 msgstr "Katia a Pogue"
 
-#: src/ui/arcade.rs:531
+#: src/ui/arcade.rs:532
 msgid "Close the game"
 msgstr "Katia te kēmu"
 
@@ -1332,11 +1332,11 @@ msgstr "Katia te rūma tatari"
 msgid "Close the settings"
 msgstr "Katia ngā tautuhinga"
 
-#: src/ui/arcade.rs:791
+#: src/ui/arcade.rs:801
 msgid "Close your games first."
 msgstr "Katia āu kēmu i te tuatahi."
 
-#: src/ui/arcade.rs:848
+#: src/ui/arcade.rs:858
 msgid "Closes the visitor's game and deletes what they saved."
 msgstr "Ka katia te kēmu a te manuhiri, ka mukua hoki āna tiakinga."
 
@@ -1468,7 +1468,7 @@ msgstr "Tāruatia tēnei kēmu, ōna tiakinga me ōna tautuhinga, me Wine ki tō
 msgid "Copy {name} {version} to ~/Games/Pogue and install it"
 msgstr "Tāruatia a {name} {version} ki ~/Games/Pogue, ka tāuta ai"
 
-#: src/wingames.rs:1173
+#: src/wingames.rs:1175
 msgid "Copying Windows' setup disks into one folder"
 msgstr "E tārua ana i ngā kōpae tāuta o Windows ki te kōpaki kotahi"
 
@@ -1520,7 +1520,7 @@ msgstr "E hanga ana i te kuhimua Wine ki te kōpaki {folder}"
 msgid "Creating the Wine prefix {folder}"
 msgstr "E hanga ana i te kuhimua Wine {folder}"
 
-#: src/wingames.rs:657
+#: src/wingames.rs:659
 msgid "Creating the Wine prefix {prefix}"
 msgstr "E hanga ana i te kuhimua Wine {prefix}"
 
@@ -1528,7 +1528,7 @@ msgstr "E hanga ana i te kuhimua Wine {prefix}"
 msgid "Creative's Sound Blaster 16 driver, with FM music (downloaded from the Internet Archive)"
 msgstr "Te pūtaraiwa Sound Blaster 16 o Creative, me te pūoro FM (ka tikiakehia mai i te Internet Archive)"
 
-#: src/knownapps_schema.rs:195
+#: src/knownapps_schema.rs:200
 msgid "Ctrl"
 msgstr "Ctrl"
 
@@ -1544,7 +1544,7 @@ msgstr "Ritenga motuhake"
 msgid "Custom…"
 msgstr "Ritenga motuhake…"
 
-#: src/knownapps_schema.rs:182
+#: src/knownapps_schema.rs:187
 msgid "D-pad"
 msgstr "Papa ahunga"
 
@@ -1553,7 +1553,7 @@ msgstr "Papa ahunga"
 msgid "DOS game"
 msgstr "Kēmu DOS"
 
-#: src/ui/windows.rs:1542
+#: src/ui/windows.rs:1552
 msgid "DOS games find it as drive D:, with its CD music."
 msgstr "Ka kitea e ngā kēmu DOS hei puku D:, me ōna pūoro CD."
 
@@ -1586,11 +1586,11 @@ msgid "Default ({program})"
 msgstr "Taunoa ({program})"
 
 #: src/ui/windows.rs:937
-#: src/ui/windows.rs:1505
+#: src/ui/windows.rs:1515
 msgid "Default icon"
 msgstr "Ata taunoa"
 
-#: src/knownapps_schema.rs:199
+#: src/knownapps_schema.rs:204
 msgid "Delete"
 msgstr "Muku"
 
@@ -1663,11 +1663,11 @@ msgstr "Kua oti"
 msgid "Double-clicking one on the desktop runs it with wine-pogue's Wine, in a Wine prefix kept for these (~/.local/share/pogue/prefixes/default)."
 msgstr "Ki te pāwhiri-rua koe i tētahi i te papamahi, ka whakahaerehia ki te Wine o wine-pogue, i tētahi kuhimua Wine e puritia ana mō ēnei (~/.local/share/pogue/prefixes/default)."
 
-#: src/knownapps_schema.rs:198
+#: src/knownapps_schema.rs:203
 msgid "Down"
 msgstr "Raro"
 
-#: src/ui/arcade.rs:985
+#: src/ui/arcade.rs:995
 msgid "Download a missing file here when the control app doesn't answer"
 msgstr "Tikiakehia ki konei tētahi kōnae e ngaro ana ina kore te taupānga whakahaere e whakautu"
 
@@ -1701,8 +1701,8 @@ msgstr "E tikiake ana ({size})"
 msgid "Downloading the Windows 3.x runtimes (Visual Basic, Entertainment Pack libraries)"
 msgstr "E tikiake ana i ngā wāhanga whakahaere Windows 3.x (Visual Basic, ngā puna (libraries) o Entertainment Pack)"
 
-#: src/wingames.rs:1181
-#: src/wingames.rs:1250
+#: src/wingames.rs:1183
+#: src/wingames.rs:1252
 msgid "Downloading the drivers Pogue puts into it"
 msgstr "E tikiake ana i ngā pūtaraiwa ka whakaurua e Pogue ki roto"
 
@@ -1773,28 +1773,28 @@ msgstr "Ngā tiakinga o mua o {title}"
 msgid "Empty: your first name"
 msgstr "Ki te piako: tō ingoa tuatahi"
 
-#: src/knownapps_schema.rs:199
+#: src/knownapps_schema.rs:204
 msgid "End"
 msgstr "End"
 
-#: src/ui/arcade.rs:848
+#: src/ui/arcade.rs:858
 msgid "End the session"
 msgstr "Whakamutua te wāhanga"
 
-#: src/ui/arcade.rs:999
+#: src/ui/arcade.rs:1009
 msgid "End the session first."
 msgstr "Whakamutua te wāhanga i te tuatahi."
 
-#: src/knownapps_schema.rs:194
+#: src/knownapps_schema.rs:199
 msgid "Enter"
 msgstr "Enter"
 
 #: src/ui/windows.rs:941
-#: src/ui/windows.rs:1514
+#: src/ui/windows.rs:1524
 msgid "Environment variables (NAME=value, one per line):"
 msgstr "Tāupe taiao (NAME=value, kotahi ki ia rārangi):"
 
-#: src/knownapps_schema.rs:194
+#: src/knownapps_schema.rs:199
 msgid "Esc"
 msgstr "Esc"
 
@@ -1861,6 +1861,11 @@ msgstr "Kua rite ngā mea katoa ki te tākaro"
 #: src/ui/android.rs:159
 msgid "Everything it needs is on this computer already: there's nothing to download."
 msgstr "Kei tēnei rorohiko kē ngā mea katoa e hiahiatia ana: kāore he mea hei tikiake."
+
+#: src/apps.rs:280
+#: src/knownapps_schema.rs:131
+msgid "Everywhere"
+msgstr "Ki ngā wāhi katoa"
 
 #: src/standard.rs:114
 msgid "Exact"
@@ -2029,7 +2034,7 @@ msgstr "Mō tētahi kēmu i raru me te kore hapa: i mutu, i tōtoka, kāore i wh
 msgid "For a regular Windows game: its .exe"
 msgstr "Mō tētahi kēmu Windows noa: tōna .exe"
 
-#: src/ui/arcade.rs:755
+#: src/ui/arcade.rs:765
 msgid "For an internet café or a club, where many people play at this computer. It is locked until you give a visitor time, and locks again when the time is over. A visitor sees the games and nothing else of Pogue, and what they save goes when their session ends. Your own saves are never touched."
 msgstr "Mō te kāwhe ipurangi, te karapu rānei, he tokomaha ngā tāngata e tākaro ana i tēnei rorohiko. Ka noho raka te rorohiko kia hoatu rā anō e koe he wā ki tētahi manuhiri, ā, ka raka anō ina pau te wā. Ko ngā kēmu anake o Pogue ka kitea e te manuhiri, ā, ka mukua āna tiakinga ina mutu tana wāhanga. Kāore rawa e pāngia āu ake tiakinga."
 
@@ -2037,11 +2042,11 @@ msgstr "Mō te kāwhe ipurangi, te karapu rānei, he tokomaha ngā tāngata e t�
 msgid "For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game"
 msgstr "Mō ngā kēmu ārakeiti, me ngā kōpae kei roto ērā momo kēmu, ka tīmata hei putanga whakamātautau, ā, ka tono kia wetekina te putanga katoa"
 
-#: src/knownapps_schema.rs:144
+#: src/knownapps_schema.rs:149
 msgid "For games from 1989 to 1991"
 msgstr "Mō ngā kēmu o 1989 ki 1991"
 
-#: src/knownapps_schema.rs:145
+#: src/knownapps_schema.rs:150
 msgid "For games from 1992 on, and most DOS/4GW games"
 msgstr "Mō ngā kēmu mai i 1992, me te nuinga o ngā kēmu DOS/4GW"
 
@@ -2057,11 +2062,11 @@ msgstr "Kia pērā ai, ka kitea hoki koe e ētahi atu: tō gamertag, tō whakaah
 msgid "For the games of the PlayStation and most other consoles, from their next start. The one that saves power makes a laptop last longer and is slower."
 msgstr "Mō ngā kēmu o te PlayStation me te nuinga o ētahi atu pūrere kēmu, mai i te tīmatanga e whai ake nei o ia kēmu. Mā te mea penapena hiko ka roa ake te mau o te hiko o te rorohiko pōnaho, engari he pōturi ake."
 
-#: src/ui/arcade.rs:411
+#: src/ui/arcade.rs:412
 msgid "For the owner…"
 msgstr "Mō te rangatira…"
 
-#: src/ui/arcade.rs:895
+#: src/ui/arcade.rs:905
 msgid "Forget"
 msgstr "Wareware"
 
@@ -2089,7 +2094,7 @@ msgstr "Whakarerekētanga mokatere tāpare"
 msgid "Framework packages and DLLs"
 msgstr "Ngā mōkihi anga me ngā DLL"
 
-#: src/ui/arcade.rs:819
+#: src/ui/arcade.rs:829
 msgid "Free, and locked"
 msgstr "E wātea ana, kua rakaina"
 
@@ -2217,7 +2222,7 @@ msgstr "Ngā kēmu mō ngā pūrere kēmu a Sega, kua whakaritea ki Pogue"
 msgid "Games for every PlayStation, set up in Pogue"
 msgstr "Ngā kēmu mō ngā PlayStation katoa, kua whakaritea ki Pogue"
 
-#: src/ui/arcade.rs:902
+#: src/ui/arcade.rs:912
 msgid "Games for visitors"
 msgstr "Ngā kēmu mā ngā manuhiri"
 
@@ -2297,7 +2302,7 @@ msgstr "E tiki ana i tētahi kōnae i ngā kaimahi…"
 msgid "Getting ready for Android games"
 msgstr "E whakarite ana mō ngā kēmu Android"
 
-#: src/ui/arcade.rs:823
+#: src/ui/arcade.rs:833
 msgid "Getting ready for a visitor"
 msgstr "E whakarite ana mō tētahi manuhiri"
 
@@ -2305,11 +2310,11 @@ msgstr "E whakarite ana mō tētahi manuhiri"
 msgid "Getting ready for {console} games"
 msgstr "E whakarite ana mō ngā kēmu {console}"
 
-#: src/ui/arcade.rs:290
+#: src/ui/arcade.rs:291
 msgid "Getting ready for {name}…"
 msgstr "E whakarite ana mō {name}…"
 
-#: src/ui/arcade.rs:291
+#: src/ui/arcade.rs:292
 msgid "Getting ready…"
 msgstr "E whakarite ana…"
 
@@ -2317,11 +2322,11 @@ msgstr "E whakarite ana…"
 msgid "Getting the game ready. The first time takes a few minutes."
 msgstr "E whakarite ana i te kēmu. He meneti torutoru te roa i te wā tuatahi."
 
-#: src/ui/arcade.rs:352
+#: src/ui/arcade.rs:353
 msgid "Getting the games ready ({i} of {n})"
 msgstr "E whakarite ana i ngā kēmu ({i} o {n})"
 
-#: src/ui/arcade.rs:333
+#: src/ui/arcade.rs:334
 msgid "Getting your saves: {n}%"
 msgstr "E tiki ana i āu tiakinga: {n} %"
 
@@ -2377,12 +2382,12 @@ msgstr "He rūma tatari tōna mō {title}"
 msgid "Have more memory and processor time when in front (game mode)"
 msgstr "Te whai pūmahara me te wā tukatuka nui ake i a ia kei mua (aratau kēmu)"
 
-#: src/ui/arcade.rs:1007
+#: src/ui/arcade.rs:1017
 msgid "Heading"
 msgstr "Pane"
 
 #: src/apps.rs:247
-#: src/knownapps_schema.rs:126
+#: src/knownapps_schema.rs:128
 msgid "Hidden until the mouse moves"
 msgstr "Huna, kia neke rā anō te kiore"
 
@@ -2423,7 +2428,7 @@ msgstr "Ki te piki ake te taumira, ka koi ake te whakaahua, ka nui ake hoki te m
 msgid "Hold back keyboard and mouse input from other apps"
 msgstr "Te pupuri i te tāuru papapātuhi me te kiore i ētahi atu taupānga"
 
-#: src/knownapps_schema.rs:199
+#: src/knownapps_schema.rs:204
 msgid "Home"
 msgstr "Home"
 
@@ -2551,7 +2556,7 @@ msgstr "Kawemaihia ngā anga e ngaro ana i tētahi kōpaki…"
 msgid "Importing framework packages from {folder}"
 msgstr "E kawemai ana i ngā mōkihi anga i te kōpaki {folder}"
 
-#: src/ui/arcade.rs:969
+#: src/ui/arcade.rs:979
 msgid "In Pogue Manager you can keep a visitor as a customer. Their saves are stored there, and are at every computer they come back to."
 msgstr "I roto i a Pogue Manager ka taea e koe te tāpiri i tētahi manuhiri hei kiritaki. Ka puritia āna tiakinga ki reira, ā, ina hoki mai ia, ka wātea aua tiakinga ahakoa te rorohiko ka whakamahia e ia."
 
@@ -2575,7 +2580,7 @@ msgstr "Ki tētahi matapihi"
 msgid "In arcade mode games come and go through the owner's desk only."
 msgstr "I te aratau ārakeiti, mā te rorohiko o te rangatira anake ngā kēmu e tuku mai, e tuku atu."
 
-#: src/ui/arcade.rs:983
+#: src/ui/arcade.rs:993
 msgid "In arcade mode this computer never looks for updates by itself. The control app downloads them once for every computer and installs them when nobody plays. You can still look for them here yourself, under Updates in Settings."
 msgstr "I te aratau ārakeiti, kāore rawa tēnei rorohiko e rapu aunoa i ngā whakahoutanga. Ka tikiakehia e te taupānga whakahaere, kia kotahi noa te wā mō ngā rorohiko katoa, ā, ka tāutahia i te wā kāore he tangata e tākaro ana. Ka taea tonu e koe anō te rapu i konei, i ngā Tautuhinga, i te wāhanga Whakahoutanga."
 
@@ -2619,7 +2624,7 @@ msgstr "Whakaurua ngā tukunga whakamātau"
 msgid "Include the frameworks it uses ({size})"
 msgstr "Whakaurua ngā anga e whakamahia ana e ia ({size})"
 
-#: src/knownapps_schema.rs:199
+#: src/knownapps_schema.rs:204
 msgid "Insert"
 msgstr "Insert"
 
@@ -2695,7 +2700,7 @@ msgstr "Tāutahia a {version}"
 msgid "Installed data"
 msgstr "Raraunga kua tāutahia"
 
-#: src/wingames.rs:928
+#: src/wingames.rs:930
 msgid "Installer running: finish it in its own window ({file})"
 msgstr "Kei te whakahaere te kaitāuta: whakaotia i tōna ake matapihi ({file})"
 
@@ -2768,7 +2773,7 @@ msgstr "Ka noho ki te kōpaki {folder}."
 msgid "It is installed on the console, and only games on a disc or in a file can be sent"
 msgstr "Kua tāutahia ki te pūrere kēmu, ā, ko ngā kēmu kei tētahi kōpae, kei tētahi kōnae rānei anake ka taea te tuku"
 
-#: src/ui/arcade.rs:316
+#: src/ui/arcade.rs:317
 msgid "It is kept until {time}."
 msgstr "Ka puritia tō kēmu tae atu ki te {time}."
 
@@ -2784,7 +2789,7 @@ msgstr "Tērā pea kua tangohia. Huakina a Pogue kia tāutahia anō."
 msgid "It may have been uninstalled. Open Pogue to see what is."
 msgstr "Tērā pea kua wetetāutahia. Huakina a Pogue kia kite ai koe i ngā mea kua tāutahia."
 
-#: src/ui/arcade.rs:1037
+#: src/ui/arcade.rs:1047
 msgid "It needs KWin or Mutter, and neither is on this computer. KDE Plasma brings KWin; on GNOME, install the package called mutter."
 msgstr "Me whai i a KWin, i a Mutter rānei, engari kāore tētahi o ēnei i tēnei rorohiko. Ka tae mai a KWin me KDE Plasma; i GNOME, tāutahia te mōkihi ko mutter te ingoa."
 
@@ -2804,7 +2809,7 @@ msgstr "Ka tīmata ia ki runga i a MS-DOS {version} ({file}). Ka whakahokia ki t
 msgid "It starts only for those who are ready."
 msgstr "Ka tīmata mō te hunga anake kua rite."
 
-#: src/ui/arcade.rs:278
+#: src/ui/arcade.rs:279
 msgid "It takes a moment. Your time begins when everything is ready."
 msgstr "He wā poto noa iho. Ka tīmata tō wā ina rite ngā mea katoa."
 
@@ -2812,11 +2817,11 @@ msgstr "He wā poto noa iho. Ka tīmata tō wā ina rite ngā mea katoa."
 msgid "It uses no framework packages (VCLibs, .NET Native, WinUI) that wine-pogue has."
 msgstr "Kāore ia e whakamahi i ngā mōkihi anga (VCLibs, .NET Native, WinUI) kei a wine-pogue."
 
-#: src/ui/arcade.rs:1040
+#: src/ui/arcade.rs:1050
 msgid "It uses {program}."
 msgstr "Ka whakamahia a {program}."
 
-#: src/ui/arcade.rs:703
+#: src/ui/arcade.rs:704
 msgid "It was locked from the desk."
 msgstr "Nā ngā kaimahi i raka."
 
@@ -3004,63 +3009,63 @@ msgstr "Papapātuhi"
 msgid "Keyboard and mouse"
 msgstr "Papapātuhi me te kiore"
 
-#: src/knownapps_schema.rs:211
+#: src/knownapps_schema.rs:216
 msgid "Keypad *"
 msgstr "Papa nama *"
 
-#: src/knownapps_schema.rs:211
+#: src/knownapps_schema.rs:216
 msgid "Keypad +"
 msgstr "Papa nama +"
 
-#: src/knownapps_schema.rs:211
+#: src/knownapps_schema.rs:216
 msgid "Keypad -"
 msgstr "Papa nama -"
 
-#: src/knownapps_schema.rs:212
+#: src/knownapps_schema.rs:217
 msgid "Keypad ."
 msgstr "Papa nama ."
 
-#: src/knownapps_schema.rs:211
+#: src/knownapps_schema.rs:216
 msgid "Keypad /"
 msgstr "Papa nama /"
 
-#: src/knownapps_schema.rs:209
+#: src/knownapps_schema.rs:214
 msgid "Keypad 0"
 msgstr "Papa nama 0"
 
-#: src/knownapps_schema.rs:209
+#: src/knownapps_schema.rs:214
 msgid "Keypad 1"
 msgstr "Papa nama 1"
 
-#: src/knownapps_schema.rs:209
+#: src/knownapps_schema.rs:214
 msgid "Keypad 2"
 msgstr "Papa nama 2"
 
-#: src/knownapps_schema.rs:209
+#: src/knownapps_schema.rs:214
 msgid "Keypad 3"
 msgstr "Papa nama 3"
 
-#: src/knownapps_schema.rs:209
+#: src/knownapps_schema.rs:214
 msgid "Keypad 4"
 msgstr "Papa nama 4"
 
-#: src/knownapps_schema.rs:210
+#: src/knownapps_schema.rs:215
 msgid "Keypad 5"
 msgstr "Papa nama 5"
 
-#: src/knownapps_schema.rs:210
+#: src/knownapps_schema.rs:215
 msgid "Keypad 6"
 msgstr "Papa nama 6"
 
-#: src/knownapps_schema.rs:210
+#: src/knownapps_schema.rs:215
 msgid "Keypad 7"
 msgstr "Papa nama 7"
 
-#: src/knownapps_schema.rs:210
+#: src/knownapps_schema.rs:215
 msgid "Keypad 8"
 msgstr "Papa nama 8"
 
-#: src/knownapps_schema.rs:210
+#: src/knownapps_schema.rs:215
 msgid "Keypad 9"
 msgstr "Papa nama 9"
 
@@ -3108,7 +3113,7 @@ msgstr "Pokatata"
 msgid "Leave fullscreen (F11)"
 msgstr "Puta i te mata katoa (F11)"
 
-#: src/ui/arcade.rs:1006
+#: src/ui/arcade.rs:1016
 msgid "Leave one empty for Pogue's own text. You can also change them in Pogue Manager."
 msgstr "Waiho kia wātea tētahi mō te kupu ake a Pogue. Ka taea hoki te huri i roto i a Pogue Manager."
 
@@ -3120,32 +3125,32 @@ msgstr "Tīpokahia ētahi whakaahua"
 msgid "Leave the lobby"
 msgstr "Wehe i te rūma tatari"
 
-#: src/knownapps_schema.rs:198
+#: src/knownapps_schema.rs:203
 msgid "Left"
 msgstr "Mauī"
 
-#: src/knownapps_schema.rs:196
+#: src/knownapps_schema.rs:201
 msgid "Left Alt"
 msgstr "Alt mauī"
 
-#: src/knownapps_schema.rs:196
+#: src/knownapps_schema.rs:201
 msgid "Left Ctrl"
 msgstr "Ctrl mauī"
 
-#: src/knownapps_schema.rs:197
+#: src/knownapps_schema.rs:202
 msgid "Left Shift"
 msgstr "Shift mauī"
 
-#: src/knownapps_schema.rs:213
+#: src/knownapps_schema.rs:218
 msgid "Left mouse button"
 msgstr "Pātene kiore mauī"
 
-#: src/knownapps_schema.rs:183
+#: src/knownapps_schema.rs:188
 #: src/standard.rs:220
 msgid "Left stick"
 msgstr "Kakautohu mauī"
 
-#: src/knownapps_schema.rs:180
+#: src/knownapps_schema.rs:185
 msgid "Left stick click (L3)"
 msgstr "Pēhi kakautohu mauī (L3)"
 
@@ -3218,25 +3223,25 @@ msgstr "Te uta i ngā DLL i ōna ake kōpaki i te tuatahi"
 msgid "Location"
 msgstr "Tauwāhi"
 
-#: src/ui/arcade.rs:842
+#: src/ui/arcade.rs:852
 msgid "Lock"
 msgstr "Raka"
 
-#: src/ui/arcade.rs:828
+#: src/ui/arcade.rs:838
 msgid "Locked, with {n} minute left"
 msgid_plural "Locked, with {n} minutes left"
 msgstr[0] "Kua rakaina, e toe ana te meneti ({n})"
 msgstr[1] "Kua rakaina, e toe ana ngā meneti e {n}"
 
-#: src/ui/arcade.rs:821
+#: src/ui/arcade.rs:831
 msgid "Locked. The visitor's session has no time limit."
 msgstr "Kua rakaina. Kāore he tepe wā o te wāhanga a te manuhiri."
 
-#: src/ui/arcade.rs:826
+#: src/ui/arcade.rs:836
 msgid "Locked: the visitor's time is over"
 msgstr "Kua rakaina: kua pau te wā o te manuhiri"
 
-#: src/ui/arcade.rs:825
+#: src/ui/arcade.rs:835
 msgid "Locked: the visitor's time is over. The session closes by itself in {time}."
 msgstr "Kua rakaina: kua pau te wā o te manuhiri. Te wā i mua i te mutunga aunoa o te wāhanga: {time}."
 
@@ -3293,7 +3298,7 @@ msgid "Looking for other players…"
 msgstr "E rapu ana i ētahi atu kaitākaro…"
 
 #: src/iso.rs:690
-#: src/wingames.rs:966
+#: src/wingames.rs:968
 msgid "Looking for what it installed"
 msgstr "E rapu ana i ngā mea i tāutahia e ia"
 
@@ -3420,7 +3425,7 @@ msgstr "Pūmahara:"
 msgid "Microphone"
 msgstr "Hopuoro"
 
-#: src/knownapps_schema.rs:213
+#: src/knownapps_schema.rs:218
 msgid "Middle mouse button"
 msgstr "Pātene kiore waenga"
 
@@ -3436,7 +3441,7 @@ msgstr "Whakamōkito"
 msgid "Minimise while a game runs"
 msgstr "Whakamōkito i te wā e whakahaere ana tētahi kēmu"
 
-#: src/ui/arcade.rs:952
+#: src/ui/arcade.rs:962
 msgid "Minutes until the session closes by itself"
 msgstr "Ngā meneti i mua i te mutunga aunoa o te wāhanga"
 
@@ -3469,7 +3474,7 @@ msgstr "E tāmau ana i te ISO mā fuseiso"
 msgid "Mounting the ISO with udisks"
 msgstr "E tāmau ana i te ISO mā udisks"
 
-#: src/knownapps_schema.rs:217
+#: src/knownapps_schema.rs:222
 msgid "Mouse"
 msgstr "Kiore"
 
@@ -3535,11 +3540,11 @@ msgstr "Tākaro ā-whatunga"
 msgid "Network play (IPX):"
 msgstr "Tākaro ā-whatunga (IPX):"
 
-#: src/ui/arcade.rs:775
+#: src/ui/arcade.rs:785
 msgid "New code"
 msgstr "Waehere hou"
 
-#: src/ui/arcade.rs:343
+#: src/ui/arcade.rs:344
 msgid "New games are coming: {n} of {all} are here"
 msgstr "Kei te haere mai he kēmu hou: kua tae mai te {n} o {all}"
 
@@ -3576,7 +3581,7 @@ msgstr "Nintendo, Sega rānei"
 msgid "Nintendo or Sega game"
 msgstr "Kēmu Nintendo, Sega rānei"
 
-#: src/knownapps_schema.rs:152
+#: src/knownapps_schema.rs:157
 msgid "No CRT effects: every pixel square and sharp"
 msgstr "Kāore he pānga CRT: he tapawhā, he koi ia pika"
 
@@ -3605,7 +3610,7 @@ msgstr "Kāore he pūmana kēmu kua honoa mai."
 msgid "No copy was made the last time: {why}"
 msgstr "Kāore i hangaia he tārua i te wā whakamutunga: {why}"
 
-#: src/ui/arcade.rs:552
+#: src/ui/arcade.rs:553
 msgid "No game has this in its name."
 msgstr "Kāore he kēmu kei tōna ingoa ēnei kupu."
 
@@ -3641,7 +3646,7 @@ msgstr "Kāore he tiaki mata"
 msgid "No skin chosen: the game's own."
 msgstr "Kāore anō kia kōwhiria he kiri: ko tō te kēmu ake."
 
-#: src/ui/arcade.rs:839
+#: src/ui/arcade.rs:849
 msgid "No time runs out, until you lock the computer, end the session or give a time."
 msgstr "Kāore te wā e pau, kia rakaina rā anō e koe te rorohiko, kia whakamutua te wāhanga, kia hoatu rānei he wā."
 
@@ -3660,7 +3665,7 @@ msgstr "Kāore tētahi (waiho mā te papamahi)"
 #: src/guestos.rs:186
 #: src/ps3.rs:32
 #: src/ui/windows.rs:923
-#: src/ui/windows.rs:1526
+#: src/ui/windows.rs:1536
 msgid "None"
 msgstr "Kāore"
 
@@ -3703,7 +3708,7 @@ msgid "Not installed yet: start it to install Windows from {media}."
 msgstr "Kāore anō kia tāutahia: whakarewahia kia tāutahia a Windows mai i {media}."
 
 #: src/background.rs:148
-#: src/ui/arcade.rs:639
+#: src/ui/arcade.rs:640
 #: src/ui/consoles.rs:417
 #: src/ui/consoles.rs:478
 #: src/ui/dialogs.rs:427
@@ -3738,8 +3743,8 @@ msgstr "Kāore a Pogue e whakaae ki ēnei mai i a {name}, nā te mea he rerekē 
 msgid "Not there at the moment. Its games stay in the library."
 msgstr "Kāore i reira i tēnei wā. Ka noho tonu ōna kēmu ki te puna."
 
-#: src/knownapps_schema.rs:193
-#: src/knownapps_schema.rs:217
+#: src/knownapps_schema.rs:198
+#: src/knownapps_schema.rs:222
 #: src/standard.rs:205
 #: src/standard.rs:206
 #: src/ui/folders.rs:215
@@ -3762,15 +3767,17 @@ msgstr "Kāore he mea e toe ana"
 msgid "Nothing to remove"
 msgstr "Kāore he mea hei tango"
 
-#: src/knownapps_schema.rs:207
+#: src/knownapps_schema.rs:212
 msgid "Num Lock"
 msgstr "Num Lock"
 
-#: src/ui/arcade.rs:537
-#: src/ui/arcade.rs:644
+#: src/ui/arcade.rs:538
+#: src/ui/arcade.rs:645
 msgid "OK"
 msgstr "OK"
 
+#: src/apps.rs:283
+#: src/knownapps_schema.rs:131
 #: src/psx.rs:16
 #: src/standard.rs:80
 #: src/standard.rs:112
@@ -3840,7 +3847,7 @@ msgstr "Ka mukua ngā tārua tawhito i roto i te wā. Kāore rawa e mukua te tā
 msgid "On"
 msgstr "Kā"
 
-#: src/ui/arcade.rs:1034
+#: src/ui/arcade.rs:1044
 msgid "On a normal desktop a visitor can still get to other programs with the keyboard. With this, the login screen has a session called Pogue Arcade, where there is only Pogue. Give visitors a user account of their own, which doesn't need your password, and choose the session there."
 msgstr "I te papamahi noa, ka taea tonu e te manuhiri te toro ki ētahi atu hōtaka mā te papapātuhi. Mā tēnei, ka puta ki te mata takiuru tētahi wāhanga ko Pogue Arcade te ingoa, ko Pogue anake kei roto. Hoatu ki ngā manuhiri he pūkete kaiwhakamahi kāore e hiahiatia ana tō kupuhipa, ka kōwhiri ai i taua wāhanga i te mata takiuru."
 
@@ -3929,6 +3936,16 @@ msgstr "Mō te hunga anake kei a rātou te kēmu: kāore e taea te tuku ({reason
 msgid "Only games set up in Pogue itself can be sent"
 msgstr "Ko ngā kēmu anake i whakaritea i roto tonu i a Pogue ka taea te tuku"
 
+#: src/apps.rs:281
+#: src/knownapps_schema.rs:131
+msgid "Only in windows"
+msgstr "Ki ngā matapihi anake"
+
+#: src/apps.rs:282
+#: src/knownapps_schema.rs:131
+msgid "Only over full screen games"
+msgstr "Ki runga anake i ngā kēmu mata katoa"
+
 #: src/ui/sidebar.rs:483
 msgid "Only the first version of a game has a launcher: add the others to Steam, or start them here"
 msgstr "Ko te putanga tuatahi anake o tētahi kēmu he pokatata tōna: tāpirihia ērā atu ki Steam, whakarewahia rānei i konei"
@@ -3948,7 +3965,7 @@ msgstr "Mā wine-pogue e huaki ngā kōnae .exe me .msi"
 
 #: src/run_mode.rs:256
 #: src/tray.rs:126
-#: src/ui/arcade.rs:448
+#: src/ui/arcade.rs:449
 msgid "Open Pogue"
 msgstr "Huakina a Pogue"
 
@@ -4018,7 +4035,7 @@ msgstr "Te huaki i ngā kōnae {types}"
 msgid "Opened {when}"
 msgstr "I huakina {when}"
 
-#: src/ui/arcade.rs:391
+#: src/ui/arcade.rs:392
 msgid "Opens this computer in Pogue Manager"
 msgstr "Ka huakina tēnei rorohiko i roto i a Pogue Manager"
 
@@ -4145,11 +4162,11 @@ msgstr "E tākai ana i a {title} ki tētahi .appx"
 msgid "Packs the game's package folder into one package file again, to keep or install on another computer. Pogue and wine-pogue install it as it is. It isn't signed: Windows only installs it once you sign it yourself."
 msgstr "Ka tākaia anō te kōpaki mōkihi o te kēmu ki tētahi kōnae mōkihi kotahi, hei pupuri, hei tāuta rānei ki tētahi atu rorohiko. Ka tāutahia e Pogue me wine-pogue kia pērā tonu. Kāore anō kia hainatia: ka tāutahia e Windows anake ina hainatia e koe anō."
 
-#: src/knownapps_schema.rs:199
+#: src/knownapps_schema.rs:204
 msgid "Page Down"
 msgstr "Page Down"
 
-#: src/knownapps_schema.rs:199
+#: src/knownapps_schema.rs:204
 msgid "Page Up"
 msgstr "Page Up"
 
@@ -4157,7 +4174,7 @@ msgstr "Page Up"
 msgid "Pair"
 msgstr "Hono"
 
-#: src/ui/arcade.rs:873
+#: src/ui/arcade.rs:883
 msgid "Pair with the control app…"
 msgstr "Honoa ki te taupānga whakahaere…"
 
@@ -4165,7 +4182,7 @@ msgstr "Honoa ki te taupānga whakahaere…"
 msgid "Pair with {name}"
 msgstr "Hono ki a {name}"
 
-#: src/ui/arcade.rs:894
+#: src/ui/arcade.rs:904
 msgid "Paired with {name}"
 msgstr "Kua honoa ki a {name}"
 
@@ -4181,11 +4198,11 @@ msgstr "Mana mātua"
 msgid "Party chat and joining friends' parties"
 msgstr "Te kōrerorero ā-rōpū me te hono atu ki ngā rōpū o ō hoa"
 
-#: src/knownapps_schema.rs:208
+#: src/knownapps_schema.rs:213
 msgid "Pause"
 msgstr "Pause"
 
-#: src/knownapps_schema.rs:146
+#: src/knownapps_schema.rs:151
 msgid "Pentium (as fast as it goes)"
 msgstr "Pentium (kia tere rawa)"
 
@@ -4253,15 +4270,15 @@ msgstr "Te mōrahi o ngā whakaahua i te hēkona. Ka tere rawa ētahi kēmu ki t
 msgid "Pictures made for old monitors are as tall as they were there."
 msgstr "Ka rite te teitei o ngā whakaahua i hangaia mō ngā mata tawhito ki tō rātou teitei i reira."
 
-#: src/knownapps_schema.rs:163
+#: src/knownapps_schema.rs:168
 msgid "Pixel art smoothed into curves"
 msgstr "Toi pika kua whakamaenetia hei kōpiko"
 
-#: src/knownapps_schema.rs:160
+#: src/knownapps_schema.rs:165
 msgid "Pixel perfect"
 msgstr "Pika tika"
 
-#: src/knownapps_schema.rs:161
+#: src/knownapps_schema.rs:166
 msgid "Pixel perfect with scanlines"
 msgstr "Pika tika me ngā rārangi matawai"
 
@@ -4292,7 +4309,7 @@ msgstr "Tākaro tahi ki te pūrere kēmu kotahi"
 msgid "Play time"
 msgstr "Wā tākaro"
 
-#: src/ui/arcade.rs:563
+#: src/ui/arcade.rs:564
 #: src/ui/game_menu.rs:286
 #: src/ui/nearby.rs:106
 msgid "Play with others nearby…"
@@ -4342,7 +4359,7 @@ msgstr "Kāore anō kia whakaritea ngā kēmu PlayStation: whakatakahia mai tēt
 msgid "Player 1 has your saves. The others have saves of their own, kept for the next time."
 msgstr "Kei te kaitākaro 1 āu tiakinga. He tiakinga motuhake ā ērā atu, ka puritia mō te wā e tākaro anō ai koutou."
 
-#: src/ui/arcade.rs:939
+#: src/ui/arcade.rs:949
 msgid "Player names"
 msgstr "Ingoa kaitākaro"
 
@@ -4383,7 +4400,7 @@ msgstr "Ngā kaitākaro i tō whatunga"
 msgid "Playing"
 msgstr "Te tākaro"
 
-#: src/ui/arcade.rs:972
+#: src/ui/arcade.rs:982
 #: src/ui/nearby.rs:297
 #: src/ui/nearby.rs:345
 #: src/ui/nearby.rs:413
@@ -4395,15 +4412,15 @@ msgstr "Ngā kaitākaro e tata ana"
 msgid "Plays {title}"
 msgstr "E tākaro ana i a {title}"
 
-#: src/ui/arcade.rs:276
+#: src/ui/arcade.rs:277
 msgid "Pogue Manager adds it by itself once it is open there, and sends the games."
 msgstr "Ka tāpirihia aunoatia tēnei rorohiko e Pogue Manager ina tuwhera a Pogue Manager i reira, ā, ka tukuna mai ngā kēmu."
 
-#: src/ui/arcade.rs:339
+#: src/ui/arcade.rs:340
 msgid "Pogue Manager shows the same letters and digits if it is the right one."
 msgstr "Ka whakaaturia e Pogue Manager aua reta me aua mati anō mēnā koia te mea tika."
 
-#: src/ui/arcade.rs:858
+#: src/ui/arcade.rs:868
 msgid "Pogue Manager, on your own computer, shows every computer in arcade mode in your network and gives time to them. Pair it once with each."
 msgstr "Ka whakaatu a Pogue Manager, i tō ake rorohiko, i ngā rorohiko katoa o tō whatunga kei te aratau ārakeiti, ā, māna e hoatu he wā ki ia rorohiko. Honoa te taupānga ki ia rorohiko, kia kotahi noa te wā."
 
@@ -4532,6 +4549,10 @@ msgstr "Kua rite ngā kuhimua o Pogue, ā, kua tikiakehia ngā wāhanga whakahae
 msgid "Pogue's prefixes are ready; some downloads failed ({what}), tried again on the next start"
 msgstr "Kua rite ngā kuhimua o Pogue; kāore i tutuki ētahi tikiakenga ({what}), ka ngana anō ā te tīmatanga e whai ake nei"
 
+#: src/ui/windows.rs:1449
+msgid "Pogue's title bar on the game's windows. Over a full screen game it comes when you rest the pointer at the top edge and then move it onto the small tab that appears there."
+msgstr "Te pae taitara o Pogue ki ngā matapihi o te kēmu. I runga i tētahi kēmu mata katoa, ka puta mai ina waiho e koe te atatohu ki te tapa o runga, kātahi ka nekehia ki te ripa iti ka puta i reira."
+
 #: src/standard.rs:195
 #: src/standard.rs:222
 msgid "Pointer speed"
@@ -4581,7 +4602,7 @@ msgid "Program"
 msgstr "Hōtaka"
 
 #: src/ui/sidebar.rs:582
-#: src/ui/windows.rs:1477
+#: src/ui/windows.rs:1487
 msgid "Program to start:"
 msgstr "Hōtaka hei whakarewa:"
 
@@ -4605,7 +4626,7 @@ msgstr "Mēnā he maha, wehea ki te piko. Ka whai mana tēnei ki ngā kēmu o ng
 msgid "Put inside the package, in its redist folder, where wine-pogue takes them from on install: it then sets the game up with no downloads. Windows ignores the folder."
 msgstr "Ka whakaurua ki roto i te mōkihi, ki tōna kōpaki redist, ka tangohia mai e wine-pogue i reira ina tāutahia: kātahi ka whakaritea te kēmu me te kore tikiake. Kāore a Windows e aro ki te kōpaki."
 
-#: src/wingames.rs:596
+#: src/wingames.rs:598
 msgid "Putting DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) in the prefix"
 msgstr "E whakauru ana i a DXVK me vkd3d-proton (Direct3D 10 ki te 12 i runga i a Vulkan) ki te kuhimua"
 
@@ -4808,7 +4829,7 @@ msgstr "Tangohia a Pogue i tēnei rorohiko…"
 msgid "Remove from Steam"
 msgstr "Tangohia i Steam"
 
-#: src/ui/arcade.rs:1042
+#: src/ui/arcade.rs:1052
 msgid "Remove it from the login screen…"
 msgstr "Tangohia i te mata takiuru…"
 
@@ -4870,7 +4891,7 @@ msgstr "Tango…"
 msgid "Removing its prefix"
 msgstr "E tango ana i tōna kuhimua"
 
-#: src/ui/arcade.rs:1043
+#: src/ui/arcade.rs:1053
 msgid "Removing the login session"
 msgstr "E tango ana i te wāhanga takiuru"
 
@@ -4966,33 +4987,33 @@ msgstr "Whakaorangia te matapihi"
 msgid "Resume"
 msgstr "Haere Tonu"
 
-#: src/knownapps_schema.rs:198
+#: src/knownapps_schema.rs:203
 msgid "Right"
 msgstr "Matau"
 
-#: src/knownapps_schema.rs:196
+#: src/knownapps_schema.rs:201
 msgid "Right Alt"
 msgstr "Alt matau"
 
-#: src/knownapps_schema.rs:196
+#: src/knownapps_schema.rs:201
 msgid "Right Ctrl"
 msgstr "Ctrl matau"
 
-#: src/knownapps_schema.rs:197
+#: src/knownapps_schema.rs:202
 msgid "Right Shift"
 msgstr "Shift matau"
 
-#: src/knownapps_schema.rs:213
+#: src/knownapps_schema.rs:218
 msgid "Right mouse button"
 msgstr "Pātene kiore matau"
 
-#: src/knownapps_schema.rs:184
+#: src/knownapps_schema.rs:189
 #: src/standard.rs:79
 #: src/standard.rs:221
 msgid "Right stick"
 msgstr "Kakautohu matau"
 
-#: src/knownapps_schema.rs:181
+#: src/knownapps_schema.rs:186
 msgid "Right stick click (R3)"
 msgstr "Pēhi kakautohu matau (R3)"
 
@@ -5148,7 +5169,7 @@ msgstr "Kāore a ScanDisk e whakahaerehia i te tīmatanga i muri i te Whakamutu 
 msgid "Scanlines"
 msgstr "Rārangi matawai"
 
-#: src/knownapps_schema.rs:151
+#: src/knownapps_schema.rs:156
 msgid "Scanlines, shadow mask and glow, on a flat screen: wine-pogue's default"
 msgstr "Ngā rārangi matawai, te kōpare ātārangi me te kānapanapa, i runga i te mata papatahi: te taunoa o wine-pogue"
 
@@ -5160,11 +5181,11 @@ msgstr "Ngā mata"
 msgid "Screenshot"
 msgstr "Hopumata"
 
-#: src/knownapps_schema.rs:208
+#: src/knownapps_schema.rs:213
 msgid "Scroll Lock"
 msgstr "Scroll Lock"
 
-#: src/ui/arcade.rs:497
+#: src/ui/arcade.rs:498
 #: src/ui/location.rs:147
 msgid "Search"
 msgstr "Rapu"
@@ -5445,27 +5466,27 @@ msgstr "Te tiri i ngā topenga ataata me ngā hopumata, ngā whatunga pāpori me
 msgid "Sharp"
 msgstr "Koi"
 
-#: src/knownapps_schema.rs:157
+#: src/knownapps_schema.rs:162
 msgid "Sharp CRT scanlines"
 msgstr "Ngā rārangi matawai CRT koi"
 
-#: src/knownapps_schema.rs:152
+#: src/knownapps_schema.rs:157
 msgid "Sharp pixels"
 msgstr "Ngā pika koi"
 
-#: src/knownapps_schema.rs:160
+#: src/knownapps_schema.rs:165
 msgid "Sharp pixels in whole-number sizes only, with borders"
 msgstr "Ngā pika koi i ngā rahi tau tōpū anake, me ngā taitapa"
 
-#: src/knownapps_schema.rs:162
+#: src/knownapps_schema.rs:167
 msgid "Sharp pixels, their edges smoothed when the size isn't a whole number"
 msgstr "Ngā pika koi, ka whakamaenetia ō rātou tapa ina kore te rahi i te tau tōpū"
 
-#: src/knownapps_schema.rs:161
+#: src/knownapps_schema.rs:166
 msgid "Sharp whole-number pixels with dark lines between rows"
 msgstr "Ngā pika koi tau tōpū, me ngā rārangi pōuri i waenga i ngā rārangi pika"
 
-#: src/knownapps_schema.rs:162
+#: src/knownapps_schema.rs:167
 msgid "Sharp, smoothed edges"
 msgstr "He koi, he tapa maene"
 
@@ -5473,7 +5494,7 @@ msgstr "He koi, he tapa maene"
 msgid "Sharper textures"
 msgstr "Kanokano koi ake"
 
-#: src/knownapps_schema.rs:195
+#: src/knownapps_schema.rs:200
 msgid "Shift"
 msgstr "Shift"
 
@@ -5486,7 +5507,7 @@ msgid "Shoulder buttons or Ctrl+Tab: another section"
 msgstr "Ngā pātene pakihiwi, Ctrl+Tab rānei: tētahi atu wāhanga"
 
 #: src/background.rs:148
-#: src/ui/arcade.rs:636
+#: src/ui/arcade.rs:637
 #: src/ui/folders.rs:199
 #: src/ui/nearby.rs:194
 #: src/ui/nearby.rs:203
@@ -5577,11 +5598,11 @@ msgid "Show: {name}"
 msgstr "Whakaatu: {name}"
 
 #: src/apps.rs:246
-#: src/knownapps_schema.rs:126
+#: src/knownapps_schema.rs:128
 msgid "Shown"
 msgstr "E kitea ana"
 
-#: src/ui/windows.rs:1462
+#: src/ui/windows.rs:1472
 msgid "Shows the game on a 256-colour palette display, as Windows 95 era games that draw through their own palette need: without it their colours can be wrong and their pointer leaves marks. The game is shown full screen, scaled up as a whole as Windows 3.x games are."
 msgstr "Ka whakaaturia te kēmu ki tētahi mata papatae 256 tae, e hiahiatia ana e ngā kēmu o te wā o Windows 95 e tuhi ana mā tō rātou ake papatae: ki te kore, ka hē pea ō rātou tae, ka waiho hoki e tō rātou atatohu he tohu. Ka whakaaturia te kēmu ki te mata katoa, kua whakarahia katoatia, pērā i ngā kēmu Windows 3.x."
 
@@ -5672,11 +5693,11 @@ msgstr "He maene te huringa o ngā tae, kāore i te tongitongi pērā i ō te p�
 msgid "Smooth textures"
 msgstr "Kanokano maene"
 
-#: src/knownapps_schema.rs:164
+#: src/knownapps_schema.rs:169
 msgid "Smoothed (AdvMAME2x)"
 msgstr "Maene (AdvMAME2x)"
 
-#: src/knownapps_schema.rs:163
+#: src/knownapps_schema.rs:168
 msgid "Smoothed (xBR)"
 msgstr "Maene (xBR)"
 
@@ -5741,7 +5762,7 @@ msgstr "Sound Blaster Pro 2"
 msgid "Sound card:"
 msgstr "Kāri oro:"
 
-#: src/knownapps_schema.rs:194
+#: src/knownapps_schema.rs:199
 #: src/ui/visitor.rs:139
 msgid "Space"
 msgstr "Mokowā"
@@ -5762,7 +5783,7 @@ msgstr "VGA paerewa"
 msgid "Start"
 msgstr "Tīmata"
 
-#: src/knownapps_schema.rs:174
+#: src/knownapps_schema.rs:179
 msgid "Start (options)"
 msgstr "Start (kōwhiringa)"
 
@@ -5811,7 +5832,7 @@ msgstr "Ka tīmata ki tētahi matapihi, kaua ki te mata katoa. I te mata katoa, 
 msgid "Start it"
 msgstr "Whakarewahia"
 
-#: src/ui/arcade.rs:930
+#: src/ui/arcade.rs:940
 msgid "Start it once yourself first: Pogue asks whether you trust it."
 msgstr "Māu tonu e tīmata i te tuatahi: ka pātai a Pogue mehemea e whakawhirinaki ana koe ki tēnei kēmu."
 
@@ -5919,7 +5940,7 @@ msgstr "E huri ana i a {title} ki {slot}"
 msgid "Sync to the display"
 msgstr "Tukutahi ki te mata"
 
-#: src/knownapps_schema.rs:194
+#: src/knownapps_schema.rs:199
 msgid "Tab"
 msgstr "Tab"
 
@@ -5943,11 +5964,11 @@ msgstr "Ka tangohia te ngāueue o te 3D o te pūrere kēmu. Mēnā he hē te āh
 msgid "Takes it out of the library, with its menu launcher and Steam shortcut."
 msgstr "Ka tangohia i te puna, me tōna pokatata tahua me tōna pokatata Steam."
 
-#: src/wingames.rs:1147
+#: src/wingames.rs:1149
 msgid "Taking its icon from its Windows"
 msgstr "E tiki ana i tōna ata i tōna Windows"
 
-#: src/wingames.rs:1104
+#: src/wingames.rs:1106
 msgid "Taking its icon from its program"
 msgstr "E tiki ana i tōna ata i tōna hōtaka"
 
@@ -5959,11 +5980,11 @@ msgstr "Te kōrero ki ngā pūrere e tata ana (NFC, Wi-Fi Direct)"
 msgid "Talk to other apps over this PC's own network (loopback)"
 msgstr "Te kōrero ki ētahi atu taupānga mā te whatunga ake o tēnei rorohiko (loopback)"
 
-#: src/knownapps_schema.rs:159
+#: src/knownapps_schema.rs:164
 msgid "Television"
 msgstr "Pouaka whakaata"
 
-#: src/ui/arcade.rs:965
+#: src/ui/arcade.rs:975
 msgid "Tell visitors that the desk can keep their saves"
 msgstr "Whakamōhiotia ngā manuhiri ka taea e ngā kaimahi te pupuri i ā rātou tiakinga"
 
@@ -5987,7 +6008,7 @@ msgstr "Ā-tuhi"
 msgid "Text and voice chat, in games and outside them"
 msgstr "Te kōrerorero ā-tuhi, ā-reo hoki, i roto i ngā kēmu, i waho hoki"
 
-#: src/ui/arcade.rs:1005
+#: src/ui/arcade.rs:1015
 msgid "Texts on the locked screen"
 msgstr "Ngā kupu i te mata kua rakaina"
 
@@ -6012,11 +6033,11 @@ msgid_plural "That code was wrong: {n} tries left."
 msgstr[0] "I hē taua waehere: e toe ana te nganatanga ({n})."
 msgstr[1] "I hē taua waehere: e toe ana ngā nganatanga e {n}."
 
-#: src/ui/arcade.rs:748
+#: src/ui/arcade.rs:758
 msgid "That didn't work. Try it again."
 msgstr "Kāore i tutuki. Ngana anō."
 
-#: src/ui/arcade.rs:465
+#: src/ui/arcade.rs:466
 msgid "That isn't the code."
 msgstr "Ehara tēnā i te waehere."
 
@@ -6055,7 +6076,7 @@ msgstr "Kua rite te BIOS PlayStation 2 ({names})"
 msgid "The PlayStation 2's BIOS"
 msgstr "Te BIOS PlayStation 2"
 
-#: src/ui/windows.rs:1452
+#: src/ui/windows.rs:1462
 msgid "The Windows the game is told it runs on. Automatic is Windows 10; a game from the Windows 95 era that says it needs Windows 95 starts with Windows 95, which also gives it the 256-colour screen modes it asks for, its picture scaled to the screen."
 msgstr "Te Windows ka kīia ki te kēmu kei runga ia e whakahaere ana. Ko te Aunoa ko Windows 10; ko tētahi kēmu nō te wā o Windows 95 e kī ana me whai ia i a Windows 95, ka tīmata ki a Windows 95, ā, ka whiwhi hoki ia i ngā aratau mata 256 tae e tonoa ana e ia, me tōna whakaahua kua whakarahia ki te mata."
 
@@ -6071,7 +6092,7 @@ msgstr "Te kōpaki raraunga o te taupānga (LocalState me ērā atu). Ki te kore
 msgid "The choice the install dialog starts with"
 msgstr "Te kōwhiringa ka tīmata ai te matapihi tāuta"
 
-#: src/ui/arcade.rs:992
+#: src/ui/arcade.rs:1002
 msgid "The code is changed."
 msgstr "Kua whakarerekētia te waehere."
 
@@ -6093,7 +6114,7 @@ msgstr "Kotahi anake te kakautohu o te pūrere kēmu. Ka taea e te kakautohu mat
 msgid "The console says that the television is wide, and games that know it fill the picture."
 msgstr "Ka kī te pūrere kēmu he whānui te pouaka whakaata, ā, ka whakakīia te whakaahua e ngā kēmu e mōhio ana ki tērā."
 
-#: src/ui/arcade.rs:857
+#: src/ui/arcade.rs:867
 msgid "The control app"
 msgstr "Te taupānga whakahaere"
 
@@ -6121,7 +6142,7 @@ msgstr "Te mea tere"
 msgid "The faster ones help some games on a slow processor, and break others."
 msgstr "Ka āwhina ngā mea tere ake i ētahi kēmu i runga i te pūtukatuka pōturi, engari ka pakaru ētahi atu."
 
-#: src/knownapps_schema.rs:142
+#: src/knownapps_schema.rs:147
 msgid "The first IBM PC and XT: for games from before 1986"
 msgstr "Te IBM PC tuatahi me te XT: mō ngā kēmu i mua i 1986"
 
@@ -6137,7 +6158,7 @@ msgstr "I te wā tuatahi, patohia a Administrator hei ingoa kaiwhakamahi."
 msgid "The first time, type Administrator as the user name; Windows then says it found your display: choose OK, then Cancel."
 msgstr "I te wā tuatahi, patohia a Administrator hei ingoa kaiwhakamahi; kātahi ka kī a Windows kua kitea e ia tō mata: kōwhiria a OK, i muri iho ko Cancel."
 
-#: src/knownapps_schema.rs:154
+#: src/knownapps_schema.rs:159
 msgid "The flat look's original, with a curved screen"
 msgstr "Te āhua taketake o te āhua papatahi, me te mata piko"
 
@@ -6202,7 +6223,7 @@ msgstr "Ka tīmata aunoa te kēmu ina whakarewahia e {name} mō te katoa."
 msgid "The game starts without any network: no ads, no online play and nothing sent. For a running game, it counts from its next start."
 msgstr "Ka tīmata te kēmu me te kore whatunga: kāore he pānui whakatairanga, kāore he tākaro tuihono, kāore hoki he mea e tukuna atu. Mēnā e tākarohia ana te kēmu ināianei, ka whai mana tēnei mai i tōna tīmatanga e whai ake nei."
 
-#: src/ui/windows.rs:1532
+#: src/ui/windows.rs:1542
 msgid "The game's CD as a .cue (with its .bin or .wav tracks) or .iso image; choose one per disc for a game on several (Ctrl+F4 changes disc in DOS games)"
 msgstr "Te CD o te kēmu hei atahanga .cue (me ōna ara .bin, .wav rānei), .iso rānei; kōwhiria kotahi mō ia kōpae, mō tētahi kēmu kei ētahi kōpae (mā Ctrl+F4 e huri te kōpae i ngā kēmu DOS)"
 
@@ -6222,7 +6243,7 @@ msgstr "Ka noho tonu ngā kōnae o te kēmu ki tō rātou wāhi: waiho ki reira 
 msgid "The game's own files stay where they are, so you can add it again."
 msgstr "Ka noho tonu ngā kōnae ake o te kēmu ki tō rātou wāhi, nō reira ka taea e koe te tāpiri anō i te kēmu."
 
-#: src/ui/windows.rs:1506
+#: src/ui/windows.rs:1516
 msgid "The game's own icon again"
 msgstr "Te ata ake o te kēmu anō"
 
@@ -6290,7 +6311,7 @@ msgstr "Kua unuhia te pōwhiri"
 msgid "The key on its CD's case or certificate. Left empty, Setup asks for it. It's kept only until Windows is installed."
 msgstr "Te kī kei te pouaka o tōna CD, kei tōna tiwhikete rānei. Ki te waiho piako, ka tonoa e Setup. Ka puritia anake kia tāutahia rā anō a Windows."
 
-#: src/ui/arcade.rs:324
+#: src/ui/arcade.rs:325
 msgid "The last visitor's saves are being kept…"
 msgstr "E pupuri ana i ngā tiakinga a te manuhiri o mua…"
 
@@ -6323,7 +6344,7 @@ msgstr "Te kāri pūmahara e tiria ana e ngā kēmu katoa"
 msgid "The memory unit's screen"
 msgstr "Te mata o te pūrere pūmahara"
 
-#: src/ui/arcade.rs:776
+#: src/ui/arcade.rs:786
 msgid "The new code again"
 msgstr "Te waehere hou anō"
 
@@ -6370,9 +6391,9 @@ msgstr "Ka hono mai ērā atu ki tēnei rorohiko (me tuwhera te tauranga UDP 213
 msgid "The others see it, and so do your games. It goes when your session ends."
 msgstr "Ka kitea tēnei ingoa e ērā atu, e āu kēmu hoki. Ka mukua ina mutu tō wāhanga."
 
-#: src/ui/arcade.rs:423
-#: src/ui/arcade.rs:436
-#: src/ui/arcade.rs:990
+#: src/ui/arcade.rs:424
+#: src/ui/arcade.rs:437
+#: src/ui/arcade.rs:1000
 msgid "The owner's code"
 msgstr "Te waehere a te rangatira"
 
@@ -6417,7 +6438,7 @@ msgstr "Kua tangohia te wāhanga Pogue Arcade i te mata takiuru"
 msgid "The settings made for each game can't be downloaded at the moment"
 msgstr "Kāore e taea te tikiake i ngā tautuhinga i hangaia mō ia kēmu i tēnei wā"
 
-#: src/ui/arcade.rs:908
+#: src/ui/arcade.rs:918
 msgid "The system asks for an administrator's password. It then lets Pogue do this, and no other program."
 msgstr "Ka tono te pūnaha i te kupuhipa o tētahi kaiwhakahaere. Kātahi ka whakaaetia a Pogue kia mahi i tēnei, ko Pogue anake, kāore he hōtaka kē atu."
 
@@ -6426,15 +6447,15 @@ msgstr "Ka tono te pūnaha i te kupuhipa o tētahi kaiwhakahaere. Kātahi ka wha
 msgid "The system's ({language})"
 msgstr "Tō te pūnaha ({language})"
 
-#: src/ui/arcade.rs:747
+#: src/ui/arcade.rs:757
 msgid "The time couldn't be saved: is the disk full?"
 msgstr "Kāore i taea te tiaki i te wā: kua kī rānei te kōpae?"
 
-#: src/ui/arcade.rs:782
+#: src/ui/arcade.rs:792
 msgid "The two aren't the same."
 msgstr "Kāore ngā waehere e rua i te ōrite."
 
-#: src/ui/arcade.rs:960
+#: src/ui/arcade.rs:970
 msgid "The visitor's game stays paused until you give more time or end the session."
 msgstr "Ka whakatārewatia tonu te kēmu a te manuhiri kia hoatu rā anō e koe he wā tāpiri, kia whakamutua rānei te wāhanga."
 
@@ -6450,7 +6471,7 @@ msgstr "Te pūmanawa ake o te {console}"
 msgid "The {console}'s own software is installed ({version})"
 msgstr "Kua tāutahia te pūmanawa ake o te {console} ({version})"
 
-#: src/ui/arcade.rs:552
+#: src/ui/arcade.rs:553
 msgid "There are no games here yet."
 msgstr "Kāore anō he kēmu i konei."
 
@@ -6473,7 +6494,7 @@ msgstr "Kāore i te rawaka ngā pūmana kēmu: honoa mai tētahi atu, kōwhiria 
 msgid "There aren't enough controllers: plug one in."
 msgstr "Kāore i te rawaka ngā pūmana kēmu: honoa mai tētahi."
 
-#: src/ui/arcade.rs:745
+#: src/ui/arcade.rs:755
 msgid "There is no time left: give some first."
 msgstr "Kua pau te wā: hoatu he wā i te tuatahi."
 
@@ -6550,7 +6571,7 @@ msgstr "Me whai hoki ēnei kēmu i te BIOS o tētahi PlayStation 2, ā, māu tē
 msgid "They are looked for over Bluetooth: press 1 and 2 on them once the game has started."
 msgstr "Ka rapua mā te Bluetooth: ina tīmata te kēmu, pēhia te 1 me te 2 i runga i aua Wii Remote."
 
-#: src/ui/arcade.rs:946
+#: src/ui/arcade.rs:956
 msgid "They can take the one suggested. Games and other visitors see it, and it goes when the session ends. Your own gamertag stays as it is."
 msgstr "Ka taea e rātou te whakaae ki te ingoa e tūtohutia ana. Ka kitea te ingoa e ngā kēmu, e ētahi atu manuhiri hoki, ā, ka mukua ina mutu te wāhanga. Kāore tō ake gamertag e rerekē."
 
@@ -6570,7 +6591,7 @@ msgstr "Me tuwhera, me noho tonu rānei tō rātou Pogue, me te kā o \"Kia kite
 msgid "They need to be open, on the same network, with \"Let other Pogues on this network find me\" on in Settings, Network."
 msgstr "Me tuwhera rātou, i te whatunga kotahi, me te kā o \"Kia kitea ahau e ētahi atu Pogue i tēnei whatunga\" i ngā Tautuhinga, i te wāhanga Whatunga."
 
-#: src/ui/arcade.rs:976
+#: src/ui/arcade.rs:986
 msgid "They see each other's names and what the others play, and can invite each other. Only computers in arcade mode that allow this see one another. No games are copied: the other computer needs the game too."
 msgstr "Ka kite rātou i te ingoa o tētahi, o tētahi, me ngā kēmu e tākarohia ana e ērā atu, ā, ka taea e rātou te pōwhiri tētahi i tētahi. Ko ngā rorohiko anake kei te aratau ārakeiti, e whakaae ana hoki ki tēnei, ka kite tētahi i tētahi. Kāore he kēmu e tāruatia: e hiahiatia ana hoki te kēmu i te rorohiko kē."
 
@@ -6588,12 +6609,12 @@ msgstr "Tēnei rorohiko (tōna momo, pūnaha, pūtaraiwa whakairoiro, mata me ng
 msgid "This computer doesn't have this game."
 msgstr "Kāore tēnei kēmu i tēnei rorohiko."
 
-#: src/ui/arcade.rs:424
+#: src/ui/arcade.rs:425
 msgid "This computer has no code yet. Its owner gives it one in Pogue Manager, and can then open Pogue here with it."
 msgstr "Kāore anō he waehere o tēnei rorohiko. Mā te rangatira e hoatu tētahi i roto i a Pogue Manager, kātahi ka taea e ia te huaki i a Pogue i konei mā taua waehere."
 
 #: src/arcade/cover.rs:182
-#: src/ui/arcade.rs:701
+#: src/ui/arcade.rs:702
 msgid "This computer is locked"
 msgstr "Kua rakaina tēnei rorohiko"
 
@@ -6601,11 +6622,11 @@ msgstr "Kua rakaina tēnei rorohiko"
 msgid "This computer is set up for Android games"
 msgstr "Kua rite tēnei rorohiko mō ngā kēmu Android"
 
-#: src/ui/arcade.rs:288
+#: src/ui/arcade.rs:289
 msgid "This computer waits for {name}"
 msgstr "Kei te tatari tēnei rorohiko ki a {name}"
 
-#: src/ui/arcade.rs:704
+#: src/ui/arcade.rs:705
 msgid "This computer was started again. Ask at the desk to go on."
 msgstr "I tīmata anō tēnei rorohiko. Kōrero ki ngā kaimahi kia haere tonu ai koe."
 
@@ -6613,7 +6634,7 @@ msgstr "I tīmata anō tēnei rorohiko. Kōrero ki ngā kaimahi kia haere tonu a
 msgid "This computer's name"
 msgstr "Te ingoa o tēnei rorohiko"
 
-#: src/ui/arcade.rs:860
+#: src/ui/arcade.rs:870
 msgid "This computer's name in the app"
 msgstr "Te ingoa o tēnei rorohiko i te taupānga"
 
@@ -6668,15 +6689,15 @@ msgstr "Ka tangohia e tēnei tōna tāurunga tahua, ōna hononga momo kōnae me 
 msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one. A folder you set it up from is left alone."
 msgstr "Ka tangohia e tēnei te tārua o {title} {slot} i wetekina e wine-pogue, mēnā he tārua. Ka waiho noa te kōpaki i whakaritea ai e koe."
 
-#: src/wingames.rs:1326
+#: src/wingames.rs:1328
 msgid "This wine-pogue ({version}) can't boot a whole Windows yet: update wine-pogue (Settings)."
 msgstr "Kāore anō e taea e tēnei wine-pogue ({version}) te whakarewa i tētahi Windows katoa: whakahoungia a wine-pogue (Tautuhinga)."
 
-#: src/wingames.rs:1234
+#: src/wingames.rs:1236
 msgid "This wine-pogue ({version}) can't boot {windows} yet: update wine-pogue (Settings)."
 msgstr "Kāore anō e taea e tēnei wine-pogue ({version}) te whakarewa i a {windows}: whakahoungia a wine-pogue (Tautuhinga)."
 
-#: src/wingames.rs:1216
+#: src/wingames.rs:1218
 msgid "This wine-pogue ({version}) can't install Windows yet: update wine-pogue (Settings)."
 msgstr "Kāore anō e taea e tēnei wine-pogue ({version}) te tāuta i a Windows: whakahoungia a wine-pogue (Tautuhinga)."
 
@@ -6696,9 +6717,13 @@ msgstr "Tohua tētahi kaiwhakarewa kia whakaaturia i te puna ngā kēmu kua tāu
 msgid "Tiles change without sliding."
 msgstr "Ka huri ngā tāpa me te kore e paheke."
 
-#: src/ui/arcade.rs:882
+#: src/ui/arcade.rs:892
 msgid "Time left for this code: {time}"
 msgstr "Te wā e toe ana mō tēnei waehere: {time}"
+
+#: src/ui/windows.rs:1449
+msgid "Title bar:"
+msgstr "Pae taitara:"
 
 #: src/ui/nearby.rs:761
 msgid "To invite somebody, close this and press the two people on a game's picture."
@@ -6708,8 +6733,8 @@ msgstr "Hei pōwhiri i tētahi, katia tēnei matapihi, ka pēhi ai i te pātene 
 msgid "To invite somebody, open a game's menu and choose \"Play with others nearby…\"."
 msgstr "Hei pōwhiri i tētahi, huakina te tahua o tētahi kēmu, ka kōwhiri ai i a \"Tākaro tahi me ētahi atu e tata ana…\"."
 
-#: src/ui/arcade.rs:466
-#: src/ui/arcade.rs:889
+#: src/ui/arcade.rs:467
+#: src/ui/arcade.rs:899
 msgid "Too many wrong codes. Try again in {n} second."
 msgid_plural "Too many wrong codes. Try again in {n} seconds."
 msgstr[0] "He maha rawa ngā waehere hē. Ngana anō ā muri i te hēkona ({n})."
@@ -6754,16 +6779,16 @@ msgid "Tune {title} for Pogue"
 msgstr "Whakapaingia a {title} mō Pogue"
 
 #: src/ui/windows.rs:701
-#: src/wingames.rs:1259
+#: src/wingames.rs:1261
 msgid "Tuning {title}"
 msgstr "E whakapai ana i a {title}"
 
-#: src/ui/arcade.rs:810
-#: src/ui/arcade.rs:999
+#: src/ui/arcade.rs:820
+#: src/ui/arcade.rs:1009
 msgid "Turn off arcade mode"
 msgstr "Whakawetoa te aratau ārakeiti"
 
-#: src/ui/arcade.rs:789
+#: src/ui/arcade.rs:799
 msgid "Turn on arcade mode"
 msgstr "Whakakāngia te aratau ārakeiti"
 
@@ -6799,7 +6824,7 @@ msgstr "Patopatohia te waehere e whakaaturia ana e {name}"
 msgid "Type the name of another of DOSBox-X's shaders (its glshaders folder)"
 msgstr "Patohia te ingoa o tētahi atu shader o DOSBox-X (tōna kōpaki glshaders)"
 
-#: src/ui/arcade.rs:878
+#: src/ui/arcade.rs:888
 msgid "Type this code in the control app:"
 msgstr "Patopatohia tēnei waehere ki te taupānga whakahaere:"
 
@@ -6831,12 +6856,12 @@ msgstr "Me wetetāuta a {title}?"
 msgid "Uninstall…"
 msgstr "Wetetāuta…"
 
-#: src/ui/arcade.rs:503
-#: src/ui/arcade.rs:839
+#: src/ui/arcade.rs:504
+#: src/ui/arcade.rs:849
 msgid "Unlimited"
 msgstr "Kore tepe"
 
-#: src/ui/arcade.rs:845
+#: src/ui/arcade.rs:855
 msgid "Unlock"
 msgstr "Wetekina te raka"
 
@@ -6879,11 +6904,11 @@ msgstr "E wetewete ana i a {title}"
 msgid "Unpacking {title} into {folder}"
 msgstr "E wetewete ana i a {title} ki te kōpaki {folder}"
 
-#: src/ui/arcade.rs:962
+#: src/ui/arcade.rs:972
 msgid "Until then their game is paused, and goes on if they get more time. After that it is closed, and what they saved is deleted. 0: never."
 msgstr "I mua i tērā, ka whakatārewatia te kēmu a te manuhiri, ā, ka haere tonu mēnā ka whiwhi wā anō ia. I muri i tērā, ka katia te kēmu, ka mukua hoki āna tiakinga. 0: kāore e mutu aunoa."
 
-#: src/knownapps_schema.rs:198
+#: src/knownapps_schema.rs:203
 msgid "Up"
 msgstr "Runga"
 
@@ -6927,7 +6952,7 @@ msgstr "Kua whakahoungia"
 msgid "Updated: restarting"
 msgstr "Kua whakahoungia: e tīmata anō ana"
 
-#: src/ui/arcade.rs:982
+#: src/ui/arcade.rs:992
 #: src/ui/dialogs.rs:121
 msgid "Updates"
 msgstr "Whakahoutanga"
@@ -7059,7 +7084,7 @@ msgstr "Te whakamahi i ngā pānga matapihi arokite"
 msgid "Use serial ports"
 msgstr "Te whakamahi i ngā tauranga rangatū"
 
-#: src/ui/windows.rs:1537
+#: src/ui/windows.rs:1547
 msgid "Use the .cue or .iso images in the game's folder, if there are any"
 msgstr "Whakamahia ngā atahanga .cue, .iso rānei kei te kōpaki o te kēmu, mēnā he mea anō"
 
@@ -7095,7 +7120,7 @@ msgstr "Te whakamahi i te ipurangi, me te whakaae ki ngā tūhononga mai i reira
 msgid "Use the microphone"
 msgstr "Te whakamahi i te hopuoro"
 
-#: src/ui/windows.rs:1466
+#: src/ui/windows.rs:1476
 msgid "Use the real Steam, not wine-pogue's offline Steam"
 msgstr "Whakamahia te Steam tūturu, kaua te Steam tuimotu a wine-pogue"
 
@@ -7169,7 +7194,7 @@ msgstr "Kia kitea ahau e ētahi atu kaitākaro"
 msgid "Visitors can play Windows games now"
 msgstr "Ka taea ināianei e ngā manuhiri ngā kēmu Windows te tākaro"
 
-#: src/ui/arcade.rs:973
+#: src/ui/arcade.rs:983
 msgid "Visitors can play together with those at the other computers"
 msgstr "Ka taea e ngā manuhiri te tākaro tahi me te hunga kei ērā atu rorohiko"
 
@@ -7207,7 +7232,7 @@ msgid "Waiting for the code to be typed on {name}"
 msgstr "E tatari ana kia patopatohia te waehere ki runga i a {name}"
 
 #: src/iso.rs:685
-#: src/wingames.rs:961
+#: src/wingames.rs:963
 msgid "Waiting for the installer's programs to finish"
 msgstr "E tatari ana kia oti ngā hōtaka o te kaitāuta"
 
@@ -7240,11 +7265,11 @@ msgstr "E tatari ana kia kati a {title}"
 msgid "Waits for the display. The game answers a little later."
 msgstr "Ka tatari ki te mata. Ka āhua tōmuri ake te whakautu a te kēmu."
 
-#: src/ui/arcade.rs:321
+#: src/ui/arcade.rs:322
 msgid "Want to keep your saves? Ask at the desk by {time}."
 msgstr "Kei te pīrangi koe ki te pupuri i āu tiakinga? Kōrero ki ngā kaimahi i mua i te {time}."
 
-#: src/ui/arcade.rs:705
+#: src/ui/arcade.rs:706
 msgid "Want to keep your saves? Ask at the desk."
 msgstr "Kei te pīrangi koe ki te pupuri i āu tiakinga? Kōrero ki ngā kaimahi."
 
@@ -7292,7 +7317,7 @@ msgstr "Te mahi a ia pātene, ia kakautohu o te pūmana kēmu i tēnei kēmu"
 msgid "What games may do online. Games that check Xbox Live's privileges (most do) follow these: switched off, they act as for a child's account."
 msgstr "Ngā mea e āhei ana ngā kēmu ki te mahi i te ipurangi. Ko ngā kēmu e tirotiro ana i ngā mōtika o Xbox Live (te nuinga) ka whai i ēnei: ina whakawetoa, ka mahi rātou pērā i tō tētahi pūkete tamaiti."
 
-#: src/ui/arcade.rs:984
+#: src/ui/arcade.rs:994
 msgid "What games run on comes from there too, so that it is downloaded only once: Microsoft's runtimes, fonts, pictures and a console's own software."
 msgstr "Ka ahu mai hoki i reira ngā mea e hiahiatia ana hei whakahaere i ngā kēmu, kia kotahi noa te wā e tikiakehia ai: ko ngā wāhanga whakahaere a Microsoft, ngā momotuhi, ngā whakaahua me te pūmanawa ake o te pūrere kēmu."
 
@@ -7332,7 +7357,7 @@ msgstr "Kei te kuhimua {prefix} tonu ngā mea i tāutahia e te kaitāuta; mukua 
 msgid "What was sent isn't the game of the invite."
 msgstr "Ehara te mea i tukuna mai i te kēmu o te pōwhiri."
 
-#: src/ui/arcade.rs:319
+#: src/ui/arcade.rs:320
 msgid "What you saved is kept for your next visit."
 msgstr "Ka puritia āu tiakinga mō tō hokinga mai."
 
@@ -7367,11 +7392,11 @@ msgstr "Ko wai tō ingoa?"
 msgid "Whatever a game's own \"Run in a window\" says. Menu launchers and Steam still use the game's own setting."
 msgstr "Ahakoa he aha te kī a te \"Whakahaere ki tētahi matapihi\" ake o te kēmu. Ka whakamahi tonu ngā pokatata tahua me Steam i te tautuhinga ake o te kēmu."
 
-#: src/ui/arcade.rs:1007
+#: src/ui/arcade.rs:1017
 msgid "When it was locked from the desk"
 msgstr "Ina rakaina e ngā kaimahi"
 
-#: src/ui/arcade.rs:1007
+#: src/ui/arcade.rs:1017
 msgid "When nobody plays"
 msgstr "I te wā kāore he tangata e tākaro ana"
 
@@ -7379,8 +7404,8 @@ msgstr "I te wā kāore he tangata e tākaro ana"
 msgid "When the graphics card is too slow for all of them"
 msgstr "Mō te wā he pōturi rawa te kāri whakairoiro hei tuhi i te katoa"
 
-#: src/ui/arcade.rs:949
-#: src/ui/arcade.rs:1007
+#: src/ui/arcade.rs:959
+#: src/ui/arcade.rs:1017
 msgid "When the time is over"
 msgstr "Ina pau te wā"
 
@@ -7474,7 +7499,7 @@ msgstr "Windows 3.1"
 msgid "Windows 3.x game"
 msgstr "Kēmu Windows 3.x"
 
-#: src/ui/windows.rs:1544
+#: src/ui/windows.rs:1554
 msgid "Windows 3.x games play its CD music."
 msgstr "Ka whakatangihia e ngā kēmu Windows 3.x ōna pūoro CD."
 
@@ -7529,7 +7554,7 @@ msgstr "Kēmu Windows"
 msgid "Windows games"
 msgstr "Kēmu Windows"
 
-#: src/ui/arcade.rs:905
+#: src/ui/arcade.rs:915
 msgid "Windows games, Store apps and some Linux games can't be shown on this computer: its system doesn't let Pogue keep apart what each visitor saves in them ({error})."
 msgstr "Kāore e taea te whakaatu i ngā kēmu Windows, i ngā taupānga Store me ētahi kēmu Linux i tēnei rorohiko: kāore tōna pūnaha e whakaae kia wehea e Pogue ngā tiakinga a ia manuhiri i roto i ērā ({error})."
 
@@ -7552,7 +7577,7 @@ msgstr "Kei te whakaweto a Windows. Pāwhiria kia tono anō (ka katia e Windows 
 msgid "Windows programs"
 msgstr "Ngā hōtaka Windows"
 
-#: src/ui/windows.rs:1452
+#: src/ui/windows.rs:1462
 msgid "Windows version:"
 msgstr "Putanga Windows:"
 
@@ -7576,7 +7601,7 @@ msgstr "Te aratau 386 o Windows/386 tonu: he nui ake te pūmahara, ā, ka whakah
 msgid "Wine could not create the prefix in {folder} (run WINEPREFIX=\"{folder}\" {wineboot} -i to see why)"
 msgstr "Kāore i taea e Wine te hanga i te kuhimua ki te kōpaki {folder} (whakahaerehia WINEPREFIX=\"{folder}\" {wineboot} -i kia kite ai he aha ai)"
 
-#: src/wingames.rs:1112
+#: src/wingames.rs:1114
 msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
 msgstr "Ka whakahaerehia e Wine ngā hōtaka DOS mā DOSBox, ā, kāore anō kia tāutahia: tāutahia a DOSBox-X, a DOSBox Staging, a DOSBox rānei kia tākaro ai"
 
@@ -7618,7 +7643,7 @@ msgstr "E tuhi ana i a start.sh me game.conf"
 msgid "Writing the block map"
 msgstr "E tuhi ana i te mahere poraka"
 
-#: src/knownapps_schema.rs:172
+#: src/knownapps_schema.rs:177
 msgid "X (square)"
 msgstr "X (tapawhā)"
 
@@ -7642,7 +7667,7 @@ msgstr "Kēmu Xbox"
 msgid "Xbox games"
 msgstr "Kēmu Xbox"
 
-#: src/knownapps_schema.rs:173
+#: src/knownapps_schema.rs:178
 msgid "Y (triangle)"
 msgstr "Y (tapatoru)"
 
@@ -7678,7 +7703,7 @@ msgstr "Ka kīia koe ko {name}."
 msgid "You're asked again tomorrow."
 msgstr "Ka pātaihia anō koe āpōpō."
 
-#: src/ui/arcade.rs:643
+#: src/ui/arcade.rs:644
 #: src/ui/nearby.rs:138
 msgid "You're not in the lobby any more: {reason}"
 msgstr "Kua kore koe i te rūma tatari: {reason}"
@@ -7756,11 +7781,11 @@ msgstr "Tō ingoa kaitākaro"
 msgid "Your player name: {name}"
 msgstr "Tō ingoa kaitākaro: {name}"
 
-#: src/ui/arcade.rs:702
+#: src/ui/arcade.rs:703
 msgid "Your time is over. You can get more at the desk."
 msgstr "Kua pau tō wā. Ka taea te tiki wā anō i ngā kaimahi."
 
-#: src/ui/arcade.rs:280
+#: src/ui/arcade.rs:281
 msgid "Your time is over. Your game is paused, and goes on where it was if you get more time at the desk."
 msgstr "Kua pau tō wā. Kua whakatārewatia tō kēmu, ā, ka haere tonu i te wāhi i mutu ai mēnā ka tiki wā anō koe i ngā kaimahi."
 
@@ -7973,11 +7998,11 @@ msgstr "kāore i taea te tirotiro i {what}"
 msgid "couldn't copy Pogue to {folder}: {e}"
 msgstr "kāore i taea te tārua i a Pogue ki te kōpaki {folder}: {e}"
 
-#: src/wingames.rs:588
+#: src/wingames.rs:590
 msgid "couldn't copy {file} into the prefix: {e}"
 msgstr "kāore i taea te tārua i te kōnae {file} ki te kuhimua: {e}"
 
-#: src/wingames.rs:540
+#: src/wingames.rs:542
 msgid "couldn't create the Wine prefix {prefix}"
 msgstr "kāore i taea te hanga i te kuhimua Wine {prefix}"
 
@@ -8145,18 +8170,18 @@ msgstr "kāore i taea te tiaki i te whakaahua: {e}"
 msgid "couldn't save the skin: {e}"
 msgstr "kāore i taea te tiaki i te kiri: {e}"
 
-#: src/wingames.rs:283
+#: src/wingames.rs:285
 msgid "couldn't save {file}: {e}"
 msgstr "kāore i taea te tiaki i te kōnae {file}: {e}"
 
-#: src/wingames.rs:617
+#: src/wingames.rs:619
 msgid "couldn't set the Direct3D DLL overrides in the prefix"
 msgstr "kāore i taea te tautuhi i ngā whakakapinga DLL Direct3D (overrides) i te kuhimua"
 
 #: src/play.rs:761
-#: src/wingames.rs:550
-#: src/wingames.rs:1405
-#: src/wingames.rs:1533
+#: src/wingames.rs:552
+#: src/wingames.rs:1407
+#: src/wingames.rs:1535
 msgid "couldn't start Wine: {e}"
 msgstr "kāore i taea te whakarewa i a Wine: {e}"
 
@@ -8503,9 +8528,9 @@ msgid "no game was found on this disc"
 msgstr "kāore i kitea he kēmu i tēnei kōpae"
 
 #: src/bundle.rs:1523
-#: src/wingames.rs:1130
-#: src/wingames.rs:1156
-#: src/wingames.rs:1203
+#: src/wingames.rs:1132
+#: src/wingames.rs:1158
+#: src/wingames.rs:1205
 msgid "no menu launcher: {e}"
 msgstr "kāore he pokatata tahua: {e}"
 
@@ -8738,12 +8763,12 @@ msgid "the image {file} describes isn't beside it"
 msgstr "kāore te atahanga e whakaahuatia ana e te kōnae {file} i tōna taha"
 
 #: src/iso.rs:697
-#: src/wingames.rs:969
+#: src/wingames.rs:971
 msgid "the installer didn't run to the end (exit status {rc}); its notice's Output button shows what it said"
 msgstr "kāore te kaitāuta i whakahaere tae noa ki te mutunga (waehere mutunga {rc}); mā te pātene Huaputa o tōna pānui e whakaatu ngā mea i kīia e ia"
 
 #: src/iso.rs:699
-#: src/wingames.rs:972
+#: src/wingames.rs:974
 msgid "the installer exited with status {rc}"
 msgstr "i puta te kaitāuta me te waehere mutunga {rc}"
 
@@ -8764,7 +8789,7 @@ msgstr "kua katia te rūma tatari"
 msgid "the memory card couldn't be saved: is the disk full?"
 msgstr "kāore i taea te tiaki i te kāri pūmahara: kua kī rānei te kōpae?"
 
-#: src/wingames.rs:862
+#: src/wingames.rs:864
 msgid "the new folder {folder}"
 msgstr "te kōpaki hou {folder}"
 
@@ -8815,7 +8840,7 @@ msgid "the saves as they were last seen"
 msgstr "ngā tiakinga i te kitenga whakamutunga"
 
 #: src/iso.rs:539
-#: src/wingames.rs:853
+#: src/wingames.rs:855
 msgid "the shortcut \"{name}\""
 msgstr "te pokatata \"{name}\""
 
@@ -9020,11 +9045,11 @@ msgstr "kāore anō kia tāutahia a udisksctl"
 msgid "udisksctl said: {text}"
 msgstr "i kī a udisksctl: {text}"
 
-#: src/wingames.rs:936
+#: src/wingames.rs:938
 msgid "umu-run isn't installed"
 msgstr "kāore anō kia tāutahia a umu-run"
 
-#: src/wingames.rs:1493
+#: src/wingames.rs:1495
 msgid "umu-run isn't installed (it comes with Lutris, or as the umu-launcher package)"
 msgstr "kāore anō kia tāutahia a umu-run (ka haere mai me Lutris, hei mōkihi umu-launcher rānei)"
 
@@ -9071,11 +9096,11 @@ msgstr "kua tangohia te putanga {slot}"
 msgid "virtual block {v} isn't in the allocation table"
 msgstr "kāore te poraka mariko {v} i te ripanga tohatoha"
 
-#: src/wingames.rs:1256
+#: src/wingames.rs:1258
 msgid "warning: its display driver couldn't be downloaded"
 msgstr "whakatūpato: kāore i taea te tikiake i tōna pūtaraiwa mata"
 
-#: src/wingames.rs:1187
+#: src/wingames.rs:1189
 msgid "warning: its display driver couldn't be downloaded: it starts with Windows' VGA driver"
 msgstr "whakatūpato: kāore i taea te tikiake i tōna pūtaraiwa mata: ka tīmata me te pūtaraiwa VGA o Windows"
 
@@ -9103,7 +9128,7 @@ msgstr "kāore e taea te tikiake i te pūnaha o ngā kēmu {console} i tēnei w�
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
 msgstr "kāore te pūnaha o ngā kēmu {console} i konei: huakina a Pogue, ka whakarewa ai i te kēmu i reira"
 
-#: src/ui/windows.rs:1467
+#: src/ui/windows.rs:1477
 msgid "wine-pogue gives games that use Steam their own offline Steam, so they run without the Steam client (it never contacts Steam). Tick this to turn that off, when the game is run through a real Steam client."
 msgstr "Ka hoatu e wine-pogue ki ngā kēmu e whakamahi ana i a Steam tana ake Steam tuimotu, kia rere ai rātou me te kore he kiritaki Steam (kāore e whakapā atu ki a Steam). Tohua tēnei hei whakaweto i a ia, ina whakahaerea te kēmu mā tētahi kiritaki Steam tūturu."
 
@@ -9138,7 +9163,7 @@ msgstr "kāore anō kia tāutahia a wine-pogue, ā, {e}."
 msgid "wine-pogue isn't installed yet."
 msgstr "kāore anō kia tāutahia a wine-pogue."
 
-#: src/wingames.rs:654
+#: src/wingames.rs:656
 msgid "wine-pogue isn't installed yet: it is, once Pogue has set it up"
 msgstr "kāore anō kia tāutahia a wine-pogue: ka tāutahia ina whakaritea e Pogue"
 
@@ -9146,12 +9171,12 @@ msgstr "kāore anō kia tāutahia a wine-pogue: ka tāutahia ina whakaritea e Po
 msgid "wine-pogue isn't installed yet: open Pogue once to set it up"
 msgstr "kāore anō kia tāutahia a wine-pogue: huakina a Pogue kia kotahi hei whakarite"
 
-#: src/wingames.rs:529
+#: src/wingames.rs:531
 msgid "wine-pogue isn't installed yet: open Pogue once to set it up."
 msgstr "kāore anō kia tāutahia a wine-pogue: huakina a Pogue kia kotahi hei whakarite."
 
-#: src/wingames.rs:1348
-#: src/wingames.rs:1478
+#: src/wingames.rs:1350
+#: src/wingames.rs:1480
 msgid "wine-pogue isn't installed: open Pogue once to set it up"
 msgstr "kāore anō kia tāutahia a wine-pogue: huakina a Pogue kia kotahi hei whakarite"
 
@@ -9282,8 +9307,8 @@ msgstr "i huri te kōnae {file} i a ia e tukuna ana"
 msgid "{file} couldn't be read from {image}"
 msgstr "kāore i taea te pānui i te kōnae {file} i roto i te atahanga kōpae mārō {image}"
 
-#: src/wingames.rs:1100
-#: src/wingames.rs:1142
+#: src/wingames.rs:1102
+#: src/wingames.rs:1144
 msgid "{file} doesn't exist"
 msgstr "kāore he kōnae {file}"
 
@@ -9312,15 +9337,15 @@ msgstr "kāore he SYSTEM.INI i roto i {file}"
 msgid "{file} has no games in it."
 msgstr "kāore he kēmu i te kōnae {file}."
 
-#: src/wingames.rs:689
+#: src/wingames.rs:691
 msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings), or choose Proton (umu-run)."
 msgstr "he hōtaka 32-bit te kōnae {file}, ā, kāore e taea e tēnei wine-pogue ({version}) te whakahaere hōtaka 32-bit: ka taea e wine-uwp 11.22-uwp7 me ngā putanga o muri mai. Whakahoungia a wine-pogue (Tautuhinga), kōwhiria rānei a Proton (umu-run)."
 
-#: src/wingames.rs:681
+#: src/wingames.rs:683
 msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
 msgstr "he hōtaka DOS te kōnae {file}, ka whakahaerehia e Wine mā tōna taha 32-bit, ā, kāore he taha pērā i tēnei wine-pogue ({version}) (ko te pūwhakahaere 64-bit anake?). E hiahiatia ana a wine-pogue-runner: rapua he whakahoutanga i ngā Tautuhinga."
 
-#: src/wingames.rs:684
+#: src/wingames.rs:686
 msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
 msgstr "he hōtaka Windows 3.x te kōnae {file}, ka whakahaerehia e Wine mā tōna taha 32-bit, ā, kāore he taha pērā i tēnei wine-pogue ({version}) (ko te pūwhakahaere 64-bit anake?). E hiahiatia ana a wine-pogue-runner: rapua he whakahoutanga i ngā Tautuhinga."
 
@@ -9364,7 +9389,7 @@ msgid "{file} isn't a hard disk image Pogue can read"
 msgstr "ehara te kōnae {file} i te atahanga kōpae mārō e taea ana e Pogue te pānui"
 
 #: src/settings.rs:276
-#: src/wingames.rs:395
+#: src/wingames.rs:397
 msgid "{file} isn't a picture Pogue can read: {e}"
 msgstr "ehara te kōnae {file} i te whakaahua e taea ana e Pogue te pānui: {e}"
 
@@ -9381,13 +9406,13 @@ msgid "{file} isn't an MS-DOS boot disk: it has no IO.SYS, MSDOS.SYS and COMMAND
 msgstr "ehara te kōnae {file} i te kōpae hei whakarewa i a MS-DOS: kāore he IO.SYS, he MSDOS.SYS, he COMMAND.COM i roto"
 
 #: src/export/games.rs:162
-#: src/wingames.rs:1361
+#: src/wingames.rs:1363
 msgid "{file} isn't there any more: was it moved?"
 msgstr "kua kore a {file} i reira: i nekehia rānei?"
 
 #: src/export/games.rs:130
 #: src/export/games.rs:176
-#: src/wingames.rs:1471
+#: src/wingames.rs:1473
 msgid "{file} isn't there any more: was the game moved or uninstalled?"
 msgstr "kua kore te kōnae {file} i reira: i nekehia, i wetetāutahia rānei te kēmu?"
 
@@ -9468,7 +9493,7 @@ msgstr "kāore anō kia whakaritea a {game}"
 msgid "{h} h {m} min"
 msgstr "{h} hāora {m} meneti"
 
-#: src/wingames.rs:1243
+#: src/wingames.rs:1245
 msgid "{id} isn't in the library"
 msgstr "kāore a {id} i te puna"
 
@@ -9595,7 +9620,7 @@ msgstr "kāore he putanga {slot} o {name}"
 msgid "{name} invites you to play"
 msgstr "E pōwhiri ana a {name} i a koe ki te tākaro"
 
-#: src/ui/arcade.rs:635
+#: src/ui/arcade.rs:636
 #: src/ui/nearby.rs:192
 #: src/ui/nearby.rs:395
 #: src/ui/nearby.rs:464
@@ -9734,7 +9759,7 @@ msgid_plural "{n} days ago"
 msgstr[0] "{n} rā ki muri"
 msgstr[1] "{n} rā ki muri"
 
-#: src/wingames.rs:1175
+#: src/wingames.rs:1177
 msgid "{n} file copied"
 msgid_plural "{n} files copied"
 msgstr[0] "Kua tāruatia te kōnae ({n})"
@@ -9822,19 +9847,19 @@ msgstr "{n} km"
 msgid "{n} m"
 msgstr "{n} m"
 
-#: src/ui/arcade.rs:835
+#: src/ui/arcade.rs:845
 msgid "{n} minute"
 msgid_plural "{n} minutes"
 msgstr[0] "{n} meneti"
 msgstr[1] "{n} meneti"
 
-#: src/ui/arcade.rs:268
+#: src/ui/arcade.rs:269
 msgid "{n} minute is left and kept for you."
 msgid_plural "{n} minutes are left and kept for you."
 msgstr[0] "E toe ana te meneti ({n}), e puritia ana mōu."
 msgstr[1] "E toe ana ngā meneti e {n}, e puritia ana mōu."
 
-#: src/ui/arcade.rs:502
+#: src/ui/arcade.rs:503
 msgid "{n} minute left"
 msgid_plural "{n} minutes left"
 msgstr[0] "E toe ana te meneti ({n})"
@@ -9916,7 +9941,7 @@ msgstr "ko {slot} te putanga o {name} kua whakaritea ināianei: huri ki tētahi 
 msgid "{step}: {percent}%"
 msgstr "{step}: {percent}%"
 
-#: src/ui/windows.rs:1528
+#: src/ui/windows.rs:1538
 msgid "{text} (found beside the game)"
 msgstr "{text} (i kitea ki te taha o te kēmu)"
 
@@ -9936,7 +9961,7 @@ msgstr[1] "{title} (he paihere, {n} kei roto)"
 msgid "{title} belongs to {launcher}: it's uninstalled there, and leaves this library by itself once it is."
 msgstr "Nō {launcher} a {title}: ka wetetāutahia i reira, ā, ka wehe noa i tēnei puna ina oti tērā."
 
-#: src/wingames.rs:1364
+#: src/wingames.rs:1366
 msgid "{title} boots from a hard disk image only"
 msgstr "ka tīmata a {title} i tētahi atahanga kōpae mārō anake"
 
@@ -9966,7 +9991,7 @@ msgstr "I hinga a {title}. Ka āwhina te rārangi karanga (backtrace) me te rang
 msgid "{title} didn't run"
 msgstr "Kāore a {title} i whakahaerehia"
 
-#: src/ui/arcade.rs:536
+#: src/ui/arcade.rs:537
 msgid "{title} didn't start. Ask at the desk if you need help."
 msgstr "Kāore a {title} i tīmata. Kōrero ki ngā kaimahi mēnā me āwhina koe."
 
@@ -10008,8 +10033,8 @@ msgid "{title} is for a console this Pogue doesn't know: update Pogue"
 msgstr "kāore tēnei Pogue e mōhio ki te pūrere kēmu o {title}: whakahoungia a Pogue"
 
 #: src/bundle.rs:1532
-#: src/wingames.rs:1134
-#: src/wingames.rs:1160
+#: src/wingames.rs:1136
+#: src/wingames.rs:1162
 msgid "{title} is in the library"
 msgstr "kei te puna a {title}"
 
@@ -10017,7 +10042,7 @@ msgstr "kei te puna a {title}"
 msgid "{title} is in the library already."
 msgstr "Kei te puna kē a {title}."
 
-#: src/wingames.rs:1207
+#: src/wingames.rs:1209
 msgid "{title} is in the library: start it to install Windows"
 msgstr "kei te puna a {title}: whakarewahia kia tāutahia a Windows"
 
@@ -10041,7 +10066,7 @@ msgstr "Kua tāutahia a {title}."
 msgid "{title} is removed"
 msgstr "kua tangohia a {title}"
 
-#: src/ui/arcade.rs:526
+#: src/ui/arcade.rs:527
 msgid "{title} is running"
 msgstr "Kei te whakahaere a {title}"
 
@@ -10052,7 +10077,7 @@ msgstr "Kei te whakahaere a {title}"
 msgid "{title} is running: close it first"
 msgstr "kei te whakahaere a {title}: katia i te tuatahi"
 
-#: src/wingames.rs:1246
+#: src/wingames.rs:1248
 msgid "{title} is running: shut it down first"
 msgstr "kei te whakahaere a {title}: whakawetohia i te tuatahi"
 
@@ -10081,16 +10106,16 @@ msgstr "kei te tāutahia tonu a {title}: whakaotia tērā i te tuatahi"
 msgid "{title} is still in Steam: {e}"
 msgstr "kei Steam tonu a {title}: {e}"
 
-#: src/wingames.rs:1270
+#: src/wingames.rs:1272
 msgid "{title} is tuned for Pogue"
 msgstr "kua whakapaingia a {title} mō Pogue"
 
-#: src/wingames.rs:1140
-#: src/wingames.rs:1167
-#: src/wingames.rs:1168
-#: src/wingames.rs:1244
-#: src/wingames.rs:1260
-#: src/wingames.rs:1346
+#: src/wingames.rs:1142
+#: src/wingames.rs:1169
+#: src/wingames.rs:1170
+#: src/wingames.rs:1246
+#: src/wingames.rs:1262
+#: src/wingames.rs:1348
 msgid "{title} isn't a Windows installation"
 msgstr "ehara a {title} i te tāutanga Windows"
 

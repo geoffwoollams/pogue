@@ -1086,6 +1086,12 @@ mod tests {
         let mut h = game();
         assert!(apply(&mut h, Some(&shown)));
         assert_eq!(h.pointer, crate::apps::Pointer::Shown);
+        // every choice of the title bar that the editor offers is one of the game's
+        for (key, _) in crate::knownapps_schema::TITLE_BAR {
+            let mut h = game();
+            apply(&mut h, Some(&entry(&format!(r#"{{"id":"x","title":"X","options":{{"title_bar":"{key}"}}}}"#))));
+            assert_eq!(serde_json::to_value(h.title_bar).unwrap(), *key);
+        }
         // a value it doesn't know changes nothing
         let mut h = game();
         assert!(!apply(&mut h, Some(&entry(r#"{"id":"x","options":{"pointer":"blinking"}}"#))) || h.pointer == crate::apps::Pointer::Idle);

@@ -250,6 +250,41 @@ impl Pointer {
     }
 }
 
+/// Where a regular Windows program has wine-pogue's title bar (WINE_OVERLAY_BAR): on its windows, over it when it is full
+/// screen (at the top edge), both or neither.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum TitleBar {
+    #[default]
+    Everywhere,
+    Window,
+    Fullscreen,
+    Off,
+}
+
+impl TitleBar {
+    pub const ALL: [TitleBar; 4] = [TitleBar::Everywhere, TitleBar::Window, TitleBar::Fullscreen, TitleBar::Off];
+
+    /// WINE_OVERLAY_BAR's value. None: wine-pogue's own way.
+    pub fn var(self) -> Option<&'static str> {
+        match self {
+            TitleBar::Everywhere => None,
+            TitleBar::Window => Some("window"),
+            TitleBar::Fullscreen => Some("fullscreen"),
+            TitleBar::Off => Some("0"),
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            TitleBar::Everywhere => t!("Everywhere"),
+            TitleBar::Window => t!("Only in windows"),
+            TitleBar::Fullscreen => t!("Only over full screen games"),
+            TitleBar::Off => t!("Off"),
+        }
+    }
+}
+
 /// Settings for one app (version), kept in its wine-pogue settings file (read before every start, from the library,
 /// launchers and Steam alike).
 #[derive(Clone, Debug, Default, PartialEq)]

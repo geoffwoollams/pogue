@@ -105,6 +105,8 @@ pub struct WinGame {
     pub windowed: bool,
     /// The mouse pointer over its windows (WINE_POINTER; not for DOS games, which DOSBox draws).
     pub pointer: crate::apps::Pointer,
+    /// Windows games: where they have wine-pogue's title bar (WINE_OVERLAY_BAR). The other kinds have one of their own.
+    pub title_bar: crate::apps::TitleBar,
     /// Windows games: the Windows version it's told it runs on (WINE_WINVER: "win95", "winxp" ...; knownapps_schema::
     /// WINVER). None for Wine's own (Windows 10): a game of the 95 era may refuse that, as an NT version.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1601,6 +1603,9 @@ pub(crate) fn play_env(g: &WinGame, fullscreen: bool, images: &[String]) -> Vec<
     if g.kind() != GameKind::Dos {
         set("WINE_POINTER", g.pointer.key().into());
     }
+    if let Some(v) = g.title_bar.var().filter(|_| g.kind() == GameKind::Windows) {
+        set("WINE_OVERLAY_BAR", v.into());
+    }
     if g.real_steam && g.kind() == GameKind::Windows {
         set("WINE_UWP_STEAM_FAKE", "0".into());
     }
@@ -1813,6 +1818,9 @@ mod tests {
     #[test]
     fn real_steam_turns_the_offline_one_off() {
         let g = WinGame { exe: "/g/x/game.exe".into(), ..Default::default() };
+        // the title bar: wine-pogue's own way, and turned off
+        let bar = |g: &WinGame| play_env(g, false, &[]).into_iter().find(|(k, _)| k == "WINE_OVERLAY_BAR").map(|(_, v)| v);
+        assert_eq!((bar(&g), bar(&WinGame { title_bar: crate::apps::TitleBar::Off, ..g.clone() })), (None, Some("0".into())));
         assert!(!play_env(&g, false, &[]).iter().any(|(k, _)| k == "WINE_UWP_STEAM_FAKE"));
         let g = WinGame { real_steam: true, ..g };
         assert!(play_env(&g, false, &[]).contains(&("WINE_UWP_STEAM_FAKE".to_string(), "0".to_string())));

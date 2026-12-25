@@ -4,7 +4,7 @@ msgstr ""
 "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: src/wingames.rs:1107
+#: src/wingames.rs:1109
 msgid "(DOS programs have no icon: it has Pogue's DOS game icon)"
 msgstr "(les programmes DOS n'ont pas d'icône : il prend celle de Pogue pour les jeux DOS)"
 
@@ -12,11 +12,11 @@ msgstr "(les programmes DOS n'ont pas d'icône : il prend celle de Pogue pour l
 msgid "(a known game: {name} has its options and pictures from Pogue's list of games)"
 msgstr "(un jeu connu : {name} reçoit ses options et ses images de la liste de jeux de Pogue)"
 
-#: src/wingames.rs:1123
+#: src/wingames.rs:1125
 msgid "(a known game: {title} has its name, options and pictures from Pogue's list of games)"
 msgstr "(un jeu connu : {title} reçoit son nom, ses options et ses images de la liste de jeux de Pogue)"
 
-#: src/wingames.rs:1150
+#: src/wingames.rs:1152
 msgid "(no icon found in it)"
 msgstr "(aucune icône trouvée dedans)"
 
@@ -24,11 +24,11 @@ msgstr "(aucune icône trouvée dedans)"
 msgid "(restricted)"
 msgstr "(restreint)"
 
-#: src/wingames.rs:1108
+#: src/wingames.rs:1110
 msgid "(the program has no icon of its own)"
 msgstr "(le programme n'a pas d'icône propre)"
 
-#: src/wingames.rs:1106
+#: src/wingames.rs:1108
 msgid "(the program has no icon of its own: it has Wine's)"
 msgstr "(le programme n'a pas d'icône propre : il prend celle de Wine)"
 
@@ -40,7 +40,7 @@ msgstr "+ Installer"
 msgid "+ adds another key a button presses at the same time, such as Ctrl+Alt, or Enter and Alt for menus and play alike."
 msgstr "+ ajoute une autre touche envoyée en même temps par le bouton, comme Ctrl+Alt, ou Entrée et Alt pour les menus comme pour jouer."
 
-#: src/ui/arcade.rs:835
+#: src/ui/arcade.rs:845
 msgid "+{n} minute"
 msgid_plural "+{n} minutes"
 msgstr[0] "+{n} minute"
@@ -54,15 +54,15 @@ msgstr "16:9 convient aux jeux qui ont leur propre option écran large : activez
 msgid "192.168.1.20 or host:port"
 msgstr "192.168.1.20 ou hôte:port"
 
-#: src/ui/windows.rs:1462
+#: src/ui/windows.rs:1472
 msgid "256-colour screen"
 msgstr "Écran 256 couleurs"
 
-#: src/knownapps_schema.rs:143
+#: src/knownapps_schema.rs:148
 msgid "286 (8 to 12 MHz)"
 msgstr "286 (8 à 12 MHz)"
 
-#: src/knownapps_schema.rs:144
+#: src/knownapps_schema.rs:149
 msgid "386 (16 to 33 MHz)"
 msgstr "386 (16 à 33 MHz)"
 
@@ -82,7 +82,7 @@ msgstr "Les scènes 3D remplissent un écran large. Les films peuvent être éti
 msgid "3D scenes fill a wide screen. Menus and flat pictures are stretched."
 msgstr "Les scènes 3D remplissent un écran large. Les menus et les images en 2D sont étirés."
 
-#: src/knownapps_schema.rs:145
+#: src/knownapps_schema.rs:150
 msgid "486 (66 MHz)"
 msgstr "486 (66 MHz)"
 
@@ -99,11 +99,11 @@ msgstr "Son 5.1, dans les jeux qui le proposent"
 msgid "60 Hz"
 msgstr "60 Hz"
 
-#: src/knownapps_schema.rs:142
+#: src/knownapps_schema.rs:147
 msgid "8088 PC (4.77 MHz)"
 msgstr "PC 8088 (4,77 MHz)"
 
-#: src/knownapps_schema.rs:170
+#: src/knownapps_schema.rs:175
 msgid "A (cross)"
 msgstr "A (croix)"
 
@@ -151,11 +151,11 @@ msgstr "Le premier lancement d'un jeu PlayStation 3 prend quelques minutes, les 
 msgid "A Select   B Resume"
 msgstr "A Choisir   B Reprendre"
 
-#: src/knownapps_schema.rs:159
+#: src/knownapps_schema.rs:164
 msgid "A TV's softer picture"
 msgstr "L'image plus douce d'un téléviseur"
 
-#: src/knownapps_schema.rs:156
+#: src/knownapps_schema.rs:161
 msgid "A Trinitron-like monitor's vertical stripes"
 msgstr "Les bandes verticales d'un moniteur de type Trinitron"
 
@@ -195,7 +195,7 @@ msgstr "Un jeu Windows : lancer son installateur (.exe, .msi)…"
 msgid "A card in the console's second slot too"
 msgstr "Une carte aussi dans le deuxième emplacement de la console"
 
-#: src/ui/arcade.rs:780
+#: src/ui/arcade.rs:790
 msgid "A code has at least {n} character."
 msgid_plural "A code has at least {n} characters."
 msgstr[0] "Un code compte au moins {n} caractère."
@@ -217,7 +217,7 @@ msgstr "Une manette qui détecte ses mouvements permet de pointer et d'agiter la
 msgid "A crash report was sent to Pogue's developer."
 msgstr "Un rapport de plantage a été envoyé au développeur de Pogue."
 
-#: src/knownapps_schema.rs:153
+#: src/knownapps_schema.rs:158
 msgid "A curved CRT screen, as it bulged on the desk"
 msgstr "Un écran CRT incurvé, bombé comme sur le bureau d'antan"
 
@@ -245,15 +245,15 @@ msgstr "Un jeu que vous avez ajouté ouvre des types de fichiers déjà ouverts 
 msgid "A home folder of its own keeps the game's saves and settings apart from your files, and Pogue can keep copies of them. Saves it made before stay where they were."
 msgstr "Avec son propre dossier personnel, le jeu garde ses sauvegardes et paramètres à l'écart de vos fichiers, et Pogue peut en conserver des copies. Les sauvegardes déjà faites restent où elles étaient."
 
-#: src/knownapps_schema.rs:164
+#: src/knownapps_schema.rs:169
 msgid "A light smoothing of edges"
 msgstr "Un léger lissage des contours"
 
-#: src/knownapps_schema.rs:155
+#: src/knownapps_schema.rs:160
 msgid "A lighter CRT look, with soft scanlines"
 msgstr "Un rendu CRT plus léger, avec des lignes de balayage douces"
 
-#: src/ui/arcade.rs:1033
+#: src/ui/arcade.rs:1043
 msgid "A login that shows only Pogue"
 msgstr "Une session qui n'affiche que Pogue"
 
@@ -273,7 +273,7 @@ msgstr "Un dossier de paquet…"
 msgid "A picture of your own (PNG, JPEG, ICO or BMP) as its icon"
 msgstr "Une image à vous (PNG, JPEG, ICO ou BMP) comme icône"
 
-#: src/ui/windows.rs:1502
+#: src/ui/windows.rs:1512
 msgid "A picture of your own (PNG, JPEG, ICO or BMP) as the game's icon"
 msgstr "Une image à vous (PNG, JPEG, ICO ou BMP) comme icône du jeu"
 
@@ -281,15 +281,15 @@ msgstr "Une image à vous (PNG, JPEG, ICO ou BMP) comme icône du jeu"
 msgid "A portrait phone-sized window whose title bar is the phone's status bar, and the app is told it runs on a phone. On by itself for Windows Phone 8.1 and Windows 10 Mobile apps."
 msgstr "Une fenêtre en portrait de la taille d'un téléphone, dont la barre de titre est la barre d'état du téléphone, et l'application croit tourner sur un téléphone. Activé d'office pour les applications Windows Phone 8.1 et Windows 10 Mobile."
 
-#: src/knownapps_schema.rs:158
+#: src/knownapps_schema.rs:163
 msgid "A simple, quick CRT look for slower graphics chips"
 msgstr "Un rendu CRT simple et rapide pour les puces graphiques plus lentes"
 
-#: src/ui/arcade.rs:820
+#: src/ui/arcade.rs:830
 msgid "A visitor is playing, without a time limit"
 msgstr "Un visiteur joue, sans limite de temps"
 
-#: src/ui/arcade.rs:822
+#: src/ui/arcade.rs:832
 msgid "A visitor is playing: {n} minute left"
 msgid_plural "A visitor is playing: {n} minutes left"
 msgstr[0] "Un visiteur joue : encore {n} minute"
@@ -299,7 +299,7 @@ msgstr[1] "Un visiteur joue : encore {n} minutes"
 msgid "A web page"
 msgstr "Une page web"
 
-#: src/wingames.rs:1330
+#: src/wingames.rs:1332
 msgid "A whole Windows needs DOSBox-X, and wine-pogue has none for ARM64 computers yet: install the DOSBox-X package of your Linux distribution, if it has one."
 msgstr "Un Windows complet a besoin de DOSBox-X, et wine-pogue n'en a pas encore pour les ordinateurs ARM64 : installez le paquet DOSBox-X de votre distribution Linux, si elle en a un."
 
@@ -327,7 +327,7 @@ msgstr "AMD K6-2, 300 MHz"
 msgid "About"
 msgstr "À propos"
 
-#: src/ui/arcade.rs:1007
+#: src/ui/arcade.rs:1017
 msgid "About keeping saves"
 msgstr "À propos de la conservation des sauvegardes"
 
@@ -421,7 +421,7 @@ msgstr "L'ajouter"
 msgid "Add it as a new version, {slot}, ready beside the others: its own prefix, saves, settings and logs"
 msgstr "L'ajouter comme nouvelle version, {slot}, prête à côté des autres : avec ses propres préfixe, sauvegardes, paramètres et journaux"
 
-#: src/ui/arcade.rs:1042
+#: src/ui/arcade.rs:1052
 msgid "Add it to the login screen…"
 msgstr "Ajouter à l'écran de connexion…"
 
@@ -503,7 +503,7 @@ msgstr "{title} a été ajouté à Steam : il apparaîtra dans la bibliothèque
 msgid "Adding the games in {name}"
 msgstr "Ajout des jeux de {name}"
 
-#: src/ui/arcade.rs:1043
+#: src/ui/arcade.rs:1053
 msgid "Adding the login session"
 msgstr "Ajout de la session à l'écran de connexion"
 
@@ -537,7 +537,7 @@ msgstr "Avancé"
 msgid "Adventures and Flash"
 msgstr "Aventure et Flash"
 
-#: src/ui/arcade.rs:1007
+#: src/ui/arcade.rs:1017
 msgid "After a restart"
 msgstr "Après un redémarrage"
 
@@ -553,7 +553,7 @@ msgstr "Tous"
 msgid "Allow everything"
 msgstr "Tout autoriser"
 
-#: src/ui/arcade.rs:908
+#: src/ui/arcade.rs:918
 msgid "Allow it…"
 msgstr "Autoriser…"
 
@@ -561,7 +561,7 @@ msgstr "Autoriser…"
 msgid "Allow nothing"
 msgstr "Ne rien autoriser"
 
-#: src/ui/arcade.rs:909
+#: src/ui/arcade.rs:919
 msgid "Allowing Windows games for visitors"
 msgstr "Autorisation des jeux Windows pour les visiteurs"
 
@@ -595,12 +595,12 @@ msgstr "Supprimer aussi les sauvegardes et paramètres de la version {slot}"
 msgid "Also on, from wine-pogue's settings for this game: {addons}"
 msgstr "Également activé, d'après les paramètres de wine-pogue pour ce jeu : {addons}"
 
-#: src/knownapps_schema.rs:195
+#: src/knownapps_schema.rs:200
 msgid "Alt"
 msgstr "Alt"
 
 #: src/apps.rs:248
-#: src/knownapps_schema.rs:126
+#: src/knownapps_schema.rs:128
 msgid "Always hidden"
 msgstr "Toujours masqué"
 
@@ -612,7 +612,7 @@ msgstr "Toujours faire confiance à cet ordinateur (plus de code la prochaine fo
 msgid "An Android game (.apk, .xapk, .apks, .apkm)…"
 msgstr "Un jeu Android (.apk, .xapk, .apks, .apkm)…"
 
-#: src/knownapps_schema.rs:143
+#: src/knownapps_schema.rs:148
 msgid "An IBM AT: for games from 1986 to 1988"
 msgstr "Un IBM AT : pour les jeux de 1986 à 1988"
 
@@ -624,11 +624,11 @@ msgstr "Une mise à jour de l'environnement des jeux Android est disponible."
 msgid "An update for what {console} games run on is available."
 msgstr "Une mise à jour de l'environnement des jeux {console} est disponible."
 
-#: src/ui/arcade.rs:277
+#: src/ui/arcade.rs:278
 msgid "An update is being installed. That takes a few minutes, and nobody can play until it is done."
 msgstr "Une mise à jour est en cours d'installation. Cela prend quelques minutes, et personne ne peut jouer avant la fin."
 
-#: src/ui/arcade.rs:746
+#: src/ui/arcade.rs:756
 msgid "An update is being installed: try it again in a few minutes."
 msgstr "Une mise à jour est en cours d'installation : réessayez dans quelques minutes."
 
@@ -693,7 +693,7 @@ msgstr "Une autre version d'une application installée est ajoutée à côté, p
 msgid "Answer Windows searches"
 msgstr "Répondre aux recherches Windows"
 
-#: src/ui/windows.rs:1498
+#: src/ui/windows.rs:1508
 msgid "Any program, anywhere: the game takes that program's icon"
 msgstr "N'importe quel programme, n'importe où : le jeu prend l'icône de ce programme"
 
@@ -713,19 +713,19 @@ msgstr "Apparence"
 msgid "Apply"
 msgstr "Appliquer"
 
-#: src/ui/arcade.rs:754
+#: src/ui/arcade.rs:764
 msgid "Arcade mode"
 msgstr "Mode arcade"
 
-#: src/ui/arcade.rs:800
+#: src/ui/arcade.rs:810
 msgid "Arcade mode couldn't be turned on: {error}"
 msgstr "Impossible d'activer le mode arcade : {error}"
 
-#: src/ui/arcade.rs:809
+#: src/ui/arcade.rs:819
 msgid "Arcade mode couldn't start, so this computer stays locked: {error}"
 msgstr "Le mode arcade n'a pas pu démarrer, cet ordinateur reste donc verrouillé : {error}"
 
-#: src/ui/arcade.rs:365
+#: src/ui/arcade.rs:366
 msgid "Arcade mode couldn't start. Its owner can open Pogue here and see why in Settings."
 msgstr "Le mode arcade n'a pas pu démarrer. Le gérant peut ouvrir Pogue ici et voir pourquoi dans les Paramètres."
 
@@ -733,7 +733,7 @@ msgstr "Le mode arcade n'a pas pu démarrer. Le gérant peut ouvrir Pogue ici et
 msgid "Arcade mode is on, and you opened Pogue as its owner."
 msgstr "Le mode arcade est activé, et vous avez ouvert Pogue en tant que gérant."
 
-#: src/ui/windows.rs:1511
+#: src/ui/windows.rs:1521
 msgid "Arguments:"
 msgstr "Arguments :"
 
@@ -741,7 +741,7 @@ msgstr "Arguments :"
 msgid "Arms:"
 msgstr "Bras :"
 
-#: src/knownapps_schema.rs:217
+#: src/knownapps_schema.rs:222
 #: src/standard.rs:205
 #: src/standard.rs:206
 msgid "Arrow keys"
@@ -759,7 +759,7 @@ msgstr "Aussi équitablement que possible. Si l'option est désactivée, tous pa
 msgid "As fast as this computer"
 msgstr "Aussi vite que cet ordinateur"
 
-#: src/knownapps_schema.rs:146
+#: src/knownapps_schema.rs:151
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "Aussi vite que cet ordinateur peut émuler : pour les derniers jeux DOS (Quake, Duke Nukem 3D)"
 
@@ -796,7 +796,7 @@ msgstr "Comme dans le jeu"
 msgid "As the game has it, or always one of the two"
 msgstr "Comme dans le jeu, ou toujours l'un des deux"
 
-#: src/ui/arcade.rs:706
+#: src/ui/arcade.rs:707
 msgid "Ask at the desk to play."
 msgstr "Pour jouer, adressez-vous à l'accueil."
 
@@ -804,7 +804,7 @@ msgstr "Pour jouer, adressez-vous à l'accueil."
 msgid "Ask before it is closed"
 msgstr "Demander confirmation avant d'être fermée"
 
-#: src/ui/arcade.rs:941
+#: src/ui/arcade.rs:951
 msgid "Ask each visitor for a name"
 msgstr "Demander un nom à chaque visiteur"
 
@@ -833,9 +833,9 @@ msgstr "Auto"
 #: src/standard.rs:162
 #: src/ui/windows.rs:1164
 #: src/ui/windows.rs:1167
-#: src/ui/windows.rs:1450
-#: src/ui/windows.rs:1456
-#: src/ui/windows.rs:1536
+#: src/ui/windows.rs:1460
+#: src/ui/windows.rs:1466
+#: src/ui/windows.rs:1546
 #: src/xbox.rs:86
 #: src/xbox360.rs:83
 msgid "Automatic"
@@ -854,7 +854,7 @@ msgstr "Vitesse automatique, moniteur CRT, plein écran, pas de jeu en réseau"
 msgid "Automatic suits nearly every game. A few of the first ones only know a controller without sticks."
 msgstr "Automatique convient à presque tous les jeux. Quelques-uns des tout premiers ne connaissent que la manette sans sticks."
 
-#: src/knownapps_schema.rs:171
+#: src/knownapps_schema.rs:176
 msgid "B (circle)"
 msgstr "B (rond)"
 
@@ -862,7 +862,7 @@ msgstr "B (rond)"
 msgid "Back"
 msgstr "Retour"
 
-#: src/knownapps_schema.rs:175
+#: src/knownapps_schema.rs:180
 msgid "Back (share)"
 msgstr "Back (Share)"
 
@@ -870,11 +870,11 @@ msgstr "Back (Share)"
 msgid "Back to arcade mode"
 msgstr "Revenir au mode arcade"
 
-#: src/ui/arcade.rs:527
+#: src/ui/arcade.rs:528
 msgid "Back to the game"
 msgstr "Revenir au jeu"
 
-#: src/knownapps_schema.rs:194
+#: src/knownapps_schema.rs:199
 #: src/ui/visitor.rs:142
 msgid "Backspace"
 msgstr "Retour arrière"
@@ -909,7 +909,7 @@ msgstr "Bloquer tout accès réseau"
 msgid "Block internet"
 msgstr "Bloquer Internet"
 
-#: src/wingames.rs:1321
+#: src/wingames.rs:1323
 msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
 msgstr "Démarrer Windows nécessite la partie 32 bits de wine-pogue, qui manque à ce wine-pogue ({version}) (le runner 64 bits uniquement ?). Il faut wine-pogue-runner : recherchez des mises à jour dans les Paramètres."
 
@@ -926,7 +926,7 @@ msgid "C: drive:"
 msgstr "Lecteur C:"
 
 #: src/ui/windows.rs:922
-#: src/ui/windows.rs:1525
+#: src/ui/windows.rs:1535
 msgid "CD image:"
 msgstr "Image CD :"
 
@@ -934,31 +934,31 @@ msgstr "Image CD :"
 msgid "CD images"
 msgstr "Images CD"
 
-#: src/knownapps_schema.rs:157
+#: src/knownapps_schema.rs:162
 msgid "CRT (Hyllian)"
 msgstr "CRT (Hyllian)"
 
-#: src/knownapps_schema.rs:156
+#: src/knownapps_schema.rs:161
 msgid "CRT (aperture grille)"
 msgstr "CRT (grille d'ouverture)"
 
-#: src/knownapps_schema.rs:155
+#: src/knownapps_schema.rs:160
 msgid "CRT (easy mode)"
 msgstr "CRT (mode facile)"
 
-#: src/knownapps_schema.rs:158
+#: src/knownapps_schema.rs:163
 msgid "CRT (fast)"
 msgstr "CRT (rapide)"
 
-#: src/knownapps_schema.rs:153
+#: src/knownapps_schema.rs:158
 msgid "CRT monitor (curved)"
 msgstr "Moniteur CRT (incurvé)"
 
-#: src/knownapps_schema.rs:154
+#: src/knownapps_schema.rs:159
 msgid "CRT monitor (curved, Lottes)"
 msgstr "Moniteur CRT (incurvé, Lottes)"
 
-#: src/knownapps_schema.rs:151
+#: src/knownapps_schema.rs:156
 msgid "CRT monitor (flat)"
 msgstr "Moniteur CRT (plat)"
 
@@ -969,8 +969,8 @@ msgstr "Ne trouve pas {names} sur le réseau. Saisissez l'adresse de cet ordinat
 #: src/ui/android.rs:172
 #: src/ui/android.rs:197
 #: src/ui/android.rs:214
-#: src/ui/arcade.rs:449
-#: src/ui/arcade.rs:883
+#: src/ui/arcade.rs:450
+#: src/ui/arcade.rs:893
 #: src/ui/bundle.rs:128
 #: src/ui/consoles.rs:202
 #: src/ui/consoles.rs:224
@@ -1016,7 +1016,7 @@ msgstr "Annuler"
 msgid "Cancelled"
 msgstr "Annulé"
 
-#: src/knownapps_schema.rs:207
+#: src/knownapps_schema.rs:212
 msgid "Caps Lock"
 msgstr "Verr. Maj"
 
@@ -1040,7 +1040,7 @@ msgstr "Les cartes affichent ce que les applications UWP mettent sur leurs vigne
 msgid "Change"
 msgstr "Changer"
 
-#: src/ui/arcade.rs:991
+#: src/ui/arcade.rs:1001
 msgid "Change the code"
 msgstr "Changer le code"
 
@@ -1100,7 +1100,7 @@ msgstr "Choisissez l'image CD de Windows, sa première disquette d'installation,
 msgid "Choose Windows' setup disks, its CD's folder, or an installed Windows' C: folder"
 msgstr "Choisissez les disquettes d'installation de Windows, le dossier de son CD, ou le dossier C: d'un Windows installé"
 
-#: src/ui/arcade.rs:788
+#: src/ui/arcade.rs:798
 msgid "Choose a code. With it you open the whole of Pogue while arcade mode is on. Pogue then also starts by itself when you log in to this computer."
 msgstr "Choisissez un code. Il vous permet d'ouvrir Pogue en entier quand le mode arcade est activé. Pogue démarre alors aussi tout seul quand vous ouvrez une session sur cet ordinateur."
 
@@ -1169,7 +1169,7 @@ msgstr "Choisissez une image de disquette de démarrage MS-DOS 3.1 à 4.01"
 msgid "Choose another MS-DOS disk…"
 msgstr "Choisir un autre disque MS-DOS…"
 
-#: src/ui/windows.rs:1498
+#: src/ui/windows.rs:1508
 msgid "Choose another program…"
 msgstr "Choisir un autre programme…"
 
@@ -1178,7 +1178,7 @@ msgid "Choose another version of this app. It is kept beside the others, with sa
 msgstr "Choisissez une autre version de cette application. Elle est conservée à côté des autres, avec ses propres sauvegardes, paramètres et journaux."
 
 #: src/ui/windows.rs:934
-#: src/ui/windows.rs:1502
+#: src/ui/windows.rs:1512
 msgid "Choose icon…"
 msgstr "Choisir une icône…"
 
@@ -1246,7 +1246,7 @@ msgid "Choose your profile picture"
 msgstr "Choisissez votre photo de profil"
 
 #: src/ui/windows.rs:926
-#: src/ui/windows.rs:1532
+#: src/ui/windows.rs:1542
 msgid "Choose…"
 msgstr "Choisir…"
 
@@ -1289,7 +1289,7 @@ msgid "Click in its window to use the mouse; Ctrl+F10 lets it go."
 msgstr "Cliquez dans sa fenêtre pour utiliser la souris ; Ctrl+F10 la libère."
 
 #: src/run_mode.rs:264
-#: src/ui/arcade.rs:426
+#: src/ui/arcade.rs:427
 #: src/ui/consoles.rs:459
 #: src/ui/dialogs.rs:289
 #: src/ui/dialogs.rs:485
@@ -1313,7 +1313,7 @@ msgstr "Fermer ({seconds})"
 msgid "Close Pogue"
 msgstr "Fermer Pogue"
 
-#: src/ui/arcade.rs:531
+#: src/ui/arcade.rs:532
 msgid "Close the game"
 msgstr "Fermer le jeu"
 
@@ -1332,11 +1332,11 @@ msgstr "Fermer le salon"
 msgid "Close the settings"
 msgstr "Fermer les paramètres"
 
-#: src/ui/arcade.rs:791
+#: src/ui/arcade.rs:801
 msgid "Close your games first."
 msgstr "Fermez d'abord vos jeux."
 
-#: src/ui/arcade.rs:848
+#: src/ui/arcade.rs:858
 msgid "Closes the visitor's game and deletes what they saved."
 msgstr "Ferme le jeu du visiteur et supprime ce qu'il a sauvegardé."
 
@@ -1468,7 +1468,7 @@ msgstr "Copier ce jeu, ses sauvegardes et paramètres, ainsi que Wine, dans un d
 msgid "Copy {name} {version} to ~/Games/Pogue and install it"
 msgstr "Copier {name} {version} dans ~/Games/Pogue et l'installer"
 
-#: src/wingames.rs:1173
+#: src/wingames.rs:1175
 msgid "Copying Windows' setup disks into one folder"
 msgstr "Copie des disquettes d'installation de Windows dans un seul dossier"
 
@@ -1520,7 +1520,7 @@ msgstr "Création du préfixe Wine dans {folder}"
 msgid "Creating the Wine prefix {folder}"
 msgstr "Création du préfixe Wine {folder}"
 
-#: src/wingames.rs:657
+#: src/wingames.rs:659
 msgid "Creating the Wine prefix {prefix}"
 msgstr "Création du préfixe Wine {prefix}"
 
@@ -1528,7 +1528,7 @@ msgstr "Création du préfixe Wine {prefix}"
 msgid "Creative's Sound Blaster 16 driver, with FM music (downloaded from the Internet Archive)"
 msgstr "Le pilote Sound Blaster 16 de Creative, avec la musique FM (téléchargé depuis l'Internet Archive)"
 
-#: src/knownapps_schema.rs:195
+#: src/knownapps_schema.rs:200
 msgid "Ctrl"
 msgstr "Ctrl"
 
@@ -1544,7 +1544,7 @@ msgstr "Personnalisée"
 msgid "Custom…"
 msgstr "Personnalisée…"
 
-#: src/knownapps_schema.rs:182
+#: src/knownapps_schema.rs:187
 msgid "D-pad"
 msgstr "Croix directionnelle"
 
@@ -1553,7 +1553,7 @@ msgstr "Croix directionnelle"
 msgid "DOS game"
 msgstr "Jeu DOS"
 
-#: src/ui/windows.rs:1542
+#: src/ui/windows.rs:1552
 msgid "DOS games find it as drive D:, with its CD music."
 msgstr "Les jeux DOS le voient comme lecteur D:, avec sa musique CD."
 
@@ -1586,11 +1586,11 @@ msgid "Default ({program})"
 msgstr "Par défaut ({program})"
 
 #: src/ui/windows.rs:937
-#: src/ui/windows.rs:1505
+#: src/ui/windows.rs:1515
 msgid "Default icon"
 msgstr "Icône par défaut"
 
-#: src/knownapps_schema.rs:199
+#: src/knownapps_schema.rs:204
 msgid "Delete"
 msgstr "Suppr"
 
@@ -1663,11 +1663,11 @@ msgstr "Terminé"
 msgid "Double-clicking one on the desktop runs it with wine-pogue's Wine, in a Wine prefix kept for these (~/.local/share/pogue/prefixes/default)."
 msgstr "Un double-clic sur l'un d'eux depuis le bureau l'exécute avec le Wine de wine-pogue, dans un préfixe Wine réservé à cet usage (~/.local/share/pogue/prefixes/default)."
 
-#: src/knownapps_schema.rs:198
+#: src/knownapps_schema.rs:203
 msgid "Down"
 msgstr "Bas"
 
-#: src/ui/arcade.rs:985
+#: src/ui/arcade.rs:995
 msgid "Download a missing file here when the control app doesn't answer"
 msgstr "Télécharger ici un fichier manquant quand l'application de contrôle ne répond pas"
 
@@ -1701,8 +1701,8 @@ msgstr "Téléchargement ({size})"
 msgid "Downloading the Windows 3.x runtimes (Visual Basic, Entertainment Pack libraries)"
 msgstr "Téléchargement des bibliothèques d'exécution Windows 3.x (Visual Basic, bibliothèques des Entertainment Pack)"
 
-#: src/wingames.rs:1181
-#: src/wingames.rs:1250
+#: src/wingames.rs:1183
+#: src/wingames.rs:1252
 msgid "Downloading the drivers Pogue puts into it"
 msgstr "Téléchargement des pilotes que Pogue y ajoute"
 
@@ -1773,28 +1773,28 @@ msgstr "Sauvegardes précédentes de {title}"
 msgid "Empty: your first name"
 msgstr "Vide : votre prénom"
 
-#: src/knownapps_schema.rs:199
+#: src/knownapps_schema.rs:204
 msgid "End"
 msgstr "Fin"
 
-#: src/ui/arcade.rs:848
+#: src/ui/arcade.rs:858
 msgid "End the session"
 msgstr "Terminer la session"
 
-#: src/ui/arcade.rs:999
+#: src/ui/arcade.rs:1009
 msgid "End the session first."
 msgstr "Terminez d'abord la session."
 
-#: src/knownapps_schema.rs:194
+#: src/knownapps_schema.rs:199
 msgid "Enter"
 msgstr "Entrée"
 
 #: src/ui/windows.rs:941
-#: src/ui/windows.rs:1514
+#: src/ui/windows.rs:1524
 msgid "Environment variables (NAME=value, one per line):"
 msgstr "Variables d'environnement (NOM=valeur, une par ligne) :"
 
-#: src/knownapps_schema.rs:194
+#: src/knownapps_schema.rs:199
 msgid "Esc"
 msgstr "Échap"
 
@@ -1861,6 +1861,11 @@ msgstr "Tout est prêt pour jouer"
 #: src/ui/android.rs:159
 msgid "Everything it needs is on this computer already: there's nothing to download."
 msgstr "Tout le nécessaire est déjà sur cet ordinateur : il n'y a rien à télécharger."
+
+#: src/apps.rs:280
+#: src/knownapps_schema.rs:131
+msgid "Everywhere"
+msgstr "Partout"
 
 #: src/standard.rs:114
 msgid "Exact"
@@ -2029,7 +2034,7 @@ msgstr "Pour un jeu qui a mal tourné sans message d'erreur : il s'est arrêté
 msgid "For a regular Windows game: its .exe"
 msgstr "Pour un jeu Windows classique : son .exe"
 
-#: src/ui/arcade.rs:755
+#: src/ui/arcade.rs:765
 msgid "For an internet café or a club, where many people play at this computer. It is locked until you give a visitor time, and locks again when the time is over. A visitor sees the games and nothing else of Pogue, and what they save goes when their session ends. Your own saves are never touched."
 msgstr "Pour un cybercafé ou un club, où beaucoup de gens jouent sur cet ordinateur. Il est verrouillé jusqu'à ce que vous donniez du temps à un visiteur, et se verrouille de nouveau une fois le temps écoulé. Un visiteur voit les jeux et rien d'autre de Pogue, et ce qu'il sauvegarde est supprimé à la fin de sa session. Vos propres sauvegardes ne sont jamais touchées."
 
@@ -2037,11 +2042,11 @@ msgstr "Pour un cybercafé ou un club, où beaucoup de gens jouent sur cet ordin
 msgid "For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game"
 msgstr "Pour les jeux d'arcade, et les disques qui en contiennent, qui démarrent en version d'essai et proposent de débloquer le jeu complet"
 
-#: src/knownapps_schema.rs:144
+#: src/knownapps_schema.rs:149
 msgid "For games from 1989 to 1991"
 msgstr "Pour les jeux de 1989 à 1991"
 
-#: src/knownapps_schema.rs:145
+#: src/knownapps_schema.rs:150
 msgid "For games from 1992 on, and most DOS/4GW games"
 msgstr "Pour les jeux de 1992 et après, et la plupart des jeux DOS/4GW"
 
@@ -2057,11 +2062,11 @@ msgstr "En échange, les autres vous voient aussi : votre gamertag, votre image
 msgid "For the games of the PlayStation and most other consoles, from their next start. The one that saves power makes a laptop last longer and is slower."
 msgstr "Pour les jeux PlayStation et ceux de la plupart des autres consoles, à partir de leur prochain lancement. Celle qui économise l'énergie fait durer plus longtemps la batterie d'un portable, mais elle est plus lente."
 
-#: src/ui/arcade.rs:411
+#: src/ui/arcade.rs:412
 msgid "For the owner…"
 msgstr "Pour le gérant…"
 
-#: src/ui/arcade.rs:895
+#: src/ui/arcade.rs:905
 msgid "Forget"
 msgstr "Oublier"
 
@@ -2089,7 +2094,7 @@ msgstr "Patchs de fréquence d'images"
 msgid "Framework packages and DLLs"
 msgstr "Paquets de framework et DLL"
 
-#: src/ui/arcade.rs:819
+#: src/ui/arcade.rs:829
 msgid "Free, and locked"
 msgstr "Libre et verrouillé"
 
@@ -2217,7 +2222,7 @@ msgstr "Jeux pour les consoles Sega installés dans Pogue"
 msgid "Games for every PlayStation, set up in Pogue"
 msgstr "Jeux pour toutes les PlayStation installés dans Pogue"
 
-#: src/ui/arcade.rs:902
+#: src/ui/arcade.rs:912
 msgid "Games for visitors"
 msgstr "Jeux pour les visiteurs"
 
@@ -2297,7 +2302,7 @@ msgstr "Récupération d'un fichier depuis l'accueil…"
 msgid "Getting ready for Android games"
 msgstr "Préparation des jeux Android"
 
-#: src/ui/arcade.rs:823
+#: src/ui/arcade.rs:833
 msgid "Getting ready for a visitor"
 msgstr "Préparation pour un visiteur"
 
@@ -2305,11 +2310,11 @@ msgstr "Préparation pour un visiteur"
 msgid "Getting ready for {console} games"
 msgstr "Préparation des jeux {console}"
 
-#: src/ui/arcade.rs:290
+#: src/ui/arcade.rs:291
 msgid "Getting ready for {name}…"
 msgstr "Préparation pour {name}…"
 
-#: src/ui/arcade.rs:291
+#: src/ui/arcade.rs:292
 msgid "Getting ready…"
 msgstr "Préparation…"
 
@@ -2317,11 +2322,11 @@ msgstr "Préparation…"
 msgid "Getting the game ready. The first time takes a few minutes."
 msgstr "Préparation du jeu. La première fois, cela prend quelques minutes."
 
-#: src/ui/arcade.rs:352
+#: src/ui/arcade.rs:353
 msgid "Getting the games ready ({i} of {n})"
 msgstr "Préparation des jeux ({i} sur {n})"
 
-#: src/ui/arcade.rs:333
+#: src/ui/arcade.rs:334
 msgid "Getting your saves: {n}%"
 msgstr "Récupération de vos sauvegardes : {n} %"
 
@@ -2377,12 +2382,12 @@ msgstr "A ouvert un salon pour {title}"
 msgid "Have more memory and processor time when in front (game mode)"
 msgstr "Disposer de plus de mémoire et de temps processeur au premier plan (mode jeu)"
 
-#: src/ui/arcade.rs:1007
+#: src/ui/arcade.rs:1017
 msgid "Heading"
 msgstr "Titre"
 
 #: src/apps.rs:247
-#: src/knownapps_schema.rs:126
+#: src/knownapps_schema.rs:128
 msgid "Hidden until the mouse moves"
 msgstr "Masqué jusqu'à ce que la souris bouge"
 
@@ -2423,7 +2428,7 @@ msgstr "Plus c'est élevé, plus l'image est nette et plus la carte graphique tr
 msgid "Hold back keyboard and mouse input from other apps"
 msgstr "Retenir les saisies clavier et souris destinées aux autres applications"
 
-#: src/knownapps_schema.rs:199
+#: src/knownapps_schema.rs:204
 msgid "Home"
 msgstr "Début"
 
@@ -2551,7 +2556,7 @@ msgstr "Importer les frameworks manquants depuis un dossier…"
 msgid "Importing framework packages from {folder}"
 msgstr "Importation des paquets de framework depuis {folder}"
 
-#: src/ui/arcade.rs:969
+#: src/ui/arcade.rs:979
 msgid "In Pogue Manager you can keep a visitor as a customer. Their saves are stored there, and are at every computer they come back to."
 msgstr "Dans Pogue Manager, vous pouvez enregistrer un visiteur comme client. Ses sauvegardes y sont conservées et le suivent sur chaque ordinateur où il revient."
 
@@ -2575,7 +2580,7 @@ msgstr "Dans une fenêtre"
 msgid "In arcade mode games come and go through the owner's desk only."
 msgstr "En mode arcade, les jeux ne passent que par l'ordinateur du responsable."
 
-#: src/ui/arcade.rs:983
+#: src/ui/arcade.rs:993
 msgid "In arcade mode this computer never looks for updates by itself. The control app downloads them once for every computer and installs them when nobody plays. You can still look for them here yourself, under Updates in Settings."
 msgstr "En mode arcade, cet ordinateur ne recherche jamais de mises à jour de lui-même. L'application de contrôle les télécharge une seule fois pour tous les ordinateurs et les installe quand personne ne joue. Vous pouvez toujours les rechercher ici vous-même, dans les Paramètres, sous Mises à jour."
 
@@ -2619,7 +2624,7 @@ msgstr "Inclure les préversions"
 msgid "Include the frameworks it uses ({size})"
 msgstr "Inclure les frameworks qu'il utilise ({size})"
 
-#: src/knownapps_schema.rs:199
+#: src/knownapps_schema.rs:204
 msgid "Insert"
 msgstr "Inser"
 
@@ -2695,7 +2700,7 @@ msgstr "Installer {version}"
 msgid "Installed data"
 msgstr "Données installées"
 
-#: src/wingames.rs:928
+#: src/wingames.rs:930
 msgid "Installer running: finish it in its own window ({file})"
 msgstr "Installateur en cours : terminez-le dans sa propre fenêtre ({file})"
 
@@ -2768,7 +2773,7 @@ msgstr "Il sera placé dans {folder}."
 msgid "It is installed on the console, and only games on a disc or in a file can be sent"
 msgstr "Il est installé sur la console, et seuls les jeux sur disque ou dans un fichier peuvent être envoyés"
 
-#: src/ui/arcade.rs:316
+#: src/ui/arcade.rs:317
 msgid "It is kept until {time}."
 msgstr "Il est conservé jusqu'à {time}."
 
@@ -2784,7 +2789,7 @@ msgstr "Il a peut-être été supprimé. Ouvrez Pogue pour le réinstaller."
 msgid "It may have been uninstalled. Open Pogue to see what is."
 msgstr "Il a peut-être été désinstallé. Ouvrez Pogue pour voir ce qui l'est."
 
-#: src/ui/arcade.rs:1037
+#: src/ui/arcade.rs:1047
 msgid "It needs KWin or Mutter, and neither is on this computer. KDE Plasma brings KWin; on GNOME, install the package called mutter."
 msgstr "Il faut KWin ou Mutter, et aucun des deux n'est sur cet ordinateur. KDE Plasma fournit KWin ; sous GNOME, installez le paquet nommé mutter."
 
@@ -2804,7 +2809,7 @@ msgstr "Il démarre sous MS-DOS {version} ({file}). Ce que Windows modifie sur s
 msgid "It starts only for those who are ready."
 msgstr "Il ne se lance que pour ceux qui sont prêts."
 
-#: src/ui/arcade.rs:278
+#: src/ui/arcade.rs:279
 msgid "It takes a moment. Your time begins when everything is ready."
 msgstr "Cela prend un instant. Votre temps commence quand tout est prêt."
 
@@ -2812,11 +2817,11 @@ msgstr "Cela prend un instant. Votre temps commence quand tout est prêt."
 msgid "It uses no framework packages (VCLibs, .NET Native, WinUI) that wine-pogue has."
 msgstr "Il n'utilise aucun des paquets de framework (VCLibs, .NET Native, WinUI) que wine-pogue fournit."
 
-#: src/ui/arcade.rs:1040
+#: src/ui/arcade.rs:1050
 msgid "It uses {program}."
 msgstr "Utilise {program}."
 
-#: src/ui/arcade.rs:703
+#: src/ui/arcade.rs:704
 msgid "It was locked from the desk."
 msgstr "Il a été verrouillé depuis l'accueil."
 
@@ -3004,63 +3009,63 @@ msgstr "Clavier"
 msgid "Keyboard and mouse"
 msgstr "Clavier et souris"
 
-#: src/knownapps_schema.rs:211
+#: src/knownapps_schema.rs:216
 msgid "Keypad *"
 msgstr "Pavé num. *"
 
-#: src/knownapps_schema.rs:211
+#: src/knownapps_schema.rs:216
 msgid "Keypad +"
 msgstr "Pavé num. +"
 
-#: src/knownapps_schema.rs:211
+#: src/knownapps_schema.rs:216
 msgid "Keypad -"
 msgstr "Pavé num. -"
 
-#: src/knownapps_schema.rs:212
+#: src/knownapps_schema.rs:217
 msgid "Keypad ."
 msgstr "Pavé num. ."
 
-#: src/knownapps_schema.rs:211
+#: src/knownapps_schema.rs:216
 msgid "Keypad /"
 msgstr "Pavé num. /"
 
-#: src/knownapps_schema.rs:209
+#: src/knownapps_schema.rs:214
 msgid "Keypad 0"
 msgstr "Pavé num. 0"
 
-#: src/knownapps_schema.rs:209
+#: src/knownapps_schema.rs:214
 msgid "Keypad 1"
 msgstr "Pavé num. 1"
 
-#: src/knownapps_schema.rs:209
+#: src/knownapps_schema.rs:214
 msgid "Keypad 2"
 msgstr "Pavé num. 2"
 
-#: src/knownapps_schema.rs:209
+#: src/knownapps_schema.rs:214
 msgid "Keypad 3"
 msgstr "Pavé num. 3"
 
-#: src/knownapps_schema.rs:209
+#: src/knownapps_schema.rs:214
 msgid "Keypad 4"
 msgstr "Pavé num. 4"
 
-#: src/knownapps_schema.rs:210
+#: src/knownapps_schema.rs:215
 msgid "Keypad 5"
 msgstr "Pavé num. 5"
 
-#: src/knownapps_schema.rs:210
+#: src/knownapps_schema.rs:215
 msgid "Keypad 6"
 msgstr "Pavé num. 6"
 
-#: src/knownapps_schema.rs:210
+#: src/knownapps_schema.rs:215
 msgid "Keypad 7"
 msgstr "Pavé num. 7"
 
-#: src/knownapps_schema.rs:210
+#: src/knownapps_schema.rs:215
 msgid "Keypad 8"
 msgstr "Pavé num. 8"
 
-#: src/knownapps_schema.rs:210
+#: src/knownapps_schema.rs:215
 msgid "Keypad 9"
 msgstr "Pavé num. 9"
 
@@ -3108,7 +3113,7 @@ msgstr "Raccourcis"
 msgid "Leave fullscreen (F11)"
 msgstr "Quitter le plein écran (F11)"
 
-#: src/ui/arcade.rs:1006
+#: src/ui/arcade.rs:1016
 msgid "Leave one empty for Pogue's own text. You can also change them in Pogue Manager."
 msgstr "Laissez un champ vide pour garder le texte de Pogue. Vous pouvez aussi les modifier dans Pogue Manager."
 
@@ -3120,32 +3125,32 @@ msgstr "Sauter des images"
 msgid "Leave the lobby"
 msgstr "Quitter le salon"
 
-#: src/knownapps_schema.rs:198
+#: src/knownapps_schema.rs:203
 msgid "Left"
 msgstr "Gauche"
 
-#: src/knownapps_schema.rs:196
+#: src/knownapps_schema.rs:201
 msgid "Left Alt"
 msgstr "Alt gauche"
 
-#: src/knownapps_schema.rs:196
+#: src/knownapps_schema.rs:201
 msgid "Left Ctrl"
 msgstr "Ctrl gauche"
 
-#: src/knownapps_schema.rs:197
+#: src/knownapps_schema.rs:202
 msgid "Left Shift"
 msgstr "Maj gauche"
 
-#: src/knownapps_schema.rs:213
+#: src/knownapps_schema.rs:218
 msgid "Left mouse button"
 msgstr "Bouton gauche de la souris"
 
-#: src/knownapps_schema.rs:183
+#: src/knownapps_schema.rs:188
 #: src/standard.rs:220
 msgid "Left stick"
 msgstr "Stick gauche"
 
-#: src/knownapps_schema.rs:180
+#: src/knownapps_schema.rs:185
 msgid "Left stick click (L3)"
 msgstr "Clic du stick gauche (L3)"
 
@@ -3218,25 +3223,25 @@ msgstr "Charger d'abord les DLL depuis ses propres dossiers"
 msgid "Location"
 msgstr "Localisation"
 
-#: src/ui/arcade.rs:842
+#: src/ui/arcade.rs:852
 msgid "Lock"
 msgstr "Verrouiller"
 
-#: src/ui/arcade.rs:828
+#: src/ui/arcade.rs:838
 msgid "Locked, with {n} minute left"
 msgid_plural "Locked, with {n} minutes left"
 msgstr[0] "Verrouillé, il reste {n} minute"
 msgstr[1] "Verrouillé, il reste {n} minutes"
 
-#: src/ui/arcade.rs:821
+#: src/ui/arcade.rs:831
 msgid "Locked. The visitor's session has no time limit."
 msgstr "Verrouillé. La session du visiteur n'a pas de limite de temps."
 
-#: src/ui/arcade.rs:826
+#: src/ui/arcade.rs:836
 msgid "Locked: the visitor's time is over"
 msgstr "Verrouillé : le temps du visiteur est écoulé"
 
-#: src/ui/arcade.rs:825
+#: src/ui/arcade.rs:835
 msgid "Locked: the visitor's time is over. The session closes by itself in {time}."
 msgstr "Verrouillé : le temps du visiteur est écoulé. La session se fermera d'elle-même dans {time}."
 
@@ -3293,7 +3298,7 @@ msgid "Looking for other players…"
 msgstr "Recherche d'autres joueurs…"
 
 #: src/iso.rs:690
-#: src/wingames.rs:966
+#: src/wingames.rs:968
 msgid "Looking for what it installed"
 msgstr "Recherche de ce qu'il a installé"
 
@@ -3420,7 +3425,7 @@ msgstr "Mémoire :"
 msgid "Microphone"
 msgstr "Micro"
 
-#: src/knownapps_schema.rs:213
+#: src/knownapps_schema.rs:218
 msgid "Middle mouse button"
 msgstr "Bouton du milieu de la souris"
 
@@ -3436,7 +3441,7 @@ msgstr "Réduire"
 msgid "Minimise while a game runs"
 msgstr "Réduire pendant qu'un jeu tourne"
 
-#: src/ui/arcade.rs:952
+#: src/ui/arcade.rs:962
 msgid "Minutes until the session closes by itself"
 msgstr "Minutes avant que la session se ferme d'elle-même"
 
@@ -3469,7 +3474,7 @@ msgstr "Montage de l'ISO avec fuseiso"
 msgid "Mounting the ISO with udisks"
 msgstr "Montage de l'ISO avec udisks"
 
-#: src/knownapps_schema.rs:217
+#: src/knownapps_schema.rs:222
 msgid "Mouse"
 msgstr "Souris"
 
@@ -3535,11 +3540,11 @@ msgstr "Jeu en réseau"
 msgid "Network play (IPX):"
 msgstr "Jeu en réseau (IPX) :"
 
-#: src/ui/arcade.rs:775
+#: src/ui/arcade.rs:785
 msgid "New code"
 msgstr "Nouveau code"
 
-#: src/ui/arcade.rs:343
+#: src/ui/arcade.rs:344
 msgid "New games are coming: {n} of {all} are here"
 msgstr "De nouveaux jeux arrivent : {n} sur {all} sont là"
 
@@ -3576,7 +3581,7 @@ msgstr "Nintendo ou Sega"
 msgid "Nintendo or Sega game"
 msgstr "Jeu Nintendo ou Sega"
 
-#: src/knownapps_schema.rs:152
+#: src/knownapps_schema.rs:157
 msgid "No CRT effects: every pixel square and sharp"
 msgstr "Aucun effet CRT : chaque pixel carré et net"
 
@@ -3605,7 +3610,7 @@ msgstr "Aucune manette n'est branchée."
 msgid "No copy was made the last time: {why}"
 msgstr "Aucune copie n'a été faite la dernière fois : {why}"
 
-#: src/ui/arcade.rs:552
+#: src/ui/arcade.rs:553
 msgid "No game has this in its name."
 msgstr "Aucun jeu ne contient cela dans son nom."
 
@@ -3641,7 +3646,7 @@ msgstr "Pas d'écran de veille"
 msgid "No skin chosen: the game's own."
 msgstr "Aucun skin choisi : celui du jeu."
 
-#: src/ui/arcade.rs:839
+#: src/ui/arcade.rs:849
 msgid "No time runs out, until you lock the computer, end the session or give a time."
 msgstr "Le temps ne s'épuise pas, jusqu'à ce que vous verrouilliez l'ordinateur, terminiez la session ou fixiez une durée."
 
@@ -3660,7 +3665,7 @@ msgstr "Personne (laisser faire le bureau)"
 #: src/guestos.rs:186
 #: src/ps3.rs:32
 #: src/ui/windows.rs:923
-#: src/ui/windows.rs:1526
+#: src/ui/windows.rs:1536
 msgid "None"
 msgstr "Aucune"
 
@@ -3703,7 +3708,7 @@ msgid "Not installed yet: start it to install Windows from {media}."
 msgstr "Pas encore installé : lancez-le pour installer Windows depuis {media}."
 
 #: src/background.rs:148
-#: src/ui/arcade.rs:639
+#: src/ui/arcade.rs:640
 #: src/ui/consoles.rs:417
 #: src/ui/consoles.rs:478
 #: src/ui/dialogs.rs:427
@@ -3738,8 +3743,8 @@ msgstr "Refusé de {name}, car ce n'est pas ce que publient ses auteurs : {what}
 msgid "Not there at the moment. Its games stay in the library."
 msgstr "Inaccessible pour le moment. Ses jeux restent dans la bibliothèque."
 
-#: src/knownapps_schema.rs:193
-#: src/knownapps_schema.rs:217
+#: src/knownapps_schema.rs:198
+#: src/knownapps_schema.rs:222
 #: src/standard.rs:205
 #: src/standard.rs:206
 #: src/ui/folders.rs:215
@@ -3762,15 +3767,17 @@ msgstr "Plus rien de libre"
 msgid "Nothing to remove"
 msgstr "Rien à supprimer"
 
-#: src/knownapps_schema.rs:207
+#: src/knownapps_schema.rs:212
 msgid "Num Lock"
 msgstr "Verr. Num"
 
-#: src/ui/arcade.rs:537
-#: src/ui/arcade.rs:644
+#: src/ui/arcade.rs:538
+#: src/ui/arcade.rs:645
 msgid "OK"
 msgstr "OK"
 
+#: src/apps.rs:283
+#: src/knownapps_schema.rs:131
 #: src/psx.rs:16
 #: src/standard.rs:80
 #: src/standard.rs:112
@@ -3840,7 +3847,7 @@ msgstr "Les copies les plus anciennes finissent par être supprimées. Celles qu
 msgid "On"
 msgstr "Activé"
 
-#: src/ui/arcade.rs:1034
+#: src/ui/arcade.rs:1044
 msgid "On a normal desktop a visitor can still get to other programs with the keyboard. With this, the login screen has a session called Pogue Arcade, where there is only Pogue. Give visitors a user account of their own, which doesn't need your password, and choose the session there."
 msgstr "Sur un bureau ordinaire, un visiteur peut quand même accéder à d'autres programmes avec le clavier. Avec ceci, l'écran de connexion propose une session nommée Pogue Arcade, où il n'y a que Pogue. Donnez aux visiteurs un compte utilisateur qui ne demande pas votre mot de passe, et choisissez-y cette session."
 
@@ -3929,6 +3936,16 @@ msgstr "Seulement pour ceux qui ont déjà le jeu : il ne peut pas être envoy�
 msgid "Only games set up in Pogue itself can be sent"
 msgstr "Seuls les jeux installés dans Pogue même peuvent être envoyés"
 
+#: src/apps.rs:281
+#: src/knownapps_schema.rs:131
+msgid "Only in windows"
+msgstr "Seulement sur les fenêtres"
+
+#: src/apps.rs:282
+#: src/knownapps_schema.rs:131
+msgid "Only over full screen games"
+msgstr "Seulement sur les jeux en plein écran"
+
 #: src/ui/sidebar.rs:483
 msgid "Only the first version of a game has a launcher: add the others to Steam, or start them here"
 msgstr "Seule la première version d'un jeu a un raccourci : ajoutez les autres à Steam, ou lancez-les d'ici"
@@ -3948,7 +3965,7 @@ msgstr "Ouvrir les fichiers .exe et .msi avec wine-pogue"
 
 #: src/run_mode.rs:256
 #: src/tray.rs:126
-#: src/ui/arcade.rs:448
+#: src/ui/arcade.rs:449
 msgid "Open Pogue"
 msgstr "Ouvrir Pogue"
 
@@ -4018,7 +4035,7 @@ msgstr "Ouvrir les fichiers {types}"
 msgid "Opened {when}"
 msgstr "Dernière ouverture : {when}"
 
-#: src/ui/arcade.rs:391
+#: src/ui/arcade.rs:392
 msgid "Opens this computer in Pogue Manager"
 msgstr "Ouvre cet ordinateur dans Pogue Manager"
 
@@ -4145,11 +4162,11 @@ msgstr "Empaquetage de {title} en .appx"
 msgid "Packs the game's package folder into one package file again, to keep or install on another computer. Pogue and wine-pogue install it as it is. It isn't signed: Windows only installs it once you sign it yourself."
 msgstr "Remet le dossier de paquet du jeu dans un seul fichier de paquet, pour le conserver ou l'installer sur un autre ordinateur. Pogue et wine-pogue l'installent tel quel. Il n'est pas signé : Windows ne l'installe qu'une fois que vous l'avez signé vous-même."
 
-#: src/knownapps_schema.rs:199
+#: src/knownapps_schema.rs:204
 msgid "Page Down"
 msgstr "Pg. suiv."
 
-#: src/knownapps_schema.rs:199
+#: src/knownapps_schema.rs:204
 msgid "Page Up"
 msgstr "Pg. préc."
 
@@ -4157,7 +4174,7 @@ msgstr "Pg. préc."
 msgid "Pair"
 msgstr "Associer"
 
-#: src/ui/arcade.rs:873
+#: src/ui/arcade.rs:883
 msgid "Pair with the control app…"
 msgstr "Associer avec l'application de contrôle…"
 
@@ -4165,7 +4182,7 @@ msgstr "Associer avec l'application de contrôle…"
 msgid "Pair with {name}"
 msgstr "Associer avec {name}"
 
-#: src/ui/arcade.rs:894
+#: src/ui/arcade.rs:904
 msgid "Paired with {name}"
 msgstr "Associé avec {name}"
 
@@ -4181,11 +4198,11 @@ msgstr "Contrôle parental"
 msgid "Party chat and joining friends' parties"
 msgstr "Discussion de groupe et participation aux groupes d'amis"
 
-#: src/knownapps_schema.rs:208
+#: src/knownapps_schema.rs:213
 msgid "Pause"
 msgstr "Pause"
 
-#: src/knownapps_schema.rs:146
+#: src/knownapps_schema.rs:151
 msgid "Pentium (as fast as it goes)"
 msgstr "Pentium (aussi vite que possible)"
 
@@ -4253,15 +4270,15 @@ msgstr "Nombre maximal d'images par seconde. Certains jeux tournent trop vite sa
 msgid "Pictures made for old monitors are as tall as they were there."
 msgstr "Les images conçues pour les anciens moniteurs gardent la hauteur qu'elles y avaient."
 
-#: src/knownapps_schema.rs:163
+#: src/knownapps_schema.rs:168
 msgid "Pixel art smoothed into curves"
 msgstr "Pixel art lissé en courbes"
 
-#: src/knownapps_schema.rs:160
+#: src/knownapps_schema.rs:165
 msgid "Pixel perfect"
 msgstr "Pixels parfaits"
 
-#: src/knownapps_schema.rs:161
+#: src/knownapps_schema.rs:166
 msgid "Pixel perfect with scanlines"
 msgstr "Pixels parfaits avec lignes de balayage"
 
@@ -4292,7 +4309,7 @@ msgstr "Jouer ensemble sur une seule console"
 msgid "Play time"
 msgstr "Temps de jeu"
 
-#: src/ui/arcade.rs:563
+#: src/ui/arcade.rs:564
 #: src/ui/game_menu.rs:286
 #: src/ui/nearby.rs:106
 msgid "Play with others nearby…"
@@ -4342,7 +4359,7 @@ msgstr "Les jeux PlayStation ne sont pas encore configurés : déposez-en un sur
 msgid "Player 1 has your saves. The others have saves of their own, kept for the next time."
 msgstr "Le joueur 1 a vos sauvegardes. Les autres ont les leurs, conservées pour la prochaine fois."
 
-#: src/ui/arcade.rs:939
+#: src/ui/arcade.rs:949
 msgid "Player names"
 msgstr "Noms des joueurs"
 
@@ -4383,7 +4400,7 @@ msgstr "Joueurs sur votre réseau"
 msgid "Playing"
 msgstr "Jeu"
 
-#: src/ui/arcade.rs:972
+#: src/ui/arcade.rs:982
 #: src/ui/nearby.rs:297
 #: src/ui/nearby.rs:345
 #: src/ui/nearby.rs:413
@@ -4395,15 +4412,15 @@ msgstr "Jouer à proximité"
 msgid "Plays {title}"
 msgstr "Joue à {title}"
 
-#: src/ui/arcade.rs:276
+#: src/ui/arcade.rs:277
 msgid "Pogue Manager adds it by itself once it is open there, and sends the games."
 msgstr "Pogue Manager l'ajoute tout seul dès qu'il y est ouvert, et envoie les jeux."
 
-#: src/ui/arcade.rs:339
+#: src/ui/arcade.rs:340
 msgid "Pogue Manager shows the same letters and digits if it is the right one."
 msgstr "Pogue Manager affiche les mêmes lettres et chiffres si c'est le bon."
 
-#: src/ui/arcade.rs:858
+#: src/ui/arcade.rs:868
 msgid "Pogue Manager, on your own computer, shows every computer in arcade mode in your network and gives time to them. Pair it once with each."
 msgstr "Pogue Manager, sur votre propre ordinateur, affiche tous les ordinateurs de votre réseau en mode arcade et leur donne du temps. Associez-le une fois à chacun."
 
@@ -4532,6 +4549,10 @@ msgstr "Les préfixes de Pogue sont prêts et tous les runtimes et frameworks so
 msgid "Pogue's prefixes are ready; some downloads failed ({what}), tried again on the next start"
 msgstr "Les préfixes de Pogue sont prêts ; certains téléchargements ont échoué ({what}), nouvel essai au prochain démarrage"
 
+#: src/ui/windows.rs:1449
+msgid "Pogue's title bar on the game's windows. Over a full screen game it comes when you rest the pointer at the top edge and then move it onto the small tab that appears there."
+msgstr "La barre de titre de Pogue sur les fenêtres du jeu. Sur un jeu en plein écran, elle apparaît quand vous laissez le pointeur sur le bord supérieur, puis l'amenez sur le petit onglet qui s'y affiche."
+
 #: src/standard.rs:195
 #: src/standard.rs:222
 msgid "Pointer speed"
@@ -4581,7 +4602,7 @@ msgid "Program"
 msgstr "Programme"
 
 #: src/ui/sidebar.rs:582
-#: src/ui/windows.rs:1477
+#: src/ui/windows.rs:1487
 msgid "Program to start:"
 msgstr "Programme à lancer :"
 
@@ -4605,7 +4626,7 @@ msgstr "Séparez-les par des virgules s'il y en a plusieurs. Cela vaut pour les 
 msgid "Put inside the package, in its redist folder, where wine-pogue takes them from on install: it then sets the game up with no downloads. Windows ignores the folder."
 msgstr "Placés dans le paquet, dans son dossier redist, où wine-pogue les prend à l'installation : il configure alors le jeu sans aucun téléchargement. Windows ignore ce dossier."
 
-#: src/wingames.rs:596
+#: src/wingames.rs:598
 msgid "Putting DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) in the prefix"
 msgstr "Ajout de DXVK et vkd3d-proton (Direct3D 10 à 12 sur Vulkan) dans le préfixe"
 
@@ -4808,7 +4829,7 @@ msgstr "Supprimer Pogue de cet ordinateur…"
 msgid "Remove from Steam"
 msgstr "Retirer de Steam"
 
-#: src/ui/arcade.rs:1042
+#: src/ui/arcade.rs:1052
 msgid "Remove it from the login screen…"
 msgstr "Retirer de l'écran de connexion…"
 
@@ -4870,7 +4891,7 @@ msgstr "Supprimer…"
 msgid "Removing its prefix"
 msgstr "Suppression de son préfixe"
 
-#: src/ui/arcade.rs:1043
+#: src/ui/arcade.rs:1053
 msgid "Removing the login session"
 msgstr "Retrait de la session de l'écran de connexion"
 
@@ -4966,33 +4987,33 @@ msgstr "Restaurer la fenêtre"
 msgid "Resume"
 msgstr "Reprendre"
 
-#: src/knownapps_schema.rs:198
+#: src/knownapps_schema.rs:203
 msgid "Right"
 msgstr "Droite"
 
-#: src/knownapps_schema.rs:196
+#: src/knownapps_schema.rs:201
 msgid "Right Alt"
 msgstr "Alt droite"
 
-#: src/knownapps_schema.rs:196
+#: src/knownapps_schema.rs:201
 msgid "Right Ctrl"
 msgstr "Ctrl droite"
 
-#: src/knownapps_schema.rs:197
+#: src/knownapps_schema.rs:202
 msgid "Right Shift"
 msgstr "Maj droite"
 
-#: src/knownapps_schema.rs:213
+#: src/knownapps_schema.rs:218
 msgid "Right mouse button"
 msgstr "Bouton droit de la souris"
 
-#: src/knownapps_schema.rs:184
+#: src/knownapps_schema.rs:189
 #: src/standard.rs:79
 #: src/standard.rs:221
 msgid "Right stick"
 msgstr "Stick droit"
 
-#: src/knownapps_schema.rs:181
+#: src/knownapps_schema.rs:186
 msgid "Right stick click (R3)"
 msgstr "Clic du stick droit (R3)"
 
@@ -5148,7 +5169,7 @@ msgstr "ScanDisk ne se lance plus au démarrage après un arrêt forcé, et Wind
 msgid "Scanlines"
 msgstr "Lignes de balayage"
 
-#: src/knownapps_schema.rs:151
+#: src/knownapps_schema.rs:156
 msgid "Scanlines, shadow mask and glow, on a flat screen: wine-pogue's default"
 msgstr "Lignes de balayage, masque d'ombre et halo, sur un écran plat : le réglage par défaut de wine-pogue"
 
@@ -5160,11 +5181,11 @@ msgstr "Écrans"
 msgid "Screenshot"
 msgstr "Capture d'écran"
 
-#: src/knownapps_schema.rs:208
+#: src/knownapps_schema.rs:213
 msgid "Scroll Lock"
 msgstr "Arrêt défil"
 
-#: src/ui/arcade.rs:497
+#: src/ui/arcade.rs:498
 #: src/ui/location.rs:147
 msgid "Search"
 msgstr "Rechercher"
@@ -5445,27 +5466,27 @@ msgstr "Partage de clips et de captures d'écran, réseaux sociaux et diffusion"
 msgid "Sharp"
 msgstr "Net"
 
-#: src/knownapps_schema.rs:157
+#: src/knownapps_schema.rs:162
 msgid "Sharp CRT scanlines"
 msgstr "Lignes de balayage CRT nettes"
 
-#: src/knownapps_schema.rs:152
+#: src/knownapps_schema.rs:157
 msgid "Sharp pixels"
 msgstr "Pixels nets"
 
-#: src/knownapps_schema.rs:160
+#: src/knownapps_schema.rs:165
 msgid "Sharp pixels in whole-number sizes only, with borders"
 msgstr "Pixels nets en tailles entières uniquement, avec bordures"
 
-#: src/knownapps_schema.rs:162
+#: src/knownapps_schema.rs:167
 msgid "Sharp pixels, their edges smoothed when the size isn't a whole number"
 msgstr "Pixels nets, aux bords lissés quand la taille n'est pas entière"
 
-#: src/knownapps_schema.rs:161
+#: src/knownapps_schema.rs:166
 msgid "Sharp whole-number pixels with dark lines between rows"
 msgstr "Pixels nets en tailles entières, avec des lignes sombres entre les rangées"
 
-#: src/knownapps_schema.rs:162
+#: src/knownapps_schema.rs:167
 msgid "Sharp, smoothed edges"
 msgstr "Bords nets et lissés"
 
@@ -5473,7 +5494,7 @@ msgstr "Bords nets et lissés"
 msgid "Sharper textures"
 msgstr "Textures plus nettes"
 
-#: src/knownapps_schema.rs:195
+#: src/knownapps_schema.rs:200
 msgid "Shift"
 msgstr "Maj"
 
@@ -5486,7 +5507,7 @@ msgid "Shoulder buttons or Ctrl+Tab: another section"
 msgstr "Gâchettes hautes ou Ctrl+Tab : autre section"
 
 #: src/background.rs:148
-#: src/ui/arcade.rs:636
+#: src/ui/arcade.rs:637
 #: src/ui/folders.rs:199
 #: src/ui/nearby.rs:194
 #: src/ui/nearby.rs:203
@@ -5577,11 +5598,11 @@ msgid "Show: {name}"
 msgstr "Afficher : {name}"
 
 #: src/apps.rs:246
-#: src/knownapps_schema.rs:126
+#: src/knownapps_schema.rs:128
 msgid "Shown"
 msgstr "Affiché"
 
-#: src/ui/windows.rs:1462
+#: src/ui/windows.rs:1472
 msgid "Shows the game on a 256-colour palette display, as Windows 95 era games that draw through their own palette need: without it their colours can be wrong and their pointer leaves marks. The game is shown full screen, scaled up as a whole as Windows 3.x games are."
 msgstr "Affiche le jeu sur un écran à palette de 256 couleurs, dont ont besoin les jeux de l'époque Windows 95 qui dessinent avec leur propre palette : sans cela, leurs couleurs peuvent être fausses et leur pointeur laisse des traces. Le jeu s'affiche en plein écran, agrandi d'un bloc comme les jeux Windows 3.x."
 
@@ -5672,11 +5693,11 @@ msgstr "Des dégradés de couleurs lisses à la place des points de la console"
 msgid "Smooth textures"
 msgstr "Textures lissées"
 
-#: src/knownapps_schema.rs:164
+#: src/knownapps_schema.rs:169
 msgid "Smoothed (AdvMAME2x)"
 msgstr "Lissé (AdvMAME2x)"
 
-#: src/knownapps_schema.rs:163
+#: src/knownapps_schema.rs:168
 msgid "Smoothed (xBR)"
 msgstr "Lissé (xBR)"
 
@@ -5741,7 +5762,7 @@ msgstr "Sound Blaster Pro 2"
 msgid "Sound card:"
 msgstr "Carte son :"
 
-#: src/knownapps_schema.rs:194
+#: src/knownapps_schema.rs:199
 #: src/ui/visitor.rs:139
 msgid "Space"
 msgstr "Espace"
@@ -5762,7 +5783,7 @@ msgstr "VGA standard"
 msgid "Start"
 msgstr "Commencer"
 
-#: src/knownapps_schema.rs:174
+#: src/knownapps_schema.rs:179
 msgid "Start (options)"
 msgstr "Start (Options)"
 
@@ -5811,7 +5832,7 @@ msgstr "Démarrer dans une fenêtre plutôt qu'en plein écran. En plein écran,
 msgid "Start it"
 msgstr "Lancer"
 
-#: src/ui/arcade.rs:930
+#: src/ui/arcade.rs:940
 msgid "Start it once yourself first: Pogue asks whether you trust it."
 msgstr "Lancez-le d’abord une fois vous-même : Pogue vous demande si vous lui faites confiance."
 
@@ -5919,7 +5940,7 @@ msgstr "Passage de {title} à {slot}"
 msgid "Sync to the display"
 msgstr "Synchroniser avec l'écran"
 
-#: src/knownapps_schema.rs:194
+#: src/knownapps_schema.rs:199
 msgid "Tab"
 msgstr "Tab"
 
@@ -5943,11 +5964,11 @@ msgstr "Supprime le tremblement qu'avait la 3D de la console. Si quelque chose s
 msgid "Takes it out of the library, with its menu launcher and Steam shortcut."
 msgstr "Le retire de la bibliothèque, avec son raccourci de menu et son raccourci Steam."
 
-#: src/wingames.rs:1147
+#: src/wingames.rs:1149
 msgid "Taking its icon from its Windows"
 msgstr "Récupération de son icône dans son Windows"
 
-#: src/wingames.rs:1104
+#: src/wingames.rs:1106
 msgid "Taking its icon from its program"
 msgstr "Récupération de l'icône depuis son programme"
 
@@ -5959,11 +5980,11 @@ msgstr "Communiquer avec les appareils proches (NFC, Wi-Fi Direct)"
 msgid "Talk to other apps over this PC's own network (loopback)"
 msgstr "Communiquer avec d'autres applications par le réseau interne de ce PC (loopback)"
 
-#: src/knownapps_schema.rs:159
+#: src/knownapps_schema.rs:164
 msgid "Television"
 msgstr "Téléviseur"
 
-#: src/ui/arcade.rs:965
+#: src/ui/arcade.rs:975
 msgid "Tell visitors that the desk can keep their saves"
 msgstr "Dire aux visiteurs que l'accueil peut conserver leurs sauvegardes"
 
@@ -5987,7 +6008,7 @@ msgstr "Texte"
 msgid "Text and voice chat, in games and outside them"
 msgstr "Discussion écrite et vocale, en jeu et en dehors"
 
-#: src/ui/arcade.rs:1005
+#: src/ui/arcade.rs:1015
 msgid "Texts on the locked screen"
 msgstr "Textes de l'écran verrouillé"
 
@@ -6012,11 +6033,11 @@ msgid_plural "That code was wrong: {n} tries left."
 msgstr[0] "Code incorrect : encore {n} essai."
 msgstr[1] "Code incorrect : encore {n} essais."
 
-#: src/ui/arcade.rs:748
+#: src/ui/arcade.rs:758
 msgid "That didn't work. Try it again."
 msgstr "Cela n'a pas fonctionné. Réessayez."
 
-#: src/ui/arcade.rs:465
+#: src/ui/arcade.rs:466
 msgid "That isn't the code."
 msgstr "Ce n'est pas le bon code."
 
@@ -6055,7 +6076,7 @@ msgstr "Le BIOS de la PlayStation 2 est en place ({names})"
 msgid "The PlayStation 2's BIOS"
 msgstr "Le BIOS de la PlayStation 2"
 
-#: src/ui/windows.rs:1452
+#: src/ui/windows.rs:1462
 msgid "The Windows the game is told it runs on. Automatic is Windows 10; a game from the Windows 95 era that says it needs Windows 95 starts with Windows 95, which also gives it the 256-colour screen modes it asks for, its picture scaled to the screen."
 msgstr "Le Windows sur lequel le jeu croit tourner. Automatique correspond à Windows 10 ; un jeu de l'époque Windows 95 qui dit avoir besoin de Windows 95 démarre sous Windows 95, ce qui lui donne aussi les modes d'écran 256 couleurs qu'il demande, son image mise à l'échelle de l'écran."
 
@@ -6071,7 +6092,7 @@ msgstr "Le dossier de données de l'application (LocalState et le reste). Sans l
 msgid "The choice the install dialog starts with"
 msgstr "Le choix proposé d'emblée par la fenêtre d'installation"
 
-#: src/ui/arcade.rs:992
+#: src/ui/arcade.rs:1002
 msgid "The code is changed."
 msgstr "Le code a été changé."
 
@@ -6093,7 +6114,7 @@ msgstr "La console n'a qu'un seul stick. Celui de droite peut servir de boutons,
 msgid "The console says that the television is wide, and games that know it fill the picture."
 msgstr "La console signale un téléviseur à écran large, et les jeux qui le prennent en charge remplissent l'image."
 
-#: src/ui/arcade.rs:857
+#: src/ui/arcade.rs:867
 msgid "The control app"
 msgstr "L'application de contrôle"
 
@@ -6121,7 +6142,7 @@ msgstr "La rapide"
 msgid "The faster ones help some games on a slow processor, and break others."
 msgstr "Les plus rapides aident certains jeux sur un processeur lent, mais en empêchent d'autres de fonctionner."
 
-#: src/knownapps_schema.rs:142
+#: src/knownapps_schema.rs:147
 msgid "The first IBM PC and XT: for games from before 1986"
 msgstr "Le premier IBM PC et le XT : pour les jeux d'avant 1986"
 
@@ -6137,7 +6158,7 @@ msgstr "La première fois, tapez Administrator comme nom d'utilisateur."
 msgid "The first time, type Administrator as the user name; Windows then says it found your display: choose OK, then Cancel."
 msgstr "La première fois, tapez Administrator comme nom d'utilisateur ; Windows indique ensuite qu'il a trouvé votre écran : choisissez OK, puis Cancel."
 
-#: src/knownapps_schema.rs:154
+#: src/knownapps_schema.rs:159
 msgid "The flat look's original, with a curved screen"
 msgstr "L'original du rendu plat, avec un écran incurvé"
 
@@ -6202,7 +6223,7 @@ msgstr "Le jeu se lancera tout seul quand {name} le lancera pour tout le monde."
 msgid "The game starts without any network: no ads, no online play and nothing sent. For a running game, it counts from its next start."
 msgstr "Le jeu démarre sans aucun réseau : ni publicités, ni jeu en ligne, ni envoi de données. Si le jeu est en cours, cela s'applique à son prochain démarrage."
 
-#: src/ui/windows.rs:1532
+#: src/ui/windows.rs:1542
 msgid "The game's CD as a .cue (with its .bin or .wav tracks) or .iso image; choose one per disc for a game on several (Ctrl+F4 changes disc in DOS games)"
 msgstr "Le CD du jeu sous forme d'image .cue (avec ses pistes .bin ou .wav) ou .iso ; choisissez-en une par disque pour un jeu sur plusieurs (Ctrl+F4 change de disque dans les jeux DOS)"
 
@@ -6222,7 +6243,7 @@ msgstr "Les fichiers du jeu restent où ils sont : laissez-les là pour pouvoir 
 msgid "The game's own files stay where they are, so you can add it again."
 msgstr "Les fichiers du jeu restent où ils sont : vous pourrez donc l'ajouter à nouveau."
 
-#: src/ui/windows.rs:1506
+#: src/ui/windows.rs:1516
 msgid "The game's own icon again"
 msgstr "De nouveau l'icône propre au jeu"
 
@@ -6290,7 +6311,7 @@ msgstr "Invitation annulée"
 msgid "The key on its CD's case or certificate. Left empty, Setup asks for it. It's kept only until Windows is installed."
 msgstr "La clé figurant sur le boîtier du CD ou le certificat. Si vous la laissez vide, le programme d'installation la demandera. Elle n'est conservée que jusqu'à l'installation de Windows."
 
-#: src/ui/arcade.rs:324
+#: src/ui/arcade.rs:325
 msgid "The last visitor's saves are being kept…"
 msgstr "Les sauvegardes du dernier visiteur sont mises de côté…"
 
@@ -6323,7 +6344,7 @@ msgstr "La carte mémoire commune à tous les jeux"
 msgid "The memory unit's screen"
 msgstr "Écran du VMU"
 
-#: src/ui/arcade.rs:776
+#: src/ui/arcade.rs:786
 msgid "The new code again"
 msgstr "Encore une fois"
 
@@ -6370,9 +6391,9 @@ msgstr "Les autres rejoignent cet ordinateur (le port UDP 213 doit leur être ou
 msgid "The others see it, and so do your games. It goes when your session ends."
 msgstr "Les autres le voient, et vos jeux aussi. Il disparaît à la fin de votre session."
 
-#: src/ui/arcade.rs:423
-#: src/ui/arcade.rs:436
-#: src/ui/arcade.rs:990
+#: src/ui/arcade.rs:424
+#: src/ui/arcade.rs:437
+#: src/ui/arcade.rs:1000
 msgid "The owner's code"
 msgstr "Code du gérant"
 
@@ -6417,7 +6438,7 @@ msgstr "La session Pogue Arcade a été retirée de l'écran de connexion"
 msgid "The settings made for each game can't be downloaded at the moment"
 msgstr "Les réglages faits pour chaque jeu ne peuvent pas être téléchargés pour le moment"
 
-#: src/ui/arcade.rs:908
+#: src/ui/arcade.rs:918
 msgid "The system asks for an administrator's password. It then lets Pogue do this, and no other program."
 msgstr "Le système demande le mot de passe d'un administrateur. Il autorise ensuite Pogue à le faire, et aucun autre programme."
 
@@ -6426,15 +6447,15 @@ msgstr "Le système demande le mot de passe d'un administrateur. Il autorise ens
 msgid "The system's ({language})"
 msgstr "Celle du système ({language})"
 
-#: src/ui/arcade.rs:747
+#: src/ui/arcade.rs:757
 msgid "The time couldn't be saved: is the disk full?"
 msgstr "Impossible d'enregistrer le temps : le disque est-il plein ?"
 
-#: src/ui/arcade.rs:782
+#: src/ui/arcade.rs:792
 msgid "The two aren't the same."
 msgstr "Les deux codes ne sont pas identiques."
 
-#: src/ui/arcade.rs:960
+#: src/ui/arcade.rs:970
 msgid "The visitor's game stays paused until you give more time or end the session."
 msgstr "Le jeu du visiteur reste en pause jusqu'à ce que vous donniez plus de temps ou terminiez la session."
 
@@ -6450,7 +6471,7 @@ msgstr "Le logiciel propre à la {console}"
 msgid "The {console}'s own software is installed ({version})"
 msgstr "Le logiciel système de la {console} est installé ({version})"
 
-#: src/ui/arcade.rs:552
+#: src/ui/arcade.rs:553
 msgid "There are no games here yet."
 msgstr "Il n'y a pas encore de jeux ici."
 
@@ -6473,7 +6494,7 @@ msgstr "Il n'y a pas assez de manettes : branchez-en une autre ou choisissez moi
 msgid "There aren't enough controllers: plug one in."
 msgstr "Il n'y a pas assez de manettes : branchez-en une."
 
-#: src/ui/arcade.rs:745
+#: src/ui/arcade.rs:755
 msgid "There is no time left: give some first."
 msgstr "Il ne reste plus de temps : donnez-en d'abord."
 
@@ -6550,7 +6571,7 @@ msgstr "Ils ont aussi besoin du BIOS d'une PlayStation 2, que vous devez fournir
 msgid "They are looked for over Bluetooth: press 1 and 2 on them once the game has started."
 msgstr "Elles sont recherchées par Bluetooth : appuyez sur leurs boutons 1 et 2 une fois le jeu lancé."
 
-#: src/ui/arcade.rs:946
+#: src/ui/arcade.rs:956
 msgid "They can take the one suggested. Games and other visitors see it, and it goes when the session ends. Your own gamertag stays as it is."
 msgstr "Ils peuvent garder celui qui est proposé. Les jeux et les autres visiteurs le voient, et il disparaît à la fin de la session. Votre propre gamertag ne change pas."
 
@@ -6570,7 +6591,7 @@ msgstr "Pogue doit être ouvert chez eux, ou tourner en arrière-plan, avec « 
 msgid "They need to be open, on the same network, with \"Let other Pogues on this network find me\" on in Settings, Network."
 msgstr "Ils doivent être ouverts, sur le même réseau, avec « Me rendre visible aux autres Pogue de ce réseau » activé dans Paramètres, Réseau."
 
-#: src/ui/arcade.rs:976
+#: src/ui/arcade.rs:986
 msgid "They see each other's names and what the others play, and can invite each other. Only computers in arcade mode that allow this see one another. No games are copied: the other computer needs the game too."
 msgstr "Ils voient les noms des autres et ce à quoi ils jouent, et peuvent s'inviter. Seuls les ordinateurs en mode arcade qui l'autorisent se voient entre eux. Aucun jeu n'est copié : l'autre ordinateur doit aussi avoir le jeu."
 
@@ -6588,12 +6609,12 @@ msgstr "Cet ordinateur (son type, son système, ses pilotes graphiques, ses écr
 msgid "This computer doesn't have this game."
 msgstr "Cet ordinateur n'a pas ce jeu."
 
-#: src/ui/arcade.rs:424
+#: src/ui/arcade.rs:425
 msgid "This computer has no code yet. Its owner gives it one in Pogue Manager, and can then open Pogue here with it."
 msgstr "Cet ordinateur n'a pas encore de code. Le gérant lui en donne un dans Pogue Manager, et peut alors s'en servir pour ouvrir Pogue ici."
 
 #: src/arcade/cover.rs:182
-#: src/ui/arcade.rs:701
+#: src/ui/arcade.rs:702
 msgid "This computer is locked"
 msgstr "Cet ordinateur est verrouillé"
 
@@ -6601,11 +6622,11 @@ msgstr "Cet ordinateur est verrouillé"
 msgid "This computer is set up for Android games"
 msgstr "Cet ordinateur est prêt pour les jeux Android"
 
-#: src/ui/arcade.rs:288
+#: src/ui/arcade.rs:289
 msgid "This computer waits for {name}"
 msgstr "Cet ordinateur attend {name}"
 
-#: src/ui/arcade.rs:704
+#: src/ui/arcade.rs:705
 msgid "This computer was started again. Ask at the desk to go on."
 msgstr "Cet ordinateur a été redémarré. Pour continuer, adressez-vous à l'accueil."
 
@@ -6613,7 +6634,7 @@ msgstr "Cet ordinateur a été redémarré. Pour continuer, adressez-vous à l'a
 msgid "This computer's name"
 msgstr "Nom de cet ordinateur"
 
-#: src/ui/arcade.rs:860
+#: src/ui/arcade.rs:870
 msgid "This computer's name in the app"
 msgstr "Nom de cet ordinateur dans l'application"
 
@@ -6668,15 +6689,15 @@ msgstr "Ceci supprime son entrée de menu, ses associations de fichiers et sa co
 msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one. A folder you set it up from is left alone."
 msgstr "Ceci supprime la copie de {title} {slot} décompressée par wine-pogue, s'il y en a une. Un dossier à partir duquel vous l'avez configuré n'est pas touché."
 
-#: src/wingames.rs:1326
+#: src/wingames.rs:1328
 msgid "This wine-pogue ({version}) can't boot a whole Windows yet: update wine-pogue (Settings)."
 msgstr "Ce wine-pogue ({version}) ne peut pas encore démarrer un Windows complet : mettez à jour wine-pogue (Paramètres)."
 
-#: src/wingames.rs:1234
+#: src/wingames.rs:1236
 msgid "This wine-pogue ({version}) can't boot {windows} yet: update wine-pogue (Settings)."
 msgstr "Ce wine-pogue ({version}) ne peut pas encore démarrer {windows} : mettez à jour wine-pogue (Paramètres)."
 
-#: src/wingames.rs:1216
+#: src/wingames.rs:1218
 msgid "This wine-pogue ({version}) can't install Windows yet: update wine-pogue (Settings)."
 msgstr "Ce wine-pogue ({version}) ne peut pas encore installer Windows : mettez à jour wine-pogue (Paramètres)."
 
@@ -6696,9 +6717,13 @@ msgstr "Cochez un lanceur pour afficher dans la bibliothèque les jeux qu'il a i
 msgid "Tiles change without sliding."
 msgstr "Les vignettes changent sans glisser."
 
-#: src/ui/arcade.rs:882
+#: src/ui/arcade.rs:892
 msgid "Time left for this code: {time}"
 msgstr "Encore valable : {time}"
+
+#: src/ui/windows.rs:1449
+msgid "Title bar:"
+msgstr "Barre de titre :"
 
 #: src/ui/nearby.rs:761
 msgid "To invite somebody, close this and press the two people on a game's picture."
@@ -6708,8 +6733,8 @@ msgstr "Pour inviter quelqu'un, fermez ceci et appuyez sur les deux personnages 
 msgid "To invite somebody, open a game's menu and choose \"Play with others nearby…\"."
 msgstr "Pour inviter quelqu'un, ouvrez le menu d'un jeu et choisissez « Jouer avec d'autres à proximité… »."
 
-#: src/ui/arcade.rs:466
-#: src/ui/arcade.rs:889
+#: src/ui/arcade.rs:467
+#: src/ui/arcade.rs:899
 msgid "Too many wrong codes. Try again in {n} second."
 msgid_plural "Too many wrong codes. Try again in {n} seconds."
 msgstr[0] "Trop de codes erronés. Réessayez dans {n} seconde."
@@ -6754,16 +6779,16 @@ msgid "Tune {title} for Pogue"
 msgstr "Optimiser {title} pour Pogue"
 
 #: src/ui/windows.rs:701
-#: src/wingames.rs:1259
+#: src/wingames.rs:1261
 msgid "Tuning {title}"
 msgstr "Optimisation de {title}"
 
-#: src/ui/arcade.rs:810
-#: src/ui/arcade.rs:999
+#: src/ui/arcade.rs:820
+#: src/ui/arcade.rs:1009
 msgid "Turn off arcade mode"
 msgstr "Désactiver le mode arcade"
 
-#: src/ui/arcade.rs:789
+#: src/ui/arcade.rs:799
 msgid "Turn on arcade mode"
 msgstr "Activer le mode arcade"
 
@@ -6799,7 +6824,7 @@ msgstr "Saisissez le code affiché par {name}"
 msgid "Type the name of another of DOSBox-X's shaders (its glshaders folder)"
 msgstr "Tapez le nom d'un autre shader de DOSBox-X (son dossier glshaders)"
 
-#: src/ui/arcade.rs:878
+#: src/ui/arcade.rs:888
 msgid "Type this code in the control app:"
 msgstr "Saisissez ce code dans l'application de contrôle :"
 
@@ -6831,12 +6856,12 @@ msgstr "Désinstaller {title} ?"
 msgid "Uninstall…"
 msgstr "Désinstaller…"
 
-#: src/ui/arcade.rs:503
-#: src/ui/arcade.rs:839
+#: src/ui/arcade.rs:504
+#: src/ui/arcade.rs:849
 msgid "Unlimited"
 msgstr "Illimité"
 
-#: src/ui/arcade.rs:845
+#: src/ui/arcade.rs:855
 msgid "Unlock"
 msgstr "Déverrouiller"
 
@@ -6879,11 +6904,11 @@ msgstr "Décompression de {title}"
 msgid "Unpacking {title} into {folder}"
 msgstr "Décompression de {title} dans {folder}"
 
-#: src/ui/arcade.rs:962
+#: src/ui/arcade.rs:972
 msgid "Until then their game is paused, and goes on if they get more time. After that it is closed, and what they saved is deleted. 0: never."
 msgstr "D'ici là, son jeu est en pause et reprend s'il obtient plus de temps. Ensuite, il est fermé et ses sauvegardes sont supprimées. 0 : jamais."
 
-#: src/knownapps_schema.rs:198
+#: src/knownapps_schema.rs:203
 msgid "Up"
 msgstr "Haut"
 
@@ -6927,7 +6952,7 @@ msgstr "Mis à jour"
 msgid "Updated: restarting"
 msgstr "Mis à jour : redémarrage"
 
-#: src/ui/arcade.rs:982
+#: src/ui/arcade.rs:992
 #: src/ui/dialogs.rs:121
 msgid "Updates"
 msgstr "Mises à jour"
@@ -7059,7 +7084,7 @@ msgstr "Utiliser les effets de fenêtre en préversion"
 msgid "Use serial ports"
 msgstr "Utiliser les ports série"
 
-#: src/ui/windows.rs:1537
+#: src/ui/windows.rs:1547
 msgid "Use the .cue or .iso images in the game's folder, if there are any"
 msgstr "Utiliser les images .cue ou .iso du dossier du jeu, s'il y en a"
 
@@ -7095,7 +7120,7 @@ msgstr "Utiliser internet et accepter les connexions venant d'internet"
 msgid "Use the microphone"
 msgstr "Utiliser le micro"
 
-#: src/ui/windows.rs:1466
+#: src/ui/windows.rs:1476
 msgid "Use the real Steam, not wine-pogue's offline Steam"
 msgstr "Utiliser le vrai Steam, pas le Steam hors ligne de wine-pogue"
 
@@ -7169,7 +7194,7 @@ msgstr "Visible par les autres joueurs"
 msgid "Visitors can play Windows games now"
 msgstr "Les visiteurs peuvent maintenant jouer aux jeux Windows"
 
-#: src/ui/arcade.rs:973
+#: src/ui/arcade.rs:983
 msgid "Visitors can play together with those at the other computers"
 msgstr "Les visiteurs peuvent jouer avec ceux des autres ordinateurs"
 
@@ -7207,7 +7232,7 @@ msgid "Waiting for the code to be typed on {name}"
 msgstr "En attente de la saisie du code sur {name}"
 
 #: src/iso.rs:685
-#: src/wingames.rs:961
+#: src/wingames.rs:963
 msgid "Waiting for the installer's programs to finish"
 msgstr "En attente de la fin des programmes de l'installateur"
 
@@ -7240,11 +7265,11 @@ msgstr "En attente de la fermeture de {title}"
 msgid "Waits for the display. The game answers a little later."
 msgstr "Attend l'écran. Le jeu répond un peu plus tard."
 
-#: src/ui/arcade.rs:321
+#: src/ui/arcade.rs:322
 msgid "Want to keep your saves? Ask at the desk by {time}."
 msgstr "Vous voulez garder vos sauvegardes ? Demandez à l'accueil avant {time}."
 
-#: src/ui/arcade.rs:705
+#: src/ui/arcade.rs:706
 msgid "Want to keep your saves? Ask at the desk."
 msgstr "Vous voulez garder vos sauvegardes ? Demandez à l'accueil."
 
@@ -7292,7 +7317,7 @@ msgstr "Ce que fait chaque bouton et stick de la manette dans ce jeu"
 msgid "What games may do online. Games that check Xbox Live's privileges (most do) follow these: switched off, they act as for a child's account."
 msgstr "Ce que les jeux peuvent faire en ligne. Les jeux qui vérifient les privilèges Xbox Live (la plupart) les respectent : désactivés, ils se comportent comme pour un compte enfant."
 
-#: src/ui/arcade.rs:984
+#: src/ui/arcade.rs:994
 msgid "What games run on comes from there too, so that it is downloaded only once: Microsoft's runtimes, fonts, pictures and a console's own software."
 msgstr "Ce qui fait tourner les jeux vient aussi de là, pour n'être téléchargé qu'une fois : les bibliothèques de Microsoft, les polices, les images et le logiciel propre à une console."
 
@@ -7332,7 +7357,7 @@ msgstr "Ce que l'installateur a installé se trouve toujours dans {prefix} ; su
 msgid "What was sent isn't the game of the invite."
 msgstr "Ce qui a été envoyé n'est pas le jeu de l'invitation."
 
-#: src/ui/arcade.rs:319
+#: src/ui/arcade.rs:320
 msgid "What you saved is kept for your next visit."
 msgstr "Vos sauvegardes sont conservées pour votre prochaine visite."
 
@@ -7367,11 +7392,11 @@ msgstr "Comment vous appelez-vous ?"
 msgid "Whatever a game's own \"Run in a window\" says. Menu launchers and Steam still use the game's own setting."
 msgstr "Selon l'option « Lancer dans une fenêtre » de chaque jeu. Les raccourcis de menu et Steam utilisent toujours le réglage propre au jeu."
 
-#: src/ui/arcade.rs:1007
+#: src/ui/arcade.rs:1017
 msgid "When it was locked from the desk"
 msgstr "Quand il a été verrouillé depuis l'accueil"
 
-#: src/ui/arcade.rs:1007
+#: src/ui/arcade.rs:1017
 msgid "When nobody plays"
 msgstr "Quand personne ne joue"
 
@@ -7379,8 +7404,8 @@ msgstr "Quand personne ne joue"
 msgid "When the graphics card is too slow for all of them"
 msgstr "Quand la carte graphique est trop lente pour toutes les afficher"
 
-#: src/ui/arcade.rs:949
-#: src/ui/arcade.rs:1007
+#: src/ui/arcade.rs:959
+#: src/ui/arcade.rs:1017
 msgid "When the time is over"
 msgstr "Quand le temps est écoulé"
 
@@ -7474,7 +7499,7 @@ msgstr "Windows 3.1"
 msgid "Windows 3.x game"
 msgstr "Jeu Windows 3.x"
 
-#: src/ui/windows.rs:1544
+#: src/ui/windows.rs:1554
 msgid "Windows 3.x games play its CD music."
 msgstr "Les jeux Windows 3.x jouent sa musique CD."
 
@@ -7529,7 +7554,7 @@ msgstr "Jeu Windows"
 msgid "Windows games"
 msgstr "Jeux Windows"
 
-#: src/ui/arcade.rs:905
+#: src/ui/arcade.rs:915
 msgid "Windows games, Store apps and some Linux games can't be shown on this computer: its system doesn't let Pogue keep apart what each visitor saves in them ({error})."
 msgstr "Les jeux Windows, les applications du Store et certains jeux Linux ne peuvent pas être affichés sur cet ordinateur : son système ne laisse pas Pogue garder à part ce que chaque visiteur y sauvegarde ({error})."
 
@@ -7552,7 +7577,7 @@ msgstr "Windows est en cours d'arrêt. Cliquez pour redemander (Windows 3.x ferm
 msgid "Windows programs"
 msgstr "Programmes Windows"
 
-#: src/ui/windows.rs:1452
+#: src/ui/windows.rs:1462
 msgid "Windows version:"
 msgstr "Version de Windows :"
 
@@ -7576,7 +7601,7 @@ msgstr "Le mode 386 propre à Windows/386, avec plus de mémoire et des programm
 msgid "Wine could not create the prefix in {folder} (run WINEPREFIX=\"{folder}\" {wineboot} -i to see why)"
 msgstr "Wine n'a pas pu créer le préfixe dans {folder} (lancez WINEPREFIX=\"{folder}\" {wineboot} -i pour savoir pourquoi)"
 
-#: src/wingames.rs:1112
+#: src/wingames.rs:1114
 msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
 msgstr "Wine exécute les programmes DOS dans DOSBox, qui n'est pas installé : installez DOSBox-X, DOSBox Staging ou DOSBox pour y jouer"
 
@@ -7618,7 +7643,7 @@ msgstr "Écriture de start.sh et game.conf"
 msgid "Writing the block map"
 msgstr "Écriture de la block map"
 
-#: src/knownapps_schema.rs:172
+#: src/knownapps_schema.rs:177
 msgid "X (square)"
 msgstr "X (carré)"
 
@@ -7642,7 +7667,7 @@ msgstr "Jeu Xbox"
 msgid "Xbox games"
 msgstr "Jeux Xbox"
 
-#: src/knownapps_schema.rs:173
+#: src/knownapps_schema.rs:178
 msgid "Y (triangle)"
 msgstr "Y (triangle)"
 
@@ -7678,7 +7703,7 @@ msgstr "Vous vous appellerez {name}."
 msgid "You're asked again tomorrow."
 msgstr "On vous le redemandera demain."
 
-#: src/ui/arcade.rs:643
+#: src/ui/arcade.rs:644
 #: src/ui/nearby.rs:138
 msgid "You're not in the lobby any more: {reason}"
 msgstr "Vous n'êtes plus dans le salon : {reason}"
@@ -7756,11 +7781,11 @@ msgstr "Votre nom de joueur"
 msgid "Your player name: {name}"
 msgstr "Votre nom de joueur : {name}"
 
-#: src/ui/arcade.rs:702
+#: src/ui/arcade.rs:703
 msgid "Your time is over. You can get more at the desk."
 msgstr "Votre temps est écoulé. Vous pouvez en obtenir plus à l'accueil."
 
-#: src/ui/arcade.rs:280
+#: src/ui/arcade.rs:281
 msgid "Your time is over. Your game is paused, and goes on where it was if you get more time at the desk."
 msgstr "Votre temps est écoulé. Votre jeu est en pause et reprendra là où il en était si vous obtenez plus de temps à l'accueil."
 
@@ -7973,11 +7998,11 @@ msgstr "impossible de vérifier {what}"
 msgid "couldn't copy Pogue to {folder}: {e}"
 msgstr "impossible de copier Pogue dans {folder} : {e}"
 
-#: src/wingames.rs:588
+#: src/wingames.rs:590
 msgid "couldn't copy {file} into the prefix: {e}"
 msgstr "impossible de copier {file} dans le préfixe : {e}"
 
-#: src/wingames.rs:540
+#: src/wingames.rs:542
 msgid "couldn't create the Wine prefix {prefix}"
 msgstr "impossible de créer le préfixe Wine {prefix}"
 
@@ -8145,18 +8170,18 @@ msgstr "impossible d'enregistrer l'image : {e}"
 msgid "couldn't save the skin: {e}"
 msgstr "impossible d'enregistrer le skin : {e}"
 
-#: src/wingames.rs:283
+#: src/wingames.rs:285
 msgid "couldn't save {file}: {e}"
 msgstr "impossible d'enregistrer {file} : {e}"
 
-#: src/wingames.rs:617
+#: src/wingames.rs:619
 msgid "couldn't set the Direct3D DLL overrides in the prefix"
 msgstr "impossible de définir les remplacements de DLL Direct3D dans le préfixe"
 
 #: src/play.rs:761
-#: src/wingames.rs:550
-#: src/wingames.rs:1405
-#: src/wingames.rs:1533
+#: src/wingames.rs:552
+#: src/wingames.rs:1407
+#: src/wingames.rs:1535
 msgid "couldn't start Wine: {e}"
 msgstr "impossible de démarrer Wine : {e}"
 
@@ -8503,9 +8528,9 @@ msgid "no game was found on this disc"
 msgstr "aucun jeu n'a été trouvé sur ce disque"
 
 #: src/bundle.rs:1523
-#: src/wingames.rs:1130
-#: src/wingames.rs:1156
-#: src/wingames.rs:1203
+#: src/wingames.rs:1132
+#: src/wingames.rs:1158
+#: src/wingames.rs:1205
 msgid "no menu launcher: {e}"
 msgstr "pas de raccourci de menu : {e}"
 
@@ -8738,12 +8763,12 @@ msgid "the image {file} describes isn't beside it"
 msgstr "l'image que décrit {file} n'est pas à côté"
 
 #: src/iso.rs:697
-#: src/wingames.rs:969
+#: src/wingames.rs:971
 msgid "the installer didn't run to the end (exit status {rc}); its notice's Output button shows what it said"
 msgstr "l'installateur n'est pas allé jusqu'au bout (code de sortie {rc}) ; le bouton Sortie de sa notification montre ce qu'il a affiché"
 
 #: src/iso.rs:699
-#: src/wingames.rs:972
+#: src/wingames.rs:974
 msgid "the installer exited with status {rc}"
 msgstr "l'installateur s'est terminé avec le code {rc}"
 
@@ -8764,7 +8789,7 @@ msgstr "le salon est fermé"
 msgid "the memory card couldn't be saved: is the disk full?"
 msgstr "impossible d'enregistrer la carte mémoire : le disque est-il plein ?"
 
-#: src/wingames.rs:862
+#: src/wingames.rs:864
 msgid "the new folder {folder}"
 msgstr "le nouveau dossier {folder}"
 
@@ -8815,7 +8840,7 @@ msgid "the saves as they were last seen"
 msgstr "dernier état connu des sauvegardes"
 
 #: src/iso.rs:539
-#: src/wingames.rs:853
+#: src/wingames.rs:855
 msgid "the shortcut \"{name}\""
 msgstr "le raccourci « {name} »"
 
@@ -9020,11 +9045,11 @@ msgstr "udisksctl n'est pas installé"
 msgid "udisksctl said: {text}"
 msgstr "udisksctl a répondu : {text}"
 
-#: src/wingames.rs:936
+#: src/wingames.rs:938
 msgid "umu-run isn't installed"
 msgstr "umu-run n'est pas installé"
 
-#: src/wingames.rs:1493
+#: src/wingames.rs:1495
 msgid "umu-run isn't installed (it comes with Lutris, or as the umu-launcher package)"
 msgstr "umu-run n'est pas installé (il est fourni avec Lutris, ou par le paquet umu-launcher)"
 
@@ -9071,11 +9096,11 @@ msgstr "la version {slot} est supprimée"
 msgid "virtual block {v} isn't in the allocation table"
 msgstr "le bloc virtuel {v} n'est pas dans la table d'allocation"
 
-#: src/wingames.rs:1256
+#: src/wingames.rs:1258
 msgid "warning: its display driver couldn't be downloaded"
 msgstr "attention : son pilote d'affichage n'a pas pu être téléchargé"
 
-#: src/wingames.rs:1187
+#: src/wingames.rs:1189
 msgid "warning: its display driver couldn't be downloaded: it starts with Windows' VGA driver"
 msgstr "attention : son pilote d'affichage n'a pas pu être téléchargé : il démarre avec le pilote VGA de Windows"
 
@@ -9103,7 +9128,7 @@ msgstr "ce qui fait tourner les jeux {console} ne peut pas être téléchargé p
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
 msgstr "l'environnement des jeux {console} n'est pas là : ouvrez Pogue et lancez le jeu depuis là"
 
-#: src/ui/windows.rs:1467
+#: src/ui/windows.rs:1477
 msgid "wine-pogue gives games that use Steam their own offline Steam, so they run without the Steam client (it never contacts Steam). Tick this to turn that off, when the game is run through a real Steam client."
 msgstr "wine-pogue donne aux jeux qui utilisent Steam leur propre Steam hors ligne, pour qu'ils fonctionnent sans le client Steam (il ne contacte jamais Steam). Cochez cette case pour le désactiver quand le jeu est lancé avec un vrai client Steam."
 
@@ -9138,7 +9163,7 @@ msgstr "wine-pogue n'est pas encore installé, et {e}."
 msgid "wine-pogue isn't installed yet."
 msgstr "wine-pogue n'est pas encore installé."
 
-#: src/wingames.rs:654
+#: src/wingames.rs:656
 msgid "wine-pogue isn't installed yet: it is, once Pogue has set it up"
 msgstr "wine-pogue n'est pas encore installé : il le sera une fois que Pogue l'aura configuré"
 
@@ -9146,12 +9171,12 @@ msgstr "wine-pogue n'est pas encore installé : il le sera une fois que Pogue l
 msgid "wine-pogue isn't installed yet: open Pogue once to set it up"
 msgstr "wine-pogue n'est pas encore installé : ouvrez Pogue une fois pour le configurer"
 
-#: src/wingames.rs:529
+#: src/wingames.rs:531
 msgid "wine-pogue isn't installed yet: open Pogue once to set it up."
 msgstr "wine-pogue n'est pas encore installé : ouvrez Pogue une fois pour le configurer."
 
-#: src/wingames.rs:1348
-#: src/wingames.rs:1478
+#: src/wingames.rs:1350
+#: src/wingames.rs:1480
 msgid "wine-pogue isn't installed: open Pogue once to set it up"
 msgstr "wine-pogue n'est pas installé : ouvrez Pogue une fois pour le configurer"
 
@@ -9282,8 +9307,8 @@ msgstr "{file} a changé pendant son envoi"
 msgid "{file} couldn't be read from {image}"
 msgstr "Impossible de lire {file} depuis {image}"
 
-#: src/wingames.rs:1100
-#: src/wingames.rs:1142
+#: src/wingames.rs:1102
+#: src/wingames.rs:1144
 msgid "{file} doesn't exist"
 msgstr "{file} n'existe pas"
 
@@ -9312,15 +9337,15 @@ msgstr "{file} n'a pas de SYSTEM.INI"
 msgid "{file} has no games in it."
 msgstr "{file} ne contient aucun jeu."
 
-#: src/wingames.rs:689
+#: src/wingames.rs:691
 msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings), or choose Proton (umu-run)."
 msgstr "{file} est un programme 32 bits, et ce wine-pogue ({version}) ne peut pas exécuter de programmes 32 bits : wine-uwp 11.22-uwp7 et ultérieurs le peuvent. Mettez à jour wine-pogue (Paramètres), ou choisissez Proton (umu-run)."
 
-#: src/wingames.rs:681
+#: src/wingames.rs:683
 msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
 msgstr "{file} est un programme DOS, que Wine exécute avec sa partie 32 bits, et ce wine-pogue ({version}) n'en a pas (le runner 64 bits uniquement ?). Il faut wine-pogue-runner : recherchez des mises à jour dans les Paramètres."
 
-#: src/wingames.rs:684
+#: src/wingames.rs:686
 msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
 msgstr "{file} est un programme Windows 3.x, que Wine exécute avec sa partie 32 bits, et ce wine-pogue ({version}) n'en a pas (le runner 64 bits uniquement ?). Il faut wine-pogue-runner : recherchez des mises à jour dans les Paramètres."
 
@@ -9364,7 +9389,7 @@ msgid "{file} isn't a hard disk image Pogue can read"
 msgstr "{file} n'est pas une image de disque dur que Pogue sait lire"
 
 #: src/settings.rs:276
-#: src/wingames.rs:395
+#: src/wingames.rs:397
 msgid "{file} isn't a picture Pogue can read: {e}"
 msgstr "{file} n'est pas une image que Pogue sait lire : {e}"
 
@@ -9381,13 +9406,13 @@ msgid "{file} isn't an MS-DOS boot disk: it has no IO.SYS, MSDOS.SYS and COMMAND
 msgstr "{file} n'est pas une disquette de démarrage MS-DOS : il lui manque IO.SYS, MSDOS.SYS et COMMAND.COM"
 
 #: src/export/games.rs:162
-#: src/wingames.rs:1361
+#: src/wingames.rs:1363
 msgid "{file} isn't there any more: was it moved?"
 msgstr "{file} n'est plus là : a-t-il été déplacé ?"
 
 #: src/export/games.rs:130
 #: src/export/games.rs:176
-#: src/wingames.rs:1471
+#: src/wingames.rs:1473
 msgid "{file} isn't there any more: was the game moved or uninstalled?"
 msgstr "{file} n'est plus là : le jeu a-t-il été déplacé ou désinstallé ?"
 
@@ -9468,7 +9493,7 @@ msgstr "{game} n'est pas configuré"
 msgid "{h} h {m} min"
 msgstr "{h} h {m} min"
 
-#: src/wingames.rs:1243
+#: src/wingames.rs:1245
 msgid "{id} isn't in the library"
 msgstr "{id} n'est pas dans la bibliothèque"
 
@@ -9595,7 +9620,7 @@ msgstr "{name} n'a pas d'emplacement de version {slot}"
 msgid "{name} invites you to play"
 msgstr "{name} vous invite à jouer"
 
-#: src/ui/arcade.rs:635
+#: src/ui/arcade.rs:636
 #: src/ui/nearby.rs:192
 #: src/ui/nearby.rs:395
 #: src/ui/nearby.rs:464
@@ -9734,7 +9759,7 @@ msgid_plural "{n} days ago"
 msgstr[0] "il y a {n} jour"
 msgstr[1] "il y a {n} jours"
 
-#: src/wingames.rs:1175
+#: src/wingames.rs:1177
 msgid "{n} file copied"
 msgid_plural "{n} files copied"
 msgstr[0] "{n} fichier copié"
@@ -9822,19 +9847,19 @@ msgstr "{n} km"
 msgid "{n} m"
 msgstr "{n} m"
 
-#: src/ui/arcade.rs:835
+#: src/ui/arcade.rs:845
 msgid "{n} minute"
 msgid_plural "{n} minutes"
 msgstr[0] "{n} minute"
 msgstr[1] "{n} minutes"
 
-#: src/ui/arcade.rs:268
+#: src/ui/arcade.rs:269
 msgid "{n} minute is left and kept for you."
 msgid_plural "{n} minutes are left and kept for you."
 msgstr[0] "Il vous reste {n} minute, qui vous est gardée."
 msgstr[1] "Il vous reste {n} minutes, qui vous sont gardées."
 
-#: src/ui/arcade.rs:502
+#: src/ui/arcade.rs:503
 msgid "{n} minute left"
 msgid_plural "{n} minutes left"
 msgstr[0] "Encore {n} minute"
@@ -9916,7 +9941,7 @@ msgstr "{slot} est la version de {name} actuellement configurée : passez d'abo
 msgid "{step}: {percent}%"
 msgstr "{step} : {percent} %"
 
-#: src/ui/windows.rs:1528
+#: src/ui/windows.rs:1538
 msgid "{text} (found beside the game)"
 msgstr "{text} (trouvé à côté du jeu)"
 
@@ -9936,7 +9961,7 @@ msgstr[1] "{title} (un pack de {n})"
 msgid "{title} belongs to {launcher}: it's uninstalled there, and leaves this library by itself once it is."
 msgstr "{title} appartient à {launcher} : il se désinstalle là-bas, et quitte cette bibliothèque de lui-même une fois désinstallé."
 
-#: src/wingames.rs:1364
+#: src/wingames.rs:1366
 msgid "{title} boots from a hard disk image only"
 msgstr "{title} ne démarre que depuis une image de disque dur"
 
@@ -9966,7 +9991,7 @@ msgstr "{title} a planté. La trace d'appels et le journal ci-dessous aident à 
 msgid "{title} didn't run"
 msgstr "{title} n'a pas fonctionné"
 
-#: src/ui/arcade.rs:536
+#: src/ui/arcade.rs:537
 msgid "{title} didn't start. Ask at the desk if you need help."
 msgstr "{title} n'a pas démarré. Si vous avez besoin d'aide, adressez-vous à l'accueil."
 
@@ -10008,8 +10033,8 @@ msgid "{title} is for a console this Pogue doesn't know: update Pogue"
 msgstr "{title} est fait pour une console que ce Pogue ne connaît pas : mettez Pogue à jour"
 
 #: src/bundle.rs:1532
-#: src/wingames.rs:1134
-#: src/wingames.rs:1160
+#: src/wingames.rs:1136
+#: src/wingames.rs:1162
 msgid "{title} is in the library"
 msgstr "{title} est dans la bibliothèque"
 
@@ -10017,7 +10042,7 @@ msgstr "{title} est dans la bibliothèque"
 msgid "{title} is in the library already."
 msgstr "{title} est déjà dans la bibliothèque."
 
-#: src/wingames.rs:1207
+#: src/wingames.rs:1209
 msgid "{title} is in the library: start it to install Windows"
 msgstr "{title} est dans la bibliothèque : lancez-le pour installer Windows"
 
@@ -10041,7 +10066,7 @@ msgstr "{title} est installé."
 msgid "{title} is removed"
 msgstr "{title} est supprimé"
 
-#: src/ui/arcade.rs:526
+#: src/ui/arcade.rs:527
 msgid "{title} is running"
 msgstr "{title} est en cours d'exécution"
 
@@ -10052,7 +10077,7 @@ msgstr "{title} est en cours d'exécution"
 msgid "{title} is running: close it first"
 msgstr "{title} est en cours d'exécution : fermez-le d'abord"
 
-#: src/wingames.rs:1246
+#: src/wingames.rs:1248
 msgid "{title} is running: shut it down first"
 msgstr "{title} est en cours d'exécution : arrêtez-le d'abord"
 
@@ -10081,16 +10106,16 @@ msgstr "{title} est encore en cours d'installation : terminez d'abord"
 msgid "{title} is still in Steam: {e}"
 msgstr "{title} est toujours dans Steam : {e}"
 
-#: src/wingames.rs:1270
+#: src/wingames.rs:1272
 msgid "{title} is tuned for Pogue"
 msgstr "{title} est optimisé pour Pogue"
 
-#: src/wingames.rs:1140
-#: src/wingames.rs:1167
-#: src/wingames.rs:1168
-#: src/wingames.rs:1244
-#: src/wingames.rs:1260
-#: src/wingames.rs:1346
+#: src/wingames.rs:1142
+#: src/wingames.rs:1169
+#: src/wingames.rs:1170
+#: src/wingames.rs:1246
+#: src/wingames.rs:1262
+#: src/wingames.rs:1348
 msgid "{title} isn't a Windows installation"
 msgstr "{title} n'est pas une installation de Windows"
 

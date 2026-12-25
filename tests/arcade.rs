@@ -1118,7 +1118,7 @@ fn a_session_without_a_limit() {
 fn a_session_closes_by_itself() {
     let h = Home::new("closes");
     let mut s = h.station();
-    assert!(s.order("settings").contains(r#"name: "session.close_after", value: Number(10)"#));
+    assert!(s.order("settings").contains(r#"name: "session.close_after", value: Number(3)"#));
     std::fs::write(h.0.join(".config/pogue/arcade/pogue.json"), r#"{"on":true,"close_after":1}"#).unwrap();
     s.order("new 4");
     wait("a session", || h.session().is_some() && s.order("status").contains(r#""locked":false"#));

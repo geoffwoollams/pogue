@@ -135,7 +135,7 @@ impl Config {
         read_json(&Self::file())
     }
     pub fn closes_after(&self) -> u32 {
-        self.close_after.unwrap_or(10).min(CLOSE_AFTER_MAX)
+        self.close_after.unwrap_or(3).min(CLOSE_AFTER_MAX)
     }
     pub fn save(&self) -> Result<(), String> {
         std::fs::create_dir_all(config_dir()).map_err(|e| e.to_string())?;

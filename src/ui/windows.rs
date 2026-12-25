@@ -1445,6 +1445,18 @@ impl Gui {
         if g.kind() != wingames::GameKind::Dos {
             super::pointer_choice(ui, &mut g.pointer);
         }
+        if g.kind() == wingames::GameKind::Windows && g.runner == wingames::Runner::WinePogue {
+            ui.horizontal(|ui| {
+                ui.label(t!("Title bar:")).on_hover_text(t!("Pogue's title bar on the game's windows. Over a full screen game it comes \
+                    when you rest the pointer at the top edge and then move it onto the small tab that appears there."));
+            });
+            // (radio buttons as for the pointer: this is in the right-click menu too)
+            ui.indent("title bar", |ui| {
+                for c in crate::apps::TitleBar::ALL {
+                    ui.radio_value(&mut g.title_bar, c, c.label());
+                }
+            });
+        }
         if g.kind() == wingames::GameKind::Windows {
             let names = crate::knownapps_schema::WINVER;
             let label = |v: &Option<String>| v.as_deref().and_then(|v| names.iter().find(|(k, _)| *k == v)).map(|(_, l)| crate::i18n::tr(l)).unwrap_or(t!("Automatic"));
