@@ -8,7 +8,7 @@ use crate::arcade::{self, Mode, Place};
 use crate::{play, util};
 use eframe::egui::{self, Color32, FontId, RichText, Sense, Vec2};
 use pogue_arcade_protocol::code::Wrong;
-use pogue_arcade_protocol::message::{Command, Refusal, State, Step};
+use pogue_arcade_protocol::message::{Command, NotReady, Refusal, State, Step};
 use pogue_arcade_protocol::station::Pairing;
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
@@ -322,6 +322,8 @@ impl Gui {
                     Some(until) => t!("Want to keep your saves? Ask at the desk by {time}.", time = util::time_of_day(until)).into(),
                     None => default_text("keep"),
                 })),
+                State::Preparing if status.as_ref().and_then(|s| s.preparing.as_ref()).is_some_and(|p| p.failed == Some(NotReady::Elsewhere)) || test_elsewhere() =>
+                    Some(t!("Your saves are still on their way from another computer. It goes on by itself once they are here.").into()),
                 State::Free if shown.keeping => Some(t!("The last visitor's saves are being kept…").into()),
                 _ => None,
             };
@@ -715,6 +717,11 @@ fn test_percent() -> Option<u8> {
         return n.parse().ok();
     }
     None
+}
+
+/// (for pictures)
+fn test_elsewhere() -> bool {
+    cfg!(debug_assertions) && std::env::var_os("POGUE_TEST_ELSEWHERE").is_some()
 }
 
 /// (for pictures)

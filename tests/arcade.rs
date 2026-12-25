@@ -1076,6 +1076,35 @@ fn no_customers_saves_are_lost() {
     game.wait().unwrap();
 }
 
+/// A customer comes to another computer while the last one, with what they saved, is switched off: the desk doesn't let them
+/// begin with less, and they go on where they were once it is on again.
+#[test]
+fn saves_at_a_computer_that_is_off_are_not_passed_over() {
+    let mut shop = Shop::new("elsewhere");
+    let bo = shop.desk().customers().add("Bo").unwrap();
+    shop.give(1, &bo, 600);
+    let mut game = shop.plays_kites(1);
+    shop.known(1);
+    shop.desk = None;
+    shop.end(1);
+    game.wait().unwrap();
+    drop(shop.stations.remove(1));
+    shop.open();
+    wait("the desk is back", || shop.view(0).status.is_some_and(|s| s.saves.is_some()));
+    for _ in 0..20 {
+        assert!(shop.desk().give_to(&shop.keys[0], &shop.session_id(0), 600, &bo, false, false).is_err());
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    let on = shop.start(1);
+    shop.stations.push(on);
+    shop.give(0, &bo, 600);
+    let mut game = shop.plays_kites(0);
+    assert_eq!(shop.found(0), "1 1 1 1");
+    assert!(shop.view(0).status.unwrap().left_secs > 590);
+    shop.end(0);
+    game.wait().unwrap();
+}
+
 /// Time without a limit: the games' menu says so, a locked one goes on as it was, and a time that is set counts again.
 #[test]
 fn a_session_without_a_limit() {
