@@ -9,7 +9,9 @@ use std::path::Path;
 pub const URL: &str = "https://geoffwoollams.com/pogue_crash_report.php";
 
 fn tail(p: &Path, n: usize) -> String {
-    let t = std::fs::read_to_string(p).unwrap_or_default();
+    // (a line has 5000 letters at most in what is read of it: a log may be any size, and any bytes)
+    let Ok((all, end, _)) = diag::read_ends(p, 0, n * 5000) else { return String::new() };
+    let t = String::from_utf8_lossy(end.as_deref().unwrap_or(&all));
     let l: Vec<&str> = t.lines().collect();
     l[l.len().saturating_sub(n)..].join("\n")
 }
@@ -78,7 +80,7 @@ pub fn text(app: &App, wine: &str, log: &Path) -> String {
                         log.file_name().unwrap_or_default().to_string_lossy(), tail(log, 200));
     let crash = log.with_extension("crash.txt");
     if crash.exists() {
-        r += &format!("\nCrash backtrace:\n```\n{}\n```\n", backtrace(&std::fs::read_to_string(&crash).unwrap_or_default()));
+        r += &format!("\nCrash backtrace:\n```\n{}\n```\n", backtrace(&String::from_utf8_lossy(&std::fs::read(&crash).unwrap_or_default())));
     }
     diag::scrub(&r)
 }

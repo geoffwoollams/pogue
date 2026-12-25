@@ -31,7 +31,8 @@ fn scrub_with(s: &str, home: &str, user: &str) -> String {
     if !user.is_empty() {
         for sep in ["\\", "\\\\", "/"] {
             for u in [user.to_string(), user.to_lowercase()] {
-                for users in ["users", "Users"] {
+                // (removable disks are mounted under the player's name)
+                for users in ["users", "Users", "media"] {
                     out = out.replace(&format!("{users}{sep}{u}"), &format!("{users}{sep}<user>"));
                 }
             }
@@ -399,6 +400,28 @@ pub fn system() -> Value {
 
 // -------------------------------------------------------------------------------------------------------------- game
 
+/// A file system's options, without those that say whose it is or where it comes from (a share's user, a server's address).
+fn plain_options(all: &str) -> String {
+    all.split(',').filter(|o| o.split_once('=').is_none_or(|(k, _)| ["vers", "compress", "errors"].contains(&k))).collect::<Vec<_>>().join(",")
+}
+
+/// The first `head` and the last `tail` bytes of a file (all of them in the first when it is no longer than both), and its size.
+pub fn read_ends(p: &Path, head: usize, tail: usize) -> std::io::Result<(Vec<u8>, Option<Vec<u8>>, u64)> {
+    use std::io::{Read, Seek, SeekFrom};
+    let mut f = std::fs::File::open(p)?;
+    let size = f.metadata()?.len();
+    let most = (head + tail) as u64;
+    let mut a = Vec::new();
+    f.by_ref().take(if size > most { head as u64 } else { most }).read_to_end(&mut a)?;
+    if size <= most {
+        return Ok((a, None, size));
+    }
+    let mut b = Vec::new();
+    f.seek(SeekFrom::Start(size - tail as u64))?;
+    f.take(tail as u64).read_to_end(&mut b)?;
+    Ok((a, Some(b), size))
+}
+
 /// The filesystem `p` is on: its type, mount options and free space.
 pub fn folder(p: &Path) -> Value {
     let real = std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
@@ -412,7 +435,7 @@ pub fn folder(p: &Path) -> Value {
         }
         let mount = l[4].replace("\\040", " ");
         if real.starts_with(&mount) && best.as_ref().map(|(n, _)| mount.len() >= *n).unwrap_or(true) {
-            best = Some((mount.len(), json!({ "fs": r[0], "mount_options": l[5], "fs_options": r[2] })));
+            best = Some((mount.len(), json!({ "fs": r[0], "mount_options": l[5], "fs_options": plain_options(r[2]) })));
         }
     }
     let mut v = best.map(|(_, v)| v).unwrap_or_else(|| json!({}));
@@ -800,19 +823,17 @@ pub fn files(app: &App) -> Value {
 /// longer (with a line saying how much was cut): (the base64, its size before compressing, whether it was cut).
 pub fn log_gz(log: &Path, head: usize, tail: usize) -> Option<(String, usize, bool)> {
     use std::io::Write;
-    let data = std::fs::read(log).ok()?;
-    let cut = data.len() > head + tail;
-    let text = if cut {
-        let a = String::from_utf8_lossy(&data[..head]);
-        let b = String::from_utf8_lossy(&data[data.len() - tail..]);
-        format!("{a}\n\n[... {} MB of the log cut here ...]\n\n{b}", (data.len() - head - tail) / 1048576)
-    } else {
-        String::from_utf8_lossy(&data).to_string()
+    let (first, last, size) = read_ends(log, head, tail).ok()?;
+    let cut = last.is_some();
+    let text = match last {
+        Some(last) => format!("{}\n\n[... {} MB of the log cut here ...]\n\n{}", String::from_utf8_lossy(&first), (size as usize - head - tail) / 1048576,
+                              String::from_utf8_lossy(&last)),
+        None => String::from_utf8_lossy(&first).to_string(),
     };
     let text = scrub(&text);
     let mut gz = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
     gz.write_all(text.as_bytes()).ok()?;
-    Some((base64(&gz.finish().ok()?), data.len(), cut))
+    Some((base64(&gz.finish().ok()?), size as usize, cut))
 }
 
 #[cfg(test)]
@@ -823,6 +844,23 @@ mod tests {
     fn home_and_name_taken_out() {
         let s = "Z:\\home\\alex\\Games\\x.exe /home/alex/.local/share/pogue C:\\users\\alex\\AppData C:\\\\users\\\\alex";
         assert_eq!(scrub_with(s, "/home/alex", "alex"), "Z:~\\Games\\x.exe ~/.local/share/pogue C:\\users\\<user>\\AppData C:\\\\users\\\\<user>");
+    }
+
+    #[test]
+    fn mounts_say_nothing_of_the_player() {
+        assert_eq!(scrub_with("/run/media/alex/Games/x /media/alex/y Z:\\run\\media\\alex\\Games", "/home/alex", "alex"),
+                   "/run/media/<user>/Games/x /media/<user>/y Z:\\run\\media\\<user>\\Games");
+        assert_eq!(plain_options("rw,vers=3.1.1,username=alex,domain=HOME,addr=192.0.2.7,compress=zstd:1,soft,lowerdir=/a"), "rw,vers=3.1.1,compress=zstd:1,soft");
+    }
+
+    #[test]
+    fn a_long_file_is_read_at_its_ends() {
+        let f = std::env::temp_dir().join(format!("pogue-ends-{}", std::process::id()));
+        std::fs::write(&f, b"abc\xffdefgh").unwrap();
+        assert_eq!(read_ends(&f, 5, 4).unwrap(), (b"abc\xffdefgh".to_vec(), None, 9));
+        assert_eq!(read_ends(&f, 2, 3).unwrap(), (b"ab".to_vec(), Some(b"fgh".to_vec()), 9));
+        assert_eq!(read_ends(&f, 0, 2).unwrap(), (vec![], Some(b"gh".to_vec()), 9));
+        let _ = std::fs::remove_file(f);
     }
 
     #[test]

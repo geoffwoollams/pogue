@@ -56,7 +56,7 @@ fn hex(b: &[u8]) -> String {
 /// The keys of Pogue's settings never sent: the window, what was open, and what is personal.
 const PRIVATE_SETTINGS: &[&str] = &["window_size", "window_pos", "window_ppp", "maximized", "last_selected", "gamertag", "gamerpic",
     "mc_skin", "mc_skin_model",
-    "location", "location_cleared", "lan_peers", "skipped_self_version", "options_open", "launchers_open", "permissions_open", "addons_open",
+    "location", "location_cleared", "lan_peers", "library_folders", "network_name", "skipped_self_version", "options_open", "launchers_open", "permissions_open", "addons_open",
     "dos_open", "controls_open", "players_open", "sidebar_hidden", "hidden"];
 
 /// `v`'s keys whose values differ from `default`'s (both objects), less `skip`.
@@ -80,6 +80,9 @@ fn settings_changed() -> Value {
     if let Some(p) = v.get("custom_runtime").and_then(|p| p.as_str()).map(crate::diag::scrub) {
         v["custom_runtime"] = json!(p);
     }
+    if !s.library_folders.is_empty() {
+        v["library_folder_count"] = json!(s.library_folders.len());
+    }
     if !s.hidden.is_empty() {
         v["hidden_games"] = json!(s.hidden.len());
     }
@@ -88,6 +91,16 @@ fn settings_changed() -> Value {
 
 /// The keys of a Windows game's settings that say which game it is rather than how it's set (sent apart, or not at all).
 const WIN_IDENTITY: &[&str] = &["id", "title", "exe", "args", "workdir", "prefix", "created_prefix", "kind", "exe_hash", "known", "icon_from", "cd_image"];
+
+/// A game's settings without where its files are and which computer it plays with.
+fn leave_out_places(v: &mut Value) {
+    if let Some(os) = v.get_mut("os").and_then(|o| o.as_object_mut()) {
+        ["disk", "install", "dos"].iter().for_each(|k| { os.remove(*k); });
+    }
+    if let Some(ipx) = v.get_mut("dos").and_then(|d| d.get_mut("ipx")) {
+        *ipx = json!(ipx.as_str().is_some_and(|s| !s.trim().is_empty()));
+    }
+}
 
 /// The games set up in Pogue itself: the Store apps, and the Windows, 3.x and DOS games added here.
 fn games() -> Vec<App> {
@@ -139,6 +152,7 @@ fn game(app: &App, cache: &mut serde_json::Map<String, Value>) -> Value {
                 if v.get("env").is_some() {
                     v["env"] = json!(w.env.lines().filter_map(|l| l.split_once('=').map(|(k, _)| k.trim().to_string())).collect::<Vec<_>>());
                 }
+                leave_out_places(&mut v);
                 g["settings"] = v;
                 g["program_type"] = json!(format!("{:?}", crate::peicon::kind(&w.exe)));
             }
@@ -241,6 +255,23 @@ mod tests {
         let raw = std::fs::read_to_string("/etc/machine-id").unwrap_or_default();
         assert!(raw.trim().is_empty() || !id.contains(raw.trim()));
         assert_eq!(id, machine_id());
+    }
+
+    #[test]
+    fn nothing_says_where_or_who() {
+        let w = crate::wingames::WinGame {
+            os: Some(crate::guestos::OsSettings { disk: "/SECRET/c.img".into(), ..Default::default() }),
+            dos: crate::wingames::DosSettings { ipx: "SECRET.example:213".into(), windowed: true, ..Default::default() },
+            ..Default::default()
+        };
+        let mut v = serde_json::to_value(&w).unwrap();
+        assert!(v.to_string().contains("SECRET"));
+        leave_out_places(&mut v);
+        assert!(!v.to_string().contains("SECRET"));
+        assert_eq!((&v["dos"]["ipx"], &v["dos"]["windowed"]), (&json!(true), &json!(true)));
+        let s = crate::settings::Settings { library_folders: vec!["/SECRET".into()], network_name: "SECRET".into(), lan_peers: "SECRET".into(), gamertag: "SECRET".into(), ..Default::default() };
+        let v = changed(&serde_json::to_value(&s).unwrap(), &serde_json::to_value(crate::settings::Settings::default()).unwrap(), PRIVATE_SETTINGS);
+        assert_eq!(v, json!({}));
     }
 
     #[test]
