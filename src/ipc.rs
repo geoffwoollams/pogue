@@ -67,7 +67,11 @@ pub fn forward(files: &[PathBuf], select: Option<&str>) -> bool {
         msg += &format!("SELECT\t{id}\n");
     }
     for f in files {
-        msg += &format!("OPEN\t{}\n", f.display());
+        // (a line each: a name with a line break in it can't be told)
+        let f = f.display().to_string();
+        if !f.contains('\n') {
+            msg += &format!("OPEN\t{f}\n");
+        }
     }
     s.write_all(msg.as_bytes()).is_ok()
 }

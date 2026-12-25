@@ -54,7 +54,9 @@ pub(super) fn connect(id: &Identity, peer: &Peer, me: &str) -> Result<(Channel, 
         match Channel::connect(*a, id, Duration::from_secs(8)) {
             Ok(mut ch) => {
                 if identity::fingerprint(&ch.remote) != peer.id {
-                    return Err(t!("{name} answered with another key than it announced: not sending", name = peer.name));
+                    // (another computer's address now: it may still be at the next one)
+                    last = t!("{name} answered with another key than it announced: not sending", name = peer.name);
+                    continue;
                 }
                 ch.set_timeout(Duration::from_secs(60));
                 let trusted = identity::is_trusted(&ch.remote);

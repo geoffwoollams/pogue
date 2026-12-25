@@ -181,7 +181,7 @@ fn keep(exe: &Path) -> i32 {
         let began = Instant::now();
         let _ = Command::new(exe).status();
         // (read again: it is Pogue's own process that turns it off)
-        if !(super::Config::load().on && super::code().is_set()) {
+        if !super::is_set_up() {
             return 0;
         }
         if began.elapsed() < Duration::from_secs(5) {

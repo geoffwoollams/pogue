@@ -221,11 +221,16 @@ pub fn has_desk() -> bool {
     station_dir().join("setup.json").is_file() || !read_json::<Vec<serde_json::Value>>(&station_dir().join("owners.json")).is_empty()
 }
 
+/// Whether it is on, as the files say now.
+pub fn is_set_up() -> bool {
+    Config::load().on && (code().is_set() || has_desk())
+}
+
 /// Whether arcade mode is on. It needs a code or a desk: with neither nobody could open it, and it is off.
 pub fn is_on() -> bool {
     match ON.load(Ordering::Relaxed) {
         2 => {
-            let on = Config::load().on && (code().is_set() || has_desk());
+            let on = is_set_up();
             ON.store(on as u8, Ordering::Relaxed);
             on
         }

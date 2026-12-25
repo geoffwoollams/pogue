@@ -283,6 +283,8 @@ fn answer(s: std::net::TcpStream, id: &Identity, hub: &Arc<super::lobby::Hub>, e
             }
         }
         let inc = check(offer, &name, trusted, &fp).map(|mut i| {
+            // (what was accepted, not what is offered now)
+            i.offer = st.offer.clone();
             i.resume = Some(st);
             i
         });
@@ -815,9 +817,9 @@ pub(super) fn receive_files(ctx: &Ctx, ch: &mut Channel, inc: &IncomingInfo, cho
         }
     };
     check_files(&files, &manifest, allowed, choice).map_err(Stop::Fatal)?;
-    let total: u64 = files.iter().filter(|f| !f.d).map(|f| f.s).sum();
+    let total: u64 = files.iter().filter(|f| !f.d).map(|f| f.s).fold(0, u64::saturating_add);
     let mut st = Staging::load(dir.to_path_buf(), &files);
-    let need: u64 = files.iter().filter(|f| !f.d && !st.is_done(f)).map(|f| f.s).sum();
+    let need: u64 = files.iter().filter(|f| !f.d && !st.is_done(f)).map(|f| f.s).fold(0, u64::saturating_add);
     if let Some(free) = free_space(dir) {
         if free < need.saturating_add(512 << 20) {
             return Err(Stop::Fatal(t!("there's only {free} free here, and {size} to receive", free = crate::util::human_size(free),
@@ -849,6 +851,7 @@ pub(super) fn receive_files(ctx: &Ctx, ch: &mut Channel, inc: &IncomingInfo, cho
     let mut rounds = 0;
     let mut last = Instant::now();
     let mut zbuf = Vec::with_capacity(CHUNK);
+    let mut unpacker = zstd::bulk::Decompressor::new().map_err(|e| Stop::Fatal(e.to_string()))?;
     let mut stages = Stages::new(&files, &manifest, &choice.parts);
     loop {
         if ctx.cancelled() {
@@ -860,11 +863,8 @@ pub(super) fn receive_files(ctx: &Ctx, ch: &mut Channel, inc: &IncomingInfo, cho
                 let Some(o) = open.as_mut() else { return Err(Stop::Fatal("file contents outside a file".into())) };
                 let data: &[u8] = if compressed {
                     zbuf.clear();
-                    let n = zstd::bulk::Decompressor::new().and_then(|mut d| {
-                        zbuf.resize(CHUNK, 0);
-                        d.decompress_to_buffer(&bytes, &mut zbuf)
-                    }).map_err(|_| Stop::Fatal("contents that don't decompress".into()))?;
-                    zbuf.truncate(n);
+                    // (as many bytes as it has room for at most)
+                    unpacker.decompress_to_buffer(&bytes, &mut zbuf).map_err(|_| Stop::Fatal("contents that don't decompress".into()))?;
                     &zbuf
                 } else {
                     &bytes

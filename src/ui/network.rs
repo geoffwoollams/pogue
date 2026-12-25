@@ -306,12 +306,12 @@ impl Gui {
                 }
                 let n = o.rows.iter().filter(|(w, _)| *w != Want::None).count();
                 let size: u64 = o.inc.offer.games.iter().zip(&o.rows).map(|(g, (w, _))| match w {
-                    Want::All => g.size + g.saves,
+                    Want::All => g.size.saturating_add(g.saves),
                     Want::Saves => g.saves,
                     Want::None => 0,
-                }).sum::<u64>() + if taking { o.inc.parts.size() } else { 0 };
+                }).chain(taking.then(|| o.inc.parts.size())).fold(0u64, u64::saturating_add);
                 let free = free_space(&o.base);
-                let room = free.is_none_or(|f| f > size + (512 << 20));
+                let room = free.is_none_or(|f| f > size.saturating_add(512 << 20));
                 if !room {
                     ui.colored_label(super::theme::red(ui), t!("There isn't room: {size} to receive, {free} free.", size = crate::util::human_size(size),
                                                                free = crate::util::human_size(free.unwrap_or(0))));

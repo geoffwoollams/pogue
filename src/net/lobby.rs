@@ -1103,8 +1103,13 @@ impl Hub {
                     }
                 }
                 Ok(_) => return out(t!("The lobby is closed.").into()),
-                Err(_) => {
+                // (a host that answers a call may still not answer this)
+                Err(e) => {
                     line = None;
+                    if heard.elapsed() > BACK_WITHIN {
+                        return out(e);
+                    }
+                    std::thread::sleep(Duration::from_secs(1));
                     continue;
                 }
             }
@@ -1138,6 +1143,8 @@ impl Hub {
         }
         known.clear();
         known.extend(seats.iter().map(|s| s.id.clone()));
+        // (one who comes back sends theirs again)
+        s.pictures.retain(|id, _| known.contains(id));
         let was = (v.seats.len(), v.standing.clone(), v.seats.iter().map(|s| (s.name.clone(), s.ready, s.here, s.players, s.away)).collect::<Vec<_>>());
         v.seats = seats;
         v.standing = Standing::In;

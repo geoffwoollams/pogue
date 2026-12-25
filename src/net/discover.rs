@@ -96,10 +96,12 @@ impl Discovery {
                                             .map(|ip| SocketAddr::new(ip, s.port)).collect();
                                         if valid_id(&id) && id != me && !addrs.is_empty() {
                                             let says = |k| s.txt_properties.get_property_val_str(k).map(|v| v == "1");
-                                            found(&peers, Peer { id, name, addrs, pogue: v, seen: Instant::now(), mdns: true,
+                                            let new = found(&peers, Peer { id, name, addrs, pogue: v, seen: Instant::now(), mdns: true,
                                                                  player: says("player").unwrap_or(false), offers: says("offers").unwrap_or(true),
                                                                  arcade: says("arcade").unwrap_or(false) });
-                                            changed();
+                                            if new {
+                                                changed();
+                                            }
                                         }
                                     }
                                     mdns_sd::ServiceEvent::ServiceRemoved(_, full) => {
@@ -143,11 +145,13 @@ fn valid_id(id: &str) -> bool {
     id.len() == 32 && id.chars().all(|c| c.is_ascii_hexdigit())
 }
 
-/// A Pogue found (again): its addresses and name brought up to date.
-fn found(peers: &Mutex<Vec<Peer>>, p: Peer) {
+/// A Pogue found (again): its addresses and name brought up to date. Whether anything but the time is new.
+fn found(peers: &Mutex<Vec<Peer>>, p: Peer) -> bool {
     let mut list = peers.lock().unwrap();
     match list.iter_mut().find(|x| x.id == p.id) {
         Some(x) => {
+            let says = |x: &Peer| (x.addrs.clone(), x.name.clone(), x.pogue.clone(), x.player, x.offers, x.arcade, x.mdns);
+            let before = says(x);
             for a in &p.addrs {
                 if !x.addrs.contains(a) {
                     x.addrs.insert(0, *a);
@@ -165,11 +169,14 @@ fn found(peers: &Mutex<Vec<Peer>>, p: Peer) {
             x.offers = p.offers;
             x.arcade = p.arcade;
             x.mdns |= p.mdns;
+            says(x) != before
         }
         None => {
-            if list.len() < 64 {
+            let room = list.len() < 64;
+            if room {
                 list.push(p);
             }
+            room
         }
     }
 }
@@ -246,7 +253,7 @@ fn broadcast(me: String, name: String, port: Option<u16>, shown: Shown, peers: A
                     }
                     if let Ok(a) = serde_json::from_slice::<Announce>(&buf[..n]) {
                         if a.pogue >= 1 && valid_id(&a.id) && a.id != me && a.port != 0 {
-                            found(&peers, Peer { id: a.id, name: clean_name(&a.name), addrs: vec![SocketAddr::new(from.ip(), a.port)],
+                            let new = found(&peers, Peer { id: a.id, name: clean_name(&a.name), addrs: vec![SocketAddr::new(from.ip(), a.port)],
                                                  pogue: clean_name(&a.v), seen: Instant::now(), mdns: false, player: a.player, offers: a.offers, arcade: a.arcade });
                             answered.retain(|_, t| t.elapsed() < Duration::from_secs(5));
                             if a.ask && port.is_some() && answered.len() < 256 && !answered.contains_key(&from.ip()) {
@@ -255,7 +262,9 @@ fn broadcast(me: String, name: String, port: Option<u16>, shown: Shown, peers: A
                                     let _ = s.send_to(&msg, SocketAddr::new(from.ip(), BROADCAST_PORT));
                                 }
                             }
-                            changed();
+                            if new {
+                                changed();
+                            }
                         }
                     }
                 }
@@ -272,4 +281,24 @@ fn broadcast(me: String, name: String, port: Option<u16>, shown: Shown, peers: A
             }
         }
     }).ok();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_same_announcement_is_no_news() {
+        let peers = Mutex::new(Vec::new());
+        let peer = |name: &str, last: u8, seen| Peer { id: "ab".into(), name: name.into(), addrs: vec![SocketAddr::from(([192, 0, 2, last], 47624))], pogue: "1".into(),
+                                                       seen, mdns: false, player: false, offers: true, arcade: false };
+        let now = Instant::now();
+        assert!(found(&peers, peer("One", 1, now)));
+        let later = now + Duration::from_secs(5);
+        assert!(!found(&peers, peer("One", 1, later)));
+        assert_eq!(peers.lock().unwrap()[0].seen, later);
+        assert!(found(&peers, peer("Two", 1, later)));
+        assert!(found(&peers, peer("Two", 2, later)));
+        assert!(!found(&peers, peer("Two", 1, later)));
+    }
 }

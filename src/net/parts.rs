@@ -72,7 +72,7 @@ pub fn shown(parts: &[Part]) -> Vec<(String, u64)> {
     for p in in_order(parts) {
         let name = label(p);
         match out.iter_mut().find(|(n, _)| *n == name) {
-            Some((_, size)) => *size += p.size,
+            Some((_, size)) => *size = size.saturating_add(p.size),
             None => out.push((name, p.size)),
         }
     }
@@ -366,9 +366,11 @@ pub fn sift(offered: Vec<Part>, games: &[(String, Option<Console>)]) -> Sifted {
     let wine_games = games.iter().any(|(k, _)| k != "console");
     let mut lists = Lists::default();
     let has_wine = runtime::installed_kinds().into_iter().any(|k| k.complete());
+    let mut seen = std::collections::HashSet::new();
     for mut p in offered.into_iter().take(MOST) {
         p.title = super::clean_name(&p.title);
-        if !is_sound(&p) || !p.arch.is_empty() && p.arch != Arch::HERE.name() || out.take.iter().any(|o| o.name == p.name || o.sha256 == p.sha256) {
+        // (each once: looking one up may ask the internet)
+        if !seen.insert((p.name.clone(), p.arch.clone())) || !is_sound(&p) || !p.arch.is_empty() && p.arch != Arch::HERE.name() || out.take.iter().any(|o| o.name == p.name || o.sha256 == p.sha256) {
             continue;
         }
         let verdict = match what(&p.name) {
