@@ -98,7 +98,8 @@ pub fn rgba() -> Vec<u8> {
 }
 
 pub fn png() -> Vec<u8> {
-    encode(rgba())
+    static PNG: std::sync::OnceLock<Vec<u8>> = std::sync::OnceLock::new();
+    PNG.get_or_init(|| encode(rgba())).clone()
 }
 
 fn encode(rgba: Vec<u8>) -> Vec<u8> {

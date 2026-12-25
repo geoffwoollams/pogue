@@ -1300,6 +1300,7 @@ impl Gui {
         self.rt = crate::runtime::Runtime::current(&self.settings);
         self.rt_version = self.rt.wine_version();
         self.apps.clear();
+        self.apps_rev += 1;
         self.reload_apps(None);
         self.start_checks(true);
     }

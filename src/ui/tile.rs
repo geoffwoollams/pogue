@@ -30,6 +30,8 @@ pub(super) struct Anim {
     known: HashSet<String>,
     /// Its own offset, so cards don't all move at once (0 to 1).
     offset: f64,
+    /// The pass it was last drawn in.
+    drawn: u64,
 }
 
 fn ease(p: f64) -> f32 {
@@ -368,8 +370,11 @@ impl Gui {
         let badge = shown.as_ref().and_then(|s| s.badge.clone());
         let anim = self.tile_anim.entry(id.clone()).or_insert_with(|| {
             let offset = offset_of(&id);
-            Anim { current: String::new(), prev: None, since: 0.0, base: t - offset * 7.0, known: HashSet::new(), offset }
+            Anim { current: String::new(), prev: None, since: 0.0, base: t - offset * 7.0, known: HashSet::new(), offset, drawn: 0 }
         });
+        // back on the screen (scrolled to, a search cleared): what changed meanwhile is there already
+        let pass = ui.ctx().cumulative_pass_nr();
+        let back = std::mem::replace(&mut anim.drawn, pass) + 1 < pass;
         if keys.is_empty() {
             // the icon: what a tile slides away from when its first notification comes
             anim.current = ICON.to_string();
@@ -389,7 +394,7 @@ impl Gui {
         let index = if keys.len() > 1 { ((t - anim.base) / period).floor().max(0.0) as usize % keys.len() } else { 0 };
         let target = keys.get(index).cloned().unwrap_or_else(|| ICON.to_string());
         if anim.current != target {
-            if !anim.current.is_empty() && !still {
+            if !anim.current.is_empty() && !still && !back {
                 anim.prev = Some(std::mem::take(&mut anim.current));
                 anim.since = t;
             }

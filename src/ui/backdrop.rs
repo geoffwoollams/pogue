@@ -11,6 +11,9 @@ const FADE: f64 = 0.45;
 /// The width the artwork is blurred at: the GPU stretches it smoothly over the window.
 const WIDTH: u32 = 192;
 
+/// How many are kept.
+const MOST: usize = 24;
+
 #[derive(Default)]
 pub struct Art {
     /// Blurred images from the loader threads, not yet textures (None: couldn't be read).
@@ -58,6 +61,11 @@ impl Art {
         }
         if want != self.want {
             self.want = want.clone();
+            // (a long walk through the library doesn't keep them all: they are quickly made again)
+            if self.textures.len() >= MOST {
+                self.textures.retain(|p, _| want.as_ref() == Some(p) || self.cur.as_ref().is_some_and(|c| c.0 == *p));
+                self.asked.retain(|p| self.textures.contains_key(p));
+            }
             if let Some(p) = want.as_ref().filter(|p| !self.textures.contains_key(*p) && self.asked.insert((*p).clone())) {
                 let (p, done) = (p.clone(), self.done.clone());
                 std::thread::spawn(move || {

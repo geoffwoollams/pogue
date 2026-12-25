@@ -119,7 +119,11 @@ impl Tints {
     /// The app's colour for the theme, once known: its logo's, else its tile colour (unless that is the theme's black or
     /// white).
     pub fn of(&self, a: &App, dark: bool) -> Option<Color32> {
-        let known = logo(a).and_then(|p| self.known.lock().unwrap().get(p).map(|l| l.tint));
+        let known = {
+            let known = self.known.lock().unwrap();
+            // (the disk is asked only about those it isn't known of yet: this runs for each card, at each frame)
+            [&a.icon, &a.square_image].into_iter().flatten().find(|p| known.contains_key(*p) || p.is_file()).and_then(|p| known.get(p).map(|l| l.tint))
+        };
         let c = match known {
             Some(c) => c[dark as usize],
             None => a.background().filter(|&[r, g, b]| !excluded([r as f32 / 255.0, g as f32 / 255.0, b as f32 / 255.0], dark)),

@@ -300,7 +300,7 @@ impl Gui {
             return;
         }
 
-        let ids: Vec<String> = self.visible_apps().iter().map(|a| a.id()).collect();
+        let shown = self.shown().len();
         let cols = match self.settings.view {
             crate::settings::ViewMode::Grid => self.grid_cols.max(1),
             crate::settings::ViewMode::List => 1,
@@ -319,10 +319,11 @@ impl Gui {
                 to = Some(0);
             }
             if i.consume_key(Modifiers::NONE, Key::End) {
-                to = Some(ids.len().saturating_sub(1));
+                to = Some(shown.saturating_sub(1));
             }
         });
-        if (step.is_some() || to.is_some()) && !ids.is_empty() {
+        if (step.is_some() || to.is_some()) && shown > 0 {
+            let ids: Vec<String> = self.visible_apps().iter().map(|a| a.id()).collect();
             // the arrows are for the library: a button the mouse or Tab left focused lets go of them
             if let Some(f) = focused {
                 ctx.memory_mut(|m| m.surrender_focus(f));

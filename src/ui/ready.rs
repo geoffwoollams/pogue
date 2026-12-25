@@ -563,7 +563,7 @@ fn ring(ui: &egui::Ui, c: Pos2, radius: f32, thick: f32, far: Option<f32>, colou
     let (from, len) = match far {
         Some(f) => (0.0, f.clamp(0.0, 1.0)),
         None => {
-            ui.ctx().request_repaint();
+            ui.ctx().request_repaint_after(std::time::Duration::from_millis(33));
             ((ui.input(|i| i.time) * 0.8).fract() as f32, 0.25)
         }
     };

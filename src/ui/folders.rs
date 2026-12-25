@@ -110,8 +110,8 @@ impl Gui {
                     if let Some(w) = self.folders.list.iter_mut().find(|w| w.root == root) {
                         w.status = status;
                     }
-                    let list = &self.folders.list;
-                    self.folders.given.retain(|p| list.iter().any(|w| w.has(p)));
+                    let there: std::collections::HashSet<&Path> = self.folders.list.iter().flat_map(|w| &w.status.games).map(|g| g.0.as_path()).collect();
+                    self.folders.given.retain(|p| there.contains(p.as_path()));
                 }
                 Told::Took(t, new) => {
                     self.folders.list.iter().for_each(|w| w.took(t.clone()));

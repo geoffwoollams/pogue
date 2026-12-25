@@ -5,7 +5,7 @@ use crate::{paths, util};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
-#[derive(Deserialize, Serialize, Clone, Debug, Default)]
+#[derive(Deserialize, Serialize, Clone, Debug, Default, PartialEq)]
 #[serde(default)]
 pub struct Version {
     pub slot: String,
@@ -16,7 +16,7 @@ pub struct Version {
     pub available: bool,
 }
 
-#[derive(Deserialize, Serialize, Clone, Debug, Default)]
+#[derive(Deserialize, Serialize, Clone, Debug, Default, PartialEq)]
 #[serde(default)]
 pub struct App {
     pub name: String,
@@ -73,6 +73,13 @@ impl App {
     /// What tells this entry from the other versions of the same package: the package name, and the slot when it has one.
     pub fn id(&self) -> String {
         self.play_key()
+    }
+    /// Whether `id` is this one's.
+    pub fn is(&self, id: &str) -> bool {
+        match &self.slot {
+            Some(s) => id.strip_prefix(self.name.as_str()).and_then(|r| r.strip_prefix('@')) == Some(s),
+            None => self.name == id,
+        }
     }
     pub fn broken(&self) -> bool {
         self.error.is_some()
@@ -164,7 +171,7 @@ impl Cached {
 
 /// Two lists hold the same entries, field for field.
 pub fn same(a: &[App], b: &[App]) -> bool {
-    a.len() == b.len() && serde_json::to_string(a).ok() == serde_json::to_string(b).ok()
+    a == b
 }
 
 /// Framework packages an app may declare that it starts without, and that Pogue never asks for: the Store's services

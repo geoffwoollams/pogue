@@ -11,6 +11,7 @@ pub(crate) mod fonts;
 mod backdrop;
 mod dialogs;
 mod library;
+mod pictures;
 pub(crate) mod theme;
 mod sidebar;
 mod tint;
@@ -300,7 +301,7 @@ pub struct Gui {
     known_tx: std::sync::mpsc::Sender<Vec<String>>,
     known_rx: Receiver<Vec<String>>,
     /// Pogue's list of known games as last fetched: the sidebar shows their notes.
-    pub known: crate::knownapps::Db,
+    pub known: Arc<crate::knownapps::Db>,
     apps_loading: bool,
     /// A job changed the apps (an install, a version switch): their images are read again even when the list is the same.
     apps_changed: bool,
@@ -328,7 +329,13 @@ pub struct Gui {
     search: String,
     jobs: Jobs,
     sizes: Sizes,
-    records: HashMap<String, play::Record>,
+    records: play::Records,
+    /// Counts the changes to `apps`, for what is worked out from them.
+    apps_rev: u64,
+    order: std::cell::RefCell<Option<Order>>,
+    pictures: pictures::Pictures,
+    /// The game whose menu was open in the last frame: it is drawn also when scrolled off the screen.
+    menu_open: Option<String>,
     running: HashSet<String>,
     /// Games running or still shutting their prefix down: one that leaves it has its session recorded.
     alive: HashSet<String>,
@@ -450,10 +457,37 @@ pub struct Gui {
     ctx: egui::Context,
 }
 
+/// The library's order, and what it was worked out from.
+struct Order {
+    apps: u64,
+    records: u64,
+    search: String,
+    renamed: std::collections::BTreeMap<String, String>,
+    hidden: Vec<String>,
+    show_hidden: bool,
+    filter: crate::settings::GameFilter,
+    filter_only: Option<String>,
+    sort: crate::settings::SortBy,
+    shown: Arc<[usize]>,
+}
+
+/// The newest version of each game, by its name (the last of equal ones).
+fn newest_of(apps: &[App]) -> HashMap<&str, (Vec<u64>, &App)> {
+    let mut newest: HashMap<&str, (Vec<u64>, &App)> = HashMap::new();
+    for o in apps {
+        let k = crate::assoc::version_key(o.version.as_deref().unwrap_or(""));
+        if newest.get(o.name.as_str()).is_none_or(|n| k >= n.0) {
+            newest.insert(&o.name, (k, o));
+        }
+    }
+    newest
+}
+
 impl Gui {
     fn new(cc: &eframe::CreationContext, files: Vec<PathBuf>, select: Option<String>, fresh: bool) -> Self {
         let ctx = cc.egui_ctx.clone();
-        egui_extras::install_image_loaders(&ctx);
+        let pictures = pictures::Pictures::default();
+        ctx.add_texture_loader(Arc::new(pictures.clone()));
         setup_style(&ctx);
         // Ctrl with - and + size the grid's cards (nav.rs), not the whole window
         ctx.options_mut(|o| o.zoom_with_keyboard = false);
@@ -530,7 +564,11 @@ impl Gui {
             search: String::new(),
             jobs: Jobs::new(wake.clone()),
             sizes: Sizes::new(move || w2()),
-            records: HashMap::new(),
+            records: Default::default(),
+            apps_rev: 0,
+            order: Default::default(),
+            pictures,
+            menu_open: None,
             running: HashSet::new(),
             alive: HashSet::new(),
             starting: HashMap::new(),
@@ -1093,6 +1131,7 @@ impl Gui {
                 resort |= a.display_name != app.display_name;
                 *a = app.clone();
             }
+            self.apps_rev += 1;
         }
         if !ids.is_empty() {
             // a scan of the games running now may have read them before this change: it would put the old card back
@@ -1152,6 +1191,7 @@ impl Gui {
         all.extend(self.other_apps.iter().filter(|a| !dup(a)).cloned());
         all.sort_by_key(|a| (self.title_of(a).to_lowercase(), a.version.clone().unwrap_or_default()));
         self.apps = all;
+        self.apps_rev += 1;
         self.nearby.stale = true;
         // every game gets an ID for its pogue:// link, the first time it's seen
         let games: Vec<(String, String, Option<String>)> = self.apps.iter().map(|a| (a.id(), self.title_of(a), a.version.clone())).collect();
@@ -1159,12 +1199,7 @@ impl Gui {
             self.state.save();
         }
         // play records straight away, so a game never shows "Not played yet" until the next poll
-        for a in &self.apps {
-            let k = a.play_key();
-            if !self.records.contains_key(&k) {
-                self.records.insert(k.clone(), play::record(&k));
-            }
-        }
+        self.records.look();
         self.tints.compute(&self.apps, self.wake());
         if let Some(s) = self.select_after_load.clone() {
             if self.apps.iter().any(|a| a.id() == s) {
@@ -1391,9 +1426,10 @@ impl Gui {
         // running games and play records, once a second
         if self.last_poll.elapsed() >= Duration::from_secs(1) {
             self.last_poll = Instant::now();
-            let now: HashSet<String> = play::all_running().into_iter().collect();
+            self.records.look();
+            let now: HashSet<String> = self.records.running().into_iter().collect();
             // a game's session is recorded when its prefix has shut down, a few seconds after the card shows Play
-            let alive: HashSet<String> = play::all_alive().into_iter().collect();
+            let alive: HashSet<String> = self.records.alive().into_iter().collect();
             for key in self.alive.difference(&alive).cloned().collect::<Vec<_>>() {
                 self.game_ended(&key);
             }
@@ -1421,10 +1457,6 @@ impl Gui {
             }
             self.starting.retain(|k, t| !now.contains(k) && t.elapsed() < Duration::from_secs(8));
             self.running = now;
-            for a in &self.apps {
-                let k = a.play_key();
-                self.records.insert(k.clone(), play::record(&k));
-            }
         }
     }
 
@@ -1560,7 +1592,7 @@ impl Gui {
 
     /// The version to show beside the title, when there is more than one version of the game in the library.
     pub fn version_label(&self, a: &App) -> Option<String> {
-        (self.apps.iter().filter(|o| o.name == a.name).count() > 1).then(|| a.version.clone().unwrap_or_else(|| "?".into()))
+        (self.apps.iter().filter(|o| o.name == a.name).nth(1).is_some()).then(|| a.version.clone().unwrap_or_else(|| "?".into()))
     }
 
     /// A button or touch that went down here and came up in another window (a game started by a double-click or tap
@@ -1584,33 +1616,65 @@ impl Gui {
     }
 
     pub fn visible_apps(&self) -> Vec<&App> {
+        self.shown().iter().filter_map(|i| self.apps.get(*i)).collect()
+    }
+
+    /// The games the library shows, in its order (their places in `apps`): worked out again only when something it
+    /// depends on changed.
+    fn shown(&self) -> Arc<[usize]> {
+        let s = &self.settings;
+        let mut order = self.order.borrow_mut();
+        if let Some(o) = order.as_ref().filter(|o| {
+            o.apps == self.apps_rev && o.records == self.records.changes() && o.search == self.search && o.renamed == self.state.renamed && o.hidden == s.hidden
+                && (o.show_hidden, o.filter, &o.filter_only, o.sort) == (s.show_hidden, s.filter, &s.filter_only, s.sort)
+        }) {
+            return o.shown.clone();
+        }
+        let shown: Arc<[usize]> = self.work_out_shown().into();
+        *order = Some(Order {
+            apps: self.apps_rev,
+            records: self.records.changes(),
+            search: self.search.clone(),
+            renamed: self.state.renamed.clone(),
+            hidden: s.hidden.clone(),
+            show_hidden: s.show_hidden,
+            filter: s.filter,
+            filter_only: s.filter_only.clone(),
+            sort: s.sort,
+            shown: shown.clone(),
+        });
+        shown
+    }
+
+    fn work_out_shown(&self) -> Vec<usize> {
         let q = self.search.to_lowercase();
-        let mut v: Vec<&App> = self.apps.iter()
-            .filter(|a| self.settings.show_hidden || !self.settings.hidden.contains(&a.id()))
-            .filter(|a| self.settings.filter.shows(a) && self.settings.filter_only.as_ref().is_none_or(|o| GameFilter::made_for(a).is_some_and(|m| m.0 == o)))
-            .filter(|a| q.is_empty() || self.title_of(a).to_lowercase().contains(&q) || a.name.to_lowercase().contains(&q)
+        let hidden: HashSet<&str> = self.settings.hidden.iter().map(|h| h.as_str()).collect();
+        let mut v: Vec<(usize, &App)> = self.apps.iter().enumerate()
+            .filter(|(_, a)| self.settings.show_hidden || !hidden.contains(a.id().as_str()))
+            .filter(|(_, a)| self.settings.filter.shows(a) && self.settings.filter_only.as_ref().is_none_or(|o| GameFilter::made_for(a).is_some_and(|m| m.0 == o)))
+            .filter(|(_, a)| q.is_empty() || self.title_of(a).to_lowercase().contains(&q) || a.name.to_lowercase().contains(&q)
                         || a.publisher.as_deref().unwrap_or("").to_lowercase().contains(&q))
             .collect();
-        let rec = |a: &App| self.records.get(&a.play_key()).cloned().unwrap_or_default();
+        let rec = |a: &App, of: fn(&play::Record) -> u64| self.records.get(&a.play_key()).map(of).unwrap_or_default();
         match self.settings.sort {
             // the versions of one game together, newest first
             // (versions of a game can be titled differently: the group is named after its newest)
             crate::settings::SortBy::Name => {
-                let newest = |name: &str| self.apps.iter().filter(|o| o.name == name)
-                    .max_by_key(|o| crate::assoc::version_key(o.version.as_deref().unwrap_or(""))).map(|o| self.title_of(o).to_lowercase()).unwrap_or_default();
-                let mut keyed: Vec<(String, &App)> = v.iter().map(|a| (newest(&a.name), *a)).collect();
-                keyed.sort_by_key(|(t, a)| (t.clone(), a.name.clone(), std::cmp::Reverse(crate::assoc::version_key(a.version.as_deref().unwrap_or("")))));
-                v = keyed.into_iter().map(|(_, a)| a).collect();
+                let newest = newest_of(&self.apps);
+                v.sort_by_cached_key(|(_, a)| {
+                    let title = newest.get(a.name.as_str()).map(|(_, o)| self.title_of(o).to_lowercase()).unwrap_or_default();
+                    (title, a.name.clone(), std::cmp::Reverse(crate::assoc::version_key(a.version.as_deref().unwrap_or(""))))
+                });
             }
-            crate::settings::SortBy::LastPlayed => v.sort_by_key(|a| std::cmp::Reverse(rec(a).last_played)),
-            crate::settings::SortBy::PlayTime => v.sort_by_key(|a| std::cmp::Reverse(rec(a).seconds)),
+            crate::settings::SortBy::LastPlayed => v.sort_by_cached_key(|(_, a)| std::cmp::Reverse(rec(a, |r| r.last_played))),
+            crate::settings::SortBy::PlayTime => v.sort_by_cached_key(|(_, a)| std::cmp::Reverse(rec(a, |r| r.seconds))),
         }
-        v
+        v.into_iter().map(|(i, _)| i).collect()
     }
 
     pub fn selected_app(&self) -> Option<&App> {
         let s = self.selected.as_ref()?;
-        self.apps.iter().find(|a| &a.id() == s)
+        self.apps.iter().find(|a| a.is(s))
     }
 
     pub fn is_running(&self, a: &App) -> bool {
@@ -2104,6 +2168,9 @@ impl Gui {
     /// what's left needs importing from a Windows PC), and mrt100.dll for .NET Native apps when the Wine build
     /// doesn't have its own (before wine-uwp 11.23-uwp12).
     pub fn missing_frameworks(&self, a: &App) -> Vec<String> {
+        if a.dependencies.is_empty() {
+            return Vec::new();
+        }
         let store = paths::uwp_data().join("frameworks");
         let have: Vec<String> = std::fs::read_dir(&store).map(|rd| rd.flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect()).unwrap_or_default();
         let mut out: Vec<String> = a.dependencies.iter()
@@ -2378,6 +2445,7 @@ impl eframe::App for Gui {
         self.poll();
         self.nearby_poll(ctx);
         if self.arcade_frame(ctx) {
+            self.pictures.tidy(ctx);
             self.frames += 1;
             self.test_shot(ctx);
             return;
@@ -2449,6 +2517,7 @@ impl eframe::App for Gui {
         }
         self.focus_ring(ctx);
         shade::buttons(ctx, &self.button_shade);
+        self.pictures.tidy(ctx);
         // last, so its resize pointer wins over what the widgets under it asked for
         self.window_edges(ctx);
         let hovering = ctx.input(|i| !i.raw.hovered_files.is_empty());

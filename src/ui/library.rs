@@ -8,8 +8,12 @@ use crate::util;
 use eframe::egui::{self, Color32, Rect, Sense, Vec2};
 
 const CARD: Vec2 = Vec2::new(156.0, 212.0);
+/// A row's height in the list.
+const ROW: f32 = 52.0;
 /// The room round the tile inside its card: a thin frame of the card's own colour.
 const PAD: f32 = 3.0;
+/// What a selected card draws outside its place: it grows, and has an outline and a shadow.
+const MARGIN: f32 = 40.0;
 const TILE: f32 = CARD.x - 2.0 * PAD;
 /// The card sizes the zoom buttons, keys and controller step through (the slider goes anywhere between).
 pub(super) const ZOOMS: [f32; 8] = [0.6, 0.7, 0.8, 0.9, 1.0, 1.15, 1.3, 1.5];
@@ -34,7 +38,13 @@ fn eased(ui: &egui::Ui, a: &App, resp: &egui::Response, selected: bool) -> (f32,
 }
 
 fn selected_now(g: &Gui, a: &App) -> bool {
-    g.selected.as_deref() == Some(a.id().as_str())
+    g.selected.as_deref().is_some_and(|s| a.is(s))
+}
+
+/// Whether what comes next in `ui`, `height` high, is on the screen or less than its own height away from it.
+fn near(ui: &egui::Ui, height: f32) -> bool {
+    let (top, clip) = (ui.cursor().top(), ui.clip_rect());
+    top + 2.0 * height > clip.top() && top - height < clip.bottom()
 }
 
 /// `s` as it fits in `width` drawn in `font`: whole, or cut short with an ellipsis.
@@ -132,7 +142,7 @@ impl Gui {
                 ui.colored_label(super::theme::red(ui), t!("Couldn't read the library: {e}", e));
             }
             self.folders_line(ui);
-            let apps: Vec<App> = self.visible_apps().into_iter().cloned().collect();
+            let apps = self.shown();
             if apps.is_empty() {
                 if self.apps_loading {
                     ui.centered_and_justified(|ui| ui.spinner());
@@ -141,11 +151,17 @@ impl Gui {
                 }
                 return;
             }
+            // what isn't on the screen is only room, but for the game to scroll to and the one whose menu is open
+            let to = self.selected.clone().filter(|_| self.scroll_to_selected);
+            let menu = self.menu_open.take();
+            let kept: Vec<usize> = apps.iter().enumerate().filter(|(_, i)| self.apps.get(**i).is_some_and(|a| [&to, &menu].into_iter().flatten().any(|id| a.is(id))))
+                .map(|(at, _)| at).collect();
             egui::ScrollArea::vertical().auto_shrink([false; 2]).show(ui, |ui| {
                 ui.add_space(6.0);
                 match self.settings.view {
                     ViewMode::Grid => {
-                        let (avail, card) = (ui.available_width(), card_size(self.zoom()).x);
+                        let size = card_size(self.zoom());
+                        let (avail, card) = (ui.available_width(), size.x);
                         self.grid_cols = (((avail + 12.0) / (card + 13.0)).floor() as usize).max(1);
                         // the columns that fit, in the middle (the last row fills from the left, as in any grid)
                         let cols = self.grid_cols.min(apps.len().max(1));
@@ -155,18 +171,30 @@ impl Gui {
                             ui.add_space(((avail - width) / 2.0).max(0.0));
                             ui.vertical(|ui| {
                                 ui.set_width(width);
-                                ui.horizontal_wrapped(|ui| {
-                                    ui.spacing_mut().item_spacing = egui::vec2(12.0, 12.0);
-                                    for a in &apps {
-                                        self.card(ui, a);
+                                ui.spacing_mut().item_spacing = egui::vec2(12.0, 12.0);
+                                for (n, row) in apps.chunks(cols).enumerate() {
+                                    if !near(ui, size.y) && !kept.iter().any(|at| at / cols == n) {
+                                        ui.allocate_space(egui::vec2(width, size.y));
+                                        continue;
                                     }
-                                });
+                                    ui.horizontal(|ui| {
+                                        for i in row {
+                                            if let Some(a) = self.apps.get(*i).cloned() {
+                                                self.card(ui, &a);
+                                            }
+                                        }
+                                    });
+                                }
                             });
                         });
                     }
                     ViewMode::List => {
-                        for a in &apps {
-                            self.row(ui, a);
+                        for (at, i) in apps.iter().enumerate() {
+                            if !near(ui, ROW) && !kept.contains(&at) {
+                                ui.allocate_space(egui::vec2(ui.available_width(), ROW));
+                            } else if let Some(a) = self.apps.get(*i).cloned() {
+                                self.row(ui, &a);
+                            }
                         }
                     }
                 }
@@ -246,6 +274,13 @@ impl Gui {
         paint_image(ui, p, &image, rect.shrink(rect.width() * room));
     }
 
+    /// The picture of a game just off the screen, there when it is scrolled to.
+    fn preload(&self, ui: &egui::Ui, a: &App) {
+        if let Some(icon) = &a.icon {
+            let _ = egui::Image::new(file_uri(icon)).load_for_size(ui.ctx(), Vec2::splat(TILE));
+        }
+    }
+
     fn status_line(&self, ui: &egui::Ui, a: &App) -> (String, Color32) {
         if a.broken() {
             return (t!("Package folder missing").into(), super::theme::red(ui));
@@ -273,6 +308,11 @@ impl Gui {
         let (rect, resp) = ui.allocate_exact_size(card_size(z), Sense::CLICK);
         if selected_now(self, a) && self.scroll_to_selected {
             ui.scroll_to_rect(rect, None);
+        }
+        if !ui.is_rect_visible(rect.expand(MARGIN)) {
+            self.preload(ui, a);
+            self.item_interaction(&resp, a);
+            return;
         }
         let selected = self.selected.as_deref() == Some(a.id().as_str()) || self.picked.contains(&a.id());
         let (hover, sel) = eased(ui, a, &resp, selected);
@@ -343,9 +383,14 @@ impl Gui {
 
     fn row(&mut self, ui: &mut egui::Ui, a: &App) {
         let w = ui.available_width();
-        let (rect, resp) = ui.allocate_exact_size(egui::vec2(w, 52.0), Sense::CLICK);
+        let (rect, resp) = ui.allocate_exact_size(egui::vec2(w, ROW), Sense::CLICK);
         if selected_now(self, a) && self.scroll_to_selected {
             ui.scroll_to_rect(rect, None);
+        }
+        if !ui.is_rect_visible(rect) {
+            self.preload(ui, a);
+            self.item_interaction(&resp, a);
+            return;
         }
         let selected = self.selected.as_deref() == Some(a.id().as_str()) || self.picked.contains(&a.id());
         let (hover, sel) = eased(ui, a, &resp, selected);
@@ -420,8 +465,11 @@ impl Gui {
         if resp.clicked() {
             self.first_click = Some(a.id());
         }
+        if !(resp.secondary_clicked() || resp.context_menu_opened()) {
+            return;
+        }
         let a2 = a.clone();
-        resp.context_menu(|ui| {
+        let menu = resp.context_menu(|ui| {
             // several games picked, this one among them: what can be done with all of them
             let ids = self.bundle_ids(&a2.id());
             if ids.len() > 1 {
@@ -452,6 +500,9 @@ impl Gui {
                 ui.close_menu();
             }
         });
+        if menu.is_some() {
+            self.menu_open = Some(a.id());
+        }
     }
 }
 

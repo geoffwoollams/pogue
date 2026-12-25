@@ -7,7 +7,7 @@
 use crate::consoles::{self, detect, read_json, write_json, Console};
 use crate::{install, paths, wingames};
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::io::{Read, Write};
 use std::os::fd::AsRawFd;
 use std::os::unix::fs::MetadataExt;
@@ -476,9 +476,6 @@ impl Watched {
     pub fn forgot(&self) {
         self.say(Say::Forgot);
     }
-    pub fn has(&self, place: &Path) -> bool {
-        self.status.games.iter().any(|g| g.0 == place)
-    }
 }
 
 /// What a folder's thread has.
@@ -516,6 +513,7 @@ impl Eye {
 
     fn watch(mut self, tell: impl Fn(PathBuf, Status)) {
         let mut told = None;
+        let mut unread = false;
         loop {
             let before = self.mem.clone();
             let now = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
@@ -547,15 +545,16 @@ impl Eye {
                     let most = if here { THERE } else { BACK };
                     again.map_or(most, |a| a.saturating_duration_since(Instant::now()).min(most))
                 };
-                let (woken, changed) = self.wait(wait);
+                let (woken, changed) = self.wait(if unread { Duration::ZERO } else { wait });
+                let woken = std::mem::take(&mut unread) || woken;
                 if woken {
                     let (mut look, mut heard) = (false, false);
                     loop {
                         match self.heard.try_recv() {
                             Ok(Say::Look) => look = true,
                             Ok(Say::Took(t)) => {
-                                heard = true;
                                 if let Some(p) = self.mem.places.get_mut(&t.place) {
+                                    heard = true;
                                     (p.done, p.ids, p.failed) = (true, t.ids, t.failed);
                                 }
                             }
@@ -581,7 +580,14 @@ impl Eye {
                 if changed {
                     // (a copy of many files is over when it has been quiet)
                     let since = Instant::now();
-                    while since.elapsed() < Duration::from_secs(30) && self.wait(QUIET).1 {}
+                    loop {
+                        // (what is said meanwhile is read after the next look)
+                        let (woken, more) = self.wait(QUIET);
+                        unread |= woken;
+                        if !more || since.elapsed() >= Duration::from_secs(30) {
+                            break;
+                        }
+                    }
                     break;
                 }
                 if again.is_some_and(|a| a <= Instant::now()) {
@@ -629,13 +635,14 @@ impl Eye {
     fn status(&mut self, here: bool) -> Status {
         let real = self.mem.root.clone();
         let library = library();
+        let paths: HashMap<&str, &PathBuf> = library.iter().map(|g| (g.0.as_str(), &g.1)).collect();
         let missing: HashSet<String> = library.iter().filter(|(_, p)| !real.as_os_str().is_empty() && p.starts_with(&real) && !(here && p.exists()))
             .map(|g| g.0.clone()).collect();
         MISSING.lock().unwrap_or_else(|e| e.into_inner()).insert(real.clone(), here.then(|| missing.clone()));
         if here {
             // a game whose file is gone, and of which there is another one here
             for (path, p) in self.mem.places.iter_mut().filter(|(_, p)| p.done && p.failed.is_none()) {
-                let lost = |id: &String| library.iter().find(|g| g.0 == *id).is_some_and(|g| g.1 != *path && !g.1.starts_with(path) && !is_there(id, &g.1));
+                let lost = |id: &String| paths.get(id.as_str()).is_some_and(|p| *p != path && !p.starts_with(path) && !is_there(id, p));
                 if p.ids.iter().any(lost) {
                     p.done = false;
                 }

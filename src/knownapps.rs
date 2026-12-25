@@ -29,8 +29,9 @@ use crate::{github, paths, util};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 pub const URL: &str = "https://raw.githubusercontent.com/geoffwoollams/pogue-data/main/knownapps.json";
 
@@ -189,7 +190,7 @@ pub fn fetch() -> Result<bool, String> {
         crate::arcade::files::online()?;
         // a fresh copy (raw.githubusercontent.com caches for minutes; the query changes every hour)
         let url = format!("{src}?h={}", util::now() / 3600);
-        let mut req = github::agent().get(&url).timeout(std::time::Duration::from_secs(15));
+        let mut req = github::agent(&url).get(&url).timeout(std::time::Duration::from_secs(15));
         // GitHub's ETag for a file is its SHA-256: unchanged since the copy here, it answers 304 and sends nothing
         if let Ok(sha) = github::sha256_file(&cache_file()) {
             req = req.set("If-None-Match", &format!("\"{sha}\""));
@@ -221,8 +222,23 @@ pub fn take(data: &[u8]) -> Result<bool, String> {
     util::write_if_changed(&cache_file(), data).map_err(|e| e.to_string())
 }
 
-/// The list as last fetched (empty without one).
-pub fn load() -> Db {
+/// The list as last fetched (empty without one). Kept: it is read again when the file is another one.
+pub fn load() -> Arc<Db> {
+    use std::os::unix::fs::MetadataExt;
+    type Stamp = (PathBuf, u64, u64, i64, i64);
+    static LAST: std::sync::Mutex<Option<(Stamp, Arc<Db>)>> = std::sync::Mutex::new(None);
+    let file = cache_file();
+    let Some(stamp) = std::fs::metadata(&file).ok().map(|m| (file, m.ino(), m.len(), m.ctime(), m.ctime_nsec())) else { return Default::default() };
+    let mut last = LAST.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((_, db)) = last.as_ref().filter(|l| l.0 == stamp) {
+        return db.clone();
+    }
+    let db = Arc::new(read_list());
+    *last = Some((stamp, db.clone()));
+    db
+}
+
+fn read_list() -> Db {
     let Ok(data) = std::fs::read(cache_file()) else { return Db::default() };
     let Ok(mut db) = serde_json::from_slice::<Db>(&data) else { return Db::default() };
     if db.format > FORMAT {
@@ -715,10 +731,20 @@ fn uwp_art_path(what: &str, art: &Art) -> PathBuf {
 /// The list's name, pictures and entry for the Store apps it knows (the library shows those), from the list as last
 /// fetched: pictures only once they're downloaded (refresh does that).
 pub fn decorate(db: &Db, apps: &mut [App]) {
+    // (the first entry with a name is the one, as in find_game and find_package)
+    let index = |names: fn(&Entry) -> &Vec<String>| {
+        let mut at: HashMap<String, usize> = HashMap::new();
+        for (i, e) in db.apps.iter().enumerate() {
+            names(e).iter().for_each(|n| { at.entry(n.trim().to_ascii_lowercase()).or_insert(i); });
+        }
+        at
+    };
+    let (games, packages) = (index(|e| &e.game), index(|e| &e.package));
+    let at = |list: &HashMap<String, usize>, name: &str| list.get(&name.to_ascii_lowercase()).copied();
     for a in apps.iter_mut() {
         let console = a.other.as_ref().is_some_and(|g| crate::consoles::Console::of(g.source).is_some());
-        let found = if console { db.find_game(&a.name) } else { db.find_package(&a.name, a.family.as_deref()) };
-        let Some(e) = found else { continue };
+        let found = if console { at(&games, &a.name) } else { [Some(a.name.as_str()), a.family.as_deref()].into_iter().flatten().filter_map(|n| at(&packages, n)).min() };
+        let Some(e) = found.map(|i| &db.apps[i]) else { continue };
         a.known = Some(e.id.clone());
         if let Some(t) = e.title.as_ref().filter(|t| !t.trim().is_empty()) {
             a.display_name = Some(t.trim().to_string());
@@ -762,9 +788,17 @@ pub fn refresh(rt: &Runtime, report: impl Fn(Vec<String>) + Sync) -> bool {
         for _ in 0..6 {
             s.spawn(|| loop {
                 let Some(mut g) = todo.lock().unwrap().pop() else { break };
-                let (title, icon) = (g.title.clone(), g.icon_from);
+                let before = serde_json::to_value(&g).ok();
+                let (mut title, mut icon) = (g.title.clone(), g.icon_from);
                 if !update_game(&db, &mut g) {
                     continue;
+                }
+                // (its pictures may have taken minutes: what the player changed meanwhile stays, and a game removed is gone)
+                let Some(mut now) = wingames::load(&g.id) else { continue };
+                if serde_json::to_value(&now).ok() != before {
+                    (title, icon) = (now.title.clone(), now.icon_from);
+                    update_game(&db, &mut now);
+                    g = now;
                 }
                 let _ = g.save();
                 changed.store(true, std::sync::atomic::Ordering::Relaxed);

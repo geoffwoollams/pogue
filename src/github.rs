@@ -40,8 +40,10 @@ fn api() -> String {
     "https://api.github.com".into()
 }
 
-pub fn agent() -> ureq::Agent {
+/// What fetches this address: an https one sends to no other kind.
+pub fn agent(url: &str) -> ureq::Agent {
     ureq::AgentBuilder::new()
+        .https_only(url.starts_with("https://"))
         .timeout_connect(std::time::Duration::from_secs(15))
         .timeout_read(std::time::Duration::from_secs(60))
         .user_agent(USER_AGENT)
@@ -56,7 +58,7 @@ pub fn newest_release(repo: &str) -> Result<Release, String> {
         return latest_release(repo);
     }
     let url = format!("{}/repos/{repo}/releases?per_page=10", api());
-    let list: Vec<Release> = agent()
+    let list: Vec<Release> = agent(&url)
         .get(&url)
         .set("Accept", "application/vnd.github+json")
         .call()
@@ -70,7 +72,7 @@ pub fn newest_release(repo: &str) -> Result<Release, String> {
 pub fn latest_release(repo: &str) -> Result<Release, String> {
     crate::arcade::files::online()?;
     let url = format!("{}/repos/{repo}/releases/latest", api());
-    agent()
+    agent(&url)
         .get(&url)
         .set("Accept", "application/vnd.github+json")
         .call()
@@ -87,13 +89,13 @@ pub fn release(repo: &str, tag: &str) -> Result<Option<Release>, String> {
 
 pub fn fetch_text(url: &str) -> Result<String, String> {
     crate::arcade::files::online()?;
-    agent().get(url).call().map_err(|e| format!("{url}: {e}"))?.into_string().map_err(|e| e.to_string()) // not translated: only the URL and the error
+    agent(url).get(url).call().map_err(|e| format!("{url}: {e}"))?.into_string().map_err(|e| e.to_string()) // not translated: only the URL and the error
 }
 
 /// The same; None when there is no such file.
 pub fn fetch_text_if_there(url: &str) -> Result<Option<String>, String> {
     crate::arcade::files::online()?;
-    match agent().get(url).call() {
+    match agent(url).get(url).call() {
         Ok(r) => r.into_string().map(Some).map_err(|e| e.to_string()),
         Err(ureq::Error::Status(404, _)) => Ok(None),
         Err(e) => Err(format!("{url}: {e}")), // not translated: only the URL and the error
@@ -103,7 +105,7 @@ pub fn fetch_text_if_there(url: &str) -> Result<Option<String>, String> {
 /// The same, of at most `most` bytes.
 pub fn fetch_text_up_to(url: &str, most: u64) -> Result<String, String> {
     crate::arcade::files::online()?;
-    let r = agent().get(url).call().map_err(|e| format!("{url}: {e}"))?; // not translated: only the URL and the error
+    let r = agent(url).get(url).call().map_err(|e| format!("{url}: {e}"))?; // not translated: only the URL and the error
     let mut text = String::new();
     r.into_reader().take(most).read_to_string(&mut text).map_err(|e| format!("{url}: {e}"))?; // not translated: only the URL and the error
     Ok(text)
@@ -125,7 +127,7 @@ pub fn download_until(url: &str, dest: &Path, stop: &dyn Fn() -> bool, progress:
 
 fn get(url: &str, dest: &Path, stop: &dyn Fn() -> bool, mut progress: impl FnMut(Option<f32>, u64)) -> Result<(), String> {
     crate::arcade::files::online()?;
-    let resp = agent().get(url).call().map_err(|e| t!("download failed: {url}: {e}", url, e))?;
+    let resp = agent(url).get(url).call().map_err(|e| t!("download failed: {url}: {e}", url, e))?;
     let total: Option<u64> = resp.header("Content-Length").and_then(|v| v.parse().ok());
     if let Some(parent) = dest.parent() {
         std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;

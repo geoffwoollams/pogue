@@ -187,7 +187,7 @@ fn fetch_from(ctx: &Ctx, url: &str, part: &Path, progress: &mut dyn FnMut(u64)) 
         let file = std::fs::File::open(p).map_err(|e| format!("{url}: {e}"))?; // not translated: a file's path and the system's error
         Box::new(file)
     } else {
-        let mut req = github::agent().get(url);
+        let mut req = github::agent(url).get(url);
         if have > 0 {
             req = req.set("Range", &format!("bytes={have}-"));
         }

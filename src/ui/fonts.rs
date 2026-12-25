@@ -41,6 +41,18 @@ pub fn cjk_download() -> std::path::PathBuf {
 
 /// A CJK font file for `code` and the face in it: the system's Noto Sans CJK (fontconfig), else the downloaded one.
 fn cjk_font(code: &str) -> Option<(std::path::PathBuf, u32)> {
+    // (one that was found is kept; none may be there later)
+    static FOUND: std::sync::Mutex<Option<(String, (std::path::PathBuf, u32))>> = std::sync::Mutex::new(None);
+    let mut found = FOUND.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((_, f)) = found.as_ref().filter(|(c, f)| c == code && f.0.is_file()) {
+        return Some(f.clone());
+    }
+    let f = look_for_cjk_font(code)?;
+    *found = Some((code.into(), f.clone()));
+    Some(f)
+}
+
+fn look_for_cjk_font(code: &str) -> Option<(std::path::PathBuf, u32)> {
     let family = match code {
         "ja" => "Noto Sans CJK JP",
         "ko" => "Noto Sans CJK KR",
