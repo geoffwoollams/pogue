@@ -53,7 +53,8 @@ fn key(p: &egui::Painter, rect: Rect, label: &str, pressed: bool, accent: Color3
     p.text(rect.center() + Vec2::new(0.0, off), egui::Align2::CENTER_CENTER, label, FontId::proportional(18.0), Color32::WHITE);
 }
 
-/// Page 1: a game fills the screen; the pointer goes to the top, the title bar slides down, the pointer closes it.
+/// Page 1: a game fills the screen; the pointer goes to the top, then down onto the small tab that shows there; the
+/// title bar slides down, and the pointer closes the game with it.
 fn close_animation(ui: &mut egui::Ui, t: f64, still: bool) {
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 230.0), egui::Sense::hover());
     let p = ui.painter_at(rect);
@@ -65,20 +66,34 @@ fn close_animation(ui: &mut egui::Ui, t: f64, still: bool) {
     p.circle_filled(Pos2::new(screen.left() + 70.0, screen.top() + 60.0), 22.0, Color32::from_rgb(250, 220, 90));
     p.rect_stroke(screen, 8.0, Stroke::new(3.0, Color32::from_gray(25)), egui::StrokeKind::Outside);
     let t = if still { 3.6 } else { t };
-    // the pointer: from the middle to the top, then (once the bar is down) to its close button
+    // the pointer: from the middle to the top, onto the tab, then (once the bar is down) to its close button
     let middle = screen.center();
     let top = Pos2::new(screen.center().x + 40.0, screen.top() + 2.0);
     let bar_h = 34.0;
     let close = Pos2::new(screen.right() - 22.0, screen.top() + bar_h / 2.0 - 4.0);
-    let down = phase(t, 1.4, 1.9);
-    let at = if t < 1.6 { lerp(middle, top, phase(t, 0.3, 1.3)) } else { lerp(top, close, phase(t, 2.2, 3.2)) };
+    let on_tab = Pos2::new(screen.center().x + 6.0, screen.top() + 8.0);
+    let tab = phase(t, 1.1, 1.3);
+    let down = phase(t, 2.1, 2.5);
+    let at = if t < 1.4 { lerp(middle, top, phase(t, 0.2, 0.9)) } else if t < 2.4 { lerp(top, on_tab, phase(t, 1.5, 1.9)) }
+        else { lerp(on_tab, close, phase(t, 2.6, 3.4)) };
+    if tab > 0.0 && down < 1.0 {
+        // (wine-pogue's: dark, narrower at the foot, with a light arrow down)
+        let (c, w, h) = (screen.center().x, 36.0, 14.0);
+        let y = screen.top();
+        let foot = [Pos2::new(c - w, y), Pos2::new(c + w, y), Pos2::new(c + w, y + h - 5.0), Pos2::new(c + w - 5.0, y + h),
+                    Pos2::new(c - w + 5.0, y + h), Pos2::new(c - w, y + h - 5.0)];
+        p.add(egui::Shape::convex_polygon(foot.to_vec(), Color32::from_gray(32).gamma_multiply(tab), Stroke::new(1.0, Color32::from_gray(128).gamma_multiply(tab))));
+        let arrow = Stroke::new(1.8, Color32::WHITE.gamma_multiply(tab));
+        p.line_segment([Pos2::new(c - 5.0, y + 4.0), Pos2::new(c, y + 9.0)], arrow);
+        p.line_segment([Pos2::new(c, y + 9.0), Pos2::new(c + 5.0, y + 4.0)], arrow);
+    }
     if down > 0.0 {
         let bar = Rect::from_min_size(Pos2::new(screen.left(), screen.top() - bar_h + bar_h * down), Vec2::new(screen.width(), bar_h));
         let bar = bar.intersect(screen);
         p.rect_filled(bar, egui::CornerRadius { nw: 8, ne: 8, sw: 0, se: 0 }, Color32::from_gray(32));
         let y = bar.center().y;
         p.text(Pos2::new(screen.left() + 14.0, y), egui::Align2::LEFT_CENTER, t!("Your game"), FontId::proportional(15.0), Color32::WHITE);
-        let hover = t > 3.2;
+        let hover = t > 3.4;
         let pressed = t > 3.6 && t < 3.9;
         let cr = Rect::from_center_size(Pos2::new(screen.right() - 22.0, y), Vec2::new(44.0, bar.height()));
         if hover {
@@ -205,8 +220,8 @@ impl Gui {
             0 => {
                 ui.label(RichText::new(t!("Closing a game")).bold().size(18.0));
                 close_animation(ui, t, still);
-                ui.label(t!("Games fill the whole screen, without a title bar. Move the pointer to the very top of the screen and \
-                             the title bar slides down: close the game there, or make it a window or minimise it."));
+                ui.label(t!("Games fill the whole screen, without a title bar. Move the pointer to the very top of the screen, \
+                             then down onto the small tab that appears there, and the title bar slides down: close the game there, or make it a window or minimise it."));
             }
             _ => {
                 ui.label(RichText::new(t!("The in-game menu")).bold().size(18.0));

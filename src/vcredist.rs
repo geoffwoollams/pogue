@@ -86,6 +86,20 @@ const DONE: &str = "pogue-runtimes.txt";
 /// The .NET runtime's start-up library: a program importing it is a managed one.
 const MSCOREE: &str = "mscoree.dll";
 
+/// A game that brings its own .NET (made with Godot or published with it): what runs it is beside the program, or in the data
+/// folder Godot makes. It needs Wine's mscoree.dll to be there, and nothing of Wine Mono.
+pub fn own_dotnet(exe: &Path) -> bool {
+    fn runs(dir: &Path) -> bool {
+        std::fs::read_dir(dir).into_iter().flatten().flatten().any(|e| {
+            let n = e.file_name().to_string_lossy().to_lowercase();
+            n == "hostfxr.dll" || n == "coreclr.dll" || n.ends_with(".runtimeconfig.json")
+        })
+    }
+    let Some(dir) = exe.parent() else { return false };
+    runs(dir) || std::fs::read_dir(dir).into_iter().flatten().flatten()
+        .any(|e| e.file_name().to_string_lossy().to_lowercase().starts_with("data_") && runs(&e.path()))
+}
+
 fn done(prefix: &Path, key: &str) -> bool {
     std::fs::read_to_string(prefix.join(DONE)).map(|s| s.lines().any(|l| l == key)).unwrap_or(false)
 }
@@ -297,6 +311,25 @@ fn mono_ready(rt: &Runtime, prefix: &Path, store: &Path) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn games_with_their_own_dotnet() {
+        let dir = std::env::temp_dir().join(format!("pogue-dotnet-{}", std::process::id()));
+        let game = |files: &[&str]| {
+            let _ = std::fs::remove_dir_all(&dir);
+            for f in files.iter().chain(&["Kites.exe"]) {
+                std::fs::create_dir_all(dir.join(f).parent().unwrap()).unwrap();
+                std::fs::write(dir.join(f), "").unwrap();
+            }
+            own_dotnet(&dir.join("Kites.exe"))
+        };
+        assert!(game(&["data_Kites_windows_x86_64/hostfxr.dll"]));
+        assert!(game(&["data_Kites/Kites.runtimeconfig.json"]));
+        assert!(game(&["CoreCLR.dll"]));
+        // Unity's data folder, an old .NET program, and another program's folder
+        assert!(!game(&["Kites_Data/Managed/mscorlib.dll", "Kites.exe.config", "tools/hostfxr.dll", "data_1/level.pak"]));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     /// A minimal PE32 (or PE32+) file importing the named DLLs.
     fn pe_with(names: &[&str], is32: bool) -> Vec<u8> {

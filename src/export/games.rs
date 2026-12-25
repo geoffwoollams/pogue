@@ -272,6 +272,9 @@ impl Plan {
         conf += &format!("EXE={}\n", util::shell_quote(&exe));
         conf += &format!("WORKDIR={}\n", util::shell_quote(&workdir));
         conf += &format!("ARGS=({})\n", args.iter().map(|a| util::shell_quote(a)).collect::<Vec<_>>().join(" "));
+        if kind == GameKind::Windows && crate::vcredist::own_dotnet(&g.exe) {
+            conf += "OWN_DOTNET=1\n";
+        }
         if disc.is_some() {
             conf += "DISC=disc\n";
         }

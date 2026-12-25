@@ -146,7 +146,7 @@ msgstr ""
 msgid "A PlayStation 3 game's first start takes a few minutes, and later ones seconds."
 msgstr ""
 
-#: src/ui/tutorial.rs:182
+#: src/ui/tutorial.rs:197
 msgid "A Select   B Resume"
 msgstr ""
 
@@ -340,7 +340,7 @@ msgstr[1] ""
 msgid "Accuracy"
 msgstr ""
 
-#: src/ui/tutorial.rs:171
+#: src/ui/tutorial.rs:186
 msgid "Achievements"
 msgstr ""
 
@@ -857,7 +857,7 @@ msgstr ""
 msgid "B (circle)"
 msgstr ""
 
-#: src/ui/tutorial.rs:237
+#: src/ui/tutorial.rs:252
 msgid "Back"
 msgstr ""
 
@@ -1338,7 +1338,7 @@ msgstr ""
 msgid "Closes the visitor's game and deletes what they saved."
 msgstr ""
 
-#: src/ui/tutorial.rs:206
+#: src/ui/tutorial.rs:221
 msgid "Closing a game"
 msgstr ""
 
@@ -1466,7 +1466,7 @@ msgstr ""
 msgid "Copying Windows' setup disks into one folder"
 msgstr ""
 
-#: src/export/games.rs:359
+#: src/export/games.rs:362
 msgid "Copying its disc"
 msgstr ""
 
@@ -1643,12 +1643,12 @@ msgstr ""
 msgid "Doesn't have the game yet"
 msgstr ""
 
-#: src/ui/tutorial.rs:222
+#: src/ui/tutorial.rs:237
 msgid "Don't show this again"
 msgstr ""
 
 #: src/ui/dialogs.rs:952
-#: src/ui/tutorial.rs:225
+#: src/ui/tutorial.rs:240
 #: src/updates.rs:67
 msgid "Done"
 msgstr ""
@@ -2200,8 +2200,8 @@ msgstr ""
 msgid "Games can't show every letter or sign. They call you {name}."
 msgstr ""
 
-#: src/ui/tutorial.rs:208
-msgid "Games fill the whole screen, without a title bar. Move the pointer to the very top of the screen and the title bar slides down: close the game there, or make it a window or minimise it."
+#: src/ui/tutorial.rs:223
+msgid "Games fill the whole screen, without a title bar. Move the pointer to the very top of the screen, then down onto the small tab that appears there, and the title bar slides down: close the game there, or make it a window or minimise it."
 msgstr ""
 
 #: src/settings.rs:427
@@ -2986,7 +2986,7 @@ msgid "Keep them all as they are"
 msgstr ""
 
 #: src/ui/consoles.rs:701
-#: src/ui/tutorial.rs:171
+#: src/ui/tutorial.rs:186
 msgid "Keyboard"
 msgstr ""
 
@@ -3542,7 +3542,7 @@ msgstr ""
 msgid "New releases download in the background and are put in place once no game is running."
 msgstr ""
 
-#: src/ui/tutorial.rs:225
+#: src/ui/tutorial.rs:240
 msgid "Next"
 msgstr ""
 
@@ -4565,7 +4565,7 @@ msgstr ""
 msgid "Press Ctrl+Alt+Del"
 msgstr ""
 
-#: src/ui/tutorial.rs:214
+#: src/ui/tutorial.rs:229
 msgid "Press Shift+Esc, or View and B together on a controller (Create and Circle on a PlayStation controller), to pause the game and open its menu: the on-screen keyboard, volume, screenshots, achievements, or quit the game. B or Esc goes back to the game."
 msgstr ""
 
@@ -4639,7 +4639,7 @@ msgstr ""
 msgid "Quit"
 msgstr ""
 
-#: src/ui/tutorial.rs:171
+#: src/ui/tutorial.rs:186
 msgid "Quit Game"
 msgstr ""
 
@@ -4969,7 +4969,7 @@ msgstr ""
 msgid "Restore the window"
 msgstr ""
 
-#: src/ui/tutorial.rs:171
+#: src/ui/tutorial.rs:186
 msgid "Resume"
 msgstr ""
 
@@ -5163,7 +5163,7 @@ msgstr ""
 msgid "Screens"
 msgstr ""
 
-#: src/ui/tutorial.rs:171
+#: src/ui/tutorial.rs:186
 msgid "Screenshot"
 msgstr ""
 
@@ -5623,7 +5623,7 @@ msgid "Size"
 msgstr ""
 
 #: src/ui/network.rs:255
-#: src/ui/tutorial.rs:241
+#: src/ui/tutorial.rs:256
 msgid "Skip"
 msgstr ""
 
@@ -5855,7 +5855,7 @@ msgstr ""
 msgid "Steam is running: close it first (it rewrites its shortcuts when it exits)"
 msgstr ""
 
-#: src/ui/tutorial.rs:202
+#: src/ui/tutorial.rs:217
 msgid "Step {n} of {all}"
 msgstr ""
 
@@ -6237,7 +6237,7 @@ msgstr ""
 msgid "The host's name or IP address, and its port if it isn't 213 (host:port)"
 msgstr ""
 
-#: src/ui/tutorial.rs:212
+#: src/ui/tutorial.rs:227
 msgid "The in-game menu"
 msgstr ""
 
@@ -6786,7 +6786,7 @@ msgstr ""
 msgid "Turned on and off from the game's next start."
 msgstr ""
 
-#: src/ui/tutorial.rs:201
+#: src/ui/tutorial.rs:216
 msgid "Two things worth knowing"
 msgstr ""
 
@@ -7192,7 +7192,7 @@ msgstr ""
 msgid "Voices and text"
 msgstr ""
 
-#: src/ui/tutorial.rs:171
+#: src/ui/tutorial.rs:186
 msgid "Volume"
 msgstr ""
 
@@ -7717,11 +7717,11 @@ msgstr ""
 msgid "Your first {console} game"
 msgstr ""
 
-#: src/ui/tutorial.rs:80
+#: src/ui/tutorial.rs:95
 msgid "Your game"
 msgstr ""
 
-#: src/ui/tutorial.rs:168
+#: src/ui/tutorial.rs:183
 msgid "Your game · Paused"
 msgstr ""
 
@@ -7832,7 +7832,7 @@ msgstr ""
 msgid "a partition reference that isn't in the volume"
 msgstr ""
 
-#: src/export/games.rs:383
+#: src/export/games.rs:386
 #: src/export.rs:178
 msgid "a symlink was left in the export: {file} (a bug in Pogue)"
 msgstr ""
@@ -8098,7 +8098,7 @@ msgstr ""
 msgid "couldn't reach GitHub ({repo}): {e}"
 msgstr ""
 
-#: src/export/games.rs:360
+#: src/export/games.rs:363
 #: src/iso.rs:227
 msgid "couldn't read its disc: {e}"
 msgstr ""
@@ -8168,7 +8168,7 @@ msgstr ""
 #: src/play.rs:762
 #: src/wingames.rs:552
 #: src/wingames.rs:1407
-#: src/wingames.rs:1536
+#: src/wingames.rs:1543
 msgid "couldn't start Wine: {e}"
 msgstr ""
 
@@ -8201,7 +8201,7 @@ msgstr ""
 
 #: src/disc/mod.rs:363
 #: src/disc/mod.rs:364
-#: src/export/games.rs:370
+#: src/export/games.rs:373
 #: src/export.rs:414
 msgid "couldn't write {file}: {e}"
 msgstr ""
@@ -8593,7 +8593,7 @@ msgstr ""
 msgid "only one Android game can run at a time: close {title} first"
 msgstr ""
 
-#: src/ui/tutorial.rs:124
+#: src/ui/tutorial.rs:139
 msgid "or"
 msgstr ""
 
@@ -9048,7 +9048,7 @@ msgstr ""
 msgid "umu-run isn't installed"
 msgstr ""
 
-#: src/wingames.rs:1496
+#: src/wingames.rs:1503
 msgid "umu-run isn't installed (it comes with Lutris, or as the umu-launcher package)"
 msgstr ""
 

@@ -1483,6 +1483,13 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
             crate::uwp::complete_prefix(rt, &g.prefix);
             let _ = install_d3d(None, rt, &g.prefix);
             managed = crate::vcredist::install_for(rt, &g.exe, &g.prefix, &g.directx);
+            if !managed && crate::vcredist::own_dotnet(&g.exe) {
+                managed = true;
+                // (the update Wine would make at this start asks to install Mono, with .NET not turned off)
+                if crate::runtime::is_behind(rt, &g.prefix) {
+                    crate::runtime::update_prefix(rt, &g.prefix);
+                }
+            }
             let mut wrap: Vec<String> = Vec::new();
             if g.mangohud && util::have("mangohud") { wrap.push("mangohud".into()) }
             if g.gamemode && util::have("gamemoderun") { wrap.push("gamemoderun".into()) }
@@ -1505,7 +1512,7 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
         }
     };
     if managed {
-        // a .NET program: Wine Mono is in its prefix now
+        // a .NET program: Wine Mono is in its prefix now, or it has a .NET of its own
         cmd.env("WINEDLLOVERRIDES", if rt.has_web() { "winemenubuilder.exe=d" } else { "winemenubuilder.exe=d;mshtml=d" });
     }
     cmd.envs(crate::play::overlay_env(&g.title, Some(&g.icon())));
