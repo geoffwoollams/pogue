@@ -34,7 +34,8 @@ const ONLY_PLAYERS: &str = "--only-players";
 /// The computers typed into the settings, as the runners take them ("" when there are none), or what is wrong.
 pub fn peers(typed: &str) -> Result<String, String> {
     let mut all: Vec<String> = Vec::new();
-    for one in typed.split(',').map(str::trim).filter(|p| !p.is_empty()) {
+    // (or as an Arabic or a Chinese keyboard has them)
+    for one in typed.split([',', '،', '，', '、']).map(str::trim).filter(|p| !p.is_empty()) {
         if one.contains(char::is_whitespace) {
             return Err(t!("“{address}”: put a comma between two computers", address = one));
         }
@@ -792,6 +793,7 @@ mod tests {
     #[test]
     fn computers_typed_in() {
         assert_eq!(peers("  "), Ok("".into()));
+        assert_eq!(peers("192.168.1.20، my-pc，box.local、other"), Ok("192.168.1.20,my-pc,box.local,other".into()));
         assert_eq!(peers("192.168.1.20 , my-pc:3074,, my-pc:3074,box.local"), Ok("192.168.1.20,my-pc:3074,box.local".into()));
         for (typed, says) in [("10.0.0.1 10.0.0.2", "comma"), ("fe80::1", "IPv4"), ("pc:0", "port"), ("pc:70000", "port"), ("pc:", "port"), ("pc:+5", "port"),
                               ("192.168.1", "whole address"), ("192.168.1.256", "whole address"), (":80", "isn't an address"), ("a/b", "isn't an address"), ("-x", "isn't an address")] {
