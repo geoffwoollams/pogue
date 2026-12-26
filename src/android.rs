@@ -7,7 +7,8 @@
 //!   computer's AppArmor profile, made by its `setup`, names it);
 //! - `system`, `vendor`: Android's images, unpacked into its own folder's `images/` and, by itself, on its next start
 //!   into `rootfs/`: the images go then;
-//! - `addon/...`: the ARM translator this computer's processor needs, and WebView (many games crash without it).
+//! - `addon/...`: the ARM translator this computer's processor needs, WebView (many games crash without it), and the
+//!   driver for NVIDIA's cards, where the runtime asks for it (without it Android draws with another card or the processor).
 //!
 //! Every download is kept by its SHA-256 in `~/.cache/pogue/android/` until it is in place: one interrupted carries on
 //! from there, and the offline installer puts all of them there beforehand (with the list), so no internet is needed.
@@ -41,6 +42,7 @@ const LIST_VAR: &str = "POGUE_TEST_ANDROID_LIST";
 /// For testing: another folder for the runtime's own files.
 const HOME_VAR: &str = "WAYDROID_POGUE_HOME";
 const WEBVIEW: &str = "addon/webview";
+const NVIDIA: &str = "addon/nvidia";
 /// Room for the downloads, the images and what is unpacked from them, together.
 const ROOM: u64 = 3_300_000_000;
 /// What stops a game that doesn't close.
@@ -83,6 +85,11 @@ pub fn version() -> Option<String> {
     Installed::load(dir()).parts.get("runtime").map(|p| p.version.clone())
 }
 
+/// The version of everything in place, for reports.
+pub fn parts() -> BTreeMap<String, String> {
+    Installed::load(dir()).parts.into_iter().map(|(name, p)| (name, p.version)).collect()
+}
+
 // ------------------------------------------------------------------------------------------------------------ the list
 
 fn test_list() -> Option<String> {
@@ -116,7 +123,7 @@ fn online_list() -> Result<Vec<Entry>, String> {
 fn offline_list() -> Option<Vec<Entry>> {
     let list = read_list(&std::fs::read_to_string(cache().join(LIST_FILE)).ok()?);
     let have = Installed::load(dir());
-    let whole = needed(translator_guess()).iter()
+    let whole = wanted(&list, translator_guess(), &have).iter()
         .all(|n| entry(&list, n).is_ok_and(|e| have.has(e) || cache().join(&e.sha256).is_file()));
     whole.then_some(list)
 }
@@ -131,6 +138,17 @@ fn needed(translator: &str) -> Vec<&'static str> {
     let mut v = vec!["runtime", "system", "vendor"];
     v.extend(translator_files(translator));
     v.push(WEBVIEW);
+    v
+}
+
+/// The names in this list that games need here, with what the best graphics card needs, if the list has it.
+fn wanted(list: &[Entry], translator: &str, have: &Installed) -> Vec<&'static str> {
+    let mut v = needed(translator);
+    // (the runtime asks for it until it is there)
+    let nvidia = have.parts.contains_key(NVIDIA) || (program_here() && check().is_ok_and(|c| c.graphics_addon.as_deref() == NVIDIA.strip_prefix("addon/"))); // not translated: an add-on's name
+    if nvidia && entry(list, NVIDIA).is_ok() {
+        v.push(NVIDIA);
+    }
     v
 }
 
@@ -161,6 +179,7 @@ fn about_size(name: &str) -> u64 {
         "addon/icu70-arm" => 3_700_000,
         "addon/ndk" => 17_900_000,
         WEBVIEW => 157_100_000,
+        NVIDIA => 11_500_000,
         _ => 50_000_000,
     }
 }
@@ -187,13 +206,13 @@ pub fn set_up(ctx: &Ctx) -> Result<String, String> {
         return Err(t!("there isn't enough room in {folder}: Android games need {size} free to set up", folder = home().display(), size = util::human_size(ROOM)));
     }
     // what the offline installer left comes first, except to look for something newer
-    let offline = if first || incomplete() { offline_list() } else { None };
+    let offline = offline_list().filter(|l| first || lacks(l));
     let list = match offline {
         Some(l) => l,
         None => online_list().map_err(|e| none_for_here().unwrap_or_else(|| t!("couldn't get the list of downloads: {e}", e)))?,
     };
     // the runtime says which translator this processor needs
-    let guess = needed(translator_guess());
+    let guess = wanted(&list, translator_guess(), &Installed::load(dir()));
     let here = |e: &Entry| cache().join(&e.sha256).is_file();
     let total = |names: &[&str], have: &Installed| -> u64 {
         names.iter().filter_map(|n| entry(&list, n).ok()).filter(|e| !have.has(e) && !here(e)).map(|e| about_size(&e.name)).sum::<u64>().max(1)
@@ -223,7 +242,7 @@ pub fn set_up(ctx: &Ctx) -> Result<String, String> {
         have.set(runtime)?;
         let _ = std::fs::remove_file(f);
     }
-    let names = needed(&check()?.translator);
+    let names = wanted(&list, &check()?.translator, &have);
     if names != guess {
         all = total(&names, &have).max(1);
     }
@@ -294,6 +313,7 @@ pub fn set_up(ctx: &Ctx) -> Result<String, String> {
         };
         add(translator)?;
         add(&[WEBVIEW])?;
+        add(&[NVIDIA])?;
     }
     if !have.ready {
         have.ready = true;
@@ -301,6 +321,10 @@ pub fn set_up(ctx: &Ctx) -> Result<String, String> {
     }
     for f in files.values() {
         let _ = std::fs::remove_file(f);
+    }
+    // a newer runtime may ask for something the one before didn't know of
+    if lacks(&list) {
+        set_up(ctx)?;
     }
     look_again(ctx);
     // what an older list's downloads left half done
@@ -327,23 +351,24 @@ fn look_again(ctx: &Ctx) {
 }
 
 /// The names in the list that games need here, as the runtime says once it is there.
-fn needed_now() -> Vec<&'static str> {
-    needed(&check().map(|c| c.translator).unwrap_or_else(|_| translator_guess().into()))
+fn wanted_now(list: &[Entry], have: &Installed) -> Vec<&'static str> {
+    wanted(list, &check().map(|c| c.translator).unwrap_or_else(|_| translator_guess().into()), have)
 }
 
-/// Something games need isn't in place: set up by a Pogue that didn't need it yet (WebView was an option once).
-fn incomplete() -> bool {
+/// Something in this list that games need isn't in place: set up by a Pogue that didn't need it yet (WebView was an option
+/// once), or a graphics card that is new here.
+fn lacks(list: &[Entry]) -> bool {
     let have = Installed::load(dir());
-    needed_now().iter().any(|n| !have.parts.contains_key(*n))
+    wanted_now(list, &have).iter().any(|n| !have.parts.contains_key(*n))
 }
 
 /// Whether something games need is newer than what is in place, or missing from it.
 pub fn outdated() -> Result<bool, String> {
-    if incomplete() && offline_list().is_some() {
+    if offline_list().is_some_and(|l| lacks(&l)) {
         return Ok(true);
     }
     let (have, list) = (Installed::load(dir()), online_list()?);
-    Ok(needed_now().iter().any(|n| entry(&list, n).is_ok_and(|e| !have.has(e))))
+    Ok(wanted_now(&list, &have).iter().any(|n| entry(&list, n).is_ok_and(|e| !have.has(e))))
 }
 
 /// Unpack the runtime's archive over the one there, at the same path.
@@ -428,6 +453,9 @@ pub struct Check {
     /// One-time system changes still missing: `binder`, `user-ids`, `user-namespaces`, `gpu`.
     pub setup: Vec<String>,
     translator: String,
+    /// The add-on that Android needs to draw with the best graphics card here, until it is there: `nvidia`.
+    #[serde(rename = "graphics-addon")]
+    graphics_addon: Option<String>,
     images: bool,
     /// Where games would show: `wayland` or `x11`. A runtime from before it knew X11 only says where Wayland is.
     display: Option<String>,

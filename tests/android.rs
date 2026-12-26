@@ -13,7 +13,8 @@ H=$WAYDROID_POGUE_HOME; mkdir -p "$H/games"; echo "$*" >> "$H/calls"
 game() { printf '{"package":"%s","label":"%s","version":"1.0","icon":null,"updated":1}' "$1" "$(cat "$H/games/$1")"; }
 case "$1" in
   check) i=false; [ -f "$H/images/system.img" ] && [ -f "$H/images/vendor.img" ] && i=true
-         echo "{\"setup\":[$(cat "$H/setup" 2>/dev/null)],\"translator\":\"ndk\",\"images\":$i,\"wayland\":\"/run/x\",\"addons\":[]}" ;;
+         g=null; [ -f "$H/nvidia-card" ] && [ ! -d "$H/addons/nvidia" ] && g='"nvidia"'
+         echo "{\"graphics-addon\":$g,\"setup\":[$(cat "$H/setup" 2>/dev/null)],\"translator\":\"ndk\",\"images\":$i,\"wayland\":\"/run/x\",\"addons\":[]}" ;;
   addon) shift 2; for z in "${@:2}"; do [ -f "$z" ] || exit 1; done; mkdir -p "$H/addons/$1" ;;
   install) f=$2; case "$f" in *bad*) echo "waydroid-pogue: installing $f: install failed: Failure [INSTALL_FAILED_NO_MATCHING_ABIS: x]" >&2; exit 1;; esac
            p=com.test.$(basename "${f%.*}"); basename "${f%.*}" > "$H/games/$p"; echo "[$(game "$p")]" ;;
@@ -77,7 +78,7 @@ impl Home {
         self.script(&s.join("t/waydroid-pogue"), &format!("{FAKE}# version {v}\n"));
         run(Command::new("tar").arg("-cJf").arg(s.join("runtime")).arg("-C").arg(s.join("t")).arg("."));
         let mut list = String::from("# a comment\n");
-        for n in ["runtime", "system", "vendor", "ndk", "houdini", "icu70-arm", "webview"] {
+        for n in ["runtime", "system", "vendor", "ndk", "houdini", "icu70-arm", "webview", "nvidia"] {
             let f = s.join(n);
             if n == "system" || n == "vendor" {
                 let raw = s.join(format!("{n}.raw"));
@@ -271,6 +272,34 @@ fn downloads_carry_on_and_update() {
     assert!(std::fs::read_to_string(h.data("pogue/android/runtime/waydroid-pogue")).unwrap().ends_with("# version 2\n"));
     assert!(std::fs::read(h.data("waydroid-pogue/images/vendor.img")).unwrap().starts_with(b"vendor 2"));
     assert!(seen.lock().unwrap().contains(&"webview 0".to_string()) && !seen.lock().unwrap().iter().any(|r| r.starts_with("houdini")));
+}
+
+/// The driver for NVIDIA's cards is downloaded where the runtime asks for it, and kept up to date from then on.
+#[test]
+fn nvidia_cards_get_their_driver() {
+    let h = Home::new("nvidia", "");
+    let (home, there) = (h.data("waydroid-pogue"), || h.data("waydroid-pogue/addons/nvidia").is_dir());
+    assert!(h.setup().status.success() && !there() && !h.outdated());
+    // a card that is new here, and a list from before there was a driver for it
+    std::fs::write(home.join("nvidia-card"), "").unwrap();
+    let list = std::fs::read_to_string(h.srv().join("list")).unwrap();
+    let older: String = list.lines().filter(|l| !l.starts_with("addon/nvidia ")).map(|l| format!("{l}\n")).collect();
+    std::fs::write(h.srv().join("list"), older).unwrap();
+    assert!(!h.outdated() && h.setup().status.success() && !there());
+    // the next one has it
+    std::fs::write(h.srv().join("list"), list).unwrap();
+    assert!(h.outdated() && h.setup().status.success() && there() && !h.outdated());
+    // the runtime no longer asks for it, now that it is there: a newer one is downloaded all the same
+    h.publish("2", "");
+    assert!(h.outdated() && h.setup().status.success() && !h.outdated());
+    let parts: serde_json::Value = serde_json::from_slice(&std::fs::read(h.data("pogue/android/installed.json")).unwrap()).unwrap();
+    assert_eq!(parts["parts"]["addon/nvidia"]["version"], "v2");
+
+    // a new computer with such a card: all in one go
+    let h = Home::new("nvidia-first", "");
+    std::fs::create_dir_all(h.data("waydroid-pogue")).unwrap();
+    std::fs::write(h.data("waydroid-pogue/nvidia-card"), "").unwrap();
+    assert!(h.setup().status.success() && h.data("waydroid-pogue/addons/nvidia").is_dir() && !h.outdated());
 }
 
 /// A crash is told whenever it comes, with what helps, and the time played counts; other endings aren't one.
