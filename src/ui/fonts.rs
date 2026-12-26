@@ -1,9 +1,12 @@
 //! The app's typeface, Inter (SIL Open Font License, fonts/OFL.txt), built in, in a weight for each role: body text,
-//! buttons and game names, emphasised text, and large titles. Symbols and other scripts come from egui's own fonts.
+//! buttons and game names, emphasised text, and large titles. Symbols come from egui's own fonts.
 //!
-//! Chinese, Japanese and Korean need a font of their own, Noto Sans CJK (also OFL): the system's when it has one (most
-//! desktops do), else downloaded once into Pogue's data folder (`CJK_URLS`, checked against `CJK_SHA256`). Until then a
-//! CJK language shows in English (i18n.rs's text can't be read in boxes). It is loaded only when the language needs it.
+//! Pogue's text in scripts Inter hasn't is drawn with Noto Sans (also OFL, fonts/noto/OFL.txt), built in too, with the
+//! letters of the translations only (scripts/fonts.py): regular for body text, bold for the other roles.
+//!
+//! Text that isn't Pogue's (games' titles, names) can have any character: in Chinese, Japanese and Korean the whole of Noto
+//! Sans CJK is there for it, the system's when it has one (most desktops do), else downloaded once into Pogue's data folder
+//! (`CJK_URLS`, checked against `CJK_SHA256`).
 use eframe::egui::{self, FontFamily, RichText};
 use std::sync::Arc;
 
@@ -20,7 +23,24 @@ const ROLE_TITLE: &str = "title";
 /// The weights for body text, buttons and game names, emphasis, and titles: on the heavy side, for reading on colour.
 const WEIGHTS: [(&str, &[u8]); 4] = [("medium", MEDIUM), ("semibold", SEMIBOLD), ("bold", BOLD), ("title-bold", TITLE_BOLD)];
 
-/// Noto Sans CJK Regular, a collection: Japanese, Korean and Simplified Chinese are its first, second and third faces.
+macro_rules! noto {
+    ($code:literal, $kind:literal) => {
+        ($code, include_bytes!(concat!("../../fonts/noto/", $code, "-Regular.", $kind)), include_bytes!(concat!("../../fonts/noto/", $code, "-Bold.", $kind)))
+    };
+}
+/// For each language Inter hasn't the letters of: regular and bold.
+const NOTO: [(&str, &[u8], &[u8]); 7] =
+    [noto!("zh-CN", "otf"), noto!("zh-TW", "otf"), noto!("ja", "otf"), noto!("ko", "otf"), noto!("hi", "ttf"), noto!("th", "ttf"), noto!("ar", "ttf")];
+
+/// Those of the language shown first: it says how a character of several of them looks.
+fn noto() -> Vec<(&'static str, &'static [u8], &'static [u8])> {
+    let mut all = NOTO.to_vec();
+    all.sort_by_key(|f| f.0 != crate::i18n::current().code);
+    all
+}
+
+/// Noto Sans CJK Regular, a collection: its first four faces are the Japanese, the Korean, and those of Simplified and
+/// Traditional Chinese.
 const CJK_FILE: &str = "NotoSansCJK-Regular.ttc";
 /// Where to download it: pogue-data's copy (the Debian/Ubuntu fonts-noto-cjk 20240730 file).
 pub const CJK_URLS: &[&str] = &["https://github.com/geoffwoollams/pogue-data/releases/download/fonts-1/NotoSansCJK-Regular.ttc"];
@@ -30,6 +50,7 @@ fn cjk_index(code: &str) -> u32 {
     match code {
         "ja" => 0,
         "ko" => 1,
+        "zh-TW" => 3,
         _ => 2,
     }
 }
@@ -56,6 +77,7 @@ fn look_for_cjk_font(code: &str) -> Option<(std::path::PathBuf, u32)> {
     let family = match code {
         "ja" => "Noto Sans CJK JP",
         "ko" => "Noto Sans CJK KR",
+        "zh-TW" => "Noto Sans CJK TC",
         _ => "Noto Sans CJK SC",
     };
     let out = std::process::Command::new("fc-match").args(["-f", "%{family}\t%{file}\t%{index}", &format!("{family}:style=Regular")])
@@ -72,19 +94,16 @@ fn look_for_cjk_font(code: &str) -> Option<(std::path::PathBuf, u32)> {
     d.exists().then(|| (d, cjk_index(code)))
 }
 
-/// The fonts for words drawn without egui: the interface's own, and one for the language shown that it hasn't the letters of.
-pub fn plain() -> Vec<(Vec<u8>, u32)> {
-    let l = crate::i18n::current();
-    let more = l.cjk.then(|| cjk_font(l.code)).flatten().and_then(|(f, n)| Some((std::fs::read(f).ok()?, n)));
-    let others = OTHERS.lock().unwrap().clone().into_iter().filter_map(|(f, n)| Some((std::fs::read(f).ok()?, n)));
-    [(MEDIUM.to_vec(), 0)].into_iter().chain(more).chain(others).collect()
+/// The fonts for words drawn without the window: as in it.
+pub fn plain() -> egui::FontDefinitions {
+    definitions()
 }
 
-/// Fonts of the system for the letters of people's names, which may be in any script.
+/// Fonts of the system for the letters of names (games, people), which may be in any script.
 static OTHERS: std::sync::Mutex<Vec<(std::path::PathBuf, u32)>> = std::sync::Mutex::new(Vec::new());
 const MOST_OTHERS: usize = 4;
 
-/// People's names are about to be shown: letters no font here has are looked for in the system's, in the background.
+/// These names are about to be shown: letters no font here has are looked for in the system's, in the background.
 pub fn for_names<'a>(ctx: &egui::Context, names: impl IntoIterator<Item = &'a str>) {
     static LOOKED_FOR: std::sync::Mutex<std::collections::BTreeSet<char>> = std::sync::Mutex::new(std::collections::BTreeSet::new());
     let mut looked = LOOKED_FOR.lock().unwrap();
@@ -126,22 +145,14 @@ fn system_font(c: char) -> Option<(std::path::PathBuf, u32)> {
     have.lines().any(|l| l.trim_end().trim_end_matches(':') == file).then(|| (file.into(), index.trim().parse::<u32>().unwrap_or(0) & 0xffff))
 }
 
-/// Whether the language shown can be drawn: not a CJK one without its font.
-pub fn readable() -> bool {
-    let l = crate::i18n::current();
-    !l.cjk || cjk_font(l.code).is_some()
-}
-
 static CJK_FETCHING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-/// After Settings' language changes (and at the start): load the fonts it needs, downloading the CJK font (in the
-/// background, once) when the system has none; English is shown until it is ready.
+/// After Settings' language changes (and at the start): which way it is read, and its fonts, downloading the CJK font for
+/// others' text (in the background, once) when the system has none.
 pub fn language_changed(ctx: &egui::Context) {
     let lang = crate::i18n::current();
-    if lang.cjk && cjk_font(lang.code).is_none() {
-        // shown in English meanwhile
-        crate::i18n::show_english(true);
-        if !CJK_FETCHING.swap(true, std::sync::atomic::Ordering::SeqCst) {
+    egui::epaint::text::shaping::set_right_to_left(lang.right_to_left());
+    if lang.cjk && cjk_font(lang.code).is_none() && !CJK_FETCHING.swap(true, std::sync::atomic::Ordering::SeqCst) {
             let ctx = ctx.clone();
             std::thread::spawn(move || {
                 let dest = cjk_download();
@@ -163,23 +174,23 @@ pub fn language_changed(ctx: &egui::Context) {
                 }
                 CJK_FETCHING.store(false, std::sync::atomic::Ordering::SeqCst);
                 if dest.exists() {
-                    crate::i18n::show_english(false);
                     setup(&ctx);
                     ctx.request_repaint();
                 }
             });
-        }
-    } else {
-        crate::i18n::show_english(false);
     }
     setup(ctx);
     ctx.request_repaint();
 }
 
-pub fn setup(ctx: &egui::Context) {
+fn definitions() -> egui::FontDefinitions {
     let mut fonts = egui::FontDefinitions::default();
-    // the CJK language's font, after egui's own (Inter first, then symbols, then this)
+    for (code, regular, bold) in NOTO {
+        fonts.font_data.insert(format!("{code}-regular"), Arc::new(egui::FontData::from_static(regular)));
+        fonts.font_data.insert(format!("{code}-bold"), Arc::new(egui::FontData::from_static(bold)));
+    }
     let lang = crate::i18n::current();
+    // after Noto's: a run of characters comes from the first font that has them all
     let mut fallback_extra = Vec::new();
     if lang.cjk {
         if let Some((path, index)) = cjk_font(lang.code) {
@@ -199,6 +210,11 @@ pub fn setup(ctx: &egui::Context) {
             fallback_extra.push(format!("names-{n}"));
         }
     }
+    let with_noto = |mut chain: Vec<String>, weight: &str| {
+        chain.extend(noto().iter().map(|f| format!("{}-{weight}", f.0)));
+        chain.extend(fallback_extra.iter().cloned());
+        chain
+    };
     let fallback = fonts.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
     let [body, medium, strong, title] = WEIGHTS;
     for (family, (name, data)) in [(FontFamily::Proportional, body), (FontFamily::Name(ROLE_MEDIUM.into()), medium),
@@ -206,11 +222,17 @@ pub fn setup(ctx: &egui::Context) {
         fonts.font_data.insert(name.into(), Arc::new(egui::FontData::from_static(data)));
         let mut chain = vec![name.to_string()];
         chain.extend(fallback.iter().cloned());
-        chain.extend(fallback_extra.iter().cloned());
-        fonts.families.insert(family, chain);
+        let weight = if name == body.0 { "regular" } else { "bold" };
+        fonts.families.insert(family, with_noto(chain, weight));
     }
-    // egui's monospace stays, with Inter after it for anything it lacks
-    ctx.set_fonts(fonts);
+    // egui's monospace stays
+    let mono = fonts.families.get(&FontFamily::Monospace).cloned().unwrap_or_default();
+    fonts.families.insert(FontFamily::Monospace, with_noto(mono, "regular"));
+    fonts
+}
+
+pub fn setup(ctx: &egui::Context) {
+    ctx.set_fonts(definitions());
     ctx.all_styles_mut(|s| {
         if let Some(f) = s.text_styles.get_mut(&egui::TextStyle::Button) {
             f.family = medium_family();
@@ -255,5 +277,95 @@ impl Weight for RichText {
     }
     fn title(self) -> Self {
         self.strong().family(title_family())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_translation_can_be_drawn() {
+        use ab_glyph::Font;
+        let own = |data: &'static [u8]| ab_glyph::FontRef::try_from_slice(data).unwrap();
+        let shared = egui::FontDefinitions::default();
+        let shared: Vec<_> = shared.families[&FontFamily::Proportional].iter().map(|n| ab_glyph::FontVec::try_from_vec(shared.font_data[n].font.to_vec()).unwrap()).collect();
+        let mut lacking = Vec::new();
+        for l in crate::i18n::LANGUAGES {
+            for (role, inter) in WEIGHTS {
+                let inter = own(inter);
+                let noto = NOTO.iter().find(|f| f.0 == l.code).map(|f| own(if role == WEIGHTS[0].0 { f.1 } else { f.2 }));
+                let has = |c: char| c.is_control() || matches!(c, '\u{200b}'..='\u{200f}' | '\u{2060}'..='\u{2069}') || inter.glyph_id(c).0 != 0
+                    || noto.as_ref().is_some_and(|f| f.glyph_id(c).0 != 0) || shared.iter().any(|f| f.glyph_id(c).0 != 0);
+                let chars: std::collections::BTreeSet<char> = crate::i18n::texts(l).chain([l.name]).flat_map(str::chars).filter(|c| !has(*c)).collect();
+                if !chars.is_empty() {
+                    lacking.push(format!("{} {role}: {}", l.code, chars.iter().collect::<String>()));
+                }
+            }
+        }
+        assert!(lacking.is_empty(), "no built-in font has these (run scripts/fonts.py):\n{}", lacking.join("\n"));
+    }
+    /// Text laid out as in the window, no wider than `most`, in at most so many rows.
+    fn laid_out(text: &str, most: f32, rows: usize) -> Arc<egui::Galley> {
+        thread_local! {
+            static FONTS: egui::epaint::text::Fonts = egui::epaint::text::Fonts::new(1.0, 4096, definitions());
+        }
+        let mut job = egui::text::LayoutJob::simple(text.into(), egui::FontId::proportional(14.0), egui::Color32::WHITE, most);
+        job.wrap.max_rows = rows;
+        FONTS.with(|f| f.layout_job(job))
+    }
+
+    #[test]
+    fn letters_that_belong_together() {
+        // broken between words, though Thai has no spaces, and never before a mark
+        let thai = "เกมนี้ต้องการไฟล์เพิ่มเติมก่อนที่จะเริ่มเล่นได้โปรดรอสักครู่";
+        let g = laid_out(thai, 120.0, usize::MAX);
+        assert!(g.rows.len() > 2 && g.rows.iter().all(|r| r.rect.width() <= 120.0));
+        assert_eq!(g.rows.iter().map(|r| r.text()).collect::<String>(), thai);
+        assert!(g.rows.iter().all(|r| !matches!(r.glyphs[0].chr, 'ั' | 'ิ'..='ฺ' | '็'..='๎' | 'ะ' | 'า')));
+        assert!(g.rows.iter().any(|r| r.text().ends_with("เกมนี้ต้องการ") || r.text().ends_with("ไฟล์")), "{:?}", g.rows.iter().map(|r| r.text()).collect::<Vec<_>>());
+        // cut off after a whole letter
+        for (text, most) in [("हिन्दी में खेल की फ़ाइलें", 60.0), (thai, 80.0), ("ملفات اللعبة في هذا المجلد", 70.0)] {
+            let g = laid_out(text, most, 1);
+            let shown = g.rows[0].text();
+            assert!(g.elided && g.rect.width() <= most && shown.ends_with('…'), "{shown}");
+            use unicode_segmentation::UnicodeSegmentation;
+            assert!(text.grapheme_indices(true).any(|(i, _)| i == shown.len() - '…'.len_utf8()), "{shown}");
+        }
+        // the cursor goes past a letter with its marks
+        let g = laid_out("कि ที่ a", f32::INFINITY, 1);
+        let mut at = g.begin();
+        let mut stops = vec![0];
+        while at.ccursor.index < 8 && stops.len() < 20 {
+            at = g.cursor_right_one_character(&at);
+            stops.push(at.ccursor.index);
+        }
+        assert_eq!(stops, [0, 2, 3, 6, 7, 8]);
+        for i in &stops {
+            let pos = g.pos_from_ccursor(egui::text::CCursor::new(*i));
+            assert_eq!(g.cursor_from_pos(pos.center().to_vec2()).ccursor.index, *i);
+        }
+    }
+
+    #[test]
+    fn right_to_left_text() {
+        // (Arabic in an interface that goes from left to right: a game's name)
+        let g = laid_out("لعبة /home/x 12", f32::INFINITY, 1);
+        let x = |c: char| g.rows[0].glyphs.iter().find(|g| g.chr == c).unwrap().pos.x;
+        assert!(x('ل') > x('ع') && x('ع') > x('/') && x('/') < x('h') && x('h') < x('x') && x('x') < x('1') && x('1') < x('2'));
+        // joined: narrower than its letters are alone
+        let alone: f32 = "لعبة".chars().map(|c| laid_out(&c.to_string(), f32::INFINITY, 1).rect.width()).sum();
+        assert!(laid_out("لعبة", f32::INFINITY, 1).rect.width() < alone * 0.9);
+        // what is left out is at the end, the left one
+        let g = laid_out("ملفات اللعبة في هذا المجلد", 70.0, 1);
+        let last = g.rows[0].glyphs.last().unwrap();
+        assert!(last.chr == '…' && g.rows[0].glyphs.iter().all(|g| g.pos.x >= last.pos.x));
+        // each place of the cursor is found again
+        let g = laid_out("لعبة ab", f32::INFINITY, 1);
+        for i in [0, 1, 2, 3, 6] {
+            let pos = g.pos_from_ccursor(egui::text::CCursor::new(i));
+            let found = g.cursor_from_pos(pos.center().to_vec2()).ccursor;
+            assert_eq!(g.pos_from_ccursor(found).center().x, pos.center().x, "{i}");
+        }
     }
 }

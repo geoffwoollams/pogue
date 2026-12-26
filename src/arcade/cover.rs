@@ -1,7 +1,9 @@
 //! What arcade mode shows over a game: that the computer is locked, how long there is left, and what the owner writes.
 //! Plain X11 windows that no window manager places, which lie over full-screen windows too, under XWayland as well. The
 //! library's own lock screen takes over as soon as it is in front.
-use ab_glyph::{Font, FontVec, PxScale, ScaleFont};
+use eframe::egui::epaint::text::{LayoutJob, TextFormat, TextWrapping};
+use eframe::egui::{epaint, Align, Color32, FontId, Galley};
+use epaint::text::Fonts;
 use std::sync::mpsc::{channel, Receiver, RecvTimeoutError, Sender};
 use std::time::{Duration, Instant};
 use x11rb::connection::Connection;
@@ -222,11 +224,12 @@ struct Picture {
 impl Picture {
     /// `most`: how wide it may be. `edge`: the room around the words, with a coloured edge; 0 for none.
     fn of(text: &str, size: f32, most: u32, back: [u8; 3], edge: u32) -> Picture {
-        let fonts = fonts();
-        let lines = wrap(&fonts, text, size, most.saturating_sub(2 * edge) as f32);
+        // (laid out as in Pogue's window, a point being a dot)
+        let fonts = Fonts::new(1.0, 4096, crate::ui::plain_fonts());
+        let right_to_left = epaint::text::shaping::right_to_left();
         let high = (size * 1.35).ceil();
-        let wide = lines.iter().map(|l| width(&fonts, l, size)).fold(1.0, f32::max).ceil();
-        let (w, h) = (wide as u32 + 2 * edge, (high as u32) * lines.len() as u32 + 2 * edge);
+        let words = words(&fonts, text, size, most.saturating_sub(2 * edge) as f32);
+        let (w, h) = (words.rect.width().max(1.0).ceil() as u32 + 2 * edge, high as u32 * words.rows.len() as u32 + 2 * edge);
         let mut data: Vec<u8> = [back[2], back[1], back[0], 0].repeat((w * h) as usize);
         let mut dot = |x: i32, y: i32, c: [u8; 3], a: f32| {
             if x < 0 || y < 0 || x >= w as i32 || y >= h as i32 {
@@ -239,20 +242,25 @@ impl Picture {
         };
         if edge > 0 {
             for y in 0..h as i32 {
-                (0..(edge as i32 / 4).max(3)).for_each(|x| dot(x, y, EDGE, 1.0));
+                let across = (edge as i32 / 4).max(3);
+                (0..across).for_each(|x| dot(if right_to_left { w as i32 - 1 - x } else { x }, y, EDGE, 1.0));
             }
         }
-        for (n, line) in lines.iter().enumerate() {
-            let mut x = (w as f32 - width(&fonts, line, size)) / 2.0;
-            for c in line.chars() {
-                let Some(f) = font_of(&fonts, c) else { continue };
-                let s = f.as_scaled(PxScale::from(size));
-                let y = edge as f32 + n as f32 * high + s.ascent() + (high - s.height()) / 2.0;
-                let g = f.glyph_id(c).with_scale_and_position(size, ab_glyph::point(x, y));
-                x += s.h_advance(g.id);
-                if let Some(o) = f.outline_glyph(g) {
-                    let b = o.px_bounds();
-                    o.draw(|gx, gy, a| dot(b.min.x as i32 + gx as i32, b.min.y as i32 + gy as i32, [255; 3], a.min(1.0)));
+        let letters = fonts.image();
+        let middle = w as f32 / 2.0;
+        let top = edge as f32 + (high - size) / 2.0;
+        for row in &words.rows {
+            for letter in row.visuals.mesh.vertices.chunks_exact(4) {
+                // (a rectangle's first corner is its left top one, its last the right bottom one)
+                let (from, to) = (&letter[0], &letter[3]);
+                let left = if right_to_left { middle - to.pos.x } else { middle + from.pos.x }.round() as i32;
+                let y = (top + from.pos.y).round() as i32;
+                let u = from.uv.x.min(to.uv.x) as usize;
+                for gy in 0..(to.uv.y - from.uv.y) as usize {
+                    for gx in 0..(to.uv.x - from.uv.x).abs() as usize {
+                        let a = letters.pixels[(from.uv.y as usize + gy) * letters.size[0] + u + gx];
+                        dot(left + gx as i32, y + gy as i32, [255; 3], a.min(1.0));
+                    }
                 }
             }
         }
@@ -260,40 +268,14 @@ impl Picture {
     }
 }
 
-fn fonts() -> Vec<FontVec> {
-    crate::ui::plain_fonts().into_iter().filter_map(|(d, n)| FontVec::try_from_vec_and_index(d, n).ok()).collect()
-}
-
-/// The first font with a letter; without one it is left out.
-fn font_of(fonts: &[FontVec], c: char) -> Option<&FontVec> {
-    fonts.iter().find(|f| f.glyph_id(c).0 != 0)
-}
-
-fn width(fonts: &[FontVec], line: &str, size: f32) -> f32 {
-    line.chars().filter_map(|c| font_of(fonts, c).map(|f| f.as_scaled(PxScale::from(size)).h_advance(f.glyph_id(c)))).sum()
-}
-
-/// Lines no wider than `most`: broken at spaces, and inside a word only where it is too long, as Chinese and Japanese are.
-fn wrap(fonts: &[FontVec], text: &str, size: f32, most: f32) -> Vec<String> {
-    let mut lines = Vec::new();
-    for part in text.lines() {
-        let mut line = String::new();
-        for word in part.split_inclusive(' ') {
-            if !line.is_empty() && width(fonts, &format!("{line}{}", word.trim_end()), size) > most {
-                lines.push(std::mem::take(&mut line).trim_end().to_string());
-            }
-            for c in word.chars() {
-                line.push(c);
-                if line.chars().count() > 1 && c != ' ' && width(fonts, &line, size) > most {
-                    line.pop();
-                    lines.push(std::mem::replace(&mut line, c.to_string()));
-                }
-            }
-        }
-        lines.push(line.trim_end().to_string());
-    }
-    lines.truncate(8);
-    if lines.is_empty() { vec![String::new()] } else { lines }
+/// Lines no wider than `most`, each in the middle around 0, with letters `size` dots high from the highest to the lowest.
+fn words(fonts: &Fonts, text: &str, size: f32, most: f32) -> std::sync::Arc<Galley> {
+    let em = 100.0 / fonts.row_height(&FontId::proportional(100.0));
+    let format = TextFormat { line_height: Some((size * 1.35).ceil()), ..TextFormat::simple(FontId::proportional(size * em), Color32::WHITE) };
+    let mut job = LayoutJob::single_section(text.trim_end().to_string(), format);
+    job.halign = Align::Center;
+    job.wrap = TextWrapping { max_width: most, max_rows: 8, break_anywhere: false, overflow_character: None };
+    fonts.layout_job(job)
 }
 
 #[cfg(test)]
@@ -310,15 +292,14 @@ mod tests {
 
     #[test]
     fn words_in_lines() {
-        let f = fonts();
-        assert!(!f.is_empty());
+        let fonts = Fonts::new(1.0, 4096, crate::ui::plain_fonts());
         let long = "Please come to the desk when you are done, there is a parcel for you";
-        let lines = wrap(&f, long, 20.0, 200.0);
-        assert!(lines.len() > 2 && lines.iter().all(|l| width(&f, l, 20.0) <= 200.0));
-        assert_eq!(lines.join(" "), long);
+        let lines = words(&fonts, long, 20.0, 200.0);
+        assert!(lines.rows.len() > 2 && lines.rect.width() <= 200.0);
+        assert_eq!(lines.rows.iter().map(|r| r.text()).collect::<String>(), long);
         // a word that is too long is cut
-        assert!(wrap(&f, &"w".repeat(80), 20.0, 200.0).iter().all(|l| width(&f, l, 20.0) <= 200.0));
-        assert_eq!(wrap(&f, "", 20.0, 200.0), [""]);
+        assert!(words(&fonts, &"w".repeat(80), 20.0, 200.0).rect.width() <= 200.0);
+        assert_eq!(words(&fonts, "", 20.0, 200.0).rows.len(), 1);
         let p = Picture::of("5 minutes left", 24.0, 600, PANEL, 18);
         assert_eq!(p.data.len(), (p.w * p.h * 4) as usize);
         assert!(p.w < 600 && p.data.chunks(4).any(|d| d[0] == 255));

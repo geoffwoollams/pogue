@@ -28,7 +28,6 @@ spake2 = "0.4.0"
 mdns-sd = "0.23.0"
 # arcade mode: the time, the owner's apps and what is said between them
 pogue-arcade-protocol = { path = "../pogue-manager/protocol" }
-ab_glyph = "0.2"
 zstd = "0.14.5"
 hmac = "0.12"
 getrandom = "0.3"
@@ -37,7 +36,13 @@ backhand = { version = "0.25.1", default-features = false, features = ["zstd", "
 chd = { version = "0.3", default-features = false, features = ["std"] }
 
 [dev-dependencies]
+ab_glyph = "0.2"
+unicode-segmentation = "1.13"
 x11rb = { version = "0.13", features = ["randr", "shape", "xtest"] }
+
+# text in every script, and right-to-left interfaces: src/text/shaping.rs in it
+[patch.crates-io]
+epaint = { path = "vendor/epaint" }
 
 [profile.release]
 strip = true

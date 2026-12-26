@@ -1,0 +1,136 @@
+# epaint 0.31.1 (https://github.com/emilk/egui), changed to shape text and order it right to left where the script asks for it:
+# src/text/shaping.rs, and what calls it.
+
+[package]
+edition = "2021"
+rust-version = "1.81"
+name = "epaint"
+version = "0.31.1"
+authors = ["Emil Ernerfeldt <emil.ernerfeldt@gmail.com>"]
+build = false
+autobins = false
+autoexamples = false
+autotests = false
+autobenches = false
+description = "Minimal 2D graphics library for GUI work"
+homepage = "https://github.com/emilk/egui/tree/master/crates/epaint"
+keywords = [
+    "graphics",
+    "gui",
+    "egui",
+]
+categories = [
+    "graphics",
+    "gui",
+]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/emilk/egui/tree/master/crates/epaint"
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--generate-link-to-definition"]
+
+[lib]
+name = "epaint"
+path = "src/lib.rs"
+
+[dependencies.ab_glyph]
+version = "0.2.11"
+
+[dependencies.ahash]
+version = "0.8.11"
+features = [
+    "no-rng",
+    "std",
+]
+default-features = false
+
+[dependencies.bytemuck]
+version = "1.7.2"
+features = ["derive"]
+optional = true
+
+[dependencies.document-features]
+version = "0.2.10"
+optional = true
+
+[dependencies.ecolor]
+version = "0.31.1"
+default-features = false
+
+[dependencies.emath]
+version = "0.31.1"
+default-features = false
+
+[dependencies.epaint_default_fonts]
+version = "0.31.1"
+optional = true
+
+[dependencies.harfrust]
+version = "0.16.2"
+
+[dependencies.icu_segmenter]
+version = "2.4.0"
+default-features = false
+features = ["compiled_data", "lstm"]
+
+[dependencies.log]
+version = "0.4"
+features = ["std"]
+optional = true
+
+[dependencies.nohash-hasher]
+version = "0.2"
+
+[dependencies.parking_lot]
+version = "0.12"
+
+[dependencies.profiling]
+version = "1.0.16"
+default-features = false
+
+[dependencies.rayon]
+version = "1.7"
+optional = true
+
+[dependencies.unicode-bidi]
+version = "0.3.18"
+
+[dependencies.unicode-segmentation]
+version = "1.13"
+
+[dependencies.serde]
+version = "1"
+features = [
+    "derive",
+    "derive",
+    "rc",
+]
+optional = true
+
+[features]
+_override_unity = []
+bytemuck = [
+    "dep:bytemuck",
+    "emath/bytemuck",
+    "ecolor/bytemuck",
+]
+cint = ["ecolor/cint"]
+color-hex = ["ecolor/color-hex"]
+deadlock_detection = ["dep:backtrace"]
+default = ["default_fonts"]
+default_fonts = ["epaint_default_fonts"]
+log = ["dep:log"]
+mint = ["emath/mint"]
+rayon = ["dep:rayon"]
+serde = [
+    "dep:serde",
+    "ahash/serde",
+    "emath/serde",
+    "ecolor/serde",
+]
+unity = []
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies.backtrace]
+version = "0.3"
+optional = true

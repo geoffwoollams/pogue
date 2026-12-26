@@ -960,10 +960,7 @@ impl Gui {
     fn general_settings(&mut self, ui: &mut egui::Ui) {
         ui.label(RichText::new(t!("Language")).bold());
         let before = self.settings.language.clone();
-        // a CJK language's own name only draws with its font, loaded while a CJK language is shown
-        let cjk_drawn = crate::i18n::current().cjk && super::fonts::readable();
-        let shown = |l: &crate::i18n::Language| if l.code == "en" { l.name.to_string() }
-            else if l.cjk && !cjk_drawn { l.english.to_string() } else { format!("{} ({})", l.name, l.english) };
+        let shown = |l: &crate::i18n::Language| if l.code == "en" { l.name.to_string() } else { format!("{} ({})", l.name, l.english) };
         let os = crate::i18n::os_language().and_then(|c| crate::i18n::LANGUAGES.iter().find(|l| l.code == c)).map(shown)
             .unwrap_or_else(|| "English".into()); // not translated: the language's own name
         let selected = match &self.settings.language {

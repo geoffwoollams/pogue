@@ -21,10 +21,17 @@ pub struct Language {
     pub name: &'static str,
     /// Its name in English (for reports, and beside its own name).
     pub english: &'static str,
-    /// Written in Chinese, Japanese or Korean characters: needs the CJK font (ui/fonts.rs).
+    /// Written in Chinese, Japanese or Korean characters: others' text in it needs the whole CJK font (ui/fonts.rs).
     pub cjk: bool,
     po: &'static str,
     plural: fn(u64) -> usize,
+}
+
+impl Language {
+    /// Read from right to left: the interface is turned round.
+    pub fn right_to_left(&self) -> bool {
+        self.code == "ar"
+    }
 }
 
 fn one_other(n: u64) -> usize {
@@ -84,22 +91,18 @@ pub static LANGUAGES: &[Language] = &[
 ];
 
 static CURRENT: AtomicUsize = AtomicUsize::new(0);
-/// Set while the language shown can't be drawn yet (a CJK one whose font is still downloading): English meanwhile.
-static ENGLISH: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-
-/// Show English for now (true), or the chosen language again.
-pub fn show_english(on: bool) {
-    ENGLISH.store(on, Ordering::Relaxed);
-}
-
-fn shown() -> usize {
-    if ENGLISH.load(Ordering::Relaxed) { 0 } else { CURRENT.load(Ordering::Relaxed) }
-}
 static CATALOGUES: OnceLock<Vec<OnceLock<HashMap<String, Vec<String>>>>> = OnceLock::new();
 
 fn catalogue(i: usize) -> &'static HashMap<String, Vec<String>> {
     let all = CATALOGUES.get_or_init(|| LANGUAGES.iter().map(|_| OnceLock::new()).collect());
     all[i].get_or_init(|| parse_po(LANGUAGES[i].po))
+}
+
+/// All of a language's text.
+#[cfg(test)]
+pub fn texts(l: &Language) -> impl Iterator<Item = &'static str> {
+    let i = LANGUAGES.iter().position(|x| x.code == l.code).unwrap();
+    catalogue(i).values().flatten().map(String::as_str)
 }
 
 /// The language shown.
@@ -165,7 +168,7 @@ pub fn posix(code: &str) -> Option<String> {
 
 /// `s` in the language shown (English when it has none).
 pub fn tr(s: &str) -> &str {
-    let i = shown();
+    let i = CURRENT.load(Ordering::Relaxed);
     if i == 0 {
         return s;
     }
@@ -177,7 +180,7 @@ pub fn tr(s: &str) -> &str {
 
 /// The form of `one`/`other` for `n` in the language shown.
 pub fn tr_n<'a>(n: u64, one: &'a str, other: &'a str) -> &'a str {
-    let i = shown();
+    let i = CURRENT.load(Ordering::Relaxed);
     let english = if n == 1 { one } else { other };
     if i == 0 {
         return english;
@@ -197,7 +200,7 @@ pub fn to_english(s: &str) -> String {
     if i == 0 || s.is_empty() {
         return s.to_string();
     }
-    to_english_in(catalogue(i), s, 0)
+    to_english_in(catalogue(i), &s.replace(is_direction, ""), 0)
 }
 
 fn to_english_in(cat: &HashMap<String, Vec<String>>, s: &str, depth: usize) -> String {
@@ -215,7 +218,7 @@ fn to_english_in(cat: &HashMap<String, Vec<String>>, s: &str, depth: usize) -> S
             let template = if k == 0 || forms.len() == 1 { english.as_str() } else { english.as_str() };
             let values: Vec<(String, String)> = values.into_iter().map(|(n, v)| (n, to_english_in(cat, &v, depth + 1))).collect();
             let args: Vec<(&str, &dyn std::fmt::Display)> = values.iter().map(|(n, v)| (n.as_str(), v as &dyn std::fmt::Display)).collect();
-            best = Some((form.len(), fill(template, &args)));
+            best = Some((form.len(), fill_in(template, &args, &|v| v)));
         }
     }
     best.map(|b| b.1).unwrap_or_else(|| s.to_string())
@@ -288,6 +291,33 @@ fn match_template(t: &str, s: &str) -> Option<Vec<(String, String)>> {
 
 /// `s` with each `{name}` replaced by its value (`{{` and `}}` for braces).
 pub fn fill(s: &str, args: &[(&str, &dyn std::fmt::Display)]) -> String {
+    if current().right_to_left() { right_to_left(&fill_in(s, args, &isolated)) } else { fill_in(s, args, &|v| v) }
+}
+
+/// Characters that say how a text of both directions is ordered.
+fn is_direction(c: char) -> bool {
+    matches!(c, '\u{200e}' | '\u{200f}' | '\u{2066}'..='\u{2069}')
+}
+
+/// A value inside right-to-left text, in an order of its own where its signs would else go to the wrong end of it.
+fn isolated(v: String) -> String {
+    let sign = |c: char| !c.is_alphanumeric() && !c.is_whitespace();
+    let latin = v.chars().any(|c| c.is_alphabetic() && !right_to_left_letter(c));
+    let signs = if v.contains(right_to_left_letter) { v.starts_with(sign) || v.ends_with(sign) } else { v.contains(sign) };
+    if latin && signs && !v.contains(is_direction) { format!("\u{2068}{v}\u{2069}") } else { v }
+}
+
+fn right_to_left_letter(c: char) -> bool {
+    matches!(c, '\u{590}'..='\u{8ff}' | '\u{fb1d}'..='\u{fdff}' | '\u{fe70}'..='\u{fefc}')
+}
+
+/// A text of ours that got no letter of the language is still read as the others are.
+fn right_to_left(s: &str) -> String {
+    let words = s.split_whitespace().count() > 1;
+    if words && !s.contains(right_to_left_letter) { format!("\u{200f}{s}") } else { s.to_string() }
+}
+
+fn fill_in(s: &str, args: &[(&str, &dyn std::fmt::Display)], value: &dyn Fn(String) -> String) -> String {
     let mut out = String::with_capacity(s.len() + 16);
     let mut rest = s;
     while let Some(p) = rest.find(['{', '}']) {
@@ -302,7 +332,7 @@ pub fn fill(s: &str, args: &[(&str, &dyn std::fmt::Display)]) -> String {
             if let Some(end) = r.find('}') {
                 let name = &r[1..end];
                 if let Some((_, v)) = args.iter().find(|(k, _)| *k == name) {
-                    out.push_str(&v.to_string());
+                    out.push_str(&value(v.to_string()));
                     rest = &r[end + 1..];
                     continue;
                 }
@@ -709,6 +739,12 @@ pub mod tests {
         assert!(found.is_empty(), "{} lines show text without t!:\n{}", found.len(), found.join("\n"));
     }
 
+    #[test]
+    fn values_in_right_to_left_text() {
+        for (v, alone) in [("Room 2: PC", true), ("game.exe", true), ("Halo", false), ("Half Life", false), ("12:30", false), ("لعبة: 2", false), ("لعبة (PC)", true)] {
+            assert_eq!(isolated(v.into()) != v, alone, "{v}");
+        }
+    }
     #[test]
     fn plurals_fill_and_po() {
         assert_eq!(slavic(1), 0);

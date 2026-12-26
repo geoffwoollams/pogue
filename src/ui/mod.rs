@@ -1253,6 +1253,7 @@ impl Gui {
         if crate::links::assign(&mut self.state.game_ids, &games) {
             self.state.save();
         }
+        fonts::for_names(&self.ctx, games.iter().map(|g| g.1.as_str()));
         // play records straight away, so a game never shows "Not played yet" until the next poll
         self.records.look();
         self.tints.compute(&self.apps, self.wake());
