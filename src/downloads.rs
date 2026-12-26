@@ -60,8 +60,8 @@ pub struct Entry {
     pub sources: Vec<String>,
 }
 
-/// What is for x86-64 computers only, by its plain name: programs, and Android's system and what is added to it.
-const X86_ONLY: [&str; 4] = ["runtime", "system", "vendor", "addon/webview"];
+/// What is for x86-64 computers only, by its plain name: programs, and Android's system.
+const X86_ONLY: [&str; 3] = ["runtime", "system", "vendor"];
 
 /// The list's entries for a Pogue of this version on this kind of computer: for each name, the last line it can use.
 pub fn parse(text: &str, pogue: &str, testing: bool) -> Vec<Entry> {

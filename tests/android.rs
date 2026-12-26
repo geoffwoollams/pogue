@@ -77,7 +77,7 @@ impl Home {
         self.script(&s.join("t/waydroid-pogue"), &format!("{FAKE}# version {v}\n"));
         run(Command::new("tar").arg("-cJf").arg(s.join("runtime")).arg("-C").arg(s.join("t")).arg("."));
         let mut list = String::from("# a comment\n");
-        for n in ["runtime", "system", "vendor", "ndk", "houdini", "icu70-arm", "webview"] {
+        for n in ["runtime", "system", "vendor", "ndk", "houdini"] {
             let f = s.join(n);
             if n == "system" || n == "vendor" {
                 let raw = s.join(format!("{n}.raw"));
@@ -115,13 +115,13 @@ impl Home {
         }
     }
 
-    /// As a Pogue that offered WebView as an option left it, without.
-    fn without_webview(&self) {
+    /// As a Pogue that didn't need the translator yet left it, without.
+    fn without_translator(&self) {
         let f = self.data("pogue/android/installed.json");
         let mut v: serde_json::Value = serde_json::from_slice(&std::fs::read(&f).unwrap()).unwrap();
-        assert!(v["parts"].as_object_mut().unwrap().remove("addon/webview").is_some() && v["ready"] == true);
+        assert!(v["parts"].as_object_mut().unwrap().remove("addon/ndk").is_some() && v["ready"] == true);
         std::fs::write(&f, v.to_string()).unwrap();
-        std::fs::remove_dir_all(self.data("waydroid-pogue/addons/webview")).unwrap();
+        std::fs::remove_dir_all(self.data("waydroid-pogue/addons/ndk")).unwrap();
     }
 
     fn data(&self, p: &str) -> PathBuf {
@@ -190,7 +190,7 @@ fn set_up_play_and_uninstall() {
     let o = h.setup();
     assert!(o.status.success(), "{}", text(&o));
     assert_eq!(std::fs::read(h.data("waydroid-pogue/images/system.img")).unwrap(), "system 1 ".repeat(200_000).as_bytes());
-    assert!(h.data("waydroid-pogue/addons/ndk").is_dir() && h.data("waydroid-pogue/addons/webview").is_dir());
+    assert!(h.data("waydroid-pogue/addons/ndk").is_dir());
     // the downloads aren't kept once in place
     assert_eq!(std::fs::read_dir(h.0.join(".cache/pogue/android")).unwrap().count(), 0);
 
@@ -258,19 +258,19 @@ fn downloads_carry_on_and_update() {
     seen.lock().unwrap().clear();
     assert!(h.setup().status.success());
     assert!(seen.lock().unwrap().is_empty(), "{:?}", seen.lock().unwrap());
-    // set up without WebView, when it was an option: the update check finds it missing, and only that is downloaded
+    // set up without the translator, by an older Pogue: the update check finds it missing, and only that is downloaded
     assert!(!h.outdated());
-    h.without_webview();
+    h.without_translator();
     assert!(h.outdated() && h.setup().status.success() && !h.outdated());
-    assert_eq!(*seen.lock().unwrap(), ["webview 0"]);
-    assert!(h.data("waydroid-pogue/addons/webview").is_dir());
+    assert_eq!(*seen.lock().unwrap(), ["ndk 0"]);
+    assert!(h.data("waydroid-pogue/addons/ndk").is_dir());
     // a newer version of everything
     h.publish("2", &base);
     assert!(h.outdated());
     assert!(h.setup().status.success());
     assert!(std::fs::read_to_string(h.data("pogue/android/runtime/waydroid-pogue")).unwrap().ends_with("# version 2\n"));
     assert!(std::fs::read(h.data("waydroid-pogue/images/vendor.img")).unwrap().starts_with(b"vendor 2"));
-    assert!(seen.lock().unwrap().contains(&"webview 0".to_string()) && !seen.lock().unwrap().iter().any(|r| r.starts_with("houdini")));
+    assert!(seen.lock().unwrap().contains(&"ndk 0".to_string()) && !seen.lock().unwrap().iter().any(|r| r.starts_with("houdini")));
 }
 
 /// A crash is told whenever it comes, with what helps, and the time played counts; other endings aren't one.
@@ -360,19 +360,19 @@ fn the_offline_installers_files_need_no_internet() {
     std::fs::create_dir_all(&cache).unwrap();
     let list = std::fs::read_to_string(h.srv().join("list")).unwrap().replace(&h.srv().display().to_string(), "/nowhere");
     std::fs::write(cache.join("downloads_waydroid.txt"), &list).unwrap();
-    for n in ["runtime", "system", "vendor", "ndk", "houdini", "icu70-arm", "webview"] {
+    for n in ["runtime", "system", "vendor", "ndk", "houdini"] {
         let f = h.srv().join(n);
         std::fs::rename(&f, cache.join(sha256(&f))).unwrap();
     }
     std::fs::remove_file(h.srv().join("list")).unwrap();
-    let webview = std::fs::read_dir(&cache).unwrap().flatten().map(|e| e.path()).find(|p| std::fs::read(p).unwrap().starts_with(b"webview")).unwrap();
-    let kept = std::fs::read(&webview).unwrap();
+    let translator = std::fs::read_dir(&cache).unwrap().flatten().map(|e| e.path()).find(|p| std::fs::read(p).unwrap().starts_with(b"ndk")).unwrap();
+    let kept = std::fs::read(&translator).unwrap();
     // this computer's own translator is asked for by the script, whatever its processor
     let o = h.setup();
     assert!(o.status.success(), "{}", text(&o));
     // nor does what an older set-up lacks
-    h.without_webview();
-    std::fs::write(&webview, kept).unwrap();
+    h.without_translator();
+    std::fs::write(&translator, kept).unwrap();
     assert!(h.outdated() && h.setup().status.success());
-    assert!(h.data("waydroid-pogue/addons/webview").is_dir());
+    assert!(h.data("waydroid-pogue/addons/ndk").is_dir());
 }

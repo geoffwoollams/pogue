@@ -7,7 +7,7 @@
 //!   computer's AppArmor profile, made by its `setup`, names it);
 //! - `system`, `vendor`: Android's images, unpacked into its own folder's `images/` and, by itself, on its next start
 //!   into `rootfs/`: the images go then;
-//! - `addon/...`: the ARM translator this computer's processor needs, and WebView (many games crash without it).
+//! - `addon/...`: the ARM translator this computer's processor needs.
 //!
 //! Every download is kept by its SHA-256 in `~/.cache/pogue/android/` until it is in place: one interrupted carries on
 //! from there, and the offline installer puts all of them there beforehand (with the list), so no internet is needed.
@@ -40,9 +40,8 @@ const LIST_FILE: &str = "downloads_waydroid.txt";
 const LIST_VAR: &str = "POGUE_TEST_ANDROID_LIST";
 /// For testing: another folder for the runtime's own files.
 const HOME_VAR: &str = "WAYDROID_POGUE_HOME";
-const WEBVIEW: &str = "addon/webview";
 /// Room for the downloads, the images and what is unpacked from them, together.
-const ROOM: u64 = 3_300_000_000;
+const ROOM: u64 = 3_600_000_000;
 /// What stops a game that doesn't close.
 const STOP_WAIT: Duration = Duration::from_secs(8);
 
@@ -135,7 +134,6 @@ pub fn is_out() -> bool {
 fn needed(translator: &str) -> Vec<&'static str> {
     let mut v = vec!["runtime", "system", "vendor"];
     v.extend(translator_files(translator));
-    v.push(WEBVIEW);
     v
 }
 
@@ -144,8 +142,7 @@ fn translator_files(translator: &str) -> &'static [&'static str] {
         // (ARM64 computers run ARM games as they are)
         _ if Arch::HERE == Arch::Aarch64 => &[],
         "ndk" => &["addon/ndk"],
-        // the ICU libraries laid over the translator's own: in this order
-        _ => &["addon/houdini", "addon/icu70-arm"],
+        _ => &["addon/houdini"],
     }
 }
 
@@ -159,13 +156,11 @@ fn translator_guess() -> &'static str {
 /// About how big each download is: the list doesn't say.
 fn about_size(name: &str) -> u64 {
     match name {
-        "runtime" => 11_000_000,
-        "system" => 233_000_000,
+        "runtime" => 13_500_000,
+        "system" => 345_000_000,
         "vendor" => 97_500_000,
         "addon/houdini" => 75_200_000,
-        "addon/icu70-arm" => 3_700_000,
         "addon/ndk" => 17_900_000,
-        WEBVIEW => 157_100_000,
         _ => 50_000_000,
     }
 }
@@ -233,16 +228,7 @@ pub fn set_up(ctx: &Ctx) -> Result<String, String> {
         all = total(&names, &have).max(1);
     }
     let mut files: BTreeMap<&str, PathBuf> = BTreeMap::new();
-    let mut todo: Vec<&str> = names.iter().copied().filter(|n| entry(&list, n).map_or(true, |e| !have.has(e))).collect();
-    // an add-on made of two files is made from both again
-    let translator = translator_files(&check()?.translator);
-    if translator.iter().any(|n| todo.contains(n)) {
-        for n in translator {
-            if !todo.contains(n) {
-                todo.push(n);
-            }
-        }
-    }
+    let todo: Vec<&str> = names.iter().copied().filter(|n| entry(&list, n).map_or(true, |e| !have.has(e))).collect();
     for n in &todo {
         files.insert(n, get(n, all)?);
     }
@@ -281,24 +267,12 @@ pub fn set_up(ctx: &Ctx) -> Result<String, String> {
             have.ready = was;
             have.save()?;
         }
-        let mut add = |names: &[&str]| -> Result<(), String> {
-            let zips: Vec<&PathBuf> = names.iter().filter_map(|n| files.get(n)).collect();
-            if zips.is_empty() {
-                return Ok(());
-            }
+        for (n, zip) in files.iter().filter(|(n, _)| n.starts_with("addon/")) {
             ctx.step(t!("Unpacking"));
             ctx.progress(None);
-            let addon = names[0].trim_start_matches("addon/");
-            let mut args = vec!["addon".as_ref(), "add".as_ref(), addon.as_ref()];
-            args.extend(zips.iter().map(|z| z.as_os_str()));
-            call(ctx, &args, false)?;
-            for n in names {
-                have.set(entry(&list, n)?)?;
-            }
-            Ok(())
-        };
-        add(translator)?;
-        add(&[WEBVIEW])?;
+            call(ctx, &["addon".as_ref(), "add".as_ref(), n.trim_start_matches("addon/").as_ref(), zip.as_os_str()], false)?;
+            have.set(entry(&list, n)?)?;
+        }
     }
     if !have.ready {
         have.ready = true;
@@ -336,7 +310,7 @@ fn needed_now() -> Vec<&'static str> {
     needed(&check().map(|c| c.translator).unwrap_or_else(|_| translator_guess().into()))
 }
 
-/// Something games need isn't in place: set up by a Pogue that didn't need it yet (WebView was an option once).
+/// Something games need isn't in place: set up by a Pogue that didn't need it yet.
 fn incomplete() -> bool {
     let have = Installed::load(dir());
     needed_now().iter().any(|n| !have.parts.contains_key(*n))
@@ -950,8 +924,8 @@ mod tests {
 
     #[test]
     fn what_a_processor_needs() {
-        assert_eq!(needed("ndk"), ["runtime", "system", "vendor", "addon/ndk", "addon/webview"]);
-        assert_eq!(needed("houdini"), ["runtime", "system", "vendor", "addon/houdini", "addon/icu70-arm", "addon/webview"]);
+        assert_eq!(needed("ndk"), ["runtime", "system", "vendor", "addon/ndk"]);
+        assert_eq!(needed("houdini"), ["runtime", "system", "vendor", "addon/houdini"]);
     }
 
     #[test]

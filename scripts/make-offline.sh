@@ -14,7 +14,7 @@
 # - the known games list (knownapps.json) and every picture it names;
 # - the CJK font Pogue downloads for Chinese, Japanese and Korean (src/ui/fonts.rs's CJK_URLS and CJK_SHA256);
 # - what Android games run on: every file of waydroid-pogue's downloads_waydroid.txt (both ARM translators, so the
-#   installer suits any computer, and WebView). The list and its files come from a checkout (~/src/waydroid-pogue, or
+#   installer suits any computer). The list and its files come from a checkout (~/src/waydroid-pogue, or
 #   $WAYDROID_POGUE_SRC: its dist/<version>/) when there is one, else from their addresses;
 # - what Xbox 360 games run on: every file of xenia-pogue's downloads_xenia.txt (the program and the game patches), from
 #   ~/src/xenia-pogue (or $XENIA_POGUE_SRC) in the same way;
@@ -318,7 +318,7 @@ runner_downloads() { # <folder in the payload> <list> <checkout> <repository> [o
     [ "$n" -gt 0 ] || die "$2 lists nothing"
     echo "    $n files"
 }
-say "What Android games run on (Android, the ARM translators, WebView)"
+say "What Android games run on (Android, the ARM translators)"
 runner_downloads android downloads_waydroid.txt "$WAYDROID_POGUE_SRC" "$WAYDROID_REPO"
 say "What Xbox 360 games run on (xenia-pogue, the game patches)"
 runner_downloads xbox360 downloads_xenia.txt "$XENIA_POGUE_SRC" "$XENIA_REPO"
