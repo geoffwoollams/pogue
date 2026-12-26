@@ -23,7 +23,7 @@ An all-in-one game launcher for Linux: **Windows, console, Android and Linux gam
 
 You bring the games. PlayStation 2 games also need the BIOS of a PlayStation 2, which only you can bring.
 
-Pogue is pronounced like Vogue. It was formerly wine-uwp-gui and UWP Launcher.
+Pogue is pronounced like Vogue.
 
 **[Wiki](https://github.com/geoffwoollams/pogue/wiki)**: [getting started](https://github.com/geoffwoollams/pogue/wiki/Getting-started), [adding games](https://github.com/geoffwoollams/pogue/wiki/Adding-games), [controllers](https://github.com/geoffwoollams/pogue/wiki/Controllers-and-the-in-game-menu), [DOS games](https://github.com/geoffwoollams/pogue/wiki/DOS-games), [old Windows](https://github.com/geoffwoollams/pogue/wiki/Old-Windows), [standalone games and .pogue files](https://github.com/geoffwoollams/pogue/wiki/Standalone-games-and-pogue-files), the [offline installer](https://github.com/geoffwoollams/pogue/wiki/Offline-installer), [playing together](https://github.com/geoffwoollams/pogue/wiki/Playing-together), [arcade mode](https://github.com/geoffwoollams/pogue/wiki/Arcade-mode), [sending games to another Pogue](https://github.com/geoffwoollams/pogue/wiki/Sending-games-to-another-Pogue), [troubleshooting](https://github.com/geoffwoollams/pogue/wiki/Troubleshooting) and [languages](https://github.com/geoffwoollams/pogue/wiki/Languages).
 
