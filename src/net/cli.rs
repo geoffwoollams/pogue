@@ -242,6 +242,8 @@ pub fn play() -> i32 {
                 some.into()
             }
             "decline" => { if let Some(i) = hub.invites().first() { hub.decline(&i.room) }; true.into() }
+            "ignore" => serde_json::json!(hub.invites().first().map(|i| hub.ignore(&i.room, arg.parse().ok()))),
+            "unignore" => serde_json::json!(super::ignore::list().iter().map(|i| super::ignore::remove(&i.id)).collect::<Vec<_>>()),
             "join" => match around.iter().find(|(_, s)| s.card.name == arg).and_then(|(p, s)| Some((p.id.clone(), s.card.room.clone()?))) {
                 Some((id, (room, game))) => { hub.join(&id, &room, &game); true.into() }
                 None => false.into(),

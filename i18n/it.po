@@ -2017,6 +2017,18 @@ msgstr "Cartelle con giochi"
 msgid "Follow the desktop"
 msgstr "Segui il desktop"
 
+msgid "For 1 day"
+msgstr "Per 1 giorno"
+
+msgid "For 1 hour"
+msgstr "Per 1 ora"
+
+msgid "For 1 minute"
+msgstr "Per 1 minuto"
+
+msgid "For 1 week"
+msgstr "Per 1 settimana"
+
 #: src/ui/windows.rs:1219
 msgid "For DOS games' network multiplayer (Doom, Warcraft II, Duke Nukem 3D ...): one player hosts, the others join them over the LAN or the internet"
 msgstr "Per il multigiocatore in rete dei giochi DOS (Doom, Warcraft II, Duke Nukem 3D...): un giocatore ospita, gli altri si collegano via LAN o Internet"
@@ -2060,6 +2072,9 @@ msgstr "Per i giochi PlayStation e di quasi tutte le altre console, dal loro pro
 #: src/ui/arcade.rs:414
 msgid "For the owner…"
 msgstr "Per il gestore…"
+
+msgid "Forever"
+msgstr "Per sempre"
 
 #: src/ui/arcade.rs:912
 msgid "Forget"
@@ -2531,6 +2546,9 @@ msgstr "ID"
 msgid "If this CD came with a PC (an OEM CD), {windows}'s setup still shows a few pages after its first restart: User Information and Product Key, both filled in already (choose Next), and its License Agreement (choose I accept); Windows 98 and 98 SE also show their Start Wizard (choose Finish, Fertig stellen on a German CD)."
 msgstr "Se questo CD era venduto insieme a un PC (un CD OEM), dopo il primo riavvio l'installazione di {windows} mostra ancora alcune pagine: User Information e Product Key, entrambe già compilate (scegli Next), e il suo contratto di licenza (License Agreement: scegli I accept); Windows 98 e 98 SE mostrano anche la loro procedura guidata, Start Wizard (scegli Finish, oppure Fertig stellen su un CD tedesco)."
 
+msgid "Ignore"
+msgstr "Ignora"
+
 #: src/ui/sidebar.rs:358
 msgid "Import a file…"
 msgstr "Importa un file…"
@@ -2746,6 +2764,9 @@ msgstr "Invita"
 #: src/ui/nearby.rs:750
 msgid "Invited"
 msgstr "Invito inviato"
+
+msgid "Invites and games from {name} aren't shown for the time you choose. You can change it in Settings, Player profile."
+msgstr "Gli inviti e i giochi di {name} non vengono mostrati per il tempo che scegli. Puoi cambiarlo in Impostazioni, Profilo giocatore."
 
 #: src/ui/nearby.rs:365
 #: src/ui/nearby.rs:862
@@ -4379,6 +4400,9 @@ msgstr "Giocatori a questo computer"
 msgid "Players on your network"
 msgstr "Giocatori sulla tua rete"
 
+msgid "Players you ignore"
+msgstr "Giocatori che ignori"
+
 #: src/ui/welcome.rs:109
 msgid "Playing"
 msgstr "Gioco"
@@ -5867,6 +5891,9 @@ msgstr "Stereo"
 #: src/psx.rs:26
 msgid "Sticks always on"
 msgstr "Levette sempre attive"
+
+msgid "Stop ignoring"
+msgstr "Non ignorare più"
 
 #: src/ps3.rs:34
 msgid "Stop the game"
@@ -9752,6 +9779,11 @@ msgstr "{n} MB"
 #: src/util.rs:37
 msgid "{n} TB"
 msgstr "{n} TB"
+
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} giorno"
+msgstr[1] "{n} giorni"
 
 #: src/util.rs:65
 msgid "{n} day ago"

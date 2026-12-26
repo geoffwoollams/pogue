@@ -2008,6 +2008,18 @@ msgstr "게임 폴더"
 msgid "Follow the desktop"
 msgstr "데스크톱 설정 따르기"
 
+msgid "For 1 day"
+msgstr "1일 동안"
+
+msgid "For 1 hour"
+msgstr "1시간 동안"
+
+msgid "For 1 minute"
+msgstr "1분 동안"
+
+msgid "For 1 week"
+msgstr "1주 동안"
+
 #: src/ui/windows.rs:1219
 msgid "For DOS games' network multiplayer (Doom, Warcraft II, Duke Nukem 3D ...): one player hosts, the others join them over the LAN or the internet"
 msgstr "DOS 게임의 네트워크 멀티플레이(Doom, Warcraft II, Duke Nukem 3D 등): 한 명이 호스트가 되고, 다른 플레이어는 LAN이나 인터넷으로 참가합니다"
@@ -2051,6 +2063,9 @@ msgstr "PlayStation과 대부분의 다른 콘솔 게임에 다음 시작부터 
 #: src/ui/arcade.rs:414
 msgid "For the owner…"
 msgstr "운영자용…"
+
+msgid "Forever"
+msgstr "계속"
 
 #: src/ui/arcade.rs:912
 msgid "Forget"
@@ -2522,6 +2537,9 @@ msgstr "ID"
 msgid "If this CD came with a PC (an OEM CD), {windows}'s setup still shows a few pages after its first restart: User Information and Product Key, both filled in already (choose Next), and its License Agreement (choose I accept); Windows 98 and 98 SE also show their Start Wizard (choose Finish, Fertig stellen on a German CD)."
 msgstr "이 CD가 PC와 함께 제공된 것(OEM CD)이라면, {windows} 설치 프로그램은 첫 재시작 뒤에도 몇 페이지를 더 보여 줍니다. 이미 채워져 있는 User Information과 Product Key(Next를 선택하세요), 그리고 사용권 계약(License Agreement: I accept를 선택하세요)입니다. Windows 98과 98 SE는 Start Wizard도 보여 줍니다(Finish를 선택하세요. 독일어판 CD에서는 Fertig stellen입니다)."
 
+msgid "Ignore"
+msgstr "무시"
+
 #: src/ui/sidebar.rs:358
 msgid "Import a file…"
 msgstr "파일 가져오기…"
@@ -2736,6 +2754,9 @@ msgstr "초대"
 #: src/ui/nearby.rs:750
 msgid "Invited"
 msgstr "초대함"
+
+msgid "Invites and games from {name} aren't shown for the time you choose. You can change it in Settings, Player profile."
+msgstr "선택한 시간 동안 {name} 님이 보내는 초대와 게임이 표시되지 않습니다. 설정의 플레이어 프로필에서 바꿀 수 있습니다."
 
 #: src/ui/nearby.rs:365
 #: src/ui/nearby.rs:862
@@ -4365,6 +4386,9 @@ msgstr "이 컴퓨터의 플레이어 수"
 msgid "Players on your network"
 msgstr "내 네트워크의 플레이어"
 
+msgid "Players you ignore"
+msgstr "무시하는 플레이어"
+
 #: src/ui/welcome.rs:109
 msgid "Playing"
 msgstr "플레이"
@@ -5849,6 +5873,9 @@ msgstr "스테레오"
 #: src/psx.rs:26
 msgid "Sticks always on"
 msgstr "스틱 항상 켜기"
+
+msgid "Stop ignoring"
+msgstr "무시 해제"
 
 #: src/ps3.rs:34
 msgid "Stop the game"
@@ -9725,6 +9752,10 @@ msgstr "{n}MB"
 #: src/util.rs:37
 msgid "{n} TB"
 msgstr "{n}TB"
+
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n}일"
 
 #: src/util.rs:65
 msgid "{n} day ago"

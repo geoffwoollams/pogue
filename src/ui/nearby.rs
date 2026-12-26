@@ -519,7 +519,34 @@ impl Gui {
             if ui.button(t!("Not now")).clicked() {
                 self.decline(&i.room);
             }
+            if self.arcade.is_none() {
+                self.ignore_menu(ui, i);
+            }
         });
+    }
+
+    /// Nothing more from this player, for a time or forever.
+    fn ignore_menu(&mut self, ui: &mut egui::Ui, i: &Invitation) {
+        let button = egui::Id::new(("ignore", &i.room));
+        let was_focused = ui.data(|d| d.get_temp::<egui::Id>(button)).is_some_and(|b| ui.memory(|m| m.has_focus(b)));
+        let r = ui.menu_button(t!("Ignore"), |ui| {
+            for (n, (label, secs)) in crate::net::ignore::TIMES.into_iter().enumerate() {
+                let choice = ui.button(crate::i18n::tr(label));
+                // (opened from the keyboard or a controller: into the menu)
+                if n == 0 && was_focused {
+                    choice.request_focus();
+                }
+                if choice.clicked() {
+                    if let Err(e) = self.hub.ignore(&i.room, secs) {
+                        self.banner_with(Level::Error, e, vec![]);
+                    }
+                    self.decline(&i.room);
+                    ui.close_menu();
+                }
+            }
+        });
+        ui.data_mut(|d| d.insert_temp(button, r.response.id));
+        r.response.on_hover_text(t!("Invites and games from {name} aren't shown for the time you choose. You can change it in Settings, Player profile.", name = i.name));
     }
 
     fn download(&mut self, inv: Invitation) {
@@ -863,6 +890,26 @@ impl Gui {
                 self.settings.save();
             }
         });
+        let ignored = crate::net::ignore::list();
+        if !ignored.is_empty() {
+            ui.add_space(6.0);
+            ui.label(RichText::new(t!("Players you ignore")).strong());
+        }
+        for i in ignored {
+            ui.horizontal(|ui| {
+                ui.label(&i.name);
+                ui.dim(match i.left() {
+                    None => t!("Forever").into(),
+                    Some(s) if s > 86400 => tn!(s.div_ceil(86400), "{n} day", "{n} days"),
+                    Some(s) => util::human_duration(s.max(1)),
+                });
+                if ui.button(t!("Stop ignoring")).clicked() {
+                    if let Err(e) = crate::net::ignore::remove(&i.id) {
+                        self.banner_with(Level::Error, e, vec![]);
+                    }
+                }
+            });
+        }
         ui.add_space(6.0);
     }
 

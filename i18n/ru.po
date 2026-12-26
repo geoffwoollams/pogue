@@ -2026,6 +2026,18 @@ msgstr "Папки с играми"
 msgid "Follow the desktop"
 msgstr "Как на рабочем столе"
 
+msgid "For 1 day"
+msgstr "На 1 день"
+
+msgid "For 1 hour"
+msgstr "На 1 час"
+
+msgid "For 1 minute"
+msgstr "На 1 минуту"
+
+msgid "For 1 week"
+msgstr "На 1 неделю"
+
 #: src/ui/windows.rs:1219
 msgid "For DOS games' network multiplayer (Doom, Warcraft II, Duke Nukem 3D ...): one player hosts, the others join them over the LAN or the internet"
 msgstr "Для сетевой игры в DOS-играх (Doom, Warcraft II, Duke Nukem 3D...): один игрок создаёт игру, остальные подключаются к нему по локальной сети или через интернет"
@@ -2069,6 +2081,9 @@ msgstr "Для игр PlayStation и большинства других кон�
 #: src/ui/arcade.rs:414
 msgid "For the owner…"
 msgstr "Для владельца…"
+
+msgid "Forever"
+msgstr "Навсегда"
 
 #: src/ui/arcade.rs:912
 msgid "Forget"
@@ -2540,6 +2555,9 @@ msgstr "ID"
 msgid "If this CD came with a PC (an OEM CD), {windows}'s setup still shows a few pages after its first restart: User Information and Product Key, both filled in already (choose Next), and its License Agreement (choose I accept); Windows 98 and 98 SE also show their Start Wizard (choose Finish, Fertig stellen on a German CD)."
 msgstr "Если этот CD шёл в комплекте с ПК (OEM-диск), установщик {windows} после первой перезагрузки всё же показывает несколько страниц: User Information и Product Key, обе уже заполнены (выберите Next), и лицензионное соглашение (License Agreement: выберите I accept); Windows 98 и 98 SE показывают ещё и свой мастер Start Wizard (выберите Finish, на немецком диске — Fertig stellen)."
 
+msgid "Ignore"
+msgstr "Игнорировать"
+
 #: src/ui/sidebar.rs:358
 msgid "Import a file…"
 msgstr "Импортировать файл…"
@@ -2756,6 +2774,9 @@ msgstr "Пригласить"
 #: src/ui/nearby.rs:750
 msgid "Invited"
 msgstr "Приглашение отправлено"
+
+msgid "Invites and games from {name} aren't shown for the time you choose. You can change it in Settings, Player profile."
+msgstr "Приглашения и игры от {name} не показываются в течение выбранного времени. Это можно изменить в настройках, в разделе «Профиль игрока»."
 
 #: src/ui/nearby.rs:365
 #: src/ui/nearby.rs:862
@@ -4393,6 +4414,9 @@ msgstr "Игроков за этим компьютером"
 msgid "Players on your network"
 msgstr "Игроки в вашей сети"
 
+msgid "Players you ignore"
+msgstr "Игроки, которых вы игнорируете"
+
 #: src/ui/welcome.rs:109
 msgid "Playing"
 msgstr "Игра"
@@ -5885,6 +5909,9 @@ msgstr "Стерео"
 #: src/psx.rs:26
 msgid "Sticks always on"
 msgstr "Стики всегда включены"
+
+msgid "Stop ignoring"
+msgstr "Больше не игнорировать"
 
 #: src/ps3.rs:34
 msgid "Stop the game"
@@ -9779,6 +9806,12 @@ msgstr "{n} МБ"
 #: src/util.rs:37
 msgid "{n} TB"
 msgstr "{n} ТБ"
+
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} день"
+msgstr[1] "{n} дня"
+msgstr[2] "{n} дней"
 
 #: src/util.rs:65
 msgid "{n} day ago"

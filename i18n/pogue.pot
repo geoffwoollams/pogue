@@ -987,8 +987,8 @@ msgstr ""
 #: src/ui/dialogs.rs:712
 #: src/ui/dialogs.rs:754
 #: src/ui/mod.rs:2965
-#: src/ui/nearby.rs:612
-#: src/ui/nearby.rs:684
+#: src/ui/nearby.rs:639
+#: src/ui/nearby.rs:711
 #: src/ui/network.rs:218
 #: src/ui/network.rs:389
 #: src/ui/network.rs:451
@@ -1003,7 +1003,7 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: src/net/lobby.rs:1306
+#: src/net/lobby.rs:1314
 #: src/net/receive.rs:728
 #: src/net/receive.rs:792
 #: src/net/receive.rs:859
@@ -1297,7 +1297,7 @@ msgstr ""
 #: src/ui/history.rs:186
 #: src/ui/nearby.rs:369
 #: src/ui/nearby.rs:430
-#: src/ui/nearby.rs:633
+#: src/ui/nearby.rs:660
 #: src/ui/visitor.rs:262
 msgid "Close"
 msgstr ""
@@ -1322,7 +1322,7 @@ msgstr ""
 msgid "Close the game first"
 msgstr ""
 
-#: src/ui/nearby.rs:582
+#: src/ui/nearby.rs:609
 msgid "Close the lobby"
 msgstr ""
 
@@ -1362,12 +1362,12 @@ msgstr ""
 msgid "Connect to and accept connections from your home or work network"
 msgstr ""
 
-#: src/net/lobby.rs:1302
+#: src/net/lobby.rs:1310
 #: src/net/send.rs:475
 msgid "Connecting to {name}"
 msgstr ""
 
-#: src/net/lobby.rs:1327
+#: src/net/lobby.rs:1335
 #: src/net/send.rs:541
 msgid "Connecting to {name} again"
 msgstr ""
@@ -1631,7 +1631,7 @@ msgstr ""
 
 #: src/tray.rs:135
 #: src/ui/nearby.rs:365
-#: src/ui/nearby.rs:862
+#: src/ui/nearby.rs:889
 msgid "Do not disturb"
 msgstr ""
 
@@ -1708,9 +1708,9 @@ msgstr ""
 msgid "Downloading the framework packages it needs"
 msgstr ""
 
-#: src/ui/nearby.rs:556
-#: src/ui/nearby.rs:611
-#: src/ui/nearby.rs:683
+#: src/ui/nearby.rs:583
+#: src/ui/nearby.rs:638
+#: src/ui/nearby.rs:710
 msgid "Downloading the game: {percent}%"
 msgstr ""
 
@@ -1816,7 +1816,7 @@ msgstr ""
 msgid "Every version is ready to play"
 msgstr ""
 
-#: src/ui/nearby.rs:700
+#: src/ui/nearby.rs:727
 msgid "Everybody has the game, and you all see each other."
 msgstr ""
 
@@ -2016,6 +2016,22 @@ msgstr ""
 msgid "Follow the desktop"
 msgstr ""
 
+#: src/net/ignore.rs:11
+msgid "For 1 day"
+msgstr ""
+
+#: src/net/ignore.rs:10
+msgid "For 1 hour"
+msgstr ""
+
+#: src/net/ignore.rs:9
+msgid "For 1 minute"
+msgstr ""
+
+#: src/net/ignore.rs:12
+msgid "For 1 week"
+msgstr ""
+
 #: src/ui/windows.rs:1219
 msgid "For DOS games' network multiplayer (Doom, Warcraft II, Duke Nukem 3D ...): one player hosts, the others join them over the LAN or the internet"
 msgstr ""
@@ -2060,6 +2076,11 @@ msgstr ""
 msgid "For the owner…"
 msgstr ""
 
+#: src/net/ignore.rs:13
+#: src/ui/nearby.rs:902
+msgid "Forever"
+msgstr ""
+
 #: src/ui/arcade.rs:912
 msgid "Forget"
 msgstr ""
@@ -2072,7 +2093,7 @@ msgstr ""
 msgid "Found when Pogue starts while there is none: by your desktop's location service, or else by beaconDB from the Wi-Fi networks around (or your internet address, which is less precise). Place names and the search come from OpenStreetMap. Used from each game's next start."
 msgstr ""
 
-#: src/ui/nearby.rs:930
+#: src/ui/nearby.rs:977
 msgid "Found while Pogue was open:"
 msgstr ""
 
@@ -2368,7 +2389,7 @@ msgstr ""
 msgid "Handheld"
 msgstr ""
 
-#: src/ui/nearby.rs:742
+#: src/ui/nearby.rs:769
 msgid "Has a lobby for {title}"
 msgstr ""
 
@@ -2426,7 +2447,7 @@ msgstr ""
 msgid "Home"
 msgstr ""
 
-#: src/ui/nearby.rs:665
+#: src/ui/nearby.rs:692
 msgid "Host"
 msgstr ""
 
@@ -2460,7 +2481,7 @@ msgstr ""
 msgid "How large the game is in its window"
 msgstr ""
 
-#: src/ui/nearby.rs:675
+#: src/ui/nearby.rs:702
 msgid "How long a message to the host and back takes. Under 30 is good."
 msgstr ""
 
@@ -2518,7 +2539,7 @@ msgstr ""
 msgid "How the picture is made larger. Scanlines look like an old television."
 msgstr ""
 
-#: src/ui/nearby.rs:626
+#: src/ui/nearby.rs:653
 msgid "I'm ready"
 msgstr ""
 
@@ -2528,6 +2549,10 @@ msgstr ""
 
 #: src/ui/windows.rs:625
 msgid "If this CD came with a PC (an OEM CD), {windows}'s setup still shows a few pages after its first restart: User Information and Product Key, both filled in already (choose Next), and its License Agreement (choose I accept); Windows 98 and 98 SE also show their Start Wizard (choose Finish, Fertig stellen on a German CD)."
+msgstr ""
+
+#: src/ui/nearby.rs:532
+msgid "Ignore"
 msgstr ""
 
 #: src/ui/sidebar.rs:361
@@ -2737,25 +2762,29 @@ msgstr ""
 msgid "Installing {title} {version}"
 msgstr ""
 
-#: src/ui/nearby.rs:750
+#: src/ui/nearby.rs:777
 msgid "Invite"
 msgstr ""
 
-#: src/ui/nearby.rs:548
-#: src/ui/nearby.rs:750
+#: src/ui/nearby.rs:575
+#: src/ui/nearby.rs:777
 msgid "Invited"
 msgstr ""
 
+#: src/ui/nearby.rs:549
+msgid "Invites and games from {name} aren't shown for the time you choose. You can change it in Settings, Player profile."
+msgstr ""
+
 #: src/ui/nearby.rs:365
-#: src/ui/nearby.rs:862
+#: src/ui/nearby.rs:889
 msgid "Invites wait here without a notice."
 msgstr ""
 
-#: src/ui/nearby.rs:547
+#: src/ui/nearby.rs:574
 msgid "Inviting…"
 msgstr ""
 
-#: src/ui/nearby.rs:743
+#: src/ui/nearby.rs:770
 msgid "Isn't playing at the moment"
 msgstr ""
 
@@ -2799,7 +2828,7 @@ msgstr ""
 msgid "It starts on MS-DOS {version} ({file}). What Windows changes on its hard disk is copied back into the C: folder when it ends."
 msgstr ""
 
-#: src/ui/nearby.rs:580
+#: src/ui/nearby.rs:607
 msgid "It starts only for those who are ready."
 msgstr ""
 
@@ -2913,7 +2942,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/ui/nearby.rs:506
-#: src/ui/nearby.rs:755
+#: src/ui/nearby.rs:782
 msgid "Join"
 msgstr ""
 
@@ -2933,7 +2962,7 @@ msgstr ""
 msgid "Join the computer hosting the game, by its address"
 msgstr ""
 
-#: src/ui/nearby.rs:596
+#: src/ui/nearby.rs:623
 msgid "Joining…"
 msgstr ""
 
@@ -3086,7 +3115,7 @@ msgstr ""
 msgid "Last opened"
 msgstr ""
 
-#: src/ui/nearby.rs:942
+#: src/ui/nearby.rs:989
 msgid "Later"
 msgstr ""
 
@@ -3107,7 +3136,7 @@ msgstr ""
 msgid "Leave pictures out"
 msgstr ""
 
-#: src/ui/nearby.rs:633
+#: src/ui/nearby.rs:660
 msgid "Leave the lobby"
 msgstr ""
 
@@ -3279,7 +3308,7 @@ msgstr ""
 msgid "Looking for other Pogues on this network…"
 msgstr ""
 
-#: src/ui/nearby.rs:715
+#: src/ui/nearby.rs:742
 msgid "Looking for other players…"
 msgstr ""
 
@@ -3705,7 +3734,7 @@ msgstr ""
 msgid "Not now"
 msgstr ""
 
-#: src/ui/nearby.rs:549
+#: src/ui/nearby.rs:576
 msgid "Not now, they say"
 msgstr ""
 
@@ -3717,7 +3746,7 @@ msgstr ""
 msgid "Not opened yet"
 msgstr ""
 
-#: src/ui/nearby.rs:669
+#: src/ui/nearby.rs:696
 msgid "Not ready yet"
 msgstr ""
 
@@ -3914,7 +3943,7 @@ msgstr ""
 msgid "Online and LAN multiplayer sessions"
 msgstr ""
 
-#: src/ui/nearby.rs:567
+#: src/ui/nearby.rs:594
 msgid "Only for those who have the game: it can't be sent ({reason})."
 msgstr ""
 
@@ -4067,7 +4096,7 @@ msgstr ""
 msgid "Other Pogues on this network see this computer by its name and can offer it games and saves. Nothing comes without you accepting it here."
 msgstr ""
 
-#: src/ui/nearby.rs:860
+#: src/ui/nearby.rs:887
 msgid "Other Pogues on your network and VPNs see your gamertag, your picture and the game you're playing, and can invite you."
 msgstr ""
 
@@ -4370,12 +4399,16 @@ msgstr ""
 msgid "Players at other computers have a controller of this one console. Choose it in the game's menu, or let it start with the game."
 msgstr ""
 
-#: src/ui/nearby.rs:644
+#: src/ui/nearby.rs:671
 msgid "Players at this computer"
 msgstr ""
 
-#: src/ui/nearby.rs:727
+#: src/ui/nearby.rs:754
 msgid "Players on your network"
+msgstr ""
+
+#: src/ui/nearby.rs:896
+msgid "Players you ignore"
 msgstr ""
 
 #: src/ui/welcome.rs:109
@@ -4386,11 +4419,11 @@ msgstr ""
 #: src/ui/nearby.rs:300
 #: src/ui/nearby.rs:348
 #: src/ui/nearby.rs:416
-#: src/ui/nearby.rs:855
+#: src/ui/nearby.rs:882
 msgid "Playing nearby"
 msgstr ""
 
-#: src/ui/nearby.rs:741
+#: src/ui/nearby.rs:768
 msgid "Plays {title}"
 msgstr ""
 
@@ -4736,7 +4769,7 @@ msgstr ""
 msgid "Ready"
 msgstr ""
 
-#: src/ui/nearby.rs:667
+#: src/ui/nearby.rs:694
 msgid "Ready to play"
 msgstr ""
 
@@ -4758,7 +4791,7 @@ msgid_plural "Received {n} games from {name}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/net/lobby.rs:1348
+#: src/net/lobby.rs:1356
 msgid "Received {title} from {name}"
 msgstr ""
 
@@ -4772,7 +4805,7 @@ msgstr ""
 msgid "Receiving from {name} ({n} of {of}): {what}"
 msgstr ""
 
-#: src/ui/nearby.rs:527
+#: src/ui/nearby.rs:554
 msgid "Receiving {title} from {name}"
 msgstr ""
 
@@ -5237,7 +5270,7 @@ msgstr ""
 msgid "Send analytics each time Pogue opens"
 msgstr ""
 
-#: src/ui/nearby.rs:677
+#: src/ui/nearby.rs:704
 msgid "Send away"
 msgstr ""
 
@@ -5337,7 +5370,7 @@ msgstr ""
 msgid "Set up {title}"
 msgstr ""
 
-#: src/ui/nearby.rs:618
+#: src/ui/nearby.rs:645
 msgid "Setting the game up…"
 msgstr ""
 
@@ -5357,7 +5390,7 @@ msgstr ""
 msgid "Setting up this computer for Android games"
 msgstr ""
 
-#: src/net/lobby.rs:1346
+#: src/net/lobby.rs:1354
 #: src/net/receive.rs:736
 #: src/ui/network.rs:149
 msgid "Setting up what {name} sent"
@@ -5716,7 +5749,7 @@ msgstr ""
 msgid "Some saves here are newer than those coming."
 msgstr ""
 
-#: src/ui/nearby.rs:573
+#: src/ui/nearby.rs:600
 msgid "Somebody has to be ready first."
 msgstr ""
 
@@ -5781,7 +5814,7 @@ msgstr ""
 msgid "Start another program in the game's package instead of the one its manifest names: a launcher, a tool or a second game beside it"
 msgstr ""
 
-#: src/ui/nearby.rs:572
+#: src/ui/nearby.rs:599
 msgid "Start for everyone"
 msgstr ""
 
@@ -5867,6 +5900,10 @@ msgstr ""
 msgid "Sticks always on"
 msgstr ""
 
+#: src/ui/nearby.rs:906
+msgid "Stop ignoring"
+msgstr ""
+
 #: src/ps3.rs:34
 msgid "Stop the game"
 msgstr ""
@@ -5926,7 +5963,7 @@ msgstr ""
 msgid "Tab"
 msgstr ""
 
-#: src/ui/nearby.rs:558
+#: src/ui/nearby.rs:585
 msgid "Take back"
 msgstr ""
 
@@ -6168,11 +6205,11 @@ msgstr ""
 msgid "The game isn't in your library, and can't be sent. Once you have added it, you can join."
 msgstr ""
 
-#: src/ui/nearby.rs:623
+#: src/ui/nearby.rs:650
 msgid "The game isn't in your library. An invite from {name} may bring it."
 msgstr ""
 
-#: src/ui/nearby.rs:755
+#: src/ui/nearby.rs:782
 msgid "The game isn't in your library. Ask {name} to invite you: the invite may bring it."
 msgstr ""
 
@@ -6197,7 +6234,7 @@ msgstr ""
 msgid "The game sees no joystick: the controller acts only as these keys."
 msgstr ""
 
-#: src/ui/nearby.rs:629
+#: src/ui/nearby.rs:656
 msgid "The game starts by itself once {name} starts it for everyone."
 msgstr ""
 
@@ -6284,7 +6321,7 @@ msgstr ""
 msgid "The installer's prefix is still in {folder}; delete it if you don't need it."
 msgstr ""
 
-#: src/ui/nearby.rs:550
+#: src/ui/nearby.rs:577
 msgid "The invite was taken back"
 msgstr ""
 
@@ -6305,7 +6342,7 @@ msgstr ""
 msgid "The list isn't used until this is right."
 msgstr ""
 
-#: src/net/lobby.rs:1106
+#: src/net/lobby.rs:1114
 msgid "The lobby is closed."
 msgstr ""
 
@@ -6557,7 +6594,7 @@ msgstr ""
 msgid "They can take the one suggested. Games and other visitors see it, and it goes when the session ends. Your own gamertag stays as it is."
 msgstr ""
 
-#: src/net/lobby.rs:1025
+#: src/net/lobby.rs:1033
 msgid "They can't be found on the network any more."
 msgstr ""
 
@@ -6565,7 +6602,7 @@ msgstr ""
 msgid "They count from the game's next start."
 msgstr ""
 
-#: src/ui/nearby.rs:720
+#: src/ui/nearby.rs:747
 msgid "They need Pogue open, or kept running, with \"Visible to other players\" on. One that isn't found, over some VPNs for example, can be named in Settings, Network."
 msgstr ""
 
@@ -6586,8 +6623,8 @@ msgid "This computer (its kind, system, graphics drivers, screens and controller
 msgstr ""
 
 #: src/ui/nearby.rs:499
-#: src/ui/nearby.rs:621
-#: src/ui/nearby.rs:755
+#: src/ui/nearby.rs:648
+#: src/ui/nearby.rs:782
 msgid "This computer doesn't have this game."
 msgstr ""
 
@@ -6687,7 +6724,7 @@ msgstr ""
 msgid "Those that are still in your folders come back to the library."
 msgstr ""
 
-#: src/ui/nearby.rs:566
+#: src/ui/nearby.rs:593
 msgid "Those you invite who don't have the game can download it from you ({size}). Your saves stay here."
 msgstr ""
 
@@ -6707,11 +6744,11 @@ msgstr ""
 msgid "Title bar:"
 msgstr ""
 
-#: src/ui/nearby.rs:764
+#: src/ui/nearby.rs:791
 msgid "To invite somebody, close this and press the two people on a game's picture."
 msgstr ""
 
-#: src/ui/nearby.rs:767
+#: src/ui/nearby.rs:794
 msgid "To invite somebody, open a game's menu and choose \"Play with others nearby…\"."
 msgstr ""
 
@@ -6909,7 +6946,7 @@ msgstr ""
 msgid "Update and restart"
 msgstr ""
 
-#: src/ui/nearby.rs:937
+#: src/ui/nearby.rs:984
 msgid "Update now"
 msgstr ""
 
@@ -6930,7 +6967,7 @@ msgstr ""
 msgid "Updated"
 msgstr ""
 
-#: src/ui/nearby.rs:886
+#: src/ui/nearby.rs:933
 msgid "Updated while Pogue's window was closed: {what}"
 msgstr ""
 
@@ -6947,7 +6984,7 @@ msgstr ""
 msgid "Updates and reports"
 msgstr ""
 
-#: src/ui/nearby.rs:929
+#: src/ui/nearby.rs:976
 msgid "Updates are ready"
 msgstr ""
 
@@ -7172,7 +7209,7 @@ msgstr ""
 
 #: src/tray.rs:134
 #: src/ui/nearby.rs:362
-#: src/ui/nearby.rs:857
+#: src/ui/nearby.rs:884
 msgid "Visible to other players"
 msgstr ""
 
@@ -7340,7 +7377,7 @@ msgstr ""
 msgid "What the installer installed is still in {prefix}; delete it if you don't need it."
 msgstr ""
 
-#: src/net/lobby.rs:1356
+#: src/net/lobby.rs:1364
 msgid "What was sent isn't the game of the invite."
 msgstr ""
 
@@ -7686,7 +7723,7 @@ msgstr ""
 msgid "You will be called {name}."
 msgstr ""
 
-#: src/ui/nearby.rs:942
+#: src/ui/nearby.rs:989
 msgid "You're asked again tomorrow."
 msgstr ""
 
@@ -7738,7 +7775,7 @@ msgstr ""
 msgid "Your library opens once Windows games are ready. The rest goes on in the background."
 msgstr ""
 
-#: src/ui/nearby.rs:535
+#: src/ui/nearby.rs:562
 msgid "Your lobby for {title}"
 msgstr ""
 
@@ -9540,7 +9577,7 @@ msgstr ""
 msgid "{link}: plays it from a link, a shortcut or a terminal. Click to copy the link."
 msgstr ""
 
-#: src/ui/nearby.rs:675
+#: src/ui/nearby.rs:702
 msgid "{ms} ms"
 msgstr ""
 
@@ -9572,7 +9609,7 @@ msgstr ""
 msgid "{name} can't be invited now"
 msgstr ""
 
-#: src/net/lobby.rs:1308
+#: src/net/lobby.rs:1316
 #: src/net/send.rs:49
 msgid "{name} can't be reached"
 msgstr ""
@@ -9710,11 +9747,11 @@ msgstr ""
 msgid "{name}'s Pogue is too new for this one: update Pogue"
 msgstr ""
 
-#: src/net/lobby.rs:1234
+#: src/net/lobby.rs:1242
 msgid "{name}'s Pogue is too old to play together with this one: it needs an update."
 msgstr ""
 
-#: src/ui/nearby.rs:591
+#: src/ui/nearby.rs:618
 msgid "{name}'s lobby for {title}"
 msgstr ""
 
@@ -9755,6 +9792,12 @@ msgstr ""
 #: src/util.rs:37
 msgid "{n} TB"
 msgstr ""
+
+#: src/ui/nearby.rs:903
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/util.rs:65
 msgid "{n} day ago"
@@ -9880,7 +9923,7 @@ msgid_plural "{n} more games in your folders can be installed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/nearby.rs:672
+#: src/ui/nearby.rs:699
 msgid "{n} player"
 msgid_plural "{n} players"
 msgstr[0] ""
@@ -9939,7 +9982,7 @@ msgstr ""
 msgid "{slot} is the version of {name} set up now: switch to another one first, or remove the app"
 msgstr ""
 
-#: src/ui/nearby.rs:556
+#: src/ui/nearby.rs:583
 msgid "{step}: {percent}%"
 msgstr ""
 
@@ -10233,7 +10276,7 @@ msgstr ""
 msgid "{what} ({why})"
 msgstr ""
 
-#: src/ui/nearby.rs:889
+#: src/ui/nearby.rs:936
 msgid "{what} couldn't be updated: {why}"
 msgstr ""
 

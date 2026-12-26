@@ -297,12 +297,12 @@ fn answer(s: std::net::TcpStream, id: &Identity, hub: &Arc<super::lobby::Hub>, e
         wake();
         return Ok(());
     }
-    // too many offers, or this sender declined a moment ago
+    // too many offers, or this sender declined a moment ago, or ignored
     {
         let mut recent = RECENT.lock().unwrap();
         recent.retain(|t| t.elapsed() < Duration::from_secs(60));
         let asking = ASKING.lock().unwrap();
-        if muted(&fp, &ip_s) || recent.len() >= 10 || asking.len() >= 3 || asking.contains(&fp) {
+        if muted(&fp, &ip_s) || super::ignore::is_ignored(&fp) || recent.len() >= 10 || asking.len() >= 3 || asking.contains(&fp) {
             return decline(&mut ch, &t!("{name} is busy: try again in a minute", name = mine.name));
         }
         recent.push(Instant::now());

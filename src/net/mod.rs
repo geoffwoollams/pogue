@@ -9,6 +9,7 @@
 //! (bundle.rs, as a .pogue bundle's). What's said is in proto.rs.
 pub mod discover;
 pub mod identity;
+pub mod ignore;
 pub mod pair;
 pub mod proto;
 pub mod lobby;

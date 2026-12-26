@@ -840,7 +840,7 @@ impl Hub {
         room
     }
 
-    /// An invite came: kept, and the player told, unless this one was told "not now" a moment ago.
+    /// An invite came: kept, and the player told.
     fn invited(self: &Arc<Self>, id: &str, i: InviteSay) {
         let name = clean_name(&i.name);
         let Some(game) = i.game.cleaned().filter(|_| is_id(&i.room) && is_id(&i.key)) else { return };
@@ -982,6 +982,14 @@ impl Hub {
         std::thread::spawn(move || {
             let _ = hub.call(&peer).and_then(|mut ch| ch.send_json(&Msg::No { room: i.room, key: i.key }).and_then(|_| ch.recv_json::<Msg>(proto::SMALL_LIMIT)));
         });
+    }
+
+    /// Nothing more from who sent this invite, for so many seconds or forever. The invite is declined.
+    pub fn ignore(self: &Arc<Self>, room: &str, secs: Option<u64>) -> Result<(), String> {
+        let Some(i) = self.invites().into_iter().find(|i| i.room == room) else { return Ok(()) };
+        let r = super::ignore::add(&i.id, &i.name, secs);
+        self.decline(room);
+        r
     }
 
     /// Accept an invite: into the lobby. What it needs to get the game's files comes back.
@@ -1245,7 +1253,7 @@ pub(super) fn answer(hub: &Arc<Hub>, mut ch: Channel, first: Msg) -> Result<(), 
         Msg::Who { picture } => ch.send_json(&Msg::Card(hub.my_card(picture))),
         Msg::Invite(i) if !somebody_here() => ch.send_json(&Msg::No { room: i.room, key: i.key }),
         Msg::Invite(i) => {
-            if !super::receive::muted(&id, "") {
+            if !super::receive::muted(&id, "") && !super::ignore::is_ignored(&id) {
                 hub.invited(&id, i);
             }
             ch.send_json(&Msg::Got)

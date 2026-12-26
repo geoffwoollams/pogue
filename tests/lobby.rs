@@ -289,6 +289,49 @@ fn invited_downloaded_and_started() {
     ben.until("happened", |v| v.as_array().unwrap().iter().any(|h| h.as_str().unwrap().starts_with("out: ")));
 }
 
+/// Somebody ignored is told no once, and nothing of theirs is shown until the time is over.
+#[test]
+fn ignored_for_a_time() {
+    if !inside("ignored_for_a_time") {
+        return;
+    }
+    let mut net = Net::new("ignored");
+    let [ana, ben, _] = &mut net.all[..] else { unreachable!() };
+    ana.game("Kites 000001", 3000);
+    for s in [&mut *ana, &mut *ben] {
+        s.open(true);
+    }
+    ana.sees("Ben");
+    ben.sees("Ana");
+    ana.say("open\tpsp:kites-000001");
+    ana.until("host", |v| v["files"].as_str().unwrap().starts_with("Yes("));
+    let waiting = |v: &Value| v["invited"][0][1] == "Waiting";
+    for time in ["12", "forever"] {
+        ana.say("invite\tBen");
+        ben.until("invites", |v| v.as_array().unwrap().len() == 1);
+        assert_eq!(ben.say(&format!("ignore\t{time}")), serde_json::json!({"Ok": null}));
+        assert_eq!(ben.say("invites"), serde_json::json!([]));
+        ana.until("host", |v| v["invited"][0][1] == "Declined");
+        ana.say("invite\tBen");
+        ana.until("host", waiting);
+        std::thread::sleep(Duration::from_secs(1));
+        assert_eq!(ben.say("invites"), serde_json::json!([]), "ignored for {time}");
+        ana.say("uninvite\tBen");
+        if time == "forever" {
+            // (kept: also after the next start)
+            ben.quit();
+            ben.start(&[]);
+            assert_eq!(ben.say("unignore"), serde_json::json!([{"Ok": null}]));
+            ana.sees("Ben");
+            ben.sees("Ana");
+        } else {
+            std::thread::sleep(Duration::from_secs(12));
+        }
+    }
+    ana.say("invite\tBen");
+    ben.until("invites", |v| v.as_array().unwrap().len() == 1);
+}
+
 /// Visitors at computers in arcade mode invite each other, and each thing is told to the owner's desk once, by the computer
 /// where it was done.
 #[test]
