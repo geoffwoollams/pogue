@@ -10,13 +10,13 @@ use x11rb::protocol::xproto::{AtomEnum, ClientMessageEvent, ConfigureWindowAux, 
 use x11rb::rust_connection::RustConnection;
 
 /// A process's process group, and whether it runs in Wine prefix `prefix`.
-fn pgid_of(pid: u32) -> Option<i32> {
+pub fn pgid_of(pid: u32) -> Option<i32> {
     let stat = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
     // pid (comm) state ppid pgrp ...: after the last ')', as comm may hold spaces and parentheses
     stat.rsplit_once(')')?.1.split_whitespace().nth(2)?.parse().ok()
 }
 
-fn in_prefix(pid: u32, prefix: &std::path::Path) -> bool {
+pub fn in_prefix(pid: u32, prefix: &std::path::Path) -> bool {
     let Ok(env) = std::fs::read(format!("/proc/{pid}/environ")) else { return false };
     let want = format!("WINEPREFIX={}", prefix.display());
     env.split(|&b| b == 0).any(|v| v == want.as_bytes() || v == format!("{want}/").as_bytes())
@@ -74,12 +74,42 @@ impl X {
         self.window_list(self.active).first().copied()
     }
 
+    fn ask_to_close(&self, theirs: impl Fn(i32) -> bool) -> Option<bool> {
+        let atom = |n: &str| self.conn.intern_atom(false, n.as_bytes()).ok()?.reply().ok().map(|r| r.atom);
+        let (protocols, delete) = (atom("WM_PROTOCOLS")?, atom("WM_DELETE_WINDOW")?);
+        let mut windows = self.window_list(self.stacking);
+        if windows.is_empty() {
+            // no window manager that lists them: they are the screen's own
+            windows = self.conn.query_tree(self.root).ok()?.reply().ok()?.children;
+        }
+        let closes = |w: Window| {
+            let r = self.conn.get_property(false, w, protocols, AtomEnum::ATOM, 0, 32).ok()?.reply().ok()?;
+            let found = r.value32()?.any(|a| a == delete);
+            Some(found)
+        };
+        let mut asked = false;
+        for w in windows {
+            if self.pid(w).is_some_and(|p| theirs(p as i32)) && closes(w) == Some(true) {
+                let event = ClientMessageEvent::new(32, w, protocols, [delete, x11rb::CURRENT_TIME, 0, 0, 0]);
+                asked |= self.conn.send_event(false, w, EventMask::NO_EVENT, event).is_ok();
+            }
+        }
+        // (an answer means that the server has them all, before this connection goes)
+        self.conn.get_input_focus().ok()?.reply().ok()?;
+        Some(asked)
+    }
+
     fn activate(&self, w: Window) {
         let event = ClientMessageEvent::new(32, w, self.active, [2u32, 0, 0, 0, 0]);
         let _ = self.conn.send_event(false, self.root, EventMask::SUBSTRUCTURE_REDIRECT | EventMask::SUBSTRUCTURE_NOTIFY, event);
         let _ = self.conn.configure_window(w, &ConfigureWindowAux::new().stack_mode(StackMode::ABOVE));
         let _ = self.conn.flush();
     }
+}
+
+/// Ask the windows of these processes to close, as their X button would, so that a game can save. Whether there was one to ask.
+pub fn ask_to_close(theirs: impl Fn(i32) -> bool) -> bool {
+    X::connect().and_then(|x| x.ask_to_close(theirs)).unwrap_or(false)
 }
 
 /// Bring the game's window to the front, and wait (up to `wait`) until the window manager has made it the active

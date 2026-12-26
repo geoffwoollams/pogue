@@ -260,9 +260,12 @@ pub fn main(what: &str) -> i32 {
         g.store(true, Ordering::SeqCst);
     });
     let h = Helper { ctx: Ctx::quiet().with_cancel(gone.clone()), gone };
-    let r = if what == "look" { h.look().and_then(|new| h.prefixes().map(|_| new)) } else { h.prefixes().map(|_| None) };
-    // Pogue itself comes last
-    let r = r.and_then(|new| new.map_or(Ok(()), |r| h.pogue(&r)));
+    // (a new Pogue does the rest itself, once it is in place)
+    let r = match if what == "look" { h.look() } else { Ok(false) } {
+        Ok(true) => Ok(()),
+        Ok(false) => h.prefixes(),
+        Err(e) => Err(e),
+    };
     match r {
         Ok(()) => say(Line::End),
         Err(Stop::Later) => say(Line::Later),
@@ -307,19 +310,26 @@ impl Helper {
         Ok(())
     }
 
-    /// Look, and update what games run on. What is there of Pogue itself, if it is to be installed.
-    fn look(&self) -> Result<Option<github::Release>, Stop> {
+    /// Look, and update what games run on. Pogue itself comes first, as a new one may handle the rest in another way: true when
+    /// it is there to change places with, and nothing else was touched.
+    fn look(&self) -> Result<bool, Stop> {
         let settings = Settings::load();
         let found: Found = match daily::find(&settings) {
             Ok(f) => f,
             Err(e) => {
                 eprintln!("pogue: looking for updates: {e}");
                 say(Line::Offline);
-                return Ok(None);
+                return Ok(false);
             }
         };
         for n in found.names() {
             say(Line::Found(n));
+        }
+        let tried = std::fs::read_to_string(given_up()).unwrap_or_default();
+        if let Some(r) = found.pogue.as_ref().filter(|r| settings.auto_update_self && tried != daily::pogue_name(r)) {
+            if self.pogue(r)? {
+                return Ok(true);
+            }
         }
         if settings.auto_update_runtime {
             // (the first one is the window's to fetch)
@@ -340,11 +350,11 @@ impl Helper {
                 self.put(&daily::console_name(*c), |ctx| c.set_up(ctx))?;
             }
         }
-        let tried = std::fs::read_to_string(given_up()).unwrap_or_default();
-        Ok(found.pogue.filter(|r| settings.auto_update_self && tried != daily::pogue_name(r)))
+        Ok(false)
     }
 
-    fn pogue(&self, r: &github::Release) -> Result<(), Stop> {
+    /// Whether the new one was fetched.
+    fn pogue(&self, r: &github::Release) -> Result<bool, Stop> {
         self.go_on()?;
         let name = daily::pogue_name(r);
         let fetched = selfinstall::exe_path().and_then(|e| Some(e.parent()?.to_path_buf())).ok_or("no folder".to_string()).and_then(|dir| {
@@ -359,11 +369,16 @@ impl Helper {
             done.map(|_| new)
         });
         match fetched {
-            Ok(new) => say(Line::Ready(new, name)),
-            Err(_) if self.gone.load(Ordering::SeqCst) => return Err(Stop::Gone),
-            Err(e) => failed(&name, e),
+            Ok(new) => {
+                say(Line::Ready(new, name));
+                Ok(true)
+            }
+            Err(_) if self.gone.load(Ordering::SeqCst) => Err(Stop::Gone),
+            Err(e) => {
+                failed(&name, e);
+                Ok(false)
+            }
         }
-        Ok(())
     }
 
     /// The games' prefixes, one after the other. Each is finished once it was begun: a game that starts in it meanwhile waits.

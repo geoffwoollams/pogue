@@ -1278,6 +1278,10 @@ msgstr "선택 해제"
 msgid "Click in its window to use the mouse; Ctrl+F10 lets it go."
 msgstr "마우스를 쓰려면 창 안을 클릭하세요. Ctrl+F10을 누르면 마우스가 풀려납니다."
 
+#: src/ui/ready.rs
+msgid "Click to update"
+msgstr "클릭해서 업데이트"
+
 #: src/run_mode.rs:264
 #: src/ui/arcade.rs:429
 #: src/ui/consoles.rs:458
@@ -1333,6 +1337,10 @@ msgstr "손님의 게임을 닫고 저장한 데이터를 삭제합니다."
 #: src/ui/tutorial.rs:221
 msgid "Closing a game"
 msgstr "게임 닫기"
+
+#: src/ui/game_menu.rs
+msgid "Closing…"
+msgstr "닫는 중…"
 
 #: src/standard.rs:164
 msgid "Colour"
@@ -3550,6 +3558,10 @@ msgstr "처음 그릴 때"
 msgid "New releases download in the background and are put in place once no game is running."
 msgstr "새 릴리스는 백그라운드에서 다운로드되고, 실행 중인 게임이 없을 때 적용됩니다."
 
+#: src/ui/ready.rs
+msgid "Newest"
+msgstr "최신 버전"
+
 #: src/ui/tutorial.rs:240
 msgid "Next"
 msgstr "다음"
@@ -3736,6 +3748,10 @@ msgstr "{name}에게서 받지 않았습니다. 제작자가 공개한 것과 �
 #: src/ui/folders.rs:283
 msgid "Not there at the moment. Its games stay in the library."
 msgstr "지금은 폴더를 찾을 수 없습니다. 게임은 라이브러리에 그대로 남습니다."
+
+#: src/ui/ready.rs
+msgid "Not updated"
+msgstr "업데이트되지 않음"
 
 #: src/knownapps_schema.rs:198
 #: src/knownapps_schema.rs:222
@@ -5723,6 +5739,10 @@ msgstr "일부 게임은 추가했지만 모두 추가하지는 못했습니다:
 msgid "Some saves here are newer than those coming."
 msgstr "여기 있는 저장 데이터 일부가 받을 것보다 더 새롭습니다."
 
+#: src/ui/ready.rs
+msgid "Some updates didn't finish"
+msgstr "일부 업데이트가 끝나지 않았습니다"
+
 #: src/ui/nearby.rs:573
 msgid "Somebody has to be ready first."
 msgstr "먼저 한 명 이상 준비해야 합니다."
@@ -6213,6 +6233,10 @@ msgstr "{name} 님이 모두의 게임을 시작하면 여기서도 자동으로
 msgid "The game starts without any network: no ads, no online play and nothing sent. For a running game, it counts from its next start."
 msgstr "게임이 네트워크 없이 시작됩니다. 광고도 온라인 플레이도 없고 아무것도 전송되지 않습니다. 실행 중인 게임에는 다음 시작부터 적용됩니다."
 
+#: src/ui/sidebar.rs
+msgid "The game was asked to close, so that it can save. Click to end it now."
+msgstr "게임이 저장할 수 있도록 닫기를 요청했습니다. 지금 바로 끝내려면 클릭하세요."
+
 #: src/ui/windows.rs:1544
 msgid "The game's CD as a .cue (with its .bin or .wav tracks) or .iso image; choose one per disc for a game on several (Ctrl+F4 changes disc in DOS games)"
 msgstr "게임 CD의 .cue(.bin이나 .wav 트랙 포함) 또는 .iso 이미지. 여러 디스크 게임은 디스크마다 하나씩 선택하세요(DOS 게임에서 Ctrl+F4로 디스크 교체)"
@@ -6443,6 +6467,10 @@ msgstr "시간을 저장하지 못했습니다. 디스크가 가득 찼나요?"
 #: src/ui/arcade.rs:799
 msgid "The two aren't the same."
 msgstr "두 코드가 일치하지 않습니다."
+
+#: src/ui/ready.rs
+msgid "The updates are in place"
+msgstr "업데이트가 설치되었습니다"
 
 #: src/ui/arcade.rs:977
 msgid "The visitor's game stays paused until you give more time or end the session."
@@ -6914,6 +6942,10 @@ msgstr "Pogue를 {version}(으)로 업데이트"
 msgid "Update and restart"
 msgstr "업데이트 후 다시 시작"
 
+#: src/ui/ready.rs
+msgid "Update available"
+msgstr "업데이트 있음"
+
 #: src/ui/nearby.rs:937
 msgid "Update now"
 msgstr "지금 업데이트"
@@ -6981,6 +7013,10 @@ msgstr "새 Wine에 맞게 게임의 Wine 프리픽스 업데이트 중({n}개 �
 #: src/ui/android.rs:105
 msgid "Updating what Android games run on"
 msgstr "Android 게임 실행 환경 업데이트 중"
+
+#: src/ui/ready.rs
+msgid "Updating what your games run on"
+msgstr "게임 실행 환경 업데이트 중"
 
 #: src/ui/consoles.rs:145
 msgid "Updating what {console} games run on"
@@ -7308,6 +7344,10 @@ msgstr "이 게임에서 컨트롤러의 각 버튼과 스틱이 하는 일"
 #: src/ui/dialogs.rs:1116
 msgid "What games may do online. Games that check Xbox Live's privileges (most do) follow these: switched off, they act as for a child's account."
 msgstr "게임이 온라인에서 할 수 있는 일입니다. Xbox Live 권한을 확인하는 게임(대부분)은 이를 따르며, 끄면 자녀 계정처럼 동작합니다."
+
+#: src/ui/dialogs.rs
+msgid "What games run on"
+msgstr "게임 실행 환경"
 
 #: src/ui/arcade.rs:1001
 msgid "What games run on comes from there too, so that it is downloaded only once: Microsoft's runtimes, fonts, pictures and a console's own software."
@@ -7675,6 +7715,10 @@ msgstr "이 창에 패키지 파일, Windows 설치 프로그램이나 프로그
 msgid "You can change these later in Settings."
 msgstr "나중에 설정에서 바꿀 수 있습니다."
 
+#: src/ui/ready.rs
+msgid "You can play and add games meanwhile."
+msgstr "그동안 게임을 플레이하고 추가할 수 있습니다."
+
 #: src/ui/ready.rs:371
 msgid "You can play and add games meanwhile. This is done once."
 msgstr "그동안 게임을 플레이하고 추가할 수 있습니다. 이 작업은 한 번만 합니다."
@@ -7728,6 +7772,10 @@ msgstr "내 게임"
 #: src/ui/tutorial.rs:183
 msgid "Your game · Paused"
 msgstr "내 게임 · 일시 정지됨"
+
+#: src/ui/ready.rs
+msgid "Your games go on with what was there before."
+msgstr "게임은 이전 버전으로 계속 실행됩니다."
 
 #: src/ui/visitor.rs:190
 #: src/ui/visitor.rs:238

@@ -102,7 +102,12 @@ impl Gui {
 
     /// Bring what Android games run on up to date, in the background: put in place once none of them is running.
     pub(super) fn android_update(&mut self) {
+        let before = self.android_job();
         self.android_set_up(t!("Updating what Android games run on").into());
+        self.ready.available.android = false;
+        if let Some(id) = self.android_job().filter(|_| before.is_none()) {
+            self.show_update(|r| r.android = Some(id));
+        }
     }
 
     /// The job for Android games finished: on to what waited for it.

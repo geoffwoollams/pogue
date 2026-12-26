@@ -2,7 +2,7 @@
 //! that one), what old and newer Windows games need (setup.rs), and what the consoles' and Android games run on. Nothing is
 //! asked: it starts with Pogue, in the background, and what couldn't be downloaded is tried again at the next start.
 //! One card over the library's foot shows how far each of them is (the welcome screen has the same in it), small if the
-//! player folds it, and gone once all of it is there.
+//! player folds it, and gone once all of it is there. Their updates have the same tiles, in the same card and in Settings.
 use super::fonts::Weight;
 use super::{theme, Gui};
 use crate::jobs::{Job, JobState};
@@ -89,6 +89,10 @@ impl Kind {
 
 #[derive(Clone, PartialEq, Debug)]
 enum Now {
+    /// An update is looked for.
+    Looking,
+    /// There is one, which the player starts.
+    Available,
     Waiting,
     /// How far (None: not known yet) and what is being done.
     Busy(Option<f32>, String),
@@ -98,6 +102,13 @@ enum Now {
     Failed(String),
     /// This computer can't run them, and why.
     Never(String),
+}
+
+#[derive(Default)]
+pub(super) struct Available {
+    pub wine: Option<crate::github::Release>,
+    pub android: bool,
+    pub consoles: Vec<Console>,
 }
 
 #[derive(Default)]
@@ -114,19 +125,32 @@ pub(super) struct Ready {
     done_at: Option<f64>,
     setup: Option<usize>,
     /// Each console's.
-    consoles: [Option<usize>; Console::ALL.len()],
+    pub(super) consoles: [Option<usize>; Console::ALL.len()],
     /// The consoles whose runner was looked for and is there to be downloaded.
     out: Arc<Mutex<Vec<Console>>>,
-    android: Option<usize>,
+    pub(super) android: Option<usize>,
     /// Whether there is an Android for this computer, once it was looked up.
     android_out: Arc<Mutex<Option<bool>>>,
     /// Why Android games can't run here, looked up once.
     no_android: Option<Option<String>>,
+    /// The card is about updates of what is here already, and what each kind's is: wine-pogue's (the others' are above).
+    updating: bool,
+    pub(super) wine: Option<usize>,
+    /// The wine-pogue being put in place, for another try.
+    pub(super) release: Option<crate::github::Release>,
+    /// Updates that wait for the player to start them.
+    pub(super) available: Available,
     /// Whether a BIOS is here for the PlayStation 2, and when that was looked at.
     bios: Option<(bool, f64)>,
 }
 
 impl Ready {
+    /// The card for updates, from its start.
+    fn update_card(&mut self) {
+        (self.updating, self.showing, self.small, self.furthest, self.done_at) = (true, true, false, 0.0, None);
+        (self.setup, self.android, self.wine, self.consoles) = (None, None, None, Default::default());
+    }
+
     /// What is missing may be another thing than at the start.
     pub(super) fn look_again(&mut self) {
         self.tried = false;
@@ -138,10 +162,14 @@ impl Gui {
     pub(super) fn get_ready(&mut self) {
         if std::env::var_os("POGUE_TEST_READY").is_some() {
             self.ready.showing = !self.ready.tried;
+            self.ready.updating = std::env::var("POGUE_TEST_READY").is_ok_and(|v| v.starts_with("update"));
             return;
         }
         // (a test's screenshot downloads nothing)
         if std::env::var_os("POGUE_TEST_SCREENSHOT").is_some() {
+            return;
+        }
+        if self.pogue_comes_first() {
             return;
         }
         self.ready.showing |= self.runtime_job.is_some() && !self.rt.installed();
@@ -204,6 +232,43 @@ impl Gui {
         }
     }
 
+    /// An update of what games run on has begun: `set` says whose. The card shows it (the first downloads' card, if that is
+    /// there still).
+    pub(super) fn show_update(&mut self, set: impl FnOnce(&mut Ready)) {
+        let busy = [self.ready.wine, self.ready.android].into_iter().chain(self.ready.consoles).any(|id| self.job(id).is_some_and(|j| matches!(j.state, JobState::Queued | JobState::Running)));
+        if !self.ready.showing || self.ready.updating && !busy {
+            self.ready.update_card();
+        }
+        self.ready.done_at = None;
+        set(&mut self.ready);
+    }
+
+    fn update_again(&mut self, kinds: &[Kind]) {
+        let failed = |id: Option<usize>| self.job(id).is_some_and(|j| matches!(j.state, JobState::Failed(_)));
+        let wine = kinds.contains(&Kind::Windows) && failed(self.ready.wine);
+        let android = kinds.contains(&Kind::Android) && failed(self.ready.android);
+        let consoles: Vec<Console> = kinds.iter().flat_map(|k| k.consoles()).copied().filter(|c| failed(self.ready.consoles[*c as usize])).collect();
+        self.ready.available.android |= android;
+        self.ready.available.consoles.extend(consoles);
+        if wine {
+            self.ready.available.wine = self.ready.release.clone();
+        }
+        kinds.iter().for_each(|k| self.update_kind(*k));
+    }
+
+    /// Start this kind's updates that wait for the player.
+    fn update_kind(&mut self, k: Kind) {
+        match k {
+            Kind::Windows => if let Some(rel) = self.ready.available.wine.clone() { self.update_runner_in_background(rel) },
+            Kind::Android => if self.ready.available.android { self.android_update() },
+            _ => {
+                let on = &self.ready.available.consoles;
+                let all: Vec<Console> = k.consoles().iter().copied().filter(|c| on.contains(c)).collect();
+                all.into_iter().for_each(|c| self.console_set_up(c));
+            }
+        }
+    }
+
     /// The first setup's job, started by first_setup.
     pub(super) fn ready_setup(&mut self, job: usize) {
         self.ready.setup = Some(job);
@@ -222,7 +287,7 @@ impl Gui {
         if !r.showing {
             return Vec::new();
         }
-        [r.setup, r.android].into_iter().chain(r.consoles).flatten().collect()
+        [r.setup.filter(|_| !r.updating), r.wine, r.android].into_iter().chain(r.consoles).flatten().collect()
     }
 
     fn no_android(&mut self) -> Option<String> {
@@ -231,6 +296,97 @@ impl Gui {
 
     fn job(&self, id: Option<usize>) -> Option<&Job> {
         id.and_then(|id| self.jobs.list.iter().find(|j| j.id == id))
+    }
+
+    /// What is here, and its updates.
+    fn updates(&mut self) -> Vec<(Kind, Now)> {
+        // for a test's screenshot
+        if let Ok(show) = std::env::var("POGUE_TEST_READY") {
+            let no = || Now::Failed("no connection".into());
+            let busy = |p: f32| Now::Busy(Some(p), String::new());
+            let [windows, playstation, sega, android, rest] = match show.as_str() {
+                "update-looking" => std::array::from_fn(|_| Now::Looking),
+                "update-asks" => [Now::Available, Now::Done, Now::Available, Now::Done, Now::Done],
+                "update-done" => std::array::from_fn(|_| Now::Done),
+                "update-failed" => [Now::Done, Now::Done, no(), no(), Now::Done],
+                _ => [busy(0.63), busy(0.28), Now::Waiting, no(), Now::Done],
+            };
+            return Kind::ALL.into_iter().filter(|k| show != "update-failed" || *k != Kind::Linux).map(|k| (k, match k {
+                Kind::Windows => windows.clone(),
+                Kind::PlayStation => playstation.clone(),
+                Kind::Sega => sega.clone(),
+                Kind::Android => android.clone(),
+                _ => rest.clone(),
+            })).collect();
+        }
+        let looking = self.looked_for_updates() == Some(false);
+        let idle = |available: bool| if available { Now::Available } else if looking { Now::Looking } else { Now::Done };
+        let job = |id: Option<usize>| self.job(id).map(|j| match &j.state {
+            JobState::Queued => Now::Waiting,
+            JobState::Running => Now::Busy(j.progress, j.step.clone()),
+            JobState::Done(_) => Now::Done,
+            JobState::Failed(e) => Now::Failed(e.clone()),
+        });
+        let (r, on) = (&self.ready, &self.ready.available);
+        let mut all = Vec::new();
+        for k in Kind::ALL {
+            let now = match k {
+                Kind::Windows if self.rt.installed() => job(r.wine).filter(|_| on.wine.is_none()).unwrap_or_else(|| idle(on.wine.is_some())),
+                Kind::Android if android::installed() => job(r.android).filter(|_| !on.android).unwrap_or_else(|| idle(on.android)),
+                Kind::Windows | Kind::Android => continue,
+                _ => {
+                    let here: Vec<Console> = k.consoles().iter().copied().filter(|c| c.installed()).collect();
+                    if here.is_empty() {
+                        continue;
+                    }
+                    // (how far goes by those that have an update)
+                    let parts: Vec<_> = here.iter().filter_map(|c| Some((c.runner().parts().iter().map(|p| p.size as f32).sum(), job(r.consoles[*c as usize])?))).collect();
+                    let asks = here.iter().any(|c| on.consoles.contains(c));
+                    match parts.is_empty() {
+                        true => idle(asks),
+                        false => match together(parts) {
+                            Now::Done => idle(asks),
+                            n => n,
+                        },
+                    }
+                }
+            };
+            all.push((k, now));
+        }
+        all
+    }
+
+    /// Whether this kind has an update in the card.
+    fn has_update(&self, k: Kind) -> bool {
+        match k {
+            Kind::Windows => self.ready.wine.is_some(),
+            Kind::Android => self.ready.android.is_some(),
+            _ => k.consoles().iter().any(|c| self.ready.consoles[*c as usize].is_some()),
+        }
+    }
+
+    /// What a tile says once nothing is left to do for it, or when that failed.
+    fn word(&self, k: Kind, now: &Now) -> &'static str {
+        if matches!(now, Now::Failed(_)) {
+            return if self.ready.showing && !self.ready.updating { t!("Not downloaded") } else { t!("Not updated") };
+        }
+        if self.ready.showing && !self.ready.updating {
+            t!("Ready")
+        } else if self.has_update(k) {
+            t!("Updated")
+        } else if self.looked_for_updates().is_some() && !(k == Kind::Windows && crate::runtime::custom_dir(&self.settings).is_some()) || std::env::var_os("POGUE_TEST_READY").is_some() {
+            t!("Newest")
+        } else {
+            t!("Ready")
+        }
+    }
+
+    /// The tiles in Settings, Updates.
+    pub(super) fn updates_inline(&mut self, ui: &mut egui::Ui) {
+        let first = self.ready.showing && !self.ready.updating;
+        let all = if first { self.how_far() } else { self.updates() };
+        let text = ui.visuals().text_color();
+        ui.scope(|ui| self.ready_tiles(ui, &all, text));
     }
 
     fn how_far(&mut self) -> Vec<(Kind, Now)> {
@@ -313,7 +469,8 @@ impl Gui {
         if !self.ready.showing {
             return;
         }
-        let all = self.how_far();
+        let updating = self.ready.updating;
+        let all = if updating { self.updates() } else { self.how_far() };
         let now = ui.input(|i| i.time);
         let busy = all.iter().any(|(_, n)| matches!(n, Now::Waiting | Now::Busy(..)));
         let failed = all.iter().any(|(_, n)| matches!(n, Now::Failed(_)));
@@ -329,7 +486,9 @@ impl Gui {
         }
         // (nothing runs any more, and something is missing: seen even if the card was folded)
         let small = self.ready.small && busy;
-        self.ready.furthest = self.ready.furthest.max(whole(&all));
+        // (of the updates only those there are)
+        let counted: Vec<_> = all.iter().filter(|(k, n)| !updating || self.has_update(*k) || matches!(n, Now::Waiting | Now::Busy(..))).cloned().collect();
+        self.ready.furthest = self.ready.furthest.max(whole(&counted));
         let whole = self.ready.furthest;
         let (fill, edge, text) = theme::banner(ui, if failed && !busy { super::Level::Warning } else { super::Level::Info });
         let fold = |ui: &mut egui::Ui, label: &str, hover: &str| ui.add(egui::Button::new(label).min_size(egui::vec2(34.0, 26.0))).on_hover_text(hover).clicked();
@@ -362,19 +521,23 @@ impl Gui {
                         again = failed && ui.button(t!("Try again")).clicked();
                     }
                     ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                        let title = if busy { t!("Getting Pogue ready for every kind of game") } else if failed { t!("Some downloads didn't finish") } else { t!("Everything is ready to play") };
+                        let title = if updating && busy { t!("Updating what your games run on") } else if updating && failed { t!("Some updates didn't finish") } else if updating { t!("The updates are in place") } else if busy { t!("Getting Pogue ready for every kind of game") } else if failed { t!("Some downloads didn't finish") } else { t!("Everything is ready to play") };
                         ui.add(egui::Label::new(RichText::new(title).title().size(17.0).color(text)).truncate().selectable(false));
                     });
                 });
             });
             if busy || failed || needs {
-                let about = if needs && !busy && !failed { t!("PlayStation 2 games also need a file from you, their BIOS: choose PlayStation games below to add it.") } else if busy { t!("You can play and add games meanwhile. This is done once.") } else { t!("Pogue also tries again the next time it starts.") };
+                let about = if updating && busy { t!("You can play and add games meanwhile.") } else if updating { t!("Your games go on with what was there before.") } else if needs && !busy && !failed { t!("PlayStation 2 games also need a file from you, their BIOS: choose PlayStation games below to add it.") } else if busy { t!("You can play and add games meanwhile. This is done once.") } else { t!("Pogue also tries again the next time it starts.") };
                 ui.add(egui::Label::new(RichText::new(about).color(text.gamma_multiply(0.8))).wrap().selectable(false));
             }
             ui.add_space(8.0);
             self.ready_tiles(ui, &all, text);
         });
-        if again {
+        if again && updating {
+            let failed: Vec<Kind> = all.iter().filter(|(_, n)| matches!(n, Now::Failed(_))).map(|(k, _)| *k).collect();
+            // (all of them are asked for first: the first to begin starts the card again)
+            self.update_again(&failed);
+        } else if again {
             // (what is here already isn't downloaded again)
             self.ready = Ready { no_android: self.ready.no_android.clone(), showing: true, ..Default::default() };
         } else if close && busy {
@@ -401,15 +564,22 @@ impl Gui {
         // (in a low window lines instead, or they reach over the top of it)
         let short = ui.ctx().screen_rect().height() < 700.0;
         let least = if short { LOW_WIDTH } else { TILE * 0.86 };
-        let columns = columns(((ui.available_width() + gap) / (least + gap)) as usize, all.len());
+        let columns = columns((((ui.available_width() + gap) / (least + gap)) as usize).min(5), all.len()); // (more, and names are cut off)
         let width = (ui.available_width() - gap * (columns - 1) as f32) / columns as f32;
         ui.spacing_mut().item_spacing = Vec2::new(gap, gap);
-        let (mut output, mut ask) = (None, false);
+        let (mut output, mut ask, mut update) = (None, false, None);
         for row in all.chunks(columns) {
             ui.horizontal(|ui| {
+                // (a shorter row stands in the middle under the others)
+                ui.add_space((columns - row.len()) as f32 * (width + gap) / 2.0);
                 for (k, n) in row {
-                    if tile(ui, *k, n, width, short || columns == 1, text).clicked() {
+                    if tile(ui, *k, n, self.word(*k, n), width, short || columns == 1, text).clicked() {
                         output = match k {
+                            _ if *n == Now::Available => {
+                                update = Some(*k);
+                                None
+                            }
+                            Kind::Windows if self.ready.updating => self.ready.wine,
                             // (wine-pogue comes first, the rest once it is there)
                             Kind::Windows => self.runtime_job.as_ref().map(|(id, _)| *id).or(self.ready.setup),
                             // (asked for once nothing is left to download)
@@ -430,6 +600,9 @@ impl Gui {
         }
         if ask {
             self.ask_bios(None);
+        }
+        if let Some(k) = update {
+            self.update_kind(k);
         }
         if output.is_some() && self.job(output).is_some() {
             self.output_job = output;
@@ -498,11 +671,11 @@ fn whole(all: &[(Kind, Now)]) -> f32 {
 }
 
 /// One kind of game: its picture in a ring that fills, its name, and what is going on.
-/// `low`: beside each other instead of below.
-fn tile(ui: &mut egui::Ui, kind: Kind, now: &Now, width: f32, low: bool, text: Color32) -> egui::Response {
+/// `word`: what it says when nothing is left to do, or when it failed. `low`: beside each other instead of below.
+fn tile(ui: &mut egui::Ui, kind: Kind, now: &Now, word: &str, width: f32, low: bool, text: Color32) -> egui::Response {
     let (rect, r) = ui.allocate_exact_size(egui::vec2(width, if low { LOW_TILE } else { TILE }), egui::Sense::click());
     let p = ui.painter_at(rect);
-    let strength = if matches!(now, Now::Waiting | Now::Never(_)) { 0.5 } else { 1.0 };
+    let strength = if matches!(now, Now::Waiting | Now::Never(_) | Now::Looking) { 0.5 } else { 1.0 };
     p.rect_filled(rect, 10.0, text.gamma_multiply(if r.hovered() { 0.14 } else { 0.07 }));
     let size = if low { LOW_RING } else { RING };
     let c = if low { egui::pos2(rect.left() + 6.0 + size, rect.center().y) } else { egui::pos2(rect.center().x, rect.top() + 12.0 + size) };
@@ -513,7 +686,7 @@ fn tile(ui: &mut egui::Ui, kind: Kind, now: &Now, width: f32, low: bool, text: C
         _ => theme::accent(ui),
     };
     // (full once it is done, filling the last of the way rather than jumping there)
-    let far = match now { Now::Done => Some(1.0), Now::Busy(p, _) => *p, Now::Failed(_) | Now::Needs(_) => Some(1.0), _ => Some(0.0) };
+    let far = match now { Now::Looking => None, Now::Done => Some(1.0), Now::Busy(p, _) => *p, Now::Failed(_) | Now::Needs(_) => Some(1.0), _ => Some(0.0) };
     let shown = far.map(|f| ui.ctx().animate_value_with_time(ui.id().with(("ready", kind.name())), f, 0.4));
     ring(ui, c, size, if low { 3.0 } else { 4.0 }, shown, colour);
     picture(&p, kind, c, size / RING, text.gamma_multiply(strength));
@@ -540,15 +713,17 @@ fn tile(ui: &mut egui::Ui, kind: Kind, now: &Now, width: f32, low: bool, text: C
         Now::Waiting => t!("Waiting").to_string(),
         Now::Busy(Some(f), _) => format!("{}%", (f * 100.0) as u32),
         Now::Busy(None, _) => t!("Working…").to_string(),
-        Now::Done => t!("Ready").to_string(),
+        Now::Looking => t!("Checking…").to_string(),
+        Now::Available => t!("Update available").to_string(),
+        Now::Done | Now::Failed(_) => word.to_string(),
         Now::Needs(_) => t!("Needs a file from you").to_string(),
-        Now::Failed(_) => t!("Not downloaded").to_string(),
         Now::Never(_) => t!("Not on this computer").to_string(),
     };
     line(if low { 6.0 } else { 76.0 }, kind.name(), 13.5, text.gamma_multiply(strength.max(0.75)), super::fonts::title_family());
     line(if low { 24.0 } else { 95.0 }, &status, 12.0, text.gamma_multiply(0.75), egui::FontFamily::Proportional);
     let hover = match now {
         Now::Busy(_, step) => step.as_str(),
+        Now::Available => t!("Click to update"),
         Now::Failed(why) | Now::Never(why) | Now::Needs(why) => why.as_str(),
         _ => "",
     };
@@ -585,24 +760,44 @@ fn picture(p: &egui::Painter, kind: Kind, c: Pos2, k: f32, colour: Color32) {
     let line = |a: Pos2, b: Pos2, w: f32| { p.line_segment([a, b], Stroke::new(w * k, colour)); };
     let clear = |r: Rect, round: f32| { p.rect_filled(r, round, Color32::from_black_alpha(120)); };
     match kind {
-        // four panes
-        Kind::Windows => for (x, y) in [(-10.0, -10.0), (1.0, -10.0), (-10.0, 1.0), (1.0, 1.0)] {
-            block(x, y, x + 9.0, y + 9.0, 1.0);
-        },
+        // a window with a title bar
+        Kind::Windows => {
+            block(-12.0, -10.0, 12.0, 10.0, 2.5);
+            clear(Rect::from_min_max(at(-10.0, -5.0), at(10.0, 8.0)), 1.0);
+            for x in [3.0, 6.0, 9.0] {
+                p.circle_filled(at(x, -7.5), 1.0 * k, Color32::from_black_alpha(150));
+            }
+        }
         // a disc
         Kind::Xbox => {
             p.circle_filled(c, 11.0 * k, colour);
             p.circle_stroke(c, 6.0 * k, Stroke::new(1.0_f32, Color32::from_black_alpha(90)));
             p.circle_filled(c, 3.0 * k, Color32::from_black_alpha(140));
         }
-        // the four shapes on its buttons
+        // a controller with two sticks
         Kind::PlayStation => {
-            let w = Stroke::new(1.7 * k, colour);
-            p.add(egui::Shape::closed_line(vec![at(0.0, -13.0), at(4.2, -6.0), at(-4.2, -6.0)], w));
-            p.circle_stroke(at(9.5, 0.0), 3.7 * k, w);
-            line(at(-3.3, 6.0), at(3.3, 12.6), 1.7);
-            line(at(3.3, 6.0), at(-3.3, 12.6), 1.7);
-            p.rect_stroke(Rect::from_center_size(at(-9.5, 0.0), Vec2::splat(6.8 * k)), 0.0, w, egui::StrokeKind::Middle);
+            // (one outline from the left grip over the top to the right one, in strips from top to bottom: nothing overlaps)
+            let edge = [(-8.0, 0.0, 8.5), (-6.5, 0.0, 10.5), (-3.0, 0.0, 12.0), (4.0, 0.0, 13.0), (4.0, 5.5, 13.0), (7.0, 8.0, 12.8), (9.0, 9.2, 11.8)];
+            let mut mesh = egui::Mesh::default();
+            for side in [-1.0, 1.0] {
+                for (n, (y, inner, outer)) in edge.into_iter().enumerate() {
+                    let v = mesh.vertices.len() as u32;
+                    mesh.colored_vertex(at(side * inner, y), colour);
+                    mesh.colored_vertex(at(side * outer, y), colour);
+                    if n > 0 {
+                        mesh.add_triangle(v - 2, v - 1, v);
+                        mesh.add_triangle(v - 1, v + 1, v);
+                    }
+                }
+            }
+            p.add(egui::Shape::mesh(mesh));
+            // (a mesh has hard edges: a thin line along them makes them smooth)
+            let half = |side: f32| edge.into_iter().map(move |(y, _, outer)| (side * outer, y)).chain(edge.into_iter().rev().filter(|e| e.1 > 0.0).map(move |(y, inner, _)| (side * inner, y)));
+            let around = half(-1.0).chain(half(1.0).collect::<Vec<_>>().into_iter().rev()).map(|(x, y)| at(x, y)).collect();
+            p.add(egui::Shape::closed_line(around, Stroke::new(1.0 * k, colour)));
+            for x in [-6.0, 6.0] {
+                p.circle_filled(at(x, -1.0), 2.8 * k, Color32::from_black_alpha(140));
+            }
         }
         // the cross on its controllers, and two buttons
         Kind::Nintendo => {

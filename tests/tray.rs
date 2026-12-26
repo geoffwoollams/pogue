@@ -513,6 +513,28 @@ fn a_new_pogue_takes_its_place() {
     w.eye.nothing();
 }
 
+/// Without a window, with one, and before a game that Steam starts: nothing that games run on is touched before the new Pogue is
+/// there, and that one then does it.
+#[test]
+fn a_new_pogue_comes_before_what_games_run_on() {
+    for (name, args) in [("quiet", ["--background"].as_slice()), ("window", &[]), ("steam", &["--run", "win:kites"])] {
+        let Some(mut w) = World::new(&format!("order-{name}")) else { return };
+        w.wine(&["kites"]);
+        std::fs::write(w.data("state.json"), r#"{"tutorial_done":true}"#).unwrap();
+        w.new_wine("12.0-pogue2");
+        // (what runs then is this version still, and would do it again)
+        let off = r#"echo '{"gamertag":"Ana","network_visible":false,"auto_update_self":false,"skipped_self_version":"v92.0.0"}' > "$HOME/.config/pogue/settings.json""#;
+        let tag = "cat \"$HOME/.local/share/pogue/runners/wine-pogue/INSTALLED_TAG\" >> \"$HOME/first\"";
+        w.new_pogue("92.0.0", &format!("{tag}\n{off}\nexec {} \"$@\"", w.dir.join("real/pogue").display()));
+        w.first = Some(w.pogue(args).env("LIBGL_ALWAYS_SOFTWARE", "1").env_remove("WAYLAND_DISPLAY").spawn().unwrap());
+        wait(&format!("the new Pogue, {name}"), || std::fs::read_to_string(w.dir.join("first")).is_ok_and(|t| t.ends_with('\n')));
+        assert_eq!(std::fs::read_to_string(w.dir.join("first")).unwrap(), "12.0-pogue1\n", "{name}");
+        wait(&format!("the new wine-pogue, {name}"), || w.tag() == "12.0-pogue2");
+        assert_eq!(std::fs::read_to_string(w.dir.join("tries")).unwrap().lines().count(), 1, "{name}");
+        std::fs::write(w.dir.join("over"), "").unwrap();
+    }
+}
+
 #[test]
 fn wine_pogue_and_the_prefixes_are_updated() {
     let Some(mut w) = World::new("wine") else { return };

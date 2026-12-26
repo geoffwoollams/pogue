@@ -1287,6 +1287,10 @@ msgstr "Ūkuia ngā kōwhiringa"
 msgid "Click in its window to use the mouse; Ctrl+F10 lets it go."
 msgstr "Pāwhiria tōna matapihi hei whakamahi i te kiore; mā Ctrl+F10 e tuku te kiore."
 
+#: src/ui/ready.rs
+msgid "Click to update"
+msgstr "Pāwhiria hei whakahou"
+
 #: src/run_mode.rs:264
 #: src/ui/arcade.rs:429
 #: src/ui/consoles.rs:458
@@ -1342,6 +1346,10 @@ msgstr "Ka katia te kēmu a te manuhiri, ka mukua hoki āna tiakinga."
 #: src/ui/tutorial.rs:221
 msgid "Closing a game"
 msgstr "Te kati i tētahi kēmu"
+
+#: src/ui/game_menu.rs
+msgid "Closing…"
+msgstr "E kati ana…"
 
 #: src/standard.rs:164
 msgid "Colour"
@@ -3564,6 +3572,10 @@ msgstr "Whakairoiro hou"
 msgid "New releases download in the background and are put in place once no game is running."
 msgstr "Ka tikiakehia ngā tukunga hou i te papamuri, ā, ka whakaurua ina kore he kēmu e whakahaere ana."
 
+#: src/ui/ready.rs
+msgid "Newest"
+msgstr "Te mea hou rawa"
+
 #: src/ui/tutorial.rs:240
 msgid "Next"
 msgstr "Panuku"
@@ -3750,6 +3762,10 @@ msgstr "Kāore a Pogue e whakaae ki ēnei mai i a {name}, nā te mea he rerekē 
 #: src/ui/folders.rs:283
 msgid "Not there at the moment. Its games stay in the library."
 msgstr "Kāore i reira i tēnei wā. Ka noho tonu ōna kēmu ki te puna."
+
+#: src/ui/ready.rs
+msgid "Not updated"
+msgstr "Kāore i whakahoungia"
 
 #: src/knownapps_schema.rs:198
 #: src/knownapps_schema.rs:222
@@ -5741,6 +5757,10 @@ msgstr "Kua tāpirihia ētahi o ngā kēmu, engari kāore i tāpirihia te katoa:
 msgid "Some saves here are newer than those coming."
 msgstr "He hou ake ētahi tiakinga kei konei i ērā e tae mai ana."
 
+#: src/ui/ready.rs
+msgid "Some updates didn't finish"
+msgstr "Kāore i oti ētahi whakahoutanga"
+
 #: src/ui/nearby.rs:573
 msgid "Somebody has to be ready first."
 msgstr "Me rite tētahi i te tuatahi."
@@ -6233,6 +6253,10 @@ msgstr "Ka tīmata aunoa te kēmu ina whakarewahia e {name} mō te katoa."
 msgid "The game starts without any network: no ads, no online play and nothing sent. For a running game, it counts from its next start."
 msgstr "Ka tīmata te kēmu me te kore whatunga: kāore he pānui whakatairanga, kāore he tākaro tuihono, kāore hoki he mea e tukuna atu. Mēnā e tākarohia ana te kēmu ināianei, ka whai mana tēnei mai i tōna tīmatanga e whai ake nei."
 
+#: src/ui/sidebar.rs
+msgid "The game was asked to close, so that it can save. Click to end it now."
+msgstr "Kua tonoa te kēmu kia kati, kia taea ai e ia te tiaki. Pāwhiria kia whakamutua ināianei."
+
 #: src/ui/windows.rs:1544
 msgid "The game's CD as a .cue (with its .bin or .wav tracks) or .iso image; choose one per disc for a game on several (Ctrl+F4 changes disc in DOS games)"
 msgstr "Te CD o te kēmu hei atahanga .cue (me ōna ara .bin, .wav rānei), .iso rānei; kōwhiria kotahi mō ia kōpae, mō tētahi kēmu kei ētahi kōpae (mā Ctrl+F4 e huri te kōpae i ngā kēmu DOS)"
@@ -6464,6 +6488,10 @@ msgstr "Kāore i taea te tiaki i te wā: kua kī rānei te kōpae?"
 #: src/ui/arcade.rs:799
 msgid "The two aren't the same."
 msgstr "Kāore ngā waehere e rua i te ōrite."
+
+#: src/ui/ready.rs
+msgid "The updates are in place"
+msgstr "Kua tāutahia ngā whakahoutanga"
 
 #: src/ui/arcade.rs:977
 msgid "The visitor's game stays paused until you give more time or end the session."
@@ -6937,6 +6965,10 @@ msgstr "Whakahoungia a Pogue ki {version}"
 msgid "Update and restart"
 msgstr "Whakahou, ka tīmata anō"
 
+#: src/ui/ready.rs
+msgid "Update available"
+msgstr "Kua puta he whakahoutanga"
+
 #: src/ui/nearby.rs:937
 msgid "Update now"
 msgstr "Whakahou ināianei"
@@ -7004,6 +7036,10 @@ msgstr "E whakahou ana i ngā kuhimua Wine o ngā kēmu mō te Wine hou ({i} o {
 #: src/ui/android.rs:105
 msgid "Updating what Android games run on"
 msgstr "E whakahou ana i te pūnaha o ngā kēmu Android"
+
+#: src/ui/ready.rs
+msgid "Updating what your games run on"
+msgstr "E whakahou ana i te pūnaha o āu kēmu"
 
 #: src/ui/consoles.rs:145
 msgid "Updating what {console} games run on"
@@ -7331,6 +7367,10 @@ msgstr "Te mahi a ia pātene, ia kakautohu o te pūmana kēmu i tēnei kēmu"
 #: src/ui/dialogs.rs:1116
 msgid "What games may do online. Games that check Xbox Live's privileges (most do) follow these: switched off, they act as for a child's account."
 msgstr "Ngā mea e āhei ana ngā kēmu ki te mahi i te ipurangi. Ko ngā kēmu e tirotiro ana i ngā mōtika o Xbox Live (te nuinga) ka whai i ēnei: ina whakawetoa, ka mahi rātou pērā i tō tētahi pūkete tamaiti."
+
+#: src/ui/dialogs.rs
+msgid "What games run on"
+msgstr "Te pūnaha o ngā kēmu"
 
 #: src/ui/arcade.rs:1001
 msgid "What games run on comes from there too, so that it is downloaded only once: Microsoft's runtimes, fonts, pictures and a console's own software."
@@ -7698,6 +7738,10 @@ msgstr "Ka taea hoki e koe te whakataka mai he kōnae mōkihi, he kaitāuta, he 
 msgid "You can change these later in Settings."
 msgstr "Ka taea e koe te huri i ēnei ā muri ake i ngā Tautuhinga."
 
+#: src/ui/ready.rs
+msgid "You can play and add games meanwhile."
+msgstr "I te wā e haere ana tēnei, ka taea e koe te tākaro me te tāpiri kēmu."
+
 #: src/ui/ready.rs:371
 msgid "You can play and add games meanwhile. This is done once."
 msgstr "I te wā e haere ana tēnei, ka taea e koe te tākaro me te tāpiri kēmu. Kotahi noa te wā ka mahia tēnei."
@@ -7752,6 +7796,10 @@ msgstr "Tō kēmu"
 #: src/ui/tutorial.rs:183
 msgid "Your game · Paused"
 msgstr "Tō kēmu · Kua whakatārewatia"
+
+#: src/ui/ready.rs
+msgid "Your games go on with what was there before."
+msgstr "Ka whakamahi tonu āu kēmu i te putanga o mua."
 
 #: src/ui/visitor.rs:190
 #: src/ui/visitor.rs:238

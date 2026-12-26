@@ -110,7 +110,11 @@ impl Gui {
                             play::ctrl_alt_del(&key);
                             return true;
                         }
-                        if item(ui, true, if state == play::StopState::ShuttingDown { t!("Shutting down…") } else { t!("■  Stop") }) {
+                        if item(ui, true, match state {
+                            play::StopState::ShuttingDown => t!("Shutting down…"),
+                            play::StopState::Closing => t!("Closing…"),
+                            _ => t!("■  Stop"),
+                        }) {
                             play::stop(&key);
                             return true;
                         }

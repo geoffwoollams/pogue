@@ -1287,6 +1287,10 @@ msgstr "Clear the picks"
 msgid "Click in its window to use the mouse; Ctrl+F10 lets it go."
 msgstr "Click in its window t' use the mouse; Ctrl+F10 lets it go."
 
+#: src/ui/ready.rs
+msgid "Click to update"
+msgstr "Click to refit"
+
 #: src/run_mode.rs:264
 #: src/ui/arcade.rs:429
 #: src/ui/consoles.rs:458
@@ -1342,6 +1346,10 @@ msgstr "Closes the visitor's game an' sinks what they saved."
 #: src/ui/tutorial.rs:221
 msgid "Closing a game"
 msgstr "Closin' a game"
+
+#: src/ui/game_menu.rs
+msgid "Closing…"
+msgstr "Closin'…"
 
 #: src/standard.rs:164
 msgid "Colour"
@@ -3564,6 +3572,10 @@ msgstr "New graphics"
 msgid "New releases download in the background and are put in place once no game is running."
 msgstr "New releases be hauled in in the background and put in place once no game be runnin'."
 
+#: src/ui/ready.rs
+msgid "Newest"
+msgstr "Newest"
+
 #: src/ui/tutorial.rs:240
 msgid "Next"
 msgstr "Next"
@@ -3750,6 +3762,10 @@ msgstr "Not taken from {name}, for it ain't what its makers publish: {what}. Pog
 #: src/ui/folders.rs:283
 msgid "Not there at the moment. Its games stay in the library."
 msgstr "Not there at the moment. Its games stay in the library."
+
+#: src/ui/ready.rs
+msgid "Not updated"
+msgstr "Not refitted"
 
 #: src/knownapps_schema.rs:198
 #: src/knownapps_schema.rs:222
@@ -5741,6 +5757,10 @@ msgstr "Some games came aboard, but not all: {why}"
 msgid "Some saves here are newer than those coming."
 msgstr "Some saves aboard be newer than those comin'."
 
+#: src/ui/ready.rs
+msgid "Some updates didn't finish"
+msgstr "Some o' the refits never finished"
+
 #: src/ui/nearby.rs:573
 msgid "Somebody has to be ready first."
 msgstr "Somebody has to be ready first."
@@ -6233,6 +6253,10 @@ msgstr "The game sets sail by itself once {name} starts it fer all hands."
 msgid "The game starts without any network: no ads, no online play and nothing sent. For a running game, it counts from its next start."
 msgstr "The game sets sail with no network at all: no ads, no online play and nothin' sent. If it be runnin' now, this counts from its next start."
 
+#: src/ui/sidebar.rs
+msgid "The game was asked to close, so that it can save. Click to end it now."
+msgstr "The game's been asked to close, so it can stow its saves. Click to scuttle it now."
+
 #: src/ui/windows.rs:1544
 msgid "The game's CD as a .cue (with its .bin or .wav tracks) or .iso image; choose one per disc for a game on several (Ctrl+F4 changes disc in DOS games)"
 msgstr "The game's CD as a .cue (with its .bin or .wav tracks) or .iso image; choose one per disc fer a game on several (Ctrl+F4 changes disc in DOS games)"
@@ -6464,6 +6488,10 @@ msgstr "The time couldn't be saved: be the disk full?"
 #: src/ui/arcade.rs:799
 msgid "The two aren't the same."
 msgstr "The two ain't the same."
+
+#: src/ui/ready.rs
+msgid "The updates are in place"
+msgstr "The fresh riggin' be in place"
 
 #: src/ui/arcade.rs:977
 msgid "The visitor's game stays paused until you give more time or end the session."
@@ -6937,6 +6965,10 @@ msgstr "Update Pogue to {version}"
 msgid "Update and restart"
 msgstr "Update and restart"
 
+#: src/ui/ready.rs
+msgid "Update available"
+msgstr "Fresh riggin' ashore"
+
 #: src/ui/nearby.rs:937
 msgid "Update now"
 msgstr "Update now"
@@ -7004,6 +7036,10 @@ msgstr "Refittin' the games' Wine prefixes fer the new Wine ({i} of {n})"
 #: src/ui/android.rs:105
 msgid "Updating what Android games run on"
 msgstr "Refittin' what Android games run on"
+
+#: src/ui/ready.rs
+msgid "Updating what your games run on"
+msgstr "Refittin' what yer games run on"
 
 #: src/ui/consoles.rs:145
 msgid "Updating what {console} games run on"
@@ -7331,6 +7367,10 @@ msgstr "What each o' the controller's buttons and sticks does in this game"
 #: src/ui/dialogs.rs:1116
 msgid "What games may do online. Games that check Xbox Live's privileges (most do) follow these: switched off, they act as for a child's account."
 msgstr "What games may do online. Games that check Xbox Live's privileges (most do) follow these: switched off, they act as fer a cabin boy's account (a child's)."
+
+#: src/ui/dialogs.rs
+msgid "What games run on"
+msgstr "What games run on"
 
 #: src/ui/arcade.rs:1001
 msgid "What games run on comes from there too, so that it is downloaded only once: Microsoft's runtimes, fonts, pictures and a console's own software."
@@ -7698,6 +7738,10 @@ msgstr "Ye can also drop a package file, a Windows installer or program, a Linux
 msgid "You can change these later in Settings."
 msgstr "Ye can change these later in Settin's."
 
+#: src/ui/ready.rs
+msgid "You can play and add games meanwhile."
+msgstr "Ye can play an' add games meanwhile."
+
 #: src/ui/ready.rs:371
 msgid "You can play and add games meanwhile. This is done once."
 msgstr "Ye can play an' add games meanwhile. This be done but once."
@@ -7752,6 +7796,10 @@ msgstr "Yer game"
 #: src/ui/tutorial.rs:183
 msgid "Your game · Paused"
 msgstr "Yer game · Paused"
+
+#: src/ui/ready.rs
+msgid "Your games go on with what was there before."
+msgstr "Yer games sail on with what was there before."
 
 #: src/ui/visitor.rs:190
 #: src/ui/visitor.rs:238

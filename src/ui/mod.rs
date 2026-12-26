@@ -260,6 +260,9 @@ pub struct CheckResult {
     pub wine: Option<Release>,
 }
 
+/// Set for the new Pogue when the player had asked for every update: it goes on with the others.
+const UPDATE_ALL: &str = "POGUE_UPDATE_ALL";
+
 #[derive(Default)]
 struct Checks {
     runtime: Option<Result<Release, String>>,
@@ -268,6 +271,11 @@ struct Checks {
     android: bool,
     /// And for these consoles' games.
     consoles: Vec<Console>,
+    /// A new Pogue is looked for, and `gui` says what was found.
+    looks_for_pogue: bool,
+    /// They were begun, and all of them are in.
+    began: bool,
+    over: bool,
 }
 
 pub struct Gui {
@@ -360,6 +368,8 @@ pub struct Gui {
     missing_deps: Vec<deps::Missing>,
     checks: Arc<Mutex<Checks>>,
     checks_handled: (bool, bool),
+    /// A wine-pogue checkout is to be looked at for a newer build.
+    dev_due: bool,
     /// Settings' Check for updates button started the checks: what they found is reported, "up to date" too.
     asked_check: Option<AskedCheck>,
     pub(super) check_result: Option<CheckResult>,
@@ -587,6 +597,7 @@ impl Gui {
             missing_deps: deps::check(),
             checks: Arc::default(),
             checks_handled: (false, false),
+            dev_due: false,
             asked_check: None,
             check_result: None,
             nearby: Default::default(),
@@ -693,7 +704,11 @@ impl Gui {
             gui.rebuild_apps();
         }
         // (not when the window comes back from the process that stayed: that went on looking)
-        if !gui.updates_from_background() {
+        if std::env::var_os(UPDATE_ALL).is_some() {
+            std::env::remove_var(UPDATE_ALL);
+            gui.nearby.update_all = true;
+            gui.start_checks(true);
+        } else if !gui.updates_from_background() {
             gui.start_checks(false);
         }
         gui.quiet_news();
@@ -904,15 +919,7 @@ impl Gui {
         if crate::arcade::is_on() && !asked && !first {
             return;
         }
-        // a wine-pogue checkout built again since its runner was made: made again in the background, games starting on
-        // the one there meanwhile, and put in place once nothing is running (games' prefixes with it if Settings asks)
-        if self.runtime_job.is_none() && self.bg_runtime_job.is_none() && self.rt.dev_stale() {
-            let rt = self.rt.clone();
-            self.bg_runtime_job = Some(self.jobs.spawn(t!("Updating wine-pogue from your build").to_string(), move |ctx| {
-                rt.stage_dev_in_background(ctx)?;
-                Ok(t!("wine-pogue is up to date with your build: games start on it from now on").into())
-            }));
-        }
+        self.dev_due = true;
         self.checks_handled = (false, false);
         let checks = self.checks.clone();
         let managed = runtime::custom_dir(&self.settings).is_none();
@@ -921,8 +928,15 @@ impl Gui {
         let electron = self.settings.auto_update_runtime && self.setup_done();
         let rt = self.rt.clone();
         let wake = self.wake();
-        *checks.lock().unwrap() = Checks::default();
+        self.ready.available = Default::default();
+        *checks.lock().unwrap() = Checks { looks_for_pogue: gui, began: true, ..Default::default() };
         std::thread::spawn(move || {
+            // (first: nothing else is updated before a new Pogue is in place)
+            if gui {
+                let r = selfinstall::check_update();
+                checks.lock().unwrap().gui = Some(r);
+                wake();
+            }
             if managed {
                 let r = crate::github::newest_release(runtime::REPO);
                 checks.lock().unwrap().runtime = Some(r);
@@ -936,26 +950,84 @@ impl Gui {
                 checks.lock().unwrap().consoles.push(c);
                 wake();
             }
-            if gui {
-                let r = selfinstall::check_update();
-                checks.lock().unwrap().gui = Some(r);
-                wake();
-            }
+            checks.lock().unwrap().over = true;
+            wake();
             if electron {
                 crate::setup::update_electron(&rt);
             }
         });
     }
 
-    fn handle_checks(&mut self) {
-        let (rt_result, gui_result) = {
-            let c = self.checks.lock().unwrap();
-            (if self.checks_handled.0 { None } else { c.runtime.clone() }, if self.checks_handled.1 { None } else { c.gui.clone() })
+    /// Whether what games run on has to wait: a new Pogue comes first, as it may handle that in another way. It is still being
+    /// looked for, asked about or downloaded, or Pogue is about to restart into it.
+    pub(super) fn pogue_comes_first(&self) -> bool {
+        let c = self.checks.lock().unwrap();
+        let open = match &c.gui {
+            None => c.looks_for_pogue,
+            Some(r) => matches!(r, Ok(Some(_))) && !self.checks_handled.1,
         };
+        open || self.self_update_job.is_some() || self.restart_pending
+            || self.dialog.iter().chain(&self.asks).any(|d| matches!(d, Dialog::SelfUpdate(_)))
+    }
+
+    /// How far looking for updates is: not begun, under way or over.
+    pub(super) fn looked_for_updates(&self) -> Option<bool> {
+        let c = self.checks.lock().unwrap();
+        c.began.then_some(c.over)
+    }
+
+    /// A wine-pogue checkout built again since its runner was made: made again in the background, games starting on the one
+    /// there meanwhile, and put in place once nothing is running (games' prefixes with it if Settings asks).
+    fn stage_dev_build(&mut self) {
+        if self.runtime_job.is_none() && self.bg_runtime_job.is_none() && self.rt.dev_stale() {
+            let rt = self.rt.clone();
+            let id = self.jobs.spawn(t!("Updating wine-pogue from your build").to_string(), move |ctx| {
+                rt.stage_dev_in_background(ctx)?;
+                Ok(t!("wine-pogue is up to date with your build: games start on it from now on").into())
+            });
+            self.bg_runtime_job = Some(id);
+            self.show_update(|r| r.wine = Some(id));
+        }
+    }
+
+    fn handle_checks(&mut self) {
+        let gui_result = if self.checks_handled.1 { None } else { self.checks.lock().unwrap().gui.clone() };
+        let asked = self.asked_check.is_some();
+        if let (Some(a), Some(r)) = (self.asked_check.as_mut(), &gui_result) {
+            a.gui = false;
+            match r {
+                Ok(Some(rel)) => a.pogue = Some(rel.clone()),
+                Ok(None) => {}
+                Err(e) => a.failed.push(format!("Pogue ({e})")),
+            }
+        }
+        if let Some(Ok(Some(rel))) = gui_result {
+            self.checks_handled.1 = true;
+            if self.settings.auto_update_self || self.nearby.update_all {
+                self.update_self(rel);
+            } else if asked {
+                // Settings, open, offers it under its Check for updates button
+            } else if self.settings.skipped_self_version.as_deref() != Some(rel.tag_name.as_str()) && self.dialog.is_none() {
+                self.dialog = Some(Dialog::SelfUpdate(rel));
+            } else if self.dialog.is_some() {
+                self.checks_handled.1 = false; // ask once the dialog showing now is closed
+            }
+        } else if gui_result.is_some() {
+            self.checks_handled.1 = true;
+        }
+        // (what was found of the rest stays there until then)
+        if self.pogue_comes_first() {
+            return;
+        }
+        if std::mem::take(&mut self.dev_due) {
+            self.stage_dev_build();
+        }
+        let rt_result = if self.checks_handled.0 { None } else { self.checks.lock().unwrap().runtime.clone() };
         let android = std::mem::take(&mut self.checks.lock().unwrap().android);
         if android && (self.settings.auto_update_runtime || self.nearby.update_all) {
             self.android_update();
         } else if android {
+            self.ready.available.android = true;
             self.banner_with(Level::Info, t!("An update for what Android games run on is available."), vec![(t!("Update").into(), BannerAction::UpdateAndroid)]);
         }
         let consoles = std::mem::take(&mut self.checks.lock().unwrap().consoles);
@@ -963,10 +1035,10 @@ impl Gui {
             if self.settings.auto_update_runtime || self.nearby.update_all {
                 self.console_set_up(c);
             } else {
+                self.ready.available.consoles.push(c);
                 self.banner_with(Level::Info, t!("An update for what {console} games run on is available.", console = c.name()), vec![(t!("Update").into(), BannerAction::UpdateConsole(c))]);
             }
         }
-        let asked = self.asked_check.is_some();
         if let Some(r) = rt_result {
             self.checks_handled.0 = true;
             if let Some(a) = self.asked_check.as_mut() {
@@ -990,6 +1062,7 @@ impl Gui {
                         if self.settings.auto_update_runtime || self.nearby.update_all {
                             self.update_runner_in_background(rel);
                         } else {
+                            self.ready.available.wine = Some(rel.clone());
                             self.banner_with(Level::Info, t!("wine-{version} is available.", version = rel.tag_name),
                                              vec![(t!("Update").into(), BannerAction::UpdateRuntime(rel))]);
                         }
@@ -1002,28 +1075,6 @@ impl Gui {
                     }
                 }
             }
-        }
-        if let (Some(a), Some(r)) = (self.asked_check.as_mut(), &gui_result) {
-            a.gui = false;
-            match r {
-                Ok(Some(rel)) => a.pogue = Some(rel.clone()),
-                Ok(None) => {}
-                Err(e) => a.failed.push(format!("Pogue ({e})")),
-            }
-        }
-        if let Some(Ok(Some(rel))) = gui_result {
-            self.checks_handled.1 = true;
-            if self.settings.auto_update_self || self.nearby.update_all {
-                self.update_self(rel);
-            } else if asked {
-                // Settings, open, offers it under its Check for updates button
-            } else if self.settings.skipped_self_version.as_deref() != Some(rel.tag_name.as_str()) && self.dialog.is_none() {
-                self.dialog = Some(Dialog::SelfUpdate(rel));
-            } else if self.dialog.is_some() {
-                self.checks_handled.1 = false; // ask once the dialog showing now is closed
-            }
-        } else if gui_result.is_some() {
-            self.checks_handled.1 = true;
         }
         self.report_asked_check();
     }
@@ -1076,10 +1127,14 @@ impl Gui {
             return;
         }
         let tag = rel.tag_name.clone();
-        self.bg_runtime_job = Some(self.jobs.spawn(t!("Updating wine-pogue to {tag}", tag), move |ctx| {
+        self.ready.available.wine = None;
+        self.ready.release = Some(rel.clone());
+        let id = self.jobs.spawn(t!("Updating wine-pogue to {tag}", tag), move |ctx| {
             runtime::install_in_background(ctx, &rel)?;
             Ok(t!("wine-{tag} is installed: games start on it from now on", tag))
-        }));
+        });
+        self.bg_runtime_job = Some(id);
+        self.show_update(|r| r.wine = Some(id));
     }
 
     pub fn reload_apps(&mut self, select: Option<String>) {
@@ -1400,6 +1455,10 @@ impl Gui {
             if let Some(exe) = selfinstall::exe_path() {
                 self.hub.hand_over();
                 crate::arcade::log::tell(crate::arcade::log::What::Stopped);
+                // (the rest of what was to be updated is the new one's to do)
+                if self.nearby.update_all {
+                    std::env::set_var(UPDATE_ALL, "1");
+                }
                 selfinstall::restart(&exe);
             }
         }

@@ -1287,6 +1287,10 @@ msgstr "Effacer la sélection"
 msgid "Click in its window to use the mouse; Ctrl+F10 lets it go."
 msgstr "Cliquez dans sa fenêtre pour utiliser la souris ; Ctrl+F10 la libère."
 
+#: src/ui/ready.rs
+msgid "Click to update"
+msgstr "Cliquez pour mettre à jour"
+
 #: src/run_mode.rs:264
 #: src/ui/arcade.rs:429
 #: src/ui/consoles.rs:458
@@ -1342,6 +1346,10 @@ msgstr "Ferme le jeu du visiteur et supprime ce qu'il a sauvegardé."
 #: src/ui/tutorial.rs:221
 msgid "Closing a game"
 msgstr "Fermer un jeu"
+
+#: src/ui/game_menu.rs
+msgid "Closing…"
+msgstr "Fermeture…"
 
 #: src/standard.rs:164
 msgid "Colour"
@@ -3564,6 +3572,10 @@ msgstr "Nouveaux graphismes"
 msgid "New releases download in the background and are put in place once no game is running."
 msgstr "Les nouvelles versions se téléchargent en arrière-plan et sont mises en place dès qu'aucun jeu ne tourne."
 
+#: src/ui/ready.rs
+msgid "Newest"
+msgstr "À jour"
+
 #: src/ui/tutorial.rs:240
 msgid "Next"
 msgstr "Suivant"
@@ -3750,6 +3762,10 @@ msgstr "Refusé de {name}, car ce n'est pas ce que publient ses auteurs : {what}
 #: src/ui/folders.rs:283
 msgid "Not there at the moment. Its games stay in the library."
 msgstr "Inaccessible pour le moment. Ses jeux restent dans la bibliothèque."
+
+#: src/ui/ready.rs
+msgid "Not updated"
+msgstr "Non mis à jour"
 
 #: src/knownapps_schema.rs:198
 #: src/knownapps_schema.rs:222
@@ -5741,6 +5757,10 @@ msgstr "Certains jeux ont été ajoutés, mais pas tous : {why}"
 msgid "Some saves here are newer than those coming."
 msgstr "Certaines sauvegardes d'ici sont plus récentes que celles qui arrivent."
 
+#: src/ui/ready.rs
+msgid "Some updates didn't finish"
+msgstr "Certaines mises à jour n'ont pas abouti"
+
 #: src/ui/nearby.rs:573
 msgid "Somebody has to be ready first."
 msgstr "Il faut d'abord que quelqu'un soit prêt."
@@ -6233,6 +6253,10 @@ msgstr "Le jeu se lancera tout seul quand {name} le lancera pour tout le monde."
 msgid "The game starts without any network: no ads, no online play and nothing sent. For a running game, it counts from its next start."
 msgstr "Le jeu démarre sans aucun réseau : ni publicités, ni jeu en ligne, ni envoi de données. Si le jeu est en cours, cela s'applique à son prochain démarrage."
 
+#: src/ui/sidebar.rs
+msgid "The game was asked to close, so that it can save. Click to end it now."
+msgstr "Le jeu a été invité à se fermer, pour qu'il puisse sauvegarder. Cliquez pour y mettre fin immédiatement."
+
 #: src/ui/windows.rs:1544
 msgid "The game's CD as a .cue (with its .bin or .wav tracks) or .iso image; choose one per disc for a game on several (Ctrl+F4 changes disc in DOS games)"
 msgstr "Le CD du jeu sous forme d'image .cue (avec ses pistes .bin ou .wav) ou .iso ; choisissez-en une par disque pour un jeu sur plusieurs (Ctrl+F4 change de disque dans les jeux DOS)"
@@ -6464,6 +6488,10 @@ msgstr "Impossible d'enregistrer le temps : le disque est-il plein ?"
 #: src/ui/arcade.rs:799
 msgid "The two aren't the same."
 msgstr "Les deux codes ne sont pas identiques."
+
+#: src/ui/ready.rs
+msgid "The updates are in place"
+msgstr "Les mises à jour sont installées"
 
 #: src/ui/arcade.rs:977
 msgid "The visitor's game stays paused until you give more time or end the session."
@@ -6937,6 +6965,10 @@ msgstr "Mettre à jour Pogue vers {version}"
 msgid "Update and restart"
 msgstr "Mettre à jour et redémarrer"
 
+#: src/ui/ready.rs
+msgid "Update available"
+msgstr "Mise à jour disponible"
+
 #: src/ui/nearby.rs:937
 msgid "Update now"
 msgstr "Mettre à jour maintenant"
@@ -7004,6 +7036,10 @@ msgstr "Mise à jour des préfixes Wine des jeux pour le nouveau Wine ({i} sur {
 #: src/ui/android.rs:105
 msgid "Updating what Android games run on"
 msgstr "Mise à jour de l'environnement des jeux Android"
+
+#: src/ui/ready.rs
+msgid "Updating what your games run on"
+msgstr "Mise à jour de l'environnement de vos jeux"
 
 #: src/ui/consoles.rs:145
 msgid "Updating what {console} games run on"
@@ -7331,6 +7367,10 @@ msgstr "Ce que fait chaque bouton et stick de la manette dans ce jeu"
 #: src/ui/dialogs.rs:1116
 msgid "What games may do online. Games that check Xbox Live's privileges (most do) follow these: switched off, they act as for a child's account."
 msgstr "Ce que les jeux peuvent faire en ligne. Les jeux qui vérifient les privilèges Xbox Live (la plupart) les respectent : désactivés, ils se comportent comme pour un compte enfant."
+
+#: src/ui/dialogs.rs
+msgid "What games run on"
+msgstr "Environnement des jeux"
 
 #: src/ui/arcade.rs:1001
 msgid "What games run on comes from there too, so that it is downloaded only once: Microsoft's runtimes, fonts, pictures and a console's own software."
@@ -7698,6 +7738,10 @@ msgstr "Vous pouvez aussi déposer sur cette fenêtre un fichier de paquet, un i
 msgid "You can change these later in Settings."
 msgstr "Vous pourrez les modifier plus tard dans les Paramètres."
 
+#: src/ui/ready.rs
+msgid "You can play and add games meanwhile."
+msgstr "Vous pouvez jouer et ajouter des jeux en attendant."
+
 #: src/ui/ready.rs:371
 msgid "You can play and add games meanwhile. This is done once."
 msgstr "Vous pouvez jouer et ajouter des jeux en attendant. Cela n'est fait qu'une fois."
@@ -7752,6 +7796,10 @@ msgstr "Votre jeu"
 #: src/ui/tutorial.rs:183
 msgid "Your game · Paused"
 msgstr "Votre jeu · En pause"
+
+#: src/ui/ready.rs
+msgid "Your games go on with what was there before."
+msgstr "Vos jeux continuent avec la version précédente."
 
 #: src/ui/visitor.rs:190
 #: src/ui/visitor.rs:238

@@ -3,8 +3,9 @@
 //! Every start goes through `pogue --run <package>`, from the library, a launcher or Steam alike. That process
 //! starts the runner's Wine on the app in a process group of its own, writes a running marker (~/.local/share/pogue/play/<key>.running,
 //! holding its pid, start time and, once Wine is started, the game's process group, prefix and wineserver) and, when the
-//! game exits, adds the session to the app's play record. Stopping a game is a SIGTERM to that process, which stops the
-//! game's process group and the prefix's wineserver, then records the time; a game that hasn't closed after
+//! game exits, adds the session to the app's play record. Stopping a game is a SIGTERM to that process, which asks the
+//! game's windows to close, stops its process group and the prefix's wineserver if that wasn't enough (Closing), then
+//! records the time; a game that hasn't closed after
 //! STOP_GRACE is killed from the marker (process group, wineserver -k, the --run process) and recorded as stopped.
 //! A marker whose process is gone, or isn't a Pogue --run process any more (a pid used again), is removed.
 //!
@@ -156,8 +157,10 @@ fn alive(pid: i32) -> bool {
     pid > 0 && unsafe { libc::kill(pid, 0) } == 0
 }
 
-/// How long Stop lets a game close by itself before killing it.
-pub const STOP_GRACE: std::time::Duration = std::time::Duration::from_secs(10);
+/// How long a game has to close by itself, and save, once Stop has asked its windows to.
+pub const CLOSE_WAIT: std::time::Duration = std::time::Duration::from_secs(7);
+/// How long Stop waits for the --run process to end the game (CLOSE_WAIT, then a few seconds) before killing both.
+pub const STOP_GRACE: std::time::Duration = std::time::Duration::from_secs(14);
 
 /// The same for this game: a console's runner says how long its own take, and gets 2 seconds more to end them itself.
 fn stop_grace(key: &str) -> std::time::Duration {
@@ -180,7 +183,7 @@ pub struct Marker {
     pub wineserver: Option<PathBuf>,
     /// A whole Windows booted in DOSBox-X: Stop asks it to shut down, and never kills it.
     pub os: bool,
-    /// When it was asked to shut down (seconds since 1970), 0 before.
+    /// When it was asked to shut down, or a game's windows to close (seconds since 1970), 0 before.
     pub stopping: u64,
     /// When the game itself was gone and only Wine's own processes were left shutting down (seconds since 1970), 0
     /// before: the game counts as not running from then (`running()`), while the --run process lives on until the
@@ -332,12 +335,15 @@ pub fn shutdown_since(key: &str) -> Option<u64> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StopState {
     Stop,
+    /// The game's windows were asked to close: another Stop ends it at once.
+    Closing,
     ShuttingDown,
     ForceQuit,
 }
 
 pub fn stop_state(key: &str) -> StopState {
     match shutdown_since(key) {
+        None if running(key).is_some() && read_marker(key).is_some_and(|m| !m.os && m.stopping > 0) => StopState::Closing,
         None => StopState::Stop,
         Some(t) if util::now().saturating_sub(t) >= SHUTDOWN_GRACE => StopState::ForceQuit,
         Some(_) => StopState::ShuttingDown,
@@ -604,6 +610,52 @@ pub fn stop_requested() -> bool {
     STOP.load(Ordering::SeqCst)
 }
 
+/// A game being stopped: its windows are asked to close first, so that it can save, and it is ended when it is still there
+/// after CLOSE_WAIT, when Stop is asked for again, or when it has no window to ask.
+#[derive(Default)]
+pub struct Closing {
+    asked: Option<(std::time::Instant, u32)>,
+    ended: bool,
+}
+
+impl Closing {
+    /// Looked at again and again while the game runs: true once, when it is to be ended now.
+    pub fn end_now(&mut self, session: &Session, ask: impl FnOnce() -> bool) -> bool {
+        self.next(stop_count(), CLOSE_WAIT, || {
+            let asked = ask();
+            if asked {
+                session.shutting_down();
+            }
+            asked
+        })
+    }
+
+    fn next(&mut self, stops: u32, wait: std::time::Duration, ask: impl FnOnce() -> bool) -> bool {
+        if stops == 0 || self.ended {
+            return false;
+        }
+        match self.asked {
+            Some((at, then)) => self.ended = stops > then || at.elapsed() >= wait,
+            None if ask() => self.asked = Some((std::time::Instant::now(), stops)),
+            None => self.ended = true,
+        }
+        self.ended
+    }
+
+    pub fn ended(&self) -> bool {
+        self.ended
+    }
+}
+
+/// Ask the windows of a game under Wine to close: its process group's, and what else runs in its prefix.
+pub fn ask_to_close(pgid: i32, prefix: &std::path::Path) -> bool {
+    crate::focus::ask_to_close(|pid| {
+        let cmdline = std::fs::read(format!("/proc/{pid}/cmdline")).unwrap_or_default();
+        let arg0 = String::from_utf8_lossy(cmdline.split(|b| *b == 0).next().unwrap_or(&[])).to_string();
+        !is_wine_background(program_name(&arg0)) && (crate::focus::pgid_of(pid as u32) == Some(pgid) || crate::focus::in_prefix(pid as u32, prefix))
+    })
+}
+
 impl Session {
     /// Wine (or the launcher) is started, in process group `pgid`: what Stop kills if the game doesn't close.
     pub fn started(&self, pgid: i32, prefix: Option<&std::path::Path>, wineserver: Option<PathBuf>) {
@@ -634,7 +686,7 @@ impl Session {
         }
     }
 
-    /// The booted Windows was asked to shut down: the marker says since when (the first time).
+    /// The booted Windows was asked to shut down, or the game's windows to close: the marker says since when (the first time).
     pub fn shutting_down(&self) {
         if let Some(mut m) = read_marker(&self.key).filter(|m| m.stopping == 0) {
             m.stopping = util::now();
@@ -849,10 +901,10 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
     };
     let pgid = child.id() as i32;
     session.started(pgid, Some(&app.prefix), Some(rt.wine_bin().join("wineserver")));
-    let mut stopped = false;
+    let mut closing = Closing::default();
+    let ask = || ask_to_close(pgid, &app.prefix);
     let status = loop {
-        if stop_requested() && !stopped {
-            stopped = true;
+        if closing.end_now(&session, ask) {
             unsafe { libc::kill(-pgid, libc::SIGTERM) };
             rt.kill_prefix(&app.prefix);
         }
@@ -865,8 +917,7 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
     // the game's own processes gone (a launcher stub's child exits while the game runs on in the prefix): only Wine's
     // background processes left means the game is over for the library, which shows Play while the prefix shuts down
     wait_game_gone(pgid, || {
-        if !stopped {
-            stopped = true;
+        if closing.end_now(&session, ask) {
             rt.kill_prefix(&app.prefix);
         }
     });
@@ -875,8 +926,7 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
     let mut ws = rt.wine_cmd("wineserver", &app.prefix);
     if let Ok(mut w) = ws.arg("-w").stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn() {
         loop {
-            if stop_requested() && !stopped {
-                stopped = true;
+            if closing.end_now(&session, ask) {
                 rt.kill_prefix(&app.prefix);
             }
             match w.try_wait() {
@@ -885,6 +935,7 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
             }
         }
     }
+    let stopped = stop_requested();
     let _ = std::fs::OpenOptions::new().append(true).open(&log)
         .and_then(|mut f| writeln!(f, "=== process exited with status {status} at {} ===", local_time("%H:%M:%S")));
     let mut crash = None;
@@ -1209,7 +1260,23 @@ mod tests {
     #[test]
     fn a_playstation_3_game_gets_longer_to_close() {
         let s = |k| stop_grace(k).as_secs();
-        assert_eq!((s("ps3:bcus98362"), s("ps2:slus-20439"), s("xbox:4d530064"), s("some.app")), (32, 17, 17, 10));
+        assert_eq!((s("ps3:bcus98362"), s("ps2:slus-20439"), s("xbox:4d530064"), s("some.app")), (32, 17, 17, 14));
+    }
+
+    #[test]
+    fn a_game_is_asked_to_close_before_it_is_ended() {
+        let long = Duration::from_secs(60);
+        // nobody pressed Stop
+        let mut c = Closing::default();
+        assert!(!c.next(0, long, || panic!("asked")));
+        // asked once, ended by a second Stop, and that once
+        assert!(!c.next(1, long, || true) && !c.next(1, long, || panic!("asked again")) && !c.ended());
+        assert!(c.next(2, long, || panic!("asked again")) && c.ended() && !c.next(3, long, || panic!("asked again")));
+        // still there when its time is over
+        let mut c = Closing::default();
+        assert!(!c.next(1, Duration::ZERO, || true) && c.next(1, Duration::ZERO, || true));
+        // nothing to ask
+        assert!(Closing::default().next(1, long, || false));
     }
 
     #[test]

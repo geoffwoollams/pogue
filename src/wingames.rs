@@ -1035,7 +1035,7 @@ fn dos_name(name: &std::ffi::OsStr) -> Option<String> {
 }
 
 /// Wait until nothing runs in the prefix any more (or until `stop` says so).
-fn wait_prefix(rt: &Runtime, prefix: &Path, runner: Runner, stop: Option<&dyn Fn() -> bool>) {
+fn wait_prefix(rt: &Runtime, prefix: &Path, runner: Runner, mut stop: Option<&mut dyn FnMut() -> bool>) {
     match runner {
         Runner::WinePogue => {
             let mut c = Command::new(rt.wine_bin().join("wineserver"));
@@ -1046,7 +1046,7 @@ fn wait_prefix(rt: &Runtime, prefix: &Path, runner: Runner, stop: Option<&dyn Fn
                 if let Ok(Some(_)) | Err(_) = child.try_wait() {
                     return;
                 }
-                if stop.map(|s| s()).unwrap_or(false) {
+                if stop.as_mut().is_some_and(|s| s()) {
                     let _ = child.kill();
                     let _ = child.wait();
                     return;
@@ -1058,7 +1058,7 @@ fn wait_prefix(rt: &Runtime, prefix: &Path, runner: Runner, stop: Option<&dyn Fn
             let m = procs::Matcher { prefix: Some(prefix.to_path_buf()), ..Default::default() };
             let mut quiet = 0;
             loop {
-                if stop.map(|s| s()).unwrap_or(false) {
+                if stop.as_mut().is_some_and(|s| s()) {
                     return;
                 }
                 quiet = if m.find(&procs::scan()).is_empty() { quiet + 1 } else { 0 };
@@ -1550,7 +1550,9 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
         Runner::WinePogue => session.started(pgid, Some(&g.prefix), Some(rt.wine_bin().join("wineserver"))),
         Runner::Umu => session.started(pgid, Some(&g.prefix), None),
     }
-    let mut stopped = false;
+    let mut closing = play::Closing::default();
+    // (closing DOSBox's window saves nothing in a DOS game)
+    let ask = || g.kind() != GameKind::Dos && play::ask_to_close(pgid, &g.prefix);
     let stop_all = |rt: &Runtime| {
         unsafe { libc::kill(-pgid, libc::SIGTERM) };
         match g.runner {
@@ -1562,8 +1564,7 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
         }
     };
     let status = loop {
-        if play::stop_requested() && !stopped {
-            stopped = true;
+        if closing.end_now(&session, ask) {
             stop_all(rt);
         }
         match child.try_wait() {
@@ -1574,22 +1575,21 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     };
     // a launcher that starts the game and exits: the game runs on in the prefix until it closes. Once its own processes
     // are gone the library shows Play again, while the prefix shuts down (wineserver -w, below)
-    if !stopped && g.runner == Runner::WinePogue {
+    if !closing.ended() && g.runner == Runner::WinePogue {
         play::wait_game_gone(pgid, || {
-            if !stopped {
-                stopped = true;
+            if closing.end_now(&session, ask) {
                 stop_all(rt);
             }
         });
         session.game_exited();
     }
-    if !stopped {
-        wait_prefix(rt, &g.prefix, g.runner, Some(&play::stop_requested));
-        if play::stop_requested() {
-            stopped = true;
+    if !closing.ended() {
+        wait_prefix(rt, &g.prefix, g.runner, Some(&mut || closing.end_now(&session, ask)));
+        if closing.ended() {
             stop_all(rt);
         }
     }
+    let stopped = play::stop_requested();
     let error = (!stopped && status != 0).then(|| last_error(&log)).flatten();
     session.finish(status, stopped, Some(log), None, error)
 }

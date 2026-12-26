@@ -167,6 +167,7 @@ impl Gui {
         }
         let (label, fill) = if running && stop_state == play::StopState::ForceQuit { (t!("■  Force quit"), Color32::from_rgb(170, 40, 40)) }
                             else if running && stop_state == play::StopState::ShuttingDown { (t!("Shutting down…"), Color32::from_rgb(150, 50, 50)) }
+                            else if running && stop_state == play::StopState::Closing { (t!("Closing…"), Color32::from_rgb(150, 50, 50)) }
                             else if running { (t!("■  Stop"), Color32::from_rgb(150, 50, 50)) }
                             else if starting { (t!("Starting…"), Color32::from_rgb(40, 90, 150)) }
                             else { (t!("▶  Play"), Color32::from_rgb(40, 130, 70)) };
@@ -182,6 +183,7 @@ impl Gui {
                 let stop = match stop_state {
                     play::StopState::ForceQuit => stop.on_hover_text(t!("Windows hasn't shut down: end it now. What it hasn't saved is lost, and its disk may need checking the next time it starts.")),
                     play::StopState::ShuttingDown => stop.on_hover_text(t!("Windows is shutting down. Click to ask again (Windows 3.x closes the program in front first).")),
+                    play::StopState::Closing => stop.on_hover_text(t!("The game was asked to close, so that it can save. Click to end it now.")),
                     play::StopState::Stop => stop,
                 };
                 if stop.clicked() {

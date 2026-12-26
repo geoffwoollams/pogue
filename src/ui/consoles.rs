@@ -142,8 +142,14 @@ impl Gui {
     /// Download what a console's games run on, or bring it up to date.
     pub(super) fn console_set_up(&mut self, c: Console) {
         if self.console_job(c).is_none() {
+            let update = c.installed();
             let title = if c.installed() { t!("Updating what {console} games run on", console = c.name()) } else { t!("Getting ready for {console} games", console = c.name()) };
-            self.consoles[c as usize].job = Some(self.jobs.spawn_cancellable(title, move |ctx| c.set_up(ctx)));
+            let id = self.jobs.spawn_cancellable(title, move |ctx| c.set_up(ctx));
+            self.consoles[c as usize].job = Some(id);
+            if update {
+                self.ready.available.consoles.retain(|a| *a != c);
+                self.show_update(|r| r.consoles[c as usize] = Some(id));
+            }
         }
     }
 

@@ -872,6 +872,17 @@ pub fn run(g: &Game) -> play::Outcome {
         let pids = g.matcher.find(&procs);
         if play::stop_requested() && !stopped {
             stopped = true;
+            // its windows are asked to close first, so that it can save
+            let mut closing = play::Closing::default();
+            let mut gone = 0;
+            while !closing.end_now(&session, || crate::focus::ask_to_close(|p| pids.contains(&p))) && gone < 5 {
+                std::thread::sleep(std::time::Duration::from_millis(100));
+                gone = if g.matcher.find(&procs::scan()).is_empty() { gone + 1 } else { 0 };
+            }
+            if !closing.ended() {
+                break;
+            }
+            let pids = g.matcher.find(&procs::scan());
             procs::signal(&pids, libc::SIGTERM);
             if launcher_exit.is_none() && g.source != Source::Steam {
                 unsafe { libc::kill(-(child.id() as i32), libc::SIGTERM) };

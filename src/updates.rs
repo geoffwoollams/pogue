@@ -10,6 +10,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
 const EVERY: u64 = 3600;
+/// Set for the new Pogue that goes on where this one left off: it only looks at what games run on.
+const REST: &str = "POGUE_UPDATE_REST";
 
 fn stamp() -> std::path::PathBuf {
     paths::gui_data().join("last-update-check")
@@ -21,14 +23,16 @@ pub fn before_run(settings: &Settings, rt: &Runtime, title: &str) -> bool {
     if crate::arcade::is_on() {
         return false;
     }
+    let rest = std::env::var_os(REST).is_some();
+    std::env::remove_var(REST);
     let waiting = runtime::update_in_progress().is_some();
     let last: u64 = std::fs::read_to_string(stamp()).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
-    let due = util::now().saturating_sub(last) >= EVERY || !rt.installed();
+    let due = util::now().saturating_sub(last) >= EVERY || rest || !rt.installed();
     let mut self_rel = None;
     let mut rt_rel = None;
     if due {
         let _ = util::write_atomic(&stamp(), util::now().to_string().as_bytes());
-        if settings.auto_update_self && selfinstall::can_self_update() {
+        if !rest && settings.auto_update_self && selfinstall::can_self_update() {
             self_rel = selfinstall::check_update().ok().flatten();
         }
         if runtime::custom_dir(settings).is_none() && (settings.auto_update_runtime || !rt.installed()) {
@@ -67,15 +71,6 @@ pub fn before_run(settings: &Settings, rt: &Runtime, title: &str) -> bool {
                 Ok(t!("Done").into())
             });
         }
-        if let Some(rel) = rt_rel {
-            jobs.queue(t!("Updating wine-pogue to {tag}", tag = rel.tag_name), move |ctx| {
-                runtime::install(ctx, &rel)?;
-                if paths::managed_runtime().exists() {
-                    runtime::remove_old_managed(ctx)?;
-                }
-                Ok(t!("Updated").into())
-            });
-        }
         if let Some(rel) = self_rel {
             let r3 = r2.clone();
             jobs.queue(t!("Updating Pogue to {tag}", tag = rel.tag_name), move |ctx| {
@@ -85,9 +80,27 @@ pub fn before_run(settings: &Settings, rt: &Runtime, title: &str) -> bool {
                 Ok(t!("Updated").into())
             });
         }
+        if let Some(rel) = rt_rel {
+            let r3 = r2.clone();
+            jobs.queue(t!("Updating wine-pogue to {tag}", tag = rel.tag_name), move |ctx| {
+                // (the new Pogue does it, which may handle it in another way)
+                if r3.load(Ordering::SeqCst) {
+                    return Ok(String::new());
+                }
+                runtime::install(ctx, &rel)?;
+                if paths::managed_runtime().exists() {
+                    runtime::remove_old_managed(ctx)?;
+                }
+                Ok(t!("Updated").into())
+            });
+        }
         Ok(Box::new(UpdateWindow { jobs, title }))
     }));
-    replaced.load(Ordering::SeqCst)
+    let replaced = replaced.load(Ordering::SeqCst);
+    if replaced {
+        std::env::set_var(REST, "1");
+    }
+    replaced
 }
 
 struct UpdateWindow {

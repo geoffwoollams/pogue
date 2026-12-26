@@ -1296,6 +1296,10 @@ msgstr "Скасувати вибір"
 msgid "Click in its window to use the mouse; Ctrl+F10 lets it go."
 msgstr "Клацніть у його вікні, щоб користуватися мишею; Ctrl+F10 відпускає її."
 
+#: src/ui/ready.rs
+msgid "Click to update"
+msgstr "Клацніть, щоб оновити"
+
 #: src/run_mode.rs:264
 #: src/ui/arcade.rs:429
 #: src/ui/consoles.rs:458
@@ -1351,6 +1355,10 @@ msgstr "Закриває гру відвідувача й видаляє йог�
 #: src/ui/tutorial.rs:221
 msgid "Closing a game"
 msgstr "Як закрити гру"
+
+#: src/ui/game_menu.rs
+msgid "Closing…"
+msgstr "Закривається…"
 
 #: src/standard.rs:164
 msgid "Colour"
@@ -3578,6 +3586,10 @@ msgstr "Нова графіка"
 msgid "New releases download in the background and are put in place once no game is running."
 msgstr "Нові випуски завантажуються у фоні й встановлюються, щойно не працює жодна гра."
 
+#: src/ui/ready.rs
+msgid "Newest"
+msgstr "Найновіша версія"
+
 #: src/ui/tutorial.rs:240
 msgid "Next"
 msgstr "Далі"
@@ -3764,6 +3776,10 @@ msgstr "Не прийнято від {name}, бо це не те, що публ�
 #: src/ui/folders.rs:283
 msgid "Not there at the moment. Its games stay in the library."
 msgstr "Зараз недоступна. Ігри з неї лишаються в бібліотеці."
+
+#: src/ui/ready.rs
+msgid "Not updated"
+msgstr "Не оновлено"
 
 #: src/knownapps_schema.rs:198
 #: src/knownapps_schema.rs:222
@@ -5759,6 +5775,10 @@ msgstr "Додано не всі ігри: {why}"
 msgid "Some saves here are newer than those coming."
 msgstr "Деякі тутешні збереження новіші за ті, що надходять."
 
+#: src/ui/ready.rs
+msgid "Some updates didn't finish"
+msgstr "Деякі оновлення не завершилися"
+
 #: src/ui/nearby.rs:573
 msgid "Somebody has to be ready first."
 msgstr "Спершу хтось має бути готовий."
@@ -6253,6 +6273,10 @@ msgstr "Гра запуститься сама, коли {name} запустит
 msgid "The game starts without any network: no ads, no online play and nothing sent. For a running game, it counts from its next start."
 msgstr "Гра запускається зовсім без мережі: ні реклами, ні гри онлайн, ні надсилання даних. Якщо гра вже запущена, це подіє з наступного запуску."
 
+#: src/ui/sidebar.rs
+msgid "The game was asked to close, so that it can save. Click to end it now."
+msgstr "Грі запропоновано закритися самій, щоб вона встигла зберегтися. Натисніть, щоб завершити її зараз."
+
 #: src/ui/windows.rs:1544
 msgid "The game's CD as a .cue (with its .bin or .wav tracks) or .iso image; choose one per disc for a game on several (Ctrl+F4 changes disc in DOS games)"
 msgstr "CD гри як образ .cue (з доріжками .bin чи .wav) або .iso; виберіть по одному на диск для гри на кількох дисках (Ctrl+F4 змінює диск в іграх DOS)"
@@ -6485,6 +6509,10 @@ msgstr "Не вдалося зберегти час: можливо, диск з
 #: src/ui/arcade.rs:799
 msgid "The two aren't the same."
 msgstr "Коди не збігаються."
+
+#: src/ui/ready.rs
+msgid "The updates are in place"
+msgstr "Оновлення встановлено"
 
 #: src/ui/arcade.rs:977
 msgid "The visitor's game stays paused until you give more time or end the session."
@@ -6960,6 +6988,10 @@ msgstr "Оновити Pogue до {version}"
 msgid "Update and restart"
 msgstr "Оновити й перезапустити"
 
+#: src/ui/ready.rs
+msgid "Update available"
+msgstr "Доступне оновлення"
+
 #: src/ui/nearby.rs:937
 msgid "Update now"
 msgstr "Оновити зараз"
@@ -7027,6 +7059,10 @@ msgstr "Оновлюємо префікси Wine ігор для нового Wi
 #: src/ui/android.rs:105
 msgid "Updating what Android games run on"
 msgstr "Оновлюємо середовище для ігор Android"
+
+#: src/ui/ready.rs
+msgid "Updating what your games run on"
+msgstr "Оновлюємо середовище для ваших ігор"
 
 #: src/ui/consoles.rs:145
 msgid "Updating what {console} games run on"
@@ -7354,6 +7390,10 @@ msgstr "Що робить у цій грі кожна кнопка й стік �
 #: src/ui/dialogs.rs:1116
 msgid "What games may do online. Games that check Xbox Live's privileges (most do) follow these: switched off, they act as for a child's account."
 msgstr "Що іграм дозволено робити онлайн. Ігри, що перевіряють дозволи Xbox Live (а таких більшість), дотримуються цього: якщо вимкнено, вони поводяться як з дитячим обліковим записом."
+
+#: src/ui/dialogs.rs
+msgid "What games run on"
+msgstr "Середовище для ігор"
 
 #: src/ui/arcade.rs:1001
 msgid "What games run on comes from there too, so that it is downloaded only once: Microsoft's runtimes, fonts, pictures and a console's own software."
@@ -7721,6 +7761,10 @@ msgstr "Також можна перетягнути на це вікно фай
 msgid "You can change these later in Settings."
 msgstr "Це можна змінити пізніше в налаштуваннях."
 
+#: src/ui/ready.rs
+msgid "You can play and add games meanwhile."
+msgstr "Тим часом можна грати й додавати ігри."
+
 #: src/ui/ready.rs:371
 msgid "You can play and add games meanwhile. This is done once."
 msgstr "Тим часом можна грати й додавати ігри. Це робиться один раз."
@@ -7776,6 +7820,10 @@ msgstr "Ваша гра"
 #: src/ui/tutorial.rs:183
 msgid "Your game · Paused"
 msgstr "Ваша гра · Пауза"
+
+#: src/ui/ready.rs
+msgid "Your games go on with what was there before."
+msgstr "Ігри й далі працюють на попередній версії."
 
 #: src/ui/visitor.rs:190
 #: src/ui/visitor.rs:238

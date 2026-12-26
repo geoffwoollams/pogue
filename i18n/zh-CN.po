@@ -1278,6 +1278,10 @@ msgstr "清除所选"
 msgid "Click in its window to use the mouse; Ctrl+F10 lets it go."
 msgstr "在它的窗口中点击即可使用鼠标；按 Ctrl+F10 释放鼠标。"
 
+#: src/ui/ready.rs
+msgid "Click to update"
+msgstr "点击更新"
+
 #: src/run_mode.rs:264
 #: src/ui/arcade.rs:429
 #: src/ui/consoles.rs:458
@@ -1333,6 +1337,10 @@ msgstr "关闭访客的游戏，并删除其存档。"
 #: src/ui/tutorial.rs:221
 msgid "Closing a game"
 msgstr "关闭游戏"
+
+#: src/ui/game_menu.rs
+msgid "Closing…"
+msgstr "正在关闭…"
 
 #: src/standard.rs:164
 msgid "Colour"
@@ -3550,6 +3558,10 @@ msgstr "首次绘制"
 msgid "New releases download in the background and are put in place once no game is running."
 msgstr "新版本会在后台下载，并在没有游戏运行时替换到位。"
 
+#: src/ui/ready.rs
+msgid "Newest"
+msgstr "最新版本"
+
 #: src/ui/tutorial.rs:240
 msgid "Next"
 msgstr "下一步"
@@ -3736,6 +3748,10 @@ msgstr "未从 {name} 接收，因为它与制作者发布的文件不同：{wha
 #: src/ui/folders.rs:283
 msgid "Not there at the moment. Its games stay in the library."
 msgstr "目前找不到此文件夹。其中的游戏仍保留在库中。"
+
+#: src/ui/ready.rs
+msgid "Not updated"
+msgstr "未更新"
 
 #: src/knownapps_schema.rs:198
 #: src/knownapps_schema.rs:222
@@ -5723,6 +5739,10 @@ msgstr "部分游戏已添加，但并非全部：{why}"
 msgid "Some saves here are newer than those coming."
 msgstr "这里的部分存档比传来的更新。"
 
+#: src/ui/ready.rs
+msgid "Some updates didn't finish"
+msgstr "有些更新未完成"
+
 #: src/ui/nearby.rs:573
 msgid "Somebody has to be ready first."
 msgstr "至少要有一人准备好。"
@@ -6213,6 +6233,10 @@ msgstr "{name} 为所有人启动后，游戏会自动开始。"
 msgid "The game starts without any network: no ads, no online play and nothing sent. For a running game, it counts from its next start."
 msgstr "游戏启动时没有任何网络连接：没有广告，不能联机，也不会发送任何内容。如果游戏正在运行，则从下次启动时生效。"
 
+#: src/ui/sidebar.rs
+msgid "The game was asked to close, so that it can save. Click to end it now."
+msgstr "已请求游戏自行关闭，以便它保存进度。点击可立即结束游戏。"
+
 #: src/ui/windows.rs:1544
 msgid "The game's CD as a .cue (with its .bin or .wav tracks) or .iso image; choose one per disc for a game on several (Ctrl+F4 changes disc in DOS games)"
 msgstr "游戏 CD 的 .cue（含 .bin 或 .wav 音轨）或 .iso 镜像；多张光盘的游戏请每张选择一个（在 DOS 游戏中按 Ctrl+F4 换盘）"
@@ -6443,6 +6467,10 @@ msgstr "无法保存时间：磁盘是否已满？"
 #: src/ui/arcade.rs:799
 msgid "The two aren't the same."
 msgstr "两次输入的密码不一致。"
+
+#: src/ui/ready.rs
+msgid "The updates are in place"
+msgstr "更新已安装"
 
 #: src/ui/arcade.rs:977
 msgid "The visitor's game stays paused until you give more time or end the session."
@@ -6914,6 +6942,10 @@ msgstr "将 Pogue 更新到 {version}"
 msgid "Update and restart"
 msgstr "更新并重启"
 
+#: src/ui/ready.rs
+msgid "Update available"
+msgstr "有更新"
+
 #: src/ui/nearby.rs:937
 msgid "Update now"
 msgstr "立即更新"
@@ -6981,6 +7013,10 @@ msgstr "正在为新的 Wine 更新游戏的 Wine 前缀（第 {i} 个，共 {n}
 #: src/ui/android.rs:105
 msgid "Updating what Android games run on"
 msgstr "正在更新 Android 游戏的运行环境"
+
+#: src/ui/ready.rs
+msgid "Updating what your games run on"
+msgstr "正在更新游戏的运行环境"
 
 #: src/ui/consoles.rs:145
 msgid "Updating what {console} games run on"
@@ -7308,6 +7344,10 @@ msgstr "此游戏中控制器的每个按钮和摇杆的作用"
 #: src/ui/dialogs.rs:1116
 msgid "What games may do online. Games that check Xbox Live's privileges (most do) follow these: switched off, they act as for a child's account."
 msgstr "游戏可以在线做什么。检查 Xbox Live 权限的游戏（大多数都会）会遵循这些设置：关闭的项目会按儿童账户处理。"
+
+#: src/ui/dialogs.rs
+msgid "What games run on"
+msgstr "游戏的运行环境"
 
 #: src/ui/arcade.rs:1001
 msgid "What games run on comes from there too, so that it is downloaded only once: Microsoft's runtimes, fonts, pictures and a console's own software."
@@ -7675,6 +7715,10 @@ msgstr "你也可以将应用包文件、Windows 安装程序或程序、Linux�
 msgid "You can change these later in Settings."
 msgstr "以后可在“设置”中更改这些选项。"
 
+#: src/ui/ready.rs
+msgid "You can play and add games meanwhile."
+msgstr "在此期间你可以玩游戏和添加游戏。"
+
 #: src/ui/ready.rs:371
 msgid "You can play and add games meanwhile. This is done once."
 msgstr "在此期间你可以玩游戏和添加游戏。只需进行一次。"
@@ -7728,6 +7772,10 @@ msgstr "你的游戏"
 #: src/ui/tutorial.rs:183
 msgid "Your game · Paused"
 msgstr "你的游戏 · 已暂停"
+
+#: src/ui/ready.rs
+msgid "Your games go on with what was there before."
+msgstr "你的游戏会继续使用之前的版本运行。"
 
 #: src/ui/visitor.rs:190
 #: src/ui/visitor.rs:238
