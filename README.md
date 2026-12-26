@@ -4,6 +4,10 @@
 
 <p align="center"><i>Forty years of games, one library.</i></p>
 
+https://github.com/user-attachments/assets/53b788e6-cff3-4b31-8268-21b0959b5e1e
+
+<p align="center"><a href="https://github.com/geoffwoollams/pogue/wiki/Video-credits">Credits for the games in the video</a></p>
+
 An all-in-one game launcher for Linux: **Windows, console, Android and Linux games in one library**, beside the ones you have in Steam, Lutris, Heroic and Bottles. Drop a game on the window and Pogue works out what it is, sets it up and keeps its play time. What each kind of game runs on is downloaded and kept up to date for you, and you go straight into the game.
 
 | | Games | Run with |
