@@ -1565,6 +1565,22 @@ impl Bench {
         how
     }
 
+    /// The console's runner that is there.
+    fn runner(&self) -> &'static str {
+        let is = std::fs::read_to_string(self.h.data("nds/runtime/melonds-pogue")).unwrap_or_default();
+        if is.ends_with("# the second\n") { "new" } else { "old" }
+    }
+
+    /// The power goes: everything of Pogue's ends at once.
+    fn cut(&mut self) {
+        let id = self.s.child.id();
+        let below = std::fs::read_to_string(format!("/proc/{id}/task/{id}/children")).unwrap_or_default();
+        for p in std::iter::once(id as i32).chain(below.split_whitespace().filter_map(|p| p.parse().ok())) {
+            unsafe { libc::kill(p, libc::SIGKILL) };
+        }
+        self.s.child.wait().unwrap();
+    }
+
     /// A Pogue that says it is this version, and then does `then`.
     fn new_pogue(&self, version: &str, then: &str) -> PathBuf {
         let f = self.h.0.join(format!("srv/pogue-{version}"));
@@ -1683,6 +1699,76 @@ fn a_new_pogue_that_does_not_start_goes_back() {
     // still in arcade mode, locked, and nobody got time by it
     let now = b.s.order("status");
     assert!(now.contains(r#""locked":true"#) && now.contains(r#""left":0"#), "{now}");
+}
+
+/// A new Pogue, and a runner for it to put in place; what it does before it runs notes which runner it finds.
+fn new_pogue_and_runner(b: &Bench, version: &str, first: &str) -> Vec<Package> {
+    let nds = b.h.archive("nds2", &[("melonds-pogue", &format!("{FAKE}# the second\n"))]);
+    let run = format!("tail -n 1 {} >> $HOLE; {first}\nPOGUE_TEST_VERSION={version} exec {} \"$@\"", b.h.data("nds/runtime/melonds-pogue").display(), b.h.0.join("real/pogue").display());
+    let pogue = b.new_pogue(version, &run);
+    // (in the desk's order: Pogue last)
+    vec![b.package("nds/runtime", "v2", &nds), b.package("pogue", version, &pogue)]
+}
+
+#[test]
+fn a_new_pogue_comes_before_the_runners() {
+    let mut b = Bench::new("first");
+    let (before, trial, tries) = (b.h.data("bin/.pogue.before"), b.h.data("arcade/trial.json"), b.h.0.join("tries"));
+    // one that doesn't start: the old one is back, and the runner is left alone
+    let bad = new_pogue_and_runner(&b, "99.1.0", "exit 1");
+    let old = b.version("pogue");
+    b.send("bad", bad);
+    assert_eq!(b.s.line(), "ready");
+    assert_eq!(b.end("bad"), (Step::Failed, Some(Why::DidNotStart)));
+    std::thread::sleep(Duration::from_millis(1500));
+    assert_eq!((b.runner(), b.version("pogue")), ("old", old));
+    assert_eq!(std::fs::read_to_string(&tries).unwrap().lines().count(), 2);
+    assert!(!before.exists() && !trial.exists());
+    // a good one finds the old runner, and replaces it
+    std::fs::remove_file(&tries).unwrap();
+    let good = new_pogue_and_runner(&b, "99.2.0", "");
+    b.send("good", good);
+    assert_eq!(b.s.line(), "ready");
+    assert_eq!(b.end("good"), (Step::Done, None));
+    let found = std::fs::read_to_string(&tries).unwrap();
+    assert!(found.lines().count() == 1 && !found.contains("the second"), "{found}");
+    assert_eq!(b.runner(), "new");
+    wait("the desk knows", || b.version("pogue").as_deref() == Some("99.2.0") && b.version("nds/runtime").as_deref() == Some("v2"));
+    assert!(!before.exists() && !trial.exists());
+    assert!(b.s.order("status").contains(r#""locked":true"#));
+}
+
+#[test]
+fn the_power_goes_between_a_new_pogue_and_the_runners() {
+    let mut b = Bench::new("cut");
+    let (trial, tries, again) = (b.h.data("arcade/trial.json"), b.h.0.join("tries"), b.h.installed());
+    // it hangs the first time, and then may not install anything yet: a runner is being updated, as far as it knows
+    let busy = b.h.data("updating-wine-pogue.lock");
+    let first = format!("[ -e $HOLE.1 ] || {{ touch $HOLE.1; exec sleep 60; }}\necho {} > {}", std::process::id(), busy.display());
+    let files = new_pogue_and_runner(&b, "99.1.0", &first);
+    b.send("a", files);
+    wait("the new one", || b.h.0.join("tries.1").exists());
+    // while it is on trial
+    b.cut();
+    assert!(trial.exists());
+    let mut c = Command::new(again.get_program());
+    c.args(again.get_args()).env_clear().envs(again.get_envs().filter_map(|(k, v)| Some((k, v?))));
+    b.s = b.h.station_of(again);
+    wait("it works", || !trial.exists());
+    std::thread::sleep(Duration::from_millis(700));
+    assert_eq!(b.runner(), "old");
+    // once it works, before it installs the rest
+    b.cut();
+    std::fs::write(&tries, "").unwrap();
+    // (this start is of the new Pogue's script too, which would say again that it is busy)
+    let script = b.h.data("bin/pogue");
+    let text = std::fs::read_to_string(&script).unwrap().replace(&format!("echo {} >", std::process::id()), "echo >");
+    std::fs::write(&script, text).unwrap();
+    b.s = b.h.station_of(c);
+    wait("the runner", || b.runner() == "new");
+    // (its port is another one now, so the desk isn't asked)
+    wait("it is over", || !b.h.data("arcade/updates/plan.json").exists());
+    assert_eq!(std::fs::read_to_string(&tries).unwrap().lines().count(), 1);
 }
 
 #[test]

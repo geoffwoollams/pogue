@@ -4,6 +4,7 @@
 //!
 //! A new Pogue is on trial until it runs arcade mode: the old program, kept beside it, starts it (`supervise`), and puts itself
 //! back when it doesn't get that far twice. A new one that is started by anybody else meanwhile hands over to that one first.
+//! It comes before everything else of an update: only the new one, once it works, puts the runners and the rest in place.
 use crate::consoles::{read_json, write_json, Console};
 use crate::downloads::{Entry, Installed};
 use crate::jobs::{self, Ctx};
@@ -97,9 +98,20 @@ impl Updates for Desk {
             return Outcome::Later;
         }
         let Some(_work) = super::ready::work() else { return Outcome::Later };
+        if let Some(f) = files.iter().find(|f| f.item.part == "pogue") {
+            return Outcome::Failed(pogue(&f.item, &f.file));
+        }
+        // (the crate may ask a moment before this Pogue has shown that it works)
+        let end = Instant::now() + Duration::from_secs(5);
+        while trial_file().exists() {
+            if Instant::now() > end {
+                return Outcome::Later;
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
         super::ready::again(false);
         let mut done: Vec<Console> = Vec::new();
-        for f in files.iter().filter(|f| f.item.part != "pogue") {
+        for f in files {
             let r = match f.item.part.split_once('/') {
                 // (a console's parts together, at the first of them)
                 Some((key, _)) => match Console::ALL.into_iter().find(|c| c.source().key() == key) {
@@ -118,10 +130,7 @@ impl Updates for Desk {
                 return Outcome::Failed(format!("{}: {e}", f.item.part)); // not translated: for the log
             }
         }
-        match files.iter().find(|f| f.item.part == "pogue") {
-            Some(f) => Outcome::Failed(pogue(&f.item, &f.file)),
-            None => Outcome::Done,
-        }
+        Outcome::Done
     }
 }
 
