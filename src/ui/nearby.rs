@@ -814,10 +814,10 @@ impl Gui {
 
     /// The button that minimises the window.
     pub(super) fn minimise(&mut self, ctx: &egui::Context) {
-        ctx.send_viewport_cmd(if self.closes_when_minimised() { egui::ViewportCommand::Close } else { egui::ViewportCommand::Minimized(true) });
+        ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
     }
 
-    /// Minimised by the player with the desktop's own ways: closed, like that.
+    /// Frames go on while the window is minimised, and one that was hidden comes back when it is opened.
     fn minimised(&mut self, ctx: &egui::Context) {
         if crate::minimised::wayland() && !util::game_mode() {
             let focused = ctx.input(|i| i.focused);
@@ -827,21 +827,6 @@ impl Gui {
             }
             self.nearby.away = self.nearby.hidden && !focused;
         }
-        if ctx.input(|i| i.viewport().minimized == Some(true)) && self.closes_when_minimised() {
-            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-        }
-    }
-
-    /// Unless a game runs (the window comes back after one), or a page has something in it that was typed.
-    fn closes_when_minimised(&self) -> bool {
-        if self.minimized_for_game || !self.running.is_empty() || !self.starting.is_empty() || !self.alive.is_empty() {
-            return false;
-        }
-        let typed = !matches!(self.dialog, None | Some(Dialog::Settings { .. } | Dialog::GameMenu { .. } | Dialog::Nearby { .. } | Dialog::UpdatesFound { .. }
-                                                       | Dialog::SelfUpdate(_) | Dialog::FromFolders { .. } | Dialog::EarlierSaves(_) | Dialog::Tutorial(_)));
-        // (somebody waits for this player)
-        let met = self.hub.busy() || self.hub.hosting().is_some() || !self.net_offers.is_empty() || !self.net_codes.is_empty();
-        !typed && !met && !self.nearby.hidden && self.opened.elapsed() >= Duration::from_secs(2) && crate::background::stays(&self.settings)
     }
 
     fn closing(&mut self, ctx: &egui::Context) {

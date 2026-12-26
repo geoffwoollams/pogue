@@ -420,7 +420,7 @@ fn nobody_hears_of_a_player_who_is_not_shown() {
     w.eye.nothing();
 }
 
-/// Closed, and minimised by the player: both leave the small process.
+/// Minimised, the window stays; closed, it leaves the small process.
 #[test]
 fn a_window_that_goes_leaves_the_icon() {
     let Some(mut w) = World::new("window") else { return };
@@ -453,7 +453,11 @@ fn a_window_that_goes_leaves_the_icon() {
         let window = window.unwrap();
         if minimised {
             conn.change_property32(PropMode::REPLACE, window, atom("_NET_WM_STATE"), AtomEnum::ATOM, &[atom("_NET_WM_STATE_HIDDEN")]).unwrap();
-        } else {
+            conn.sync_all();
+            std::thread::sleep(Duration::from_secs(3));
+            assert!(conn.get_window_attributes(window).unwrap().reply().is_ok() && w.processes("--background").is_empty());
+        }
+        {
             let e = ClientMessageEvent::new(32, window, atom("WM_PROTOCOLS"), [atom("WM_DELETE_WINDOW"), x11rb::CURRENT_TIME, 0, 0, 0]);
             conn.send_event(false, window, EventMask::NO_EVENT, e).unwrap();
         }

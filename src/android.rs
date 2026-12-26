@@ -270,6 +270,7 @@ pub fn set_up(ctx: &Ctx) -> Result<String, String> {
         for (n, zip) in files.iter().filter(|(n, _)| n.starts_with("addon/")) {
             ctx.step(t!("Unpacking"));
             ctx.progress(None);
+            make_room(&home(), n.trim_start_matches("addon/"))?;
             call(ctx, &["addon".as_ref(), "add".as_ref(), n.trim_start_matches("addon/").as_ref(), zip.as_os_str()], false)?;
             have.set(entry(&list, n)?)?;
         }
@@ -323,6 +324,30 @@ pub fn outdated() -> Result<bool, String> {
     }
     let (have, list) = (Installed::load(dir()), online_list()?);
     Ok(needed_now().iter().any(|n| entry(&list, n).is_ok_and(|e| !have.has(e))))
+}
+
+/// An add-on that can't be deleted (an early waydroid-pogue, started as root, left it) would keep a new one from its place.
+/// It can't even be moved to another folder, but the folder it is in can: that is set aside, and the other add-ons come back.
+fn make_room(home: &Path, name: &str) -> Result<(), String> {
+    fn stuck(dir: &Path) -> bool {
+        let Ok(c) = std::ffi::CString::new(dir.as_os_str().as_encoded_bytes()) else { return true };
+        let shut = unsafe { libc::access(c.as_ptr(), libc::W_OK | libc::X_OK) != 0 };
+        shut || std::fs::read_dir(dir).into_iter().flatten().flatten().any(|e| e.file_type().is_ok_and(|t| t.is_dir()) && stuck(&e.path()))
+    }
+    let all = home.join("addons");
+    if !all.join(name).is_dir() || !stuck(&all.join(name)) {
+        return Ok(());
+    }
+    let bad = |e: std::io::Error| format!("{}: {e}", all.display());
+    let aside = (1..).map(|n| home.join(format!("addons.old.{n}"))).find(|p| !p.exists()).unwrap();
+    std::fs::rename(&all, &aside).map_err(bad)?;
+    std::fs::create_dir(&all).map_err(bad)?;
+    for e in std::fs::read_dir(&aside).map_err(bad)?.flatten().filter(|e| e.file_name() != name) {
+        let _ = std::fs::rename(e.path(), all.join(e.file_name()));
+    }
+    // (as much of it as can be)
+    let _ = std::fs::remove_dir_all(&aside);
+    Ok(())
 }
 
 /// Unpack the runtime's archive over the one there, at the same path.

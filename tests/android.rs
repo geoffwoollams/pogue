@@ -14,7 +14,7 @@ game() { printf '{"package":"%s","label":"%s","version":"1.0","icon":null,"updat
 case "$1" in
   check) i=false; [ -f "$H/images/system.img" ] && [ -f "$H/images/vendor.img" ] && i=true
          echo "{\"setup\":[$(cat "$H/setup" 2>/dev/null)],\"translator\":\"ndk\",\"images\":$i,\"wayland\":\"/run/x\",\"addons\":[]}" ;;
-  addon) shift 2; for z in "${@:2}"; do [ -f "$z" ] || exit 1; done; mkdir -p "$H/addons/$1" ;;
+  addon) shift 2; for z in "${@:2}"; do [ -f "$z" ] || exit 1; done; rm -rf "$H/addons/$1" 2>/dev/null; mkdir -p "$H/addons" && mkdir "$H/addons/$1" || { echo "waydroid-pogue: Directory not empty (os error 39)" >&2; exit 1; } ;;
   install) f=$2; case "$f" in *bad*) echo "waydroid-pogue: installing $f: install failed: Failure [INSTALL_FAILED_NO_MATCHING_ABIS: x]" >&2; exit 1;; esac
            p=com.test.$(basename "${f%.*}"); basename "${f%.*}" > "$H/games/$p"; echo "[$(game "$p")]" ;;
   apps) [ "$2" = --refresh ] && touch "$H/apps.json"; s=; printf '['; for g in "$H"/games/*; do [ -f "$g" ] || continue; printf '%s' "$s"; game "$(basename "$g")"; s=,; done; echo ']' ;;
@@ -271,6 +271,35 @@ fn downloads_carry_on_and_update() {
     assert!(std::fs::read_to_string(h.data("pogue/android/runtime/waydroid-pogue")).unwrap().ends_with("# version 2\n"));
     assert!(std::fs::read(h.data("waydroid-pogue/images/vendor.img")).unwrap().starts_with(b"vendor 2"));
     assert!(seen.lock().unwrap().contains(&"ndk 0".to_string()) && !seen.lock().unwrap().iter().any(|r| r.starts_with("houdini")));
+}
+
+/// A translator in the way that can't be deleted (as one of root's): the new one still gets its place, the others stay.
+#[test]
+fn an_add_on_that_cant_be_deleted_is_set_aside() {
+    use std::os::unix::fs::PermissionsExt;
+    let h = Home::new("stuck", "");
+    let (base, _) = serve(h.srv());
+    h.publish("1", &base);
+    let addons = h.data("waydroid-pogue/addons");
+    let stuck = |yes: bool, all: &Path| {
+        for d in ["ndk/root", "ndk"] {
+            let _ = std::fs::set_permissions(all.join(d), std::fs::Permissions::from_mode(if yes { 0o555 } else { 0o755 }));
+        }
+    };
+    std::fs::create_dir_all(addons.join("ndk/root")).unwrap();
+    std::fs::write(addons.join("ndk/root/old"), "old").unwrap();
+    std::fs::create_dir_all(addons.join("other/root")).unwrap();
+    stuck(true, &addons);
+    // (root can delete anything)
+    let root = std::fs::write(addons.join("ndk/root/new"), "").is_ok();
+    let o = h.setup();
+    let aside = h.data("waydroid-pogue/addons.old.1");
+    assert!(root || aside.join("ndk/root/old").is_file());
+    stuck(false, &aside);
+    stuck(false, &addons);
+    assert!(o.status.success(), "{}", text(&o));
+    assert!(addons.join("ndk").is_dir() && !addons.join("ndk/root/old").exists() && addons.join("other/root").is_dir());
+    assert!(!h.outdated());
 }
 
 /// A crash is told whenever it comes, with what helps, and the time played counts; other endings aren't one.

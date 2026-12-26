@@ -1,4 +1,4 @@
-//! `pogue --background`: what is left of Pogue when its window is closed or minimised, without a window or anything graphical.
+//! `pogue --background`: what is left of Pogue when its window is closed, without a window or anything graphical.
 //! It looks for updates once a day and has them put in place (quiet.rs), and while others see the player it waits for invites
 //! and gives those invited their games. The window becomes this process, and this process becomes the window again (ipc.rs hears
 //! a second start). `pogue --quit` ends it.
@@ -24,7 +24,7 @@ enum Told {
 /// Set for the window that comes back to show the invites.
 pub const INVITES: &str = "POGUE_SHOW_INVITES";
 
-/// Whether Pogue stays when its window is closed or minimised.
+/// Whether Pogue stays when its window is closed.
 pub fn stays(s: &Settings) -> bool {
     // (Steam's Game Mode has no place for an icon, nor for notifications)
     let bus = std::env::var_os("DBUS_SESSION_BUS_ADDRESS").is_some() || std::env::var_os("XDG_RUNTIME_DIR").is_some_and(|d| std::path::Path::new(&d).join("bus").exists());

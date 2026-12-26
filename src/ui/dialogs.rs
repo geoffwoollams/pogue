@@ -1047,7 +1047,7 @@ impl Gui {
         if crate::arcade::is_on() || crate::util::game_mode() {
             return;
         }
-        if super::check(ui, &mut self.settings.keep_running, t!("Keep running when closed or minimised"))
+        if super::check(ui, &mut self.settings.keep_running, t!("Keep running when closed"))
             .on_hover_text(t!("Pogue stays without its window, with an icon beside the clock where the desktop has a place for one: for updates, and for invites if other players see you. It uses very little then.")).changed() {
             self.settings.save();
         }
