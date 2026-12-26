@@ -31,7 +31,8 @@ if arm64 && [ -z "${ARM64_ROOT:-}" ]; then
 fi
 ! arm64 || { command -v qemu-aarch64 >/dev/null && [ -e "$ARM64_ROOT/lib/ld-linux-aarch64.so.1" ]; } ||
     die "checking the ARM64 Pogue needs qemu-aarch64 (qemu-user) and an ARM64 Linux's libraries: libc6-arm64-cross, or ARM64_ROOT"
-scripts/build.sh test --release
+# (not a release build: that has none of the tests' shorter times and other ways in)
+scripts/build.sh test
 scripts/build.sh
 ! arm64 || scripts/build.sh --arm64
 
