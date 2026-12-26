@@ -415,10 +415,10 @@ pub fn open_menu(key: &str) -> bool {
 }
 
 /// wine-pogue's in-game menu (View and B, or Shift+Esc) for a game Pogue starts: the game's own picture above the
-/// menu, and its name under it. A variable already set (by the player, or the game's settings file, sourced after
+/// menu, and its name under it. Its texts, and wine-pogue's own messages, are in Pogue's language. A variable already set (by the player, or the game's settings file, sourced after
 /// these) wins.
 pub fn overlay_env(title: &str, logo: Option<&std::path::Path>) -> Vec<(&'static str, String)> {
-    let mut vars = vec![("WINE_OVERLAY_TITLE", title.to_string())];
+    let mut vars = vec![("WINE_OVERLAY_TITLE", title.to_string()), ("WINE_UWP_LANGUAGE", crate::i18n::current().code.to_string())];
     if let Some(logo) = logo.filter(|p| p.is_file()) {
         vars.push(("WINE_OVERLAY_LOGO", logo.to_string_lossy().to_string()));
     }
