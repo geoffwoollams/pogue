@@ -211,6 +211,10 @@ struct Below {
 impl Walk<'_> {
     /// What a place is, opened only if it isn't what it was.
     fn place(&mut self, p: &Path, own: (u64, i64)) -> &Place {
+        // (asked for already, on this same look)
+        if self.places.get(p).is_some_and(|x| x.own == own) {
+            return &self.places[p];
+        }
         let before = self.old.get(p);
         let (parts, missing) = match before {
             Some(b) if b.own == own && !b.missing => (b.parts.clone(), false),
