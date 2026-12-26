@@ -387,9 +387,9 @@ impl Gui {
             let corner = |v: f32| (v * ppp).round() / ppp;
             let card = egui::Rect::from_min_size(egui::pos2(corner(x), corner(r.bottom() - 12.0 - wide)), Vec2::splat(wide));
             ui.painter().rect_filled(card, 0.0, Color32::WHITE);
-            for (i, j) in (0..code.size()).flat_map(|j| (0..code.size()).map(move |i| (i, j))).filter(|(i, j)| code.get_module(*i, *j)) {
+            super::mirror::unturned(ui.painter(), card, || for (i, j) in (0..code.size()).flat_map(|j| (0..code.size()).map(move |i| (i, j))).filter(|(i, j)| code.get_module(*i, *j)) {
                 ui.painter().rect_filled(egui::Rect::from_min_size(card.min + egui::vec2((i + 4) as f32, (j + 4) as f32) * one, Vec2::splat(one)), 0.0, Color32::BLACK);
-            }
+            });
             x += wide + 14.0;
             lines.push((t!("Opens this computer in Pogue Manager").to_string(), FontId::proportional(13.0), ui.visuals().text_color()));
         }

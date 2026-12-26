@@ -748,7 +748,8 @@ fn ring(ui: &egui::Ui, c: Pos2, radius: f32, thick: f32, far: Option<f32>, colou
     let steps = (len * 64.0).ceil().max(2.0) as usize;
     let at = |i: usize| {
         let a = (from + len * i as f32 / steps as f32 - 0.25) * TAU;
-        c + radius * egui::vec2(a.cos(), a.sin())
+        // (clockwise in every language)
+        c + radius * egui::vec2(if super::mirror::on() { -a.cos() } else { a.cos() }, a.sin())
     };
     p.add(egui::Shape::line((0..=steps).map(at).collect(), Stroke::new(thick, colour)));
 }

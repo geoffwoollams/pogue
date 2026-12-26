@@ -133,25 +133,29 @@ fn menu_animation(ui: &mut egui::Ui, t: f64, still: bool) {
     // the keys, side by side: Shift + Esc, and a controller's View + B
     let ky = rect.top() + 30.0;
     let kx = rect.center().x - 150.0;
-    key(&p, Rect::from_center_size(Pos2::new(kx - 46.0, ky), Vec2::new(74.0, 40.0)), "Shift", pressed, accent);
-    p.text(Pos2::new(kx, ky), egui::Align2::CENTER_CENTER, "+", FontId::proportional(20.0), ui.visuals().text_color());
-    key(&p, Rect::from_center_size(Pos2::new(kx + 42.0, ky), Vec2::new(54.0, 40.0)), "Esc", pressed, accent);
+    super::mirror::unturned(&p, Rect::from_center_size(Pos2::new(kx, ky), Vec2::new(170.0, 48.0)), || {
+        key(&p, Rect::from_center_size(Pos2::new(kx - 46.0, ky), Vec2::new(74.0, 40.0)), "Shift", pressed, accent);
+        p.text(Pos2::new(kx, ky), egui::Align2::CENTER_CENTER, "+", FontId::proportional(20.0), ui.visuals().text_color());
+        key(&p, Rect::from_center_size(Pos2::new(kx + 42.0, ky), Vec2::new(54.0, 40.0)), "Esc", pressed, accent);
+    });
     p.text(Pos2::new(rect.center().x, ky), egui::Align2::CENTER_CENTER, t!("or"), FontId::proportional(15.0), theme::dim(ui));
     let cx = rect.center().x + 150.0;
     let body = Rect::from_center_size(Pos2::new(cx, ky + 2.0), Vec2::new(130.0, 56.0));
-    p.rect_filled(body, 26.0, Color32::from_gray(58));
-    p.circle_filled(Pos2::new(body.left() + 26.0, body.center().y + 4.0), 10.0, Color32::from_gray(35));
-    let view = Rect::from_center_size(Pos2::new(cx - 12.0, body.center().y - 8.0), Vec2::new(13.0, 9.0));
-    p.rect_filled(view.expand(4.0), 5.0, if pressed { accent } else { Color32::from_gray(40) });
-    p.rect_stroke(view.translate(Vec2::new(-1.5, -1.5)), 1.0, Stroke::new(1.3, Color32::WHITE), egui::StrokeKind::Inside);
-    p.rect_stroke(view.translate(Vec2::new(1.5, 1.5)), 1.0, Stroke::new(1.3, Color32::WHITE), egui::StrokeKind::Inside);
-    let b = Pos2::new(body.right() - 20.0, body.center().y - 2.0);
-    for (pos, c) in [(Pos2::new(b.x - 17.0, b.y), Color32::from_rgb(60, 110, 210)), (Pos2::new(b.x - 8.5, b.y - 12.0), Color32::from_rgb(220, 180, 40)),
-                     (Pos2::new(b.x - 8.5, b.y + 12.0), Color32::from_rgb(60, 170, 70))] {
-        p.circle_filled(pos, 6.0, c.gamma_multiply(0.7));
-    }
-    p.circle_filled(b, if pressed { 10.0 } else { 8.5 }, if pressed { Color32::from_rgb(235, 60, 60) } else { Color32::from_rgb(180, 40, 40) });
-    p.text(b, egui::Align2::CENTER_CENTER, "B", FontId::proportional(11.0), Color32::WHITE);
+    super::mirror::unturned(&p, body, || {
+        p.rect_filled(body, 26.0, Color32::from_gray(58));
+        p.circle_filled(Pos2::new(body.left() + 26.0, body.center().y + 4.0), 10.0, Color32::from_gray(35));
+        let view = Rect::from_center_size(Pos2::new(cx - 12.0, body.center().y - 8.0), Vec2::new(13.0, 9.0));
+        p.rect_filled(view.expand(4.0), 5.0, if pressed { accent } else { Color32::from_gray(40) });
+        p.rect_stroke(view.translate(Vec2::new(-1.5, -1.5)), 1.0, Stroke::new(1.3, Color32::WHITE), egui::StrokeKind::Inside);
+        p.rect_stroke(view.translate(Vec2::new(1.5, 1.5)), 1.0, Stroke::new(1.3, Color32::WHITE), egui::StrokeKind::Inside);
+        let b = Pos2::new(body.right() - 20.0, body.center().y - 2.0);
+        for (pos, c) in [(Pos2::new(b.x - 17.0, b.y), Color32::from_rgb(60, 110, 210)), (Pos2::new(b.x - 8.5, b.y - 12.0), Color32::from_rgb(220, 180, 40)),
+                         (Pos2::new(b.x - 8.5, b.y + 12.0), Color32::from_rgb(60, 170, 70))] {
+            p.circle_filled(pos, 6.0, c.gamma_multiply(0.7));
+        }
+        p.circle_filled(b, if pressed { 10.0 } else { 8.5 }, if pressed { Color32::from_rgb(235, 60, 60) } else { Color32::from_rgb(180, 40, 40) });
+        p.text(b, egui::Align2::CENTER_CENTER, "B", FontId::proportional(11.0), Color32::WHITE);
+    });
 
     // the screen: a game, then the menu over it
     let sw = (rect.width() - 80.0).min(450.0);
@@ -219,7 +223,9 @@ impl Gui {
         match f.page {
             0 => {
                 ui.label(RichText::new(t!("Closing a game")).bold().size(18.0));
-                close_animation(ui, t, still);
+                // (as the game's window is)
+                let area = Rect::from_min_size(ui.cursor().min, Vec2::new(ui.available_width(), 230.0));
+                super::mirror::unturned(&ui.painter().clone(), area, || close_animation(ui, t, still));
                 ui.label(t!("Games fill the whole screen, without a title bar. Move the pointer to the very top of the screen, \
                              then down onto the small tab that appears there, and the title bar slides down: close the game there, or make it a window or minimise it."));
             }

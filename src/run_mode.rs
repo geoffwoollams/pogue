@@ -205,6 +205,10 @@ struct ErrorWindow {
 const AUTO_CLOSE: std::time::Duration = std::time::Duration::from_secs(20);
 
 impl eframe::App for ErrorWindow {
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        crate::ui::mirror::input(ctx, raw);
+    }
+
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         if self.closes_at.is_some() && ctx.input(|i| i.pointer.any_pressed() || i.events.iter().any(|e| matches!(e, egui::Event::Key { .. })))
         {

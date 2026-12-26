@@ -11,6 +11,7 @@ pub(crate) mod fonts;
 mod backdrop;
 mod dialogs;
 mod library;
+pub(crate) mod mirror;
 mod pictures;
 pub(crate) mod theme;
 mod sidebar;
@@ -2451,6 +2452,7 @@ impl Gui {
 
 impl eframe::App for Gui {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        mirror::input(ctx, raw);
         let_go_of_the_pointer(ctx, raw);
         self.release_lost_buttons(ctx, raw);
         self.pad_input(ctx, raw);
@@ -3271,13 +3273,15 @@ impl Gui {
 }
 
 /// What the arrows need to know about a text field to leave it at its ends (see nav.rs): its length in characters, where
-/// its first line ends and its last line starts, and whether Down is the field's own (the search's goes to the results).
+/// its first line ends and its last line starts, and whether Down is the field's own (the search's goes to
+/// the results), and whether its text is read the other way than the interface.
 #[derive(Clone, Copy, Default)]
 pub struct TextInfo {
     pub len: usize,
     pub first_line_end: usize,
     pub last_line_start: usize,
     pub own_down: bool,
+    pub against: bool,
 }
 
 /// Note a text field just added, so the arrows can leave it at its ends.
@@ -3289,7 +3293,7 @@ pub fn text_nav_with(ui: &egui::Ui, resp: &egui::Response, text: &str, own_down:
     let len = text.chars().count();
     let first_line_end = text.chars().position(|c| c == '\n').unwrap_or(len);
     let last_line_start = text.rfind('\n').map(|b| text[..b].chars().count() + 1).unwrap_or(0);
-    ui.ctx().data_mut(|d| d.insert_temp(resp.id, TextInfo { len, first_line_end, last_line_start, own_down }));
+    ui.ctx().data_mut(|d| d.insert_temp(resp.id, TextInfo { len, first_line_end, last_line_start, own_down, against: egui::epaint::text::shaping::runs_against(text) }));
 }
 
 pub(super) const FOCUS_MOVED: &str = "focus_moved";
@@ -3466,7 +3470,7 @@ fn resize_at_edges(ctx: &egui::Context) {
         D::SouthEast => egui::CursorIcon::ResizeSouthEast,
     });
     if pressed {
-        give_pointer_away(ctx, egui::ViewportCommand::BeginResize(dir));
+        give_pointer_away(ctx, egui::ViewportCommand::BeginResize(mirror::edge(dir)));
     }
 }
 

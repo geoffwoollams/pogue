@@ -109,6 +109,10 @@ struct UpdateWindow {
 }
 
 impl eframe::App for UpdateWindow {
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        crate::ui::mirror::input(ctx, raw);
+    }
+
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         let _ = self.jobs.poll();
         egui::CentralPanel::default().show(ctx, |ui| {

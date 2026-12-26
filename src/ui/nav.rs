@@ -18,8 +18,8 @@ fn key_of(d: Dir) -> Key {
     match d {
         Dir::Up => Key::ArrowUp,
         Dir::Down => Key::ArrowDown,
-        Dir::Left => Key::ArrowLeft,
-        Dir::Right => Key::ArrowRight,
+        Dir::Left => super::mirror::key(Key::ArrowLeft),
+        Dir::Right => super::mirror::key(Key::ArrowRight),
     }
 }
 
@@ -53,8 +53,9 @@ fn text_edge(ctx: &egui::Context, id: egui::Id, key: Key) -> Option<bool> {
         None => info.len,
     };
     Some(match key {
-        Key::ArrowLeft => c == 0,
-        Key::ArrowRight => c >= info.len,
+        Key::ArrowLeft | Key::ArrowRight => {
+            if (key == Key::ArrowLeft) != info.against { c == 0 } else { c >= info.len }
+        }
         Key::ArrowUp => c <= info.first_line_end,
         Key::ArrowDown => c >= info.last_line_start && !info.own_down,
         _ => false,
@@ -158,7 +159,8 @@ impl Gui {
         let Some(i) = self.top_items.iter().position(|x| *x == f) else { return false };
         // a text field: only from its ends
         let cursor = egui::TextEdit::load_state(ctx, f).and_then(|s| s.cursor.char_range()).filter(|r| r.primary == r.secondary).map(|r| r.primary.index);
-        let len = ctx.data(|d| d.get_temp::<super::TextInfo>(f)).map(|t| t.len);
+        let info = ctx.data(|d| d.get_temp::<super::TextInfo>(f));
+        let len = info.map(|t| t.len);
         // a field just focused has no cursor yet: it goes to the end
         let cursor = cursor.or(len);
         let text = egui::TextEdit::load_state(ctx, f).is_some();
@@ -175,6 +177,7 @@ impl Gui {
             let in_text = text && p == i && !moved;
             let at_start = !in_text || cursor == Some(0);
             let at_end = !in_text || (cursor.is_some() && cursor == len);
+            let (at_start, at_end) = if info.is_some_and(|t| t.against) { (at_end, at_start) } else { (at_start, at_end) };
             let next = match key {
                 Key::ArrowLeft if at_start => Some(p.saturating_sub(1)),
                 Key::ArrowRight if at_end => Some((p + 1).min(self.top_items.len() - 1)),
