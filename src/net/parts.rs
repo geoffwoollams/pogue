@@ -23,7 +23,7 @@ const WINE: &str = "wine-pogue";
 const DOSBOX: &str = "dosbox-x";
 const LIST: &str = "list/downloads.txt";
 /// Where wine-pogue's list of downloads is (as in uwptool.py).
-const LIST_URLS: [&str; 2] = ["https://raw.githubusercontent.com/geoffwoollams/wine-pogue-downloads/main/downloads.txt",
+const LIST_URLS: [&str; 2] = ["https://raw.githubusercontent.com/geoffwoollams/pogue-data/main/downloads.txt",
                               "https://raw.githubusercontent.com/geoffwoollams/wine-pogue/main/downloads.txt"];
 /// An offer with more of them isn't one of Pogue's.
 const MOST: usize = 300;
