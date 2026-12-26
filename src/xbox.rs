@@ -79,6 +79,8 @@ impl Runner for XboxPogue {
         }
         // (Pogue's language may not be the desktop's)
         let language = crate::i18n::current().code.split('-').next().unwrap_or("en");
+        // (it has none of these)
+        let language = if ["hi", "ar", "id", "vi", "th"].contains(&language) { "en" } else { language };
         s.extend(LANGUAGES.contains(&language).then(|| format!("language={language}")));
         s
     }

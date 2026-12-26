@@ -527,7 +527,7 @@ impl Gui {
                 });
             });
             if busy || failed || needs {
-                let about = if updating && busy { t!("You can play and add games meanwhile.") } else if updating { t!("Your games go on with what was there before.") } else if needs && !busy && !failed { t!("PlayStation 2 games also need a file from you, their BIOS: choose PlayStation games below to add it.") } else if busy { t!("You can play and add games meanwhile. This is done once.") } else { t!("Pogue also tries again the next time it starts.") };
+                let about = if updating && busy { t!("You can play and add games meanwhile.") } else if updating { t!("Your games keep running on the versions that were there before.") } else if needs && !busy && !failed { t!("PlayStation 2 games also need a file from you, their BIOS: choose PlayStation games below to add it.") } else if busy { t!("You can play and add games meanwhile. This is done once.") } else { t!("Pogue also tries again the next time it starts.") };
                 ui.add(egui::Label::new(RichText::new(about).color(text.gamma_multiply(0.8))).wrap().selectable(false));
             }
             ui.add_space(8.0);

@@ -34,10 +34,11 @@ getrandom = "0.3"
 # writes the squashfs of an exported AppImage
 backhand = { version = "0.25.1", default-features = false, features = ["zstd", "parallel"] }
 chd = { version = "0.3", default-features = false, features = ["std"] }
+# a player's name, a letter with its marks at a time
+unicode-segmentation = "1.13"
 
 [dev-dependencies]
 ab_glyph = "0.2"
-unicode-segmentation = "1.13"
 x11rb = { version = "0.13", features = ["randr", "shape", "xtest"] }
 
 # text in every script, and right-to-left interfaces: src/text/shaping.rs in it

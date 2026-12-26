@@ -29,9 +29,9 @@ const CHOICES: &[Choice] = &[
     Choice { set: "resolution", name: n!("Resolution"), about: ps::RESOLUTION,
              values: &[("auto", n!("Automatic")), ("1", "1x (720p)"), ("1.5", "1.5x (1080p)"), ("2", "2x (1440p)"), ("3", "3x (2160p)"), ("4", "4x (2880p)")], when: When::Always },
     Choice { set: "frame_limit", name: n!("Frame rate limit"), about: n!("Pictures a second at the most. Some games run too fast without the console's own limit."),
-             values: &[("auto", n!("As the game")), ("30", "30"), ("60", "60"), ("off", n!("None"))], when: When::Always },
+             values: &[("auto", n!("As the game")), ("30", "30"), ("60", "60"), ("off", n!("No limit"))], when: When::Always },
     Choice { set: "shaders", name: n!("New graphics"), about: n!("What happens the first time something is drawn: it appears a moment late, or the game stops for a moment."),
-             values: &[("background", n!("Appear late")), ("wait", n!("Stop the game"))], when: When::Always },
+             values: &[("background", n!("Appear late")), ("wait", n!("Pause the game briefly"))], when: When::Always },
     Choice { set: "processor", name: n!("Processor"), about: n!("The faster ones help some games on a slow processor, and break others."),
              values: &[("safe", n!("Safe")), ("fast", n!("Fast")), ("fastest", n!("Fastest"))], when: When::Always },
     Choice { set: "smooth_edges", name: n!("Smooth edges"), about: n!("Off is faster on a slow graphics card."), values: ON, when: When::Always },
@@ -44,8 +44,9 @@ const CHOICES: &[Choice] = &[
     Choice { set: "frame_skip", name: n!("Leave pictures out"), about: n!("When the graphics card is too slow for all of them"), values: OFF, when: When::More },
     Choice { set: "picture_shape", name: n!("Stretch the picture"), about: n!("Fills the screen, whatever its shape"), values: &[("game", ""), ("stretch", "")], when: When::More },
 ];
-/// The languages the console has that Pogue has too.
-const LANGUAGES: [(&str, &str); 11] = [("zh-CN", "zh"), ("fr", "fr"), ("ru", "ru"), ("es", "es"), ("pt-BR", "pt-BR"), ("de", "de"), ("ja", "ja"), ("ko", "ko"), ("it", "it"), ("pl", "pl"), ("tr", "tr")];
+/// The console's language for each of Pogue's: the same where it has it.
+const LANGUAGES: [(&str, &str); 17] = [("zh-CN", "zh"), ("zh-TW", "zh-TW"), ("hi", "en"), ("ar", "en"), ("id", "en"), ("vi", "en"), ("th", "en"),
+                                       ("fr", "fr"), ("ru", "ru"), ("es", "es"), ("pt-BR", "pt-BR"), ("de", "de"), ("ja", "ja"), ("ko", "ko"), ("it", "it"), ("pl", "pl"), ("tr", "tr")];
 
 impl Runner for Ps3Pogue {
     fn program(&self) -> &'static str {

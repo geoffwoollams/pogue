@@ -362,6 +362,14 @@ mod tests {
                              ("abcdefghijklmnopq", "abcdefghijklmno"), ("Даниил Ким", "Даниил К"), ("123", ""), ("x'\"$y", "xy")] {
             assert_eq!(clean_gamertag(typed), got.trim_end(), "{typed}");
         }
+        // names keep the marks they are spelt with, and are never cut between a letter and its marks
+        for name in ["हिन्दी", "प्रिया शर्मा", "น้ำผึ้ง", "ปิ่น", "مُحَمَّد", "Nguye\u{302}\u{303}n", "ひかり", "민준"] {
+            assert_eq!(clean_gamertag_shown(name), name);
+            let games = clean_gamertag(name);
+            assert!(games.len() <= GAMERTAG_MAX && !games.is_empty() && name.starts_with(&games), "{name}: {games}");
+            let whole = unicode_segmentation::UnicodeSegmentation::grapheme_indices(name, true).any(|(at, _)| at == games.len()) || games == name;
+            assert!(whole, "{name}: cut inside a letter: {games}");
+        }
     }
 
     #[test]
@@ -405,24 +413,34 @@ pub const GAMERTAG_MAX: usize = 15;
 /// What games get for a gamertag typed: letters, digits and single spaces, no leading digit, at most GAMERTAG_MAX
 /// bytes, as Xbox and Minecraft take them. Empty when nothing of it is left.
 pub fn clean_gamertag(typed: &str) -> String {
-    gamertag_of(typed, |out, c| out.len() + c.len_utf8() <= GAMERTAG_MAX)
+    gamertag_of(typed, |out, g| out.len() + g.len() <= GAMERTAG_MAX)
 }
 
 /// The same for people to read: as many characters, however long these are.
 pub fn clean_gamertag_shown(typed: &str) -> String {
-    gamertag_of(typed, |out, _| out.chars().count() < GAMERTAG_MAX)
+    gamertag_of(typed, |out, g| out.chars().count() + g.chars().count() <= GAMERTAG_MAX)
 }
 
-fn gamertag_of(typed: &str, room: impl Fn(&str, char) -> bool) -> String {
+fn gamertag_of(typed: &str, room: impl Fn(&str, &str) -> bool) -> String {
+    use unicode_segmentation::UnicodeSegmentation;
     let mut out = String::new();
-    for c in typed.chars() {
-        let c = if c.is_whitespace() { ' ' } else { c };
-        let ok = if c == ' ' { !out.is_empty() && !out.ends_with(' ') } else if c.is_numeric() { !out.is_empty() } else { c.is_alphabetic() };
-        if ok {
-            if !room(&out, c) {
+    // a letter with its marks at a time (Hindi's and Thai's vowels and tones, accents typed apart): they are part of
+    // how a name is spelt, and one without the other would be another letter
+    for g in typed.graphemes(true) {
+        let first = g.chars().next().unwrap_or(' ');
+        let g = if first.is_whitespace() { " " } else { g };
+        let ok = if g == " " {
+            !out.is_empty() && !out.ends_with(' ')
+        } else if first.is_numeric() {
+            !out.is_empty()
+        } else {
+            first.is_alphabetic()
+        };
+        if ok && !g.contains(char::is_control) {
+            if !room(&out, g) {
                 break;
             }
-            out.push(c);
+            out.push_str(g);
         }
     }
     out.trim_end().to_string()

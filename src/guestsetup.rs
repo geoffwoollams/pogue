@@ -857,7 +857,7 @@ pub fn tune_plan(version: OsVersion) -> Vec<String> {
     }
     if matches!(version, OsVersion::Win98 | OsVersion::Win98Se | OsVersion::WinMe) {
         v.push(t!("Power management never puts the PC on standby (its Always On scheme, set as Windows next starts)").to_string());
-        v.push(t!("Shut down is chosen in its Shut Down dialog, so that quitting it from Pogue shuts it down").to_string());
+        v.push(t!("Shut down is chosen in its Shut Down dialog, so that Windows shuts down when you quit it from Pogue").to_string());
     }
     v
 }

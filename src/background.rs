@@ -240,7 +240,7 @@ pub fn run() -> i32 {
         if panel.is_some_and(|t| now >= t) {
             panel = None;
             if let (Ok(n), false) = (&notifier, crate::tray::has_place()) {
-                n.say(HERE, t!("Pogue is still running"), t!("Your desktop has no place for its icon. Start Pogue to have its window back, and \"pogue --quit\" ends it."), &[]);
+                n.say(HERE, t!("Pogue is still running"), t!("Your desktop has no place for its icon. Start Pogue to have its window back, and \"pogue --quit\" quits Pogue."), &[]);
                 settings = Settings::load();
                 settings.keep_running_told = true;
                 settings.save();

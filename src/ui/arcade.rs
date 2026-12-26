@@ -1048,7 +1048,7 @@ impl Gui {
     fn arcade_login(&mut self, ui: &mut egui::Ui) {
         use crate::arcade::session;
         ui.label(RichText::new(t!("A login that shows only Pogue")).bold());
-        ui.label(t!("On a normal desktop a visitor can still get to other programs with the keyboard. With this, the login screen has a session called Pogue Arcade, where there is only Pogue. Give visitors a user account of their own, which doesn't need your password, and choose the session there."));
+        ui.label(t!("On a normal desktop a visitor can still get to other programs with the keyboard. With this, the login screen has a session called Pogue Arcade, where there is only Pogue. Give visitors a separate user account, which doesn't need your password to sign in, and choose the session there."));
         let there = session::is_there();
         let Some(with) = session::compositor() else {
             ui.dim(t!("It needs KWin or Mutter, and neither is on this computer. KDE Plasma brings KWin; on GNOME, install the package called mutter."));

@@ -534,7 +534,7 @@ impl Gui {
                 ui.add(egui::Label::new(RichText::new(f.dir.display().to_string()).color(super::theme::dim(ui)).size(11.5)).truncate());
             }
         }));
-        ui.dim(t!("Another version of an app set up is added beside it, ready to play, with its own saves."));
+        ui.dim(t!("Another version of an app that is already set up is added beside it, ready to play, with its own saves."));
         super::check(ui, launcher, t!("Add launchers to the applications menu and the desktop"));
         ui.add_space(8.0);
         ui.horizontal(|ui| {
@@ -820,7 +820,7 @@ impl Gui {
             egui::Grid::new("filetypes_grid").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
                 for (key, h) in &handled {
                     let name = if crate::assoc::is_scheme(key) { format!("{key}//") } else { key.clone() };
-                    let tip = if known.as_ref().map(|k| k.knows(key)).unwrap_or(false) { t!("{description} (your desktop opens this already)", description = h.description) } else { h.description.clone() };
+                    let tip = if known.as_ref().map(|k| k.knows(key)).unwrap_or(false) { t!("{description} (another app opens this already)", description = h.description) } else { h.description.clone() };
                     ui.label(RichText::new(name).monospace()).on_hover_text(tip);
                     let cur = self.state.file_owners.get(key).cloned().unwrap_or_default();
                     let cur_label = h.decls.iter().find(|d| d.app_id == cur).map(|d| d.label.clone()).unwrap_or_else(|| t!("Nobody").into());
@@ -848,7 +848,7 @@ impl Gui {
 
     pub(super) fn sources_settings(&mut self, ui: &mut egui::Ui) {
         ui.label(RichText::new(t!("Games from other launchers")).bold());
-        ui.dim(t!("Tick a launcher to show the games it has installed in the library, kept up to date by themselves. They start through the launcher, without its window."));
+        ui.dim(t!("Tick a launcher to show the games it has installed in the library: the list keeps itself up to date. They start through the launcher, without its window."));
         let mut changed = false;
         ui.horizontal_wrapped(|ui| {
             for s in crate::others::Source::LAUNCHERS {
@@ -1015,7 +1015,7 @@ impl Gui {
             .on_hover_text(t!("Off, Pogue stays behind the game, with no glimpse of the desktop while it starts or closes. \
                             Either way it comes to the front again when the game closes."));
         super::check(ui, &mut self.settings.fullscreen_games, t!("Start games fullscreen while Pogue is fullscreen"))
-            .on_hover_text(t!("Whatever a game's own \"Run in a window\" says. Menu launchers and Steam still use the game's own setting."));
+            .on_hover_text(t!("Also games with \"Start in a window\" ticked. Menu launchers and Steam still use the game's own setting."));
         self.login_settings(ui);
         ui.add_space(6.0);
         self.location_settings(ui);
@@ -1079,6 +1079,7 @@ impl Gui {
             ui.dim(t!("Empty: your first name"));
         });
         ui.dim(t!("Your Microsoft account's display name and your Minecraft LAN name too: up to 15 letters, numbers and spaces, not starting with a number."));
+        ui.dim(t!("Accented letters and other alphabets take more room, so fewer of them fit."));
         let typed = self.settings.gamertag.trim();
         let seen = crate::util::clean_gamertag(typed);
         if !typed.is_empty() && seen != typed {

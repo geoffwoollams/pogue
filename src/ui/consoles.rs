@@ -241,7 +241,7 @@ impl Gui {
         let native = app.other.as_ref().map(|g| g.native_id().to_string()).unwrap_or_default();
         match c.remove(&native, saves, installed) {
             Ok(()) => self.banner(Level::Success, t!("{title} is removed", title)),
-            Err(e) => self.banner(Level::Error, t!("Removing {title}: {e}", title, e)),
+            Err(e) => self.banner(Level::Error, t!("Couldn't remove {title}: {e}", title, e)),
         }
         self.folders_reread();
         self.state.renamed.remove(&app.name);

@@ -538,7 +538,7 @@ impl<'a> Copier<'a> {
             }
         }
         // copy_file_range: a reflink, taking no extra space, on btrfs and XFS
-        std::fs::copy(from, to).map_err(|e| std::io::Error::new(e.kind(), t!("copying {file}: {e}", file = from.display(), e)))?;
+        std::fs::copy(from, to).map_err(|e| std::io::Error::new(e.kind(), t!("couldn't copy {file}: {e}", file = from.display(), e)))?;
         self.advance(len);
         Ok(())
     }
@@ -611,7 +611,7 @@ impl<'a> Copier<'a> {
             let _ = std::fs::set_permissions(to, std::fs::Permissions::from_mode(meta.permissions().mode() | 0o700));
         }
         let mut entries: Vec<_> = std::fs::read_dir(from)
-            .map_err(|e| std::io::Error::new(e.kind(), t!("reading {file}: {e}", file = from.display(), e)))?
+            .map_err(|e| std::io::Error::new(e.kind(), t!("couldn't read {file}: {e}", file = from.display(), e)))?
             .flatten()
             .collect();
         entries.sort_by_key(|e| e.file_name());

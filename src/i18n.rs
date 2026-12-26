@@ -37,7 +37,7 @@ impl Language {
 fn one_other(n: u64) -> usize {
     (n != 1) as usize
 }
-/// French, Brazilian Portuguese and Māori: 0 and 1 are both singular.
+/// French, Brazilian Portuguese, Māori and Hindi: 0 and 1 are both singular.
 fn zero_one_other(n: u64) -> usize {
     (n > 1) as usize
 }
@@ -65,6 +65,16 @@ fn polish(n: u64) -> usize {
     }
 }
 
+/// Arabic: 0; 1; 2; 3–10, 103–110 …; 11–99, 111–199 …; the rest.
+fn arabic(n: u64) -> usize {
+    match (n, n % 100) {
+        (0..=2, _) => n as usize,
+        (_, 3..=10) => 3,
+        (_, 11..=99) => 4,
+        _ => 5,
+    }
+}
+
 macro_rules! lang {
     ($code:literal, $name:literal, $english:literal, $cjk:literal, $plural:expr) => {
         Language { code: $code, name: $name, english: $english, cjk: $cjk, po: include_str!(concat!("../i18n/", $code, ".po")), plural: $plural }
@@ -76,13 +86,19 @@ pub static LANGUAGES: &[Language] = &[
     Language { code: "en", name: "English", english: "English", cjk: false, po: "", plural: one_other },
     lang!("mi", "Te Reo Māori", "Māori", false, zero_one_other),
     lang!("zh-CN", "简体中文", "Chinese (Simplified)", true, single),
+    lang!("zh-TW", "繁體中文", "Chinese (Traditional)", true, single),
+    lang!("hi", "हिन्दी", "Hindi", false, zero_one_other),
+    lang!("ar", "العربية", "Arabic", false, arabic),
     lang!("fr", "Français", "French", false, zero_one_other),
     lang!("ru", "Русский", "Russian", false, slavic),
     lang!("es", "Español", "Spanish", false, one_other),
     lang!("pt-BR", "Português (Brasil)", "Portuguese (Brazil)", false, zero_one_other),
     lang!("de", "Deutsch", "German", false, one_other),
+    lang!("id", "Bahasa Indonesia", "Indonesian", false, single),
     lang!("ja", "日本語", "Japanese", true, single),
     lang!("ko", "한국어", "Korean", true, single),
+    lang!("vi", "Tiếng Việt", "Vietnamese", false, single),
+    lang!("th", "ไทย", "Thai", false, single),
     lang!("it", "Italiano", "Italian", false, one_other),
     lang!("pl", "Polski", "Polish", false, polish),
     lang!("uk", "Українська", "Ukrainian", false, slavic),
@@ -121,7 +137,8 @@ fn index_of(code: &str) -> Option<usize> {
 }
 
 /// The best of Pogue's languages for a POSIX locale ("pt_BR.UTF-8", "zh_TW", "de"): the exact one, else the same
-/// language in another country (Chinese of any kind gets Simplified, Portuguese gets Brazil's).
+/// language in another country (Taiwan's, Hong Kong's and Macau's Chinese gets Traditional, any other Simplified; Portuguese
+/// gets Brazil's).
 pub fn match_locale(locale: &str) -> Option<&'static str> {
     let l = locale.split(['.', '@']).next().unwrap_or("").replace('_', "-");
     if l.is_empty() || l == "C" || l == "POSIX" {
@@ -130,7 +147,17 @@ pub fn match_locale(locale: &str) -> Option<&'static str> {
     if let Some(i) = index_of(&l) {
         return Some(LANGUAGES[i].code);
     }
-    let base = l.split('-').next().unwrap_or("").to_ascii_lowercase();
+    let mut parts = l.split('-').map(str::to_ascii_lowercase);
+    let base = match parts.next().unwrap_or_default().as_str() {
+        "zh" => {
+            let parts: Vec<String> = parts.collect();
+            let has = |of: &[&str]| parts.iter().any(|p| of.contains(&p.as_str()));
+            return Some(if has(&["hant"]) || (has(&["tw", "hk", "mo"]) && !has(&["hans"])) { "zh-TW" } else { "zh-CN" });
+        }
+        // (its old code)
+        "in" => "id".to_string(),
+        other => other.to_string(),
+    };
     LANGUAGES.iter().find(|x| x.code.split('-').next() == Some(&base) && x.code != "en-x-pirate").map(|x| x.code)
 }
 
@@ -159,6 +186,11 @@ pub fn posix(code: &str) -> Option<String> {
         "ja" => Some("ja_JP".into()),
         "ko" => Some("ko_KR".into()),
         "it" => Some("it_IT".into()),
+        "hi" => Some("hi_IN".into()),
+        "ar" => Some("ar_EG".into()),
+        "id" => Some("id_ID".into()),
+        "vi" => Some("vi_VN".into()),
+        "th" => Some("th_TH".into()),
         "pl" => Some("pl_PL".into()),
         "uk" => Some("uk_UA".into()),
         "tr" => Some("tr_TR".into()),
@@ -759,7 +791,12 @@ pub mod tests {
         assert!(po.get("x").is_none());
         assert_eq!(po.get("{n} game").unwrap(), &vec!["a".to_string(), "b".to_string()]);
         assert_eq!(match_locale("pt_PT.UTF-8"), Some("pt-BR"));
-        assert_eq!(match_locale("zh_TW"), Some("zh-CN"));
+        for (locale, code) in [("zh_TW", "zh-TW"), ("zh_HK.UTF-8", "zh-TW"), ("zh_MO", "zh-TW"), ("zh-Hant", "zh-TW"), ("zh_Hant_SG", "zh-TW"), ("zh_CN", "zh-CN"),
+                               ("zh_SG", "zh-CN"), ("zh-Hans-HK", "zh-CN"), ("zh", "zh-CN"), ("ar_EG.UTF-8", "ar"), ("hi_IN", "hi"), ("th_TH", "th"),
+                               ("vi_VN", "vi"), ("id_ID", "id"), ("in_ID", "id")] {
+            assert_eq!(match_locale(locale), Some(code), "{locale}");
+        }
+        assert_eq!([0, 1, 2, 3, 10, 11, 99, 100, 102, 103, 111, 200].map(arabic), [0, 1, 2, 3, 3, 4, 4, 5, 5, 3, 4, 5]);
         assert_eq!(match_locale("en_NZ.UTF-8"), Some("en"));
         assert_eq!(match_locale("C"), None);
         let mut cat = HashMap::new();

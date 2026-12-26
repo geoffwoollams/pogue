@@ -498,7 +498,7 @@ pub fn force_stop(key: &str) {
 }
 
 /// Start a game from the GUI: a detached `--run` process, so it keeps running (and keeps time) if the GUI closes.
-/// Start a game from the library. `fullscreen`: fullscreen whatever its own "Run in a window" says (the library is
+/// Start a game from the library. `fullscreen`: fullscreen whatever its own "Start in a window" says (the library is
 /// fullscreen): its settings file leaves WINE_CORE_WINDOWED unset when UWP_GUI_FULLSCREEN=1 (apps.rs).
 /// `several`: for the players chosen for it (instances.rs), with where the library's window is.
 pub fn start(app: &App, fullscreen: bool, several: Option<Option<(i32, i32)>>) -> Result<(), String> {

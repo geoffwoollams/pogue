@@ -1395,7 +1395,7 @@ impl Gui {
                 let id = self.jobs.list.iter().rev().find(|j| j.title == title && matches!(j.state, JobState::Failed(_))).map(|j| j.id);
                 // (what Pogue gets ready with is told by its card)
                 if !id.is_some_and(|id| self.ready_jobs().contains(&id)) {
-                    let mut b = Banner::new(Level::Error, t!("{title}: {e}", title = crate::i18n::tr(&title), e), Vec::new());
+                    let mut b = Banner::new(Level::Error, t!("{title} failed: {e}", title = crate::i18n::tr(&title), e), Vec::new());
                     b.output = id;
                     self.banners.push(b);
                 }
@@ -2013,7 +2013,7 @@ impl Gui {
             self.jobs.spawn(t!("Reading {file}", file = p.file_name().unwrap_or_default().to_string_lossy()), move |ctx| {
                 let i = iso::inspect(ctx, &iso_path)?;
                 ctx.ui(UiEvent::IsoInspected(i));
-                Ok(t!("The disc is open").into())
+                Ok(t!("The disc was opened").into())
             });
             return;
         }

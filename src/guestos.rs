@@ -183,7 +183,7 @@ pub const SOUNDS: &[(&str, &str)] = &[
     ("sb16", n!("Sound Blaster 16")),
     ("sb16vibra", n!("Sound Blaster 16 Vibra (plug and play)")),
     ("sbpro2", n!("Sound Blaster Pro 2")),
-    ("none", n!("None")),
+    ("none", n!("No sound card")),
 ];
 
 impl OsSettings {

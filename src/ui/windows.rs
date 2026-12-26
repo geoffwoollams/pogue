@@ -420,7 +420,7 @@ impl Gui {
                         let no_dosbox = crate::runtime::Runtime::dosbox().is_none();
                         ui.dim(match (&r.in_prefix, kind) {
                             (Some(p), Some(ExeKind::Win16)) => t!("A Windows 3.x game, in the Wine prefix {prefix}: it runs there.", prefix = p.display()),
-                            (Some(p), Some(ExeKind::Dos)) if no_dosbox => t!("A DOS game: DOSBox isn't installed, which it needs, in the Wine prefix {prefix}: it runs there.", prefix = p.display()),
+                            (Some(p), Some(ExeKind::Dos)) if no_dosbox => t!("A DOS game, which runs in the Wine prefix {prefix}. It needs DOSBox, which isn't installed.", prefix = p.display()),
                             (Some(p), Some(ExeKind::Dos)) => t!("A DOS game, in the Wine prefix {prefix}: it runs there.", prefix = p.display()),
                             (Some(p), _) => t!("A Windows game, in the Wine prefix {prefix}: it runs there.", prefix = p.display()),
                             (None, Some(ExeKind::Win16)) => t!("A Windows 3.x game.").to_string(),
@@ -553,7 +553,7 @@ impl Gui {
                         skip the printer (N). Windows starts when it has finished."),
                     crate::guestos::OsVersion::Win2 => t!("Setup asks a few questions: keep the answers it suggests, choose COMPAQ 80386-Based Personal Computers and compatibles if it asks which \
                         computer you have, and skip the printer (C). Windows starts when it has finished. Windows/386 starts in real mode: for \
-                        its 386 mode, choose an MS-DOS 3.1 to 4.01 boot disk in its Options once it's installed."),
+                        its 386 mode, choose an MS-DOS 3.1 to 4.01 boot floppy in its Options once it's installed."),
                     crate::guestos::OsVersion::Win31 => t!("Setup runs by itself, without questions, then Windows starts as it will each time."),
                     _ => t!("Setup asks a few questions: Enter takes what it suggests, except on Set Up Applications, where you click OK. \
                         When it has finished, choose Reboot; Windows then starts as it will each time."),
@@ -740,7 +740,7 @@ impl Gui {
         // Windows/386: its 386 mode once an MS-DOS boot disk is chosen (dosboot.rs)
         if found.version == crate::guestos::OsVersion::Win2 && found.disk.is_dir()
             && crate::guestos::Folder(found.disk.clone()).resolve(&[&found.windir, "WIN386.EXE"]).is_some() {
-            ui.dim(t!("This is Windows/386: it starts in real mode. For its 386 mode, choose an MS-DOS 3.1 to 4.01 boot disk in \
+            ui.dim(t!("This is Windows/386: it starts in real mode. For its 386 mode, choose an MS-DOS 3.1 to 4.01 boot floppy in \
                 its Options once it's added."));
         }
         if found.version.is_nt() {

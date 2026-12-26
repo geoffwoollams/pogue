@@ -114,7 +114,7 @@ pub fn read_floppy(path: &Path) -> Result<DosFiles, String> {
     let pair = [("IO.SYS", "MSDOS.SYS"), ("IBMBIO.COM", "IBMDOS.COM")].into_iter()
         .find(|(a, b)| root.iter().any(|e| e.name.eq_ignore_ascii_case(a)) && root.iter().any(|e| e.name.eq_ignore_ascii_case(b)));
     let (Some((io, dos)), Some(command)) = (pair, get(&mut fat, "COMMAND.COM")) else {
-        return Err(t!("{file} isn't an MS-DOS boot disk: it has no IO.SYS, MSDOS.SYS and COMMAND.COM", file));
+        return Err(t!("{file} isn't an MS-DOS boot floppy: it has no IO.SYS, MSDOS.SYS and COMMAND.COM", file));
     };
     let (io_data, dos_data) = match (get(&mut fat, io), get(&mut fat, dos)) {
         (Some(a), Some(b)) => (a, b),

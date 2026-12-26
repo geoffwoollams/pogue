@@ -217,7 +217,7 @@ fn capability_words(name: &str) -> Option<&'static str> {
         "previewUiComposition" => n!("Use preview window effects"),
         "inputForegroundObservation" => n!("See keyboard input while in front"),
         "inputObservation" => n!("See all keyboard and mouse input"),
-        "inputSuppression" => n!("Hold back keyboard and mouse input from other apps"),
+        "inputSuppression" => n!("Keep keyboard and mouse input from reaching other apps"),
         "cortanaSpeechAccessory" => n!("Use Cortana speech"),
         "localSystemServices" => n!("Install services that run as the system"),
         "protectedApp" => n!("Protect its content from capture"),

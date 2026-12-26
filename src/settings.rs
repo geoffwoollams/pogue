@@ -107,7 +107,7 @@ pub struct Settings {
     /// Minimise the window while a game started from it runs (it comes to the front again when the game closes either
     /// way). Off: it stays behind the game, as Steam's Big Picture does, with no glimpse of the desktop in between.
     pub minimize_while_playing: bool,
-    /// While the window is fullscreen, start every game fullscreen, whatever its own "Run in a window" says.
+    /// While the window is fullscreen, start every game fullscreen, whatever its own "Start in a window" says.
     pub fullscreen_games: bool,
     /// When a game crashes or fails to start, send its problem report to Pogue's developer without asking.
     pub auto_submit_reports: bool,

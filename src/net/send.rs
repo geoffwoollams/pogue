@@ -477,7 +477,7 @@ pub fn run(ctx: &Ctx, rt: &Runtime, id: Identity, mut req: Request) -> Result<St
     let transfer = hex(&identity::random::<16>());
     ctx.step(t!("Gathering the games' files"));
     if req.saves_only && !theirs.can("saves-only") {
-        return Err(t!("{name}'s Pogue can't take saves on their own: update it", name = peer));
+        return Err(t!("{name}'s Pogue can't take saves without their game: update it", name = peer));
     }
     if !theirs.can(proto::PARTS) && !req.apps.iter().all(bundle::can_bundle) {
         return Err(t!("{name}'s Pogue can't take consoles' games: update it", name = peer));

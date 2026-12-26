@@ -82,7 +82,7 @@ fn what_differs(s: &SeatSeen, host: &SeatSeen, seats: &[SeatSeen], me: bool) -> 
     }
     let names: Vec<String> = s.unseen.iter().filter_map(|u| seats.iter().find(|o| o.id == *u)).map(|o| o.name.clone()).collect();
     if !names.is_empty() {
-        out.push((false, t!("Can't see {names} on the network. Enter that computer's address in Settings, Network.", names = names.join(", ")).into()));
+        out.push((false, t!("Can't see {names} on the network. Enter their computer's address in Settings, Network.", names = names.join(", ")).into()));
     }
     out
 }

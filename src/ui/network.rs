@@ -230,7 +230,7 @@ impl Gui {
                 if o.inc.trusted {
                     ui.dim(t!("A computer you trust ({id}).", id = who));
                 } else {
-                    ui.dim(t!("Its ID is {id}. Once you accept, you'll get a code to type on it, so you know it's the computer you think.", id = who));
+                    ui.dim(t!("Its ID is {id}. Once you accept, you'll get a code to type on that computer, so you know it's the computer you think.", id = who));
                 }
                 egui::ScrollArea::vertical().max_height(300.0).show(ui, |ui| {
                     for (k, g) in o.inc.offer.games.iter().enumerate() {
