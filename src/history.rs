@@ -719,7 +719,7 @@ mod tests {
 
     #[test]
     fn a_damaged_index_loses_no_copies() {
-        let d = Dir::new("damaged");
+        let d = Dir::new("damaged-index");
         let (h, b, u) = (d.history(), d.base(), units(&["a"]));
         d.write("a/f", "one");
         h.take(&b, &u).unwrap();
