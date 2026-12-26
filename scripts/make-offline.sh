@@ -25,8 +25,9 @@
 #   ps2-pogue and ps3-pogue (or $PSX_POGUE_SRC, $PS2_POGUE_SRC, $PS3_POGUE_SRC) in the same way, and RPCS3's settings and
 #   patches for games, from its server. Left out while the list has no program. A PlayStation 2's BIOS is never in it: the
 #   player brings one.
-# A file in wine-pogue's dist/ (~/src/wine-uwp, or $WINE_POGUE_SRC) with the published file's checksum is taken from
-# there; the rest is downloaded once and kept in dist/offline-cache/ for the next run.
+# A file in wine-pogue's dist/ (~/src/wine-uwp, or $WINE_POGUE_SRC), or DOSBox-X's archive in dosbox-x-pogue's
+# dist/<tag>/ (~/src/dosbox-x-pogue, or $DOSBOX_X_POGUE_SRC), with the published file's checksum is taken from there; the
+# rest is downloaded once and kept in dist/offline-cache/ for the next run.
 #
 # PogueOffline.sh is a shell header and a .tar.xz payload, whose SHA-256 the header checks before unpacking anything.
 # It leaves the computer as a normal install that has downloaded everything does, every file where Pogue and wine-pogue
@@ -54,6 +55,7 @@
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 WINE_POGUE_SRC="${WINE_POGUE_SRC:-$HOME/src/wine-uwp}"
+DOSBOX_X_POGUE_SRC="${DOSBOX_X_POGUE_SRC:-$HOME/src/dosbox-x-pogue}"
 WAYDROID_POGUE_SRC="${WAYDROID_POGUE_SRC:-$HOME/src/waydroid-pogue}"
 XENIA_POGUE_SRC="${XENIA_POGUE_SRC:-$HOME/src/xenia-pogue}"
 XBOX_POGUE_SRC="${XBOX_POGUE_SRC:-$HOME/src/xbox-pogue}"
@@ -171,8 +173,10 @@ say "wine-pogue's downloads (frameworks, CoreCLR, Windows 3.x runtimes, DOSBox-X
 curl -fsSL "https://raw.githubusercontent.com/$DL_REPO/main/downloads.txt" -o "$WORK/downloads.txt" ||
     die "couldn't fetch downloads.txt"
 cp "$WORK/downloads.txt" "$STAGE/downloads.txt"
-# wine-pogue's own builds (DOSBox-X) from its dist/ when they are the published ones
-for f in "$WINE_POGUE_SRC"/dist/*.tar.xz; do
+# our own builds (DOSBox-X) from the checkouts' dist/ when they are the published ones
+DOSBOX_X_TAG="$(awk '$1 == "dosbox-x" { print $2 }' "$WORK/downloads.txt")"
+for f in "$WINE_POGUE_SRC"/dist/*.tar.xz "$DOSBOX_X_POGUE_SRC/dist/$DOSBOX_X_TAG"/*.tar.xz; do
+    [ -f "$f" ] || continue
     s="$(sha "$f")"
     grep -q " $s " "$WORK/downloads.txt" && take "$s" "$f"
 done
