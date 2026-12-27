@@ -357,7 +357,7 @@ msgstr "Достижения"
 msgid "Ad servers can't be reached, so the app's ads don't load (as when offline)"
 msgstr "Рекламные серверы недоступны, поэтому реклама в приложении не загружается (как без сети)"
 
-#: src/ui/consoles.rs:525
+#: src/ui/consoles.rs:549
 msgid "Add a BIOS…"
 msgstr "Добавить BIOS…"
 
@@ -413,7 +413,7 @@ msgstr "Добавить версию…"
 msgid "Add an unpacked package folder…"
 msgstr "Добавить распакованную папку пакета…"
 
-#: src/settings.rs:198
+#: src/settings.rs:200
 msgid "Add friends"
 msgstr "Добавить друзей"
 
@@ -544,7 +544,7 @@ msgstr "Добавление {title} ({i} из {n})"
 msgid "Advanced"
 msgstr "Дополнительно"
 
-#: src/settings.rs:429
+#: src/settings.rs:432
 #: src/ui/ready.rs:56
 msgid "Adventures and Flash"
 msgstr "Квесты и Flash"
@@ -557,7 +557,7 @@ msgstr "После перезапуска"
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr "После обновления wine-pogue обновлять префиксы всех игр сразу"
 
-#: src/settings.rs:423
+#: src/settings.rs:426
 msgid "All"
 msgstr "Все"
 
@@ -653,7 +653,7 @@ msgstr "Устанавливается обновление: попробуйт�
 msgid "An update is ready"
 msgstr "Доступно обновление"
 
-#: src/settings.rs:431
+#: src/settings.rs:434
 msgid "Android"
 msgstr "Android"
 
@@ -686,7 +686,7 @@ msgstr "Играм для Android нужно то, чего нет на этом
 msgid "Android games run on a small Android of their own, made for Pogue. You only ever see the game: Android starts and stops with it. Pogue has to download it once."
 msgstr "Игры для Android работают в отдельной небольшой системе Android, созданной для Pogue. Вы видите только саму игру: Android запускается и завершается вместе с ней. Pogue нужно скачать её один раз."
 
-#: src/settings.rs:431
+#: src/settings.rs:434
 msgid "Android games set up in Pogue"
 msgstr "Игры для Android, настроенные в Pogue"
 
@@ -768,7 +768,7 @@ msgstr "Стрелки"
 msgid "Arrows or a controller to move, Enter or A to choose, Escape or B to close."
 msgstr "Стрелки или контроллер — перемещение, Enter или A — выбор, Escape или B — закрытие."
 
-#: src/ui/consoles.rs:683
+#: src/ui/consoles.rs:707
 msgid "As evenly as possible. Turned off, they all share one screen: the one Pogue is on, or the main one where the desktop doesn't tell Pogue which that is."
 msgstr "Как можно равномернее. Если выключить, у всех будет один общий экран: тот, на котором открыт Pogue, или основной, если рабочий стол не сообщает Pogue, какой это экран."
 
@@ -779,6 +779,10 @@ msgstr "Со скоростью этого компьютера"
 #: src/knownapps_schema.rs:151
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "С наибольшей скоростью эмуляции на этом компьютере: для поздних DOS-игр (Quake, Duke Nukem 3D)"
+
+#: src/ui/consoles.rs:819
+msgid "As in Settings: {size}"
+msgstr "Как в настройках: {size}"
 
 #: src/standard.rs:135
 #: src/standard.rs:137
@@ -793,7 +797,7 @@ msgstr "Исходный"
 msgid "As large as fits"
 msgstr "По размеру окна"
 
-#: src/ui/consoles.rs:533
+#: src/ui/consoles.rs:557
 msgid "As on Japanese consoles. Games made elsewhere may not follow it."
 msgstr "Как на японских консолях. Игры, выпущенные в других странах, могут этому не следовать."
 
@@ -892,7 +896,7 @@ msgid "Back to the game"
 msgstr "Вернуться к игре"
 
 #: src/knownapps_schema.rs:199
-#: src/ui/visitor.rs:142
+#: src/ui/visitor.rs:146
 msgid "Backspace"
 msgstr "Backspace"
 
@@ -934,7 +938,7 @@ msgstr "Для загрузки Windows нужна 32-битная часть wi
 msgid "Bring the game's window to the front"
 msgstr "Вывести окно игры на передний план"
 
-#: src/settings.rs:197
+#: src/settings.rs:199
 msgid "Buy content"
 msgstr "Покупать контент"
 
@@ -991,7 +995,7 @@ msgstr "Не видит в сети: {names}. Введите адрес того
 #: src/ui/bundle.rs:128
 #: src/ui/consoles.rs:208
 #: src/ui/consoles.rs:230
-#: src/ui/consoles.rs:675
+#: src/ui/consoles.rs:699
 #: src/ui/dialogs.rs:212
 #: src/ui/dialogs.rs:235
 #: src/ui/dialogs.rs:269
@@ -1052,7 +1056,7 @@ msgstr "Размер карточек в режиме сетки"
 msgid "Cards show what UWP apps put on their tiles, as the Start menu would: their news, weather, messages and badges, turning over every few seconds. Off: the app's logo."
 msgstr "Карточки показывают то, что UWP-приложения выводят на свои плитки, как в меню «Пуск»: новости, погоду, сообщения и значки, сменяясь каждые несколько секунд. Выкл.: логотип приложения."
 
-#: src/ui/visitor.rs:233
+#: src/ui/visitor.rs:238
 msgid "Change"
 msgstr "Изменить"
 
@@ -1060,11 +1064,11 @@ msgstr "Изменить"
 msgid "Change the code"
 msgstr "Изменить код"
 
-#: src/ui/visitor.rs:215
+#: src/ui/visitor.rs:220
 msgid "Change your name…"
 msgstr "Изменить имя…"
 
-#: src/ui/consoles.rs:327
+#: src/ui/consoles.rs:320
 msgid "Changes made by players can crash the game or harm its saves."
 msgstr "Изменения, сделанные игроками, могут привести к сбою игры или повредить её сохранения."
 
@@ -1072,7 +1076,7 @@ msgstr "Изменения, сделанные игроками, могут пр
 msgid "Changes that suit it to Pogue, listed before they're made"
 msgstr "Изменения для лучшей работы с Pogue; список показывается заранее"
 
-#: src/ui/consoles.rs:339
+#: src/ui/consoles.rs:332
 msgid "Changes to this game made by its players. They count from its next start."
 msgstr "Изменения в этой игре, сделанные игроками. Действуют со следующего запуска."
 
@@ -1080,7 +1084,7 @@ msgstr "Изменения в этой игре, сделанные игрока
 msgid "Change…"
 msgstr "Изменить…"
 
-#: src/settings.rs:194
+#: src/settings.rs:196
 msgid "Chat with other players"
 msgstr "Общаться с другими игроками"
 
@@ -1199,12 +1203,12 @@ msgstr "Выберите другую версию этого приложени
 msgid "Choose icon…"
 msgstr "Выбрать значок…"
 
-#: src/ui/consoles.rs:492
+#: src/ui/consoles.rs:485
 #: src/ui/sidebar.rs:144
 msgid "Choose its folder…"
 msgstr "Выбрать её папку…"
 
-#: src/ui/consoles.rs:489
+#: src/ui/consoles.rs:482
 msgid "Choose the file…"
 msgstr "Выбрать файл…"
 
@@ -1267,7 +1271,7 @@ msgstr "Выберите картинку профиля"
 msgid "Choose…"
 msgstr "Выбрать…"
 
-#: src/ui/consoles.rs:532
+#: src/ui/consoles.rs:556
 msgid "Circle confirms, and cross goes back"
 msgstr "«Круг» подтверждает, а «крестик» возвращает назад"
 
@@ -1288,7 +1292,7 @@ msgstr "Классический квест"
 msgid "Classic adventures"
 msgstr "Классические квесты"
 
-#: src/settings.rs:429
+#: src/settings.rs:432
 msgid "Classic adventures and Flash games set up in Pogue"
 msgstr "Классические квесты и Flash-игры, настроенные в Pogue"
 
@@ -1311,7 +1315,7 @@ msgstr "Щёлкните, чтобы обновить"
 
 #: src/run_mode.rs:262
 #: src/ui/arcade.rs:429
-#: src/ui/consoles.rs:476
+#: src/ui/consoles.rs:469
 #: src/ui/dialogs.rs:287
 #: src/ui/dialogs.rs:479
 #: src/ui/folders.rs:257
@@ -1321,7 +1325,7 @@ msgstr "Щёлкните, чтобы обновить"
 #: src/ui/nearby.rs:369
 #: src/ui/nearby.rs:430
 #: src/ui/nearby.rs:660
-#: src/ui/visitor.rs:262
+#: src/ui/visitor.rs:268
 msgid "Close"
 msgstr "Закрыть"
 
@@ -1382,7 +1386,7 @@ msgstr "Цвета"
 msgid "Comes along, as it is missing here:"
 msgstr "Придёт вместе с игрой, так как здесь этого нет:"
 
-#: src/ui/consoles.rs:696
+#: src/ui/consoles.rs:720
 msgid "Computers that aren't found"
 msgstr "Компьютеры, которые не находятся"
 
@@ -1400,7 +1404,7 @@ msgstr "Подключение к {name}"
 msgid "Connecting to {name} again"
 msgstr "Повторное подключение к {name}"
 
-#: src/ui/consoles.rs:697
+#: src/ui/consoles.rs:721
 msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
 msgstr "Консольные игры сами находят другие компьютеры в вашей сети и в большинстве VPN. Если какой-то не находится, введите здесь его адрес или имя."
 
@@ -1408,12 +1412,26 @@ msgstr "Консольные игры сами находят другие ко�
 msgid "Console games: a folder with one or more…"
 msgstr "Консольные игры: папка с одной или несколькими…"
 
+#: src/playstation.rs:116
+#: src/standard.rs:78
+msgid "Console's own (fastest)"
+msgstr "Родное для консоли (самое быстрое)"
+
+#: src/xbox.rs:88
+msgid "Console's own, 480p (fastest)"
+msgstr "Родное для консоли, 480p (самое быстрое)"
+
+#: src/ps3.rs:30
+#: src/xbox360.rs:83
+msgid "Console's own, 720p (fastest)"
+msgstr "Родное для консоли, 720p (самое быстрое)"
+
 #: src/ui/dialogs.rs:122
 msgid "Consoles"
 msgstr "Консоли"
 
 #: src/ui/android.rs:195
-#: src/ui/visitor.rs:192
+#: src/ui/visitor.rs:197
 msgid "Continue"
 msgstr "Продолжить"
 
@@ -1442,7 +1460,7 @@ msgid "Controller type"
 msgstr "Тип контроллера"
 
 #: src/playstation.rs:120
-#: src/ui/consoles.rs:321
+#: src/ui/consoles.rs:314
 msgid "Controller vibration"
 msgstr "Вибрация контроллера"
 
@@ -1528,9 +1546,9 @@ msgid "Couldn't save the options: {error}"
 msgstr "Не удалось сохранить параметры: {error}"
 
 #: src/ui/android.rs:254
-#: src/ui/consoles.rs:353
-#: src/ui/consoles.rs:670
-#: src/ui/consoles.rs:753
+#: src/ui/consoles.rs:346
+#: src/ui/consoles.rs:694
+#: src/ui/consoles.rs:777
 msgid "Couldn't save the options: {e}"
 msgstr "Не удалось сохранить параметры: {e}"
 
@@ -1628,7 +1646,7 @@ msgstr "Удалить и сохранения, и копии более ран�
 msgid "Delete what the game installed too ({size})"
 msgstr "Удалить и то, что установила игра ({size})"
 
-#: src/ui/consoles.rs:517
+#: src/ui/consoles.rs:541
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Удаляет копию Pogue. Ваш собственный файл остаётся."
 
@@ -1667,7 +1685,7 @@ msgstr "Скрыть"
 msgid "Do not disturb"
 msgstr "Не беспокоить"
 
-#: src/ui/consoles.rs:421
+#: src/ui/consoles.rs:414
 msgid "Do you trust this game?"
 msgstr "Вы доверяете этой игре?"
 
@@ -1840,7 +1858,7 @@ msgstr "Равные пиксели: все пиксели консоли одн
 msgid "Every five minutes and when it is closed, if the game can be saved then, apart from your own saves"
 msgstr "Каждые пять минут и при закрытии, если игру в этот момент можно сохранить, отдельно от ваших сохранений"
 
-#: src/settings.rs:423
+#: src/settings.rs:426
 msgid "Every game in the library"
 msgstr "Все игры в библиотеке"
 
@@ -1856,19 +1874,19 @@ msgstr "Игра есть у всех, и все видят друг друга.
 msgid "Everyone at this computer, each with a console and a part of the screen of their own"
 msgstr "Все за этим компьютером, у каждого своя консоль и своя часть экрана"
 
-#: src/ui/consoles.rs:596
+#: src/ui/consoles.rs:620
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own LAN menu, so the game needs to have one."
 msgstr "У каждого своя консоль и своя часть экрана. Затем вы встречаетесь в меню LAN самой игры, поэтому оно должно в ней быть."
 
-#: src/ui/consoles.rs:594
+#: src/ui/consoles.rs:618
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own System Link menu, so the game needs to have one."
 msgstr "У каждого своя консоль и своя часть экрана. Затем вы встречаетесь в меню System Link самой игры, поэтому оно должно в ней быть."
 
-#: src/ui/consoles.rs:595
+#: src/ui/consoles.rs:619
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own link cable menu, so the game needs to have one."
 msgstr "У каждого своя консоль и своя часть экрана. Затем вы встречаетесь в меню самой игры для кабеля Link, поэтому оно должно в ней быть."
 
-#: src/ui/consoles.rs:597
+#: src/ui/consoles.rs:621
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own menu for playing with others, so the game needs to have one."
 msgstr "У каждого своя консоль и своя часть экрана. Затем вы встречаетесь в сетевом меню самой игры, поэтому оно должно в ней быть."
 
@@ -1876,7 +1894,7 @@ msgstr "У каждого своя консоль и своя часть экр�
 msgid "Everything for this game in one menu (Space, or X on a controller)"
 msgstr "Всё для этой игры в одном меню (пробел или X на контроллере)"
 
-#: src/ui/consoles.rs:718
+#: src/ui/consoles.rs:742
 msgid "Everything is player 1's unless you change it here. This counts for every {console} game, from its next start."
 msgstr "Пока вы не измените это здесь, всё относится к игроку 1. Это действует для всех игр {console} со следующего запуска."
 
@@ -1938,7 +1956,7 @@ msgstr "Экспортировано в {folder}: запускайте чере�
 msgid "Exporting {title}"
 msgstr "Экспорт {title}"
 
-#: src/settings.rs:432
+#: src/settings.rs:435
 msgid "External"
 msgstr "Внешние"
 
@@ -1955,7 +1973,7 @@ msgid "Fast"
 msgstr "Быстро"
 
 #: src/playstation.rs:118
-#: src/ui/consoles.rs:315
+#: src/ui/consoles.rs:308
 msgid "Faster loading"
 msgstr "Ускоренная загрузка"
 
@@ -2080,9 +2098,13 @@ msgstr "Для обычной игры для Windows: её .exe"
 msgid "For an internet café or a club, where many people play at this computer. It is locked until you give a visitor time, and locks again when the time is over. A visitor sees the games and nothing else of Pogue, and what they save goes when their session ends. Your own saves are never touched."
 msgstr "Для интернет-кафе или клуба, где за этим компьютером играют разные люди. Он заблокирован, пока вы не дадите посетителю время, и снова блокируется, когда время выйдет. Посетитель видит в Pogue только игры, а его сохранения удаляются в конце сеанса. Ваши собственные сохранения не затрагиваются."
 
-#: src/ui/consoles.rs:324
+#: src/ui/consoles.rs:317
 msgid "For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game"
 msgstr "Для аркадных игр и дисков с аркадными играми, которые запускаются как пробная версия и предлагают разблокировать полную игру"
+
+#: src/ui/consoles.rs:518
+msgid "For every game of the console, from its next start, unless the game's own options say otherwise. If games are slow, try the console's own resolution."
+msgstr "Для всех игр этой консоли, со следующего запуска каждой, если в параметрах самой игры не выбрано другое. Если игры идут медленно, попробуйте родное разрешение консоли."
 
 #: src/knownapps_schema.rs:149
 msgid "For games from 1989 to 1991"
@@ -2100,7 +2122,7 @@ msgstr "Для игр с озвучкой"
 msgid "For that, others see you too: your gamertag, your picture and the game you're playing. Nothing else, and only Pogues on your own network and VPNs."
 msgstr "Для этого и другие будут видеть вас: тег игрока, картинку профиля и игру, в которую вы играете. Больше ничего, и только в Pogue в вашей сети и ваших VPN."
 
-#: src/ui/consoles.rs:508
+#: src/ui/consoles.rs:532
 msgid "For the games of the PlayStation and most other consoles, from their next start. The one that saves power makes a laptop last longer and is slower."
 msgstr "Для игр PlayStation и большинства других консолей, со следующего запуска каждой. С энергосберегающей видеокартой ноутбук дольше работает от батареи, но игры идут медленнее."
 
@@ -2249,7 +2271,7 @@ msgstr "Играм сообщается, что геолокация выклю�
 msgid "Games can't be started until this finishes."
 msgstr "Игры нельзя запускать, пока это не закончится."
 
-#: src/ui/visitor.rs:110
+#: src/ui/visitor.rs:113
 msgid "Games can't show every letter or sign. They call you {name}."
 msgstr "Игры могут показать не все буквы и знаки. В них ваше имя — {name}."
 
@@ -2257,15 +2279,15 @@ msgstr "Игры могут показать не все буквы и знак�
 msgid "Games fill the whole screen, without a title bar. Move the pointer to the very top of the screen, then down onto the small tab that appears there, and the title bar slides down: close the game there, or make it a window or minimise it."
 msgstr "Игры занимают весь экран, без заголовка окна. Подведите указатель к самому верху экрана, а затем опустите его на небольшой язычок, который там появится, и заголовок выедет сверху: там игру можно закрыть, перевести в окно или свернуть."
 
-#: src/settings.rs:427
+#: src/settings.rs:430
 msgid "Games for Nintendo's consoles, set up in Pogue"
 msgstr "Игры для консолей Nintendo, настроенные в Pogue"
 
-#: src/settings.rs:428
+#: src/settings.rs:431
 msgid "Games for Sega's consoles, set up in Pogue"
 msgstr "Игры для консолей Sega, настроенные в Pogue"
 
-#: src/settings.rs:426
+#: src/settings.rs:429
 msgid "Games for every PlayStation, set up in Pogue"
 msgstr "Игры для всех PlayStation, настроенные в Pogue"
 
@@ -2318,7 +2340,7 @@ msgstr "Игры из ваших папок, которые можно уста�
 msgid "Games will see {name}."
 msgstr "Игры увидят имя {name}."
 
-#: src/ui/visitor.rs:240
+#: src/ui/visitor.rs:246
 msgid "Games you have open get the new name at their next start."
 msgstr "Открытые игры получат новое имя при следующем запуске."
 
@@ -2397,7 +2419,7 @@ msgstr "Вернуться к этим"
 msgid "Going back changes the saves of every game on this card."
 msgstr "При возврате изменятся сохранения всех игр на этой карте."
 
-#: src/ui/consoles.rs:503
+#: src/ui/consoles.rs:527
 msgid "Graphics card"
 msgstr "Видеокарта"
 
@@ -2460,16 +2482,16 @@ msgid "High"
 msgstr "Высокая"
 
 #: src/playstation.rs:114
-msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display and the graphics card."
-msgstr "Чем выше, тем чётче изображение и тем больше нагрузка на видеокарту. Автоматически — это с учётом экрана и видеокарты."
+msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display and the graphics card. If a game is slow, try the console's own resolution."
+msgstr "Чем выше, тем чётче изображение и тем больше нагрузка на видеокарту. «Автоматически» учитывает экран и видеокарту. Если игра идёт медленно, попробуйте родное разрешение консоли."
 
-#: src/ui/consoles.rs:284
-msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display on a graphics card with enough memory, and is 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
-msgstr "Чем выше, тем чётче изображение и тем больше нагрузка на видеокарту. Автоматически — это по размеру экрана на видеокарте с достаточным объёмом памяти и 1x на встроенной графике процессора. Если в игре что-то выглядит неправильно, попробуйте 1x."
+#: src/ui/consoles.rs:276
+msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display on a graphics card with enough memory, and is the console's own on a processor's built-in graphics. If a game is slow, or something looks wrong in it, try the console's own resolution."
+msgstr "Чем выше, тем чётче изображение и тем больше нагрузка на видеокарту. На видеокарте с достаточным объёмом памяти «Автоматически» учитывает экран, а на встроенной графике процессора это родное разрешение консоли. Если игра идёт медленно или в ней что-то выглядит неправильно, попробуйте родное разрешение консоли."
 
-#: src/ui/consoles.rs:283
-msgid "Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
-msgstr "Чем выше, тем чётче изображение и тем больше нагрузка на видеокарту. Автоматически — это 2x на видеокарте с достаточным объёмом памяти и 1x на встроенной графике процессора. Если в игре что-то выглядит неправильно, попробуйте 1x."
+#: src/ui/consoles.rs:275
+msgid "Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and the console's own on a processor's built-in graphics. If a game is slow, or something looks wrong in it, try the console's own resolution."
+msgstr "Чем выше, тем чётче изображение и тем больше нагрузка на видеокарту. «Автоматически» — это 2x на видеокарте с достаточным объёмом памяти и родное разрешение консоли на встроенной графике процессора. Если игра идёт медленно или в ней что-то выглядит неправильно, попробуйте родное разрешение консоли."
 
 #: src/knownapps_schema.rs:204
 msgid "Home"
@@ -2651,7 +2673,7 @@ msgstr "В меню приложений и на рабочем столе"
 msgid "In the colours a Game Boy Color gives this game, in gray, or in green"
 msgstr "В цветах, которые этой игре даёт Game Boy Color, в серых или в зелёных тонах"
 
-#: src/ui/consoles.rs:320
+#: src/ui/consoles.rs:313
 msgid "In the top left corner of the game"
 msgstr "В левом верхнем углу игры"
 
@@ -2984,7 +3006,7 @@ msgstr "Присоединиться к игре"
 msgid "Join a game…"
 msgstr "Присоединиться к игре…"
 
-#: src/settings.rs:193
+#: src/settings.rs:195
 msgid "Join parties"
 msgstr "Присоединяться к группам"
 
@@ -3048,13 +3070,13 @@ msgstr "Оставить те, что есть здесь"
 msgid "Keep them all as they are"
 msgstr "Оставить все как есть"
 
-#: src/ui/consoles.rs:719
+#: src/ui/consoles.rs:743
 #: src/ui/tutorial.rs:190
 msgid "Keyboard"
 msgstr "Клавиатура"
 
 #: src/standard.rs:111
-#: src/ui/consoles.rs:609
+#: src/ui/consoles.rs:633
 msgid "Keyboard and mouse"
 msgstr "Клавиатура и мышь"
 
@@ -3252,7 +3274,7 @@ msgstr "Игра для Linux"
 msgid "Linux games"
 msgstr "Игры для Linux"
 
-#: src/settings.rs:430
+#: src/settings.rs:433
 msgid "Linux games set up in Pogue"
 msgstr "Игры для Linux, настроенные в Pogue"
 
@@ -3331,7 +3353,7 @@ msgstr "Поиск игр Steam, Lutris, Heroic и Bottles…"
 msgid "Looking for a PlayStation 2 BIOS"
 msgstr "Поиск BIOS для PlayStation 2"
 
-#: src/ui/consoles.rs:637
+#: src/ui/consoles.rs:661
 msgid "Looking for controllers…"
 msgstr "Поиск контроллеров…"
 
@@ -3357,7 +3379,7 @@ msgstr "Поиск установленного"
 msgid "Looking for what to download"
 msgstr "Поиск того, что нужно скачать"
 
-#: src/ui/consoles.rs:483
+#: src/ui/consoles.rs:476
 msgid "Looking in your Downloads folder…"
 msgstr "Поиск в папке «Загрузки»…"
 
@@ -3504,7 +3526,7 @@ msgstr "Отсутствует на этом ПК: {list}."
 msgid "More in the sidebar."
 msgstr "Больше — на боковой панели."
 
-#: src/ui/consoles.rs:297
+#: src/ui/consoles.rs:290
 msgid "More options"
 msgstr "Другие параметры"
 
@@ -3658,7 +3680,7 @@ msgstr "Без окна приветствия при каждом запуск�
 msgid "No add-ons are listed for this game."
 msgstr "Для этой игры нет дополнений."
 
-#: src/ui/consoles.rs:745
+#: src/ui/consoles.rs:769
 msgid "No controller is plugged in."
 msgstr "Ни один контроллер не подключён."
 
@@ -3771,8 +3793,8 @@ msgstr "Ещё не установлена: запустите, чтобы ус�
 
 #: src/background.rs:230
 #: src/ui/arcade.rs:642
-#: src/ui/consoles.rs:435
-#: src/ui/consoles.rs:495
+#: src/ui/consoles.rs:428
+#: src/ui/consoles.rs:488
 #: src/ui/dialogs.rs:421
 #: src/ui/nearby.rs:197
 #: src/ui/nearby.rs:206
@@ -3825,7 +3847,7 @@ msgstr "За пределами компьютера ничего не дост�
 msgid "Nothing beyond this computer is reachable: no internet, no LAN games"
 msgstr "За пределами этого компьютера ничего не доступно: ни интернета, ни игр по локальной сети"
 
-#: src/ui/consoles.rs:616
+#: src/ui/consoles.rs:640
 msgid "Nothing left"
 msgstr "Ничего не осталось"
 
@@ -3864,7 +3886,7 @@ msgid "Off, Pogue stays behind the game, with no glimpse of the desktop while it
 msgstr "Если выключено, Pogue остаётся за игрой, и рабочий стол не мелькает при её запуске и закрытии. В любом случае Pogue снова выходит на передний план, когда игра закрывается."
 
 #: src/playstation.rs:120
-#: src/ui/consoles.rs:321
+#: src/ui/consoles.rs:314
 msgid "Off, no controller shakes in this game"
 msgstr "Если выключено, контроллеры в этой игре не вибрируют"
 
@@ -3978,7 +4000,7 @@ msgstr "Один файл для запуска вместо папки, где 
 msgid "One file with these games, their pictures and settings, to add them to Pogue on another computer"
 msgstr "Один файл с этими играми, их картинками и настройками, чтобы добавить их в Pogue на другом компьютере"
 
-#: src/ui/consoles.rs:524
+#: src/ui/consoles.rs:548
 msgid "One is enough. With several, each game gets the one from its own part of the world."
 msgstr "Одного достаточно. Если их несколько, каждая игра получает тот, что из её части света."
 
@@ -3990,7 +4012,7 @@ msgstr "Один большой"
 msgid "One more step for Android games"
 msgstr "Ещё один шаг для игр Android"
 
-#: src/settings.rs:192
+#: src/settings.rs:194
 msgid "Online and LAN multiplayer sessions"
 msgstr "Сетевые игры по интернету и локальной сети"
 
@@ -4131,7 +4153,7 @@ msgstr "Параметры версии {version}"
 msgid "Or choose a town or city"
 msgstr "Или выберите город"
 
-#: src/settings.rs:425
+#: src/settings.rs:428
 msgid "Original Xbox and Xbox 360 games set up in Pogue"
 msgstr "Игры для первой Xbox и Xbox 360, настроенные в Pogue"
 
@@ -4163,7 +4185,7 @@ msgstr "Другие дополнения (StoreId:OfferToken:Durable, по од
 msgid "Other environment variables (NAME=value, one per line):"
 msgstr "Другие переменные окружения (ИМЯ=значение, по одной в строке):"
 
-#: src/settings.rs:432
+#: src/settings.rs:435
 msgid "Other launchers' games: Steam, Lutris, Heroic and Bottles"
 msgstr "Игры других лаунчеров: Steam, Lutris, Heroic и Bottles"
 
@@ -4256,7 +4278,7 @@ msgstr "Paradise PVGA1A"
 msgid "Parental controls"
 msgstr "Родительский контроль"
 
-#: src/settings.rs:193
+#: src/settings.rs:195
 msgid "Party chat and joining friends' parties"
 msgstr "Чат группы и присоединение к группам друзей"
 
@@ -4352,7 +4374,7 @@ msgstr "Идеальные пиксели со строками развёртк
 msgid "Pixels"
 msgstr "Пиксели"
 
-#: src/ui/consoles.rs:471
+#: src/ui/consoles.rs:464
 msgid "Play"
 msgstr "Играть"
 
@@ -4360,7 +4382,7 @@ msgstr "Играть"
 msgid "Play media in another process"
 msgstr "Воспроизводить медиа в другом процессе"
 
-#: src/settings.rs:192
+#: src/settings.rs:194
 msgid "Play multiplayer games"
 msgstr "Играть в сетевые игры"
 
@@ -4393,7 +4415,7 @@ msgstr "Игра для PlayStation 2"
 msgid "PlayStation 2 games also need a file from you, their BIOS: choose PlayStation games below to add it."
 msgstr "Играм для PlayStation 2 нужен ещё и ваш файл — их BIOS: чтобы добавить его, выберите ниже «Игры для PlayStation»."
 
-#: src/ui/consoles.rs:479
+#: src/ui/consoles.rs:472
 msgid "PlayStation 2 games need the BIOS of a PlayStation 2, a file only you can bring. Drop yours on this window, its file or the folder it is in, or choose it here."
 msgstr "Играм для PlayStation 2 нужен BIOS от PlayStation 2 — файл, который можете предоставить только вы. Перетащите свой в это окно (сам файл или папку, где он лежит) или выберите его здесь."
 
@@ -4417,11 +4439,11 @@ msgstr "Игра для PlayStation"
 msgid "PlayStation games"
 msgstr "Игры для PlayStation"
 
-#: src/ui/consoles.rs:540
+#: src/ui/consoles.rs:564
 msgid "PlayStation games aren't set up yet: drop one on Pogue."
 msgstr "Игры для PlayStation ещё не настроены: перетащите любую в Pogue."
 
-#: src/ui/consoles.rs:641
+#: src/ui/consoles.rs:665
 msgid "Player 1 has your saves. The others have saves of their own, kept for the next time."
 msgstr "У игрока 1 ваши сохранения. У остальных свои, они сохранятся до следующего раза."
 
@@ -4433,10 +4455,10 @@ msgstr "Имена игроков"
 msgid "Player profile"
 msgstr "Профиль игрока"
 
-#: src/instances.rs:685
-#: src/ui/consoles.rs:615
-#: src/ui/consoles.rs:732
-#: src/ui/consoles.rs:734
+#: src/instances.rs:675
+#: src/ui/consoles.rs:639
+#: src/ui/consoles.rs:756
+#: src/ui/consoles.rs:758
 #: src/ui/history.rs:48
 msgid "Player {n}"
 msgstr "Игрок {n}"
@@ -4445,7 +4467,7 @@ msgstr "Игрок {n}"
 msgid "Player {n}: the memory card all games share"
 msgstr "Игрок {n}: общая карта памяти всех игр"
 
-#: src/ui/consoles.rs:601
+#: src/ui/consoles.rs:625
 #: src/ui/sidebar.rs:438
 msgid "Players"
 msgstr "Игроки"
@@ -4502,7 +4524,7 @@ msgstr "Pogue также попробует снова при следующем
 msgid "Pogue and its games start fullscreen, for a Steam Deck or a TV. F11 switches back."
 msgstr "Pogue и его игры запускаются в полноэкранном режиме — для Steam Deck или телевизора. F11 возвращает обратно."
 
-#: src/ui/consoles.rs:423
+#: src/ui/consoles.rs:416
 msgid "Pogue asks this once for each game."
 msgstr "Pogue спрашивает об этом один раз для каждой игры."
 
@@ -4562,7 +4584,7 @@ msgstr "Pogue продолжает работать"
 msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, and the others are offered for installing. The files stay where they are."
 msgstr "Pogue ищет игры в этих папках при запуске и пока открыт. Те, в которые можно играть сразу, добавляются в библиотеку, а остальные предлагается установить. Файлы остаются на месте."
 
-#: src/ui/consoles.rs:480
+#: src/ui/consoles.rs:473
 msgid "Pogue makes a copy of its own and leaves yours where it is. One is enough for every game."
 msgstr "Pogue делает собственную копию, а ваш файл оставляет на месте. Одного достаточно для всех игр."
 
@@ -4692,11 +4714,11 @@ msgstr "Защищать своё содержимое от захвата"
 msgid "Provide web sign-in to other apps"
 msgstr "Предоставлять веб-вход другим приложениям"
 
-#: src/settings.rs:197
+#: src/settings.rs:199
 msgid "Purchases in games and add-ons"
 msgstr "Покупки в играх и покупка дополнений"
 
-#: src/ui/consoles.rs:705
+#: src/ui/consoles.rs:729
 msgid "Put commas between several. It counts for the games of every console, from their next start."
 msgstr "Несколько разделяйте запятыми. Это действует для игр всех консолей со следующего запуска."
 
@@ -4816,7 +4838,7 @@ msgid "Reading {file}"
 msgstr "Чтение {file}"
 
 #: src/playstation.rs:118
-#: src/ui/consoles.rs:315
+#: src/ui/consoles.rs:308
 msgid "Reads the disc faster than the console could. A few games have trouble with it."
 msgstr "Диск читается быстрее, чем это могла консоль. С некоторыми играми возникают проблемы."
 
@@ -4883,7 +4905,7 @@ msgid "Registering the game in its prefix"
 msgstr "Регистрация игры в её префиксе"
 
 #: src/ui/consoles.rs:225
-#: src/ui/consoles.rs:517
+#: src/ui/consoles.rs:541
 #: src/ui/dialogs.rs:208
 #: src/ui/dialogs.rs:445
 #: src/ui/folders.rs:269
@@ -5029,7 +5051,7 @@ msgstr "Заменить их (сначала будет сделана резе
 msgid "Report no internet connection to the app"
 msgstr "Сообщать приложению об отсутствии подключения к интернету"
 
-#: src/ui/consoles.rs:747
+#: src/ui/consoles.rs:771
 #: src/ui/windows.rs:949
 #: src/ui/windows.rs:1255
 #: src/ui/windows.rs:1381
@@ -5043,7 +5065,8 @@ msgstr "Сбросить по умолчанию"
 #: src/standard.rs:77
 #: src/standard.rs:102
 #: src/standard.rs:138
-#: src/ui/consoles.rs:275
+#: src/ui/consoles.rs:499
+#: src/ui/consoles.rs:824
 msgid "Resolution"
 msgstr "Разрешение"
 
@@ -5089,7 +5112,7 @@ msgstr "Правый стик"
 msgid "Right stick click (R3)"
 msgstr "Нажатие правого стика (R3)"
 
-#: src/ui/consoles.rs:312
+#: src/ui/consoles.rs:305
 msgid "Roads, floors and walls stay sharp into the distance. In rare cases something looks wrong with it."
 msgstr "Дороги, полы и стены остаются чёткими вдали. В редких случаях что-то выглядит неправильно."
 
@@ -5276,7 +5299,7 @@ msgstr "Вторая карта памяти"
 msgid "See all keyboard and mouse input"
 msgstr "Видеть весь ввод с клавиатуры и мыши"
 
-#: src/settings.rs:196
+#: src/settings.rs:198
 msgid "See content other players made"
 msgstr "Видеть контент, созданный другими игроками"
 
@@ -5288,7 +5311,7 @@ msgstr "Видеть ввод с клавиатуры на переднем пл
 msgid "See other apps' processes and memory"
 msgstr "Видеть процессы и память других приложений"
 
-#: src/settings.rs:199
+#: src/settings.rs:201
 msgid "See other players' profiles"
 msgstr "Видеть профили других игроков"
 
@@ -5383,7 +5406,7 @@ msgstr "Отправка"
 msgid "Sending ({n} of {of}): {what}"
 msgstr "Отправка ({n} из {of}): {what}"
 
-#: src/settings.rs:198
+#: src/settings.rs:200
 msgid "Sending and accepting friend requests"
 msgstr "Отправка и принятие запросов в друзья"
 
@@ -5470,11 +5493,11 @@ msgstr "Настройки"
 msgid "Settings can show hidden games again"
 msgstr "В настройках скрытые игры можно снова показать"
 
-#: src/ui/consoles.rs:535
+#: src/ui/consoles.rs:559
 msgid "Settings made for each game are used by themselves. The last ones came: {when}"
 msgstr "Настройки для отдельных игр применяются сами. Последние получены: {when}"
 
-#: src/ui/consoles.rs:303
+#: src/ui/consoles.rs:296
 msgid "Settings made for this game"
 msgstr "Настройки для этой игры"
 
@@ -5499,7 +5522,7 @@ msgstr "Программа установки по очереди просит �
 msgid "Setup runs by itself, without questions, then Windows starts as it will each time."
 msgstr "Установка идёт сама, без вопросов, а потом Windows запускается уже как обычно."
 
-#: src/ui/consoles.rs:681
+#: src/ui/consoles.rs:705
 msgid "Several players at this computer"
 msgstr "Несколько игроков за этим компьютером"
 
@@ -5512,7 +5535,7 @@ msgstr "Несколько игроков…"
 msgid "Share a folder with its publisher's other apps"
 msgstr "Использовать общую папку с другими приложениями того же издателя"
 
-#: src/settings.rs:200
+#: src/settings.rs:202
 msgid "Share and broadcast"
 msgstr "Делиться и транслировать"
 
@@ -5520,7 +5543,7 @@ msgstr "Делиться и транслировать"
 msgid "Shared"
 msgstr "Общая"
 
-#: src/settings.rs:200
+#: src/settings.rs:202
 msgid "Sharing clips and screenshots, social networks and broadcasting"
 msgstr "Публикация клипов и снимков экрана, соцсети и трансляции"
 
@@ -5561,7 +5584,7 @@ msgstr "Чёткие пиксели при целочисленном масшт
 msgid "Sharp, smoothed edges"
 msgstr "Чёткие, со сглаженными краями"
 
-#: src/ui/consoles.rs:312
+#: src/ui/consoles.rs:305
 msgid "Sharper textures"
 msgstr "Более чёткие текстуры"
 
@@ -5638,7 +5661,7 @@ msgid "Show the downloads"
 msgstr "Показать загрузки"
 
 #: src/playstation.rs:119
-#: src/ui/consoles.rs:320
+#: src/ui/consoles.rs:313
 msgid "Show the frame rate"
 msgstr "Показывать частоту кадров"
 
@@ -5838,7 +5861,7 @@ msgid "Sound card:"
 msgstr "Звуковая карта:"
 
 #: src/knownapps_schema.rs:199
-#: src/ui/visitor.rs:139
+#: src/ui/visitor.rs:143
 msgid "Space"
 msgstr "Пробел"
 
@@ -5846,7 +5869,7 @@ msgstr "Пробел"
 msgid "Speech"
 msgstr "Диалоги"
 
-#: src/ui/consoles.rs:682
+#: src/ui/consoles.rs:706
 msgid "Spread the players over all screens"
 msgstr "Распределять игроков по всем экранам"
 
@@ -5903,7 +5926,7 @@ msgstr "Запускать в окне, а не на весь экран. F11 п
 msgid "Start in a window instead of full screen. In full screen, move the mouse to the top of the screen for the game's title bar."
 msgstr "Запускать в окне, а не на весь экран. В полноэкранном режиме подведите мышь к верхнему краю экрана, чтобы появился заголовок окна игры."
 
-#: src/ui/consoles.rs:426
+#: src/ui/consoles.rs:419
 msgid "Start it"
 msgstr "Запустить"
 
@@ -5915,7 +5938,7 @@ msgstr "Сначала запустите её один раз сами: Pogue �
 msgid "Start the game in a window instead of full screen (Alt+Enter switches while playing)"
 msgstr "Запускать игру в окне, а не в полноэкранном режиме (Alt+Enter переключает во время игры)"
 
-#: src/instances.rs:617
+#: src/instances.rs:607
 msgid "Start this game with Play once first, until its picture is there: it is made ready for this computer, which would take several times as long for several players."
 msgstr "Сначала запустите эту игру один раз кнопкой «Играть» и дождитесь изображения: игра подготовится для этого компьютера, а для нескольких игроков это заняло бы в несколько раз больше времени."
 
@@ -6063,7 +6086,7 @@ msgstr "Телевизор"
 msgid "Tell visitors that the desk can keep their saves"
 msgstr "Сообщать посетителям, что администратор может сберечь их сохранения"
 
-#: src/ui/consoles.rs:314
+#: src/ui/consoles.rs:307
 msgid "Tells the game that the television is wide. Games that know what to do with that fill the screen, and others stay as they are or look stretched."
 msgstr "Сообщает игре, что телевизор широкоформатный. Игры, которые это поддерживают, заполняют экран, а остальные не меняются или выглядят растянутыми."
 
@@ -6071,7 +6094,7 @@ msgstr "Сообщает игре, что телевизор широкофор�
 msgid "Test versions, published before a release: newer, but they may have problems. Off again, you stay on the version you have until a release is newer."
 msgstr "Тестовые версии, публикуемые до выпуска: новее, но в них могут быть проблемы. Если снова выключить, вы останетесь на текущей версии, пока не выйдет более новый выпуск."
 
-#: src/ui/consoles.rs:303
+#: src/ui/consoles.rs:296
 msgid "Testers found that this game needs them. They count unless you choose something else above."
 msgstr "Тестировщики выяснили, что этой игре они нужны. Они действуют, если выше вы не выбрали что-то другое."
 
@@ -6079,7 +6102,7 @@ msgstr "Тестировщики выяснили, что этой игре он
 msgid "Text"
 msgstr "Текст"
 
-#: src/settings.rs:194
+#: src/settings.rs:196
 msgid "Text and voice chat, in games and outside them"
 msgstr "Текстовый и голосовой чат, в играх и вне их"
 
@@ -6137,13 +6160,13 @@ msgstr "Видеокарта ПК. Windows нужен драйвер для не
 msgid "The PC's sound card. Windows 95, 98 and ME find the plug and play Sound Blaster 16 Vibra and have its driver; Windows 3.x needs Creative's driver installed for a Sound Blaster 16."
 msgstr "Звуковая карта ПК. Windows 95, 98 и ME сами находят Sound Blaster 16 Vibra с Plug and Play и имеют для неё драйвер; Windows 3.x для Sound Blaster 16 нужен установленный драйвер от Creative."
 
-#: src/ui/consoles.rs:461
-#: src/ui/consoles.rs:512
+#: src/ui/consoles.rs:454
+#: src/ui/consoles.rs:536
 msgid "The PlayStation 2 BIOS"
 msgstr "BIOS для PlayStation 2"
 
 #: src/ps2.rs:117
-#: src/ui/consoles.rs:465
+#: src/ui/consoles.rs:458
 msgid "The PlayStation 2 BIOS is in place ({names})"
 msgstr "BIOS для PlayStation 2 на месте ({names})"
 
@@ -6211,7 +6234,7 @@ msgstr "На диске есть UWP-пакет:"
 msgid "The disc was opened"
 msgstr "Диск открыт"
 
-#: src/ui/consoles.rs:505
+#: src/ui/consoles.rs:529
 msgid "The fast one"
 msgstr "Быстрая"
 
@@ -6401,7 +6424,7 @@ msgstr "Сохранения последнего посетителя пере�
 msgid "The link names a game Pogue doesn't have (any more). Open Pogue to see your games."
 msgstr "Ссылка указывает на игру, которой в Pogue нет (больше нет). Откройте Pogue, чтобы увидеть свои игры."
 
-#: src/ui/consoles.rs:702
+#: src/ui/consoles.rs:726
 msgid "The list isn't used until this is right."
 msgstr "Список не используется, пока это не исправлено."
 
@@ -6442,7 +6465,7 @@ msgstr "Следующий запуск снова может занять не�
 msgid "The one that is large, on the left, or on the main monitor"
 msgstr "Тот, что крупнее, слева или на главном мониторе"
 
-#: src/ui/consoles.rs:506
+#: src/ui/consoles.rs:530
 msgid "The one that saves power"
 msgstr "Энергосберегающая"
 
@@ -6468,8 +6491,8 @@ msgstr "Pogue на другом компьютере слишком новый �
 msgid "The others join this computer (UDP port 213 must be open to them)"
 msgstr "Остальные подключаются к этому компьютеру (для них должен быть открыт UDP-порт 213)"
 
-#: src/ui/visitor.rs:190
-#: src/ui/visitor.rs:238
+#: src/ui/visitor.rs:195
+#: src/ui/visitor.rs:244
 msgid "The others see it, and so do your games. It goes when your session ends."
 msgstr "Его видят другие, а также ваши игры. Оно исчезнет, когда ваш сеанс закончится."
 
@@ -6566,18 +6589,18 @@ msgstr "Здесь пока нет игр."
 msgid "There are none yet. When a game has changed its saves, a copy of them is made after it has closed."
 msgstr "Пока ни одного. Когда игра изменит свои сохранения, после её закрытия будет создана их копия."
 
-#: src/ui/consoles.rs:330
+#: src/ui/consoles.rs:323
 msgid "There are patches for version {versions} of this game."
 msgid_plural "There are patches for versions {versions} of this game."
 msgstr[0] "Есть патчи для версии {versions} этой игры."
 msgstr[1] "Есть патчи для версий {versions} этой игры."
 msgstr[2] "Есть патчи для версий {versions} этой игры."
 
-#: src/ui/consoles.rs:639
+#: src/ui/consoles.rs:663
 msgid "There aren't enough controllers: plug in another one, or choose fewer players."
 msgstr "Контроллеров не хватает: подключите ещё один или выберите меньше игроков."
 
-#: src/ui/consoles.rs:639
+#: src/ui/consoles.rs:663
 msgid "There aren't enough controllers: plug one in."
 msgstr "Контроллеров не хватает: подключите хотя бы один."
 
@@ -6585,11 +6608,11 @@ msgstr "Контроллеров не хватает: подключите хо�
 msgid "There is no time left: give some first."
 msgstr "Времени не осталось: сначала добавьте его."
 
-#: src/ui/consoles.rs:485
+#: src/ui/consoles.rs:478
 msgid "There is none in your Downloads folder."
 msgstr "В папке «Загрузки» его нет."
 
-#: src/ui/consoles.rs:524
+#: src/ui/consoles.rs:548
 msgid "There is none yet, and PlayStation 2 games need one."
 msgstr "Его пока нет, а играм для PlayStation 2 он нужен."
 
@@ -6638,7 +6661,7 @@ msgstr "Они ещё не настроены. Их файлы остаются 
 msgid "These changes are made to it while it's off:"
 msgstr "Эти изменения вносятся, пока она выключена:"
 
-#: src/ui/consoles.rs:686
+#: src/ui/consoles.rs:710
 msgid "These consoles ask a lot of the computer, and once more for every player: even with two, large games can be too slow on a fast laptop."
 msgstr "Эти консоли сильно нагружают компьютер, причём заново для каждого игрока: даже вдвоём большие игры могут идти слишком медленно на быстром ноутбуке."
 
@@ -6666,7 +6689,7 @@ msgstr "Можно оставить предложенное. Имя видят 
 msgid "They can't be found on the network any more."
 msgstr "Этого игрока больше не видно в сети."
 
-#: src/ui/consoles.rs:339
+#: src/ui/consoles.rs:332
 msgid "They count from the game's next start."
 msgstr "Начнут действовать со следующего запуска игры."
 
@@ -6953,7 +6976,7 @@ msgstr "Без ограничения"
 msgid "Unlock"
 msgstr "Разблокировать"
 
-#: src/ui/consoles.rs:324
+#: src/ui/consoles.rs:317
 msgid "Unlock full arcade games"
 msgstr "Разблокировать полные аркадные игры"
 
@@ -7000,7 +7023,7 @@ msgstr "До этого его игра стоит на паузе и продо
 msgid "Up"
 msgstr "Вверх"
 
-#: src/ui/consoles.rs:647
+#: src/ui/consoles.rs:671
 #: src/ui/mod.rs:1032
 #: src/ui/mod.rs:1040
 #: src/ui/mod.rs:1068
@@ -7225,7 +7248,7 @@ msgstr "Использовать микрофон"
 msgid "Use the real Steam, not wine-pogue's offline Steam"
 msgstr "Использовать настоящий Steam, а не офлайн-Steam wine-pogue"
 
-#: src/settings.rs:196
+#: src/settings.rs:198
 msgid "User-created levels, worlds, skins and mods"
 msgstr "Созданные игроками уровни, миры, скины и моды"
 
@@ -7257,11 +7280,11 @@ msgstr "Версии"
 msgid "Versions, the end of the last log and the backtrace, for a bug report"
 msgstr "Версии, конец последнего журнала и трассировка — для отчёта об ошибке"
 
-#: src/settings.rs:195
+#: src/settings.rs:197
 msgid "Video chat"
 msgstr "Видеочат"
 
-#: src/settings.rs:195
+#: src/settings.rs:197
 msgid "Video communications"
 msgstr "Видеосвязь"
 
@@ -7281,7 +7304,7 @@ msgstr "Посмотреть трассировку сбоя"
 msgid "View the last log"
 msgstr "Посмотреть последний журнал"
 
-#: src/settings.rs:199
+#: src/settings.rs:201
 msgid "Viewing other players' profiles and gamercards"
 msgstr "Просмотр профилей и карточек других игроков"
 
@@ -7482,7 +7505,7 @@ msgstr "Чем для игры служит ваш контроллер. Авт�
 msgid "What {console} games run on"
 msgstr "Среда для игр {console}"
 
-#: src/instances.rs:614
+#: src/instances.rs:604
 msgid "What {console} games run on has to be updated first: this version can't keep the players' controllers apart."
 msgstr "Сначала нужно обновить среду для игр {console}: эта версия не умеет различать контроллеры игроков."
 
@@ -7490,7 +7513,7 @@ msgstr "Сначала нужно обновить среду для игр {con
 msgid "What {console} games run on is up to date"
 msgstr "Среда для игр {console} обновлена до последней версии"
 
-#: src/ui/visitor.rs:186
+#: src/ui/visitor.rs:190
 msgid "What's your name?"
 msgstr "Как вас зовут?"
 
@@ -7540,7 +7563,7 @@ msgstr "Целые кадры"
 #: src/standard.rs:52
 #: src/standard.rs:53
 #: src/standard.rs:103
-#: src/ui/consoles.rs:314
+#: src/ui/consoles.rs:307
 msgid "Widescreen"
 msgstr "Широкий экран"
 
@@ -7642,7 +7665,7 @@ msgstr "Windows NT 4.0"
 msgid "Windows NT asks for Ctrl+Alt+Del to log on: choose Press Ctrl+Alt+Del in the game's menu in Pogue (right-click the game) or in the in-game menu. Log on as Administrator, with no password."
 msgstr "Для входа Windows NT просит нажать Ctrl+Alt+Del: выберите «Нажать Ctrl+Alt+Del» в меню игры в Pogue (щёлкните игру правой кнопкой) или во внутриигровом меню. Входите как Administrator, без пароля."
 
-#: src/settings.rs:424
+#: src/settings.rs:427
 msgid "Windows and DOS games, Store apps, and old Windows installations"
 msgstr "Игры для Windows и DOS, приложения Store, а также установленные старые Windows"
 
@@ -7749,11 +7772,11 @@ msgstr "Запись карты блоков"
 msgid "X (square)"
 msgstr "X (квадрат)"
 
-#: src/settings.rs:425
+#: src/settings.rs:428
 msgid "Xbox"
 msgstr "Xbox"
 
-#: src/ui/consoles.rs:685
+#: src/ui/consoles.rs:709
 msgid "Xbox 360 and PlayStation 3 games too"
 msgstr "Также игры для Xbox 360 и PlayStation 3"
 
@@ -7773,7 +7796,7 @@ msgstr "Игры для Xbox"
 msgid "Y (triangle)"
 msgstr "Y (треугольник)"
 
-#: src/ui/visitor.rs:236
+#: src/ui/visitor.rs:242
 msgid "You are now called {name}."
 msgstr "Теперь ваше имя — {name}."
 
@@ -7801,7 +7824,7 @@ msgstr "Это можно в любой момент выключить здес
 msgid "You have {version}."
 msgstr "У вас {version}."
 
-#: src/ui/visitor.rs:107
+#: src/ui/visitor.rs:110
 msgid "You will be called {name}."
 msgstr "Ваше имя будет {name}."
 
@@ -7849,8 +7872,8 @@ msgstr "Ваша игра · Пауза"
 msgid "Your games keep running on the versions that were there before."
 msgstr "Игры продолжают работать на прежней версии."
 
-#: src/ui/visitor.rs:190
-#: src/ui/visitor.rs:238
+#: src/ui/visitor.rs:195
+#: src/ui/visitor.rs:244
 msgid "Your games see it. It goes when your session ends."
 msgstr "Его видят ваши игры. Оно исчезнет, когда ваш сеанс закончится."
 
@@ -7880,11 +7903,11 @@ msgstr "Используется ваша собственная папка wine
 msgid "Your picture, made square."
 msgstr "Ваша картинка, обрезанная до квадрата."
 
-#: src/ui/visitor.rs:229
+#: src/ui/visitor.rs:234
 msgid "Your player name"
 msgstr "Ваше имя в играх"
 
-#: src/ui/visitor.rs:224
+#: src/ui/visitor.rs:229
 msgid "Your player name: {name}"
 msgstr "Ваше имя в играх: {name}"
 
@@ -8277,7 +8300,7 @@ msgstr "не удалось запустить Wine копии: {e}"
 msgid "couldn't run {program}: {e}"
 msgstr "не удалось запустить {program}: {e}"
 
-#: src/settings.rs:284
+#: src/settings.rs:286
 msgid "couldn't save the picture: {e}"
 msgstr "не удалось сохранить картинку: {e}"
 
@@ -8307,8 +8330,8 @@ msgstr "не удалось запустить Wine: {e}"
 #: src/consoles.rs:585
 #: src/consoles.rs:620
 #: src/consoles.rs:631
-#: src/consoles.rs:1593
-#: src/instances.rs:703
+#: src/consoles.rs:1686
+#: src/instances.rs:693
 #: src/jobs.rs:157
 msgid "couldn't start {command}: {error}"
 msgstr "не удалось запустить {command}: {error}"
@@ -8451,7 +8474,7 @@ msgstr "это 32-битная игра, а в этом Linux нет того, �
 msgid "it is a Windows program: drop it on Pogue to add it as one"
 msgstr "это программа для Windows: перетащите её в Pogue, чтобы добавить как программу для Windows"
 
-#: src/consoles.rs:1541
+#: src/consoles.rs:1634
 msgid "it isn't in the library any more"
 msgstr "её больше нет в библиотеке"
 
@@ -8538,7 +8561,7 @@ msgstr "её файлы повреждены или неполны"
 msgid "its files aren't where they were"
 msgstr "её файлов нет там, где они были"
 
-#: src/consoles.rs:1550
+#: src/consoles.rs:1643
 msgid "its files aren't where they were: {path}"
 msgstr "её файлов нет там, где они были: {path}"
 
@@ -8550,7 +8573,7 @@ msgstr "не удаётся прочитать её файлы"
 msgid "its files can't be read: check their permissions"
 msgstr "не удаётся прочитать её файлы: проверьте права доступа"
 
-#: src/consoles.rs:1567
+#: src/consoles.rs:1660
 msgid "its files couldn't be made ready: {error}"
 msgstr "не удалось подготовить её файлы: {error}"
 
@@ -8732,11 +8755,11 @@ msgstr "или"
 msgid "partition {num} isn't described on the disc"
 msgstr "раздел {num} не описан на диске"
 
-#: src/instances.rs:639
+#: src/instances.rs:629
 msgid "player {n}'s controller isn't plugged in"
 msgstr "контроллер игрока {n} не подключён"
 
-#: src/instances.rs:761
+#: src/instances.rs:751
 msgid "player {n}'s game ended by itself: {why}"
 msgstr "игра игрока {n} закрылась сама: {why}"
 
@@ -8752,7 +8775,7 @@ msgstr "не удалось зарегистрировать {name} в копи�
 msgid "saves that would go outside the game's places"
 msgstr "сохранения, которые попали бы за пределы мест игры"
 
-#: src/instances.rs:631
+#: src/instances.rs:621
 msgid "several players with {console} games are turned off in the settings, under Advanced"
 msgstr "режим для нескольких игроков в играх {console} выключен в настройках, в разделе «Дополнительно»"
 
@@ -8978,11 +9001,11 @@ msgstr "передача отменена"
 msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
 msgstr "установленная версия подписана кем-то другим: сначала удалите её (вместе с сохранениями)"
 
-#: src/instances.rs:754
+#: src/instances.rs:744
 msgid "the windows of the players couldn't be opened"
 msgstr "не удалось открыть окна игроков"
 
-#: src/instances.rs:754
+#: src/instances.rs:744
 msgid "the windows of the players couldn't be opened: {e}"
 msgstr "не удалось открыть окна игроков: {e}"
 
@@ -8990,7 +9013,7 @@ msgstr "не удалось открыть окна игроков: {e}"
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr "системное ПО {console} не установлено: откройте Pogue, чтобы его настроить"
 
-#: src/instances.rs:643
+#: src/instances.rs:633
 msgid "there aren't enough controllers for {count} players"
 msgstr "не хватает контроллеров для {count} игроков"
 
@@ -9250,7 +9273,7 @@ msgstr "не удалось отделить то, что вы делаете в
 msgid "what {console} games run on can't be downloaded at the moment: try again later"
 msgstr "среду для игр {console} сейчас нельзя скачать: попробуйте позже"
 
-#: src/consoles.rs:1547
+#: src/consoles.rs:1640
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
 msgstr "среды для игр {console} здесь нет: откройте Pogue и запустите игру оттуда"
 
@@ -9514,7 +9537,7 @@ msgstr "{file} — не образ дискеты, который может п�
 msgid "{file} isn't a hard disk image Pogue can read"
 msgstr "{file} — не образ жёсткого диска, который может прочитать Pogue"
 
-#: src/settings.rs:277
+#: src/settings.rs:279
 #: src/wingames.rs:397
 msgid "{file} isn't a picture Pogue can read: {e}"
 msgstr "{file} — не картинка, которую может прочитать Pogue: {e}"
@@ -9629,6 +9652,7 @@ msgstr "{key} (по умолчанию)"
 
 #: src/ui/bundle.rs:92
 #: src/ui/network.rs:272
+#: src/ui/network.rs:507
 msgid "{kind}, {size}"
 msgstr "{kind}, {size}"
 
@@ -10159,7 +10183,7 @@ msgstr "Не удалось запустить {title}: {e}."
 msgid "{title} failed: {e}"
 msgstr "{title} (ошибка): {e}"
 
-#: src/ui/consoles.rs:592
+#: src/ui/consoles.rs:616
 msgid "{title} for several players"
 msgstr "{title} для нескольких игроков"
 
@@ -10175,7 +10199,7 @@ msgstr "{title} — 32-битная программа, а этот wine-pogue �
 msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner: check for updates in Settings."
 msgstr "{title} — 32-битная игра, и раннер только для 64 бит не может её запустить. Нужен wine-pogue-runner: проверьте обновления в настройках."
 
-#: src/ui/consoles.rs:422
+#: src/ui/consoles.rs:415
 msgid "{title} is a program for Linux. When it runs, it can do whatever you can do on this computer. Start it only if you know where it comes from."
 msgstr "{title} — программа для Linux. После запуска она может делать на этом компьютере всё то же, что и вы. Запускайте её, только если знаете, откуда она."
 
@@ -10435,7 +10459,7 @@ msgstr "■  Завершить принудительно"
 msgid "■  Stop"
 msgstr "■  Остановить"
 
-#: src/ui/consoles.rs:662
+#: src/ui/consoles.rs:686
 #: src/ui/game_menu.rs:123
 #: src/ui/sidebar.rs:173
 msgid "▶  Play"

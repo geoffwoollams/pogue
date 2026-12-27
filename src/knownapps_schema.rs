@@ -113,7 +113,7 @@ pub const FIELDS: &[Field] = &[
     Field { key: "env", label: "Environment variables", help: "NAME=value, one per line", kind: Kind::Env, games: STORE, since: FIRST_VERSION },
     // consoles' games (consoles::Options)
     Field { key: "windowed", label: "Start in a window", help: "Rather than full screen", kind: Kind::Bool, games: CONSOLE, since: "0.8.0" },
-    Field { key: "resolution", label: "Resolution", help: "Times the console's own (null: Automatic)",
+    Field { key: "resolution", label: "Resolution", help: "Times the console's own (null: as the console's setting)",
             kind: Kind::Number { min: 1.0, max: 8.0, step: 1.0 }, games: CONSOLE, since: "0.8.0" },
     Field { key: "set", label: "Options", help: "NAME=value, one per line, as the program that plays it calls them (the names after --set)",
             kind: Kind::Env, games: CONSOLE, since: "0.8.0" },

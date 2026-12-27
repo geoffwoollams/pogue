@@ -858,7 +858,12 @@ pub fn console_options(db: &Db, c: crate::consoles::Console, id: &str) -> crate:
     }
     for (name, value) in e.options.get("set").and_then(Value::as_str).unwrap_or_default().lines().filter_map(|l| l.trim().split_once('=')) {
         if let Some(x) = c.runner().choices().iter().find(|x| x.set == name && x.values.iter().any(|v| v.0 == value)) {
-            x.choose(&mut o, value);
+            // (a size is the game's own even when it is Automatic: it goes before the console's setting)
+            if x.set == "resolution" {
+                o.set.insert(x.set.into(), value.into());
+            } else {
+                x.choose(&mut o, value);
+            }
         }
     }
     o
@@ -870,7 +875,7 @@ fn console_values(o: &crate::consoles::Options) -> Map<String, Value> {
     if o.windowed {
         m.insert("windowed".into(), true.into());
     }
-    if o.resolution != 0 {
+    if o.resolution != 0 && o.resolution != crate::consoles::AUTOMATIC {
         m.insert("resolution".into(), o.resolution.into());
     }
     if !o.set.is_empty() {
@@ -1243,6 +1248,23 @@ mod tests {
         assert_eq!((centred.get_pixel(0, 0).0, centred.get_pixel(0, 1).0, centred.get_pixel(0, 3).0), ([0, 0, 0, 255], [255, 0, 0, 255], [0, 0, 0, 255]));
         // already square, no colour: as it is
         assert_eq!(crate::known_art::compose(&png, None, None, None).unwrap(), png);
+    }
+
+    #[test]
+    fn a_listed_size_goes_before_the_consoles_setting() {
+        use crate::consoles::Console;
+        let entry = |options: &str| Db { format: 1, apps: vec![entry(&format!(r#"{{"id":"x","game":["PSP:ULUS10160","XBOX:ulus10160"],"options":{options}}}"#))] };
+        let size = |c: Console, db: &Db| {
+            let o = console_options(db, c, "ulus10160");
+            (c.own_size(&o), c.own_size(&c.in_force(&o, "1", None)))
+        };
+        assert_eq!(size(Console::Psp, &entry(r#"{"set":"resolution=3"}"#)), (Some("3"), Some("3")));
+        assert_eq!(size(Console::Psp, &entry(r#"{"set":"resolution=auto"}"#)), (Some("auto"), None));
+        assert_eq!(size(Console::Xbox, &entry(r#"{"resolution":2}"#)), (Some("2"), Some("2")));
+        assert_eq!(size(Console::Xbox, &entry(r#"{"windowed":true}"#)), (None, Some("1")));
+        // Automatic has no number in the list
+        let auto = crate::consoles::Options { resolution: crate::consoles::AUTOMATIC, ..Default::default() };
+        assert!(!console_values(&auto).contains_key("resolution"));
     }
 
     /// Every option the list's editor offers (knownapps_schema::FIELDS) is a game's or Store app's own setting.

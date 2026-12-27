@@ -1314,7 +1314,8 @@ pub struct Options {
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub patch_values: BTreeMap<String, BTreeMap<String, String>>,
     pub windowed: bool,
-    /// Times the console's resolution; 0: by the graphics card, which the runner decides.
+    /// Xbox and Xbox 360: times the console's resolution. 0: as the console's setting; `AUTOMATIC`: by the graphics card,
+    /// which the runner decides. (The others have theirs in `set`; see `Console::own_size`.)
     pub resolution: u8,
     pub frame_rate: bool,
     pub vibration: bool,
@@ -1332,12 +1333,19 @@ pub struct Options {
     /// The PlayStation 3: without the settings made for the game.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub no_advice: bool,
+    /// Saved since there is a setting for each console. Not in what was saved before (`brought_up`).
+    #[serde(default)]
+    pub per_console: bool,
 }
+
+/// `Options::resolution`: Automatic, whatever the console's setting is.
+pub const AUTOMATIC: u8 = 255;
+const NUMBERS: [&str; 11] = ["auto", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
 
 impl Default for Options {
     fn default() -> Self {
         Options { patches: BTreeSet::new(), no_patches: BTreeSet::new(), patch_values: BTreeMap::new(), windowed: false, resolution: 0, frame_rate: false, vibration: true, sharp: false, full_games: true,
-                  widescreen: false, fast_loading: false, set: BTreeMap::new(), no_advice: false }
+                  widescreen: false, fast_loading: false, set: BTreeMap::new(), no_advice: false, per_console: true }
     }
 }
 
@@ -1352,11 +1360,25 @@ impl Options {
         write_json(&Self::file(c), all)
     }
     pub fn load(c: Console, id: &str) -> Options {
-        Self::all(c).remove(id).unwrap_or_else(|| Self::to_start_with(c, id))
+        Self::changed(c, id).unwrap_or_else(|| Self::to_start_with(c, id))
     }
     /// How a game is set up, if somebody changed something.
     pub fn changed(c: Console, id: &str) -> Option<Options> {
-        Self::all(c).remove(id)
+        Self::all(c).remove(id).map(|o| if o.per_console { o } else { o.brought_up(&Self::to_start_with(c, id)) })
+    }
+    /// What was saved before there was a setting for each console. A size nobody chose follows that setting; where the
+    /// list of known games has one (`listed`), Automatic was the player's choice over it, and stays.
+    pub fn brought_up(mut self, listed: &Options) -> Options {
+        if !self.per_console {
+            if self.resolution == 0 && listed.resolution != 0 {
+                self.resolution = AUTOMATIC;
+            }
+            if listed.set.contains_key("resolution") {
+                self.set.entry("resolution".into()).or_insert_with(|| "auto".into());
+            }
+            self.per_console = true;
+        }
+        self
     }
     /// How they are until the player changes one: the list of known games may have something for it.
     fn to_start_with(c: Console, id: &str) -> Options {
@@ -1385,6 +1407,77 @@ impl Options {
 }
 
 impl Console {
+    /// The sizes its games' pictures can be chosen in, and what they are called, "auto" first. Empty: they are drawn
+    /// as they were.
+    pub fn sizes(self) -> Vec<(&'static str, &'static str)> {
+        let numbered: Vec<_> = self.runner().resolutions().iter().filter_map(|(n, name)| Some((*NUMBERS.get(*n as usize)?, *name))).collect();
+        if !numbered.is_empty() {
+            return numbered;
+        }
+        self.runner().choices().iter().find(|x| x.set == "resolution").map_or_else(Vec::new, |x| x.values.to_vec())
+    }
+
+    /// The size these options name themselves ("auto": Automatic). None: as the console's setting.
+    pub fn own_size(self, o: &Options) -> Option<&'static str> {
+        let chosen = if self.runner().resolutions().is_empty() {
+            o.set.get("resolution").map(String::as_str)
+        } else {
+            match o.resolution {
+                0 => None,
+                AUTOMATIC => Some("auto"),
+                n => NUMBERS.get(n as usize).copied(),
+            }
+        };
+        chosen.and_then(|v| self.sizes().iter().find(|s| s.0 == v).map(|s| s.0))
+    }
+
+    pub fn set_own_size(self, o: &mut Options, size: Option<&str>) {
+        if !self.runner().resolutions().is_empty() {
+            o.resolution = match size {
+                None => 0,
+                Some("auto") => AUTOMATIC,
+                Some(n) => n.parse().unwrap_or(0),
+            };
+        } else if let Some(v) = size {
+            o.set.insert("resolution".into(), v.into());
+        } else {
+            o.set.remove("resolution");
+        }
+    }
+
+    /// The console's setting, for every game that has no size of its own.
+    pub fn setting_size(self, s: &crate::settings::Settings) -> &'static str {
+        let chosen = s.console_resolutions.get(self.source().key());
+        self.sizes().iter().find(|x| Some(x.0) == chosen.map(String::as_str)).map_or("auto", |x| x.0)
+    }
+
+    pub fn set_setting_size(self, s: &mut crate::settings::Settings, size: &str) {
+        if size == "auto" {
+            s.console_resolutions.remove(self.source().key());
+        } else {
+            s.console_resolutions.insert(self.source().key().into(), size.into());
+        }
+    }
+
+    /// The options as the runner gets them: the size is the game's own (or the list's), else the console's setting,
+    /// else left to the runner. `fit`: the size that fills a player's part of a screen. It is taken where the size is
+    /// Automatic, and the console's setting is never made larger than it.
+    pub fn in_force(self, o: &Options, setting: &str, fit: Option<&str>) -> Options {
+        let number = |v: &str| v.parse::<f32>().unwrap_or(f32::MAX);
+        let size = match self.own_size(o) {
+            Some("auto") => fit.unwrap_or("auto"),
+            Some(n) => n,
+            None => match fit {
+                Some(f) if number(f) < number(setting) => f,
+                _ => setting,
+            },
+        };
+        let mut o = o.clone();
+        // (to a runner nothing is Automatic)
+        self.set_own_size(&mut o, Some(size).filter(|v| *v != "auto"));
+        o
+    }
+
     /// The patches there are for a game, which the player turns on one by one, and which of the choices that not every
     /// game has do something in it.
     pub fn extras(self, id: &str) -> Extras {
@@ -1579,7 +1672,7 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
     let (log, file) = play::new_log(&g.id);
     let mut cmd = c.command();
     let fullscreen = std::env::var(play::FULLSCREEN_VAR).as_deref() == Ok("1");
-    cmd.args(launch_args(c, &k, &options, &Players::load(c), fullscreen)).args(more);
+    cmd.args(launch_args(c, &k, &c.in_force(&options, c.setting_size(&settings), None), &Players::load(c), fullscreen)).args(more);
     if let Some(name) = crate::instances::name_set(c, 1) {
         cmd.args(["--set", &name]);
     }
@@ -1707,6 +1800,78 @@ mod tests {
             assert_eq!((Console::of(c.source()), c.runner().parts()[0].name), (Some(c), RUNTIME));
             assert!(c.list_file().ends_with(".txt") && c.runner().resolutions().first().is_none_or(|r| r.0 == 0));
         }
+    }
+
+    /// What a runner is given about the size of the picture.
+    fn size_set(c: Console, o: &Options) -> Vec<String> {
+        c.runner().settings(o).into_iter().filter(|s| s.contains("resolution")).collect()
+    }
+
+    fn given(c: Console, size: &str) -> Vec<String> {
+        match c {
+            Console::Xbox360 => vec![format!("draw_resolution_scale_x={size}"), format!("draw_resolution_scale_y={size}")],
+            _ => vec![format!("resolution={size}")],
+        }
+    }
+
+    const WITH_SIZES: [Console; 9] = [Console::Xbox360, Console::Xbox, Console::Psx, Console::Ps2, Console::Ps3, Console::Nintendo, Console::Psp,
+                                      Console::Dreamcast, Console::Nds];
+
+    #[test]
+    fn a_games_size_goes_before_the_consoles_setting() {
+        assert_eq!(Console::ALL.into_iter().filter(|c| !c.sizes().is_empty()).collect::<Vec<_>>().len(), WITH_SIZES.len());
+        for c in WITH_SIZES {
+            let sizes = c.sizes();
+            assert!(sizes[0].0 == "auto" && sizes[1].0 == "1" && sizes[1].1.starts_with("Console's own") && sizes[1].1.ends_with("(fastest)"), "{sizes:?}");
+            let mut s = crate::settings::Settings::default();
+            let mut o = Options::default();
+            let now = |o: &Options, s: &crate::settings::Settings| size_set(c, &c.in_force(o, c.setting_size(s), None));
+            // nothing chosen anywhere: the runner decides
+            assert!(c.own_size(&o).is_none() && now(&o, &s).is_empty(), "{c:?}");
+            c.set_setting_size(&mut s, "1");
+            assert_eq!((c.setting_size(&s), now(&o, &s)), ("1", given(c, "1")), "{c:?}");
+            // the game's own, Automatic too
+            c.set_own_size(&mut o, Some("2"));
+            assert_eq!((c.own_size(&o), now(&o, &s)), (Some("2"), given(c, "2")), "{c:?}");
+            c.set_own_size(&mut o, Some("auto"));
+            assert!(c.own_size(&o) == Some("auto") && now(&o, &s).is_empty(), "{c:?}");
+            c.set_own_size(&mut o, None);
+            assert_eq!((&o, now(&o, &s)), (&Options::default(), given(c, "1")), "{c:?}");
+            // one that isn't offered any more counts as none
+            s.console_resolutions.insert(c.source().key().into(), "99".into());
+            assert!(c.setting_size(&s) == "auto" && now(&o, &s).is_empty(), "{c:?}");
+            c.set_setting_size(&mut s, "auto");
+            assert!(s.console_resolutions.is_empty());
+        }
+        // one console's setting is no other's
+        let mut s = crate::settings::Settings::default();
+        Console::Xbox.set_setting_size(&mut s, "1");
+        assert_eq!((Console::Xbox360.setting_size(&s), Console::Xbox.setting_size(&s)), ("auto", "1"));
+    }
+
+    #[test]
+    fn sizes_saved_before_there_were_console_settings() {
+        let read = |j: &str| serde_json::from_str::<Options>(j).unwrap();
+        let plain = Options::default();
+        for c in WITH_SIZES {
+            let now = |o: Options| c.own_size(&o);
+            // 0, or nothing at all: as the console's setting, Automatic as long as that is left alone
+            for j in ["{}", r#"{"resolution":0,"windowed":true}"#] {
+                let old = read(j);
+                assert!(!old.per_console);
+                assert_eq!(now(old.brought_up(&plain)), None, "{c:?} {j}");
+            }
+            // over a size of the list's, it was Automatic that was chosen
+            let mut listed = Options::default();
+            c.set_own_size(&mut listed, Some("2"));
+            assert_eq!(now(read(r#"{"resolution":0,"windowed":true}"#).brought_up(&listed)), Some("auto"), "{c:?}");
+            // what is saved now says what it means, and is left as it is
+            let new = serde_json::to_string(&Options { windowed: true, ..Default::default() }).unwrap();
+            assert_eq!(now(read(&new).brought_up(&listed)), None, "{c:?}");
+        }
+        // a size stays a size
+        assert_eq!(Console::Xbox.own_size(&read(r#"{"resolution":3}"#).brought_up(&plain)), Some("3"));
+        assert_eq!(Console::Ps3.own_size(&read(r#"{"set":{"resolution":"1.5"}}"#).brought_up(&plain)), Some("1.5"));
     }
 
     #[test]

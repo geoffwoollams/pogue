@@ -353,7 +353,7 @@ msgstr "Achievements"
 msgid "Ad servers can't be reached, so the app's ads don't load (as when offline)"
 msgstr "Ad servers can't be reached, so the app's ads don't load (as when offline)"
 
-#: src/ui/consoles.rs:525
+#: src/ui/consoles.rs:549
 msgid "Add a BIOS…"
 msgstr "Bring a BIOS aboard…"
 
@@ -409,7 +409,7 @@ msgstr "Bring a version aboard…"
 msgid "Add an unpacked package folder…"
 msgstr "Bring an unpacked package folder aboard…"
 
-#: src/settings.rs:198
+#: src/settings.rs:200
 msgid "Add friends"
 msgstr "Add shipmates"
 
@@ -536,7 +536,7 @@ msgstr "Bringin' {title} aboard ({i} o' {n})"
 msgid "Advanced"
 msgstr "Fer old salts"
 
-#: src/settings.rs:429
+#: src/settings.rs:432
 #: src/ui/ready.rs:56
 msgid "Adventures and Flash"
 msgstr "Adventures an' Flash"
@@ -549,7 +549,7 @@ msgstr "After a restart"
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr "After wine-pogue be updated, update every game's prefix at once"
 
-#: src/settings.rs:423
+#: src/settings.rs:426
 msgid "All"
 msgstr "All"
 
@@ -644,7 +644,7 @@ msgstr "An update be gettin' installed: try it again in a few minutes, matey."
 msgid "An update is ready"
 msgstr "An update be ready"
 
-#: src/settings.rs:431
+#: src/settings.rs:434
 msgid "Android"
 msgstr "Android"
 
@@ -677,7 +677,7 @@ msgstr "Android games need {list}, which this computer don't have. Install it wi
 msgid "Android games run on a small Android of their own, made for Pogue. You only ever see the game: Android starts and stops with it. Pogue has to download it once."
 msgstr "Android games run on a wee Android o' their own, made fer Pogue. Ye only ever see the game: Android starts an' stops with it. Pogue has to haul it in once."
 
-#: src/settings.rs:431
+#: src/settings.rs:434
 msgid "Android games set up in Pogue"
 msgstr "Android games rigged up in Pogue"
 
@@ -759,7 +759,7 @@ msgstr "Arrow keys"
 msgid "Arrows or a controller to move, Enter or A to choose, Escape or B to close."
 msgstr "Arrows or a controller to steer, Enter or A to pick, Escape or B to close."
 
-#: src/ui/consoles.rs:683
+#: src/ui/consoles.rs:707
 msgid "As evenly as possible. Turned off, they all share one screen: the one Pogue is on, or the main one where the desktop doesn't tell Pogue which that is."
 msgstr "As even as can be. Turned off, they all share one screen: the one Pogue be on, or the main one where the desktop won't tell Pogue which that be."
 
@@ -770,6 +770,10 @@ msgstr "As fast as this computer"
 #: src/knownapps_schema.rs:151
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "As fast as this computer can emulate: fer late DOS games (Quake, Duke Nukem 3D)"
+
+#: src/ui/consoles.rs:819
+msgid "As in Settings: {size}"
+msgstr "As in Settin's: {size}"
 
 #: src/standard.rs:135
 #: src/standard.rs:137
@@ -784,7 +788,7 @@ msgstr "As it was built"
 msgid "As large as fits"
 msgstr "As large as fits"
 
-#: src/ui/consoles.rs:533
+#: src/ui/consoles.rs:557
 msgid "As on Japanese consoles. Games made elsewhere may not follow it."
 msgstr "As on Japanese consoles. Games from other shores may not follow it."
 
@@ -883,7 +887,7 @@ msgid "Back to the game"
 msgstr "Sail back to the game"
 
 #: src/knownapps_schema.rs:199
-#: src/ui/visitor.rs:142
+#: src/ui/visitor.rs:146
 msgid "Backspace"
 msgstr "Backspace"
 
@@ -925,7 +929,7 @@ msgstr "Bootin' Windows needs wine-pogue's 32-bit side, which this wine-pogue ({
 msgid "Bring the game's window to the front"
 msgstr "Bring the game's window to the front"
 
-#: src/settings.rs:197
+#: src/settings.rs:199
 msgid "Buy content"
 msgstr "Buy content"
 
@@ -982,7 +986,7 @@ msgstr "Can't spot {names} on the network. Enter that computer's address in Sett
 #: src/ui/bundle.rs:128
 #: src/ui/consoles.rs:208
 #: src/ui/consoles.rs:230
-#: src/ui/consoles.rs:675
+#: src/ui/consoles.rs:699
 #: src/ui/dialogs.rs:212
 #: src/ui/dialogs.rs:235
 #: src/ui/dialogs.rs:269
@@ -1043,7 +1047,7 @@ msgstr "Card size, fer the grid view"
 msgid "Cards show what UWP apps put on their tiles, as the Start menu would: their news, weather, messages and badges, turning over every few seconds. Off: the app's logo."
 msgstr "Cards show what UWP apps put on their tiles, as the Start menu would: their news, weather, messages an' badges, turnin' over every few seconds like the tide. Off: the app's logo."
 
-#: src/ui/visitor.rs:233
+#: src/ui/visitor.rs:238
 msgid "Change"
 msgstr "Change"
 
@@ -1051,11 +1055,11 @@ msgstr "Change"
 msgid "Change the code"
 msgstr "Change the code"
 
-#: src/ui/visitor.rs:215
+#: src/ui/visitor.rs:220
 msgid "Change your name…"
 msgstr "Change yer name…"
 
-#: src/ui/consoles.rs:327
+#: src/ui/consoles.rs:320
 msgid "Changes made by players can crash the game or harm its saves."
 msgstr "Changes made by players can crash the game or harm its saves."
 
@@ -1063,7 +1067,7 @@ msgstr "Changes made by players can crash the game or harm its saves."
 msgid "Changes that suit it to Pogue, listed before they're made"
 msgstr "Changes that suit it to Pogue, listed afore they be made"
 
-#: src/ui/consoles.rs:339
+#: src/ui/consoles.rs:332
 msgid "Changes to this game made by its players. They count from its next start."
 msgstr "Changes to this game made by its players. They count from its next start."
 
@@ -1071,7 +1075,7 @@ msgstr "Changes to this game made by its players. They count from its next start
 msgid "Change…"
 msgstr "Change…"
 
-#: src/settings.rs:194
+#: src/settings.rs:196
 msgid "Chat with other players"
 msgstr "Parley with other players"
 
@@ -1190,12 +1194,12 @@ msgstr "Pick another version o' this app. It be kept beside the others, with sav
 msgid "Choose icon…"
 msgstr "Pick icon…"
 
-#: src/ui/consoles.rs:492
+#: src/ui/consoles.rs:485
 #: src/ui/sidebar.rs:144
 msgid "Choose its folder…"
 msgstr "Pick its folder…"
 
-#: src/ui/consoles.rs:489
+#: src/ui/consoles.rs:482
 msgid "Choose the file…"
 msgstr "Pick the file…"
 
@@ -1258,7 +1262,7 @@ msgstr "Pick yer profile picture"
 msgid "Choose…"
 msgstr "Pick…"
 
-#: src/ui/consoles.rs:532
+#: src/ui/consoles.rs:556
 msgid "Circle confirms, and cross goes back"
 msgstr "Circle says aye, an' cross goes back"
 
@@ -1279,7 +1283,7 @@ msgstr "Classic adventure"
 msgid "Classic adventures"
 msgstr "Classic adventures"
 
-#: src/settings.rs:429
+#: src/settings.rs:432
 msgid "Classic adventures and Flash games set up in Pogue"
 msgstr "Classic adventures an' Flash games rigged up in Pogue"
 
@@ -1302,7 +1306,7 @@ msgstr "Click to update"
 
 #: src/run_mode.rs:262
 #: src/ui/arcade.rs:429
-#: src/ui/consoles.rs:476
+#: src/ui/consoles.rs:469
 #: src/ui/dialogs.rs:287
 #: src/ui/dialogs.rs:479
 #: src/ui/folders.rs:257
@@ -1312,7 +1316,7 @@ msgstr "Click to update"
 #: src/ui/nearby.rs:369
 #: src/ui/nearby.rs:430
 #: src/ui/nearby.rs:660
-#: src/ui/visitor.rs:262
+#: src/ui/visitor.rs:268
 msgid "Close"
 msgstr "Close"
 
@@ -1373,7 +1377,7 @@ msgstr "Colours"
 msgid "Comes along, as it is missing here:"
 msgstr "Comes aboard with it, as it be missin' here:"
 
-#: src/ui/consoles.rs:696
+#: src/ui/consoles.rs:720
 msgid "Computers that aren't found"
 msgstr "Computers that ain't found"
 
@@ -1391,7 +1395,7 @@ msgstr "Hailin' {name}"
 msgid "Connecting to {name} again"
 msgstr "Hailin' {name} again"
 
-#: src/ui/consoles.rs:697
+#: src/ui/consoles.rs:721
 msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
 msgstr "Console games find other computers in yer network, an' in most VPNs, by themselves. If one ain't found, enter its address or name here."
 
@@ -1399,12 +1403,26 @@ msgstr "Console games find other computers in yer network, an' in most VPNs, by 
 msgid "Console games: a folder with one or more…"
 msgstr "Console games: a folder with one or more…"
 
+#: src/playstation.rs:116
+#: src/standard.rs:78
+msgid "Console's own (fastest)"
+msgstr "The console's own (swiftest)"
+
+#: src/xbox.rs:88
+msgid "Console's own, 480p (fastest)"
+msgstr "The console's own, 480p (swiftest)"
+
+#: src/ps3.rs:30
+#: src/xbox360.rs:83
+msgid "Console's own, 720p (fastest)"
+msgstr "The console's own, 720p (swiftest)"
+
 #: src/ui/dialogs.rs:122
 msgid "Consoles"
 msgstr "Consoles"
 
 #: src/ui/android.rs:195
-#: src/ui/visitor.rs:192
+#: src/ui/visitor.rs:197
 msgid "Continue"
 msgstr "Sail on"
 
@@ -1433,7 +1451,7 @@ msgid "Controller type"
 msgstr "Controller type"
 
 #: src/playstation.rs:120
-#: src/ui/consoles.rs:321
+#: src/ui/consoles.rs:314
 msgid "Controller vibration"
 msgstr "Controller rumblin'"
 
@@ -1519,9 +1537,9 @@ msgid "Couldn't save the options: {error}"
 msgstr "Blimey, couldn't save the options: {error}"
 
 #: src/ui/android.rs:254
-#: src/ui/consoles.rs:353
-#: src/ui/consoles.rs:670
-#: src/ui/consoles.rs:753
+#: src/ui/consoles.rs:346
+#: src/ui/consoles.rs:694
+#: src/ui/consoles.rs:777
 msgid "Couldn't save the options: {e}"
 msgstr "Blimey, couldn't save the options: {e}"
 
@@ -1619,7 +1637,7 @@ msgstr "Delete its saves too, an' the copies o' earlier ones (there be no undoin
 msgid "Delete what the game installed too ({size})"
 msgstr "Delete what the game installed too ({size})"
 
-#: src/ui/consoles.rs:517
+#: src/ui/consoles.rs:541
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Deletes Pogue's copy. Yer own file stays."
 
@@ -1658,7 +1676,7 @@ msgstr "Wave it off"
 msgid "Do not disturb"
 msgstr "Leave me be"
 
-#: src/ui/consoles.rs:421
+#: src/ui/consoles.rs:414
 msgid "Do you trust this game?"
 msgstr "Do ye trust this game?"
 
@@ -1831,7 +1849,7 @@ msgstr "Even dots: each o' the console's dots be equally large. Fill: as large a
 msgid "Every five minutes and when it is closed, if the game can be saved then, apart from your own saves"
 msgstr "Every five minutes an' when it be closed, if the game can be saved then, apart from yer own saves"
 
-#: src/settings.rs:423
+#: src/settings.rs:426
 msgid "Every game in the library"
 msgstr "Every game in the library"
 
@@ -1847,19 +1865,19 @@ msgstr "All hands have the game, an' ye all see each other."
 msgid "Everyone at this computer, each with a console and a part of the screen of their own"
 msgstr "All hands at this computer, each with a console an' a piece o' the screen o' their own"
 
-#: src/ui/consoles.rs:596
+#: src/ui/consoles.rs:620
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own LAN menu, so the game needs to have one."
 msgstr "All hands get a console an' a piece o' the screen o' their own. Ye then meet in the game's own LAN menu, so the game needs to have one."
 
-#: src/ui/consoles.rs:594
+#: src/ui/consoles.rs:618
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own System Link menu, so the game needs to have one."
 msgstr "All hands get a console an' a piece o' the screen o' their own. Ye then meet in the game's own System Link menu, so the game needs to have one."
 
-#: src/ui/consoles.rs:595
+#: src/ui/consoles.rs:619
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own link cable menu, so the game needs to have one."
 msgstr "All hands get a console an' a piece o' the screen o' their own. Ye then meet in the game's own link cable menu, so the game needs to have one."
 
-#: src/ui/consoles.rs:597
+#: src/ui/consoles.rs:621
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own menu for playing with others, so the game needs to have one."
 msgstr "All hands get a console an' a piece o' the screen o' their own. Ye then meet in the game's own menu fer playin' with others, so the game needs to have one."
 
@@ -1867,7 +1885,7 @@ msgstr "All hands get a console an' a piece o' the screen o' their own. Ye then 
 msgid "Everything for this game in one menu (Space, or X on a controller)"
 msgstr "Everythin' fer this game in one menu (Space, or X on a controller)"
 
-#: src/ui/consoles.rs:718
+#: src/ui/consoles.rs:742
 msgid "Everything is player 1's unless you change it here. This counts for every {console} game, from its next start."
 msgstr "Everythin' be player 1's unless ye change it here. This counts fer every {console} game, from its next start."
 
@@ -1929,7 +1947,7 @@ msgstr "Exported to {folder}: start it with start.sh, options be in game.conf."
 msgid "Exporting {title}"
 msgstr "Exportin' {title}"
 
-#: src/settings.rs:432
+#: src/settings.rs:435
 msgid "External"
 msgstr "External"
 
@@ -1946,7 +1964,7 @@ msgid "Fast"
 msgstr "Fast"
 
 #: src/playstation.rs:118
-#: src/ui/consoles.rs:315
+#: src/ui/consoles.rs:308
 msgid "Faster loading"
 msgstr "Faster loadin'"
 
@@ -2071,9 +2089,13 @@ msgstr "Fer a regular Windows game: its .exe"
 msgid "For an internet café or a club, where many people play at this computer. It is locked until you give a visitor time, and locks again when the time is over. A visitor sees the games and nothing else of Pogue, and what they save goes when their session ends. Your own saves are never touched."
 msgstr "Fer an internet café or a club, where many a player plays at this computer. It be locked till ye give a visitor time, an' locks again when the time be up. A visitor sees the games an' nothin' else o' Pogue, an' what they save goes when their voyage ends. Yer own saves be never touched."
 
-#: src/ui/consoles.rs:324
+#: src/ui/consoles.rs:317
 msgid "For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game"
 msgstr "Fer arcade games, an' discs with arcade games on 'em, that start as a trial an' offer to unlock the full game"
+
+#: src/ui/consoles.rs:518
+msgid "For every game of the console, from its next start, unless the game's own options say otherwise. If games are slow, try the console's own resolution."
+msgstr "Fer every game o' the console, from its next start, unless the game's own options say otherwise. If games be slow, try the console's own resolution."
 
 #: src/knownapps_schema.rs:149
 msgid "For games from 1989 to 1991"
@@ -2091,7 +2113,7 @@ msgstr "Fer games with voices"
 msgid "For that, others see you too: your gamertag, your picture and the game you're playing. Nothing else, and only Pogues on your own network and VPNs."
 msgstr "Fer that, others see ye too: yer gamertag, yer picture an' the game ye be playin'. Nothin' else, an' only Pogues on yer own network an' VPNs."
 
-#: src/ui/consoles.rs:508
+#: src/ui/consoles.rs:532
 msgid "For the games of the PlayStation and most other consoles, from their next start. The one that saves power makes a laptop last longer and is slower."
 msgstr "Fer the games o' the PlayStation an' most other consoles, from their next start. The one that saves power be slower, an' makes a laptop last longer."
 
@@ -2240,7 +2262,7 @@ msgstr "Games be told location be turned off, an' Pogue don't look fer it again"
 msgid "Games can't be started until this finishes."
 msgstr "Games can't set sail till this finishes."
 
-#: src/ui/visitor.rs:110
+#: src/ui/visitor.rs:113
 msgid "Games can't show every letter or sign. They call you {name}."
 msgstr "Games can't show every letter or sign. They call ye {name}."
 
@@ -2248,15 +2270,15 @@ msgstr "Games can't show every letter or sign. They call ye {name}."
 msgid "Games fill the whole screen, without a title bar. Move the pointer to the very top of the screen, then down onto the small tab that appears there, and the title bar slides down: close the game there, or make it a window or minimise it."
 msgstr "Games fill the whole screen, without a title bar. Move the pointer to the very top o' the screen, then down onto the small tab that surfaces there, an' the title bar slides down like a droppin' sail: close the game there, or make it a window or minimise it."
 
-#: src/settings.rs:427
+#: src/settings.rs:430
 msgid "Games for Nintendo's consoles, set up in Pogue"
 msgstr "Games fer Nintendo's consoles, rigged up in Pogue"
 
-#: src/settings.rs:428
+#: src/settings.rs:431
 msgid "Games for Sega's consoles, set up in Pogue"
 msgstr "Games fer Sega's consoles, rigged up in Pogue"
 
-#: src/settings.rs:426
+#: src/settings.rs:429
 msgid "Games for every PlayStation, set up in Pogue"
 msgstr "Games fer every PlayStation, rigged up in Pogue"
 
@@ -2309,7 +2331,7 @@ msgstr "Games to install from yer folders"
 msgid "Games will see {name}."
 msgstr "Games will see {name}."
 
-#: src/ui/visitor.rs:240
+#: src/ui/visitor.rs:246
 msgid "Games you have open get the new name at their next start."
 msgstr "Games ye have open get the new name at their next start."
 
@@ -2388,7 +2410,7 @@ msgstr "Sail back to this"
 msgid "Going back changes the saves of every game on this card."
 msgstr "Sailin' back changes the saves o' every game on this card."
 
-#: src/ui/consoles.rs:503
+#: src/ui/consoles.rs:527
 msgid "Graphics card"
 msgstr "Graphics card"
 
@@ -2451,16 +2473,16 @@ msgid "High"
 msgstr "High"
 
 #: src/playstation.rs:114
-msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display and the graphics card."
-msgstr "Higher be sharper, an' more toil fer the graphics card. Automatic goes by yer display an' the graphics card."
+msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display and the graphics card. If a game is slow, try the console's own resolution."
+msgstr "Higher be sharper, an' more toil fer the graphics card. Automatic goes by yer display an' the graphics card. If a game be slow, try the console's own resolution."
 
-#: src/ui/consoles.rs:284
-msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display on a graphics card with enough memory, and is 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
-msgstr "Higher be sharper, an' more toil fer the graphics card. Automatic goes by yer display on a graphics card with enough memory, an' be 1x on a processor's built-in graphics. If somethin' looks amiss in a game, try 1x."
+#: src/ui/consoles.rs:276
+msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display on a graphics card with enough memory, and is the console's own on a processor's built-in graphics. If a game is slow, or something looks wrong in it, try the console's own resolution."
+msgstr "Higher be sharper, an' more toil fer the graphics card. Automatic goes by yer display on a graphics card with enough memory, an' be the console's own on a processor's built-in graphics. If a game be slow, or somethin' looks amiss in it, try the console's own resolution."
 
-#: src/ui/consoles.rs:283
-msgid "Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
-msgstr "Higher be sharper, an' more toil fer the graphics card. Automatic be 2x on a graphics card with enough memory, an' 1x on a processor's built-in graphics. If somethin' looks amiss in a game, try 1x."
+#: src/ui/consoles.rs:275
+msgid "Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and the console's own on a processor's built-in graphics. If a game is slow, or something looks wrong in it, try the console's own resolution."
+msgstr "Higher be sharper, an' more toil fer the graphics card. Automatic be 2x on a graphics card with enough memory, an' the console's own on a processor's built-in graphics. If a game be slow, or somethin' looks amiss in it, try the console's own resolution."
 
 #: src/knownapps_schema.rs:204
 msgid "Home"
@@ -2642,7 +2664,7 @@ msgstr "In the applications menu an' on the desktop"
 msgid "In the colours a Game Boy Color gives this game, in gray, or in green"
 msgstr "In the colours a Game Boy Color gives this game, in gray, or in green"
 
-#: src/ui/consoles.rs:320
+#: src/ui/consoles.rs:313
 msgid "In the top left corner of the game"
 msgstr "In the top left corner o' the game"
 
@@ -2973,7 +2995,7 @@ msgstr "Join a game"
 msgid "Join a game…"
 msgstr "Join a game…"
 
-#: src/settings.rs:193
+#: src/settings.rs:195
 msgid "Join parties"
 msgstr "Join parties"
 
@@ -3037,13 +3059,13 @@ msgstr "Keep the ones here"
 msgid "Keep them all as they are"
 msgstr "Keep 'em all as they be"
 
-#: src/ui/consoles.rs:719
+#: src/ui/consoles.rs:743
 #: src/ui/tutorial.rs:190
 msgid "Keyboard"
 msgstr "Keyboard"
 
 #: src/standard.rs:111
-#: src/ui/consoles.rs:609
+#: src/ui/consoles.rs:633
 msgid "Keyboard and mouse"
 msgstr "Keyboard an' mouse"
 
@@ -3241,7 +3263,7 @@ msgstr "Linux game"
 msgid "Linux games"
 msgstr "Linux games"
 
-#: src/settings.rs:430
+#: src/settings.rs:433
 msgid "Linux games set up in Pogue"
 msgstr "Linux games rigged up in Pogue"
 
@@ -3319,7 +3341,7 @@ msgstr "Spyin' fer Steam, Lutris, Heroic an' Bottles games…"
 msgid "Looking for a PlayStation 2 BIOS"
 msgstr "Spyin' fer a PlayStation 2 BIOS"
 
-#: src/ui/consoles.rs:637
+#: src/ui/consoles.rs:661
 msgid "Looking for controllers…"
 msgstr "Scannin' the horizon fer controllers…"
 
@@ -3345,7 +3367,7 @@ msgstr "Spyin' fer what it installed"
 msgid "Looking for what to download"
 msgstr "Spyin' fer what to haul in"
 
-#: src/ui/consoles.rs:483
+#: src/ui/consoles.rs:476
 msgid "Looking in your Downloads folder…"
 msgstr "Searchin' yer Downloads folder…"
 
@@ -3492,7 +3514,7 @@ msgstr "Missin' on this PC: {list}."
 msgid "More in the sidebar."
 msgstr "More in the sidebar."
 
-#: src/ui/consoles.rs:297
+#: src/ui/consoles.rs:290
 msgid "More options"
 msgstr "More options"
 
@@ -3644,7 +3666,7 @@ msgstr "No Welcome window at every start"
 msgid "No add-ons are listed for this game."
 msgstr "No add-ons be listed fer this game."
 
-#: src/ui/consoles.rs:745
+#: src/ui/consoles.rs:769
 msgid "No controller is plugged in."
 msgstr "No controller be plugged in."
 
@@ -3757,8 +3779,8 @@ msgstr "Not installed yet: start it to install Windows from {media}."
 
 #: src/background.rs:230
 #: src/ui/arcade.rs:642
-#: src/ui/consoles.rs:435
-#: src/ui/consoles.rs:495
+#: src/ui/consoles.rs:428
+#: src/ui/consoles.rs:488
 #: src/ui/dialogs.rs:421
 #: src/ui/nearby.rs:197
 #: src/ui/nearby.rs:206
@@ -3811,7 +3833,7 @@ msgstr "Nothin' beyond the computer be reachable: no internet, no LAN games. BLO
 msgid "Nothing beyond this computer is reachable: no internet, no LAN games"
 msgstr "Nothin' beyond this computer be reachable: no internet, no LAN games"
 
-#: src/ui/consoles.rs:616
+#: src/ui/consoles.rs:640
 msgid "Nothing left"
 msgstr "Nothin' left"
 
@@ -3850,7 +3872,7 @@ msgid "Off, Pogue stays behind the game, with no glimpse of the desktop while it
 msgstr "Off, Pogue stays behind the game, with no glimpse o' the desktop while it starts or closes. Either way it comes to the front again when the game closes."
 
 #: src/playstation.rs:120
-#: src/ui/consoles.rs:321
+#: src/ui/consoles.rs:314
 msgid "Off, no controller shakes in this game"
 msgstr "Off, no controller shakes in this game"
 
@@ -3964,7 +3986,7 @@ msgstr "One file to run, rather than a folder with start.sh, game.conf an' the g
 msgid "One file with these games, their pictures and settings, to add them to Pogue on another computer"
 msgstr "One file with these games, their pictures an' settin's, to add 'em to Pogue on another computer"
 
-#: src/ui/consoles.rs:524
+#: src/ui/consoles.rs:548
 msgid "One is enough. With several, each game gets the one from its own part of the world."
 msgstr "One be enough. With several, each game gets the one from its own part o' the world."
 
@@ -3976,7 +3998,7 @@ msgstr "One large"
 msgid "One more step for Android games"
 msgstr "One more step fer Android games"
 
-#: src/settings.rs:192
+#: src/settings.rs:194
 msgid "Online and LAN multiplayer sessions"
 msgstr "Online an' LAN multiplayer sessions"
 
@@ -4117,7 +4139,7 @@ msgstr "Options fer version {version}"
 msgid "Or choose a town or city"
 msgstr "Or pick a town or city"
 
-#: src/settings.rs:425
+#: src/settings.rs:428
 msgid "Original Xbox and Xbox 360 games set up in Pogue"
 msgstr "Games fer the first Xbox an' the Xbox 360, rigged up in Pogue"
 
@@ -4149,7 +4171,7 @@ msgstr "Other add-ons (StoreId:OfferToken:Durable, one per line):"
 msgid "Other environment variables (NAME=value, one per line):"
 msgstr "Other environment variables (NAME=value, one per line):"
 
-#: src/settings.rs:432
+#: src/settings.rs:435
 msgid "Other launchers' games: Steam, Lutris, Heroic and Bottles"
 msgstr "Other launchers' games: Steam, Lutris, Heroic an' Bottles"
 
@@ -4242,7 +4264,7 @@ msgstr "Paradise PVGA1A"
 msgid "Parental controls"
 msgstr "Parental controls"
 
-#: src/settings.rs:193
+#: src/settings.rs:195
 msgid "Party chat and joining friends' parties"
 msgstr "Party chat an' joinin' shipmates' parties"
 
@@ -4338,7 +4360,7 @@ msgstr "Pixel perfect with scanlines"
 msgid "Pixels"
 msgstr "Pixels"
 
-#: src/ui/consoles.rs:471
+#: src/ui/consoles.rs:464
 msgid "Play"
 msgstr "Set sail!"
 
@@ -4346,7 +4368,7 @@ msgstr "Set sail!"
 msgid "Play media in another process"
 msgstr "Play media in another process"
 
-#: src/settings.rs:192
+#: src/settings.rs:194
 msgid "Play multiplayer games"
 msgstr "Play multiplayer games"
 
@@ -4379,7 +4401,7 @@ msgstr "PlayStation 2 game"
 msgid "PlayStation 2 games also need a file from you, their BIOS: choose PlayStation games below to add it."
 msgstr "PlayStation 2 games also need a file from ye, their BIOS: pick PlayStation games below to bring it aboard."
 
-#: src/ui/consoles.rs:479
+#: src/ui/consoles.rs:472
 msgid "PlayStation 2 games need the BIOS of a PlayStation 2, a file only you can bring. Drop yours on this window, its file or the folder it is in, or choose it here."
 msgstr "PlayStation 2 games need the BIOS o' a PlayStation 2, a file only ye can bring. Drop yers on this window, its file or the folder it be in, or pick it here."
 
@@ -4403,11 +4425,11 @@ msgstr "PlayStation game"
 msgid "PlayStation games"
 msgstr "PlayStation games"
 
-#: src/ui/consoles.rs:540
+#: src/ui/consoles.rs:564
 msgid "PlayStation games aren't set up yet: drop one on Pogue."
 msgstr "PlayStation games ain't rigged up yet: drop one on Pogue."
 
-#: src/ui/consoles.rs:641
+#: src/ui/consoles.rs:665
 msgid "Player 1 has your saves. The others have saves of their own, kept for the next time."
 msgstr "Player 1 has yer saves. The others have saves o' their own, kept fer the next time."
 
@@ -4419,10 +4441,10 @@ msgstr "Player names"
 msgid "Player profile"
 msgstr "Player profile"
 
-#: src/instances.rs:685
-#: src/ui/consoles.rs:615
-#: src/ui/consoles.rs:732
-#: src/ui/consoles.rs:734
+#: src/instances.rs:675
+#: src/ui/consoles.rs:639
+#: src/ui/consoles.rs:756
+#: src/ui/consoles.rs:758
 #: src/ui/history.rs:48
 msgid "Player {n}"
 msgstr "Player {n}"
@@ -4431,7 +4453,7 @@ msgstr "Player {n}"
 msgid "Player {n}: the memory card all games share"
 msgstr "Player {n}: the memory card all games share"
 
-#: src/ui/consoles.rs:601
+#: src/ui/consoles.rs:625
 #: src/ui/sidebar.rs:438
 msgid "Players"
 msgstr "Players"
@@ -4488,7 +4510,7 @@ msgstr "Pogue tries again the next time it sets sail, too."
 msgid "Pogue and its games start fullscreen, for a Steam Deck or a TV. F11 switches back."
 msgstr "Pogue an' its games start full screen, fer a Steam Deck or a TV. F11 switches back."
 
-#: src/ui/consoles.rs:423
+#: src/ui/consoles.rs:416
 msgid "Pogue asks this once for each game."
 msgstr "Pogue asks this but once fer each game."
 
@@ -4548,7 +4570,7 @@ msgstr "Pogue be still sailin'"
 msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, and the others are offered for installing. The files stay where they are."
 msgstr "Pogue searches these folders fer games when it starts an' while it be open. Games ye can play at once be added to the library, an' the others be offered fer installin'. The files stay where they lie."
 
-#: src/ui/consoles.rs:480
+#: src/ui/consoles.rs:473
 msgid "Pogue makes a copy of its own and leaves yours where it is. One is enough for every game."
 msgstr "Pogue makes a copy o' its own an' leaves yers where it lies. One be enough fer every game."
 
@@ -4678,11 +4700,11 @@ msgstr "Protect its content from capture"
 msgid "Provide web sign-in to other apps"
 msgstr "Provide web sign-in to other apps"
 
-#: src/settings.rs:197
+#: src/settings.rs:199
 msgid "Purchases in games and add-ons"
 msgstr "Purchases in games an' add-ons"
 
-#: src/ui/consoles.rs:705
+#: src/ui/consoles.rs:729
 msgid "Put commas between several. It counts for the games of every console, from their next start."
 msgstr "Put commas between several. It counts fer the games o' every console, from their next start."
 
@@ -4802,7 +4824,7 @@ msgid "Reading {file}"
 msgstr "Readin' {file}"
 
 #: src/playstation.rs:118
-#: src/ui/consoles.rs:315
+#: src/ui/consoles.rs:308
 msgid "Reads the disc faster than the console could. A few games have trouble with it."
 msgstr "Reads the disc faster than the console could. A few games get seasick from it."
 
@@ -4868,7 +4890,7 @@ msgid "Registering the game in its prefix"
 msgstr "Registerin' the game in its prefix"
 
 #: src/ui/consoles.rs:225
-#: src/ui/consoles.rs:517
+#: src/ui/consoles.rs:541
 #: src/ui/dialogs.rs:208
 #: src/ui/dialogs.rs:445
 #: src/ui/folders.rs:269
@@ -5014,7 +5036,7 @@ msgstr "Replace 'em (the ones here be backed up first)"
 msgid "Report no internet connection to the app"
 msgstr "Report no internet connection to the app"
 
-#: src/ui/consoles.rs:747
+#: src/ui/consoles.rs:771
 #: src/ui/windows.rs:949
 #: src/ui/windows.rs:1255
 #: src/ui/windows.rs:1381
@@ -5028,7 +5050,8 @@ msgstr "Reset to defaults"
 #: src/standard.rs:77
 #: src/standard.rs:102
 #: src/standard.rs:138
-#: src/ui/consoles.rs:275
+#: src/ui/consoles.rs:499
+#: src/ui/consoles.rs:824
 msgid "Resolution"
 msgstr "Resolution"
 
@@ -5074,7 +5097,7 @@ msgstr "Right stick"
 msgid "Right stick click (R3)"
 msgstr "Right stick click (R3)"
 
-#: src/ui/consoles.rs:312
+#: src/ui/consoles.rs:305
 msgid "Roads, floors and walls stay sharp into the distance. In rare cases something looks wrong with it."
 msgstr "Roads, decks an' walls stay sharp to the horizon. Once in a blue moon somethin' looks amiss with it."
 
@@ -5259,7 +5282,7 @@ msgstr "Second memory card"
 msgid "See all keyboard and mouse input"
 msgstr "See all keyboard an' mouse input"
 
-#: src/settings.rs:196
+#: src/settings.rs:198
 msgid "See content other players made"
 msgstr "See content other players made"
 
@@ -5271,7 +5294,7 @@ msgstr "See keyboard input while in front"
 msgid "See other apps' processes and memory"
 msgstr "See other apps' processes an' memory"
 
-#: src/settings.rs:199
+#: src/settings.rs:201
 msgid "See other players' profiles"
 msgstr "See other players' profiles"
 
@@ -5366,7 +5389,7 @@ msgstr "Sendin'"
 msgid "Sending ({n} of {of}): {what}"
 msgstr "Sendin' ({n} o' {of}): {what}"
 
-#: src/settings.rs:198
+#: src/settings.rs:200
 msgid "Sending and accepting friend requests"
 msgstr "Sendin' an' acceptin' shipmate requests"
 
@@ -5452,11 +5475,11 @@ msgstr "Settin's"
 msgid "Settings can show hidden games again"
 msgstr "Settin's can show hidden games again"
 
-#: src/ui/consoles.rs:535
+#: src/ui/consoles.rs:559
 msgid "Settings made for each game are used by themselves. The last ones came: {when}"
 msgstr "Settin's made fer each game be used by themselves. The last ones came aboard: {when}"
 
-#: src/ui/consoles.rs:303
+#: src/ui/consoles.rs:296
 msgid "Settings made for this game"
 msgstr "Settin's made fer this game"
 
@@ -5481,7 +5504,7 @@ msgstr "Setup asks fer its disks one by one: they be all in drive A: already, so
 msgid "Setup runs by itself, without questions, then Windows starts as it will each time."
 msgstr "Setup sails by itself, no questions asked, then Windows starts as it will every time."
 
-#: src/ui/consoles.rs:681
+#: src/ui/consoles.rs:705
 msgid "Several players at this computer"
 msgstr "A whole crew at this computer"
 
@@ -5494,7 +5517,7 @@ msgstr "A whole crew…"
 msgid "Share a folder with its publisher's other apps"
 msgstr "Share a folder with its publisher's other apps"
 
-#: src/settings.rs:200
+#: src/settings.rs:202
 msgid "Share and broadcast"
 msgstr "Share an' broadcast"
 
@@ -5502,7 +5525,7 @@ msgstr "Share an' broadcast"
 msgid "Shared"
 msgstr "Shared"
 
-#: src/settings.rs:200
+#: src/settings.rs:202
 msgid "Sharing clips and screenshots, social networks and broadcasting"
 msgstr "Sharin' clips an' screenshots, social networks an' broadcastin'"
 
@@ -5543,7 +5566,7 @@ msgstr "Sharp whole-number pixels with dark lines between rows"
 msgid "Sharp, smoothed edges"
 msgstr "Sharp, smoothed edges"
 
-#: src/ui/consoles.rs:312
+#: src/ui/consoles.rs:305
 msgid "Sharper textures"
 msgstr "Sharper textures"
 
@@ -5620,7 +5643,7 @@ msgid "Show the downloads"
 msgstr "Show the haul"
 
 #: src/playstation.rs:119
-#: src/ui/consoles.rs:320
+#: src/ui/consoles.rs:313
 msgid "Show the frame rate"
 msgstr "Show the frame rate"
 
@@ -5820,7 +5843,7 @@ msgid "Sound card:"
 msgstr "Sound card:"
 
 #: src/knownapps_schema.rs:199
-#: src/ui/visitor.rs:139
+#: src/ui/visitor.rs:143
 msgid "Space"
 msgstr "Space"
 
@@ -5828,7 +5851,7 @@ msgstr "Space"
 msgid "Speech"
 msgstr "Speech"
 
-#: src/ui/consoles.rs:682
+#: src/ui/consoles.rs:706
 msgid "Spread the players over all screens"
 msgstr "Spread the crew over all screens"
 
@@ -5885,7 +5908,7 @@ msgstr "Start in a window instead o' full screen. F11 switches while ye play."
 msgid "Start in a window instead of full screen. In full screen, move the mouse to the top of the screen for the game's title bar."
 msgstr "Start in a window instead o' full screen. In full screen, steer the mouse to the top o' the screen fer the game's title bar."
 
-#: src/ui/consoles.rs:426
+#: src/ui/consoles.rs:419
 msgid "Start it"
 msgstr "Set sail"
 
@@ -5897,7 +5920,7 @@ msgstr "Start it once yerself first: Pogue asks whether ye trust it."
 msgid "Start the game in a window instead of full screen (Alt+Enter switches while playing)"
 msgstr "Start the game in a window instead o' full screen (Alt+Enter switches while playin')"
 
-#: src/instances.rs:617
+#: src/instances.rs:607
 msgid "Start this game with Play once first, until its picture is there: it is made ready for this computer, which would take several times as long for several players."
 msgstr "Start this game with Set sail! once first, till its picture be there: it be made ready fer this computer, which would take several times as long fer a whole crew."
 
@@ -6045,7 +6068,7 @@ msgstr "Television"
 msgid "Tell visitors that the desk can keep their saves"
 msgstr "Tell visitors that the desk can keep their saves"
 
-#: src/ui/consoles.rs:314
+#: src/ui/consoles.rs:307
 msgid "Tells the game that the television is wide. Games that know what to do with that fill the screen, and others stay as they are or look stretched."
 msgstr "Tells the game that the television be wide. Games that know what to do with that fill the screen, an' others stay as they be or look stretched."
 
@@ -6053,7 +6076,7 @@ msgstr "Tells the game that the television be wide. Games that know what to do w
 msgid "Test versions, published before a release: newer, but they may have problems. Off again, you stay on the version you have until a release is newer."
 msgstr "Test versions, published afore a release: newer, but they may have leaks in the hull (problems). Off again, ye stay on the version ye have till a release be newer."
 
-#: src/ui/consoles.rs:303
+#: src/ui/consoles.rs:296
 msgid "Testers found that this game needs them. They count unless you choose something else above."
 msgstr "Testers found that this game needs 'em. They count unless ye pick somethin' else above."
 
@@ -6061,7 +6084,7 @@ msgstr "Testers found that this game needs 'em. They count unless ye pick someth
 msgid "Text"
 msgstr "Text"
 
-#: src/settings.rs:194
+#: src/settings.rs:196
 msgid "Text and voice chat, in games and outside them"
 msgstr "Text an' voice chat, in games an' outside 'em"
 
@@ -6118,13 +6141,13 @@ msgstr "The PC's graphics card. Windows needs a driver fer it: keep the one Wind
 msgid "The PC's sound card. Windows 95, 98 and ME find the plug and play Sound Blaster 16 Vibra and have its driver; Windows 3.x needs Creative's driver installed for a Sound Blaster 16."
 msgstr "The PC's sound card. Windows 95, 98 an' ME find the plug and play Sound Blaster 16 Vibra an' have its driver; Windows 3.x needs Creative's driver installed fer a Sound Blaster 16."
 
-#: src/ui/consoles.rs:461
-#: src/ui/consoles.rs:512
+#: src/ui/consoles.rs:454
+#: src/ui/consoles.rs:536
 msgid "The PlayStation 2 BIOS"
 msgstr "The PlayStation 2 BIOS"
 
 #: src/ps2.rs:117
-#: src/ui/consoles.rs:465
+#: src/ui/consoles.rs:458
 msgid "The PlayStation 2 BIOS is in place ({names})"
 msgstr "The PlayStation 2 BIOS be in place ({names})"
 
@@ -6191,7 +6214,7 @@ msgstr "The disc holds a UWP package:"
 msgid "The disc was opened"
 msgstr "The disc be opened"
 
-#: src/ui/consoles.rs:505
+#: src/ui/consoles.rs:529
 msgid "The fast one"
 msgstr "The fast one"
 
@@ -6380,7 +6403,7 @@ msgstr "Stowin' the last visitor's saves…"
 msgid "The link names a game Pogue doesn't have (any more). Open Pogue to see your games."
 msgstr "The link names a game Pogue don't have (any more). Open Pogue to see yer games."
 
-#: src/ui/consoles.rs:702
+#: src/ui/consoles.rs:726
 msgid "The list isn't used until this is right."
 msgstr "The list ain't used till this be right."
 
@@ -6421,7 +6444,7 @@ msgstr "The next start may take a few minutes again: what the game runs with has
 msgid "The one that is large, on the left, or on the main monitor"
 msgstr "The one that be large, on the left (port side), or on the main monitor"
 
-#: src/ui/consoles.rs:506
+#: src/ui/consoles.rs:530
 msgid "The one that saves power"
 msgstr "The one that saves power"
 
@@ -6447,8 +6470,8 @@ msgstr "The other computer's Pogue be too new fer this one: update Pogue"
 msgid "The others join this computer (UDP port 213 must be open to them)"
 msgstr "The others join this computer (UDP port 213 must be open to 'em)"
 
-#: src/ui/visitor.rs:190
-#: src/ui/visitor.rs:238
+#: src/ui/visitor.rs:195
+#: src/ui/visitor.rs:244
 msgid "The others see it, and so do your games. It goes when your session ends."
 msgstr "The others see it, an' so do yer games. It goes when yer voyage ends."
 
@@ -6545,17 +6568,17 @@ msgstr "There be no games here yet."
 msgid "There are none yet. When a game has changed its saves, a copy of them is made after it has closed."
 msgstr "There be none yet. When a game has changed its saves, a copy of 'em be made after it has closed."
 
-#: src/ui/consoles.rs:330
+#: src/ui/consoles.rs:323
 msgid "There are patches for version {versions} of this game."
 msgid_plural "There are patches for versions {versions} of this game."
 msgstr[0] "There be patches fer version {versions} o' this game."
 msgstr[1] "There be patches fer versions {versions} o' this game."
 
-#: src/ui/consoles.rs:639
+#: src/ui/consoles.rs:663
 msgid "There aren't enough controllers: plug in another one, or choose fewer players."
 msgstr "There ain't enough controllers: plug in another one, or pick fewer players."
 
-#: src/ui/consoles.rs:639
+#: src/ui/consoles.rs:663
 msgid "There aren't enough controllers: plug one in."
 msgstr "There ain't enough controllers: plug one in."
 
@@ -6563,11 +6586,11 @@ msgstr "There ain't enough controllers: plug one in."
 msgid "There is no time left: give some first."
 msgstr "There be no time left: give some first."
 
-#: src/ui/consoles.rs:485
+#: src/ui/consoles.rs:478
 msgid "There is none in your Downloads folder."
 msgstr "There be none in yer Downloads folder."
 
-#: src/ui/consoles.rs:524
+#: src/ui/consoles.rs:548
 msgid "There is none yet, and PlayStation 2 games need one."
 msgstr "There be none yet, an' PlayStation 2 games need one."
 
@@ -6616,7 +6639,7 @@ msgstr "These ain't rigged up yet. Their files stay where they be an' be only li
 msgid "These changes are made to it while it's off:"
 msgstr "These changes be made to it while it be off:"
 
-#: src/ui/consoles.rs:686
+#: src/ui/consoles.rs:710
 msgid "These consoles ask a lot of the computer, and once more for every player: even with two, large games can be too slow on a fast laptop."
 msgstr "These consoles ask a lot o' the computer, an' once more fer every player: even with two, large games can be too slow on a fast laptop."
 
@@ -6644,7 +6667,7 @@ msgstr "They can take the one suggested. Games an' other visitors see it, an' it
 msgid "They can't be found on the network any more."
 msgstr "They can't be found on the network any more."
 
-#: src/ui/consoles.rs:339
+#: src/ui/consoles.rs:332
 msgid "They count from the game's next start."
 msgstr "They count from the game's next start."
 
@@ -6930,7 +6953,7 @@ msgstr "Unlimited"
 msgid "Unlock"
 msgstr "Unlock"
 
-#: src/ui/consoles.rs:324
+#: src/ui/consoles.rs:317
 msgid "Unlock full arcade games"
 msgstr "Unlock full arcade games"
 
@@ -6977,7 +7000,7 @@ msgstr "Till then their game be paused, an' sails on if they get more time. Afte
 msgid "Up"
 msgstr "Up"
 
-#: src/ui/consoles.rs:647
+#: src/ui/consoles.rs:671
 #: src/ui/mod.rs:1032
 #: src/ui/mod.rs:1040
 #: src/ui/mod.rs:1068
@@ -7202,7 +7225,7 @@ msgstr "Use the microphone"
 msgid "Use the real Steam, not wine-pogue's offline Steam"
 msgstr "Use the real Steam, not wine-pogue's offline Steam"
 
-#: src/settings.rs:196
+#: src/settings.rs:198
 msgid "User-created levels, worlds, skins and mods"
 msgstr "User-created levels, worlds, skins an' mods"
 
@@ -7234,11 +7257,11 @@ msgstr "Versions"
 msgid "Versions, the end of the last log and the backtrace, for a bug report"
 msgstr "Versions, the end o' the last log an' the backtrace, fer a bug report"
 
-#: src/settings.rs:195
+#: src/settings.rs:197
 msgid "Video chat"
 msgstr "Video chat"
 
-#: src/settings.rs:195
+#: src/settings.rs:197
 msgid "Video communications"
 msgstr "Video communications"
 
@@ -7258,7 +7281,7 @@ msgstr "View the crash backtrace"
 msgid "View the last log"
 msgstr "View the last log"
 
-#: src/settings.rs:199
+#: src/settings.rs:201
 msgid "Viewing other players' profiles and gamercards"
 msgstr "Viewin' other players' profiles an' gamercards"
 
@@ -7459,7 +7482,7 @@ msgstr "What yer controller be to the game. Automatic goes by the game; the menu
 msgid "What {console} games run on"
 msgstr "What {console} games run on"
 
-#: src/instances.rs:614
+#: src/instances.rs:604
 msgid "What {console} games run on has to be updated first: this version can't keep the players' controllers apart."
 msgstr "What {console} games run on has to be updated first: this version can't keep the players' controllers apart."
 
@@ -7467,7 +7490,7 @@ msgstr "What {console} games run on has to be updated first: this version can't 
 msgid "What {console} games run on is up to date"
 msgstr "What {console} games run on be up to date"
 
-#: src/ui/visitor.rs:186
+#: src/ui/visitor.rs:190
 msgid "What's your name?"
 msgstr "What be yer name?"
 
@@ -7517,7 +7540,7 @@ msgstr "Whole pictures"
 #: src/standard.rs:52
 #: src/standard.rs:53
 #: src/standard.rs:103
-#: src/ui/consoles.rs:314
+#: src/ui/consoles.rs:307
 msgid "Widescreen"
 msgstr "Widescreen"
 
@@ -7619,7 +7642,7 @@ msgstr "Windows NT 4.0"
 msgid "Windows NT asks for Ctrl+Alt+Del to log on: choose Press Ctrl+Alt+Del in the game's menu in Pogue (right-click the game) or in the in-game menu. Log on as Administrator, with no password."
 msgstr "Windows NT wants Ctrl+Alt+Del to log on: pick Press Ctrl+Alt+Del in the game's menu in Pogue (right-click the game) or in the in-game menu. Log on as Administrator, with no password."
 
-#: src/settings.rs:424
+#: src/settings.rs:427
 msgid "Windows and DOS games, Store apps, and old Windows installations"
 msgstr "Windows an' DOS games, Store apps, an' Windows o' yore"
 
@@ -7726,11 +7749,11 @@ msgstr "Writin' the block map"
 msgid "X (square)"
 msgstr "X (square)"
 
-#: src/settings.rs:425
+#: src/settings.rs:428
 msgid "Xbox"
 msgstr "Xbox"
 
-#: src/ui/consoles.rs:685
+#: src/ui/consoles.rs:709
 msgid "Xbox 360 and PlayStation 3 games too"
 msgstr "Xbox 360 an' PlayStation 3 games too"
 
@@ -7750,7 +7773,7 @@ msgstr "Xbox games"
 msgid "Y (triangle)"
 msgstr "Y (triangle)"
 
-#: src/ui/visitor.rs:236
+#: src/ui/visitor.rs:242
 msgid "You are now called {name}."
 msgstr "Ye be now called {name}."
 
@@ -7778,7 +7801,7 @@ msgstr "Ye can turn it off here or in Settin's, Player profile, at any time."
 msgid "You have {version}."
 msgstr "Ye have {version}."
 
-#: src/ui/visitor.rs:107
+#: src/ui/visitor.rs:110
 msgid "You will be called {name}."
 msgstr "Ye will be called {name}."
 
@@ -7825,8 +7848,8 @@ msgstr "Yer game · Paused at anchor"
 msgid "Your games keep running on the versions that were there before."
 msgstr "Yer games sail on with the versions that were there afore."
 
-#: src/ui/visitor.rs:190
-#: src/ui/visitor.rs:238
+#: src/ui/visitor.rs:195
+#: src/ui/visitor.rs:244
 msgid "Your games see it. It goes when your session ends."
 msgstr "Yer games see it. It goes when yer voyage ends."
 
@@ -7856,11 +7879,11 @@ msgstr "Yer own wine-pogue folder be in use ({folder}): Pogue never updates it."
 msgid "Your picture, made square."
 msgstr "Yer picture, made square."
 
-#: src/ui/visitor.rs:229
+#: src/ui/visitor.rs:234
 msgid "Your player name"
 msgstr "Yer player name"
 
-#: src/ui/visitor.rs:224
+#: src/ui/visitor.rs:229
 msgid "Your player name: {name}"
 msgstr "Yer player name: {name}"
 
@@ -8251,7 +8274,7 @@ msgstr "couldn't run the copy's Wine: {e}"
 msgid "couldn't run {program}: {e}"
 msgstr "couldn't run {program}: {e}"
 
-#: src/settings.rs:284
+#: src/settings.rs:286
 msgid "couldn't save the picture: {e}"
 msgstr "couldn't save the picture: {e}"
 
@@ -8281,8 +8304,8 @@ msgstr "couldn't start Wine: {e}"
 #: src/consoles.rs:585
 #: src/consoles.rs:620
 #: src/consoles.rs:631
-#: src/consoles.rs:1593
-#: src/instances.rs:703
+#: src/consoles.rs:1686
+#: src/instances.rs:693
 #: src/jobs.rs:157
 msgid "couldn't start {command}: {error}"
 msgstr "couldn't start {command}: {error}"
@@ -8425,7 +8448,7 @@ msgstr "it be a 32-bit game, an' this Linux don't have what those need: install 
 msgid "it is a Windows program: drop it on Pogue to add it as one"
 msgstr "it be a Windows program: drop it on Pogue to add it as one"
 
-#: src/consoles.rs:1541
+#: src/consoles.rs:1634
 msgid "it isn't in the library any more"
 msgstr "it ain't in the library any more"
 
@@ -8512,7 +8535,7 @@ msgstr "its files be damaged or incomplete"
 msgid "its files aren't where they were"
 msgstr "its files ain't where they were"
 
-#: src/consoles.rs:1550
+#: src/consoles.rs:1643
 msgid "its files aren't where they were: {path}"
 msgstr "its files ain't where they were: {path}"
 
@@ -8524,7 +8547,7 @@ msgstr "its files can't be read"
 msgid "its files can't be read: check their permissions"
 msgstr "its files can't be read: check their permissions"
 
-#: src/consoles.rs:1567
+#: src/consoles.rs:1660
 msgid "its files couldn't be made ready: {error}"
 msgstr "its files couldn't be made ready: {error}"
 
@@ -8706,11 +8729,11 @@ msgstr "or"
 msgid "partition {num} isn't described on the disc"
 msgstr "partition {num} ain't described on the disc"
 
-#: src/instances.rs:639
+#: src/instances.rs:629
 msgid "player {n}'s controller isn't plugged in"
 msgstr "player {n}'s controller ain't plugged in"
 
-#: src/instances.rs:761
+#: src/instances.rs:751
 msgid "player {n}'s game ended by itself: {why}"
 msgstr "player {n}'s game ended by itself: {why}"
 
@@ -8726,7 +8749,7 @@ msgstr "registerin' {name} in the copy failed (regedit: {s})"
 msgid "saves that would go outside the game's places"
 msgstr "saves that would go outside the game's places"
 
-#: src/instances.rs:631
+#: src/instances.rs:621
 msgid "several players with {console} games are turned off in the settings, under Advanced"
 msgstr "playin' {console} games with a whole crew be turned off in the settin's, under Fer old salts"
 
@@ -8952,11 +8975,11 @@ msgstr "the transfer was belayed"
 msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
 msgstr "the version installed be signed by somebody else: uninstall it first (its saves go too)"
 
-#: src/instances.rs:754
+#: src/instances.rs:744
 msgid "the windows of the players couldn't be opened"
 msgstr "the windows o' the players couldn't be opened"
 
-#: src/instances.rs:754
+#: src/instances.rs:744
 msgid "the windows of the players couldn't be opened: {e}"
 msgstr "the windows o' the players couldn't be opened: {e}"
 
@@ -8964,7 +8987,7 @@ msgstr "the windows o' the players couldn't be opened: {e}"
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr "the {console}'s own software ain't installed: open Pogue to rig it up"
 
-#: src/instances.rs:643
+#: src/instances.rs:633
 msgid "there aren't enough controllers for {count} players"
 msgstr "there ain't enough controllers fer {count} players"
 
@@ -9224,7 +9247,7 @@ msgstr "what ye do in this game couldn't be kept apart from the computer's own f
 msgid "what {console} games run on can't be downloaded at the moment: try again later"
 msgstr "what {console} games run on can't be hauled in at the moment: try again later"
 
-#: src/consoles.rs:1547
+#: src/consoles.rs:1640
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
 msgstr "what {console} games run on ain't here: open Pogue an' start it from there"
 
@@ -9488,7 +9511,7 @@ msgstr "{file} ain't a floppy disk image Pogue can read"
 msgid "{file} isn't a hard disk image Pogue can read"
 msgstr "{file} ain't a hard disk image Pogue can read"
 
-#: src/settings.rs:277
+#: src/settings.rs:279
 #: src/wingames.rs:397
 msgid "{file} isn't a picture Pogue can read: {e}"
 msgstr "{file} ain't a picture Pogue can read: {e}"
@@ -9603,6 +9626,7 @@ msgstr "{key} (default)"
 
 #: src/ui/bundle.rs:92
 #: src/ui/network.rs:272
+#: src/ui/network.rs:507
 msgid "{kind}, {size}"
 msgstr "{kind}, {size}"
 
@@ -10108,7 +10132,7 @@ msgstr "{title} didn't set sail: {e}."
 msgid "{title} failed: {e}"
 msgstr "{title} failed: {e}"
 
-#: src/ui/consoles.rs:592
+#: src/ui/consoles.rs:616
 msgid "{title} for several players"
 msgstr "{title} fer a whole crew"
 
@@ -10124,7 +10148,7 @@ msgstr "{title} be 32-bit, an' this wine-pogue runs 64-bit programs only"
 msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner: check for updates in Settings."
 msgstr "{title} be a 32-bit game an' the 64-bit-only runner can't run it. It needs wine-pogue-runner: spy fer updates in Settin's."
 
-#: src/ui/consoles.rs:422
+#: src/ui/consoles.rs:415
 msgid "{title} is a program for Linux. When it runs, it can do whatever you can do on this computer. Start it only if you know where it comes from."
 msgstr "{title} be a program fer Linux. When it runs, it can do whatever ye can do on this computer. Start it only if ye know where it hails from."
 
@@ -10382,7 +10406,7 @@ msgstr "■  Force quit"
 msgid "■  Stop"
 msgstr "■  Stop 'er"
 
-#: src/ui/consoles.rs:662
+#: src/ui/consoles.rs:686
 #: src/ui/game_menu.rs:123
 #: src/ui/sidebar.rs:173
 msgid "▶  Play"

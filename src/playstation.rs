@@ -111,9 +111,9 @@ pub fn card_files(data: &Path, k: &Known) -> Vec<String> {
     crate::consoles::within(data, all)
 }
 
-pub const RESOLUTION: &str = n!("Higher is sharper, and more work for the graphics card. Automatic goes by the display and the graphics card.");
+pub const RESOLUTION: &str = n!("Higher is sharper, and more work for the graphics card. Automatic goes by the display and the graphics card. If a game is slow, try the console's own resolution.");
 /// Times the console's own resolution (the first one's and the second's).
-pub const SIZES: &[(&str, &str)] = &[("auto", n!("Automatic")), ("1", "1x"), ("2", "2x"), ("3", "3x"), ("4", "4x"), ("5", "5x"), ("6", "6x"), ("7", "7x"), ("8", "8x")];
+pub const SIZES: &[(&str, &str)] = &[("auto", n!("Automatic")), ("1", n!("Console's own (fastest)")), ("2", "2x"), ("3", "3x"), ("4", "4x"), ("5", "5x"), ("6", "6x"), ("7", "7x"), ("8", "8x")];
 
 pub const FAST_LOADING: Choice = Choice { set: "fast_loading", name: n!("Faster loading"), about: n!("Reads the disc faster than the console could. A few games have trouble with it."), values: OFF, when: When::Always };
 pub const SHOW_FPS: Choice = Choice { set: "show_fps", name: n!("Show the frame rate"), about: n!("In a corner of the game's picture"), values: OFF, when: When::Always };

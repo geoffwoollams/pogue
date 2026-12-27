@@ -138,6 +138,8 @@ pub struct Settings {
     pub mc_skin: Option<PathBuf>,
     /// The skin's arms (WINE_UWP_MC_SKIN_MODEL).
     pub mc_skin_model: crate::skin::Model,
+    /// The size of the pictures of each console's games, by the console's key, where it isn't Automatic.
+    pub console_resolutions: std::collections::BTreeMap<String, String>,
     /// PlayStation games run on the graphics card that saves power, on a computer with two.
     pub playstation_saves_power: bool,
     /// The PlayStation 3: circle confirms, as on Japanese consoles.
@@ -333,6 +335,7 @@ impl Default for Settings {
             gamerpic: None,
             mc_skin: None,
             mc_skin_model: Default::default(),
+            console_resolutions: Default::default(),
             playstation_saves_power: false,
             playstation_circle: false,
             spread_instances: true,

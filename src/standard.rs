@@ -75,7 +75,7 @@ pub static PSP: Standard = Standard {
     parts: runtime(12_000_000),
     choices: &[
         Choice { set: "resolution", name: n!("Resolution"), about: RESOLUTION, when: When::Always,
-                 values: &[("auto", n!("Automatic")), ("1", "1x"), ("2", "2x"), ("3", "3x"), ("4", "4x"), ("5", "5x"), ("6", "6x"), ("7", "7x"), ("8", "8x"), ("9", "9x"), ("10", "10x")] },
+                 values: &[("auto", n!("Automatic")), ("1", n!("Console's own (fastest)")), ("2", "2x"), ("3", "3x"), ("4", "4x"), ("5", "5x"), ("6", "6x"), ("7", "7x"), ("8", "8x"), ("9", "9x"), ("10", "10x")] },
         Choice { set: "right_stick", name: n!("Right stick"), about: n!("The console has only one stick. The right one can press buttons, to turn the camera for example."),
                  values: &[("off", n!("Off")), ("buttons", n!("The four buttons")), ("direction_pad", n!("The D-pad")), ("shoulders", n!("L and R"))], when: When::Always },
         Choice { set: "texture_filter", name: n!("Textures"), about: n!("How textures look close up"),

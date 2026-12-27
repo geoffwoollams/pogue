@@ -542,20 +542,10 @@ fn fitting(c: Console, part: (u32, u32), strong: bool) -> &'static str {
     can().find(|s| s.0 >= need).or_else(|| can().last()).map_or("1", |s| s.1)
 }
 
-/// The options with a smaller picture for a part of a screen, unless the player chose its size.
-fn for_part(c: Console, o: &Options, part: Option<(u32, u32)>, strong: bool) -> Options {
-    let mut o = o.clone();
-    if let Some(part) = part {
-        let size = fitting(c, part, strong);
-        if !c.runner().resolutions().is_empty() {
-            if o.resolution == 0 {
-                o.resolution = size.parse().unwrap_or(1);
-            }
-        } else if c.runner().choices().iter().any(|c| c.set == "resolution") && !o.set.contains_key("resolution") {
-            o.set.insert("resolution".into(), size.into());
-        }
-    }
-    o
+/// The options each player's console is started with: with a smaller picture for a part of a screen, unless the game has a
+/// size of its own (`Console::in_force`).
+fn for_part(c: Console, o: &Options, setting: &str, part: Option<(u32, u32)>, strong: bool) -> Options {
+    c.in_force(o, setting, part.map(|p| fitting(c, p, strong)))
 }
 
 /// A graphics card with memory enough of its own is in this computer.
@@ -676,7 +666,7 @@ pub fn run(c: Console, key: &str, id: &str, k: &Known, o: &Options, more: &[OsSt
         let players = Players::only(device);
         let mut cmd = c.command();
         cmd.env(c.runner().data_var(), &data).env_remove(SEVERAL_VAR);
-        cmd.args(launch_args(c, &k, &for_part(c, o, parts.get(i).copied().flatten(), strong), &players, true)).args(more).arg(ONLY_PLAYERS);
+        cmd.args(launch_args(c, &k, &for_part(c, o, c.setting_size(&settings), parts.get(i).copied().flatten(), strong), &players, true)).args(more).arg(ONLY_PLAYERS);
         if let Some(name) = name_set(c, i + 1) {
             cmd.args(["--set", &name]);
         }
@@ -839,10 +829,17 @@ mod tests {
         // not what the player chose, nor on a whole screen
         let part = Some((960, 540));
         let mut o = Options::default();
-        assert_eq!(for_part(Console::Xbox, &o, None, true), o);
-        assert_eq!((for_part(Console::Xbox, &o, part, true).resolution, for_part(Console::Ps2, &o, part, true).set["resolution"].as_str()), (2, "2"));
+        assert_eq!(for_part(Console::Xbox, &o, "auto", None, true), o);
+        assert_eq!((for_part(Console::Xbox, &o, "auto", part, true).resolution, for_part(Console::Ps2, &o, "auto", part, true).set["resolution"].as_str()), (2, "2"));
+        // the console's setting is never made larger for a part of a screen, and may be made smaller
+        assert_eq!((for_part(Console::Xbox, &o, "1", part, true).resolution, for_part(Console::Xbox, &o, "4", part, true).resolution), (1, 2));
+        assert_eq!(for_part(Console::Xbox, &o, "4", None, true).resolution, 4);
+        assert_eq!(for_part(Console::Ps3, &o, "3", Some((1920, 1080)), true).set["resolution"], "1.5");
         o.resolution = 4;
-        assert_eq!(for_part(Console::Xbox, &o, part, true).resolution, 4);
+        assert_eq!(for_part(Console::Xbox, &o, "1", part, true).resolution, 4);
+        // Automatic for this game fits the part too, whatever the console's setting
+        o.resolution = crate::consoles::AUTOMATIC;
+        assert_eq!((for_part(Console::Xbox, &o, "1", part, true).resolution, for_part(Console::Xbox, &o, "1", None, true).resolution), (2, 0));
         let screens = [("A", (0, 0)), ("B", (1920, 0))].map(|(n, at)| Screen { name: n.into(), at, size: hd });
         assert_eq!((screen_at(&screens, (1920, 5)).unwrap().name.as_str(), screen_at(&screens, (0, 1080))), ("B", None));
     }

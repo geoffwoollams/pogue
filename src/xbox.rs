@@ -85,7 +85,7 @@ impl Runner for XboxPogue {
         s
     }
     fn resolutions(&self) -> &'static [(u8, &'static str)] {
-        &[(0, n!("Automatic")), (1, "1x (480p)"), (2, "2x (960p)"), (3, "3x (1440p)"), (4, "4x (1920p)"), (5, "5x (2400p)")]
+        &[(0, n!("Automatic")), (1, n!("Console's own, 480p (fastest)")), (2, "2x (960p)"), (3, "3x (1440p)"), (4, "4x (1920p)"), (5, "5x (2400p)")]
     }
 
     fn patches_of(&self, k: &Known) -> Option<Vec<OsString>> {

@@ -353,7 +353,7 @@ msgstr "Başarımlar"
 msgid "Ad servers can't be reached, so the app's ads don't load (as when offline)"
 msgstr "Reklam sunucularına ulaşılamaz, böylece uygulamanın reklamları yüklenmez (çevrimdışıyken olduğu gibi)"
 
-#: src/ui/consoles.rs:525
+#: src/ui/consoles.rs:549
 msgid "Add a BIOS…"
 msgstr "BIOS ekle…"
 
@@ -409,7 +409,7 @@ msgstr "Sürüm ekle…"
 msgid "Add an unpacked package folder…"
 msgstr "Açılmış bir paket klasörü ekle…"
 
-#: src/settings.rs:198
+#: src/settings.rs:200
 msgid "Add friends"
 msgstr "Arkadaş eklemek"
 
@@ -536,7 +536,7 @@ msgstr "Ekleniyor: {title} ({i}/{n})"
 msgid "Advanced"
 msgstr "Gelişmiş"
 
-#: src/settings.rs:429
+#: src/settings.rs:432
 #: src/ui/ready.rs:56
 msgid "Adventures and Flash"
 msgstr "Macera ve Flash"
@@ -549,7 +549,7 @@ msgstr "Yeniden başlatmadan sonra"
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr "wine-pogue güncellendikten sonra her oyunun prefix'ini bir kerede güncelle"
 
-#: src/settings.rs:423
+#: src/settings.rs:426
 msgid "All"
 msgstr "Tümü"
 
@@ -644,7 +644,7 @@ msgstr "Bir güncelleme yükleniyor: birkaç dakika sonra yeniden deneyin."
 msgid "An update is ready"
 msgstr "Bir güncelleme hazır"
 
-#: src/settings.rs:431
+#: src/settings.rs:434
 msgid "Android"
 msgstr "Android"
 
@@ -677,7 +677,7 @@ msgstr "Android oyunları için gereken şu öğe bu bilgisayarda yok: {list}. �
 msgid "Android games run on a small Android of their own, made for Pogue. You only ever see the game: Android starts and stops with it. Pogue has to download it once."
 msgstr "Android oyunları, Pogue için yapılmış kendilerine ait küçük bir Android üzerinde çalışır. Siz yalnızca oyunu görürsünüz: Android onunla birlikte başlar ve kapanır. Pogue'un bunu bir kez indirmesi gerekir."
 
-#: src/settings.rs:431
+#: src/settings.rs:434
 msgid "Android games set up in Pogue"
 msgstr "Pogue'da kurulan Android oyunları"
 
@@ -759,7 +759,7 @@ msgstr "Ok tuşları"
 msgid "Arrows or a controller to move, Enter or A to choose, Escape or B to close."
 msgstr "Hareket için oklar veya kumanda, seçmek için Enter veya A, kapatmak için Esc veya B."
 
-#: src/ui/consoles.rs:683
+#: src/ui/consoles.rs:707
 msgid "As evenly as possible. Turned off, they all share one screen: the one Pogue is on, or the main one where the desktop doesn't tell Pogue which that is."
 msgstr "Olabildiğince eşit biçimde. Kapatılırsa hepsi tek bir ekranı paylaşır: Pogue'un bulunduğu ekranı ya da masaüstü Pogue'a bunu bildirmiyorsa ana ekranı."
 
@@ -770,6 +770,10 @@ msgstr "Bu bilgisayar kadar hızlı"
 #: src/knownapps_schema.rs:151
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "Bu bilgisayarın öykünebildiği kadar hızlı: geç dönem DOS oyunları için (Quake, Duke Nukem 3D)"
+
+#: src/ui/consoles.rs:819
+msgid "As in Settings: {size}"
+msgstr "Ayarlar'daki gibi: {size}"
 
 #: src/standard.rs:135
 #: src/standard.rs:137
@@ -784,7 +788,7 @@ msgstr "Özgün boyutunda"
 msgid "As large as fits"
 msgstr "Sığdığı kadar büyük"
 
-#: src/ui/consoles.rs:533
+#: src/ui/consoles.rs:557
 msgid "As on Japanese consoles. Games made elsewhere may not follow it."
 msgstr "Japon konsollarındaki gibi. Başka yerlerde yapılan oyunlar buna uymayabilir."
 
@@ -883,7 +887,7 @@ msgid "Back to the game"
 msgstr "Oyuna dön"
 
 #: src/knownapps_schema.rs:199
-#: src/ui/visitor.rs:142
+#: src/ui/visitor.rs:146
 msgid "Backspace"
 msgstr "Backspace"
 
@@ -925,7 +929,7 @@ msgstr "Windows'u önyüklemek için wine-pogue'un 32 bit tarafı gerekir; bu wi
 msgid "Bring the game's window to the front"
 msgstr "Oyunun penceresini öne getir"
 
-#: src/settings.rs:197
+#: src/settings.rs:199
 msgid "Buy content"
 msgstr "İçerik satın almak"
 
@@ -982,7 +986,7 @@ msgstr "Ağda görünmeyenler: {names}. O bilgisayarın adresini Ayarlar, Ağ b�
 #: src/ui/bundle.rs:128
 #: src/ui/consoles.rs:208
 #: src/ui/consoles.rs:230
-#: src/ui/consoles.rs:675
+#: src/ui/consoles.rs:699
 #: src/ui/dialogs.rs:212
 #: src/ui/dialogs.rs:235
 #: src/ui/dialogs.rs:269
@@ -1043,7 +1047,7 @@ msgstr "Kart boyutu, ızgara görünümü için"
 msgid "Cards show what UWP apps put on their tiles, as the Start menu would: their news, weather, messages and badges, turning over every few seconds. Off: the app's logo."
 msgstr "Kartlar, UWP uygulamalarının kutucuklarına koyduklarını Başlat menüsündeki gibi gösterir: haberleri, hava durumu, mesajları ve rozetleri, birkaç saniyede bir dönerek. Kapalı: uygulamanın logosu."
 
-#: src/ui/visitor.rs:233
+#: src/ui/visitor.rs:238
 msgid "Change"
 msgstr "Değiştir"
 
@@ -1051,11 +1055,11 @@ msgstr "Değiştir"
 msgid "Change the code"
 msgstr "Kodu değiştir"
 
-#: src/ui/visitor.rs:215
+#: src/ui/visitor.rs:220
 msgid "Change your name…"
 msgstr "Adını değiştir…"
 
-#: src/ui/consoles.rs:327
+#: src/ui/consoles.rs:320
 msgid "Changes made by players can crash the game or harm its saves."
 msgstr "Oyuncuların yaptığı değişiklikler oyunu çökertebilir veya kayıtlarına zarar verebilir."
 
@@ -1063,7 +1067,7 @@ msgstr "Oyuncuların yaptığı değişiklikler oyunu çökertebilir veya kayıt
 msgid "Changes that suit it to Pogue, listed before they're made"
 msgstr "Onu Pogue'a uyduran değişiklikler; yapılmadan önce listelenir"
 
-#: src/ui/consoles.rs:339
+#: src/ui/consoles.rs:332
 msgid "Changes to this game made by its players. They count from its next start."
 msgstr "Bu oyunun oyuncuları tarafından yapılan değişiklikler. Oyunun bir sonraki başlatılışından itibaren geçerli olur."
 
@@ -1071,7 +1075,7 @@ msgstr "Bu oyunun oyuncuları tarafından yapılan değişiklikler. Oyunun bir s
 msgid "Change…"
 msgstr "Değiştir…"
 
-#: src/settings.rs:194
+#: src/settings.rs:196
 msgid "Chat with other players"
 msgstr "Diğer oyuncularla sohbet etmek"
 
@@ -1190,12 +1194,12 @@ msgstr "Bu uygulamanın başka bir sürümünü seçin. Diğerlerinin yanında, 
 msgid "Choose icon…"
 msgstr "Simge seç…"
 
-#: src/ui/consoles.rs:492
+#: src/ui/consoles.rs:485
 #: src/ui/sidebar.rs:144
 msgid "Choose its folder…"
 msgstr "Klasörünü seç…"
 
-#: src/ui/consoles.rs:489
+#: src/ui/consoles.rs:482
 msgid "Choose the file…"
 msgstr "Dosyayı seç…"
 
@@ -1258,7 +1262,7 @@ msgstr "Profil resminizi seçin"
 msgid "Choose…"
 msgstr "Seç…"
 
-#: src/ui/consoles.rs:532
+#: src/ui/consoles.rs:556
 msgid "Circle confirms, and cross goes back"
 msgstr "Daire onaylar, çarpı geri döner"
 
@@ -1279,7 +1283,7 @@ msgstr "Klasik macera oyunu"
 msgid "Classic adventures"
 msgstr "Klasik macera oyunları"
 
-#: src/settings.rs:429
+#: src/settings.rs:432
 msgid "Classic adventures and Flash games set up in Pogue"
 msgstr "Pogue'da kurulan klasik macera ve Flash oyunları"
 
@@ -1302,7 +1306,7 @@ msgstr "Güncellemek için tıklayın"
 
 #: src/run_mode.rs:262
 #: src/ui/arcade.rs:429
-#: src/ui/consoles.rs:476
+#: src/ui/consoles.rs:469
 #: src/ui/dialogs.rs:287
 #: src/ui/dialogs.rs:479
 #: src/ui/folders.rs:257
@@ -1312,7 +1316,7 @@ msgstr "Güncellemek için tıklayın"
 #: src/ui/nearby.rs:369
 #: src/ui/nearby.rs:430
 #: src/ui/nearby.rs:660
-#: src/ui/visitor.rs:262
+#: src/ui/visitor.rs:268
 msgid "Close"
 msgstr "Kapat"
 
@@ -1373,7 +1377,7 @@ msgstr "Renkler"
 msgid "Comes along, as it is missing here:"
 msgstr "Burada eksik olduğu için birlikte geliyor:"
 
-#: src/ui/consoles.rs:696
+#: src/ui/consoles.rs:720
 msgid "Computers that aren't found"
 msgstr "Bulunamayan bilgisayarlar"
 
@@ -1391,7 +1395,7 @@ msgstr "{name} ile bağlantı kuruluyor"
 msgid "Connecting to {name} again"
 msgstr "{name} ile yeniden bağlantı kuruluyor"
 
-#: src/ui/consoles.rs:697
+#: src/ui/consoles.rs:721
 msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
 msgstr "Konsol oyunları, ağınızdaki ve çoğu VPN'deki diğer bilgisayarları kendiliğinden bulur. Biri bulunamazsa adresini veya adını buraya yazın."
 
@@ -1399,12 +1403,26 @@ msgstr "Konsol oyunları, ağınızdaki ve çoğu VPN'deki diğer bilgisayarlar�
 msgid "Console games: a folder with one or more…"
 msgstr "Konsol oyunları: içinde bir veya daha fazlası bulunan bir klasör…"
 
+#: src/playstation.rs:116
+#: src/standard.rs:78
+msgid "Console's own (fastest)"
+msgstr "Özgün çözünürlük (en hızlı)"
+
+#: src/xbox.rs:88
+msgid "Console's own, 480p (fastest)"
+msgstr "Özgün çözünürlük, 480p (en hızlı)"
+
+#: src/ps3.rs:30
+#: src/xbox360.rs:83
+msgid "Console's own, 720p (fastest)"
+msgstr "Özgün çözünürlük, 720p (en hızlı)"
+
 #: src/ui/dialogs.rs:122
 msgid "Consoles"
 msgstr "Konsollar"
 
 #: src/ui/android.rs:195
-#: src/ui/visitor.rs:192
+#: src/ui/visitor.rs:197
 msgid "Continue"
 msgstr "Devam"
 
@@ -1433,7 +1451,7 @@ msgid "Controller type"
 msgstr "Kumanda türü"
 
 #: src/playstation.rs:120
-#: src/ui/consoles.rs:321
+#: src/ui/consoles.rs:314
 msgid "Controller vibration"
 msgstr "Kumanda titreşimi"
 
@@ -1519,9 +1537,9 @@ msgid "Couldn't save the options: {error}"
 msgstr "Seçenekler kaydedilemedi: {error}"
 
 #: src/ui/android.rs:254
-#: src/ui/consoles.rs:353
-#: src/ui/consoles.rs:670
-#: src/ui/consoles.rs:753
+#: src/ui/consoles.rs:346
+#: src/ui/consoles.rs:694
+#: src/ui/consoles.rs:777
 msgid "Couldn't save the options: {e}"
 msgstr "Seçenekler kaydedilemedi: {e}"
 
@@ -1619,7 +1637,7 @@ msgstr "Kayıtlarını ve önceki kayıtların yedeklerini de sil (bu geri alın
 msgid "Delete what the game installed too ({size})"
 msgstr "Oyunun yüklediklerini de sil ({size})"
 
-#: src/ui/consoles.rs:517
+#: src/ui/consoles.rs:541
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Pogue'un kopyasını siler. Sizin dosyanız kalır."
 
@@ -1658,7 +1676,7 @@ msgstr "Kapat"
 msgid "Do not disturb"
 msgstr "Rahatsız etmeyin"
 
-#: src/ui/consoles.rs:421
+#: src/ui/consoles.rs:414
 msgid "Do you trust this game?"
 msgstr "Bu oyuna güveniyor musunuz?"
 
@@ -1831,7 +1849,7 @@ msgstr "Eşit noktalar: konsolun her noktası aynı büyüklükte olur. Doldur: 
 msgid "Every five minutes and when it is closed, if the game can be saved then, apart from your own saves"
 msgstr "Beş dakikada bir ve kapatılırken, oyun o anda kaydedilebiliyorsa; sizin kayıtlarınızdan ayrı tutulur"
 
-#: src/settings.rs:423
+#: src/settings.rs:426
 msgid "Every game in the library"
 msgstr "Kütüphanedeki tüm oyunlar"
 
@@ -1847,19 +1865,19 @@ msgstr "Oyun herkeste var ve hepiniz birbirinizi görüyorsunuz."
 msgid "Everyone at this computer, each with a console and a part of the screen of their own"
 msgstr "Bu bilgisayardaki herkes, her birinin kendi konsolu ve ekranda kendi bölümüyle"
 
-#: src/ui/consoles.rs:596
+#: src/ui/consoles.rs:620
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own LAN menu, so the game needs to have one."
 msgstr "Herkesin kendi konsolu ve ekranda kendi bölümü olur. Sonra oyunun kendi LAN menüsünde buluşursunuz; bu yüzden oyunda böyle bir menü olmalıdır."
 
-#: src/ui/consoles.rs:594
+#: src/ui/consoles.rs:618
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own System Link menu, so the game needs to have one."
 msgstr "Herkesin kendi konsolu ve ekranda kendi bölümü olur. Sonra oyunun kendi System Link menüsünde buluşursunuz; bu yüzden oyunda böyle bir menü olmalıdır."
 
-#: src/ui/consoles.rs:595
+#: src/ui/consoles.rs:619
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own link cable menu, so the game needs to have one."
 msgstr "Herkesin kendi konsolu ve ekranda kendi bölümü olur. Sonra oyunun kendi bağlantı kablosu menüsünde buluşursunuz; bu yüzden oyunda böyle bir menü olmalıdır."
 
-#: src/ui/consoles.rs:597
+#: src/ui/consoles.rs:621
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own menu for playing with others, so the game needs to have one."
 msgstr "Herkesin kendi konsolu ve ekranda kendi bölümü olur. Sonra oyunun kendi çok oyunculu menüsünde buluşursunuz; bu yüzden oyunda böyle bir menü olmalıdır."
 
@@ -1867,7 +1885,7 @@ msgstr "Herkesin kendi konsolu ve ekranda kendi bölümü olur. Sonra oyunun ken
 msgid "Everything for this game in one menu (Space, or X on a controller)"
 msgstr "Bu oyunla ilgili her şey tek bir menüde (Boşluk ya da kumandada X)"
 
-#: src/ui/consoles.rs:718
+#: src/ui/consoles.rs:742
 msgid "Everything is player 1's unless you change it here. This counts for every {console} game, from its next start."
 msgstr "Burada değiştirmediğiniz sürece hepsi 1. oyuncunundur. Bu, her {console} oyunu için bir sonraki başlatılışından itibaren geçerlidir."
 
@@ -1929,7 +1947,7 @@ msgstr "Dışa aktarıldı: {folder}. start.sh ile başlatın; seçenekler game.
 msgid "Exporting {title}"
 msgstr "Dışa aktarılıyor: {title}"
 
-#: src/settings.rs:432
+#: src/settings.rs:435
 msgid "External"
 msgstr "Harici"
 
@@ -1946,7 +1964,7 @@ msgid "Fast"
 msgstr "Hızlı"
 
 #: src/playstation.rs:118
-#: src/ui/consoles.rs:315
+#: src/ui/consoles.rs:308
 msgid "Faster loading"
 msgstr "Daha hızlı yükleme"
 
@@ -2071,9 +2089,13 @@ msgstr "Normal bir Windows oyunu için: .exe dosyası"
 msgid "For an internet café or a club, where many people play at this computer. It is locked until you give a visitor time, and locks again when the time is over. A visitor sees the games and nothing else of Pogue, and what they save goes when their session ends. Your own saves are never touched."
 msgstr "Bu bilgisayarda birçok kişinin oynadığı internet kafeler ve kulüpler için. Siz bir ziyaretçiye süre verene kadar bilgisayar kilitlidir, süre dolunca yeniden kilitlenir. Ziyaretçi yalnızca oyunları görür, Pogue'un geri kalanını görmez; kaydettikleri de oturumu bitince silinir. Sizin kayıtlarınıza hiçbir zaman dokunulmaz."
 
-#: src/ui/consoles.rs:324
+#: src/ui/consoles.rs:317
 msgid "For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game"
 msgstr "Deneme sürümü olarak başlayıp tam oyunun kilidini açmayı öneren arcade oyunları ve bunları içeren diskler için"
+
+#: src/ui/consoles.rs:518
+msgid "For every game of the console, from its next start, unless the game's own options say otherwise. If games are slow, try the console's own resolution."
+msgstr "Oyunun kendi seçenekleri başka bir şey söylemedikçe, bu konsolun her oyunu için bir sonraki başlatılışından itibaren geçerlidir. Oyunlar yavaşsa konsolun özgün çözünürlüğünü deneyin."
 
 #: src/knownapps_schema.rs:149
 msgid "For games from 1989 to 1991"
@@ -2091,7 +2113,7 @@ msgstr "Seslendirmesi olan oyunlar için"
 msgid "For that, others see you too: your gamertag, your picture and the game you're playing. Nothing else, and only Pogues on your own network and VPNs."
 msgstr "Bunun için başkaları da sizi görür: oyuncu etiketinizi, resminizi ve oynadığınız oyunu. Başka hiçbir şey görünmez; bunları da yalnızca kendi ağınızdaki ve VPN'lerinizdeki Pogue'lar görür."
 
-#: src/ui/consoles.rs:508
+#: src/ui/consoles.rs:532
 msgid "For the games of the PlayStation and most other consoles, from their next start. The one that saves power makes a laptop last longer and is slower."
 msgstr "PlayStation ve diğer konsolların çoğunun oyunları için, bir sonraki başlatılışlarından itibaren. Güç tasarruflu olan, dizüstü bilgisayarın pilini daha uzun süre dayandırır ama daha yavaştır."
 
@@ -2240,7 +2262,7 @@ msgstr "Oyunlara konumun kapalı olduğu söylenir ve Pogue onu bir daha aramaz"
 msgid "Games can't be started until this finishes."
 msgstr "Bu bitene kadar oyunlar başlatılamaz."
 
-#: src/ui/visitor.rs:110
+#: src/ui/visitor.rs:113
 msgid "Games can't show every letter or sign. They call you {name}."
 msgstr "Oyunlar her harfi veya işareti gösteremez. Oyunlarda adınız {name}."
 
@@ -2248,15 +2270,15 @@ msgstr "Oyunlar her harfi veya işareti gösteremez. Oyunlarda adınız {name}."
 msgid "Games fill the whole screen, without a title bar. Move the pointer to the very top of the screen, then down onto the small tab that appears there, and the title bar slides down: close the game there, or make it a window or minimise it."
 msgstr "Oyunlar başlık çubuğu olmadan tüm ekranı kaplar. İşaretçiyi ekranın en üstüne götürün, sonra orada beliren küçük sekmenin üzerine indirin; başlık çubuğu aşağı kayar: oyunu oradan kapatın, pencereye alın veya simge durumuna küçültün."
 
-#: src/settings.rs:427
+#: src/settings.rs:430
 msgid "Games for Nintendo's consoles, set up in Pogue"
 msgstr "Pogue'da kurulan, Nintendo konsollarına ait oyunlar"
 
-#: src/settings.rs:428
+#: src/settings.rs:431
 msgid "Games for Sega's consoles, set up in Pogue"
 msgstr "Pogue'da kurulan, Sega konsollarına ait oyunlar"
 
-#: src/settings.rs:426
+#: src/settings.rs:429
 msgid "Games for every PlayStation, set up in Pogue"
 msgstr "Pogue'da kurulan, tüm PlayStation konsollarına ait oyunlar"
 
@@ -2309,7 +2331,7 @@ msgstr "Klasörlerinizdeki yüklenebilir oyunlar"
 msgid "Games will see {name}."
 msgstr "Oyunlar {name} adını görecek."
 
-#: src/ui/visitor.rs:240
+#: src/ui/visitor.rs:246
 msgid "Games you have open get the new name at their next start."
 msgstr "Açık oyunlarınız yeni adı bir sonraki başlatılışlarında alır."
 
@@ -2388,7 +2410,7 @@ msgstr "Buna dön"
 msgid "Going back changes the saves of every game on this card."
 msgstr "Geri dönmek, bu karttaki tüm oyunların kayıtlarını değiştirir."
 
-#: src/ui/consoles.rs:503
+#: src/ui/consoles.rs:527
 msgid "Graphics card"
 msgstr "Ekran kartı"
 
@@ -2451,16 +2473,16 @@ msgid "High"
 msgstr "Yüksek"
 
 #: src/playstation.rs:114
-msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display and the graphics card."
-msgstr "Yükseldikçe görüntü keskinleşir, ekran kartının işi artar. Otomatik, ekrana ve ekran kartına göre ayarlanır."
+msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display and the graphics card. If a game is slow, try the console's own resolution."
+msgstr "Yükseldikçe görüntü keskinleşir, ekran kartının işi artar. Otomatik, ekrana ve ekran kartına göre ayarlanır. Bir oyun yavaşsa konsolun özgün çözünürlüğünü deneyin."
 
-#: src/ui/consoles.rs:284
-msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display on a graphics card with enough memory, and is 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
-msgstr "Yükseldikçe görüntü keskinleşir, ekran kartının işi artar. Otomatik, yeterli belleği olan bir ekran kartında ekrana göre ayarlanır, işlemcinin tümleşik grafiklerinde ise 1x demektir. Oyunda bir şey yanlış görünüyorsa 1x'i deneyin."
+#: src/ui/consoles.rs:276
+msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display on a graphics card with enough memory, and is the console's own on a processor's built-in graphics. If a game is slow, or something looks wrong in it, try the console's own resolution."
+msgstr "Yükseldikçe görüntü keskinleşir, ekran kartının işi artar. Otomatik, yeterli belleği olan bir ekran kartında ekrana göre ayarlanır, işlemcinin tümleşik grafiklerinde ise konsolun özgün çözünürlüğü demektir. Bir oyun yavaşsa veya içinde bir şey yanlış görünüyorsa konsolun özgün çözünürlüğünü deneyin."
 
-#: src/ui/consoles.rs:283
-msgid "Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
-msgstr "Yükseldikçe görüntü keskinleşir, ekran kartının işi artar. Otomatik, yeterli belleği olan bir ekran kartında 2x, işlemcinin tümleşik grafiklerinde 1x demektir. Oyunda bir şey yanlış görünüyorsa 1x'i deneyin."
+#: src/ui/consoles.rs:275
+msgid "Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and the console's own on a processor's built-in graphics. If a game is slow, or something looks wrong in it, try the console's own resolution."
+msgstr "Yükseldikçe görüntü keskinleşir, ekran kartının işi artar. Otomatik, yeterli belleği olan bir ekran kartında 2x, işlemcinin tümleşik grafiklerinde ise konsolun özgün çözünürlüğü demektir. Bir oyun yavaşsa veya içinde bir şey yanlış görünüyorsa konsolun özgün çözünürlüğünü deneyin."
 
 #: src/knownapps_schema.rs:204
 msgid "Home"
@@ -2642,7 +2664,7 @@ msgstr "Uygulamalar menüsünde ve masaüstünde"
 msgid "In the colours a Game Boy Color gives this game, in gray, or in green"
 msgstr "Bir Game Boy Color'ın bu oyuna verdiği renklerle, gri veya yeşil"
 
-#: src/ui/consoles.rs:320
+#: src/ui/consoles.rs:313
 msgid "In the top left corner of the game"
 msgstr "Oyunun sol üst köşesinde"
 
@@ -2973,7 +2995,7 @@ msgstr "Oyuna katıl"
 msgid "Join a game…"
 msgstr "Oyuna katıl…"
 
-#: src/settings.rs:193
+#: src/settings.rs:195
 msgid "Join parties"
 msgstr "Partilere katılmak"
 
@@ -3037,13 +3059,13 @@ msgstr "Buradakileri tut"
 msgid "Keep them all as they are"
 msgstr "Hepsini olduğu gibi bırak"
 
-#: src/ui/consoles.rs:719
+#: src/ui/consoles.rs:743
 #: src/ui/tutorial.rs:190
 msgid "Keyboard"
 msgstr "Klavye"
 
 #: src/standard.rs:111
-#: src/ui/consoles.rs:609
+#: src/ui/consoles.rs:633
 msgid "Keyboard and mouse"
 msgstr "Klavye ve fare"
 
@@ -3241,7 +3263,7 @@ msgstr "Linux oyunu"
 msgid "Linux games"
 msgstr "Linux oyunları"
 
-#: src/settings.rs:430
+#: src/settings.rs:433
 msgid "Linux games set up in Pogue"
 msgstr "Pogue'da kurulan Linux oyunları"
 
@@ -3319,7 +3341,7 @@ msgstr "Steam, Lutris, Heroic ve Bottles oyunları aranıyor…"
 msgid "Looking for a PlayStation 2 BIOS"
 msgstr "PlayStation 2 BIOS'u aranıyor"
 
-#: src/ui/consoles.rs:637
+#: src/ui/consoles.rs:661
 msgid "Looking for controllers…"
 msgstr "Kumandalar aranıyor…"
 
@@ -3345,7 +3367,7 @@ msgstr "Neyi yüklediğine bakılıyor"
 msgid "Looking for what to download"
 msgstr "Nelerin indirileceğine bakılıyor"
 
-#: src/ui/consoles.rs:483
+#: src/ui/consoles.rs:476
 msgid "Looking in your Downloads folder…"
 msgstr "İndirilenler klasörünüze bakılıyor…"
 
@@ -3492,7 +3514,7 @@ msgstr "Bu bilgisayarda eksik: {list}."
 msgid "More in the sidebar."
 msgstr "Daha fazlası kenar çubuğunda."
 
-#: src/ui/consoles.rs:297
+#: src/ui/consoles.rs:290
 msgid "More options"
 msgstr "Diğer seçenekler"
 
@@ -3644,7 +3666,7 @@ msgstr "Her başlangıçta Hoş Geldiniz penceresi yok"
 msgid "No add-ons are listed for this game."
 msgstr "Bu oyun için listelenmiş eklenti yok."
 
-#: src/ui/consoles.rs:745
+#: src/ui/consoles.rs:769
 msgid "No controller is plugged in."
 msgstr "Takılı bir kumanda yok."
 
@@ -3757,8 +3779,8 @@ msgstr "Henüz yüklenmedi: başlatın, Windows şuradan yüklenecek: {media}."
 
 #: src/background.rs:230
 #: src/ui/arcade.rs:642
-#: src/ui/consoles.rs:435
-#: src/ui/consoles.rs:495
+#: src/ui/consoles.rs:428
+#: src/ui/consoles.rs:488
 #: src/ui/dialogs.rs:421
 #: src/ui/nearby.rs:197
 #: src/ui/nearby.rs:206
@@ -3811,7 +3833,7 @@ msgstr "Bilgisayarın ötesine hiçbir şey ulaşamaz: internet yok, yerel ağ o
 msgid "Nothing beyond this computer is reachable: no internet, no LAN games"
 msgstr "Bu bilgisayarın ötesine hiçbir şey ulaşamaz: internet yok, yerel ağ oyunu yok"
 
-#: src/ui/consoles.rs:616
+#: src/ui/consoles.rs:640
 msgid "Nothing left"
 msgstr "Hiçbir şey kalmadı"
 
@@ -3850,7 +3872,7 @@ msgid "Off, Pogue stays behind the game, with no glimpse of the desktop while it
 msgstr "Kapalıyken Pogue oyunun arkasında kalır; oyun başlarken veya kapanırken masaüstü hiç görünmez. Her iki durumda da oyun kapandığında yeniden öne gelir."
 
 #: src/playstation.rs:120
-#: src/ui/consoles.rs:321
+#: src/ui/consoles.rs:314
 msgid "Off, no controller shakes in this game"
 msgstr "Kapalıyken bu oyunda hiçbir kumanda titremez"
 
@@ -3964,7 +3986,7 @@ msgstr "start.sh, game.conf ve oyun dosyalarının açıkta durduğu bir klasör
 msgid "One file with these games, their pictures and settings, to add them to Pogue on another computer"
 msgstr "Bu oyunları, resimlerini ve ayarlarını içeren tek bir dosya; onları başka bir bilgisayarda Pogue'a eklemek için"
 
-#: src/ui/consoles.rs:524
+#: src/ui/consoles.rs:548
 msgid "One is enough. With several, each game gets the one from its own part of the world."
 msgstr "Bir tane yeter. Birden fazlaysa her oyun kendi bölgesininkini kullanır."
 
@@ -3976,7 +3998,7 @@ msgstr "Biri büyük"
 msgid "One more step for Android games"
 msgstr "Android oyunları için bir adım daha"
 
-#: src/settings.rs:192
+#: src/settings.rs:194
 msgid "Online and LAN multiplayer sessions"
 msgstr "Çevrimiçi ve yerel ağda çok oyunculu oturumlar"
 
@@ -4117,7 +4139,7 @@ msgstr "{version} sürümünün seçenekleri"
 msgid "Or choose a town or city"
 msgstr "Ya da bir kasaba veya şehir seçin"
 
-#: src/settings.rs:425
+#: src/settings.rs:428
 msgid "Original Xbox and Xbox 360 games set up in Pogue"
 msgstr "Pogue'da kurulan ilk Xbox ve Xbox 360 oyunları"
 
@@ -4149,7 +4171,7 @@ msgstr "Diğer eklentiler (StoreId:OfferToken:Durable, her satıra bir tane):"
 msgid "Other environment variables (NAME=value, one per line):"
 msgstr "Diğer ortam değişkenleri (AD=değer, her satıra bir tane):"
 
-#: src/settings.rs:432
+#: src/settings.rs:435
 msgid "Other launchers' games: Steam, Lutris, Heroic and Bottles"
 msgstr "Diğer başlatıcıların oyunları: Steam, Lutris, Heroic ve Bottles"
 
@@ -4242,7 +4264,7 @@ msgstr "Paradise PVGA1A"
 msgid "Parental controls"
 msgstr "Ebeveyn denetimleri"
 
-#: src/settings.rs:193
+#: src/settings.rs:195
 msgid "Party chat and joining friends' parties"
 msgstr "Parti sohbeti ve arkadaşların partilerine katılma"
 
@@ -4338,7 +4360,7 @@ msgstr "Tam piksel, tarama çizgili"
 msgid "Pixels"
 msgstr "Pikseller"
 
-#: src/ui/consoles.rs:471
+#: src/ui/consoles.rs:464
 msgid "Play"
 msgstr "Oyna"
 
@@ -4346,7 +4368,7 @@ msgstr "Oyna"
 msgid "Play media in another process"
 msgstr "Medyayı başka bir işlemde oynatmak"
 
-#: src/settings.rs:192
+#: src/settings.rs:194
 msgid "Play multiplayer games"
 msgstr "Çok oyunculu oyunlar oynamak"
 
@@ -4379,7 +4401,7 @@ msgstr "PlayStation 2 oyunu"
 msgid "PlayStation 2 games also need a file from you, their BIOS: choose PlayStation games below to add it."
 msgstr "PlayStation 2 oyunları için sizden bir dosya da gerekir, yani BIOS: eklemek için aşağıdan “PlayStation oyunları” satırını seçin."
 
-#: src/ui/consoles.rs:479
+#: src/ui/consoles.rs:472
 msgid "PlayStation 2 games need the BIOS of a PlayStation 2, a file only you can bring. Drop yours on this window, its file or the folder it is in, or choose it here."
 msgstr "PlayStation 2 oyunları bir PlayStation 2'nin BIOS'unu gerektirir; bu dosyayı yalnızca siz sağlayabilirsiniz. Kendinizinkini, dosyasını ya da bulunduğu klasörü bu pencereye bırakın veya buradan seçin."
 
@@ -4403,11 +4425,11 @@ msgstr "PlayStation oyunu"
 msgid "PlayStation games"
 msgstr "PlayStation oyunları"
 
-#: src/ui/consoles.rs:540
+#: src/ui/consoles.rs:564
 msgid "PlayStation games aren't set up yet: drop one on Pogue."
 msgstr "PlayStation oyunları henüz kurulmadı: Pogue'un üzerine bir tane bırakın."
 
-#: src/ui/consoles.rs:641
+#: src/ui/consoles.rs:665
 msgid "Player 1 has your saves. The others have saves of their own, kept for the next time."
 msgstr "1. oyuncu sizin kayıtlarınızı kullanır. Diğerlerinin kendi kayıtları vardır ve bir dahaki sefere saklanır."
 
@@ -4419,10 +4441,10 @@ msgstr "Oyuncu adları"
 msgid "Player profile"
 msgstr "Oyuncu profili"
 
-#: src/instances.rs:685
-#: src/ui/consoles.rs:615
-#: src/ui/consoles.rs:732
-#: src/ui/consoles.rs:734
+#: src/instances.rs:675
+#: src/ui/consoles.rs:639
+#: src/ui/consoles.rs:756
+#: src/ui/consoles.rs:758
 #: src/ui/history.rs:48
 msgid "Player {n}"
 msgstr "{n}. oyuncu"
@@ -4431,7 +4453,7 @@ msgstr "{n}. oyuncu"
 msgid "Player {n}: the memory card all games share"
 msgstr "{n}. oyuncu: tüm oyunların paylaştığı hafıza kartı"
 
-#: src/ui/consoles.rs:601
+#: src/ui/consoles.rs:625
 #: src/ui/sidebar.rs:438
 msgid "Players"
 msgstr "Oyuncular"
@@ -4488,7 +4510,7 @@ msgstr "Pogue bir sonraki açılışında da yeniden dener."
 msgid "Pogue and its games start fullscreen, for a Steam Deck or a TV. F11 switches back."
 msgstr "Pogue ve oyunları Steam Deck veya televizyon için tam ekran başlar. F11 geri döndürür."
 
-#: src/ui/consoles.rs:423
+#: src/ui/consoles.rs:416
 msgid "Pogue asks this once for each game."
 msgstr "Pogue bunu her oyun için bir kez sorar."
 
@@ -4548,7 +4570,7 @@ msgstr "Pogue hâlâ çalışıyor"
 msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, and the others are offered for installing. The files stay where they are."
 msgstr "Pogue, başlarken ve açık olduğu sürece bu klasörlerde oyun arar. Hemen oynanabilen oyunlar kütüphaneye eklenir, diğerlerini yüklemeniz önerilir. Dosyalar olduğu yerde kalır."
 
-#: src/ui/consoles.rs:480
+#: src/ui/consoles.rs:473
 msgid "Pogue makes a copy of its own and leaves yours where it is. One is enough for every game."
 msgstr "Pogue kendine bir kopya alır, sizinkini olduğu yerde bırakır. Bir tane bütün oyunlara yeter."
 
@@ -4678,11 +4700,11 @@ msgstr "İçeriğini ekran yakalamaya karşı korumak"
 msgid "Provide web sign-in to other apps"
 msgstr "Diğer uygulamalara web oturum açma sağlamak"
 
-#: src/settings.rs:197
+#: src/settings.rs:199
 msgid "Purchases in games and add-ons"
 msgstr "Oyun içi ve eklenti satın alımları"
 
-#: src/ui/consoles.rs:705
+#: src/ui/consoles.rs:729
 msgid "Put commas between several. It counts for the games of every console, from their next start."
 msgstr "Birden fazlaysa aralarına virgül koyun. Bu, tüm konsolların oyunları için bir sonraki başlatılışlarından itibaren geçerlidir."
 
@@ -4802,7 +4824,7 @@ msgid "Reading {file}"
 msgstr "Okunuyor: {file}"
 
 #: src/playstation.rs:118
-#: src/ui/consoles.rs:315
+#: src/ui/consoles.rs:308
 msgid "Reads the disc faster than the console could. A few games have trouble with it."
 msgstr "Diski konsolun yapabildiğinden daha hızlı okur. Birkaç oyun bununla sorun yaşar."
 
@@ -4868,7 +4890,7 @@ msgid "Registering the game in its prefix"
 msgstr "Oyun prefix'ine kaydediliyor"
 
 #: src/ui/consoles.rs:225
-#: src/ui/consoles.rs:517
+#: src/ui/consoles.rs:541
 #: src/ui/dialogs.rs:208
 #: src/ui/dialogs.rs:445
 #: src/ui/folders.rs:269
@@ -5014,7 +5036,7 @@ msgstr "Değiştir (buradakilerin önce yedeği alınır)"
 msgid "Report no internet connection to the app"
 msgstr "Uygulamaya internet bağlantısı olmadığını bildir"
 
-#: src/ui/consoles.rs:747
+#: src/ui/consoles.rs:771
 #: src/ui/windows.rs:949
 #: src/ui/windows.rs:1255
 #: src/ui/windows.rs:1381
@@ -5028,7 +5050,8 @@ msgstr "Varsayılanlara sıfırla"
 #: src/standard.rs:77
 #: src/standard.rs:102
 #: src/standard.rs:138
-#: src/ui/consoles.rs:275
+#: src/ui/consoles.rs:499
+#: src/ui/consoles.rs:824
 msgid "Resolution"
 msgstr "Çözünürlük"
 
@@ -5074,7 +5097,7 @@ msgstr "Sağ çubuk"
 msgid "Right stick click (R3)"
 msgstr "Sağ çubuk tıklaması (R3)"
 
-#: src/ui/consoles.rs:312
+#: src/ui/consoles.rs:305
 msgid "Roads, floors and walls stay sharp into the distance. In rare cases something looks wrong with it."
 msgstr "Yollar, zeminler ve duvarlar uzakta da keskin kalır. Nadiren bir şey yanlış görünebilir."
 
@@ -5259,7 +5282,7 @@ msgstr "İkinci hafıza kartı"
 msgid "See all keyboard and mouse input"
 msgstr "Tüm klavye ve fare girdisini görmek"
 
-#: src/settings.rs:196
+#: src/settings.rs:198
 msgid "See content other players made"
 msgstr "Diğer oyuncuların yaptığı içerikleri görmek"
 
@@ -5271,7 +5294,7 @@ msgstr "Öndeyken klavye girdisini görmek"
 msgid "See other apps' processes and memory"
 msgstr "Diğer uygulamaların işlemlerini ve belleğini görmek"
 
-#: src/settings.rs:199
+#: src/settings.rs:201
 msgid "See other players' profiles"
 msgstr "Diğer oyuncuların profillerini görmek"
 
@@ -5366,7 +5389,7 @@ msgstr "Gönderiliyor"
 msgid "Sending ({n} of {of}): {what}"
 msgstr "Gönderiliyor ({n}/{of}): {what}"
 
-#: src/settings.rs:198
+#: src/settings.rs:200
 msgid "Sending and accepting friend requests"
 msgstr "Arkadaşlık istekleri gönderme ve kabul etme"
 
@@ -5452,11 +5475,11 @@ msgstr "Ayarlar"
 msgid "Settings can show hidden games again"
 msgstr "Gizli oyunlar Ayarlar'dan yeniden gösterilebilir"
 
-#: src/ui/consoles.rs:535
+#: src/ui/consoles.rs:559
 msgid "Settings made for each game are used by themselves. The last ones came: {when}"
 msgstr "Her oyun için hazırlanmış ayarlar kendiliğinden kullanılır. Son güncelleme: {when}"
 
-#: src/ui/consoles.rs:303
+#: src/ui/consoles.rs:296
 msgid "Settings made for this game"
 msgstr "Bu oyun için hazırlanmış ayarlar"
 
@@ -5481,7 +5504,7 @@ msgstr "Kurulum programı disketlerini tek tek ister: hepsi zaten A: sürücüs�
 msgid "Setup runs by itself, without questions, then Windows starts as it will each time."
 msgstr "Kurulum soru sormadan kendi kendine ilerler, ardından Windows artık her seferinde olduğu gibi başlar."
 
-#: src/ui/consoles.rs:681
+#: src/ui/consoles.rs:705
 msgid "Several players at this computer"
 msgstr "Bu bilgisayarda birden çok oyuncu"
 
@@ -5494,7 +5517,7 @@ msgstr "Birden çok oyuncu…"
 msgid "Share a folder with its publisher's other apps"
 msgstr "Yayıncısının diğer uygulamalarıyla bir klasör paylaşmak"
 
-#: src/settings.rs:200
+#: src/settings.rs:202
 msgid "Share and broadcast"
 msgstr "Paylaşmak ve yayın yapmak"
 
@@ -5502,7 +5525,7 @@ msgstr "Paylaşmak ve yayın yapmak"
 msgid "Shared"
 msgstr "Ortak"
 
-#: src/settings.rs:200
+#: src/settings.rs:202
 msgid "Sharing clips and screenshots, social networks and broadcasting"
 msgstr "Klip ve ekran görüntüsü paylaşma, sosyal ağlar ve yayın"
 
@@ -5543,7 +5566,7 @@ msgstr "Satırlar arasında koyu çizgiler olan, tam sayı boyutlarında keskin 
 msgid "Sharp, smoothed edges"
 msgstr "Keskin, yumuşatılmış kenarlar"
 
-#: src/ui/consoles.rs:312
+#: src/ui/consoles.rs:305
 msgid "Sharper textures"
 msgstr "Daha keskin dokular"
 
@@ -5620,7 +5643,7 @@ msgid "Show the downloads"
 msgstr "İndirmeleri göster"
 
 #: src/playstation.rs:119
-#: src/ui/consoles.rs:320
+#: src/ui/consoles.rs:313
 msgid "Show the frame rate"
 msgstr "Kare hızını göster"
 
@@ -5820,7 +5843,7 @@ msgid "Sound card:"
 msgstr "Ses kartı:"
 
 #: src/knownapps_schema.rs:199
-#: src/ui/visitor.rs:139
+#: src/ui/visitor.rs:143
 msgid "Space"
 msgstr "Boşluk"
 
@@ -5828,7 +5851,7 @@ msgstr "Boşluk"
 msgid "Speech"
 msgstr "Konuşmalar"
 
-#: src/ui/consoles.rs:682
+#: src/ui/consoles.rs:706
 msgid "Spread the players over all screens"
 msgstr "Oyuncuları tüm ekranlara dağıt"
 
@@ -5885,7 +5908,7 @@ msgstr "Tam ekran yerine pencerede başlat. Oynarken F11 geçiş yapar."
 msgid "Start in a window instead of full screen. In full screen, move the mouse to the top of the screen for the game's title bar."
 msgstr "Tam ekran yerine bir pencerede başlat. Tam ekranda, oyunun başlık çubuğunu görmek için fareyi ekranın en üstüne götürün."
 
-#: src/ui/consoles.rs:426
+#: src/ui/consoles.rs:419
 msgid "Start it"
 msgstr "Başlat"
 
@@ -5897,7 +5920,7 @@ msgstr "Önce bir kez kendiniz başlatın: Pogue ona güvenip güvenmediğinizi 
 msgid "Start the game in a window instead of full screen (Alt+Enter switches while playing)"
 msgstr "Oyunu tam ekran yerine pencerede başlat (oynarken Alt+Enter geçiş yapar)"
 
-#: src/instances.rs:617
+#: src/instances.rs:607
 msgid "Start this game with Play once first, until its picture is there: it is made ready for this computer, which would take several times as long for several players."
 msgstr "Önce bu oyunu bir kez “Oyna” ile başlatın ve görüntüsü gelene kadar bekleyin: oyun bu bilgisayar için hazırlanır; birden çok oyuncuyla bu, birkaç kat uzun sürerdi."
 
@@ -6045,7 +6068,7 @@ msgstr "Televizyon"
 msgid "Tell visitors that the desk can keep their saves"
 msgstr "Ziyaretçilere, kayıtlarının görevli tarafından saklanabileceğini söyle"
 
-#: src/ui/consoles.rs:314
+#: src/ui/consoles.rs:307
 msgid "Tells the game that the television is wide. Games that know what to do with that fill the screen, and others stay as they are or look stretched."
 msgstr "Oyuna televizyonun geniş ekran olduğunu bildirir. Bunu destekleyen oyunlar ekranı doldurur, diğerleri olduğu gibi kalır veya gerilmiş görünür."
 
@@ -6053,7 +6076,7 @@ msgstr "Oyuna televizyonun geniş ekran olduğunu bildirir. Bunu destekleyen oyu
 msgid "Test versions, published before a release: newer, but they may have problems. Off again, you stay on the version you have until a release is newer."
 msgstr "Bir sürümden önce yayımlanan test sürümleri: daha yeni, ama sorunları olabilir. Yeniden kapatırsanız, daha yeni bir sürüm çıkana kadar elinizdeki sürümde kalırsınız."
 
-#: src/ui/consoles.rs:303
+#: src/ui/consoles.rs:296
 msgid "Testers found that this game needs them. They count unless you choose something else above."
 msgstr "Test edenler bu oyunun bunlara ihtiyacı olduğunu belirledi. Yukarıda başka bir şey seçmediğiniz sürece geçerlidirler."
 
@@ -6061,7 +6084,7 @@ msgstr "Test edenler bu oyunun bunlara ihtiyacı olduğunu belirledi. Yukarıda 
 msgid "Text"
 msgstr "Metin"
 
-#: src/settings.rs:194
+#: src/settings.rs:196
 msgid "Text and voice chat, in games and outside them"
 msgstr "Oyunlarda ve oyun dışında yazılı ve sesli sohbet"
 
@@ -6118,13 +6141,13 @@ msgstr "PC'nin ekran kartı. Windows'un bunun için bir sürücüye ihtiyacı va
 msgid "The PC's sound card. Windows 95, 98 and ME find the plug and play Sound Blaster 16 Vibra and have its driver; Windows 3.x needs Creative's driver installed for a Sound Blaster 16."
 msgstr "PC'nin ses kartı. Windows 95, 98 ve ME, Tak ve Çalıştır Sound Blaster 16 Vibra'yı bulur ve sürücüsüne sahiptir; Windows 3.x'in bir Sound Blaster 16 için Creative'in sürücüsünün yüklü olması gerekir."
 
-#: src/ui/consoles.rs:461
-#: src/ui/consoles.rs:512
+#: src/ui/consoles.rs:454
+#: src/ui/consoles.rs:536
 msgid "The PlayStation 2 BIOS"
 msgstr "PlayStation 2 BIOS'u"
 
 #: src/ps2.rs:117
-#: src/ui/consoles.rs:465
+#: src/ui/consoles.rs:458
 msgid "The PlayStation 2 BIOS is in place ({names})"
 msgstr "PlayStation 2 BIOS'u yerinde ({names})"
 
@@ -6191,7 +6214,7 @@ msgstr "Diskte bir UWP paketi var:"
 msgid "The disc was opened"
 msgstr "Disk açıldı"
 
-#: src/ui/consoles.rs:505
+#: src/ui/consoles.rs:529
 msgid "The fast one"
 msgstr "Hızlı olan"
 
@@ -6380,7 +6403,7 @@ msgstr "Son ziyaretçinin kayıtları saklanıyor…"
 msgid "The link names a game Pogue doesn't have (any more). Open Pogue to see your games."
 msgstr "Bağlantı, Pogue'da olmayan (artık olmayan) bir oyunu gösteriyor. Oyunlarınızı görmek için Pogue'u açın."
 
-#: src/ui/consoles.rs:702
+#: src/ui/consoles.rs:726
 msgid "The list isn't used until this is right."
 msgstr "Bu düzeltilene kadar liste kullanılmaz."
 
@@ -6421,7 +6444,7 @@ msgstr "Bir sonraki başlatma yine birkaç dakika sürebilir: oyunun birlikte ç
 msgid "The one that is large, on the left, or on the main monitor"
 msgstr "Büyük olan, solda duran ya da ana monitörde gösterilen ekran"
 
-#: src/ui/consoles.rs:506
+#: src/ui/consoles.rs:530
 msgid "The one that saves power"
 msgstr "Güç tasarruflu olan"
 
@@ -6447,8 +6470,8 @@ msgstr "Diğer bilgisayardaki Pogue bunun için fazla yeni: Pogue'u güncelleyin
 msgid "The others join this computer (UDP port 213 must be open to them)"
 msgstr "Diğerleri bu bilgisayara katılır (UDP 213 numaralı bağlantı noktası onlara açık olmalıdır)"
 
-#: src/ui/visitor.rs:190
-#: src/ui/visitor.rs:238
+#: src/ui/visitor.rs:195
+#: src/ui/visitor.rs:244
 msgid "The others see it, and so do your games. It goes when your session ends."
 msgstr "Bunu diğerleri de oyunlarınız da görür. Oturumunuz bitince silinir."
 
@@ -6545,17 +6568,17 @@ msgstr "Burada henüz oyun yok."
 msgid "There are none yet. When a game has changed its saves, a copy of them is made after it has closed."
 msgstr "Henüz yok. Bir oyun kayıtlarını değiştirdiğinde, oyun kapandıktan sonra kayıtların yedeği alınır."
 
-#: src/ui/consoles.rs:330
+#: src/ui/consoles.rs:323
 msgid "There are patches for version {versions} of this game."
 msgid_plural "There are patches for versions {versions} of this game."
 msgstr[0] "Bu oyunun {versions} sürümü için yamalar var."
 msgstr[1] "Bu oyunun {versions} sürümleri için yamalar var."
 
-#: src/ui/consoles.rs:639
+#: src/ui/consoles.rs:663
 msgid "There aren't enough controllers: plug in another one, or choose fewer players."
 msgstr "Yeterli kumanda yok: bir tane daha takın veya daha az oyuncu seçin."
 
-#: src/ui/consoles.rs:639
+#: src/ui/consoles.rs:663
 msgid "There aren't enough controllers: plug one in."
 msgstr "Yeterli kumanda yok: bir tane takın."
 
@@ -6563,11 +6586,11 @@ msgstr "Yeterli kumanda yok: bir tane takın."
 msgid "There is no time left: give some first."
 msgstr "Hiç süre kalmadı: önce süre verin."
 
-#: src/ui/consoles.rs:485
+#: src/ui/consoles.rs:478
 msgid "There is none in your Downloads folder."
 msgstr "İndirilenler klasörünüzde yok."
 
-#: src/ui/consoles.rs:524
+#: src/ui/consoles.rs:548
 msgid "There is none yet, and PlayStation 2 games need one."
 msgstr "Henüz yok ve PlayStation 2 oyunları için bir tane gerekli."
 
@@ -6616,7 +6639,7 @@ msgstr "Bunlar henüz kurulmadı. Dosyaları oldukları yerde kalır ve yalnızc
 msgid "These changes are made to it while it's off:"
 msgstr "Kapalıyken ona şu değişiklikler yapılır:"
 
-#: src/ui/consoles.rs:686
+#: src/ui/consoles.rs:710
 msgid "These consoles ask a lot of the computer, and once more for every player: even with two, large games can be too slow on a fast laptop."
 msgstr "Bu konsollar bilgisayarı çok zorlar, hem de her oyuncu için yeniden: iki oyuncuyla bile büyük oyunlar hızlı bir dizüstü bilgisayarda fazla yavaş kalabilir."
 
@@ -6644,7 +6667,7 @@ msgstr "Önerilen adı kabul edebilirler. Bu adı oyunlar ve diğer ziyaretçile
 msgid "They can't be found on the network any more."
 msgstr "Bu oyuncu artık ağda bulunamıyor."
 
-#: src/ui/consoles.rs:339
+#: src/ui/consoles.rs:332
 msgid "They count from the game's next start."
 msgstr "Oyunun bir sonraki başlatılışından itibaren geçerli olurlar."
 
@@ -6930,7 +6953,7 @@ msgstr "Sınırsız"
 msgid "Unlock"
 msgstr "Kilidi aç"
 
-#: src/ui/consoles.rs:324
+#: src/ui/consoles.rs:317
 msgid "Unlock full arcade games"
 msgstr "Tam arcade oyunlarının kilidini aç"
 
@@ -6977,7 +7000,7 @@ msgstr "O zamana kadar oyunu duraklatılır ve ek süre alırsa devam eder. Sonr
 msgid "Up"
 msgstr "Yukarı"
 
-#: src/ui/consoles.rs:647
+#: src/ui/consoles.rs:671
 #: src/ui/mod.rs:1032
 #: src/ui/mod.rs:1040
 #: src/ui/mod.rs:1068
@@ -7202,7 +7225,7 @@ msgstr "Mikrofonu kullanmak"
 msgid "Use the real Steam, not wine-pogue's offline Steam"
 msgstr "wine-pogue'un çevrimdışı Steam'i yerine gerçek Steam'i kullan"
 
-#: src/settings.rs:196
+#: src/settings.rs:198
 msgid "User-created levels, worlds, skins and mods"
 msgstr "Kullanıcıların oluşturduğu bölümler, dünyalar, kaplamalar ve modlar"
 
@@ -7234,11 +7257,11 @@ msgstr "Sürümler"
 msgid "Versions, the end of the last log and the backtrace, for a bug report"
 msgstr "Hata raporu için sürümler, son günlüğün sonu ve geri izleme"
 
-#: src/settings.rs:195
+#: src/settings.rs:197
 msgid "Video chat"
 msgstr "Görüntülü sohbet etmek"
 
-#: src/settings.rs:195
+#: src/settings.rs:197
 msgid "Video communications"
 msgstr "Görüntülü iletişim"
 
@@ -7258,7 +7281,7 @@ msgstr "Çökmenin geri izlemesini görüntüle"
 msgid "View the last log"
 msgstr "Son günlüğü görüntüle"
 
-#: src/settings.rs:199
+#: src/settings.rs:201
 msgid "Viewing other players' profiles and gamercards"
 msgstr "Diğer oyuncuların profillerini ve oyuncu kartlarını görüntüleme"
 
@@ -7459,7 +7482,7 @@ msgstr "Oyunun, kumandanızı ne olarak gördüğü. Otomatik, oyuna göre ayarl
 msgid "What {console} games run on"
 msgstr "{console} oyunlarının çalışma ortamı"
 
-#: src/instances.rs:614
+#: src/instances.rs:604
 msgid "What {console} games run on has to be updated first: this version can't keep the players' controllers apart."
 msgstr "Önce {console} oyunlarının çalışma ortamı güncellenmeli: bu sürüm oyuncuların kumandalarını birbirinden ayıramıyor."
 
@@ -7467,7 +7490,7 @@ msgstr "Önce {console} oyunlarının çalışma ortamı güncellenmeli: bu sür
 msgid "What {console} games run on is up to date"
 msgstr "{console} oyunlarının çalışma ortamı güncel"
 
-#: src/ui/visitor.rs:186
+#: src/ui/visitor.rs:190
 msgid "What's your name?"
 msgstr "Adınız ne?"
 
@@ -7517,7 +7540,7 @@ msgstr "Tam görüntüler"
 #: src/standard.rs:52
 #: src/standard.rs:53
 #: src/standard.rs:103
-#: src/ui/consoles.rs:314
+#: src/ui/consoles.rs:307
 msgid "Widescreen"
 msgstr "Geniş ekran"
 
@@ -7619,7 +7642,7 @@ msgstr "Windows NT 4.0"
 msgid "Windows NT asks for Ctrl+Alt+Del to log on: choose Press Ctrl+Alt+Del in the game's menu in Pogue (right-click the game) or in the in-game menu. Log on as Administrator, with no password."
 msgstr "Windows NT oturum açmak için Ctrl+Alt+Del ister: Pogue'da oyunun menüsünde (oyuna sağ tıklayın) ya da oyun içi menüde “Ctrl+Alt+Del'e bas” seçeneğini seçin. Administrator olarak, parolasız oturum açın."
 
-#: src/settings.rs:424
+#: src/settings.rs:427
 msgid "Windows and DOS games, Store apps, and old Windows installations"
 msgstr "Windows ve DOS oyunları, Store uygulamaları ve eski Windows kurulumları"
 
@@ -7726,11 +7749,11 @@ msgstr "Blok haritası yazılıyor"
 msgid "X (square)"
 msgstr "X (kare)"
 
-#: src/settings.rs:425
+#: src/settings.rs:428
 msgid "Xbox"
 msgstr "Xbox"
 
-#: src/ui/consoles.rs:685
+#: src/ui/consoles.rs:709
 msgid "Xbox 360 and PlayStation 3 games too"
 msgstr "Xbox 360 ve PlayStation 3 oyunları da"
 
@@ -7750,7 +7773,7 @@ msgstr "Xbox oyunları"
 msgid "Y (triangle)"
 msgstr "Y (üçgen)"
 
-#: src/ui/visitor.rs:236
+#: src/ui/visitor.rs:242
 msgid "You are now called {name}."
 msgstr "Artık adınız {name}."
 
@@ -7778,7 +7801,7 @@ msgstr "Bunu istediğiniz zaman buradan veya Ayarlar, Oyuncu profili bölümünd
 msgid "You have {version}."
 msgstr "Sizdeki sürüm: {version}."
 
-#: src/ui/visitor.rs:107
+#: src/ui/visitor.rs:110
 msgid "You will be called {name}."
 msgstr "Adınız {name} olacak."
 
@@ -7825,8 +7848,8 @@ msgstr "Oyununuz · Duraklatıldı"
 msgid "Your games keep running on the versions that were there before."
 msgstr "Oyunlarınız önceki sürümle çalışmaya devam eder."
 
-#: src/ui/visitor.rs:190
-#: src/ui/visitor.rs:238
+#: src/ui/visitor.rs:195
+#: src/ui/visitor.rs:244
 msgid "Your games see it. It goes when your session ends."
 msgstr "Bunu oyunlarınız görür. Oturumunuz bitince silinir."
 
@@ -7856,11 +7879,11 @@ msgstr "Kendi wine-pogue klasörünüz kullanılıyor ({folder}): Pogue onu hiç
 msgid "Your picture, made square."
 msgstr "Kare yapılmış resminiz."
 
-#: src/ui/visitor.rs:229
+#: src/ui/visitor.rs:234
 msgid "Your player name"
 msgstr "Oyuncu adınız"
 
-#: src/ui/visitor.rs:224
+#: src/ui/visitor.rs:229
 msgid "Your player name: {name}"
 msgstr "Oyuncu adınız: {name}"
 
@@ -8251,7 +8274,7 @@ msgstr "kopyanın Wine'ı çalıştırılamadı: {e}"
 msgid "couldn't run {program}: {e}"
 msgstr "çalıştırılamadı: {program}: {e}"
 
-#: src/settings.rs:284
+#: src/settings.rs:286
 msgid "couldn't save the picture: {e}"
 msgstr "resim kaydedilemedi: {e}"
 
@@ -8281,8 +8304,8 @@ msgstr "Wine başlatılamadı: {e}"
 #: src/consoles.rs:585
 #: src/consoles.rs:620
 #: src/consoles.rs:631
-#: src/consoles.rs:1593
-#: src/instances.rs:703
+#: src/consoles.rs:1686
+#: src/instances.rs:693
 #: src/jobs.rs:157
 msgid "couldn't start {command}: {error}"
 msgstr "başlatılamadı: {command}: {error}"
@@ -8425,7 +8448,7 @@ msgstr "32 bit bir oyun ve bu Linux'ta bunun için gerekenler yok: 32 bit kitapl
 msgid "it is a Windows program: drop it on Pogue to add it as one"
 msgstr "bu bir Windows programı: Windows programı olarak eklemek için Pogue'un üzerine bırakın"
 
-#: src/consoles.rs:1541
+#: src/consoles.rs:1634
 msgid "it isn't in the library any more"
 msgstr "artık kütüphanede değil"
 
@@ -8512,7 +8535,7 @@ msgstr "dosyaları hasarlı veya eksik"
 msgid "its files aren't where they were"
 msgstr "dosyaları eski yerinde değil"
 
-#: src/consoles.rs:1550
+#: src/consoles.rs:1643
 msgid "its files aren't where they were: {path}"
 msgstr "dosyaları eski yerinde değil: {path}"
 
@@ -8524,7 +8547,7 @@ msgstr "dosyaları okunamıyor"
 msgid "its files can't be read: check their permissions"
 msgstr "dosyaları okunamıyor: izinlerini denetleyin"
 
-#: src/consoles.rs:1567
+#: src/consoles.rs:1660
 msgid "its files couldn't be made ready: {error}"
 msgstr "dosyaları hazırlanamadı: {error}"
 
@@ -8706,11 +8729,11 @@ msgstr "veya"
 msgid "partition {num} isn't described on the disc"
 msgstr "{num} numaralı bölüm diskte tanımlanmamış"
 
-#: src/instances.rs:639
+#: src/instances.rs:629
 msgid "player {n}'s controller isn't plugged in"
 msgstr "{n}. oyuncunun kumandası takılı değil"
 
-#: src/instances.rs:761
+#: src/instances.rs:751
 msgid "player {n}'s game ended by itself: {why}"
 msgstr "{n}. oyuncunun oyunu kendiliğinden kapandı: {why}"
 
@@ -8726,7 +8749,7 @@ msgstr "kopyada {name} kaydedilemedi (regedit: {s})"
 msgid "saves that would go outside the game's places"
 msgstr "oyunun yerlerinin dışına gidecek kayıtlar"
 
-#: src/instances.rs:631
+#: src/instances.rs:621
 msgid "several players with {console} games are turned off in the settings, under Advanced"
 msgstr "{console} oyunlarında birden çok oyuncu, ayarlarda “Gelişmiş” altında kapatılmış"
 
@@ -8952,11 +8975,11 @@ msgstr "aktarım iptal edildi"
 msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
 msgstr "yüklü sürüm başka biri tarafından imzalanmış: önce onu kaldırın (kayıtları da silinir)"
 
-#: src/instances.rs:754
+#: src/instances.rs:744
 msgid "the windows of the players couldn't be opened"
 msgstr "oyuncuların pencereleri açılamadı"
 
-#: src/instances.rs:754
+#: src/instances.rs:744
 msgid "the windows of the players couldn't be opened: {e}"
 msgstr "oyuncuların pencereleri açılamadı: {e}"
 
@@ -8964,7 +8987,7 @@ msgstr "oyuncuların pencereleri açılamadı: {e}"
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr "{console} sistem yazılımı yüklü değil: kurmak için Pogue'u açın"
 
-#: src/instances.rs:643
+#: src/instances.rs:633
 msgid "there aren't enough controllers for {count} players"
 msgstr "{count} oyuncu için yeterli kumanda yok"
 
@@ -9224,7 +9247,7 @@ msgstr "bu oyunda yaptıklarınız bilgisayarın kendi dosyalarından ayrı tutu
 msgid "what {console} games run on can't be downloaded at the moment: try again later"
 msgstr "{console} oyunlarının çalışma ortamı şu anda indirilemiyor: daha sonra yeniden deneyin"
 
-#: src/consoles.rs:1547
+#: src/consoles.rs:1640
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
 msgstr "{console} oyunlarının çalışma ortamı burada yok: Pogue'u açıp oyunu oradan başlatın"
 
@@ -9488,7 +9511,7 @@ msgstr "{file}, Pogue'un okuyabildiği bir disket kalıbı değil"
 msgid "{file} isn't a hard disk image Pogue can read"
 msgstr "{file}, Pogue'un okuyabildiği bir sabit disk kalıbı değil"
 
-#: src/settings.rs:277
+#: src/settings.rs:279
 #: src/wingames.rs:397
 msgid "{file} isn't a picture Pogue can read: {e}"
 msgstr "{file}, Pogue'un okuyabildiği bir resim değil: {e}"
@@ -9603,6 +9626,7 @@ msgstr "{key} (varsayılan)"
 
 #: src/ui/bundle.rs:92
 #: src/ui/network.rs:272
+#: src/ui/network.rs:507
 msgid "{kind}, {size}"
 msgstr "{kind}, {size}"
 
@@ -10108,7 +10132,7 @@ msgstr "{title} başlamadı: {e}."
 msgid "{title} failed: {e}"
 msgstr "{title} (hata): {e}"
 
-#: src/ui/consoles.rs:592
+#: src/ui/consoles.rs:616
 msgid "{title} for several players"
 msgstr "Birden çok oyuncuyla {title}"
 
@@ -10124,7 +10148,7 @@ msgstr "{title} 32 bit, bu wine-pogue ise yalnızca 64 bit programları çalış
 msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner: check for updates in Settings."
 msgstr "{title} 32 bit bir oyun ve yalnızca 64 bit çalıştırıcı onu çalıştıramaz. Bunun için wine-pogue-runner gerekir: Ayarlar'dan güncellemeleri denetleyin."
 
-#: src/ui/consoles.rs:422
+#: src/ui/consoles.rs:415
 msgid "{title} is a program for Linux. When it runs, it can do whatever you can do on this computer. Start it only if you know where it comes from."
 msgstr "{title} bir Linux programı. Çalışırken bu bilgisayarda sizin yapabildiğiniz her şeyi yapabilir. Yalnızca nereden geldiğini biliyorsanız başlatın."
 
@@ -10382,7 +10406,7 @@ msgstr "■  Zorla kapat"
 msgid "■  Stop"
 msgstr "■  Durdur"
 
-#: src/ui/consoles.rs:662
+#: src/ui/consoles.rs:686
 #: src/ui/game_menu.rs:123
 #: src/ui/sidebar.rs:173
 msgid "▶  Play"

@@ -349,7 +349,7 @@ msgstr "Thành tựu"
 msgid "Ad servers can't be reached, so the app's ads don't load (as when offline)"
 msgstr "Không kết nối được với máy chủ quảng cáo, nên quảng cáo của ứng dụng không tải (như khi ngoại tuyến)"
 
-#: src/ui/consoles.rs:525
+#: src/ui/consoles.rs:549
 msgid "Add a BIOS…"
 msgstr "Thêm BIOS…"
 
@@ -405,7 +405,7 @@ msgstr "Thêm phiên bản…"
 msgid "Add an unpacked package folder…"
 msgstr "Thêm thư mục gói đã giải nén…"
 
-#: src/settings.rs:198
+#: src/settings.rs:200
 msgid "Add friends"
 msgstr "Thêm bạn bè"
 
@@ -528,7 +528,7 @@ msgstr "Đang thêm {title} ({i} trên {n})"
 msgid "Advanced"
 msgstr "Nâng cao"
 
-#: src/settings.rs:429
+#: src/settings.rs:432
 #: src/ui/ready.rs:56
 msgid "Adventures and Flash"
 msgstr "Phiêu lưu và Flash"
@@ -541,7 +541,7 @@ msgstr "Sau khi khởi động lại"
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr "Sau khi cập nhật wine-pogue, cập nhật ngay prefix của mọi game"
 
-#: src/settings.rs:423
+#: src/settings.rs:426
 msgid "All"
 msgstr "Tất cả"
 
@@ -635,7 +635,7 @@ msgstr "Đang cài đặt bản cập nhật: hãy thử lại sau vài phút."
 msgid "An update is ready"
 msgstr "Bản cập nhật đã sẵn sàng"
 
-#: src/settings.rs:431
+#: src/settings.rs:434
 msgid "Android"
 msgstr "Android"
 
@@ -668,7 +668,7 @@ msgstr "Game Android cần {list}, mà máy tính này không có. Cài đặt b
 msgid "Android games run on a small Android of their own, made for Pogue. You only ever see the game: Android starts and stops with it. Pogue has to download it once."
 msgstr "Game Android chạy trên một Android nhỏ riêng, làm cho Pogue. Bạn chỉ thấy game thôi: Android bật và tắt cùng game. Pogue phải tải phần này xuống một lần."
 
-#: src/settings.rs:431
+#: src/settings.rs:434
 msgid "Android games set up in Pogue"
 msgstr "Các game Android đã thiết lập trong Pogue"
 
@@ -750,7 +750,7 @@ msgstr "Phím mũi tên"
 msgid "Arrows or a controller to move, Enter or A to choose, Escape or B to close."
 msgstr "Phím mũi tên hoặc tay cầm để di chuyển, Enter hoặc A để chọn, Esc hoặc B để đóng."
 
-#: src/ui/consoles.rs:683
+#: src/ui/consoles.rs:707
 msgid "As evenly as possible. Turned off, they all share one screen: the one Pogue is on, or the main one where the desktop doesn't tell Pogue which that is."
 msgstr "Đều nhất có thể. Nếu tắt, mọi người dùng chung một màn hình: màn hình đang có Pogue, hoặc màn hình chính nếu desktop không cho Pogue biết đó là màn hình nào."
 
@@ -761,6 +761,10 @@ msgstr "Nhanh bằng máy tính này"
 #: src/knownapps_schema.rs:151
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "Nhanh hết mức máy tính này giả lập được: cho các game DOS đời cuối (Quake, Duke Nukem 3D)"
+
+#: src/ui/consoles.rs:819
+msgid "As in Settings: {size}"
+msgstr "Theo Thiết lập: {size}"
 
 #: src/standard.rs:135
 #: src/standard.rs:137
@@ -775,7 +779,7 @@ msgstr "Đúng kích thước gốc"
 msgid "As large as fits"
 msgstr "Lớn nhất có thể"
 
-#: src/ui/consoles.rs:533
+#: src/ui/consoles.rs:557
 msgid "As on Japanese consoles. Games made elsewhere may not follow it."
 msgstr "Như trên máy ở Nhật. Game làm ở nơi khác có thể không theo."
 
@@ -874,7 +878,7 @@ msgid "Back to the game"
 msgstr "Trở lại game"
 
 #: src/knownapps_schema.rs:199
-#: src/ui/visitor.rs:142
+#: src/ui/visitor.rs:146
 msgid "Backspace"
 msgstr "Backspace"
 
@@ -916,7 +920,7 @@ msgstr "Khởi động Windows cần phần 32-bit của wine-pogue, mà bản w
 msgid "Bring the game's window to the front"
 msgstr "Đưa cửa sổ của game lên trước"
 
-#: src/settings.rs:197
+#: src/settings.rs:199
 msgid "Buy content"
 msgstr "Mua nội dung"
 
@@ -973,7 +977,7 @@ msgstr "Không thấy {names} trên mạng. Hãy nhập địa chỉ của máy 
 #: src/ui/bundle.rs:128
 #: src/ui/consoles.rs:208
 #: src/ui/consoles.rs:230
-#: src/ui/consoles.rs:675
+#: src/ui/consoles.rs:699
 #: src/ui/dialogs.rs:212
 #: src/ui/dialogs.rs:235
 #: src/ui/dialogs.rs:269
@@ -1034,7 +1038,7 @@ msgstr "Kích thước ô, cho kiểu xem lưới"
 msgid "Cards show what UWP apps put on their tiles, as the Start menu would: their news, weather, messages and badges, turning over every few seconds. Off: the app's logo."
 msgstr "Các ô hiện những gì ứng dụng UWP đưa lên ô của mình, như trong menu Start: tin tức, thời tiết, tin nhắn và huy hiệu, lật sau mỗi vài giây. Tắt: hiện logo của ứng dụng."
 
-#: src/ui/visitor.rs:233
+#: src/ui/visitor.rs:238
 msgid "Change"
 msgstr "Đổi"
 
@@ -1042,11 +1046,11 @@ msgstr "Đổi"
 msgid "Change the code"
 msgstr "Đổi mã"
 
-#: src/ui/visitor.rs:215
+#: src/ui/visitor.rs:220
 msgid "Change your name…"
 msgstr "Đổi tên của bạn…"
 
-#: src/ui/consoles.rs:327
+#: src/ui/consoles.rs:320
 msgid "Changes made by players can crash the game or harm its saves."
 msgstr "Các thay đổi do người chơi làm có thể khiến game gặp sự cố hoặc làm hỏng bản lưu."
 
@@ -1054,7 +1058,7 @@ msgstr "Các thay đổi do người chơi làm có thể khiến game gặp s�
 msgid "Changes that suit it to Pogue, listed before they're made"
 msgstr "Các thay đổi để hợp với Pogue, được liệt kê trước khi thực hiện"
 
-#: src/ui/consoles.rs:339
+#: src/ui/consoles.rs:332
 msgid "Changes to this game made by its players. They count from its next start."
 msgstr "Các thay đổi cho game này do người chơi làm. Có tác dụng từ lần khởi động sau."
 
@@ -1062,7 +1066,7 @@ msgstr "Các thay đổi cho game này do người chơi làm. Có tác dụng t
 msgid "Change…"
 msgstr "Đổi…"
 
-#: src/settings.rs:194
+#: src/settings.rs:196
 msgid "Chat with other players"
 msgstr "Trò chuyện với người chơi khác"
 
@@ -1181,12 +1185,12 @@ msgstr "Chọn phiên bản khác của ứng dụng này. Phiên bản đó đ�
 msgid "Choose icon…"
 msgstr "Chọn biểu tượng…"
 
-#: src/ui/consoles.rs:492
+#: src/ui/consoles.rs:485
 #: src/ui/sidebar.rs:144
 msgid "Choose its folder…"
 msgstr "Chọn thư mục…"
 
-#: src/ui/consoles.rs:489
+#: src/ui/consoles.rs:482
 msgid "Choose the file…"
 msgstr "Chọn tệp…"
 
@@ -1249,7 +1253,7 @@ msgstr "Chọn ảnh hồ sơ của bạn"
 msgid "Choose…"
 msgstr "Chọn…"
 
-#: src/ui/consoles.rs:532
+#: src/ui/consoles.rs:556
 msgid "Circle confirms, and cross goes back"
 msgstr "Nút tròn để xác nhận, nút chữ thập để quay lại"
 
@@ -1270,7 +1274,7 @@ msgstr "Game phiêu lưu cổ điển"
 msgid "Classic adventures"
 msgstr "Game phiêu lưu cổ điển"
 
-#: src/settings.rs:429
+#: src/settings.rs:432
 msgid "Classic adventures and Flash games set up in Pogue"
 msgstr "Các game phiêu lưu cổ điển và game Flash đã thiết lập trong Pogue"
 
@@ -1293,7 +1297,7 @@ msgstr "Nhấp để cập nhật"
 
 #: src/run_mode.rs:262
 #: src/ui/arcade.rs:429
-#: src/ui/consoles.rs:476
+#: src/ui/consoles.rs:469
 #: src/ui/dialogs.rs:287
 #: src/ui/dialogs.rs:479
 #: src/ui/folders.rs:257
@@ -1303,7 +1307,7 @@ msgstr "Nhấp để cập nhật"
 #: src/ui/nearby.rs:369
 #: src/ui/nearby.rs:430
 #: src/ui/nearby.rs:660
-#: src/ui/visitor.rs:262
+#: src/ui/visitor.rs:268
 msgid "Close"
 msgstr "Đóng"
 
@@ -1364,7 +1368,7 @@ msgstr "Màu sắc"
 msgid "Comes along, as it is missing here:"
 msgstr "Được gửi kèm, vì ở đây chưa có:"
 
-#: src/ui/consoles.rs:696
+#: src/ui/consoles.rs:720
 msgid "Computers that aren't found"
 msgstr "Các máy tính không tìm thấy"
 
@@ -1382,7 +1386,7 @@ msgstr "Đang kết nối với {name}"
 msgid "Connecting to {name} again"
 msgstr "Đang kết nối lại với {name}"
 
-#: src/ui/consoles.rs:697
+#: src/ui/consoles.rs:721
 msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
 msgstr "Game console tự tìm các máy tính khác trong mạng của bạn và trong hầu hết VPN. Nếu không tìm thấy máy nào, hãy nhập địa chỉ hoặc tên của máy đó ở đây."
 
@@ -1390,12 +1394,26 @@ msgstr "Game console tự tìm các máy tính khác trong mạng của bạn v�
 msgid "Console games: a folder with one or more…"
 msgstr "Game console: thư mục có một hoặc nhiều game…"
 
+#: src/playstation.rs:116
+#: src/standard.rs:78
+msgid "Console's own (fastest)"
+msgstr "Độ phân giải gốc (nhanh nhất)"
+
+#: src/xbox.rs:88
+msgid "Console's own, 480p (fastest)"
+msgstr "Độ phân giải gốc, 480p (nhanh nhất)"
+
+#: src/ps3.rs:30
+#: src/xbox360.rs:83
+msgid "Console's own, 720p (fastest)"
+msgstr "Độ phân giải gốc, 720p (nhanh nhất)"
+
 #: src/ui/dialogs.rs:122
 msgid "Consoles"
 msgstr "Máy console"
 
 #: src/ui/android.rs:195
-#: src/ui/visitor.rs:192
+#: src/ui/visitor.rs:197
 msgid "Continue"
 msgstr "Tiếp tục"
 
@@ -1424,7 +1442,7 @@ msgid "Controller type"
 msgstr "Loại tay cầm"
 
 #: src/playstation.rs:120
-#: src/ui/consoles.rs:321
+#: src/ui/consoles.rs:314
 msgid "Controller vibration"
 msgstr "Rung tay cầm"
 
@@ -1510,9 +1528,9 @@ msgid "Couldn't save the options: {error}"
 msgstr "Không thể lưu tùy chọn: {error}"
 
 #: src/ui/android.rs:254
-#: src/ui/consoles.rs:353
-#: src/ui/consoles.rs:670
-#: src/ui/consoles.rs:753
+#: src/ui/consoles.rs:346
+#: src/ui/consoles.rs:694
+#: src/ui/consoles.rs:777
 msgid "Couldn't save the options: {e}"
 msgstr "Không thể lưu tùy chọn: {e}"
 
@@ -1610,7 +1628,7 @@ msgstr "Xóa cả bản lưu, và các bản sao của những lần lưu trư�
 msgid "Delete what the game installed too ({size})"
 msgstr "Xóa cả những gì game đã cài đặt ({size})"
 
-#: src/ui/consoles.rs:517
+#: src/ui/consoles.rs:541
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Xóa bản sao của Pogue. Tệp của bạn vẫn còn."
 
@@ -1649,7 +1667,7 @@ msgstr "Đóng"
 msgid "Do not disturb"
 msgstr "Không làm phiền"
 
-#: src/ui/consoles.rs:421
+#: src/ui/consoles.rs:414
 msgid "Do you trust this game?"
 msgstr "Bạn có tin cậy game này không?"
 
@@ -1822,7 +1840,7 @@ msgstr "Điểm ảnh đều: mỗi điểm ảnh của máy console lớn bằn
 msgid "Every five minutes and when it is closed, if the game can be saved then, apart from your own saves"
 msgstr "Năm phút một lần và khi đóng game, nếu lúc đó game lưu được, tách riêng với các bản lưu của bạn"
 
-#: src/settings.rs:423
+#: src/settings.rs:426
 msgid "Every game in the library"
 msgstr "Mọi game trong thư viện"
 
@@ -1838,19 +1856,19 @@ msgstr "Mọi người đều có game, và tất cả đều thấy nhau."
 msgid "Everyone at this computer, each with a console and a part of the screen of their own"
 msgstr "Mọi người tại máy tính này, mỗi người có máy console và phần màn hình riêng"
 
-#: src/ui/consoles.rs:596
+#: src/ui/consoles.rs:620
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own LAN menu, so the game needs to have one."
 msgstr "Mỗi người có máy console và phần màn hình riêng. Sau đó các bạn gặp nhau trong menu LAN của game, nên game phải có menu này."
 
-#: src/ui/consoles.rs:594
+#: src/ui/consoles.rs:618
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own System Link menu, so the game needs to have one."
 msgstr "Mỗi người có máy console và phần màn hình riêng. Sau đó các bạn gặp nhau trong menu System Link của game, nên game phải có menu này."
 
-#: src/ui/consoles.rs:595
+#: src/ui/consoles.rs:619
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own link cable menu, so the game needs to have one."
 msgstr "Mỗi người có máy console và phần màn hình riêng. Sau đó các bạn gặp nhau trong menu cáp nối của game, nên game phải có menu này."
 
-#: src/ui/consoles.rs:597
+#: src/ui/consoles.rs:621
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own menu for playing with others, so the game needs to have one."
 msgstr "Mỗi người có máy console và phần màn hình riêng. Sau đó các bạn gặp nhau trong menu chơi cùng người khác của game, nên game phải có menu này."
 
@@ -1858,7 +1876,7 @@ msgstr "Mỗi người có máy console và phần màn hình riêng. Sau đó c
 msgid "Everything for this game in one menu (Space, or X on a controller)"
 msgstr "Mọi thứ cho game này trong một menu (phím cách, hoặc X trên tay cầm)"
 
-#: src/ui/consoles.rs:718
+#: src/ui/consoles.rs:742
 msgid "Everything is player 1's unless you change it here. This counts for every {console} game, from its next start."
 msgstr "Tất cả là của người chơi 1 nếu bạn không đổi ở đây. Áp dụng cho mọi game {console}, từ lần khởi động sau."
 
@@ -1920,7 +1938,7 @@ msgstr "Đã xuất vào {folder}: khởi động bằng start.sh, tùy chọn n
 msgid "Exporting {title}"
 msgstr "Đang xuất {title}"
 
-#: src/settings.rs:432
+#: src/settings.rs:435
 msgid "External"
 msgstr "Launcher khác"
 
@@ -1937,7 +1955,7 @@ msgid "Fast"
 msgstr "Nhanh"
 
 #: src/playstation.rs:118
-#: src/ui/consoles.rs:315
+#: src/ui/consoles.rs:308
 msgid "Faster loading"
 msgstr "Tải nhanh hơn"
 
@@ -2062,9 +2080,13 @@ msgstr "Dành cho game Windows thông thường: tệp .exe của game"
 msgid "For an internet café or a club, where many people play at this computer. It is locked until you give a visitor time, and locks again when the time is over. A visitor sees the games and nothing else of Pogue, and what they save goes when their session ends. Your own saves are never touched."
 msgstr "Dành cho quán net hoặc câu lạc bộ, nơi nhiều người chơi trên máy tính này. Máy khóa cho đến khi bạn cho khách giờ chơi, và khóa lại khi hết giờ. Khách thấy các game, ngoài ra không thấy gì khác của Pogue, và những gì họ lưu sẽ mất khi phiên chơi kết thúc. Bản lưu của bạn không bao giờ bị động đến."
 
-#: src/ui/consoles.rs:324
+#: src/ui/consoles.rs:317
 msgid "For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game"
 msgstr "Dành cho game arcade, và các đĩa có game arcade, khởi động dưới dạng bản chơi thử và mời mở khóa bản đầy đủ"
+
+#: src/ui/consoles.rs:518
+msgid "For every game of the console, from its next start, unless the game's own options say otherwise. If games are slow, try the console's own resolution."
+msgstr "Cho mọi game của máy console này, từ lần khởi động sau, trừ khi tùy chọn riêng của game chọn khác. Nếu game chạy chậm, hãy thử độ phân giải gốc của máy console."
 
 #: src/knownapps_schema.rs:149
 msgid "For games from 1989 to 1991"
@@ -2082,7 +2104,7 @@ msgstr "Dành cho game có lồng tiếng"
 msgid "For that, others see you too: your gamertag, your picture and the game you're playing. Nothing else, and only Pogues on your own network and VPNs."
 msgstr "Khi đó người khác cũng thấy bạn: gamertag, ảnh và game bạn đang chơi. Không gì khác, và chỉ các Pogue trong mạng của bạn và VPN thấy được."
 
-#: src/ui/consoles.rs:508
+#: src/ui/consoles.rs:532
 msgid "For the games of the PlayStation and most other consoles, from their next start. The one that saves power makes a laptop last longer and is slower."
 msgstr "Cho game PlayStation và hầu hết máy console khác, từ lần khởi động sau. Card tiết kiệm điện giúp laptop dùng pin lâu hơn nhưng chậm hơn."
 
@@ -2231,7 +2253,7 @@ msgstr "Game được cho biết là vị trí đang tắt, và Pogue không tì
 msgid "Games can't be started until this finishes."
 msgstr "Chưa thể mở game cho đến khi việc này xong."
 
-#: src/ui/visitor.rs:110
+#: src/ui/visitor.rs:113
 msgid "Games can't show every letter or sign. They call you {name}."
 msgstr "Game không hiển thị được mọi chữ cái và ký hiệu. Chúng gọi bạn là {name}."
 
@@ -2239,15 +2261,15 @@ msgstr "Game không hiển thị được mọi chữ cái và ký hiệu. Chún
 msgid "Games fill the whole screen, without a title bar. Move the pointer to the very top of the screen, then down onto the small tab that appears there, and the title bar slides down: close the game there, or make it a window or minimise it."
 msgstr "Game lấp đầy màn hình, không có thanh tiêu đề. Đưa con trỏ lên sát mép trên màn hình, rồi xuống cái tab nhỏ hiện ra ở đó, thanh tiêu đề sẽ trượt xuống: từ đó bạn có thể đóng game, thu về cửa sổ hoặc thu nhỏ."
 
-#: src/settings.rs:427
+#: src/settings.rs:430
 msgid "Games for Nintendo's consoles, set up in Pogue"
 msgstr "Game cho các máy console của Nintendo, đã thiết lập trong Pogue"
 
-#: src/settings.rs:428
+#: src/settings.rs:431
 msgid "Games for Sega's consoles, set up in Pogue"
 msgstr "Game cho các máy console của Sega, đã thiết lập trong Pogue"
 
-#: src/settings.rs:426
+#: src/settings.rs:429
 msgid "Games for every PlayStation, set up in Pogue"
 msgstr "Game cho mọi máy PlayStation, đã thiết lập trong Pogue"
 
@@ -2300,7 +2322,7 @@ msgstr "Game để cài đặt từ các thư mục của bạn"
 msgid "Games will see {name}."
 msgstr "Game sẽ thấy {name}."
 
-#: src/ui/visitor.rs:240
+#: src/ui/visitor.rs:246
 msgid "Games you have open get the new name at their next start."
 msgstr "Các game đang mở nhận tên mới ở lần khởi động sau."
 
@@ -2379,7 +2401,7 @@ msgstr "Trở lại bản này"
 msgid "Going back changes the saves of every game on this card."
 msgstr "Trở lại bản cũ sẽ thay đổi bản lưu của mọi game trên thẻ nhớ này."
 
-#: src/ui/consoles.rs:503
+#: src/ui/consoles.rs:527
 msgid "Graphics card"
 msgstr "Card đồ họa"
 
@@ -2442,16 +2464,16 @@ msgid "High"
 msgstr "Cao"
 
 #: src/playstation.rs:114
-msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display and the graphics card."
-msgstr "Cao hơn thì nét hơn, và card đồ họa phải làm việc nhiều hơn. Tự động chọn theo màn hình và card đồ họa."
+msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display and the graphics card. If a game is slow, try the console's own resolution."
+msgstr "Cao hơn thì nét hơn, và card đồ họa phải làm việc nhiều hơn. Tự động chọn theo màn hình và card đồ họa. Nếu game chạy chậm, hãy thử độ phân giải gốc của máy console."
 
-#: src/ui/consoles.rs:284
-msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display on a graphics card with enough memory, and is 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
-msgstr "Cao hơn thì nét hơn, và card đồ họa phải làm việc nhiều hơn. Tự động chọn theo màn hình nếu card đồ họa đủ bộ nhớ, và là 1x với đồ họa tích hợp trong bộ xử lý. Nếu có gì hiện sai trong game, hãy thử 1x."
+#: src/ui/consoles.rs:276
+msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display on a graphics card with enough memory, and is the console's own on a processor's built-in graphics. If a game is slow, or something looks wrong in it, try the console's own resolution."
+msgstr "Cao hơn thì nét hơn, và card đồ họa phải làm việc nhiều hơn. Tự động chọn theo màn hình nếu card đồ họa đủ bộ nhớ, và là độ phân giải gốc của máy console với đồ họa tích hợp trong bộ xử lý. Nếu game chạy chậm hoặc có gì hiện sai, hãy thử độ phân giải gốc của máy console."
 
-#: src/ui/consoles.rs:283
-msgid "Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
-msgstr "Cao hơn thì nét hơn, và card đồ họa phải làm việc nhiều hơn. Tự động là 2x nếu card đồ họa đủ bộ nhớ, và 1x với đồ họa tích hợp trong bộ xử lý. Nếu có gì hiện sai trong game, hãy thử 1x."
+#: src/ui/consoles.rs:275
+msgid "Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and the console's own on a processor's built-in graphics. If a game is slow, or something looks wrong in it, try the console's own resolution."
+msgstr "Cao hơn thì nét hơn, và card đồ họa phải làm việc nhiều hơn. Tự động là 2x nếu card đồ họa đủ bộ nhớ, và là độ phân giải gốc của máy console với đồ họa tích hợp trong bộ xử lý. Nếu game chạy chậm hoặc có gì hiện sai, hãy thử độ phân giải gốc của máy console."
 
 #: src/knownapps_schema.rs:204
 msgid "Home"
@@ -2633,7 +2655,7 @@ msgstr "Trong menu ứng dụng và trên màn hình nền"
 msgid "In the colours a Game Boy Color gives this game, in gray, or in green"
 msgstr "Với các màu Game Boy Color dành cho game này, màu xám hoặc màu xanh lá"
 
-#: src/ui/consoles.rs:320
+#: src/ui/consoles.rs:313
 msgid "In the top left corner of the game"
 msgstr "Ở góc trên bên trái của game"
 
@@ -2962,7 +2984,7 @@ msgstr "Tham gia một ván chơi"
 msgid "Join a game…"
 msgstr "Tham gia một ván chơi…"
 
-#: src/settings.rs:193
+#: src/settings.rs:195
 msgid "Join parties"
 msgstr "Tham gia nhóm"
 
@@ -3026,13 +3048,13 @@ msgstr "Giữ các bản ở đây"
 msgid "Keep them all as they are"
 msgstr "Giữ nguyên tất cả"
 
-#: src/ui/consoles.rs:719
+#: src/ui/consoles.rs:743
 #: src/ui/tutorial.rs:190
 msgid "Keyboard"
 msgstr "Bàn phím"
 
 #: src/standard.rs:111
-#: src/ui/consoles.rs:609
+#: src/ui/consoles.rs:633
 msgid "Keyboard and mouse"
 msgstr "Bàn phím và chuột"
 
@@ -3230,7 +3252,7 @@ msgstr "Game Linux"
 msgid "Linux games"
 msgstr "Game Linux"
 
-#: src/settings.rs:430
+#: src/settings.rs:433
 msgid "Linux games set up in Pogue"
 msgstr "Các game Linux đã thiết lập trong Pogue"
 
@@ -3307,7 +3329,7 @@ msgstr "Đang tìm game của Steam, Lutris, Heroic và Bottles…"
 msgid "Looking for a PlayStation 2 BIOS"
 msgstr "Đang tìm BIOS PlayStation 2"
 
-#: src/ui/consoles.rs:637
+#: src/ui/consoles.rs:661
 msgid "Looking for controllers…"
 msgstr "Đang tìm tay cầm…"
 
@@ -3333,7 +3355,7 @@ msgstr "Đang tìm những gì đã được cài đặt"
 msgid "Looking for what to download"
 msgstr "Đang xem cần tải những gì"
 
-#: src/ui/consoles.rs:483
+#: src/ui/consoles.rs:476
 msgid "Looking in your Downloads folder…"
 msgstr "Đang tìm trong thư mục Tải xuống của bạn…"
 
@@ -3480,7 +3502,7 @@ msgstr "Còn thiếu trên PC này: {list}."
 msgid "More in the sidebar."
 msgstr "Xem thêm ở thanh bên."
 
-#: src/ui/consoles.rs:297
+#: src/ui/consoles.rs:290
 msgid "More options"
 msgstr "Thêm tùy chọn"
 
@@ -3630,7 +3652,7 @@ msgstr "Không hiện cửa sổ Welcome mỗi lần khởi động"
 msgid "No add-ons are listed for this game."
 msgstr "Game này không có nội dung bổ sung nào được liệt kê."
 
-#: src/ui/consoles.rs:745
+#: src/ui/consoles.rs:769
 msgid "No controller is plugged in."
 msgstr "Chưa cắm tay cầm nào."
 
@@ -3743,8 +3765,8 @@ msgstr "Chưa cài đặt: hãy khởi động để cài đặt Windows từ {m
 
 #: src/background.rs:230
 #: src/ui/arcade.rs:642
-#: src/ui/consoles.rs:435
-#: src/ui/consoles.rs:495
+#: src/ui/consoles.rs:428
+#: src/ui/consoles.rs:488
 #: src/ui/dialogs.rs:421
 #: src/ui/nearby.rs:197
 #: src/ui/nearby.rs:206
@@ -3797,7 +3819,7 @@ msgstr "Không kết nối được với gì ngoài máy tính này: không int
 msgid "Nothing beyond this computer is reachable: no internet, no LAN games"
 msgstr "Không kết nối được với gì ngoài máy tính này: không internet, không game LAN"
 
-#: src/ui/consoles.rs:616
+#: src/ui/consoles.rs:640
 msgid "Nothing left"
 msgstr "Không còn gì"
 
@@ -3836,7 +3858,7 @@ msgid "Off, Pogue stays behind the game, with no glimpse of the desktop while it
 msgstr "Nếu tắt, Pogue nằm sau game, nên không thoáng thấy màn hình nền khi game khởi động hoặc đóng. Dù bật hay tắt, Pogue trở lại phía trước khi game đóng."
 
 #: src/playstation.rs:120
-#: src/ui/consoles.rs:321
+#: src/ui/consoles.rs:314
 msgid "Off, no controller shakes in this game"
 msgstr "Tắt thì không tay cầm nào rung trong game này"
 
@@ -3950,7 +3972,7 @@ msgstr "Một tệp để chạy, thay vì một thư mục có start.sh, game.c
 msgid "One file with these games, their pictures and settings, to add them to Pogue on another computer"
 msgstr "Một tệp chứa các game này, ảnh và thiết lập của chúng, để thêm vào Pogue trên máy tính khác"
 
-#: src/ui/consoles.rs:524
+#: src/ui/consoles.rs:548
 msgid "One is enough. With several, each game gets the one from its own part of the world."
 msgstr "Một tệp là đủ. Nếu có nhiều tệp, mỗi game dùng tệp của đúng khu vực mình trên thế giới."
 
@@ -3962,7 +3984,7 @@ msgstr "Một màn hình lớn"
 msgid "One more step for Android games"
 msgstr "Còn một bước nữa cho game Android"
 
-#: src/settings.rs:192
+#: src/settings.rs:194
 msgid "Online and LAN multiplayer sessions"
 msgstr "Phiên chơi nhiều người qua mạng và LAN"
 
@@ -4103,7 +4125,7 @@ msgstr "Tùy chọn cho phiên bản {version}"
 msgid "Or choose a town or city"
 msgstr "Hoặc chọn một thị trấn hay thành phố"
 
-#: src/settings.rs:425
+#: src/settings.rs:428
 msgid "Original Xbox and Xbox 360 games set up in Pogue"
 msgstr "Các game Xbox đời đầu và Xbox 360 đã thiết lập trong Pogue"
 
@@ -4135,7 +4157,7 @@ msgstr "Nội dung bổ sung khác (StoreId:OfferToken:Durable, mỗi dòng mộ
 msgid "Other environment variables (NAME=value, one per line):"
 msgstr "Biến môi trường khác (TÊN=giá trị, mỗi dòng một biến):"
 
-#: src/settings.rs:432
+#: src/settings.rs:435
 msgid "Other launchers' games: Steam, Lutris, Heroic and Bottles"
 msgstr "Game của các launcher khác: Steam, Lutris, Heroic và Bottles"
 
@@ -4228,7 +4250,7 @@ msgstr "Paradise PVGA1A"
 msgid "Parental controls"
 msgstr "Quyền kiểm soát của cha mẹ"
 
-#: src/settings.rs:193
+#: src/settings.rs:195
 msgid "Party chat and joining friends' parties"
 msgstr "Trò chuyện nhóm và tham gia nhóm của bạn bè"
 
@@ -4324,7 +4346,7 @@ msgstr "Đúng từng pixel, có dòng quét"
 msgid "Pixels"
 msgstr "Pixel"
 
-#: src/ui/consoles.rs:471
+#: src/ui/consoles.rs:464
 msgid "Play"
 msgstr "Chơi"
 
@@ -4332,7 +4354,7 @@ msgstr "Chơi"
 msgid "Play media in another process"
 msgstr "Phát phương tiện trong tiến trình khác"
 
-#: src/settings.rs:192
+#: src/settings.rs:194
 msgid "Play multiplayer games"
 msgstr "Chơi game nhiều người chơi"
 
@@ -4365,7 +4387,7 @@ msgstr "Game PlayStation 2"
 msgid "PlayStation 2 games also need a file from you, their BIOS: choose PlayStation games below to add it."
 msgstr "Game PlayStation 2 còn cần một tệp từ bạn, đó là BIOS: chọn “Game PlayStation” bên dưới để thêm."
 
-#: src/ui/consoles.rs:479
+#: src/ui/consoles.rs:472
 msgid "PlayStation 2 games need the BIOS of a PlayStation 2, a file only you can bring. Drop yours on this window, its file or the folder it is in, or choose it here."
 msgstr "Game PlayStation 2 cần BIOS của một máy PlayStation 2, tệp mà chỉ bạn mới có thể đưa vào. Hãy thả tệp đó hoặc thư mục chứa tệp vào cửa sổ này, hoặc chọn ở đây."
 
@@ -4389,11 +4411,11 @@ msgstr "Game PlayStation"
 msgid "PlayStation games"
 msgstr "Game PlayStation"
 
-#: src/ui/consoles.rs:540
+#: src/ui/consoles.rs:564
 msgid "PlayStation games aren't set up yet: drop one on Pogue."
 msgstr "Chưa thiết lập game PlayStation: hãy thả một game vào Pogue."
 
-#: src/ui/consoles.rs:641
+#: src/ui/consoles.rs:665
 msgid "Player 1 has your saves. The others have saves of their own, kept for the next time."
 msgstr "Người chơi 1 dùng bản lưu của bạn. Những người khác có bản lưu riêng, được giữ cho lần sau."
 
@@ -4405,10 +4427,10 @@ msgstr "Tên người chơi"
 msgid "Player profile"
 msgstr "Hồ sơ người chơi"
 
-#: src/instances.rs:685
-#: src/ui/consoles.rs:615
-#: src/ui/consoles.rs:732
-#: src/ui/consoles.rs:734
+#: src/instances.rs:675
+#: src/ui/consoles.rs:639
+#: src/ui/consoles.rs:756
+#: src/ui/consoles.rs:758
 #: src/ui/history.rs:48
 msgid "Player {n}"
 msgstr "Người chơi {n}"
@@ -4417,7 +4439,7 @@ msgstr "Người chơi {n}"
 msgid "Player {n}: the memory card all games share"
 msgstr "Người chơi {n}: thẻ nhớ mà mọi game dùng chung"
 
-#: src/ui/consoles.rs:601
+#: src/ui/consoles.rs:625
 #: src/ui/sidebar.rs:438
 msgid "Players"
 msgstr "Người chơi"
@@ -4474,7 +4496,7 @@ msgstr "Pogue cũng thử lại vào lần khởi động sau."
 msgid "Pogue and its games start fullscreen, for a Steam Deck or a TV. F11 switches back."
 msgstr "Pogue và các game khởi động ở chế độ toàn màn hình, dành cho Steam Deck hoặc TV. F11 để chuyển lại."
 
-#: src/ui/consoles.rs:423
+#: src/ui/consoles.rs:416
 msgid "Pogue asks this once for each game."
 msgstr "Pogue hỏi điều này một lần cho mỗi game."
 
@@ -4534,7 +4556,7 @@ msgstr "Pogue vẫn đang chạy"
 msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, and the others are offered for installing. The files stay where they are."
 msgstr "Pogue quét các thư mục này khi khởi động và khi đang mở. Game chơi được ngay thì được thêm vào thư viện, các game khác được đề nghị cài đặt. Các tệp vẫn ở nguyên chỗ cũ."
 
-#: src/ui/consoles.rs:480
+#: src/ui/consoles.rs:473
 msgid "Pogue makes a copy of its own and leaves yours where it is. One is enough for every game."
 msgstr "Pogue tạo bản sao riêng và để nguyên tệp của bạn. Một tệp là đủ cho mọi game."
 
@@ -4664,11 +4686,11 @@ msgstr "Bảo vệ nội dung của mình khỏi bị quay chụp"
 msgid "Provide web sign-in to other apps"
 msgstr "Cung cấp đăng nhập web cho ứng dụng khác"
 
-#: src/settings.rs:197
+#: src/settings.rs:199
 msgid "Purchases in games and add-ons"
 msgstr "Mua hàng trong game và nội dung bổ sung"
 
-#: src/ui/consoles.rs:705
+#: src/ui/consoles.rs:729
 msgid "Put commas between several. It counts for the games of every console, from their next start."
 msgstr "Dùng dấu phẩy để tách nhiều mục. Áp dụng cho game của mọi máy console, từ lần khởi động sau."
 
@@ -4788,7 +4810,7 @@ msgid "Reading {file}"
 msgstr "Đang đọc {file}"
 
 #: src/playstation.rs:118
-#: src/ui/consoles.rs:315
+#: src/ui/consoles.rs:308
 msgid "Reads the disc faster than the console could. A few games have trouble with it."
 msgstr "Đọc đĩa nhanh hơn máy console thật. Một vài game bị trục trặc khi bật."
 
@@ -4853,7 +4875,7 @@ msgid "Registering the game in its prefix"
 msgstr "Đang đăng ký game trong prefix của nó"
 
 #: src/ui/consoles.rs:225
-#: src/ui/consoles.rs:517
+#: src/ui/consoles.rs:541
 #: src/ui/dialogs.rs:208
 #: src/ui/dialogs.rs:445
 #: src/ui/folders.rs:269
@@ -4999,7 +5021,7 @@ msgstr "Thay thế (các bản ở đây được sao lưu trước)"
 msgid "Report no internet connection to the app"
 msgstr "Báo cho ứng dụng là không có kết nối internet"
 
-#: src/ui/consoles.rs:747
+#: src/ui/consoles.rs:771
 #: src/ui/windows.rs:949
 #: src/ui/windows.rs:1255
 #: src/ui/windows.rs:1381
@@ -5013,7 +5035,8 @@ msgstr "Đặt lại về mặc định"
 #: src/standard.rs:77
 #: src/standard.rs:102
 #: src/standard.rs:138
-#: src/ui/consoles.rs:275
+#: src/ui/consoles.rs:499
+#: src/ui/consoles.rs:824
 msgid "Resolution"
 msgstr "Độ phân giải"
 
@@ -5059,7 +5082,7 @@ msgstr "Cần phải"
 msgid "Right stick click (R3)"
 msgstr "Nhấn cần phải (R3)"
 
-#: src/ui/consoles.rs:312
+#: src/ui/consoles.rs:305
 msgid "Roads, floors and walls stay sharp into the distance. In rare cases something looks wrong with it."
 msgstr "Đường, sàn và tường vẫn nét khi ở xa. Hiếm khi có thứ hiện sai vì mục này."
 
@@ -5242,7 +5265,7 @@ msgstr "Thẻ nhớ thứ hai"
 msgid "See all keyboard and mouse input"
 msgstr "Thấy mọi thao tác bàn phím và chuột"
 
-#: src/settings.rs:196
+#: src/settings.rs:198
 msgid "See content other players made"
 msgstr "Xem nội dung do người chơi khác tạo"
 
@@ -5254,7 +5277,7 @@ msgstr "Thấy thao tác bàn phím khi ở phía trước"
 msgid "See other apps' processes and memory"
 msgstr "Thấy tiến trình và bộ nhớ của ứng dụng khác"
 
-#: src/settings.rs:199
+#: src/settings.rs:201
 msgid "See other players' profiles"
 msgstr "Xem hồ sơ của người chơi khác"
 
@@ -5349,7 +5372,7 @@ msgstr "Đang gửi"
 msgid "Sending ({n} of {of}): {what}"
 msgstr "Đang gửi ({n} trên {of}): {what}"
 
-#: src/settings.rs:198
+#: src/settings.rs:200
 msgid "Sending and accepting friend requests"
 msgstr "Gửi và chấp nhận lời mời kết bạn"
 
@@ -5434,11 +5457,11 @@ msgstr "Thiết lập"
 msgid "Settings can show hidden games again"
 msgstr "Có thể hiện lại game đã ẩn trong Thiết lập"
 
-#: src/ui/consoles.rs:535
+#: src/ui/consoles.rs:559
 msgid "Settings made for each game are used by themselves. The last ones came: {when}"
 msgstr "Các thiết lập làm riêng cho từng game được tự động dùng. Lần nhận gần nhất: {when}"
 
-#: src/ui/consoles.rs:303
+#: src/ui/consoles.rs:296
 msgid "Settings made for this game"
 msgstr "Thiết lập làm riêng cho game này"
 
@@ -5463,7 +5486,7 @@ msgstr "Trình cài đặt hỏi lần lượt từng đĩa: tất cả đã có
 msgid "Setup runs by itself, without questions, then Windows starts as it will each time."
 msgstr "Trình cài đặt tự chạy, không hỏi gì, sau đó Windows khởi động như mọi lần về sau."
 
-#: src/ui/consoles.rs:681
+#: src/ui/consoles.rs:705
 msgid "Several players at this computer"
 msgstr "Nhiều người chơi tại máy tính này"
 
@@ -5476,7 +5499,7 @@ msgstr "Nhiều người chơi…"
 msgid "Share a folder with its publisher's other apps"
 msgstr "Dùng chung thư mục với các ứng dụng khác của cùng nhà phát hành"
 
-#: src/settings.rs:200
+#: src/settings.rs:202
 msgid "Share and broadcast"
 msgstr "Chia sẻ và phát trực tiếp"
 
@@ -5484,7 +5507,7 @@ msgstr "Chia sẻ và phát trực tiếp"
 msgid "Shared"
 msgstr "Dùng chung"
 
-#: src/settings.rs:200
+#: src/settings.rs:202
 msgid "Sharing clips and screenshots, social networks and broadcasting"
 msgstr "Chia sẻ clip và ảnh chụp màn hình, mạng xã hội và phát trực tiếp"
 
@@ -5525,7 +5548,7 @@ msgstr "Pixel sắc nét phóng theo số nguyên, có dòng tối giữa các h
 msgid "Sharp, smoothed edges"
 msgstr "Sắc nét, mép mịn"
 
-#: src/ui/consoles.rs:312
+#: src/ui/consoles.rs:305
 msgid "Sharper textures"
 msgstr "Texture nét hơn"
 
@@ -5602,7 +5625,7 @@ msgid "Show the downloads"
 msgstr "Hiện các mục tải xuống"
 
 #: src/playstation.rs:119
-#: src/ui/consoles.rs:320
+#: src/ui/consoles.rs:313
 msgid "Show the frame rate"
 msgstr "Hiện tốc độ khung hình"
 
@@ -5802,7 +5825,7 @@ msgid "Sound card:"
 msgstr "Card âm thanh:"
 
 #: src/knownapps_schema.rs:199
-#: src/ui/visitor.rs:139
+#: src/ui/visitor.rs:143
 msgid "Space"
 msgstr "Phím cách"
 
@@ -5810,7 +5833,7 @@ msgstr "Phím cách"
 msgid "Speech"
 msgstr "Giọng nói"
 
-#: src/ui/consoles.rs:682
+#: src/ui/consoles.rs:706
 msgid "Spread the players over all screens"
 msgstr "Chia người chơi ra mọi màn hình"
 
@@ -5867,7 +5890,7 @@ msgstr "Khởi động trong cửa sổ thay vì toàn màn hình. F11 để chu
 msgid "Start in a window instead of full screen. In full screen, move the mouse to the top of the screen for the game's title bar."
 msgstr "Khởi động trong cửa sổ thay vì toàn màn hình. Khi toàn màn hình, đưa chuột lên mép trên màn hình để thấy thanh tiêu đề của game."
 
-#: src/ui/consoles.rs:426
+#: src/ui/consoles.rs:419
 msgid "Start it"
 msgstr "Khởi động"
 
@@ -5879,7 +5902,7 @@ msgstr "Trước hết hãy tự khởi động game một lần: Pogue sẽ h�
 msgid "Start the game in a window instead of full screen (Alt+Enter switches while playing)"
 msgstr "Khởi động game trong cửa sổ thay vì toàn màn hình (Alt+Enter để chuyển khi đang chơi)"
 
-#: src/instances.rs:617
+#: src/instances.rs:607
 msgid "Start this game with Play once first, until its picture is there: it is made ready for this computer, which would take several times as long for several players."
 msgstr "Trước hết hãy khởi động game này một lần bằng nút Chơi, cho đến khi có hình: game được chuẩn bị cho máy tính này, việc đó sẽ lâu gấp mấy lần nếu có nhiều người chơi."
 
@@ -6027,7 +6050,7 @@ msgstr "TV"
 msgid "Tell visitors that the desk can keep their saves"
 msgstr "Cho khách biết quầy có thể giữ bản lưu của họ"
 
-#: src/ui/consoles.rs:314
+#: src/ui/consoles.rs:307
 msgid "Tells the game that the television is wide. Games that know what to do with that fill the screen, and others stay as they are or look stretched."
 msgstr "Báo cho game biết TV là loại màn hình rộng. Game nào hỗ trợ sẽ lấp đầy màn hình, game khác giữ nguyên hoặc trông bị kéo giãn."
 
@@ -6035,7 +6058,7 @@ msgstr "Báo cho game biết TV là loại màn hình rộng. Game nào hỗ tr�
 msgid "Test versions, published before a release: newer, but they may have problems. Off again, you stay on the version you have until a release is newer."
 msgstr "Các bản thử, được công bố trước bản phát hành: mới hơn nhưng có thể có lỗi. Khi tắt lại, bạn vẫn dùng phiên bản đang có cho đến khi có bản phát hành mới hơn."
 
-#: src/ui/consoles.rs:303
+#: src/ui/consoles.rs:296
 msgid "Testers found that this game needs them. They count unless you choose something else above."
 msgstr "Người thử nghiệm thấy rằng game này cần chúng. Chúng có tác dụng trừ khi bạn chọn khác ở trên."
 
@@ -6043,7 +6066,7 @@ msgstr "Người thử nghiệm thấy rằng game này cần chúng. Chúng có
 msgid "Text"
 msgstr "Chữ"
 
-#: src/settings.rs:194
+#: src/settings.rs:196
 msgid "Text and voice chat, in games and outside them"
 msgstr "Trò chuyện bằng chữ và giọng nói, trong và ngoài game"
 
@@ -6099,13 +6122,13 @@ msgstr "Card đồ họa của PC. Windows cần có driver cho card: hãy giữ
 msgid "The PC's sound card. Windows 95, 98 and ME find the plug and play Sound Blaster 16 Vibra and have its driver; Windows 3.x needs Creative's driver installed for a Sound Blaster 16."
 msgstr "Card âm thanh của PC. Windows 95, 98 và ME tìm thấy card plug and play Sound Blaster 16 Vibra và có sẵn driver; Windows 3.x cần cài đặt driver của Creative cho Sound Blaster 16."
 
-#: src/ui/consoles.rs:461
-#: src/ui/consoles.rs:512
+#: src/ui/consoles.rs:454
+#: src/ui/consoles.rs:536
 msgid "The PlayStation 2 BIOS"
 msgstr "BIOS PlayStation 2"
 
 #: src/ps2.rs:117
-#: src/ui/consoles.rs:465
+#: src/ui/consoles.rs:458
 msgid "The PlayStation 2 BIOS is in place ({names})"
 msgstr "BIOS PlayStation 2 đã sẵn sàng ({names})"
 
@@ -6171,7 +6194,7 @@ msgstr "Đĩa chứa một gói UWP:"
 msgid "The disc was opened"
 msgstr "Đã mở đĩa"
 
-#: src/ui/consoles.rs:505
+#: src/ui/consoles.rs:529
 msgid "The fast one"
 msgstr "Card nhanh"
 
@@ -6359,7 +6382,7 @@ msgstr "Đang giữ lại bản lưu của khách trước…"
 msgid "The link names a game Pogue doesn't have (any more). Open Pogue to see your games."
 msgstr "Liên kết trỏ đến một game mà Pogue không có (hoặc không còn). Hãy mở Pogue để xem các game của bạn."
 
-#: src/ui/consoles.rs:702
+#: src/ui/consoles.rs:726
 msgid "The list isn't used until this is right."
 msgstr "Danh sách chưa được dùng cho đến khi mục này đúng."
 
@@ -6400,7 +6423,7 @@ msgstr "Lần khởi động sau có thể lại mất vài phút: phần mềm 
 msgid "The one that is large, on the left, or on the main monitor"
 msgstr "Màn hình lớn, ở bên trái, hoặc trên màn hình chính của máy tính"
 
-#: src/ui/consoles.rs:506
+#: src/ui/consoles.rs:530
 msgid "The one that saves power"
 msgstr "Card tiết kiệm điện"
 
@@ -6426,8 +6449,8 @@ msgstr "Pogue trên máy tính kia quá mới so với máy này: hãy cập nh�
 msgid "The others join this computer (UDP port 213 must be open to them)"
 msgstr "Những người khác tham gia máy tính này (cổng UDP 213 phải mở cho họ)"
 
-#: src/ui/visitor.rs:190
-#: src/ui/visitor.rs:238
+#: src/ui/visitor.rs:195
+#: src/ui/visitor.rs:244
 msgid "The others see it, and so do your games. It goes when your session ends."
 msgstr "Người khác thấy tên này, và các game của bạn cũng vậy. Tên sẽ mất khi phiên chơi kết thúc."
 
@@ -6524,16 +6547,16 @@ msgstr "Chưa có game nào ở đây."
 msgid "There are none yet. When a game has changed its saves, a copy of them is made after it has closed."
 msgstr "Chưa có bản nào. Khi một game đã thay đổi bản lưu, một bản sao được tạo sau khi game đóng."
 
-#: src/ui/consoles.rs:330
+#: src/ui/consoles.rs:323
 msgid "There are patches for version {versions} of this game."
 msgid_plural "There are patches for versions {versions} of this game."
 msgstr[0] "Có bản vá cho phiên bản {versions} của game này."
 
-#: src/ui/consoles.rs:639
+#: src/ui/consoles.rs:663
 msgid "There aren't enough controllers: plug in another one, or choose fewer players."
 msgstr "Không đủ tay cầm: hãy cắm thêm, hoặc chọn ít người chơi hơn."
 
-#: src/ui/consoles.rs:639
+#: src/ui/consoles.rs:663
 msgid "There aren't enough controllers: plug one in."
 msgstr "Không đủ tay cầm: hãy cắm thêm một chiếc."
 
@@ -6541,11 +6564,11 @@ msgstr "Không đủ tay cầm: hãy cắm thêm một chiếc."
 msgid "There is no time left: give some first."
 msgstr "Không còn thời gian: hãy cho giờ trước."
 
-#: src/ui/consoles.rs:485
+#: src/ui/consoles.rs:478
 msgid "There is none in your Downloads folder."
 msgstr "Không có tệp nào trong thư mục Tải xuống của bạn."
 
-#: src/ui/consoles.rs:524
+#: src/ui/consoles.rs:548
 msgid "There is none yet, and PlayStation 2 games need one."
 msgstr "Chưa có BIOS nào, mà game PlayStation 2 cần một tệp."
 
@@ -6594,7 +6617,7 @@ msgstr "Các mục này chưa được thiết lập. Tệp của chúng vẫn �
 msgid "These changes are made to it while it's off:"
 msgstr "Các thay đổi này được thực hiện khi Windows đang tắt:"
 
-#: src/ui/consoles.rs:686
+#: src/ui/consoles.rs:710
 msgid "These consoles ask a lot of the computer, and once more for every player: even with two, large games can be too slow on a fast laptop."
 msgstr "Các máy console này đòi hỏi nhiều ở máy tính, và thêm một lần nữa cho mỗi người chơi: ngay cả với hai người, game lớn có thể quá chậm trên một laptop nhanh."
 
@@ -6622,7 +6645,7 @@ msgstr "Khách có thể dùng tên được đề xuất. Game và các khách 
 msgid "They can't be found on the network any more."
 msgstr "Không còn tìm thấy người này trên mạng."
 
-#: src/ui/consoles.rs:339
+#: src/ui/consoles.rs:332
 msgid "They count from the game's next start."
 msgstr "Có tác dụng từ lần khởi động sau của game."
 
@@ -6907,7 +6930,7 @@ msgstr "Không giới hạn"
 msgid "Unlock"
 msgstr "Mở khóa"
 
-#: src/ui/consoles.rs:324
+#: src/ui/consoles.rs:317
 msgid "Unlock full arcade games"
 msgstr "Mở khóa bản đầy đủ của game arcade"
 
@@ -6954,7 +6977,7 @@ msgstr "Trước thời điểm đó, game của khách tạm dừng, và tiếp
 msgid "Up"
 msgstr "Lên"
 
-#: src/ui/consoles.rs:647
+#: src/ui/consoles.rs:671
 #: src/ui/mod.rs:1032
 #: src/ui/mod.rs:1040
 #: src/ui/mod.rs:1068
@@ -7179,7 +7202,7 @@ msgstr "Dùng micrô"
 msgid "Use the real Steam, not wine-pogue's offline Steam"
 msgstr "Dùng Steam thật, không phải Steam ngoại tuyến của wine-pogue"
 
-#: src/settings.rs:196
+#: src/settings.rs:198
 msgid "User-created levels, worlds, skins and mods"
 msgstr "Màn chơi, thế giới, skin và mod do người dùng tạo"
 
@@ -7211,11 +7234,11 @@ msgstr "Phiên bản"
 msgid "Versions, the end of the last log and the backtrace, for a bug report"
 msgstr "Các phiên bản, phần cuối của nhật ký gần nhất và backtrace, để báo lỗi"
 
-#: src/settings.rs:195
+#: src/settings.rs:197
 msgid "Video chat"
 msgstr "Trò chuyện video"
 
-#: src/settings.rs:195
+#: src/settings.rs:197
 msgid "Video communications"
 msgstr "Liên lạc bằng video"
 
@@ -7235,7 +7258,7 @@ msgstr "Xem backtrace của sự cố"
 msgid "View the last log"
 msgstr "Xem nhật ký gần nhất"
 
-#: src/settings.rs:199
+#: src/settings.rs:201
 msgid "Viewing other players' profiles and gamercards"
 msgstr "Xem hồ sơ và gamercard của người chơi khác"
 
@@ -7436,7 +7459,7 @@ msgstr "Tay cầm của bạn là gì đối với game. Tự động chọn the
 msgid "What {console} games run on"
 msgstr "Phần mềm chạy game {console}"
 
-#: src/instances.rs:614
+#: src/instances.rs:604
 msgid "What {console} games run on has to be updated first: this version can't keep the players' controllers apart."
 msgstr "Phải cập nhật phần mềm chạy game {console} trước: phiên bản này không tách riêng được tay cầm của từng người chơi."
 
@@ -7444,7 +7467,7 @@ msgstr "Phải cập nhật phần mềm chạy game {console} trước: phiên 
 msgid "What {console} games run on is up to date"
 msgstr "Phần mềm chạy game {console} đã là bản mới nhất"
 
-#: src/ui/visitor.rs:186
+#: src/ui/visitor.rs:190
 msgid "What's your name?"
 msgstr "Bạn tên gì?"
 
@@ -7494,7 +7517,7 @@ msgstr "Hình đầy đủ"
 #: src/standard.rs:52
 #: src/standard.rs:53
 #: src/standard.rs:103
-#: src/ui/consoles.rs:314
+#: src/ui/consoles.rs:307
 msgid "Widescreen"
 msgstr "Màn hình rộng"
 
@@ -7596,7 +7619,7 @@ msgstr "Windows NT 4.0"
 msgid "Windows NT asks for Ctrl+Alt+Del to log on: choose Press Ctrl+Alt+Del in the game's menu in Pogue (right-click the game) or in the in-game menu. Log on as Administrator, with no password."
 msgstr "Windows NT yêu cầu Ctrl+Alt+Del để đăng nhập: chọn “Nhấn Ctrl+Alt+Del” trong menu của game ở Pogue (nhấp chuột phải vào game) hoặc trong menu khi đang chơi. Đăng nhập bằng Administrator, không cần mật khẩu."
 
-#: src/settings.rs:424
+#: src/settings.rs:427
 msgid "Windows and DOS games, Store apps, and old Windows installations"
 msgstr "Game Windows và DOS, ứng dụng Store, và các bản cài đặt Windows cũ"
 
@@ -7703,11 +7726,11 @@ msgstr "Đang ghi block map"
 msgid "X (square)"
 msgstr "X (vuông)"
 
-#: src/settings.rs:425
+#: src/settings.rs:428
 msgid "Xbox"
 msgstr "Xbox"
 
-#: src/ui/consoles.rs:685
+#: src/ui/consoles.rs:709
 msgid "Xbox 360 and PlayStation 3 games too"
 msgstr "Cả game Xbox 360 và PlayStation 3"
 
@@ -7727,7 +7750,7 @@ msgstr "Game Xbox"
 msgid "Y (triangle)"
 msgstr "Y (tam giác)"
 
-#: src/ui/visitor.rs:236
+#: src/ui/visitor.rs:242
 msgid "You are now called {name}."
 msgstr "Tên của bạn giờ là {name}."
 
@@ -7755,7 +7778,7 @@ msgstr "Bạn có thể tắt bất cứ lúc nào ở đây hoặc trong Thiế
 msgid "You have {version}."
 msgstr "Bạn đang dùng {version}."
 
-#: src/ui/visitor.rs:107
+#: src/ui/visitor.rs:110
 msgid "You will be called {name}."
 msgstr "Tên của bạn sẽ là {name}."
 
@@ -7801,8 +7824,8 @@ msgstr "Game của bạn · Đã tạm dừng"
 msgid "Your games keep running on the versions that were there before."
 msgstr "Game của bạn vẫn chạy bằng những phiên bản có từ trước."
 
-#: src/ui/visitor.rs:190
-#: src/ui/visitor.rs:238
+#: src/ui/visitor.rs:195
+#: src/ui/visitor.rs:244
 msgid "Your games see it. It goes when your session ends."
 msgstr "Các game của bạn thấy tên này. Tên sẽ mất khi phiên chơi kết thúc."
 
@@ -7832,11 +7855,11 @@ msgstr "Đang dùng thư mục wine-pogue của riêng bạn ({folder}): Pogue k
 msgid "Your picture, made square."
 msgstr "Ảnh của bạn, được cắt thành hình vuông."
 
-#: src/ui/visitor.rs:229
+#: src/ui/visitor.rs:234
 msgid "Your player name"
 msgstr "Tên người chơi của bạn"
 
-#: src/ui/visitor.rs:224
+#: src/ui/visitor.rs:229
 msgid "Your player name: {name}"
 msgstr "Tên người chơi của bạn: {name}"
 
@@ -8225,7 +8248,7 @@ msgstr "không thể chạy Wine của bản sao: {e}"
 msgid "couldn't run {program}: {e}"
 msgstr "không thể chạy {program}: {e}"
 
-#: src/settings.rs:284
+#: src/settings.rs:286
 msgid "couldn't save the picture: {e}"
 msgstr "không thể lưu ảnh: {e}"
 
@@ -8255,8 +8278,8 @@ msgstr "không thể khởi động Wine: {e}"
 #: src/consoles.rs:585
 #: src/consoles.rs:620
 #: src/consoles.rs:631
-#: src/consoles.rs:1593
-#: src/instances.rs:703
+#: src/consoles.rs:1686
+#: src/instances.rs:693
 #: src/jobs.rs:157
 msgid "couldn't start {command}: {error}"
 msgstr "không thể khởi động {command}: {error}"
@@ -8399,7 +8422,7 @@ msgstr "đây là game 32-bit, mà Linux này không có những gì loại game
 msgid "it is a Windows program: drop it on Pogue to add it as one"
 msgstr "đây là chương trình Windows: hãy thả vào Pogue để thêm dưới dạng đó"
 
-#: src/consoles.rs:1541
+#: src/consoles.rs:1634
 msgid "it isn't in the library any more"
 msgstr "không còn trong thư viện"
 
@@ -8486,7 +8509,7 @@ msgstr "các tệp bị hỏng hoặc không đầy đủ"
 msgid "its files aren't where they were"
 msgstr "các tệp không còn ở chỗ cũ"
 
-#: src/consoles.rs:1550
+#: src/consoles.rs:1643
 msgid "its files aren't where they were: {path}"
 msgstr "các tệp không còn ở chỗ cũ: {path}"
 
@@ -8498,7 +8521,7 @@ msgstr "không thể đọc các tệp"
 msgid "its files can't be read: check their permissions"
 msgstr "không thể đọc các tệp: hãy kiểm tra quyền truy cập"
 
-#: src/consoles.rs:1567
+#: src/consoles.rs:1660
 msgid "its files couldn't be made ready: {error}"
 msgstr "không thể chuẩn bị các tệp: {error}"
 
@@ -8680,11 +8703,11 @@ msgstr "hoặc"
 msgid "partition {num} isn't described on the disc"
 msgstr "phân vùng {num} không được mô tả trên đĩa"
 
-#: src/instances.rs:639
+#: src/instances.rs:629
 msgid "player {n}'s controller isn't plugged in"
 msgstr "tay cầm của người chơi {n} chưa được cắm"
 
-#: src/instances.rs:761
+#: src/instances.rs:751
 msgid "player {n}'s game ended by itself: {why}"
 msgstr "game của người chơi {n} tự kết thúc: {why}"
 
@@ -8700,7 +8723,7 @@ msgstr "đăng ký {name} trong bản sao thất bại (regedit: {s})"
 msgid "saves that would go outside the game's places"
 msgstr "các bản lưu sẽ nằm ngoài các vị trí của game"
 
-#: src/instances.rs:631
+#: src/instances.rs:621
 msgid "several players with {console} games are turned off in the settings, under Advanced"
 msgstr "nhiều người chơi với game {console} đang bị tắt trong phần Nâng cao của Thiết lập"
 
@@ -8926,11 +8949,11 @@ msgstr "việc chuyển đã bị hủy"
 msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
 msgstr "phiên bản đã cài đặt do người khác ký: hãy gỡ cài đặt trước (bản lưu cũng mất)"
 
-#: src/instances.rs:754
+#: src/instances.rs:744
 msgid "the windows of the players couldn't be opened"
 msgstr "không thể mở cửa sổ của những người chơi"
 
-#: src/instances.rs:754
+#: src/instances.rs:744
 msgid "the windows of the players couldn't be opened: {e}"
 msgstr "không thể mở cửa sổ của những người chơi: {e}"
 
@@ -8938,7 +8961,7 @@ msgstr "không thể mở cửa sổ của những người chơi: {e}"
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr "chưa cài đặt phần mềm của {console}: hãy mở Pogue để thiết lập"
 
-#: src/instances.rs:643
+#: src/instances.rs:633
 msgid "there aren't enough controllers for {count} players"
 msgstr "không đủ tay cầm cho {count} người chơi"
 
@@ -9198,7 +9221,7 @@ msgstr "không thể tách những gì bạn làm trong game này khỏi các t�
 msgid "what {console} games run on can't be downloaded at the moment: try again later"
 msgstr "hiện không thể tải xuống phần mềm chạy game {console}: hãy thử lại sau"
 
-#: src/consoles.rs:1547
+#: src/consoles.rs:1640
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
 msgstr "ở đây không có phần mềm chạy game {console}: hãy mở Pogue và khởi động từ đó"
 
@@ -9462,7 +9485,7 @@ msgstr "{file} không phải ảnh đĩa mềm mà Pogue đọc được"
 msgid "{file} isn't a hard disk image Pogue can read"
 msgstr "{file} không phải ảnh ổ cứng mà Pogue đọc được"
 
-#: src/settings.rs:277
+#: src/settings.rs:279
 #: src/wingames.rs:397
 msgid "{file} isn't a picture Pogue can read: {e}"
 msgstr "{file} không phải ảnh mà Pogue đọc được: {e}"
@@ -9577,6 +9600,7 @@ msgstr "{key} (mặc định)"
 
 #: src/ui/bundle.rs:92
 #: src/ui/network.rs:272
+#: src/ui/network.rs:507
 msgid "{kind}, {size}"
 msgstr "{kind}, {size}"
 
@@ -10057,7 +10081,7 @@ msgstr "{title} không khởi động được: {e}."
 msgid "{title} failed: {e}"
 msgstr "{title} (không thành công): {e}"
 
-#: src/ui/consoles.rs:592
+#: src/ui/consoles.rs:616
 msgid "{title} for several players"
 msgstr "{title} cho nhiều người chơi"
 
@@ -10073,7 +10097,7 @@ msgstr "{title} là 32-bit, mà bản wine-pogue này chỉ chạy chương trì
 msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner: check for updates in Settings."
 msgstr "{title} là game 32-bit, mà trình chạy chỉ có 64-bit không chạy được. Cần có wine-pogue-runner: hãy kiểm tra bản cập nhật trong Thiết lập."
 
-#: src/ui/consoles.rs:422
+#: src/ui/consoles.rs:415
 msgid "{title} is a program for Linux. When it runs, it can do whatever you can do on this computer. Start it only if you know where it comes from."
 msgstr "{title} là chương trình dành cho Linux. Khi chạy, nó làm được trên máy tính này mọi thứ bạn làm được. Chỉ khởi động nếu bạn biết nó đến từ đâu."
 
@@ -10329,7 +10353,7 @@ msgstr "■  Buộc thoát"
 msgid "■  Stop"
 msgstr "■  Dừng"
 
-#: src/ui/consoles.rs:662
+#: src/ui/consoles.rs:686
 #: src/ui/game_menu.rs:123
 #: src/ui/sidebar.rs:173
 msgid "▶  Play"

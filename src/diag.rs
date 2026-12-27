@@ -555,7 +555,7 @@ pub fn game(app: &App) -> Value {
             if let Some(c) = crate::consoles::Console::of(g.source) {
                 v["runner"] = json!({ "kind": c.runner().program(), "version": c.version() });
                 let o = crate::consoles::Options::load(c, g.native_id());
-                v["settings"] = json!({ "windowed": o.windowed, "patches": o.patches, "set": c.runner().settings(&o) });
+                v["settings"] = json!({ "windowed": o.windowed, "patches": o.patches, "set": c.runner().settings(&c.in_force(&o, c.setting_size(&settings), None)) });
             }
             if let Some(d) = &g.dir {
                 v["folder"] = folder(d);

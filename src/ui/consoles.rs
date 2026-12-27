@@ -269,20 +269,13 @@ impl Gui {
         let Some((_, o, extras)) = self.consoles[c as usize].edit.as_mut() else { return };
         let mut changed = super::check(ui, &mut o.windowed, t!("Start in a window"))
             .on_hover_text(t!("Start in a window instead of full screen. F11 switches while playing.")).changed();
-        let sizes = c.runner().resolutions();
-        if !sizes.is_empty() {
-            ui.horizontal(|ui| {
-                ui.label(t!("Resolution"));
-                let now = sizes.iter().find(|s| s.0 == o.resolution).unwrap_or(&sizes[0]).1;
-                egui::ComboBox::from_id_salt(("resolution", &id)).width(120.0).selected_text(crate::i18n::tr(now)).show_ui(ui, |ui| {
-                    for (n, name) in sizes {
-                        changed |= ui.selectable_value(&mut o.resolution, *n, crate::i18n::tr(name)).changed();
-                    }
-                });
-            }).response.on_hover_text(match c {
-                Console::Xbox360 => t!("Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."),
-                _ => t!("Higher is sharper, and more work for the graphics card. Automatic goes by the display on a graphics card with enough memory, and is 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."),
-            });
+        let setting = c.setting_size(&self.settings);
+        if !c.runner().resolutions().is_empty() {
+            let about = match c {
+                Console::Xbox360 => t!("Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and the console's own on a processor's built-in graphics. If a game is slow, or something looks wrong in it, try the console's own resolution."),
+                _ => t!("Higher is sharper, and more work for the graphics card. Automatic goes by the display on a graphics card with enough memory, and is the console's own on a processor's built-in graphics. If a game is slow, or something looks wrong in it, try the console's own resolution."),
+            };
+            changed |= size_ui(ui, c, &id, o, setting, about);
         }
         let extras = extras.lock().unwrap().clone();
         let choices = c.runner().choices();
@@ -290,7 +283,7 @@ impl Gui {
             let there = extras.clone().unwrap_or_default();
             let mine = |when: bool| choices.iter().filter(move |x| matches!(x.when, When::More | When::MoreOf(_)) == when);
             for x in mine(false).filter(|x| x.is_for(&there.known, &there.offered)) {
-                changed |= choice_ui(ui, &id, x, o);
+                changed |= if x.set == "resolution" { size_ui(ui, c, &id, o, setting, crate::i18n::tr(x.about)) } else { choice_ui(ui, &id, x, o) };
             }
             // (one that isn't as it was made isn't hidden)
             let open = mine(true).any(|x| o.set.contains_key(x.set)) || o.no_advice;
@@ -496,9 +489,40 @@ impl Gui {
         }).inner
     }
 
-    /// Settings' section for the consoles: what the PlayStations need, and the graphics card.
-    pub(super) fn playstation_settings(&mut self, ui: &mut egui::Ui) {
+    /// The resolution of each console's games, of those that are set up.
+    fn resolution_settings(&mut self, ui: &mut egui::Ui) -> bool {
+        let here: Vec<Console> = Console::ALL.into_iter().filter(|c| c.installed() && !c.sizes().is_empty()).collect();
+        if here.is_empty() {
+            return false;
+        }
         let mut changed = false;
+        ui.label(RichText::new(t!("Resolution")).bold());
+        egui::Grid::new("console_resolutions").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+            for c in here {
+                let sizes = c.sizes();
+                let before = c.setting_size(&self.settings);
+                let mut now = before;
+                ui.label(c.name());
+                egui::ComboBox::from_id_salt(("console_resolution", c.source().key())).width(220.0).selected_text(size_name(&sizes, now)).show_ui(ui, |ui| {
+                    for (v, _) in &sizes {
+                        ui.selectable_value(&mut now, *v, size_name(&sizes, v));
+                    }
+                });
+                ui.end_row();
+                if now != before {
+                    c.set_setting_size(&mut self.settings, now);
+                    changed = true;
+                }
+            }
+        });
+        ui.dim(t!("For every game of the console, from its next start, unless the game's own options say otherwise. If games are slow, try the console's own resolution."));
+        ui.add_space(6.0);
+        changed
+    }
+
+    /// Settings' section for the consoles: their resolution, what the PlayStations need, and the graphics card.
+    pub(super) fn playstation_settings(&mut self, ui: &mut egui::Ui) {
+        let mut changed = self.resolution_settings(ui);
         if two_graphics_cards() {
             ui.label(RichText::new(t!("Graphics card")).bold());
             ui.horizontal(|ui| {
@@ -780,6 +804,34 @@ fn choice_ui(ui: &mut egui::Ui, game: &str, x: &Choice, o: &mut Options) -> bool
     }
     if now != before {
         x.choose(o, now);
+    }
+    now != before
+}
+
+/// What a size of a console's is called.
+fn size_name(sizes: &[(&'static str, &'static str)], size: &str) -> &'static str {
+    crate::i18n::tr(sizes.iter().find(|s| s.0 == size).map_or("", |s| s.1))
+}
+
+/// A game's resolution: as the console's `setting`, or one of its own.
+fn size_ui(ui: &mut egui::Ui, c: Console, game: &str, o: &mut Options, setting: &str, about: &str) -> bool {
+    let sizes = c.sizes();
+    let as_setting = t!("As in Settings: {size}", size = size_name(&sizes, setting));
+    let before = c.own_size(o);
+    let mut now = before;
+    // (on a line of its own, wrapped: its names are long, and the sidebar is narrow)
+    ui.vertical(|ui| {
+        ui.label(t!("Resolution"));
+        let shown = now.map_or_else(|| as_setting.clone(), |v| size_name(&sizes, v).to_string());
+        egui::ComboBox::from_id_salt(("resolution", game)).width(ui.available_width() - 8.0).wrap().selected_text(shown).show_ui(ui, |ui| {
+            ui.selectable_value(&mut now, None, as_setting.as_str());
+            for (v, _) in &sizes {
+                ui.selectable_value(&mut now, Some(*v), size_name(&sizes, v));
+            }
+        });
+    }).response.on_hover_text(about);
+    if now != before {
+        c.set_own_size(o, now);
     }
     now != before
 }

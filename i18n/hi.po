@@ -353,7 +353,7 @@ msgstr "उपलब्धियाँ"
 msgid "Ad servers can't be reached, so the app's ads don't load (as when offline)"
 msgstr "विज्ञापन सर्वर तक पहुँच बंद रहती है, इसलिए ऐप के विज्ञापन लोड नहीं होते (जैसे ऑफ़लाइन होने पर)"
 
-#: src/ui/consoles.rs:525
+#: src/ui/consoles.rs:549
 msgid "Add a BIOS…"
 msgstr "BIOS जोड़ें…"
 
@@ -409,7 +409,7 @@ msgstr "वर्शन जोड़ें…"
 msgid "Add an unpacked package folder…"
 msgstr "अनपैक किया हुआ पैकेज फ़ोल्डर जोड़ें…"
 
-#: src/settings.rs:198
+#: src/settings.rs:200
 msgid "Add friends"
 msgstr "दोस्त जोड़ना"
 
@@ -536,7 +536,7 @@ msgstr "{title} जोड़ा जा रहा है ({n} में से {i
 msgid "Advanced"
 msgstr "ऐडवांस"
 
-#: src/settings.rs:429
+#: src/settings.rs:432
 #: src/ui/ready.rs:56
 msgid "Adventures and Flash"
 msgstr "एडवेंचर और Flash"
@@ -549,7 +549,7 @@ msgstr "रीस्टार्ट के बाद"
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr "wine-pogue अपडेट होने के बाद सभी गेमों के प्रीफ़िक्स एक साथ अपडेट करें"
 
-#: src/settings.rs:423
+#: src/settings.rs:426
 msgid "All"
 msgstr "सभी"
 
@@ -644,7 +644,7 @@ msgstr "अपडेट इंस्टॉल हो रहा है: कुछ
 msgid "An update is ready"
 msgstr "अपडेट तैयार है"
 
-#: src/settings.rs:431
+#: src/settings.rs:434
 msgid "Android"
 msgstr "Android"
 
@@ -677,7 +677,7 @@ msgstr "Android गेमों के लिए {list} चाहिए, जो 
 msgid "Android games run on a small Android of their own, made for Pogue. You only ever see the game: Android starts and stops with it. Pogue has to download it once."
 msgstr "Android गेम अपने एक छोटे Android पर चलते हैं, जो Pogue के लिए बना है. आपको सिर्फ़ गेम दिखता है: Android उसी के साथ शुरू और बंद होता है. Pogue को इसे एक बार डाउनलोड करना होता है."
 
-#: src/settings.rs:431
+#: src/settings.rs:434
 msgid "Android games set up in Pogue"
 msgstr "Pogue में सेट अप किए गए Android गेम"
 
@@ -759,7 +759,7 @@ msgstr "तीर वाले बटन"
 msgid "Arrows or a controller to move, Enter or A to choose, Escape or B to close."
 msgstr "आगे-पीछे जाने के लिए तीर वाले बटन या कंट्रोलर, चुनने के लिए Enter या A, बंद करने के लिए Escape या B."
 
-#: src/ui/consoles.rs:683
+#: src/ui/consoles.rs:707
 msgid "As evenly as possible. Turned off, they all share one screen: the one Pogue is on, or the main one where the desktop doesn't tell Pogue which that is."
 msgstr "जितना हो सके बराबर बाँटकर. बंद होने पर सब एक ही स्क्रीन पर रहते हैं: जिस पर Pogue है, या मुख्य स्क्रीन पर, अगर डेस्कटॉप Pogue को यह नहीं बताता."
 
@@ -770,6 +770,10 @@ msgstr "जितना तेज़ यह कंप्यूटर है"
 #: src/knownapps_schema.rs:151
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "जितना तेज़ यह कंप्यूटर एम्युलेट कर सके: आखिरी दौर के DOS गेमों के लिए (Quake, Duke Nukem 3D)"
+
+#: src/ui/consoles.rs:819
+msgid "As in Settings: {size}"
+msgstr "सेटिंग के अनुसार: {size}"
 
 #: src/standard.rs:135
 #: src/standard.rs:137
@@ -784,7 +788,7 @@ msgstr "जैसा बनाया गया था"
 msgid "As large as fits"
 msgstr "जितना बड़ा आ सके"
 
-#: src/ui/consoles.rs:533
+#: src/ui/consoles.rs:557
 msgid "As on Japanese consoles. Games made elsewhere may not follow it."
 msgstr "जैसा जापानी कंसोल पर होता है. कहीं और बने गेम शायद इसे न मानें."
 
@@ -883,7 +887,7 @@ msgid "Back to the game"
 msgstr "वापस गेम पर"
 
 #: src/knownapps_schema.rs:199
-#: src/ui/visitor.rs:142
+#: src/ui/visitor.rs:146
 msgid "Backspace"
 msgstr "Backspace"
 
@@ -925,7 +929,7 @@ msgstr "Windows बूट करने के लिए wine-pogue का 32-ब
 msgid "Bring the game's window to the front"
 msgstr "गेम की विंडो सामने लाएँ"
 
-#: src/settings.rs:197
+#: src/settings.rs:199
 msgid "Buy content"
 msgstr "कॉन्टेंट खरीदना"
 
@@ -982,7 +986,7 @@ msgstr "{names} नेटवर्क पर नहीं दिख रहा. �
 #: src/ui/bundle.rs:128
 #: src/ui/consoles.rs:208
 #: src/ui/consoles.rs:230
-#: src/ui/consoles.rs:675
+#: src/ui/consoles.rs:699
 #: src/ui/dialogs.rs:212
 #: src/ui/dialogs.rs:235
 #: src/ui/dialogs.rs:269
@@ -1043,7 +1047,7 @@ msgstr "ग्रिड में कार्ड का साइज़"
 msgid "Cards show what UWP apps put on their tiles, as the Start menu would: their news, weather, messages and badges, turning over every few seconds. Off: the app's logo."
 msgstr "कार्ड पर वही दिखता है जो UWP ऐप स्टार्ट मेन्यू की अपनी टाइल पर दिखाते हैं: खबरें, मौसम, संदेश और बैज, हर कुछ सेकंड में पलटते हुए. बंद: ऐप का लोगो."
 
-#: src/ui/visitor.rs:233
+#: src/ui/visitor.rs:238
 msgid "Change"
 msgstr "बदलें"
 
@@ -1051,11 +1055,11 @@ msgstr "बदलें"
 msgid "Change the code"
 msgstr "कोड बदलें"
 
-#: src/ui/visitor.rs:215
+#: src/ui/visitor.rs:220
 msgid "Change your name…"
 msgstr "अपना नाम बदलें…"
 
-#: src/ui/consoles.rs:327
+#: src/ui/consoles.rs:320
 msgid "Changes made by players can crash the game or harm its saves."
 msgstr "खिलाड़ियों के किए बदलावों से गेम क्रैश हो सकता है या उसकी सेव फ़ाइलें खराब हो सकती हैं."
 
@@ -1063,7 +1067,7 @@ msgstr "खिलाड़ियों के किए बदलावों �
 msgid "Changes that suit it to Pogue, listed before they're made"
 msgstr "इसे Pogue के लायक बनाने वाले बदलाव, जो करने से पहले दिखाए जाते हैं"
 
-#: src/ui/consoles.rs:339
+#: src/ui/consoles.rs:332
 msgid "Changes to this game made by its players. They count from its next start."
 msgstr "इस गेम में इसके खिलाड़ियों के किए बदलाव. ये गेम के अगली बार शुरू होने से लागू होते हैं."
 
@@ -1071,7 +1075,7 @@ msgstr "इस गेम में इसके खिलाड़ियों �
 msgid "Change…"
 msgstr "बदलें…"
 
-#: src/settings.rs:194
+#: src/settings.rs:196
 msgid "Chat with other players"
 msgstr "दूसरे खिलाड़ियों से चैट करना"
 
@@ -1190,12 +1194,12 @@ msgstr "इस ऐप का दूसरा वर्शन चुनें. �
 msgid "Choose icon…"
 msgstr "आइकन चुनें…"
 
-#: src/ui/consoles.rs:492
+#: src/ui/consoles.rs:485
 #: src/ui/sidebar.rs:144
 msgid "Choose its folder…"
 msgstr "इसका फ़ोल्डर चुनें…"
 
-#: src/ui/consoles.rs:489
+#: src/ui/consoles.rs:482
 msgid "Choose the file…"
 msgstr "फ़ाइल चुनें…"
 
@@ -1258,7 +1262,7 @@ msgstr "अपनी प्रोफ़ाइल तस्वीर चुने
 msgid "Choose…"
 msgstr "चुनें…"
 
-#: src/ui/consoles.rs:532
+#: src/ui/consoles.rs:556
 msgid "Circle confirms, and cross goes back"
 msgstr "सर्कल से हाँ और क्रॉस से वापस"
 
@@ -1279,7 +1283,7 @@ msgstr "क्लासिक एडवेंचर गेम"
 msgid "Classic adventures"
 msgstr "क्लासिक एडवेंचर गेम"
 
-#: src/settings.rs:429
+#: src/settings.rs:432
 msgid "Classic adventures and Flash games set up in Pogue"
 msgstr "Pogue में सेट अप किए गए क्लासिक एडवेंचर और Flash गेम"
 
@@ -1302,7 +1306,7 @@ msgstr "अपडेट करने के लिए क्लिक करे�
 
 #: src/run_mode.rs:262
 #: src/ui/arcade.rs:429
-#: src/ui/consoles.rs:476
+#: src/ui/consoles.rs:469
 #: src/ui/dialogs.rs:287
 #: src/ui/dialogs.rs:479
 #: src/ui/folders.rs:257
@@ -1312,7 +1316,7 @@ msgstr "अपडेट करने के लिए क्लिक करे�
 #: src/ui/nearby.rs:369
 #: src/ui/nearby.rs:430
 #: src/ui/nearby.rs:660
-#: src/ui/visitor.rs:262
+#: src/ui/visitor.rs:268
 msgid "Close"
 msgstr "बंद करें"
 
@@ -1373,7 +1377,7 @@ msgstr "रंग"
 msgid "Comes along, as it is missing here:"
 msgstr "यह भी साथ आएगा, क्योंकि यहाँ नहीं है:"
 
-#: src/ui/consoles.rs:696
+#: src/ui/consoles.rs:720
 msgid "Computers that aren't found"
 msgstr "जो कंप्यूटर नहीं मिल रहे"
 
@@ -1391,7 +1395,7 @@ msgstr "{name} से कनेक्ट हो रहा है"
 msgid "Connecting to {name} again"
 msgstr "{name} से फिर कनेक्ट हो रहा है"
 
-#: src/ui/consoles.rs:697
+#: src/ui/consoles.rs:721
 msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
 msgstr "कंसोल गेम आपके नेटवर्क और ज़्यादातर VPN में दूसरे कंप्यूटर खुद ढूँढ लेते हैं. अगर कोई न मिले, तो उसका पता या नाम यहाँ डालें."
 
@@ -1399,12 +1403,26 @@ msgstr "कंसोल गेम आपके नेटवर्क और ज�
 msgid "Console games: a folder with one or more…"
 msgstr "कंसोल गेम: एक या ज़्यादा गेमों वाला फ़ोल्डर…"
 
+#: src/playstation.rs:116
+#: src/standard.rs:78
+msgid "Console's own (fastest)"
+msgstr "कंसोल का अपना (सबसे तेज़)"
+
+#: src/xbox.rs:88
+msgid "Console's own, 480p (fastest)"
+msgstr "कंसोल का अपना, 480p (सबसे तेज़)"
+
+#: src/ps3.rs:30
+#: src/xbox360.rs:83
+msgid "Console's own, 720p (fastest)"
+msgstr "कंसोल का अपना, 720p (सबसे तेज़)"
+
 #: src/ui/dialogs.rs:122
 msgid "Consoles"
 msgstr "कंसोल"
 
 #: src/ui/android.rs:195
-#: src/ui/visitor.rs:192
+#: src/ui/visitor.rs:197
 msgid "Continue"
 msgstr "जारी रखें"
 
@@ -1433,7 +1451,7 @@ msgid "Controller type"
 msgstr "कंट्रोलर का प्रकार"
 
 #: src/playstation.rs:120
-#: src/ui/consoles.rs:321
+#: src/ui/consoles.rs:314
 msgid "Controller vibration"
 msgstr "कंट्रोलर वाइब्रेशन"
 
@@ -1519,9 +1537,9 @@ msgid "Couldn't save the options: {error}"
 msgstr "विकल्प सेव नहीं हो सके: {error}"
 
 #: src/ui/android.rs:254
-#: src/ui/consoles.rs:353
-#: src/ui/consoles.rs:670
-#: src/ui/consoles.rs:753
+#: src/ui/consoles.rs:346
+#: src/ui/consoles.rs:694
+#: src/ui/consoles.rs:777
 msgid "Couldn't save the options: {e}"
 msgstr "विकल्प सेव नहीं हो सके: {e}"
 
@@ -1619,7 +1637,7 @@ msgstr "इसकी सेव फ़ाइलें और उनकी पु�
 msgid "Delete what the game installed too ({size})"
 msgstr "गेम ने जो इंस्टॉल किया, वह भी मिटाएँ ({size})"
 
-#: src/ui/consoles.rs:517
+#: src/ui/consoles.rs:541
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Pogue की कॉपी मिटाता है. आपकी अपनी फ़ाइल बनी रहती है."
 
@@ -1658,7 +1676,7 @@ msgstr "बंद करें"
 msgid "Do not disturb"
 msgstr "परेशान न करें"
 
-#: src/ui/consoles.rs:421
+#: src/ui/consoles.rs:414
 msgid "Do you trust this game?"
 msgstr "क्या आप इस गेम पर भरोसा करते हैं?"
 
@@ -1831,7 +1849,7 @@ msgstr "बराबर डॉट: कंसोल का हर डॉट ए�
 msgid "Every five minutes and when it is closed, if the game can be saved then, apart from your own saves"
 msgstr "हर पाँच मिनट में और गेम बंद होने पर, अगर उस समय गेम सेव हो सकता हो; आपकी अपनी सेव फ़ाइलों से अलग"
 
-#: src/settings.rs:423
+#: src/settings.rs:426
 msgid "Every game in the library"
 msgstr "लाइब्रेरी के सभी गेम"
 
@@ -1847,19 +1865,19 @@ msgstr "सबके पास गेम है और आप सब एक-द�
 msgid "Everyone at this computer, each with a console and a part of the screen of their own"
 msgstr "इस कंप्यूटर पर मौजूद सभी लोग, हर एक के पास अपना कंसोल और स्क्रीन का अपना हिस्सा"
 
-#: src/ui/consoles.rs:596
+#: src/ui/consoles.rs:620
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own LAN menu, so the game needs to have one."
 msgstr "हर एक को अपना कंसोल और स्क्रीन का अपना हिस्सा मिलता है. इसके बाद आप गेम के अपने LAN मेन्यू में मिलते हैं, इसलिए गेम में यह मेन्यू होना चाहिए."
 
-#: src/ui/consoles.rs:594
+#: src/ui/consoles.rs:618
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own System Link menu, so the game needs to have one."
 msgstr "हर एक को अपना कंसोल और स्क्रीन का अपना हिस्सा मिलता है. इसके बाद आप गेम के अपने System Link मेन्यू में मिलते हैं, इसलिए गेम में यह मेन्यू होना चाहिए."
 
-#: src/ui/consoles.rs:595
+#: src/ui/consoles.rs:619
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own link cable menu, so the game needs to have one."
 msgstr "हर एक को अपना कंसोल और स्क्रीन का अपना हिस्सा मिलता है. इसके बाद आप गेम के अपने लिंक केबल मेन्यू में मिलते हैं, इसलिए गेम में यह मेन्यू होना चाहिए."
 
-#: src/ui/consoles.rs:597
+#: src/ui/consoles.rs:621
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own menu for playing with others, so the game needs to have one."
 msgstr "हर एक को अपना कंसोल और स्क्रीन का अपना हिस्सा मिलता है. इसके बाद आप दूसरों के साथ खेलने वाले गेम के अपने मेन्यू में मिलते हैं, इसलिए गेम में ऐसा मेन्यू होना चाहिए."
 
@@ -1867,7 +1885,7 @@ msgstr "हर एक को अपना कंसोल और स्क्र
 msgid "Everything for this game in one menu (Space, or X on a controller)"
 msgstr "इस गेम का सब कुछ एक ही मेन्यू में (Space, या कंट्रोलर पर X)"
 
-#: src/ui/consoles.rs:718
+#: src/ui/consoles.rs:742
 msgid "Everything is player 1's unless you change it here. This counts for every {console} game, from its next start."
 msgstr "यहाँ न बदलने पर सब कुछ खिलाड़ी 1 का रहता है. यह {console} के हर गेम पर उसके अगली बार शुरू होने से लागू होता है."
 
@@ -1929,7 +1947,7 @@ msgstr "{folder} में एक्सपोर्ट हुआ: इसे star
 msgid "Exporting {title}"
 msgstr "{title} एक्सपोर्ट हो रहा है"
 
-#: src/settings.rs:432
+#: src/settings.rs:435
 msgid "External"
 msgstr "बाहरी"
 
@@ -1946,7 +1964,7 @@ msgid "Fast"
 msgstr "तेज़"
 
 #: src/playstation.rs:118
-#: src/ui/consoles.rs:315
+#: src/ui/consoles.rs:308
 msgid "Faster loading"
 msgstr "तेज़ लोडिंग"
 
@@ -2071,9 +2089,13 @@ msgstr "किसी आम Windows गेम के लिए: उसकी .ex
 msgid "For an internet café or a club, where many people play at this computer. It is locked until you give a visitor time, and locks again when the time is over. A visitor sees the games and nothing else of Pogue, and what they save goes when their session ends. Your own saves are never touched."
 msgstr "इंटरनेट कैफ़े या क्लब के लिए, जहाँ इस कंप्यूटर पर बहुत-से लोग खेलते हैं. जब तक आप मेहमान को समय न दें, यह लॉक रहता है और समय खत्म होने पर फिर लॉक हो जाता है. मेहमान को सिर्फ़ गेम दिखते हैं, Pogue का और कुछ नहीं, और उसका सेव किया सेशन खत्म होने पर मिट जाता है. आपकी अपनी सेव फ़ाइलों को कभी नहीं छुआ जाता."
 
-#: src/ui/consoles.rs:324
+#: src/ui/consoles.rs:317
 msgid "For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game"
 msgstr "उन आर्केड गेमों और आर्केड गेम वाली डिस्क के लिए, जो ट्रायल के रूप में शुरू होते हैं और पूरा गेम अनलॉक करने को कहते हैं"
+
+#: src/ui/consoles.rs:518
+msgid "For every game of the console, from its next start, unless the game's own options say otherwise. If games are slow, try the console's own resolution."
+msgstr "कंसोल के हर गेम के लिए, उसके अगली बार शुरू होने से, जब तक गेम के अपने विकल्पों में कुछ और न चुना हो. गेम धीमे चलें, तो कंसोल का अपना रिज़ॉल्यूशन आज़माएँ."
 
 #: src/knownapps_schema.rs:149
 msgid "For games from 1989 to 1991"
@@ -2091,7 +2113,7 @@ msgstr "उन गेमों के लिए जिनमें संवा�
 msgid "For that, others see you too: your gamertag, your picture and the game you're playing. Nothing else, and only Pogues on your own network and VPNs."
 msgstr "इसके लिए दूसरों को आप भी दिखते हैं: आपका गेमरटैग, आपकी तस्वीर और आप कौन-सा गेम खेल रहे हैं. इसके अलावा कुछ नहीं, और वह भी सिर्फ़ आपके अपने नेटवर्क और VPN के Pogue को."
 
-#: src/ui/consoles.rs:508
+#: src/ui/consoles.rs:532
 msgid "For the games of the PlayStation and most other consoles, from their next start. The one that saves power makes a laptop last longer and is slower."
 msgstr "PlayStation और ज़्यादातर दूसरे कंसोल के गेमों के लिए, उनके अगली बार शुरू होने से. जो कार्ड बिजली बचाता है, उससे लैपटॉप ज़्यादा देर चलता है, पर वह धीमा होता है."
 
@@ -2240,7 +2262,7 @@ msgstr "गेमों को बताया जाता है कि लो
 msgid "Games can't be started until this finishes."
 msgstr "जब तक यह पूरा न हो, गेम शुरू नहीं किए जा सकते."
 
-#: src/ui/visitor.rs:110
+#: src/ui/visitor.rs:113
 msgid "Games can't show every letter or sign. They call you {name}."
 msgstr "गेम हर अक्षर या चिह्न नहीं दिखा सकते. वे आपको {name} कहेंगे."
 
@@ -2248,15 +2270,15 @@ msgstr "गेम हर अक्षर या चिह्न नहीं द
 msgid "Games fill the whole screen, without a title bar. Move the pointer to the very top of the screen, then down onto the small tab that appears there, and the title bar slides down: close the game there, or make it a window or minimise it."
 msgstr "गेम पूरी स्क्रीन पर चलते हैं, टाइटल बार के बिना. पॉइंटर को स्क्रीन के सबसे ऊपर ले जाएँ, फिर नीचे उस छोटे टैब पर, जो वहाँ दिखता है; टाइटल बार नीचे आ जाएगा: वहाँ से गेम बंद करें, उसे विंडो में लाएँ या मिनिमाइज़ करें."
 
-#: src/settings.rs:427
+#: src/settings.rs:430
 msgid "Games for Nintendo's consoles, set up in Pogue"
 msgstr "Pogue में सेट अप किए गए Nintendo कंसोल के गेम"
 
-#: src/settings.rs:428
+#: src/settings.rs:431
 msgid "Games for Sega's consoles, set up in Pogue"
 msgstr "Pogue में सेट अप किए गए Sega कंसोल के गेम"
 
-#: src/settings.rs:426
+#: src/settings.rs:429
 msgid "Games for every PlayStation, set up in Pogue"
 msgstr "Pogue में सेट अप किए गए हर PlayStation के गेम"
 
@@ -2309,7 +2331,7 @@ msgstr "आपके फ़ोल्डर के वे गेम जो इं
 msgid "Games will see {name}."
 msgstr "गेमों को {name} दिखेगा."
 
-#: src/ui/visitor.rs:240
+#: src/ui/visitor.rs:246
 msgid "Games you have open get the new name at their next start."
 msgstr "जो गेम अभी खुले हैं, उन्हें नया नाम अगली बार शुरू होने पर मिलेगा."
 
@@ -2388,7 +2410,7 @@ msgstr "वापस इस पर जाएँ"
 msgid "Going back changes the saves of every game on this card."
 msgstr "वापस जाने से इस कार्ड के हर गेम की सेव फ़ाइलें बदल जाती हैं."
 
-#: src/ui/consoles.rs:503
+#: src/ui/consoles.rs:527
 msgid "Graphics card"
 msgstr "ग्राफ़िक्स कार्ड"
 
@@ -2451,16 +2473,16 @@ msgid "High"
 msgstr "ज़्यादा"
 
 #: src/playstation.rs:114
-msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display and the graphics card."
-msgstr "ज़्यादा होने पर पिक्चर शार्प होती है और ग्राफ़िक्स कार्ड का काम बढ़ता है. ऑटोमैटिक डिसप्ले और ग्राफ़िक्स कार्ड के हिसाब से चलता है."
+msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display and the graphics card. If a game is slow, try the console's own resolution."
+msgstr "ज़्यादा होने पर पिक्चर शार्प होती है और ग्राफ़िक्स कार्ड का काम बढ़ता है. ऑटोमैटिक डिसप्ले और ग्राफ़िक्स कार्ड के हिसाब से चलता है. कोई गेम धीमा चले, तो कंसोल का अपना रिज़ॉल्यूशन आज़माएँ."
 
-#: src/ui/consoles.rs:284
-msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display on a graphics card with enough memory, and is 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
-msgstr "ज़्यादा होने पर पिक्चर शार्प होती है और ग्राफ़िक्स कार्ड का काम बढ़ता है. पर्याप्त मेमोरी वाले ग्राफ़िक्स कार्ड पर ऑटोमैटिक डिसप्ले के हिसाब से चलता है और प्रोसेसर के अंदर वाले ग्राफ़िक्स पर 1x रहता है. किसी गेम में कुछ गलत दिखे, तो 1x आज़माएँ."
+#: src/ui/consoles.rs:276
+msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display on a graphics card with enough memory, and is the console's own on a processor's built-in graphics. If a game is slow, or something looks wrong in it, try the console's own resolution."
+msgstr "ज़्यादा होने पर पिक्चर शार्प होती है और ग्राफ़िक्स कार्ड का काम बढ़ता है. पर्याप्त मेमोरी वाले ग्राफ़िक्स कार्ड पर ऑटोमैटिक डिसप्ले के हिसाब से चलता है और प्रोसेसर के अंदर वाले ग्राफ़िक्स पर कंसोल का अपना रिज़ॉल्यूशन रहता है. कोई गेम धीमा चले या उसमें कुछ गलत दिखे, तो कंसोल का अपना रिज़ॉल्यूशन आज़माएँ."
 
-#: src/ui/consoles.rs:283
-msgid "Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
-msgstr "ज़्यादा होने पर पिक्चर शार्प होती है और ग्राफ़िक्स कार्ड का काम बढ़ता है. ऑटोमैटिक पर्याप्त मेमोरी वाले ग्राफ़िक्स कार्ड पर 2x और प्रोसेसर के अंदर वाले ग्राफ़िक्स पर 1x रहता है. किसी गेम में कुछ गलत दिखे, तो 1x आज़माएँ."
+#: src/ui/consoles.rs:275
+msgid "Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and the console's own on a processor's built-in graphics. If a game is slow, or something looks wrong in it, try the console's own resolution."
+msgstr "ज़्यादा होने पर पिक्चर शार्प होती है और ग्राफ़िक्स कार्ड का काम बढ़ता है. ऑटोमैटिक पर्याप्त मेमोरी वाले ग्राफ़िक्स कार्ड पर 2x और प्रोसेसर के अंदर वाले ग्राफ़िक्स पर कंसोल का अपना रिज़ॉल्यूशन रहता है. कोई गेम धीमा चले या उसमें कुछ गलत दिखे, तो कंसोल का अपना रिज़ॉल्यूशन आज़माएँ."
 
 #: src/knownapps_schema.rs:204
 msgid "Home"
@@ -2642,7 +2664,7 @@ msgstr "ऐप मेन्यू और डेस्कटॉप पर"
 msgid "In the colours a Game Boy Color gives this game, in gray, or in green"
 msgstr "उन रंगों में जो Game Boy Color इस गेम को देता है, स्लेटी में या हरे में"
 
-#: src/ui/consoles.rs:320
+#: src/ui/consoles.rs:313
 msgid "In the top left corner of the game"
 msgstr "गेम के ऊपर बाएँ कोने में"
 
@@ -2973,7 +2995,7 @@ msgstr "गेम में शामिल हों"
 msgid "Join a game…"
 msgstr "गेम में शामिल हों…"
 
-#: src/settings.rs:193
+#: src/settings.rs:195
 msgid "Join parties"
 msgstr "पार्टी में शामिल होना"
 
@@ -3037,13 +3059,13 @@ msgstr "यहाँ वाली रखें"
 msgid "Keep them all as they are"
 msgstr "सब जैसा है, वैसा ही रखें"
 
-#: src/ui/consoles.rs:719
+#: src/ui/consoles.rs:743
 #: src/ui/tutorial.rs:190
 msgid "Keyboard"
 msgstr "कीबोर्ड"
 
 #: src/standard.rs:111
-#: src/ui/consoles.rs:609
+#: src/ui/consoles.rs:633
 msgid "Keyboard and mouse"
 msgstr "कीबोर्ड और माउस"
 
@@ -3241,7 +3263,7 @@ msgstr "Linux गेम"
 msgid "Linux games"
 msgstr "Linux गेम"
 
-#: src/settings.rs:430
+#: src/settings.rs:433
 msgid "Linux games set up in Pogue"
 msgstr "Pogue में सेट अप किए गए Linux गेम"
 
@@ -3319,7 +3341,7 @@ msgstr "Steam, Lutris, Heroic और Bottles के गेम खोजे ज�
 msgid "Looking for a PlayStation 2 BIOS"
 msgstr "PlayStation 2 का BIOS खोजा जा रहा है"
 
-#: src/ui/consoles.rs:637
+#: src/ui/consoles.rs:661
 msgid "Looking for controllers…"
 msgstr "कंट्रोलर खोजे जा रहे हैं…"
 
@@ -3345,7 +3367,7 @@ msgstr "इसने क्या इंस्टॉल किया, यह द
 msgid "Looking for what to download"
 msgstr "देखा जा रहा है कि क्या डाउनलोड करना है"
 
-#: src/ui/consoles.rs:483
+#: src/ui/consoles.rs:476
 msgid "Looking in your Downloads folder…"
 msgstr "आपके डाउनलोड फ़ोल्डर में देखा जा रहा है…"
 
@@ -3492,7 +3514,7 @@ msgstr "इस PC पर नहीं हैं: {list}."
 msgid "More in the sidebar."
 msgstr "बाकी साइडबार में है."
 
-#: src/ui/consoles.rs:297
+#: src/ui/consoles.rs:290
 msgid "More options"
 msgstr "और विकल्प"
 
@@ -3644,7 +3666,7 @@ msgstr "हर बार शुरू होने पर Welcome विंड�
 msgid "No add-ons are listed for this game."
 msgstr "इस गेम के लिए सूची में कोई ऐड-ऑन नहीं है."
 
-#: src/ui/consoles.rs:745
+#: src/ui/consoles.rs:769
 msgid "No controller is plugged in."
 msgstr "कोई कंट्रोलर नहीं लगा है."
 
@@ -3757,8 +3779,8 @@ msgstr "अभी इंस्टॉल नहीं है: {media} से Wind
 
 #: src/background.rs:230
 #: src/ui/arcade.rs:642
-#: src/ui/consoles.rs:435
-#: src/ui/consoles.rs:495
+#: src/ui/consoles.rs:428
+#: src/ui/consoles.rs:488
 #: src/ui/dialogs.rs:421
 #: src/ui/nearby.rs:197
 #: src/ui/nearby.rs:206
@@ -3811,7 +3833,7 @@ msgstr "कंप्यूटर के बाहर कुछ भी पहु�
 msgid "Nothing beyond this computer is reachable: no internet, no LAN games"
 msgstr "इस कंप्यूटर के बाहर कुछ भी पहुँच में नहीं है: न इंटरनेट, न LAN गेम"
 
-#: src/ui/consoles.rs:616
+#: src/ui/consoles.rs:640
 msgid "Nothing left"
 msgstr "कुछ नहीं बचा"
 
@@ -3850,7 +3872,7 @@ msgid "Off, Pogue stays behind the game, with no glimpse of the desktop while it
 msgstr "बंद होने पर Pogue गेम के पीछे रहता है, इसलिए गेम शुरू या बंद होते समय डेस्कटॉप की झलक नहीं दिखती. दोनों हालत में गेम बंद होने पर यह फिर सामने आ जाता है."
 
 #: src/playstation.rs:120
-#: src/ui/consoles.rs:321
+#: src/ui/consoles.rs:314
 msgid "Off, no controller shakes in this game"
 msgstr "बंद होने पर इस गेम में कोई कंट्रोलर वाइब्रेट नहीं करता"
 
@@ -3964,7 +3986,7 @@ msgstr "चलाने के लिए एक ही फ़ाइल, न क�
 msgid "One file with these games, their pictures and settings, to add them to Pogue on another computer"
 msgstr "इन गेमों, इनकी तस्वीरों और सेटिंग वाली एक फ़ाइल, ताकि इन्हें दूसरे कंप्यूटर के Pogue में जोड़ा जा सके"
 
-#: src/ui/consoles.rs:524
+#: src/ui/consoles.rs:548
 msgid "One is enough. With several, each game gets the one from its own part of the world."
 msgstr "एक काफ़ी है. कई हों, तो हर गेम को दुनिया के उसके अपने हिस्से वाला मिलता है."
 
@@ -3976,7 +3998,7 @@ msgstr "एक बड़ी"
 msgid "One more step for Android games"
 msgstr "Android गेमों के लिए एक और कदम"
 
-#: src/settings.rs:192
+#: src/settings.rs:194
 msgid "Online and LAN multiplayer sessions"
 msgstr "ऑनलाइन और LAN मल्टीप्लेयर सेशन"
 
@@ -4117,7 +4139,7 @@ msgstr "वर्शन {version} के विकल्प"
 msgid "Or choose a town or city"
 msgstr "या कोई शहर या कस्बा चुनें"
 
-#: src/settings.rs:425
+#: src/settings.rs:428
 msgid "Original Xbox and Xbox 360 games set up in Pogue"
 msgstr "Pogue में सेट अप किए गए पहले Xbox और Xbox 360 के गेम"
 
@@ -4149,7 +4171,7 @@ msgstr "दूसरे ऐड-ऑन (StoreId:OfferToken:Durable, हर ला
 msgid "Other environment variables (NAME=value, one per line):"
 msgstr "दूसरे एनवायरनमेंट वैरिएबल (NAME=value, हर लाइन में एक):"
 
-#: src/settings.rs:432
+#: src/settings.rs:435
 msgid "Other launchers' games: Steam, Lutris, Heroic and Bottles"
 msgstr "दूसरे लॉन्चर के गेम: Steam, Lutris, Heroic और Bottles"
 
@@ -4242,7 +4264,7 @@ msgstr "Paradise PVGA1A"
 msgid "Parental controls"
 msgstr "माता-पिता का कंट्रोल"
 
-#: src/settings.rs:193
+#: src/settings.rs:195
 msgid "Party chat and joining friends' parties"
 msgstr "पार्टी चैट और दोस्तों की पार्टी में शामिल होना"
 
@@ -4338,7 +4360,7 @@ msgstr "पिक्सल परफ़ेक्ट, स्कैनलाइन
 msgid "Pixels"
 msgstr "पिक्सल"
 
-#: src/ui/consoles.rs:471
+#: src/ui/consoles.rs:464
 msgid "Play"
 msgstr "खेलें"
 
@@ -4346,7 +4368,7 @@ msgstr "खेलें"
 msgid "Play media in another process"
 msgstr "दूसरी प्रोसेस में मीडिया चलाना"
 
-#: src/settings.rs:192
+#: src/settings.rs:194
 msgid "Play multiplayer games"
 msgstr "मल्टीप्लेयर गेम खेलना"
 
@@ -4379,7 +4401,7 @@ msgstr "PlayStation 2 गेम"
 msgid "PlayStation 2 games also need a file from you, their BIOS: choose PlayStation games below to add it."
 msgstr "PlayStation 2 के गेमों को आपसे एक फ़ाइल भी चाहिए, उनका BIOS: उसे जोड़ने के लिए नीचे “PlayStation गेम” चुनें."
 
-#: src/ui/consoles.rs:479
+#: src/ui/consoles.rs:472
 msgid "PlayStation 2 games need the BIOS of a PlayStation 2, a file only you can bring. Drop yours on this window, its file or the folder it is in, or choose it here."
 msgstr "PlayStation 2 के गेमों को PlayStation 2 का BIOS चाहिए, यह फ़ाइल सिर्फ़ आप ही ला सकते हैं. अपनी BIOS फ़ाइल या उसका फ़ोल्डर इस विंडो पर छोड़ें या यहाँ चुनें."
 
@@ -4403,11 +4425,11 @@ msgstr "PlayStation गेम"
 msgid "PlayStation games"
 msgstr "PlayStation गेम"
 
-#: src/ui/consoles.rs:540
+#: src/ui/consoles.rs:564
 msgid "PlayStation games aren't set up yet: drop one on Pogue."
 msgstr "PlayStation गेम अभी सेट अप नहीं हैं: कोई एक Pogue पर छोड़ें."
 
-#: src/ui/consoles.rs:641
+#: src/ui/consoles.rs:665
 msgid "Player 1 has your saves. The others have saves of their own, kept for the next time."
 msgstr "खिलाड़ी 1 के पास आपकी सेव फ़ाइलें हैं. बाकी की अपनी सेव फ़ाइलें होती हैं, जो अगली बार के लिए रखी जाती हैं."
 
@@ -4419,10 +4441,10 @@ msgstr "खिलाड़ियों के नाम"
 msgid "Player profile"
 msgstr "खिलाड़ी प्रोफ़ाइल"
 
-#: src/instances.rs:685
-#: src/ui/consoles.rs:615
-#: src/ui/consoles.rs:732
-#: src/ui/consoles.rs:734
+#: src/instances.rs:675
+#: src/ui/consoles.rs:639
+#: src/ui/consoles.rs:756
+#: src/ui/consoles.rs:758
 #: src/ui/history.rs:48
 msgid "Player {n}"
 msgstr "खिलाड़ी {n}"
@@ -4431,7 +4453,7 @@ msgstr "खिलाड़ी {n}"
 msgid "Player {n}: the memory card all games share"
 msgstr "खिलाड़ी {n}: सभी गेमों का साझा मेमोरी कार्ड"
 
-#: src/ui/consoles.rs:601
+#: src/ui/consoles.rs:625
 #: src/ui/sidebar.rs:438
 msgid "Players"
 msgstr "खिलाड़ी"
@@ -4488,7 +4510,7 @@ msgstr "Pogue अगली बार शुरू होने पर भी द
 msgid "Pogue and its games start fullscreen, for a Steam Deck or a TV. F11 switches back."
 msgstr "Pogue और उसके गेम फ़ुल स्क्रीन में शुरू होते हैं, Steam Deck या टीवी के लिए. F11 से वापस बदला जा सकता है."
 
-#: src/ui/consoles.rs:423
+#: src/ui/consoles.rs:416
 msgid "Pogue asks this once for each game."
 msgstr "Pogue यह हर गेम के लिए एक बार पूछता है."
 
@@ -4548,7 +4570,7 @@ msgstr "Pogue अब भी चल रहा है"
 msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, and the others are offered for installing. The files stay where they are."
 msgstr "Pogue शुरू होने पर और खुला रहते हुए इन फ़ोल्डरों में खोजता है. जो गेम तुरंत खेले जा सकते हैं, वे लाइब्रेरी में जुड़ जाते हैं और बाकी को इंस्टॉल करने का विकल्प मिलता है. फ़ाइलें जहाँ हैं, वहीं रहती हैं."
 
-#: src/ui/consoles.rs:480
+#: src/ui/consoles.rs:473
 msgid "Pogue makes a copy of its own and leaves yours where it is. One is enough for every game."
 msgstr "Pogue अपनी एक कॉपी बनाता है और आपकी फ़ाइल को जहाँ है, वहीं छोड़ देता है. हर गेम के लिए एक ही काफ़ी है."
 
@@ -4678,11 +4700,11 @@ msgstr "अपने कॉन्टेंट को कैप्चर हो�
 msgid "Provide web sign-in to other apps"
 msgstr "दूसरे ऐप को वेब साइन-इन देना"
 
-#: src/settings.rs:197
+#: src/settings.rs:199
 msgid "Purchases in games and add-ons"
 msgstr "गेम के अंदर की खरीदारी और ऐड-ऑन"
 
-#: src/ui/consoles.rs:705
+#: src/ui/consoles.rs:729
 msgid "Put commas between several. It counts for the games of every console, from their next start."
 msgstr "कई हों, तो उनके बीच कॉमा लगाएँ. यह सभी कंसोल के गेमों पर उनके अगली बार शुरू होने से लागू होता है."
 
@@ -4802,7 +4824,7 @@ msgid "Reading {file}"
 msgstr "{file} पढ़ी जा रही है"
 
 #: src/playstation.rs:118
-#: src/ui/consoles.rs:315
+#: src/ui/consoles.rs:308
 msgid "Reads the disc faster than the console could. A few games have trouble with it."
 msgstr "डिस्क को कंसोल से ज़्यादा तेज़ी से पढ़ता है. कुछ गेमों को इससे दिक्कत होती है."
 
@@ -4868,7 +4890,7 @@ msgid "Registering the game in its prefix"
 msgstr "गेम को उसके प्रीफ़िक्स में दर्ज किया जा रहा है"
 
 #: src/ui/consoles.rs:225
-#: src/ui/consoles.rs:517
+#: src/ui/consoles.rs:541
 #: src/ui/dialogs.rs:208
 #: src/ui/dialogs.rs:445
 #: src/ui/folders.rs:269
@@ -5014,7 +5036,7 @@ msgstr "इन्हें बदल दें (पहले यहाँ वा
 msgid "Report no internet connection to the app"
 msgstr "ऐप को बताएँ कि इंटरनेट कनेक्शन नहीं है"
 
-#: src/ui/consoles.rs:747
+#: src/ui/consoles.rs:771
 #: src/ui/windows.rs:949
 #: src/ui/windows.rs:1255
 #: src/ui/windows.rs:1381
@@ -5028,7 +5050,8 @@ msgstr "डिफ़ॉल्ट पर रीसेट करें"
 #: src/standard.rs:77
 #: src/standard.rs:102
 #: src/standard.rs:138
-#: src/ui/consoles.rs:275
+#: src/ui/consoles.rs:499
+#: src/ui/consoles.rs:824
 msgid "Resolution"
 msgstr "रिज़ॉल्यूशन"
 
@@ -5074,7 +5097,7 @@ msgstr "दाईं स्टिक"
 msgid "Right stick click (R3)"
 msgstr "दाईं स्टिक दबाना (R3)"
 
-#: src/ui/consoles.rs:312
+#: src/ui/consoles.rs:305
 msgid "Roads, floors and walls stay sharp into the distance. In rare cases something looks wrong with it."
 msgstr "सड़कें, फ़र्श और दीवारें दूर तक शार्प रहती हैं. कभी-कभार इससे कुछ गलत दिखता है."
 
@@ -5259,7 +5282,7 @@ msgstr "दूसरा मेमोरी कार्ड"
 msgid "See all keyboard and mouse input"
 msgstr "कीबोर्ड और माउस का सारा इनपुट देखना"
 
-#: src/settings.rs:196
+#: src/settings.rs:198
 msgid "See content other players made"
 msgstr "दूसरे खिलाड़ियों का बनाया कॉन्टेंट देखना"
 
@@ -5271,7 +5294,7 @@ msgstr "सामने होने पर कीबोर्ड का इन�
 msgid "See other apps' processes and memory"
 msgstr "दूसरे ऐप की प्रोसेस और मेमोरी देखना"
 
-#: src/settings.rs:199
+#: src/settings.rs:201
 msgid "See other players' profiles"
 msgstr "दूसरे खिलाड़ियों की प्रोफ़ाइल देखना"
 
@@ -5366,7 +5389,7 @@ msgstr "भेजा जा रहा है"
 msgid "Sending ({n} of {of}): {what}"
 msgstr "भेजा जा रहा है ({of} में से {n}): {what}"
 
-#: src/settings.rs:198
+#: src/settings.rs:200
 msgid "Sending and accepting friend requests"
 msgstr "दोस्ती के अनुरोध भेजना और स्वीकार करना"
 
@@ -5452,11 +5475,11 @@ msgstr "सेटिंग"
 msgid "Settings can show hidden games again"
 msgstr "सेटिंग से छिपे हुए गेम फिर दिखाए जा सकते हैं"
 
-#: src/ui/consoles.rs:535
+#: src/ui/consoles.rs:559
 msgid "Settings made for each game are used by themselves. The last ones came: {when}"
 msgstr "हर गेम के लिए बनाई गई सेटिंग अपने-आप इस्तेमाल होती हैं. पिछली बार आईं: {when}"
 
-#: src/ui/consoles.rs:303
+#: src/ui/consoles.rs:296
 msgid "Settings made for this game"
 msgstr "इस गेम के लिए बनाई गई सेटिंग"
 
@@ -5481,7 +5504,7 @@ msgstr "सेटअप अपनी डिस्क एक-एक करके 
 msgid "Setup runs by itself, without questions, then Windows starts as it will each time."
 msgstr "सेटअप बिना कोई सवाल पूछे अपने-आप चलता है, फिर Windows वैसे ही शुरू होता है जैसे हर बार होगा."
 
-#: src/ui/consoles.rs:681
+#: src/ui/consoles.rs:705
 msgid "Several players at this computer"
 msgstr "इस कंप्यूटर पर कई खिलाड़ी"
 
@@ -5494,7 +5517,7 @@ msgstr "कई खिलाड़ी…"
 msgid "Share a folder with its publisher's other apps"
 msgstr "अपने पब्लिशर के दूसरे ऐप के साथ फ़ोल्डर शेयर करना"
 
-#: src/settings.rs:200
+#: src/settings.rs:202
 msgid "Share and broadcast"
 msgstr "शेयर और ब्रॉडकास्ट करना"
 
@@ -5502,7 +5525,7 @@ msgstr "शेयर और ब्रॉडकास्ट करना"
 msgid "Shared"
 msgstr "साझा"
 
-#: src/settings.rs:200
+#: src/settings.rs:202
 msgid "Sharing clips and screenshots, social networks and broadcasting"
 msgstr "क्लिप और स्क्रीनशॉट शेयर करना, सोशल नेटवर्क और ब्रॉडकास्ट"
 
@@ -5543,7 +5566,7 @@ msgstr "पूरे गुना साइज़ के शार्प पि�
 msgid "Sharp, smoothed edges"
 msgstr "शार्प, स्मूद किनारों के साथ"
 
-#: src/ui/consoles.rs:312
+#: src/ui/consoles.rs:305
 msgid "Sharper textures"
 msgstr "ज़्यादा शार्प टेक्सचर"
 
@@ -5620,7 +5643,7 @@ msgid "Show the downloads"
 msgstr "डाउनलोड दिखाएँ"
 
 #: src/playstation.rs:119
-#: src/ui/consoles.rs:320
+#: src/ui/consoles.rs:313
 msgid "Show the frame rate"
 msgstr "फ़्रेम रेट दिखाएँ"
 
@@ -5820,7 +5843,7 @@ msgid "Sound card:"
 msgstr "साउंड कार्ड:"
 
 #: src/knownapps_schema.rs:199
-#: src/ui/visitor.rs:139
+#: src/ui/visitor.rs:143
 msgid "Space"
 msgstr "Space"
 
@@ -5828,7 +5851,7 @@ msgstr "Space"
 msgid "Speech"
 msgstr "संवाद"
 
-#: src/ui/consoles.rs:682
+#: src/ui/consoles.rs:706
 msgid "Spread the players over all screens"
 msgstr "खिलाड़ियों को सभी स्क्रीन पर बाँटें"
 
@@ -5885,7 +5908,7 @@ msgstr "फ़ुल स्क्रीन के बदले विंडो �
 msgid "Start in a window instead of full screen. In full screen, move the mouse to the top of the screen for the game's title bar."
 msgstr "फ़ुल स्क्रीन के बदले विंडो में शुरू करें. फ़ुल स्क्रीन में गेम के टाइटल बार के लिए माउस को स्क्रीन के सबसे ऊपर ले जाएँ."
 
-#: src/ui/consoles.rs:426
+#: src/ui/consoles.rs:419
 msgid "Start it"
 msgstr "शुरू करें"
 
@@ -5897,7 +5920,7 @@ msgstr "पहले इसे एक बार खुद शुरू करे
 msgid "Start the game in a window instead of full screen (Alt+Enter switches while playing)"
 msgstr "गेम को फ़ुल स्क्रीन के बदले विंडो में शुरू करें (खेलते समय Alt+Enter से बदलता है)"
 
-#: src/instances.rs:617
+#: src/instances.rs:607
 msgid "Start this game with Play once first, until its picture is there: it is made ready for this computer, which would take several times as long for several players."
 msgstr "पहले इस गेम को एक बार “खेलें” से शुरू करें, जब तक इसकी पिक्चर न आ जाए: इसे इस कंप्यूटर के लिए तैयार किया जाता है, जिसमें कई खिलाड़ियों के साथ कई गुना ज़्यादा समय लगता."
 
@@ -6045,7 +6068,7 @@ msgstr "टीवी"
 msgid "Tell visitors that the desk can keep their saves"
 msgstr "मेहमानों को बताएँ कि काउंटर उनकी सेव फ़ाइलें रख सकता है"
 
-#: src/ui/consoles.rs:314
+#: src/ui/consoles.rs:307
 msgid "Tells the game that the television is wide. Games that know what to do with that fill the screen, and others stay as they are or look stretched."
 msgstr "गेम को बताता है कि टीवी चौड़ा है. जो गेम इसे समझते हैं, वे स्क्रीन को पूरा भरते हैं; बाकी वैसे ही रहते हैं या खिंचे हुए दिखते हैं."
 
@@ -6053,7 +6076,7 @@ msgstr "गेम को बताता है कि टीवी चौड़
 msgid "Test versions, published before a release: newer, but they may have problems. Off again, you stay on the version you have until a release is newer."
 msgstr "रिलीज़ से पहले आने वाले टेस्ट वर्शन: ज़्यादा नए, पर उनमें समस्याएँ हो सकती हैं. बंद करने पर आप अपने मौजूदा वर्शन पर तब तक रहते हैं जब तक उससे नई रिलीज़ न आ जाए."
 
-#: src/ui/consoles.rs:303
+#: src/ui/consoles.rs:296
 msgid "Testers found that this game needs them. They count unless you choose something else above."
 msgstr "टेस्ट करने वालों ने पाया कि इस गेम को इनकी ज़रूरत है. जब तक आप ऊपर कुछ और न चुनें, यही लागू रहती हैं."
 
@@ -6061,7 +6084,7 @@ msgstr "टेस्ट करने वालों ने पाया कि 
 msgid "Text"
 msgstr "टेक्स्ट"
 
-#: src/settings.rs:194
+#: src/settings.rs:196
 msgid "Text and voice chat, in games and outside them"
 msgstr "टेक्स्ट और वॉइस चैट, गेम में और उनके बाहर"
 
@@ -6118,13 +6141,13 @@ msgstr "PC का ग्राफ़िक्स कार्ड. Windows को
 msgid "The PC's sound card. Windows 95, 98 and ME find the plug and play Sound Blaster 16 Vibra and have its driver; Windows 3.x needs Creative's driver installed for a Sound Blaster 16."
 msgstr "PC का साउंड कार्ड. Windows 95, 98 और ME प्लग ऐंड प्ले Sound Blaster 16 Vibra को पहचान लेते हैं और उनमें उसका ड्राइवर है; Windows 3.x में Sound Blaster 16 के लिए Creative का ड्राइवर इंस्टॉल होना चाहिए."
 
-#: src/ui/consoles.rs:461
-#: src/ui/consoles.rs:512
+#: src/ui/consoles.rs:454
+#: src/ui/consoles.rs:536
 msgid "The PlayStation 2 BIOS"
 msgstr "PlayStation 2 का BIOS"
 
 #: src/ps2.rs:117
-#: src/ui/consoles.rs:465
+#: src/ui/consoles.rs:458
 msgid "The PlayStation 2 BIOS is in place ({names})"
 msgstr "PlayStation 2 का BIOS अपनी जगह पर है ({names})"
 
@@ -6191,7 +6214,7 @@ msgstr "डिस्क में एक UWP पैकेज है:"
 msgid "The disc was opened"
 msgstr "डिस्क खुल गई है"
 
-#: src/ui/consoles.rs:505
+#: src/ui/consoles.rs:529
 msgid "The fast one"
 msgstr "तेज़ वाला"
 
@@ -6380,7 +6403,7 @@ msgstr "पिछले मेहमान की सेव फ़ाइले�
 msgid "The link names a game Pogue doesn't have (any more). Open Pogue to see your games."
 msgstr "लिंक ऐसे गेम का है जो Pogue में नहीं है (या अब नहीं है). अपने गेम देखने के लिए Pogue खोलें."
 
-#: src/ui/consoles.rs:702
+#: src/ui/consoles.rs:726
 msgid "The list isn't used until this is right."
 msgstr "जब तक यह सही न हो, सूची इस्तेमाल नहीं होती."
 
@@ -6421,7 +6444,7 @@ msgstr "अगली बार शुरू होने में फिर क
 msgid "The one that is large, on the left, or on the main monitor"
 msgstr "जो बड़ी हो, बाईं ओर हो या मुख्य मॉनिटर पर हो"
 
-#: src/ui/consoles.rs:506
+#: src/ui/consoles.rs:530
 msgid "The one that saves power"
 msgstr "बिजली बचाने वाला"
 
@@ -6447,8 +6470,8 @@ msgstr "दूसरे कंप्यूटर का Pogue इसके म�
 msgid "The others join this computer (UDP port 213 must be open to them)"
 msgstr "बाकी इस कंप्यूटर से जुड़ते हैं (उनके लिए UDP पोर्ट 213 खुला होना चाहिए)"
 
-#: src/ui/visitor.rs:190
-#: src/ui/visitor.rs:238
+#: src/ui/visitor.rs:195
+#: src/ui/visitor.rs:244
 msgid "The others see it, and so do your games. It goes when your session ends."
 msgstr "दूसरों को और आपके गेमों को यह दिखता है. आपका सेशन खत्म होने पर यह चला जाता है."
 
@@ -6545,17 +6568,17 @@ msgstr "यहाँ अभी कोई गेम नहीं है."
 msgid "There are none yet. When a game has changed its saves, a copy of them is made after it has closed."
 msgstr "अभी कोई नहीं है. जब गेम ने अपनी सेव फ़ाइलें बदली हों, तो उसके बंद होने के बाद उनकी एक कॉपी बनाई जाती है."
 
-#: src/ui/consoles.rs:330
+#: src/ui/consoles.rs:323
 msgid "There are patches for version {versions} of this game."
 msgid_plural "There are patches for versions {versions} of this game."
 msgstr[0] "इस गेम के वर्शन {versions} के लिए पैच हैं."
 msgstr[1] "इस गेम के वर्शन {versions} के लिए पैच हैं."
 
-#: src/ui/consoles.rs:639
+#: src/ui/consoles.rs:663
 msgid "There aren't enough controllers: plug in another one, or choose fewer players."
 msgstr "कंट्रोलर कम हैं: एक और लगाएँ या कम खिलाड़ी चुनें."
 
-#: src/ui/consoles.rs:639
+#: src/ui/consoles.rs:663
 msgid "There aren't enough controllers: plug one in."
 msgstr "कंट्रोलर कम हैं: एक लगाएँ."
 
@@ -6563,11 +6586,11 @@ msgstr "कंट्रोलर कम हैं: एक लगाएँ."
 msgid "There is no time left: give some first."
 msgstr "समय नहीं बचा है: पहले थोड़ा समय दें."
 
-#: src/ui/consoles.rs:485
+#: src/ui/consoles.rs:478
 msgid "There is none in your Downloads folder."
 msgstr "आपके डाउनलोड फ़ोल्डर में कोई नहीं है."
 
-#: src/ui/consoles.rs:524
+#: src/ui/consoles.rs:548
 msgid "There is none yet, and PlayStation 2 games need one."
 msgstr "अभी कोई नहीं है और PlayStation 2 के गेमों को एक चाहिए."
 
@@ -6616,7 +6639,7 @@ msgstr "ये अभी सेट अप नहीं हैं. इनकी �
 msgid "These changes are made to it while it's off:"
 msgstr "इसमें ये बदलाव तब किए जाते हैं जब यह बंद हो:"
 
-#: src/ui/consoles.rs:686
+#: src/ui/consoles.rs:710
 msgid "These consoles ask a lot of the computer, and once more for every player: even with two, large games can be too slow on a fast laptop."
 msgstr "ये कंसोल कंप्यूटर पर बहुत बोझ डालते हैं और हर खिलाड़ी के साथ उतना ही और: दो खिलाड़ियों में भी बड़े गेम तेज़ लैपटॉप पर बहुत धीमे हो सकते हैं."
 
@@ -6644,7 +6667,7 @@ msgstr "वे सुझाया गया नाम ले सकते है
 msgid "They can't be found on the network any more."
 msgstr "वे अब नेटवर्क पर नहीं मिल रहे."
 
-#: src/ui/consoles.rs:339
+#: src/ui/consoles.rs:332
 msgid "They count from the game's next start."
 msgstr "ये गेम के अगली बार शुरू होने से लागू होते हैं."
 
@@ -6930,7 +6953,7 @@ msgstr "कोई सीमा नहीं"
 msgid "Unlock"
 msgstr "अनलॉक करें"
 
-#: src/ui/consoles.rs:324
+#: src/ui/consoles.rs:317
 msgid "Unlock full arcade games"
 msgstr "पूरे आर्केड गेम अनलॉक करें"
 
@@ -6977,7 +7000,7 @@ msgstr "तब तक उनका गेम रुका रहता है �
 msgid "Up"
 msgstr "ऊपर"
 
-#: src/ui/consoles.rs:647
+#: src/ui/consoles.rs:671
 #: src/ui/mod.rs:1032
 #: src/ui/mod.rs:1040
 #: src/ui/mod.rs:1068
@@ -7202,7 +7225,7 @@ msgstr "माइक्रोफ़ोन इस्तेमाल करना"
 msgid "Use the real Steam, not wine-pogue's offline Steam"
 msgstr "wine-pogue के ऑफ़लाइन Steam के बदले असली Steam इस्तेमाल करें"
 
-#: src/settings.rs:196
+#: src/settings.rs:198
 msgid "User-created levels, worlds, skins and mods"
 msgstr "उपयोगकर्ताओं के बनाए लेवल, वर्ल्ड, स्किन और मॉड"
 
@@ -7234,11 +7257,11 @@ msgstr "वर्शन"
 msgid "Versions, the end of the last log and the backtrace, for a bug report"
 msgstr "वर्शन, पिछले लॉग का आखिरी हिस्सा और बैकट्रेस, बग रिपोर्ट के लिए"
 
-#: src/settings.rs:195
+#: src/settings.rs:197
 msgid "Video chat"
 msgstr "वीडियो चैट"
 
-#: src/settings.rs:195
+#: src/settings.rs:197
 msgid "Video communications"
 msgstr "वीडियो बातचीत"
 
@@ -7258,7 +7281,7 @@ msgstr "क्रैश का बैकट्रेस देखें"
 msgid "View the last log"
 msgstr "पिछला लॉग देखें"
 
-#: src/settings.rs:199
+#: src/settings.rs:201
 msgid "Viewing other players' profiles and gamercards"
 msgstr "दूसरे खिलाड़ियों की प्रोफ़ाइल और गेमरकार्ड देखना"
 
@@ -7459,7 +7482,7 @@ msgstr "गेम के लिए आपका कंट्रोलर क्�
 msgid "What {console} games run on"
 msgstr "{console} के गेम जिस पर चलते हैं"
 
-#: src/instances.rs:614
+#: src/instances.rs:604
 msgid "What {console} games run on has to be updated first: this version can't keep the players' controllers apart."
 msgstr "{console} के गेम जिस पर चलते हैं, उसे पहले अपडेट करना होगा: यह वर्शन खिलाड़ियों के कंट्रोलर अलग-अलग नहीं रख सकता."
 
@@ -7467,7 +7490,7 @@ msgstr "{console} के गेम जिस पर चलते हैं, उ�
 msgid "What {console} games run on is up to date"
 msgstr "{console} के गेम जिस पर चलते हैं, वह अप टू डेट है"
 
-#: src/ui/visitor.rs:186
+#: src/ui/visitor.rs:190
 msgid "What's your name?"
 msgstr "आपका नाम क्या है?"
 
@@ -7517,7 +7540,7 @@ msgstr "पूरी पिक्चर"
 #: src/standard.rs:52
 #: src/standard.rs:53
 #: src/standard.rs:103
-#: src/ui/consoles.rs:314
+#: src/ui/consoles.rs:307
 msgid "Widescreen"
 msgstr "वाइडस्क्रीन"
 
@@ -7619,7 +7642,7 @@ msgstr "Windows NT 4.0"
 msgid "Windows NT asks for Ctrl+Alt+Del to log on: choose Press Ctrl+Alt+Del in the game's menu in Pogue (right-click the game) or in the in-game menu. Log on as Administrator, with no password."
 msgstr "Windows NT लॉग ऑन के लिए Ctrl+Alt+Del माँगता है: Pogue में गेम के मेन्यू में (गेम पर राइट-क्लिक करें) या चलते गेम के मेन्यू में “Ctrl+Alt+Del दबाएँ” चुनें. Administrator के रूप में, बिना पासवर्ड के लॉग ऑन करें."
 
-#: src/settings.rs:424
+#: src/settings.rs:427
 msgid "Windows and DOS games, Store apps, and old Windows installations"
 msgstr "Windows और DOS के गेम, Store के ऐप और पुराने Windows के इंस्टॉलेशन"
 
@@ -7726,11 +7749,11 @@ msgstr "ब्लॉक मैप लिखा जा रहा है"
 msgid "X (square)"
 msgstr "X (स्क्वेयर)"
 
-#: src/settings.rs:425
+#: src/settings.rs:428
 msgid "Xbox"
 msgstr "Xbox"
 
-#: src/ui/consoles.rs:685
+#: src/ui/consoles.rs:709
 msgid "Xbox 360 and PlayStation 3 games too"
 msgstr "Xbox 360 और PlayStation 3 के गेम भी"
 
@@ -7750,7 +7773,7 @@ msgstr "Xbox गेम"
 msgid "Y (triangle)"
 msgstr "Y (ट्राइएंगल)"
 
-#: src/ui/visitor.rs:236
+#: src/ui/visitor.rs:242
 msgid "You are now called {name}."
 msgstr "अब आपका नाम {name} है."
 
@@ -7778,7 +7801,7 @@ msgstr "इसे यहाँ या सेटिंग के “खिला�
 msgid "You have {version}."
 msgstr "आपके पास {version} है."
 
-#: src/ui/visitor.rs:107
+#: src/ui/visitor.rs:110
 msgid "You will be called {name}."
 msgstr "आपका नाम {name} होगा."
 
@@ -7825,8 +7848,8 @@ msgstr "आपका गेम · रुका है"
 msgid "Your games keep running on the versions that were there before."
 msgstr "आपके गेम पहले वाले वर्शन पर ही चलते रहते हैं."
 
-#: src/ui/visitor.rs:190
-#: src/ui/visitor.rs:238
+#: src/ui/visitor.rs:195
+#: src/ui/visitor.rs:244
 msgid "Your games see it. It goes when your session ends."
 msgstr "आपके गेमों को यह दिखता है. आपका सेशन खत्म होने पर यह चला जाता है."
 
@@ -7856,11 +7879,11 @@ msgstr "आपका अपना wine-pogue फ़ोल्डर इस्त�
 msgid "Your picture, made square."
 msgstr "आपकी तस्वीर, चौकोर की हुई."
 
-#: src/ui/visitor.rs:229
+#: src/ui/visitor.rs:234
 msgid "Your player name"
 msgstr "आपका खिलाड़ी नाम"
 
-#: src/ui/visitor.rs:224
+#: src/ui/visitor.rs:229
 msgid "Your player name: {name}"
 msgstr "आपका खिलाड़ी नाम: {name}"
 
@@ -8251,7 +8274,7 @@ msgstr "कॉपी का Wine नहीं चलाया जा सका: 
 msgid "couldn't run {program}: {e}"
 msgstr "{program} नहीं चलाया जा सका: {e}"
 
-#: src/settings.rs:284
+#: src/settings.rs:286
 msgid "couldn't save the picture: {e}"
 msgstr "तस्वीर सेव नहीं हो सकी: {e}"
 
@@ -8281,8 +8304,8 @@ msgstr "Wine शुरू नहीं हो सका: {e}"
 #: src/consoles.rs:585
 #: src/consoles.rs:620
 #: src/consoles.rs:631
-#: src/consoles.rs:1593
-#: src/instances.rs:703
+#: src/consoles.rs:1686
+#: src/instances.rs:693
 #: src/jobs.rs:157
 msgid "couldn't start {command}: {error}"
 msgstr "{command} शुरू नहीं हो सका: {error}"
@@ -8425,7 +8448,7 @@ msgstr "यह 32-बिट गेम है और इस Linux में व�
 msgid "it is a Windows program: drop it on Pogue to add it as one"
 msgstr "यह Windows प्रोग्राम है: इसे उसी रूप में जोड़ने के लिए Pogue पर छोड़ें"
 
-#: src/consoles.rs:1541
+#: src/consoles.rs:1634
 msgid "it isn't in the library any more"
 msgstr "यह अब लाइब्रेरी में नहीं है"
 
@@ -8512,7 +8535,7 @@ msgstr "इसकी फ़ाइलें खराब या अधूरी �
 msgid "its files aren't where they were"
 msgstr "इसकी फ़ाइलें वहाँ नहीं हैं जहाँ थीं"
 
-#: src/consoles.rs:1550
+#: src/consoles.rs:1643
 msgid "its files aren't where they were: {path}"
 msgstr "इसकी फ़ाइलें वहाँ नहीं हैं जहाँ थीं: {path}"
 
@@ -8524,7 +8547,7 @@ msgstr "इसकी फ़ाइलें पढ़ी नहीं जा स�
 msgid "its files can't be read: check their permissions"
 msgstr "इसकी फ़ाइलें पढ़ी नहीं जा सकतीं: उनकी अनुमतियाँ जाँचें"
 
-#: src/consoles.rs:1567
+#: src/consoles.rs:1660
 msgid "its files couldn't be made ready: {error}"
 msgstr "इसकी फ़ाइलें तैयार नहीं की जा सकीं: {error}"
 
@@ -8706,11 +8729,11 @@ msgstr "या"
 msgid "partition {num} isn't described on the disc"
 msgstr "डिस्क पर पार्टिशन {num} का विवरण नहीं है"
 
-#: src/instances.rs:639
+#: src/instances.rs:629
 msgid "player {n}'s controller isn't plugged in"
 msgstr "खिलाड़ी {n} का कंट्रोलर नहीं लगा है"
 
-#: src/instances.rs:761
+#: src/instances.rs:751
 msgid "player {n}'s game ended by itself: {why}"
 msgstr "खिलाड़ी {n} का गेम अपने-आप बंद हो गया: {why}"
 
@@ -8726,7 +8749,7 @@ msgstr "कॉपी में {name} दर्ज नहीं हो सका
 msgid "saves that would go outside the game's places"
 msgstr "ऐसी सेव फ़ाइलें जो गेम की जगहों के बाहर जातीं"
 
-#: src/instances.rs:631
+#: src/instances.rs:621
 msgid "several players with {console} games are turned off in the settings, under Advanced"
 msgstr "{console} के गेमों में कई खिलाड़ी सेटिंग के “ऐडवांस” में बंद हैं"
 
@@ -8952,11 +8975,11 @@ msgstr "भेजना रद्द किया गया"
 msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
 msgstr "इंस्टॉल किए गए वर्शन पर किसी और के हस्ताक्षर हैं: पहले उसे अनइंस्टॉल करें (उसकी सेव फ़ाइलें भी चली जाएँगी)"
 
-#: src/instances.rs:754
+#: src/instances.rs:744
 msgid "the windows of the players couldn't be opened"
 msgstr "खिलाड़ियों की विंडो नहीं खोली जा सकीं"
 
-#: src/instances.rs:754
+#: src/instances.rs:744
 msgid "the windows of the players couldn't be opened: {e}"
 msgstr "खिलाड़ियों की विंडो नहीं खोली जा सकीं: {e}"
 
@@ -8964,7 +8987,7 @@ msgstr "खिलाड़ियों की विंडो नहीं ख�
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr "{console} का अपना सॉफ़्टवेयर इंस्टॉल नहीं है: उसे सेट अप करने के लिए Pogue खोलें"
 
-#: src/instances.rs:643
+#: src/instances.rs:633
 msgid "there aren't enough controllers for {count} players"
 msgstr "{count} खिलाड़ियों के लिए कंट्रोलर कम हैं"
 
@@ -9224,7 +9247,7 @@ msgstr "इस गेम में आप जो करते हैं, उस�
 msgid "what {console} games run on can't be downloaded at the moment: try again later"
 msgstr "{console} के गेम जिस पर चलते हैं, वह अभी डाउनलोड नहीं हो सकता: बाद में दोबारा कोशिश करें"
 
-#: src/consoles.rs:1547
+#: src/consoles.rs:1640
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
 msgstr "{console} के गेम जिस पर चलते हैं, वह यहाँ नहीं है: Pogue खोलें और इसे वहाँ से शुरू करें"
 
@@ -9488,7 +9511,7 @@ msgstr "{file} ऐसी फ़्लॉपी डिस्क इमेज न�
 msgid "{file} isn't a hard disk image Pogue can read"
 msgstr "{file} ऐसी हार्ड डिस्क इमेज नहीं है जिसे Pogue पढ़ सके"
 
-#: src/settings.rs:277
+#: src/settings.rs:279
 #: src/wingames.rs:397
 msgid "{file} isn't a picture Pogue can read: {e}"
 msgstr "{file} ऐसी तस्वीर नहीं है जिसे Pogue पढ़ सके: {e}"
@@ -9603,6 +9626,7 @@ msgstr "{key} (डिफ़ॉल्ट)"
 
 #: src/ui/bundle.rs:92
 #: src/ui/network.rs:272
+#: src/ui/network.rs:507
 msgid "{kind}, {size}"
 msgstr "{kind}, {size}"
 
@@ -10108,7 +10132,7 @@ msgstr "{title} शुरू नहीं हुआ: {e}."
 msgid "{title} failed: {e}"
 msgstr "{title} (गड़बड़ी): {e}"
 
-#: src/ui/consoles.rs:592
+#: src/ui/consoles.rs:616
 msgid "{title} for several players"
 msgstr "कई खिलाड़ियों के लिए {title}"
 
@@ -10124,7 +10148,7 @@ msgstr "{title} 32-बिट है और यह wine-pogue सिर्फ़ 
 msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner: check for updates in Settings."
 msgstr "{title} 32-बिट गेम है और सिर्फ़ 64-बिट वाला रनर इसे नहीं चला सकता. इसके लिए wine-pogue-runner चाहिए: सेटिंग में अपडेट देखें."
 
-#: src/ui/consoles.rs:422
+#: src/ui/consoles.rs:415
 msgid "{title} is a program for Linux. When it runs, it can do whatever you can do on this computer. Start it only if you know where it comes from."
 msgstr "{title} एक Linux प्रोग्राम है. चलने पर यह वह सब कर सकता है जो आप इस कंप्यूटर पर कर सकते हैं. इसे तभी शुरू करें जब आपको पता हो कि यह कहाँ से आया है."
 
@@ -10382,7 +10406,7 @@ msgstr "■  ज़बरदस्ती बंद करें"
 msgid "■  Stop"
 msgstr "■  बंद करें"
 
-#: src/ui/consoles.rs:662
+#: src/ui/consoles.rs:686
 #: src/ui/game_menu.rs:123
 #: src/ui/sidebar.rs:173
 msgid "▶  Play"

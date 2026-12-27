@@ -349,7 +349,7 @@ msgstr "成就"
 msgid "Ad servers can't be reached, so the app's ads don't load (as when offline)"
 msgstr "无法连接广告服务器，因此应用的广告不会加载（如同离线时）"
 
-#: src/ui/consoles.rs:525
+#: src/ui/consoles.rs:549
 msgid "Add a BIOS…"
 msgstr "添加 BIOS…"
 
@@ -405,7 +405,7 @@ msgstr "添加版本…"
 msgid "Add an unpacked package folder…"
 msgstr "添加已解包的应用包文件夹…"
 
-#: src/settings.rs:198
+#: src/settings.rs:200
 msgid "Add friends"
 msgstr "添加好友"
 
@@ -528,7 +528,7 @@ msgstr "正在添加 {title}（第 {i} 个，共 {n} 个）"
 msgid "Advanced"
 msgstr "高级"
 
-#: src/settings.rs:429
+#: src/settings.rs:432
 #: src/ui/ready.rs:56
 msgid "Adventures and Flash"
 msgstr "冒险与 Flash"
@@ -541,7 +541,7 @@ msgstr "重新启动后"
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr "wine-pogue 更新后，一次性更新所有游戏的前缀"
 
-#: src/settings.rs:423
+#: src/settings.rs:426
 msgid "All"
 msgstr "全部"
 
@@ -635,7 +635,7 @@ msgstr "正在安装更新，请过几分钟再试。"
 msgid "An update is ready"
 msgstr "有可用更新"
 
-#: src/settings.rs:431
+#: src/settings.rs:434
 msgid "Android"
 msgstr "Android"
 
@@ -668,7 +668,7 @@ msgstr "Android 游戏需要 {list}，但这台电脑上没有。请用以下命
 msgid "Android games run on a small Android of their own, made for Pogue. You only ever see the game: Android starts and stops with it. Pogue has to download it once."
 msgstr "Android 游戏在专为 Pogue 制作的小型 Android 系统上运行。你只会看到游戏本身：Android 随游戏启动，也随游戏关闭。Pogue 只需下载它一次。"
 
-#: src/settings.rs:431
+#: src/settings.rs:434
 msgid "Android games set up in Pogue"
 msgstr "在 Pogue 中添加的 Android 游戏"
 
@@ -750,7 +750,7 @@ msgstr "方向键"
 msgid "Arrows or a controller to move, Enter or A to choose, Escape or B to close."
 msgstr "用方向键或手柄移动，按 Enter 或 A 选择，按 Esc 或 B 关闭。"
 
-#: src/ui/consoles.rs:683
+#: src/ui/consoles.rs:707
 msgid "As evenly as possible. Turned off, they all share one screen: the one Pogue is on, or the main one where the desktop doesn't tell Pogue which that is."
 msgstr "尽可能平均分配。关闭后，所有人共用一个屏幕：Pogue 所在的屏幕；如果桌面不告诉 Pogue 是哪一个，则为主屏幕。"
 
@@ -761,6 +761,10 @@ msgstr "与这台电脑一样快"
 #: src/knownapps_schema.rs:151
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "以这台电脑所能模拟的最快速度：适合后期 DOS 游戏（Quake、Duke Nukem 3D）"
+
+#: src/ui/consoles.rs:819
+msgid "As in Settings: {size}"
+msgstr "按“设置”中的选择：{size}"
 
 #: src/standard.rs:135
 #: src/standard.rs:137
@@ -775,7 +779,7 @@ msgstr "原始大小"
 msgid "As large as fits"
 msgstr "尽可能大"
 
-#: src/ui/consoles.rs:533
+#: src/ui/consoles.rs:557
 msgid "As on Japanese consoles. Games made elsewhere may not follow it."
 msgstr "与日本版主机相同。其他地区制作的游戏可能不遵循此设置。"
 
@@ -874,7 +878,7 @@ msgid "Back to the game"
 msgstr "返回游戏"
 
 #: src/knownapps_schema.rs:199
-#: src/ui/visitor.rs:142
+#: src/ui/visitor.rs:146
 msgid "Backspace"
 msgstr "Backspace"
 
@@ -916,7 +920,7 @@ msgstr "启动 Windows 需要 wine-pogue 的 32 位部分，而此 wine-pogue（
 msgid "Bring the game's window to the front"
 msgstr "将游戏窗口置于最前"
 
-#: src/settings.rs:197
+#: src/settings.rs:199
 msgid "Buy content"
 msgstr "购买内容"
 
@@ -973,7 +977,7 @@ msgstr "在网络上看不到 {names}。请在“设置”的“网络”中输�
 #: src/ui/bundle.rs:128
 #: src/ui/consoles.rs:208
 #: src/ui/consoles.rs:230
-#: src/ui/consoles.rs:675
+#: src/ui/consoles.rs:699
 #: src/ui/dialogs.rs:212
 #: src/ui/dialogs.rs:235
 #: src/ui/dialogs.rs:269
@@ -1034,7 +1038,7 @@ msgstr "卡片大小（网格视图）"
 msgid "Cards show what UWP apps put on their tiles, as the Start menu would: their news, weather, messages and badges, turning over every few seconds. Off: the app's logo."
 msgstr "卡片会像“开始”菜单一样显示 UWP 应用在磁贴上的内容：新闻、天气、消息和徽章，每隔几秒翻转一次。关闭时：显示应用的徽标。"
 
-#: src/ui/visitor.rs:233
+#: src/ui/visitor.rs:238
 msgid "Change"
 msgstr "更改"
 
@@ -1042,11 +1046,11 @@ msgstr "更改"
 msgid "Change the code"
 msgstr "更改密码"
 
-#: src/ui/visitor.rs:215
+#: src/ui/visitor.rs:220
 msgid "Change your name…"
 msgstr "更改你的名字…"
 
-#: src/ui/consoles.rs:327
+#: src/ui/consoles.rs:320
 msgid "Changes made by players can crash the game or harm its saves."
 msgstr "玩家制作的改动可能导致游戏崩溃或损坏存档。"
 
@@ -1054,7 +1058,7 @@ msgstr "玩家制作的改动可能导致游戏崩溃或损坏存档。"
 msgid "Changes that suit it to Pogue, listed before they're made"
 msgstr "让它更适合 Pogue 的更改，执行前会先列出"
 
-#: src/ui/consoles.rs:339
+#: src/ui/consoles.rs:332
 msgid "Changes to this game made by its players. They count from its next start."
 msgstr "由该游戏的玩家制作的改动。从下次启动起生效。"
 
@@ -1062,7 +1066,7 @@ msgstr "由该游戏的玩家制作的改动。从下次启动起生效。"
 msgid "Change…"
 msgstr "更改…"
 
-#: src/settings.rs:194
+#: src/settings.rs:196
 msgid "Chat with other players"
 msgstr "与其他玩家聊天"
 
@@ -1181,12 +1185,12 @@ msgstr "选择此应用的另一个版本。它与其他版本并存，拥有自
 msgid "Choose icon…"
 msgstr "选择图标…"
 
-#: src/ui/consoles.rs:492
+#: src/ui/consoles.rs:485
 #: src/ui/sidebar.rs:144
 msgid "Choose its folder…"
 msgstr "选择其文件夹…"
 
-#: src/ui/consoles.rs:489
+#: src/ui/consoles.rs:482
 msgid "Choose the file…"
 msgstr "选择文件…"
 
@@ -1249,7 +1253,7 @@ msgstr "选择你的头像"
 msgid "Choose…"
 msgstr "选择…"
 
-#: src/ui/consoles.rs:532
+#: src/ui/consoles.rs:556
 msgid "Circle confirms, and cross goes back"
 msgstr "圆圈键确认，交叉键返回"
 
@@ -1270,7 +1274,7 @@ msgstr "经典冒险游戏"
 msgid "Classic adventures"
 msgstr "经典冒险游戏"
 
-#: src/settings.rs:429
+#: src/settings.rs:432
 msgid "Classic adventures and Flash games set up in Pogue"
 msgstr "在 Pogue 中添加的经典冒险游戏和 Flash 游戏"
 
@@ -1293,7 +1297,7 @@ msgstr "点击更新"
 
 #: src/run_mode.rs:262
 #: src/ui/arcade.rs:429
-#: src/ui/consoles.rs:476
+#: src/ui/consoles.rs:469
 #: src/ui/dialogs.rs:287
 #: src/ui/dialogs.rs:479
 #: src/ui/folders.rs:257
@@ -1303,7 +1307,7 @@ msgstr "点击更新"
 #: src/ui/nearby.rs:369
 #: src/ui/nearby.rs:430
 #: src/ui/nearby.rs:660
-#: src/ui/visitor.rs:262
+#: src/ui/visitor.rs:268
 msgid "Close"
 msgstr "关闭"
 
@@ -1364,7 +1368,7 @@ msgstr "颜色"
 msgid "Comes along, as it is missing here:"
 msgstr "这里缺少，因此会一并传来："
 
-#: src/ui/consoles.rs:696
+#: src/ui/consoles.rs:720
 msgid "Computers that aren't found"
 msgstr "找不到的电脑"
 
@@ -1382,7 +1386,7 @@ msgstr "正在连接 {name}"
 msgid "Connecting to {name} again"
 msgstr "正在重新连接 {name}"
 
-#: src/ui/consoles.rs:697
+#: src/ui/consoles.rs:721
 msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
 msgstr "主机游戏会自动找到你的网络和大多数 VPN 中的其他电脑。如果有电脑找不到，请在此输入它的地址或名称。"
 
@@ -1390,12 +1394,26 @@ msgstr "主机游戏会自动找到你的网络和大多数 VPN 中的其他电�
 msgid "Console games: a folder with one or more…"
 msgstr "主机游戏：选择包含一个或多个游戏的文件夹…"
 
+#: src/playstation.rs:116
+#: src/standard.rs:78
+msgid "Console's own (fastest)"
+msgstr "主机原生（最快）"
+
+#: src/xbox.rs:88
+msgid "Console's own, 480p (fastest)"
+msgstr "主机原生，480p（最快）"
+
+#: src/ps3.rs:30
+#: src/xbox360.rs:83
+msgid "Console's own, 720p (fastest)"
+msgstr "主机原生，720p（最快）"
+
 #: src/ui/dialogs.rs:122
 msgid "Consoles"
 msgstr "游戏主机"
 
 #: src/ui/android.rs:195
-#: src/ui/visitor.rs:192
+#: src/ui/visitor.rs:197
 msgid "Continue"
 msgstr "继续"
 
@@ -1424,7 +1442,7 @@ msgid "Controller type"
 msgstr "手柄类型"
 
 #: src/playstation.rs:120
-#: src/ui/consoles.rs:321
+#: src/ui/consoles.rs:314
 msgid "Controller vibration"
 msgstr "手柄振动"
 
@@ -1510,9 +1528,9 @@ msgid "Couldn't save the options: {error}"
 msgstr "无法保存选项：{error}"
 
 #: src/ui/android.rs:254
-#: src/ui/consoles.rs:353
-#: src/ui/consoles.rs:670
-#: src/ui/consoles.rs:753
+#: src/ui/consoles.rs:346
+#: src/ui/consoles.rs:694
+#: src/ui/consoles.rs:777
 msgid "Couldn't save the options: {e}"
 msgstr "无法保存选项：{e}"
 
@@ -1610,7 +1628,7 @@ msgstr "同时删除其存档和早期存档的备份（无法撤销）"
 msgid "Delete what the game installed too ({size})"
 msgstr "同时删除游戏安装的数据（{size}）"
 
-#: src/ui/consoles.rs:517
+#: src/ui/consoles.rs:541
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "删除 Pogue 的副本。你自己的文件会保留。"
 
@@ -1649,7 +1667,7 @@ msgstr "知道了"
 msgid "Do not disturb"
 msgstr "勿扰模式"
 
-#: src/ui/consoles.rs:421
+#: src/ui/consoles.rs:414
 msgid "Do you trust this game?"
 msgstr "你信任这个游戏吗？"
 
@@ -1822,7 +1840,7 @@ msgstr "“均匀像素”：主机画面的每个像素都一样大。“填满
 msgid "Every five minutes and when it is closed, if the game can be saved then, apart from your own saves"
 msgstr "每五分钟以及关闭游戏时，只要当时可以存档就会自动保存，与你自己的存档分开存放"
 
-#: src/settings.rs:423
+#: src/settings.rs:426
 msgid "Every game in the library"
 msgstr "游戏库中的所有游戏"
 
@@ -1838,19 +1856,19 @@ msgstr "所有人都有这个游戏，也都能看到彼此。"
 msgid "Everyone at this computer, each with a console and a part of the screen of their own"
 msgstr "大家在这台电脑上一起玩，每人有自己的主机和自己的一块屏幕"
 
-#: src/ui/consoles.rs:596
+#: src/ui/consoles.rs:620
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own LAN menu, so the game needs to have one."
 msgstr "每人有自己的主机和自己的一块屏幕。然后你们在游戏自带的局域网菜单中会合，因此游戏必须有这个菜单。"
 
-#: src/ui/consoles.rs:594
+#: src/ui/consoles.rs:618
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own System Link menu, so the game needs to have one."
 msgstr "每人有自己的主机和自己的一块屏幕。然后你们在游戏自带的 System Link 菜单中会合，因此游戏必须有这个菜单。"
 
-#: src/ui/consoles.rs:595
+#: src/ui/consoles.rs:619
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own link cable menu, so the game needs to have one."
 msgstr "每人有自己的主机和自己的一块屏幕。然后你们在游戏自带的联机线菜单中会合，因此游戏必须有这个菜单。"
 
-#: src/ui/consoles.rs:597
+#: src/ui/consoles.rs:621
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own menu for playing with others, so the game needs to have one."
 msgstr "每人有自己的主机和自己的一块屏幕。然后你们在游戏自带的多人游戏菜单中会合，因此游戏必须有这个菜单。"
 
@@ -1858,7 +1876,7 @@ msgstr "每人有自己的主机和自己的一块屏幕。然后你们在游戏
 msgid "Everything for this game in one menu (Space, or X on a controller)"
 msgstr "此游戏的所有功能都在一个菜单中（空格键，或手柄上的 X）"
 
-#: src/ui/consoles.rs:718
+#: src/ui/consoles.rs:742
 msgid "Everything is player 1's unless you change it here. This counts for every {console} game, from its next start."
 msgstr "除非在此更改，否则全部属于玩家 1。此设置适用于所有 {console} 游戏，从下次启动起生效。"
 
@@ -1920,7 +1938,7 @@ msgstr "已导出到 {folder}：用 start.sh 启动，选项在 game.conf 中。
 msgid "Exporting {title}"
 msgstr "正在导出 {title}"
 
-#: src/settings.rs:432
+#: src/settings.rs:435
 msgid "External"
 msgstr "其他启动器"
 
@@ -1937,7 +1955,7 @@ msgid "Fast"
 msgstr "快速"
 
 #: src/playstation.rs:118
-#: src/ui/consoles.rs:315
+#: src/ui/consoles.rs:308
 msgid "Faster loading"
 msgstr "更快加载"
 
@@ -2062,9 +2080,13 @@ msgstr "普通 Windows 游戏：选择其 .exe"
 msgid "For an internet café or a club, where many people play at this computer. It is locked until you give a visitor time, and locks again when the time is over. A visitor sees the games and nothing else of Pogue, and what they save goes when their session ends. Your own saves are never touched."
 msgstr "适合网吧或俱乐部等多人共用这台电脑玩游戏的场所。在你为访客添加时间之前，电脑保持锁定；时间用完后会再次锁定。访客只能看到游戏，看不到 Pogue 的其他部分，其存档会在上机结束时删除。你自己的存档不受任何影响。"
 
-#: src/ui/consoles.rs:324
+#: src/ui/consoles.rs:317
 msgid "For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game"
 msgstr "适用于以试用版启动并提示解锁完整版的街机游戏，以及包含这类游戏的光盘"
+
+#: src/ui/consoles.rs:518
+msgid "For every game of the console, from its next start, unless the game's own options say otherwise. If games are slow, try the console's own resolution."
+msgstr "适用于这款主机的所有游戏，从下次启动起生效，游戏自己的选项另有指定时除外。如果游戏运行缓慢，请试试主机原生分辨率。"
 
 #: src/knownapps_schema.rs:149
 msgid "For games from 1989 to 1991"
@@ -2082,7 +2104,7 @@ msgstr "适用于有语音的游戏"
 msgid "For that, others see you too: your gamertag, your picture and the game you're playing. Nothing else, and only Pogues on your own network and VPNs."
 msgstr "相应地，其他人也能看到你：你的玩家代号、头像和正在玩的游戏。除此之外什么都看不到，而且只有你自己的网络和 VPN 中的 Pogue 能看到。"
 
-#: src/ui/consoles.rs:508
+#: src/ui/consoles.rs:532
 msgid "For the games of the PlayStation and most other consoles, from their next start. The one that saves power makes a laptop last longer and is slower."
 msgstr "适用于 PlayStation 和大多数其他主机的游戏，从下次启动起生效。省电的显卡能让笔记本电脑续航更久，但速度较慢。"
 
@@ -2231,7 +2253,7 @@ msgstr "告诉游戏位置服务已关闭，Pogue 也不再查找"
 msgid "Games can't be started until this finishes."
 msgstr "完成之前无法启动游戏。"
 
-#: src/ui/visitor.rs:110
+#: src/ui/visitor.rs:113
 msgid "Games can't show every letter or sign. They call you {name}."
 msgstr "有些文字和符号在游戏中无法显示。游戏中你的名字是 {name}。"
 
@@ -2239,15 +2261,15 @@ msgstr "有些文字和符号在游戏中无法显示。游戏中你的名字是
 msgid "Games fill the whole screen, without a title bar. Move the pointer to the very top of the screen, then down onto the small tab that appears there, and the title bar slides down: close the game there, or make it a window or minimise it."
 msgstr "游戏会占满整个屏幕，没有标题栏。将指针移到屏幕最顶端，再向下移到那里出现的小标签上，标题栏就会滑下来：可以在那里关闭游戏，或将其切换为窗口、最小化。"
 
-#: src/settings.rs:427
+#: src/settings.rs:430
 msgid "Games for Nintendo's consoles, set up in Pogue"
 msgstr "在 Pogue 中添加的任天堂主机游戏"
 
-#: src/settings.rs:428
+#: src/settings.rs:431
 msgid "Games for Sega's consoles, set up in Pogue"
 msgstr "在 Pogue 中添加的世嘉主机游戏"
 
-#: src/settings.rs:426
+#: src/settings.rs:429
 msgid "Games for every PlayStation, set up in Pogue"
 msgstr "在 Pogue 中添加的各代 PlayStation 游戏"
 
@@ -2300,7 +2322,7 @@ msgstr "文件夹中可安装的游戏"
 msgid "Games will see {name}."
 msgstr "游戏中将显示 {name}。"
 
-#: src/ui/visitor.rs:240
+#: src/ui/visitor.rs:246
 msgid "Games you have open get the new name at their next start."
 msgstr "已打开的游戏会在下次启动时使用新名字。"
 
@@ -2379,7 +2401,7 @@ msgstr "恢复到此时"
 msgid "Going back changes the saves of every game on this card."
 msgstr "恢复会改变这张记忆卡上所有游戏的存档。"
 
-#: src/ui/consoles.rs:503
+#: src/ui/consoles.rs:527
 msgid "Graphics card"
 msgstr "显卡"
 
@@ -2442,16 +2464,16 @@ msgid "High"
 msgstr "高"
 
 #: src/playstation.rs:114
-msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display and the graphics card."
-msgstr "越高越清晰，显卡负担也越重。“自动”会根据显示器和显卡决定。"
+msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display and the graphics card. If a game is slow, try the console's own resolution."
+msgstr "越高越清晰，显卡负担也越重。“自动”会根据显示器和显卡决定。如果游戏运行缓慢，请试试主机原生分辨率。"
 
-#: src/ui/consoles.rs:284
-msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display on a graphics card with enough memory, and is 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
-msgstr "越高越清晰，显卡负担也越重。“自动”在显存充足的显卡上根据显示器决定，在处理器内置显卡上为 1x。如果游戏画面不对，请试试 1x。"
+#: src/ui/consoles.rs:276
+msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display on a graphics card with enough memory, and is the console's own on a processor's built-in graphics. If a game is slow, or something looks wrong in it, try the console's own resolution."
+msgstr "越高越清晰，显卡负担也越重。“自动”在显存充足的显卡上根据显示器决定，在处理器内置显卡上为主机原生分辨率。如果游戏运行缓慢或画面不对，请试试主机原生分辨率。"
 
-#: src/ui/consoles.rs:283
-msgid "Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and 1x on a processor's built-in graphics. If something looks wrong in a game, try 1x."
-msgstr "越高越清晰，显卡负担也越重。“自动”在显存充足的显卡上为 2x，在处理器内置显卡上为 1x。如果游戏画面不对，请试试 1x。"
+#: src/ui/consoles.rs:275
+msgid "Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and the console's own on a processor's built-in graphics. If a game is slow, or something looks wrong in it, try the console's own resolution."
+msgstr "越高越清晰，显卡负担也越重。“自动”在显存充足的显卡上为 2x，在处理器内置显卡上为主机原生分辨率。如果游戏运行缓慢或画面不对，请试试主机原生分辨率。"
 
 #: src/knownapps_schema.rs:204
 msgid "Home"
@@ -2633,7 +2655,7 @@ msgstr "在应用程序菜单和桌面上"
 msgid "In the colours a Game Boy Color gives this game, in gray, or in green"
 msgstr "以 Game Boy Color 为此游戏配的颜色、灰色或绿色显示"
 
-#: src/ui/consoles.rs:320
+#: src/ui/consoles.rs:313
 msgid "In the top left corner of the game"
 msgstr "显示在游戏左上角"
 
@@ -2962,7 +2984,7 @@ msgstr "加入游戏"
 msgid "Join a game…"
 msgstr "加入游戏…"
 
-#: src/settings.rs:193
+#: src/settings.rs:195
 msgid "Join parties"
 msgstr "加入派对"
 
@@ -3026,13 +3048,13 @@ msgstr "保留这里的存档"
 msgid "Keep them all as they are"
 msgstr "全部保持不变"
 
-#: src/ui/consoles.rs:719
+#: src/ui/consoles.rs:743
 #: src/ui/tutorial.rs:190
 msgid "Keyboard"
 msgstr "键盘"
 
 #: src/standard.rs:111
-#: src/ui/consoles.rs:609
+#: src/ui/consoles.rs:633
 msgid "Keyboard and mouse"
 msgstr "键盘和鼠标"
 
@@ -3230,7 +3252,7 @@ msgstr "Linux 游戏"
 msgid "Linux games"
 msgstr "Linux 游戏"
 
-#: src/settings.rs:430
+#: src/settings.rs:433
 msgid "Linux games set up in Pogue"
 msgstr "在 Pogue 中添加的 Linux 游戏"
 
@@ -3307,7 +3329,7 @@ msgstr "正在查找 Steam、Lutris、Heroic 和 Bottles 游戏…"
 msgid "Looking for a PlayStation 2 BIOS"
 msgstr "正在查找 PlayStation 2 的 BIOS"
 
-#: src/ui/consoles.rs:637
+#: src/ui/consoles.rs:661
 msgid "Looking for controllers…"
 msgstr "正在查找手柄…"
 
@@ -3333,7 +3355,7 @@ msgstr "正在查找它安装的内容"
 msgid "Looking for what to download"
 msgstr "正在查找需要下载的内容"
 
-#: src/ui/consoles.rs:483
+#: src/ui/consoles.rs:476
 msgid "Looking in your Downloads folder…"
 msgstr "正在“下载”文件夹中查找…"
 
@@ -3480,7 +3502,7 @@ msgstr "这台电脑上缺少：{list}。"
 msgid "More in the sidebar."
 msgstr "更多内容在侧边栏中。"
 
-#: src/ui/consoles.rs:297
+#: src/ui/consoles.rs:290
 msgid "More options"
 msgstr "更多选项"
 
@@ -3630,7 +3652,7 @@ msgstr "每次启动时不显示“欢迎”窗口"
 msgid "No add-ons are listed for this game."
 msgstr "此游戏没有列出附加内容。"
 
-#: src/ui/consoles.rs:745
+#: src/ui/consoles.rs:769
 msgid "No controller is plugged in."
 msgstr "未连接任何手柄。"
 
@@ -3743,8 +3765,8 @@ msgstr "尚未安装：启动它即可从 {media} 安装 Windows。"
 
 #: src/background.rs:230
 #: src/ui/arcade.rs:642
-#: src/ui/consoles.rs:435
-#: src/ui/consoles.rs:495
+#: src/ui/consoles.rs:428
+#: src/ui/consoles.rs:488
 #: src/ui/dialogs.rs:421
 #: src/ui/nearby.rs:197
 #: src/ui/nearby.rs:206
@@ -3797,7 +3819,7 @@ msgstr "无法访问这台电脑以外的任何地方：无互联网，无局域
 msgid "Nothing beyond this computer is reachable: no internet, no LAN games"
 msgstr "无法访问这台电脑以外的任何地方：无互联网，无局域网游戏"
 
-#: src/ui/consoles.rs:616
+#: src/ui/consoles.rs:640
 msgid "Nothing left"
 msgstr "没有可用的了"
 
@@ -3836,7 +3858,7 @@ msgid "Off, Pogue stays behind the game, with no glimpse of the desktop while it
 msgstr "关闭时，Pogue 会留在游戏后面，游戏启动或关闭时不会露出桌面。无论哪种方式，游戏关闭后 Pogue 都会回到最前。"
 
 #: src/playstation.rs:120
-#: src/ui/consoles.rs:321
+#: src/ui/consoles.rs:314
 msgid "Off, no controller shakes in this game"
 msgstr "关闭后，手柄在此游戏中不会振动"
 
@@ -3950,7 +3972,7 @@ msgstr "生成一个可直接运行的文件，而不是其中 start.sh、game.c
 msgid "One file with these games, their pictures and settings, to add them to Pogue on another computer"
 msgstr "一个包含这些游戏及其图片和设置的文件，用于在另一台电脑上将它们添加到 Pogue"
 
-#: src/ui/consoles.rs:524
+#: src/ui/consoles.rs:548
 msgid "One is enough. With several, each game gets the one from its own part of the world."
 msgstr "有一个就够了。如果有多个，每个游戏会使用与其所属地区相同的 BIOS。"
 
@@ -3962,7 +3984,7 @@ msgstr "一大一小"
 msgid "One more step for Android games"
 msgstr "Android 游戏还差一步"
 
-#: src/settings.rs:192
+#: src/settings.rs:194
 msgid "Online and LAN multiplayer sessions"
 msgstr "在线和局域网多人游戏"
 
@@ -4103,7 +4125,7 @@ msgstr "版本 {version} 的选项"
 msgid "Or choose a town or city"
 msgstr "或选择一个城镇或城市"
 
-#: src/settings.rs:425
+#: src/settings.rs:428
 msgid "Original Xbox and Xbox 360 games set up in Pogue"
 msgstr "在 Pogue 中添加的初代 Xbox 和 Xbox 360 游戏"
 
@@ -4135,7 +4157,7 @@ msgstr "其他附加内容（StoreId:OfferToken:Durable，每行一个）："
 msgid "Other environment variables (NAME=value, one per line):"
 msgstr "其他环境变量（名称=值，每行一个）："
 
-#: src/settings.rs:432
+#: src/settings.rs:435
 msgid "Other launchers' games: Steam, Lutris, Heroic and Bottles"
 msgstr "其他启动器的游戏：Steam、Lutris、Heroic 和 Bottles"
 
@@ -4228,7 +4250,7 @@ msgstr "Paradise PVGA1A"
 msgid "Parental controls"
 msgstr "家长控制"
 
-#: src/settings.rs:193
+#: src/settings.rs:195
 msgid "Party chat and joining friends' parties"
 msgstr "派对聊天和加入好友的派对"
 
@@ -4324,7 +4346,7 @@ msgstr "像素完美并带扫描线"
 msgid "Pixels"
 msgstr "像素"
 
-#: src/ui/consoles.rs:471
+#: src/ui/consoles.rs:464
 msgid "Play"
 msgstr "开始游戏"
 
@@ -4332,7 +4354,7 @@ msgstr "开始游戏"
 msgid "Play media in another process"
 msgstr "在另一个进程中播放媒体"
 
-#: src/settings.rs:192
+#: src/settings.rs:194
 msgid "Play multiplayer games"
 msgstr "玩多人游戏"
 
@@ -4365,7 +4387,7 @@ msgstr "PlayStation 2 游戏"
 msgid "PlayStation 2 games also need a file from you, their BIOS: choose PlayStation games below to add it."
 msgstr "PlayStation 2 游戏还需要你提供一个文件，即它的 BIOS：请选择下方的“PlayStation 游戏”来添加。"
 
-#: src/ui/consoles.rs:479
+#: src/ui/consoles.rs:472
 msgid "PlayStation 2 games need the BIOS of a PlayStation 2, a file only you can bring. Drop yours on this window, its file or the folder it is in, or choose it here."
 msgstr "PlayStation 2 游戏需要 PlayStation 2 的 BIOS，这个文件只能由你自己提供。请将该文件或其所在的文件夹拖到此窗口上，或在此处选择。"
 
@@ -4389,11 +4411,11 @@ msgstr "PlayStation 游戏"
 msgid "PlayStation games"
 msgstr "PlayStation 游戏"
 
-#: src/ui/consoles.rs:540
+#: src/ui/consoles.rs:564
 msgid "PlayStation games aren't set up yet: drop one on Pogue."
 msgstr "尚未设置 PlayStation 游戏：请将一个游戏拖到 Pogue 上。"
 
-#: src/ui/consoles.rs:641
+#: src/ui/consoles.rs:665
 msgid "Player 1 has your saves. The others have saves of their own, kept for the next time."
 msgstr "玩家 1 使用你的存档。其他玩家有各自的存档，会保留到下次。"
 
@@ -4405,10 +4427,10 @@ msgstr "玩家名"
 msgid "Player profile"
 msgstr "玩家资料"
 
-#: src/instances.rs:685
-#: src/ui/consoles.rs:615
-#: src/ui/consoles.rs:732
-#: src/ui/consoles.rs:734
+#: src/instances.rs:675
+#: src/ui/consoles.rs:639
+#: src/ui/consoles.rs:756
+#: src/ui/consoles.rs:758
 #: src/ui/history.rs:48
 msgid "Player {n}"
 msgstr "玩家 {n}"
@@ -4417,7 +4439,7 @@ msgstr "玩家 {n}"
 msgid "Player {n}: the memory card all games share"
 msgstr "玩家 {n}：所有游戏共用的记忆卡"
 
-#: src/ui/consoles.rs:601
+#: src/ui/consoles.rs:625
 #: src/ui/sidebar.rs:438
 msgid "Players"
 msgstr "玩家"
@@ -4474,7 +4496,7 @@ msgstr "Pogue 下次启动时也会重试。"
 msgid "Pogue and its games start fullscreen, for a Steam Deck or a TV. F11 switches back."
 msgstr "Pogue 及其游戏以全屏启动，适合 Steam Deck 或电视。按 F11 可切换回来。"
 
-#: src/ui/consoles.rs:423
+#: src/ui/consoles.rs:416
 msgid "Pogue asks this once for each game."
 msgstr "每个游戏只会询问一次。"
 
@@ -4534,7 +4556,7 @@ msgstr "Pogue 仍在运行"
 msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, and the others are offered for installing. The files stay where they are."
 msgstr "Pogue 会在启动时和运行期间在这些文件夹中查找游戏。可以直接游玩的游戏会添加到游戏库中，其余的会提示你安装。文件保留在原处。"
 
-#: src/ui/consoles.rs:480
+#: src/ui/consoles.rs:473
 msgid "Pogue makes a copy of its own and leaves yours where it is. One is enough for every game."
 msgstr "Pogue 会制作自己的副本，你的文件保留在原处。一个 BIOS 就足够所有游戏使用。"
 
@@ -4664,11 +4686,11 @@ msgstr "防止其内容被捕获"
 msgid "Provide web sign-in to other apps"
 msgstr "为其他应用提供网页登录"
 
-#: src/settings.rs:197
+#: src/settings.rs:199
 msgid "Purchases in games and add-ons"
 msgstr "游戏内购买和附加内容"
 
-#: src/ui/consoles.rs:705
+#: src/ui/consoles.rs:729
 msgid "Put commas between several. It counts for the games of every console, from their next start."
 msgstr "多台电脑之间用逗号分隔。此设置适用于所有主机的游戏，从下次启动起生效。"
 
@@ -4788,7 +4810,7 @@ msgid "Reading {file}"
 msgstr "正在读取 {file}"
 
 #: src/playstation.rs:118
-#: src/ui/consoles.rs:315
+#: src/ui/consoles.rs:308
 msgid "Reads the disc faster than the console could. A few games have trouble with it."
 msgstr "以比主机更快的速度读取光盘。少数游戏可能会因此出现问题。"
 
@@ -4853,7 +4875,7 @@ msgid "Registering the game in its prefix"
 msgstr "正在前缀中注册游戏"
 
 #: src/ui/consoles.rs:225
-#: src/ui/consoles.rs:517
+#: src/ui/consoles.rs:541
 #: src/ui/dialogs.rs:208
 #: src/ui/dialogs.rs:445
 #: src/ui/folders.rs:269
@@ -4999,7 +5021,7 @@ msgstr "替换（会先备份这里的存档）"
 msgid "Report no internet connection to the app"
 msgstr "告诉应用没有互联网连接"
 
-#: src/ui/consoles.rs:747
+#: src/ui/consoles.rs:771
 #: src/ui/windows.rs:949
 #: src/ui/windows.rs:1255
 #: src/ui/windows.rs:1381
@@ -5013,7 +5035,8 @@ msgstr "恢复默认设置"
 #: src/standard.rs:77
 #: src/standard.rs:102
 #: src/standard.rs:138
-#: src/ui/consoles.rs:275
+#: src/ui/consoles.rs:499
+#: src/ui/consoles.rs:824
 msgid "Resolution"
 msgstr "分辨率"
 
@@ -5059,7 +5082,7 @@ msgstr "右摇杆"
 msgid "Right stick click (R3)"
 msgstr "按下右摇杆（R3）"
 
-#: src/ui/consoles.rs:312
+#: src/ui/consoles.rs:305
 msgid "Roads, floors and walls stay sharp into the distance. In rare cases something looks wrong with it."
 msgstr "道路、地面和墙壁在远处依然清晰。极少数情况下画面会不对。"
 
@@ -5242,7 +5265,7 @@ msgstr "第二张记忆卡"
 msgid "See all keyboard and mouse input"
 msgstr "查看所有键盘和鼠标输入"
 
-#: src/settings.rs:196
+#: src/settings.rs:198
 msgid "See content other players made"
 msgstr "查看其他玩家创作的内容"
 
@@ -5254,7 +5277,7 @@ msgstr "在前台时查看键盘输入"
 msgid "See other apps' processes and memory"
 msgstr "查看其他应用的进程和内存"
 
-#: src/settings.rs:199
+#: src/settings.rs:201
 msgid "See other players' profiles"
 msgstr "查看其他玩家的个人资料"
 
@@ -5349,7 +5372,7 @@ msgstr "正在发送"
 msgid "Sending ({n} of {of}): {what}"
 msgstr "正在发送（{n}/{of}）：{what}"
 
-#: src/settings.rs:198
+#: src/settings.rs:200
 msgid "Sending and accepting friend requests"
 msgstr "发送和接受好友请求"
 
@@ -5434,11 +5457,11 @@ msgstr "设置"
 msgid "Settings can show hidden games again"
 msgstr "可在“设置”中重新显示隐藏的游戏"
 
-#: src/ui/consoles.rs:535
+#: src/ui/consoles.rs:559
 msgid "Settings made for each game are used by themselves. The last ones came: {when}"
 msgstr "专为各游戏准备的设置会自动使用。最近获取时间：{when}"
 
-#: src/ui/consoles.rs:303
+#: src/ui/consoles.rs:296
 msgid "Settings made for this game"
 msgstr "专为此游戏准备的设置"
 
@@ -5463,7 +5486,7 @@ msgstr "安装程序会逐张索要安装盘：它们都已在 A: 驱动器中�
 msgid "Setup runs by itself, without questions, then Windows starts as it will each time."
 msgstr "安装程序会自动运行，不提任何问题，之后 Windows 每次都会这样启动。"
 
-#: src/ui/consoles.rs:681
+#: src/ui/consoles.rs:705
 msgid "Several players at this computer"
 msgstr "在这台电脑上多人游戏"
 
@@ -5476,7 +5499,7 @@ msgstr "多人游戏…"
 msgid "Share a folder with its publisher's other apps"
 msgstr "与发布者的其他应用共享文件夹"
 
-#: src/settings.rs:200
+#: src/settings.rs:202
 msgid "Share and broadcast"
 msgstr "分享和直播"
 
@@ -5484,7 +5507,7 @@ msgstr "分享和直播"
 msgid "Shared"
 msgstr "共用"
 
-#: src/settings.rs:200
+#: src/settings.rs:202
 msgid "Sharing clips and screenshots, social networks and broadcasting"
 msgstr "分享剪辑和截图、社交网络和直播"
 
@@ -5525,7 +5548,7 @@ msgstr "整数倍的锐利像素，行间带暗线"
 msgid "Sharp, smoothed edges"
 msgstr "锐利，边缘平滑"
 
-#: src/ui/consoles.rs:312
+#: src/ui/consoles.rs:305
 msgid "Sharper textures"
 msgstr "更清晰的纹理"
 
@@ -5602,7 +5625,7 @@ msgid "Show the downloads"
 msgstr "显示下载"
 
 #: src/playstation.rs:119
-#: src/ui/consoles.rs:320
+#: src/ui/consoles.rs:313
 msgid "Show the frame rate"
 msgstr "显示帧率"
 
@@ -5802,7 +5825,7 @@ msgid "Sound card:"
 msgstr "声卡："
 
 #: src/knownapps_schema.rs:199
-#: src/ui/visitor.rs:139
+#: src/ui/visitor.rs:143
 msgid "Space"
 msgstr "空格键"
 
@@ -5810,7 +5833,7 @@ msgstr "空格键"
 msgid "Speech"
 msgstr "对白"
 
-#: src/ui/consoles.rs:682
+#: src/ui/consoles.rs:706
 msgid "Spread the players over all screens"
 msgstr "将玩家分配到所有屏幕"
 
@@ -5867,7 +5890,7 @@ msgstr "在窗口中而非全屏启动。游玩时按 F11 切换。"
 msgid "Start in a window instead of full screen. In full screen, move the mouse to the top of the screen for the game's title bar."
 msgstr "以窗口而非全屏方式启动。全屏时，将鼠标移到屏幕顶部即可显示游戏的标题栏。"
 
-#: src/ui/consoles.rs:426
+#: src/ui/consoles.rs:419
 msgid "Start it"
 msgstr "启动"
 
@@ -5879,7 +5902,7 @@ msgstr "请先自己启动一次：Pogue 会询问你是否信任它。"
 msgid "Start the game in a window instead of full screen (Alt+Enter switches while playing)"
 msgstr "在窗口中而非全屏启动游戏（游戏时按 Alt+Enter 切换）"
 
-#: src/instances.rs:617
+#: src/instances.rs:607
 msgid "Start this game with Play once first, until its picture is there: it is made ready for this computer, which would take several times as long for several players."
 msgstr "请先用“开始游戏”启动一次这个游戏，直到画面出现：游戏会针对这台电脑做好准备，如果多人一起启动，这会花上数倍的时间。"
 
@@ -6027,7 +6050,7 @@ msgstr "电视"
 msgid "Tell visitors that the desk can keep their saves"
 msgstr "告诉访客可以在前台保留存档"
 
-#: src/ui/consoles.rs:314
+#: src/ui/consoles.rs:307
 msgid "Tells the game that the television is wide. Games that know what to do with that fill the screen, and others stay as they are or look stretched."
 msgstr "告诉游戏电视是宽屏。支持宽屏的游戏会填满屏幕，其他游戏则保持原样或画面被拉伸。"
 
@@ -6035,7 +6058,7 @@ msgstr "告诉游戏电视是宽屏。支持宽屏的游戏会填满屏幕，其
 msgid "Test versions, published before a release: newer, but they may have problems. Off again, you stay on the version you have until a release is newer."
 msgstr "正式发布前推出的测试版本：比正式版新，但可能有问题。再次关闭后，你会停留在当前版本，直到有更高版本的正式版。"
 
-#: src/ui/consoles.rs:303
+#: src/ui/consoles.rs:296
 msgid "Testers found that this game needs them. They count unless you choose something else above."
 msgstr "测试者发现此游戏需要这些设置。除非你在上方另行选择，否则它们会生效。"
 
@@ -6043,7 +6066,7 @@ msgstr "测试者发现此游戏需要这些设置。除非你在上方另行选
 msgid "Text"
 msgstr "字幕"
 
-#: src/settings.rs:194
+#: src/settings.rs:196
 msgid "Text and voice chat, in games and outside them"
 msgstr "游戏内外的文字和语音聊天"
 
@@ -6099,13 +6122,13 @@ msgstr "PC 的显卡。Windows 需要相应的驱动程序：请保留安装 Win
 msgid "The PC's sound card. Windows 95, 98 and ME find the plug and play Sound Blaster 16 Vibra and have its driver; Windows 3.x needs Creative's driver installed for a Sound Blaster 16."
 msgstr "PC 的声卡。Windows 95、98 和 ME 能识别即插即用的 Sound Blaster 16 Vibra 并自带其驱动程序；Windows 3.x 要使用 Sound Blaster 16，需要安装 Creative 的驱动程序。"
 
-#: src/ui/consoles.rs:461
-#: src/ui/consoles.rs:512
+#: src/ui/consoles.rs:454
+#: src/ui/consoles.rs:536
 msgid "The PlayStation 2 BIOS"
 msgstr "PlayStation 2 的 BIOS"
 
 #: src/ps2.rs:117
-#: src/ui/consoles.rs:465
+#: src/ui/consoles.rs:458
 msgid "The PlayStation 2 BIOS is in place ({names})"
 msgstr "PlayStation 2 的 BIOS 已就绪（{names}）"
 
@@ -6171,7 +6194,7 @@ msgstr "光盘中有一个 UWP 应用包："
 msgid "The disc was opened"
 msgstr "光盘已打开"
 
-#: src/ui/consoles.rs:505
+#: src/ui/consoles.rs:529
 msgid "The fast one"
 msgstr "速度快的"
 
@@ -6359,7 +6382,7 @@ msgstr "正在保留上一位访客的存档…"
 msgid "The link names a game Pogue doesn't have (any more). Open Pogue to see your games."
 msgstr "该链接指向的游戏 Pogue 中没有（或已不再有）。打开 Pogue 查看你的游戏。"
 
-#: src/ui/consoles.rs:702
+#: src/ui/consoles.rs:726
 msgid "The list isn't used until this is right."
 msgstr "改正之前不会使用此列表。"
 
@@ -6400,7 +6423,7 @@ msgstr "下次启动可能又需要几分钟：游戏的运行环境已更改。
 msgid "The one that is large, on the left, or on the main monitor"
 msgstr "放大显示、位于左侧或显示在主显示器上的那个屏幕"
 
-#: src/ui/consoles.rs:506
+#: src/ui/consoles.rs:530
 msgid "The one that saves power"
 msgstr "省电的"
 
@@ -6426,8 +6449,8 @@ msgstr "对方电脑上的 Pogue 版本比这里的新：请更新 Pogue"
 msgid "The others join this computer (UDP port 213 must be open to them)"
 msgstr "其他玩家加入这台电脑（必须对他们开放 UDP 端口 213）"
 
-#: src/ui/visitor.rs:190
-#: src/ui/visitor.rs:238
+#: src/ui/visitor.rs:195
+#: src/ui/visitor.rs:244
 msgid "The others see it, and so do your games. It goes when your session ends."
 msgstr "其他人和你的游戏都会看到这个名字。上机结束后它就会消失。"
 
@@ -6524,16 +6547,16 @@ msgstr "这里还没有游戏。"
 msgid "There are none yet. When a game has changed its saves, a copy of them is made after it has closed."
 msgstr "还没有早期存档。游戏更改存档后，会在游戏关闭时创建备份。"
 
-#: src/ui/consoles.rs:330
+#: src/ui/consoles.rs:323
 msgid "There are patches for version {versions} of this game."
 msgid_plural "There are patches for versions {versions} of this game."
 msgstr[0] "有适用于此游戏 {versions} 版本的补丁。"
 
-#: src/ui/consoles.rs:639
+#: src/ui/consoles.rs:663
 msgid "There aren't enough controllers: plug in another one, or choose fewer players."
 msgstr "手柄不够：请再连接一个，或减少玩家人数。"
 
-#: src/ui/consoles.rs:639
+#: src/ui/consoles.rs:663
 msgid "There aren't enough controllers: plug one in."
 msgstr "手柄不够：请连接一个。"
 
@@ -6541,11 +6564,11 @@ msgstr "手柄不够：请连接一个。"
 msgid "There is no time left: give some first."
 msgstr "没有剩余时间：请先添加时间。"
 
-#: src/ui/consoles.rs:485
+#: src/ui/consoles.rs:478
 msgid "There is none in your Downloads folder."
 msgstr "“下载”文件夹中没有找到。"
 
-#: src/ui/consoles.rs:524
+#: src/ui/consoles.rs:548
 msgid "There is none yet, and PlayStation 2 games need one."
 msgstr "目前还没有，而 PlayStation 2 游戏需要一个。"
 
@@ -6594,7 +6617,7 @@ msgstr "这些尚未设置。它们的文件保留在原处，只会被链接。
 msgid "These changes are made to it while it's off:"
 msgstr "在它关机时会做出以下更改："
 
-#: src/ui/consoles.rs:686
+#: src/ui/consoles.rs:710
 msgid "These consoles ask a lot of the computer, and once more for every player: even with two, large games can be too slow on a fast laptop."
 msgstr "这些主机对电脑要求很高，而且每多一名玩家就多一份负担：即使只有两人，大型游戏在高性能笔记本电脑上也可能太慢。"
 
@@ -6622,7 +6645,7 @@ msgstr "他们可以直接使用建议的名字。游戏和其他访客都能看
 msgid "They can't be found on the network any more."
 msgstr "在网络上已找不到对方。"
 
-#: src/ui/consoles.rs:339
+#: src/ui/consoles.rs:332
 msgid "They count from the game's next start."
 msgstr "从游戏下次启动起生效。"
 
@@ -6907,7 +6930,7 @@ msgstr "不限时"
 msgid "Unlock"
 msgstr "解锁"
 
-#: src/ui/consoles.rs:324
+#: src/ui/consoles.rs:317
 msgid "Unlock full arcade games"
 msgstr "解锁完整版街机游戏"
 
@@ -6954,7 +6977,7 @@ msgstr "在此之前游戏会暂停，加时后即可继续。之后游戏会被
 msgid "Up"
 msgstr "上"
 
-#: src/ui/consoles.rs:647
+#: src/ui/consoles.rs:671
 #: src/ui/mod.rs:1032
 #: src/ui/mod.rs:1040
 #: src/ui/mod.rs:1068
@@ -7179,7 +7202,7 @@ msgstr "使用麦克风"
 msgid "Use the real Steam, not wine-pogue's offline Steam"
 msgstr "使用真正的 Steam，而不是 wine-pogue 的离线 Steam"
 
-#: src/settings.rs:196
+#: src/settings.rs:198
 msgid "User-created levels, worlds, skins and mods"
 msgstr "玩家创作的关卡、世界、皮肤和模组"
 
@@ -7211,11 +7234,11 @@ msgstr "版本"
 msgid "Versions, the end of the last log and the backtrace, for a bug report"
 msgstr "版本信息、最近一次日志的末尾和回溯信息，用于报告错误"
 
-#: src/settings.rs:195
+#: src/settings.rs:197
 msgid "Video chat"
 msgstr "视频聊天"
 
-#: src/settings.rs:195
+#: src/settings.rs:197
 msgid "Video communications"
 msgstr "视频通信"
 
@@ -7235,7 +7258,7 @@ msgstr "查看崩溃回溯信息"
 msgid "View the last log"
 msgstr "查看最近一次日志"
 
-#: src/settings.rs:199
+#: src/settings.rs:201
 msgid "Viewing other players' profiles and gamercards"
 msgstr "查看其他玩家的个人资料和玩家卡"
 
@@ -7436,7 +7459,7 @@ msgstr "你的手柄在游戏中充当哪种手柄。“自动”会根据游戏
 msgid "What {console} games run on"
 msgstr "{console} 游戏的运行环境"
 
-#: src/instances.rs:614
+#: src/instances.rs:604
 msgid "What {console} games run on has to be updated first: this version can't keep the players' controllers apart."
 msgstr "需要先更新 {console} 游戏的运行环境：这个版本无法区分各玩家的手柄。"
 
@@ -7444,7 +7467,7 @@ msgstr "需要先更新 {console} 游戏的运行环境：这个版本无法区�
 msgid "What {console} games run on is up to date"
 msgstr "{console} 游戏的运行环境已是最新"
 
-#: src/ui/visitor.rs:186
+#: src/ui/visitor.rs:190
 msgid "What's your name?"
 msgstr "你叫什么名字？"
 
@@ -7494,7 +7517,7 @@ msgstr "去除隔行扫描"
 #: src/standard.rs:52
 #: src/standard.rs:53
 #: src/standard.rs:103
-#: src/ui/consoles.rs:314
+#: src/ui/consoles.rs:307
 msgid "Widescreen"
 msgstr "宽屏"
 
@@ -7596,7 +7619,7 @@ msgstr "Windows NT 4.0"
 msgid "Windows NT asks for Ctrl+Alt+Del to log on: choose Press Ctrl+Alt+Del in the game's menu in Pogue (right-click the game) or in the in-game menu. Log on as Administrator, with no password."
 msgstr "Windows NT 要求按 Ctrl+Alt+Del 登录：在 Pogue 中游戏的菜单（右键单击游戏）或游戏内菜单中选择“按 Ctrl+Alt+Del”。以 Administrator 身份登录，无需密码。"
 
-#: src/settings.rs:424
+#: src/settings.rs:427
 msgid "Windows and DOS games, Store apps, and old Windows installations"
 msgstr "Windows 和 DOS 游戏、商店应用，以及旧版 Windows 系统"
 
@@ -7703,11 +7726,11 @@ msgstr "正在写入块映射"
 msgid "X (square)"
 msgstr "X（正方）"
 
-#: src/settings.rs:425
+#: src/settings.rs:428
 msgid "Xbox"
 msgstr "Xbox"
 
-#: src/ui/consoles.rs:685
+#: src/ui/consoles.rs:709
 msgid "Xbox 360 and PlayStation 3 games too"
 msgstr "也包括 Xbox 360 和 PlayStation 3 游戏"
 
@@ -7727,7 +7750,7 @@ msgstr "Xbox 游戏"
 msgid "Y (triangle)"
 msgstr "Y（三角）"
 
-#: src/ui/visitor.rs:236
+#: src/ui/visitor.rs:242
 msgid "You are now called {name}."
 msgstr "你现在的名字是 {name}。"
 
@@ -7755,7 +7778,7 @@ msgstr "你可以随时在这里或“设置”的“玩家资料”中关闭它
 msgid "You have {version}."
 msgstr "你当前的版本是 {version}。"
 
-#: src/ui/visitor.rs:107
+#: src/ui/visitor.rs:110
 msgid "You will be called {name}."
 msgstr "你的名字将是 {name}。"
 
@@ -7801,8 +7824,8 @@ msgstr "你的游戏 · 已暂停"
 msgid "Your games keep running on the versions that were there before."
 msgstr "你的游戏会继续使用之前的版本运行。"
 
-#: src/ui/visitor.rs:190
-#: src/ui/visitor.rs:238
+#: src/ui/visitor.rs:195
+#: src/ui/visitor.rs:244
 msgid "Your games see it. It goes when your session ends."
 msgstr "你的游戏会看到这个名字。上机结束后它就会消失。"
 
@@ -7832,11 +7855,11 @@ msgstr "正在使用你自己的 wine-pogue 文件夹（{folder}）：Pogue 从�
 msgid "Your picture, made square."
 msgstr "你的图片，裁剪为正方形。"
 
-#: src/ui/visitor.rs:229
+#: src/ui/visitor.rs:234
 msgid "Your player name"
 msgstr "你的玩家名"
 
-#: src/ui/visitor.rs:224
+#: src/ui/visitor.rs:229
 msgid "Your player name: {name}"
 msgstr "你的玩家名：{name}"
 
@@ -8225,7 +8248,7 @@ msgstr "无法运行副本中的 Wine：{e}"
 msgid "couldn't run {program}: {e}"
 msgstr "无法运行 {program}：{e}"
 
-#: src/settings.rs:284
+#: src/settings.rs:286
 msgid "couldn't save the picture: {e}"
 msgstr "无法保存图片：{e}"
 
@@ -8255,8 +8278,8 @@ msgstr "无法启动 Wine：{e}"
 #: src/consoles.rs:585
 #: src/consoles.rs:620
 #: src/consoles.rs:631
-#: src/consoles.rs:1593
-#: src/instances.rs:703
+#: src/consoles.rs:1686
+#: src/instances.rs:693
 #: src/jobs.rs:157
 msgid "couldn't start {command}: {error}"
 msgstr "无法启动 {command}：{error}"
@@ -8399,7 +8422,7 @@ msgstr "这是 32 位游戏，而此 Linux 系统缺少运行它所需的组件�
 msgid "it is a Windows program: drop it on Pogue to add it as one"
 msgstr "这是 Windows 程序：请将它拖入 Pogue，作为 Windows 程序添加"
 
-#: src/consoles.rs:1541
+#: src/consoles.rs:1634
 msgid "it isn't in the library any more"
 msgstr "它已不在游戏库中"
 
@@ -8486,7 +8509,7 @@ msgstr "其文件已损坏或不完整"
 msgid "its files aren't where they were"
 msgstr "它的文件已不在原来的位置"
 
-#: src/consoles.rs:1550
+#: src/consoles.rs:1643
 msgid "its files aren't where they were: {path}"
 msgstr "它的文件已不在原来的位置：{path}"
 
@@ -8498,7 +8521,7 @@ msgstr "无法读取其文件"
 msgid "its files can't be read: check their permissions"
 msgstr "无法读取其文件：请检查文件权限"
 
-#: src/consoles.rs:1567
+#: src/consoles.rs:1660
 msgid "its files couldn't be made ready: {error}"
 msgstr "无法准备其文件：{error}"
 
@@ -8680,11 +8703,11 @@ msgstr "或"
 msgid "partition {num} isn't described on the disc"
 msgstr "光盘上没有描述分区 {num}"
 
-#: src/instances.rs:639
+#: src/instances.rs:629
 msgid "player {n}'s controller isn't plugged in"
 msgstr "玩家 {n} 的手柄未连接"
 
-#: src/instances.rs:761
+#: src/instances.rs:751
 msgid "player {n}'s game ended by itself: {why}"
 msgstr "玩家 {n} 的游戏自行结束了：{why}"
 
@@ -8700,7 +8723,7 @@ msgstr "在副本中注册 {name} 失败（regedit：{s}）"
 msgid "saves that would go outside the game's places"
 msgstr "会放到游戏位置之外的存档"
 
-#: src/instances.rs:631
+#: src/instances.rs:621
 msgid "several players with {console} games are turned off in the settings, under Advanced"
 msgstr "{console} 游戏的多人游戏已在设置的“高级”中关闭"
 
@@ -8926,11 +8949,11 @@ msgstr "传输已被取消"
 msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
 msgstr "已安装的版本由其他人签名：请先将其卸载（存档也会一并删除）"
 
-#: src/instances.rs:754
+#: src/instances.rs:744
 msgid "the windows of the players couldn't be opened"
 msgstr "无法打开各玩家的窗口"
 
-#: src/instances.rs:754
+#: src/instances.rs:744
 msgid "the windows of the players couldn't be opened: {e}"
 msgstr "无法打开各玩家的窗口：{e}"
 
@@ -8938,7 +8961,7 @@ msgstr "无法打开各玩家的窗口：{e}"
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr "未安装 {console} 的系统软件：请打开 Pogue 进行设置"
 
-#: src/instances.rs:643
+#: src/instances.rs:633
 msgid "there aren't enough controllers for {count} players"
 msgstr "手柄不够 {count} 名玩家使用"
 
@@ -9198,7 +9221,7 @@ msgstr "无法把你在这个游戏中的操作与电脑自身的文件分开存
 msgid "what {console} games run on can't be downloaded at the moment: try again later"
 msgstr "目前无法下载 {console} 游戏的运行环境：请稍后再试"
 
-#: src/consoles.rs:1547
+#: src/consoles.rs:1640
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
 msgstr "缺少 {console} 游戏的运行环境：请打开 Pogue 并从那里启动"
 
@@ -9462,7 +9485,7 @@ msgstr "{file} 不是 Pogue 能读取的软盘镜像"
 msgid "{file} isn't a hard disk image Pogue can read"
 msgstr "{file} 不是 Pogue 能读取的硬盘镜像"
 
-#: src/settings.rs:277
+#: src/settings.rs:279
 #: src/wingames.rs:397
 msgid "{file} isn't a picture Pogue can read: {e}"
 msgstr "{file} 不是 Pogue 能读取的图片：{e}"
@@ -9577,6 +9600,7 @@ msgstr "{key}（默认）"
 
 #: src/ui/bundle.rs:92
 #: src/ui/network.rs:272
+#: src/ui/network.rs:507
 msgid "{kind}, {size}"
 msgstr "{kind}，{size}"
 
@@ -10057,7 +10081,7 @@ msgstr "{title} 未能启动：{e}。"
 msgid "{title} failed: {e}"
 msgstr "{title}（失败）：{e}"
 
-#: src/ui/consoles.rs:592
+#: src/ui/consoles.rs:616
 msgid "{title} for several players"
 msgstr "多人游戏：{title}"
 
@@ -10073,7 +10097,7 @@ msgstr "{title} 是 32 位程序，而此 wine-pogue 只能运行 64 位程序"
 msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner: check for updates in Settings."
 msgstr "{title} 是 32 位游戏，仅限 64 位的运行器无法运行它。需要 wine-pogue-runner：请在“设置”中检查更新。"
 
-#: src/ui/consoles.rs:422
+#: src/ui/consoles.rs:415
 msgid "{title} is a program for Linux. When it runs, it can do whatever you can do on this computer. Start it only if you know where it comes from."
 msgstr "{title} 是 Linux 程序。运行时，它可以在这台电脑上执行你能执行的任何操作。请仅在清楚其来源时启动。"
 
@@ -10329,7 +10353,7 @@ msgstr "■  强制退出"
 msgid "■  Stop"
 msgstr "■  停止"
 
-#: src/ui/consoles.rs:662
+#: src/ui/consoles.rs:686
 #: src/ui/game_menu.rs:123
 #: src/ui/sidebar.rs:173
 msgid "▶  Play"

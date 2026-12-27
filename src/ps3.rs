@@ -27,7 +27,7 @@ const PATCHES: &str = "patches";
 
 const CHOICES: &[Choice] = &[
     Choice { set: "resolution", name: n!("Resolution"), about: ps::RESOLUTION,
-             values: &[("auto", n!("Automatic")), ("1", "1x (720p)"), ("1.5", "1.5x (1080p)"), ("2", "2x (1440p)"), ("3", "3x (2160p)"), ("4", "4x (2880p)")], when: When::Always },
+             values: &[("auto", n!("Automatic")), ("1", n!("Console's own, 720p (fastest)")), ("1.5", "1.5x (1080p)"), ("2", "2x (1440p)"), ("3", "3x (2160p)"), ("4", "4x (2880p)")], when: When::Always },
     Choice { set: "frame_limit", name: n!("Frame rate limit"), about: n!("Pictures a second at the most. Some games run too fast without the console's own limit."),
              values: &[("auto", n!("As the game")), ("30", "30"), ("60", "60"), ("off", n!("No limit"))], when: When::Always },
     Choice { set: "shaders", name: n!("New graphics"), about: n!("What happens the first time something is drawn: it appears a moment late, or the game stops for a moment."),

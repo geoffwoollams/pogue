@@ -80,7 +80,7 @@ impl Runner for XeniaPogue {
         s
     }
     fn resolutions(&self) -> &'static [(u8, &'static str)] {
-        &[(0, n!("Automatic")), (1, "1x (720p)"), (2, "2x (1440p)"), (3, "3x (2160p)")]
+        &[(0, n!("Automatic")), (1, n!("Console's own, 720p (fastest)")), (2, "2x (1440p)"), (3, "3x (2160p)")]
     }
 
     fn patches_of(&self, k: &Known) -> Option<Vec<OsString>> {
