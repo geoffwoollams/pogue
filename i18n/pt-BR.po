@@ -1179,7 +1179,7 @@ msgstr "Escolha uma imagem de disquete de inicialização do MS-DOS 3.1 a 4.01"
 
 #: src/ui/windows.rs:861
 msgid "Choose another MS-DOS disk…"
-msgstr "Escolher outro disco do MS-DOS…"
+msgstr "Escolher outro disquete do MS-DOS…"
 
 #: src/ui/windows.rs:1510
 msgid "Choose another program…"
@@ -2228,6 +2228,10 @@ msgstr "Controle de GameCube"
 msgid "GameCube game"
 msgstr "Jogo de GameCube"
 
+#: src/consoles.rs:65
+msgid "GameCube and Wii"
+msgstr "GameCube e Wii"
+
 #: src/consoles.rs:70
 msgid "GameCube or Wii"
 msgstr "GameCube ou Wii"
@@ -2622,7 +2626,7 @@ msgstr "No Pogue Manager, você pode cadastrar um visitante como cliente. Os jog
 
 #: src/playstation.rs:119
 msgid "In a corner of the game's picture"
-msgstr "Num canto da imagem do jogo"
+msgstr "Em um canto da imagem do jogo"
 
 #: src/standard.rs:110
 msgid "In a corner of the picture, in games that use the memory unit's screen"
@@ -4835,7 +4839,7 @@ msgstr "Pronto"
 
 #: src/ui/nearby.rs:694
 msgid "Ready to play"
-msgstr "Tudo pronto para jogar"
+msgstr "Pronto para jogar"
 
 #: src/standard.rs:51
 msgid "Real Wii Remotes"
@@ -7389,7 +7393,7 @@ msgstr "O ambiente dos jogos Android está atualizado"
 
 #: src/net/parts.rs:91
 msgid "What DOS games run on"
-msgstr "O que faz os jogos DOS funcionarem"
+msgstr "O ambiente dos jogos DOS"
 
 #: src/dosboot.rs:554
 msgid "What Windows changed in its last run couldn't be copied back into its C: folder: {e}"
@@ -7397,7 +7401,7 @@ msgstr "O que o Windows mudou na última execução não pôde ser copiado de vo
 
 #: src/net/parts.rs:90
 msgid "What Windows games run on"
-msgstr "O que faz os jogos de Windows funcionarem"
+msgstr "O ambiente dos jogos de Windows"
 
 #: src/standard.rs:220
 msgid "What a controller's left stick is to the game"

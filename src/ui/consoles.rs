@@ -502,7 +502,7 @@ impl Gui {
                 let sizes = c.sizes();
                 let before = c.setting_size(&self.settings);
                 let mut now = before;
-                ui.label(c.name());
+                ui.label(c.label());
                 egui::ComboBox::from_id_salt(("console_resolution", c.source().key())).width(220.0).selected_text(size_name(&sizes, now)).show_ui(ui, |ui| {
                     for (v, _) in &sizes {
                         ui.selectable_value(&mut now, *v, size_name(&sizes, v));

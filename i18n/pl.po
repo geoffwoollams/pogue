@@ -2104,7 +2104,7 @@ msgstr "Dla gier arcade i płyt z takimi grami, które uruchamiają się jako we
 
 #: src/ui/consoles.rs:518
 msgid "For every game of the console, from its next start, unless the game's own options say otherwise. If games are slow, try the console's own resolution."
-msgstr "Dla wszystkich gier tej konsoli, od ich następnego uruchomienia, chyba że opcje samej gry mówią inaczej. Jeśli gry działają wolno, spróbuj natywnej rozdzielczości konsoli."
+msgstr "Dla wszystkich gier danej konsoli, od ich następnego uruchomienia, chyba że opcje samej gry mówią inaczej. Jeśli gry działają wolno, spróbuj natywnej rozdzielczości konsoli."
 
 #: src/knownapps_schema.rs:149
 msgid "For games from 1989 to 1991"
@@ -2236,6 +2236,10 @@ msgstr "Kontroler GameCube"
 #: src/consoles/system.rs:61
 msgid "GameCube game"
 msgstr "Gra na GameCube"
+
+#: src/consoles.rs:65
+msgid "GameCube and Wii"
+msgstr "GameCube i Wii"
 
 #: src/consoles.rs:70
 msgid "GameCube or Wii"

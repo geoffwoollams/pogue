@@ -1397,16 +1397,16 @@ msgstr "Game console: thư mục có một hoặc nhiều game…"
 #: src/playstation.rs:116
 #: src/standard.rs:78
 msgid "Console's own (fastest)"
-msgstr "Độ phân giải gốc (nhanh nhất)"
+msgstr "Gốc của máy console (nhanh nhất)"
 
 #: src/xbox.rs:88
 msgid "Console's own, 480p (fastest)"
-msgstr "Độ phân giải gốc, 480p (nhanh nhất)"
+msgstr "Gốc của máy console, 480p (nhanh nhất)"
 
 #: src/ps3.rs:30
 #: src/xbox360.rs:83
 msgid "Console's own, 720p (fastest)"
-msgstr "Độ phân giải gốc, 720p (nhanh nhất)"
+msgstr "Gốc của máy console, 720p (nhanh nhất)"
 
 #: src/ui/dialogs.rs:122
 msgid "Consoles"
@@ -2086,7 +2086,7 @@ msgstr "Dành cho game arcade, và các đĩa có game arcade, khởi động d�
 
 #: src/ui/consoles.rs:518
 msgid "For every game of the console, from its next start, unless the game's own options say otherwise. If games are slow, try the console's own resolution."
-msgstr "Cho mọi game của máy console này, từ lần khởi động sau, trừ khi tùy chọn riêng của game chọn khác. Nếu game chạy chậm, hãy thử độ phân giải gốc của máy console."
+msgstr "Cho mọi game của máy console tương ứng, từ lần khởi động sau, trừ khi tùy chọn riêng của game chọn khác. Nếu game chạy chậm, hãy thử độ phân giải gốc của máy console."
 
 #: src/knownapps_schema.rs:149
 msgid "For games from 1989 to 1991"
@@ -2218,6 +2218,10 @@ msgstr "Tay cầm GameCube"
 #: src/consoles/system.rs:61
 msgid "GameCube game"
 msgstr "Game GameCube"
+
+#: src/consoles.rs:65
+msgid "GameCube and Wii"
+msgstr "GameCube và Wii"
 
 #: src/consoles.rs:70
 msgid "GameCube or Wii"
@@ -3781,7 +3785,7 @@ msgstr "Họ trả lời: để sau"
 
 #: src/ui/ready.rs:720
 msgid "Not on this computer"
-msgstr "Không có trên máy tính này"
+msgstr "Không chạy được trên máy tính này"
 
 #: src/ui/library.rs:301
 msgid "Not opened yet"

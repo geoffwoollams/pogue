@@ -1727,7 +1727,7 @@ msgid "Downloading"
 msgstr ""
 
 #: src/android.rs:212
-#: src/consoles.rs:530
+#: src/consoles.rs:538
 msgid "Downloading ({size})"
 msgstr ""
 
@@ -1754,7 +1754,7 @@ msgstr ""
 msgid "Downloading the game: {percent}%"
 msgstr ""
 
-#: src/consoles.rs:530
+#: src/consoles.rs:538
 msgid "Downloading the {console}'s own software from Sony ({size})"
 msgstr ""
 
@@ -2219,6 +2219,10 @@ msgstr ""
 msgid "Game patches"
 msgstr ""
 
+#: src/consoles.rs:65
+msgid "GameCube and Wii"
+msgstr ""
+
 #: src/standard.rs:49
 msgid "GameCube controller"
 msgstr ""
@@ -2227,7 +2231,7 @@ msgstr ""
 msgid "GameCube game"
 msgstr ""
 
-#: src/consoles.rs:70
+#: src/consoles.rs:78
 msgid "GameCube or Wii"
 msgstr ""
 
@@ -2767,7 +2771,7 @@ msgstr ""
 msgid "Installer running: finish it in its own window ({program})"
 msgstr ""
 
-#: src/consoles.rs:539
+#: src/consoles.rs:547
 #: src/ps3.rs:205
 msgid "Installing the {console}'s own software"
 msgstr ""
@@ -3324,7 +3328,7 @@ msgstr ""
 msgid "Looking at what is on the disc"
 msgstr ""
 
-#: src/consoles.rs:909
+#: src/consoles.rs:917
 msgid "Looking at {name}"
 msgstr ""
 
@@ -3362,7 +3366,7 @@ msgid "Looking for what it installed"
 msgstr ""
 
 #: src/android.rs:185
-#: src/consoles.rs:501
+#: src/consoles.rs:509
 msgid "Looking for what to download"
 msgstr ""
 
@@ -3636,7 +3640,7 @@ msgstr ""
 msgid "Nintendo games"
 msgstr ""
 
-#: src/consoles.rs:74
+#: src/consoles.rs:82
 msgid "Nintendo or Sega"
 msgstr ""
 
@@ -5801,7 +5805,7 @@ msgstr ""
 msgid "Some games only play at the right web address, and others only without one. Change it if this one says that it can't be played here, or waits forever."
 msgstr ""
 
-#: src/consoles.rs:982
+#: src/consoles.rs:990
 msgid "Some games were added, but not all: {why}"
 msgstr ""
 
@@ -6281,7 +6285,7 @@ msgstr ""
 msgid "The game makes it again when it's next started, and its updates and extra content have to be installed again. A few games keep their progress there."
 msgstr ""
 
-#: src/consoles.rs:552
+#: src/consoles.rs:560
 #: src/ps3.rs:387
 msgid "The game patches can't be downloaded at the moment"
 msgstr ""
@@ -7485,7 +7489,7 @@ msgstr ""
 msgid "What {console} games run on has to be updated first: this version can't keep the players' controllers apart."
 msgstr ""
 
-#: src/consoles.rs:516
+#: src/consoles.rs:524
 msgid "What {console} games run on is up to date"
 msgstr ""
 
@@ -7911,7 +7915,7 @@ msgid "a file is missing that this game needs: its log says which"
 msgstr ""
 
 #: src/bundle.rs:884
-#: src/consoles.rs:1184
+#: src/consoles.rs:1192
 #: src/net/receive.rs:457
 #: src/net/receive.rs:468
 msgid "a file that can't be put anywhere safe: {file}"
@@ -8064,7 +8068,7 @@ msgstr ""
 msgid "chosen by you"
 msgstr ""
 
-#: src/consoles.rs:75
+#: src/consoles.rs:83
 msgid "classic adventure"
 msgstr ""
 
@@ -8149,7 +8153,7 @@ msgid "couldn't finish the package: {e}"
 msgstr ""
 
 #: src/android.rs:193
-#: src/consoles.rs:508
+#: src/consoles.rs:516
 msgid "couldn't get the list of downloads: {e}"
 msgstr ""
 
@@ -8300,10 +8304,10 @@ msgstr ""
 #: src/android.rs:442
 #: src/android.rs:556
 #: src/android.rs:888
-#: src/consoles.rs:585
-#: src/consoles.rs:620
-#: src/consoles.rs:631
-#: src/consoles.rs:1686
+#: src/consoles.rs:593
+#: src/consoles.rs:628
+#: src/consoles.rs:639
+#: src/consoles.rs:1694
 #: src/instances.rs:693
 #: src/jobs.rs:157
 msgid "couldn't start {command}: {error}"
@@ -8319,7 +8323,7 @@ msgstr ""
 
 #: src/android.rs:362
 #: src/android.rs:382
-#: src/consoles.rs:587
+#: src/consoles.rs:595
 msgid "couldn't unpack {file}: {e}"
 msgstr ""
 
@@ -8423,7 +8427,7 @@ msgid "it ended at the start ({status})"
 msgstr ""
 
 #: src/android.rs:543
-#: src/consoles.rs:610
+#: src/consoles.rs:618
 msgid "it gave no reason"
 msgstr ""
 
@@ -8447,7 +8451,7 @@ msgstr ""
 msgid "it is a Windows program: drop it on Pogue to add it as one"
 msgstr ""
 
-#: src/consoles.rs:1634
+#: src/consoles.rs:1642
 msgid "it isn't in the library any more"
 msgstr ""
 
@@ -8534,7 +8538,7 @@ msgstr ""
 msgid "its files aren't where they were"
 msgstr ""
 
-#: src/consoles.rs:1643
+#: src/consoles.rs:1651
 msgid "its files aren't where they were: {path}"
 msgstr ""
 
@@ -8546,7 +8550,7 @@ msgstr ""
 msgid "its files can't be read: check their permissions"
 msgstr ""
 
-#: src/consoles.rs:1660
+#: src/consoles.rs:1668
 msgid "its files couldn't be made ready: {error}"
 msgstr ""
 
@@ -8663,8 +8667,8 @@ msgstr ""
 msgid "no one answered"
 msgstr ""
 
-#: src/consoles.rs:931
-#: src/consoles.rs:1026
+#: src/consoles.rs:939
+#: src/consoles.rs:1034
 #: src/playstation.rs:13
 #: src/standard.rs:342
 #: src/xbox.rs:44
@@ -8835,7 +8839,7 @@ msgstr ""
 msgid "the game couldn't be started: its files may be damaged or incomplete"
 msgstr ""
 
-#: src/consoles.rs:615
+#: src/consoles.rs:623
 #: src/playstation.rs:24
 #: src/xbox.rs:52
 #: src/xbox360.rs:48
@@ -9010,7 +9014,7 @@ msgstr ""
 msgid "there isn't enough room in {folder}: it needs {size}"
 msgstr ""
 
-#: src/consoles.rs:504
+#: src/consoles.rs:512
 msgid "there isn't enough room in {folder}: {console} games need {size} free to set up"
 msgstr ""
 
@@ -9242,11 +9246,11 @@ msgstr ""
 msgid "what you do in this game couldn't be kept apart from the computer's own files: {error}"
 msgstr ""
 
-#: src/consoles.rs:509
+#: src/consoles.rs:517
 msgid "what {console} games run on can't be downloaded at the moment: try again later"
 msgstr ""
 
-#: src/consoles.rs:1640
+#: src/consoles.rs:1648
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
 msgstr ""
 
@@ -9373,11 +9377,11 @@ msgstr ""
 msgid "{capability}: a restricted capability, which Windows only grants apps the Store allows"
 msgstr ""
 
-#: src/consoles.rs:516
+#: src/consoles.rs:524
 msgid "{console} games are ready to be added"
 msgstr ""
 
-#: src/consoles.rs:365
+#: src/consoles.rs:373
 msgid "{console} games can't be played on this computer yet: what they run on isn't made for {arch} processors."
 msgstr ""
 
@@ -9839,10 +9843,10 @@ msgid "{name}'s lobby for {title}"
 msgstr ""
 
 #: src/android.rs:758
-#: src/consoles.rs:918
 #: src/consoles.rs:926
-#: src/consoles.rs:931
-#: src/consoles.rs:944
+#: src/consoles.rs:934
+#: src/consoles.rs:939
+#: src/consoles.rs:952
 #: src/ui/consoles.rs:80
 #: src/ui/consoles.rs:81
 #: src/ui/folders.rs:86
@@ -9931,7 +9935,7 @@ msgid_plural "{n} games are in the library: {titles}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/consoles.rs:985
+#: src/consoles.rs:993
 msgid "{n} game is in your library"
 msgid_plural "{n} games are in your library"
 msgstr[0] ""
@@ -10178,11 +10182,11 @@ msgstr ""
 msgid "{title} is in the library: start it to install Windows"
 msgstr ""
 
-#: src/consoles.rs:984
+#: src/consoles.rs:992
 msgid "{title} is in your library"
 msgstr ""
 
-#: src/consoles.rs:943
+#: src/consoles.rs:951
 msgid "{title} is installed"
 msgstr ""
 

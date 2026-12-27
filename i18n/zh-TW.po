@@ -2086,7 +2086,7 @@ msgstr "適用於以試用版啟動並提供解鎖完整版的街機遊戲，以
 
 #: src/ui/consoles.rs:518
 msgid "For every game of the console, from its next start, unless the game's own options say otherwise. If games are slow, try the console's own resolution."
-msgstr "套用到這款主機的所有遊戲，下次啟動時生效；遊戲自己的選項另有指定時除外。如果遊戲執行緩慢，請試試主機原生解析度。"
+msgstr "套用到該主機的所有遊戲，下次啟動時生效；遊戲自己的選項另有指定時除外。如果遊戲執行緩慢，請試試主機原生解析度。"
 
 #: src/knownapps_schema.rs:149
 msgid "For games from 1989 to 1991"
@@ -2218,6 +2218,10 @@ msgstr "GameCube 控制器"
 #: src/consoles/system.rs:61
 msgid "GameCube game"
 msgstr "GameCube 遊戲"
+
+#: src/consoles.rs:65
+msgid "GameCube and Wii"
+msgstr "GameCube 和 Wii"
 
 #: src/consoles.rs:70
 msgid "GameCube or Wii"
@@ -3781,7 +3785,7 @@ msgstr "對方表示暫時不要"
 
 #: src/ui/ready.rs:720
 msgid "Not on this computer"
-msgstr "不在這台電腦上"
+msgstr "這台電腦不支援"
 
 #: src/ui/library.rs:301
 msgid "Not opened yet"

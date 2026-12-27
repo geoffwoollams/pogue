@@ -59,6 +59,14 @@ impl Console {
     pub const ALL: [Console; 13] = [Console::Xbox360, Console::Xbox, Console::Psx, Console::Ps2, Console::Ps3, Console::Nintendo, Console::Psp, Console::Dreamcast,
                                     Console::Nds, Console::Cartridge, Console::Adventure, Console::Flash, Console::Linux];
 
+    /// Its name by itself, as in a list. (name() is worded to stand before "game".)
+    pub fn label(self) -> &'static str {
+        match self {
+            Console::Nintendo => t!("GameCube and Wii"),
+            _ => self.name(),
+        }
+    }
+
     /// Its name, as in "{console} games".
     pub fn name(self) -> &'static str {
         match self {

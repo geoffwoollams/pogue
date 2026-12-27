@@ -1397,16 +1397,16 @@ msgstr "Game konsol: folder berisi satu atau beberapa…"
 #: src/playstation.rs:116
 #: src/standard.rs:78
 msgid "Console's own (fastest)"
-msgstr "Resolusi asli (paling cepat)"
+msgstr "Resolusi asli konsol (tercepat)"
 
 #: src/xbox.rs:88
 msgid "Console's own, 480p (fastest)"
-msgstr "Resolusi asli, 480p (paling cepat)"
+msgstr "Resolusi asli konsol, 480p (tercepat)"
 
 #: src/ps3.rs:30
 #: src/xbox360.rs:83
 msgid "Console's own, 720p (fastest)"
-msgstr "Resolusi asli, 720p (paling cepat)"
+msgstr "Resolusi asli konsol, 720p (tercepat)"
 
 #: src/ui/dialogs.rs:122
 msgid "Consoles"
@@ -2086,7 +2086,7 @@ msgstr "Untuk game arcade, dan cakram berisi game arcade, yang dimulai sebagai v
 
 #: src/ui/consoles.rs:518
 msgid "For every game of the console, from its next start, unless the game's own options say otherwise. If games are slow, try the console's own resolution."
-msgstr "Untuk semua game konsol ini, mulai kali berikutnya game dijalankan, kecuali opsi game itu sendiri menentukan lain. Jika game lambat, coba resolusi asli konsol."
+msgstr "Untuk semua game konsol tersebut, mulai kali berikutnya game dijalankan, kecuali opsi game itu sendiri menentukan lain. Jika game lambat, coba resolusi asli konsol."
 
 #: src/knownapps_schema.rs:149
 msgid "For games from 1989 to 1991"
@@ -2218,6 +2218,10 @@ msgstr "Kontroler GameCube"
 #: src/consoles/system.rs:61
 msgid "GameCube game"
 msgstr "Game GameCube"
+
+#: src/consoles.rs:65
+msgid "GameCube and Wii"
+msgstr "GameCube dan Wii"
 
 #: src/consoles.rs:70
 msgid "GameCube or Wii"
@@ -3781,7 +3785,7 @@ msgstr "Tidak sekarang, katanya"
 
 #: src/ui/ready.rs:720
 msgid "Not on this computer"
-msgstr "Tidak ada di komputer ini"
+msgstr "Tidak bisa di komputer ini"
 
 #: src/ui/library.rs:301
 msgid "Not opened yet"

@@ -2095,7 +2095,7 @@ msgstr "Deneme sürümü olarak başlayıp tam oyunun kilidini açmayı öneren 
 
 #: src/ui/consoles.rs:518
 msgid "For every game of the console, from its next start, unless the game's own options say otherwise. If games are slow, try the console's own resolution."
-msgstr "Oyunun kendi seçenekleri başka bir şey söylemedikçe, bu konsolun her oyunu için bir sonraki başlatılışından itibaren geçerlidir. Oyunlar yavaşsa konsolun özgün çözünürlüğünü deneyin."
+msgstr "Oyunun kendi seçenekleri başka bir şey söylemedikçe, ilgili konsolun her oyunu için bir sonraki başlatılışından itibaren geçerlidir. Oyunlar yavaşsa konsolun özgün çözünürlüğünü deneyin."
 
 #: src/knownapps_schema.rs:149
 msgid "For games from 1989 to 1991"
@@ -2227,6 +2227,10 @@ msgstr "GameCube kumandası"
 #: src/consoles/system.rs:61
 msgid "GameCube game"
 msgstr "GameCube oyunu"
+
+#: src/consoles.rs:65
+msgid "GameCube and Wii"
+msgstr "GameCube ve Wii"
 
 #: src/consoles.rs:70
 msgid "GameCube or Wii"
@@ -3795,7 +3799,7 @@ msgstr "Şimdi olmaz dedi"
 
 #: src/ui/ready.rs:720
 msgid "Not on this computer"
-msgstr "Bu bilgisayarda yok"
+msgstr "Bu bilgisayarda çalışmaz"
 
 #: src/ui/library.rs:301
 msgid "Not opened yet"

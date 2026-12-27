@@ -1442,16 +1442,16 @@ msgstr "ألعاب أجهزة الألعاب: مجلد فيه لعبة أو أك
 #: src/playstation.rs:116
 #: src/standard.rs:78
 msgid "Console's own (fastest)"
-msgstr "دقة الجهاز الأصلية (الأسرع)"
+msgstr "دقة جهاز الألعاب الأصلية (الأسرع)"
 
 #: src/xbox.rs:88
 msgid "Console's own, 480p (fastest)"
-msgstr "دقة الجهاز الأصلية، 480p (الأسرع)"
+msgstr "دقة جهاز الألعاب الأصلية، 480p (الأسرع)"
 
 #: src/ps3.rs:30
 #: src/xbox360.rs:83
 msgid "Console's own, 720p (fastest)"
-msgstr "دقة الجهاز الأصلية، 720p (الأسرع)"
+msgstr "دقة جهاز الألعاب الأصلية، 720p (الأسرع)"
 
 #: src/ui/dialogs.rs:122
 msgid "Consoles"
@@ -2131,7 +2131,7 @@ msgstr "لألعاب الأركيد، والأقراص التي عليها أل�
 
 #: src/ui/consoles.rs:518
 msgid "For every game of the console, from its next start, unless the game's own options say otherwise. If games are slow, try the console's own resolution."
-msgstr "لكل ألعاب هذا الجهاز، عند تشغيلها في المرة التالية، ما لم تحدد خيارات اللعبة نفسها غير ذلك. إذا كانت الألعاب بطيئة، يمكن تجربة دقة الجهاز الأصلية."
+msgstr "لكل ألعاب جهاز الألعاب المعني، عند تشغيلها في المرة التالية، ما لم تحدد خيارات اللعبة نفسها غير ذلك. إذا كانت الألعاب بطيئة، يمكن تجربة دقة جهاز الألعاب الأصلية."
 
 #: src/knownapps_schema.rs:149
 msgid "For games from 1989 to 1991"
@@ -2263,6 +2263,10 @@ msgstr "وحدة تحكم GameCube"
 #: src/consoles/system.rs:61
 msgid "GameCube game"
 msgstr "لعبة GameCube"
+
+#: src/consoles.rs:65
+msgid "GameCube and Wii"
+msgstr "GameCube وWii"
 
 #: src/consoles.rs:70
 msgid "GameCube or Wii"
@@ -2510,15 +2514,15 @@ msgstr "عالية"
 
 #: src/playstation.rs:114
 msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display and the graphics card. If a game is slow, try the console's own resolution."
-msgstr "كلما زادت الدقة، زادت الحدة وزاد عبء بطاقة الرسومات. يعتمد الخيار التلقائي على الشاشة وبطاقة الرسومات. إذا كانت لعبة بطيئة، يمكن تجربة دقة الجهاز الأصلية."
+msgstr "كلما زادت الدقة، زادت الحدة وزاد عبء بطاقة الرسومات. يعتمد الخيار التلقائي على الشاشة وبطاقة الرسومات. إذا كانت لعبة بطيئة، يمكن تجربة دقة جهاز الألعاب الأصلية."
 
 #: src/ui/consoles.rs:276
 msgid "Higher is sharper, and more work for the graphics card. Automatic goes by the display on a graphics card with enough memory, and is the console's own on a processor's built-in graphics. If a game is slow, or something looks wrong in it, try the console's own resolution."
-msgstr "كلما زادت الدقة، زادت الحدة وزاد عبء بطاقة الرسومات. يعتمد الخيار التلقائي على الشاشة إذا كانت ذاكرة بطاقة الرسومات كافية، ويكون دقة الجهاز الأصلية مع الرسومات المدمجة في المعالج. وإذا كانت لعبة بطيئة أو ظهر فيها خلل، يمكن تجربة دقة الجهاز الأصلية."
+msgstr "كلما زادت الدقة، زادت الحدة وزاد عبء بطاقة الرسومات. يعتمد الخيار التلقائي على الشاشة إذا كانت ذاكرة بطاقة الرسومات كافية، ويكون دقة جهاز الألعاب الأصلية مع الرسومات المدمجة في المعالج. وإذا كانت لعبة بطيئة أو ظهر فيها خلل، يمكن تجربة دقة جهاز الألعاب الأصلية."
 
 #: src/ui/consoles.rs:275
 msgid "Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and the console's own on a processor's built-in graphics. If a game is slow, or something looks wrong in it, try the console's own resolution."
-msgstr "كلما زادت الدقة، زادت الحدة وزاد عبء بطاقة الرسومات. الخيار التلقائي هو 2x إذا كانت ذاكرة بطاقة الرسومات كافية، ودقة الجهاز الأصلية مع الرسومات المدمجة في المعالج. وإذا كانت لعبة بطيئة أو ظهر فيها خلل، يمكن تجربة دقة الجهاز الأصلية."
+msgstr "كلما زادت الدقة، زادت الحدة وزاد عبء بطاقة الرسومات. الخيار التلقائي هو 2x إذا كانت ذاكرة بطاقة الرسومات كافية، ودقة جهاز الألعاب الأصلية مع الرسومات المدمجة في المعالج. وإذا كانت لعبة بطيئة أو ظهر فيها خلل، يمكن تجربة دقة جهاز الألعاب الأصلية."
 
 #: src/knownapps_schema.rs:204
 msgid "Home"
@@ -2871,7 +2875,7 @@ msgstr "لا يلعب حالياً"
 
 #: src/ui/windows.rs:654
 msgid "It goes in {folder}."
-msgstr "توضع في {folder}."
+msgstr "يوضع في {folder}."
 
 #: src/bundle.rs:267
 msgid "It is installed on the console, and only games on a disc or in a file can be sent"
@@ -3851,7 +3855,7 @@ msgstr "الرد: ليس الآن"
 
 #: src/ui/ready.rs:720
 msgid "Not on this computer"
-msgstr "غير موجود على هذا الكمبيوتر"
+msgstr "غير ممكن على هذا الكمبيوتر"
 
 #: src/ui/library.rs:301
 msgid "Not opened yet"
@@ -6676,7 +6680,7 @@ msgstr "لا وقت متبقٍ: يجب منح وقت أولاً."
 
 #: src/ui/consoles.rs:478
 msgid "There is none in your Downloads folder."
-msgstr "لا يوجد أي منها في مجلد التنزيلات لديك."
+msgstr "لا يوجد أي ملف BIOS في مجلد التنزيلات لديك."
 
 #: src/ui/consoles.rs:548
 msgid "There is none yet, and PlayStation 2 games need one."
@@ -8329,7 +8333,7 @@ msgstr "تعذّر الوصول إلى GitHub ({repo}): {e}"
 #: src/export/games.rs:369
 #: src/iso.rs:227
 msgid "couldn't read its disc: {e}"
-msgstr "تعذّرت قراءة قرصه: {e}"
+msgstr "تعذّرت قراءة قرصها: {e}"
 
 #: src/uwp.rs:644
 msgid "couldn't read the apps: {e}"
@@ -9541,7 +9545,7 @@ msgstr "الملف {file} غير موجود"
 
 #: src/runtime.rs:606
 msgid "{file} doesn't hold one folder"
-msgstr "لا يحتوي {file} على مجلد واحد"
+msgstr "محتوى {file} ليس مجلداً واحداً"
 
 #: src/appx.rs:482
 msgid "{file} grew past 4 GB when compressed"

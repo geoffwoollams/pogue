@@ -2086,7 +2086,7 @@ msgstr "适用于以试用版启动并提示解锁完整版的街机游戏，以
 
 #: src/ui/consoles.rs:518
 msgid "For every game of the console, from its next start, unless the game's own options say otherwise. If games are slow, try the console's own resolution."
-msgstr "适用于这款主机的所有游戏，从下次启动起生效，游戏自己的选项另有指定时除外。如果游戏运行缓慢，请试试主机原生分辨率。"
+msgstr "适用于对应主机的所有游戏，从下次启动起生效，游戏自己的选项另有指定时除外。如果游戏运行缓慢，请试试主机原生分辨率。"
 
 #: src/knownapps_schema.rs:149
 msgid "For games from 1989 to 1991"
@@ -2218,6 +2218,10 @@ msgstr "GameCube 手柄"
 #: src/consoles/system.rs:61
 msgid "GameCube game"
 msgstr "GameCube 游戏"
+
+#: src/consoles.rs:65
+msgid "GameCube and Wii"
+msgstr "GameCube 和 Wii"
 
 #: src/consoles.rs:70
 msgid "GameCube or Wii"

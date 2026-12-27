@@ -2104,7 +2104,7 @@ msgstr "Для аркадных игр и дисков с аркадными и�
 
 #: src/ui/consoles.rs:518
 msgid "For every game of the console, from its next start, unless the game's own options say otherwise. If games are slow, try the console's own resolution."
-msgstr "Для всех игр этой консоли, со следующего запуска каждой, если в параметрах самой игры не выбрано другое. Если игры идут медленно, попробуйте родное разрешение консоли."
+msgstr "Для всех игр соответствующей консоли, со следующего запуска каждой, если в параметрах самой игры не выбрано другое. Если игры идут медленно, попробуйте родное разрешение консоли."
 
 #: src/knownapps_schema.rs:149
 msgid "For games from 1989 to 1991"
@@ -2236,6 +2236,10 @@ msgstr "Контроллер GameCube"
 #: src/consoles/system.rs:61
 msgid "GameCube game"
 msgstr "Игра для GameCube"
+
+#: src/consoles.rs:65
+msgid "GameCube and Wii"
+msgstr "GameCube и Wii"
 
 #: src/consoles.rs:70
 msgid "GameCube or Wii"

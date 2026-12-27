@@ -670,7 +670,7 @@ msgstr "Android ゲームは、Pogue 用に作られた専用の小さな Androi
 
 #: src/settings.rs:434
 msgid "Android games set up in Pogue"
-msgstr "Pogue で設定した Android ゲーム"
+msgstr "Pogue でセットアップした Android ゲーム"
 
 #: src/updates.rs:67
 msgid "Another copy of Pogue is updating wine-pogue"
@@ -764,7 +764,7 @@ msgstr "このコンピューターでエミュレートできる最高速度：
 
 #: src/ui/consoles.rs:819
 msgid "As in Settings: {size}"
-msgstr "設定に従う: {size}"
+msgstr "設定に従う：{size}"
 
 #: src/standard.rs:135
 #: src/standard.rs:137
@@ -2086,7 +2086,7 @@ msgstr "体験版として起動し、製品版のロック解除を勧めるア
 
 #: src/ui/consoles.rs:518
 msgid "For every game of the console, from its next start, unless the game's own options say otherwise. If games are slow, try the console's own resolution."
-msgstr "このゲーム機のすべてのゲームに、次回の起動から適用されます（ゲームごとのオプションで別の指定がある場合を除きます）。ゲームの動作が遅い場合は、ゲーム機本来の解像度を試してください。"
+msgstr "各ゲーム機のすべてのゲームに、次回の起動から適用されます（ゲームごとのオプションで別の指定がある場合を除きます）。ゲームの動作が遅い場合は、ゲーム機本来の解像度を試してください。"
 
 #: src/knownapps_schema.rs:149
 msgid "For games from 1989 to 1991"
@@ -2218,6 +2218,10 @@ msgstr "ゲームキューブ コントローラ"
 #: src/consoles/system.rs:61
 msgid "GameCube game"
 msgstr "ゲームキューブのゲーム"
+
+#: src/consoles.rs:65
+msgid "GameCube and Wii"
+msgstr "ゲームキューブ／Wii"
 
 #: src/consoles.rs:70
 msgid "GameCube or Wii"
@@ -2737,7 +2741,7 @@ msgstr "wine-pogue の更新を自動でインストールする"
 
 #: src/ui/mod.rs:2954
 msgid "Install with:"
-msgstr "インストールに使うもの："
+msgstr "次のコマンドでインストール："
 
 #: src/ui/dialogs.rs:569
 msgid "Install {name} {version} (package file)"
@@ -3650,7 +3654,7 @@ msgstr "起動のたびに表示される「ようこそ」画面なし"
 
 #: src/ui/sidebar.rs:646
 msgid "No add-ons are listed for this game."
-msgstr "このゲームのアドオンはありません。"
+msgstr "このゲームのアドオンは一覧にありません。"
 
 #: src/ui/consoles.rs:769
 msgid "No controller is plugged in."
@@ -5912,7 +5916,7 @@ msgstr "サインイン時に起動する"
 
 #: src/jobs.rs:286
 msgid "Starting"
-msgstr "起動中"
+msgstr "開始しています"
 
 #: src/ui/library.rs:295
 #: src/ui/sidebar.rs:172
@@ -8677,7 +8681,7 @@ msgstr "未インストール"
 
 #: src/others.rs:846
 msgid "nothing starts it"
-msgstr "起動するものがありません"
+msgstr "このゲームを起動する方法がありません"
 
 #: src/others.rs:826
 msgid "nothing to run"
@@ -9411,7 +9415,7 @@ msgstr "{file} が存在しません"
 
 #: src/runtime.rs:606
 msgid "{file} doesn't hold one folder"
-msgstr "{file} には 1 つのフォルダーが入っていません"
+msgstr "{file} の中身が 1 つのフォルダーになっていません"
 
 #: src/appx.rs:482
 msgid "{file} grew past 4 GB when compressed"
@@ -10019,7 +10023,7 @@ msgstr "{slot} は現在セットアップされている {name} のバージョ
 
 #: src/ui/nearby.rs:583
 msgid "{step}: {percent}%"
-msgstr "{step}: {percent}%"
+msgstr "{step}：{percent}%"
 
 #: src/ui/windows.rs:1540
 msgid "{text} (found beside the game)"

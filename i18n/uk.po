@@ -1188,7 +1188,7 @@ msgstr "Виберіть образ завантажувальної диске�
 
 #: src/ui/windows.rs:861
 msgid "Choose another MS-DOS disk…"
-msgstr "Вибрати інший диск MS-DOS…"
+msgstr "Вибрати іншу дискету MS-DOS…"
 
 #: src/ui/windows.rs:1510
 msgid "Choose another program…"
@@ -2104,7 +2104,7 @@ msgstr "Для аркадних ігор і дисків з аркадними �
 
 #: src/ui/consoles.rs:518
 msgid "For every game of the console, from its next start, unless the game's own options say otherwise. If games are slow, try the console's own resolution."
-msgstr "Для всіх ігор цієї консолі, з наступного запуску кожної, якщо в параметрах самої гри не вибрано іншого. Якщо ігри йдуть повільно, спробуйте рідну роздільну здатність консолі."
+msgstr "Для всіх ігор відповідної консолі, з наступного запуску кожної, якщо в параметрах самої гри не вибрано іншого. Якщо ігри йдуть повільно, спробуйте рідну роздільну здатність консолі."
 
 #: src/knownapps_schema.rs:149
 msgid "For games from 1989 to 1991"
@@ -2236,6 +2236,10 @@ msgstr "Контролер GameCube"
 #: src/consoles/system.rs:61
 msgid "GameCube game"
 msgstr "Гра для GameCube"
+
+#: src/consoles.rs:65
+msgid "GameCube and Wii"
+msgstr "GameCube і Wii"
 
 #: src/consoles.rs:70
 msgid "GameCube or Wii"
@@ -3941,7 +3945,7 @@ msgstr "На звичайній стільниці відвідувач усе �
 
 #: src/ui/windows.rs:656
 msgid "Once it's installed, Pogue tunes it:"
-msgstr "Після встановлення Pogue її оптимізує:"
+msgstr "Коли встановлення завершиться, Pogue її оптимізує:"
 
 #: src/ui/network.rs:213
 msgid "Once it's typed there, the games come. This code is for this transfer only."
@@ -4849,7 +4853,7 @@ msgstr "Готово"
 
 #: src/ui/nearby.rs:694
 msgid "Ready to play"
-msgstr "До гри все готово"
+msgstr "Готовність до гри"
 
 #: src/standard.rs:51
 msgid "Real Wii Remotes"
@@ -6746,7 +6750,7 @@ msgstr "Назва цього комп'ютера"
 
 #: src/ui/arcade.rs:877
 msgid "This computer's name in the app"
-msgstr "Назва цього комп'ютера в ньому"
+msgstr "Назва цього комп'ютера в застосунку"
 
 #: src/net/parts.rs:538
 #: src/net/parts.rs:547
@@ -8987,7 +8991,7 @@ msgstr "останній відомий стан збережень"
 #: src/iso.rs:539
 #: src/wingames.rs:855
 msgid "the shortcut \"{name}\""
-msgstr "ярлик \"{name}\""
+msgstr "ярлик «{name}»"
 
 #: src/net/receive.rs:278
 msgid "the transfer is still going"
