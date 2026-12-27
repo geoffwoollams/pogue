@@ -75,9 +75,8 @@ impl Gui {
         v.letters
     }
 
-    /// The field with what is known about the name. True: it was entered.
+    /// True: it was entered.
     fn name_field(&mut self, ui: &mut egui::Ui, now: &str) -> bool {
-        let taken = self.hub.names();
         let v = &mut self.arcade_ui.visitor;
         let mut text = v.typed.clone().unwrap_or_else(|| now.to_string());
         let id = egui::Id::new("visitor-name");
@@ -99,9 +98,13 @@ impl Gui {
         if field.changed() {
             v.typed = Some(text.clone());
         }
-        let entered = field.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
-        // what it will be, when it isn't what stands there
-        if let Some(t) = v.typed.clone().filter(|t| t.trim() != now && !t.trim().is_empty()) {
+        field.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter))
+    }
+
+    /// What the name will be, when it isn't what stands there.
+    fn name_known(&mut self, ui: &mut egui::Ui, now: &str) {
+        let taken = self.hub.names();
+        if let Some(t) = self.arcade_ui.visitor.typed.clone().filter(|t| t.trim() != now && !t.trim().is_empty()) {
             let n = arcade::name_from(&t, &taken);
             if n.name != t.trim() {
                 ui.dim(t!("You will be called {name}.", name = n.name));
@@ -110,7 +113,6 @@ impl Gui {
                 ui.dim(t!("Games can't show every letter or sign. They call you {name}.", name = n.in_games));
             }
         }
-        entered
     }
 
     /// Letters to press. They follow on what is typed; the first one takes the place of the name suggested.
@@ -126,7 +128,9 @@ impl Gui {
             let n = row.chars().count() as f32;
             ui.horizontal(|ui| {
                 ui.add_space(((ui.available_width() - n * (side + 6.0)) / 2.0).max(0.0));
-                for c in row.chars() {
+                // (a keyboard goes from left to right in Arabic too)
+                let keys: Vec<char> = if super::mirror::on() { row.chars().rev().collect() } else { row.chars().collect() };
+                for c in keys {
                     let c = if large { c.to_uppercase().next().unwrap_or(c) } else { c };
                     if ui.add(egui::Button::new(RichText::new(c.to_string()).size(17.0)).min_size(key)).clicked() {
                         press = Some(c);
@@ -186,6 +190,7 @@ impl Gui {
                 ui.label(RichText::new(t!("What's your name?")).font(FontId::new(32.0 * k, super::fonts::title_family())).color(ui.visuals().strong_text_color()));
                 ui.add_space(10.0 * k);
                 go = self.name_field(ui, &now);
+                self.name_known(ui, &now);
                 ui.add_space(4.0);
                 ui.dim(if self.visitors_together() { t!("The others see it, and so do your games. It goes when your session ends.") } else { t!("Your games see it. It goes when your session ends.") });
                 ui.add_space(12.0 * k);
@@ -227,11 +232,12 @@ impl Gui {
         let letters = self.letters_wanted(ui.ctx());
         let mut go = false;
         ui.label(t!("Your player name"));
-        ui.horizontal_wrapped(|ui| {
+        ui.horizontal(|ui| {
             go = self.name_field(ui, &now);
             let changed = self.arcade_ui.visitor.typed.as_ref().is_some_and(|t| t.trim() != now);
             go |= ui.add_enabled(changed, egui::Button::new(t!("Change"))).clicked();
         });
+        self.name_known(ui, &now);
         if let Some(n) = &self.arcade_ui.visitor.became {
             ui.label(t!("You are now called {name}.", name = n));
         }

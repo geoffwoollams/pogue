@@ -504,7 +504,7 @@ pub(super) fn parts_ui(ui: &mut egui::Ui, from: &str, p: &crate::net::parts::Sif
     if !p.take.is_empty() {
         ui.dim(t!("Comes along, as it is missing here:"));
         for (what, size) in crate::net::parts::shown(&p.take) {
-            ui.dim(if size > 0 { format!("•  {what}, {}", crate::util::human_size(size)) } else { format!("•  {what}") });
+            ui.dim(if size > 0 { format!("•  {}", t!("{kind}, {size}", kind = what, size = crate::util::human_size(size))) } else { format!("•  {what}") });
         }
     }
     if !p.unchecked.is_empty() {

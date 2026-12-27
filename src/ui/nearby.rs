@@ -707,7 +707,7 @@ impl Gui {
                     });
                     if let Some(d) = coming.get(&s.id) {
                         ui.horizontal(|ui| {
-                            ui.add(egui::ProgressBar::new(*d).desired_width(180.0).text(t!("Downloading the game: {percent}%", percent = (d * 100.0) as u32)));
+                            ui.add(egui::ProgressBar::new(*d).desired_width(250.0).text(t!("Downloading the game: {percent}%", percent = (d * 100.0) as u32)));
                             if ui.small_button(t!("Cancel")).clicked() {
                                 self.hub.uninvite(&s.id);
                             }
