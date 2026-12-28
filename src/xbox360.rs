@@ -123,6 +123,9 @@ impl Runner for XeniaPogue {
         all.retain(|f| self.takes_in(f));
         all
     }
+    fn is_place_of(&self, place: &Path, id: &str) -> bool {
+        place.strip_prefix(EVERYBODYS).is_ok_and(|r| r.iter().next().is_some_and(|t| t.eq_ignore_ascii_case(id)))
+    }
     fn takes_in(&self, place: &Path) -> bool {
         let Ok(rest) = place.strip_prefix(EVERYBODYS) else { return false };
         let parts: Vec<_> = rest.iter().filter_map(|p| p.to_str()).collect();

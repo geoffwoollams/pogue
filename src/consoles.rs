@@ -242,6 +242,10 @@ pub trait Runner: Sync {
     fn takes_in(&self, _place: &Path) -> bool {
         false
     }
+    /// Whether such a place is one of this game's (its id), and no other's.
+    fn is_place_of(&self, _place: &Path, _id: &str) -> bool {
+        false
+    }
     /// Put what came with a game (`files`, in the folder `from`) into the data folder. What is there already stays.
     fn take_in(&self, _: Console, from: &Path, files: &[PathBuf], data: &Path) -> Result<(), String> {
         files.iter().filter(|f| data.join(f).symlink_metadata().is_err()).try_for_each(|f| move_in(&from.join(f), &data.join(f)))
@@ -1195,9 +1199,10 @@ impl Console {
         place.components().all(|c| matches!(c, std::path::Component::Normal(_))) && self.runner().takes_in(place)
     }
 
-    /// Put what came with a game from another computer on the console's hard disk: `files`, in the folder `from`.
-    pub fn take_in(self, from: &Path, files: &[PathBuf]) -> Result<(), String> {
-        if let Some(f) = files.iter().find(|f| !self.takes_in(f)) {
+    /// Put what came with a game from another computer on the console's hard disk: `files`, in the folder `from`. `ids`: what
+    /// the game itself says it is. Nothing comes for any other.
+    pub fn take_in(self, from: &Path, files: &[PathBuf], ids: &[String]) -> Result<(), String> {
+        if let Some(f) = files.iter().find(|f| !self.takes_in(f) || !ids.iter().any(|id| self.runner().is_place_of(f, id))) {
             return Err(t!("a file that can't be put anywhere safe: {file}", file = f.display()));
         }
         self.runner().take_in(self, from, files, &self.own_data())

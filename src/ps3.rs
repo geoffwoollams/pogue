@@ -171,6 +171,9 @@ impl Runner for Ps3Pogue {
         noted.iter().filter(|(folder, _)| folder.starts_with(&k.title_id))
             .flat_map(|(folder, files)| files.keys().map(move |f| Path::new(GAMES).join(folder).join(f))).collect()
     }
+    fn is_place_of(&self, place: &Path, id: &str) -> bool {
+        id.len() == 9 && place.strip_prefix(GAMES).is_ok_and(|r| r.iter().next().is_some_and(|f| f.to_string_lossy().starts_with(id)))
+    }
     fn takes_in(&self, place: &Path) -> bool {
         let Some(folder) = place.strip_prefix(GAMES).ok().filter(|r| r.iter().count() > 1).and_then(|r| r.iter().next()?.to_str()) else { return false };
         folder.len() >= 9 && folder.bytes().take(9).all(|c| c.is_ascii_uppercase() || c.is_ascii_digit())
@@ -184,9 +187,14 @@ impl Runner for Ps3Pogue {
             let to = data.join(&folder);
             let name = folder.file_name().unwrap_or_default().to_string_lossy().to_string();
             let mut all: Packages = read_json(&packages_file(data));
-            // (one that isn't noted is a game's own, or was cut short)
-            if to.exists() && all.contains_key(&name) && version_of(&from.join(&folder)) <= version_of(&to) {
+            // (one that isn't noted is the player's or a game's own. One noted with nothing in it was cut short)
+            let whole = all.get(&name).is_none_or(|files| !files.is_empty());
+            if to.exists() && whole && (!all.contains_key(&name) || version_of(&from.join(&folder)) <= version_of(&to)) {
                 continue;
+            }
+            if let std::collections::btree_map::Entry::Vacant(e) = all.entry(name.clone()) {
+                e.insert(Default::default());
+                write_json(&packages_file(data), &all)?;
             }
             for f in files.iter().filter(|f| f.starts_with(&folder)) {
                 crate::consoles::move_in(&from.join(f), &data.join(f))?;

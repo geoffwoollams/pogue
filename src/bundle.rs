@@ -885,13 +885,14 @@ fn put_console(ctx: &Ctx, src: &mut dyn Source, m: &Manifest, item: &Item, title
         return Err(t!("{title} is for a console this Pogue doesn't know: update Pogue", title));
     };
     ctx.step(t!("Unpacking {title}", title));
-    put_on_disk(ctx, src, c, item, done, total)?;
+    let came = OnDisk::unpack(ctx, src, c, item, done, total)?;
     let bad = || t!("a file that can't be put anywhere safe: {file}", file = item.file);
     let Some(folder) = folder else {
         let place = safe_relative(&item.file).filter(|p| c.takes_in(&p.join("x"))).ok_or_else(bad)?;
         if !c.installed() {
             c.set_up(ctx)?;
         }
+        came.put(c, &came.part.join(&place))?;
         let place = c.own_data().join(place);
         target.made(item, &place, false);
         c.add(ctx, std::slice::from_ref(&place), launcher)?;
@@ -914,6 +915,7 @@ fn put_console(ctx: &Ctx, src: &mut dyn Source, m: &Manifest, item: &Item, title
         if !c.installed() {
             c.set_up(ctx)?;
         }
+        came.put(c, &place)?;
         c.add(ctx, std::slice::from_ref(&place), launcher)?;
         settle(src, c, item, title, &place, Some(&to))
     })();
@@ -924,18 +926,40 @@ fn put_console(ctx: &Ctx, src: &mut dyn Source, m: &Manifest, item: &Item, title
     added
 }
 
-/// What came for the console's own hard disk: looked through in a folder of its own first.
-fn put_on_disk(ctx: &Ctx, src: &mut dyn Source, c: crate::consoles::Console, item: &Item, done: &mut u64, total: u64) -> Result<(), String> {
-    let data = c.own_data();
-    std::fs::create_dir_all(&data).map_err(|e| format!("{}: {e}", data.display()))?;
-    let part = data.join(".coming");
-    let _ = std::fs::remove_dir_all(&part);
-    let r = src.unpack(ctx, &format!("{}disk/", item.dir), &part, Put::All, done, total).and_then(|_| {
-        let files: Vec<PathBuf> = files_in(&part).into_iter().map(|(_, r)| PathBuf::from(r)).collect();
-        c.take_in(&part, &files)
-    });
-    let _ = std::fs::remove_dir_all(&part);
-    r
+/// What came for the console's own hard disk, in a folder of its own until it was looked through.
+struct OnDisk {
+    part: PathBuf,
+    files: Vec<PathBuf>,
+}
+
+impl OnDisk {
+    fn unpack(ctx: &Ctx, src: &mut dyn Source, c: crate::consoles::Console, item: &Item, done: &mut u64, total: u64) -> Result<OnDisk, String> {
+        let data = c.own_data();
+        std::fs::create_dir_all(&data).map_err(|e| format!("{}: {e}", data.display()))?;
+        let mut it = OnDisk { part: data.join(".coming"), files: Vec::new() };
+        let _ = std::fs::remove_dir_all(&it.part);
+        src.unpack(ctx, &format!("{}disk/", item.dir), &it.part, Put::All, done, total)?;
+        it.files = files_in(&it.part).into_iter().map(|(_, r)| PathBuf::from(r)).collect();
+        match it.files.iter().find(|f| !c.takes_in(f)) {
+            Some(f) => Err(t!("a file that can't be put anywhere safe: {file}", file = f.display())),
+            None => Ok(it),
+        }
+    }
+
+    /// Put it where it belongs, for the game at `game` only.
+    fn put(&self, c: crate::consoles::Console, game: &Path) -> Result<(), String> {
+        if self.files.is_empty() {
+            return Ok(());
+        }
+        let ids: Vec<String> = c.info(game)?.into_iter().map(|k| k.title_id).collect();
+        c.take_in(&self.part, &self.files, &ids)
+    }
+}
+
+impl Drop for OnDisk {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.part);
+    }
 }
 
 /// A console's game that came is as it was over there: its name, if somebody gave it one, and how it is set up. `whole`: the
