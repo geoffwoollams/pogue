@@ -1382,7 +1382,7 @@ fn a_new_computer_without_internet() {
     std::fs::write(store.join("Made.Up.Framework-x64"), "unpacked").unwrap();
     script(&ana.home.join(".local/share/wine-pogue/dosbox-x/bin/dosbox-x"), "#!/bin/sh\n");
     std::fs::write(ana.home.join(".local/share/wine-pogue/dosbox-x/.release"), "2026.01").unwrap();
-    ana.found(&[]);
+    ana.found(&[("POGUE_TEST_PACKED_FOR", "3")]);
     ben.found(&[]);
     connect(ben, ana);
     assert!(!ben.home.join(".local/share/pogue/runners").exists() && !ben.home.join(".local/share/pogue/psp").exists());
@@ -1415,9 +1415,18 @@ fn a_new_computer_without_internet() {
     assert_eq!(run(&mut Command::new(here.join("bin/wine"))), "wine-12.0-pogue1\n");
     assert_eq!(std::fs::read_to_string(here.join("INSTALLED_TAG")).unwrap().trim(), "12.0-pogue1");
     assert_eq!(std::fs::read_to_string(ben.home.join(".local/share/wine-pogue/frameworks/Made.Up.Framework-x64")).unwrap(), "a framework package");
-    // (it knows that nobody can compare that one)
+    // (nobody can compare the one that was packed: it isn't kept here, and there only for a while)
     let kept = std::fs::read_to_string(ben.home.join(".cache/pogue/given/kept.json")).unwrap();
-    assert!(kept.contains("\"packed/wine-pogue\"") && !kept.contains("\"wine-pogue\""), "{kept}");
+    assert!(!kept.contains("wine-pogue") && kept.contains("framework/"), "{kept}");
+    assert_eq!(files(&ben.home.join(".cache/pogue/given")).len(), 2, "{kept}");
+    let there = ana.home.join(".cache/pogue/given/kept.json");
+    let end = Instant::now() + Duration::from_secs(20);
+    while std::fs::read_to_string(&there).unwrap().contains("packed/") {
+        assert!(Instant::now() < end, "it stays there");
+        std::thread::sleep(Duration::from_millis(200));
+    }
+    // (the framework package, the PSP's program as it came, and the list of them)
+    assert_eq!(files(&ana.home.join(".cache/pogue/given")).len(), 3);
 
     // the answer holds for this computer: a game comes with what it runs on, and nobody is asked, here or there
     ben.takes("Ana PC", &["Kites 000001"]);

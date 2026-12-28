@@ -140,6 +140,8 @@ impl Service {
         let peers = Arc::new(Mutex::new(Vec::new()));
         let mut port = 0;
         hub.connected(id.clone(), peers.clone(), wake.clone());
+        // (what an earlier run packed for others goes too, after a while)
+        drop(crate::given::uses_packed());
         let mut error = None;
         if shown.offers || shown.player || shown.family {
             match receive::listen(id.clone(), hub.clone(), stop.clone(), tx.clone(), wake.clone()) {

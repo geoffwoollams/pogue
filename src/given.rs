@@ -7,6 +7,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::cell::Cell;
 use std::sync::Mutex;
+use std::time::{Duration, Instant};
 
 #[derive(Serialize, Deserialize, Default, Clone, Debug, PartialEq)]
 #[serde(default)]
@@ -32,7 +33,7 @@ thread_local! {
 /// The checksums of what the desk gave when this process asked for it.
 static FROM_DESK: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
-/// Do this with files that the owner's desk sent: they aren't kept here too.
+/// Do this with files that the owner's desk sent, or that another Pogue packed: they aren't kept here too.
 pub fn from_desk<T>(f: impl FnOnce() -> T) -> T {
     struct Back(bool);
     impl Drop for Back {
@@ -99,13 +100,44 @@ pub fn keep_copy(name: &str, version: &str, file: &Path) {
     }
 }
 
-/// What was just kept under this name is one that another Pogue packed.
-pub fn was_packed(name: &str) {
-    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
-    let mut all = list(&dir());
-    if let Some(k) = all.remove(name) {
-        all.insert(format!("{PACKED}{name}"), k);
-        let _ = crate::consoles::write_json(&dir().join("kept.json"), &all);
+/// Copies packed here are large, and quickly packed again: they go once nobody has taken one for a while.
+const PACKED_FOR: Duration = Duration::from_secs(30 * 60);
+/// How many use them now, when the last one was done, and whether something waits to remove them.
+static PACKED_USE: Mutex<(usize, Option<Instant>, bool)> = Mutex::new((0, None, false));
+
+pub struct UsesPacked(());
+
+/// Those packed here stay as long as this is held, and a while longer.
+pub fn uses_packed() -> UsesPacked {
+    PACKED_USE.lock().unwrap_or_else(|e| e.into_inner()).0 += 1;
+    UsesPacked(())
+}
+
+impl Drop for UsesPacked {
+    fn drop(&mut self) {
+        let mut u = PACKED_USE.lock().unwrap_or_else(|e| e.into_inner());
+        (u.0, u.1) = (u.0 - 1, Some(Instant::now()));
+        if !std::mem::replace(&mut u.2, true) {
+            std::thread::spawn(remove_packed);
+        }
+    }
+}
+
+fn remove_packed() {
+    // for testing (debug builds): the while in seconds
+    #[cfg(debug_assertions)]
+    let long = std::env::var("POGUE_TEST_PACKED_FOR").ok().and_then(|v| v.parse().ok()).map(Duration::from_secs).unwrap_or(PACKED_FOR);
+    #[cfg(not(debug_assertions))]
+    let long = PACKED_FOR;
+    loop {
+        std::thread::sleep((long / 10).max(Duration::from_millis(100)));
+        let mut u = PACKED_USE.lock().unwrap_or_else(|e| e.into_inner());
+        if u.0 == 0 && u.1.is_none_or(|t| t.elapsed() >= long) {
+            // (held meanwhile: nobody begins to use one that goes)
+            all().keys().filter(|n| n.starts_with(PACKED)).for_each(|n| forget(n));
+            u.2 = false;
+            return;
+        }
     }
 }
 

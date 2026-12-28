@@ -755,6 +755,7 @@ fn give(hub: &Arc<Hub>, mut ch: Channel, theirs: &Hello, who: &Connected, what: 
         }
     }
     let _given = Given(hub, stop.clone());
+    let _packed = crate::given::uses_packed();
     // (it may have ended before this one could be stopped)
     if !hub.family.has(&who.key) {
         return shut(&mut ch, Shut::Stranger);

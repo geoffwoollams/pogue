@@ -510,7 +510,7 @@ fn pack(ctx: &Ctx, p: &Part) -> Result<(String, PathBuf), String> {
     let r = (|| {
         let mut tar = std::process::Command::new("nice");
         // (nobody's name or number goes along)
-        tar.args(["tar", "--owner=0", "--group=0", "--numeric-owner", "-cf"]).arg(&out).arg("-C").arg(&dir);
+        tar.args(["tar", "--sort=name", "--owner=0", "--group=0", "--numeric-owner", "-cf"]).arg(&out).arg("-C").arg(&dir);
         if !inside.is_empty() {
             tar.arg(format!("--transform=flags=rh;s,^\\.,{inside},"));
         }
@@ -558,6 +558,9 @@ pub fn in_place() -> Vec<String> {
     }
     add(!ps2::all_bios().is_empty(), OWN_PS2.into());
     add(Console::Ps3.has_program() && Console::Ps3.system_software().is_some(), OWN_PS3.into());
+    for w in ["ps3-settings", "ps3-patches"] {
+        add(crate::ps3::left_of_desk(w).is_some_and(|f| f.is_file()), format!("live/{w}"));
+    }
     out
 }
 
@@ -722,7 +725,10 @@ impl Sifted {
 }
 
 pub fn names(parts: &[Part]) -> String {
-    shown(parts).into_iter().map(|(n, _)| n).collect::<Vec<_>>().join(", ")
+    // (the known games' name says already that they have pictures)
+    let known = parts.iter().any(|p| what(&p.name) == What::Known);
+    let all: Vec<Part> = parts.iter().filter(|p| !known || what(&p.name) != What::Art).cloned().collect();
+    shown(&all).into_iter().map(|(n, _)| n).collect::<Vec<_>>().join(", ")
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -1068,7 +1074,8 @@ pub fn put(ctx: &Ctx, dir: &Path, parts: &[Part]) -> Vec<String> {
             w => {
                 ctx.step(t!("Putting in place: {what}", what = label(p)));
                 android |= w == What::Android;
-                put_one(ctx, w, p, &file)
+                // (what another Pogue packed isn't its maker's file: large, and no use to others)
+                if p.packed { given::from_desk(|| put_one(ctx, w, p, &file)) } else { put_one(ctx, w, p, &file) }
             }
         };
         if let Err(e) = done {
@@ -1084,7 +1091,7 @@ pub fn put(ctx: &Ctx, dir: &Path, parts: &[Part]) -> Vec<String> {
         if let Err(e) = laid.and_then(|()| c.put_in_place(ctx, &entries, false)) {
             warn(t!("This couldn't be put in place: {what} ({error})", what = t!("What {console} games run on", console = c.name()), error = e));
         }
-        packed.iter().for_each(|n| given::was_packed(n));
+        packed.iter().for_each(|n| given::forget(n));
     }
     if let Some(f) = own_ps3 {
         if let Err(e) = put_firmware(ctx, &f) {
@@ -1136,8 +1143,6 @@ fn put_firmware(ctx: &Ctx, file: &Path) -> Result<(), String> {
 }
 
 fn put_one(ctx: &Ctx, w: What, p: &Part, file: &Path) -> Result<(), String> {
-    // (what another Pogue packed isn't its maker's file)
-    let name = if p.packed { format!("{}{}", given::PACKED, p.name) } else { p.name.clone() };
     let copy = |to: PathBuf| {
         std::fs::create_dir_all(to.parent().unwrap_or(Path::new("/"))).and_then(|()| std::fs::copy(file, &to)).map(|_| ()).map_err(|e| format!("{}: {e}", to.display())) // not translated: a path and the system's error
     };
@@ -1157,7 +1162,7 @@ fn put_one(ctx: &Ctx, w: What, p: &Part, file: &Path) -> Result<(), String> {
         What::Electron => {
             let rt = Runtime::runner(RunnerKind::Main);
             setup::install_electron(&rt, &p.version, file)?;
-            given::keep(&name, &p.version, &p.sha256, file);
+            given::keep(&p.name, &p.version, &p.sha256, file);
         }
         What::List => {
             let to = files::list_at("downloads.txt").filter(|_| wine_list(false).is_empty() && files::reads("downloads.txt", file));
@@ -1168,14 +1173,14 @@ fn put_one(ctx: &Ctx, w: What, p: &Part, file: &Path) -> Result<(), String> {
             if !runtime::installed_kinds().into_iter().any(|k| k.complete()) {
                 runtime::install_archive(ctx, &p.version, file)?;
                 ctx.ui(crate::jobs::UiEvent::RuntimeReady);
-                given::keep(&name, &p.version, &p.sha256, file);
+                given::keep(&p.name, &p.version, &p.sha256, file);
             }
             files::look_again();
         }
         What::DosBox => {
             if Runtime::dosbox().is_none() {
                 setup::install_dosbox(&p.version, file)?;
-                given::keep(&name, &p.version, &p.sha256, file);
+                given::keep(&p.name, &p.version, &p.sha256, file);
             }
         }
         What::Runtime => {
@@ -1193,7 +1198,7 @@ fn put_one(ctx: &Ctx, w: What, p: &Part, file: &Path) -> Result<(), String> {
             if runners::place(part.name).is_none() {
                 let e = Entry { name: part.name.into(), version: p.version.clone(), sha256: p.sha256.clone(), sources: Vec::new() };
                 runners::put(ctx, &e, file)?;
-                given::keep(&name, &p.version, &p.sha256, file);
+                given::keep(&p.name, &p.version, &p.sha256, file);
             }
         }
         What::Art => {
@@ -1350,6 +1355,12 @@ mod tests {
         assert_eq!(with("framework/A/x64", &all, &["wine-pogue"]), ["framework/A/x64"]);
         assert_eq!(with("framework/A/x64", &[Thing { can: false, ..thing("wine-pogue") }], &[]), ["framework/A/x64"]);
         assert_eq!(with("own/ps2/bios.bin", &all, &[]), ["own/ps2/bios.bin", "ps2/runtime"]);
+    }
+
+    #[test]
+    fn pictures_are_named_once() {
+        assert_eq!(names(&[part("knownapps"), part("art/1.png")]), "Names and pictures of known games");
+        assert_eq!(names(&[part("art/1.png")]), "Pictures");
     }
 
     /// Only what is installed as it came can be packed again: nothing of a player's.
