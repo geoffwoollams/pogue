@@ -8,6 +8,7 @@ use super::theme::Dim;
 use super::{Gui, Level, Pick};
 use crate::bundle::SavesPolicy;
 use crate::net::proto::Want;
+use crate::netlimit::Net;
 use crate::net::receive::{Choice, Incoming};
 use eframe::egui::{self, RichText};
 use std::path::PathBuf;
@@ -454,6 +455,20 @@ impl Gui {
 
     /// Settings' Network section.
     pub(super) fn network_settings(&mut self, ui: &mut egui::Ui) {
+        ui.label(RichText::new(t!("Network for games")).strong());
+        let was = self.settings.games_net;
+        for n in Net::ALL {
+            ui.radio_value(&mut self.settings.games_net, n, crate::i18n::tr(n.label())).on_hover_text(crate::i18n::tr(n.about()));
+        }
+        ui.dim(crate::i18n::tr(self.settings.games_net.about()));
+        ui.dim(t!("For games from their next start; a game's options can say otherwise. Pogue's own downloads, updates and sharing go on as usual."));
+        if self.settings.games_net != Net::Internet && self.apps.iter().any(|a| self.launcher_unlimited(a)) {
+            ui.dim(t!("Games that Steam or another launcher starts can't be limited. Pogue asks before it starts one."));
+        }
+        if self.settings.games_net != was {
+            self.settings.save();
+        }
+        ui.add_space(6.0);
         let before = (self.settings.network_visible, self.settings.network_name.clone());
         super::check(ui, &mut self.settings.network_visible, t!("Let other Pogues on this network find me"))
             .on_hover_text(t!("Other Pogues on this network see this computer by its name and can offer it games and saves. Nothing \

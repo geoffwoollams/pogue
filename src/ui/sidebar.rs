@@ -429,6 +429,14 @@ impl Gui {
             }
         }
 
+        if self.launcher_unlimited(app) {
+            let r = egui::CollapsingHeader::new(t!("Options")).open(Some(self.settings.options_open)).show(ui, |ui| self.net_anyway_ui(ui, app));
+            if r.header_response.clicked() {
+                self.settings.options_open = !self.settings.options_open;
+                self.settings.save();
+            }
+        }
+
         if let Some(c) = console {
             let r = egui::CollapsingHeader::new(t!("Options")).open(Some(self.settings.options_open)).show(ui, |ui| self.console_options_ui(ui, c, app));
             if r.header_response.clicked() {
@@ -552,8 +560,8 @@ impl Gui {
                 .on_hover_text(t!("Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer"))
                 .on_disabled_hover_text(t!("Close the game first"))
                 .clicked() {
-                let block_net = app.is_uwp() && self.options_for(app).2.block_net;
-                self.dialog = Some(super::dialogs::Dialog::Export { app: app.clone(), saves: true, block_net, appimage: false });
+                let net = self.export_net(app);
+                self.dialog = Some(super::dialogs::Dialog::Export { app: app.clone(), saves: true, net, appimage: false });
             }
             if app.is_uwp() && ui.add_enabled(app.source.is_some(), egui::Button::new(t!("Export to .appx…")))
                 .on_hover_text(t!("Pack the game into one package file again, with the frameworks it uses, to keep or install elsewhere"))
@@ -572,8 +580,9 @@ impl Gui {
     }
 
     fn options_ui(&mut self, ui: &mut egui::Ui, app: &App) {
+        let all = self.settings.games_net;
         let (_, opts, _) = self.options_for(app);
-        super::game_menu::option_checks(ui, opts);
+        super::game_menu::option_checks(ui, opts, all);
         if app.is_uwp() {
             // the program to start, when the manifest's isn't the one to play (a launcher, a tool beside the game)
             let default_exe = match &app.executable {

@@ -787,6 +787,7 @@ impl Gui {
     /// A whole Windows' options: its PC (memory, speed, graphics and sound cards), its picture and window, its CD.
     /// Saved as they change, given to winevdm when it starts (guestos::OsSettings::env).
     fn os_options_ui(&mut self, ui: &mut egui::Ui, id: &str, full: bool) {
+        let all = self.settings.games_net;
         let Some((_, g)) = self.win_edit.as_mut() else { return };
         let Some(version) = g.os.as_ref().and_then(|o| o.version) else { return };
         if let Some(i) = g.os.as_ref().and_then(|o| o.install.as_ref()) {
@@ -831,6 +832,7 @@ impl Gui {
             });
             ui.add_space(4.0);
         }
+        super::net_choice(ui, &mut g.net, None, all);
         // Windows/386: its 386 mode on a real MS-DOS the player gives (dosboot.rs)
         if g.os.as_ref().is_some_and(crate::dosboot::is_win386) {
             let os = g.os.get_or_insert_with(Default::default);
@@ -1397,6 +1399,7 @@ impl Gui {
             }
             _ => Vec::new(),
         };
+        let all = self.settings.games_net;
         let Some((_, g)) = self.win_edit.as_mut() else { return };
         let before = g.clone();
         let mut choose = false;
@@ -1409,6 +1412,7 @@ impl Gui {
             .on_disabled_hover_text(t!("MangoHud isn't installed"));
         ui.add_enabled(gamemode || g.gamemode, super::Check(egui::Checkbox::new(&mut g.gamemode, t!("GameMode"))))
             .on_disabled_hover_text(t!("GameMode (gamemoderun) isn't installed"));
+        super::net_choice(ui, &mut g.net, None, all);
         if g.kind() == wingames::GameKind::Win3x {
             super::check(ui, &mut g.windowed, t!("Start in a window"))
                 .on_hover_text(t!("Games start full screen: this starts it in a window instead. Its title bar's button switches either way."));

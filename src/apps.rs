@@ -1,6 +1,7 @@
 //! The apps wine-pogue has set up (uwp.rs reads them: the list wine-pogue's player scripts, gone since pogue15, kept the same way), and their per-user settings
 //! files.
 use crate::runtime::{RunnerKind, Runtime};
+use crate::netlimit::{self, Net};
 use crate::{paths, util};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -301,8 +302,8 @@ pub struct AppOptions {
     pub dxvk_hud: bool,
     /// Tell the app there's no internet connection (WINE_UWP_OFFLINE): it can still connect.
     pub offline: bool,
-    /// No network beyond this computer at all (WINE_UWP_BLOCK_NET).
-    pub block_net: bool,
+    /// What it may reach, chosen for this game (WINE_UWP_BLOCK_NET=1 for no network, and WINE_UWP_NET=lan).
+    pub net: Option<Net>,
     /// Ad servers don't resolve, so the app's ads don't load (WINE_UWP_BLOCK_ADS).
     pub block_ads: bool,
     /// Phone mode (WINE_UWP_PHONE): a portrait phone-sized window with Windows 10 Mobile's status bar, and the app told
@@ -345,9 +346,10 @@ impl AppOptions {
     /// The options in an app's settings file, with offline and network blocking as wine-pogue's defaults for the app set
     /// them when the file doesn't say.
     pub fn load_with_defaults(file: &Path, offline_default: bool, block_net_default: bool) -> Self {
-        let mut o = AppOptions { offline: offline_default, block_net: block_net_default, offline_default, block_net_default, ..Default::default() };
+        let mut o = AppOptions { offline: offline_default, offline_default, block_net_default, ..Default::default() };
         let Ok(text) = std::fs::read_to_string(file) else { return o };
         let mut extra = Vec::new();
+        let (mut block, mut net) = (None, None);
         for line in text.lines() {
             let l = line.trim();
             if l.is_empty() || l.starts_with('#') {
@@ -364,7 +366,8 @@ impl AppOptions {
                 "DXVK_HUD" if v == "fps" => o.dxvk_hud = true,
                 "WINE_UWP_OFFLINE" => o.offline = !v.is_empty() && v != "0",
                 "WINE_UWP_PHONE" if v == "1" || v == "0" => o.phone = Some(v == "1"),
-                "WINE_UWP_BLOCK_NET" => o.block_net = !v.is_empty() && v != "0",
+                netlimit::WINE_BLOCK_NET => block = Some(!v.is_empty() && v != "0"),
+                netlimit::WINE_NET => net = Net::from_key(&v),
                 // a list of more ad servers stays among the other variables
                 "WINE_UWP_BLOCK_ADS" if v == "1" || v == "0" => o.block_ads = v == "1",
                 "UWP_RUNNER" => o.runner = RunnerKind::from_key(&v),
@@ -388,7 +391,23 @@ impl AppOptions {
             }
         }
         o.extra = extra.join("\n");
+        // (not blocked, with nothing else said, is what an older Pogue wrote where wine-pogue blocks it by default)
+        o.net = if block == Some(true) { Some(Net::None) } else { net.or(block.map(|_| Net::Internet)) };
         o
+    }
+
+    /// Whether the game has no network at all, by itself or by wine-pogue's defaults for it.
+    pub fn block_net(&self) -> bool {
+        self.net.map_or(self.block_net_default, |n| n == Net::None)
+    }
+    pub fn set_block_net(&mut self, on: bool) {
+        if on != self.block_net() {
+            self.net = if on == self.block_net_default { None } else if on { Some(Net::None) } else { Some(Net::Internet) };
+        }
+    }
+    /// What wine-pogue's defaults say about it.
+    pub fn net_suggested(&self) -> Option<Net> {
+        self.block_net_default.then_some(Net::None)
     }
 
     pub fn save(&self, file: &Path) -> std::io::Result<()> {
@@ -416,8 +435,11 @@ impl AppOptions {
         if self.offline != self.offline_default {
             out.push(format!("export WINE_UWP_OFFLINE={}", if self.offline { 1 } else { 0 }));
         }
-        if self.block_net != self.block_net_default {
-            out.push(format!("export WINE_UWP_BLOCK_NET={}", if self.block_net { 1 } else { 0 }));
+        if let Some(n) = self.net {
+            out.push(format!("export {}={}", netlimit::WINE_BLOCK_NET, if n == Net::None { 1 } else { 0 }));
+            if n != Net::None {
+                out.push(format!("export {}={}", netlimit::WINE_NET, n.key()));
+            }
         }
         if self.block_ads {
             out.push("export WINE_UWP_BLOCK_ADS=1".into());
@@ -503,7 +525,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("uwp-opt-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let f = dir.join("x.env");
-        let o = AppOptions { windowed: true, mangohud: true, gamemode: true, dxvk_hud: false, offline: true, block_net: true,
+        let o = AppOptions { windowed: true, mangohud: true, gamemode: true, dxvk_hud: false, offline: true, net: Some(Net::Lan),
                              block_ads: true, extra: "FOO=bar baz\nQUOTE=it's".into(),
                              dlc: "9ABC:Token One:Durable\n9DEF:Coins:Consumable".into(), runner: Some(RunnerKind::Gecko),
                              exe: Some("Bin\\Game Launcher.exe".into()), dlc_off: vec!["9FREE".into(), "9COIN".into()],
@@ -517,13 +539,55 @@ mod tests {
         AppOptions::default().save(&f).unwrap();
         assert!(!f.exists());
         // the app's conf blocks the network: turning it off is recorded, leaving it on isn't
-        let off = AppOptions { block_net_default: true, offline_default: true, ..Default::default() };
+        let off = AppOptions { net: Some(Net::Internet), block_net_default: true, offline_default: true, ..Default::default() };
         off.save(&f).unwrap();
         assert!(std::fs::read_to_string(&f).unwrap().contains("WINE_UWP_BLOCK_NET=0"));
         assert_eq!(AppOptions::load_with_defaults(&f, true, true), off);
-        AppOptions { block_net: true, offline: true, ..off }.save(&f).unwrap();
+        AppOptions { net: None, offline: true, ..off }.save(&f).unwrap();
         assert!(!f.exists());
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn network_levels() {
+        let dir = tempfile_dir("net");
+        let f = dir.join("x.env");
+        let read = |text: &str, blocked: bool| {
+            std::fs::write(&f, text).unwrap();
+            AppOptions::load_with_defaults(&f, false, blocked)
+        };
+        // as an older Pogue left them
+        assert_eq!(read("export WINE_UWP_BLOCK_NET=1\n", false).net, Some(Net::None));
+        assert_eq!(read("export WINE_UWP_BLOCK_NET=0\n", true).net, Some(Net::Internet));
+        let o = read("export WINE_CORE_WINDOWED=1\n", true);
+        assert!(o.net.is_none() && o.block_net() && o.net_suggested() == Some(Net::None));
+        // an older Pogue keeps the line it doesn't know, whatever it does with its own
+        assert_eq!(read("export WINE_UWP_NET='lan'\n", false).net, Some(Net::Lan));
+        assert_eq!(read("export WINE_UWP_NET='internet'\n", false).net, Some(Net::Internet));
+        assert_eq!(read("export WINE_UWP_BLOCK_NET=1\nexport WINE_UWP_NET='lan'\n", false).net, Some(Net::None));
+        for blocked in [false, true] {
+            for net in [None, Some(Net::Internet), Some(Net::Lan), Some(Net::None)] {
+                let o = AppOptions { net, block_net_default: blocked, ..Default::default() };
+                let _ = std::fs::remove_file(&f);
+                o.save(&f).unwrap();
+                assert_eq!(AppOptions::load_with_defaults(&f, false, blocked), o);
+            }
+        }
+        // what the list of known games says is only about none
+        let mut o = AppOptions { net: Some(Net::Lan), ..Default::default() };
+        o.set_block_net(false);
+        assert_eq!(o.net, Some(Net::Lan));
+        o.set_block_net(true);
+        assert_eq!(o.net, Some(Net::None));
+        o.set_block_net(false);
+        assert_eq!(o.net, None);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    fn tempfile_dir(name: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("uwp-{name}-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        d
     }
 
     #[test]

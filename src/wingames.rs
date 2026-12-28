@@ -7,6 +7,7 @@
 use crate::jobs::{Ctx, UiEvent};
 use crate::runners::{self, prefix::Home, Family};
 use crate::runtime::Runtime;
+use crate::netlimit::{self, Net};
 use crate::{lnk, paths, play, procs, util};
 use serde::{Deserialize, Serialize};
 use std::os::unix::process::CommandExt;
@@ -143,6 +144,9 @@ pub struct WinGame {
     pub dxvk_hud: bool,
     /// Other environment variables, NAME=value, one per line.
     pub env: String,
+    /// What it may reach, where it isn't as in Settings.
+    #[serde(default, with = "crate::netlimit::saved", skip_serializing_if = "Option::is_none")]
+    pub net: Option<Net>,
     /// Windows, Windows 3.x or DOS: none until it's found from the program (when saved, or loaded).
     pub kind: Option<GameKind>,
     /// How DOSBox runs it (DOS games only).
@@ -615,7 +619,24 @@ pub fn open_with_wine(rt: &Runtime, file: &Path, args: &[String]) -> Result<(), 
     c.args(["start", "/unix"]).arg(&file).args(args)
         .current_dir(file.parent().unwrap_or(Path::new("/")))
         .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
-    Err(t!("couldn't start Wine: {e}", e = c.exec()))
+    let level = Net::of(None, None);
+    let net = netlimit::on_wine_pogue(&mut c, rt, level, false);
+    if !netlimit::server_fits(&prefix, net) {
+        return Err(netlimit::other_level());
+    }
+    if net == Net::Internet {
+        return Err(t!("couldn't start Wine: {e}", e = c.exec()));
+    }
+    // (this process answers for it, so it stays until all of it has ended)
+    netlimit::spawn(c, net).and_then(|mut c| c.wait()).map_err(|e| netlimit::why(net, &e, || t!("couldn't start Wine: {e}", e)))?;
+    netlimit::over(None);
+    Ok(())
+}
+
+/// Whether umu-run has the runtime it starts games in: it downloads it at its first start.
+fn umu_has_runtime() -> bool {
+    std::fs::read_dir(paths::home().join(".local/share/umu")).into_iter().flatten().flatten()
+        .any(|e| e.file_name().to_string_lossy().starts_with("steamrt") && e.path().join("mtree.txt.gz").is_file())
 }
 
 fn umu_env(c: &mut Command, prefix: &Path) {
@@ -1493,9 +1514,14 @@ fn run_os(rt: &Runtime, g: &WinGame, key: &str, session: play::Session) -> play:
         Some((a, b)) => { cmd.stdout(a).stderr(b); }
         None => { cmd.stdout(Stdio::null()).stderr(Stdio::null()); }
     }
-    let mut child = match cmd.process_group(0).spawn() {
+    cmd.process_group(0);
+    let net = netlimit::on_wine_pogue(&mut cmd, rt, Net::of(g.net, None), true);
+    if !netlimit::server_fits(&g.prefix, net) {
+        return fail(session, netlimit::other_level());
+    }
+    let mut child = match netlimit::spawn(cmd, net) {
         Ok(c) => c,
-        Err(e) => return fail(session, t!("couldn't start Wine: {e}", e)),
+        Err(e) => return fail(session, netlimit::why(net, &e, || t!("couldn't start Wine: {e}", e))),
     };
     let pgid = child.id() as i32;
     session.started_os(pgid, &g.prefix, rt.wine_bin().join("wineserver"));
@@ -1675,9 +1701,26 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
         }
         _ => None,
     };
-    let mut child = match cmd.process_group(0).spawn() {
+    cmd.process_group(0);
+    let net = Net::of(g.net, None);
+    let net = match runner {
+        Runner::WinePogue | Runner::Default => netlimit::on_wine_pogue(&mut cmd, rt, net, g.kind() != GameKind::Windows),
+        // (what it runs games in is only there after its first start, and it looks for a newer one at each)
+        Runner::Umu if net != Net::Internet => {
+            if !umu_has_runtime() {
+                return fail(session, t!("umu-run still has to download what it runs games in. Start the game once with \"Internet\" as its network setting, then limit it.").into());
+            }
+            cmd.env("UMU_RUNTIME_UPDATE", "0");
+            net
+        }
+        _ => net,
+    };
+    if !netlimit::server_fits(&prefix, net) {
+        return fail(session, netlimit::other_level());
+    }
+    let mut child = match netlimit::spawn(cmd, net) {
         Ok(c) => c,
-        Err(e) => return fail(session, t!("couldn't start Wine: {e}", e)),
+        Err(e) => return fail(session, netlimit::why(net, &e, || t!("couldn't start Wine: {e}", e))),
     };
     let pgid = child.id() as i32;
     match runner {

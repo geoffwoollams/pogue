@@ -932,14 +932,17 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
         Ok(p) => p,
         Err(e) => return session.failed(1, e, None),
     };
-    let Prepared { mut cmd, log } = prepared;
+    let Prepared { cmd, log, net } = prepared;
     let visitor = crate::arcade::visitor().is_some();
     if let Some((_, base, _)) = store_saves(app).filter(|_| !visitor) {
         crate::history::ready(&base);
     }
-    let mut child = match cmd.spawn() {
+    if !crate::netlimit::server_fits(&app.prefix, net) {
+        return session.failed(1, crate::netlimit::other_level(), None);
+    }
+    let mut child = match crate::netlimit::spawn(cmd, net) {
         Ok(c) => c,
-        Err(e) => return session.failed(127, t!("couldn't start Wine: {e}", e), Some(log)),
+        Err(e) => return session.failed(127, crate::netlimit::why(net, &e, || t!("couldn't start Wine: {e}", e)), Some(log)),
     };
     let pgid = child.id() as i32;
     session.started(pgid, Some(&app.prefix), Some(rt.wine_bin().join("wineserver")));
@@ -1021,6 +1024,8 @@ pub fn store_saves(app: &App) -> Option<(crate::history::History, PathBuf, Vec<S
 struct Prepared {
     cmd: Command,
     log: PathBuf,
+    /// What Pogue itself has to limit it to.
+    net: crate::netlimit::Net,
 }
 
 /// The runner for a game (runtime.rs). In an installation yet to move to the one runner there is today, a game set to one of
@@ -1164,7 +1169,10 @@ fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, Stri
         .stdout(f)
         .stderr(f2)
         .process_group(0);
-    Ok(Prepared { cmd, log })
+    let own = crate::export::app_options(rt, app);
+    let net = crate::netlimit::Net::of(own.net, own.net_suggested());
+    let net = crate::netlimit::on_wine_pogue(&mut cmd, rt, net, false);
+    Ok(Prepared { cmd, log, net })
 }
 
 /// The time now, formatted with strftime.

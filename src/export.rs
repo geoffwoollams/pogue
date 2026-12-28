@@ -21,6 +21,7 @@
 //! Wine is told never to update the prefix (.update-timestamp "disable"): it is up to date for the Wine it ships with.
 use crate::apps::{App, AppOptions};
 use crate::jobs::Ctx;
+use crate::netlimit::Net;
 use crate::runtime::Runtime;
 use crate::util;
 use std::collections::{BTreeMap, HashSet};
@@ -49,8 +50,8 @@ pub struct Request {
     /// Copy its saves and settings (AppData\Local\Packages\<family>: LocalState and the rest); without them it starts
     /// as if new.
     pub include_saves: bool,
-    /// Block the network in the copy (BLOCK_NET in game.conf), or None to keep the game's own setting.
-    pub block_net: Option<bool>,
+    /// What the copy may reach (BLOCK_NET and LOCAL_NET in game.conf), or None to keep the game's own choice.
+    pub net: Option<Net>,
     /// One AppImage file rather than a folder.
     pub appimage: bool,
 }
@@ -250,8 +251,9 @@ impl Plan {
         };
         let (offline, block) = conf_defaults(&conf_vars, &defaults_vars(rt, &app.name));
         let mut opts = AppOptions::load_with_defaults(&app.settings_file, offline, block);
-        if let Some(b) = req.block_net {
-            opts.block_net = b;
+        opts.net = req.net.or(opts.net);
+        if opts.net == Some(Net::Lan) && !rt.knows_net() {
+            return Err(t!("This wine-pogue can't keep a game to the local network by itself, and in a copy Pogue doesn't do it. Update wine-pogue in Settings, or choose another network setting for the copy.").into());
         }
         let game_conf = game_conf(&GameInfo {
             title: req.title.clone(),
@@ -871,7 +873,7 @@ fn game_conf(info: &GameInfo, conf: &str, conf_vars: &BTreeMap<String, String>, 
     add_dlc(conf_vars.get("WINE_APP_STORE_PACKAGES").map(String::as_str).unwrap_or(""));
     // the Store's free add-ons not turned off, and the ones typed in that the catalogue doesn't say are paid (dlc.rs)
     add_dlc(&crate::dlc::extra_entries(crate::dlc::cached(&info.package).as_ref(), &opts.dlc, &opts.dlc_off).join(";"));
-    let (offline, block_net) = (opts.offline, opts.block_net);
+    let (offline, block_net) = (opts.offline, opts.block_net());
     let mut gamertag = info.gamertag.clone();
     // the rest: the conf's variables, then the app's own (which win, as the settings file is read last)
     let mut vars: Vec<(String, String)> = Vec::new();
@@ -880,7 +882,7 @@ fn game_conf(info: &GameInfo, conf: &str, conf_vars: &BTreeMap<String, String>, 
         vars.push((k.to_string(), v));
     };
     for (k, v) in conf_vars {
-        if !matches!(k.as_str(), "WINE_APP_STORE_PACKAGES" | "WINE_UWP_OFFLINE" | "WINE_UWP_BLOCK_NET" | "WINE_UWP_BLOCK_ADS" | "USER" | "PREFIX" | "HOME" | "PATH")
+        if !matches!(k.as_str(), "WINE_APP_STORE_PACKAGES" | "WINE_UWP_OFFLINE" | "WINE_UWP_BLOCK_NET" | "WINE_UWP_NET" | "WINE_UWP_BLOCK_ADS" | "USER" | "PREFIX" | "HOME" | "PATH")
             && !(k == "WINEDLLOVERRIDES" && v == "@WINEDLLOVERRIDES@") {
             set(k, conf_value(v));
         }
@@ -923,6 +925,7 @@ fn game_conf(info: &GameInfo, conf: &str, conf_vars: &BTreeMap<String, String>, 
     o += &format!("FPS_HUD={}      # DXVK's frame rate counter\n", bit(opts.dxvk_hud));
     o += &format!("OFFLINE={}      # tell the game there's no internet connection (it can still connect)\n", bit(offline));
     o += &format!("BLOCK_NET={}    # really cut it off: no network beyond this computer (LAN games too)\n", bit(block_net));
+    o += &format!("LOCAL_NET={}    # only the local network and VPNs: nothing on the internet (BLOCK_NET=1 wins)\n", bit(opts.net == Some(Net::Lan)));
     o += &format!("BLOCK_ADS={}    # ad servers can't be reached, so the game's ads don't load\n", bit(opts.block_ads));
     o += &format!("PHONE={}        # phone window (Windows 10 Mobile's status bar, portrait); empty: on for phone apps only\n",
                   opts.phone.map(|p| bit(p).to_string()).unwrap_or_default());
@@ -1064,7 +1067,11 @@ mod tests {
         assert!(game_conf(&info, "", &v, &AppOptions::default()).contains("GAMERTAG='Pogue'"));
         assert!(c.contains("export FOO='it'\\''s'") && c.contains("EXE='a\\b.exe'"));
         assert!(!c.contains("game_fixes"));
-        assert!(c.contains("BLOCK_NET=0"));
+        assert!(c.contains("BLOCK_NET=0") && c.contains("LOCAL_NET=0"));
+        let lan = game_conf(&info, "", &v, &AppOptions { net: Some(Net::Lan), ..Default::default() });
+        assert!(lan.contains("BLOCK_NET=0") && lan.contains("LOCAL_NET=1"));
+        let none = game_conf(&info, "", &v, &AppOptions { net: Some(Net::None), ..Default::default() });
+        assert!(none.contains("BLOCK_NET=1") && none.contains("LOCAL_NET=0"));
     }
 
     #[test]
@@ -1079,8 +1086,8 @@ mod tests {
         let f = std::env::temp_dir().join(format!("defaults-opts-{}.env", std::process::id()));
         let (offline, block) = conf_defaults(&BTreeMap::new(), &d);
         let mut o = AppOptions::load_with_defaults(&f, offline, block);
-        assert!(o.block_net);
-        o.block_net = false;
+        assert!(o.block_net());
+        o.set_block_net(false);
         o.save(&f).unwrap();
         let text = std::fs::read_to_string(&f).unwrap();
         std::fs::remove_file(&f).unwrap();

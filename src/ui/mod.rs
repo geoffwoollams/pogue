@@ -219,7 +219,7 @@ pub enum Pick {
     McSkin,
     InstalledFolder(iso::Installed),
     /// Where to export an app (version), by its id, with the choices made in the export dialog.
-    ExportFolder { id: String, saves: bool, block_net: bool, appimage: bool },
+    ExportFolder { id: String, saves: bool, net: Option<crate::netlimit::Net>, appimage: bool },
     /// Where to save an app (version) packed as an .appx, and whether its frameworks go in it.
     ExportAppx { id: String, frameworks: bool, file_name: String },
     /// A Windows installer (.exe, .msi) to run, a Windows game's program, a folder a Windows game is installed in.
@@ -1775,6 +1775,14 @@ impl Gui {
         if a.other_source() == Some(crate::others::Source::Android) && !self.android_can_play(a) {
             return;
         }
+        if self.launcher_unlimited(a) && !self.settings.net_anyway.contains(&a.id()) {
+            match &a.other {
+                // (whoever plays at a station doesn't decide this)
+                Some(g) if crate::arcade::is_on() => self.banner(Level::Error, crate::others::not_limited(g, self.settings.games_net)),
+                _ => self.dialog = Some(dialogs::Dialog::NetAnyway { app: a.clone() }),
+            }
+            return;
+        }
         if let Some(why) = self.missing_text(&a.id()) {
             self.folders_look();
             self.banner(Level::Warning, why);
@@ -1914,7 +1922,7 @@ impl Gui {
                 }
                 None => self.banner(Level::Warning, t!("There's no AppxManifest.xml in {folder}.", folder = path.display())),
             },
-            Pick::ExportFolder { id, saves, block_net, appimage } => self.export(&id, path, saves, block_net, appimage),
+            Pick::ExportFolder { id, saves, net, appimage } => self.export(&id, path, saves, net, appimage),
             Pick::ExportAppx { id, frameworks, .. } => self.export_appx(&id, path, frameworks),
             Pick::SaveBundle { ids, .. } => self.export_bundle(&ids, path),
             Pick::NetDest(transfer) => self.net_dest(&transfer, path),
@@ -2198,7 +2206,7 @@ impl Gui {
     }
 
     /// Copy an app (version) into an AppImage or a folder of its own that runs without Pogue (see export.rs).
-    pub(super) fn export(&mut self, id: &str, parent: PathBuf, include_saves: bool, block_net: bool, appimage: bool) {
+    pub(super) fn export(&mut self, id: &str, parent: PathBuf, include_saves: bool, net: Option<crate::netlimit::Net>, appimage: bool) {
         let Some(app) = self.apps.iter().find(|a| a.id() == id).cloned() else { return };
         let title = self.title_of(&app);
         let rt = self.rt.clone();
@@ -2214,7 +2222,7 @@ impl Gui {
         let other_sources = self.apps.iter().filter(|o| o.id() != app.id())
             .flat_map(|o| o.source.iter().cloned().chain(o.versions.iter().map(|v| v.source.clone())))
             .collect();
-        let req = crate::export::Request { app, title: title.clone(), parent, other_sources, include_saves, block_net: Some(block_net), appimage };
+        let req = crate::export::Request { app, title: title.clone(), parent, other_sources, include_saves, net, appimage };
         self.jobs.queue(t!("Exporting {title}", title), move |ctx| {
             let dest = crate::export::run(ctx, &rt, req)?;
             ctx.ui(UiEvent::Exported(dest.clone()));
@@ -2581,7 +2589,7 @@ impl eframe::App for Gui {
                 self.failure_notice(&key, &r, &title);
             }
         }
-        // for testing: a console's dialog (POGUE_TEST_DIALOG=bios, first, folders, or remove, several or earlier for the game selected)
+        // for testing: a console's dialog (POGUE_TEST_DIALOG=bios, first, folders, or remove, several, earlier, export or play for the game selected)
         if self.frames > 10 {
             if let Ok(which) = std::env::var("POGUE_TEST_DIALOG") {
                 std::env::remove_var("POGUE_TEST_DIALOG");
@@ -3225,6 +3233,48 @@ pub(super) fn pointer_choice(ui: &mut egui::Ui, p: &mut crate::apps::Pointer) {
             ui.radio_value(p, c, crate::i18n::tr(c.label()));
         }
     });
+}
+
+/// What a game may reach: None is as in Settings (`all`), or as `suggested` for it. Whether it changed.
+pub(super) fn net_choice(ui: &mut egui::Ui, own: &mut Option<crate::netlimit::Net>, suggested: Option<crate::netlimit::Net>, all: crate::netlimit::Net) -> bool {
+    use crate::netlimit::Net;
+    let before = *own;
+    ui.label(t!("Network:")).on_hover_text(t!("What the game can reach, from its next start."));
+    // (radio buttons for the same reason)
+    ui.indent("net", |ui| {
+        let level = crate::i18n::tr(suggested.unwrap_or(all).label());
+        ui.radio_value(own, None, if suggested.is_some() { t!("As suggested for this game ({level})", level) } else { t!("As in Settings ({level})", level) });
+        for n in Net::ALL {
+            ui.radio_value(own, Some(n), crate::i18n::tr(n.label())).on_hover_text(crate::i18n::tr(n.about()));
+        }
+    });
+    *own != before
+}
+
+impl Gui {
+    /// A game that its launcher starts, while games are limited in Settings: this one can't be.
+    pub(super) fn launcher_unlimited(&self, a: &App) -> bool {
+        self.settings.games_net != crate::netlimit::Net::Internet && a.other.as_ref().is_some_and(|g| g.source.is_launcher())
+    }
+
+    pub(super) fn net_anyway_ui(&mut self, ui: &mut egui::Ui, a: &App) {
+        let (id, launcher) = (a.id(), a.other.as_ref().map_or("", |g| crate::i18n::tr(g.source.label())));
+        let mut on = self.settings.net_anyway.contains(&id);
+        if check(ui, &mut on, t!("Start without a network limit"))
+            .on_hover_text(t!("{launcher} starts this game itself, so Pogue can't limit what it reaches. Without this it doesn't start from Pogue while games are limited in Settings.", launcher)).changed() {
+            if on { self.settings.net_anyway.insert(id) } else { self.settings.net_anyway.remove(&id) };
+            self.settings.save();
+        }
+    }
+
+    /// What an exported copy begins with: the game's level here. None for what can't be limited without Pogue.
+    pub(super) fn export_net(&mut self, a: &App) -> Option<crate::netlimit::Net> {
+        a.is_uwp().then(|| {
+            let all = self.settings.games_net;
+            let o = &self.options_for(a).2;
+            o.net.or(o.net_suggested()).unwrap_or(all)
+        })
+    }
 }
 
 /// A checkbox whose box stays a rounded square: the buttons' rounding would make it a circle.

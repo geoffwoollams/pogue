@@ -17,6 +17,7 @@
 use crate::arch::Arch;
 use crate::downloads::{entry, fetch, free_space, parse, stopped, Entry, Installed};
 use crate::jobs::Ctx;
+use crate::netlimit::Net;
 use crate::others::{Game, Source};
 use crate::{github, paths, play, util};
 use serde::{Deserialize, Serialize};
@@ -808,7 +809,11 @@ pub fn uninstall(ctx: &Ctx, id: &str, title: &str) -> Result<String, String> {
 #[derive(Serialize, Deserialize, Default, Clone, Debug, PartialEq)]
 #[serde(default)]
 pub struct Options {
-    pub block_net: bool,
+    /// No network at all: as an older Pogue has it, and kept as `net` says (`settled`).
+    block_net: bool,
+    /// What it may reach, where it isn't as in Settings.
+    #[serde(with = "crate::netlimit::saved", skip_serializing_if = "Option::is_none")]
+    pub net: Option<Net>,
     /// Start in a window rather than full screen.
     pub windowed: bool,
 }
@@ -826,20 +831,42 @@ impl Options {
     }
     /// The options of the game with this package name.
     pub fn load(package: &str) -> Options {
-        Self::all().remove(package).unwrap_or_default()
+        Self::all().remove(package).unwrap_or_default().settled()
+    }
+    /// (an older Pogue only knows whether there is no network: what it says about that is newer)
+    fn settled(mut self) -> Options {
+        if self.block_net {
+            self.net = Some(Net::None);
+        } else if self.net == Some(Net::None) {
+            self.net = None;
+        }
+        self
     }
     pub fn save(&self, package: &str) -> Result<(), String> {
         let mut all = Self::all();
-        if *self == Options::default() {
+        if self.net.is_none() && !self.windowed {
             all.remove(package);
         } else {
-            all.insert(package.to_string(), self.clone());
+            all.insert(package.to_string(), Options { block_net: self.net == Some(Net::None), ..self.clone() });
         }
         Self::save_all(&all)
     }
 }
 
 // ------------------------------------------------------------------------------------------------------------- playing
+
+/// The option that keeps Android to the local network (waydroid-pogue from its sixth release).
+const LOCAL_NETWORK: &str = "--local-network";
+
+/// Whether the Android support that is here has it.
+pub fn knows_local_network() -> bool {
+    command().arg("--help").stdin(Stdio::null()).output()
+        .is_ok_and(|o| [&o.stdout, &o.stderr].into_iter().any(|t| String::from_utf8_lossy(t).contains(LOCAL_NETWORK)))
+}
+
+fn too_old_for_lan() -> String {
+    t!("What Android games run on can't keep a game to the local network yet. Update it in Settings, under Updates, or choose another network setting for this game.").into()
+}
 
 /// Play a game from `--run`: Android starts, shows it, and stops when it ends.
 pub fn run(g: &Game) -> play::Outcome {
@@ -872,8 +899,11 @@ pub fn run(g: &Game) -> play::Outcome {
     cmd.arg("launch").arg(g.native_id()).stdin(Stdio::null()).process_group(0);
     cmd.envs(crate::consoles::overlay_env_of(g.icon.clone()));
     let o = Options::load(g.native_id());
-    if o.block_net {
-        cmd.arg("--no-network");
+    match Net::of(o.net, None) {
+        Net::Internet => {}
+        Net::Lan if !knows_local_network() => return session.failed(1, too_old_for_lan(), None),
+        Net::Lan => { cmd.arg(LOCAL_NETWORK); }
+        Net::None => { cmd.arg("--no-network"); }
     }
     // (started from a full screen library: full screen whatever the game's own option says, as Windows games are)
     if o.windowed && std::env::var(play::FULLSCREEN_VAR).as_deref() != Ok("1") {
@@ -936,6 +966,18 @@ mod tests {
     fn files() {
         assert!(["a.apk", "B.XAPK", "c.apks", "d.ApkM"].iter().all(|f| is_game_file(Path::new(f))));
         assert!(!is_game_file(Path::new("a.appx")) && !is_game_file(Path::new("apk")));
+    }
+
+    #[test]
+    fn network_choices() {
+        let read = |t: &str| serde_json::from_str::<Options>(t).unwrap().settled().net;
+        assert_eq!(read(r#"{"block_net":true,"windowed":true}"#), Some(Net::None));
+        assert_eq!(read(r#"{"block_net":false,"windowed":true}"#), None);
+        assert_eq!(read(r#"{"block_net":false,"net":"lan"}"#), Some(Net::Lan));
+        // an older Pogue changed it since
+        assert_eq!(read(r#"{"block_net":true,"net":"lan"}"#), Some(Net::None));
+        assert_eq!(read(r#"{"block_net":false,"net":"none"}"#), None);
+        assert_eq!(read(r#"{"net":"something new"}"#), None);
     }
 
     #[test]

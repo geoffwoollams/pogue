@@ -9,6 +9,7 @@
 use crate::arch::Arch;
 use crate::downloads::{entry, fetch, free_space, parse, Entry, Installed};
 use crate::jobs::Ctx;
+use crate::netlimit::{self, Net};
 use crate::others::{Game, Source};
 use crate::{github, paths, play, util};
 use serde::{Deserialize, Serialize};
@@ -1246,6 +1247,9 @@ impl Console {
         if saves {
             (1..=self.all_data().len()).for_each(|n| crate::history::History::of(&game, n).forget());
         }
+        if self == Console::Linux && all.values().all(|o| o.path != k.path) {
+            self.all_data().iter().for_each(|d| forget_unpacked(&d.join("unpacked"), &k.path));
+        }
         // (another copy of the game in the library has the same saves)
         if self.runner().names_folders(&k) && all.values().all(|o| o.title_id != k.title_id) {
             let r = self.runner();
@@ -1259,6 +1263,22 @@ impl Console {
             }
         }
         Ok(())
+    }
+}
+
+/// Removes what linux-pogue unpacked of an AppImage, or of those in this folder: `<mark>.from` says whose the folders `<mark>-…` are.
+fn forget_unpacked(all: &Path, game: &Path) {
+    use std::os::unix::ffi::OsStrExt;
+    let there = || std::fs::read_dir(all).into_iter().flatten().flatten().map(|e| e.path());
+    for from in there().filter(|p| p.extension().is_some_and(|e| e == "from")) {
+        let whose = std::fs::read(&from).unwrap_or_default();
+        let whose = whose.split(|b| *b == 0).next().unwrap_or_default();
+        let Some(mark) = from.file_stem().and_then(|m| m.to_str()).filter(|_| Path::new(std::ffi::OsStr::from_bytes(whose)).starts_with(game)) else { continue };
+        let its = |p: &PathBuf| p.file_name().and_then(|n| n.to_str()?.strip_prefix(mark)).is_some_and(|rest| rest.starts_with('-'));
+        // (one that is left is still known as its, and goes once the AppImage does)
+        if there().filter(its).all(|p| std::fs::remove_dir_all(p).is_ok()) {
+            let _ = std::fs::remove_file(&from);
+        }
     }
 }
 
@@ -1341,6 +1361,9 @@ pub struct Options {
     /// The PlayStation 3: without the settings made for the game.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub no_advice: bool,
+    /// What it may reach, where it isn't as in Settings.
+    #[serde(with = "crate::netlimit::saved", skip_serializing_if = "Option::is_none")]
+    pub net: Option<Net>,
     /// Saved since there is a setting for each console. Not in what was saved before (`brought_up`).
     #[serde(default)]
     pub per_console: bool,
@@ -1353,7 +1376,7 @@ const NUMBERS: [&str; 11] = ["auto", "1", "2", "3", "4", "5", "6", "7", "8", "9"
 impl Default for Options {
     fn default() -> Self {
         Options { patches: BTreeSet::new(), no_patches: BTreeSet::new(), patch_values: BTreeMap::new(), windowed: false, resolution: 0, frame_rate: false, vibration: true, sharp: false, full_games: true,
-                  widescreen: false, fast_loading: false, set: BTreeMap::new(), no_advice: false, per_console: true }
+                  widescreen: false, fast_loading: false, set: BTreeMap::new(), no_advice: false, net: None, per_console: true }
     }
 }
 
@@ -1668,6 +1691,11 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
         Ok(a) => more.extend(a),
         Err(e) => return session.failed(1, e, None),
     }
+    let net = Net::of(options.net, None);
+    if net != Net::Internet && c == Console::Linux && crate::instances::knows(c, "appimage") {
+        // (they mount themselves with a program that has to become root, which nothing limited can)
+        more.extend(["--set".into(), "appimage=unpack".into()]);
+    }
     if crate::arcade::visitor().is_some() {
         if let Err(e) = crate::instances::for_a_visitor(c, &k) {
             return session.failed(1, t!("its files couldn't be made ready: {error}", error = e), None);
@@ -1694,9 +1722,9 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
         Some((a, b)) => { cmd.stdout(a).stderr(b); }
         None => { cmd.stdout(Stdio::null()).stderr(Stdio::null()); }
     }
-    let mut child = match cmd.spawn() {
+    let mut child = match netlimit::spawn(cmd, net) {
         Ok(c) => c,
-        Err(e) => return session.failed(127, t!("couldn't start {command}: {error}", command = c.binary().display(), error = e), Some(log)),
+        Err(e) => return session.failed(127, netlimit::why(net, &e, || t!("couldn't start {command}: {error}", command = c.binary().display(), error = e)), Some(log)),
     };
     session.started(child.id() as i32, None, None);
     let mut stopping: Option<Instant> = None;
@@ -1860,6 +1888,26 @@ mod tests {
         let mut s = crate::settings::Settings::default();
         Console::Xbox.set_setting_size(&mut s, "1");
         assert_eq!((Console::Xbox360.setting_size(&s), Console::Xbox.setting_size(&s)), ("auto", "1"));
+    }
+
+    #[test]
+    fn what_was_unpacked_goes_with_its_game() {
+        let all = std::env::temp_dir().join(format!("pogue-unpacked-{}", std::process::id()));
+        for (mark, whose) in [("00a1", "/games/Kye.AppImage"), ("00a2", "/games/Kites/Kites.AppImage"), ("00a3", "/games/Kye.AppImage.old")] {
+            std::fs::create_dir_all(all.join(format!("{mark}-5-6/usr"))).unwrap();
+            std::fs::write(all.join(format!("{mark}.from")), format!("{whose}\x0042")).unwrap();
+        }
+        let left = || {
+            let mut n: Vec<_> = std::fs::read_dir(&all).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
+            n.sort();
+            n.join(" ")
+        };
+        forget_unpacked(&all, Path::new("/games/Kye.AppImage"));
+        assert_eq!(left(), "00a2-5-6 00a2.from 00a3-5-6 00a3.from");
+        forget_unpacked(&all, Path::new("/games/Kites"));
+        assert_eq!(left(), "00a3-5-6 00a3.from");
+        std::fs::remove_dir_all(&all).unwrap();
+        forget_unpacked(&all, Path::new("/games"));
     }
 
     #[test]

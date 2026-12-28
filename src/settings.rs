@@ -154,6 +154,10 @@ pub struct Settings {
     pub heavy_instances: bool,
     /// Computers the consoles' games look for besides those they find by themselves, as the player typed them.
     pub lan_peers: String,
+    /// What games may reach (netlimit.rs), where a game has no choice of its own.
+    pub games_net: crate::netlimit::Net,
+    /// The games of other launchers, by id, that start although `games_net` can't be kept to in them.
+    pub net_anyway: std::collections::BTreeSet<String>,
     /// Parental controls: the Xbox Live privileges switched off (Privilege keys), taken away in every game.
     pub denied: Vec<String>,
     /// Update to pre-releases of wine-pogue and Pogue too.
@@ -347,6 +351,8 @@ impl Default for Settings {
             spread_instances: true,
             heavy_instances: false,
             lan_peers: String::new(),
+            games_net: Default::default(),
+            net_anyway: Default::default(),
             denied: Vec::new(),
             prereleases: false,
             location: None,

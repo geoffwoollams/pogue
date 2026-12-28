@@ -7,6 +7,7 @@
 //!
 //! The windows are held by `pogue --share-screens` (share.rs), which gets what to start from here.
 use crate::consoles::{launch_args, overlay_env, read_json, write_json, Console, Controller, Known, Options, Players, KEYBOARD};
+use crate::netlimit::{self, Net};
 use crate::{play, util};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};
@@ -135,7 +136,7 @@ fn numbered(name: &str, player: usize) -> Option<String> {
 
 /// Whether the runner that is here has this among its settings (an older one would refuse it). Options are listed there
 /// too, some with their dashes.
-fn knows(c: Console, what: &str) -> bool {
+pub fn knows(c: Console, what: &str) -> bool {
     c.command().arg("settings").stdin(Stdio::null()).output().is_ok_and(|o| lists(&o.stdout, what))
 }
 
@@ -688,9 +689,11 @@ pub fn run(c: Console, key: &str, id: &str, k: &Known, o: &Options, more: &[OsSt
     cmd.args(["--share-screens", "-"]).env_remove(SEVERAL_VAR).stdin(Stdio::piped()).stdout(Stdio::piped()).process_group(0);
     let (share_log, file) = play::new_log(&format!("{key}+0"));
     cmd.stderr(file.map_or_else(Stdio::null, Stdio::from));
-    let mut child = match cmd.spawn() {
+    // (what they start is limited with this one)
+    let net = Net::of(o.net, None);
+    let mut child = match netlimit::spawn(cmd, net) {
         Ok(c) => c,
-        Err(e) => return session.failed(127, t!("couldn't start {command}: {error}", command = program.display(), error = e), None),
+        Err(e) => return session.failed(127, netlimit::why(net, &e, || t!("couldn't start {command}: {error}", command = program.display(), error = e)), None),
     };
     let pgid = child.id() as i32;
     session.started(pgid, None, None);

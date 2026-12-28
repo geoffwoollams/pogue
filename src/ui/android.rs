@@ -240,14 +240,14 @@ impl Gui {
         if self.android.edit.as_ref().is_none_or(|(p, _)| *p != package) {
             self.android.edit = Some((package.clone(), Options::load(&package)));
         }
+        let all = self.settings.games_net;
         let Some((_, o)) = self.android.edit.as_mut() else { return };
         let mut failed = None;
         if super::check(ui, &mut o.windowed, t!("Start in a window"))
             .on_hover_text(t!("Start in a window instead of full screen. In full screen, move the mouse to the top of the screen for the game's title bar.")).changed() {
             failed = o.save(&package).err();
         }
-        if super::check(ui, &mut o.block_net, t!("Block internet"))
-            .on_hover_text(t!("The game starts without any network: no ads, no online play and nothing sent. For a running game, it counts from its next start.")).changed() {
+        if super::net_choice(ui, &mut o.net, None, all) {
             failed = o.save(&package).err().or(failed);
         }
         if let Some(e) = failed {

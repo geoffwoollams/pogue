@@ -6,6 +6,7 @@ use super::{Gui, Level, Pick};
 use crate::apps::App;
 use crate::install::{self, Found, PackageInfo, SameName};
 use crate::iso;
+use crate::netlimit::Net;
 use crate::{paths, selfinstall, util};
 use eframe::egui::{self, RichText};
 use std::path::{Path, PathBuf};
@@ -21,7 +22,7 @@ pub enum Dialog {
     /// says happened.
     SubmitLog { app: App, log: PathBuf, note: String },
     /// Export as standalone: what to include, before choosing the folder.
-    Export { app: App, saves: bool, block_net: bool, appimage: bool },
+    Export { app: App, saves: bool, net: Option<Net>, appimage: bool },
     /// Export to .appx: whether to carry its frameworks (found when the dialog opened), before choosing the file.
     ExportAppx { app: App, frameworks: bool, extras: Vec<(String, u64)> },
     /// Everything that can be done with a game, for the keyboard and controllers (see game_menu.rs).
@@ -48,6 +49,8 @@ pub enum Dialog {
     Bios { play: Option<String>, looked: std::sync::Arc<std::sync::Mutex<Option<String>>> },
     /// A Linux game whose file isn't a program yet: whether the player trusts it.
     Trust { app: App },
+    /// A launcher's game while games are limited in Settings, which this one can't be: whether it starts all the same.
+    NetAnyway { app: App },
     /// The system changes Android games need once, before the password is asked for; then these are installed, or this
     /// game (by its id) starts.
     AndroidAllow { needs: Vec<String>, files: Vec<PathBuf>, play: Option<String> },
@@ -236,7 +239,7 @@ impl Gui {
                     }).inner
                 })
             }
-            Dialog::Export { app, saves, block_net, appimage } => {
+            Dialog::Export { app, saves, net, appimage } => {
                 let app = app.clone();
                 modal(ctx, "export", 480.0, |ui| {
                     let title = match &app.slot { Some(_) => format!("{} {}", self.title_of(&app), app.version.as_deref().unwrap_or("")), None => self.title_of(&app) };
@@ -255,15 +258,21 @@ impl Gui {
                     super::check(ui, saves, t!("Include its saves and settings"))
                         .on_hover_text(t!("The app's data folder (LocalState and the rest). Without it the copy starts as if new."));
                     if store {
-                        super::check(ui, block_net, t!("Block all network access"))
-                            .on_hover_text(t!("Nothing beyond the computer is reachable: no internet, no LAN games. BLOCK_NET in game.conf changes it later."));
+                        if let Some(n) = net {
+                            ui.label(t!("Network:")).on_hover_text(t!("What the copy can reach. BLOCK_NET and LOCAL_NET in game.conf change it later."));
+                            ui.indent("net", |ui| for each in Net::ALL {
+                                ui.radio_value(n, each, crate::i18n::tr(each.label())).on_hover_text(crate::i18n::tr(each.about()));
+                            });
+                        }
                         super::check(ui, appimage, t!("Make one AppImage file"))
                             .on_hover_text(t!("One file to run, rather than a folder with start.sh, game.conf and the game's files in the open."));
+                    } else if app.id().strip_prefix("win:").and_then(crate::wingames::load).is_some_and(|g| g.net.unwrap_or(self.settings.games_net) != Net::Internet) {
+                        ui.dim(t!("The copy isn't limited in the network: only Pogue does that for this game."));
                     }
                     ui.add_space(8.0);
                     ui.horizontal(|ui| {
                         if ui.button(t!("Choose a folder and export…")).clicked() {
-                            self.pick(Pick::ExportFolder { id: app.id(), saves: *saves, block_net: *block_net, appimage: *appimage });
+                            self.pick(Pick::ExportFolder { id: app.id(), saves: *saves, net: *net, appimage: *appimage });
                             return Outcome::Close;
                         }
                         if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
@@ -436,6 +445,23 @@ impl Gui {
             Dialog::Bios { play, looked } => modal(ctx, "bios", 480.0, |ui| self.bios_dialog(ui, play, looked)),
             Dialog::Trust { app } => modal(ctx, "trust", 480.0, |ui| self.trust_dialog(ui, app)),
             Dialog::AndroidAllow { needs, files, play } => modal(ctx, "androidallow", 480.0, |ui| self.android_allow_dialog(ui, needs, files, play)),
+            Dialog::NetAnyway { app } => modal(ctx, "netanyway", 480.0, |ui| {
+                ui.heading(t!("Start {title} without a network limit?", title = self.title_of(app)));
+                if let Some(g) = &app.other {
+                    ui.label(crate::others::not_limited(g, self.settings.games_net));
+                }
+                ui.dim(t!("Your answer counts for this game from now on. Its options change it back."));
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    if ui.button(t!("Start it")).clicked() {
+                        self.settings.net_anyway.insert(app.id());
+                        self.settings.save();
+                        self.play(app);
+                        return Outcome::Close;
+                    }
+                    if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
+                }).inner
+            }),
             Dialog::ConfirmRemoveSelf => modal(ctx, "rmself", 440.0, |ui| {
                 ui.heading(t!("Remove Pogue from this computer?"));
                 ui.label(t!("This removes its menu entry, file associations and its copy in ~/.local/share/pogue/bin. \

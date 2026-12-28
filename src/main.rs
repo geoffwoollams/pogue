@@ -25,6 +25,7 @@ mod guestos;
 mod history;
 mod guestsetup;
 mod nthive;
+mod netlimit;
 mod focus;
 mod folders;
 mod gamepad;
@@ -108,7 +109,7 @@ Usage:
   pogue --fetch-frameworks     set up Pogue's prefixes (prefixes/default and prefixes/retro) and download every
                                runtime and framework package wine-pogue knows of now, in the terminal (Pogue does
                                this once by itself after wine-pogue is first installed)
-  pogue --export PACKAGE-NAME[@VERSION] FOLDER [--appimage] [--no-saves] [--block-net | --allow-net]
+  pogue --export PACKAGE-NAME[@VERSION] FOLDER [--appimage] [--no-saves] [--block-net | --local-net | --allow-net]
                                copy an app into FOLDER/<title>/ to run without Pogue (start.sh, game.conf;
                                --appimage: into FOLDER/<title>.AppImage instead),
                                with its saves unless --no-saves, the network as the app has it unless told
@@ -183,7 +184,9 @@ fn main() {
                     }
                 }
                 let open = if open.is_empty() { None } else { Some(open.join("\n")) };
-                std::process::exit(run_mode::main(&pkg, from_gui, open));
+                let exit = run_mode::main(&pkg, from_gui, open);
+                netlimit::over(Some(std::time::Duration::from_secs(20)));
+                std::process::exit(exit);
             }
             "--wine" => {
                 // the desktop opened a Windows program with wine-pogue (Settings: wine-pogue is the desktop's Wine)
@@ -478,6 +481,20 @@ fn main() {
                 return;
             }
             #[cfg(debug_assertions)]
+            "--test-net" => {
+                // for testing: "lan" or "none", then a program and its arguments, started with no more of the network than that
+                let (Some(net), Some(program)) = (args.next().and_then(|k| netlimit::Net::from_key(&k)), args.next()) else { std::process::exit(2) };
+                let mut c = std::process::Command::new(program);
+                c.args(args);
+                match netlimit::spawn(c, net).and_then(|mut c| c.wait()) {
+                    Ok(s) => std::process::exit(s.code().unwrap_or_else(|| 128 + std::os::unix::process::ExitStatusExt::signal(&s).unwrap_or(0))),
+                    Err(e) => {
+                        eprintln!("pogue: {e}");
+                        std::process::exit(127);
+                    }
+                }
+            }
+            #[cfg(debug_assertions)]
             "--test-runner" => {
                 // for testing: "get", "remove" or "update" (what there is a newer one of) for one of the other runners
                 let (Some(what), f) = (args.next(), args.next().and_then(|k| runners::Family::from_key(&k))) else { std::process::exit(2) };
@@ -753,8 +770,9 @@ fn main() {
                 for f in &flags {
                     match f.as_str() {
                         "--no-saves" | "--appimage" => {}
-                        "--block-net" => block = Some(true),
-                        "--allow-net" => block = Some(false),
+                        "--block-net" => block = Some(netlimit::Net::None),
+                        "--local-net" => block = Some(netlimit::Net::Lan),
+                        "--allow-net" => block = Some(netlimit::Net::Internet),
                         _ => {
                             eprintln!("unknown option {f}");
                             std::process::exit(2);
@@ -762,7 +780,7 @@ fn main() {
                     }
                 }
                 let [id, dir] = pos.as_slice() else {
-                    eprintln!("usage: pogue --export PACKAGE-NAME[@VERSION] FOLDER [--appimage] [--no-saves] [--block-net | --allow-net]");
+                    eprintln!("usage: pogue --export PACKAGE-NAME[@VERSION] FOLDER [--appimage] [--no-saves] [--block-net | --local-net | --allow-net]");
                     std::process::exit(2);
                 };
                 let appimage = flags.iter().any(|f| *f == "--appimage");
@@ -881,7 +899,7 @@ fn update_runtime_cli() -> i32 {
 }
 
 /// --export: an app (version) copied into an AppImage or a folder of its own, with the output on the terminal.
-fn export_cli(id: &str, parent: &std::path::Path, include_saves: bool, block_net: Option<bool>, appimage: bool) -> i32 {
+fn export_cli(id: &str, parent: &std::path::Path, include_saves: bool, net: Option<netlimit::Net>, appimage: bool) -> i32 {
     let rt = runtime::Runtime::current(&settings::Settings::load());
     let apps = match apps::load(&rt) {
         Ok(a) => a,
@@ -913,7 +931,7 @@ fn export_cli(id: &str, parent: &std::path::Path, include_saves: bool, block_net
         .flat_map(|o| o.source.iter().cloned().chain(o.versions.iter().map(|v| v.source.clone())))
         .collect();
     let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
-    let req = export::Request { app, title: title.clone(), parent, other_sources, include_saves, block_net, appimage };
+    let req = export::Request { app, title: title.clone(), parent, other_sources, include_saves, net, appimage };
     jobs.queue(format!("Exporting {title}"), move |ctx| export::run(ctx, &rt, req).map(|d| format!("Exported to {}", d.display())));
     job_in_terminal(jobs)
 }

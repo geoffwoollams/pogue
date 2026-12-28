@@ -7,6 +7,7 @@ use crate::apps::App;
 use crate::bundle::{self, Manifest};
 use crate::consoles::{read_json, write_json, Console};
 use crate::jobs::{self, Ctx};
+use crate::netlimit::Net;
 use crate::runtime::Runtime;
 use crate::settings::{Settings, State, Theme, PRIVILEGES};
 use pogue_arcade_protocol::contents::{Contents, Got, Holding};
@@ -159,6 +160,7 @@ pub fn settings() -> Vec<Setting> {
         on("heavy_instances", s.heavy_instances),
         on("tray_icon", s.tray_icon),
         on("ge_proton_by_default", s.ge_proton_by_default),
+        one_of("games_net", s.games_net.key(), Net::ALL.map(Net::key).to_vec()),
         Setting { name: "gamertag".into(), value: Value::Text(s.gamertag.clone()), takes: Takes::Text { longest: util::GAMERTAG_MAX as u32 } },
     ];
     all.extend(PRIVILEGES.iter().map(|p| on(&format!("allow.{}", p.key), !s.denied.iter().any(|d| d == p.key))));
@@ -198,6 +200,10 @@ fn set_in(s: &mut Settings, name: &str, value: &Value) -> bool {
         ("heavy_instances", Value::On(on)) => s.heavy_instances = *on,
         ("tray_icon", Value::On(on)) => s.tray_icon = *on,
         ("ge_proton_by_default", Value::On(on)) => s.ge_proton_by_default = *on,
+        ("games_net", Value::Text(n)) => match Net::from_key(n) {
+            Some(n) => s.games_net = n,
+            None => return false,
+        },
         (n, Value::Text(size)) if n.starts_with(RESOLUTION) => {
             let console = Console::ALL.into_iter().find(|c| c.source().key() == &n[RESOLUTION.len()..]);
             match console.and_then(|c| Some((c, c.sizes().into_iter().find(|x| x.0 == size)?.0))) {
@@ -491,5 +497,7 @@ mod tests {
         }
         assert!(s.tile_web && s.playstation_saves_power && s.playstation_circle && s.spread_instances && s.heavy_instances && s.ge_proton_by_default);
         assert!(set_in(&mut s, "spread_instances", &Value::On(false)) && !s.spread_instances);
+        assert!(set_in(&mut s, "games_net", &Value::Text("lan".into())) && s.games_net == Net::Lan);
+        assert!(!set_in(&mut s, "games_net", &Value::Text("some".into())) && !set_in(&mut s, "games_net", &Value::On(true)) && s.games_net == Net::Lan);
     }
 }

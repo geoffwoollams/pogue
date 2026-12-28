@@ -642,7 +642,7 @@ pub fn update_game(db: &Db, g: &mut WinGame) -> bool {
 fn uwp_flat(o: &AppOptions) -> BTreeMap<String, Value> {
     let mut m = BTreeMap::new();
     for (k, v) in [("windowed", o.windowed), ("mangohud", o.mangohud), ("gamemode", o.gamemode), ("dxvk_hud", o.dxvk_hud),
-                   ("offline", o.offline), ("block_net", o.block_net), ("block_ads", o.block_ads)] {
+                   ("offline", o.offline), ("block_net", o.block_net()), ("block_ads", o.block_ads)] {
         m.insert(k.to_string(), Value::Bool(v));
     }
     m.insert("phone".into(), o.phone.map(Value::Bool).unwrap_or(Value::Null));
@@ -662,7 +662,7 @@ fn uwp_set(o: &mut AppOptions, changes: &[(String, Value)]) -> Option<()> {
             "gamemode" => o.gamemode = b()?,
             "dxvk_hud" => o.dxvk_hud = b()?,
             "offline" => o.offline = b()?,
-            "block_net" => o.block_net = b()?,
+            "block_net" => o.set_block_net(b()?),
             "block_ads" => o.block_ads = b()?,
             "phone" => o.phone = if v.is_null() { None } else { Some(b()?) },
             "exe" => o.exe = if v.is_null() { None } else { Some(v.as_str()?.to_string()) },
@@ -696,7 +696,7 @@ fn apply_uwp(rt: &Runtime, app: &App, entry: Option<&Entry>) -> bool {
     let prev = prev.unwrap_or_default();
     let mut o = crate::export::app_options(rt, app);
     let cur = uwp_flat(&o);
-    let defaults = uwp_flat(&AppOptions { offline: o.offline_default, block_net: o.block_net_default,
+    let defaults = uwp_flat(&AppOptions { offline: o.offline_default,
                                           offline_default: o.offline_default, block_net_default: o.block_net_default, ..Default::default() });
     let mut want = wanted(entry, &uwp_options());
     // a Store app's name is the list's whenever it has one (decorate): never written into the app
@@ -963,7 +963,7 @@ fn win_values(g: &WinGame) -> Map<String, Value> {
 /// A Store app's options as the list writes them: the ones it sets differently from wine-pogue's defaults for it.
 fn uwp_values(rt: &Runtime, app: &App) -> Map<String, Value> {
     let o = crate::export::app_options(rt, app);
-    let defaults = uwp_flat(&AppOptions { offline: o.offline_default, block_net: o.block_net_default,
+    let defaults = uwp_flat(&AppOptions { offline: o.offline_default,
                                           offline_default: o.offline_default, block_net_default: o.block_net_default, ..Default::default() });
     uwp_flat(&o).into_iter().filter(|(k, v)| defaults.get(k).unwrap_or(&Value::Null) != v && listed_key(k, true)).collect()
 }

@@ -43,6 +43,9 @@ pub enum Source {
 impl Source {
     pub const LAUNCHERS: [Source; 4] = [Source::Steam, Source::Lutris, Source::Heroic, Source::Bottles];
 
+    pub fn is_launcher(self) -> bool {
+        Source::LAUNCHERS.contains(&self)
+    }
     pub fn label(self) -> &'static str {
         match self {
             Source::Steam => "Steam",
@@ -833,6 +836,17 @@ pub fn spawn_detached(argv: &[String]) -> Result<(), String> {
 /// How long a launcher may take to start its game (Steam may update it first).
 const START_WAIT: u64 = 600;
 
+/// A launcher starts its games itself, so nothing limits what they reach: with a limit in Settings only those start that the player
+/// let start all the same.
+pub fn may_start(g: &Game, s: &crate::settings::Settings) -> bool {
+    s.games_net == crate::netlimit::Net::Internet || s.net_anyway.contains(&g.id)
+}
+
+pub fn not_limited(g: &Game, net: crate::netlimit::Net) -> String {
+    t!("{launcher} starts this game itself, so Pogue can't limit what it reaches in the network. In Settings, games are limited to: {limit}.",
+       launcher = crate::i18n::tr(g.source.label()), limit = crate::i18n::tr(net.label()))
+}
+
 /// The `--run` mode's work for a launcher's game: ask the launcher to start it, then follow the game's processes until
 /// they have all closed, and record the time.
 pub fn run(g: &Game) -> play::Outcome {
@@ -840,6 +854,10 @@ pub fn run(g: &Game) -> play::Outcome {
         Ok(s) => s,
         Err(o) => return o,
     };
+    let settings = crate::settings::Settings::load();
+    if !may_start(g, &settings) {
+        return session.failed(1, format!("{} {}", not_limited(g, settings.games_net), t!("In its options in Pogue you can let it start all the same.")), None);
+    }
     let (log, file) = play::new_log(&g.id);
     let Some((first, rest)) = g.launch.split_first() else {
         session.abandon();

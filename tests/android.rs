@@ -24,6 +24,7 @@ case "$1" in
           touch "$H/running"; case "$2" in *crash*) sleep "$(cat "$H/crash-after" 2>/dev/null || echo 1)"
           echo "waydroid-pogue: the game crashed$(cat "$H/crash-why" 2>/dev/null)" >&2; rm -f "$H/running"; exit 1;; esac; while [ -f "$H/running" ]; do sleep 0.05; done ;;
   stop) rm -f "$H/running" ;;
+  --help) [ -f "$H/old" ] || echo "launch <package> [--no-network | --local-network]" >&2 ;;
 esac
 "#;
 
@@ -413,4 +414,37 @@ fn the_offline_installers_files_need_no_internet() {
     std::fs::write(&translator, kept).unwrap();
     assert!(h.outdated() && h.setup().status.success());
     assert!(h.data("waydroid-pogue/addons/ndk").is_dir());
+}
+
+#[test]
+fn what_a_game_reaches() {
+    let h = Home::new("network", "");
+    assert!(h.setup().status.success());
+    run(&mut h.pogue(&["--test-android-install", &h.game_file("crash.apk")]));
+    std::fs::create_dir_all(h.0.join(".config/pogue")).unwrap();
+    let settings = |net: &str| std::fs::write(h.0.join(".config/pogue/settings.json"), format!(r#"{{"games_net":"{net}"}}"#)).unwrap();
+    let own = |text: &str| std::fs::write(h.data("pogue/android/options.json"), format!(r#"{{"com.test.crash":{text}}}"#)).unwrap();
+    std::fs::write(h.data("waydroid-pogue/crash-after"), "0").unwrap();
+    // how it was started, or nothing
+    let play = || {
+        let before = h.calls().len();
+        h.pogue(&["--run", "android:com.test.crash", "--from-gui"]).output().unwrap();
+        h.calls()[before..].lines().find_map(|l| l.strip_prefix("launch com.test.crash")).map(|l| l.trim().to_string())
+    };
+    assert_eq!(play().as_deref(), Some(""));
+    settings("lan");
+    assert_eq!(play().as_deref(), Some("--local-network"));
+    own(r#"{"block_net":false,"windowed":true}"#);
+    assert_eq!(play().as_deref(), Some("--local-network --windowed"));
+    own(r#"{"block_net":true}"#);
+    assert_eq!(play().as_deref(), Some("--no-network"));
+    own(r#"{"net":"internet"}"#);
+    assert_eq!(play().as_deref(), Some(""));
+    // one that doesn't know the option isn't started at all with it
+    std::fs::write(h.data("waydroid-pogue/old"), "").unwrap();
+    assert_eq!(play().as_deref(), Some(""));
+    own("{}");
+    assert_eq!(play(), None);
+    let record = std::fs::read_to_string(h.data("pogue/play/android:com.test.crash.json")).unwrap();
+    assert!(record.contains("can't keep a game to the local network yet"), "{record}");
 }

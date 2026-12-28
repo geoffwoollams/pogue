@@ -266,9 +266,11 @@ impl Gui {
             });
             self.consoles[c as usize].edit = Some((id.clone(), Options::load(c, &id), extras));
         }
+        let all = self.settings.games_net;
         let Some((_, o, extras)) = self.consoles[c as usize].edit.as_mut() else { return };
         let mut changed = super::check(ui, &mut o.windowed, t!("Start in a window"))
             .on_hover_text(t!("Start in a window instead of full screen. F11 switches while playing.")).changed();
+        changed |= super::net_choice(ui, &mut o.net, None, all);
         let setting = c.setting_size(&self.settings);
         if !c.runner().resolutions().is_empty() {
             let about = match c {
@@ -441,6 +443,11 @@ impl Gui {
             ("several", Some(app)) => self.ask_several(&app),
             ("earlier", Some(app)) => self.earlier_saves(&app),
             ("folders", _) => self.ask(Dialog::FromFolders { hidden: false }),
+            ("export", Some(app)) => {
+                let net = self.export_net(&app);
+                self.ask(Dialog::Export { app, saves: true, net, appimage: false });
+            }
+            ("play", Some(app)) => self.play(&app),
             ("remove", Some(app)) => self.ask(Dialog::RemoveOther { app, delete_prefix: false, installed: false }),
             _ => for c in [Console::Ps2, Console::Ps3] {
                 self.ask(Dialog::ConsoleFirst { console: c, places: vec!["/games/A game.iso".into()], size: c.download_size() });

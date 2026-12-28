@@ -8,7 +8,7 @@ use crate::{play, steam, util};
 use eframe::egui;
 
 /// The options a game menu can switch: the sidebar has the rest (environment variables, add-ons).
-pub fn option_checks(ui: &mut egui::Ui, opts: &mut AppOptions) {
+pub fn option_checks(ui: &mut egui::Ui, opts: &mut AppOptions, all: crate::netlimit::Net) {
     let mangohud = util::have("mangohud");
     let gamemode = util::have("gamemoderun");
     super::check(ui, &mut opts.windowed, t!("Start in a window"))
@@ -17,8 +17,8 @@ pub fn option_checks(ui: &mut egui::Ui, opts: &mut AppOptions) {
     super::pointer_choice(ui, &mut opts.pointer);
     super::check(ui, &mut opts.offline, t!("Report no internet connection to the app"))
         .on_hover_text(t!("The app is told it's offline, but can still connect"));
-    super::check(ui, &mut opts.block_net, t!("Block all network access"))
-        .on_hover_text(t!("Nothing beyond this computer is reachable: no internet, no LAN games"));
+    let suggested = opts.net_suggested();
+    super::net_choice(ui, &mut opts.net, suggested, all);
     super::check(ui, &mut opts.block_ads, t!("Block ads"))
         .on_hover_text(t!("Ad servers can't be reached, so the app's ads don't load (as when offline)"));
     let mut phone = opts.phone.unwrap_or(opts.phone_default);
@@ -172,6 +172,10 @@ impl Gui {
                 self.android_options_ui(ui, a);
             }
         }
+        if self.launcher_unlimited(a) {
+            section(ui, t!("Options"));
+            self.net_anyway_ui(ui, a);
+        }
         if let Some(console) = super::consoles::console_of(a) {
             if popup {
                 ui.menu_button(t!("Options"), |ui| self.console_options_ui(ui, console, a));
@@ -180,16 +184,17 @@ impl Gui {
                 self.console_options_ui(ui, console, a);
             }
         }
+        let all = self.settings.games_net;
         if !a.broken() && a.is_uwp() {
             let title = if a.slot.is_some() { t!("Options for version {version}", version = a.slot.as_deref().unwrap_or("")) } else { t!("Options").into() };
             if popup {
                 ui.menu_button(title, |ui| {
-                    option_checks(ui, &mut self.options_for(a).1);
+                    option_checks(ui, &mut self.options_for(a).1, all);
                     ui.dim(t!("More in the sidebar."));
                 });
             } else {
                 section(ui, &title);
-                option_checks(ui, &mut self.options_for(a).1);
+                option_checks(ui, &mut self.options_for(a).1, all);
             }
             self.commit_options();
         }
@@ -279,8 +284,8 @@ impl Gui {
             }
         }
         if !a.broken() && can_export(a) && item(ui, !self.is_running(a), t!("Export as standalone…")) {
-            let block_net = a.is_uwp() && self.options_for(a).2.block_net;
-            self.dialog = Some(Dialog::Export { app: a.clone(), saves: true, block_net, appimage: false });
+            let net = self.export_net(a);
+            self.dialog = Some(Dialog::Export { app: a.clone(), saves: true, net, appimage: false });
             return true;
         }
         if crate::bundle::can_export(a) && item(ui, !self.is_running(a), t!("Export as a .pogue bundle…")) {

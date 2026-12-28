@@ -574,7 +574,7 @@ pub fn game(app: &App) -> Value {
 pub fn uwp_settings(app: &App, o: &crate::apps::AppOptions) -> Value {
     json!({
         "windowed": o.windowed, "mangohud": o.mangohud, "gamemode": o.gamemode, "dxvk_hud": o.dxvk_hud,
-        "offline": o.offline, "block_net": o.block_net, "block_ads": o.block_ads, "runner": o.runner.map(|k| k.key()), "exe": o.exe, "pointer": o.pointer.key(),
+        "offline": o.offline, "net": o.net.map(crate::netlimit::Net::key), "block_net": o.block_net(), "block_ads": o.block_ads, "runner": o.runner.map(|k| k.key()), "exe": o.exe, "pointer": o.pointer.key(),
         "env": env_names(&o.extra), "addons_added": o.dlc.lines().filter(|l| !l.trim().is_empty()).count(),
         "addons_off": o.dlc_off.len(), "own_prefix": app.own_prefix,
     })
