@@ -16,6 +16,8 @@ pub enum Message {
     Select(String),
     /// `pogue --quit`.
     Quit,
+    /// Another Pogue changed what is here.
+    Changed,
 }
 
 /// What still came while the window was closing, for what comes after it. None: the window hears it itself.
@@ -43,7 +45,7 @@ impl Message {
         match self {
             Message::Open(files) => files.into_iter().map(PathBuf::into_os_string).collect(),
             Message::Select(id) => vec![format!("pogue://show/{id}").into()],
-            Message::Show | Message::Quit => Vec::new(),
+            Message::Show | Message::Quit | Message::Changed => Vec::new(),
         }
     }
 }
@@ -81,6 +83,11 @@ pub fn quit() -> bool {
     UnixStream::connect(paths::runtime_socket()).is_ok_and(|mut s| s.write_all(b"QUIT\n").is_ok())
 }
 
+/// Tell the running instance that something was added or set by this one.
+pub fn changed() {
+    let _ = UnixStream::connect(paths::runtime_socket()).and_then(|mut s| s.write_all(b"CHANGED\n"));
+}
+
 pub fn listen(tx: Sender<Message>, wake: impl Fn() + Send + 'static) {
     let path = paths::runtime_socket();
     if let Some(p) = path.parent() {
@@ -96,6 +103,8 @@ pub fn listen(tx: Sender<Message>, wake: impl Fn() + Send + 'static) {
                     Message::Show
                 } else if line == "QUIT" {
                     Message::Quit
+                } else if line == "CHANGED" {
+                    Message::Changed
                 } else if let Some(id) = line.strip_prefix("SELECT\t") {
                     Message::Select(id.to_string())
                 } else if let Some(p) = line.strip_prefix("OPEN\t") {

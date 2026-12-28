@@ -161,6 +161,10 @@ pub enum IconFrom {
     User,
 }
 
+/// Where the list is, once it is here.
+pub fn file() -> PathBuf {
+    cache_file()
+}
 fn cache_file() -> PathBuf {
     paths::gui_cache().join("knownapps.json")
 }

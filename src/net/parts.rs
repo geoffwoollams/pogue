@@ -376,7 +376,7 @@ enum Verdict {
 }
 
 /// A name with nothing in it that leads anywhere, and a checksum.
-fn is_sound(p: &Part) -> bool {
+pub fn is_sound(p: &Part) -> bool {
     let plain = |s: &str| !s.is_empty() && s.len() <= 120 && !s.starts_with('.') && s.chars().all(|c| c.is_ascii_alphanumeric() || " ._-+()[]".contains(c));
     p.name.split('/').all(plain) && p.name.split('/').count() <= 4 && (p.version.is_empty() || plain(&p.version))
         && github::parse_sha256(&p.sha256).as_deref() == Some(p.sha256.as_str())
@@ -442,6 +442,19 @@ pub fn sift(offered: Vec<Part>, games: &[(String, Option<Console>)]) -> Sifted {
         out.take.push(p);
     }
     out
+}
+
+/// Whether something of this name is here already, or lies ready: then nothing is put in its place.
+pub fn is_in_place(p: &Part) -> bool {
+    match what(&p.name) {
+        What::Wine => runtime::installed_kinds().into_iter().any(|k| k.complete()),
+        What::DosBox => Runtime::dosbox().is_some(),
+        What::Runtime => lines(&["--table".as_ref(), files::store().as_os_str()]).iter().any(|l| l.starts_with(&format!("{}\t", p.name)) && l.ends_with("\t1")),
+        What::Runner => runners_part(p).is_some_and(|part| runners::place(part.name).is_some()),
+        What::Console(_) => files::of_console(&p.name).is_some_and(|(c, part)| !lacks(c, part) || c.cache().join(&p.sha256).is_file()),
+        What::Art => knownapps::picture_at(&p.sha256).is_file(),
+        What::List | What::Own => false,
+    }
 }
 
 /// Whether a console has nothing yet of what this part is.
@@ -544,15 +557,20 @@ fn wine_list(online: bool) -> Vec<Entry> {
 }
 
 /// Put in place what came, before the games. What doesn't fit is said, and left out: a game's own set-up gets it then, where
-/// it can. `dir`: where each lies under its checksum.
-pub fn put(ctx: &Ctx, dir: &Path, parts: &[Part]) {
+/// it can. `dir`: where each lies under its checksum. Why what didn't fit didn't.
+pub fn put(ctx: &Ctx, dir: &Path, parts: &[Part]) -> Vec<String> {
+    let mut not = Vec::new();
+    let mut warn = |why: String| {
+        not.push(why.clone());
+        ctx.warning(why);
+    };
     let all: Vec<&Part> = in_order(parts).into_iter().filter(|p| dir.join(&p.sha256).is_file()).collect();
     let mut own = Vec::new();
     let mut of_consoles: Vec<(Console, Vec<(Entry, PathBuf)>)> = Vec::new();
     for p in all {
         let file = dir.join(&p.sha256);
         if !github::sha256_file(&file).is_ok_and(|s| s == p.sha256) {
-            ctx.warning(t!("This didn't arrive right: {what}", what = label(p)));
+            warn(t!("This didn't arrive right: {what}", what = label(p)));
             continue;
         }
         let done = match what(&p.name) {
@@ -576,7 +594,7 @@ pub fn put(ctx: &Ctx, dir: &Path, parts: &[Part]) {
             }
         };
         if let Err(e) = done {
-            ctx.warning(t!("This couldn't be put in place: {what} ({error})", what = label(p), error = e));
+            warn(t!("This couldn't be put in place: {what} ({error})", what = label(p), error = e));
         }
     }
     for (c, list) in of_consoles {
@@ -585,14 +603,15 @@ pub fn put(ctx: &Ctx, dir: &Path, parts: &[Part]) {
             .and_then(|()| list.iter().try_for_each(|(e, f)| crate::consoles::move_in(f, &c.cache().join(&e.sha256))));
         let entries: Vec<Entry> = list.into_iter().map(|(e, _)| e).collect();
         if let Err(e) = laid.and_then(|()| c.put_in_place(ctx, &entries, false)) {
-            ctx.warning(t!("This couldn't be put in place: {what} ({error})", what = t!("What {console} games run on", console = c.name()), error = e));
+            warn(t!("This couldn't be put in place: {what} ({error})", what = t!("What {console} games run on", console = c.name()), error = e));
         }
     }
     if !own.is_empty() && ps2::all_bios().is_empty() {
         if let Err(e) = put_bios(ctx, &own) {
-            ctx.warning(t!("This couldn't be put in place: {what} ({error})", what = t!("The PlayStation 2's BIOS"), error = e));
+            warn(t!("This couldn't be put in place: {what} ({error})", what = t!("The PlayStation 2's BIOS"), error = e));
         }
     }
+    not
 }
 
 fn put_one(ctx: &Ctx, w: What, p: &Part, file: &Path) -> Result<(), String> {

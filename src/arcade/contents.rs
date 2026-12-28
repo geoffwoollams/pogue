@@ -377,8 +377,8 @@ pub fn install(file: &Path, busy: &dyn Fn() -> bool, stop: &dyn Fn() -> bool) ->
         }
         return Got::Failed(crate::i18n::to_english(&e));
     }
-    // (the owner has chosen it: visitors aren't asked whether they trust it)
-    for (c, id) in came.iter().filter_map(|a| a.other.as_ref()).filter_map(|g| Some((Console::of(g.source)?, g.native_id()))) {
+    // (the owner has chosen it: visitors aren't asked whether they trust it. At the desk's own Pogue the owner is)
+    for (c, id) in came.iter().filter(|_| super::is_on()).filter_map(|a| a.other.as_ref()).filter_map(|g| Some((Console::of(g.source)?, g.native_id()))) {
         if c.asks_first(id) {
             let _ = c.allow(id);
         }

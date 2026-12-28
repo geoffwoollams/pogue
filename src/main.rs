@@ -131,6 +131,12 @@ Usage:
                                lines like: progress 0.42
   pogue --console-files        print the BIOS files here that can go there, as JSON
   pogue --games-for-stations   print the games here that can go there, as JSON
+  pogue --desk-state           print what Pogue Manager on this computer has to know of this Pogue, as JSON
+  pogue --desk-lists           print the lists of downloads that are here, with their checksums, as JSON
+  pogue --own-prefixes         turn on that each app added from now on gets its own prefix
+  pogue --take-files FOLDER    put in place what games run on, from a folder that Pogue Manager made; what is here
+                               already stays
+  pogue --take-game FILE.pogue add a bundle's games without anybody's saves; one that is here already stays
   pogue --quit                 close Pogue, also when it waits for invites without its window (games go on)
   pogue --arcade-setup FILE [--name NAME] [--desk CHECK]
                                set this computer up for arcade mode with a setup file of Pogue Manager: Pogue is
@@ -238,11 +244,32 @@ fn main() {
                 return;
             }
             "--games-for-stations" => {
+                not_a_station();
                 println!("{}", games_for_stations());
                 return;
             }
             "--console-files" => {
                 println!("{}", arcade::own::to_give());
+                return;
+            }
+            "--desk-state" => {
+                println!("{}", arcade::desk::state());
+                return;
+            }
+            "--desk-lists" => {
+                println!("{}", arcade::desk::listed());
+                return;
+            }
+            "--own-prefixes" => std::process::exit(ended(arcade::desk::own_prefixes())),
+            "--take-files" | "--take-game" => {
+                let Some(from) = args.next() else {
+                    eprintln!("usage: pogue --take-files FOLDER | --take-game FILE.pogue");
+                    std::process::exit(2);
+                };
+                if a == "--take-files" {
+                    std::process::exit(ended(arcade::desk::take_files(from.as_ref())));
+                }
+                println!("{}", arcade::desk::said(arcade::desk::take_game(from.as_ref())));
                 return;
             }
             "--known-games" => {
@@ -803,6 +830,9 @@ fn main() {
                 let mut rest: Vec<String> = args.by_ref().collect();
                 let stations = rest.first().is_some_and(|a| a == "--for-stations");
                 rest.drain(..stations as usize);
+                if stations {
+                    not_a_station();
+                }
                 let Some((file, ids)) = rest.split_first().filter(|(_, ids)| !ids.is_empty()) else {
                     eprintln!("usage: pogue --bundle [--for-stations] FILE.pogue GAME...");
                     std::process::exit(2);
@@ -956,6 +986,18 @@ fn export_appx_cli(id: &str, dest: &std::path::Path, frameworks: bool) -> i32 {
     let req = appx::Request { app, title: title.clone(), dest, frameworks };
     jobs.queue(format!("Packing {title}"), move |ctx| appx::run(ctx, req).map(|d| format!("Saved {}", d.display())));
     job_in_terminal(jobs)
+}
+
+/// The desk's games are those of a Pogue in regular mode: ends the program at a station.
+fn not_a_station() {
+    if arcade::is_on() {
+        eprintln!("error: this computer is a station");
+        std::process::exit(1);
+    }
+}
+
+fn ended(r: Result<(), String>) -> i32 {
+    r.map_or_else(|e| { eprintln!("error: {e}"); 1 }, |()| 0)
 }
 
 /// The games here, for the owner of arcade mode's stations to choose from: whether each can go there, and whether all of it does.

@@ -241,9 +241,14 @@ pub fn remove_bios(id: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// Where the offline installer leaves the owner's own files.
+pub fn brought() -> PathBuf {
+    paths::gui_cache().join("ps2/own")
+}
+
 /// Take a BIOS from beside these places, the Downloads folder, or what the offline installer brought: what to tell the player when there was one.
 pub fn find_bios(places: &[PathBuf]) -> Option<String> {
-    let (downloads, brought) = (paths::downloads(), paths::gui_cache().join("ps2/own"));
+    let (downloads, brought) = (paths::downloads(), brought());
     // (a game's own folder, unless that is all of the player's files)
     let beside = places.iter().filter_map(|p| if p.is_dir() { Some(p.as_path()) } else { p.parent() }).filter(|p| !paths::home().starts_with(p));
     let found = beside.chain([downloads.as_path(), brought.as_path()]).find_map(|p| {

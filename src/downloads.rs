@@ -125,6 +125,7 @@ pub fn fetch(ctx: &Ctx, e: &Entry, cache: &Path, testing: bool, progress: &mut d
         match get(&e.sha256, &part, &|| ctx.cancelled(), progress) {
             Ok(()) if github::sha256_file(&part)? == e.sha256 => {
                 std::fs::rename(&part, &dest).map_err(|err| format!("{}: {err}", dest.display()))?;
+                crate::given::came_from_desk(&e.sha256);
                 return Ok(dest);
             }
             Err(Not::Stopped) => return Err(stopped()),

@@ -1496,6 +1496,10 @@ impl Gui {
                     STAY.store(false, std::sync::atomic::Ordering::SeqCst);
                     self.ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                 }
+                ipc::Message::Changed => {
+                    self.settings.own_prefixes = Settings::load().own_prefixes;
+                    self.updated_from_desk();
+                }
                 ipc::Message::Show => self.show_window(&self.ctx.clone()),
                 ipc::Message::Open(_) | ipc::Message::Select(_) if self.for_visitors() => {}
                 ipc::Message::Open(p) => self.open_paths(p),

@@ -5,6 +5,7 @@ use crate::github;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use std::cell::Cell;
 use std::sync::Mutex;
 
 #[derive(Serialize, Deserialize, Default, Clone, Debug, PartialEq)]
@@ -24,10 +25,32 @@ fn list(dir: &Path) -> BTreeMap<String, Kept> {
     crate::consoles::read_json(&dir.join("kept.json"))
 }
 
-/// Take over a downloaded file that has done its work. The one there was under this name before goes. In arcade mode the
-/// owner's desk has them all.
+thread_local! {
+    /// What is put in place now came from the owner's desk, which has it.
+    static DESKS: Cell<bool> = const { Cell::new(false) };
+}
+/// The checksums of what the desk gave when this process asked for it.
+static FROM_DESK: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+/// Do this with files that the owner's desk sent: they aren't kept here too.
+pub fn from_desk<T>(f: impl FnOnce() -> T) -> T {
+    struct Back(bool);
+    impl Drop for Back {
+        fn drop(&mut self) {
+            DESKS.set(self.0);
+        }
+    }
+    let _back = Back(DESKS.replace(true));
+    f()
+}
+pub fn came_from_desk(sha256: &str) {
+    FROM_DESK.lock().unwrap_or_else(|e| e.into_inner()).push(sha256.into());
+}
+
+/// Take over a downloaded file that has done its work. The one there was under this name before goes.
 pub fn keep(name: &str, version: &str, sha256: &str, file: &Path) {
-    let kept = !crate::arcade::files::from() && put(&dir(), name, version, sha256, file).map_err(|e| eprintln!("pogue: {name}: {e}")).is_ok(); // not translated: for the log
+    let desks = DESKS.get() || FROM_DESK.lock().unwrap_or_else(|e| e.into_inner()).iter().any(|s| s == sha256);
+    let kept = !desks && put(&dir(), name, version, sha256, file).map_err(|e| eprintln!("pogue: {name}: {e}")).is_ok(); // not translated: for the log
     if !kept {
         let _ = std::fs::remove_file(file);
     }
@@ -50,6 +73,26 @@ fn put(dir: &Path, name: &str, version: &str, sha256: &str, file: &Path) -> Resu
     Ok(())
 }
 
+/// The same with a file that stays where it is.
+pub fn keep_copy(name: &str, version: &str, file: &Path) {
+    let go = || -> Result<(), String> {
+        std::fs::create_dir_all(dir()).map_err(|e| e.to_string())?;
+        let copy = dir().join(format!(".copy.{}", std::process::id()));
+        let copied = std::fs::copy(file, &copy).map_err(|e| e.to_string()).and_then(|_| github::sha256_file(&copy));
+        match copied {
+            Ok(sum) => keep(name, version, &sum, &copy),
+            Err(e) => {
+                let _ = std::fs::remove_file(&copy);
+                return Err(e);
+            }
+        }
+        Ok(())
+    };
+    if let Err(e) = go() {
+        eprintln!("pogue: {name}: {e}"); // not translated: for the log
+    }
+}
+
 /// It isn't used here any more.
 pub fn forget(name: &str) {
     let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
@@ -66,6 +109,11 @@ pub fn of(name: &str) -> Option<(Kept, PathBuf)> {
     let k = list(&dir()).remove(name)?;
     let f = whole(&k.sha256)?;
     Some((k, f))
+}
+
+/// All that is kept, by name.
+pub fn all() -> BTreeMap<String, Kept> {
+    list(&dir())
 }
 
 /// A kept file by its checksum, compared with it.

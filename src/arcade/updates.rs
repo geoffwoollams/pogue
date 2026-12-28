@@ -94,6 +94,12 @@ impl Updates for Desk {
     }
 
     fn install(&self, files: &[Ready]) -> Outcome {
+        crate::given::from_desk(|| self.put(files))
+    }
+}
+
+impl Desk {
+    fn put(&self, files: &[Ready]) -> Outcome {
         if self.between.busy.load(Ordering::SeqCst) || jobs::QUEUE_BUSY.load(Ordering::SeqCst) || runtime::update_in_progress().is_some() || !play::all_alive().is_empty() {
             return Outcome::Later;
         }

@@ -9,8 +9,8 @@ from the desk instead, and nothing else about it changes. Its own code says whic
   ... desk_tool.py --files STORE NAME...   name, version, SHA-256 and the file as it was downloaded, or nothing (tabs between)
   ... desk_tool.py --get NAME              downloads one file as it is into the folder POGUE_KEEP
 
-Without POGUE_WANTED it downloads as uwptool.py does, and leaves framework packages in the folder POGUE_KEEP too, by their
-SHA-256: the store has them unpacked only (net/parts.rs gives them to other Pogues).
+Without POGUE_WANTED it downloads as uwptool.py does, and leaves framework packages and Electron in the folder POGUE_KEEP too, by
+their SHA-256: the store has them unpacked only (net/parts.rs gives them to other Pogues).
 
 scripts/make-offline.sh takes table() from here too: a file that is missing in it is missing in both.
 """
@@ -226,12 +226,20 @@ def keeper(uwp, sums, folder):
         names.update((sha256, ("framework/%s/%s" % (name, arch), version)) for version, sha256, _ in all)
         return all
     uwp.framework_offers = offers
+    if hasattr(uwp, "electron_offers"):
+        electrons_of = uwp.electron_offers
+
+        def electrons(arch):
+            all = electrons_of(arch)
+            names.update((sha256, ("electron", version)) for version, sha256, _ in all)
+            return all
+        uwp.electron_offers = electrons
 
     def fetch_and_keep(url, member, out):
         fetch(url, member, out)
         sha256 = sums.get((url, member))
         try:
-            if out.endswith(".appx") and digest(out) == sha256:
+            if (out.endswith(".appx") or names.get(sha256, ("",))[0] == "electron") and digest(out) == sha256:
                 keep(out, sha256, folder, *names.get(sha256, ()))
         except (OSError, KeyError, TypeError) as e:
             print("it isn't kept: %s" % e, file=sys.stderr)

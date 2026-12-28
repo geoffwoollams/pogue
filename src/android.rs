@@ -19,7 +19,7 @@ use crate::downloads::{entry, fetch, free_space, parse, stopped, Entry, Installe
 use crate::jobs::Ctx;
 use crate::netlimit::Net;
 use crate::others::{Game, Source};
-use crate::{github, paths, play, util};
+use crate::{github, given, paths, play, util};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::io::{BufRead, Read};
@@ -36,7 +36,9 @@ static NONE_FOR_HERE: AtomicBool = AtomicBool::new(false);
 pub const EXTENSIONS: [&str; 4] = ["apk", "xapk", "apks", "apkm"];
 
 const LIST_URL: &str = "https://raw.githubusercontent.com/geoffwoollams/waydroid-pogue/main/downloads_waydroid.txt";
-const LIST_FILE: &str = "downloads_waydroid.txt";
+pub const LIST_FILE: &str = "downloads_waydroid.txt";
+/// Before the names of its parts, among those of everything else.
+pub const PLACE: &str = "android/";
 /// For testing: another list (a file or an address), whose own sources may be files and plain http.
 const LIST_VAR: &str = "POGUE_TEST_ANDROID_LIST";
 /// For testing: another folder for the runtime's own files.
@@ -100,6 +102,9 @@ fn read_list(text: &str) -> Vec<Entry> {
 
 /// The list as it is online now.
 fn online_list() -> Result<Vec<Entry>, String> {
+    online_text().map(|l| l.1)
+}
+fn online_text() -> Result<(String, Vec<Entry>), String> {
     let at = test_list();
     let text = match &at {
         Some(p) if !p.contains("://") => std::fs::read_to_string(p).map_err(|e| format!("{p}: {e}"))?,
@@ -114,7 +119,7 @@ fn online_list() -> Result<Vec<Entry>, String> {
         }
     }
     entry(&list, "runtime")?;
-    Ok(list)
+    Ok((text, list))
 }
 
 /// The list the offline installer left, if every file it needs is there (or in place) too.
@@ -124,6 +129,51 @@ fn offline_list() -> Option<Vec<Entry>> {
     let whole = needed(translator_guess()).iter()
         .all(|n| entry(&list, n).is_ok_and(|e| have.has(e) || cache().join(&e.sha256).is_file()));
     whole.then_some(list)
+}
+
+/// What a part of it is called among what Pogue keeps: "android/system".
+fn named(part: &str) -> String {
+    format!("{PLACE}{part}")
+}
+
+/// Where its list is kept, for a computer that gets everything from another one.
+pub fn list_at() -> PathBuf {
+    cache().join(LIST_FILE)
+}
+/// Whether a text is such a list.
+pub fn reads(text: &str) -> bool {
+    entry(&read_list(text), "runtime").is_ok()
+}
+/// What the list here names.
+pub fn list_here() -> Vec<Entry> {
+    std::fs::read_to_string(list_at()).map(|t| read_list(&t)).unwrap_or_default()
+}
+/// Every part that is in place, or waits here as it was downloaded, and where it is so; none when it wasn't kept.
+pub fn parts_here() -> Vec<(Entry, Option<PathBuf>)> {
+    let mut all: Vec<Entry> = Installed::load(dir()).parts.into_iter()
+        .map(|(name, p)| Entry { name, version: p.version, sha256: p.sha256, sources: Vec::new() }).collect();
+    for e in list_here() {
+        if cache().join(&e.sha256).is_file() && all.iter().all(|a| a.sha256 != e.sha256) {
+            all.push(e);
+        }
+    }
+    all.into_iter().map(|e| {
+        let at = [given::dir(), cache()].into_iter().map(|d| d.join(&e.sha256)).find(|f| f.is_file());
+        (e, at)
+    }).collect()
+}
+/// Whether a part of the list is in place here, or lies ready.
+pub fn is_here(sha256: &str) -> bool {
+    Installed::load(dir()).parts.values().any(|p| p.sha256 == sha256) || cache().join(sha256).is_file()
+}
+/// Whether the list here has this file.
+pub fn knows(sha256: &str) -> bool {
+    list_here().iter().any(|e| e.sha256 == sha256)
+}
+/// Lay a checked file of the list where the first Android game looks for it.
+pub fn lay(sha256: &str, file: &Path) -> Result<(), String> {
+    std::fs::create_dir_all(cache()).map_err(|e| format!("{}: {e}", cache().display()))?;
+    crate::consoles::move_in(file, &cache().join(sha256))
 }
 
 /// Whether there is an Android to download for this computer: on an ARM64 one, looked up.
@@ -194,9 +244,9 @@ pub fn set_up(ctx: &Ctx) -> Result<String, String> {
     }
     // what the offline installer left comes first, except to look for something newer
     let offline = if first || incomplete() { offline_list() } else { None };
-    let list = match offline {
-        Some(l) => l,
-        None => online_list().map_err(|e| none_for_here().unwrap_or_else(|| t!("couldn't get the list of downloads: {e}", e)))?,
+    let (text, list) = match offline {
+        Some(l) => (None, l),
+        None => online_text().map(|(t, l)| (Some(t), l)).map_err(|e| none_for_here().unwrap_or_else(|| t!("couldn't get the list of downloads: {e}", e)))?,
     };
     // the runtime says which translator this processor needs
     let guess = needed(translator_guess());
@@ -233,7 +283,7 @@ pub fn set_up(ctx: &Ctx) -> Result<String, String> {
         let _lock = lock_waiting(ctx)?;
         put_runtime(&f)?;
         have.set(runtime)?;
-        let _ = std::fs::remove_file(f);
+        given::keep(&named("runtime"), &runtime.version, &runtime.sha256, &f);
     }
     let names = needed(&check()?.translator);
     if names != guess {
@@ -300,8 +350,13 @@ pub fn set_up(ctx: &Ctx) -> Result<String, String> {
         have.ready = true;
         have.save()?;
     }
-    for f in files.values() {
-        let _ = std::fs::remove_file(f);
+    for (n, f) in &files {
+        let e = entry(&list, n)?;
+        given::keep(&named(n), &e.version, &e.sha256, f);
+    }
+    // (what is kept is compared with it, here and at other computers)
+    if let Some(t) = text {
+        let _ = std::fs::create_dir_all(cache()).and_then(|()| util::write_atomic(&list_at(), t.as_bytes()));
     }
     look_again(ctx);
     // what an older list's downloads left half done

@@ -62,10 +62,15 @@ pub fn update_electron(rt: &Runtime) {
 
 /// The newest Electron that is here: the runner's own, or one that came later.
 pub fn electron_version(rt: &Runtime) -> Option<String> {
-    let of = |dir: PathBuf| std::fs::read_to_string(dir.join("version")).ok().filter(|_| crate::util::is_executable(&dir.join("electron"))).map(|v| v.trim().trim_start_matches('v').to_string());
-    let own = of(rt.root.join("share/wine/electron"));
-    let later = std::fs::read_dir(electrons()).into_iter().flatten().flatten().filter_map(|f| of(f.path()).filter(|v| f.file_name().to_string_lossy() == format!("{v}-x64")));
-    own.into_iter().chain(later).reduce(|a, b| if crate::github::newer(&b, &a) { b } else { a })
+    electron_in(&rt.root.join("share/wine/electron")).into_iter().chain(later_electron()).reduce(|a, b| if crate::github::newer(&b, &a) { b } else { a })
+}
+/// The newest that came later than the runner.
+pub fn later_electron() -> Option<String> {
+    std::fs::read_dir(electrons()).into_iter().flatten().flatten().filter_map(|f| electron_in(&f.path()).filter(|v| f.file_name().to_string_lossy() == format!("{v}-x64")))
+        .reduce(|a, b| if crate::github::newer(&b, &a) { b } else { a })
+}
+fn electron_in(dir: &Path) -> Option<String> {
+    std::fs::read_to_string(dir.join("version")).ok().filter(|_| crate::util::is_executable(&dir.join("electron"))).map(|v| v.trim().trim_start_matches('v').to_string())
 }
 
 fn electrons() -> PathBuf {

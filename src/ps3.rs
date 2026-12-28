@@ -204,7 +204,13 @@ impl Runner for Ps3Pogue {
         (detect::look(place) == detect::Seen::Firmware).then(|| {
             ctx.step(t!("Installing the {console}'s own software", console = c.name()));
             c.ask_with_progress::<serde_json::Value>(ctx, c.command().arg("firmware").arg(place).arg("--progress"))
-                .map(|v| t!("The {console}'s own software is installed ({version})", console = c.name(), version = v["version"].as_str().unwrap_or("?")))
+                .map(|v| {
+                    let version = v["version"].as_str().unwrap_or("?");
+                    if let Some(is) = c.system_software().filter(|is| is == version) {
+                        crate::given::keep_copy(OWN_SOFTWARE, &is, place);
+                    }
+                    t!("The {console}'s own software is installed ({version})", console = c.name(), version)
+                })
         })
     }
 
@@ -390,6 +396,8 @@ const WEEK: u64 = 7 * 24 * 3600;
 /// Not tried again sooner after it failed.
 const REST: u64 = 3 * 24 * 3600;
 /// The most that is taken of either.
+/// System software that the player brought, among what Pogue keeps.
+pub const OWN_SOFTWARE: &str = "own/ps3";
 pub const MOST: u64 = 64 << 20;
 
 /// When each was got, and last tried.
