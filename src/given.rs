@@ -84,7 +84,8 @@ fn put(dir: &Path, name: &str, version: &str, sha256: &str, file: &Path) -> Resu
 pub fn keep_copy(name: &str, version: &str, file: &Path) {
     let go = || -> Result<(), String> {
         std::fs::create_dir_all(dir()).map_err(|e| e.to_string())?;
-        let copy = dir().join(format!(".copy.{}", std::process::id()));
+        static N: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+        let copy = dir().join(format!(".copy.{}.{}", std::process::id(), N.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
         let copied = std::fs::copy(file, &copy).map_err(|e| e.to_string()).and_then(|_| github::sha256_file(&copy));
         match copied {
             Ok(sum) => keep(name, version, &sum, &copy),

@@ -354,7 +354,7 @@ pub fn things() -> Vec<Have> {
                 What::Console(_) => {
                     let (c, part) = files::of_console(&name)?;
                     let p = c.runner().parts().iter().find(|p| p.name == part)?;
-                    let lacks = if p.given.is_some() { From::Nowhere } else { From::Packed };
+                    let lacks = if is_only_the_makers(p) { From::Packed } else { From::Nowhere };
                     from_list(&c.list_here(), part).map_or((String::new(), p.size, lacks), |e| (e.sha256.clone(), p.size, From::Listed(e)))
                 }
                 What::Android => {
@@ -368,6 +368,10 @@ pub fn things() -> Vec<Have> {
             },
         };
         let mut h = have(&name, &give.version, &sum, size, from);
+        // (what isn't needed isn't missed)
+        if matches!(h.from, From::Nowhere) && is_optional(&name) {
+            return None;
+        }
         h.part.title = give.title;
         if matches!(kind, What::Own | What::Art | What::Font | What::Known | What::List | What::Live) {
             h.part.arch.clear();
@@ -462,6 +466,9 @@ pub fn with_packed(ctx: &Ctx, all: Vec<Have>) -> (Vec<Have>, Vec<Part>) {
                 }
             }
         }
+        if matches!(h.from, From::Nowhere) && is_optional(&h.part.name) {
+            continue;
+        }
         if matches!(h.from, From::Nowhere) || !is_sound(&h.part) {
             not.push(h.part);
         } else {
@@ -471,16 +478,32 @@ pub fn with_packed(ctx: &Ctx, all: Vec<Have>) -> (Vec<Have>, Vec<Part>) {
     (out, not)
 }
 
+/// Whether what is there of a console's part is as its maker made it: a player has patches of their own beside others.
+fn is_only_the_makers(p: &crate::consoles::Part) -> bool {
+    p.name == RUNTIME && p.given.is_none()
+}
+
+/// What a console can do without.
+fn is_optional(name: &str) -> bool {
+    files::of_console(name).is_some_and(|(c, part)| c.runner().parts().iter().any(|p| p.name == part && p.optional))
+}
+
 fn can_pack(name: &str) -> bool {
     match what(name) {
         What::Wine | What::DosBox | What::Runner => true,
-        What::Console(_) => files::of_console(name).is_some_and(|(c, part)| c.runner().parts().iter().any(|p| p.name == part && p.given.is_none())),
+        What::Console(_) => files::of_console(name).is_some_and(|(c, part)| c.runner().parts().iter().any(|p| p.name == part && is_only_the_makers(p))),
         _ => false,
     }
 }
 
 /// What is installed as an archive like its maker's, kept for the next one who needs it.
 fn pack(ctx: &Ctx, p: &Part) -> Result<(String, PathBuf), String> {
+    // (one at a time: another computer may ask for the same)
+    static ONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
+    if ctx.cancelled() {
+        return Err("it was stopped".into());
+    }
     let kept = format!("{}{}", given::PACKED, p.name);
     if let Some((k, f)) = given::of(&kept).filter(|(k, _)| k.version == p.version) {
         return Ok((k.sha256, f));
@@ -492,12 +515,12 @@ fn pack(ctx: &Ctx, p: &Part) -> Result<(String, PathBuf), String> {
         What::Runner => (runners_part(p).and_then(|q| runners::place(q.name)).ok_or("it isn't here")?, "runner"),
         What::Console(_) => {
             let (c, part) = files::of_console(&p.name).ok_or("no such console")?;
-            let q = c.runner().parts().iter().find(|q| q.name == part && q.given.is_none()).ok_or("no such part")?;
-            (c.dir().join(q.into), if q.only.is_some() { "packed/patches" } else { "" })
+            let q = c.runner().parts().iter().find(|q| q.name == part && is_only_the_makers(q)).ok_or("no such part")?;
+            (c.dir().join(q.into), "")
         }
         _ => return Err("it can't be".into()),
     };
-    if !dir.is_dir() {
+    if !dir.is_dir() || dir.is_symlink() {
         return Err(format!("{}: it isn't there", dir.display())); // not translated: for the log
     }
     ctx.step(t!("Getting: {what}", what = label(p)));
@@ -511,6 +534,10 @@ fn pack(ctx: &Ctx, p: &Part) -> Result<(String, PathBuf), String> {
         let mut tar = std::process::Command::new("nice");
         // (nobody's name or number goes along)
         tar.args(["tar", "--sort=name", "--owner=0", "--group=0", "--numeric-owner", "-cf"]).arg(&out).arg("-C").arg(&dir);
+        tar.args(["--anchored", "--no-wildcards", "--exclude=./user_settings.py"]);
+        for link in leading_out(&dir) {
+            tar.arg(std::ffi::OsString::from_iter(["--exclude=./".as_ref(), link.as_os_str()]));
+        }
         if !inside.is_empty() {
             tar.arg(format!("--transform=flags=rh;s,^\\.,{inside},"));
         }
@@ -521,6 +548,34 @@ fn pack(ctx: &Ctx, p: &Part) -> Result<(String, PathBuf), String> {
     })();
     let _ = std::fs::remove_file(&out);
     r
+}
+
+/// The links in a folder that lead to something else on this computer, by their places in it. ("/" itself says nothing, and
+/// is what a Wine prefix has as its Z:.)
+fn leading_out(dir: &Path) -> Vec<PathBuf> {
+    let (mut out, mut todo) = (Vec::new(), vec![PathBuf::new()]);
+    while let Some(at) = todo.pop() {
+        for f in std::fs::read_dir(dir.join(&at)).into_iter().flatten().flatten() {
+            let place = at.join(f.file_name());
+            match f.file_type() {
+                Ok(t) if t.is_dir() => todo.push(place),
+                Ok(t) if t.is_symlink() => {
+                    let to = std::fs::read_link(f.path()).unwrap_or_default();
+                    let mut deep = at.iter().count();
+                    let stays = to == Path::new("/") || to.components().all(|c| match c {
+                        std::path::Component::Normal(_) => { deep += 1; true }
+                        std::path::Component::ParentDir if deep > 0 => { deep -= 1; true }
+                        c => c == std::path::Component::CurDir,
+                    });
+                    if !stays {
+                        out.push(place);
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    out
 }
 
 /// The folder what is kept lies in, or the first one above it that is there.
@@ -1363,10 +1418,23 @@ mod tests {
         assert_eq!(names(&[part("art/1.png")]), "Pictures");
     }
 
-    /// Only what is installed as it came can be packed again: nothing of a player's.
+    #[test]
+    fn links_that_lead_away_stay_here() {
+        let dir = std::env::temp_dir().join(format!("pogue-links-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("a/b")).unwrap();
+        for (to, at) in [("../c", "a/b/in"), ("../../..", "a/b/out"), ("/etc/passwd", "a/file"), ("/", "z"), ("b/../../a", "a/round"), ("..", "up")] {
+            std::os::unix::fs::symlink(to, dir.join(at)).unwrap();
+        }
+        let mut out = leading_out(&dir);
+        out.sort();
+        assert_eq!(out, ["a/b/out", "a/file", "up"].map(PathBuf::from));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Only what is installed as it came can be packed again: a player has patches of their own beside others.
     #[test]
     fn only_programs_are_packed_again() {
         assert!(["wine-pogue", "psp/runtime", "ps2/runtime"].into_iter().all(can_pack));
-        assert!(!["own/ps2/bios.bin", "framework/A/x64", "list/downloads_psp.txt", "psp/data", "ps3/firmware"].into_iter().any(can_pack));
+        assert!(!["own/ps2/bios.bin", "framework/A/x64", "list/downloads_psp.txt", "ps2/patches", "xbox360/patches", "ps3/patches", "ps3/firmware"].into_iter().any(can_pack));
     }
 }
