@@ -1,10 +1,11 @@
 //! Regular Windows games and apps (not UWP): set up from an installer (.exe or .msi), an install disc, a folder they
 //! are installed in, or the game's program itself (Windows 3.x and DOS ones too: Wine runs those with winevdm, the DOS
 //! ones in DOSBox), each in a Wine prefix of its own, and run with wine-pogue's Wine
-//! (with its DXVK and vkd3d-proton for Direct3D 10 to 12), or with umu-run (Proton) when chosen.
+//! (with its DXVK and vkd3d-proton for Direct3D 10 to 12), or with plain Wine, GE-Proton (runners.rs) or umu-run when chosen.
 //!
 //! Each one is a file in ~/.local/share/pogue/windows/<id>.json, its icon (taken from its program) beside it.
 use crate::jobs::{Ctx, UiEvent};
+use crate::runners::{self, prefix::Home, Family};
 use crate::runtime::Runtime;
 use crate::{lnk, paths, play, procs, util};
 use serde::{Deserialize, Serialize};
@@ -12,20 +13,66 @@ use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-#[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Runner {
     /// wine-pogue's own Wine build, with DXVK and vkd3d-proton put in the prefix ("WineUwp" in games saved before 0.5).
     #[default]
-    #[serde(alias = "WineUwp")]
     WinePogue,
     /// umu-run: Proton, as Steam runs Windows games (it sets the prefix up itself, and downloads Proton the first time).
     Umu,
+    /// One that Pogue downloads for whoever wants it, whichever version of it is here.
+    Other(Family),
+}
+
+/// A game's file names a family beside `runner`, which is wine-pogue then: a Pogue that doesn't know families reads it too,
+/// and plays the game on that.
+mod saved_runner {
+    use super::{Family, Runner};
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+    #[derive(Serialize, Deserialize, Default)]
+    enum Known {
+        #[default]
+        #[serde(alias = "WineUwp")]
+        WinePogue,
+        Umu,
+    }
+    #[derive(Serialize, Deserialize)]
+    struct Saved {
+        #[serde(default)]
+        runner: Known,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        runner_family: Option<String>,
+    }
+
+    pub fn serialize<S: Serializer>(r: &Runner, s: S) -> Result<S::Ok, S::Error> {
+        Saved { runner: if *r == Runner::Umu { Known::Umu } else { Known::WinePogue }, runner_family: r.family().map(|f| f.key().into()) }.serialize(s)
+    }
+    pub fn deserialize<'d, D: Deserializer<'d>>(d: D) -> Result<Runner, D::Error> {
+        let s = Saved::deserialize(d)?;
+        Ok(match (s.runner_family.as_deref().and_then(Family::from_key), s.runner) {
+            (Some(f), _) => Runner::Other(f),
+            (None, Known::Umu) => Runner::Umu,
+            (None, Known::WinePogue) => Runner::WinePogue,
+        })
+    }
 }
 
 impl Runner {
+    pub fn family(self) -> Option<Family> {
+        match self {
+            Runner::Other(f) => Some(f),
+            _ => None,
+        }
+    }
+    /// The game's prefix is wine-pogue's: all but Umu's, which is Proton's own.
+    pub fn on_ours(self) -> bool {
+        self != Runner::Umu
+    }
     pub fn label(self) -> &'static str {
         match self {
             Runner::WinePogue => t!("wine-pogue's Wine"),
+            Runner::Other(f) => f.name(),
             Runner::Umu => "Proton (umu-run)",
         }
     }
@@ -75,6 +122,7 @@ pub struct WinGame {
     pub prefix: PathBuf,
     /// Pogue made the prefix: removing the game may offer to delete it.
     pub created_prefix: bool,
+    #[serde(flatten, with = "saved_runner")]
     pub runner: Runner,
     pub mangohud: bool,
     pub gamemode: bool,
@@ -677,7 +725,7 @@ fn make_prefix(ctx: &Ctx, rt: &Runtime, prefix: &Path, runner: Runner, quiet: bo
 
 pub fn check_32bit(rt: &Runtime, exe: &Path, runner: Runner) -> Result<(), String> {
     let kind = crate::peicon::kind(exe);
-    if runner == Runner::WinePogue && kind.is_retro() && !rt.has_32bit() {
+    if runner.on_ours() && kind.is_retro() && !rt.has_32bit() {
         let (file, version) = (exe.file_name().unwrap_or_default().to_string_lossy(), rt.wine_version().unwrap_or_else(|| "?".into()));
         return Err(if kind == crate::peicon::ExeKind::Dos {
             t!("{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the \
@@ -925,6 +973,16 @@ pub fn title_from_exe(exe: &Path) -> String {
 pub fn run_installer(ctx: &Ctx, rt: &Runtime, installer: &Path, prefix: &Path, runner: Runner) -> Result<Vec<Program>, String> {
     check_32bit(rt, installer, runner)?;
     ensure_prefix(ctx, rt, prefix, runner)?;
+    let other = match runner {
+        // (DOS and Windows 3.x are wine-pogue's)
+        Runner::Other(f) if f.installed() && GameKind::of(installer) == GameKind::Windows => Some((f, runners::prefix::home(f, prefix))),
+        _ => None,
+    };
+    if let Some((f, home)) = &other {
+        ctx.step(t!("Making a prefix for {runner}", runner = f.name()));
+        home.ready(*f)?;
+    }
+    let runner = if other.is_none() && runner != Runner::Umu { Runner::WinePogue } else { runner };
     let before = snapshot(prefix);
     let msi = installer.extension().map(|e| e.eq_ignore_ascii_case("msi")).unwrap_or(false);
     ctx.step(t!("Installer running: finish it in its own window ({file})", file = installer.file_name().unwrap_or_default().to_string_lossy()));
@@ -938,6 +996,10 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, installer: &Path, prefix: &Path, r
             let mut c = Command::new(umu().ok_or(t!("umu-run isn't installed"))?);
             umu_env(&mut c, prefix);
             c
+        }
+        Runner::Other(_) => {
+            let (f, home) = other.as_ref().expect("set above");
+            runners::command(*f, home, &[], &installer.parent().map(Path::to_path_buf).into_iter().collect::<Vec<_>>())?
         }
     };
     if msi {
@@ -961,7 +1023,13 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, installer: &Path, prefix: &Path, r
     }
     let rc = rc?;
     ctx.step(t!("Waiting for the installer's programs to finish"));
-    wait_prefix(rt, prefix, runner, None);
+    match &other {
+        Some((_, home)) => {
+            wait_prefix(rt, &home.prefix(), runner, None);
+            home.share();
+        }
+        None => wait_prefix(rt, prefix, runner, None),
+    }
     if let Some((d, _)) = &drive {
         d.remove();
     }
@@ -1054,7 +1122,7 @@ fn wait_prefix(rt: &Runtime, prefix: &Path, runner: Runner, mut stop: Option<&mu
                 std::thread::sleep(std::time::Duration::from_millis(500));
             }
         }
-        Runner::Umu => {
+        Runner::Umu | Runner::Other(_) => {
             let m = procs::Matcher { prefix: Some(prefix.to_path_buf()), ..Default::default() };
             let mut quiet = 0;
             loop {
@@ -1113,7 +1181,7 @@ pub fn add(ctx: &Ctx, rt: &Runtime, g: &WinGame, launcher: bool) -> Result<Strin
         None => ctx.line(t!("(the program has no icon of its own)")),
         Some(IconFrom::Own) => {}
     }
-    if crate::peicon::kind(&g.exe) == crate::peicon::ExeKind::Dos && g.runner == Runner::WinePogue && Runtime::dosbox().is_none() {
+    if crate::peicon::kind(&g.exe) == crate::peicon::ExeKind::Dos && g.runner.on_ours() && Runtime::dosbox().is_none() {
         ctx.warning(t!("Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"));
     }
     // a game knownapps.json knows: its name, options and pictures
@@ -1478,7 +1546,38 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     }
     let (log, file) = play::new_log(key);
     let mut managed = false;
-    let mut cmd = match g.runner {
+    let runner = runners::effective(g);
+    if let Some(f) = g.runner.family().filter(|_| runner == Runner::WinePogue) {
+        eprintln!("pogue: {} isn't here for {}: it runs with wine-pogue", f.name(), g.title); // not translated: for the log
+    }
+    // (another family has a prefix of its own)
+    let home = match runner {
+        Runner::Other(f) => {
+            let home = runners::prefix::home(f, &g.prefix);
+            // (the game's own comes first: it is where its files and saves are kept)
+            if !g.prefix.join("system.reg").exists() && rt.installed() {
+                if let Err(e) = make_prefix(&Ctx::quiet(), rt, &g.prefix, Runner::WinePogue, true) {
+                    return fail(session, e);
+                }
+            }
+            if !cd_images(g).is_empty() && rt.installed() {
+                cd_drive(rt, &g.prefix);
+            }
+            if let Err(e) = home.ready(f) {
+                return fail(session, e);
+            }
+            Some(home)
+        }
+        _ => None,
+    };
+    let prefix = home.as_ref().map_or_else(|| g.prefix.clone(), Home::prefix);
+    let wrap = || {
+        let mut wrap: Vec<String> = Vec::new();
+        if g.mangohud && util::have("mangohud") { wrap.push("mangohud".into()) }
+        if g.gamemode && util::have("gamemoderun") { wrap.push("gamemoderun".into()) }
+        wrap
+    };
+    let mut cmd = match runner {
         Runner::WinePogue => {
             if !rt.installed() {
                 return fail(session, t!("wine-pogue isn't installed: open Pogue once to set it up").into());
@@ -1493,9 +1592,7 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
                     crate::runtime::update_prefix(rt, &g.prefix);
                 }
             }
-            let mut wrap: Vec<String> = Vec::new();
-            if g.mangohud && util::have("mangohud") { wrap.push("mangohud".into()) }
-            if g.gamemode && util::have("gamemoderun") { wrap.push("gamemoderun".into()) }
+            let mut wrap = wrap();
             wrap.push(rt.wine_bin().join("wine").to_string_lossy().to_string());
             let mut c = Command::new(&wrap[0]);
             c.args(&wrap[1..]);
@@ -1504,14 +1601,19 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
         }
         Runner::Umu => {
             let Some(umu) = umu() else { return fail(session, t!("umu-run isn't installed (it comes with Lutris, or as the umu-launcher package)").into()) };
-            let mut wrap: Vec<String> = Vec::new();
-            if g.mangohud && util::have("mangohud") { wrap.push("mangohud".into()) }
-            if g.gamemode && util::have("gamemoderun") { wrap.push("gamemoderun".into()) }
+            let mut wrap = wrap();
             wrap.push(umu.to_string_lossy().to_string());
             let mut c = Command::new(&wrap[0]);
             c.args(&wrap[1..]);
             umu_env(&mut c, &g.prefix);
             c
+        }
+        Runner::Other(f) => {
+            let open: Vec<PathBuf> = [g.install_dir(), g.workdir()].into_iter().chain(cd_images(g).iter().filter_map(|i| i.parent().map(Path::to_path_buf))).collect();
+            match runners::command(f, home.as_ref().expect("made above"), &wrap(), &open) {
+                Ok(c) => c,
+                Err(e) => return fail(session, e),
+            }
         }
     };
     if managed {
@@ -1525,16 +1627,19 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     if g.exe.extension().map(|e| e.eq_ignore_ascii_case("bat")).unwrap_or(false) {
         cmd.args(["cmd", "/c"]);
     }
-    cmd.arg(&g.exe).args(split_args(&g.args)).current_dir(g.workdir()).stdin(Stdio::null());
+    let seen = |p: PathBuf| home.as_ref().map_or_else(|| p.clone(), |h| h.seen(&p));
+    cmd.arg(seen(g.exe.clone())).args(split_args(&g.args)).current_dir(seen(g.workdir())).stdin(Stdio::null());
     match file.and_then(|f| Some((f.try_clone().ok()?, f))) {
         Some((a, b)) => { cmd.stdout(a).stderr(b); }
         None => { cmd.stdout(Stdio::null()).stderr(Stdio::null()); }
     }
     // a Windows game installed from a disc: its disc in the prefix's CD drive (D:) while it plays, taken out after
-    let _disc = match (g.kind(), g.runner, cd_images(&g).first()) {
-        (GameKind::Windows, Runner::WinePogue, Some(image)) => {
-            cd_drive(rt, &g.prefix);
-            match crate::iso::insert_disc(&g.prefix, image, &g.title) {
+    let _disc = match (g.kind(), runner, cd_images(&g).first()) {
+        (GameKind::Windows, Runner::WinePogue | Runner::Other(_), Some(image)) => {
+            if home.is_none() {
+                cd_drive(rt, &g.prefix);
+            }
+            match crate::iso::insert_disc(&prefix, image, &g.title) {
                 Ok(d) => Some(d),
                 Err(e) => return fail(session, e),
             }
@@ -1546,16 +1651,19 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
         Err(e) => return fail(session, t!("couldn't start Wine: {e}", e)),
     };
     let pgid = child.id() as i32;
-    match g.runner {
-        Runner::WinePogue => session.started(pgid, Some(&g.prefix), Some(rt.wine_bin().join("wineserver"))),
-        Runner::Umu => session.started(pgid, Some(&g.prefix), None),
+    match runner {
+        Runner::WinePogue => session.started(pgid, Some(&prefix), Some(rt.wine_bin().join("wineserver"))),
+        Runner::Umu => session.started(pgid, Some(&prefix), None),
+        // (Proton's runs in a container)
+        Runner::Other(f) => session.started(pgid, Some(&prefix), runners::wineserver(f).filter(|_| f == Family::Wine)),
     }
     let mut closing = play::Closing::default();
     // (closing DOSBox's window saves nothing in a DOS game)
-    let ask = || g.kind() != GameKind::Dos && play::ask_to_close(pgid, &g.prefix);
+    let ask = || g.kind() != GameKind::Dos && play::ask_to_close(pgid, &prefix);
     let stop_all = |rt: &Runtime| {
         unsafe { libc::kill(-pgid, libc::SIGTERM) };
-        match g.runner {
+        match runner {
+            Runner::Other(f) => home.iter().for_each(|h| runners::kill(f, h)),
             Runner::WinePogue => rt.kill_prefix(&g.prefix),
             Runner::Umu => {
                 let m = procs::Matcher { prefix: Some(g.prefix.clone()), ..Default::default() };
@@ -1575,7 +1683,7 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     };
     // a launcher that starts the game and exits: the game runs on in the prefix until it closes. Once its own processes
     // are gone the library shows Play again, while the prefix shuts down (wineserver -w, below)
-    if !closing.ended() && g.runner == Runner::WinePogue {
+    if !closing.ended() && runner == Runner::WinePogue {
         play::wait_game_gone(pgid, || {
             if closing.end_now(&session, ask) {
                 stop_all(rt);
@@ -1584,10 +1692,13 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
         session.game_exited();
     }
     if !closing.ended() {
-        wait_prefix(rt, &g.prefix, g.runner, Some(&mut || closing.end_now(&session, ask)));
+        wait_prefix(rt, &prefix, runner, Some(&mut || closing.end_now(&session, ask)));
         if closing.ended() {
             stop_all(rt);
         }
+    }
+    if let Some(h) = &home {
+        h.settle();
     }
     let stopped = play::stop_requested();
     let error = (!stopped && status != 0).then(|| last_error(&log)).flatten();

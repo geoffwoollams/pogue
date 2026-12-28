@@ -1243,6 +1243,8 @@ impl Gui {
         ui.label(RichText::new(t!("What games run on")).bold());
         self.updates_inline(ui);
         ui.add_space(6.0);
+        self.runners_settings(ui);
+        ui.add_space(6.0);
         if let Some(r) = self.check_result.clone() {
             if r.error {
                 ui.colored_label(super::theme::warn(ui), &r.text);

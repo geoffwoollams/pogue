@@ -537,8 +537,9 @@ pub fn game(app: &App) -> Value {
         Some(g) => {
             v["kind"] = json!(g.label());
             if let Some(w) = g.is_windows().then(|| crate::wingames::load(g.native_id())).flatten() {
-                v["runner"] = match w.runner {
+                v["runner"] = match crate::runners::effective(&w) {
                     crate::wingames::Runner::Umu => json!({ "kind": "umu-run (Proton)" }),
+                    crate::wingames::Runner::Other(f) => json!({ "kind": f.name(), "version": f.version() }),
                     crate::wingames::Runner::WinePogue => runner(&crate::runtime::Runtime::current(&settings)),
                 };
                 v["settings"] = json!({
@@ -547,6 +548,10 @@ pub fn game(app: &App) -> Value {
                     "type": w.kind().label(), "program_type": format!("{:?}", crate::peicon::kind(&w.exe)),
                 });
                 v["prefix"] = folder(&w.prefix);
+                if let Some(f) = w.runner.family() {
+                    v["chosen_runner"] = json!(f.name());
+                    v["runner_prefix"] = folder(&crate::runners::prefix::runs_in(&w));
+                }
             }
             if g.source == crate::others::Source::Android {
                 v["runner"] = json!({ "kind": "waydroid-pogue", "version": crate::android::version(), "parts": crate::android::parts() });

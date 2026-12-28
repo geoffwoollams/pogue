@@ -96,7 +96,8 @@ enum Kind {
 /// The places of a game: what they are called in the file, and where they are at this computer.
 struct Places {
     kind: Kind,
-    prefix: Option<PathBuf>,
+    /// The prefix whose registry the game has.
+    registry: Option<PathBuf>,
     all: Vec<(String, PathBuf)>,
     /// Of a Store app: the only folder of the user's that is its own.
     app: Option<PathBuf>,
@@ -111,7 +112,7 @@ impl Places {
         use crate::others::Source;
         let native = id.split_once(':').map_or("", |i| i.1);
         let mut all = Vec::new();
-        let (mut prefix, mut app) = (None, None);
+        let (mut prefix, mut registry, mut app) = (None, None, None);
         let kind = match crate::others::source_of(id) {
             Some(Source::Linux) => {
                 let k = Console::Linux.known(native)?;
@@ -124,6 +125,7 @@ impl Places {
                 let g = crate::wingames::load(native)?;
                 all.push(("game".to_string(), real(&crate::bundle::game_root(&g))));
                 prefix = Some(g.prefix.clone());
+                registry = Some(crate::runners::prefix::runs_in(&g));
                 if g.kind() == crate::wingames::GameKind::Windows { Kind::Windows } else { Kind::Old }
             }
             Some(_) => return None,
@@ -143,7 +145,7 @@ impl Places {
             }
             all.push(("all".into(), real(&p.join("drive_c/ProgramData"))));
         }
-        Some(Places { kind, prefix, all, app })
+        Some(Places { kind, registry: registry.or(prefix), all, app })
     }
 
     /// What a file is called in the saves; None: it isn't one.
@@ -192,14 +194,18 @@ fn key_of(line: &str) -> Option<String> {
     Some(line.strip_prefix('[')?.rsplit_once(']')?.0.replace("\\\\", "\\"))
 }
 
-/// The games' sections, by their key in small letters: how it is written, and the lines of values in it.
 fn sections(text: &str) -> BTreeMap<String, (String, Vec<&str>)> {
+    sections_of(text, &is_a_games)
+}
+
+/// The sections of these keys, by the key in small letters: how it is written, and the lines of values in it.
+pub(crate) fn sections_of<'a>(text: &'a str, wanted: &dyn Fn(&str) -> bool) -> BTreeMap<String, (String, Vec<&'a str>)> {
     let mut all: BTreeMap<String, (String, Vec<&str>)> = BTreeMap::new();
     let mut now: Option<String> = None;
     let mut more = false;
     for l in text.lines() {
         if let Some(k) = key_of(l).filter(|_| !more) {
-            now = is_a_games(&k).then(|| k.to_lowercase());
+            now = wanted(&k).then(|| k.to_lowercase());
             if let Some(n) = &now {
                 all.insert(n.clone(), (l.rsplit_once(']').map_or(l, |x| x.0).to_string() + "]", Vec::new()));
             }
@@ -387,7 +393,7 @@ fn look(session: &Path, id: &str) -> io::Result<Vec<Found>> {
                     Ok(())
                 })?;
                 for f in REGISTRY {
-                    let Some(at) = places.prefix.as_ref().map(|p| real(&p.join(f))) else { continue };
+                    let Some(at) = places.registry.as_ref().map(|p| real(&p.join(f))) else { continue };
                     let Some(now) = at.strip_prefix(&over).ok().map(|r| up.join(r)).filter(|n| n.symlink_metadata().is_ok_and(|m| m.is_file())) else { continue };
                     let text = |p: &Path| std::fs::read(p).map(|b| String::from_utf8_lossy(&b).to_string()).unwrap_or_default();
                     let new = changed_sections(&text(&at), &text(&now));
@@ -585,7 +591,7 @@ pub fn put(session: &str, s: &Came, most: u64, tell: &mut dyn FnMut(u64)) -> io:
                 }
                 ("registry", Some(p)) => {
                     let new = String::from_utf8(std::fs::read(&from)?).map_err(|_| bad("the registry"))?;
-                    let Some(at) = p.prefix.as_ref().map(|p| real(&p.join(format!("{rel}.reg")))) else { return Err(bad("the registry")) };
+                    let Some(at) = p.registry.as_ref().map(|p| real(&p.join(format!("{rel}.reg")))) else { return Err(bad("the registry")) };
                     std::fs::write(&from, with_sections(&String::from_utf8_lossy(&std::fs::read(&at)?), &new))?;
                     into_layer(&uppers, &from, &at)?;
                 }

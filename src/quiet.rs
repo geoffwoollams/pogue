@@ -162,7 +162,7 @@ pub fn nothing_runs() -> bool {
         return false;
     }
     let real = |d: PathBuf| std::fs::canonicalize(&d).unwrap_or(d);
-    let mut dirs = vec![real(paths::runners())];
+    let mut dirs = vec![real(paths::runners()), real(crate::runners::dir())];
     dirs.extend(crate::consoles::Console::ALL.into_iter().filter(|c| c.installed()).map(|c| real(c.dir())));
     !crate::procs::programs().iter().any(|e| dirs.iter().any(|d| e.starts_with(d)))
 }
@@ -348,6 +348,9 @@ impl Helper {
             }
             for c in &found.consoles {
                 self.put(&daily::console_name(*c), |ctx| c.set_up(ctx))?;
+            }
+            for f in &found.runners {
+                self.put(f.name(), |ctx| crate::runners::set_up(ctx, *f))?;
             }
         }
         Ok(false)

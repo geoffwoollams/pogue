@@ -731,7 +731,7 @@ pub fn from_wingame(g: &wingames::WinGame) -> Game {
         launch: Vec::new(),
         uninstall: None,
         open_launcher: None,
-        matcher: Matcher { prefix: Some(g.prefix.clone()), hint: g.exe.parent().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string()), ..Default::default() },
+        matcher: Matcher { prefix: Some(crate::runners::prefix::runs_in(g)), hint: g.exe.parent().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string()), ..Default::default() },
         kind: Some(g.kind()),
         system: None,
         known: g.known.as_ref().map(|k| k.id.clone()),

@@ -81,7 +81,7 @@ fn run_other(id: &str, from_gui: bool) -> i32 {
         let Some(g) = crate::wingames::load(game.native_id()) else { return 1 };
         let rt = Runtime::current(&settings);
         // it runs on wine-pogue's Wine: brought up to date first, as for a UWP app
-        if !from_gui && g.runner == crate::wingames::Runner::WinePogue && crate::updates::before_run(&settings, &rt, &g.title) {
+        if !from_gui && crate::runners::effective(&g) == crate::wingames::Runner::WinePogue && crate::updates::before_run(&settings, &rt, &g.title) {
             if let Some(exe) = crate::selfinstall::exe_path() {
                 crate::selfinstall::restart(&exe);
             }

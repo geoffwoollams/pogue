@@ -36,7 +36,7 @@ pub fn run(ctx: &Ctx, rt: &Runtime, req: Request) -> Result<PathBuf, String> {
     let _ = std::fs::remove_dir_all(&staging);
     // what a start puts into the prefix (Wine Mono, Visual Basic ...), for a game that hasn't been started yet
     if g.kind() == GameKind::Windows && g.exe.is_file() {
-        if g.runner == Runner::WinePogue {
+        if g.runner.on_ours() {
             crate::runtime::wait_for_prefix(&g.prefix);
             crate::vcredist::install_for(rt, &g.exe, &g.prefix, &g.directx);
         }
@@ -147,6 +147,8 @@ impl Plan {
         }
         if g.runner == Runner::Umu {
             ctx.warning(t!("{title} runs with Proton here: the copy runs it with wine-pogue's Wine", title = req.title));
+        } else if let Some(f) = g.runner.family() {
+            ctx.warning(t!("{title} runs with {runner} here: the copy runs it with wine-pogue's Wine", title = req.title, runner = f.name()));
         }
         let src_user = crate::saves::user_dir(&prefix).and_then(|u| u.file_name().map(|n| n.to_string_lossy().to_string()))
             .unwrap_or_else(|| std::env::var("USER").unwrap_or_default());

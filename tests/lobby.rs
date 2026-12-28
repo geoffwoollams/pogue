@@ -761,6 +761,73 @@ fn sent_to_another_pogue_and_never_from_a_station() {
     assert!(files(&cleo.received()).is_empty() && !cleo.data("ps2").exists());
 }
 
+/// A Windows game that is set to run on another runner brings it along: to one who has no internet, unchecked and said so; one
+/// whose list names another file takes the game alone.
+#[test]
+fn a_windows_game_brings_its_runner() {
+    if !inside("a_windows_game_brings_its_runner") || std::env::consts::ARCH != "x86_64" {
+        return;
+    }
+    let mut net = Net::new("runner");
+    let srv = net.dir.join("srv");
+    let list = |name: &str| {
+        let bin = srv.join(name).join("wine-9.9/bin");
+        std::fs::create_dir_all(&bin).unwrap();
+        std::fs::write(bin.join("wine"), format!("#!/bin/sh\n# {name}\n")).unwrap();
+        std::fs::set_permissions(bin.join("wine"), std::fs::Permissions::from_mode(0o755)).unwrap();
+        let file = srv.join(format!("{name}.tar.xz"));
+        run(Command::new("tar").arg("-cJf").arg(&file).arg("-C").arg(srv.join(name)).arg("wine-9.9"));
+        let sum = run(Command::new("sha256sum").arg(&file))[..64].to_string();
+        std::fs::write(srv.join(format!("{name}.list")), format!("wine 9.9 {sum} 0 {}\n", file.display())).unwrap();
+        srv.join(format!("{name}.list"))
+    };
+    let (good, other, none) = (list("good"), list("other"), srv.join("none"));
+    // (a wine-pogue that does nothing: the game's prefix is made with it)
+    let ours = srv.join("ours/bin");
+    std::fs::create_dir_all(&ours).unwrap();
+    std::fs::create_dir_all(srv.join("ours/share/wine/uwp")).unwrap();
+    for name in ["wine", "wineboot", "wineserver", "../share/wine/uwp/uwptool.py"] {
+        std::fs::write(ours.join(name), "#!/bin/sh\nmkdir -p \"$WINEPREFIX/drive_c/windows\"\n[ -e \"$WINEPREFIX/system.reg\" ] || echo 'WINE REGISTRY Version 2' > \"$WINEPREFIX/system.reg\"\n").unwrap();
+        std::fs::set_permissions(ours.join(name), std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    let [ana, ben, cleo] = &mut net.all[..] else { unreachable!() };
+    let with = |s: &Station, list: &Path, args: &[&str]| {
+        let mut c = s.with(args, &none);
+        c.env("POGUE_TEST_RUNNERS_LIST", list);
+        c
+    };
+    let exe = ana.home.join("games/Kites/kites.exe");
+    std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
+    std::fs::create_dir_all(ana.data("windows")).unwrap();
+    std::fs::write(&exe, "MZ kites").unwrap();
+    let game = serde_json::json!({ "id": "kites", "title": "Kites", "exe": exe, "prefix": ana.data("prefixes/default"), "kind": "Windows",
+                                   "runner": "WinePogue", "runner_family": "wine" });
+    std::fs::write(ana.data("windows/kites.json"), game.to_string()).unwrap();
+    run(&mut with(ana, &good, &["--test-runner", "get", "wine"]));
+    let runner = |s: &Station| std::fs::read_to_string(s.data("wine-runners/wine-9.9/bin/wine")).ok();
+    assert!(runner(ana).is_some_and(|t| t.contains("# good")));
+    for (to, its, name) in [(&*ben, &none, "Ben PC"), (&*cleo, &other, "Cleo PC")] {
+        std::fs::write(to.home.join(".config/pogue/settings.json"), format!(r#"{{"network_name":"{name}"}}"#)).unwrap();
+        let code = to.home.join("code").display().to_string();
+        let mut there = with(to, its, &["--net-test-receive", &code]).env("POGUE_TEST_ONCE", "1").env("WINE_UWP_DIR", srv.join("ours")).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        let o = with(ana, &good, &["--net-test-send", name, &code, "win:kites"]).output().unwrap();
+        if !o.status.success() {
+            let _ = there.kill();
+        }
+        let there = there.wait_with_output().unwrap();
+        let said = format!("{o:?}\n{}{}", String::from_utf8_lossy(&there.stdout), String::from_utf8_lossy(&there.stderr));
+        assert!(o.status.success(), "{said}");
+        if name == "Ben PC" {
+            assert!(said.contains("unchecked: Wine; refused: \n") && runner(to).is_some_and(|t| t.contains("# good")), "{said}");
+        } else {
+            assert!(said.contains("unchecked: ; refused: Wine\n") && runner(to).is_none(), "{said}");
+        }
+        assert!(files(&to.received()).iter().any(|f| f.ends_with("kites.exe")), "{said}");
+        // and the game is set to it, whether it came or not
+        assert!(files(&to.data("windows")).iter().any(|f| std::fs::read_to_string(f).unwrap_or_default().contains(r#""runner_family": "wine""#)), "{said}");
+    }
+}
+
 /// Joined without an invite by one who has the game; declined, taken back, sent away; and a download that is cut off goes on.
 #[test]
 fn joined_declined_and_cut_off() {

@@ -48,6 +48,7 @@
 # - then Pogue's first setup runs (pogue --fetch-frameworks: its prefixes, the Windows 3.x runtimes, DOSBox-X), finding
 #   everything there already.
 # Anything new Pogue or wine-pogue downloads on players' machines belongs here too, put where they keep it.
+# Not in it: the other runners for Windows games (src/runners.txt), which only come when the player downloads them in Settings.
 #
 # Usage: scripts/make-offline.sh [--pogue FILE] [--runner FILE]
 #   --pogue FILE    this Pogue binary instead (a test build)

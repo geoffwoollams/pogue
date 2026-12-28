@@ -1467,7 +1467,7 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
                         None => target.base.join(&name),
                     };
                     let root = free_folder(want);
-                    if g.runner == Runner::WinePogue || wingames::umu().is_none() {
+                    if g.runner.on_ours() || wingames::umu().is_none() {
                         wingames::ensure_prefix(ctx, rt, &shared, Runner::WinePogue)?;
                     }
                     root
@@ -1509,6 +1509,10 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
         if g.runner == Runner::Umu && wingames::umu().is_none() {
             ctx.warning(t!("{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine", title));
             g.runner = Runner::WinePogue;
+        }
+        // (it is remembered: once that runner is here, the game runs on it)
+        if let Some(f) = g.runner.family().filter(|f| !f.installed()) {
+            ctx.warning(t!("{title} is set to run with {runner}, which isn't here: until you download it in Settings, it runs with wine-pogue's Wine", title, runner = f.name()));
         }
         g.exe_hash = None;
         if !(g.exe.is_file() || g.os.is_some() && g.exe.is_dir()) || !g.exe.starts_with(&root) {

@@ -11,7 +11,7 @@ use crate::downloads::{self, Entry, Installed};
 use crate::jobs::Ctx;
 use crate::runtime::Runtime;
 use crate::settings::Settings;
-use crate::{github, knownapps, paths, play, ps3, util};
+use crate::{github, knownapps, paths, play, ps3, runners, util};
 use pogue_arcade_protocol::files::{Asked, Files, Keeping, Look, Put};
 use pogue_arcade_protocol::message::{FileKind, OwnFile, SharedFile, Step};
 use pogue_arcade_protocol::station::Arcade;
@@ -129,6 +129,9 @@ pub(crate) fn list_at(file: &str) -> Option<PathBuf> {
     if file == WINES {
         return Some(paths::cache_home().join("wine-pogue").join(WINES));
     }
+    if file == runners::LIST_FILE {
+        return Some(runners::cache().join(file));
+    }
     Console::ALL.into_iter().find(|c| c.list_file() == file).map(|c| c.cache().join(file))
 }
 
@@ -146,7 +149,7 @@ fn makers(c: Console, part: &str) -> Option<Entry> {
 /// Whether the lists here have a file with this checksum.
 fn is_listed(sum: &str) -> bool {
     sum == crate::ui::CJK_SHA256 || known(|k| k.art.contains(sum) || k.wines.iter().flatten().any(|(_, w)| w.0 == sum))
-        || Console::ALL.into_iter().any(|c| c.list_here().iter().any(|e| e.sha256 == sum))
+        || Console::ALL.into_iter().any(|c| c.list_here().iter().any(|e| e.sha256 == sum)) || runners::list_here().iter().any(|e| e.sha256 == sum)
 }
 
 fn look(f: &SharedFile) -> Look {
@@ -175,6 +178,11 @@ fn look(f: &SharedFile) -> Look {
         Some(("font", _)) => Look::NoUse,
         Some(("art", _)) if known(|k| k.art.contains(&f.sha256)) => here(knownapps::picture_at(&f.sha256).is_file()),
         Some(("art", _)) => Look::NoUse,
+        Some(("runner", part)) => match runners::at_station(part, &f.sha256) {
+            Some(is) => here(is),
+            None if may_come(runners::LIST_FILE) => Look::Lacking,
+            None => Look::NoUse,
+        },
         _ => match of_console(&f.name) {
             Some((c, part)) => match makers(c, part) {
                 Some(e) if e.sha256 == f.sha256 => here(Installed::load(c.dir()).has(&e)),
@@ -243,6 +251,7 @@ fn take(f: &SharedFile, file: &Path) -> Put {
             let read = std::fs::File::open(file).and_then(|mut f| std::io::Read::read_exact(&mut f, &mut head));
             if read.is_ok() && knownapps::is_picture(&head) { copy(knownapps::picture_at(&f.sha256)) } else { wrong("no picture") }
         }
+        Some(("runner", part)) => runner(part, f, file),
         _ => match of_console(&f.name) {
             Some((c, part)) => makers_file(c, part, f, file),
             None => wines_file(f, file),
@@ -263,8 +272,26 @@ pub(crate) fn reads(name: &str, file: &Path) -> bool {
     }
     let Ok(text) = std::fs::read_to_string(file) else { return false };
     match Console::ALL.into_iter().find(|c| c.list_file() == name) {
+        _ if name == runners::LIST_FILE => runners::reads(&text),
         Some(c) => c.reads(&text),
         None => !downloads::parse(&text, "999", false).is_empty(),
+    }
+}
+
+fn runner(part: &str, f: &SharedFile, file: &Path) -> Put {
+    if may_come(runners::LIST_FILE) {
+        return Put::Later;
+    }
+    if runners::at_station(part, &f.sha256).is_none() {
+        return Put::Wrong("it isn't in the list here, or no game uses it".into()); // not translated: for the log
+    }
+    let e = Entry { name: part.into(), version: f.version.clone(), sha256: f.sha256.clone(), sources: Vec::new() };
+    if downloads::free_space(&runners::dir()).zip(runners::part(part)).is_some_and(|(free, p)| free < p.disk) {
+        return Put::NoRoom;
+    }
+    match runners::put(&Ctx::quiet(), &e, file) {
+        Ok(()) => Put::Done,
+        Err(e) => Put::Failed(e),
     }
 }
 

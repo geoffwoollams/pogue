@@ -9,8 +9,8 @@ use crate::apps::App;
 use crate::consoles::{read_json, write_json};
 use crate::runtime::{self, Runtime};
 use crate::settings::Settings;
-use crate::wingames::{self, GameKind, Runner, WinGame};
-use crate::{jobs, play};
+use crate::wingames::{self, GameKind, WinGame};
+use crate::{jobs, play, runners};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -101,12 +101,15 @@ fn todo(settings: &Settings, apps: &[App]) -> Vec<Todo> {
     let when = |p: &Path| p.metadata().map_or(0, |m| m.mtime());
     apps.iter().filter_map(|a| {
         let windows = match a.id().strip_prefix("win:") {
-            Some(id) => Some(wingames::load(id).filter(|g| g.os.is_none() && g.runner == Runner::WinePogue)?),
+            Some(id) => Some(wingames::load(id).filter(|g| g.os.is_none() && g.runner.on_ours())?),
             None if a.is_uwp() => None,
             None => return None,
         };
         let (prefix, rt, what) = match &windows {
-            Some(g) => (g.prefix.clone(), Runtime::current(settings), format!("{} {} {} {}", when(&g.exe), g.exe.display(), g.directx, super::files::stamp())),
+            Some(g) => {
+                let other = runners::effective(g).family().map(|f| format!(" {} {}", f.key(), f.version().unwrap_or_default())).unwrap_or_default();
+                (g.prefix.clone(), Runtime::current(settings), format!("{} {} {} {}{other}", when(&g.exe), g.exe.display(), g.directx, super::files::stamp()))
+            }
             None => (a.prefix.clone(), play::runner_for(settings, a), String::new()),
         };
         if !rt.installed() || !prefix.join("system.reg").is_file() {
@@ -136,7 +139,8 @@ impl Todo {
                     wingames::cd_drive(&self.rt, &g.prefix);
                 }
                 self.wait_quiet();
-                d3d.is_ok()
+                let other = runners::effective(g).family().map(|f| runners::prefix::home(f, &g.prefix).ready(f).map_err(|e| eprintln!("pogue: arcade mode: {}: {e}", g.title))); // not translated: for the log
+                d3d.is_ok() && !matches!(other, Some(Err(())))
             }
             None => true,
         }

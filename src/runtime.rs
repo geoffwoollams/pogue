@@ -661,10 +661,9 @@ fn remove_leftovers_of(name: &str, own: i32) {
 
 /// The prefixes there are for games that run on this runner's Wine: the shared ones, and those of single games.
 fn prefixes(settings: &Settings, target: &Runtime) -> Vec<PathBuf> {
-    use crate::wingames::Runner;
     let own = crate::apps::load(target).unwrap_or_default().into_iter()
         .filter(|a| !a.broken() && crate::play::runner_for(settings, a).root == target.root).map(|a| a.prefix);
-    let windows = crate::wingames::load_all().into_iter().filter(|g| g.runner == Runner::WinePogue).map(|g| g.prefix);
+    let windows = crate::wingames::load_all().into_iter().filter(|g| g.runner.on_ours()).map(|g| g.prefix);
     // (Windows programs run on the runner that is picked for all)
     let windows: Vec<PathBuf> = if Runtime::current(settings).root == target.root {
         windows.chain([paths::default_prefix(), paths::retro_prefix(), paths::uwp_prefix()]).collect()

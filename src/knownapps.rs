@@ -1271,7 +1271,8 @@ mod tests {
     #[test]
     fn schema_matches_the_games() {
         use crate::knownapps_schema::{For, FIELDS};
-        let g = serde_json::to_value(WinGame { zoom: Some(1.0), winver: Some("win95".into()), ..Default::default() }).unwrap();
+        let g = serde_json::to_value(WinGame { zoom: Some(1.0), winver: Some("win95".into()),
+                                                  runner: wingames::Runner::Other(crate::runners::Family::Wine), ..Default::default() }).unwrap();
         let store = uwp_flat(&AppOptions::default());
         let options = serde_json::to_value(crate::consoles::Options { windowed: true, set: [("a".to_string(), "b".to_string())].into(), ..Default::default() }).unwrap();
         for f in FIELDS {
@@ -1285,6 +1286,22 @@ mod tests {
                 assert!(v.is_some(), "{} isn't a WinGame field", f.key);
             }
         }
+    }
+
+    /// The list can choose another runner, in a way that a Pogue from before them reads as wine-pogue's.
+    #[test]
+    fn a_known_game_chooses_another_runner() {
+        use crate::runners::Family;
+        let of = |v: serde_json::Value| Entry { id: "g".into(), options: v.as_object().unwrap().clone(), ..Default::default() };
+        let mut g = game();
+        apply(&mut g, Some(&of(serde_json::json!({ "runner_family": "ge-proton" }))));
+        assert_eq!(g.runner, wingames::Runner::Other(Family::GeProton));
+        let written = win_values(&g);
+        assert_eq!((written.get("runner_family"), written.get("runner")), (Some(&Value::String("ge-proton".into())), None));
+        // one that this Pogue doesn't know is wine-pogue's too
+        let mut g = game();
+        apply(&mut g, Some(&of(serde_json::json!({ "runner_family": "another", "dxvk_hud": true }))));
+        assert!(g.runner == wingames::Runner::WinePogue && g.dxvk_hud);
     }
 
     #[test]

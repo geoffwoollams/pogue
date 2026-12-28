@@ -1241,7 +1241,12 @@ fn wine_starts_clean() {
                 reg add HKCU\\Software\\Kites /v Player /d Kiri /f > nul\r\necho done > done.txt\r\n";
     std::fs::write(&exe, text).unwrap();
     std::fs::create_dir_all(h.data("windows")).unwrap();
-    let game = serde_json::json!({ "id": "kites", "title": "Kites", "exe": exe, "prefix": prefix, "kind": "Windows", "runner": "WinePogue" });
+    let mut game = serde_json::json!({ "id": "kites", "title": "Kites", "exe": exe, "prefix": prefix, "kind": "Windows", "runner": "WinePogue" });
+    // (POGUE_TEST_FAMILY: on another runner, from the wine-runners folder in POGUE_TEST_RUNNERS)
+    if let (Some(f), Some(at)) = (std::env::var_os("POGUE_TEST_FAMILY"), std::env::var_os("POGUE_TEST_RUNNERS")) {
+        std::os::unix::fs::symlink(at, h.data("wine-runners")).unwrap();
+        game["runner_family"] = f.to_str().into();
+    }
     std::fs::write(h.data("windows/kites.json"), game.to_string()).unwrap();
     let play = || {
         let began = Instant::now();
@@ -1252,6 +1257,10 @@ fn wine_starts_clean() {
     let own = || all_in(&prefix, &[]);
     let mut s = h.station_of({ let mut c = h.pogue(&["--test-arcade", "2468"]); c.env("DISPLAY", std::env::var("DISPLAY").unwrap()); c });
     wait("it is ready", || s.order("ready").contains(r#""done":1,"failed":[],"of":1,"working":false"#));
+    if let Some(f) = std::env::var_os("POGUE_TEST_FAMILY") {
+        let made = std::fs::read_dir(h.data("runner-prefixes").join(f)).unwrap().flatten().next().unwrap().path();
+        assert!(made.join("pfx/system.reg").is_file() && made.join("made.json").is_file());
+    }
     let before = own();
     let mut took = Vec::new();
     for _ in 0..2 {

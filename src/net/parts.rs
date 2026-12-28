@@ -13,7 +13,7 @@ use crate::downloads::{self, Entry, Installed};
 use crate::jobs::Ctx;
 use crate::runtime::{self, Runtime, RunnerKind};
 use crate::wingames::GameKind;
-use crate::{given, github, knownapps, ps2, setup, util};
+use crate::{given, github, knownapps, ps2, runners, setup, util};
 use std::collections::BTreeSet;
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
@@ -47,6 +47,8 @@ enum What {
     DosBox,
     /// wine-pogue puts it where it belongs.
     Runtime,
+    /// Another runner for Windows games.
+    Runner,
     Console(usize),
     Own,
     Art,
@@ -57,6 +59,7 @@ fn what(name: &str) -> What {
         Some(("list", _)) => What::List,
         Some(("own", _)) => What::Own,
         Some(("art", _)) => What::Art,
+        Some(("runner", _)) => What::Runner,
         None if name == WINE => What::Wine,
         None if name == DOSBOX => What::DosBox,
         _ => match files::of_console(name) {
@@ -64,6 +67,15 @@ fn what(name: &str) -> What {
             None => What::Runtime,
         },
     }
+}
+
+/// One of those that only a newer Pogue knows (proto::RUNNERS).
+pub fn is_a_runner(p: &Part) -> bool {
+    what(&p.name) == What::Runner
+}
+
+fn runners_part(p: &Part) -> Option<&'static runners::Part> {
+    p.name.strip_prefix(runners::PLACE).and_then(runners::part)
 }
 
 /// What the player reads for these files, with how much each is, in the order they come.
@@ -90,6 +102,10 @@ pub fn label(p: &Part) -> String {
         What::List | What::Wine => t!("What Windows games run on").into(),
         What::DosBox => t!("What DOS games run on").into(),
         What::Runtime => t!("What the game needs from Microsoft and others").into(),
+        What::Runner => {
+            let of = runners_part(p).and_then(|part| runners::Family::ALL.into_iter().find(|f| f.parts().iter().any(|q| q.name == part.name)));
+            of.map(|f| f.name().to_string()).unwrap_or_default()
+        }
         What::Own => t!("The PlayStation 2's BIOS").into(),
         What::Art => t!("Pictures").into(),
         What::Console(_) => match files::of_console(&p.name) {
@@ -134,6 +150,7 @@ pub fn needed(apps: &[App]) -> Vec<Have> {
     let mut consoles: Vec<(Console, crate::consoles::Known)> = Vec::new();
     let mut pictures: BTreeSet<String> = BTreeSet::new();
     let known = knownapps::load();
+    let mut others: BTreeSet<runners::Family> = BTreeSet::new();
     for a in apps {
         if a.is_uwp() {
             wine = true;
@@ -141,6 +158,7 @@ pub fn needed(apps: &[App]) -> Vec<Have> {
             pictures.extend(known.find_package(&a.name, a.family.as_deref()).into_iter().flat_map(knownapps::pictures_of));
         } else if let Some(g) = a.id().strip_prefix("win:").and_then(crate::wingames::load) {
             wine = true;
+            others.extend(runners::effective(&g).family());
             match g.kind() {
                 GameKind::Dos => dosbox = true,
                 GameKind::Win3x => names.extend(lines(&["--table".as_ref(), files::store().as_os_str()]).into_iter()
@@ -189,6 +207,11 @@ pub fn needed(apps: &[App]) -> Vec<Have> {
                 out.push(have(name, version, sum, 0, if at.is_empty() { From::Tool } else { From::Kept(at.into()) }));
             }
         }
+    }
+    let list = if others.is_empty() { Vec::new() } else { runners::list_here() };
+    for (p, i) in others.into_iter().flat_map(runners::parts_here) {
+        let from = given::whole(&i.sha256).map(From::Kept).or_else(|| list.iter().find(|e| e.name == p.name && e.sha256 == i.sha256).cloned().map(From::Listed));
+        out.extend(from.map(|f| have(&format!("{}{}", runners::PLACE, p.name), &i.version, &i.sha256, p.size, f)));
     }
     let mut seen = Vec::new();
     for (c, _) in &consoles {
@@ -374,7 +397,7 @@ pub fn sift(offered: Vec<Part>, games: &[(String, Option<Console>)]) -> Sifted {
             continue;
         }
         let verdict = match what(&p.name) {
-            What::List | What::Wine | What::DosBox | What::Runtime if !wine_games => Verdict::NoUse,
+            What::List | What::Wine | What::DosBox | What::Runtime | What::Runner if !wine_games => Verdict::NoUse,
             What::List if p.name != LIST || p.size > files::LARGEST_LIST => Verdict::NoUse,
             What::List => if lists.wine().is_empty() { Verdict::Unknown } else { Verdict::NoUse },
             What::Wine if has_wine => Verdict::NoUse,
@@ -389,6 +412,10 @@ pub fn sift(offered: Vec<Part>, games: &[(String, Option<Console>)]) -> Sifted {
             What::DosBox if Runtime::dosbox().is_some() => Verdict::NoUse,
             What::DosBox => lists.wines(&p),
             What::Runtime => lists.runtime(&p),
+            What::Runner => match runners_part(&p) {
+                Some(part) if runners::exist_here() && runners::place(part.name).is_none() => lists.runner(part.name, &p),
+                _ => Verdict::NoUse,
+            },
             What::Console(_) => {
                 let Some((c, part)) = files::of_console(&p.name).filter(|(c, _)| games.iter().any(|g| g.1 == Some(*c))) else { continue };
                 if lacks(c, part) { lists.console(c, part, &p) } else { Verdict::NoUse }
@@ -430,6 +457,8 @@ struct Lists {
     table: Option<Vec<(String, String, bool)>>,
     consoles: Vec<(Console, Vec<Entry>)>,
     art: Option<std::collections::HashSet<String>>,
+    /// The list of the other runners was asked for, and whether it came.
+    runners: Option<bool>,
 }
 
 fn same(sum: Option<&str>, p: &Part) -> Verdict {
@@ -471,6 +500,18 @@ impl Lists {
             Some(e) => same(Some(&e.sha256), p),
             None if list.is_empty() => Verdict::Unknown,
             None => Verdict::Listed,
+        }
+    }
+    /// (the one there may not be the newest: the list has those before it too)
+    fn runner(&mut self, name: &str, p: &Part) -> Verdict {
+        if runners::knows(name, &p.sha256) {
+            return Verdict::Listed;
+        }
+        let asked = *self.runners.get_or_insert_with(|| within(runners::online_list).is_some_and(|l| l.is_ok()));
+        match runners::knows(name, &p.sha256) {
+            true => Verdict::Listed,
+            false if asked => Verdict::Another,
+            false => Verdict::Unknown,
         }
     }
     fn console(&mut self, c: Console, part: &str, p: &Part) -> Verdict {
@@ -588,6 +629,14 @@ fn put_one(ctx: &Ctx, w: What, p: &Part, file: &Path) -> Result<(), String> {
                 given::keep(&p.name, &p.version, &p.sha256, file);
             }
         }
+        What::Runner => {
+            let part = runners_part(p).ok_or("no such part")?; // not translated: for the log
+            if runners::place(part.name).is_none() {
+                let e = Entry { name: part.name.into(), version: p.version.clone(), sha256: p.sha256.clone(), sources: Vec::new() };
+                runners::put(ctx, &e, file)?;
+                given::keep(&p.name, &p.version, &p.sha256, file);
+            }
+        }
         What::Art => {
             let mut head = [0; 8];
             let read = std::fs::File::open(file).and_then(|mut f| std::io::Read::read_exact(&mut f, &mut head));
@@ -683,6 +732,18 @@ mod tests {
         }
         assert!(!is_sound(&Part { version: "../../x".into(), ..part("wine-pogue") }));
         assert!(!is_sound(&Part { sha256: "../x".into(), ..part("wine-pogue") }) && !is_sound(&Part { sha256: "AB".repeat(32), ..part("wine-pogue") }));
+    }
+
+    /// The other runners are told from the rest by their names, so that they go to no Pogue that would take them for wine-pogue's.
+    #[test]
+    fn other_runners_are_known_as_such() {
+        for name in ["runner/wine", "runner/ge-proton", "runner/steamrt4", "runner/what-is-this"] {
+            assert!(is_a_runner(&part(name)) && is_sound(&part(name)), "{name}");
+        }
+        assert!(!["wine-pogue", "vb3run.exe", "psp/runtime"].iter().any(|n| is_a_runner(&part(n))));
+        assert_eq!((label(&part("runner/wine")).as_str(), label(&part("runner/steamrt4")).as_str()), ("Wine", "GE-Proton"));
+        // one that no Pogue here knows is no use, whatever is said of it
+        assert!(runners_part(&part("runner/what-is-this")).is_none() && runners_part(&part("wine")).is_none());
     }
 
     #[test]

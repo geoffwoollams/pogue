@@ -98,6 +98,8 @@ pub struct Found {
     pub wine: Option<Release>,
     pub android: bool,
     pub consoles: Vec<Console>,
+    /// The other runners for Windows games.
+    pub runners: Vec<crate::runners::Family>,
 }
 
 pub fn pogue_name(r: &Release) -> String {
@@ -117,6 +119,7 @@ impl Found {
             all.push(t!("What Android games run on").into());
         }
         all.extend(self.consoles.iter().map(|c| console_name(*c)));
+        all.extend(self.runners.iter().map(|f| f.name().to_string()));
         all
     }
 }
@@ -131,6 +134,7 @@ pub fn find(settings: &crate::settings::Settings) -> Result<Found, String> {
     }
     found.android = crate::android::installed() && crate::android::outdated().unwrap_or(false);
     found.consoles = Console::ALL.into_iter().filter(|c| c.installed() && c.outdated().unwrap_or(false)).collect();
+    found.runners = crate::runners::outdated().unwrap_or_default();
     Ok(found)
 }
 

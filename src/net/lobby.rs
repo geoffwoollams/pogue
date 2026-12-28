@@ -85,6 +85,8 @@ pub struct InviteSay {
     pub icon: String,
     /// What the game runs on, as it can be sent along.
     pub parts: Vec<proto::Part>,
+    /// And the other runners among that, which an older Pogue would take for something else.
+    pub runners: Vec<proto::Part>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
@@ -729,6 +731,7 @@ impl Hub {
             std::thread::sleep(Duration::from_millis(100));
         };
         let parts = if matches!(files, Files::Yes(..)) { needed.iter().map(|h| h.part.clone()).collect() } else { Vec::new() };
+        let (runners, parts) = parts.into_iter().partition(parts::is_a_runner);
         let (size, item) = match files {
             Files::Yes(size, item) => (size.max(1), item),
             _ => (0, String::new()),
@@ -736,7 +739,7 @@ impl Hub {
         let icon = app(&id).and_then(|a| super::send::icon_of(&a)).map(|p| super::send::small_icon(&p)).unwrap_or_default();
         let name = player_name(&crate::settings::Settings::load());
         let mut ch = self.call(peer)?;
-        ch.send_json(&Msg::Invite(InviteSay { room: room.into(), key: key.into(), name, game, size, item, icon, parts }))?;
+        ch.send_json(&Msg::Invite(InviteSay { room: room.into(), key: key.into(), name, game, size, item, icon, parts, runners }))?;
         match ch.recv_json::<Msg>(proto::SMALL_LIMIT)? {
             Msg::Got => Ok(()),
             _ => Err(t!("{name} can't be invited now", name = self.lock().seen.get(&peer.id).map(|s| s.card.name.clone()).unwrap_or_else(|| peer.name.clone()))),
@@ -847,7 +850,7 @@ impl Hub {
         let icon = if super::receive::icon(&i.icon).is_some() { i.icon } else { String::new() };
         let new = Invitation { id: id.into(), name: if name.is_empty() { identity::short(id) } else { name }, room: i.room, key: i.key, game, size: i.size,
                                item: short(&i.item), icon, parts: None, at: now(), told: false };
-        let (look, offered) = ((new.id.clone(), new.room.clone(), new.key.clone()), i.parts);
+        let (look, offered) = ((new.id.clone(), new.room.clone(), new.key.clone()), i.parts.into_iter().chain(i.runners.into_iter().filter(parts::is_a_runner)).collect());
         self.expire(|o| o.id == id);
         let mut s = self.lock();
         if s.invites.len() >= MOST_WAITING {

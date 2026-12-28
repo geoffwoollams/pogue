@@ -485,6 +485,7 @@ pub fn run(ctx: &Ctx, rt: &Runtime, id: Identity, mut req: Request) -> Result<St
     // everything that could go, for the offer's sizes
     let all = games_of(rt, &req.apps, options(&req, &theirs))?;
     let needed = if req.saves_only || !theirs.can(proto::PARTS) || !theirs.same_kind(crate::arch::Arch::HERE) { Vec::new() } else { parts::needed(&req.apps) };
+    let needed: Vec<_> = needed.into_iter().filter(|h| theirs.can(proto::RUNNERS) || !parts::is_a_runner(&h.part)).collect();
     #[allow(unused_mut)]
     let mut offer = make_offer(&transfer, &req, &all, &theirs, needed.iter().map(|h| h.part.clone()).collect());
     #[cfg(debug_assertions)]

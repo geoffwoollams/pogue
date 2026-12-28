@@ -150,21 +150,6 @@ impl Gui {
         true
     }
 
-    fn runner_choice(ui: &mut egui::Ui, runner: &mut Runner) {
-        let umu = wingames::umu().is_some();
-        if !umu && *runner == Runner::WinePogue {
-            return;
-        }
-        ui.horizontal(|ui| {
-            ui.label(t!("Run it with"));
-            egui::ComboBox::from_id_salt("runner").selected_text(crate::i18n::tr(runner.label())).width(200.0).show_ui(ui, |ui| {
-                ui.selectable_value(runner, Runner::WinePogue, crate::i18n::tr(Runner::WinePogue.label()));
-                ui.add_enabled_ui(umu, |ui| { ui.selectable_value(runner, Runner::Umu, crate::i18n::tr(Runner::Umu.label())); });
-            });
-        }).response.on_hover_text(t!("wine-pogue's Wine comes with Pogue, with DXVK and vkd3d-proton for Direct3D 10 to 12. \
-                                   Proton (through umu-run, which Lutris has) suits some games better; it downloads itself the first time."));
-    }
-
     pub(super) fn add_windows_dialog(&mut self, ui: &mut egui::Ui, f: &mut WinForm) -> Outcome {
         ui.heading(t!("Add a Windows game or app"));
         ui.add(egui::Label::new(RichText::new(f.path.display().to_string()).color(super::theme::dim(ui)).size(11.5)).truncate());
@@ -227,7 +212,11 @@ impl Gui {
             // chosen for it behind the scenes (new_prefix_for)
             None => {}
         }
-        Self::runner_choice(ui, &mut f.runner);
+        let program = if f.kind == WinKind::Installer { Some(&f.path) } else { f.programs.get(f.choice) };
+        let windows = program.is_some_and(|p| wingames::GameKind::of(p) == wingames::GameKind::Windows);
+        if let Some(r) = super::runners::choice(ui, &mut f.runner, windows) {
+            self.runner_set_up(r);
+        }
         if let Some(exe) = f.programs.get(f.choice) {
             match crate::peicon::kind(exe) {
                 ExeKind::Win16 => {
@@ -1127,6 +1116,7 @@ impl Gui {
                 ctx.step(t!("Deleting {folder}", folder = g.prefix.display()));
                 rt.kill_prefix(&g.prefix);
                 std::fs::remove_dir_all(&g.prefix).map_err(|e| t!("couldn't delete {folder}: {e}", folder = g.prefix.display(), e))?;
+                crate::runners::prefix::sweep();
                 let _ = std::fs::remove_file(paths::play_dir().join(format!("{id}.json")));
                 Ok(t!("{title} is removed", title))
             });
@@ -1409,6 +1399,7 @@ impl Gui {
         let before = g.clone();
         let mut choose = false;
         let (mut choose_icon, mut reset_icon) = (false, false);
+        let mut get_runner = None;
         let mangohud = util::have("mangohud");
         let gamemode = util::have("gamemoderun");
         super::check(ui, &mut g.dxvk_hud, t!("Show the frame rate (DXVK)"));
@@ -1442,10 +1433,12 @@ impl Gui {
                 });
             });
         }
-        if g.kind() != wingames::GameKind::Dos {
+        // (what only wine-pogue's Wine knows)
+        let ours = g.runner == Runner::WinePogue || g.kind() != wingames::GameKind::Windows;
+        if g.kind() != wingames::GameKind::Dos && ours {
             super::pointer_choice(ui, &mut g.pointer);
         }
-        if g.kind() == wingames::GameKind::Windows && g.runner == wingames::Runner::WinePogue {
+        if g.kind() == wingames::GameKind::Windows && ours {
             ui.horizontal(|ui| {
                 ui.label(t!("Title bar:")).on_hover_text(t!("Pogue's title bar on the game's windows. Over a full screen game it comes \
                     when you rest the pointer at the top edge and then move it onto the small tab that appears there."));
@@ -1457,7 +1450,7 @@ impl Gui {
                 }
             });
         }
-        if g.kind() == wingames::GameKind::Windows {
+        if g.kind() == wingames::GameKind::Windows && ours {
             let names = crate::knownapps_schema::WINVER;
             let label = |v: &Option<String>| v.as_deref().and_then(|v| names.iter().find(|(k, _)| *k == v)).map(|(_, l)| crate::i18n::tr(l)).unwrap_or(t!("Automatic"));
             ui.horizontal(|ui| {
@@ -1480,7 +1473,8 @@ impl Gui {
                     (it never contacts Steam). Tick this to turn that off, when the game is run through a real Steam client."));
         }
         if full {
-            Self::runner_choice(ui, &mut g.runner);
+            let windows = g.kind() == wingames::GameKind::Windows;
+            get_runner = super::runners::choice(ui, &mut g.runner, windows);
             // the program to start, from those in its install folder (a launcher, the game, a tool beside it); the game
             // keeps its name and icon
             let dir = g.install_dir();
@@ -1557,6 +1551,7 @@ impl Gui {
             });
         }
         let changed = *g != before;
+        let runner_before = before.runner;
         let g = g.clone();
         if choose {
             self.pick(Pick::WinChangeExe(id.clone()));
@@ -1581,6 +1576,13 @@ impl Gui {
             if let Err(e) = g.save() {
                 self.banner(Level::Error, e);
             }
+            // (its processes are elsewhere)
+            if g.runner != runner_before {
+                self.scan_others();
+            }
+        }
+        if let Some(f) = get_runner {
+            self.runner_set_up(f);
         }
     }
 }

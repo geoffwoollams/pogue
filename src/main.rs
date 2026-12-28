@@ -59,6 +59,7 @@ mod ps2;
 mod ps3;
 mod psx;
 mod run_mode;
+mod runners;
 mod runtime;
 mod saves;
 mod selfinstall;
@@ -476,15 +477,33 @@ fn main() {
                 }
                 return;
             }
+            #[cfg(debug_assertions)]
+            "--test-runner" => {
+                // for testing: "get", "remove" or "update" (what there is a newer one of) for one of the other runners
+                let (Some(what), f) = (args.next(), args.next().and_then(|k| runners::Family::from_key(&k))) else { std::process::exit(2) };
+                let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+                jobs.queue("test", move |ctx| match (what.as_str(), f) { // not translated: a job run in the terminal (CLI), its title never shown
+                    ("get", Some(f)) => runners::set_up(ctx, f),
+                    ("remove", Some(f)) => runners::remove(f),
+                    _ => {
+                        let all = runners::outdated()?;
+                        println!("newer: {all:?}");
+                        all.into_iter().try_for_each(|f| runners::set_up(ctx, f).map(|_| ()))?;
+                        Ok(String::new())
+                    }
+                });
+                std::process::exit(job_in_terminal(jobs));
+            }
             "--test-win-install" => {
                 // for testing: run a Windows installer in PREFIX (made if needed) as the add dialog's Installer does,
                 // and print the programs it installed
                 let (Some(installer), Some(prefix)) = (args.next(), args.next()) else { std::process::exit(2) };
+                let runner = args.next().and_then(|k| runners::Family::from_key(&k)).map_or(wingames::Runner::WinePogue, wingames::Runner::Other);
                 let rt = runtime::Runtime::current(&settings::Settings::load());
                 let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
                 jobs.queue("test", move |ctx| { // not translated: a job run in the terminal (CLI), its title never shown
                     let found = wingames::run_installer(ctx, &rt, std::path::Path::new(&installer), std::path::Path::new(&prefix),
-                                                         wingames::Runner::WinePogue)?;
+                                                         runner)?;
                     for p in found {
                         println!("found: {} ({}) {}", p.name, p.how, p.exe.display());
                     }

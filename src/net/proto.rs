@@ -30,11 +30,14 @@ pub const MIN_PROTOCOL: u32 = 1;
 
 /// What this Pogue can do: whole prefixes, saves, saves on their own, resuming, compressed data, runners and DOSBox-X
 /// sent along.
-pub const CAPS: &[&str] = &["games", "store", "prefix", "saves", "saves-only", "resume", "zstd", "runner", "dosbox", "lobby", PARTS];
+pub const CAPS: &[&str] = &["games", "store", "prefix", "saves", "saves-only", "resume", "zstd", "runner", "dosbox", "lobby", PARTS, RUNNERS];
 
 /// Consoles' games, and what games run on as its makers publish it (parts.rs). Two that both can don't send runners and
 /// DOSBox-X as they lie unpacked in their folders ("runner" and "dosbox"), which nobody can check.
 pub const PARTS: &str = "parts";
+
+/// Among those parts, the other runners (runners.rs): one that doesn't say so takes them for something else.
+pub const RUNNERS: &str = "runners";
 
 /// Said by a computer in arcade mode: those play together among themselves.
 pub const ARCADE: &str = "arcade";

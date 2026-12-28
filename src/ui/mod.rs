@@ -4,6 +4,7 @@ mod android;
 mod arcade;
 mod ready;
 mod consoles;
+mod runners;
 mod folders;
 mod history;
 mod bundle;
@@ -152,6 +153,8 @@ pub enum BannerAction {
     UpdateAndroid,
     /// And what a console's games run on.
     UpdateConsole(Console),
+    /// And another runner for Windows games.
+    UpdateOther(crate::runners::Family),
     RetryChecks,
     OpenFolder(PathBuf),
     /// A job's output, in a window of its own.
@@ -272,6 +275,8 @@ struct Checks {
     android: bool,
     /// And for these consoles' games.
     consoles: Vec<Console>,
+    /// And of the other runners for Windows games.
+    runners: Vec<crate::runners::Family>,
     /// A new Pogue is looked for, and `gui` says what was found.
     looks_for_pogue: bool,
     /// They were begun, and all of them are in.
@@ -385,6 +390,7 @@ pub struct Gui {
     options: Option<(PathBuf, AppOptions, AppOptions)>,
     /// The Windows game whose options the sidebar edits: its id and settings.
     win_edit: Option<(String, crate::wingames::WinGame)>,
+    runners: runners::RunnersUi,
     in_steam: HashMap<String, bool>,
     /// The programs (.exe) in each game's package folder, for its Options' "Program to start".
     pub(super) exe_lists: HashMap<PathBuf, Vec<String>>,
@@ -609,6 +615,7 @@ impl Gui {
             ipc_rx,
             options: None,
             win_edit: None,
+            runners: Default::default(),
             in_steam: HashMap::new(),
             exe_lists: HashMap::new(),
             dlc: Default::default(),
@@ -951,6 +958,10 @@ impl Gui {
                 checks.lock().unwrap().consoles.push(c);
                 wake();
             }
+            for f in crate::runners::outdated().unwrap_or_default() {
+                checks.lock().unwrap().runners.push(f);
+                wake();
+            }
             checks.lock().unwrap().over = true;
             wake();
             if electron {
@@ -1038,6 +1049,15 @@ impl Gui {
             } else {
                 self.ready.available.consoles.push(c);
                 self.banner_with(Level::Info, t!("An update for what {console} games run on is available.", console = c.name()), vec![(t!("Update").into(), BannerAction::UpdateConsole(c))]);
+            }
+        }
+        let runners = std::mem::take(&mut self.checks.lock().unwrap().runners);
+        for f in runners {
+            if self.settings.auto_update_runtime || self.nearby.update_all {
+                self.runner_set_up(f);
+            } else {
+                self.runners.available.push(f);
+                self.banner_with(Level::Info, t!("An update for {runner} is available.", runner = f.name()), vec![(t!("Update").into(), BannerAction::UpdateOther(f))]);
             }
         }
         if let Some(r) = rt_result {
@@ -3100,6 +3120,7 @@ impl Gui {
                 BannerAction::UpdateRuntime(rel) => self.update_runner_in_background(rel),
                 BannerAction::UpdateAndroid => self.android_update(),
                 BannerAction::UpdateConsole(c) => self.console_set_up(c),
+                BannerAction::UpdateOther(f) => self.runner_set_up(f),
                 BannerAction::RetryChecks => self.start_checks(true),
                 BannerAction::ShowOutput(id) => self.output_job = Some(id),
                 BannerAction::CancelJob(id) => self.jobs.cancel(id),

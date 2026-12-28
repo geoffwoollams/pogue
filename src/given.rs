@@ -50,6 +50,17 @@ fn put(dir: &Path, name: &str, version: &str, sha256: &str, file: &Path) -> Resu
     Ok(())
 }
 
+/// It isn't used here any more.
+pub fn forget(name: &str) {
+    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
+    let d = dir();
+    let mut all = list(&d);
+    let Some(k) = all.remove(name) else { return };
+    if crate::consoles::write_json(&d.join("kept.json"), &all).is_ok() && all.values().all(|o| o.sha256 != k.sha256) {
+        let _ = std::fs::remove_file(d.join(k.sha256));
+    }
+}
+
 /// The one that is kept under this name.
 pub fn of(name: &str) -> Option<(Kept, PathBuf)> {
     let k = list(&dir()).remove(name)?;
