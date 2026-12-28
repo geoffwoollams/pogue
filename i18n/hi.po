@@ -932,6 +932,11 @@ msgstr "दूसरे डिवाइस से शुरू होना (DIA
 msgid "Being looked through"
 msgstr "इसमें खोजा जा रहा है"
 
+#: src/ui/family.rs:597
+#: src/ui/family.rs:672
+msgid "Being set up"
+msgstr "सेट अप हो रहा है"
+
 #: src/standard.rs:82
 #: src/standard.rs:219
 msgid "Best"
@@ -1419,13 +1424,40 @@ msgstr "रंग"
 msgid "Comes along, as it is missing here:"
 msgstr "यह भी साथ आएगा, क्योंकि यहाँ नहीं है:"
 
+#: src/ui/family.rs:595
+#: src/ui/family.rs:671
+msgid "Coming: {percent}%"
+msgstr "आ रहा है: {percent}%"
+
 #: src/ui/consoles.rs:732
 msgid "Computers that aren't found"
 msgstr "जो कंप्यूटर नहीं मिल रहे"
 
+#: src/ui/family.rs:281
+msgid "Connect"
+msgstr "कनेक्ट करें"
+
+#: src/ui/family.rs:322
+msgid "Connect the computers in your home once, with a code. From then on, everybody can look through the others' games and get them at any time."
+msgstr "अपने घर के कंप्यूटरों को एक कोड से एक बार कनेक्ट करें. इसके बाद हर कोई दूसरों के गेम देख सकता है और उन्हें कभी भी ले सकता है."
+
 #: src/manifest.rs:153
 msgid "Connect to and accept connections from your home or work network"
 msgstr "आपके घर या ऑफ़िस के नेटवर्क से कनेक्ट होना और उससे कनेक्शन लेना"
+
+#: src/ui/family.rs:213
+#: src/ui/family.rs:275
+msgid "Connect with {name}?"
+msgstr "{name} से कनेक्ट करें?"
+
+#: src/ui/family.rs:327
+msgid "Connected computers"
+msgstr "कनेक्ट किए हुए कंप्यूटर"
+
+#: src/net/family.rs:412
+#: src/net/family.rs:430
+msgid "Connected with {name}: you see each other's games now."
+msgstr "{name} से कनेक्ट हो गया: अब आप दोनों एक-दूसरे के गेम देख सकते हैं."
 
 #: src/net/lobby.rs:1313
 #: src/net/send.rs:475
@@ -1436,6 +1468,15 @@ msgstr "{name} से कनेक्ट हो रहा है"
 #: src/net/send.rs:542
 msgid "Connecting to {name} again"
 msgstr "{name} से फिर कनेक्ट हो रहा है"
+
+#: src/ui/family.rs:243
+#: src/ui/family.rs:284
+msgid "Connecting with {name}"
+msgstr "{name} से कनेक्ट किया जा रहा है"
+
+#: src/ui/family.rs:359
+msgid "Connect…"
+msgstr "कनेक्ट करें…"
 
 #: src/ui/consoles.rs:733
 msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
@@ -1637,6 +1678,10 @@ msgstr "कस्टम…"
 msgid "D-pad"
 msgstr "D-pad"
 
+#: src/ui/family.rs:489
+msgid "DOS and Windows 3.x games keep their saves in their own folder: those come along with the game."
+msgstr "DOS और Windows 3.x के गेम अपनी सेव फ़ाइलें अपने ही फ़ोल्डर में रखते हैं: वे गेम के साथ आ जाती हैं."
+
 #: src/bundle.rs:148
 #: src/wingames.rs:109
 msgid "DOS game"
@@ -1715,6 +1760,10 @@ msgstr "{title} का प्रीफ़िक्स मिटाया जा 
 msgid "Deleting {folder}"
 msgstr "{folder} को मिटाया जा रहा है"
 
+#: src/ui/family.rs:673
+msgid "Didn't come"
+msgstr "नहीं आया"
+
 #: src/ui/mod.rs:1850
 msgid "Disc and disk images"
 msgstr "CD, फ़्लॉपी और हार्ड डिस्क इमेज"
@@ -1722,6 +1771,19 @@ msgstr "CD, फ़्लॉपी और हार्ड डिस्क इम�
 #: src/ui/mod.rs:1825
 msgid "Disc images"
 msgstr "डिस्क इमेज"
+
+#: src/ui/family.rs:300
+msgid "Disconnect"
+msgstr "डिस्कनेक्ट करें"
+
+#: src/ui/family.rs:296
+msgid "Disconnect {name}?"
+msgstr "{name} को डिस्कनेक्ट करें?"
+
+#: src/ui/family.rs:337
+#: src/ui/family.rs:744
+msgid "Disconnect…"
+msgstr "डिस्कनेक्ट करें…"
 
 #: src/ui/windows.rs:909
 msgid "Disk image:"
@@ -1879,6 +1941,10 @@ msgstr "हर वर्शन की अपनी सेव फ़ाइले�
 #: src/ui/history.rs:87
 msgid "Earlier saves of {title}"
 msgstr "{title} की पुरानी सेव फ़ाइलें"
+
+#: src/ui/family.rs:263
+msgid "Either of you can disconnect at any time."
+msgstr "आप दोनों में से कोई भी कभी भी डिस्कनेक्ट कर सकता है."
 
 #: src/ui/account.rs:324
 #: src/ui/account.rs:398
@@ -2263,6 +2329,10 @@ msgstr "पैकेज फ़ाइल से (.appx, .msix, बंडल)…"
 msgid "From a package folder…"
 msgstr "पैकेज फ़ोल्डर से…"
 
+#: src/ui/mod.rs:2868
+msgid "From another computer in your home…"
+msgstr "घर के दूसरे कंप्यूटर से…"
+
 #: src/standard.rs:166
 msgid "From the game's menu"
 msgstr "गेम के मेन्यू से"
@@ -2270,6 +2340,10 @@ msgstr "गेम के मेन्यू से"
 #: src/standard.rs:166
 msgid "From the start"
 msgstr "शुरू से"
+
+#: src/ui/family.rs:261
+msgid "From then on, {name} can see the games on this computer and copy them at any time, without asking you. You can do the same there."
+msgstr "इसके बाद {name} से इस कंप्यूटर के गेम, आपसे पूछे बिना, कभी भी देखे और कॉपी किए जा सकते हैं. आप भी वहाँ के गेमों के साथ यही कर सकते हैं."
 
 #: src/ps2.rs:30
 msgid "Full"
@@ -2351,6 +2425,10 @@ msgstr "अब से जोड़े गए हर गेम और ऐप क�
 msgid "Games are told location is turned off, and Pogue doesn't look for it again"
 msgstr "गेमों को बताया जाता है कि लोकेशन बंद है और Pogue उसे फिर पता नहीं करता"
 
+#: src/ui/family.rs:528
+msgid "Games bring along what they need. Get it here without a game, so that this computer is ready even without internet."
+msgstr "गेम अपनी ज़रूरत की चीज़ें साथ लाते हैं. यहाँ उन्हें गेम के बिना लें, ताकि यह कंप्यूटर इंटरनेट के बिना भी तैयार रहे."
+
 #: src/netlimit.rs:59
 msgid "Games can use the internet and the local network."
 msgstr "गेम इंटरनेट और लोकल नेटवर्क, दोनों का इस्तेमाल कर सकते हैं."
@@ -2402,6 +2480,10 @@ msgstr "गेम {folder} में रखे जाते हैं"
 #: src/standard.rs:140
 msgid "Games hear the computer's microphone. A button blows into it either way."
 msgstr "गेमों को कंप्यूटर के माइक्रोफ़ोन की आवाज़ मिलती है. एक बटन से उसमें फूँक भी मारी जा सकती है, चाहे यह चालू हो या बंद."
+
+#: src/ui/family.rs:420
+msgid "Games on {name}"
+msgstr "{name} के गेम"
 
 #: src/netlimit.rs:61
 msgid "Games reach nothing outside this computer: no internet and no LAN games."
@@ -2462,6 +2544,38 @@ msgstr "सामान्य"
 msgid "Generate code as it runs (a script engine or emulator)"
 msgstr "चलते-चलते कोड बनाना (स्क्रिप्ट इंजन या एम्युलेटर)"
 
+#: src/ui/family.rs:493
+msgid "Get games"
+msgstr "गेम लें"
+
+#: src/ui/library.rs:238
+msgid "Get games from another computer in your home…"
+msgstr "घर के दूसरे कंप्यूटर से गेम लें…"
+
+#: src/ui/library.rs:143
+#: src/ui/mod.rs:1101
+#: src/ui/ready.rs:526
+msgid "Get it from another computer…"
+msgstr "दूसरे कंप्यूटर से लें…"
+
+#: src/ui/family.rs:609
+msgid "Get these"
+msgstr "इन्हें लें"
+
+#: src/ui/family.rs:609
+msgid "Get these ({size})"
+msgstr "इन्हें लें ({size})"
+
+#: src/ui/family.rs:438
+msgid "Get what games need to run without a game: for a computer that has no internet."
+msgstr "गेम चलने के लिए जो चाहिए, उसे गेम के बिना लें: ऐसे कंप्यूटर के लिए जिस पर इंटरनेट नहीं है."
+
+#: src/ui/family.rs:493
+msgid "Get {n} game ({size})"
+msgid_plural "Get {n} games ({size})"
+msgstr[0] "{n} गेम लें ({size})"
+msgstr[1] "{n} गेम लें ({size})"
+
 #: src/ui/ready.rs:524
 msgid "Getting Pogue ready for every kind of game"
 msgstr "Pogue को हर तरह के गेम के लिए तैयार किया जा रहा है"
@@ -2469,6 +2583,10 @@ msgstr "Pogue को हर तरह के गेम के लिए तै�
 #: src/arcade/files.rs:445
 msgid "Getting a file from the desk…"
 msgstr "काउंटर से फ़ाइल ली जा रही है…"
+
+#: src/ui/family.rs:496
+msgid "Getting games from {name}"
+msgstr "{name} से गेम लिए जा रहे हैं"
 
 #: src/ui/android.rs:100
 #: src/ui/android.rs:174
@@ -2498,6 +2616,10 @@ msgstr "गेम तैयार हो रहा है. पहली बा�
 #: src/ui/arcade.rs:369
 msgid "Getting the games ready ({i} of {n})"
 msgstr "गेम तैयार हो रहे हैं ({n} में से {i})"
+
+#: src/ui/family.rs:612
+msgid "Getting what games run on from {name}"
+msgstr "गेम जिस पर चलते हैं, उसे {name} से लिया जा रहा है"
 
 #: src/ui/arcade.rs:350
 msgid "Getting your saves: {n}%"
@@ -2782,9 +2904,17 @@ msgstr "आर्केड मोड में यह कंप्यूटर �
 msgid "In arcade mode, crash reports go to Pogue Manager. From there you can send them to Pogue's developer."
 msgstr "आर्केड मोड में क्रैश रिपोर्ट Pogue Manager को जाती हैं. वहाँ से आप उन्हें Pogue के डेवलपर को भेज सकते हैं."
 
+#: src/ui/family.rs:333
+msgid "In arcade mode, where libraries aren't shared."
+msgstr "आर्केड मोड में है, जहाँ लाइब्रेरी शेयर नहीं होतीं."
+
 #: src/others.rs:859
 msgid "In its options in Pogue you can let it start all the same."
 msgstr "Pogue में इस गेम के विकल्पों में आप इसे फिर भी शुरू होने दे सकते हैं."
+
+#: src/net/receive.rs:1021
+msgid "In place now: {what}"
+msgstr "अब मौजूद है: {what}"
 
 #: src/ui/sidebar.rs:494
 msgid "In the applications menu"
@@ -2805,6 +2935,10 @@ msgstr "गेम के ऊपर बाएँ कोने में"
 #: src/standard.rs:245
 msgid "In your home folder"
 msgstr "आपके होम फ़ोल्डर में"
+
+#: src/ui/family.rs:668
+msgid "In your library"
+msgstr "आपकी लाइब्रेरी में है"
 
 #: src/ui/dialogs.rs:258
 msgid "Include its saves and settings"
@@ -2973,6 +3107,10 @@ msgstr[1] "क्या यहाँ कोई है? {n} सेकंड म�
 msgid "Isn't playing at the moment"
 msgstr "अभी कोई गेम नहीं चल रहा"
 
+#: src/ui/family.rs:572
+msgid "It can't come: {name} didn't keep the files, and has no internet to get them again."
+msgstr "यह नहीं आ सकता: {name} पर ये फ़ाइलें नहीं रखी गईं और उन्हें दोबारा लाने के लिए वहाँ इंटरनेट नहीं है."
+
 #: src/ui/account.rs:85
 msgid "It didn't work. Try again, or ask at the desk."
 msgstr "यह नहीं हो सका. दोबारा कोशिश करें या काउंटर पर पूछें."
@@ -3082,6 +3220,15 @@ msgstr "इसकी CD: जब आप इसे शुरू करते ह�
 #: src/ui/network.rs:234
 msgid "Its ID is {id}. Once you accept, you'll get a code to type on that computer, so you know it's the computer you think."
 msgstr "इसकी ID {id} है. आपके स्वीकार करने पर उस पर डालने के लिए एक कोड मिलेगा, ताकि आपको पक्का पता रहे कि यह वही कंप्यूटर है जो आप समझ रहे हैं."
+
+#: src/ui/family.rs:234
+msgid "The other computer's ID is {id}. Once you say yes, you'll get a code to type on it, so you know it's the computer you think."
+msgstr "दूसरे कंप्यूटर का ID {id} है. आपके हाँ कहने पर आपको एक कोड मिलेगा, जिसे उस कंप्यूटर पर टाइप करना है. इससे आपको पता चलता है कि यह वही कंप्यूटर है जो आप समझ रहे हैं."
+
+#: src/ui/family.rs:334
+#: src/ui/family.rs:353
+msgid "Its Pogue needs an update to share games."
+msgstr "गेम शेयर करने के लिए वहाँ के Pogue को अपडेट चाहिए."
 
 #: src/ui/dialogs.rs:772
 msgid "Its Steam shortcut is removed too (Steam must be closed)."
@@ -3344,6 +3491,10 @@ msgstr "कुछ फ़्रेम छोड़ें"
 msgid "Leave the lobby"
 msgstr "लॉबी छोड़ें"
 
+#: src/ui/family.rs:196
+msgid "Leave them out"
+msgstr "इन्हें छोड़ दें"
+
 #: src/knownapps_schema.rs:205
 msgid "Left"
 msgstr "बाएँ"
@@ -3363,6 +3514,10 @@ msgstr "बायाँ Shift"
 #: src/knownapps_schema.rs:220
 msgid "Left mouse button"
 msgstr "माउस का बायाँ बटन"
+
+#: src/net/family.rs:1375
+msgid "Left out, as you chose: {what}. Pogue downloads it once there's internet."
+msgstr "आपके कहने पर छोड़ा गया: {what}. इंटरनेट मिलने पर Pogue इसे डाउनलोड करेगा."
 
 #: src/knownapps_schema.rs:190
 #: src/standard.rs:220
@@ -3392,6 +3547,10 @@ msgstr "Android गेम चलाने वाले प्रोग्रा�
 #: src/ui/folders.rs:314
 msgid "Let them be added again"
 msgstr "इन्हें फिर से जुड़ने दें"
+
+#: src/net/parts.rs:128
+msgid "Letters for Chinese, Japanese and Korean"
+msgstr "चीनी, जापानी और कोरियाई के अक्षर"
 
 #: src/ui/dialogs.rs:120
 msgid "Library"
@@ -3521,9 +3680,21 @@ msgstr "Pogue और wine-pogue के नए वर्शन अभी दे�
 msgid "Look through it again now"
 msgstr "इसमें अभी फिर से खोजें"
 
+#: src/ui/family.rs:425
+msgid "Looking at its games…"
+msgstr "उसके गेम देखे जा रहे हैं…"
+
+#: src/net/family.rs:1344
+msgid "Looking at what is needed"
+msgstr "देखा जा रहा है कि क्या चाहिए"
+
 #: src/iso.rs:294
 msgid "Looking at what is on the disc"
 msgstr "देखा जा रहा है कि डिस्क पर क्या है"
+
+#: src/ui/family.rs:542
+msgid "Looking at what is there…"
+msgstr "देखा जा रहा है कि वहाँ क्या है…"
 
 #: src/consoles.rs:918
 msgid "Looking at {name}"
@@ -3548,6 +3719,10 @@ msgstr "कंट्रोलर खोजे जा रहे हैं…"
 #: src/ui/mod.rs:2422
 msgid "Looking for games on this PC"
 msgstr "इस PC पर गेम खोजे जा रहे हैं"
+
+#: src/ui/family.rs:367
+msgid "Looking for more computers…"
+msgstr "और कंप्यूटर खोजे जा रहे हैं…"
 
 #: src/ui/network.rs:415
 msgid "Looking for other Pogues on this network…"
@@ -3787,6 +3962,10 @@ msgstr "NES गेम"
 msgid "Name"
 msgstr "नाम"
 
+#: src/net/parts.rs:129
+msgid "Names and pictures of known games"
+msgstr "जाने-माने गेमों के नाम और तस्वीरें"
+
 #: src/ui/ready.rs:721
 msgid "Needs a file from you"
 msgstr "आपसे एक फ़ाइल चाहिए"
@@ -3881,6 +4060,10 @@ msgstr "Nintendo या Sega"
 msgid "Nintendo or Sega game"
 msgstr "Nintendo या Sega गेम"
 
+#: src/ui/family.rs:246
+msgid "No"
+msgstr "नहीं"
+
 #: src/knownapps_schema.rs:159
 msgid "No CRT effects: every pixel square and sharp"
 msgstr "कोई CRT इफ़ेक्ट नहीं: हर पिक्सल चौकोर और शार्प"
@@ -3902,6 +4085,10 @@ msgstr "हर बार शुरू होने पर Welcome विंड�
 msgid "No add-ons are listed for this game."
 msgstr "इस गेम के लिए सूची में कोई ऐड-ऑन नहीं है."
 
+#: src/ui/family.rs:738
+msgid "No computers are connected. Connected computers can see each other's games and copy them at any time."
+msgstr "कोई कंप्यूटर कनेक्ट नहीं है. कनेक्ट किए हुए कंप्यूटर कभी भी एक-दूसरे के गेम देख और कॉपी कर सकते हैं."
+
 #: src/ui/consoles.rs:781
 msgid "No controller is plugged in."
 msgstr "कोई कंट्रोलर नहीं लगा है."
@@ -3918,9 +4105,17 @@ msgstr "किसी गेम के नाम में यह नहीं �
 msgid "No game is called {id}"
 msgstr "{id} नाम का कोई गेम नहीं है"
 
+#: src/ui/family.rs:446
+msgid "No game matches your search."
+msgstr "आपकी खोज से कोई गेम मेल नहीं खाता."
+
 #: src/ui/library.rs:209
 msgid "No games yet"
 msgstr "अभी कोई गेम नहीं है"
+
+#: src/ui/library.rs:142
+msgid "No internet here? Another computer in your home that has Pogue can give this one its games, and what they run on."
+msgstr "यहाँ इंटरनेट नहीं है? घर का कोई दूसरा कंप्यूटर, जिस पर Pogue है, इस कंप्यूटर को अपने गेम और वे जिस पर चलते हैं, वह सब दे सकता है."
 
 #: src/ps3.rs:32
 msgid "No limit"
@@ -4001,6 +4196,10 @@ msgstr "कोई नहीं: गेमों को बताया जात
 msgid "Normal"
 msgstr "सामान्य"
 
+#: src/ui/family.rs:357
+msgid "Not connected"
+msgstr "कनेक्ट नहीं है"
+
 #: src/ui/mod.rs:2335
 msgid "Not deleting {folder}: it isn't only this game's prefix."
 msgstr "{folder} नहीं मिटाया जा रहा: यह सिर्फ़ इसी गेम का प्रीफ़िक्स नहीं है."
@@ -4057,6 +4256,10 @@ msgstr "{name} से नहीं लिया गया, क्योंकि
 msgid "Not there at the moment. Its games stay in the library."
 msgstr "अभी मौजूद नहीं है. इसके गेम लाइब्रेरी में बने रहते हैं."
 
+#: src/ui/family.rs:332
+msgid "Not there at the moment. Pogue has to be open on it, or kept running."
+msgstr "अभी वहाँ नहीं है. उस पर Pogue खुला होना चाहिए या चलता रहना चाहिए."
+
 #: src/ui/ready.rs:371
 msgid "Not updated"
 msgstr "अपडेट नहीं हुआ"
@@ -4068,6 +4271,10 @@ msgstr "अपडेट नहीं हुआ"
 #: src/ui/folders.rs:215
 msgid "Nothing"
 msgstr "कुछ नहीं"
+
+#: src/net/family.rs:1386
+msgid "Nothing came from {name}: there is nothing in it that this computer can use now."
+msgstr "{name} से कुछ नहीं आया: वहाँ ऐसा कुछ नहीं है जो यह कंप्यूटर अभी इस्तेमाल कर सके."
 
 #: src/ui/consoles.rs:647
 msgid "Nothing left"
@@ -4161,6 +4368,14 @@ msgstr "चालू"
 msgid "On a normal desktop a visitor can still get to other programs with the keyboard. With this, the login screen has a session called Pogue Arcade, where there is only Pogue. Give visitors a separate user account, which doesn't need your password to sign in, and choose the session there."
 msgstr "सामान्य डेस्कटॉप पर मेहमान कीबोर्ड से दूसरे प्रोग्राम तक पहुँच सकता है. इसे चालू करने पर लॉगिन स्क्रीन में Pogue Arcade नाम का सेशन आता है, जिसमें सिर्फ़ Pogue होता है. मेहमानों को उनका अपना उपयोगकर्ता खाता दें, जिसे आपका पासवर्ड न चाहिए, और वहाँ यह सेशन चुनें."
 
+#: src/ui/family.rs:565
+msgid "On this computer already"
+msgstr "इस कंप्यूटर पर पहले से है"
+
+#: src/ui/family.rs:335
+msgid "On this network now"
+msgstr "अभी इस नेटवर्क पर है"
+
 #: src/ui/windows.rs:647
 msgid "Once it's installed, Pogue tunes it:"
 msgstr "इंस्टॉल होने के बाद Pogue इसे ट्यून करता है:"
@@ -4168,6 +4383,10 @@ msgstr "इंस्टॉल होने के बाद Pogue इसे ट�
 #: src/ui/network.rs:214
 msgid "Once it's typed there, the games come. This code is for this transfer only."
 msgstr "वहाँ कोड डालते ही गेम आने लगते हैं. यह कोड सिर्फ़ इस बार भेजने के लिए है."
+
+#: src/ui/family.rs:221
+msgid "Once it's typed there, the two computers are connected."
+msgstr "वहाँ इसे टाइप करते ही दोनों कंप्यूटर कनेक्ट हो जाते हैं."
 
 #: src/ui/nearby.rs:86
 msgid "Once the game has started, everybody can share one console: turn playing together on in the game's menu, or in its options, on every computer."
@@ -4242,6 +4461,10 @@ msgstr "ऑनलाइन और LAN मल्टीप्लेयर से�
 msgid "Only for those who have the game: it can't be sent ({reason})."
 msgstr "सिर्फ़ उनके लिए जिनके पास यह गेम है: इसे भेजा नहीं जा सकता ({reason})."
 
+#: src/ui/family.rs:435
+msgid "Only games I don't have"
+msgstr "सिर्फ़ वे गेम जो मेरे पास नहीं हैं"
+
 #: src/bundle.rs:714
 msgid "Only games set up in Pogue itself can be sent"
 msgstr "सिर्फ़ Pogue में ही सेट अप किए गए गेम भेजे जा सकते हैं"
@@ -4304,6 +4527,10 @@ msgstr "Steam स्टोर में इसका पेज खोलें"
 #: src/manifest.rs:256
 msgid "Open ports in the firewall"
 msgstr "फ़ायरवॉल में पोर्ट खोलना"
+
+#: src/ui/family.rs:749
+msgid "Open shared libraries…"
+msgstr "शेयर की गई लाइब्रेरी खोलें…"
 
 #: src/run_mode.rs:240
 msgid "Open the backtrace"
@@ -4408,6 +4635,14 @@ msgstr "दूसरे ऐड-ऑन"
 #: src/ui/sidebar.rs:707
 msgid "Other add-ons (StoreId:OfferToken:Durable, one per line):"
 msgstr "दूसरे ऐड-ऑन (StoreId:OfferToken:Durable, हर लाइन में एक):"
+
+#: src/ui/family.rs:374
+msgid "Other computers can't find this one, so nobody can get games from it. To change that, turn on \"Let other Pogues on this network find me\" in Settings, Network."
+msgstr "दूसरे कंप्यूटर इस कंप्यूटर को नहीं ढूँढ सकते, इसलिए कोई यहाँ से गेम नहीं ले सकता. इसे बदलने के लिए सेटिंग के “नेटवर्क” में \"इस नेटवर्क के दूसरे Pogue को मुझे ढूँढने दें\" चालू करें."
+
+#: src/ui/family.rs:348
+msgid "Other computers on this network"
+msgstr "इस नेटवर्क के दूसरे कंप्यूटर"
 
 #: src/ui/sidebar.rs:611
 msgid "Other environment variables (NAME=value, one per line):"
@@ -4545,6 +4780,11 @@ msgstr "फ़ोन विंडो (Windows 10 Mobile)"
 #: src/ui/mod.rs:2830
 msgid "Pick a folder with Windows 3.x, 95, 98 or ME in it: its setup disks' files copied together, its CD's files, or the C: folder of an installed one."
 msgstr "ऐसा फ़ोल्डर चुनें जिसमें Windows 3.x, 95, 98 या ME हो: एक साथ कॉपी की गई उसकी सेटअप डिस्क की फ़ाइलें, उसकी CD की फ़ाइलें या इंस्टॉल किए हुए Windows का C: फ़ोल्डर."
+
+#: src/ui/family.rs:471
+#: src/ui/family.rs:584
+msgid "Pick all I don't have"
+msgstr "जो मेरे पास नहीं, वे सब चुनें"
 
 #: src/ui/mod.rs:2835
 msgid "Pick one file: a CD image, the first setup floppy's image, or a hard disk image with Windows on it."
@@ -4817,6 +5057,12 @@ msgstr "Pogue अब मेन्यू में नहीं है. यह �
 msgid "Pogue is still running"
 msgstr "Pogue अब भी चल रहा है"
 
+#: src/net/family.rs:397
+#: src/net/family.rs:417
+#: src/net/family.rs:497
+msgid "Pogue isn't on the network at the moment"
+msgstr "Pogue अभी नेटवर्क पर नहीं है"
+
 #: src/ui/folders.rs:262
 msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, and the others are offered for installing. The files stay where they are."
 msgstr "Pogue शुरू होने पर और खुला रहते हुए इन फ़ोल्डरों में खोजता है. जो गेम तुरंत खेले जा सकते हैं, वे लाइब्रेरी में जुड़ जाते हैं और बाकी को इंस्टॉल करने का विकल्प मिलता है. फ़ाइलें जहाँ हैं, वहीं रहती हैं."
@@ -4836,6 +5082,10 @@ msgstr "{console} के गेम खेलने के लिए Pogue को
 #: src/ui/consoles.rs:191
 msgid "Pogue needs an extra part to play {console} games, and the console's own software, which comes from Sony. Both are downloaded once."
 msgstr "{console} के गेम खेलने के लिए Pogue को एक अतिरिक्त हिस्सा और कंसोल का अपना सॉफ़्टवेयर चाहिए, जो Sony से आता है. दोनों एक बार डाउनलोड होते हैं."
+
+#: src/ui/family.rs:189
+msgid "Pogue normally compares what games run on with the lists of those who make it. Without the internet it can't do that for these:"
+msgstr "गेम जिस पर चलते हैं, Pogue आम तौर पर उसका मिलान उसे बनाने वालों की सूचियों से करता है. इंटरनेट के बिना वह इनके लिए ऐसा नहीं कर सकता:"
 
 #: src/bundle.rs:271
 msgid "Pogue only knows its program: add the game's whole folder, and it can be sent"
@@ -5103,6 +5353,10 @@ msgstr "दूसरे ऐप से शेयर की गई चीज़े
 #: src/ui/sidebar.rs:283
 msgid "Received from"
 msgstr "किससे मिला"
+
+#: src/net/family.rs:1218
+msgid "Received from {name}, and put in place next"
+msgstr "{name} से मिल गया, अब लगाया जाएगा"
 
 #: src/net/receive.rs:739
 msgid "Received {n} game from {name}"
@@ -5796,6 +6050,11 @@ msgstr "शेयर और ब्रॉडकास्ट करना"
 msgid "Shared"
 msgstr "साझा"
 
+#: src/ui/family.rs:321
+#: src/ui/family.rs:736
+msgid "Shared libraries"
+msgstr "शेयर की गई लाइब्रेरी"
+
 #: src/settings.rs:211
 msgid "Sharing clips and screenshots, social networks and broadcasting"
 msgstr "क्लिप और स्क्रीनशॉट शेयर करना, सोशल नेटवर्क और ब्रॉडकास्ट"
@@ -5892,6 +6151,10 @@ msgstr "छिपे हुए ऐप लाइब्रेरी में द�
 #: src/ui/game_menu.rs:312
 msgid "Show in the library"
 msgstr "लाइब्रेरी में दिखाएँ"
+
+#: src/ui/family.rs:340
+msgid "Show its games"
+msgstr "उसके गेम दिखाएँ"
 
 #: src/manifest.rs:268
 msgid "Show its own camera settings"
@@ -6081,6 +6344,10 @@ msgstr "कुछ गेम सिर्फ़ सही वेब पते प
 msgid "Some games were added, but not all: {why}"
 msgstr "कुछ गेम जोड़े गए, पर सब नहीं: {why}"
 
+#: src/ui/family.rs:571
+msgid "Some of it can't come: {name} didn't keep those files, and has no internet to get them again."
+msgstr "इसका कुछ हिस्सा नहीं आ सकता: {name} पर वे फ़ाइलें नहीं रखी गईं और उन्हें दोबारा लाने के लिए वहाँ इंटरनेट नहीं है."
+
 #: src/ui/account.rs:502
 msgid "Some of your time expires on {time}"
 msgstr "आपके समय का कुछ हिस्सा {time} को खत्म हो जाएगा"
@@ -6093,9 +6360,21 @@ msgstr "यहाँ की कुछ सेव फ़ाइलें आने 
 msgid "Some updates didn't finish"
 msgstr "कुछ अपडेट पूरे नहीं हुए"
 
+#: src/ui/family.rs:277
+msgid "Somebody at {name} has to say yes, and you type the code it shows then. That is needed only once."
+msgstr "{name} पर किसी को हाँ कहना होगा. फिर वहाँ जो कोड दिखे, उसे आप यहाँ टाइप करें. यह सिर्फ़ एक बार करना होता है."
+
+#: src/net/family.rs:487
+msgid "Somebody at {name} stopped it. You can try again in a minute."
+msgstr "{name} पर किसी ने इसे रोक दिया. आप एक मिनट बाद फिर कोशिश कर सकते हैं."
+
 #: src/ui/nearby.rs:620
 msgid "Somebody has to be ready first."
 msgstr "पहले किसी का तैयार होना ज़रूरी है."
+
+#: src/net/family.rs:486
+msgid "Somebody is playing it on {name} at the moment. Get it once they have finished."
+msgstr "{name} पर अभी कोई इसे खेल रहा है. उनका खेल खत्म होने के बाद इसे लें."
 
 #: src/ps3.rs:39
 msgid "Sound"
@@ -6253,6 +6532,10 @@ msgstr "स्टीरियो"
 msgid "Sticks always on"
 msgstr "स्टिक हमेशा चालू"
 
+#: src/ui/family.rs:715
+msgid "Stop"
+msgstr "रोकें"
+
 #: src/ui/nearby.rs:937
 msgid "Stop ignoring"
 msgstr "अनदेखा करना बंद करें"
@@ -6327,6 +6610,14 @@ msgstr "हटाएँ"
 #: src/ui/network.rs:254
 msgid "Take its saves ({size})"
 msgstr "इसकी सेव फ़ाइलें लें ({size})"
+
+#: src/ui/family.rs:191
+msgid "Take them from {name} anyway? They are programs, so say yes only if you trust that computer. If you say yes, Pogue won't ask again for that computer."
+msgstr "क्या इन्हें फिर भी {name} से लेना है? ये प्रोग्राम हैं, इसलिए हाँ तभी कहें जब आप उस कंप्यूटर पर भरोसा करते हों. हाँ कहने पर Pogue उस कंप्यूटर के लिए दोबारा नहीं पूछेगा."
+
+#: src/ui/family.rs:184
+msgid "Take these from {name} unchecked?"
+msgstr "इन्हें {name} से बिना जाँचे लें?"
 
 #: src/psx.rs:14
 msgid "Takes away the wobble the console's 3D had. If something looks wrong in a game, try it without."
@@ -6867,6 +7158,10 @@ msgstr "{console} का अपना सॉफ़्टवेयर इंस�
 msgid "There are no games here yet."
 msgstr "यहाँ अभी कोई गेम नहीं है."
 
+#: src/ui/family.rs:429
+msgid "There are no games to share on {name} yet."
+msgstr "{name} पर शेयर करने के लिए अभी कोई गेम नहीं है."
+
 #: src/ui/history.rs:115
 #: src/ui/history.rs:122
 msgid "There are none yet. When a game has changed its saves, a copy of them is made after it has closed."
@@ -6902,9 +7197,17 @@ msgstr "आपके डाउनलोड फ़ोल्डर में क�
 msgid "There is none yet, and PlayStation 2 games need one."
 msgstr "अभी कोई नहीं है और PlayStation 2 के गेमों को एक चाहिए."
 
+#: src/ui/family.rs:545
+msgid "There is nothing on {name} that this computer could use."
+msgstr "{name} पर ऐसा कुछ नहीं है जो यह कंप्यूटर इस्तेमाल कर सके."
+
 #: src/ui/nearby.rs:516
 msgid "There isn't enough room for it."
 msgstr "इसके लिए पर्याप्त जगह नहीं है."
+
+#: src/ui/family.rs:605
+msgid "There isn't room: unpacked, it takes about {size}, and {free} are free."
+msgstr "जगह कम है: अनपैक होने पर इसे लगभग {size} चाहिए, और {free} खाली है."
 
 #: src/ui/network.rs:317
 msgid "There isn't room: {size} to receive, {free} free."
@@ -6946,6 +7249,10 @@ msgstr "ये अभी सेट अप नहीं हैं. इनकी �
 #: src/ui/windows.rs:682
 msgid "These changes are made to it while it's off:"
 msgstr "इसमें ये बदलाव तब किए जाते हैं जब यह बंद हो:"
+
+#: src/ui/family.rs:739
+msgid "These computers can see the games on this one and copy them at any time, and you can do the same there."
+msgstr "ये कंप्यूटर इस कंप्यूटर के गेम कभी भी देख और कॉपी कर सकते हैं, और आप भी वहाँ के गेमों के साथ यही कर सकते हैं."
 
 #: src/ui/consoles.rs:722
 msgid "These consoles ask a lot of the computer, and once more for every player: even with two, large games can be too slow on a fast laptop."
@@ -7146,6 +7453,10 @@ msgstr "बचा हुआ समय: {time}"
 msgid "Title bar:"
 msgstr "टाइटल बार:"
 
+#: src/ui/family.rs:355
+msgid "To connect, open Pogue's window on it, with \"Let other Pogues on this network find me\" on in Settings, Network."
+msgstr "कनेक्ट करने के लिए उस पर Pogue की विंडो खोलें. वहाँ सेटिंग के “नेटवर्क” में \"इस नेटवर्क के दूसरे Pogue को मुझे ढूँढने दें\" चालू होना चाहिए."
+
 #: src/ui/nearby.rs:811
 msgid "To invite somebody, close this and press the two people on a game's picture."
 msgstr "किसी को न्योता भेजने के लिए इसे बंद करें और गेम की तस्वीर पर दो लोगों वाला चिह्न दबाएँ."
@@ -7153,6 +7464,10 @@ msgstr "किसी को न्योता भेजने के लिए 
 #: src/ui/nearby.rs:814
 msgid "To invite somebody, open a game's menu and choose \"Play with others nearby…\"."
 msgstr "किसी को न्योता भेजने के लिए गेम का मेन्यू खोलें और \"आस-पास के लोगों के साथ खेलें…\" चुनें."
+
+#: src/net/family.rs:224
+msgid "Too many computers are connected already: disconnect one first."
+msgstr "पहले से बहुत ज़्यादा कंप्यूटर कनेक्ट हैं: पहले किसी एक को डिस्कनेक्ट करें."
 
 #: src/ui/account.rs:74
 msgid "Too many tries. Try again in {n} minute, or ask at the desk."
@@ -7692,6 +8007,10 @@ msgstr "इंतज़ार है कि Pogue के बाकी काम 
 msgid "Waiting for another copy of Pogue to finish updating wine-pogue"
 msgstr "इंतज़ार है कि Pogue की दूसरी कॉपी wine-pogue को अपडेट करना पूरा करे"
 
+#: src/net/family.rs:400
+msgid "Waiting for somebody at {name} to say yes"
+msgstr "{name} पर किसी के हाँ कहने का इंतज़ार है"
+
 #: src/net/receive.rs:708
 msgid "Waiting for the code to be typed on {name}"
 msgstr "{name} पर कोड डाले जाने का इंतज़ार है"
@@ -7709,6 +8028,14 @@ msgstr "इससे पहले वाले काम का इंतज़�
 #: src/jobs.rs:334
 msgid "Waiting for the jobs before it"
 msgstr "इससे पहले वाले कामों का इंतज़ार है"
+
+#: src/net/family.rs:1085
+msgid "Waiting for what you chose before"
+msgstr "आपने पहले जो चुना था, उसका इंतज़ार है"
+
+#: src/net/family.rs:1314
+msgid "Waiting for your answer"
+msgstr "आपके जवाब का इंतज़ार है"
 
 #: src/android.rs:483
 msgid "Waiting for your password"
@@ -7799,6 +8126,14 @@ msgstr "गेम जिस पर चलते हैं"
 msgid "What games run on comes from there too, so that it is downloaded only once: Microsoft's runtimes, fonts, pictures and a console's own software."
 msgstr "गेम जिस पर चलते हैं, वह भी वहीं से आता है, ताकि उसे सिर्फ़ एक बार डाउनलोड करना पड़े: Microsoft के रनटाइम, फ़ॉन्ट, तस्वीरें और कंसोल का अपना सॉफ़्टवेयर."
 
+#: src/ui/family.rs:527
+msgid "What games run on, from {name}"
+msgstr "गेम जिस पर चलते हैं, {name} से"
+
+#: src/ui/family.rs:438
+msgid "What games run on…"
+msgstr "गेम जिस पर चलते हैं…"
+
 #: src/ui/dialogs.rs:227
 msgid "What happened? (optional)"
 msgstr "क्या हुआ? (ज़रूरी नहीं)"
@@ -7877,6 +8212,11 @@ msgstr "{console} के गेम जिस पर चलते हैं, उ�
 #: src/consoles.rs:525
 msgid "What {console} games run on is up to date"
 msgstr "{console} के गेम जिस पर चलते हैं, वह अप टू डेट है"
+
+#: src/net/family.rs:1261
+#: src/net/family.rs:1350
+msgid "What {name} sent isn't the game you chose."
+msgstr "{name} से जो आया, वह आपका चुना हुआ गेम नहीं है."
 
 #: src/ui/visitor.rs:190
 msgid "What's your name?"
@@ -8178,6 +8518,14 @@ msgstr "Xbox गेम"
 msgid "Y (triangle)"
 msgstr "Y (ट्राइएंगल)"
 
+#: src/ui/family.rs:238
+msgid "Yes, connect"
+msgstr "हाँ, कनेक्ट करें"
+
+#: src/ui/family.rs:193
+msgid "Yes, take them"
+msgstr "हाँ, इन्हें लें"
+
 #: src/ui/account.rs:77
 msgid "You are logged in at {computer}. Log off there first."
 msgstr "आप {computer} पर लॉग इन हैं. पहले वहाँ लॉग ऑफ़ करें."
@@ -8216,6 +8564,10 @@ msgstr "इसे यहाँ या सेटिंग के “खिला�
 msgid "You can't do that here. Ask at the desk."
 msgstr "आप यहाँ ऐसा नहीं कर सकते. काउंटर पर पूछें."
 
+#: src/ui/family.rs:446
+msgid "You have all of its games already."
+msgstr "उसके सारे गेम आपके पास पहले से हैं."
+
 #: src/ui/account.rs:80
 msgid "You have used this code before."
 msgstr "आप यह कोड पहले इस्तेमाल कर चुके हैं."
@@ -8227,6 +8579,10 @@ msgstr "आपके पास {version} है."
 #: src/ui/account.rs:78
 msgid "You may still be logged in at another computer, and it can't be reached. Ask at the desk."
 msgstr "हो सकता है कि आप अब भी किसी दूसरे कंप्यूटर पर लॉग इन हों, जिससे संपर्क नहीं हो पा रहा. काउंटर पर पूछें."
+
+#: src/ui/family.rs:297
+msgid "You no longer see each other's games, and what is being copied stops. The games you already have stay. To connect again, you need a new code."
+msgstr "इसके बाद आप दोनों एक-दूसरे के गेम नहीं देख सकते, और जो कॉपी हो रहा है वह रुक जाता है. जो गेम आपके पास पहले से हैं, वे बने रहते हैं. फिर से कनेक्ट करने के लिए नया कोड चाहिए."
 
 #: src/ui/account.rs:497
 msgid "You play with a code."
@@ -8354,6 +8710,10 @@ msgstr "आपका खिलाड़ी नाम: {name}"
 #: src/ui/arcade.rs:340
 msgid "Your saves are still on their way from another computer. It goes on by itself once they are here."
 msgstr "आपकी सेव फ़ाइलें अभी दूसरे कंप्यूटर से आ रही हैं. उनके यहाँ पहुँचते ही यह अपने-आप आगे बढ़ेगा."
+
+#: src/ui/family.rs:262
+msgid "Your saves, play time and player name aren't shared, and neither are games you have hidden. Nobody can change or delete anything on the other computer."
+msgstr "आपकी सेव फ़ाइलें, खेलने का समय और खिलाड़ी नाम शेयर नहीं होते, और वे गेम भी नहीं जिन्हें आपने छिपाया है. दूसरे कंप्यूटर पर कोई भी कुछ बदल या मिटा नहीं सकता."
 
 #: src/ui/arcade.rs:731
 msgid "Your time is over. You can get more at the desk."
@@ -9288,6 +9648,11 @@ msgstr "{file} का डाउनलोड खराब है (उसका SH
 msgid "the file is damaged, or isn't an Android game"
 msgstr "फ़ाइल खराब है या Android गेम नहीं है"
 
+#: src/net/parts.rs:1133
+#: src/net/parts.rs:1135
+msgid "the file isn't what it should be"
+msgstr "फ़ाइल वैसी नहीं है जैसी होनी चाहिए"
+
 #: src/net/receive.rs:597
 msgid "the file to go on with isn't as far as that: {file}"
 msgstr "जिस फ़ाइल से आगे बढ़ना है, वह उतनी पूरी नहीं है: {file}"
@@ -9485,6 +9850,10 @@ msgstr "इसमें PlayStation 2 का BIOS नहीं है"
 #: src/iso.rs:325
 msgid "there is no package and no installer program on this disc"
 msgstr "इस डिस्क पर न कोई पैकेज है, न इंस्टॉलर प्रोग्राम"
+
+#: src/net/parts.rs:1120
+msgid "there isn't enough room"
+msgstr "पर्याप्त जगह नहीं है"
 
 #: src/android.rs:188
 msgid "there isn't enough room in {folder}: Android games need {size} free to set up"
@@ -9734,6 +10103,10 @@ msgstr "इस गेम में आप जो करते हैं, उस�
 #: src/consoles.rs:518
 msgid "what {console} games run on can't be downloaded at the moment: try again later"
 msgstr "{console} के गेम जिस पर चलते हैं, वह अभी डाउनलोड नहीं हो सकता: बाद में दोबारा कोशिश करें"
+
+#: src/net/parts.rs:1130
+msgid "what {console} games run on isn't here"
+msgstr "{console} के गेम जिस पर चलते हैं, वह यहाँ नहीं है"
 
 #: src/consoles.rs:1676
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
@@ -10187,6 +10560,10 @@ msgstr "{name} ने स्वीकार किया. उस पर दि�
 msgid "{name} answered with another key than it announced: not sending"
 msgstr "{name} ने जवाब में वह कुंजी नहीं दी जो पहले बताई थी: नहीं भेजा जा रहा"
 
+#: src/ui/family.rs:715
+msgid "{name} can try again in a minute. To end it for good, disconnect it in Settings, Network."
+msgstr "{name} से एक मिनट बाद फिर कोशिश की जा सकती है. इसे हमेशा के लिए रोकने के लिए सेटिंग के “नेटवर्क” में उसे डिस्कनेक्ट करें."
+
 #: src/net/lobby.rs:745
 msgid "{name} can't be invited now"
 msgstr "{name} को अभी न्योता नहीं भेजा जा सकता"
@@ -10199,6 +10576,14 @@ msgstr "{name} तक पहुँचा नहीं जा सकता"
 #: src/net/send.rs:551
 msgid "{name} can't be reached any more"
 msgstr "{name} तक अब पहुँचा नहीं जा सकता"
+
+#: src/net/family.rs:1278
+msgid "{name} can't be reached any more. What came so far is kept: get the same again later, and it goes on from there."
+msgstr "{name} तक अब पहुँचा नहीं जा सकता. जितना आ चुका है, वह रखा हुआ है: बाद में वही फिर से लें, तो काम वहीं से आगे बढ़ेगा."
+
+#: src/net/family.rs:1355
+msgid "{name} can't give this: {what}. It didn't keep the files as they were downloaded, and couldn't get them again. Pogue downloads it once there's internet."
+msgstr "{name} से यह नहीं मिल सकता: {what}. वहाँ फ़ाइलें वैसी नहीं रखी गईं जैसी डाउनलोड हुई थीं, और उन्हें दोबारा लाया नहीं जा सका. इंटरनेट मिलने पर Pogue इसे डाउनलोड करेगा."
 
 #: src/net/receive.rs:629
 #: src/net/receive.rs:637
@@ -10227,6 +10612,14 @@ msgstr "{name} वापस नहीं आया"
 #: src/run_mode.rs:124
 msgid "{name} didn't start"
 msgstr "{name} शुरू नहीं हुआ"
+
+#: src/net/family.rs:488
+msgid "{name} doesn't share it any more."
+msgstr "{name} पर इसे अब शेयर नहीं किया जाता."
+
+#: src/ui/family.rs:146
+msgid "{name} doesn't want to connect any more."
+msgstr "{name} की ओर से कनेक्ट करने का अनुरोध वापस ले लिया गया."
 
 #: src/net/send.rs:69
 msgid "{name} has a Pogue too old or too new to receive from this one: update both"
@@ -10265,6 +10658,18 @@ msgstr "{name} अब वर्शन {slot} पर है"
 msgid "{name} is busy: try again in a minute"
 msgstr "{name} व्यस्त है: एक मिनट बाद दोबारा कोशिश करें"
 
+#: src/ui/family.rs:718
+msgid "{name} is copying what games run on from this computer ({percent}%)"
+msgstr "गेम जिस पर चलते हैं, उसे {name} पर इस कंप्यूटर से कॉपी किया जा रहा है ({percent}%)"
+
+#: src/ui/family.rs:719
+msgid "{name} is copying {title} from this computer ({percent}%)"
+msgstr "{title} को {name} पर इस कंप्यूटर से कॉपी किया जा रहा है ({percent}%)"
+
+#: src/net/family.rs:484
+msgid "{name} is in arcade mode, where libraries aren't shared."
+msgstr "{name} आर्केड मोड में है, जहाँ लाइब्रेरी शेयर नहीं होतीं."
+
 #: src/uwp.rs:683
 msgid "{name} is not set up"
 msgstr "{name} सेट अप नहीं है"
@@ -10285,6 +10690,14 @@ msgstr "{name} DOS फ़ाइल का नाम नहीं है (8.3)"
 msgid "{name} isn't at the owner's desk"
 msgstr "{name} मालिक के काउंटर पर नहीं है"
 
+#: src/net/family.rs:485
+msgid "{name} isn't connected with this computer any more."
+msgstr "{name} अब इस कंप्यूटर से कनेक्ट नहीं है."
+
+#: src/ui/family.rs:119
+msgid "{name} isn't connected with this computer any more: you no longer see each other's games."
+msgstr "{name} अब इस कंप्यूटर से कनेक्ट नहीं है: अब आप दोनों एक-दूसरे के गेम नहीं देख सकते."
+
 #: src/ui/mod.rs:2061
 msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a Linux game, a console game, a classic adventure, a Flash game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
 msgstr "{name} ऐसा कुछ नहीं है जिसे Pogue इंस्टॉल करता हो: पैकेज फ़ाइल (.appx, .msix, .appxbundle, .msixbundle, Windows Phone की .xap), Windows इंस्टॉलर या प्रोग्राम (.exe, .msi), Windows 3.x या DOS का गेम (.exe, .com), Android गेम (.apk, .xapk, .apks, .apkm), Linux गेम, कंसोल गेम, क्लासिक एडवेंचर गेम, Flash गेम, गेम का फ़ोल्डर, .pogue बंडल या डिस्क इमेज (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) छोड़ें."
@@ -10296,6 +10709,10 @@ msgstr "{name} को फ़्रेमवर्क पैकेज {n} (वर
 #: src/ui/network.rs:93
 msgid "{name} took back its offer."
 msgstr "{name} ने अपनी पेशकश वापस ले ली."
+
+#: src/ui/family.rs:232
+msgid "{name} wants to connect with this computer, so you can share your games."
+msgstr "{name} की ओर से इस कंप्यूटर से कनेक्ट करने का अनुरोध आया है, ताकि आप एक-दूसरे के साथ गेम शेयर कर सकें."
 
 #: src/ui/network.rs:228
 msgid "{name} wants to send you games."
@@ -10332,6 +10749,10 @@ msgstr "{name} का Pogue इसके मुकाबले बहुत न�
 #: src/net/lobby.rs:1245
 msgid "{name}'s Pogue is too old to play together with this one: it needs an update."
 msgstr "{name} का Pogue इसके साथ खेलने के लिए बहुत पुराना है: उसे अपडेट करना होगा."
+
+#: src/net/family.rs:483
+msgid "{name}'s Pogue is too old to share its library: it needs an update."
+msgstr "{name} का Pogue लाइब्रेरी शेयर करने के लिए बहुत पुराना है: उसे अपडेट चाहिए."
 
 #: src/ui/nearby.rs:638
 msgid "{name}'s lobby for {title}"
@@ -10506,6 +10927,10 @@ msgid_plural "{n} more games in your folders can be installed"
 msgstr[0] "आपके फ़ोल्डरों का {n} और गेम इंस्टॉल किया जा सकता है"
 msgstr[1] "आपके फ़ोल्डरों के {n} और गेम इंस्टॉल किए जा सकते हैं"
 
+#: src/net/family.rs:1184
+msgid "{n} of {of} games came from {name}. {title} didn't: {reason}"
+msgstr "{name} से {of} में से {n} गेम आए. {title} नहीं आया: {reason}"
+
 #: src/ui/nearby.rs:719
 msgid "{n} player"
 msgid_plural "{n} players"
@@ -10602,6 +11027,10 @@ msgid "{title} (a bundle of {n})"
 msgid_plural "{title} (a bundle of {n})"
 msgstr[0] "{title} ({n} का बंडल)"
 msgstr[1] "{title} ({n} का बंडल)"
+
+#: src/net/family.rs:1148
+msgid "{title} ({n} of {of}): {step}"
+msgstr "{title} ({of} में से {n}): {step}"
 
 #: src/ui/windows.rs:1048
 msgid "{title} belongs to {launcher}: it's uninstalled there, and leaves this library by itself once it is."

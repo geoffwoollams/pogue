@@ -923,6 +923,11 @@ msgstr "別のデバイスから起動される（DIAL）"
 msgid "Being looked through"
 msgstr "ゲームを探しています"
 
+#: src/ui/family.rs:597
+#: src/ui/family.rs:672
+msgid "Being set up"
+msgstr "セットアップ中"
+
 #: src/standard.rs:82
 #: src/standard.rs:219
 msgid "Best"
@@ -1410,13 +1415,40 @@ msgstr "色"
 msgid "Comes along, as it is missing here:"
 msgstr "ここにないため、一緒に届くもの："
 
+#: src/ui/family.rs:595
+#: src/ui/family.rs:671
+msgid "Coming: {percent}%"
+msgstr "受信中：{percent}%"
+
 #: src/ui/consoles.rs:732
 msgid "Computers that aren't found"
 msgstr "見つからないコンピューター"
 
+#: src/ui/family.rs:281
+msgid "Connect"
+msgstr "接続"
+
+#: src/ui/family.rs:322
+msgid "Connect the computers in your home once, with a code. From then on, everybody can look through the others' games and get them at any time."
+msgstr "家にあるコンピューターを、コードを使って一度だけ接続します。その後は、誰でもいつでも他のコンピューターのゲームを見て、入手できます。"
+
 #: src/manifest.rs:153
 msgid "Connect to and accept connections from your home or work network"
 msgstr "自宅や職場のネットワークに接続し、接続を受け付ける"
+
+#: src/ui/family.rs:213
+#: src/ui/family.rs:275
+msgid "Connect with {name}?"
+msgstr "{name} と接続しますか？"
+
+#: src/ui/family.rs:327
+msgid "Connected computers"
+msgstr "接続済みのコンピューター"
+
+#: src/net/family.rs:412
+#: src/net/family.rs:430
+msgid "Connected with {name}: you see each other's games now."
+msgstr "{name} と接続しました。お互いのゲームが見られるようになりました。"
 
 #: src/net/lobby.rs:1313
 #: src/net/send.rs:475
@@ -1427,6 +1459,15 @@ msgstr "{name} に接続中"
 #: src/net/send.rs:542
 msgid "Connecting to {name} again"
 msgstr "{name} に再接続中"
+
+#: src/ui/family.rs:243
+#: src/ui/family.rs:284
+msgid "Connecting with {name}"
+msgstr "{name} と接続しています"
+
+#: src/ui/family.rs:359
+msgid "Connect…"
+msgstr "接続…"
 
 #: src/ui/consoles.rs:733
 msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
@@ -1628,6 +1669,10 @@ msgstr "カスタム…"
 msgid "D-pad"
 msgstr "十字キー"
 
+#: src/ui/family.rs:489
+msgid "DOS and Windows 3.x games keep their saves in their own folder: those come along with the game."
+msgstr "DOS と Windows 3.x のゲームは、セーブデータをゲーム自身のフォルダーに保存します。そのため、セーブデータもゲームと一緒にコピーされます。"
+
 #: src/bundle.rs:148
 #: src/wingames.rs:109
 msgid "DOS game"
@@ -1706,6 +1751,10 @@ msgstr "{title} のプレフィックスを削除しています"
 msgid "Deleting {folder}"
 msgstr "{folder} を削除しています"
 
+#: src/ui/family.rs:673
+msgid "Didn't come"
+msgstr "受信できませんでした"
+
 #: src/ui/mod.rs:1850
 msgid "Disc and disk images"
 msgstr "CD とディスクのイメージ"
@@ -1713,6 +1762,19 @@ msgstr "CD とディスクのイメージ"
 #: src/ui/mod.rs:1825
 msgid "Disc images"
 msgstr "ディスクイメージ"
+
+#: src/ui/family.rs:300
+msgid "Disconnect"
+msgstr "接続を解除"
+
+#: src/ui/family.rs:296
+msgid "Disconnect {name}?"
+msgstr "{name} との接続を解除しますか？"
+
+#: src/ui/family.rs:337
+#: src/ui/family.rs:744
+msgid "Disconnect…"
+msgstr "接続を解除…"
 
 #: src/ui/windows.rs:909
 msgid "Disk image:"
@@ -1870,6 +1932,10 @@ msgstr "バージョンごとにセーブデータ、設定、ログが別にな
 #: src/ui/history.rs:87
 msgid "Earlier saves of {title}"
 msgstr "{title} の以前のセーブデータ"
+
+#: src/ui/family.rs:263
+msgid "Either of you can disconnect at any time."
+msgstr "接続はどちらからでも、いつでも解除できます。"
 
 #: src/ui/account.rs:324
 #: src/ui/account.rs:398
@@ -2254,6 +2320,10 @@ msgstr "パッケージファイルから（.appx、.msix、バンドル）…"
 msgid "From a package folder…"
 msgstr "パッケージフォルダーから…"
 
+#: src/ui/mod.rs:2868
+msgid "From another computer in your home…"
+msgstr "家にある別のコンピューターから…"
+
 #: src/standard.rs:166
 msgid "From the game's menu"
 msgstr "ゲーム内メニューから"
@@ -2261,6 +2331,10 @@ msgstr "ゲーム内メニューから"
 #: src/standard.rs:166
 msgid "From the start"
 msgstr "最初から"
+
+#: src/ui/family.rs:261
+msgid "From then on, {name} can see the games on this computer and copy them at any time, without asking you. You can do the same there."
+msgstr "今後、{name} は、あなたに確認することなく、いつでもこのコンピューターのゲームを見たりコピーしたりできます。あなたも、相手のコンピューターのゲームに対して同じことができます。"
 
 #: src/ps2.rs:30
 msgid "Full"
@@ -2342,6 +2416,10 @@ msgstr "今後追加するゲームとアプリは、共有せずにそれぞれ
 msgid "Games are told location is turned off, and Pogue doesn't look for it again"
 msgstr "ゲームには位置情報がオフだと伝えます。Pogue が再び調べることもありません"
 
+#: src/ui/family.rs:528
+msgid "Games bring along what they need. Get it here without a game, so that this computer is ready even without internet."
+msgstr "ゲームに必要なものは、ゲームと一緒に届きます。ここではゲームなしで必要なものだけを入手し、インターネットがなくてもこのコンピューターを使える状態にしておけます。"
+
 #: src/netlimit.rs:59
 msgid "Games can use the internet and the local network."
 msgstr "ゲームはインターネットと LAN の両方に接続できます。"
@@ -2393,6 +2471,10 @@ msgstr "ゲームの保存先：{folder}"
 #: src/standard.rs:140
 msgid "Games hear the computer's microphone. A button blows into it either way."
 msgstr "ゲームでコンピューターのマイクを使います。オフにしていても、マイクに息を吹きかける操作はボタンでできます。"
+
+#: src/ui/family.rs:420
+msgid "Games on {name}"
+msgstr "{name} のゲーム"
 
 #: src/netlimit.rs:61
 msgid "Games reach nothing outside this computer: no internet and no LAN games."
@@ -2453,6 +2535,37 @@ msgstr "全般"
 msgid "Generate code as it runs (a script engine or emulator)"
 msgstr "実行中にコードを生成する（スクリプトエンジンやエミュレーター）"
 
+#: src/ui/family.rs:493
+msgid "Get games"
+msgstr "ゲームを入手"
+
+#: src/ui/library.rs:238
+msgid "Get games from another computer in your home…"
+msgstr "家にある別のコンピューターからゲームを入手…"
+
+#: src/ui/library.rs:143
+#: src/ui/mod.rs:1101
+#: src/ui/ready.rs:526
+msgid "Get it from another computer…"
+msgstr "別のコンピューターから入手…"
+
+#: src/ui/family.rs:609
+msgid "Get these"
+msgstr "選んだものを入手"
+
+#: src/ui/family.rs:609
+msgid "Get these ({size})"
+msgstr "選んだものを入手（{size}）"
+
+#: src/ui/family.rs:438
+msgid "Get what games need to run without a game: for a computer that has no internet."
+msgstr "ゲームの実行に必要なものだけを、ゲームなしで入手します。インターネットのないコンピューター向けです。"
+
+#: src/ui/family.rs:493
+msgid "Get {n} game ({size})"
+msgid_plural "Get {n} games ({size})"
+msgstr[0] "{n} 本のゲームを入手（{size}）"
+
 #: src/ui/ready.rs:524
 msgid "Getting Pogue ready for every kind of game"
 msgstr "あらゆる種類のゲームに向けて Pogue を準備しています"
@@ -2460,6 +2573,10 @@ msgstr "あらゆる種類のゲームに向けて Pogue を準備していま�
 #: src/arcade/files.rs:445
 msgid "Getting a file from the desk…"
 msgstr "受付のコンピューターからファイルを取得しています…"
+
+#: src/ui/family.rs:496
+msgid "Getting games from {name}"
+msgstr "{name} からゲームを入手しています"
 
 #: src/ui/android.rs:100
 #: src/ui/android.rs:174
@@ -2489,6 +2606,10 @@ msgstr "ゲームの準備をしています。初回は数分かかります。
 #: src/ui/arcade.rs:369
 msgid "Getting the games ready ({i} of {n})"
 msgstr "ゲームを準備しています（{i}/{n}）"
+
+#: src/ui/family.rs:612
+msgid "Getting what games run on from {name}"
+msgstr "{name} からゲームの実行環境を入手しています"
 
 #: src/ui/arcade.rs:350
 msgid "Getting your saves: {n}%"
@@ -2773,9 +2894,17 @@ msgstr "アーケードモードでは、「更新を確認」を押したとき
 msgid "In arcade mode, crash reports go to Pogue Manager. From there you can send them to Pogue's developer."
 msgstr "アーケードモードでは、クラッシュレポートは Pogue Manager に届きます。そこから Pogue の開発者に送信できます。"
 
+#: src/ui/family.rs:333
+msgid "In arcade mode, where libraries aren't shared."
+msgstr "アーケードモードです。このモードではライブラリは共有されません。"
+
 #: src/others.rs:859
 msgid "In its options in Pogue you can let it start all the same."
 msgstr "それでも起動できるようにするには、Pogue でこのゲームのオプションを変更してください。"
+
+#: src/net/receive.rs:1021
+msgid "In place now: {what}"
+msgstr "使えるようになりました：{what}"
 
 #: src/ui/sidebar.rs:494
 msgid "In the applications menu"
@@ -2796,6 +2925,10 @@ msgstr "ゲームの左上に表示します"
 #: src/standard.rs:245
 msgid "In your home folder"
 msgstr "自分のホームフォルダー"
+
+#: src/ui/family.rs:668
+msgid "In your library"
+msgstr "ライブラリにあります"
 
 #: src/ui/dialogs.rs:258
 msgid "Include its saves and settings"
@@ -2962,6 +3095,10 @@ msgstr[0] "どなたかいらっしゃいますか？あと {n} 秒でログア�
 msgid "Isn't playing at the moment"
 msgstr "今はプレイしていません"
 
+#: src/ui/family.rs:572
+msgid "It can't come: {name} didn't keep the files, and has no internet to get them again."
+msgstr "入手できません。{name} にはこのファイルが残っておらず、もう一度ダウンロードするためのインターネットもありません。"
+
 #: src/ui/account.rs:85
 msgid "It didn't work. Try again, or ask at the desk."
 msgstr "うまくいきませんでした。もう一度試すか、受付にお声がけください。"
@@ -3071,6 +3208,15 @@ msgstr "CD から：起動すると新しいハードディスクイメージが
 #: src/ui/network.rs:234
 msgid "Its ID is {id}. Once you accept, you'll get a code to type on that computer, so you know it's the computer you think."
 msgstr "ID は {id} です。受け入れると、相手のコンピューターで入力するコードが表示されます。これで、正しい相手かどうかを確認できます。"
+
+#: src/ui/family.rs:234
+msgid "The other computer's ID is {id}. Once you say yes, you'll get a code to type on it, so you know it's the computer you think."
+msgstr "相手のコンピューターの ID は {id} です。承諾すると、相手のコンピューターで入力するコードが表示されます。これで、正しい相手かどうかを確認できます。"
+
+#: src/ui/family.rs:334
+#: src/ui/family.rs:353
+msgid "Its Pogue needs an update to share games."
+msgstr "ゲームを共有するには、相手の Pogue の更新が必要です。"
 
 #: src/ui/dialogs.rs:772
 msgid "Its Steam shortcut is removed too (Steam must be closed)."
@@ -3332,6 +3478,10 @@ msgstr "フレームスキップ"
 msgid "Leave the lobby"
 msgstr "ロビーを出る"
 
+#: src/ui/family.rs:196
+msgid "Leave them out"
+msgstr "入手しない"
+
 #: src/knownapps_schema.rs:205
 msgid "Left"
 msgstr "←キー"
@@ -3351,6 +3501,10 @@ msgstr "左 Shift"
 #: src/knownapps_schema.rs:220
 msgid "Left mouse button"
 msgstr "マウスの左ボタン"
+
+#: src/net/family.rs:1375
+msgid "Left out, as you chose: {what}. Pogue downloads it once there's internet."
+msgstr "選択に従って除外しました：{what}。インターネットにつながったら、Pogue がダウンロードします。"
 
 #: src/knownapps_schema.rs:190
 #: src/standard.rs:220
@@ -3380,6 +3534,10 @@ msgstr "Android ゲームを動かすプログラムが、ゲームを専用の�
 #: src/ui/folders.rs:314
 msgid "Let them be added again"
 msgstr "再追加を許可"
+
+#: src/net/parts.rs:128
+msgid "Letters for Chinese, Japanese and Korean"
+msgstr "中国語、日本語、韓国語の文字"
 
 #: src/ui/dialogs.rs:120
 msgid "Library"
@@ -3508,9 +3666,21 @@ msgstr "Pogue と wine-pogue の新しいバージョンを今すぐ確認する
 msgid "Look through it again now"
 msgstr "今すぐもう一度ゲームを探す"
 
+#: src/ui/family.rs:425
+msgid "Looking at its games…"
+msgstr "ゲームを確認しています…"
+
+#: src/net/family.rs:1344
+msgid "Looking at what is needed"
+msgstr "必要なものを確認しています"
+
 #: src/iso.rs:294
 msgid "Looking at what is on the disc"
 msgstr "ディスクの内容を確認しています"
+
+#: src/ui/family.rs:542
+msgid "Looking at what is there…"
+msgstr "何があるかを確認しています…"
 
 #: src/consoles.rs:918
 msgid "Looking at {name}"
@@ -3535,6 +3705,10 @@ msgstr "コントローラーを探しています…"
 #: src/ui/mod.rs:2422
 msgid "Looking for games on this PC"
 msgstr "この PC のゲームを探しています"
+
+#: src/ui/family.rs:367
+msgid "Looking for more computers…"
+msgstr "他のコンピューターを探しています…"
 
 #: src/ui/network.rs:415
 msgid "Looking for other Pogues on this network…"
@@ -3774,6 +3948,10 @@ msgstr "ファミコンのゲーム"
 msgid "Name"
 msgstr "名前"
 
+#: src/net/parts.rs:129
+msgid "Names and pictures of known games"
+msgstr "既知のゲームの名前と画像"
+
 #: src/ui/ready.rs:721
 msgid "Needs a file from you"
 msgstr "ファイルの用意が必要"
@@ -3866,6 +4044,10 @@ msgstr "任天堂／セガ"
 msgid "Nintendo or Sega game"
 msgstr "任天堂またはセガのゲーム"
 
+#: src/ui/family.rs:246
+msgid "No"
+msgstr "いいえ"
+
 #: src/knownapps_schema.rs:159
 msgid "No CRT effects: every pixel square and sharp"
 msgstr "CRT 効果なし：すべてのピクセルが正方形でくっきり"
@@ -3887,6 +4069,10 @@ msgstr "起動のたびに表示される「ようこそ」画面なし"
 msgid "No add-ons are listed for this game."
 msgstr "このゲームのアドオンは一覧にありません。"
 
+#: src/ui/family.rs:738
+msgid "No computers are connected. Connected computers can see each other's games and copy them at any time."
+msgstr "接続済みのコンピューターはありません。接続したコンピューターどうしは、いつでもお互いのゲームを見たりコピーしたりできます。"
+
 #: src/ui/consoles.rs:781
 msgid "No controller is plugged in."
 msgstr "コントローラーが接続されていません。"
@@ -3903,9 +4089,17 @@ msgstr "この文字を名前に含むゲームはありません。"
 msgid "No game is called {id}"
 msgstr "{id} という名前のゲームはありません"
 
+#: src/ui/family.rs:446
+msgid "No game matches your search."
+msgstr "検索に一致するゲームはありません。"
+
 #: src/ui/library.rs:209
 msgid "No games yet"
 msgstr "まだゲームがありません"
+
+#: src/ui/library.rs:142
+msgid "No internet here? Another computer in your home that has Pogue can give this one its games, and what they run on."
+msgstr "ここにはインターネットがありませんか？家にある、Pogue が入った別のコンピューターから、ゲームとその実行環境をこのコンピューターに入手できます。"
 
 #: src/ps3.rs:32
 msgid "No limit"
@@ -3986,6 +4180,10 @@ msgstr "なし：ゲームには位置情報がオフだと伝えます。"
 msgid "Normal"
 msgstr "標準"
 
+#: src/ui/family.rs:357
+msgid "Not connected"
+msgstr "未接続"
+
 #: src/ui/mod.rs:2335
 msgid "Not deleting {folder}: it isn't only this game's prefix."
 msgstr "{folder} は削除しません。このゲーム専用のプレフィックスではないためです。"
@@ -4042,6 +4240,10 @@ msgstr "{name} からは受け取りません。製作元が公開している�
 msgid "Not there at the moment. Its games stay in the library."
 msgstr "現在、このフォルダーは見つかりません。ゲームはライブラリに残ります。"
 
+#: src/ui/family.rs:332
+msgid "Not there at the moment. Pogue has to be open on it, or kept running."
+msgstr "今は見つかりません。相手のコンピューターで Pogue を開いておくか、実行したままにしておく必要があります。"
+
 #: src/ui/ready.rs:371
 msgid "Not updated"
 msgstr "更新できませんでした"
@@ -4053,6 +4255,10 @@ msgstr "更新できませんでした"
 #: src/ui/folders.rs:215
 msgid "Nothing"
 msgstr "なし"
+
+#: src/net/family.rs:1386
+msgid "Nothing came from {name}: there is nothing in it that this computer can use now."
+msgstr "{name} からは何も入手しませんでした。このコンピューターで今使えるものがありません。"
 
 #: src/ui/consoles.rs:647
 msgid "Nothing left"
@@ -4146,6 +4352,14 @@ msgstr "オン"
 msgid "On a normal desktop a visitor can still get to other programs with the keyboard. With this, the login screen has a session called Pogue Arcade, where there is only Pogue. Give visitors a separate user account, which doesn't need your password to sign in, and choose the session there."
 msgstr "通常のデスクトップでは、利用者がキーボード操作で他のプログラムを開けてしまいます。これを追加すると、Pogue だけが動く「Pogue Arcade」というセッションをログイン画面で選べるようになります。利用者用に、あなたのパスワードを使わないユーザーアカウントを用意し、ログイン画面でこのセッションを選んでください。"
 
+#: src/ui/family.rs:565
+msgid "On this computer already"
+msgstr "このコンピューターにあります"
+
+#: src/ui/family.rs:335
+msgid "On this network now"
+msgstr "現在このネットワーク上にあります"
+
 #: src/ui/windows.rs:647
 msgid "Once it's installed, Pogue tunes it:"
 msgstr "インストールが終わると、Pogue が次のように調整します："
@@ -4153,6 +4367,10 @@ msgstr "インストールが終わると、Pogue が次のように調整しま
 #: src/ui/network.rs:214
 msgid "Once it's typed there, the games come. This code is for this transfer only."
 msgstr "相手側で入力されると、ゲームが届きます。このコードは今回の転送でのみ有効です。"
+
+#: src/ui/family.rs:221
+msgid "Once it's typed there, the two computers are connected."
+msgstr "相手のコンピューターでこのコードを入力すると、2 台のコンピューターが接続されます。"
 
 #: src/ui/nearby.rs:86
 msgid "Once the game has started, everybody can share one console: turn playing together on in the game's menu, or in its options, on every computer."
@@ -4227,6 +4445,10 @@ msgstr "オンラインと LAN のマルチプレイセッション"
 msgid "Only for those who have the game: it can't be sent ({reason})."
 msgstr "このゲームを持っている人だけが参加できます。ゲームは送れません（{reason}）。"
 
+#: src/ui/family.rs:435
+msgid "Only games I don't have"
+msgstr "持っていないゲームのみ"
+
 #: src/bundle.rs:714
 msgid "Only games set up in Pogue itself can be sent"
 msgstr "送れるのは、Pogue でセットアップしたゲームだけです"
@@ -4289,6 +4511,10 @@ msgstr "Steam ストアのページを開く"
 #: src/manifest.rs:256
 msgid "Open ports in the firewall"
 msgstr "ファイアウォールのポートを開く"
+
+#: src/ui/family.rs:749
+msgid "Open shared libraries…"
+msgstr "共有ライブラリを開く…"
 
 #: src/run_mode.rs:240
 msgid "Open the backtrace"
@@ -4393,6 +4619,14 @@ msgstr "その他のアドオン"
 #: src/ui/sidebar.rs:707
 msgid "Other add-ons (StoreId:OfferToken:Durable, one per line):"
 msgstr "その他のアドオン（StoreId:OfferToken:Durable、1 行に 1 つ）："
+
+#: src/ui/family.rs:374
+msgid "Other computers can't find this one, so nobody can get games from it. To change that, turn on \"Let other Pogues on this network find me\" in Settings, Network."
+msgstr "他のコンピューターからこのコンピューターが見つからないため、誰もここからゲームを入手できません。変更するには、設定の「ネットワーク」で「このネットワーク上の他の Pogue から見つけられるようにする」をオンにしてください。"
+
+#: src/ui/family.rs:348
+msgid "Other computers on this network"
+msgstr "このネットワーク上の他のコンピューター"
 
 #: src/ui/sidebar.rs:611
 msgid "Other environment variables (NAME=value, one per line):"
@@ -4530,6 +4764,11 @@ msgstr "スマートフォンのウィンドウ（Windows 10 Mobile）"
 #: src/ui/mod.rs:2830
 msgid "Pick a folder with Windows 3.x, 95, 98 or ME in it: its setup disks' files copied together, its CD's files, or the C: folder of an installed one."
 msgstr "Windows 3.x、95、98、ME が入っているフォルダーを選びます。セットアップディスクのファイルを 1 つにまとめてコピーしたもの、CD のファイル、またはインストール済みの Windows の C: フォルダーです。"
+
+#: src/ui/family.rs:471
+#: src/ui/family.rs:584
+msgid "Pick all I don't have"
+msgstr "持っていないものをすべて選ぶ"
 
 #: src/ui/mod.rs:2835
 msgid "Pick one file: a CD image, the first setup floppy's image, or a hard disk image with Windows on it."
@@ -4802,6 +5041,12 @@ msgstr "Pogue はメニューから削除されました。このウィンドウ
 msgid "Pogue is still running"
 msgstr "Pogue はまだ実行中です"
 
+#: src/net/family.rs:397
+#: src/net/family.rs:417
+#: src/net/family.rs:497
+msgid "Pogue isn't on the network at the moment"
+msgstr "Pogue は現在ネットワークに接続されていません"
+
 #: src/ui/folders.rs:262
 msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, and the others are offered for installing. The files stay where they are."
 msgstr "Pogue は起動時と起動中に、これらのフォルダーでゲームを探します。すぐにプレイできるゲームはライブラリに追加され、それ以外はインストールできるゲームとして表示されます。ファイルは今の場所に残ります。"
@@ -4821,6 +5066,10 @@ msgstr "{console} ゲームをプレイするには、小さな追加コンポ�
 #: src/ui/consoles.rs:191
 msgid "Pogue needs an extra part to play {console} games, and the console's own software, which comes from Sony. Both are downloaded once."
 msgstr "{console} ゲームをプレイするには、追加コンポーネントと、Sony が提供する本体のシステムソフトウェアが必要です。どちらもダウンロードは一度だけです。"
+
+#: src/ui/family.rs:189
+msgid "Pogue normally compares what games run on with the lists of those who make it. Without the internet it can't do that for these:"
+msgstr "Pogue は通常、ゲームの実行環境を製作元のリストと照合します。インターネットがないため、次のものは照合できません："
 
 #: src/bundle.rs:271
 msgid "Pogue only knows its program: add the game's whole folder, and it can be sent"
@@ -5088,6 +5337,10 @@ msgstr "他のアプリから共有されたものを受け取る"
 #: src/ui/sidebar.rs:283
 msgid "Received from"
 msgstr "送信者"
+
+#: src/net/family.rs:1218
+msgid "Received from {name}, and put in place next"
+msgstr "{name} から受け取りました。次にセットアップします"
 
 #: src/net/receive.rs:739
 msgid "Received {n} game from {name}"
@@ -5776,6 +6029,11 @@ msgstr "共有と配信"
 msgid "Shared"
 msgstr "共有"
 
+#: src/ui/family.rs:321
+#: src/ui/family.rs:736
+msgid "Shared libraries"
+msgstr "共有ライブラリ"
+
 #: src/settings.rs:211
 msgid "Sharing clips and screenshots, social networks and broadcasting"
 msgstr "クリップやスクリーンショットの共有、SNS、配信"
@@ -5872,6 +6130,10 @@ msgstr "非表示のアプリをライブラリに表示する"
 #: src/ui/game_menu.rs:312
 msgid "Show in the library"
 msgstr "ライブラリに表示する"
+
+#: src/ui/family.rs:340
+msgid "Show its games"
+msgstr "ゲームを表示"
 
 #: src/manifest.rs:268
 msgid "Show its own camera settings"
@@ -6061,6 +6323,10 @@ msgstr "正しい Web アドレスでないと動かないゲームもあれば�
 msgid "Some games were added, but not all: {why}"
 msgstr "一部のゲームは追加できましたが、追加できなかったものがあります：{why}"
 
+#: src/ui/family.rs:571
+msgid "Some of it can't come: {name} didn't keep those files, and has no internet to get them again."
+msgstr "一部は入手できません。{name} にはそのファイルが残っておらず、もう一度ダウンロードするためのインターネットもありません。"
+
 #: src/ui/account.rs:502
 msgid "Some of your time expires on {time}"
 msgstr "時間の一部は {time} に期限が切れます"
@@ -6073,9 +6339,21 @@ msgstr "こちらのセーブデータの一部は、届くものより新しい
 msgid "Some updates didn't finish"
 msgstr "一部の更新が完了しませんでした"
 
+#: src/ui/family.rs:277
+msgid "Somebody at {name} has to say yes, and you type the code it shows then. That is needed only once."
+msgstr "{name} の側で誰かが承諾し、そこに表示されるコードをあなたが入力する必要があります。この操作は一度だけです。"
+
+#: src/net/family.rs:487
+msgid "Somebody at {name} stopped it. You can try again in a minute."
+msgstr "{name} の側で誰かがコピーを停止しました。1 分後にもう一度試せます。"
+
 #: src/ui/nearby.rs:620
 msgid "Somebody has to be ready first."
 msgstr "先に誰かが準備完了になる必要があります。"
+
+#: src/net/family.rs:486
+msgid "Somebody is playing it on {name} at the moment. Get it once they have finished."
+msgstr "今、{name} で誰かがこのゲームをプレイしています。プレイが終わってから入手してください。"
 
 #: src/ps3.rs:39
 msgid "Sound"
@@ -6233,6 +6511,10 @@ msgstr "ステレオ"
 msgid "Sticks always on"
 msgstr "スティックを常にオン"
 
+#: src/ui/family.rs:715
+msgid "Stop"
+msgstr "停止"
+
 #: src/ui/nearby.rs:937
 msgid "Stop ignoring"
 msgstr "無視をやめる"
@@ -6307,6 +6589,14 @@ msgstr "取り出す"
 #: src/ui/network.rs:254
 msgid "Take its saves ({size})"
 msgstr "セーブデータを受け取る（{size}）"
+
+#: src/ui/family.rs:191
+msgid "Take them from {name} anyway? They are programs, so say yes only if you trust that computer. If you say yes, Pogue won't ask again for that computer."
+msgstr "それでも {name} から入手しますか？これらはプログラムなので、そのコンピューターを信頼できる場合にだけ「はい」を選んでください。「はい」を選ぶと、そのコンピューターについては今後確認しません。"
+
+#: src/ui/family.rs:184
+msgid "Take these from {name} unchecked?"
+msgstr "{name} から、これらを照合せずに入手しますか？"
 
 #: src/psx.rs:14
 msgid "Takes away the wobble the console's 3D had. If something looks wrong in a game, try it without."
@@ -6844,6 +7134,10 @@ msgstr "{console} のシステムソフトウェアをインストールしま�
 msgid "There are no games here yet."
 msgstr "まだゲームがありません。"
 
+#: src/ui/family.rs:429
+msgid "There are no games to share on {name} yet."
+msgstr "{name} には、共有できるゲームがまだありません。"
+
 #: src/ui/history.rs:115
 #: src/ui/history.rs:122
 msgid "There are none yet. When a game has changed its saves, a copy of them is made after it has closed."
@@ -6878,9 +7172,17 @@ msgstr "ダウンロードフォルダーには見つかりませんでした。
 msgid "There is none yet, and PlayStation 2 games need one."
 msgstr "まだありません。PlayStation 2 ゲームには 1 つ必要です。"
 
+#: src/ui/family.rs:545
+msgid "There is nothing on {name} that this computer could use."
+msgstr "{name} には、このコンピューターで使えるものがありません。"
+
 #: src/ui/nearby.rs:516
 msgid "There isn't enough room for it."
 msgstr "空き容量が足りません。"
+
+#: src/ui/family.rs:605
+msgid "There isn't room: unpacked, it takes about {size}, and {free} are free."
+msgstr "空き容量が足りません。展開すると約 {size} になりますが、空きは {free} です。"
 
 #: src/ui/network.rs:317
 msgid "There isn't room: {size} to receive, {free} free."
@@ -6922,6 +7224,10 @@ msgstr "これらはまだセットアップされていません。ファイル
 #: src/ui/windows.rs:682
 msgid "These changes are made to it while it's off:"
 msgstr "電源が切れている間に、次の変更を加えます："
+
+#: src/ui/family.rs:739
+msgid "These computers can see the games on this one and copy them at any time, and you can do the same there."
+msgstr "これらのコンピューターは、いつでもこのコンピューターのゲームを見たりコピーしたりできます。あなたも、相手のコンピューターのゲームに対して同じことができます。"
 
 #: src/ui/consoles.rs:722
 msgid "These consoles ask a lot of the computer, and once more for every player: even with two, large games can be too slow on a fast laptop."
@@ -7122,6 +7428,10 @@ msgstr "残り時間：{time}"
 msgid "Title bar:"
 msgstr "タイトルバー："
 
+#: src/ui/family.rs:355
+msgid "To connect, open Pogue's window on it, with \"Let other Pogues on this network find me\" on in Settings, Network."
+msgstr "接続するには、相手のコンピューターで Pogue のウィンドウを開き、設定の「ネットワーク」で「このネットワーク上の他の Pogue から見つけられるようにする」をオンにしてください。"
+
 #: src/ui/nearby.rs:811
 msgid "To invite somebody, close this and press the two people on a game's picture."
 msgstr "誰かを招待するには、この画面を閉じて、ゲームの画像にある 2 人のマークを押します。"
@@ -7129,6 +7439,10 @@ msgstr "誰かを招待するには、この画面を閉じて、ゲームの画
 #: src/ui/nearby.rs:814
 msgid "To invite somebody, open a game's menu and choose \"Play with others nearby…\"."
 msgstr "誰かを招待するには、ゲームのメニューを開いて「近くの人と一緒にプレイ…」を選びます。"
+
+#: src/net/family.rs:224
+msgid "Too many computers are connected already: disconnect one first."
+msgstr "接続済みのコンピューターが多すぎます。先にどれかの接続を解除してください。"
 
 #: src/ui/account.rs:74
 msgid "Too many tries. Try again in {n} minute, or ask at the desk."
@@ -7665,6 +7979,10 @@ msgstr "Pogue の他の処理が終わるのを待っています"
 msgid "Waiting for another copy of Pogue to finish updating wine-pogue"
 msgstr "別の Pogue が wine-pogue の更新を終えるのを待っています"
 
+#: src/net/family.rs:400
+msgid "Waiting for somebody at {name} to say yes"
+msgstr "{name} の側で誰かが承諾するのを待っています"
+
 #: src/net/receive.rs:708
 msgid "Waiting for the code to be typed on {name}"
 msgstr "{name} でのコード入力を待っています"
@@ -7682,6 +8000,14 @@ msgstr "前の処理を待っています"
 #: src/jobs.rs:334
 msgid "Waiting for the jobs before it"
 msgstr "前の処理を待っています"
+
+#: src/net/family.rs:1085
+msgid "Waiting for what you chose before"
+msgstr "先に選んだものが終わるのを待っています"
+
+#: src/net/family.rs:1314
+msgid "Waiting for your answer"
+msgstr "回答を待っています"
 
 #: src/android.rs:483
 msgid "Waiting for your password"
@@ -7772,6 +8098,14 @@ msgstr "ゲームの実行環境"
 msgid "What games run on comes from there too, so that it is downloaded only once: Microsoft's runtimes, fonts, pictures and a console's own software."
 msgstr "ゲームの動作に必要なものも管理アプリから届くため、ダウンロードは一度だけで済みます：Microsoft のランタイム、フォント、画像、ゲーム機本体のソフトウェア。"
 
+#: src/ui/family.rs:527
+msgid "What games run on, from {name}"
+msgstr "{name} にあるゲームの実行環境"
+
+#: src/ui/family.rs:438
+msgid "What games run on…"
+msgstr "ゲームの実行環境…"
+
 #: src/ui/dialogs.rs:227
 msgid "What happened? (optional)"
 msgstr "何が起きましたか？（任意）"
@@ -7850,6 +8184,11 @@ msgstr "先に {console} ゲームの実行環境を更新する必要があり�
 #: src/consoles.rs:525
 msgid "What {console} games run on is up to date"
 msgstr "{console} ゲームの実行環境は最新です"
+
+#: src/net/family.rs:1261
+#: src/net/family.rs:1350
+msgid "What {name} sent isn't the game you chose."
+msgstr "{name} から送られてきたのは、選んだゲームではありません。"
 
 #: src/ui/visitor.rs:190
 msgid "What's your name?"
@@ -8151,6 +8490,14 @@ msgstr "Xbox ゲーム"
 msgid "Y (triangle)"
 msgstr "Y（△）"
 
+#: src/ui/family.rs:238
+msgid "Yes, connect"
+msgstr "はい、接続する"
+
+#: src/ui/family.rs:193
+msgid "Yes, take them"
+msgstr "はい、入手する"
+
 #: src/ui/account.rs:77
 msgid "You are logged in at {computer}. Log off there first."
 msgstr "{computer} でログイン中です。先にそちらでログアウトしてください。"
@@ -8188,6 +8535,10 @@ msgstr "ここか、「設定」の「プレイヤープロフィール」で、
 msgid "You can't do that here. Ask at the desk."
 msgstr "ここではできません。受付にお声がけください。"
 
+#: src/ui/family.rs:446
+msgid "You have all of its games already."
+msgstr "相手のコンピューターのゲームは、すべてすでに持っています。"
+
 #: src/ui/account.rs:80
 msgid "You have used this code before."
 msgstr "このコードはすでに使ったことがあります。"
@@ -8199,6 +8550,10 @@ msgstr "現在のバージョンは {version} です。"
 #: src/ui/account.rs:78
 msgid "You may still be logged in at another computer, and it can't be reached. Ask at the desk."
 msgstr "別のコンピューターにまだログインしている可能性がありますが、そのコンピューターに接続できません。受付にお声がけください。"
+
+#: src/ui/family.rs:297
+msgid "You no longer see each other's games, and what is being copied stops. The games you already have stay. To connect again, you need a new code."
+msgstr "お互いのゲームは見られなくなり、進行中のコピーは停止します。すでに持っているゲームは残ります。もう一度接続するには、新しいコードが必要です。"
 
 #: src/ui/account.rs:497
 msgid "You play with a code."
@@ -8325,6 +8680,10 @@ msgstr "プレイヤー名：{name}"
 #: src/ui/arcade.rs:340
 msgid "Your saves are still on their way from another computer. It goes on by itself once they are here."
 msgstr "セーブデータが別のコンピューターからまだ届いていません。届き次第、自動的に続行します。"
+
+#: src/ui/family.rs:262
+msgid "Your saves, play time and player name aren't shared, and neither are games you have hidden. Nobody can change or delete anything on the other computer."
+msgstr "あなたのセーブデータ、プレイ時間、プレイヤー名は共有されません。非表示にしたゲームも共有されません。相手のコンピューターにあるものを変更したり削除したりすることは、誰にもできません。"
 
 #: src/ui/arcade.rs:731
 msgid "Your time is over. You can get more at the desk."
@@ -9257,6 +9616,11 @@ msgstr "{file} のダウンロードが破損しています（SHA-256 がリリ
 msgid "the file is damaged, or isn't an Android game"
 msgstr "ファイルが壊れているか、Android ゲームではありません"
 
+#: src/net/parts.rs:1133
+#: src/net/parts.rs:1135
+msgid "the file isn't what it should be"
+msgstr "ファイルが想定されたものと違います"
+
 #: src/net/receive.rs:597
 msgid "the file to go on with isn't as far as that: {file}"
 msgstr "続きを受け取るファイルがそこまで進んでいません：{file}"
@@ -9454,6 +9818,10 @@ msgstr "PlayStation 2 の BIOS が見つかりませんでした"
 #: src/iso.rs:325
 msgid "there is no package and no installer program on this disc"
 msgstr "このディスクにはパッケージもインストーラーもありません"
+
+#: src/net/parts.rs:1120
+msgid "there isn't enough room"
+msgstr "空き容量が足りません"
 
 #: src/android.rs:188
 msgid "there isn't enough room in {folder}: Android games need {size} free to set up"
@@ -9703,6 +10071,10 @@ msgstr "このゲームでの操作内容を、コンピューター自体のフ
 #: src/consoles.rs:518
 msgid "what {console} games run on can't be downloaded at the moment: try again later"
 msgstr "{console} ゲームの実行環境を現在ダウンロードできません。後でもう一度お試しください"
+
+#: src/net/parts.rs:1130
+msgid "what {console} games run on isn't here"
+msgstr "{console} ゲームの実行環境がここにありません"
 
 #: src/consoles.rs:1676
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
@@ -10155,6 +10527,10 @@ msgstr "{name} が受け入れました。相手に表示されたコードを�
 msgid "{name} answered with another key than it announced: not sending"
 msgstr "{name} が通知とは別の鍵で応答しました。送信を中止します"
 
+#: src/ui/family.rs:715
+msgid "{name} can try again in a minute. To end it for good, disconnect it in Settings, Network."
+msgstr "{name} は 1 分後にもう一度試せます。完全にやめさせるには、設定の「ネットワーク」で接続を解除してください。"
+
 #: src/net/lobby.rs:745
 msgid "{name} can't be invited now"
 msgstr "{name} さんを今は招待できません"
@@ -10167,6 +10543,14 @@ msgstr "{name} に接続できません"
 #: src/net/send.rs:551
 msgid "{name} can't be reached any more"
 msgstr "{name} に接続できなくなりました"
+
+#: src/net/family.rs:1278
+msgid "{name} can't be reached any more. What came so far is kept: get the same again later, and it goes on from there."
+msgstr "{name} に接続できなくなりました。ここまでに受け取った分は残ります。後で同じものを入手すると、続きから再開します。"
+
+#: src/net/family.rs:1355
+msgid "{name} can't give this: {what}. It didn't keep the files as they were downloaded, and couldn't get them again. Pogue downloads it once there's internet."
+msgstr "{name} からは次のものを入手できません：{what}。ダウンロードしたときのファイルが相手側に残っておらず、もう一度ダウンロードすることもできませんでした。インターネットにつながったら、Pogue がダウンロードします。"
 
 #: src/net/receive.rs:629
 #: src/net/receive.rs:637
@@ -10195,6 +10579,14 @@ msgstr "{name} が再接続しませんでした"
 #: src/run_mode.rs:124
 msgid "{name} didn't start"
 msgstr "{name} が起動しませんでした"
+
+#: src/net/family.rs:488
+msgid "{name} doesn't share it any more."
+msgstr "{name} はこのゲームを共有しなくなりました。"
+
+#: src/ui/family.rs:146
+msgid "{name} doesn't want to connect any more."
+msgstr "{name} は接続の申し込みを取り消しました。"
 
 #: src/net/send.rs:69
 msgid "{name} has a Pogue too old or too new to receive from this one: update both"
@@ -10233,6 +10625,18 @@ msgstr "{name} はバージョン {slot} になりました"
 msgid "{name} is busy: try again in a minute"
 msgstr "{name} は取り込み中です。少ししてからもう一度お試しください"
 
+#: src/ui/family.rs:718
+msgid "{name} is copying what games run on from this computer ({percent}%)"
+msgstr "{name} がこのコンピューターからゲームの実行環境をコピーしています（{percent}%）"
+
+#: src/ui/family.rs:719
+msgid "{name} is copying {title} from this computer ({percent}%)"
+msgstr "{name} がこのコンピューターから {title} をコピーしています（{percent}%）"
+
+#: src/net/family.rs:484
+msgid "{name} is in arcade mode, where libraries aren't shared."
+msgstr "{name} はアーケードモードです。このモードではライブラリは共有されません。"
+
 #: src/uwp.rs:683
 msgid "{name} is not set up"
 msgstr "{name} はセットアップされていません"
@@ -10253,6 +10657,14 @@ msgstr "{name} は DOS のファイル名（8.3 形式）ではありません"
 msgid "{name} isn't at the owner's desk"
 msgstr "{name} は受付のコンピューターにありません"
 
+#: src/net/family.rs:485
+msgid "{name} isn't connected with this computer any more."
+msgstr "{name} は、もうこのコンピューターと接続されていません。"
+
+#: src/ui/family.rs:119
+msgid "{name} isn't connected with this computer any more: you no longer see each other's games."
+msgstr "{name} は、もうこのコンピューターと接続されていません。お互いのゲームは見られなくなりました。"
+
 #: src/ui/mod.rs:2061
 msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a Linux game, a console game, a classic adventure, a Flash game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
 msgstr "{name} は Pogue でインストールできるものではありません。パッケージファイル（.appx、.msix、.appxbundle、.msixbundle、Windows Phone の .xap）、Windows のインストーラーやプログラム（.exe、.msi）、Windows 3.x や DOS のゲーム（.exe、.com）、Android ゲーム（.apk、.xapk、.apks、.apkm）、Linux ゲーム、家庭用ゲーム機のゲーム、クラシックアドベンチャー、Flash ゲーム、ゲームのフォルダー、.pogue バンドル、ディスクイメージ（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）をドロップしてください。"
@@ -10264,6 +10676,10 @@ msgstr "{name} にはフレームワークパッケージ {n}（バージョン 
 #: src/ui/network.rs:93
 msgid "{name} took back its offer."
 msgstr "{name} が送信を取り消しました。"
+
+#: src/ui/family.rs:232
+msgid "{name} wants to connect with this computer, so you can share your games."
+msgstr "{name} が、ゲームを共有するためにこのコンピューターとの接続を求めています。"
 
 #: src/ui/network.rs:228
 msgid "{name} wants to send you games."
@@ -10300,6 +10716,10 @@ msgstr "{name} の Pogue はこちらより新しすぎます。Pogue を更新�
 #: src/net/lobby.rs:1245
 msgid "{name}'s Pogue is too old to play together with this one: it needs an update."
 msgstr "{name} さんの Pogue は古すぎるため、この Pogue と一緒にプレイできません。更新が必要です。"
+
+#: src/net/family.rs:483
+msgid "{name}'s Pogue is too old to share its library: it needs an update."
+msgstr "{name} の Pogue は古すぎるため、ライブラリを共有できません。更新が必要です。"
 
 #: src/ui/nearby.rs:638
 msgid "{name}'s lobby for {title}"
@@ -10454,6 +10874,10 @@ msgid "{n} more game in your folders can be installed"
 msgid_plural "{n} more games in your folders can be installed"
 msgstr[0] "フォルダー内に、インストールできるゲームがあと {n} 本あります"
 
+#: src/net/family.rs:1184
+msgid "{n} of {of} games came from {name}. {title} didn't: {reason}"
+msgstr "{name} から {of} 本中 {n} 本のゲームを入手しました。{title} は入手できませんでした：{reason}"
+
 #: src/ui/nearby.rs:719
 msgid "{n} player"
 msgid_plural "{n} players"
@@ -10546,6 +10970,10 @@ msgstr[0] "{titles} をインストールしました。"
 msgid "{title} (a bundle of {n})"
 msgid_plural "{title} (a bundle of {n})"
 msgstr[0] "{title}（{n} 個入りのバンドル）"
+
+#: src/net/family.rs:1148
+msgid "{title} ({n} of {of}): {step}"
+msgstr "{title}（{n}/{of}）：{step}"
 
 #: src/ui/windows.rs:1048
 msgid "{title} belongs to {launcher}: it's uninstalled there, and leaves this library by itself once it is."

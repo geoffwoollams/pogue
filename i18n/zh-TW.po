@@ -923,6 +923,11 @@ msgstr "可從其他裝置啟動（DIAL）"
 msgid "Being looked through"
 msgstr "正在搜尋"
 
+#: src/ui/family.rs:597
+#: src/ui/family.rs:672
+msgid "Being set up"
+msgstr "正在設定"
+
 #: src/standard.rs:82
 #: src/standard.rs:219
 msgid "Best"
@@ -1410,13 +1415,40 @@ msgstr "色彩"
 msgid "Comes along, as it is missing here:"
 msgstr "由於這裡缺少，會一併傳來："
 
+#: src/ui/family.rs:595
+#: src/ui/family.rs:671
+msgid "Coming: {percent}%"
+msgstr "正在傳來：{percent}%"
+
 #: src/ui/consoles.rs:732
 msgid "Computers that aren't found"
 msgstr "找不到的電腦"
 
+#: src/ui/family.rs:281
+msgid "Connect"
+msgstr "連結"
+
+#: src/ui/family.rs:322
+msgid "Connect the computers in your home once, with a code. From then on, everybody can look through the others' games and get them at any time."
+msgstr "用代碼將家裡的電腦連結起來，只需一次。之後，每個人都可以隨時瀏覽其他電腦上的遊戲並取得它們。"
+
 #: src/manifest.rs:153
 msgid "Connect to and accept connections from your home or work network"
 msgstr "連線到家用或公司網路，並接受來自該網路的連線"
+
+#: src/ui/family.rs:213
+#: src/ui/family.rs:275
+msgid "Connect with {name}?"
+msgstr "要與 {name} 連結嗎？"
+
+#: src/ui/family.rs:327
+msgid "Connected computers"
+msgstr "已連結的電腦"
+
+#: src/net/family.rs:412
+#: src/net/family.rs:430
+msgid "Connected with {name}: you see each other's games now."
+msgstr "已與 {name} 連結：現在你們可以看到彼此的遊戲。"
 
 #: src/net/lobby.rs:1313
 #: src/net/send.rs:475
@@ -1427,6 +1459,15 @@ msgstr "正在連線到 {name}"
 #: src/net/send.rs:542
 msgid "Connecting to {name} again"
 msgstr "正在重新連線到 {name}"
+
+#: src/ui/family.rs:243
+#: src/ui/family.rs:284
+msgid "Connecting with {name}"
+msgstr "正在與 {name} 連結"
+
+#: src/ui/family.rs:359
+msgid "Connect…"
+msgstr "連結…"
 
 #: src/ui/consoles.rs:733
 msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
@@ -1628,6 +1669,10 @@ msgstr "自訂…"
 msgid "D-pad"
 msgstr "十字鍵"
 
+#: src/ui/family.rs:489
+msgid "DOS and Windows 3.x games keep their saves in their own folder: those come along with the game."
+msgstr "DOS 和 Windows 3.x 遊戲的存檔保存在遊戲本身的資料夾中：這些存檔會隨遊戲一起複製過來。"
+
 #: src/bundle.rs:148
 #: src/wingames.rs:109
 msgid "DOS game"
@@ -1706,6 +1751,10 @@ msgstr "正在刪除 {title} 的前置環境"
 msgid "Deleting {folder}"
 msgstr "正在刪除 {folder}"
 
+#: src/ui/family.rs:673
+msgid "Didn't come"
+msgstr "未能傳來"
+
 #: src/ui/mod.rs:1850
 msgid "Disc and disk images"
 msgstr "光碟和磁碟映像檔"
@@ -1713,6 +1762,19 @@ msgstr "光碟和磁碟映像檔"
 #: src/ui/mod.rs:1825
 msgid "Disc images"
 msgstr "光碟映像檔"
+
+#: src/ui/family.rs:300
+msgid "Disconnect"
+msgstr "解除連結"
+
+#: src/ui/family.rs:296
+msgid "Disconnect {name}?"
+msgstr "要與 {name} 解除連結嗎？"
+
+#: src/ui/family.rs:337
+#: src/ui/family.rs:744
+msgid "Disconnect…"
+msgstr "解除連結…"
 
 #: src/ui/windows.rs:909
 msgid "Disk image:"
@@ -1870,6 +1932,10 @@ msgstr "每個版本都有自己的存檔、設定和記錄。"
 #: src/ui/history.rs:87
 msgid "Earlier saves of {title}"
 msgstr "{title} 較早的存檔"
+
+#: src/ui/family.rs:263
+msgid "Either of you can disconnect at any time."
+msgstr "任何一方都可以隨時解除連結。"
 
 #: src/ui/account.rs:324
 #: src/ui/account.rs:398
@@ -2254,6 +2320,10 @@ msgstr "從套件檔案（.appx、.msix、套件組合）…"
 msgid "From a package folder…"
 msgstr "從套件資料夾…"
 
+#: src/ui/mod.rs:2868
+msgid "From another computer in your home…"
+msgstr "從家裡的另一台電腦…"
+
 #: src/standard.rs:166
 msgid "From the game's menu"
 msgstr "從遊戲選單"
@@ -2261,6 +2331,10 @@ msgstr "從遊戲選單"
 #: src/standard.rs:166
 msgid "From the start"
 msgstr "從一開始"
+
+#: src/ui/family.rs:261
+msgid "From then on, {name} can see the games on this computer and copy them at any time, without asking you. You can do the same there."
+msgstr "此後，{name} 可以隨時查看並複製這台電腦上的遊戲，不必詢問您。您也可以這樣查看並複製那台電腦上的遊戲。"
 
 #: src/ps2.rs:30
 msgid "Full"
@@ -2342,6 +2416,10 @@ msgstr "從現在起新增的遊戲和應用程式，都會有自己的 Wine 前
 msgid "Games are told location is turned off, and Pogue doesn't look for it again"
 msgstr "會告訴遊戲定位功能已關閉，Pogue 也不會再尋找位置"
 
+#: src/ui/family.rs:528
+msgid "Games bring along what they need. Get it here without a game, so that this computer is ready even without internet."
+msgstr "遊戲會帶來自己所需的元件。您也可以在這裡單獨取得這些元件而不取得遊戲，這樣即使沒有網際網路，這台電腦也已準備就緒。"
+
 #: src/netlimit.rs:59
 msgid "Games can use the internet and the local network."
 msgstr "遊戲可以使用網際網路和區域網路。"
@@ -2393,6 +2471,10 @@ msgstr "遊戲會放在 {folder}"
 #: src/standard.rs:140
 msgid "Games hear the computer's microphone. A button blows into it either way."
 msgstr "遊戲會聽到電腦的麥克風。無論開啟或關閉，都可以用按鈕對著麥克風吹氣。"
+
+#: src/ui/family.rs:420
+msgid "Games on {name}"
+msgstr "{name} 上的遊戲"
 
 #: src/netlimit.rs:61
 msgid "Games reach nothing outside this computer: no internet and no LAN games."
@@ -2453,6 +2535,37 @@ msgstr "一般"
 msgid "Generate code as it runs (a script engine or emulator)"
 msgstr "執行時產生程式碼（指令碼引擎或模擬器）"
 
+#: src/ui/family.rs:493
+msgid "Get games"
+msgstr "取得遊戲"
+
+#: src/ui/library.rs:238
+msgid "Get games from another computer in your home…"
+msgstr "從家裡的另一台電腦取得遊戲…"
+
+#: src/ui/library.rs:143
+#: src/ui/mod.rs:1101
+#: src/ui/ready.rs:526
+msgid "Get it from another computer…"
+msgstr "從另一台電腦取得…"
+
+#: src/ui/family.rs:609
+msgid "Get these"
+msgstr "取得所選項目"
+
+#: src/ui/family.rs:609
+msgid "Get these ({size})"
+msgstr "取得所選項目（{size}）"
+
+#: src/ui/family.rs:438
+msgid "Get what games need to run without a game: for a computer that has no internet."
+msgstr "不取得遊戲，只取得遊戲執行所需的元件：適用於沒有網際網路的電腦。"
+
+#: src/ui/family.rs:493
+msgid "Get {n} game ({size})"
+msgid_plural "Get {n} games ({size})"
+msgstr[0] "取得 {n} 個遊戲（{size}）"
+
 #: src/ui/ready.rs:524
 msgid "Getting Pogue ready for every kind of game"
 msgstr "正在準備 Pogue，以支援各種遊戲"
@@ -2460,6 +2573,10 @@ msgstr "正在準備 Pogue，以支援各種遊戲"
 #: src/arcade/files.rs:445
 msgid "Getting a file from the desk…"
 msgstr "正在從櫃檯取得檔案…"
+
+#: src/ui/family.rs:496
+msgid "Getting games from {name}"
+msgstr "正在從 {name} 取得遊戲"
 
 #: src/ui/android.rs:100
 #: src/ui/android.rs:174
@@ -2489,6 +2606,10 @@ msgstr "正在準備遊戲。第一次需要幾分鐘。"
 #: src/ui/arcade.rs:369
 msgid "Getting the games ready ({i} of {n})"
 msgstr "正在準備遊戲（{i}/{n}）"
+
+#: src/ui/family.rs:612
+msgid "Getting what games run on from {name}"
+msgstr "正在從 {name} 取得遊戲的執行元件"
 
 #: src/ui/arcade.rs:350
 msgid "Getting your saves: {n}%"
@@ -2773,9 +2894,17 @@ msgstr "在街機模式下，這台電腦只會在您按下「檢查更新」時
 msgid "In arcade mode, crash reports go to Pogue Manager. From there you can send them to Pogue's developer."
 msgstr "在街機模式下，當機報告會傳送到 Pogue Manager。您可以從那裡傳送給 Pogue 的開發者。"
 
+#: src/ui/family.rs:333
+msgid "In arcade mode, where libraries aren't shared."
+msgstr "處於街機模式，此模式下不共享遊戲庫。"
+
 #: src/others.rs:859
 msgid "In its options in Pogue you can let it start all the same."
 msgstr "您可以在 Pogue 中此遊戲的選項裡允許它照樣啟動。"
+
+#: src/net/receive.rs:1021
+msgid "In place now: {what}"
+msgstr "現已就位：{what}"
 
 #: src/ui/sidebar.rs:494
 msgid "In the applications menu"
@@ -2796,6 +2925,10 @@ msgstr "在遊戲的左上角"
 #: src/standard.rs:245
 msgid "In your home folder"
 msgstr "在您的主資料夾中"
+
+#: src/ui/family.rs:668
+msgid "In your library"
+msgstr "已在您的遊戲庫中"
 
 #: src/ui/dialogs.rs:258
 msgid "Include its saves and settings"
@@ -2962,6 +3095,10 @@ msgstr[0] "有人在嗎？{n} 秒後將會登出。按任意按鈕即可繼續�
 msgid "Isn't playing at the moment"
 msgstr "目前沒有在玩"
 
+#: src/ui/family.rs:572
+msgid "It can't come: {name} didn't keep the files, and has no internet to get them again."
+msgstr "無法傳來：{name} 沒有保留這些檔案，也沒有網際網路可以重新下載。"
+
 #: src/ui/account.rs:85
 msgid "It didn't work. Try again, or ask at the desk."
 msgstr "操作失敗。請再試一次，或向櫃檯洽詢。"
@@ -3071,6 +3208,15 @@ msgstr "它的 CD：啟動時會建立新的硬碟映像檔，並將 CD 的安�
 #: src/ui/network.rs:234
 msgid "Its ID is {id}. Once you accept, you'll get a code to type on that computer, so you know it's the computer you think."
 msgstr "它的 ID 是 {id}。接受後，您會得到一個要在它上面輸入的代碼，以便確認它就是您所想的那台電腦。"
+
+#: src/ui/family.rs:234
+msgid "The other computer's ID is {id}. Once you say yes, you'll get a code to type on it, so you know it's the computer you think."
+msgstr "對方電腦的 ID 是 {id}。同意後，您會得到一個要在那台電腦上輸入的代碼，以便確認它就是您所想的那台電腦。"
+
+#: src/ui/family.rs:334
+#: src/ui/family.rs:353
+msgid "Its Pogue needs an update to share games."
+msgstr "它的 Pogue 需要更新才能共享遊戲。"
 
 #: src/ui/dialogs.rs:772
 msgid "Its Steam shortcut is removed too (Steam must be closed)."
@@ -3332,6 +3478,10 @@ msgstr "略過部分畫面"
 msgid "Leave the lobby"
 msgstr "離開大廳"
 
+#: src/ui/family.rs:196
+msgid "Leave them out"
+msgstr "不取得這些"
+
 #: src/knownapps_schema.rs:205
 msgid "Left"
 msgstr "向左鍵"
@@ -3351,6 +3501,10 @@ msgstr "左 Shift"
 #: src/knownapps_schema.rs:220
 msgid "Left mouse button"
 msgstr "滑鼠左鍵"
+
+#: src/net/family.rs:1375
+msgid "Left out, as you chose: {what}. Pogue downloads it once there's internet."
+msgstr "已依您的選擇略過：{what}。有網際網路後，Pogue 會自行下載。"
 
 #: src/knownapps_schema.rs:190
 #: src/standard.rs:220
@@ -3380,6 +3534,10 @@ msgstr "允許執行 Android 遊戲的程式將它們保存在專屬的空間中
 #: src/ui/folders.rs:314
 msgid "Let them be added again"
 msgstr "允許重新新增這些遊戲"
+
+#: src/net/parts.rs:128
+msgid "Letters for Chinese, Japanese and Korean"
+msgstr "中文、日文和韓文字型"
 
 #: src/ui/dialogs.rs:120
 msgid "Library"
@@ -3508,9 +3666,21 @@ msgstr "立即檢查 Pogue 和 wine-pogue 的新版本"
 msgid "Look through it again now"
 msgstr "立即重新搜尋"
 
+#: src/ui/family.rs:425
+msgid "Looking at its games…"
+msgstr "正在查看它的遊戲…"
+
+#: src/net/family.rs:1344
+msgid "Looking at what is needed"
+msgstr "正在查看需要哪些元件"
+
 #: src/iso.rs:294
 msgid "Looking at what is on the disc"
 msgstr "正在查看光碟中的內容"
+
+#: src/ui/family.rs:542
+msgid "Looking at what is there…"
+msgstr "正在查看那裡有哪些元件…"
 
 #: src/consoles.rs:918
 msgid "Looking at {name}"
@@ -3535,6 +3705,10 @@ msgstr "正在尋找控制器…"
 #: src/ui/mod.rs:2422
 msgid "Looking for games on this PC"
 msgstr "正在尋找這台電腦上的遊戲"
+
+#: src/ui/family.rs:367
+msgid "Looking for more computers…"
+msgstr "正在尋找更多電腦…"
 
 #: src/ui/network.rs:415
 msgid "Looking for other Pogues on this network…"
@@ -3774,6 +3948,10 @@ msgstr "NES 遊戲"
 msgid "Name"
 msgstr "名稱"
 
+#: src/net/parts.rs:129
+msgid "Names and pictures of known games"
+msgstr "已知遊戲的名稱和圖片"
+
 #: src/ui/ready.rs:721
 msgid "Needs a file from you"
 msgstr "需要您提供檔案"
@@ -3866,6 +4044,10 @@ msgstr "Nintendo 或 Sega"
 msgid "Nintendo or Sega game"
 msgstr "Nintendo 或 Sega 遊戲"
 
+#: src/ui/family.rs:246
+msgid "No"
+msgstr "否"
+
 #: src/knownapps_schema.rs:159
 msgid "No CRT effects: every pixel square and sharp"
 msgstr "無 CRT 效果：每個像素都方正清晰"
@@ -3887,6 +4069,10 @@ msgstr "每次啟動時不再出現 Welcome 視窗"
 msgid "No add-ons are listed for this game."
 msgstr "沒有列出此遊戲的附加內容。"
 
+#: src/ui/family.rs:738
+msgid "No computers are connected. Connected computers can see each other's games and copy them at any time."
+msgstr "沒有已連結的電腦。已連結的電腦可以隨時查看並複製彼此的遊戲。"
+
 #: src/ui/consoles.rs:781
 msgid "No controller is plugged in."
 msgstr "沒有連接控制器。"
@@ -3903,9 +4089,17 @@ msgstr "沒有名稱中包含這些文字的遊戲。"
 msgid "No game is called {id}"
 msgstr "沒有名為 {id} 的遊戲"
 
+#: src/ui/family.rs:446
+msgid "No game matches your search."
+msgstr "沒有符合搜尋條件的遊戲。"
+
 #: src/ui/library.rs:209
 msgid "No games yet"
 msgstr "還沒有遊戲"
+
+#: src/ui/library.rs:142
+msgid "No internet here? Another computer in your home that has Pogue can give this one its games, and what they run on."
+msgstr "這裡沒有網際網路嗎？家裡另一台裝有 Pogue 的電腦可以把它的遊戲以及遊戲的執行元件提供給這台電腦。"
 
 #: src/ps3.rs:32
 msgid "No limit"
@@ -3986,6 +4180,10 @@ msgstr "無：會告訴遊戲定位功能已關閉。"
 msgid "Normal"
 msgstr "一般"
 
+#: src/ui/family.rs:357
+msgid "Not connected"
+msgstr "未連結"
+
 #: src/ui/mod.rs:2335
 msgid "Not deleting {folder}: it isn't only this game's prefix."
 msgstr "不會刪除 {folder}：它不是此遊戲專屬的前置環境。"
@@ -4042,6 +4240,10 @@ msgstr "未從 {name} 取用，因為它與製作者發布的內容不同：{wha
 msgid "Not there at the moment. Its games stay in the library."
 msgstr "目前不在該處。它的遊戲會留在遊戲庫中。"
 
+#: src/ui/family.rs:332
+msgid "Not there at the moment. Pogue has to be open on it, or kept running."
+msgstr "目前不在線上。那台電腦必須開啟 Pogue，或讓它保持執行。"
+
 #: src/ui/ready.rs:371
 msgid "Not updated"
 msgstr "未更新"
@@ -4053,6 +4255,10 @@ msgstr "未更新"
 #: src/ui/folders.rs:215
 msgid "Nothing"
 msgstr "無"
+
+#: src/net/family.rs:1386
+msgid "Nothing came from {name}: there is nothing in it that this computer can use now."
+msgstr "沒有從 {name} 取得任何項目：其中沒有這台電腦現在能用的項目。"
 
 #: src/ui/consoles.rs:647
 msgid "Nothing left"
@@ -4146,6 +4352,14 @@ msgstr "開啟"
 msgid "On a normal desktop a visitor can still get to other programs with the keyboard. With this, the login screen has a session called Pogue Arcade, where there is only Pogue. Give visitors a separate user account, which doesn't need your password to sign in, and choose the session there."
 msgstr "在一般桌面上，訪客仍可用鍵盤切換到其他程式。使用此選項後，登入畫面會有名為 Pogue Arcade 的工作階段，其中只有 Pogue。請為訪客建立專用的使用者帳戶（不需要您的密碼），並在登入畫面選擇該工作階段。"
 
+#: src/ui/family.rs:565
+msgid "On this computer already"
+msgstr "這台電腦上已有"
+
+#: src/ui/family.rs:335
+msgid "On this network now"
+msgstr "目前在此網路上"
+
 #: src/ui/windows.rs:647
 msgid "Once it's installed, Pogue tunes it:"
 msgstr "安裝完成後，Pogue 會進行調校："
@@ -4153,6 +4367,10 @@ msgstr "安裝完成後，Pogue 會進行調校："
 #: src/ui/network.rs:214
 msgid "Once it's typed there, the games come. This code is for this transfer only."
 msgstr "在那裡輸入後，就會開始傳送遊戲。此代碼僅限這次傳送使用。"
+
+#: src/ui/family.rs:221
+msgid "Once it's typed there, the two computers are connected."
+msgstr "在那台電腦上輸入後，兩台電腦就連結好了。"
 
 #: src/ui/nearby.rs:86
 msgid "Once the game has started, everybody can share one console: turn playing together on in the game's menu, or in its options, on every computer."
@@ -4227,6 +4445,10 @@ msgstr "線上和區域網路的多人遊戲"
 msgid "Only for those who have the game: it can't be sent ({reason})."
 msgstr "僅限已有此遊戲的人：無法傳送（{reason}）。"
 
+#: src/ui/family.rs:435
+msgid "Only games I don't have"
+msgstr "僅顯示我沒有的遊戲"
+
 #: src/bundle.rs:714
 msgid "Only games set up in Pogue itself can be sent"
 msgstr "只能傳送在 Pogue 本身設定的遊戲"
@@ -4289,6 +4511,10 @@ msgstr "在 Steam 商店中開啟它的頁面"
 #: src/manifest.rs:256
 msgid "Open ports in the firewall"
 msgstr "開啟防火牆中的連接埠"
+
+#: src/ui/family.rs:749
+msgid "Open shared libraries…"
+msgstr "開啟共享遊戲庫…"
 
 #: src/run_mode.rs:240
 msgid "Open the backtrace"
@@ -4393,6 +4619,14 @@ msgstr "其他附加內容"
 #: src/ui/sidebar.rs:707
 msgid "Other add-ons (StoreId:OfferToken:Durable, one per line):"
 msgstr "其他附加內容（StoreId:OfferToken:Durable，每行一個）："
+
+#: src/ui/family.rs:374
+msgid "Other computers can't find this one, so nobody can get games from it. To change that, turn on \"Let other Pogues on this network find me\" in Settings, Network."
+msgstr "其他電腦找不到這台電腦，因此沒有人能從這裡取得遊戲。若要變更，請在「設定」的「網路」中開啟「讓此網路上的其他 Pogue 找到我」。"
+
+#: src/ui/family.rs:348
+msgid "Other computers on this network"
+msgstr "此網路上的其他電腦"
 
 #: src/ui/sidebar.rs:611
 msgid "Other environment variables (NAME=value, one per line):"
@@ -4530,6 +4764,11 @@ msgstr "手機視窗（Windows 10 Mobile）"
 #: src/ui/mod.rs:2830
 msgid "Pick a folder with Windows 3.x, 95, 98 or ME in it: its setup disks' files copied together, its CD's files, or the C: folder of an installed one."
 msgstr "選擇內含 Windows 3.x、95、98 或 ME 的資料夾：複製到一起的安裝磁片檔案、CD 的檔案，或已安裝 Windows 的 C: 資料夾。"
+
+#: src/ui/family.rs:471
+#: src/ui/family.rs:584
+msgid "Pick all I don't have"
+msgstr "選取我沒有的所有遊戲"
 
 #: src/ui/mod.rs:2835
 msgid "Pick one file: a CD image, the first setup floppy's image, or a hard disk image with Windows on it."
@@ -4802,6 +5041,12 @@ msgstr "Pogue 已從選單移除。此視窗會繼續執行，直到您關閉為
 msgid "Pogue is still running"
 msgstr "Pogue 仍在執行"
 
+#: src/net/family.rs:397
+#: src/net/family.rs:417
+#: src/net/family.rs:497
+msgid "Pogue isn't on the network at the moment"
+msgstr "Pogue 目前未連上網路"
+
 #: src/ui/folders.rs:262
 msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, and the others are offered for installing. The files stay where they are."
 msgstr "Pogue 會在啟動時和開啟期間搜尋這些資料夾。可以直接玩的遊戲會新增到遊戲庫，其他的則會提供安裝選項。檔案會留在原處。"
@@ -4821,6 +5066,10 @@ msgstr "Pogue 需要一個小型的額外元件才能玩 {console} 遊戲，只�
 #: src/ui/consoles.rs:191
 msgid "Pogue needs an extra part to play {console} games, and the console's own software, which comes from Sony. Both are downloaded once."
 msgstr "Pogue 需要一個額外元件才能玩 {console} 遊戲，還需要由 Sony 提供的主機軟體。兩者都只需下載一次。"
+
+#: src/ui/family.rs:189
+msgid "Pogue normally compares what games run on with the lists of those who make it. Without the internet it can't do that for these:"
+msgstr "Pogue 通常會將遊戲的執行元件與其製作者發布的清單進行核對。沒有網際網路，就無法核對以下項目："
 
 #: src/bundle.rs:271
 msgid "Pogue only knows its program: add the game's whole folder, and it can be sent"
@@ -5088,6 +5337,10 @@ msgstr "接收其他應用程式分享的內容"
 #: src/ui/sidebar.rs:283
 msgid "Received from"
 msgstr "接收自"
+
+#: src/net/family.rs:1218
+msgid "Received from {name}, and put in place next"
+msgstr "已從 {name} 收到，接下來進行設定"
 
 #: src/net/receive.rs:739
 msgid "Received {n} game from {name}"
@@ -5776,6 +6029,11 @@ msgstr "分享和直播"
 msgid "Shared"
 msgstr "共用"
 
+#: src/ui/family.rs:321
+#: src/ui/family.rs:736
+msgid "Shared libraries"
+msgstr "共享遊戲庫"
+
 #: src/settings.rs:211
 msgid "Sharing clips and screenshots, social networks and broadcasting"
 msgstr "分享短片和螢幕截圖、社群網路和直播"
@@ -5872,6 +6130,10 @@ msgstr "在遊戲庫中顯示隱藏的應用程式"
 #: src/ui/game_menu.rs:312
 msgid "Show in the library"
 msgstr "在遊戲庫中顯示"
+
+#: src/ui/family.rs:340
+msgid "Show its games"
+msgstr "顯示它的遊戲"
 
 #: src/manifest.rs:268
 msgid "Show its own camera settings"
@@ -6061,6 +6323,10 @@ msgstr "有些遊戲只能在正確的網址上玩，有些則只能在沒有網
 msgid "Some games were added, but not all: {why}"
 msgstr "已新增部分遊戲，但並非全部：{why}"
 
+#: src/ui/family.rs:571
+msgid "Some of it can't come: {name} didn't keep those files, and has no internet to get them again."
+msgstr "部分項目無法傳來：{name} 沒有保留那些檔案，也沒有網際網路可以重新下載。"
+
 #: src/ui/account.rs:502
 msgid "Some of your time expires on {time}"
 msgstr "您的部分時間將在 {time} 到期"
@@ -6073,9 +6339,21 @@ msgstr "這裡的部分存檔比即將傳來的更新。"
 msgid "Some updates didn't finish"
 msgstr "部分更新未完成"
 
+#: src/ui/family.rs:277
+msgid "Somebody at {name} has to say yes, and you type the code it shows then. That is needed only once."
+msgstr "必須有人在 {name} 上同意，然後由您輸入那裡顯示的代碼。只需這樣做一次。"
+
+#: src/net/family.rs:487
+msgid "Somebody at {name} stopped it. You can try again in a minute."
+msgstr "有人在 {name} 上停止了複製。您可以在一分鐘後再試一次。"
+
 #: src/ui/nearby.rs:620
 msgid "Somebody has to be ready first."
 msgstr "必須先有人準備好。"
+
+#: src/net/family.rs:486
+msgid "Somebody is playing it on {name} at the moment. Get it once they have finished."
+msgstr "目前有人正在 {name} 上玩這個遊戲。請等對方玩完後再取得。"
 
 #: src/ps3.rs:39
 msgid "Sound"
@@ -6233,6 +6511,10 @@ msgstr "立體聲"
 msgid "Sticks always on"
 msgstr "搖桿一律開啟"
 
+#: src/ui/family.rs:715
+msgid "Stop"
+msgstr "停止"
+
 #: src/ui/nearby.rs:937
 msgid "Stop ignoring"
 msgstr "停止忽略"
@@ -6307,6 +6589,14 @@ msgstr "取出"
 #: src/ui/network.rs:254
 msgid "Take its saves ({size})"
 msgstr "接收它的存檔（{size}）"
+
+#: src/ui/family.rs:191
+msgid "Take them from {name} anyway? They are programs, so say yes only if you trust that computer. If you say yes, Pogue won't ask again for that computer."
+msgstr "仍要從 {name} 取得這些項目嗎？它們是程式，因此只有在您信任那台電腦時才選擇「是」。選擇「是」後，對於那台電腦，Pogue 不會再次詢問。"
+
+#: src/ui/family.rs:184
+msgid "Take these from {name} unchecked?"
+msgstr "要從 {name} 取得這些未經核對的項目嗎？"
 
 #: src/psx.rs:14
 msgid "Takes away the wobble the console's 3D had. If something looks wrong in a game, try it without."
@@ -6844,6 +7134,10 @@ msgstr "已安裝 {console} 本身的軟體（{version}）"
 msgid "There are no games here yet."
 msgstr "這裡還沒有遊戲。"
 
+#: src/ui/family.rs:429
+msgid "There are no games to share on {name} yet."
+msgstr "{name} 上還沒有可共享的遊戲。"
+
 #: src/ui/history.rs:115
 #: src/ui/history.rs:122
 msgid "There are none yet. When a game has changed its saves, a copy of them is made after it has closed."
@@ -6878,9 +7172,17 @@ msgstr "您的「下載」資料夾中沒有。"
 msgid "There is none yet, and PlayStation 2 games need one."
 msgstr "還沒有，而 PlayStation 2 遊戲需要一個。"
 
+#: src/ui/family.rs:545
+msgid "There is nothing on {name} that this computer could use."
+msgstr "{name} 上沒有這台電腦能用的項目。"
+
 #: src/ui/nearby.rs:516
 msgid "There isn't enough room for it."
 msgstr "空間不足。"
+
+#: src/ui/family.rs:605
+msgid "There isn't room: unpacked, it takes about {size}, and {free} are free."
+msgstr "空間不足：解壓縮後約占 {size}，而可用空間為 {free}。"
 
 #: src/ui/network.rs:317
 msgid "There isn't room: {size} to receive, {free} free."
@@ -6922,6 +7224,10 @@ msgstr "這些尚未設定。檔案會留在原處，只會建立連結。"
 #: src/ui/windows.rs:682
 msgid "These changes are made to it while it's off:"
 msgstr "會在它關機時進行以下變更："
+
+#: src/ui/family.rs:739
+msgid "These computers can see the games on this one and copy them at any time, and you can do the same there."
+msgstr "這些電腦可以隨時查看並複製這台電腦上的遊戲，您也可以這樣查看並複製那些電腦上的遊戲。"
 
 #: src/ui/consoles.rs:722
 msgid "These consoles ask a lot of the computer, and once more for every player: even with two, large games can be too slow on a fast laptop."
@@ -7122,6 +7428,10 @@ msgstr "剩餘時間：{time}"
 msgid "Title bar:"
 msgstr "標題列："
 
+#: src/ui/family.rs:355
+msgid "To connect, open Pogue's window on it, with \"Let other Pogues on this network find me\" on in Settings, Network."
+msgstr "若要連結，請在那台電腦上開啟 Pogue 的視窗，並在「設定」的「網路」中開啟「讓此網路上的其他 Pogue 找到我」。"
+
 #: src/ui/nearby.rs:811
 msgid "To invite somebody, close this and press the two people on a game's picture."
 msgstr "若要邀請他人，請關閉此畫面，並按遊戲圖片上的雙人圖示。"
@@ -7129,6 +7439,10 @@ msgstr "若要邀請他人，請關閉此畫面，並按遊戲圖片上的雙人
 #: src/ui/nearby.rs:814
 msgid "To invite somebody, open a game's menu and choose \"Play with others nearby…\"."
 msgstr "若要邀請他人，請開啟遊戲的選單，並選擇「與附近的人一起玩…」。"
+
+#: src/net/family.rs:224
+msgid "Too many computers are connected already: disconnect one first."
+msgstr "已連結的電腦太多：請先與其中一台解除連結。"
 
 #: src/ui/account.rs:74
 msgid "Too many tries. Try again in {n} minute, or ask at the desk."
@@ -7665,6 +7979,10 @@ msgstr "正在等待 Pogue 完成其他工作"
 msgid "Waiting for another copy of Pogue to finish updating wine-pogue"
 msgstr "正在等待另一個執行中的 Pogue 完成 wine-pogue 的更新"
 
+#: src/net/family.rs:400
+msgid "Waiting for somebody at {name} to say yes"
+msgstr "正在等待有人在 {name} 上同意"
+
 #: src/net/receive.rs:708
 msgid "Waiting for the code to be typed on {name}"
 msgstr "正在等待對方在 {name} 上輸入代碼"
@@ -7682,6 +8000,14 @@ msgstr "正在等待前一項工作"
 #: src/jobs.rs:334
 msgid "Waiting for the jobs before it"
 msgstr "正在等待前面的工作"
+
+#: src/net/family.rs:1085
+msgid "Waiting for what you chose before"
+msgstr "正在等待您之前選擇的項目完成"
+
+#: src/net/family.rs:1314
+msgid "Waiting for your answer"
+msgstr "正在等待您的回答"
 
 #: src/android.rs:483
 msgid "Waiting for your password"
@@ -7772,6 +8098,14 @@ msgstr "遊戲的執行元件"
 msgid "What games run on comes from there too, so that it is downloaded only once: Microsoft's runtimes, fonts, pictures and a console's own software."
 msgstr "遊戲的執行元件也來自那裡，因此只需下載一次：Microsoft 的執行階段、字型、圖片，以及主機本身的軟體。"
 
+#: src/ui/family.rs:527
+msgid "What games run on, from {name}"
+msgstr "遊戲的執行元件，來自 {name}"
+
+#: src/ui/family.rs:438
+msgid "What games run on…"
+msgstr "遊戲的執行元件…"
+
 #: src/ui/dialogs.rs:227
 msgid "What happened? (optional)"
 msgstr "發生了什麼事？（選填）"
@@ -7850,6 +8184,11 @@ msgstr "必須先更新 {console} 遊戲的執行元件：此版本無法區分�
 #: src/consoles.rs:525
 msgid "What {console} games run on is up to date"
 msgstr "{console} 遊戲的執行元件已是最新版本"
+
+#: src/net/family.rs:1261
+#: src/net/family.rs:1350
+msgid "What {name} sent isn't the game you chose."
+msgstr "{name} 傳來的不是您選擇的遊戲。"
 
 #: src/ui/visitor.rs:190
 msgid "What's your name?"
@@ -8151,6 +8490,14 @@ msgstr "Xbox 遊戲"
 msgid "Y (triangle)"
 msgstr "Y（三角）"
 
+#: src/ui/family.rs:238
+msgid "Yes, connect"
+msgstr "同意連結"
+
+#: src/ui/family.rs:193
+msgid "Yes, take them"
+msgstr "是，取得這些"
+
 #: src/ui/account.rs:77
 msgid "You are logged in at {computer}. Log off there first."
 msgstr "您已在 {computer} 登入。請先在那裡登出。"
@@ -8188,6 +8535,10 @@ msgstr "您隨時可以在這裡或「設定」的「玩家個人檔案」中關
 msgid "You can't do that here. Ask at the desk."
 msgstr "這裡無法這麼做。請向櫃檯洽詢。"
 
+#: src/ui/family.rs:446
+msgid "You have all of its games already."
+msgstr "它的遊戲您都已經有了。"
+
 #: src/ui/account.rs:80
 msgid "You have used this code before."
 msgstr "您已經用過這個代碼。"
@@ -8199,6 +8550,10 @@ msgstr "您目前的版本是 {version}。"
 #: src/ui/account.rs:78
 msgid "You may still be logged in at another computer, and it can't be reached. Ask at the desk."
 msgstr "您可能仍在另一台電腦登入，而那台電腦無法連線。請向櫃檯洽詢。"
+
+#: src/ui/family.rs:297
+msgid "You no longer see each other's games, and what is being copied stops. The games you already have stay. To connect again, you need a new code."
+msgstr "你們將不再看到彼此的遊戲，正在進行的複製也會停止。您已有的遊戲會保留。若要再次連結，需要新的代碼。"
 
 #: src/ui/account.rs:497
 msgid "You play with a code."
@@ -8325,6 +8680,10 @@ msgstr "您的玩家名稱：{name}"
 #: src/ui/arcade.rs:340
 msgid "Your saves are still on their way from another computer. It goes on by itself once they are here."
 msgstr "您的存檔仍在從另一台電腦傳送。送達後就會自動繼續。"
+
+#: src/ui/family.rs:262
+msgid "Your saves, play time and player name aren't shared, and neither are games you have hidden. Nobody can change or delete anything on the other computer."
+msgstr "您的存檔、遊玩時間和玩家名稱不會共享，您隱藏的遊戲也不會共享。任何人都無法變更或刪除對方電腦上的任何內容。"
 
 #: src/ui/arcade.rs:731
 msgid "Your time is over. You can get more at the desk."
@@ -9257,6 +9616,11 @@ msgstr "{file} 的下載內容已損壞（它的 SHA-256 與發行版本不符�
 msgid "the file is damaged, or isn't an Android game"
 msgstr "檔案已損壞，或不是 Android 遊戲"
 
+#: src/net/parts.rs:1133
+#: src/net/parts.rs:1135
+msgid "the file isn't what it should be"
+msgstr "檔案與預期不符"
+
 #: src/net/receive.rs:597
 msgid "the file to go on with isn't as far as that: {file}"
 msgstr "要繼續的檔案沒有那麼長：{file}"
@@ -9454,6 +9818,10 @@ msgstr "其中沒有 PlayStation 2 的 BIOS"
 #: src/iso.rs:325
 msgid "there is no package and no installer program on this disc"
 msgstr "此光碟上沒有套件，也沒有安裝程式"
+
+#: src/net/parts.rs:1120
+msgid "there isn't enough room"
+msgstr "空間不足"
 
 #: src/android.rs:188
 msgid "there isn't enough room in {folder}: Android games need {size} free to set up"
@@ -9703,6 +10071,10 @@ msgstr "無法將您在此遊戲中的操作與電腦本身的檔案分開：{er
 #: src/consoles.rs:518
 msgid "what {console} games run on can't be downloaded at the moment: try again later"
 msgstr "目前無法下載 {console} 遊戲的執行元件：請稍後再試一次"
+
+#: src/net/parts.rs:1130
+msgid "what {console} games run on isn't here"
+msgstr "這裡沒有 {console} 遊戲的執行元件"
 
 #: src/consoles.rs:1676
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
@@ -10155,6 +10527,10 @@ msgstr "{name} 已接受。請輸入它顯示的代碼，讓它確認這是您�
 msgid "{name} answered with another key than it announced: not sending"
 msgstr "{name} 回應的金鑰與它宣告的不同：不會傳送"
 
+#: src/ui/family.rs:715
+msgid "{name} can try again in a minute. To end it for good, disconnect it in Settings, Network."
+msgstr "{name} 可以在一分鐘後再試一次。若要徹底停止，請在「設定」的「網路」中與它解除連結。"
+
 #: src/net/lobby.rs:745
 msgid "{name} can't be invited now"
 msgstr "目前無法邀請 {name}"
@@ -10167,6 +10543,14 @@ msgstr "無法連線到 {name}"
 #: src/net/send.rs:551
 msgid "{name} can't be reached any more"
 msgstr "已無法連線到 {name}"
+
+#: src/net/family.rs:1278
+msgid "{name} can't be reached any more. What came so far is kept: get the same again later, and it goes on from there."
+msgstr "已無法連線到 {name}。已傳來的部分會保留：之後再次取得相同項目時，會從中斷處繼續。"
+
+#: src/net/family.rs:1355
+msgid "{name} can't give this: {what}. It didn't keep the files as they were downloaded, and couldn't get them again. Pogue downloads it once there's internet."
+msgstr "{name} 無法提供：{what}。它沒有保留下載時的原始檔案，也無法重新取得。有網際網路後，Pogue 會自行下載。"
 
 #: src/net/receive.rs:629
 #: src/net/receive.rs:637
@@ -10195,6 +10579,14 @@ msgstr "{name} 沒有恢復連線"
 #: src/run_mode.rs:124
 msgid "{name} didn't start"
 msgstr "{name} 沒有啟動"
+
+#: src/net/family.rs:488
+msgid "{name} doesn't share it any more."
+msgstr "{name} 不再共享這個遊戲。"
+
+#: src/ui/family.rs:146
+msgid "{name} doesn't want to connect any more."
+msgstr "{name} 不想再進行連結了。"
 
 #: src/net/send.rs:69
 msgid "{name} has a Pogue too old or too new to receive from this one: update both"
@@ -10233,6 +10625,18 @@ msgstr "{name} 目前為版本 {slot}"
 msgid "{name} is busy: try again in a minute"
 msgstr "{name} 忙碌中：請過一分鐘再試一次"
 
+#: src/ui/family.rs:718
+msgid "{name} is copying what games run on from this computer ({percent}%)"
+msgstr "{name} 正在從這台電腦複製遊戲的執行元件（{percent}%）"
+
+#: src/ui/family.rs:719
+msgid "{name} is copying {title} from this computer ({percent}%)"
+msgstr "{name} 正在從這台電腦複製 {title}（{percent}%）"
+
+#: src/net/family.rs:484
+msgid "{name} is in arcade mode, where libraries aren't shared."
+msgstr "{name} 處於街機模式，此模式下不共享遊戲庫。"
+
 #: src/uwp.rs:683
 msgid "{name} is not set up"
 msgstr "尚未設定 {name}"
@@ -10253,6 +10657,14 @@ msgstr "{name} 不是 DOS 檔名（8.3）"
 msgid "{name} isn't at the owner's desk"
 msgstr "管理者的櫃檯沒有 {name}"
 
+#: src/net/family.rs:485
+msgid "{name} isn't connected with this computer any more."
+msgstr "{name} 已不再與這台電腦連結。"
+
+#: src/ui/family.rs:119
+msgid "{name} isn't connected with this computer any more: you no longer see each other's games."
+msgstr "{name} 已不再與這台電腦連結：你們不再看到彼此的遊戲。"
+
 #: src/ui/mod.rs:2061
 msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a Linux game, a console game, a classic adventure, a Flash game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
 msgstr "Pogue 無法安裝 {name}：請拖放套件檔案（.appx、.msix、.appxbundle、.msixbundle、Windows Phone 的 .xap）、Windows 安裝程式或程式（.exe、.msi）、Windows 3.x 或 DOS 遊戲（.exe、.com）、Android 遊戲（.apk、.xapk、.apks、.apkm）、Linux 遊戲、主機遊戲、經典冒險遊戲、Flash 遊戲、遊戲的資料夾、.pogue 套件組合或光碟映像檔（.iso、.cue/.bin、.mdf/.mds、.ccd/.img、.nrg）。"
@@ -10264,6 +10676,10 @@ msgstr "{name} 需要架構套件 {n}（{v} 版或更新版本），但尚未匯
 #: src/ui/network.rs:93
 msgid "{name} took back its offer."
 msgstr "{name} 已撤回傳送。"
+
+#: src/ui/family.rs:232
+msgid "{name} wants to connect with this computer, so you can share your games."
+msgstr "{name} 想與這台電腦連結，以便你們共享遊戲。"
 
 #: src/ui/network.rs:228
 msgid "{name} wants to send you games."
@@ -10300,6 +10716,10 @@ msgstr "{name} 的 Pogue 版本對這台來說太新：請更新 Pogue"
 #: src/net/lobby.rs:1245
 msgid "{name}'s Pogue is too old to play together with this one: it needs an update."
 msgstr "{name} 的 Pogue 版本太舊，無法與這台一起玩：它需要更新。"
+
+#: src/net/family.rs:483
+msgid "{name}'s Pogue is too old to share its library: it needs an update."
+msgstr "{name} 的 Pogue 版本太舊，無法共享遊戲庫：需要更新。"
 
 #: src/ui/nearby.rs:638
 msgid "{name}'s lobby for {title}"
@@ -10454,6 +10874,10 @@ msgid "{n} more game in your folders can be installed"
 msgid_plural "{n} more games in your folders can be installed"
 msgstr[0] "您的資料夾中還有 {n} 個遊戲可以安裝"
 
+#: src/net/family.rs:1184
+msgid "{n} of {of} games came from {name}. {title} didn't: {reason}"
+msgstr "已從 {name} 取得 {n} 個遊戲（共 {of} 個）。未能取得 {title}：{reason}"
+
 #: src/ui/nearby.rs:719
 msgid "{n} player"
 msgid_plural "{n} players"
@@ -10546,6 +10970,10 @@ msgstr[0] "已安裝 {titles}。"
 msgid "{title} (a bundle of {n})"
 msgid_plural "{title} (a bundle of {n})"
 msgstr[0] "{title}（含 {n} 個項目的套件組合）"
+
+#: src/net/family.rs:1148
+msgid "{title} ({n} of {of}): {step}"
+msgstr "{title}（{n}/{of}）：{step}"
 
 #: src/ui/windows.rs:1048
 msgid "{title} belongs to {launcher}: it's uninstalled there, and leaves this library by itself once it is."

@@ -923,6 +923,11 @@ msgstr "เริ่มจากอุปกรณ์อื่น (DIAL)"
 msgid "Being looked through"
 msgstr "กำลังค้นดู"
 
+#: src/ui/family.rs:597
+#: src/ui/family.rs:672
+msgid "Being set up"
+msgstr "กำลังตั้งค่า"
+
 #: src/standard.rs:82
 #: src/standard.rs:219
 msgid "Best"
@@ -1410,13 +1415,40 @@ msgstr "สี"
 msgid "Comes along, as it is missing here:"
 msgstr "จะมาด้วย เพราะที่นี่ไม่มี:"
 
+#: src/ui/family.rs:595
+#: src/ui/family.rs:671
+msgid "Coming: {percent}%"
+msgstr "กำลังมา: {percent}%"
+
 #: src/ui/consoles.rs:732
 msgid "Computers that aren't found"
 msgstr "คอมพิวเตอร์ที่ไม่พบ"
 
+#: src/ui/family.rs:281
+msgid "Connect"
+msgstr "เชื่อมต่อ"
+
+#: src/ui/family.rs:322
+msgid "Connect the computers in your home once, with a code. From then on, everybody can look through the others' games and get them at any time."
+msgstr "เชื่อมต่อคอมพิวเตอร์ในบ้านของคุณครั้งเดียวด้วยรหัส จากนั้นทุกคนดูเกมของเครื่องอื่นและรับเกมเหล่านั้นมาได้ทุกเมื่อ"
+
 #: src/manifest.rs:153
 msgid "Connect to and accept connections from your home or work network"
 msgstr "เชื่อมต่อและรับการเชื่อมต่อจากเครือข่ายที่บ้านหรือที่ทำงาน"
+
+#: src/ui/family.rs:213
+#: src/ui/family.rs:275
+msgid "Connect with {name}?"
+msgstr "เชื่อมต่อกับ {name} หรือไม่?"
+
+#: src/ui/family.rs:327
+msgid "Connected computers"
+msgstr "คอมพิวเตอร์ที่เชื่อมต่อแล้ว"
+
+#: src/net/family.rs:412
+#: src/net/family.rs:430
+msgid "Connected with {name}: you see each other's games now."
+msgstr "เชื่อมต่อกับ {name} แล้ว: ตอนนี้ทั้งสองฝ่ายเห็นเกมของกันและกัน"
 
 #: src/net/lobby.rs:1313
 #: src/net/send.rs:475
@@ -1427,6 +1459,15 @@ msgstr "กำลังเชื่อมต่อกับ {name}"
 #: src/net/send.rs:542
 msgid "Connecting to {name} again"
 msgstr "กำลังเชื่อมต่อกับ {name} อีกครั้ง"
+
+#: src/ui/family.rs:243
+#: src/ui/family.rs:284
+msgid "Connecting with {name}"
+msgstr "กำลังเชื่อมต่อกับ {name}"
+
+#: src/ui/family.rs:359
+msgid "Connect…"
+msgstr "เชื่อมต่อ…"
 
 #: src/ui/consoles.rs:733
 msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
@@ -1628,6 +1669,10 @@ msgstr "กำหนดเอง…"
 msgid "D-pad"
 msgstr "ดีแพด"
 
+#: src/ui/family.rs:489
+msgid "DOS and Windows 3.x games keep their saves in their own folder: those come along with the game."
+msgstr "เกม DOS และ Windows 3.x เก็บเซฟไว้ในโฟลเดอร์ของเกมเอง เซฟเหล่านั้นจึงมาพร้อมกับเกม"
+
 #: src/bundle.rs:148
 #: src/wingames.rs:109
 msgid "DOS game"
@@ -1706,6 +1751,10 @@ msgstr "กำลังลบพรีฟิกซ์ของ {title}"
 msgid "Deleting {folder}"
 msgstr "กำลังลบ {folder}"
 
+#: src/ui/family.rs:673
+msgid "Didn't come"
+msgstr "ไม่ได้รับ"
+
 #: src/ui/mod.rs:1850
 msgid "Disc and disk images"
 msgstr "อิมเมจแผ่นและดิสก์"
@@ -1713,6 +1762,19 @@ msgstr "อิมเมจแผ่นและดิสก์"
 #: src/ui/mod.rs:1825
 msgid "Disc images"
 msgstr "อิมเมจแผ่น"
+
+#: src/ui/family.rs:300
+msgid "Disconnect"
+msgstr "ยกเลิกการเชื่อมต่อ"
+
+#: src/ui/family.rs:296
+msgid "Disconnect {name}?"
+msgstr "ยกเลิกการเชื่อมต่อกับ {name} หรือไม่?"
+
+#: src/ui/family.rs:337
+#: src/ui/family.rs:744
+msgid "Disconnect…"
+msgstr "ยกเลิกการเชื่อมต่อ…"
 
 #: src/ui/windows.rs:909
 msgid "Disk image:"
@@ -1870,6 +1932,10 @@ msgstr "แต่ละเวอร์ชันมีเซฟ การตั�
 #: src/ui/history.rs:87
 msgid "Earlier saves of {title}"
 msgstr "เซฟก่อนหน้าของ {title}"
+
+#: src/ui/family.rs:263
+msgid "Either of you can disconnect at any time."
+msgstr "ทั้งสองฝ่ายยกเลิกการเชื่อมต่อได้ทุกเมื่อ"
 
 #: src/ui/account.rs:324
 #: src/ui/account.rs:398
@@ -2254,6 +2320,10 @@ msgstr "จากไฟล์แพ็กเกจ (.appx, .msix, บันเ�
 msgid "From a package folder…"
 msgstr "จากโฟลเดอร์แพ็กเกจ…"
 
+#: src/ui/mod.rs:2868
+msgid "From another computer in your home…"
+msgstr "จากคอมพิวเตอร์เครื่องอื่นในบ้าน…"
+
 #: src/standard.rs:166
 msgid "From the game's menu"
 msgstr "จากเมนูของเกม"
@@ -2261,6 +2331,10 @@ msgstr "จากเมนูของเกม"
 #: src/standard.rs:166
 msgid "From the start"
 msgstr "ตั้งแต่เริ่ม"
+
+#: src/ui/family.rs:261
+msgid "From then on, {name} can see the games on this computer and copy them at any time, without asking you. You can do the same there."
+msgstr "จากนั้น {name} จะเห็นเกมในคอมพิวเตอร์นี้และคัดลอกไปได้ทุกเมื่อโดยไม่ต้องถามคุณ คุณก็ทำแบบเดียวกันกับเครื่องนั้นได้"
 
 #: src/ps2.rs:30
 msgid "Full"
@@ -2342,6 +2416,10 @@ msgstr "เกมและแอปที่เพิ่มตั้งแต่
 msgid "Games are told location is turned off, and Pogue doesn't look for it again"
 msgstr "เกมจะได้รับแจ้งว่าปิดตำแหน่งไว้ และ Pogue จะไม่ค้นหาตำแหน่งอีก"
 
+#: src/ui/family.rs:528
+msgid "Games bring along what they need. Get it here without a game, so that this computer is ready even without internet."
+msgstr "เกมจะนำสิ่งที่ต้องใช้มาด้วย ที่นี่คุณรับสิ่งเหล่านั้นได้โดยไม่ต้องรับเกม เพื่อให้คอมพิวเตอร์นี้พร้อมใช้แม้ไม่มีอินเทอร์เน็ต"
+
 #: src/netlimit.rs:59
 msgid "Games can use the internet and the local network."
 msgstr "เกมใช้ได้ทั้งอินเทอร์เน็ตและเครือข่ายท้องถิ่น"
@@ -2393,6 +2471,10 @@ msgstr "เกมจะเก็บไว้ใน {folder}"
 #: src/standard.rs:140
 msgid "Games hear the computer's microphone. A button blows into it either way."
 msgstr "เกมจะได้ยินไมโครโฟนของคอมพิวเตอร์ ไม่ว่าเลือกแบบใดก็มีปุ่มสำหรับเป่าลม"
+
+#: src/ui/family.rs:420
+msgid "Games on {name}"
+msgstr "เกมใน {name}"
 
 #: src/netlimit.rs:61
 msgid "Games reach nothing outside this computer: no internet and no LAN games."
@@ -2453,6 +2535,37 @@ msgstr "ทั่วไป"
 msgid "Generate code as it runs (a script engine or emulator)"
 msgstr "สร้างโค้ดขณะรัน (เอนจินสคริปต์หรืออีมูเลเตอร์)"
 
+#: src/ui/family.rs:493
+msgid "Get games"
+msgstr "รับเกม"
+
+#: src/ui/library.rs:238
+msgid "Get games from another computer in your home…"
+msgstr "รับเกมจากคอมพิวเตอร์เครื่องอื่นในบ้าน…"
+
+#: src/ui/library.rs:143
+#: src/ui/mod.rs:1101
+#: src/ui/ready.rs:526
+msgid "Get it from another computer…"
+msgstr "รับจากคอมพิวเตอร์เครื่องอื่น…"
+
+#: src/ui/family.rs:609
+msgid "Get these"
+msgstr "รับรายการที่เลือก"
+
+#: src/ui/family.rs:609
+msgid "Get these ({size})"
+msgstr "รับรายการที่เลือก ({size})"
+
+#: src/ui/family.rs:438
+msgid "Get what games need to run without a game: for a computer that has no internet."
+msgstr "รับสิ่งที่เกมต้องใช้รันโดยไม่ต้องรับเกม: สำหรับคอมพิวเตอร์ที่ไม่มีอินเทอร์เน็ต"
+
+#: src/ui/family.rs:493
+msgid "Get {n} game ({size})"
+msgid_plural "Get {n} games ({size})"
+msgstr[0] "รับ {n} เกม ({size})"
+
 #: src/ui/ready.rs:524
 msgid "Getting Pogue ready for every kind of game"
 msgstr "กำลังเตรียม Pogue ให้พร้อมสำหรับเกมทุกชนิด"
@@ -2460,6 +2573,10 @@ msgstr "กำลังเตรียม Pogue ให้พร้อมสำ�
 #: src/arcade/files.rs:445
 msgid "Getting a file from the desk…"
 msgstr "กำลังรับไฟล์จากเคาน์เตอร์…"
+
+#: src/ui/family.rs:496
+msgid "Getting games from {name}"
+msgstr "กำลังรับเกมจาก {name}"
 
 #: src/ui/android.rs:100
 #: src/ui/android.rs:174
@@ -2489,6 +2606,10 @@ msgstr "กำลังเตรียมเกมให้พร้อม ค�
 #: src/ui/arcade.rs:369
 msgid "Getting the games ready ({i} of {n})"
 msgstr "กำลังเตรียมเกมให้พร้อม ({i} จาก {n})"
+
+#: src/ui/family.rs:612
+msgid "Getting what games run on from {name}"
+msgstr "กำลังรับสิ่งที่เกมใช้รันจาก {name}"
 
 #: src/ui/arcade.rs:350
 msgid "Getting your saves: {n}%"
@@ -2773,9 +2894,17 @@ msgstr "ในโหมดอาร์เคด คอมพิวเตอร�
 msgid "In arcade mode, crash reports go to Pogue Manager. From there you can send them to Pogue's developer."
 msgstr "ในโหมดอาร์เคด รายงานข้อขัดข้องจะส่งไปที่ Pogue Manager จากที่นั่นคุณส่งต่อให้ผู้พัฒนา Pogue ได้"
 
+#: src/ui/family.rs:333
+msgid "In arcade mode, where libraries aren't shared."
+msgstr "อยู่ในโหมดอาร์เคด ซึ่งไม่แชร์คลัง"
+
 #: src/others.rs:859
 msgid "In its options in Pogue you can let it start all the same."
 msgstr "คุณยังอนุญาตให้เริ่มเกมนี้ได้ในตัวเลือกของเกมใน Pogue"
+
+#: src/net/receive.rs:1021
+msgid "In place now: {what}"
+msgstr "ติดตั้งแล้ว: {what}"
 
 #: src/ui/sidebar.rs:494
 msgid "In the applications menu"
@@ -2796,6 +2925,10 @@ msgstr "ที่มุมซ้ายบนของเกม"
 #: src/standard.rs:245
 msgid "In your home folder"
 msgstr "ในโฟลเดอร์หลักของคุณ"
+
+#: src/ui/family.rs:668
+msgid "In your library"
+msgstr "อยู่ในคลังของคุณ"
 
 #: src/ui/dialogs.rs:258
 msgid "Include its saves and settings"
@@ -2962,6 +3095,10 @@ msgstr[0] "มีใครอยู่หรือไม่? คุณจะถ�
 msgid "Isn't playing at the moment"
 msgstr "ไม่ได้เล่นอยู่ในขณะนี้"
 
+#: src/ui/family.rs:572
+msgid "It can't come: {name} didn't keep the files, and has no internet to get them again."
+msgstr "รับไม่ได้: {name} ไม่ได้เก็บไฟล์ไว้ และไม่มีอินเทอร์เน็ตที่จะดาวน์โหลดอีกครั้ง"
+
 #: src/ui/account.rs:85
 msgid "It didn't work. Try again, or ask at the desk."
 msgstr "ไม่สำเร็จ ลองอีกครั้ง หรือติดต่อเคาน์เตอร์"
@@ -3071,6 +3208,15 @@ msgstr "CD: เมื่อคุณเริ่ม จะสร้างอิ�
 #: src/ui/network.rs:234
 msgid "Its ID is {id}. Once you accept, you'll get a code to type on that computer, so you know it's the computer you think."
 msgstr "ID ของเครื่องนั้นคือ {id} เมื่อคุณตอบรับ คุณจะได้รหัสไปพิมพ์ที่เครื่องนั้น เพื่อให้แน่ใจว่าเป็นคอมพิวเตอร์ที่คุณคิดไว้"
+
+#: src/ui/family.rs:234
+msgid "The other computer's ID is {id}. Once you say yes, you'll get a code to type on it, so you know it's the computer you think."
+msgstr "ID ของคอมพิวเตอร์อีกเครื่องคือ {id} เมื่อคุณตอบตกลง จะมีรหัสให้นำไปพิมพ์ในเครื่องนั้น เพื่อให้คุณแน่ใจว่าเป็นคอมพิวเตอร์ที่คุณคิดไว้"
+
+#: src/ui/family.rs:334
+#: src/ui/family.rs:353
+msgid "Its Pogue needs an update to share games."
+msgstr "ต้องอัปเดต Pogue ในเครื่องนั้นก่อนจึงจะแชร์เกมได้"
 
 #: src/ui/dialogs.rs:772
 msgid "Its Steam shortcut is removed too (Steam must be closed)."
@@ -3332,6 +3478,10 @@ msgstr "ข้ามบางภาพ"
 msgid "Leave the lobby"
 msgstr "ออกจากล็อบบี้"
 
+#: src/ui/family.rs:196
+msgid "Leave them out"
+msgstr "ข้ามรายการเหล่านี้"
+
 #: src/knownapps_schema.rs:205
 msgid "Left"
 msgstr "ซ้าย"
@@ -3351,6 +3501,10 @@ msgstr "Shift ซ้าย"
 #: src/knownapps_schema.rs:220
 msgid "Left mouse button"
 msgstr "ปุ่มเมาส์ซ้าย"
+
+#: src/net/family.rs:1375
+msgid "Left out, as you chose: {what}. Pogue downloads it once there's internet."
+msgstr "ข้ามตามที่คุณเลือก: {what} Pogue จะดาวน์โหลดเมื่อมีอินเทอร์เน็ต"
 
 #: src/knownapps_schema.rs:190
 #: src/standard.rs:220
@@ -3380,6 +3534,10 @@ msgstr "ให้โปรแกรมที่รันเกม Android เก
 #: src/ui/folders.rs:314
 msgid "Let them be added again"
 msgstr "ให้เพิ่มกลับมาได้อีก"
+
+#: src/net/parts.rs:128
+msgid "Letters for Chinese, Japanese and Korean"
+msgstr "ตัวอักษรจีน ญี่ปุ่น และเกาหลี"
 
 #: src/ui/dialogs.rs:120
 msgid "Library"
@@ -3508,9 +3666,21 @@ msgstr "ตรวจหาเวอร์ชันใหม่ของ Pogue �
 msgid "Look through it again now"
 msgstr "ค้นดูอีกครั้งเดี๋ยวนี้"
 
+#: src/ui/family.rs:425
+msgid "Looking at its games…"
+msgstr "กำลังดูเกมของเครื่องนั้น…"
+
+#: src/net/family.rs:1344
+msgid "Looking at what is needed"
+msgstr "กำลังตรวจดูว่าต้องใช้อะไรบ้าง"
+
 #: src/iso.rs:294
 msgid "Looking at what is on the disc"
 msgstr "กำลังดูว่ามีอะไรในแผ่น"
+
+#: src/ui/family.rs:542
+msgid "Looking at what is there…"
+msgstr "กำลังดูว่ามีอะไรบ้าง…"
 
 #: src/consoles.rs:918
 msgid "Looking at {name}"
@@ -3535,6 +3705,10 @@ msgstr "กำลังค้นหาคอนโทรลเลอร์…"
 #: src/ui/mod.rs:2422
 msgid "Looking for games on this PC"
 msgstr "กำลังค้นหาเกมใน PC นี้"
+
+#: src/ui/family.rs:367
+msgid "Looking for more computers…"
+msgstr "กำลังค้นหาคอมพิวเตอร์เพิ่มเติม…"
 
 #: src/ui/network.rs:415
 msgid "Looking for other Pogues on this network…"
@@ -3774,6 +3948,10 @@ msgstr "เกม NES"
 msgid "Name"
 msgstr "ชื่อ"
 
+#: src/net/parts.rs:129
+msgid "Names and pictures of known games"
+msgstr "ชื่อและรูปภาพของเกมที่รู้จัก"
+
 #: src/ui/ready.rs:721
 msgid "Needs a file from you"
 msgstr "ต้องใช้ไฟล์จากคุณ"
@@ -3866,6 +4044,10 @@ msgstr "Nintendo หรือ Sega"
 msgid "Nintendo or Sega game"
 msgstr "เกม Nintendo หรือ Sega"
 
+#: src/ui/family.rs:246
+msgid "No"
+msgstr "ไม่"
+
 #: src/knownapps_schema.rs:159
 msgid "No CRT effects: every pixel square and sharp"
 msgstr "ไม่มีเอฟเฟกต์ CRT: ทุกพิกเซลเป็นสี่เหลี่ยมคมชัด"
@@ -3887,6 +4069,10 @@ msgstr "ไม่แสดงหน้าต่าง Welcome ทุกครั
 msgid "No add-ons are listed for this game."
 msgstr "ไม่มีส่วนเสริมในรายการสำหรับเกมนี้"
 
+#: src/ui/family.rs:738
+msgid "No computers are connected. Connected computers can see each other's games and copy them at any time."
+msgstr "ไม่มีคอมพิวเตอร์ที่เชื่อมต่อ คอมพิวเตอร์ที่เชื่อมต่อกันจะเห็นเกมของกันและกันและคัดลอกไปได้ทุกเมื่อ"
+
 #: src/ui/consoles.rs:781
 msgid "No controller is plugged in."
 msgstr "ไม่มีคอนโทรลเลอร์เสียบอยู่"
@@ -3903,9 +4089,17 @@ msgstr "ไม่มีเกมที่ชื่อมีคำนี้"
 msgid "No game is called {id}"
 msgstr "ไม่มีเกมชื่อ {id}"
 
+#: src/ui/family.rs:446
+msgid "No game matches your search."
+msgstr "ไม่มีเกมที่ตรงกับการค้นหา"
+
 #: src/ui/library.rs:209
 msgid "No games yet"
 msgstr "ยังไม่มีเกม"
+
+#: src/ui/library.rs:142
+msgid "No internet here? Another computer in your home that has Pogue can give this one its games, and what they run on."
+msgstr "ที่นี่ไม่มีอินเทอร์เน็ตใช่ไหม? คอมพิวเตอร์เครื่องอื่นในบ้านที่มี Pogue ให้เกมและสิ่งที่เกมใช้รันแก่คอมพิวเตอร์นี้ได้"
 
 #: src/ps3.rs:32
 msgid "No limit"
@@ -3986,6 +4180,10 @@ msgstr "ไม่มี: เกมจะได้รับแจ้งว่า�
 msgid "Normal"
 msgstr "ปกติ"
 
+#: src/ui/family.rs:357
+msgid "Not connected"
+msgstr "ยังไม่ได้เชื่อมต่อ"
+
 #: src/ui/mod.rs:2335
 msgid "Not deleting {folder}: it isn't only this game's prefix."
 msgstr "ไม่ลบ {folder}: ไม่ได้เป็นพรีฟิกซ์ของเกมนี้เพียงเกมเดียว"
@@ -4042,6 +4240,10 @@ msgstr "ไม่ได้รับจาก {name} เพราะไม่ต�
 msgid "Not there at the moment. Its games stay in the library."
 msgstr "ไม่อยู่ในขณะนี้ เกมจะยังอยู่ในคลัง"
 
+#: src/ui/family.rs:332
+msgid "Not there at the moment. Pogue has to be open on it, or kept running."
+msgstr "ตอนนี้ไม่พบเครื่องนี้ ต้องเปิด Pogue ในเครื่องนั้น หรือปล่อยให้ Pogue ทำงานอยู่"
+
 #: src/ui/ready.rs:371
 msgid "Not updated"
 msgstr "ไม่ได้อัปเดต"
@@ -4053,6 +4255,10 @@ msgstr "ไม่ได้อัปเดต"
 #: src/ui/folders.rs:215
 msgid "Nothing"
 msgstr "ไม่มี"
+
+#: src/net/family.rs:1386
+msgid "Nothing came from {name}: there is nothing in it that this computer can use now."
+msgstr "ไม่ได้รับอะไรจาก {name}: ไม่มีสิ่งที่คอมพิวเตอร์นี้ใช้ได้ในตอนนี้"
 
 #: src/ui/consoles.rs:647
 msgid "Nothing left"
@@ -4146,6 +4352,14 @@ msgstr "เปิด"
 msgid "On a normal desktop a visitor can still get to other programs with the keyboard. With this, the login screen has a session called Pogue Arcade, where there is only Pogue. Give visitors a separate user account, which doesn't need your password to sign in, and choose the session there."
 msgstr "บนเดสก์ท็อปทั่วไป ลูกค้ายังเข้าถึงโปรแกรมอื่นด้วยคีย์บอร์ดได้ เมื่อใช้ตัวเลือกนี้ หน้าจอเข้าสู่ระบบจะมีเซสชันชื่อ Pogue Arcade ซึ่งมีเฉพาะ Pogue สร้างบัญชีผู้ใช้แยกให้ลูกค้า ซึ่งเข้าสู่ระบบได้โดยไม่ต้องใช้รหัสผ่านของคุณ แล้วเลือกเซสชันนี้ที่นั่น"
 
+#: src/ui/family.rs:565
+msgid "On this computer already"
+msgstr "มีในคอมพิวเตอร์นี้แล้ว"
+
+#: src/ui/family.rs:335
+msgid "On this network now"
+msgstr "อยู่ในเครือข่ายนี้ตอนนี้"
+
 #: src/ui/windows.rs:647
 msgid "Once it's installed, Pogue tunes it:"
 msgstr "เมื่อติดตั้งแล้ว Pogue จะปรับแต่งให้:"
@@ -4153,6 +4367,10 @@ msgstr "เมื่อติดตั้งแล้ว Pogue จะปรั�
 #: src/ui/network.rs:214
 msgid "Once it's typed there, the games come. This code is for this transfer only."
 msgstr "เมื่อพิมพ์รหัสที่เครื่องนั้นแล้ว เกมจะเริ่มส่งมา รหัสนี้ใช้กับการส่งครั้งนี้เท่านั้น"
+
+#: src/ui/family.rs:221
+msgid "Once it's typed there, the two computers are connected."
+msgstr "เมื่อพิมพ์รหัสที่เครื่องนั้นแล้ว คอมพิวเตอร์ทั้งสองเครื่องจะเชื่อมต่อกัน"
 
 #: src/ui/nearby.rs:86
 msgid "Once the game has started, everybody can share one console: turn playing together on in the game's menu, or in its options, on every computer."
@@ -4227,6 +4445,10 @@ msgstr "เซสชันเล่นหลายคนทางออนไล
 msgid "Only for those who have the game: it can't be sent ({reason})."
 msgstr "เฉพาะคนที่มีเกมนี้: ส่งเกมไม่ได้ ({reason})"
 
+#: src/ui/family.rs:435
+msgid "Only games I don't have"
+msgstr "เฉพาะเกมที่ฉันยังไม่มี"
+
 #: src/bundle.rs:714
 msgid "Only games set up in Pogue itself can be sent"
 msgstr "ส่งได้เฉพาะเกมที่ตั้งค่าไว้ใน Pogue เอง"
@@ -4289,6 +4511,10 @@ msgstr "เปิดหน้าของเกมในร้านค้า St
 #: src/manifest.rs:256
 msgid "Open ports in the firewall"
 msgstr "เปิดพอร์ตในไฟร์วอลล์"
+
+#: src/ui/family.rs:749
+msgid "Open shared libraries…"
+msgstr "เปิดคลังที่แชร์…"
 
 #: src/run_mode.rs:240
 msgid "Open the backtrace"
@@ -4393,6 +4619,14 @@ msgstr "ส่วนเสริมอื่น"
 #: src/ui/sidebar.rs:707
 msgid "Other add-ons (StoreId:OfferToken:Durable, one per line):"
 msgstr "ส่วนเสริมอื่น (StoreId:OfferToken:Durable บรรทัดละหนึ่งรายการ):"
+
+#: src/ui/family.rs:374
+msgid "Other computers can't find this one, so nobody can get games from it. To change that, turn on \"Let other Pogues on this network find me\" in Settings, Network."
+msgstr "คอมพิวเตอร์เครื่องอื่นค้นหาเครื่องนี้ไม่พบ จึงไม่มีใครรับเกมจากเครื่องนี้ได้ หากต้องการเปลี่ยน ให้เปิด “ให้ Pogue อื่นในเครือข่ายนี้ค้นหาฉันพบ” ในการตั้งค่า ส่วนเครือข่าย"
+
+#: src/ui/family.rs:348
+msgid "Other computers on this network"
+msgstr "คอมพิวเตอร์เครื่องอื่นในเครือข่ายนี้"
 
 #: src/ui/sidebar.rs:611
 msgid "Other environment variables (NAME=value, one per line):"
@@ -4530,6 +4764,11 @@ msgstr "หน้าต่างโทรศัพท์ (Windows 10 Mobile)"
 #: src/ui/mod.rs:2830
 msgid "Pick a folder with Windows 3.x, 95, 98 or ME in it: its setup disks' files copied together, its CD's files, or the C: folder of an installed one."
 msgstr "เลือกโฟลเดอร์ที่มี Windows 3.x, 95, 98 หรือ ME: ไฟล์ของแผ่นติดตั้งที่คัดลอกรวมกัน ไฟล์ของ CD หรือโฟลเดอร์ C: ของ Windows ที่ติดตั้งไว้"
+
+#: src/ui/family.rs:471
+#: src/ui/family.rs:584
+msgid "Pick all I don't have"
+msgstr "เลือกทั้งหมดที่ฉันยังไม่มี"
 
 #: src/ui/mod.rs:2835
 msgid "Pick one file: a CD image, the first setup floppy's image, or a hard disk image with Windows on it."
@@ -4802,6 +5041,12 @@ msgstr "Pogue ไม่อยู่ในเมนูแล้ว หน้า�
 msgid "Pogue is still running"
 msgstr "Pogue ยังทำงานอยู่"
 
+#: src/net/family.rs:397
+#: src/net/family.rs:417
+#: src/net/family.rs:497
+msgid "Pogue isn't on the network at the moment"
+msgstr "ตอนนี้ Pogue ไม่ได้อยู่ในเครือข่าย"
+
 #: src/ui/folders.rs:262
 msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, and the others are offered for installing. The files stay where they are."
 msgstr "Pogue จะค้นดูโฟลเดอร์เหล่านี้เมื่อเริ่มและขณะที่เปิดอยู่ เกมที่เล่นได้ทันทีจะเพิ่มในคลัง ส่วนเกมอื่นจะเสนอให้ติดตั้ง ไฟล์จะอยู่ที่เดิม"
@@ -4821,6 +5066,10 @@ msgstr "Pogue ต้องใช้ส่วนเพิ่มเติมขน
 #: src/ui/consoles.rs:191
 msgid "Pogue needs an extra part to play {console} games, and the console's own software, which comes from Sony. Both are downloaded once."
 msgstr "Pogue ต้องใช้ส่วนเพิ่มเติมเพื่อเล่นเกม {console} และซอฟต์แวร์ของคอนโซลเองซึ่งมาจาก Sony ทั้งสองอย่างดาวน์โหลดเพียงครั้งเดียว"
+
+#: src/ui/family.rs:189
+msgid "Pogue normally compares what games run on with the lists of those who make it. Without the internet it can't do that for these:"
+msgstr "ปกติ Pogue จะเทียบสิ่งที่เกมใช้รันกับรายการของผู้สร้าง หากไม่มีอินเทอร์เน็ต จะเทียบรายการต่อไปนี้ไม่ได้:"
 
 #: src/bundle.rs:271
 msgid "Pogue only knows its program: add the game's whole folder, and it can be sent"
@@ -5088,6 +5337,10 @@ msgstr "รับสิ่งที่แบ่งปันจากแอปอ
 #: src/ui/sidebar.rs:283
 msgid "Received from"
 msgstr "ได้รับจาก"
+
+#: src/net/family.rs:1218
+msgid "Received from {name}, and put in place next"
+msgstr "ได้รับจาก {name} แล้ว ขั้นต่อไปคือการติดตั้ง"
 
 #: src/net/receive.rs:739
 msgid "Received {n} game from {name}"
@@ -5776,6 +6029,11 @@ msgstr "แบ่งปันและถ่ายทอดสด"
 msgid "Shared"
 msgstr "ใช้ร่วมกัน"
 
+#: src/ui/family.rs:321
+#: src/ui/family.rs:736
+msgid "Shared libraries"
+msgstr "คลังที่แชร์"
+
 #: src/settings.rs:211
 msgid "Sharing clips and screenshots, social networks and broadcasting"
 msgstr "แบ่งปันคลิปและภาพหน้าจอ เครือข่ายสังคม และการถ่ายทอดสด"
@@ -5872,6 +6130,10 @@ msgstr "แสดงแอปที่ซ่อนไว้ในคลัง"
 #: src/ui/game_menu.rs:312
 msgid "Show in the library"
 msgstr "แสดงในคลัง"
+
+#: src/ui/family.rs:340
+msgid "Show its games"
+msgstr "แสดงเกมของเครื่องนั้น"
 
 #: src/manifest.rs:268
 msgid "Show its own camera settings"
@@ -6061,6 +6323,10 @@ msgstr "บางเกมเล่นได้เฉพาะเมื่ออ
 msgid "Some games were added, but not all: {why}"
 msgstr "เพิ่มบางเกมแล้ว แต่ไม่ครบ: {why}"
 
+#: src/ui/family.rs:571
+msgid "Some of it can't come: {name} didn't keep those files, and has no internet to get them again."
+msgstr "รับบางส่วนไม่ได้: {name} ไม่ได้เก็บไฟล์เหล่านั้นไว้ และไม่มีอินเทอร์เน็ตที่จะดาวน์โหลดอีกครั้ง"
+
 #: src/ui/account.rs:502
 msgid "Some of your time expires on {time}"
 msgstr "เวลาบางส่วนของคุณจะหมดอายุ {time}"
@@ -6073,9 +6339,21 @@ msgstr "เซฟบางส่วนที่นี่ใหม่กว่า
 msgid "Some updates didn't finish"
 msgstr "อัปเดตบางรายการไม่เสร็จ"
 
+#: src/ui/family.rs:277
+msgid "Somebody at {name} has to say yes, and you type the code it shows then. That is needed only once."
+msgstr "ต้องมีคนที่ {name} ตอบตกลง แล้วคุณพิมพ์รหัสที่แสดงบนเครื่องนั้นลงที่นี่ ทำเพียงครั้งเดียวเท่านั้น"
+
+#: src/net/family.rs:487
+msgid "Somebody at {name} stopped it. You can try again in a minute."
+msgstr "มีคนที่ {name} หยุดการคัดลอก คุณลองใหม่ได้ในอีกหนึ่งนาที"
+
 #: src/ui/nearby.rs:620
 msgid "Somebody has to be ready first."
 msgstr "ต้องมีคนพร้อมก่อน"
+
+#: src/net/family.rs:486
+msgid "Somebody is playing it on {name} at the moment. Get it once they have finished."
+msgstr "ตอนนี้มีคนกำลังเล่นเกมนี้อยู่ที่ {name} รับเกมได้เมื่อเขาเล่นเสร็จแล้ว"
 
 #: src/ps3.rs:39
 msgid "Sound"
@@ -6233,6 +6511,10 @@ msgstr "สเตอริโอ"
 msgid "Sticks always on"
 msgstr "เปิดสติกเสมอ"
 
+#: src/ui/family.rs:715
+msgid "Stop"
+msgstr "หยุด"
+
 #: src/ui/nearby.rs:937
 msgid "Stop ignoring"
 msgstr "เลิกละเว้น"
@@ -6307,6 +6589,14 @@ msgstr "นำแผ่นออก"
 #: src/ui/network.rs:254
 msgid "Take its saves ({size})"
 msgstr "รับเซฟด้วย ({size})"
+
+#: src/ui/family.rs:191
+msgid "Take them from {name} anyway? They are programs, so say yes only if you trust that computer. If you say yes, Pogue won't ask again for that computer."
+msgstr "ยังต้องการรับจาก {name} หรือไม่? รายการเหล่านี้เป็นโปรแกรม จึงควรตอบตกลงเฉพาะเมื่อคุณเชื่อถือคอมพิวเตอร์เครื่องนั้น หากคุณตอบตกลง Pogue จะไม่ถามอีกสำหรับเครื่องนั้น"
+
+#: src/ui/family.rs:184
+msgid "Take these from {name} unchecked?"
+msgstr "รับรายการต่อไปนี้จาก {name} โดยไม่ตรวจสอบหรือไม่?"
 
 #: src/psx.rs:14
 msgid "Takes away the wobble the console's 3D had. If something looks wrong in a game, try it without."
@@ -6844,6 +7134,10 @@ msgstr "ติดตั้งซอฟต์แวร์ของ {console} เ�
 msgid "There are no games here yet."
 msgstr "ยังไม่มีเกมที่นี่"
 
+#: src/ui/family.rs:429
+msgid "There are no games to share on {name} yet."
+msgstr "ยังไม่มีเกมให้แชร์ใน {name}"
+
 #: src/ui/history.rs:115
 #: src/ui/history.rs:122
 msgid "There are none yet. When a game has changed its saves, a copy of them is made after it has closed."
@@ -6878,9 +7172,17 @@ msgstr "ไม่มีในโฟลเดอร์ดาวน์โหลด
 msgid "There is none yet, and PlayStation 2 games need one."
 msgstr "ยังไม่มี และเกม PlayStation 2 ต้องใช้"
 
+#: src/ui/family.rs:545
+msgid "There is nothing on {name} that this computer could use."
+msgstr "ไม่มีสิ่งใดใน {name} ที่คอมพิวเตอร์นี้ใช้ได้"
+
 #: src/ui/nearby.rs:516
 msgid "There isn't enough room for it."
 msgstr "พื้นที่ไม่พอ"
+
+#: src/ui/family.rs:605
+msgid "There isn't room: unpacked, it takes about {size}, and {free} are free."
+msgstr "พื้นที่ไม่พอ: เมื่อแตกไฟล์แล้วต้องใช้ประมาณ {size} แต่ว่าง {free}"
 
 #: src/ui/network.rs:317
 msgid "There isn't room: {size} to receive, {free} free."
@@ -6922,6 +7224,10 @@ msgstr "ยังไม่ได้ตั้งค่ารายการเห
 #: src/ui/windows.rs:682
 msgid "These changes are made to it while it's off:"
 msgstr "จะทำการเปลี่ยนแปลงเหล่านี้ขณะที่เครื่องปิดอยู่:"
+
+#: src/ui/family.rs:739
+msgid "These computers can see the games on this one and copy them at any time, and you can do the same there."
+msgstr "คอมพิวเตอร์เหล่านี้เห็นเกมในเครื่องนี้และคัดลอกไปได้ทุกเมื่อ และคุณก็ทำแบบเดียวกันกับเครื่องเหล่านั้นได้"
 
 #: src/ui/consoles.rs:722
 msgid "These consoles ask a lot of the computer, and once more for every player: even with two, large games can be too slow on a fast laptop."
@@ -7122,6 +7428,10 @@ msgstr "เวลาที่เหลือ: {time}"
 msgid "Title bar:"
 msgstr "แถบชื่อ:"
 
+#: src/ui/family.rs:355
+msgid "To connect, open Pogue's window on it, with \"Let other Pogues on this network find me\" on in Settings, Network."
+msgstr "หากต้องการเชื่อมต่อ ให้เปิดหน้าต่าง Pogue ในเครื่องนั้น โดยเปิด “ให้ Pogue อื่นในเครือข่ายนี้ค้นหาฉันพบ” ไว้ในการตั้งค่า ส่วนเครือข่าย"
+
 #: src/ui/nearby.rs:811
 msgid "To invite somebody, close this and press the two people on a game's picture."
 msgstr "หากต้องการเชิญใคร ให้ปิดหน้านี้แล้วกดรูปคนสองคนบนรูปของเกม"
@@ -7129,6 +7439,10 @@ msgstr "หากต้องการเชิญใคร ให้ปิด�
 #: src/ui/nearby.rs:814
 msgid "To invite somebody, open a game's menu and choose \"Play with others nearby…\"."
 msgstr "หากต้องการเชิญใคร ให้เปิดเมนูของเกมแล้วเลือก “เล่นกับคนใกล้เคียง…”"
+
+#: src/net/family.rs:224
+msgid "Too many computers are connected already: disconnect one first."
+msgstr "เชื่อมต่อคอมพิวเตอร์ไว้มากเกินไปแล้ว: ยกเลิกการเชื่อมต่อหนึ่งเครื่องก่อน"
 
 #: src/ui/account.rs:74
 msgid "Too many tries. Try again in {n} minute, or ask at the desk."
@@ -7665,6 +7979,10 @@ msgstr "กำลังรอให้งานอื่นของ Pogue เ�
 msgid "Waiting for another copy of Pogue to finish updating wine-pogue"
 msgstr "กำลังรอให้ Pogue อีกตัวอัปเดต wine-pogue เสร็จ"
 
+#: src/net/family.rs:400
+msgid "Waiting for somebody at {name} to say yes"
+msgstr "กำลังรอให้คนที่ {name} ตอบตกลง"
+
 #: src/net/receive.rs:708
 msgid "Waiting for the code to be typed on {name}"
 msgstr "กำลังรอให้พิมพ์รหัสที่ {name}"
@@ -7682,6 +8000,14 @@ msgstr "กำลังรองานก่อนหน้า"
 #: src/jobs.rs:334
 msgid "Waiting for the jobs before it"
 msgstr "กำลังรองานก่อนหน้า"
+
+#: src/net/family.rs:1085
+msgid "Waiting for what you chose before"
+msgstr "กำลังรอรายการที่คุณเลือกไว้ก่อนหน้านี้"
+
+#: src/net/family.rs:1314
+msgid "Waiting for your answer"
+msgstr "กำลังรอคำตอบของคุณ"
 
 #: src/android.rs:483
 msgid "Waiting for your password"
@@ -7772,6 +8098,14 @@ msgstr "สิ่งที่เกมใช้รัน"
 msgid "What games run on comes from there too, so that it is downloaded only once: Microsoft's runtimes, fonts, pictures and a console's own software."
 msgstr "สิ่งที่เกมใช้รันก็มาจากที่นั่นด้วย จึงดาวน์โหลดเพียงครั้งเดียว: รันไทม์ของ Microsoft ฟอนต์ รูปภาพ และซอฟต์แวร์ของคอนโซลเอง"
 
+#: src/ui/family.rs:527
+msgid "What games run on, from {name}"
+msgstr "สิ่งที่เกมใช้รัน จาก {name}"
+
+#: src/ui/family.rs:438
+msgid "What games run on…"
+msgstr "สิ่งที่เกมใช้รัน…"
+
 #: src/ui/dialogs.rs:227
 msgid "What happened? (optional)"
 msgstr "เกิดอะไรขึ้น? (ไม่บังคับ)"
@@ -7850,6 +8184,11 @@ msgstr "ต้องอัปเดตสิ่งที่เกม {console} �
 #: src/consoles.rs:525
 msgid "What {console} games run on is up to date"
 msgstr "สิ่งที่เกม {console} ใช้รันเป็นเวอร์ชันล่าสุด"
+
+#: src/net/family.rs:1261
+#: src/net/family.rs:1350
+msgid "What {name} sent isn't the game you chose."
+msgstr "สิ่งที่ {name} ส่งมาไม่ใช่เกมที่คุณเลือก"
 
 #: src/ui/visitor.rs:190
 msgid "What's your name?"
@@ -8151,6 +8490,14 @@ msgstr "เกม Xbox"
 msgid "Y (triangle)"
 msgstr "Y (สามเหลี่ยม)"
 
+#: src/ui/family.rs:238
+msgid "Yes, connect"
+msgstr "ตกลง เชื่อมต่อ"
+
+#: src/ui/family.rs:193
+msgid "Yes, take them"
+msgstr "ตกลง รับเลย"
+
 #: src/ui/account.rs:77
 msgid "You are logged in at {computer}. Log off there first."
 msgstr "คุณเข้าสู่ระบบอยู่ที่ {computer} ออกจากระบบที่นั่นก่อน"
@@ -8188,6 +8535,10 @@ msgstr "ปิดได้ทุกเมื่อที่นี่หรือ
 msgid "You can't do that here. Ask at the desk."
 msgstr "คุณทำสิ่งนี้ที่นี่ไม่ได้ ติดต่อเคาน์เตอร์"
 
+#: src/ui/family.rs:446
+msgid "You have all of its games already."
+msgstr "คุณมีเกมทั้งหมดของเครื่องนั้นแล้ว"
+
 #: src/ui/account.rs:80
 msgid "You have used this code before."
 msgstr "คุณเคยใช้รหัสนี้แล้ว"
@@ -8199,6 +8550,10 @@ msgstr "คุณใช้ {version}"
 #: src/ui/account.rs:78
 msgid "You may still be logged in at another computer, and it can't be reached. Ask at the desk."
 msgstr "คุณอาจยังเข้าสู่ระบบอยู่ที่คอมพิวเตอร์อีกเครื่องหนึ่ง ซึ่งตอนนี้เชื่อมต่อไม่ได้ ติดต่อเคาน์เตอร์"
+
+#: src/ui/family.rs:297
+msgid "You no longer see each other's games, and what is being copied stops. The games you already have stay. To connect again, you need a new code."
+msgstr "ทั้งสองฝ่ายจะไม่เห็นเกมของกันและกันอีก และการคัดลอกที่กำลังทำอยู่จะหยุด เกมที่คุณมีอยู่แล้วจะยังอยู่ หากต้องการเชื่อมต่ออีกครั้ง ต้องใช้รหัสใหม่"
 
 #: src/ui/account.rs:497
 msgid "You play with a code."
@@ -8325,6 +8680,10 @@ msgstr "ชื่อผู้เล่นของคุณ: {name}"
 #: src/ui/arcade.rs:340
 msgid "Your saves are still on their way from another computer. It goes on by itself once they are here."
 msgstr "เซฟของคุณกำลังเดินทางมาจากคอมพิวเตอร์เครื่องอื่น เมื่อมาถึงแล้วจะดำเนินการต่อเอง"
+
+#: src/ui/family.rs:262
+msgid "Your saves, play time and player name aren't shared, and neither are games you have hidden. Nobody can change or delete anything on the other computer."
+msgstr "เซฟ เวลาเล่น และชื่อผู้เล่นของคุณจะไม่ถูกแชร์ รวมถึงเกมที่คุณซ่อนไว้ด้วย ไม่มีใครเปลี่ยนหรือลบอะไรในคอมพิวเตอร์อีกเครื่องได้"
 
 #: src/ui/arcade.rs:731
 msgid "Your time is over. You can get more at the desk."
@@ -9257,6 +9616,11 @@ msgstr "ไฟล์ {file} ที่ดาวน์โหลดเสียห�
 msgid "the file is damaged, or isn't an Android game"
 msgstr "ไฟล์เสียหาย หรือไม่ใช่เกม Android"
 
+#: src/net/parts.rs:1133
+#: src/net/parts.rs:1135
+msgid "the file isn't what it should be"
+msgstr "ไฟล์ไม่เป็นอย่างที่ควรจะเป็น"
+
 #: src/net/receive.rs:597
 msgid "the file to go on with isn't as far as that: {file}"
 msgstr "ไฟล์ที่จะดาวน์โหลดต่อยังไปไม่ถึงจุดนั้น: {file}"
@@ -9454,6 +9818,10 @@ msgstr "ไม่มี BIOS ของ PlayStation 2 ในนั้น"
 #: src/iso.rs:325
 msgid "there is no package and no installer program on this disc"
 msgstr "ไม่มีแพ็กเกจและโปรแกรมติดตั้งในแผ่นนี้"
+
+#: src/net/parts.rs:1120
+msgid "there isn't enough room"
+msgstr "พื้นที่ไม่พอ"
 
 #: src/android.rs:188
 msgid "there isn't enough room in {folder}: Android games need {size} free to set up"
@@ -9703,6 +10071,10 @@ msgstr "แยกสิ่งที่คุณทำในเกมนี้อ
 #: src/consoles.rs:518
 msgid "what {console} games run on can't be downloaded at the moment: try again later"
 msgstr "ดาวน์โหลดสิ่งที่เกม {console} ใช้รันไม่ได้ในขณะนี้: ลองอีกครั้งภายหลัง"
+
+#: src/net/parts.rs:1130
+msgid "what {console} games run on isn't here"
+msgstr "ไม่มีสิ่งที่เกม {console} ใช้รันที่นี่"
 
 #: src/consoles.rs:1676
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
@@ -10155,6 +10527,10 @@ msgstr "{name} ตอบรับแล้ว พิมพ์รหัสที�
 msgid "{name} answered with another key than it announced: not sending"
 msgstr "{name} ตอบกลับด้วยกุญแจที่ไม่ตรงกับที่ประกาศไว้: จะไม่ส่ง"
 
+#: src/ui/family.rs:715
+msgid "{name} can try again in a minute. To end it for good, disconnect it in Settings, Network."
+msgstr "{name} ลองใหม่ได้ในอีกหนึ่งนาที หากต้องการหยุดถาวร ให้ยกเลิกการเชื่อมต่อกับเครื่องนั้นในการตั้งค่า ส่วนเครือข่าย"
+
 #: src/net/lobby.rs:745
 msgid "{name} can't be invited now"
 msgstr "เชิญ {name} ในตอนนี้ไม่ได้"
@@ -10167,6 +10543,14 @@ msgstr "ติดต่อ {name} ไม่ได้"
 #: src/net/send.rs:551
 msgid "{name} can't be reached any more"
 msgstr "ติดต่อ {name} ไม่ได้แล้ว"
+
+#: src/net/family.rs:1278
+msgid "{name} can't be reached any more. What came so far is kept: get the same again later, and it goes on from there."
+msgstr "ติดต่อ {name} ไม่ได้แล้ว ส่วนที่ได้รับมาแล้วยังเก็บไว้: รับรายการเดิมอีกครั้งภายหลัง แล้วจะทำต่อจากจุดนั้น"
+
+#: src/net/family.rs:1355
+msgid "{name} can't give this: {what}. It didn't keep the files as they were downloaded, and couldn't get them again. Pogue downloads it once there's internet."
+msgstr "{name} ให้สิ่งนี้ไม่ได้: {what} เครื่องนั้นไม่ได้เก็บไฟล์ตามที่ดาวน์โหลดมา และดาวน์โหลดอีกครั้งไม่ได้ Pogue จะดาวน์โหลดเมื่อมีอินเทอร์เน็ต"
 
 #: src/net/receive.rs:629
 #: src/net/receive.rs:637
@@ -10195,6 +10579,14 @@ msgstr "{name} ไม่กลับมา"
 #: src/run_mode.rs:124
 msgid "{name} didn't start"
 msgstr "{name} ไม่เริ่มทำงาน"
+
+#: src/net/family.rs:488
+msgid "{name} doesn't share it any more."
+msgstr "{name} ไม่ได้แชร์เกมนี้แล้ว"
+
+#: src/ui/family.rs:146
+msgid "{name} doesn't want to connect any more."
+msgstr "{name} ไม่ต้องการเชื่อมต่อแล้ว"
 
 #: src/net/send.rs:69
 msgid "{name} has a Pogue too old or too new to receive from this one: update both"
@@ -10233,6 +10625,18 @@ msgstr "{name} ใช้เวอร์ชัน {slot} อยู่"
 msgid "{name} is busy: try again in a minute"
 msgstr "{name} ไม่ว่าง: ลองอีกครั้งในอีกหนึ่งนาที"
 
+#: src/ui/family.rs:718
+msgid "{name} is copying what games run on from this computer ({percent}%)"
+msgstr "{name} กำลังคัดลอกสิ่งที่เกมใช้รันจากคอมพิวเตอร์นี้ ({percent}%)"
+
+#: src/ui/family.rs:719
+msgid "{name} is copying {title} from this computer ({percent}%)"
+msgstr "{name} กำลังคัดลอก {title} จากคอมพิวเตอร์นี้ ({percent}%)"
+
+#: src/net/family.rs:484
+msgid "{name} is in arcade mode, where libraries aren't shared."
+msgstr "{name} อยู่ในโหมดอาร์เคด ซึ่งไม่แชร์คลัง"
+
 #: src/uwp.rs:683
 msgid "{name} is not set up"
 msgstr "ยังไม่ได้ตั้งค่า {name}"
@@ -10253,6 +10657,14 @@ msgstr "{name} ไม่ใช่ชื่อไฟล์แบบ DOS (8.3)"
 msgid "{name} isn't at the owner's desk"
 msgstr "{name} ไม่มีที่เคาน์เตอร์ของเจ้าของร้าน"
 
+#: src/net/family.rs:485
+msgid "{name} isn't connected with this computer any more."
+msgstr "{name} ไม่ได้เชื่อมต่อกับคอมพิวเตอร์นี้แล้ว"
+
+#: src/ui/family.rs:119
+msgid "{name} isn't connected with this computer any more: you no longer see each other's games."
+msgstr "{name} ไม่ได้เชื่อมต่อกับคอมพิวเตอร์นี้แล้ว: ทั้งสองฝ่ายจะไม่เห็นเกมของกันและกันอีก"
+
 #: src/ui/mod.rs:2061
 msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a Linux game, a console game, a classic adventure, a Flash game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
 msgstr "{name} ไม่ใช่สิ่งที่ Pogue ติดตั้งได้: ลากสิ่งเหล่านี้มาวางได้ ไฟล์แพ็กเกจ (.appx, .msix, .appxbundle, .msixbundle, .xap ของ Windows Phone) ตัวติดตั้งหรือโปรแกรม Windows (.exe, .msi) เกม Windows 3.x หรือ DOS (.exe, .com) เกม Android (.apk, .xapk, .apks, .apkm) เกม Linux เกมคอนโซล เกมผจญภัยคลาสสิก เกม Flash โฟลเดอร์ของเกม บันเดิล .pogue หรืออิมเมจแผ่น (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)"
@@ -10264,6 +10676,10 @@ msgstr "{name} ต้องใช้แพ็กเกจเฟรมเวิ�
 #: src/ui/network.rs:93
 msgid "{name} took back its offer."
 msgstr "{name} ถอนข้อเสนอแล้ว"
+
+#: src/ui/family.rs:232
+msgid "{name} wants to connect with this computer, so you can share your games."
+msgstr "{name} ต้องการเชื่อมต่อกับคอมพิวเตอร์นี้ เพื่อให้แชร์เกมกันได้"
 
 #: src/ui/network.rs:228
 msgid "{name} wants to send you games."
@@ -10300,6 +10716,10 @@ msgstr "Pogue ของ {name} ใหม่เกินไปสำหรับ�
 #: src/net/lobby.rs:1245
 msgid "{name}'s Pogue is too old to play together with this one: it needs an update."
 msgstr "Pogue ของ {name} เก่าเกินกว่าจะเล่นด้วยกันกับเครื่องนี้: ต้องอัปเดต"
+
+#: src/net/family.rs:483
+msgid "{name}'s Pogue is too old to share its library: it needs an update."
+msgstr "Pogue ใน {name} เก่าเกินกว่าจะแชร์คลังได้: ต้องอัปเดตก่อน"
 
 #: src/ui/nearby.rs:638
 msgid "{name}'s lobby for {title}"
@@ -10454,6 +10874,10 @@ msgid "{n} more game in your folders can be installed"
 msgid_plural "{n} more games in your folders can be installed"
 msgstr[0] "ติดตั้งเกมในโฟลเดอร์ของคุณได้อีก {n} เกม"
 
+#: src/net/family.rs:1184
+msgid "{n} of {of} games came from {name}. {title} didn't: {reason}"
+msgstr "ได้รับ {n} จาก {of} เกมจาก {name} แต่ไม่ได้รับ {title}: {reason}"
+
 #: src/ui/nearby.rs:719
 msgid "{n} player"
 msgid_plural "{n} players"
@@ -10546,6 +10970,10 @@ msgstr[0] "ติดตั้ง {titles} แล้ว"
 msgid "{title} (a bundle of {n})"
 msgid_plural "{title} (a bundle of {n})"
 msgstr[0] "{title} (ชุดรวม {n} รายการ)"
+
+#: src/net/family.rs:1148
+msgid "{title} ({n} of {of}): {step}"
+msgstr "{title} ({n} จาก {of}): {step}"
 
 #: src/ui/windows.rs:1048
 msgid "{title} belongs to {launcher}: it's uninstalled there, and leaves this library by itself once it is."
