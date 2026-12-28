@@ -318,7 +318,7 @@ fn what_is_on_the_consoles_disk_goes_along() {
     let bundle = h.0.join("a.pogue").display().to_string();
     run(&mut h.pogue(&["--bundle", &bundle, "ps3:bcus98362", "ps3:npua80001"]));
     let mut z = zip::ZipArchive::new(std::fs::File::open(&bundle).unwrap()).unwrap();
-    let names: Vec<String> = (0..z.len()).map(|i| z.by_index(i).unwrap().name().to_string()).collect();
+    let names: Vec<String> = (0..z.len()).map(|i| z.by_index(i).unwrap().name().unwrap().into_owned()).collect();
     assert!(!names.iter().any(|n| ["diary", "home", "_DATA", ".."].iter().any(|w| n.contains(w))), "{names:?}");
     // there: an older update makes way, and what was written beside it stays
     to.file(&format!("{HDD}/game/BCUS98362/PARAM.SFO"), &sfo("01.02"));

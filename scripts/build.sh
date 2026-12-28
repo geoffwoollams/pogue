@@ -9,9 +9,10 @@
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 IMAGE=pogue-build
-# (an image from before it could build for ARM64 is built again: its other layers are kept)
-targets="$(docker image inspect -f '{{index .Config.Labels "pogue.targets"}}' "$IMAGE" 2>/dev/null || true)"
-[[ " $targets " == *" aarch64 "* ]] || docker build -t "$IMAGE" "$REPO/docker"
+# (an image from before it could build for ARM64, or with another Rust, is built again: its other layers are kept)
+has="$(docker image inspect -f '{{index .Config.Labels "pogue.targets"}} {{index .Config.Labels "pogue.rust"}}' "$IMAGE" 2>/dev/null || true)"
+rust="$(sed -n 's/^ARG RUST_VERSION=//p' "$REPO/docker/Dockerfile")"
+[[ " $has " == *" aarch64 "* && " $has " == *" $rust "* ]] || docker build -t "$IMAGE" "$REPO/docker"
 mkdir -p "$REPO/.cargo-cache"
 install=""
 if [ $# -eq 0 ]; then

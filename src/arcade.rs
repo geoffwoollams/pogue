@@ -1330,6 +1330,19 @@ pub fn order(a: &Arcade, shown: &Mutex<Shown>, taken: &[String], line: &str) -> 
     a.command(&c).map_or_else(|e| format!("{e:?}"), |()| "ok".into())
 }
 
+/// An order is taken before it is carried out: wait until games may start in the session there is now.
+fn under_way(a: &Arcade, shown: &Mutex<Shown>) {
+    let until = Instant::now() + Duration::from_secs(20);
+    while Instant::now() < until {
+        let Some(id) = a.status().session.map(|s| s.id) else { return };
+        let there = Some(held(shown)).is_some_and(|s| s.locked.is_none() && s.session.as_ref() == Some(&id));
+        if there && Now::read().playing() == Some(id.as_str()) {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+}
+
 /// `pogue --test-arcade CODE`: a station without a window, which takes its orders from standard input.
 pub fn in_terminal(new_code: Option<&str>) -> i32 {
     if let Err(e) = turn_on(new_code) {
@@ -1340,7 +1353,11 @@ pub fn in_terminal(new_code: Option<&str>) -> i32 {
     let Ok(a) = &mode.arcade else { return 1 };
     println!("ready");
     for line in std::io::stdin().lines().map_while(Result::ok) {
-        println!("{}", order(a, &mode.shown, &[], &line));
+        let said = order(a, &mode.shown, &[], &line);
+        if said == "ok" && matches!(line.split(' ').next(), Some("new" | "unlock")) {
+            under_way(a, &mode.shown);
+        }
+        println!("{said}");
     }
     0
 }

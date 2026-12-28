@@ -67,7 +67,7 @@ impl Station {
 }
 
 fn wait(what: &str, mut done: impl FnMut() -> bool) {
-    let until = Instant::now() + Duration::from_secs(30);
+    let until = Instant::now() + Duration::from_secs(90);
     while !done() {
         assert!(Instant::now() < until, "waited in vain: {what}");
         std::thread::sleep(Duration::from_millis(30));
@@ -453,8 +453,11 @@ fn a_visitor_is_asked_for_a_name() {
             Some((w, x.get_geometry(w).ok()?.reply().ok()?)).filter(|(_, g)| there && g.width > 600)
         }).next_back();
         wait("the window", || window().is_some());
-        std::thread::sleep(Duration::from_secs(3));
         let w = window().unwrap().0;
+        // (it takes a while to draw where the computer is busy)
+        wait("something in it", || x.get_image(x11rb::protocol::xproto::ImageFormat::Z_PIXMAP, w, 300, 200, 600, 400, !0).unwrap().reply()
+            .is_ok_and(|i| i.data.chunks(4).collect::<std::collections::HashSet<_>>().len() > 20));
+        std::thread::sleep(Duration::from_secs(3));
         x.set_input_focus(x11rb::protocol::xproto::InputFocus::PARENT, w, 0u32).unwrap().check().unwrap();
         if !keys.is_empty() {
             assert_eq!(named(), None);
@@ -462,7 +465,7 @@ fn a_visitor_is_asked_for_a_name() {
         for k in keys {
             for kind in [2, 3] {
                 x.xtest_fake_input(kind, *k, 0, root, 0, 0, 0).unwrap().check().unwrap();
-                std::thread::sleep(Duration::from_millis(120));
+                std::thread::sleep(Duration::from_millis(400));
             }
         }
         wait("the name", || named().is_some());
@@ -1171,10 +1174,8 @@ fn a_session_without_a_limit() {
     wait("the menu is told", || left() == "unlimited");
     let now = std::fs::read_to_string(h.data("arcade/now.json")).unwrap();
     s.order("lock");
-    std::thread::sleep(Duration::from_millis(500));
+    wait("it stands", || stands(&h, &session.join("nds/data")));
     let stands = h.count(&session.join("nds/data"));
-    std::thread::sleep(Duration::from_millis(500));
-    assert_eq!(h.count(&session.join("nds/data")), stands);
     s.order("unlock");
     wait("it goes on", || h.count(&session.join("nds/data")) > stands);
     // (it isn't written again and again)
@@ -1435,8 +1436,9 @@ fn a_whole_game_goes_to_a_station() {
         std::io::Read::read_to_end(&mut f, &mut b).unwrap();
         size += b.len();
         let plain = String::from_utf8_lossy(&b.iter().filter(|b| **b != 0).copied().collect::<Vec<_>>()).to_lowercase();
-        assert!(!plain.contains("kirihau") && !plain.contains("a private letter") && !f.name().contains("kirihau"), "{}: {:?}", f.name(), plain.lines().find(|l| l.contains("kirihau")));
-        assert!(!["save.dat", "letter.txt", "sign-in.json", "unins000.dat"].iter().any(|n| f.name().ends_with(n)), "{}", f.name());
+        let name = f.name().unwrap();
+        assert!(!plain.contains("kirihau") && !plain.contains("a private letter") && !name.contains("kirihau"), "{name}: {:?}", plain.lines().find(|l| l.contains("kirihau")));
+        assert!(!["save.dat", "letter.txt", "sign-in.json", "unins000.dat"].iter().any(|n| name.ends_with(n)), "{name}");
     }
     eprintln!("the copy: {} MB in {} files", size >> 20, z.len());
     // at the station
@@ -2056,13 +2058,14 @@ fn what_games_run_on_comes_from_the_desk() {
     // a game needs one that wasn't sent: the desk is asked, but only for what is in the lists here
     assert!(b.s.order(&format!("get {}", stranger.file.sha256)).contains("no such file"));
     assert!(b.given().unwrap().wanted.is_empty());
-    let mut game = b.h.pogue(&["--test-uwptool", "vcredist/2010/x86"]).stderr(Stdio::piped()).spawn().unwrap();
-    assert!(game.wait().unwrap().success());
+    let o = b.h.pogue(&["--test-uwptool", "vcredist/2010/x86"]).output().unwrap();
+    assert!(o.status.success(), "{o:?}");
     std::fs::remove_file(store.join("vcredist/vcredist-2010-x86-10.0.exe")).unwrap();
-    let mut game = b.h.pogue(&["--test-uwptool", "vcredist/2010/x86"]).stderr(Stdio::piped()).spawn().unwrap();
+    let game = b.h.pogue(&["--test-uwptool", "vcredist/2010/x86"]).stderr(Stdio::piped()).spawn().unwrap();
     wait("the desk hears of it", || b.given().is_some_and(|f| f.needs.iter().any(|n| n.sha256 == runtime.file.sha256) || f.wanted.contains(&runtime.file.sha256)));
     b.give("four", &[&list, &runtime]);
-    assert!(game.wait().unwrap().success());
+    let o = game.wait_with_output().unwrap();
+    assert!(o.status.success(), "{o:?}");
     assert_eq!(read(store.join("vcredist/vcredist-2010-x86-10.0.exe")), b"a runtime");
     // and one that the desk hasn't got
     let mut other = b.h.pogue(&["--test-get", &late.file.sha256]).stderr(Stdio::piped()).spawn().unwrap();

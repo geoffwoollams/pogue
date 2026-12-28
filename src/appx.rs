@@ -644,7 +644,7 @@ mod tests {
         std::fs::write(dir.join("pkg/empty"), "").unwrap();
         let out = pack_to_vec(&dir.join("pkg")).unwrap();
         let mut z = zip::ZipArchive::new(std::io::Cursor::new(&out)).unwrap();
-        let names: Vec<String> = z.file_names().map(String::from).collect();
+        let names: Vec<String> = z.file_names().map(|n| n.unwrap().into_owned()).collect();
         assert_eq!(names[0], "AppxManifest.xml");
         assert!(!names.iter().any(|n| n == "AppxSignature.p7x"));
         assert_eq!(names[names.len() - 1], "[Content_Types].xml");

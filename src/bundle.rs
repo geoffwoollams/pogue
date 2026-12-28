@@ -1085,7 +1085,7 @@ impl Source for ZipSource {
         let mut buf = vec![0u8; 1 << 20];
         for i in 0..z.len() {
             // (by its name first: opening one reads the archive, and a bundle may have many for other games)
-            let Some(rel) = z.name_for_index(i).and_then(|n| n.strip_prefix(prefix)).and_then(safe_relative) else { continue };
+            let Some(rel) = z.name_for_index(i).and_then(|n| n.ok()).and_then(|n| safe_relative(n.strip_prefix(prefix)?)) else { continue };
             if rel.as_os_str().is_empty() {
                 continue;
             }
@@ -1106,7 +1106,7 @@ impl Source for ZipSource {
             }
             let mut w = File::create(&out).map_err(|e| format!("{}: {e}", out.display()))?;
             loop {
-                let k = f.read(&mut buf).map_err(|e| format!("{}: {e}", f.name()))?;
+                let k = f.read(&mut buf).map_err(|e| format!("{}: {e}", rel.display()))?;
                 if k == 0 {
                     break;
                 }
@@ -1224,10 +1224,11 @@ pub(crate) fn unpack_without_saves(path: &Path, m: &Manifest, to: &Path, stop: &
     let mut buf = vec![0u8; 1 << 20];
     for i in 0..z.len() {
         let mut f = z.by_index(i).map_err(|e| e.to_string())?;
-        if saves.iter().any(|s| f.name().starts_with(s.as_str())) {
+        let name = f.name().map_err(|e| e.to_string())?.into_owned();
+        if saves.iter().any(|s| name.starts_with(s.as_str())) {
             continue;
         }
-        let Some(rel) = safe_relative(f.name()) else { return Err(format!("{} leads out of the folder", f.name())) }; // not translated: for the log
+        let Some(rel) = safe_relative(&name) else { return Err(format!("{name} leads out of the folder")) }; // not translated: for the log
         let out = to.join(rel);
         let bad = |e: std::io::Error| format!("{}: {e}", out.display());
         if f.is_dir() {
@@ -1243,7 +1244,7 @@ pub(crate) fn unpack_without_saves(path: &Path, m: &Manifest, to: &Path, stop: &
             if stop() {
                 return Err("stopped".into()); // not translated: for the log
             }
-            let n = f.read(&mut buf).map_err(|e| format!("{}: {e}", f.name()))?;
+            let n = f.read(&mut buf).map_err(|e| format!("{name}: {e}"))?; // not translated: for the log
             if n == 0 {
                 break;
             }
@@ -1606,5 +1607,108 @@ mod tests {
         assert_eq!(free_folder(src.clone()), tmp.join("src/Game (2)"));
         assert_eq!(free_folder(tmp.join("src/Other")), tmp.join("src/Other"));
         let _ = std::fs::remove_dir_all(&tmp);
+    }
+
+    /// A .zip of these files, its lists of them changed by `change` (the start of each is given).
+    fn odd_zip(at: &Path, files: &[(&str, &[u8])], change: impl Fn(&mut [u8])) {
+        let mut z = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        for (name, text) in files {
+            z.start_file(*name, zip::write::SimpleFileOptions::default()).unwrap();
+            z.write_all(text).unwrap();
+        }
+        let mut b = z.finish().unwrap().into_inner();
+        for i in 0..b.len() - 4 {
+            if b[i..].starts_with(b"PK\x01\x02") {
+                change(&mut b[i..]);
+            }
+        }
+        std::fs::write(at, b).unwrap();
+    }
+
+    #[test]
+    fn odd_archives_do_no_harm() {
+        let tmp = std::env::temp_dir().join(format!("pogue-bundle-odd-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&tmp);
+        std::fs::create_dir_all(&tmp).unwrap();
+        let (file, to) = (tmp.join("odd.pogue"), tmp.join("in/to"));
+        let ctx = Ctx::quiet();
+        let open = |f: &Path| ZipSource(zip::ZipArchive::new(File::open(f).unwrap()).unwrap());
+        let unpack = |f: &Path| {
+            let _ = std::fs::remove_dir_all(&to);
+            open(f).unpack(&ctx, "g/", &to, Put::All, &mut 0, 1)
+        };
+        // names that lead elsewhere are left out, or the whole of it is refused
+        odd_zip(&file, &[("g/a", b"a"), ("g/../../out", b"x"), ("g//out", b"x"), ("../out", b"x")], |_| {});
+        unpack(&file).unwrap();
+        assert_eq!(std::fs::read_dir(&to).unwrap().count(), 1);
+        assert_eq!(std::fs::read_dir(tmp.join("in")).unwrap().count(), 1);
+        assert!(unpack_without_saves(&file, &Manifest::default(), &tmp.join("whole"), &|| false).is_err());
+        assert!(!tmp.join("out").exists());
+        // more in a file than it says
+        odd_zip(&file, &[("g/a", &[7; 5000])], |list| list[24..28].copy_from_slice(&10u32.to_le_bytes()));
+        assert_eq!(unpacked_size(&file).unwrap(), 10);
+        assert!(unpack(&file).is_err());
+        assert!(std::fs::metadata(to.join("a")).unwrap().len() <= 10);
+        assert!(unpack_without_saves(&file, &Manifest::default(), &tmp.join("larger"), &|| false).is_err());
+        // names in another alphabet, said to be in UTF-8 or not
+        odd_zip(&file, &[("g/caf\u{e9}", b"a")], |list| list[9] &= !8);
+        unpack(&file).unwrap();
+        assert!(to.join("caf\u{e9}").exists());
+        // locked with a password, or packed in a way that isn't known: an error
+        odd_zip(&file, &[("g/a", b"a")], |list| list[8] |= 1);
+        assert!(unpack(&file).is_err());
+        odd_zip(&file, &[("g/a", b"a")], |list| list[10] = 9);
+        assert!(unpack(&file).is_err());
+        let _ = std::fs::remove_dir_all(&tmp);
+    }
+
+    /// Lists that are broken, or nested so deeply that reading them could use up the stack: refused, and the next is read.
+    #[test]
+    fn a_broken_list_is_refused() {
+        let file = std::env::temp_dir().join(format!("pogue-bundle-list-{}.pogue", std::process::id()));
+        let deep = |n: usize| format!("{}{}", "[".repeat(n), "]".repeat(n));
+        // (each layer a text of its own inside the one around it)
+        let mut layers = "1".to_string();
+        for _ in 0..400 {
+            let text = deep(120).replacen("[]", &format!("[{layers}]"), 1).replace('\\', "\\u005c").replace('"', "\\u0022");
+            layers = format!(r#"{{"$serde_json::private::RawValue":"{text}"}}"#);
+        }
+        let read_list = |list: &str| {
+            odd_zip(&file, &[(MANIFEST, list.as_bytes())], |_| {});
+            read(&file)
+        };
+        for bad in ["", "{", "[", r#"{"games":[}"#, "{\"\u{e9}", r#"{"format":true}"#, &deep(100_000), &format!(r#"{{"games":{}}}"#, deep(100_000)),
+                    &format!(r#"{{"games":{layers}}}"#), &format!(r#"{{"made_by":{layers}}}"#)] {
+            assert!(read_list(bad).is_err(), "{bad:.60}");
+        }
+        // (what isn't known is passed over, as a newer Pogue's)
+        assert!(read_list(&layers).unwrap().games.is_empty());
+        assert_eq!(read_list(r#"{"format":1,"games":[{"title":"One"}]}"#).unwrap().games[0].title, "One");
+        let _ = std::fs::remove_file(&file);
+    }
+
+    /// Many ends, each naming the same long list, which breaks off: looked through once.
+    #[test]
+    fn an_archive_made_to_keep_it_busy_is_refused_at_once() {
+        let file = std::env::temp_dir().join(format!("pogue-bundle-busy-{}.pogue", std::process::id()));
+        const FILES: u16 = 20_000;
+        let mut b = vec![b'x'];
+        for _ in 0..FILES {
+            b.extend_from_slice(b"PK\x01\x02");
+            b.extend_from_slice(&[0; 42]);
+        }
+        let size = b.len() as u32 - 1;
+        b.extend_from_slice(&[0; 46]);
+        for _ in 0..1000 {
+            b.extend_from_slice(b"PK\x05\x06\0\0\0\0");
+            b.extend_from_slice(&[(FILES + 1).to_le_bytes(); 2].concat());
+            b.extend_from_slice(&[size.to_le_bytes(), 1u32.to_le_bytes()].concat());
+            b.extend_from_slice(&[0; 2]);
+        }
+        std::fs::write(&file, b).unwrap();
+        let begun = std::time::Instant::now();
+        assert!(read(&file).is_err());
+        assert!(begun.elapsed().as_secs() < 5, "{:?}", begun.elapsed());
+        let _ = std::fs::remove_file(&file);
     }
 }

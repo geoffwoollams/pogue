@@ -155,7 +155,7 @@ fn zipped(f: &File) -> Option<System> {
     let mut found = None;
     for i in 0..z.len() {
         let e = z.by_index(i).ok()?;
-        let ext = Path::new(e.name()).extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+        let ext = Path::new(&*e.name().ok()?).extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
         if ["txt", "nfo", "diz", "htm", "html"].contains(&ext.as_str()) || e.is_dir() {
             continue;
         }
