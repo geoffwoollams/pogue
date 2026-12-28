@@ -291,6 +291,8 @@ impl Gui {
             State::TimeUp if own("time_up").is_some() => own("time_up").unwrap_or_default(),
             State::TimeUp if shown.game.is_some() => t!("Your time is over. Your game is paused, and goes on where it was if you get more time at the desk.").into(),
             State::TimeUp => default_text("time_up"),
+            // (more time came after it was over: whoever has the account logs in again)
+            State::Locked if status.as_ref().and_then(|s| s.accounts.as_ref()?.using.as_ref()).is_some_and(|u| u.waits) => kept(),
             State::Locked => format!("{} {}", own("locked").unwrap_or_else(|| default_text("locked")), kept()).trim_end().into(),
             State::Restarted => format!("{} {}", own("restarted").unwrap_or_else(|| default_text("restarted")), kept()).trim_end().into(),
             _ => own("free").unwrap_or_else(|| default_text("free")),

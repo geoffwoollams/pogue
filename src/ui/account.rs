@@ -113,12 +113,17 @@ impl Gui {
         let first = |ui: &egui::Ui, r: &egui::Response| if none && ui.memory(|m| m.focused().is_none()) {
             r.request_focus();
         };
-        if let Some((_, using)) = account.filter(|_| shown.away || why == State::Restarted) {
+        if let Some((its, using)) = account.filter(|(_, u)| shown.away || why == State::Restarted || why == State::Locked && u.waits) {
             ui.add_space(20.0 * k);
-            let b = button(ui, if using.paused { t!("I'm back") } else { t!("Log in") });
+            // (whoever plays on a code has nothing else to log in with; one that many have says nothing of who it is)
+            if its.no_break {
+                return;
+            }
+            let code = its.login.is_empty();
+            let b = button(ui, if using.paused { t!("I'm back") } else if code { t!("I have a code") } else { t!("Log in") });
             first(ui, &b);
             if b.clicked() {
-                open = Some(if using.paused { Ask::Back } else { Ask::LogIn });
+                open = Some(if using.paused { Ask::Back } else if code { Ask::Code } else { Ask::LogIn });
             }
         } else if let (State::Free, Some((rules, there))) = (why, rules.filter(|r| r.0.log_in)) {
             ui.add_space(20.0 * k);
@@ -201,7 +206,7 @@ impl Gui {
                 Resumed::Wrong => ui.said = Some(Err(no(&Said::Wrong))),
                 Resumed::Wait(secs) => ui.said = Some(Err(no(&Said::Wait { secs }))),
                 // (Pogue was started again meanwhile, and knows the PIN no more)
-                Resumed::LogIn => ui.ask = Some(Ask::LogIn),
+                Resumed::LogIn => ui.ask = Some(if a.account().is_some_and(|a| a.0.login.is_empty()) { Ask::Code } else { Ask::LogIn }),
             }
         }
     }
@@ -514,6 +519,10 @@ impl Gui {
                 self.arcade_ui.account.leaving = true;
             }
             let hint = if shown.pass_ends > 0 { t!("Locks this computer until you type your PIN or code again. Your games go on.") } else { t!("Locks this computer until you type your PIN or code again. Your games go on, and only a tenth of the time is used.") };
+            // (nobody could tell them from others who know the same code)
+            if shown.no_break {
+                return;
+            }
             if ui.add(egui::Button::new(t!("Take a break")).min_size(Vec2::new(110.0, 34.0))).on_hover_text(hint).clicked() {
                 self.arcade_ui.account.clear();
                 if a.pause().is_err() {

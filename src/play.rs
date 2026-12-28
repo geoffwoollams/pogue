@@ -190,6 +190,9 @@ pub struct Marker {
     pub pid: i32,
     pub start: u64,
     pub pgid: i32,
+    /// When the --run process and the first one of `pgid` began, as `began` says it; 0: not known.
+    pub run_began: u64,
+    pub group_began: u64,
     pub prefix: Option<PathBuf>,
     pub wineserver: Option<PathBuf>,
     /// A whole Windows booted in DOSBox-X: Stop asks it to shut down, and never kills it.
@@ -211,6 +214,8 @@ impl Marker {
                 Some(("pid", v)) => m.pid = v.trim().parse().ok()?,
                 Some(("start", v)) => m.start = v.trim().parse().unwrap_or(0),
                 Some(("pgid", v)) => m.pgid = v.trim().parse().unwrap_or(0),
+                Some(("run_began", v)) => m.run_began = v.trim().parse().unwrap_or(0),
+                Some(("group_began", v)) => m.group_began = v.trim().parse().unwrap_or(0),
                 Some(("prefix", v)) if !v.is_empty() => m.prefix = Some(PathBuf::from(v)),
                 Some(("wineserver", v)) if !v.is_empty() => m.wineserver = Some(PathBuf::from(v)),
                 Some(("os", v)) => m.os = v.trim() == "1",
@@ -225,6 +230,9 @@ impl Marker {
 
     fn text(&self) -> String {
         let mut t = format!("pid={}\nstart={}\npgid={}\n", self.pid, self.start, self.pgid);
+        for (name, n) in [("run_began", self.run_began), ("group_began", self.group_began)].into_iter().filter(|n| n.1 > 0) {
+            t += &format!("{name}={n}\n");
+        }
         if let Some(p) = &self.prefix {
             t += &format!("prefix={}\n", p.display());
         }
@@ -470,11 +478,32 @@ pub fn stop_and_wait(key: &str) -> bool {
     true
 }
 
+/// Whether the process with the marker's number is still the --run process that wrote it.
+fn is_its_run(m: &Marker) -> bool {
+    is_run_process(m.pid) && (m.run_began == 0 || began(m.pid) == Some(m.run_began))
+}
+
+/// Whether the process group with the marker's number is still the game's: a number is given out again once nothing has it.
+fn is_its_group(m: &Marker) -> bool {
+    match began(m.pgid) {
+        _ if m.group_began == 0 => true,   // from an older Pogue
+        Some(b) => b == m.group_began,
+        // its first process has ended: what that started is watched by the --run process as long as there is any of it
+        None => is_its_run(m),
+    }
+}
+
+/// When a process began, in the kernel's ticks since the computer was started; also of one that has ended and is still there.
+fn began(pid: i32) -> Option<u64> {
+    let s = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
+    s.get(s.rfind(')')? + 1..)?.split_whitespace().nth(19)?.parse().ok()
+}
+
 /// Kill a game that didn't stop: its process group, its prefix's wineserver, the --run process; then record the
 /// session as stopped and remove the marker.
 pub fn force_stop(key: &str) {
     let Some(m) = read_marker(key) else { return };
-    if m.pgid > 0 {
+    if m.pgid > 0 && is_its_group(&m) {
         unsafe { libc::kill(-m.pgid, libc::SIGKILL) };
     }
     if let (Some(ws), Some(prefix)) = (&m.wineserver, &m.prefix) {
@@ -484,7 +513,7 @@ pub fn force_stop(key: &str) {
         let _ = c.arg("-k").env("WINEPREFIX", prefix).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
     }
     crate::android::force_stop(key);
-    if is_run_process(m.pid) {
+    if is_its_run(&m) {
         unsafe { libc::kill(m.pid, libc::SIGKILL) };
     }
     let mut r = record(key);
@@ -502,7 +531,7 @@ pub fn force_stop(key: &str) {
     let _ = std::fs::remove_file(marker_path(key));
     // (once its process is gone, which may have been telling the owner's desk itself)
     let until = std::time::Instant::now() + std::time::Duration::from_secs(1);
-    while is_run_process(m.pid) && std::time::Instant::now() < until {
+    while is_its_run(&m) && std::time::Instant::now() < until {
         std::thread::sleep(std::time::Duration::from_millis(5));
     }
     crate::arcade::log::killed(key);
@@ -597,7 +626,8 @@ pub fn begin(key: &str, title: &str) -> Result<Session, Outcome> {
         save_record(key, &r);
     }
     let start = util::now();
-    let marker = Marker { pid: std::process::id() as i32, start, ..Default::default() };
+    let me = std::process::id() as i32;
+    let marker = Marker { pid: me, start, run_began: began(me).unwrap_or(0), ..Default::default() };
     let _ = util::write_atomic(&marker_path(key), marker.text().as_bytes());
     if !crate::arcade::still_playing() {
         let _ = std::fs::remove_file(marker_path(key));
@@ -670,7 +700,8 @@ pub fn ask_to_close(pgid: i32, prefix: &std::path::Path) -> bool {
 impl Session {
     /// Wine (or the launcher) is started, in process group `pgid`: what Stop kills if the game doesn't close.
     pub fn started(&self, pgid: i32, prefix: Option<&std::path::Path>, wineserver: Option<PathBuf>) {
-        let m = Marker { pid: std::process::id() as i32, start: self.start, pgid,
+        let me = std::process::id() as i32;
+        let m = Marker { pid: me, start: self.start, pgid, run_began: began(me).unwrap_or(0), group_began: began(pgid).unwrap_or(0),
                          prefix: prefix.map(|p| p.to_path_buf()), wineserver, ..Default::default() };
         let _ = util::write_atomic(&marker_path(&self.key), m.text().as_bytes());
         crate::arcade::log::started(&self.key);
@@ -1306,6 +1337,27 @@ mod tests {
         assert_eq!(Marker::parse(""), None);
         assert_eq!(Marker::parse("garbage\n"), None);
         assert_eq!(Marker::parse("pid=7\nfuture=1\n").map(|m| m.pid), Some(7));
+    }
+
+    #[test]
+    fn only_the_games_own_group_is_ended() {
+        use std::os::unix::process::CommandExt;
+        let mut c = std::process::Command::new("sleep").arg("60").process_group(0).spawn().unwrap();
+        let pgid = c.id() as i32;
+        let its = Marker { pid: 1, pgid, group_began: began(pgid).unwrap(), ..Default::default() };
+        assert!(its.group_began > 0 && is_its_group(&its));
+        assert_eq!(Marker::parse(&its.text()), Some(its.clone()));
+        // another has its number now
+        assert!(!is_its_group(&Marker { group_began: its.group_began - 1, ..its.clone() }));
+        // a marker of an older Pogue doesn't say
+        assert!(is_its_group(&Marker { group_began: 0, ..its.clone() }));
+        c.kill().unwrap();
+        c.wait().unwrap();
+        // nothing has it, and nobody watches it
+        assert!(!is_its_group(&its));
+        // this process is no --run process, whenever it began
+        let me = std::process::id() as i32;
+        assert!(!is_its_run(&Marker { pid: me, run_began: began(me).unwrap(), ..Default::default() }));
     }
 
     #[test]
