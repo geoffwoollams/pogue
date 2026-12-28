@@ -48,10 +48,13 @@ pub fn came_from_desk(sha256: &str) {
     FROM_DESK.lock().unwrap_or_else(|e| e.into_inner()).push(sha256.into());
 }
 
+fn is_desks(sha256: &str) -> bool {
+    DESKS.get() || FROM_DESK.lock().unwrap_or_else(|e| e.into_inner()).iter().any(|s| s == sha256)
+}
+
 /// Take over a downloaded file that has done its work. The one there was under this name before goes.
 pub fn keep(name: &str, version: &str, sha256: &str, file: &Path) {
-    let desks = DESKS.get() || FROM_DESK.lock().unwrap_or_else(|e| e.into_inner()).iter().any(|s| s == sha256);
-    let kept = !desks && put(&dir(), name, version, sha256, file).map_err(|e| eprintln!("pogue: {name}: {e}")).is_ok(); // not translated: for the log
+    let kept = !is_desks(sha256) && put(&dir(), name, version, sha256, file).map_err(|e| eprintln!("pogue: {name}: {e}")).is_ok(); // not translated: for the log
     if !kept {
         let _ = std::fs::remove_file(file);
     } else if !name.starts_with(PACKED) {
@@ -63,8 +66,17 @@ pub fn keep(name: &str, version: &str, sha256: &str, file: &Path) {
 /// Before the names of what was packed here again, as it wasn't kept as it came.
 pub const PACKED: &str = "packed/";
 
+/// Held while something here is changed.
+fn alone() -> (std::sync::MutexGuard<'static, ()>, Option<crate::util::Alone>) {
+    (ONE.lock().unwrap_or_else(|e| e.into_inner()), crate::util::alone("given"))
+}
+
 fn put(dir: &Path, name: &str, version: &str, sha256: &str, file: &Path) -> Result<(), String> {
-    let _one = (ONE.lock().unwrap_or_else(|e| e.into_inner()), crate::util::alone("given"));
+    let _one = alone();
+    put_alone(dir, name, version, sha256, file)
+}
+
+fn put_alone(dir: &Path, name: &str, version: &str, sha256: &str, file: &Path) -> Result<(), String> {
     let to = dir.join(sha256);
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     if file != to {
@@ -84,17 +96,12 @@ fn put(dir: &Path, name: &str, version: &str, sha256: &str, file: &Path) -> Resu
 pub fn keep_copy(name: &str, version: &str, file: &Path) {
     let go = || -> Result<(), String> {
         std::fs::create_dir_all(dir()).map_err(|e| e.to_string())?;
-        static N: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-        let copy = dir().join(format!(".copy.{}.{}", std::process::id(), N.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
-        let copied = std::fs::copy(file, &copy).map_err(|e| e.to_string()).and_then(|_| github::sha256_file(&copy));
-        match copied {
-            Ok(sum) => keep(name, version, &sum, &copy),
-            Err(e) => {
-                let _ = std::fs::remove_file(&copy);
-                return Err(e);
-            }
-        }
-        Ok(())
+        let _one = alone();
+        let copy = dir().join(".copy");
+        let done = std::fs::copy(file, &copy).map_err(|e| e.to_string()).and_then(|_| github::sha256_file(&copy))
+            .and_then(|sum| if is_desks(&sum) { Ok(()) } else { put_alone(&dir(), name, version, &sum, &copy) });
+        let _ = std::fs::remove_file(&copy);
+        done
     };
     if let Err(e) = go() {
         eprintln!("pogue: {name}: {e}"); // not translated: for the log
@@ -144,7 +151,7 @@ fn remove_packed() {
 
 /// It isn't used here any more.
 pub fn forget(name: &str) {
-    let _one = (ONE.lock().unwrap_or_else(|e| e.into_inner()), crate::util::alone("given"));
+    let _one = alone();
     let d = dir();
     let mut all = list(&d);
     let Some(k) = all.remove(name) else { return };

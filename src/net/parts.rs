@@ -501,9 +501,6 @@ fn pack(ctx: &Ctx, p: &Part) -> Result<(String, PathBuf), String> {
     // (one at a time: another computer may ask for the same)
     static ONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
     let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
-    if ctx.cancelled() {
-        return Err("it was stopped".into());
-    }
     let kept = format!("{}{}", given::PACKED, p.name);
     if let Some((k, f)) = given::of(&kept).filter(|(k, _)| k.version == p.version) {
         return Ok((k.sha256, f));
@@ -520,6 +517,25 @@ fn pack(ctx: &Ctx, p: &Part) -> Result<(String, PathBuf), String> {
         }
         _ => return Err("it can't be".into()),
     };
+    // (nobody puts another one there meanwhile)
+    let console = || files::of_console(&p.name).map(|(c, _)| c);
+    let _still: Option<Box<dyn std::any::Any>> = match what(&p.name) {
+        What::Runner => Some(Box::new(runners::alone()?)),
+        What::Console(_) => console().and_then(|c| crate::util::alone_unless(c.source().key(), &|| ctx.cancelled()).ok()?).map(|l| Box::new(l) as _),
+        _ => crate::util::alone_unless(if inside == DOSBOX { "dosbox-x" } else { "wine-pogue" }, &|| ctx.cancelled()).ok().flatten().map(|l| Box::new(l) as _),
+    };
+    if ctx.cancelled() {
+        return Err("it was stopped".into());
+    }
+    let version = match what(&p.name) {
+        What::Wine => Runtime::runner(RunnerKind::Main).installed_tag(),
+        What::DosBox => setup::dosbox_version(),
+        What::Runner => runners_part(p).and_then(|q| Installed::load(runners::dir()).parts.get(q.name).map(|i| i.version.clone())),
+        _ => console().and_then(|c| Installed::load(c.dir()).parts.get(RUNTIME).map(|i| i.version.clone())),
+    };
+    if version.is_some_and(|v| v != p.version) {
+        return Err("another one was put in place meanwhile".into());
+    }
     if !dir.is_dir() || dir.is_symlink() {
         return Err(format!("{}: it isn't there", dir.display())); // not translated: for the log
     }

@@ -596,8 +596,7 @@ fn id_of(a: &App) -> String {
 
 /// Whether others see this game.
 fn is_shared(a: &App, hidden: &[String]) -> bool {
-    let system = || a.id().strip_prefix("win:").and_then(crate::wingames::load).is_some_and(|g| g.os.is_some());
-    !hidden.contains(&a.id()) && bundle::can_export(a) && !system()
+    !hidden.contains(&a.id()) && bundle::can_export(a) && !bundle::is_system(a)
 }
 
 /// All that is shared, the same as shortly before. What was hidden since isn't in it.

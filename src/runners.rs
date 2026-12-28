@@ -184,7 +184,7 @@ fn is_plain(version: &str) -> bool {
 }
 
 /// One process at a time changes what is here.
-fn alone() -> Result<std::fs::File, String> {
+pub fn alone() -> Result<std::fs::File, String> {
     std::fs::create_dir_all(dir()).map_err(|e| format!("{}: {e}", dir().display()))?;
     let at = dir().join("lock");
     let f = std::fs::File::options().create(true).truncate(false).write(true).open(&at).map_err(|e| format!("{}: {e}", at.display()))?;
