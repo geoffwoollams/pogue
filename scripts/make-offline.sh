@@ -23,8 +23,9 @@
 # - what PlayStation, PlayStation 2 and PlayStation 3 games run on: every file of downloads_psx.txt, downloads_ps2.txt (with
 #   PCSX2's game patches) and downloads_ps3.txt (with the console's own software, from Sony's server), from ~/src/psx-pogue,
 #   ps2-pogue and ps3-pogue (or $PSX_POGUE_SRC, $PS2_POGUE_SRC, $PS3_POGUE_SRC) in the same way, and RPCS3's settings and
-#   patches for games, from its server. Left out while the list has no program. A PlayStation 2's BIOS is never in it: the
-#   player brings one.
+#   patches for games, from its server. Left out while the list has no program. A PlayStation 2's BIOS is in it only when
+#   you give yours with --console-files;
+# - the other runners for Windows games, which Settings offers: every file of src/runners.txt.
 # A file in wine-pogue's dist/ (~/src/wine-uwp, or $WINE_POGUE_SRC), or DOSBox-X's archive in dosbox-x-pogue's
 # dist/<tag>/ (~/src/dosbox-x-pogue, or $DOSBOX_X_POGUE_SRC), with the published file's checksum is taken from there; the
 # rest is downloaded once and kept in dist/offline-cache/ for the next run.
@@ -44,15 +45,18 @@
 #   runner's own uwptool.py, as its fetch-frameworks does, from the installer's copies instead of their addresses;
 # - what Android games run on into Pogue's cache (~/.cache/pogue/android: the list, and each file under its SHA-256),
 #   where Pogue looks before downloading (android.rs): still only set up when the first Android game is added;
-# - what Xbox and PlayStation games run on into ~/.cache/pogue/xbox, xbox360, psx, ps2 and ps3 in the same way (consoles.rs);
+# - what Xbox and PlayStation games run on into ~/.cache/pogue/xbox, xbox360, psx, ps2 and ps3 in the same way (consoles.rs),
+#   and the other runners for Windows games into ~/.cache/pogue/wine-runners (runners.rs);
+# - your own console files into ~/.cache/pogue/<console>/own, where Pogue looks when the first game is added (ps2.rs);
 # - then Pogue's first setup runs (pogue --fetch-frameworks: its prefixes, the Windows 3.x runtimes, DOSBox-X), finding
 #   everything there already.
 # Anything new Pogue or wine-pogue downloads on players' machines belongs here too, put where they keep it.
-# Not in it: the other runners for Windows games (src/runners.txt), which only come when the player downloads them in Settings.
 #
-# Usage: scripts/make-offline.sh [--pogue FILE] [--runner FILE]
+# Usage: scripts/make-offline.sh [--pogue FILE] [--runner FILE] [--console-files ps2=FOLDER]
 #   --pogue FILE    this Pogue binary instead (a test build)
 #   --runner FILE   this runner archive instead (a test build: its folder, wine-<tag>, gives its tag)
+#   --console-files ps2=FOLDER
+#                   the BIOS of your own PlayStation 2 too: every file in FOLDER
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 WINE_POGUE_SRC="${WINE_POGUE_SRC:-$HOME/src/wine-uwp}"
@@ -77,11 +81,14 @@ OLD_RUNNER_ASSETS="wine-pogue-runner-gecko-x86_64.tar.xz wine-pogue-runner-x86_6
 die() { echo "error: $*" >&2; exit 1; }
 say() { echo "==> $*"; }
 
-POGUE_FILE= RUNNER_FILE=
+POGUE_FILE= RUNNER_FILE= PS2_FILES=
 while [ $# -gt 0 ]; do
     case "$1" in
         --pogue) POGUE_FILE="$(realpath "${2:?}")"; shift 2 ;;
         --runner) RUNNER_FILE="$(realpath "${2:?}")"; shift 2 ;;
+        --console-files)
+            [[ "${2:-}" = ps2=?* ]] && [ -d "${2#ps2=}" ] || die "--console-files needs ps2=FOLDER"
+            PS2_FILES="$(realpath "${2#ps2=}")"; shift 2 ;;
         -h|--help) sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
         *) die "unknown option $1 (see --help)" ;;
     esac
@@ -132,8 +139,8 @@ else
     RUNNER_ASSET="$(python3 -I -c 'import json, sys; have = [a["name"] for a in json.load(open(sys.argv[1]))["assets"]]; print(next((n for n in sys.argv[2:] if n in have), sys.argv[-1]))' "$WORK/wine.json" $OLD_RUNNER_ASSETS "$RUNNER_ASSET")"
     RUNNER_SHA="$(curl -fsSL "$base/$RUNNER_ASSET.sha256" | cut -d' ' -f1)"
     [[ "$RUNNER_SHA" =~ ^[0-9a-f]{64}$ ]] || die "couldn't read $RUNNER_ASSET.sha256 of $TAG"
-    if take "$RUNNER_SHA" "$WINE_POGUE_SRC/dist/$RUNNER_ASSET"; then
-        say "wine-pogue $TAG: $WINE_POGUE_SRC/dist/$RUNNER_ASSET (the published file)"
+    if take "$RUNNER_SHA" "$WINE_POGUE_SRC/dist/$TAG/$RUNNER_ASSET" || take "$RUNNER_SHA" "$WINE_POGUE_SRC/dist/$RUNNER_ASSET"; then
+        say "wine-pogue $TAG: wine-pogue's dist/ (the published file)"
     else
         say "wine-pogue $TAG: downloading $RUNNER_ASSET"
         cached "$RUNNER_SHA" "$base/$RUNNER_ASSET" || die "couldn't download $RUNNER_ASSET"
@@ -341,6 +348,22 @@ for r in "gamecube downloads_gamecube.txt dolphin" "psp downloads_psp.txt ppsspp
     echo "  $name-pogue"
     runner_downloads "$key" "$list" "$HOME/src/$name-pogue" "geoffwoollams/$name-pogue" optional
 done
+say "The other runners for Windows games"
+mkdir -p "$WORK/runners"
+cp "$REPO/src/runners.txt" "$WORK/runners/downloads_runners.txt"
+runner_downloads wine-runners downloads_runners.txt "$WORK/runners" "$DL_REPO"
+if [ -n "$PS2_FILES" ]; then
+    say "Your own PlayStation 2 files"
+    mkdir -p "$STAGE/ps2/own"
+    n=0
+    for f in "$PS2_FILES"/*; do
+        [ -f "$f" ] || continue
+        cp "$f" "$STAGE/ps2/own/"
+        n=$((n + 1))
+    done
+    [ "$n" -gt 0 ] || die "$PS2_FILES has no files"
+    echo "    $n files"
+fi
 # (src/ps3.rs reads them under these names when it can't fetch newer ones; they change too often for a checksum, and games
 # run without them)
 # (not what the list has an entry for: src/ps3.rs)
@@ -356,7 +379,7 @@ F="$OUT/PogueOffline.sh"
 cat > "$F" <<EOF
 #!/bin/bash
 # Pogue offline installer: Pogue $POGUE_VERSION and wine-pogue $TAG, with everything
-# they download (frameworks, runtimes, DOSBox-X, the known games list and pictures, the CJK font, Android, Xbox, Xbox 360). Made $(date -u +%Y-%m-%d) by Pogue's
+# they download (frameworks, runtimes, DOSBox-X, the known games list and pictures, the CJK font, what every kind of game runs on). Made $(date -u +%Y-%m-%d) by Pogue's
 # scripts/make-offline.sh for its maker's own computers: never share or publish it.
 POGUE_VERSION=$POGUE_VERSION
 WINE_TAG=$TAG
@@ -374,7 +397,7 @@ usage() {
     cat <<EOT
 Sets up Pogue $POGUE_VERSION and wine-pogue $WINE_TAG on this computer without the internet, the same as a normal
 install that has downloaded everything: Pogue with its menu entry, the wine-pogue runner, the
-frameworks, runtimes, DOSBox-X, the known games list and pictures and what Android, Xbox and Xbox 360 games run on, each where Pogue
+frameworks, runtimes, DOSBox-X, the known games list and pictures and what every other kind of game runs on, each where Pogue
 and wine-pogue keep their downloads. Pogue and wine-pogue update as usual once there is internet. Brings any older
 install up to date; never installs an older Pogue or wine-pogue than the one installed.
 
@@ -474,7 +497,7 @@ done
 for list in android/downloads_waydroid.txt xbox360/downloads_xenia.txt xbox/downloads_xbox.txt \
         psx/downloads_psx.txt ps2/downloads_ps2.txt ps3/downloads_ps3.txt gamecube/downloads_gamecube.txt psp/downloads_psp.txt \
         dreamcast/downloads_dreamcast.txt nds/downloads_nds.txt cartridge/downloads_retro.txt adventure/downloads_scummvm.txt \
-        flash/downloads_ruffle.txt linux/downloads_linux.txt; do
+        flash/downloads_ruffle.txt linux/downloads_linux.txt wine-runners/downloads_runners.txt; do
     [ -f "$T/$list" ] || continue
     k="${list%%/*}" A="$CACHE/pogue/${list%%/*}"
     mkdir -p "$A"
@@ -490,9 +513,13 @@ for list in android/downloads_waydroid.txt xbox360/downloads_xenia.txt xbox/down
     for f in "$T/$k"/*.json; do
         [ -f "$f" ] && cp "$f" "$A/"
     done
+    if [ -d "$T/$k/own" ]; then
+        mkdir -p "$A/own"
+        cp "$T/$k/own"/* "$A/own/"
+    fi
     cp "$T/$list" "$CACHE/pogue/$list"
 done
-echo "  what Android, Xbox and PlayStation games run on is in place: Pogue sets it up when it is chosen or the first game is added"
+echo "  what every other kind of game runs on is in place: Pogue sets it up when it is chosen or the first game is added"
 
 # the runner, as Pogue installs it (runtime.rs): one folder in runners/wine-pogue, its tag in INSTALLED_TAG
 mkdir -p "$P/runners"

@@ -241,12 +241,12 @@ pub fn remove_bios(id: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// Take a BIOS from beside these places, or the Downloads folder: what to tell the player when there was one.
+/// Take a BIOS from beside these places, the Downloads folder, or what the offline installer brought: what to tell the player when there was one.
 pub fn find_bios(places: &[PathBuf]) -> Option<String> {
-    let downloads = paths::downloads();
+    let (downloads, brought) = (paths::downloads(), paths::gui_cache().join("ps2/own"));
     // (a game's own folder, unless that is all of the player's files)
     let beside = places.iter().filter_map(|p| if p.is_dir() { Some(p.as_path()) } else { p.parent() }).filter(|p| !paths::home().starts_with(p));
-    let found = beside.chain([downloads.as_path()]).find_map(|p| {
+    let found = beside.chain([downloads.as_path(), brought.as_path()]).find_map(|p| {
         let names = names_of(&take_bios(p).ok()?);
         Some(t!("Pogue found a PlayStation 2 BIOS in {folder} and made a copy of its own ({names})", folder = p.display(), names))
     });
