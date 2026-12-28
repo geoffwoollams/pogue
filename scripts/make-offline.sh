@@ -48,6 +48,8 @@
 # - what Xbox and PlayStation games run on into ~/.cache/pogue/xbox, xbox360, psx, ps2 and ps3 in the same way (consoles.rs),
 #   and the other runners for Windows games into ~/.cache/pogue/wine-runners (runners.rs);
 # - your own console files into ~/.cache/pogue/<console>/own, where Pogue looks when the first game is added (ps2.rs);
+# - the archives of what is unpacked here, or was before (the runner, the frameworks, Electron, a console's software), are kept as
+#   they came too, in ~/.cache/pogue/given with its list kept.json (given.rs): other computers without internet can be given them;
 # - then Pogue's first setup runs (pogue --fetch-frameworks: its prefixes, the Windows 3.x runtimes, DOSBox-X), finding
 #   everything there already.
 # Anything new Pogue or wine-pogue downloads on players' machines belongs here too, put where they keep it.
@@ -547,6 +549,8 @@ done
 # the downloads, where Pogue and wine-pogue keep theirs; the frameworks, CoreCLR, OpenH264 and Electron by the runner's uwptool.py
 echo "  putting the frameworks, runtimes and known games in place ..."
 UWP_DATA="${UWP_DATA_DIR:-$DATA/wine-pogue}"
+export POGUE_DATA="$P" RUNNER_TAG="$WINE_TAG" RUNNER_FILE="$T/$RUNNER_ASSET" RUNNER_SHA256
+RUNNER_SHA256="$(sha256sum "$RUNNER_FILE" | cut -d' ' -f1)"
 python3 -I - "$R/share/wine/uwp" "$T" "$UWP_DATA/frameworks" "$CACHE" > "$T/files.log" 2>&1 <<'PY' || { tail -20 "$T/files.log" >&2; die "couldn't put the downloads in place"; }
 import json, os, re, shutil, sys, urllib.request
 tool, t, store, cache = sys.argv[1:]
@@ -600,6 +604,57 @@ def local(offers_of):
 for name in ("framework_offers", "clr_offers", "runtime_offers", "codec_offers", "electron_offers"):
     if hasattr(uwptool, name):   # (no Electron in 12.0-rc3-pogue19 and older)
         setattr(uwptool, name, local(getattr(uwptool, name)))
+# as Pogue's own helper keeps what it downloads (src/arcade/desk_tool.py, src/given.rs): of each name one, by its SHA-256
+given = os.path.join(cache, "pogue", "given")
+kept_at = os.path.join(given, "kept.json")
+def keep(all):
+    os.makedirs(given, exist_ok=True)
+    try:
+        with open(kept_at, encoding="utf-8") as f:
+            kept = json.load(f)
+    except (OSError, ValueError):
+        kept = {}
+    for name, version, sha256, file in all:
+        if not os.path.isfile(file):
+            continue
+        before = kept.get(name, {}).get("sha256")
+        to = os.path.join(given, sha256)
+        if not os.path.exists(to):
+            try:
+                os.link(file, to)
+            except OSError:
+                shutil.copyfile(file, to + ".part")
+                os.replace(to + ".part", to)
+        kept[name] = {"version": version, "sha256": sha256}
+        if before and before not in [k["sha256"] for k in kept.values()] and os.path.exists(os.path.join(given, before)):
+            os.remove(os.path.join(given, before))
+    with open(kept_at + ".new", "w", encoding="utf-8") as f:
+        json.dump(kept, f, indent=2)
+    os.replace(kept_at + ".new", kept_at)
+all = [("wine-pogue", os.environ["RUNNER_TAG"], os.environ["RUNNER_SHA256"], os.environ["RUNNER_FILE"])]
+for name in sorted(uwptool.framework_names()):
+    for arch in ("x64", "x86", "arm"):
+        for version, sha256, _ in uwptool.framework_offers(name, arch)[:1]:
+            all.append(("framework/%s/%s" % (name, arch), version, sha256, os.path.join(files, sha256)))
+if hasattr(uwptool, "electron_offers"):
+    for version, sha256, _ in uwptool.electron_offers("x64")[-1:]:
+        all.append(("electron", version, sha256, os.path.join(files, sha256)))
+# what was set up here before, and so wasn't laid beside its list above
+data = os.environ["POGUE_DATA"]
+for folder in sorted(os.listdir(t)):
+    lists = [n for n in os.listdir(os.path.join(t, folder)) if re.fullmatch(r"downloads_\w+\.txt", n)] if os.path.isdir(os.path.join(t, folder)) else []
+    try:
+        with open(os.path.join(data, folder, "installed.json"), encoding="utf-8") as f:
+            there = {p["sha256"] for p in json.load(f)["parts"].values()}
+    except (OSError, ValueError, KeyError):
+        continue
+    for n in lists:
+        for l in open(os.path.join(t, folder, n), encoding="utf-8"):
+            p = l.split()
+            if len(p) > 3 and p[0][:1] != "#" and p[2] in there:
+                name = ("runner" if folder == "wine-runners" else folder) + "/" + p[0]
+                all.append((name, p[1], p[2], os.path.join(t, folder, p[2])))
+keep(all)
 os.makedirs(store, exist_ok=True)
 sys.exit(0 if uwptool.fetch_frameworks(store) else 1)
 PY
