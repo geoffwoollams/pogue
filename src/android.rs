@@ -870,6 +870,7 @@ pub fn run(g: &Game) -> play::Outcome {
     let (log, file) = play::new_log(&g.id);
     let mut cmd = command();
     cmd.arg("launch").arg(g.native_id()).stdin(Stdio::null()).process_group(0);
+    cmd.envs(crate::consoles::overlay_env_of(g.icon.clone()));
     let o = Options::load(g.native_id());
     if o.block_net {
         cmd.arg("--no-network");

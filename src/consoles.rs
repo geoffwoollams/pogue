@@ -1619,11 +1619,16 @@ fn named(s: &crate::settings::Settings) -> String {
 /// The runner's title bar and menu (pogue-overlay), as Pogue is set up: the game's picture, the player's name and
 /// picture, and the language. A variable that is set already wins.
 pub fn overlay_env(k: &Known) -> Vec<(&'static str, String)> {
+    overlay_env_of(k.icon.clone())
+}
+
+/// The same for a game of any kind with this picture.
+pub fn overlay_env_of(icon: Option<PathBuf>) -> Vec<(&'static str, String)> {
     let s = crate::settings::Settings::load();
     let name = named(&s);
     let mut vars = vec![("POGUE_OVERLAY_LANGUAGE", crate::i18n::current().code.to_string()), ("POGUE_OVERLAY_GAMERTAG", name)];
     let file = |p: Option<PathBuf>| p.filter(|p| p.is_file()).map(|p| p.to_string_lossy().to_string());
-    vars.extend(file(k.icon.clone()).map(|i| ("POGUE_OVERLAY_ICON", i)));
+    vars.extend(file(icon).map(|i| ("POGUE_OVERLAY_ICON", i)));
     vars.extend(file(s.gamerpic_file()).map(|i| ("POGUE_OVERLAY_GAMERPIC", i)));
     if s.reduce_motion {
         vars.push(("POGUE_OVERLAY_MOTION", "0".into()));

@@ -19,7 +19,8 @@ case "$1" in
            p=com.test.$(basename "${f%.*}"); basename "${f%.*}" > "$H/games/$p"; echo "[$(game "$p")]" ;;
   apps) [ "$2" = --refresh ] && touch "$H/apps.json"; s=; printf '['; for g in "$H"/games/*; do [ -f "$g" ] || continue; printf '%s' "$s"; game "$(basename "$g")"; s=,; done; echo ']' ;;
   uninstall) rm "$H/games/$2" ;;
-  launch) case "$2" in *broken*) echo "waydroid-pogue: it went wrong" >&2; exit 1;; esac
+  launch) env | grep '^POGUE_OVERLAY_' | sort > "$H/menu"
+          case "$2" in *broken*) echo "waydroid-pogue: it went wrong" >&2; exit 1;; esac
           touch "$H/running"; case "$2" in *crash*) sleep "$(cat "$H/crash-after" 2>/dev/null || echo 1)"
           echo "waydroid-pogue: the game crashed$(cat "$H/crash-why" 2>/dev/null)" >&2; rm -f "$H/running"; exit 1;; esac; while [ -f "$H/running" ]; do sleep 0.05; done ;;
   stop) rm -f "$H/running" ;;
@@ -204,13 +205,21 @@ fn set_up_play_and_uninstall() {
     let launcher = std::fs::read_to_string(h.data("applications/pogue-android-com-test-kye.desktop")).unwrap();
     assert!(launcher.contains("--run android:com.test.Kye") || launcher.contains("--run \"android:com.test.Kye\""), "{launcher}");
 
-    // played without internet, then stopped as the library does
+    // played without internet, then stopped as the library does; its menu has the player's language, name and picture
+    let me = h.data("pogue/profile/me.png");
+    std::fs::create_dir_all(me.parent().unwrap()).unwrap();
+    std::fs::write(&me, "a picture").unwrap();
+    std::fs::create_dir_all(h.0.join(".config/pogue")).unwrap();
+    std::fs::write(h.0.join(".config/pogue/settings.json"), serde_json::json!({ "language": "de", "gamertag": "Ana", "gamerpic": me }).to_string()).unwrap();
     let options = h.data("pogue/android/options.json");
     std::fs::write(&options, r#"{"com.test.Kye":{"block_net":true,"windowed":true}}"#).unwrap();
     let mut game = h.pogue(&["--run", "android:com.test.Kye", "--from-gui"]).spawn().unwrap();
     let running = h.data("waydroid-pogue/running");
     h.wait("the game to start", || running.exists());
     assert!(h.calls().contains("launch com.test.Kye --no-network --windowed"));
+    let menu = std::fs::read_to_string(h.data("waydroid-pogue/menu")).unwrap();
+    assert_eq!(menu, format!("POGUE_OVERLAY_GAMERPIC={}\nPOGUE_OVERLAY_GAMERTAG=Ana\nPOGUE_OVERLAY_LANGUAGE=de\n", me.display()));
+    std::fs::remove_file(h.0.join(".config/pogue/settings.json")).unwrap();
     // another one can't start beside it, and says why
     let two = h.game_file("Two.apk");
     std::fs::write(h.data("waydroid-pogue/games/com.test.Two"), "Two").unwrap();
