@@ -506,7 +506,7 @@ msgstr[1] ""
 msgid "Added {title} to Steam: it shows in the library when Steam starts."
 msgstr ""
 
-#: src/ui/account.rs:181
+#: src/ui/account.rs:186
 msgid "Added: {time}"
 msgstr ""
 
@@ -815,7 +815,7 @@ msgstr ""
 msgid "As the game has it, or always one of the two"
 msgstr ""
 
-#: src/ui/account.rs:542
+#: src/ui/account.rs:547
 msgid "Ask at the desk for an account: your saves are then there on your next visit."
 msgstr ""
 
@@ -898,7 +898,7 @@ msgid "Back to the game"
 msgstr ""
 
 #: src/knownapps_schema.rs:199
-#: src/ui/account.rs:262
+#: src/ui/account.rs:267
 #: src/ui/visitor.rs:146
 msgid "Backspace"
 msgstr ""
@@ -990,9 +990,9 @@ msgstr ""
 msgid "Can't see {names} on the network. Enter their computer's address in Settings, Network."
 msgstr ""
 
-#: src/ui/account.rs:344
-#: src/ui/account.rs:444
-#: src/ui/account.rs:501
+#: src/ui/account.rs:349
+#: src/ui/account.rs:449
+#: src/ui/account.rs:506
 #: src/ui/android.rs:177
 #: src/ui/android.rs:202
 #: src/ui/android.rs:219
@@ -1123,7 +1123,7 @@ msgstr ""
 msgid "Choose Windows' setup disks, its CD's folder, or an installed Windows' C: folder"
 msgstr ""
 
-#: src/ui/account.rs:383
+#: src/ui/account.rs:388
 msgid "Choose a PIN: 4 to 12 digits"
 msgstr ""
 
@@ -1324,7 +1324,7 @@ msgid "Click to update"
 msgstr ""
 
 #: src/run_mode.rs:262
-#: src/ui/account.rs:449
+#: src/ui/account.rs:454
 #: src/ui/arcade.rs:444
 #: src/ui/consoles.rs:469
 #: src/ui/dialogs.rs:287
@@ -1336,7 +1336,7 @@ msgstr ""
 #: src/ui/nearby.rs:369
 #: src/ui/nearby.rs:430
 #: src/ui/nearby.rs:660
-#: src/ui/visitor.rs:258
+#: src/ui/visitor.rs:264
 msgid "Close"
 msgstr ""
 
@@ -1376,7 +1376,7 @@ msgstr ""
 msgid "Closes the visitor's game and deletes what they saved."
 msgstr ""
 
-#: src/ui/account.rs:338
+#: src/ui/account.rs:343
 msgid "Closes your games. What you haven't saved in them is lost."
 msgstr ""
 
@@ -1389,11 +1389,11 @@ msgstr ""
 msgid "Closing…"
 msgstr ""
 
-#: src/ui/account.rs:311
+#: src/ui/account.rs:316
 msgid "Code"
 msgstr ""
 
-#: src/ui/account.rs:384
+#: src/ui/account.rs:389
 msgid "Code, if you have one"
 msgstr ""
 
@@ -1579,15 +1579,15 @@ msgstr ""
 msgid "Crash reports and analytics"
 msgstr ""
 
-#: src/ui/account.rs:124
-#: src/ui/account.rs:302
-#: src/ui/account.rs:340
-#: src/ui/account.rs:537
+#: src/ui/account.rs:129
+#: src/ui/account.rs:307
+#: src/ui/account.rs:345
+#: src/ui/account.rs:542
 msgid "Create an account"
 msgstr ""
 
-#: src/ui/account.rs:332
-#: src/ui/account.rs:442
+#: src/ui/account.rs:337
+#: src/ui/account.rs:447
 msgid "Create the account"
 msgstr ""
 
@@ -1720,7 +1720,7 @@ msgstr ""
 msgid "Do not disturb"
 msgstr ""
 
-#: src/ui/account.rs:526
+#: src/ui/account.rs:531
 msgid "Do you have a code for more time?"
 msgstr ""
 
@@ -1852,8 +1852,8 @@ msgstr ""
 msgid "Earlier saves of {title}"
 msgstr ""
 
-#: src/ui/account.rs:308
-#: src/ui/account.rs:382
+#: src/ui/account.rs:313
+#: src/ui/account.rs:387
 msgid "Email address or username"
 msgstr ""
 
@@ -2388,11 +2388,11 @@ msgstr ""
 msgid "Games will see {name}."
 msgstr ""
 
-#: src/ui/account.rs:561
+#: src/ui/account.rs:566
 msgid "Games you have open get the new language at their next start."
 msgstr ""
 
-#: src/ui/visitor.rs:236
+#: src/ui/visitor.rs:242
 msgid "Games you have open get the new name at their next start."
 msgstr ""
 
@@ -2467,7 +2467,7 @@ msgstr ""
 msgid "Go back to this"
 msgstr ""
 
-#: src/ui/account.rs:333
+#: src/ui/account.rs:338
 msgid "Go on"
 msgstr ""
 
@@ -2645,11 +2645,11 @@ msgstr ""
 msgid "How the picture is made larger. Scanlines look like an old television."
 msgstr ""
 
-#: src/ui/account.rs:124
+#: src/ui/account.rs:129
 msgid "I have a code"
 msgstr ""
 
-#: src/ui/account.rs:113
+#: src/ui/account.rs:118
 msgid "I'm back"
 msgstr ""
 
@@ -2916,7 +2916,7 @@ msgstr ""
 msgid "It goes in {folder}."
 msgstr ""
 
-#: src/ui/account.rs:181
+#: src/ui/account.rs:186
 msgid "It is added to your account."
 msgstr ""
 
@@ -3232,7 +3232,7 @@ msgstr ""
 msgid "L and R"
 msgstr ""
 
-#: src/ui/account.rs:548
+#: src/ui/account.rs:553
 #: src/ui/dialogs.rs:961
 msgid "Language"
 msgstr ""
@@ -3395,40 +3395,40 @@ msgstr ""
 msgid "Locked: the visitor's time is over. The session closes by itself in {time}."
 msgstr ""
 
-#: src/ui/account.rs:511
+#: src/ui/account.rs:516
 msgid "Locks this computer until you type your PIN or code again. Your games go on, and only a tenth of the time is used."
 msgstr ""
 
-#: src/ui/account.rs:511
+#: src/ui/account.rs:516
 msgid "Locks this computer until you type your PIN or code again. Your games go on."
 msgstr ""
 
-#: src/ui/account.rs:113
-#: src/ui/account.rs:124
-#: src/ui/account.rs:300
-#: src/ui/account.rs:330
+#: src/ui/account.rs:118
+#: src/ui/account.rs:129
+#: src/ui/account.rs:305
+#: src/ui/account.rs:335
 msgid "Log in"
 msgstr ""
 
-#: src/ui/account.rs:338
-#: src/ui/account.rs:495
-#: src/ui/account.rs:508
+#: src/ui/account.rs:343
+#: src/ui/account.rs:500
+#: src/ui/account.rs:513
 msgid "Log off"
 msgstr ""
 
-#: src/ui/account.rs:493
+#: src/ui/account.rs:498
 msgid "Log off now? The time you haven't used stays yours."
 msgstr ""
 
-#: src/ui/account.rs:493
+#: src/ui/account.rs:498
 msgid "Log off now? Your game is closed, and what you haven't saved in it is lost. The time you haven't used stays yours."
 msgstr ""
 
-#: src/ui/account.rs:481
+#: src/ui/account.rs:486
 msgid "Logged in as {login}"
 msgstr ""
 
-#: src/ui/account.rs:121
+#: src/ui/account.rs:126
 msgid "Logging in isn't possible just now: the desk can't be reached."
 msgstr ""
 
@@ -3645,7 +3645,7 @@ msgstr ""
 msgid "More options"
 msgstr ""
 
-#: src/ui/account.rs:530
+#: src/ui/account.rs:535
 msgid "More time is sold at the desk."
 msgstr ""
 
@@ -3686,11 +3686,11 @@ msgstr ""
 msgid "Music"
 msgstr ""
 
-#: src/ui/account.rs:417
+#: src/ui/account.rs:422
 msgid "My account"
 msgstr ""
 
-#: src/ui/account.rs:395
+#: src/ui/account.rs:400
 msgid "My account: {name}"
 msgstr ""
 
@@ -3859,7 +3859,7 @@ msgstr ""
 msgid "No sound card"
 msgstr ""
 
-#: src/ui/account.rs:474
+#: src/ui/account.rs:479
 msgid "No time limit"
 msgstr ""
 
@@ -4505,7 +4505,7 @@ msgstr ""
 msgid "Pixels"
 msgstr ""
 
-#: src/ui/account.rs:331
+#: src/ui/account.rs:336
 #: src/ui/consoles.rs:464
 msgid "Play"
 msgstr ""
@@ -4529,7 +4529,7 @@ msgstr ""
 msgid "Play time"
 msgstr ""
 
-#: src/ui/account.rs:301
+#: src/ui/account.rs:306
 msgid "Play with a code"
 msgstr ""
 
@@ -5956,7 +5956,7 @@ msgstr ""
 msgid "Some games were added, but not all: {why}"
 msgstr ""
 
-#: src/ui/account.rs:486
+#: src/ui/account.rs:491
 msgid "Some of your time expires on {time}"
 msgstr ""
 
@@ -6178,7 +6178,7 @@ msgstr ""
 msgid "Tab"
 msgstr ""
 
-#: src/ui/account.rs:512
+#: src/ui/account.rs:517
 msgid "Take a break"
 msgstr ""
 
@@ -6636,8 +6636,12 @@ msgstr ""
 msgid "The others join this computer (UDP port 213 must be open to them)"
 msgstr ""
 
+#: src/ui/visitor.rs:236
+msgid "The others see it, and so do your games."
+msgstr ""
+
 #: src/ui/visitor.rs:195
-#: src/ui/visitor.rs:234
+#: src/ui/visitor.rs:238
 msgid "The others see it, and so do your games. It goes when your session ends."
 msgstr ""
 
@@ -6987,7 +6991,7 @@ msgstr ""
 msgid "Time left for this code: {time}"
 msgstr ""
 
-#: src/ui/account.rs:474
+#: src/ui/account.rs:479
 msgid "Time left: {time}"
 msgstr ""
 
@@ -7114,11 +7118,11 @@ msgstr ""
 msgid "Type this code on {name}"
 msgstr ""
 
-#: src/ui/account.rs:314
+#: src/ui/account.rs:319
 msgid "Type your PIN to go on."
 msgstr ""
 
-#: src/ui/account.rs:313
+#: src/ui/account.rs:318
 msgid "Type your code to go on."
 msgstr ""
 
@@ -7407,7 +7411,7 @@ msgstr ""
 msgid "Use the certificates and smart cards on this PC"
 msgstr ""
 
-#: src/ui/account.rs:528
+#: src/ui/account.rs:533
 msgid "Use the code"
 msgstr ""
 
@@ -7580,7 +7584,7 @@ msgstr ""
 msgid "Want to keep your saves? Ask at the desk."
 msgstr ""
 
-#: src/ui/account.rs:303
+#: src/ui/account.rs:308
 msgid "Welcome back"
 msgstr ""
 
@@ -7677,11 +7681,11 @@ msgstr ""
 msgid "What you did last is still at another computer that can't be reached. Ask at the desk."
 msgstr ""
 
-#: src/ui/account.rs:379
+#: src/ui/account.rs:384
 msgid "What you save is kept for your next visit, and so are your name and your language."
 msgstr ""
 
-#: src/ui/account.rs:478
+#: src/ui/account.rs:483
 msgid "What you save is kept for your next visit."
 msgstr ""
 
@@ -7929,7 +7933,7 @@ msgstr ""
 msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
 msgstr ""
 
-#: src/ui/account.rs:536
+#: src/ui/account.rs:541
 msgid "With an account your saves, your name and your language are there on your next visit."
 msgstr ""
 
@@ -8003,7 +8007,7 @@ msgstr ""
 msgid "You are logged in at {computer}. Log off there first."
 msgstr ""
 
-#: src/ui/account.rs:489
+#: src/ui/account.rs:494
 msgid "You are logged in at {n} computer."
 msgid_plural "You are logged in at {n} computers at once: your time runs that many times as fast."
 msgstr[0] ""
@@ -8045,11 +8049,11 @@ msgstr ""
 msgid "You have {version}."
 msgstr ""
 
-#: src/ui/account.rs:481
+#: src/ui/account.rs:486
 msgid "You play with a code."
 msgstr ""
 
-#: src/ui/account.rs:478
+#: src/ui/account.rs:483
 msgid "You play without an account: what you save goes when your session ends."
 msgstr ""
 
@@ -8070,7 +8074,7 @@ msgstr ""
 msgid "Your Microsoft account's display name and your Minecraft LAN name too: up to 15 letters, numbers and spaces, not starting with a number."
 msgstr ""
 
-#: src/ui/account.rs:171
+#: src/ui/account.rs:176
 msgid "Your account is made. Time for it is sold at the desk."
 msgstr ""
 
@@ -8112,8 +8116,12 @@ msgstr ""
 msgid "Your games keep running on the versions that were there before."
 msgstr ""
 
+#: src/ui/visitor.rs:237
+msgid "Your games see it."
+msgstr ""
+
 #: src/ui/visitor.rs:195
-#: src/ui/visitor.rs:234
+#: src/ui/visitor.rs:239
 msgid "Your games see it. It goes when your session ends."
 msgstr ""
 
@@ -8135,7 +8143,7 @@ msgstr ""
 msgid "Your name"
 msgstr ""
 
-#: src/ui/account.rs:396
+#: src/ui/account.rs:401
 msgid "Your name, your language and your time"
 msgstr ""
 
@@ -8143,7 +8151,7 @@ msgstr ""
 msgid "Your own wine-pogue folder is in use ({folder}): Pogue never updates it."
 msgstr ""
 
-#: src/ui/account.rs:483
+#: src/ui/account.rs:488
 msgid "Your pass runs until {time}"
 msgstr ""
 
@@ -8151,7 +8159,7 @@ msgstr ""
 msgid "Your picture, made square."
 msgstr ""
 
-#: src/ui/account.rs:381
+#: src/ui/account.rs:386
 #: src/ui/visitor.rs:224
 msgid "Your player name"
 msgstr ""
@@ -8172,7 +8180,7 @@ msgstr ""
 msgid "Your time is over. Your game is paused, and goes on where it was if you get more time at the desk."
 msgstr ""
 
-#: src/ui/account.rs:508
+#: src/ui/account.rs:513
 msgid "Your time stops, and what you haven't used stays yours."
 msgstr ""
 

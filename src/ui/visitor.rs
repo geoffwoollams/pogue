@@ -231,7 +231,13 @@ impl Gui {
         if let Some(n) = &self.arcade_ui.visitor.became {
             ui.label(t!("You are now called {name}.", name = n));
         }
-        ui.dim(if self.visitors_together() { t!("The others see it, and so do your games. It goes when your session ends.") } else { t!("Your games see it. It goes when your session ends.") });
+        let customer = self.station().and_then(|a| a.status().session).is_some_and(|s| s.customer.is_some());
+        ui.dim(match (self.visitors_together(), customer) {
+            (true, true) => t!("The others see it, and so do your games."),
+            (false, true) => t!("Your games see it."),
+            (true, false) => t!("The others see it, and so do your games. It goes when your session ends."),
+            (false, false) => t!("Your games see it. It goes when your session ends."),
+        });
         if !self.running.is_empty() {
             ui.dim(t!("Games you have open get the new name at their next start."));
         }

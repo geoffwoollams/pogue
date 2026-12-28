@@ -92,8 +92,13 @@ fn span(secs: u64) -> String {
     if m >= 60 { t!("{h} h {m} min", h = m / 60, m = m % 60) } else { t!("{m} min", m) }
 }
 
+/// Scrolls what is higher than this, and until then is as high as what is in it now (a window remembers how high it was).
+fn grows(most: f32) -> egui::ScrollArea {
+    egui::ScrollArea::vertical().drag_to_scroll(false).max_height(most).min_scrolled_height(most)
+}
+
 impl Gui {
-    fn station(&self) -> Option<std::sync::Arc<pogue_arcade_protocol::station::Arcade>> {
+    pub(super) fn station(&self) -> Option<std::sync::Arc<pogue_arcade_protocol::station::Arcade>> {
         self.arcade.as_ref()?.arcade.as_ref().ok().cloned()
     }
 
@@ -212,7 +217,7 @@ impl Gui {
             Field::Code => (&mut a.code, CODE_MOST),
         };
         let l = ui.label(label);
-        let wide = ui.available_width().min(320.0);
+        let wide = ui.available_width() - 12.0;
         let field = ui.add_enabled(!busy, egui::TextEdit::singleline(text).id(egui::Id::new(("account-field", f as u8))).password(f == Field::Pin).desired_width(wide).char_limit(most).roomy()).labelled_by(l.id);
         super::text_nav(ui, &field, text);
         if f == Field::Pin && field.changed() {
@@ -293,9 +298,9 @@ impl Gui {
         let join = self.station().and_then(|a| a.logins()).is_some_and(|r| r.0.join);
         let (mut go, mut close, mut off) = (false, false, false);
         let code_login = self.station().and_then(|a| a.account()).is_some_and(|a| a.0.login.is_empty());
-        let m = egui::Modal::new(egui::Id::new("account-asks")).show(ctx, |ui| {
-            ui.set_width((ctx.screen_rect().width() - 40.0).min(500.0));
-            egui::ScrollArea::vertical().drag_to_scroll(false).max_height(ctx.screen_rect().height() - 60.0).show(ui, |ui| super::in_view(ui, |ui| {
+        let m = egui::Modal::new(egui::Id::new("account-asks")).frame(egui::Frame::popup(&ctx.style()).inner_margin(egui::Margin::symmetric(18, 14))).show(ctx, |ui| {
+            ui.set_width((ctx.screen_rect().width() - 60.0).min(460.0));
+            grows(ctx.screen_rect().height() - 60.0).show(ui, |ui| super::in_view(ui, |ui| {
                 ui.heading(match what {
                     Ask::LogIn => t!("Log in"),
                     Ask::Code => t!("Play with a code"),
@@ -411,9 +416,9 @@ impl Gui {
         self.hear_desk();
         let Some(a) = self.station() else { return };
         let (mut close, mut go) = (false, false);
-        let m = egui::Modal::new(egui::Id::new("my-account")).show(ctx, |ui| {
-            ui.set_width((ctx.screen_rect().width() - 40.0).min(540.0));
-            egui::ScrollArea::vertical().drag_to_scroll(false).max_height(ctx.screen_rect().height() - 110.0).show(ui, |ui| super::in_view(ui, |ui| {
+        let m = egui::Modal::new(egui::Id::new("my-account")).frame(egui::Frame::popup(&ctx.style()).inner_margin(egui::Margin::symmetric(18, 14))).show(ctx, |ui| {
+            ui.set_width((ctx.screen_rect().width() - 60.0).min(540.0));
+            grows(ctx.screen_rect().height() - 110.0).show(ui, |ui| super::in_view(ui, |ui| {
                 ui.heading(t!("My account"));
                 ui.add_space(4.0);
                 self.my_time(ui, &a);
