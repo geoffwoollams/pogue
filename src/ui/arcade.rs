@@ -49,6 +49,11 @@ pub struct ArcadeUi {
     /// The visitor looks at who else is here, and the name they are typing.
     pub(super) together: bool,
     pub(super) visitor: super::visitor::VisitorUi,
+    pub(super) account: super::account::AccountUi,
+    /// The language everything is shown in now, once it was set.
+    pub(super) spoken: Mutex<Option<Option<String>>>,
+    /// The games are in the order they were last played in.
+    by_played: bool,
     /// Whose session it is.
     session: Option<String>,
     /// Why the visitor is no longer in a lobby.
@@ -105,16 +110,13 @@ impl Gui {
             self.updated_from_desk();
         }
         if between.settings.swap(false, Ordering::SeqCst) {
-            let was = (self.settings.language.clone(), self.settings.theme);
+            let was = self.settings.theme;
             arcade::contents::take_over(&mut self.settings);
-            if was.0 != self.settings.language {
-                crate::i18n::set(self.settings.language.as_deref());
-                super::fonts::language_changed(ctx);
-            }
-            if was.1 != self.settings.theme {
+            if was != self.settings.theme {
                 super::apply_theme(ctx, self.settings.theme);
             }
         }
+        self.speak_theirs(ctx);
         let installing = self.arcade_installs();
         let Some(mode) = &self.arcade else { return false };
         let running = play::all_running();
@@ -167,7 +169,7 @@ impl Gui {
         // (the next visitor finds nothing of the one before)
         if self.arcade_ui.session != shown.session {
             self.arcade_ui.session = shown.session.clone();
-            (self.arcade_ui.together, self.arcade_ui.out, self.arcade_ui.visitor) = (false, None, Default::default());
+            (self.arcade_ui.together, self.arcade_ui.out, self.arcade_ui.visitor, self.arcade_ui.account, self.arcade_ui.by_played) = (false, None, Default::default(), Default::default(), false);
             self.arcade_ui.search.clear();
             // (nor what they copied)
             ctx.copy_text(" ".into());
@@ -187,11 +189,16 @@ impl Gui {
             self.arcade_ui.visitor.locked();
             self.hub.set_ready(false);
             self.lock_screen(ctx, why, &shown);
+            self.account_asks(ctx);
         } else if asks {
             self.ask_name(ctx, &running);
         } else {
-            self.visitors_library(ctx, &running);
-            self.name_window(ctx);
+            self.arcade_ui.account.plays();
+            self.visitors_library(ctx, &running, &shown.played);
+            self.account_window(ctx);
+            if !self.arcade_ui.account.is_open() {
+                self.name_window(ctx);
+            }
         }
         self.ask_code(ctx);
         super::shade::buttons(ctx, &self.button_shade);
@@ -275,6 +282,10 @@ impl Gui {
         let own = |name: &str| texts.text(name).map(String::from);
         let about: String = match why {
             _ if waiting.is_some() => t!("Pogue Manager adds it by itself once it is open there, and sends the games.").into(),
+            State::Locked if shown.away => match status.as_ref().and_then(|s| s.accounts.as_ref()?.using.as_ref()).is_some_and(|u| u.pass_ms > 0) {
+                true => t!("Your games go on. Come back with your PIN or code.").into(),
+                false => t!("Your games go on, and only a tenth of the time is used. Come back with your PIN or code.").into(),
+            },
             _ if installing => t!("An update is being installed. That takes a few minutes, and nobody can play until it is done.").into(),
             State::Preparing => t!("It takes a moment. Your time begins when everything is ready.").into(),
             State::TimeUp if own("time_up").is_some() => own("time_up").unwrap_or_default(),
@@ -291,6 +302,7 @@ impl Gui {
                 Some(n) => t!("Getting ready for {name}…", name = n).into(),
                 None => t!("Getting ready…").into(),
             },
+            None if shown.away => t!("Taking a break").into(),
             None => own("title").unwrap_or_else(|| default_text("title")),
         };
         let paired = station.is_some_and(|s| !s.owners().is_empty()) || cfg!(debug_assertions) && std::env::var_os("POGUE_TEST_PAIRED").is_some();
@@ -354,6 +366,9 @@ impl Gui {
                 words.add_space(24.0 * k);
                 words.dim(t!("Getting the games ready ({i} of {n})", i = (ready.done + 1).min(ready.of), n = ready.of));
                 words.add(egui::ProgressBar::new(ready.done as f32 / ready.of.max(1) as f32).desired_width(300.0 * k).desired_height(6.0));
+            }
+            if waiting.is_none() && !installing {
+                self.account_buttons(&mut words, why, shown, k);
             }
             if let Some((text, _)) = &shown.message {
                 words.add_space(24.0 * k);
@@ -475,8 +490,8 @@ impl Gui {
         }
     }
 
-    /// The games visitors may play, by name.
-    fn offered(&self) -> Vec<App> {
+    /// The games visitors may play, by name, or those they played last first. `played`: when, in former sessions.
+    fn offered(&self, played: &arcade::Played) -> Vec<App> {
         let config = arcade::Config::load();
         let q = self.arcade_ui.search.to_lowercase();
         let here = crate::consoles::Console::ALL.map(|c| c.installed());
@@ -487,17 +502,26 @@ impl Gui {
             .filter(|a| self.missing_text(&a.id()).is_none())
             .filter(|a| q.is_empty() || self.title_of(a).to_lowercase().contains(&q))
             .cloned().collect();
-        all.sort_by_key(|a| self.title_of(a).to_lowercase());
+        all.sort_by_cached_key(|a| {
+            let last = || self.records.get(&a.play_key()).map_or(0, |r| r.last_played).max(played.get(&a.id()).copied().unwrap_or(0));
+            (std::cmp::Reverse(if self.arcade_ui.by_played { last() } else { 0 }), self.title_of(a).to_lowercase())
+        });
         all
     }
 
-    fn visitors_library(&mut self, ctx: &egui::Context, running: &[String]) {
+    fn visitors_library(&mut self, ctx: &egui::Context, running: &[String], played: &arcade::Played) {
         let left = self.arcade.as_ref().and_then(|m| m.arcade.as_ref().ok()).map_or(Some(0), |a| Some(a.status()).filter(|s| !s.unlimited).map(|s| s.left_secs));
         egui::TopBottomPanel::top("arcade-top").show(ctx, |ui| {
             ui.add_space(8.0);
             ui.horizontal(|ui| {
                 ui.image(egui::load::SizedTexture::new(self.logo.id(), Vec2::splat(32.0)));
-                ui.add(egui::TextEdit::singleline(&mut self.arcade_ui.search).hint_text(t!("Search")).margin(egui::vec2(8.0, 7.0)).desired_width((ui.available_width() - 260.0).clamp(80.0, 320.0)));
+                ui.add(egui::TextEdit::singleline(&mut self.arcade_ui.search).hint_text(t!("Search")).margin(egui::vec2(8.0, 7.0)).desired_width((ui.available_width() - 520.0).clamp(80.0, 320.0)));
+                let mut by = self.arcade_ui.by_played;
+                egui::ComboBox::from_id_salt("visitors-order").selected_text(if by { t!("Last opened") } else { t!("Name") }).width(120.0).show_ui(ui, |ui| {
+                    ui.selectable_value(&mut by, false, t!("Name"));
+                    ui.selectable_value(&mut by, true, t!("Last opened"));
+                });
+                self.arcade_ui.by_played = by;
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.add_space(12.0);
                     let n = left.map(|l| l.div_ceil(60));
@@ -513,7 +537,7 @@ impl Gui {
                         }
                         ui.add_space(12.0);
                     }
-                    self.name_button(ui);
+                    self.account_button(ui);
                 });
             });
             ui.add_space(8.0);
@@ -547,7 +571,7 @@ impl Gui {
             });
         }
         self.together_notices(ctx, busy.is_some());
-        let games = self.offered();
+        let games = self.offered(played);
         let together = self.visitors_together();
         let (mut play, mut lobby) = (None, None);
         egui::CentralPanel::default().show(ctx, |ui| {

@@ -21,6 +21,8 @@ pub mod ready;
 pub mod saves;
 pub mod session;
 pub mod setup;
+pub mod stuck;
+pub mod touched;
 pub mod updates;
 
 use crate::consoles::{read_json, write_json, Console};
@@ -37,6 +39,8 @@ use std::time::{Duration, Instant};
 
 /// Set for a visitor's game and all that it starts: how its processes are found.
 const GAME_VAR: &str = "POGUE_ARCADE_GAME";
+/// And which game it is.
+const ID_VAR: &str = "POGUE_ARCADE_ID";
 /// The in-game menu shows the time left from this file (pogue-overlay).
 pub const TIME_LEFT_VAR: &str = "POGUE_OVERLAY_TIME_LEFT";
 
@@ -312,6 +316,9 @@ pub struct Now {
     until: u64,
     /// It is over, and its games are being ended: they are awake for that, though it is locked.
     ending: bool,
+    /// Its visitor takes a break, and the games go on behind the locked screen until then (`clock`). The library says so
+    /// again and again: they stand still soon after it is gone.
+    away: u64,
 }
 
 impl Now {
@@ -325,6 +332,10 @@ impl Now {
     /// The session that may play now.
     fn playing(&self) -> Option<&str> {
         (session_dir(&self.session).is_some() && self.until > clock() && self.boot == boot()).then_some(self.session.as_str())
+    }
+    /// Whether its games are to stand still.
+    fn stands(&self) -> bool {
+        self.playing().is_none() && !self.ending && (self.away <= clock() || self.boot != boot())
     }
 }
 
@@ -348,6 +359,8 @@ struct Visitor {
     asks: bool,
     /// The desk chose it, and it stays.
     fixed: bool,
+    /// What they chose to read; empty: the computer's own.
+    language: String,
 }
 
 /// What the name is for others, and for games when that is another.
@@ -396,6 +409,22 @@ pub fn shown_name() -> Option<String> {
 /// Whether the visitor is still to be asked for a name.
 pub fn asks_name() -> bool {
     who().is_some_and(|v| v.asks) && !Config::load().names_not_asked
+}
+
+/// The language of the visitor, when they chose one: the computer's own comes back with the end of their session.
+pub fn language() -> Option<String> {
+    who().map(|v| v.language).filter(|l| crate::i18n::LANGUAGES.iter().any(|k| k.code == l))
+}
+/// The language to show everything in, where the settings have this one.
+pub fn language_or(set: Option<&str>) -> Option<String> {
+    language().or_else(|| set.map(String::from))
+}
+/// Empty: the computer's own.
+pub fn speak(language: &str) {
+    let Some(v) = who() else { return };
+    if let Err(e) = write_json(&visitor_file(), &Visitor { language: language.into(), ..v }) {
+        eprintln!("pogue: arcade mode: {e}");
+    }
 }
 
 /// Whether the desk chose the name for good.
@@ -460,7 +489,7 @@ pub fn name_visitor(typed: &str, taken: &[String], fixed: Option<bool>) -> Optio
     // (as it is: nobody else has it)
     let same = !v.name.is_empty() && typed.trim() == v.name;
     let named = if same { Named { name: v.name, in_games: v.in_games } } else { name_from(typed, taken) };
-    let new = Visitor { session: v.session, name: named.name.clone(), in_games: named.in_games.clone(), asks: false, fixed: fixed.unwrap_or(v.fixed) };
+    let new = Visitor { session: v.session, name: named.name.clone(), in_games: named.in_games.clone(), asks: false, fixed: fixed.unwrap_or(v.fixed), language: v.language };
     if let Err(e) = write_json(&visitor_file(), &new) {
         eprintln!("pogue: arcade mode: {e}");
         return None;
@@ -505,6 +534,7 @@ pub fn enter(id: &str) -> Result<(), String> {
     let session = now.playing().ok_or_else(|| t!("this computer is locked").to_string())?.to_string();
     let folder = session_dir(&session).filter(|d| is_folder(d)).ok_or_else(|| t!("this computer is locked").to_string())?;
     std::env::set_var(GAME_VAR, &session);
+    std::env::set_var(ID_VAR, id);
     std::env::set_var(TIME_LEFT_VAR, time_left_file());
     // (wine-pogue brings DOSBox-X and Electron up to date by itself at a start: here the owner's desk does)
     if files::from() {
@@ -579,9 +609,9 @@ fn mind(session: &str) {
             if std::mem::take(&mut paused) {
                 signal(session, libc::SIGCONT);
             }
-        } else if now.playing().is_none() && !now.ending {
+        } else if now.stands() {
             // (again and again: something may have been starting)
-            signal(session, libc::SIGSTOP);
+            hold(session);
             if !std::mem::replace(&mut paused, true) {
                 log::tell(log::What::Paused);
             }
@@ -611,6 +641,13 @@ fn signal(session: &str, sig: i32) {
     procs::signal(&games(session), sig);
 }
 
+/// Hold a session's games still, but for one that is being closed.
+fn hold(session: &str) {
+    let all: Vec<i32> = procs::scan().into_iter().filter(|p| p.var(GAME_VAR) == Some(session) && p.comm != "wineserver" && !is_run(p.pid))
+        .filter(|p| !p.var(ID_VAR).is_some_and(stuck::closing)).map(|p| p.pid).collect();
+    procs::signal(&all, libc::SIGSTOP);
+}
+
 // ------------------------------------------------------------------------------------------------------- in the library
 
 /// What the lock screen shows.
@@ -629,6 +666,10 @@ pub struct Shown {
     pub asks: bool,
     /// It was unlocked: the game is to be brought back to the front.
     pub back: bool,
+    /// It is locked as the visitor takes a break: the games go on.
+    pub away: bool,
+    /// When each game was last played by this customer, here or anywhere, in seconds since 1970.
+    pub played: Played,
 }
 
 /// The question for a visitor's name is gone after a minute (visitor.rs); if it isn't, the session begins all the same.
@@ -674,21 +715,48 @@ impl Station for Side {
         end(session);
         log::player();
         let mut s = held(&self.shown);
-        (s.session, s.message, s.game, s.keeping, s.asks) = (None, None, None, false, false);
+        (s.session, s.message, s.game, s.keeping, s.asks, s.away) = (None, None, None, false, false, false);
+        s.played.clear();
         drop(s);
         (self.wake)();
     }
     fn lock(&self, why: State) {
         let mut s = held(&self.shown);
-        s.locked = Some(why);
-        Now { until: 0, ..Now::read() }.write();
+        (s.locked, s.away) = (Some(why), false);
+        Now { until: 0, away: 0, ..Now::read() }.write();
         drop(s);
         self.cover.show();
         (self.wake)();
     }
+    fn away(&self) {
+        let mut s = held(&self.shown);
+        (s.locked, s.away) = (Some(State::Locked), true);
+        Now { until: 0, boot: boot(), away: clock() + AWAY_FOR, ..Now::read() }.write();
+        drop(s);
+        self.cover.show();
+        (self.wake)();
+    }
+    fn accounts(&self) -> bool {
+        true
+    }
+    fn running(&self) -> Option<Vec<pogue_arcade_protocol::message::Running>> {
+        Some(stuck::running())
+    }
+    fn close_game(&self, id: &str, by: &str) {
+        stuck::close(id, by);
+    }
+    fn untouched(&self) -> Option<Duration> {
+        touched::ago()
+    }
+    fn idle(&self, secs: u64) {
+        if secs == 0 {
+            return self.cover.untell();
+        }
+        self.cover.tell(tn!(secs, "Is anybody there? You will be logged off in {n} second. Press any button to go on.", "Is anybody there? You will be logged off in {n} seconds. Press any button to go on."), Duration::from_secs(secs));
+    }
     fn unlock(&self) {
         let mut s = held(&self.shown);
-        s.locked = None;
+        (s.locked, s.away) = (None, false);
         s.back = true;
         drop(s);
         self.cover.hide();
@@ -738,6 +806,7 @@ impl Station for Side {
                 }
                 if let Some(c) = a.customer(&session) {
                     called_before(&c);
+                    held(&shown).played = played_before(&c);
                     // (its games haven't been played yet)
                     saves::afresh(&session);
                     if let Err(e) = saves_in(&session, &c.saves, how == How::Without, &mut |percent| {
@@ -848,6 +917,7 @@ impl Mode {
         let ends = Arc::new(AtomicBool::new(false));
         match &arcade {
             Ok(a) => {
+                touched::listen();
                 updates::works();
                 let (free, over, with) = (shown.clone(), ends.clone(), between.clone());
                 std::thread::spawn(move || {
@@ -908,10 +978,20 @@ impl Mode {
     }
 }
 
+/// The games go on in a break for so long after the library last said so, in milliseconds.
+const AWAY_FOR: u64 = 5000;
+
 /// Tell the games until when they may play. Not while it is locked: `lock` has the last word.
 fn tick(a: &Arcade, shown: &Mutex<Shown>) {
     let status = a.status();
     let s = held(shown);
+    if s.away {
+        let was = Now::read();
+        if was.away < clock() + AWAY_FOR / 2 {
+            Now { away: clock() + AWAY_FOR, ..was }.write();
+        }
+        return;
+    }
     let (None, State::Playing, Some(session)) = (s.locked, status.state, status.session) else { return };
     let was = Now::read();
     // (without a limit that is always far away)
@@ -920,7 +1000,7 @@ fn tick(a: &Arcade, shown: &Mutex<Shown>) {
     let left = if status.unlimited { "unlimited".to_string() } else { until.to_string() };
     // (the seconds left are whole ones)
     if was.session != session.id || was.until.abs_diff(until) > 1500 || was.boot != boot() {
-        Now { session: session.id, boot: boot(), until, ending: false }.write();
+        Now { session: session.id, boot: boot(), until, ..Default::default() }.write();
         let _ = crate::util::write_atomic(&time_left_file(), left.as_bytes());
     } else if status.unlimited != std::fs::read_to_string(time_left_file()).is_ok_and(|t| t == "unlimited") {
         // (a time that is as far away)
@@ -939,7 +1019,7 @@ struct Alone {
 impl Alone {
     fn mind(&mut self, shown: &Mutex<Shown>) {
         let s = held(shown).clone();
-        let Some(session) = s.session.filter(|_| s.locked.is_some() && !Now::read().ending) else {
+        let Some(session) = s.session.filter(|_| s.locked.is_some() && Now::read().stands()) else {
             // (it goes on, or `end` has closed it)
             if let Some(session) = self.held.take() {
                 signal(&session, libc::SIGCONT);
@@ -950,7 +1030,7 @@ impl Alone {
             return;
         }
         self.looked = Some(Instant::now());
-        let all: Vec<i32> = procs::scan().into_iter().filter(|p| p.var(GAME_VAR) == Some(&session) && p.comm != "wineserver").map(|p| p.pid).collect();
+        let all: Vec<i32> = procs::scan().into_iter().filter(|p| p.var(GAME_VAR) == Some(&session) && p.comm != "wineserver" && !p.var(ID_VAR).is_some_and(stuck::closing)).map(|p| p.pid).collect();
         if !all.is_empty() && !all.iter().any(|p| is_run(*p)) {
             procs::signal(&all, libc::SIGSTOP);
             self.held = Some(session);
@@ -997,14 +1077,50 @@ fn called_before(c: &Here) {
     if !own.is_empty() && text(CALLED_BY_DESK) == c.name && !name_is_fixed() {
         name_visitor(&own, &[], None);
     }
+    speak(&text(LANGUAGE));
+}
+const LANGUAGE: &str = "language";
+
+/// When games were last played, by their names in Pogue.
+pub type Played = std::collections::BTreeMap<String, u64>;
+const PLAYED: &str = "played";
+/// So many of them are remembered, the last ones.
+const PLAYED_MOST: usize = 200;
+
+fn played_before(c: &Here) -> Played {
+    match c.settings.get(PLAYED) {
+        Some(Value::Text(t)) => serde_json::from_str(t).unwrap_or_default(),
+        _ => Played::new(),
+    }
+}
+/// With what was played in this session.
+pub fn played(before: &Played) -> Played {
+    let mut all = before.clone();
+    for (id, at) in play::last_played().into_iter().filter(|p| p.1 > 0) {
+        let was = all.entry(id).or_default();
+        *was = at.max(*was);
+    }
+    all
+}
+fn played_text(all: Played) -> String {
+    let mut all: Vec<(String, u64)> = all.into_iter().collect();
+    all.sort_by_key(|p| std::cmp::Reverse(p.1));
+    all.truncate(PLAYED_MOST);
+    serde_json::to_string(&all.into_iter().collect::<Played>()).unwrap_or_default()
 }
 
 /// What the customer of this session is called now, if it isn't what the desk calls them.
 fn chosen(c: &Here) -> std::collections::BTreeMap<String, Value> {
-    match shown_name().filter(|n| *n != c.name && !name_is_fixed()) {
+    let mut all: std::collections::BTreeMap<String, Value> = match shown_name().filter(|n| *n != c.name && !name_is_fixed()) {
         Some(n) => [(CALLED.to_string(), Value::Text(n)), (CALLED_BY_DESK.to_string(), Value::Text(c.name.clone()))].into(),
         None => Default::default(),
+    };
+    all.extend(language().map(|l| (LANGUAGE.to_string(), Value::Text(l))));
+    let played = played(&played_before(c));
+    if !played.is_empty() {
+        all.insert(PLAYED.into(), Value::Text(played_text(played)));
     }
+    all
 }
 
 /// Put what the desk had of a customer in place, and say how far it is. `without`: what can't be used is left out.
@@ -1155,7 +1271,26 @@ pub fn order(a: &Arcade, shown: &Mutex<Shown>, taken: &[String], line: &str) -> 
         "set" => Command::SetTime { secs },
         "lock" => Command::Lock,
         "unlock" => Command::Unlock,
+        "off" => Command::LogOff,
+        // (as a visitor does)
+        "login" => {
+            use pogue_arcade_protocol::message::{Secret, Wish};
+            let (login, pin) = rest.split_once(' ').unwrap_or((rest, ""));
+            let Some(id) = a.ask_desk(Wish::LogIn { login: Secret(login.into()), pin: Secret(pin.into()), code: None }) else { return "no".into() };
+            let until = Instant::now() + Duration::from_secs(20);
+            while a.said(&id).is_none() && Instant::now() < until {
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            return format!("{:?}", a.said(&id));
+        }
+        "played" => return serde_json::json!(held(shown).played).to_string(),
+        "speaks" => return language().unwrap_or_default(),
+        "break" => Command::Pause,
+        "back" => return format!("{:?}", a.resume(rest)),
+        "language" => { speak(rest); return "ok".into() }
         "end" => Command::EndSession,
+        "close" => Command::CloseGame { game: rest.into(), by: String::new() },
+        "running" => return serde_json::json!(stuck::running().iter().map(|r| (&r.id, &r.title)).collect::<Vec<_>>()).to_string(),
         "message" => Command::Message { text: rest.into() },
         // (as the desk asks for them)
         "games" => return serde_json::json!(contents::games().iter().map(|g| (&g.id, &g.title, &g.kind, g.size, g.shown)).collect::<Vec<_>>()).to_string(),
@@ -1287,12 +1422,16 @@ mod tests {
 
     #[test]
     fn who_may_play_now() {
-        let now = Now { session: "ab".into(), boot: boot(), until: clock() + 60_000, ending: false };
+        let now = Now { session: "ab".into(), boot: boot(), until: clock() + 60_000, ..Default::default() };
         assert_eq!(now.playing(), Some("ab"));
         assert_eq!(Now { until: 0, ..now.clone() }.playing(), None);
         // the time of before the computer was started again is no time
         assert_eq!(Now { boot: "other".into(), ..now.clone() }.playing(), None);
         assert_eq!(Now { session: "../ab".into(), ..now }.playing(), None);
         assert_eq!(Now::default().playing(), None);
+        // in a break the games go on, and nothing new is started
+        let away = Now { session: "ab".into(), boot: boot(), away: clock() + 60_000, ..Default::default() };
+        assert!(away.playing().is_none() && !away.stands());
+        assert!(Now { away: clock().saturating_sub(1), ..away.clone() }.stands() && Now { boot: "other".into(), ..away }.stands());
     }
 }

@@ -55,7 +55,7 @@ fn rows() -> [&'static str; 4] {
 
 impl Gui {
     /// Whether they use a controller or a finger, and so need letters on the screen.
-    fn letters_wanted(&mut self, ctx: &egui::Context) -> bool {
+    pub(super) fn letters_wanted(&mut self, ctx: &egui::Context) -> bool {
         let v = &mut self.arcade_ui.visitor;
         if self.pad_last != v.pad {
             v.pad = self.pad_last;
@@ -212,16 +212,6 @@ impl Gui {
         }
     }
 
-    /// In the top bar: who plays here. It opens the window to change it.
-    pub(super) fn name_button(&mut self, ui: &mut egui::Ui) {
-        let name = RichText::new(crate::net::lobby::player_name(&self.settings)).size(15.0);
-        if arcade::name_is_fixed() {
-            ui.add(egui::Label::new(name).truncate());
-        } else if ui.add(egui::Button::new(name).truncate()).on_hover_text(t!("Change your name…")).clicked() {
-            self.arcade_ui.visitor.window = true;
-        }
-    }
-
     /// The name, where it can be changed: in the window with the others, and in one of its own.
     pub(super) fn visitors_name(&mut self, ui: &mut egui::Ui) {
         let now = crate::net::lobby::player_name(&self.settings);
@@ -241,7 +231,13 @@ impl Gui {
         if let Some(n) = &self.arcade_ui.visitor.became {
             ui.label(t!("You are now called {name}.", name = n));
         }
-        ui.dim(if self.visitors_together() { t!("The others see it, and so do your games. It goes when your session ends.") } else { t!("Your games see it. It goes when your session ends.") });
+        let customer = self.station().and_then(|a| a.status().session).is_some_and(|s| s.customer.is_some());
+        ui.dim(match (self.visitors_together(), customer) {
+            (true, true) => t!("The others see it, and so do your games."),
+            (false, true) => t!("Your games see it."),
+            (true, false) => t!("The others see it, and so do your games. It goes when your session ends."),
+            (false, false) => t!("Your games see it. It goes when your session ends."),
+        });
         if !self.running.is_empty() {
             ui.dim(t!("Games you have open get the new name at their next start."));
         }

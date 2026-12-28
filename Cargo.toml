@@ -22,7 +22,7 @@ tar = "0.4"
 zip = { version = "2", default-features = false, features = ["deflate"] }
 libc = "0.2"
 zbus = { version = "5", default-features = false, features = ["blocking-api", "async-io"] }
-x11rb = { version = "0.13", features = ["randr", "shape"] }
+x11rb = { version = "0.13", features = ["randr", "shape", "xinput"] }
 snow = "0.10"
 spake2 = "0.4.0"
 mdns-sd = "0.23.0"
@@ -39,7 +39,7 @@ unicode-segmentation = "1.13"
 
 [dev-dependencies]
 ab_glyph = "0.2"
-x11rb = { version = "0.13", features = ["randr", "shape", "xtest"] }
+x11rb = { version = "0.13", features = ["randr", "shape", "xinput", "xtest"] }
 
 # text in every script, and right-to-left interfaces: src/text/shaping.rs in it
 [patch.crates-io]

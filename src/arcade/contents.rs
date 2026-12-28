@@ -136,6 +136,9 @@ pub fn show(id: &str, shown: bool) -> Result<(), String> {
 
 const THEMES: [(&str, Theme); 3] = [("system", Theme::System), ("light", Theme::Light), ("dark", Theme::Dark)];
 
+/// Before the name of a console: how large the pictures of its games are.
+const RESOLUTION: &str = "resolution.";
+
 /// What the desk may set, how it is, and what it takes. Nothing here leads to a file or an address, or opens the lock.
 pub fn settings() -> Vec<Setting> {
     let s = Settings::load();
@@ -149,9 +152,18 @@ pub fn settings() -> Vec<Setting> {
         on("reduce_motion", s.reduce_motion),
         on("live_tiles", s.live_tiles),
         on("fullscreen_games", s.fullscreen_games),
+        on("tile_web", s.tile_web),
+        on("playstation_saves_power", s.playstation_saves_power),
+        on("playstation_circle", s.playstation_circle),
+        on("spread_instances", s.spread_instances),
+        on("heavy_instances", s.heavy_instances),
+        on("tray_icon", s.tray_icon),
+        on("ge_proton_by_default", s.ge_proton_by_default),
         Setting { name: "gamertag".into(), value: Value::Text(s.gamertag.clone()), takes: Takes::Text { longest: util::GAMERTAG_MAX as u32 } },
     ];
     all.extend(PRIVILEGES.iter().map(|p| on(&format!("allow.{}", p.key), !s.denied.iter().any(|d| d == p.key))));
+    all.extend(Console::ALL.into_iter().filter(|c| c.installed() && !c.sizes().is_empty())
+        .map(|c| one_of(&format!("{RESOLUTION}{}", c.source().key()), c.setting_size(&s), c.sizes().iter().map(|x| x.0).collect())));
     let c = Config::load();
     all.extend(super::LOCK_TEXTS.iter().map(|t| Setting {
         name: format!("lock.{t}"),
@@ -179,6 +191,20 @@ fn set_in(s: &mut Settings, name: &str, value: &Value) -> bool {
         ("reduce_motion", Value::On(on)) => s.reduce_motion = *on,
         ("live_tiles", Value::On(on)) => s.live_tiles = *on,
         ("fullscreen_games", Value::On(on)) => s.fullscreen_games = *on,
+        ("tile_web", Value::On(on)) => s.tile_web = *on,
+        ("playstation_saves_power", Value::On(on)) => s.playstation_saves_power = *on,
+        ("playstation_circle", Value::On(on)) => s.playstation_circle = *on,
+        ("spread_instances", Value::On(on)) => s.spread_instances = *on,
+        ("heavy_instances", Value::On(on)) => s.heavy_instances = *on,
+        ("tray_icon", Value::On(on)) => s.tray_icon = *on,
+        ("ge_proton_by_default", Value::On(on)) => s.ge_proton_by_default = *on,
+        (n, Value::Text(size)) if n.starts_with(RESOLUTION) => {
+            let console = Console::ALL.into_iter().find(|c| c.source().key() == &n[RESOLUTION.len()..]);
+            match console.and_then(|c| Some((c, c.sizes().into_iter().find(|x| x.0 == size)?.0))) {
+                Some((c, size)) => c.set_setting_size(s, size),
+                None => return false,
+            }
+        }
         ("gamertag", Value::Text(t)) => s.gamertag = util::clean_gamertag(t),
         (n, Value::On(on)) => match n.strip_prefix("allow.").and_then(|k| PRIVILEGES.iter().find(|p| p.key == k)) {
             Some(p) => {
@@ -434,4 +460,36 @@ pub fn remove(id: &str) -> Result<(), String> {
     let mut c = Config::load();
     c.hidden.retain(|k| k != id);
     c.save()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_size_for_each_console() {
+        let mut s = Settings::default();
+        let text = |t: &str| Value::Text(t.into());
+        for c in Console::ALL.into_iter().filter(|c| !c.sizes().is_empty()) {
+            let name = format!("{RESOLUTION}{}", c.source().key());
+            for (size, _) in c.sizes() {
+                assert!(set_in(&mut s, &name, &text(size)));
+                assert_eq!(c.setting_size(&s), size);
+            }
+            assert!(!set_in(&mut s, &name, &text("77")) && !set_in(&mut s, &name, &Value::On(true)));
+            assert!(set_in(&mut s, &name, &text("auto")));
+        }
+        assert!(s.console_resolutions.is_empty());
+        assert!(!set_in(&mut s, "resolution.toaster", &text("2")) && !set_in(&mut s, "resolution.flash", &text("2")));
+    }
+
+    #[test]
+    fn what_is_on_or_off() {
+        let mut s = Settings::default();
+        for name in ["tile_web", "playstation_saves_power", "playstation_circle", "spread_instances", "heavy_instances", "ge_proton_by_default"] {
+            assert!(set_in(&mut s, name, &Value::On(true)) && !set_in(&mut s, name, &Value::Number(1)));
+        }
+        assert!(s.tile_web && s.playstation_saves_power && s.playstation_circle && s.spread_instances && s.heavy_instances && s.ge_proton_by_default);
+        assert!(set_in(&mut s, "spread_instances", &Value::On(false)) && !s.spread_instances);
+    }
 }

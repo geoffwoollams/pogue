@@ -123,11 +123,19 @@ fn read_deck_quit(mut file: std::fs::File) {
     let mut buf = [0u8; 64];
     let mut held_since: Option<std::time::Instant> = None;
     let mut fired = false;
+    let mut sticks: [crate::arcade::touched::Axis; 4] = Default::default();
     while let Ok(n) = file.read(&mut buf) {
         if n < 12 || buf[2] != 0x09 {
             continue;
         }
         let buttons = u32::from_le_bytes([buf[8], buf[9], buf[10], buf[11]]);
+        // (somebody is there: any button, or a stick, which are at byte 48)
+        if buttons != 0 {
+            crate::arcade::touched::now();
+        }
+        for (i, s) in sticks.iter_mut().enumerate().filter(|_| n >= 56) {
+            s.is(i16::from_le_bytes([buf[48 + 2 * i], buf[49 + 2 * i]]).into(), 65535);
+        }
         if buttons & (B | VIEW) == B | VIEW {
             let since = *held_since.get_or_insert_with(|| {
                 // the menu at once: the quit's hold then never counts
@@ -269,6 +277,8 @@ fn read_device(mut file: std::fs::File, tx: &Sender<PadEvent>, wake: &dyn Fn()) 
         None => 0.0,
     };
     let mut st = State::default();
+    // (every stick and trigger that says how far it goes)
+    let mut axes: std::collections::HashMap<u16, (crate::arcade::touched::Axis, i32)> = (0..ABS_HAT0X).filter_map(|c| range(c).map(|(min, max)| (c, (Default::default(), max - min)))).collect();
     // View and B held together: a game's quit, after QUIT_HOLD (any change in between starts it again)
     let (mut b, mut select) = (false, false);
     let quit_gen = Arc::new(std::sync::atomic::AtomicU64::new(0));
@@ -283,6 +293,12 @@ fn read_device(mut file: std::fs::File, tx: &Sender<PadEvent>, wake: &dyn Fn()) 
             let _ = tx.send(e);
             wake();
         };
+        match t {
+            EV_KEY => crate::arcade::touched::now(),
+            EV_ABS if code >= ABS_HAT0X && value != 0 => crate::arcade::touched::now(),
+            EV_ABS => axes.get_mut(&code).into_iter().for_each(|(a, range)| a.is(value, *range)),
+            _ => {}
+        }
         if t == EV_KEY && matches!(code, BTN_EAST | BTN_SELECT | BTN_BASE4 | BTN_BASE3) && value != 2 {
             if matches!(code, BTN_EAST | BTN_BASE4) { b = value != 0 } else { select = value != 0 }
             let gen = quit_gen.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1;

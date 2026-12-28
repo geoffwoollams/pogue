@@ -157,7 +157,7 @@ fn main() {
     if !std::env::args().skip(1).any(|a| a == "--version" || a == "-V" || a == "--help" || a == "-h") {
         migrate::run();
     }
-    i18n::set(settings::Settings::load().language.as_deref());
+    i18n::set(arcade::language_or(settings::Settings::load().language.as_deref()).as_deref());
     let mut args = std::env::args().skip(1);
     let mut files = Vec::new();
     let mut select = None;

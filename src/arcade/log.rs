@@ -90,6 +90,11 @@ impl Game {
     }
 }
 
+/// What a game that runs is called.
+pub fn title(key: &str) -> Option<String> {
+    Some(read_json::<Game>(&file(key)).title).filter(|t| !t.is_empty())
+}
+
 /// What this `--run` process is about to start.
 pub fn starts(a: &crate::apps::App) {
     if is_on() {
