@@ -4334,7 +4334,7 @@ msgid "Or choose a town or city"
 msgstr ""
 
 #: src/ui/runners.rs:133
-msgid "Ordinary Windows games, 32-bit and 64-bit, that have no runner chosen in their options and haven't been started yet. Those you have played stay on the runner they have, and what is installed from a disc image begins with wine-pogue. Store apps, DOS and Windows 3.x games always run with it."
+msgid "Ordinary Windows games, 32-bit and 64-bit, that have no runner chosen in their options and haven't been started yet. Those you have played stay on the runner they have, and what is installed from a disc image begins with wine-pogue. Store apps, DOS and Windows 3.x games always run with wine-pogue."
 msgstr ""
 
 #: src/settings.rs:435
@@ -7769,10 +7769,6 @@ msgstr ""
 msgid "What was sent isn't the game of the invite."
 msgstr ""
 
-#: src/ui/account.rs:78
-msgid "What you did last is still at another computer that can't be reached. Ask at the desk."
-msgstr ""
-
 #: src/ui/account.rs:389
 msgid "What you save is kept for your next visit, and so are your name and your language."
 msgstr ""
@@ -8113,7 +8109,7 @@ msgid "You are logged in at {computer}. Log off there first."
 msgstr ""
 
 #: src/ui/account.rs:499
-msgid "You are logged in at {n} computer."
+msgid "You are logged in at {n} computer: your time runs that many times as fast."
 msgid_plural "You are logged in at {n} computers at once: your time runs that many times as fast."
 msgstr[0] ""
 msgstr[1] ""
@@ -8152,6 +8148,10 @@ msgstr ""
 
 #: src/ui/dialogs.rs:409
 msgid "You have {version}."
+msgstr ""
+
+#: src/ui/account.rs:78
+msgid "You may still be logged in at another computer, and it can't be reached. Ask at the desk."
 msgstr ""
 
 #: src/ui/account.rs:491

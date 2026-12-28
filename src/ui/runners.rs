@@ -131,7 +131,7 @@ impl Gui {
         }
         let f = Family::GeProton;
         let mut hint = t!("Ordinary Windows games, 32-bit and 64-bit, that have no runner chosen in their options and haven't been started yet. Those you have played stay on the \
-                           runner they have, and what is installed from a disc image begins with wine-pogue. Store apps, DOS and Windows 3.x games always run with it.").to_string();
+                           runner they have, and what is installed from a disc image begins with wine-pogue. Store apps, DOS and Windows 3.x games always run with wine-pogue.").to_string();
         if !f.installed() {
             hint = format!("{hint}\n{}", t!("Ticking this downloads GE-Proton ({size}).", size = util::human_size(f.size())));
         }

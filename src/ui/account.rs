@@ -75,7 +75,7 @@ fn no(s: &Said) -> String {
         Said::Wait { secs } => tn!(*secs, "Too many tries. Try again in {n} second.", "Too many tries. Try again in {n} seconds."),
         Said::NoCredit => t!("There is no time left on it. You can get more at the desk.").into(),
         Said::IsAt { station } => t!("You are logged in at {computer}. Log off there first.", computer = station),
-        Said::Elsewhere => t!("What you did last is still at another computer that can't be reached. Ask at the desk.").into(),
+        Said::Elsewhere => t!("You may still be logged in at another computer, and it can't be reached. Ask at the desk.").into(),
         Said::NeedsAccount => t!("This code is for people with an account: log in first, then use it under “My account”.").into(),
         Said::UsedBefore => t!("You have used this code before.").into(),
         Said::BadLogin => t!("Choose another email address or username: this one is taken or can't be used.").into(),
@@ -496,7 +496,7 @@ impl Gui {
             ui.dim(t!("Some of your time expires on {time}", time = util::date_and_time(shown.expires)));
         }
         if shown.places > 1 {
-            ui.dim(tn!(shown.places as u64, "You are logged in at {n} computer.", "You are logged in at {n} computers at once: your time runs that many times as fast."));
+            ui.dim(tn!(shown.places as u64, "You are logged in at {n} computer: your time runs that many times as fast.", "You are logged in at {n} computers at once: your time runs that many times as fast."));
         }
         ui.add_space(6.0);
         if self.arcade_ui.account.leaving {
