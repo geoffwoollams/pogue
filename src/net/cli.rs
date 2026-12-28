@@ -416,6 +416,8 @@ impl FamilyOrders {
             "cancel" => { self.stop.store(true, std::sync::atomic::Ordering::SeqCst); true.into() }
             "end" => serde_json::json!(known.map(|c| family::disconnect(&self.hub, &c))),
             "happened" => serde_json::json!(self.hub.family.happened().into_iter().map(|h| match h { family::Happened::Ended(n) => n }).collect::<Vec<_>>()),
+            "arcade" if arg == "on" => serde_json::json!(crate::arcade::turn_on(Some("2468"))),
+            "arcade" => serde_json::json!(crate::arcade::turn_off()),
             "nobody-here" => { self.hub.family.set_can_ask(false); true.into() }
             // anything at all, and what is answered
             "raw" => serde_json::json!(peer.map(|p| family::raw(&self.hub, &p, words[2]))),

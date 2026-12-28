@@ -52,7 +52,7 @@ pub(super) struct Family {
     /// Kinds of what games run on that are picked, by their labels.
     kinds: BTreeSet<String>,
     /// Whether to take what can't be checked: from whom, what, and where the answer goes.
-    unchecked: Vec<(String, String, std::sync::mpsc::Sender<bool>)>,
+    unchecked: Vec<(String, String, std::sync::mpsc::Sender<bool>, std::sync::Weak<()>)>,
 }
 
 impl Family {
@@ -172,13 +172,15 @@ impl Gui {
         self.unchecked_window(ctx);
     }
 
-    pub(super) fn family_ask_unchecked(&mut self, peer: String, what: String, reply: std::sync::mpsc::Sender<bool>) {
-        self.family.unchecked.push((peer, what, reply));
+    pub(super) fn family_ask_unchecked(&mut self, peer: String, what: String, reply: std::sync::mpsc::Sender<bool>, waits: std::sync::Weak<()>) {
+        self.family.unchecked.push((peer, what, reply, waits));
     }
 
     /// Nothing here can say whether some of it is right: the player does.
     fn unchecked_window(&mut self, ctx: &egui::Context) {
-        let Some((name, what, reply)) = self.family.unchecked.first() else { return };
+        // (a job that was stopped waits for no answer)
+        self.family.unchecked.retain(|u| u.3.strong_count() > 0);
+        let Some((name, what, reply, _)) = self.family.unchecked.first() else { return };
         let mut said = None;
         let width = (ctx.screen_rect().width() - 60.0).clamp(240.0, 480.0);
         egui::Window::new(t!("Take these from {name} unchecked?", name)).id(egui::Id::new("family-unchecked")).collapsible(false).resizable(false)
@@ -260,6 +262,7 @@ impl Gui {
     fn what_it_means(&self, ui: &mut egui::Ui, name: &str) {
         point(ui, t!("From then on, {name} can see the games on this computer and copy them at any time, without asking you. You can do the same there.", name).as_ref());
         point(ui, t!("Your saves, play time and player name aren't shared, and neither are games you have hidden. Nobody can change or delete anything on the other computer."));
+        point(ui, t!("DOS and Windows 3.x games keep their saves in their own folder: those come along with the game."));
         point(ui, t!("Either of you can disconnect at any time."));
     }
 
@@ -775,7 +778,9 @@ impl Gui {
             "family-unchecked" => {
                 let what = [t!("What Windows games run on").to_string(), t!("What {console} games run on", console = "PlayStation 2")].join(", ");
                 // (nobody waits for the answer)
-                self.family_ask_unchecked(name.into(), what, std::sync::mpsc::channel().0);
+                let waits = std::sync::Arc::new(());
+                self.family_ask_unchecked(name.into(), what, std::sync::mpsc::channel().0, std::sync::Arc::downgrade(&waits));
+                std::mem::forget(waits);
             }
             _ => {
                 let n = match which { "family-empty" => 0, "family-many" => 3000, _ => 7 };

@@ -53,6 +53,8 @@ const SIZE_LIFE: Duration = Duration::from_secs(900);
 const ASK_AGAIN: Duration = Duration::from_secs(20);
 /// How long a game goes on being asked for when the other computer is away.
 const BACK_WITHIN: Duration = Duration::from_secs(300);
+/// How long another computer may take to say what it wants of what it was told: a place is held for it meanwhile.
+const ANSWER_WITHIN: Duration = Duration::from_secs(5 * 60);
 
 /// A game somebody shares.
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
@@ -243,9 +245,32 @@ fn alter(file: &Path, key: &str, to: impl FnOnce(Option<Connected>) -> Option<Co
     std::fs::set_permissions(file, std::os::unix::fs::PermissionsExt::from_mode(0o600)).map_err(fail)
 }
 
-/// Whether computers connected with this one are to find it, also while its window is closed.
+/// Whether computers connected with this one are to find it, also while its window is closed. (The same with none connected:
+/// that is nobody else's business.)
 pub fn is_there(s: &Settings) -> bool {
-    s.takes_offers() && read(&file()).is_ok_and(|l| !l.is_empty())
+    s.takes_offers()
+}
+
+/// How it is with a computer that takes something from here.
+#[derive(PartialEq)]
+enum Still {
+    Connected,
+    /// It isn't connected, or not any more.
+    Stranger,
+    /// Nothing is given at the moment, which ends nothing: other Pogues aren't to find this one, it is in arcade mode, or the
+    /// list can't be read.
+    Shut,
+}
+
+fn still(hub: &Hub, key: &str) -> Still {
+    if !Settings::load().takes_offers() {
+        return Still::Shut;
+    }
+    match hub.family.find(key) {
+        Ok(Some(_)) => Still::Connected,
+        Ok(None) => Still::Stranger,
+        Err(_) => Still::Shut,
+    }
 }
 
 /// Messages answered here.
@@ -279,16 +304,20 @@ impl Family {
         all
     }
 
-    /// (a list that can't be read isn't a no: that would end it for good)
+    /// (a list that can't be read isn't a no, nor is arcade mode: that would end it for good)
     fn find(&self, key: &str) -> Result<Option<Connected>, String> {
-        if crate::arcade::is_on() || self.lock().ended.contains(key) {
+        if crate::arcade::is_on() {
+            return Err("in arcade mode".into());
+        }
+        if self.lock().ended.contains(key) {
             return Ok(None);
         }
         Ok(read(&file())?.into_iter().find(|c| c.key == key))
     }
 
-    fn has(&self, key: &str) -> bool {
-        self.find(key).is_ok_and(|c| c.is_some())
+    /// Whether it is known to have ended.
+    fn is_over(&self, key: &str) -> bool {
+        matches!(self.find(key), Ok(None))
     }
 
     /// The same for somebody who may be being connected right now: until that is settled there is no answer.
@@ -517,17 +546,18 @@ fn call(hub: &Hub, peer: &Peer) -> Result<Channel, Trouble> {
 
 /// One of those connected with this computer, where it is now.
 fn call_connected(hub: &Hub, c: &Connected) -> Result<Channel, Trouble> {
-    if !hub.family.has(&c.key) {
+    if hub.family.find(&c.key)?.is_none() {
         return Err(Trouble::Shut(Shut::Stranger));
     }
     let peer = hub.peer(&c.id()).ok_or_else(|| Trouble::Away(t!("{name} can't be reached", name = c.name).into()))?;
     call(hub, &peer)
 }
 
-/// The next message that isn't Wait; what is shut is an error.
-fn answer_of(hub: &Hub, c: &Connected, ch: &mut Channel, limit: usize) -> Result<Msg, Trouble> {
+/// The next message that isn't Wait; what is shut is an error. `stop`: nobody waits for it any more.
+fn answer_of(hub: &Hub, c: &Connected, ch: &mut Channel, limit: usize, stop: &dyn Fn() -> bool) -> Result<Msg, Trouble> {
     loop {
         match ch.recv_json::<Msg>(limit)? {
+            Msg::Wait if stop() => return Err(Trouble::Away("given up here".into())),
             Msg::Wait => continue,
             Msg::Shut { why } => {
                 if why == Shut::Stranger {
@@ -661,7 +691,10 @@ pub(super) fn answer(hub: &Arc<Hub>, mut ch: Channel, theirs: &Hello, mut msg: M
     let mut line = None;
     loop {
         let start = Instant::now();
-        // (each time: it may have ended meanwhile)
+        // (each time: it may have ended meanwhile, or been shut)
+        if !matches!(msg, Msg::Disconnect) && !Settings::load().takes_offers() {
+            return Err("not accepting".into());
+        }
         let Some(who) = hub.family.find_settled(&key)? else { return ch.send_json(&Msg::Shut { why: Shut::Stranger }) };
         match msg {
             Msg::Take { id: game, has } => return give(hub, ch, theirs, &who, What::Game(game, has)),
@@ -756,10 +789,22 @@ fn give(hub: &Arc<Hub>, mut ch: Channel, theirs: &Hello, who: &Connected, what: 
     }
     let _given = Given(hub, stop.clone());
     let _packed = crate::given::uses_packed();
+    let playing = AtomicBool::new(false);
+    // why it can't go on, if so
+    let over = || match still(hub, &who.key) {
+        Still::Stranger => Some(Ok(Shut::Stranger)),
+        Still::Shut => Some(Err("not accepting any more".to_string())),
+        _ if playing.load(Ordering::SeqCst) => Some(Ok(Shut::Playing)),
+        _ if stopped(&hub.family.lock()) => Some(Ok(Shut::Stopped)),
+        _ if stop.load(Ordering::SeqCst) => Some(Err("another line took its place".to_string())),
+        _ => None,
+    };
+    let end = |ch: &mut Channel, why: Result<Shut, String>| why.and_then(|why| shut(ch, why));
     // (it may have ended before this one could be stopped)
-    if !hub.family.has(&who.key) {
-        return shut(&mut ch, Shut::Stranger);
+    if let Some(why) = over() {
+        return end(&mut ch, why);
     }
+    let mut play_key = None;
     let same = theirs.same_kind(crate::arch::Arch::HERE);
     let begin = |title: String| {
         if let Some(g) = hub.family.lock().giving.iter_mut().find(|g| Arc::ptr_eq(&g.stop, &stop)) {
@@ -775,6 +820,7 @@ fn give(hub: &Arc<Hub>, mut ch: Channel, theirs: &Hello, who: &Connected, what: 
             if crate::play::all_running().contains(&app.play_key()) {
                 return shut(&mut ch, Shut::Playing);
             }
+            play_key = Some(app.play_key());
             begin(clean_title(&shared.title));
             let (plan, needed) = meanwhile(&mut ch, || {
                 let needed = if same { parts::needed_there(std::slice::from_ref(&app), has) } else { Vec::new() };
@@ -790,16 +836,26 @@ fn give(hub: &Arc<Hub>, mut ch: Channel, theirs: &Hello, who: &Connected, what: 
         }
     };
     drop(preparing);
-    if !hub.family.has(&who.key) {
-        return shut(&mut ch, Shut::Stranger);
-    }
-    if stopped(&hub.family.lock()) {
-        return shut(&mut ch, Shut::Stopped);
+    // (somebody may have begun to play it since)
+    let look = || if play_key.as_ref().is_some_and(|k| crate::play::all_running().contains(k)) {
+        playing.store(true, Ordering::SeqCst);
+    };
+    look();
+    if let Some(why) = over() {
+        return end(&mut ch, why);
     }
     let (size, item) = plan.manifest.games.first().map(|g| (g.size.max(1), g.id.clone())).unwrap_or_default();
     ch.send_json(&Msg::About(About { size, item, parts: needed.iter().map(|h| h.part.clone()).collect(), not }))?;
+    // (somebody may be asked there: it says so every few seconds)
+    let asked = Instant::now();
     let wanted = loop {
-        match ch.recv_json::<Msg>(proto::OFFER_LIMIT)? {
+        let msg = ch.recv_json::<Msg>(proto::OFFER_LIMIT)?;
+        look();
+        if let Some(why) = over() {
+            return end(&mut ch, why);
+        }
+        match msg {
+            Msg::Wait if asked.elapsed() > ANSWER_WITHIN => return Err("nobody answered there".into()),
             Msg::Wait => continue,
             Msg::Parts { wanted } => break wanted,
             Msg::Cancel { .. } => return Ok(()),
@@ -809,14 +865,19 @@ fn give(hub: &Arc<Hub>, mut ch: Channel, theirs: &Hello, who: &Connected, what: 
     let (tx, rx) = std::sync::mpsc::channel::<(usize, Said)>();
     let ctx = Ctx::watched(tx, stop.clone());
     let done = std::thread::scope(|s| {
-        let (hub, stop, key) = (hub.clone(), stop.clone(), who.key.clone());
+        let (hub, stop, key, look, playing) = (hub.clone(), stop.clone(), who.key.clone(), &look, &playing);
+        let mut looked = Instant::now();
         s.spawn(move || for (_, e) in rx {
             if let Said::Progress(p) = e {
                 if let Some(g) = hub.family.lock().giving.iter_mut().find(|g| Arc::ptr_eq(&g.stop, &stop)) {
                     g.progress = p.unwrap_or(0.0).clamp(0.0, 1.0);
                 }
-                // (whoever changed the file, or turned arcade mode on)
-                if !hub.family.has(&key) {
+                if looked.elapsed() > Duration::from_secs(1) {
+                    looked = Instant::now();
+                    look();
+                }
+                // (whoever changed the file, a setting, or turned arcade mode on)
+                if playing.load(Ordering::SeqCst) || still(&hub, &key) != Still::Connected {
                     stop.store(true, Ordering::SeqCst);
                 }
                 hub.wake();
@@ -832,15 +893,14 @@ fn give(hub: &Arc<Hub>, mut ch: Channel, theirs: &Hello, who: &Connected, what: 
     use super::send::Stop;
     match done {
         Ok(()) => Ok(()),
-        Err(_) if !hub.family.has(&who.key) => shut(&mut ch, Shut::Stranger),
-        Err(_) if stopped(&hub.family.lock()) => shut(&mut ch, Shut::Stopped),
-        // (another line of the same computer took its place)
-        Err(_) if stop.load(Ordering::SeqCst) => Err("another line took its place".into()),
-        Err(Stop::Cut(e)) => Err(e),
-        Err(Stop::Fatal(e)) => {
-            let _ = ch.send_json(&Msg::Cancel { reason: e.clone() });
-            Err(e)
-        }
+        Err(e) => match (over(), e) {
+            (Some(why), _) => end(&mut ch, why),
+            (None, Stop::Cut(e)) => Err(e),
+            (None, Stop::Fatal(e)) => {
+                let _ = ch.send_json(&Msg::Cancel { reason: e.clone() });
+                Err(e)
+            }
+        },
     }
 }
 
@@ -972,7 +1032,7 @@ fn look(hub: &Arc<Hub>, who: &Connected, seen: &Mutex<Seen>, stop: &AtomicBool) 
     let mut line: Option<Channel> = None;
     let mut asked: Option<Instant> = None;
     while !stop.load(Ordering::SeqCst) {
-        let r = look_once(hub, who, seen, &mut line, &mut asked);
+        let r = look_once(hub, who, seen, stop, &mut line, &mut asked);
         let Err(t) = r else {
             std::thread::sleep(Duration::from_millis(50));
             continue;
@@ -992,7 +1052,7 @@ fn look(hub: &Arc<Hub>, who: &Connected, seen: &Mutex<Seen>, stop: &AtomicBool) 
     }
 }
 
-fn look_once(hub: &Arc<Hub>, who: &Connected, seen: &Mutex<Seen>, line: &mut Option<Channel>, asked: &mut Option<Instant>) -> Result<(), Trouble> {
+fn look_once(hub: &Arc<Hub>, who: &Connected, seen: &Mutex<Seen>, stop: &AtomicBool, line: &mut Option<Channel>, asked: &mut Option<Instant>) -> Result<(), Trouble> {
     let lock = || seen.lock().unwrap_or_else(|e| e.into_inner());
     let ch = match line {
         Some(ch) => ch,
@@ -1000,12 +1060,12 @@ fn look_once(hub: &Arc<Hub>, who: &Connected, seen: &Mutex<Seen>, line: &mut Opt
     };
     if asked.is_none_or(|t| t.elapsed() > ASK_AGAIN) {
         // (ended here meanwhile)
-        if !hub.family.has(&who.key) {
+        if hub.family.find(&who.key)?.is_none() {
             return Err(Trouble::Shut(Shut::Stranger));
         }
         let rev = lock().rev.clone();
         ch.send_json(&Msg::Library { seen: rev })?;
-        let Msg::Shelf(s) = answer_of(hub, who, ch, SHELF_LIMIT)? else { return Err(Trouble::Wrong(t!("The other computer sent something it shouldn't have").into())) };
+        let Msg::Shelf(s) = answer_of(hub, who, ch, SHELF_LIMIT, &|| stop.load(Ordering::SeqCst))? else { return Err(Trouble::Wrong(t!("The other computer sent something it shouldn't have").into())) };
         *asked = Some(Instant::now());
         // (called something else since)
         let name = clean_name(&s.name);
@@ -1024,7 +1084,7 @@ fn look_once(hub: &Arc<Hub>, who: &Connected, seen: &Mutex<Seen>, line: &mut Opt
     }
     if lock().things_wanted {
         ch.send_json(&Msg::Things)?;
-        let Msg::Stock { things } = answer_of(hub, who, ch, proto::OFFER_LIMIT)? else { return Err(Trouble::Wrong(t!("The other computer sent something it shouldn't have").into())) };
+        let Msg::Stock { things } = answer_of(hub, who, ch, proto::OFFER_LIMIT, &|| stop.load(Ordering::SeqCst))? else { return Err(Trouble::Wrong(t!("The other computer sent something it shouldn't have").into())) };
         let all = (sound_things(things), parts::in_place());
         let mut s = lock();
         (s.things, s.things_wanted) = (Some(Arc::new(all)), false);
@@ -1043,7 +1103,7 @@ fn look_once(hub: &Arc<Hub>, who: &Connected, seen: &Mutex<Seen>, line: &mut Opt
         return Ok(());
     }
     ch.send_json(&Msg::Pictures { ids: ids.clone() })?;
-    let Msg::Pictured { pictures } = answer_of(hub, who, ch, PICTURES_LIMIT)? else { return Err(Trouble::Wrong(t!("The other computer sent something it shouldn't have").into())) };
+    let Msg::Pictured { pictures } = answer_of(hub, who, ch, PICTURES_LIMIT, &|| stop.load(Ordering::SeqCst))? else { return Err(Trouble::Wrong(t!("The other computer sent something it shouldn't have").into())) };
     let mut came: HashMap<String, Picture> = pictures.into_iter().take(MOST_PICTURES).filter_map(|(id, p)| {
         let (rgba, w, h) = receive::icon(&p).filter(|(_, w, h)| *w <= PICTURE_SIDE && *h <= PICTURE_SIDE)?;
         Some((id, Arc::new((rgba, [w as usize, h as usize]))))
@@ -1113,7 +1173,7 @@ fn watch_one(ctx: &Ctx, hub: &Arc<Hub>, who: &Connected, w: Wanted, allowed: &An
             if over {
                 break;
             }
-            if ctx.cancelled() || !hub.family.has(&who.key) {
+            if ctx.cancelled() || crate::arcade::is_on() || hub.family.is_over(&who.key) {
                 stop.store(true, Ordering::SeqCst);
             }
             std::thread::sleep(Duration::from_millis(100));
@@ -1122,7 +1182,7 @@ fn watch_one(ctx: &Ctx, hub: &Arc<Hub>, who: &Connected, w: Wanted, allowed: &An
     });
     match r {
         // (ended here: its job was only stopped)
-        Err(_) if !hub.family.has(&who.key) => Err(Not::All(Trouble::Shut(Shut::Stranger).text(&who.name))),
+        Err(_) if hub.family.is_over(&who.key) => Err(Not::All(Trouble::Shut(Shut::Stranger).text(&who.name))),
         r => r,
     }
 }
@@ -1299,13 +1359,15 @@ fn get_one(ctx: &Ctx, hub: &Arc<Hub>, who: &Connected, w: Wanted, allowed: &Answ
                 ctx.step(t!("Connecting to {name} again", name = who.name));
                 std::thread::sleep(Duration::from_secs(1));
             }
-            Trouble::Shut(Shut::Gone | Shut::Playing | Shut::Other) => {
+            // (what came of it is kept, as below)
+            Trouble::Shut(Shut::Playing) => return Err(Not::This(text)),
+            Trouble::Shut(Shut::Gone | Shut::Other) => {
                 clean();
                 return Err(Not::This(text));
             }
             // (kept for when it is wanted again)
-            Trouble::Shut(Shut::Stopped) => return Err(Not::All(text)),
-            Trouble::Shut(Shut::Stranger) | Trouble::Old | Trouble::Arcade => {
+            Trouble::Shut(Shut::Stopped) | Trouble::Arcade => return Err(Not::All(text)),
+            Trouble::Shut(Shut::Stranger) | Trouble::Old => {
                 clean();
                 return Err(Not::All(text));
             }
@@ -1328,8 +1390,9 @@ fn takes_unchecked(ctx: &Ctx, hub: &Hub, who: &Connected, what: &str, allowed: &
         return true;
     }
     let (tx, rx) = std::sync::mpsc::channel();
+    let waits = Arc::new(());
     ctx.step(t!("Waiting for your answer"));
-    ctx.ui(UiEvent::NetAskUnchecked { peer: who.name.clone(), what: what.into(), reply: tx });
+    ctx.ui(UiEvent::NetAskUnchecked { peer: who.name.clone(), what: what.into(), reply: tx, waits: Arc::downgrade(&waits) });
     let yes = loop {
         match rx.recv_timeout(Duration::from_millis(200)) {
             Ok(yes) => break yes,
@@ -1359,7 +1422,7 @@ fn try_one(ctx: &Ctx, hub: &Arc<Hub>, who: &Connected, w: Wanted, transfer: &str
     };
     ch.send_json(&ask)?;
     ctx.step(t!("Looking at what is needed"));
-    let Msg::About(about) = answer_of(hub, who, &mut ch, proto::OFFER_LIMIT)? else { return Err(odd()) };
+    let Msg::About(about) = answer_of(hub, who, &mut ch, proto::OFFER_LIMIT, &|| ctx.cancelled())? else { return Err(odd()) };
     *answered = true;
     match w {
         // (far more than the list said: what the player saw isn't what would come)

@@ -113,7 +113,7 @@ pub fn run() -> i32 {
         return 0;
     }
     let start = |s: &Settings| {
-        // (nobody is to see this player, and no computer shares this library: nothing is listened for, nor said)
+        // (whether any computer is connected isn't to be seen: it is there for them whenever others may find it)
         let (player, family) = (s.visible_to_players(), crate::net::family::is_there(s));
         if !player && !family {
             return None;

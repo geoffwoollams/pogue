@@ -279,7 +279,9 @@ fn answer(s: std::net::TcpStream, id: &Identity, hub: &Arc<super::lobby::Hub>, e
         m if super::family::is_about(&m) && !crate::arcade::is_on() && !theirs.can(proto::ARCADE) => return match m {
             Msg::Connect if offers => asked_to_connect(ch, theirs, hub, &mine.name, events, wake),
             Msg::Connect => decline(&mut ch, ""),
-            m => super::family::answer(hub, ch, &theirs, m),
+            m if offers || matches!(m, Msg::Disconnect) => super::family::answer(hub, ch, &theirs, m),
+            // (for players only: the libraries are shut, but nothing has ended)
+            _ => Err("not accepting".into()),
         },
         m => return if settings.visible_to_players() && theirs.can(proto::ARCADE) == crate::arcade::is_on() { super::lobby::answer(hub, ch, m) } else { Err("no offer".into()) },
     };

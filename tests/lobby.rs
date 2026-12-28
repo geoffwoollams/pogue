@@ -1479,3 +1479,139 @@ fn a_cable_is_enough() {
     assert_eq!(ben.said(), "Received 1 game from Ana PC");
     assert!(std::fs::read(&files(&ben.received())[0]).unwrap() == std::fs::read(&kites).unwrap());
 }
+
+/// Shut while something is copied, by the setting or by arcade mode: it ends at once, says nothing about why, and nobody is
+/// disconnected by it. It goes on later. So it is with a game that somebody begins to play there.
+#[test]
+fn shared_libraries_can_be_shut_for_a_time() {
+    use serde_json::json;
+    if !inside("shared_libraries_can_be_shut_for_a_time") {
+        return;
+    }
+    let mut net = Net::new("familyshut");
+    let [ana, ben, _] = &mut net.all[..] else { unreachable!() };
+    let kites = ana.game("Kites 000001", 40_000_000);
+    ana.found(&[]);
+    ben.found(&[]);
+    connect(ben, ana);
+    let settings = ana.home.join(".config/pogue/settings.json");
+    let was = std::fs::read_to_string(&settings).unwrap();
+    let mut shut: Value = serde_json::from_str(&was).unwrap();
+    (shut["network_visible"], shut["player_visible"]) = (false.into(), true.into());
+    let coming = |s: &Station| files(&s.home.join(".local/share/pogue/incoming")).iter().map(|f| std::fs::metadata(f).unwrap().len()).max().unwrap_or(0);
+    let copying = |ana: &mut Station| { ana.until("family\tgiving", |v| v[0][2].as_f64().is_some_and(|p| p > 0.02)); };
+
+    let slowly = ana.plays("psp:another");
+    ben.takes("Ana PC", &["Kites 000001"]);
+    copying(ana);
+    std::fs::write(&settings, shut.to_string()).unwrap();
+    let at = Instant::now();
+    ana.until("family\tgiving", |v| v == &json!([]));
+    assert!(at.elapsed() < Duration::from_secs(6), "{:?}", at.elapsed());
+    for ask in [json!({"t": "library", "seen": ""}), json!({"t": "things"}), json!({"t": "take", "id": "0".repeat(32)})] {
+        let said = ben.raw("Ana PC", ask);
+        assert!(said.starts_with("failed"), "{said}");
+    }
+    assert_eq!((ben.family("list"), ana.family("list")), (json!(["Ana PC"]), json!(["Ben PC"])));
+    // open again: it goes on by itself
+    std::fs::write(&settings, &was).unwrap();
+    copying(ana);
+
+    assert_eq!(ana.family("arcade\ton"), json!({"Ok": null}));
+    ana.until("family\tgiving", |v| v == &json!([]));
+    std::thread::sleep(Duration::from_secs(3));
+    assert_eq!(ben.family("list"), json!(["Ana PC"]), "it isn't ended by that");
+    assert!(coming(ben) > 100_000, "what came is kept: {}", coming(ben));
+    assert_eq!(ana.family("arcade\toff"), json!({"Ok": null}));
+    assert_eq!(ana.family("list"), json!(["Ben PC"]));
+
+    // somebody begins to play that very game
+    copying(ana);
+    let played = ana.plays("psp:kites-000001");
+    let said = ben.said();
+    assert!(said.contains("Somebody is playing it on Ana PC") && coming(ben) > 100_000, "{said}");
+    drop(played);
+    drop(slowly);
+    ben.takes("Ana PC", &["Kites 000001"]);
+    assert_eq!(ben.said(), "Received 1 game from Ana PC");
+    assert!(std::fs::read(&files(&ben.received())[0]).unwrap() == std::fs::read(&kites).unwrap());
+
+    // a list that can't be read ends nothing either
+    let list = std::fs::read_to_string(ana.network("connected.json")).unwrap();
+    std::fs::write(ana.network("connected.json"), "[{").unwrap();
+    let said = ben.raw("Ana PC", json!({"t": "library", "seen": ""}));
+    assert!(said.starts_with("failed"), "{said}");
+    std::fs::write(ana.network("connected.json"), list).unwrap();
+    assert_eq!(ben.family("list"), json!(["Ana PC"]));
+}
+
+/// Two computers want different things that have to be packed first, at the same time; one that is asked there is stopped
+/// here, and one is given up while it is packed.
+#[test]
+fn packed_for_two_at_once() {
+    use serde_json::json;
+    if !inside("packed_for_two_at_once") {
+        return;
+    }
+    for name in ["dosbox-x", "dosbox-staging", "dosbox"] {
+        let _ = Command::new("mount").args(["--bind", "/dev/null", &format!("/usr/bin/{name}")]).stderr(Stdio::null()).status();
+    }
+    let mut net = Net::new("familypacked");
+    let [ana, ben, cleo] = &mut net.all[..] else { unreachable!() };
+    let own = ana.home.join(".local/share");
+    script(&own.join("pogue/runners/wine-pogue/bin/wine"), "#!/bin/sh\necho wine-12.0-pogue1\n");
+    script(&own.join("pogue/runners/wine-pogue/share/wine/uwp/uwptool.py"), &TOOL.replace("@SUM@", &"0".repeat(64)));
+    std::fs::write(own.join("pogue/runners/wine-pogue/INSTALLED_TAG"), "12.0-pogue1\n").unwrap();
+    script(&own.join("wine-pogue/dosbox-x/bin/dosbox-x"), "#!/bin/sh\necho dosbox\n");
+    std::fs::write(own.join("wine-pogue/dosbox-x/.release"), "2026.01").unwrap();
+    // (packing takes its time)
+    let path = std::env::var("PATH").unwrap();
+    script(&ana.home.join("slow/tar"), &format!("#!/bin/sh\ncase \"$*\" in *--sort=name*) sleep 7;; esac\nPATH='{path}' exec tar \"$@\"\n"));
+    ana.found(&[("PATH", &format!("{}:{path}", ana.home.join("slow").display())), ("POGUE_TEST_PACKED_FOR", "1")]);
+    ben.found(&[]);
+    cleo.found(&[]);
+    connect(ben, ana);
+    connect(cleo, ana);
+    for s in [&mut *ben, &mut *cleo] {
+        s.looks("Ana PC");
+        s.until("family\tthings", |v| !v.is_null());
+    }
+
+    // given up while it is packed
+    assert_eq!(ben.family("get-things\tAna PC\twine-pogue"), true);
+    ana.until("family\tgiving", |v| !v.as_array().unwrap().is_empty());
+    std::thread::sleep(Duration::from_secs(1));
+    let at = Instant::now();
+    ben.family("cancel");
+    assert!(ben.said().contains("Cancelled") && at.elapsed() < Duration::from_secs(6), "{:?}", at.elapsed());
+    ana.until("family\tgiving", |v| v == &json!([]));
+
+    // stopped there while somebody is asked here
+    ben.quit();
+    ben.start(&[]);
+    ben.looks("Ana PC");
+    ben.until("family\tthings", |v| !v.is_null());
+    ben.family("get-things\tAna PC\twine-pogue");
+    ben.until("family\tasks-unchecked", |v| !v.is_null());
+    ana.family("stop");
+    let at = Instant::now();
+    ana.until("family\tgiving", |v| v == &json!([]));
+    assert!(at.elapsed() < Duration::from_secs(8), "{:?}", at.elapsed());
+    ben.family("unchecked\tyes");
+    let said = ben.said();
+    assert!(said.contains("stopped it"), "{said}");
+    std::thread::sleep(Duration::from_secs(61));
+
+    let wanted = [("wine-pogue", "pogue/runners/wine-pogue/bin/wine", "wine-12.0-pogue1\n"), ("dosbox-x", "wine-pogue/dosbox-x/bin/dosbox-x", "dosbox\n")];
+    for (s, (name, _, _)) in [&mut *ben, &mut *cleo].into_iter().zip(wanted) {
+        s.family(&format!("get-things\tAna PC\t{name}"));
+    }
+    // (the answer given before holds)
+    cleo.until("family\tasks-unchecked", |v| !v.is_null());
+    cleo.family("unchecked\tyes");
+    for (s, (name, at, says)) in [&mut *ben, &mut *cleo].into_iter().zip(wanted) {
+        let said = s.until("family\tsaid", |v| v.as_array().unwrap().iter().any(|l| l.as_str().unwrap().starts_with("In place now")));
+        assert!(!said.to_string().contains("failed"), "{name}: {said}");
+        assert_eq!(run(&mut Command::new(s.home.join(".local/share").join(at))), says);
+    }
+}

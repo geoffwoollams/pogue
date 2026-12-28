@@ -1405,7 +1405,7 @@ impl Gui {
                 UiEvent::NetAskCode { transfer, peer, tries, wrong, reply } => self.net_ask_code(transfer, peer, tries, wrong, reply),
                 UiEvent::NetPaired { transfer, ok, tries } => self.net_paired(&transfer, ok, tries),
                 UiEvent::NetReceived(r) => self.net_received(*r),
-                UiEvent::NetAskUnchecked { peer, what, reply } => self.family_ask_unchecked(peer, what, reply),
+                UiEvent::NetAskUnchecked { peer, what, reply, waits } => self.family_ask_unchecked(peer, what, reply, waits),
                 UiEvent::ThingsCame => {
                     self.rt = Runtime::current(&self.settings);
                     self.rt_version = self.rt.wine_version();
