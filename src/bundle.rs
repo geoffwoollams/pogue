@@ -944,7 +944,8 @@ fn settle(src: &mut dyn Source, c: crate::consoles::Console, item: &Item, title:
     let real = std::fs::canonicalize(place).unwrap_or_else(|_| place.to_path_buf());
     let Some(id) = c.game_at(&real) else { return Ok(()) };
     c.change(&id, |k| {
-        if (item.renamed || title != item.title) && !title.trim().is_empty() {
+        // (a Linux game may have been named after its folder, which is another one here)
+        if (item.renamed || title != item.title || c == crate::consoles::Console::Linux) && !title.trim().is_empty() {
             k.name = title.to_string();
         }
         if c == crate::consoles::Console::Linux && k.kind != "appimage" {

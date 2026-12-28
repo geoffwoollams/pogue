@@ -4970,9 +4970,9 @@ msgstr ""
 msgid "Putting DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) in the prefix"
 msgstr ""
 
-#: src/bundle.rs:1372
-#: src/bundle.rs:1432
-#: src/bundle.rs:1476
+#: src/bundle.rs:1373
+#: src/bundle.rs:1433
+#: src/bundle.rs:1477
 msgid "Putting back {title}'s saves"
 msgstr ""
 
@@ -7337,11 +7337,11 @@ msgid "Unpacking {file}"
 msgstr ""
 
 #: src/bundle.rs:887
-#: src/bundle.rs:1453
+#: src/bundle.rs:1454
 msgid "Unpacking {title}"
 msgstr ""
 
-#: src/bundle.rs:1523
+#: src/bundle.rs:1524
 msgid "Unpacking {title} into {folder}"
 msgstr ""
 
@@ -8564,7 +8564,7 @@ msgstr ""
 msgid "couldn't add a launcher: {e}"
 msgstr ""
 
-#: src/bundle.rs:1340
+#: src/bundle.rs:1341
 msgid "couldn't back up the saves in {folder}"
 msgstr ""
 
@@ -9129,7 +9129,7 @@ msgstr ""
 msgid "no game was found on this disc"
 msgstr ""
 
-#: src/bundle.rs:1586
+#: src/bundle.rs:1587
 #: src/wingames.rs:1244
 #: src/wingames.rs:1270
 #: src/wingames.rs:1317
@@ -9162,7 +9162,7 @@ msgstr ""
 msgid "none yet"
 msgstr ""
 
-#: src/bundle.rs:1018
+#: src/bundle.rs:1019
 #: src/uwp.rs:340
 #: src/uwp.rs:677
 msgid "not a package name: '{name}'"
@@ -9190,7 +9190,7 @@ msgstr ""
 msgid "nothing to run"
 msgstr ""
 
-#: src/bundle.rs:1594
+#: src/bundle.rs:1595
 msgid "nothing was added"
 msgstr ""
 
@@ -9979,11 +9979,11 @@ msgstr ""
 msgid "{file} isn't a Minecraft skin: it has to be a PNG of 64×64, 64×32 or 128×128 pixels."
 msgstr ""
 
-#: src/bundle.rs:1003
+#: src/bundle.rs:1004
 msgid "{file} isn't a Pogue bundle"
 msgstr ""
 
-#: src/bundle.rs:1005
+#: src/bundle.rs:1006
 msgid "{file} isn't a Pogue bundle (it has no {manifest})"
 msgstr ""
 
@@ -10034,11 +10034,11 @@ msgstr ""
 msgid "{file} names no package"
 msgstr ""
 
-#: src/bundle.rs:1010
+#: src/bundle.rs:1011
 msgid "{file} was made by a newer Pogue ({version}): update Pogue to open it"
 msgstr ""
 
-#: src/bundle.rs:1008
+#: src/bundle.rs:1009
 msgid "{file}'s {manifest} can't be read: {e}"
 msgstr ""
 
@@ -10424,7 +10424,7 @@ msgid_plural "{n} games are in the library: {games}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/bundle.rs:1596
+#: src/bundle.rs:1597
 msgid "{n} game is in the library: {titles}"
 msgid_plural "{n} games are in the library: {titles}"
 msgstr[0] ""
@@ -10525,7 +10525,7 @@ msgstr ""
 msgid "{path} doesn't exist."
 msgstr ""
 
-#: src/bundle.rs:1185
+#: src/bundle.rs:1186
 #: src/net/receive.rs:581
 msgid "{path}: a folder is in the way"
 msgstr ""
@@ -10652,7 +10652,7 @@ msgstr ""
 msgid "{title} for several players"
 msgstr ""
 
-#: src/bundle.rs:1492
+#: src/bundle.rs:1493
 msgid "{title} has no folder in the bundle"
 msgstr ""
 
@@ -10681,7 +10681,7 @@ msgstr ""
 msgid "{title} is for a console this Pogue doesn't know: update Pogue"
 msgstr ""
 
-#: src/bundle.rs:1595
+#: src/bundle.rs:1596
 #: src/wingames.rs:1248
 #: src/wingames.rs:1274
 msgid "{title} is in the library"
@@ -10730,7 +10730,7 @@ msgstr ""
 msgid "{title} is running: shut it down first"
 msgstr ""
 
-#: src/bundle.rs:1563
+#: src/bundle.rs:1564
 msgid "{title} is set to run with {runner}, which isn't here: until you download it in Settings, it runs with wine-pogue's Wine"
 msgstr ""
 
@@ -10744,7 +10744,7 @@ msgid_plural "{title} is set up already, in {n} versions."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/bundle.rs:1448
+#: src/bundle.rs:1449
 msgid "{title} is set up here already: left as it is"
 msgstr ""
 
@@ -10780,7 +10780,7 @@ msgstr ""
 msgid "{title} isn't set up any more"
 msgstr ""
 
-#: src/bundle.rs:1429
+#: src/bundle.rs:1430
 msgid "{title} isn't set up here any more"
 msgstr ""
 
@@ -10788,7 +10788,7 @@ msgstr ""
 msgid "{title} needs Wine Mono (.NET), which isn't in its prefix: the copy may not start"
 msgstr ""
 
-#: src/bundle.rs:1558
+#: src/bundle.rs:1559
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"
 msgstr ""
 
@@ -10832,7 +10832,7 @@ msgstr ""
 msgid "{title}'s files aren't there"
 msgstr ""
 
-#: src/bundle.rs:1493
+#: src/bundle.rs:1494
 msgid "{title}'s folder isn't in the bundle"
 msgstr ""
 
@@ -10840,7 +10840,7 @@ msgstr ""
 msgid "{title}'s package folder ({folder}) has no AppxManifest.xml"
 msgstr ""
 
-#: src/bundle.rs:1567
+#: src/bundle.rs:1568
 msgid "{title}'s program isn't in the bundle ({file})"
 msgstr ""
 
@@ -10848,11 +10848,11 @@ msgstr ""
 msgid "{title}'s program, {file}, isn't there"
 msgstr ""
 
-#: src/bundle.rs:1489
+#: src/bundle.rs:1490
 msgid "{title}'s settings aren't in the bundle"
 msgstr ""
 
-#: src/bundle.rs:1490
+#: src/bundle.rs:1491
 msgid "{title}'s settings can't be read: {e}"
 msgstr ""
 
