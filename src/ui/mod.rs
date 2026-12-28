@@ -1,6 +1,7 @@
 //! The library window.
 mod activity;
 mod android;
+mod account;
 mod arcade;
 mod ready;
 mod consoles;

@@ -16,6 +16,7 @@ enum Order {
     Show,
     Hide,
     Tell(String, Duration),
+    Untell,
 }
 
 /// Every call returns at once: a thread does it.
@@ -42,6 +43,10 @@ impl Cover {
     }
     pub fn tell(&self, text: String, how_long: Duration) {
         self.order(Order::Tell(text, how_long));
+    }
+    /// What was told doesn't matter any more.
+    pub fn untell(&self) {
+        self.order(Order::Untell);
     }
 }
 
@@ -86,6 +91,9 @@ impl X {
                     }
                 }
                 Ok(Order::Hide) => locked = false,
+                Ok(Order::Untell) => if let Some((w, _)) = notice.take() {
+                    self.close(w);
+                },
                 Ok(Order::Tell(text, how_long)) => {
                     if let Some((w, _)) = notice.take() {
                         self.close(w);

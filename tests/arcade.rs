@@ -18,6 +18,8 @@ case "$1" in
   launch) [ -e "$HOME/dies" ] && { sleep "0$(cat "$HOME/dies")"; echo "it is broken"; exit 3; }
           echo "$*" > "$HOME/args"
           trap 'echo last >> "$D/saves/id/end"; exit 0' TERM
+          [ -e "$HOME/stuck" ] && { trap '' TERM
+            setsid env -i HOME="$HOME" bash -c 'trap "" TERM HUP; echo $$ > "$HOME/child"; while :; do echo x >> "$HOME/beats"; sleep 0.05; done' & }
           mkdir -p "$D/saves/id"; find "$D" -type f -exec sh -c 'echo changed >> "$1"' _ {} \; 2>/dev/null
           [ -n "$ESCAPE" ] && ln -s "$ESCAPE" "$D/way-out"
           command -v xdg-open > "$D/opener"
@@ -108,7 +110,7 @@ impl Home {
         let mut c = Command::new(env!("CARGO_BIN_EXE_pogue"));
         c.args(args).env_clear().env("PATH", std::env::var("PATH").unwrap()).env("HOME", &self.0).env("XDG_RUNTIME_DIR", self.0.join("run"))
             .env("LANG", "C").env("POGUE_NO_FOCUS", "1").env("POGUE_TEST_ARCADE_PORT", "0").env("POGUE_TEST_NDS_LIST", self.0.join("srv/nds.list"))
-            .env("ESCAPE", self.data("nds/data")).env("POGUE_TEST_TOLD", self.0.join("told")).stdin(Stdio::null()).stdout(Stdio::null());
+            .env("ESCAPE", self.data("nds/data")).env("POGUE_TEST_TOLD", self.0.join("told")).env("POGUE_TEST_UNTOUCHED", self.0.join("untouched")).stdin(Stdio::null()).stdout(Stdio::null());
         c
     }
 
@@ -1004,6 +1006,56 @@ fn a_customer_goes_on_at_another_computer() {
     assert!(shop.desk().customers().saves(&mia).iter().all(|g| g.asks.is_empty()));
 }
 
+/// Customers log in where they like: credit, language, and when they last played what come along. A break holds nothing up, and a
+/// station where nobody is logs them off.
+#[test]
+fn a_customer_logs_in() {
+    use pogue_arcade_protocol::accounts::{Gift, Settings};
+    let mut shop = Shop::new("login");
+    let mia = shop.desk().customers().add("Mia").unwrap();
+    shop.desk().set_accounts(Settings { on: true, ..Settings::default() }).unwrap();
+    shop.desk().accounts().set_login(&mia, Some("mia"), Some("4711")).unwrap();
+    wait("logging in is offered", || shop.view(0).takes_accounts() && shop.view(1).takes_accounts());
+    std::thread::sleep(Duration::from_secs(2));
+    assert_ne!(shop.stations[0].order("login mia 4711"), "Some(Done)", "there is nothing to use");
+    shop.desk().put_on(&mia, &Gift::Credit { secs: 3600 }, "", None).unwrap();
+    assert_ne!(shop.stations[0].order("login mia 4712"), "Some(Done)");
+    assert_eq!(shop.stations[0].order("login mia 4711"), "Some(Done)");
+    let first = shop.plays(0);
+    assert_eq!(shop.stations[0].order("language de"), "ok");
+    let mut game = shop.plays_kites(0);
+    // a break: covered, and the game goes on
+    shop.stations[0].order("break");
+    wait("the break", || shop.stations[0].order("status").contains(r#""locked":true"#));
+    std::thread::sleep(Duration::from_millis(700));
+    let state = std::fs::read_dir("/proc").unwrap().flatten().filter(|p| std::fs::read(p.path().join("environ")).is_ok_and(|e| String::from_utf8_lossy(&e).contains(first.file_name().unwrap().to_str().unwrap())))
+        .filter_map(|p| std::fs::read_to_string(p.path().join("stat")).ok()).filter(|s| s.contains(") T ")).count();
+    assert_eq!(state, 0, "a game stands still");
+    assert_ne!(shop.stations[0].order("back 4712"), "Yes");
+    assert_eq!(shop.stations[0].order("back 4711"), "Yes");
+    wait("they are back", || shop.stations[0].order("status").contains(r#""locked":false"#));
+    // elsewhere at the same time: not without being allowed to
+    assert_ne!(shop.stations[1].order("login mia 4711"), "Some(Done)");
+    shop.stations[0].order("off");
+    wait("the end", || shop.homes[0].session().is_none());
+    game.wait().unwrap();
+    wait("the desk has it all", || shop.desk().accounts().get(&mia).unwrap().open.is_empty() && !shop.desk().customers().saves(&mia).is_empty());
+    let left = shop.desk().accounts().get(&mia).unwrap().credit_ms(shop.desk().accounts().now());
+    assert!((3_300_000..3_600_000).contains(&left), "{left}");
+    assert_ne!(shop.stations[0].order("speaks"), "de");
+    // the other computer knows them
+    wait("they log in there", || shop.stations[1].order("login mia 4711") == "Some(Done)");
+    shop.plays(1);
+    assert_eq!(shop.stations[1].order("speaks"), "de");
+    assert!(shop.stations[1].order("played").contains("win:kites"));
+    // nobody is there
+    std::fs::write(shop.homes[1].0.join("untouched"), "899").unwrap();
+    std::thread::sleep(Duration::from_secs(2));
+    assert!(shop.homes[1].session().is_some());
+    std::fs::write(shop.homes[1].0.join("untouched"), "1000").unwrap();
+    wait("they are logged off", || shop.homes[1].session().is_none());
+}
+
 /// A visitor whose time is over becomes a customer; the desk is away when a customer goes, and the station is switched off; a
 /// game that doesn't end is ended; and what can't be a save is refused.
 #[test]
@@ -1445,6 +1497,92 @@ fn a_locked_game_stands_still_and_goes_on() {
     s.order("end");
     wait("the end", || h.session().is_none());
     assert_eq!(h.owners(), before);
+}
+
+/// The desk closes a game that hangs, with what it started, and nothing else: the other game, the session and what was saved stay.
+#[test]
+fn a_stuck_game_is_closed_alone() {
+    let h = Home::new("stuck");
+    h.windows();
+    let mut s = h.station();
+    wait("they are made ready", || s.order("ready").contains(r#""done":2,"failed":[],"of":2,"working":false"#));
+    assert_ne!(s.order("close "), "ok", "there is no session");
+    s.order("new 600");
+    wait("a session", || s.order("status").contains(r#""locked":false"#));
+    let session = h.session().unwrap();
+    let data = session.join("nds/data");
+    let beats = || std::fs::metadata(h.0.join("beats")).map_or(0, |m| m.len());
+    let child_lives = || std::fs::read_to_string(h.0.join("child")).is_ok_and(|p| Path::new(&format!("/proc/{}", p.trim())).exists());
+    let closed = |how: &str| h.told().iter().filter(|t| t["what"] == "game_closed").any(|t| t["how"] == how && t["game"] == "A game");
+    let number = |f: &Path| std::fs::read_to_string(f).ok().and_then(|n| n.trim().parse::<u64>().ok()).unwrap_or(0);
+    let mut kites = h.pogue(&["--run", "win:kites", "--from-gui"]).stderr(Stdio::null()).spawn().unwrap();
+    wait("the other one runs", || !kept(&session, "count").is_empty());
+    let other = kept(&session, "count").remove(0);
+    let play = || h.pogue(&["--run", "nds:id-1", "--from-gui"]).stderr(Stdio::null()).spawn().unwrap();
+    for locked in [false, true] {
+        // it doesn't listen, nor does what it started, which has forgotten whose it is
+        std::fs::write(h.0.join("stuck"), "").unwrap();
+        let had = h.count(&data);
+        let mut game = play();
+        wait("it runs", || h.count(&data) > had + 3 && child_lives());
+        if locked {
+            s.order("lock");
+            wait("it stands", || stands(&h, &data));
+        }
+        let count = h.count(&data);
+        let _ = std::fs::remove_file(h.0.join("told"));
+        assert_eq!(s.order("close nds:id-1"), "ok");
+        assert!(s.order("running").contains("nds:id-1"));
+        wait("it is closed", || h.told_so_far("game_closed"));
+        assert!(closed("force"));
+        game.wait().unwrap();
+        assert!(!child_lives());
+        let b = beats();
+        std::thread::sleep(Duration::from_millis(300));
+        assert_eq!(b, beats());
+        assert!(h.count(&data) >= count);
+        assert!(!s.order("running").contains("nds:id-1"));
+        // the rest is as it was
+        assert_eq!(h.session().unwrap(), session);
+        assert!(kites.try_wait().unwrap().is_none());
+        if locked {
+            let n = number(&other);
+            std::thread::sleep(Duration::from_millis(400));
+            assert_eq!(number(&other), n, "the other one stands still");
+            assert!(s.order("status").contains(r#""locked":true"#));
+            s.order("unlock");
+        }
+        let n = number(&other);
+        wait("the other one goes on", || number(&other) > n);
+        let _ = std::fs::remove_file(h.0.join("child"));
+    }
+    std::fs::remove_file(h.0.join("stuck")).unwrap();
+    // one that listens ends by itself, at a locked computer too, and saves
+    let had = h.count(&data);
+    let mut game = play();
+    wait("it can be played again", || h.count(&data) > had + 3);
+    s.order("lock");
+    wait("it stands", || stands(&h, &data));
+    let _ = std::fs::remove_file(h.0.join("told"));
+    s.order("close nds:id-1");
+    wait("it is closed", || h.told_so_far("game_closed"));
+    assert!(closed("itself"));
+    game.wait().unwrap();
+    assert!(std::fs::read_to_string(data.join("saves/id/end")).unwrap().contains("last"));
+    s.order("unlock");
+    // one that lost its `--run` process, and all of them at once
+    let had = h.count(&data);
+    let mut game = play();
+    wait("it runs", || h.count(&data) > had + 3);
+    game.kill().unwrap();
+    game.wait().unwrap();
+    wait("it is still known", || s.order("running").contains("nds:id-1"));
+    s.order("close ");
+    wait("none is left", || s.order("running") == "[]");
+    kites.wait().unwrap();
+    wait("it stands", || stands(&h, &data));
+    assert_eq!(h.session().unwrap(), session);
+    assert!(s.order("status").contains(r#""locked":false"#));
 }
 
 #[test]

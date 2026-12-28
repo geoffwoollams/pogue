@@ -14,6 +14,14 @@ pub fn time_of_day(at: u64) -> String {
     format!("{}:{:02}", tm.tm_hour, tm.tm_min)
 }
 
+/// The day and the time here, with the year first.
+pub fn date_and_time(at: u64) -> String {
+    let t = at as libc::time_t;
+    let mut tm: libc::tm = unsafe { std::mem::zeroed() };
+    unsafe { libc::localtime_r(&t, &mut tm) };
+    format!("{}-{:02}-{:02} {}:{:02}", tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday, tm.tm_hour, tm.tm_min)
+}
+
 /// Whether this process runs: one that has ended and that nobody has waited for yet doesn't.
 pub fn is_alive(pid: i32) -> bool {
     let ended = || std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()

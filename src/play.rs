@@ -147,6 +147,13 @@ impl Records {
     }
 }
 
+/// When each game was last played that has a record here.
+pub fn last_played() -> Vec<(String, u64)> {
+    let mut r = Records::default();
+    r.look();
+    r.all.into_iter().map(|(k, r)| (k, r.last_played)).collect()
+}
+
 fn save_record(key: &str, r: &Record) {
     if let Ok(d) = serde_json::to_vec_pretty(r) {
         let _ = util::write_atomic(&record_path(key), &d);
@@ -167,6 +174,10 @@ fn stop_grace(key: &str) -> std::time::Duration {
     use crate::consoles::Console;
     let console = Console::ALL.into_iter().find(|c| key.strip_prefix(c.source().key()).is_some_and(|k| k.starts_with(':')));
     console.map_or(STOP_GRACE, |c| c.runner().stop_wait() + std::time::Duration::from_secs(2))
+}
+/// How long a game that hangs is given when the owner's desk has it closed: a runner writes its saves then.
+pub fn asked_for(key: &str) -> std::time::Duration {
+    stop_grace(key).clamp(CLOSE_WAIT + std::time::Duration::from_secs(1), std::time::Duration::from_secs(10))
 }
 /// How long a start waits for the same game's previous run to finish shutting its prefix down.
 const SHUTDOWN_WAIT: std::time::Duration = std::time::Duration::from_secs(60);

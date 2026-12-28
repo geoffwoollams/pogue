@@ -55,7 +55,7 @@ fn rows() -> [&'static str; 4] {
 
 impl Gui {
     /// Whether they use a controller or a finger, and so need letters on the screen.
-    fn letters_wanted(&mut self, ctx: &egui::Context) -> bool {
+    pub(super) fn letters_wanted(&mut self, ctx: &egui::Context) -> bool {
         let v = &mut self.arcade_ui.visitor;
         if self.pad_last != v.pad {
             v.pad = self.pad_last;
@@ -209,16 +209,6 @@ impl Gui {
         });
         if go {
             self.take_name(&now);
-        }
-    }
-
-    /// In the top bar: who plays here. It opens the window to change it.
-    pub(super) fn name_button(&mut self, ui: &mut egui::Ui) {
-        let name = RichText::new(crate::net::lobby::player_name(&self.settings)).size(15.0);
-        if arcade::name_is_fixed() {
-            ui.add(egui::Label::new(name).truncate());
-        } else if ui.add(egui::Button::new(name).truncate()).on_hover_text(t!("Change your name…")).clicked() {
-            self.arcade_ui.visitor.window = true;
         }
     }
 
