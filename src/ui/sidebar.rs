@@ -639,7 +639,7 @@ impl Gui {
                 ui.label(tn!(free, "{on} of {n} free add-on on", "{on} of {n} free add-ons on", on));
             }
             if fetching {
-                ui.spinner();
+                super::shade::turning(ui, None);
             } else {
                 // a game the Store doesn't answer for is often just old: no error, only the reason on the button
                 let tip = match failed {

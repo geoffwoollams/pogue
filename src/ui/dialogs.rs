@@ -1268,7 +1268,7 @@ impl Gui {
                 self.check_for_updates();
             }
             if checking {
-                ui.spinner();
+                super::shade::turning(ui, None);
                 ui.dim(t!("Checking…"));
             }
         });

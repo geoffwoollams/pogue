@@ -359,7 +359,7 @@ impl Gui {
                     }
                     close = ui.add(egui::Button::new(t!("Cancel")).min_size(Vec2::new(90.0, 34.0))).clicked();
                     if busy {
-                        ui.spinner();
+                        super::shade::turning(ui, None);
                     }
                 });
             }));
@@ -465,7 +465,7 @@ impl Gui {
                     close = ui.button(t!("Close")).clicked();
                 }
                 if self.arcade_ui.account.asked.is_some() {
-                    ui.spinner();
+                    super::shade::turning(ui, None);
                 }
             });
         });

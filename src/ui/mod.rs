@@ -3109,7 +3109,7 @@ impl Gui {
                                     ui.visuals_mut().extreme_bg_color = egui::Color32::from_black_alpha(70);
                                     ui.visuals_mut().selection.bg_fill = text.gamma_multiply(0.85);
                                     ui.horizontal(|ui| {
-                                        ui.add(egui::Spinner::new().color(text));
+                                        shade::turning(ui, Some(text));
                                         ui.add(egui::Label::new(egui::RichText::new(&b.text).color(text).size(15.0)).truncate().selectable(false));
                                     });
                                     let step = match j.state {
@@ -3120,10 +3120,7 @@ impl Gui {
                                         ui.add(egui::Label::new(step).truncate().selectable(false));
                                     }
                                     if j.state == JobState::Running {
-                                        let bar = match j.progress {
-                                            Some(p) => egui::ProgressBar::new(p),
-                                            None => egui::ProgressBar::new(0.0).animate(true),
-                                        };
+                                        let bar = egui::ProgressBar::new(j.progress.unwrap_or(0.0));
                                         ui.add(bar.desired_height(8.0));
                                     }
                                     if !j.warnings.is_empty() {

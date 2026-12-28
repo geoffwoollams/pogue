@@ -155,7 +155,7 @@ impl Gui {
             let apps = self.shown();
             if apps.is_empty() {
                 if self.apps_loading {
-                    ui.centered_and_justified(|ui| ui.spinner());
+                    ui.centered_and_justified(|ui| super::shade::turning(ui, None));
                 } else {
                     self.empty_state(ui);
                 }

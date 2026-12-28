@@ -86,7 +86,7 @@ impl Gui {
                 match &mut f.sources {
                     None => {
                         ui.horizontal(|ui| {
-                            ui.spinner();
+                            super::shade::turning(ui, None);
                             ui.dim(t!("Looking for Steam, Lutris, Heroic and Bottles games…"));
                         });
                     }

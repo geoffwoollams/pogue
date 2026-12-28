@@ -415,7 +415,7 @@ impl Gui {
         let peers: Vec<_> = self.net.as_ref().map(|s| s.peers()).unwrap_or_default().into_iter().filter(|p| p.offers).collect();
         if peers.is_empty() {
             ui.horizontal(|ui| {
-                ui.spinner();
+                super::shade::turning(ui, None);
                 ui.label(t!("Looking for other Pogues on this network…"));
             });
             ui.dim(t!("They need to be open, on the same network, with \"Let other Pogues on this network find me\" on in Settings, Network."));

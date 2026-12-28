@@ -124,7 +124,7 @@ impl eframe::App for UpdateWindow {
                 ui.add(egui::Label::new(egui::RichText::new(&j.step).color(crate::ui::theme::dim(ui))).truncate());
                 let bar = match j.progress {
                     Some(p) => egui::ProgressBar::new(p).show_percentage(),
-                    None => egui::ProgressBar::new(0.0).animate(true),
+                    None => egui::ProgressBar::new(0.0),
                 };
                 ui.add(bar);
             }

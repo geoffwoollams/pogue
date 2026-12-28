@@ -99,7 +99,7 @@ impl Gui {
         }
         let looked = e.looked.lock().unwrap().clone();
         let Some(all) = looked else {
-            ui.spinner();
+            super::shade::turning(ui, None);
             return if ui.button(t!("Close")).clicked() { Outcome::Close } else { Outcome::Keep };
         };
         if all.iter().filter(|s| !s.index.copies.is_empty()).count() > 1 || all.len() > 1 {
@@ -185,7 +185,7 @@ impl Gui {
             // (not in the middle of it: how it ends is told here)
             let close = ui.add_enabled(!going, egui::Button::new(t!("Close"))).clicked();
             if going {
-                ui.spinner();
+                super::shade::turning(ui, None);
             }
             if close { Outcome::Close } else { Outcome::Keep }
         }).inner

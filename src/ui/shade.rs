@@ -114,3 +114,24 @@ pub fn side_edge(rect: Rect, width: f32, deep: Color32) -> egui::Shape {
                                          egui::Stroke::new(1.0, deep));
     egui::Shape::Vec(vec![egui::Shape::mesh(mesh), line])
 }
+
+/// A ring that turns while something goes on, a step at a time: egui's own has the whole window drawn anew for every picture
+/// of the screen, as long as a download takes. It turns slower still while another window is used, a game for example.
+pub fn turning(ui: &mut egui::Ui, color: Option<egui::Color32>) -> egui::Response {
+    const STEPS: f64 = 12.0;
+    let every = if ui.input(|i| i.focused) { 0.1 } else { 0.5 };
+    let size = ui.spacing().interact_size.y;
+    let (rect, r) = ui.allocate_exact_size(egui::vec2(size, size), egui::Sense::hover());
+    if ui.is_rect_visible(rect) {
+        ui.ctx().request_repaint_after(std::time::Duration::from_secs_f64(every));
+        let color = color.unwrap_or(ui.visuals().strong_text_color());
+        let start = (ui.input(|i| i.time) / every).floor() % STEPS / STEPS * std::f64::consts::TAU;
+        let radius = rect.height() / 2.0 - 2.0;
+        let ring = (0..=24).map(|n| {
+            let (sin, cos) = (start + f64::from(n) / 24.0 * 0.75 * std::f64::consts::TAU).sin_cos();
+            rect.center() + radius * egui::vec2(cos as f32, sin as f32)
+        }).collect();
+        ui.painter().add(egui::Shape::line(ring, egui::Stroke::new(3.0_f32, color)));
+    }
+    r
+}

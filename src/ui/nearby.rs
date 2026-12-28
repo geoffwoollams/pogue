@@ -514,7 +514,7 @@ impl Gui {
         if offered {
             ui.add(egui::Label::new(t!("The game isn't in your library. {name} can send it: {size}.", name = i.name, size = util::human_size(i.size))).wrap());
             if i.looking() {
-                ui.spinner();
+                super::shade::turning(ui, None);
             } else {
                 super::network::parts_ui(ui, &i.name, along);
             }
@@ -648,7 +648,7 @@ impl Gui {
         match &v.standing {
             Standing::Joining => {
                 ui.horizontal(|ui| {
-                    ui.spinner();
+                    super::shade::turning(ui, None);
                     ui.label(t!("Joining…"));
                 });
             }
@@ -670,7 +670,7 @@ impl Gui {
                     }
                 } else if mine.is_none() && self.nearby.expected.iter().any(|(g, _)| g.is(&v.game)) {
                     ui.horizontal(|ui| {
-                        ui.spinner();
+                        super::shade::turning(ui, None);
                         ui.label(t!("Setting the game up…"));
                     });
                 } else if mine.is_none() && self.arcade.is_some() {
@@ -767,7 +767,7 @@ impl Gui {
         if rest.is_empty() {
             if host.is_none() && visiting.is_none() || seats.len() == 1 {
                 ui.horizontal(|ui| {
-                    ui.spinner();
+                    super::shade::turning(ui, None);
                     ui.label(t!("Looking for other players…"));
                 });
                 if self.arcade.is_some() {

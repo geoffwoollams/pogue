@@ -59,7 +59,7 @@ impl Gui {
                 // (room for a row of six kinds of games)
                 ui.set_width(if first { 640.0_f32.min(ctx.screen_rect().width() - 80.0) } else { 480.0 });
                 ui.horizontal(|ui| {
-                    ui.spinner();
+                    super::shade::turning(ui, None);
                     // the first start: wine-pogue isn't there yet
                     ui.heading(if self.restart_pending { t!("Restarting Pogue") } else if !self.rt.installed() { t!("Setting up") } else { t!("Updating") });
                 });
@@ -76,7 +76,7 @@ impl Gui {
                     ui.add(egui::Label::new(RichText::new(&j.step).color(super::theme::dim(ui))).truncate());
                     let bar = match j.progress {
                         Some(p) => egui::ProgressBar::new(p).show_percentage(),
-                        None => egui::ProgressBar::new(0.0).animate(true),
+                        None => egui::ProgressBar::new(0.0),
                     };
                     ui.add(bar);
                 }

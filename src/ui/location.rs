@@ -129,7 +129,7 @@ impl Gui {
                 self.location_detect(false);
             }
             if self.location.detecting {
-                ui.spinner();
+                super::shade::turning(ui, None);
             }
             let clear = ui.add_enabled(self.settings.location.is_some(), egui::Button::new(t!("Clear")))
                 .on_hover_text(t!("Games are told location is turned off, and Pogue doesn't look for it again"));
@@ -149,7 +149,7 @@ impl Gui {
                 self.location_search();
             }
             if self.location.searching {
-                ui.spinner();
+                super::shade::turning(ui, None);
             }
         });
         let mut chosen = None;

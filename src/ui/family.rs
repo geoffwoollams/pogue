@@ -366,7 +366,7 @@ impl Gui {
             }
             if others.is_empty() {
                 ui.horizontal(|ui| {
-                    ui.spinner();
+                    super::shade::turning(ui, None);
                     ui.label(if connected.is_empty() { t!("Looking for other Pogues on this network…") } else { t!("Looking for more computers…") });
                 });
                 if connected.is_empty() {
@@ -424,7 +424,7 @@ impl Gui {
         match &standing {
             Standing::Looking => {
                 ui.horizontal(|ui| {
-                    ui.spinner();
+                    super::shade::turning(ui, None);
                     ui.label(t!("Looking at its games…"));
                 });
             }
@@ -541,7 +541,7 @@ impl Gui {
             None if standing != Standing::Here => {}
             None => {
                 ui.horizontal(|ui| {
-                    ui.spinner();
+                    super::shade::turning(ui, None);
                     ui.label(t!("Looking at what is there…"));
                 });
             }

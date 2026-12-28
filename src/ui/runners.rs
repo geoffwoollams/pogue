@@ -66,7 +66,7 @@ impl Gui {
                 ui.label(RichText::new(name.unwrap_or_else(|| f.name().into())).bold());
                 match (&busy, &version) {
                     (Some((far, step)), _) => {
-                        ui.spinner();
+                        super::shade::turning(ui, None);
                         ui.dim(match far {
                             Some(p) => t!("{step}: {percent}%", step, percent = (p * 100.0) as u32),
                             None => step.clone(),

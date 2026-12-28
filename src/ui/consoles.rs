@@ -481,7 +481,7 @@ impl Gui {
         ui.label(t!("PlayStation 2 games need the BIOS of a PlayStation 2, a file only you can bring. Drop yours on this window, its file or the folder it is in, or choose it here."));
         ui.dim(t!("Pogue makes a copy of its own and leaves yours where it is. One is enough for every game."));
         ui.horizontal(|ui| if looked.is_none() {
-            ui.spinner();
+            super::shade::turning(ui, None);
             ui.dim(t!("Looking in your Downloads folder…"));
         } else {
             ui.dim(t!("There is none in your Downloads folder."));
