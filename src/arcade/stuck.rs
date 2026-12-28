@@ -5,6 +5,7 @@ use crate::{play, procs};
 use pogue_arcade_protocol::events::Closed;
 use pogue_arcade_protocol::message::Running;
 use std::collections::{BTreeMap, BTreeSet};
+use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
 use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -92,16 +93,21 @@ impl Its {
     /// Those that say whose they are, and whatever these started, which may have forgotten it. What was seen once stays known.
     fn look(&mut self, session: &str, id: &str) {
         self.0.retain(|pid, began| stat(*pid).is_some_and(|s| s.1 == *began));
-        for p in procs::scan().into_iter().filter(|p| p.var(GAME_VAR) == Some(session) && p.var(ID_VAR) == Some(id)) {
-            if let Some((_, began)) = stat(p.pid) {
-                self.0.insert(p.pid, began);
+        let there = || -> BTreeMap<i32, (i32, u64)> {
+            std::fs::read_dir("/proc").into_iter().flatten().flatten().filter_map(|e| e.file_name().to_str()?.parse().ok()).filter_map(|p| Some((p, stat(p)?))).collect()
+        };
+        // (before and after its variables are read: else they may have been another's of the same number)
+        let before = there();
+        let named: Vec<i32> = procs::scan().into_iter().filter(|p| p.var(GAME_VAR) == Some(session) && p.var(ID_VAR) == Some(id)).map(|p| p.pid).collect();
+        let all = there();
+        for p in named {
+            if let Some((_, began)) = all.get(&p).filter(|a| before.get(&p).is_some_and(|b| b.1 == a.1)) {
+                self.0.insert(p, *began);
             }
         }
-        let all: Vec<(i32, (i32, u64))> = std::fs::read_dir("/proc").into_iter().flatten().flatten()
-            .filter_map(|e| e.file_name().to_str()?.parse().ok()).filter_map(|p| Some((p, stat(p)?))).collect();
         let me = std::process::id() as i32;
         loop {
-            let more: Vec<_> = all.iter().filter(|(p, (parent, _))| *p != me && self.0.contains_key(parent) && !self.0.contains_key(p)).collect();
+            let more: Vec<_> = all.iter().filter(|(p, (parent, _))| **p != me && self.0.contains_key(parent) && !self.0.contains_key(p)).collect();
             if more.is_empty() {
                 break;
             }
@@ -109,8 +115,17 @@ impl Its {
         }
     }
     fn signal(&self, sig: i32) {
-        let there: Vec<i32> = self.0.iter().filter(|(p, began)| stat(**p).is_some_and(|s| s.1 == **began)).map(|(p, _)| *p).collect();
-        procs::signal(&there, sig);
+        for (pid, began) in &self.0 {
+            // held on to first, and then looked at: whatever has its number later isn't meant
+            let fd = unsafe { libc::syscall(libc::SYS_pidfd_open, *pid, 0) } as i32;
+            if fd < 0 {
+                continue;
+            }
+            let fd = unsafe { OwnedFd::from_raw_fd(fd) };
+            if stat(*pid).is_some_and(|s| s.1 == *began) {
+                unsafe { libc::syscall(libc::SYS_pidfd_send_signal, fd.as_raw_fd(), sig, std::ptr::null::<libc::siginfo_t>(), 0) };
+            }
+        }
     }
 }
 
