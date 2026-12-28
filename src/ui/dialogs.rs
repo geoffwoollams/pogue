@@ -1048,6 +1048,10 @@ impl Gui {
             .on_hover_text(t!("Pogue stays without its window, with an icon beside the clock where the desktop has a place for one: for updates, and for invites if other players see you. It uses very little then.")).changed() {
             self.settings.save();
         }
+        if super::check(ui, &mut self.settings.tray_icon, t!("Show an icon beside the clock"))
+            .on_hover_text(t!("Without it, start Pogue again to have its window back when it keeps running after you close it.")).changed() {
+            self.settings.save();
+        }
         let mut on = autostart::is_on(PLAYER);
         if super::check(ui, &mut on, t!("Start Pogue when you log in")).changed() {
             if let Err(e) = autostart::set(PLAYER, on) {

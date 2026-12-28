@@ -26,9 +26,19 @@ pub const INVITES: &str = "POGUE_SHOW_INVITES";
 
 /// Whether Pogue stays when its window is closed.
 pub fn stays(s: &Settings) -> bool {
+    s.keep_running && has_desktop()
+}
+
+/// Whether Pogue's icon is to be beside the clock, with its window or without.
+pub fn has_icon(s: &Settings) -> bool {
+    s.tray_icon && has_desktop()
+}
+
+/// Never at a computer in arcade mode, where a visitor could quit Pogue from it.
+fn has_desktop() -> bool {
     // (Steam's Game Mode has no place for an icon, nor for notifications)
     let bus = std::env::var_os("DBUS_SESSION_BUS_ADDRESS").is_some() || std::env::var_os("XDG_RUNTIME_DIR").is_some_and(|d| std::path::Path::new(&d).join("bus").exists());
-    !crate::arcade::is_on() && s.keep_running && !util::game_mode() && bus
+    !crate::arcade::is_on() && !util::game_mode() && bus
 }
 
 /// Become this program with other arguments: as Pogue's file is now, should it have been replaced.
@@ -95,7 +105,7 @@ pub fn run() -> i32 {
     let (mut next_look, found) = daily::handed_over().unwrap_or_else(|| (daily::Daily::new(), Vec::new()));
     // (what the window found and nobody answered)
     let mut updates = Updates { want: (!found.is_empty()).then_some("look"), found, ..Default::default() };
-    let mut tray = Tray::new(shown(&settings, &hub, &updates), did.clone());
+    let mut tray = if has_icon(&settings) { Tray::new(shown(&settings, &hub, &updates), did.clone()) } else { Err("it has no icon".into()) };
     let notifier = Notifier::new(did.clone());
     if let (Err(e), Err(_)) = (&tray, &notifier) {
         // nobody could see or end it
@@ -131,7 +141,7 @@ pub fn run() -> i32 {
     let began = Instant::now();
     let mut settled = Some(began + SETTLED);
     let mut left_over = Some(began + daily::secs(LEFT_OVER));
-    let mut panel = (!settings.keep_running_told).then(|| began + daily::secs(PANEL));
+    let mut panel = (settings.tray_icon && !settings.keep_running_told).then(|| began + daily::secs(PANEL));
     loop {
         let mut wait = next_look.wait();
         for t in left_over.iter().chain(&panel).chain(&settled) {

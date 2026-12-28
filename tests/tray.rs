@@ -420,6 +420,70 @@ fn nobody_hears_of_a_player_who_is_not_shown() {
     w.eye.nothing();
 }
 
+/// The icon is there with the window as it is without it, unless the player doesn't want it or visitors use the computer.
+#[test]
+fn the_icon_is_there_while_the_window_is() {
+    let Some(mut w) = World::new("icon") else { return };
+    let bus = zbus::blocking::connection::Builder::address(format!("unix:path={}", w.dir.join("run/bus").display()).as_str()).unwrap().build().unwrap();
+    let (conn, s) = x11rb::connect(Some(&w.eye.display)).unwrap();
+    let root = conn.setup().roots[s].root;
+    let atom = |n: &str| conn.intern_atom(false, n.as_bytes()).unwrap().reply().unwrap().atom;
+    for (more, arcade, there) in [("", false, true), (r#","tray_icon":false"#, false, false), ("", true, false)] {
+        w.settings(&format!(r#"{more},"auto_update_self":false,"auto_update_runtime":false"#));
+        std::fs::create_dir_all(w.dir.join(".config/pogue/arcade")).unwrap();
+        if arcade {
+            assert_eq!(w.pogue(&["--test-arcade", "2468"]).status().unwrap().code(), Some(0));
+        }
+        let child = w.pogue(&[]).env("POGUE_TEST_FASTER", "1").env("LIBGL_ALWAYS_SOFTWARE", "1").env("ALL_PROXY", "http://127.0.0.1:9").spawn().unwrap();
+        let pid = child.id();
+        w.first = Some(child);
+        let name = format!("org.kde.StatusNotifierItem-{pid}-1");
+        let icon = || zbus::blocking::fdo::DBusProxy::new(&bus).unwrap().name_has_owner(name.as_str().try_into().unwrap()).unwrap();
+        let mut window = None;
+        wait("its window", || {
+            window = conn.query_tree(root).unwrap().reply().unwrap().children.into_iter().find(|c| {
+                conn.get_property(false, *c, AtomEnum::WM_CLASS, AtomEnum::STRING, 0, 64).unwrap().reply().is_ok_and(|p| p.value.windows(5).any(|v| v == b"pogue"))
+                    && conn.get_window_attributes(*c).unwrap().reply().is_ok_and(|a| a.map_state == MapState::VIEWABLE)
+            });
+            window.is_some()
+        });
+        if there {
+            wait("the icon", icon);
+        }
+        std::thread::sleep(Duration::from_secs(3));
+        assert_eq!(icon(), there, "{more} {arcade}");
+        if arcade {
+            let mut c = w.first.take().unwrap();
+            c.kill().unwrap();
+            c.wait().unwrap();
+            continue;
+        }
+        if there {
+            // a click on it leaves the window as it is
+            let item = zbus::blocking::Proxy::new(&bus, name.as_str(), "/StatusNotifierItem", "org.kde.StatusNotifierItem").unwrap();
+            item.call_method("Activate", &(0i32, 0i32)).unwrap();
+            std::thread::sleep(Duration::from_secs(1));
+            assert!(conn.get_window_attributes(window.unwrap()).unwrap().reply().is_ok_and(|a| a.map_state == MapState::VIEWABLE));
+        }
+        // closed, Pogue goes on without its window, and with or without the icon as before
+        let e = ClientMessageEvent::new(32, window.unwrap(), atom("WM_PROTOCOLS"), [atom("WM_DELETE_WINDOW"), x11rb::CURRENT_TIME, 0, 0, 0]);
+        conn.send_event(false, window.unwrap(), EventMask::NO_EVENT, e).unwrap();
+        conn.sync_all();
+        wait("the window is gone", || w.processes("--background") == [pid as i32] && w.there());
+        std::thread::sleep(Duration::from_secs(1));
+        assert_eq!(icon(), there);
+        if there {
+            // "Quit" in its menu
+            let menu = zbus::blocking::Proxy::new(&bus, name.as_str(), "/MenuBar", "com.canonical.dbusmenu").unwrap();
+            menu.call_method("Event", &(8i32, "clicked", zbus::zvariant::Value::from(0i32), 0u32)).unwrap();
+        } else {
+            assert!(w.pogue(&["--quit"]).status().unwrap().success());
+        }
+        w.first.take().unwrap().wait().unwrap();
+        assert!(!w.there());
+    }
+}
+
 /// Minimised, the window stays; closed, it leaves the small process.
 #[test]
 fn a_window_that_goes_leaves_the_icon() {

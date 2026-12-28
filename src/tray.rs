@@ -1,4 +1,4 @@
-//! Pogue's icon beside the clock while its window is closed, with a menu, and notifications with buttons: both over D-Bus
+//! Pogue's icon beside the clock, with a menu, and notifications with buttons: both over D-Bus
 //! (StatusNotifierItem with its com.canonical.dbusmenu, and org.freedesktop.Notifications). Desktops without a place for
 //! such icons (GNOME without its extension) have the notifications only.
 use std::collections::HashMap;

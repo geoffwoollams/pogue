@@ -178,6 +178,8 @@ pub struct Settings {
     /// no place for its icon.
     pub keep_running: bool,
     pub keep_running_told: bool,
+    /// Pogue's icon beside the clock, with its window and without.
+    pub tray_icon: bool,
     /// Started at the login without its window, while it stays without one at all.
     pub login_quiet: bool,
 }
@@ -354,6 +356,7 @@ impl Default for Settings {
             do_not_disturb: false,
             keep_running: true,
             keep_running_told: false,
+            tray_icon: true,
             login_quiet: true,
         }
     }

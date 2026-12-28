@@ -13,9 +13,30 @@ use crate::util;
 use eframe::egui::{self, RichText};
 use std::collections::HashMap;
 use std::sync::atomic::Ordering;
-use std::sync::mpsc::Receiver;
+use std::sync::mpsc::{Receiver, TryRecvError};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
+
+/// The icon beside the clock, once it is there. (A desktop that doesn't answer holds no window up.)
+#[derive(Default)]
+enum Icon {
+    #[default]
+    None,
+    Coming(Receiver<Option<Tray>>, Receiver<Did>),
+    There(Tray, Receiver<Did>),
+    /// There is no way to have one.
+    Never,
+}
+
+impl Icon {
+    fn did(&self) -> impl Iterator<Item = Did> + '_ {
+        let rx = match self {
+            Icon::There(_, rx) => Some(rx),
+            _ => None,
+        };
+        rx.into_iter().flat_map(|rx| rx.try_iter())
+    }
+}
 
 #[derive(Default)]
 pub(super) struct Nearby {
@@ -32,8 +53,8 @@ pub(super) struct Nearby {
     notifier: Option<Option<(Notifier, Receiver<Did>)>>,
     /// The window was asked for just now: it doesn't close at the same time.
     wanted: bool,
-    /// The icon beside the clock, while the window is hidden.
-    tray: Option<(Tray, Receiver<Did>)>,
+    /// The icon beside the clock.
+    tray: Icon,
     /// The player wants Pogue gone, not kept without its window.
     pub(super) quit: bool,
     /// Its window is closed, and jobs are still running; since when none is.
@@ -120,6 +141,7 @@ impl Gui {
     /// What happened around the lobby since the last frame. Also while the window is closed.
     pub(super) fn nearby_poll(&mut self, ctx: &egui::Context) {
         if self.arcade.is_some() {
+            self.nearby.tray = Icon::None;
             self.nearby_in_arcade();
             return;
         }
@@ -157,10 +179,8 @@ impl Gui {
                 self.nearby.expected.push((i.game, i.name));
             }
         }
-        if let Some((t, _)) = &self.nearby.tray {
-            t.show(self.on_the_icon());
-        }
-        let did: Vec<Did> = self.nearby.notifier.iter().flatten().map(|n| &n.1).chain(self.nearby.tray.iter().map(|t| &t.1)).flat_map(|rx| rx.try_iter()).collect();
+        self.icon();
+        let did: Vec<Did> = self.nearby.notifier.iter().flatten().flat_map(|n| n.1.try_iter()).chain(self.nearby.tray.did()).collect();
         for d in did {
             match d {
                 Did::Pressed(room, button) if button == "no" => self.decline(&room),
@@ -800,12 +820,40 @@ impl Gui {
     pub(super) fn show_window(&mut self, ctx: &egui::Context) {
         self.nearby.wanted = true;
         if std::mem::take(&mut self.nearby.hidden) {
-            self.nearby.tray = None;
             super::STAY.store(false, Ordering::SeqCst);
             ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
-            ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
         }
+        ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
         ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+    }
+
+    /// The icon is there while it is wanted, whether the window is or not, and says how things are.
+    fn icon(&mut self) {
+        if !crate::background::has_icon(&self.settings) {
+            self.nearby.tray = Icon::None;
+            return;
+        }
+        self.nearby.tray = match std::mem::take(&mut self.nearby.tray) {
+            Icon::None => {
+                let (did, heard) = self.hears();
+                let (tx, rx) = std::sync::mpsc::channel();
+                let (shown, wake) = (self.on_the_icon(), self.wake());
+                std::thread::spawn(move || {
+                    let _ = tx.send(Tray::new(shown, did).map_err(|e| eprintln!("pogue: {e}")).ok());
+                    wake();
+                });
+                Icon::Coming(rx, heard)
+            }
+            Icon::Coming(rx, did) => match rx.try_recv() {
+                Ok(Some(t)) => Icon::There(t, did),
+                Ok(None) | Err(TryRecvError::Disconnected) => Icon::Never,
+                Err(TryRecvError::Empty) => Icon::Coming(rx, did),
+            },
+            i => i,
+        };
+        if let Icon::There(t, _) = &self.nearby.tray {
+            t.show(self.on_the_icon());
+        }
     }
 
     fn on_the_icon(&self) -> Shown {
@@ -857,8 +905,6 @@ impl Gui {
                 ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
             }
             self.nearby.hidden = true;
-            let (tx, rx) = self.hears();
-            self.nearby.tray = Tray::new(self.on_the_icon(), tx).ok().map(|t| (t, rx));
         }
     }
 

@@ -138,7 +138,7 @@ msgstr ""
 msgid "A DOSBox-X shader's name, without .glsl. Empty: the CRT monitor."
 msgstr ""
 
-#: src/ui/dialogs.rs:1174
+#: src/ui/dialogs.rs:1178
 msgid "A PNG of 64×64, 64×32 or 128×128 pixels."
 msgstr ""
 
@@ -330,7 +330,7 @@ msgstr ""
 msgid "About keeping saves"
 msgstr ""
 
-#: src/ui/dialogs.rs:1082
+#: src/ui/dialogs.rs:1086
 msgid "Accented letters and other alphabets take more room, so fewer of them fit."
 msgstr ""
 
@@ -408,7 +408,7 @@ msgstr ""
 msgid "Add an unpacked package folder…"
 msgstr ""
 
-#: src/settings.rs:200
+#: src/settings.rs:202
 msgid "Add friends"
 msgstr ""
 
@@ -535,7 +535,7 @@ msgstr ""
 msgid "Advanced"
 msgstr ""
 
-#: src/settings.rs:432
+#: src/settings.rs:435
 #: src/ui/ready.rs:56
 msgid "Adventures and Flash"
 msgstr ""
@@ -544,15 +544,15 @@ msgstr ""
 msgid "After a restart"
 msgstr ""
 
-#: src/ui/dialogs.rs:1214
+#: src/ui/dialogs.rs:1218
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr ""
 
-#: src/settings.rs:426
+#: src/settings.rs:429
 msgid "All"
 msgstr ""
 
-#: src/ui/dialogs.rs:1126
+#: src/ui/dialogs.rs:1130
 msgid "Allow everything"
 msgstr ""
 
@@ -560,7 +560,7 @@ msgstr ""
 msgid "Allow it…"
 msgstr ""
 
-#: src/ui/dialogs.rs:1130
+#: src/ui/dialogs.rs:1134
 msgid "Allow nothing"
 msgstr ""
 
@@ -643,7 +643,7 @@ msgstr ""
 msgid "An update is ready"
 msgstr ""
 
-#: src/settings.rs:434
+#: src/settings.rs:437
 msgid "Android"
 msgstr ""
 
@@ -676,7 +676,7 @@ msgstr ""
 msgid "Android games run on a small Android of their own, made for Pogue. You only ever see the game: Android starts and stops with it. Pogue has to download it once."
 msgstr ""
 
-#: src/settings.rs:434
+#: src/settings.rs:437
 msgid "Android games set up in Pogue"
 msgstr ""
 
@@ -744,7 +744,7 @@ msgstr ""
 msgid "Arguments:"
 msgstr ""
 
-#: src/ui/dialogs.rs:1163
+#: src/ui/dialogs.rs:1167
 msgid "Arms:"
 msgstr ""
 
@@ -928,7 +928,7 @@ msgstr ""
 msgid "Bring the game's window to the front"
 msgstr ""
 
-#: src/settings.rs:199
+#: src/settings.rs:201
 msgid "Buy content"
 msgstr ""
 
@@ -973,7 +973,7 @@ msgstr ""
 msgid "CRT monitor (flat)"
 msgstr ""
 
-#: src/ui/nearby.rs:85
+#: src/ui/nearby.rs:106
 msgid "Can't see {names} on the network. Enter their computer's address in Settings, Network."
 msgstr ""
 
@@ -999,8 +999,8 @@ msgstr ""
 #: src/ui/dialogs.rs:712
 #: src/ui/dialogs.rs:754
 #: src/ui/mod.rs:3027
-#: src/ui/nearby.rs:639
-#: src/ui/nearby.rs:711
+#: src/ui/nearby.rs:659
+#: src/ui/nearby.rs:731
 #: src/ui/network.rs:218
 #: src/ui/network.rs:389
 #: src/ui/network.rs:451
@@ -1074,7 +1074,7 @@ msgstr ""
 msgid "Change…"
 msgstr ""
 
-#: src/settings.rs:196
+#: src/settings.rs:198
 msgid "Chat with other players"
 msgstr ""
 
@@ -1086,7 +1086,7 @@ msgstr ""
 msgid "Check again"
 msgstr ""
 
-#: src/ui/dialogs.rs:1229
+#: src/ui/dialogs.rs:1233
 msgid "Check for updates"
 msgstr ""
 
@@ -1098,7 +1098,7 @@ msgstr ""
 msgid "Checking the download"
 msgstr ""
 
-#: src/ui/dialogs.rs:1235
+#: src/ui/dialogs.rs:1239
 #: src/ui/ready.rs:716
 msgid "Checking…"
 msgstr ""
@@ -1155,7 +1155,7 @@ msgstr ""
 msgid "Choose a package folder…"
 msgstr ""
 
-#: src/ui/dialogs.rs:1096
+#: src/ui/dialogs.rs:1100
 msgid "Choose a picture…"
 msgstr ""
 
@@ -1164,7 +1164,7 @@ msgstr ""
 msgid "Choose a program…"
 msgstr ""
 
-#: src/ui/dialogs.rs:1151
+#: src/ui/dialogs.rs:1155
 msgid "Choose a skin…"
 msgstr ""
 
@@ -1265,7 +1265,7 @@ msgstr ""
 msgid "Circle confirms, and cross goes back"
 msgstr ""
 
-#: src/ui/dialogs.rs:1165
+#: src/ui/dialogs.rs:1169
 msgid "Classic"
 msgstr ""
 
@@ -1282,7 +1282,7 @@ msgstr ""
 msgid "Classic adventures"
 msgstr ""
 
-#: src/settings.rs:432
+#: src/settings.rs:435
 msgid "Classic adventures and Flash games set up in Pogue"
 msgstr ""
 
@@ -1312,9 +1312,9 @@ msgstr ""
 #: src/ui/history.rs:103
 #: src/ui/history.rs:116
 #: src/ui/history.rs:186
-#: src/ui/nearby.rs:369
-#: src/ui/nearby.rs:430
-#: src/ui/nearby.rs:660
+#: src/ui/nearby.rs:389
+#: src/ui/nearby.rs:450
+#: src/ui/nearby.rs:680
 #: src/ui/visitor.rs:268
 msgid "Close"
 msgstr ""
@@ -1339,7 +1339,7 @@ msgstr ""
 msgid "Close the game first"
 msgstr ""
 
-#: src/ui/nearby.rs:609
+#: src/ui/nearby.rs:629
 msgid "Close the lobby"
 msgstr ""
 
@@ -1670,8 +1670,8 @@ msgid "Dismiss"
 msgstr ""
 
 #: src/tray.rs:135
-#: src/ui/nearby.rs:365
-#: src/ui/nearby.rs:874
+#: src/ui/nearby.rs:385
+#: src/ui/nearby.rs:920
 msgid "Do not disturb"
 msgstr ""
 
@@ -1679,7 +1679,7 @@ msgstr ""
 msgid "Do you trust this game?"
 msgstr ""
 
-#: src/ui/nearby.rs:78
+#: src/ui/nearby.rs:99
 msgid "Doesn't have the game yet"
 msgstr ""
 
@@ -1709,7 +1709,7 @@ msgstr ""
 msgid "Download and install"
 msgstr ""
 
-#: src/ui/nearby.rs:509
+#: src/ui/nearby.rs:529
 msgid "Download and join"
 msgstr ""
 
@@ -1748,9 +1748,9 @@ msgstr ""
 msgid "Downloading the framework packages it needs"
 msgstr ""
 
-#: src/ui/nearby.rs:583
-#: src/ui/nearby.rs:638
-#: src/ui/nearby.rs:710
+#: src/ui/nearby.rs:603
+#: src/ui/nearby.rs:658
+#: src/ui/nearby.rs:730
 msgid "Downloading the game: {percent}%"
 msgstr ""
 
@@ -1803,7 +1803,7 @@ msgstr ""
 msgid "Earlier saves of {title}"
 msgstr ""
 
-#: src/ui/dialogs.rs:1079
+#: src/ui/dialogs.rs:1083
 msgid "Empty: your first name"
 msgstr ""
 
@@ -1848,7 +1848,7 @@ msgstr ""
 msgid "Every five minutes and when it is closed, if the game can be saved then, apart from your own saves"
 msgstr ""
 
-#: src/settings.rs:426
+#: src/settings.rs:429
 msgid "Every game in the library"
 msgstr ""
 
@@ -1856,7 +1856,7 @@ msgstr ""
 msgid "Every version is ready to play"
 msgstr ""
 
-#: src/ui/nearby.rs:727
+#: src/ui/nearby.rs:747
 msgid "Everybody has the game, and you all see each other."
 msgstr ""
 
@@ -1946,7 +1946,7 @@ msgstr ""
 msgid "Exporting {title}"
 msgstr ""
 
-#: src/settings.rs:435
+#: src/settings.rs:438
 msgid "External"
 msgstr ""
 
@@ -2108,7 +2108,7 @@ msgstr ""
 msgid "For games with voices"
 msgstr ""
 
-#: src/ui/nearby.rs:440
+#: src/ui/nearby.rs:460
 msgid "For that, others see you too: your gamertag, your picture and the game you're playing. Nothing else, and only Pogues on your own network and VPNs."
 msgstr ""
 
@@ -2121,7 +2121,7 @@ msgid "For the owner…"
 msgstr ""
 
 #: src/net/ignore.rs:13
-#: src/ui/nearby.rs:887
+#: src/ui/nearby.rs:933
 msgid "Forever"
 msgstr ""
 
@@ -2137,7 +2137,7 @@ msgstr ""
 msgid "Found when Pogue starts while there is none: by your desktop's location service, or else by beaconDB from the Wi-Fi networks around (or your internet address, which is less precise). Place names and the search come from OpenStreetMap. Used from each game's next start."
 msgstr ""
 
-#: src/ui/nearby.rs:962
+#: src/ui/nearby.rs:1008
 msgid "Found while Pogue was open:"
 msgstr ""
 
@@ -2249,7 +2249,7 @@ msgstr ""
 msgid "GameMode (gamemoderun) isn't installed"
 msgstr ""
 
-#: src/ui/dialogs.rs:1071
+#: src/ui/dialogs.rs:1075
 msgid "Gamertag"
 msgstr ""
 
@@ -2273,15 +2273,15 @@ msgstr ""
 msgid "Games fill the whole screen, without a title bar. Move the pointer to the very top of the screen, then down onto the small tab that appears there, and the title bar slides down: close the game there, or make it a window or minimise it."
 msgstr ""
 
-#: src/settings.rs:430
+#: src/settings.rs:433
 msgid "Games for Nintendo's consoles, set up in Pogue"
 msgstr ""
 
-#: src/settings.rs:431
+#: src/settings.rs:434
 msgid "Games for Sega's consoles, set up in Pogue"
 msgstr ""
 
-#: src/settings.rs:429
+#: src/settings.rs:432
 msgid "Games for every PlayStation, set up in Pogue"
 msgstr ""
 
@@ -2309,7 +2309,7 @@ msgstr ""
 msgid "Games hear the computer's microphone. A button blows into it either way."
 msgstr ""
 
-#: src/ui/dialogs.rs:1070
+#: src/ui/dialogs.rs:1074
 msgid "Games see you signed in to this Microsoft and Xbox account. Nothing reaches Microsoft: wine-pogue answers for it. Used from each game's next start."
 msgstr ""
 
@@ -2330,7 +2330,7 @@ msgstr ""
 msgid "Games to install from your folders"
 msgstr ""
 
-#: src/ui/dialogs.rs:1087
+#: src/ui/dialogs.rs:1091
 msgid "Games will see {name}."
 msgstr ""
 
@@ -2437,7 +2437,7 @@ msgstr ""
 msgid "Handheld"
 msgstr ""
 
-#: src/ui/nearby.rs:769
+#: src/ui/nearby.rs:789
 msgid "Has a lobby for {title}"
 msgstr ""
 
@@ -2491,7 +2491,7 @@ msgstr ""
 msgid "Home"
 msgstr ""
 
-#: src/ui/nearby.rs:692
+#: src/ui/nearby.rs:712
 msgid "Host"
 msgstr ""
 
@@ -2525,7 +2525,7 @@ msgstr ""
 msgid "How large the game is in its window"
 msgstr ""
 
-#: src/ui/nearby.rs:702
+#: src/ui/nearby.rs:722
 msgid "How long a message to the host and back takes. Under 30 is good."
 msgstr ""
 
@@ -2583,7 +2583,7 @@ msgstr ""
 msgid "How the picture is made larger. Scanlines look like an old television."
 msgstr ""
 
-#: src/ui/nearby.rs:653
+#: src/ui/nearby.rs:673
 msgid "I'm ready"
 msgstr ""
 
@@ -2595,7 +2595,7 @@ msgstr ""
 msgid "If this CD came with a PC (an OEM CD), {windows}'s setup still shows a few pages after its first restart: User Information and Product Key, both filled in already (choose Next), and its License Agreement (choose I accept); Windows 98 and 98 SE also show their Start Wizard (choose Finish, Fertig stellen on a German CD)."
 msgstr ""
 
-#: src/ui/nearby.rs:532
+#: src/ui/nearby.rs:552
 msgid "Ignore"
 msgstr ""
 
@@ -2647,7 +2647,7 @@ msgstr ""
 msgid "In arcade mode this computer never looks for updates by itself. The control app downloads them once for every computer and installs them when nobody plays. You can still look for them here yourself, under Updates in Settings."
 msgstr ""
 
-#: src/ui/dialogs.rs:1196
+#: src/ui/dialogs.rs:1200
 msgid "In arcade mode this computer only looks for updates when you press Check for updates. The control app installs them on every computer at once."
 msgstr ""
 
@@ -2725,7 +2725,7 @@ msgstr ""
 msgid "Install from {file}"
 msgstr ""
 
-#: src/ui/dialogs.rs:1200
+#: src/ui/dialogs.rs:1204
 msgid "Install new versions of Pogue and restart into them"
 msgstr ""
 
@@ -2743,7 +2743,7 @@ msgstr ""
 msgid "Install this game's update again: only player 1 has it, and players with different versions may not find each other."
 msgstr ""
 
-#: src/ui/dialogs.rs:1212
+#: src/ui/dialogs.rs:1216
 msgid "Install wine-pogue updates automatically"
 msgstr ""
 
@@ -2806,29 +2806,29 @@ msgstr ""
 msgid "Installing {title} {version}"
 msgstr ""
 
-#: src/ui/nearby.rs:777
+#: src/ui/nearby.rs:797
 msgid "Invite"
 msgstr ""
 
-#: src/ui/nearby.rs:575
-#: src/ui/nearby.rs:777
+#: src/ui/nearby.rs:595
+#: src/ui/nearby.rs:797
 msgid "Invited"
 msgstr ""
 
-#: src/ui/nearby.rs:549
+#: src/ui/nearby.rs:569
 msgid "Invites and games from {name} aren't shown for the time you choose. You can change it in Settings, Player profile."
 msgstr ""
 
-#: src/ui/nearby.rs:365
-#: src/ui/nearby.rs:874
+#: src/ui/nearby.rs:385
+#: src/ui/nearby.rs:920
 msgid "Invites wait here without a notice."
 msgstr ""
 
-#: src/ui/nearby.rs:574
+#: src/ui/nearby.rs:594
 msgid "Inviting…"
 msgstr ""
 
-#: src/ui/nearby.rs:770
+#: src/ui/nearby.rs:790
 msgid "Isn't playing at the moment"
 msgstr ""
 
@@ -2872,7 +2872,7 @@ msgstr ""
 msgid "It starts on MS-DOS {version} ({file}). What Windows changes on its hard disk is copied back into the C: folder when it ends."
 msgstr ""
 
-#: src/ui/nearby.rs:607
+#: src/ui/nearby.rs:627
 msgid "It starts only for those who are ready."
 msgstr ""
 
@@ -2985,8 +2985,8 @@ msgid_plural "Its {n} setup disks: their files are copied into one folder on a n
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/nearby.rs:506
-#: src/ui/nearby.rs:782
+#: src/ui/nearby.rs:526
+#: src/ui/nearby.rs:802
 msgid "Join"
 msgstr ""
 
@@ -2998,7 +2998,7 @@ msgstr ""
 msgid "Join a game…"
 msgstr ""
 
-#: src/settings.rs:195
+#: src/settings.rs:197
 msgid "Join parties"
 msgstr ""
 
@@ -3006,7 +3006,7 @@ msgstr ""
 msgid "Join the computer hosting the game, by its address"
 msgstr ""
 
-#: src/ui/nearby.rs:623
+#: src/ui/nearby.rs:643
 msgid "Joining…"
 msgstr ""
 
@@ -3163,7 +3163,7 @@ msgstr ""
 msgid "Last opened"
 msgstr ""
 
-#: src/ui/nearby.rs:974
+#: src/ui/nearby.rs:1020
 msgid "Later"
 msgstr ""
 
@@ -3184,7 +3184,7 @@ msgstr ""
 msgid "Leave pictures out"
 msgstr ""
 
-#: src/ui/nearby.rs:660
+#: src/ui/nearby.rs:680
 msgid "Leave the lobby"
 msgstr ""
 
@@ -3266,7 +3266,7 @@ msgstr ""
 msgid "Linux games"
 msgstr ""
 
-#: src/settings.rs:433
+#: src/settings.rs:436
 msgid "Linux games set up in Pogue"
 msgstr ""
 
@@ -3316,7 +3316,7 @@ msgstr ""
 msgid "Look for games already on this PC"
 msgstr ""
 
-#: src/ui/dialogs.rs:1229
+#: src/ui/dialogs.rs:1233
 msgid "Look for new versions of Pogue and wine-pogue now"
 msgstr ""
 
@@ -3356,7 +3356,7 @@ msgstr ""
 msgid "Looking for other Pogues on this network…"
 msgstr ""
 
-#: src/ui/nearby.rs:742
+#: src/ui/nearby.rs:762
 msgid "Looking for other players…"
 msgstr ""
 
@@ -3492,7 +3492,7 @@ msgstr ""
 msgid "Middle mouse button"
 msgstr ""
 
-#: src/ui/dialogs.rs:1139
+#: src/ui/dialogs.rs:1143
 msgid "Minecraft skin"
 msgstr ""
 
@@ -3615,7 +3615,7 @@ msgstr ""
 msgid "New graphics"
 msgstr ""
 
-#: src/ui/dialogs.rs:1213
+#: src/ui/dialogs.rs:1217
 msgid "New releases download in the background and are put in place once no game is running."
 msgstr ""
 
@@ -3713,7 +3713,7 @@ msgstr ""
 msgid "No screen saver"
 msgstr ""
 
-#: src/ui/dialogs.rs:1172
+#: src/ui/dialogs.rs:1176
 msgid "No skin chosen: the game's own."
 msgstr ""
 
@@ -3768,7 +3768,7 @@ msgstr ""
 msgid "Not downloaded"
 msgstr ""
 
-#: src/ui/nearby.rs:75
+#: src/ui/nearby.rs:96
 msgid "Not heard from at the moment"
 msgstr ""
 
@@ -3780,19 +3780,19 @@ msgstr ""
 msgid "Not installed yet: start it to install Windows from {media}."
 msgstr ""
 
-#: src/background.rs:230
+#: src/background.rs:240
 #: src/ui/arcade.rs:642
 #: src/ui/consoles.rs:428
 #: src/ui/consoles.rs:488
 #: src/ui/dialogs.rs:421
-#: src/ui/nearby.rs:197
-#: src/ui/nearby.rs:206
-#: src/ui/nearby.rs:452
-#: src/ui/nearby.rs:519
+#: src/ui/nearby.rs:217
+#: src/ui/nearby.rs:226
+#: src/ui/nearby.rs:472
+#: src/ui/nearby.rs:539
 msgid "Not now"
 msgstr ""
 
-#: src/ui/nearby.rs:576
+#: src/ui/nearby.rs:596
 msgid "Not now, they say"
 msgstr ""
 
@@ -3804,7 +3804,7 @@ msgstr ""
 msgid "Not opened yet"
 msgstr ""
 
-#: src/ui/nearby.rs:696
+#: src/ui/nearby.rs:716
 msgid "Not ready yet"
 msgstr ""
 
@@ -3879,11 +3879,11 @@ msgstr ""
 msgid "Off, no controller shakes in this game"
 msgstr ""
 
-#: src/ui/dialogs.rs:1215
+#: src/ui/dialogs.rs:1219
 msgid "Off: each game's prefix is updated as it next starts, which makes that start slower once. On: all of them are updated right after the update. While only Pogue's icon is there they always are, one after the other, with everything else going first."
 msgstr ""
 
-#: src/ui/dialogs.rs:1202
+#: src/ui/dialogs.rs:1206
 msgid "Off: you're asked first. Updates are looked for when Pogue (or a game from its launchers) starts, and once a day after that. While Pogue's window is open those are always offered first; while only its icon is there they are installed without a word."
 msgstr ""
 
@@ -3936,44 +3936,44 @@ msgstr ""
 msgid "Once it's typed there, the games come. This code is for this transfer only."
 msgstr ""
 
-#: src/ui/nearby.rs:65
+#: src/ui/nearby.rs:86
 msgid "Once the game has started, everybody can share one console: turn playing together on in the game's menu, or in its options, on every computer."
 msgstr ""
 
-#: src/ui/nearby.rs:62
+#: src/ui/nearby.rs:83
 msgid "Once the game has started, meet in its LAN menu. Only a few GameCube games have one: with the others everybody plays at one computer."
 msgstr ""
 
-#: src/ui/nearby.rs:58
+#: src/ui/nearby.rs:79
 msgid "Once the game has started, meet in its LAN menu: one creates a match, the others join it there."
 msgstr ""
 
-#: src/ui/nearby.rs:67
+#: src/ui/nearby.rs:88
 msgid "Once the game has started, meet in its LAN or multiplayer menu: one creates a match, the others join it there."
 msgstr ""
 
-#: src/ui/nearby.rs:56
+#: src/ui/nearby.rs:77
 msgid "Once the game has started, meet in its System Link menu: one creates a match, the others join it there."
 msgstr ""
 
-#: src/ui/nearby.rs:59
+#: src/ui/nearby.rs:80
 msgid "Once the game has started, meet in its ad hoc menu: one creates a match, the others join it there."
 msgstr ""
 
-#: src/ui/nearby.rs:57
-#: src/ui/nearby.rs:64
+#: src/ui/nearby.rs:78
+#: src/ui/nearby.rs:85
 msgid "Once the game has started, meet in its link cable menu."
 msgstr ""
 
-#: src/ui/nearby.rs:63
+#: src/ui/nearby.rs:84
 msgid "Once the game has started, meet in its network menu. Only some games have one."
 msgstr ""
 
-#: src/ui/nearby.rs:66
+#: src/ui/nearby.rs:87
 msgid "Once the game has started, meet in its own menu for playing with others, if it has one."
 msgstr ""
 
-#: src/ui/nearby.rs:60
+#: src/ui/nearby.rs:81
 msgid "Once the game has started, meet in its wireless menu: one creates a match, the others join it there."
 msgstr ""
 
@@ -4001,11 +4001,11 @@ msgstr ""
 msgid "One more step for Android games"
 msgstr ""
 
-#: src/settings.rs:194
+#: src/settings.rs:196
 msgid "Online and LAN multiplayer sessions"
 msgstr ""
 
-#: src/ui/nearby.rs:594
+#: src/ui/nearby.rs:614
 msgid "Only for those who have the game: it can't be sent ({reason})."
 msgstr ""
 
@@ -4064,7 +4064,7 @@ msgstr ""
 msgid "Open in {launcher}"
 msgstr ""
 
-#: src/ui/nearby.rs:515
+#: src/ui/nearby.rs:535
 msgid "Open its page in Steam's store"
 msgstr ""
 
@@ -4142,7 +4142,7 @@ msgstr ""
 msgid "Or choose a town or city"
 msgstr ""
 
-#: src/settings.rs:428
+#: src/settings.rs:431
 msgid "Original Xbox and Xbox 360 games set up in Pogue"
 msgstr ""
 
@@ -4158,7 +4158,7 @@ msgstr ""
 msgid "Other Pogues on this network see this computer by its name and can offer it games and saves. Nothing comes without you accepting it here."
 msgstr ""
 
-#: src/ui/nearby.rs:872
+#: src/ui/nearby.rs:918
 msgid "Other Pogues on your network and VPNs see your gamertag, your picture and the game you're playing, and can invite you."
 msgstr ""
 
@@ -4174,7 +4174,7 @@ msgstr ""
 msgid "Other environment variables (NAME=value, one per line):"
 msgstr ""
 
-#: src/settings.rs:435
+#: src/settings.rs:438
 msgid "Other launchers' games: Steam, Lutris, Heroic and Bottles"
 msgstr ""
 
@@ -4263,11 +4263,11 @@ msgstr ""
 msgid "Paradise PVGA1A"
 msgstr ""
 
-#: src/ui/dialogs.rs:1113
+#: src/ui/dialogs.rs:1117
 msgid "Parental controls"
 msgstr ""
 
-#: src/settings.rs:195
+#: src/settings.rs:197
 msgid "Party chat and joining friends' parties"
 msgstr ""
 
@@ -4371,7 +4371,7 @@ msgstr ""
 msgid "Play media in another process"
 msgstr ""
 
-#: src/settings.rs:194
+#: src/settings.rs:196
 msgid "Play multiplayer games"
 msgstr ""
 
@@ -4388,11 +4388,11 @@ msgstr ""
 
 #: src/ui/arcade.rs:566
 #: src/ui/game_menu.rs:290
-#: src/ui/nearby.rs:109
+#: src/ui/nearby.rs:130
 msgid "Play with others nearby…"
 msgstr ""
 
-#: src/ui/nearby.rs:438
+#: src/ui/nearby.rs:458
 msgid "Play with others on your network"
 msgstr ""
 
@@ -4465,15 +4465,15 @@ msgstr ""
 msgid "Players at other computers have a controller of this one console. Choose this in the game's menu, or let it start with the game."
 msgstr ""
 
-#: src/ui/nearby.rs:671
+#: src/ui/nearby.rs:691
 msgid "Players at this computer"
 msgstr ""
 
-#: src/ui/nearby.rs:754
+#: src/ui/nearby.rs:774
 msgid "Players on your network"
 msgstr ""
 
-#: src/ui/nearby.rs:881
+#: src/ui/nearby.rs:927
 msgid "Players you ignore"
 msgstr ""
 
@@ -4482,14 +4482,14 @@ msgid "Playing"
 msgstr ""
 
 #: src/ui/arcade.rs:989
-#: src/ui/nearby.rs:300
-#: src/ui/nearby.rs:348
-#: src/ui/nearby.rs:416
-#: src/ui/nearby.rs:867
+#: src/ui/nearby.rs:320
+#: src/ui/nearby.rs:368
+#: src/ui/nearby.rs:436
+#: src/ui/nearby.rs:913
 msgid "Playing nearby"
 msgstr ""
 
-#: src/ui/nearby.rs:768
+#: src/ui/nearby.rs:788
 msgid "Plays {title}"
 msgstr ""
 
@@ -4521,7 +4521,7 @@ msgstr ""
 msgid "Pogue bundle"
 msgstr ""
 
-#: src/ui/nearby.rs:439
+#: src/ui/nearby.rs:459
 msgid "Pogue can show you who else is there and what they play, invite them to a game, and send it to those who don't have it."
 msgstr ""
 
@@ -4557,7 +4557,7 @@ msgstr ""
 msgid "Pogue is adding, removing or updating Android games: wait until that is done"
 msgstr ""
 
-#: src/ui/dialogs.rs:1292
+#: src/ui/dialogs.rs:1296
 msgid "Pogue is installed in {folder}."
 msgstr ""
 
@@ -4565,7 +4565,7 @@ msgstr ""
 msgid "Pogue is no longer in the menu. This window keeps running until you close it."
 msgstr ""
 
-#: src/background.rs:243
+#: src/background.rs:253
 msgid "Pogue is still running"
 msgstr ""
 
@@ -4593,7 +4593,7 @@ msgstr ""
 msgid "Pogue only knows its program: add the game's whole folder, and it can be sent"
 msgstr ""
 
-#: src/ui/dialogs.rs:1060
+#: src/ui/dialogs.rs:1064
 msgid "Pogue opens from its icon beside the clock, or when you start it."
 msgstr ""
 
@@ -4618,7 +4618,7 @@ msgstr ""
 msgid "Pogue {version} is the newest"
 msgstr ""
 
-#: src/ui/dialogs.rs:1225
+#: src/ui/dialogs.rs:1229
 msgid "Pogue {version} · {wine}"
 msgstr ""
 
@@ -4626,7 +4626,7 @@ msgstr ""
 msgid "Pogue {version}, ID {id}"
 msgstr ""
 
-#: src/ui/dialogs.rs:1106
+#: src/ui/dialogs.rs:1110
 msgid "Pogue's logo, until you choose one."
 msgstr ""
 
@@ -4651,7 +4651,7 @@ msgstr ""
 msgid "Power management never puts the PC on standby (its Always On scheme, set as Windows next starts)"
 msgstr ""
 
-#: src/ui/dialogs.rs:1217
+#: src/ui/dialogs.rs:1221
 msgid "Pre-releases"
 msgstr ""
 
@@ -4681,7 +4681,7 @@ msgstr ""
 msgid "Product key"
 msgstr ""
 
-#: src/ui/dialogs.rs:1089
+#: src/ui/dialogs.rs:1093
 msgid "Profile picture"
 msgstr ""
 
@@ -4703,7 +4703,7 @@ msgstr ""
 msgid "Provide web sign-in to other apps"
 msgstr ""
 
-#: src/settings.rs:199
+#: src/settings.rs:201
 msgid "Purchases in games and add-ons"
 msgstr ""
 
@@ -4836,7 +4836,7 @@ msgstr ""
 msgid "Ready"
 msgstr ""
 
-#: src/ui/nearby.rs:694
+#: src/ui/nearby.rs:714
 msgid "Ready to play"
 msgstr ""
 
@@ -4872,7 +4872,7 @@ msgstr ""
 msgid "Receiving from {name} ({n} of {of}): {what}"
 msgstr ""
 
-#: src/ui/nearby.rs:554
+#: src/ui/nearby.rs:574
 msgid "Receiving {title} from {name}"
 msgstr ""
 
@@ -4906,7 +4906,7 @@ msgstr ""
 msgid "Remove Pogue from this computer?"
 msgstr ""
 
-#: src/ui/dialogs.rs:1293
+#: src/ui/dialogs.rs:1297
 msgid "Remove Pogue from this computer…"
 msgstr ""
 
@@ -4927,7 +4927,7 @@ msgstr ""
 msgid "Remove the menu launcher"
 msgstr ""
 
-#: src/ui/dialogs.rs:1154
+#: src/ui/dialogs.rs:1158
 msgid "Remove the skin"
 msgstr ""
 
@@ -5149,7 +5149,7 @@ msgstr ""
 msgid "Running"
 msgstr ""
 
-#: src/ui/nearby.rs:80
+#: src/ui/nearby.rs:101
 msgid "Runs it with version {theirs}, the host with {version}. If you don't find each other, look for updates in Settings on both computers."
 msgstr ""
 
@@ -5285,7 +5285,7 @@ msgstr ""
 msgid "See all keyboard and mouse input"
 msgstr ""
 
-#: src/settings.rs:198
+#: src/settings.rs:200
 msgid "See content other players made"
 msgstr ""
 
@@ -5297,7 +5297,7 @@ msgstr ""
 msgid "See other apps' processes and memory"
 msgstr ""
 
-#: src/settings.rs:201
+#: src/settings.rs:203
 msgid "See other players' profiles"
 msgstr ""
 
@@ -5334,7 +5334,7 @@ msgstr ""
 msgid "Send analytics each time Pogue opens"
 msgstr ""
 
-#: src/ui/nearby.rs:704
+#: src/ui/nearby.rs:724
 msgid "Send away"
 msgstr ""
 
@@ -5392,7 +5392,7 @@ msgstr ""
 msgid "Sending ({n} of {of}): {what}"
 msgstr ""
 
-#: src/settings.rs:200
+#: src/settings.rs:202
 msgid "Sending and accepting friend requests"
 msgstr ""
 
@@ -5434,7 +5434,7 @@ msgstr ""
 msgid "Set up {title}"
 msgstr ""
 
-#: src/ui/nearby.rs:645
+#: src/ui/nearby.rs:665
 msgid "Setting the game up…"
 msgstr ""
 
@@ -5520,7 +5520,7 @@ msgstr ""
 msgid "Share a folder with its publisher's other apps"
 msgstr ""
 
-#: src/settings.rs:202
+#: src/settings.rs:204
 msgid "Share and broadcast"
 msgstr ""
 
@@ -5528,7 +5528,7 @@ msgstr ""
 msgid "Shared"
 msgstr ""
 
-#: src/settings.rs:202
+#: src/settings.rs:204
 msgid "Sharing clips and screenshots, social networks and broadcasting"
 msgstr ""
 
@@ -5585,16 +5585,20 @@ msgstr ""
 msgid "Shoulder buttons or Ctrl+Tab: another section"
 msgstr ""
 
-#: src/background.rs:230
+#: src/background.rs:240
 #: src/ui/arcade.rs:639
 #: src/ui/folders.rs:199
-#: src/ui/nearby.rs:197
-#: src/ui/nearby.rs:206
+#: src/ui/nearby.rs:217
+#: src/ui/nearby.rs:226
 msgid "Show"
 msgstr ""
 
 #: src/ui/folders.rs:220
 msgid "Show again"
+msgstr ""
+
+#: src/ui/dialogs.rs:1051
+msgid "Show an icon beside the clock"
 msgstr ""
 
 #: src/manifest.rs:260
@@ -5629,7 +5633,7 @@ msgstr ""
 msgid "Show its own printer settings"
 msgstr ""
 
-#: src/ui/nearby.rs:445
+#: src/ui/nearby.rs:465
 msgid "Show me to other players"
 msgstr ""
 
@@ -5663,7 +5667,7 @@ msgstr ""
 msgid "Show the sidebar (Ctrl+B)"
 msgstr ""
 
-#: src/ui/dialogs.rs:1283
+#: src/ui/dialogs.rs:1287
 msgid "Show the tutorial again"
 msgstr ""
 
@@ -5732,7 +5736,7 @@ msgstr ""
 msgid "Skip this version"
 msgstr ""
 
-#: src/ui/dialogs.rs:1166
+#: src/ui/dialogs.rs:1170
 msgid "Slim"
 msgstr ""
 
@@ -5817,7 +5821,7 @@ msgstr ""
 msgid "Some updates didn't finish"
 msgstr ""
 
-#: src/ui/nearby.rs:600
+#: src/ui/nearby.rs:620
 msgid "Somebody has to be ready first."
 msgstr ""
 
@@ -5870,7 +5874,7 @@ msgstr ""
 msgid "Start (options)"
 msgstr ""
 
-#: src/ui/dialogs.rs:1052
+#: src/ui/dialogs.rs:1056
 msgid "Start Pogue when you log in"
 msgstr ""
 
@@ -5882,7 +5886,7 @@ msgstr ""
 msgid "Start another program in the game's package instead of the one its manifest names: a launcher, a tool or a second game beside it"
 msgstr ""
 
-#: src/ui/nearby.rs:599
+#: src/ui/nearby.rs:619
 msgid "Start for everyone"
 msgstr ""
 
@@ -5968,7 +5972,7 @@ msgstr ""
 msgid "Sticks always on"
 msgstr ""
 
-#: src/ui/nearby.rs:891
+#: src/ui/nearby.rs:937
 msgid "Stop ignoring"
 msgstr ""
 
@@ -6027,7 +6031,7 @@ msgstr ""
 msgid "Tab"
 msgstr ""
 
-#: src/ui/nearby.rs:585
+#: src/ui/nearby.rs:605
 msgid "Take back"
 msgstr ""
 
@@ -6075,7 +6079,7 @@ msgstr ""
 msgid "Tells the game that the television is wide. Games that know what to do with that fill the screen, and others stay as they are or look stretched."
 msgstr ""
 
-#: src/ui/dialogs.rs:1220
+#: src/ui/dialogs.rs:1224
 msgid "Test versions, published before a release: newer, but they may have problems. Off again, you stay on the version you have until a release is newer."
 msgstr ""
 
@@ -6087,7 +6091,7 @@ msgstr ""
 msgid "Text"
 msgstr ""
 
-#: src/settings.rs:196
+#: src/settings.rs:198
 msgid "Text and voice chat, in games and outside them"
 msgstr ""
 
@@ -6261,23 +6265,23 @@ msgstr ""
 msgid "The game and its saves are deleted from this computer. This can't be undone."
 msgstr ""
 
-#: src/ui/nearby.rs:78
+#: src/ui/nearby.rs:99
 msgid "The game isn't in your library"
 msgstr ""
 
-#: src/ui/nearby.rs:503
+#: src/ui/nearby.rs:523
 msgid "The game isn't in your library, and can't be sent. Once you have added it, you can join."
 msgstr ""
 
-#: src/ui/nearby.rs:650
+#: src/ui/nearby.rs:670
 msgid "The game isn't in your library. An invite from {name} may bring it."
 msgstr ""
 
-#: src/ui/nearby.rs:782
+#: src/ui/nearby.rs:802
 msgid "The game isn't in your library. Ask {name} to invite you: the invite may bring it."
 msgstr ""
 
-#: src/ui/nearby.rs:486
+#: src/ui/nearby.rs:506
 msgid "The game isn't in your library. {name} can send it: {size}."
 msgstr ""
 
@@ -6298,7 +6302,7 @@ msgstr ""
 msgid "The game sees no joystick: the controller acts only as these keys."
 msgstr ""
 
-#: src/ui/nearby.rs:656
+#: src/ui/nearby.rs:676
 msgid "The game starts by itself once {name} starts it for everyone."
 msgstr ""
 
@@ -6389,7 +6393,7 @@ msgstr ""
 msgid "The installer's prefix is still in {folder}; delete it if you don't need it."
 msgstr ""
 
-#: src/ui/nearby.rs:577
+#: src/ui/nearby.rs:597
 msgid "The invite was taken back"
 msgstr ""
 
@@ -6414,8 +6418,8 @@ msgstr ""
 msgid "The lobby is closed."
 msgstr ""
 
-#: src/ui/nearby.rs:371
-#: src/ui/nearby.rs:432
+#: src/ui/nearby.rs:391
+#: src/ui/nearby.rs:452
 msgid "The lobby stays open."
 msgstr ""
 
@@ -6597,7 +6601,7 @@ msgstr ""
 msgid "There is none yet, and PlayStation 2 games need one."
 msgstr ""
 
-#: src/ui/nearby.rs:496
+#: src/ui/nearby.rs:516
 msgid "There isn't enough room for it."
 msgstr ""
 
@@ -6674,7 +6678,7 @@ msgstr ""
 msgid "They count from the game's next start."
 msgstr ""
 
-#: src/ui/nearby.rs:747
+#: src/ui/nearby.rs:767
 msgid "They need Pogue open, or kept running, with \"Visible to other players\" on. One that isn't found, over some VPNs for example, can be named in Settings, Network."
 msgstr ""
 
@@ -6690,13 +6694,13 @@ msgstr ""
 msgid "This Pogue's ID: {id}"
 msgstr ""
 
-#: src/ui/dialogs.rs:1320
+#: src/ui/dialogs.rs:1324
 msgid "This computer (its kind, system, graphics drivers, screens and controllers), the settings you changed, and the games set up in Pogue: their names, which version, how often and how long they were played, and how they last ran. Never your name or files: your home folder is sent as ~, and this computer as a code made from its ID, not the ID itself. It shows the developer what to fix and support next."
 msgstr ""
 
-#: src/ui/nearby.rs:499
-#: src/ui/nearby.rs:648
-#: src/ui/nearby.rs:782
+#: src/ui/nearby.rs:519
+#: src/ui/nearby.rs:668
+#: src/ui/nearby.rs:802
 msgid "This computer doesn't have this game."
 msgstr ""
 
@@ -6796,7 +6800,7 @@ msgstr ""
 msgid "Those that are still in your folders come back to the library."
 msgstr ""
 
-#: src/ui/nearby.rs:593
+#: src/ui/nearby.rs:613
 msgid "Those you invite who don't have the game can download it from you ({size}). Your saves stay here."
 msgstr ""
 
@@ -6816,11 +6820,11 @@ msgstr ""
 msgid "Title bar:"
 msgstr ""
 
-#: src/ui/nearby.rs:791
+#: src/ui/nearby.rs:811
 msgid "To invite somebody, close this and press the two people on a game's picture."
 msgstr ""
 
-#: src/ui/nearby.rs:794
+#: src/ui/nearby.rs:814
 msgid "To invite somebody, open a game's menu and choose \"Play with others nearby…\"."
 msgstr ""
 
@@ -7010,7 +7014,7 @@ msgstr ""
 msgid "Update"
 msgstr ""
 
-#: src/ui/dialogs.rs:1250
+#: src/ui/dialogs.rs:1254
 msgid "Update Pogue to {version}"
 msgstr ""
 
@@ -7022,15 +7026,15 @@ msgstr ""
 msgid "Update available"
 msgstr ""
 
-#: src/ui/nearby.rs:969
+#: src/ui/nearby.rs:1015
 msgid "Update now"
 msgstr ""
 
-#: src/ui/dialogs.rs:1219
+#: src/ui/dialogs.rs:1223
 msgid "Update to pre-releases of Pogue and wine-pogue too"
 msgstr ""
 
-#: src/ui/dialogs.rs:1256
+#: src/ui/dialogs.rs:1260
 msgid "Update to wine-{version}"
 msgstr ""
 
@@ -7044,7 +7048,7 @@ msgstr ""
 msgid "Updated"
 msgstr ""
 
-#: src/ui/nearby.rs:918
+#: src/ui/nearby.rs:964
 msgid "Updated while Pogue's window was closed: {what}"
 msgstr ""
 
@@ -7061,7 +7065,7 @@ msgstr ""
 msgid "Updates and reports"
 msgstr ""
 
-#: src/ui/nearby.rs:961
+#: src/ui/nearby.rs:1007
 msgid "Updates are ready"
 msgstr ""
 
@@ -7136,7 +7140,7 @@ msgstr ""
 msgid "Use DOSBox's own window"
 msgstr ""
 
-#: src/ui/dialogs.rs:1099
+#: src/ui/dialogs.rs:1103
 msgid "Use Pogue's logo"
 msgstr ""
 
@@ -7208,7 +7212,7 @@ msgstr ""
 msgid "Use the certificates and smart cards on this PC"
 msgstr ""
 
-#: src/ui/dialogs.rs:1208
+#: src/ui/dialogs.rs:1212
 msgid "Use the downloaded wine-pogue instead"
 msgstr ""
 
@@ -7228,7 +7232,7 @@ msgstr ""
 msgid "Use the real Steam, not wine-pogue's offline Steam"
 msgstr ""
 
-#: src/settings.rs:198
+#: src/settings.rs:200
 msgid "User-created levels, worlds, skins and mods"
 msgstr ""
 
@@ -7243,7 +7247,7 @@ msgid "Version"
 msgstr ""
 
 #: src/ui/dialogs.rs:280
-#: src/ui/dialogs.rs:1275
+#: src/ui/dialogs.rs:1279
 #: src/ui/sidebar.rs:128
 msgid "Version {v}"
 msgstr ""
@@ -7260,11 +7264,11 @@ msgstr ""
 msgid "Versions, the end of the last log and the backtrace, for a bug report"
 msgstr ""
 
-#: src/settings.rs:197
+#: src/settings.rs:199
 msgid "Video chat"
 msgstr ""
 
-#: src/settings.rs:197
+#: src/settings.rs:199
 msgid "Video communications"
 msgstr ""
 
@@ -7284,13 +7288,13 @@ msgstr ""
 msgid "View the last log"
 msgstr ""
 
-#: src/settings.rs:201
+#: src/settings.rs:203
 msgid "Viewing other players' profiles and gamercards"
 msgstr ""
 
 #: src/tray.rs:134
-#: src/ui/nearby.rs:362
-#: src/ui/nearby.rs:869
+#: src/ui/nearby.rs:382
+#: src/ui/nearby.rs:915
 msgid "Visible to other players"
 msgstr ""
 
@@ -7418,11 +7422,11 @@ msgstr ""
 msgid "What each of the controller's buttons and sticks does in this game"
 msgstr ""
 
-#: src/ui/dialogs.rs:1114
+#: src/ui/dialogs.rs:1118
 msgid "What games may do online. Games that check Xbox Live's privileges (most do) follow these: switched off, they act as for a child's account."
 msgstr ""
 
-#: src/ui/dialogs.rs:1239
+#: src/ui/dialogs.rs:1243
 msgid "What games run on"
 msgstr ""
 
@@ -7438,7 +7442,7 @@ msgstr ""
 msgid "What happens the first time something is drawn: it appears a moment late, or the game stops for a moment."
 msgstr ""
 
-#: src/ui/nearby.rs:493
+#: src/ui/nearby.rs:513
 msgid "What it runs on is downloaded too: {size}."
 msgstr ""
 
@@ -7575,7 +7579,7 @@ msgstr ""
 msgid "Wii games can't be played yet"
 msgstr ""
 
-#: src/ui/nearby.rs:61
+#: src/ui/nearby.rs:82
 msgid "Wii games can't find other computers: everybody plays at one of them."
 msgstr ""
 
@@ -7645,7 +7649,7 @@ msgstr ""
 msgid "Windows NT asks for Ctrl+Alt+Del to log on: choose Press Ctrl+Alt+Del in the game's menu in Pogue (right-click the game) or in the in-game menu. Log on as Administrator, with no password."
 msgstr ""
 
-#: src/settings.rs:427
+#: src/settings.rs:430
 msgid "Windows and DOS games, Store apps, and old Windows installations"
 msgstr ""
 
@@ -7710,7 +7714,11 @@ msgstr ""
 msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
 msgstr ""
 
-#: src/ui/dialogs.rs:1059
+#: src/ui/dialogs.rs:1052
+msgid "Without it, start Pogue again to have its window back when it keeps running after you close it."
+msgstr ""
+
+#: src/ui/dialogs.rs:1063
 msgid "Without its window"
 msgstr ""
 
@@ -7752,7 +7760,7 @@ msgstr ""
 msgid "X (square)"
 msgstr ""
 
-#: src/settings.rs:428
+#: src/settings.rs:431
 msgid "Xbox"
 msgstr ""
 
@@ -7796,7 +7804,7 @@ msgstr ""
 msgid "You can play and add games meanwhile. This is done once."
 msgstr ""
 
-#: src/ui/nearby.rs:441
+#: src/ui/nearby.rs:461
 msgid "You can turn it off here or in Settings, Player profile, at any time."
 msgstr ""
 
@@ -7808,16 +7816,16 @@ msgstr ""
 msgid "You will be called {name}."
 msgstr ""
 
-#: src/ui/nearby.rs:974
+#: src/ui/nearby.rs:1020
 msgid "You're asked again tomorrow."
 msgstr ""
 
 #: src/ui/arcade.rs:646
-#: src/ui/nearby.rs:141
+#: src/ui/nearby.rs:163
 msgid "You're not in the lobby any more: {reason}"
 msgstr ""
 
-#: src/ui/dialogs.rs:1081
+#: src/ui/dialogs.rs:1085
 msgid "Your Microsoft account's display name and your Minecraft LAN name too: up to 15 letters, numbers and spaces, not starting with a number."
 msgstr ""
 
@@ -7827,7 +7835,7 @@ msgid_plural "Your computer needs {n} changes that only an administrator can mak
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/background.rs:243
+#: src/background.rs:253
 msgid "Your desktop has no place for its icon. Start Pogue to have its window back, and \"pogue --quit\" quits Pogue."
 msgstr ""
 
@@ -7864,7 +7872,7 @@ msgstr ""
 msgid "Your library opens once Windows games are ready. The rest goes on in the background."
 msgstr ""
 
-#: src/ui/nearby.rs:562
+#: src/ui/nearby.rs:582
 msgid "Your lobby for {title}"
 msgstr ""
 
@@ -7874,11 +7882,11 @@ msgstr ""
 msgid "Your name"
 msgstr ""
 
-#: src/ui/dialogs.rs:1206
+#: src/ui/dialogs.rs:1210
 msgid "Your own wine-pogue folder is in use ({folder}): Pogue never updates it."
 msgstr ""
 
-#: src/ui/dialogs.rs:1106
+#: src/ui/dialogs.rs:1110
 msgid "Your picture, made square."
 msgstr ""
 
@@ -8036,7 +8044,7 @@ msgstr ""
 msgid "both {old_family} and {family} exist in {folder}: the app uses {family}; move saves over by hand"
 msgstr ""
 
-#: src/ui/dialogs.rs:1276
+#: src/ui/dialogs.rs:1280
 msgid "by {author}"
 msgstr ""
 
@@ -8277,7 +8285,7 @@ msgstr ""
 msgid "couldn't run {program}: {e}"
 msgstr ""
 
-#: src/settings.rs:286
+#: src/settings.rs:288
 msgid "couldn't save the picture: {e}"
 msgstr ""
 
@@ -8700,7 +8708,7 @@ msgstr ""
 msgid "not enough free space in {folder} to unpack it"
 msgstr ""
 
-#: src/ui/dialogs.rs:1290
+#: src/ui/dialogs.rs:1294
 msgid "not installed"
 msgstr ""
 
@@ -9310,7 +9318,7 @@ msgstr ""
 msgid "wine-pogue isn't installed: open Pogue once, it downloads the runner"
 msgstr ""
 
-#: src/ui/dialogs.rs:1226
+#: src/ui/dialogs.rs:1230
 msgid "wine-pogue not installed"
 msgstr ""
 
@@ -9326,7 +9334,7 @@ msgstr ""
 msgid "wine-pogue's helper reads packages with it"
 msgstr ""
 
-#: src/ui/dialogs.rs:1290
+#: src/ui/dialogs.rs:1294
 msgid "wine-pogue: {version} ({folder})"
 msgstr ""
 
@@ -9514,7 +9522,7 @@ msgstr ""
 msgid "{file} isn't a hard disk image Pogue can read"
 msgstr ""
 
-#: src/settings.rs:279
+#: src/settings.rs:281
 #: src/wingames.rs:397
 msgid "{file} isn't a picture Pogue can read: {e}"
 msgstr ""
@@ -9664,7 +9672,7 @@ msgstr ""
 msgid "{link}: plays it from a link, a shortcut or a terminal. Click to copy the link."
 msgstr ""
 
-#: src/ui/nearby.rs:702
+#: src/ui/nearby.rs:722
 msgid "{ms} ms"
 msgstr ""
 
@@ -9742,15 +9750,15 @@ msgstr ""
 msgid "{name} has no version slot {slot}"
 msgstr ""
 
-#: src/background.rs:229
-#: src/ui/nearby.rs:205
+#: src/background.rs:239
+#: src/ui/nearby.rs:225
 msgid "{name} invites you to play"
 msgstr ""
 
 #: src/ui/arcade.rs:638
-#: src/ui/nearby.rs:195
-#: src/ui/nearby.rs:398
-#: src/ui/nearby.rs:467
+#: src/ui/nearby.rs:215
+#: src/ui/nearby.rs:418
+#: src/ui/nearby.rs:487
 msgid "{name} invites you to play {title}"
 msgstr ""
 
@@ -9838,7 +9846,7 @@ msgstr ""
 msgid "{name}'s Pogue is too old to play together with this one: it needs an update."
 msgstr ""
 
-#: src/ui/nearby.rs:618
+#: src/ui/nearby.rs:638
 msgid "{name}'s lobby for {title}"
 msgstr ""
 
@@ -9880,7 +9888,7 @@ msgstr ""
 msgid "{n} TB"
 msgstr ""
 
-#: src/ui/nearby.rs:888
+#: src/ui/nearby.rs:934
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] ""
@@ -9966,7 +9974,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/tray.rs:128
-#: src/ui/nearby.rs:300
+#: src/ui/nearby.rs:320
 msgid "{n} invite is waiting"
 msgid_plural "{n} invites are waiting"
 msgstr[0] ""
@@ -10010,7 +10018,7 @@ msgid_plural "{n} more games in your folders can be installed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/nearby.rs:699
+#: src/ui/nearby.rs:719
 msgid "{n} player"
 msgid_plural "{n} players"
 msgstr[0] ""
@@ -10035,8 +10043,8 @@ msgstr ""
 msgid "{path}: a folder is in the way"
 msgstr ""
 
-#: src/ui/dialogs.rs:1281
-#: src/ui/dialogs.rs:1287
+#: src/ui/dialogs.rs:1285
+#: src/ui/dialogs.rs:1291
 msgid "{product} on GitHub"
 msgstr ""
 
@@ -10069,7 +10077,7 @@ msgstr ""
 msgid "{slot} is the version of {name} set up now: switch to another one first, or remove the app"
 msgstr ""
 
-#: src/ui/nearby.rs:583
+#: src/ui/nearby.rs:603
 msgid "{step}: {percent}%"
 msgstr ""
 
@@ -10363,7 +10371,7 @@ msgstr ""
 msgid "{what} ({why})"
 msgstr ""
 
-#: src/ui/nearby.rs:921
+#: src/ui/nearby.rs:967
 msgid "{what} couldn't be updated: {why}"
 msgstr ""
 
