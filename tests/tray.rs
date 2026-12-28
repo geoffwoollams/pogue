@@ -475,11 +475,14 @@ fn the_icon_is_there_while_the_window_is() {
         if there {
             // "Quit" in its menu
             let menu = zbus::blocking::Proxy::new(&bus, name.as_str(), "/MenuBar", "com.canonical.dbusmenu").unwrap();
-            menu.call_method("Event", &(8i32, "clicked", zbus::zvariant::Value::from(0i32), 0u32)).unwrap();
+            // (it may be gone before it answers)
+            if let Err(e) = menu.call_method("Event", &(8i32, "clicked", zbus::zvariant::Value::from(0i32), 0u32)) {
+                assert!(e.to_string().contains("NoReply"), "{e}");
+            }
         } else {
             assert!(w.pogue(&["--quit"]).status().unwrap().success());
         }
-        w.first.take().unwrap().wait().unwrap();
+        assert!(w.first.take().unwrap().wait().unwrap().success());
         assert!(!w.there());
     }
 }

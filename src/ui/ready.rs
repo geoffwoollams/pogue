@@ -626,6 +626,8 @@ impl Gui {
 
 /// How many tiles go in a row where `room` fit: as many in each row as can be, not one left over by itself.
 fn columns(room: usize, all: usize) -> usize {
+    // (nothing here yet: no tiles)
+    let all = all.max(1);
     all.div_ceil(all.div_ceil(room.clamp(1, all)))
 }
 
@@ -865,7 +867,7 @@ mod tests {
 
     #[test]
     fn rows_are_even() {
-        assert_eq!((columns(9, 5), columns(5, 5), columns(5, 6), columns(4, 6), columns(3, 7), columns(2, 5), columns(0, 5)), (5, 5, 3, 3, 3, 2, 1));
+        assert_eq!((columns(9, 5), columns(5, 5), columns(5, 6), columns(4, 6), columns(3, 7), columns(2, 5), columns(0, 5), columns(4, 0)), (5, 5, 3, 3, 3, 2, 1, 1));
     }
 
     #[test]
