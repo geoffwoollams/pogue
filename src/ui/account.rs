@@ -86,10 +86,16 @@ fn no(s: &Said) -> String {
     }
 }
 
-/// "2 h 5 min"
+/// "2 h 5 min", or in days when it is whole ones, as the desk has it.
 fn span(secs: u64) -> String {
     let m = secs.div_ceil(60);
-    if m >= 60 { t!("{h} h {m} min", h = m / 60, m = m % 60) } else { t!("{m} min", m) }
+    if m > 0 && m % 1440 == 0 { tn!(m / 1440, "{n} day", "{n} days") } else if m >= 60 { t!("{h} h {m} min", h = m / 60, m = m % 60) } else { t!("{m} min", m) }
+}
+
+/// What the bar over the games says: minutes, and from two hours on the same as the account's window.
+pub(super) fn time_left(secs: u64) -> String {
+    let n = secs.div_ceil(60);
+    if n >= 120 { t!("Time left: {time}", time = span(secs)) } else { tn!(n, "{n} minute left", "{n} minutes left") }
 }
 
 /// Scrolls what is higher than this, and until then is as high as what is in it now (a window remembers how high it was).
@@ -582,6 +588,20 @@ impl Gui {
         if self.arcade_ui.spoken.lock().map(|mut s| std::mem::replace(&mut *s, Some(want.clone())) != Some(want.clone())).unwrap_or(false) {
             crate::i18n::set(want.as_deref());
             super::fonts::language_changed(ctx);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn how_the_time_left_is_said() {
+        for (secs, says) in [(0, "0 minutes left"), (60, "1 minute left"), (90 * 60, "90 minutes left"), (119 * 60, "119 minutes left"),
+                             (119 * 60 + 1, "Time left: 2 h 0 min"), (150 * 60, "Time left: 2 h 30 min"), (86_400, "Time left: 1 day"),
+                             (10_170 * 60, "Time left: 169 h 30 min"), (7 * 86_400, "Time left: 7 days"), (7 * 86_400 - 60, "Time left: 167 h 59 min")] {
+            assert_eq!(time_left(secs), says);
         }
     }
 }

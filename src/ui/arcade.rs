@@ -527,8 +527,8 @@ impl Gui {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.add_space(12.0);
                     let n = left.map(|l| l.div_ceil(60));
-                    let text = RichText::new(match n {
-                        Some(n) => tn!(n, "{n} minute left", "{n} minutes left"),
+                    let text = RichText::new(match left {
+                        Some(l) => super::account::time_left(l),
                         None => t!("Unlimited").into(),
                     }).size(18.0).strong();
                     ui.label(if n.is_some_and(|n| n <= 5) { text.color(super::theme::warn(ui)) } else { text });
