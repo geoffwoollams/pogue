@@ -179,6 +179,11 @@ pub const DISK_SIZE: u64 = 1_900_000_000;
 
 // ---------------------------------------------------------------------------------------------------------- downloading
 
+/// Android itself, which is unpacked once it is here.
+const IMAGES: [&str; 2] = ["system", "vendor"];
+/// The part of the progress bar that is the downloads, when there is something to unpack after them.
+const DOWNLOADING: f32 = 0.85;
+
 /// Download and put in place what Android games need, or what is newer than what's here, or missing from it. Games
 /// keep starting while it downloads; it is put in place once none is running.
 pub fn set_up(ctx: &Ctx) -> Result<String, String> {
@@ -207,18 +212,24 @@ pub fn set_up(ctx: &Ctx) -> Result<String, String> {
         have.parts.retain(|k, _| k != "system" && k != "vendor");
     }
     let mut all = total(&guess, &have);
+    // one bar for all of it: the downloads, and then what unpacking the images takes
+    let share = |names: &[&str], have: &Installed, all: u64| -> f32 {
+        if IMAGES.iter().any(|i| names.contains(i) && entry(&list, i).is_ok_and(|e| !have.has(e))) { if all > 1 { DOWNLOADING } else { 0.0 } } else { 1.0 }
+    };
+    let mut downloading = share(&guess, &have, all);
     let mut done = 0u64;
-    let mut get = |name: &str, all: u64| -> Result<PathBuf, String> {
+    let mut get = |name: &str, all: u64, downloading: f32| -> Result<PathBuf, String> {
         let e = entry(&list, name)?;
         ctx.step(t!("Downloading ({size})", size = util::human_size(all)));
         let size = if here(e) { 0 } else { about_size(name) };
-        let f = fetch(ctx, e, &cache(), test_list().is_some(), &mut |n| ctx.progress(Some(((done + n.min(size)) as f32 / all as f32).min(1.0))))?;
+        let f = fetch(ctx, e, &cache(), test_list().is_some(), &mut |n| ctx.progress(Some(((done + n.min(size)) as f32 / all as f32).min(1.0) * downloading)))?;
         done += size;
         Ok(f)
     };
     let runtime = entry(&list, "runtime")?;
+    let before = if here(runtime) || have.has(runtime) { 0 } else { about_size("runtime") };
     if first && !have.has(runtime) {
-        let f = get("runtime", all)?;
+        let f = get("runtime", all, downloading)?;
         let _lock = lock_waiting(ctx)?;
         put_runtime(&f)?;
         have.set(runtime)?;
@@ -226,23 +237,33 @@ pub fn set_up(ctx: &Ctx) -> Result<String, String> {
     }
     let names = needed(&check()?.translator);
     if names != guess {
-        all = total(&names, &have).max(1);
+        // (what is here by now stays counted)
+        all = total(&names, &have) + if first { before } else { 0 };
+        downloading = share(&names, &have, all);
     }
     let mut files: BTreeMap<&str, PathBuf> = BTreeMap::new();
     let todo: Vec<&str> = names.iter().copied().filter(|n| entry(&list, n).map_or(true, |e| !have.has(e))).collect();
     for n in &todo {
-        files.insert(n, get(n, all)?);
+        files.insert(n, get(n, all, downloading)?);
     }
     if !todo.is_empty() {
         let _lock = lock_waiting(ctx)?;
         let _ = std::fs::create_dir_all(home());
         // the runtime and the images belong together (one of another release hangs at the start): everything is unpacked
         // before any of it changes places, so that a cancelled or failed update leaves what was there
-        let images: Vec<&str> = ["system", "vendor"].into_iter().filter(|n| files.contains_key(n)).collect();
+        let images: Vec<&str> = IMAGES.into_iter().filter(|n| files.contains_key(n)).collect();
         let image = |n: &str| home().join("images").join(format!("{n}.img"));
-        let unpacked = images.iter().try_for_each(|n| {
+        if !images.is_empty() {
             ctx.step(t!("Unpacking"));
-            unpack_image(ctx, &files[n], &image(n).with_extension("img.new"))
+        }
+        let packed = images.iter().map(|n| about_size(n)).sum::<u64>().max(1) as f32;
+        let mut unpacked_before = 0u64;
+        let unpacked = images.iter().try_for_each(|n| {
+            let r = unpack_image(ctx, &files[n], &image(n).with_extension("img.new"), &|part| {
+                downloading + (1.0 - downloading) * (unpacked_before as f32 + about_size(n) as f32 * part) / packed
+            });
+            unpacked_before += about_size(n);
+            r
         });
         if let Err(e) = unpacked {
             for n in &images {
@@ -270,7 +291,6 @@ pub fn set_up(ctx: &Ctx) -> Result<String, String> {
         }
         for (n, zip) in files.iter().filter(|(n, _)| n.starts_with("addon/")) {
             ctx.step(t!("Unpacking"));
-            ctx.progress(None);
             make_room(&home(), n.trim_start_matches("addon/"))?;
             call(ctx, &["addon".as_ref(), "add".as_ref(), n.trim_start_matches("addon/").as_ref(), zip.as_os_str()], false)?;
             have.set(entry(&list, n)?)?;
@@ -377,7 +397,8 @@ fn put_runtime(archive: &Path) -> Result<(), String> {
 }
 
 /// Unpack an image (with the system's xz: they are packed with its x86 filter) into this file.
-fn unpack_image(ctx: &Ctx, xz: &Path, to: &Path) -> Result<(), String> {
+/// `overall`: how far everything is when this one is so far.
+fn unpack_image(ctx: &Ctx, xz: &Path, to: &Path, overall: &dyn Fn(f32) -> f32) -> Result<(), String> {
     let folder = to.parent().unwrap_or(Path::new("/"));
     std::fs::create_dir_all(folder).map_err(|e| format!("{}: {e}", folder.display()))?;
     let failed = |e: String| t!("couldn't unpack {file}: {e}", file = xz.display(), e);
@@ -397,7 +418,7 @@ fn unpack_image(ctx: &Ctx, xz: &Path, to: &Path) -> Result<(), String> {
             return Err(stopped());
         }
         if let (Some(all), Ok(m)) = (size, to.metadata()) {
-            ctx.progress(Some((m.len() as f32 / all.max(1) as f32).min(1.0)));
+            ctx.progress(Some(overall((m.len() as f32 / all.max(1) as f32).min(1.0))));
         }
         std::thread::sleep(Duration::from_millis(100));
     };
