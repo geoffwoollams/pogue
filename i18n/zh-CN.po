@@ -913,8 +913,8 @@ msgid "Block internet"
 msgstr "阻止访问互联网"
 
 #: src/wingames.rs:1326
-msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
-msgstr "启动 Windows 需要 wine-pogue 的 32 位部分，而此 wine-pogue（{version}）没有该部分（是仅限 64 位的运行器吗？）。需要 wine-pogue-runner：请在“设置”中检查更新。"
+msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue: check for updates in Settings."
+msgstr "启动 Windows 需要 wine-pogue 的 32 位部分，而此 wine-pogue（{version}）没有该部分（是仅限 64 位的运行器吗？）。需要 wine-pogue：请在“设置”中检查更新。"
 
 #: src/ui/sidebar.rs:198
 msgid "Bring the game's window to the front"
@@ -9443,12 +9443,12 @@ msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-
 msgstr "{file} 是 32 位程序，而此 wine-pogue（{version}）无法运行 32 位程序：wine-uwp 11.22-uwp7 及更高版本才可以。请更新 wine-pogue（设置），或选择 Proton（umu-run）。"
 
 #: src/wingames.rs:683
-msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
-msgstr "{file} 是 DOS 程序，Wine 需要用其 32 位部分运行，而此 wine-pogue（{version}）没有该部分（是仅限 64 位的运行器吗？）。需要 wine-pogue-runner：请在“设置”中检查更新。"
+msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue: check for updates in Settings."
+msgstr "{file} 是 DOS 程序，Wine 需要用其 32 位部分运行，而此 wine-pogue（{version}）没有该部分（是仅限 64 位的运行器吗？）。需要 wine-pogue：请在“设置”中检查更新。"
 
 #: src/wingames.rs:686
-msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
-msgstr "{file} 是 Windows 3.x 程序，Wine 需要用其 32 位部分运行，而此 wine-pogue（{version}）没有该部分（是仅限 64 位的运行器吗？）。需要 wine-pogue-runner：请在“设置”中检查更新。"
+msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue: check for updates in Settings."
+msgstr "{file} 是 Windows 3.x 程序，Wine 需要用其 32 位部分运行，而此 wine-pogue（{version}）没有该部分（是仅限 64 位的运行器吗？）。需要 wine-pogue：请在“设置”中检查更新。"
 
 #: src/install.rs:446
 msgid "{file} is a framework package: imported, for the apps that need it"
@@ -10098,8 +10098,8 @@ msgid "{title} is 32-bit, and this wine-pogue runs 64-bit programs only"
 msgstr "{title} 是 32 位程序，而此 wine-pogue 只能运行 64 位程序"
 
 #: src/play.rs:1023
-msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner: check for updates in Settings."
-msgstr "{title} 是 32 位游戏，仅限 64 位的运行器无法运行它。需要 wine-pogue-runner：请在“设置”中检查更新。"
+msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue: check for updates in Settings."
+msgstr "{title} 是 32 位游戏，仅限 64 位的运行器无法运行它。需要 wine-pogue：请在“设置”中检查更新。"
 
 #: src/ui/consoles.rs:415
 msgid "{title} is a program for Linux. When it runs, it can do whatever you can do on this computer. Start it only if you know where it comes from."

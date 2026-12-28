@@ -6,8 +6,8 @@
 #
 # It holds, each checked against its SHA-256:
 # - Pogue: app/pogue-x86_64 (the latest build) unless the latest release is newer, then the release's;
-# - wine-pogue's runner (wine-pogue-runner-x86_64.tar.xz, the latest release's; from a release that had three, the
-#   complete one, wine-pogue-runner-gecko-x86_64.tar.xz, as Pogue picks it);
+# - wine-pogue's runner (wine-pogue-x86_64.tar.xz, the latest release's; from an older release the complete one under the
+#   name it has there, as Pogue picks it);
 # - every file of wine-pogue's downloads.txt (as published) and of uwptool.py's built-in tables: frameworks, CoreCLR,
 #   the Windows 3.x runtimes, the Best of Entertainment Pack, DOSBox-X, OpenH264, and
 #   Electron when the runner doesn't have that version;
@@ -71,8 +71,9 @@ DL_REPO=geoffwoollams/pogue-data
 WAYDROID_REPO=geoffwoollams/waydroid-pogue
 XENIA_REPO=geoffwoollams/xenia-pogue
 XBOX_REPO=geoffwoollams/xbox-pogue
-RUNNER_ASSET=wine-pogue-runner-x86_64.tar.xz
-OLD_RUNNER_ASSET=wine-pogue-runner-gecko-x86_64.tar.xz   # the complete one in releases up to 12.0-rc3-pogue19
+RUNNER_ASSET=wine-pogue-x86_64.tar.xz
+# the complete one in older releases, which goes before that name (src/runtime.rs, old_assets)
+OLD_RUNNER_ASSETS="wine-pogue-runner-gecko-x86_64.tar.xz wine-pogue-runner-x86_64.tar.xz"
 die() { echo "error: $*" >&2; exit 1; }
 say() { echo "==> $*"; }
 
@@ -128,9 +129,7 @@ else
     api "repos/$WINE_REPO/releases/latest" > "$WORK/wine.json" || die "couldn't read wine-pogue's latest release"
     TAG="$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["tag_name"])' "$WORK/wine.json")"
     base="https://github.com/$WINE_REPO/releases/download/$TAG"
-    if python3 -I -c 'import json, sys; sys.exit(sys.argv[2] not in [a["name"] for a in json.load(open(sys.argv[1]))["assets"]])' "$WORK/wine.json" "$OLD_RUNNER_ASSET"; then
-        RUNNER_ASSET="$OLD_RUNNER_ASSET"
-    fi
+    RUNNER_ASSET="$(python3 -I -c 'import json, sys; have = [a["name"] for a in json.load(open(sys.argv[1]))["assets"]]; print(next((n for n in sys.argv[2:] if n in have), sys.argv[-1]))' "$WORK/wine.json" $OLD_RUNNER_ASSETS "$RUNNER_ASSET")"
     RUNNER_SHA="$(curl -fsSL "$base/$RUNNER_ASSET.sha256" | cut -d' ' -f1)"
     [[ "$RUNNER_SHA" =~ ^[0-9a-f]{64}$ ]] || die "couldn't read $RUNNER_ASSET.sha256 of $TAG"
     if take "$RUNNER_SHA" "$WINE_POGUE_SRC/dist/$RUNNER_ASSET"; then

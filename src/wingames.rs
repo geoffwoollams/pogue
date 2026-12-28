@@ -729,10 +729,10 @@ pub fn check_32bit(rt: &Runtime, exe: &Path, runner: Runner) -> Result<(), Strin
         let (file, version) = (exe.file_name().unwrap_or_default().to_string_lossy(), rt.wine_version().unwrap_or_else(|| "?".into()));
         return Err(if kind == crate::peicon::ExeKind::Dos {
             t!("{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the \
-                64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings.", file, version)
+                64-bit only runner?). It needs wine-pogue: check for updates in Settings.", file, version)
         } else {
             t!("{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none \
-                (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings.", file, version)
+                (the 64-bit only runner?). It needs wine-pogue: check for updates in Settings.", file, version)
         });
     }
     if runner == Runner::WinePogue && crate::iso::pe_is_32bit(exe) && !rt.wine_bin().join("../lib/wine/i386-windows/ntdll.dll").exists() {
@@ -1392,7 +1392,7 @@ pub fn check_boot(rt: &Runtime) -> Result<(), String> {
     let version = rt.wine_version().unwrap_or_else(|| "?".into());
     if !rt.has_32bit() {
         return Err(t!("Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). \
-                       It needs wine-pogue-runner: check for updates in Settings.", version));
+                       It needs wine-pogue: check for updates in Settings.", version));
     }
     let vdm = std::fs::read(rt.lib_wine("i386-windows/winevdm.exe")).unwrap_or_default();
     if !vdm.windows(15).any(|w| w == b"WINEDOSBOX_BOOT") {

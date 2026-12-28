@@ -922,8 +922,8 @@ msgid "Block internet"
 msgstr "İnterneti engelle"
 
 #: src/wingames.rs:1326
-msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
-msgstr "Windows'u önyüklemek için wine-pogue'un 32 bit tarafı gerekir; bu wine-pogue'da ({version}) o taraf yok (yalnızca 64 bit çalıştırıcı mı?). Bunun için wine-pogue-runner gerekir: Ayarlar'dan güncellemeleri denetleyin."
+msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue: check for updates in Settings."
+msgstr "Windows'u önyüklemek için wine-pogue'un 32 bit tarafı gerekir; bu wine-pogue'da ({version}) o taraf yok (yalnızca 64 bit çalıştırıcı mı?). Bunun için wine-pogue gerekir: Ayarlar'dan güncellemeleri denetleyin."
 
 #: src/ui/sidebar.rs:198
 msgid "Bring the game's window to the front"
@@ -9469,12 +9469,12 @@ msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-
 msgstr "{file} 32 bit bir program ve bu wine-pogue ({version}) 32 bit programları çalıştıramıyor: wine-uwp 11.22-uwp7 ve sonrası çalıştırabilir. wine-pogue'u güncelleyin (Ayarlar) ya da Proton'u (umu-run) seçin."
 
 #: src/wingames.rs:683
-msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
-msgstr "{file} bir DOS programı; Wine bunu 32 bit tarafıyla çalıştırır ve bu wine-pogue'da ({version}) bu taraf yok (yalnızca 64 bit çalıştırıcı mı?). Bunun için wine-pogue-runner gerekir: Ayarlar'dan güncellemeleri denetleyin."
+msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue: check for updates in Settings."
+msgstr "{file} bir DOS programı; Wine bunu 32 bit tarafıyla çalıştırır ve bu wine-pogue'da ({version}) bu taraf yok (yalnızca 64 bit çalıştırıcı mı?). Bunun için wine-pogue gerekir: Ayarlar'dan güncellemeleri denetleyin."
 
 #: src/wingames.rs:686
-msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
-msgstr "{file} bir Windows 3.x programı; Wine bunu 32 bit tarafıyla çalıştırır ve bu wine-pogue'da ({version}) bu taraf yok (yalnızca 64 bit çalıştırıcı mı?). Bunun için wine-pogue-runner gerekir: Ayarlar'dan güncellemeleri denetleyin."
+msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue: check for updates in Settings."
+msgstr "{file} bir Windows 3.x programı; Wine bunu 32 bit tarafıyla çalıştırır ve bu wine-pogue'da ({version}) bu taraf yok (yalnızca 64 bit çalıştırıcı mı?). Bunun için wine-pogue gerekir: Ayarlar'dan güncellemeleri denetleyin."
 
 #: src/install.rs:446
 msgid "{file} is a framework package: imported, for the apps that need it"
@@ -10149,8 +10149,8 @@ msgid "{title} is 32-bit, and this wine-pogue runs 64-bit programs only"
 msgstr "{title} 32 bit, bu wine-pogue ise yalnızca 64 bit programları çalıştırıyor"
 
 #: src/play.rs:1023
-msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner: check for updates in Settings."
-msgstr "{title} 32 bit bir oyun ve yalnızca 64 bit çalıştırıcı onu çalıştıramaz. Bunun için wine-pogue-runner gerekir: Ayarlar'dan güncellemeleri denetleyin."
+msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue: check for updates in Settings."
+msgstr "{title} 32 bit bir oyun ve yalnızca 64 bit çalıştırıcı onu çalıştıramaz. Bunun için wine-pogue gerekir: Ayarlar'dan güncellemeleri denetleyin."
 
 #: src/ui/consoles.rs:415
 msgid "{title} is a program for Linux. When it runs, it can do whatever you can do on this computer. Start it only if you know where it comes from."

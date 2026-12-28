@@ -330,7 +330,7 @@ impl World {
         let tar = self.dir.join("srv/wine.tar.xz");
         assert!(Command::new("tar").arg("-cJf").arg(&tar).arg("-C").arg(self.dir.join("srv")).arg(format!("wine-{tag}")).status().unwrap().success());
         let file = std::fs::read(&tar).unwrap();
-        self.release("wine-pogue", tag, "wine-pogue-runner-x86_64.tar.xz", &file, file.len() as u64);
+        self.release("wine-pogue", tag, "wine-pogue-x86_64.tar.xz", &file, file.len() as u64);
     }
 
     fn tag(&self) -> String {
@@ -670,7 +670,7 @@ fn what_goes_wrong_leaves_everything_as_it_was() {
     w.new_wine("12.0-pogue2");
     w.start();
     w.later();
-    assert_eq!((w.asked("/wine-pogue/12.0-pogue2/wine-pogue-runner-x86_64.tar.xz"), w.tag().as_str(), w.news().as_str()), (0, "12.0-pogue1", ""));
+    assert_eq!((w.asked("/wine-pogue/12.0-pogue2/wine-pogue-x86_64.tar.xz"), w.tag().as_str(), w.news().as_str()), (0, "12.0-pogue1", ""));
     // a version of Pogue's that the player didn't want
     w.new_pogue("0.9.1", "exit 1");
     w.settings(r#","auto_update_runtime":false,"skipped_self_version":"v0.9.1""#);
@@ -678,13 +678,13 @@ fn what_goes_wrong_leaves_everything_as_it_was() {
     assert_eq!((w.asked("/pogue/v0.9.1/pogue-x86_64"), w.news().as_str()), (0, ""));
     w.release("pogue", "v0.0.1", "pogue-x86_64", b"", 0);
     // damaged on its way
-    w.put("/wine-pogue/12.0-pogue2/wine-pogue-runner-x86_64.tar.xz", b"half of it");
+    w.put("/wine-pogue/12.0-pogue2/wine-pogue-x86_64.tar.xz", b"half of it");
     w.settings("");
     wait("it is told", || w.news().contains("wine-12.0-pogue2"));
     // no room for it
-    w.release("wine-pogue", "12.0-pogue3", "wine-pogue-runner-x86_64.tar.xz", b"x", 1 << 58);
+    w.release("wine-pogue", "12.0-pogue3", "wine-pogue-x86_64.tar.xz", b"x", 1 << 58);
     wait("it is told", || w.news().contains("wine-12.0-pogue3"));
-    assert_eq!(w.asked("/wine-pogue/12.0-pogue3/wine-pogue-runner-x86_64.tar.xz"), 0);
+    assert_eq!(w.asked("/wine-pogue/12.0-pogue3/wine-pogue-x86_64.tar.xz"), 0);
     // nothing answers
     let all = std::mem::take(&mut w.shelf.lock().unwrap().files);
     w.later();

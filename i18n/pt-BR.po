@@ -922,8 +922,8 @@ msgid "Block internet"
 msgstr "Bloquear a internet"
 
 #: src/wingames.rs:1326
-msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
-msgstr "Inicializar o Windows exige a parte de 32 bits do wine-pogue, que este wine-pogue ({version}) não tem (o runner só de 64 bits?). É preciso o wine-pogue-runner: verifique se há atualizações nas Configurações."
+msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue: check for updates in Settings."
+msgstr "Inicializar o Windows exige a parte de 32 bits do wine-pogue, que este wine-pogue ({version}) não tem (o runner só de 64 bits?). É preciso o wine-pogue: verifique se há atualizações nas Configurações."
 
 #: src/ui/sidebar.rs:198
 msgid "Bring the game's window to the front"
@@ -9469,12 +9469,12 @@ msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-
 msgstr "{file} é um programa de 32 bits, e este wine-pogue ({version}) não executa programas de 32 bits: o wine-uwp 11.22-uwp7 e posteriores executam. Atualize o wine-pogue (Configurações) ou escolha o Proton (umu-run)."
 
 #: src/wingames.rs:683
-msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
-msgstr "{file} é um programa DOS, que o Wine executa com a parte de 32 bits, e este wine-pogue ({version}) não tem essa parte (o runner só de 64 bits?). É preciso o wine-pogue-runner: verifique se há atualizações nas Configurações."
+msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue: check for updates in Settings."
+msgstr "{file} é um programa DOS, que o Wine executa com a parte de 32 bits, e este wine-pogue ({version}) não tem essa parte (o runner só de 64 bits?). É preciso o wine-pogue: verifique se há atualizações nas Configurações."
 
 #: src/wingames.rs:686
-msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
-msgstr "{file} é um programa de Windows 3.x, que o Wine executa com a parte de 32 bits, e este wine-pogue ({version}) não tem essa parte (o runner só de 64 bits?). É preciso o wine-pogue-runner: verifique se há atualizações nas Configurações."
+msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue: check for updates in Settings."
+msgstr "{file} é um programa de Windows 3.x, que o Wine executa com a parte de 32 bits, e este wine-pogue ({version}) não tem essa parte (o runner só de 64 bits?). É preciso o wine-pogue: verifique se há atualizações nas Configurações."
 
 #: src/install.rs:446
 msgid "{file} is a framework package: imported, for the apps that need it"
@@ -10149,8 +10149,8 @@ msgid "{title} is 32-bit, and this wine-pogue runs 64-bit programs only"
 msgstr "{title} é de 32 bits, e este wine-pogue só executa programas de 64 bits"
 
 #: src/play.rs:1023
-msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner: check for updates in Settings."
-msgstr "{title} é um jogo de 32 bits e o runner só de 64 bits não o executa. É preciso o wine-pogue-runner: verifique se há atualizações nas Configurações."
+msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue: check for updates in Settings."
+msgstr "{title} é um jogo de 32 bits e o runner só de 64 bits não o executa. É preciso o wine-pogue: verifique se há atualizações nas Configurações."
 
 #: src/ui/consoles.rs:415
 msgid "{title} is a program for Linux. When it runs, it can do whatever you can do on this computer. Start it only if you know where it comes from."

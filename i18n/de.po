@@ -922,8 +922,8 @@ msgid "Block internet"
 msgstr "Internet blockieren"
 
 #: src/wingames.rs:1326
-msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
-msgstr "Um Windows zu booten, ist der 32-Bit-Teil von wine-pogue nötig, der diesem wine-pogue ({version}) fehlt (der reine 64-Bit-Runner?). Nötig ist wine-pogue-runner: Suchen Sie in den Einstellungen nach Updates."
+msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue: check for updates in Settings."
+msgstr "Um Windows zu booten, ist der 32-Bit-Teil von wine-pogue nötig, der diesem wine-pogue ({version}) fehlt (der reine 64-Bit-Runner?). Nötig ist wine-pogue: Suchen Sie in den Einstellungen nach Updates."
 
 #: src/ui/sidebar.rs:198
 msgid "Bring the game's window to the front"
@@ -9469,12 +9469,12 @@ msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-
 msgstr "{file} ist ein 32-Bit-Programm, und dieses wine-pogue ({version}) kann keine 32-Bit-Programme ausführen: wine-uwp 11.22-uwp7 und neuer kann das. Aktualisieren Sie wine-pogue (Einstellungen) oder wählen Sie Proton (umu-run)."
 
 #: src/wingames.rs:683
-msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
-msgstr "{file} ist ein DOS-Programm, das Wine mit seinem 32-Bit-Teil ausführt, und dieses wine-pogue ({version}) hat keinen (der reine 64-Bit-Runner?). Nötig ist wine-pogue-runner: Suchen Sie in den Einstellungen nach Updates."
+msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue: check for updates in Settings."
+msgstr "{file} ist ein DOS-Programm, das Wine mit seinem 32-Bit-Teil ausführt, und dieses wine-pogue ({version}) hat keinen (der reine 64-Bit-Runner?). Nötig ist wine-pogue: Suchen Sie in den Einstellungen nach Updates."
 
 #: src/wingames.rs:686
-msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
-msgstr "{file} ist ein Windows-3.x-Programm, das Wine mit seinem 32-Bit-Teil ausführt, und dieses wine-pogue ({version}) hat keinen (der reine 64-Bit-Runner?). Nötig ist wine-pogue-runner: Suchen Sie in den Einstellungen nach Updates."
+msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue: check for updates in Settings."
+msgstr "{file} ist ein Windows-3.x-Programm, das Wine mit seinem 32-Bit-Teil ausführt, und dieses wine-pogue ({version}) hat keinen (der reine 64-Bit-Runner?). Nötig ist wine-pogue: Suchen Sie in den Einstellungen nach Updates."
 
 #: src/install.rs:446
 msgid "{file} is a framework package: imported, for the apps that need it"
@@ -10149,8 +10149,8 @@ msgid "{title} is 32-bit, and this wine-pogue runs 64-bit programs only"
 msgstr "{title} ist ein 32-Bit-Programm, und dieses wine-pogue führt nur 64-Bit-Programme aus"
 
 #: src/play.rs:1023
-msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner: check for updates in Settings."
-msgstr "{title} ist ein 32-Bit-Spiel, und der reine 64-Bit-Runner kann es nicht ausführen. Nötig ist wine-pogue-runner: Suchen Sie in den Einstellungen nach Updates."
+msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue: check for updates in Settings."
+msgstr "{title} ist ein 32-Bit-Spiel, und der reine 64-Bit-Runner kann es nicht ausführen. Nötig ist wine-pogue: Suchen Sie in den Einstellungen nach Updates."
 
 #: src/ui/consoles.rs:415
 msgid "{title} is a program for Linux. When it runs, it can do whatever you can do on this computer. Start it only if you know where it comes from."

@@ -925,7 +925,7 @@ msgid "Block internet"
 msgstr ""
 
 #: src/wingames.rs:1394
-msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
+msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue: check for updates in Settings."
 msgstr ""
 
 #: src/ui/sidebar.rs:198
@@ -1099,7 +1099,7 @@ msgstr ""
 msgid "Check its Store licence"
 msgstr ""
 
-#: src/runtime.rs:550
+#: src/runtime.rs:559
 msgid "Checking the download"
 msgstr ""
 
@@ -1769,7 +1769,7 @@ msgstr ""
 msgid "Downloading the {console}'s own software from Sony ({size})"
 msgstr ""
 
-#: src/runtime.rs:547
+#: src/runtime.rs:556
 msgid "Downloading {name}"
 msgstr ""
 
@@ -3446,11 +3446,11 @@ msgstr ""
 msgid "Making a prefix for {runner}"
 msgstr ""
 
-#: src/runtime.rs:383
+#: src/runtime.rs:392
 msgid "Making a runner from the build in {folder}"
 msgstr ""
 
-#: src/runtime.rs:413
+#: src/runtime.rs:422
 msgid "Making a runner from your wine-pogue build"
 msgstr ""
 
@@ -3868,7 +3868,7 @@ msgstr ""
 msgid "Nothing left"
 msgstr ""
 
-#: src/runtime.rs:829
+#: src/runtime.rs:838
 msgid "Nothing to remove"
 msgstr ""
 
@@ -5007,7 +5007,7 @@ msgstr ""
 msgid "Removed from Steam."
 msgstr ""
 
-#: src/runtime.rs:834
+#: src/runtime.rs:843
 msgid "Removed the old wine-uwp copy: games run on the runner now"
 msgstr ""
 
@@ -5029,8 +5029,8 @@ msgstr ""
 msgid "Removing the login session"
 msgstr ""
 
-#: src/runtime.rs:636
-#: src/runtime.rs:816
+#: src/runtime.rs:645
+#: src/runtime.rs:825
 #: src/ui/mod.rs:702
 msgid "Removing the old wine-pogue"
 msgstr ""
@@ -5039,7 +5039,7 @@ msgstr ""
 msgid "Removing the old wine-uwp copy"
 msgstr ""
 
-#: src/runtime.rs:831
+#: src/runtime.rs:840
 msgid "Removing the old wine-uwp copy in {folder}"
 msgstr ""
 
@@ -7027,7 +7027,7 @@ msgstr ""
 #: src/android.rs:243
 #: src/android.rs:271
 #: src/runners.rs:255
-#: src/runtime.rs:599
+#: src/runtime.rs:608
 msgid "Unpacking"
 msgstr ""
 
@@ -7138,11 +7138,11 @@ msgstr ""
 msgid "Updating before {title} starts"
 msgstr ""
 
-#: src/runtime.rs:776
+#: src/runtime.rs:785
 msgid "Updating the games' Wine prefix for the new Wine"
 msgstr ""
 
-#: src/runtime.rs:774
+#: src/runtime.rs:783
 msgid "Updating the games' Wine prefixes for the new Wine ({i} of {n})"
 msgstr ""
 
@@ -7386,11 +7386,11 @@ msgstr ""
 msgid "Waiting for Pogue to finish updating wine-pogue"
 msgstr ""
 
-#: src/runtime.rs:873
+#: src/runtime.rs:882
 msgid "Waiting for Pogue's other jobs to finish"
 msgstr ""
 
-#: src/runtime.rs:889
+#: src/runtime.rs:898
 msgid "Waiting for another copy of Pogue to finish updating wine-pogue"
 msgstr ""
 
@@ -8085,8 +8085,8 @@ msgstr ""
 msgid "bad path"
 msgstr ""
 
-#: src/runtime.rs:378
-#: src/runtime.rs:379
+#: src/runtime.rs:387
+#: src/runtime.rs:388
 msgid "bad runner folder"
 msgstr ""
 
@@ -8209,7 +8209,7 @@ msgstr ""
 msgid "couldn't create {folder}: {e}"
 msgstr ""
 
-#: src/runtime.rs:833
+#: src/runtime.rs:842
 #: src/ui/mod.rs:2340
 #: src/ui/mod.rs:2373
 #: src/ui/windows.rs:1118
@@ -8255,7 +8255,7 @@ msgstr ""
 msgid "couldn't make {folder}: {e}"
 msgstr ""
 
-#: src/runtime.rs:630
+#: src/runtime.rs:639
 msgid "couldn't move the old runner aside: {e}"
 msgstr ""
 
@@ -8296,7 +8296,7 @@ msgstr ""
 msgid "couldn't pack {file}: {e}"
 msgstr ""
 
-#: src/runtime.rs:634
+#: src/runtime.rs:643
 msgid "couldn't put the new runner in place: {e}"
 msgstr ""
 
@@ -8889,7 +8889,7 @@ msgstr ""
 msgid "the download doesn't match its checksum"
 msgstr ""
 
-#: src/runtime.rs:554
+#: src/runtime.rs:563
 msgid "the download of {file} is damaged (its SHA-256 doesn't match the release's): try again"
 msgstr ""
 
@@ -9038,7 +9038,7 @@ msgstr ""
 msgid "the release has no checksum"
 msgstr ""
 
-#: src/runtime.rs:542
+#: src/runtime.rs:551
 msgid "the runner's checksum file is unreadable"
 msgstr ""
 
@@ -9420,17 +9420,17 @@ msgstr ""
 msgid "wine-pogue: {version} ({folder})"
 msgstr ""
 
-#: src/runtime.rs:541
+#: src/runtime.rs:550
 msgid "wine-{tag} has no checksum for {file}"
 msgstr ""
 
-#: src/runtime.rs:539
-#: src/runtime.rs:540
+#: src/runtime.rs:548
+#: src/runtime.rs:549
 #: src/ui/mod.rs:1078
 msgid "wine-{tag} has nothing Pogue can download"
 msgstr ""
 
-#: src/runtime.rs:821
+#: src/runtime.rs:830
 #: src/ui/mod.rs:1155
 msgid "wine-{tag} is installed: games start on it from now on"
 msgstr ""
@@ -9528,7 +9528,7 @@ msgstr ""
 msgid "{file} doesn't exist"
 msgstr ""
 
-#: src/runtime.rs:606
+#: src/runtime.rs:615
 msgid "{file} doesn't hold one folder"
 msgstr ""
 
@@ -9558,11 +9558,11 @@ msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-
 msgstr ""
 
 #: src/wingames.rs:731
-msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
+msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue: check for updates in Settings."
 msgstr ""
 
 #: src/wingames.rs:734
-msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
+msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue: check for updates in Settings."
 msgstr ""
 
 #: src/install.rs:446
@@ -9613,7 +9613,7 @@ msgstr ""
 msgid "{file} isn't a readable package file"
 msgstr ""
 
-#: src/runtime.rs:608
+#: src/runtime.rs:617
 msgid "{file} isn't a wine-pogue runner (no bin/wine or share/wine/uwp/uwptool.py)"
 msgstr ""
 
@@ -9653,7 +9653,7 @@ msgstr ""
 msgid "{folder} already exists: choose another folder, or move it away first"
 msgstr ""
 
-#: src/runtime.rs:444
+#: src/runtime.rs:453
 msgid "{folder} has no build yet (build/wine-root): run scripts/build-wine.sh and scripts/build-dxvk.sh"
 msgstr ""
 
@@ -9669,7 +9669,7 @@ msgstr ""
 msgid "{folder} is a link, not wine-pogue's folder of links: not touching it"
 msgstr ""
 
-#: src/runtime.rs:437
+#: src/runtime.rs:446
 msgid "{folder} is a wine-pogue for another kind of processor: this computer needs the one for {arch}"
 msgstr ""
 
@@ -9681,7 +9681,7 @@ msgstr ""
 msgid "{folder} is looked through already."
 msgstr ""
 
-#: src/runtime.rs:448
+#: src/runtime.rs:457
 msgid "{folder} is neither a wine-pogue runner (bin/wine, share/wine/uwp) nor a wine-pogue checkout (scripts/make-runner.sh)"
 msgstr ""
 
@@ -10158,7 +10158,7 @@ msgstr ""
 msgid "{runner} isn't on this computer: until it is, the game runs with wine-pogue's Wine."
 msgstr ""
 
-#: src/runtime.rs:526
+#: src/runtime.rs:535
 msgid "{runner} {tag} is installed"
 msgstr ""
 
@@ -10255,7 +10255,7 @@ msgid "{title} is 32-bit, and this wine-pogue runs 64-bit programs only"
 msgstr ""
 
 #: src/play.rs:1023
-msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner: check for updates in Settings."
+msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue: check for updates in Settings."
 msgstr ""
 
 #: src/ui/consoles.rs:415

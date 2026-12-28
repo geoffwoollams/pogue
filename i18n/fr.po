@@ -922,8 +922,8 @@ msgid "Block internet"
 msgstr "Bloquer Internet"
 
 #: src/wingames.rs:1326
-msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
-msgstr "Démarrer Windows nécessite la partie 32 bits de wine-pogue, qui manque à ce wine-pogue ({version}) (le runner 64 bits uniquement ?). Il faut wine-pogue-runner : recherchez des mises à jour dans les Paramètres."
+msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue: check for updates in Settings."
+msgstr "Démarrer Windows nécessite la partie 32 bits de wine-pogue, qui manque à ce wine-pogue ({version}) (le runner 64 bits uniquement ?). Il faut wine-pogue : recherchez des mises à jour dans les Paramètres."
 
 #: src/ui/sidebar.rs:198
 msgid "Bring the game's window to the front"
@@ -9469,12 +9469,12 @@ msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-
 msgstr "{file} est un programme 32 bits, et ce wine-pogue ({version}) ne peut pas exécuter de programmes 32 bits : wine-uwp 11.22-uwp7 et ultérieurs le peuvent. Mettez à jour wine-pogue (Paramètres), ou choisissez Proton (umu-run)."
 
 #: src/wingames.rs:683
-msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
-msgstr "{file} est un programme DOS, que Wine exécute avec sa partie 32 bits, et ce wine-pogue ({version}) n'en a pas (le runner 64 bits uniquement ?). Il faut wine-pogue-runner : recherchez des mises à jour dans les Paramètres."
+msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue: check for updates in Settings."
+msgstr "{file} est un programme DOS, que Wine exécute avec sa partie 32 bits, et ce wine-pogue ({version}) n'en a pas (le runner 64 bits uniquement ?). Il faut wine-pogue : recherchez des mises à jour dans les Paramètres."
 
 #: src/wingames.rs:686
-msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
-msgstr "{file} est un programme Windows 3.x, que Wine exécute avec sa partie 32 bits, et ce wine-pogue ({version}) n'en a pas (le runner 64 bits uniquement ?). Il faut wine-pogue-runner : recherchez des mises à jour dans les Paramètres."
+msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue: check for updates in Settings."
+msgstr "{file} est un programme Windows 3.x, que Wine exécute avec sa partie 32 bits, et ce wine-pogue ({version}) n'en a pas (le runner 64 bits uniquement ?). Il faut wine-pogue : recherchez des mises à jour dans les Paramètres."
 
 #: src/install.rs:446
 msgid "{file} is a framework package: imported, for the apps that need it"
@@ -10149,8 +10149,8 @@ msgid "{title} is 32-bit, and this wine-pogue runs 64-bit programs only"
 msgstr "{title} est en 32 bits, et ce wine-pogue n'exécute que des programmes 64 bits"
 
 #: src/play.rs:1023
-msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner: check for updates in Settings."
-msgstr "{title} est un jeu 32 bits et le runner 64 bits uniquement ne peut pas l'exécuter. Il faut wine-pogue-runner : recherchez des mises à jour dans les Paramètres."
+msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue: check for updates in Settings."
+msgstr "{title} est un jeu 32 bits et le runner 64 bits uniquement ne peut pas l'exécuter. Il faut wine-pogue : recherchez des mises à jour dans les Paramètres."
 
 #: src/ui/consoles.rs:415
 msgid "{title} is a program for Linux. When it runs, it can do whatever you can do on this computer. Start it only if you know where it comes from."

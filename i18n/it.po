@@ -922,8 +922,8 @@ msgid "Block internet"
 msgstr "Blocca Internet"
 
 #: src/wingames.rs:1326
-msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
-msgstr "Per avviare Windows serve la parte a 32 bit di wine-pogue, che questo wine-pogue ({version}) non ha (il runner solo 64 bit?). Serve wine-pogue-runner: cerca aggiornamenti nelle Impostazioni."
+msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue: check for updates in Settings."
+msgstr "Per avviare Windows serve la parte a 32 bit di wine-pogue, che questo wine-pogue ({version}) non ha (il runner solo 64 bit?). Serve wine-pogue: cerca aggiornamenti nelle Impostazioni."
 
 #: src/ui/sidebar.rs:198
 msgid "Bring the game's window to the front"
@@ -9469,12 +9469,12 @@ msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-
 msgstr "{file} è un programma a 32 bit, e questo wine-pogue ({version}) non può eseguire programmi a 32 bit: wine-uwp 11.22-uwp7 e successivi possono. Aggiorna wine-pogue (Impostazioni) o scegli Proton (umu-run)."
 
 #: src/wingames.rs:683
-msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
-msgstr "{file} è un programma DOS, che Wine esegue con la sua parte a 32 bit, e questo wine-pogue ({version}) non ce l'ha (il runner solo 64 bit?). Serve wine-pogue-runner: cerca aggiornamenti nelle Impostazioni."
+msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue: check for updates in Settings."
+msgstr "{file} è un programma DOS, che Wine esegue con la sua parte a 32 bit, e questo wine-pogue ({version}) non ce l'ha (il runner solo 64 bit?). Serve wine-pogue: cerca aggiornamenti nelle Impostazioni."
 
 #: src/wingames.rs:686
-msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue-runner: check for updates in Settings."
-msgstr "{file} è un programma Windows 3.x, che Wine esegue con la sua parte a 32 bit, e questo wine-pogue ({version}) non ce l'ha (il runner solo 64 bit?). Serve wine-pogue-runner: cerca aggiornamenti nelle Impostazioni."
+msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue: check for updates in Settings."
+msgstr "{file} è un programma Windows 3.x, che Wine esegue con la sua parte a 32 bit, e questo wine-pogue ({version}) non ce l'ha (il runner solo 64 bit?). Serve wine-pogue: cerca aggiornamenti nelle Impostazioni."
 
 #: src/install.rs:446
 msgid "{file} is a framework package: imported, for the apps that need it"
@@ -10149,8 +10149,8 @@ msgid "{title} is 32-bit, and this wine-pogue runs 64-bit programs only"
 msgstr "{title} è a 32 bit, e questo wine-pogue esegue solo programmi a 64 bit"
 
 #: src/play.rs:1023
-msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner: check for updates in Settings."
-msgstr "{title} è un gioco a 32 bit e il runner solo 64 bit non può eseguirlo. Serve wine-pogue-runner: cerca aggiornamenti nelle Impostazioni."
+msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue: check for updates in Settings."
+msgstr "{title} è un gioco a 32 bit e il runner solo 64 bit non può eseguirlo. Serve wine-pogue: cerca aggiornamenti nelle Impostazioni."
 
 #: src/ui/consoles.rs:415
 msgid "{title} is a program for Linux. When it runs, it can do whatever you can do on this computer. Start it only if you know where it comes from."

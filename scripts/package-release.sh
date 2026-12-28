@@ -50,8 +50,8 @@ for arch in $ARCHES; do
     esac
     LC_ALL=C readelf -h "$f" | grep -q "Machine:.*$machine" || die "$f isn't a program for $arch"
     "${run[@]}" "./$f" --version | grep -qx "pogue $VERSION" || die "$f doesn't report $VERSION"
-    [ "$("${run[@]}" "./$f" --test-assets)" = "pogue-$arch wine-pogue-runner-$arch.tar.xz" ] ||
-        die "$f doesn't update itself from pogue-$arch, or doesn't install wine-pogue-runner-$arch.tar.xz"
+    [ "$("${run[@]}" "./$f" --test-assets)" = "pogue-$arch wine-pogue-$arch.tar.xz" ] ||
+        die "$f doesn't update itself from pogue-$arch, or doesn't install wine-pogue-$arch.tar.xz"
     (cd dist && sha256sum "pogue-$arch" > "pogue-$arch.sha256")
     assets="$assets $f $f.sha256"
 done

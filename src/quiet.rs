@@ -335,7 +335,7 @@ impl Helper {
             // (the first one is the window's to fetch)
             if let Some(r) = found.wine.as_ref().filter(|_| !runtime::installed_kinds().is_empty()) {
                 self.put(&daily::wine_name(r), |ctx| {
-                    room(&paths::runners(), r.assets.iter().find(|a| a.name == runtime::ASSET).map_or(0, |a| a.size))?;
+                    room(&paths::runners(), runtime::asset_size(r))?;
                     runtime::install_quietly(ctx, r)
                 })?;
             }

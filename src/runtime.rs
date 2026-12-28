@@ -1,6 +1,6 @@
 //! wine-pogue's Wine: the runners Pogue downloads, or a folder of the user's own.
 //!
-//! wine-pogue has one runner for each kind of computer (x86-64, ARM64; Pogue only takes its own kind's, arch.rs), wine-pogue-runner: 64-bit and 32-bit games, and web pages in them (WebView, WebView2,
+//! wine-pogue has one runner for each kind of computer (x86-64, ARM64; Pogue only takes its own kind's, arch.rs): 64-bit and 32-bit games, and web pages in them (WebView, WebView2,
 //! Internet Explorer's control) with Electron. It is a folder with bin/wine, lib/wine, share/wine and share/wine/uwp
 //! (uwptool.py, the apps' defaults and the `runner` marker), kept in ~/.local/share/pogue/runners/wine-pogue with its
 //! release tag in INSTALLED_TAG.
@@ -29,25 +29,34 @@ pub const REPO: &str = "geoffwoollams/wine-pogue";
 pub const ASSET: &str = asset_for(Arch::HERE);
 const fn asset_for(arch: Arch) -> &'static str {
     match arch {
-        Arch::X86_64 => "wine-pogue-runner-x86_64.tar.xz",
-        Arch::Aarch64 => "wine-pogue-runner-aarch64.tar.xz",
+        Arch::X86_64 => "wine-pogue-x86_64.tar.xz",
+        Arch::Aarch64 => "wine-pogue-aarch64.tar.xz",
     }
 }
-/// The complete runner in releases that had three (`ASSET` had no web pages there), and its name from before wine-uwp
-/// became wine-pogue (11.23-uwp12, the first with runners). There were none for ARM64 then.
-const OLD_ASSETS: [&str; 2] = ["wine-pogue-runner-gecko-x86_64.tar.xz", "wine-uwp-runner-gecko-x86_64.tar.xz"];
+/// The complete runner's names in older releases, which go before today's: up to 12.0-rc3-pogue19 releases had three runners (the plain one
+/// without web pages), the first of them (11.23-uwp12) under wine-uwp's name, and in 12.0-rc1-pogue13 and pogue14 something
+/// else is called as the runner is now. There were none for ARM64 until 12.0-rc3-pogue20.
+const fn old_assets(arch: Arch) -> &'static [&'static str] {
+    match arch {
+        Arch::X86_64 => &["wine-pogue-runner-gecko-x86_64.tar.xz", "wine-uwp-runner-gecko-x86_64.tar.xz", "wine-pogue-runner-x86_64.tar.xz"],
+        Arch::Aarch64 => &["wine-pogue-runner-aarch64.tar.xz"],
+    }
+}
 
-/// The name `rel` has the complete runner for these computers under, if it has it: a release with a gecko one is from before there was only
-/// one (or has the same runner under both names, for Pogue 0.8 and older).
+/// The name `rel` has the complete runner for these computers under, if it has it.
 fn asset_in(rel: &github::Release, arch: Arch) -> Option<&'static str> {
-    let old = OLD_ASSETS.into_iter().filter(|_| arch == Arch::X86_64);
-    old.chain([asset_for(arch)]).find(|a| rel.asset(a).is_some())
+    old_assets(arch).iter().copied().chain([asset_for(arch)]).find(|a| rel.asset(a).is_some())
+}
+
+/// How big the download of a release's runner is.
+pub fn asset_size(rel: &github::Release) -> u64 {
+    asset_in(rel, Arch::HERE).and_then(|a| rel.asset(a)).map_or(0, |a| a.size)
 }
 
 /// The runner types that may be installed. Pogue installs only Main; the others are from before wine-pogue had one runner.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Hash, PartialOrd, Ord)]
 pub enum RunnerKind {
-    /// wine-pogue-runner: 64-bit and 32-bit apps, and web pages in them.
+    /// wine-pogue: 64-bit and 32-bit apps, and web pages in them.
     Main,
     /// The old wine-pogue-runner-gecko: 64-bit and 32-bit apps, with Wine Gecko for web pages.
     Gecko,
@@ -929,7 +938,11 @@ mod tests {
     }
     /// A release as wine-pogue publishes them.
     fn full(tag: &str) -> github::Release {
-        release(tag, &["wine-pogue-runner-aarch64.tar.xz", "wine-pogue-runner-x86_64.tar.xz"])
+        release(tag, &["wine-pogue-aarch64.tar.xz", "wine-pogue-aarch64.tar.xz.sha256", "wine-pogue-x86_64.tar.xz", "wine-pogue-x86_64.tar.xz.sha256"])
+    }
+    /// As 12.0-rc3-pogue20 is.
+    fn older(tag: &str) -> github::Release {
+        release(tag, &["wine-pogue-runner-aarch64.tar.xz", "wine-pogue-runner-aarch64.tar.xz.sha256", "wine-pogue-runner-x86_64.tar.xz", "wine-pogue-runner-x86_64.tar.xz.sha256"])
     }
     /// A release with the three runners there were up to 12.0-rc3-pogue19.
     fn three(tag: &str) -> github::Release {
@@ -958,7 +971,20 @@ mod tests {
 
     #[test]
     fn the_complete_runner_is_picked() {
-        assert_eq!(asset_in(&full("12.0-rc3-pogue20"), X86_64), Some("wine-pogue-runner-x86_64.tar.xz"));
+        assert_eq!(asset_in(&full("12.0-pogue21"), X86_64), Some("wine-pogue-x86_64.tar.xz"));
+        assert_eq!(asset_in(&full("12.0-pogue21"), Aarch64), Some("wine-pogue-aarch64.tar.xz"));
+        assert_eq!(asset_in(&older("12.0-rc3-pogue20"), X86_64), Some("wine-pogue-runner-x86_64.tar.xz"));
+        assert_eq!(asset_in(&older("12.0-rc3-pogue20"), Aarch64), Some("wine-pogue-runner-aarch64.tar.xz"));
+        // (each has its checksum beside it)
+        for (rel, arch) in [(full("a"), X86_64), (full("a"), Aarch64), (older("a"), X86_64), (older("a"), Aarch64)] {
+            assert!(rel.asset(&format!("{}.sha256", asset_in(&rel, arch).unwrap())).is_some());
+        }
+        // one with every name there ever was: what has today's name there is something else
+        let mut all = three("12.0-rc1-pogue14");
+        all.assets.extend(full("").assets);
+        assert_eq!(asset_in(&all, X86_64), Some("wine-pogue-runner-gecko-x86_64.tar.xz"));
+        all.assets.retain(|a| !a.name.contains("gecko"));
+        assert_eq!(asset_in(&all, X86_64), Some("wine-pogue-runner-x86_64.tar.xz"));
         // older releases: the one with web pages, whose plain runner had none
         assert_eq!(asset_in(&three("12.0-rc3-pogue19"), X86_64), Some("wine-pogue-runner-gecko-x86_64.tar.xz"));
         assert_eq!(asset_in(&release("11.23-uwp12", &["wine-uwp-runner-x86_64.tar.xz", "wine-uwp-runner-gecko-x86_64.tar.xz"]), X86_64),
@@ -985,7 +1011,7 @@ mod tests {
     fn each_computer_gets_its_own_runner() {
         let only = |arch| release("12.0-pogue21", &[asset_for(arch)]);
         for (arch, other) in [(X86_64, Aarch64), (Aarch64, X86_64)] {
-            assert_eq!(asset_for(arch), format!("wine-pogue-runner-{}.tar.xz", arch.name()));
+            assert_eq!(asset_for(arch), format!("wine-pogue-{}.tar.xz", arch.name()));
             assert_eq!(asset_in(&full("12.0-pogue21"), arch), Some(asset_for(arch)));
             assert_eq!(asset_in(&only(arch), arch), Some(asset_for(arch)));
             assert_eq!(asset_in(&only(other), arch), None);

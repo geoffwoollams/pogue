@@ -1020,7 +1020,7 @@ fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, Stri
         return Err(t!("{name} is not set up in {folder}", name = app.name, folder = app.prefix.display()));
     }
     if is_x86(app) && !rt.has_32bit() {
-        return Err(t!("{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue-runner: check for updates in Settings.", title = app.title()));
+        return Err(t!("{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue: check for updates in Settings.", title = app.title()));
     }
     let (_, exe) = crate::uwp::package_info(rt, &app.app_dir)?;
     // the program chosen in the game's Options instead of the manifest's
