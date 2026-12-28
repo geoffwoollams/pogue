@@ -297,10 +297,6 @@ impl Drop for Unpacked {
     }
 }
 
-fn folders(dir: &Path) -> BTreeSet<PathBuf> {
-    std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path()).collect()
-}
-
 fn key(i: &bundle::Item) -> (String, String, u64) {
     (i.console.clone().unwrap_or_else(|| i.kind.clone()), i.id.clone(), i.size)
 }
@@ -348,7 +344,6 @@ pub fn install(file: &Path, busy: &dyn Fn() -> bool, stop: &dyn Fn() -> bool) ->
         Ok(_) => {}
         Err(e) => return Got::Failed(e),
     }
-    let there = folders(&paths::games_dir());
     let place = Unpacked(unpacked());
     if let Err(e) = bundle::unpack_without_saves(file, &m, &place.0, stop) {
         return if stop() { Got::Later } else { Got::Failed(e) };
@@ -358,13 +353,21 @@ pub fn install(file: &Path, busy: &dyn Fn() -> bool, stop: &dyn Fn() -> bool) ->
     let target = bundle::Target { saves: bundle::SavesPolicy::Skip, own_prefixes: true, ..Default::default() };
     let r = bundle::import_from(&Ctx::quiet(), &rt, &m, &mut src, &new, false, &[], &target);
     drop(place);
-    let came: Vec<App> = all().into_iter().filter(|a| !ids.contains(&a.id())).collect();
+    let made = target.made.take();
+    // (another copy of Pogue may have added a game meanwhile: only those in the places made here came)
+    let came: Vec<(App, PathBuf)> = all().into_iter().filter(|a| !ids.contains(&a.id())).filter_map(|a| Some((place_of(&a)?, a))).map(|(p, a)| (a, p)).collect();
     let mut sent: AllSent = read_json(&sent_file());
     let mut got = Vec::new();
-    for a in &came {
+    for (a, at) in &came {
+        let of = |g: &bundle::Item| made.places.iter().find(|(id, p)| *id == g.id && at.starts_with(real(p)));
+        // (one that its console has installed is in the console's own folder)
+        let own = || a.other.as_ref().and_then(|o| Console::of(o.source)).is_some_and(|c| r.is_ok() && at.starts_with(real(&c.own_data())));
         let is = |g: &&bundle::Item| new.iter().any(|(id, _)| *id == g.id) && matches(a, g);
-        let Some(g) = m.games.iter().find(is) else { continue };
-        sent.insert(a.id(), Sent { item: key(g), title: a.title().into(), size: g.size, folder: roots.folder(a, g).unwrap_or_default() });
+        let found = m.games.iter().filter(is).find_map(|g| Some((g, of(g)?.1.clone()))).or_else(|| m.games.iter().find(is).filter(|_| own()).map(|g| (g, PathBuf::new())));
+        let Some((g, to)) = found else { continue };
+        // (nothing beside what was made here goes when it didn't work)
+        let folder = if r.is_ok() { roots.folder(a, g).unwrap_or_default() } else { made.folders.iter().find(|f| **f == to).cloned().unwrap_or_default() };
+        sent.insert(a.id(), Sent { item: key(g), title: a.title().into(), size: g.size, folder });
         got.push(a.id());
     }
     if let Err(e) = write_json(&sent_file(), &sent) {
@@ -372,13 +375,17 @@ pub fn install(file: &Path, busy: &dyn Fn() -> bool, stop: &dyn Fn() -> bool) ->
     }
     if let Err(e) = r {
         got.iter().for_each(|id| { let _ = remove(id); });
-        for f in folders(&paths::games_dir()).difference(&there) {
+        for f in &made.folders {
             let _ = std::fs::remove_dir_all(f);
+            // (a Store app's is in one with its title, which may hold others)
+            if f.parent() != Some(&*paths::games_dir()) && f.starts_with(paths::games_dir()) {
+                let _ = f.parent().map(std::fs::remove_dir);
+            }
         }
         return Got::Failed(crate::i18n::to_english(&e));
     }
     // (the owner has chosen it: visitors aren't asked whether they trust it. At the desk's own Pogue the owner is)
-    for (c, id) in came.iter().filter(|_| super::is_on()).filter_map(|a| a.other.as_ref()).filter_map(|g| Some((Console::of(g.source)?, g.native_id()))) {
+    for (c, id) in came.iter().filter(|(a, _)| super::is_on() && got.contains(&a.id())).filter_map(|(a, _)| a.other.as_ref()).filter_map(|g| Some((Console::of(g.source)?, g.native_id()))) {
         if c.asks_first(id) {
             let _ = c.allow(id);
         }
@@ -386,6 +393,21 @@ pub fn install(file: &Path, busy: &dyn Fn() -> bool, stop: &dyn Fn() -> bool) ->
     super::ready::again(false);
     here.append(&mut got);
     Got::Games(here)
+}
+
+fn real(p: &Path) -> PathBuf {
+    std::fs::canonicalize(p).unwrap_or_else(|_| p.into())
+}
+
+/// Where a game is.
+fn place_of(a: &App) -> Option<PathBuf> {
+    Some(real(&match &a.other {
+        None => a.source.clone().unwrap_or_else(|| a.app_dir.clone()),
+        Some(o) => match Console::of(o.source) {
+            Some(c) => c.known(o.native_id())?.path,
+            None => wingames::load(o.native_id())?.exe,
+        },
+    }))
 }
 
 /// Whether a game that is new in the library is this one of the bundle.

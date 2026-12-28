@@ -182,6 +182,11 @@ pub fn for_stations(a: &App) -> Option<(Option<bool>, Option<String>)> {
     }
 }
 
+/// Whether it is a whole Windows of its own.
+pub fn is_system(a: &App) -> bool {
+    a.id().strip_prefix("win:").and_then(wingames::load).is_some_and(|g| g.os.is_some())
+}
+
 /// Bytes a game takes, about.
 pub fn size(a: &App) -> u64 {
     let of = |p: &Path| if p.is_dir() { crate::sizes::folder_size(p) } else { p.metadata().map_or(0, |m| m.len()) };
@@ -874,7 +879,7 @@ fn game_files(k: &crate::consoles::Known) -> Vec<(PathBuf, String)> {
 
 /// A console's game that somebody sent, put in a folder of its own and into the library.
 #[allow(clippy::too_many_arguments)]
-fn put_console(ctx: &Ctx, src: &mut dyn Source, m: &Manifest, item: &Item, title: &str, base: &Path, launcher: bool, done: &mut u64, total: u64) -> Result<(), String> {
+fn put_console(ctx: &Ctx, src: &mut dyn Source, m: &Manifest, item: &Item, title: &str, target: &Target, launcher: bool, done: &mut u64, total: u64) -> Result<(), String> {
     let folder = item.folder.and_then(|f| m.folders.get(f));
     let Some(c) = item.console().filter(|_| folder.is_some() || item.on_disk) else {
         return Err(t!("{title} is for a console this Pogue doesn't know: update Pogue", title));
@@ -888,10 +893,12 @@ fn put_console(ctx: &Ctx, src: &mut dyn Source, m: &Manifest, item: &Item, title
             c.set_up(ctx)?;
         }
         let place = c.own_data().join(place);
+        target.made(item, &place, false);
         c.add(ctx, std::slice::from_ref(&place), launcher)?;
         return settle(src, c, item, title, &place, None);
     };
-    let to = free_folder(base.join(util::slug(title)));
+    let to = new_folder(target.base.join(util::slug(title)))?;
+    target.made(item, &to, true);
     src.unpack(ctx, &folder.dir, &to, Put::All, done, total)?;
     if c == crate::consoles::Console::Linux {
         // (the player is asked whether they trust it, as with one they downloaded)
@@ -1010,7 +1017,7 @@ fn package_folder(base: &Path, title: &str, name: &str, version: &str) -> Result
     if !crate::uwp::safe_name(name) {
         return Err(t!("not a package name: '{name}'", name));
     }
-    Ok(free_folder(base.join(util::slug(title)).join(format!("{name}_{}", crate::install::slot_for(version)))))
+    new_folder(base.join(util::slug(title)).join(format!("{name}_{}", crate::install::slot_for(version))))
 }
 
 /// A folder that isn't there yet: `want`, else "<want> (2)" and so on.
@@ -1021,6 +1028,22 @@ fn free_folder(want: PathBuf) -> PathBuf {
     }
     let name = want.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
     (2..).map(|n| want.with_file_name(format!("{name} ({n})"))).find(|p| !taken(p)).unwrap()
+}
+
+/// The same, and made at once: another copy of Pogue that adds a game at this moment takes another one.
+fn new_folder(want: PathBuf) -> Result<PathBuf, String> {
+    let bad = |e: std::io::Error| format!("{}: {e}", want.display());
+    std::fs::create_dir_all(want.parent().unwrap_or(Path::new("/"))).map_err(bad)?;
+    let name = want.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    for n in 1u32.. {
+        let to = if n == 1 { want.clone() } else { want.with_file_name(format!("{name} ({n})")) };
+        match std::fs::create_dir(&to) {
+            Ok(()) => return Ok(to),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(e) => return Err(bad(e)),
+        }
+    }
+    unreachable!()
 }
 
 /// A path inside the bundle, safe to put under a folder (no "..", no absolute path).
@@ -1198,11 +1221,31 @@ pub(crate) struct Target {
     pub saves_for: BTreeMap<String, String>,
     /// Each game in a prefix of its own, whatever Settings says.
     pub own_prefixes: bool,
+    /// What this very import has made, also when it fails.
+    pub made: std::cell::RefCell<Made>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub(crate) struct Made {
+    /// New folders, which are nobody else's.
+    pub folders: Vec<PathBuf>,
+    /// Where each game is, by the bundle's id.
+    pub places: Vec<(String, PathBuf)>,
+}
+
+impl Target {
+    fn made(&self, item: &Item, folder: &Path, new: bool) {
+        let mut m = self.made.borrow_mut();
+        if new {
+            m.folders.push(folder.into());
+        }
+        m.places.push((item.id.clone(), folder.into()));
+    }
 }
 
 impl Default for Target {
     fn default() -> Self {
-        Target { base: paths::games_dir(), saves: SavesPolicy::Replace, saves_for: BTreeMap::new(), own_prefixes: false }
+        Target { base: paths::games_dir(), saves: SavesPolicy::Replace, saves_for: BTreeMap::new(), own_prefixes: false, made: Default::default() }
     }
 }
 
@@ -1395,7 +1438,7 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
             continue;
         }
         if item.kind == "console" {
-            put_console(ctx, src, m, item, title, &target.base, launcher, &mut done, total)?;
+            put_console(ctx, src, m, item, title, target, launcher, &mut done, total)?;
             added.push(title.clone());
             continue;
         }
@@ -1406,6 +1449,7 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
                 continue;
             }
             let pkg = package_folder(&target.base, title, &name, item.version.as_deref().unwrap_or("0"))?;
+            target.made(item, &pkg, true);
             ctx.step(t!("Unpacking {title}", title));
             src.unpack(ctx, &format!("{}package/", item.dir), &pkg, Put::All, &mut done, total)?;
             let how = crate::uwp::Setup { path: pkg, shortcut: launcher, own_prefix: own_prefixes, download: true, ..Default::default() };
@@ -1458,21 +1502,24 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
         };
         let name = safe_relative(&folder.name).filter(|p| p.components().count() == 1).unwrap_or_else(|| PathBuf::from(util::slug(title)));
         let root = match unpacked.get(&fi) {
-            Some(r) => r.clone(),
+            Some(r) => {
+                target.made(item, r, false);
+                r.clone()
+            }
             None => {
                 let root = if folder.prefix {
-                    free_folder(target.base.join(&name))
+                    new_folder(target.base.join(&name))?
                 } else {
-                    let want = match folder.drive_c.as_deref().and_then(safe_relative) {
-                        Some(rel) => shared.join("drive_c").join(for_this_user(&rel)),
-                        None => target.base.join(&name),
+                    let root = match folder.drive_c.as_deref().and_then(safe_relative) {
+                        Some(rel) => free_folder(shared.join("drive_c").join(for_this_user(&rel))),
+                        None => new_folder(target.base.join(&name))?,
                     };
-                    let root = free_folder(want);
                     if g.runner.on_ours() || wingames::umu().is_none() {
                         wingames::ensure_prefix(ctx, rt, &shared, Runner::WinePogue)?;
                     }
                     root
                 };
+                target.made(item, &root, true);
                 ctx.step(t!("Unpacking {title} into {folder}", title, folder = root.display()));
                 src.unpack(ctx, &folder.dir, &root, Put::All, &mut done, total)?;
                 if folder.prefix {

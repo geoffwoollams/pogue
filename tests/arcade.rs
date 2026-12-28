@@ -2513,3 +2513,111 @@ fn a_new_pogue_at_the_desk_gets_everything_from_a_station() {
     assert!(refused(&["--games-for-stations"]) && refused(&["--bundle", "--for-stations", "/dev/null", "nds:id-1"]) && refused(&["--own-prefixes"]));
     assert!(!new.pogue(&["--take-files", new.0.join("lay").to_str().unwrap()]).status().unwrap().success());
 }
+
+/// A runner that names a game after its folder, and is slow to find that there is none in one called "slow".
+const NAMES: &str = r#"#!/bin/bash
+case "$1" in
+  info) n=$(basename "$2"); case "$n" in slow*) touch "$HOME/waits"; until [ -e "$HOME/go" ]; do sleep 0.02; done; echo '[]' ;;
+        *) printf '[{"path":"%s","name":"%s","id":"%s","system":"nds"}]\n' "$2" "$n" "$n" ;; esac ;;
+  *) echo '[]' ;;
+esac
+"#;
+
+/// Pogue's window is open while the desk hands over games, and the owner adds one: when what the desk brought doesn't work, only that goes.
+#[test]
+fn a_failed_take_leaves_what_the_owner_adds() {
+    let from = Home::new("mixed-from");
+    let bundle = from.0.join("a.pogue");
+    from.says(&["--bundle", bundle.to_str().unwrap(), "nds:id-1"]);
+    // the same with a second game, in which there is none
+    let two = from.0.join("two.pogue");
+    let mut z = zip::ZipArchive::new(std::fs::File::open(&bundle).unwrap()).unwrap();
+    let mut out = zip::ZipWriter::new(std::fs::File::create(&two).unwrap());
+    for i in 0..z.len() {
+        let mut f = z.by_index(i).unwrap();
+        let name = f.name().unwrap().to_string();
+        let mut data = vec![];
+        std::io::Read::read_to_end(&mut f, &mut data).unwrap();
+        if let Some(mut m) = name.ends_with(".json").then(|| serde_json::from_slice::<serde_json::Value>(&data).unwrap()).filter(|m| m["folders"].is_array()) {
+            let (mut folder, mut game) = (m["folders"][0].clone(), m["games"][0].clone());
+            folder["dir"] = "folders/1/".into();
+            (game["id"], game["title"], game["folder"], m["games"][0]["title"]) = ("nds:slow".into(), "Slow".into(), 1.into(), "First".into());
+            m["folders"].as_array_mut().unwrap().push(folder);
+            m["games"].as_array_mut().unwrap().push(game);
+            data = serde_json::to_vec(&m).unwrap();
+        }
+        let plain = zip::write::SimpleFileOptions::default();
+        if let Some(rest) = name.strip_prefix("folders/0/") {
+            out.start_file(format!("folders/1/{rest}"), plain).unwrap();
+            out.write_all(&data).unwrap();
+        }
+        out.start_file(name, plain).unwrap();
+        out.write_all(&data).unwrap();
+    }
+    out.finish().unwrap();
+    let h = Home::new("mixed");
+    std::fs::remove_file(h.data("nds/games.json")).unwrap();
+    program(&h.data("nds/runtime/melonds-pogue"), NAMES);
+    let take = h.pogue(&["--take-game", two.to_str().unwrap()]).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    wait("the second game", || h.0.join("waits").exists());
+    let games = || std::fs::read_to_string(h.data("nds/games.json")).unwrap_or_default();
+    assert!(games().contains("first"), "{}", games());
+    let mine = h.0.join("Games/Pogue/mine");
+    std::fs::create_dir_all(&mine).unwrap();
+    std::fs::write(mine.join("game"), "the owner's").unwrap();
+    h.says(&["--test-nds-add", mine.to_str().unwrap()]);
+    std::fs::write(h.0.join("go"), "").unwrap();
+    let o = take.wait_with_output().unwrap();
+    assert!(String::from_utf8_lossy(&o.stdout).contains("\"failed\""), "{o:?}");
+    assert!(mine.join("game").is_file() && games().contains("mine") && !games().contains("first"), "{}", games());
+    let left: Vec<_> = std::fs::read_dir(h.0.join("Games/Pogue")).unwrap().flatten().map(|e| e.file_name()).collect();
+    assert_eq!(left, ["mine"]);
+}
+
+/// The window, and a Pogue that the desk has started, at the same moment: no game and no part of a runner is lost.
+#[test]
+fn several_at_once() {
+    let h = Home::new("at-once");
+    program(&h.data("nds/runtime/melonds-pogue"), NAMES);
+    let all: Vec<Child> = (0..8).map(|i| {
+        let d = h.0.join(format!("games/number-{i}"));
+        std::fs::create_dir_all(&d).unwrap();
+        h.pogue(&["--test-nds-add", d.to_str().unwrap()]).stderr(Stdio::null()).spawn().unwrap()
+    }).collect();
+    assert!(all.into_iter().all(|mut c| c.wait().unwrap().success()));
+    let games = std::fs::read_to_string(h.data("nds/games.json")).unwrap();
+    assert!((0..8).all(|i| games.contains(&format!("number-{i}"))), "{games}");
+    for round in 0..3 {
+        let _ = std::fs::remove_dir_all(h.data("nds/runtime"));
+        let all: Vec<Child> = (0..6).map(|_| h.pogue(&["--test-nds-setup"]).stderr(Stdio::piped()).spawn().unwrap()).collect();
+        for c in all {
+            let o = c.wait_with_output().unwrap();
+            assert!(o.status.success(), "{round}: {o:?}");
+        }
+        assert!(h.data("nds/runtime/melonds-pogue").is_file());
+        let left = std::fs::read_dir(h.data("nds")).unwrap().flatten().filter(|e| e.file_name().to_string_lossy().starts_with(".runtime")).count();
+        assert_eq!(left, 0);
+    }
+    // wine-pogue, and what it unpacks
+    let top = Path::new("wine-12.0-pogue21");
+    let wine = h.archive("wine", &[(&top.join("bin/wine").to_string_lossy(), "#!/bin/sh\n"), (&top.join("share/wine/uwp/uwptool.py").to_string_lossy(), TOOL)]);
+    let electron = h.0.join("srv/electron.zip");
+    std::fs::write(&electron, "v45.9.0\n").unwrap();
+    let files = [("wine-pogue", "12.0-pogue21", &wine), ("electron", "45.9.0", &electron)].map(|(name, version, f)| (name, version, f, pogue_arcade_protocol::update::sha256(f).unwrap()));
+    let all: Vec<Child> = (0..5).map(|i| {
+        let d = h.0.join(format!("lay-{i}"));
+        std::fs::create_dir_all(&d).unwrap();
+        files.iter().for_each(|f| drop(std::fs::copy(f.2, d.join(&f.3.0)).unwrap()));
+        let list: Vec<_> = files.iter().map(|f| serde_json::json!({ "sha256": f.3.0, "size": f.3.1, "name": f.0, "version": f.1, "own": false })).collect();
+        std::fs::write(d.join("files.json"), serde_json::to_vec(&list).unwrap()).unwrap();
+        h.pogue(&["--take-files", d.to_str().unwrap()]).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap()
+    }).collect();
+    for c in all {
+        let o = c.wait_with_output().unwrap();
+        let said = String::from_utf8_lossy(&o.stdout).to_string();
+        assert!(said.lines().filter(|l| l.starts_with('{')).all(|l| l.contains("\"done\"") || l.contains("\"here\"")) && said.matches("sha256").count() == 2, "{o:?}");
+    }
+    let electrons: Vec<_> = std::fs::read_dir(h.0.join(".local/share/wine-pogue/electron")).unwrap().flatten().map(|e| e.file_name()).collect();
+    assert_eq!(electrons, ["45.9.0-x64"]);
+    assert_eq!(h.json(&["--desk-state"])["runner"], true);
+}

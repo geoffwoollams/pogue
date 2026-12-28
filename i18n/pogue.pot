@@ -1798,12 +1798,12 @@ msgid "Downloading"
 msgstr ""
 
 #: src/android.rs:273
-#: src/consoles.rs:539
+#: src/consoles.rs:546
 #: src/runners.rs:283
 msgid "Downloading ({size})"
 msgstr ""
 
-#: src/setup.rs:172
+#: src/setup.rs:174
 msgid "Downloading the Windows 3.x runtimes (Visual Basic, Entertainment Pack libraries)"
 msgstr ""
 
@@ -1812,7 +1812,7 @@ msgstr ""
 msgid "Downloading the drivers Pogue puts into it"
 msgstr ""
 
-#: src/setup.rs:187
+#: src/setup.rs:189
 msgid "Downloading the framework packages and the .NET runtime UWP apps use"
 msgstr ""
 
@@ -1826,7 +1826,7 @@ msgstr ""
 msgid "Downloading the game: {percent}%"
 msgstr ""
 
-#: src/consoles.rs:539
+#: src/consoles.rs:546
 msgid "Downloading the {console}'s own software from Sony ({size})"
 msgstr ""
 
@@ -2447,7 +2447,7 @@ msgstr ""
 msgid "Games you have open get the new name at their next start."
 msgstr ""
 
-#: src/bundle.rs:641
+#: src/bundle.rs:646
 #: src/net/send.rs:478
 #: src/net/send.rs:510
 msgid "Gathering the games' files"
@@ -2901,7 +2901,7 @@ msgstr ""
 msgid "Installer running: finish it in its own window ({program})"
 msgstr ""
 
-#: src/consoles.rs:548
+#: src/consoles.rs:555
 #: src/ps3.rs:205
 msgid "Installing the {console}'s own software"
 msgstr ""
@@ -2984,7 +2984,7 @@ msgstr ""
 msgid "It is added to your account."
 msgstr ""
 
-#: src/bundle.rs:267
+#: src/bundle.rs:272
 msgid "It is installed on the console, and only games on a disc or in a file can be sent"
 msgstr ""
 
@@ -3008,7 +3008,7 @@ msgstr ""
 msgid "It needs KWin or Mutter, and neither is on this computer. KDE Plasma brings KWin; on GNOME, install the package called mutter."
 msgstr ""
 
-#: src/bundle.rs:262
+#: src/bundle.rs:267
 msgid "It needs the licence or key it has on this computer, which isn't sent"
 msgstr ""
 
@@ -3524,7 +3524,7 @@ msgstr ""
 msgid "Looking at what is on the disc"
 msgstr ""
 
-#: src/consoles.rs:918
+#: src/consoles.rs:926
 msgid "Looking at {name}"
 msgstr ""
 
@@ -3631,7 +3631,7 @@ msgstr ""
 msgid "Making the AppImage"
 msgstr ""
 
-#: src/setup.rs:164
+#: src/setup.rs:166
 msgid "Making the Wine prefixes games start in"
 msgstr ""
 
@@ -4241,7 +4241,7 @@ msgstr ""
 msgid "Only for those who have the game: it can't be sent ({reason})."
 msgstr ""
 
-#: src/bundle.rs:714
+#: src/bundle.rs:719
 msgid "Only games set up in Pogue itself can be sent"
 msgstr ""
 
@@ -4461,7 +4461,7 @@ msgid "Package folder missing"
 msgstr ""
 
 #: src/appx.rs:200
-#: src/bundle.rs:666
+#: src/bundle.rs:671
 msgid "Packing"
 msgstr ""
 
@@ -4836,7 +4836,7 @@ msgstr ""
 msgid "Pogue needs an extra part to play {console} games, and the console's own software, which comes from Sony. Both are downloaded once."
 msgstr ""
 
-#: src/bundle.rs:271
+#: src/bundle.rs:276
 msgid "Pogue only knows its program: add the game's whole folder, and it can be sent"
 msgstr ""
 
@@ -4881,11 +4881,11 @@ msgstr ""
 msgid "Pogue's menu in the game and its title bar are wine-pogue's: they aren't there with another runner. The game's files and saved files stay the same with each of them, but settings a game keeps in the Windows registry are kept apart."
 msgstr ""
 
-#: src/setup.rs:202
+#: src/setup.rs:204
 msgid "Pogue's prefixes are ready and every runtime and framework is downloaded"
 msgstr ""
 
-#: src/setup.rs:204
+#: src/setup.rs:206
 msgid "Pogue's prefixes are ready; some downloads failed ({what}), tried again on the next start"
 msgstr ""
 
@@ -4970,9 +4970,9 @@ msgstr ""
 msgid "Putting DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) in the prefix"
 msgstr ""
 
-#: src/bundle.rs:1329
-#: src/bundle.rs:1389
+#: src/bundle.rs:1372
 #: src/bundle.rs:1432
+#: src/bundle.rs:1476
 msgid "Putting back {title}'s saves"
 msgstr ""
 
@@ -5464,7 +5464,7 @@ msgstr ""
 msgid "Saved {file}"
 msgstr ""
 
-#: src/bundle.rs:707
+#: src/bundle.rs:712
 msgid "Saved {file} ({size}, {n} game)"
 msgid_plural "Saved {file} ({size}, {n} games)"
 msgstr[0] ""
@@ -6076,7 +6076,7 @@ msgstr ""
 msgid "Some games only play at the right web address, and others only without one. Change it if this one says that it can't be played here, or waits forever."
 msgstr ""
 
-#: src/consoles.rs:991
+#: src/consoles.rs:999
 msgid "Some games were added, but not all: {why}"
 msgstr ""
 
@@ -6585,7 +6585,7 @@ msgstr ""
 msgid "The game makes it again when it's next started, and its updates and extra content have to be installed again. A few games keep their progress there."
 msgstr ""
 
-#: src/consoles.rs:561
+#: src/consoles.rs:568
 #: src/ps3.rs:393
 msgid "The game patches can't be downloaded at the moment"
 msgstr ""
@@ -7336,12 +7336,12 @@ msgstr ""
 msgid "Unpacking {file}"
 msgstr ""
 
-#: src/bundle.rs:882
-#: src/bundle.rs:1409
+#: src/bundle.rs:887
+#: src/bundle.rs:1453
 msgid "Unpacking {title}"
 msgstr ""
 
-#: src/bundle.rs:1476
+#: src/bundle.rs:1523
 msgid "Unpacking {title} into {folder}"
 msgstr ""
 
@@ -7992,7 +7992,7 @@ msgstr ""
 msgid "Windows 3.x games play its CD music."
 msgstr ""
 
-#: src/setup.rs:181
+#: src/setup.rs:183
 msgid "Windows 3.x runtimes"
 msgstr ""
 
@@ -8378,8 +8378,8 @@ msgstr ""
 msgid "a file is missing that this game needs: its log says which"
 msgstr ""
 
-#: src/bundle.rs:884
-#: src/consoles.rs:1193
+#: src/bundle.rs:889
+#: src/consoles.rs:1201
 #: src/net/receive.rs:457
 #: src/net/receive.rs:468
 msgid "a file that can't be put anywhere safe: {file}"
@@ -8564,7 +8564,7 @@ msgstr ""
 msgid "couldn't add a launcher: {e}"
 msgstr ""
 
-#: src/bundle.rs:1297
+#: src/bundle.rs:1340
 msgid "couldn't back up the saves in {folder}"
 msgstr ""
 
@@ -8775,10 +8775,10 @@ msgstr ""
 #: src/android.rs:519
 #: src/android.rs:633
 #: src/android.rs:995
-#: src/consoles.rs:594
-#: src/consoles.rs:629
-#: src/consoles.rs:640
-#: src/consoles.rs:1727
+#: src/consoles.rs:601
+#: src/consoles.rs:636
+#: src/consoles.rs:647
+#: src/consoles.rs:1735
 #: src/instances.rs:696
 #: src/jobs.rs:157
 #: src/runners.rs:332
@@ -8795,7 +8795,7 @@ msgstr ""
 
 #: src/android.rs:438
 #: src/android.rs:459
-#: src/consoles.rs:596
+#: src/consoles.rs:603
 #: src/runners.rs:309
 #: src/runners.rs:323
 msgid "couldn't unpack {file}: {e}"
@@ -8839,7 +8839,7 @@ msgstr ""
 msgid "files kept arriving wrong"
 msgstr ""
 
-#: src/setup.rs:193
+#: src/setup.rs:195
 msgid "framework packages"
 msgstr ""
 
@@ -8901,7 +8901,7 @@ msgid "it ended at the start ({status})"
 msgstr ""
 
 #: src/android.rs:620
-#: src/consoles.rs:619
+#: src/consoles.rs:626
 msgid "it gave no reason"
 msgstr ""
 
@@ -8929,7 +8929,7 @@ msgstr ""
 msgid "it is for other computers"
 msgstr ""
 
-#: src/consoles.rs:1670
+#: src/consoles.rs:1678
 msgid "it isn't in the library any more"
 msgstr ""
 
@@ -9016,7 +9016,7 @@ msgstr ""
 msgid "its files aren't where they were"
 msgstr ""
 
-#: src/consoles.rs:1679
+#: src/consoles.rs:1687
 msgid "its files aren't where they were: {path}"
 msgstr ""
 
@@ -9028,7 +9028,7 @@ msgstr ""
 msgid "its files can't be read: check their permissions"
 msgstr ""
 
-#: src/consoles.rs:1701
+#: src/consoles.rs:1709
 msgid "its files couldn't be made ready: {error}"
 msgstr ""
 
@@ -9129,7 +9129,7 @@ msgstr ""
 msgid "no game was found on this disc"
 msgstr ""
 
-#: src/bundle.rs:1539
+#: src/bundle.rs:1586
 #: src/wingames.rs:1244
 #: src/wingames.rs:1270
 #: src/wingames.rs:1317
@@ -9145,8 +9145,8 @@ msgstr ""
 msgid "no one answered"
 msgstr ""
 
-#: src/consoles.rs:940
-#: src/consoles.rs:1035
+#: src/consoles.rs:948
+#: src/consoles.rs:1043
 #: src/playstation.rs:13
 #: src/standard.rs:342
 #: src/xbox.rs:44
@@ -9162,7 +9162,7 @@ msgstr ""
 msgid "none yet"
 msgstr ""
 
-#: src/bundle.rs:1011
+#: src/bundle.rs:1018
 #: src/uwp.rs:340
 #: src/uwp.rs:677
 msgid "not a package name: '{name}'"
@@ -9190,7 +9190,7 @@ msgstr ""
 msgid "nothing to run"
 msgstr ""
 
-#: src/bundle.rs:1547
+#: src/bundle.rs:1594
 msgid "nothing was added"
 msgstr ""
 
@@ -9317,7 +9317,7 @@ msgstr ""
 msgid "the game couldn't be started: its files may be damaged or incomplete"
 msgstr ""
 
-#: src/consoles.rs:624
+#: src/consoles.rs:631
 #: src/playstation.rs:24
 #: src/xbox.rs:52
 #: src/xbox360.rs:48
@@ -9511,7 +9511,7 @@ msgstr ""
 msgid "there's only {free} free here, and {size} to receive"
 msgstr ""
 
-#: src/bundle.rs:652
+#: src/bundle.rs:657
 msgid "there's only {free} free where the bundle goes ({size} of games to pack)"
 msgstr ""
 
@@ -9734,7 +9734,7 @@ msgstr ""
 msgid "what {console} games run on can't be downloaded at the moment: try again later"
 msgstr ""
 
-#: src/consoles.rs:1676
+#: src/consoles.rs:1684
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
 msgstr ""
 
@@ -9777,7 +9777,7 @@ msgstr ""
 msgid "wine-pogue isn't installed yet: it is, once Pogue has set it up"
 msgstr ""
 
-#: src/setup.rs:159
+#: src/setup.rs:161
 msgid "wine-pogue isn't installed yet: open Pogue once to set it up"
 msgstr ""
 
@@ -9979,11 +9979,11 @@ msgstr ""
 msgid "{file} isn't a Minecraft skin: it has to be a PNG of 64×64, 64×32 or 128×128 pixels."
 msgstr ""
 
-#: src/bundle.rs:996
+#: src/bundle.rs:1003
 msgid "{file} isn't a Pogue bundle"
 msgstr ""
 
-#: src/bundle.rs:998
+#: src/bundle.rs:1005
 msgid "{file} isn't a Pogue bundle (it has no {manifest})"
 msgstr ""
 
@@ -10034,11 +10034,11 @@ msgstr ""
 msgid "{file} names no package"
 msgstr ""
 
-#: src/bundle.rs:1003
+#: src/bundle.rs:1010
 msgid "{file} was made by a newer Pogue ({version}): update Pogue to open it"
 msgstr ""
 
-#: src/bundle.rs:1001
+#: src/bundle.rs:1008
 msgid "{file}'s {manifest} can't be read: {e}"
 msgstr ""
 
@@ -10337,10 +10337,10 @@ msgid "{name}'s lobby for {title}"
 msgstr ""
 
 #: src/android.rs:835
-#: src/consoles.rs:927
 #: src/consoles.rs:935
-#: src/consoles.rs:940
-#: src/consoles.rs:953
+#: src/consoles.rs:943
+#: src/consoles.rs:948
+#: src/consoles.rs:961
 #: src/ui/consoles.rs:80
 #: src/ui/consoles.rs:81
 #: src/ui/folders.rs:86
@@ -10424,13 +10424,13 @@ msgid_plural "{n} games are in the library: {games}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/bundle.rs:1549
+#: src/bundle.rs:1596
 msgid "{n} game is in the library: {titles}"
 msgid_plural "{n} games are in the library: {titles}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/consoles.rs:994
+#: src/consoles.rs:1002
 msgid "{n} game is in your library"
 msgid_plural "{n} games are in your library"
 msgstr[0] ""
@@ -10454,7 +10454,7 @@ msgid_plural "{n} games you removed aren't added again."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/bundle.rs:649
+#: src/bundle.rs:654
 msgid "{n} game, {size}"
 msgid_plural "{n} games, {size}"
 msgstr[0] ""
@@ -10525,7 +10525,7 @@ msgstr ""
 msgid "{path} doesn't exist."
 msgstr ""
 
-#: src/bundle.rs:1162
+#: src/bundle.rs:1185
 #: src/net/receive.rs:581
 msgid "{path}: a folder is in the way"
 msgstr ""
@@ -10652,7 +10652,7 @@ msgstr ""
 msgid "{title} for several players"
 msgstr ""
 
-#: src/bundle.rs:1448
+#: src/bundle.rs:1492
 msgid "{title} has no folder in the bundle"
 msgstr ""
 
@@ -10668,7 +10668,7 @@ msgstr ""
 msgid "{title} is a program for Linux. When it runs, it can do whatever you can do on this computer. Start it only if you know where it comes from."
 msgstr ""
 
-#: src/bundle.rs:510
+#: src/bundle.rs:515
 msgid "{title} is a whole Windows installation: only Pogue Manager can take it, for your own computers."
 msgstr ""
 
@@ -10676,12 +10676,12 @@ msgstr ""
 msgid "{title} is already running (process {pid})"
 msgstr ""
 
-#: src/bundle.rs:880
+#: src/bundle.rs:885
 #: src/net/receive.rs:417
 msgid "{title} is for a console this Pogue doesn't know: update Pogue"
 msgstr ""
 
-#: src/bundle.rs:1548
+#: src/bundle.rs:1595
 #: src/wingames.rs:1248
 #: src/wingames.rs:1274
 msgid "{title} is in the library"
@@ -10695,11 +10695,11 @@ msgstr ""
 msgid "{title} is in the library: start it to install Windows"
 msgstr ""
 
-#: src/consoles.rs:993
+#: src/consoles.rs:1001
 msgid "{title} is in your library"
 msgstr ""
 
-#: src/consoles.rs:952
+#: src/consoles.rs:960
 msgid "{title} is installed"
 msgstr ""
 
@@ -10730,7 +10730,7 @@ msgstr ""
 msgid "{title} is running: shut it down first"
 msgstr ""
 
-#: src/bundle.rs:1516
+#: src/bundle.rs:1563
 msgid "{title} is set to run with {runner}, which isn't here: until you download it in Settings, it runs with wine-pogue's Wine"
 msgstr ""
 
@@ -10744,7 +10744,7 @@ msgid_plural "{title} is set up already, in {n} versions."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/bundle.rs:1405
+#: src/bundle.rs:1448
 msgid "{title} is set up here already: left as it is"
 msgstr ""
 
@@ -10772,15 +10772,15 @@ msgstr ""
 msgid "{title} isn't a Windows installation"
 msgstr ""
 
-#: src/bundle.rs:280
+#: src/bundle.rs:285
 msgid "{title} isn't installed yet"
 msgstr ""
 
-#: src/bundle.rs:506
+#: src/bundle.rs:511
 msgid "{title} isn't set up any more"
 msgstr ""
 
-#: src/bundle.rs:1386
+#: src/bundle.rs:1429
 msgid "{title} isn't set up here any more"
 msgstr ""
 
@@ -10788,7 +10788,7 @@ msgstr ""
 msgid "{title} needs Wine Mono (.NET), which isn't in its prefix: the copy may not start"
 msgstr ""
 
-#: src/bundle.rs:1511
+#: src/bundle.rs:1558
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"
 msgstr ""
 
@@ -10827,32 +10827,32 @@ msgstr ""
 msgid "{title} {version} is installed."
 msgstr ""
 
-#: src/bundle.rs:283
-#: src/bundle.rs:777
+#: src/bundle.rs:288
+#: src/bundle.rs:782
 msgid "{title}'s files aren't there"
 msgstr ""
 
-#: src/bundle.rs:1449
+#: src/bundle.rs:1493
 msgid "{title}'s folder isn't in the bundle"
 msgstr ""
 
-#: src/bundle.rs:609
+#: src/bundle.rs:614
 msgid "{title}'s package folder ({folder}) has no AppxManifest.xml"
 msgstr ""
 
-#: src/bundle.rs:1520
+#: src/bundle.rs:1567
 msgid "{title}'s program isn't in the bundle ({file})"
 msgstr ""
 
-#: src/bundle.rs:517
+#: src/bundle.rs:522
 msgid "{title}'s program, {file}, isn't there"
 msgstr ""
 
-#: src/bundle.rs:1445
+#: src/bundle.rs:1489
 msgid "{title}'s settings aren't in the bundle"
 msgstr ""
 
-#: src/bundle.rs:1446
+#: src/bundle.rs:1490
 msgid "{title}'s settings can't be read: {e}"
 msgstr ""
 

@@ -107,10 +107,14 @@ fn one(ctx: &Ctx, dir: &Path, c: &Came) -> Went {
     let file = dir.join(&c.sha256);
     let no = |why: &str| ("failed", why.to_string()); // (English: for the desk's log)
     if !github::sha256_file(&file).is_ok_and(|s| s == c.sha256) {
-        return no("it is another file");
+        return ("damaged", "it is another file".into());
     }
     if c.own {
         return own(c, &file);
+    }
+    let p = Part { name: c.name.clone(), version: c.version.clone(), sha256: c.sha256.clone(), size: c.size, ..Part::default() };
+    if !parts::is_sound(&p) {
+        return no("no file has such a name");
     }
     match c.name.split_once('/') {
         Some(("list", name)) => {
@@ -161,10 +165,6 @@ fn one(ctx: &Ctx, dir: &Path, c: &Came) -> Went {
         // (Pogue itself isn't put in place by one that runs)
         None if c.name == "pogue" => HERE,
         _ => {
-            let p = Part { name: c.name.clone(), version: c.version.clone(), sha256: c.sha256.clone(), size: c.size, ..Part::default() };
-            if !parts::is_sound(&p) {
-                return no("no file has such a name");
-            }
             if parts::is_in_place(&p) {
                 return HERE;
             }
@@ -192,7 +192,7 @@ fn own(c: &Came, file: &Path) -> Went {
     match super::own::take(&f, file) {
         Put::Done => ("done", String::new()),
         Put::Later => ("later", "what the console's games run on isn't here, or a game is running".into()),
-        Put::NoRoom => ("failed", "there is no room".into()),
+        Put::NoRoom => ("noroom", "there is no room".into()),
         Put::Wrong(e) | Put::Failed(e) => ("failed", crate::i18n::to_english(&e)),
     }
 }
@@ -206,7 +206,7 @@ pub fn take_game(file: &Path) -> (&'static str, Vec<String>, String) {
     let went = match super::contents::install(file, &|| false, &|| false) {
         Got::Games(ids) => ("done", ids, String::new()),
         Got::Later => ("later", vec![], "what it runs on isn't here, or a game is running".into()),
-        Got::NoRoom => ("failed", vec![], "there is no room".into()),
+        Got::NoRoom => ("noroom", vec![], "there is no room".into()),
         Got::Failed(e) => ("failed", vec![], e),
     };
     ipc::changed();

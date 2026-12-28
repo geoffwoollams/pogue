@@ -3,14 +3,16 @@
 //!
 //! What was unpacked and not kept as it came is named, but can't be given: nobody could compare it with anything.
 use super::files::{helper, list_at, store};
+use super::updates::Between;
 use crate::consoles::{detect, read_json, write_json, Console, RUNTIME};
 use crate::downloads::Installed;
-use crate::jobs::{Ctx, Event};
+use crate::jobs::{self, Ctx, Event};
 use crate::runtime::{Runtime, RunnerKind};
 use crate::settings::Settings;
-use crate::{android, bundle, given, github, knownapps, paths, ps2, ps3, runners, selfinstall, setup};
+use crate::{android, bundle, given, knownapps, paths, play, ps2, ps3, runners, selfinstall, setup};
 use pogue_arcade_protocol::message::{Give, GiveKind, Why};
 use pogue_arcade_protocol::pull::{Given, Gives, Giving};
+use pogue_arcade_protocol::update::sha256_unless;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::ffi::OsStr;
@@ -19,15 +21,21 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, UNIX_EPOCH};
 
-struct Station;
+struct Station {
+    between: Arc<Between>,
+}
 
-pub fn options() -> Giving {
-    Giving { dir: super::dir().join("gives"), with: Arc::new(Station) }
+pub fn options(between: Arc<Between>) -> Giving {
+    Giving { dir: super::dir().join("gives"), with: Arc::new(Station { between }) }
 }
 
 impl Gives for Station {
-    fn list(&self) -> Vec<Given> {
-        all()
+    fn list(&self, stop: &dyn Fn() -> bool) -> Option<Vec<Given>> {
+        all(stop)
+    }
+    /// The owner is there, or a game runs: one that changes would be packed half old and half new.
+    fn busy(&self) -> bool {
+        self.between.busy.load(Ordering::SeqCst) || jobs::QUEUE_BUSY.load(Ordering::SeqCst) || !play::all_alive().is_empty()
     }
     fn make(&self, name: &str, to: &Path, progress: &dyn Fn(u8), stop: &dyn Fn() -> bool) -> Result<(), Why> {
         make(name, to, progress, stop)
@@ -43,12 +51,13 @@ struct Sum {
     sha256: String,
 }
 
-struct Found {
+struct Found<'a> {
     out: Vec<Given>,
+    stop: &'a dyn Fn() -> bool,
     sums: BTreeMap<PathBuf, Sum>,
 }
 
-impl Found {
+impl Found<'_> {
     fn add(&mut self, kind: GiveKind, name: &str, version: &str, sha256: &str, path: Option<PathBuf>) -> &mut Give {
         let size = path.as_ref().and_then(|p| p.metadata().ok()).map_or(0, |m| m.len());
         let path = path.filter(|_| size > 0);
@@ -63,7 +72,7 @@ impl Found {
         if let Some(s) = self.sums.get(f).filter(|s| s.size == m.len() && s.at == at) {
             return Some(s.sha256.clone());
         }
-        let sha256 = github::sha256_file(f).ok()?;
+        let sha256 = sha256_unless(f, self.stop).ok()?.0;
         self.sums.insert(f.into(), Sum { size: m.len(), at, sha256: sha256.clone() });
         Some(sha256)
     }
@@ -80,9 +89,10 @@ fn kept(sha256: &str, cache: &Path) -> Option<PathBuf> {
     [given::dir(), cache.into()].into_iter().map(|d| d.join(sha256)).find(|f| f.is_file())
 }
 
-pub fn all() -> Vec<Given> {
+/// None: `stop` said so. What was read by then is remembered.
+pub fn all(stop: &dyn Fn() -> bool) -> Option<Vec<Given>> {
     let file = super::dir().join("gives.json");
-    let mut f = Found { out: Vec::new(), sums: read_json(&file) };
+    let mut f = Found { out: Vec::new(), stop, sums: read_json(&file) };
     let before = f.sums.clone();
     f.sums.retain(|p, _| p.is_file());
     let kept_by_name = given::all();
@@ -113,7 +123,7 @@ pub fn all() -> Vec<Given> {
     for (e, at) in android::parts_here() {
         f.add(GiveKind::File, &format!("{}{}", android::PLACE, e.name), &e.version, &e.sha256, at);
     }
-    for c in Console::ALL {
+    for c in Console::ALL.into_iter().take_while(|_| !stop()) {
         console(&mut f, c, &kept_by_name);
     }
     if f.sums != before {
@@ -122,7 +132,7 @@ pub fn all() -> Vec<Given> {
         }
     }
     games(&mut f);
-    f.out
+    (!stop()).then_some(f.out)
 }
 
 fn wine(f: &mut Found, kept_by_name: &BTreeMap<String, given::Kept>) {
@@ -204,11 +214,11 @@ fn console(f: &mut Found, c: Console, kept_by_name: &BTreeMap<String, given::Kep
 }
 
 fn games(f: &mut Found) {
-    for a in crate::net::lobby::library().iter().filter(|a| !a.broken()) {
+    for a in crate::net::lobby::library().iter().filter(|a| !a.broken()).take_while(|_| !(f.stop)()) {
         let Some((_, why)) = bundle::for_stations(a) else { continue };
         f.out.push(Given {
             give: Give {
-                kind: GiveKind::Game, name: a.id(), title: super::contents::title(a), runs_on: super::contents::kind(a),
+                kind: GiveKind::Game, name: a.id(), title: super::contents::title(a), runs_on: if bundle::is_system(a) { "system".into() } else { super::contents::kind(a) },
                 // (none: it can't be packed)
                 size: if why.is_none() { bundle::size(a).max(1) } else { 0 }, ..Give::default()
             },

@@ -896,20 +896,32 @@ fn swap_lock(ctx: &Ctx, rt: &Runtime, background: bool) -> Result<UpdateLock, St
 
 /// Held while a runner is replaced: games started from launchers (`--run`) and the library wait for it, and so does
 /// a second Pogue's update.
-struct UpdateLock;
+struct UpdateLock(#[allow(dead_code)] Option<util::Alone>);
 
 impl UpdateLock {
     fn take(ctx: &Ctx) -> UpdateLock {
         let mut said = false;
-        while update_in_progress().is_some() {
+        let mut wait = || {
             if !said {
                 ctx.step(t!("Waiting for another copy of Pogue to finish updating wine-pogue"));
                 said = true;
             }
+        };
+        // (two that begin at the same moment: only one of them has this)
+        let one = match util::alone_unless("wine-pogue", &|| true) {
+            Ok(None) => {
+                wait();
+                util::alone("wine-pogue")
+            }
+            one => one.ok().flatten(),
+        };
+        // an older Pogue has only the file
+        while update_in_progress().is_some() {
+            wait();
             std::thread::sleep(std::time::Duration::from_secs(1));
         }
         let _ = util::write_atomic(&lock_path(), format!("{}\n", std::process::id()).as_bytes());
-        UpdateLock
+        UpdateLock(one)
     }
 }
 

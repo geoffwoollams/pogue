@@ -528,6 +528,13 @@ impl Console {
     /// Put in place what is in the list and not here yet, each part whole or not at all. `whole`: the list has all there is.
     pub fn put_in_place(self, ctx: &Ctx, list: &[Entry], whole: bool) -> Result<(), String> {
         let console = self.name();
+        let _one = util::alone_unless(self.source().key(), &|| ctx.cancelled()).or_else(|e| {
+            ctx.line(e);
+            Ok::<_, String>(None)
+        })?;
+        if ctx.cancelled() {
+            return Err(crate::downloads::stopped());
+        }
         let mut have = Installed::load(self.dir());
         if !self.program_here() {
             have.parts.remove(RUNTIME);
@@ -801,9 +808,10 @@ pub fn askable() -> u32 {
 }
 
 /// Held while a list of games is read, changed and written: games are added by several threads.
-fn lock_games() -> std::sync::MutexGuard<'static, ()> {
+/// Another copy of Pogue may add some at the same time, too.
+fn lock_games() -> (std::sync::MutexGuard<'static, ()>, Option<util::Alone>) {
     static ONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
-    ONE.lock().unwrap_or_else(|e| e.into_inner())
+    (ONE.lock().unwrap_or_else(|e| e.into_inner()), util::alone("games"))
 }
 
 /// Whether two files are copies of the same disc: as large, and the same in a few places.

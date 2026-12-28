@@ -57,7 +57,7 @@ pub fn keep(name: &str, version: &str, sha256: &str, file: &Path) {
 }
 
 fn put(dir: &Path, name: &str, version: &str, sha256: &str, file: &Path) -> Result<(), String> {
-    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
+    let _one = (ONE.lock().unwrap_or_else(|e| e.into_inner()), crate::util::alone("given"));
     let to = dir.join(sha256);
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     if file != to {
@@ -95,7 +95,7 @@ pub fn keep_copy(name: &str, version: &str, file: &Path) {
 
 /// It isn't used here any more.
 pub fn forget(name: &str) {
-    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
+    let _one = (ONE.lock().unwrap_or_else(|e| e.into_inner()), crate::util::alone("given"));
     let d = dir();
     let mut all = list(&d);
     let Some(k) = all.remove(name) else { return };

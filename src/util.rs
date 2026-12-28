@@ -160,6 +160,38 @@ pub fn open_path(p: &Path) {
         .spawn());
 }
 
+/// Held while something here is changed that another copy of Pogue may be changing too: its window, a game's start, or one that
+/// the owner's desk has started. It ends with the process, however that does.
+pub struct Alone(#[allow(dead_code)] std::fs::File);
+
+/// Waits for its turn with `what`. None: `stop` said so first.
+pub fn alone_unless(what: &str, stop: &dyn Fn() -> bool) -> Result<Option<Alone>, String> {
+    use std::os::fd::AsRawFd;
+    let at = crate::paths::gui_data().join("locks").join(what);
+    let bad = |e: std::io::Error| format!("{}: {e}", at.display());
+    std::fs::create_dir_all(at.parent().unwrap_or(Path::new("/"))).map_err(bad)?;
+    let f = std::fs::File::options().create(true).truncate(false).write(true).open(&at).map_err(bad)?;
+    while unsafe { libc::flock(f.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } != 0 {
+        let e = std::io::Error::last_os_error();
+        if !matches!(e.raw_os_error(), Some(libc::EWOULDBLOCK | libc::EINTR)) {
+            return Err(bad(e));
+        }
+        if stop() {
+            return Ok(None);
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    Ok(Some(Alone(f)))
+}
+
+/// The same, however long it takes. (Where no lock can be had, on some network folders, it goes on without.)
+pub fn alone(what: &str) -> Option<Alone> {
+    alone_unless(what, &|| false).unwrap_or_else(|e| {
+        eprintln!("pogue: {e}");
+        None
+    })
+}
+
 /// Write a file through a temporary file and a rename, so a reader never sees half of it.
 pub fn write_atomic(path: &Path, data: &[u8]) -> std::io::Result<()> {
     if let Some(parent) = path.parent() {

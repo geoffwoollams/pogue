@@ -80,6 +80,7 @@ fn electrons() -> PathBuf {
 /// Put Electron in place from its archive, where wine-pogue looks for it, and remove the older ones that nothing uses.
 pub fn install_electron(rt: &Runtime, version: &str, archive: &Path) -> Result<(), String> {
     use std::os::fd::AsRawFd;
+    let _one = crate::util::alone("electron");
     let name = format!("{version}-x64");
     let (new, to) = (electrons().join(format!(".new-{name}")), electrons().join(&name));
     let _ = std::fs::remove_dir_all(&new);
@@ -121,6 +122,7 @@ pub fn dosbox_version() -> Option<String> {
 
 /// Put DOSBox-X in place from its archive, as win16rt does.
 pub fn install_dosbox(version: &str, archive: &Path) -> Result<(), String> {
+    let _one = crate::util::alone("dosbox-x");
     let new = paths::uwp_data().join("dosbox-x.new");
     let _ = std::fs::remove_dir_all(&new);
     std::fs::create_dir_all(&new).map_err(|e| e.to_string())?;

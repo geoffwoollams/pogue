@@ -910,7 +910,7 @@ impl Mode {
         o.updates = Some(updates::options(between.clone(), move || wake()));
         o.files = Some(files::options(between.clone()));
         o.contents = Some(contents::options(between.clone(), move || wakes_too()));
-        o.gives = Some(gives::options());
+        o.gives = Some(gives::options(between.clone()));
         o.has_code = Some(Arc::new(|| code().is_set()));
         o.close_after = Some(Arc::new(|| Config::load().closes_after()));
         let arcade = Arcade::start(o, Arc::new(side)).map(Arc::new);
