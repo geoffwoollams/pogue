@@ -162,6 +162,14 @@ pub fn parts_here() -> Vec<(Entry, Option<PathBuf>)> {
         (e, at)
     }).collect()
 }
+/// Ask for the list as it is online now, and keep it. Whether it came.
+pub fn look_up() -> bool {
+    online_text().is_ok_and(|(text, _)| std::fs::create_dir_all(cache()).and_then(|()| util::write_atomic(&list_at(), text.as_bytes())).is_ok())
+}
+/// Whether all its games need is in place, or lies ready.
+pub fn all_there() -> bool {
+    installed() || offline_list().is_some()
+}
 /// Whether a part of the list is in place here, or lies ready.
 pub fn is_here(sha256: &str) -> bool {
     Installed::load(dir()).parts.values().any(|p| p.sha256 == sha256) || cache().join(sha256).is_file()
@@ -205,7 +213,7 @@ fn translator_guess() -> &'static str {
 }
 
 /// About how big each download is: the list doesn't say.
-fn about_size(name: &str) -> u64 {
+pub(crate) fn about_size(name: &str) -> u64 {
     match name {
         "runtime" => 13_500_000,
         "system" => 345_000_000,

@@ -71,6 +71,13 @@ pub(super) struct Nearby {
     pub(super) update_all: bool,
 }
 
+impl Nearby {
+    /// Games on their way into the library, and whose they were.
+    pub(super) fn expect(&mut self, games: Vec<(Game, String)>) {
+        self.expected.extend(games);
+    }
+}
+
 /// Where the players meet, once the game has started for everyone.
 fn where_to_meet(g: &Game, system: Option<&str>) -> &'static str {
     match (g.console(), system) {
@@ -145,7 +152,9 @@ impl Gui {
             self.nearby_in_arcade();
             return;
         }
-        if std::mem::take(&mut self.nearby.stale) && self.settings.player_visible {
+        self.family_poll();
+        if self.nearby.stale && (self.settings.player_visible || self.family_looks()) {
+            self.nearby.stale = false;
             let (hub, apps) = (self.hub.clone(), self.apps.clone());
             std::thread::spawn(move || hub.set_library(&apps));
         }

@@ -616,7 +616,7 @@ fn put_archive(ctx: &Ctx, tag: &str, archive: &Path, background: bool) -> Result
     ctx.step(t!("Unpacking"));
     let result = (|| {
         let mut tar = Command::new("tar");
-        tar.arg("-C").arg(&staging).arg("--no-same-owner").arg("-xJf").arg(archive);
+        tar.arg("-C").arg(&staging).arg("--no-same-owner").arg("-xf").arg(archive);
         ctx.run_ok(&mut tar, "tar")?;
         // one folder: wine-12.0-rc3-pogue20
         let tops: Vec<PathBuf> = std::fs::read_dir(&staging).map_err(|e| e.to_string())?.flatten().map(|e| e.path()).collect();

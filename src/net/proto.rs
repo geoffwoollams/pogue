@@ -30,7 +30,7 @@ pub const MIN_PROTOCOL: u32 = 1;
 
 /// What this Pogue can do: whole prefixes, saves, saves on their own, resuming, compressed data, runners and DOSBox-X
 /// sent along.
-pub const CAPS: &[&str] = &["games", "store", "prefix", "saves", "saves-only", "resume", "zstd", "runner", "dosbox", "lobby", PARTS, RUNNERS];
+pub const CAPS: &[&str] = &["games", "store", "prefix", "saves", "saves-only", "resume", "zstd", "runner", "dosbox", "lobby", PARTS, RUNNERS, LIBRARY];
 
 /// Consoles' games, and what games run on as its makers publish it (parts.rs). Two that both can don't send runners and
 /// DOSBox-X as they lie unpacked in their folders ("runner" and "dosbox"), which nobody can check.
@@ -38,6 +38,9 @@ pub const PARTS: &str = "parts";
 
 /// Among those parts, the other runners (runners.rs): one that doesn't say so takes them for something else.
 pub const RUNNERS: &str = "runners";
+
+/// Shared libraries (family.rs). It says what this Pogue could do, never whether it is connected with any other.
+pub const LIBRARY: &str = "library";
 
 /// Said by a computer in arcade mode: those play together among themselves.
 pub const ARCADE: &str = "arcade";
@@ -138,6 +141,9 @@ pub struct Part {
     pub arch: String,
     /// Which BIOS it is.
     pub title: String,
+    /// Packed again from what is installed, as its maker's own file wasn't kept: no list has its checksum.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub packed: bool,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
@@ -241,6 +247,33 @@ pub enum Msg {
         #[serde(default)]
         parts: Vec<String>,
     },
+    /// Shared libraries (family.rs). To be connected with this computer: answered as an Offer is, with Wait and a Decision,
+    /// then the code; Got from each side once it has written the other down.
+    Connect,
+    /// The rest is only for computers that are connected; all others get Shut, whoever they are. What is there: answered with
+    /// a Shelf. `seen`: the one the other side has already.
+    Library { seen: String },
+    Shelf(super::family::Shelf),
+    /// Games' small pictures, by their ids there: answered with Pictured (PNGs, in hex).
+    Pictures { ids: Vec<String> },
+    Pictured { pictures: Vec<(String, String)> },
+    /// A game, by its id there: answered with About; Parts is the answer to that, and it goes on as after a Decision.
+    /// `has`: what of all that games run on is there already, by name.
+    Take {
+        id: String,
+        #[serde(default)]
+        has: Vec<String>,
+    },
+    /// What there is that games run on: answered with a Stock. Some of it, by name, goes as a game does.
+    Things,
+    Stock { things: Vec<super::parts::Thing> },
+    TakeThings { names: Vec<String> },
+    About(super::family::About),
+    /// What it runs on that is wanted too, by its SHA-256.
+    Parts { wanted: Vec<String> },
+    Shut { why: super::family::Shut },
+    /// The two aren't connected any more: answered with Got.
+    Disconnect,
     #[serde(other)]
     Unknown,
 }

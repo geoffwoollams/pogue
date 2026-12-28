@@ -209,7 +209,7 @@ fn look(f: &SharedFile) -> Look {
 
 // -------------------------------------------------------------------------------------------------- putting them in place
 
-fn take(f: &SharedFile, file: &Path) -> Put {
+pub(crate) fn take(f: &SharedFile, file: &Path) -> Put {
     if f.kind == FileKind::Own {
         return super::own::take(f, file);
     }

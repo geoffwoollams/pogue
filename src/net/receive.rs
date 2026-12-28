@@ -154,6 +154,19 @@ pub fn done_asking(id: &str) {
     ASKING.lock().unwrap().retain(|x| x != id);
 }
 
+/// Whether somebody who wants to ask the player here something isn't let to: too many ask, or this one was declined a moment
+/// ago, or is ignored.
+fn too_many(id: &str, ip: &str) -> bool {
+    let mut recent = RECENT.lock().unwrap();
+    recent.retain(|t| t.elapsed() < Duration::from_secs(60));
+    let asking = ASKING.lock().unwrap();
+    if muted(id, ip) || super::ignore::is_ignored(id) || recent.len() >= 10 || asking.len() >= 3 || asking.iter().any(|a| a == id) {
+        return true;
+    }
+    recent.push(Instant::now());
+    false
+}
+
 /// Listen for other Pogues: on PORT if it's free, else any port. Returns the port.
 pub fn listen(id: Identity, hub: Arc<super::lobby::Hub>, stop: Arc<AtomicBool>, events: Sender<Event>, wake: Arc<dyn Fn() + Send + Sync>) -> Result<u16, String> {
     let l = TcpListener::bind(SocketAddr::from(([0u16; 8], PORT)))
@@ -212,12 +225,24 @@ pub fn my_hello(name: &str, trusted: bool) -> Hello {
         min_proto: proto::MIN_PROTOCOL,
         pogue: crate::selfinstall::VERSION.into(),
         name: name.to_string(),
-        caps: proto::CAPS.iter().copied().chain(crate::arcade::is_on().then_some(proto::ARCADE)).map(String::from).collect(),
+        caps: caps().into_iter().map(String::from).collect(),
         trusted,
         runners: crate::runtime::installed_kinds().into_iter().map(|k| k.key().to_string()).collect(),
         dosbox: own_dosbox,
         arch: Arch::HERE.name().into(),
     }
+}
+
+fn caps() -> Vec<&'static str> {
+    let arcade = crate::arcade::is_on();
+    let mut all: Vec<&str> = proto::CAPS.iter().copied().filter(|c| !arcade || *c != proto::LIBRARY).chain(arcade.then_some(proto::ARCADE)).collect();
+    // for testing (debug builds): a Pogue from before something was there
+    if cfg!(debug_assertions) {
+        if let Ok(without) = std::env::var("POGUE_TEST_WITHOUT") {
+            all.retain(|c| *c != without);
+        }
+    }
+    all
 }
 
 /// Whether two Hellos have a protocol version in common.
@@ -250,6 +275,12 @@ fn answer(s: std::net::TcpStream, id: &Identity, hub: &Arc<super::lobby::Hub>, e
     }
     let offer = match ch.recv_json::<Msg>(proto::OFFER_LIMIT)? {
         Msg::Offer(o) if offers => o,
+        // (neither is there in arcade mode, on either side)
+        m if super::family::is_about(&m) && !crate::arcade::is_on() && !theirs.can(proto::ARCADE) => return match m {
+            Msg::Connect if offers => asked_to_connect(ch, theirs, hub, &mine.name, events, wake),
+            Msg::Connect => decline(&mut ch, ""),
+            m => super::family::answer(hub, ch, &theirs, m),
+        },
         m => return if settings.visible_to_players() && theirs.can(proto::ARCADE) == crate::arcade::is_on() { super::lobby::answer(hub, ch, m) } else { Err("no offer".into()) },
     };
     let fp = identity::fingerprint(&ch.remote);
@@ -297,15 +328,8 @@ fn answer(s: std::net::TcpStream, id: &Identity, hub: &Arc<super::lobby::Hub>, e
         wake();
         return Ok(());
     }
-    // too many offers, or this sender declined a moment ago, or ignored
-    {
-        let mut recent = RECENT.lock().unwrap();
-        recent.retain(|t| t.elapsed() < Duration::from_secs(60));
-        let asking = ASKING.lock().unwrap();
-        if muted(&fp, &ip_s) || super::ignore::is_ignored(&fp) || recent.len() >= 10 || asking.len() >= 3 || asking.contains(&fp) {
-            return decline(&mut ch, &t!("{name} is busy: try again in a minute", name = mine.name));
-        }
-        recent.push(Instant::now());
+    if too_many(&fp, &ip_s) {
+        return decline(&mut ch, &t!("{name} is busy: try again in a minute", name = mine.name));
     }
     let mut inc = match check(offer, &name, trusted, &fp) {
         Ok(i) => i,
@@ -324,7 +348,14 @@ fn answer(s: std::net::TcpStream, id: &Identity, hub: &Arc<super::lobby::Hub>, e
     ASKING.lock().unwrap().push(fp.clone());
     let _ = events.send(Event::Offer(Box::new(inc)));
     wake();
-    // until the player answers: "wait" now and then, which also finds out when the sender has gone
+    wait_for_answer(&session, &fp, || {
+        let _ = events.send(Event::OfferGone(transfer.clone()));
+        wake();
+    })
+}
+
+/// Until the player answers: "wait" now and then, which also finds out when the other side has gone (`gone`).
+fn wait_for_answer(session: &Mutex<Option<Session>>, fp: &str, on_gone: impl Fn()) -> Result<(), String> {
     let start = Instant::now();
     loop {
         std::thread::sleep(Duration::from_secs(5));
@@ -336,12 +367,32 @@ fn answer(s: std::net::TcpStream, id: &Identity, hub: &Arc<super::lobby::Hub>, e
                 let _ = decline(&mut sess.ch, &t!("no one answered"));
             }
             *s = None;
-            done_asking(&fp);
-            let _ = events.send(Event::OfferGone(transfer));
-            wake();
+            done_asking(fp);
+            on_gone();
             return Ok(());
         }
     }
+}
+
+/// Another computer wants to be connected with this one (family.rs): the player is asked.
+fn asked_to_connect(mut ch: Channel, theirs: Hello, hub: &super::lobby::Hub, me: &str, events: &Sender<Event>, wake: &(dyn Fn() + Send + Sync)) -> Result<(), String> {
+    let fp = identity::fingerprint(&ch.remote);
+    let ip = ch.peer_addr().map(|a| a.ip().to_string()).unwrap_or_default();
+    if !hub.family.can_ask() || too_many(&fp, &ip) {
+        return decline(&mut ch, &t!("{name} is busy: try again in a minute", name = me));
+    }
+    ch.send_json(&Msg::Wait)?;
+    let name = clean_name(&theirs.name);
+    let asked = super::family::Asked { key: hex(&identity::random::<16>()), name: if name.is_empty() { identity::short(&fp) } else { name }, id: fp.clone(),
+                                       session: Arc::new(Mutex::new(Some(Session { ch, hello: theirs }))) };
+    let (session, key) = (asked.session.clone(), asked.key.clone());
+    ASKING.lock().unwrap().push(fp.clone());
+    let _ = events.send(Event::Connect(asked));
+    wake();
+    wait_for_answer(&session, &fp, || {
+        let _ = events.send(Event::ConnectGone(key.clone()));
+        wake();
+    })
 }
 
 fn console_of(g: &proto::OfferGame) -> Option<Console> {
@@ -620,7 +671,7 @@ fn paired(ctx: &Ctx, transfer: &str, ok: bool, tries: u32) {
 }
 
 /// The pairing, on the receiving side: up to three tries of the code shown here.
-fn pair_receiver(ctx: &Ctx, ch: &mut Channel, id: &Identity, code: &str, inc_name: &str, transfer: &str, trust: bool) -> Result<(), String> {
+pub(super) fn pair_receiver(ctx: &Ctx, ch: &mut Channel, id: &Identity, code: &str, inc_name: &str, transfer: &str, trust: bool) -> Result<(), String> {
     let mut tries = 3u32;
     ch.set_timeout(Duration::from_secs(600));
     loop {
@@ -747,6 +798,11 @@ fn run_inner(ctx: &Ctx, id: &Identity, inc: &IncomingInfo, session: Session, cho
                 let _ = std::fs::remove_dir_all(&dir);
                 return Err(e);
             }
+            // (no answer to an offer)
+            Err(Stop::Shut(_)) => {
+                let _ = std::fs::remove_dir_all(&dir);
+                return Err(t!("The other computer sent something it shouldn't have").into());
+            }
             Err(Stop::Cut(e)) => {
                 tries += 1;
                 ctx.line(format!("The connection was cut off: {e}"));
@@ -780,6 +836,8 @@ pub(super) enum Stop {
     Fatal(String),
     /// Cancelled, here or there.
     Cancelled(String),
+    /// A shared library's game that isn't given any more (family.rs).
+    Shut(super::family::Shut),
 }
 
 fn wait_for_sender(ctx: &Ctx, transfer: &str, name: &str, _hello: &mut Hello) -> Result<Channel, String> {
@@ -813,6 +871,7 @@ pub(super) fn receive_files(ctx: &Ctx, ch: &mut Channel, inc: &IncomingInfo, cho
             Msg::Files { manifest, files } => break (*manifest, files),
             Msg::Wait => continue,
             Msg::Cancel { reason } => return Err(Stop::Cancelled(t!("{name} cancelled: {reason}", name = inc.name, reason = clean_title(&reason)))),
+            Msg::Shut { why } => return Err(Stop::Shut(why)),
             _ => return Err(Stop::Fatal("a file list expected".into())),
         }
     };
@@ -941,6 +1000,7 @@ pub(super) fn receive_files(ctx: &Ctx, ch: &mut Channel, inc: &IncomingInfo, cho
                         return Err(Stop::Cancelled(t!("{name} cancelled: {reason}", name = inc.name, reason = clean_title(&reason))));
                     }
                     Msg::Wait | Msg::Unknown => {}
+                    Msg::Shut { why } => return Err(Stop::Shut(why)),
                     _ => return Err(Stop::Fatal("a message out of place".into())),
                 }
             }
@@ -952,7 +1012,15 @@ pub(super) fn receive_files(ctx: &Ctx, ch: &mut Channel, inc: &IncomingInfo, cho
 pub fn install(ctx: &Ctx, rt: &crate::runtime::Runtime, r: Received) -> Result<String, String> {
     // what they run on first: then nothing has to be downloaded for them
     let new_wine = r.choice.parts.iter().any(|p| p.name == "wine-pogue");
-    parts::put(ctx, &r.dir.join("files").join(parts::DIR), &r.choice.parts);
+    let not = parts::put(ctx, &r.dir.join("files").join(parts::DIR), &r.choice.parts);
+    if !r.choice.parts.is_empty() {
+        ctx.ui(crate::jobs::UiEvent::ThingsCame);
+    }
+    if r.choice.games.is_empty() {
+        let _ = std::fs::remove_dir_all(&r.dir);
+        let text = t!("In place now: {what}", what = parts::names(&r.choice.parts));
+        return if not.is_empty() { Ok(text) } else { Err(not.join("\n")) };
+    }
     let mut src = crate::bundle::DirSource { root: r.dir.join("files") };
     let mut games: Vec<(String, String)> = Vec::new();
     let mut saves_for = BTreeMap::new();

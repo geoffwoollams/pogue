@@ -77,6 +77,8 @@ pub enum Dialog {
     RemoveOther { app: App, delete_prefix: bool, installed: bool },
     /// The players on the network, and the lobby; `game` (its id): one is opened for it (nearby.rs).
     Nearby { game: Option<String> },
+    /// The computers connected with this one, and their games (family.rs).
+    Family { page: super::family::Page },
     /// Updates found while Pogue stayed open.
     UpdatesFound { what: Vec<String> },
     /// Sending games (by id) to another Pogue: with their saves, or only their saves; to which (its fingerprint).
@@ -392,6 +394,10 @@ impl Gui {
                         if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
                     }).inner
                 })
+            }
+            Dialog::Family { page } => {
+                let width = (ctx.screen_rect().width() - 80.0).clamp(240.0, 640.0);
+                modal(ctx, "family", width, |ui| self.family_dialog(ui, page))
             }
             Dialog::Nearby { game } => modal(ctx, "nearby", 560.0, |ui| self.nearby_dialog(ui, game)),
             Dialog::UpdatesFound { what } => modal(ctx, "updatesfound", 440.0, |ui| self.updates_dialog(ui, what)),

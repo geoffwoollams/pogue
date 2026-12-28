@@ -53,8 +53,14 @@ pub fn keep(name: &str, version: &str, sha256: &str, file: &Path) {
     let kept = !desks && put(&dir(), name, version, sha256, file).map_err(|e| eprintln!("pogue: {name}: {e}")).is_ok(); // not translated: for the log
     if !kept {
         let _ = std::fs::remove_file(file);
+    } else if !name.starts_with(PACKED) {
+        // (what others can compare is better than that)
+        forget(&format!("{PACKED}{name}"));
     }
 }
+
+/// Before the names of what was packed here again, as it wasn't kept as it came.
+pub const PACKED: &str = "packed/";
 
 fn put(dir: &Path, name: &str, version: &str, sha256: &str, file: &Path) -> Result<(), String> {
     let _one = (ONE.lock().unwrap_or_else(|e| e.into_inner()), crate::util::alone("given"));
@@ -90,6 +96,16 @@ pub fn keep_copy(name: &str, version: &str, file: &Path) {
     };
     if let Err(e) = go() {
         eprintln!("pogue: {name}: {e}"); // not translated: for the log
+    }
+}
+
+/// What was just kept under this name is one that another Pogue packed.
+pub fn was_packed(name: &str) {
+    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
+    let mut all = list(&dir());
+    if let Some(k) = all.remove(name) {
+        all.insert(format!("{PACKED}{name}"), k);
+        let _ = crate::consoles::write_json(&dir().join("kept.json"), &all);
     }
 }
 

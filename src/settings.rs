@@ -413,6 +413,8 @@ pub struct State {
     pub first_setup_done: bool,
     /// The wine-pogue version it last went through with: a new one may download more, so it runs again for it.
     pub first_setup_for: Option<String>,
+    /// All of it came from another computer but the video encoder, which only its maker gives: got at a later start.
+    pub encoder_later: bool,
     /// The first start's tutorial was seen with "Don't show this again" ticked.
     pub tutorial_done: bool,
     /// Who sent a game that came with an invite, by app id.

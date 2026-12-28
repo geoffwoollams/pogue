@@ -111,7 +111,7 @@ pub fn install_electron(rt: &Runtime, version: &str, archive: &Path) -> Result<(
 }
 const LOCK: &str = ".pogue-lock";
 
-fn dosbox() -> PathBuf {
+pub(crate) fn dosbox() -> PathBuf {
     paths::uwp_data().join("dosbox-x")
 }
 
@@ -127,7 +127,7 @@ pub fn install_dosbox(version: &str, archive: &Path) -> Result<(), String> {
     let _ = std::fs::remove_dir_all(&new);
     std::fs::create_dir_all(&new).map_err(|e| e.to_string())?;
     let r = (|| {
-        let out = std::process::Command::new("tar").arg("-C").arg(&new).args(["--no-same-owner", "-xJf"]).arg(archive).output().map_err(|e| format!("tar: {e}"))?; // not translated: a program's name and the error
+        let out = std::process::Command::new("tar").arg("-C").arg(&new).args(["--no-same-owner", "-xf"]).arg(archive).output().map_err(|e| format!("tar: {e}"))?; // not translated: a program's name and the error
         let top = new.join("dosbox-x");
         if !out.status.success() || !crate::util::is_executable(&top.join("bin/dosbox-x")) {
             return Err(format!("it can't be unpacked: {}", String::from_utf8_lossy(&out.stderr).trim())); // not translated: for the log
@@ -152,6 +152,15 @@ fn swap(new: &Path, to: &Path) -> Result<(), String> {
     });
     let _ = std::fs::remove_dir_all(&old);
     r
+}
+
+/// Whether each file that wine-pogue would download is here: those of newer games, or the Windows 3.x runtimes.
+fn all_here(modern: bool) -> bool {
+    use crate::arcade::files;
+    let Some(out) = files::helper(&["--table".as_ref(), files::store().as_os_str()]).filter(|o| o.status.success()) else { return false };
+    let text = String::from_utf8_lossy(&out.stdout);
+    let mut of = text.lines().filter(|l| l.split('\t').next().is_some_and(|n| n.contains('/') == modern)).peekable();
+    of.peek().is_some() && of.all(|l| l.ends_with("\t1"))
 }
 
 /// Make both prefixes and download everything; Err when a prefix couldn't be made, a warning for each download that
@@ -179,11 +188,14 @@ pub fn fetch_frameworks(ctx: &Ctx, rt: &Runtime) -> Result<String, String> {
             c.env("WINE_NO_RUNTIME_DOWNLOADS", "1");
         }
         if ctx.run(&mut c).map(|code| code != 0).unwrap_or(true) && !desk {
-            ctx.warning(Part::Retro.failed());
-            failed.push(t!("Windows 3.x runtimes"));
+            if !(all_here(false) && dosbox_version().is_some()) {
+                ctx.warning(Part::Retro.failed());
+                failed.push(t!("Windows 3.x runtimes"));
+            }
         }
     }
 
+    let mut later = false;
     if !desk {
         ctx.stage(Part::Modern as usize);
         ctx.step(t!("Downloading the framework packages and the .NET runtime UWP apps use"));
@@ -191,8 +203,12 @@ pub fn fetch_frameworks(ctx: &Ctx, rt: &Runtime) -> Result<String, String> {
         let mut c = rt.python();
         c.arg("fetch-frameworks").arg(&store);
         if ctx.run(&mut c).map(|code| code != 0).unwrap_or(true) {
-            ctx.warning(Part::Modern.failed());
-            failed.push(t!("framework packages"));
+            // (OpenH264 is in no such list: no other computer gives it)
+            later = all_here(true);
+            if !later {
+                ctx.warning(Part::Modern.failed());
+                failed.push(t!("framework packages"));
+            }
         }
     }
 
@@ -200,6 +216,7 @@ pub fn fetch_frameworks(ctx: &Ctx, rt: &Runtime) -> Result<String, String> {
         let mut state = State::load();
         state.first_setup_done = true;
         state.first_setup_for = rt.wine_version();
+        state.encoder_later = later;
         state.save();
         Ok(t!("Pogue's prefixes are ready and every runtime and framework is downloaded").into())
     } else {

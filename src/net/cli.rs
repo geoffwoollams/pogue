@@ -76,7 +76,7 @@ pub fn receive(args: &[String]) -> i32 {
     };
     let settings = crate::settings::Settings::load();
     let name = super::computer_name(&settings);
-    let svc = match super::Service::start(&name, super::discover::Shown { offers: true, player: false }, &super::lobby::Hub::new(), std::sync::Arc::new(|| {})) {
+    let svc = match super::Service::start(&name, super::discover::Shown { offers: true, player: false, family: false }, &super::lobby::Hub::new(), std::sync::Arc::new(|| {})) {
         Ok(s) => s,
         Err(e) => {
             eprintln!("{e}");
@@ -154,7 +154,7 @@ pub fn send(args: &[String]) -> i32 {
         return 1;
     }
     let name = super::computer_name(&settings);
-    let svc = match super::Service::start(&name, super::discover::Shown { offers: false, player: false }, &super::lobby::Hub::new(), std::sync::Arc::new(|| {})) {
+    let svc = match super::Service::start(&name, super::discover::Shown { offers: false, player: false, family: false }, &super::lobby::Hub::new(), std::sync::Arc::new(|| {})) {
         Ok(s) => s,
         Err(e) => {
             eprintln!("{e}");
@@ -190,10 +190,10 @@ pub fn play() -> i32 {
     let settings = crate::settings::Settings::load();
     let hub = Hub::new();
     hub.set_library(&lobby::library());
-    let shown = super::discover::Shown { offers: settings.takes_offers(), player: settings.visible_to_players() };
+    let shown = super::discover::Shown { offers: settings.takes_offers(), player: settings.visible_to_players(), family: false };
     // (a computer in arcade mode takes that mode's orders too: "arcade", then one)
     let mode = crate::arcade::is_on().then(|| crate::arcade::Mode::start(Some(hub.clone()), false, || {}));
-    let _service = match super::Service::start(&super::shown_name(&settings), shown, &hub, Arc::new(|| {})) {
+    let service = match super::Service::start(&super::shown_name(&settings), shown, &hub, Arc::new(|| {})) {
         Ok(s) => s,
         Err(e) => {
             eprintln!("{e}");
@@ -204,6 +204,7 @@ pub fn play() -> i32 {
     let fetched: Arc<Mutex<Option<Result<String, String>>>> = Default::default();
     let mut stop = Arc::new(AtomicBool::new(false));
     let mut happened: Vec<String> = Vec::new();
+    let mut family = FamilyOrders::new(&hub);
     for line in std::io::stdin().lock().lines().map_while(Result::ok) {
         let words: Vec<&str> = line.split('\t').collect();
         let arg = words.get(1).copied().unwrap_or_default();
@@ -216,7 +217,9 @@ pub fn play() -> i32 {
                 Happened::Out(why) => format!("out: {why}"),
             });
         }
+        service.events.try_iter().for_each(|e| family.event(e));
         let said = match words[0] {
+            "family" => family.order(&service, &words[1..]),
             "arcade" => serde_json::json!(mode.as_ref().and_then(|m| Some(crate::arcade::order(m.arcade.as_ref().ok()?, &m.shown, &hub.names(), arg)))),
             "play" => serde_json::json!(lobby::library().iter().find(|a| a.id() == arg).map(|a| {
                 crate::play::start_with(a, false, None, &words[2..].iter().map(|w| w.to_string()).collect::<Vec<_>>())
@@ -283,4 +286,140 @@ pub fn play() -> i32 {
         println!("{said}");
     }
     0
+}
+
+/// Shared libraries for `play`: "family", then one of these.
+struct FamilyOrders {
+    hub: std::sync::Arc<super::lobby::Hub>,
+    asked: Vec<super::family::Asked>,
+    visit: Option<super::family::Visit>,
+    code: std::sync::Arc<std::sync::Mutex<Option<std::sync::mpsc::Sender<Option<String>>>>>,
+    unchecked: std::sync::Arc<std::sync::Mutex<Option<(String, std::sync::mpsc::Sender<bool>)>>>,
+    said: std::sync::Arc<std::sync::Mutex<Vec<String>>>,
+    stop: std::sync::Arc<std::sync::atomic::AtomicBool>,
+}
+
+impl FamilyOrders {
+    fn new(hub: &std::sync::Arc<super::lobby::Hub>) -> FamilyOrders {
+        hub.family.set_can_ask(true);
+        FamilyOrders { hub: hub.clone(), asked: Vec::new(), visit: None, code: Default::default(), unchecked: Default::default(), said: Default::default(), stop: Default::default() }
+    }
+
+    fn event(&mut self, e: super::Event) {
+        match e {
+            super::Event::Connect(a) => self.asked.push(a),
+            super::Event::ConnectGone(key) => self.asked.retain(|a| a.key != key),
+            _ => {}
+        }
+    }
+
+    /// A job as the window has them, with what arrives set up at its end.
+    fn job(&mut self, work: impl FnOnce(&Ctx, &std::sync::Arc<super::lobby::Hub>) -> Result<String, String> + Send + 'static) {
+        self.stop = Default::default();
+        let (hub, code, said, stop, unchecked) = (self.hub.clone(), self.code.clone(), self.said.clone(), self.stop.clone(), self.unchecked.clone());
+        std::thread::spawn(move || {
+            let (tx, rx) = std::sync::mpsc::channel();
+            let ctx = Ctx::watched(tx, stop);
+            let events = std::thread::spawn(move || {
+                let mut came = Vec::new();
+                for (_, e) in rx {
+                    match e {
+                        Event::Ui(UiEvent::NetAskCode { reply, .. }) => *code.lock().unwrap() = Some(reply),
+                        Event::Ui(UiEvent::NetAskUnchecked { what, reply, .. }) => *unchecked.lock().unwrap() = Some((what, reply)),
+                        Event::Ui(UiEvent::NetReceived(r)) => came.push(r),
+                        _ => {}
+                    }
+                }
+                came
+            });
+            let r = work(&ctx, &hub);
+            drop(ctx);
+            let mut all = Vec::new();
+            for r in events.join().unwrap() {
+                let rt = crate::runtime::Runtime::current(&crate::settings::Settings::load());
+                match super::receive::install(&Ctx::quiet(), &rt, *r) {
+                    Ok(t) if t.starts_with("In place now") => all.push(t),
+                    Ok(_) => {}
+                    Err(e) => all.push(format!("not set up: {e}")),
+                }
+            }
+            hub.set_library(&super::lobby::library());
+            hub.family.all_set_up();
+            all.push(r.unwrap_or_else(|e| format!("failed: {e}")));
+            said.lock().unwrap().extend(all);
+        });
+    }
+
+    fn order(&mut self, service: &super::Service, words: &[&str]) -> serde_json::Value {
+        use super::family;
+        let arg = words.get(1).copied().unwrap_or_default();
+        let peer = service.peers().into_iter().find(|p| p.name == arg);
+        let known = self.hub.family.list().into_iter().find(|c| c.name == arg);
+        match words.first().copied().unwrap_or_default() {
+            "peers" => serde_json::json!(service.peers().iter().map(|p| &p.name).collect::<Vec<_>>()),
+            "list" => serde_json::json!(self.hub.family.list().iter().map(|c| &c.name).collect::<Vec<_>>()),
+            "connect" => {
+                let Some(p) = peer else { return false.into() };
+                self.job(move |ctx, hub| family::connect(ctx, hub, &p));
+                true.into()
+            }
+            "asked" => serde_json::json!(self.asked.iter().map(|a| &a.name).collect::<Vec<_>>()),
+            "yes" => {
+                let a = self.asked.remove(0);
+                let (code, session) = (super::pair::new_code(), a.session.lock().unwrap().take().unwrap());
+                let c = code.clone();
+                self.job(move |ctx, hub| family::accept(ctx, hub, &a.key, &a.name, session, &c));
+                code.into()
+            }
+            "no" => {
+                let a = self.asked.remove(0);
+                let mut s = a.session.lock().unwrap().take().unwrap();
+                super::receive::done_asking(&a.id);
+                super::receive::mute(&a.id, None);
+                serde_json::json!(s.ch.send_json(&super::proto::Msg::Decision(Default::default())).is_ok())
+            }
+            "asks-code" => self.code.lock().unwrap().is_some().into(),
+            "code" => serde_json::json!(self.code.lock().unwrap().take().is_some_and(|r| r.send(Some(arg.into())).is_ok())),
+            "said" => serde_json::json!(std::mem::take(&mut *self.said.lock().unwrap())),
+            "look" => {
+                self.visit = known.map(|c| family::Visit::begin(&self.hub, c));
+                self.visit.is_some().into()
+            }
+            "shelf" => serde_json::json!(self.visit.as_ref().map(|v| {
+                let (standing, games) = v.now();
+                let here = self.hub.are_here(games.iter().map(|g| &g.game));
+                serde_json::json!({"standing": format!("{standing:?}"), "games": games.iter().enumerate().map(|(n, g)| serde_json::json!({
+                    "id": g.id, "title": g.title, "size": g.size, "kind": g.game.kind, "here": here.contains(&n)})).collect::<Vec<_>>()})
+            })),
+            "get" => {
+                let Some(c) = known else { return false.into() };
+                let (_, games) = self.visit.as_ref().map(|v| v.now()).unwrap_or((family::Standing::Over, Default::default()));
+                let wanted: Vec<family::Shared> = games.iter().filter(|g| words[2..].contains(&g.id.as_str())).cloned().collect();
+                self.job(move |ctx, hub| family::get(ctx, hub, &c, wanted));
+                true.into()
+            }
+            "things" => serde_json::json!(self.visit.as_ref().and_then(|v| v.things()).map(|t| {
+                serde_json::json!({"things": &t.0, "here": &t.1, "groups": super::parts::groups(&t.0).into_iter().map(|g| g.label).collect::<Vec<_>>()})
+            })),
+            "get-things" => {
+                let (Some(c), Some(t)) = (known, self.visit.as_ref().and_then(|v| v.things())) else { return false.into() };
+                let mut names: Vec<String> = words[2..].iter().map(|w| w.to_string()).collect();
+                super::parts::with_what_they_need(&mut names, &t.0, &t.1);
+                self.job(move |ctx, hub| family::get_things(ctx, hub, &c, &names));
+                true.into()
+            }
+            "asks-unchecked" => serde_json::json!(self.unchecked.lock().unwrap().as_ref().map(|u| u.0.clone())),
+            "unchecked" => serde_json::json!(self.unchecked.lock().unwrap().take().is_some_and(|(_, r)| r.send(arg == "yes").is_ok())),
+            "getting" => serde_json::json!(known.map(|c| self.hub.family.getting(&c.id()).into_values().map(|g| format!("{g:?}")).collect::<Vec<_>>())),
+            "giving" => serde_json::json!(self.hub.family.giving().iter().map(|g| serde_json::json!([g.name, g.title, g.progress])).collect::<Vec<_>>()),
+            "stop" => { self.hub.family.giving().iter().for_each(|g| self.hub.family.stop_giving(&g.id)); true.into() }
+            "cancel" => { self.stop.store(true, std::sync::atomic::Ordering::SeqCst); true.into() }
+            "end" => serde_json::json!(known.map(|c| family::disconnect(&self.hub, &c))),
+            "happened" => serde_json::json!(self.hub.family.happened().into_iter().map(|h| match h { family::Happened::Ended(n) => n }).collect::<Vec<_>>()),
+            "nobody-here" => { self.hub.family.set_can_ask(false); true.into() }
+            // anything at all, and what is answered
+            "raw" => serde_json::json!(peer.map(|p| family::raw(&self.hub, &p, words[2]))),
+            other => format!("no such order: {other}").into(),
+        }
+    }
 }

@@ -15,7 +15,7 @@ case "$1" in
   info) case "$2" in *.iso) n=$(head -c 12 "$2"); printf '[{"path":"%s","name":"%s","id":"%s","system":"psp"}]\n' "$2" "$n" "$n" ;; *) echo '[]' ;; esac ;;
   version) echo "${0##*/} 1.0" ;;
   saves) echo '{"saves":[],"shared":false}' ;;
-  *) echo '[]' ;;
+  *) echo "$@" >> "$HOME/ran"; echo '[]' ;;
 esac
 "#;
 
@@ -24,6 +24,8 @@ struct Station {
     name: &'static str,
     home: PathBuf,
     pid: u32,
+    /// Nothing there names a list of its own: there is only what a real one would have.
+    alone: bool,
     run: Option<(Child, ChildStdin, BufReader<ChildStdout>)>,
 }
 
@@ -72,8 +74,20 @@ fn inside(test: &str) -> bool {
     false
 }
 
+/// What joins them: a home's network, or a cable between computers that got no address from anybody.
+#[derive(Clone, Copy, PartialEq)]
+enum Link {
+    Home,
+    Cable4,
+    Cable6,
+}
+
 impl Net {
     fn new(name: &str) -> Net {
+        Net::joined(name, Link::Home)
+    }
+
+    fn joined(name: &str, link: Link) -> Net {
         let dir = std::env::temp_dir().join(format!("pogue-lobby-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("srv/t")).unwrap();
@@ -98,16 +112,22 @@ impl Net {
             ip(&["link", "add", &format!("v{n}"), "type", "veth", "peer", "name", "eth0", "netns", &pid.to_string()]);
             ip(&["link", "set", &format!("v{n}"), "master", "b0", "up"]);
             let there = |args: &[&str]| run(Command::new("nsenter").args(["-t", &pid.to_string(), "-n", "ip"]).args(args));
-            there(&["addr", "add", &format!("10.77.0.{}/24", n + 1), "brd", "+", "dev", "eth0"]);
+            match link {
+                Link::Home => { there(&["addr", "add", &format!("10.77.0.{}/24", n + 1), "brd", "+", "dev", "eth0"]); }
+                Link::Cable4 => { there(&["addr", "add", &format!("169.254.7.{}/16", n + 1), "brd", "+", "scope", "link", "dev", "eth0"]); }
+                Link::Cable6 => {}
+            }
             there(&["link", "set", "lo", "up"]);
             there(&["link", "set", "eth0", "up"]);
-            there(&["route", "add", "default", "dev", "eth0"]);
+            if link == Link::Home {
+                there(&["route", "add", "default", "dev", "eth0"]);
+            }
             let home = net.dir.join(name);
             for d in ["run", "games", ".config/pogue"] {
                 std::fs::create_dir_all(home.join(d)).unwrap();
             }
             std::fs::set_permissions(home.join("run"), std::fs::Permissions::from_mode(0o700)).unwrap();
-            net.all.push(Station { name, home, pid, run: None });
+            net.all.push(Station { name, home, pid, alone: false, run: None });
         }
         net
     }
@@ -119,6 +139,9 @@ impl Station {
         c.args(["-t", &self.pid.to_string(), "-n", env!("CARGO_BIN_EXE_pogue")]).args(args).env_clear().env("PATH", std::env::var("PATH").unwrap())
             .env("HOME", &self.home).env("XDG_RUNTIME_DIR", self.home.join("run")).env("LANG", "C").env("POGUE_NO_FOCUS", "1")
             .env("POGUE_TEST_ARCADE_PORT", "0").env("POGUE_TEST_TOLD", self.home.join("told")).env("POGUE_TEST_PSP_LIST", self.home.parent().unwrap().join("srv/psp.list"));
+        if self.alone {
+            c.env_remove("POGUE_TEST_PSP_LIST");
+        }
         c
     }
 
@@ -178,6 +201,7 @@ impl Station {
     }
 
     /// Ask until it is so.
+    #[track_caller]
     fn until(&mut self, order: &str, is: impl Fn(&Value) -> bool) -> Value {
         let end = Instant::now() + Duration::from_secs(40);
         loop {
@@ -988,4 +1012,461 @@ fn there_without_a_window() {
     let _ = daemon.kill();
     let _ = daemon.wait();
     assert!(ended, "--quit doesn't end it");
+}
+
+// --------------------------------------------------------------------------------------------------- shared libraries
+
+/// Something running as far as Pogue can tell, until this goes.
+struct Played(Child);
+
+impl Drop for Played {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
+impl Station {
+    /// Found by others as "Ana PC", with some games hidden.
+    fn found(&mut self, env: &[(&str, &str)]) {
+        let settings = format!(r#"{{"gamertag":"Player{0}","network_name":"{0} PC","hidden":["psp:secret-00009"]}}"#, self.name);
+        std::fs::write(self.home.join(".config/pogue/settings.json"), settings).unwrap();
+        self.start(env);
+    }
+
+    fn family(&mut self, order: &str) -> Value {
+        self.say(&format!("family\t{order}"))
+    }
+
+    fn network(&self, file: &str) -> PathBuf {
+        self.home.join(".config/pogue/network").join(file)
+    }
+
+    /// What a job said at its end.
+    #[track_caller]
+    fn said(&mut self) -> String {
+        self.until("family\tsaid", |v| !v.as_array().unwrap().is_empty())[0].as_str().unwrap().to_string()
+    }
+
+    /// Another computer's games, once they are there: their ids by title.
+    fn looks(&mut self, at: &str) -> std::collections::BTreeMap<String, Value> {
+        assert_eq!(self.family(&format!("look\t{at}")), true, "{} isn't connected with {at}", self.name);
+        let v = self.until("family\tshelf", |v| v["standing"] == "Here");
+        v["games"].as_array().unwrap().iter().map(|g| (g["title"].as_str().unwrap().to_string(), g.clone())).collect()
+    }
+
+    /// Take these, by their titles.
+    fn takes(&mut self, from: &str, titles: &[&str]) {
+        let all = self.looks(from);
+        let ids: Vec<&str> = titles.iter().map(|t| all[*t]["id"].as_str().unwrap()).collect();
+        assert_eq!(self.family(&format!("get\t{from}\t{}", ids.join("\t"))), true);
+    }
+
+    fn raw(&mut self, to: &str, msg: Value) -> String {
+        let v = self.family(&format!("raw\t{to}\t{msg}"));
+        v["Ok"].as_str().map(String::from).unwrap_or_else(|| format!("failed: {v}"))
+    }
+
+    fn plays(&self, key: &str) -> Played {
+        let c = Command::new("bash").args(["-c", "sleep 300; true", "pogue", "--run", key]).stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap();
+        std::fs::create_dir_all(self.home.join(".local/share/pogue/play")).unwrap();
+        std::fs::write(self.home.join(format!(".local/share/pogue/play/{key}.running")), format!("pid={}\n", c.id())).unwrap();
+        // (looked at every other second)
+        std::thread::sleep(Duration::from_millis(2100));
+        Played(c)
+    }
+}
+
+const STRANGER: &str = r#"{"t":"shut","why":"stranger"}"#;
+
+/// One asks, the other says yes, and the code goes across.
+fn connect(a: &mut Station, b: &mut Station) {
+    let (an, bn) = (format!("{} PC", a.name), format!("{} PC", b.name));
+    a.until("family\tpeers", |v| v.as_array().unwrap().contains(&bn.clone().into()));
+    b.until("family\tpeers", |v| v.as_array().unwrap().contains(&an.clone().into()));
+    assert_eq!(a.family(&format!("connect\t{bn}")), true);
+    b.until("family\tasked", |v| v == &serde_json::json!([an]));
+    let code = b.family("yes").as_str().unwrap().to_string();
+    a.until("family\tasks-code", |v| v == true);
+    a.family(&format!("code\t{code}"));
+    for s in [&mut *a, &mut *b] {
+        let said = s.said();
+        assert!(said.starts_with("Connected with"), "{}: {said}", s.name);
+    }
+    assert!(a.family("list").as_array().unwrap().contains(&bn.into()) && b.family("list").as_array().unwrap().contains(&an.into()));
+}
+
+/// Connected once, each looks through the other's games and gets one, both at the same time and with nobody asked; what is
+/// hidden isn't there, and somebody else gets the same answer whatever there is.
+#[test]
+fn libraries_are_shared_both_ways() {
+    use serde_json::json;
+    if !inside("libraries_are_shared_both_ways") {
+        return;
+    }
+    let mut net = Net::new("family");
+    let [ana, ben, cleo] = &mut net.all[..] else { unreachable!() };
+    let kites = ana.game("Kites 000001", 9_000_000);
+    ana.game("Secret 00009", 3000);
+    let marbles = ben.game("Marbles 0002", 9_000_000);
+    let play = ana.home.join(".local/share/pogue/play");
+    std::fs::create_dir_all(&play).unwrap();
+    std::fs::write(play.join("psp:kites-000001.json"), r#"{"seconds":424242,"last_played":1700000001}"#).unwrap();
+    for s in [&mut *ana, &mut *ben, &mut *cleo] {
+        s.found(&[]);
+    }
+    cleo.until("family\tpeers", |v| v.as_array().unwrap().len() == 2);
+    let asks = [json!({"t": "library", "seen": ""}), json!({"t": "pictures", "ids": ["x"]}), json!({"t": "take", "id": "0".repeat(32)}), json!({"t": "disconnect"})];
+    let before: Vec<String> = asks.iter().map(|m| cleo.raw("Ana PC", m.clone())).collect();
+    assert!(before.iter().all(|a| a == STRANGER), "{before:?}");
+
+    // no, then yes with the code wrong at first
+    ben.until("family\tpeers", |v| v.as_array().unwrap().len() == 2);
+    ben.family("connect\tCleo PC");
+    cleo.until("family\tasked", |v| v == &json!(["Ben PC"]));
+    cleo.family("no");
+    assert!(ben.said().contains("Cleo PC declined"));
+    ana.until("family\tpeers", |v| v.as_array().unwrap().len() == 2);
+    ana.family("connect\tBen PC");
+    ben.until("family\tasked", |v| v == &json!(["Ana PC"]));
+    let code = ben.family("yes").as_str().unwrap().to_string();
+    ana.until("family\tasks-code", |v| v == true);
+    assert_eq!(ana.family("list"), json!([]));
+    ana.family(&format!("code\t{}", if code == "111111" { "222222" } else { "111111" }));
+    ana.until("family\tasks-code", |v| v == true);
+    assert_eq!((ana.family("list"), ben.family("list")), (json!([]), json!([])), "connected with a wrong code");
+    ana.family(&format!("code\t{code}"));
+    assert!(ana.said().starts_with("Connected with Ben PC") && ben.said().starts_with("Connected with Ana PC"));
+
+    // what is there: not the hidden one, nor that there is one
+    let there = ben.looks("Ana PC");
+    assert_eq!(there.keys().collect::<Vec<_>>(), ["Kites 000001"]);
+    assert_eq!((&there["Kites 000001"]["here"], &there["Kites 000001"]["size"]), (&json!(false), &json!(9_000_012)));
+    let list = ben.raw("Ana PC", json!({"t": "library", "seen": ""}));
+    assert!(!list.to_lowercase().contains("secret") && !list.contains("PlayerAna") && !list.contains("424242") && !list.contains(&ana.home.display().to_string()), "{list}");
+    let hidden = ben.raw("Ana PC", json!({"t": "take", "id": sha("shared psp:secret-00009")}));
+    assert_eq!(hidden, r#"{"t":"shut","why":"gone"}"#);
+
+    // both at once, and nobody is asked
+    ana.takes("Ben PC", &["Marbles 0002"]);
+    ben.takes("Ana PC", &["Kites 000001"]);
+    for (s, iso, other) in [(&mut *ana, &marbles, "Ben PC"), (&mut *ben, &kites, "Ana PC")] {
+        let said = s.said();
+        assert_eq!(said, format!("Received 1 game from {other}"));
+        assert_eq!(s.family("asked"), json!([]));
+        let got = files(&s.received());
+        assert!(got.len() == 1 && std::fs::read(&got[0]).unwrap() == std::fs::read(iso).unwrap(), "{got:?}");
+        assert!(s.looks(other).values().all(|g| g["here"] == true));
+        assert!(files(&s.home.join(".local/share/pogue/incoming")).is_empty());
+    }
+    for f in files(&ben.home) {
+        let all = std::fs::read(&f).unwrap();
+        for mine in ["PlayerAna", "424242", "1700000001"] {
+            assert!(!all.windows(mine.len()).any(|w| w == mine.as_bytes()), "{mine} in {}", f.display());
+        }
+    }
+
+    // to somebody else nothing has changed, and one who may send without a code is somebody else too
+    assert_eq!(asks.iter().map(|m| cleo.raw("Ana PC", m.clone())).collect::<Vec<_>>(), before);
+    connect(cleo, ana);
+    let all: Value = serde_json::from_slice(&std::fs::read(ana.network("connected.json")).unwrap()).unwrap();
+    let key = all.as_array().unwrap().iter().find(|c| c["name"] == "Cleo PC").unwrap()["key"].clone();
+    assert_eq!(ana.family("end\tCleo PC"), json!({"Ok": null}));
+    cleo.until("family\thappened", |v| v == &json!(["Ana PC"]));
+    assert_eq!(cleo.family("list"), json!([]));
+    std::fs::write(ana.network("trusted.json"), json!([{"key": key, "name": "Cleo PC"}]).to_string()).unwrap();
+    assert_eq!(asks.iter().map(|m| cleo.raw("Ana PC", m.clone())).collect::<Vec<_>>(), before);
+    assert_eq!(ana.family("list"), json!(["Ben PC"]));
+}
+
+fn sha(text: &str) -> String {
+    let mut c = Command::new("sha256sum").stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    c.stdin.take().unwrap().write_all(text.as_bytes()).unwrap();
+    String::from_utf8_lossy(&c.wait_with_output().unwrap().stdout)[..32].to_string()
+}
+
+/// A game goes on after the line was cut, slowly while somebody plays, not at all while it is that game, and stops at once
+/// when somebody there stops it or the two are disconnected.
+#[test]
+fn shared_games_stop_and_go_on() {
+    use serde_json::json;
+    if !inside("shared_games_stop_and_go_on") {
+        return;
+    }
+    let mut net = Net::new("familycut");
+    let [ana, ben, _] = &mut net.all[..] else { unreachable!() };
+    let kites = ana.game("Kites 000001", 40_000_000);
+    ana.game("Marbles 0002", 30_000);
+    ana.found(&[("POGUE_TEST_CUT_AFTER", "10000000")]);
+    ben.found(&[]);
+    connect(ben, ana);
+
+    // the game that is played there doesn't come, the other does
+    let played = ana.plays("psp:marbles-0002");
+    ben.takes("Ana PC", &["Marbles 0002"]);
+    let said = ben.said();
+    assert!(said.contains("Somebody is playing it on Ana PC"), "{said}");
+
+    // stopped there: nothing more for a while
+    ben.takes("Ana PC", &["Kites 000001"]);
+    ana.until("family\tgiving", |v| v[0][0] == "Ben PC" && v[0][1] == "Kites 000001" && v[0][2].as_f64().unwrap() > 0.0);
+    ana.family("stop");
+    let said = ben.said();
+    assert!(said.contains("Somebody at Ana PC stopped it"), "{said}");
+    ana.until("family\tgiving", |v| v == &json!([]));
+    ben.takes("Ana PC", &["Kites 000001"]);
+    assert!(ben.said().contains("stopped it"));
+    let part = files(&ben.home.join(".local/share/pogue/incoming")).iter().map(|f| std::fs::metadata(f).unwrap().len()).max().unwrap_or(0);
+    assert!(part > 100_000, "what came is kept: {part}");
+    assert!(files(&ben.received()).is_empty());
+    std::thread::sleep(Duration::from_secs(60));
+
+    // disconnected in the middle: it ends there, and nothing is left
+    ben.takes("Ana PC", &["Kites 000001"]);
+    ana.until("family\tgiving", |v| v[0][2].as_f64().is_some_and(|p| p > 0.0));
+    let at = Instant::now();
+    assert_eq!(ana.family("end\tBen PC"), json!({"Ok": null}));
+    let said = ben.said();
+    assert!(said.contains("isn't connected with this computer any more") && at.elapsed() < Duration::from_secs(5), "{said} {:?}", at.elapsed());
+    assert_eq!((ben.family("list"), ana.family("giving")), (json!([]), json!([])));
+    assert_eq!(ben.raw("Ana PC", json!({"t": "library", "seen": ""})), STRANGER);
+    assert!(files(&ben.received()).is_empty() && files(&ben.home.join(".local/share/pogue/incoming")).is_empty());
+    assert_eq!(ben.family("look\tAna PC"), false);
+
+    // connected again: the line is cut once on the way, and it goes on by itself
+    drop(played);
+    connect(ana, ben);
+    ben.takes("Ana PC", &["Kites 000001"]);
+    assert_eq!(ben.said(), "Received 1 game from Ana PC");
+    assert!(std::fs::read(&files(&ben.received())[0]).unwrap() == std::fs::read(&kites).unwrap());
+
+    // given up here: nothing is left of it
+    let _played = ana.plays("psp:another");
+    std::fs::remove_dir_all(ben.received()).unwrap();
+    ben.quit();
+    ben.start(&[]);
+    ben.until("family\tpeers", |v| v == &json!(["Ana PC"]));
+    ben.takes("Ana PC", &["Kites 000001"]);
+    ana.until("family\tgiving", |v| v[0][2].as_f64().is_some_and(|p| p > 0.0));
+    ben.family("cancel");
+    assert!(ben.said().contains("Cancelled"));
+    assert!(files(&ben.home.join(".local/share/pogue/incoming")).is_empty());
+    ana.until("family\tgiving", |v| v == &json!([]));
+
+    // the other side finds out later that it ended while it wasn't there
+    ben.quit();
+    ana.family("end\tBen PC");
+    ben.start(&[]);
+    ben.until("family\tpeers", |v| v == &json!(["Ana PC"]));
+    assert_eq!(ben.family("list"), json!(["Ana PC"]));
+    ben.family("look\tAna PC");
+    ben.until("family\tshelf", |v| v["standing"] == "Over");
+    assert_eq!(ben.family("list"), json!([]));
+}
+
+/// Older Pogues, computers in arcade mode, nobody at the window, odd questions, and a computer that sends what it shouldn't.
+#[test]
+fn shared_libraries_keep_out_the_rest() {
+    use serde_json::json;
+    if !inside("shared_libraries_keep_out_the_rest") {
+        return;
+    }
+    let mut net = Net::new("familyodd");
+    let [ana, ben, cleo] = &mut net.all[..] else { unreachable!() };
+    ana.game("Kites 000001", 300_000);
+    cleo.game("Marbles 0002", 3000);
+    ana.found(&[("POGUE_TEST_EVIL", "path")]);
+    ben.found(&[]);
+    cleo.found(&[("POGUE_TEST_WITHOUT", "library")]);
+
+    ben.until("family\tpeers", |v| v.as_array().unwrap().len() == 2);
+    ben.family("connect\tCleo PC");
+    let said = ben.said();
+    assert!(said.contains("too old to share its library"), "{said}");
+    ana.family("nobody-here");
+    ben.family("connect\tAna PC");
+    let said = ben.said();
+    assert!(said.contains("is busy") && ana.family("asked") == json!([]), "{said}");
+    ana.quit();
+    ana.start(&[("POGUE_TEST_EVIL", "path")]);
+    connect(ben, ana);
+
+    let id = ben.looks("Ana PC")["Kites 000001"]["id"].as_str().unwrap().to_string();
+    let gone = r#"{"t":"shut","why":"gone"}"#;
+    for odd in ["", "psp:kites-000001", "../../../etc/passwd", "/etc/passwd", &"9".repeat(32), &id.to_uppercase().replace('0', "O"), &"x".repeat(100_000)] {
+        assert_eq!(ben.raw("Ana PC", json!({"t": "take", "id": odd})), gone, "{odd:.40}");
+    }
+    let many: Vec<String> = (0..5000).map(|n| format!("../{n}")).collect();
+    assert_eq!(ben.raw("Ana PC", json!({"t": "pictures", "ids": many})), r#"{"t":"pictured","pictures":[]}"#);
+    for wrong in [json!({"t": "take"}), json!({"t": "library", "seen": 5}), json!({"t": "shelf", "games": []}), json!({"t": "write", "path": "/x"}), json!(7)] {
+        assert!(ben.raw("Ana PC", wrong.clone()).starts_with("failed"), "{wrong}");
+    }
+    // (it says it sends a file outside the game's folder)
+    ben.takes("Ana PC", &["Kites 000001"]);
+    let said = ben.said();
+    assert!(said.starts_with("failed"), "{said}");
+    assert!(files(&ben.received()).is_empty() && !files(&ben.home).iter().any(|f| f.ends_with("evil.sh")));
+
+    // in arcade mode there is none of it, whatever its files say
+    ana.quit();
+    ana.arcade(true, &[]);
+    assert!(ana.network("connected.json").is_file());
+    assert_eq!(ana.family("list"), json!([]));
+    ana.until("family\tpeers", |v| !v.as_array().unwrap().is_empty());
+    for (m, to) in [(json!({"t": "library", "seen": ""}), "Ben PC"), (json!({"t": "connect"}), "Ben PC")] {
+        assert!(ana.raw(to, m).contains("In arcade mode"));
+    }
+    ben.family("look\tAna PC");
+    let v = ben.until("family\tshelf", |v| v["standing"].as_str().unwrap().starts_with("Trouble"));
+    assert_eq!(v["games"], json!([]));
+    assert_eq!(ben.family("list"), json!(["Ana PC"]), "it isn't ended by that");
+}
+
+/// In place of wine-pogue's helper: one framework package, and what desk_tool.py asks it for.
+const TOOL: &str = r#"import os, sys, json
+SUM = "@SUM@"
+CLR_DOWNLOADS = {}
+def load_downloads(): return []
+def framework_names(): return ["Made.Up.Framework"]
+def framework_offers(name, arch): return [("1.0", SUM, [("https://made.up/framework.appx", None)])] if arch == "x64" else []
+def clr_offers(key): return []
+def version_key(v): return [int(n) for n in v.split(".")]
+def stored_version(store, name, arch): return "1.0" if os.path.exists(os.path.join(store, name + "-" + arch)) else None
+def fetch_source(url, member, out): raise OSError("no internet")
+def download_framework(name, store, arch):
+    os.makedirs(store, exist_ok=True)
+    fetch_source("https://made.up/framework.appx", None, os.path.join(store, name + "-" + arch))
+    return "1.0"
+if __name__ == "__main__":
+    pass
+"#;
+
+fn script(at: &Path, text: &str) {
+    std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+    std::fs::write(at, text).unwrap();
+    std::fs::set_permissions(at, std::fs::Permissions::from_mode(0o755)).unwrap();
+}
+
+fn whole_sha(f: &Path) -> String {
+    run(Command::new("sha256sum").arg(f))[..64].to_string()
+}
+
+/// A computer with nothing on it and no way to the internet gets all it needs from another one that has no internet either,
+/// and kept the files of some things only: what games run on alone, then a game that starts.
+#[test]
+fn a_new_computer_without_internet() {
+    use serde_json::json;
+    if !inside("a_new_computer_without_internet") {
+        return;
+    }
+    // (a DOSBox of this system's own would do too: out of sight)
+    for name in ["dosbox-x", "dosbox-staging", "dosbox"] {
+        let _ = Command::new("mount").args(["--bind", "/dev/null", &format!("/usr/bin/{name}")]).stderr(Stdio::null()).status();
+    }
+    let mut net = Net::joined("familynew", Link::Cable4);
+    let [ana, ben, _] = &mut net.all[..] else { unreachable!() };
+    let kites = ana.game("Kites 000001", 300_000);
+    (ana.alone, ben.alone) = (true, true);
+    // there: wine-pogue as an older Pogue left it (its archive wasn't kept), and a framework package that was kept
+    let given = ana.home.join(".cache/pogue/given");
+    std::fs::create_dir_all(&given).unwrap();
+    std::fs::write(given.join("new"), "a framework package").unwrap();
+    let sum = whole_sha(&given.join("new"));
+    std::fs::rename(given.join("new"), given.join(&sum)).unwrap();
+    let wine = ana.home.join(".local/share/pogue/runners/wine-pogue");
+    script(&wine.join("bin/wine"), "#!/bin/sh\necho wine-12.0-pogue1\n");
+    script(&wine.join("share/wine/uwp/uwptool.py"), &TOOL.replace("@SUM@", &sum));
+    std::fs::write(wine.join("INSTALLED_TAG"), "12.0-pogue1\n").unwrap();
+    let store = ana.home.join(".local/share/wine-pogue/frameworks");
+    std::fs::create_dir_all(&store).unwrap();
+    std::fs::write(store.join("Made.Up.Framework-x64"), "unpacked").unwrap();
+    script(&ana.home.join(".local/share/wine-pogue/dosbox-x/bin/dosbox-x"), "#!/bin/sh\n");
+    std::fs::write(ana.home.join(".local/share/wine-pogue/dosbox-x/.release"), "2026.01").unwrap();
+    ana.found(&[]);
+    ben.found(&[]);
+    connect(ben, ana);
+    assert!(!ben.home.join(".local/share/pogue/runners").exists() && !ben.home.join(".local/share/pogue/psp").exists());
+
+    // what is there, with nothing of it here
+    ben.looks("Ana PC");
+    let there = ben.until("family\tthings", |v| !v.is_null());
+    let names: Vec<&str> = there["things"].as_array().unwrap().iter().filter(|t| t["can"] == true).map(|t| t["name"].as_str().unwrap()).collect();
+    for name in ["wine-pogue", "dosbox-x", "framework/Made.Up.Framework/x64", "psp/runtime", "list/downloads_psp.txt"] {
+        assert!(names.contains(&name), "{name}: {there}");
+    }
+    assert_eq!(there["groups"], json!(["What Windows games run on", "What DOS games run on", "What PSP games run on"]));
+
+    // no: nothing comes; and it is asked again the next time
+    ben.family("get-things\tAna PC\tpsp/runtime");
+    let what = ben.until("family\tasks-unchecked", |v| !v.is_null());
+    assert_eq!(what, "What PSP games run on");
+    ben.family("unchecked\tno");
+    let said = ben.said();
+    assert!(said.contains("there is nothing in it that this computer can use") && said.contains("Left out, as you chose: What PSP games run on"), "{said}");
+    assert!(!ben.home.join(".local/share/pogue/psp/runtime").exists());
+
+    // yes: a framework package brings wine-pogue with it, packed there again
+    ben.family("get-things\tAna PC\tframework/Made.Up.Framework/x64");
+    ben.until("family\tasks-unchecked", |v| !v.is_null());
+    ben.family("unchecked\tyes");
+    let said = ben.until("family\tsaid", |v| v.as_array().unwrap().len() == 2);
+    assert_eq!(said[0], "In place now: What Windows games run on, What the game needs from Microsoft and others", "{said}");
+    let here = ben.home.join(".local/share/pogue/runners/wine-pogue");
+    assert_eq!(run(&mut Command::new(here.join("bin/wine"))), "wine-12.0-pogue1\n");
+    assert_eq!(std::fs::read_to_string(here.join("INSTALLED_TAG")).unwrap().trim(), "12.0-pogue1");
+    assert_eq!(std::fs::read_to_string(ben.home.join(".local/share/wine-pogue/frameworks/Made.Up.Framework-x64")).unwrap(), "a framework package");
+    // (it knows that nobody can compare that one)
+    let kept = std::fs::read_to_string(ben.home.join(".cache/pogue/given/kept.json")).unwrap();
+    assert!(kept.contains("\"packed/wine-pogue\"") && !kept.contains("\"wine-pogue\""), "{kept}");
+
+    // the answer holds for this computer: a game comes with what it runs on, and nobody is asked, here or there
+    ben.takes("Ana PC", &["Kites 000001"]);
+    assert_eq!(ben.said(), "Received 1 game from Ana PC");
+    assert_eq!((ben.family("asks-unchecked"), ana.family("asked")), (Value::Null, json!([])));
+    let got = files(&ben.received());
+    assert!(got.len() == 1 && std::fs::read(&got[0]).unwrap() == std::fs::read(&kites).unwrap(), "{got:?}");
+    assert!(ben.home.join(".cache/pogue/psp/downloads_psp.txt").is_file(), "the list came along");
+    run(&mut ben.pogue(&["--run", "psp:kites-000001"]));
+    let ran = std::fs::read_to_string(ben.home.join("ran")).unwrap_or_default();
+    assert!(ran.contains("Kites 000001.iso"), "it didn't start: {ran}");
+
+    // the rest, and then all of it is here
+    let v = ben.until("family\tthings", |v| !v.is_null());
+    // (a DOSBox of the system's own does too)
+    if !v["here"].as_array().unwrap().contains(&"dosbox-x".into()) {
+        assert_eq!(ben.family("get-things\tAna PC\tdosbox-x"), true);
+        let said = ben.until("family\tsaid", |v| v.as_array().unwrap().len() == 2);
+        assert_eq!(said[0], "In place now: What DOS games run on");
+    }
+    ben.looks("Ana PC");
+    let v = ben.until("family\tthings", |v| !v.is_null());
+    for name in ["wine-pogue", "dosbox-x", "framework/Made.Up.Framework/x64", "psp/runtime"] {
+        assert!(v["here"].as_array().unwrap().contains(&name.into()), "{name}: {v}");
+    }
+
+    // what a list here says is another file never comes, whatever was said
+    let list = ben.home.join(".cache/pogue/psp/downloads_psp.txt");
+    std::fs::write(&list, format!("runtime v1 {} 0\n", "0".repeat(64))).unwrap();
+    std::fs::remove_dir_all(ben.home.join(".local/share/pogue/psp/runtime")).unwrap();
+    assert_eq!(ben.family("get-things\tAna PC\tpsp/runtime"), true);
+    let said = ben.said();
+    assert!(said.contains("it isn't what its makers publish: What PSP games run on"), "{said}");
+    assert!(!ben.home.join(".local/share/pogue/psp/runtime").exists());
+}
+
+/// Two computers with a cable between them that only have the addresses each gave itself, here without even IPv4.
+#[test]
+fn a_cable_is_enough() {
+    if !inside("a_cable_is_enough") {
+        return;
+    }
+    let mut net = Net::joined("familycable", Link::Cable6);
+    let [ana, ben, _] = &mut net.all[..] else { unreachable!() };
+    let kites = ana.game("Kites 000001", 300_000);
+    ana.found(&[]);
+    ben.found(&[]);
+    connect(ben, ana);
+    ben.takes("Ana PC", &["Kites 000001"]);
+    assert_eq!(ben.said(), "Received 1 game from Ana PC");
+    assert!(std::fs::read(&files(&ben.received())[0]).unwrap() == std::fs::read(&kites).unwrap());
 }

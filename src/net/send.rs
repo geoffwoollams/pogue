@@ -163,7 +163,7 @@ fn make_offer(transfer: &str, req: &Request, plan: &Plan, theirs: &Hello, parts:
 }
 
 /// Wait for the receiver's decision (it says "wait" while its player decides).
-fn decision(ctx: &Ctx, ch: &mut Channel) -> Result<Decision, Stop> {
+pub(super) fn decision(ctx: &Ctx, ch: &mut Channel) -> Result<Decision, Stop> {
     loop {
         if ctx.cancelled() {
             let _ = ch.send_json(&Msg::Cancel { reason: t!("cancelled").into() });
@@ -194,8 +194,9 @@ fn ask_code(ctx: &Ctx, transfer: &str, peer: &str, tries: u32, wrong: bool) -> O
     }
 }
 
-/// Pairing, on the sending side: the code typed here, up to the tries the receiver allows.
-fn pair_sender(ctx: &Ctx, ch: &mut Channel, id: &Identity, transfer: &str, peer: &str) -> Result<(), Stop> {
+/// Pairing, on the sending side: the code typed here, up to the tries the receiver allows. `may_trust`: the receiver may say
+/// that the two trust each other from now on.
+pub(super) fn pair_sender(ctx: &Ctx, ch: &mut Channel, id: &Identity, transfer: &str, peer: &str, may_trust: bool) -> Result<(), Stop> {
     let mut wrong = false;
     let mut tries = 3;
     loop {
@@ -219,7 +220,7 @@ fn pair_sender(ctx: &Ctx, ch: &mut Channel, id: &Identity, transfer: &str, peer:
                 if !keys.check(&hash, &unhex(&mac).unwrap_or_default()) {
                     return Err(Stop::Fatal(t!("{name} couldn't prove it's the computer the code came from", name = peer)));
                 }
-                if trust {
+                if trust && may_trust {
                     identity::trust(&ch.remote, peer);
                 }
                 ctx.ui(UiEvent::NetPaired { transfer: transfer.to_string(), ok: true, tries });
@@ -383,7 +384,7 @@ fn send_file(ch: &mut Channel, i: u32, e: &Entry, f: &FileEntry, from: u64, comp
 const WHILE_PLAYING: f64 = 2e6;
 
 /// Whether a game is running here, looked at every other second.
-fn somebody_plays() -> bool {
+pub(super) fn somebody_plays() -> bool {
     static SEEN: std::sync::Mutex<Option<(Instant, bool)>> = std::sync::Mutex::new(None);
     let mut seen = SEEN.lock().unwrap();
     match *seen {
@@ -510,7 +511,7 @@ pub fn run(ctx: &Ctx, rt: &Runtime, id: Identity, mut req: Request) -> Result<St
     ctx.step(t!("Gathering the games' files"));
     let mut plan = chosen_plan(rt, &req, &d, &theirs, &offer)?;
     if d.pair {
-        match pair_sender(ctx, &mut ch, &id, &transfer, &peer) {
+        match pair_sender(ctx, &mut ch, &id, &transfer, &peer, true) {
             Ok(()) => {}
             Err(Stop::Fatal(e)) | Err(Stop::Cut(e)) => return Err(e),
         }

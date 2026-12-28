@@ -48,7 +48,7 @@ fn near(ui: &egui::Ui, height: f32) -> bool {
 }
 
 /// `s` as it fits in `width` drawn in `font`: whole, or cut short with an ellipsis.
-fn fit(ui: &egui::Ui, s: &str, font: &egui::FontId, width: f32) -> String {
+pub(super) fn fit(ui: &egui::Ui, s: &str, font: &egui::FontId, width: f32) -> String {
     let wide = |t: &str| ui.fonts(|f| f.layout_no_wrap(t.to_string(), font.clone(), Color32::WHITE).size().x);
     if wide(s) <= width {
         return s.to_string();
@@ -134,7 +134,17 @@ impl Gui {
             if !self.rt.installed() && self.apps.is_empty() {
                 // while it downloads, the Updating popup says so
                 if self.runtime_job.is_none() {
-                    ui.centered_and_justified(|ui| ui.label(egui::RichText::new(t!("wine-pogue isn't installed yet.")).size(16.0)));
+                    ui.vertical_centered(|ui| {
+                        ui.add_space((ui.available_height() * 0.4).max(20.0));
+                        ui.label(egui::RichText::new(t!("wine-pogue isn't installed yet.")).size(16.0));
+                        if self.arcade.is_none() {
+                            ui.add_space(8.0);
+                            ui.label(t!("No internet here? Another computer in your home that has Pogue can give this one its games, and what they run on."));
+                            if ui.add(egui::Button::new(t!("Get it from another computer…")).min_size(egui::vec2(320.0, 32.0))).clicked() {
+                                self.open_family();
+                            }
+                        }
+                    });
                 }
                 return;
             }
@@ -224,6 +234,9 @@ impl Gui {
             }
             if ui.add(egui::Button::new(t!("Look for UWP games already on this PC")).min_size(egui::vec2(320.0, 32.0))).clicked() {
                 self.scan_existing();
+            }
+            if self.arcade.is_none() && ui.add(egui::Button::new(t!("Get games from another computer in your home…")).min_size(egui::vec2(320.0, 32.0))).clicked() {
+                self.open_family();
             }
             ui.add_space(6.0);
             if ui.add(egui::Button::new(t!("Add a Windows game: run its installer…")).min_size(egui::vec2(320.0, 32.0))).clicked() {

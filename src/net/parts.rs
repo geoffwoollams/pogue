@@ -22,11 +22,17 @@ use std::time::Duration;
 const WINE: &str = "wine-pogue";
 const DOSBOX: &str = "dosbox-x";
 const LIST: &str = "list/downloads.txt";
+const KNOWN: &str = "knownapps";
+const ELECTRON: &str = "electron";
+/// The BIOS files, and a PlayStation 3's own software that its player brought.
+const OWN_PS2: &str = "own/ps2/";
+const OWN_PS3: &str = "own/ps3/PS3UPDAT.PUP";
 /// Where wine-pogue's list of downloads is (as in uwptool.py).
 const LIST_URLS: [&str; 2] = ["https://raw.githubusercontent.com/geoffwoollams/pogue-data/main/downloads.txt",
                               "https://raw.githubusercontent.com/geoffwoollams/wine-pogue/main/downloads.txt"];
-/// An offer with more of them isn't one of Pogue's.
+/// An offer with more of them isn't one of Pogue's; everything there is may be more, with the known games' pictures.
 const MOST: usize = 300;
+const MOST_THINGS: usize = 5000;
 /// How long a list is waited for before a question is asked.
 const PATIENCE: Duration = Duration::from_secs(12);
 
@@ -47,10 +53,18 @@ enum What {
     DosBox,
     /// wine-pogue puts it where it belongs.
     Runtime,
+    /// A newer one than wine-pogue has.
+    Electron,
     /// Another runner for Windows games.
     Runner,
     Console(usize),
+    /// What a console's runner looks up by itself, now and then.
+    Live,
+    Android,
     Own,
+    Font,
+    /// The known games' names, and their pictures.
+    Known,
     Art,
 }
 
@@ -60,6 +74,11 @@ fn what(name: &str) -> What {
         Some(("own", _)) => What::Own,
         Some(("art", _)) => What::Art,
         Some(("runner", _)) => What::Runner,
+        Some(("live", _)) => What::Live,
+        Some(("android", _)) => What::Android,
+        Some(("font", _)) => What::Font,
+        None if name == KNOWN => What::Known,
+        None if name == ELECTRON => What::Electron,
         None if name == WINE => What::Wine,
         None if name == DOSBOX => What::DosBox,
         _ => match files::of_console(name) {
@@ -81,7 +100,7 @@ fn runners_part(p: &Part) -> Option<&'static runners::Part> {
 /// What the player reads for these files, with how much each is, in the order they come.
 pub fn shown(parts: &[Part]) -> Vec<(String, u64)> {
     let mut out: Vec<(String, u64)> = Vec::new();
-    for p in in_order(parts) {
+    for p in in_order(parts).into_iter().filter(|p| !is_a_list(p)) {
         let name = label(p);
         match out.iter_mut().find(|(n, _)| *n == name) {
             Some((_, size)) => *size = size.saturating_add(p.size),
@@ -97,9 +116,19 @@ fn in_order(parts: &[Part]) -> Vec<&Part> {
     all
 }
 
+/// A console's, Android's or the other runners': nothing the player is told about.
+fn is_a_list(p: &Part) -> bool {
+    p.name != LIST && what(&p.name) == What::List
+}
+
 pub fn label(p: &Part) -> String {
     match what(&p.name) {
-        What::List | What::Wine => t!("What Windows games run on").into(),
+        What::Android => t!("What Android games run on").into(),
+        What::Live => t!("What {console} games run on", console = Console::Ps3.name()),
+        What::Font => t!("Letters for Chinese, Japanese and Korean").into(),
+        What::Known => t!("Names and pictures of known games").into(),
+        What::Own if p.name == OWN_PS3 => t!("The {console}'s own software", console = Console::Ps3.name()),
+        What::List | What::Wine | What::Electron => t!("What Windows games run on").into(),
         What::DosBox => t!("What DOS games run on").into(),
         What::Runtime => t!("What the game needs from Microsoft and others").into(),
         What::Runner => {
@@ -125,6 +154,9 @@ enum From {
     Listed(Entry),
     /// uwptool.py gets it.
     Tool,
+    /// What is installed, packed again: its maker's own file can't be had.
+    Packed,
+    Nowhere,
 }
 
 /// Something a game runs on, and where it is.
@@ -139,11 +171,26 @@ fn len(p: &Path) -> u64 {
 
 fn have(name: &str, version: &str, sha256: &str, about: u64, from: From) -> Have {
     let size = if let From::Kept(f) = &from { len(f) } else { about };
-    Have { part: Part { name: name.into(), version: version.into(), sha256: sha256.into(), size, arch: Arch::HERE.name().into(), title: String::new() }, from }
+    Have { part: Part { name: name.into(), version: version.into(), sha256: sha256.into(), size, arch: Arch::HERE.name().into(), ..Part::default() }, from }
+}
+
+/// A list of downloads, for others to compare with.
+fn have_list(file: &str) -> Option<Have> {
+    let at = files::list_at(file).filter(|f| files::reads(file, f))?;
+    Some(have(&format!("list/{file}"), "", &github::sha256_file(&at).ok()?, 0, From::Kept(at)))
 }
 
 /// What these games run on, as it is here. (What was put in place before Pogue kept such files is downloaded again.)
 pub fn needed(apps: &[App]) -> Vec<Have> {
+    let mut out = all_needed(apps);
+    // (one that couldn't be asked for wouldn't be taken)
+    out.retain(|h| is_sound(&h.part));
+    out.truncate(MOST);
+    out
+}
+
+/// The same with those whose own file can't be had here: they have no checksum yet.
+fn all_needed(apps: &[App]) -> Vec<Have> {
     let mut out = Vec::new();
     let (mut wine, mut dosbox) = (false, false);
     let mut names: BTreeSet<String> = BTreeSet::new();
@@ -178,8 +225,9 @@ pub fn needed(apps: &[App]) -> Vec<Have> {
                 Some((k, f)) => out.push(have(WINE, &tag, &k.sha256, 0, From::Kept(f))),
                 None => {
                     let t = tag.clone();
-                    if let Some(Ok(Some(r))) = within(move || runtime::published(&t)) {
-                        out.push(have(WINE, &tag, &r.sha256, r.size, From::Release(r.url)));
+                    match within(move || runtime::published(&t)) {
+                        Some(Ok(Some(r))) => out.push(have(WINE, &tag, &r.sha256, r.size, From::Release(r.url))),
+                        _ => out.push(have(WINE, &tag, "", WINE_SIZE, From::Packed)),
                     }
                 }
             }
@@ -194,8 +242,8 @@ pub fn needed(apps: &[App]) -> Vec<Have> {
         let listed = wine_list(false).into_iter().find(|e| e.name == DOSBOX && e.version == version);
         match (given::of(DOSBOX).filter(|(k, _)| k.version == version), listed) {
             (Some((k, f)), _) => out.push(have(DOSBOX, &version, &k.sha256, 0, From::Kept(f))),
-            (None, Some(e)) => out.push(have(DOSBOX, &version, &e.sha256.clone(), 33_000_000, From::Listed(e))),
-            _ => {}
+            (None, Some(e)) => out.push(have(DOSBOX, &version, &e.sha256.clone(), DOSBOX_SIZE, From::Listed(e))),
+            _ => out.push(have(DOSBOX, &version, "", DOSBOX_SIZE, From::Packed)),
         }
     }
     if !names.is_empty() {
@@ -250,10 +298,312 @@ pub fn needed(apps: &[App]) -> Vec<Have> {
             out.push(h);
         }
     }
-    // (one that couldn't be asked for wouldn't be taken)
-    out.retain(|h| is_sound(&h.part));
-    out.truncate(MOST);
     out
+}
+
+/// About how large they are to download.
+const WINE_SIZE: u64 = 250_000_000;
+const DOSBOX_SIZE: u64 = 33_000_000;
+
+/// Whether there is internet here: what Pogue's lists come from answers.
+fn internet() -> bool {
+    static LAST: std::sync::Mutex<Option<(std::time::Instant, bool)>> = std::sync::Mutex::new(None);
+    let mut last = LAST.lock().unwrap_or_else(|e| e.into_inner());
+    match *last {
+        Some((at, is)) if at.elapsed() < Duration::from_secs(60) => is,
+        _ => {
+            let is = within(|| github::fetch_text(LIST_URLS[0]).is_ok()) == Some(true);
+            *last = Some((std::time::Instant::now(), is));
+            is
+        }
+    }
+}
+
+/// Everything here that games run on, as arcade/gives.rs lists it for a desk, and where each can be had from.
+pub fn things() -> Vec<Have> {
+    use pogue_arcade_protocol::message::GiveKind;
+    let online = internet();
+    let wines = wine_list(false);
+    let runners_list = runners::list_here();
+    let android = crate::android::list_here();
+    crate::arcade::gives::things(&|| false).into_iter().filter_map(|g| {
+        let (give, path) = (g.give, g.path);
+        let name = match give.kind {
+            GiveKind::File => give.name,
+            GiveKind::Own => format!("own/{}", give.name),
+            _ => return None,
+        };
+        let kind = what(&name);
+        if name == "pogue" {
+            return None;
+        }
+        let from_list = |list: &[Entry], part: &str| list.iter().find(|e| online && e.name == part && e.version == give.version && !e.sources.is_empty()).cloned();
+        let (sum, size, from) = match path {
+            Some(f) => (give.sha256, 0, From::Kept(f)),
+            None => match kind {
+                What::Wine => match online.then(|| give.version.clone()).and_then(|t| within(move || runtime::published(&t))) {
+                    Some(Ok(Some(r))) => (r.sha256, r.size, From::Release(r.url)),
+                    _ => (String::new(), WINE_SIZE, From::Packed),
+                },
+                What::DosBox => from_list(&wines, DOSBOX).map_or((String::new(), DOSBOX_SIZE, From::Packed), |e| (e.sha256.clone(), DOSBOX_SIZE, From::Listed(e))),
+                What::Runtime => (sum_of(&name), 0, if online { From::Tool } else { From::Nowhere }),
+                What::Runner => {
+                    let part = name.strip_prefix(runners::PLACE).and_then(runners::part)?;
+                    from_list(&runners_list, part.name).map_or((String::new(), part.size, From::Packed), |e| (e.sha256.clone(), part.size, From::Listed(e)))
+                }
+                What::Console(_) => {
+                    let (c, part) = files::of_console(&name)?;
+                    let p = c.runner().parts().iter().find(|p| p.name == part)?;
+                    let lacks = if p.given.is_some() { From::Nowhere } else { From::Packed };
+                    from_list(&c.list_here(), part).map_or((String::new(), p.size, lacks), |e| (e.sha256.clone(), p.size, From::Listed(e)))
+                }
+                What::Android => {
+                    let part = name.strip_prefix(crate::android::PLACE)?;
+                    let size = crate::android::about_size(part);
+                    from_list(&android, part).map_or((String::new(), size, From::Nowhere), |e| (e.sha256.clone(), size, From::Listed(e)))
+                }
+                What::Own => (String::new(), 0, From::Nowhere),
+                // (wine-pogue has one of its own; the rest is always whole)
+                _ => return None,
+            },
+        };
+        let mut h = have(&name, &give.version, &sum, size, from);
+        h.part.title = give.title;
+        if matches!(kind, What::Own | What::Art | What::Font | What::Known | What::List | What::Live) {
+            h.part.arch.clear();
+        }
+        Some(h)
+    }).take(MOST_THINGS).collect()
+}
+
+/// A runtime's checksum in wine-pogue's own table.
+fn sum_of(name: &str) -> String {
+    lines(&["--table".as_ref(), files::store().as_os_str()]).iter()
+        .find_map(|l| l.split('\t').collect::<Vec<_>>().get(..3).filter(|c| c[0] == name).map(|c| c[2].to_string())).unwrap_or_default()
+}
+
+/// What another computer sees of them: the known games' pictures are one with their list.
+#[derive(serde::Serialize, serde::Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(default)]
+pub struct Thing {
+    pub name: String,
+    /// About how many bytes.
+    pub size: u64,
+    /// False: it is there, but its file can't be had.
+    pub can: bool,
+    /// Which BIOS it is.
+    pub title: String,
+}
+
+pub fn shown_to_others(all: &[Have]) -> Vec<Thing> {
+    let pictures = all.iter().filter(|h| what(&h.part.name) == What::Art).fold(0u64, |n, h| n.saturating_add(h.part.size));
+    all.iter().filter(|h| what(&h.part.name) != What::Art).map(|h| Thing {
+        name: h.part.name.clone(), title: h.part.title.clone(), can: !matches!(h.from, From::Nowhere),
+        size: h.part.size.saturating_add(if h.part.name == KNOWN { pictures } else { 0 }),
+    }).collect()
+}
+
+/// Those of them that go under these names, with the lists that others compare them with.
+pub fn chosen(all: Vec<Have>, names: &[String]) -> Vec<Have> {
+    let known = names.iter().any(|n| n == KNOWN);
+    let mut out: Vec<Have> = all.into_iter().filter(|h| names.contains(&h.part.name) || known && what(&h.part.name) == What::Art).collect();
+    add_lists(&mut out);
+    out
+}
+
+fn add_lists(all: &mut Vec<Have>) {
+    let lists: BTreeSet<&str> = all.iter().filter_map(|h| match what(&h.part.name) {
+        What::Wine | What::DosBox | What::Runtime | What::Electron => Some("downloads.txt"),
+        What::Runner => Some(runners::LIST_FILE),
+        What::Android => Some(crate::android::LIST_FILE),
+        What::Console(_) => files::of_console(&h.part.name).map(|(c, _)| c.list_file()),
+        _ => None,
+    }).collect();
+    let new: Vec<Have> = lists.into_iter().filter(|l| !all.iter().any(|h| h.part.name.strip_prefix("list/") == Some(l))).filter_map(have_list).collect();
+    all.extend(new);
+}
+
+/// What these games run on, for a computer that may have no internet: with the lists, and without what is there (`has`).
+pub fn needed_there(apps: &[App], has: &[String]) -> Vec<Have> {
+    let mut all = all_needed(apps);
+    all.retain(|h| !is_among(has, &h.part.name));
+    add_lists(&mut all);
+    all.retain(|h| !is_among(has, &h.part.name));
+    all
+}
+
+/// Every one of them so that it can be offered: what has no file of its maker's here is packed, also where that file can't be
+/// downloaded now. With what can't be had, for the other side to be told.
+pub fn with_packed(ctx: &Ctx, all: Vec<Have>) -> (Vec<Have>, Vec<Part>) {
+    let (mut out, mut not) = (Vec::new(), Vec::new());
+    // (looked up only for one that would have to be downloaded)
+    let mut online = None;
+    for mut h in all {
+        if ctx.cancelled() {
+            break;
+        }
+        let listed = matches!(h.from, From::Listed(_));
+        let far = listed || matches!(h.from, From::Tool);
+        if far && !*online.get_or_insert_with(internet) {
+            // (a test's files are here)
+            let near = matches!(&h.from, From::Listed(e) if e.sources.iter().any(|s| s.starts_with('/')));
+            if !near {
+                h.from = if listed && can_pack(&h.part.name) { From::Packed } else { From::Nowhere };
+            }
+        }
+        if matches!(h.from, From::Packed) {
+            match pack(ctx, &h.part) {
+                Ok((sum, f)) => {
+                    h = Have { part: Part { size: len(&f), sha256: sum, packed: true, ..h.part }, from: From::Kept(f) };
+                }
+                Err(e) => {
+                    eprintln!("pogue: {} can't be packed: {e}", h.part.name);
+                    h.from = From::Nowhere;
+                }
+            }
+        }
+        if matches!(h.from, From::Nowhere) || !is_sound(&h.part) {
+            not.push(h.part);
+        } else {
+            out.push(h);
+        }
+    }
+    (out, not)
+}
+
+fn can_pack(name: &str) -> bool {
+    match what(name) {
+        What::Wine | What::DosBox | What::Runner => true,
+        What::Console(_) => files::of_console(name).is_some_and(|(c, part)| c.runner().parts().iter().any(|p| p.name == part && p.given.is_none())),
+        _ => false,
+    }
+}
+
+/// What is installed as an archive like its maker's, kept for the next one who needs it.
+fn pack(ctx: &Ctx, p: &Part) -> Result<(String, PathBuf), String> {
+    let kept = format!("{}{}", given::PACKED, p.name);
+    if let Some((k, f)) = given::of(&kept).filter(|(k, _)| k.version == p.version) {
+        return Ok((k.sha256, f));
+    }
+    // the folder, and what it is called in the archive (as many folders deep as the archive's own)
+    let (dir, inside) = match what(&p.name) {
+        What::Wine => (Runtime::runner(RunnerKind::Main).root, WINE),
+        What::DosBox => (setup::dosbox(), DOSBOX),
+        What::Runner => (runners_part(p).and_then(|q| runners::place(q.name)).ok_or("it isn't here")?, "runner"),
+        What::Console(_) => {
+            let (c, part) = files::of_console(&p.name).ok_or("no such console")?;
+            let q = c.runner().parts().iter().find(|q| q.name == part && q.given.is_none()).ok_or("no such part")?;
+            (c.dir().join(q.into), if q.only.is_some() { "packed/patches" } else { "" })
+        }
+        _ => return Err("it can't be".into()),
+    };
+    if !dir.is_dir() {
+        return Err(format!("{}: it isn't there", dir.display())); // not translated: for the log
+    }
+    ctx.step(t!("Getting: {what}", what = label(p)));
+    let need = crate::sizes::folder_size(&dir);
+    if downloads::free_space(&paths_of_given()).is_some_and(|free| free < need.saturating_add(1 << 30)) {
+        return Err("there isn't room".into());
+    }
+    let out = given::dir().join(format!(".packed.{}", std::process::id()));
+    std::fs::create_dir_all(given::dir()).map_err(|e| e.to_string())?;
+    let r = (|| {
+        let mut tar = std::process::Command::new("nice");
+        // (nobody's name or number goes along)
+        tar.args(["tar", "--owner=0", "--group=0", "--numeric-owner", "-cf"]).arg(&out).arg("-C").arg(&dir);
+        if !inside.is_empty() {
+            tar.arg(format!("--transform=flags=rh;s,^\\.,{inside},"));
+        }
+        ctx.run_ok(tar.arg("."), "tar")?;
+        let sum = github::sha256_file(&out)?;
+        given::keep(&kept, &p.version, &sum, &out);
+        given::whole(&sum).map(|f| (sum, f)).ok_or_else(|| "it wasn't kept".to_string()) // not translated: for the log
+    })();
+    let _ = std::fs::remove_file(&out);
+    r
+}
+
+/// The folder what is kept lies in, or the first one above it that is there.
+fn paths_of_given() -> PathBuf {
+    let d = given::dir();
+    d.ancestors().find(|a| a.is_dir()).map(Path::to_path_buf).unwrap_or(d)
+}
+
+/// The names of all that is in place here, for one who would send it.
+pub fn in_place() -> Vec<String> {
+    let mut out: Vec<String> = lines(&["--table".as_ref(), files::store().as_os_str()]).iter()
+        .filter(|l| l.ends_with("\t1")).filter_map(|l| l.split('\t').next().map(String::from)).collect();
+    let mut add = |yes: bool, name: String| if yes { out.push(name) };
+    add(runtime::installed_kinds().into_iter().any(|k| k.complete()), WINE.into());
+    add(Runtime::dosbox().is_some(), DOSBOX.into());
+    add(!wine_list(false).is_empty(), LIST.into());
+    add(knownapps::file().is_file(), KNOWN.into());
+    add(crate::ui::cjk_download().is_file(), "font/cjk".into());
+    if let Some(v) = setup::later_electron() {
+        add(!v.is_empty(), ELECTRON.into());
+    }
+    for name in ["wine", "ge-proton", "steamrt4"] {
+        add(runners::place(name).is_some(), format!("{}{name}", runners::PLACE));
+    }
+    add(runners::cache().join(runners::LIST_FILE).is_file(), format!("list/{}", runners::LIST_FILE));
+    add(crate::android::list_at().is_file(), format!("list/{}", crate::android::LIST_FILE));
+    for (e, _) in crate::android::parts_here() {
+        add(true, format!("{}{}", crate::android::PLACE, e.name));
+    }
+    for c in Console::ALL {
+        add(!c.list_here().is_empty(), format!("list/{}", c.list_file()));
+        for p in c.runner().parts() {
+            add(!lacks(c, p.name), c.named(p.name));
+        }
+    }
+    add(!ps2::all_bios().is_empty(), OWN_PS2.into());
+    add(Console::Ps3.has_program() && Console::Ps3.system_software().is_some(), OWN_PS3.into());
+    out
+}
+
+/// Whether something of this name is among those (`in_place`).
+pub fn is_among(here: &[String], name: &str) -> bool {
+    here.iter().any(|h| h == name) || name.starts_with(OWN_PS2) && here.iter().any(|h| h == OWN_PS2)
+}
+
+/// Things that are taken together, for the player to choose: what they are, and all there is of it.
+pub struct Group {
+    pub label: String,
+    pub things: Vec<Thing>,
+}
+
+pub fn groups(all: &[Thing]) -> Vec<Group> {
+    let as_part = |t: &Thing| Part { name: t.name.clone(), ..Default::default() };
+    let mut sorted: Vec<&Thing> = all.iter().filter(|t| !is_a_list(&as_part(t))).collect();
+    sorted.sort_by_key(|t| what(&t.name));
+    let mut out: Vec<Group> = Vec::new();
+    for t in sorted {
+        // (what the first setup downloads goes with wine-pogue, which puts it in place)
+        let label = if what(&t.name) == What::Runtime { label(&Part { name: WINE.into(), ..Default::default() }) } else { label(&as_part(t)) };
+        match out.iter_mut().find(|g| g.label == label) {
+            Some(g) => g.things.push(t.clone()),
+            None => out.push(Group { label, things: vec![t.clone()] }),
+        }
+    }
+    out
+}
+
+/// What has to come too, so that these can be put in place here.
+pub fn with_what_they_need(names: &mut Vec<String>, all: &[Thing], here: &[String]) {
+    let mut more: BTreeSet<String> = BTreeSet::new();
+    for n in names.iter() {
+        match what(n) {
+            What::Runtime | What::Electron => { more.insert(WINE.into()); }
+            What::Console(_) => more.extend(files::of_console(n).map(|(c, _)| c.named(RUNTIME))),
+            What::Own if n == OWN_PS3 => { more.insert(Console::Ps3.named(RUNTIME)); }
+            What::Own => more.extend(all.iter().filter(|t| t.name.starts_with("ps2/")).map(|t| t.name.clone())),
+            What::Live => { more.insert(Console::Ps3.named(RUNTIME)); }
+            _ => {}
+        }
+    }
+    names.extend(more.into_iter().filter(|m| all.iter().any(|t| t.can && t.name == *m) && !is_among(here, m)));
+    names.sort();
+    names.dedup();
 }
 
 /// What desk_tool.py says, by line.
@@ -329,6 +679,10 @@ fn get(ctx: &Ctx, p: &Part, from: &From) -> Result<PathBuf, String> {
         From::Tool => {
             files::helper(&["--get".as_ref(), p.name.as_ref()]).filter(|o| o.status.success()).ok_or("it can't be downloaded")?;
         }
+        From::Packed | From::Nowhere => {}
+    }
+    if matches!(from, From::Packed | From::Nowhere) {
+        return Err("it can't be had".into());
     }
     given::whole(&p.sha256).ok_or("it is another file")?;
     given::keep(&p.name, &p.version, &p.sha256, &file);
@@ -360,9 +714,14 @@ impl Sifted {
     pub fn names_refused(&self) -> String {
         names(&self.refused)
     }
+    /// Without those that can't be checked.
+    pub fn without_unchecked(mut self) -> Vec<Part> {
+        self.take.retain(|p| !self.unchecked.contains(&p.sha256));
+        self.take
+    }
 }
 
-fn names(parts: &[Part]) -> String {
+pub fn names(parts: &[Part]) -> String {
     shown(parts).into_iter().map(|(n, _)| n).collect::<Vec<_>>().join(", ")
 }
 
@@ -385,25 +744,36 @@ pub fn is_sound(p: &Part) -> bool {
 /// Look through what is offered with games of these kinds (and consoles): what is here already, and what isn't what it
 /// should be, is left out. This asks the internet, and may take some seconds.
 pub fn sift(offered: Vec<Part>, games: &[(String, Option<Console>)]) -> Sifted {
+    sift_for(offered, Some(games))
+}
+
+/// The same with what the player chose without a game (`games`: None).
+pub fn sift_for(offered: Vec<Part>, games: Option<&[(String, Option<Console>)]>) -> Sifted {
     let mut out = Sifted::default();
-    let wine_games = games.iter().any(|(k, _)| k != "console");
+    let (all, games) = (games.is_none(), games.unwrap_or_default());
+    let wine_games = all || games.iter().any(|(k, _)| k != "console");
+    let of_console = |c: Console| all || games.iter().any(|g| g.1 == Some(c));
     let mut lists = Lists::default();
     let has_wine = runtime::installed_kinds().into_iter().any(|k| k.complete());
     let mut seen = std::collections::HashSet::new();
-    for mut p in offered.into_iter().take(MOST) {
+    for mut p in offered.into_iter().take(if all { MOST_THINGS } else { MOST }) {
         p.title = super::clean_name(&p.title);
         // (each once: looking one up may ask the internet)
         if !seen.insert((p.name.clone(), p.arch.clone(), p.sha256.clone())) || !is_sound(&p) || !p.arch.is_empty() && p.arch != Arch::HERE.name() || out.take.iter().any(|o| o.name == p.name || o.sha256 == p.sha256) {
             continue;
         }
         let verdict = match what(&p.name) {
+            // (its maker's own is to be had)
+            _ if p.packed && lists.online() => Verdict::Another,
+            _ if p.packed && !can_pack(&p.name) => Verdict::NoUse,
+            What::List if p.name != LIST && p.size <= files::LARGEST_LIST => lists.list(&p, all, &of_console),
             What::List | What::Wine | What::DosBox | What::Runtime | What::Runner if !wine_games => Verdict::NoUse,
             What::List if p.name != LIST || p.size > files::LARGEST_LIST => Verdict::NoUse,
             What::List => if lists.wine().is_empty() { Verdict::Unknown } else { Verdict::NoUse },
             What::Wine if has_wine => Verdict::NoUse,
             What::Wine => {
                 let tag = p.version.clone();
-                match within(move || runtime::published(&tag)) {
+                match lists.ask(move || runtime::published(&tag)) {
                     Some(Ok(Some(r))) if r.sha256 == p.sha256 => Verdict::Listed,
                     Some(Ok(_)) => Verdict::Another,
                     _ => Verdict::Unknown,
@@ -417,12 +787,32 @@ pub fn sift(offered: Vec<Part>, games: &[(String, Option<Console>)]) -> Sifted {
                 _ => Verdict::NoUse,
             },
             What::Console(_) => {
-                let Some((c, part)) = files::of_console(&p.name).filter(|(c, _)| games.iter().any(|g| g.1 == Some(*c))) else { continue };
+                let Some((c, part)) = files::of_console(&p.name).filter(|(c, _)| of_console(*c)) else { continue };
                 if lacks(c, part) { lists.console(c, part, &p) } else { Verdict::NoUse }
             }
+            What::Own if p.name == OWN_PS3 => {
+                let c = Console::Ps3;
+                if of_console(c) && c.unsupported().is_none() && c.system_software().is_none() { Verdict::Listed } else { Verdict::NoUse }
+            }
+            What::Electron => {
+                let newer = all && setup::later_electron().is_none_or(|v| github::newer(&p.version, &v));
+                if newer { lists.electron(&p) } else { Verdict::NoUse }
+            }
+            What::Live if all && p.size <= crate::ps3::MOST => {
+                let new = p.name.split_once('/').and_then(|(_, w)| crate::ps3::left_of_desk(w)).is_some_and(|f| !f.is_file()) && crate::ps3::advice_from().is_none();
+                if new { Verdict::Unknown } else { Verdict::NoUse }
+            }
+            What::Android if all => lists.android(&p),
+            What::Font if all && p.sha256 == crate::ui::CJK_SHA256 && !crate::ui::cjk_download().is_file() => Verdict::Listed,
+            What::Known if all && p.size <= files::LARGEST_LIST && !knownapps::file().is_file() => {
+                lists.known_comes = true;
+                Verdict::Unknown
+            }
+            What::Live | What::Android | What::Font | What::Known => Verdict::NoUse,
+            What::Art if lists.known_comes && p.size <= 16 << 20 => if knownapps::picture_at(&p.sha256).is_file() { Verdict::NoUse } else { Verdict::Unknown },
             What::Own => {
-                let wanted = p.name.split('/').count() == 3 && p.name.starts_with("own/ps2/") && p.size <= 16 << 20
-                    && games.iter().any(|g| g.1 == Some(Console::Ps2)) && ps2::all_bios().is_empty();
+                let wanted = p.name.split('/').count() == 3 && p.name.starts_with(OWN_PS2) && p.size <= 16 << 20
+                    && of_console(Console::Ps2) && ps2::all_bios().is_empty();
                 if wanted { Verdict::Listed } else { Verdict::NoUse }
             }
             What::Art => {
@@ -441,6 +831,12 @@ pub fn sift(offered: Vec<Part>, games: &[(String, Option<Console>)]) -> Sifted {
         }
         out.take.push(p);
     }
+    // (nothing is asked for lists alone)
+    let only_lists = out.take.iter().filter(|p| out.unchecked.contains(&p.sha256)).all(is_a_list);
+    if only_lists {
+        let unchecked = std::mem::take(&mut out.unchecked);
+        out.take.retain(|p| !unchecked.contains(&p.sha256));
+    }
     out
 }
 
@@ -453,7 +849,10 @@ pub fn is_in_place(p: &Part) -> bool {
         What::Runner => runners_part(p).is_some_and(|part| runners::place(part.name).is_some()),
         What::Console(_) => files::of_console(&p.name).is_some_and(|(c, part)| !lacks(c, part) || c.cache().join(&p.sha256).is_file()),
         What::Art => knownapps::picture_at(&p.sha256).is_file(),
-        What::List | What::Own => false,
+        What::Android => crate::android::is_here(&p.sha256),
+        What::Font => crate::ui::cjk_download().is_file(),
+        What::Electron => setup::later_electron().is_some_and(|v| !github::newer(&p.version, &v)),
+        What::List | What::Own | What::Live | What::Known => false,
     }
 }
 
@@ -472,6 +871,12 @@ struct Lists {
     art: Option<std::collections::HashSet<String>>,
     /// The list of the other runners was asked for, and whether it came.
     runners: Option<bool>,
+    android: Option<bool>,
+    online: Option<bool>,
+    /// Nothing answered in time: the internet isn't waited for again.
+    silent: bool,
+    /// The list of the known games comes along: pictures are compared with it once it is here.
+    known_comes: bool,
 }
 
 fn same(sum: Option<&str>, p: &Part) -> Verdict {
@@ -483,8 +888,78 @@ fn same(sum: Option<&str>, p: &Part) -> Verdict {
 }
 
 impl Lists {
+    fn ask<T: Send + 'static>(&mut self, f: impl FnOnce() -> T + Send + 'static) -> Option<T> {
+        let r = if self.silent { None } else { within(f) };
+        self.silent |= r.is_none();
+        r
+    }
+    fn online(&mut self) -> bool {
+        *self.online.get_or_insert_with(internet)
+    }
+    /// One that is here stays: only the internet brings another.
+    fn list(&mut self, p: &Part, all: bool, of_console: &dyn Fn(Console) -> bool) -> Verdict {
+        let Some(at) = p.name.strip_prefix("list/").and_then(files::list_at) else { return Verdict::NoUse };
+        let file = p.name.strip_prefix("list/").unwrap_or_default();
+        let wanted = match Console::ALL.into_iter().find(|c| c.list_file() == file) {
+            Some(c) => {
+                let wanted = of_console(c);
+                if wanted {
+                    self.console_list(c);
+                }
+                wanted
+            }
+            None if file == runners::LIST_FILE => {
+                self.runners_list();
+                true
+            }
+            None => {
+                if all {
+                    self.android_list();
+                }
+                all
+            }
+        };
+        if wanted && !at.is_file() { Verdict::Unknown } else { Verdict::NoUse }
+    }
     fn wine(&mut self) -> &[Entry] {
-        self.wine.get_or_insert_with(|| within(|| wine_list(true)).unwrap_or_else(|| wine_list(false)))
+        if self.wine.is_none() {
+            self.wine = Some(self.ask(|| wine_list(true)).unwrap_or_else(|| wine_list(false)));
+        }
+        self.wine.as_deref().unwrap_or_default()
+    }
+    fn electron(&mut self, p: &Part) -> Verdict {
+        let of: Vec<&str> = self.wine().iter().filter(|e| e.name == "electron/x64").map(|e| e.sha256.as_str()).collect();
+        if of.is_empty() { Verdict::Unknown } else if of.contains(&p.sha256.as_str()) { Verdict::Listed } else { Verdict::Another }
+    }
+    fn android_list(&mut self) -> bool {
+        if self.android.is_none() {
+            self.android = Some(self.ask(crate::android::look_up).unwrap_or(false));
+        }
+        self.android == Some(true)
+    }
+    fn android(&mut self, p: &Part) -> Verdict {
+        if crate::android::is_here(&p.sha256) || crate::android::installed() {
+            return Verdict::NoUse;
+        }
+        self.android_list();
+        match crate::android::knows(&p.sha256) {
+            true => Verdict::Listed,
+            false if crate::android::list_at().is_file() => Verdict::Another,
+            false => Verdict::Unknown,
+        }
+    }
+    fn runners_list(&mut self) -> bool {
+        if self.runners.is_none() {
+            self.runners = Some(self.ask(runners::online_list).is_some_and(|l| l.is_ok()));
+        }
+        self.runners == Some(true)
+    }
+    fn console_list(&mut self, c: Console) -> &[Entry] {
+        if !self.consoles.iter().any(|(k, _)| *k == c) {
+            let list = self.ask(move || c.online_list()).and_then(Result::ok).flatten().unwrap_or_else(|| c.list_here());
+            self.consoles.push((c, list));
+        }
+        self.consoles.iter().find(|(k, _)| *k == c).map(|(_, l)| l.as_slice()).unwrap_or_default()
     }
     fn wines(&mut self, p: &Part) -> Verdict {
         let sum = self.wine().iter().find(|e| e.name == p.name).map(|e| e.sha256.clone());
@@ -520,7 +995,7 @@ impl Lists {
         if runners::knows(name, &p.sha256) {
             return Verdict::Listed;
         }
-        let asked = *self.runners.get_or_insert_with(|| within(runners::online_list).is_some_and(|l| l.is_ok()));
+        let asked = self.runners_list();
         match runners::knows(name, &p.sha256) {
             true => Verdict::Listed,
             false if asked => Verdict::Another,
@@ -528,11 +1003,7 @@ impl Lists {
         }
     }
     fn console(&mut self, c: Console, part: &str, p: &Part) -> Verdict {
-        if !self.consoles.iter().any(|(k, _)| *k == c) {
-            let list = within(move || c.online_list()).and_then(Result::ok).flatten().unwrap_or_else(|| c.list_here());
-            self.consoles.push((c, list));
-        }
-        let list = self.consoles.iter().find(|(k, _)| *k == c).map(|(_, l)| l.as_slice()).unwrap_or_default();
+        let list = self.console_list(c);
         let sum = list.iter().find(|e| e.name == part).map(|e| e.sha256.as_str());
         if sum.is_none() && !list.is_empty() { Verdict::Another } else { same(sum, p) }
     }
@@ -565,8 +1036,8 @@ pub fn put(ctx: &Ctx, dir: &Path, parts: &[Part]) -> Vec<String> {
         ctx.warning(why);
     };
     let all: Vec<&Part> = in_order(parts).into_iter().filter(|p| dir.join(&p.sha256).is_file()).collect();
-    let mut own = Vec::new();
-    let mut of_consoles: Vec<(Console, Vec<(Entry, PathBuf)>)> = Vec::new();
+    let (mut own, mut own_ps3, mut android) = (Vec::new(), None, false);
+    let mut of_consoles: Vec<(Console, Vec<(Entry, PathBuf, bool)>)> = Vec::new();
     for p in all {
         let file = dir.join(&p.sha256);
         if !github::sha256_file(&file).is_ok_and(|s| s == p.sha256) {
@@ -574,22 +1045,29 @@ pub fn put(ctx: &Ctx, dir: &Path, parts: &[Part]) -> Vec<String> {
             continue;
         }
         let done = match what(&p.name) {
+            What::Own if p.name == OWN_PS3 => {
+                own_ps3 = Some(file);
+                continue;
+            }
             What::Own => {
                 own.push((p, file));
                 continue;
             }
+            // (once there is a program that reads it)
+            What::Live => continue,
             What::Console(_) => {
                 if let Some((c, part)) = files::of_console(&p.name).filter(|(c, part)| lacks(*c, part)) {
                     let e = Entry { name: part.into(), version: p.version.clone(), sha256: p.sha256.clone(), sources: Vec::new() };
                     match of_consoles.iter_mut().find(|(k, _)| *k == c) {
-                        Some((_, l)) => l.push((e, file)),
-                        None => of_consoles.push((c, vec![(e, file)])),
+                        Some((_, l)) => l.push((e, file, p.packed)),
+                        None => of_consoles.push((c, vec![(e, file, p.packed)])),
                     }
                 }
                 continue;
             }
             w => {
                 ctx.step(t!("Putting in place: {what}", what = label(p)));
+                android |= w == What::Android;
                 put_one(ctx, w, p, &file)
             }
         };
@@ -600,10 +1078,29 @@ pub fn put(ctx: &Ctx, dir: &Path, parts: &[Part]) -> Vec<String> {
     for (c, list) in of_consoles {
         ctx.step(t!("Putting in place: {what}", what = t!("What {console} games run on", console = c.name())));
         let laid = std::fs::create_dir_all(c.cache()).map_err(|e| e.to_string())
-            .and_then(|()| list.iter().try_for_each(|(e, f)| crate::consoles::move_in(f, &c.cache().join(&e.sha256))));
-        let entries: Vec<Entry> = list.into_iter().map(|(e, _)| e).collect();
+            .and_then(|()| list.iter().try_for_each(|(e, f, _)| crate::consoles::move_in(f, &c.cache().join(&e.sha256))));
+        let packed: Vec<String> = list.iter().filter(|l| l.2).map(|l| c.named(&l.0.name)).collect();
+        let entries: Vec<Entry> = list.into_iter().map(|(e, ..)| e).collect();
         if let Err(e) = laid.and_then(|()| c.put_in_place(ctx, &entries, false)) {
             warn(t!("This couldn't be put in place: {what} ({error})", what = t!("What {console} games run on", console = c.name()), error = e));
+        }
+        packed.iter().for_each(|n| given::was_packed(n));
+    }
+    if let Some(f) = own_ps3 {
+        if let Err(e) = put_firmware(ctx, &f) {
+            warn(t!("This couldn't be put in place: {what} ({error})", what = t!("The {console}'s own software", console = Console::Ps3.name()), error = e));
+        }
+    }
+    for p in parts.iter().filter(|p| what(&p.name) == What::Live && dir.join(&p.sha256).is_file()) {
+        // (it is looked up again when there is internet)
+        if let Err(e) = laid(p, &dir.join(&p.sha256)) {
+            ctx.line(format!("{}: {e}", p.name));
+        }
+    }
+    // (each of its files lies ready: unpacked once all are there)
+    if android && crate::android::all_there() && !crate::android::installed() && crate::android::unsupported().is_none() {
+        if let Err(e) = crate::android::set_up(ctx) {
+            warn(t!("This couldn't be put in place: {what} ({error})", what = t!("What Android games run on"), error = e));
         }
     }
     if !own.is_empty() && ps2::all_bios().is_empty() {
@@ -614,11 +1111,54 @@ pub fn put(ctx: &Ctx, dir: &Path, parts: &[Part]) -> Vec<String> {
     not
 }
 
+/// Where arcade/files.rs puts it.
+fn laid(p: &Part, file: &Path) -> Result<(), String> {
+    use pogue_arcade_protocol::{files::Put, message::{FileKind, SharedFile}};
+    let f = SharedFile { sha256: p.sha256.clone(), size: len(file), name: p.name.clone(), version: p.version.clone(), kind: FileKind::Published };
+    match files::take(&f, file) {
+        Put::Done => Ok(()),
+        Put::NoRoom => Err(t!("there isn't enough room").into()),
+        Put::Later => Err("something else has to come first".into()),
+        Put::Wrong(e) | Put::Failed(e) => Err(e),
+    }
+}
+
+/// A PlayStation 3's own software, looked at by the console's runner.
+fn put_firmware(ctx: &Ctx, file: &Path) -> Result<(), String> {
+    let c = Console::Ps3;
+    if !c.has_program() {
+        return Err(t!("what {console} games run on isn't here", console = c.name()));
+    }
+    if crate::consoles::detect::look(file) != crate::consoles::detect::Seen::Firmware {
+        return Err(t!("the file isn't what it should be").into());
+    }
+    c.runner().take(ctx, c, file).unwrap_or_else(|| Err(t!("the file isn't what it should be").into())).map(|_| ())
+}
+
 fn put_one(ctx: &Ctx, w: What, p: &Part, file: &Path) -> Result<(), String> {
+    // (what another Pogue packed isn't its maker's file)
+    let name = if p.packed { format!("{}{}", given::PACKED, p.name) } else { p.name.clone() };
     let copy = |to: PathBuf| {
         std::fs::create_dir_all(to.parent().unwrap_or(Path::new("/"))).and_then(|()| std::fs::copy(file, &to)).map(|_| ()).map_err(|e| format!("{}: {e}", to.display())) // not translated: a path and the system's error
     };
     match w {
+        What::List if p.name != LIST => {
+            // (one that is here stays)
+            if p.name.strip_prefix("list/").and_then(files::list_at).is_some_and(|f| !f.is_file()) {
+                laid(p, file)?;
+            }
+        }
+        What::Font | What::Android => laid(p, file)?,
+        What::Known => {
+            if !knownapps::file().is_file() {
+                knownapps::take(&std::fs::read(file).map_err(|e| e.to_string())?)?;
+            }
+        }
+        What::Electron => {
+            let rt = Runtime::runner(RunnerKind::Main);
+            setup::install_electron(&rt, &p.version, file)?;
+            given::keep(&name, &p.version, &p.sha256, file);
+        }
         What::List => {
             let to = files::list_at("downloads.txt").filter(|_| wine_list(false).is_empty() && files::reads("downloads.txt", file));
             to.map_or(Ok(()), copy)?;
@@ -628,14 +1168,14 @@ fn put_one(ctx: &Ctx, w: What, p: &Part, file: &Path) -> Result<(), String> {
             if !runtime::installed_kinds().into_iter().any(|k| k.complete()) {
                 runtime::install_archive(ctx, &p.version, file)?;
                 ctx.ui(crate::jobs::UiEvent::RuntimeReady);
-                given::keep(&p.name, &p.version, &p.sha256, file);
+                given::keep(&name, &p.version, &p.sha256, file);
             }
             files::look_again();
         }
         What::DosBox => {
             if Runtime::dosbox().is_none() {
                 setup::install_dosbox(&p.version, file)?;
-                given::keep(&p.name, &p.version, &p.sha256, file);
+                given::keep(&name, &p.version, &p.sha256, file);
             }
         }
         What::Runtime => {
@@ -653,17 +1193,18 @@ fn put_one(ctx: &Ctx, w: What, p: &Part, file: &Path) -> Result<(), String> {
             if runners::place(part.name).is_none() {
                 let e = Entry { name: part.name.into(), version: p.version.clone(), sha256: p.sha256.clone(), sources: Vec::new() };
                 runners::put(ctx, &e, file)?;
-                given::keep(&p.name, &p.version, &p.sha256, file);
+                given::keep(&name, &p.version, &p.sha256, file);
             }
         }
         What::Art => {
             let mut head = [0; 8];
             let read = std::fs::File::open(file).and_then(|mut f| std::io::Read::read_exact(&mut f, &mut head));
-            if read.is_ok() && knownapps::is_picture(&head) {
+            // (one that came without a list to compare it with belongs to the list that came with it)
+            if read.is_ok() && knownapps::is_picture(&head) && knownapps::pictures().contains(&p.sha256) {
                 copy(knownapps::picture_at(&p.sha256))?;
             }
         }
-        What::Console(_) | What::Own => {}
+        What::Console(_) | What::Own | What::Live => {}
     }
     Ok(())
 }
@@ -779,5 +1320,42 @@ mod tests {
         let all = [part("psp/data"), part("framework/A/x64"), part("list/downloads.txt"), part("psp/runtime"), part("wine-pogue")];
         assert_eq!(in_order(&all).iter().map(|p| p.name.as_str()).collect::<Vec<_>>(), ["list/downloads.txt", "wine-pogue", "framework/A/x64", "psp/data", "psp/runtime"]);
         assert_eq!(shown(&all).iter().map(|s| s.1).collect::<Vec<_>>(), [20, 10, 20]);
+    }
+
+    fn thing(name: &str) -> Thing {
+        Thing { name: name.into(), size: 10, can: true, title: String::new() }
+    }
+
+    /// Lists aren't shown, and what the first setup downloads is one with wine-pogue.
+    #[test]
+    fn things_are_shown_by_kind() {
+        let g = groups(&["psp/runtime", "list/downloads_psp.txt", "framework/A/x64", "wine-pogue", "runner/ge-proton", "runner/steamrt4"].map(thing));
+        let all: Vec<Vec<&str>> = g.iter().map(|g| g.things.iter().map(|t| t.name.as_str()).collect()).collect();
+        assert!(!all.concat().contains(&"list/downloads_psp.txt"));
+        assert_eq!((all.len(), all.concat().len()), (3, 5), "{all:?}");
+        assert!(g.iter().any(|g| g.label == "What Windows games run on" && g.things.len() == 2));
+        assert!(g.iter().any(|g| g.label == "GE-Proton" && g.things.len() == 2));
+    }
+
+    #[test]
+    fn what_is_needed_first_comes_too() {
+        let all = ["wine-pogue", "framework/A/x64", "ps2/runtime"].map(thing);
+        let with = |name: &str, all: &[Thing], here: &[&str]| {
+            let mut names = vec![name.to_string()];
+            with_what_they_need(&mut names, all, &here.iter().map(|h| h.to_string()).collect::<Vec<_>>());
+            names
+        };
+        assert_eq!(with("framework/A/x64", &all, &[]), ["framework/A/x64", "wine-pogue"]);
+        // not what is here, nor what can't come
+        assert_eq!(with("framework/A/x64", &all, &["wine-pogue"]), ["framework/A/x64"]);
+        assert_eq!(with("framework/A/x64", &[Thing { can: false, ..thing("wine-pogue") }], &[]), ["framework/A/x64"]);
+        assert_eq!(with("own/ps2/bios.bin", &all, &[]), ["own/ps2/bios.bin", "ps2/runtime"]);
+    }
+
+    /// Only what is installed as it came can be packed again: nothing of a player's.
+    #[test]
+    fn only_programs_are_packed_again() {
+        assert!(["wine-pogue", "psp/runtime", "ps2/runtime"].into_iter().all(can_pack));
+        assert!(!["own/ps2/bios.bin", "framework/A/x64", "list/downloads_psp.txt", "psp/data", "ps3/firmware"].into_iter().any(can_pack));
     }
 }

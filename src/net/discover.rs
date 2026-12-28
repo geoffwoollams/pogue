@@ -41,6 +41,8 @@ fn yes() -> bool {
 pub struct Shown {
     pub offers: bool,
     pub player: bool,
+    /// Neither, but the computers connected with this one find it (family.rs).
+    pub family: bool,
 }
 
 pub struct Discovery {
@@ -92,8 +94,7 @@ impl Discovery {
                                         let id = s.txt_properties.get_property_val_str("id").unwrap_or("").to_string();
                                         let name = clean_name(s.txt_properties.get_property_val_str("name").unwrap_or(""));
                                         let v = clean_name(s.txt_properties.get_property_val_str("pogue").unwrap_or(""));
-                                        let addrs: Vec<SocketAddr> = s.addresses.iter().map(|a| a.to_ip_addr()).filter(|ip| super::reach::near(*ip))
-                                            .map(|ip| SocketAddr::new(ip, s.port)).collect();
+                                        let addrs: Vec<SocketAddr> = s.addresses.iter().filter(|a| super::reach::near(a.to_ip_addr())).map(|a| at(a, s.port)).collect();
                                         if valid_id(&id) && id != me && !addrs.is_empty() {
                                             let says = |k| s.txt_properties.get_property_val_str(k).map(|v| v == "1");
                                             let new = found(&peers, Peer { id, name, addrs, pogue: v, seen: Instant::now(), mdns: true,
@@ -138,6 +139,14 @@ impl Discovery {
         if let Ok(s) = UdpSocket::bind("127.0.0.1:0") {
             let _ = s.send_to(b"", SocketAddr::from(([127, 0, 0, 1], BROADCAST_PORT)));
         }
+    }
+}
+
+/// Where a Pogue is. (An address of a single cable or network says nothing without the interface it is on.)
+fn at(a: &mdns_sd::ScopedIp, port: u16) -> SocketAddr {
+    match a {
+        mdns_sd::ScopedIp::V6(v) if v.addr().segments()[0] & 0xffc0 == 0xfe80 => std::net::SocketAddrV6::new(*v.addr(), port, 0, v.scope_id().index).into(),
+        a => SocketAddr::new(a.to_ip_addr(), port),
     }
 }
 

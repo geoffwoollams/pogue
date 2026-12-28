@@ -151,6 +151,10 @@ impl Ready {
         (self.setup, self.android, self.wine, self.consoles) = (None, None, None, Default::default());
     }
 
+    pub(super) fn was_tried(&self) -> bool {
+        self.tried
+    }
+
     /// What is missing may be another thing than at the start.
     pub(super) fn look_again(&mut self) {
         self.tried = false;
@@ -508,7 +512,7 @@ impl Gui {
             });
             return;
         }
-        let (mut close, mut again) = (false, false);
+        let (mut close, mut again, mut elsewhere) = (false, false, false);
         egui::Frame::default().fill(fill).stroke(Stroke::new(1.0, edge)).corner_radius(12.0).inner_margin(egui::Margin::symmetric(16, 12)).show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| {
@@ -519,6 +523,7 @@ impl Gui {
                     } else {
                         close = super::close_button(ui, t!("Dismiss")).clicked();
                         again = failed && ui.button(t!("Try again")).clicked();
+                        elsewhere = failed && !updating && self.arcade.is_none() && ui.button(t!("Get it from another computer…")).clicked();
                     }
                     ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                         let title = if updating && busy { t!("Updating what your games run on") } else if updating && failed { t!("Some updates didn't finish") } else if updating { t!("The updates are in place") } else if busy { t!("Getting Pogue ready for every kind of game") } else if failed { t!("Some downloads didn't finish") } else { t!("Everything is ready to play") };
@@ -533,7 +538,9 @@ impl Gui {
             ui.add_space(8.0);
             self.ready_tiles(ui, &all, text);
         });
-        if again && updating {
+        if elsewhere {
+            self.open_family();
+        } else if again && updating {
             let failed: Vec<Kind> = all.iter().filter(|(_, n)| matches!(n, Now::Failed(_))).map(|(k, _)| *k).collect();
             // (all of them are asked for first: the first to begin starts the card again)
             self.update_again(&failed);

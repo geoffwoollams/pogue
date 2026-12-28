@@ -113,8 +113,9 @@ pub fn run() -> i32 {
         return 0;
     }
     let start = |s: &Settings| {
-        // (nobody is to see this player: nothing is listened for, nor said)
-        if !s.visible_to_players() {
+        // (nobody is to see this player, and no computer shares this library: nothing is listened for, nor said)
+        let (player, family) = (s.visible_to_players(), crate::net::family::is_there(s));
+        if !player && !family {
             return None;
         }
         let tx = std::sync::Mutex::new(tx.clone());
@@ -122,8 +123,9 @@ pub fn run() -> i32 {
             let _ = tx.lock().unwrap().send(Told::Net);
         });
         // (games sent by hand are asked about in the window: it isn't listed for them now)
-        let shown = crate::net::discover::Shown { offers: false, player: true };
-        crate::net::Service::start(&crate::net::lobby::player_name(s), shown, &hub, wake).map_err(|e| eprintln!("pogue: network: {e}")).ok()
+        let shown = crate::net::discover::Shown { offers: false, player, family };
+        let name = if player { crate::net::lobby::player_name(s) } else { crate::net::computer_name(s) };
+        crate::net::Service::start(&name, shown, &hub, wake).map_err(|e| eprintln!("pogue: network: {e}")).ok()
     };
     let mut service = start(&settings);
     quiet::works();

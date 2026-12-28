@@ -47,6 +47,10 @@ pub enum UiEvent {
     NetAskCode { transfer: String, peer: String, tries: u32, wrong: bool, reply: Sender<Option<String>> },
     /// Pairing for a transfer went through (or a try failed, with the tries left).
     NetPaired { transfer: String, ok: bool, tries: u32 },
+    /// A connected computer sends things that nothing here can compare with their makers' lists: take them all the same?
+    NetAskUnchecked { peer: String, what: String, reply: Sender<bool> },
+    /// Some of what games run on was put in place from another computer.
+    ThingsCame,
     /// Games received from another Pogue, to set up.
     NetReceived(Box<crate::net::receive::Received>),
 }

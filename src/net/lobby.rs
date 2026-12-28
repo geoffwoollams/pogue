@@ -153,7 +153,7 @@ fn picture(hexed: &str) -> Option<Picture> {
     (w <= PICTURE_SIDE && h <= PICTURE_SIDE).then(|| Picture { hexed: hexed.to_string(), rgba: Arc::new(rgba), size: [w as usize, h as usize] })
 }
 
-fn is_id(s: &str) -> bool {
+pub(super) fn is_id(s: &str) -> bool {
     s.len() == 32 && s.chars().all(|c| c.is_ascii_digit() || matches!(c, 'a'..='f'))
 }
 
@@ -161,13 +161,13 @@ fn new_id() -> String {
     hex(&identity::random::<16>())
 }
 
-fn short(s: &str) -> String {
+pub(super) fn short(s: &str) -> String {
     s.chars().filter(|c| !c.is_control()).take(200).collect()
 }
 
 impl Game {
     /// As the network gave it: names that can be shown, nothing long.
-    fn cleaned(mut self) -> Option<Game> {
+    pub(super) fn cleaned(mut self) -> Option<Game> {
         self.title = clean_title(&self.title);
         self.kind = short(&self.kind);
         self.key = short(&self.key);
@@ -222,6 +222,17 @@ impl Game {
             }
             _ => !self.key.is_empty() && self.key == o.key && self.edition == o.edition,
         }
+    }
+
+    /// Two are the same game (`is`) when they have one of these in common.
+    fn marks(&self) -> Vec<String> {
+        let of = format!("{}\n{}\n", self.kind, self.console.as_deref().unwrap_or_default());
+        if matches!(self.kind.as_str(), "windows" | "win3x" | "dos") {
+            let hash = self.exe_sha256.as_ref().map(|h| format!("{of}#{}", h.to_ascii_lowercase()));
+            let exe = self.exe.as_ref().map(|e| format!("{of}{}\n{}", e.to_ascii_lowercase(), crate::saves::norm(&self.title)));
+            return hash.into_iter().chain(exe).collect();
+        }
+        if self.key.is_empty() { Vec::new() } else { vec![format!("{of}{}\n{:?}", self.key, self.edition)] }
     }
 
     pub fn console(&self) -> Option<Console> {
@@ -416,8 +427,9 @@ struct State {
     visit: Option<Visit>,
     invites: Vec<Invitation>,
     happened: Vec<Happened>,
-    /// The library's games, by id.
+    /// The library's games, by id, and how often they were told.
     mine: Vec<(String, Game)>,
+    told: u64,
     pictures: HashMap<String, Picture>,
 }
 
@@ -426,6 +438,8 @@ type Wake = Arc<dyn Fn() + Send + Sync>;
 /// What Pogue knows about playing together, for as long as it runs.
 #[derive(Default)]
 pub struct Hub {
+    /// The computers connected with this one, and what goes between them (family.rs).
+    pub family: super::family::Family,
     state: Mutex<State>,
     net: Mutex<Option<(Identity, Arc<Mutex<Vec<Peer>>>, Wake)>>,
 }
@@ -480,17 +494,17 @@ impl Hub {
         *self.net.lock().unwrap() = Some((id, peers, wake));
     }
 
-    fn net(&self) -> Option<(Identity, Arc<Mutex<Vec<Peer>>>, Wake)> {
+    pub(super) fn net(&self) -> Option<(Identity, Arc<Mutex<Vec<Peer>>>, Wake)> {
         self.net.lock().unwrap().clone()
     }
 
-    fn wake(&self) {
+    pub(super) fn wake(&self) {
         if let Some((_, _, wake)) = self.net() {
             wake();
         }
     }
 
-    fn peer(&self, id: &str) -> Option<Peer> {
+    pub(super) fn peer(&self, id: &str) -> Option<Peer> {
         self.net()?.1.lock().unwrap().iter().find(|p| p.id == id).cloned()
     }
 
@@ -501,13 +515,28 @@ impl Hub {
     /// The library's games, to know which of the others' are here.
     pub fn set_library(&self, apps: &[App]) {
         let mine = apps.iter().filter_map(|a| Some((a.id(), Game::of(a)?))).collect();
-        self.lock().mine = mine;
+        let mut s = self.lock();
+        s.mine = mine;
+        s.told += 1;
+        drop(s);
         self.wake();
     }
 
     /// The same game in the library here: its id and how it is here.
     pub fn mine(&self, g: &Game) -> Option<(String, Game)> {
         self.lock().mine.iter().find(|(_, m)| m.is(g)).cloned()
+    }
+
+    /// Which of these are in the library here, by their places in the list. The answer is another once `told_library` is.
+    pub fn are_here<'a>(&self, games: impl Iterator<Item = &'a Game>) -> std::collections::HashSet<usize> {
+        let s = self.lock();
+        let mut known = std::collections::HashSet::new();
+        s.mine.iter().for_each(|(_, m)| known.extend(m.marks()));
+        games.enumerate().filter(|(_, g)| g.marks().iter().any(|m| known.contains(m))).map(|(n, _)| n).collect()
+    }
+
+    pub fn told_library(&self) -> u64 {
+        self.lock().told
     }
 
     // ------------------------------------------------------------------------------------------------------- who is there
@@ -792,6 +821,9 @@ impl Hub {
 
     /// Whether anybody here is downloading, or in a lobby: Pogue isn't restarted then.
     pub fn busy(&self) -> bool {
+        if !self.family.giving().is_empty() {
+            return true;
+        }
         let s = self.lock();
         s.visit.as_ref().is_some_and(|v| !matches!(v.standing, Standing::Out(_)))
             || s.host.as_ref().is_some_and(|h| !h.guests.is_empty() || h.invited.iter().any(|i| i.download.is_some_and(|d| d < 1.0)))
@@ -1230,7 +1262,7 @@ impl Host {
     }
 }
 
-fn plan(a: &App) -> Result<crate::bundle::Plan, String> {
+pub(super) fn plan(a: &App) -> Result<crate::bundle::Plan, String> {
     let rt = crate::runtime::Runtime::current(&crate::settings::Settings::load());
     let p = crate::bundle::plan_to_give(&rt, a)?;
     if p.manifest.games.len() == 1 { Ok(p) } else { Err("not one game".into()) }
@@ -1348,6 +1380,10 @@ pub fn fetch(ctx: &Ctx, hub: &Arc<Hub>, inv: &Invitation) -> Result<String, Stri
                 clean();
                 return Err(e);
             }
+            Err(receive::Stop::Shut(_)) => {
+                clean();
+                return Err(t!("The other computer sent something it shouldn't have").into());
+            }
         }
     };
     if let Err(e) = is_what_was_offered(&manifest, &inv.game) {
@@ -1360,7 +1396,7 @@ pub fn fetch(ctx: &Ctx, hub: &Arc<Hub>, inv: &Invitation) -> Result<String, Stri
 }
 
 /// Only that one game, of the kind it was said to be, and nothing beside it.
-fn is_what_was_offered(m: &crate::bundle::Manifest, g: &Game) -> Result<(), String> {
+pub(super) fn is_what_was_offered(m: &crate::bundle::Manifest, g: &Game) -> Result<(), String> {
     let one = m.games.len() == 1 && m.folders.len() <= 1 && m.runner.is_none() && m.dosbox.is_none();
     let same = m.games.iter().all(|i| i.kind == g.kind && i.console == g.console && i.saves.is_empty()
                                       && (i.kind != "store" || i.package.as_deref() == Some(g.key.as_str())));
@@ -1450,6 +1486,10 @@ mod tests {
         assert!(!g.is(&Game { console: Some("nds".into()), ..game() }) && !g.is(&Game { edition: Some(2), ..game() }));
         let w = |exe: &str, hash: Option<&str>, title: &str| Game { kind: "windows".into(), exe: Some(exe.into()), exe_sha256: hash.map(str::to_string), title: title.into(), ..Default::default() };
         assert!(w("a.exe", Some("AB"), "One").is(&w("b.exe", Some("ab"), "Two")));
+        for (a, b) in [(g.clone(), Game { edition: Some(2), ..game() }), (g.clone(), game()), (w("a.exe", Some("AB"), "One"), w("b.exe", Some("ab"), "Two")),
+                       (w("A.exe", None, "The Game"), w("a.exe", Some("x"), "the game!")), (w("a.exe", None, "One"), w("a.exe", None, "Two")), (g.clone(), Game { key: String::new(), ..game() })] {
+            assert_eq!(a.is(&b), a.marks().iter().any(|m| b.marks().contains(m)), "{a:?} {b:?}");
+        }
         assert!(w("A.exe", None, "The Game").is(&w("a.exe", Some("x"), "the game!")) && !w("a.exe", None, "One").is(&w("a.exe", None, "Two")));
     }
 }

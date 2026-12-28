@@ -6,8 +6,10 @@
 //! small pictures; the receiving Pogue asks its player, and reads nothing more until they accept. The first time a
 //! computer sends, the player there reads a pairing code to the sender's (pair.rs), unless it was trusted for good.
 //! Everything is encrypted (wire.rs) and every file checked against its SHA-256 before the games are set up from it
-//! (bundle.rs, as a .pogue bundle's). What's said is in proto.rs.
+//! (bundle.rs, as a .pogue bundle's). What's said is in proto.rs. Computers connected with each other once (family.rs) see
+//! each other's libraries and get games from them without anybody being asked.
 pub mod discover;
+pub mod family;
 pub mod identity;
 pub mod ignore;
 pub mod pair;
@@ -112,6 +114,10 @@ pub enum Event {
     Resume(Box<receive::Incoming>),
     /// An offer went away before it was answered (the sender cancelled, or the connection dropped).
     OfferGone(String),
+    /// Another computer wants to be connected with this one: the player is asked.
+    Connect(family::Asked),
+    /// It went away before it was answered.
+    ConnectGone(String),
 }
 
 /// The network side: the listener and discovery, while running.
@@ -135,7 +141,7 @@ impl Service {
         let mut port = 0;
         hub.connected(id.clone(), peers.clone(), wake.clone());
         let mut error = None;
-        if shown.offers || shown.player {
+        if shown.offers || shown.player || shown.family {
             match receive::listen(id.clone(), hub.clone(), stop.clone(), tx.clone(), wake.clone()) {
                 Ok(p) => port = p,
                 Err(e) => error = Some(e),

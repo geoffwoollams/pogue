@@ -91,6 +91,13 @@ fn kept(sha256: &str, cache: &Path) -> Option<PathBuf> {
 
 /// None: `stop` said so. What was read by then is remembered.
 pub fn all(stop: &dyn Fn() -> bool) -> Option<Vec<Given>> {
+    let mut f = Found { out: things(stop), stop, sums: BTreeMap::new() };
+    games(&mut f);
+    (!stop()).then_some(f.out)
+}
+
+/// All of it but the games: for other computers of the same home too (net/parts.rs).
+pub(crate) fn things(stop: &dyn Fn() -> bool) -> Vec<Given> {
     let file = super::dir().join("gives.json");
     let mut f = Found { out: Vec::new(), stop, sums: read_json(&file) };
     let before = f.sums.clone();
@@ -131,8 +138,7 @@ pub fn all(stop: &dyn Fn() -> bool) -> Option<Vec<Given>> {
             eprintln!("pogue: arcade mode: {e}");
         }
     }
-    games(&mut f);
-    (!stop()).then_some(f.out)
+    f.out
 }
 
 fn wine(f: &mut Found, kept_by_name: &BTreeMap<String, given::Kept>) {

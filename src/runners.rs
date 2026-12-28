@@ -328,6 +328,11 @@ fn unpack(ctx: &Ctx, file: &Path, to: &Path) -> Result<(), String> {
         let f = std::fs::File::open(file).map_err(|e| bad(e.to_string()))?;
         return unpack_from(ctx, flate2::read::MultiGzDecoder::new(std::io::BufReader::new(f)), to).map_err(bad);
     }
+    if head != *b"\xfd7zXZ\0" {
+        // (another Pogue packed it: net/parts.rs)
+        let f = std::fs::File::open(file).map_err(|e| bad(e.to_string()))?;
+        return unpack_from(ctx, std::io::BufReader::new(f), to).map_err(bad);
+    }
     let mut xz = Command::new("xz").args(["-dc", "-T0"]).arg(file).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn()
         .map_err(|e| t!("couldn't start {command}: {error}", command = "xz", error = e))?;
     let r = unpack_from(ctx, xz.stdout.take().unwrap(), to);

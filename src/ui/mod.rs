@@ -20,6 +20,7 @@ mod sidebar;
 mod tint;
 mod game_menu;
 mod nearby;
+mod family;
 mod nav;
 mod tutorial;
 mod visitor;
@@ -164,6 +165,8 @@ pub enum BannerAction {
     CancelJob(usize),
     /// Open "Playing nearby".
     Nearby,
+    /// Open "Shared libraries".
+    Family,
     /// "Not now" to the invite to this lobby.
     Decline(String),
 }
@@ -381,6 +384,7 @@ pub struct Gui {
     asked_check: Option<AskedCheck>,
     pub(super) check_result: Option<CheckResult>,
     nearby: nearby::Nearby,
+    family: family::Family,
     /// Playing together (net/lobby.rs, nearby.rs).
     hub: Arc<crate::net::lobby::Hub>,
     picks_tx: Sender<(Pick, PathBuf)>,
@@ -609,6 +613,7 @@ impl Gui {
             asked_check: None,
             check_result: None,
             nearby: Default::default(),
+            family: Default::default(),
             hub: crate::net::lobby::Hub::new(),
             picks_tx,
             skin_texture: None,
@@ -854,7 +859,7 @@ impl Gui {
     /// Once wine-pogue is here: Pogue's prefixes made and every runtime and framework downloaded, in the background
     /// (setup.rs), until that has gone through once for this wine-pogue version (a new one may download more).
     fn first_setup(&mut self) {
-        if self.setup_done() || !self.rt.installed() || self.runtime_job.is_some()
+        if self.setup_done() && !self.state.encoder_later || !self.rt.installed() || self.runtime_job.is_some()
             || self.jobs.list.iter().any(|j| j.title == crate::setup::JOB_TITLE && matches!(j.state, JobState::Queued | JobState::Running)) {
             return;
         }
@@ -1093,7 +1098,7 @@ impl Gui {
                 Err(e) => {
                     if !self.rt.installed() {
                         self.banner_with(Level::Error, t!("wine-pogue isn't installed yet, and {e}.", e),
-                                         vec![(t!("Try again").into(), BannerAction::RetryChecks)]);
+                                         vec![(t!("Try again").into(), BannerAction::RetryChecks), (t!("Get it from another computer…").into(), BannerAction::Family)]);
                     }
                 }
             }
@@ -1400,6 +1405,19 @@ impl Gui {
                 UiEvent::NetAskCode { transfer, peer, tries, wrong, reply } => self.net_ask_code(transfer, peer, tries, wrong, reply),
                 UiEvent::NetPaired { transfer, ok, tries } => self.net_paired(&transfer, ok, tries),
                 UiEvent::NetReceived(r) => self.net_received(*r),
+                UiEvent::NetAskUnchecked { peer, what, reply } => self.family_ask_unchecked(peer, what, reply),
+                UiEvent::ThingsCame => {
+                    self.rt = Runtime::current(&self.settings);
+                    self.rt_version = self.rt.wine_version();
+                    if self.rt.installed() {
+                        self.banners.retain(|b| !b.actions.iter().any(|(_, a)| matches!(a, BannerAction::RetryChecks)));
+                    }
+                    self.reload_apps(None);
+                    // (otherwise it begins by itself now)
+                    if self.ready.was_tried() {
+                        self.first_setup();
+                    }
+                }
                 UiEvent::NeedsBios => self.ask_bios(None),
                 UiEvent::RuntimeReady => {
                     self.rt = Runtime::current(&self.settings);
@@ -1426,6 +1444,7 @@ impl Gui {
                 let saved = State::load();
                 self.state.first_setup_done = saved.first_setup_done;
                 self.state.first_setup_for = saved.first_setup_for;
+                self.state.encoder_later = saved.encoder_later;
             }
             if let Some((id, _)) = &self.runtime_job {
                 if !self.jobs.list.iter().any(|j| j.id == *id && matches!(j.state, JobState::Queued | JobState::Running)) {
@@ -2613,6 +2632,7 @@ impl eframe::App for Gui {
         if self.frames > 5 {
             self.net_poll(ctx);
             self.net_windows(ctx);
+            self.family_windows(ctx);
             self.nearby_test(ctx);
         }
         self.focus_ring(ctx);
@@ -2845,6 +2865,10 @@ impl Gui {
                                 self.scan_existing();
                                 ui.close_menu();
                             }
+                            if self.arcade.is_none() && ui.button(t!("From another computer in your home…")).clicked() {
+                                self.open_family();
+                                ui.close_menu();
+                            }
                         }).response
                     }).inner;
                     let r = r.on_disabled_hover_ui(|ui| { ui.label(self.why_no_install()); });
@@ -2930,7 +2954,7 @@ impl Gui {
     /// Anything to show under the top bar (what banners_ui shows).
     fn has_banners(&self) -> bool {
         // (wine-pogue's download or update shows in the Updating popup only)
-        (!self.rt.installed() && !self.rt.managed()) || !self.missing_deps.is_empty() || !self.banners.is_empty() || self.ready_shows()
+        (!self.rt.installed() && !self.rt.managed()) || !self.missing_deps.is_empty() || !self.banners.is_empty() || self.ready_shows() || self.is_giving()
     }
 
     /// The notices, floating over the foot of the library (`area`): they never move the library or the sidebar.
@@ -2948,6 +2972,7 @@ impl Gui {
                 if !matches!(self.dialog, Some(Dialog::Welcome(_) | Dialog::Tutorial(_))) && !self.updating() {
                     self.ready_card(ui);
                 }
+                self.giving_ui(ui);
                 self.banners_ui(ui);
             });
     }
@@ -3143,6 +3168,7 @@ impl Gui {
                 BannerAction::ShowOutput(id) => self.output_job = Some(id),
                 BannerAction::CancelJob(id) => self.jobs.cancel(id),
                 BannerAction::Nearby => self.open_nearby(None),
+                BannerAction::Family => self.open_family(),
                 BannerAction::Decline(room) => self.decline(&room),
                 BannerAction::SubmitReport(app, log) => {
                     let wine = self.rt.wine_version().unwrap_or_else(|| "?".into());

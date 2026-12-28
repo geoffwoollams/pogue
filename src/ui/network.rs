@@ -47,7 +47,8 @@ impl Gui {
         }
         let wake = self.wake();
         let name = crate::net::shown_name(&self.settings);
-        let shown = crate::net::discover::Shown { offers: self.settings.takes_offers(), player: self.settings.visible_to_players() };
+        self.hub.family.set_can_ask(self.arcade.is_none());
+        let shown = crate::net::discover::Shown { offers: self.settings.takes_offers(), player: self.settings.visible_to_players(), family: false };
         match crate::net::Service::start(&name, shown, &self.hub, std::sync::Arc::new(wake)) {
             Ok(s) => {
                 if let Some(e) = &s.error {
@@ -87,6 +88,8 @@ impl Gui {
                         self.net_receive(*inc, st.choice, None, title);
                     }
                 }
+                crate::net::Event::Connect(a) => self.family_asked(ctx, a),
+                crate::net::Event::ConnectGone(key) => self.family_ask_gone(&key),
                 crate::net::Event::OfferGone(transfer) => {
                     if let Some(i) = self.net_offers.iter().position(|o| o.inc.transfer == transfer && o.code.is_none()) {
                         let o = self.net_offers.remove(i);
@@ -152,6 +155,7 @@ impl Gui {
     }
 
     pub(super) fn net_paired(&mut self, transfer: &str, ok: bool, tries: u32) {
+        self.family_paired(transfer, ok, tries);
         if ok {
             self.net_offers.retain(|o| o.inc.transfer != transfer);
             self.net_codes.retain(|c| c.transfer != transfer);
@@ -498,6 +502,8 @@ impl Gui {
                 }
             });
         }
+        ui.add_space(6.0);
+        self.family_settings(ui);
         if before != (self.settings.network_visible, self.settings.network_name.clone()) {
             self.settings.save();
             self.net_dirty = Some(std::time::Instant::now());
