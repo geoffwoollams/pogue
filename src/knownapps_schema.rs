@@ -72,7 +72,7 @@ pub const FIELDS: &[Field] = &[
     Field { key: "runner", label: "Run it with", help: "wine-pogue's Wine, or Proton through umu-run",
             kind: Kind::Choice(&[("WinePogue", "wine-pogue's Wine"), ("Umu", "Proton (umu-run)")]), games: &[For::Windows], since: FIRST_VERSION },
     Field { key: "runner_family", label: "Another runner", help: "One the player downloads in Settings; until then, and in an older Pogue, the one above (null: the one above)",
-            kind: Kind::Choice(&[("wine", "Wine"), ("ge-proton", "GE-Proton")]), games: &[For::Windows], since: "0.9.2" },
+            kind: Kind::Choice(&[("wine-pogue", "wine-pogue, whatever the player's default is"), ("wine", "Wine"), ("ge-proton", "GE-Proton")]), games: &[For::Windows], since: "0.9.2" },
     Field { key: "dxvk_hud", label: "Show the frame rate (DXVK)", help: "", kind: Kind::Bool, games: &[For::Windows], since: FIRST_VERSION },
     Field { key: "mangohud", label: "MangoHud overlay", help: "Only where MangoHud is installed", kind: Kind::Bool, games: WIN, since: FIRST_VERSION },
     Field { key: "gamemode", label: "GameMode", help: "Only where GameMode is installed", kind: Kind::Bool, games: WIN, since: FIRST_VERSION },

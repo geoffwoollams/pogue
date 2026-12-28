@@ -147,7 +147,7 @@ impl Plan {
         }
         if g.runner == Runner::Umu {
             ctx.warning(t!("{title} runs with Proton here: the copy runs it with wine-pogue's Wine", title = req.title));
-        } else if let Some(f) = g.runner.family() {
+        } else if let Some(f) = crate::runners::effective(&g).family() {
             ctx.warning(t!("{title} runs with {runner} here: the copy runs it with wine-pogue's Wine", title = req.title, runner = f.name()));
         }
         let src_user = crate::saves::user_dir(&prefix).and_then(|u| u.file_name().map(|n| n.to_string_lossy().to_string()))

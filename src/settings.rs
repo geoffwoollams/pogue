@@ -68,6 +68,9 @@ pub struct Settings {
     pub update_prefixes_now: bool,
     /// A newly added game or app gets a prefix of its own (prefixes/apps/) instead of a shared one.
     pub own_prefixes: bool,
+    /// Windows games without a runner of their own choice begin on GE-Proton, once it is here, rather than on wine-pogue
+    /// (runners.rs, stands_for).
+    pub ge_proton_by_default: bool,
     pub view: ViewMode,
     pub sort: SortBy,
     /// The top bar's filter.
@@ -299,6 +302,7 @@ impl Default for Settings {
             auto_update_runtime: true,
             update_prefixes_now: false,
             own_prefixes: false,
+            ge_proton_by_default: false,
             view: ViewMode::Grid,
             sort: SortBy::Name,
             filter: GameFilter::All,

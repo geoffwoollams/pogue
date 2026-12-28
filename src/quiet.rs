@@ -349,9 +349,10 @@ impl Helper {
             for c in &found.consoles {
                 self.put(&daily::console_name(*c), |ctx| c.set_up(ctx))?;
             }
-            for f in &found.runners {
-                self.put(f.name(), |ctx| crate::runners::set_up(ctx, *f))?;
-            }
+        }
+        // (the default one that isn't here yet was asked for)
+        for f in found.runners.iter().filter(|f| settings.auto_update_runtime || !f.installed()) {
+            self.put(f.name(), |ctx| crate::runners::set_up(ctx, *f))?;
         }
         Ok(false)
     }

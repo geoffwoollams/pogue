@@ -9,7 +9,7 @@ use crate::apps::App;
 use crate::others::Source;
 use crate::peicon::ExeKind;
 use crate::wingames::{self, Program, Runner, WinGame};
-use crate::{paths, util};
+use crate::{paths, runners, util};
 use eframe::egui::{self, RichText};
 use std::path::{Path, PathBuf};
 
@@ -104,7 +104,7 @@ impl Gui {
         };
         let prefix = in_prefix.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| new_prefix_for(self.settings.own_prefixes, &title, &path));
         self.ask(Dialog::AddWindows(WinForm { path: path.clone(), kind, title, prefix, programs: vec![path], choice: 0,
-                                              runner: Runner::WinePogue, launcher: self.settings.install_launcher, in_prefix }));
+                                              runner: Runner::Default, launcher: self.settings.install_launcher, in_prefix }));
     }
 
     /// Offer a folder a Windows game is installed in. A folder holding several games Pogue's list knows (a Windows
@@ -146,7 +146,7 @@ impl Gui {
             .unwrap_or_else(|| wingames::title_from_exe(&programs[0]));
         let prefix = in_prefix.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| new_prefix_for(self.settings.own_prefixes, &title, &programs[0]));
         self.ask(Dialog::AddWindows(WinForm { path: dir, kind: WinKind::Folder, title, prefix, programs, choice: 0,
-                                              runner: Runner::WinePogue, launcher: self.settings.install_launcher, in_prefix }));
+                                              runner: Runner::Default, launcher: self.settings.install_launcher, in_prefix }));
         true
     }
 
@@ -214,7 +214,7 @@ impl Gui {
         }
         let program = if f.kind == WinKind::Installer { Some(&f.path) } else { f.programs.get(f.choice) };
         let windows = program.is_some_and(|p| wingames::GameKind::of(p) == wingames::GameKind::Windows);
-        if let Some(r) = super::runners::choice(ui, &mut f.runner, windows) {
+        if let Some(r) = super::runners::choice(ui, &mut f.runner, program.map(|p| runners::begins_on(Runner::Default, p).0).unwrap_or_default(), windows) {
             self.runner_set_up(r);
         }
         if let Some(exe) = f.programs.get(f.choice) {
@@ -273,9 +273,11 @@ impl Gui {
             WinKind::Installer => {
                 let (runner, launcher, installer) = (f.runner, f.launcher, f.path.clone());
                 self.jobs.queue(t!("Installing {title}", title), move |ctx| {
-                    let programs = wingames::run_installer(ctx, &rt, &installer, &prefix, runner)?;
+                    // (what it is set to run on now: the game stays on the same)
+                    let (on, began_on) = runners::begins_on(runner, &installer);
+                    let programs = wingames::run_installer(ctx, &rt, &installer, &prefix, on)?;
                     let n = programs.len();
-                    ctx.ui(crate::jobs::UiEvent::WinInstalled(WinInstalled { title, prefix, programs, runner, launcher, created, cd_image: String::new() }));
+                    ctx.ui(crate::jobs::UiEvent::WinInstalled(WinInstalled { title, prefix, programs, runner, began_on, launcher, created, cd_image: String::new() }));
                     Ok(if n == 0 { t!("The installer finished, but no program was found: choose it").into() } else { t!("The installer finished").into() })
                 });
             }
@@ -481,7 +483,7 @@ impl Gui {
             } else {
                 PathBuf::from(new_prefix_for(false, &title, &exe))
             });
-            games.push(WinGame { id, title, exe, prefix, created_prefix: own, runner: Runner::WinePogue, ..Default::default() });
+            games.push(WinGame { id, title, exe, prefix, created_prefix: own, runner: Runner::Default, ..Default::default() });
         }
         match games.len() {
             0 => {}
@@ -999,7 +1001,7 @@ impl Gui {
             if let Some(p) = inst.programs.get(*choice) {
                 if ui.button(RichText::new(t!("Add it")).bold()).clicked() || super::enter_confirms(ui) {
                     let g = WinGame { id: wingames::new_id(&inst.title), title: inst.title.trim().to_string(), exe: p.exe.clone(), args: p.args.clone(),
-                                      workdir: p.workdir.clone(), prefix: inst.prefix.clone(), created_prefix: inst.created, runner: inst.runner,
+                                      workdir: p.workdir.clone(), prefix: inst.prefix.clone(), created_prefix: inst.created, runner: inst.runner, began_on: inst.began_on.clone(),
                                       cd_image: inst.cd_image.clone(), ..Default::default() };
                     self.queue_win_add(g, inst.launcher);
                     return Outcome::Close;
@@ -1434,7 +1436,8 @@ impl Gui {
             });
         }
         // (what only wine-pogue's Wine knows)
-        let ours = g.runner == Runner::WinePogue || g.kind() != wingames::GameKind::Windows;
+        let default = runners::effective(&WinGame { runner: Runner::Default, ..g.clone() });
+        let ours = g.kind() != wingames::GameKind::Windows || runners::effective(g) == Runner::WinePogue && runners::chosen(g).is_none();
         if g.kind() != wingames::GameKind::Dos && ours {
             super::pointer_choice(ui, &mut g.pointer);
         }
@@ -1474,7 +1477,7 @@ impl Gui {
         }
         if full {
             let windows = g.kind() == wingames::GameKind::Windows;
-            get_runner = super::runners::choice(ui, &mut g.runner, windows);
+            get_runner = super::runners::choice(ui, &mut g.runner, default, windows);
             // the program to start, from those in its install folder (a launcher, the game, a tool beside it); the game
             // keeps its name and icon
             let dir = g.install_dir();

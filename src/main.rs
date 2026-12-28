@@ -498,7 +498,12 @@ fn main() {
                 // for testing: run a Windows installer in PREFIX (made if needed) as the add dialog's Installer does,
                 // and print the programs it installed
                 let (Some(installer), Some(prefix)) = (args.next(), args.next()) else { std::process::exit(2) };
-                let runner = args.next().and_then(|k| runners::Family::from_key(&k)).map_or(wingames::Runner::WinePogue, wingames::Runner::Other);
+                let runner = match args.next() {
+                    None => wingames::Runner::Default,
+                    Some(k) => runners::Family::from_key(&k).map_or(wingames::Runner::WinePogue, wingames::Runner::Other),
+                };
+                let (runner, began_on) = runners::begins_on(runner, std::path::Path::new(&installer));
+                println!("began on: {began_on:?}");
                 let rt = runtime::Runtime::current(&settings::Settings::load());
                 let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
                 jobs.queue("test", move |ctx| { // not translated: a job run in the terminal (CLI), its title never shown

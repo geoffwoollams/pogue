@@ -1511,7 +1511,7 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
             g.runner = Runner::WinePogue;
         }
         // (it is remembered: once that runner is here, the game runs on it)
-        if let Some(f) = g.runner.family().filter(|f| !f.installed()) {
+        if let Some(f) = crate::runners::chosen(&g).filter(|f| !f.installed()) {
             ctx.warning(t!("{title} is set to run with {runner}, which isn't here: until you download it in Settings, it runs with wine-pogue's Wine", title, runner = f.name()));
         }
         g.exe_hash = None;

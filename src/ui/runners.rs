@@ -51,7 +51,11 @@ impl Gui {
             return;
         }
         ui.label(RichText::new(t!("Other runners for Windows games")).bold());
-        ui.dim(t!("Windows games run with wine-pogue unless you choose another runner in a game's options. Store apps, DOS and Windows 3.x games always run with wine-pogue."));
+        ui.dim(if self.settings.ge_proton_by_default {
+            t!("New Windows games run with GE-Proton, as set under Advanced, unless you choose another runner in a game's options. Store apps, DOS and Windows 3.x games always run with wine-pogue.")
+        } else {
+            t!("Windows games run with wine-pogue unless you choose another runner in a game's options. Store apps, DOS and Windows 3.x games always run with wine-pogue.")
+        });
         for f in Family::ALL {
             ui.add_space(4.0);
             let version = f.version();
@@ -84,6 +88,8 @@ impl Gui {
             if ask {
                 self.runners.removing = Some((f, runners::games_of(f)));
             }
+            // (it would be fetched again)
+            let default = f == Family::GeProton && self.settings.ge_proton_by_default;
             if let Some((_, games)) = self.runners.removing.filter(|(r, _)| *r == f) {
                 if version.is_none() || busy.is_some() {
                     self.runners.removing = None;
@@ -94,9 +100,16 @@ impl Gui {
                     n => tn!(n as u64, "Remove {runner} from this computer? {n} game uses it, and runs with wine-pogue from then on.",
                              "Remove {runner} from this computer? {n} games use it, and run with wine-pogue from then on.", runner = f.name()),
                 });
+                if default {
+                    ui.colored_label(theme::warn(ui), t!("New Windows games run with wine-pogue again too: \"Default win32 games to use GE-Proton runner\" is switched off with it."));
+                }
                 ui.horizontal(|ui| {
                     if ui.button(RichText::new(t!("Remove")).color(theme::red(ui))).clicked() {
                         self.runners.removing = None;
+                        if default {
+                            self.settings.ge_proton_by_default = false;
+                            self.settings.save();
+                        }
                         self.jobs.queue(t!("Removing {runner}", runner = f.name()), move |_| runners::remove(f));
                     }
                     if ui.button(t!("Cancel")).clicked() {
@@ -110,27 +123,76 @@ impl Gui {
     }
 }
 
-/// Which runner a Windows game has. The one that is to be downloaded, if the player asks for that here.
-pub(super) fn choice(ui: &mut egui::Ui, runner: &mut Runner, windows: bool) -> Option<Family> {
+impl Gui {
+    /// GE-Proton as the default: ticked, it is downloaded. Without the internet games go on with wine-pogue until it is here.
+    pub(super) fn default_runner_settings(&mut self, ui: &mut egui::Ui) {
+        if !runners::exist_here() {
+            return;
+        }
+        let f = Family::GeProton;
+        let mut hint = t!("Ordinary Windows games, 32-bit and 64-bit, that have no runner chosen in their options and haven't been started yet. Those you have played stay on the \
+                           runner they have, and what is installed from a disc image begins with wine-pogue. Store apps, DOS and Windows 3.x games always run with it.").to_string();
+        if !f.installed() {
+            hint = format!("{hint}\n{}", t!("Ticking this downloads GE-Proton ({size}).", size = util::human_size(f.size())));
+        }
+        if super::check(ui, &mut self.settings.ge_proton_by_default, t!("Default win32 games to use GE-Proton runner")).on_hover_text(hint).changed() {
+            self.settings.save();
+            if self.settings.ge_proton_by_default && !f.installed() {
+                self.runner_set_up(f);
+            }
+        }
+        if self.settings.ge_proton_by_default && !f.installed() {
+            let line = match self.runner_job(f).map(|j| (j.progress, j.step.clone())) {
+                Some((Some(p), step)) => t!("{step}: {percent}%", step, percent = (p * 100.0) as u32),
+                Some((None, step)) => step,
+                None => t!("GE-Proton isn't here yet: games run with wine-pogue. Pogue tries again when it next looks for updates.").into(),
+            };
+            ui.dim(line);
+        }
+    }
+
+    /// A game starts that would have begun on the default runner, were it here: it is looked for again, without a word when
+    /// there is no internet.
+    pub(super) fn default_runner_wanted(&mut self, f: Family) {
+        if crate::arcade::is_on() || self.runner_job(f).is_some() {
+            return;
+        }
+        let (checks, wake) = (self.checks.clone(), self.wake());
+        std::thread::spawn(move || {
+            if runners::online_list().is_ok() {
+                checks.lock().unwrap().runners.push(f);
+                wake();
+            }
+        });
+    }
+}
+
+/// Which runner a Windows game has, and what the default is for it. The one that is to be downloaded, if the player asks for that
+/// here.
+pub(super) fn choice(ui: &mut egui::Ui, runner: &mut Runner, default: Runner, windows: bool) -> Option<Family> {
     let umu = wingames::umu().is_some();
     let others = windows && runners::exist_here();
-    if !umu && !others && *runner == Runner::WinePogue {
+    if !umu && !others && matches!(*runner, Runner::WinePogue | Runner::Default) {
         return None;
     }
+    let label = |r: Runner| match r {
+        Runner::Default => t!("Default ({runner})", runner = crate::i18n::tr(default.label())),
+        r => crate::i18n::tr(r.label()).to_string(),
+    };
     ui.horizontal(|ui| {
         ui.label(t!("Run it with"));
-        egui::ComboBox::from_id_salt("runner").selected_text(crate::i18n::tr(runner.label())).width(200.0).show_ui(ui, |ui| {
-            let mut all = vec![Runner::WinePogue];
+        egui::ComboBox::from_id_salt("runner").selected_text(label(*runner)).width(230.0).show_ui(ui, |ui| {
+            let mut all = vec![Runner::Default, Runner::WinePogue];
             all.extend(Family::ALL.into_iter().filter(|_| others).map(Runner::Other));
             if umu || *runner == Runner::Umu {
                 all.push(Runner::Umu);
             }
             for r in all {
-                ui.selectable_value(runner, r, crate::i18n::tr(r.label()));
+                ui.selectable_value(runner, r, label(r));
             }
         });
     }).response.on_hover_text(t!("wine-pogue's Wine comes with Pogue, and suits most games. Another one can help with a game that doesn't run well on it."));
-    let f = runner.family().filter(|_| others)?;
+    let f = if *runner == Runner::Default { default } else { *runner }.family().filter(|_| others)?;
     ui.dim(limits());
     if f == Family::Wine {
         ui.dim(about(f));

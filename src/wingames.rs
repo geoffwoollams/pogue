@@ -15,8 +15,10 @@ use std::process::{Command, Stdio};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Runner {
-    /// wine-pogue's own Wine build, with DXVK and vkd3d-proton put in the prefix ("WineUwp" in games saved before 0.5).
+    /// None chosen: what stands for that is up to runners.rs.
     #[default]
+    Default,
+    /// wine-pogue's own Wine build, with DXVK and vkd3d-proton put in the prefix ("WineUwp" in games saved before 0.5).
     WinePogue,
     /// umu-run: Proton, as Steam runs Windows games (it sets the prefix up itself, and downloads Proton the first time).
     Umu,
@@ -24,10 +26,13 @@ pub enum Runner {
     Other(Family),
 }
 
+/// What a game's file calls wine-pogue where it was chosen (`runner_family`) or begun on (`began_on`).
+pub const OURS: &str = "wine-pogue";
+
 /// A game's file names a family beside `runner`, which is wine-pogue then: a Pogue that doesn't know families reads it too,
-/// and plays the game on that.
+/// and plays the game on that. Without a family nothing was chosen.
 mod saved_runner {
-    use super::{Family, Runner};
+    use super::{Family, Runner, OURS};
     use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
     #[derive(Serialize, Deserialize, Default)]
@@ -46,14 +51,20 @@ mod saved_runner {
     }
 
     pub fn serialize<S: Serializer>(r: &Runner, s: S) -> Result<S::Ok, S::Error> {
-        Saved { runner: if *r == Runner::Umu { Known::Umu } else { Known::WinePogue }, runner_family: r.family().map(|f| f.key().into()) }.serialize(s)
+        Saved { runner: if *r == Runner::Umu { Known::Umu } else { Known::WinePogue },
+                runner_family: match r {
+                    Runner::WinePogue => Some(OURS.into()),
+                    _ => r.family().map(|f| f.key().into()),
+                } }.serialize(s)
     }
     pub fn deserialize<'d, D: Deserializer<'d>>(d: D) -> Result<Runner, D::Error> {
         let s = Saved::deserialize(d)?;
-        Ok(match (s.runner_family.as_deref().and_then(Family::from_key), s.runner) {
+        let family = s.runner_family.as_deref();
+        Ok(match (family.and_then(Family::from_key), s.runner) {
             (Some(f), _) => Runner::Other(f),
             (None, Known::Umu) => Runner::Umu,
-            (None, Known::WinePogue) => Runner::WinePogue,
+            (None, Known::WinePogue) if family == Some(OURS) => Runner::WinePogue,
+            (None, Known::WinePogue) => Runner::Default,
         })
     }
 }
@@ -71,7 +82,7 @@ impl Runner {
     }
     pub fn label(self) -> &'static str {
         match self {
-            Runner::WinePogue => t!("wine-pogue's Wine"),
+            Runner::WinePogue | Runner::Default => t!("wine-pogue's Wine"),
             Runner::Other(f) => f.name(),
             Runner::Umu => "Proton (umu-run)",
         }
@@ -124,6 +135,9 @@ pub struct WinGame {
     pub created_prefix: bool,
     #[serde(flatten, with = "saved_runner")]
     pub runner: Runner,
+    /// The runner it began on without one chosen for it (a family's key, or OURS): it stays there, whatever the default is later.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub began_on: Option<String>,
     pub mangohud: bool,
     pub gamemode: bool,
     pub dxvk_hud: bool,
@@ -329,6 +343,10 @@ impl WinGame {
     pub fn save(&self) -> Result<(), String> {
         let mut g = self.clone();
         g.kind = Some(self.kind());
+        // (noted as it started, maybe since this one was read)
+        if g.began_on.is_none() {
+            g.began_on = load(&self.id).and_then(|g| g.began_on);
+        }
         let data = serde_json::to_vec_pretty(&g).map_err(|e| e.to_string())?;
         util::write_atomic(&self.file(), &data).map_err(|e| t!("couldn't save {file}: {e}", file = self.file().display(), e))
     }
@@ -762,6 +780,8 @@ pub struct Installed {
     pub prefix: PathBuf,
     pub programs: Vec<Program>,
     pub runner: Runner,
+    /// The one the installer ran on, where none was chosen (`WinGame::began_on`).
+    pub began_on: Option<String>,
     pub launcher: bool,
     /// Pogue made the prefix for this installer.
     pub created: bool,
@@ -987,7 +1007,7 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, installer: &Path, prefix: &Path, r
     let msi = installer.extension().map(|e| e.eq_ignore_ascii_case("msi")).unwrap_or(false);
     ctx.step(t!("Installer running: finish it in its own window ({file})", file = installer.file_name().unwrap_or_default().to_string_lossy()));
     let mut c = match runner {
-        Runner::WinePogue => {
+        Runner::WinePogue | Runner::Default => {
             let mut c = Command::new(rt.wine_bin().join("wine"));
             wine_env(&mut c, rt, prefix);
             c
@@ -1105,7 +1125,7 @@ fn dos_name(name: &std::ffi::OsStr) -> Option<String> {
 /// Wait until nothing runs in the prefix any more (or until `stop` says so).
 fn wait_prefix(rt: &Runtime, prefix: &Path, runner: Runner, mut stop: Option<&mut dyn FnMut() -> bool>) {
     match runner {
-        Runner::WinePogue => {
+        Runner::WinePogue | Runner::Default => {
             let mut c = Command::new(rt.wine_bin().join("wineserver"));
             c.arg("-w");
             wine_env(&mut c, rt, prefix);
@@ -1172,7 +1192,7 @@ pub fn add(ctx: &Ctx, rt: &Runtime, g: &WinGame, launcher: bool) -> Result<Strin
     if !g.exe.is_file() {
         return Err(t!("{file} doesn't exist", file = g.exe.display()));
     }
-    check_32bit(rt, &g.exe, g.runner)?;
+    check_32bit(rt, &g.exe, runners::effective(g))?;
     ensure_prefix(ctx, rt, &g.prefix, g.runner)?;
     ctx.step(t!("Taking its icon from its program"));
     match save_icon(rt, &g.exe, &g.icon()) {
@@ -1538,7 +1558,7 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     }
     crate::runtime::wait_for_prefix(&g.prefix);
     let fail = |session: play::Session, e: String| session.failed(127, e, None);
-    if let Err(e) = check_32bit(rt, &g.exe, g.runner) {
+    if let Err(e) = check_32bit(rt, &g.exe, runners::effective(g)) {
         return fail(session, e);
     }
     if !g.exe.is_file() {
@@ -1547,7 +1567,16 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     let (log, file) = play::new_log(key);
     let mut managed = false;
     let runner = runners::effective(g);
-    if let Some(f) = g.runner.family().filter(|_| runner == Runner::WinePogue) {
+    // (it stays on this one; in an arcade nothing of a session is kept)
+    if g.runner == Runner::Default && g.began_on.is_none() && g.kind() == GameKind::Windows && !crate::arcade::is_on() {
+        if let Some(mut now) = load(&g.id) {
+            now.began_on = Some(runner.family().map_or(OURS, Family::key).into());
+            if let Err(e) = now.save() {
+                eprintln!("pogue: {e}");
+            }
+        }
+    }
+    if let Some(f) = runners::chosen(g).filter(|_| runner == Runner::WinePogue) {
         eprintln!("pogue: {} isn't here for {}: it runs with wine-pogue", f.name(), g.title); // not translated: for the log
     }
     // (another family has a prefix of its own)
@@ -1578,7 +1607,7 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
         wrap
     };
     let mut cmd = match runner {
-        Runner::WinePogue => {
+        Runner::WinePogue | Runner::Default => {
             if !rt.installed() {
                 return fail(session, t!("wine-pogue isn't installed: open Pogue once to set it up").into());
             }
@@ -1652,7 +1681,7 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     };
     let pgid = child.id() as i32;
     match runner {
-        Runner::WinePogue => session.started(pgid, Some(&prefix), Some(rt.wine_bin().join("wineserver"))),
+        Runner::WinePogue | Runner::Default => session.started(pgid, Some(&prefix), Some(rt.wine_bin().join("wineserver"))),
         Runner::Umu => session.started(pgid, Some(&prefix), None),
         // (Proton's runs in a container)
         Runner::Other(f) => session.started(pgid, Some(&prefix), runners::wineserver(f).filter(|_| f == Family::Wine)),
@@ -1664,7 +1693,7 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
         unsafe { libc::kill(-pgid, libc::SIGTERM) };
         match runner {
             Runner::Other(f) => home.iter().for_each(|h| runners::kill(f, h)),
-            Runner::WinePogue => rt.kill_prefix(&g.prefix),
+            Runner::WinePogue | Runner::Default => rt.kill_prefix(&g.prefix),
             Runner::Umu => {
                 let m = procs::Matcher { prefix: Some(g.prefix.clone()), ..Default::default() };
                 procs::signal(&m.find(&procs::scan()), libc::SIGKILL);

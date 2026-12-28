@@ -702,6 +702,11 @@ impl Gui {
 
     /// Settings' section for what few need.
     pub(super) fn advanced_settings(&mut self, ui: &mut egui::Ui) {
+        if crate::runners::exist_here() {
+            ui.label(RichText::new(t!("Windows games")).bold());
+            self.default_runner_settings(ui);
+            ui.add_space(4.0);
+        }
         ui.label(RichText::new(t!("Several players at this computer")).bold());
         let mut changed = super::check(ui, &mut self.settings.spread_instances, t!("Spread the players over all screens")).changed();
         ui.dim(t!("As evenly as possible. Turned off, they all share one screen: the one Pogue is on, or the main one where the desktop doesn't tell Pogue which that is."));

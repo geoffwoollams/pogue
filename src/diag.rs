@@ -540,7 +540,7 @@ pub fn game(app: &App) -> Value {
                 v["runner"] = match crate::runners::effective(&w) {
                     crate::wingames::Runner::Umu => json!({ "kind": "umu-run (Proton)" }),
                     crate::wingames::Runner::Other(f) => json!({ "kind": f.name(), "version": f.version() }),
-                    crate::wingames::Runner::WinePogue => runner(&crate::runtime::Runtime::current(&settings)),
+                    crate::wingames::Runner::WinePogue | crate::wingames::Runner::Default => runner(&crate::runtime::Runtime::current(&settings)),
                 };
                 v["settings"] = json!({
                     "mangohud": w.mangohud, "gamemode": w.gamemode, "dxvk_hud": w.dxvk_hud, "env": env_names(&w.env),
@@ -548,7 +548,7 @@ pub fn game(app: &App) -> Value {
                     "type": w.kind().label(), "program_type": format!("{:?}", crate::peicon::kind(&w.exe)),
                 });
                 v["prefix"] = folder(&w.prefix);
-                if let Some(f) = w.runner.family() {
+                if let Some(f) = crate::runners::chosen(&w).or_else(|| crate::runners::effective(&w).family()) {
                     v["chosen_runner"] = json!(f.name());
                     v["runner_prefix"] = folder(&crate::runners::prefix::runs_in(&w));
                 }

@@ -1053,7 +1053,7 @@ impl Gui {
         }
         let runners = std::mem::take(&mut self.checks.lock().unwrap().runners);
         for f in runners {
-            if self.settings.auto_update_runtime || self.nearby.update_all {
+            if self.settings.auto_update_runtime || self.nearby.update_all || !f.installed() {
                 self.runner_set_up(f);
             } else {
                 self.runners.available.push(f);
@@ -1785,9 +1785,14 @@ impl Gui {
         let fullscreen = self.fullscreen && self.settings.fullscreen_games;
         // (the middle of this window, where the desktop tells where that is)
         let at = self.ctx.input(|i| i.viewport().outer_rect.map(|r| r.center() * i.viewport().native_pixels_per_point.unwrap_or(1.0)));
+        // (looked at before it starts: from then on it has its runner)
+        let waited_for = a.id().strip_prefix("win:").and_then(crate::wingames::load).and_then(|g| crate::runners::waited_for(&g));
         match play::start(a, fullscreen, several.then(|| at.map(|p| (p.x as i32, p.y as i32)))) {
             Ok(()) => {
                 self.starting.insert(a.play_key(), Instant::now());
+                if let Some(f) = waited_for {
+                    self.default_runner_wanted(f);
+                }
             }
             Err(e) => self.banner(Level::Error, e),
         }

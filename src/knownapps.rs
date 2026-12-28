@@ -432,6 +432,10 @@ fn merge(cur: &BTreeMap<String, Value>, defaults: &BTreeMap<String, Value>, want
 /// An entry's values as flattened options, its name among them.
 fn wanted(entry: Option<&Entry>, allowed: &[&str]) -> BTreeMap<String, Value> {
     let mut want = entry.map(|e| flatten(&Value::Object(e.options.clone()), allowed)).unwrap_or_default();
+    // (wine-pogue asked for by the name it had before there were others: chosen, not the default)
+    if want.get("runner").is_some_and(|r| r == "WinePogue") && allowed.contains(&"runner_family") {
+        want.entry("runner_family".into()).or_insert_with(|| Value::String(wingames::OURS.into()));
+    }
     want.remove("title");
     if let Some(t) = entry.and_then(|e| e.title.as_ref()).filter(|t| !t.trim().is_empty()) {
         want.insert("title".into(), Value::String(t.trim().to_string()));
@@ -1301,7 +1305,13 @@ mod tests {
         // one that this Pogue doesn't know is wine-pogue's too
         let mut g = game();
         apply(&mut g, Some(&of(serde_json::json!({ "runner_family": "another", "dxvk_hud": true }))));
-        assert!(g.runner == wingames::Runner::WinePogue && g.dxvk_hud);
+        assert!(g.runner == wingames::Runner::Default && g.dxvk_hud);
+        // wine-pogue, asked for by either of its names
+        for ours in [serde_json::json!({ "runner": "WinePogue" }), serde_json::json!({ "runner_family": "wine-pogue" })] {
+            let mut g = game();
+            apply(&mut g, Some(&of(ours)));
+            assert_eq!(g.runner, wingames::Runner::WinePogue);
+        }
     }
 
     #[test]

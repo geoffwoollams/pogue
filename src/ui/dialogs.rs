@@ -677,7 +677,7 @@ impl Gui {
                                                        workdir: p.workdir.clone(), prefix: inst.prefix.clone(),
                                                        created_prefix: !paths::is_shared_prefix(&inst.prefix),
                                                        // its disc, there as D: whenever it starts (wingames::run)
-                                                       cd_image: inst.image.to_string_lossy().to_string(), ..Default::default() };
+                                                       cd_image: inst.image.to_string_lossy().to_string(), began_on: Some(crate::wingames::OURS.into()), ..Default::default() };
                     self.queue_win_add(g, inst.launcher);
                     return Outcome::Close;
                 }
@@ -703,7 +703,8 @@ impl Gui {
             }
             if ui.button(t!("Choose a program…")).on_hover_text(t!("For a regular Windows game: its .exe")).clicked() {
                 let w = crate::wingames::Installed { title: inst.title.clone(), prefix: inst.prefix.clone(), programs: inst.programs.clone(),
-                                                     runner: crate::wingames::Runner::WinePogue, launcher: inst.launcher,
+                                                     // (a disc's installer runs on wine-pogue)
+                                                     runner: crate::wingames::Runner::Default, began_on: Some(crate::wingames::OURS.into()), launcher: inst.launcher,
                                                      created: !paths::is_shared_prefix(&inst.prefix),
                                                      cd_image: inst.image.to_string_lossy().to_string() };
                 self.pick(Pick::WinProgramIn(w));

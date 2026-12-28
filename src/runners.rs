@@ -10,7 +10,8 @@
 use crate::arch::Arch;
 use crate::downloads::{entry, fetch, free_space, parse, Entry, Installed};
 use crate::jobs::Ctx;
-use crate::wingames::{GameKind, Runner, WinGame};
+use crate::settings::Settings;
+use crate::wingames::{GameKind, Runner, WinGame, OURS};
 use crate::{github, given, paths, procs, util};
 use std::io::Read;
 use std::os::fd::AsRawFd;
@@ -103,10 +104,55 @@ pub fn exist_here() -> bool {
 
 /// What this game runs on now: its family is only for Windows games, and wine-pogue stands in for one that isn't here.
 pub fn effective(g: &WinGame) -> Runner {
-    match g.runner.family() {
-        Some(f) if g.os.is_some() || g.kind() != GameKind::Windows || !f.installed() => Runner::WinePogue,
-        _ => g.runner,
+    if g.runner == Runner::Umu {
+        return Runner::Umu;
     }
+    if g.os.is_some() || g.kind() != GameKind::Windows {
+        return Runner::WinePogue;
+    }
+    match chosen(g).or_else(|| stands_for(g)) {
+        Some(f) if f.installed() => Runner::Other(f),
+        _ => Runner::WinePogue,
+    }
+}
+
+/// The family it is set to run on, or began on without one chosen, whether that is here or not.
+pub fn chosen(g: &WinGame) -> Option<Family> {
+    match g.runner {
+        Runner::Default => g.began_on.as_deref().and_then(Family::from_key),
+        r => r.family(),
+    }
+}
+
+/// The family that is the default for a game that has yet to begin. One that began on wine-pogue, or was set up in its prefix,
+/// has its registry there and stays.
+fn stands_for(g: &WinGame) -> Option<Family> {
+    if g.runner != Runner::Default || g.began_on.is_some() || g.exe.starts_with(&g.prefix) && !g.prefix.as_os_str().is_empty() {
+        return None;
+    }
+    // (in an arcade every session is the first)
+    let f = by_default()?;
+    (crate::arcade::is_on() || crate::play::record(&format!("win:{}", g.id)).sessions == 0).then_some(f)
+}
+
+/// The family that new Windows games get, as it is set.
+pub fn by_default() -> Option<Family> {
+    (exist_here() && Settings::load().ge_proton_by_default).then_some(Family::GeProton)
+}
+
+/// What something new begins on where this was chosen for it, and what is noted of that (`WinGame::began_on`): the same for a
+/// game's installer and then the game.
+pub fn begins_on(runner: Runner, exe: &Path) -> (Runner, Option<String>) {
+    if runner != Runner::Default {
+        return (runner, None);
+    }
+    let r = effective(&WinGame { exe: exe.to_path_buf(), kind: Some(GameKind::of(exe)), ..Default::default() });
+    (r, Some(r.family().map_or(OURS, Family::key).into()))
+}
+
+/// The one this game would begin on now, were it here.
+pub fn waited_for(g: &WinGame) -> Option<Family> {
+    (g.os.is_none() && g.kind() == GameKind::Windows).then(|| stands_for(g))?.filter(|f| !f.installed())
 }
 
 // -------------------------------------------------------------------------------------------------------------- places
@@ -196,15 +242,16 @@ pub fn online_list() -> Result<Vec<Entry>, String> {
     Ok(list)
 }
 
-/// The installed ones that something newer is out for.
+/// The installed ones that something newer is out for, and the default one if it isn't here yet.
 pub fn outdated() -> Result<Vec<Family>, String> {
-    let here: Vec<Family> = Family::ALL.into_iter().filter(|f| f.installed()).collect();
+    let default = by_default();
+    let wanted: Vec<Family> = Family::ALL.into_iter().filter(|f| f.installed() || default == Some(*f)).collect();
     // (nothing is asked for those who have none)
-    if here.is_empty() {
-        return Ok(here);
+    if wanted.is_empty() {
+        return Ok(wanted);
     }
     let (list, have) = (online_list()?, Installed::load(dir()));
-    Ok(here.into_iter().filter(|f| f.parts().iter().any(|p| entry(&list, p.name).is_ok_and(|e| !have.has(e)))).collect())
+    Ok(wanted.into_iter().filter(|f| !f.installed() || f.parts().iter().any(|p| entry(&list, p.name).is_ok_and(|e| !have.has(e)))).collect())
 }
 
 // ---------------------------------------------------------------------------------------------------------- downloading
@@ -368,9 +415,9 @@ pub fn sweep() {
     }
 }
 
-/// Whether a game here is set to run on this part's family.
+/// Whether a game here is set to run on this part's family, or new ones are.
 fn is_wanted(p: &Part) -> bool {
-    Family::ALL.into_iter().any(|f| f.parts().iter().any(|q| q.name == p.name) && games_of(f) > 0)
+    Family::ALL.into_iter().any(|f| f.parts().iter().any(|q| q.name == p.name) && (by_default() == Some(f) || games_of(f) > 0))
 }
 
 /// What an arcade's desk has of them, as arcade/files.rs asks: None, it is no use here; else whether it is here.
@@ -398,9 +445,9 @@ pub fn remove(f: Family) -> Result<String, String> {
     Ok(t!("{runner} is removed", runner = f.name()))
 }
 
-/// The games that are set to use it.
+/// The games that use it.
 pub fn games_of(f: Family) -> usize {
-    crate::wingames::load_all().iter().filter(|g| g.runner.family() == Some(f)).count()
+    crate::wingames::load_all().iter().filter(|g| chosen(g) == Some(f)).count()
 }
 
 // ------------------------------------------------------------------------------------------------------------- starting
@@ -482,6 +529,23 @@ mod tests {
         }
         assert!(!reads("# nothing\n") && !reads(&format!("other 1 {} 0 https://x/y\n", "a".repeat(64))));
         assert!(!is_plain("../x") && !is_plain("") && !is_plain(".x") && !is_plain("a/b"));
+    }
+
+    /// Only ordinary Windows games ever run on another, whatever was chosen or is the default.
+    #[test]
+    fn others_stay_with_wine_pogue() {
+        use crate::guestos::OsVersion;
+        for kind in [GameKind::Dos, GameKind::Win3x, GameKind::Os(OsVersion::Win98)] {
+            for (runner, began_on) in [(Runner::Default, None), (Runner::Default, Some("ge-proton".to_string())), (Runner::Other(Family::GeProton), None)] {
+                let g = WinGame { exe: "/g/x.exe".into(), kind: Some(kind), runner, began_on, ..Default::default() };
+                assert_eq!(effective(&g), Runner::WinePogue, "{kind:?} {runner:?}");
+            }
+        }
+        let g = |runner, began_on: Option<&str>| WinGame { runner, began_on: began_on.map(String::from), ..Default::default() };
+        assert_eq!(chosen(&g(Runner::Default, Some("ge-proton"))), Some(Family::GeProton));
+        // what is chosen counts, not what it began on
+        assert_eq!(chosen(&g(Runner::WinePogue, Some("ge-proton"))), None);
+        assert_eq!(chosen(&g(Runner::Other(Family::Wine), Some("ge-proton"))), Some(Family::Wine));
     }
 
     fn archive(fill: impl FnOnce(&mut tar::Builder<Vec<u8>>)) -> Vec<u8> {
