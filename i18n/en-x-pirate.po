@@ -591,31 +591,31 @@ msgstr "Already aboard."
 
 #: src/ui/android.rs:217
 #: src/ui/consoles.rs:224
-#: src/ui/windows.rs:1079
-msgid "Also delete its saves"
-msgstr "Also delete its saves"
+#: src/ui/windows.rs:1070
+msgid "Also move its saves to the Trash"
+msgstr "Also move its saves to the Trash"
 
-#: src/ui/dialogs.rs:761
-msgid "Also delete its saves and settings"
-msgstr "Also delete its saves an' settin's"
+#: src/ui/dialogs.rs:757
+msgid "Also move its saves and settings to the Trash"
+msgstr "Also move its saves an' settin's to the Trash"
 
-#: src/ui/removal.rs:67
-msgid "Also delete the game's files"
-msgstr "Also delete the game's files"
+#: src/ui/removal.rs:70
+msgid "Also move the game's files to the Trash"
+msgstr "Also move the game's files to the Trash"
 
-#: src/ui/removal.rs:68
-msgid "Also delete the game's files ({size})"
-msgstr "Also delete the game's files ({size})"
+#: src/ui/removal.rs:71
+msgid "Also move the game's files to the Trash ({size})"
+msgstr "Also move the game's files to the Trash ({size})"
 
-#: src/ui/dialogs.rs:760
-msgid "Also delete the saves and settings of all {n} version"
-msgid_plural "Also delete the saves and settings of all {n} versions"
-msgstr[0] "Also delete the saves an' settin's o' all {n} version"
-msgstr[1] "Also delete the saves an' settin's o' all {n} versions"
+#: src/ui/dialogs.rs:756
+msgid "Also move the saves and settings of all {n} version to the Trash"
+msgid_plural "Also move the saves and settings of all {n} versions to the Trash"
+msgstr[0] "Also move the saves an' settin's o' all {n} version to the Trash"
+msgstr[1] "Also move the saves an' settin's o' all {n} versions to the Trash"
 
-#: src/ui/dialogs.rs:208
-msgid "Also delete the saves and settings of version {slot}"
-msgstr "Also delete the saves an' settin's o' version {slot}"
+#: src/ui/dialogs.rs:203
+msgid "Also move the saves and settings of version {slot} to the Trash"
+msgstr "Also move the saves an' settin's o' version {slot} to the Trash"
 
 #: src/ui/dialogs.rs:1045
 msgid "Also games with \"Start in a window\" ticked. Menu launchers and Steam still use the game's own setting."
@@ -1758,17 +1758,17 @@ msgstr "Default win32 games to use GE-Proton runner"
 msgid "Delete"
 msgstr "Delete"
 
-#: src/ui/consoles.rs:219
-msgid "Delete what the game installed too ({size})"
-msgstr "Delete what the game installed too ({size})"
+#: src/ui/consoles.rs:226
+msgid "Also move what the game installed to the Trash ({size})"
+msgstr "Also move what the game installed to the Trash ({size})"
 
 #: src/ui/consoles.rs:548
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Deletes Pogue's copy. Yer own file stays."
 
-#: src/ui/windows.rs:1120
-msgid "Deleting {folder}"
-msgstr "Deletin' {folder}"
+#: src/removal.rs:652
+msgid "Moving {folder} to the Trash"
+msgstr "Movin' {folder} to the Trash"
 
 #: src/ui/family.rs:673
 msgid "Didn't come"
@@ -7352,9 +7352,9 @@ msgid "This Pogue's ID: {id}"
 msgstr "This Pogue's ID: {id}"
 
 #: src/ui/android.rs:219
-#: src/ui/removal.rs:82
-msgid "This can't be undone."
-msgstr "There be no undoin' it."
+#: src/ui/removal.rs:88
+msgid "The space is free once the Trash is emptied."
+msgstr "The space be free once the Trash be emptied."
 
 #: src/ui/account.rs:79
 msgid "This code is for people with an account: log in first, then use it under “My account”."
@@ -11527,3 +11527,20 @@ msgstr "📨 Send last log by bottle"
 #: src/ui/sidebar.rs:384
 msgid "🕘 Earlier saves…"
 msgstr "🕘 Earlier saves…"
+
+#: src/android.rs:1112
+#: src/removal.rs:697
+msgid "{folder} couldn't be moved to the Trash and stays: {e}"
+msgstr "{folder} couldn't be moved to the Trash an' stays: {e}"
+
+#: src/trash.rs:207
+msgid "there is no Trash on its drive"
+msgstr "there be no Trash on its drive"
+
+#: src/removal/taking.rs:94
+msgid "not all of it can be read, or another drive is in it"
+msgstr "not all o' it can be read, or another drive be in it"
+
+#: src/android.rs:865
+msgid "{title} has saves already, so those from before stay in {file}."
+msgstr "{title} has saves already, so those from afore stay in {file}."

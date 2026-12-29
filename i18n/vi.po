@@ -583,30 +583,30 @@ msgstr "Đã có ở đây."
 
 #: src/ui/android.rs:217
 #: src/ui/consoles.rs:224
-#: src/ui/windows.rs:1079
-msgid "Also delete its saves"
-msgstr "Xóa cả bản lưu"
+#: src/ui/windows.rs:1070
+msgid "Also move its saves to the Trash"
+msgstr "Chuyển cả bản lưu vào thùng rác"
 
-#: src/ui/dialogs.rs:761
-msgid "Also delete its saves and settings"
-msgstr "Xóa cả bản lưu và thiết lập"
+#: src/ui/dialogs.rs:757
+msgid "Also move its saves and settings to the Trash"
+msgstr "Chuyển cả bản lưu và thiết lập vào thùng rác"
 
-#: src/ui/removal.rs:67
-msgid "Also delete the game's files"
-msgstr "Xóa cả các tệp của game"
+#: src/ui/removal.rs:70
+msgid "Also move the game's files to the Trash"
+msgstr "Chuyển cả các tệp của game vào thùng rác"
 
-#: src/ui/removal.rs:68
-msgid "Also delete the game's files ({size})"
-msgstr "Xóa cả các tệp của game ({size})"
+#: src/ui/removal.rs:71
+msgid "Also move the game's files to the Trash ({size})"
+msgstr "Chuyển cả các tệp của game vào thùng rác ({size})"
 
-#: src/ui/dialogs.rs:760
-msgid "Also delete the saves and settings of all {n} version"
-msgid_plural "Also delete the saves and settings of all {n} versions"
-msgstr[0] "Xóa cả bản lưu và thiết lập của tất cả {n} phiên bản"
+#: src/ui/dialogs.rs:756
+msgid "Also move the saves and settings of all {n} version to the Trash"
+msgid_plural "Also move the saves and settings of all {n} versions to the Trash"
+msgstr[0] "Chuyển cả bản lưu và thiết lập của tất cả {n} phiên bản vào thùng rác"
 
-#: src/ui/dialogs.rs:208
-msgid "Also delete the saves and settings of version {slot}"
-msgstr "Xóa cả bản lưu và thiết lập của phiên bản {slot}"
+#: src/ui/dialogs.rs:203
+msgid "Also move the saves and settings of version {slot} to the Trash"
+msgstr "Chuyển cả bản lưu và thiết lập của phiên bản {slot} vào thùng rác"
 
 #: src/ui/dialogs.rs:1045
 msgid "Also games with \"Start in a window\" ticked. Menu launchers and Steam still use the game's own setting."
@@ -1749,17 +1749,17 @@ msgstr "Mặc định dùng trình chạy GE-Proton cho game win32"
 msgid "Delete"
 msgstr "Delete"
 
-#: src/ui/consoles.rs:219
-msgid "Delete what the game installed too ({size})"
-msgstr "Xóa cả những gì game đã cài đặt ({size})"
+#: src/ui/consoles.rs:226
+msgid "Also move what the game installed to the Trash ({size})"
+msgstr "Chuyển cả những gì game đã cài đặt vào thùng rác ({size})"
 
 #: src/ui/consoles.rs:548
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Xóa bản sao của Pogue. Tệp của bạn vẫn còn."
 
-#: src/ui/windows.rs:1120
-msgid "Deleting {folder}"
-msgstr "Đang xóa {folder}"
+#: src/removal.rs:652
+msgid "Moving {folder} to the Trash"
+msgstr "Đang chuyển {folder} vào thùng rác"
 
 #: src/ui/family.rs:673
 msgid "Didn't come"
@@ -7327,9 +7327,9 @@ msgid "This Pogue's ID: {id}"
 msgstr "ID của Pogue này: {id}"
 
 #: src/ui/android.rs:219
-#: src/ui/removal.rs:82
-msgid "This can't be undone."
-msgstr "Không thể hoàn tác việc này."
+#: src/ui/removal.rs:88
+msgid "The space is free once the Trash is emptied."
+msgstr "Dung lượng được giải phóng khi thùng rác được dọn sạch."
 
 #: src/ui/account.rs:79
 msgid "This code is for people with an account: log in first, then use it under “My account”."
@@ -11467,3 +11467,20 @@ msgstr "📨 Gửi nhật ký gần nhất"
 #: src/ui/sidebar.rs:384
 msgid "🕘 Earlier saves…"
 msgstr "🕘 Bản lưu trước đây…"
+
+#: src/android.rs:1112
+#: src/removal.rs:697
+msgid "{folder} couldn't be moved to the Trash and stays: {e}"
+msgstr "Không thể chuyển {folder} vào thùng rác, nên nó được giữ lại: {e}"
+
+#: src/trash.rs:207
+msgid "there is no Trash on its drive"
+msgstr "ổ đĩa này không có thùng rác"
+
+#: src/removal/taking.rs:94
+msgid "not all of it can be read, or another drive is in it"
+msgstr "không thể đọc hết nội dung bên trong, hoặc bên trong có ổ đĩa khác"
+
+#: src/android.rs:865
+msgid "{title} has saves already, so those from before stay in {file}."
+msgstr "{title} đã có bản lưu, nên các bản lưu trước đây vẫn nằm trong {file}."

@@ -591,31 +591,31 @@ msgstr "Già presente."
 
 #: src/ui/android.rs:217
 #: src/ui/consoles.rs:224
-#: src/ui/windows.rs:1079
-msgid "Also delete its saves"
-msgstr "Elimina anche i suoi salvataggi"
+#: src/ui/windows.rs:1070
+msgid "Also move its saves to the Trash"
+msgstr "Sposta nel cestino anche i suoi salvataggi"
 
-#: src/ui/dialogs.rs:761
-msgid "Also delete its saves and settings"
-msgstr "Elimina anche i suoi salvataggi e le impostazioni"
+#: src/ui/dialogs.rs:757
+msgid "Also move its saves and settings to the Trash"
+msgstr "Sposta nel cestino anche i suoi salvataggi e le impostazioni"
 
-#: src/ui/removal.rs:67
-msgid "Also delete the game's files"
-msgstr "Elimina anche i file del gioco"
+#: src/ui/removal.rs:70
+msgid "Also move the game's files to the Trash"
+msgstr "Sposta nel cestino anche i file del gioco"
 
-#: src/ui/removal.rs:68
-msgid "Also delete the game's files ({size})"
-msgstr "Elimina anche i file del gioco ({size})"
+#: src/ui/removal.rs:71
+msgid "Also move the game's files to the Trash ({size})"
+msgstr "Sposta nel cestino anche i file del gioco ({size})"
 
-#: src/ui/dialogs.rs:760
-msgid "Also delete the saves and settings of all {n} version"
-msgid_plural "Also delete the saves and settings of all {n} versions"
-msgstr[0] "Elimina anche i salvataggi e le impostazioni di {n} versione"
-msgstr[1] "Elimina anche i salvataggi e le impostazioni di tutte le {n} versioni"
+#: src/ui/dialogs.rs:756
+msgid "Also move the saves and settings of all {n} version to the Trash"
+msgid_plural "Also move the saves and settings of all {n} versions to the Trash"
+msgstr[0] "Sposta nel cestino anche i salvataggi e le impostazioni di {n} versione"
+msgstr[1] "Sposta nel cestino anche i salvataggi e le impostazioni di tutte le {n} versioni"
 
-#: src/ui/dialogs.rs:208
-msgid "Also delete the saves and settings of version {slot}"
-msgstr "Elimina anche i salvataggi e le impostazioni della versione {slot}"
+#: src/ui/dialogs.rs:203
+msgid "Also move the saves and settings of version {slot} to the Trash"
+msgstr "Sposta nel cestino anche i salvataggi e le impostazioni della versione {slot}"
 
 #: src/ui/dialogs.rs:1045
 msgid "Also games with \"Start in a window\" ticked. Menu launchers and Steam still use the game's own setting."
@@ -1758,17 +1758,17 @@ msgstr "Avvia i giochi win32 con il runner GE-Proton per impostazione predefinit
 msgid "Delete"
 msgstr "Canc"
 
-#: src/ui/consoles.rs:219
-msgid "Delete what the game installed too ({size})"
-msgstr "Elimina anche ciò che il gioco ha installato ({size})"
+#: src/ui/consoles.rs:226
+msgid "Also move what the game installed to the Trash ({size})"
+msgstr "Sposta nel cestino anche ciò che il gioco ha installato ({size})"
 
 #: src/ui/consoles.rs:548
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Elimina la copia di Pogue. Il tuo file resta."
 
-#: src/ui/windows.rs:1120
-msgid "Deleting {folder}"
-msgstr "Eliminazione di {folder}"
+#: src/removal.rs:652
+msgid "Moving {folder} to the Trash"
+msgstr "Spostamento di {folder} nel cestino"
 
 #: src/ui/family.rs:673
 msgid "Didn't come"
@@ -7352,9 +7352,9 @@ msgid "This Pogue's ID: {id}"
 msgstr "ID di questo Pogue: {id}"
 
 #: src/ui/android.rs:219
-#: src/ui/removal.rs:82
-msgid "This can't be undone."
-msgstr "L'operazione è irreversibile."
+#: src/ui/removal.rs:88
+msgid "The space is free once the Trash is emptied."
+msgstr "Lo spazio si libera quando il cestino viene svuotato."
 
 #: src/ui/account.rs:79
 msgid "This code is for people with an account: log in first, then use it under “My account”."
@@ -11527,3 +11527,20 @@ msgstr "📨 Invia l'ultimo log"
 #: src/ui/sidebar.rs:384
 msgid "🕘 Earlier saves…"
 msgstr "🕘 Salvataggi precedenti…"
+
+#: src/android.rs:1112
+#: src/removal.rs:697
+msgid "{folder} couldn't be moved to the Trash and stays: {e}"
+msgstr "Impossibile spostare {folder} nel cestino, quindi resta: {e}"
+
+#: src/trash.rs:207
+msgid "there is no Trash on its drive"
+msgstr "non c'è un cestino sulla sua unità"
+
+#: src/removal/taking.rs:94
+msgid "not all of it can be read, or another drive is in it"
+msgstr "non è possibile leggere tutto il contenuto, oppure contiene un'altra unità"
+
+#: src/android.rs:865
+msgid "{title} has saves already, so those from before stay in {file}."
+msgstr "{title} ha già dei salvataggi, quindi quelli precedenti restano in {file}."

@@ -583,30 +583,30 @@ msgstr "已在這裡。"
 
 #: src/ui/android.rs:217
 #: src/ui/consoles.rs:224
-#: src/ui/windows.rs:1079
-msgid "Also delete its saves"
-msgstr "同時刪除它的存檔"
+#: src/ui/windows.rs:1070
+msgid "Also move its saves to the Trash"
+msgstr "同時將它的存檔移到垃圾桶"
 
-#: src/ui/dialogs.rs:761
-msgid "Also delete its saves and settings"
-msgstr "同時刪除它的存檔和設定"
+#: src/ui/dialogs.rs:757
+msgid "Also move its saves and settings to the Trash"
+msgstr "同時將它的存檔和設定移到垃圾桶"
 
-#: src/ui/removal.rs:67
-msgid "Also delete the game's files"
-msgstr "同時刪除遊戲的檔案"
+#: src/ui/removal.rs:70
+msgid "Also move the game's files to the Trash"
+msgstr "同時將遊戲的檔案移到垃圾桶"
 
-#: src/ui/removal.rs:68
-msgid "Also delete the game's files ({size})"
-msgstr "同時刪除遊戲的檔案（{size}）"
+#: src/ui/removal.rs:71
+msgid "Also move the game's files to the Trash ({size})"
+msgstr "同時將遊戲的檔案移到垃圾桶（{size}）"
 
-#: src/ui/dialogs.rs:760
-msgid "Also delete the saves and settings of all {n} version"
-msgid_plural "Also delete the saves and settings of all {n} versions"
-msgstr[0] "同時刪除全部 {n} 個版本的存檔和設定"
+#: src/ui/dialogs.rs:756
+msgid "Also move the saves and settings of all {n} version to the Trash"
+msgid_plural "Also move the saves and settings of all {n} versions to the Trash"
+msgstr[0] "同時將全部 {n} 個版本的存檔和設定移到垃圾桶"
 
-#: src/ui/dialogs.rs:208
-msgid "Also delete the saves and settings of version {slot}"
-msgstr "同時刪除版本 {slot} 的存檔和設定"
+#: src/ui/dialogs.rs:203
+msgid "Also move the saves and settings of version {slot} to the Trash"
+msgstr "同時將版本 {slot} 的存檔和設定移到垃圾桶"
 
 #: src/ui/dialogs.rs:1045
 msgid "Also games with \"Start in a window\" ticked. Menu launchers and Steam still use the game's own setting."
@@ -1749,17 +1749,17 @@ msgstr "win32 遊戲預設使用 GE-Proton 執行器"
 msgid "Delete"
 msgstr "Delete"
 
-#: src/ui/consoles.rs:219
-msgid "Delete what the game installed too ({size})"
-msgstr "同時刪除遊戲安裝的內容（{size}）"
+#: src/ui/consoles.rs:226
+msgid "Also move what the game installed to the Trash ({size})"
+msgstr "同時將遊戲安裝的內容移到垃圾桶（{size}）"
 
 #: src/ui/consoles.rs:548
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "刪除 Pogue 的副本。您自己的檔案會保留。"
 
-#: src/ui/windows.rs:1120
-msgid "Deleting {folder}"
-msgstr "正在刪除 {folder}"
+#: src/removal.rs:652
+msgid "Moving {folder} to the Trash"
+msgstr "正在將 {folder} 移到垃圾桶"
 
 #: src/ui/family.rs:673
 msgid "Didn't come"
@@ -7327,9 +7327,9 @@ msgid "This Pogue's ID: {id}"
 msgstr "此 Pogue 的 ID：{id}"
 
 #: src/ui/android.rs:219
-#: src/ui/removal.rs:82
-msgid "This can't be undone."
-msgstr "此動作無法復原。"
+#: src/ui/removal.rs:88
+msgid "The space is free once the Trash is emptied."
+msgstr "清空垃圾桶後才會釋放空間。"
 
 #: src/ui/account.rs:79
 msgid "This code is for people with an account: log in first, then use it under “My account”."
@@ -11467,3 +11467,20 @@ msgstr "📨 傳送上次記錄"
 #: src/ui/sidebar.rs:384
 msgid "🕘 Earlier saves…"
 msgstr "🕘 較早的存檔…"
+
+#: src/android.rs:1112
+#: src/removal.rs:697
+msgid "{folder} couldn't be moved to the Trash and stays: {e}"
+msgstr "無法將 {folder} 移到垃圾桶，因此會保留：{e}"
+
+#: src/trash.rs:207
+msgid "there is no Trash on its drive"
+msgstr "它所在的磁碟機上沒有垃圾桶"
+
+#: src/removal/taking.rs:94
+msgid "not all of it can be read, or another drive is in it"
+msgstr "無法讀取其中的所有內容，或其中有另一個磁碟機"
+
+#: src/android.rs:865
+msgid "{title} has saves already, so those from before stay in {file}."
+msgstr "{title} 已有存檔，因此先前的存檔會保留在 {file}。"

@@ -591,31 +591,31 @@ msgstr "Schon vorhanden."
 
 #: src/ui/android.rs:217
 #: src/ui/consoles.rs:224
-#: src/ui/windows.rs:1079
-msgid "Also delete its saves"
-msgstr "Auch die Spielstände löschen"
+#: src/ui/windows.rs:1070
+msgid "Also move its saves to the Trash"
+msgstr "Auch die Spielstände in den Papierkorb verschieben"
 
-#: src/ui/dialogs.rs:761
-msgid "Also delete its saves and settings"
-msgstr "Auch die Spielstände und Einstellungen löschen"
+#: src/ui/dialogs.rs:757
+msgid "Also move its saves and settings to the Trash"
+msgstr "Auch die Spielstände und Einstellungen in den Papierkorb verschieben"
 
-#: src/ui/removal.rs:67
-msgid "Also delete the game's files"
-msgstr "Auch die Dateien des Spiels löschen"
+#: src/ui/removal.rs:70
+msgid "Also move the game's files to the Trash"
+msgstr "Auch die Dateien des Spiels in den Papierkorb verschieben"
 
-#: src/ui/removal.rs:68
-msgid "Also delete the game's files ({size})"
-msgstr "Auch die Dateien des Spiels löschen ({size})"
+#: src/ui/removal.rs:71
+msgid "Also move the game's files to the Trash ({size})"
+msgstr "Auch die Dateien des Spiels in den Papierkorb verschieben ({size})"
 
-#: src/ui/dialogs.rs:760
-msgid "Also delete the saves and settings of all {n} version"
-msgid_plural "Also delete the saves and settings of all {n} versions"
-msgstr[0] "Auch die Spielstände und Einstellungen der {n} Version löschen"
-msgstr[1] "Auch die Spielstände und Einstellungen aller {n} Versionen löschen"
+#: src/ui/dialogs.rs:756
+msgid "Also move the saves and settings of all {n} version to the Trash"
+msgid_plural "Also move the saves and settings of all {n} versions to the Trash"
+msgstr[0] "Auch die Spielstände und Einstellungen der {n} Version in den Papierkorb verschieben"
+msgstr[1] "Auch die Spielstände und Einstellungen aller {n} Versionen in den Papierkorb verschieben"
 
-#: src/ui/dialogs.rs:208
-msgid "Also delete the saves and settings of version {slot}"
-msgstr "Auch die Spielstände und Einstellungen von Version {slot} löschen"
+#: src/ui/dialogs.rs:203
+msgid "Also move the saves and settings of version {slot} to the Trash"
+msgstr "Auch die Spielstände und Einstellungen von Version {slot} in den Papierkorb verschieben"
 
 #: src/ui/dialogs.rs:1045
 msgid "Also games with \"Start in a window\" ticked. Menu launchers and Steam still use the game's own setting."
@@ -1758,17 +1758,17 @@ msgstr "win32-Spiele standardmäßig mit dem Runner GE-Proton starten"
 msgid "Delete"
 msgstr "Entf"
 
-#: src/ui/consoles.rs:219
-msgid "Delete what the game installed too ({size})"
-msgstr "Auch löschen, was das Spiel installiert hat ({size})"
+#: src/ui/consoles.rs:226
+msgid "Also move what the game installed to the Trash ({size})"
+msgstr "Auch in den Papierkorb verschieben, was das Spiel installiert hat ({size})"
 
 #: src/ui/consoles.rs:548
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Löscht Pogues Kopie. Ihre eigene Datei bleibt."
 
-#: src/ui/windows.rs:1120
-msgid "Deleting {folder}"
-msgstr "{folder} wird gelöscht"
+#: src/removal.rs:652
+msgid "Moving {folder} to the Trash"
+msgstr "{folder} wird in den Papierkorb verschoben"
 
 #: src/ui/family.rs:673
 msgid "Didn't come"
@@ -7352,9 +7352,9 @@ msgid "This Pogue's ID: {id}"
 msgstr "ID dieses Pogue: {id}"
 
 #: src/ui/android.rs:219
-#: src/ui/removal.rs:82
-msgid "This can't be undone."
-msgstr "Das kann nicht rückgängig gemacht werden."
+#: src/ui/removal.rs:88
+msgid "The space is free once the Trash is emptied."
+msgstr "Der Speicherplatz wird frei, sobald der Papierkorb geleert ist."
 
 #: src/ui/account.rs:79
 msgid "This code is for people with an account: log in first, then use it under “My account”."
@@ -11527,3 +11527,20 @@ msgstr "📨 Letztes Protokoll senden"
 #: src/ui/sidebar.rs:384
 msgid "🕘 Earlier saves…"
 msgstr "🕘 Frühere Spielstände …"
+
+#: src/android.rs:1112
+#: src/removal.rs:697
+msgid "{folder} couldn't be moved to the Trash and stays: {e}"
+msgstr "{folder} konnte nicht in den Papierkorb verschoben werden und bleibt: {e}"
+
+#: src/trash.rs:207
+msgid "there is no Trash on its drive"
+msgstr "auf dem Laufwerk gibt es keinen Papierkorb"
+
+#: src/removal/taking.rs:94
+msgid "not all of it can be read, or another drive is in it"
+msgstr "nicht alles darin kann gelesen werden, oder ein anderes Laufwerk ist darin eingehängt"
+
+#: src/android.rs:865
+msgid "{title} has saves already, so those from before stay in {file}."
+msgstr "{title} hat schon Spielstände, deshalb bleiben die früheren in {file}."

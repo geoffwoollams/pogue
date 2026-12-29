@@ -599,32 +599,32 @@ msgstr "Уже есть здесь."
 
 #: src/ui/android.rs:217
 #: src/ui/consoles.rs:224
-#: src/ui/windows.rs:1079
-msgid "Also delete its saves"
-msgstr "Также удалить её сохранения"
+#: src/ui/windows.rs:1070
+msgid "Also move its saves to the Trash"
+msgstr "Также переместить её сохранения в корзину"
 
-#: src/ui/dialogs.rs:761
-msgid "Also delete its saves and settings"
-msgstr "Также удалить её сохранения и настройки"
+#: src/ui/dialogs.rs:757
+msgid "Also move its saves and settings to the Trash"
+msgstr "Также переместить её сохранения и настройки в корзину"
 
-#: src/ui/removal.rs:67
-msgid "Also delete the game's files"
-msgstr "Также удалить файлы игры"
+#: src/ui/removal.rs:70
+msgid "Also move the game's files to the Trash"
+msgstr "Также переместить файлы игры в корзину"
 
-#: src/ui/removal.rs:68
-msgid "Also delete the game's files ({size})"
-msgstr "Также удалить файлы игры ({size})"
+#: src/ui/removal.rs:71
+msgid "Also move the game's files to the Trash ({size})"
+msgstr "Также переместить файлы игры в корзину ({size})"
 
-#: src/ui/dialogs.rs:760
-msgid "Also delete the saves and settings of all {n} version"
-msgid_plural "Also delete the saves and settings of all {n} versions"
-msgstr[0] "Также удалить сохранения и настройки {n} версии"
-msgstr[1] "Также удалить сохранения и настройки всех {n} версий"
-msgstr[2] "Также удалить сохранения и настройки всех {n} версий"
+#: src/ui/dialogs.rs:756
+msgid "Also move the saves and settings of all {n} version to the Trash"
+msgid_plural "Also move the saves and settings of all {n} versions to the Trash"
+msgstr[0] "Также переместить в корзину сохранения и настройки {n} версии"
+msgstr[1] "Также переместить в корзину сохранения и настройки всех {n} версий"
+msgstr[2] "Также переместить в корзину сохранения и настройки всех {n} версий"
 
-#: src/ui/dialogs.rs:208
-msgid "Also delete the saves and settings of version {slot}"
-msgstr "Также удалить сохранения и настройки версии {slot}"
+#: src/ui/dialogs.rs:203
+msgid "Also move the saves and settings of version {slot} to the Trash"
+msgstr "Также переместить в корзину сохранения и настройки версии {slot}"
 
 #: src/ui/dialogs.rs:1045
 msgid "Also games with \"Start in a window\" ticked. Menu launchers and Steam still use the game's own setting."
@@ -1767,17 +1767,17 @@ msgstr "По умолчанию запускать игры win32 через р�
 msgid "Delete"
 msgstr "Удалить"
 
-#: src/ui/consoles.rs:219
-msgid "Delete what the game installed too ({size})"
-msgstr "Удалить и то, что установила игра ({size})"
+#: src/ui/consoles.rs:226
+msgid "Also move what the game installed to the Trash ({size})"
+msgstr "Переместить в корзину и то, что установила игра ({size})"
 
 #: src/ui/consoles.rs:548
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Удаляет копию Pogue. Ваш собственный файл остаётся."
 
-#: src/ui/windows.rs:1120
-msgid "Deleting {folder}"
-msgstr "Удаление {folder}"
+#: src/removal.rs:652
+msgid "Moving {folder} to the Trash"
+msgstr "Перемещение в корзину: {folder}"
 
 #: src/ui/family.rs:673
 msgid "Didn't come"
@@ -7377,9 +7377,9 @@ msgid "This Pogue's ID: {id}"
 msgstr "ID этого Pogue: {id}"
 
 #: src/ui/android.rs:219
-#: src/ui/removal.rs:82
-msgid "This can't be undone."
-msgstr "Отменить это нельзя."
+#: src/ui/removal.rs:88
+msgid "The space is free once the Trash is emptied."
+msgstr "Место освободится, когда корзина будет очищена."
 
 #: src/ui/account.rs:79
 msgid "This code is for people with an account: log in first, then use it under “My account”."
@@ -11587,3 +11587,20 @@ msgstr "📨 Отправить последний журнал"
 #: src/ui/sidebar.rs:384
 msgid "🕘 Earlier saves…"
 msgstr "🕘 Прежние сохранения…"
+
+#: src/android.rs:1112
+#: src/removal.rs:697
+msgid "{folder} couldn't be moved to the Trash and stays: {e}"
+msgstr "Не удалось переместить в корзину, остаётся на месте: {folder}: {e}"
+
+#: src/trash.rs:207
+msgid "there is no Trash on its drive"
+msgstr "на этом диске нет корзины"
+
+#: src/removal/taking.rs:94
+msgid "not all of it can be read, or another drive is in it"
+msgstr "не всё внутри можно прочитать, или там подключён другой диск"
+
+#: src/android.rs:865
+msgid "{title} has saves already, so those from before stay in {file}."
+msgstr "{title}: сохранения уже есть, поэтому прежние остаются здесь: {file}."

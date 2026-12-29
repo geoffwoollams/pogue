@@ -583,30 +583,30 @@ msgstr "すでにあります。"
 
 #: src/ui/android.rs:217
 #: src/ui/consoles.rs:224
-#: src/ui/windows.rs:1079
-msgid "Also delete its saves"
-msgstr "セーブデータも削除する"
+#: src/ui/windows.rs:1070
+msgid "Also move its saves to the Trash"
+msgstr "セーブデータもゴミ箱に移動する"
 
-#: src/ui/dialogs.rs:761
-msgid "Also delete its saves and settings"
-msgstr "セーブデータと設定も削除する"
+#: src/ui/dialogs.rs:757
+msgid "Also move its saves and settings to the Trash"
+msgstr "セーブデータと設定もゴミ箱に移動する"
 
-#: src/ui/removal.rs:67
-msgid "Also delete the game's files"
-msgstr "ゲームのファイルも削除する"
+#: src/ui/removal.rs:70
+msgid "Also move the game's files to the Trash"
+msgstr "ゲームのファイルもゴミ箱に移動する"
 
-#: src/ui/removal.rs:68
-msgid "Also delete the game's files ({size})"
-msgstr "ゲームのファイルも削除する（{size}）"
+#: src/ui/removal.rs:71
+msgid "Also move the game's files to the Trash ({size})"
+msgstr "ゲームのファイルもゴミ箱に移動する（{size}）"
 
-#: src/ui/dialogs.rs:760
-msgid "Also delete the saves and settings of all {n} version"
-msgid_plural "Also delete the saves and settings of all {n} versions"
-msgstr[0] "{n} 個すべてのバージョンのセーブデータと設定も削除する"
+#: src/ui/dialogs.rs:756
+msgid "Also move the saves and settings of all {n} version to the Trash"
+msgid_plural "Also move the saves and settings of all {n} versions to the Trash"
+msgstr[0] "{n} 個すべてのバージョンのセーブデータと設定もゴミ箱に移動する"
 
-#: src/ui/dialogs.rs:208
-msgid "Also delete the saves and settings of version {slot}"
-msgstr "バージョン {slot} のセーブデータと設定も削除する"
+#: src/ui/dialogs.rs:203
+msgid "Also move the saves and settings of version {slot} to the Trash"
+msgstr "バージョン {slot} のセーブデータと設定もゴミ箱に移動する"
 
 #: src/ui/dialogs.rs:1045
 msgid "Also games with \"Start in a window\" ticked. Menu launchers and Steam still use the game's own setting."
@@ -1749,17 +1749,17 @@ msgstr "win32 ゲームは既定で GE-Proton ランナーを使う"
 msgid "Delete"
 msgstr "Delete"
 
-#: src/ui/consoles.rs:219
-msgid "Delete what the game installed too ({size})"
-msgstr "ゲームがインストールしたデータも削除する（{size}）"
+#: src/ui/consoles.rs:226
+msgid "Also move what the game installed to the Trash ({size})"
+msgstr "ゲームがインストールしたデータもゴミ箱に移動する（{size}）"
 
 #: src/ui/consoles.rs:548
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Pogue が作ったコピーを削除します。元のファイルは残ります。"
 
-#: src/ui/windows.rs:1120
-msgid "Deleting {folder}"
-msgstr "{folder} を削除しています"
+#: src/removal.rs:652
+msgid "Moving {folder} to the Trash"
+msgstr "{folder} をゴミ箱に移動しています"
 
 #: src/ui/family.rs:673
 msgid "Didn't come"
@@ -7327,9 +7327,9 @@ msgid "This Pogue's ID: {id}"
 msgstr "この Pogue の ID：{id}"
 
 #: src/ui/android.rs:219
-#: src/ui/removal.rs:82
-msgid "This can't be undone."
-msgstr "元に戻すことはできません。"
+#: src/ui/removal.rs:88
+msgid "The space is free once the Trash is emptied."
+msgstr "ゴミ箱を空にすると、空き容量が増えます。"
 
 #: src/ui/account.rs:79
 msgid "This code is for people with an account: log in first, then use it under “My account”."
@@ -11467,3 +11467,20 @@ msgstr "📨 前回のログを送信"
 #: src/ui/sidebar.rs:384
 msgid "🕘 Earlier saves…"
 msgstr "🕘 以前のセーブデータ…"
+
+#: src/android.rs:1112
+#: src/removal.rs:697
+msgid "{folder} couldn't be moved to the Trash and stays: {e}"
+msgstr "{folder} をゴミ箱に移動できなかったため、そのまま残ります：{e}"
+
+#: src/trash.rs:207
+msgid "there is no Trash on its drive"
+msgstr "このドライブにはゴミ箱がありません"
+
+#: src/removal/taking.rs:94
+msgid "not all of it can be read, or another drive is in it"
+msgstr "中身をすべて読み取れないか、別のドライブが含まれています"
+
+#: src/android.rs:865
+msgid "{title} has saves already, so those from before stay in {file}."
+msgstr "{title} にはすでにセーブデータがあるため、以前のものは {file} に残ります。"

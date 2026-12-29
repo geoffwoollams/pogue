@@ -583,30 +583,30 @@ msgstr "이미 있습니다."
 
 #: src/ui/android.rs:217
 #: src/ui/consoles.rs:224
-#: src/ui/windows.rs:1079
-msgid "Also delete its saves"
-msgstr "저장 데이터도 삭제"
+#: src/ui/windows.rs:1070
+msgid "Also move its saves to the Trash"
+msgstr "저장 데이터도 휴지통으로 이동"
 
-#: src/ui/dialogs.rs:761
-msgid "Also delete its saves and settings"
-msgstr "저장 데이터와 설정도 삭제"
+#: src/ui/dialogs.rs:757
+msgid "Also move its saves and settings to the Trash"
+msgstr "저장 데이터와 설정도 휴지통으로 이동"
 
-#: src/ui/removal.rs:67
-msgid "Also delete the game's files"
-msgstr "게임 파일도 삭제"
+#: src/ui/removal.rs:70
+msgid "Also move the game's files to the Trash"
+msgstr "게임 파일도 휴지통으로 이동"
 
-#: src/ui/removal.rs:68
-msgid "Also delete the game's files ({size})"
-msgstr "게임 파일도 삭제({size})"
+#: src/ui/removal.rs:71
+msgid "Also move the game's files to the Trash ({size})"
+msgstr "게임 파일도 휴지통으로 이동({size})"
 
-#: src/ui/dialogs.rs:760
-msgid "Also delete the saves and settings of all {n} version"
-msgid_plural "Also delete the saves and settings of all {n} versions"
-msgstr[0] "버전 {n}개 모두의 저장 데이터와 설정도 삭제"
+#: src/ui/dialogs.rs:756
+msgid "Also move the saves and settings of all {n} version to the Trash"
+msgid_plural "Also move the saves and settings of all {n} versions to the Trash"
+msgstr[0] "버전 {n}개 모두의 저장 데이터와 설정도 휴지통으로 이동"
 
-#: src/ui/dialogs.rs:208
-msgid "Also delete the saves and settings of version {slot}"
-msgstr "버전 {slot}의 저장 데이터와 설정도 삭제"
+#: src/ui/dialogs.rs:203
+msgid "Also move the saves and settings of version {slot} to the Trash"
+msgstr "버전 {slot}의 저장 데이터와 설정도 휴지통으로 이동"
 
 #: src/ui/dialogs.rs:1045
 msgid "Also games with \"Start in a window\" ticked. Menu launchers and Steam still use the game's own setting."
@@ -1749,17 +1749,17 @@ msgstr "win32 게임에 기본으로 GE-Proton 러너 사용"
 msgid "Delete"
 msgstr "삭제"
 
-#: src/ui/consoles.rs:219
-msgid "Delete what the game installed too ({size})"
-msgstr "게임이 설치한 데이터도 삭제({size})"
+#: src/ui/consoles.rs:226
+msgid "Also move what the game installed to the Trash ({size})"
+msgstr "게임이 설치한 데이터도 휴지통으로 이동({size})"
 
 #: src/ui/consoles.rs:548
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Pogue의 사본을 삭제합니다. 원래 파일은 그대로 남습니다."
 
-#: src/ui/windows.rs:1120
-msgid "Deleting {folder}"
-msgstr "{folder} 삭제 중"
+#: src/removal.rs:652
+msgid "Moving {folder} to the Trash"
+msgstr "{folder}을(를) 휴지통으로 이동 중"
 
 #: src/ui/family.rs:673
 msgid "Didn't come"
@@ -7327,9 +7327,9 @@ msgid "This Pogue's ID: {id}"
 msgstr "이 Pogue의 ID: {id}"
 
 #: src/ui/android.rs:219
-#: src/ui/removal.rs:82
-msgid "This can't be undone."
-msgstr "되돌릴 수 없습니다."
+#: src/ui/removal.rs:88
+msgid "The space is free once the Trash is emptied."
+msgstr "휴지통을 비우면 공간이 확보됩니다."
 
 #: src/ui/account.rs:79
 msgid "This code is for people with an account: log in first, then use it under “My account”."
@@ -11467,3 +11467,20 @@ msgstr "📨 마지막 로그 제출"
 #: src/ui/sidebar.rs:384
 msgid "🕘 Earlier saves…"
 msgstr "🕘 이전 저장 데이터…"
+
+#: src/android.rs:1112
+#: src/removal.rs:697
+msgid "{folder} couldn't be moved to the Trash and stays: {e}"
+msgstr "{folder}을(를) 휴지통으로 옮기지 못해 그대로 둡니다: {e}"
+
+#: src/trash.rs:207
+msgid "there is no Trash on its drive"
+msgstr "해당 드라이브에 휴지통이 없습니다"
+
+#: src/removal/taking.rs:94
+msgid "not all of it can be read, or another drive is in it"
+msgstr "내용을 모두 읽을 수 없거나 안에 다른 드라이브가 있습니다"
+
+#: src/android.rs:865
+msgid "{title} has saves already, so those from before stay in {file}."
+msgstr "{title}에 이미 저장 데이터가 있어 이전 데이터는 {file}에 그대로 둡니다."

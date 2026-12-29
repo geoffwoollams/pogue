@@ -583,30 +583,30 @@ msgstr "มีอยู่ที่นี่แล้ว"
 
 #: src/ui/android.rs:217
 #: src/ui/consoles.rs:224
-#: src/ui/windows.rs:1079
-msgid "Also delete its saves"
-msgstr "ลบเซฟด้วย"
+#: src/ui/windows.rs:1070
+msgid "Also move its saves to the Trash"
+msgstr "ย้ายเซฟไปที่ถังขยะด้วย"
 
-#: src/ui/dialogs.rs:761
-msgid "Also delete its saves and settings"
-msgstr "ลบเซฟและการตั้งค่าด้วย"
+#: src/ui/dialogs.rs:757
+msgid "Also move its saves and settings to the Trash"
+msgstr "ย้ายเซฟและการตั้งค่าไปที่ถังขยะด้วย"
 
-#: src/ui/removal.rs:67
-msgid "Also delete the game's files"
-msgstr "ลบไฟล์ของเกมด้วย"
+#: src/ui/removal.rs:70
+msgid "Also move the game's files to the Trash"
+msgstr "ย้ายไฟล์ของเกมไปที่ถังขยะด้วย"
 
-#: src/ui/removal.rs:68
-msgid "Also delete the game's files ({size})"
-msgstr "ลบไฟล์ของเกมด้วย ({size})"
+#: src/ui/removal.rs:71
+msgid "Also move the game's files to the Trash ({size})"
+msgstr "ย้ายไฟล์ของเกมไปที่ถังขยะด้วย ({size})"
 
-#: src/ui/dialogs.rs:760
-msgid "Also delete the saves and settings of all {n} version"
-msgid_plural "Also delete the saves and settings of all {n} versions"
-msgstr[0] "ลบเซฟและการตั้งค่าของทั้ง {n} เวอร์ชันด้วย"
+#: src/ui/dialogs.rs:756
+msgid "Also move the saves and settings of all {n} version to the Trash"
+msgid_plural "Also move the saves and settings of all {n} versions to the Trash"
+msgstr[0] "ย้ายเซฟและการตั้งค่าของทั้ง {n} เวอร์ชันไปที่ถังขยะด้วย"
 
-#: src/ui/dialogs.rs:208
-msgid "Also delete the saves and settings of version {slot}"
-msgstr "ลบเซฟและการตั้งค่าของเวอร์ชัน {slot} ด้วย"
+#: src/ui/dialogs.rs:203
+msgid "Also move the saves and settings of version {slot} to the Trash"
+msgstr "ย้ายเซฟและการตั้งค่าของเวอร์ชัน {slot} ไปที่ถังขยะด้วย"
 
 #: src/ui/dialogs.rs:1045
 msgid "Also games with \"Start in a window\" ticked. Menu launchers and Steam still use the game's own setting."
@@ -1749,17 +1749,17 @@ msgstr "ใช้รันเนอร์ GE-Proton เป็นค่าเร�
 msgid "Delete"
 msgstr "Delete"
 
-#: src/ui/consoles.rs:219
-msgid "Delete what the game installed too ({size})"
-msgstr "ลบสิ่งที่เกมติดตั้งไว้ด้วย ({size})"
+#: src/ui/consoles.rs:226
+msgid "Also move what the game installed to the Trash ({size})"
+msgstr "ย้ายสิ่งที่เกมติดตั้งไว้ไปที่ถังขยะด้วย ({size})"
 
 #: src/ui/consoles.rs:548
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "ลบสำเนาของ Pogue ไฟล์ของคุณเองจะยังอยู่"
 
-#: src/ui/windows.rs:1120
-msgid "Deleting {folder}"
-msgstr "กำลังลบ {folder}"
+#: src/removal.rs:652
+msgid "Moving {folder} to the Trash"
+msgstr "กำลังย้าย {folder} ไปที่ถังขยะ"
 
 #: src/ui/family.rs:673
 msgid "Didn't come"
@@ -7327,9 +7327,9 @@ msgid "This Pogue's ID: {id}"
 msgstr "ID ของ Pogue นี้: {id}"
 
 #: src/ui/android.rs:219
-#: src/ui/removal.rs:82
-msgid "This can't be undone."
-msgstr "การดำเนินการนี้ย้อนกลับไม่ได้"
+#: src/ui/removal.rs:88
+msgid "The space is free once the Trash is emptied."
+msgstr "พื้นที่จะว่างเมื่อล้างถังขยะแล้ว"
 
 #: src/ui/account.rs:79
 msgid "This code is for people with an account: log in first, then use it under “My account”."
@@ -11467,3 +11467,20 @@ msgstr "📨 ส่งบันทึกการทำงานล่าสุ�
 #: src/ui/sidebar.rs:384
 msgid "🕘 Earlier saves…"
 msgstr "🕘 เซฟก่อนหน้า…"
+
+#: src/android.rs:1112
+#: src/removal.rs:697
+msgid "{folder} couldn't be moved to the Trash and stays: {e}"
+msgstr "ย้าย {folder} ไปที่ถังขยะไม่ได้ จึงเก็บไว้ที่เดิม: {e}"
+
+#: src/trash.rs:207
+msgid "there is no Trash on its drive"
+msgstr "ไม่มีถังขยะในไดรฟ์นี้"
+
+#: src/removal/taking.rs:94
+msgid "not all of it can be read, or another drive is in it"
+msgstr "อ่านข้อมูลข้างในได้ไม่ครบ หรือมีไดรฟ์อื่นอยู่ข้างใน"
+
+#: src/android.rs:865
+msgid "{title} has saves already, so those from before stay in {file}."
+msgstr "{title} มีเซฟอยู่แล้ว เซฟเดิมจึงยังอยู่ใน {file}"

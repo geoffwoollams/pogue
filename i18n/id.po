@@ -583,30 +583,30 @@ msgstr "Sudah ada di sini."
 
 #: src/ui/android.rs:217
 #: src/ui/consoles.rs:224
-#: src/ui/windows.rs:1079
-msgid "Also delete its saves"
-msgstr "Hapus juga data simpanannya"
+#: src/ui/windows.rs:1070
+msgid "Also move its saves to the Trash"
+msgstr "Pindahkan juga data simpanannya ke Tong Sampah"
 
-#: src/ui/dialogs.rs:761
-msgid "Also delete its saves and settings"
-msgstr "Hapus juga data simpanan dan pengaturannya"
+#: src/ui/dialogs.rs:757
+msgid "Also move its saves and settings to the Trash"
+msgstr "Pindahkan juga data simpanan dan pengaturannya ke Tong Sampah"
 
-#: src/ui/removal.rs:67
-msgid "Also delete the game's files"
-msgstr "Hapus juga file game"
+#: src/ui/removal.rs:70
+msgid "Also move the game's files to the Trash"
+msgstr "Pindahkan juga file game ke Tong Sampah"
 
-#: src/ui/removal.rs:68
-msgid "Also delete the game's files ({size})"
-msgstr "Hapus juga file game ({size})"
+#: src/ui/removal.rs:71
+msgid "Also move the game's files to the Trash ({size})"
+msgstr "Pindahkan juga file game ke Tong Sampah ({size})"
 
-#: src/ui/dialogs.rs:760
-msgid "Also delete the saves and settings of all {n} version"
-msgid_plural "Also delete the saves and settings of all {n} versions"
-msgstr[0] "Hapus juga data simpanan dan pengaturan semua {n} versi"
+#: src/ui/dialogs.rs:756
+msgid "Also move the saves and settings of all {n} version to the Trash"
+msgid_plural "Also move the saves and settings of all {n} versions to the Trash"
+msgstr[0] "Pindahkan juga data simpanan dan pengaturan semua {n} versi ke Tong Sampah"
 
-#: src/ui/dialogs.rs:208
-msgid "Also delete the saves and settings of version {slot}"
-msgstr "Hapus juga data simpanan dan pengaturan versi {slot}"
+#: src/ui/dialogs.rs:203
+msgid "Also move the saves and settings of version {slot} to the Trash"
+msgstr "Pindahkan juga data simpanan dan pengaturan versi {slot} ke Tong Sampah"
 
 #: src/ui/dialogs.rs:1045
 msgid "Also games with \"Start in a window\" ticked. Menu launchers and Steam still use the game's own setting."
@@ -1749,17 +1749,17 @@ msgstr "Jadikan runner GE-Proton default untuk game win32"
 msgid "Delete"
 msgstr "Delete"
 
-#: src/ui/consoles.rs:219
-msgid "Delete what the game installed too ({size})"
-msgstr "Hapus juga yang diinstal game ({size})"
+#: src/ui/consoles.rs:226
+msgid "Also move what the game installed to the Trash ({size})"
+msgstr "Pindahkan juga yang diinstal game ke Tong Sampah ({size})"
 
 #: src/ui/consoles.rs:548
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Menghapus salinan milik Pogue. File Anda sendiri tetap ada."
 
-#: src/ui/windows.rs:1120
-msgid "Deleting {folder}"
-msgstr "Menghapus {folder}"
+#: src/removal.rs:652
+msgid "Moving {folder} to the Trash"
+msgstr "Memindahkan {folder} ke Tong Sampah"
 
 #: src/ui/family.rs:673
 msgid "Didn't come"
@@ -7327,9 +7327,9 @@ msgid "This Pogue's ID: {id}"
 msgstr "ID Pogue ini: {id}"
 
 #: src/ui/android.rs:219
-#: src/ui/removal.rs:82
-msgid "This can't be undone."
-msgstr "Tindakan ini tidak dapat dibatalkan."
+#: src/ui/removal.rs:88
+msgid "The space is free once the Trash is emptied."
+msgstr "Ruangnya kosong setelah Tong Sampah dikosongkan."
 
 #: src/ui/account.rs:79
 msgid "This code is for people with an account: log in first, then use it under “My account”."
@@ -11467,3 +11467,20 @@ msgstr "📨 Kirim log terakhir"
 #: src/ui/sidebar.rs:384
 msgid "🕘 Earlier saves…"
 msgstr "🕘 Data simpanan lama…"
+
+#: src/android.rs:1112
+#: src/removal.rs:697
+msgid "{folder} couldn't be moved to the Trash and stays: {e}"
+msgstr "{folder} tidak dapat dipindahkan ke Tong Sampah dan tetap di tempatnya: {e}"
+
+#: src/trash.rs:207
+msgid "there is no Trash on its drive"
+msgstr "tidak ada Tong Sampah di drive-nya"
+
+#: src/removal/taking.rs:94
+msgid "not all of it can be read, or another drive is in it"
+msgstr "tidak semua isinya dapat dibaca, atau ada drive lain di dalamnya"
+
+#: src/android.rs:865
+msgid "{title} has saves already, so those from before stay in {file}."
+msgstr "{title} sudah punya data simpanan, jadi yang dulu tetap ada di {file}."

@@ -623,35 +623,35 @@ msgstr "موجودة هنا بالفعل."
 
 #: src/ui/android.rs:217
 #: src/ui/consoles.rs:224
-#: src/ui/windows.rs:1079
-msgid "Also delete its saves"
-msgstr "حذف ملفات حفظها أيضاً"
+#: src/ui/windows.rs:1070
+msgid "Also move its saves to the Trash"
+msgstr "نقل ملفات حفظها أيضاً إلى سلة المهملات"
 
-#: src/ui/dialogs.rs:761
-msgid "Also delete its saves and settings"
-msgstr "حذف ملفات حفظها وإعداداتها أيضاً"
+#: src/ui/dialogs.rs:757
+msgid "Also move its saves and settings to the Trash"
+msgstr "نقل ملفات حفظها وإعداداتها أيضاً إلى سلة المهملات"
 
-#: src/ui/removal.rs:67
-msgid "Also delete the game's files"
-msgstr "حذف ملفات اللعبة أيضاً"
+#: src/ui/removal.rs:70
+msgid "Also move the game's files to the Trash"
+msgstr "نقل ملفات اللعبة أيضاً إلى سلة المهملات"
 
-#: src/ui/removal.rs:68
-msgid "Also delete the game's files ({size})"
-msgstr "حذف ملفات اللعبة أيضاً ({size})"
+#: src/ui/removal.rs:71
+msgid "Also move the game's files to the Trash ({size})"
+msgstr "نقل ملفات اللعبة أيضاً إلى سلة المهملات ({size})"
 
-#: src/ui/dialogs.rs:760
-msgid "Also delete the saves and settings of all {n} version"
-msgid_plural "Also delete the saves and settings of all {n} versions"
-msgstr[0] "حذف ملفات الحفظ والإعدادات أيضاً"
-msgstr[1] "حذف ملفات حفظ الإصدار الوحيد وإعداداته أيضاً"
-msgstr[2] "حذف ملفات حفظ الإصدارين وإعداداتهما أيضاً"
-msgstr[3] "حذف ملفات حفظ كل الإصدارات ({n}) وإعداداتها أيضاً"
-msgstr[4] "حذف ملفات حفظ كل الإصدارات ({n}) وإعداداتها أيضاً"
-msgstr[5] "حذف ملفات حفظ كل الإصدارات ({n}) وإعداداتها أيضاً"
+#: src/ui/dialogs.rs:756
+msgid "Also move the saves and settings of all {n} version to the Trash"
+msgid_plural "Also move the saves and settings of all {n} versions to the Trash"
+msgstr[0] "نقل ملفات الحفظ والإعدادات أيضاً إلى سلة المهملات"
+msgstr[1] "نقل ملفات حفظ الإصدار الوحيد وإعداداته أيضاً إلى سلة المهملات"
+msgstr[2] "نقل ملفات حفظ الإصدارين وإعداداتهما أيضاً إلى سلة المهملات"
+msgstr[3] "نقل ملفات حفظ كل الإصدارات ({n}) وإعداداتها أيضاً إلى سلة المهملات"
+msgstr[4] "نقل ملفات حفظ كل الإصدارات ({n}) وإعداداتها أيضاً إلى سلة المهملات"
+msgstr[5] "نقل ملفات حفظ كل الإصدارات ({n}) وإعداداتها أيضاً إلى سلة المهملات"
 
-#: src/ui/dialogs.rs:208
-msgid "Also delete the saves and settings of version {slot}"
-msgstr "حذف ملفات حفظ الإصدار {slot} وإعداداته أيضاً"
+#: src/ui/dialogs.rs:203
+msgid "Also move the saves and settings of version {slot} to the Trash"
+msgstr "نقل ملفات حفظ الإصدار {slot} وإعداداته أيضاً إلى سلة المهملات"
 
 #: src/ui/dialogs.rs:1045
 msgid "Also games with \"Start in a window\" ticked. Menu launchers and Steam still use the game's own setting."
@@ -1794,17 +1794,17 @@ msgstr "استخدام مشغّل GE-Proton افتراضياً لألعاب win3
 msgid "Delete"
 msgstr "Delete"
 
-#: src/ui/consoles.rs:219
-msgid "Delete what the game installed too ({size})"
-msgstr "حذف ما ثبّتته اللعبة أيضاً ({size})"
+#: src/ui/consoles.rs:226
+msgid "Also move what the game installed to the Trash ({size})"
+msgstr "نقل ما ثبّتته اللعبة أيضاً إلى سلة المهملات ({size})"
 
 #: src/ui/consoles.rs:548
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "حذف نسخة Pogue. ويبقى ملفك أنت."
 
-#: src/ui/windows.rs:1120
-msgid "Deleting {folder}"
-msgstr "جارٍ حذف {folder}"
+#: src/removal.rs:652
+msgid "Moving {folder} to the Trash"
+msgstr "جارٍ نقل {folder} إلى سلة المهملات"
 
 #: src/ui/family.rs:673
 msgid "Didn't come"
@@ -7452,9 +7452,9 @@ msgid "This Pogue's ID: {id}"
 msgstr "معرّف Pogue هذا: {id}"
 
 #: src/ui/android.rs:219
-#: src/ui/removal.rs:82
-msgid "This can't be undone."
-msgstr "لا يمكن التراجع عن ذلك."
+#: src/ui/removal.rs:88
+msgid "The space is free once the Trash is emptied."
+msgstr "تتوفر المساحة بعد إفراغ سلة المهملات."
 
 #: src/ui/account.rs:79
 msgid "This code is for people with an account: log in first, then use it under “My account”."
@@ -11767,3 +11767,20 @@ msgstr "📨 إرسال آخر سجل"
 #: src/ui/sidebar.rs:384
 msgid "🕘 Earlier saves…"
 msgstr "🕘 ملفات حفظ سابقة…"
+
+#: src/android.rs:1112
+#: src/removal.rs:697
+msgid "{folder} couldn't be moved to the Trash and stays: {e}"
+msgstr "تعذّر نقل {folder} إلى سلة المهملات، لذلك يبقى في مكانه: {e}"
+
+#: src/trash.rs:207
+msgid "there is no Trash on its drive"
+msgstr "لا توجد سلة مهملات على محرك الأقراص الخاص به"
+
+#: src/removal/taking.rs:94
+msgid "not all of it can be read, or another drive is in it"
+msgstr "لا يمكن قراءة كل ما فيه، أو أن بداخله محرك أقراص آخر"
+
+#: src/android.rs:865
+msgid "{title} has saves already, so those from before stay in {file}."
+msgstr "لدى {title} ملفات حفظ بالفعل، لذلك تبقى الملفات السابقة في {file}."

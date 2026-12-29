@@ -591,31 +591,31 @@ msgstr "पहले से यहाँ है."
 
 #: src/ui/android.rs:217
 #: src/ui/consoles.rs:224
-#: src/ui/windows.rs:1079
-msgid "Also delete its saves"
-msgstr "इसकी सेव फ़ाइलें भी मिटाएँ"
+#: src/ui/windows.rs:1070
+msgid "Also move its saves to the Trash"
+msgstr "इसकी सेव फ़ाइलें भी ट्रैश में डालें"
 
-#: src/ui/dialogs.rs:761
-msgid "Also delete its saves and settings"
-msgstr "इसकी सेव फ़ाइलें और सेटिंग भी मिटाएँ"
+#: src/ui/dialogs.rs:757
+msgid "Also move its saves and settings to the Trash"
+msgstr "इसकी सेव फ़ाइलें और सेटिंग भी ट्रैश में डालें"
 
-#: src/ui/removal.rs:67
-msgid "Also delete the game's files"
-msgstr "गेम की फ़ाइलें भी मिटाएँ"
+#: src/ui/removal.rs:70
+msgid "Also move the game's files to the Trash"
+msgstr "गेम की फ़ाइलें भी ट्रैश में डालें"
 
-#: src/ui/removal.rs:68
-msgid "Also delete the game's files ({size})"
-msgstr "गेम की फ़ाइलें भी मिटाएँ ({size})"
+#: src/ui/removal.rs:71
+msgid "Also move the game's files to the Trash ({size})"
+msgstr "गेम की फ़ाइलें भी ट्रैश में डालें ({size})"
 
-#: src/ui/dialogs.rs:760
-msgid "Also delete the saves and settings of all {n} version"
-msgid_plural "Also delete the saves and settings of all {n} versions"
-msgstr[0] "{n} वर्शन की सेव फ़ाइलें और सेटिंग भी मिटाएँ"
-msgstr[1] "सभी {n} वर्शन की सेव फ़ाइलें और सेटिंग भी मिटाएँ"
+#: src/ui/dialogs.rs:756
+msgid "Also move the saves and settings of all {n} version to the Trash"
+msgid_plural "Also move the saves and settings of all {n} versions to the Trash"
+msgstr[0] "{n} वर्शन की सेव फ़ाइलें और सेटिंग भी ट्रैश में डालें"
+msgstr[1] "सभी {n} वर्शन की सेव फ़ाइलें और सेटिंग भी ट्रैश में डालें"
 
-#: src/ui/dialogs.rs:208
-msgid "Also delete the saves and settings of version {slot}"
-msgstr "वर्शन {slot} की सेव फ़ाइलें और सेटिंग भी मिटाएँ"
+#: src/ui/dialogs.rs:203
+msgid "Also move the saves and settings of version {slot} to the Trash"
+msgstr "वर्शन {slot} की सेव फ़ाइलें और सेटिंग भी ट्रैश में डालें"
 
 #: src/ui/dialogs.rs:1045
 msgid "Also games with \"Start in a window\" ticked. Menu launchers and Steam still use the game's own setting."
@@ -1758,17 +1758,17 @@ msgstr "win32 गेमों के लिए GE-Proton रनर को डि
 msgid "Delete"
 msgstr "Delete"
 
-#: src/ui/consoles.rs:219
-msgid "Delete what the game installed too ({size})"
-msgstr "गेम ने जो इंस्टॉल किया, वह भी मिटाएँ ({size})"
+#: src/ui/consoles.rs:226
+msgid "Also move what the game installed to the Trash ({size})"
+msgstr "गेम ने जो इंस्टॉल किया, वह भी ट्रैश में डालें ({size})"
 
 #: src/ui/consoles.rs:548
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Pogue की कॉपी मिटाता है. आपकी अपनी फ़ाइल बनी रहती है."
 
-#: src/ui/windows.rs:1120
-msgid "Deleting {folder}"
-msgstr "{folder} को मिटाया जा रहा है"
+#: src/removal.rs:652
+msgid "Moving {folder} to the Trash"
+msgstr "{folder} को ट्रैश में डाला जा रहा है"
 
 #: src/ui/family.rs:673
 msgid "Didn't come"
@@ -7352,9 +7352,9 @@ msgid "This Pogue's ID: {id}"
 msgstr "इस Pogue की ID: {id}"
 
 #: src/ui/android.rs:219
-#: src/ui/removal.rs:82
-msgid "This can't be undone."
-msgstr "इसे पहले जैसा नहीं किया जा सकता."
+#: src/ui/removal.rs:88
+msgid "The space is free once the Trash is emptied."
+msgstr "ट्रैश खाली करने पर जगह खाली हो जाती है."
 
 #: src/ui/account.rs:79
 msgid "This code is for people with an account: log in first, then use it under “My account”."
@@ -11527,3 +11527,20 @@ msgstr "📨 पिछला लॉग भेजें"
 #: src/ui/sidebar.rs:384
 msgid "🕘 Earlier saves…"
 msgstr "🕘 पुरानी सेव फ़ाइलें…"
+
+#: src/android.rs:1112
+#: src/removal.rs:697
+msgid "{folder} couldn't be moved to the Trash and stays: {e}"
+msgstr "{folder} को ट्रैश में नहीं डाला जा सका, इसलिए वह वहीं रहता है: {e}"
+
+#: src/trash.rs:207
+msgid "there is no Trash on its drive"
+msgstr "इसकी ड्राइव पर ट्रैश नहीं है"
+
+#: src/removal/taking.rs:94
+msgid "not all of it can be read, or another drive is in it"
+msgstr "इसमें सब कुछ पढ़ा नहीं जा सकता, या इसमें कोई दूसरी ड्राइव है"
+
+#: src/android.rs:865
+msgid "{title} has saves already, so those from before stay in {file}."
+msgstr "{title} की सेव फ़ाइलें पहले से हैं, इसलिए पुरानी वाली {file} में ही रहती हैं."

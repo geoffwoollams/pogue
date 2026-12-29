@@ -591,31 +591,31 @@ msgstr "Kei konei kē."
 
 #: src/ui/android.rs:217
 #: src/ui/consoles.rs:224
-#: src/ui/windows.rs:1079
-msgid "Also delete its saves"
-msgstr "Mukua hoki ōna tiakinga"
+#: src/ui/windows.rs:1070
+msgid "Also move its saves to the Trash"
+msgstr "Nekehia hoki ōna tiakinga ki te Ipupara"
 
-#: src/ui/dialogs.rs:761
-msgid "Also delete its saves and settings"
-msgstr "Mukua hoki ōna tiakinga me ōna tautuhinga"
+#: src/ui/dialogs.rs:757
+msgid "Also move its saves and settings to the Trash"
+msgstr "Nekehia hoki ōna tiakinga me ōna tautuhinga ki te Ipupara"
 
-#: src/ui/removal.rs:67
-msgid "Also delete the game's files"
-msgstr "Mukua hoki ngā kōnae o te kēmu"
+#: src/ui/removal.rs:70
+msgid "Also move the game's files to the Trash"
+msgstr "Nekehia hoki ngā kōnae o te kēmu ki te Ipupara"
 
-#: src/ui/removal.rs:68
-msgid "Also delete the game's files ({size})"
-msgstr "Mukua hoki ngā kōnae o te kēmu ({size})"
+#: src/ui/removal.rs:71
+msgid "Also move the game's files to the Trash ({size})"
+msgstr "Nekehia hoki ngā kōnae o te kēmu ki te Ipupara ({size})"
 
-#: src/ui/dialogs.rs:760
-msgid "Also delete the saves and settings of all {n} version"
-msgid_plural "Also delete the saves and settings of all {n} versions"
-msgstr[0] "Mukua hoki ngā tiakinga me ngā tautuhinga o te putanga ({n})"
-msgstr[1] "Mukua hoki ngā tiakinga me ngā tautuhinga o ngā putanga katoa e {n}"
+#: src/ui/dialogs.rs:756
+msgid "Also move the saves and settings of all {n} version to the Trash"
+msgid_plural "Also move the saves and settings of all {n} versions to the Trash"
+msgstr[0] "Nekehia hoki ngā tiakinga me ngā tautuhinga o te putanga ({n}) ki te Ipupara"
+msgstr[1] "Nekehia hoki ngā tiakinga me ngā tautuhinga o ngā putanga katoa e {n} ki te Ipupara"
 
-#: src/ui/dialogs.rs:208
-msgid "Also delete the saves and settings of version {slot}"
-msgstr "Mukua hoki ngā tiakinga me ngā tautuhinga o te putanga {slot}"
+#: src/ui/dialogs.rs:203
+msgid "Also move the saves and settings of version {slot} to the Trash"
+msgstr "Nekehia hoki ngā tiakinga me ngā tautuhinga o te putanga {slot} ki te Ipupara"
 
 #: src/ui/dialogs.rs:1045
 msgid "Also games with \"Start in a window\" ticked. Menu launchers and Steam still use the game's own setting."
@@ -1758,17 +1758,17 @@ msgstr "Whakamahia te pūwhakahaere GE-Proton hei taunoa mō ngā kēmu win32"
 msgid "Delete"
 msgstr "Delete"
 
-#: src/ui/consoles.rs:219
-msgid "Delete what the game installed too ({size})"
-msgstr "Mukua hoki ngā mea i tāutahia e te kēmu ({size})"
+#: src/ui/consoles.rs:226
+msgid "Also move what the game installed to the Trash ({size})"
+msgstr "Nekehia hoki ngā mea i tāutahia e te kēmu ki te Ipupara ({size})"
 
 #: src/ui/consoles.rs:548
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Ka mukua te tārua a Pogue. Ka noho tonu tāu ake kōnae."
 
-#: src/ui/windows.rs:1120
-msgid "Deleting {folder}"
-msgstr "E muku ana i te kōpaki {folder}"
+#: src/removal.rs:652
+msgid "Moving {folder} to the Trash"
+msgstr "E neke ana i te kōpaki {folder} ki te Ipupara"
 
 #: src/ui/family.rs:673
 msgid "Didn't come"
@@ -7352,9 +7352,9 @@ msgid "This Pogue's ID: {id}"
 msgstr "Te ID o tēnei Pogue: {id}"
 
 #: src/ui/android.rs:219
-#: src/ui/removal.rs:82
-msgid "This can't be undone."
-msgstr "Kāore e taea te whakahoki mai."
+#: src/ui/removal.rs:88
+msgid "The space is free once the Trash is emptied."
+msgstr "Ka wātea te wāhi ina whakawāteahia te Ipupara."
 
 #: src/ui/account.rs:79
 msgid "This code is for people with an account: log in first, then use it under “My account”."
@@ -11527,3 +11527,20 @@ msgstr "📨 Tukuna te rangitaki whakamutunga"
 #: src/ui/sidebar.rs:384
 msgid "🕘 Earlier saves…"
 msgstr "🕘 Ngā tiakinga o mua…"
+
+#: src/android.rs:1112
+#: src/removal.rs:697
+msgid "{folder} couldn't be moved to the Trash and stays: {e}"
+msgstr "Kāore i taea te neke i te kōpaki {folder} ki te Ipupara, nō reira ka noho tonu: {e}"
+
+#: src/trash.rs:207
+msgid "there is no Trash on its drive"
+msgstr "kāore he Ipupara i tōna puku"
+
+#: src/removal/taking.rs:94
+msgid "not all of it can be read, or another drive is in it"
+msgstr "kāore e taea te pānui i ngā mea katoa o roto, kei roto rānei tētahi atu puku"
+
+#: src/android.rs:865
+msgid "{title} has saves already, so those from before stay in {file}."
+msgstr "Kua whai tiakinga kē a {title}, nō reira ka noho tonu ngā tiakinga o mua ki te kōnae {file}."
