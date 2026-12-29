@@ -1,4 +1,5 @@
 //! Small helpers shared by the modules.
+use std::collections::BTreeMap;
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -282,6 +283,43 @@ pub fn json_settings<T: serde::de::DeserializeOwned + Default>(path: &Path, data
     serde_json::from_value(serde_json::Value::Object(good)).unwrap_or_default()
 }
 
+/// What a file has for each of its games, by id: none without the file, and an error where it can't be read.
+fn entries(file: &Path) -> Result<BTreeMap<String, serde_json::Value>, String> {
+    match std::fs::read(file) {
+        Ok(d) => serde_json::from_slice(&d).map_err(|_| unreadable_options(file)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(BTreeMap::new()),
+        Err(_) => Err(unreadable_options(file)),
+    }
+}
+
+/// The options of each game in this file, but for those that can't be read (`check_options`).
+pub fn read_options<T: serde::de::DeserializeOwned>(file: &Path) -> BTreeMap<String, T> {
+    entries(file).unwrap_or_default().into_iter().filter_map(|(id, v)| Some((id, serde_json::from_value(v).ok()?))).collect()
+}
+
+/// Whether this game's options in the file can be read: a game isn't started with others than those chosen for it, which may
+/// have kept it from the network.
+pub fn check_options<T: serde::de::DeserializeOwned>(file: &Path, id: &str) -> Result<(), String> {
+    match entries(file)?.remove(id) {
+        Some(v) if serde_json::from_value::<T>(v.clone()).is_err() => Err(unreadable_options(file)),
+        _ => Ok(()),
+    }
+}
+
+/// Writes them, without losing those that can't be read.
+pub fn write_options<T: serde::Serialize + serde::de::DeserializeOwned>(file: &Path, all: &BTreeMap<String, T>) -> Result<(), String> {
+    let mut there = entries(file)?;
+    there.retain(|id, v| !all.contains_key(id) && serde_json::from_value::<T>(v.clone()).is_err());
+    for (id, o) in all {
+        there.insert(id.clone(), serde_json::to_value(o).map_err(|e| e.to_string())?);
+    }
+    crate::consoles::write_json(file, &there)
+}
+
+pub fn unreadable_options(file: &Path) -> String {
+    t!("Pogue can't read this game's options, so it doesn't know what the game may reach on the network. The file is damaged: {file}. Repair it, or delete it to start with new options.", file = short(file))
+}
+
 /// Like `write_atomic`, but leaves the file alone when it already holds `data`. Returns whether it was written.
 pub fn write_if_changed(path: &Path, data: &[u8]) -> std::io::Result<bool> {
     if std::fs::read(path).map(|old| old == data).unwrap_or(false) {
@@ -369,6 +407,25 @@ mod tests {
         assert!(s.gamertag == "Ana" && s.sidebar_hidden);
         assert_eq!(std::fs::read_to_string(d.join("settings.json.damaged")).unwrap(), bad);
         assert_eq!(read("{\"gamertag\": \"A").gamertag, "");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn options_that_cant_be_read_are_kept() {
+        let d = std::env::temp_dir().join(format!("pogue-options-{}", std::process::id()));
+        let f = d.join("options.json");
+        assert!(check_options::<u8>(&f, "a").is_ok() && read_options::<u8>(&f).is_empty());
+        write_options(&f, &BTreeMap::from([("a".to_string(), 1u8)])).unwrap();
+        std::fs::write(&f, r#"{"a":1,"b":"one","c":3}"#).unwrap();
+        assert!(check_options::<u8>(&f, "a").is_ok() && check_options::<u8>(&f, "b").is_err() && check_options::<u8>(&f, "d").is_ok());
+        let mut all = read_options::<u8>(&f);
+        assert_eq!(all, BTreeMap::from([("a".to_string(), 1), ("c".to_string(), 3)]));
+        all.remove("c");
+        write_options(&f, &all).unwrap();
+        assert_eq!(serde_json::from_slice::<serde_json::Value>(&std::fs::read(&f).unwrap()).unwrap(), serde_json::json!({ "a": 1, "b": "one" }));
+        std::fs::write(&f, r#"{"a":1"#).unwrap();
+        assert!(check_options::<u8>(&f, "d").is_err() && write_options(&f, &all).is_err());
+        assert_eq!(std::fs::read_to_string(&f).unwrap(), r#"{"a":1"#);
         let _ = std::fs::remove_dir_all(&d);
     }
 

@@ -792,6 +792,10 @@ msgstr "이 컴퓨터만큼 빠르게"
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "이 컴퓨터가 에뮬레이션할 수 있는 최대 속도: 후기 DOS 게임용(Quake, Duke Nukem 3D)"
 
+#: src/ui/network.rs:523
+msgid "As for all games ({level})"
+msgstr "모든 게임과 같음({level})"
+
 #: src/ui/mod.rs:3246
 msgid "As in Settings ({level})"
 msgstr "설정에 따름({level})"
@@ -1686,6 +1690,10 @@ msgstr "방향 패드"
 #: src/ui/family.rs:489
 msgid "DOS and Windows 3.x games keep their saves in their own folder: those come along with the game."
 msgstr "DOS 및 Windows 3.x 게임은 저장 데이터를 게임 폴더 안에 보관하므로, 저장 데이터도 게임과 함께 복사됩니다."
+
+#: src/netlimit.rs:108
+msgid "DOS and old Windows"
+msgstr "DOS 및 옛 Windows"
 
 #: src/bundle.rs:148
 #: src/wingames.rs:109
@@ -5029,6 +5037,10 @@ msgstr "Pogue에서 네트워크에 누가 있고 무엇을 플레이하는지 �
 #: src/ui/network.rs:526
 msgid "Pogue can't check this at the moment, as it needs the internet for that: {what}. Take it only if you trust {name}."
 msgstr "확인하려면 인터넷이 필요해서 Pogue가 지금 확인할 수 없습니다: {what}. {name}을(를) 신뢰할 때만 받으세요."
+
+#: src/util.rs:320
+msgid "Pogue can't read this game's options, so it doesn't know what the game may reach on the network. The file is damaged: {file}. Repair it, or delete it to start with new options."
+msgstr "Pogue가 이 게임의 옵션을 읽을 수 없어, 게임이 네트워크에서 어디까지 연결해도 되는지 알 수 없습니다. 파일이 손상되었습니다: {file}. 파일을 복구하거나, 삭제하고 새 옵션으로 시작하세요."
 
 #: src/dosboot.rs:124
 msgid "Pogue can't tell which MS-DOS is on {file}"

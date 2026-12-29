@@ -1056,6 +1056,9 @@ fn export_cli(id: &str, parent: &std::path::Path, include_saves: bool, net: Opti
         eprintln!("error: no app {id} is set up (the names are the package names in the library's game details)");
         return 1;
     };
+    // (as it begins in the library too)
+    let own = export::app_options(&rt, &app);
+    let net = net.or(Some(netlimit::Net::of(own.net, own.net_suggested(), netlimit::On::WinePogue)));
     let title = settings::State::load().renamed.get(&app.name).cloned().unwrap_or_else(|| app.title().to_string());
     let other_sources = apps.iter().filter(|o| o.id() != app.id())
         .flat_map(|o| o.source.iter().cloned().chain(o.versions.iter().map(|v| v.source.clone())))

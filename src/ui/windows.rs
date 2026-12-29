@@ -779,7 +779,7 @@ impl Gui {
     /// A whole Windows' options: its PC (memory, speed, graphics and sound cards), its picture and window, its CD.
     /// Saved as they change, given to winevdm when it starts (guestos::OsSettings::env).
     fn os_options_ui(&mut self, ui: &mut egui::Ui, id: &str, full: bool) {
-        let all = self.settings.games_net;
+        let all = self.settings.net_on(crate::netlimit::On::Dos);
         let Some((_, g)) = self.win_edit.as_mut() else { return };
         let Some(version) = g.os.as_ref().and_then(|o| o.version) else { return };
         if let Some(i) = g.os.as_ref().and_then(|o| o.install.as_ref()) {
@@ -1343,8 +1343,8 @@ impl Gui {
             }
             _ => Vec::new(),
         };
-        let all = self.settings.games_net;
         let Some((_, g)) = self.win_edit.as_mut() else { return };
+        let all = self.settings.net_on(crate::netlimit::On::of_game(g));
         let before = g.clone();
         let mut choose = false;
         let (mut choose_icon, mut reset_icon) = (false, false);

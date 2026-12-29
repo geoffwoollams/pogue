@@ -801,6 +801,10 @@ msgstr "Kia rite te tere ki tēnei rorohiko"
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "Ko te tere mōrahi e taea ana e tēnei rorohiko te whairite: mō ngā kēmu DOS o muri mai (Quake, Duke Nukem 3D)"
 
+#: src/ui/network.rs:523
+msgid "As for all games ({level})"
+msgstr "Pērā i ngā kēmu katoa ({level})"
+
 #: src/ui/mod.rs:3246
 msgid "As in Settings ({level})"
 msgstr "Pērā i ngā Tautuhinga ({level})"
@@ -1695,6 +1699,10 @@ msgstr "Papa ahunga"
 #: src/ui/family.rs:489
 msgid "DOS and Windows 3.x games keep their saves in their own folder: those come along with the game."
 msgstr "Ka pupuri ngā kēmu DOS me Windows 3.x i ō rātou tiakinga ki tō rātou ake kōpaki: ka haere mai aua tiakinga me te kēmu."
+
+#: src/netlimit.rs:108
+msgid "DOS and old Windows"
+msgstr "DOS me Windows tawhito"
 
 #: src/bundle.rs:148
 #: src/wingames.rs:109
@@ -5045,6 +5053,10 @@ msgstr "Ka taea e Pogue te whakaatu ko wai mā kei reira, he aha hoki ngā kēmu
 #: src/ui/network.rs:526
 msgid "Pogue can't check this at the moment, as it needs the internet for that: {what}. Take it only if you trust {name}."
 msgstr "Kāore e taea e Pogue te tirotiro i ēnei i tēnei wā, nā te mea me whai ipurangi mō tērā: {what}. Kaua e whakaae ki te kore koe e whakawhirinaki ki a {name}."
+
+#: src/util.rs:320
+msgid "Pogue can't read this game's options, so it doesn't know what the game may reach on the network. The file is damaged: {file}. Repair it, or delete it to start with new options."
+msgstr "Kāore e taea e Pogue te pānui i ngā kōwhiringa o tēnei kēmu, nō reira kāore e mōhiotia he aha ngā mea i te whatunga e whakaaetia ana te kēmu kia toro. Kua pakaru te kōnae: {file}. Whakatikahia, mukua rānei kia tīmata anō ki ngā kōwhiringa hou."
 
 #: src/dosboot.rs:124
 msgid "Pogue can't tell which MS-DOS is on {file}"

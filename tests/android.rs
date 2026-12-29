@@ -532,6 +532,20 @@ fn what_a_game_reaches() {
     assert_eq!(play().as_deref(), Some("--no-network"));
     own(r#"{"net":"internet"}"#);
     assert_eq!(play().as_deref(), Some(""));
+    // Android's own setting comes before the one for all games, and after the game's
+    std::fs::write(h.0.join(ours(".config/pogue/settings.json")), r#"{"games_net":"lan","runners_net":{"android":"none"}}"#).unwrap();
+    assert_eq!(play().as_deref(), Some(""));
+    own("{}");
+    assert_eq!(play().as_deref(), Some("--no-network"));
+    // options that can't be read may have kept it from the network
+    for bad in [r#"{"windowed":"often"}"#, r#"{"net":"lan""#] {
+        own(bad);
+        assert_eq!(play(), None);
+        let record = std::fs::read_to_string(h.data("pogue/play/android:com.test.crash.json")).unwrap();
+        assert!(record.contains("can't read this game's options"), "{record}");
+    }
+    settings("lan");
+    own(r#"{"net":"internet"}"#);
     // one that doesn't know the option isn't started at all with it
     std::fs::write(h.data("waydroid-pogue/old"), "").unwrap();
     assert_eq!(play().as_deref(), Some(""));

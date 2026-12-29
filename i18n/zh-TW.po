@@ -792,6 +792,10 @@ msgstr "與這台電腦一樣快"
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "以這台電腦能模擬的最快速度執行：適合較晚期的 DOS 遊戲（Quake、Duke Nukem 3D）"
 
+#: src/ui/network.rs:523
+msgid "As for all games ({level})"
+msgstr "與所有遊戲相同（{level}）"
+
 #: src/ui/mod.rs:3246
 msgid "As in Settings ({level})"
 msgstr "依「設定」（{level}）"
@@ -1686,6 +1690,10 @@ msgstr "十字鍵"
 #: src/ui/family.rs:489
 msgid "DOS and Windows 3.x games keep their saves in their own folder: those come along with the game."
 msgstr "DOS 和 Windows 3.x 遊戲的存檔保存在遊戲本身的資料夾中：這些存檔會隨遊戲一起複製過來。"
+
+#: src/netlimit.rs:108
+msgid "DOS and old Windows"
+msgstr "DOS 和舊版 Windows"
 
 #: src/bundle.rs:148
 #: src/wingames.rs:109
@@ -5029,6 +5037,10 @@ msgstr "Pogue 可以顯示還有誰在、他們在玩什麼，並邀請他們一
 #: src/ui/network.rs:526
 msgid "Pogue can't check this at the moment, as it needs the internet for that: {what}. Take it only if you trust {name}."
 msgstr "Pogue 目前無法檢查，因為需要網際網路：{what}。只有在您信任 {name} 時才接受。"
+
+#: src/util.rs:320
+msgid "Pogue can't read this game's options, so it doesn't know what the game may reach on the network. The file is damaged: {file}. Repair it, or delete it to start with new options."
+msgstr "Pogue 無法讀取此遊戲的選項，因此不知道允許它存取網路中的哪些內容。檔案已損壞：{file}。請修復該檔案，或將其刪除以使用新的選項。"
 
 #: src/dosboot.rs:124
 msgid "Pogue can't tell which MS-DOS is on {file}"

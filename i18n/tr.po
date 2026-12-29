@@ -801,6 +801,10 @@ msgstr "Bu bilgisayar kadar hızlı"
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "Bu bilgisayarın öykünebildiği kadar hızlı: geç dönem DOS oyunları için (Quake, Duke Nukem 3D)"
 
+#: src/ui/network.rs:523
+msgid "As for all games ({level})"
+msgstr "Tüm oyunlardaki gibi ({level})"
+
 #: src/ui/mod.rs:3246
 msgid "As in Settings ({level})"
 msgstr "Ayarlar'daki gibi ({level})"
@@ -1695,6 +1699,10 @@ msgstr "Yön tuşları"
 #: src/ui/family.rs:489
 msgid "DOS and Windows 3.x games keep their saves in their own folder: those come along with the game."
 msgstr "DOS ve Windows 3.x oyunları kayıtlarını kendi klasörlerinde tutar: kayıtlar oyunla birlikte gelir."
+
+#: src/netlimit.rs:108
+msgid "DOS and old Windows"
+msgstr "DOS ve eski Windows"
 
 #: src/bundle.rs:148
 #: src/wingames.rs:109
@@ -5045,6 +5053,10 @@ msgstr "Pogue ağda başka kimlerin olduğunu ve ne oynadıklarını gösterebil
 #: src/ui/network.rs:526
 msgid "Pogue can't check this at the moment, as it needs the internet for that: {what}. Take it only if you trust {name}."
 msgstr "Pogue şu anda bunu denetleyemiyor, çünkü bunun için internet gerekiyor: {what}. Yalnızca {name} bilgisayarına güveniyorsanız alın."
+
+#: src/util.rs:320
+msgid "Pogue can't read this game's options, so it doesn't know what the game may reach on the network. The file is damaged: {file}. Repair it, or delete it to start with new options."
+msgstr "Pogue bu oyunun seçeneklerini okuyamıyor, bu yüzden oyunun ağda nelere erişebileceğini bilmiyor. Dosya bozuk: {file}. Dosyayı onarın veya yeni seçeneklerle başlamak için silin."
 
 #: src/dosboot.rs:124
 msgid "Pogue can't tell which MS-DOS is on {file}"

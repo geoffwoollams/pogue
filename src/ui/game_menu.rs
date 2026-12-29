@@ -184,7 +184,7 @@ impl Gui {
                 self.console_options_ui(ui, console, a);
             }
         }
-        let all = self.settings.games_net;
+        let all = self.settings.net_on(crate::netlimit::On::WinePogue);
         if !a.broken() && a.is_uwp() {
             let title = if a.slot.is_some() { t!("Options for version {version}", version = a.slot.as_deref().unwrap_or("")) } else { t!("Options").into() };
             if popup {

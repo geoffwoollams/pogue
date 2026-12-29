@@ -243,7 +243,7 @@ impl Gui {
             });
             self.consoles[c as usize].edit = Some((id.clone(), Options::load(c, &id), extras));
         }
-        let all = self.settings.games_net;
+        let all = self.settings.net_on(crate::netlimit::On::Console(c));
         let Some((_, o, extras)) = self.consoles[c as usize].edit.as_mut() else { return };
         let mut changed = super::check(ui, &mut o.windowed, t!("Start in a window"))
             .on_hover_text(t!("Start in a window instead of full screen. F11 switches while playing.")).changed();

@@ -250,7 +250,7 @@ impl Gui {
         if self.android.edit.as_ref().is_none_or(|(p, _)| *p != package) {
             self.android.edit = Some((package.clone(), Options::load(&package)));
         }
-        let all = self.settings.games_net;
+        let all = self.settings.net_on(crate::netlimit::On::Android);
         let Some((_, o)) = self.android.edit.as_mut() else { return };
         let mut failed = None;
         if super::check(ui, &mut o.windowed, t!("Start in a window"))

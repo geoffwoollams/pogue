@@ -801,6 +801,10 @@ msgstr "As fast as this computer"
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "As fast as this computer can emulate: fer late DOS games (Quake, Duke Nukem 3D)"
 
+#: src/ui/network.rs:523
+msgid "As for all games ({level})"
+msgstr "As fer all games ({level})"
+
 #: src/ui/mod.rs:3246
 msgid "As in Settings ({level})"
 msgstr "As in Settin's ({level})"
@@ -1695,6 +1699,10 @@ msgstr "D-pad"
 #: src/ui/family.rs:489
 msgid "DOS and Windows 3.x games keep their saves in their own folder: those come along with the game."
 msgstr "DOS an' Windows 3.x games keep their saves in their own folder: those come along with the game."
+
+#: src/netlimit.rs:108
+msgid "DOS and old Windows"
+msgstr "DOS an' old Windows"
 
 #: src/bundle.rs:148
 #: src/wingames.rs:109
@@ -5045,6 +5053,10 @@ msgstr "Pogue can show ye who else be there an' what they play, invite 'em to a 
 #: src/ui/network.rs:526
 msgid "Pogue can't check this at the moment, as it needs the internet for that: {what}. Take it only if you trust {name}."
 msgstr "Pogue can't check this at the moment, as it needs the internet fer that: {what}. Take it only if ye trust {name}."
+
+#: src/util.rs:320
+msgid "Pogue can't read this game's options, so it doesn't know what the game may reach on the network. The file is damaged: {file}. Repair it, or delete it to start with new options."
+msgstr "Pogue can't read this game's options, so it don't know what the game may reach on the network. The file be damaged: {file}. Mend it, or scuttle it to start with new options."
 
 #: src/dosboot.rs:124
 msgid "Pogue can't tell which MS-DOS is on {file}"

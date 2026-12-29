@@ -344,6 +344,8 @@ pub struct Gui {
     net_codes: Vec<network::CodeAsk>,
     /// Settings' network name or switch changed: the network side starts again once the typing stops.
     net_dirty: Option<Instant>,
+    /// What games run on that is here, as Settings lists it, and when that was looked up.
+    net_runners: Option<(Instant, Vec<crate::netlimit::On>)>,
     migration_tried: HashSet<String>,
     handled: std::collections::BTreeMap<String, crate::assoc::Handled>,
     known_types: Option<std::sync::Arc<crate::assoc::Known>>,
@@ -585,6 +587,7 @@ impl Gui {
             net_offers: Vec::new(),
             net_codes: Vec::new(),
             net_dirty: None,
+            net_runners: None,
             migration_tried: HashSet::new(),
             handled: Default::default(),
             known_types: None,
@@ -3234,7 +3237,7 @@ impl Gui {
     /// What an exported copy begins with: the game's level here. None for what can't be limited without Pogue.
     pub(super) fn export_net(&mut self, a: &App) -> Option<crate::netlimit::Net> {
         a.is_uwp().then(|| {
-            let all = self.settings.games_net;
+            let all = self.settings.net_on(crate::netlimit::On::WinePogue);
             let o = &self.options_for(a).2;
             o.net.or(o.net_suggested()).unwrap_or(all)
         })

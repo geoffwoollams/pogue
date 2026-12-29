@@ -7,8 +7,10 @@
 //!
 //! The filter needs no_new_privs, so programs that become root when they start can't inside it (fusermount: consoles.rs unpacks
 //! AppImages for it).
+use crate::consoles::Console;
 use crate::runtime::Runtime;
 use crate::settings::Settings;
+use crate::wingames::{GameKind, Runner, WinGame};
 use serde::{Deserialize, Serialize};
 use std::io;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
@@ -61,9 +63,75 @@ impl Net {
             Net::None => n!("Games reach nothing outside this computer: no internet and no LAN games."),
         }
     }
-    /// A game's level: its own, else what is suggested for it, else the setting for all.
-    pub fn of(own: Option<Net>, suggested: Option<Net>) -> Net {
-        own.or(suggested).unwrap_or_else(|| Settings::load().games_net)
+    /// A game's level: its own, else what is suggested for it, else the setting for what it runs on, else the one for all.
+    pub fn of(own: Option<Net>, suggested: Option<Net>, on: On) -> Net {
+        own.or(suggested).unwrap_or_else(|| Settings::load().net_on(on))
+    }
+}
+
+/// What games run on, each with a level of its own in Settings.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum On {
+    /// Store apps, and the Windows games that run on it.
+    WinePogue,
+    Other(crate::runners::Family),
+    Umu,
+    /// DOS and Windows 3.x games, and whole Windows installations.
+    Dos,
+    Android,
+    Console(Console),
+}
+
+impl On {
+    pub fn all() -> impl Iterator<Item = On> {
+        [On::WinePogue].into_iter().chain(crate::runners::Family::ALL.map(On::Other)).chain([On::Umu, On::Dos, On::Android]).chain(Console::ALL.map(On::Console))
+    }
+    /// What it is called in Pogue's settings.
+    pub fn key(self) -> &'static str {
+        match self {
+            On::WinePogue => crate::wingames::OURS,
+            On::Other(f) => f.key(),
+            On::Umu => "umu",
+            On::Dos => "dos",
+            On::Android => "android",
+            On::Console(c) => c.source().key(),
+        }
+    }
+    pub fn from_key(k: &str) -> Option<On> {
+        On::all().find(|o| o.key() == k)
+    }
+    pub fn label(self) -> &'static str {
+        match self {
+            On::WinePogue => "wine-pogue",
+            On::Other(f) => f.name(),
+            On::Umu => crate::i18n::tr(Runner::Umu.label()),
+            On::Dos => t!("DOS and old Windows"),
+            On::Android => t!("Android"),
+            On::Console(Console::Adventure) => crate::consoles::System::Adventure.name(),
+            On::Console(c) => c.label(),
+        }
+    }
+    /// Whether it is on this computer.
+    pub fn is_here(self) -> bool {
+        match self {
+            On::WinePogue | On::Dos => Runtime::current(&Settings::load()).installed(),
+            On::Other(f) => f.installed(),
+            On::Umu => crate::wingames::umu().is_some(),
+            On::Android => crate::android::installed(),
+            On::Console(c) => c.installed(),
+        }
+    }
+    /// What this game runs on, with this runner.
+    pub fn with(g: &WinGame, runner: Runner) -> On {
+        match runner {
+            _ if g.os.is_some() || g.kind() != GameKind::Windows => On::Dos,
+            Runner::Umu => On::Umu,
+            Runner::Other(f) => On::Other(f),
+            Runner::WinePogue | Runner::Default => On::WinePogue,
+        }
+    }
+    pub fn of_game(g: &WinGame) -> On {
+        On::with(g, crate::runners::effective(g))
     }
 }
 
@@ -75,7 +143,12 @@ pub mod saved {
         n.map(Net::key).serialize(s)
     }
     pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Net>, D::Error> {
-        Ok(serde_json::Value::deserialize(d)?.as_str().and_then(Net::from_key))
+        // (a word is a newer Pogue's; anything else is damage, where the game may have been limited)
+        Ok(match serde_json::Value::deserialize(d)? {
+            serde_json::Value::String(k) => Net::from_key(&k),
+            serde_json::Value::Null => None,
+            _ => Some(Net::None),
+        })
     }
 }
 
@@ -655,12 +728,17 @@ mod tests {
         }
         let read = |t: &str| serde_json::from_str::<Has>(t).unwrap().net;
         assert_eq!((read("{}"), read(r#"{"net":"lan"}"#), read(r#"{"net":"tomorrow"}"#), read(r#"{"net":null}"#)), (None, Some(Net::Lan), None, None));
+        assert_eq!(read(r#"{"net":5}"#), Some(Net::None));
         assert_eq!(serde_json::to_string(&Has { net: Some(Net::None) }).unwrap(), r#"{"net":"none"}"#);
         assert_eq!(serde_json::to_string(&Has { net: None }).unwrap(), "{}");
         // the settings of a Pogue from before there was this, and of a newer one
         let s: Settings = serde_json::from_str(r#"{"lan_peers":"a"}"#).unwrap();
         assert!(s.games_net == Net::Internet && s.net_anyway.is_empty());
-        let s: Settings = crate::util::json_settings(Path::new("/nonexistent/x/settings.json"), br#"{"lan_peers":"a","games_net":"tomorrow"}"#);
-        assert!(s.games_net == Net::Internet && s.lan_peers == "a");
+        let s: Settings = Settings::read(br#"{"lan_peers":"a","games_net":"tomorrow","runners_net":{"psx":"lan"}}"#);
+        assert!(s.games_net == Net::None && s.lan_peers == "a" && s.net_on(On::Console(Console::Psx)) == Net::Lan);
+        // each has a name of its own
+        let keys: std::collections::BTreeSet<_> = On::all().map(On::key).collect();
+        assert_eq!(keys.len(), On::all().count());
+        assert!(On::all().all(|o| On::from_key(o.key()) == Some(o)));
     }
 }

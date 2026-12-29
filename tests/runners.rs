@@ -151,6 +151,26 @@ fn each_of_them_plays() {
     });
 }
 
+/// Options that can't be read may have kept a game from the network: it isn't started without them.
+#[test]
+fn options_that_are_damaged() {
+    let h = Home::new("options");
+    let (key, .., system) = ALL[0];
+    h.game(key, system, "");
+    let options = h.data(key).join("options.json");
+    let id = format!("{key}:id-1");
+    for bad in ["{\"id-1\":", r#"{"id-1":{"windowed":"often"}}"#] {
+        std::fs::write(&options, bad).unwrap();
+        assert!(!h.pogue(&["--run", &id, "--from-gui"]).output().unwrap().status.success());
+        let record = read(h.data(&format!("play/{id}.json")));
+        assert!(record.contains("can't read this game's options") && record.contains("options.json"), "{record}");
+        assert_eq!(read(&options), bad);
+    }
+    // another game's are no matter
+    std::fs::write(&options, r#"{"id-2":{"windowed":"often"}}"#).unwrap();
+    h.play(key);
+}
+
 /// One that takes long to end gets that time: its last save is there, and copied, and it is no crash. One that never does is
 /// ended with what it started.
 #[test]

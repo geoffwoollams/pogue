@@ -801,6 +801,10 @@ msgstr "So schnell wie dieser Computer"
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "So schnell, wie dieser Computer emulieren kann: für späte DOS-Spiele (Quake, Duke Nukem 3D)"
 
+#: src/ui/network.rs:523
+msgid "As for all games ({level})"
+msgstr "Wie für alle Spiele ({level})"
+
 #: src/ui/mod.rs:3246
 msgid "As in Settings ({level})"
 msgstr "Wie in den Einstellungen ({level})"
@@ -1695,6 +1699,10 @@ msgstr "Steuerkreuz"
 #: src/ui/family.rs:489
 msgid "DOS and Windows 3.x games keep their saves in their own folder: those come along with the game."
 msgstr "DOS- und Windows-3.x-Spiele haben ihre Spielstände im eigenen Ordner: Diese kommen mit dem Spiel mit."
+
+#: src/netlimit.rs:108
+msgid "DOS and old Windows"
+msgstr "DOS und altes Windows"
 
 #: src/bundle.rs:148
 #: src/wingames.rs:109
@@ -5045,6 +5053,10 @@ msgstr "Pogue kann Ihnen zeigen, wer noch da ist und was gerade gespielt wird, a
 #: src/ui/network.rs:526
 msgid "Pogue can't check this at the moment, as it needs the internet for that: {what}. Take it only if you trust {name}."
 msgstr "Pogue kann das im Moment nicht prüfen, weil es dafür das Internet braucht: {what}. Nehmen Sie es nur an, wenn Sie {name} vertrauen."
+
+#: src/util.rs:320
+msgid "Pogue can't read this game's options, so it doesn't know what the game may reach on the network. The file is damaged: {file}. Repair it, or delete it to start with new options."
+msgstr "Pogue kann die Optionen dieses Spiels nicht lesen und weiß daher nicht, was das Spiel im Netzwerk erreichen darf. Die Datei ist beschädigt: {file}. Reparieren Sie sie, oder löschen Sie sie, um mit neuen Optionen zu beginnen."
 
 #: src/dosboot.rs:124
 msgid "Pogue can't tell which MS-DOS is on {file}"

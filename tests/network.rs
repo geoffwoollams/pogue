@@ -128,6 +128,33 @@ fn a_windows_game() {
 }
 
 #[test]
+fn what_games_run_on_has_a_level_too() {
+    let h = Home::new("runner");
+    h.knows(true);
+    let play = || h.play("win:kye");
+    h.settings(json!({ "games_net": "lan", "runners_net": { "wine-pogue": "none", "dos": "internet", "android": "none" } }));
+    assert_eq!(play(), "net= block=1 limit=");
+    // the game's own still comes first
+    h.game(json!({ "net": "internet" }));
+    assert_eq!(play(), "net= block= limit=");
+    h.game(json!({ "kind": "Win3x" }));
+    assert_eq!(play(), "net= block= limit=");
+    // one without a choice, and a word of a Pogue to come, are as for all games
+    h.settings(json!({ "games_net": "lan", "runners_net": { "wine-pogue": "none", "dos": "tomorrow" } }));
+    assert_eq!(play(), "net=lan block= limit=lan 127.0.0.1");
+    h.game(json!({}));
+    h.settings(json!({ "games_net": "lan", "runners_net": { "dos": "none" } }));
+    assert_eq!(play(), "net=lan block= limit=");
+    // settings that can't be read may have kept it from the network
+    for bad in ["", "{\"games_net\":\"lan\"", "{\"runners_net\":[]}", "{\"games_net\":5}"] {
+        write(h.0.join(ours(".config/pogue/settings.json")), bad);
+        assert_eq!(play(), "net= block=1 limit=", "{bad}");
+    }
+    h.game(json!({ "net": "internet" }));
+    assert_eq!(play(), "net= block= limit=");
+}
+
+#[test]
 fn a_prefix_in_use_at_another_level() {
     let h = Home::new("server");
     h.knows(false);

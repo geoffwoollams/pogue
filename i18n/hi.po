@@ -801,6 +801,10 @@ msgstr "जितना तेज़ यह कंप्यूटर है"
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "जितना तेज़ यह कंप्यूटर एम्युलेट कर सके: आखिरी दौर के DOS गेमों के लिए (Quake, Duke Nukem 3D)"
 
+#: src/ui/network.rs:523
+msgid "As for all games ({level})"
+msgstr "सभी गेम की तरह ({level})"
+
 #: src/ui/mod.rs:3246
 msgid "As in Settings ({level})"
 msgstr "सेटिंग के अनुसार ({level})"
@@ -1695,6 +1699,10 @@ msgstr "D-pad"
 #: src/ui/family.rs:489
 msgid "DOS and Windows 3.x games keep their saves in their own folder: those come along with the game."
 msgstr "DOS और Windows 3.x के गेम अपनी सेव फ़ाइलें अपने ही फ़ोल्डर में रखते हैं: वे गेम के साथ आ जाती हैं."
+
+#: src/netlimit.rs:108
+msgid "DOS and old Windows"
+msgstr "DOS और पुराना Windows"
 
 #: src/bundle.rs:148
 #: src/wingames.rs:109
@@ -5045,6 +5053,10 @@ msgstr "Pogue दिखा सकता है कि और कौन है �
 #: src/ui/network.rs:526
 msgid "Pogue can't check this at the moment, as it needs the internet for that: {what}. Take it only if you trust {name}."
 msgstr "Pogue अभी इसकी जाँच नहीं कर सकता, क्योंकि इसके लिए इंटरनेट चाहिए: {what}. इसे तभी लें जब आप {name} पर भरोसा करते हों."
+
+#: src/util.rs:320
+msgid "Pogue can't read this game's options, so it doesn't know what the game may reach on the network. The file is damaged: {file}. Repair it, or delete it to start with new options."
+msgstr "Pogue इस गेम के विकल्प नहीं पढ़ सकता, इसलिए उसे नहीं पता कि यह गेम नेटवर्क पर कहाँ तक पहुँच सकता है. फ़ाइल खराब है: {file}. इसे ठीक करें, या नए विकल्पों से शुरू करने के लिए इसे मिटाएँ."
 
 #: src/dosboot.rs:124
 msgid "Pogue can't tell which MS-DOS is on {file}"

@@ -9,7 +9,7 @@
 use crate::arch::Arch;
 use crate::downloads::{entry, fetch, free_space, parse, Entry, Installed};
 use crate::jobs::Ctx;
-use crate::netlimit::{self, Net};
+use crate::netlimit::{self, Net, On};
 use crate::others::{Game, Source};
 use crate::{github, paths, play, util};
 use serde::{Deserialize, Serialize};
@@ -1447,10 +1447,14 @@ impl Options {
         c.dir().join("options.json")
     }
     fn all(c: Console) -> BTreeMap<String, Options> {
-        read_json(&Self::file(c))
+        util::read_options(&Self::file(c))
     }
     fn save_all(c: Console, all: &BTreeMap<String, Options>) -> Result<(), String> {
-        write_json(&Self::file(c), all)
+        util::write_options(&Self::file(c), all)
+    }
+    /// Whether what was chosen for this game can be read.
+    pub fn check(c: Console, id: &str) -> Result<(), String> {
+        util::check_options::<Options>(&Self::file(c), id)
     }
     pub fn load(c: Console, id: &str) -> Options {
         Self::changed(c, id).unwrap_or_else(|| Self::to_start_with(c, id))
@@ -1489,6 +1493,7 @@ impl Options {
         }
     }
     pub fn save(&self, c: Console, id: &str) -> Result<(), String> {
+        Self::check(c, id)?;
         let mut all = Self::all(c);
         if *self == Self::to_start_with(c, id) {
             all.remove(id);
@@ -1740,6 +1745,9 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
     if !k.path.exists() {
         return session.failed(1, t!("its files aren't where they were: {path}", path = k.path.display()), None);
     }
+    if let Err(e) = Options::check(c, g.native_id()) {
+        return session.failed(1, e, None);
+    }
     let mut options = Options::load(c, g.native_id());
     if c.runner().has_fixes() || c.runner().strict_patches() && !options.patches.is_empty() {
         if let Some(there) = c.patches_for(&k) {
@@ -1753,7 +1761,7 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
         Ok(a) => more.extend(a),
         Err(e) => return session.failed(1, e, None),
     }
-    let net = Net::of(options.net, None);
+    let net = Net::of(options.net, None, On::Console(c));
     if net != Net::Internet && c == Console::Linux && crate::instances::knows(c, "appimage") {
         // (they mount themselves with a program that has to become root, which nothing limited can)
         more.extend(["--set".into(), "appimage=unpack".into()]);

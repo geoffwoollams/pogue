@@ -7,7 +7,7 @@
 use crate::jobs::{Ctx, UiEvent};
 use crate::runners::{self, prefix::Home, Family};
 use crate::runtime::Runtime;
-use crate::netlimit::{self, Net};
+use crate::netlimit::{self, Net, On};
 use crate::{lnk, paths, play, procs, util};
 use serde::{Deserialize, Serialize};
 use std::os::unix::process::CommandExt;
@@ -639,7 +639,8 @@ pub fn open_with_wine(rt: &Runtime, file: &Path, args: &[String]) -> Result<(), 
     c.args(["start", "/unix"]).arg(&file).args(args)
         .current_dir(file.parent().unwrap_or(Path::new("/")))
         .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
-    let level = Net::of(None, None);
+    let dos = file.extension().is_some_and(|e| ["exe", "com"].iter().any(|x| e.eq_ignore_ascii_case(x))) && GameKind::of(&file) != GameKind::Windows;
+    let level = Net::of(None, None, if dos { On::Dos } else { On::WinePogue });
     let net = netlimit::on_wine_pogue(&mut c, rt, level, false);
     if !netlimit::server_fits(&prefix, net) {
         return Err(netlimit::other_level());
@@ -1575,7 +1576,7 @@ fn run_os(rt: &Runtime, g: &WinGame, key: &str, session: play::Session) -> play:
         None => { cmd.stdout(Stdio::null()).stderr(Stdio::null()); }
     }
     cmd.process_group(0);
-    let net = netlimit::on_wine_pogue(&mut cmd, rt, Net::of(g.net, None), true);
+    let net = netlimit::on_wine_pogue(&mut cmd, rt, Net::of(g.net, None, On::Dos), true);
     if !netlimit::server_fits(&g.prefix, net) {
         return fail(session, netlimit::other_level());
     }
@@ -1762,7 +1763,7 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
         _ => None,
     };
     cmd.process_group(0);
-    let net = Net::of(g.net, None);
+    let net = Net::of(g.net, None, On::with(g, runner));
     let net = match runner {
         Runner::WinePogue | Runner::Default => netlimit::on_wine_pogue(&mut cmd, rt, net, g.kind() != GameKind::Windows),
         // (what it runs games in is only there after its first start, and it looks for a newer one at each)

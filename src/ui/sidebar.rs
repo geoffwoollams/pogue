@@ -600,7 +600,7 @@ impl Gui {
     }
 
     fn options_ui(&mut self, ui: &mut egui::Ui, app: &App) {
-        let all = self.settings.games_net;
+        let all = self.settings.net_on(crate::netlimit::On::WinePogue);
         let (_, opts, _) = self.options_for(app);
         super::game_menu::option_checks(ui, opts, all);
         if app.is_uwp() {

@@ -792,6 +792,10 @@ msgstr "Nhanh bằng máy tính này"
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "Nhanh hết mức máy tính này giả lập được: cho các game DOS đời cuối (Quake, Duke Nukem 3D)"
 
+#: src/ui/network.rs:523
+msgid "As for all games ({level})"
+msgstr "Như mọi game ({level})"
+
 #: src/ui/mod.rs:3246
 msgid "As in Settings ({level})"
 msgstr "Theo Thiết lập ({level})"
@@ -1686,6 +1690,10 @@ msgstr "D-pad"
 #: src/ui/family.rs:489
 msgid "DOS and Windows 3.x games keep their saves in their own folder: those come along with the game."
 msgstr "Game DOS và Windows 3.x giữ bản lưu trong thư mục của chính game: các bản lưu đó đi kèm theo game."
+
+#: src/netlimit.rs:108
+msgid "DOS and old Windows"
+msgstr "DOS và Windows cũ"
 
 #: src/bundle.rs:148
 #: src/wingames.rs:109
@@ -5029,6 +5037,10 @@ msgstr "Pogue có thể cho bạn biết có những ai và họ chơi gì, mờ
 #: src/ui/network.rs:526
 msgid "Pogue can't check this at the moment, as it needs the internet for that: {what}. Take it only if you trust {name}."
 msgstr "Hiện Pogue không kiểm tra được mục này vì cần có internet: {what}. Chỉ nhận nếu bạn tin cậy {name}."
+
+#: src/util.rs:320
+msgid "Pogue can't read this game's options, so it doesn't know what the game may reach on the network. The file is damaged: {file}. Repair it, or delete it to start with new options."
+msgstr "Pogue không đọc được tùy chọn của game này, nên không biết game được phép truy cập những gì trên mạng. Tệp bị hỏng: {file}. Hãy sửa tệp, hoặc xóa tệp để bắt đầu với tùy chọn mới."
 
 #: src/dosboot.rs:124
 msgid "Pogue can't tell which MS-DOS is on {file}"

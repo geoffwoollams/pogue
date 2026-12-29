@@ -1142,6 +1142,9 @@ fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, Stri
         .arg(&app.prefix).arg(&conf).arg(&app.settings_file)
         .stdin(Stdio::null()).stderr(Stdio::piped()).output()
         .map_err(|e| t!("couldn't run bash: {e}", e))?;
+    if std::fs::read_to_string(&app.settings_file).is_err_and(|e| e.kind() != std::io::ErrorKind::NotFound) {
+        return Err(util::unreadable_options(&app.settings_file));
+    }
     if !out.status.success() {
         return Err(t!("{file} has an error: {e}", file = app.settings_file.display(), e = String::from_utf8_lossy(&out.stderr).trim()));
     }
@@ -1189,7 +1192,7 @@ fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, Stri
         .stderr(f2)
         .process_group(0);
     let own = crate::export::app_options(rt, app);
-    let net = crate::netlimit::Net::of(own.net, own.net_suggested());
+    let net = crate::netlimit::Net::of(own.net, own.net_suggested(), crate::netlimit::On::WinePogue);
     let net = crate::netlimit::on_wine_pogue(&mut cmd, rt, net, false);
     Ok(Prepared { cmd, log, net })
 }

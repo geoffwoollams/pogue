@@ -17,7 +17,7 @@
 use crate::arch::Arch;
 use crate::downloads::{entry, fetch, free_space, parse, stopped, Entry, Installed};
 use crate::jobs::Ctx;
-use crate::netlimit::Net;
+use crate::netlimit::{Net, On};
 use crate::others::{Game, Source};
 use crate::{github, given, paths, play, util};
 use serde::{Deserialize, Serialize};
@@ -1077,11 +1077,14 @@ impl Options {
         dir().join("options.json")
     }
     fn all() -> BTreeMap<String, Options> {
-        std::fs::read(Self::file()).ok().and_then(|d| serde_json::from_slice(&d).ok()).unwrap_or_default()
+        util::read_options(&Self::file())
     }
     fn save_all(all: &BTreeMap<String, Options>) -> Result<(), String> {
-        let data = serde_json::to_vec_pretty(all).map_err(|e| e.to_string())?;
-        std::fs::create_dir_all(dir()).and_then(|_| util::write_atomic(&Self::file(), &data)).map_err(|e| e.to_string())
+        util::write_options(&Self::file(), all)
+    }
+    /// Whether what was chosen for this game can be read.
+    pub fn check(package: &str) -> Result<(), String> {
+        util::check_options::<Options>(&Self::file(), package)
     }
     /// The options of the game with this package name.
     pub fn load(package: &str) -> Options {
@@ -1097,6 +1100,7 @@ impl Options {
         self
     }
     pub fn save(&self, package: &str) -> Result<(), String> {
+        Self::check(package)?;
         let mut all = Self::all();
         if self.net.is_none() && !self.windowed {
             all.remove(package);
@@ -1152,8 +1156,11 @@ pub fn run(g: &Game) -> play::Outcome {
     let mut cmd = command();
     cmd.arg("launch").arg(g.native_id()).stdin(Stdio::null()).process_group(0);
     cmd.envs(crate::consoles::overlay_env_of(g.icon.clone()));
+    if let Err(e) = Options::check(g.native_id()) {
+        return session.failed(1, e, None);
+    }
     let o = Options::load(g.native_id());
-    match Net::of(o.net, None) {
+    match Net::of(o.net, None, On::Android) {
         Net::Internet => {}
         Net::Lan if !knows_local_network() => return session.failed(1, too_old_for_lan(), None),
         Net::Lan => { cmd.arg(LOCAL_NETWORK); }

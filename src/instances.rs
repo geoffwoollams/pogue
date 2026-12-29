@@ -7,7 +7,7 @@
 //!
 //! The windows are held by `pogue --share-screens` (share.rs), which gets what to start from here.
 use crate::consoles::{launch_args, overlay_env, read_json, write_json, Console, Controller, Known, Options, Players, KEYBOARD};
-use crate::netlimit::{self, Net};
+use crate::netlimit::{self, Net, On};
 use crate::{play, util};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};
@@ -690,7 +690,7 @@ pub fn run(c: Console, key: &str, id: &str, k: &Known, o: &Options, more: &[OsSt
     let (share_log, file) = play::new_log(&format!("{key}+0"));
     cmd.stderr(file.map_or_else(Stdio::null, Stdio::from));
     // (what they start is limited with this one)
-    let net = Net::of(o.net, None);
+    let net = Net::of(o.net, None, On::Console(c));
     let mut child = match netlimit::spawn(cmd, net) {
         Ok(c) => c,
         Err(e) => return session.failed(127, netlimit::why(net, &e, || t!("couldn't start {command}: {error}", command = program.display(), error = e)), None),

@@ -792,6 +792,10 @@ msgstr "เร็วเท่าคอมพิวเตอร์นี้"
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "เร็วเท่าที่คอมพิวเตอร์นี้จำลองได้: สำหรับเกม DOS ยุคหลัง (Quake, Duke Nukem 3D)"
 
+#: src/ui/network.rs:523
+msgid "As for all games ({level})"
+msgstr "เหมือนทุกเกม ({level})"
+
 #: src/ui/mod.rs:3246
 msgid "As in Settings ({level})"
 msgstr "ตามการตั้งค่า ({level})"
@@ -1686,6 +1690,10 @@ msgstr "ดีแพด"
 #: src/ui/family.rs:489
 msgid "DOS and Windows 3.x games keep their saves in their own folder: those come along with the game."
 msgstr "เกม DOS และ Windows 3.x เก็บเซฟไว้ในโฟลเดอร์ของเกมเอง เซฟเหล่านั้นจึงมาพร้อมกับเกม"
+
+#: src/netlimit.rs:108
+msgid "DOS and old Windows"
+msgstr "DOS และ Windows รุ่นเก่า"
 
 #: src/bundle.rs:148
 #: src/wingames.rs:109
@@ -5029,6 +5037,10 @@ msgstr "Pogue แสดงให้คุณเห็นได้ว่ามี
 #: src/ui/network.rs:526
 msgid "Pogue can't check this at the moment, as it needs the internet for that: {what}. Take it only if you trust {name}."
 msgstr "Pogue ตรวจสอบสิ่งนี้ไม่ได้ในขณะนี้ เพราะต้องใช้อินเทอร์เน็ต: {what} รับไว้เฉพาะเมื่อคุณเชื่อถือ {name}"
+
+#: src/util.rs:320
+msgid "Pogue can't read this game's options, so it doesn't know what the game may reach on the network. The file is damaged: {file}. Repair it, or delete it to start with new options."
+msgstr "Pogue อ่านตัวเลือกของเกมนี้ไม่ได้ จึงไม่รู้ว่าเกมเข้าถึงอะไรในเครือข่ายได้บ้าง ไฟล์เสียหาย: {file} โปรดซ่อมไฟล์ หรือลบไฟล์เพื่อเริ่มด้วยตัวเลือกใหม่"
 
 #: src/dosboot.rs:124
 msgid "Pogue can't tell which MS-DOS is on {file}"

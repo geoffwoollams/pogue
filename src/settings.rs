@@ -1,4 +1,5 @@
 //! The GUI's settings (~/.config/pogue/settings.json) and state (~/.local/share/pogue/state.json).
+use crate::netlimit::{Net, On};
 use crate::{paths, util};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -162,7 +163,10 @@ pub struct Settings {
     /// Computers the consoles' games look for besides those they find by themselves, as the player typed them.
     pub lan_peers: String,
     /// What games may reach (netlimit.rs), where a game has no choice of its own.
-    pub games_net: crate::netlimit::Net,
+    pub games_net: Net,
+    /// The same for the games on one runner, by its key (netlimit::On), where it isn't as for all. As text: a word that only a
+    /// newer Pogue knows stays there, and is no choice here.
+    pub runners_net: BTreeMap<String, String>,
     /// The games of other launchers, by id, that start although `games_net` can't be kept to in them.
     pub net_anyway: std::collections::BTreeSet<String>,
     /// Parental controls: the Xbox Live privileges switched off (Privilege keys), taken away in every game.
@@ -363,6 +367,7 @@ impl Default for Settings {
             heavy_instances: false,
             lan_peers: String::new(),
             games_net: Default::default(),
+            runners_net: Default::default(),
             net_anyway: Default::default(),
             denied: Vec::new(),
             prereleases: false,
@@ -396,7 +401,8 @@ impl Settings {
     }
     pub fn load() -> Self {
         match std::fs::read(Self::path()) {
-            Ok(d) => util::json_settings(&Self::path(), &d),
+            Ok(d) => Self::read(&d),
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Settings { games_net: Net::None, ..Default::default() },
             // the first start: maximised, or fullscreen on a Steam Deck (or in gamescope); after that the window opens
             // as it was last closed (ui::window_state keeps both)
             Err(_) => {
@@ -405,10 +411,37 @@ impl Settings {
             }
         }
     }
+    /// Where it can't be read what games may reach, they reach nothing until somebody chooses again: they may have been limited.
+    pub fn read(data: &[u8]) -> Settings {
+        let mut s: Settings = util::json_settings(&Self::path(), data);
+        let net = |k: &str, good: fn(serde_json::Value) -> bool| match serde_json::from_slice(data) {
+            Ok(serde_json::Value::Object(mut all)) => all.remove(k).is_none_or(good),
+            _ => false,
+        };
+        if !net("games_net", |v| serde_json::from_value::<Net>(v).is_ok()) || !net("runners_net", |v| serde_json::from_value::<BTreeMap<String, String>>(v).is_ok()) {
+            s.games_net = Net::None;
+        }
+        s
+    }
     pub fn save(&self) {
         if let Ok(data) = serde_json::to_vec_pretty(self) {
             let _ = util::write_atomic(&Self::path(), &data);
         }
+    }
+
+    /// The choice made for the games on this runner, if there is one.
+    pub fn runner_net(&self, on: On) -> Option<Net> {
+        self.runners_net.get(on.key()).and_then(|k| Net::from_key(k))
+    }
+    pub fn set_runner_net(&mut self, on: On, net: Option<Net>) {
+        match net {
+            Some(n) => drop(self.runners_net.insert(on.key().into(), n.key().into())),
+            None => drop(self.runners_net.remove(on.key())),
+        }
+    }
+    /// What the games on it may reach without a choice of their own.
+    pub fn net_on(&self, on: On) -> Net {
+        self.runner_net(on).unwrap_or(self.games_net)
     }
 }
 

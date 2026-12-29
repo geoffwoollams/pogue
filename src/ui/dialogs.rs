@@ -263,7 +263,7 @@ impl Gui {
                         }
                         super::check(ui, appimage, t!("Make one AppImage file"))
                             .on_hover_text(t!("One file to run, rather than a folder with start.sh, game.conf and the game's files in the open."));
-                    } else if app.id().strip_prefix("win:").and_then(crate::wingames::load).is_some_and(|g| g.net.unwrap_or(self.settings.games_net) != Net::Internet) {
+                    } else if app.id().strip_prefix("win:").and_then(crate::wingames::load).is_some_and(|g| g.net.unwrap_or(self.settings.net_on(crate::netlimit::On::of_game(&g))) != Net::Internet) {
                         ui.dim(t!("The copy isn't limited in the network: only Pogue does that for this game."));
                     }
                     ui.add_space(8.0);

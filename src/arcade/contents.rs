@@ -7,7 +7,7 @@ use crate::apps::App;
 use crate::bundle::{self, Manifest};
 use crate::consoles::{read_json, write_json, Console};
 use crate::jobs::{self, Ctx};
-use crate::netlimit::Net;
+use crate::netlimit::{Net, On};
 use crate::runtime::Runtime;
 use crate::settings::{Settings, State, Theme, PRIVILEGES};
 use pogue_arcade_protocol::contents::{Contents, Got, Holding};
@@ -139,6 +139,8 @@ const THEMES: [(&str, Theme); 3] = [("system", Theme::System), ("light", Theme::
 
 /// Before the name of a console: how large the pictures of its games are.
 const RESOLUTION: &str = "resolution.";
+/// Before what games run on (netlimit::On): what those games may reach.
+const RUNNER_NET: &str = "games_net.";
 
 /// What the desk may set, how it is, and what it takes. Nothing here leads to a file or an address, or opens the lock.
 pub fn settings() -> Vec<Setting> {
@@ -166,6 +168,9 @@ pub fn settings() -> Vec<Setting> {
     all.extend(PRIVILEGES.iter().map(|p| on(&format!("allow.{}", p.key), !s.denied.iter().any(|d| d == p.key))));
     all.extend(Console::ALL.into_iter().filter(|c| c.installed() && !c.sizes().is_empty())
         .map(|c| one_of(&format!("{RESOLUTION}{}", c.source().key()), c.setting_size(&s), c.sizes().iter().map(|x| x.0).collect())));
+    // ("": as for all games)
+    all.extend(On::all().filter(|o| o.is_here() || s.runner_net(*o).is_some())
+        .map(|o| one_of(&format!("{RUNNER_NET}{}", o.key()), s.runner_net(o).map_or("", Net::key), [""].into_iter().chain(Net::ALL.map(Net::key)).collect())));
     let c = Config::load();
     all.extend(super::LOCK_TEXTS.iter().map(|t| Setting {
         name: format!("lock.{t}"),
@@ -203,6 +208,10 @@ fn set_in(s: &mut Settings, name: &str, value: &Value) -> bool {
         ("games_net", Value::Text(n)) => match Net::from_key(n) {
             Some(n) => s.games_net = n,
             None => return false,
+        },
+        (n, Value::Text(level)) if n.starts_with(RUNNER_NET) => match (On::from_key(&n[RUNNER_NET.len()..]), Net::from_key(level)) {
+            (Some(on), net) if net.is_some() || level.is_empty() => s.set_runner_net(on, net),
+            _ => return false,
         },
         (n, Value::Text(size)) if n.starts_with(RESOLUTION) => {
             let console = Console::ALL.into_iter().find(|c| c.source().key() == &n[RESOLUTION.len()..]);
@@ -279,6 +288,8 @@ pub fn take_over(s: &mut Settings) {
     for k in settings() {
         set_in(s, &k.name, &k.value);
     }
+    // (a choice taken back for what isn't here any more is no longer among them)
+    s.runners_net = Settings::load().runners_net;
 }
 
 // ----------------------------------------------------------------------------------------------------------------- games
@@ -522,5 +533,8 @@ mod tests {
         assert!(set_in(&mut s, "spread_instances", &Value::On(false)) && !s.spread_instances);
         assert!(set_in(&mut s, "games_net", &Value::Text("lan".into())) && s.games_net == Net::Lan);
         assert!(!set_in(&mut s, "games_net", &Value::Text("some".into())) && !set_in(&mut s, "games_net", &Value::On(true)) && s.games_net == Net::Lan);
+        assert!(set_in(&mut s, "games_net.psx", &Value::Text("none".into())) && s.net_on(On::Console(Console::Psx)) == Net::None && s.net_on(On::Android) == Net::Lan);
+        assert!(!set_in(&mut s, "games_net.psx", &Value::Text("some".into())) && !set_in(&mut s, "games_net.other", &Value::Text("none".into())));
+        assert!(set_in(&mut s, "games_net.psx", &Value::Text(String::new())) && s.runners_net.is_empty());
     }
 }

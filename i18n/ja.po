@@ -792,6 +792,10 @@ msgstr "このコンピューターと同じ速さ"
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "このコンピューターでエミュレートできる最高速度：後期の DOS ゲーム（Quake、Duke Nukem 3D）向け"
 
+#: src/ui/network.rs:523
+msgid "As for all games ({level})"
+msgstr "すべてのゲームと同じ（{level}）"
+
 #: src/ui/mod.rs:3246
 msgid "As in Settings ({level})"
 msgstr "設定に従う（{level}）"
@@ -1686,6 +1690,10 @@ msgstr "十字キー"
 #: src/ui/family.rs:489
 msgid "DOS and Windows 3.x games keep their saves in their own folder: those come along with the game."
 msgstr "DOS と Windows 3.x のゲームは、セーブデータをゲーム自身のフォルダーに保存します。そのため、セーブデータもゲームと一緒にコピーされます。"
+
+#: src/netlimit.rs:108
+msgid "DOS and old Windows"
+msgstr "DOS と古い Windows"
 
 #: src/bundle.rs:148
 #: src/wingames.rs:109
@@ -5029,6 +5037,10 @@ msgstr "同じネットワークにいる人とプレイ中のゲームを表示
 #: src/ui/network.rs:526
 msgid "Pogue can't check this at the moment, as it needs the internet for that: {what}. Take it only if you trust {name}."
 msgstr "確認にはインターネットが必要なため、Pogue は今これを確認できません：{what}。{name} を信頼できる場合だけ受け取ってください。"
+
+#: src/util.rs:320
+msgid "Pogue can't read this game's options, so it doesn't know what the game may reach on the network. The file is damaged: {file}. Repair it, or delete it to start with new options."
+msgstr "Pogue はこのゲームのオプションを読み込めないため、ゲームにネットワークのどこまで接続を許可するのか分かりません。ファイルが壊れています：{file}。修復するか、削除して新しいオプションで始めてください。"
 
 #: src/dosboot.rs:124
 msgid "Pogue can't tell which MS-DOS is on {file}"

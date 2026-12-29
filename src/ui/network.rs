@@ -8,7 +8,7 @@ use super::theme::Dim;
 use super::{Gui, Level, Pick};
 use crate::bundle::SavesPolicy;
 use crate::net::proto::Want;
-use crate::netlimit::Net;
+use crate::netlimit::{Net, On};
 use crate::net::receive::{Choice, Incoming};
 use eframe::egui::{self, RichText};
 use std::path::PathBuf;
@@ -465,11 +465,12 @@ impl Gui {
             ui.radio_value(&mut self.settings.games_net, n, crate::i18n::tr(n.label())).on_hover_text(crate::i18n::tr(n.about()));
         }
         ui.dim(crate::i18n::tr(self.settings.games_net.about()));
+        let changed = self.runners_net_settings(ui);
         ui.dim(t!("For games from their next start; a game's options can say otherwise. Pogue's own downloads, updates and sharing go on as usual."));
         if self.settings.games_net != Net::Internet && self.apps.iter().any(|a| self.launcher_unlimited(a)) {
             ui.dim(t!("Games that Steam or another launcher starts can't be limited. Pogue asks before it starts one."));
         }
-        if self.settings.games_net != was {
+        if self.settings.games_net != was || changed {
             self.settings.save();
         }
         ui.add_space(6.0);
@@ -510,6 +511,40 @@ impl Gui {
         }
         ui.add_space(6.0);
         self.peers_settings(ui);
+    }
+
+    /// The same for each runner that is here, or that something was chosen for. Whether it changed.
+    fn runners_net_settings(&mut self, ui: &mut egui::Ui) -> bool {
+        // (asked now and then: it is looked up on the disk)
+        if self.net_runners.as_ref().is_none_or(|(t, _)| t.elapsed().as_secs() >= 3) {
+            self.net_runners = Some((std::time::Instant::now(), On::all().filter(|o| o.is_here()).collect()));
+        }
+        let here = self.net_runners.as_ref().map(|r| r.1.clone()).unwrap_or_default();
+        let all = t!("As for all games ({level})", level = crate::i18n::tr(self.settings.games_net.label()));
+        let name = |n: Option<Net>| n.map_or(all.as_str(), |n| crate::i18n::tr(n.label()));
+        let listed: Vec<On> = On::all().filter(|o| here.contains(o) || self.settings.runner_net(*o).is_some()).collect();
+        let mut changed = false;
+        ui.add_space(4.0);
+        ui.label(t!("What games run on"));
+        egui::Grid::new("runners_net").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+            for on in listed {
+                let was = self.settings.runner_net(on);
+                let mut now = was;
+                ui.label(on.label());
+                egui::ComboBox::from_id_salt(("runner_net", on.key())).width(260.0).selected_text(name(now)).show_ui(ui, |ui| {
+                    ui.selectable_value(&mut now, None, name(None));
+                    for n in Net::ALL {
+                        ui.selectable_value(&mut now, Some(n), name(Some(n))).on_hover_text(crate::i18n::tr(n.about()));
+                    }
+                });
+                ui.end_row();
+                if now != was {
+                    self.settings.set_runner_net(on, now);
+                    changed = true;
+                }
+            }
+        });
+        changed
     }
 
     /// The folder chosen for an offer's games.
