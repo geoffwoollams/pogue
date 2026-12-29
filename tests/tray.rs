@@ -122,12 +122,6 @@ impl Eye {
         self.came.store(typed, Ordering::SeqCst);
     }
 
-    /// Nobody types from now on: libXi can crash over an input event in the moment a window of Pogue's starts. (Once there is
-    /// another connection: the display begins anew when its last one goes.)
-    fn rest(&self) {
-        self.stop.store(true, Ordering::SeqCst);
-    }
-
     /// Nothing was seen until now, though it would have been.
     fn nothing(&self) {
         std::thread::sleep(Duration::from_millis(100));
@@ -478,7 +472,6 @@ fn the_icon_is_there_while_the_window_is() {
     let Some(mut w) = World::new("icon") else { return };
     let bus = zbus::blocking::connection::Builder::address(format!("unix:path={}", w.dir.join("run/bus").display()).as_str()).unwrap().build().unwrap();
     let (conn, s) = x11rb::connect(Some(&w.eye.display)).unwrap();
-    w.eye.rest();
     let root = conn.setup().roots[s].root;
     let atom = |n: &str| conn.intern_atom(false, n.as_bytes()).unwrap().reply().unwrap().atom;
     for (more, arcade, there) in [("", false, true), (r#","tray_icon":false"#, false, false), ("", true, false)] {
@@ -539,7 +532,6 @@ fn a_window_that_goes_leaves_the_icon() {
     let Some(mut w) = World::new("window") else { return };
     w.settings(r#","auto_update_self":false,"auto_update_runtime":false"#);
     let (conn, s) = x11rb::connect(Some(&w.eye.display)).unwrap();
-    w.eye.rest();
     let root = conn.setup().roots[s].root;
     let atom = |n: &str| conn.intern_atom(false, n.as_bytes()).unwrap().reply().unwrap().atom;
     for (minimised, stays) in [(false, true), (true, true), (false, false)] {
@@ -587,7 +579,6 @@ fn nothing_is_lost_between_two_of_them() {
     let Some(mut w) = World::new("between") else { return };
     w.settings(r#","auto_update_self":false,"auto_update_runtime":false"#);
     let (conn, s) = x11rb::connect(Some(&w.eye.display)).unwrap();
-    w.eye.rest();
     let root = conn.setup().roots[s].root;
     let atom = |n: &str| conn.intern_atom(false, n.as_bytes()).unwrap().reply().unwrap().atom;
     let pogue = |w: &World, args: &[&str]| {
@@ -690,8 +681,6 @@ fn a_new_pogue_takes_its_place() {
 fn a_new_pogue_comes_before_what_games_run_on() {
     for (name, args) in [("quiet", ["--background"].as_slice()), ("window", &[]), ("steam", &["--run", "win:kites"])] {
         let Some(mut w) = World::new(&format!("order-{name}")) else { return };
-        let _display = x11rb::connect(Some(&w.eye.display)).unwrap();
-        w.eye.rest();
         w.wine(&["kites"]);
         std::fs::write(w.data("state.json"), r#"{"tutorial_done":true}"#).unwrap();
         w.new_wine("12.0-pogue2");

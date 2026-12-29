@@ -223,6 +223,8 @@ Text in Chinese, Japanese, Korean, Hindi, Thai and Arabic is drawn with parts of
 
 `vendor/epaint` is a changed copy of [epaint](https://github.com/emilk/egui) 0.31.1, © Emil Ernerfeldt, under the MIT License or the Apache License 2.0 ([MIT](vendor/epaint/LICENSE-MIT), [Apache](vendor/epaint/LICENSE-APACHE)).
 
+`vendor/winit` is a changed copy of [winit](https://github.com/rust-windowing/winit) 0.30.13, © The winit contributors, under the Apache License 2.0 ([LICENSE](vendor/winit/LICENSE)).
+
 `vendor/pogue-controllers` is from [pogue-overlay](https://github.com/geoffwoollams/pogue-overlay), © Geoff Woollams, under the GNU Lesser General Public License, version 3 or later ([COPYING.LIB](vendor/pogue-controllers/COPYING.LIB)), with the attribution in its [NOTICE](vendor/pogue-controllers/NOTICE).
 
 OpenH264 Video Codec provided by Cisco Systems, Inc.

@@ -50,6 +50,8 @@ x11rb = { version = "0.13", features = ["randr", "shape", "xinput", "xtest"] }
 # text in every script, and right-to-left interfaces: src/text/shaping.rs in it
 [patch.crates-io]
 epaint = { path = "vendor/epaint" }
+# no crash when a key is pressed or the mouse moved just as a window starts: src/platform_impl/linux/x11/mod.rs in it
+winit = { path = "vendor/winit" }
 
 [profile.release]
 strip = true
