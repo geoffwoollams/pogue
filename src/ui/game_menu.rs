@@ -88,7 +88,14 @@ impl Gui {
             }
         };
 
+        self.look_at_pads(a);
         if !a.broken() {
+            for (n, key) in self.copies_running(a) {
+                if item(ui, true, &t!("■  Stop player {n}'s game", n)) {
+                    play::stop(&key);
+                    return true;
+                }
+            }
             if self.is_running(a) {
                 if a.other_source() != Some(crate::others::Source::Android) && item(ui, true, t!("⬈  Focus")) {
                     let key = a.play_key();
@@ -190,11 +197,13 @@ impl Gui {
             if popup {
                 ui.menu_button(title, |ui| {
                     option_checks(ui, &mut self.options_for(a).1, all);
+                    self.controller_ui(ui, a);
                     ui.dim(t!("More in the sidebar."));
                 });
             } else {
                 section(ui, &title);
                 option_checks(ui, &mut self.options_for(a).1, all);
+                self.controller_ui(ui, a);
             }
             self.commit_options();
         }

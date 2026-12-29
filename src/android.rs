@@ -19,7 +19,7 @@ use crate::downloads::{entry, fetch, free_space, parse, stopped, Entry, Installe
 use crate::jobs::Ctx;
 use crate::netlimit::{Net, On};
 use crate::others::{Game, Source};
-use crate::{github, given, paths, play, util};
+use crate::{controllers, github, given, paths, play, util};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::io::{BufRead, Read};
@@ -43,6 +43,8 @@ pub const PLACE: &str = "android/";
 const LIST_VAR: &str = "POGUE_TEST_ANDROID_LIST";
 /// For testing: another folder for the runtime's own files.
 const HOME_VAR: &str = "WAYDROID_POGUE_HOME";
+/// The home whose Android system player 2's Android uses.
+const SYSTEM_VAR: &str = "WAYDROID_POGUE_SYSTEM";
 /// Room for the downloads, the images and what is unpacked from them, together.
 const ROOM: u64 = 3_600_000_000;
 /// What stops a game that doesn't close.
@@ -60,9 +62,22 @@ fn dir() -> PathBuf {
 fn binary() -> PathBuf {
     dir().join("runtime").join("waydroid-pogue")
 }
-/// The runtime's own files: images, add-ons, the games and their saves.
+/// The runtime's own files: images, add-ons, the games and their saves. Player 2's Android has the games and saves only.
 pub fn home() -> PathBuf {
-    std::env::var_os(HOME_VAR).filter(|v| !v.is_empty()).map(PathBuf::from).unwrap_or_else(|| paths::data_home().join("waydroid-pogue"))
+    home_of(controllers::player())
+}
+fn home_of(player: usize) -> PathBuf {
+    let first = std::env::var_os(HOME_VAR).filter(|v| !v.is_empty()).map(PathBuf::from).unwrap_or_else(|| paths::data_home().join("waydroid-pogue"));
+    if player < 2 {
+        return first;
+    }
+    let mut own = first.into_os_string();
+    own.push(format!("-{player}"));
+    own.into()
+}
+/// Whether player 2 has an Android.
+fn has_a_second() -> bool {
+    home_of(2).join("data").exists()
 }
 fn cache() -> PathBuf {
     paths::gui_cache().join("android")
@@ -615,7 +630,10 @@ pub fn allow(ctx: &Ctx) -> Result<String, String> {
 
 fn command() -> Command {
     let mut c = Command::new(binary());
-    util::restore_env(&mut c).env(HOME_VAR, home());
+    util::restore_env(&mut c).env(HOME_VAR, home()).env_remove(SYSTEM_VAR);
+    if controllers::player() > 1 {
+        c.env(SYSTEM_VAR, home_of(1));
+    }
     c
 }
 
@@ -766,8 +784,10 @@ pub fn stop_unfinished() {
 /// An Android left running by a Pogue that ended before it could stop it: stopped, unless it is in use.
 pub fn stop_leftover() {
     if installed() {
-        if let Some(_lock) = try_lock() {
-            stop_android();
+        for n in if has_a_second() { 1..=2 } else { 1..=1 } {
+            controllers::as_player(n, || if let Some(_lock) = try_lock() {
+                stop_android();
+            });
         }
     }
 }
@@ -775,7 +795,7 @@ pub fn stop_leftover() {
 /// Android running for `key` goes too when it is killed (play.rs).
 pub fn force_stop(key: &str) {
     if crate::others::source_of(key) == Some(Source::Android) {
-        stop_android();
+        controllers::as_player(controllers::game_of(key).1, stop_android);
     }
 }
 
@@ -783,16 +803,22 @@ pub fn force_stop(key: &str) {
 
 pub struct Lock(#[allow(dead_code)] std::fs::File);
 
-/// Android for this process alone, until the lock is dropped.
+/// Every player's Android, for what changes the program or the games.
+fn try_all() -> Option<(Lock, Lock)> {
+    Some((controllers::as_player(1, try_lock)?, controllers::as_player(2, try_lock)?))
+}
+
+/// The player's Android for this process alone, until the lock is dropped.
 fn try_lock() -> Option<Lock> {
     let _ = std::fs::create_dir_all(dir());
-    let f = std::fs::OpenOptions::new().create(true).truncate(false).write(true).open(dir().join("lock")).ok()?;
+    let f = std::fs::OpenOptions::new().create(true).truncate(false).write(true).open(dir().join(match controllers::player() { 1 => "lock".to_string(), n => format!("lock-{n}") })).ok()?;
     (unsafe { libc::flock(f.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } == 0).then_some(Lock(f))
 }
 
 /// The Android game being played, other than `id`: its id.
 fn playing(id: &str) -> Option<String> {
-    play::all_running().into_iter().find(|k| k != id && crate::others::source_of(k) == Some(Source::Android))
+    let id = controllers::key(id);
+    play::all_running().into_iter().find(|k| *k != id && controllers::game_of(k).1 == controllers::player() && crate::others::source_of(k) == Some(Source::Android))
 }
 
 /// Why another Android game can't start now, if it can't.
@@ -802,7 +828,7 @@ pub fn busy(id: &str) -> Option<String> {
 
 fn other_playing(id: &str) -> Option<String> {
     let other = playing(id)?;
-    let title = find(&other).map(|g| g.title).unwrap_or(other);
+    let title = controllers::as_player(1, || find(controllers::game_of(&other).0)).map(|g| g.title).unwrap_or(other);
     Some(t!("only one Android game can run at a time: close {title} first", title))
 }
 
@@ -821,10 +847,10 @@ fn lock_soon() -> Option<Lock> {
     }
 }
 
-fn lock_waiting(ctx: &Ctx) -> Result<Lock, String> {
+fn lock_waiting(ctx: &Ctx) -> Result<(Lock, Lock), String> {
     let mut said = false;
     loop {
-        if let Some(l) = try_lock() {
+        if let Some(l) = try_all() {
             return Ok(l);
         }
         if ctx.cancelled() {
@@ -833,7 +859,7 @@ fn lock_waiting(ctx: &Ctx) -> Result<Lock, String> {
         if !said {
             said = true;
             ctx.progress(None);
-            ctx.step(match playing("").and_then(|k| find(&k)) {
+            ctx.step(match [1, 2].into_iter().find_map(|n| controllers::as_player(n, || playing(""))).and_then(|k| find(controllers::game_of(&k).0)) {
                 Some(g) => t!("Waiting for {title} to close", title = g.title),
                 None => t!("Waiting for the job before it").to_string(),
             });
@@ -964,7 +990,8 @@ pub fn install(ctx: &Ctx, files: &[PathBuf], launcher: bool) -> Result<String, S
 
 /// Where the saves of a game are that was uninstalled without them.
 fn kept_saves(package: &str) -> PathBuf {
-    dir().join("kept").join(format!("{package}.zip"))
+    let of = match controllers::player() { 1 => "kept".to_string(), n => format!("kept-{n}") };
+    dir().join(of).join(format!("{package}.zip"))
 }
 
 /// Another name for kept saves that aren't put back by themselves.
@@ -1066,7 +1093,7 @@ fn keep_saves(ctx: &Ctx, package: &str, trash: bool) -> Result<Kept, String> {
         }
         // (those from before that couldn't be put back are the player's, as long as the game wasn't played without them)
         let failed = kept.with_extension("failed");
-        let played = paths::play_dir().join(format!("android:{package}.json")).exists();
+        let played = paths::play_dir().join(format!("{}.json", controllers::key(&format!("android:{package}")))).exists();
         let to = if !trash && kept.exists() && failed.exists() && !played { aside(&kept) } else { kept.clone() };
         if to == kept && kept.exists() {
             let old = aside(&kept);
@@ -1165,12 +1192,31 @@ pub fn uninstall(ctx: &Ctx, id: &str, title: &str, saves: bool) -> Result<String
     let _lock = lock_waiting(ctx)?;
     stop_android();
     let package = id.split_once(':').map(|x| x.1).filter(|p| safe_package(p)).ok_or_else(|| id.to_string())?;
+    out_of_the_second(ctx, package, saves).map_err(|e| t!("{title} wasn't uninstalled, because its saves couldn't be kept: {e}", title, e))?;
     ctx.step(t!("Removing {title}", title));
     let kept = keep_saves(ctx, package, saves).map_err(|e| t!("{title} wasn't uninstalled, because its saves couldn't be kept: {e}", title, e))?;
     if ctx.cancelled() {
         kept.undo();
         return Err(t!("cancelled").into());
     }
+    take_out(ctx, package, saves, kept)?;
+    ctx.ui(crate::jobs::UiEvent::Removed { id: id.into(), name: id.into() });
+    drop_images();
+    crate::others::remove_launcher(id);
+    for n in 1..=2 {
+        let _ = std::fs::remove_file(paths::play_dir().join(format!("{}.json", controllers::key_of(id, n))));
+    }
+    controllers::Choice::forget(id);
+    let mut all = Options::all();
+    if all.remove(package).is_some() {
+        let _ = Options::save_all(&all);
+    }
+    ctx.ui(crate::jobs::UiEvent::RefreshApps { select: None });
+    Ok(t!("{title} is removed", title))
+}
+
+/// The game goes out of this player's Android, once its saves are `kept`.
+fn take_out(ctx: &Ctx, package: &str, saves: bool, kept: Kept) -> Result<(), String> {
     let r = call(ctx, &["uninstall".as_ref(), package.as_ref()], true);
     stop_android();
     if let Err(e) = r {
@@ -1188,16 +1234,33 @@ pub fn uninstall(ctx: &Ctx, id: &str, title: &str, saves: bool) -> Result<String
             let _ = std::fs::remove_file(kept_saves(package).with_extension("failed"));
         }
     }
-    ctx.ui(crate::jobs::UiEvent::Removed { id: id.into(), name: id.into() });
-    drop_images();
-    crate::others::remove_launcher(id);
-    let _ = std::fs::remove_file(paths::play_dir().join(format!("{id}.json")));
-    let mut all = Options::all();
-    if all.remove(package).is_some() {
-        let _ = Options::save_all(&all);
-    }
-    ctx.ui(crate::jobs::UiEvent::RefreshApps { select: None });
-    Ok(t!("{title} is removed", title))
+    Ok(())
+}
+
+/// The same in player 2's Android, if the game is there: its saves are kept, or go to the Trash, by themselves. An Android
+/// without games goes as a whole.
+fn out_of_the_second(ctx: &Ctx, package: &str, saves: bool) -> Result<(), String> {
+    controllers::as_player(2, || {
+        if !has_a_second() && all_kept(package).is_empty() {
+            return Ok(());
+        }
+        stop_android();
+        let there = if has_a_second() { scan_now()? } else { Vec::new() };
+        if there.iter().any(|g| g.native_id() == package) {
+            let kept = keep_saves(ctx, package, saves)?;
+            take_out(ctx, package, saves, kept)?;
+        } else if saves {
+            for old in all_kept(package) {
+                crate::trash::put_new(&old)?;
+            }
+        }
+        if has_a_second() && scan_now()?.is_empty() {
+            // (most of its files are its own users': the runtime deletes them)
+            call(ctx, &["purge".as_ref()], false)?;
+            let _ = std::fs::remove_dir_all(home());
+        }
+        Ok(())
+    })
 }
 
 // ------------------------------------------------------------------------------------------------------------- options
@@ -1279,6 +1342,41 @@ fn can(said: &[u8], what: &str) -> bool {
 
 fn too_old_for(net: Net) -> String {
     t!("What Android games run on can't limit a game to \"{level}\" yet. Update it in Settings, under Updates, or choose another network setting for this game.", level = crate::i18n::tr(net.label()))
+}
+
+/// Whether it keeps a controller to one start.
+pub fn knows_controllers() -> bool {
+    help_has("--controller")
+}
+
+/// The controllers plugged in, by the ids it takes.
+pub fn controllers() -> Vec<crate::consoles::Controller> {
+    let out = command().arg("controllers").stdin(Stdio::null()).output();
+    out.ok().filter(|o| o.status.success()).and_then(|o| serde_json::from_slice(&o.stdout).ok()).unwrap_or_default()
+}
+
+/// Whether a second Android can run beside the first, with games and saves of its own. (An older one only says its version.)
+pub fn knows_a_second() -> bool {
+    let said = command().args(["version", "--json"]).stdin(Stdio::null()).output().map(|o| o.stdout).unwrap_or_default();
+    ["second-home", "with", "install-from"].iter().all(|w| can(&said, w))
+}
+
+/// Player 2's Android has the game as the first one has it, and the saves that were kept from before.
+fn ready_for_the_second(g: &Game) -> Result<(), String> {
+    let (ctx, package) = (Ctx::quiet(), g.native_id());
+    // (both were started, and the first one is the one that unpacks Android)
+    let unpacked = || IMAGES.iter().all(|n| home_of(1).join("rootfs").join(format!("{n}.stamp")).is_file());
+    while !unpacked() && play::running(&g.id).is_some() && !play::stop_requested() {
+        std::thread::sleep(Duration::from_millis(250));
+    }
+    let was_there = has_a_second() && scan_now()?.iter().any(|o| o.id == g.id);
+    call(&ctx, &["install".as_ref(), "--from".as_ref(), home_of(1).as_os_str(), package.as_ref()], false)?;
+    if !was_there {
+        if let Err(e) = put_saves_back(&ctx, package, &g.title) {
+            eprintln!("pogue: player 2's saves of {package} couldn't be put back: {e}");
+        }
+    }
+    Ok(())
 }
 
 /// Whether it keeps games from the network by name, one at a time.
@@ -1396,7 +1494,7 @@ pub fn kept_out_elsewhere(package: &str) -> Option<String> {
 
 /// Play a game from `--run`: Android starts, shows it, and stops when it ends.
 pub fn run(g: &Game) -> play::Outcome {
-    let session = match play::begin(&g.id, &g.title) {
+    let session = match play::begin(&controllers::key(&g.id), &g.title) {
         Ok(s) => s,
         Err(o) => return o,
     };
@@ -1409,7 +1507,7 @@ pub fn run(g: &Game) -> play::Outcome {
     if let Some(why) = unsupported() {
         return session.failed(1, why, None);
     }
-    match check() {
+    match controllers::as_player(1, check) {
         Ok(c) if !c.setup.is_empty() => {
             return session.failed(1, t!("this computer has to be set up for Android games first: open Pogue and start it from there").into(), None);
         }
@@ -1420,7 +1518,7 @@ pub fn run(g: &Game) -> play::Outcome {
         Err(e) => return session.failed(1, e, None),
     }
     stop_android(); // one left by a Pogue that was killed
-    let (log, file) = play::new_log(&g.id);
+    let (log, file) = play::new_log(&controllers::key(&g.id));
     let mut cmd = command();
     cmd.arg("launch").arg(g.native_id()).stdin(Stdio::null()).process_group(0);
     cmd.envs(crate::consoles::overlay_env_of(g.icon.clone()));
@@ -1434,7 +1532,8 @@ pub fn run(g: &Game) -> play::Outcome {
         Net::Remote if !knows_internet_only() => return session.failed(1, too_old_for(net), None),
         _ => {}
     }
-    match keep_out((net == Net::Remote).then(|| g.native_id())) {
+    // (the second Android is told what the first one's games may do as it gets the game)
+    match controllers::as_player(1, || keep_out((net == Net::Remote).then(|| g.native_id()))) {
         // (an option counts for more than what the player told the runtime itself)
         Ok(players) if matches!(net, Net::Lan | Net::Remote) && players.iter().any(|p| p == g.native_id()) => net = Net::None,
         Err(e) if net != Net::None => {
@@ -1449,8 +1548,23 @@ pub fn run(g: &Game) -> play::Outcome {
         Net::Lan => { cmd.arg(LOCAL_NETWORK); }
         Net::None => { cmd.arg("--no-network"); }
     }
+    if let Some(id) = controllers::given().filter(|id| id != crate::consoles::KEYBOARD) {
+        cmd.arg("--controller").arg(id);
+    }
+    if controllers::player() > 1 {
+        if let Err(e) = ready_for_the_second(g) {
+            stop_android();
+            return session.failed(1, e, None);
+        }
+        if matches!(net, Net::Internet | Net::Lan) {
+            // (the two find each other as on one local network)
+            cmd.arg("--with").arg(home_of(1));
+        } else {
+            eprintln!("pogue: with this network setting the two players' games can't find each other");
+        }
+    }
     // (started from a full screen library: full screen whatever the game's own option says, as Windows games are)
-    if o.windowed && std::env::var(play::FULLSCREEN_VAR).as_deref() != Ok("1") {
+    if controllers::windowed() || o.windowed && std::env::var(play::FULLSCREEN_VAR).as_deref() != Ok("1") {
         cmd.arg("--windowed");
     }
     match file.and_then(|f| Some((f.try_clone().ok()?, f))) {
@@ -1483,7 +1597,8 @@ pub fn run(g: &Game) -> play::Outcome {
         std::thread::sleep(Duration::from_millis(100));
     };
     let stopped = stopping.is_some();
-    if exit != 0 {
+    // (player 2's was started before the game, to put it there: it doesn't end with it)
+    if exit != 0 || controllers::player() > 1 {
         stop_android();
     } else {
         drop_images();

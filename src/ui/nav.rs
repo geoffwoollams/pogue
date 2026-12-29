@@ -66,6 +66,7 @@ impl Gui {
     /// What the controllers did since the last frame, as keys (only while the window has the focus: a game being
     /// played has the controller then).
     pub(super) fn pad_input(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        crate::controllers::window(raw.focused);
         let now = Instant::now();
         let events: Vec<PadEvent> = std::iter::from_fn(|| self.pad_rx.try_recv().ok()).filter(|_| raw.focused).collect();
         if !events.is_empty() {

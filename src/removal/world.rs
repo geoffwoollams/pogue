@@ -174,10 +174,10 @@ pub enum What {
     Prefix,
 }
 
-/// The places among Pogue's own files that are one game's: its own prefix, what is on the C: drive of any, and a Windows.
+/// The places among Pogue's own files that are one game's: its own prefix and its second copy's, what is on the C: drive of any, and a Windows.
 fn may_go_inside(at: &Path) -> bool {
     let within = |d: PathBuf| at.strip_prefix(trail(&d).1).is_ok_and(|r| r.components().count() > 0);
-    within(paths::app_prefixes()) || within(crate::guestsetup::systems_dir())
+    within(paths::app_prefixes()) || within(crate::guestsetup::systems_dir()) || within(crate::controllers::copies())
         || [paths::default_prefix(), paths::retro_prefix(), paths::uwp_prefix()].into_iter().any(|p| within(p.join("drive_c")))
 }
 

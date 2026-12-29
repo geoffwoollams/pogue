@@ -634,7 +634,7 @@ impl Gui {
             return;
         }
         self.arcade_ui.together = false;
-        let started = self.console_can_play(a) && play::start_with(a, true, None, with).is_ok();
+        let started = self.console_can_play(a) && play::start_with(a, true, None, with, &[]).is_ok();
         if started {
             self.starting.insert(a.play_key(), Instant::now());
         } else {

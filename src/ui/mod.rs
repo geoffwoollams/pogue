@@ -8,6 +8,7 @@ mod arcade;
 mod ready;
 mod removal;
 mod consoles;
+mod controllers;
 mod runners;
 mod folders;
 mod history;
@@ -372,6 +373,7 @@ pub struct Gui {
     ready: ready::Ready,
     android: android::AndroidUi,
     consoles: [consoles::ConsoleUi; Console::ALL.len()],
+    pads: controllers::Pads,
     /// What was opened, and which console knows it (consoles.rs).
     asked: Asked,
     /// Arcade mode while it is on, and what its screens hold (arcade.rs).
@@ -610,6 +612,7 @@ impl Gui {
             ready: Default::default(),
             android: Default::default(),
             consoles: Default::default(),
+            pads: Default::default(),
             asked: Default::default(),
             arcade: None,
             arcade_ui: Default::default(),
@@ -1574,6 +1577,9 @@ impl Gui {
                 self.game_ended(&key);
             }
             self.alive = alive;
+            for key in now.difference(&self.running).cloned().collect::<Vec<_>>() {
+                self.say_what_waits(&key);
+            }
             // a game started here is running: out of its way until every game has closed
             let started_here = now.difference(&self.running).any(|k| self.starting.contains_key(k));
             if started_here && self.arcade.is_none() && self.settings.minimize_while_playing && !self.minimized_for_game {
@@ -1602,7 +1608,8 @@ impl Gui {
 
     fn game_ended(&mut self, key: &str) {
         let r = play::record(key);
-        let title = self.apps.iter().find(|a| a.play_key() == key).map(|a| self.title_of(a)).unwrap_or_else(|| key.to_string());
+        let game = crate::controllers::game_of(key).0;
+        let title = self.apps.iter().find(|a| a.play_key() == game).map(|a| self.title_of(a)).unwrap_or_else(|| key.to_string());
         let short = util::now().saturating_sub(r.last_played) < 25;
         if !r.last_stopped && (r.last_crash.is_some() || r.last_error.is_some() || (r.last_exit.unwrap_or(0) != 0 && short)) {
             self.failure_notice(key, &r, &title);
@@ -1632,7 +1639,7 @@ impl Gui {
                            else { t!("{title} stopped with exit status {status}.", title, status = r.last_exit.unwrap_or(-1)) };
             // any failed run with a log can be reported, not only one that left a backtrace: sent at once if
             // Settings says so, otherwise offered
-            if let (Some(l), Some(a)) = (&r.last_log, self.apps.iter().find(|a| a.play_key() == key)) {
+            if let (Some(l), Some(a)) = (&r.last_log, self.apps.iter().find(|a| a.play_key() == crate::controllers::game_of(key).0)) {
                 if crate::arcade::is_on() {
                     // (its `--run` process has kept it)
                     text += " ";
@@ -1827,26 +1834,7 @@ impl Gui {
 
     /// `several`: for the players chosen for it, each with a console of their own.
     pub(super) fn start(&mut self, a: &App, several: bool) {
-        if self.is_running(a) {
-            return;
-        }
-        if a.other_source() == Some(crate::others::Source::Android) && !self.android_can_play(a) {
-            return;
-        }
-        if self.launcher_unlimited(a) && !self.settings.net_anyway.contains(&a.id()) {
-            match &a.other {
-                // (whoever plays at a station doesn't decide this)
-                Some(g) if crate::arcade::is_on() => self.banner(Level::Error, crate::others::not_limited(g, self.settings.games_net)),
-                _ => self.dialog = Some(dialogs::Dialog::NetAnyway { app: a.clone() }),
-            }
-            return;
-        }
-        if let Some(why) = self.missing_text(&a.id()) {
-            self.folders_glance();
-            self.banner(Level::Warning, why);
-            return;
-        }
-        if !self.console_can_play(a) {
+        if self.is_running(a) || !self.may_start(a) {
             return;
         }
         let fullscreen = self.fullscreen && self.settings.fullscreen_games;
@@ -1863,6 +1851,27 @@ impl Gui {
             }
             Err(e) => self.banner(Level::Error, e),
         }
+    }
+
+    /// Whether a game can be started now; if not, the player is told, or asked.
+    fn may_start(&mut self, a: &App) -> bool {
+        if a.other_source() == Some(crate::others::Source::Android) && !self.android_can_play(a) {
+            return false;
+        }
+        if self.launcher_unlimited(a) && !self.settings.net_anyway.contains(&a.id()) {
+            match &a.other {
+                // (whoever plays at a station doesn't decide this)
+                Some(g) if crate::arcade::is_on() => self.banner(Level::Error, crate::others::not_limited(g, self.settings.games_net)),
+                _ => self.dialog = Some(dialogs::Dialog::NetAnyway { app: a.clone() }),
+            }
+            return false;
+        }
+        if let Some(why) = self.missing_text(&a.id()) {
+            self.folders_glance();
+            self.banner(Level::Warning, why);
+            return false;
+        }
+        self.console_can_play(a)
     }
 
     pub fn pick(&self, what: Pick) {
@@ -2538,7 +2547,7 @@ impl eframe::App for Gui {
             }
         }
         // for testing: a console's dialog (POGUE_TEST_DIALOG=bios, first, folders, or remove, several, earlier, export or play for the game selected)
-        if self.frames > 10 {
+        if self.frames > 10 && std::env::var_os("POGUE_TEST_SELECT").is_none() {
             if let Ok(which) = std::env::var("POGUE_TEST_DIALOG") {
                 std::env::remove_var("POGUE_TEST_DIALOG");
                 self.test_console_dialog(&which);

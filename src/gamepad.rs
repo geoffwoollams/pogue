@@ -4,7 +4,7 @@
 //! nothing is grabbed, so games and Steam see the controller as before.
 use std::collections::HashSet;
 use std::io::Read;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
 
@@ -64,6 +64,21 @@ const ABS_Y: u16 = 1;
 const ABS_HAT0X: u16 = 0x10;
 const ABS_HAT0Y: u16 = 0x11;
 
+/// Every controller plugged in that can be read, in order.
+pub fn devices() -> Vec<PathBuf> {
+    let mut all: Vec<PathBuf> = std::fs::read_dir("/dev/input").into_iter().flatten().flatten()
+        .filter(|e| Some(e.file_name().to_string_lossy()).is_some_and(|n| n.starts_with("event") && is_gamepad(&n)))
+        .map(|e| e.path()).filter(|p| std::fs::File::open(p).is_ok()).collect();
+    all.sort_by_key(|p| p.to_string_lossy().trim_start_matches(|c: char| !c.is_ascii_digit()).parse::<u32>().unwrap_or(0));
+    all
+}
+
+/// What a controller calls itself.
+pub fn name(device: &Path) -> String {
+    let event = device.file_name().unwrap_or_default().to_string_lossy().to_string();
+    std::fs::read_to_string(format!("/sys/class/input/{event}/device/name")).unwrap_or_default().trim().to_string()
+}
+
 /// Look for controllers now and every two seconds after, sending what they do to `tx` and calling `wake` after each.
 pub fn watch(tx: Sender<PadEvent>, wake: impl Fn() + Send + Sync + 'static) {
     let wake: Arc<dyn Fn() + Send + Sync> = Arc::new(wake);
@@ -79,7 +94,7 @@ pub fn watch(tx: Sender<PadEvent>, wake: impl Fn() + Send + Sync + 'static) {
             open.lock().unwrap().insert(path.clone());
             let (tx, wake, open) = (tx.clone(), wake.clone(), open.clone());
             std::thread::spawn(move || {
-                read_device(file, &tx, &*wake);
+                read_device(file, &path, &tx, &*wake);
                 open.lock().unwrap().remove(&path);
             });
         }
@@ -91,7 +106,7 @@ pub fn watch(tx: Sender<PadEvent>, wake: impl Fn() + Send + Sync + 'static) {
             open.lock().unwrap().insert(path.clone());
             let open = open.clone();
             std::thread::spawn(move || {
-                read_deck_quit(file);
+                read_deck_quit(file, &path);
                 open.lock().unwrap().remove(&path);
             });
         }
@@ -117,7 +132,7 @@ fn deck_hidraws() -> Vec<PathBuf> {
 /// The Deck's state reports (type 9): the buttons are a little-endian word at byte 8, B 0x20 and View 0x1000 in it
 /// (as SDL's Steam Deck driver reads them). View and B pressed together open the in-game menu (chord_pressed).
 /// Only the interface that sends them (the third) gives any; the others' reads simply block.
-fn read_deck_quit(mut file: std::fs::File) {
+fn read_deck_quit(mut file: std::fs::File, device: &Path) {
     const B: u32 = 0x20;
     const VIEW: u32 = 0x1000;
     let mut buf = [0u8; 64];
@@ -139,14 +154,14 @@ fn read_deck_quit(mut file: std::fs::File) {
         if buttons & (B | VIEW) == B | VIEW {
             let since = *held_since.get_or_insert_with(|| {
                 // the menu at once: the quit's hold then never counts
-                if chord_pressed() {
+                if chord_pressed(device) {
                     fired = true;
                 }
                 std::time::Instant::now()
             });
             if !fired && since.elapsed() >= QUIT_HOLD {
                 fired = true;
-                quit_once();
+                quit_once(device);
             }
         } else {
             held_since = None;
@@ -158,9 +173,9 @@ fn read_deck_quit(mut file: std::fs::File) {
 /// View and B were just pressed together: wine-pogue's in-game menu (Resume, Quit Game) opens over the game being
 /// played, when its runner has one (play::open_menu). Once for one press seen by several readers. False when no
 /// running game has the menu: holding them on then quits the games, as before the menu.
-fn chord_pressed() -> bool {
+fn chord_pressed(device: &Path) -> bool {
     static LAST: Mutex<Option<std::time::Instant>> = Mutex::new(None);
-    let keys: Vec<String> = crate::play::all_running().into_iter().filter(|k| crate::play::has_menu(k)).collect();
+    let keys: Vec<String> = crate::play::all_running().into_iter().filter(|k| crate::play::has_menu(k) && crate::controllers::is_for(k, device)).collect();
     if keys.is_empty() {
         return false;
     }
@@ -176,7 +191,7 @@ fn chord_pressed() -> bool {
 
 /// quit_running_games, once for one hold seen by several readers (the Deck's evdev device without Steam, and its
 /// hidraw reports).
-fn quit_once() {
+fn quit_once(device: &Path) {
     static LAST: Mutex<Option<std::time::Instant>> = Mutex::new(None);
     let mut last = LAST.lock().unwrap();
     if last.is_some_and(|t| t.elapsed() < std::time::Duration::from_secs(5)) {
@@ -184,7 +199,7 @@ fn quit_once() {
     }
     *last = Some(std::time::Instant::now());
     drop(last);
-    quit_running_games();
+    quit_running_games(device);
 }
 
 /// Is the device a controller? As udev says (ID_INPUT_JOYSTICK, what lets the user read it), and with a gamepad's A
@@ -232,10 +247,10 @@ fn abs_range(file: &std::fs::File, code: u16) -> Option<(i32, i32)> {
 /// buttons together, as on the Steam Deck's desktop holding Menu (Start) switches Steam's controller layout.
 const QUIT_HOLD: std::time::Duration = std::time::Duration::from_secs(2);
 
-/// The controller's Alt+F4: stop every game Pogue started that is running now (as its Stop button does: closed, then
+/// The controller's Alt+F4: stop every game Pogue started that is running now and that the controller is for (as its Stop button does: closed, then
 /// killed if it doesn't close). Nothing when no game runs, so the library itself is never closed this way.
-fn quit_running_games() {
-    for key in crate::play::all_running() {
+fn quit_running_games(device: &Path) {
+    for key in crate::play::all_running().into_iter().filter(|k| crate::controllers::is_for(k, device)) {
         crate::play::stop(&key);
     }
 }
@@ -269,7 +284,7 @@ impl State {
     }
 }
 
-fn read_device(mut file: std::fs::File, tx: &Sender<PadEvent>, wake: &dyn Fn()) {
+fn read_device(mut file: std::fs::File, device: &Path, tx: &Sender<PadEvent>, wake: &dyn Fn()) {
     let range = |code| abs_range(&file, code);
     let (rx, ry) = (range(ABS_X), range(ABS_Y));
     let norm = |v: i32, r: Option<(i32, i32)>| match r {
@@ -302,14 +317,14 @@ fn read_device(mut file: std::fs::File, tx: &Sender<PadEvent>, wake: &dyn Fn()) 
         if t == EV_KEY && matches!(code, BTN_EAST | BTN_SELECT | BTN_BASE4 | BTN_BASE3) && value != 2 {
             if matches!(code, BTN_EAST | BTN_BASE4) { b = value != 0 } else { select = value != 0 }
             let gen = quit_gen.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1;
-            if b && select && chord_pressed() {
+            if b && select && chord_pressed(device) {
                 // the menu opened: no quit
             } else if b && select {
-                let quit_gen = quit_gen.clone();
+                let (quit_gen, device) = (quit_gen.clone(), device.to_path_buf());
                 std::thread::spawn(move || {
                     std::thread::sleep(QUIT_HOLD);
                     if quit_gen.load(std::sync::atomic::Ordering::SeqCst) == gen {
-                        quit_once();
+                        quit_once(&device);
                     }
                 });
             }
@@ -326,7 +341,7 @@ fn read_device(mut file: std::fs::File, tx: &Sender<PadEvent>, wake: &dyn Fn()) 
                     BTN_TR | BTN_TR2 => Some(Button::ZoomIn),
                     _ => None,
                 };
-                if let Some(b) = b {
+                if let Some(b) = b.filter(|_| crate::controllers::is_ours(device)) {
                     send(PadEvent::Press(b));
                 }
             }
@@ -339,7 +354,10 @@ fn read_device(mut file: std::fs::File, tx: &Sender<PadEvent>, wake: &dyn Fn()) 
         let d = st.dir();
         if d != st.sent {
             st.sent = d;
-            send(PadEvent::Dir(d));
+            // (one that is let go of counts in any case)
+            if d.is_none() || crate::controllers::is_ours(device) {
+                send(PadEvent::Dir(d));
+            }
         }
     }
 }

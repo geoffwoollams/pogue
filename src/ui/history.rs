@@ -58,7 +58,7 @@ fn look(app: &App) -> Vec<Shown> {
 impl Shown {
     /// Something that uses these saves runs, or is still ending.
     fn busy(&self) -> bool {
-        play::all_alive().iter().any(|k| if self.shared { k.starts_with(&self.key) } else { *k == self.key })
+        play::all_alive().iter().any(|k| if self.shared { k.starts_with(&self.key) } else { crate::controllers::game_of(k).0 == self.key })
     }
 }
 

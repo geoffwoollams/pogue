@@ -270,7 +270,9 @@ impl Gui {
             failed = o.save(&package).err().or(failed);
             android::keep_out_soon();
         }
-        if let Some(command) = kept_out.lock().unwrap().clone() {
+        let kept_out = kept_out.lock().unwrap().clone();
+        self.controller_ui(ui, app);
+        if let Some(command) = kept_out {
             ui.colored_label(super::theme::warn(ui), t!("waydroid-pogue itself keeps this game from the internet, so it has no network whatever you choose here. This command allows it again: {command}", command));
         }
         if let Some(e) = failed {

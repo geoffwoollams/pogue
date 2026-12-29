@@ -1343,6 +1343,7 @@ impl Gui {
             }
             _ => Vec::new(),
         };
+        self.controller_ui(ui, app);
         let Some((_, g)) = self.win_edit.as_mut() else { return };
         let all = self.settings.net_on(crate::netlimit::On::of_game(g));
         let before = g.clone();

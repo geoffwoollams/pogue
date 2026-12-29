@@ -282,6 +282,15 @@ impl Runtime {
     pub fn knows_net(&self, net: Net) -> bool {
         knows_net_in(&self.wine_tree(), net)
     }
+    /// Whether a controller can be kept to one start of a game.
+    pub fn knows_controllers(&self) -> bool {
+        std::fs::read_to_string(self.wine_tree().join("share/wine/uwp/runner")).is_ok_and(|s| s.lines().any(|l| l.trim() == "controllers"))
+    }
+    /// The same for a DOS game, whose DOSBox-X is a program of its own.
+    pub fn dosbox_knows_controllers(&self) -> bool {
+        self.knows_controllers()
+            && Self::dosbox().and_then(|d| std::fs::read_to_string(d.parent()?.parent()?.join("FEATURES")).ok()).is_some_and(|s| s.split_whitespace().any(|w| w == "controllers"))
+    }
     pub fn has_web(&self) -> bool {
         has_web_in(&self.wine_tree())
     }

@@ -264,16 +264,20 @@ impl Home {
         self.share();
     }
 
-    /// What the programs in the games' prefix have in its registry, where this one has nothing of that name.
     fn registry(&self) {
-        for f in ["system.reg", "user.reg"] {
-            let read = |p: PathBuf| std::fs::read(p).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
-            let (theirs, mine) = (read(self.of.join(f)), read(self.prefix().join(f)));
-            let more = missing(&theirs, &mine);
-            if !mine.is_empty() && !more.is_empty() {
-                if let Err(e) = util::write_atomic(&self.prefix().join(f), format!("{}\n{more}", mine.trim_end_matches('\n')).as_bytes()) {
-                    eprintln!("pogue: {}: {e}", self.prefix().join(f).display());
-                }
+        programs_registry(&self.of, &self.prefix());
+    }
+}
+
+/// What the programs in the prefix `of` have in its registry goes into that of `to`, where that has nothing of that name.
+pub fn programs_registry(of: &Path, to: &Path) {
+    for f in ["system.reg", "user.reg"] {
+        let read = |p: PathBuf| std::fs::read(p).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
+        let (theirs, mine) = (read(of.join(f)), read(to.join(f)));
+        let more = missing(&theirs, &mine);
+        if !mine.is_empty() && !more.is_empty() {
+            if let Err(e) = util::write_atomic(&to.join(f), format!("{}\n{more}", mine.trim_end_matches('\n')).as_bytes()) {
+                eprintln!("pogue: {}: {e}", to.join(f).display());
             }
         }
     }

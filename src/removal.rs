@@ -22,7 +22,7 @@ use crate::others::Source;
 use crate::runtime::Runtime;
 use crate::settings::State;
 use crate::wingames::{self, GameKind, WinGame};
-use crate::{paths, play, saves, uwp};
+use crate::{controllers, paths, play, saves, uwp};
 pub use noted::{add, all_in, before, note, unchanged};
 pub use own::{kind, Kind};
 use own::{Own, Proof};
@@ -367,6 +367,19 @@ fn stays(p: &Path) -> impl Iterator<Item = PathBuf> {
 }
 
 fn windows(w: &World, g: &WinGame) -> Offer {
+    let mut o = windows_own(w, g);
+    // (the prefix of player 2's copy, which has nothing else in it that anybody made: it is all saves and links)
+    let copy = controllers::prefix_of(&g.id, 2);
+    if g.os.is_none() && crate::uwp::safe_name(&g.id) && copy.is_dir() && !is_link(&copy) && matches!(o.saves.why, None | Some(Why::NoSaves)) {
+        if let Some(at) = place(&copy).filter(|at| w.keeps(at, What::Prefix).is_none()) {
+            o.saves.why = None;
+            o.saves.go.push(Target { what: What::Prefix, ..Target::of(at) });
+        }
+    }
+    o
+}
+
+fn windows_own(w: &World, g: &WinGame) -> Offer {
     if let Some(os) = &g.os {
         // the disk, and the folder Pogue has for this Windows
         let own = crate::guestsetup::systems_dir().join(&g.id);
@@ -651,7 +664,10 @@ fn remove(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, t
     // (nobody starts it until it is gone)
     let key = slot.map_or_else(|| app.play_key(), |s| format!("{}@{s}", app.name));
     let turn = play::turn(&key, 20);
-    let runs = || play::alive_pid(&key).is_some();
+    // (nor once more for another player)
+    let copies: Vec<String> = if app.other.is_some() { (2..=crate::instances::MOST).map(|n| controllers::key_of(&key, n)).collect() } else { Vec::new() };
+    let _turns: Vec<_> = copies.iter().map(|k| play::turn(k, 20)).collect();
+    let runs = || play::alive_pid(&key).is_some() || copies.iter().any(|k| play::alive_pid(k).is_some());
     if turn.is_none() || runs() {
         return Err(t!("{title} is running: close it first", title));
     }
@@ -728,8 +744,11 @@ fn remove(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, t
         // its disc's unpacked copy, unless another game uses that disc too
         images.iter().for_each(|i| crate::iso::forget_disc(i));
         if ticked.saves || shown.takes_all(ticked) {
-            let _ = std::fs::remove_file(paths::play_dir().join(format!("{id}.json")));
+            for k in std::iter::once(&id).chain(&copies) {
+                let _ = std::fs::remove_file(paths::play_dir().join(format!("{k}.json")));
+            }
         }
+        controllers::Choice::forget(&id);
         ctx.ui(UiEvent::Removed { id: id.clone(), name: app.name.clone() });
     }
 

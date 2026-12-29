@@ -8,7 +8,7 @@ use crate::jobs::{Ctx, UiEvent};
 use crate::runners::{self, prefix::Home, Family};
 use crate::runtime::Runtime;
 use crate::netlimit::{self, Net, On};
-use crate::{lnk, paths, play, procs, util};
+use crate::{controllers, lnk, paths, play, procs, util};
 use serde::{Deserialize, Serialize};
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
@@ -785,7 +785,7 @@ pub fn wine_command(rt: &Runtime, prefix: &Path) -> Command {
     c
 }
 
-fn make_prefix(ctx: &Ctx, rt: &Runtime, prefix: &Path, runner: Runner, quiet: bool) -> Result<(), String> {
+pub(crate) fn make_prefix(ctx: &Ctx, rt: &Runtime, prefix: &Path, runner: Runner, quiet: bool) -> Result<(), String> {
     #[cfg(feature = "dev")]
     crate::dev::check([prefix])?;
     if runner == Runner::Umu {
@@ -1689,6 +1689,16 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     if g.os.is_some() {
         return run_os(rt, g, key, session);
     }
+    let copy = match controllers::player() {
+        1 => None,
+        _ if !rt.installed() => return session.failed(127, t!("wine-pogue isn't installed: open Pogue once to set it up").into(), None),
+        n => match crate::copies::ready(rt, g, n) {
+            Ok(g) => Some(g),
+            Err(e) => return session.failed(127, e, None),
+        },
+    };
+    let g = copy.as_ref().unwrap_or(g);
+    let _held = controllers::hold();
     crate::runtime::wait_for_prefix(&g.prefix);
     let fail = |session: play::Session, e: String| session.failed(127, e, None);
     if let Err(e) = check_32bit(rt, &g.exe, runners::effective(g)) {

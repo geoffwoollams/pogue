@@ -203,6 +203,10 @@ pub struct Marker {
     /// before: the game counts as not running from then (`running()`), while the --run process lives on until the
     /// prefix has shut down and the session is recorded.
     pub exited: u64,
+    /// What the controllers' rule knows this start by (controllers.rs).
+    pub name: String,
+    /// The controller it was given isn't plugged in: its name.
+    pub waits: String,
 }
 
 impl Marker {
@@ -221,6 +225,8 @@ impl Marker {
                 Some(("os", v)) => m.os = v.trim() == "1",
                 Some(("stopping", v)) => m.stopping = v.trim().parse().unwrap_or(0),
                 Some(("exited", v)) => m.exited = v.trim().parse().unwrap_or(0),
+                Some(("name", v)) => m.name = v.trim().to_string(),
+                Some(("waits", v)) => m.waits = v.trim().to_string(),
                 Some(_) => {}
                 None => m.pid = line.parse().ok()?,
             }
@@ -247,6 +253,9 @@ impl Marker {
         }
         if self.exited > 0 {
             t += &format!("exited={}\n", self.exited);
+        }
+        for (name, v) in [("name", &self.name), ("waits", &self.waits)].into_iter().filter(|n| !n.1.is_empty()) {
+            t += &format!("{name}={}\n", v.replace('\n', " "));
         }
         t
     }
@@ -292,6 +301,28 @@ pub fn running(key: &str) -> Option<i32> {
 /// The pid of the --run process of a game that is running or whose prefix is still shutting down after it.
 pub fn alive_pid(key: &str) -> Option<i32> {
     live_marker(key).map(|m| m.pid)
+}
+
+/// What the controllers' rule knows a running game's start by.
+pub fn start_name(key: &str) -> Option<String> {
+    read_marker(key).map(|m| m.name).filter(|n| !n.is_empty())
+}
+
+/// The controller a running game waits for: it was given that one, which isn't plugged in.
+pub fn waits_for(key: &str) -> Option<String> {
+    read_marker(key).map(|m| m.waits).filter(|n| !n.is_empty())
+}
+
+/// Whether a running game was started for several players, side by side.
+pub fn is_for_several(key: &str) -> bool {
+    read_marker(key).is_some_and(|m| std::fs::read(format!("/proc/{}/cmdline", m.pgid)).is_ok_and(|c| c.split(|b| *b == 0).any(|a| a == b"--share-screens")))
+}
+
+/// A marker of this process, with what is known of its controllers.
+fn new_marker(start: u64) -> Marker {
+    let me = std::process::id() as i32;
+    Marker { pid: me, start, run_began: began(me).unwrap_or(0), name: crate::controllers::start_name().unwrap_or_default(),
+             waits: crate::controllers::waits_for().unwrap_or_default(), ..Default::default() }
 }
 
 /// Remove every running marker whose game isn't running (Pogue's start, after a crash or a reboot).
@@ -463,8 +494,7 @@ pub fn stop_and_wait(key: &str) -> bool {
         return true;
     }
     // (several players' games have longer, and are ended by the --run process itself)
-    let several = read_marker(key).is_some_and(|m| std::fs::read(format!("/proc/{}/cmdline", m.pgid)).is_ok_and(|c| c.split(|b| *b == 0).any(|a| a == b"--share-screens")));
-    let grace = if several { stop_grace(key).max(crate::instances::STOP_WAIT + std::time::Duration::from_secs(4)) } else { stop_grace(key) };
+    let grace = if is_for_several(key) { stop_grace(key).max(crate::instances::STOP_WAIT + std::time::Duration::from_secs(4)) } else { stop_grace(key) };
     let until = std::time::Instant::now() + grace;
     while std::time::Instant::now() < until {
         if running(key) != Some(pid) {
@@ -542,11 +572,11 @@ pub fn force_stop(key: &str) {
 /// fullscreen): its settings file leaves WINE_CORE_WINDOWED unset when UWP_GUI_FULLSCREEN=1 (apps.rs).
 /// `several`: for the players chosen for it (instances.rs), with where the library's window is.
 pub fn start(app: &App, fullscreen: bool, several: Option<Option<(i32, i32)>>) -> Result<(), String> {
-    start_with(app, fullscreen, several, &[])
+    start_with(app, fullscreen, several, &[], &[])
 }
 
-/// `with`: who else it starts for, from a lobby in arcade mode.
-pub fn start_with(app: &App, fullscreen: bool, several: Option<Option<(i32, i32)>>, with: &[String]) -> Result<(), String> {
+/// `with`: who else it starts for, from a lobby in arcade mode. `more`: options of `--run` (controllers.rs).
+pub fn start_with(app: &App, fullscreen: bool, several: Option<Option<(i32, i32)>>, with: &[String], more: &[String]) -> Result<(), String> {
     // exe_path: Pogue's file may have been replaced (an update, a new build) since it started
     let exe = crate::selfinstall::exe_path().ok_or_else(|| t!("couldn't find Pogue's own program file").to_string())?;
     let mut cmd = Command::new(exe);
@@ -566,6 +596,7 @@ pub fn start_with(app: &App, fullscreen: bool, several: Option<Option<(i32, i32)
     };
     util::restore_env(&mut cmd)
         .args(["--run", &app.id(), "--from-gui"])
+        .args(more)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -644,8 +675,7 @@ pub fn begin(key: &str, title: &str) -> Result<Session, Outcome> {
         save_record(key, &r);
     }
     let start = util::now();
-    let me = std::process::id() as i32;
-    let marker = Marker { pid: me, start, run_began: began(me).unwrap_or(0), ..Default::default() };
+    let marker = new_marker(start);
     let _ = util::write_atomic(&marker_path(key), marker.text().as_bytes());
     drop(one);
     if !crate::arcade::still_playing() {
@@ -719,9 +749,7 @@ pub fn ask_to_close(pgid: i32, prefix: &std::path::Path) -> bool {
 impl Session {
     /// Wine (or the launcher) is started, in process group `pgid`: what Stop kills if the game doesn't close.
     pub fn started(&self, pgid: i32, prefix: Option<&std::path::Path>, wineserver: Option<PathBuf>) {
-        let me = std::process::id() as i32;
-        let m = Marker { pid: me, start: self.start, pgid, run_began: began(me).unwrap_or(0), group_began: began(pgid).unwrap_or(0),
-                         prefix: prefix.map(|p| p.to_path_buf()), wineserver, ..Default::default() };
+        let m = Marker { pgid, group_began: began(pgid).unwrap_or(0), prefix: prefix.map(|p| p.to_path_buf()), wineserver, ..new_marker(self.start) };
         let _ = util::write_atomic(&marker_path(&self.key), m.text().as_bytes());
         crate::arcade::log::started(&self.key);
         // the game's window to the front as soon as it is there: a full-screen game that starts while the library has
@@ -938,6 +966,7 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
         Ok(s) => s,
         Err(o) => return o,
     };
+    let _held = crate::controllers::hold();
     crate::runtime::wait_for_prefix(&app.prefix);
     // a settings file from before UWP_GUI_FULLSCREEN: written again, so it can make way for it
     if std::env::var_os(FULLSCREEN_VAR).is_some() {

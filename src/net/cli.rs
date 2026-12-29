@@ -222,7 +222,7 @@ pub fn play() -> i32 {
             "family" => family.order(&service, &words[1..]),
             "arcade" => serde_json::json!(mode.as_ref().and_then(|m| Some(crate::arcade::order(m.arcade.as_ref().ok()?, &m.shown, &hub.names(), arg)))),
             "play" => serde_json::json!(lobby::library().iter().find(|a| a.id() == arg).map(|a| {
-                crate::play::start_with(a, false, None, &words[2..].iter().map(|w| w.to_string()).collect::<Vec<_>>())
+                crate::play::start_with(a, false, None, &words[2..].iter().map(|w| w.to_string()).collect::<Vec<_>>(), &[])
             })),
             "library" => serde_json::json!(lobby::library().iter().map(|a| a.id()).collect::<Vec<_>>()),
             "around" => serde_json::json!(around.iter().map(|(p, s)| serde_json::json!({"name": s.card.name, "playing": s.card.playing, "picture": s.picture.is_some(),

@@ -37,6 +37,8 @@ hmac = "0.12"
 getrandom = "0.3"
 # writes the squashfs of an exported AppImage
 backhand = { version = "0.25.1", default-features = false, features = ["zstd", "parallel"] }
+# which of the games that are open a controller is for: from pogue-overlay (controllers/), as it is there
+pogue-controllers = { path = "vendor/pogue-controllers" }
 chd = { version = "0.3", default-features = false, features = ["std"] }
 # a player's name, a letter with its marks at a time
 unicode-segmentation = "1.13"

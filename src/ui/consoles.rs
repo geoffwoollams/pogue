@@ -40,7 +40,8 @@ impl ConsoleUi {
 /// A game about to be started for several players.
 pub struct Several {
     app: App,
-    console: Console,
+    /// None: an Android or Windows game, which each has a window of its own for.
+    console: Option<Console>,
     id: String,
     seats: Seats,
     /// Why it can't be, if it can't, and whether an update helps (None: being looked up).
@@ -59,7 +60,7 @@ struct Looked {
     looking: bool,
 }
 
-const LOOK_AGAIN: std::time::Duration = std::time::Duration::from_secs(4);
+pub(super) const LOOK_AGAIN: std::time::Duration = std::time::Duration::from_secs(4);
 
 /// The kinds of patches, in the order they are shown, and what each is headed.
 const KINDS: [(&str, &str); 7] = [("", n!("Game patches")), ("widescreen", n!("Widescreen patches")), ("frame rate", n!("Frame rate patches")),
@@ -243,6 +244,7 @@ impl Gui {
             });
             self.consoles[c as usize].edit = Some((id.clone(), Options::load(c, &id), extras));
         }
+        self.controller_ui(ui, app);
         let all = self.settings.net_on(crate::netlimit::On::Console(c));
         let Some((_, o, extras)) = self.consoles[c as usize].edit.as_mut() else { return };
         let mut changed = super::check(ui, &mut o.windowed, t!("Start in a window"))
@@ -579,12 +581,18 @@ impl Gui {
 
     /// Whether a game can be started for several players at this computer.
     pub(super) fn offers_several(&self, a: &App) -> bool {
-        console_of(a).is_some_and(|c| c.most_instances(&self.settings) > 1)
+        console_of(a).map_or_else(|| self.runs_twice(a), |c| c.most_instances(&self.settings) > 1)
     }
 
     /// Ask how many play, and with what.
     pub(super) fn ask_several(&mut self, a: &App) {
-        let Some((c, id)) = console_of(a).zip(a.other.as_ref().map(|g| g.native_id().to_string())) else { return };
+        self.look_at_pads(a);
+        let Some(id) = a.other.as_ref().map(|g| g.native_id().to_string()) else { return };
+        let Some(c) = console_of(a) else {
+            let seats = Seats { count: 2, devices: self.pads_choice().devices.clone() };
+            self.dialog = Some(Dialog::Several(Several { app: a.clone(), console: None, seats, id, not_yet: Arc::new(Mutex::new(Some(None))), know: Arc::new(Mutex::new(crate::netlimit::not_nearby(a))), focused: false }));
+            return;
+        };
         let not_yet: Arc<Mutex<Option<Option<(String, bool)>>>> = Default::default();
         let know: Arc<Mutex<Option<String>>> = Default::default();
         let (to, tell, wake, game) = (not_yet.clone(), know.clone(), self.wake(), id.clone());
@@ -594,19 +602,22 @@ impl Gui {
             *to.lock().unwrap() = Some(why);
             wake();
         });
-        self.dialog = Some(Dialog::Several(Several { app: a.clone(), console: c, seats: Seats::load(c, &id), id, not_yet, know, focused: false }));
+        self.dialog = Some(Dialog::Several(Several { app: a.clone(), console: Some(c), seats: Seats::load(c, &id), id, not_yet, know, focused: false }));
     }
 
     pub(super) fn several_dialog(&mut self, ui: &mut egui::Ui, s: &mut Several) -> Outcome {
         let c = s.console;
-        let found = self.plugged_in(ui, c);
+        let pads = self.pads_of(ui, &s.app);
+        let found = c.map_or(pads, |c| self.plugged_in(ui, c));
         let plugged = found.clone().unwrap_or_default();
-        let most = c.most_instances(&self.settings).max(2);
+        let most = c.map_or(2, |c| c.most_instances(&self.settings).max(2));
         ui.heading(t!("{title} for several players", title = self.title_of(&s.app)));
-        ui.label(match c {
-            Console::Xbox | Console::Xbox360 => t!("Everyone gets a console and a part of the screen of their own. You then meet in the game's own System Link menu, so the game needs to have one."),
-            Console::Psx => t!("Everyone gets a console and a part of the screen of their own. You then meet in the game's own link cable menu, so the game needs to have one."),
-            Console::Ps2 | Console::Ps3 => t!("Everyone gets a console and a part of the screen of their own. You then meet in the game's own LAN menu, so the game needs to have one."),
+        let apart = self.pads_choice().windows && !crate::arcade::is_on();
+        ui.label(match c.filter(|_| !apart) {
+            None => t!("Everyone gets a copy of the game in a window of their own. You then meet in the game's own menu for playing with others, so the game needs to have one."),
+            Some(Console::Xbox | Console::Xbox360) => t!("Everyone gets a console and a part of the screen of their own. You then meet in the game's own System Link menu, so the game needs to have one."),
+            Some(Console::Psx) => t!("Everyone gets a console and a part of the screen of their own. You then meet in the game's own link cable menu, so the game needs to have one."),
+            Some(Console::Ps2 | Console::Ps3) => t!("Everyone gets a console and a part of the screen of their own. You then meet in the game's own LAN menu, so the game needs to have one."),
             _ => t!("Everyone gets a console and a part of the screen of their own. You then meet in the game's own menu for playing with others, so the game needs to have one."),
         });
         if most > 2 {
@@ -651,6 +662,10 @@ impl Gui {
         } else if !enough {
             ui.colored_label(super::theme::red(ui), if s.seats.count > 2 { t!("There aren't enough controllers: plug in another one, or choose fewer players.") } else { t!("There aren't enough controllers: plug one in.") });
         }
+        let can_part = c.is_some() && !crate::arcade::is_on();
+        if can_part {
+            super::check(ui, &mut self.pads_choice().windows, t!("Each in a window of their own"));
+        }
         ui.dim(t!("Player 1 has your saves. The others have saves of their own, kept for the next time."));
         let not_yet = s.not_yet.lock().unwrap().clone();
         let mut update = false;
@@ -666,7 +681,7 @@ impl Gui {
             });
         }
         if update {
-            self.console_set_up(c);
+            c.into_iter().for_each(|c| self.console_set_up(c));
             return Outcome::Close;
         }
         ui.add_space(8.0);
@@ -678,11 +693,19 @@ impl Gui {
             }
             if play.clicked() {
                 // (what each of them has now is what they chose)
-                s.seats.settle(who);
-                if let Err(e) = s.seats.save(c, &s.id) {
-                    self.banner(Level::Error, t!("Couldn't save the options: {e}", e));
+                s.seats.settle(who.clone());
+                match c {
+                    Some(c) => if let Err(e) = s.seats.save(c, &s.id) {
+                        self.banner(Level::Error, t!("Couldn't save the options: {e}", e));
+                    },
+                    None => self.pads_choice().devices = s.seats.devices.clone(),
                 }
-                self.start(&s.app, true);
+                self.save_pads();
+                if c.is_none() || can_part && self.pads_choice().windows {
+                    self.start_each(&s.app, &who);
+                } else {
+                    self.start(&s.app, true);
+                }
                 return Outcome::Close;
             }
             if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
@@ -831,7 +854,7 @@ fn size_ui(ui: &mut egui::Ui, c: Console, game: &str, o: &mut Options, setting: 
 }
 
 /// A controller's name. Two of the same kind are told apart by their number.
-fn device_name(d: &Controller, all: &[&Controller]) -> String {
+pub(super) fn device_name(d: &Controller, all: &[&Controller]) -> String {
     let alike = all.iter().filter(|o| o.name == d.name).count() > 1;
     let nth = all.iter().take_while(|o| o.id != d.id).filter(|o| o.name == d.name).count() + 1;
     if alike { format!("{} ({nth})", d.name) } else { d.name.clone() }

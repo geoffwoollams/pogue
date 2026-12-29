@@ -239,6 +239,48 @@ fn a_prefix_of_its_own_with_each_choice() {
     }
 }
 
+/// Player 2's copy of a game has a prefix of its own, which is all saves: it goes with them, and with nothing else.
+#[test]
+fn the_second_players_copy() {
+    let second = ".local/share/pogue/players/kites-2";
+    let made = |name: &str| {
+        let h = Home::new(name);
+        kites(&h, ".local/share/pogue/prefixes/apps/Kites", true);
+        for p in ["players/kites-2", "players/kites-3", "players/boats-2"] {
+            h.prefix(&format!(".local/share/pogue/{p}"));
+        }
+        // (links to the game, and to what isn't its)
+        h.file("Music/song");
+        symlink(h.p("Music"), h.p(&format!("{second}/drive_c/Tools"))).unwrap();
+        symlink(h.p(".local/share/pogue/prefixes/apps/Kites/drive_c"), h.p(&format!("{second}/drive_c/Game"))).unwrap();
+        h
+    };
+    let others = |h: &Home| assert!(["Music/song", ".local/share/pogue/players/boats-2/system.reg", ".local/share/pogue/players/kites-3/system.reg"].iter().all(|f| h.there(f)));
+    for (n, ticked) in [&[][..], &["files"]].into_iter().enumerate() {
+        let h = made(&format!("second-kept{n}"));
+        h.remove("win:kites", ticked);
+        assert!(h.there(&format!("{second}/system.reg")) && !h.is_in_library("kites"), "{ticked:?}");
+        others(&h);
+    }
+    let h = made("second");
+    assert!(h.offer("win:kites").contains("players/kites-2"), "{}", h.offer("win:kites"));
+    h.remove("win:kites", &["saves"]);
+    assert!(!h.there(second) && h.there(".local/share/pogue/prefixes/apps/Kites/drive_c/Program Files/Kites/kites.exe"));
+    assert!(h.trash().iter().any(|t| t.1.ends_with("players/kites-2")), "{:?}", h.trash());
+    others(&h);
+    let h = made("second-all");
+    h.remove("win:kites", &["files", "saves"]);
+    assert!(!h.there(second) && !h.there(".local/share/pogue/prefixes/apps/Kites"));
+    others(&h);
+    // one that is a link stays
+    let h = made("second-link");
+    std::fs::rename(h.p(second), h.p("elsewhere")).unwrap();
+    symlink(h.p("elsewhere"), h.p(second)).unwrap();
+    h.remove("win:kites", &["saves"]);
+    assert!(h.there("elsewhere/system.reg") && h.there(second));
+    others(&h);
+}
+
 #[test]
 #[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
 fn a_prefix_that_pogue_didnt_make_is_never_deleted() {

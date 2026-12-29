@@ -69,13 +69,18 @@ fn pictures(app_dir: &std::path::Path, manifest: Option<&str>) -> (Option<PathBu
 /// `--run` for a game that isn't a UWP app: one from another launcher, or a Windows game set up here.
 fn run_other(id: &str, from_gui: bool) -> i32 {
     let settings = Settings::load();
-    let Some(game) = crate::others::find(id) else {
+    // (player 2's copy is of the game in the library)
+    let Some(game) = crate::controllers::as_player(1, || crate::others::find(id)) else {
         if !from_gui {
             show_error(t!("{game} isn't installed", game = id), t!("It may have been uninstalled. Open Pogue to see what is.").into(), None, None, None);
         }
         return 1;
     };
     let as_app = crate::others::to_app(&game);
+    if let Err(e) = its_controller(&as_app) {
+        eprintln!("pogue: {e}");
+        return 2;
+    }
     crate::arcade::log::starts(&as_app);
     let o = if game.is_windows() {
         let Some(g) = crate::wingames::load(game.native_id()) else { return 1 };
@@ -86,7 +91,7 @@ fn run_other(id: &str, from_gui: bool) -> i32 {
                 crate::selfinstall::restart(&exe);
             }
         }
-        crate::wingames::run(&Runtime::current(&settings), &g, id)
+        crate::wingames::run(&Runtime::current(&settings), &g, &crate::controllers::key(id))
     } else if game.source == crate::others::Source::Android {
         crate::android::run(&game)
     } else if let Some(console) = crate::consoles::Console::of(game.source) {
@@ -105,6 +110,20 @@ fn run_other(id: &str, from_gui: bool) -> i32 {
         show_error(t!("{title} didn't run", title = game.title), what, o.log, o.crash, None);
     }
     o.exit
+}
+
+/// Which controller this start has, and whether it can be the start it was asked to be.
+fn its_controller(app: &App) -> Result<(), String> {
+    use crate::controllers;
+    let n = controllers::player();
+    if n > 1 && (crate::arcade::is_on() || controllers::on(app).filter(|o| n <= o.most_copies() && o.can_twice(app)).is_none()) {
+        return Err(format!("{} can't run for player {n} beside itself here", app.id())); // not translated: the command line's
+    }
+    controllers::look_up(app)?;
+    if let Some(name) = controllers::waits_for() {
+        eprintln!("pogue: {name} isn't plugged in: the game waits for it"); // not translated: the command line's
+    }
+    Ok(())
 }
 
 /// `--wine <file>`: a Windows program (or installer, shortcut, batch file) the desktop opened, run with wine-pogue's
@@ -161,6 +180,10 @@ pub fn main(pkg: &str, from_gui: bool, open: Option<String>) -> i32 {
         }
         return 1;
     };
+    if let Err(e) = its_controller(&app) {
+        eprintln!("pogue: {e}");
+        return 2;
+    }
     crate::arcade::log::starts(&app);
     let o = play::run_game(&rt, &app, open.as_deref());
     let failed = !o.stopped && (o.crash.is_some() || o.error.is_some() || (o.exit != 0 && o.seconds < 20));

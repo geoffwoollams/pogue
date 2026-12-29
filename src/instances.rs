@@ -8,7 +8,7 @@
 //! The windows are held by `pogue --share-screens` (share.rs), which gets what to start from here.
 use crate::consoles::{launch_args, overlay_env, read_json, write_json, Console, Controller, Known, Options, Players, KEYBOARD};
 use crate::netlimit::{self, Net, On};
-use crate::{play, util};
+use crate::{controllers, play, util};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};
 use std::ffi::{OsStr, OsString};
@@ -28,7 +28,7 @@ pub const SEVERAL_VAR: &str = "POGUE_SEVERAL";
 /// For testing: a program to hold the windows in place of Pogue's own.
 const TEST_SHARE_VAR: &str = "POGUE_TEST_SHARE";
 /// The option that keeps a runner to the controllers it is given.
-const ONLY_PLAYERS: &str = "--only-players";
+pub const ONLY_PLAYERS: &str = "--only-players";
 
 // ------------------------------------------------------------------------------------------ computers that aren't found
 
@@ -359,7 +359,7 @@ pub fn whole(main: &Path, own: &Path) -> std::io::Result<()> {
 }
 
 /// An error where the disk hasn't this much room.
-fn room_for(size: u64, folder: &Path) -> Result<(), String> {
+pub(crate) fn room_for(size: u64, folder: &Path) -> Result<(), String> {
     match crate::downloads::free_space(folder) {
         Some(free) if free < size => Err(t!("up to {size} is needed and {folder} has {free} free", size = util::human_size(size), folder = folder.display(), free = util::human_size(free))),
         _ => Ok(()),
@@ -614,6 +614,24 @@ pub fn asked_for() -> Option<Option<(i32, i32)>> {
     Some(at.split_once(',').and_then(|(x, y)| Some((x.parse().ok()?, y.parse().ok()?))))
 }
 
+/// The game as another player's console has it: one installed on the console's hard disk is on this one's too.
+fn inside(c: Console, k: &Known, data: &Path) -> Known {
+    let path = k.path.strip_prefix(c.data()).map_or_else(|_| k.path.clone(), |p| data.join(p));
+    Known { path, ..k.clone() }
+}
+
+/// Another player's console for a game that runs in a window of its own: where its data is, and the game in it.
+pub fn for_player(c: Console, key: &str, id: &str, k: &Known, player: usize) -> Result<(PathBuf, Known), String> {
+    if let Some((why, _)) = not_yet(c, id) {
+        return Err(why);
+    }
+    let data = c.data_of(player);
+    let ours = format!("{}:", c.source().key());
+    let busy = play::all_running().iter().any(|o| o != key && o.starts_with(&ours));
+    prepare(c, &c.data(), &data, k, busy).map_err(|e| format!("{}: {e}", data.display()))?;
+    Ok((data.clone(), inside(c, k, &data)))
+}
+
 /// Play a game with the players chosen for it. `more`: what every one of them is started with.
 pub fn run(c: Console, key: &str, id: &str, k: &Known, o: &Options, more: &[OsString], at: Option<(i32, i32)>, session: play::Session) -> play::Outcome {
     let settings = crate::settings::Settings::load();
@@ -659,14 +677,13 @@ pub fn run(c: Console, key: &str, id: &str, k: &Known, o: &Options, more: &[OsSt
                 return session.failed(1, format!("{}: {e}", data.display()), None);
             }
         }
-        let mut k = k.clone();
-        // (a game installed on the console's hard disk is on this one's too)
-        if let Ok(inside) = k.path.strip_prefix(c.data()) {
-            k.path = data.join(inside);
-        }
+        let k = inside(c, k, &data);
         let players = Players::only(device);
         let mut cmd = c.command();
         cmd.env(c.runner().data_var(), &data).env_remove(SEVERAL_VAR);
+        if let Some(name) = controllers::start_of(i + 1) {
+            cmd.env(controllers::START_VAR, name);
+        }
         cmd.args(launch_args(c, &k, &for_part(c, o, c.setting_size(&settings), parts.get(i).copied().flatten(), strong), &players, true)).args(more).arg(ONLY_PLAYERS);
         if let Some(name) = name_set(c, i + 1) {
             cmd.args(["--set", &name]);

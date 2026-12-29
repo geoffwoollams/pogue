@@ -11,7 +11,7 @@ use crate::downloads::{entry, fetch, free_space, parse, Entry, Installed};
 use crate::jobs::Ctx;
 use crate::netlimit::{self, Net, On};
 use crate::others::{Game, Source};
-use crate::{github, paths, play, util};
+use crate::{controllers, github, paths, play, util};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::os::unix::process::{CommandExt, ExitStatusExt};
@@ -384,7 +384,7 @@ impl Console {
     pub fn dir(self) -> PathBuf {
         paths::gui_data().join(self.source().key())
     }
-    fn binary(self) -> PathBuf {
+    pub fn binary(self) -> PathBuf {
         self.dir().join(RUNTIME).join(self.runner().program())
     }
     /// The runner's own files: saves, patches, shaders and its log.
@@ -1212,11 +1212,14 @@ impl Console {
 
     /// After a game has ended: its saves are copied, if they changed.
     pub fn keep_saves(self, id: &str, k: &Known, players: usize) {
-        for n in 1..=players {
-            for h in self.histories(id, k, n) {
-                if let Err(e) = h.history.take(&h.base, &h.units) {
-                    eprintln!("pogue: the saves weren't copied: {e}");
-                }
+        (1..=players).for_each(|n| self.keep_saves_of(id, k, n));
+    }
+
+    /// The same for one player.
+    pub fn keep_saves_of(self, id: &str, k: &Known, player: usize) {
+        for h in self.histories(id, k, player) {
+            if let Err(e) = h.history.take(&h.base, &h.units) {
+                eprintln!("pogue: the saves weren't copied: {e}");
             }
         }
     }
@@ -1309,6 +1312,8 @@ impl Console {
             left.extend(Options::save_all(self, &options).err());
         }
         crate::instances::Seats::forget(self, id);
+        controllers::Choice::forget(&game);
+        (2..=crate::instances::MOST).for_each(|n| drop(std::fs::remove_file(paths::play_dir().join(format!("{}.json", controllers::key_of(&game, n))))));
         if saves {
             left.extend((1..=self.all_data().len()).filter_map(|n| crate::history::History::of(&game, n).give(take).err()));
         }
@@ -1664,6 +1669,14 @@ impl Players {
     pub fn only(device: &str) -> Players {
         Players([(device.to_string(), 1)].into())
     }
+    /// Player 1 with the controller this start was given, and with the keyboard unless that is another player's.
+    fn given(&self, device: &str) -> Players {
+        let mut to = Players::only(device);
+        if device != KEYBOARD {
+            to.0.insert(KEYBOARD.into(), self.of(KEYBOARD));
+        }
+        to
+    }
     fn args(&self) -> Vec<String> {
         self.0.keys().flat_map(|d| ["--player".to_string(), format!("{d}={}", self.of(d))]).collect()
     }
@@ -1731,11 +1744,12 @@ pub fn overlay_env_of(icon: Option<PathBuf>) -> Vec<(&'static str, String)> {
 
 /// Play a game from `--run`.
 pub fn run(c: Console, g: &Game) -> play::Outcome {
-    let session = match play::begin(&g.id, &g.title) {
+    let (key, player) = (controllers::key(&g.id), controllers::player());
+    let session = match play::begin(&key, &g.title) {
         Ok(s) => s,
         Err(o) => return o,
     };
-    let Some(k) = c.games().remove(g.native_id()) else {
+    let Some(mut k) = c.games().remove(g.native_id()) else {
         return session.failed(1, t!("it isn't in the library any more").into(), None);
     };
     if !c.installed() {
@@ -1786,14 +1800,36 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
     if let Some(at) = crate::instances::asked_for() {
         return crate::instances::run(c, &g.id, g.native_id(), &k, &options, &more, at, session);
     }
-    let (log, file) = play::new_log(&g.id);
+    let mut own = None;
+    if player > 1 {
+        match crate::instances::for_player(c, &key, g.native_id(), &k, player) {
+            Ok((data, game)) => (own, k) = (Some(data), game),
+            Err(e) => return session.failed(1, e, None),
+        }
+    }
+    let (log, file) = play::new_log(&key);
     let mut cmd = c.command();
-    let fullscreen = std::env::var(play::FULLSCREEN_VAR).as_deref() == Ok("1");
-    cmd.args(launch_args(c, &k, &c.in_force(&options, c.setting_size(&settings), None), &Players::load(c), fullscreen)).args(more);
-    if let Some(name) = crate::instances::name_set(c, 1) {
+    if let Some(data) = own {
+        cmd.env(c.runner().data_var(), data);
+    }
+    let fullscreen = std::env::var(play::FULLSCREEN_VAR).as_deref() == Ok("1") && !controllers::windowed();
+    options.windowed |= controllers::windowed();
+    let given = controllers::given();
+    let players = given.as_ref().map_or_else(|| Players::load(c), |id| Players::load(c).given(id));
+    cmd.args(launch_args(c, &k, &c.in_force(&options, c.setting_size(&settings), None), &players, fullscreen)).args(more);
+    if given.is_some() {
+        cmd.arg(crate::instances::ONLY_PLAYERS);
+    }
+    if let Some(name) = crate::instances::name_set(c, player) {
         cmd.args(["--set", &name]);
     }
-    cmd.envs(overlay_env(&k)).stdin(Stdio::null()).process_group(0);
+    let mut overlay = overlay_env(&k);
+    if player > 1 {
+        // (the picture and the name are player 1's)
+        overlay.retain(|(n, _)| !matches!(*n, "POGUE_OVERLAY_GAMERTAG" | "POGUE_OVERLAY_GAMERPIC"));
+        overlay.push(("POGUE_OVERLAY_GAMERTAG", t!("Player {n}", n = player)));
+    }
+    cmd.envs(overlay).stdin(Stdio::null()).process_group(0);
     match file.and_then(|f| Some((f.try_clone().ok()?, f))) {
         Some((a, b)) => { cmd.stdout(a).stderr(b); }
         None => { cmd.stdout(Stdio::null()).stderr(Stdio::null()); }
@@ -1842,7 +1878,7 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
     c.runner().played(c, g.native_id(), &wrote);
     session.game_exited();
     if crate::arcade::visitor().is_none() {
-        c.keep_saves(&g.id, &k, 1);
+        c.keep_saves_of(&g.id, &k, player);
     }
     if exit != 0 && !stopped {
         return session.failed(exit, c.why_it_ended(&wrote, crashed), Some(log));

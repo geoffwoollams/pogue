@@ -178,6 +178,7 @@ impl Gui {
             ui.add_space(4.0);
         }
         // play / stop
+        self.look_at_pads(app);
         let running = self.is_running(app);
         let starting = self.starting.contains_key(&app.play_key());
         // a booted Windows shuts down when stopped, and is offered Force quit when it hasn't after a while
@@ -227,9 +228,18 @@ impl Gui {
             }
             if self.offers_several(app) {
                 let b = egui::Button::new(t!("Several players…")).min_size(egui::vec2(w, 28.0));
-                if ui.add_enabled(!starting, b).on_hover_text(t!("Everyone at this computer, each with a console and a part of the screen of their own")).clicked() {
+                let mut b = ui.add_enabled(!starting, b);
+                if super::consoles::console_of(app).is_some() {
+                    b = b.on_hover_text(t!("Everyone at this computer, each with a console and a part of the screen of their own"));
+                }
+                if b.clicked() {
                     self.ask_several(app);
                 }
+            }
+        }
+        for (n, key) in self.copies_running(app) {
+            if ui.add(egui::Button::new(t!("■  Stop player {n}'s game", n)).min_size(egui::vec2(w, 28.0))).clicked() {
+                play::stop(&key);
             }
         }
         ui.add_space(8.0);
@@ -603,6 +613,7 @@ impl Gui {
         let all = self.settings.net_on(crate::netlimit::On::WinePogue);
         let (_, opts, _) = self.options_for(app);
         super::game_menu::option_checks(ui, opts, all);
+        self.controller_ui(ui, app);
         if app.is_uwp() {
             // the program to start, when the manifest's isn't the one to play (a launcher, a tool beside the game)
             let default_exe = match &app.executable {

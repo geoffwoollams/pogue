@@ -3216,6 +3216,7 @@ dependencies = [
  "libc",
  "mdns-sd",
  "pogue-arcade-protocol",
+ "pogue-controllers",
  "qrcodegen",
  "rfd",
  "serde",
@@ -3246,6 +3247,10 @@ dependencies = [
  "snow",
  "spake2",
 ]
+
+[[package]]
+name = "pogue-controllers"
+version = "0.1.0"
 
 [[package]]
 name = "polling"

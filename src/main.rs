@@ -15,6 +15,8 @@ mod archives;
 mod appx;
 mod bundle;
 mod consoles;
+mod controllers;
+mod copies;
 mod instances;
 #[cfg(feature = "dev")]
 mod dev;
@@ -103,6 +105,11 @@ Usage:
                                lutris:<slug>, heroic:..., bottles:..., win:<id>,
                                android:<package>, xbox:<title id>,
                                xbox360:<title id>, psx:, ps2: or ps3:<serial>)
+  pogue --run ID --controller CONTROLLER [--player 2] [--windowed]
+                               the same with a controller that always reaches this start of the game, and no other,
+                               whichever window is in front: its id or name, or keyboard for none. A name that isn't
+                               plugged in lists those that are. --player 2: the game once more beside itself, with
+                               saves of its own, where what it runs on can do that. --windowed: not full screen
   pogue pogue://run/ID         play a game by its ID (shown in its details; pogue://show/ID selects it instead)
   pogue --stop PACKAGE-NAME    stop a game started with --run, as the library's Stop does: it is killed if it
                                hasn't closed after 10 seconds
@@ -194,6 +201,7 @@ fn main() {
                 // --open takes every file after it (the desktop's %U: a selection opened together, which an app such
                 // as Media Player plays as a queue); wine-pogue gets them one per line
                 let (mut from_gui, mut opening, mut open) = (false, false, Vec::new());
+                let mut asked = controllers::Asked { player: 1, ..Default::default() };
                 while let Some(a) = args.next() {
                     match a.as_str() {
                         "--from-gui" => {
@@ -201,11 +209,24 @@ fn main() {
                             opening = false;
                         }
                         "--open" => opening = true,
+                        "--windowed" if !opening => asked.windowed = true,
+                        "--controller" | "--player" if !opening => {
+                            let v = args.next().filter(|v| !v.is_empty());
+                            match (a.as_str(), v) {
+                                ("--controller", Some(v)) => asked.controller = Some(v),
+                                ("--player", Some(v)) if v.parse().is_ok_and(|n| (1..=instances::MOST).contains(&n)) => asked.player = v.parse().unwrap_or(1),
+                                _ => {
+                                    eprintln!("usage: pogue --run <id> [--controller <id or name>] [--player 2] [--windowed]");
+                                    std::process::exit(2);
+                                }
+                            }
+                        }
                         _ if opening => open.push(assoc::open_target(&a)),
                         _ => {}
                     }
                 }
                 let open = if open.is_empty() { None } else { Some(open.join("\n")) };
+                controllers::enter(asked);
                 let exit = run_mode::main(&pkg, from_gui, open);
                 netlimit::over(Some(std::time::Duration::from_secs(20)));
                 std::process::exit(exit);
