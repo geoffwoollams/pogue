@@ -11,7 +11,7 @@ use std::io::Read;
 use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
-use std::time::{Duration, SystemTime};
+use std::time::Duration;
 
 /// One thing in a folder, as it was then.
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
@@ -42,7 +42,13 @@ struct List {
     by_installer: bool,
     /// By their place in the folder.
     items: BTreeMap<String, Item>,
+    /// When each file was last changed in any way, by the drive: that can't be set back, as its time can. Older lists have none.
+    #[serde(default)]
+    changed: BTreeMap<String, Changed>,
 }
+
+/// Seconds and nanoseconds since 1970.
+type Changed = (i64, i64);
 
 /// A folder with its list.
 pub struct Noted {
@@ -50,6 +56,7 @@ pub struct Noted {
     pub one: bool,
     pub by_installer: bool,
     items: BTreeMap<String, Item>,
+    changed: BTreeMap<String, Changed>,
 }
 
 /// (a name need not be text)
@@ -67,7 +74,10 @@ fn file(folder: &str) -> PathBuf {
 }
 
 fn item(p: &Path) -> Option<Item> {
-    let m = p.symlink_metadata().ok()?;
+    item_of(p, &p.symlink_metadata().ok()?)
+}
+
+fn item_of(p: &Path, m: &std::fs::Metadata) -> Option<Item> {
     Some(match m.file_type() {
         t if t.is_dir() => Item::Folder,
         t if t.is_file() => Item::File(m.len(), m.mtime()),
@@ -124,7 +134,12 @@ impl List {
             // (nothing behind a link: that is elsewhere)
             let behind = r.ancestors().skip(1).filter(|a| !a.as_os_str().is_empty()).any(|a| is_link(&d.join(a)));
             for r in r.ancestors().filter(|r| !behind && !r.as_os_str().is_empty()) {
-                if let Some(i) = item(&d.join(r)) {
+                let p = d.join(r);
+                let Ok(m) = p.symlink_metadata() else { continue };
+                if let Some(i) = item_of(&p, &m) {
+                    if matches!(i, Item::File(..)) {
+                        self.changed.insert(encoded(r), (m.ctime(), m.ctime_nsec()));
+                    }
                     self.items.insert(encoded(r), i);
                 }
             }
@@ -157,15 +172,22 @@ fn folders() -> impl Iterator<Item = (PathBuf, PathBuf)> {
     })
 }
 
-/// Forget the lists of folders that have been gone for long: one may only have been put elsewhere for a while. A list's own time
-/// is when its folder was last seen.
+/// Forget the lists of folders that have been gone for long: one may only have been put elsewhere for a while. An empty file
+/// beside the list is from when its folder was first found missing.
 fn tidy() {
     const LONG: Duration = Duration::from_secs(90 * 24 * 3600);
     for (list, d) in folders() {
+        let missing = list.with_extension("missing");
         if d.symlink_metadata().is_ok() {
-            let _ = std::fs::File::options().append(true).open(&list).and_then(|f| f.set_modified(SystemTime::now()));
-        } else if d.parent().is_some_and(Path::is_dir) && list.metadata().and_then(|m| m.modified()).is_ok_and(|t| t.elapsed().is_ok_and(|t| t > LONG)) {
-            let _ = std::fs::remove_file(list);
+            let _ = std::fs::remove_file(missing);
+        } else if d.parent().is_some_and(Path::is_dir) {
+            match missing.metadata().and_then(|m| m.modified()) {
+                Err(_) => drop(std::fs::write(missing, "")),
+                Ok(t) if t.elapsed().is_ok_and(|t| t > LONG) => {
+                    let _ = std::fs::remove_file(list).and_then(|()| std::fs::remove_file(missing));
+                }
+                Ok(_) => {}
+            }
         }
     }
 }
@@ -188,7 +210,7 @@ fn put_down(d: &Path, names: &[PathBuf], one: bool, by_installer: bool) {
     }
     let _one = util::alone("put-there");
     tidy();
-    let mut list = List { folder: encoded(&at), made: made(&at), one, by_installer, items: BTreeMap::new() };
+    let mut list = List { folder: encoded(&at), made: made(&at), one, by_installer, items: BTreeMap::new(), changed: BTreeMap::new() };
     list.put(&at, names);
     list.write();
 }
@@ -200,9 +222,27 @@ pub fn add(d: &Path, names: &[PathBuf], start: bool) {
         return;
     }
     let _one = util::alone("put-there");
-    let new = || List { folder: encoded(&at), made: made(&at), one: false, by_installer: false, items: BTreeMap::new() };
+    let new = || List { folder: encoded(&at), made: made(&at), one: false, by_installer: false, items: BTreeMap::new(), changed: BTreeMap::new() };
     if let Some(mut list) = List::of(&at).or_else(|| start.then(new)) {
         list.put(&at, names);
+        list.write();
+    }
+}
+
+/// Run something of Pogue's own that changes how files in this folder may be used, and nothing in them: those that were as they
+/// were put there still are.
+pub fn unchanged(d: &Path, change: impl FnOnce()) {
+    let _one = util::alone("put-there");
+    let noted = Noted::around(&trail(d).1);
+    let were: Vec<String> = noted.iter().flat_map(|n| n.items.keys().filter(|r| at(&n.folder, r).is_some_and(|p| n.is_surely_as_put(&p))).cloned()).collect();
+    change();
+    if let Some((n, mut list)) = noted.and_then(|n| List::of(&n.folder).map(|l| (n, l))) {
+        for r in were {
+            let Some(p) = at(&n.folder, &r) else { continue };
+            if let Some(m) = p.symlink_metadata().ok().filter(|m| m.is_file() && item_of(&p, m).as_ref() == n.items.get(&r)) {
+                list.changed.insert(r, (m.ctime(), m.ctime_nsec()));
+            }
+        }
         list.write();
     }
 }
@@ -210,7 +250,7 @@ pub fn add(d: &Path, names: &[PathBuf], start: bool) {
 impl Noted {
     /// This very folder's.
     pub fn of(d: &Path) -> Option<Noted> {
-        List::of(d).filter(|l| !l.items.is_empty()).map(|l| Noted { folder: d.into(), one: l.one, by_installer: l.by_installer, items: l.items })
+        List::of(d).filter(|l| !l.items.is_empty()).map(|l| Noted { folder: d.into(), one: l.one, by_installer: l.by_installer, items: l.items, changed: l.changed })
     }
 
     /// The nearest folder with a list that this place is, or is in.
@@ -233,9 +273,31 @@ impl Noted {
         })
     }
 
-    /// Whether it is also as it was then: a file that somebody has written into since has another size or time.
+    /// Whether it is also as it was then: a file that somebody has written into since has another size or time, or was changed
+    /// later. (Some drives keep only the one time, which may be an earlier one.)
     pub fn is_as_put(&self, p: &Path) -> bool {
-        p.strip_prefix(&self.folder).ok().and_then(|r| self.items.get(&encoded(r))).is_some_and(|i| item(p).as_ref() == Some(i))
+        self.compared(p).is_some_and(|c| c.is_none_or(|(now, then)| now <= then))
+    }
+
+    /// The same without any doubt, for what is deleted for good.
+    pub fn is_surely_as_put(&self, p: &Path) -> bool {
+        self.compared(p).is_some_and(|c| c.is_some_and(|(now, then)| now == then))
+    }
+
+    /// Whether the list says of each file when it was changed.
+    pub fn is_sure(&self) -> bool {
+        self.items.iter().all(|(r, i)| !matches!(i, Item::File(..)) || self.changed.contains_key(r))
+    }
+
+    /// For what has the size and time that it had: when it was changed, now and then, if the list says so. (Folders and links
+    /// have nothing in them that could be lost.)
+    fn compared(&self, p: &Path) -> Option<Option<(Changed, Changed)>> {
+        let r = encoded(p.strip_prefix(&self.folder).ok()?);
+        let m = p.symlink_metadata().ok()?;
+        if item_of(p, &m).as_ref() != Some(self.items.get(&r)?) {
+            return None;
+        }
+        Some(if m.is_file() { self.changed.get(&r).map(|then| ((m.ctime(), m.ctime_nsec()), *then)) } else { Some(((0, 0), (0, 0))) })
     }
 }
 
@@ -280,11 +342,17 @@ mod tests {
         std::fs::create_dir_all(d.join("a é%")).unwrap();
         let names = ["1", "2", "3", "a é%/4"].map(PathBuf::from);
         names.iter().for_each(|n| std::fs::write(d.join(n), "x").unwrap());
-        let mut list = List { folder: encoded(&d), made: None, one: true, by_installer: false, items: BTreeMap::new() };
+        let mut list = List { folder: encoded(&d), made: None, one: true, by_installer: false, items: BTreeMap::new(), changed: BTreeMap::new() };
         list.put(&d, &names);
         assert_eq!(list.items.len(), 5);
-        let noted = Noted { folder: d.clone(), one: true, by_installer: false, items: list.items.clone() };
+        let noted = Noted { folder: d.clone(), one: true, by_installer: false, items: list.items.clone(), changed: list.changed.clone() };
         assert!(list.is_about(&d) && noted.has(&d.join("a é%/4")) && noted.has(&d.join("a é%")) && !noted.has(&d.join("5")));
+        assert!(noted.is_sure() && noted.is_surely_as_put(&d.join("1")));
+        // (a drive that keeps only one time; and an older list)
+        let with = |changed: BTreeMap<String, Changed>| Noted { folder: d.clone(), one: true, by_installer: false, items: list.items.clone(), changed };
+        let (one_time, old) = (with(list.changed.iter().map(|(r, t)| (r.clone(), (t.0 + 5, 0))).collect()), with(BTreeMap::new()));
+        assert!(one_time.is_as_put(&d.join("1")) && !one_time.is_surely_as_put(&d.join("1")));
+        assert!(old.is_as_put(&d.join("1")) && !old.is_surely_as_put(&d.join("1")) && !old.is_sure());
         // two of four are others by now, then three
         // (the same where the drive gave it another number)
         let mut other = list.clone();

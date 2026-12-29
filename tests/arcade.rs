@@ -2719,7 +2719,11 @@ fn the_owners_files_in_a_sent_ones_folder() {
     }
     let at = install(&mut s);
     std::fs::remove_dir_all(other.data("put-there")).unwrap();
-    assert_eq!(s.order("remove nds:id-1"), "Ok(())");
+    // (the desk is told, now and when it asks again, until the owner has removed it)
+    for _ in 0..2 {
+        let said = s.order("remove nds:id-1");
+        assert!(said.starts_with("Err") && said.contains("so it stays"), "{said}");
+    }
     assert!(at.join("game").is_file() && !std::fs::read_to_string(other.data("nds/games.json")).unwrap().contains("id-1"));
     // (what was played there is in the Trash)
     let bin = other.0.join(".local/share/Trash/files/id");
@@ -2853,5 +2857,117 @@ fn a_whole_prefix_goes_again() {
     for words in ["the owner's letter", "the owner's levels", "the owner's boats"] {
         assert_eq!(with_words(&bin, words).len(), 1, "{words}");
     }
-    assert!(with_words(&bin, "wine's").is_empty() && with_words(&bin, "WINE REGISTRY").iter().all(|p| !p.ends_with("system.reg") && !p.ends_with("kites.exe")));
+    // (what Wine has in the system's folders may be a game's too; what came and is as it was is gone, and so is Wine's at the top)
+    assert_eq!(with_words(&bin, "wine's").len(), 1);
+    let there = with_words(&bin, "WINE REGISTRY");
+    assert!(there.iter().any(|p| p.ends_with("system.reg")) && there.iter().all(|p| !p.ends_with("user.reg") && !p.ends_with("kites.exe")), "{there:?}");
+    assert!(all_in(&bin, &[]).keys().all(|p| !p.ends_with(".update-timestamp")));
+}
+
+/// The file has the size and the time that it came with, as some editors and copying programs leave it; and a link in a file's place.
+#[test]
+fn changed_with_the_same_size_and_time() {
+    let (_h, other, mut s, at) = sent_game("sent5-same");
+    let was = at.join("map.dat").metadata().unwrap().modified().unwrap();
+    std::fs::write(at.join("map.dat"), "MY OWN MAP").unwrap();
+    std::fs::File::options().write(true).open(at.join("map.dat")).unwrap().set_modified(was).unwrap();
+    assert_eq!(s.order("remove nds:id-1"), "Ok(())");
+    assert!(!with_words(&other.0, "MY OWN MAP").is_empty(), "deleted for good");
+}
+
+#[test]
+fn a_link_in_a_files_place() {
+    let (_h, other, mut s, at) = sent_game("sent5-link");
+    let mine = other.0.join("mine.dat");
+    std::fs::write(&mine, "the owner's map").unwrap();
+    std::fs::remove_file(at.join("map.dat")).unwrap();
+    std::os::unix::fs::symlink(&mine, at.join("map.dat")).unwrap();
+    assert_eq!(s.order("remove nds:id-1"), "Ok(())");
+    assert!(mine.is_file() && at.join("map.dat").is_symlink() && !at.join("game").exists());
+}
+
+/// Two versions of a Store game in the folder with its title, each with its list; only the second came from the desk.
+#[test]
+fn a_store_game_and_an_older_version() {
+    for with in [true, false] {
+        let other = Home::new(&format!("sent5-store-{with}"));
+        let top = other.0.join(ours("Games/Pogue/Windows Store/some-game"));
+        std::fs::create_dir_all(&top).unwrap();
+        for v in ["Some.Game_1.0", "Some.Game_2.0"] {
+            let zip = top.join(format!("{v}.zip"));
+            let mut z = zip::ZipWriter::new(std::fs::File::create(&zip).unwrap());
+            for f in ["AppxManifest.xml", "Assets/a.dat"] {
+                z.start_file(format!("{v}/{f}"), zip::write::SimpleFileOptions::default()).unwrap();
+                z.write_all(v.as_bytes()).unwrap();
+            }
+            z.finish().unwrap();
+            let _ = other.pogue(&["--test-unpack", zip.to_str().unwrap()]).output().unwrap();
+            std::fs::remove_file(&zip).unwrap();
+            assert!(top.join(v).join("Assets/a.dat").is_file());
+        }
+        std::fs::write(top.join("Some.Game_2.0/notes.txt"), "the owner's").unwrap();
+        let mut s = other.station();
+        let mut one = serde_json::json!({ "item": ["store", "Some.Game", 1], "title": "Some game", "size": 1, "folder": top });
+        if with { one["package"] = top.join("Some.Game_2.0").display().to_string().into(); }
+        std::fs::create_dir_all(other.data("arcade")).unwrap();
+        std::fs::write(other.data("arcade/sent.json"), serde_json::json!({ "Some.Game": one }).to_string()).unwrap();
+        let said = s.order("remove Some.Game");
+        assert!(if with { said == "Ok(())" } else { said.starts_with("Err") && said.contains("so it stays") }, "{said}");
+        assert!(top.join("Some.Game_1.0/Assets/a.dat").is_file() && top.join("Some.Game_2.0/notes.txt").is_file(), "{with}");
+        assert_eq!(top.join("Some.Game_2.0/Assets/a.dat").exists(), !with);
+    }
+}
+
+/// A prefix that came whole: the owner's files wherever they may be in it, also where Wine has its own.
+#[test]
+fn the_owners_files_anywhere_in_a_sent_prefix() {
+    let other = Home::new("sent5-prefix");
+    let top = other.0.join(ours("Games/Pogue/Windows"));
+    std::fs::create_dir_all(&top).unwrap();
+    let zip = top.join("kites.zip");
+    let mut z = zip::ZipWriter::new(std::fs::File::create(&zip).unwrap());
+    for f in ["system.reg", "user.reg", "drive_c/windows/win.ini", "drive_c/windows/kites.ini", "drive_c/Kites/kites.exe"] {
+        z.start_file(format!("kites/{f}"), zip::write::SimpleFileOptions::default()).unwrap();
+        z.write_all(b"came").unwrap();
+    }
+    z.finish().unwrap();
+    let _ = other.pogue(&["--test-unpack", zip.to_str().unwrap()]).output().unwrap();
+    let at = top.join("kites");
+    let theirs = ["letter.odt", "dosdevices/keep.dat", "drive_c/users/kim/Documents/novel.txt", "drive_c/windows/kites.ini", "drive_c/windows/scores.ini", "drive_c/windows/system32/boats.sav", "drive_c/windows/Fonts/mine.ttf",
+        "drive_c/windows/help/a.dat", "drive_c/windows/logs/diary", "drive_c/windows/system/BOATS/BOATS.DAT", "drive_c/windows/resources/themes/mine.msstyles", "drive_c/windows/notes.txt", "drive_c/windows/system32/me.jpg",
+        "drive_c/Program Files/Common Files/Microsoft Shared/mine/a.db", "drive_c/Program Files/Windows NT/Boats/boats.sav", "drive_c/Kites/kites.exe"];
+    for f in theirs {
+        std::fs::create_dir_all(at.join(f).parent().unwrap()).unwrap();
+        std::fs::write(at.join(f), format!("the owner's: {f}!")).unwrap();
+    }
+    let mut s = other.station();
+    std::fs::create_dir_all(other.data("arcade")).unwrap();
+    std::fs::write(other.data("arcade/sent.json"), serde_json::json!({ "win:kites": { "item": ["windows", "win:kites", 1], "title": "Kites", "size": 1, "folder": at } }).to_string()).unwrap();
+    assert_eq!(s.order("remove win:kites"), "Ok(())");
+    assert!(!at.exists());
+    let lost: Vec<_> = theirs.iter().filter(|f| with_words(&other.0, &format!("the owner's: {f}!")).is_empty()).collect();
+    assert!(lost.is_empty(), "deleted for good: {lost:#?}");
+}
+
+/// A list from before Pogue noted when files were changed: nothing goes for good, and what came goes to the Trash in one piece.
+#[test]
+fn an_older_list_of_a_sent_game() {
+    for owners in [false, true] {
+        let (_h, other, mut s, at) = sent_game(&format!("sent5-old-{owners}"));
+        for l in std::fs::read_dir(other.data("put-there")).unwrap().map(|e| e.unwrap().path()) {
+            let mut v: serde_json::Value = serde_json::from_slice(&std::fs::read(&l).unwrap()).unwrap();
+            v.as_object_mut().unwrap().remove("changed").unwrap();
+            // (as Pogue writes it, with the folder first)
+            let folder = v.as_object_mut().unwrap().remove("folder").unwrap();
+            std::fs::write(&l, format!("{{\"folder\":{folder},{}", &v.to_string()[1..])).unwrap();
+        }
+        if owners {
+            std::fs::write(at.join("mine.txt"), "the owner's").unwrap();
+        }
+        assert_eq!(s.order("remove nds:id-1"), "Ok(())");
+        assert_eq!((at.exists(), at.join("mine.txt").exists(), at.join("game").exists()), (owners, owners, false));
+        let bin = other.0.join(".local/share/Trash/files");
+        assert_eq!(with_words(&bin, "as it came").len(), 1);
+        assert_eq!(bin.join(at.file_name().unwrap()).is_dir(), !owners);
+    }
 }

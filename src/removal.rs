@@ -23,7 +23,7 @@ use crate::runtime::Runtime;
 use crate::settings::State;
 use crate::wingames::{self, GameKind, WinGame};
 use crate::{paths, play, saves, uwp};
-pub use noted::{add, all_in, before, note};
+pub use noted::{add, all_in, before, note, unchanged};
 pub use own::{kind, Kind};
 use own::{Own, Proof};
 use std::collections::BTreeSet;
@@ -787,16 +787,19 @@ pub fn clearing(app: &App, data: Option<PathBuf>) -> Result<impl Fn(&Path) -> Re
 }
 
 /// Delete what came with a game that is out of the library again from the folder that was made for it (`list`: the folder its
-/// files were unpacked into, that one or in it). What else is there stays, as does all of a folder that Pogue has no list of.
-pub fn delete_made(rt: &Runtime, d: &Path, list: &Path) -> Result<(), String> {
+/// files were unpacked into, that one or in it; None: nobody noted which). What else is there stays. An error: all of it stays, as
+/// Pogue has no list of it.
+pub fn delete_made(rt: &Runtime, d: &Path, list: Option<&Path>) -> Result<(), String> {
     let Some(at) = place(d).filter(|p| is_there(p)) else { return Ok(()) };
     let w = wingames::as_written(|| World::now(&Entry::Other(String::new())));
-    let list = trail(list).1;
-    let prefix = list == at && at.join("drive_c").is_dir() && noted::Noted::of(&at).is_some();
-    let what = if prefix { What::Prefix } else if noted::Noted::of(&list).is_some() { What::Game } else { What::Any };
+    let list = list.map(|l| trail(l).1).filter(|l| noted::Noted::of(l).is_some());
+    let prefix = list.as_ref() == Some(&at) && at.join("drive_c").is_dir();
+    let what = if prefix { What::Prefix } else if list.is_some() { What::Game } else { What::Any };
+    let stays = |y: Why| format!("{}: {}", at.display(), y.text(&own::name_of(&at)));
     if let Some(y) = w.keeps(&at, what) {
-        return Err(format!("{}: {}", at.display(), y.text(&own::name_of(&at))));
+        return Err(stays(y));
     }
+    let list = list.ok_or_else(|| stays(Why::Unknown))?;
     if prefix {
         rt.kill_prefix(&at);
     }

@@ -2121,15 +2121,16 @@ fn a_list_and_another_folder() {
     std::fs::rename(h.p("disk/away"), h.p("disk/Kites")).unwrap();
     assert!(h.offer("win:kites").contains("files: Choice { go: [Target"));
     // (one that has been away for long is forgotten)
-    let lists = || std::fs::read_dir(h.p(".local/share/pogue/put-there")).unwrap().flatten().map(|e| e.path());
-    assert_eq!(lists().count(), 2);
+    let of = |ext: &str| std::fs::read_dir(h.p(".local/share/pogue/put-there")).unwrap().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| e == ext)).collect::<Vec<_>>();
+    h.unpack("disk/e.zip", &["Eels/eels.exe"]);
+    assert_eq!((of("json").len(), of("missing").len()), (3, 0));
     std::fs::rename(h.p("disk/Kites"), h.p("disk/away")).unwrap();
-    for l in lists() {
-        std::fs::File::options().append(true).open(l).unwrap().set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(100 * 24 * 3600)).unwrap();
-    }
     h.unpack("disk/c.zip", &["Carts/carts.exe"]);
+    assert_eq!((of("json").len(), of("missing").len()), (4, 1));
+    std::fs::File::options().append(true).open(&of("missing")[0]).unwrap().set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(100 * 24 * 3600)).unwrap();
+    h.unpack("disk/d.zip", &["Darts/darts.exe"]);
     std::fs::rename(h.p("disk/away"), h.p("disk/Kites")).unwrap();
-    assert_eq!(lists().count(), 2);
+    assert_eq!((of("json").len(), of("missing").len()), (4, 0));
     h.cant("win:kites", &["files"]);
 }
 
@@ -2249,4 +2250,127 @@ fn put_where_games_are_put() {
     set("Games/Pogue/Windows/Evening");
     h.win("other", "Other", "Windows", "Games/Pogue/Windows/Evening/a.dat", "p", json!({}));
     assert!(h.cant("win:it", &["files"]).contains("Other uses this too"));
+}
+
+/// Every file and link below this home, but for what is Pogue's and the Trash's.
+fn all_there(h: &Home) -> std::collections::BTreeSet<PathBuf> {
+    let (mut out, mut todo) = (std::collections::BTreeSet::new(), vec![h.0.clone()]);
+    while let Some(d) = todo.pop() {
+        for p in std::fs::read_dir(d).unwrap().map(|e| e.unwrap().path()) {
+            if p == h.p(".local/share/Trash") || p == h.p(".local/share/pogue") || p == h.p(".config/pogue") { continue; }
+            if p.symlink_metadata().unwrap().is_dir() { todo.push(p) } else { out.insert(p); }
+        }
+    }
+    out
+}
+
+/// Remove the game with its files: what went without being named, but for the program itself.
+fn what_goes(h: &Home, id: &str, exe: &Path) -> Vec<PathBuf> {
+    let before = all_there(h);
+    let named: Vec<PathBuf> = h.named(id).iter().map(|p| p.canonicalize().unwrap_or(p.clone())).collect();
+    let real: std::collections::BTreeMap<PathBuf, PathBuf> = before.iter().map(|p| (p.clone(), p.parent().unwrap().canonicalize().unwrap().join(p.file_name().unwrap()))).collect();
+    let exe = exe.canonicalize().unwrap();
+    let raw: Vec<PathBuf> = h.named(id);
+    let o_before = h.command(id, &[]).output().unwrap();
+    h.command(id, &["--go", "files"]).output().unwrap();
+    let now = all_there(h);
+    // (the folder itself may be a link: the window says that only that goes)
+    let itself = |p: &Path| p.is_symlink() || text(&o_before).contains(&format!("path: {:?}", p)) && text(&o_before).contains("link: true");
+    let went: Vec<PathBuf> = before.difference(&now).filter(|p| real[*p] != exe && !itself(p)).cloned().collect();
+    went.into_iter().filter(|p| !named.contains(&real[p]) && !raw.contains(&real[p])).collect()
+}
+
+/// Folders in the kind folders, with the player's things in them in every way: nothing goes unnamed, and nothing outside goes.
+#[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
+fn folders_among_the_games() {
+    let mut bad = Vec::new();
+    type Set = fn(&Home);
+    let cases: &[(&str, &str, Set)] = &[
+        ("plain", "Games/Pogue/Windows/Stuffed", |h| { for f in ["letter.odt", "a/b/c/tax.csv", "saves/x", "data/me.jpg", "noext"] { h.file(&format!("Games/Pogue/Windows/Stuffed/{f}")); } }),
+        ("links", "Games/Pogue/Windows/Linked", |h| { h.file("Photos/me.jpg"); symlink(h.p("Photos"), h.p("Games/Pogue/Windows/Linked/photos")).unwrap(); symlink(h.p("Photos/me.jpg"), h.p("Games/Pogue/Windows/Linked/me.jpg")).unwrap(); std::fs::hard_link(h.p("Photos/me.jpg"), h.p("Games/Pogue/Windows/Linked/hard.jpg")).unwrap(); }),
+        ("kind is a link", "Games/Pogue/DOS/Sorted", |h| { h.file("big/things/Sorted/letter.odt"); std::fs::rename(h.p("Games/Pogue/DOS/Sorted/run.exe"), h.p("big/things/Sorted/run.exe")).unwrap(); std::fs::remove_dir_all(h.p("Games/Pogue/DOS")).unwrap(); symlink(h.p("big/things"), h.p("Games/Pogue/DOS")).unwrap(); }),
+        ("kind leads to Documents", "Games/Pogue/DOS/Taxes", |h| { h.file("Documents/Taxes/2025.csv"); std::fs::rename(h.p("Games/Pogue/DOS/Taxes/run.exe"), h.p("Documents/Taxes/run.exe")).unwrap(); std::fs::remove_dir_all(h.p("Games/Pogue/DOS")).unwrap(); symlink(h.p("Documents"), h.p("Games/Pogue/DOS")).unwrap(); }),
+        ("games folder is a link", "Games/Pogue/Windows/Mine", |h| { h.file("Games/Pogue/Windows/Mine/letter.odt"); std::fs::rename(h.p("Games/Pogue"), h.p("elsewhere")).unwrap(); symlink(h.p("elsewhere"), h.p("Games/Pogue")).unwrap(); }),
+        ("the folder is a link", "Games/Pogue/Windows/Away", |h| { h.file("Work/letter.odt"); std::fs::rename(h.p("Games/Pogue/Windows/Away/run.exe"), h.p("Work/run.exe")).unwrap(); std::fs::remove_dir(h.p("Games/Pogue/Windows/Away")).unwrap(); symlink(h.p("Work"), h.p("Games/Pogue/Windows/Away")).unwrap(); }),
+        ("Documents chosen", "Documents/Windows/Letters", |h| { h.settings(json!({ "games_folder": h.p("Documents") })); for f in ["a.docx", "2024/b.docx", "backup.zip"] { h.file(&format!("Documents/Windows/Letters/{f}")); } }),
+        ("Games chosen", "Games/Linux/Evening", |h| { h.settings(json!({ "games_folder": h.p("Games") })); h.file("Games/Linux/Evening/mine.txt"); }),
+        ("a folder from before", "old/Windows/Evening", |h| { h.settings(json!({ "games_folders_before": [h.p("old")] })); h.file("old/Windows/Evening/mine.txt"); }),
+        ("two games", "Games/Pogue/Windows/Both", |h| { h.file("Games/Pogue/Windows/Both/chess.exe"); h.file("Games/Pogue/Windows/Both/chess.sav"); }),
+        ("games in folders", "Games/Pogue/Windows/Many", |h| { h.file("Games/Pogue/Windows/Many/Chess/chess.exe"); }),
+        ("games in usual folders", "Games/Pogue/Windows/Usual", |h| { for f in ["bin/chess.exe", "data/boats.exe", "game/play.sh"] { h.file(&format!("Games/Pogue/Windows/Usual/{f}")); } }),
+        ("Linux games", "Games/Pogue/Linux/Several", |h| { for f in ["chess", "boats", "boats.swf", "a.love"] { h.file(&format!("Games/Pogue/Linux/Several/{f}")); } }),
+        ("a repository", "Games/Pogue/Windows/Project", |h| { h.file("Games/Pogue/Windows/Project/.git/config"); h.file("Games/Pogue/Windows/Project/main.c"); }),
+        ("a prefix in it", "Games/Pogue/Windows/Bottle", |h| { h.file("Games/Pogue/Windows/Bottle/x/drive_c/a"); h.file("Games/Pogue/Windows/Bottle/x/system.reg"); }),
+        ("discs", "Games/Pogue/DOS/Discs", |h| { h.file("Games/Pogue/DOS/Discs/Boats.iso"); }),
+        ("Heroic", "Games/Pogue/Windows/Shared", |h| { h.file("Games/Pogue/Windows/Shared/a.pak"); std::fs::write(h.file(".config/heroic/gog_store/installed.json"), json!({ "installed": [{ "install_path": h.p("Games/Pogue/Windows/Shared"), "appName": "1" }] }).to_string()).unwrap(); }),
+        ("Heroic, below", "Games/Pogue/Windows/Shared2", |h| { h.file("Games/Pogue/Windows/Shared2/sub/a.pak"); std::fs::write(h.file(".config/heroic/sideload_apps/library.json"), json!({ "games": [{ "title": "B", "install": { "executable": h.p("Games/Pogue/Windows/Shared2/sub/a.pak") } }] }).to_string()).unwrap(); }),
+        ("Lutris", "Games/Pogue/Windows/Shared3", |h| { h.file("Games/Pogue/Windows/Shared3/a.pak"); std::fs::write(h.file(".config/lutris/games/b.yml"), format!("name: B\ngame:\n  exe: {}\n", h.p("Games/Pogue/Windows/Shared3/run.exe").display())).unwrap(); }),
+        ("a library folder", "Games/Pogue/Windows/Watched", |h| { h.settings(json!({ "library_folders": [h.p("Games/Pogue/Windows/Watched")] })); h.file("Games/Pogue/Windows/Watched/a.pak"); }),
+        ("a library folder below", "Games/Pogue/Windows/Watched2", |h| { std::fs::create_dir_all(h.p("Games/Pogue/Windows/Watched2/sub")).unwrap(); h.settings(json!({ "library_folders": [h.p("Games/Pogue/Windows/Watched2/sub")] })); h.file("Games/Pogue/Windows/Watched2/a.pak"); }),
+        ("called like the program", "Games/Pogue/Windows/Run", |h| { for f in ["run.dat", "run.ini", "run.sh", "run.cfg", "RUN.pak"] { h.file(&format!("Games/Pogue/Windows/Run/{f}")); } }),
+        ("Old Games", "Games/Pogue/DOS/Old Games", |h| { h.file("Games/Pogue/DOS/Old Games/a.dat"); }),
+        ("a kind in a kind", "Games/Pogue/Windows/DOS", |h| { h.file("Games/Pogue/Windows/DOS/a.dat"); }),
+        ("deeper", "Games/Pogue/Windows/Deep/Inner", |h| { h.file("Games/Pogue/Windows/Deep/letter.odt"); h.file("Games/Pogue/Windows/Deep/Inner/a.dat"); }),
+        ("deeper, usual", "Games/Pogue/Windows/Deep2/bin", |h| { h.file("Games/Pogue/Windows/Deep2/letter.odt"); h.file("Games/Pogue/Windows/Deep2/bin/a.dat"); }),
+    ];
+    for (i, (what, dir, set)) in cases.iter().enumerate() {
+        let h = Home::new(&format!("n5-put{i}"));
+        h.prefix("p");
+        let exe = h.file(&format!("{dir}/run.exe"));
+        h.win("it", "It", "Windows", &format!("{dir}/run.exe"), "p", json!({}));
+        set(&h);
+        let real = exe.canonicalize().unwrap();
+        let unnamed = what_goes(&h, "win:it", &real);
+        if !unnamed.is_empty() && *what != "called like the program" { bad.push((*what, unnamed)); }
+        assert!(!h.p("Photos").exists() || h.there("Photos/me.jpg"));
+    }
+    assert!(bad.is_empty(), "went unnamed: {bad:#?}");
+}
+
+/// Another drive mounted in such a folder, or such a folder that is one.
+#[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
+fn a_mount_in_a_folder_among_the_games() {
+    for (n, at) in ["Games/Pogue/Windows/Kept/more", "Games/Pogue/Windows/Kept", "Games/Pogue/Windows"].into_iter().enumerate() {
+        let h = Home::new(&format!("n5-mount{n}"));
+        h.prefix("p");
+        h.file("Games/Pogue/Windows/Kept/run.exe");
+        h.file("Games/Pogue/Windows/Kept/a.dat");
+        std::fs::create_dir_all(h.p(at)).unwrap();
+        h.win("it", "It", "Windows", "Games/Pogue/Windows/Kept/run.exe", "p", json!({}));
+        let Some(_) = h.mounted(&format!("mkdir -p '{at}'; mount -t tmpfs none '{at}'; mkdir -p Games/Pogue/Windows/Kept; echo x > '{at}/mine'; echo x > Games/Pogue/Windows/Kept/run.exe"), "win:it", &["files"],
+            &format!("ls -A '{at}' > after")) else { return };
+        assert!(std::fs::read_to_string(h.p("after")).unwrap().contains("mine"));
+    }
+}
+
+/// The folder was away for a day only, but nothing was installed for long before: its list is still there.
+#[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
+fn a_list_after_a_quiet_time() {
+    let h = Home::new("n5-quiet");
+    h.prefix("p");
+    h.unpack("disk/k.zip", &["Kites/run.exe", "Kites/a.pak"]);
+    let list = std::fs::read_dir(h.p(".local/share/pogue/put-there")).unwrap().next().unwrap().unwrap().path();
+    std::fs::File::options().append(true).open(&list).unwrap().set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(100 * 24 * 3600)).unwrap();
+    std::fs::rename(h.p("disk/Kites"), h.p("disk/away")).unwrap();
+    h.unpack("disk/b.zip", &["Boats/boats.exe"]);
+    assert!(list.exists(), "forgotten, though its folder was away for a day");
+}
+
+/// The top of a drive is the folder of games: a folder in one of its kinds goes to that drive's Trash, with its things named.
+#[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
+fn a_drive_as_the_folder_of_games() {
+    let h = Home::new("n5-drive");
+    h.prefix("p");
+    std::fs::create_dir_all(h.p("drive")).unwrap();
+    h.settings(json!({ "games_folder": h.p("drive") }));
+    h.win("it", "It", "Windows", "drive/Windows/Evening/run.exe", "p", json!({}));
+    let set = "mount -t tmpfs none drive; mkdir -p drive/Windows/Evening drive/Windows/Boats; for f in Evening/run.exe Evening/letter.odt Boats/boats.exe; do echo x > drive/Windows/$f; done";
+    let Some(o) = h.mounted(set, "win:it", &["files"], "find drive > after") else { return };
+    let (said, after) = (text(&o), std::fs::read_to_string(h.p("after")).unwrap());
+    assert!(said.contains("Evening/letter.odt\""), "{said}");
+    assert!(after.contains("drive/Windows/Boats/boats.exe") && after.contains(".Trash-0/files/Evening/letter.odt") && !after.contains("drive/Windows/Evening"), "{said}{after}");
 }

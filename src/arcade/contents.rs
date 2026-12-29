@@ -394,7 +394,7 @@ pub fn install(file: &Path, busy: &dyn Fn() -> bool, stop: &dyn Fn() -> bool) ->
     if let Err(e) = r {
         got.iter().for_each(|id| { let _ = remove(id); });
         for f in &made.folders {
-            if let Err(e) = crate::removal::delete_made(&rt, f, f) {
+            if let Err(e) = crate::removal::delete_made(&rt, f, Some(f)) {
                 eprintln!("pogue: {}", crate::i18n::to_english(&e));
             }
             // (a Store app's is in one with its title, which may hold others)
@@ -507,8 +507,8 @@ pub fn remove(id: &str) -> Result<(), String> {
     let real = s.folder.canonicalize().unwrap_or_default();
     let deep = |top: PathBuf, n: usize| top.canonicalize().ok().and_then(|t| real.strip_prefix(t).ok().map(|r| r.components().count() >= n)).unwrap_or(false);
     if mine && (gamesdir::is_in_one(&real) || deep(paths::default_prefix().parent().map(Path::to_path_buf).unwrap_or_default(), 3)) {
-        // (what the owner has put in it stays, and so does a folder of which nobody noted what came with the game)
-        let list = if s.package.as_os_str().is_empty() { &real } else { &s.package };
+        // (what the owner has put in it stays. A Store game's is in one with its title, which may have another version in it)
+        let list = if !s.package.as_os_str().is_empty() { Some(s.package.as_path()) } else { Some(real.as_path()).filter(|_| s.item.0 != "store") };
         if let Err(e) = crate::removal::delete_made(&rt, &real, list) {
             // (asked again, it goes on with that)
             return Err(e);

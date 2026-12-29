@@ -1185,7 +1185,7 @@ impl Console {
             k.allowed = true;
             // (one that was sent has no program in its folder that may be run, and it may start others)
             if let Some(d) = &k.within {
-                crate::bundle::let_programs_run(d);
+                crate::removal::unchanged(d, || crate::bundle::let_programs_run(d));
             }
         }
         write_json(&self.games_file(), &all)

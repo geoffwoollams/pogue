@@ -233,7 +233,7 @@ fn a_game_that_is_damaged() {
 /// A Linux game goes to another computer with its folder, without what it saved there, and is asked about again there.
 #[test]
 fn a_linux_game_in_a_folder_goes_along() {
-    use std::os::unix::fs::{symlink, PermissionsExt};
+    use std::os::unix::fs::{symlink, MetadataExt, PermissionsExt};
     let (h, to) = (Home::new("folder-from"), Home::new("folder-to"));
     let place = h.0.join(playable("games/linux game"));
     std::fs::create_dir_all(place.join("game-data")).unwrap();
@@ -255,6 +255,14 @@ fn a_linux_game_in_a_folder_goes_along() {
     assert_eq!((read(there.join("game")), read(there.join("lib/libx.so"))), (text, "\x7fELF".to_string()));
     let mode = |f: &str| std::fs::metadata(there.join(f)).unwrap().permissions().mode() & 0o111;
     assert_eq!((mode("run"), mode("lib/helper")), (0, 0));
+    // (what Pogue itself did to them since they were noted isn't a change)
+    let list = std::fs::read_dir(to.data("put-there")).unwrap().next().unwrap().unwrap().path();
+    let list: serde_json::Value = serde_json::from_str(&read(list)).unwrap();
+    let noted = list["changed"].as_object().unwrap();
+    assert!(noted.contains_key("lib/helper") && noted.iter().all(|(f, t)| {
+        let m = std::fs::metadata(there.join(f)).unwrap();
+        *t == serde_json::json!([m.ctime(), m.ctime_nsec()])
+    }), "{list}");
     // it can go on from there, too
     let again = h.0.join("b.pogue").display().to_string();
     run(&mut to.pogue(&["--bundle", &again, "linux:id-1"]));

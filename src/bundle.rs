@@ -921,9 +921,9 @@ fn put_console(ctx: &Ctx, src: &mut dyn Source, m: &Manifest, item: &Item, title
     unpack_noted(ctx, src, &folder.dir, &to, m.games.iter().filter(|g| g.folder == item.folder).count() == 1, done, total)?;
     if c == crate::consoles::Console::Linux {
         // (the player is asked whether they trust it, as with one they downloaded)
-        for (f, _) in files_in(&to) {
+        crate::removal::unchanged(&to, || for (f, _) in files_in(&to) {
             let _ = std::fs::set_permissions(&f, std::fs::Permissions::from_mode(0o644));
-        }
+        });
     }
     let place = match item.file.as_str() {
         "" => to.clone(),
