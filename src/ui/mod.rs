@@ -1368,7 +1368,7 @@ impl Gui {
         }
         self.folders_poll();
         if let Some(p) = self.folder_install.take_if(|_| self.dialog.is_none()) {
-            self.open_path(p);
+            self.folder_open(p);
         }
         let (ui_events, finished) = self.jobs.poll();
         self.job_notices();
@@ -1393,6 +1393,7 @@ impl Gui {
                         self.dialog = Some(Dialog::Found { items: f.into_iter().map(|x| { let other = names.contains(&x.info.name); (x, !other) }).collect(), launcher: self.settings.install_launcher });
                     }
                 }
+                UiEvent::Unpacked { archive, dir } => self.unpacked(&archive, dir),
                 UiEvent::Exported(p) => {
                     let (text, folder) = if p.is_file() {
                         (t!("Exported to {file}: run it to play. Its saves and options (game.conf) are kept in {data}, made when it first runs.",

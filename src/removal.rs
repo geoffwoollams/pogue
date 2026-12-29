@@ -787,6 +787,7 @@ pub fn run(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, 
 
     // out of the library
     let id = app.id();
+    let mut program = None;
     let emptied: BTreeSet<PathBuf> = go.iter().filter(|t| t.link || !t.path.is_dir()).filter_map(|t| t.path.parent().map(Path::to_path_buf)).collect();
     if let Some(c) = console {
         ctx.step(t!("Removing {title}", title));
@@ -802,6 +803,7 @@ pub fn run(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, 
         crate::others::remove_launcher(&id);
         let images = wingames::cd_images(&g);
         g.remove();
+        program = Some(g.exe.clone());
         // its disc's unpacked copy, unless another game uses that disc too
         images.iter().for_each(|i| crate::iso::forget_disc(i));
         if ticked.saves || shown.takes_all(ticked) {
@@ -809,6 +811,13 @@ pub fn run(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, 
         }
         ctx.ui(UiEvent::Removed { id: id.clone(), name: app.name.clone() });
     }
+
+    // (a folder that is looked through doesn't bring back what stays there)
+    let stays: Vec<(&str, PathBuf)> = match () {
+        _ if console.is_some() || slot.is_some() => Vec::new(),
+        _ if app.is_uwp() => app.source.iter().map(|s| (crate::folders::STORE, s.clone())).collect(),
+        _ => program.into_iter().map(|p| (crate::folders::WIN, p)).collect(),
+    };
 
     // and what was ticked
     let mut left = Vec::new();
@@ -826,6 +835,9 @@ pub fn run(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, 
         if world.as_ref().is_some_and(|w| w.keeps(&d, false).is_none()) && !is_link(&d) {
             let _ = std::fs::remove_dir(&d);
         }
+    }
+    for (key, at) in stays {
+        crate::folders::Kept::removed(key, &at, title);
     }
     crate::runners::prefix::sweep();
     ctx.ui(UiEvent::RefreshApps { select: slot.map(|_| app.name.clone()) });

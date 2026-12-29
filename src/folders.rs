@@ -11,7 +11,7 @@
 //! A copy under way isn't taken for a game: what belongs together (a disc's files, an unpacked game's folder) has to have
 //! been quiet for a while, and nobody may have it open to write to it.
 use crate::consoles::{self, detect, read_json, write_json, Console};
-use crate::{gamesdir, install, paths, play, wingames};
+use crate::{archives, gamesdir, install, paths, play, wingames};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::io::{Read, Write};
@@ -57,13 +57,18 @@ fn edition() -> u32 {
     EDITION << 8 | crate::consoles::askable()
 }
 
+pub const WIN: &str = "win:";
+/// Folders whose games are a folder with a program each.
+const PROGRAMS: [&str; 4] = [gamesdir::WINDOWS, gamesdir::WINDOWS_3X, gamesdir::WINDOWS_9X, gamesdir::DOS];
+
 /// What a file or folder is.
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 pub enum What {
     /// Not looked at yet: it may still be being written.
     Fresh,
     Nothing,
-    /// A game for the console with this key.
+    /// A game for the console with this key, or a folder with one for Windows or DOS (`WIN` and the name of the folder in the
+    /// folder of games that says which).
     Game(String),
     /// A PlayStation 2's BIOS.
     Bios,
@@ -148,7 +153,8 @@ enum Say {
 
 // ------------------------------------------------------------------------------------------------------------ a look
 
-/// What a file or a game's folder is. This is the only place where one is opened. `console`: the console's folder it is in.
+/// What a file or a game's folder is. This is the only place where one is opened. `console`: the console's folder it is in,
+/// "" for one directly in the folder of games.
 fn judge(p: &Path, console: Option<&str>) -> What {
     let of_name = |f: fn(&Path) -> bool| f(p) && p.is_file();
     if of_name(crate::android::is_game_file) || of_name(install::is_package_file) || of_name(crate::bundle::is_bundle) {
@@ -162,14 +168,107 @@ fn judge(p: &Path, console: Option<&str>) -> What {
         detect::Seen::Damaged | detect::Seen::Empty => What::Damaged,
         detect::Seen::Firmware => What::Nothing,
         detect::Seen::Other if is_pc_disc(p) => What::Install,
+        // (the player says what it is by where they put it)
+        detect::Seen::Other if p.is_dir() && console.is_some_and(|c| PROGRAMS.contains(&c)) => match clear_program(p, console.unwrap_or_default()) {
+            Some(_) => What::Game(format!("{WIN}{}", console.unwrap_or_default())),
+            None => What::Install,
+        },
         detect::Seen::Other if p.is_dir() || has_ext(p, "7z") => match consoles::who_knows(p, true) {
             // (any program is one of Linux's: what isn't surely a game is only offered)
             Some((Console::Linux, k)) if k.engine.is_empty() && console != Some(gamesdir::LINUX) => What::Install,
             Some((c, _)) => What::Game(c.source().key().into()),
+            None if archives::is_archive(p) && archives::has_game(p, console) => What::Install,
             None => What::Nothing,
         },
+        detect::Seen::Other if archives::is_archive(p) && archives::has_game(p, console) => What::Install,
         detect::Seen::Other => What::Nothing,
     }
+}
+
+/// The one program in a folder that can only be its game: the kind of program its console's folder is for, no helper or
+/// installer, and no other like it. Nothing is run to find out.
+pub fn clear_program(dir: &Path, console: &str) -> Option<PathBuf> {
+    use crate::peicon::{kind, ExeKind};
+    let has = |n: &str| dir.join(n).is_file();
+    // (packages and whole Windowses are set up in another way)
+    if ["AppxManifest.xml", "AppxBundleManifest.xml", "MicrosoftGame.config"].iter().any(|n| has(n)) || crate::guestos::detect_folder(dir).is_some()
+        || crate::guestsetup::detect_media(dir).is_some() || wingames::prefix_of(&dir.join("x")).is_some() {
+        return None;
+    }
+    let wanted = match console {
+        gamesdir::DOS => ExeKind::Dos,
+        gamesdir::WINDOWS_3X => ExeKind::Win16,
+        _ => ExeKind::Windows,
+    };
+    let all: Vec<(PathBuf, ExeKind)> = wingames::programs_in(dir).into_iter().filter(|p| !wingames::is_helper(p) && !wingames::looks_like_installer(p))
+        .map(|p| (kind(&p), p)).filter(|(k, _)| *k != ExeKind::Other).map(|(k, p)| (p, k)).collect();
+    // (one in the wrong folder is still what it is)
+    let mut fit: Vec<PathBuf> = all.iter().filter(|(_, k)| *k == wanted).map(|(p, _)| p.clone()).collect();
+    if fit.is_empty() {
+        fit = all.into_iter().map(|(p, _)| p).collect();
+    }
+    if fit.len() > 1 {
+        let db = crate::knownapps::load();
+        fit.retain(|p| crate::knownapps::known_entry(&db, p).is_some());
+    }
+    (fit.len() == 1).then(|| fit.remove(0))
+}
+
+/// Add games of one kind (a console's key, or `WIN` and its folder) that were found, quietly. `each` gets what became of
+/// every place, and the names of the new games.
+pub fn add(rt: &crate::runtime::Runtime, key: &str, places: &[PathBuf], each: &mut dyn FnMut(Took, Vec<String>)) {
+    if let Some(console) = key.strip_prefix(WIN) {
+        for p in places {
+            let (ids, new, failed) = match wingames::add_found(rt, p, console) {
+                Ok((id, new)) => (id.into_iter().collect(), new.into_iter().collect(), None),
+                Err(e) => (Vec::new(), Vec::new(), Some(e)),
+            };
+            each(Took { place: p.clone(), ids, failed }, new);
+        }
+    } else if let Some(c) = crate::others::Source::from_key(key).and_then(Console::of) {
+        c.add_found(places, each);
+    }
+}
+
+/// Add what was just unpacked. None: the player has to say what is to be done with it.
+pub fn add_unpacked(ctx: &crate::jobs::Ctx, rt: &crate::runtime::Runtime, dir: &Path, console: &str) -> Result<Option<String>, String> {
+    let programs = PROGRAMS.contains(&console);
+    if let detect::Seen::Games(all) = detect::look(dir) {
+        if all.iter().any(|c| !c.installed()) {
+            return Ok(None);
+        }
+        let mut said = Vec::new();
+        for c in all {
+            said.push(c.add(ctx, &[dir.to_path_buf()], false)?);
+        }
+        return Ok(Some(said.join("\n")));
+    }
+    if !programs {
+        if let Some((c, k)) = consoles::who_knows(dir, false).filter(|(c, k)| *c != Console::Linux || !k.engine.is_empty() || console == gamesdir::LINUX).filter(|(c, _)| c.installed()) {
+            let place = if k.path.starts_with(dir) && k.path.is_dir() { k.path } else { dir.to_path_buf() };
+            return c.add(ctx, &[place], false).map(Some);
+        }
+    }
+    let kind = if programs { console } else { gamesdir::WINDOWS };
+    if rt.installed() && clear_program(dir, kind).is_some() && (programs || console.is_empty() || console == gamesdir::STORE) {
+        let title = |new: Option<String>| new.unwrap_or_else(|| wingames::title_from_folder(dir));
+        let (id, new) = wingames::add_found(rt, dir, kind)?;
+        ctx.ui(crate::jobs::UiEvent::RefreshApps { select: id });
+        return Ok(Some(t!("{title} is in the library", title = title(new)).into()));
+    }
+    Ok(None)
+}
+
+/// The console's folder something is in, "" for one directly in the folder of games.
+pub fn console_of(p: &Path) -> Option<&'static str> {
+    let s = crate::settings::Settings::load();
+    let games = s.games_dir().canonicalize().ok()?;
+    let p = p.canonicalize().ok()?;
+    if let Ok(r) = p.strip_prefix(&games) {
+        return Some(r.components().next().and_then(|c| gamesdir::named(c.as_os_str())).unwrap_or(""));
+    }
+    // (one that is a link)
+    gamesdir::shared_of(&s).into_iter().filter(|d| d.parent() == Some(&s.games_dir())).find(|d| d.canonicalize().is_ok_and(|d| p.starts_with(d))).and_then(|d| gamesdir::named(d.file_name()?))
 }
 
 /// A disc with something to install or start on it: not a film's, nor a Linux's.
@@ -383,10 +482,14 @@ impl Walk<'_> {
         // a folder of many games, one of which this isn't
         let is_games = self.scope.games.as_deref() == Some(dir);
         let of_games = dir.parent().is_some_and(|up| self.scope.games.as_deref() == Some(up));
-        if let Some(c) = dir.file_name().filter(|_| of_games).and_then(gamesdir::named) {
+        if is_games {
+            self.console = Some("");
+        } else if let Some(c) = dir.file_name().filter(|_| of_games).and_then(gamesdir::named) {
             self.console = Some(c);
         }
-        let top = top || is_games || of_games && self.console.is_some();
+        let of_console = of_games && self.console.is_some_and(|c| !c.is_empty());
+        let programs_here = self.console.is_some_and(|c| PROGRAMS.contains(&c));
+        let top = top || is_games || of_console;
         self.dirs.push(dir.to_path_buf());
         let (mut folders, mut files): (Vec<PathBuf>, Vec<PathBuf>) = Default::default();
         for e in list.flatten() {
@@ -435,7 +538,7 @@ impl Walk<'_> {
             }
         }
         // an adventure's or a Linux game's folder, which only what plays them knows
-        let mut asks = !top && self.asks && !files.is_empty();
+        let mut asks = !top && self.asks && !files.is_empty() && !programs_here;
         if let Some(m) = asks.then(|| dir.metadata().ok()).flatten() {
             // (one that has consoles' games is a collection)
             asks = !files.iter().any(|p| !has_ext(p, "bin") && !has_ext(p, "img") && p.extension().is_some() && detect::worth_opening(&name(p)) && matches!(p.metadata().map(|m| self.place(p, stamp(&m)).what.clone()), Ok(What::Game(_))));
@@ -460,7 +563,7 @@ impl Walk<'_> {
                 continue;
             }
             let installs = crate::android::is_game_file(p) || install::is_package_file(p) || crate::bundle::is_bundle(p);
-            if !installs && !has_ext(p, "ccd") && !has_ext(p, "7z") && !detect::worth_opening(&n) {
+            if !installs && !has_ext(p, "ccd") && !archives::is_archive(p) && !detect::worth_opening(&n) {
                 continue;
             }
             let Some(m) = p.metadata().ok().filter(|m| m.is_file()) else { continue };
@@ -484,8 +587,19 @@ impl Walk<'_> {
             if self.own.contains(f) || self.scope.skip.contains(f) {
                 continue;
             }
-            let b = self.folder(f, depth - 1, false);
+            let mut b = self.folder(f, depth - 1, false);
             self.console = console;
+            // a folder with a program in it, put where such games go
+            if let (true, true, false, [only]) = (of_console, programs_here, b.games, b.install.as_slice()) {
+                if let (Ok(m), Ok(own), true) = (f.metadata(), only.metadata(), only.is_dir()) {
+                    let both = (stamp(&m).0 + stamp(&own).0, stamp(&m).1.max(stamp(&own).1));
+                    match self.place(f, both).what {
+                        What::Game(_) => b = Below { games: true, ..Default::default() },
+                        What::Fresh => b.install.clear(),
+                        _ => b.install = vec![f.clone()],
+                    }
+                }
+            }
             // (what is in one console's folder says nothing about what is beside it)
             below.games |= b.games && !(is_games && f.file_name().and_then(gamesdir::named).is_some());
             below.install.extend(b.install);
@@ -571,10 +685,13 @@ fn look(mem: &mut Memory, root: &Path, now: i64, scope: &Scope, judge: &mut dyn 
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 #[serde(default)]
 pub struct Kept {
-    /// (console's key, what the game is called by, its name)
+    /// (console's key, what the game is called by, its name). For one of Windows (`WIN`) or a Store app (`STORE`) it is
+    /// called by where it is.
     pub removed: BTreeSet<(String, String, String)>,
     pub hidden: BTreeSet<PathBuf>,
 }
+
+pub const STORE: &str = "store:";
 
 static KEPT: Mutex<()> = Mutex::new(());
 
@@ -597,6 +714,23 @@ impl Kept {
         if k != before {
             let _ = write_json(&dir().join("kept.json"), &k);
         }
+    }
+    /// A game's program or package stays where it was, and the game is out of the library.
+    pub fn removed(key: &str, at: &Path, title: &str) {
+        let s = crate::settings::Settings::load();
+        let mut looked = s.library_folders.clone();
+        looked.extend(s.watch_games_folder.then(|| s.games_dir()));
+        let Ok(at) = at.canonicalize() else { return };
+        if looked.iter().filter_map(|d| d.canonicalize().ok()).any(|d| at.starts_with(d)) {
+            Kept::change(|k| {
+                k.removed.insert((key.into(), at.to_string_lossy().into(), title.into()));
+            });
+        }
+    }
+    /// It is in the library again.
+    pub fn back(key: &str, at: &Path) {
+        let at = at.canonicalize().unwrap_or_else(|_| at.to_path_buf());
+        Kept::change(|k| k.removed.retain(|r| r.0 != key || Path::new(&r.1) != at));
     }
     pub fn has(&self, console: &str, key: &str) -> bool {
         self.removed.iter().any(|r| r.0 == console && r.1 == key)
@@ -752,6 +886,10 @@ impl Eye {
             // (a damaged file must not end the thread)
             let mut careful = |p: &Path, console: Option<&str>| std::panic::catch_unwind(|| judge(p, console)).unwrap_or(What::Nothing);
             let asked = self.looking.load(SeqCst);
+            if asked {
+                // (what couldn't be added may have been the disk being full, or a runner that wasn't here)
+                self.mem.places.values_mut().filter(|p| p.failed.is_some()).for_each(|p| (p.done, p.failed) = (false, None));
+            }
             // what Pogue puts there itself is added by what puts it there
             let looked = if is_being_put() {
                 None
@@ -934,17 +1072,22 @@ impl Eye {
         };
         // (what is in the library already isn't offered)
         let there = used();
+        // (nor what was taken out of it)
+        let out: Vec<PathBuf> = Kept::load().removed.into_iter().filter(|r| [WIN, STORE].contains(&r.0.as_str())).map(|r| r.1.into()).collect();
+        let is_known = |f: &Path| there.iter().any(|t| t.starts_with(f)) || out.iter().any(|t| t.starts_with(f) && t.exists());
+        let set_up = library.iter().filter(|g| g.0.starts_with("win:") && !real.as_os_str().is_empty() && g.1.starts_with(&real)
+            && !self.mem.places.iter().any(|(p, x)| matches!(x.what, What::Game(_)) && g.1.starts_with(p))).count();
         Status {
             here: Some(here),
             games: self.mem.places.iter().filter(|(_, p)| here && !p.done).filter_map(|(f, p)| Some((f.clone(), is(p)?))).collect(),
             bios: self.mem.places.iter().filter(|(_, p)| here && p.what == What::Bios).map(|(f, _)| f.clone()).collect(),
-            install: self.mem.install.iter().filter(|f| here && !there.iter().any(|t| t.starts_with(f))).cloned().collect(),
+            install: self.mem.install.iter().filter(|f| here && !is_known(f)).cloned().collect(),
             missing,
             failed: self.mem.places.iter().filter_map(|(f, p)| Some((f.clone(), match &p.what {
                 What::Damaged => t!("this disc image is damaged or incomplete, or has no game").into(),
                 _ => p.failed.clone()?,
             }))).collect(),
-            count: self.mem.places.values().filter(|p| is(p).is_some() && p.failed.is_none()).count(),
+            count: self.mem.places.values().filter(|p| is(p).is_some() && p.failed.is_none()).count() + set_up,
             more: self.mem.more,
             network: self.network,
         }

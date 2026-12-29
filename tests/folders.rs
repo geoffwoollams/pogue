@@ -1,0 +1,323 @@
+//! Games put into the folder of games and its consoles' folders, through Pogue's own commands: each test in a home of its own
+//! in the temporary folder, with made-up games and small scripts in place of Wine.
+use serde_json::{json, Value};
+use std::io::{BufRead, Write};
+use std::os::unix::fs::PermissionsExt;
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Output, Stdio};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+const PS1: &[u8] = include_bytes!("../src/testdata/psx.chd");
+const PS2: &[u8] = include_bytes!("../src/testdata/ps2.chd");
+
+/// What a console's runner says of a game.
+const RUNNER: &str = r#"#!/bin/bash
+case "$1" in
+  info) f=$2; [ -d "$f" ] && f=$(ls "$f"/*.chd); n=$(basename "$f" .chd); printf '[{"path":"%s","name":"%s","id":"SLES-%05d"}]' "$f" "$n" "$(printf %s "$n" | cksum | cut -c1-5)" ;;
+  *) echo '[]' ;;
+esac
+"#;
+
+struct Home(PathBuf);
+
+impl Drop for Home {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn text(o: &Output) -> String {
+    format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr))
+}
+
+/// A program for Windows ("PE"), Windows 3.x ("NE") or DOS ("").
+fn exe(kind: &str) -> Vec<u8> {
+    let mut b = vec![0u8; 0x400];
+    b[..2].copy_from_slice(b"MZ");
+    if !kind.is_empty() {
+        b[0x18] = 0x40;
+        b[0x3c] = 0x80;
+        b[0x80..0x82].copy_from_slice(kind.as_bytes());
+    }
+    if kind == "PE" {
+        b[0x84..0x86].copy_from_slice(&0x8664u16.to_le_bytes());
+        b[0x94] = 0xf0;
+        b[0x98..0x9a].copy_from_slice(&0x20bu16.to_le_bytes());
+    }
+    if kind == "NE" {
+        b[0x80 + 0x36] = 2;
+    }
+    b
+}
+
+fn zip_of(files: &[(&str, &[u8])]) -> Vec<u8> {
+    let mut z = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    for (n, what) in files {
+        z.start_file(*n, zip::write::SimpleFileOptions::default()).unwrap();
+        z.write_all(what).unwrap();
+    }
+    z.finish().unwrap().into_inner()
+}
+
+/// Pogue with its window open, as far as the folders go.
+struct Open {
+    child: Child,
+    said: Arc<Mutex<Vec<Value>>>,
+}
+
+impl Drop for Open {
+    fn drop(&mut self) {
+        drop(self.child.stdin.take());
+        let _ = self.child.wait();
+    }
+}
+
+impl Open {
+    fn until(&self, what: &str, is: impl Fn(&[Value]) -> bool) {
+        let start = Instant::now();
+        while !is(&self.said.lock().unwrap()) {
+            assert!(start.elapsed() < Duration::from_secs(60), "{what}: {:#?}", self.said.lock().unwrap());
+            std::thread::sleep(Duration::from_millis(100));
+        }
+    }
+    /// What the games folder has to install, by name.
+    fn installs(said: &[Value]) -> Vec<String> {
+        let last = said.iter().rfind(|v| v["here"] == true).map(|v| v["install"].clone()).unwrap_or_default();
+        let mut all: Vec<String> = last.as_array().into_iter().flatten().map(|p| Path::new(p.as_str().unwrap()).file_name().unwrap().to_string_lossy().to_string()).collect();
+        all.sort();
+        all
+    }
+    fn added(said: &[Value]) -> Vec<String> {
+        let mut all: Vec<String> = said.iter().filter_map(|v| v["added"].as_array()).flatten().map(|n| n.as_str().unwrap().to_string()).collect();
+        all.sort();
+        all
+    }
+}
+
+impl Home {
+    fn new(name: &str) -> Home {
+        let h = Home(std::env::temp_dir().join(format!("pogue-put-{name}-{}", std::process::id())));
+        let _ = std::fs::remove_dir_all(&h.0);
+        for f in ["bin/wine", "bin/wineserver", "share/wine/uwp/uwptool.py", "share/wine/wine.inf", "lib/wine/x86_64-windows/ntdll.dll", "lib/wine/i386-windows/ntdll.dll"] {
+            let p = h.put(&format!("wine/{f}"), if f.starts_with("bin") { b"#!/bin/sh\n" } else { b"" });
+            std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        for ps in ["psx", "ps2"] {
+            let p = h.put(&format!(".local/share/pogue/{ps}/runtime/{ps}-pogue"), RUNNER.as_bytes());
+            std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        // (the shared prefixes, as they are once set up)
+        for p in [".wine", ".local/share/pogue/prefixes/default", ".local/share/pogue/prefixes/retro"] {
+            h.put(&format!("{p}/system.reg"), b"WINE REGISTRY Version 2\n");
+            h.put(&format!("{p}/drive_c/windows/system32/a.dll"), b"");
+        }
+        h
+    }
+    fn p(&self, p: &str) -> PathBuf {
+        self.0.join(p)
+    }
+    fn put(&self, p: &str, what: &[u8]) -> PathBuf {
+        let p = self.p(p);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(&p, what).unwrap();
+        p
+    }
+    fn settings(&self, v: Value) {
+        self.put(".config/pogue/settings.json", v.to_string().as_bytes());
+    }
+    fn command(&self, args: &[&str]) -> Command {
+        let mut c = Command::new(env!("CARGO_BIN_EXE_pogue"));
+        c.args(args).env_clear().env("PATH", std::env::var("PATH").unwrap()).env("HOME", &self.0).env("USER", "kim").env("LANG", "C")
+            .env("WINE_UWP_DIR", self.p("wine")).stdin(Stdio::null());
+        c
+    }
+    fn open(&self) -> Open {
+        let mut child = self.command(&["--test-folders"]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+        let said = Arc::new(Mutex::new(Vec::new()));
+        let (all, out) = (said.clone(), std::io::BufReader::new(child.stdout.take().unwrap()));
+        std::thread::spawn(move || {
+            for l in out.lines().map_while(Result::ok) {
+                if let Ok(v) = serde_json::from_str(&l) {
+                    all.lock().unwrap().push(v);
+                }
+            }
+        });
+        Open { child, said }
+    }
+    /// The library's Windows and DOS games: (title, program, winver).
+    fn windows(&self) -> Vec<(String, String, String)> {
+        let all = std::fs::read_dir(self.p(".local/share/pogue/windows")).into_iter().flatten().flatten().map(|e| e.path());
+        let mut all: Vec<_> = all.filter(|p| p.extension().is_some_and(|e| e == "json")).map(|p| {
+            let v: Value = serde_json::from_slice(&std::fs::read(p).unwrap()).unwrap();
+            let s = |k: &str| v[k].as_str().unwrap_or_default().to_string();
+            (s("title"), s("exe").trim_start_matches(self.0.to_str().unwrap()).trim_start_matches("/Games/Pogue/").to_string(), s("winver"))
+        }).collect();
+        all.sort();
+        all
+    }
+    fn games_of(&self, key: &str) -> usize {
+        let v: Value = serde_json::from_slice(&std::fs::read(self.p(&format!(".local/share/pogue/{key}/games.json"))).unwrap_or_default()).unwrap_or_default();
+        v.as_object().map_or(0, |o| o.len())
+    }
+}
+
+#[test]
+fn what_is_put_in_the_consoles_folders() {
+    let h = Home::new("consoles");
+    // folders that were there before, one with something in it
+    h.put("Games/Pogue/windows/Kites/kites.exe", &exe("PE"));
+    h.put("Games/Pogue/windows/Kites/unins000.exe", &exe("PE"));
+    h.put("Games/Pogue/windows/Boats/setup.exe", &exe("PE"));
+    h.put("Games/Pogue/windows/Two/one.exe", &exe("PE"));
+    h.put("Games/Pogue/windows/Two/other.exe", &exe("PE"));
+    h.put("Games/Pogue/Windows 9x/Stars/STARS.EXE", &exe("PE"));
+    h.put("Games/Pogue/Windows 3.x/Fish/FISH.EXE", &exe("NE"));
+    h.put("Games/Pogue/DOS/Snake (1991)/SNAKE.EXE", &exe(""));
+    h.put("Games/Pogue/PSP/wrong.chd", PS1);
+    h.put("Games/Pogue/Old/game.exe", &exe("PE"));
+    h.put("Games/Pogue/DOS/Hills.zip", &zip_of(&[("HILLS.EXE", &exe("")), ("LEVELS/1.DAT", b"1")]));
+    h.put("Games/Pogue/PSP/notes.zip", &zip_of(&[("notes.txt", b"1")]));
+    let open = h.open();
+    let done = ["Fish", "Kites", "Snake", "Stars"];
+    open.until("the games are added", |s| done.iter().all(|t| Open::added(s).iter().any(|a| a == t)) && Open::added(s).len() == 5);
+    open.until("the rest is listed", |s| Open::installs(s) == ["Boats", "Hills.zip", "Old", "Two"]);
+    let all = h.windows();
+    let is = |t: &str, exe: &str, ver: &str| assert!(all.contains(&(t.into(), exe.into(), ver.into())), "{t}: {all:?}");
+    is("Kites", "windows/Kites/kites.exe", "");
+    is("Stars", "Windows 9x/Stars/STARS.EXE", "win98");
+    is("Fish", "Windows 3.x/Fish/FISH.EXE", "");
+    is("Snake", "DOS/Snake (1991)/SNAKE.EXE", "");
+    assert_eq!((all.len(), h.games_of("psx"), h.games_of("psp")), (4, 1, 0));
+    // the folders: made once, one that is there is used whatever its capitals
+    assert!(h.p("Games/Pogue/PlayStation 2").is_dir() && h.p("Games/Pogue/Nintendo DS").is_dir() && !h.p("Games/Pogue/Windows").exists());
+    drop(open);
+    std::fs::remove_dir(h.p("Games/Pogue/PlayStation 2")).unwrap();
+
+    // one taken out of the library whose files stay doesn't come back, however often Pogue starts
+    let id = std::fs::read_dir(h.p(".local/share/pogue/windows")).unwrap().flatten().map(|e| e.file_name().to_string_lossy().to_string())
+        .find(|n| n.starts_with("kites") && n.ends_with(".json")).unwrap();
+    let o = h.command(&["--test-remove-game", &format!("win:{}", id.trim_end_matches(".json")), "--go"]).output().unwrap();
+    assert!(o.status.success(), "{}", text(&o));
+    for f in std::fs::read_dir(h.p(".local/share/pogue/folders")).unwrap().flatten().filter(|f| !["kept.json", "made.json"].contains(&f.file_name().to_str().unwrap())) {
+        // (nor when what was seen there is forgotten)
+        std::fs::remove_file(f.path()).unwrap();
+    }
+    let open = h.open();
+    h.put("Games/Pogue/DOS/Birds/BIRDS.EXE", &exe(""));
+    open.until("the new one is added", |s| Open::added(s).contains(&"Birds".to_string()));
+    open.until("the list is the same", |s| Open::installs(s) == ["Boats", "Hills.zip", "Old", "Two"]);
+    assert_eq!(h.windows().iter().map(|g| g.0.as_str()).collect::<Vec<_>>(), ["Birds", "Fish", "Snake", "Stars"]);
+    assert!(h.p("Games/Pogue/windows/Kites/kites.exe").is_file());
+    assert_eq!(h.games_of("psx"), 1);
+    assert!(!h.p("Games/Pogue/PlayStation 2").exists());
+}
+
+#[test]
+fn archives_are_unpacked_when_asked() {
+    let h = Home::new("archives");
+    std::fs::create_dir_all(h.p("Games/Pogue/DOS")).unwrap();
+    let unpack = |p: &str| h.command(&["--test-unpack", h.p(p).to_str().unwrap()]).output().unwrap();
+    // everything loose in it, and everything in one folder
+    let hills = h.put("Games/Pogue/DOS/Hills.zip", &zip_of(&[("HILLS.EXE", &exe("")), ("LEVELS\\1.DAT", b"1")]));
+    let o = unpack("Games/Pogue/DOS/Hills.zip");
+    assert!(o.status.success(), "{}", text(&o));
+    assert!(hills.is_file() && h.p("Games/Pogue/DOS/Hills/LEVELS/1.DAT").is_file());
+    h.put("Games/Pogue/PlayStation 2/x.zip", &zip_of(&[("Lakes (Europe)/lakes.chd", PS2)]));
+    let o = unpack("Games/Pogue/PlayStation 2/x.zip");
+    assert!(o.status.success(), "{}", text(&o));
+    assert!(h.p("Games/Pogue/PlayStation 2/Lakes (Europe)/lakes.chd").is_file());
+    assert_eq!(h.windows(), [("Hills".into(), "DOS/Hills/HILLS.EXE".into(), "".into())]);
+    // again: beside the first
+    let o = unpack("Games/Pogue/DOS/Hills.zip");
+    assert!(o.status.success() && h.p("Games/Pogue/DOS/Hills (2)/HILLS.EXE").is_file(), "{}", text(&o));
+
+    // names that lead out of it, and one that is damaged: nothing is left
+    let before = std::fs::read_dir(h.p("Games/Pogue/DOS")).unwrap().count();
+    let bad = zip_of(&[("GOOD.EXE", &exe("")), ("a/../../../out.exe", b"x")]);
+    let rooted = zip_of(&[("GOOD.EXE", &exe("")), ("/tmp/pogue-out.exe", b"x")]);
+    let mut link = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    link.add_symlink("away", h.0.to_str().unwrap(), zip::write::SimpleFileOptions::default()).unwrap();
+    link.start_file("away/out.exe", zip::write::SimpleFileOptions::default()).unwrap();
+    link.write_all(b"x").unwrap();
+    let link = link.finish().unwrap().into_inner();
+    let mut cut = zip_of(&[("GOOD.EXE", &exe(""))]);
+    cut.truncate(cut.len() / 2);
+    for (n, what) in [bad, rooted, link, cut].into_iter().enumerate() {
+        h.put(&format!("Games/Pogue/DOS/bad{n}.zip"), &what);
+        let o = unpack(&format!("Games/Pogue/DOS/bad{n}.zip"));
+        assert!(!o.status.success(), "{n}: {}", text(&o));
+    }
+    assert_eq!(std::fs::read_dir(h.p("Games/Pogue/DOS")).unwrap().count(), before + 4);
+    assert!(!h.p("out.exe").exists() && !h.p("Games/out.exe").exists() && !h.p("Games/Pogue/out.exe").exists());
+
+    // a link that leads out is left out, one within stays
+    let mut z = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    let plain = zip::write::SimpleFileOptions::default();
+    z.start_file("CAVE.EXE", plain).unwrap();
+    z.write_all(&exe("")).unwrap();
+    z.add_symlink("home", h.0.to_str().unwrap(), plain).unwrap();
+    z.add_symlink("up", "../..", plain).unwrap();
+    z.add_symlink("same", "CAVE.EXE", plain).unwrap();
+    h.put("Games/Pogue/DOS/Cave.zip", &z.finish().unwrap().into_inner());
+    let o = unpack("Games/Pogue/DOS/Cave.zip");
+    assert!(o.status.success(), "{}", text(&o));
+    let there = |n: &str| h.p(&format!("Games/Pogue/DOS/Cave/{n}")).symlink_metadata().is_ok();
+    assert!(there("same") && !there("home") && !there("up"));
+
+    // the same with 7z, where it is installed
+    if Command::new("7z").stdout(Stdio::null()).status().is_ok() {
+        h.put("src/Dunes/DUNES.EXE", &exe(""));
+        let o = Command::new("7z").current_dir(h.p("src")).args(["a", "-y"]).arg(h.p("Games/Pogue/DOS/d.7z")).arg("Dunes").output().unwrap();
+        assert!(o.status.success(), "{}", text(&o));
+        let o = unpack("Games/Pogue/DOS/d.7z");
+        assert!(o.status.success() && h.p("Games/Pogue/DOS/Dunes/DUNES.EXE").is_file(), "{}", text(&o));
+    }
+}
+
+#[test]
+fn a_copy_that_isnt_finished() {
+    let h = Home::new("coming");
+    let open = h.open();
+    open.until("the folders are made", |s| s.iter().any(|v| v["here"] == true));
+    // written slowly, and stalled for a while
+    let to = h.p("Games/Pogue/PlayStation/a.chd");
+    let mut f = std::fs::File::create(&to).unwrap();
+    f.write_all(&PS1[..PS1.len() / 2]).unwrap();
+    h.put("Games/Pogue/DOS/Snake/SNAKE.EXE", &exe(""));
+    std::thread::sleep(Duration::from_secs(16));
+    open.until("another is added meanwhile", |s| Open::added(s).contains(&"Snake".to_string()));
+    assert!(!open.said.lock().unwrap().iter().any(|v| v["place"] == json!(to) || v["failed"].as_array().is_some_and(|f| !f.is_empty())));
+    f.write_all(&PS1[PS1.len() / 2..]).unwrap();
+    drop(f);
+    open.until("it is added once it is there", |s| s.iter().any(|v| v["place"] == json!(to) && v["failed"].is_null()));
+    assert_eq!(h.games_of("psx"), 1);
+}
+
+#[test]
+fn another_folder_and_one_that_is_away() {
+    let h = Home::new("elsewhere");
+    h.put("Games/Pogue/DOS/Snake/SNAKE.EXE", &exe(""));
+    let open = h.open();
+    open.until("the first is added", |s| Open::added(s) == ["Snake"]);
+    drop(open);
+    // changed: its games stay, and only the new one is looked through
+    std::fs::create_dir_all(h.p("disk/New")).unwrap();
+    h.settings(json!({ "games_folder": h.p("disk/New"), "games_folders_before": [h.p("Games/Pogue")] }));
+    h.put("Games/Pogue/DOS/Late/LATE.EXE", &exe(""));
+    h.put("disk/New/DOS/Birds/BIRDS.EXE", &exe(""));
+    let open = h.open();
+    open.until("the new folder's is added", |s| Open::added(s) == ["Birds"]);
+    assert!(h.p("disk/New/Wii").is_dir());
+    drop(open);
+    assert_eq!(h.windows().iter().map(|g| g.0.as_str()).collect::<Vec<_>>(), ["Birds", "Snake"]);
+    // away: nothing is made in its place, and nothing is lost
+    std::fs::rename(h.p("disk"), h.p("away")).unwrap();
+    let open = h.open();
+    open.until("it is away", |s| s.iter().any(|v| v["here"] == false));
+    assert!(!h.p("disk").exists());
+    std::fs::rename(h.p("away"), h.p("disk")).unwrap();
+    open.until("it is back", |s| s.iter().any(|v| v["here"] == true && v["missing"] == json!([])));
+    drop(open);
+    assert_eq!(h.windows().len(), 2);
+}

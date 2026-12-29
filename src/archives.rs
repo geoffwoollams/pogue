@@ -1,0 +1,342 @@
+//! Games in archives (zip, 7z, rar) that lie in a watched folder. One with a game in it is offered for installing; only
+//! when the player asks is it unpacked, into a folder beside it. The archive stays.
+//!
+//! What is in an archive may be made to do harm: nothing is unpacked from one with a name that leads out of its folder, and
+//! no link that leads out of it stays. It is unpacked to a hidden folder first, so that nothing half done is taken for a game.
+use crate::consoles::detect;
+use crate::jobs::Ctx;
+use crate::{bundle, gamesdir, util, wingames};
+use std::io::Read;
+use std::os::unix::fs::PermissionsExt;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+
+/// How many files an archive may have.
+const MOST: usize = 200_000;
+const UNPACKING: &str = ".pogue-unpacking-";
+
+#[derive(Debug, Clone, PartialEq, Default)]
+struct Entry {
+    name: String,
+    size: u64,
+    folder: bool,
+    link: bool,
+    locked: bool,
+}
+
+fn ext(p: &Path) -> String {
+    p.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default()
+}
+
+/// By its name. The later parts of one in several aren't.
+pub fn is_archive(p: &Path) -> bool {
+    let stem = p.file_stem().unwrap_or_default().to_string_lossy().to_lowercase();
+    let part = stem.rsplit_once(".part").and_then(|(_, n)| n.parse::<u32>().ok());
+    matches!(ext(p).as_str(), "zip" | "7z" | "rar") && part.is_none_or(|n| n == 1)
+}
+
+fn has_tool(name: &str) -> bool {
+    std::env::var_os("PATH").is_some_and(|p| std::env::split_paths(&p).any(|d| d.join(name).metadata().is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)))
+}
+
+/// The programs on this computer that may open it. (Some 7z can't open a rar.)
+fn tools(p: &Path) -> Vec<&'static str> {
+    let all: &[&str] = if ext(p) == "rar" { &["unrar", "7zz", "7z"] } else { &["7zz", "7z", "7za", "7zr"] };
+    all.iter().copied().filter(|t| has_tool(t)).collect()
+}
+
+fn command(tool: &str) -> Command {
+    let mut c = Command::new(tool);
+    util::restore_env(&mut c);
+    c.env("LC_ALL", "C.UTF-8").stdin(Stdio::null()).stderr(Stdio::null());
+    c
+}
+
+/// What is in it, and what opened it.
+fn list(p: &Path) -> Result<(Option<&'static str>, Vec<Entry>), String> {
+    if ext(p) == "zip" {
+        let mut z = open(p)?;
+        let mut all = Vec::new();
+        for i in 0..z.len().min(MOST + 1) {
+            let f = z.by_index_raw(i).map_err(|e| e.to_string())?;
+            let name = f.name().map_err(|e| e.to_string())?.replace('\\', "/");
+            all.push(Entry { size: f.size(), folder: f.is_dir() || name.ends_with('/'), link: f.is_symlink(), locked: f.encrypted(), name });
+        }
+        return Ok((None, all));
+    }
+    let tools = tools(p);
+    if tools.is_empty() {
+        return Err(t!("a program that opens {file} isn't installed: install 7-Zip or unrar", file = name_of(p)));
+    }
+    for tool in tools {
+        let mut c = command(tool);
+        if tool == "unrar" { c.args(["lt", "-p-", "-cfg-", "--"]) } else { c.args(["l", "-slt", "-ba", "-p-", "--"]) };
+        let Ok(o) = c.arg(p).output() else { continue };
+        let text = String::from_utf8_lossy(&o.stdout);
+        let all = if tool == "unrar" { of_unrar(&text) } else { of_7z(&text) };
+        if o.status.success() && !all.is_empty() {
+            return Ok((Some(tool), all));
+        }
+    }
+    Err(t!("{file} is damaged, or locked with a password", file = name_of(p)))
+}
+
+fn open(p: &Path) -> Result<zip::ZipArchive<std::io::BufReader<std::fs::File>>, String> {
+    let f = std::fs::File::open(p).map_err(|e| format!("{}: {e}", p.display()))?;
+    zip::ZipArchive::new(std::io::BufReader::new(f)).map_err(|_| t!("{file} is damaged, or locked with a password", file = name_of(p)))
+}
+
+/// `7z l -slt`: a few lines "Key = value" for each.
+fn of_7z(text: &str) -> Vec<Entry> {
+    let mut all: Vec<Entry> = Vec::new();
+    for l in text.lines() {
+        let Some((k, v)) = l.split_once(" = ").or_else(|| l.split_once(" =")) else { continue };
+        if k == "Path" {
+            all.push(Entry { name: v.replace('\\', "/"), ..Default::default() });
+            continue;
+        }
+        let Some(e) = all.last_mut() else { continue };
+        match k {
+            "Size" => e.size = v.trim().parse().unwrap_or(0),
+            "Folder" => e.folder |= v == "+",
+            "Attributes" => {
+                e.folder |= v.starts_with('D');
+                // (the Unix kind stands behind Windows' letters)
+                e.link |= v.split(' ').any(|w| w.len() == 10 && w.starts_with('l'));
+            }
+            "Symbolic Link" | "Hard Link" => e.link |= !v.trim().is_empty(),
+            "Encrypted" => e.locked = v == "+",
+            _ => {}
+        }
+    }
+    all
+}
+
+/// `unrar lt`: the same with colons.
+fn of_unrar(text: &str) -> Vec<Entry> {
+    let mut all: Vec<Entry> = Vec::new();
+    for l in text.lines() {
+        let Some((k, v)) = l.trim_start().split_once(": ") else { continue };
+        if k == "Name" {
+            all.push(Entry { name: v.replace('\\', "/"), ..Default::default() });
+            continue;
+        }
+        let Some(e) = all.last_mut() else { continue };
+        match k {
+            "Type" => {
+                e.folder = v == "Directory";
+                e.link = !["Directory", "File"].contains(&v);
+            }
+            "Size" => e.size = v.trim().parse().unwrap_or(0),
+            "Flags" => e.locked = v.contains("encrypted"),
+            _ => {}
+        }
+    }
+    all
+}
+
+/// Whether there is a game in it, as far as the names in it say. `console`: the console's folder the archive is in ("" for
+/// one directly in the folder of games, None anywhere else).
+pub fn has_game(p: &Path, console: Option<&str>) -> bool {
+    let Ok((_, all)) = list(p) else { return false };
+    let files = || all.iter().filter(|e| !e.folder && !e.link).map(|e| Path::new(&e.name));
+    // these say by their name what they are
+    let sure = |f: &Path| ["iso", "chd", "cue", "gdi", "cdi", "rvz", "wbfs", "gcz", "gcm", "wia", "ciso", "cso", "pbp", "ccd", "mds", "nes", "sfc", "smc", "z64", "n64", "v64", "gb",
+                           "gbc", "gba", "nds", "sms", "smd", "swf", "dcr", "apk", "xapk", "appimage"].contains(&ext(f).as_str())
+        || f.file_name().is_some_and(|n| detect::is_program_name(&n.to_string_lossy()));
+    let program = |f: &Path| ["exe", "com", "bat", "msi"].contains(&ext(f).as_str()) && (!wingames::is_helper(f) || wingames::looks_like_installer(f));
+    let any = |is: &dyn Fn(&Path) -> bool| files().any(is);
+    any(&sure) || match console {
+        None => false,
+        // (nothing in them says it is one, but the player has put it there)
+        Some(gamesdir::ADVENTURES | gamesdir::LINUX) => files().next().is_some(),
+        Some("" | gamesdir::WINDOWS | gamesdir::WINDOWS_3X | gamesdir::WINDOWS_9X | gamesdir::DOS | gamesdir::STORE) => any(&program),
+        Some(_) => any(&|f| f.extension().is_some_and(|e| !e.eq_ignore_ascii_case("zip")) && !f.file_stem().is_some_and(|s| s.eq_ignore_ascii_case("readme"))
+                            && detect::worth_opening(&f.to_string_lossy())),
+    }
+}
+
+fn name_of(p: &Path) -> String {
+    p.file_name().unwrap_or_default().to_string_lossy().to_string()
+}
+
+/// Goes when it is let go of: what was unpacked is moved out of it first.
+struct Coming(PathBuf);
+
+impl Drop for Coming {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+/// Unpack it into a new folder beside it, which is returned.
+pub fn unpack(ctx: &Ctx, p: &Path) -> Result<PathBuf, String> {
+    let file = name_of(p);
+    ctx.step(t!("Unpacking {title}", title = file));
+    let (tool, all) = list(p)?;
+    if all.iter().any(|e| e.locked) {
+        return Err(t!("{file} is damaged, or locked with a password", file));
+    }
+    let links: Vec<PathBuf> = all.iter().filter(|e| e.link).map(|e| PathBuf::from(e.name.trim_end_matches('/'))).collect();
+    let bad = |e: &&Entry| {
+        let n = Path::new(&e.name);
+        e.name.contains('\0') || bundle::safe_relative(&e.name).is_none_or(|r| r.as_os_str().is_empty()) || n.ancestors().skip(1).any(|a| links.iter().any(|l| l == a))
+    };
+    if let Some(e) = all.iter().find(bad) {
+        return Err(t!("a file that can't be put anywhere safe: {file}", file = e.name));
+    }
+    if all.len() > MOST {
+        return Err(t!("there are too many files in {file}", file));
+    }
+    let home = p.parent().ok_or_else(|| p.display().to_string())?;
+    let total: u64 = all.iter().fold(0, |n, e| n.saturating_add(e.size));
+    if let Some(free) = bundle::free_space(home).filter(|f| *f < total.saturating_add(256 << 20)) {
+        return Err(t!("There isn't room: unpacked, it takes about {size}, and {free} are free.", size = util::human_size(total), free = util::human_size(free)));
+    }
+    let stem = p.file_stem().unwrap_or_default().to_string_lossy().to_string();
+    let stem = stem.strip_suffix(".part1").or(stem.strip_suffix(".part01")).unwrap_or(&stem).trim_start_matches('.').to_string();
+    // (what a Pogue that has ended left half done)
+    for e in std::fs::read_dir(home).into_iter().flatten().flatten() {
+        let pid = e.file_name().to_string_lossy().strip_prefix(UNPACKING).and_then(|r| r.split('-').next()?.parse::<u32>().ok());
+        if pid.is_some_and(|n| n != std::process::id() && !Path::new(&format!("/proc/{n}")).exists()) && e.file_type().is_ok_and(|t| t.is_dir()) {
+            let _ = std::fs::remove_dir_all(e.path());
+        }
+    }
+    let coming = Coming(home.join(format!("{UNPACKING}{}-{}", std::process::id(), util::slug(&stem))));
+    let dir = &coming.0;
+    std::fs::create_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    match tool {
+        None => of_zip(ctx, p, dir, total)?,
+        Some(t) => {
+            let mut c = command(t);
+            if t == "unrar" {
+                c.args(["x", "-p-", "-cfg-", "-o-", "-y", "-idq", "--"]).arg(p).arg(format!("{}/", dir.display()));
+            } else {
+                c.args(["x", "-p-", "-y", "-bd"]).arg(format!("-o{}", dir.display())).arg("--").arg(p);
+            }
+            wait(ctx, c.stdout(Stdio::null()), dir, total)?;
+        }
+    }
+    tidy(dir)?;
+    // a folder with everything in it is the game's; else one is made
+    let mut top = std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path());
+    let (from, name) = match (top.next(), top.next()) {
+        (Some(d), None) if d.is_dir() => (d.clone(), name_of(&d).trim_start_matches('.').to_string()),
+        (None, _) => return Err(t!("{file} is damaged, or locked with a password", file)),
+        _ => (dir.clone(), stem),
+    };
+    let name = if name.is_empty() || gamesdir::named(name.as_ref()).is_some() { format!("{name} game").trim().to_string() } else { name };
+    for n in 1u32.. {
+        let to = home.join(if n == 1 { name.clone() } else { format!("{name} ({n})") });
+        // (made here, so that nobody else takes it; what is moved takes the place of an empty folder)
+        match std::fs::create_dir(&to) {
+            Ok(()) => return std::fs::rename(&from, &to).map(|_| to.clone()).map_err(|e| {
+                let _ = std::fs::remove_dir(&to);
+                format!("{}: {e}", to.display())
+            }),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(e) => return Err(format!("{}: {e}", to.display())),
+        }
+    }
+    unreachable!()
+}
+
+/// Until a program has unpacked it, or the player has had enough.
+fn wait(ctx: &Ctx, c: &mut Command, dir: &Path, total: u64) -> Result<(), String> {
+    let mut child = c.spawn().map_err(|e| e.to_string())?;
+    let mut n = 0u32;
+    loop {
+        if let Some(s) = child.try_wait().map_err(|e| e.to_string())? {
+            return if s.success() { Ok(()) } else { Err(t!("it couldn't be unpacked: it may be damaged, or locked with a password").into()) };
+        }
+        let over = n % 20 == 19 && {
+            let is = crate::sizes::folder_size(dir);
+            ctx.progress((total > 0).then(|| (is as f32 / total as f32).min(1.0)));
+            // (more than it said it has)
+            is > total.saturating_mul(2).saturating_add(256 << 20)
+        };
+        if ctx.cancelled() || over {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(if over { t!("it couldn't be unpacked: it may be damaged, or locked with a password") } else { t!("cancelled") }.into());
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        n += 1;
+    }
+}
+
+fn of_zip(ctx: &Ctx, p: &Path, dir: &Path, total: u64) -> Result<(), String> {
+    let mut z = open(p)?;
+    let mut done = 0u64;
+    let mut links = Vec::new();
+    for i in 0..z.len() {
+        if ctx.cancelled() {
+            return Err(t!("cancelled").into());
+        }
+        let mut f = z.by_index(i).map_err(|e| e.to_string())?;
+        let name = f.name().map_err(|e| e.to_string())?.replace('\\', "/");
+        let to = dir.join(bundle::safe_relative(&name).ok_or_else(|| t!("a file that can't be put anywhere safe: {file}", file = name))?);
+        let bad = |e: std::io::Error| format!("{name}: {e}");
+        if f.is_dir() || name.ends_with('/') {
+            std::fs::create_dir_all(&to).map_err(bad)?;
+            continue;
+        }
+        std::fs::create_dir_all(to.parent().unwrap_or(dir)).map_err(bad)?;
+        if f.is_symlink() {
+            let mut text = String::new();
+            f.take(4096).read_to_string(&mut text).map_err(bad)?;
+            links.push((to, text));
+            continue;
+        }
+        // (never more than it said: the room was counted by that)
+        let size = f.size();
+        let mut out = std::fs::File::options().write(true).create_new(true).open(&to).map_err(bad)?;
+        let mut b = vec![0u8; 1 << 20];
+        let mut left = size;
+        loop {
+            let n = f.read(&mut b).map_err(bad)?;
+            if n == 0 {
+                break;
+            }
+            left = left.checked_sub(n as u64).ok_or_else(|| t!("{file} is damaged, or locked with a password", file = name_of(p)))?;
+            std::io::Write::write_all(&mut out, &b[..n]).map_err(bad)?;
+            done += n as u64;
+            ctx.progress((total > 0).then(|| done as f32 / total as f32));
+            if ctx.cancelled() {
+                return Err(t!("cancelled").into());
+            }
+        }
+        if let Some(t) = f.last_modified().and_then(|t| bundle::file_time(t)) {
+            let _ = out.set_modified(t);
+        }
+    }
+    for (at, to) in links {
+        let _ = std::os::unix::fs::symlink(to, at);
+    }
+    Ok(())
+}
+
+/// No link that leads out of it stays, nothing runs that the player hasn't allowed, and everything can be read and deleted.
+fn tidy(dir: &Path) -> Result<(), String> {
+    let real = dir.canonicalize().map_err(|e| e.to_string())?;
+    let mut todo = vec![dir.to_path_buf()];
+    while let Some(d) = todo.pop() {
+        for e in std::fs::read_dir(&d).into_iter().flatten().flatten() {
+            let (p, Ok(m)) = (e.path(), e.path().symlink_metadata()) else { continue };
+            if m.is_symlink() {
+                let inside = std::fs::read_link(&p).is_ok_and(|t| t.is_relative()) && p.canonicalize().is_ok_and(|t| t.starts_with(&real));
+                if !inside {
+                    std::fs::remove_file(&p).map_err(|e| format!("{}: {e}", p.display()))?;
+                }
+            } else if m.is_dir() {
+                let _ = std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755));
+                todo.push(p);
+            } else if m.is_file() {
+                let _ = std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o644));
+            } else {
+                std::fs::remove_file(&p).map_err(|e| format!("{}: {e}", p.display()))?;
+            }
+        }
+    }
+    Ok(())
+}

@@ -1205,6 +1205,37 @@ pub fn save_icon(rt: &Runtime, exe: &Path, dest: &Path) -> Option<IconFrom> {
     }
 }
 
+/// A new game's prefix, chosen for it: one of its own when Settings ask for that; else the shared retro one for a
+/// Windows 3.x or DOS program, or the shared default one (what the desktop runs Windows programs in too). Store apps have
+/// theirs chosen as they are set up (uwp.rs).
+pub fn new_prefix_for(own: bool, title: &str, exe: &Path) -> PathBuf {
+    if own {
+        return paths::new_app_prefix(&new_id(title), &[]);
+    }
+    if crate::peicon::kind(exe).is_retro() { paths::retro_prefix() } else { paths::default_prefix() }
+}
+
+/// Add the game in a folder that was found where such games go (`console`: that folder's name), quietly. Its id, and its
+/// name if it is new: none of either for one the player took out of the library.
+pub fn add_found(rt: &Runtime, dir: &Path, console: &str) -> Result<(Option<String>, Option<String>), String> {
+    let real = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
+    let dir = real(dir);
+    if let Some(g) = load_all().into_iter().find(|g| real(&g.exe).starts_with(&dir)) {
+        return Ok((Some(format!("win:{}", g.id)), None));
+    }
+    let exe = crate::folders::clear_program(&dir, console).ok_or_else(|| t!("There's no Windows program (.exe) in {folder}.", folder = dir.display()))?;
+    if crate::folders::Kept::load().has(crate::folders::WIN, &exe.to_string_lossy()) {
+        return Ok((None, None));
+    }
+    let title = crate::knownapps::title_for(&crate::knownapps::load(), &exe).unwrap_or_else(|| title_from_folder(&dir));
+    let prefix = new_prefix_for(crate::settings::Settings::load().own_prefixes, &title, &exe);
+    let created_prefix = !paths::is_shared_prefix(&prefix) && !prefix.join("system.reg").exists();
+    let old = console == crate::gamesdir::WINDOWS_9X && GameKind::of(&exe) == GameKind::Windows;
+    let g = WinGame { id: new_id(&title), title: title.clone(), exe, prefix, created_prefix, winver: old.then(|| "win98".into()), ..Default::default() };
+    add(&Ctx::quiet(), rt, &g, false)?;
+    Ok((Some(format!("win:{}", g.id)), Some(load(&g.id).map_or(title, |g| g.title))))
+}
+
 /// Set a game up: its prefix (with DXVK), its icon, its file. The library shows it once this is done.
 pub fn add(ctx: &Ctx, rt: &Runtime, g: &WinGame, launcher: bool) -> Result<String, String> {
     if g.os.is_some() {
@@ -1238,6 +1269,7 @@ pub fn add(ctx: &Ctx, rt: &Runtime, g: &WinGame, launcher: bool) -> Result<Strin
     }
     let g = &g;
     g.save()?;
+    crate::folders::Kept::back(crate::folders::WIN, &g.exe);
     if launcher {
         let icon = g.icon();
         if let Err(e) = crate::others::write_launcher(&format!("win:{}", g.id), &g.title, icon.is_file().then_some(icon.as_path())) {

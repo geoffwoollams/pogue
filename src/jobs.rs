@@ -37,6 +37,8 @@ pub enum UiEvent {
     RuntimeReady,
     /// PlayStation 2 games were added, and there is no BIOS for them (ps2.rs).
     NeedsBios,
+    /// An archive from the player's folders is unpacked, and what is in it has to be chosen from (None: it couldn't be).
+    Unpacked { archive: std::path::PathBuf, dir: Option<std::path::PathBuf> },
     Exported(std::path::PathBuf),
     ExportedAppx(std::path::PathBuf),
     /// A Windows installer finished: which of what it installed is the game?

@@ -1012,7 +1012,7 @@ fn zip_time(t: std::time::SystemTime) -> Option<zip::DateTime> {
 }
 
 /// A zip time as a file's (local time).
-fn file_time(d: zip::DateTime) -> Option<std::time::SystemTime> {
+pub(crate) fn file_time(d: zip::DateTime) -> Option<std::time::SystemTime> {
     let mut tm: libc::tm = unsafe { std::mem::zeroed() };
     tm.tm_year = d.year() as i32 - 1900;
     tm.tm_mon = d.month() as i32 - 1;

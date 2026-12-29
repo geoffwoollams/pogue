@@ -10,6 +10,7 @@ mod android;
 mod apps;
 mod arcade;
 mod arch;
+mod archives;
 mod appx;
 mod bundle;
 mod consoles;
@@ -487,6 +488,50 @@ fn main() {
                 }
                 return;
             }
+            "--test-folders" => {
+                // for testing: the folders with games are looked through and added from, as with the window open, until the input
+                // ends. A line says what each has: its folder, how many games, what can be installed, what couldn't be added.
+                let s = settings::Settings::load();
+                let rt = runtime::Runtime::current(&s);
+                gamesdir::make(&s.games_dir());
+                let (tx, rx) = std::sync::mpsc::channel();
+                let roots = s.library_folders.iter().cloned().chain(s.watch_games_folder.then(|| s.games_dir()));
+                let all: Vec<folders::Watched> = roots.filter_map(|r| {
+                    let tx = tx.clone();
+                    folders::Watched::new(r, move |root, status| drop(tx.send((root, status)))).ok()
+                }).collect();
+                std::thread::spawn(|| {
+                    let _ = std::io::copy(&mut std::io::stdin(), &mut std::io::sink());
+                    std::process::exit(0);
+                });
+                let mut given = std::collections::HashSet::new();
+                for (root, s) in rx {
+                    println!("{}", serde_json::json!({ "root": root, "here": s.here, "count": s.count, "install": s.install, "failed": s.failed, "missing": s.missing }));
+                    for (p, key) in s.games {
+                        if given.insert(p.clone()) {
+                            folders::add(&rt, &key, &[p], &mut |t, new| {
+                                println!("{}", serde_json::json!({ "added": new, "place": t.place, "failed": t.failed }));
+                                all.iter().for_each(|w| w.took(t.clone()));
+                            });
+                        }
+                    }
+                }
+                return;
+            }
+            #[cfg(debug_assertions)]
+            "--test-unpack" => {
+                // for testing: install an archive from a folder with games, as its Install does
+                let Some(p) = args.next().map(PathBuf::from) else { std::process::exit(2) };
+                let rt = runtime::Runtime::current(&settings::Settings::load());
+                let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+                jobs.queue("test", move |ctx| { // not translated: a job run in the terminal (CLI), its title never shown
+                    let dir = archives::unpack(ctx, &p)?;
+                    let added = folders::add_unpacked(ctx, &rt, &dir, folders::console_of(&p).unwrap_or("-"))?; // not translated: a testing command
+                    Ok(format!("{}\n{added:?}", dir.display())) // not translated: a testing command's output
+                });
+                std::process::exit(job_in_terminal(jobs));
+            }
+            #[cfg(debug_assertions)]
             "--test-win-add" => {
                 // for testing: set a Windows program up as a game in PREFIX (made if needed), as the add dialog does
                 let (Some(exe), Some(prefix), Some(title)) = (args.next(), args.next(), args.next()) else { std::process::exit(2) };

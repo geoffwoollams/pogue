@@ -4,10 +4,11 @@ use super::dialogs::{Dialog, Outcome};
 use super::fonts::Weight;
 use super::{Dim, Gui, Level, Pick};
 use crate::consoles::Console;
-use crate::folders::{Kept, Status, Took, Watched};
+use crate::folders::{self, Kept, Status, Took, Watched};
+use crate::jobs::UiEvent;
 use crate::util;
 use eframe::egui::{self, RichText};
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::time::{Duration, Instant};
@@ -170,41 +171,72 @@ impl Gui {
         }
     }
 
-    /// The next console's games that wait, once what they run on is here.
+    /// The next games of one kind that wait, once what they run on is here.
     fn folders_add(&mut self) {
-        let waiting = |g: &Gui, c: Console| -> Vec<PathBuf> {
-            let key = c.source().key();
-            g.folders.list.iter().flat_map(|w| &w.status.games).filter(|(p, k)| k == key && !g.folders.given.contains(p)).map(|(p, _)| p.clone()).collect()
+        let mut waiting: BTreeMap<String, Vec<PathBuf>> = BTreeMap::new();
+        for (p, k) in self.folders.list.iter().flat_map(|w| &w.status.games).filter(|(p, _)| !self.folders.given.contains(p)) {
+            waiting.entry(k.clone()).or_default().push(p.clone());
+        }
+        let ready = |k: &String| match crate::others::Source::from_key(k).and_then(Console::of) {
+            Some(c) => c.installed() && self.console_job(c).is_none(),
+            None => k.starts_with(folders::WIN) && self.rt.installed(),
         };
-        for c in Console::ALL {
-            if self.console_job(c).is_some() || !self.folders.list.iter().any(|w| !w.status.games.is_empty()) {
-                continue;
+        let Some((key, places)) = waiting.into_iter().find(|(k, _)| ready(k)) else { return };
+        let bios = if key == Console::Ps2.source().key() { self.folders.list.iter().flat_map(|w| w.status.bios.clone()).collect() } else { Vec::new() };
+        self.folders.given.extend(places.iter().cloned());
+        self.folders.adding = true;
+        let (tx, wake, rt) = (self.folders.tx.clone(), self.wake(), self.rt.clone());
+        std::thread::spawn(move || {
+            if crate::ps2::all_bios().is_empty() {
+                let _ = bios.iter().find(|b: &&PathBuf| crate::ps2::take_bios(b).is_ok());
             }
-            let places = waiting(self, c);
-            if places.is_empty() || !c.installed() {
-                continue;
-            }
-            let bios = if c == Console::Ps2 { self.folders.list.iter().flat_map(|w| w.status.bios.clone()).collect() } else { Vec::new() };
-            self.folders.given.extend(places.iter().cloned());
-            self.folders.adding = true;
-            let (tx, wake) = (self.folders.tx.clone(), self.wake());
-            std::thread::spawn(move || {
-                if crate::ps2::all_bios().is_empty() {
-                    let _ = bios.iter().find(|b: &&PathBuf| crate::ps2::take_bios(b).is_ok());
-                }
-                let said = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| c.add_found(&places, &mut |t, new| {
-                    let _ = tx.send(Told::Took(t, new));
-                    wake();
-                })));
-                if said.is_err() {
-                    for p in places {
-                        let _ = tx.send(Told::Took(Took { place: p, ids: Vec::new(), failed: Some(t!("this file couldn't be read").into()) }, Vec::new()));
-                    }
-                }
-                let _ = tx.send(Told::Added);
+            let said = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| folders::add(&rt, &key, &places, &mut |t, new| {
+                let _ = tx.send(Told::Took(t, new));
                 wake();
-            });
+            })));
+            if said.is_err() {
+                for p in places {
+                    let _ = tx.send(Told::Took(Took { place: p, ids: Vec::new(), failed: Some(t!("this file couldn't be read").into()) }, Vec::new()));
+                }
+            }
+            let _ = tx.send(Told::Added);
+            wake();
+        });
+    }
+
+    /// Install something of the list. An archive is unpacked beside itself first.
+    pub(super) fn folder_open(&mut self, p: PathBuf) {
+        if !(p.is_file() && crate::archives::is_archive(&p)) {
+            self.open_path(p);
             return;
+        }
+        let rt = self.rt.clone();
+        self.jobs.queue(t!("Unpacking {title}", title = name_of(&p)), move |ctx| {
+            // (nobody else takes what is only half there)
+            let _putting = crate::gamesdir::putting();
+            let dir = crate::archives::unpack(ctx, &p).inspect_err(|_| ctx.ui(UiEvent::Unpacked { archive: p.clone(), dir: None }))?;
+            let console = folders::console_of(&p).unwrap_or("-"); // not translated: no folder's name
+            let added = folders::add_unpacked(ctx, &rt, &dir, console);
+            ctx.ui(UiEvent::RefreshApps { select: None });
+            if let Ok(Some(said)) = added {
+                return Ok(said);
+            }
+            // (the player says what is to be done with it, as with any folder)
+            ctx.ui(UiEvent::Unpacked { archive: p.clone(), dir: Some(dir.clone()) });
+            added.map(|_| t!("{file} is unpacked in {folder}", file = name_of(&p), folder = util::short(&dir)).into())
+        });
+    }
+
+    pub(super) fn unpacked(&mut self, archive: &Path, dir: Option<PathBuf>) {
+        match dir {
+            Some(d) => self.open_path(d),
+            // (it can be tried again)
+            None => {
+                Kept::change(|k| {
+                    k.hidden.remove(archive);
+                });
+                self.folders.kept = Kept::load();
+            }
         }
     }
 
