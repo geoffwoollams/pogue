@@ -327,19 +327,18 @@ impl Gui {
 
     /// The top bar's button: two people, and how many invites are waiting.
     pub(super) fn nearby_button(&mut self, ui: &mut egui::Ui) -> egui::Response {
-        let h = ui.spacing().interact_size.y;
         let invites = self.hub.invites().len();
         let busy = self.hub.hosting().is_some() || self.hub.visiting().is_some();
-        let r = ui.add(egui::Button::new("").min_size(egui::vec2(h + 10.0, h)));
+        let r = ui.add(egui::Button::new("").min_size(super::theme::BAR_ICON + egui::vec2(4.0, 0.0)));
         let color = ui.style().interact(&r).fg_stroke.color;
         let p = ui.painter();
         two_people(p, r.rect.center(), color);
         if invites > 0 {
             let at = r.rect.right_top() + egui::vec2(-6.0, 6.0);
-            p.circle_filled(at, 7.5, egui::Color32::from_rgb(200, 40, 70));
-            p.text(at, egui::Align2::CENTER_CENTER, invites.to_string(), egui::FontId::proportional(10.0), egui::Color32::WHITE);
+            p.circle_filled(at, 8.0, super::theme::ASKS);
+            p.text(at, egui::Align2::CENTER_CENTER, invites.to_string(), egui::FontId::proportional(10.5), egui::Color32::WHITE);
         } else if busy {
-            p.circle_filled(r.rect.right_top() + egui::vec2(-6.0, 6.0), 4.0, egui::Color32::from_rgb(60, 180, 90));
+            p.circle_filled(r.rect.right_top() + egui::vec2(-6.0, 6.0), 4.0, super::theme::THERE);
         }
         r.on_hover_text(if invites > 0 { tn!(invites, "{n} invite is waiting", "{n} invites are waiting").to_string() } else { t!("Playing nearby").to_string() })
     }
@@ -387,11 +386,10 @@ impl Gui {
                 }
             }
         }
-        let max = (ui.ctx().screen_rect().height() - 190.0).max(200.0);
+        let max = (super::theme::room(ui.ctx()).y - 150.0).max(200.0);
         let lobby = self.hub.hosting().is_some() || self.hub.visiting().is_some();
         ui.heading(t!("Playing nearby"));
         egui::ScrollArea::vertical().drag_to_scroll(false).max_height(max).auto_shrink([false, true]).show(ui, |ui| super::in_view(ui, |ui| {
-            ui.spacing_mut().item_spacing.y = 8.0;
             self.invites_ui(ui);
             if let Some(h) = self.hub.hosting() {
                 self.host_ui(ui, h);
@@ -455,11 +453,10 @@ impl Gui {
     /// A visitor's window on the others in arcade mode. True: close it.
     pub(super) fn together_dialog(&mut self, ui: &mut egui::Ui) -> bool {
         ui.ctx().request_repaint_after(Duration::from_millis(500));
-        let max = (ui.ctx().screen_rect().height() - 190.0).max(200.0);
+        let max = (super::theme::room(ui.ctx()).y - 150.0).max(200.0);
         let (host, visit) = (self.hub.hosting(), self.hub.visiting());
         ui.heading(t!("Playing nearby"));
         egui::ScrollArea::vertical().drag_to_scroll(false).max_height(max).auto_shrink([false, true]).show(ui, |ui| super::in_view(ui, |ui| {
-            ui.spacing_mut().item_spacing.y = 8.0;
             self.visitors_name(ui);
             self.invites_ui(ui);
             if let Some(h) = host {
@@ -577,6 +574,7 @@ impl Gui {
         let button = egui::Id::new(("ignore", &i.room));
         let was_focused = ui.data(|d| d.get_temp::<egui::Id>(button)).is_some_and(|b| ui.memory(|m| m.has_focus(b)));
         let r = ui.menu_button(t!("Ignore"), |ui| {
+            super::theme::menu(ui);
             for (n, (label, secs)) in crate::net::ignore::TIMES.into_iter().enumerate() {
                 let choice = ui.button(crate::i18n::tr(label));
                 // (opened from the keyboard or a controller: into the menu)
@@ -606,7 +604,7 @@ impl Gui {
     /// The lobby opened here.
     fn host_ui(&mut self, ui: &mut egui::Ui, h: crate::net::lobby::Host) {
         let seats = self.hub.seats();
-        ui.label(RichText::new(t!("Your lobby for {title}", title = h.game.title)).bold().size(16.0));
+        ui.label(RichText::new(t!("Your lobby for {title}", title = h.game.title)).bold().size(super::theme::LARGE));
         let system = self.apps.iter().find(|a| a.id() == h.app).and_then(|a| a.other.as_ref()).and_then(|g| g.system).map(|s| s.key());
         ui.add(egui::Label::new(RichText::new(where_to_meet(&h.game, system)).color(super::theme::dim(ui))).wrap());
         self.players_here(ui, h.players, Some(&h.app));
@@ -629,7 +627,7 @@ impl Gui {
                     let percent = (d * 100.0) as u32;
                     ui.dim(if i.doing.is_empty() { t!("Downloading the game: {percent}%", percent) } else { t!("{step}: {percent}%", step = i.doing, percent) });
                 }
-                if open && ui.small_button(t!("Take back")).clicked() {
+                if open && ui.button(t!("Take back")).clicked() {
                     self.hub.uninvite(&i.id);
                 }
             });
@@ -662,7 +660,7 @@ impl Gui {
     /// The lobby of somebody else.
     fn visit_ui(&mut self, ui: &mut egui::Ui, v: crate::net::lobby::Visit) {
         let host = v.seats.first().map_or(v.host.name.clone(), |s| s.name.clone());
-        ui.label(RichText::new(t!("{name}'s lobby for {title}", name = host, title = v.game.title)).bold().size(16.0));
+        ui.label(RichText::new(t!("{name}'s lobby for {title}", name = host, title = v.game.title)).bold().size(super::theme::LARGE));
         match &v.standing {
             Standing::Joining => {
                 ui.horizontal(|ui| {
@@ -682,7 +680,7 @@ impl Gui {
                 self.seats_ui(ui, &v.seats, false, &HashMap::new());
                 let job = self.nearby.downloads.iter().find(|(i, _)| i.room == v.room).map(|(_, id)| *id);
                 if let Some(j) = job.and_then(|id| self.jobs.list.iter().find(|j| j.id == id)) {
-                    ui.add(egui::ProgressBar::new(j.progress.unwrap_or(0.0)).text(t!("Downloading the game: {percent}%", percent = (j.progress.unwrap_or(0.0) * 100.0) as u32)));
+                    ui.add(super::theme::counted(j.progress.unwrap_or(0.0)).text(t!("Downloading the game: {percent}%", percent = (j.progress.unwrap_or(0.0) * 100.0) as u32)));
                     if ui.button(t!("Cancel")).clicked() {
                         self.jobs.cancel(j.id);
                     }
@@ -717,7 +715,7 @@ impl Gui {
         ui.horizontal(|ui| {
             ui.label(t!("Players at this computer"));
             for n in 1..=most {
-                if ui.add(egui::Button::new(n.to_string()).selected(now == n).min_size(egui::vec2(34.0, 26.0))).clicked() {
+                if ui.add(super::theme::choice(n.to_string(), now == n).min_size(egui::vec2(40.0, super::theme::HIGH))).clicked() {
                     self.hub.set_players(n);
                 }
             }
@@ -732,7 +730,7 @@ impl Gui {
             ui.push_id(&s.id, |ui| ui.horizontal(|ui| {
                 self.face(ui, &s.id, &s.name, 40.0);
                 ui.vertical(|ui| {
-                    ui.spacing_mut().item_spacing.y = 3.0;
+                    ui.spacing_mut().item_spacing.y = 4.0;
                     ui.horizontal(|ui| {
                         ui.label(RichText::new(&s.name).bold());
                         if n == 0 {
@@ -748,14 +746,14 @@ impl Gui {
                         if n > 0 && s.delay > 0 {
                             ui.dim(t!("{ms} ms", ms = s.delay)).on_hover_text(t!("How long a message to the host and back takes. Under 30 is good."));
                         }
-                        if hosting && n > 0 && ui.small_button(t!("Send away")).clicked() {
+                        if hosting && n > 0 && ui.button(t!("Send away")).clicked() {
                             self.hub.send_away(&s.id);
                         }
                     });
                     if let Some(d) = coming.get(&s.id) {
                         ui.horizontal(|ui| {
-                            ui.add(egui::ProgressBar::new(*d).desired_width(250.0).text(t!("Downloading the game: {percent}%", percent = (d * 100.0) as u32)));
-                            if ui.small_button(t!("Cancel")).clicked() {
+                            ui.add(super::theme::counted(*d).desired_width(250.0).text(t!("Downloading the game: {percent}%", percent = (d * 100.0) as u32)));
+                            if ui.button(t!("Cancel")).clicked() {
                                 self.hub.uninvite(&s.id);
                             }
                         });
@@ -798,12 +796,12 @@ impl Gui {
         if host.is_some() || visiting.is_some() {
             ui.separator();
         }
-        ui.label(RichText::new(t!("Players on your network")).bold());
+        super::theme::headline(ui, t!("Players on your network"));
         for (p, s) in rest {
             ui.push_id(&p.id, |ui| ui.horizontal(|ui| {
                 self.face(ui, &p.id, &s.card.name, 40.0);
                 ui.vertical(|ui| {
-                    ui.spacing_mut().item_spacing.y = 3.0;
+                    ui.spacing_mut().item_spacing.y = 4.0;
                     ui.horizontal(|ui| {
                         ui.label(RichText::new(&s.card.name).bold());
                         // (two may have the same name: which computer it is)
@@ -937,7 +935,7 @@ impl Gui {
 
     /// Settings, Player profile: being there for others.
     pub(super) fn visible_settings(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new(t!("Playing nearby")).bold());
+        super::theme::headline(ui, t!("Playing nearby"));
         let mut seen = self.settings.player_visible;
         if super::check(ui, &mut seen, t!("Visible to other players")).changed() {
             self.show_to_others(seen);
@@ -950,8 +948,7 @@ impl Gui {
         });
         let ignored = crate::net::ignore::list();
         if !ignored.is_empty() {
-            ui.add_space(6.0);
-            ui.label(RichText::new(t!("Players you ignore")).strong());
+            super::theme::headline(ui, t!("Players you ignore"));
         }
         for i in ignored {
             ui.horizontal(|ui| {

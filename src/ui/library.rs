@@ -1,7 +1,6 @@
 //! The library: every app as a card (grid) or a row (list).
-use super::Dim;
 use super::fonts::{self, Weight};
-use super::{file_uri, tint, Gui};
+use super::{file_uri, theme, tint, Dim, Gui};
 use crate::apps::App;
 use crate::settings::ViewMode;
 use crate::util;
@@ -9,11 +8,20 @@ use eframe::egui::{self, Color32, Rect, Sense, Vec2};
 
 const CARD: Vec2 = Vec2::new(156.0, 212.0);
 /// A row's height in the list.
-const ROW: f32 = 52.0;
+const ROW: f32 = 58.0;
 /// The room round the tile inside its card: a thin frame of the card's own colour.
 const PAD: f32 = 3.0;
 /// What a selected card draws outside its place: it grows, and has an outline and a shadow.
 const MARGIN: f32 = 40.0;
+/// Between the cards.
+const GAP: f32 = 20.0;
+/// How much larger the selected card is on each side, and each of several that are picked: those keep clear of each other.
+const GROWN: f32 = 14.0;
+const PICKED: f32 = 5.0;
+/// The selected card's frame.
+const FRAME: f32 = 3.0;
+/// Around all the cards, so that nothing of a selected one is cut off.
+const AROUND: f32 = GROWN + FRAME + 9.0;
 const TILE: f32 = CARD.x - 2.0 * PAD;
 /// The card sizes the zoom buttons, keys and controller step through (the slider goes anywhere between).
 pub(super) const ZOOMS: [f32; 8] = [0.6, 0.7, 0.8, 0.9, 1.0, 1.15, 1.3, 1.5];
@@ -24,16 +32,17 @@ pub(super) const ZOOMS: [f32; 8] = [0.6, 0.7, 0.8, 0.9, 1.0, 1.15, 1.3, 1.5];
 fn card_size(z: f32) -> Vec2 {
     let t = z.sqrt();
     // room under the tile for the name, on up to two lines
-    Vec2::new(CARD.x * z, (PAD + TILE) * z + 48.0 * t)
+    Vec2::new(CARD.x * z, (PAD + TILE) * z + 50.0 * t)
 }
 
 /// How far a card or row is into being pointed at and being selected, each easing in and out over a moment.
-/// Keyed on the game, not the place, so a re-sort doesn't set it off.
-fn eased(ui: &egui::Ui, a: &App, resp: &egui::Response, selected: bool) -> (f32, f32) {
+/// Keyed on the game, not the place, so a re-sort doesn't set it off. `still`: at once.
+fn eased(ui: &egui::Ui, a: &App, resp: &egui::Response, selected: bool, still: bool) -> (f32, f32) {
+    let over = |secs: f32| if still { 0.0 } else { secs };
     let ctx = ui.ctx();
     let id = egui::Id::new(("item-ease", a.id()));
-    let hover = ctx.animate_bool_with_time(id.with("hover"), resp.hovered(), 0.12);
-    let sel = ctx.animate_bool_with_time(id.with("selected"), selected, 0.18);
+    let hover = ctx.animate_bool_with_time(id.with("hover"), resp.hovered(), over(0.12));
+    let sel = ctx.animate_bool_with_time(id.with("selected"), selected, over(0.18));
     (hover, sel)
 }
 
@@ -63,6 +72,25 @@ pub(super) fn fit(ui: &egui::Ui, s: &str, font: &egui::FontId, width: f32) -> St
     }
     let t: String = chars[..lo].iter().collect();
     format!("{}…", t.trim_end())
+}
+
+/// A selected card (or one that was, a moment ago), painted after the others.
+struct Lifted {
+    app: App,
+    rect: Rect,
+    hover: f32,
+    sel: f32,
+}
+
+impl Lifted {
+    /// What it throws on the cards beside it: a dark shadow and a blue glow.
+    fn light(&self, ui: &egui::Ui) {
+        let blue = theme::selected(ui);
+        for (down, blur, spread, color) in [(6, 24, 2, Color32::from_black_alpha((200.0 * self.sel) as u8)),
+                                            (0, 34, 8, blue.gamma_multiply(0.60 * self.sel)), (0, 14, 4, blue.gamma_multiply(0.62 * self.sel))] {
+            ui.painter().add(egui::epaint::Shadow { offset: [0, down], blur, spread, color }.as_shape(self.rect, 0.0));
+        }
+    }
 }
 
 impl Gui {
@@ -112,35 +140,29 @@ impl Gui {
         self.tints.of(a, dark).map(|c| tint::tame(c, dark))
     }
 
-    /// The background of the library and the sidebar, one gradient across both: the selected app's colour in the
-    /// top left, fading to near black (or white). Each panel paints it clipped to itself, so there's no seam.
-    pub(super) fn backdrop(&self, ui: &egui::Ui) {
+    /// The background of the sidebar: the selected app's colour, strongest in the top left, and its artwork.
+    pub(super) fn backdrop(&self, ui: &egui::Ui, area: Rect) {
         let v = ui.visuals();
-        let s = self.shade();
-        let (tl, tr, bottom) = if v.dark_mode {
-            (tint::mix(v.panel_fill, s, 0.72), tint::mix(v.panel_fill, s, 0.46), Color32::from_gray(12))
-        } else {
-            (tint::mix(Color32::WHITE, s, 0.50), tint::mix(Color32::WHITE, s, 0.30), Color32::WHITE)
-        };
-        // the colour holds most of the way down, fading to black (or white) only near the bottom
-        tint::gradient(ui.painter(), self.content_rect, tl, tr, bottom, 0.75, 0.68);
-        self.art.paint(ui.painter(), self.content_rect, v.dark_mode, ui.input(|i| i.time));
+        let (left, right) = if v.dark_mode { (0.80, 0.54) } else { (0.58, 0.38) };
+        // (never so much of it that what is written there can't be read)
+        let [left, right] = [left, right].map(|k| theme::backdrop(tint::mix(v.panel_fill, self.shade(), k), v.dark_mode));
+        tint::gradient(ui.painter(), area, left, right, tint::mix(left, right, 0.5));
+        self.art.paint(ui.painter(), area, v.dark_mode, ui.input(|i| i.time));
     }
 
     pub(super) fn library(&mut self, ctx: &egui::Context) {
-        let frame = egui::Frame::central_panel(&ctx.style()).fill(Color32::TRANSPARENT);
-        egui::CentralPanel::default().frame(frame).show(ctx, |ui| {
-            self.backdrop(ui);
+        let frame = egui::Frame::default().inner_margin(egui::Margin { left: 9, right: 1, top: 4, bottom: 4 });
+        egui::CentralPanel::default().frame(frame.fill(ctx.style().visuals.panel_fill)).show(ctx, |ui| {
             if !self.rt.installed() && self.apps.is_empty() {
                 // while it downloads, the Updating popup says so
                 if self.runtime_job.is_none() {
                     ui.vertical_centered(|ui| {
                         ui.add_space((ui.available_height() * 0.4).max(20.0));
-                        ui.label(egui::RichText::new(t!("wine-pogue isn't installed yet.")).size(16.0));
+                        ui.label(egui::RichText::new(t!("wine-pogue isn't installed yet.")).size(theme::LARGE));
                         if self.arcade.is_none() {
                             ui.add_space(8.0);
                             ui.label(t!("No internet here? Another computer in your home that has Pogue can give this one its games, and what they run on."));
-                            if ui.add(egui::Button::new(t!("Get it from another computer…")).min_size(egui::vec2(320.0, 32.0))).clicked() {
+                            if ui.add(egui::Button::new(t!("Get it from another computer…")).min_size(egui::vec2(theme::WIDE, theme::HIGH))).clicked() {
                                 self.open_family();
                             }
                         }
@@ -149,7 +171,7 @@ impl Gui {
                 return;
             }
             if let Some(e) = &self.apps_error {
-                ui.colored_label(super::theme::red(ui), t!("Couldn't read the library: {e}", e));
+                ui.colored_label(theme::red(ui), t!("Couldn't read the library: {e}", e));
             }
             self.folders_line(ui);
             let apps = self.shown();
@@ -167,21 +189,23 @@ impl Gui {
             let kept: Vec<usize> = apps.iter().enumerate().filter(|(_, i)| self.apps.get(**i).is_some_and(|a| [&to, &menu].into_iter().flatten().any(|id| a.is(id))))
                 .map(|(at, _)| at).collect();
             egui::ScrollArea::vertical().auto_shrink([false; 2]).show(ui, |ui| {
-                ui.add_space(6.0);
                 match self.settings.view {
                     ViewMode::Grid => {
                         let size = card_size(self.zoom());
                         let (avail, card) = (ui.available_width(), size.x);
-                        self.grid_cols = (((avail + 12.0) / (card + 13.0)).floor() as usize).max(1);
+                        self.grid_cols = (((avail - 2.0 * (GROWN + FRAME) + GAP) / (card + GAP + 1.0)).floor() as usize).max(1);
+                        ui.add_space(AROUND);
                         // the columns that fit, in the middle (the last row fills from the left, as in any grid)
                         let cols = self.grid_cols.min(apps.len().max(1));
                         // (a pixel a card to spare: egui rounds each card to whole pixels, which could wrap the last one)
-                        let width = cols as f32 * (card + 1.0) + (cols as f32 - 1.0) * 12.0;
+                        let width = cols as f32 * (card + 1.0) + (cols as f32 - 1.0) * GAP;
+                        // (above the cards beside them)
+                        let mut lifted = Vec::new();
                         ui.horizontal(|ui| {
                             ui.add_space(((avail - width) / 2.0).max(0.0));
                             ui.vertical(|ui| {
                                 ui.set_width(width);
-                                ui.spacing_mut().item_spacing = egui::vec2(12.0, 12.0);
+                                ui.spacing_mut().item_spacing = egui::vec2(GAP, GAP);
                                 for (n, row) in apps.chunks(cols).enumerate() {
                                     if !near(ui, size.y) && !kept.iter().any(|at| at / cols == n) {
                                         ui.allocate_space(egui::vec2(width, size.y));
@@ -190,15 +214,23 @@ impl Gui {
                                     ui.horizontal(|ui| {
                                         for i in row {
                                             if let Some(a) = self.apps.get(*i).cloned() {
-                                                self.card(ui, &a);
+                                                lifted.extend(self.card(ui, a));
                                             }
                                         }
                                     });
                                 }
                             });
                         });
+                        for l in &lifted {
+                            l.light(ui);
+                        }
+                        for l in &lifted {
+                            self.paint_card(ui, &l.app, l.rect, l.hover, l.sel);
+                        }
+                        ui.add_space(AROUND);
                     }
                     ViewMode::List => {
+                        ui.add_space(6.0);
                         for (at, i) in apps.iter().enumerate() {
                             if !near(ui, ROW) && !kept.contains(&at) {
                                 ui.allocate_space(egui::vec2(ui.available_width(), ROW));
@@ -216,33 +248,33 @@ impl Gui {
     fn empty_state(&mut self, ui: &mut egui::Ui) {
         ui.vertical_centered(|ui| {
             ui.add_space(80.0);
-            ui.label(egui::RichText::new(t!("No games yet")).size(22.0).title());
+            ui.label(egui::RichText::new(t!("No games yet")).size(theme::HEADING).title());
             ui.label(t!("Install a UWP app or game, add a Windows game, or add the UWP games already on this PC. \
                       Games from Steam, Lutris, Heroic and Bottles can show here too: tick them in Settings."));
             ui.add_space(16.0);
-            if ui.add(egui::Button::new(t!("Choose a folder with games…")).min_size(egui::vec2(320.0, 32.0))).clicked() {
+            if ui.add(egui::Button::new(t!("Choose a folder with games…")).min_size(egui::vec2(theme::WIDE, theme::HIGH))).clicked() {
                 self.pick(super::Pick::LibraryFolder);
             }
-            if ui.add(egui::Button::new(t!("Install from a package file (.appx, .msix)…")).min_size(egui::vec2(320.0, 32.0))).clicked() {
+            if ui.add(egui::Button::new(t!("Install from a package file (.appx, .msix)…")).min_size(egui::vec2(theme::WIDE, theme::HIGH))).clicked() {
                 self.pick(super::Pick::Package);
             }
-            if ui.add(egui::Button::new(t!("Add an unpacked package folder…")).min_size(egui::vec2(320.0, 32.0))).clicked() {
+            if ui.add(egui::Button::new(t!("Add an unpacked package folder…")).min_size(egui::vec2(theme::WIDE, theme::HIGH))).clicked() {
                 self.pick(super::Pick::Folder);
             }
-            if ui.add(egui::Button::new(t!("Install from a disc image…")).min_size(egui::vec2(320.0, 32.0))).clicked() {
+            if ui.add(egui::Button::new(t!("Install from a disc image…")).min_size(egui::vec2(theme::WIDE, theme::HIGH))).clicked() {
                 self.pick(super::Pick::Iso);
             }
-            if ui.add(egui::Button::new(t!("Look for UWP games already on this PC")).min_size(egui::vec2(320.0, 32.0))).clicked() {
+            if ui.add(egui::Button::new(t!("Look for UWP games already on this PC")).min_size(egui::vec2(theme::WIDE, theme::HIGH))).clicked() {
                 self.scan_existing();
             }
-            if self.arcade.is_none() && ui.add(egui::Button::new(t!("Get games from another computer in your home…")).min_size(egui::vec2(320.0, 32.0))).clicked() {
+            if self.arcade.is_none() && ui.add(egui::Button::new(t!("Get games from another computer in your home…")).min_size(egui::vec2(theme::WIDE, theme::HIGH))).clicked() {
                 self.open_family();
             }
             ui.add_space(6.0);
-            if ui.add(egui::Button::new(t!("Add a Windows game: run its installer…")).min_size(egui::vec2(320.0, 32.0))).clicked() {
+            if ui.add(egui::Button::new(t!("Add a Windows game: run its installer…")).min_size(egui::vec2(theme::WIDE, theme::HIGH))).clicked() {
                 self.pick(super::Pick::WinInstaller);
             }
-            if ui.add(egui::Button::new(t!("Add a Windows game: its installed folder…")).min_size(egui::vec2(320.0, 32.0))).clicked() {
+            if ui.add(egui::Button::new(t!("Add a Windows game: its installed folder…")).min_size(egui::vec2(theme::WIDE, theme::HIGH))).clicked() {
                 self.pick(super::Pick::WinFolder);
             }
             ui.add_space(10.0);
@@ -253,7 +285,7 @@ impl Gui {
     fn tile_color(ui: &egui::Ui, a: &App) -> Color32 {
         match a.background() {
             Some([r, g, b]) => Color32::from_rgb(r, g, b),
-            None => super::theme::tile(ui),
+            None => theme::tile(ui),
         }
     }
 
@@ -296,60 +328,61 @@ impl Gui {
 
     fn status_line(&self, ui: &egui::Ui, a: &App) -> (String, Color32) {
         if a.broken() {
-            return (t!("Package folder missing").into(), super::theme::red(ui));
+            return (t!("Package folder missing").into(), theme::red(ui));
         }
         if self.is_running(a) {
-            return (t!("Running").into(), super::theme::ok(ui));
+            return (t!("Running").into(), theme::ok(ui));
         }
         if let Some(away) = self.folders.missing(&a.id()) {
-            return (if away { t!("Its folder is away") } else { t!("Its files are gone") }.into(), super::theme::warn(ui));
+            return (if away { t!("Its folder is away") } else { t!("Its files are gone") }.into(), theme::warn(ui));
         }
         if self.starting.contains_key(&a.play_key()) {
-            return (t!("Starting…").into(), super::theme::accent(ui));
+            return (t!("Starting…").into(), theme::accent(ui));
         }
         let rec = self.records.get(&a.play_key()).cloned().unwrap_or_default();
         if rec.last_played > 0 {
-            (t!("Opened {when}", when = util::human_when(rec.last_played)), super::theme::dim(ui))
+            (t!("Opened {when}", when = util::human_when(rec.last_played)), theme::dim(ui))
         } else {
-            (t!("Not opened yet").to_string(), super::theme::dim(ui))
+            (t!("Not opened yet").to_string(), theme::dim(ui))
         }
     }
 
-    fn card(&mut self, ui: &mut egui::Ui, a: &App) {
+    /// A game in the grid. One that is selected isn't painted yet: it goes above the others.
+    fn card(&mut self, ui: &mut egui::Ui, app: App) -> Option<Lifted> {
+        let a = &app;
         // clickable but not in the Tab order: the arrows move through the games (nav.rs)
-        let (z, t) = (self.zoom(), self.zoom().sqrt());
-        let (rect, resp) = ui.allocate_exact_size(card_size(z), Sense::CLICK);
+        let (rect, resp) = ui.allocate_exact_size(card_size(self.zoom()), Sense::CLICK);
         if selected_now(self, a) && self.scroll_to_selected {
-            ui.scroll_to_rect(rect, None);
+            ui.scroll_to_rect(rect.expand(AROUND), None);
         }
         if !ui.is_rect_visible(rect.expand(MARGIN)) {
             self.preload(ui, a);
             self.item_interaction(&resp, a);
-            return;
+            return None;
         }
         let selected = self.selected.as_deref() == Some(a.id().as_str()) || self.picked.contains(&a.id());
-        let (hover, sel) = eased(ui, a, &resp, selected);
-        let v = ui.visuals();
-        // the selected card stands out whatever the backdrop (which takes on its colour): a little bigger, lifted on a
-        // dark shadow, with a white outline and a fine dark ring outside it; easing in
-        let rect = rect.expand(5.0 * sel);
-        if sel > 0.0 {
-            let lift = egui::epaint::Shadow { offset: [0, 6], blur: 24, spread: 2, color: Color32::from_black_alpha((200.0 * sel) as u8) };
-            ui.painter().add(lift.as_shape(rect, 0.0));
+        let (hover, sel) = eased(ui, a, &resp, selected, self.settings.reduce_motion);
+        self.item_interaction(&resp, a);
+        if sel == 0.0 {
+            self.paint_card(ui, a, rect, hover, sel);
+            return None;
         }
+        let grown = if self.picked.len() > 1 { PICKED } else { GROWN };
+        let grown = ui.ctx().animate_value_with_time(egui::Id::new("card-grown"), grown, if self.settings.reduce_motion { 0.0 } else { 0.18 });
+        Some(Lifted { rect: rect.expand(grown * sel), app, hover, sel })
+    }
+
+    fn paint_card(&mut self, ui: &egui::Ui, a: &App, rect: Rect, hover: f32, sel: f32) {
+        let (z, t) = (self.zoom(), self.zoom().sqrt());
+        let v = ui.visuals();
         // square corners; the card takes on its app's colour: faintly, more when pointed at, most when selected; each
         // change eases in
-        let base = if v.dark_mode { v.faint_bg_color } else { Color32::from_gray(250) };
-        match self.tint_of(ui, a) {
-            Some(t) => {
-                let k = 0.14 + 0.10 * hover.max(sel) + 0.10 * sel;
-                ui.painter().rect_filled(rect, 0.0, tint::mix(base, t, k));
-            }
-            None => {
-                let plain = tint::mix(tint::mix(base, v.widgets.hovered.bg_fill, hover), v.selection.bg_fill.gamma_multiply(0.6), sel);
-                ui.painter().rect_filled(rect, 0.0, plain);
-            }
-        }
+        let base = theme::card(ui);
+        let fill = match self.tint_of(ui, a) {
+            Some(t) => tint::mix(base, t, 0.14 + 0.10 * hover.max(sel) + 0.10 * sel),
+            None => tint::mix(tint::mix(base, v.widgets.hovered.weak_bg_fill, hover), v.selection.bg_fill, sel),
+        };
+        ui.painter().rect_filled(rect, 0.0, theme::behind(fill, v.strong_text_color()));
         // the icon in a frame of the card's colour, growing with the card
         let tile = Rect::from_min_size(rect.min + egui::vec2(PAD * z, PAD * z), Vec2::splat(rect.width() - 2.0 * PAD * z));
         if !self.paint_live_tile(ui, a, tile) {
@@ -359,24 +392,22 @@ impl Gui {
         if self.folders.missing(&a.id()).is_some() {
             ui.painter().rect_filled(tile, 0.0, ui.visuals().panel_fill.gamma_multiply(0.65));
         }
-        // pointed at: the same outline, thinner, without growing
-        let pointed = hover * (1.0 - sel);
-        if pointed > 0.0 {
-            ui.painter().rect_stroke(rect, 0.0, egui::Stroke::new(2.0, Color32::WHITE.gamma_multiply(pointed * 0.85)), egui::StrokeKind::Outside);
-            ui.painter().rect_stroke(rect.expand(2.0), 0.0, egui::Stroke::new(1.0, Color32::from_black_alpha((120.0 * pointed) as u8)), egui::StrokeKind::Outside);
-        }
-        if sel > 0.0 {
-            ui.painter().rect_stroke(rect, 0.0, egui::Stroke::new(3.0, Color32::WHITE.gamma_multiply(sel)), egui::StrokeKind::Outside);
-            ui.painter().rect_stroke(rect.expand(3.0), 0.0, egui::Stroke::new(1.0, Color32::from_black_alpha((160.0 * sel) as u8)), egui::StrokeKind::Outside);
+        // the frame of the selected one; pointed at: a thinner one, without growing
+        let (frame, blue) = (FRAME * sel, theme::selected(ui));
+        if frame > 0.0 {
+            ui.painter().rect_stroke(rect, 0.0, egui::Stroke::new(frame, blue), egui::StrokeKind::Outside);
+        } else if hover > 0.0 {
+            ui.painter().rect_stroke(rect, 0.0, egui::Stroke::new(2.0, blue.gamma_multiply(0.7 * hover)), egui::StrokeKind::Outside);
         }
         if self.is_running(a) {
-            ui.painter().circle_filled(tile.right_top() + egui::vec2(-10.0, 10.0), 6.0, Color32::from_rgb(90, 210, 110));
+            ui.painter().circle_filled(tile.right_top() + egui::vec2(-10.0, 10.0), 6.0, theme::RUNS);
         }
         // the name, on up to two lines, inside the card with a little room either side (when it was last opened is in
         // the sidebar and the list view)
         // a name too long for two lines a little smaller first (cut short only if it still doesn't fit), and one
         // line in the middle of the two lines' space
-        let room = rect.width() - 14.0;
+        // (as wide as when it isn't selected, so that the lines stay the same)
+        let room = card_size(z).x - 14.0;
         let lay = |size: f32| {
             let font = egui::FontId::new(size * t, fonts::medium_family());
             let mut job = egui::text::LayoutJob::single_section(self.title_of(a), egui::TextFormat::simple(font, ui.visuals().strong_text_color()));
@@ -384,14 +415,13 @@ impl Gui {
             job.halign = egui::Align::Center;
             ui.fonts(|f| f.layout_job(job))
         };
-        let mut galley = lay(14.0);
+        let mut galley = lay(theme::CARD_NAME);
         if galley.elided {
-            galley = lay(12.0);
+            galley = lay(theme::SMALL);
         }
-        let band = 2.0 * ui.fonts(|f| f.row_height(&egui::FontId::new(14.0 * t, fonts::medium_family())));
+        let band = 2.0 * ui.fonts(|f| f.row_height(&egui::FontId::new(theme::CARD_NAME * t, fonts::medium_family())));
         let y = tile.bottom() + 8.0 * t + ((band - galley.size().y) / 2.0).max(0.0);
         ui.painter().galley(egui::pos2(rect.center().x, y), galley, Color32::WHITE);
-        self.item_interaction(&resp, a);
     }
 
     fn row(&mut self, ui: &mut egui::Ui, a: &App) {
@@ -406,47 +436,51 @@ impl Gui {
             return;
         }
         let selected = self.selected.as_deref() == Some(a.id().as_str()) || self.picked.contains(&a.id());
-        let (hover, sel) = eased(ui, a, &resp, selected);
+        let (hover, sel) = eased(ui, a, &resp, selected, self.settings.reduce_motion);
         let v = ui.visuals();
         let t = self.tint_of(ui, a);
         let shown = hover.max(sel);
         if shown > 0.0 {
             let bg = match t {
-                Some(t) => tint::mix(if v.dark_mode { v.faint_bg_color } else { Color32::from_gray(250) }, t, 0.2 + 0.12 * sel),
-                None => tint::mix(v.widgets.hovered.bg_fill, v.selection.bg_fill.gamma_multiply(0.6), sel),
+                Some(t) => tint::mix(theme::card(ui), t, 0.2 + 0.12 * sel),
+                None => tint::mix(v.widgets.hovered.weak_bg_fill, v.selection.bg_fill, sel),
             };
-            ui.painter().rect_filled(rect, 6.0, bg.gamma_multiply(shown));
+            let bg = theme::behind(bg, theme::dim(ui));
+            ui.painter().rect_filled(rect, 0.0, bg.gamma_multiply(shown));
         }
         if let Some(t) = t {
             // a strip of the app's colour at the row's start
             let bar = Rect::from_min_size(rect.min + egui::vec2(0.0, 8.0), egui::vec2(3.0, rect.height() - 16.0));
-            ui.painter().rect_filled(bar, 1.5, t);
+            ui.painter().rect_filled(bar, 0.0, t);
         }
-        let icon = Rect::from_min_size(rect.min + egui::vec2(10.0, 6.0), Vec2::splat(40.0));
-        self.paint_icon(ui, ui.painter(), a, icon, 5.0);
+        if sel > 0.0 {
+            ui.painter().rect_stroke(rect, 0.0, egui::Stroke::new(FRAME * sel, theme::selected(ui)), egui::StrokeKind::Inside);
+        }
+        let icon = Rect::from_min_size(rect.min + egui::vec2(12.0, 9.0), Vec2::splat(40.0));
+        self.paint_icon(ui, ui.painter(), a, icon, 0.0);
         if self.folders.missing(&a.id()).is_some() {
-            ui.painter().rect_filled(icon, 5.0, ui.visuals().panel_fill.gamma_multiply(0.65));
+            ui.painter().rect_filled(icon, 0.0, ui.visuals().panel_fill.gamma_multiply(0.65));
         }
-        let x = icon.right() + 12.0;
+        let x = icon.right() + 14.0;
         // the name and the line under it stop short of the status and play time on the right
-        let room = (rect.right() - 170.0 - x).max(60.0);
-        let font = egui::FontId::new(15.0, fonts::medium_family());
+        let room = (rect.right() - 190.0 - x).max(60.0);
+        let font = egui::FontId::new(theme::BODY, fonts::medium_family());
         let title = fit(ui, &self.title_of(a), &font, room);
-        ui.painter().text(egui::pos2(x, rect.top() + 8.0), egui::Align2::LEFT_TOP, title, font, ui.visuals().strong_text_color());
+        ui.painter().text(egui::pos2(x, rect.top() + 9.0), egui::Align2::LEFT_TOP, title, font, ui.visuals().strong_text_color());
         let sub = match self.version_label(a) {
             Some(v) => t!("Version {v} · {publisher}", v, publisher = a.publisher.as_deref().unwrap_or(&a.name)),
             None if !a.is_uwp() => a.publisher.clone().unwrap_or_default(),
             None => format!("{} · {}", a.publisher.as_deref().unwrap_or(&a.name), a.version.as_deref().unwrap_or("?")),
         };
-        let font = egui::FontId::proportional(12.0);
+        let font = egui::FontId::proportional(theme::SMALL);
         let sub = fit(ui, &sub, &font, room);
-        ui.painter().text(egui::pos2(x, rect.top() + 29.0), egui::Align2::LEFT_TOP, sub, font, super::theme::dim(ui));
+        ui.painter().text(egui::pos2(x, rect.top() + 32.0), egui::Align2::LEFT_TOP, sub, font, theme::dim(ui));
         let (status, color) = self.status_line(ui, a);
         let rec = self.records.get(&a.play_key()).cloned().unwrap_or_default();
         let color = if sel > 0.5 { ui.visuals().strong_text_color() } else { color };
-        ui.painter().text(egui::pos2(rect.right() - 12.0, rect.top() + 9.0), egui::Align2::RIGHT_TOP, status, egui::FontId::proportional(12.5), color);
-        ui.painter().text(egui::pos2(rect.right() - 12.0, rect.top() + 29.0), egui::Align2::RIGHT_TOP, util::human_duration(rec.seconds),
-                          egui::FontId::proportional(12.0), super::theme::dim(ui));
+        ui.painter().text(egui::pos2(rect.right() - 14.0, rect.top() + 10.0), egui::Align2::RIGHT_TOP, status, egui::FontId::proportional(theme::NOTE), color);
+        ui.painter().text(egui::pos2(rect.right() - 14.0, rect.top() + 32.0), egui::Align2::RIGHT_TOP, util::human_duration(rec.seconds),
+                          egui::FontId::proportional(theme::SMALL), theme::dim(ui));
         self.item_interaction(&resp, a);
     }
 
@@ -483,6 +517,7 @@ impl Gui {
         }
         let a2 = a.clone();
         let menu = resp.context_menu(|ui| {
+            theme::menu(ui);
             // several games picked, this one among them: what can be done with all of them
             let ids = self.bundle_ids(&a2.id());
             if ids.len() > 1 {

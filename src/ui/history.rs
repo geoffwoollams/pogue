@@ -1,5 +1,6 @@
 //! Earlier saves in the window: the list of a game's copies, going back to one, and keeping one for good. The work is
 //! history.rs's.
+use super::theme::Listed;
 use super::dialogs::{Dialog, Outcome};
 use super::fonts::Weight;
 use super::{Dim, Gui, Level};
@@ -105,7 +106,7 @@ impl Gui {
         if all.iter().filter(|s| !s.index.copies.is_empty()).count() > 1 || all.len() > 1 {
             let label = |s: &Shown| s.label.clone().unwrap_or_else(|| t!("This game's own").into());
             e.chosen = e.chosen.min(all.len() - 1);
-            egui::ComboBox::from_id_salt("whose").width(380.0).selected_text(label(&all[e.chosen])).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("whose").width(super::theme::fits(ui, 380.0)).selected_text(label(&all[e.chosen])).list(ui, |ui| {
                 for (i, s) in all.iter().enumerate() {
                     ui.selectable_value(&mut e.chosen, i, label(s));
                 }
@@ -128,7 +129,7 @@ impl Gui {
         }
         let (busy, going) = (s.busy(), e.back.is_some());
         let (mut to, mut pin) = (None, None);
-        let height = (ui.ctx().screen_rect().height() - 340.0).clamp(120.0, 400.0);
+        let height = (super::theme::room(ui.ctx()).y - 370.0).clamp(120.0, 400.0);
         egui::ScrollArea::vertical().drag_to_scroll(false).max_height(height).auto_shrink([false, true]).show(ui, |ui| super::in_view(ui, |ui| {
             for c in s.index.copies.iter().rev() {
                 ui.push_id(c.id, |ui| ui.horizontal(|ui| {
@@ -144,7 +145,7 @@ impl Gui {
                             pin = Some((c.id, on));
                         }
                         ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
-                            ui.spacing_mut().item_spacing.y = 1.0;
+                            ui.spacing_mut().item_spacing.y = 3.0;
                             ui.add(egui::Label::new(RichText::new(play::local_time_of(c.at, "%Y-%m-%d %H:%M")).bold()).truncate());
                             let size = util::human_size(c.files.iter().map(|f| f.size).sum());
                             // (older ones: the date is above already)
@@ -155,7 +156,7 @@ impl Gui {
                             if now {
                                 about = format!("{about} · {}", t!("the saves as they were last seen"));
                             }
-                            ui.add(egui::Label::new(RichText::new(about).color(super::theme::dim(ui)).size(12.0)).truncate());
+                            ui.add(egui::Label::new(RichText::new(about).color(super::theme::dim(ui)).size(super::theme::SMALL)).truncate());
                         });
                     });
                 }));

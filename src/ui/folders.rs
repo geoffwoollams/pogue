@@ -261,7 +261,7 @@ impl Gui {
         let (shown, away) = self.folders.installable();
         let all = if *hidden { &away } else { &shown };
         let (mut install, mut turn) = (None, None);
-        let height = (ui.ctx().screen_rect().height() - 320.0).clamp(120.0, 420.0);
+        let height = (super::theme::room(ui.ctx()).y - 370.0).clamp(120.0, 420.0);
         egui::ScrollArea::vertical().drag_to_scroll(false).max_height(height).auto_shrink([false, true]).show(ui, |ui| super::in_view(ui, |ui| {
             if all.is_empty() {
                 ui.dim(t!("Nothing"));
@@ -276,10 +276,10 @@ impl Gui {
                             install = Some(p.clone());
                         }
                         ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
-                            ui.spacing_mut().item_spacing.y = 1.0;
+                            ui.spacing_mut().item_spacing.y = 3.0;
                             ui.add(egui::Label::new(RichText::new(name_of(p)).bold()).truncate());
                             let folder = p.parent().unwrap_or(p).display().to_string();
-                            ui.add(egui::Label::new(RichText::new(folder).color(super::theme::dim(ui)).size(11.5)).truncate());
+                            ui.add(egui::Label::new(RichText::new(folder).color(super::theme::dim(ui)).size(super::theme::SMALL)).truncate());
                         });
                     });
                 });
@@ -323,7 +323,7 @@ impl Gui {
     }
 
     fn games_folder_settings(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new(t!("Folder for new games")).bold());
+        super::theme::headline(ui, t!("Folder for new games"));
         ui.dim(t!("Games you receive go here. It has a folder for each console: games you put there are added to the library. Changing it doesn't move anything."));
         let dir = self.settings.games_dir();
         ui.horizontal(|ui| {
@@ -338,7 +338,7 @@ impl Gui {
                     util::open_path(&dir);
                 }
                 ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
-                    ui.spacing_mut().item_spacing.y = 1.0;
+                    ui.spacing_mut().item_spacing.y = 3.0;
                     ui.add(egui::Label::new(RichText::new(util::short(&dir)).strong()).truncate());
                     if let Some(w) = self.folders.list.iter().find(|w| w.root == dir) {
                         how_it_is(ui, &w.status);
@@ -358,7 +358,7 @@ impl Gui {
 
     pub(super) fn library_settings(&mut self, ui: &mut egui::Ui) {
         self.games_folder_settings(ui);
-        ui.label(RichText::new(t!("Folders with games")).bold());
+        super::theme::headline(ui, t!("Folders with games"));
         ui.dim(t!("Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, and the others are offered for installing. The files stay where they are."));
         let mut remove = None;
         for w in self.folders.list.iter().filter(|w| self.settings.library_folders.contains(&w.root)) {
@@ -376,7 +376,7 @@ impl Gui {
                             util::open_path(&w.root);
                         }
                         ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
-                            ui.spacing_mut().item_spacing.y = 1.0;
+                            ui.spacing_mut().item_spacing.y = 3.0;
                             ui.add(egui::Label::new(RichText::new(w.root.display().to_string()).strong()).truncate());
                             how_it_is(ui, s);
                         });

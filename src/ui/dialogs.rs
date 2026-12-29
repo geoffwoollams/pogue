@@ -1,5 +1,5 @@
 //! Dialogs: installing, ISO steps, uninstalling, versions, settings, self-install and self-update.
-use super::Dim;
+use super::{theme, Dim, Listed};
 use super::Roomy;
 use super::fonts::Weight;
 use super::removal::Boxes;
@@ -128,14 +128,10 @@ pub const SECTIONS: &[(&str, &str)] = &[
 fn modal(ctx: &egui::Context, id: &str, width: f32, add: impl FnOnce(&mut egui::Ui) -> Outcome) -> bool {
     let mut close = false;
     // closed by its buttons or Escape (not by a click beside it: that loses what was typed)
-    egui::Modal::new(egui::Id::new(id)).show(ctx, |ui| {
-        egui::Frame::default().inner_margin(egui::Margin::symmetric(14, 12)).show(ui, |ui| {
-            ui.set_width(width);
-            ui.spacing_mut().item_spacing.y = 8.0;
-            if let Outcome::Close = add(ui) {
-                close = true;
-            }
-        });
+    theme::modal(ctx, id, width, |ui| {
+        if let Outcome::Close = add(ui) {
+            close = true;
+        }
     });
     close || ctx.input(|i| i.key_pressed(egui::Key::Escape))
 }
@@ -165,21 +161,21 @@ impl Gui {
         let close = match &mut d {
             Dialog::Install { path, is_file, info, existing, same, launcher } => {
                 let (path, is_file) = (path.clone(), *is_file);
-                modal(ctx, "install", 480.0, |ui| self.install_dialog(ui, &path, is_file, info, existing, same, launcher))
+                modal(ctx, "install", 520.0, |ui| self.install_dialog(ui, &path, is_file, info, existing, same, launcher))
             }
-            Dialog::Found { items, launcher } => modal(ctx, "found", 560.0, |ui| self.found_dialog(ui, items, launcher)),
-            Dialog::EarlierSaves(e) => modal(ctx, "earliersaves", 560.0, |ui| self.earlier_saves_dialog(ui, e)),
-            Dialog::FromFolders { hidden } => modal(ctx, "fromfolders", 620.0, |ui| self.from_folders_dialog(ui, hidden)),
-            Dialog::AddMany { rows, launcher } => modal(ctx, "addmany", 620.0, |ui| self.add_many_dialog(ui, rows, launcher)),
+            Dialog::Found { items, launcher } => modal(ctx, "found", 620.0, |ui| self.found_dialog(ui, items, launcher)),
+            Dialog::EarlierSaves(e) => modal(ctx, "earliersaves", 620.0, |ui| self.earlier_saves_dialog(ui, e)),
+            Dialog::FromFolders { hidden } => modal(ctx, "fromfolders", 680.0, |ui| self.from_folders_dialog(ui, hidden)),
+            Dialog::AddMany { rows, launcher } => modal(ctx, "addmany", 680.0, |ui| self.add_many_dialog(ui, rows, launcher)),
             Dialog::NetSend { ids, saves, saves_only, peer } => {
                 let (ids, saves_only) = (ids.clone(), *saves_only);
-                modal(ctx, "netsend", 520.0, |ui| self.send_dialog(ui, &ids, saves, saves_only, peer))
+                modal(ctx, "netsend", 580.0, |ui| self.send_dialog(ui, &ids, saves, saves_only, peer))
             }
             Dialog::ImportBundle { path, manifest, rows, launcher } =>
-                modal(ctx, "importbundle", 620.0, |ui| self.import_bundle_dialog(ui, path, manifest, rows, launcher)),
+                modal(ctx, "importbundle", 680.0, |ui| self.import_bundle_dialog(ui, path, manifest, rows, launcher)),
             Dialog::IsoChoose { insp, choice, prefix, title, launcher } => {
                 let insp = insp.clone();
-                let close = modal(ctx, "iso", 520.0, |ui| self.iso_choose_dialog(ui, &insp, choice, prefix, title, launcher));
+                let close = modal(ctx, "iso", 580.0, |ui| self.iso_choose_dialog(ui, &insp, choice, prefix, title, launcher));
                 if close && self.dialog.is_none() && !self.iso_job_started {
                     // cancelled: let go of the disc
                     iso::unmount(&insp.mount);
@@ -190,22 +186,22 @@ impl Gui {
             }
             Dialog::IsoPick { installed, choice } => {
                 let inst = installed.clone();
-                modal(ctx, "isopick", 520.0, |ui| self.iso_pick_dialog(ui, &inst, choice))
+                modal(ctx, "isopick", 580.0, |ui| self.iso_pick_dialog(ui, &inst, choice))
             }
             Dialog::Uninstall { app, boxes } => {
                 let app = app.clone();
-                modal(ctx, "uninstall", 500.0, |ui| self.uninstall_dialog(ui, &app, boxes))
+                modal(ctx, "uninstall", 560.0, |ui| self.uninstall_dialog(ui, &app, boxes))
             }
             Dialog::RemoveVersion { app, slot, boxes } => {
                 let (app, slot) = (app.clone(), slot.clone());
-                modal(ctx, "rmver", 440.0, |ui| {
+                modal(ctx, "rmver", 480.0, |ui| {
                     ui.heading(t!("Remove version {slot}?", slot));
                     let title = self.title_of(&app);
                     ui.label(t!("This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one.", title, slot));
                     self.removal_boxes(ui, &title, boxes, &t!("Also move the saves and settings of version {slot} to the Trash", slot));
                     ui.add_space(8.0);
                     ui.horizontal(|ui| {
-                        if ui.button(RichText::new(t!("Remove")).color(super::theme::red(ui))).clicked() {
+                        if ui.button(RichText::new(t!("Remove")).color(theme::red(ui))).clicked() {
                             self.remove_game(&app, Some(&slot), boxes);
                             return Outcome::Close;
                         }
@@ -215,7 +211,7 @@ impl Gui {
             }
             Dialog::SubmitLog { app, log, note } => {
                 let (app, log) = (app.clone(), log.clone());
-                modal(ctx, "submitlog", 480.0, |ui| {
+                modal(ctx, "submitlog", 520.0, |ui| {
                     ui.heading(t!("Send the last log of {title}?", title = self.title_of(&app)));
                     ui.label(t!("For a game that went wrong without an error: it stopped, froze, showed nothing or misbehaved. \
                               Pogue's developer gets the log of its last run with the versions of Pogue, wine-pogue and the game, \
@@ -223,7 +219,7 @@ impl Gui {
                     ui.add_space(4.0);
                     ui.label(t!("What happened? (optional)"));
                     ui.add(egui::TextEdit::multiline(note).desired_rows(4).desired_width(f32::INFINITY)
-                        .hint_text(t!("e.g. a black screen after the intro; it closes when I press Continue")));
+                        .hint_text(t!("e.g. a black screen after the intro; it closes when I press Continue")).roomy());
                     ui.add_space(8.0);
                     ui.horizontal(|ui| {
                         if ui.button(t!("Send")).clicked() {
@@ -238,7 +234,7 @@ impl Gui {
             }
             Dialog::Export { app, saves, net, appimage } => {
                 let app = app.clone();
-                modal(ctx, "export", 480.0, |ui| {
+                modal(ctx, "export", 520.0, |ui| {
                     let title = match &app.slot { Some(_) => format!("{} {}", self.title_of(&app), app.version.as_deref().unwrap_or("")), None => self.title_of(&app) };
                     ui.heading(t!("Export {title}", title = title.trim()));
                     // only Store apps can be an AppImage or have their network blocked: other games write beside their
@@ -258,7 +254,7 @@ impl Gui {
                         if let Some(n) = net {
                             ui.label(t!("Network:")).on_hover_text(t!("What the copy can reach. BLOCK_NET, LOCAL_NET and INTERNET_ONLY in game.conf change it later."));
                             ui.indent("net", |ui| for each in Net::ALL {
-                                ui.radio_value(n, each, crate::i18n::tr(each.label())).on_hover_text(crate::i18n::tr(each.about()));
+                                theme::radio(ui, n, each, crate::i18n::tr(each.label())).on_hover_text(crate::i18n::tr(each.about()));
                             });
                         }
                         super::check(ui, appimage, t!("Make one AppImage file"))
@@ -280,7 +276,7 @@ impl Gui {
                 // the app as the library has it now (an option or launcher changed since the menu opened)
                 let app = self.apps.iter().find(|a| a.id() == app.id()).cloned().unwrap_or_else(|| app.clone());
                 let max_h = ctx.screen_rect().height() * 0.7;
-                modal(ctx, "gamemenu", 380.0, |ui| {
+                modal(ctx, "gamemenu", 440.0, |ui| {
                     ui.heading(self.title_of(&app));
                     if let Some(v) = self.version_label(&app) {
                         ui.dim(t!("Version {v}", v));
@@ -296,7 +292,7 @@ impl Gui {
             Dialog::ExportAppx { app, frameworks, extras } => {
                 let app = app.clone();
                 let extras = extras.clone();
-                modal(ctx, "exportappx", 480.0, |ui| {
+                modal(ctx, "exportappx", 520.0, |ui| {
                     let title = match &app.slot { Some(_) => format!("{} {}", self.title_of(&app), app.version.as_deref().unwrap_or("")), None => self.title_of(&app) };
                     ui.heading(t!("Export {title} to .appx", title = title.trim()));
                     ui.label(t!("Packs the game's package folder into one package file again, to keep or install on another computer. \
@@ -325,27 +321,27 @@ impl Gui {
                     }).inner
                 })
             }
-            Dialog::FileTypes { conflicts } => modal(ctx, "filetypes", 500.0, |ui| self.file_types_dialog(ui, conflicts)),
-            Dialog::AddWindows(form) => modal(ctx, "addwindows", 520.0, |ui| self.add_windows_dialog(ui, form)),
+            Dialog::FileTypes { conflicts } => modal(ctx, "filetypes", 560.0, |ui| self.file_types_dialog(ui, conflicts)),
+            Dialog::AddWindows(form) => modal(ctx, "addwindows", 580.0, |ui| self.add_windows_dialog(ui, form)),
             Dialog::AddOs { found, title, launcher } => {
                 let found = found.clone();
-                modal(ctx, "addos", 520.0, |ui| self.add_os_dialog(ui, &found, title, launcher))
+                modal(ctx, "addos", 580.0, |ui| self.add_os_dialog(ui, &found, title, launcher))
             }
             Dialog::InstallOs { media, title, name, key, launcher } => {
                 let media = media.clone();
-                modal(ctx, "installos", 540.0, |ui| self.install_os_dialog(ui, &media, title, name, key, launcher))
+                modal(ctx, "installos", 600.0, |ui| self.install_os_dialog(ui, &media, title, name, key, launcher))
             }
             Dialog::TuneOs { id } => {
                 let id = id.clone();
-                modal(ctx, "tuneos", 520.0, |ui| self.tune_os_dialog(ui, &id))
+                modal(ctx, "tuneos", 580.0, |ui| self.tune_os_dialog(ui, &id))
             }
-            Dialog::WinPick { found, choice } => modal(ctx, "winpick", 540.0, |ui| self.win_pick_dialog(ui, found, choice)),
+            Dialog::WinPick { found, choice } => modal(ctx, "winpick", 600.0, |ui| self.win_pick_dialog(ui, found, choice)),
             Dialog::RemoveOther { app, boxes } => {
                 let app = app.clone();
-                modal(ctx, "removeother", 500.0, |ui| self.remove_other_dialog(ui, &app, boxes))
+                modal(ctx, "removeother", 560.0, |ui| self.remove_other_dialog(ui, &app, boxes))
             }
             Dialog::AddVersionChoice => {
-                modal(ctx, "addver", 420.0, |ui| {
+                modal(ctx, "addver", 460.0, |ui| {
                     ui.heading(t!("Add a version"));
                     ui.label(t!("Choose another version of this app. It is kept beside the others, with saves, settings and logs of its own."));
                     ui.add_space(8.0);
@@ -364,9 +360,9 @@ impl Gui {
             }
             Dialog::Rename { name, text } => {
                 let name = name.clone();
-                modal(ctx, "rename", 380.0, |ui| {
+                modal(ctx, "rename", 440.0, |ui| {
                     ui.heading(t!("Rename"));
-                    let r = ui.text_edit_singleline(text);
+                    let r = ui.add(egui::TextEdit::singleline(text).desired_width(f32::INFINITY).roomy());
                     super::text_nav(ui, &r, text);
                     // the field to start with; the arrows can leave it for the buttons
                     if ui.memory(|m| m.focused().is_none()) {
@@ -391,22 +387,22 @@ impl Gui {
                 })
             }
             Dialog::Family { page } => {
-                let width = (ctx.screen_rect().width() - 80.0).clamp(240.0, 640.0);
+                let width = theme::room(ctx).x.min(680.0);
                 modal(ctx, "family", width, |ui| self.family_dialog(ui, page))
             }
-            Dialog::Nearby { game } => modal(ctx, "nearby", 560.0, |ui| self.nearby_dialog(ui, game)),
-            Dialog::UpdatesFound { what } => modal(ctx, "updatesfound", 440.0, |ui| self.updates_dialog(ui, what)),
+            Dialog::Nearby { game } => modal(ctx, "nearby", 620.0, |ui| self.nearby_dialog(ui, game)),
+            Dialog::UpdatesFound { what } => modal(ctx, "updatesfound", 480.0, |ui| self.updates_dialog(ui, what)),
             Dialog::Settings { section } => {
-                let close = modal(ctx, "settings", 760.0, |ui| self.settings_dialog(ui, section));
+                let close = modal(ctx, "settings", 860.0, |ui| self.settings_dialog(ui, section));
                 // Escape: what was ticked is kept
                 if close {
                     self.settings.save();
                 }
                 close
             }
-            Dialog::Welcome(form) => modal(ctx, "welcome", 600.0, |ui| self.welcome_dialog(ui, form)),
+            Dialog::Welcome(form) => modal(ctx, "welcome", 660.0, |ui| self.welcome_dialog(ui, form)),
             Dialog::Tutorial(form) => {
-                let close = modal(ctx, "tutorial", 620.0, |ui| self.tutorial_dialog(ui, form));
+                let close = modal(ctx, "tutorial", 680.0, |ui| self.tutorial_dialog(ui, form));
                 if close {
                     self.tutorial_done(form);
                 }
@@ -414,7 +410,7 @@ impl Gui {
             }
             Dialog::SelfUpdate(rel) => {
                 let rel = rel.clone();
-                modal(ctx, "selfupdate", 480.0, |ui| {
+                modal(ctx, "selfupdate", 520.0, |ui| {
                     ui.heading(t!("Pogue {version} is available", version = rel.tag_name.trim_start_matches('v')));
                     ui.label(t!("You have {version}.", version = selfinstall::version()));
                     if let Some(body) = rel.body.as_ref().filter(|b| !b.trim().is_empty()) {
@@ -440,13 +436,13 @@ impl Gui {
                     }).inner
                 })
             }
-            Dialog::AndroidFirst { files, size } => modal(ctx, "androidfirst", 500.0, |ui| self.android_first_dialog(ui, files, *size)),
-            Dialog::ConsoleFirst { console, places, size } => modal(ctx, "consolefirst", 480.0, |ui| self.console_first_dialog(ui, *console, places, *size)),
-            Dialog::Several(s) => modal(ctx, "several", 480.0, |ui| self.several_dialog(ui, s)),
-            Dialog::Bios { play, looked } => modal(ctx, "bios", 480.0, |ui| self.bios_dialog(ui, play, looked)),
-            Dialog::Trust { app } => modal(ctx, "trust", 480.0, |ui| self.trust_dialog(ui, app)),
-            Dialog::AndroidAllow { needs, files, play } => modal(ctx, "androidallow", 480.0, |ui| self.android_allow_dialog(ui, needs, files, play)),
-            Dialog::NetAnyway { app } => modal(ctx, "netanyway", 480.0, |ui| {
+            Dialog::AndroidFirst { files, size } => modal(ctx, "androidfirst", 560.0, |ui| self.android_first_dialog(ui, files, *size)),
+            Dialog::ConsoleFirst { console, places, size } => modal(ctx, "consolefirst", 520.0, |ui| self.console_first_dialog(ui, *console, places, *size)),
+            Dialog::Several(s) => modal(ctx, "several", 520.0, |ui| self.several_dialog(ui, s)),
+            Dialog::Bios { play, looked } => modal(ctx, "bios", 520.0, |ui| self.bios_dialog(ui, play, looked)),
+            Dialog::Trust { app } => modal(ctx, "trust", 520.0, |ui| self.trust_dialog(ui, app)),
+            Dialog::AndroidAllow { needs, files, play } => modal(ctx, "androidallow", 520.0, |ui| self.android_allow_dialog(ui, needs, files, play)),
+            Dialog::NetAnyway { app } => modal(ctx, "netanyway", 520.0, |ui| {
                 ui.heading(t!("Start {title} without a network limit?", title = self.title_of(app)));
                 if let Some(g) = &app.other {
                     ui.label(crate::others::not_limited(g, self.settings.games_net));
@@ -463,13 +459,13 @@ impl Gui {
                     if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
                 }).inner
             }),
-            Dialog::ConfirmRemoveSelf => modal(ctx, "rmself", 440.0, |ui| {
+            Dialog::ConfirmRemoveSelf => modal(ctx, "rmself", 480.0, |ui| {
                 ui.heading(t!("Remove Pogue from this computer?"));
                 ui.label(t!("This removes its menu entry, file associations and its copy in ~/.local/share/pogue/bin. \
                           Your games, their saves and wine-pogue stay; launchers made for games keep needing it, so remove those first if you won't reinstall. \
                           Starting Pogue again installs it again."));
                 ui.horizontal(|ui| {
-                    if ui.button(RichText::new(t!("Remove")).color(super::theme::red(ui))).clicked() {
+                    if ui.button(RichText::new(t!("Remove")).color(theme::red(ui))).clicked() {
                         match selfinstall::uninstall() {
                             Ok(()) => self.banner(Level::Info, t!("Pogue is no longer in the menu. This window keeps running until you close it.")),
                             Err(e) => self.banner(Level::Error, e),
@@ -502,13 +498,13 @@ impl Gui {
         let info = match info {
             Ok(i) => i.clone(),
             Err(e) => {
-                ui.colored_label(super::theme::red(ui), e);
+                ui.colored_label(theme::red(ui), e);
                 return if ui.button(t!("Close")).clicked() { Outcome::Close } else { Outcome::Keep };
             }
         };
-        ui.label(RichText::new(&info.display_name).size(18.0).title());
+        ui.label(RichText::new(&info.display_name).size(theme::TITLE).title());
         ui.label(format!("{} {}", info.name, info.version));
-        ui.add(egui::Label::new(RichText::new(path.display().to_string()).color(super::theme::dim(ui))).truncate());
+        ui.add(egui::Label::new(RichText::new(path.display().to_string()).color(theme::dim(ui))).truncate());
         if is_file {
             ui.dim(t!("The package is unpacked once into wine-pogue's packages folder; the file itself isn't changed."));
         } else {
@@ -522,9 +518,9 @@ impl Gui {
             ui.label(if existing.len() == 1 { t!("{title} is set up already (version {version}).", title = self.title_of(first), version = ver(first)) }
                      else { tn!(existing.len(), "{title} is set up already, in {n} version.", "{title} is set up already, in {n} versions.", title = self.title_of(first)) });
             for (i, a) in existing.iter().enumerate() {
-                ui.radio_value(same, SameName::Replace(i), t!("Update {version} to this one, keeping its saves", version = ver(a)));
+                theme::radio(ui, same, SameName::Replace(i), t!("Update {version} to this one, keeping its saves", version = ver(a)));
             }
-            ui.radio_value(same, SameName::AddVersion, if has_slot { t!("Set up version {slot} again from this", slot) }
+            theme::radio(ui, same, SameName::AddVersion, if has_slot { t!("Set up version {slot} again from this", slot) }
                                                        else { t!("Add it as a new version, {slot}, ready beside the others: its own prefix, saves, settings and logs", slot) });
             if *same == SameName::AddVersion && !has_slot {
                 ui.dim(t!("A new version is set up once, now, in a prefix of its own (a few hundred MB), so it starts without any setup."));
@@ -558,7 +554,7 @@ impl Gui {
                     None => format!("{} {}", f.info.display_name, f.info.version),
                 };
                 super::check(ui, on, label);
-                ui.add(egui::Label::new(RichText::new(f.dir.display().to_string()).color(super::theme::dim(ui)).size(11.5)).truncate());
+                ui.add(egui::Label::new(RichText::new(f.dir.display().to_string()).color(theme::dim(ui)).size(theme::SMALL)).truncate());
             }
         }));
         ui.dim(t!("Another version of an app that is already set up is added beside it, ready to play, with its own saves."));
@@ -609,9 +605,9 @@ impl Gui {
         if !insp.installers.is_empty() {
             ui.label(t!("Run its installer, then set up what it installs:"));
             let was = *choice;
-            egui::ComboBox::from_id_salt("exe").width(440.0)
+            egui::ComboBox::from_id_salt("exe").width(theme::fits(ui, 440.0))
                 .selected_text(insp.installers.get(*choice).and_then(|p| p.strip_prefix(&insp.mount.dir).ok()).map(|p| p.display().to_string()).unwrap_or_default())
-                .show_ui(ui, |ui| {
+                .list(ui, |ui| {
                     for (i, p) in insp.installers.iter().enumerate() {
                         ui.selectable_value(choice, i, p.strip_prefix(&insp.mount.dir).unwrap_or(p).display().to_string());
                     }
@@ -624,7 +620,7 @@ impl Gui {
             }
             ui.horizontal(|ui| {
                 ui.label(t!("Game"));
-                let r = ui.text_edit_singleline(title);
+                let r = ui.add(egui::TextEdit::singleline(title).desired_width(360.0).roomy());
                 super::text_nav(ui, &r, title);
             });
             super::check(ui, launcher, t!("Add a launcher to the applications menu and the desktop"));
@@ -686,12 +682,12 @@ impl Gui {
             ui.label(t!("Found in the installer's prefix:"));
             let n = inst.candidates.len();
             for (i, c) in inst.candidates.iter().enumerate() {
-                ui.radio_value(choice, i, t!("{name} {version} (from {how})", name = c.info.display_name, version = c.info.version, how = c.how));
-                ui.add(egui::Label::new(RichText::new(c.dir.display().to_string()).color(super::theme::dim(ui)).size(11.5)).truncate());
+                theme::radio(ui, choice, i, t!("{name} {version} (from {how})", name = c.info.display_name, version = c.info.version, how = c.how));
+                ui.add(egui::Label::new(RichText::new(c.dir.display().to_string()).color(theme::dim(ui)).size(theme::SMALL)).truncate());
             }
             for (i, p) in inst.programs.iter().enumerate() {
-                ui.radio_value(choice, n + i, t!("{name} (a Windows game, from {how})", name = p.name, how = p.how));
-                ui.add(egui::Label::new(RichText::new(p.exe.display().to_string()).color(super::theme::dim(ui)).size(11.5)).truncate());
+                theme::radio(ui, choice, n + i, t!("{name} (a Windows game, from {how})", name = p.name, how = p.how));
+                ui.add(egui::Label::new(RichText::new(p.exe.display().to_string()).color(theme::dim(ui)).size(theme::SMALL)).truncate());
             }
         }
         ui.add_space(8.0);
@@ -768,7 +764,7 @@ impl Gui {
     /// The buttons of the windows that remove a whole game.
     pub(super) fn remove_buttons(&mut self, ui: &mut egui::Ui, app: &App, boxes: &Boxes, remove: &str) -> Outcome {
         ui.horizontal(|ui| {
-            if ui.add_enabled(!self.is_running(app), egui::Button::new(RichText::new(remove).color(super::theme::red(ui))))
+            if ui.add_enabled(!self.is_running(app), egui::Button::new(RichText::new(remove).color(theme::red(ui))))
                 .on_disabled_hover_text(t!("Close the game first")).clicked() {
                 self.remove_game(app, None, boxes);
                 return Outcome::Close;
@@ -810,7 +806,7 @@ impl Gui {
     }
 
     fn file_types_settings(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new(t!("Windows programs")).bold());
+        theme::headline(ui, t!("Windows programs"));
         let before = self.settings.wine_default;
         super::check(ui, &mut self.settings.wine_default, t!("Open Windows programs (.exe, .msi) with wine-pogue"));
         ui.dim(t!("Double-clicking one on the desktop runs it with wine-pogue's Wine, in a Wine prefix kept for these \
@@ -819,8 +815,7 @@ impl Gui {
             self.settings.save();
             selfinstall::set_wine_default(self.settings.wine_default);
         }
-        ui.add_space(10.0);
-        ui.label(RichText::new(t!("File types and links")).bold());
+        theme::headline(ui, t!("File types and links"));
         ui.dim(t!("Games that open files or links (a save file, a game's own link scheme) can be the desktop's app for them."));
         let before = self.settings.register_file_types;
         super::check(ui, &mut self.settings.register_file_types, t!("Open them with their apps from the desktop"));
@@ -839,7 +834,7 @@ impl Gui {
         // the list takes the rest of the section's height (the settings' own scroll area is its clip)
         let rest = (ui.clip_rect().bottom() - ui.cursor().top() - 14.0).max(170.0);
         egui::ScrollArea::vertical().drag_to_scroll(false).max_height(rest).auto_shrink([false, true]).id_salt("filetypes").show(ui, |ui| super::in_view(ui, |ui| {
-            egui::Grid::new("filetypes_grid").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
+            egui::Grid::new("filetypes_grid").num_columns(2).spacing([14.0, 7.0]).show(ui, |ui| {
                 for (key, h) in &handled {
                     let name = if crate::assoc::is_scheme(key) { format!("{key}//") } else { key.clone() };
                     let tip = if known.as_ref().map(|k| k.knows(key)).unwrap_or(false) { t!("{description} (another app opens this already)", description = h.description) } else { h.description.clone() };
@@ -847,7 +842,7 @@ impl Gui {
                     let cur = self.state.file_owners.get(key).cloned().unwrap_or_default();
                     let cur_label = h.decls.iter().find(|d| d.app_id == cur).map(|d| d.label.clone()).unwrap_or_else(|| t!("Nobody").into());
                     let mut chosen = cur.clone();
-                    egui::ComboBox::from_id_salt(("owner", key)).selected_text(cur_label).width(260.0).show_ui(ui, |ui| {
+                    egui::ComboBox::from_id_salt(("owner", key)).selected_text(cur_label).width(theme::fits(ui, 260.0)).list(ui, |ui| {
                         ui.selectable_value(&mut chosen, String::new(), t!("Nobody (leave it to the desktop)"));
                         for d in &h.decls {
                             ui.selectable_value(&mut chosen, d.app_id.clone(), &d.label);
@@ -869,7 +864,7 @@ impl Gui {
     }
 
     pub(super) fn sources_settings(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new(t!("Games from other launchers")).bold());
+        theme::headline(ui, t!("Games from other launchers"));
         ui.dim(t!("Tick a launcher to show the games it has installed in the library: the list keeps itself up to date. They start through the launcher, without its window."));
         let mut changed = false;
         ui.horizontal_wrapped(|ui| {
@@ -915,23 +910,38 @@ impl Gui {
         // the sections on the left, the one chosen on the right. Keyboard and controller order: the sections down to
         // the chosen one, its settings, then the sections after it; a section the arrows (or Tab) reach is shown, so
         // Down goes through every setting in turn and Up through the sections
-        let height = (ui.ctx().screen_rect().height() - 170.0).clamp(160.0, 560.0);
+        let gap = ui.spacing().item_spacing.y;
+        let height = (theme::room(ui.ctx()).y - 2.0 * theme::HIGH - 3.0 * gap - 4.0).clamp(160.0, 600.0);
         let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), height), egui::Sense::hover());
-        let list_w = 180.0;
+        // (as wide as the longest of their names)
+        let font = egui::FontId::new(theme::LARGE, egui::TextStyle::Button.resolve(ui.style()).family);
+        let longest = SECTIONS.iter().map(|(icon, name)| ui.painter().layout_no_wrap(format!("{icon}  {}", crate::i18n::tr(name)), font.clone(), egui::Color32::WHITE).size().x).fold(0.0, f32::max);
+        let list_w = (longest.ceil() + 2.0 * theme::BUTTON_PAD.x + 1.0).clamp(206.0, 270.0);
         let list_rect = egui::Rect::from_min_size(rect.min, egui::vec2(list_w, height));
         // the settings well clear of the line between: 28 points on its right
         let body_rect = egui::Rect::from_min_max(egui::pos2(rect.min.x + list_w + 40.0, rect.min.y), rect.max);
         ui.painter().vline(rect.min.x + list_w + 12.0, rect.y_range(), ui.visuals().widgets.noninteractive.bg_stroke);
         let mut list = ui.new_child(egui::UiBuilder::new().max_rect(list_rect).layout(egui::Layout::top_down_justified(egui::Align::Min)));
+        // (all of them, also in a low window)
+        let high = (height / SECTIONS.len() as f32 - 4.0).min(42.0);
         list.spacing_mut().item_spacing.y = 4.0;
+        list.spacing_mut().button_padding.y = 2.0;
+        list.spacing_mut().interact_size.y = high;
         let chosen = *section;
         let mut picked = None;
         // the arrows or Tab (not a click) moved onto another section: it's shown
         let by_keys = ui.ctx().data(|d| d.get_temp::<bool>(egui::Id::new(super::FOCUS_MOVED))).unwrap_or(false);
         let mut tab = |list: &mut egui::Ui, i: usize| {
             let (icon, name) = SECTIONS[i];
-            let r = list.add(egui::Button::new(RichText::new(format!("{icon}  {}", crate::i18n::tr(name))).size(15.0)).selected(i == chosen)
-                .frame(i == chosen).min_size(egui::vec2(list_w, 34.0)));
+            let mut text = RichText::new(format!("{icon}  {}", crate::i18n::tr(name))).size(theme::LARGE);
+            if i == chosen {
+                text = text.color(list.visuals().selection.stroke.color);
+            }
+            // (as wide without its frame as with it, so that the words stand under each other)
+            if i != chosen {
+                list.visuals_mut().widgets.inactive.weak_bg_fill = egui::Color32::TRANSPARENT;
+            }
+            let r = list.add(theme::choice(text, i == chosen).min_size(egui::vec2(list_w, high)).truncate());
             if focus_section && i == chosen {
                 r.request_focus();
             }
@@ -950,7 +960,6 @@ impl Gui {
             None => egui::ScrollArea::vertical(),
         }.drag_to_scroll(false).max_height(height).auto_shrink([false, false]).id_salt(("settings_scroll", chosen))
             .show(&mut body, |ui| super::in_view(ui, |ui| {
-                ui.spacing_mut().item_spacing.y = 8.0;
                 match chosen {
                     0 => self.general_settings(ui),
                     1 => self.library_settings(ui),
@@ -971,7 +980,7 @@ impl Gui {
         if let Some(i) = picked {
             *section = i;
         }
-        ui.add_space(8.0);
+        ui.add_space(4.0);
         ui.horizontal(|ui| {
             if ui.button(RichText::new(t!("Done")).bold()).clicked() {
                 return self.settings_done();
@@ -982,7 +991,7 @@ impl Gui {
     }
 
     fn general_settings(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new(t!("Language")).bold());
+        theme::headline(ui, t!("Language"));
         let before = self.settings.language.clone();
         let shown = |l: &crate::i18n::Language| if l.code == "en" { l.name.to_string() } else { format!("{} ({})", l.name, l.english) };
         let os = crate::i18n::os_language().and_then(|c| crate::i18n::LANGUAGES.iter().find(|l| l.code == c)).map(shown)
@@ -991,7 +1000,7 @@ impl Gui {
             Some(c) => crate::i18n::LANGUAGES.iter().find(|l| &l.code == c).map(shown).unwrap_or_else(|| c.clone()),
             None => t!("The system's ({language})", language = os),
         };
-        egui::ComboBox::from_id_salt("language").selected_text(selected).width(280.0).show_ui(ui, |ui| {
+        egui::ComboBox::from_id_salt("language").selected_text(selected).width(theme::fits(ui, 280.0)).list(ui, |ui| {
             ui.selectable_value(&mut self.settings.language, None, t!("The system's ({language})", language = os));
             for l in crate::i18n::LANGUAGES {
                 ui.selectable_value(&mut self.settings.language, Some(l.code.to_string()), shown(l));
@@ -1002,16 +1011,15 @@ impl Gui {
             super::fonts::language_changed(ui.ctx());
             self.settings.save();
         }
-        ui.add_space(6.0);
-        ui.label(RichText::new(t!("Appearance")).bold());
+        theme::headline(ui, t!("Appearance"));
         let before = self.settings.theme;
         ui.horizontal(|ui| {
-            ui.radio_value(&mut self.settings.theme, crate::settings::Theme::System, t!("Follow the desktop"));
-            ui.radio_value(&mut self.settings.theme, crate::settings::Theme::Light, t!("Light"));
-            ui.radio_value(&mut self.settings.theme, crate::settings::Theme::Dark, t!("Dark"));
+            theme::radio(ui, &mut self.settings.theme, crate::settings::Theme::System, t!("Follow the desktop"));
+            theme::radio(ui, &mut self.settings.theme, crate::settings::Theme::Light, t!("Light"));
+            theme::radio(ui, &mut self.settings.theme, crate::settings::Theme::Dark, t!("Dark"));
         });
         if before != self.settings.theme {
-            super::apply_theme(ui.ctx(), self.settings.theme);
+            theme::choose(ui.ctx(), self.settings.theme);
             self.settings.save();
         }
         super::check(ui, &mut self.settings.backdrop_art, t!("Show the selected game's artwork behind the library"));
@@ -1028,8 +1036,7 @@ impl Gui {
         });
         super::check(ui, &mut self.settings.reduce_motion, t!("Reduce motion"))
             .on_hover_text(t!("Tiles change without sliding."));
-        ui.add_space(6.0);
-        ui.label(RichText::new(t!("Library and playing")).bold());
+        theme::headline(ui, t!("Library and playing"));
         super::check(ui, &mut self.settings.show_hidden, t!("Show hidden apps in the library"));
         super::check(ui, &mut self.settings.install_launcher, t!("Add new games to the applications menu"))
             .on_hover_text(t!("The choice the install dialog starts with"));
@@ -1047,8 +1054,7 @@ impl Gui {
         self.login_settings(ui);
         ui.add_space(6.0);
         self.location_settings(ui);
-        ui.add_space(6.0);
-        ui.label(RichText::new(t!("Crash reports and analytics")).bold());
+        theme::headline(ui, t!("Crash reports and analytics"));
         if crate::arcade::is_on() {
             ui.dim(t!("In arcade mode, crash reports go to Pogue Manager. From there you can send them to Pogue's developer."));
         } else if super::check(ui, &mut self.settings.auto_submit_reports, t!("Send crash reports to the developer automatically")).changed() {
@@ -1060,7 +1066,7 @@ impl Gui {
                 self.settings.save();
                 crate::analytics::send_if_on();
             }
-            if ui.small_button(t!("Show what's sent")).on_hover_text(t!("Opens what analytics would send now, in your text editor")).clicked() {
+            if ui.button(t!("Show what's sent")).on_hover_text(t!("Opens what analytics would send now, in your text editor")).clicked() {
                 show_analytics();
             }
         });
@@ -1100,7 +1106,7 @@ impl Gui {
     /// (parental controls).
     fn profile_settings(&mut self, ui: &mut egui::Ui) {
         ui.dim(t!("Games see you signed in to this Microsoft and Xbox account. Nothing reaches Microsoft: wine-pogue answers for it. Used from each game's next start."));
-        ui.label(RichText::new(t!("Gamertag")).bold());
+        theme::headline(ui, t!("Gamertag"));
         ui.horizontal(|ui| {
             let r = ui.add(egui::TextEdit::singleline(&mut self.settings.gamertag).desired_width(260.0).char_limit(crate::util::GAMERTAG_MAX)
                 .hint_text(crate::util::default_gamertag()).roomy());
@@ -1116,9 +1122,9 @@ impl Gui {
         let seen = crate::util::clean_gamertag(typed);
         if !typed.is_empty() && seen != typed {
             let name = if seen.is_empty() { crate::util::default_gamertag() } else { seen };
-            ui.colored_label(ui.visuals().warn_fg_color, t!("Games will see {name}.", name));
+            ui.colored_label(theme::warn(ui), t!("Games will see {name}.", name));
         }
-        ui.label(RichText::new(t!("Profile picture")).bold());
+        theme::headline(ui, t!("Profile picture"));
         ui.horizontal(|ui| {
             if let Some(p) = self.settings.gamerpic_file() {
                 let (r, _) = ui.allocate_exact_size(egui::vec2(96.0, 96.0), egui::Sense::hover());
@@ -1141,8 +1147,7 @@ impl Gui {
         ui.add_space(6.0);
         self.visible_settings(ui);
         self.skin_settings(ui);
-        ui.add_space(6.0);
-        ui.label(RichText::new(t!("Parental controls")).bold());
+        theme::headline(ui, t!("Parental controls"));
         ui.dim(t!("What games may do online. Games that check Xbox Live's privileges (most do) follow these: switched off, they act as for a child's account."));
         for p in crate::settings::PRIVILEGES {
             let mut allowed = !self.settings.denied.iter().any(|d| d == p.key);
@@ -1155,11 +1160,11 @@ impl Gui {
             }
         }
         ui.horizontal(|ui| {
-            if ui.small_button(t!("Allow everything")).clicked() {
+            if ui.button(t!("Allow everything")).clicked() {
                 self.settings.denied.clear();
                 self.settings.save();
             }
-            if ui.small_button(t!("Allow nothing")).clicked() {
+            if ui.button(t!("Allow nothing")).clicked() {
                 self.settings.denied = crate::settings::PRIVILEGES.iter().map(|p| p.key.to_string()).collect();
                 self.settings.save();
             }
@@ -1168,10 +1173,10 @@ impl Gui {
 
     /// The Minecraft skin: its picture from the front, choosing and removing it, and its arms.
     fn skin_settings(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new(t!("Minecraft skin")).bold());
+        theme::headline(ui, t!("Minecraft skin"));
         ui.horizontal(|ui| {
             let (r, _) = ui.allocate_exact_size(egui::vec2(96.0, 192.0), egui::Sense::hover());
-            ui.painter().rect_filled(r, 8.0, ui.visuals().extreme_bg_color);
+            ui.painter().rect_filled(r, 8.0, theme::tile(ui));
             if let Some(tex) = self.skin_preview(ui.ctx()) {
                 // whole multiples of the skin's pixels, so they stay square
                 let size = tex.size_vec2();
@@ -1194,8 +1199,8 @@ impl Gui {
                     ui.horizontal(|ui| {
                         ui.label(t!("Arms:"));
                         let before = self.settings.mc_skin_model;
-                        ui.radio_value(&mut self.settings.mc_skin_model, crate::skin::Model::Classic, t!("Classic"));
-                        ui.radio_value(&mut self.settings.mc_skin_model, crate::skin::Model::Slim, t!("Slim"));
+                        theme::radio(ui, &mut self.settings.mc_skin_model, crate::skin::Model::Classic, t!("Classic"));
+                        theme::radio(ui, &mut self.settings.mc_skin_model, crate::skin::Model::Slim, t!("Slim"));
                         if before != self.settings.mc_skin_model {
                             self.settings.save();
                         }
@@ -1246,8 +1251,7 @@ impl Gui {
         super::check(ui, &mut self.settings.update_prefixes_now, t!("After wine-pogue is updated, update every game's prefix at once"))
             .on_hover_text(format!("{}\n\n{}", t!("Off: each game's prefix is updated as it next starts, which makes that start slower once. On: all of them are updated right after the update. While only Pogue's icon is there they always are, one after the other, with everything else going first."),
                                    t!("While this is off and \"Each app gets its own prefix\" is on, only the prefixes that games share are updated without a game starting.")));
-        ui.add_space(6.0);
-        ui.label(RichText::new(t!("Pre-releases")).bold());
+        theme::headline(ui, t!("Pre-releases"));
         let before = self.settings.prereleases;
         super::check(ui, &mut self.settings.prereleases, t!("Update to pre-releases of Pogue and wine-pogue too"))
             .on_hover_text(t!("Test versions, published before a release: newer, but they may have problems. Off again, you stay on the version you have until a release is newer."));
@@ -1268,15 +1272,14 @@ impl Gui {
                 ui.dim(t!("Checking…"));
             }
         });
-        ui.add_space(6.0);
-        ui.label(RichText::new(t!("What games run on")).bold());
+        theme::headline(ui, t!("What games run on"));
         self.updates_inline(ui);
         ui.add_space(6.0);
         self.runners_settings(ui);
         ui.add_space(6.0);
         if let Some(r) = self.check_result.clone() {
             if r.error {
-                ui.colored_label(super::theme::warn(ui), &r.text);
+                ui.colored_label(theme::warn(ui), &r.text);
             } else {
                 ui.label(&r.text);
             }
@@ -1306,7 +1309,7 @@ impl Gui {
             ui.add_space(8.0);
             ui.vertical(|ui| {
                 ui.add_space(10.0);
-                ui.label(RichText::new(paths::NAME).title().size(24.0));
+                ui.label(RichText::new(paths::NAME).title().size(theme::BANNER));
                 ui.label(t!("Version {v}", v = selfinstall::version()));
                 ui.dim(t!("by {author}", author = "Geoff Woollams"));
             });

@@ -2,9 +2,10 @@
 //! Ctrl+click), the transfers offered to this Pogue (a window asking whether to accept, with the pairing code once
 //! accepted from a computer not trusted yet), the code typed when sending, and Settings' Network section. The work is
 //! crate::net's.
+use super::theme::Listed;
 use super::dialogs::{Dialog, Outcome};
 use super::fonts::Weight;
-use super::theme::Dim;
+use super::theme::{Dim, Roomy};
 use super::{Gui, Level, Pick};
 use crate::bundle::SavesPolicy;
 use crate::net::proto::Want;
@@ -209,12 +210,10 @@ impl Gui {
         let title = if o.inc.offer.what == "saves" { t!("Saves from {name}", name = o.inc.name) } else { t!("Games from {name}", name = o.inc.name) };
         egui::Window::new(title).id(egui::Id::new(("net-offer", &o.inc.transfer))).collapsible(false).resizable(false).order(egui::Order::Foreground)
             .pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center() + egui::vec2(20.0 * n as f32, 20.0 * n as f32))
-            .show(ctx, |ui| {
-                ui.set_width(560.0);
-                ui.spacing_mut().item_spacing.y = 8.0;
+            .show(ctx, |ui| super::theme::words(ui, 600.0, |ui| {
                 if let Some((code, _, wrong)) = &o.code {
                     ui.heading(t!("Type this code on {name}", name = o.inc.name));
-                    ui.label(RichText::new(crate::net::pair::show(code)).monospace().size(42.0).strong());
+                    ui.label(RichText::new(crate::net::pair::show(code)).monospace().size(super::theme::CODE).strong());
                     ui.label(t!("Once it's typed there, the games come. This code is for this transfer only."));
                     if let Some(left) = wrong {
                         ui.colored_label(super::theme::warn(ui), tn!(*left as usize, "The code typed there was wrong: {n} try left.",
@@ -255,9 +254,9 @@ impl Gui {
                                             ui.horizontal(|ui| {
                                                 ui.dim(t!("Already here."));
                                                 if g.saves > 0 {
-                                                    ui.radio_value(want, Want::Saves, t!("Take its saves ({size})", size = crate::util::human_size(g.saves)));
+                                                    super::theme::radio(ui, want, Want::Saves, t!("Take its saves ({size})", size = crate::util::human_size(g.saves)));
                                                 }
-                                                ui.radio_value(want, Want::None, t!("Skip"));
+                                                super::theme::radio(ui, want, Want::None, t!("Skip"));
                                             });
                                         } else {
                                             *want = Want::None;
@@ -268,7 +267,7 @@ impl Gui {
                                             let mut on = *want == Want::All;
                                             super::check(ui, &mut on, "");
                                             *want = if on { Want::All } else { Want::None };
-                                            ui.add_enabled(on, egui::TextEdit::singleline(name).desired_width(380.0));
+                                            ui.add_enabled(on, egui::TextEdit::singleline(name).desired_width(380.0).roomy());
                                         });
                                         let size = crate::util::human_size(g.size);
                                         if g.saves > 0 {
@@ -291,9 +290,9 @@ impl Gui {
                     if newer {
                         ui.colored_label(super::theme::warn(ui), t!("Some saves here are newer than those coming."));
                     }
-                    ui.radio_value(&mut o.policy, SavesPolicy::Replace, t!("Replace them (the ones here are backed up first)"));
-                    ui.radio_value(&mut o.policy, SavesPolicy::Newer, t!("Keep the newer of each file"));
-                    ui.radio_value(&mut o.policy, SavesPolicy::Skip, t!("Keep the ones here"));
+                    super::theme::radio(ui, &mut o.policy, SavesPolicy::Replace, t!("Replace them (the ones here are backed up first)"));
+                    super::theme::radio(ui, &mut o.policy, SavesPolicy::Newer, t!("Keep the newer of each file"));
+                    super::theme::radio(ui, &mut o.policy, SavesPolicy::Skip, t!("Keep the ones here"));
                 }
                 let taking = o.rows.iter().any(|(w, _)| *w == Want::All);
                 if taking {
@@ -362,7 +361,7 @@ impl Gui {
                         keep = false;
                     }
                 });
-            });
+            }));
         keep
     }
 
@@ -373,14 +372,12 @@ impl Gui {
         egui::Window::new(t!("Pair with {name}", name = c.peer)).id(egui::Id::new(("net-code", &c.transfer))).collapsible(false).resizable(false)
             .order(egui::Order::Foreground)
             .pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center())
-            .show(ctx, |ui| {
-                ui.set_width(420.0);
-                ui.spacing_mut().item_spacing.y = 8.0;
+            .show(ctx, |ui| super::theme::words(ui, 460.0, |ui| {
                 ui.label(t!("{name} accepted. Type the code it shows, so it knows this is your computer.", name = c.peer));
                 if c.wrong {
                     ui.colored_label(super::theme::warn(ui), tn!(c.tries as usize, "That code was wrong: {n} try left.", "That code was wrong: {n} tries left."));
                 }
-                let r = ui.add(egui::TextEdit::singleline(&mut c.text).font(egui::TextStyle::Monospace).desired_width(160.0).hint_text("123 456"));
+                let r = ui.add(egui::TextEdit::singleline(&mut c.text).font(egui::TextStyle::Monospace).desired_width(160.0).hint_text("123 456").roomy());
                 if std::mem::take(&mut c.focus) {
                     r.request_focus();
                 }
@@ -396,7 +393,7 @@ impl Gui {
                         keep = false;
                     }
                 });
-            });
+            }));
         keep
     }
 
@@ -426,7 +423,7 @@ impl Gui {
             for p in &peers {
                 let mine = trusted.iter().any(|t| crate::net::identity::unhex(&t.key).is_some_and(|k| crate::net::identity::fingerprint(&k) == p.id));
                 let label = if mine { format!("🖥  {}   ✔", p.name) } else { format!("🖥  {}", p.name) };
-                let r = ui.selectable_label(peer.as_deref() == Some(p.id.as_str()), RichText::new(label).size(16.0))
+                let r = ui.selectable_label(peer.as_deref() == Some(p.id.as_str()), RichText::new(label).size(super::theme::LARGE))
                     .on_hover_text(t!("Pogue {version}, ID {id}", version = p.pogue, id = crate::net::identity::short(&p.id)));
                 if r.clicked() {
                     *peer = Some(p.id.clone());
@@ -459,10 +456,10 @@ impl Gui {
 
     /// Settings' Network section.
     pub(super) fn network_settings(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new(t!("Network for games")).strong());
+        super::theme::headline(ui, t!("Network for games"));
         let was = self.settings.games_net;
         for n in Net::ALL {
-            ui.radio_value(&mut self.settings.games_net, n, crate::i18n::tr(n.label())).on_hover_text(crate::i18n::tr(n.about()));
+            super::theme::radio(ui, &mut self.settings.games_net, n, crate::i18n::tr(n.label())).on_hover_text(crate::i18n::tr(n.about()));
         }
         ui.dim(crate::i18n::tr(self.settings.games_net.about()));
         let changed = self.runners_net_settings(ui);
@@ -479,17 +476,16 @@ impl Gui {
         super::check(ui, &mut self.settings.network_visible, t!("Let other Pogues on this network find me"))
             .on_hover_text(t!("Other Pogues on this network see this computer by its name and can offer it games and saves. Nothing \
                                comes without you accepting it here."));
-        ui.label(RichText::new(t!("This computer's name")).strong());
+        super::theme::headline(ui, t!("This computer's name"));
         let host = { let mut s = self.settings.clone(); s.network_name.clear(); crate::net::computer_name(&s) };
-        ui.add(egui::TextEdit::singleline(&mut self.settings.network_name).hint_text(host).desired_width(280.0));
+        ui.add(egui::TextEdit::singleline(&mut self.settings.network_name).hint_text(host).desired_width(280.0).roomy());
         if let Some(s) = &self.net {
             ui.dim(t!("This Pogue's ID: {id}", id = crate::net::identity::short(&s.id.fingerprint())));
             if let Some(e) = &s.error {
                 ui.colored_label(super::theme::warn(ui), e);
             }
         }
-        ui.add_space(6.0);
-        ui.label(RichText::new(t!("Trusted computers")).strong());
+        super::theme::headline(ui, t!("Trusted computers"));
         let trusted = crate::net::identity::trusted();
         if trusted.is_empty() {
             ui.dim(t!("None yet. A computer is trusted when you tick \"Always trust this computer\" while accepting from it."));
@@ -527,12 +523,12 @@ impl Gui {
         let mut changed = false;
         ui.add_space(4.0);
         ui.label(t!("What games run on"));
-        egui::Grid::new("runners_net").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+        egui::Grid::new("runners_net").num_columns(2).spacing([16.0, 8.0]).show(ui, |ui| {
             for on in listed {
                 let was = self.settings.runner_net(on);
                 let mut now = was;
                 ui.label(on.label());
-                egui::ComboBox::from_id_salt(("runner_net", on.key())).width(260.0).selected_text(name(now)).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt(("runner_net", on.key())).width(super::theme::fits(ui, 260.0)).selected_text(name(now)).list(ui, |ui| {
                     ui.selectable_value(&mut now, None, name(None));
                     for n in Net::ALL {
                         ui.selectable_value(&mut now, Some(n), name(Some(n))).on_hover_text(crate::i18n::tr(n.about()));

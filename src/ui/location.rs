@@ -1,10 +1,9 @@
 //! The Location settings: the place games get as their location, found when Pogue starts while there is none, or
 //! searched for and chosen.
-use super::fonts::Weight;
 use super::{Dim, Roomy};
 use super::Gui;
 use crate::location::{self, Location};
-use eframe::egui::{self, RichText};
+use eframe::egui;
 use std::sync::mpsc;
 
 enum Msg {
@@ -108,7 +107,7 @@ impl Gui {
 
     /// Settings > General > Location.
     pub(super) fn location_settings(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new(t!("Location")).bold());
+        super::theme::headline(ui, t!("Location"));
         match &self.settings.location {
             Some(l) => {
                 ui.label(t!("Games that ask where you are get {place}", place = l.name));

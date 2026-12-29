@@ -230,6 +230,7 @@ const AUTO_CLOSE: std::time::Duration = std::time::Duration::from_secs(20);
 impl eframe::App for ErrorWindow {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
         crate::ui::mirror::input(ctx, raw);
+        crate::ui::theme::letters(ctx, raw);
     }
 
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
@@ -243,17 +244,17 @@ impl eframe::App for ErrorWindow {
         } else if left.is_some() {
             ctx.request_repaint_after(std::time::Duration::from_millis(250));
         }
-        egui::CentralPanel::default().show(ctx, |ui| {
+        egui::CentralPanel::default().frame(crate::ui::theme::page(ctx)).show(ctx, |ui| {
             ui.heading(&self.title);
             ui.label(&self.text);
             if !self.tail.is_empty() {
                 ui.add_space(6.0);
                 egui::ScrollArea::vertical().max_height(260.0).stick_to_bottom(true).show(ui, |ui| {
-                    ui.add(egui::Label::new(egui::RichText::new(&self.tail).monospace().size(11.0)).wrap());
+                    ui.add(egui::Label::new(egui::RichText::new(&self.tail).monospace().size(crate::ui::theme::SMALL)).wrap());
                 });
             }
             ui.add_space(8.0);
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 if let Some(l) = &self.log {
                     if ui.button(t!("Open the log")).clicked() {
                         crate::util::open_path(l);
@@ -298,7 +299,7 @@ pub fn show_error(title: String, text: String, log: Option<PathBuf>, crash: Opti
         viewport: egui::ViewportBuilder::default()
             .with_title(title.clone())
             .with_app_id(crate::selfinstall::APP_ID)
-            .with_inner_size([640.0, if tail.is_empty() { 180.0 } else { 460.0 }])
+            .with_inner_size([700.0, if tail.is_empty() { 230.0 } else { 520.0 }])
             .with_icon(std::sync::Arc::new(crate::ui::icon_data())),
         ..Default::default()
     };
@@ -308,6 +309,7 @@ pub fn show_error(title: String, text: String, log: Option<PathBuf>, crash: Opti
     let sending = std::sync::Arc::new(std::sync::Mutex::new(auto));
     let window_sending = sending.clone();
     let _ = eframe::run_native(crate::paths::NAME, opts, Box::new(move |cc| {
+        crate::ui::theme::setup(&cc.egui_ctx, Settings::load().theme);
         crate::ui::fonts::language_changed(&cc.egui_ctx);
         Ok(Box::new(ErrorWindow { title, text, log, crash, tail, report, sending: window_sending, closes_at: Some(std::time::Instant::now() + AUTO_CLOSE) }))
     }));

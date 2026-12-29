@@ -1,5 +1,6 @@
 //! The other runners for Windows games (runners.rs): downloading, updating and removing them in Settings, and choosing one for
 //! a game.
+use super::theme::Listed;
 use super::fonts::Weight;
 use super::{theme, Dim, Gui};
 use crate::jobs::JobState;
@@ -50,7 +51,7 @@ impl Gui {
         if !runners::exist_here() {
             return;
         }
-        ui.label(RichText::new(t!("Other runners for Windows games")).bold());
+        super::theme::headline(ui, t!("Other runners for Windows games"));
         ui.dim(if self.settings.ge_proton_by_default {
             t!("New Windows games run with GE-Proton, as set under Advanced, unless you choose another runner in a game's options. Store apps, DOS and Windows 3.x games always run with wine-pogue.")
         } else {
@@ -179,9 +180,9 @@ pub(super) fn choice(ui: &mut egui::Ui, runner: &mut Runner, default: Runner, wi
         Runner::Default => t!("Default ({runner})", runner = crate::i18n::tr(default.label())),
         r => crate::i18n::tr(r.label()).to_string(),
     };
-    ui.horizontal(|ui| {
+    ui.vertical(|ui| {
         ui.label(t!("Run it with"));
-        egui::ComboBox::from_id_salt("runner").selected_text(label(*runner)).width(230.0).show_ui(ui, |ui| {
+        egui::ComboBox::from_id_salt("runner").selected_text(label(*runner)).width(theme::fits(ui, 300.0)).list(ui, |ui| {
             let mut all = vec![Runner::Default, Runner::WinePogue];
             all.extend(Family::ALL.into_iter().filter(|_| others).map(Runner::Other));
             if umu || *runner == Runner::Umu {

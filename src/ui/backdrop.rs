@@ -1,4 +1,4 @@
-//! The selected game's artwork behind the library and the sidebar: blurred, faint, fading out toward the bottom, and
+//! The selected game's artwork behind the sidebar: blurred, faint, fading out toward the bottom, and
 //! cross-fading from one game's to the next. The blurring is done once per image, away from the UI thread.
 use crate::apps::App;
 use eframe::egui::{self, Color32, ColorImage, Pos2, Rect, TextureHandle, TextureOptions};
@@ -14,15 +14,18 @@ const WIDTH: u32 = 192;
 /// How many are kept.
 const MOST: usize = 24;
 
+/// An artwork for the light and for the dark theme: only as dark or as light as what is written on it allows.
+type Both = [TextureHandle; 2];
+
 #[derive(Default)]
 pub struct Art {
     /// Blurred images from the loader threads, not yet textures (None: couldn't be read).
-    done: Arc<Mutex<HashMap<PathBuf, Option<ColorImage>>>>,
+    done: Arc<Mutex<HashMap<PathBuf, Option<[ColorImage; 2]>>>>,
     asked: HashSet<PathBuf>,
-    textures: HashMap<PathBuf, Option<TextureHandle>>,
+    textures: HashMap<PathBuf, Option<Both>>,
     /// The artwork shown (or fading in), and the one it is replacing.
-    cur: Option<(PathBuf, TextureHandle)>,
-    prev: Option<TextureHandle>,
+    cur: Option<(PathBuf, Both)>,
+    prev: Option<Both>,
     /// The artwork wanted: the selected game's.
     want: Option<PathBuf>,
     since: f64,
@@ -39,7 +42,7 @@ pub fn source(a: &App) -> Option<PathBuf> {
     found
 }
 
-fn blurred(path: &Path) -> Option<ColorImage> {
+fn blurred(path: &Path) -> Option<[ColorImage; 2]> {
     let img = image::open(path).ok()?.into_rgba8();
     let (w, h) = img.dimensions();
     if w == 0 || h == 0 {
@@ -48,15 +51,22 @@ fn blurred(path: &Path) -> Option<ColorImage> {
     let small = image::imageops::resize(&img, WIDTH, ((h as f32 * WIDTH as f32 / w as f32).round() as u32).max(1),
                                         image::imageops::FilterType::Triangle);
     let soft = image::imageops::blur(&small, 4.0);
-    Some(ColorImage::from_rgba_unmultiplied([soft.width() as usize, soft.height() as usize], soft.as_raw()))
+    let size = [soft.width() as usize, soft.height() as usize];
+    Some([false, true].map(|dark| {
+        let pixels = soft.pixels().map(|p| {
+            let c = super::theme::backdrop(Color32::from_rgb(p[0], p[1], p[2]), dark);
+            Color32::from_rgba_unmultiplied(c.r(), c.g(), c.b(), p[3])
+        }).collect();
+        ColorImage { size, pixels }
+    }))
 }
 
 impl Art {
     /// Each frame: take in finished images, and move to the artwork of `want` (the selected game's) once it's ready.
     pub fn update(&mut self, ctx: &egui::Context, want: Option<PathBuf>, wake: impl Fn() + Send + 'static) {
-        let finished: Vec<(PathBuf, Option<ColorImage>)> = self.done.lock().unwrap().drain().collect();
+        let finished: Vec<(PathBuf, Option<[ColorImage; 2]>)> = self.done.lock().unwrap().drain().collect();
         for (p, img) in finished {
-            let tex = img.map(|i| ctx.load_texture(format!("backdrop:{}", p.display()), i, TextureOptions::LINEAR));
+            let tex = img.map(|both| both.map(|i| ctx.load_texture(format!("backdrop:{}", p.display()), i, TextureOptions::LINEAR)));
             self.textures.insert(p, tex);
         }
         if want != self.want {
@@ -100,15 +110,15 @@ impl Art {
         t * t * (3.0 - 2.0 * t)
     }
 
-    /// Paints the artwork over `rect` (the whole area behind the library and the sidebar), clipped to the painter's.
+    /// Paints the artwork over `rect` (the sidebar), clipped to the painter's.
     pub fn paint(&self, painter: &egui::Painter, rect: Rect, dark: bool, now: f64) {
-        let strength = if dark { 0.36 } else { 0.24 };
+        let strength = if dark { 0.5 } else { 0.45 };
         let t = self.progress(now);
         if let Some(p) = &self.prev {
-            paint_one(painter, rect, p, strength * (1.0 - t));
+            paint_one(painter, rect, &p[dark as usize], strength * (1.0 - t));
         }
         if let Some((_, c)) = &self.cur {
-            paint_one(painter, rect, c, strength * t);
+            paint_one(painter, rect, &c[dark as usize], strength * t);
         }
     }
 }

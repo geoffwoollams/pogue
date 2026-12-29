@@ -124,6 +124,7 @@ impl Gui {
         let large = so_far.is_empty() || so_far.ends_with(' ');
         let mut press = None;
         ui.spacing_mut().item_spacing = Vec2::splat(6.0);
+        ui.spacing_mut().button_padding = Vec2::splat(2.0);
         for row in rows() {
             let n = row.chars().count() as f32;
             ui.horizontal(|ui| {
@@ -132,7 +133,7 @@ impl Gui {
                 let keys: Vec<char> = if super::mirror::on() { row.chars().rev().collect() } else { row.chars().collect() };
                 for c in keys {
                     let c = if large { c.to_uppercase().next().unwrap_or(c) } else { c };
-                    if ui.add(egui::Button::new(RichText::new(c.to_string()).size(17.0)).min_size(key)).clicked() {
+                    if ui.add(egui::Button::new(RichText::new(c.to_string()).size(super::theme::SUBTITLE)).min_size(key)).clicked() {
                         press = Some(c);
                     }
                 }
@@ -194,7 +195,7 @@ impl Gui {
                 ui.add_space(4.0);
                 ui.dim(if self.visitors_together() { t!("The others see it, and so do your games. It goes when your session ends.") } else { t!("Your games see it. It goes when your session ends.") });
                 ui.add_space(12.0 * k);
-                let play = ui.add(egui::Button::new(RichText::new(t!("Continue")).size(18.0).bold()).min_size(Vec2::new(200.0, 42.0)));
+                let play = ui.add(egui::Button::new(RichText::new(t!("Continue")).size(super::theme::TITLE).bold()).min_size(Vec2::new(200.0, super::theme::MAIN_HIGH)));
                 if self.arcade_ui.asks_owner() {
                 } else if first || ui.memory(|m| m.focused().is_none()) {
                     play.request_focus();
@@ -257,8 +258,7 @@ impl Gui {
             return;
         }
         let mut close = false;
-        let m = egui::Modal::new(egui::Id::new("visitor-name-window")).show(ctx, |ui| {
-            ui.set_width((ctx.screen_rect().width() - 60.0).min(480.0));
+        let m = super::theme::modal(ctx, "visitor-name-window", 500.0, |ui| {
             self.visitors_name(ui);
             ui.separator();
             close = ui.button(t!("Close")).clicked();

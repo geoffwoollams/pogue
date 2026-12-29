@@ -63,7 +63,7 @@ impl Gui {
         }).clone();
         let mut start = false;
         // a short screen (a Steam Deck's 800 lines) scrolls rather than cutting the Start button off
-        let max_h = (ui.ctx().screen_rect().height() - 130.0).max(260.0);
+        let max_h = (super::theme::room(ui.ctx()).y - 80.0).max(260.0);
         egui::ScrollArea::vertical().max_height(max_h).min_scrolled_height(max_h.min(600.0)).auto_shrink([false, true]).show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 6.0;
             // the title, on the accent colour
@@ -74,7 +74,7 @@ impl Gui {
                     ui.add(egui::Image::new(&icon).fit_to_exact_size(egui::vec2(46.0, 46.0)));
                     ui.add_space(8.0);
                     ui.vertical(|ui| {
-                        ui.label(RichText::new(t!("Welcome to Pogue")).title().size(24.0).color(text));
+                        ui.label(RichText::new(t!("Welcome to Pogue")).title().size(super::theme::BANNER).color(text));
                         ui.label(RichText::new(t!("A few choices before your library opens.")).color(text.gamma_multiply(0.85)));
                     });
                 });
@@ -118,9 +118,10 @@ impl Gui {
                 ui.add_space(4.0);
                 check(ui, &mut f.reports, t!("Send problem reports automatically"));
                 check(ui, &mut f.analytics, t!("Send analytics")).on_hover_text(super::dialogs::analytics_about());
+                option_hint(ui, t!("What your computer is and how your games run, to help decide what to fix next."));
                 ui.horizontal(|ui| {
-                    option_hint(ui, t!("What your computer is and how your games run, to help decide what to fix next."));
-                    if ui.small_button(t!("Show what's sent")).clicked() {
+                    ui.add_space(ui.spacing().icon_width + ui.spacing().icon_spacing);
+                    if ui.button(t!("Show what's sent")).clicked() {
                         super::dialogs::show_analytics();
                     }
                 });
@@ -132,8 +133,8 @@ impl Gui {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let (_, edge, _) = theme::banner(ui, super::Level::Info);
                 let fill = if ui.visuals().dark_mode { edge } else { theme::accent(ui) };
-                let b = egui::Button::new(RichText::new(t!("Start")).bold().size(17.0).color(egui::Color32::WHITE))
-                    .fill(fill).corner_radius(8.0).min_size(egui::vec2(150.0, 40.0));
+                let b = egui::Button::new(RichText::new(t!("Start")).bold().size(super::theme::SUBTITLE).color(egui::Color32::WHITE))
+                    .fill(fill).corner_radius(theme::ROUND).min_size(egui::vec2(160.0, theme::MAIN_HIGH));
                 start = ui.add(b).clicked();
             });
         });
@@ -181,16 +182,16 @@ impl Gui {
 /// A section's card: a coloured stripe down its left edge and its title in that colour.
 fn section(ui: &mut egui::Ui, title: &str, colour: egui::Color32, add: impl FnOnce(&mut egui::Ui)) {
     ui.add_space(2.0);
-    let r = egui::Frame::default().fill(card(ui)).stroke(card_edge(ui)).corner_radius(10.0)
-        .inner_margin(egui::Margin { left: 20, right: 16, top: 12, bottom: 14 }).show(ui, |ui| {
+    let r = super::theme::group(ui)
+        .inner_margin(egui::Margin { left: 24, right: 18, top: 14, bottom: 14 }).show(ui, |ui| {
             ui.set_width(ui.available_width());
-            ui.spacing_mut().item_spacing.y = 4.0;
-            ui.label(RichText::new(title).title().size(16.0).color(colour));
+            ui.spacing_mut().item_spacing.y = 6.0;
+            ui.label(RichText::new(title).title().size(super::theme::LARGE).color(colour));
             ui.add_space(2.0);
             add(ui);
         }).response.rect;
-    let stripe = egui::Rect::from_min_max(r.left_top() + egui::vec2(0.0, 0.0), egui::pos2(r.left() + 5.0, r.bottom()));
-    ui.painter().rect_filled(stripe, egui::CornerRadius { nw: 10, sw: 10, ne: 0, se: 0 }, colour);
+    let stripe = egui::Rect::from_min_max(r.left_top(), egui::pos2(r.left() + 5.0, r.bottom()));
+    ui.painter().rect_filled(stripe, egui::CornerRadius { nw: 12, sw: 12, ne: 0, se: 0 }, colour);
 }
 
 /// The line under an option saying what it does, lined up with its text.
@@ -198,14 +199,6 @@ fn option_hint(ui: &mut egui::Ui, text: &str) {
     let left = (ui.spacing().icon_width + ui.spacing().icon_spacing) as i8;
     ui.add_space(-4.0);
     egui::Frame::NONE.inner_margin(egui::Margin { left, ..Default::default() }).show(ui, |ui| ui.dim(text));
-}
-
-fn card(ui: &egui::Ui) -> egui::Color32 {
-    if ui.visuals().dark_mode { egui::Color32::from_gray(40) } else { egui::Color32::WHITE }
-}
-
-fn card_edge(ui: &egui::Ui) -> egui::Stroke {
-    if ui.visuals().dark_mode { egui::Stroke::NONE } else { egui::Stroke::new(1.0, egui::Color32::from_gray(222)) }
 }
 
 fn colour(ui: &egui::Ui, dark: (u8, u8, u8), light: (u8, u8, u8)) -> egui::Color32 {

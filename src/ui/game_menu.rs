@@ -28,9 +28,9 @@ pub fn option_checks(ui: &mut egui::Ui, opts: &mut AppOptions, all: crate::netli
         .changed() {
         opts.phone = (phone != opts.phone_default).then_some(phone);
     }
-    ui.add_enabled(mangohud || opts.mangohud, super::Check(egui::Checkbox::new(&mut opts.mangohud, t!("MangoHud overlay"))))
+    ui.add_enabled(mangohud || opts.mangohud, super::Check::new(&mut opts.mangohud, t!("MangoHud overlay")))
         .on_disabled_hover_text(t!("MangoHud isn't installed"));
-    ui.add_enabled(gamemode || opts.gamemode, super::Check(egui::Checkbox::new(&mut opts.gamemode, t!("GameMode"))))
+    ui.add_enabled(gamemode || opts.gamemode, super::Check::new(&mut opts.gamemode, t!("GameMode")))
         .on_disabled_hover_text(t!("GameMode (gamemoderun) isn't installed"));
 }
 
@@ -163,8 +163,10 @@ impl Gui {
         if a.other_source() == Some(crate::others::Source::Windows) {
             if popup {
                 ui.menu_button(t!("Options"), |ui| {
-                    self.win_options_ui(ui, a, false);
-                    ui.dim(t!("More in the sidebar."));
+                    super::theme::options(ui, |ui| {
+                        self.win_options_ui(ui, a, false);
+                        ui.dim(t!("More in the sidebar."));
+                    });
                 });
             } else {
                 section(ui, t!("Options"));
@@ -173,7 +175,9 @@ impl Gui {
         }
         if a.other_source() == Some(crate::others::Source::Android) {
             if popup {
-                ui.menu_button(t!("Options"), |ui| self.android_options_ui(ui, a));
+                ui.menu_button(t!("Options"), |ui| {
+                    super::theme::options(ui, |ui| self.android_options_ui(ui, a));
+                });
             } else {
                 section(ui, t!("Options"));
                 self.android_options_ui(ui, a);
@@ -185,7 +189,9 @@ impl Gui {
         }
         if let Some(console) = super::consoles::console_of(a) {
             if popup {
-                ui.menu_button(t!("Options"), |ui| self.console_options_ui(ui, console, a));
+                ui.menu_button(t!("Options"), |ui| {
+                    super::theme::options(ui, |ui| self.console_options_ui(ui, console, a));
+                });
             } else {
                 section(ui, t!("Options"));
                 self.console_options_ui(ui, console, a);
@@ -196,9 +202,11 @@ impl Gui {
             let title = if a.slot.is_some() { t!("Options for version {version}", version = a.slot.as_deref().unwrap_or("")) } else { t!("Options").into() };
             if popup {
                 ui.menu_button(title, |ui| {
-                    option_checks(ui, &mut self.options_for(a).1, all);
-                    self.controller_ui(ui, a);
-                    ui.dim(t!("More in the sidebar."));
+                    super::theme::options(ui, |ui| {
+                        option_checks(ui, &mut self.options_for(a).1, all);
+                        self.controller_ui(ui, a);
+                        ui.dim(t!("More in the sidebar."));
+                    });
                 });
             } else {
                 section(ui, &title);

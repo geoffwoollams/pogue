@@ -1,16 +1,10 @@
 //! The sidebar: the selected app's artwork, facts, versions, options and actions.
-use super::Dim;
-use super::Roomy;
+use super::{theme, Dim, Listed, Roomy};
 use super::fonts::Weight;
 use super::{file_uri, Gui, Pick};
 use crate::apps::App;
 use crate::{play, steam, util};
 use eframe::egui::{self, Color32, RichText};
-
-/// The shade laid over the sidebar.
-pub(super) fn veil(dark: bool) -> Color32 {
-    if dark { Color32::from_black_alpha(70) } else { Color32::from_white_alpha(110) }
-}
 
 /// What is `of` something, with a scroll bar when it is too high for its place. Beside the bar it is narrower, and may be lower
 /// for that (its picture is) and fit: the bar would go, come back with the room it left, and so on without end. Once it was too
@@ -40,24 +34,21 @@ impl Gui {
     }
 
     pub(super) fn sidebar(&mut self, ctx: &egui::Context) {
-        self.sidebar_left = None;
         if self.settings.sidebar_hidden {
             return;
         }
         let Some(app) = self.selected_app().cloned() else { return };
-        let frame = egui::Frame::side_top_panel(&ctx.style()).fill(Color32::TRANSPARENT);
-        egui::SidePanel::right("sidebar").frame(frame).show_separator_line(false).resizable(true).default_width(350.0)
-            .width_range(300.0..=520.0).show(ctx, |ui| {
-            // the library's backdrop carries on under the sidebar; a veil sets the sidebar apart, and along its left edge
-            // a fine line and a darker band fading out before its text, as along the top bar's foot
-            self.backdrop(ui);
+        let frame = egui::Frame::default().inner_margin(egui::Margin { left: 16, right: 10, top: 8, bottom: 4 });
+        egui::SidePanel::right("sidebar").frame(frame).show_separator_line(false).resizable(true).default_width(344.0)
+            .width_range(300.0..=540.0).show(ctx, |ui| {
+            // the selected game's colour; along its left edge a fine line and a darker band fading out before its text, as along
+            // the top bar's foot
             let panel = ui.clip_rect();
+            self.backdrop(ui, panel);
             let dark = ui.visuals().dark_mode;
-            ui.painter().rect_filled(panel, 0.0, veil(dark));
-            let fill = self.bar_fill(ui.ctx(), if dark { 0.55 } else { 0.42 });
-            let deep = super::tint::mix(fill, Color32::BLACK, if dark { 0.45 } else { 0.3 });
+            let fill = super::tint::mix(ui.visuals().panel_fill, self.shade(), if dark { 0.55 } else { 0.42 });
+            let deep = super::tint::mix(fill, Color32::BLACK, if dark { 0.45 } else { 0.25 });
             ui.painter().add(super::shade::side_edge(panel, 12.0, deep));
-            self.sidebar_left = Some(panel.left());
             // another app: its details fade in, rising a little
             let now = ui.input(|i| i.time);
             if self.sidebar_for.as_deref() != Some(app.id().as_str()) {
@@ -115,7 +106,7 @@ impl Gui {
         let h = (w * 215.0 / 460.0).min(220.0);
         let (rect, _) = ui.allocate_exact_size(egui::vec2(w, h), egui::Sense::hover());
         let color = app.background().or_else(|| app.splash_color.as_deref().and_then(crate::apps::parse_color))
-            .map(|[r, g, b]| Color32::from_rgb(r, g, b)).unwrap_or(super::theme::tile(ui));
+            .map(|[r, g, b]| Color32::from_rgb(r, g, b)).unwrap_or(theme::tile(ui));
         let fills = art.is_some_and(|p| Some(p) != app.icon.as_ref() && self.tints.look(p).is_some_and(|l| l.picture));
         let range = super::tint::logo(app).and_then(|p| self.tints.look(p)).and_then(|l| l.range);
         match range.filter(|_| !fills) {
@@ -130,6 +121,8 @@ impl Gui {
             // an icon, square, in the middle (painting stretches an image to its rect)
             let inner = if Some(p) == app.icon.as_ref() {
                 egui::Rect::from_center_size(rect.center(), egui::Vec2::splat(rect.height() * 0.6))
+            } else if fills {
+                rect
             } else {
                 rect.shrink(2.0)
             };
@@ -139,16 +132,17 @@ impl Gui {
             if let Ok(egui::load::TexturePoll::Ready { texture }) = image.load_for_size(ui.ctx(), inner.size()) {
                 let (iw, ih) = (texture.size.x.max(1.0), texture.size.y.max(1.0));
                 let (place, uv) = shape(inner, iw / ih, fills);
-                egui::widgets::paint_texture_at(ui.painter(), place, &egui::widgets::ImageOptions { uv, ..image.image_options().clone() }, &texture);
+                egui::widgets::paint_texture_at(ui.painter(), place, &egui::widgets::ImageOptions {
+                    uv, corner_radius: egui::CornerRadius::same(if fills { 10 } else { 0 }), ..image.image_options().clone() }, &texture);
             }
         }
         ui.add_space(8.0);
-        ui.label(RichText::new(self.title_of(app)).size(22.0).title());
+        ui.label(RichText::new(self.title_of(app)).size(theme::HEADING).title());
         if let Some(v) = self.version_label(app) {
-            ui.label(RichText::new(t!("Version {v}", v)).color(super::theme::dim(ui)));
+            ui.label(RichText::new(t!("Version {v}", v)).color(theme::dim(ui)));
         }
         if let Some(p) = &app.publisher {
-            ui.label(RichText::new(p).color(super::theme::dim(ui)));
+            ui.label(RichText::new(p).color(theme::dim(ui)));
         }
         ui.add_space(8.0);
 
@@ -186,20 +180,20 @@ impl Gui {
         if stop_state != play::StopState::Stop {
             ui.ctx().request_repaint_after(std::time::Duration::from_secs(1));
         }
-        let (label, fill) = if running && stop_state == play::StopState::ForceQuit { (t!("■  Force quit"), Color32::from_rgb(170, 40, 40)) }
-                            else if running && stop_state == play::StopState::ShuttingDown { (t!("Shutting down…"), Color32::from_rgb(150, 50, 50)) }
-                            else if running && stop_state == play::StopState::Closing { (t!("Closing…"), Color32::from_rgb(150, 50, 50)) }
-                            else if running { (t!("■  Stop"), Color32::from_rgb(150, 50, 50)) }
-                            else if starting { (t!("Starting…"), Color32::from_rgb(40, 90, 150)) }
-                            else { (t!("▶  Play"), Color32::from_rgb(40, 130, 70)) };
+        let (label, fill) = if running && stop_state == play::StopState::ForceQuit { (t!("■  Force quit"), theme::KILL) }
+                            else if running && stop_state == play::StopState::ShuttingDown { (t!("Shutting down…"), theme::STOP) }
+                            else if running && stop_state == play::StopState::Closing { (t!("Closing…"), theme::STOP) }
+                            else if running { (t!("■  Stop"), theme::STOP) }
+                            else if starting { (t!("Starting…"), theme::FOCUS) }
+                            else { (t!("▶  Play"), theme::PLAY) };
         if running {
             // Stop, and Focus beside it: the game's window to the front, also after it was minimised
             // (an Android game's is a Wayland window, which only the desktop can bring forward)
             let can_focus = app.other_source() != Some(crate::others::Source::Android);
             ui.horizontal(|ui| {
                 let gap = ui.spacing().item_spacing.x;
-                let stop = egui::Button::new(RichText::new(label).size(17.0).title().color(Color32::WHITE)).fill(fill)
-                    .min_size(egui::vec2(if can_focus { (w - gap) * 0.5 } else { w }, 40.0));
+                let stop = egui::Button::new(RichText::new(label).size(theme::SUBTITLE).title().color(Color32::WHITE)).fill(fill)
+                    .min_size(egui::vec2(if can_focus { (w - gap) * 0.5 } else { w }, theme::MAIN_HIGH));
                 let stop = ui.add(stop);
                 let stop = match stop_state {
                     play::StopState::ForceQuit => stop.on_hover_text(t!("Windows hasn't shut down: end it now. What it hasn't saved is lost, and its disk may need checking the next time it starts.")),
@@ -214,20 +208,20 @@ impl Gui {
                         play::stop(&app.play_key());
                     }
                 }
-                let focus = egui::Button::new(RichText::new(t!("⬈  Focus")).size(17.0).title().color(Color32::WHITE))
-                    .fill(Color32::from_rgb(40, 90, 150)).min_size(egui::vec2((w - gap) * 0.5, 40.0));
+                let focus = egui::Button::new(RichText::new(t!("⬈  Focus")).size(theme::SUBTITLE).title().color(Color32::WHITE))
+                    .fill(theme::FOCUS).min_size(egui::vec2((w - gap) * 0.5, theme::MAIN_HIGH));
                 if can_focus && ui.add(focus).on_hover_text(t!("Bring the game's window to the front")).clicked() {
                     let key = app.play_key();
                     std::thread::spawn(move || play::focus(&key));
                 }
             });
         } else {
-            let b = egui::Button::new(RichText::new(label).size(17.0).title().color(Color32::WHITE)).fill(fill).min_size(egui::vec2(w, 40.0));
+            let b = egui::Button::new(RichText::new(label).size(theme::SUBTITLE).title().color(Color32::WHITE)).fill(fill).min_size(egui::vec2(w, theme::MAIN_HIGH));
             if ui.add_enabled(!starting, b).clicked() {
                 self.play(app)
             }
             if self.offers_several(app) {
-                let b = egui::Button::new(t!("Several players…")).min_size(egui::vec2(w, 28.0));
+                let b = egui::Button::new(t!("Several players…")).min_size(egui::vec2(w, theme::HIGH));
                 let mut b = ui.add_enabled(!starting, b);
                 if super::consoles::console_of(app).is_some() {
                     b = b.on_hover_text(t!("Everyone at this computer, each with a console and a part of the screen of their own"));
@@ -238,7 +232,7 @@ impl Gui {
             }
         }
         for (n, key) in self.copies_running(app) {
-            if ui.add(egui::Button::new(t!("■  Stop player {n}'s game", n)).min_size(egui::vec2(w, 28.0))).clicked() {
+            if ui.add(egui::Button::new(t!("■  Stop player {n}'s game", n)).min_size(egui::vec2(w, theme::HIGH))).clicked() {
                 play::stop(&key);
             }
         }
@@ -250,7 +244,7 @@ impl Gui {
                 ui.label(t!("Version"));
                 let current = app.slot.clone().unwrap_or_default();
                 let mut chosen = current.clone();
-                egui::ComboBox::from_id_salt("versions").selected_text(&current).width(170.0).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt("versions").selected_text(&current).width(theme::fits(ui, 170.0)).list(ui, |ui| {
                     for v in &app.versions {
                         let text = if v.available { v.slot.clone() } else { t!("{version} (folder missing)", version = v.slot) };
                         ui.add_enabled_ui(v.available || v.active, |ui| { ui.selectable_value(&mut chosen, v.slot.clone(), text); });
@@ -259,7 +253,7 @@ impl Gui {
                 if chosen != current && !running {
                     self.switch_version(app, &chosen);
                 }
-                if ui.small_button("+").on_hover_text(t!("Add a version (from a package file or folder)")).clicked() {
+                if ui.button("+").on_hover_text(t!("Add a version (from a package file or folder)")).clicked() {
                     self.dialog = Some(super::dialogs::Dialog::AddVersionChoice);
                 }
             });
@@ -269,7 +263,7 @@ impl Gui {
                 ui.horizontal_wrapped(|ui| {
                     ui.dim(t!("Remove:"));
                     for s in others {
-                        if ui.small_button(&s).on_hover_text(t!("Remove version {version}", version = s)).clicked() {
+                        if ui.button(&s).on_hover_text(t!("Remove version {version}", version = s)).clicked() {
                             self.dialog = Some(super::dialogs::Dialog::RemoveVersion { boxes: super::removal::Boxes::new(self, app, Some(&s)), app: app.clone(), slot: s.clone() });
                         }
                     }
@@ -289,16 +283,16 @@ impl Gui {
         for note in &facts.0 {
             ui.dim(note.as_str());
         }
-        egui::Grid::new("facts").num_columns(2).spacing([12.0, 4.0]).min_row_height(18.0).show(ui, |ui| {
+        egui::Grid::new("facts").num_columns(2).spacing([16.0, 7.0]).min_row_height(20.0).show(ui, |ui| {
             let row = |ui: &mut egui::Ui, k: &str, v: String| {
-                ui.label(RichText::new(k).color(super::theme::dim(ui)));
+                ui.label(RichText::new(k).color(theme::dim(ui)));
                 ui.add(egui::Label::new(v).truncate());
                 ui.end_row();
             };
             // its ID, for its pogue:// link (a click copies the link)
             if let Some(id) = self.state.game_ids.get(&app.id()) {
                 let link = crate::links::run_link(id);
-                ui.label(RichText::new(t!("ID")).color(super::theme::dim(ui)));
+                ui.label(RichText::new(t!("ID")).color(theme::dim(ui)));
                 let r = ui.add(egui::Label::new(id.as_str()).truncate().sense(egui::Sense::click()))
                     .on_hover_text(t!("{link}: plays it from a link, a shortcut or a terminal. Click to copy the link.", link));
                 if r.clicked() {
@@ -357,7 +351,7 @@ impl Gui {
         }
         if let Some(desc) = app.description.as_ref().filter(|d| Some(d.as_str()) != app.display_name.as_deref() && d.len() > 12) {
             ui.add_space(4.0);
-            ui.add(egui::Label::new(RichText::new(desc).color(super::theme::dim(ui))).wrap());
+            ui.add(egui::Label::new(RichText::new(desc).color(theme::dim(ui))).wrap());
         }
         ui.add_space(6.0);
 
@@ -522,7 +516,7 @@ impl Gui {
             let mut launcher = app.launcher.is_some();
             let own = app.home.is_none();
             let text = if app.is_uwp() { t!("In the applications menu and on the desktop") } else { t!("In the applications menu") };
-            if ui.add_enabled(own, super::Check(egui::Checkbox::new(&mut launcher, text)))
+            if ui.add_enabled(own, super::Check::new(&mut launcher, text))
                 .on_disabled_hover_text(t!("Only the first version of a game has a launcher: add the others to Steam, or start them here")).changed() {
                 self.set_launcher(app, launcher);
             }
@@ -626,7 +620,7 @@ impl Gui {
                 ui.horizontal(|ui| {
                     ui.label(t!("Program to start:"));
                     let shown = opts.exe.clone().unwrap_or_else(|| default_exe.clone());
-                    egui::ComboBox::from_id_salt(("exe", &app.settings_file)).selected_text(shown).width(260.0).show_ui(ui, |ui| {
+                    egui::ComboBox::from_id_salt(("exe", &app.settings_file)).selected_text(shown).width(theme::fits(ui, 260.0)).list(ui, |ui| {
                         ui.selectable_value(&mut opts.exe, None, default_exe.clone());
                         for e in &exes {
                             // the manifest's own program, whatever the case of its file's name
@@ -677,7 +671,7 @@ impl Gui {
                     Some(e) => t!("Fetch this game's add-ons from the Microsoft Store again (it didn't list them: {error})", error = e),
                     None => t!("Fetch this game's add-ons from the Microsoft Store again").to_string(),
                 };
-                if ui.small_button("⟳").on_hover_text(tip).clicked() {
+                if ui.button("⟳").on_hover_text(tip).clicked() {
                     refresh = true;
                 }
             }
@@ -698,7 +692,7 @@ impl Gui {
             ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
             for a in cat.addons.iter().filter(|a| a.free && a.reportable()) {
                 let mut checked = !opts.dlc_off.iter().any(|o| o.eq_ignore_ascii_case(&a.store_id));
-                if ui.add(super::Check(egui::Checkbox::new(&mut checked, &a.title)))
+                if ui.add(super::Check::new(&mut checked, &a.title))
                     .on_hover_text(format!("{} ({})", a.store_id, a.token)).changed() {
                     opts.dlc_off.retain(|o| !o.eq_ignore_ascii_case(&a.store_id));
                     if !checked {

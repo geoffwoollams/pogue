@@ -1,5 +1,6 @@
 //! Windows games (not UWP) in the library: adding them from an installer, their program or their folder, choosing
 //! what an installer installed, their options, and removing them; and the games of other launchers' removal.
+use super::theme::Listed;
 use super::Dim;
 use super::Roomy;
 use super::dialogs::{Dialog, Outcome};
@@ -144,11 +145,11 @@ impl Gui {
 
     pub(super) fn add_windows_dialog(&mut self, ui: &mut egui::Ui, f: &mut WinForm) -> Outcome {
         ui.heading(t!("Add a Windows game or app"));
-        ui.add(egui::Label::new(RichText::new(f.path.display().to_string()).color(super::theme::dim(ui)).size(11.5)).truncate());
+        ui.add(egui::Label::new(RichText::new(f.path.display().to_string()).color(super::theme::dim(ui)).size(super::theme::SMALL)).truncate());
         if f.kind != WinKind::Folder && !f.path.extension().map(|e| e.eq_ignore_ascii_case("msi")).unwrap_or(false) {
             let before = f.kind;
-            ui.radio_value(&mut f.kind, WinKind::Installer, t!("It's an installer: run it, then add the game it installs"));
-            ui.radio_value(&mut f.kind, WinKind::Program, t!("It's the game itself: add it as it is"));
+            super::theme::radio(ui, &mut f.kind, WinKind::Installer, t!("It's an installer: run it, then add the game it installs"));
+            super::theme::radio(ui, &mut f.kind, WinKind::Program, t!("It's the game itself: add it as it is"));
             if before != f.kind {
                 f.title = if f.kind == WinKind::Installer { title_from_installer(&f.path) }
                           else { self.known_title(&f.path).unwrap_or_else(|| wingames::title_from_exe(&f.path)) };
@@ -163,9 +164,9 @@ impl Gui {
                 ui.label(t!("Program"));
                 let dir = f.path.clone();
                 let rel = |p: &PathBuf| p.strip_prefix(&dir).unwrap_or(p).display().to_string();
-                egui::ComboBox::from_id_salt("winexe").width(380.0)
+                egui::ComboBox::from_id_salt("winexe").width(super::theme::fits(ui, 380.0))
                     .selected_text(f.programs.get(f.choice).map(rel).unwrap_or_default())
-                    .show_ui(ui, |ui| {
+                    .list(ui, |ui| {
                         for (i, p) in f.programs.iter().enumerate() {
                             ui.selectable_value(&mut f.choice, i, rel(p));
                         }
@@ -375,16 +376,16 @@ impl Gui {
                         super::text_nav(ui, &edit, &r.title);
                     });
                     ui.indent("about", |ui| {
-                        ui.add(egui::Label::new(RichText::new(r.path.display().to_string()).color(super::theme::dim(ui)).size(11.5)).truncate());
+                        ui.add(egui::Label::new(RichText::new(r.path.display().to_string()).color(super::theme::dim(ui)).size(super::theme::SMALL)).truncate());
                         if r.folder && r.programs.len() > 1 {
                             let before = r.choice;
                             ui.horizontal(|ui| {
                                 ui.label(t!("Program"));
                                 let dir = r.path.clone();
                                 let rel = |p: &PathBuf| p.strip_prefix(&dir).unwrap_or(p).display().to_string();
-                                egui::ComboBox::from_id_salt("exe").width(380.0)
+                                egui::ComboBox::from_id_salt("exe").width(super::theme::fits(ui, 380.0))
                                     .selected_text(r.programs.get(r.choice).map(rel).unwrap_or_default())
-                                    .show_ui(ui, |ui| {
+                                    .list(ui, |ui| {
                                         for (j, p) in r.programs.iter().enumerate() {
                                             ui.selectable_value(&mut r.choice, j, rel(p));
                                         }
@@ -524,7 +525,7 @@ impl Gui {
         use crate::guestsetup::MediaKind;
         let version = crate::i18n::tr(media.version.label());
         ui.heading(t!("Install {version}", version));
-        ui.add(egui::Label::new(RichText::new(media.source().display().to_string()).color(super::theme::dim(ui)).size(11.5)).truncate());
+        ui.add(egui::Label::new(RichText::new(media.source().display().to_string()).color(super::theme::dim(ui)).size(super::theme::SMALL)).truncate());
         match &media.kind {
             MediaKind::Disks(disks) => {
                 ui.label(tn!(disks.len(), "Its setup disk: its files are copied into one folder on a new C: drive, and its Setup runs from there \
@@ -703,7 +704,7 @@ impl Gui {
     pub(super) fn add_os_dialog(&mut self, ui: &mut egui::Ui, found: &crate::guestos::Found, title: &mut String, launcher: &mut bool) -> Outcome {
         let version = crate::i18n::tr(found.version.label());
         ui.heading(t!("Add {version}", version));
-        ui.add(egui::Label::new(RichText::new(found.disk.display().to_string()).color(super::theme::dim(ui)).size(11.5)).truncate());
+        ui.add(egui::Label::new(RichText::new(found.disk.display().to_string()).color(super::theme::dim(ui)).size(super::theme::SMALL)).truncate());
         let memory = found.version.memory().0;
         ui.label(if found.version.is_early() {
             t!("A whole {version} installation, in this folder: it starts in DOSBox-X with the folder as its C: drive, on a PC of \
@@ -793,7 +794,7 @@ impl Gui {
         }
         let Some((_, g)) = self.win_edit.as_mut() else { return };
         let before = g.clone();
-        let width = (ui.available_width() - 8.0).clamp(120.0, 260.0);
+        let width = super::theme::fits(ui, 260.0);
         let (choose_cd, mut choose_icon, mut reset_icon) = (std::cell::Cell::new(false), false, false);
         let mut choose_dos = false;
         {
@@ -804,7 +805,7 @@ impl Gui {
                 takes without changes to its own settings; more can make it fail to start."));
             egui::ComboBox::from_id_salt(("os-memory", id)).width(width)
                 .selected_text(os.memory.map(mb).unwrap_or_else(|| t!("Automatic ({memory})", memory = mb(default_memory))))
-                .show_ui(ui, |ui| {
+                .list(ui, |ui| {
                     ui.selectable_value(&mut os.memory, None, t!("Automatic ({memory})", memory = mb(default_memory)));
                     for m in [8, 16, 32, 64, 128, 256, 384, 480, 512].into_iter().filter(|m| *m <= max_memory) {
                         ui.selectable_value(&mut os.memory, Some(m), mb(m));
@@ -815,7 +816,7 @@ impl Gui {
             let shown = crate::guestos::SPEEDS.iter().find(|s| s.0 == speed).map(|s| crate::i18n::tr(s.1).to_string()).unwrap_or_else(|| speed.clone());
             ui.label(t!("PC speed:")).on_hover_text(t!("How fast the PC runs: as fast as this computer can, or as a PC of its time \
                 for games that run too fast"));
-            egui::ComboBox::from_id_salt(("os-speed", id)).width(width).selected_text(shown).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt(("os-speed", id)).width(width).selected_text(shown).list(ui, |ui| {
                 for (value, label) in crate::guestos::SPEEDS {
                     if ui.selectable_label(speed == *value, crate::i18n::tr(label)).clicked() {
                         g.dos.cycles = value.to_string();
@@ -860,7 +861,7 @@ impl Gui {
             let choice = |list: &[(&str, &str)], v: &str| list.iter().find(|x| x.0 == v).map(|x| crate::i18n::tr(x.1).to_string()).unwrap_or_else(|| v.to_string());
             ui.label(t!("Graphics card:")).on_hover_text(t!("The PC's graphics card. Windows needs a driver for it: keep the one \
                 Windows was set up with, unless it has the other card's driver too."));
-            egui::ComboBox::from_id_salt(("os-machine", id)).width(width).selected_text(choice(crate::guestos::MACHINES, &os.machine)).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt(("os-machine", id)).width(width).selected_text(choice(crate::guestos::MACHINES, &os.machine)).list(ui, |ui| {
                 for (value, label) in crate::guestos::MACHINES {
                     ui.selectable_value(&mut os.machine, value.to_string(), crate::i18n::tr(label));
                 }
@@ -868,7 +869,7 @@ impl Gui {
             ui.add_space(4.0);
             ui.label(t!("Sound card:")).on_hover_text(t!("The PC's sound card. Windows 95, 98 and ME find the plug and play \
                 Sound Blaster 16 Vibra and have its driver; Windows 3.x needs Creative's driver installed for a Sound Blaster 16."));
-            egui::ComboBox::from_id_salt(("os-sound", id)).width(width).selected_text(choice(crate::guestos::SOUNDS, &os.sound)).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt(("os-sound", id)).width(width).selected_text(choice(crate::guestos::SOUNDS, &os.sound)).list(ui, |ui| {
                 for (value, label) in crate::guestos::SOUNDS {
                     ui.selectable_value(&mut os.sound, value.to_string(), crate::i18n::tr(label));
                 }
@@ -879,7 +880,7 @@ impl Gui {
         let shader = Some(g.dos.shader.trim()).filter(|s| !s.is_empty()).unwrap_or(wingames::OS_SHADER).to_string();
         let shown = wingames::DOS_SHADERS.iter().find(|s| s.0 == shader).map(|s| s.1).unwrap_or(wingames::DOS_SHADERS[0].1);
         ui.label(t!("Picture:")).on_hover_text(t!("How the picture is drawn: like the CRT monitor of its time, or with sharp pixels"));
-        egui::ComboBox::from_id_salt(("os-shader", id)).width(width).selected_text(crate::i18n::tr(shown)).show_ui(ui, |ui| {
+        egui::ComboBox::from_id_salt(("os-shader", id)).width(width).selected_text(crate::i18n::tr(shown)).list(ui, |ui| {
             for (i, (name, label, about)) in wingames::DOS_SHADERS.iter().enumerate() {
                 let _ = i;
                 if ui.selectable_label(shader == *name, crate::i18n::tr(label)).on_hover_text(crate::i18n::tr(about)).clicked() {
@@ -899,13 +900,13 @@ impl Gui {
             let disk = g.os.as_ref().map(|o| o.disk.display().to_string()).unwrap_or_default();
             ui.horizontal(|ui| {
                 ui.label(if g.os.as_ref().is_some_and(|o| o.disk.is_dir()) { t!("C: drive:") } else { t!("Disk image:") });
-                ui.add(egui::Label::new(RichText::new(&disk).monospace().size(11.5)).truncate()).on_hover_text(&disk);
+                ui.add(egui::Label::new(RichText::new(&disk).monospace().size(super::theme::SMALL)).truncate()).on_hover_text(&disk);
             });
             let names: Vec<String> = g.cd_image.split(';').map(str::trim).filter(|s| !s.is_empty())
                 .map(|p| Path::new(p).file_name().unwrap_or_default().to_string_lossy().to_string()).collect();
             ui.horizontal(|ui| {
                 ui.label(t!("CD image:"));
-                ui.add(egui::Label::new(RichText::new(if names.is_empty() { t!("None").to_string() } else { names.join(", ") }).size(11.5)).truncate());
+                ui.add(egui::Label::new(RichText::new(if names.is_empty() { t!("None").to_string() } else { names.join(", ") }).size(super::theme::SMALL)).truncate());
             });
             ui.horizontal(|ui| {
                 if ui.button(t!("Choose…")).on_hover_text(t!("A CD as a .cue or .iso image, in the PC's CD-ROM drive")).clicked() {
@@ -980,8 +981,8 @@ impl Gui {
             ui.label(t!("Which of these is the game?"));
             egui::ScrollArea::vertical().drag_to_scroll(false).max_height(260.0).show(ui, |ui| super::in_view(ui, |ui| {
                 for (i, p) in inst.programs.iter().enumerate() {
-                    ui.radio_value(choice, i, t!("{name} (from {how})", name = p.name, how = p.how));
-                    ui.add(egui::Label::new(RichText::new(p.exe.display().to_string()).color(super::theme::dim(ui)).size(11.5)).truncate());
+                    super::theme::radio(ui, choice, i, t!("{name} (from {how})", name = p.name, how = p.how));
+                    ui.add(egui::Label::new(RichText::new(p.exe.display().to_string()).color(super::theme::dim(ui)).size(super::theme::SMALL)).truncate());
                 }
             }));
         }
@@ -1094,14 +1095,14 @@ impl Gui {
         let join_id = egui::Id::new(("dos-ipx-join", &id));
         let flag = |ui: &egui::Ui, k: egui::Id| ui.ctx().data(|m| m.get_temp::<bool>(k).unwrap_or(false));
         let set_flag = |ui: &egui::Ui, k: egui::Id, v: bool| ui.ctx().data_mut(|m| m.insert_temp(k, v));
-        let width = (ui.available_width() - 8.0).clamp(120.0, 260.0);
+        let width = super::theme::fits(ui, 260.0);
 
         // speed
         let preset = wingames::DOS_SPEEDS.iter().find(|p| p.1 == d.cycles.trim());
         let custom = flag(ui, custom_id) || (!d.cycles.trim().is_empty() && preset.is_none());
         let shown = if custom { t!("Custom").to_string() } else { preset.map(|p| crate::i18n::tr(p.0).to_string()).unwrap_or_else(|| t!("Automatic").into()) };
         ui.label(t!("PC speed:")).on_hover_text(t!("How fast the emulated PC runs. Too fast and a game is unplayable; too slow and it stutters."));
-        egui::ComboBox::from_id_salt(("dos-cycles", &id)).selected_text(shown).width(width).show_ui(ui, |ui| {
+        egui::ComboBox::from_id_salt(("dos-cycles", &id)).selected_text(shown).width(width).list(ui, |ui| {
             if ui.selectable_label(!custom && d.cycles.trim().is_empty(), t!("Automatic"))
                 .on_hover_text(t!("The PC the game was made for, from its program's date (the usual choice)")).clicked() {
                 d.cycles.clear();
@@ -1130,7 +1131,7 @@ impl Gui {
         let other = flag(ui, other_id) || (!d.shader.trim().is_empty() && known.is_none());
         let shown = if other { t!("Other").to_string() } else { crate::i18n::tr(known.map(|s| s.1).unwrap_or(wingames::DOS_SHADERS[0].1)).to_string() };
         ui.label(t!("Picture:")).on_hover_text(t!("How the game's picture is drawn: like the CRT monitor it was made for, or with sharp pixels"));
-        egui::ComboBox::from_id_salt(("dos-shader", &id)).selected_text(shown).width(width).show_ui(ui, |ui| {
+        egui::ComboBox::from_id_salt(("dos-shader", &id)).selected_text(shown).width(width).list(ui, |ui| {
             for (i, (name, label, about)) in wingames::DOS_SHADERS.iter().enumerate() {
                 let on = !other && (d.shader.trim() == *name || (i == 0 && d.shader.trim().is_empty()));
                 if ui.selectable_label(on, crate::i18n::tr(label)).on_hover_text(crate::i18n::tr(about)).clicked() {
@@ -1156,7 +1157,7 @@ impl Gui {
         let shown = if join { t!("Join a game") } else if host { t!("Host a game") } else { t!("Off") };
         ui.label(t!("Network play (IPX):")).on_hover_text(t!("For DOS games' network multiplayer (Doom, Warcraft II, Duke Nukem 3D ...): \
                                                          one player hosts, the others join them over the LAN or the internet"));
-        egui::ComboBox::from_id_salt(("dos-ipx", &id)).selected_text(shown).width(width).show_ui(ui, |ui| {
+        egui::ComboBox::from_id_salt(("dos-ipx", &id)).selected_text(shown).width(width).list(ui, |ui| {
             if ui.selectable_label(!join && !host, t!("Off")).on_hover_text(t!("No network play")).clicked() {
                 d.ipx.clear();
                 set_flag(ui, join_id, false);
@@ -1217,8 +1218,8 @@ impl Gui {
         let labels = wingames::PAD_INPUTS.iter()
             .map(|(_, l, _)| ui.painter().layout_no_wrap(crate::i18n::tr(l).to_string(), font.clone(), egui::Color32::WHITE).size().x)
             .fold(0.0, f32::max);
-        let width = (ui.available_width() - labels - 8.0 - 36.0).clamp(100.0, 200.0);
-        egui::Grid::new(("pad-grid", &id)).num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
+        let width = (ui.available_width() - labels - 12.0 - 9.0 - 40.0 - 2.0 * super::theme::BUTTON_PAD.x).clamp(100.0, 200.0);
+        egui::Grid::new(("pad-grid", &id)).num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
             for (input, label, set) in wingames::PAD_INPUTS {
                 let default = wingames::pad_default(input, dos);
                 let current = g.controls.get(*input).cloned().unwrap_or_else(|| default.to_string());
@@ -1240,7 +1241,7 @@ impl Gui {
                             let last = i + 1 == keys.len();
                             let mut chosen = None;
                             egui::ComboBox::from_id_salt(("pad", &id, *input, i)).selected_text(name(&keys[i])).width(width).height(320.0)
-                                .show_ui(ui, |ui| {
+                                .list(ui, |ui| {
                                     for (k, l) in &choices {
                                         // the first key's choices name the default; a further key is taken away by Nothing
                                         let text = if i == 0 && *k == default { t!("{key} (default)", key = crate::i18n::tr(l)) } else { crate::i18n::tr(l).to_string() };
@@ -1265,6 +1266,7 @@ impl Gui {
                             if last && can_add {
                                 let mut add = None;
                                 ui.menu_button("+", |ui| {
+                                    super::theme::menu(ui);
                                     egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
                                         for (k, l) in choices.iter().filter(|(k, _)| *k != "none" && !keys.iter().any(|x| x == k)) {
                                             if ui.button(crate::i18n::tr(l)).clicked() {
@@ -1353,9 +1355,9 @@ impl Gui {
         let mangohud = util::have("mangohud");
         let gamemode = util::have("gamemoderun");
         super::check(ui, &mut g.dxvk_hud, t!("Show the frame rate (DXVK)"));
-        ui.add_enabled(mangohud || g.mangohud, super::Check(egui::Checkbox::new(&mut g.mangohud, t!("MangoHud overlay"))))
+        ui.add_enabled(mangohud || g.mangohud, super::Check::new(&mut g.mangohud, t!("MangoHud overlay")))
             .on_disabled_hover_text(t!("MangoHud isn't installed"));
-        ui.add_enabled(gamemode || g.gamemode, super::Check(egui::Checkbox::new(&mut g.gamemode, t!("GameMode"))))
+        ui.add_enabled(gamemode || g.gamemode, super::Check::new(&mut g.gamemode, t!("GameMode")))
             .on_disabled_hover_text(t!("GameMode (gamemoderun) isn't installed"));
         super::net_choice(ui, &mut g.net, None, all);
         if g.kind() == wingames::GameKind::Win3x {
@@ -1375,7 +1377,7 @@ impl Gui {
             ui.horizontal(|ui| {
                 ui.label(t!("Scale in full screen:")).on_hover_text(t!("How much bigger a game whose window can be resized is \
                     drawn in full screen: 2× fills the screen with a game drawn at half its size, twice as big. Auto is 1×."));
-                egui::ComboBox::from_id_salt("win16-zoom").selected_text(label(g.zoom)).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt("win16-zoom").selected_text(label(g.zoom)).list(ui, |ui| {
                     ui.selectable_value(&mut g.zoom, None, t!("Auto"));
                     for i in 1..=20 {
                         let z = i as f32 * 0.25;
@@ -1398,7 +1400,7 @@ impl Gui {
             // (radio buttons as for the pointer: this is in the right-click menu too)
             ui.indent("title bar", |ui| {
                 for c in crate::apps::TitleBar::ALL {
-                    ui.radio_value(&mut g.title_bar, c, c.label());
+                    super::theme::radio(ui, &mut g.title_bar, c, c.label());
                 }
             });
         }
@@ -1409,14 +1411,14 @@ impl Gui {
                 ui.label(t!("Windows version:")).on_hover_text(t!("The Windows the game is told it runs on. Automatic is Windows 10; \
                     a game from the Windows 95 era that says it needs Windows 95 starts with Windows 95, \
                     which also gives it the 256-colour screen modes it asks for, its picture scaled to the screen."));
-                egui::ComboBox::from_id_salt("winver").selected_text(label(&g.winver)).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt("winver").selected_text(label(&g.winver)).list(ui, |ui| {
                     ui.selectable_value(&mut g.winver, None, t!("Automatic"));
                     for (k, l) in names {
                         ui.selectable_value(&mut g.winver, Some(k.to_string()), crate::i18n::tr(l));
                     }
                 });
             });
-            ui.add(super::Check(egui::Checkbox::new(&mut g.colors256, t!("256-colour screen")))).on_hover_text(t!("Shows the game on \
+            ui.add(super::Check::new(&mut g.colors256, t!("256-colour screen"))).on_hover_text(t!("Shows the game on \
                 a 256-colour palette display, as Windows 95 era games that draw through their own palette need: without \
                 it their colours can be wrong and their pointer leaves marks. The game is shown full screen, scaled \
                 up as a whole as Windows 3.x games are."));
@@ -1435,7 +1437,7 @@ impl Gui {
                 ui.label(t!("Program to start:"));
                 if exes.len() > 1 {
                     let mut pick: Option<String> = None;
-                    egui::ComboBox::from_id_salt(("win-exe", &id)).selected_text(&shown).width((ui.available_width() - 24.0).clamp(80.0, 240.0)).show_ui(ui, |ui| {
+                    egui::ComboBox::from_id_salt(("win-exe", &id)).selected_text(&shown).width(super::theme::fits(ui, 240.0)).list(ui, |ui| {
                         for e in &exes {
                             if ui.selectable_label(e.eq_ignore_ascii_case(&shown), e).clicked() {
                                 pick = Some(e.clone());
@@ -1450,7 +1452,7 @@ impl Gui {
                         g.kind = None;
                     }
                 } else {
-                    ui.add(egui::Label::new(RichText::new(&shown).monospace().size(11.5)).truncate()).on_hover_text(g.exe.display().to_string());
+                    ui.add(egui::Label::new(RichText::new(&shown).monospace().size(super::theme::SMALL)).truncate()).on_hover_text(g.exe.display().to_string());
                 }
             });
             if ui.button(t!("Choose another program…")).on_hover_text(t!("Any program, anywhere: the game takes that program's icon")).clicked() {
@@ -1483,7 +1485,7 @@ impl Gui {
                 ui.label(t!("CD image:"));
                 let text = if names.is_empty() { t!("None").to_string() } else { names.join(", ") };
                 let auto = g.cd_image.trim().is_empty() && !names.is_empty();
-                ui.add(egui::Label::new(RichText::new(if auto { t!("{text} (found beside the game)", text) } else { text }).size(11.5)).truncate())
+                ui.add(egui::Label::new(RichText::new(if auto { t!("{text} (found beside the game)", text) } else { text }).size(super::theme::SMALL)).truncate())
                     .on_hover_text(images.iter().map(|p| p.display().to_string()).collect::<Vec<_>>().join("\n"));
             });
             ui.horizontal(|ui| {

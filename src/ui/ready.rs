@@ -581,7 +581,7 @@ impl Gui {
         self.ready.furthest = self.ready.furthest.max(whole(&counted));
         let whole = self.ready.furthest;
         let (fill, edge, text) = theme::banner(ui, if failed && !busy { super::Level::Warning } else { super::Level::Info });
-        let fold = |ui: &mut egui::Ui, label: &str, hover: &str| ui.add(egui::Button::new(label).min_size(egui::vec2(34.0, 26.0))).on_hover_text(hover).clicked();
+        let fold = |ui: &mut egui::Ui, label: &str, hover: &str| ui.add(egui::Button::new(label).min_size(theme::BAR_ICON)).on_hover_text(hover).clicked();
         if small {
             ui.with_layout(egui::Layout::top_down(egui::Align::Center), |ui| {
                 let r = egui::Frame::default().fill(fill).stroke(Stroke::new(1.0, edge)).corner_radius(18.0).inner_margin(egui::Margin::symmetric(12, 6)).show(ui, |ui| {
@@ -605,7 +605,7 @@ impl Gui {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if busy {
                         close = fold(ui, "–", t!("Make this smaller: it goes on in the background"));
-                        ui.label(RichText::new(format!("{}%", (whole * 100.0) as u32)).title().size(18.0).color(text));
+                        ui.label(RichText::new(format!("{}%", (whole * 100.0) as u32)).title().size(super::theme::TITLE).color(text));
                     } else {
                         close = super::close_button(ui, t!("Dismiss")).clicked();
                         again = failed && ui.button(t!("Try again")).clicked();
@@ -613,7 +613,7 @@ impl Gui {
                     }
                     ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                         let title = if updating && busy { t!("Updating what your games run on") } else if updating && failed { t!("Some updates didn't finish") } else if updating { t!("The updates are in place") } else if busy { t!("Getting Pogue ready for every kind of game") } else if failed { t!("Some downloads didn't finish") } else { t!("Everything is ready to play") };
-                        ui.add(egui::Label::new(RichText::new(title).title().size(17.0).color(text)).truncate().selectable(false));
+                        ui.add(egui::Label::new(RichText::new(title).title().size(super::theme::SUBTITLE).color(text)).truncate().selectable(false));
                     });
                 });
             });
@@ -802,9 +802,10 @@ fn tile(ui: &mut egui::Ui, kind: Kind, now: &Now, word: &str, width: f32, low: b
         let dark = if ui.visuals().dark_mode { Color32::from_gray(20) } else { Color32::WHITE };
         p.line([(-4.0, 0.0), (-1.0, 3.2), (4.2, -3.2)].map(|(x, y)| b + k * egui::vec2(x, y)).to_vec(), Stroke::new(2.0 * k, dark));
     }
+    let ring_size = size;
     let line = |y: f32, s: &str, size: f32, color: Color32, family: egui::FontFamily| {
-        let left = if low { 2.0 * size + 20.0 } else { 4.0 };
-        let room = width - left - 4.0;
+        let left = if low { 2.0 * ring_size + 20.0 } else { 6.0 };
+        let room = width - left - 6.0;
         let fit = |size: f32| {
             let mut job = egui::text::LayoutJob::simple_singleline(s.to_string(), egui::FontId::new(size, family.clone()), color);
             job.wrap = egui::text::TextWrapping::truncate_at_width(room);

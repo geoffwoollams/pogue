@@ -68,7 +68,7 @@ fn about(ui: &mut egui::Ui, c: &Choice, title: &str, what: &str) {
         }
         let list = |ui: &mut egui::Ui| for t in &c.go {
             // (whole: the end of a path says the most)
-            ui.add(egui::Label::new(RichText::new(t.path.display().to_string()).color(super::theme::dim(ui)).size(11.5)).wrap());
+            ui.add(egui::Label::new(RichText::new(t.path.display().to_string()).color(super::theme::dim(ui)).size(super::theme::SMALL)).wrap());
             if t.link {
                 ui.dim(t!("It is a link: only the link goes, not what it leads to."));
             }

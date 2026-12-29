@@ -125,7 +125,9 @@ fn close_animation(ui: &mut egui::Ui, t: f64, still: bool) {
 /// (drawn as the real one is: a slanted panel on the left, an accent line along its edge), Resume is chosen, and it
 /// slides away again.
 fn menu_animation(ui: &mut egui::Ui, t: f64, still: bool) {
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 330.0), egui::Sense::hover());
+    // the screen in it: smaller in a low window, so that the buttons below stay in view
+    let sw = (ui.available_width() - 80.0).min(450.0).min((ui.ctx().screen_rect().height() - 430.0).max(150.0) * 16.0 / 9.0);
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), sw * 9.0 / 16.0 + 77.0), egui::Sense::hover());
     let p = ui.painter_at(rect);
     let accent = Color32::from_rgb(0x4a, 0xa3, 0xff);
     let t = if still { 2.4 } else { t };
@@ -158,7 +160,6 @@ fn menu_animation(ui: &mut egui::Ui, t: f64, still: bool) {
     });
 
     // the screen: a game, then the menu over it
-    let sw = (rect.width() - 80.0).min(450.0);
     let screen = Rect::from_center_size(Pos2::new(rect.center().x, rect.top() + 72.0 + sw * 9.0 / 32.0), Vec2::new(sw, sw * 9.0 / 16.0));
     let sp = ui.painter_at(screen);
     sp.rect_filled(screen, 0.0, Color32::from_rgb(70, 130, 200));
@@ -215,14 +216,14 @@ impl Gui {
         // (a test's screenshot, POGUE_TEST_TUTORIAL, shows the still picture too)
         let still = self.settings.reduce_motion || std::env::var_os("POGUE_TEST_TUTORIAL").is_some();
         let (fill, _, text) = theme::banner(ui, super::Level::Info);
-        egui::Frame::default().fill(fill).corner_radius(12.0).inner_margin(egui::Margin::symmetric(16, 10)).show(ui, |ui| {
+        egui::Frame::default().fill(fill).corner_radius(12.0).inner_margin(egui::Margin::symmetric(18, 14)).show(ui, |ui| {
             ui.set_width(ui.available_width());
-            ui.label(RichText::new(t!("Two things worth knowing")).title().size(22.0).color(text));
+            ui.label(RichText::new(t!("Two things worth knowing")).title().size(theme::HEADING).color(text));
             ui.label(RichText::new(t!("Step {n} of {all}", n = f.page + 1, all = PAGES)).color(text.gamma_multiply(0.85)));
         });
         match f.page {
             0 => {
-                ui.label(RichText::new(t!("Closing a game")).bold().size(18.0));
+                ui.label(RichText::new(t!("Closing a game")).bold().size(theme::TITLE));
                 // (as the game's window is)
                 let area = Rect::from_min_size(ui.cursor().min, Vec2::new(ui.available_width(), 230.0));
                 super::mirror::unturned(&ui.painter().clone(), area, || close_animation(ui, t, still));
@@ -230,7 +231,7 @@ impl Gui {
                              then down onto the small tab that appears there, and the title bar slides down: close the game there, or make it a window or minimise it."));
             }
             _ => {
-                ui.label(RichText::new(t!("The in-game menu")).bold().size(18.0));
+                ui.label(RichText::new(t!("The in-game menu")).bold().size(theme::TITLE));
                 menu_animation(ui, t, still);
                 ui.label(t!("Press Shift+Esc, or View and B together on a controller (Create and Circle on a PlayStation \
                              controller), to pause the game and open its menu: the on-screen keyboard, volume, screenshots, \
@@ -243,7 +244,7 @@ impl Gui {
             super::check(ui, &mut f.dont_show, t!("Don't show this again"));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let last = f.page + 1 >= PAGES;
-                let next = ui.button(RichText::new(if last { t!("Done") } else { t!("Next") }).bold().size(16.0));
+                let next = ui.button(RichText::new(if last { t!("Done") } else { t!("Next") }).bold().size(theme::LARGE));
                 if f.page == 0 && f.started == Some(now) {
                     next.request_focus();
                 }

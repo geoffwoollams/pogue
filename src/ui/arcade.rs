@@ -1,7 +1,7 @@
 //! Arcade mode's screens: the lock, the visitors' library, the owner's way in, and the section in Settings. While it is on,
 //! visitors see nothing of the rest of the window: `arcade_frame` draws in place of it.
-use super::fonts::Weight;
-use super::{Dim, Gui};
+use super::theme::Listed;
+use super::{Dim, Gui, Roomy};
 use crate::apps::App;
 use crate::arcade::log::What;
 use crate::arcade::{self, Mode, Place};
@@ -113,7 +113,7 @@ impl Gui {
             let was = self.settings.theme;
             arcade::contents::take_over(&mut self.settings);
             if was != self.settings.theme {
-                super::apply_theme(ctx, self.settings.theme);
+                super::theme::choose(ctx, self.settings.theme);
             }
         }
         self.speak_theirs(ctx);
@@ -201,7 +201,6 @@ impl Gui {
             }
         }
         self.ask_code(ctx);
-        super::shade::buttons(ctx, &self.button_shade);
         ctx.request_repaint_after(Duration::from_millis(500));
         true
     }
@@ -324,11 +323,11 @@ impl Gui {
                 .layout(egui::Layout::top_down(egui::Align::Center)));
             words.label(RichText::new(heading).font(FontId::new(34.0 * k, super::fonts::title_family())).color(ui.visuals().strong_text_color()));
             words.add_space(10.0 * k);
-            words.label(RichText::new(about).size(18.0 * k));
+            words.label(RichText::new(about).size(super::theme::TITLE * k));
             let says_keep = paired && why == State::TimeUp && !customer && !texts.keep_not_asked;
             if let Some(until) = closes.filter(|_| shown.game.is_some() && !(says_keep && own("keep").is_none())) {
                 words.add_space(6.0 * k);
-                words.label(RichText::new(t!("It is kept until {time}.", time = util::time_of_day(until))).size(18.0 * k));
+                words.label(RichText::new(t!("It is kept until {time}.", time = util::time_of_day(until))).size(super::theme::TITLE * k));
             }
             let about_saves: Option<String> = match why {
                 State::TimeUp if customer => Some(t!("What you saved is kept for your next visit.").into()),
@@ -343,12 +342,12 @@ impl Gui {
             };
             if let Some(text) = about_saves {
                 words.add_space(6.0 * k);
-                words.label(RichText::new(text).size(18.0 * k));
+                words.label(RichText::new(text).size(super::theme::TITLE * k));
             }
             if let Some(n) = percent {
                 words.add_space(24.0 * k);
                 words.dim(t!("Getting your saves: {n}%", n = n));
-                words.add(egui::ProgressBar::new(n as f32 / 100.0).desired_width(300.0 * k).desired_height(6.0));
+                words.add(super::theme::progress(&words, n as f32 / 100.0).desired_width(300.0 * k));
             }
             if let Some(w) = &waiting {
                 words.add_space(24.0 * k);
@@ -362,12 +361,12 @@ impl Gui {
                     words.dim(title);
                 }
                 let part = if c.size > 0 { c.have as f32 / c.size as f32 } else { 0.0 };
-                words.add(egui::ProgressBar::new(part.clamp(0.0, 1.0)).desired_width(300.0 * k).desired_height(6.0));
+                words.add(super::theme::progress(&words, part.clamp(0.0, 1.0)).desired_width(300.0 * k));
             }
             if ready.working && why == State::Free && !installing && coming.is_none() {
                 words.add_space(24.0 * k);
                 words.dim(t!("Getting the games ready ({i} of {n})", i = (ready.done + 1).min(ready.of), n = ready.of));
-                words.add(egui::ProgressBar::new(ready.done as f32 / ready.of.max(1) as f32).desired_width(300.0 * k).desired_height(6.0));
+                words.add(super::theme::progress(&words, ready.done as f32 / ready.of.max(1) as f32).desired_width(300.0 * k));
             }
             if waiting.is_none() && !installing {
                 self.account_buttons(&mut words, why, shown, k);
@@ -375,7 +374,7 @@ impl Gui {
             if let Some((text, _)) = &shown.message {
                 words.add_space(24.0 * k);
                 let most = (words.available_width() - 40.0).min(620.0 * k);
-                let text = egui::WidgetText::from(RichText::new(text).size(18.0 * k)).into_galley(&words, Some(egui::TextWrapMode::Wrap), most, egui::TextStyle::Body);
+                let text = egui::WidgetText::from(RichText::new(text).size(super::theme::TITLE * k)).into_galley(&words, Some(egui::TextWrapMode::Wrap), most, egui::TextStyle::Body);
                 let (rect, _) = words.allocate_exact_size(text.size() + Vec2::splat(32.0), Sense::hover());
                 words.painter().rect(rect, 8.0, words.visuals().faint_bg_color, words.visuals().window_stroke, egui::StrokeKind::Inside);
                 words.painter().galley(rect.min + Vec2::splat(16.0), text, words.visuals().strong_text_color());
@@ -408,12 +407,12 @@ impl Gui {
                 ui.painter().rect_filled(egui::Rect::from_min_size(card.min + egui::vec2((i + 4) as f32, (j + 4) as f32) * one, Vec2::splat(one)), 0.0, Color32::BLACK);
             });
             x += wide + 14.0;
-            lines.push((t!("Opens this computer in Pogue Manager").to_string(), FontId::proportional(13.0), ui.visuals().text_color()));
+            lines.push((t!("Opens this computer in Pogue Manager").to_string(), FontId::proportional(super::theme::NOTE), ui.visuals().text_color()));
         }
-        lines.push((name.to_string(), FontId::new(22.0 * k, super::fonts::title_family()), ui.visuals().strong_text_color()));
+        lines.push((name.to_string(), FontId::new(super::theme::HEADING * k, super::fonts::title_family()), ui.visuals().strong_text_color()));
         let mut y = r.bottom() - 12.0;
         // (beside "For the owner…")
-        let most = (r.right() - 200.0 - x).max(80.0);
+        let most = (r.right() - 230.0 - x).max(80.0);
         for (text, font, color) in lines {
             let mut job = egui::text::LayoutJob::single_section(text, egui::TextFormat::simple(font, color));
             job.wrap = egui::text::TextWrapping { max_width: most, max_rows: 2, break_anywhere: true, overflow_character: Some('…') };
@@ -426,7 +425,7 @@ impl Gui {
 
     pub(super) fn owner_button(&mut self, ui: &mut egui::Ui) {
         let r = ui.max_rect();
-        let mut foot = ui.new_child(egui::UiBuilder::new().max_rect(egui::Rect::from_min_max(r.left_bottom() - egui::vec2(0.0, 40.0), r.right_bottom()))
+        let mut foot = ui.new_child(egui::UiBuilder::new().max_rect(egui::Rect::from_min_max(r.left_bottom() - egui::vec2(0.0, super::theme::HIGH + 14.0), r.right_bottom() - egui::vec2(14.0, 14.0)))
             .layout(egui::Layout::right_to_left(egui::Align::Center)));
         if foot.button(t!("For the owner…")).clicked() {
             self.arcade_ui.asking = Some(String::new());
@@ -438,8 +437,7 @@ impl Gui {
         let state = self.arcade_ui.checking.lock().unwrap().clone();
         if !arcade::code().is_set() {
             let mut close = false;
-            let m = egui::Modal::new(egui::Id::new("arcade-no-code")).show(ctx, |ui| {
-                ui.set_width(320.0);
+            let m = super::theme::modal(ctx, "arcade-no-code", 380.0, |ui| {
                 ui.heading(t!("The owner's code"));
                 ui.label(t!("This computer has no code yet. Its owner gives it one in Pogue Manager, and can then open Pogue here with it."));
                 ui.add_space(8.0);
@@ -451,10 +449,9 @@ impl Gui {
             return;
         }
         let (mut go, mut close) = (false, false);
-        let m = egui::Modal::new(egui::Id::new("arcade-code")).show(ctx, |ui| {
-            ui.set_width(320.0);
+        let m = super::theme::modal(ctx, "arcade-code", 380.0, |ui| {
             ui.heading(t!("The owner's code"));
-            let field = ui.add_enabled(state != Checking::Busy, egui::TextEdit::singleline(typed).password(true).desired_width(f32::INFINITY));
+            let field = ui.add_enabled(state != Checking::Busy, egui::TextEdit::singleline(typed).password(true).desired_width(f32::INFINITY).roomy());
             // (before it gets the focus again, or it never lost it)
             go = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
             if state != Checking::Busy && !ui.memory(|m| m.focused().is_some()) {
@@ -513,13 +510,12 @@ impl Gui {
 
     fn visitors_library(&mut self, ctx: &egui::Context, running: &[String], played: &arcade::Played) {
         let left = self.arcade.as_ref().and_then(|m| m.arcade.as_ref().ok()).map_or(Some(0), |a| Some(a.status()).filter(|s| !s.unlimited).map(|s| s.left_secs));
-        egui::TopBottomPanel::top("arcade-top").show(ctx, |ui| {
-            ui.add_space(8.0);
+        egui::TopBottomPanel::top("arcade-top").frame(egui::Frame::side_top_panel(&ctx.style()).inner_margin(super::theme::BAR_PAD)).show(ctx, |ui| {
             ui.horizontal(|ui| {
                 ui.image(egui::load::SizedTexture::new(self.logo.id(), Vec2::splat(32.0)));
-                ui.add(egui::TextEdit::singleline(&mut self.arcade_ui.search).hint_text(t!("Search")).margin(egui::vec2(8.0, 7.0)).desired_width((ui.available_width() - 520.0).clamp(80.0, 320.0)));
+                ui.add(egui::TextEdit::singleline(&mut self.arcade_ui.search).hint_text(t!("Search")).desired_width((ui.available_width() - 600.0).clamp(80.0, 320.0)).roomy());
                 let mut by = self.arcade_ui.by_played;
-                egui::ComboBox::from_id_salt("visitors-order").selected_text(if by { t!("Last opened") } else { t!("Name") }).width(120.0).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt("visitors-order").selected_text(if by { t!("Last opened") } else { t!("Name") }).width(super::theme::fits(ui, 120.0)).list(ui, |ui| {
                     ui.selectable_value(&mut by, false, t!("Name"));
                     ui.selectable_value(&mut by, true, t!("Last opened"));
                 });
@@ -530,7 +526,7 @@ impl Gui {
                     let text = RichText::new(match left {
                         Some(l) => super::account::time_left(l),
                         None => t!("Unlimited").into(),
-                    }).size(18.0).strong();
+                    }).size(super::theme::TITLE).strong();
                     ui.label(if n.is_some_and(|n| n <= 5) { text.color(super::theme::warn(ui)) } else { text });
                     ui.add_space(12.0);
                     if self.visitors_together() {
@@ -542,17 +538,16 @@ impl Gui {
                     self.account_button(ui);
                 });
             });
-            ui.add_space(8.0);
         });
         let busy = running.first().cloned();
         let starting = self.starting.keys().next().is_some();
         if busy.is_some() || self.arcade_ui.failed.is_some() {
-            egui::TopBottomPanel::top("arcade-game").show(ctx, |ui| {
+            egui::TopBottomPanel::top("arcade-game").frame(egui::Frame::side_top_panel(&ctx.style()).inner_margin(egui::Margin::symmetric(14, 4))).show(ctx, |ui| {
                 ui.add_space(6.0);
                 ui.horizontal_wrapped(|ui| match (&busy, self.arcade_ui.failed.clone()) {
                     (Some(k), _) => {
                         let title = self.apps.iter().find(|a| a.play_key() == *k).map_or_else(|| k.clone(), |a| self.title_of(a));
-                        ui.label(RichText::new(t!("{title} is running", title)).size(16.0));
+                        ui.label(RichText::new(t!("{title} is running", title)).size(super::theme::LARGE));
                         if ui.button(t!("Back to the game")).clicked() {
                             let k = k.clone();
                             std::thread::spawn(move || play::focus(&k));
@@ -562,7 +557,7 @@ impl Gui {
                         }
                     }
                     (None, Some(title)) => {
-                        ui.label(RichText::new(t!("{title} didn't start. Ask at the desk if you need help.", title)).size(16.0));
+                        ui.label(RichText::new(t!("{title} didn't start. Ask at the desk if you need help.", title)).size(super::theme::LARGE));
                         if ui.button(t!("OK")).clicked() {
                             self.arcade_ui.failed = None;
                         }
@@ -658,10 +653,10 @@ impl Gui {
         if invite.is_none() && out.is_none() {
             return;
         }
-        egui::TopBottomPanel::top("arcade-together").show(ctx, |ui| {
+        egui::TopBottomPanel::top("arcade-together").frame(egui::Frame::side_top_panel(&ctx.style()).inner_margin(egui::Margin::symmetric(14, 4))).show(ctx, |ui| {
             ui.add_space(6.0);
             ui.horizontal_wrapped(|ui| if let Some(i) = invite {
-                ui.label(RichText::new(t!("{name} invites you to play {title}", name = i.name, title = i.game.title)).size(16.0));
+                ui.label(RichText::new(t!("{name} invites you to play {title}", name = i.name, title = i.game.title)).size(super::theme::LARGE));
                 if ui.button(t!("Show")).clicked() {
                     self.arcade_ui.together = true;
                 }
@@ -669,7 +664,7 @@ impl Gui {
                     self.decline(&i.room);
                 }
             } else if let Some(why) = out {
-                ui.label(RichText::new(t!("You're not in the lobby any more: {reason}", reason = why)).size(16.0));
+                ui.label(RichText::new(t!("You're not in the lobby any more: {reason}", reason = why)).size(super::theme::LARGE));
                 if ui.button(t!("OK")).clicked() {
                     self.arcade_ui.out = None;
                 }
@@ -681,8 +676,7 @@ impl Gui {
     fn together_window(&mut self, ctx: &egui::Context) {
         self.arcade_ui.out = None;
         let mut close = false;
-        let m = egui::Modal::new(egui::Id::new("arcade-together-window")).show(ctx, |ui| {
-            ui.set_width((ctx.screen_rect().width() - 60.0).min(560.0));
+        let m = super::theme::modal(ctx, "arcade-together-window", 620.0, |ui| {
             close = self.together_dialog(ui);
         });
         if close || m.should_close() {
@@ -703,10 +697,10 @@ impl Gui {
         }
         let v = ui.visuals();
         let on = r.hovered() && free || r.has_focus();
-        ui.painter().rect_filled(rect, 6.0, if on { v.widgets.hovered.bg_fill } else { v.faint_bg_color });
+        ui.painter().rect_filled(rect, 6.0, if on { v.widgets.hovered.weak_bg_fill } else { v.faint_bg_color });
         let tile = egui::Rect::from_min_size(rect.min + Vec2::splat(6.0), Vec2::splat(size.x - 12.0));
         self.paint_icon(ui, ui.painter(), a, tile, 4.0);
-        let mut job = egui::text::LayoutJob::single_section(title, egui::TextFormat::simple(FontId::new(14.0, super::fonts::medium_family()), v.strong_text_color()));
+        let mut job = egui::text::LayoutJob::single_section(title, egui::TextFormat::simple(FontId::new(super::theme::CARD_NAME, super::fonts::medium_family()), v.strong_text_color()));
         job.wrap = egui::text::TextWrapping { max_width: size.x - 14.0, max_rows: 2, break_anywhere: false, overflow_character: Some('…') };
         job.halign = egui::Align::Center;
         let g = ui.fonts(|f| f.layout_job(job));
@@ -794,7 +788,7 @@ fn refused(r: Refusal) -> String {
 
 impl Gui {
     pub(super) fn arcade_settings(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new(t!("Arcade mode")).bold());
+        super::theme::headline(ui, t!("Arcade mode"));
         ui.label(t!("For an internet café or a club, where many people play at this computer. It is locked until you give a visitor time, and locks again when the time is over. A visitor sees the games and nothing else of Pogue, and what they save goes when their session ends. Your own saves are never touched."));
         ui.add_space(4.0);
         if let Some(said) = &self.arcade_ui.said {
@@ -815,8 +809,8 @@ impl Gui {
         let (a, b) = &mut self.arcade_ui.new_code;
         let mut pressed = false;
         ui.horizontal_wrapped(|ui| {
-            ui.add(egui::TextEdit::singleline(a).password(true).hint_text(t!("New code")).desired_width(140.0));
-            ui.add(egui::TextEdit::singleline(b).password(true).hint_text(t!("The new code again")).desired_width(140.0));
+            ui.add(egui::TextEdit::singleline(a).password(true).hint_text(t!("New code")).desired_width(150.0).roomy());
+            ui.add(egui::TextEdit::singleline(b).password(true).hint_text(t!("The new code again")).desired_width(150.0).roomy());
             pressed = ui.add_enabled(a.chars().count() >= CODE_MIN && a == b, egui::Button::new(text)).clicked();
         });
         if !a.is_empty() && a.chars().count() < CODE_MIN {
@@ -896,13 +890,12 @@ impl Gui {
             self.arcade_ui.said = station.command(&o).err().map(|r| Err(refused(r)));
         }
 
-        ui.add_space(8.0);
-        ui.label(RichText::new(t!("The control app")).bold());
+        super::theme::headline(ui, t!("The control app"));
         ui.label(t!("Pogue Manager, on your own computer, shows every computer in arcade mode in your network and gives time to them. Pair it once with each."));
         ui.horizontal_wrapped(|ui| {
             ui.label(t!("This computer's name in the app"));
             let name = self.arcade_ui.name.get_or_insert_with(|| station.name());
-            if ui.add(egui::TextEdit::singleline(name).desired_width(160.0).char_limit(40)).lost_focus() && !name.trim().is_empty() {
+            if ui.add(egui::TextEdit::singleline(name).desired_width(160.0).char_limit(40).roomy()).lost_focus() && !name.trim().is_empty() {
                 let mut c = arcade::Config::load();
                 if c.name != name.trim() {
                     c.name = name.trim().to_string();
@@ -920,7 +913,7 @@ impl Gui {
             Pairing::Code { code, secs_left } => {
                 ui.label(t!("Type this code in the control app:"));
                 let half = code.len() / 2;
-                ui.label(RichText::new(format!("{} {}", &code[..half], &code[half..])).size(30.0).strong());
+                ui.label(RichText::new(format!("{} {}", &code[..half], &code[half..])).size(super::theme::BANNER).strong());
                 ui.horizontal(|ui| {
                     ui.dim(t!("Time left for this code: {time}", time = util::human_duration(secs_left.max(1))));
                     if ui.button(t!("Cancel")).clicked() {
@@ -941,8 +934,7 @@ impl Gui {
             });
         }
 
-        ui.add_space(8.0);
-        ui.label(RichText::new(t!("Games for visitors")).bold());
+        super::theme::headline(ui, t!("Games for visitors"));
         let layers = arcade::layer::works();
         if let Err(e) = &layers {
             ui.dim(t!("Windows games, Store apps and some Linux games can't be shown on this computer: its system doesn't let Pogue keep apart what each visitor saves in them ({error}).", error = e));
@@ -978,8 +970,7 @@ impl Gui {
             self.arcade_ui.said = c.save().err().map(Err);
         }
 
-        ui.add_space(8.0);
-        ui.label(RichText::new(t!("Player names")).bold());
+        super::theme::headline(ui, t!("Player names"));
         let mut asked = !c.names_not_asked;
         if super::check(ui, &mut asked, t!("Ask each visitor for a name")).changed() {
             c.names_not_asked = !asked;
@@ -988,8 +979,7 @@ impl Gui {
         }
         ui.dim(t!("They can take the one suggested. Games and other visitors see it, and it goes when the session ends. Your own gamertag stays as it is."));
 
-        ui.add_space(8.0);
-        ui.label(RichText::new(t!("When the time is over")).bold());
+        super::theme::headline(ui, t!("When the time is over"));
         let mut minutes = c.closes_after();
         let field = ui.horizontal_wrapped(|ui| {
             let l = ui.label(t!("Minutes until the session closes by itself"));
@@ -1011,8 +1001,7 @@ impl Gui {
         }
         ui.dim(t!("In Pogue Manager you can keep a visitor as a customer. Their saves are stored there, and are at every computer they come back to."));
 
-        ui.add_space(8.0);
-        ui.label(RichText::new(t!("Playing nearby")).bold());
+        super::theme::headline(ui, t!("Playing nearby"));
         if super::check(ui, &mut c.together, t!("Visitors can play together with those at the other computers")).changed() {
             self.arcade_ui.said = c.save().err().map(Err);
         }
@@ -1021,16 +1010,14 @@ impl Gui {
         ui.add_space(8.0);
         self.lock_texts(ui);
 
-        ui.add_space(8.0);
-        ui.label(RichText::new(t!("Updates")).bold());
+        super::theme::headline(ui, t!("Updates"));
         ui.label(t!("In arcade mode this computer never looks for updates by itself. The control app downloads them once for every computer and installs them when nobody plays. You can still look for them here yourself, under Updates in Settings."));
         ui.label(t!("What games run on comes from there too, so that it is downloaded only once: Microsoft's runtimes, fonts, pictures and a console's own software."));
         if super::check(ui, &mut c.own_downloads, t!("Download a missing file here when the control app doesn't answer")).changed() {
             self.arcade_ui.said = c.save().err().map(Err);
         }
 
-        ui.add_space(8.0);
-        ui.label(RichText::new(t!("The owner's code")).bold());
+        super::theme::headline(ui, t!("The owner's code"));
         if let Some(code) = self.code_fields(ui, t!("Change the code")) {
             self.arcade_ui.said = Some(arcade::code().set(&code).map(|()| t!("The code is changed.").into()));
         }
@@ -1045,7 +1032,7 @@ impl Gui {
     }
 
     fn lock_texts(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new(t!("Texts on the locked screen")).bold());
+        super::theme::headline(ui, t!("Texts on the locked screen"));
         ui.dim(t!("Leave one empty for Pogue's own text. You can also change them in Pogue Manager."));
         let names = [t!("Heading"), t!("When nobody plays"), t!("When the time is over"), t!("When it was locked from the desk"), t!("After a restart"), t!("About keeping saves")];
         let typed = self.arcade_ui.texts.get_or_insert_with(arcade::Config::load);
@@ -1053,7 +1040,7 @@ impl Gui {
         for (key, name) in arcade::LOCK_TEXTS.iter().zip(names) {
             ui.label(name);
             let text = typed.texts.entry(key.to_string()).or_default();
-            let field = ui.add(egui::TextEdit::singleline(text).hint_text(default_text(key)).desired_width(f32::INFINITY).char_limit(arcade::LOCK_TEXT_MAX));
+            let field = ui.add(egui::TextEdit::singleline(text).hint_text(default_text(key)).desired_width(f32::INFINITY).char_limit(arcade::LOCK_TEXT_MAX).roomy());
             typing |= field.has_focus();
             if field.lost_focus() {
                 done = Some((*key, text.clone()));
@@ -1073,7 +1060,7 @@ impl Gui {
     /// The login that shows nothing but Pogue.
     fn arcade_login(&mut self, ui: &mut egui::Ui) {
         use crate::arcade::session;
-        ui.label(RichText::new(t!("A login that shows only Pogue")).bold());
+        super::theme::headline(ui, t!("A login that shows only Pogue"));
         ui.label(t!("On a normal desktop a visitor can still get to other programs with the keyboard. With this, the login screen has a session called Pogue Arcade, where there is only Pogue. Give visitors a separate user account, which doesn't need your password to sign in, and choose the session there."));
         let there = session::is_there();
         let Some(with) = session::compositor() else {

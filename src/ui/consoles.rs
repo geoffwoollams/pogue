@@ -1,9 +1,10 @@
 //! The consoles' games in the library: adding them (the first one downloads what they run on, if it isn't here), their
 //! options in the sidebar (the game's patches, and who plays with which controller) and removing them. The work is
 //! consoles.rs's.
+use super::theme::Listed;
 use super::dialogs::{Dialog, Outcome};
 use super::fonts::Weight;
-use super::{Dim, Gui, Level};
+use super::{Dim, Gui, Level, Roomy};
 use crate::apps::App;
 use crate::consoles::detect::{cue_files, look, Seen};
 use crate::consoles::{Choice, Console, Controller, Extras, Options, Patch, PatchValue, Players, When, KEYBOARD};
@@ -487,14 +488,14 @@ impl Gui {
             return false;
         }
         let mut changed = false;
-        ui.label(RichText::new(t!("Resolution")).bold());
-        egui::Grid::new("console_resolutions").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+        super::theme::headline(ui, t!("Resolution"));
+        egui::Grid::new("console_resolutions").num_columns(2).spacing([16.0, 8.0]).show(ui, |ui| {
             for c in here {
                 let sizes = c.sizes();
                 let before = c.setting_size(&self.settings);
                 let mut now = before;
                 ui.label(c.label());
-                egui::ComboBox::from_id_salt(("console_resolution", c.source().key())).width(220.0).selected_text(size_name(&sizes, now)).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt(("console_resolution", c.source().key())).width(super::theme::fits(ui, 220.0)).selected_text(size_name(&sizes, now)).list(ui, |ui| {
                     for (v, _) in &sizes {
                         ui.selectable_value(&mut now, *v, size_name(&sizes, v));
                     }
@@ -515,21 +516,21 @@ impl Gui {
     pub(super) fn playstation_settings(&mut self, ui: &mut egui::Ui) {
         let mut changed = self.resolution_settings(ui);
         if two_graphics_cards() {
-            ui.label(RichText::new(t!("Graphics card")).bold());
+            super::theme::headline(ui, t!("Graphics card"));
             ui.horizontal(|ui| {
-                changed |= ui.radio_value(&mut self.settings.playstation_saves_power, false, t!("The fast one")).changed();
-                changed |= ui.radio_value(&mut self.settings.playstation_saves_power, true, t!("The one that saves power")).changed();
+                changed |= super::theme::radio(ui, &mut self.settings.playstation_saves_power, false, t!("The fast one")).changed();
+                changed |= super::theme::radio(ui, &mut self.settings.playstation_saves_power, true, t!("The one that saves power")).changed();
             });
             ui.dim(t!("For the games of the PlayStation and most other consoles, from their next start. The one that saves power makes a laptop last longer and is slower."));
             ui.add_space(6.0);
         }
         if Console::Ps2.installed() {
-            ui.label(RichText::new(t!("The PlayStation 2 BIOS")).bold());
+            super::theme::headline(ui, t!("The PlayStation 2 BIOS"));
             let all = crate::ps2::all_bios();
             for b in &all {
                 ui.horizontal(|ui| {
                     ui.label(&b.name);
-                    if ui.small_button(t!("Remove")).on_hover_text(t!("Deletes Pogue's copy. Your own file stays.")).clicked() {
+                    if ui.button(t!("Remove")).on_hover_text(t!("Deletes Pogue's copy. Your own file stays.")).clicked() {
                         if let Err(e) = crate::ps2::remove_bios(&b.id) {
                             self.banner(Level::Error, e);
                         }
@@ -624,7 +625,7 @@ impl Gui {
             ui.horizontal(|ui| {
                 ui.label(t!("Players"));
                 for n in 2..=most {
-                    if ui.add(egui::Button::new(RichText::new(n.to_string()).size(15.0)).selected(s.seats.count == n).min_size(egui::vec2(44.0, 30.0))).clicked() {
+                    if ui.add(super::theme::choice(RichText::new(n.to_string()).size(super::theme::LARGE), s.seats.count == n).min_size(egui::vec2(46.0, super::theme::HIGH))).clicked() {
                         s.seats.count = n;
                     }
                 }
@@ -638,7 +639,7 @@ impl Gui {
             for (i, has) in who.iter().enumerate() {
                 ui.label(t!("Player {n}", n = i + 1));
                 let shown = has.as_ref().and_then(|h| all.iter().find(|d| d.id == *h)).map_or_else(|| t!("Nothing left").to_string(), |d| device_name(d, &all));
-                let list = egui::ComboBox::from_id_salt(("several", i)).width(300.0).truncate().selected_text(shown).show_ui(ui, |ui| {
+                let list = egui::ComboBox::from_id_salt(("several", i)).width(super::theme::fits(ui, 300.0)).selected_text(shown).list(ui, |ui| {
                     for d in &all {
                         if ui.selectable_label(has.as_ref() == Some(&d.id), device_name(d, &all)).clicked() {
                             chosen = Some((i, d.id.clone()));
@@ -715,11 +716,11 @@ impl Gui {
     /// Settings' section for what few need.
     pub(super) fn advanced_settings(&mut self, ui: &mut egui::Ui) {
         if crate::runners::exist_here() {
-            ui.label(RichText::new(t!("Windows games")).bold());
+            super::theme::headline(ui, t!("Windows games"));
             self.default_runner_settings(ui);
             ui.add_space(4.0);
         }
-        ui.label(RichText::new(t!("Several players at this computer")).bold());
+        super::theme::headline(ui, t!("Several players at this computer"));
         let mut changed = super::check(ui, &mut self.settings.spread_instances, t!("Spread the players over all screens")).changed();
         ui.dim(t!("As evenly as possible. Turned off, they all share one screen: the one Pogue is on, or the main one where the desktop doesn't tell Pogue which that is."));
         ui.add_space(4.0);
@@ -734,9 +735,9 @@ impl Gui {
 
     /// In the Network section: the computers the player names, for console games and for Pogue itself.
     pub(super) fn peers_settings(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new(t!("Computers that aren't found")).bold());
+        super::theme::headline(ui, t!("Computers that aren't found"));
         ui.label(t!("Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."));
-        let changed = ui.add(egui::TextEdit::singleline(&mut self.settings.lan_peers).hint_text("192.168.1.20, my-other-pc").desired_width(ui.available_width().min(420.0))).changed(); // not translated: examples of an address and a name
+        let changed = ui.add(egui::TextEdit::singleline(&mut self.settings.lan_peers).hint_text("192.168.1.20, my-other-pc").desired_width((ui.available_width() - 24.0).min(420.0)).roomy()).changed(); // not translated: examples of an address and a name
         match instances::peers(&self.settings.lan_peers) {
             Err(why) => {
                 ui.colored_label(super::theme::red(ui), why);
@@ -760,8 +761,8 @@ impl Gui {
         let keyboard = Controller { id: KEYBOARD.into(), name: t!("Keyboard").into() };
         let all: Vec<&Controller> = found.iter().flatten().chain([&keyboard]).collect();
         const CHOICE: f32 = 104.0;
-        let width = (ui.available_width() - CHOICE - 10.0).max(80.0);
-        egui::Grid::new("players").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
+        let width = (ui.available_width() - CHOICE - 14.0 - 2.0 * super::theme::BUTTON_PAD.x).max(80.0);
+        egui::Grid::new("players").num_columns(2).spacing([14.0, 8.0]).show(ui, |ui| {
             for d in &all {
                 let name = device_name(d, &all);
                 ui.allocate_ui_with_layout(egui::vec2(width, ui.spacing().interact_size.y), egui::Layout::left_to_right(egui::Align::Center), |ui| {
@@ -770,7 +771,7 @@ impl Gui {
                 });
                 let before = players.of(&d.id);
                 let mut now = before;
-                egui::ComboBox::from_id_salt(("player", &d.id)).width(CHOICE).selected_text(t!("Player {n}", n = now)).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt(("player", &d.id)).width(super::theme::fits(ui, CHOICE)).selected_text(t!("Player {n}", n = now)).list(ui, |ui| {
                     for n in 1..=c.runner().players() {
                         ui.selectable_value(&mut now, n, t!("Player {n}", n));
                     }
@@ -812,7 +813,7 @@ fn choice_ui(ui: &mut egui::Ui, game: &str, x: &Choice, o: &mut Options) -> bool
         ui.horizontal(|ui| {
             ui.label(name);
             let shown = x.values.iter().find(|v| v.0 == before).map_or("", |v| v.1);
-            egui::ComboBox::from_id_salt((x.set, game)).width(120.0).selected_text(crate::i18n::tr(shown)).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt((x.set, game)).width(super::theme::fits(ui, 120.0)).selected_text(crate::i18n::tr(shown)).list(ui, |ui| {
                 for (v, name) in x.values {
                     ui.selectable_value(&mut now, *v, crate::i18n::tr(name));
                 }
@@ -840,7 +841,7 @@ fn size_ui(ui: &mut egui::Ui, c: Console, game: &str, o: &mut Options, setting: 
     ui.vertical(|ui| {
         ui.label(t!("Resolution"));
         let shown = now.map_or_else(|| as_setting.clone(), |v| size_name(&sizes, v).to_string());
-        egui::ComboBox::from_id_salt(("resolution", game)).width(ui.available_width() - 8.0).wrap().selected_text(shown).show_ui(ui, |ui| {
+        egui::ComboBox::from_id_salt(("resolution", game)).width(super::theme::fits(ui, f32::INFINITY)).selected_text(shown).list(ui, |ui| {
             ui.selectable_value(&mut now, None, as_setting.as_str());
             for (v, _) in &sizes {
                 ui.selectable_value(&mut now, Some(*v), size_name(&sizes, v));
@@ -912,7 +913,7 @@ fn patch_value(ui: &mut egui::Ui, p: &Patch, v: &PatchValue, o: &mut Options) ->
         } else {
             let first = v.choices.iter().find(|c| c.value == v.default).unwrap_or(&v.choices[0]);
             let shown = v.choices.iter().find(|c| Some(&c.name) == chosen.as_ref()).unwrap_or(first);
-            egui::ComboBox::from_id_salt(("value", &p.name, &v.name)).width(120.0).selected_text(&shown.name).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt(("value", &p.name, &v.name)).width(super::theme::fits(ui, 120.0)).selected_text(&shown.name).list(ui, |ui| {
                 for c in &v.choices {
                     if ui.selectable_label(c.name == shown.name, &c.name).clicked() {
                         now = Some(c.name.clone()).filter(|_| c.name != first.name);

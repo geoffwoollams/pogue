@@ -1,5 +1,6 @@
 //! What visitors do by themselves in arcade mode: log in with an account or a code, make an account, take a break, and "My
 //! account" with their name, their language and the time they have. The owner's desk has the accounts and says yes or no.
+use super::theme::Listed;
 use super::fonts::Weight;
 use super::theme::Roomy;
 use super::{Dim, Gui};
@@ -113,7 +114,7 @@ impl Gui {
         let Some(a) = self.station() else { return };
         let rules = a.logins();
         let account = a.account();
-        let button = |ui: &mut egui::Ui, text: &str| ui.add(egui::Button::new(RichText::new(text).size(17.0 * k).bold()).min_size(Vec2::new(200.0 * k, 42.0 * k)));
+        let button = |ui: &mut egui::Ui, text: &str| ui.add(egui::Button::new(RichText::new(text).size(super::theme::SUBTITLE * k).bold()).min_size(Vec2::new(200.0 * k, super::theme::MAIN_HIGH * k)));
         let mut open = None;
         let none = self.arcade_ui.account.ask.is_none() && !self.arcade_ui.asks_owner();
         let first = |ui: &egui::Ui, r: &egui::Response| if none && ui.memory(|m| m.focused().is_none()) {
@@ -263,13 +264,14 @@ impl Gui {
         let side = ((ui.available_width() - 60.0) / 10.0).clamp(24.0, 44.0);
         ui.add_space(8.0);
         ui.spacing_mut().item_spacing = Vec2::splat(6.0);
+        ui.spacing_mut().button_padding = Vec2::splat(2.0);
         for row in rows {
             ui.horizontal(|ui| {
                 ui.add_space(((ui.available_width() - row.len() as f32 * (side + 6.0)) / 2.0).max(0.0));
                 // (a keyboard goes from left to right in Arabic too)
                 let keys: Vec<char> = if super::mirror::on() { row.chars().rev().collect() } else { row.chars().collect() };
                 for c in keys {
-                    if ui.add(egui::Button::new(RichText::new(c.to_string()).size(17.0)).min_size(Vec2::new(side, side.min(40.0)))).clicked() && text.chars().count() < most {
+                    if ui.add(egui::Button::new(RichText::new(c.to_string()).size(super::theme::SUBTITLE)).min_size(Vec2::new(side, side.min(40.0)))).clicked() && text.chars().count() < most {
                         text.push(c);
                     }
                 }
@@ -309,60 +311,57 @@ impl Gui {
         let join = self.station().and_then(|a| a.logins()).is_some_and(|r| r.0.join);
         let (mut go, mut close, mut off) = (false, false, false);
         let code_login = self.station().and_then(|a| a.account()).is_some_and(|a| a.0.login.is_empty());
-        let m = egui::Modal::new(egui::Id::new("account-asks")).frame(egui::Frame::popup(&ctx.style()).inner_margin(egui::Margin::symmetric(18, 14))).show(ctx, |ui| {
-            ui.set_width((ctx.screen_rect().width() - 60.0).min(460.0));
-            grows(ctx.screen_rect().height() - 60.0).show(ui, |ui| super::in_view(ui, |ui| {
-                ui.heading(match what {
+        let m = super::theme::modal(ctx, "account-asks", 480.0, |ui| {
+            ui.heading(match what {
+                Ask::LogIn => t!("Log in"),
+                Ask::Code => t!("Play with a code"),
+                Ask::Join => t!("Create an account"),
+                Ask::Back => t!("Welcome back"),
+            });
+            ui.add_space(4.0);
+            match what {
+                Ask::LogIn => {
+                    go |= self.account_field(ui, Field::Login, t!("Email address or username"), true);
+                    go |= self.account_field(ui, Field::Pin, "PIN", false); // not translated: the same everywhere
+                }
+                Ask::Code => go |= self.account_field(ui, Field::Code, t!("Code"), true),
+                Ask::Join => self.join_fields(ui, &mut go),
+                Ask::Back if code_login => go |= self.account_field(ui, Field::Code, t!("Type your code to go on."), true),
+                Ask::Back => go |= self.account_field(ui, Field::Pin, t!("Type your PIN to go on."), true),
+            }
+            self.account_said(ui);
+            if letters && !busy {
+                self.account_letters(ui);
+            }
+            ui.add_space(8.0);
+            ui.horizontal_wrapped(|ui| {
+                let a = &self.arcade_ui.account;
+                let filled = match what {
+                    Ask::LogIn => !a.login.trim().is_empty() && !a.pin.is_empty(),
+                    Ask::Join => !a.login.trim().is_empty() && a.pin.len() >= 4,
+                    Ask::Code => !a.code.trim().is_empty(),
+                    Ask::Back => !(if code_login { a.code.trim() } else { a.pin.as_str() }).is_empty(),
+                };
+                let text = match what {
                     Ask::LogIn => t!("Log in"),
-                    Ask::Code => t!("Play with a code"),
-                    Ask::Join => t!("Create an account"),
-                    Ask::Back => t!("Welcome back"),
-                });
-                ui.add_space(4.0);
-                match what {
-                    Ask::LogIn => {
-                        go |= self.account_field(ui, Field::Login, t!("Email address or username"), true);
-                        go |= self.account_field(ui, Field::Pin, "PIN", false); // not translated: the same everywhere
-                    }
-                    Ask::Code => go |= self.account_field(ui, Field::Code, t!("Code"), true),
-                    Ask::Join => self.join_fields(ui, &mut go),
-                    Ask::Back if code_login => go |= self.account_field(ui, Field::Code, t!("Type your code to go on."), true),
-                    Ask::Back => go |= self.account_field(ui, Field::Pin, t!("Type your PIN to go on."), true),
+                    Ask::Code => t!("Play"),
+                    Ask::Join => t!("Create the account"),
+                    Ask::Back => t!("Go on"),
+                };
+                go |= ui.add_enabled(filled && !busy, egui::Button::new(RichText::new(text).bold()).min_size(Vec2::new(120.0, super::theme::HIGH))).clicked();
+                go &= filled && !busy;
+                if what == Ask::Back {
+                    off = ui.add_enabled(filled && !busy, egui::Button::new(t!("Log off")).min_size(Vec2::new(90.0, super::theme::HIGH))).on_hover_text(t!("Closes your games. What you haven't saved in them is lost.")).clicked();
                 }
-                self.account_said(ui);
-                if letters && !busy {
-                    self.account_letters(ui);
+                if what == Ask::LogIn && join && ui.add_enabled(!busy, egui::Button::new(t!("Create an account")).min_size(Vec2::new(90.0, super::theme::HIGH))).clicked() {
+                    self.arcade_ui.account.clear();
+                    self.arcade_ui.account.ask = Some(Ask::Join);
                 }
-                ui.add_space(8.0);
-                ui.horizontal_wrapped(|ui| {
-                    let a = &self.arcade_ui.account;
-                    let filled = match what {
-                        Ask::LogIn => !a.login.trim().is_empty() && !a.pin.is_empty(),
-                        Ask::Join => !a.login.trim().is_empty() && a.pin.len() >= 4,
-                        Ask::Code => !a.code.trim().is_empty(),
-                        Ask::Back => !(if code_login { a.code.trim() } else { a.pin.as_str() }).is_empty(),
-                    };
-                    let text = match what {
-                        Ask::LogIn => t!("Log in"),
-                        Ask::Code => t!("Play"),
-                        Ask::Join => t!("Create the account"),
-                        Ask::Back => t!("Go on"),
-                    };
-                    go |= ui.add_enabled(filled && !busy, egui::Button::new(RichText::new(text).bold()).min_size(Vec2::new(120.0, 34.0))).clicked();
-                    go &= filled && !busy;
-                    if what == Ask::Back {
-                        off = ui.add_enabled(filled && !busy, egui::Button::new(t!("Log off")).min_size(Vec2::new(90.0, 34.0))).on_hover_text(t!("Closes your games. What you haven't saved in them is lost.")).clicked();
-                    }
-                    if what == Ask::LogIn && join && ui.add_enabled(!busy, egui::Button::new(t!("Create an account")).min_size(Vec2::new(90.0, 34.0))).clicked() {
-                        self.arcade_ui.account.clear();
-                        self.arcade_ui.account.ask = Some(Ask::Join);
-                    }
-                    close = ui.add(egui::Button::new(t!("Cancel")).min_size(Vec2::new(90.0, 34.0))).clicked();
-                    if busy {
-                        super::shade::turning(ui, None);
-                    }
-                });
-            }));
+                close = ui.add(egui::Button::new(t!("Cancel")).min_size(Vec2::new(90.0, super::theme::HIGH))).clicked();
+                if busy {
+                    super::shade::turning(ui, None);
+                }
+            });
         });
         if close || m.should_close() {
             if let Some(a) = self.station() {
@@ -409,7 +408,7 @@ impl Gui {
     pub(super) fn account_button(&mut self, ui: &mut egui::Ui) {
         let name = crate::net::lobby::player_name(&self.settings);
         let text = if ui.available_width() > 330.0 { t!("My account: {name}", name) } else { name };
-        if ui.add(egui::Button::new(RichText::new(text).size(15.0)).truncate()).on_hover_text(t!("Your name, your language and your time")).clicked() {
+        if ui.add(egui::Button::new(RichText::new(text).size(super::theme::LARGE)).truncate()).on_hover_text(t!("Your name, your language and your time")).clicked() {
             self.arcade_ui.account.clear();
             self.arcade_ui.account.window = true;
         }
@@ -427,9 +426,8 @@ impl Gui {
         self.hear_desk();
         let Some(a) = self.station() else { return };
         let (mut close, mut go) = (false, false);
-        let m = egui::Modal::new(egui::Id::new("my-account")).frame(egui::Frame::popup(&ctx.style()).inner_margin(egui::Margin::symmetric(18, 14))).show(ctx, |ui| {
-            ui.set_width((ctx.screen_rect().width() - 60.0).min(540.0));
-            grows(ctx.screen_rect().height() - 110.0).show(ui, |ui| super::in_view(ui, |ui| {
+        let m = super::theme::modal(ctx, "my-account", 560.0, |ui| {
+            grows(super::theme::room(ctx).y - super::theme::HIGH - 14.0).show(ui, |ui| super::in_view(ui, |ui| {
                 ui.heading(t!("My account"));
                 ui.add_space(4.0);
                 self.my_time(ui, &a);
@@ -488,7 +486,7 @@ impl Gui {
         let status = a.status();
         let account = a.account();
         let left = if status.unlimited { t!("No time limit").to_string() } else { t!("Time left: {time}", time = span(status.left_secs)) };
-        ui.label(RichText::new(left).size(20.0).strong());
+        ui.label(RichText::new(left).size(super::theme::TITLE).strong());
         let Some((shown, _)) = account else {
             let customer = status.session.as_ref().is_some_and(|s| s.customer.is_some());
             ui.label(if customer { t!("What you save is kept for your next visit.") } else { t!("You play without an account: what you save goes when your session ends.") });
@@ -521,7 +519,7 @@ impl Gui {
             return;
         }
         ui.horizontal_wrapped(|ui| {
-            if ui.add(egui::Button::new(RichText::new(t!("Log off")).bold()).min_size(Vec2::new(110.0, 34.0))).on_hover_text(t!("Your time stops, and what you haven't used stays yours.")).clicked() {
+            if ui.add(egui::Button::new(RichText::new(t!("Log off")).bold()).min_size(Vec2::new(110.0, super::theme::HIGH))).on_hover_text(t!("Your time stops, and what you haven't used stays yours.")).clicked() {
                 self.arcade_ui.account.leaving = true;
             }
             let hint = if shown.pass_ends > 0 { t!("Locks this computer until you type your PIN or code again. Your games go on.") } else { t!("Locks this computer until you type your PIN or code again. Your games go on, and only a tenth of the time is used.") };
@@ -529,7 +527,7 @@ impl Gui {
             if shown.no_break {
                 return;
             }
-            if ui.add(egui::Button::new(t!("Take a break")).min_size(Vec2::new(110.0, 34.0))).on_hover_text(hint).clicked() {
+            if ui.add(egui::Button::new(t!("Take a break")).min_size(Vec2::new(110.0, super::theme::HIGH))).on_hover_text(hint).clicked() {
                 self.arcade_ui.account.clear();
                 if a.pause().is_err() {
                     (self.arcade_ui.account.window, self.arcade_ui.account.said) = (true, Some(Err(no(&Said::Failed))));
@@ -569,7 +567,7 @@ impl Gui {
         let shown = |l: &crate::i18n::Language| if l.code == "en" { l.name.to_string() } else { format!("{} ({})", l.name, l.english) };
         let now = crate::i18n::current();
         let mut code = now.code;
-        egui::ComboBox::from_id_salt("visitors-language").selected_text(shown(now)).width(280.0).show_ui(ui, |ui| {
+        egui::ComboBox::from_id_salt("visitors-language").selected_text(shown(now)).width(super::theme::fits(ui, 280.0)).list(ui, |ui| {
             for l in crate::i18n::LANGUAGES {
                 ui.selectable_value(&mut code, l.code, shown(l));
             }

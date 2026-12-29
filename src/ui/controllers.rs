@@ -1,5 +1,6 @@
 //! The controller of a game, among its options, and the same game for several players in windows of their own.
 use super::consoles::{device_name, LOOK_AGAIN};
+use super::theme::Listed;
 use super::{Gui, Level};
 use crate::apps::App;
 use crate::consoles::Controller;
@@ -88,7 +89,7 @@ impl Gui {
         let mut now = before.clone();
         ui.horizontal(|ui| {
             ui.label(t!("Controller"));
-            egui::ComboBox::from_id_salt(("controller", &self.pads.key)).width((ui.available_width() - 8.0).max(80.0)).truncate().selected_text(shown).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt(("controller", &self.pads.key)).width(super::theme::fits(ui, f32::INFINITY)).selected_text(shown).list(ui, |ui| {
                 ui.selectable_value(&mut now, None, t!("Default"));
                 for f in &found {
                     if ui.selectable_label(before.as_ref().is_some_and(|c| c.id == f.id), device_name(f, &all)).clicked() {

@@ -52,7 +52,7 @@ use crate::sizes::Sizes;
 use crate::{deps, ipc, iso, paths, play, selfinstall, steam, util};
 use dialogs::Dialog;
 use fonts::Weight;
-pub(crate) use theme::{Dim, Roomy};
+pub(crate) use theme::{check, Check, Dim, Listed, Roomy};
 use eframe::egui;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -424,7 +424,6 @@ pub struct Gui {
     rt_version: Option<String>,
     logo: egui::TextureHandle,
     /// The gradient buttons are shaded with (shade.rs).
-    button_shade: egui::TextureHandle,
     /// Each app's colour, from its logo, and the one the window is shaded with now (eased toward the selected app's).
     tints: tint::Tints,
     /// The selected game's blurred artwork behind the library.
@@ -447,10 +446,6 @@ pub struct Gui {
     grid_cols: usize,
     /// The top bar as last drawn: Down from a control in it goes back to the games.
     top_rect: egui::Rect,
-    /// The area between the top bar and the activity panel, library and sidebar together: one backdrop spans it.
-    content_rect: egui::Rect,
-    /// Where the sidebar begins, this frame (none without one): its veil fades in over the library just before it.
-    sidebar_left: Option<f32>,
     /// The app the sidebar shows, and when it started showing it: its content fades in.
     sidebar_for: Option<String>,
     sidebar_since: f64,
@@ -521,11 +516,10 @@ impl Gui {
         let ctx = cc.egui_ctx.clone();
         let pictures = pictures::Pictures::default();
         ctx.add_texture_loader(Arc::new(pictures.clone()));
-        setup_style(&ctx);
+        theme::setup(&ctx, Settings::load().theme);
         // Ctrl with - and + size the grid's cards (nav.rs), not the whole window
         ctx.options_mut(|o| o.zoom_with_keyboard = false);
         fonts::language_changed(&ctx);
-        apply_theme(&ctx, Settings::load().theme);
         let wake = {
             let c = ctx.clone();
             Arc::new(move || c.request_repaint()) as Arc<dyn Fn() + Send + Sync>
@@ -648,7 +642,6 @@ impl Gui {
             iso_job_started: false,
             frames: 0,
             rt_version: None,
-            button_shade: shade::texture(&ctx),
             logo: ctx.load_texture("logo", egui::ColorImage::from_rgba_unmultiplied([crate::icon::SIZE as usize; 2], &crate::icon::rgba()), Default::default()),
             tints: tint::Tints::default(),
             art: backdrop::Art::default(),
@@ -662,8 +655,6 @@ impl Gui {
             settings_step: 0,
             grid_cols: 1,
             top_rect: egui::Rect::NOTHING,
-            content_rect: egui::Rect::NOTHING,
-            sidebar_left: None,
             sidebar_for: None,
             sidebar_since: 0.0,
             top_items: Vec::new(),
@@ -2443,6 +2434,7 @@ impl Gui {
 impl eframe::App for Gui {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
         mirror::input(ctx, raw);
+        theme::letters(ctx, raw);
         let_go_of_the_pointer(ctx, raw);
         self.release_lost_buttons(ctx, raw);
         self.pad_input(ctx, raw);
@@ -2516,7 +2508,6 @@ impl eframe::App for Gui {
         self.handle_drops(ctx);
         self.top_bar(ctx);
         self.output_window(ctx);
-        self.content_rect = ctx.available_rect();
         self.sidebar(ctx);
         self.location_poll();
         if self.settings.live_tiles {
@@ -2570,7 +2561,6 @@ impl eframe::App for Gui {
             self.nearby_test(ctx);
         }
         self.focus_ring(ctx);
-        shade::buttons(ctx, &self.button_shade);
         self.pictures.tidy(ctx);
         // last, so its resize pointer wins over what the widgets under it asked for
         self.window_edges(ctx);
@@ -2580,7 +2570,7 @@ impl eframe::App for Gui {
             let p = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("drop")));
             p.rect_filled(screen, 0.0, egui::Color32::from_black_alpha(170));
             p.text(screen.center(), egui::Align2::CENTER_CENTER, t!("Drop a package, a Windows, DOS, Linux, Android or console game or installer, a folder or a disc image to add it"),
-                   egui::FontId::new(22.0, fonts::title_family()), egui::Color32::WHITE);
+                   egui::FontId::new(theme::HEADING, fonts::title_family()), egui::Color32::WHITE);
         }
         ctx.request_repaint_after(Duration::from_millis(if self.jobs.busy() || !self.starting.is_empty() { 250 } else { 1000 }));
     }
@@ -2609,38 +2599,23 @@ impl Gui {
         }
     }
 
-    /// The top bar's colour: the theme's, with some of the selected game's.
-    fn bar_fill(&self, ctx: &egui::Context, k: f32) -> egui::Color32 {
-        tint::mix(ctx.style().visuals.panel_fill, self.shade(), k)
-    }
-
-    /// The window's edge: the selected game's colour, a little brighter (dark) or deeper (light) than the bar.
-    fn edge_color(&self, ctx: &egui::Context) -> egui::Color32 {
-        let v = ctx.style().visuals.clone();
-        let k = if v.dark_mode { 0.9 } else { 0.75 };
-        tint::mix(v.panel_fill, self.shade(), k)
-    }
-
     fn top_bar(&mut self, ctx: &egui::Context) {
         // the controls along the top, left to right, for moving along them with the arrows (nav.rs)
         let mut items: Vec<(f32, egui::Id)> = Vec::new();
         let was_focused = ctx.memory(|m| m.focused());
-        // mostly the game's colour, blended a little with the theme's
-        let k = if ctx.style().visuals.dark_mode { 0.55 } else { 0.42 };
-        #[cfg(not(feature = "dev"))]
-        let fill = self.bar_fill(ctx, k);
+        let dark = ctx.style().visuals.dark_mode;
+        let fill = theme::colours(dark).bar;
         #[cfg(feature = "dev")]
-        let fill = tint::mix(dev::bar(ctx.style().visuals.dark_mode), self.bar_fill(ctx, k), 0.15);
-        let frame = egui::Frame::side_top_panel(&ctx.style()).fill(fill);
+        let fill = tint::mix(dev::bar(dark), fill, 0.15);
+        let frame = egui::Frame::default().inner_margin(theme::BAR_PAD).fill(fill);
         let mut foot = None;
-        let mut bar_bottom = f32::INFINITY;
         let top = egui::TopBottomPanel::top("top").frame(frame).show_separator_line(false).show(ctx, |ui| {
             // a darker band along the bar's foot, under its controls, sized once they're laid out (below)
             foot = Some((ui.painter().clone(), ui.painter().add(egui::Shape::Noop)));
             // the bar as it was last frame: the part between its controls moves the window
             self.title_bar_drag(ui, self.top_rect);
-            // the controls centred in the bar: 2 (the panel's margin) + 8 above, 6 (item spacing) + 2 + 2 below
-            ui.add_space(8.0);
+            ui.spacing_mut().item_spacing.x = theme::BAR_GAP;
+            ui.spacing_mut().button_padding.x = 12.0;
             // as the window narrows, List/Grid go first, then the sort, the zoom and the reload button (measured last time: below)
             let row = ui.available_width();
             let mut show = [true; 4];
@@ -2652,40 +2627,34 @@ impl Gui {
                 show[i] = false;
                 need -= self.bar_widths[i];
             }
-            // with all of them hidden, the search gives up to 40 points (the window can be 800 wide)
-            let search_w = if show[3] { 240.0 } else { (240.0 + row - self.bar_base).clamp(200.0, 240.0) };
+            // with all of them hidden, the search gives some of its room (the window can be 800 wide)
             // (PogueDev's sign needs room too: in a narrow window it is there instead of the name)
             let narrow = paths::DEV && row < 960.0;
-            let search_w = if narrow { 160.0 } else { search_w };
+            let most = if narrow { 130.0 } else { SEARCH_WIDTH };
+            let search_w = if show[3] { most } else { (SEARCH_WIDTH + row - self.bar_base).clamp(SEARCH_WIDTH - SEARCH_GIVES, most) };
             let mut measured = [None::<f32>; 4];
             let (mut left_end, mut right_start, mut row_rect) = (0.0, 0.0, egui::Rect::NOTHING);
             ui.horizontal(|ui| {
                 row_rect = ui.max_rect();
-                // the logo fills most of the bar's 48 points (4 above and below), overhanging the 28-point row
-                // without making it taller
-                let (slot, _) = ui.allocate_exact_size(egui::vec2(40.0, ui.spacing().interact_size.y), egui::Sense::hover());
-                egui::Image::new(egui::load::SizedTexture::new(self.logo.id(), egui::vec2(40.0, 40.0)))
-                    .paint_at(ui, egui::Rect::from_center_size(slot.center(), egui::vec2(40.0, 40.0)));
+                // the logo is a little higher than the controls, without making the bar any higher
+                let (slot, _) = ui.allocate_exact_size(egui::vec2(38.0, theme::HIGH), egui::Sense::hover());
+                egui::Image::new(egui::load::SizedTexture::new(self.logo.id(), egui::Vec2::splat(42.0)))
+                    .paint_at(ui, egui::Rect::from_center_size(slot.center(), egui::Vec2::splat(42.0)));
                 if !narrow {
-                    ui.label(egui::RichText::new(paths::NAME).title().size(18.0));
+                    ui.label(egui::RichText::new(paths::NAME).title().size(theme::TITLE));
                 }
                 #[cfg(feature = "dev")]
                 dev::sign(ui);
-                ui.add_space(12.0);
-                let h = ui.spacing().interact_size.y;
-                let search = ui.add(egui::TextEdit::singleline(&mut self.search).id(egui::Id::new(SEARCH_ID)).hint_text(t!("Search  (type, or Ctrl+F)"))
-                    .desired_width(search_w).min_size(egui::vec2(0.0, h)).margin(egui::Margin::symmetric(8, 6)).vertical_align(egui::Align::Center)
-                    .roomy());
+                ui.add_space(8.0);
+                let search = ui.add(egui::TextEdit::singleline(&mut self.search).id(egui::Id::new(SEARCH_ID)).hint_text(search_hint(ui, search_w))
+                    .desired_width(search_w).roomy());
                 text_nav_with(ui, &search, &self.search, true);
                 items.push((search.rect.left(), search.id));
                 if show[2] {
                     let x = ui.cursor().min.x;
-                    ui.add_space(4.0);
                     self.zoom_control(ui, &mut items);
-                    ui.add_space(6.0);
                     measured[2] = Some(ui.cursor().min.x - x);
                 }
-                ui.add_space(4.0);
                 self.filter_control(ui, &mut items, was_focused);
                 left_end = ui.cursor().min.x;
                 // Enter leaves the search for the results (a single-line field lets go of the focus on Enter by itself);
@@ -2755,6 +2724,7 @@ impl Gui {
                     let install_id = self.install_id;
                     let r = ui.add_enabled_ui(can_install, |ui| {
                         ui.menu_button(t!("+ Install"), |ui| {
+                            theme::menu(ui);
                             let first = ui.button(t!("From a package file (.appx, .msix, bundles)…"));
                             // opened from the keyboard or a controller: into the menu
                             if was_focused.is_some() && was_focused == install_id {
@@ -2840,7 +2810,7 @@ impl Gui {
                             crate::settings::SortBy::Name => t!("Name"),
                             crate::settings::SortBy::LastPlayed => t!("Last opened"),
                             crate::settings::SortBy::PlayTime => t!("Play time"),
-                        }).width(110.0).show_ui(ui, |ui| {
+                        }).width(118.0).list(ui, |ui| {
                             let choices = [(crate::settings::SortBy::Name, t!("Name")), (crate::settings::SortBy::LastPlayed, t!("Last opened")),
                                            (crate::settings::SortBy::PlayTime, t!("Play time"))];
                             let current = s;
@@ -2873,28 +2843,23 @@ impl Gui {
             let gap = ui.spacing().item_spacing.x * 2.0;
             let used = (left_end - row_rect.left()) + (row_rect.right() - right_start) + gap;
             // (as if the search were its full width)
-            let base = used - measured.iter().flatten().sum::<f32>() + (240.0 - search_w);
+            let base = used - measured.iter().flatten().sum::<f32>() + (SEARCH_WIDTH - search_w);
             if (base - self.bar_base).abs() > 0.5 {
                 self.bar_base = base;
                 ui.ctx().request_repaint();
             }
             // no narrower than the bar with everything hidden that can be (the panel's margins either side)
-            let min = (self.bar_base - 40.0 + ctx.screen_rect().width() - row).ceil();
+            let min = (self.bar_base - SEARCH_GIVES + ctx.screen_rect().width() - row).ceil();
             if (min - self.bar_min_sent).abs() > 0.5 {
                 self.bar_min_sent = min;
                 ctx.send_viewport_cmd(egui::ViewportCommand::MinInnerSize(egui::vec2(min, 480.0)));
             }
-            ui.add_space(2.0);
-            // the bar's foot (with the panel's 2-point margin), where its shading ends
-            bar_bottom = ui.min_rect().bottom() + 2.0;
         });
         self.top_rect = top.response.rect;
         if let Some((painter, idx)) = foot {
-            let r = top.response.rect;
-            let bar = egui::Rect::from_min_max(r.min, egui::pos2(r.max.x, bar_bottom.min(r.max.y)));
             // a deep shade of the bar's own colour (the selected game's), never black
-            let deep = tint::mix(fill, egui::Color32::BLACK, if ctx.style().visuals.dark_mode { 0.45 } else { 0.3 });
-            painter.set(idx, shade::bar_foot(bar, deep));
+            let deep = tint::mix(fill, egui::Color32::BLACK, if ctx.style().visuals.dark_mode { 0.45 } else { 0.25 });
+            painter.set(idx, shade::bar_foot(top.response.rect, deep));
         }
         items.sort_by(|a, b| a.0.total_cmp(&b.0));
         self.top_items = items.into_iter().map(|(_, id)| id).collect();
@@ -3056,10 +3021,9 @@ impl Gui {
                                     // light fill on a see-through track
                                     let text = ui.visuals().widgets.noninteractive.fg_stroke.color;
                                     ui.visuals_mut().extreme_bg_color = egui::Color32::from_black_alpha(70);
-                                    ui.visuals_mut().selection.bg_fill = text.gamma_multiply(0.85);
                                     ui.horizontal(|ui| {
                                         shade::turning(ui, Some(text));
-                                        ui.add(egui::Label::new(egui::RichText::new(&b.text).color(text).size(15.0)).truncate().selectable(false));
+                                        ui.add(egui::Label::new(egui::RichText::new(&b.text).color(text).size(theme::LARGE)).truncate().selectable(false));
                                     });
                                     let step = match j.state {
                                         JobState::Queued => t!("Waiting for the job before it").to_string(),
@@ -3069,8 +3033,7 @@ impl Gui {
                                         ui.add(egui::Label::new(step).truncate().selectable(false));
                                     }
                                     if j.state == JobState::Running {
-                                        let bar = egui::ProgressBar::new(j.progress.unwrap_or(0.0));
-                                        ui.add(bar.desired_height(8.0));
+                                        ui.add(theme::progress(ui, j.progress.unwrap_or(0.0)).fill(text.gamma_multiply(0.85)));
                                     }
                                     if !j.warnings.is_empty() {
                                         let n = j.warnings.len();
@@ -3144,16 +3107,15 @@ fn missing_text<'a>(missing: impl Iterator<Item = &'a deps::Missing>) -> Option<
 pub fn banner_frame(ui: &mut egui::Ui, level: Level, add: impl FnOnce(&mut egui::Ui)) {
     let (fill, edge, text) = theme::banner(ui, level);
     let dark = ui.visuals().dark_mode;
-    egui::Frame::default().fill(fill).stroke(egui::Stroke::new(1.0, edge)).inner_margin(egui::Margin::symmetric(12, 8))
-        .corner_radius(8.0).show(ui, |ui| {
+    egui::Frame::default().fill(fill).stroke(egui::Stroke::new(1.0, edge)).inner_margin(theme::CARD_PAD)
+        .corner_radius(12.0).show(ui, |ui| {
         ui.set_width(ui.available_width());
-        ui.spacing_mut().item_spacing.y = 6.0;
+        ui.spacing_mut().item_spacing.y = 8.0;
         // its text bright on its colour; its buttons light, with their text (and the close cross) in the notice's dark colour
         let deep = if dark { fill } else { tint::mix(edge, egui::Color32::BLACK, 0.5) };
         let (rest, hover) = if dark { (tint::mix(fill, egui::Color32::WHITE, 0.78), tint::mix(fill, egui::Color32::WHITE, 0.9)) }
                             else { (tint::mix(fill, egui::Color32::WHITE, 0.6), egui::Color32::WHITE) };
         fonts::use_medium(ui);
-        shade::also(ui.ctx(), &[rest, hover]);
         let w = &mut ui.visuals_mut().widgets;
         w.noninteractive.fg_stroke.color = text;
         for (v, bg) in [(&mut w.inactive, rest), (&mut w.hovered, hover), (&mut w.active, hover)] {
@@ -3167,35 +3129,6 @@ pub fn banner_frame(ui: &mut egui::Ui, level: Level, add: impl FnOnce(&mut egui:
     ui.add_space(4.0);
 }
 
-pub fn apply_theme(ctx: &egui::Context, t: crate::settings::Theme) {
-    ctx.set_theme(match t {
-        crate::settings::Theme::System => egui::ThemePreference::System,
-        crate::settings::Theme::Light => egui::ThemePreference::Light,
-        crate::settings::Theme::Dark => egui::ThemePreference::Dark,
-    });
-}
-
-fn setup_style(ctx: &egui::Context) {
-    ctx.all_styles_mut(|s| {
-        s.spacing.item_spacing = egui::vec2(8.0, 6.0);
-        // roomy buttons, as tall as the text fields (Roomy)
-        s.spacing.button_padding = egui::vec2(13.0, 7.0);
-        s.spacing.interact_size.y = 28.0;
-        s.spacing.menu_margin = egui::Margin::same(8);
-        let w = &mut s.visuals.widgets;
-        for v in [&mut w.inactive, &mut w.hovered, &mut w.active, &mut w.open] {
-            v.corner_radius = egui::CornerRadius::same(8);
-        }
-        // plain text clearer than egui's grey (140 on dark, 80 on light)
-        w.noninteractive.fg_stroke.color = if s.visuals.dark_mode { egui::Color32::from_gray(212) } else { egui::Color32::from_gray(30) };
-        // scroll bars always shown where there is more to scroll to (egui's float in only under a mouse pointer, so
-        // never with a touch screen or a controller), wide enough to drag with a finger
-        s.spacing.scroll = egui::style::ScrollStyle { bar_width: 10.0, handle_min_length: 32.0, ..egui::style::ScrollStyle::solid() };
-        s.visuals.menu_corner_radius = egui::CornerRadius::same(10);
-        s.visuals.window_corner_radius = egui::CornerRadius::same(12);
-    });
-}
-
 /// The mouse pointer over a game's windows (wine-pogue's WINE_POINTER).
 pub(super) fn pointer_choice(ui: &mut egui::Ui, p: &mut crate::apps::Pointer) {
     ui.horizontal(|ui| {
@@ -3206,7 +3139,7 @@ pub(super) fn pointer_choice(ui: &mut egui::Ui, p: &mut crate::apps::Pointer) {
     // radio buttons, not a list: this is in the right-click menu too, which a list's popup would close
     ui.indent("pointer", |ui| {
         for c in crate::apps::Pointer::ALL {
-            ui.radio_value(p, c, crate::i18n::tr(c.label()));
+            theme::radio(ui, p, c, crate::i18n::tr(c.label()));
         }
     });
 }
@@ -3219,9 +3152,9 @@ pub(super) fn net_choice(ui: &mut egui::Ui, own: &mut Option<crate::netlimit::Ne
     // (radio buttons for the same reason)
     ui.indent("net", |ui| {
         let level = crate::i18n::tr(suggested.unwrap_or(all).label());
-        ui.radio_value(own, None, if suggested.is_some() { t!("As suggested for this game ({level})", level) } else { t!("As in Settings ({level})", level) });
+        theme::radio(ui, own, None, if suggested.is_some() { t!("As suggested for this game ({level})", level) } else { t!("As in Settings ({level})", level) });
         for n in Net::ALL {
-            ui.radio_value(own, Some(n), crate::i18n::tr(n.label())).on_hover_text(crate::i18n::tr(n.about()));
+            theme::radio(ui, own, Some(n), crate::i18n::tr(n.label())).on_hover_text(crate::i18n::tr(n.about()));
         }
     });
     *own != before
@@ -3251,25 +3184,6 @@ impl Gui {
             o.net.or(o.net_suggested()).unwrap_or(all)
         })
     }
-}
-
-/// A checkbox whose box stays a rounded square: the buttons' rounding would make it a circle.
-pub struct Check<'a>(pub egui::Checkbox<'a>);
-
-impl egui::Widget for Check<'_> {
-    fn ui(self, ui: &mut egui::Ui) -> egui::Response {
-        ui.scope(|ui| {
-            let w = &mut ui.visuals_mut().widgets;
-            for v in [&mut w.inactive, &mut w.hovered, &mut w.active, &mut w.open, &mut w.noninteractive] {
-                v.corner_radius = egui::CornerRadius::same(3);
-            }
-            ui.add(self.0)
-        }).inner
-    }
-}
-
-pub fn check(ui: &mut egui::Ui, value: &mut bool, text: impl Into<egui::WidgetText>) -> egui::Response {
-    ui.add(Check(egui::Checkbox::new(value, text)))
 }
 
 impl Gui {
@@ -3321,7 +3235,7 @@ impl Gui {
         }
         let color = ctx.style().visuals.selection.stroke.color;
         let p = ctx.layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::new("focus_ring")));
-        p.rect_stroke(rect.expand(2.0), 9.0, egui::Stroke::new(2.0, color), egui::StrokeKind::Outside);
+        p.rect_stroke(rect.expand(2.0), f32::from(theme::ROUND) + 1.0, egui::Stroke::new(2.0, color), egui::StrokeKind::Outside);
     }
 }
 
@@ -3431,13 +3345,27 @@ pub(super) fn enter_confirms(ui: &egui::Ui) -> bool {
 }
 
 pub(super) const SEARCH_ID: &str = "search";
+/// The search's width in the top bar, and how much of it goes in a narrow window.
+const SEARCH_WIDTH: f32 = 212.0;
+const SEARCH_GIVES: f32 = if paths::DEV { 142.0 } else { 44.0 };
+
+/// What the empty search field says: how to get there too, where there is room for it.
+fn search_hint(ui: &egui::Ui, width: f32) -> String {
+    let all = t!("Search  (type, or Ctrl+F)");
+    let long = ui.fonts(|f| f.layout_no_wrap(all.to_string(), egui::TextStyle::Body.resolve(ui.style()), egui::Color32::WHITE)).size().x > width;
+    if long { without_the_rest(all).to_string() } else { all.to_string() }
+}
+
+/// A text without what stands in brackets at its end.
+fn without_the_rest(text: &str) -> &str {
+    text.split(['(', '（']).next().map(str::trim_end).filter(|t| !t.is_empty()).unwrap_or(text)
+}
 
 /// A button with a cross drawn in it, that closes something (red when pointed at).
 pub(super) fn close_button(ui: &mut egui::Ui, hover: &str) -> egui::Response {
-    let h = ui.spacing().interact_size.y;
-    let resp = ui.add(egui::Button::new("").min_size(egui::vec2(h + 6.0, h))).on_hover_text(hover);
+    let resp = ui.add(egui::Button::new("").min_size(theme::BAR_ICON)).on_hover_text(hover);
     if resp.hovered() || resp.has_focus() {
-        ui.painter().rect_filled(resp.rect, 8.0, egui::Color32::from_rgb(196, 43, 28));
+        ui.painter().rect_filled(resp.rect, f32::from(theme::ROUND), theme::CLOSE);
     }
     let color = if resp.hovered() || resp.has_focus() { egui::Color32::WHITE } else { ui.style().interact(&resp).fg_stroke.color };
     let c = resp.rect.center();
@@ -3471,7 +3399,7 @@ impl Gui {
         }
         let screen = ctx.screen_rect();
         ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("window-edge")))
-            .rect_stroke(screen, 0.0, egui::Stroke::new(1.0, self.edge_color(ctx)), egui::StrokeKind::Inside);
+            .rect_stroke(screen, 0.0, ctx.style().visuals.window_stroke, egui::StrokeKind::Inside);
         resize_at_edges(ctx);
     }
 }
@@ -3555,8 +3483,7 @@ fn let_go_of_the_pointer(ctx: &egui::Context, raw: &mut egui::RawInput) {
 
 /// A button with the minimise sign drawn in it: a short line low down.
 fn minimise_button(ui: &mut egui::Ui) -> egui::Response {
-    let h = ui.spacing().interact_size.y;
-    let resp = ui.add(egui::Button::new("").min_size(egui::vec2(h + 6.0, h))).on_hover_text(t!("Minimise"));
+    let resp = ui.add(egui::Button::new("").min_size(theme::BAR_ICON)).on_hover_text(t!("Minimise"));
     let color = ui.style().interact(&resp).fg_stroke.color;
     let c = resp.rect.center() + egui::vec2(0.0, 4.0);
     ui.painter().line_segment([c - egui::vec2(6.0, 0.0), c + egui::vec2(6.0, 0.0)], egui::Stroke::new(1.6, color));
@@ -3569,7 +3496,6 @@ impl Gui {
     /// settings; lit while it hides some. Reached like the bar's other controls: the mouse, a
     /// tap, or the keyboard's and controller's left and right along the bar.
     fn filter_control(&mut self, ui: &mut egui::Ui, items: &mut Vec<(f32, egui::Id)>, was_focused: Option<egui::Id>) {
-        let h = ui.spacing().interact_size.y;
         let current = self.settings.filter;
         let on = current != GameFilter::All;
         let filter_id = self.filter_id;
@@ -3592,13 +3518,14 @@ impl Gui {
         let named = |k: &str| there.iter().flat_map(|t| &t.1).find(|m| m.0 == k).map(|m| m.1);
         let name = only.as_deref().and_then(named).unwrap_or_else(|| crate::i18n::tr(GameFilter::CHOICES.iter().find(|c| c.0 == current).map(|c| c.1).unwrap_or("All")));
         let mut chosen = None;
-        let r = egui::menu::menu_custom_button(ui, egui::Button::new("").selected(on).min_size(egui::vec2(h + 6.0, h)), |ui| {
+        let r = egui::menu::menu_custom_button(ui, theme::choice("", on).min_size(theme::BAR_ICON), |ui| {
+            theme::menu(ui);
             for (filter, label, about) in GameFilter::CHOICES {
                 let consoles = there.iter().find(|t| t.0 == filter).map(|t| t.1.as_slice());
                 if filter != GameFilter::All && filter != current && consoles.is_none() {
                     continue;
                 }
-                let r = ui.add(egui::Button::new(crate::i18n::tr(label)).selected(filter == current && only.is_none())).on_hover_text(crate::i18n::tr(about));
+                let r = ui.add(theme::choice(crate::i18n::tr(label), filter == current && only.is_none())).on_hover_text(crate::i18n::tr(about));
                 // opened from the keyboard or a controller: onto the current choice
                 if filter == current && was_focused.is_some() && was_focused == filter_id {
                     r.request_focus();
@@ -3612,7 +3539,7 @@ impl Gui {
                     for (key, name) in consoles.filter(|c| c.len() > 1).unwrap_or_default() {
                         let r = ui.horizontal(|ui| {
                             ui.add_space(14.0);
-                            ui.add(egui::Button::new(*name).selected(only.as_deref() == Some(key)))
+                            ui.add(theme::choice(*name, only.as_deref() == Some(key)))
                         }).inner;
                         if r.clicked() {
                             chosen = Some((filter, Some(key.to_string())));
@@ -3644,13 +3571,16 @@ impl Gui {
 
     fn zoom_control(&mut self, ui: &mut egui::Ui, items: &mut Vec<(f32, egui::Id)>) {
         let grid = self.settings.view == crate::settings::ViewMode::Grid;
-        let h = ui.spacing().interact_size.y;
+        let small = egui::vec2(32.0, theme::HIGH);
         let mut step = None;
         let mut z = self.zoom();
         let r = ui.add_enabled_ui(grid, |ui| {
             ui.spacing_mut().item_spacing.x = 4.0;
-            ui.spacing_mut().slider_width = 80.0;
-            let out = ui.add(egui::Button::new("−").min_size(egui::vec2(h, h)))
+            ui.spacing_mut().slider_width = 74.0;
+            // (its knob in proportion to its rail; the row is as high as the buttons all the same)
+            ui.spacing_mut().interact_size.y = 22.0;
+            ui.spacing_mut().button_padding.y = 0.0;
+            let out = ui.add(egui::Button::new(egui::RichText::new("−").size(theme::TITLE)).min_size(small))
                 .on_hover_text(t!("Smaller cards (Ctrl and −, Ctrl and the mouse wheel, or a controller's left shoulder button)"));
             items.push((out.rect.left(), out.id));
             if out.clicked() {
@@ -3661,7 +3591,7 @@ impl Gui {
             if s.double_clicked() {
                 step = Some(0);
             }
-            let inn = ui.add(egui::Button::new("+").min_size(egui::vec2(h, h)))
+            let inn = ui.add(egui::Button::new(egui::RichText::new("+").size(theme::TITLE)).min_size(small))
                 .on_hover_text(t!("Larger cards (Ctrl and +, Ctrl and the mouse wheel, or a controller's right shoulder button)"));
             items.push((inn.rect.left(), inn.id));
             if inn.clicked() {
@@ -3680,8 +3610,7 @@ impl Gui {
 
 /// A button with the maximise sign drawn in it (a square), or, maximised, the restore sign (two overlapping squares).
 fn maximise_button(ui: &mut egui::Ui, maximized: bool) -> egui::Response {
-    let h = ui.spacing().interact_size.y;
-    let resp = ui.add(egui::Button::new("").min_size(egui::vec2(h + 6.0, h)))
+    let resp = ui.add(egui::Button::new("").min_size(theme::BAR_ICON))
         .on_hover_text(if maximized { t!("Restore the window") } else { t!("Maximise") });
     let color = ui.style().interact(&resp).fg_stroke.color;
     let stroke = egui::Stroke::new(1.4, color);
@@ -3702,8 +3631,7 @@ fn maximise_button(ui: &mut egui::Ui, maximized: bool) -> egui::Response {
 
 /// A button with the fullscreen (or leave fullscreen) sign drawn in it: four corners, pointing out or in.
 fn fullscreen_button(ui: &mut egui::Ui, on: bool) -> egui::Response {
-    let h = ui.spacing().interact_size.y;
-    let resp = ui.add(egui::Button::new("").min_size(egui::vec2(h + 6.0, h)))
+    let resp = ui.add(egui::Button::new("").min_size(theme::BAR_ICON))
         .on_hover_text(if on { t!("Leave fullscreen (F11)") } else { t!("Fullscreen (F11)") });
     let color = ui.style().interact(&resp).fg_stroke.color;
     let r = egui::Rect::from_center_size(resp.rect.center(), egui::vec2(12.0, 12.0));
@@ -3720,17 +3648,15 @@ fn fullscreen_button(ui: &mut egui::Ui, on: bool) -> egui::Response {
 
 /// Settings: a gear, the size of the bar's other icon buttons.
 fn settings_button(ui: &mut egui::Ui) -> egui::Response {
-    let h = ui.spacing().interact_size.y;
-    let resp = ui.add(egui::Button::new("").min_size(egui::vec2(h + 6.0, h))).on_hover_text(t!("Settings"));
+    let resp = ui.add(egui::Button::new("").min_size(theme::BAR_ICON)).on_hover_text(t!("Settings"));
     let color = ui.style().interact(&resp).fg_stroke.color;
-    ui.painter().text(resp.rect.center(), egui::Align2::CENTER_CENTER, "⚙", egui::FontId::proportional(16.0), color);
+    ui.painter().text(resp.rect.center(), egui::Align2::CENTER_CENTER, "⚙", egui::FontId::proportional(18.0), color);
     resp
 }
 
 /// The sidebar's toggle: a window with a pane down its right side, the pane filled while the sidebar shows.
 fn sidebar_button(ui: &mut egui::Ui, shown: bool) -> egui::Response {
-    let h = ui.spacing().interact_size.y;
-    let resp = ui.add(egui::Button::new("").min_size(egui::vec2(h + 6.0, h)))
+    let resp = ui.add(egui::Button::new("").min_size(theme::BAR_ICON))
         .on_hover_text(if shown { t!("Hide the sidebar (Ctrl+B)") } else { t!("Show the sidebar (Ctrl+B)") });
     let color = ui.style().interact(&resp).fg_stroke.color;
     let r = egui::Rect::from_center_size(resp.rect.center(), egui::vec2(16.0, 13.0));
@@ -3750,6 +3676,13 @@ pub fn file_uri(p: &Path) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_short_hint() {
+        assert_eq!(super::without_the_rest("Search  (type, or Ctrl+F)"), "Search");
+        assert_eq!(super::without_the_rest("検索（入力するか Ctrl+F）"), "検索");
+        assert_eq!(super::without_the_rest("(all)"), "(all)");
+    }
+
     /// The window moved twice, and a button clicked, with no release heard of the first two presses.
     #[test]
     fn a_press_after_the_window_was_moved() {

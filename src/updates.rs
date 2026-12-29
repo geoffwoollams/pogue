@@ -53,12 +53,13 @@ pub fn before_run(settings: &Settings, rt: &Runtime, title: &str) -> bool {
         viewport: egui::ViewportBuilder::default()
             .with_title(t!("Updating before {title} starts", title))
             .with_app_id(selfinstall::APP_ID)
-            .with_inner_size([520.0, 190.0])
+            .with_inner_size([560.0, 210.0])
             .with_resizable(false)
             .with_icon(Arc::new(crate::ui::icon_data())),
         ..Default::default()
     };
     let _ = eframe::run_native(crate::paths::NAME, opts, Box::new(move |cc| {
+        crate::ui::theme::setup(&cc.egui_ctx, Settings::load().theme);
         crate::ui::fonts::language_changed(&cc.egui_ctx);
         let c = cc.egui_ctx.clone();
         let mut jobs = Jobs::new(Arc::new(move || c.request_repaint()));
@@ -111,26 +112,25 @@ struct UpdateWindow {
 impl eframe::App for UpdateWindow {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
         crate::ui::mirror::input(ctx, raw);
+        crate::ui::theme::letters(ctx, raw);
     }
 
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         let _ = self.jobs.poll();
-        egui::CentralPanel::default().show(ctx, |ui| {
-            ui.add_space(6.0);
+        egui::CentralPanel::default().frame(crate::ui::theme::page(ctx)).show(ctx, |ui| {
             ui.heading(t!("Updating before {title} starts", title = self.title));
             let job = self.jobs.current().cloned().or_else(|| self.jobs.list.last().cloned());
             if let Some(j) = job {
                 ui.label(egui::RichText::new(&j.title).strong());
                 ui.add(egui::Label::new(egui::RichText::new(&j.step).color(crate::ui::theme::dim(ui))).truncate());
-                let bar = match j.progress {
-                    Some(p) => egui::ProgressBar::new(p).show_percentage(),
-                    None => egui::ProgressBar::new(0.0),
-                };
-                ui.add(bar);
+                ui.add(match j.progress {
+                    Some(p) => crate::ui::theme::counted(p).show_percentage(),
+                    None => crate::ui::theme::counted(0.0),
+                });
             }
             let failed: Vec<String> = self.jobs.list.iter().filter_map(|j| match &j.state { JobState::Failed(e) => Some(e.clone()), _ => None }).collect();
             for e in &failed {
-                ui.colored_label(egui::Color32::from_rgb(200, 60, 60), t!("{error} (the game starts anyway)", error = e));
+                ui.colored_label(crate::ui::theme::red(ui), t!("{error} (the game starts anyway)", error = e));
             }
         });
         if !self.jobs.busy() {

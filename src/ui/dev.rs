@@ -1,5 +1,5 @@
 //! What PogueDev's window has besides Pogue's (dev.rs): its sign in the top bar, and its page in Settings.
-use super::{dialogs::Dialog, fonts::Weight, theme::Dim, Gui, Level};
+use super::{dialogs::Dialog, fonts::Weight, theme::{Dim, Roomy}, Gui, Level};
 use crate::dev::{builds, copy, state, Choices};
 use crate::{dev, paths};
 use eframe::egui::{self, Color32, RichText};
@@ -14,7 +14,7 @@ pub fn bar(dark: bool) -> Color32 {
 /// Beside its name: no one takes it for the other.
 pub fn sign(ui: &mut egui::Ui) {
     ui.add_space(6.0);
-    let text = RichText::new("DEVELOPMENT").size(12.0).strong().color(Color32::BLACK);
+    let text = RichText::new("DEVELOPMENT").size(super::theme::SMALL).strong().color(Color32::BLACK);
     egui::Frame::default().fill(Color32::from_rgb(0xFF, 0xA0, 0x1E)).corner_radius(4.0).inner_margin(egui::Margin::symmetric(6, 2))
         .show(ui, |ui| ui.add(egui::Label::new(text).selectable(false)).on_hover_text(format!("{} {}, {}", paths::NAME, crate::selfinstall::VERSION, dev::build())));
 }
@@ -108,7 +108,7 @@ impl Gui {
                     if super::check(ui, &mut released, "Released").changed() {
                         if released { choices.released.insert(r.key.into()); } else { choices.released.remove(r.key); }
                     }
-                    if r.key != builds::WINE && ui.small_button("Put in place").on_hover_text("The one that is chosen; the released one is downloaded").clicked() {
+                    if r.key != builds::WINE && ui.button("Put in place").on_hover_text("The one that is chosen; the released one is downloaded").clicked() {
                         put = Some((r.key, r.name.clone()));
                     }
                 });
@@ -125,7 +125,7 @@ impl Gui {
         for d in &choices.test_games {
             ui.horizontal(|ui| {
                 ui.label(crate::util::short(d));
-                if ui.small_button("Remove").clicked() {
+                if ui.button("Remove").clicked() {
                     gone = Some(d.clone());
                 }
             });
@@ -160,12 +160,12 @@ impl Gui {
                     ui.label(e)
                 }
                 Some(Ok(all)) => {
-                    let search = ui.add(egui::TextEdit::singleline(&mut self.dev_page.search).hint_text("Search"));
+                    let search = ui.add(egui::TextEdit::singleline(&mut self.dev_page.search).hint_text("Search").roomy());
                     let wanted = self.dev_page.search.to_lowercase();
                     egui::ScrollArea::vertical().id_salt("dev-copy").max_height(160.0).show(ui, |ui| {
                         for g in all.iter().filter(|g| g.title.to_lowercase().contains(&wanted)) {
                             ui.horizontal(|ui| {
-                                if ui.small_button("Copy").clicked() {
+                                if ui.button("Copy").clicked() {
                                     let id = g.id.clone();
                                     self.jobs.queue(format!("Copying {}", g.title), move |ctx| copy::game(ctx, &id));
                                 }
@@ -206,7 +206,7 @@ impl Gui {
                 self.dev_page.sure = Some(vec!["reset".into()]);
             }
             ui.horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(&mut self.dev_page.name).hint_text("A name").desired_width(180.0));
+                ui.add(egui::TextEdit::singleline(&mut self.dev_page.name).hint_text("A name").desired_width(180.0).roomy());
                 let name = self.dev_page.name.trim().to_string();
                 if ui.add_enabled(!name.is_empty() && !state::all().contains(&name), egui::Button::new("Save this state")).clicked() {
                     self.dev_over(&["save", &name]);
@@ -215,10 +215,10 @@ impl Gui {
             for s in state::all() {
                 ui.horizontal(|ui| {
                     ui.label(&s);
-                    if ui.small_button("Restore…").clicked() {
+                    if ui.button("Restore…").clicked() {
                         self.dev_page.sure = Some(vec!["restore".into(), s.clone()]);
                     }
-                    if ui.small_button("Delete…").clicked() {
+                    if ui.button("Delete…").clicked() {
                         self.dev_page.sure = Some(vec!["forget".into(), s.clone()]);
                     }
                 });
@@ -237,7 +237,7 @@ impl Gui {
             None => {
                 ui.dim("PogueDev takes itself for an older version, and updates to another build of PogueDev on this computer.");
                 ui.horizontal(|ui| {
-                    ui.add(egui::TextEdit::singleline(&mut self.dev_page.version).hint_text("Older version").desired_width(120.0));
+                    ui.add(egui::TextEdit::singleline(&mut self.dev_page.version).hint_text("Older version").desired_width(120.0).roomy());
                     let version = self.dev_page.version.trim().to_string();
                     if ui.add_enabled(!version.is_empty(), egui::Button::new("Choose the new program…")).clicked() {
                         if let Some(f) = rfd::FileDialog::new().pick_file() {

@@ -2,7 +2,7 @@
 //! and the line that says who is copying what from here. The work is net/family.rs's.
 use super::dialogs::{Dialog, Outcome};
 use super::fonts::Weight;
-use super::theme::Dim;
+use super::theme::{Dim, Roomy};
 use super::{Gui, Level};
 use crate::jobs::JobState;
 use crate::net::family::{self, Asked, Connected, Getting, Happened, Shared, Standing, Visit};
@@ -13,7 +13,7 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-const ROW: f32 = 54.0;
+const ROW: f32 = 58.0;
 
 pub enum Page {
     /// The computers.
@@ -182,12 +182,9 @@ impl Gui {
         self.family.unchecked.retain(|u| u.3.strong_count() > 0);
         let Some((name, what, reply, _)) = self.family.unchecked.first() else { return };
         let mut said = None;
-        let width = (ctx.screen_rect().width() - 60.0).clamp(240.0, 480.0);
         egui::Window::new(t!("Take these from {name} unchecked?", name)).id(egui::Id::new("family-unchecked")).collapsible(false).resizable(false)
             .order(egui::Order::Foreground).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center())
-            .show(ctx, |ui| {
-                ui.set_width(width);
-                ui.spacing_mut().item_spacing.y = 8.0;
+            .show(ctx, |ui| super::theme::words(ui, 500.0, |ui| {
                 ui.label(t!("Pogue normally compares what games run on with the lists of those who make it. Without the internet it can't do that for these:"));
                 ui.label(RichText::new(what).bold());
                 ui.label(t!("Take them from {name} anyway? They are programs, so say yes only if you trust that computer. If you say yes, Pogue won't ask again for that computer.", name));
@@ -199,7 +196,7 @@ impl Gui {
                         said = Some(false);
                     }
                 });
-            });
+            }));
         if let Some(yes) = said {
             // (its job may have been stopped)
             let _ = reply.send(yes);
@@ -211,15 +208,12 @@ impl Gui {
     fn ask_window(&mut self, ctx: &egui::Context, a: &mut Ask) -> bool {
         let mut keep = true;
         let name = a.asked.name.clone();
-        let width = (ctx.screen_rect().width() - 60.0).clamp(240.0, 480.0);
         egui::Window::new(t!("Connect with {name}?", name)).id(egui::Id::new(("family-ask", &a.asked.key))).collapsible(false).resizable(false)
             .order(egui::Order::Foreground).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center())
-            .show(ctx, |ui| {
-                ui.set_width(width);
-                ui.spacing_mut().item_spacing.y = 8.0;
+            .show(ctx, |ui| super::theme::words(ui, 500.0, |ui| {
                 if let Some((code, job, wrong)) = &a.code {
                     ui.heading(t!("Type this code on {name}", name));
-                    ui.label(RichText::new(crate::net::pair::show(code)).monospace().size(42.0).strong());
+                    ui.label(RichText::new(crate::net::pair::show(code)).monospace().size(super::theme::CODE).strong());
                     ui.label(t!("Once it's typed there, the two computers are connected."));
                     if let Some(left) = wrong {
                         ui.colored_label(super::theme::warn(ui), tn!(*left as usize, "The code typed there was wrong: {n} try left.",
@@ -255,7 +249,7 @@ impl Gui {
                         keep = false;
                     }
                 });
-            });
+            }));
         keep
     }
 
@@ -323,11 +317,10 @@ impl Gui {
         super::fonts::for_names(ui.ctx(), connected.iter().map(|c| c.name.as_str()).chain(peers.iter().map(|p| p.name.as_str())));
         ui.heading(t!("Shared libraries"));
         ui.label(t!("Connect the computers in your home once, with a code. From then on, everybody can look through the others' games and get them at any time."));
-        let max = (ui.ctx().screen_rect().height() - 260.0).max(120.0);
+        let max = (super::theme::room(ui.ctx()).y - 290.0).max(120.0);
         egui::ScrollArea::vertical().drag_to_scroll(false).max_height(max).auto_shrink([false, true]).show(ui, |ui| super::in_view(ui, |ui| {
-            ui.spacing_mut().item_spacing.y = 8.0;
             if !connected.is_empty() {
-                ui.label(RichText::new(t!("Connected computers")).bold());
+                super::theme::headline(ui, t!("Connected computers"));
             }
             for c in &connected {
                 let peer = peers.iter().find(|p| p.id == c.id());
@@ -348,7 +341,7 @@ impl Gui {
             }
             let others: Vec<&Peer> = peers.iter().filter(|p| !p.arcade && !connected.iter().any(|c| c.id() == p.id)).collect();
             if !others.is_empty() {
-                ui.label(RichText::new(t!("Other computers on this network")).bold());
+                super::theme::headline(ui, t!("Other computers on this network"));
             }
             for p in &others {
                 let (old, closed) = (older(p), !p.offers);
@@ -386,7 +379,7 @@ impl Gui {
         ui.horizontal(|ui| ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             buttons(self, ui);
             ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
-                ui.spacing_mut().item_spacing.y = 2.0;
+                ui.spacing_mut().item_spacing.y = 4.0;
                 ui.add(egui::Label::new(RichText::new(name).strong()).truncate());
                 let c = super::theme::dim(ui);
                 ui.add(egui::Label::new(RichText::new(how).color(c)).wrap());
@@ -434,7 +427,7 @@ impl Gui {
         }
         if !games.is_empty() {
             ui.horizontal_wrapped(|ui| {
-                ui.add(super::theme::Roomy::roomy(egui::TextEdit::singleline(&mut self.family.search).hint_text(t!("Search")).desired_width(200.0)));
+                ui.add(egui::TextEdit::singleline(&mut self.family.search).hint_text(t!("Search")).desired_width(200.0).roomy());
                 super::check(ui, &mut self.family.missing, t!("Only games I don't have"));
             });
         }
@@ -449,7 +442,7 @@ impl Gui {
             ui.dim(if search.is_empty() { t!("You have all of its games already.") } else { t!("No game matches your search.") });
         }
         // (the buttons below keep their place in a low window)
-        let max = (ui.ctx().screen_rect().height() - 330.0).max(2.0 * ROW);
+        let max = (super::theme::room(ui.ctx()).y - 370.0).max(2.0 * ROW);
         ui.scope(|ui| {
             ui.spacing_mut().item_spacing.y = 0.0;
             egui::ScrollArea::vertical().drag_to_scroll(false).max_height(max).auto_shrink([false, true]).show_viewport(ui, |ui, view| super::in_view(ui, |ui| {
@@ -552,7 +545,7 @@ impl Gui {
                 let lacks = |t: &&parts::Thing| !parts::is_among(here, &t.name);
                 let can = |g: &parts::Group| g.things.iter().any(|t| t.can && lacks(&t));
                 self.family.kinds.retain(|k| groups.iter().any(|g| g.label == *k && can(g)));
-                let max = (ui.ctx().screen_rect().height() - 330.0).max(110.0);
+                let max = (super::theme::room(ui.ctx()).y - 370.0).max(110.0);
                 egui::ScrollArea::vertical().drag_to_scroll(false).max_height(max).auto_shrink([false, true]).show(ui, |ui| super::in_view(ui, |ui| {
                     ui.spacing_mut().item_spacing.y = 6.0;
                     for g in &groups {
@@ -639,20 +632,14 @@ impl Gui {
         let p = ui.painter().clone();
         let v = ui.visuals().clone();
         if on {
-            p.rect_filled(inside, 6.0, v.selection.bg_fill.gamma_multiply(0.45));
+            p.rect_filled(inside, 8.0, v.selection.bg_fill.gamma_multiply(0.6));
         } else if can && r.hovered() {
-            p.rect_filled(inside, 6.0, v.widgets.hovered.bg_fill.gamma_multiply(0.6));
+            p.rect_filled(inside, 8.0, v.widgets.hovered.weak_bg_fill.gamma_multiply(0.6));
         }
-        let square = egui::Rect::from_center_size(egui::pos2(inside.left() + 18.0, inside.center().y), egui::vec2(17.0, 17.0));
         if can {
-            let w = ui.style().interact(&r);
-            p.rect(square, 3.0, w.bg_fill, egui::Stroke::new(1.0_f32, super::theme::dim(ui)), egui::StrokeKind::Inside);
-            if on {
-                let tick = [(0.22, 0.52), (0.43, 0.74), (0.8, 0.28)].map(|(x, y)| square.lerp_inside(egui::vec2(x, y)));
-                p.add(egui::Shape::line(tick.to_vec(), egui::Stroke::new(2.0_f32, v.strong_text_color())));
-            }
+            super::theme::tick_box(ui, egui::pos2(inside.left() + 20.0, inside.center().y), on, r.hovered() || r.has_focus(), false);
         }
-        let picture = egui::Rect::from_min_size(egui::pos2(inside.left() + 36.0, inside.center().y - 20.0), egui::vec2(40.0, 40.0));
+        let picture = egui::Rect::from_min_size(egui::pos2(inside.left() + 44.0, inside.center().y - 20.0), egui::vec2(40.0, 40.0));
         match self.shared_picture(ui.ctx(), visit, g) {
             Some(t) => {
                 // (whole, whatever its shape)
@@ -663,7 +650,7 @@ impl Gui {
             None => {
                 p.rect_filled(picture, 5.0, super::theme::tile(ui));
                 let first: String = g.title.chars().take(1).flat_map(char::to_uppercase).collect();
-                p.text(picture.center(), egui::Align2::CENTER_CENTER, first, egui::FontId::proportional(20.0), v.text_color());
+                p.text(picture.center(), egui::Align2::CENTER_CENTER, first, egui::FontId::proportional(super::theme::TITLE), v.text_color());
             }
         }
         // what became of it, on the right
@@ -677,16 +664,16 @@ impl Gui {
         };
         let mut right = inside.right() - 10.0;
         if !how.is_empty() {
-            let how = super::library::fit(ui, &how, &egui::FontId::proportional(12.5), inside.width() * 0.35);
-            right = p.text(egui::pos2(right, inside.center().y), egui::Align2::RIGHT_CENTER, how, egui::FontId::proportional(12.5), color).left() - 10.0;
+            let how = super::library::fit(ui, &how, &egui::FontId::proportional(super::theme::NOTE), inside.width() * 0.35);
+            right = p.text(egui::pos2(right, inside.center().y), egui::Align2::RIGHT_CENTER, how, egui::FontId::proportional(super::theme::NOTE), color).left() - 10.0;
         }
         let x = picture.right() + 10.0;
         let room = (right - x).max(40.0);
-        let font = egui::FontId::new(15.0, super::fonts::medium_family());
+        let font = egui::FontId::new(super::theme::BODY, super::fonts::medium_family());
         p.text(egui::pos2(x, inside.top() + 7.0), egui::Align2::LEFT_TOP, super::library::fit(ui, &g.title, &font, room), font, v.strong_text_color());
-        let font = egui::FontId::proportional(12.0);
+        let font = egui::FontId::proportional(super::theme::SMALL);
         let about = t!("{kind}, {size}", kind = kind(g), size = human_size(g.size));
-        p.text(egui::pos2(x, inside.top() + 28.0), egui::Align2::LEFT_TOP, super::library::fit(ui, about.as_ref(), &font, room), font, super::theme::dim(ui));
+        p.text(egui::pos2(x, inside.top() + 31.0), egui::Align2::LEFT_TOP, super::library::fit(ui, about.as_ref(), &font, room), font, super::theme::dim(ui));
         match getting {
             Some(Getting::Failed(why)) if !here => { r.on_hover_text(why); }
             _ => {}
@@ -736,7 +723,7 @@ impl Gui {
 
     /// Settings' part of it, in Network.
     pub(super) fn family_settings(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new(t!("Shared libraries")).strong());
+        super::theme::headline(ui, t!("Shared libraries"));
         let connected = self.connected().to_vec();
         ui.dim(if connected.is_empty() { t!("No computers are connected. Connected computers can see each other's games and copy them at any time.") }
                else { t!("These computers can see the games on this one and copy them at any time, and you can do the same there.") });
