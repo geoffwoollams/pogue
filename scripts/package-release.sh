@@ -35,7 +35,7 @@ fi
 # Arcade mode's tests need user namespaces, which a container may not make: with TESTED naming the commit, `cargo test` has
 # passed for it outside one
 [ "${TESTED:-}" = "$(git rev-parse HEAD)" ] || scripts/build.sh test
-scripts/build.sh
+scripts/build.sh --regular
 ! arm64 || scripts/build.sh --arm64
 
 mkdir -p dist
@@ -48,6 +48,7 @@ for arch in $ARCHES; do
         x86_64) machine="X86-64"; run=() ;;
         aarch64) machine="AArch64"; run=(qemu-aarch64 -L "$ARM64_ROOT") ;;
     esac
+    ! LC_ALL=C grep -qE 'PogueDev|pogue-dev' "$f" || die "$f has something of PogueDev's in it"
     LC_ALL=C readelf -h "$f" | grep -q "Machine:.*$machine" || die "$f isn't a program for $arch"
     "${run[@]}" "./$f" --version | grep -qx "pogue $VERSION" || die "$f doesn't report $VERSION"
     [ "$("${run[@]}" "./$f" --test-assets)" = "pogue-$arch wine-pogue-$arch.tar.xz" ] ||
