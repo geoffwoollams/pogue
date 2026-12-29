@@ -1,7 +1,7 @@
-//! The app's typeface, Inter (SIL Open Font License, fonts/OFL.txt), built in, in a weight for each role: body text,
+//! The app's typeface, Onest (SIL Open Font License, fonts/OFL.txt), built in, in a weight for each role: body text,
 //! buttons and game names, emphasised text, and large titles. Symbols come from egui's own fonts.
 //!
-//! Pogue's text in scripts Inter hasn't is drawn with Noto Sans (also OFL, fonts/noto/OFL.txt), built in too, with the
+//! Pogue's text in scripts Onest hasn't is drawn with Noto Sans (also OFL, fonts/noto/OFL.txt), built in too, with the
 //! letters of the translations only (scripts/fonts.py): regular for body text, bold for the other roles.
 //!
 //! Text that isn't Pogue's (games' titles, names) can have any character: in Chinese, Japanese and Korean the whole of Noto
@@ -10,25 +10,24 @@
 use eframe::egui::{self, FontFamily, RichText};
 use std::sync::Arc;
 
-const MEDIUM: &[u8] = include_bytes!("../../fonts/Inter_18pt-Medium.ttf");
-const SEMIBOLD: &[u8] = include_bytes!("../../fonts/Inter_18pt-SemiBold.ttf");
-const BOLD: &[u8] = include_bytes!("../../fonts/Inter_18pt-Bold.ttf");
-// the display cut, drawn tighter, for titles
-const TITLE_BOLD: &[u8] = include_bytes!("../../fonts/Inter_24pt-Bold.ttf");
+const REGULAR: &[u8] = include_bytes!("../../fonts/Onest-Regular.ttf");
+const MEDIUM: &[u8] = include_bytes!("../../fonts/Onest-Medium.ttf");
+const SEMIBOLD: &[u8] = include_bytes!("../../fonts/Onest-SemiBold.ttf");
+const BOLD: &[u8] = include_bytes!("../../fonts/Onest-Bold.ttf");
 
 const ROLE_MEDIUM: &str = "medium";
 const ROLE_STRONG: &str = "strong";
 const ROLE_TITLE: &str = "title";
 
-/// The weights for body text, buttons and game names, emphasis, and titles: on the heavy side, for reading on colour.
-const WEIGHTS: [(&str, &[u8]); 4] = [("medium", MEDIUM), ("semibold", SEMIBOLD), ("bold", BOLD), ("title-bold", TITLE_BOLD)];
+/// The weights for body text, buttons and game names, emphasis, and titles.
+const WEIGHTS: [(&str, &[u8]); 4] = [("regular", REGULAR), ("medium", MEDIUM), ("semibold", SEMIBOLD), ("bold", BOLD)];
 
 macro_rules! noto {
     ($code:literal, $kind:literal) => {
         ($code, include_bytes!(concat!("../../fonts/noto/", $code, "-Regular.", $kind)), include_bytes!(concat!("../../fonts/noto/", $code, "-Bold.", $kind)))
     };
 }
-/// For each language Inter hasn't the letters of: regular and bold.
+/// For each language Onest hasn't the letters of: regular and bold.
 const NOTO: [(&str, &[u8], &[u8]); 7] =
     [noto!("zh-CN", "otf"), noto!("zh-TW", "otf"), noto!("ja", "otf"), noto!("ko", "otf"), noto!("hi", "ttf"), noto!("th", "ttf"), noto!("ar", "ttf")];
 
@@ -290,7 +289,7 @@ pub fn use_medium(ui: &mut egui::Ui) {
 pub trait Weight {
     /// Brighter and heavier.
     fn bold(self) -> Self;
-    /// A large title's weight, in the display cut.
+    /// A large title's weight.
     fn title(self) -> Self;
 }
 
@@ -329,10 +328,10 @@ mod tests {
         let shared: Vec<_> = shared.families[&FontFamily::Proportional].iter().map(|n| ab_glyph::FontVec::try_from_vec(shared.font_data[n].font.to_vec()).unwrap()).collect();
         let mut lacking = Vec::new();
         for l in crate::i18n::LANGUAGES {
-            for (role, inter) in WEIGHTS {
-                let inter = own(inter);
+            for (role, onest) in WEIGHTS {
+                let onest = own(onest);
                 let noto = NOTO.iter().find(|f| f.0 == l.code).map(|f| own(if role == WEIGHTS[0].0 { f.1 } else { f.2 }));
-                let has = |c: char| c.is_control() || matches!(c, '\u{200b}'..='\u{200f}' | '\u{2060}'..='\u{2069}') || inter.glyph_id(c).0 != 0
+                let has = |c: char| c.is_control() || matches!(c, '\u{200b}'..='\u{200f}' | '\u{2060}'..='\u{2069}') || onest.glyph_id(c).0 != 0
                     || noto.as_ref().is_some_and(|f| f.glyph_id(c).0 != 0) || shared.iter().any(|f| f.glyph_id(c).0 != 0);
                 let chars: std::collections::BTreeSet<char> = crate::i18n::texts(l).chain([l.name]).flat_map(str::chars).filter(|c| !has(*c)).collect();
                 if !chars.is_empty() {

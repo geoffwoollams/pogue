@@ -217,7 +217,7 @@ One term is added under section 7(b) of the GPL 3: the attribution **"Based on P
 https://github.com/geoffwoollams/pogue"** must be kept in every copy, modified version and work based on it. [NOTICE](NOTICE)
 says where.
 
-Its typeface, [Inter](https://github.com/rsms/inter) (in `fonts/`, built into the program), is © The Inter Project Authors, under the SIL Open Font License 1.1 ([fonts/OFL.txt](fonts/OFL.txt)).
+Its typeface, [Onest](https://github.com/simpals/onest) (in `fonts/`, built into the program), is © The Onest Project Authors, under the SIL Open Font License 1.1 ([fonts/OFL.txt](fonts/OFL.txt)).
 
 Text in Chinese, Japanese, Korean, Hindi, Thai and Arabic is drawn with parts of the [Noto](https://github.com/notofonts) fonts (in `fonts/noto/`), © Adobe and Google, under the same licence ([fonts/noto/OFL.txt](fonts/noto/OFL.txt)).
 

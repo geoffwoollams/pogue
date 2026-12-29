@@ -17,6 +17,8 @@ ALPHABETS = {"hi": ("Devanagari", [(0x900, 0x97F)]), "th": ("Thai", [(0xE00, 0xE
 FACES = {"zh-CN": ("Noto Sans CJK SC", "简体中文"), "zh-TW": ("Noto Sans CJK TC", "繁體中文"),
          "ja": ("Noto Sans CJK JP", "日本語"), "ko": ("Noto Sans CJK KR", "한국어")}
 PUNCTUATION = [(0x3000, 0x3003), (0x3008, 0x3011), (0xFF01, 0xFF5E)]
+# (on a PlayStation controller)
+SHAPES = "□△○×"
 KANA = [(0x3041, 0x3096), (0x3099, 0x30FF)]
 
 
@@ -59,7 +61,7 @@ def main(folder, cjk):
                   subset.Options().layout_features)
         for lang, (face, name) in FACES.items():
             font = next(f for f in TTCollection(cjk / f"NotoSansCJK-{weight}.ttc", lazy=True).fonts if f["name"].getDebugName(1) == face)
-            chars = {ord(c) for c in texts(lang) + name if ord(c) >= 0x2E80} | every(PUNCTUATION + (KANA if lang == "ja" else []))
+            chars = {ord(c) for c in texts(lang) + name if ord(c) >= 0x2E80 or c in SHAPES} | every(PUNCTUATION + (KANA if lang == "ja" else []))
             write(font, chars, out / f"{lang}-{weight}.otf", ["kern", "locl"])
 
 
