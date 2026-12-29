@@ -613,3 +613,26 @@ fn a_folder_with_more_than_the_game() {
     h.remove("win:kites", &["files"]);
     assert!(!h.there("disk/Kites"));
 }
+
+/// A company's folder with its games in it, and something loose.
+#[test]
+fn a_companys_folder_is_no_game() {
+    let h = Home::new("company");
+    h.prefix("p");
+    for (dir, exe, other) in [("Program Files/Maker", "Kites/kites.exe", "Boats/boats.exe"), ("SIERRA", "SQ/kites.exe", "KQ/boats.exe"), ("Alone", "Kites/bin/kites.exe", "readme.txt")] {
+        let d = format!("p/drive_c/{dir}");
+        for f in [exe, other, "readme.txt", "SIERRA.INI"] {
+            h.file(&format!("{d}/{f}"));
+        }
+        h.win("kites", "Kites", "Windows", &format!("{d}/{exe}"), "p", json!({}));
+        h.remove("win:kites", &["files"]);
+        assert!(!h.there(&format!("{d}/{}", exe.split('/').next().unwrap())) && h.there(&format!("{d}/{other}")) && h.there(&format!("{d}/SIERRA.INI")), "{dir}");
+    }
+    // the same outside of a prefix, started in the company's folder
+    h.file("disk/Maker/Boats/a.dat");
+    h.file("disk/Maker/readme.txt");
+    h.file("disk/Maker/Kites/kites.exe");
+    h.win("kites", "Kites", "Windows", "disk/Maker/Kites/kites.exe", "p", json!({ "workdir": h.p("disk/Maker") }));
+    h.remove("win:kites", &["files"]);
+    assert!(!h.there("disk/Maker/Kites") && h.there("disk/Maker/Boats/a.dat") && h.there("disk/Maker/readme.txt"));
+}

@@ -427,7 +427,7 @@ fn has_others(d: &Path, called: &[String], programs: bool) -> bool {
     // (a camera's names)
     let photo = |n: &str| {
         let l = n.to_lowercase();
-        ["jpg", "jpeg", "heic", "png"].contains(&ext(n).as_str()) && (["img_", "dsc", "pxl_", "dcim"].iter().any(|c| l.starts_with(c)) || l.starts_with("20") && l[..].bytes().take(8).all(|b| b.is_ascii_digit()))
+        ["jpg", "jpeg", "heic", "png"].contains(&ext(n).as_str()) && (["img_", "dsc", "pxl_", "dcim"].iter().any(|c| l.starts_with(c)) || l.starts_with("20") && l.bytes().take(8).all(|b| b.is_ascii_digit()))
     };
     let own = d.file_name().is_some_and(|n| is_about(&n.to_string_lossy(), called));
     let about = |n: &str| is_about(n, called) || is_part(n);
@@ -447,13 +447,12 @@ fn has_others(d: &Path, called: &[String], programs: bool) -> bool {
                 return true;
             }
             let part = is_part(&n);
-            for (p, f, kind) in list(&p).into_iter().filter(|x| x.2.is_file()) {
+            for (p, f, _) in list(&p).into_iter().filter(|x| x.2.is_file()) {
                 let named = is_about(&stem(&f), &[saves::norm(&n)]);
                 // (in a folder that is this game's by its name, only a program called like its folder is another's)
                 if photo(&f) || !part && (program(&p, &f) && (named || !own) || DISCS.contains(&ext(&f).as_str()) && !about(&stem(&f)) || ["docx", "odt", "xlsx"].contains(&ext(&f).as_str())) {
                     return true;
                 }
-                let _ = kind;
             }
         }
     }
@@ -473,10 +472,12 @@ fn only_its_own(c: Choice, called: &[String], programs: bool) -> Choice {
     if mixed { Choice::no(Why::General) } else { c }
 }
 
-/// A folder with nothing but folders in it, several of them: a company's with its games, or the like.
-fn only_folders(d: &Path) -> bool {
-    let all: Vec<_> = std::fs::read_dir(d).into_iter().flatten().flatten().collect();
-    all.len() > 1 && all.iter().all(|e| e.path().is_dir())
+/// Whether a folder on the way to a game's program is the game's own: it is called like the game, or the next one is only a
+/// part of something (`bin`). What is loose in it says nothing: a company's folder has a readme too.
+fn is_the_games(d: &Path, last: &Path, called: &[String]) -> bool {
+    let name = |p: &Path| p.file_name().unwrap_or_default().to_string_lossy().to_string();
+    let next = last.strip_prefix(d).ok().and_then(|r| r.components().next()).map(|c| c.as_os_str().to_string_lossy().to_string());
+    called.contains(&saves::norm(&wingames::title_from_folder(d))) || called.contains(&saves::norm(&name(d))) || next.is_none_or(|n| is_part(&n))
 }
 
 /// The folder that can only be this Windows or DOS game's: nearer to its program than `install_dir` where that one holds more.
@@ -484,13 +485,14 @@ fn own_folder(g: &WinGame) -> PathBuf {
     let Some(last) = g.exe.parent().map(Path::to_path_buf) else { return PathBuf::new() };
     let c = g.prefix.join("drive_c");
     let general = |d: &Path| is_general(&trail(d).1);
+    let called = called(&g.title, &g.exe);
     if !g.exe.starts_with(&c) {
         // (it starts in a folder around its program's: a game with its program in a folder of its own)
         let around = g.workdir.clone().filter(|w| last.starts_with(w) && *w != last && w.is_absolute());
-        return around.filter(|w| !general(w) && !only_folders(w) && !World::places(&Settings::load()).never.iter().any(|n| n.starts_with(trail(w).1))).unwrap_or(last);
+        return around.filter(|w| !general(w) && is_the_games(w, &last, &called) && !World::places(&Settings::load()).never.iter().any(|n| n.starts_with(trail(w).1))).unwrap_or(last);
     }
     let mut d = g.install_dir();
-    while d != last && (general(&d) || only_folders(&d)) {
+    while d != last && (general(&d) || !is_the_games(&d, &last, &called)) {
         match last.strip_prefix(&d).ok().and_then(|r| r.components().next()) {
             Some(next) => d = d.join(next),
             None => return last,
