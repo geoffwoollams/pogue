@@ -1755,6 +1755,9 @@ impl Station {
     }
 }
 
+/// Where Pogues listen and announce themselves. (PogueDev has ports and a name of its own.)
+const PORTS: (u16, u16) = if cfg!(feature = "dev") { (47634, 47635) } else { (47624, 47625) };
+
 /// Everything a computer sends to where others would hear it, and what it answers there. (Pogue's broadcasts and mDNS; a question
 /// for others is no answer.)
 fn overheard(from: &str, secs: u64) -> Vec<String> {
@@ -1778,18 +1781,18 @@ fn overheard(from: &str, secs: u64) -> Vec<String> {
         s.set_read_timeout(Some(Duration::from_millis(100))).unwrap();
         s
     };
-    let all = [of(47625, None), of(5353, Some([224, 0, 0, 251]))];
+    let all = [of(PORTS.1, None), of(5353, Some([224, 0, 0, 251]))];
     // whoever asks there: one that only looks, and one that is a Pogue itself; to all, and to this one alone
     let asks = std::net::UdpSocket::bind("10.77.0.100:0").unwrap();
     asks.set_broadcast(true).unwrap();
     asks.set_read_timeout(Some(Duration::from_millis(100))).unwrap();
     let id = "ab".repeat(16);
-    for (port, to) in [(0, "10.77.0.255"), (0, from), (47624, "10.77.0.255"), (47624, from)] {
+    for (port, to) in [(0, "10.77.0.255"), (0, from), (PORTS.0, "10.77.0.255"), (PORTS.0, from)] {
         let ask = serde_json::json!({"pogue": 1, "id": id, "name": "Somebody", "port": port, "v": "1.0.0", "offers": true, "ask": true});
-        asks.send_to(ask.to_string().as_bytes(), (to, 47625)).unwrap();
+        asks.send_to(ask.to_string().as_bytes(), (to, PORTS.1)).unwrap();
     }
     // (who is a Pogue here? _pogue._tcp.local, PTR)
-    let ask = b"\0\0\0\0\0\x01\0\0\0\0\0\0\x06_pogue\x04_tcp\x05local\0\0\x0c\0\x01";
+    let ask: &[u8] = if cfg!(feature = "dev") { b"\0\0\0\0\0\x01\0\0\0\0\0\0\x09_poguedev\x04_tcp\x05local\0\0\x0c\0\x01" } else { b"\0\0\0\0\0\x01\0\0\0\0\0\0\x06_pogue\x04_tcp\x05local\0\0\x0c\0\x01" };
     asks.send_to(ask, "224.0.0.251:5353").unwrap();
     let (mut heard, end, mut buf) = (Vec::new(), Instant::now() + Duration::from_secs(secs), [0u8; 9000]);
     while Instant::now() < end {
@@ -1841,7 +1844,7 @@ fn nobody_sees_who_is_not_to_be_found() {
     assert!(ana.sets_up_psp().0);
     ana.gives(&sum, cleo);
     // (what is looked for here is found where it is)
-    assert!(open_ports("10.77.0.1").contains(&47624) && !overheard("10.77.0.1", 7).is_empty());
+    assert!(open_ports("10.77.0.1").contains(&PORTS.0) && !overheard("10.77.0.1", 7).is_empty());
     ana.quit();
     cleo.until("source\taround", |v| *v == 0);
     web.asked();
@@ -2047,6 +2050,7 @@ fn released(dir: &Path, web: &Web, ana: &mut Station) -> Released {
 
 /// A computer that has nothing and no internet takes only what is signed: the newer Pogue first, then all else, and it plays.
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev is never set up or updated by itself")]
 fn a_first_start_without_internet() {
     if !inside("a_first_start_without_internet") {
         return;
@@ -2122,6 +2126,7 @@ fn a_first_start_without_internet() {
 /// The same as a player sees it: Pogue's window opens for the first time, and gets ready without a word to anybody. The
 /// pictures of it go to the folder LOBBY_TEST_PICTURES.
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev is never set up or updated by itself")]
 fn a_first_window_without_internet() {
     if !inside("a_first_window_without_internet") {
         return;
