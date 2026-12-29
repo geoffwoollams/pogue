@@ -472,6 +472,7 @@ impl Gui {
         }
         if self.settings.games_net != was || changed {
             self.settings.save();
+            crate::android::keep_out_soon();
         }
         ui.add_space(6.0);
         let before = (self.settings.network_visible, self.settings.network_name.clone());

@@ -810,7 +810,7 @@ msgstr "Зі швидкістю цього комп'ютера"
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "Так швидко, як цей комп'ютер може емулювати: для пізніх ігор DOS (Quake, Duke Nukem 3D)"
 
-#: src/ui/network.rs:523
+#: src/ui/network.rs:524
 msgid "As for all games ({level})"
 msgstr "Як для всіх ігор ({level})"
 
@@ -4672,6 +4672,10 @@ msgstr "Початкові пропорції"
 #: src/ui/windows.rs:1187
 msgid "Other"
 msgstr "Інше"
+
+#: src/android.rs:1286
+msgid "Other Android games that may not use the internet couldn't be kept from it, so this game wasn't started: {e}"
+msgstr "Не вдалося закрити доступ до інтернету іншим іграм для Android, яким він не дозволений, тому цю гру не запущено: {e}"
 
 #: src/ui/network.rs:474
 msgid "Other Pogues on this network see this computer by its name and can offer it games and saves. Nothing comes without you accepting it here."
@@ -10194,6 +10198,10 @@ msgstr "попередження: не всі середовища викона�
 #: src/setup.rs:48
 msgid "warning: not every framework package could be downloaded"
 msgstr "попередження: не всі пакети фреймворків вдалося завантажити"
+
+#: src/ui/android.rs:274
+msgid "waydroid-pogue itself keeps this game from the internet, so it has no network whatever you choose here. This command allows it again: {command}"
+msgstr "Сам waydroid-pogue не пускає цю гру в інтернет, тому вона залишається без мережі, хоч би що ви тут вибрали. Ця команда знову дозволяє доступ: {command}"
 
 #: src/history.rs:380
 msgid "what is there now couldn't be copied first: {e}"

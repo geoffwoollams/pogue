@@ -277,6 +277,9 @@ pub fn set(between: &Between, name: &str, value: &Value) -> Result<(), String> {
         return Err("there is no such setting, or it doesn't take this".into()); // not translated: for the log
     }
     s.save();
+    if name.starts_with("games_net") {
+        crate::android::keep_out_soon();
+    }
     super::log::player();
     // (the window has its own copy of them)
     between.settings.store(true, Ordering::SeqCst);

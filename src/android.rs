@@ -664,8 +664,15 @@ fn explain(e: &str) -> String {
 }
 
 /// Run the runtime, its messages in the job's output: what it printed (its JSON). `android`: it starts Android, which
-/// is stopped if the player cancels.
+/// is stopped if the player cancels. That one has no network, as the games in it may go online by themselves.
 fn call(ctx: &Ctx, args: &[&std::ffi::OsStr], android: bool) -> Result<String, String> {
+    if android {
+        call_one(ctx, &["start".as_ref(), "--no-network".as_ref()], true)?;
+    }
+    call_one(ctx, args, android)
+}
+
+fn call_one(ctx: &Ctx, args: &[&std::ffi::OsStr], android: bool) -> Result<String, String> {
     let mut cmd = command();
     cmd.args(args);
     ctx.line(format!("$ {}", crate::jobs::describe(&cmd)));
@@ -1118,12 +1125,123 @@ const LOCAL_NETWORK: &str = "--local-network";
 
 /// Whether the Android support that is here has it.
 pub fn knows_local_network() -> bool {
-    command().arg("--help").stdin(Stdio::null()).output()
-        .is_ok_and(|o| [&o.stdout, &o.stderr].into_iter().any(|t| String::from_utf8_lossy(t).contains(LOCAL_NETWORK)))
+    help_has(LOCAL_NETWORK)
 }
 
 fn too_old_for_lan() -> String {
     t!("What Android games run on can't keep a game to the local network yet. Update it in Settings, under Updates, or choose another network setting for this game.").into()
+}
+
+/// Whether it keeps games from the network by name, one at a time.
+fn knows_names() -> bool {
+    help_has("disablenet")
+}
+
+fn help_has(word: &str) -> bool {
+    command().arg("--help").stdin(Stdio::null()).output()
+        .is_ok_and(|o| [&o.stdout, &o.stderr].into_iter().any(|t| String::from_utf8_lossy(t).contains(word)))
+}
+
+/// What the runtime has for one game.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
+#[serde(rename_all = "lowercase")]
+enum Access {
+    Enabled,
+    Disabled,
+    /// As for all of its games.
+    Default,
+}
+
+/// An installed game as the runtime lists it with its access.
+#[derive(Deserialize, Debug)]
+#[serde(rename_all = "camelCase")]
+struct Reach {
+    package: String,
+    internet: Access,
+    internet_allowed: bool,
+}
+
+fn reaches() -> Result<Vec<Reach>, String> {
+    let out = command().args(["packages", "--json"]).stdin(Stdio::null()).output().map_err(|e| e.to_string())?;
+    if !out.status.success() {
+        return Err(last_message(&String::from_utf8_lossy(&out.stderr)));
+    }
+    serde_json::from_slice(&out.stdout).map_err(|e| format!("waydroid-pogue: {e}")) // not translated: a program's name and the error
+}
+
+/// The games Pogue keeps from the network by name, each with what the runtime had for it before. What the player told the runtime
+/// itself isn't among them, and Pogue never takes that back.
+fn kept_out() -> BTreeMap<String, Access> {
+    std::fs::read(kept_out_file()).ok().and_then(|d| serde_json::from_slice(&d).ok()).unwrap_or_default()
+}
+fn kept_out_file() -> PathBuf {
+    dir().join("kept-out.json")
+}
+
+/// Android runs as a whole: while one game is played online, others could go online by themselves. So each that may not use the
+/// internet is kept from it by name, whichever is played. Gives those that the player keeps from it with the runtime itself.
+fn keep_out() -> Result<Vec<String>, String> {
+    let _alone = util::alone("android-kept-out");
+    let (all, options) = (crate::settings::Settings::load().net_on(On::Android), Options::all());
+    let may = |p: &str| Options::check(p).is_ok() && options.get(p).and_then(|o| o.clone().settled().net).unwrap_or(all) == Net::Internet;
+    let mut kept = kept_out();
+    // (nothing to do, for most players)
+    if all == Net::Internet && kept.is_empty() && !Options::file().exists() || !knows_names() {
+        return Ok(Vec::new());
+    }
+    let games: Vec<Reach> = reaches()?.into_iter().filter(|g| safe_package(&g.package)).collect();
+    let save = |kept: &BTreeMap<String, Access>| crate::consoles::write_json(&kept_out_file(), kept);
+    let tell = |what: &str, package: &str| {
+        let out = command().args([what, package]).stdin(Stdio::null()).output().map_err(|e| e.to_string())?;
+        if out.status.success() { Ok(()) } else { Err(last_message(&String::from_utf8_lossy(&out.stderr))) }
+    };
+    let was = kept.clone();
+    kept.retain(|p, _| games.iter().any(|g| g.package == *p));
+    let mut players = Vec::new();
+    for g in &games {
+        let ours = kept.get(&g.package).copied();
+        match (may(&g.package), g.internet_allowed) {
+            (false, true) => {
+                // (noted first: one that is noted and isn't kept out is put right the next time)
+                kept.insert(g.package.clone(), g.internet);
+                save(&kept)?;
+                tell("disablenet", &g.package)?;
+            }
+            (_, false) if ours.is_none() => players.push(g.package.clone()),
+            (true, _) => if let Some(before) = ours {
+                if g.internet == Access::Disabled {
+                    tell(if before == Access::Enabled { "enablenet" } else { "defaultnet" }, &g.package)?;
+                }
+                kept.remove(&g.package);
+                save(&kept)?;
+            },
+            _ => {}
+        }
+    }
+    if kept != was {
+        save(&kept)?;
+    }
+    Ok(players)
+}
+
+/// The same in the background, after a setting changed: a game that is played now, or an Android it runs beside, hears of it too.
+pub fn keep_out_soon() {
+    std::thread::spawn(|| {
+        if installed() {
+            if let Err(e) = keep_out() {
+                eprintln!("pogue: Android's games and the network: {e}");
+            }
+        }
+    });
+}
+
+/// What allows this game the internet again, where the player keeps it from that with the runtime itself.
+pub fn kept_out_elsewhere(package: &str) -> Option<String> {
+    if !installed() || !knows_names() || kept_out().contains_key(package) || reaches().ok()?.iter().find(|g| g.package == package)?.internet_allowed {
+        return None;
+    }
+    let at = if paths::DEV { format!("{HOME_VAR}={} ", util::short(&home())) } else { String::new() };
+    Some(format!("{at}{} enablenet {package}", util::short(&binary())))
 }
 
 /// Play a game from `--run`: Android starts, shows it, and stops when it ends.
@@ -1160,7 +1278,17 @@ pub fn run(g: &Game) -> play::Outcome {
         return session.failed(1, e, None);
     }
     let o = Options::load(g.native_id());
-    match Net::of(o.net, None, On::Android) {
+    let mut net = Net::of(o.net, None, On::Android);
+    match keep_out() {
+        // (an option counts for more than what the player told the runtime itself)
+        Ok(players) if net == Net::Lan && players.iter().any(|p| p == g.native_id()) => net = Net::None,
+        Err(e) if net != Net::None => {
+            let why = t!("Other Android games that may not use the internet couldn't be kept from it, so this game wasn't started: {e}", e);
+            return session.failed(1, why, None);
+        }
+        _ => {}
+    }
+    match net {
         Net::Internet => {}
         Net::Lan if !knows_local_network() => return session.failed(1, too_old_for_lan(), None),
         Net::Lan => { cmd.arg(LOCAL_NETWORK); }

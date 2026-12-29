@@ -792,7 +792,7 @@ msgstr "Secepat komputer ini"
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "Secepat yang bisa diemulasikan komputer ini: untuk game DOS era akhir (Quake, Duke Nukem 3D)"
 
-#: src/ui/network.rs:523
+#: src/ui/network.rs:524
 msgid "As for all games ({level})"
 msgstr "Seperti untuk semua game ({level})"
 
@@ -4640,6 +4640,10 @@ msgstr "Bentuk asli"
 #: src/ui/windows.rs:1187
 msgid "Other"
 msgstr "Lainnya"
+
+#: src/android.rs:1286
+msgid "Other Android games that may not use the internet couldn't be kept from it, so this game wasn't started: {e}"
+msgstr "Game Android lain yang tidak boleh memakai internet tidak dapat dicegah mengaksesnya, jadi game ini tidak dijalankan: {e}"
 
 #: src/ui/network.rs:474
 msgid "Other Pogues on this network see this computer by its name and can offer it games and saves. Nothing comes without you accepting it here."
@@ -10130,6 +10134,10 @@ msgstr "peringatan: tidak semua runtime Windows 3.x dapat diunduh"
 #: src/setup.rs:48
 msgid "warning: not every framework package could be downloaded"
 msgstr "peringatan: tidak semua paket framework dapat diunduh"
+
+#: src/ui/android.rs:274
+msgid "waydroid-pogue itself keeps this game from the internet, so it has no network whatever you choose here. This command allows it again: {command}"
+msgstr "waydroid-pogue sendiri mencegah game ini mengakses internet, jadi game ini tidak punya jaringan apa pun pilihan Anda di sini. Perintah ini mengizinkannya lagi: {command}"
 
 #: src/history.rs:380
 msgid "what is there now couldn't be copied first: {e}"

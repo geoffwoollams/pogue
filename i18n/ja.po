@@ -792,7 +792,7 @@ msgstr "このコンピューターと同じ速さ"
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "このコンピューターでエミュレートできる最高速度：後期の DOS ゲーム（Quake、Duke Nukem 3D）向け"
 
-#: src/ui/network.rs:523
+#: src/ui/network.rs:524
 msgid "As for all games ({level})"
 msgstr "すべてのゲームと同じ（{level}）"
 
@@ -4640,6 +4640,10 @@ msgstr "元の縦横比"
 #: src/ui/windows.rs:1187
 msgid "Other"
 msgstr "その他"
+
+#: src/android.rs:1286
+msgid "Other Android games that may not use the internet couldn't be kept from it, so this game wasn't started: {e}"
+msgstr "インターネットの使用が許可されていない他の Android ゲームの接続を防げなかったため、このゲームは起動しませんでした：{e}"
 
 #: src/ui/network.rs:474
 msgid "Other Pogues on this network see this computer by its name and can offer it games and saves. Nothing comes without you accepting it here."
@@ -10130,6 +10134,10 @@ msgstr "警告：一部の Windows 3.x ランタイムをダウンロードで�
 #: src/setup.rs:48
 msgid "warning: not every framework package could be downloaded"
 msgstr "警告：一部のフレームワークパッケージをダウンロードできませんでした"
+
+#: src/ui/android.rs:274
+msgid "waydroid-pogue itself keeps this game from the internet, so it has no network whatever you choose here. This command allows it again: {command}"
+msgstr "waydroid-pogue 自体がこのゲームのインターネット接続を止めているため、ここで何を選んでもネットワークには接続できません。次のコマンドで再び許可できます：{command}"
 
 #: src/history.rs:380
 msgid "what is there now couldn't be copied first: {e}"

@@ -9,6 +9,7 @@ use crate::jobs::JobState;
 use crate::util;
 use eframe::egui::{self, RichText};
 use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
 
 /// Android games being added, and what is done for them now.
 #[derive(Default)]
@@ -17,8 +18,9 @@ pub(super) struct AndroidUi {
     files: Vec<PathBuf>,
     play: Option<String>,
     job: Option<(usize, Doing)>,
-    /// The game whose options the sidebar shows: its package name and its options.
-    edit: Option<(String, Options)>,
+    /// The game whose options the sidebar shows: its package name, its options, and what allows it the internet again, if the
+    /// player keeps it from that with waydroid-pogue itself (looked up in the background).
+    edit: Option<(String, Options, Arc<Mutex<Option<String>>>)>,
 }
 
 impl AndroidUi {
@@ -247,11 +249,18 @@ impl Gui {
     /// An Android game's options (the sidebar's, and the game menu's): saved as they change.
     pub(super) fn android_options_ui(&mut self, ui: &mut egui::Ui, app: &App) {
         let Some(package) = app.other.as_ref().map(|g| g.native_id().to_string()) else { return };
-        if self.android.edit.as_ref().is_none_or(|(p, _)| *p != package) {
-            self.android.edit = Some((package.clone(), Options::load(&package)));
+        if self.android.edit.as_ref().is_none_or(|(p, ..)| *p != package) {
+            let kept_out = Arc::new(Mutex::new(None));
+            let (to, game, wake) = (kept_out.clone(), package.clone(), self.wake());
+            std::thread::spawn(move || {
+                let found = android::kept_out_elsewhere(&game);
+                *to.lock().unwrap() = found;
+                wake();
+            });
+            self.android.edit = Some((package.clone(), Options::load(&package), kept_out));
         }
         let all = self.settings.net_on(crate::netlimit::On::Android);
-        let Some((_, o)) = self.android.edit.as_mut() else { return };
+        let Some((_, o, kept_out)) = self.android.edit.as_mut() else { return };
         let mut failed = None;
         if super::check(ui, &mut o.windowed, t!("Start in a window"))
             .on_hover_text(t!("Start in a window instead of full screen. In full screen, move the mouse to the top of the screen for the game's title bar.")).changed() {
@@ -259,6 +268,10 @@ impl Gui {
         }
         if super::net_choice(ui, &mut o.net, None, all) {
             failed = o.save(&package).err().or(failed);
+            android::keep_out_soon();
+        }
+        if let Some(command) = kept_out.lock().unwrap().clone() {
+            ui.colored_label(super::theme::warn(ui), t!("waydroid-pogue itself keeps this game from the internet, so it has no network whatever you choose here. This command allows it again: {command}", command));
         }
         if let Some(e) = failed {
             self.banner(Level::Error, t!("Couldn't save the options: {e}", e));

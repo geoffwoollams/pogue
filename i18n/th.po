@@ -792,7 +792,7 @@ msgstr "เร็วเท่าคอมพิวเตอร์นี้"
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr "เร็วเท่าที่คอมพิวเตอร์นี้จำลองได้: สำหรับเกม DOS ยุคหลัง (Quake, Duke Nukem 3D)"
 
-#: src/ui/network.rs:523
+#: src/ui/network.rs:524
 msgid "As for all games ({level})"
 msgstr "เหมือนทุกเกม ({level})"
 
@@ -4640,6 +4640,10 @@ msgstr "สัดส่วนเดิม"
 #: src/ui/windows.rs:1187
 msgid "Other"
 msgstr "แบบอื่น"
+
+#: src/android.rs:1286
+msgid "Other Android games that may not use the internet couldn't be kept from it, so this game wasn't started: {e}"
+msgstr "กันเกม Android อื่นที่ไม่ได้รับอนุญาตให้ใช้อินเทอร์เน็ตไม่ให้เข้าถึงอินเทอร์เน็ตไม่ได้ จึงไม่ได้เริ่มเกมนี้: {e}"
 
 #: src/ui/network.rs:474
 msgid "Other Pogues on this network see this computer by its name and can offer it games and saves. Nothing comes without you accepting it here."
@@ -10130,6 +10134,10 @@ msgstr "คำเตือน: ดาวน์โหลดรันไทม์�
 #: src/setup.rs:48
 msgid "warning: not every framework package could be downloaded"
 msgstr "คำเตือน: ดาวน์โหลดแพ็กเกจเฟรมเวิร์กได้ไม่ครบ"
+
+#: src/ui/android.rs:274
+msgid "waydroid-pogue itself keeps this game from the internet, so it has no network whatever you choose here. This command allows it again: {command}"
+msgstr "waydroid-pogue เองกันเกมนี้ไม่ให้เข้าถึงอินเทอร์เน็ต เกมจึงไม่มีเครือข่ายไม่ว่าคุณจะเลือกอะไรที่นี่ คำสั่งนี้ทำให้ใช้ได้อีกครั้ง: {command}"
 
 #: src/history.rs:380
 msgid "what is there now couldn't be copied first: {e}"

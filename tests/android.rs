@@ -37,7 +37,12 @@ os.makedirs(h + "/saves", exist_ok=True); open(h + "/saves/" + p, "wb").write(z.
           touch "$H/running"; case "$2" in *crash*) sleep "$(cat "$H/crash-after" 2>/dev/null || echo 1)"
           echo "waydroid-pogue: the game crashed$(cat "$H/crash-why" 2>/dev/null)" >&2; rm -f "$H/running"; exit 1;; esac; while [ -f "$H/running" ]; do sleep 0.05; done ;;
   stop) rm -f "$H/running" ;;
-  --help) [ -f "$H/old" ] || echo "launch <package> [--no-network | --local-network]" >&2 ;;
+  packages) all=$(cat "$H/access-all" 2>/dev/null || echo enabled); s=; printf '['; for g in "$H"/games/*; do [ -f "$g" ] || continue; g=$(basename "$g"); is=$(cat "$H/access/$g" 2>/dev/null || echo default)
+          may=true; [ "$is" = disabled ] || [ "$is $all" = "default disabled" ] && may=false
+          printf '%s{"package":"%s","versionCode":"1","label":"x","internet":"%s","internetAllowed":%s,"size":1,"cache":0}' "$s" "$g" "$is" "$may"; s=,; done; echo ']' ;;
+  disablenet|enablenet|defaultnet) [ -f "$H/names-fail" ] && { echo "waydroid-pogue: keeping games from the network: no" >&2; exit 1; }
+          mkdir -p "$H/access"; case "$1" in defaultnet) rm -f "$H/access/$2" ;; *) echo "${1%net}d" > "$H/access/$2" ;; esac ;;
+  --help) [ -f "$H/old" ] || echo "launch <package> [--no-network | --local-network]" >&2; [ -f "$H/old" ] || [ -f "$H/older" ] || echo "disablenet [package]" >&2 ;;
 esac
 "#;
 
@@ -506,6 +511,64 @@ fn the_offline_installers_files_need_no_internet() {
     std::fs::write(&translator, kept).unwrap();
     assert!(h.outdated() && h.setup().status.success());
     assert!(h.data("waydroid-pogue/addons/ndk").is_dir());
+}
+
+/// Android runs whole, so the others are kept from the internet by name before one is played, and only what Pogue did is taken back.
+#[test]
+fn the_others_dont_go_online() {
+    let h = Home::new("others", "");
+    assert!(h.setup().status.success());
+    let files = ["crash", "quiet", "near", "crash_mine"].map(|g| h.game_file(&format!("{g}.apk")));
+    run(&mut h.pogue(&[vec!["--test-android-install"], files.iter().map(String::as_str).collect()].concat()));
+    // nothing goes online while they are installed
+    let calls = h.calls();
+    let lines: Vec<&str> = calls.lines().collect();
+    assert!((1..lines.len()).all(|i| !lines[i].starts_with("install ") || lines[i - 1] == "start --no-network"), "{calls}");
+    let (home, options) = (h.data("waydroid-pogue"), h.data("pogue/android/options.json"));
+    std::fs::write(home.join("crash-after"), "0").unwrap();
+    // what a start called, the last of it being the game's
+    let play = |g: &str| -> Vec<String> {
+        let before = h.calls().len();
+        h.pogue(&["--run", &format!("android:com.test.{g}"), "--from-gui"]).output().unwrap();
+        h.calls()[before..].lines().filter(|l| l.contains("net ") || l.starts_with("launch") || l.starts_with("packages")).map(str::to_string).collect()
+    };
+    let is = |g: &str| std::fs::read_to_string(home.join(format!("access/com.test.{g}"))).unwrap_or("default".into()).trim().to_string();
+    let limit = |quiet: &str, near: &str| std::fs::write(&options, format!(r#"{{"com.test.quiet":{quiet},"com.test.near":{near},"com.test.crash_mine":{{"net":"lan"}}}}"#)).unwrap();
+    // nothing is limited: nothing is looked up
+    assert_eq!(play("crash"), ["launch com.test.crash"]);
+    // the player told the runtime about two of them
+    std::fs::create_dir_all(home.join("access")).unwrap();
+    std::fs::write(home.join("access/com.test.crash_mine"), "disabled").unwrap();
+    std::fs::write(home.join("access/com.test.near"), "enabled").unwrap();
+    limit(r#"{"block_net":true}"#, r#"{"net":"lan"}"#);
+    assert_eq!(play("crash"), ["packages --json", "disablenet com.test.near", "disablenet com.test.quiet", "launch com.test.crash"]);
+    assert_eq!(play("crash"), ["packages --json", "launch com.test.crash"]);
+    // that counts for more than the local network here
+    assert_eq!(play("crash_mine"), ["packages --json", "launch com.test.crash_mine --no-network"]);
+    // allowed again: as they were, and the player's own stays
+    std::fs::write(&options, "{}").unwrap();
+    assert_eq!(play("crash"), ["packages --json", "enablenet com.test.near", "defaultnet com.test.quiet", "launch com.test.crash"]);
+    assert_eq!([is("near"), is("quiet"), is("crash_mine")], ["enabled", "default", "disabled"]);
+    // one whose options can't be read
+    limit(r#"{"windowed":"often"}"#, "{}");
+    assert_eq!(play("crash"), ["packages --json", "disablenet com.test.quiet", "launch com.test.crash"]);
+    // by the setting for Android
+    std::fs::create_dir_all(h.0.join(ours(".config/pogue"))).unwrap();
+    std::fs::write(h.0.join(ours(".config/pogue/settings.json")), r#"{"runners_net":{"android":"none"}}"#).unwrap();
+    std::fs::write(&options, r#"{"com.test.crash":{"net":"internet"}}"#).unwrap();
+    assert_eq!(play("crash"), ["packages --json", "disablenet com.test.near", "launch com.test.crash"]);
+    // it can't be done: none is played online, and one without a network is
+    std::fs::write(&options, "{}").unwrap();
+    std::fs::remove_file(home.join("access/com.test.quiet")).unwrap();
+    std::fs::write(home.join("names-fail"), "").unwrap();
+    assert_eq!(play("crash").last().unwrap(), "launch com.test.crash --no-network");
+    std::fs::write(&options, r#"{"com.test.crash":{"net":"internet"}}"#).unwrap();
+    assert!(!play("crash").iter().any(|l| l.starts_with("launch")));
+    let record = std::fs::read_to_string(h.data("pogue/play/android:com.test.crash.json")).unwrap();
+    assert!(record.contains("couldn't be kept from it"), "{record}");
+    // one from before this
+    std::fs::write(home.join("older"), "").unwrap();
+    assert_eq!(play("crash"), ["launch com.test.crash"]);
 }
 
 #[test]
