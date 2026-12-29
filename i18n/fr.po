@@ -2447,6 +2447,10 @@ msgstr "Les jeux apportent ce dont ils ont besoin. Récupérez-le ici sans jeu, 
 msgid "Games can use the internet and the local network."
 msgstr "Les jeux peuvent utiliser Internet et le réseau local."
 
+#: src/netlimit.rs:71
+msgid "Games can use the internet, but reach nothing else on this computer, in your network or in a VPN that links computers."
+msgstr "Les jeux peuvent utiliser Internet, mais n'accèdent à rien d'autre sur cet ordinateur, sur votre réseau ou sur un VPN qui relie des ordinateurs."
+
 #: src/ui/activity.rs:84
 msgid "Games can't be started until this finishes."
 msgstr "Les jeux ne peuvent pas être lancés avant la fin de cette opération."
@@ -3092,6 +3096,10 @@ msgstr "Installation : {title} {version}"
 #: src/netlimit.rs:51
 msgid "Internet"
 msgstr "Internet"
+
+#: src/netlimit.rs:62
+msgid "Internet only, no local"
+msgstr "Internet seulement, rien de local"
 
 #: src/ui/nearby.rs:797
 msgid "Invite"
@@ -7471,8 +7479,8 @@ msgid "This wine-pogue ({version}) can't install Windows yet: update wine-pogue 
 msgstr "Ce wine-pogue ({version}) ne peut pas encore installer Windows : mettez à jour wine-pogue (Paramètres)."
 
 #: src/export.rs:256
-msgid "This wine-pogue can't keep a game to the local network by itself, and in a copy Pogue doesn't do it. Update wine-pogue in Settings, or choose another network setting for the copy."
-msgstr "Ce wine-pogue ne peut pas limiter lui-même un jeu au réseau local, et dans une copie Pogue ne s'en charge pas. Mettez à jour wine-pogue dans les Paramètres, ou choisissez un autre réglage réseau pour la copie."
+msgid "This wine-pogue can't limit a game to \"{level}\" by itself, and in a copy Pogue doesn't do it. Update wine-pogue in Settings, or choose another network setting for the copy."
+msgstr "Ce wine-pogue ne peut pas limiter lui-même un jeu à « {level} », et dans une copie Pogue ne s'en charge pas. Mettez à jour wine-pogue dans les Paramètres, ou choisissez un autre réglage réseau pour la copie."
 
 #: src/ui/folders.rs:314
 msgid "Those that are still in your folders come back to the library."
@@ -8132,9 +8140,9 @@ msgstr "Bienvenue dans Pogue"
 msgid "What Android games run on"
 msgstr "Environnement des jeux Android"
 
-#: src/android.rs:868
-msgid "What Android games run on can't keep a game to the local network yet. Update it in Settings, under Updates, or choose another network setting for this game."
-msgstr "L'environnement des jeux Android installé ici ne peut pas encore limiter un jeu au réseau local. Mettez-le à jour dans les Paramètres, sous « Mises à jour », ou choisissez un autre réglage réseau pour ce jeu."
+#: src/android.rs:1281
+msgid "What Android games run on can't limit a game to \"{level}\" yet. Update it in Settings, under Updates, or choose another network setting for this game."
+msgstr "L'environnement des jeux Android installé ici ne peut pas encore limiter un jeu à « {level} ». Mettez-le à jour dans les Paramètres, sous « Mises à jour », ou choisissez un autre réglage réseau pour ce jeu."
 
 #: src/android.rs:291
 msgid "What Android games run on is up to date"
@@ -8208,9 +8216,9 @@ msgstr "Ce que son manifeste dit qu'elle peut faire. Sous Wine, elle peut attein
 msgid "What plays the music of games that can use several sound cards"
 msgstr "Ce qui joue la musique des jeux compatibles avec plusieurs cartes son"
 
-#: src/ui/dialogs.rs:262
-msgid "What the copy can reach. BLOCK_NET and LOCAL_NET in game.conf change it later."
-msgstr "Ce à quoi la copie peut accéder. BLOCK_NET et LOCAL_NET dans game.conf permettent de le changer plus tard."
+#: src/ui/dialogs.rs:259
+msgid "What the copy can reach. BLOCK_NET, LOCAL_NET and INTERNET_ONLY in game.conf change it later."
+msgstr "Ce à quoi la copie peut accéder. BLOCK_NET, LOCAL_NET et INTERNET_ONLY dans game.conf permettent de le changer plus tard."
 
 #: src/ui/mod.rs:3242
 msgid "What the game can reach, from its next start."
@@ -11143,6 +11151,10 @@ msgstr "{title} ne permet pas de jouer avec d'autres"
 #: src/export.rs:229
 msgid "{title} can't be read: {e}"
 msgstr "{title} est illisible : {e}"
+
+#: src/netlimit.rs:320
+msgid "{title} can't play with other computers in your network: its network setting is \"{level}\". Choose \"Internet\" or \"Local network only\" for it first."
+msgstr "Impossible de jouer à {title} avec d'autres ordinateurs de votre réseau : le réglage réseau du jeu est « {level} ». Choisissez d'abord « Internet » ou « Réseau local seulement » pour ce jeu."
 
 #: src/ui/android.rs:139
 msgid "{title} can't start: {why}."

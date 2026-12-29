@@ -2438,6 +2438,10 @@ msgstr "Game membawa sendiri yang dibutuhkannya. Di sini Anda bisa mengambilnya 
 msgid "Games can use the internet and the local network."
 msgstr "Game bisa memakai internet dan jaringan lokal."
 
+#: src/netlimit.rs:71
+msgid "Games can use the internet, but reach nothing else on this computer, in your network or in a VPN that links computers."
+msgstr "Game bisa memakai internet, tetapi tidak bisa menjangkau apa pun yang lain di komputer ini, di jaringan Anda, atau di VPN yang menghubungkan komputer."
+
 #: src/ui/activity.rs:84
 msgid "Games can't be started until this finishes."
 msgstr "Game tidak bisa dimulai sampai ini selesai."
@@ -3081,6 +3085,10 @@ msgstr "Menginstal {title} {version}"
 #: src/netlimit.rs:51
 msgid "Internet"
 msgstr "Internet"
+
+#: src/netlimit.rs:62
+msgid "Internet only, no local"
+msgstr "Hanya internet, tanpa lokal"
 
 #: src/ui/nearby.rs:797
 msgid "Invite"
@@ -7446,8 +7454,8 @@ msgid "This wine-pogue ({version}) can't install Windows yet: update wine-pogue 
 msgstr "wine-pogue ini ({version}) belum bisa menginstal Windows: perbarui wine-pogue (Pengaturan)."
 
 #: src/export.rs:256
-msgid "This wine-pogue can't keep a game to the local network by itself, and in a copy Pogue doesn't do it. Update wine-pogue in Settings, or choose another network setting for the copy."
-msgstr "wine-pogue ini tidak bisa membatasi game ke jaringan lokal dengan sendirinya, dan di salinan Pogue tidak melakukannya. Perbarui wine-pogue di Pengaturan, atau pilih pengaturan jaringan lain untuk salinan ini."
+msgid "This wine-pogue can't limit a game to \"{level}\" by itself, and in a copy Pogue doesn't do it. Update wine-pogue in Settings, or choose another network setting for the copy."
+msgstr "wine-pogue ini tidak bisa membatasi game ke \"{level}\" dengan sendirinya, dan di salinan Pogue tidak melakukannya. Perbarui wine-pogue di Pengaturan, atau pilih pengaturan jaringan lain untuk salinan ini."
 
 #: src/ui/folders.rs:314
 msgid "Those that are still in your folders come back to the library."
@@ -8104,9 +8112,9 @@ msgstr "Selamat datang di Pogue"
 msgid "What Android games run on"
 msgstr "Komponen yang menjalankan game Android"
 
-#: src/android.rs:868
-msgid "What Android games run on can't keep a game to the local network yet. Update it in Settings, under Updates, or choose another network setting for this game."
-msgstr "Komponen yang menjalankan game Android belum bisa membatasi game ke jaringan lokal. Perbarui di Pengaturan, di bagian Pembaruan, atau pilih pengaturan jaringan lain untuk game ini."
+#: src/android.rs:1281
+msgid "What Android games run on can't limit a game to \"{level}\" yet. Update it in Settings, under Updates, or choose another network setting for this game."
+msgstr "Komponen yang menjalankan game Android belum bisa membatasi game ke \"{level}\". Perbarui di Pengaturan, di bagian Pembaruan, atau pilih pengaturan jaringan lain untuk game ini."
 
 #: src/android.rs:291
 msgid "What Android games run on is up to date"
@@ -8180,9 +8188,9 @@ msgstr "Yang boleh dilakukannya menurut manifesnya. Di Wine, aplikasi ini bisa m
 msgid "What plays the music of games that can use several sound cards"
 msgstr "Yang memutar musik untuk game yang bisa memakai beberapa kartu suara"
 
-#: src/ui/dialogs.rs:262
-msgid "What the copy can reach. BLOCK_NET and LOCAL_NET in game.conf change it later."
-msgstr "Apa yang bisa dijangkau salinan ini. BLOCK_NET dan LOCAL_NET di game.conf mengubahnya nanti."
+#: src/ui/dialogs.rs:259
+msgid "What the copy can reach. BLOCK_NET, LOCAL_NET and INTERNET_ONLY in game.conf change it later."
+msgstr "Apa yang bisa dijangkau salinan ini. BLOCK_NET, LOCAL_NET, dan INTERNET_ONLY di game.conf mengubahnya nanti."
 
 #: src/ui/mod.rs:3242
 msgid "What the game can reach, from its next start."
@@ -11086,6 +11094,10 @@ msgstr "{title} tidak bisa dimainkan bersama orang lain"
 #: src/export.rs:229
 msgid "{title} can't be read: {e}"
 msgstr "{title} tidak bisa dibaca: {e}"
+
+#: src/netlimit.rs:320
+msgid "{title} can't play with other computers in your network: its network setting is \"{level}\". Choose \"Internet\" or \"Local network only\" for it first."
+msgstr "{title} tidak bisa dimainkan bersama komputer lain di jaringan Anda: pengaturan jaringannya adalah \"{level}\". Pilih dulu \"Internet\" atau \"Hanya jaringan lokal\" untuk game ini."
 
 #: src/ui/android.rs:139
 msgid "{title} can't start: {why}."

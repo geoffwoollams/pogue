@@ -2456,6 +2456,10 @@ msgstr "Игры приносят с собой всё, что им нужно. 
 msgid "Games can use the internet and the local network."
 msgstr "Играм доступны интернет и локальная сеть."
 
+#: src/netlimit.rs:71
+msgid "Games can use the internet, but reach nothing else on this computer, in your network or in a VPN that links computers."
+msgstr "Играм доступен интернет, но ничто другое на этом компьютере, в вашей сети или в VPN, объединяющей компьютеры, им не доступно."
+
 #: src/ui/activity.rs:84
 msgid "Games can't be started until this finishes."
 msgstr "Игры нельзя запускать, пока это не закончится."
@@ -3103,6 +3107,10 @@ msgstr "Установка {title} {version}"
 #: src/netlimit.rs:51
 msgid "Internet"
 msgstr "Интернет"
+
+#: src/netlimit.rs:62
+msgid "Internet only, no local"
+msgstr "Только интернет, ничего локального"
 
 #: src/ui/nearby.rs:797
 msgid "Invite"
@@ -7496,8 +7504,8 @@ msgid "This wine-pogue ({version}) can't install Windows yet: update wine-pogue 
 msgstr "Этот wine-pogue ({version}) пока не умеет устанавливать Windows: обновите wine-pogue (в настройках)."
 
 #: src/export.rs:256
-msgid "This wine-pogue can't keep a game to the local network by itself, and in a copy Pogue doesn't do it. Update wine-pogue in Settings, or choose another network setting for the copy."
-msgstr "Этот wine-pogue не умеет сам ограничивать игру локальной сетью, а в копии Pogue этого не делает. Обновите wine-pogue в настройках или выберите для копии другую настройку сети."
+msgid "This wine-pogue can't limit a game to \"{level}\" by itself, and in a copy Pogue doesn't do it. Update wine-pogue in Settings, or choose another network setting for the copy."
+msgstr "Этот wine-pogue не умеет сам ограничивать игру настройкой «{level}», а в копии Pogue этого не делает. Обновите wine-pogue в настройках или выберите для копии другую настройку сети."
 
 #: src/ui/folders.rs:314
 msgid "Those that are still in your folders come back to the library."
@@ -8160,9 +8168,9 @@ msgstr "Добро пожаловать в Pogue"
 msgid "What Android games run on"
 msgstr "Среда для игр Android"
 
-#: src/android.rs:868
-msgid "What Android games run on can't keep a game to the local network yet. Update it in Settings, under Updates, or choose another network setting for this game."
-msgstr "Среда для игр Android на этом компьютере ещё не умеет ограничивать игру локальной сетью. Обновите её в настройках, в разделе «Обновления», или выберите для этой игры другую настройку сети."
+#: src/android.rs:1281
+msgid "What Android games run on can't limit a game to \"{level}\" yet. Update it in Settings, under Updates, or choose another network setting for this game."
+msgstr "Среда для игр Android на этом компьютере ещё не умеет ограничивать игру настройкой «{level}». Обновите её в настройках, в разделе «Обновления», или выберите для этой игры другую настройку сети."
 
 #: src/android.rs:291
 msgid "What Android games run on is up to date"
@@ -8236,9 +8244,9 @@ msgstr "Что разрешено приложению согласно его �
 msgid "What plays the music of games that can use several sound cards"
 msgstr "Что воспроизводит музыку в играх, поддерживающих разные звуковые карты"
 
-#: src/ui/dialogs.rs:262
-msgid "What the copy can reach. BLOCK_NET and LOCAL_NET in game.conf change it later."
-msgstr "Что доступно копии в сети. Позже это можно изменить через BLOCK_NET и LOCAL_NET в game.conf."
+#: src/ui/dialogs.rs:259
+msgid "What the copy can reach. BLOCK_NET, LOCAL_NET and INTERNET_ONLY in game.conf change it later."
+msgstr "Что доступно копии в сети. Позже это можно изменить через BLOCK_NET, LOCAL_NET и INTERNET_ONLY в game.conf."
 
 #: src/ui/mod.rs:3242
 msgid "What the game can reach, from its next start."
@@ -11200,6 +11208,10 @@ msgstr "В {title} нельзя играть вместе с другими"
 #: src/export.rs:229
 msgid "{title} can't be read: {e}"
 msgstr "Не удаётся прочитать {title}: {e}"
+
+#: src/netlimit.rs:320
+msgid "{title} can't play with other computers in your network: its network setting is \"{level}\". Choose \"Internet\" or \"Local network only\" for it first."
+msgstr "В {title} нельзя играть с другими компьютерами в вашей сети: настройка сети этой игры — «{level}». Сначала выберите для неё «Интернет» или «Только локальная сеть»."
 
 #: src/ui/android.rs:139
 msgid "{title} can't start: {why}."

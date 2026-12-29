@@ -2447,6 +2447,10 @@ msgstr "गेम अपनी ज़रूरत की चीज़ें स�
 msgid "Games can use the internet and the local network."
 msgstr "गेम इंटरनेट और लोकल नेटवर्क, दोनों का इस्तेमाल कर सकते हैं."
 
+#: src/netlimit.rs:71
+msgid "Games can use the internet, but reach nothing else on this computer, in your network or in a VPN that links computers."
+msgstr "गेम इंटरनेट का इस्तेमाल कर सकते हैं, लेकिन इस कंप्यूटर पर, आपके नेटवर्क में या कंप्यूटरों को आपस में जोड़ने वाले VPN में किसी और चीज़ तक नहीं पहुँचते."
+
 #: src/ui/activity.rs:84
 msgid "Games can't be started until this finishes."
 msgstr "जब तक यह पूरा न हो, गेम शुरू नहीं किए जा सकते."
@@ -3092,6 +3096,10 @@ msgstr "{title} {version} इंस्टॉल हो रहा है"
 #: src/netlimit.rs:51
 msgid "Internet"
 msgstr "इंटरनेट"
+
+#: src/netlimit.rs:62
+msgid "Internet only, no local"
+msgstr "सिर्फ़ इंटरनेट, लोकल नहीं"
 
 #: src/ui/nearby.rs:797
 msgid "Invite"
@@ -7471,8 +7479,8 @@ msgid "This wine-pogue ({version}) can't install Windows yet: update wine-pogue 
 msgstr "यह wine-pogue ({version}) अभी Windows इंस्टॉल नहीं कर सकता: wine-pogue अपडेट करें (सेटिंग)."
 
 #: src/export.rs:256
-msgid "This wine-pogue can't keep a game to the local network by itself, and in a copy Pogue doesn't do it. Update wine-pogue in Settings, or choose another network setting for the copy."
-msgstr "यह wine-pogue अपने-आप किसी गेम को लोकल नेटवर्क तक सीमित नहीं रख सकता, और कॉपी में Pogue यह काम नहीं करता. सेटिंग में wine-pogue को अपडेट करें या कॉपी के लिए कोई दूसरी नेटवर्क सेटिंग चुनें."
+msgid "This wine-pogue can't limit a game to \"{level}\" by itself, and in a copy Pogue doesn't do it. Update wine-pogue in Settings, or choose another network setting for the copy."
+msgstr "यह wine-pogue अपने-आप किसी गेम को “{level}” तक सीमित नहीं रख सकता, और कॉपी में Pogue यह काम नहीं करता. सेटिंग में wine-pogue को अपडेट करें या कॉपी के लिए कोई दूसरी नेटवर्क सेटिंग चुनें."
 
 #: src/ui/folders.rs:314
 msgid "Those that are still in your folders come back to the library."
@@ -8132,9 +8140,9 @@ msgstr "Pogue में आपका स्वागत है"
 msgid "What Android games run on"
 msgstr "Android गेम जिस पर चलते हैं"
 
-#: src/android.rs:868
-msgid "What Android games run on can't keep a game to the local network yet. Update it in Settings, under Updates, or choose another network setting for this game."
-msgstr "Android गेम जिस पर चलते हैं, वह अभी किसी गेम को लोकल नेटवर्क तक सीमित नहीं रख सकता. इसे सेटिंग के “अपडेट” में अपडेट करें या इस गेम के लिए कोई दूसरी नेटवर्क सेटिंग चुनें."
+#: src/android.rs:1281
+msgid "What Android games run on can't limit a game to \"{level}\" yet. Update it in Settings, under Updates, or choose another network setting for this game."
+msgstr "Android गेम जिस पर चलते हैं, वह अभी किसी गेम को “{level}” तक सीमित नहीं रख सकता. इसे सेटिंग के “अपडेट” में अपडेट करें या इस गेम के लिए कोई दूसरी नेटवर्क सेटिंग चुनें."
 
 #: src/android.rs:291
 msgid "What Android games run on is up to date"
@@ -8208,9 +8216,9 @@ msgstr "इसके मैनिफ़ेस्ट के हिसाब स�
 msgid "What plays the music of games that can use several sound cards"
 msgstr "कई साउंड कार्ड इस्तेमाल कर सकने वाले गेमों का संगीत किससे बजे"
 
-#: src/ui/dialogs.rs:262
-msgid "What the copy can reach. BLOCK_NET and LOCAL_NET in game.conf change it later."
-msgstr "कॉपी किन चीज़ों तक पहुँच सकती है. बाद में इसे game.conf के BLOCK_NET और LOCAL_NET से बदला जा सकता है."
+#: src/ui/dialogs.rs:259
+msgid "What the copy can reach. BLOCK_NET, LOCAL_NET and INTERNET_ONLY in game.conf change it later."
+msgstr "कॉपी किन चीज़ों तक पहुँच सकती है. बाद में इसे game.conf के BLOCK_NET, LOCAL_NET और INTERNET_ONLY से बदला जा सकता है."
 
 #: src/ui/mod.rs:3242
 msgid "What the game can reach, from its next start."
@@ -11143,6 +11151,10 @@ msgstr "{title} दूसरों के साथ नहीं खेला �
 #: src/export.rs:229
 msgid "{title} can't be read: {e}"
 msgstr "{title} पढ़ा नहीं जा सकता: {e}"
+
+#: src/netlimit.rs:320
+msgid "{title} can't play with other computers in your network: its network setting is \"{level}\". Choose \"Internet\" or \"Local network only\" for it first."
+msgstr "{title} आपके नेटवर्क के दूसरे कंप्यूटरों के साथ नहीं खेला जा सकता: इसकी नेटवर्क सेटिंग “{level}” है. पहले इसके लिए “इंटरनेट” या “सिर्फ़ लोकल नेटवर्क” चुनें."
 
 #: src/ui/android.rs:139
 msgid "{title} can't start: {why}."

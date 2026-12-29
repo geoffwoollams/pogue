@@ -2438,6 +2438,10 @@ msgstr "Game tự mang theo những gì nó cần. Tại đây, bạn có thể 
 msgid "Games can use the internet and the local network."
 msgstr "Game có thể dùng internet và mạng nội bộ."
 
+#: src/netlimit.rs:71
+msgid "Games can use the internet, but reach nothing else on this computer, in your network or in a VPN that links computers."
+msgstr "Game có thể dùng internet, nhưng không kết nối được với gì khác trên máy tính này, trong mạng của bạn hay trong VPN liên kết các máy tính."
+
 #: src/ui/activity.rs:84
 msgid "Games can't be started until this finishes."
 msgstr "Chưa thể mở game cho đến khi việc này xong."
@@ -3081,6 +3085,10 @@ msgstr "Đang cài đặt {title} {version}"
 #: src/netlimit.rs:51
 msgid "Internet"
 msgstr "Internet"
+
+#: src/netlimit.rs:62
+msgid "Internet only, no local"
+msgstr "Chỉ internet, không nội bộ"
 
 #: src/ui/nearby.rs:797
 msgid "Invite"
@@ -7446,8 +7454,8 @@ msgid "This wine-pogue ({version}) can't install Windows yet: update wine-pogue 
 msgstr "Bản wine-pogue này ({version}) chưa cài đặt được Windows: hãy cập nhật wine-pogue (Thiết lập)."
 
 #: src/export.rs:256
-msgid "This wine-pogue can't keep a game to the local network by itself, and in a copy Pogue doesn't do it. Update wine-pogue in Settings, or choose another network setting for the copy."
-msgstr "Bản wine-pogue này không thể tự giới hạn game trong mạng nội bộ, và trong bản sao thì Pogue không làm việc đó. Hãy cập nhật wine-pogue trong Thiết lập, hoặc chọn thiết lập mạng khác cho bản sao."
+msgid "This wine-pogue can't limit a game to \"{level}\" by itself, and in a copy Pogue doesn't do it. Update wine-pogue in Settings, or choose another network setting for the copy."
+msgstr "Bản wine-pogue này không thể tự giới hạn game ở mức “{level}”, và trong bản sao thì Pogue không làm việc đó. Hãy cập nhật wine-pogue trong Thiết lập, hoặc chọn thiết lập mạng khác cho bản sao."
 
 #: src/ui/folders.rs:314
 msgid "Those that are still in your folders come back to the library."
@@ -8104,9 +8112,9 @@ msgstr "Chào mừng bạn đến với Pogue"
 msgid "What Android games run on"
 msgstr "Phần mềm chạy game Android"
 
-#: src/android.rs:868
-msgid "What Android games run on can't keep a game to the local network yet. Update it in Settings, under Updates, or choose another network setting for this game."
-msgstr "Phần mềm chạy game Android chưa thể giới hạn game trong mạng nội bộ. Hãy cập nhật trong Thiết lập, mục Cập nhật, hoặc chọn thiết lập mạng khác cho game này."
+#: src/android.rs:1281
+msgid "What Android games run on can't limit a game to \"{level}\" yet. Update it in Settings, under Updates, or choose another network setting for this game."
+msgstr "Phần mềm chạy game Android chưa thể giới hạn game ở mức “{level}”. Hãy cập nhật trong Thiết lập, mục Cập nhật, hoặc chọn thiết lập mạng khác cho game này."
 
 #: src/android.rs:291
 msgid "What Android games run on is up to date"
@@ -8180,9 +8188,9 @@ msgstr "Những gì manifest nói ứng dụng được phép làm. Dưới Wine
 msgid "What plays the music of games that can use several sound cards"
 msgstr "Thứ phát nhạc của các game dùng được nhiều loại card âm thanh"
 
-#: src/ui/dialogs.rs:262
-msgid "What the copy can reach. BLOCK_NET and LOCAL_NET in game.conf change it later."
-msgstr "Những gì bản sao có thể kết nối tới. Có thể đổi sau bằng BLOCK_NET và LOCAL_NET trong game.conf."
+#: src/ui/dialogs.rs:259
+msgid "What the copy can reach. BLOCK_NET, LOCAL_NET and INTERNET_ONLY in game.conf change it later."
+msgstr "Những gì bản sao có thể kết nối tới. Có thể đổi sau bằng BLOCK_NET, LOCAL_NET và INTERNET_ONLY trong game.conf."
 
 #: src/ui/mod.rs:3242
 msgid "What the game can reach, from its next start."
@@ -11086,6 +11094,10 @@ msgstr "{title} không chơi cùng người khác được"
 #: src/export.rs:229
 msgid "{title} can't be read: {e}"
 msgstr "không thể đọc {title}: {e}"
+
+#: src/netlimit.rs:320
+msgid "{title} can't play with other computers in your network: its network setting is \"{level}\". Choose \"Internet\" or \"Local network only\" for it first."
+msgstr "{title} không chơi được với các máy tính khác trong mạng của bạn: thiết lập mạng của game là “{level}”. Trước tiên hãy chọn “Internet” hoặc “Chỉ mạng nội bộ” cho game này."
 
 #: src/ui/android.rs:139
 msgid "{title} can't start: {why}."

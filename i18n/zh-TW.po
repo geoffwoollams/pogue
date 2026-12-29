@@ -2438,6 +2438,10 @@ msgstr "遊戲會帶來自己所需的元件。您也可以在這裡單獨取得
 msgid "Games can use the internet and the local network."
 msgstr "遊戲可以使用網際網路和區域網路。"
 
+#: src/netlimit.rs:71
+msgid "Games can use the internet, but reach nothing else on this computer, in your network or in a VPN that links computers."
+msgstr "遊戲可以使用網際網路，但無法連線到這部電腦上、您的網路上或連接多部電腦的 VPN 中的任何其他項目。"
+
 #: src/ui/activity.rs:84
 msgid "Games can't be started until this finishes."
 msgstr "完成之前無法啟動遊戲。"
@@ -3081,6 +3085,10 @@ msgstr "正在安裝 {title} {version}"
 #: src/netlimit.rs:51
 msgid "Internet"
 msgstr "網際網路"
+
+#: src/netlimit.rs:62
+msgid "Internet only, no local"
+msgstr "僅限網際網路，不含本機與區域網路"
 
 #: src/ui/nearby.rs:797
 msgid "Invite"
@@ -7446,8 +7454,8 @@ msgid "This wine-pogue ({version}) can't install Windows yet: update wine-pogue 
 msgstr "此 wine-pogue（{version}）還無法安裝 Windows：請更新 wine-pogue（「設定」）。"
 
 #: src/export.rs:256
-msgid "This wine-pogue can't keep a game to the local network by itself, and in a copy Pogue doesn't do it. Update wine-pogue in Settings, or choose another network setting for the copy."
-msgstr "此 wine-pogue 本身無法將遊戲限制在區域網路內，而副本執行時 Pogue 也不會加以限制。請在「設定」中更新 wine-pogue，或為副本選擇其他網路設定。"
+msgid "This wine-pogue can't limit a game to \"{level}\" by itself, and in a copy Pogue doesn't do it. Update wine-pogue in Settings, or choose another network setting for the copy."
+msgstr "此 wine-pogue 本身無法將遊戲限制為「{level}」，而副本執行時 Pogue 也不會加以限制。請在「設定」中更新 wine-pogue，或為副本選擇其他網路設定。"
 
 #: src/ui/folders.rs:314
 msgid "Those that are still in your folders come back to the library."
@@ -8104,9 +8112,9 @@ msgstr "歡迎使用 Pogue"
 msgid "What Android games run on"
 msgstr "Android 遊戲的執行元件"
 
-#: src/android.rs:868
-msgid "What Android games run on can't keep a game to the local network yet. Update it in Settings, under Updates, or choose another network setting for this game."
-msgstr "Android 遊戲的執行元件還無法將遊戲限制在區域網路內。請在「設定」的「更新」中更新它，或為此遊戲選擇其他網路設定。"
+#: src/android.rs:1281
+msgid "What Android games run on can't limit a game to \"{level}\" yet. Update it in Settings, under Updates, or choose another network setting for this game."
+msgstr "Android 遊戲的執行元件還無法將遊戲限制為「{level}」。請在「設定」的「更新」中更新它，或為此遊戲選擇其他網路設定。"
 
 #: src/android.rs:291
 msgid "What Android games run on is up to date"
@@ -8180,9 +8188,9 @@ msgstr "它的資訊清單宣告可執行的動作。在 Wine 中，它可以存
 msgid "What plays the music of games that can use several sound cards"
 msgstr "為支援多種音效卡的遊戲選擇播放音樂的裝置"
 
-#: src/ui/dialogs.rs:262
-msgid "What the copy can reach. BLOCK_NET and LOCAL_NET in game.conf change it later."
-msgstr "副本可以連線的範圍。之後可在 game.conf 中以 BLOCK_NET 和 LOCAL_NET 變更。"
+#: src/ui/dialogs.rs:259
+msgid "What the copy can reach. BLOCK_NET, LOCAL_NET and INTERNET_ONLY in game.conf change it later."
+msgstr "副本可以連線的範圍。之後可在 game.conf 中以 BLOCK_NET、LOCAL_NET 和 INTERNET_ONLY 變更。"
 
 #: src/ui/mod.rs:3242
 msgid "What the game can reach, from its next start."
@@ -11086,6 +11094,10 @@ msgstr "無法與其他人一起玩 {title}"
 #: src/export.rs:229
 msgid "{title} can't be read: {e}"
 msgstr "無法讀取 {title}：{e}"
+
+#: src/netlimit.rs:320
+msgid "{title} can't play with other computers in your network: its network setting is \"{level}\". Choose \"Internet\" or \"Local network only\" for it first."
+msgstr "{title} 無法與您網路上的其他電腦一起玩：它的網路設定是「{level}」。請先為它選擇「網際網路」或「僅限區域網路」。"
 
 #: src/ui/android.rs:139
 msgid "{title} can't start: {why}."

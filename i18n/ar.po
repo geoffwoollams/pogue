@@ -2483,6 +2483,10 @@ msgstr "تجلب الألعاب معها ما تحتاج إليه. ويمكن ه
 msgid "Games can use the internet and the local network."
 msgstr "يمكن للألعاب استخدام الإنترنت والشبكة المحلية."
 
+#: src/netlimit.rs:71
+msgid "Games can use the internet, but reach nothing else on this computer, in your network or in a VPN that links computers."
+msgstr "يمكن للألعاب استخدام الإنترنت، لكنها لا تصل إلى أي شيء آخر على هذا الكمبيوتر أو في شبكتك أو في شبكة VPN تربط أجهزة الكمبيوتر ببعضها."
+
 #: src/ui/activity.rs:84
 msgid "Games can't be started until this finishes."
 msgstr "لا يمكن بدء الألعاب حتى ينتهي هذا."
@@ -3136,6 +3140,10 @@ msgstr "جارٍ تثبيت {title} {version}"
 #: src/netlimit.rs:51
 msgid "Internet"
 msgstr "الإنترنت"
+
+#: src/netlimit.rs:62
+msgid "Internet only, no local"
+msgstr "الإنترنت فقط، دون الشبكة المحلية"
 
 #: src/ui/nearby.rs:797
 msgid "Invite"
@@ -7571,8 +7579,8 @@ msgid "This wine-pogue ({version}) can't install Windows yet: update wine-pogue 
 msgstr "لا يستطيع wine-pogue هذا ({version}) تثبيت Windows بعد: يجب تحديث wine-pogue (الإعدادات)."
 
 #: src/export.rs:256
-msgid "This wine-pogue can't keep a game to the local network by itself, and in a copy Pogue doesn't do it. Update wine-pogue in Settings, or choose another network setting for the copy."
-msgstr "لا يستطيع إصدار wine-pogue هذا وحده حصر لعبة في الشبكة المحلية، وPogue لا يفعل ذلك في النسخة. يمكن تحديث wine-pogue في الإعدادات، أو اختيار إعداد شبكة آخر للنسخة."
+msgid "This wine-pogue can't limit a game to \"{level}\" by itself, and in a copy Pogue doesn't do it. Update wine-pogue in Settings, or choose another network setting for the copy."
+msgstr "لا يستطيع إصدار wine-pogue هذا وحده تقييد لعبة بإعداد \"{level}\"، وPogue لا يفعل ذلك في النسخة. يمكن تحديث wine-pogue في الإعدادات، أو اختيار إعداد شبكة آخر للنسخة."
 
 #: src/ui/folders.rs:314
 msgid "Those that are still in your folders come back to the library."
@@ -8244,9 +8252,9 @@ msgstr "مرحباً بك في Pogue"
 msgid "What Android games run on"
 msgstr "ما تعمل به ألعاب Android"
 
-#: src/android.rs:868
-msgid "What Android games run on can't keep a game to the local network yet. Update it in Settings, under Updates, or choose another network setting for this game."
-msgstr "ما تعمل به ألعاب Android لا يستطيع بعدُ حصر لعبة في الشبكة المحلية. يمكن تحديثه في الإعدادات، ضمن التحديثات، أو اختيار إعداد شبكة آخر لهذه اللعبة."
+#: src/android.rs:1281
+msgid "What Android games run on can't limit a game to \"{level}\" yet. Update it in Settings, under Updates, or choose another network setting for this game."
+msgstr "ما تعمل به ألعاب Android لا يستطيع بعدُ تقييد لعبة بإعداد \"{level}\". يمكن تحديثه في الإعدادات، ضمن التحديثات، أو اختيار إعداد شبكة آخر لهذه اللعبة."
 
 #: src/android.rs:291
 msgid "What Android games run on is up to date"
@@ -8320,9 +8328,9 @@ msgstr "ما يقول ملف بيانه إنه مسموح له. وتحت Wine ي
 msgid "What plays the music of games that can use several sound cards"
 msgstr "ما يشغّل موسيقى الألعاب التي يمكنها استخدام عدة بطاقات صوت"
 
-#: src/ui/dialogs.rs:262
-msgid "What the copy can reach. BLOCK_NET and LOCAL_NET in game.conf change it later."
-msgstr "ما يمكن للنسخة الوصول إليه. ويمكن تغييره لاحقاً في BLOCK_NET وLOCAL_NET ضمن game.conf."
+#: src/ui/dialogs.rs:259
+msgid "What the copy can reach. BLOCK_NET, LOCAL_NET and INTERNET_ONLY in game.conf change it later."
+msgstr "ما يمكن للنسخة الوصول إليه. ويمكن تغييره لاحقاً في BLOCK_NET وLOCAL_NET وINTERNET_ONLY ضمن game.conf."
 
 #: src/ui/mod.rs:3242
 msgid "What the game can reach, from its next start."
@@ -11371,6 +11379,10 @@ msgstr "لا يمكن لعب {title} مع الآخرين"
 #: src/export.rs:229
 msgid "{title} can't be read: {e}"
 msgstr "تتعذّر قراءة {title}: {e}"
+
+#: src/netlimit.rs:320
+msgid "{title} can't play with other computers in your network: its network setting is \"{level}\". Choose \"Internet\" or \"Local network only\" for it first."
+msgstr "لا يمكن لعب {title} مع أجهزة الكمبيوتر الأخرى في شبكتك: إعداد الشبكة الخاص بها هو \"{level}\". يجب أولاً اختيار \"الإنترنت\" أو \"الشبكة المحلية فقط\" لها."
 
 #: src/ui/android.rs:139
 msgid "{title} can't start: {why}."

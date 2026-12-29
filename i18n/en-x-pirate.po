@@ -2447,6 +2447,10 @@ msgstr "Games bring along what they need. Get it here without a game, so that th
 msgid "Games can use the internet and the local network."
 msgstr "Games can use the internet an' the local network."
 
+#: src/netlimit.rs:71
+msgid "Games can use the internet, but reach nothing else on this computer, in your network or in a VPN that links computers."
+msgstr "Games can use the internet, but reach nothin' else on this computer, in yer network or in a VPN that lashes computers together."
+
 #: src/ui/activity.rs:84
 msgid "Games can't be started until this finishes."
 msgstr "Games can't set sail till this finishes."
@@ -3092,6 +3096,10 @@ msgstr "Installin' {title} {version}"
 #: src/netlimit.rs:51
 msgid "Internet"
 msgstr "Internet"
+
+#: src/netlimit.rs:62
+msgid "Internet only, no local"
+msgstr "Internet only, no local"
 
 #: src/ui/nearby.rs:797
 msgid "Invite"
@@ -7471,8 +7479,8 @@ msgid "This wine-pogue ({version}) can't install Windows yet: update wine-pogue 
 msgstr "This wine-pogue ({version}) can't install Windows yet: update wine-pogue (Settin's)."
 
 #: src/export.rs:256
-msgid "This wine-pogue can't keep a game to the local network by itself, and in a copy Pogue doesn't do it. Update wine-pogue in Settings, or choose another network setting for the copy."
-msgstr "This wine-pogue can't keep a game to the local network by itself, an' in a copy Pogue don't do it. Update wine-pogue in Settin's, or choose another network settin' fer the copy."
+msgid "This wine-pogue can't limit a game to \"{level}\" by itself, and in a copy Pogue doesn't do it. Update wine-pogue in Settings, or choose another network setting for the copy."
+msgstr "This wine-pogue can't keep a game to \"{level}\" by itself, an' in a copy Pogue don't do it. Update wine-pogue in Settin's, or choose another network settin' fer the copy."
 
 #: src/ui/folders.rs:314
 msgid "Those that are still in your folders come back to the library."
@@ -8132,9 +8140,9 @@ msgstr "Ahoy, welcome aboard Pogue!"
 msgid "What Android games run on"
 msgstr "What Android games run on"
 
-#: src/android.rs:868
-msgid "What Android games run on can't keep a game to the local network yet. Update it in Settings, under Updates, or choose another network setting for this game."
-msgstr "What Android games run on can't keep a game to the local network yet. Update it in Settin's, under Updates, or choose another network settin' fer this game."
+#: src/android.rs:1281
+msgid "What Android games run on can't limit a game to \"{level}\" yet. Update it in Settings, under Updates, or choose another network setting for this game."
+msgstr "What Android games run on can't keep a game to \"{level}\" yet. Update it in Settin's, under Updates, or choose another network settin' fer this game."
 
 #: src/android.rs:291
 msgid "What Android games run on is up to date"
@@ -8208,9 +8216,9 @@ msgstr "What its manifest says it may do. Under Wine it can reach whatever yer a
 msgid "What plays the music of games that can use several sound cards"
 msgstr "What plays the shanties o' games that can use several sound cards"
 
-#: src/ui/dialogs.rs:262
-msgid "What the copy can reach. BLOCK_NET and LOCAL_NET in game.conf change it later."
-msgstr "What the copy can reach. BLOCK_NET an' LOCAL_NET in game.conf change it later."
+#: src/ui/dialogs.rs:259
+msgid "What the copy can reach. BLOCK_NET, LOCAL_NET and INTERNET_ONLY in game.conf change it later."
+msgstr "What the copy can reach. BLOCK_NET, LOCAL_NET an' INTERNET_ONLY in game.conf change it later."
 
 #: src/ui/mod.rs:3242
 msgid "What the game can reach, from its next start."
@@ -11143,6 +11151,10 @@ msgstr "{title} can't be played together with others"
 #: src/export.rs:229
 msgid "{title} can't be read: {e}"
 msgstr "{title} can't be read: {e}"
+
+#: src/netlimit.rs:320
+msgid "{title} can't play with other computers in your network: its network setting is \"{level}\". Choose \"Internet\" or \"Local network only\" for it first."
+msgstr "{title} can't be played with other computers in yer network: its network settin' be \"{level}\". Choose \"Internet\" or \"Local network only\" fer it first."
 
 #: src/ui/android.rs:139
 msgid "{title} can't start: {why}."

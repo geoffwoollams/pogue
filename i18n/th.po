@@ -2438,6 +2438,10 @@ msgstr "เกมจะนำสิ่งที่ต้องใช้มาด
 msgid "Games can use the internet and the local network."
 msgstr "เกมใช้ได้ทั้งอินเทอร์เน็ตและเครือข่ายท้องถิ่น"
 
+#: src/netlimit.rs:71
+msgid "Games can use the internet, but reach nothing else on this computer, in your network or in a VPN that links computers."
+msgstr "เกมใช้อินเทอร์เน็ตได้ แต่เข้าถึงสิ่งอื่นใดในคอมพิวเตอร์เครื่องนี้ ในเครือข่ายของคุณ หรือใน VPN ที่เชื่อมคอมพิวเตอร์เข้าด้วยกันไม่ได้"
+
 #: src/ui/activity.rs:84
 msgid "Games can't be started until this finishes."
 msgstr "เริ่มเกมไม่ได้จนกว่าจะเสร็จ"
@@ -3081,6 +3085,10 @@ msgstr "กำลังติดตั้ง {title} {version}"
 #: src/netlimit.rs:51
 msgid "Internet"
 msgstr "อินเทอร์เน็ต"
+
+#: src/netlimit.rs:62
+msgid "Internet only, no local"
+msgstr "เฉพาะอินเทอร์เน็ต ไม่รวมเครือข่ายท้องถิ่น"
 
 #: src/ui/nearby.rs:797
 msgid "Invite"
@@ -7446,8 +7454,8 @@ msgid "This wine-pogue ({version}) can't install Windows yet: update wine-pogue 
 msgstr "wine-pogue นี้ ({version}) ยังติดตั้ง Windows ไม่ได้: อัปเดต wine-pogue (การตั้งค่า)"
 
 #: src/export.rs:256
-msgid "This wine-pogue can't keep a game to the local network by itself, and in a copy Pogue doesn't do it. Update wine-pogue in Settings, or choose another network setting for the copy."
-msgstr "wine-pogue รุ่นนี้จำกัดเกมให้อยู่ในเครือข่ายท้องถิ่นด้วยตัวเองไม่ได้ และในสำเนา Pogue จะไม่ทำให้ อัปเดต wine-pogue ในการตั้งค่า หรือเลือกการตั้งค่าเครือข่ายอื่นสำหรับสำเนา"
+msgid "This wine-pogue can't limit a game to \"{level}\" by itself, and in a copy Pogue doesn't do it. Update wine-pogue in Settings, or choose another network setting for the copy."
+msgstr "wine-pogue รุ่นนี้จำกัดเกมไว้ที่ “{level}” ด้วยตัวเองไม่ได้ และในสำเนา Pogue จะไม่ทำให้ อัปเดต wine-pogue ในการตั้งค่า หรือเลือกการตั้งค่าเครือข่ายอื่นสำหรับสำเนา"
 
 #: src/ui/folders.rs:314
 msgid "Those that are still in your folders come back to the library."
@@ -8104,9 +8112,9 @@ msgstr "ยินดีต้อนรับสู่ Pogue"
 msgid "What Android games run on"
 msgstr "สิ่งที่เกม Android ใช้รัน"
 
-#: src/android.rs:868
-msgid "What Android games run on can't keep a game to the local network yet. Update it in Settings, under Updates, or choose another network setting for this game."
-msgstr "สิ่งที่เกม Android ใช้รันยังจำกัดเกมให้อยู่ในเครือข่ายท้องถิ่นไม่ได้ อัปเดตได้ในการตั้งค่า ส่วนอัปเดต หรือเลือกการตั้งค่าเครือข่ายอื่นสำหรับเกมนี้"
+#: src/android.rs:1281
+msgid "What Android games run on can't limit a game to \"{level}\" yet. Update it in Settings, under Updates, or choose another network setting for this game."
+msgstr "สิ่งที่เกม Android ใช้รันยังจำกัดเกมไว้ที่ “{level}” ไม่ได้ อัปเดตได้ในการตั้งค่า ส่วนอัปเดต หรือเลือกการตั้งค่าเครือข่ายอื่นสำหรับเกมนี้"
 
 #: src/android.rs:291
 msgid "What Android games run on is up to date"
@@ -8180,9 +8188,9 @@ msgstr "สิ่งที่ manifest ของแอประบุว่า�
 msgid "What plays the music of games that can use several sound cards"
 msgstr "อุปกรณ์ที่ใช้เล่นเพลงของเกมที่รองรับการ์ดเสียงหลายแบบ"
 
-#: src/ui/dialogs.rs:262
-msgid "What the copy can reach. BLOCK_NET and LOCAL_NET in game.conf change it later."
-msgstr "สิ่งที่สำเนาเข้าถึงได้ เปลี่ยนภายหลังได้ที่ BLOCK_NET และ LOCAL_NET ใน game.conf"
+#: src/ui/dialogs.rs:259
+msgid "What the copy can reach. BLOCK_NET, LOCAL_NET and INTERNET_ONLY in game.conf change it later."
+msgstr "สิ่งที่สำเนาเข้าถึงได้ เปลี่ยนภายหลังได้ที่ BLOCK_NET, LOCAL_NET และ INTERNET_ONLY ใน game.conf"
 
 #: src/ui/mod.rs:3242
 msgid "What the game can reach, from its next start."
@@ -11086,6 +11094,10 @@ msgstr "เล่น {title} ร่วมกับคนอื่นไม่ไ
 #: src/export.rs:229
 msgid "{title} can't be read: {e}"
 msgstr "อ่าน {title} ไม่ได้: {e}"
+
+#: src/netlimit.rs:320
+msgid "{title} can't play with other computers in your network: its network setting is \"{level}\". Choose \"Internet\" or \"Local network only\" for it first."
+msgstr "เล่น {title} กับคอมพิวเตอร์เครื่องอื่นในเครือข่ายของคุณไม่ได้ เพราะการตั้งค่าเครือข่ายของเกมคือ “{level}” เลือก “อินเทอร์เน็ต” หรือ “เฉพาะเครือข่ายท้องถิ่น” ให้เกมนี้ก่อน"
 
 #: src/ui/android.rs:139
 msgid "{title} can't start: {why}."

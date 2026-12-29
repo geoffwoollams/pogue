@@ -2438,6 +2438,10 @@ msgstr "ゲームに必要なものは、ゲームと一緒に届きます。こ
 msgid "Games can use the internet and the local network."
 msgstr "ゲームはインターネットと LAN の両方に接続できます。"
 
+#: src/netlimit.rs:71
+msgid "Games can use the internet, but reach nothing else on this computer, in your network or in a VPN that links computers."
+msgstr "ゲームはインターネットに接続できますが、このコンピューター上の他のもの、同じネットワーク、コンピューター同士をつなぐ VPN には一切接続できません。"
+
 #: src/ui/activity.rs:84
 msgid "Games can't be started until this finishes."
 msgstr "これが終わるまでゲームを起動できません。"
@@ -3081,6 +3085,10 @@ msgstr "{title} {version} をインストールしています"
 #: src/netlimit.rs:51
 msgid "Internet"
 msgstr "インターネット"
+
+#: src/netlimit.rs:62
+msgid "Internet only, no local"
+msgstr "インターネットのみ（ローカルは不可）"
 
 #: src/ui/nearby.rs:797
 msgid "Invite"
@@ -7446,8 +7454,8 @@ msgid "This wine-pogue ({version}) can't install Windows yet: update wine-pogue 
 msgstr "この wine-pogue（{version}）はまだ Windows をインストールできません。wine-pogue を更新してください（設定）。"
 
 #: src/export.rs:256
-msgid "This wine-pogue can't keep a game to the local network by itself, and in a copy Pogue doesn't do it. Update wine-pogue in Settings, or choose another network setting for the copy."
-msgstr "この wine-pogue だけではゲームの接続を LAN のみに制限できず、コピーでは Pogue による制限も働きません。「設定」で wine-pogue を更新するか、コピーに別のネットワーク設定を選んでください。"
+msgid "This wine-pogue can't limit a game to \"{level}\" by itself, and in a copy Pogue doesn't do it. Update wine-pogue in Settings, or choose another network setting for the copy."
+msgstr "この wine-pogue だけではゲームの接続を「{level}」に制限できず、コピーでは Pogue による制限も働きません。「設定」で wine-pogue を更新するか、コピーに別のネットワーク設定を選んでください。"
 
 #: src/ui/folders.rs:314
 msgid "Those that are still in your folders come back to the library."
@@ -8104,9 +8112,9 @@ msgstr "Pogue へようこそ"
 msgid "What Android games run on"
 msgstr "Android ゲームの実行環境"
 
-#: src/android.rs:868
-msgid "What Android games run on can't keep a game to the local network yet. Update it in Settings, under Updates, or choose another network setting for this game."
-msgstr "Android ゲームの実行環境は、まだゲームの接続を LAN のみに制限できません。設定の「更新」で更新するか、このゲームに別のネットワーク設定を選んでください。"
+#: src/android.rs:1281
+msgid "What Android games run on can't limit a game to \"{level}\" yet. Update it in Settings, under Updates, or choose another network setting for this game."
+msgstr "Android ゲームの実行環境は、まだゲームの接続を「{level}」に制限できません。設定の「更新」で更新するか、このゲームに別のネットワーク設定を選んでください。"
 
 #: src/android.rs:291
 msgid "What Android games run on is up to date"
@@ -8180,9 +8188,9 @@ msgstr "マニフェストに書かれている、このアプリに許可され
 msgid "What plays the music of games that can use several sound cards"
 msgstr "複数のサウンドカードに対応したゲームで、音楽の再生に使うもの"
 
-#: src/ui/dialogs.rs:262
-msgid "What the copy can reach. BLOCK_NET and LOCAL_NET in game.conf change it later."
-msgstr "コピーが接続できる範囲です。後から game.conf の BLOCK_NET と LOCAL_NET で変更できます。"
+#: src/ui/dialogs.rs:259
+msgid "What the copy can reach. BLOCK_NET, LOCAL_NET and INTERNET_ONLY in game.conf change it later."
+msgstr "コピーが接続できる範囲です。後から game.conf の BLOCK_NET、LOCAL_NET、INTERNET_ONLY で変更できます。"
 
 #: src/ui/mod.rs:3242
 msgid "What the game can reach, from its next start."
@@ -11086,6 +11094,10 @@ msgstr "{title} は他の人と一緒にプレイできません"
 #: src/export.rs:229
 msgid "{title} can't be read: {e}"
 msgstr "{title} を読み取れません：{e}"
+
+#: src/netlimit.rs:320
+msgid "{title} can't play with other computers in your network: its network setting is \"{level}\". Choose \"Internet\" or \"Local network only\" for it first."
+msgstr "{title} は、同じネットワークにある他のコンピューターとは一緒にプレイできません。ネットワーク設定が「{level}」になっています。先に「インターネット」または「LAN のみ」を選んでください。"
 
 #: src/ui/android.rs:139
 msgid "{title} can't start: {why}."

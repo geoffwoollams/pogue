@@ -2447,6 +2447,10 @@ msgstr "Ka haere mai me ngā kēmu ngā mea e hiahiatia ana e rātou. Tīkina i 
 msgid "Games can use the internet and the local network."
 msgstr "Ka taea e ngā kēmu te whakamahi te ipurangi me te whatunga ā-rohe."
 
+#: src/netlimit.rs:71
+msgid "Games can use the internet, but reach nothing else on this computer, in your network or in a VPN that links computers."
+msgstr "Ka taea e ngā kēmu te whakamahi te ipurangi, engari kāore e taea te toro tētahi atu mea i tēnei rorohiko, i tō whatunga, i tētahi VPN rānei e hono ana i ngā rorohiko."
+
 #: src/ui/activity.rs:84
 msgid "Games can't be started until this finishes."
 msgstr "Kāore e taea ngā kēmu te whakarewa kia oti rā anō tēnei."
@@ -3092,6 +3096,10 @@ msgstr "E tāuta ana i a {title} {version}"
 #: src/netlimit.rs:51
 msgid "Internet"
 msgstr "Ipurangi"
+
+#: src/netlimit.rs:62
+msgid "Internet only, no local"
+msgstr "Ipurangi anake, kāore he mea ā-rohe"
 
 #: src/ui/nearby.rs:797
 msgid "Invite"
@@ -7471,8 +7479,8 @@ msgid "This wine-pogue ({version}) can't install Windows yet: update wine-pogue 
 msgstr "Kāore anō e taea e tēnei wine-pogue ({version}) te tāuta i a Windows: whakahoungia a wine-pogue (Tautuhinga)."
 
 #: src/export.rs:256
-msgid "This wine-pogue can't keep a game to the local network by itself, and in a copy Pogue doesn't do it. Update wine-pogue in Settings, or choose another network setting for the copy."
-msgstr "Kāore e taea e tēnei wine-pogue ake te here i tētahi kēmu ki te whatunga ā-rohe anake, ā, kāore a Pogue e mahi i tērā i roto i te tārua. Whakahoungia a wine-pogue i ngā Tautuhinga, kōwhiria rānei he tautuhinga whatunga kē mō te tārua."
+msgid "This wine-pogue can't limit a game to \"{level}\" by itself, and in a copy Pogue doesn't do it. Update wine-pogue in Settings, or choose another network setting for the copy."
+msgstr "Kāore e taea e tēnei wine-pogue ake te here i tētahi kēmu ki te \"{level}\", ā, kāore a Pogue e mahi i tērā i roto i te tārua. Whakahoungia a wine-pogue i ngā Tautuhinga, kōwhiria rānei he tautuhinga whatunga kē mō te tārua."
 
 #: src/ui/folders.rs:314
 msgid "Those that are still in your folders come back to the library."
@@ -8132,9 +8140,9 @@ msgstr "Nau mai ki Pogue"
 msgid "What Android games run on"
 msgstr "Te pūnaha o ngā kēmu Android"
 
-#: src/android.rs:868
-msgid "What Android games run on can't keep a game to the local network yet. Update it in Settings, under Updates, or choose another network setting for this game."
-msgstr "Kāore anō e taea e te pūnaha o ngā kēmu Android te here i tētahi kēmu ki te whatunga ā-rohe anake. Whakahoungia i ngā Tautuhinga, i te wāhanga Whakahoutanga, kōwhiria rānei he tautuhinga whatunga kē mō tēnei kēmu."
+#: src/android.rs:1281
+msgid "What Android games run on can't limit a game to \"{level}\" yet. Update it in Settings, under Updates, or choose another network setting for this game."
+msgstr "Kāore anō e taea e te pūnaha o ngā kēmu Android te here i tētahi kēmu ki te \"{level}\". Whakahoungia i ngā Tautuhinga, i te wāhanga Whakahoutanga, kōwhiria rānei he tautuhinga whatunga kē mō tēnei kēmu."
 
 #: src/android.rs:291
 msgid "What Android games run on is up to date"
@@ -8208,9 +8216,9 @@ msgstr "Ngā mea e kīia ana e tōna whakaaturanga ka āhei ia ki te mahi. I rar
 msgid "What plays the music of games that can use several sound cards"
 msgstr "Te mea ka whakatangi i te pūoro o ngā kēmu ka taea te whakamahi kāri oro maha"
 
-#: src/ui/dialogs.rs:262
-msgid "What the copy can reach. BLOCK_NET and LOCAL_NET in game.conf change it later."
-msgstr "Ngā wāhi ka taea e te tārua te toro. Mā BLOCK_NET me LOCAL_NET i game.conf e huri ā muri ake."
+#: src/ui/dialogs.rs:259
+msgid "What the copy can reach. BLOCK_NET, LOCAL_NET and INTERNET_ONLY in game.conf change it later."
+msgstr "Ngā wāhi ka taea e te tārua te toro. Mā BLOCK_NET, LOCAL_NET me INTERNET_ONLY i game.conf e huri ā muri ake."
 
 #: src/ui/mod.rs:3242
 msgid "What the game can reach, from its next start."
@@ -11143,6 +11151,10 @@ msgstr "Kāore e taea te tākaro tahi i a {title} me ētahi atu"
 #: src/export.rs:229
 msgid "{title} can't be read: {e}"
 msgstr "kāore e taea te pānui i a {title}: {e}"
+
+#: src/netlimit.rs:320
+msgid "{title} can't play with other computers in your network: its network setting is \"{level}\". Choose \"Internet\" or \"Local network only\" for it first."
+msgstr "Kāore e taea te tākaro tahi i a {title} me ētahi atu rorohiko i tō whatunga: ko \"{level}\" tōna tautuhinga whatunga. Me mātua kōwhiri te \"Ipurangi\", te \"Whatunga ā-rohe anake\" rānei mōna."
 
 #: src/ui/android.rs:139
 msgid "{title} can't start: {why}."
