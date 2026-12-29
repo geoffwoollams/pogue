@@ -3308,7 +3308,7 @@ msgstr[1] "Ōna kōpae tāuta e {n}: ka tāruatia ō rātou kōnae ki te kōpaki
 
 #: src/ui/removal.rs:79
 msgid "Its whole Wine prefix goes, with everything in it: {folder} ({size})"
-msgstr "Ka mukua katoatia tōna kuhimua Wine, me ngā mea katoa o roto: te kōpaki {folder} ({size})"
+msgstr "Ka nekehia katoatia tōna kuhimua Wine, me ngā mea katoa o roto: te kōpaki {folder} ({size})"
 
 #: src/ui/nearby.rs:526
 #: src/ui/nearby.rs:802
@@ -11544,3 +11544,39 @@ msgstr "kāore e taea te pānui i ngā mea katoa o roto, kei roto rānei tētahi
 #: src/android.rs:865
 msgid "{title} has saves already, so those from before stay in {file}."
 msgstr "Kua whai tiakinga kē a {title}, nō reira ka noho tonu ngā tiakinga o mua ki te kōnae {file}."
+
+#: src/ui/removal.rs:82
+msgid "Also in it: {what} ({names})"
+msgstr "Kei roto anō hoki: {what} ({names})"
+
+#: src/ui/removal.rs:85
+msgid "Not the game's, so it stays: {what} ({names})"
+msgstr "Ehara i te mea nō te kēmu, nō reira ka noho tonu: {what} ({names})"
+
+#: src/ui/removal.rs:117
+msgid "If its whole Wine prefix goes, this goes too: {what} ({names})"
+msgstr "Ki te nekehia katoatia tōna kuhimua Wine, ka nekehia anō hoki ēnei: {what} ({names})"
+
+#: src/ui/removal.rs:44
+msgid "{n} document"
+msgid_plural "{n} documents"
+msgstr[0] "{n} tuhinga"
+msgstr[1] "{n} tuhinga"
+
+#: src/ui/removal.rs:45
+msgid "{n} picture"
+msgid_plural "{n} pictures"
+msgstr[0] "{n} whakaahua"
+msgstr[1] "{n} whakaahua"
+
+#: src/ui/removal.rs:46
+msgid "{n} program"
+msgid_plural "{n} programs"
+msgstr[0] "{n} hōtaka"
+msgstr[1] "{n} hōtaka"
+
+#: src/ui/removal.rs:47
+msgid "{n} other file"
+msgid_plural "{n} other files"
+msgstr[0] "{n} kōnae kē atu"
+msgstr[1] "{n} kōnae kē atu"

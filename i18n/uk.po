@@ -3321,7 +3321,7 @@ msgstr[2] "{n} інсталяційних дискет: їхні файли ко
 
 #: src/ui/removal.rs:79
 msgid "Its whole Wine prefix goes, with everything in it: {folder} ({size})"
-msgstr "Буде видалено весь її префікс Wine з усім, що в ньому є: {folder} ({size})"
+msgstr "Буде переміщено весь її префікс Wine з усім, що в ньому є: {folder} ({size})"
 
 #: src/ui/nearby.rs:526
 #: src/ui/nearby.rs:802
@@ -11604,3 +11604,43 @@ msgstr "не все всередині можна прочитати, або т�
 #: src/android.rs:865
 msgid "{title} has saves already, so those from before stay in {file}."
 msgstr "{title} вже має збереження, тож попередні лишаються тут: {file}."
+
+#: src/ui/removal.rs:82
+msgid "Also in it: {what} ({names})"
+msgstr "Там також є: {what} ({names})"
+
+#: src/ui/removal.rs:85
+msgid "Not the game's, so it stays: {what} ({names})"
+msgstr "Не належить грі, тож лишається: {what} ({names})"
+
+#: src/ui/removal.rs:117
+msgid "If its whole Wine prefix goes, this goes too: {what} ({names})"
+msgstr "Якщо переміщується весь її префікс Wine, разом із ним переміщується і це: {what} ({names})"
+
+#: src/ui/removal.rs:44
+msgid "{n} document"
+msgid_plural "{n} documents"
+msgstr[0] "{n} документ"
+msgstr[1] "{n} документи"
+msgstr[2] "{n} документів"
+
+#: src/ui/removal.rs:45
+msgid "{n} picture"
+msgid_plural "{n} pictures"
+msgstr[0] "{n} зображення"
+msgstr[1] "{n} зображення"
+msgstr[2] "{n} зображень"
+
+#: src/ui/removal.rs:46
+msgid "{n} program"
+msgid_plural "{n} programs"
+msgstr[0] "{n} програма"
+msgstr[1] "{n} програми"
+msgstr[2] "{n} програм"
+
+#: src/ui/removal.rs:47
+msgid "{n} other file"
+msgid_plural "{n} other files"
+msgstr[0] "{n} інший файл"
+msgstr[1] "{n} інші файли"
+msgstr[2] "{n} інших файлів"

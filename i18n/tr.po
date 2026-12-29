@@ -3308,7 +3308,7 @@ msgstr[1] "{n} kurulum disketi: dosyaları yeni bir C: sürücüsünde tek bir k
 
 #: src/ui/removal.rs:79
 msgid "Its whole Wine prefix goes, with everything in it: {folder} ({size})"
-msgstr "Wine prefix'inin tamamı, içindeki her şeyle birlikte silinir: {folder} ({size})"
+msgstr "Wine prefix'inin tamamı, içindeki her şeyle birlikte taşınır: {folder} ({size})"
 
 #: src/ui/nearby.rs:526
 #: src/ui/nearby.rs:802
@@ -11544,3 +11544,39 @@ msgstr "içindekilerin tümü okunamıyor ya da içinde başka bir sürücü var
 #: src/android.rs:865
 msgid "{title} has saves already, so those from before stay in {file}."
 msgstr "{title} oyununun zaten kayıtları var, bu yüzden öncekiler şurada kalır: {file}."
+
+#: src/ui/removal.rs:82
+msgid "Also in it: {what} ({names})"
+msgstr "İçinde ayrıca var: {what} ({names})"
+
+#: src/ui/removal.rs:85
+msgid "Not the game's, so it stays: {what} ({names})"
+msgstr "Oyuna ait değil, bu yüzden kalır: {what} ({names})"
+
+#: src/ui/removal.rs:117
+msgid "If its whole Wine prefix goes, this goes too: {what} ({names})"
+msgstr "Wine prefix'inin tamamı taşınırsa bunlar da taşınır: {what} ({names})"
+
+#: src/ui/removal.rs:44
+msgid "{n} document"
+msgid_plural "{n} documents"
+msgstr[0] "{n} belge"
+msgstr[1] "{n} belge"
+
+#: src/ui/removal.rs:45
+msgid "{n} picture"
+msgid_plural "{n} pictures"
+msgstr[0] "{n} resim"
+msgstr[1] "{n} resim"
+
+#: src/ui/removal.rs:46
+msgid "{n} program"
+msgid_plural "{n} programs"
+msgstr[0] "{n} program"
+msgstr[1] "{n} program"
+
+#: src/ui/removal.rs:47
+msgid "{n} other file"
+msgid_plural "{n} other files"
+msgstr[0] "{n} başka dosya"
+msgstr[1] "{n} başka dosya"

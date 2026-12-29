@@ -3308,7 +3308,7 @@ msgstr[1] "Ses {n} disquettes d'installation : leurs fichiers sont copiés dans
 
 #: src/ui/removal.rs:79
 msgid "Its whole Wine prefix goes, with everything in it: {folder} ({size})"
-msgstr "Tout son préfixe Wine est supprimé, avec tout ce qu'il contient : {folder} ({size})"
+msgstr "Tout son préfixe Wine est déplacé, avec tout ce qu'il contient : {folder} ({size})"
 
 #: src/ui/nearby.rs:526
 #: src/ui/nearby.rs:802
@@ -11544,3 +11544,39 @@ msgstr "tout son contenu ne peut pas être lu, ou un autre disque s'y trouve"
 #: src/android.rs:865
 msgid "{title} has saves already, so those from before stay in {file}."
 msgstr "{title} a déjà des sauvegardes : les précédentes restent donc dans {file}."
+
+#: src/ui/removal.rs:82
+msgid "Also in it: {what} ({names})"
+msgstr "Contient aussi : {what} ({names})"
+
+#: src/ui/removal.rs:85
+msgid "Not the game's, so it stays: {what} ({names})"
+msgstr "N'appartient pas au jeu, donc conservé : {what} ({names})"
+
+#: src/ui/removal.rs:117
+msgid "If its whole Wine prefix goes, this goes too: {what} ({names})"
+msgstr "Si tout son préfixe Wine est déplacé, ceci l'est aussi : {what} ({names})"
+
+#: src/ui/removal.rs:44
+msgid "{n} document"
+msgid_plural "{n} documents"
+msgstr[0] "{n} document"
+msgstr[1] "{n} documents"
+
+#: src/ui/removal.rs:45
+msgid "{n} picture"
+msgid_plural "{n} pictures"
+msgstr[0] "{n} image"
+msgstr[1] "{n} images"
+
+#: src/ui/removal.rs:46
+msgid "{n} program"
+msgid_plural "{n} programs"
+msgstr[0] "{n} programme"
+msgstr[1] "{n} programmes"
+
+#: src/ui/removal.rs:47
+msgid "{n} other file"
+msgid_plural "{n} other files"
+msgstr[0] "{n} autre fichier"
+msgstr[1] "{n} autres fichiers"

@@ -3295,7 +3295,7 @@ msgstr[0] "설치 디스크 {n}장으로 설치: 파일을 새 C: 드라이브�
 
 #: src/ui/removal.rs:79
 msgid "Its whole Wine prefix goes, with everything in it: {folder} ({size})"
-msgstr "Wine 프리픽스 전체가 안에 든 모든 것과 함께 삭제됩니다: {folder} ({size})"
+msgstr "Wine 프리픽스 전체가 안에 든 모든 것과 함께 옮겨집니다: {folder} ({size})"
 
 #: src/ui/nearby.rs:526
 #: src/ui/nearby.rs:802
@@ -11484,3 +11484,35 @@ msgstr "내용을 모두 읽을 수 없거나 안에 다른 드라이브가 있�
 #: src/android.rs:865
 msgid "{title} has saves already, so those from before stay in {file}."
 msgstr "{title}에 이미 저장 데이터가 있어 이전 데이터는 {file}에 그대로 둡니다."
+
+#: src/ui/removal.rs:82
+msgid "Also in it: {what} ({names})"
+msgstr "함께 들어 있는 항목: {what} ({names})"
+
+#: src/ui/removal.rs:85
+msgid "Not the game's, so it stays: {what} ({names})"
+msgstr "게임의 파일이 아니므로 그대로 둡니다: {what} ({names})"
+
+#: src/ui/removal.rs:117
+msgid "If its whole Wine prefix goes, this goes too: {what} ({names})"
+msgstr "Wine 프리픽스 전체를 옮기면 이것도 함께 옮겨집니다: {what} ({names})"
+
+#: src/ui/removal.rs:44
+msgid "{n} document"
+msgid_plural "{n} documents"
+msgstr[0] "문서 {n}개"
+
+#: src/ui/removal.rs:45
+msgid "{n} picture"
+msgid_plural "{n} pictures"
+msgstr[0] "그림 {n}개"
+
+#: src/ui/removal.rs:46
+msgid "{n} program"
+msgid_plural "{n} programs"
+msgstr[0] "프로그램 {n}개"
+
+#: src/ui/removal.rs:47
+msgid "{n} other file"
+msgid_plural "{n} other files"
+msgstr[0] "다른 파일 {n}개"

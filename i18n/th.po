@@ -3295,7 +3295,7 @@ msgstr[0] "แผ่นติดตั้ง {n} แผ่น: จะคัด�
 
 #: src/ui/removal.rs:79
 msgid "Its whole Wine prefix goes, with everything in it: {folder} ({size})"
-msgstr "จะลบพรีฟิกซ์ Wine ของเกมทั้งหมด พร้อมทุกอย่างในนั้น: {folder} ({size})"
+msgstr "จะย้ายพรีฟิกซ์ Wine ของเกมทั้งหมด พร้อมทุกอย่างในนั้น: {folder} ({size})"
 
 #: src/ui/nearby.rs:526
 #: src/ui/nearby.rs:802
@@ -11484,3 +11484,35 @@ msgstr "อ่านข้อมูลข้างในได้ไม่คร
 #: src/android.rs:865
 msgid "{title} has saves already, so those from before stay in {file}."
 msgstr "{title} มีเซฟอยู่แล้ว เซฟเดิมจึงยังอยู่ใน {file}"
+
+#: src/ui/removal.rs:82
+msgid "Also in it: {what} ({names})"
+msgstr "ข้างในยังมี: {what} ({names})"
+
+#: src/ui/removal.rs:85
+msgid "Not the game's, so it stays: {what} ({names})"
+msgstr "ไม่ใช่ของเกม จึงเก็บไว้: {what} ({names})"
+
+#: src/ui/removal.rs:117
+msgid "If its whole Wine prefix goes, this goes too: {what} ({names})"
+msgstr "หากย้ายพรีฟิกซ์ Wine ของเกมไปทั้งหมด สิ่งเหล่านี้จะถูกย้ายไปด้วย: {what} ({names})"
+
+#: src/ui/removal.rs:44
+msgid "{n} document"
+msgid_plural "{n} documents"
+msgstr[0] "เอกสาร {n} ไฟล์"
+
+#: src/ui/removal.rs:45
+msgid "{n} picture"
+msgid_plural "{n} pictures"
+msgstr[0] "รูปภาพ {n} ไฟล์"
+
+#: src/ui/removal.rs:46
+msgid "{n} program"
+msgid_plural "{n} programs"
+msgstr[0] "โปรแกรม {n} ไฟล์"
+
+#: src/ui/removal.rs:47
+msgid "{n} other file"
+msgid_plural "{n} other files"
+msgstr[0] "ไฟล์อื่น {n} ไฟล์"

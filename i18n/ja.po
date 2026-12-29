@@ -3295,7 +3295,7 @@ msgstr[0] "セットアップディスク {n} 枚から：ファイルは新し�
 
 #: src/ui/removal.rs:79
 msgid "Its whole Wine prefix goes, with everything in it: {folder} ({size})"
-msgstr "Wine プレフィックス全体が、中身もすべて含めて削除されます：{folder}（{size}）"
+msgstr "Wine プレフィックス全体が、中身もすべて含めて移動されます：{folder}（{size}）"
 
 #: src/ui/nearby.rs:526
 #: src/ui/nearby.rs:802
@@ -11484,3 +11484,35 @@ msgstr "中身をすべて読み取れないか、別のドライブが含まれ
 #: src/android.rs:865
 msgid "{title} has saves already, so those from before stay in {file}."
 msgstr "{title} にはすでにセーブデータがあるため、以前のものは {file} に残ります。"
+
+#: src/ui/removal.rs:82
+msgid "Also in it: {what} ({names})"
+msgstr "ほかに含まれるもの：{what}（{names}）"
+
+#: src/ui/removal.rs:85
+msgid "Not the game's, so it stays: {what} ({names})"
+msgstr "ゲームのものではないため残ります：{what}（{names}）"
+
+#: src/ui/removal.rs:117
+msgid "If its whole Wine prefix goes, this goes too: {what} ({names})"
+msgstr "Wine プレフィックス全体を移動すると、これも一緒に移動されます：{what}（{names}）"
+
+#: src/ui/removal.rs:44
+msgid "{n} document"
+msgid_plural "{n} documents"
+msgstr[0] "文書 {n} 個"
+
+#: src/ui/removal.rs:45
+msgid "{n} picture"
+msgid_plural "{n} pictures"
+msgstr[0] "画像 {n} 個"
+
+#: src/ui/removal.rs:46
+msgid "{n} program"
+msgid_plural "{n} programs"
+msgstr[0] "プログラム {n} 個"
+
+#: src/ui/removal.rs:47
+msgid "{n} other file"
+msgid_plural "{n} other files"
+msgstr[0] "その他のファイル {n} 個"

@@ -3295,7 +3295,7 @@ msgstr[0] "它的 {n} 張安裝磁片：檔案會複製到新的 C: 磁碟機上
 
 #: src/ui/removal.rs:79
 msgid "Its whole Wine prefix goes, with everything in it: {folder} ({size})"
-msgstr "會刪除它的整個 Wine 前置環境，包括其中的所有內容：{folder}（{size}）"
+msgstr "會移走它的整個 Wine 前置環境，包括其中的所有內容：{folder}（{size}）"
 
 #: src/ui/nearby.rs:526
 #: src/ui/nearby.rs:802
@@ -11484,3 +11484,35 @@ msgstr "無法讀取其中的所有內容，或其中有另一個磁碟機"
 #: src/android.rs:865
 msgid "{title} has saves already, so those from before stay in {file}."
 msgstr "{title} 已有存檔，因此先前的存檔會保留在 {file}。"
+
+#: src/ui/removal.rs:82
+msgid "Also in it: {what} ({names})"
+msgstr "其中還有：{what}（{names}）"
+
+#: src/ui/removal.rs:85
+msgid "Not the game's, so it stays: {what} ({names})"
+msgstr "不屬於遊戲，因此會保留：{what}（{names}）"
+
+#: src/ui/removal.rs:117
+msgid "If its whole Wine prefix goes, this goes too: {what} ({names})"
+msgstr "如果移走它的整個 Wine 前置環境，以下內容也會一起移走：{what}（{names}）"
+
+#: src/ui/removal.rs:44
+msgid "{n} document"
+msgid_plural "{n} documents"
+msgstr[0] "{n} 份文件"
+
+#: src/ui/removal.rs:45
+msgid "{n} picture"
+msgid_plural "{n} pictures"
+msgstr[0] "{n} 張圖片"
+
+#: src/ui/removal.rs:46
+msgid "{n} program"
+msgid_plural "{n} programs"
+msgstr[0] "{n} 個程式"
+
+#: src/ui/removal.rs:47
+msgid "{n} other file"
+msgid_plural "{n} other files"
+msgstr[0] "{n} 個其他檔案"

@@ -3321,7 +3321,7 @@ msgstr[2] "Jego {n} dyskietek instalacyjnych: ich pliki są kopiowane do jednego
 
 #: src/ui/removal.rs:79
 msgid "Its whole Wine prefix goes, with everything in it: {folder} ({size})"
-msgstr "Usunięty zostanie cały jej prefiks Wine, ze wszystkim, co w nim jest: {folder} ({size})"
+msgstr "Przeniesiony zostanie cały jej prefiks Wine, ze wszystkim, co w nim jest: {folder} ({size})"
 
 #: src/ui/nearby.rs:526
 #: src/ui/nearby.rs:802
@@ -11604,3 +11604,43 @@ msgstr "nie wszystko da się odczytać albo w środku jest inny dysk"
 #: src/android.rs:865
 msgid "{title} has saves already, so those from before stay in {file}."
 msgstr "{title} ma już zapisy, więc wcześniejsze zostają w {file}."
+
+#: src/ui/removal.rs:82
+msgid "Also in it: {what} ({names})"
+msgstr "Jest tam też: {what} ({names})"
+
+#: src/ui/removal.rs:85
+msgid "Not the game's, so it stays: {what} ({names})"
+msgstr "Nie należy do gry, więc zostaje: {what} ({names})"
+
+#: src/ui/removal.rs:117
+msgid "If its whole Wine prefix goes, this goes too: {what} ({names})"
+msgstr "Jeśli przeniesiony zostanie cały jej prefiks Wine, razem z nim także: {what} ({names})"
+
+#: src/ui/removal.rs:44
+msgid "{n} document"
+msgid_plural "{n} documents"
+msgstr[0] "{n} dokument"
+msgstr[1] "{n} dokumenty"
+msgstr[2] "{n} dokumentów"
+
+#: src/ui/removal.rs:45
+msgid "{n} picture"
+msgid_plural "{n} pictures"
+msgstr[0] "{n} obraz"
+msgstr[1] "{n} obrazy"
+msgstr[2] "{n} obrazów"
+
+#: src/ui/removal.rs:46
+msgid "{n} program"
+msgid_plural "{n} programs"
+msgstr[0] "{n} program"
+msgstr[1] "{n} programy"
+msgstr[2] "{n} programów"
+
+#: src/ui/removal.rs:47
+msgid "{n} other file"
+msgid_plural "{n} other files"
+msgstr[0] "{n} inny plik"
+msgstr[1] "{n} inne pliki"
+msgstr[2] "{n} innych plików"

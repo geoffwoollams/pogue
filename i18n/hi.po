@@ -3308,7 +3308,7 @@ msgstr[1] "इसकी {n} सेटअप डिस्क: उनकी फ़
 
 #: src/ui/removal.rs:79
 msgid "Its whole Wine prefix goes, with everything in it: {folder} ({size})"
-msgstr "इसका पूरा Wine प्रीफ़िक्स मिटाया जाता है, उसमें मौजूद हर चीज़ समेत: {folder} ({size})"
+msgstr "इसका पूरा Wine प्रीफ़िक्स हटाया जाता है, उसमें मौजूद हर चीज़ समेत: {folder} ({size})"
 
 #: src/ui/nearby.rs:526
 #: src/ui/nearby.rs:802
@@ -11544,3 +11544,39 @@ msgstr "इसमें सब कुछ पढ़ा नहीं जा सक
 #: src/android.rs:865
 msgid "{title} has saves already, so those from before stay in {file}."
 msgstr "{title} की सेव फ़ाइलें पहले से हैं, इसलिए पुरानी वाली {file} में ही रहती हैं."
+
+#: src/ui/removal.rs:82
+msgid "Also in it: {what} ({names})"
+msgstr "इसमें यह भी है: {what} ({names})"
+
+#: src/ui/removal.rs:85
+msgid "Not the game's, so it stays: {what} ({names})"
+msgstr "यह गेम का नहीं है, इसलिए बना रहता है: {what} ({names})"
+
+#: src/ui/removal.rs:117
+msgid "If its whole Wine prefix goes, this goes too: {what} ({names})"
+msgstr "अगर इसका पूरा Wine प्रीफ़िक्स हटाया जाता है, तो यह भी जाता है: {what} ({names})"
+
+#: src/ui/removal.rs:44
+msgid "{n} document"
+msgid_plural "{n} documents"
+msgstr[0] "{n} दस्तावेज़"
+msgstr[1] "{n} दस्तावेज़"
+
+#: src/ui/removal.rs:45
+msgid "{n} picture"
+msgid_plural "{n} pictures"
+msgstr[0] "{n} तस्वीर"
+msgstr[1] "{n} तस्वीरें"
+
+#: src/ui/removal.rs:46
+msgid "{n} program"
+msgid_plural "{n} programs"
+msgstr[0] "{n} प्रोग्राम"
+msgstr[1] "{n} प्रोग्राम"
+
+#: src/ui/removal.rs:47
+msgid "{n} other file"
+msgid_plural "{n} other files"
+msgstr[0] "{n} दूसरी फ़ाइल"
+msgstr[1] "{n} दूसरी फ़ाइलें"
