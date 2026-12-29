@@ -27,7 +27,8 @@ impl Boxes {
 }
 
 /// The folders and files a box is about, or why it can't be ticked.
-fn about(ui: &mut egui::Ui, c: &Choice, title: &str) {
+fn about(ui: &mut egui::Ui, c: &Choice, title: &str, what: &str) {
+    /// (then the list scrolls)
     const MOST: usize = 4;
     if c.why.is_none() && c.go.is_empty() {
         return;
@@ -37,15 +38,17 @@ fn about(ui: &mut egui::Ui, c: &Choice, title: &str) {
             ui.dim(why.text(title));
             return;
         }
-        for t in c.go.iter().take(MOST) {
+        let list = |ui: &mut egui::Ui| for t in &c.go {
             // (whole: the end of a path says the most)
             ui.add(egui::Label::new(RichText::new(t.path.display().to_string()).color(super::theme::dim(ui)).size(11.5)).wrap());
             if t.link {
                 ui.dim(t!("It is a link: only the link goes, not what it leads to."));
             }
-        }
-        if c.go.len() > MOST {
-            ui.dim(tn!(c.go.len() - MOST, "and {n} more", "and {n} more"));
+        };
+        if c.go.len() <= MOST {
+            list(ui);
+        } else {
+            egui::ScrollArea::vertical().id_salt(what).max_height(110.0).auto_shrink([false, true]).show(ui, list);
         }
     });
 }
@@ -66,7 +69,7 @@ impl Gui {
             let size = if there { util::human_size(size) } else { t!("counting…").to_string() };
             ui.add_enabled_ui(can, |ui| super::check(ui, &mut on.files, if o.files.why.is_some() { t!("Also delete the game's files").to_string() }
                                                                        else { t!("Also delete the game's files ({size})", size) }));
-            about(ui, &o.files, title);
+            about(ui, &o.files, title, "files");
             if on.files && !on.saves && o.maybe_inside {
                 ui.dim(t!("Some games keep saves among their files: those go too."));
             }
@@ -74,7 +77,10 @@ impl Gui {
         let can = there && o.saves.can();
         on.saves &= can;
         ui.add_enabled_ui(can, |ui| super::check(ui, &mut on.saves, saves));
-        about(ui, &o.saves, title);
+        about(ui, &o.saves, title, "saves");
+        if there && o.none_found {
+            ui.indent("none", |ui| ui.dim(removal::Why::NoSaves.text(title)));
+        }
         if let Some(w) = o.whole.as_ref().filter(|_| o.takes_all(*on)) {
             ui.label(t!("Its whole Wine prefix goes, with everything in it: {folder} ({size})", folder = w.path.display(), size = util::human_size(w.size)));
         }

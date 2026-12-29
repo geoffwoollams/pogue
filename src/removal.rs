@@ -526,13 +526,21 @@ fn is_the_games(d: &Path, last: &Path, called: &[String]) -> bool {
 
 /// The folder that can only be this Windows or DOS game's: nearer to its program than `install_dir` where that one holds more.
 fn own_folder(g: &WinGame) -> PathBuf {
+    // (written down by another way than its prefix: ~/Games may be a link)
+    let real = |p: &Path| trail(p).1;
+    let mut g = std::borrow::Cow::Borrowed(g);
+    if !g.exe.starts_with(&g.prefix) && g.exe.is_absolute() && real(&g.exe).starts_with(real(&g.prefix).join("drive_c")) {
+        let (exe, prefix) = (real(&g.exe), real(&g.prefix));
+        g = std::borrow::Cow::Owned(WinGame { exe, prefix, ..g.into_owned() });
+    }
+    let g = &*g;
     let Some(last) = g.exe.parent().map(Path::to_path_buf) else { return PathBuf::new() };
     let c = g.prefix.join("drive_c");
     let general = |d: &Path| is_general(&trail(d).1);
     let called = called(&g.title, &g.exe);
     if !g.exe.starts_with(&c) {
         // (it starts in a folder around its program's: a game with its program in a folder of its own)
-        let around = g.workdir.clone().filter(|w| last.starts_with(w) && *w != last && w.is_absolute());
+        let around = g.workdir.clone().map(|w| if last.starts_with(&w) { w } else { real(&w) }).filter(|w| last.starts_with(w) && *w != last && w.is_absolute());
         return around.filter(|w| !general(w) && is_the_games(w, &last, &called) && !World::places(&Settings::load()).never.iter().any(|n| n.starts_with(trail(w).1))).unwrap_or(last);
     }
     let mut d = g.install_dir();
@@ -646,6 +654,8 @@ pub struct Offer {
     pub saves: Choice,
     /// The prefix Pogue made for this game alone: it goes when nothing in it is to stay.
     pub whole: Option<Target>,
+    /// The saves can go with that prefix, and nothing in it is known to be some.
+    pub none_found: bool,
     /// There may be saves among the files that nothing says are some.
     pub maybe_inside: bool,
     /// What stays also when a folder around it goes: saves that aren't ticked are added to these.
@@ -815,6 +825,7 @@ fn windows(w: &World, g: &WinGame) -> Offer {
     if o.saves.go.is_empty() && (o.whole.is_none() || !o.files.can()) {
         o.saves.why = Some(why.unwrap_or(Why::NoSaves));
     }
+    o.none_found = o.saves.go.is_empty() && o.saves.can();
     o
 }
 

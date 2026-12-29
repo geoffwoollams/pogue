@@ -793,3 +793,30 @@ fn one_version_of_a_store_app() {
     assert!(!h.there("disk/Kites 1.0") && h.there("disk/Kites 2.0/AppxManifest.xml") && h.there("disk/Kites 3.0/AppxManifest.xml"));
     assert!(!h.there(".local/share/wine-pogue/versions/Kites/1.0/source") && h.there(".local/share/wine-pogue/versions/Kites/2.0/source") && h.there(".local/share/wine-pogue/apps/Kites.source"));
 }
+
+/// Its own prefix, and nothing in it that looks like saves: that is said, and the prefix goes only with both.
+#[test]
+fn a_prefix_without_known_saves() {
+    let h = Home::new("nosaves");
+    h.prefix("Games/Pogue/Kites");
+    h.file("Games/Pogue/Kites/drive_c/Kites/kites.exe");
+    h.win("kites", "Kites", "Windows", "Games/Pogue/Kites/drive_c/Kites/kites.exe", "Games/Pogue/Kites", json!({ "created_prefix": true }));
+    let said = h.offer("win:kites");
+    assert!(said.contains("none_found: true") && said.contains("whole: Some"), "{said}");
+    h.remove("win:kites", &["files"]);
+    assert!(!h.there("Games/Pogue/Kites/drive_c/Kites") && h.there("Games/Pogue/Kites/system.reg"));
+}
+
+/// The way to the games is a link, and the game is written down by the one name and its prefix by the other.
+#[test]
+fn games_behind_a_link() {
+    let h = Home::new("behind");
+    std::fs::create_dir_all(h.p("disk/G")).unwrap();
+    symlink(h.p("disk/G"), h.p("Games")).unwrap();
+    h.prefix("disk/G/Pogue/Kites");
+    h.file("disk/G/Pogue/Kites/drive_c/Program Files/Kites/bin/kites.exe");
+    h.file("disk/G/Pogue/Kites/drive_c/Program Files/Kites/data/a");
+    h.win("kites", "Kites", "Windows", "Games/Pogue/Kites/drive_c/Program Files/Kites/bin/kites.exe", "disk/G/Pogue/Kites", json!({}));
+    h.remove("win:kites", &["files"]);
+    assert!(!h.there("disk/G/Pogue/Kites/drive_c/Program Files/Kites") && h.there("disk/G/Pogue/Kites/system.reg") && h.there("Games"));
+}
