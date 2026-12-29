@@ -29,6 +29,8 @@ use std::time::Duration;
 const KEPT_VAR: &str = "POGUE_CONTROLLERS";
 /// The name of one start of a game, for all programs that belong to it.
 pub const START_VAR: &str = "POGUE_START";
+/// Set when the Xbox or PS button also opens the in-game menu while Steam runs.
+const HOME_VAR: &str = "POGUE_OVERLAY_HOME_WITH_STEAM";
 
 // --------------------------------------------------------------------------------------------------- what a game runs on
 
@@ -237,9 +239,19 @@ pub fn windowed() -> bool {
     ASKED.get().is_some_and(|a| a.windowed)
 }
 
+/// Whether the Xbox or PS button opens the in-game menu while Steam runs too. In Steam's gaming mode it is always Steam's.
+fn home_button() {
+    if crate::settings::Settings::load().home_with_steam && !crate::util::game_mode() {
+        std::env::set_var(HOME_VAR, "1");
+    } else {
+        std::env::remove_var(HOME_VAR);
+    }
+}
+
 /// What `pogue --run` starts is a start of its own. Where the rule can't be kept to, everything is as without it.
 pub fn enter(asked: Asked) {
     let _ = ASKED.set(asked);
+    home_button();
     std::env::remove_var(START_VAR);
     if Controllers::new(None).fd().is_none() {
         std::env::remove_var(KEPT_VAR);

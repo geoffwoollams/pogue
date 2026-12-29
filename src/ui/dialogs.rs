@@ -1041,6 +1041,7 @@ impl Gui {
         super::check(ui, &mut self.settings.minimize_while_playing, t!("Minimise while a game runs"))
             .on_hover_text(t!("Off, Pogue stays behind the game, with no glimpse of the desktop while it starts or closes. \
                             Either way it comes to the front again when the game closes."));
+        super::check(ui, &mut self.settings.home_with_steam, t!("The Xbox or PS button also opens the in-game menu when Steam is running"));
         super::check(ui, &mut self.settings.fullscreen_games, t!("Start games fullscreen while Pogue is fullscreen"))
             .on_hover_text(t!("Also games with \"Start in a window\" ticked. Menu launchers and Steam still use the game's own setting."));
         self.login_settings(ui);

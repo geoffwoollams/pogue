@@ -16,7 +16,7 @@ D=$XBOX_POGUE_DATA; mkdir -p "$D"
 case "$1" in
   settings) [ -f "$HOME/old" ] || echo '[{"name":"--only-players"}]' ;;
   controllers) echo '[{"id":"030000005e0400008e02000014010000","name":"Pad"},{"id":"030000005e0400008e02000014010000#2","name":"Pad"}]' ;;
-  launch) echo "$POGUE_CONTROLLERS $POGUE_START $*" > "$D/started"; trap 'rm -f "$D/running"; exit 0' TERM; touch "$D/running"; while :; do sleep 0.05; done ;;
+  launch) echo "$POGUE_CONTROLLERS $POGUE_START $*" > "$D/started"; env > "$D/env"; trap 'rm -f "$D/running"; exit 0' TERM; touch "$D/running"; while :; do sleep 0.05; done ;;
 esac
 "#;
 
@@ -37,14 +37,14 @@ if os.path.exists(h + "/saves"): z.write(h + "/saves/one", "data/files/save")' "
 h, f = sys.argv[1:]; os.makedirs(h + "/saves"); open(h + "/saves/one", "wb").write(zipfile.ZipFile(f).read("data/files/save"))' "$H" "$2" && echo '[]' ;;
   packages) echo '[]' ;;
   purge) rm -rf "$H/data" ;;
-  launch) touch "$H/running"; while [ -f "$H/running" ]; do sleep 0.05; done ;;
+  launch) env > "$H/env"; touch "$H/running"; while [ -f "$H/running" ]; do sleep 0.05; done ;;
   stop) rm -f "$H/running" ;;
   --help) echo "launch PACKAGE [--controller ID] disablenet" >&2 ;;
 esac
 "#;
 
 const WINE: &str = r#"#!/bin/bash
-echo "$POGUE_CONTROLLERS $POGUE_START $*" > "$WINEPREFIX/started"; touch "$WINEPREFIX/running"
+echo "$POGUE_CONTROLLERS $POGUE_START $*" > "$WINEPREFIX/started"; env > "$WINEPREFIX/env"; touch "$WINEPREFIX/running"
 trap 'rm -f "$WINEPREFIX/running"; exit 0' TERM; for i in {1..600}; do sleep 0.05; done
 "#;
 const WINEBOOT: &str = r#"#!/bin/bash
@@ -136,6 +136,23 @@ impl Home {
     fn chosen(&self, key: &str, id: &str, name: &str) {
         self.write(".local/share/pogue/controllers.json", &format!(r#"{{"{key}":{{"controller":{{"id":"{id}","name":"{name}"}}}}}}"#));
     }
+}
+
+/// A Windows game in this prefix.
+fn windows_game(h: &Home, prefix: &str) {
+    for (f, t) in [("system.reg", "WINE REGISTRY Version 2\n\n[Software\\\\Kite Makers\\\\Kites] 1\n\"Path\"=\"C:\\\\Kites\"\n"), ("user.reg", "WINE REGISTRY Version 2\n"),
+                   ("drive_c/Kites/kites.exe", "MZ"), ("drive_c/Kites/save", "first"), ("drive_c/users/kim/x", "first"), ("drive_c/windows/a", "")] {
+        h.write(&format!("{prefix}/{f}"), t);
+    }
+    // (the head of a 64-bit program)
+    let mut exe = vec![0u8; 512];
+    for (at, what) in [(0, &b"MZ"[..]), (0x3c, &[0x80]), (0x80, b"PE\0\0\x64\x86"), (0x94, &[0xf0]), (0x98, &[0x0b, 0x02])] {
+        exe[at..at + what.len()].copy_from_slice(what);
+    }
+    std::fs::write(h.p(&format!("{prefix}/drive_c/Kites/kites.exe")), exe).unwrap();
+    let set = serde_json::json!({ "id": "kites", "title": "Kites", "exe": h.p(&format!("{prefix}/drive_c/Kites/kites.exe")), "prefix": h.p(prefix),
+                                  "kind": "Windows", "runner": "WinePogue", "created_prefix": true });
+    h.write(".local/share/pogue/windows/kites.json", &set.to_string());
 }
 
 #[test]
@@ -253,19 +270,7 @@ fn a_windows_game_twice() {
     h.write("wine/share/wine/uwp/uwptool.py", "print('[]')\n");
     h.write("wine/share/wine/uwp/runner", "net lan\n");
     let prefix = ".local/share/pogue/prefixes/apps/Kites";
-    for (f, t) in [("system.reg", "WINE REGISTRY Version 2\n\n[Software\\\\Kite Makers\\\\Kites] 1\n\"Path\"=\"C:\\\\Kites\"\n"), ("user.reg", "WINE REGISTRY Version 2\n"),
-                   ("drive_c/Kites/kites.exe", "MZ"), ("drive_c/Kites/save", "first"), ("drive_c/users/kim/x", "first"), ("drive_c/windows/a", "")] {
-        h.write(&format!("{prefix}/{f}"), t);
-    }
-    // (the head of a 64-bit program)
-    let mut exe = vec![0u8; 512];
-    for (at, what) in [(0, &b"MZ"[..]), (0x3c, &[0x80]), (0x80, b"PE\0\0\x64\x86"), (0x94, &[0xf0]), (0x98, &[0x0b, 0x02])] {
-        exe[at..at + what.len()].copy_from_slice(what);
-    }
-    std::fs::write(h.p(&format!("{prefix}/drive_c/Kites/kites.exe")), exe).unwrap();
-    let set = serde_json::json!({ "id": "kites", "title": "Kites", "exe": h.p(&format!("{prefix}/drive_c/Kites/kites.exe")), "prefix": h.p(prefix),
-                                  "kind": "Windows", "runner": "WinePogue", "created_prefix": true });
-    h.write(".local/share/pogue/windows/kites.json", &set.to_string());
+    windows_game(&h, prefix);
     let own = ".local/share/pogue/players/kites-2";
     let (runs, runs2) = (format!("{prefix}/running"), format!("{own}/running"));
 
@@ -318,6 +323,42 @@ fn a_dos_game() {
     let g = h.play(&given[1..], &format!("{prefix}/running"));
     assert!(h.notes().contains("takes given"));
     h.stop("win:kites", g);
+}
+
+/// The Xbox or PS button opens the in-game menu while Steam runs only when that is turned on, and never in Steam's gaming mode.
+#[test]
+fn the_home_button_with_steam() {
+    let h = Home::new("home");
+    let game = h.write(&playable("games/Kites.iso"), "x");
+    h.program(".local/share/pogue/xbox/runtime/xbox-pogue", CONSOLE);
+    h.write(".local/share/pogue/xbox/installed.json", r#"{"parts":{},"ready":true}"#);
+    h.write(".local/share/pogue/xbox/games.json", &format!(r#"{{"1":{{"path":"{}","name":"Kites","title_id":"00000001","version":1}}}}"#, game.display()));
+    h.program(".local/share/pogue/android/runtime/waydroid-pogue", ANDROID);
+    h.write(".local/share/pogue/android/installed.json", r#"{"parts":{},"ready":true}"#);
+    h.write(".local/share/waydroid-pogue/games/com.kites", "x");
+    for (p, t) in [("bin/wine", WINE), ("bin/wineboot", WINEBOOT), ("bin/wineserver", "#!/bin/sh\n")] {
+        h.program(&format!("wine/{p}"), t);
+    }
+    h.write("wine/share/wine/uwp/uwptool.py", "print('[]')\n");
+    let prefix = ".local/share/pogue/prefixes/apps/Kites";
+    windows_game(&h, prefix);
+    let games = [("xbox:1", ".local/share/pogue/xbox/data"), ("android:com.kites", ".local/share/waydroid-pogue"), ("win:kites", prefix)];
+    // (the third: turned off, but set for whatever started this Pogue)
+    for (settings, desktop, before, passed) in [("{}", "KDE", None, false), (r#"{"home_with_steam":true}"#, "KDE", None, true), ("{}", "KDE", Some("1"), false),
+                                                (r#"{"home_with_steam":true}"#, "gamescope", None, false)] {
+        h.write(".config/pogue/settings.json", settings);
+        for (id, data) in games {
+            let _ = std::fs::remove_file(h.p(&format!("{data}/env")));
+            let mut c = h.pogue(&["--run", id]);
+            c.env("XDG_CURRENT_DESKTOP", desktop).envs(before.map(|b| ("POGUE_OVERLAY_HOME_WITH_STEAM", b))).stdout(Stdio::null()).stderr(Stdio::null());
+            let game = c.spawn().unwrap();
+            h.wait(id, || h.there(&format!("{data}/running")));
+            let env = h.read(&format!("{data}/env"));
+            let has: Vec<&str> = env.lines().filter(|l| l.starts_with("POGUE_OVERLAY_HOME_WITH_STEAM")).collect();
+            assert!(env.contains("HOME=") && has == if passed { vec!["POGUE_OVERLAY_HOME_WITH_STEAM=1"] } else { vec![] }, "{id} {settings} {desktop}: {has:?}");
+            h.stop(id, game);
+        }
+    }
 }
 
 /// Where the shared folder can't be, everything is as without it.
