@@ -1,5 +1,6 @@
 //! Earlier saves in the window: the list of a game's copies, going back to one, and keeping one for good. The work is
 //! history.rs's.
+use super::notes::About;
 use super::theme::Listed;
 use super::dialogs::{Dialog, Outcome};
 use super::fonts::Weight;
@@ -89,11 +90,11 @@ impl Gui {
         let ended = e.back.as_ref().and_then(|b| b.lock().unwrap().take());
         match ended {
             Some(Ok(at)) => {
-                self.banner(Level::Success, t!("{title}: the saves are as they were on {date}", title = e.title, date = play::local_time_of(at, "%Y-%m-%d %H:%M")));
+                self.banner(About::Of("saves", e.title.clone()), Level::Success, t!("{title}: the saves are as they were on {date}", title = e.title, date = play::local_time_of(at, "%Y-%m-%d %H:%M")));
                 return Outcome::Close;
             }
             Some(Err(why)) => {
-                self.banner(Level::Error, t!("The saves couldn't be put back: {why}", why));
+                self.banner(About::Of("saves", e.title.clone()), Level::Error, t!("The saves couldn't be put back: {why}", why));
                 return Outcome::Close;
             }
             None => {}
@@ -165,7 +166,7 @@ impl Gui {
         }));
         if let Some((id, on)) = pin {
             if let Err(why) = s.history.pin(id, on) {
-                self.banner(Level::Error, why);
+                self.banner(About::Of("saves", e.title.clone()), Level::Error, why);
             }
             if let Some(shown) = e.looked.lock().unwrap().as_mut().and_then(|l| l.get_mut(e.chosen)) {
                 shown.index = s.history.load();

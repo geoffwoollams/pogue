@@ -1,5 +1,6 @@
 //! Windows games (not UWP) in the library: adding them from an installer, their program or their folder, choosing
 //! what an installer installed, their options, and removing them; and the games of other launchers' removal.
+use super::notes::About;
 use super::theme::Listed;
 use super::Dim;
 use super::Roomy;
@@ -694,7 +695,7 @@ impl Gui {
     pub(super) fn open_guest_os(&mut self, found: crate::guestos::Found) {
         let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
         if let Some(g) = wingames::load_all().into_iter().find(|g| g.os.as_ref().is_some_and(|o| canon(&o.disk) == canon(&found.disk))) {
-            self.banner(Level::Info, t!("{title} is in the library already.", title = g.title));
+            self.banner(About::File(found.disk.clone()), Level::Info, t!("{title} is in the library already.", title = g.title));
             return;
         }
         let title = crate::guestos::title(&found);
@@ -954,7 +955,7 @@ impl Gui {
         if reset_icon {
             let mut g = g.clone();
             if let Err(e) = wingames::reset_icon(&mut g) {
-                self.banner(Level::Error, e);
+                self.banner(About::Options(g.id.clone()), Level::Error, e);
             }
             self.win_edit = None;
             self.ctx.forget_all_images();
@@ -963,7 +964,9 @@ impl Gui {
         }
         if changed {
             if let Err(e) = g.save() {
-                self.banner(Level::Error, e);
+                self.banner(About::Options(g.id.clone()), Level::Error, e);
+            } else {
+                self.withdraw(&About::Options(g.id.clone()));
             }
         }
     }
@@ -1007,7 +1010,7 @@ impl Gui {
                 return Outcome::Close;
             }
             if ui.button(t!("Cancel")).clicked() {
-                self.banner(Level::Info, t!("What the installer installed is still in {prefix}; delete it if you don't need it.", prefix = inst.prefix.display()));
+                self.banner(About::File(inst.prefix.clone()), Level::Info, t!("What the installer installed is still in {prefix}; delete it if you don't need it.", prefix = inst.prefix.display()));
                 return Outcome::Close;
             }
             Outcome::Keep
@@ -1044,14 +1047,14 @@ impl Gui {
                 if let Some(cmd) = g.uninstall.clone() {
                     if ui.button(RichText::new(t!("Uninstall in {launcher}", launcher = crate::i18n::tr(g.source.label()))).bold()).clicked() {
                         if let Err(e) = crate::others::spawn_detached(&cmd) {
-                            self.banner(Level::Warning, e);
+                            self.banner(About::Of("launcher", g.id.clone()), Level::Warning, e);
                         }
                         return Outcome::Close;
                     }
                 } else if let Some(cmd) = g.open_launcher.clone() {
                     if ui.button(RichText::new(t!("Open {launcher}", launcher = crate::i18n::tr(g.source.label()))).bold()).clicked() {
                         if let Err(e) = crate::others::spawn_detached(&cmd) {
-                            self.banner(Level::Warning, e);
+                            self.banner(About::Of("launcher", g.id.clone()), Level::Warning, e);
                         }
                         return Outcome::Close;
                     }
@@ -1200,7 +1203,9 @@ impl Gui {
         if g.dos != before {
             let g = g.clone();
             if let Err(e) = g.save() {
-                self.banner(Level::Error, e);
+                self.banner(About::Options(g.id.clone()), Level::Error, e);
+            } else {
+                self.withdraw(&About::Options(g.id.clone()));
             }
         }
     }
@@ -1324,7 +1329,9 @@ impl Gui {
         if g.controls != before || g.dos.keys_only != keys_only_before {
             let g = g.clone();
             if let Err(e) = g.save() {
-                self.banner(Level::Error, e);
+                self.banner(About::Options(g.id.clone()), Level::Error, e);
+            } else {
+                self.withdraw(&About::Options(g.id.clone()));
             }
         }
     }
@@ -1519,7 +1526,7 @@ impl Gui {
         if reset_icon {
             let mut g = g.clone();
             if let Err(e) = wingames::reset_icon(&mut g) {
-                self.banner(Level::Error, e);
+                self.banner(About::Options(g.id.clone()), Level::Error, e);
             }
             self.win_edit = None;
             self.ctx.forget_all_images();
@@ -1528,7 +1535,9 @@ impl Gui {
         }
         if changed {
             if let Err(e) = g.save() {
-                self.banner(Level::Error, e);
+                self.banner(About::Options(g.id.clone()), Level::Error, e);
+            } else {
+                self.withdraw(&About::Options(g.id.clone()));
             }
             // (its processes are elsewhere)
             if g.runner != runner_before {

@@ -743,6 +743,13 @@ pub mod tests {
                 if code.starts_with("//") || line.contains("// not translated") {
                     continue;
                 }
+                // (what a notice is about isn't shown)
+                let mut line = line.to_string();
+                for about in ["About::Topic(\"", "About::Of(\"", "About::update(\""] {
+                    if let Some((before, after)) = line.split_once(about) {
+                        line = format!("{before}{}", after.split_once('"').map_or("", |a| a.1));
+                    }
+                }
                 for call in SHOWS {
                     let Some(p) = line.find(call) else { continue };
                     let after = &line[p + call.len()..];

@@ -1,5 +1,6 @@
 //! "Shared libraries": the computers connected with this one, connecting with another, their games to look through and get,
 //! and the line that says who is copying what from here. The work is net/family.rs's.
+use super::notes::About;
 use super::dialogs::{Dialog, Outcome};
 use super::fonts::Weight;
 use super::theme::{Dim, Roomy};
@@ -116,7 +117,7 @@ impl Gui {
         for h in self.hub.family.happened() {
             self.family.looked = None;
             match h {
-                Happened::Ended(name) => self.banner(Level::Info, t!("{name} isn't connected with this computer any more: you no longer see each other's games.", name)),
+                Happened::Ended(name) => self.banner(About::Person(name.clone()), Level::Info, t!("{name} isn't connected with this computer any more: you no longer see each other's games.", name)),
             }
         }
         let came = self.hub.family.arrived();
@@ -143,7 +144,7 @@ impl Gui {
     pub(super) fn family_ask_gone(&mut self, key: &str) {
         if let Some(i) = self.family.asks.iter().position(|a| a.asked.key == key && a.code.is_none()) {
             let a = self.family.asks.remove(i);
-            self.banner(Level::Info, t!("{name} doesn't want to connect any more.", name = a.asked.name));
+            self.banner(About::Person(a.asked.name.clone()), Level::Info, t!("{name} doesn't want to connect any more.", name = a.asked.name));
         }
     }
 
@@ -296,7 +297,7 @@ impl Gui {
                 ui.horizontal(|ui| {
                     if ui.button(RichText::new(t!("Disconnect")).color(super::theme::red(ui))).clicked() {
                         if let Err(e) = family::disconnect(&self.hub, &c) {
-                            self.banner(Level::Error, e);
+                            self.banner(About::Person(c.name.clone()), Level::Error, e);
                         }
                         self.family.looked = None;
                         *page = Page::All;

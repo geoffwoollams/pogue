@@ -2,6 +2,7 @@
 //! Ctrl+click), the transfers offered to this Pogue (a window asking whether to accept, with the pairing code once
 //! accepted from a computer not trusted yet), the code typed when sending, and Settings' Network section. The work is
 //! crate::net's.
+use super::notes::About;
 use super::theme::Listed;
 use super::dialogs::{Dialog, Outcome};
 use super::fonts::Weight;
@@ -94,7 +95,7 @@ impl Gui {
                 crate::net::Event::OfferGone(transfer) => {
                     if let Some(i) = self.net_offers.iter().position(|o| o.inc.transfer == transfer && o.code.is_none()) {
                         let o = self.net_offers.remove(i);
-                        self.banner(Level::Info, t!("{name} took back its offer.", name = o.inc.name));
+                        self.banner(About::Person(o.inc.name.clone()), Level::Info, t!("{name} took back its offer.", name = o.inc.name));
                     }
                 }
             }

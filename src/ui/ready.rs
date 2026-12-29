@@ -4,15 +4,17 @@
 //! One card over the library's foot shows how far each of them is (the welcome screen has the same in it), small if the
 //! player folds it, and gone once all of it is there. Their updates have the same tiles, in the same card and in Settings.
 use super::fonts::Weight;
+use super::notes::About;
 use super::{theme, Gui};
 use crate::jobs::{Job, JobState};
 use crate::consoles::Console;
+use crate::runners::Family;
 use crate::{android, setup};
 use std::sync::{Arc, Mutex};
 use eframe::egui::{self, Color32, Pos2, Rect, RichText, Stroke, Vec2};
 
 /// How long the card stays once everything is there.
-const STAY: f64 = 6.0;
+const STAY: f64 = 7.0;
 /// From the last download's end to another try of what failed, in seconds.
 const PAUSE: f64 = 5.0;
 const TILE: f32 = 116.0;
@@ -108,6 +110,32 @@ enum Now {
     Never(String),
 }
 
+/// How long the card still stays once there is nothing left to do or to answer.
+#[derive(Default, Debug)]
+struct Stay {
+    /// Since when that is so, and nobody did anything in the card.
+    since: Option<f64>,
+}
+
+impl Stay {
+    /// The seconds that are left at the time `now` (None: it isn't over). `used`: the player just did something in it.
+    fn left(&mut self, now: f64, over: bool, used: bool) -> Option<f64> {
+        if !over {
+            self.since = None;
+            return None;
+        }
+        if used {
+            self.since = Some(now);
+        }
+        Some((STAY - (now - *self.since.get_or_insert(now))).max(0.0))
+    }
+}
+
+/// Whether nothing is left to do: all of it is there, or can't be here.
+fn over(all: &[(Kind, Now)]) -> bool {
+    all.iter().all(|(_, n)| matches!(n, Now::Done | Now::Never(_)))
+}
+
 #[derive(Default)]
 pub(super) struct Available {
     pub wine: Option<crate::github::Release>,
@@ -133,7 +161,7 @@ pub(super) struct Ready {
     furthest: f32,
     /// How far the newer Windows games' downloads were last said to be: each file's start says nothing.
     modern: Option<f32>,
-    done_at: Option<f64>,
+    stay: Stay,
     setup: Option<usize>,
     /// Each console's.
     pub(super) consoles: [Option<usize>; Console::ALL.len()],
@@ -147,6 +175,8 @@ pub(super) struct Ready {
     /// The card is about updates of what is here already, and what each kind's is: wine-pogue's (the others' are above).
     updating: bool,
     pub(super) wine: Option<usize>,
+    /// The other runners' for Windows games.
+    pub(super) runners: [Option<usize>; Family::ALL.len()],
     /// The wine-pogue being put in place, for another try.
     pub(super) release: Option<crate::github::Release>,
     /// Updates that wait for the player to start them.
@@ -158,8 +188,8 @@ pub(super) struct Ready {
 impl Ready {
     /// The card for updates, from its start.
     fn update_card(&mut self) {
-        (self.updating, self.showing, self.small, self.furthest, self.done_at) = (true, true, false, 0.0, None);
-        (self.setup, self.android, self.wine, self.consoles) = (None, None, None, Default::default());
+        (self.updating, self.showing, self.small, self.furthest, self.stay) = (true, true, false, 0.0, Stay::default());
+        (self.setup, self.android, self.wine, self.consoles, self.runners) = (None, None, None, Default::default(), Default::default());
         (self.again, self.again_at) = (false, None);
     }
 
@@ -310,23 +340,36 @@ impl Gui {
     /// An update of what games run on has begun: `set` says whose. The card shows it (the first downloads' card, if that is
     /// there still).
     pub(super) fn show_update(&mut self, set: impl FnOnce(&mut Ready)) {
-        let busy = [self.ready.wine, self.ready.android].into_iter().chain(self.ready.consoles).any(|id| self.job(id).is_some_and(|j| matches!(j.state, JobState::Queued | JobState::Running)));
+        let r = &self.ready;
+        let going = |id: &Option<usize>| self.job(*id).is_some_and(|j| matches!(j.state, JobState::Queued | JobState::Running));
+        let busy = [r.wine, r.android, r.setup].iter().chain(&r.consoles).chain(&r.runners).any(going);
+        // (what a new wine-pogue needs is part of its update)
+        let setup = r.setup.filter(|id| going(&Some(*id)));
         if !self.ready.showing || self.ready.updating && !busy {
             self.ready.update_card();
+            self.ready.setup = setup;
         }
-        self.ready.done_at = None;
         set(&mut self.ready);
+        if self.ready.updating {
+            self.banners.retain(|b| !matches!(&b.about, About::Update(what) if what != "Pogue"));
+        }
     }
 
     fn update_again(&mut self, kinds: &[Kind]) {
         let failed = |id: Option<usize>| self.job(id).is_some_and(|j| matches!(j.state, JobState::Failed(_)));
         let wine = kinds.contains(&Kind::Windows) && failed(self.ready.wine);
         let android = kinds.contains(&Kind::Android) && failed(self.ready.android);
+        let setup = kinds.contains(&Kind::Windows) && self.job(self.ready.setup).is_some_and(|j| setup_failed(j).is_some());
+        let runners: Vec<Family> = Family::ALL.into_iter().filter(|f| kinds.contains(&Kind::Windows) && failed(self.ready.runners[*f as usize])).collect();
         let consoles: Vec<Console> = kinds.iter().flat_map(|k| k.consoles()).copied().filter(|c| failed(self.ready.consoles[*c as usize])).collect();
         self.ready.available.android |= android;
         self.ready.available.consoles.extend(consoles);
+        self.runners.available.extend(runners);
         if wine {
             self.ready.available.wine = self.ready.release.clone();
+        }
+        if setup {
+            self.first_setup();
         }
         kinds.iter().for_each(|k| self.update_kind(*k));
     }
@@ -334,7 +377,12 @@ impl Gui {
     /// Start this kind's updates that wait for the player.
     fn update_kind(&mut self, k: Kind) {
         match k {
-            Kind::Windows => if let Some(rel) = self.ready.available.wine.clone() { self.update_runner_in_background(rel) },
+            Kind::Windows => {
+                if let Some(rel) = self.ready.available.wine.clone() {
+                    self.update_runner_in_background(rel);
+                }
+                self.runners.available.clone().into_iter().for_each(|f| self.runner_set_up(f));
+            }
             Kind::Android => if self.ready.available.android { self.android_update() },
             _ => {
                 let on = &self.ready.available.consoles;
@@ -347,7 +395,7 @@ impl Gui {
     /// The first setup's job, started by first_setup.
     pub(super) fn ready_setup(&mut self, job: usize) {
         self.ready.setup = Some(job);
-        // (after a wine-pogue update it only fetches what is new: a notice says so, not the card)
+        // (after a wine-pogue update it only fetches what is new: a notice says so, unless the card is there)
         self.ready.showing |= !self.state.first_setup_done;
     }
 
@@ -362,7 +410,7 @@ impl Gui {
         if !r.showing {
             return Vec::new();
         }
-        [r.setup.filter(|_| !r.updating), r.wine, r.android].into_iter().chain(r.consoles).flatten().collect()
+        [r.setup, r.wine, r.android].into_iter().chain(r.consoles).chain(r.runners).flatten().collect()
     }
 
     fn no_android(&mut self) -> Option<String> {
@@ -406,7 +454,17 @@ impl Gui {
         let mut all = Vec::new();
         for k in Kind::ALL {
             let now = match k {
-                Kind::Windows if self.rt.installed() => job(r.wine).filter(|_| on.wine.is_none()).unwrap_or_else(|| idle(on.wine.is_some())),
+                Kind::Windows if self.rt.installed() => {
+                    let asks = on.wine.is_some() || !self.runners.available.is_empty();
+                    let setup = self.job(r.setup).and_then(setup_failed).map(Now::Failed).or_else(|| job(r.setup));
+                    let mut parts: Vec<_> = job(r.wine).map(|n| (WINE, n)).into_iter().chain(setup.map(|n| (OLD + NEW, n))).collect();
+                    parts.extend(Family::ALL.into_iter().filter_map(|f| Some((f.size() as f32 / 1e6, job(r.runners[f as usize])?))));
+                    match together(parts) {
+                        Now::Done => idle(asks),
+                        Now::Failed(_) if asks => Now::Available,
+                        n => n,
+                    }
+                }
                 Kind::Android if android::installed() => job(r.android).filter(|_| !on.android).unwrap_or_else(|| idle(on.android)),
                 Kind::Windows | Kind::Android => continue,
                 _ => {
@@ -434,7 +492,7 @@ impl Gui {
     /// Whether this kind has an update in the card.
     fn has_update(&self, k: Kind) -> bool {
         match k {
-            Kind::Windows => self.ready.wine.is_some(),
+            Kind::Windows => self.ready.wine.is_some() || self.ready.setup.is_some() || self.ready.runners.iter().any(Option::is_some),
             Kind::Android => self.ready.android.is_some(),
             _ => k.consoles().iter().any(|c| self.ready.consoles[*c as usize].is_some()),
         }
@@ -481,9 +539,11 @@ impl Gui {
         }
         let no_android = self.no_android();
         let of = |j: Option<&Job>, here: bool| match j.map(|j| (&j.state, j)) {
-            _ if here => Now::Done,
             Some((JobState::Running, j)) => Now::Busy(j.progress, j.step.clone()),
             Some((JobState::Failed(e), _)) => Now::Failed(e.clone()),
+            // (its update, begun beside the first downloads)
+            Some((JobState::Queued, _)) => Now::Waiting,
+            _ if here => Now::Done,
             _ => Now::Waiting,
         };
         let no_bios = Console::Ps2.installed() && !self.has_bios();
@@ -505,7 +565,10 @@ impl Gui {
             *far = far.or(self.ready.modern);
         }
         let wine = of(self.job(self.runtime_job.as_ref().map(|(id, _)| *id)), self.rt.installed());
-        let windows = together(vec![(WINE, wine), (OLD, part(setup::Part::Retro)), (NEW, modern.clone())]);
+        let mut windows = vec![(WINE, wine), (OLD, part(setup::Part::Retro)), (NEW, modern.clone())];
+        windows.extend([(WINE, self.ready.wine)].into_iter().chain(Family::ALL.into_iter().map(|f| (f.size() as f32 / 1e6, self.ready.runners[f as usize])))
+            .filter_map(|(size, id)| Some((size, of(Some(self.job(id)?), true)))));
+        let windows = together(windows);
         let there = |c: &Console| !c.may_not_be_out() || c.installed() || c.unsupported().is_some() || self.ready.consoles[*c as usize].is_some();
         let consoles = |k: Kind| together(k.consoles().iter().filter(|c| there(c)).map(|c| {
             let now = c.unsupported().map_or_else(|| of(self.job(self.ready.consoles[*c as usize]), c.installed()), Now::Never);
@@ -549,6 +612,11 @@ impl Gui {
         })).collect()
     }
 
+    /// The card is there, about updates.
+    pub(super) fn updates_card(&self) -> bool {
+        self.ready.showing && self.ready.updating
+    }
+
     pub(super) fn ready_shows(&self) -> bool {
         self.ready.showing
     }
@@ -561,25 +629,19 @@ impl Gui {
         let updating = self.ready.updating;
         let all = if updating { self.updates() } else { self.how_far() };
         let all = self.not_final(all);
-        let now = ui.input(|i| i.time);
-        let busy = all.iter().any(|(_, n)| matches!(n, Now::Waiting | Now::Busy(..) | Now::Again(_)));
+        // (still looking: more may come)
+        let busy = all.iter().any(|(_, n)| matches!(n, Now::Waiting | Now::Busy(..) | Now::Again(_) | Now::Looking));
+        let asks = all.iter().any(|(_, n)| *n == Now::Available);
         let failed = all.iter().any(|(_, n)| matches!(n, Now::Failed(_)));
         // (what is missing is said once: the card then stays until it is closed)
         let needs = all.iter().any(|(_, n)| matches!(n, Now::Needs(_)));
-        if !busy && !failed && !needs {
-            let since = *self.ready.done_at.get_or_insert(now);
-            if now - since > STAY {
-                self.ready.showing = false;
-                return;
-            }
-            ui.ctx().request_repaint_after(std::time::Duration::from_millis(250));
-        }
         // (nothing runs any more, and something is missing: seen even if the card was folded)
         let small = self.ready.small && busy;
         // (of the updates only those there are)
         let counted: Vec<_> = all.iter().filter(|(k, n)| !updating || self.has_update(*k) || matches!(n, Now::Waiting | Now::Busy(..) | Now::Again(_))).cloned().collect();
         self.ready.furthest = self.ready.furthest.max(whole(&counted));
-        let whole = self.ready.furthest;
+        // (never at the end before all of it is)
+        let whole = if busy { self.ready.furthest.min(0.99) } else { self.ready.furthest };
         let (fill, edge, text) = theme::banner(ui, if failed && !busy { super::Level::Warning } else { super::Level::Info });
         let fold = |ui: &mut egui::Ui, label: &str, hover: &str| ui.add(egui::Button::new(label).min_size(theme::BAR_ICON)).on_hover_text(hover).clicked();
         if small {
@@ -599,7 +661,7 @@ impl Gui {
             return;
         }
         let (mut close, mut again, mut elsewhere) = (false, false, false);
-        egui::Frame::default().fill(fill).stroke(Stroke::new(1.0, edge)).corner_radius(12.0).inner_margin(egui::Margin::symmetric(16, 12)).show(ui, |ui| {
+        let card = egui::Frame::default().fill(fill).stroke(Stroke::new(1.0, edge)).corner_radius(12.0).inner_margin(egui::Margin::symmetric(16, 12)).show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -612,7 +674,7 @@ impl Gui {
                         elsewhere = failed && !updating && self.arcade.is_none() && ui.button(t!("Get it from another computer…")).clicked();
                     }
                     ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                        let title = if updating && busy { t!("Updating what your games run on") } else if updating && failed { t!("Some updates didn't finish") } else if updating { t!("The updates are in place") } else if busy { t!("Getting Pogue ready for every kind of game") } else if failed { t!("Some downloads didn't finish") } else { t!("Everything is ready to play") };
+                        let title = if updating && busy { t!("Updating what your games run on") } else if updating && failed { t!("Some updates didn't finish") } else if updating && asks { t!("Update available") } else if updating { t!("The updates are in place") } else if busy { t!("Getting Pogue ready for every kind of game") } else if failed { t!("Some downloads didn't finish") } else { t!("Everything is ready to play") };
                         ui.add(egui::Label::new(RichText::new(title).title().size(super::theme::SUBTITLE).color(text)).truncate().selectable(false));
                     });
                 });
@@ -623,7 +685,12 @@ impl Gui {
             }
             ui.add_space(8.0);
             self.ready_tiles(ui, &all, text);
-        });
+        }).response.rect;
+        let reading = self.output_job.is_some_and(|id| self.ready_jobs().contains(&id));
+        let left = self.ready.stay.left(ui.input(|i| i.time), over(&all), reading || used(ui, card));
+        if let Some(left) = left {
+            ui.ctx().request_repaint_after(std::time::Duration::from_secs_f64(left));
+        }
         if elsewhere {
             self.open_family();
         } else if again && updating {
@@ -636,8 +703,9 @@ impl Gui {
             (self.ready.small, self.ready.furthest) = (false, 0.0);
         } else if close && busy {
             self.ready.small = true;
-        } else if close {
+        } else if close || left == Some(0.0) {
             self.ready.showing = false;
+            self.ready.tried |= std::env::var_os("POGUE_TEST_READY").is_some();
         }
         ui.add_space(6.0);
     }
@@ -674,7 +742,10 @@ impl Gui {
                                 update = Some(*k);
                                 None
                             }
-                            Kind::Windows if self.ready.updating => self.ready.wine,
+                            Kind::Windows if self.ready.updating => {
+                                let jobs = || [self.ready.wine, self.ready.setup].into_iter().chain(self.ready.runners).flatten();
+                                jobs().find(|id| self.job(Some(*id)).is_some_and(|j| !matches!(j.state, JobState::Done(_)))).or(jobs().next())
+                            }
                             // (wine-pogue comes first, the rest once it is there)
                             Kind::Windows => self.runtime_job.as_ref().map(|(id, _)| *id).or(self.ready.setup),
                             // (asked for once nothing is left to download)
@@ -716,6 +787,25 @@ impl Gui {
     /// Whether the first setup has gone through for this wine-pogue version.
     pub(super) fn setup_done(&self) -> bool {
         self.state.first_setup_done && self.state.first_setup_for.is_some() && self.state.first_setup_for == self.rt.wine_version()
+    }
+}
+
+/// Whether the player does something in the card at `rect`: the pointer moves, turns or presses there, or the keyboard or a
+/// controller goes through it. (A pointer left lying there does nothing.)
+fn used(ui: &egui::Ui, rect: Rect) -> bool {
+    let ctx = ui.ctx();
+    let focused = ctx.memory(|m| m.focused()).and_then(|id| ctx.read_response(id)).is_some_and(|r| rect.intersects(r.rect));
+    let (at, moves, keys) = ctx.input(|i| (i.pointer.latest_pos(), i.pointer.delta() != Vec2::ZERO || i.pointer.any_down() || i.smooth_scroll_delta != Vec2::ZERO,
+                                           i.events.iter().any(|e| matches!(e, egui::Event::Key { .. }))));
+    moves && at.is_some_and(|p| rect.contains(p)) || keys && focused
+}
+
+/// Why the first setup's job didn't get all of what Windows games need, if so.
+fn setup_failed(j: &Job) -> Option<String> {
+    match &j.state {
+        JobState::Failed(e) => Some(e.clone()),
+        JobState::Done(_) => j.warnings.iter().find(|w| [setup::Part::Retro, setup::Part::Modern].iter().any(|p| **w == p.failed())).cloned(),
+        _ => None,
     }
 }
 
@@ -979,6 +1069,38 @@ mod tests {
         assert_eq!(of([Now::Done, no(), no()]), Some(vec![Kind::Xbox, Kind::Android]));
         assert_eq!(of([Now::Done, no(), Now::Never(String::new())]), Some(vec![Kind::Xbox]));
         assert_eq!(of([Now::Done, Now::Needs(String::new()), Now::Done]), None);
+    }
+
+    #[test]
+    fn the_card_goes_seven_seconds_after_all_is_done() {
+        let mut stay = Stay::default();
+        assert_eq!(stay.left(10.0, false, false), None);
+        assert_eq!(stay.left(100.0, true, false), Some(7.0));
+        assert_eq!(stay.left(104.0, true, false), Some(3.0));
+        assert!(stay.left(106.9, true, false).is_some_and(|l| l > 0.0));
+        assert_eq!(stay.left(107.0, true, false), Some(0.0));
+        assert_eq!(stay.left(500.0, true, false), Some(0.0));
+    }
+
+    #[test]
+    fn the_card_stays_for_who_uses_it() {
+        let mut stay = Stay::default();
+        stay.left(0.0, true, false);
+        assert_eq!(stay.left(6.0, true, true), Some(7.0));
+        assert_eq!(stay.left(12.0, true, false), Some(1.0));
+        // more to do after all: from the start once that is done
+        assert_eq!(stay.left(12.5, false, false), None);
+        assert_eq!(stay.left(13.0, false, true), None);
+        assert_eq!(stay.left(20.0, true, false), Some(7.0));
+    }
+
+    #[test]
+    fn the_card_stays_while_something_is_left() {
+        let of = |n: Now| over(&[(Kind::Windows, Now::Done), (Kind::Xbox, n), (Kind::Android, Now::Never(String::new()))]);
+        assert!(of(Now::Done));
+        for n in [Now::Looking, Now::Available, Now::Waiting, Now::Busy(Some(1.0), String::new()), Now::Needs(String::new()), Now::Failed(String::new()), Now::Again(String::new())] {
+            assert!(!of(n.clone()), "{n:?}");
+        }
     }
 
     #[test]

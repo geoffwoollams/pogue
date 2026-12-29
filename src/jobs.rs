@@ -361,8 +361,8 @@ impl Jobs {
         id
     }
 
-    /// Apply events from the jobs; returns the UI events and the jobs that just finished.
-    pub fn poll(&mut self) -> (Vec<UiEvent>, Vec<(String, Result<String, String>)>) {
+    /// Apply events from the jobs; returns the UI events, each with its job, and the jobs that just finished.
+    pub fn poll(&mut self) -> (Vec<(usize, UiEvent)>, Vec<(String, Result<String, String>)>) {
         let mut ui = Vec::new();
         let mut finished = Vec::new();
         while let Ok((id, e)) = self.rx.try_recv() {
@@ -381,7 +381,7 @@ impl Jobs {
                 Event::Progress(p) => job.progress = p,
                 Event::Stage(n) => job.stage = n,
                 Event::Warning(w) => job.warnings.push(w),
-                Event::Ui(u) => ui.push(u),
+                Event::Ui(u) => ui.push((id, u)),
                 Event::Finished(r) => {
                     job.progress = None;
                     match &r {

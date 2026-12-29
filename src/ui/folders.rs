@@ -1,5 +1,6 @@
 //! Library folders in the window: choosing them in Settings, giving what they have to the library as it is found, and the
 //! list of what can be installed from them. The looking is folders.rs's.
+use super::notes::About;
 use super::dialogs::{Dialog, Outcome};
 use super::fonts::Weight;
 use super::{Dim, Gui, Level, Pick};
@@ -87,7 +88,7 @@ impl Gui {
             };
             match Watched::new(root.clone(), told) {
                 Ok(w) => self.folders.list.push(w),
-                Err(e) => self.banner(Level::Error, t!("{name}: {message}", name = root.display(), message = e)),
+                Err(e) => self.banner(About::File(root.clone()), Level::Error, t!("{name}: {message}", name = root.display(), message = e)),
             }
         }
     }
@@ -111,8 +112,8 @@ impl Gui {
     pub(super) fn folder_chosen(&mut self, p: PathBuf) {
         let in_games = self.games_folder_watched().filter(|g| fits(&p, std::slice::from_ref(g)).is_err());
         match in_games.map_or_else(|| fits(&p, &self.settings.library_folders), Err) {
-            Err(outer) if outer == p => self.banner(Level::Info, t!("{folder} is looked through already.", folder = p.display())),
-            Err(outer) => self.banner(Level::Info, t!("{folder} is looked through already, with {outer}.", folder = p.display(), outer = outer.display())),
+            Err(outer) if outer == p => self.banner(About::File(p.clone()), Level::Info, t!("{folder} is looked through already.", folder = p.display())),
+            Err(outer) => self.banner(About::File(p.clone()), Level::Info, t!("{folder} is looked through already, with {outer}.", folder = p.display(), outer = outer.display())),
             Ok(inner) => {
                 self.settings.library_folders.retain(|l| !inner.contains(l));
                 self.settings.library_folders.push(p);
@@ -158,8 +159,8 @@ impl Gui {
             self.scan_others();
             match std::mem::take(&mut self.folders.new).as_slice() {
                 [] => {}
-                [title] => self.banner(Level::Success, t!("{title} was added from your folders", title)),
-                all => self.banner(Level::Success, tn!(all.len(), "{n} game was added from your folders", "{n} games were added from your folders")),
+                [title] => self.banner(About::Topic("added"), Level::Success, t!("{title} was added from your folders", title)),
+                all => self.banner(About::Topic("added"), Level::Success, tn!(all.len(), "{n} game was added from your folders", "{n} games were added from your folders")),
             }
         }
         // back at the window: another computer may have changed what is in a network folder
@@ -314,7 +315,7 @@ impl Gui {
         #[cfg(feature = "dev")]
         if let Some(d) = p.as_ref().filter(|d| !crate::dev::may_have_games(d)) {
             // not translated: PogueDev's
-            return self.banner(Level::Error, format!("{} isn't empty, or the regular Pogue has games in it: PogueDev needs a folder of its own", d.display()));
+            return self.banner(About::Topic("games folder"), Level::Error, format!("{} isn't empty, or the regular Pogue has games in it: PogueDev needs a folder of its own", d.display()));
         }
         crate::gamesdir::choose(&mut self.settings, p);
         self.settings.save();

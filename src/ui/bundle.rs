@@ -1,5 +1,6 @@
 //! .pogue bundles in the window: games picked in the library (Ctrl+click) exported into one, and a bundle opened or
 //! dropped on the window listed for adding (crate::bundle does the work).
+use super::notes::About;
 use super::dialogs::Outcome;
 use super::fonts::Weight;
 use super::{Dim, Gui, Level, Pick, Roomy};
@@ -50,12 +51,12 @@ impl Gui {
     /// A bundle opened or dropped: its games listed for adding.
     pub(super) fn open_bundle(&mut self, path: PathBuf) {
         match crate::bundle::read(&path) {
-            Ok(manifest) if manifest.games.is_empty() => self.banner(Level::Warning, t!("{file} has no games in it.", file = path.display())),
+            Ok(manifest) if manifest.games.is_empty() => self.banner(About::File(path.clone()), Level::Warning, t!("{file} has no games in it.", file = path.display())),
             Ok(manifest) => {
                 let rows = manifest.games.iter().map(|g| (true, g.title.clone())).collect();
                 self.ask(super::dialogs::Dialog::ImportBundle { path, manifest, rows, launcher: self.settings.install_launcher });
             }
-            Err(e) => self.banner(Level::Error, e),
+            Err(e) => self.banner(About::File(path.clone()), Level::Error, e),
         }
     }
 

@@ -1,4 +1,5 @@
 //! What PogueDev's window has besides Pogue's (dev.rs): its sign in the top bar, and its page in Settings.
+use super::notes::About;
 use super::{dialogs::Dialog, fonts::Weight, theme::{Dim, Roomy}, Gui, Level};
 use crate::dev::{builds, copy, state, Choices};
 use crate::{dev, paths};
@@ -37,7 +38,7 @@ impl Gui {
     pub(super) fn dev_checks(&mut self, asked: bool) -> bool {
         if let Ok(said) = std::env::var("POGUE_DEV_SAID") {
             std::env::remove_var("POGUE_DEV_SAID");
-            self.banner(Level::Info, said);
+            self.banner(About::Topic("dev"), Level::Info, said);
         }
         // (a test's picture has nothing to do with this computer's builds)
         if std::env::var_os("POGUE_TEST_SCREENSHOT").is_none() {
@@ -48,7 +49,7 @@ impl Gui {
         }
         *self.checks.lock().unwrap() = super::Checks { began: true, over: true, ..Default::default() };
         if !self.rt.installed() && self.rt.managed() {
-            self.banner(Level::Info, "wine-pogue isn't here yet: choose the folder with the runners' repositories (Settings, Development), or download the released one with Check for updates (Settings, Updates)");
+            self.banner(About::Topic("dev"), Level::Info, "wine-pogue isn't here yet: choose the folder with the runners' repositories (Settings, Development), or download the released one with Check for updates (Settings, Updates)");
         }
         false
     }
@@ -64,11 +65,11 @@ impl Gui {
     /// Something that starts PogueDev over: its window closes for it.
     fn dev_over(&mut self, args: &[&str]) {
         if !self.running.is_empty() || self.jobs.busy() {
-            self.banner(Level::Warning, "A game or a job is still running: close it first");
+            self.banner(About::Topic("dev"), Level::Warning, "A game or a job is still running: close it first");
             return;
         }
         let e = state::from_window(args);
-        self.banner(Level::Error, e);
+        self.banner(About::Topic("dev"), Level::Error, e);
     }
 
     pub(super) fn dev_settings(&mut self, ui: &mut egui::Ui) {
@@ -156,7 +157,7 @@ impl Gui {
                 None => super::shade::turning(ui, None),
                 Some(Err(e)) => {
                     self.dev_page.asked_games = false;
-                    self.banner(Level::Error, e.clone());
+                    self.banner(About::Topic("dev"), Level::Error, e.clone());
                     ui.label(e)
                 }
                 Some(Ok(all)) => {
@@ -191,7 +192,7 @@ impl Gui {
                     self.dev_page.sure = None;
                     if what[0] == "forget" {
                         if let Err(e) = state::forget(&what[1]) {
-                            self.banner(Level::Error, e);
+                            self.banner(About::Topic("dev"), Level::Error, e);
                         }
                     } else {
                         self.dev_over(&what.iter().map(String::as_str).collect::<Vec<_>>());
@@ -242,8 +243,8 @@ impl Gui {
                     if ui.add_enabled(!version.is_empty(), egui::Button::new("Choose the new program…")).clicked() {
                         if let Some(f) = rfd::FileDialog::new().pick_file() {
                             match dev::rehearsal::set(&version, &f) {
-                                Ok(said) => self.banner(Level::Info, said),
-                                Err(e) => self.banner(Level::Error, e),
+                                Ok(said) => self.banner(About::Topic("dev"), Level::Info, said),
+                                Err(e) => self.banner(About::Topic("dev"), Level::Error, e),
                             }
                             return;
                         }
@@ -268,7 +269,7 @@ impl Gui {
                 }
             });
             if let Err(e) = r {
-                self.banner(Level::Error, e);
+                self.banner(About::Topic("dev"), Level::Error, e);
             }
             if choices.sources != before.sources || choices.released != before.released {
                 self.dev_page.asked = false;
@@ -278,7 +279,7 @@ impl Gui {
         if let Some(dirs) = test {
             self.settings.save();
             if let Err(e) = dev::add_test_games(dirs) {
-                self.banner(Level::Error, e);
+                self.banner(About::Topic("dev"), Level::Error, e);
             }
             self.settings = crate::settings::Settings::load();
         }

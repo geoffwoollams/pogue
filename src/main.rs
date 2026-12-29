@@ -765,7 +765,7 @@ fn main() {
                 loop {
                     let (ui, fin) = jobs.poll();
                     for e in ui {
-                        if let jobs::UiEvent::IsoInstalled(inst) = e {
+                        if let (_, jobs::UiEvent::IsoInstalled(inst)) = e {
                             for c in inst.candidates {
                                 println!("FOUND {} {} at {} (from {})", c.info.name, c.info.version, c.dir.display(), c.how);
                             }

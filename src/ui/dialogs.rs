@@ -1,4 +1,5 @@
 //! Dialogs: installing, ISO steps, uninstalling, versions, settings, self-install and self-update.
+use super::notes::About;
 use super::{theme, Dim, Listed};
 use super::Roomy;
 use super::fonts::Weight;
@@ -225,7 +226,7 @@ impl Gui {
                         if ui.button(t!("Send")).clicked() {
                             let wine = self.rt.wine_version().unwrap_or_else(|| "?".into());
                             crate::crash_report::submit_with(&app, &wine, &log, crate::crash_report::Kind::Log, note);
-                            self.banner(Level::Info, t!("Thanks: the log has been sent."));
+                            self.banner(About::Topic("report"), Level::Info, t!("Thanks: the log has been sent."));
                             return Outcome::Close;
                         }
                         if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
@@ -467,8 +468,8 @@ impl Gui {
                 ui.horizontal(|ui| {
                     if ui.button(RichText::new(t!("Remove")).color(theme::red(ui))).clicked() {
                         match selfinstall::uninstall() {
-                            Ok(()) => self.banner(Level::Info, t!("Pogue is no longer in the menu. This window keeps running until you close it.")),
-                            Err(e) => self.banner(Level::Error, e),
+                            Ok(()) => self.banner(About::Topic("pogue"), Level::Info, t!("Pogue is no longer in the menu. This window keeps running until you close it.")),
+                            Err(e) => self.banner(About::Topic("pogue"), Level::Error, e),
                         }
                         return Outcome::Close;
                     }
@@ -738,7 +739,7 @@ impl Gui {
             if ui.button(t!("Cancel")).clicked() {
                 crate::iso::forget_disc(&inst.image);
                 if !paths::is_shared_prefix(&inst.prefix) {
-                    self.banner(Level::Info, t!("The installer's prefix is still in {folder}; delete it if you don't need it.", folder = inst.prefix.display()));
+                    self.banner(About::File(inst.prefix.clone()), Level::Info, t!("The installer's prefix is still in {folder}; delete it if you don't need it.", folder = inst.prefix.display()));
                 }
                 return Outcome::Close;
             }
@@ -1089,7 +1090,7 @@ impl Gui {
         let mut on = autostart::is_on(PLAYER);
         if super::check(ui, &mut on, t!("Start Pogue when you log in")).changed() {
             if let Err(e) = autostart::set(PLAYER, on) {
-                self.banner(Level::Error, e);
+                self.banner(About::Topic("autostart"), Level::Error, e);
             }
         }
         if on && crate::background::stays(&self.settings) {

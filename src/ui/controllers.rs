@@ -1,5 +1,6 @@
 //! The controller of a game, among its options, and the same game for several players in windows of their own.
 use super::consoles::{device_name, LOOK_AGAIN};
+use super::notes::About;
 use super::theme::Listed;
 use super::{Gui, Level};
 use crate::apps::App;
@@ -112,8 +113,10 @@ impl Gui {
     }
 
     pub(super) fn save_pads(&mut self) {
-        if let Err(e) = self.pads.choice.save(&self.pads.key) {
-            self.banner(Level::Error, t!("Couldn't save the options: {e}", e));
+        let about = About::Options(self.pads.key.clone());
+        match self.pads.choice.save(&self.pads.key) {
+            Ok(()) => self.withdraw(&about),
+            Err(e) => self.banner(about, Level::Error, t!("Couldn't save the options: {e}", e)),
         }
     }
 
@@ -130,8 +133,11 @@ impl Gui {
             let mut more = vec!["--windowed".to_string(), "--player".into(), n.to_string()];
             more.extend(device.iter().flat_map(|d| ["--controller".to_string(), d.clone()]));
             match play::start_with(a, false, None, &[], &more) {
-                Ok(()) => drop(self.starting.insert(key, Instant::now())),
-                Err(e) => self.banner(Level::Error, e),
+                Ok(()) => {
+                    self.withdraw(&About::Game(key.clone()));
+                    self.starting.insert(key, Instant::now());
+                }
+                Err(e) => self.banner(About::Game(key), Level::Error, e),
             }
         }
     }
@@ -147,7 +153,7 @@ impl Gui {
         if let Some(controller) = play::waits_for(key) {
             let game = controllers::game_of(key).0;
             let title = self.apps.iter().find(|a| a.play_key() == game).map_or_else(|| game.to_string(), |a| self.title_of(a));
-            self.banner(Level::Warning, t!("{title} waits for its controller, which isn't plugged in: {controller}", title, controller));
+            self.banner(About::Of("controller", key.to_string()), Level::Warning, t!("{title} waits for its controller, which isn't plugged in: {controller}", title, controller));
         }
     }
 }

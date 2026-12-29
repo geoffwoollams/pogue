@@ -1,6 +1,7 @@
 //! The consoles' games in the library: adding them (the first one downloads what they run on, if it isn't here), their
 //! options in the sidebar (the game's patches, and who plays with which controller) and removing them. The work is
 //! consoles.rs's.
+use super::notes::About;
 use super::theme::Listed;
 use super::dialogs::{Dialog, Outcome};
 use super::fonts::Weight;
@@ -86,8 +87,8 @@ impl Gui {
         paths.retain(|p| {
             match look(p) {
                 Seen::Games(all) => found.push((p.clone(), all)),
-                Seen::Damaged => self.banner(Level::Error, t!("{name}: {message}", name = file_name(p), message = t!("this disc image is damaged or incomplete"))),
-                Seen::Empty => self.banner(Level::Error, t!("{name}: {message}", name = file_name(p), message = t!("no game was found on this disc"))),
+                Seen::Damaged => self.banner(About::File(p.clone()), Level::Error, t!("{name}: {message}", name = file_name(p), message = t!("this disc image is damaged or incomplete"))),
+                Seen::Empty => self.banner(About::File(p.clone()), Level::Error, t!("{name}: {message}", name = file_name(p), message = t!("no game was found on this disc"))),
                 Seen::Bios => found.push((p.clone(), vec![Console::Ps2])),
                 Seen::Firmware => found.push((p.clone(), vec![Console::Ps3])),
                 Seen::Other => return true,
@@ -114,7 +115,7 @@ impl Gui {
 
     pub(super) fn add_console(&mut self, c: Console, places: Vec<PathBuf>) {
         if let Some(why) = c.unsupported() {
-            self.banner(Level::Warning, why);
+            self.banner(About::Topic(c.name()), Level::Warning, why);
             return;
         }
         let ui = &mut self.consoles[c as usize];
@@ -325,7 +326,9 @@ impl Gui {
         }
         let failed = if changed { o.save(c, &id).err() } else { None };
         if let Some(e) = failed {
-            self.banner(Level::Error, t!("Couldn't save the options: {e}", e));
+            self.banner(About::Options(id.to_string()), Level::Error, t!("Couldn't save the options: {e}", e));
+        } else if changed {
+            self.withdraw(&About::Options(id.to_string()));
         }
     }
 
@@ -369,7 +372,7 @@ impl Gui {
         }
         if c == Console::Ps3 && c.installed() {
             if let Some(about) = crate::ps3::first_start(c, g.native_id()) {
-                self.banner(Level::Info, about);
+                self.banner(About::Of("first start", a.play_key()), Level::Info, about);
             }
         }
         true
@@ -402,7 +405,7 @@ impl Gui {
                 if let Some((c, g)) = console_of(a).zip(a.other.as_ref()) {
                     match c.allow(g.native_id()) {
                         Ok(()) => self.play(a),
-                        Err(e) => self.banner(Level::Error, e),
+                        Err(e) => self.banner(About::Game(a.play_key()), Level::Error, e),
                     }
                 }
                 return Outcome::Close;
@@ -532,7 +535,7 @@ impl Gui {
                     ui.label(&b.name);
                     if ui.button(t!("Remove")).on_hover_text(t!("Deletes Pogue's copy. Your own file stays.")).clicked() {
                         if let Err(e) = crate::ps2::remove_bios(&b.id) {
-                            self.banner(Level::Error, e);
+                            self.banner(About::Topic("bios"), Level::Error, e);
                         }
                     }
                 });
@@ -696,8 +699,9 @@ impl Gui {
                 // (what each of them has now is what they chose)
                 s.seats.settle(who.clone());
                 match c {
-                    Some(c) => if let Err(e) = s.seats.save(c, &s.id) {
-                        self.banner(Level::Error, t!("Couldn't save the options: {e}", e));
+                    Some(c) => match s.seats.save(c, &s.id) {
+                        Ok(()) => self.withdraw(&About::Options(s.id.to_string())),
+                        Err(e) => self.banner(About::Options(s.id.to_string()), Level::Error, t!("Couldn't save the options: {e}", e)),
                     },
                     None => self.pads_choice().devices = s.seats.devices.clone(),
                 }
@@ -792,7 +796,9 @@ impl Gui {
         }
         let failed = if changed { players.save(c).err() } else { None };
         if let Some(e) = failed {
-            self.banner(Level::Error, t!("Couldn't save the options: {e}", e));
+            self.banner(About::Options(c.name().into()), Level::Error, t!("Couldn't save the options: {e}", e));
+        } else if changed {
+            self.withdraw(&About::Options(c.name().into()));
         }
     }
 }

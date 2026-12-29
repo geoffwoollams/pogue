@@ -1,4 +1,5 @@
 //! The sidebar: the selected app's artwork, facts, versions, options and actions.
+use super::notes::About;
 use super::{theme, Dim, Listed, Roomy};
 use super::fonts::Weight;
 use super::{file_uri, Gui, Pick};
@@ -347,7 +348,7 @@ impl Gui {
             }
         });
         if let Some(link) = copied {
-            self.banner(super::Level::Info, t!("Copied {link}", link));
+            self.banner(About::Topic("clipboard"), super::Level::Info, t!("Copied {link}", link));
         }
         if let Some(desc) = app.description.as_ref().filter(|d| Some(d.as_str()) != app.display_name.as_deref() && d.len() > 12) {
             ui.add_space(4.0);
@@ -420,7 +421,7 @@ impl Gui {
                     }
                     if ui.button(t!("📋 Copy problem report")).on_hover_text(t!("Versions, the end of the last log and the backtrace, for a bug report")).clicked() {
                         ui.ctx().copy_text(self.problem_report(app, &log));
-                        self.banner(super::Level::Info, t!("The problem report is on the clipboard."));
+                        self.banner(About::Topic("clipboard"), super::Level::Info, t!("The problem report is on the clipboard."));
                     }
                     if !crate::arcade::is_on() && ui.button(t!("📨 Submit last log")).on_hover_text(t!("Send the last log to Pogue's developer, for a game that went wrong without an error")).clicked() {
                         self.dialog = Some(super::dialogs::Dialog::SubmitLog { app: app.clone(), log: log.clone(), note: String::new() });
@@ -573,7 +574,7 @@ impl Gui {
             if let Some(cmd) = app.other.as_ref().and_then(|g| g.open_launcher.clone().map(|c| (g.source.label(), c))) {
                 if ui.button(t!("Open in {launcher}", launcher = cmd.0)).clicked() {
                     if let Err(e) = crate::others::spawn_detached(&cmd.1) {
-                        self.banner(super::Level::Warning, e);
+                        self.banner(About::Of("launcher", app.id()), super::Level::Warning, e);
                     }
                 }
             }
@@ -737,7 +738,7 @@ impl Gui {
             self.dlc.refresh(&rt, &app.name, crate::dlc::Target::for_app(&rt, app), ui.ctx());
         }
         if let Some(text) = copied {
-            self.banner(super::Level::Success, text);
+            self.banner(About::Topic("clipboard"), super::Level::Success, text);
         }
     }
 

@@ -1,5 +1,6 @@
 //! Everything that can be done with a game, in one list: the library's right-click menu, and the game menu window that
 //! the keyboard (Space, Shift+F10) and a controller (X, Y or Start) open, moved through with the arrows and Enter.
+use super::notes::About;
 use super::Dim;
 use super::dialogs::Dialog;
 use super::{Gui, Level, Pick};
@@ -47,11 +48,15 @@ impl Gui {
         if opts == saved {
             return;
         }
+        let about = About::Options(file.display().to_string());
         match opts.save(file) {
-            Ok(()) => *saved = opts.clone(),
+            Ok(()) => {
+                *saved = opts.clone();
+                self.withdraw(&about);
+            }
             Err(e) => {
                 let msg = t!("Couldn't save the options: {error}", error = e);
-                self.banner(Level::Error, msg);
+                self.banner(about, Level::Error, msg);
             }
         }
     }
@@ -242,7 +247,7 @@ impl Gui {
             }
             if item(ui, true, t!("Copy a problem report")) {
                 ui.ctx().copy_text(self.problem_report(a, &log));
-                self.banner(Level::Info, t!("The problem report is on the clipboard."));
+                self.banner(About::Topic("clipboard"), Level::Info, t!("The problem report is on the clipboard."));
                 return true;
             }
             if !crate::arcade::is_on() && item(ui, true, t!("Submit the last log to the developer…")) {
@@ -295,7 +300,7 @@ impl Gui {
         if let Some((label, cmd)) = a.other.as_ref().and_then(|g| g.open_launcher.clone().map(|c| (g.source.label(), c))) {
             if item(ui, true, &t!("Open in {launcher}", launcher = label)) {
                 if let Err(e) = crate::others::spawn_detached(&cmd) {
-                    self.banner(Level::Warning, e);
+                    self.banner(About::Of("launcher", a.id()), Level::Warning, e);
                 }
                 return true;
             }

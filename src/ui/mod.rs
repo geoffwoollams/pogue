@@ -34,6 +34,7 @@ mod shade;
 mod tile;
 mod location;
 mod network;
+mod notes;
 
 use crate::apps::{self, App, AppOptions};
 use crate::consoles::Console;
@@ -46,6 +47,7 @@ type Asked = Arc<Mutex<Vec<(PathBuf, Option<Console>)>>>;
 use crate::github::Release;
 use crate::install::{self, SameName};
 use crate::jobs::{JobState, Jobs, UiEvent};
+use notes::About;
 use crate::runtime::{self, Runtime};
 use crate::settings::{Settings, State};
 use crate::sizes::Sizes;
@@ -177,6 +179,7 @@ pub enum BannerAction {
 
 #[derive(Clone)]
 pub struct Banner {
+    about: About,
     pub level: Level,
     pub text: String,
     pub actions: Vec<(String, BannerAction)>,
@@ -198,8 +201,8 @@ const BANNER_SECONDS: f32 = 10.0;
 const BANNER_SLIDE: f64 = 0.25;
 
 impl Banner {
-    fn new(level: Level, text: String, actions: Vec<(String, BannerAction)>) -> Self {
-        Banner { level, text, actions, shown: 0.0, closing: None, height: 0.0, job: None, output: None }
+    fn new(about: About, level: Level, text: String, actions: Vec<(String, BannerAction)>) -> Self {
+        Banner { about, level, text, actions, shown: 0.0, closing: None, height: 0.0, job: None, output: None }
     }
 }
 
@@ -751,7 +754,7 @@ impl Gui {
         }
         // wine-pogue draws through X11: without an X display (Xwayland on a Wayland desktop) no game can open a window
         if !crate::diag::x11_display().0 {
-            gui.banner(Level::Warning, t!("There's no X11 display, so games can't open their windows: install Xwayland \
+            gui.banner(About::Topic("display"), Level::Warning, t!("There's no X11 display, so games can't open their windows: install Xwayland \
                 (the xwayland or xorg-xwayland package), or turn it on in your desktop's settings, then restart Pogue."));
         }
         // for testing: open Settings at a section (POGUE_TEST_SETTINGS=0..8)
@@ -790,12 +793,39 @@ impl Gui {
         move || c.request_repaint()
     }
 
-    pub fn banner(&mut self, level: Level, text: impl Into<String>) {
-        self.banners.push(Banner::new(level, text.into(), Vec::new()));
+    pub fn banner(&mut self, about: About, level: Level, text: impl Into<String>) {
+        self.banner_with(about, level, text, Vec::new());
     }
 
-    fn banner_with(&mut self, level: Level, text: impl Into<String>, actions: Vec<(String, BannerAction)>) {
-        self.banners.push(Banner::new(level, text.into(), actions));
+    fn banner_with(&mut self, about: About, level: Level, text: impl Into<String>, actions: Vec<(String, BannerAction)>) {
+        notes::put(&mut self.banners, Banner::new(about, level, text.into(), actions));
+    }
+
+    /// What was said about this isn't true any more.
+    fn withdraw(&mut self, about: &About) {
+        notes::withdraw(&mut self.banners, about);
+    }
+
+    /// Whether what there is to update is in sight: on the card over the library's foot, or in Settings.
+    fn updates_in_sight(&self) -> bool {
+        self.updates_card() || matches!(self.dialog, Some(Dialog::Settings { section }) if dialogs::SECTIONS[section].1 == "Updates")
+    }
+
+    /// An update waits for the player: said unless it is in sight.
+    fn update_waits(&mut self, name: &str, text: String, action: BannerAction) {
+        if !self.updates_in_sight() {
+            self.banner_with(About::update(name), Level::Info, text, vec![(t!("Update").into(), action)]);
+        }
+    }
+
+    /// A job's notice says this from now on, green, with buttons.
+    fn job_says(&mut self, job: usize, text: String, actions: Vec<(String, BannerAction)>) {
+        let about = About::Job(self.jobs.list.iter().find(|j| j.id == job).map(|j| j.title.clone()).unwrap_or_default());
+        self.noticed_jobs.insert(job);
+        self.banners.retain(|b| b.job.as_ref().is_none_or(|(id, _)| *id != job));
+        let mut b = Banner::new(about, Level::Success, text, actions);
+        b.output = Some(job);
+        notes::put(&mut self.banners, b);
     }
 
     /// An install job's notice, turning green ("… is installed.") when it finishes.
@@ -812,16 +842,22 @@ impl Gui {
         if !self.noticed_jobs.insert(job) {
             return;
         }
-        let mut b = Banner::new(Level::Info, text, Vec::new());
+        let title = self.jobs.list.iter().find(|j| j.id == job).map(|j| j.title.clone()).unwrap_or_default();
+        let mut b = Banner::new(About::Job(title), Level::Info, text, Vec::new());
         b.job = Some((job, done));
         b.output = Some(job);
-        self.banners.push(b);
+        notes::put(&mut self.banners, b);
     }
 
     /// Every job (but the updates the Updating popup shows) gets a notice, showing its step and progress as it runs.
     fn job_notices(&mut self) {
         let mut hidden = self.overlay_jobs();
         hidden.extend(self.ready_jobs());
+        // (one begun before the card was there; and how the same ended the last time)
+        self.banners.retain(|b| b.job.as_ref().is_none_or(|(id, _)| !hidden.contains(id)));
+        let again: Vec<About> = self.jobs.list.iter().filter(|j| hidden.contains(&j.id) && matches!(j.state, JobState::Queued | JobState::Running))
+            .map(|j| About::Job(j.title.clone())).collect();
+        again.iter().for_each(|a| self.withdraw(a));
         let new: Vec<(usize, String)> = self.jobs.list.iter()
             .filter(|j| matches!(j.state, JobState::Queued | JobState::Running) && !hidden.contains(&j.id) && !self.noticed_jobs.contains(&j.id))
             .map(|j| (j.id, j.title.clone())).collect();
@@ -941,6 +977,7 @@ impl Gui {
             return;
         }
         self.dev_due = true;
+        self.withdraw(&About::update("wine-pogue"));
         self.checks_handled = (false, false);
         #[cfg(feature = "dev")]
         if !self.dev_checks(asked) {
@@ -1057,7 +1094,7 @@ impl Gui {
             self.android_update();
         } else if android {
             self.ready.available.android = true;
-            self.banner_with(Level::Info, t!("An update for what Android games run on is available."), vec![(t!("Update").into(), BannerAction::UpdateAndroid)]);
+            self.update_waits(t!("What Android games run on"), t!("An update for what Android games run on is available.").into(), BannerAction::UpdateAndroid);
         }
         let consoles = std::mem::take(&mut self.checks.lock().unwrap().consoles);
         for c in consoles {
@@ -1065,7 +1102,7 @@ impl Gui {
                 self.console_set_up(c);
             } else {
                 self.ready.available.consoles.push(c);
-                self.banner_with(Level::Info, t!("An update for what {console} games run on is available.", console = c.name()), vec![(t!("Update").into(), BannerAction::UpdateConsole(c))]);
+                self.update_waits(&crate::daily::console_name(c), t!("An update for what {console} games run on is available.", console = c.name()), BannerAction::UpdateConsole(c));
             }
         }
         let runners = std::mem::take(&mut self.checks.lock().unwrap().runners);
@@ -1074,7 +1111,7 @@ impl Gui {
                 self.runner_set_up(f);
             } else {
                 self.runners.available.push(f);
-                self.banner_with(Level::Info, t!("An update for {runner} is available.", runner = f.name()), vec![(t!("Update").into(), BannerAction::UpdateOther(f))]);
+                self.update_waits(f.name(), t!("An update for {runner} is available.", runner = f.name()), BannerAction::UpdateOther(f));
             }
         }
         if let Some(r) = rt_result {
@@ -1092,7 +1129,7 @@ impl Gui {
                     let none = runtime::installed_kinds().is_empty();
                     let todo = runtime::outdated(&rel);
                     if none && !todo {
-                        self.banner_with(Level::Error, t!("wine-{tag} has nothing Pogue can download", tag = rel.tag_name),
+                        self.banner_with(About::update("wine-pogue"), Level::Error, t!("wine-{tag} has nothing Pogue can download", tag = rel.tag_name),
                                          vec![(t!("Try again").into(), BannerAction::RetryChecks)]);
                     } else if none {
                         self.install_runner(rel);
@@ -1101,14 +1138,13 @@ impl Gui {
                             self.update_runner_in_background(rel);
                         } else {
                             self.ready.available.wine = Some(rel.clone());
-                            self.banner_with(Level::Info, t!("wine-{version} is available.", version = rel.tag_name),
-                                             vec![(t!("Update").into(), BannerAction::UpdateRuntime(rel))]);
+                            self.update_waits("wine-pogue", t!("wine-{version} is available.", version = rel.tag_name), BannerAction::UpdateRuntime(rel));
                         }
                     }
                 }
                 Err(e) => {
                     if !self.rt.installed() {
-                        self.banner_with(Level::Error, t!("wine-pogue isn't installed yet, and {e}.", e),
+                        self.banner_with(About::update("wine-pogue"), Level::Error, t!("wine-pogue isn't installed yet, and {e}.", e),
                                          vec![(t!("Try again").into(), BannerAction::RetryChecks), (t!("Get it from another computer…").into(), BannerAction::Family)]);
                     }
                 }
@@ -1386,7 +1422,7 @@ impl Gui {
         }
         let (ui_events, finished) = self.jobs.poll();
         self.job_notices();
-        for e in ui_events {
+        for (job, e) in ui_events {
             match e {
                 UiEvent::RefreshApps { select } => {
                     self.apps_loading = false;
@@ -1401,7 +1437,7 @@ impl Gui {
                 UiEvent::IsoInstalled(i) => self.ask(Dialog::IsoPick { installed: i, choice: 0 }),
                 UiEvent::FoundExisting(f) => {
                     if f.is_empty() {
-                        self.banner(Level::Info, t!("No other UWP games found in ~/Games or Lutris's prefixes."));
+                        self.banner(About::Topic("existing"), Level::Info, t!("No other UWP games found in ~/Games or Lutris's prefixes."));
                     } else {
                         let names: HashSet<String> = self.apps.iter().map(|a| a.name.clone()).collect();
                         self.dialog = Some(Dialog::Found { items: f.into_iter().map(|x| { let other = names.contains(&x.info.name); (x, !other) }).collect(), launcher: self.settings.install_launcher });
@@ -1415,7 +1451,7 @@ impl Gui {
                     } else {
                         (t!("Exported to {folder}: start it with start.sh, options are in game.conf.", folder = p.display()), p)
                     };
-                    self.banner_with(Level::Info, text, vec![(t!("Open folder").into(), BannerAction::OpenFolder(folder))]);
+                    self.job_says(job, text, vec![(t!("Open folder").into(), BannerAction::OpenFolder(folder))]);
                 }
                 UiEvent::Removed { id, name } => self.game_removed(&id, &name),
                 UiEvent::Renamed { name, title } => {
@@ -1424,8 +1460,7 @@ impl Gui {
                 }
                 UiEvent::ExportedAppx(p) => {
                     let dir = p.parent().map(Path::to_path_buf).unwrap_or_default();
-                    self.banner_with(Level::Info, t!("Saved {file}.", file = p.display()),
-                                     vec![(t!("Open folder").into(), BannerAction::OpenFolder(dir))]);
+                    self.job_says(job, t!("Saved {file}.", file = p.display()), vec![(t!("Open folder").into(), BannerAction::OpenFolder(dir))]);
                 }
                 UiEvent::WinInstalled(i) => self.win_installed(i),
                 UiEvent::NetAskCode { transfer, peer, tries, wrong, reply } => self.net_ask_code(transfer, peer, tries, wrong, reply),
@@ -1436,6 +1471,7 @@ impl Gui {
                     self.rt = Runtime::current(&self.settings);
                     self.rt_version = self.rt.wine_version();
                     if self.rt.installed() {
+                        self.withdraw(&About::update("wine-pogue"));
                         self.banners.retain(|b| !b.actions.iter().any(|(_, a)| matches!(a, BannerAction::RetryChecks)));
                     }
                     self.reload_apps(None);
@@ -1463,9 +1499,9 @@ impl Gui {
                 let wine = id.is_some() && self.runtime_job.as_ref().map(|(id, _)| *id) == id && !self.rt.installed() && self.rt.managed();
                 if !id.is_some_and(|id| self.ready_jobs().contains(&id)) && !(wine && self.wine_failed()) {
                     let more = if wine { vec![(t!("Try again").into(), BannerAction::RetryChecks)] } else { Vec::new() };
-                    let mut b = Banner::new(Level::Error, t!("{title} failed: {e}", title = crate::i18n::tr(&title), e), more);
+                    let mut b = Banner::new(About::Job(title.clone()), Level::Error, t!("{title} failed: {e}", title = crate::i18n::tr(&title), e), more);
                     b.output = id;
-                    self.banners.push(b);
+                    notes::put(&mut self.banners, b);
                 }
             }
             // the first setup records itself as done: kept, as this copy of the state is saved again later
@@ -1565,6 +1601,7 @@ impl Gui {
             // a game's session is recorded when its prefix has shut down, a few seconds after the card shows Play
             let alive: HashSet<String> = self.records.alive().into_iter().collect();
             for key in self.alive.difference(&alive).cloned().collect::<Vec<_>>() {
+                self.withdraw(&About::Of("controller", key.clone()));
                 self.game_ended(&key);
             }
             self.alive = alive;
@@ -1592,6 +1629,10 @@ impl Gui {
                     self.ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
                 }
             }
+            // (what is told of its last run)
+            for key in now.iter().filter(|k| !self.running.contains(*k)).cloned().collect::<Vec<_>>() {
+                self.withdraw(&About::Game(key));
+            }
             self.starting.retain(|k, t| !now.contains(k) && t.elapsed() < Duration::from_secs(8));
             self.running = now;
         }
@@ -1605,7 +1646,7 @@ impl Gui {
         if !r.last_stopped && (r.last_crash.is_some() || r.last_error.is_some() || (r.last_exit.unwrap_or(0) != 0 && short)) {
             self.failure_notice(key, &r, &title);
         } else if let Some(note) = r.last_note {
-            self.banner(Level::Warning, t!("{name}: {message}", name = title, message = note));
+            self.banner(About::Game(key.to_string()), Level::Warning, t!("{name}: {message}", name = title, message = note));
         }
     }
 
@@ -1644,7 +1685,7 @@ impl Gui {
                     actions.push((t!("Submit Crash Report").to_string(), BannerAction::SubmitReport(Box::new(a.clone()), l.clone())));
                 }
             }
-            self.banner_with(Level::Error, text, actions);
+            self.banner_with(About::Game(key.to_string()), Level::Error, text, actions);
         }
     }
 
@@ -1835,12 +1876,13 @@ impl Gui {
         let waited_for = a.id().strip_prefix("win:").and_then(crate::wingames::load).and_then(|g| crate::runners::waited_for(&g));
         match play::start(a, fullscreen, several.then(|| at.map(|p| (p.x as i32, p.y as i32)))) {
             Ok(()) => {
+                self.withdraw(&About::Game(a.play_key()));
                 self.starting.insert(a.play_key(), Instant::now());
                 if let Some(f) = waited_for {
                     self.default_runner_wanted(f);
                 }
             }
-            Err(e) => self.banner(Level::Error, e),
+            Err(e) => self.banner(About::Game(a.play_key()), Level::Error, e),
         }
     }
 
@@ -1852,14 +1894,14 @@ impl Gui {
         if self.launcher_unlimited(a) && !self.settings.net_anyway.contains(&a.id()) {
             match &a.other {
                 // (whoever plays at a station doesn't decide this)
-                Some(g) if crate::arcade::is_on() => self.banner(Level::Error, crate::others::not_limited(g, self.settings.games_net)),
+                Some(g) if crate::arcade::is_on() => self.banner(About::Game(a.play_key()), Level::Error, crate::others::not_limited(g, self.settings.games_net)),
                 _ => self.dialog = Some(dialogs::Dialog::NetAnyway { app: a.clone() }),
             }
             return false;
         }
         if let Some(why) = self.missing_text(&a.id()) {
             self.folders_glance();
-            self.banner(Level::Warning, why);
+            self.banner(About::Game(a.play_key()), Level::Warning, why);
             return false;
         }
         self.console_can_play(a)
@@ -1948,7 +1990,7 @@ impl Gui {
                 if found {
                     self.open_path(path);
                 } else {
-                    self.banner(Level::Warning, t!("There's no Windows 3.x, 95, 98 or ME in {path}, nor its setup disks or CD.", path = path.display()));
+                    self.banner(About::File(path.clone()), Level::Warning, t!("There's no Windows 3.x, 95, 98 or ME in {path}, nor its setup disks or CD.", path = path.display()));
                 }
             }
             Pick::AddVersionFile | Pick::AddVersionFolder => {
@@ -1964,7 +2006,7 @@ impl Gui {
                     self.settings.gamerpic = Some(p);
                     self.settings.save();
                 }
-                Err(e) => self.banner(Level::Warning, e),
+                Err(e) => self.banner(About::Topic("gamerpic"), Level::Warning, e),
             },
             Pick::McSkin => match crate::skin::import(&path) {
                 Ok(p) => {
@@ -1972,7 +2014,7 @@ impl Gui {
                     self.settings.mc_skin = Some(p);
                     self.settings.save();
                 }
-                Err(e) => self.banner(Level::Warning, e),
+                Err(e) => self.banner(About::Topic("skin"), Level::Warning, e),
             },
             Pick::InstalledFolder(i) => match install::find_manifest_dir(&path).and_then(|d| install::inspect_folder(&d).map(|info| (d, info))) {
                 Some((dir, info)) => {
@@ -1980,7 +2022,7 @@ impl Gui {
                     i.candidates.insert(0, iso::Candidate { dir, info, how: t!("the folder you chose").into() });
                     self.dialog = Some(Dialog::IsoPick { installed: i, choice: 0 });
                 }
-                None => self.banner(Level::Warning, t!("There's no AppxManifest.xml in {folder}.", folder = path.display())),
+                None => self.banner(About::File(path.clone()), Level::Warning, t!("There's no AppxManifest.xml in {folder}.", folder = path.display())),
             },
             Pick::ExportFolder { id, saves, net, appimage } => self.export(&id, path, saves, net, appimage),
             Pick::ExportAppx { id, frameworks, .. } => self.export_appx(&id, path, frameworks),
@@ -1990,7 +2032,7 @@ impl Gui {
             Pick::WinProgram => self.open_windows(path, Some(windows::WinKind::Program)),
             Pick::WinFolder => {
                 if !self.open_windows_folder(path.clone()) {
-                    self.banner(Level::Warning, t!("There's no Windows program (.exe) in {folder}.", folder = path.display()));
+                    self.banner(About::File(path.clone()), Level::Warning, t!("There's no Windows program (.exe) in {folder}.", folder = path.display()));
                 }
             }
             Pick::WinProgramIn(i) => self.win_program_chosen(i, path),
@@ -1998,7 +2040,7 @@ impl Gui {
                 if let Some(mut g) = crate::wingames::load(&id) {
                     g.cd_image = path.to_string_lossy().to_string();
                     if let Err(e) = g.save() {
-                        self.banner(Level::Error, e);
+                        self.banner(About::Options(id.clone()), Level::Error, e);
                     }
                     self.win_edit = None;
                 }
@@ -2012,11 +2054,11 @@ impl Gui {
                                 os.dos = Some(d);
                             }
                             match g.save() {
-                                Ok(()) => self.banner(Level::Info, t!("{title} starts in 386 mode now, on MS-DOS {version}.", title = g.title, version)),
-                                Err(e) => self.banner(Level::Error, e),
+                                Ok(()) => self.banner(About::Options(id.clone()), Level::Info, t!("{title} starts in 386 mode now, on MS-DOS {version}.", title = g.title, version)),
+                                Err(e) => self.banner(About::Options(id.clone()), Level::Error, e),
                             }
                         }
-                        Err(e) => self.banner(Level::Warning, e),
+                        Err(e) => self.banner(About::Options(id.clone()), Level::Warning, e),
                     }
                     self.win_edit = None;
                 }
@@ -2028,7 +2070,7 @@ impl Gui {
                             self.ctx.forget_all_images();
                             self.scan_others();
                         }
-                        Err(e) => self.banner(Level::Error, e),
+                        Err(e) => self.banner(About::Options(id.clone()), Level::Error, e),
                     }
                     self.win_edit = None;
                 }
@@ -2089,7 +2131,7 @@ impl Gui {
                     return;
                 }
                 Some(crate::guestos::Detected::NeedsImage(version, dir)) => {
-                    self.banner(Level::Warning, t!("{folder} holds the files of {version}, which boots from its whole hard disk \
+                    self.banner(About::File(p.clone()), Level::Warning, t!("{folder} holds the files of {version}, which boots from its whole hard disk \
                         as an image (a .img file, as DOSBox-X's IMGMAKE makes), not from a folder: add the disk image instead.",
                         folder = dir.display(), version = crate::i18n::tr(version.label())));
                     return;
@@ -2118,7 +2160,7 @@ impl Gui {
         }
         let (path, is_file, info) = if p.is_file() {
             if !install::is_package_file(&p) && !install::is_encrypted_package(&p) {
-                self.banner(Level::Warning, t!("{name} isn't something Pogue installs: drop a package file (.appx, .msix, \
+                self.banner(About::File(p.clone()), Level::Warning, t!("{name} isn't something Pogue installs: drop a package file (.appx, .msix, \
                                                      .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a Linux game, a console game, a classic adventure, a Flash game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg).", name));
                 return;
             }
@@ -2128,7 +2170,7 @@ impl Gui {
             // a GDK game's folder as Windows installed it (C:\\XboxGames\\<game>): its Content folder
             let p = install::gdk_content_dir(&p).filter(|c| *c != p && install::is_bundle_folder(c)).unwrap_or(p);
             if install::is_gdk_folder(&p) && install::gdk_encrypted(&p) {
-                self.banner(Level::Error, t!("{name}: {message}", name, message = crate::i18n::tr(install::GDK_ENCRYPTED_MESSAGE)));
+                self.banner(About::File(p.clone()), Level::Error, t!("{name}: {message}", name, message = crate::i18n::tr(install::GDK_ENCRYPTED_MESSAGE)));
                 return;
             }
             if install::is_bundle_folder(&p) {
@@ -2165,7 +2207,7 @@ impl Gui {
                                 return;
                             }
                         }
-                        self.banner(Level::Warning, t!("There's no UWP package or Windows program in {name} that isn't set up already.", name));
+                        self.banner(About::File(p.clone()), Level::Warning, t!("There's no UWP package or Windows program in {name} that isn't set up already.", name));
                         return;
                     }
                     1 => {
@@ -2181,7 +2223,7 @@ impl Gui {
                 }
             }
         } else {
-            self.banner(Level::Warning, t!("{path} doesn't exist.", path = p.display()));
+            self.banner(About::File(p.clone()), Level::Warning, t!("{path} doesn't exist.", path = p.display()));
             return;
         };
         let existing: Vec<App> = info.as_ref().ok().map(|i| self.apps.iter().filter(|a| a.name == i.name).cloned().collect()).unwrap_or_default();
@@ -2195,7 +2237,7 @@ impl Gui {
         match (&info, &existing) {
             // nothing to decide: install it straight away (unpacking a package file first), as the menu would
             (Ok(i), _) if i.framework => {
-                self.banner(Level::Info, t!("{name} is a framework package (a runtime apps depend on), not an app: importing it, \
+                self.banner(About::File(path.clone()), Level::Info, t!("{name} is a framework package (a runtime apps depend on), not an app: importing it, \
                                                   so the apps that need it find it.", name = i.name));
                 let launcher = false;
                 self.queue_setup(path, i.name.clone(), None, None, launcher, None);
@@ -2239,7 +2281,7 @@ impl Gui {
         if !app.is_uwp() {
             let r = if on { crate::others::write_launcher(&app.id(), &self.title_of(app), app.icon.as_deref()) } else { crate::others::remove_launcher(&app.id()); Ok(()) };
             if let Err(e) = r {
-                self.banner(Level::Warning, t!("Couldn't add the launcher: {e}", e));
+                self.banner(About::Of("launcher", app.id()), Level::Warning, t!("Couldn't add the launcher: {e}", e));
             }
             self.scan_others();
             return;
@@ -2248,7 +2290,7 @@ impl Gui {
         if on {
             let (Some(src), Some(exe)) = (app.source.clone(), app.executable.clone()) else { return };
             if let Err(e) = crate::uwp::write_launcher(&self.rt, &d, &app.name, &src, &exe) {
-                self.banner(Level::Warning, t!("Couldn't add the launcher: {e}", e));
+                self.banner(About::Of("launcher", app.id()), Level::Warning, t!("Couldn't add the launcher: {e}", e));
             }
         } else {
             crate::uwp::remove_launcher(&d, &app.name);
@@ -2313,8 +2355,8 @@ impl Gui {
                     t!("Added {title} to Steam: it shows in the library when Steam starts.", title)
                 }) };
         match r {
-            Ok(m) => self.banner(Level::Info, m),
-            Err(e) => self.banner(Level::Warning, e),
+            Ok(m) => self.banner(About::Of("steam", a.id()), Level::Info, m),
+            Err(e) => self.banner(About::Of("steam", a.id()), Level::Warning, e),
         }
         self.in_steam.remove(&a.id());
     }
@@ -3066,6 +3108,10 @@ impl Gui {
         } else if counting {
             ui.ctx().request_repaint_after(std::time::Duration::from_millis(250));
         }
+        // (first: what is done below may change what there is)
+        if let Some(i) = remove {
+            self.banners.remove(i);
+        }
         if let Some((_, a)) = act {
             match a {
                 BannerAction::OpenLog(p) | BannerAction::OpenCrash(p) | BannerAction::OpenFolder(p) => util::open_path(&p),
@@ -3086,13 +3132,8 @@ impl Gui {
                     for b in &mut self.banners {
                         b.actions.retain(|(_, x)| !matches!(x, BannerAction::SubmitReport(_, l) if *l == log));
                     }
-                    self.banner(Level::Info, t!("Thanks: the crash report has been sent."));
+                    self.banner(About::Topic("report"), Level::Info, t!("Thanks: the crash report has been sent."));
                 }
-            }
-        }
-        if let Some(i) = remove {
-            if i < self.banners.len() {
-                self.banners.remove(i);
             }
         }
     }

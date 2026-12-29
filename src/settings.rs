@@ -89,7 +89,7 @@ pub struct Settings {
     pub theme: Theme,
     /// How big the grid's cards are (1: their usual size).
     pub grid_zoom: f32,
-    /// The selected game's artwork, blurred, behind the library.
+    /// The sidebar takes the selected game's colours, and its artwork, blurred.
     pub backdrop_art: bool,
     /// Live tiles: the cards show what UWP apps put on their Start tiles (tiles.rs).
     pub live_tiles: bool,

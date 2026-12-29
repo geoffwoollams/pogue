@@ -1,5 +1,6 @@
 //! The other runners for Windows games (runners.rs): downloading, updating and removing them in Settings, and choosing one for
 //! a game.
+use super::notes::About;
 use super::theme::Listed;
 use super::fonts::Weight;
 use super::{theme, Dim, Gui};
@@ -43,8 +44,14 @@ impl Gui {
             return;
         }
         let title = if f.installed() { t!("Updating {runner}", runner = f.name()) } else { t!("Downloading {runner}", runner = f.name()) };
-        self.runners.jobs[f as usize] = Some(self.jobs.spawn_cancellable(title, move |ctx| runners::set_up(ctx, f)));
+        let update = f.installed();
+        let id = self.jobs.spawn_cancellable(title, move |ctx| runners::set_up(ctx, f));
+        self.runners.jobs[f as usize] = Some(id);
         self.runners.available.retain(|a| *a != f);
+        self.withdraw(&About::update(f.name()));
+        if update {
+            self.show_update(|r| r.runners[f as usize] = Some(id));
+        }
     }
 
     pub(super) fn runners_settings(&mut self, ui: &mut egui::Ui) {

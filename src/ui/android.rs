@@ -1,5 +1,6 @@
 //! Android games in the library: adding them (the first one downloads what they run on: the popup), playing one, their
 //! options in the sidebar and uninstalling them. The work is android.rs's.
+use super::notes::About;
 use super::dialogs::{Dialog, Outcome};
 use super::fonts::Weight;
 use super::{Dim, Gui, Level};
@@ -51,7 +52,7 @@ impl Gui {
             return;
         }
         if let Some(why) = android::unsupported() {
-            self.banner(Level::Warning, why);
+            self.banner(About::Topic("android"), Level::Warning, why);
             return;
         }
         // more of them while the popup is open, or waits for another question
@@ -75,7 +76,7 @@ impl Gui {
             }
             Ok(_) => {}
             Err(e) => {
-                self.banner(Level::Error, t!("Android games can't run: {e}", e));
+                self.banner(About::Topic("android"), Level::Error, t!("Android games can't run: {e}", e));
                 return;
             }
         }
@@ -140,11 +141,11 @@ impl Gui {
     /// Before an Android game starts: whether it can. If not, why is shown, or the one-time changes offered.
     pub(super) fn android_can_play(&mut self, app: &App) -> bool {
         if let Some(why) = android::unsupported() {
-            self.banner(Level::Warning, why);
+            self.banner(About::Topic("android"), Level::Warning, why);
             return false;
         }
         if let Some(why) = android::busy(&app.id()) {
-            self.banner(Level::Warning, t!("{title} can't start: {why}.", title = self.title_of(app), why));
+            self.banner(About::Game(app.play_key()), Level::Warning, t!("{title} can't start: {why}.", title = self.title_of(app), why));
             return false;
         }
         if let Ok(c) = android::check() {
@@ -276,7 +277,7 @@ impl Gui {
             ui.colored_label(super::theme::warn(ui), t!("waydroid-pogue itself keeps this game from the internet, so it has no network whatever you choose here. This command allows it again: {command}", command));
         }
         if let Some(e) = failed {
-            self.banner(Level::Error, t!("Couldn't save the options: {e}", e));
+            self.banner(About::Options(package.to_string()), Level::Error, t!("Couldn't save the options: {e}", e));
         }
     }
 }

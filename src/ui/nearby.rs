@@ -1,6 +1,7 @@
 //! "Playing nearby": the players on the network and what they play, the lobby for a game, and invites. Also what happens
 //! when the window is closed while others see the player (background.rs), and updates found while Pogue stays open
 //! (daily.rs). The work is net/lobby.rs's.
+use super::notes::About;
 use super::dialogs::{Dialog, Outcome};
 use super::fonts::Weight;
 use super::theme::Dim;
@@ -169,8 +170,22 @@ impl Gui {
                 }
                 // (the lobby's window says it itself)
                 Happened::Out(_) if matches!(self.dialog, Some(Dialog::Nearby { .. })) => {}
-                Happened::Out(why) => self.banner(Level::Info, t!("You're not in the lobby any more: {reason}", reason = why)),
+                Happened::Out(why) => self.banner(About::Topic("lobby"), Level::Info, t!("You're not in the lobby any more: {reason}", reason = why)),
             }
+        }
+        // (those taken back, too old or answered; and what the window shows needs no notice of the desktop's)
+        let waiting = self.hub.invites();
+        if !waiting.is_empty() {
+            ctx.request_repaint_after(std::time::Duration::from_secs(20));
+        }
+        let there = |room: &str| waiting.iter().any(|i| i.room == room);
+        self.banners.retain(|b| !matches!(&b.about, About::Invite(room) if !there(room)));
+        if let Some(Some((n, _))) = &self.nearby.notifier {
+            let seen = !self.nearby.hidden && ctx.input(|i| i.focused);
+            n.keep(|room| !seen && there(room));
+        }
+        if self.hub.hosting().is_some() || self.hub.visiting().is_some() {
+            self.withdraw(&About::Topic("lobby"));
         }
         // (an invite's game came: from whom is kept once it is in the library)
         let hub = &self.hub;
@@ -223,7 +238,7 @@ impl Gui {
         self.hub.told(&i.room);
         let text = t!("{name} invites you to play {title}", name = i.name, title = i.game.title);
         if !matches!(self.dialog, Some(Dialog::Nearby { .. })) {
-            self.banner_with(Level::Info, text, vec![(t!("Show").into(), BannerAction::Nearby), (t!("Not now").into(), BannerAction::Decline(i.room.clone()))]);
+            self.banner_with(About::Invite(i.room.clone()), Level::Info, text, vec![(t!("Show").into(), BannerAction::Nearby), (t!("Not now").into(), BannerAction::Decline(i.room.clone()))]);
         }
         if self.nearby.hidden || !ctx.input(|i| i.focused) && !util::game_mode() {
             if self.nearby.notifier.is_none() {
@@ -253,15 +268,14 @@ impl Gui {
 
     pub(super) fn decline(&mut self, room: &str) {
         self.hub.decline(room);
-        let r = room.to_string();
-        self.banners.retain(|b| !b.actions.iter().any(|(_, a)| matches!(a, BannerAction::Decline(x) if *x == r)));
+        self.withdraw(&About::Invite(room.to_string()));
     }
 
     /// "Playing nearby", or with a game: a lobby for it.
     pub(super) fn open_nearby(&mut self, game: Option<String>) {
         self.nearby.stale = true;
         // (they are all in it)
-        self.banners.retain(|b| !b.actions.iter().any(|(_, a)| matches!(a, BannerAction::Decline(_))));
+        self.banners.retain(|b| !matches!(b.about, About::Invite(_)));
         self.dialog = Some(Dialog::Nearby { game });
     }
 
@@ -307,7 +321,7 @@ impl Gui {
         let may = why.is_none();
         match why {
             Some(why) if self.arcade.is_some() => self.arcade_ui.out = Some(why),
-            Some(why) => self.banner(Level::Warning, why),
+            Some(why) => self.banner(About::Game(a.play_key()), Level::Warning, why),
             None => {}
         }
         may
@@ -380,7 +394,7 @@ impl Gui {
                 let open = self.hub.hosting().is_some_and(|h| h.app == id);
                 if !open {
                     if let Err(e) = self.hub.open(&a) {
-                        self.banner(Level::Warning, e);
+                        self.banner(About::Topic("lobby"), Level::Warning, e);
                         return Outcome::Close;
                     }
                 }
@@ -583,7 +597,7 @@ impl Gui {
                 }
                 if choice.clicked() {
                     if let Err(e) = self.hub.ignore(&i.room, secs) {
-                        self.banner_with(Level::Error, e, vec![]);
+                        self.banner_with(About::Topic("ignore"), Level::Error, e, vec![]);
                     }
                     self.decline(&i.room);
                     ui.close_menu();
@@ -960,7 +974,7 @@ impl Gui {
                 });
                 if ui.button(t!("Stop ignoring")).clicked() {
                     if let Err(e) = crate::net::ignore::remove(&i.id) {
-                        self.banner_with(Level::Error, e, vec![]);
+                        self.banner_with(About::Topic("ignore"), Level::Error, e, vec![]);
                     }
                 }
             });
@@ -985,10 +999,10 @@ impl Gui {
         }
         let Some(n) = crate::quiet::news() else { return };
         if !n.done.is_empty() {
-            self.banner(Level::Success, t!("Updated while Pogue's window was closed: {what}", what = n.done.join(", ")));
+            self.banner(About::Topic("updated"), Level::Success, t!("Updated while Pogue's window was closed: {what}", what = n.done.join(", ")));
         }
         for (what, why) in n.failed {
-            self.banner(Level::Warning, t!("{what} couldn't be updated: {why}", what, why));
+            self.banner(About::update(&what), Level::Warning, t!("{what} couldn't be updated: {why}", what, why));
         }
     }
 
