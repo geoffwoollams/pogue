@@ -529,3 +529,34 @@ fn a_store_app() {
     h.remove("Boats", &[]);
     assert!(!h.there(".local/share/wine-pogue/packages/Boats") && h.there(".local/share/wine-pogue"));
 }
+
+/// Saves by their name: only a folder that is called just as the game goes, and only from the game's own prefix.
+#[test]
+fn only_saves_that_are_surely_the_games() {
+    let h = Home::new("exact");
+    h.prefix("p");
+    let user = "p/drive_c/users/kim";
+    // wine gives a prefix the player's own Documents
+    h.file("Documents/Papers/thesis.odt");
+    h.file("Documents/Papers Please/save");
+    symlink(h.p("Documents"), h.p(&format!("{user}/Documents"))).unwrap();
+    h.file("disk/PP/pp.exe");
+    h.win("papers", "Papers, Please", "Windows", "disk/PP/pp.exe", "p", json!({}));
+    let said = h.offer("win:papers");
+    assert!(said.contains("saves: Choice { go: []"), "{said}");
+    h.file(&format!("{user}/Saved Games/PapersPlease/1.sav"));
+    h.remove("win:papers", &["saves"]);
+    assert!(h.there("Documents/Papers/thesis.odt") && h.there("Documents/Papers Please/save") && !h.there(&format!("{user}/Saved Games/PapersPlease")));
+
+    // another game's with a longer name, there or in the library
+    for f in ["Kites/1.sav", "Kites 2/1.sav", "Maker/Kites/1.sav", "Maker/Boats/1.sav", "KITES/x"] {
+        h.file(&format!("{user}/AppData/Roaming/{f}"));
+    }
+    h.file("p/drive_c/Maker/Kites/kites.exe");
+    h.file("p/drive_c/Maker/Kites 2/kites2.exe");
+    h.win("kites2", "Kites 2", "Windows", "p/drive_c/Maker/Kites 2/kites2.exe", "p", json!({}));
+    h.win("kites", "Kites", "Windows", "p/drive_c/Maker/Kites/kites.exe", "p", json!({}));
+    h.remove("win:kites", &["saves"]);
+    let there = |f: &str| h.there(&format!("{user}/AppData/Roaming/{f}"));
+    assert!(!there("Kites") && !there("Maker/Kites") && there("Kites 2/1.sav") && there("Maker/Boats/1.sav"));
+}

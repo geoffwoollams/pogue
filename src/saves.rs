@@ -154,6 +154,44 @@ pub fn size_and_newest(dir: &Path) -> (u64, u64) {
     (size, newest)
 }
 
+/// The folders for saves that can only be this game's, for deleting them: called just as the game, its program, its own
+/// folder (`folder`) or its product is, whatever the case, spaces and punctuation. A company's name says nothing.
+pub fn named(g: &WinGame, folder: &Path) -> Vec<PathBuf> {
+    let Some(user) = user_dir(&g.prefix).filter(|_| matches!(g.kind(), crate::wingames::GameKind::Windows)) else { return Vec::new() };
+    let text = |s: Option<&std::ffi::OsStr>| s.map(|s| norm(&s.to_string_lossy())).unwrap_or_default();
+    let title = norm(&g.title);
+    let strings = |k: &str| crate::peicon::version_strings(&g.exe, &[k]).first().map(|s| norm(s)).unwrap_or_default();
+    let company = strings("CompanyName");
+    let mut keys = vec![text(g.exe.file_stem()), text(folder.file_name()), strings("ProductName")];
+    keys.retain(|k| *k != company);
+    keys.push(title);
+    named_in(&user, &keys)
+}
+
+pub fn named_in(user: &Path, keys: &[String]) -> Vec<PathBuf> {
+    const GENERIC: &[&str] = &["game", "games", "launcher", "start", "play", "main", "setup", "bin", "win32", "win64", "x64", "release", "system", "client", "app", "data", "save", "saves", "savegames"];
+    let is = |p: &Path| {
+        let n = norm(&p.file_name().unwrap_or_default().to_string_lossy());
+        n.len() >= 3 && !NOT_SAVES.contains(&n.as_str()) && !GENERIC.contains(&n.as_str()) && keys.contains(&n)
+    };
+    let folders = |d: &Path| -> Vec<PathBuf> {
+        let mut all: Vec<PathBuf> = std::fs::read_dir(d).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.is_dir()).collect();
+        all.sort();
+        all
+    };
+    let mut out: Vec<PathBuf> = Vec::new();
+    for (place, companies) in PLACES {
+        for d in folders(&user.join(place)) {
+            if is(&d) {
+                out.push(d);
+            } else if *companies && !NOT_SAVES.contains(&norm(&d.file_name().unwrap_or_default().to_string_lossy()).as_str()) {
+                out.extend(folders(&d).into_iter().filter(|x| is(x)));
+            }
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

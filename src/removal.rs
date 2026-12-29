@@ -631,8 +631,9 @@ fn windows(w: &World, g: &WinGame) -> Offer {
         return o;
     }
     o.maybe_inside = true;
+    let home = [trail(&g.prefix).1, trail(&folder).1];
     let inside: Vec<PathBuf> = o.files.go.iter().filter(|t| !t.link).flat_map(|t| saves_inside(&t.path)).collect();
-    let found = |g: &WinGame| -> Vec<PathBuf> { saves::find(g).into_iter().filter_map(|s| place(&s.path)).collect() };
+    let found = |g: &WinGame| -> Vec<PathBuf> { saves::named(g, &own_folder(g)).iter().filter_map(|p| place(p)).collect() };
     let exe = trail(&g.exe).0;
     let mut others: Vec<(String, PathBuf)> = Vec::new();
     for x in wingames::load_all().iter().filter(|x| x.id != g.id && x.os.is_none()) {
@@ -640,7 +641,7 @@ fn windows(w: &World, g: &WinGame) -> Offer {
     }
     for x in crate::others::scan_launchers(&Settings::load().sources_on) {
         if let Some(user) = x.prefix.as_ref().and_then(|p| saves::user_dir(p)) {
-            others.extend(saves::find_in(&user, &[saves::norm(&x.title)], &[]).into_iter().filter_map(|s| Some((x.title.clone(), place(&s.path)?))));
+            others.extend(saves::named_in(&user, &[saves::norm(&x.title)]).iter().filter_map(|p| Some((x.title.clone(), place(p)?))));
         }
     }
     let mut why = None;
@@ -648,6 +649,12 @@ fn windows(w: &World, g: &WinGame) -> Offer {
         // (a folder with the game itself in it isn't one of saves)
         if exe.iter().any(|e| e.starts_with(&p)) || o.files.go.iter().any(|f| f.path.starts_with(&p)) || o.saves.go.iter().any(|f| p.starts_with(&f.path))
             || o.keep.iter().any(|k| p.starts_with(k) && !found(g).contains(&p)) {
+            continue;
+        }
+        // (the player's own Documents, which Wine gives a prefix, has more than saves)
+        if !home.iter().any(|h| p.starts_with(h)) {
+            why = Some(Why::General);
+            o.keep.push(p);
             continue;
         }
         let both = others.iter().find(|(_, o)| o.starts_with(&p) || p.starts_with(o)).map(|(t, _)| Why::Used(t.clone()));
