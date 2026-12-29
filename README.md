@@ -2,13 +2,15 @@
 
 <h1 align="center">Pogue Launcher</h1>
 
-<p align="center"><i>Forty years of games, one library.</i></p>
+<p align="center"><b>Drop a game in. Play it.</b></p>
+
+<p align="center"><i>A complete launcher for Windows, console, Android and Linux games, and the home of the Pogue runners.</i></p>
 
 https://github.com/user-attachments/assets/9fccab35-df4f-44b4-8980-c937788eac54
 
 <p align="center"><a href="https://github.com/geoffwoollams/pogue/wiki/Video-credits">Credits for the games in the video</a></p>
 
-An all-in-one game launcher for Linux: **Windows, console, Android and Linux games in one library**, beside the ones you have in Steam, Lutris, Heroic and Bottles. Drop a game on the window and Pogue works out what it is, sets it up and keeps its play time. What each kind of game runs on is downloaded and kept up to date for you, and you go straight into the game.
+Drop a game on the window and Pogue works out what it is, sets it up and keeps its play time, all in one library beside the games you have in Steam, Lutris, Heroic and Bottles. What each kind of game runs on is downloaded and kept up to date for you, and you go straight into the game.
 
 | | Games | Run with |
 |---|---|---|
