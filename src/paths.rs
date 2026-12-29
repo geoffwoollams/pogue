@@ -21,14 +21,16 @@ fn has_own() -> bool {
 
 pub fn home() -> PathBuf {
     let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("/tmp"));
-    // (a unit test makes nothing in the real one: PogueDev would find folders there that it didn't make)
-    #[cfg(all(test, feature = "dev"))]
-    let home = if home == Path::new("/home/player") { home } else { std::env::temp_dir().join("pogue-dev-unit-tests") };
+    // (a unit test makes nothing in the real one)
+    #[cfg(test)]
+    let home = if tests::may_use(&home) { home } else { std::env::temp_dir().join(format!("{ID}-unit-tests")) };
     home
 }
 
 fn xdg(var: &str, fallback: &str) -> PathBuf {
     match std::env::var_os(var) {
+        #[cfg(test)]
+        Some(v) if !tests::may_use(Path::new(&v)) => home().join(fallback),
         Some(v) if !v.is_empty() => PathBuf::from(v),
         _ => home().join(fallback),
     }
@@ -205,8 +207,22 @@ pub fn every() -> std::collections::BTreeMap<&'static str, PathBuf> {
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use super::*;
+
+    /// A home folder, or one of the desktop's, that a test was given: made for it, or one that isn't there.
+    pub fn may_use(p: &Path) -> bool {
+        p == Path::new("/home/player") || p.starts_with(std::env::temp_dir()) && p != std::env::temp_dir()
+    }
+
+    #[test]
+    fn nothing_is_made_in_the_real_home() {
+        // (the sockets are where the desktop says, and only named here)
+        let all = every().into_iter().filter(|(name, _)| !name.contains("socket")).map(|p| p.1);
+        for p in all.chain([home(), desktop_data_home(), desktop_config_home(), desktop_cache_home()]) {
+            assert!(p.starts_with(std::env::temp_dir()), "{}", p.display());
+        }
+    }
 
     /// What each of the two uses, from a home folder without anything set.
     #[test]

@@ -1196,7 +1196,16 @@ mod tests {
             let p = self.0.join(name);
             std::fs::create_dir_all(p.parent().unwrap()).unwrap();
             std::fs::write(&p, what).unwrap();
+            closed(&p);
             p
+        }
+    }
+    /// Until nobody writes to a file that was closed here: what other tests start has it too, until it is their program.
+    fn closed(p: &Path) {
+        let end = std::time::Instant::now() + Duration::from_secs(20);
+        while is_written_to(p) {
+            assert!(std::time::Instant::now() < end, "{} stays open", p.display());
+            std::thread::sleep(Duration::from_millis(1));
         }
     }
     impl Drop for Dir {
@@ -1284,6 +1293,7 @@ mod tests {
             assert_eq!(looked(&mut m, &d.0, later).ok().unwrap(), (true, vec![]), "{later}");
         }
         drop(open);
+        closed(&p);
         assert_eq!(looked(&mut m, &d.0, 5020).ok().unwrap(), (false, vec![p.clone()]));
         // two looks one after the other say nothing yet: the player asks for them
         let q = d.write("b.chd", PS2);
@@ -1294,6 +1304,7 @@ mod tests {
         // a copy with the date of what it was copied from
         let old = d.write("c.chd", PS2);
         std::fs::File::options().write(true).open(&old).unwrap().set_modified(SystemTime::UNIX_EPOCH + Duration::from_secs(1_000_000_000)).unwrap();
+        closed(&old);
         assert_eq!(looked(&mut m, &d.0, 0).ok().unwrap(), (true, vec![]));
         assert_eq!(looked(&mut m, &d.0, 10).ok().unwrap().1, [old]);
         // a download's own name, and the file it will be
@@ -1320,14 +1331,18 @@ mod tests {
         let (a, b) = (std::fs::File::options().append(true).open(&slow).unwrap(), std::fs::File::options().append(true).open(&other).unwrap());
         assert_eq!(looked(&mut m, &d.0, 1000).ok().unwrap(), (true, vec![]));
         drop(b);
+        closed(&other);
         assert_eq!(looked(&mut m, &d.0, 1000).ok().unwrap(), (true, vec![other, track]));
         drop(a);
+        closed(&slow);
         assert_eq!(looked(&mut m, &d.0, 1000).ok().unwrap(), (false, vec![xbe]));
         // a program's folder is no game to install before
         let exe = d.write("Shop/Game/game.exe", b"MZ");
-        let open = std::fs::File::options().append(true).open(d.write("Shop/Game/data/big.pak", b"1")).unwrap();
+        let pak = d.write("Shop/Game/data/big.pak", b"1");
+        let open = std::fs::File::options().append(true).open(&pak).unwrap();
         assert!(looked(&mut m, &d.0, 1000).ok().unwrap().0 && m.install.is_empty());
         drop(open);
+        closed(&pak);
         assert!(!looked(&mut m, &d.0, 1000).ok().unwrap().0 && m.install == [exe.parent().unwrap()]);
         assert_eq!((kin("Kites (Disc 1).cue"), kin("Kites disc 2.bin"), kin("KITES.iso.part")), ("kites".into(), "kites".into(), "kites".into()));
     }
