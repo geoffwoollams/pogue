@@ -12,7 +12,7 @@ pub fn ours(text: &str) -> String {
     let mut t = text.to_string();
     for (from, to) in [(".local/share/pogue", ".local/share/pogue-dev/pogue"), (".local/share/wine-pogue", ".local/share/pogue-dev/wine-pogue"),
         (".local/share/waydroid-pogue", ".local/share/pogue-dev/waydroid-pogue"), (".local/share/applications", ".local/share/pogue-dev/applications"),
-        (".config/pogue", ".config/pogue-dev/pogue"), (".cache/pogue", ".cache/pogue-dev/pogue"), ("Games/Pogue", "Games/PogueDev"),
+        (".config/pogue", ".config/pogue-dev/pogue"), (".cache/pogue", ".cache/pogue-dev/pogue"), (".cache/wine", ".cache/pogue-dev/wine"), ("Games/Pogue", "Games/PogueDev"), ("disk/G/Pogue", "disk/G/PogueDev"),
         ("pogue.sock", "pogue-dev.sock"), ("pogue-lobby.json", "pogue-dev-lobby.json"), ("pogue/bin/pogue", "pogue/bin/PogueDev")] {
         t = t.replace(from, to);
     }

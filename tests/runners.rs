@@ -257,24 +257,26 @@ fn new_games_go_into_the_folder_chosen() {
         std::fs::write(h.0.join(ours(".config/pogue/settings.json")), s.to_string()).unwrap();
     };
     let there = |d: &str| files_below(&h.0.join(d));
+    // (PogueDev says of its own folder there that it is its own)
+    let no_games = || there("Games").iter().all(|f| f.ends_with(".pogue-dev")) && (cfg!(feature = "dev") || !h.0.join("Games").exists());
     let disk = h.0.join("disk/My games");
     choose(serde_json::json!({ "games_folder": disk }));
     let said = fails(&mut h.pogue(&["--test-unbundle", &bundle]));
-    assert!(said.contains("isn't there at the moment") && !disk.exists() && !h.0.join("Games").exists(), "{said}");
+    assert!(said.contains("isn't there at the moment") && !disk.exists() && no_games(), "{said}");
     std::fs::create_dir_all(&disk).unwrap();
     // the empty folder a disk is put in, without the disk
     choose(serde_json::json!({ "games_folder": disk, "games_folder_disk": h.0.join("disk") }));
     assert!(fails(&mut h.pogue(&["--test-unbundle", &bundle])).contains("isn't there at the moment") && there("disk").is_empty());
     choose(serde_json::json!({ "games_folder": disk }));
     run(&mut h.pogue(&["--test-unbundle", &bundle]));
-    assert!(there("disk/My games/Nintendo DS").len() == 1 && !h.0.join("Games").exists(), "{:?}", there("disk"));
+    assert!(there("disk/My games/Nintendo DS").len() == 1 && no_games(), "{:?}", there("disk"));
     // one that can't be written to is an error of that game's too
     use std::os::unix::fs::PermissionsExt;
     let shut = h.0.join("shut");
     std::fs::create_dir_all(&shut).unwrap();
     std::fs::set_permissions(&shut, std::fs::Permissions::from_mode(0o555)).unwrap();
     choose(serde_json::json!({ "games_folder": shut }));
-    assert!(fails(&mut h.pogue(&["--test-unbundle", &bundle])).contains("shut") && !h.0.join("Games").exists());
+    assert!(fails(&mut h.pogue(&["--test-unbundle", &bundle])).contains("shut") && no_games());
     std::fs::set_permissions(&shut, std::fs::Permissions::from_mode(0o755)).unwrap();
 }
 

@@ -949,6 +949,7 @@ fn named_computers_are_found() {
 
 /// Without its window Pogue is still seen and gets invites, and `--quit` ends it. (Needs a D-Bus of its own to run.)
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev never looks for updates by itself")]
 fn there_without_a_window() {
     if !inside("there_without_a_window") {
         return;

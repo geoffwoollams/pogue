@@ -617,6 +617,7 @@ fn a_desk_sends_games() {
 
 /// A new computer: `pogue --arcade-setup` and the next login are all that is done there.
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev never starts with the login")]
 fn a_new_station_sets_itself_up() {
     let from = Home::new("setup-from");
     let bundle = from.0.join("a.pogue");

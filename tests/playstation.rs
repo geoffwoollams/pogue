@@ -330,7 +330,7 @@ fn what_is_on_the_consoles_disk_goes_along() {
     run(&mut to.pogue(&["--test-unbundle", &bundle]));
     let games = run(&mut to.pogue(&["--list-games"]));
     assert!(games.contains("ps3:bcus98362") && games.contains("ps3:npua80001\tShop game"), "{games}");
-    let hdd = to.0.join(HDD);
+    let hdd = to.0.join(ours(HDD));
     assert_eq!((read(hdd.join("game/BCUS98362/USRDIR/EBOOT.BIN")).as_str(), read(hdd.join("game/BCUS98362/USRDIR/mine")).as_str()), ("the update", "mine"));
     assert!(read(to.data("ps3/packages.json")).contains("USRDIR/EBOOT.BIN") && !read(to.data("ps3/packages.json")).contains("mine"));
     assert!(!hdd.join("home").exists() && !to.data("ps3/data/.coming").exists());
@@ -347,8 +347,8 @@ fn what_is_on_the_consoles_disk_goes_along() {
     own.file(&format!("{HDD}/game/BCUS98362/PARAM.SFO"), &sfo("01.00"));
     own.file(&format!("{HDD}/game/BCUS98362/USRDIR/EBOOT.BIN"), b"mine");
     run(&mut own.pogue(&["--test-unbundle", &bundle]));
-    assert_eq!(read(own.0.join(HDD).join("game/BCUS98362/USRDIR/EBOOT.BIN")), "mine");
-    assert!(own.0.join(HDD).join("game/NPUA80001").is_dir(), "the other one came");
+    assert_eq!(read(own.0.join(ours(HDD)).join("game/BCUS98362/USRDIR/EBOOT.BIN")), "mine");
+    assert!(own.0.join(ours(HDD)).join("game/NPUA80001").is_dir(), "the other one came");
     // a bundle made by somebody else with another game's files, or with a save in it, is refused
     let other = h.0.join("other.pogue").display().to_string();
     std::fs::copy(&bundle, &other).unwrap();
@@ -356,7 +356,7 @@ fn what_is_on_the_consoles_disk_goes_along() {
     z.start_file("games/0/disk/rpcs3/dev_hdd0/game/BLES00001/USRDIR/EBOOT.BIN", zip::write::SimpleFileOptions::default()).unwrap();
     z.finish().unwrap();
     assert!(fails(&mut own.pogue(&["--test-unbundle", &other])).contains("can't be put anywhere safe"));
-    assert!(!own.0.join(HDD).join("game/BLES00001").exists());
+    assert!(!own.0.join(ours(HDD)).join("game/BLES00001").exists());
     let mut z = zip::ZipWriter::new_append(std::fs::File::options().read(true).write(true).open(&bundle).unwrap()).unwrap();
     z.start_file("games/0/disk/rpcs3/dev_hdd0/home/00000001/savedata/X/x", zip::write::SimpleFileOptions::default()).unwrap();
     z.finish().unwrap();

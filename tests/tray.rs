@@ -545,6 +545,7 @@ fn a_window_that_goes_leaves_the_icon() {
 }
 
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev never updates by itself")]
 fn a_new_pogue_takes_its_place() {
     let Some(mut w) = World::new("self") else { return };
     let exe = w.data("bin/pogue");
@@ -590,6 +591,7 @@ fn a_new_pogue_takes_its_place() {
 /// Without a window, with one, and before a game that Steam starts: nothing that games run on is touched before the new Pogue is
 /// there, and that one then does it.
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev never updates by itself")]
 fn a_new_pogue_comes_before_what_games_run_on() {
     for (name, args) in [("quiet", ["--background"].as_slice()), ("window", &[]), ("steam", &["--run", "win:kites"])] {
         let Some(mut w) = World::new(&format!("order-{name}")) else { return };
@@ -610,6 +612,7 @@ fn a_new_pogue_comes_before_what_games_run_on() {
 }
 
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev never updates by itself")]
 fn wine_pogue_and_the_prefixes_are_updated() {
     let Some(mut w) = World::new("wine") else { return };
     w.wine(&["kites", "boats", "trains"]);
@@ -668,6 +671,7 @@ fn wine_pogue_and_the_prefixes_are_updated() {
 }
 
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev never updates by itself")]
 fn what_goes_wrong_leaves_everything_as_it_was() {
     let Some(mut w) = World::new("wrong") else { return };
     w.wine(&["kites"]);
