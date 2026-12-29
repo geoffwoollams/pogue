@@ -269,6 +269,7 @@ impl World {
             }
             for p in g.workdir.iter().cloned().chain(wingames::cd_images(&g)).chain(started_with(&g)) {
                 w.uses(&title, &p, false);
+                listed(&p, 3).iter().for_each(|p| w.uses(&title, p, false));
             }
             if let Some(os) = &g.os {
                 let is_dir = os.disk.is_dir();
@@ -291,6 +292,7 @@ impl World {
                     let title = named(&id, &k.name);
                     for p in std::iter::once(&k.path).chain(&k.discs) {
                         w.uses(&title, p, false);
+                        listed(p, 3).iter().for_each(|p| w.uses(&title, p, false));
                     }
                     for p in console_files(c, k).unwrap_or_default() {
                         w.uses(&title, &p, p.is_dir());
@@ -381,6 +383,42 @@ fn may_go_inside(at: &Path) -> bool {
 pub fn is_shared_folder(d: &Path) -> bool {
     let at = trail(d).1;
     is_general(&at) || World::places(&Settings::load()).never.iter().any(|n| is_in(n, &at))
+}
+
+/// The files a list of discs or tracks names, wherever they are, and those of the lists it names.
+fn listed(p: &Path, deep: u32) -> Vec<PathBuf> {
+    let ext = p.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+    let is_list = ["m3u", "m3u8", "cue", "gdi", "ccd", "mds"].contains(&ext.as_str()) && p.metadata().is_ok_and(|m| m.is_file() && m.len() < 1 << 20);
+    if !is_list || deep == 0 {
+        return Vec::new();
+    }
+    let text = String::from_utf8_lossy(&std::fs::read(p).unwrap_or_default()).to_string();
+    let quoted = |l: &str| l.split_once('"').and_then(|(_, r)| r.split_once('"')).map(|(n, _)| n.to_string());
+    let names: Vec<String> = match ext.as_str() {
+        "m3u" | "m3u8" => text.lines().map(|l| l.trim().trim_start_matches('\u{feff}').to_string()).filter(|l| !l.is_empty() && !l.starts_with('#')).collect(),
+        "cue" => text.lines().map(str::trim).filter(|l| l.get(..5).is_some_and(|s| s.eq_ignore_ascii_case("file ")))
+            .filter_map(|l| quoted(l).or_else(|| Some(l[5..].trim().rsplit_once(' ').map_or(&l[5..], |x| x.0).trim().to_string()))).collect(),
+        "gdi" => text.lines().skip(1).filter_map(|l| quoted(l).or_else(|| l.split_whitespace().nth(4).map(str::to_string))).collect(),
+        _ => Vec::new(),
+    };
+    let from = p.parent().unwrap_or(Path::new("/"));
+    let mut out = crate::consoles::detect::parts(p).0;
+    for n in names {
+        // (from Windows, where capitals don't matter)
+        let rest = Path::new(&n.replace('\\', "/")).to_path_buf();
+        let start = if rest.is_absolute() { PathBuf::from("/") } else { from.to_path_buf() };
+        let found = rest.components().try_fold(start, |d, c| match c {
+            Component::ParentDir => Some(d.join("..")),
+            Component::Normal(c) => crate::tiles::find_ci(&d, &c.to_string_lossy()),
+            _ => Some(d),
+        });
+        out.extend(found);
+    }
+    out.sort();
+    out.dedup();
+    let more: Vec<PathBuf> = out.iter().filter(|o| *o != p).flat_map(|o| listed(o, deep - 1)).collect();
+    out.extend(more);
+    out
 }
 
 /// The files and folders a game is told of when it starts: in its arguments, and in the variables set for it.

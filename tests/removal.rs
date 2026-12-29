@@ -820,3 +820,32 @@ fn games_behind_a_link() {
     h.remove("win:kites", &["files"]);
     assert!(!h.there("disk/G/Pogue/Kites/drive_c/Program Files/Kites") && h.there("disk/G/Pogue/Kites/system.reg") && h.there("Games"));
 }
+
+/// Another game's list of discs names this one's file.
+#[test]
+fn a_playlist_of_another_game() {
+    let h = Home::new("playlist");
+    let track = h.file("isos/kites.bin");
+    let iso = h.file("isos/kites.chd");
+    std::fs::write(h.file("isos/kites.cue"), "FILE \"kites.bin\" BINARY\n  TRACK 01 MODE2/2352\n").unwrap();
+    for (name, list) in [("set/all.m3u", "../isos/kites.chd\n".to_string()), ("set/all.m3u", format!("{}\n", iso.display())), ("set/all.cue", "FILE \"../isos/kites.chd\" BINARY\n".into()),
+                         ("isos/all.gdi", "1\n1 0 4 2352 kites.chd 0\n".into()), ("isos/all.m3u", "# mine\nKITES.CHD\n".into())] {
+        std::fs::write(h.file(name), &list).unwrap();
+        h.file("isos/boats.chd");
+        for discs in [json!([]), json!([h.p("isos/boats.chd")])] {
+            h.console("psx", &[("kites", json!({ "path": iso, "name": "Kites", "title_id": "SLUS-00001" })),
+                               ("all", json!({ "path": h.p(name), "name": "Everything", "title_id": "SLUS-00002", "discs": discs }))]);
+            assert!(h.cant("psx:kites", &["files"]).contains("Everything uses this too"), "{name} {list}");
+        }
+    }
+    // a list of a list, and a Windows game's CD
+    std::fs::write(h.file("set/all.m3u"), "../isos/kites.cue\n").unwrap();
+    h.console("psx", &[("kites", json!({ "path": track, "name": "Kites", "title_id": "SLUS-00001" })), ("all", json!({ "path": h.p("set/all.m3u"), "name": "Everything", "title_id": "SLUS-00002" }))]);
+    assert!(h.cant("psx:kites", &["files"]).contains("Everything uses this too"));
+    h.console("psx", &[("kites", json!({ "path": track, "name": "Kites", "title_id": "SLUS-00001" }))]);
+    h.prefix("p");
+    h.file("disk/Boats/boats.exe");
+    h.win("boats", "Boats", "Windows", "disk/Boats/boats.exe", "p", json!({ "cd_image": h.p("isos/kites.cue") }));
+    assert!(h.cant("psx:kites", &["files"]).contains("Boats uses this too"));
+    assert!(iso.exists() && track.exists());
+}
