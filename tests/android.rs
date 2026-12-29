@@ -304,19 +304,44 @@ fn saves_are_kept_for_the_next_time() {
     install();
     assert_eq!(std::fs::read_to_string(&save).unwrap(), "level 10");
 
-    // those that couldn't be put back stay, and never come over newer ones
+    // those that couldn't be put back stay where they are tried again, and never come over newer ones
     run(&mut h.pogue(&["--test-android-remove", "android:com.test.Kye", "--keep"]));
     std::fs::write(h.data("waydroid-pogue/restore-fails"), "").unwrap();
     let said = text(&install());
-    assert!(said.contains("couldn't be put back") && kept_files() == ["com.test.Kye-2.zip"], "{said} {:?}", kept_files());
+    assert!(said.contains("couldn't be put back") && kept_files() == ["com.test.Kye.failed", "com.test.Kye.zip"], "{said} {:?}", kept_files());
     std::fs::remove_file(h.data("waydroid-pogue/restore-fails")).unwrap();
     play("level 1");
     install();
     assert_eq!(std::fs::read_to_string(&save).unwrap(), "level 1");
+    // deleted with its saves: those from before were never there, and come at the next install
+    run(&mut h.pogue(&["--test-android-remove", "android:com.test.Kye"]));
+    assert_eq!(kept_files(), ["com.test.Kye.failed", "com.test.Kye.zip"]);
+    install();
+    assert_eq!((std::fs::read_to_string(&save).unwrap(), kept_files()), ("level 10".to_string(), Vec::new()));
+
+    // they failed, and the game was removed again: without having been played, the old ones are the ones that count...
+    let fail = |play_it: bool| {
+        run(&mut h.pogue(&["--test-android-remove", "android:com.test.Kye", "--keep"]));
+        std::fs::write(h.data("waydroid-pogue/restore-fails"), "").unwrap();
+        install();
+        std::fs::remove_file(h.data("waydroid-pogue/restore-fails")).unwrap();
+        play("level 2");
+        if play_it {
+            std::fs::create_dir_all(h.data("pogue/play")).unwrap();
+            std::fs::write(h.data("pogue/play/android:com.test.Kye.json"), "{\"seconds\":60}").unwrap();
+        }
+        run(&mut h.pogue(&["--test-android-remove", "android:com.test.Kye", "--keep"]));
+        install();
+    };
+    fail(false);
+    assert_eq!((std::fs::read_to_string(&save).unwrap(), kept_files()), ("level 10".to_string(), vec!["com.test.Kye-2.zip".to_string()]));
+    // ... and after that the newer ones. Neither is lost
+    fail(true);
+    assert_eq!((std::fs::read_to_string(&save).unwrap(), kept_files()), ("level 2".to_string(), vec!["com.test.Kye-2.zip".to_string(), "com.test.Kye-3.zip".to_string()]));
     // and with them: nothing is kept
     run(&mut h.pogue(&["--test-android-remove", "android:com.test.Kye"]));
     install();
-    assert!(!save.exists() && kept_files() == ["com.test.Kye-2.zip"]);
+    assert!(!save.exists() && kept_files() == ["com.test.Kye-2.zip", "com.test.Kye-3.zip"]);
 }
 
 #[test]

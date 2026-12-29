@@ -851,8 +851,8 @@ pub fn install(ctx: &Ctx, files: &[PathBuf], launcher: bool) -> Result<String, S
     for g in games.iter().filter(|g| !before.contains(&g.id)) {
         let kept = kept_saves(g.native_id());
         if let Err(e) = put_saves_back(ctx, g.native_id(), &g.title) {
-            let file = set_aside(&kept).unwrap_or(kept);
-            ctx.warning(t!("{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}.", title = g.title, e, file = file.display()));
+            let _ = std::fs::write(kept.with_extension("failed"), "");
+            ctx.warning(t!("{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}, and Pogue tries it again the next time you uninstall and install the game.", title = g.title, e, file = kept.display()));
         }
     }
     stop_android();
@@ -881,12 +881,11 @@ fn kept_saves(package: &str) -> PathBuf {
     dir().join("kept").join(format!("{package}.zip"))
 }
 
-/// Kept saves that aren't put back by themselves any more, under another name.
-fn set_aside(kept: &Path) -> Result<PathBuf, String> {
-    let name = kept.file_stem().unwrap_or_default().to_string_lossy().to_string();
-    let to = (2..).map(|n| kept.with_file_name(format!("{name}-{n}.zip"))).find(|p| !p.exists()).unwrap_or_default();
-    std::fs::rename(kept, &to).map_err(|e| format!("{}: {e}", to.display()))?;
-    Ok(to)
+/// Another name for kept saves that aren't put back by themselves.
+fn aside(kept: &Path) -> PathBuf {
+    // (not with_extension: a package's name has dots)
+    let name = kept.file_name().unwrap_or_default().to_string_lossy().trim_end_matches(".zip").to_string();
+    (2..).map(|n| kept.with_file_name(format!("{name}-{n}.zip"))).find(|p| !p.exists()).unwrap_or_default()
 }
 
 /// Of a backup (`waydroid-pogue backup`): the game itself, which any copy of it has, rather than something of the player's.
@@ -924,9 +923,17 @@ fn keep_saves(ctx: &Ctx, package: &str) -> Result<(), String> {
     let whole = kept.with_extension("whole");
     let _ = std::fs::remove_file(&whole);
     let r = call(ctx, &["backup".as_ref(), package.as_ref(), whole.as_os_str()], false).and_then(|_| {
-        if kept.exists() {
-            set_aside(&kept)?;
+        // (those from before that couldn't be put back are the player's, as long as the game wasn't played without them)
+        let failed = kept.with_extension("failed");
+        let played = paths::play_dir().join(format!("android:{package}.json")).exists();
+        if kept.exists() && failed.exists() && !played {
+            return join_backups(&[(&whole, |n| !is_the_games(n))], &aside(&kept));
         }
+        if kept.exists() {
+            let to = aside(&kept);
+            std::fs::rename(&kept, &to).map_err(|e| format!("{}: {e}", to.display()))?;
+        }
+        let _ = std::fs::remove_file(&failed);
         join_backups(&[(&whole, |n| !is_the_games(n))], &kept)
     });
     let _ = std::fs::remove_file(&whole);
@@ -950,6 +957,7 @@ fn put_saves_back(ctx: &Ctx, package: &str, title: &str) -> Result<(), String> {
     clean();
     r?;
     let _ = std::fs::remove_file(&kept);
+    let _ = std::fs::remove_file(kept.with_extension("failed"));
     Ok(())
 }
 
@@ -969,7 +977,8 @@ pub fn uninstall(ctx: &Ctx, id: &str, title: &str, saves: bool) -> Result<String
     stop_android();
     r?;
     ctx.ui(crate::jobs::UiEvent::Removed { id: id.into(), name: id.into() });
-    if saves {
+    // (ones that couldn't be put back were never among those the player saw)
+    if saves && !kept_saves(package).with_extension("failed").exists() {
         let _ = std::fs::remove_file(kept_saves(package));
     }
     drop_images();
