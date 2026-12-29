@@ -47,6 +47,29 @@ pub(super) fn keep_whole(stop: Arc<AtomicBool>) {
     });
 }
 
+/// For testing (debug builds): how long what is kept is left alone.
+fn young() -> Duration {
+    #[cfg(debug_assertions)]
+    if let Some(s) = std::env::var("POGUE_TEST_TIDY_AFTER").ok().and_then(|s| s.parse().ok()) {
+        return Duration::from_secs(s);
+    }
+    Duration::from_secs(86400)
+}
+
+/// Once a day, in the window or beside the clock, whether files are handed on or not: what is kept and has no use goes.
+pub fn tidy_now_and_then() {
+    let _ = std::thread::Builder::new().name("pogue-tidies".into()).spawn(|| loop {
+        std::thread::sleep(after().min(Duration::from_secs(120)));
+        let seen = paths::gui_cache().join("kept-tidy");
+        let due = seen.metadata().and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).is_none_or(|a| a > young().min(EVERY));
+        if due && quiet::nothing_runs() {
+            parts::tidy_kept(young());
+            let _ = util::write_atomic(&seen, b"");
+        }
+        std::thread::sleep(after());
+    });
+}
+
 /// False: it was stopped, or somebody began to play.
 fn fill(stop: &Arc<AtomicBool>) -> bool {
     crate::downloads::clean(&paths::fetched());

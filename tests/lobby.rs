@@ -1816,6 +1816,17 @@ fn downloaded_once_for_all() {
     // (and what was asked of the internet meanwhile was only what isn't there)
     assert_eq!(std::fs::read(ben.given().join(&sum)).unwrap().len() as u64, web.dir.join("later").metadata().unwrap().len());
 
+    // after all these versions only the one in use is kept, and nothing that was cut short
+    let given = ben.given();
+    std::fs::write(given.join("0".repeat(64)), "nobody knows what").unwrap();
+    std::fs::write(given.join(".0.123"), "cut sh").unwrap();
+    ben.say("source\ttidy");
+    let mut left: Vec<String> = std::fs::read_dir(&given).unwrap().flatten().map(|f| f.file_name().to_string_lossy().to_string()).collect();
+    left.sort();
+    let mut right = vec![sum.clone(), "kept.json".to_string()];
+    right.sort();
+    assert_eq!(left, right);
+
     // in arcade mode it is neither given nor taken
     cleo.arcade(true, &[]);
     std::fs::remove_dir_all(cleo.home.join(ours(".local/share/pogue/psp"))).unwrap();
@@ -1893,6 +1904,10 @@ fn released(dir: &Path, web: &Web, ana: &mut Station) -> Released {
     let bios = "f".repeat(64);
     std::fs::write(given.join(&bios), "a bios").unwrap();
     ana.quiet(true, &[]);
+    // (that one goes as nothing leads to it; the rest, being in use, stays)
+    ana.say("source\ttidy");
+    assert!(!given.join(&bios).exists() && [&wine, &psp, &pogue].iter().all(|s| given.join(s).is_file()));
+    std::fs::write(given.join(&bios), "a bios").unwrap();
     let there = ana.home.join(ours(".local/share/pogue/signed.txt"));
     let end = Instant::now() + Duration::from_secs(60);
     while !there.exists() {

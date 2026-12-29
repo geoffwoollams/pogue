@@ -529,6 +529,7 @@ impl Gui {
             Arc::new(move || c.request_repaint()) as Arc<dyn Fn() + Send + Sync>
         };
         let settings = Settings::load();
+        crate::net::source::together::tidy_now_and_then();
         let mut state = State::load();
         // mounts left behind by a copy of Pogue that died while installing from a disc
         for m in std::mem::take(&mut state.mounts) {

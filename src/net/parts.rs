@@ -403,6 +403,40 @@ pub fn published_runtimes() -> Vec<String> {
     lines(&["--table".as_ref(), files::store().as_os_str()]).iter().filter_map(|l| l.split('\t').nth(2).map(String::from)).collect()
 }
 
+/// Of what is kept as it came, only what is in use now stays (given.rs).
+pub fn tidy_kept(young: Duration) {
+    use pogue_arcade_protocol::message::GiveKind;
+    let table: Vec<(String, String, bool)> = lines(&["--table".as_ref(), files::store().as_os_str()]).iter()
+        .filter_map(|l| match l.split('\t').collect::<Vec<_>>()[..] {
+            [name, _, sum, here] => Some((name.to_string(), sum.to_string(), here == "1")),
+            _ => None,
+        }).collect();
+    let things: Vec<_> = crate::arcade::gives::things(&|| false).into_iter().map(|g| g.give).filter(|g| !g.sha256.is_empty()).collect();
+    let tag = Runtime::runner(RunnerKind::Main).installed_tag();
+    let stays = |name: &str, k: &given::Kept| match what(name) {
+        _ if name == "pogue" => !github::newer(crate::selfinstall::VERSION, &k.version),
+        // (it waits for its turn to be put in place)
+        What::Wine => tag.as_ref().is_none_or(|t| github::newer(&k.version, t)),
+        // (without wine-pogue nobody knows; and one stays until the newer one is in place)
+        What::Electron | What::DosBox => table.is_empty(),
+        What::Runtime => table.is_empty() || table.iter().any(|t| t.0 == name && !t.2),
+        _ => false,
+    };
+    // (framework packages alone come without a name: the others keep the names they have)
+    let used: Vec<(String, String, String)> = things.into_iter().filter(|g| matches!(g.kind, GiveKind::File | GiveKind::Own))
+        .map(|g| (g.sha256, if g.kind == GiveKind::Own { format!("own/{}", g.name) } else { g.name }, g.version)).collect();
+    if table.is_empty() && given::dir().join("kept.json").exists() {
+        // (nor what the files without a name are)
+        let names: BTreeSet<String> = given::all().into_values().map(|k| k.sha256).collect();
+        let nameless = std::fs::read_dir(given::dir()).into_iter().flatten().flatten().map(|f| f.file_name().to_string_lossy().to_string())
+            .any(|n| github::parse_sha256(&n).as_ref() == Some(&n) && !names.contains(&n));
+        if nameless && files::store().is_dir() {
+            return;
+        }
+    }
+    given::tidy(&used, &stays, young);
+}
+
 /// What another computer sees of them: the known games' pictures are one with their list.
 #[derive(serde::Serialize, serde::Deserialize, Clone, Debug, Default, PartialEq)]
 #[serde(default)]

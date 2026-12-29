@@ -297,6 +297,7 @@ fn source(order: &str, arg: &str) -> serde_json::Value {
         "around" => source::around().len().into(),
         "has" => source::taking::Round::ask(&[arg.to_string()]).has(arg).into(),
         "first" => format!("{:?}", together::without_internet(&ctx)).into(),
+        "tidy" => { super::parts::tidy_kept(std::time::Duration::ZERO); true.into() }
         "rest" => format!("{:?}", together::the_rest(&ctx)).into(),
         other => format!("no such order: {other}").into(),
     }

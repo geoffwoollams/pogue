@@ -238,6 +238,44 @@ pub fn forget(name: &str) {
     }
 }
 
+/// What is in use of what is kept: its checksum, name and version. Everything else that lies here for longer than `young` goes:
+/// an older one that a newer one took the place of, what was removed from this computer, what no name leads to, and copies and
+/// downloads that were cut short. `stays`: what nobody can judge now.
+pub fn tidy(used: &[(String, String, String)], stays: &dyn Fn(&str, &Kept) -> bool, young: Duration) {
+    tidy_in(&dir(), used, stays, young);
+}
+
+fn tidy_in(dir: &Path, used: &[(String, String, String)], stays: &dyn Fn(&str, &Kept) -> bool, young: Duration) {
+    if dir.is_symlink() || !dir.is_dir() {
+        return;
+    }
+    let _one = alone();
+    let is_young = |f: &Path| f.symlink_metadata().and_then(|m| m.modified()).ok().is_some_and(|t| t.elapsed().map_or(true, |a| a < young));
+    let before = list(dir);
+    let mut all = before.clone();
+    all.retain(|name, k| {
+        let f = dir.join(&k.sha256);
+        let sound = github::parse_sha256(&k.sha256).as_deref() == Some(k.sha256.as_str()) && f.is_file();
+        sound && (name.starts_with(PACKED) || is_young(&f) || used.iter().any(|u| u.0 == k.sha256) || stays(name, k))
+    });
+    // (one that came without its name gets it, so that the next one takes its place)
+    for (sum, name, version) in used {
+        if !all.contains_key(name) && !all.values().any(|k| k.sha256 == *sum) && dir.join(sum).is_file() {
+            all.insert(name.clone(), Kept { version: version.clone(), sha256: sum.clone() });
+        }
+    }
+    if all != before && crate::consoles::write_json(&dir.join("kept.json"), &all).is_err() {
+        return;
+    }
+    for f in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let name = f.file_name().to_string_lossy().to_string();
+        let plain = f.file_type().is_ok_and(|t| !t.is_dir());
+        if plain && name != "kept.json" && !all.values().any(|k| k.sha256 == name) && !is_young(&f.path()) {
+            let _ = std::fs::remove_file(f.path());
+        }
+    }
+}
+
 /// The one that is kept under this name.
 pub fn of(name: &str) -> Option<(Kept, PathBuf)> {
     let k = list(&dir()).remove(name)?;
@@ -301,6 +339,59 @@ mod tests {
         std::fs::write(old.join("kept.json"), r#"{"x":{"version":"1","sha256":"../private"}}"#).unwrap();
         move_from(&old, &new).unwrap();
         assert!(d.join("cache/private").is_file() && !list(&new).contains_key("x"));
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    /// After some updates of everything, by every way a file comes here: one file for each thing, and nothing else.
+    #[test]
+    fn one_file_for_each_thing() {
+        let d = std::env::temp_dir().join(format!("pogue-given-tidy-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let dir = d.join("given");
+        std::fs::create_dir_all(&dir).unwrap();
+        let sum = |t: &str| github::sha256_of(t.as_bytes());
+        let things = ["pogue", "wine-pogue", "electron", "dosbox-x", "framework/A.B/x64", "framework/A.B/x86", "psp/runtime", "ps3/firmware", "own/ps3", "runner/scummvm", "android/system"];
+        let mut used = Vec::new();
+        for version in ["1", "2", "3"] {
+            used.clear();
+            for name in things {
+                let text = format!("{name} {version}");
+                let f = d.join("came");
+                std::fs::write(&f, &text).unwrap();
+                // (every other update of the frameworks comes without a name, as they did)
+                if name.starts_with("framework/") && version != "2" {
+                    std::fs::rename(&f, dir.join(sum(&text))).unwrap();
+                } else {
+                    put(&dir, name, version, &sum(&text), &f).unwrap();
+                }
+                std::fs::write(dir.join(format!(".{}.77", sum(&text))), "cut sh").unwrap();
+                std::fs::write(dir.join(format!("{}.part", sum(&text))), "cut sh").unwrap();
+                used.push((sum(&text), name.to_string(), version.to_string()));
+            }
+        }
+        std::fs::write(d.join("came"), "x").unwrap();
+        put(&dir, "psp/gone", "1", &sum("x"), &d.join("came")).unwrap();
+        std::fs::write(d.join("came"), "y").unwrap();
+        put(&dir, "runner/unsure", "1", &sum("y"), &d.join("came")).unwrap();
+        std::fs::write(dir.join(sum("nobody's")), "nobody's").unwrap();
+        std::fs::write(dir.join(".x.lock"), "").unwrap();
+        // while it is new nothing goes: it may be on its way to its place
+        let count = || std::fs::read_dir(&dir).unwrap().count();
+        let before = count();
+        let unsure = |name: &str, _: &Kept| name == "runner/unsure";
+        tidy_in(&dir, &used, &unsure, Duration::from_secs(3600));
+        assert_eq!(count(), before);
+        tidy_in(&dir, &used, &unsure, Duration::ZERO);
+        let all = list(&dir);
+        assert!(all.contains_key("runner/unsure") && !all.contains_key("psp/gone"));
+        tidy_in(&dir, &used, &|_, _| false, Duration::ZERO);
+        let all = list(&dir);
+        assert!(all.len() == things.len() && things.iter().all(|n| all[*n].version == "3"), "{all:?}");
+        let mut there: Vec<String> = std::fs::read_dir(&dir).unwrap().flatten().map(|f| f.file_name().to_string_lossy().to_string()).collect();
+        let mut right: Vec<String> = used.iter().map(|u| u.0.clone()).chain(["kept.json".to_string()]).collect();
+        there.sort();
+        right.sort();
+        assert_eq!(there, right);
         std::fs::remove_dir_all(&d).unwrap();
     }
 

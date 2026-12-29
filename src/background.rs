@@ -100,6 +100,7 @@ pub fn run() -> i32 {
     let (tx, rx) = channel::<Told>();
     let heard = std::sync::Mutex::new(tx.clone());
     ipc::hear(move |m| heard.lock().unwrap().send(Told::Ipc(m)).is_ok());
+    crate::net::source::together::tidy_now_and_then();
     let hub = Hub::new();
     let did = forward(&tx, Told::Did);
     let shown = |s: &Settings, hub: &Hub, u: &Updates| Shown { visible: s.player_visible, do_not_disturb: s.do_not_disturb, invites: hub.invites().len(),

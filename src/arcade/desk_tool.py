@@ -14,7 +14,7 @@ their SHA-256: the store has them unpacked only (net/parts.rs gives them to othe
 
 scripts/make-offline.sh takes table() from here too: a file that is missing in it is missing in both.
 """
-import ast, hashlib, json, os, shutil, sys, time, types
+import ast, contextlib, fcntl, hashlib, json, os, shutil, sys, time, types
 
 
 def load(tool):
@@ -171,9 +171,32 @@ def files(uwp, store, names):
         print("%s\t%s\t%s\t%s" % (name, version, sha256, at if os.path.exists(at) and digest(at) == sha256 else ""))
 
 
+@contextlib.contextmanager
+def alone(folder):
+    """held while the folder changes: Pogue itself may be changing it (util::alone)"""
+    at = os.path.join(os.path.dirname(folder), "locks")
+    try:
+        os.makedirs(at, exist_ok=True)
+        f = open(os.path.join(at, "given"), "a")
+    except OSError:
+        yield
+        return
+    with f:
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX)
+        except OSError:   # (some network folders have no locks)
+            pass
+        yield
+
+
 def keep(file, sha256, folder, name="", version=""):
     """a file for others (given.rs, which has the same list): of each name only the last one"""
     os.makedirs(folder, exist_ok=True)
+    with alone(folder):
+        keep_alone(file, sha256, folder, name, version)
+
+
+def keep_alone(file, sha256, folder, name, version):
     part = os.path.join(folder, ".%s.%d" % (sha256, os.getpid()))
     shutil.copyfile(file, part)
     os.replace(part, os.path.join(folder, sha256))
@@ -196,9 +219,10 @@ def keep(file, sha256, folder, name="", version=""):
         except OSError:
             pass
 
+
 def get(uwp, name, folder):
     """one file as it is at its maker's"""
-    _, sha256, sources = first(uwp)[name]
+    version, sha256, sources = first(uwp)[name]
     why = "there is no address for it"
     os.makedirs(folder, exist_ok=True)
     out = os.path.join(folder, ".get.%d" % os.getpid())
@@ -207,7 +231,7 @@ def get(uwp, name, folder):
             try:
                 uwp.fetch_source(url, member, out)
                 if digest(out) == sha256:
-                    keep(out, sha256, folder)
+                    keep(out, sha256, folder, name, version)
                     return
                 why = "its checksum is another one"
             except Exception as e:
