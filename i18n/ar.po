@@ -1802,6 +1802,15 @@ msgstr "نقل ما ثبّتته اللعبة أيضاً إلى سلة المه�
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "حذف نسخة Pogue. ويبقى ملفك أنت."
 
+msgid "Each file that Pogue and the games need is downloaded from the internet once, and then passed on between the computers here. Your games, saves, settings and BIOS files are never passed on this way."
+msgstr "كل ملف يحتاج إليه Pogue والألعاب يُنزّل من الإنترنت مرة واحدة، ثم ينتقل بين أجهزة الكمبيوتر هنا. ولا تنتقل ألعابك وملفات الحفظ والإعدادات وملفات BIOS بهذه الطريقة أبداً."
+
+msgid "Getting from another computer: {what}"
+msgstr "جارٍ الجلب من كمبيوتر آخر: {what}"
+
+msgid "Getting more from other computers here"
+msgstr "جارٍ جلب المزيد من الملفات من أجهزة الكمبيوتر الأخرى هنا"
+
 #: src/removal.rs:652
 msgid "Moving {folder} to the Trash"
 msgstr "جارٍ نقل {folder} إلى سلة المهملات"
@@ -6183,6 +6192,9 @@ msgstr "مشاركة مجلد مع تطبيقات ناشره الأخرى"
 msgid "Share and broadcast"
 msgstr "المشاركة والبث"
 
+msgid "Share what games run on with other Pogues on this network"
+msgstr "مشاركة ما تعمل به الألعاب مع نسخ Pogue الأخرى في هذه الشبكة"
+
 #: src/playstation.rs:123
 msgid "Shared"
 msgstr "مشتركة"
@@ -9846,10 +9858,6 @@ msgstr "تتعذّر قراءة وحدات التحكم"
 #: src/selfinstall.rs:445
 msgid "the download doesn't match its checksum"
 msgstr "لا يطابق التنزيل مجموعه الاختباري"
-
-#: src/runtime.rs:571
-msgid "the download of {file} is damaged (its SHA-256 doesn't match the release's): try again"
-msgstr "تنزيل {file} تالف (لا يطابق SHA-256 الخاص به ما في الإصدار): يُرجى إعادة المحاولة"
 
 #: src/android.rs:542
 msgid "the file is damaged, or isn't an Android game"

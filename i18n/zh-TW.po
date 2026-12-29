@@ -1757,6 +1757,15 @@ msgstr "同時將遊戲安裝的內容移到垃圾桶（{size}）"
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "刪除 Pogue 的副本。您自己的檔案會保留。"
 
+msgid "Each file that Pogue and the games need is downloaded from the internet once, and then passed on between the computers here. Your games, saves, settings and BIOS files are never passed on this way."
+msgstr "Pogue 和遊戲需要的每個檔案只從網際網路下載一次，之後在此網路上的電腦之間傳遞。您的遊戲、存檔、設定和 BIOS 檔案絕不會以這種方式傳遞。"
+
+msgid "Getting from another computer: {what}"
+msgstr "正在從另一台電腦取得：{what}"
+
+msgid "Getting more from other computers here"
+msgstr "正在從此網路上的其他電腦取得更多內容"
+
 #: src/removal.rs:652
 msgid "Moving {folder} to the Trash"
 msgstr "正在將 {folder} 移到垃圾桶"
@@ -6078,6 +6087,9 @@ msgstr "與同一發行者的其他應用程式共用資料夾"
 msgid "Share and broadcast"
 msgstr "分享和直播"
 
+msgid "Share what games run on with other Pogues on this network"
+msgstr "與此網路上的其他 Pogue 共享遊戲的執行元件"
+
 #: src/playstation.rs:123
 msgid "Shared"
 msgstr "共用"
@@ -9686,10 +9698,6 @@ msgstr "無法讀取控制器"
 #: src/selfinstall.rs:445
 msgid "the download doesn't match its checksum"
 msgstr "下載內容與它的總和檢查碼不符"
-
-#: src/runtime.rs:571
-msgid "the download of {file} is damaged (its SHA-256 doesn't match the release's): try again"
-msgstr "{file} 的下載內容已損壞（它的 SHA-256 與發行版本不符）：請再試一次"
 
 #: src/android.rs:542
 msgid "the file is damaged, or isn't an Android game"

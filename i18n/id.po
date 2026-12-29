@@ -1757,6 +1757,15 @@ msgstr "Pindahkan juga yang diinstal game ke Tong Sampah ({size})"
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Menghapus salinan milik Pogue. File Anda sendiri tetap ada."
 
+msgid "Each file that Pogue and the games need is downloaded from the internet once, and then passed on between the computers here. Your games, saves, settings and BIOS files are never passed on this way."
+msgstr "Setiap file yang diperlukan Pogue dan game diunduh dari internet satu kali, lalu diteruskan antarkomputer di sini. Game, data simpanan, pengaturan, dan file BIOS Anda tidak pernah diteruskan dengan cara ini."
+
+msgid "Getting from another computer: {what}"
+msgstr "Mengambil dari komputer lain: {what}"
+
+msgid "Getting more from other computers here"
+msgstr "Mengambil lebih banyak file dari komputer lain di sini"
+
 #: src/removal.rs:652
 msgid "Moving {folder} to the Trash"
 msgstr "Memindahkan {folder} ke Tong Sampah"
@@ -6078,6 +6087,9 @@ msgstr "Berbagi folder dengan aplikasi lain dari penerbitnya"
 msgid "Share and broadcast"
 msgstr "Berbagi dan menyiarkan"
 
+msgid "Share what games run on with other Pogues on this network"
+msgstr "Bagikan komponen yang menjalankan game ke Pogue lain di jaringan ini"
+
 #: src/playstation.rs:123
 msgid "Shared"
 msgstr "Dipakai bersama"
@@ -9686,10 +9698,6 @@ msgstr "kontroler tidak bisa dibaca"
 #: src/selfinstall.rs:445
 msgid "the download doesn't match its checksum"
 msgstr "unduhan tidak cocok dengan checksum-nya"
-
-#: src/runtime.rs:571
-msgid "the download of {file} is damaged (its SHA-256 doesn't match the release's): try again"
-msgstr "unduhan {file} rusak (SHA-256-nya tidak cocok dengan milik rilis): coba lagi"
 
 #: src/android.rs:542
 msgid "the file is damaged, or isn't an Android game"

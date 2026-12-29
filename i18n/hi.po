@@ -1766,6 +1766,15 @@ msgstr "गेम ने जो इंस्टॉल किया, वह भ�
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Pogue की कॉपी मिटाता है. आपकी अपनी फ़ाइल बनी रहती है."
 
+msgid "Each file that Pogue and the games need is downloaded from the internet once, and then passed on between the computers here. Your games, saves, settings and BIOS files are never passed on this way."
+msgstr "Pogue और गेमों को जो भी फ़ाइल चाहिए, वह इंटरनेट से सिर्फ़ एक बार डाउनलोड होती है और फिर यहाँ के कंप्यूटर उसे एक-दूसरे को देते हैं. आपके गेम, सेव फ़ाइलें, सेटिंग और BIOS फ़ाइलें इस तरह कभी नहीं दी जातीं."
+
+msgid "Getting from another computer: {what}"
+msgstr "दूसरे कंप्यूटर से लिया जा रहा है: {what}"
+
+msgid "Getting more from other computers here"
+msgstr "यहाँ के दूसरे कंप्यूटरों से और चीज़ें ली जा रही हैं"
+
 #: src/removal.rs:652
 msgid "Moving {folder} to the Trash"
 msgstr "{folder} को ट्रैश में डाला जा रहा है"
@@ -6099,6 +6108,9 @@ msgstr "अपने पब्लिशर के दूसरे ऐप के 
 msgid "Share and broadcast"
 msgstr "शेयर और ब्रॉडकास्ट करना"
 
+msgid "Share what games run on with other Pogues on this network"
+msgstr "गेम जिस पर चलते हैं, उसे इस नेटवर्क के दूसरे Pogue के साथ शेयर करें"
+
 #: src/playstation.rs:123
 msgid "Shared"
 msgstr "साझा"
@@ -9718,10 +9730,6 @@ msgstr "कंट्रोलर पढ़े नहीं जा सकते"
 #: src/selfinstall.rs:445
 msgid "the download doesn't match its checksum"
 msgstr "डाउनलोड अपने चेकसम से मेल नहीं खाता"
-
-#: src/runtime.rs:571
-msgid "the download of {file} is damaged (its SHA-256 doesn't match the release's): try again"
-msgstr "{file} का डाउनलोड खराब है (उसका SHA-256 रिलीज़ वाले से मेल नहीं खाता): दोबारा कोशिश करें"
 
 #: src/android.rs:542
 msgid "the file is damaged, or isn't an Android game"

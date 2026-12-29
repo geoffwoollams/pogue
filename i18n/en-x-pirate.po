@@ -1766,6 +1766,15 @@ msgstr "Also move what the game installed to the Trash ({size})"
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Deletes Pogue's copy. Yer own file stays."
 
+msgid "Each file that Pogue and the games need is downloaded from the internet once, and then passed on between the computers here. Your games, saves, settings and BIOS files are never passed on this way."
+msgstr "Each file that Pogue an' the games need be hauled in from the internet once, an' then passed on between the computers here. Yer games, saves, settin's an' BIOS files be never passed on this way."
+
+msgid "Getting from another computer: {what}"
+msgstr "Gettin' from another computer: {what}"
+
+msgid "Getting more from other computers here"
+msgstr "Gettin' more from other computers here"
+
 #: src/removal.rs:652
 msgid "Moving {folder} to the Trash"
 msgstr "Movin' {folder} to the Trash"
@@ -6099,6 +6108,9 @@ msgstr "Share a folder with its publisher's other apps"
 msgid "Share and broadcast"
 msgstr "Share an' broadcast"
 
+msgid "Share what games run on with other Pogues on this network"
+msgstr "Share what games run on with other Pogues on this network"
+
 #: src/playstation.rs:123
 msgid "Shared"
 msgstr "Shared"
@@ -9718,10 +9730,6 @@ msgstr "the controllers can't be read"
 #: src/selfinstall.rs:445
 msgid "the download doesn't match its checksum"
 msgstr "the download don't match its checksum"
-
-#: src/runtime.rs:571
-msgid "the download of {file} is damaged (its SHA-256 doesn't match the release's): try again"
-msgstr "the download o' {file} be damaged (its SHA-256 don't match the release's): try again"
 
 #: src/android.rs:542
 msgid "the file is damaged, or isn't an Android game"

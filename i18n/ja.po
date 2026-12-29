@@ -1757,6 +1757,15 @@ msgstr "ゲームがインストールしたデータもゴミ箱に移動する
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Pogue が作ったコピーを削除します。元のファイルは残ります。"
 
+msgid "Each file that Pogue and the games need is downloaded from the internet once, and then passed on between the computers here. Your games, saves, settings and BIOS files are never passed on this way."
+msgstr "Pogue とゲームに必要なファイルは、インターネットから一度だけダウンロードされ、その後はこのネットワーク上のコンピューターの間で受け渡されます。あなたのゲーム、セーブデータ、設定、BIOS ファイルがこの方法で渡されることはありません。"
+
+msgid "Getting from another computer: {what}"
+msgstr "別のコンピューターから入手中：{what}"
+
+msgid "Getting more from other computers here"
+msgstr "このネットワーク上の他のコンピューターからさらに入手中"
+
 #: src/removal.rs:652
 msgid "Moving {folder} to the Trash"
 msgstr "{folder} をゴミ箱に移動しています"
@@ -6078,6 +6087,9 @@ msgstr "同じ発行元の他のアプリとフォルダーを共有する"
 msgid "Share and broadcast"
 msgstr "共有と配信"
 
+msgid "Share what games run on with other Pogues on this network"
+msgstr "ゲームの実行環境をこのネットワーク上の他の Pogue と共有する"
+
 #: src/playstation.rs:123
 msgid "Shared"
 msgstr "共有"
@@ -9686,10 +9698,6 @@ msgstr "コントローラーを読み取れません"
 #: src/selfinstall.rs:445
 msgid "the download doesn't match its checksum"
 msgstr "ダウンロードしたファイルがチェックサムと一致しません"
-
-#: src/runtime.rs:571
-msgid "the download of {file} is damaged (its SHA-256 doesn't match the release's): try again"
-msgstr "{file} のダウンロードが破損しています（SHA-256 がリリースのものと一致しません）：もう一度お試しください"
 
 #: src/android.rs:542
 msgid "the file is damaged, or isn't an Android game"

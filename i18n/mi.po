@@ -1766,6 +1766,15 @@ msgstr "Nekehia hoki ngā mea i tāutahia e te kēmu ki te Ipupara ({size})"
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Ka mukua te tārua a Pogue. Ka noho tonu tāu ake kōnae."
 
+msgid "Each file that Pogue and the games need is downloaded from the internet once, and then passed on between the computers here. Your games, saves, settings and BIOS files are never passed on this way."
+msgstr "Kotahi noa te wā e tikiakehia ai i te ipurangi ia kōnae e hiahiatia ana e Pogue me ngā kēmu, kātahi ka tukuna i waenga i ngā rorohiko o konei. Kāore rawa āu kēmu, āu tiakinga, ō tautuhinga me āu kōnae BIOS e tukuna pēnei."
+
+msgid "Getting from another computer: {what}"
+msgstr "E tīkina ana i tētahi atu rorohiko: {what}"
+
+msgid "Getting more from other computers here"
+msgstr "E tiki ana i ētahi atu mea i ngā rorohiko kē o konei"
+
 #: src/removal.rs:652
 msgid "Moving {folder} to the Trash"
 msgstr "E neke ana i te kōpaki {folder} ki te Ipupara"
@@ -6099,6 +6108,9 @@ msgstr "Te tiri i tētahi kōpaki ki ētahi atu taupānga a tōna kaiwhakaputa"
 msgid "Share and broadcast"
 msgstr "Te tiri me te pāpāho"
 
+msgid "Share what games run on with other Pogues on this network"
+msgstr "Tiria te pūnaha o ngā kēmu ki ētahi atu Pogue i tēnei whatunga"
+
 #: src/playstation.rs:123
 msgid "Shared"
 msgstr "He mea tiri"
@@ -9718,10 +9730,6 @@ msgstr "kāore e taea te pānui i ngā pūmana kēmu"
 #: src/selfinstall.rs:445
 msgid "the download doesn't match its checksum"
 msgstr "kāore te tikiakenga e ōrite ki tōna tohu manatoko (checksum)"
-
-#: src/runtime.rs:571
-msgid "the download of {file} is damaged (its SHA-256 doesn't match the release's): try again"
-msgstr "kua pakaru te tikiakenga o te kōnae {file} (kāore tōna SHA-256 e ōrite ki tō te tukunga): ngana anō"
 
 #: src/android.rs:542
 msgid "the file is damaged, or isn't an Android game"
