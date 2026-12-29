@@ -207,6 +207,9 @@ impl World {
             let (passed, at) = trail(p);
             let own = own && !is_general(&at) && !self.never.iter().any(|n| n.starts_with(&at));
             self.uses.push(Use { title: title.into(), passed, at, own });
+        } else if !p.as_os_str().is_empty() {
+            // (from where, nobody knows)
+            self.unsure = true;
         }
     }
 
@@ -316,7 +319,10 @@ impl World {
                     if let Some(p) = &s.prefix {
                         w.uses(&title, p, false);
                     }
+                } else if d.source_file(&name).symlink_metadata().is_ok() {
+                    w.unsure = true;
                 }
+                w.unsure |= !slots_can_be_read(&d, &name);
                 for (slot, source) in slots(&d, &name) {
                     if *but != (Entry::Slot { name: name.clone(), slot }) || home.is_some() {
                         w.uses(&title, &source, true);
@@ -388,6 +394,11 @@ fn slots(d: &uwp::Data, name: &str) -> Vec<(String, PathBuf)> {
         let source = std::fs::read_to_string(e.path().join("source")).ok()?;
         Some((e.file_name().to_string_lossy().to_string(), PathBuf::from(source.lines().next()?.trim())))
     }).filter(|(_, s)| !s.as_os_str().is_empty()).collect()
+}
+
+fn slots_can_be_read(d: &uwp::Data, name: &str) -> bool {
+    let sources = std::fs::read_dir(d.versions().join(name)).into_iter().flatten().flatten().map(|e| e.path().join("source"));
+    sources.filter(|s| s.symlink_metadata().is_ok()).all(|s| std::fs::read_to_string(s).is_ok())
 }
 
 // ------------------------------------------------------------------------------------------------------- what a game has

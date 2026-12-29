@@ -651,3 +651,26 @@ fn a_prefix_that_cant_be_placed() {
     }
     assert!(h.there("disk/Kites/kites.exe") && h.there(&format!("disk/Kites/pfx/{SAVES}/1.sav")) && h.is_in_library("kites"));
 }
+
+/// Another game's entry that can't be understood may be about this folder.
+#[test]
+fn entries_that_say_nothing() {
+    let h = Home::new("unread");
+    h.prefix("p");
+    h.file("disk/Kites/kites.exe");
+    h.win("kites", "Kites", "Windows", "disk/Kites/kites.exe", "p", json!({}));
+    let unsure = |what: &str| assert!(h.offer("win:kites").contains("files: Choice { go: [], why: Some(Unsure)"), "{what}");
+    let source = h.file(".local/share/wine-pogue/apps/Boats.source");
+    std::fs::write(&source, b"/disk/\xff\xfe\n\n\n\n").unwrap();
+    unsure("a source that isn't text");
+    std::fs::remove_file(&source).unwrap();
+    let version = h.file(".local/share/wine-pogue/versions/Boats/1.0/source");
+    std::fs::write(&version, b"/disk/\xff\xfe\n").unwrap();
+    unsure("the same of a version");
+    std::fs::remove_dir_all(h.p(".local/share/wine-pogue")).unwrap();
+    h.win("boats", "Boats", "Windows", "p/x.exe", "p", json!({ "exe": "disk/Kites/boats.exe" }));
+    unsure("a place that isn't whole");
+    std::fs::remove_file(h.p(".local/share/pogue/windows/boats.json")).unwrap();
+    h.remove("win:kites", &["files"]);
+    assert!(!h.there("disk/Kites"));
+}
